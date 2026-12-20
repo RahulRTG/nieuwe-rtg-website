@@ -132,13 +132,16 @@ function bereikbaar(url, standaardpoort) {
 }
 
 const voorzieningCache = new Map();
-/* `vers` slaat het geheugen over: de stand van de boom kan tijdens een ronde
-   veranderen (een eerdere poort schrijft een register), en vlak voor een poort
-   die een schone boom vraagt, kijken we opnieuw. */
-function voorzieningStaat(naam, gat, vers) {
-  const sleutel = naam === 'schone-werkboom' ? naam + '|' + gat.opdracht
-    : naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '');
-  if (!vers && voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
+/* `vers` slaat het geheugen over. De stand van de BOOM (schone-werkboom,
+   schone-checkout, een gitref) onthouden we nooit: die verandert tijdens een
+   ronde (een eerdere poort schrijft een register) en hoort bij een wortel. Een
+   toets die hier een wegwerprepo als `wortel` meegeeft, meet dus die repo en
+   niet de stand van deze werkboom. */
+const BOOM = naam => naam === 'schone-werkboom' || naam === 'schone-checkout' || naam.startsWith('gitref:');
+function voorzieningStaat(naam, gat, vers, wortel) {
+  const w = wortel || WORTEL;
+  const sleutel = naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '');
+  if (!vers && !BOOM(naam) && voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
   let uit;
   /* Alleen de URL die de STAP zet. De shell van de ontwikkelaar gaat niet
      mee naar de poort (kindOmgeving), dus peilen we hem ook niet: dan zou een
@@ -159,7 +162,8 @@ function voorzieningStaat(naam, gat, vers) {
        public server scripts` gaat over het bouwsel, niet over de hele boom. */
     const na = woorden(gat.opdracht).indexOf('--');
     const paden = na >= 0 ? woorden(gat.opdracht).slice(na + 1) : [];
-    const r = spawnSync('git', ['diff', '--quiet', '--'].concat(paden), { cwd: WORTEL, timeout: 30000 });
+    const r = spawnSync('git', ['diff', '--quiet', '--ignore-submodules=none', '--'].concat(paden),
+      { cwd: w, timeout: 30000, env: require('./lib/stempel').gitOmgeving() });
     uit = r.status === 0 ? { er: true }
       : { er: false, hoe: 'de werkboom heeft nog niet-vastgelegde wijzigingen in ' + (paden.join(', ') || 'de boom') +
           ' -- de keten meet dit op een schone checkout' };
@@ -167,21 +171,28 @@ function voorzieningStaat(naam, gat, vers) {
     /* De herleide vorm (scripts/lib/werkstroom.js, HERLEIDING) keurt het verschil
        tot de boom, met ongetrackte bestanden erbij. Alleen op een boom zonder
        niet-vastgelegd en ongetrackt werk is dat de commit die de keten keurt. */
-    const s = schoneCheckout(WORTEL);
+    const s = module.exports.schoneCheckout(w);
     uit = s.schoon ? { er: true } : { er: false, hoe: s.schoon === null ? 'de stand van de werkboom is hier niet te lezen (git status)'
       : 'de werkboom heeft niet-vastgelegd of ongetrackt werk (' + s.bestanden.slice(0, 3).join(', ') +
         (s.bestanden.length > 3 ? ', ...' : '') + ') -- deze vorm keurt de commit, en hier zou hij de werkboom keuren' };
   } else if (naam.startsWith('gitref:')) {
     const ref = naam.slice(7);
-    const r = spawnSync('git', ['rev-parse', '--verify', '--quiet', ref], { cwd: WORTEL, timeout: 30000 });
-    uit = r.status === 0 ? { er: true } : { er: false, hoe: ref + ' bestaat hier niet (git fetch origin)' };
+    uit = module.exports.gitRef(ref, w) ? { er: true } : { er: false, hoe: ref + ' bestaat hier niet (git fetch origin)' };
   } else if (naam === 'browser') {
     let herkomst = 'geen';
     try { herkomst = require('./lib/scherm').herkomst(); } catch (e) {}
     uit = herkomst !== 'geen' ? { er: true } : { er: false, hoe: 'geen Chromium (node scripts/browserinstall.js)' };
   } else uit = { er: true };
-  voorzieningCache.set(sleutel, uit);
+  if (!BOOM(naam)) voorzieningCache.set(sleutel, uit);
   return uit;
+}
+
+/* De commit waar een ref hier naar wijst, of null. Zonder GIT_-namen uit de
+   shell: een GIT_DIR daarin liet de ref van een andere repo tellen. */
+function gitRef(ref, wortel) {
+  const r = spawnSync('git', ['rev-parse', '--verify', '--quiet', ref],
+    { cwd: wortel || WORTEL, encoding: 'utf8', timeout: 30000, env: require('./lib/stempel').gitOmgeving() });
+  return r.status === 0 ? String(r.stdout).trim() : null;
 }
 
 /* Dezelfde lezing als scripts/lib/stempel.js (boomStatus): vlaggen die de
@@ -343,8 +354,10 @@ function lokaleVorm(gat, oordeel) {
   return { opdracht, herleid, vorm };
 }
 
+/* `wortel` is de boom waarvan de voorzieningen de stand lezen; standaard deze. */
 function plan(opties) {
   const o = opties || {};
+  const wortel = o.wortel || WORTEL;
   const gedekt = o.gedekt || gewoneRonde();
   const eerder = register(o.register).poorten || {};
   const alles = W.poorten({ map: o.map });
@@ -381,7 +394,7 @@ function plan(opties) {
   let codeboom;
   const codeboomVan = () => {
     if (codeboom === undefined) {
-      const v = require('./lib/stempel').vuileBoom(WORTEL);
+      const v = require('./lib/stempel').vuileBoom(wortel);
       codeboom = v ? { schoon: v.code.length === 0, code: v.code.map(r => r.replace(/^\S+\s+/, '')) } : { schoon: null, code: [] };
     }
     return codeboom;
@@ -421,7 +434,7 @@ function plan(opties) {
       rij.waarom = 'vorige ronde ' + duur(traagst.ms) + (meting && meting.ms === traagst.ms ? '' : ' (gemeten op ' + traagst.waar + ', dezelfde vorm)') + ' (--snel)';
       uit.push(rij); continue;
     }
-    const mist = (gat.voorzieningen || []).map(v => ({ v, s: voorzieningStaat(v, gat) })).filter(x => !x.s.er);
+    const mist = (gat.voorzieningen || []).map(v => ({ v, s: module.exports.voorzieningStaat(v, gat, false, wortel) })).filter(x => !x.s.er);
     if (mist.length) {
       rij.stand = 'voorziening'; rij.waarom = mist.map(x => x.s.hoe).join('; '); uit.push(rij); continue;
     }
@@ -637,8 +650,8 @@ function draai(rij, wortel) {
 
    Hij ruimt niets op -- soms wil je die uitslag juist bewaren. Hij zegt het,
    en dan beslist een mens. */
-function boomstand() {
-  const regels = require('./lib/stempel').boomStatus(WORTEL);
+function boomstand(wortel) {
+  const regels = require('./lib/stempel').boomStatus(wortel || WORTEL);
   return regels === null ? null : new Set(regels.map(r => r.pad));
 }
 
@@ -692,6 +705,54 @@ function jobsZonderLokaleVorm() {
   return uit;
 }
 
+/* DE RIJEN IN VOLGORDE UITVOEREN. Apart van ronde(), zodat een toets hem op een
+   wegwerprepo kan draaien met een eigen `draai`: de hercontrole hieronder is
+   anders alleen te zien in een echte ronde op deze werkboom. */
+function voerUit(rijen, opties) {
+  const o = opties || {};
+  const doe = o.draai || draai;
+  const log = o.log || (t => console.log(t));
+  const schrijf = o.log || (t => process.stdout.write(t));
+  const boek = o.boek || { poorten: {} };
+  let gezakt = 0, gedraaid = 0;
+  let werkstroom = null;
+  for (const rij of rijen) {
+    if (rij.gat.werkstroom !== werkstroom) {
+      werkstroom = rij.gat.werkstroom;
+      log('\n' + K.vet + werkstroom + K.uit);
+    }
+    if (rij.stand !== 'draait') {
+      log('  ' + rij.naam.padEnd(26) +
+        (rij.stand === 'gedekt' ? K.dim + 'gedekt door de gewone ronde'
+          : rij.stand === 'dubbel' ? K.dim + 'staat hier al in'
+            : K.geel + 'NIET GEDRAAID') + K.uit +
+        K.dim + '  ' + (rij.waarom || '') + K.uit);
+      continue;
+    }
+    /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
+       een register. Een poort die een schone boom vraagt, kijkt daarom vlak
+       voor hij draait opnieuw. */
+    const nuVuil = (rij.gat.voorzieningen || []).filter(v => v === 'schone-checkout' || v === 'schone-werkboom')
+      .map(v => module.exports.voorzieningStaat(v, rij.gat, true, o.wortel)).filter(s => !s.er);
+    if (nuVuil.length) {
+      rij.stand = 'voorziening';
+      rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
+      log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
+      continue;
+    }
+    schrijf('  ' + rij.naam.padEnd(26));
+    const r = doe(rij, o.wortel);
+    gedraaid++;
+    boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
+    log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + vormTekst(rij) + K.uit);
+    if (!r.ok) {
+      gezakt++;
+      log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+    }
+  }
+  return { gezakt, gedraaid, boek };
+}
+
 function ronde() {
   const rijen = plan();
   const extern = jobsZonderLokaleVorm();
@@ -720,42 +781,7 @@ function ronde() {
   const voor = boomstand();
   const boek = register();
   boek.poorten = boek.poorten || {};
-  let gezakt = 0, gedraaid = 0;
-  let werkstroom = null;
-  for (const rij of rijen) {
-    if (rij.gat.werkstroom !== werkstroom) {
-      werkstroom = rij.gat.werkstroom;
-      console.log('\n' + K.vet + werkstroom + K.uit);
-    }
-    if (rij.stand !== 'draait') {
-      console.log('  ' + rij.naam.padEnd(26) +
-        (rij.stand === 'gedekt' ? K.dim + 'gedekt door de gewone ronde'
-          : rij.stand === 'dubbel' ? K.dim + 'staat hier al in'
-            : K.geel + 'NIET GEDRAAID') + K.uit +
-        K.dim + '  ' + (rij.waarom || '') + K.uit);
-      continue;
-    }
-    /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
-       een register. Een poort die een schone boom vraagt, kijkt daarom vlak
-       voor hij draait opnieuw. */
-    const nuVuil = (rij.gat.voorzieningen || []).filter(v => v === 'schone-checkout' || v === 'schone-werkboom')
-      .map(v => voorzieningStaat(v, rij.gat, true)).filter(s => !s.er);
-    if (nuVuil.length) {
-      rij.stand = 'voorziening';
-      rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
-      console.log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
-      continue;
-    }
-    process.stdout.write('  ' + rij.naam.padEnd(26));
-    const r = draai(rij);
-    gedraaid++;
-    boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
-    console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + vormTekst(rij) + K.uit);
-    if (!r.ok) {
-      gezakt++;
-      console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
-    }
-  }
+  const { gezakt, gedraaid } = voerUit(rijen, { boek });
 
   boek.stempel = new Date().toISOString();
   try { fs.writeFileSync(REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
@@ -871,6 +897,9 @@ function controle() {
   return 0;
 }
 
-if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();
+/* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
+   en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
+module.exports = { schoneCheckout, voorzieningStaat, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
+  woorden, argsVan, controle, oordeelVan, REGISTER };
 
-module.exports = { schoneCheckout, plan, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns, woorden, argsVan, controle, oordeelVan, REGISTER };
+if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

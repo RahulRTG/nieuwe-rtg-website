@@ -441,10 +441,8 @@ function meet() {
      een lezer na een producent (scripts/ci-lokaal.js). Tot er een vast
      referentieprofiel is, staat het profiel bij de uitslag: anders leest een
      ander getal van een andere machine als een verandering in de keten. */
-  const ref = require('child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
-    { cwd: WORTEL, encoding: 'utf8', timeout: 30000 });
-  const profiel = { originMain: ref.status === 0 ? String(ref.stdout).trim() : null,
-    schoneCheckout: require('./ci-lokaal.js').schoneCheckout(WORTEL).schoon };
+  const ci = require('./ci-lokaal.js');
+  const profiel = { originMain: ci.gitRef('origin/main', WORTEL), schoneCheckout: ci.schoneCheckout(WORTEL).schoon };
 
   return { sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want

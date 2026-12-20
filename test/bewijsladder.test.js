@@ -187,21 +187,29 @@ test('een doel van de Slotsuite met ook een herleide rij, is niet alleen herleid
 
 /* Hier stond eerst een vroege terugkeer als de deltapoort niet lokaal was.
    Daarmee slaagde de toets ook op een werkstroom.js zonder herleiding en op een
-   machine zonder origin/main, en bewaakte hij in die gevallen niets. Nu: staat
-   origin/main hier en is de checkout schoon, dan MOET de deltapoort lokaal
-   zijn; zonder die ref (gitref:origin/main) of met niet-vastgelegd of
-   ongetrackt werk (schone-checkout: dan keurt de herleide vorm de werkboom en
-   niet de commit) mag hij ontbreken. */
-test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', () => {
-  const uit = meet();
-  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
+   machine zonder origin/main, en bewaakte hij in die gevallen niets. Daarna
+   koos hij zijn verwachting op de stand van deze werkboom, en dan bewaakte hij
+   op een schone checkout (zoals in de keten) de vuile kant niet. Nu zet de toets
+   het profiel zelf, via de exports van scripts/ci-lokaal.js: met origin/main en
+   een schone checkout MOET de deltapoort lokaal zijn, in de herleide vorm;
+   zonder die ref (gitref:origin/main) of met niet-vastgelegd of ongetrackt werk
+   (schone-checkout: dan keurt de herleide vorm de werkboom en niet de commit)
+   niet. */
+function metProfiel(t, profiel) {
+  const ci = require('../scripts/ci-lokaal');
+  const ref = t.mock.method(ci, 'gitRef', r => r === 'origin/main' ? profiel.originMain : null);
+  const schoon = t.mock.method(ci, 'schoneCheckout', () =>
+    ({ schoon: profiel.schoneCheckout, bestanden: profiel.schoneCheckout ? [] : ['los.txt'] }));
+  try { return meet(); } finally { ref.mock.restore(); schoon.mock.restore(); }
+}
+const MAIN = 'a'.repeat(40);
+const deltapoort = uit => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
+
+test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', t => {
+  const uit = metProfiel(t, { originMain: MAIN, schoneCheckout: true });
+  const m = deltapoort(uit);
   assert.ok(m, 'de deltapoort staat op de ladder');
-  const wortel = require('node:path').join(__dirname, '..');
-  const heeftMain = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
-    { cwd: wortel }).status === 0;
-  const schoon = require('../scripts/ci-lokaal').schoneCheckout(wortel).schoon === true;
-  if (heeftMain && schoon) assert.equal(m.lokaal, true, 'origin/main staat hier op een schone checkout, dus de herleide deltapoort hoort lokaal te zijn');
-  else return assert.equal(m.lokaal, false, 'zonder origin/main of zonder schone checkout ontbreekt de voorziening, en dan ook de vorm');
+  assert.equal(m.lokaal, true, 'origin/main en een schone checkout: de herleide deltapoort hoort lokaal te zijn');
   assert.ok((m.herleiding || []).length, 'lokaal zonder dat het register de vorm noemt');
   for (const x of m.herleiding) {
     assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');
@@ -209,21 +217,32 @@ test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbi
   }
   assert.equal(m.alleenHerleid, true);
   assert.ok(uit.telling.herleid >= 1);
+
+  for (const profiel of [{ originMain: MAIN, schoneCheckout: false }, { originMain: null, schoneCheckout: true },
+    { originMain: MAIN, schoneCheckout: null }]) {
+    const ander = metProfiel(t, profiel);
+    assert.equal(deltapoort(ander).lokaal, false, JSON.stringify(profiel) + ': de voorziening ontbreekt, en dan ook de vorm');
+    assert.equal(deltapoort(ander).herleiding, undefined);
+    assert.equal(ander.telling.herleid, 0);
+    assert.ok(ander.telling.alleenKeten > uit.telling.alleenKeten, 'een ander profiel, een ander getal');
+  }
 });
 
 /* HET GETAL HANGT AF VAN DE MACHINE. Zonder origin/main vallen hier drie
    mechanismen weg, met een vuile boom vier; dan zakt of stijgt alleenKeten
    zonder dat de keten veranderde. Het profiel staat daarom bij de uitslag, en
-   dus in het register. */
-test('de uitslag zegt op welk profiel van de machine hij gemeten is', () => {
-  const uit = meet();
-  const wortel = require('node:path').join(__dirname, '..');
-  const ref = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
-    { cwd: wortel, encoding: 'utf8' });
-  assert.deepEqual(uit.profiel, { originMain: ref.status === 0 ? ref.stdout.trim() : null,
-    schoneCheckout: require('../scripts/ci-lokaal').schoneCheckout(wortel).schoon });
-  if (uit.profiel.originMain) assert.match(uit.profiel.originMain, /^[0-9a-f]{40}$/);
-  assert.match(uit.grens, /`profiel`/);
+   dus in het register. Het profiel is wat de stand van de boom zegt, ook als
+   die vuil of onleesbaar is. */
+test('de uitslag zegt op welk profiel van de machine hij gemeten is', t => {
+  for (const profiel of [{ originMain: MAIN, schoneCheckout: true }, { originMain: MAIN, schoneCheckout: false },
+    { originMain: null, schoneCheckout: null }]) {
+    const uit = metProfiel(t, profiel);
+    assert.deepEqual(uit.profiel, profiel);
+    assert.match(uit.grens, /`profiel`/);
+  }
+  const echt = meet().profiel;
+  if (echt.originMain) assert.match(echt.originMain, /^[0-9a-f]{40}$/);
+  assert.ok([true, false, null].includes(echt.schoneCheckout));
 });
 
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven

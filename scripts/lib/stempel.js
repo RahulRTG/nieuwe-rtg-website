@@ -429,5 +429,5 @@ function stempelVan(bestand) {
   } catch (e) { return undefined; }   // undefined = het bestand is er niet; null = wel, maar zonder stempel
 }
 
-module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, boomStatus, sluiting,
+module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, boomStatus, gitOmgeving, sluiting,
   nuCommit, stempelVan, isCodePad, CODEPADEN, CODE, WORTEL };

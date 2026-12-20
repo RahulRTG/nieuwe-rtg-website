@@ -1120,26 +1120,110 @@ test('een run-blok met meer dan de ene opdracht wordt niet herleid', () => {
   }
 });
 
+/* EEN WEGWERPREPO ALS WORTEL. Deze toetsen kozen eerst hun verwachting op de
+   stand van deze werkboom (`heeft && schoon ? 'draait' : 'voorziening'`): op een
+   schone checkout met origin/main, zoals in de keten, bewaakten ze dan de vuile
+   kant niet, en een mutant die de schone checkout altijd aanwezig noemde
+   overleefde. Nu meet het plan de repo die de toets zelf schoon of vuil maakt. */
+function wegwerpRepo(opties) {
+  const { execFileSync } = require('node:child_process');
+  const env = Object.fromEntries(Object.entries(process.env).filter(([n]) => !/^GIT_/i.test(n)));
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-wortel-'));
+  const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8', env });
+  git('init', '-q'); git('config', 'user.email', 'proef@rtg.invalid'); git('config', 'user.name', 'proef');
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'a\n');
+  git('add', '.'); git('commit', '-q', '-m', 'basis');
+  if (!opties || opties.main !== false) git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  return { repo, git, weg: () => fs.rmSync(repo, { recursive: true, force: true }) };
+}
+
 test('een herleide rij eist origin/main en een schone checkout, en geeft de lege waarde door over die van de shell heen', t => {
   const gat = basisGat({ RTG_BASIS: BASIS_SHA });
   assert.deepEqual(gat.voorzieningen, ['gitref:origin/main', 'schone-checkout']);
-  const stub = t.mock.method(W, 'poorten', () => [gat]);
+  t.mock.method(W, 'poorten', () => [gat]);
+  const { repo, git, weg } = wegwerpRepo();
   const was = process.env.RTG_BASIS;
   try {
-    const [rij] = lokaal.plan({ gedekt: new Set(), alle: true });
-    const heeft = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
-      { cwd: path.join(__dirname, '..') }).status === 0;
-    const schoon = lokaal.schoneCheckout(path.join(__dirname, '..')).schoon === true;
-    assert.equal(rij.stand, heeft && schoon ? 'draait' : 'voorziening');
-    if (!heeft) assert.match(rij.waarom, /origin\/main/);
-    if (!schoon) assert.match(rij.waarom, /niet-vastgelegd of ongetrackt werk/);
-    assert.equal(rij.herleid, false, 'geen matrixvertaling: de opdracht blijft wat er staat');
-    assert.equal(rij.opdracht, 'node scripts/check.js');
+    const rij = () => lokaal.plan({ gedekt: new Set(), alle: true, wortel: repo })[0];
+    let r = rij();
+    assert.equal(r.stand, 'draait', 'schoon en met origin/main: ' + r.waarom);
+    assert.equal(r.herleid, false, 'geen matrixvertaling: de opdracht blijft wat er staat');
+    assert.equal(r.opdracht, 'node scripts/check.js');
     process.env.RTG_BASIS = 'abc1234';
-    assert.equal(lokaal.kindOmgeving(rij).RTG_BASIS, '', 'de shell van de ontwikkelaar wint niet van de stap');
+    assert.equal(lokaal.kindOmgeving(r).RTG_BASIS, '', 'de shell van de ontwikkelaar wint niet van de stap');
+
+    fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
+    r = rij();
+    assert.equal(r.stand, 'voorziening', 'een ongetrackt bestand');
+    assert.match(r.waarom, /niet-vastgelegd of ongetrackt werk \(los\.txt\) -- deze vorm keurt de commit/);
+    fs.rmSync(path.join(repo, 'los.txt'));
+    fs.writeFileSync(path.join(repo, 'a.txt'), 'b\n');
+    r = rij();
+    assert.equal(r.stand, 'voorziening', 'niet-vastgelegd werk');
+    assert.match(r.waarom, /\(a\.txt\)/);
+    git('checkout', '-q', '--', 'a.txt');
+    assert.equal(rij().stand, 'draait', 'weer schoon');
+
+    git('update-ref', '-d', 'refs/remotes/origin/main');
+    r = rij();
+    assert.equal(r.stand, 'voorziening');
+    assert.match(r.waarom, /^origin\/main bestaat hier niet/);
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+    /* Via de export: zo stubt test/bewijsladder.test.js de stand. Onleesbaar is
+       niet schoon. */
+    const stub = t.mock.method(lokaal, 'schoneCheckout', () => ({ schoon: null, bestanden: [] }));
+    r = rij();
+    assert.equal(r.stand, 'voorziening');
+    assert.match(r.waarom, /de stand van de werkboom is hier niet te lezen/);
+    assert.deepEqual(stub.mock.calls.map(c => c.arguments[0]), [repo], 'de wortel van het plan, niet deze werkboom');
   } finally {
-    stub.mock.restore();
+    weg();
     if (was === undefined) delete process.env.RTG_BASIS; else process.env.RTG_BASIS = was;
+  }
+});
+
+/* DE HERCONTROLE TIJDENS DE RONDE. Een poort kan de boom vuil maken zonder dat
+   het plan dat weet (hij schrijft een bestand dat geen register is). Een latere
+   poort die een schone checkout vraagt, kijkt daarom vlak voor hij draait
+   opnieuw; die hercontrole stond alleen in ronde() en was niet te toetsen. */
+test('een poort na een poort die de boom vuil maakte, draait niet als hij een schone checkout vraagt', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const { repo, weg } = wegwerpRepo();
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  push:', 'jobs:',
+    '  los:', '    steps:', '      - run: node scripts/ci-keten.js',
+    '  keur:', '    steps:', '      - run: node scripts/check.js', '        env:', '          RTG_BASIS: ' + BASIS_SHA] });
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const poorten = {};
+    for (const r of lokaal.plan({ map, alle: true, gedekt: new Set(), wortel: repo }))
+      poorten[r.sleutel] = { ms: r.gat.job === 'los' ? 1 : 400000 };
+    fs.writeFileSync(register, JSON.stringify({ poorten }));
+    for (const vuil of [false, true]) {
+      const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register, wortel: repo });
+      assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand), ['los:draait', 'keur:draait']);
+      const gedraaid = [];
+      const uit = lokaal.voerUit(rijen, { wortel: repo, log: () => {}, draai: (rij, wortel) => {
+        gedraaid.push(rij.gat.job);
+        assert.equal(wortel, repo);
+        if (vuil) fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
+        return { ok: true, code: 0, uit: '', ms: 1 };
+      } });
+      if (!vuil) {
+        assert.deepEqual(gedraaid, ['los', 'keur']);
+        assert.equal(uit.gedraaid, 2);
+        continue;
+      }
+      assert.deepEqual(gedraaid, ['los'], 'de herleide poort draait niet op de vuil geworden boom');
+      assert.equal(uit.gedraaid, 1);
+      const keur = rijen.find(r => r.gat.job === 'keur');
+      assert.equal(keur.stand, 'voorziening');
+      assert.match(keur.waarom, /^deze ronde maakte de boom vuil: .*\(los\.txt\)/);
+      assert.deepEqual(Object.keys(uit.boek.poorten), [rijen[0].sleutel], 'alleen wat draaide, staat in het boek');
+    }
+  } finally {
+    weg();
+    fs.rmSync(map, { recursive: true, force: true });
   }
 });
 
@@ -1280,6 +1364,37 @@ test('een job die een register schrijft, draait na de lezers van dat register in
     assert.match(tweede.waarom, /een andere job schrijft .* eerder in deze ronde/);
     assert.equal(draait.length, 2, JSON.stringify(draait));
   } finally { fs.rmSync(kring, { recursive: true, force: true }); }
+});
+
+/* EEN JOB MET EEN SCHONE CHECKOUT GAAT VOOR EEN JOB DIE SCHRIJFT. De herleide
+   deltapoort keurt de commit alleen op een boom zonder nieuw werk; een goedkopere
+   job die eerst een register schrijft, maakt die boom vuil. De toets daarvoor
+   leunde op de echte keten en een schone werkboom; nu een wegwerprepo en een
+   nepregister waarin de schrijvende job het goedkoopst is. */
+test('een job die een schone checkout vraagt, draait voor een goedkopere job die een register schrijft', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const { repo, weg } = wegwerpRepo();
+  const yaml = keur => ['on:', '  push:', 'jobs:',
+    '  schrijft:', '    steps:', '      - run: npm run activering:vast',
+    '  keur:', '    steps:', '      - run: node scripts/check.js', ...(keur ? ['        env:', '          RTG_BASIS: ' + BASIS_SHA] : [])];
+  const metHerleiding = fixtureMap({ 'reeks.yml': yaml(true) });
+  const zonder = fixtureMap({ 'reeks.yml': yaml(false) });
+  try {
+    for (const [map, verwacht, waarom] of [
+      [metHerleiding, ['keur:check:draait', 'schrijft:activering:draait'], 'de schone checkout gaat voor de schrijver'],
+      [zonder, ['schrijft:activering:draait', 'keur:check:draait'], 'zonder schone checkout de goedkoopste eerst']]) {
+      const register = path.join(map, 'nep.cilokaal');
+      const poorten = {};
+      for (const r of lokaal.plan({ map, alle: true, gedekt: new Set(), wortel: repo }))
+        poorten[r.sleutel] = { ms: r.gat.job === 'schrijft' ? 1 : 400000 };
+      fs.writeFileSync(register, JSON.stringify({ poorten }));
+      const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register, wortel: repo });
+      assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.naam + ':' + r.stand), verwacht, waarom);
+    }
+  } finally {
+    weg();
+    for (const m of [metHerleiding, zonder]) fs.rmSync(m, { recursive: true, force: true });
+  }
 });
 
 test('de echte keten: de norm van ci.yml leest de ingecheckte registers, ook als de beproeving-job goedkoper is', t => {

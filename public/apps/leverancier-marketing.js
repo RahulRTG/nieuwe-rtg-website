@@ -115,7 +115,7 @@ function kaart(v) {
    Een regel die niet gemeten is, zegt dat met woorden; status hangt nooit aan kleur alleen. */
 async function laadBalie() {
   const d = await api('/api/supplier/marketing/balie', {});
-  toonOchtend(d.ochtend);
+  toonOchtend(d.ochtend); toonStart(d.start);
   const j = d.journaal;
   $('#balieStand').textContent = d.open + (d.open === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit.' +
     (j ? ' Journaal: ' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + (j.klopt ? ', keten klopt.' : ', KETEN KLOPT NIET.') : '');

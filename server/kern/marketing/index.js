@@ -49,5 +49,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   const pipeline = require('./pipeline')({ dossier, balie, bron: pipelineBron });
   /* De Delivery-afdeling (MARKETING.md par. 6.6): kickoff en wekelijkse stand van een klus. */
   const delivery = require('./delivery')({ dossier, balie, bron: deliveryBron });
-  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, teampost, pipeline, delivery };
+  /* De startgids (./start.js): vier stappen, gelezen uit wat er al staat. */
+  const start = require('./start')({ dossier, balie, aanmelding });
+  return { start, dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, teampost, pipeline, delivery };
 };

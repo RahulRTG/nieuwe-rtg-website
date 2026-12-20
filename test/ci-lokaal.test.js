@@ -765,7 +765,7 @@ const BASIS_SHA = '${{ github.event.pull_request.base.sha }}';
 function basisGat(env, opties) {
   const o = opties || {};
   return W.poortenVan('fixture.yml', [
-    'on:', ...(o.on || ['  push:', '    branches: [ main ]']),
+    'on:', ...(o.on || ['  push:']),
     'jobs:',
     ...(o.voor || []),
     '  keur:', ...(o.jobRegels || []), '    steps:',
@@ -824,6 +824,21 @@ test('de herleiding vraagt een gebeurtenis waarin de keten de waarde zelf leeg g
   const dispatch = basisGat({ RTG_BASIS: BASIS_SHA }, { on: ['  pull_request:', '  workflow_dispatch:'] });
   assert.equal(W.oordeel(dispatch).lokaal, true);
   assert.equal(dispatch.herleiding[0].vorm, 'workflow_dispatch', 'de vorm is wat de werkstroom kent');
+  /* EEN PUSH MET EEN FILTER draait de keten op een tak niet (of alleen als
+     bepaalde paden veranderen). Eerst herleidden ze alle drie tot de pushvorm. */
+  for (const on of [['  push:', '    branches: [ main ]', '  pull_request:'], ['  push:', '    tags: [ "v*" ]', '  pull_request:'],
+    ['  push:', "    branches-ignore: [ '**' ]"], ['  push:', '    paths: [ "scripts/**" ]']]) {
+    const gat = basisGat({ RTG_BASIS: BASIS_SHA }, { on });
+    assert.equal(W.oordeel(gat).soortReden, 'ketenwaarde', on.join(' '));
+    assert.deepEqual(gat.herleiding, [], on.join(' '));
+    assert.deepEqual(W.stapOmgeving(gat), {}, on.join(' '));
+  }
+  /* Met workflow_dispatch ernaast draait de keten hem wel op een tak, en dan is
+     dat de vorm; de push op main niet. */
+  const beide = basisGat({ RTG_BASIS: BASIS_SHA }, { on: ['  push:', '    branches: [ main ]', '  workflow_dispatch:'] });
+  assert.deepEqual(beide.herleiding.map(h => h.vorm), ['workflow_dispatch']);
+  const kaal = basisGat({ RTG_BASIS: BASIS_SHA }, { on: ['  push:', '  pull_request:'] });
+  assert.deepEqual(kaal.herleiding.map(h => h.vorm), ['push'], 'een push zonder filter draait op elke tak');
 
   const voorwaarde = [
     { stapIf: "github.event_name == 'pull_request'" },
@@ -870,7 +885,14 @@ test('een run-blok met meer dan de ene opdracht wordt niet herleid', () => {
     [['node scripts/check.js'], { env: ['BASH_ENV: ./zet-basis.sh'] }, 'bash leest eerst een opstartbestand'],
     [['node scripts/check.js'], { stapRegels: ['        shell: pwsh'] }],
     [['node scripts/check.js'], { jobRegels: ['    defaults:', '      run:', '        shell: python {0}'] }],
-    [['node scripts/check.js'], { voor: ['      - run: echo "RTG_BASIS=HEAD~1" >> "$GITHUB_ENV"'] }, 'een eerdere stap schrijft de omgeving van de job']
+    [['node scripts/check.js'], { voor: ['      - run: echo "RTG_BASIS=HEAD~1" >> "$GITHUB_ENV"'] }, 'een eerdere stap schrijft de omgeving van de job'],
+    [['node scripts/check.js'], { wsRegels: ['defaults:', '  run:', '    shell: pwsh'] }, 'de shell van de hele werkstroom'],
+    [['node scripts/check.js'], { env: ['ENV: ./zet-basis.sh'] }, 'sh leest ENV zoals bash BASH_ENV leest'],
+    [['node scripts/check.js'], { voor: ['      - uses: derde/zet-basis@0123456789abcdef0123456789abcdef01234567'] },
+      'een action kan de omgeving van de job zetten (core.exportVariable)'],
+    [['node scripts/check.js'], { voor: ['      - uses: actions/checkout@v7'] }, 'een bekende action, maar niet vastgepind'],
+    [['node scripts/check.js'], { voor: ['      - run: node scripts/zet-basis-bestaat-niet.js'] }, 'een eerder script dat hier niet te lezen is'],
+    [['node scripts/check.js'], { voor: ['      - run: node scripts/lib/werkstroom.js'] }, 'een eerder script dat GITHUB_ENV noemt']
   ];
   for (const [run, opties, waarom] of geweigerd) {
     const gat = blokGat(run, opties);
@@ -892,7 +914,9 @@ test('een run-blok met meer dan de ene opdracht wordt niet herleid', () => {
     [['# de deltapoort', 'node scripts/check.js']],
     [['node scripts/check.js'], { wsRegels: ['defaults:', '  run:', '    shell: bash'] }],
     [['node scripts/check.js'], { stapRegels: ['        shell: bash'] }],
-    [['node scripts/check.js'], { voor: ['      - run: npm ci'] }]
+    [['node scripts/check.js'], { voor: ['      - run: npm ci'] }],
+    [['node scripts/check.js'], { voor: ['      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      '      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', '      - run: npm run check'] }]
   ]) {
     const gat = blokGat(run, opties);
     const wie = JSON.stringify([run, opties || {}]);

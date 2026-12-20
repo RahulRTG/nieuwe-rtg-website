@@ -511,9 +511,9 @@ function alleenVerdeeld(opdracht) {
    Wat er niet onder valt, blijft ketenwaarde: een andere expressie (head.sha,
    inputs.*, secrets.*, run_id), dezelfde expressie in een samenstelling
    (`base.sha || github.sha` is onder push de commit zelf), een expressie in de
-   opdracht, een werkstroom zonder push of workflow_dispatch in `on:`, en een
-   stap die achter een `if:` staat, in de stap, de job of een job waar hij op
-   wacht. Hier staat geen evaluator voor GitHub-expressies, dus of die `if:`
+   opdracht, een werkstroom zonder workflow_dispatch of een push zonder filter
+   in `on:` (opElkeTak hieronder), en een stap die achter een `if:` staat, in
+   de stap, de job of een job waar hij op wacht. Hier staat geen evaluator voor GitHub-expressies, dus of die `if:`
    onder push waar is, valt hier niet te zeggen; dan weigeren we. En een
    run-blok met meer dan deze ene opdracht erin (alleenDezeOpdracht hieronder).
 
@@ -565,17 +565,48 @@ function alleenDezeOpdracht(ws, job, stap, env, opdracht, namen) {
   const shell = [stap.shell, standaard(job), standaard(ws.doc)].find(s => s !== undefined);
   if (shell !== undefined && !['bash', 'sh'].includes(shell)) return false;
   const stappen = Array.isArray(job.steps) ? job.steps : [];
-  return !stappen.slice(0, stappen.indexOf(stap)).some(s => s && typeof s.run === 'string' && /GITHUB_ENV/.test(s.run));
+  return stappen.slice(0, stappen.indexOf(stap)).every(laatOmgevingStaan);
+}
+
+/* KAN EEN EERDERE STAP DE OMGEVING VAN DE JOB ZETTEN? Een run-blok dat naar
+   $GITHUB_ENV schrijft wel, maar dat zag deze regel eerst als enige. Een action
+   kan het ook (core.exportVariable), en een script dat $GITHUB_ENV zelf opent
+   net zo goed. Daarom: een action alleen als hij op de korte lijst staat en op
+   een volledige commit is vastgepind (checkout en setup-node zetten geen naam
+   van dit huis), en een run-blok alleen als het $GITHUB_ENV niet noemt en geen
+   eigen script draait dat het noemt of dat hier niet te lezen is. */
+const VERTROUWDE_ACTIE = /^actions\/(?:checkout|setup-node)@[0-9a-f]{40}$/;
+function laatOmgevingStaan(s) {
+  if (!s || typeof s !== 'object') return false;
+  if (typeof s.uses === 'string') return VERTROUWDE_ACTIE.test(s.uses.trim());
+  if (typeof s.run !== 'string') return true;
+  if (/GITHUB_ENV/.test(s.run)) return false;
+  return opdrachtenUit(s.run).every(({ opdracht }) => eigenScripts({ opdracht, opgelost: doelVan(opdracht).opgelost })
+    .every(pad => { const bron = bronVan(pad); return bron !== null && !/GITHUB_ENV/.test(bron); }));
 }
 
 /* Welke omgevingswaarden van dit gat de tabel herleidt. Leeg als er iets is dat
    hem uitsluit; dan blijft elke `${{` gewoon ketenwaarde. */
+/* DRAAIT DE KETEN DEZE GEBEURTENIS OP ELKE TAK? workflow_dispatch wel: wie hem
+   start, kiest de tak. push alleen zonder filter. `push: branches: [main]`,
+   `push: tags: [v*]` en `push: branches-ignore: ['**']` herleidden eerst
+   allemaal tot de pushvorm, terwijl de keten bij die werkstroom op een tak geen
+   push draait; dan vergeleek de lokale ronde met het aftakpunt in een vorm die
+   de keten zo nooit draait. Een paths-filter maakt de push ook voorwaardelijk. */
+function opElkeTak(ws, gebeurtenis) {
+  if (gebeurtenis === 'workflow_dispatch') return true;
+  if (gebeurtenis !== 'push') return false;
+  const p = (ws.doc.on || ws.doc.true || {}).push;
+  return p === null || p === undefined || p === '' ||
+    (typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length === 0);
+}
+
 function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
   if (KETENWAARDE.test(opdracht) || !zonderVoorwaarde(jobs, jobId, stap)) return [];
   const uit = [];
   for (const [naam, waarde] of Object.entries(env)) {
     const regel = HERLEIDING.find(h => h.atoom === waarde);
-    const vorm = regel ? regel.vormen.filter(v => (ws.aanleiding || []).includes(v)) : [];
+    const vorm = regel ? regel.vormen.filter(v => (ws.aanleiding || []).includes(v) && opElkeTak(ws, v)) : [];
     if (vorm.length) uit.push({ naam, atoom: regel.atoom, waarde: regel.waarde, vorm: vorm.join('/'), eist: [...regel.eist] });
   }
   if (uit.length && !alleenDezeOpdracht(ws, jobs[jobId], stap, env, opdracht, uit.map(h => h.naam))) return [];

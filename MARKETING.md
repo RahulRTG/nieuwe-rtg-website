@@ -361,6 +361,17 @@ pas na een expliciet integratiebesluit.
    alleen aan of uit en wanneer.*
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
    ook als concept voor externe platforms (par. 3.1).
+   *Stand op 20 december 2026: de Repurposer staat
+   (`server/kern/marketing/hergebruik.js`). Op het marketingscherm heeft elk
+   goedgekeurd stuk de knop "Hergebruik voor andere uitgangen". Hij haalt het
+   onderwerp en de kern uit het stuk en zet die in de opzet van elke andere
+   uitgang uit het merkdossier. Voor `extern` maakt hij twee varianten om zelf
+   te plaatsen: een kort bericht tot 280 tekens en een lang bijschrift tot 2200
+   tekens. Hij werkt zonder model en zonder beeld; beeldverhouding en
+   ondertitels vragen beeldmateriaal, en dat levert de ondernemer zelf. Elk
+   resultaat is een apart voorstel op de balie, en de huisregels gelden er
+   opnieuw voor. Per uitgang wordt een stuk één keer hergebruikt, tenzij dat
+   voorstel werd afgewezen. Een afgeleid stuk wordt niet opnieuw hergebruikt.*
 7. **Vindbaarheid in de RTG-browser** (par. 3.5).
 8. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
 

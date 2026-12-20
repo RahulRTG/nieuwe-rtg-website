@@ -63,6 +63,13 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.draaiboeken.start(req.supplier.code, req.body, wie(req)));
   });
 
+  /* De Repurposer (kern/marketing/hergebruik.js): een goedgekeurd stuk wordt
+     voorstellen voor de andere uitgangen. Hij legt alleen voorstellen op de balie. */
+  app.post('/api/supplier/marketing/hergebruik', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.repurposer.hergebruik(req.supplier.code, req.body, wie(req)));
+  });
+
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

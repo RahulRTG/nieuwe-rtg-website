@@ -65,5 +65,6 @@ module.exports = ({ schoon, dossier, balie }) => {
     return { ...r, werkwijze: 'opzet', uitleg: 'Opgebouwd uit het merkdossier en uw invoer, zonder model. Vul aan op de balie voordat u goedkeurt.' };
   }
 
-  return { schrijf, AGENTS };
+  /* De opzet is ook van de Repurposer (./hergebruik.js): één vorm per uitgang. */
+  return { schrijf, opzet, AGENTS };
 };

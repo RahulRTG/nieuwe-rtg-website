@@ -70,6 +70,12 @@ const CONTRACTEN = {
     bewijs: bewijs2('test/marketing-draaiboeken.test.js 5 en test/marketing-draaiboeken-routes.test.js 3: starten verstuurt niets'),
     afgetekend: AF2
   },
+  'POST /api/supplier/marketing/hergebruik': {
+    mutatieId: 'supplier.marketing.hergebruiken', herkomst: 'mens',
+    semantiek: { klasse: 'hooguitEens' }, toegang: AUTH, stand: 'PROTECTED',
+    bewijs: bewijs2('test/marketing-repurposer.test.js 4 en test/marketing-routes.test.js 7: een tweede keer legt voor een uitgang met een open of goedgekeurd afgeleid voorstel niets nieuws neer'),
+    afgetekend: AF2
+  },
   'POST /api/member/zaakpost': {
     mutatieId: 'member.zaakpost.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',

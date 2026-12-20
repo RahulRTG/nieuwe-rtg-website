@@ -75,6 +75,8 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.locator('#dosVorm').selectOption('u');
     await page.locator('#dosUitgangen [data-uitgang="salon"]').click();
     assert.equal(await page.locator('#dosUitgangen [data-uitgang="salon"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('#dosUitgangen [data-uitgang="extern"]').click();
+    assert.equal(await page.locator('#dosUitgangen [data-uitgang="extern"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#dosNiet').fill('goedkoop');
     await page.locator('#dosBewaar').click();
     await page.waitForFunction(() => /Versie 1/.test(document.querySelector('#dossierStand').textContent));
@@ -103,6 +105,13 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     assert.match(await page.locator('[data-regel="wacht"]').textContent(), /Er wacht niets/);
     const na = (await post('/api/supplier/salon/stats', {}, manager)).body;
     assert.equal((na.posts || 0), (voor.posts || 0) + 1);
+
+    /* de Repurposer maakt er twee externe varianten van, en verstuurt niets */
+    await page.getByRole('button', { name: 'Hergebruik voor andere uitgangen' }).click();
+    await page.waitForFunction(() => /2 nieuwe voorstellen liggen op de balie/.test(document.querySelector('#melding').textContent));
+    assert.match(await page.locator('#balieStand').textContent(), /2 voorstellen wachten/);
+    assert.match(await page.locator('#balie').textContent(), /Formaat: kort bericht \(tot 280 tekens\)/);
+    assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

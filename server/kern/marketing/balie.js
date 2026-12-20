@@ -50,8 +50,9 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       journaal: journaal ? journaal.stand(code) : null };
   }
 
-  /* `intern` komt alleen van een draaiboek (./draaiboeken.js), nooit uit een
-     verzoek: daarop staat de regel die bij het verzenden wordt geteld. */
+  /* `intern` komt alleen uit de motor, nooit uit een verzoek: van een draaiboek
+     (./draaiboeken.js) de regel die bij het verzenden wordt geteld, van de
+     Repurposer (./hergebruik.js) het stuk waarvan dit voorstel is afgeleid. */
   function voorstel(code, body, door, intern) {
     const b = body || {};
     const d = dossier.huidig(code);
@@ -74,6 +75,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       treffers: V.toets(concept, d), uitgevoerd: false
     };
     if (intern && intern.regel) v.regel = intern.regel;
+    if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     rij.push(v);
     noteer(code, v, 'voorstel', v.door);
     save();

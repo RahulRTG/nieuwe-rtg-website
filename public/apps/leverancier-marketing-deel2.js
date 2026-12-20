@@ -1,4 +1,4 @@
-/* Het marketingscherm, deel twee: DE OCHTEND en DE DRAAIBOEKEN.
+/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN en DE REPURPOSER.
 
    De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat
    de balie meestuurt en schrijft niets.
@@ -9,6 +9,9 @@
    Een draaiboek is een regel en geen lijst: de zaak ziet hier hoeveel
    aangemelde klanten er nu in vallen, nooit wie. Starten legt een voorstel op
    de balie; pas goedkeuren daar verstuurt, aan wie er DAN in valt.
+
+   De Repurposer (server/kern/marketing/hergebruik.js) maakt van een
+   goedgekeurd stuk voorstellen voor de andere uitgangen; hij verstuurt niets.
 
    Deelt $, api, meld en laadBalie met leverancier-marketing.js; dat bestand
    roept toonOchtend en laadDraaiboeken aan. */
@@ -50,3 +53,18 @@ async function startDraaiboek() {
   } catch (e) { meld(e.message); } finally { b.disabled = false; }
 }
 
+
+function hergebruikKnop(v) {
+  if (v.status !== 'goedgekeurd' || v.afgeleidVan) return '';
+  return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
+}
+async function hergebruik(knop) {
+  knop.disabled = true;
+  try {
+    const r = await api('/api/supplier/marketing/hergebruik', { id: knop.closest('[data-voorstel]').dataset.voorstel });
+    const n = r.voorstellen.length;
+    meld(n + (n === 1 ? ' nieuw voorstel ligt' : ' nieuwe voorstellen liggen') + ' op de balie; er is nog niets verstuurd.' +
+      (r.overgeslagen.length ? ' Overgeslagen: ' + r.overgeslagen.map((o) => UITGANG[o.uitgang] || o.uitgang).join(', ') + ' (ligt er al).' : ''));
+  } catch (e) { meld(e.message); }
+  await laadBalie();
+}

@@ -5,7 +5,7 @@
    (./balie.js) de marketingochtend
    (./ochtend.js), een lezing zonder eigen opslag, en de draaiboeken voor nurture
    en win-back (./draaiboeken.js) met de aanmeldingen (./aanmelding.js). De eerste agents staan in
-   ./agents.js. De agents van het team zijn geen
+   ./agents.js, de Repurposer in ./hergebruik.js. De agents van het team zijn geen
    apps maar voorstelmakers: zij leggen een voorstel op de balie, en wie het
    uitvoert is de bestaande eigenaar van de uitgang. Die eigenaar wordt
    aangereikt (`uitgangen`), niet opgehaald -- zie de kop van ./balie.js. */
@@ -26,5 +26,6 @@ module.exports = ({ db, save, schoon, uitgangen, klanten }) => {
   const agents = require('./agents')({ schoon, dossier, balie });
   const ochtend = require('./ochtend')({ balie });
   draaiboeken = require('./draaiboeken')({ schoon, dossier, balie, aanmelding, klanten });
-  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken };
+  const repurposer = require('./hergebruik')({ dossier, balie, agents });
+  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer };
 };

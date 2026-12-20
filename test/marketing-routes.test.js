@@ -44,7 +44,7 @@ test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt
   assert.equal((await api('/api/supplier/marketing/dossier', {})).status, 401);
   for (const pad of ['/api/supplier/marketing/dossier', '/api/supplier/marketing/dossier/zet',
     '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis',
-    '/api/supplier/marketing/agent']) {
+    '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -136,4 +136,30 @@ test('6. de website krijgt het voorstel in zijn concept, De Salon plaatst het', 
   assert.equal(s.uitgevoerd, true, s.uitgangReden);
   assert.equal(s.uitkomst, 'geplaatst op De Salon');
   assert.equal((await api('/api/supplier/salon/stats', {}, manager)).body.posts, postsVoor + 1, 'een post erbij op De Salon');
+});
+
+test('7. de Repurposer legt een goedgekeurde post als voorstellen op de balie, en plaatst of verstuurt niets', async () => {
+  const lijst = (await api('/api/supplier/marketing/balie', {}, manager)).body;
+  const bron = lijst.voorstellen.find((v) => v.uitkomst === 'geplaatst op De Salon');
+  assert.ok(bron, 'de post uit toets 6 is de bron');
+  const postsVoor = (await api('/api/supplier/salon/stats', {}, manager)).body.posts;
+  const conceptenVoor = (await api('/api/supplier/rtmail/concepten', {}, manager)).body.concepten.length;
+  const openVoor = lijst.open;
+
+  const r = await api('/api/supplier/marketing/hergebruik', { id: bron.id, uitgangen: ['rtmail', 'extern'] }, manager);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.werkwijze, 'opzet');
+  assert.deepEqual(r.body.voorstellen.map((v) => v.uitgang).sort(), ['extern', 'extern', 'rtmail']);
+  assert.ok(r.body.voorstellen.every((v) => v.status === 'wacht' && v.afgeleidVan === bron.id));
+
+  assert.equal((await api('/api/supplier/salon/stats', {}, manager)).body.posts, postsVoor, 'niets geplaatst');
+  assert.equal((await api('/api/supplier/rtmail/concepten', {}, manager)).body.concepten.length, conceptenVoor, 'geen concept in het postvak');
+  assert.equal((await api('/api/supplier/marketing/balie', {}, manager)).body.open, openVoor + 3);
+
+  /* een tweede keer: er ligt al iets voor die uitgangen, dus niets nieuws */
+  const nog = await api('/api/supplier/marketing/hergebruik', { id: bron.id, uitgangen: ['rtmail', 'extern'] }, manager);
+  assert.equal(nog.status, 200);
+  assert.equal(nog.body.voorstellen.length, 0);
+  assert.deepEqual(nog.body.overgeslagen.map((o) => o.uitgang).sort(), ['extern', 'rtmail']);
+  assert.equal((await api('/api/supplier/marketing/hergebruik', { id: 'onbekend' }, manager)).status, 404);
 });

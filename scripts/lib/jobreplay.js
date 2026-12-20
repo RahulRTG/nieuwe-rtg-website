@@ -140,6 +140,78 @@ function indeling(atoom) {
   return n ? { tabel: 'nooit', regel: n } : null;
 }
 
+/* DE EXPRESSIE (stap 16) -- fail-closed, en alleen dit: `||`, `&&`, format()
+   met een letterlijke opmaak, een letterlijke tekst tussen enkele quotes,
+   true, false en null, en een pad (github.sha, inputs.profile, env.X). Geen
+   ==, !=, !, < of >, geen haakjes om te groeperen, geen getal, index of * en
+   geen andere functie: daar geeft ontleed() null, en dan blijft de expressie
+   wat ze was (NOOIT, `samengesteld`). Wat een pad waard is, zegt reken() niet
+   zelf; dat vraagt hij aan wie rekent, en die gooit bij een pad zonder waarde.
+
+   DE REGELS VAN GITHUB. `a || b` geeft a als a waar is en anders b, `a && b`
+   geeft a als a onwaar is en anders b, en && bindt sterker dan ||. Onwaar zijn
+   false, null, '', 0 en NaN. In een `${{ }}` wordt de uitkomst tekst: null
+   wordt '', een boolean 'true' of 'false'. format('{0}/x', a) zet de tekst
+   van argument N op {N}, {{ en }} zijn een letterlijke accolade, en een
+   opmaak die daar niet in past of een argument noemt dat er niet is, is een
+   fout van de werkstroom: hier null. Een functie heet precies `format`; een
+   andere schrijfwijze valt, net als in HERLEIDING, buiten de tabel. */
+const TOKEN = /\s+|(\|\||&&|[(),])|'((?:[^']|'')*)'|([A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)*)/y;
+function opmaak(vorm, args) {
+  return vorm.replace(/\{\{|\}\}|\{(\d+)\}|[{}]/g, (t, n) => {
+    if (t === '{{' || t === '}}') return t[0];
+    if (n === undefined || Number(n) >= args.length) throw new Error('ongeldige opmaak ' + JSON.stringify(vorm));
+    return args[Number(n)];
+  });
+}
+function ontleed(expressie) {
+  const s = String(expressie), t = [];
+  for (let i = 0; i < s.length;) {
+    TOKEN.lastIndex = i;
+    const m = TOKEN.exec(s);
+    if (!m) return null;
+    i = TOKEN.lastIndex;
+    if (m[1]) t.push({ op: m[1] });
+    else if (m[2] !== undefined) t.push({ tekst: m[2].replace(/''/g, "'") });
+    else if (m[3]) t.push({ pad: m[3] });
+  }
+  let p = 0;
+  const neem = op => (t[p] && t[p].op === op ? ++p : 0);
+  const fout = () => { throw new Error('buiten de grammatica'); };
+  const term = () => {
+    const x = t[p++] || fout();
+    if (x.tekst !== undefined) return { lit: x.tekst };
+    if (!x.pad) fout();
+    if (neem('(')) {
+      const vorm = x.pad === 'format' ? t[p++] : fout();
+      if (!vorm || vorm.tekst === undefined) fout();
+      const args = [];
+      while (neem(',')) args.push(of());
+      if (!neem(')')) fout();
+      opmaak(vorm.tekst, args.map(() => ''));
+      return { format: vorm.tekst, args };
+    }
+    return x.pad === 'true' || x.pad === 'false' ? { lit: x.pad === 'true' } : x.pad === 'null' ? { lit: null } : { pad: x.pad };
+  };
+  const en = () => { let l = term(); while (neem('&&')) l = { en: [l, term()] }; return l; };
+  const of = () => { let l = en(); while (neem('||')) l = { of: [l, en()] }; return l; };
+  try { const boom = of(); return p === t.length ? boom : null; } catch (e) { return null; }
+}
+const paden = b => b.pad ? [b.pad] : b.format !== undefined ? b.args.flatMap(paden) : b.en || b.of ? (b.en || b.of).flatMap(paden) : [];
+const onwaar = v => v === false || v === null || v === '' || v === 0 || (typeof v === 'number' && Number.isNaN(v));
+function alsTekst(v) {
+  if (v === null) return '';
+  if (typeof v === 'string' || typeof v === 'boolean') return String(v);
+  throw new Error('geen tekst: ' + JSON.stringify(v));
+}
+function reken(b, waarde) {
+  if ('lit' in b) return b.lit;
+  if (b.pad) return waarde(b.pad);
+  if (b.format !== undefined) return opmaak(b.format, b.args.map(a => alsTekst(reken(a, waarde))));
+  const links = reken((b.en || b.of)[0], waarde);
+  return (b.en ? onwaar(links) : !onwaar(links)) ? links : reken((b.en || b.of)[1], waarde);
+}
+
 const ACTIE = /^actions\/(checkout|setup-node|upload-artifact|cache|cache\/restore|cache\/save)@[0-9a-f]{40}$/;
 const MET = {
   checkout: ['ref', 'fetch-depth', 'persist-credentials'],
@@ -462,7 +534,8 @@ function voer(stap, c) {
   }
 }
 
-module.exports = { HERLEIDING, NOOIT, NOOIT_RUNNER, atomenIn, indeling, herspeelbaar, speel, vul, uploadBestanden };
+module.exports = { HERLEIDING, NOOIT, NOOIT_RUNNER, atomenIn, indeling, herspeelbaar, speel, vul, uploadBestanden,
+  ontleed, reken, paden, alsTekst };
 
 /* node scripts/lib/jobreplay.js <werkstroom>#<job> -- een job met de hand. */
 if (require.main === module) {

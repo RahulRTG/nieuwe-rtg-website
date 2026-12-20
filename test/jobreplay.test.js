@@ -133,6 +133,79 @@ test('HERLEIDING en NOOIT zijn gescheiden, en vul() vult alleen HERLEIDING in', 
   assert.deepEqual(JR.atomenIn('echo $CANDIDATE_SHA $MY_GITHUB_X ${CIRCLE}', true), [], 'een eigen naam is geen naam van de runner');
 });
 
+/* ------------------------------------------------------------- de expressie */
+
+/* DE EVALUATOR (stap 16) neemt alleen ||, &&, format() en letterlijke waarden
+   aan, en rekent zoals GitHub: || en && geven een van hun operanden terug en
+   niet true of false, && bindt sterker, en in een ${{ }} wordt null '' en een
+   boolean 'true' of 'false'. Alles daarbuiten is null, en dan rekent niemand. */
+test('de evaluator: alleen ||, &&, format() en letterlijke waarden, met de regels van GitHub', () => {
+  const waarden = { a: 'a', leeg: '', nul: null, nee: false, ja: true, z: 'z', w: '/w' };
+  const uit = (e, extra) => {
+    const b = JR.ontleed(e);
+    assert.ok(b, 'aangenomen: ' + e);
+    const w = Object.assign({}, waarden, extra);
+    return JR.reken(b, p => { assert.ok(Object.prototype.hasOwnProperty.call(w, p), 'pad ' + p); return w[p]; });
+  };
+  const gevallen = [
+    ['leeg || a', 'a'], ['a || z', 'a'], ['nul || nee', false], ["leeg || ''", ''], ['nee && z', false], ['ja && z', 'z'],
+    ['leeg && z', ''], ['a || nee && z', 'a'], ['leeg || ja && z', 'z'], ['nul && a || z', 'z'], ["'it''s'", "it's"],
+    ["null || 'x'", 'x'], ['true && false', false], ["format('{1}-{0}', a, z)", 'z-a'], ["format('{{{0}}}', a)", '{a}'],
+    ["format('{0}|{1}|{2}', ja, nul, nee)", 'true||false'], ["nee && format('{0}/p', w) || ''", ''], ["ja && format('{0}/p', w) || ''", '/w/p']];
+  for (const [e, verwacht] of gevallen) assert.deepEqual(uit(e), verwacht, e);
+  assert.deepEqual(JR.paden(JR.ontleed("x.y && format('{0}', github.workspace) || inputs.k")), ['x.y', 'github.workspace', 'inputs.k']);
+  assert.deepEqual([null, true, false, '', 'x'].map(JR.alsTekst), ['', 'true', 'false', '', 'x']);
+  assert.throws(() => JR.alsTekst(undefined));
+  const buiten = ["a == 'b'", 'a != b', '!a', '(a || b)', 'a || (b)', 'a[0]', "github['token']", 'toJSON(steps)', "contains(a, 'b')",
+    "FORMAT('{0}', a)", "Format('{0}', a)", 'format(a, b)', "format('{1}', a)", "format('{', a)", "format('}', a)", "format('{0}' a)",
+    "format('{0}', a", '1', 'a || 1', 'a ||', '|| a', 'a b', '', '   ', "'open", 'a > b', 'a < b', 'a.*.b', 'a.b.', '.a', 'a && && b'];
+  for (const e of buiten) assert.equal(JR.ontleed(e), null, e);
+});
+
+/* HET CORPUS (T9): elke expressie in .github/workflows. Wat de evaluator
+   aanneemt, past in zijn grammatica, en wat hij weigert niet: een onafhankelijke
+   lezing hieronder (buiten letterlijke teksten geen ==, !=, !, <, >, [, *, getal
+   of haakje, behalve dat van format) moet het daarover met hem eens zijn. En de
+   samengestelde expressies die hij aanneemt, staan hier met naam: een nieuwe
+   hoort een mens te bereiken en niet stil mee te rekenen. */
+const WERKSTROMEN = path.join(__dirname, '..', '.github', 'workflows');
+const echteExpressies = () => {
+  const alle = new Map();
+  for (const f of fs.readdirSync(WERKSTROMEN).filter(n => /\.ya?ml$/.test(n)).sort())
+    for (const m of fs.readFileSync(path.join(WERKSTROMEN, f), 'utf8').matchAll(/\$\{\{([\s\S]*?)\}\}/g))
+      if (!alle.has(m[1].trim())) alle.set(m[1].trim(), f);
+  return alle;
+};
+test('het corpus: de evaluator op elke expressie in de echte werkstromen', () => {
+  const alle = echteExpressies();
+  assert.ok(alle.size > 80, 'de werkstromen zijn gelezen (' + alle.size + ' expressies)');
+  const ander = e => /==|!=|[!<>[\]*]|(?<![\w.-])\d|(?<!\bformat)\(/.test(e.replace(/'(?:[^']|'')*'/g, "''"));
+  const samengesteld = [];
+  for (const [e, f] of alle) {
+    const b = JR.ontleed(e);
+    assert.equal(b === null, ander(e), f + ': ' + e);
+    if (b && !b.pad) samengesteld.push(f + ': ' + e);
+  }
+  assert.deepEqual(samengesteld, [
+    'ci.yml: github.event.pull_request.number || github.ref',
+    "live-monitor.yml: steps.meet.outputs.tls_status || 'onbekend'",
+    "live-monitor.yml: steps.meet.outputs.sonde_status || 'onbekend'",
+    "ronde.yml: inputs.scope || 'full'",
+    'ronde.yml: inputs.candidate || github.sha',
+    "ronde.yml: inputs.profile && format('{0}/artifacts/performance-debt/profiles', github.workspace) || ''"]);
+  /* De twee van ronde.yml#performance-debt, zoals GitHub ze rekent: met de
+     standaardwaarden (candidate '', profile false) en met een ingevulde start. */
+  const kandidaat = JR.ontleed('inputs.candidate || github.sha');
+  const profiel = JR.ontleed("inputs.profile && format('{0}/artifacts/performance-debt/profiles', github.workspace) || ''");
+  const sha = 'a'.repeat(40), x = 'b'.repeat(40);
+  const met = w => p => { assert.ok(Object.prototype.hasOwnProperty.call(w, p), p); return w[p]; };
+  const basis = { 'github.sha': sha, 'github.workspace': '/home/runner/work/r/r' };
+  assert.equal(JR.reken(kandidaat, met(Object.assign({ 'inputs.candidate': '' }, basis))), sha);
+  assert.equal(JR.reken(kandidaat, met(Object.assign({ 'inputs.candidate': x }, basis))), x);
+  assert.equal(JR.alsTekst(JR.reken(profiel, met(Object.assign({ 'inputs.profile': false }, basis)))), '');
+  assert.equal(JR.reken(profiel, met(Object.assign({ 'inputs.profile': true }, basis))), '/home/runner/work/r/r/artifacts/performance-debt/profiles');
+});
+
 /* ------------------------------------------------------------- herspeelbaar */
 
 /* WAT NIET MAG, LAAT DE JOB STAAN ZOALS HIJ WAS. Elke variant hieronder wijkt

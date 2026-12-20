@@ -76,6 +76,31 @@ const CONTRACTEN = {
     bewijs: bewijs2('test/marketing-repurposer.test.js 4 en test/marketing-routes.test.js 7: een tweede keer legt voor een uitgang met een open of goedgekeurd afgeleid voorstel niets nieuws neer'),
     afgetekend: AF2
   },
+  'POST /api/supplier/marketing/vindbaarheid': {
+    mutatieId: 'supplier.marketing.vindbaarheid.lezen', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs2('test/marketing-vindbaar-routes.test.js 2 en 3: lezen geeft site, tellingen en suggesties'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept alleen vindbaar.lees() aan; die leest de site, de tellingen en de lege zoekwoorden via zaakKanalen.vindbaarheid() en leegZoekwoorden(), roept geen save() aan en schrijft niets. supplierAuth zet de zaak uit het token.',
+    afgetekend: AF2
+  },
+  'POST /api/supplier/marketing/vindbaarheid/voorstel': {
+    mutatieId: 'supplier.marketing.vindbaarheid.voorstel', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De SEO Writer dient alleen een voorstel in op de balie; elk verzoek is een nieuw voorstel. Een dubbel gaat nergens heen: niets verlaat de balie zonder goedkeuring van de manager, die het tweede afwijst.',
+    bewijs: bewijs2('test/marketing-vindbaar.test.js 1 en test/marketing-vindbaar-routes.test.js 3: tot goedkeuring staat er niets op de site'),
+    afgetekend: AF2
+  },
+  /* De zoekroute van de RTG-browser is van routes/webbrowser.js, maar telt sinds
+     de vindbaarheid (MARKETING.md par. 3.5) wat er gebeurt: welke sites
+     verschenen, of dat een zoekopdracht niets opleverde. Daarom staat haar
+     contract hier, naast de afdeling die die tellingen leest. */
+  'POST /api/browser/zoek': {
+    mutatieId: 'browser.zoek', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Zoeken verandert niets aan een site of een lid; het verhoogt alleen een telling per site per dag, of een huisbrede telling van een zoekwoord zonder resultaat. Een herhaalde zoekopdracht is een tweede zoekopdracht en telt dus twee keer; er wordt geen zoeker bewaard om dat te voorkomen, en dat is de bedoeling.',
+    bewijs: bewijs2('test/webvindbaar.test.js 4 en 5: twee keer zoeken telt twee keer, zonder zoeker; een zin of adres wordt niet bewaard'),
+    afgetekend: AF2
+  },
   'POST /api/member/zaakpost': {
     mutatieId: 'member.zaakpost.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',

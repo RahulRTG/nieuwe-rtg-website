@@ -151,7 +151,7 @@ async function beslis(knop) {
 }
 
 async function start() {
-  try { await laadDossier(); await laadBalie(); await laadDraaiboeken(); }
+  try { await laadDossier(); await laadBalie(); await laadDraaiboeken(); await laadVindbaar(); }
   catch (e) { $('#main').innerHTML = '<div class="ds-status leeg">' + esc(e.message) + '</div>'; return; }
   $('#dosBewaar').addEventListener('click', bewaarDossier);
   $('#dosUitgangen').addEventListener('click', (ev) => {
@@ -163,6 +163,7 @@ async function start() {
   $('#dbId').addEventListener('change', telDraaiboek);
   $('#dbDagen').addEventListener('change', telDraaiboek);
   $('#dbStart').addEventListener('click', startDraaiboek);
+  $('#vbVoorstel').addEventListener('click', vindbaarVoorstel);
   $('#balie').addEventListener('click', (ev) => {
     const k = ev.target.closest('button[data-actie]'); if (k) beslis(k);
     const h = ev.target.closest('button[data-hergebruik]'); if (h) hergebruik(h);

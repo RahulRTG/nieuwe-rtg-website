@@ -21,11 +21,16 @@
      website  zet een kop en een tekst onder aan het concept van de eerste site
               van de zaak. Het publiceert niets: naar buiten brengen blijft de
               knop van de leiding in de website-maker (routes/zaakweb.js).
+              ANDERS bij een voorstel van de SEO Writer (soort `vindbaar`,
+              kern/marketing/vindbaar.js): dan zet hij alleen de beschrijving
+              en trefwoorden van die site, en de RTG-browser zoekt er meteen op.
+              De inhoud van de site verandert niet.
 
    De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
 'use strict';
 
 const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
+const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
 
 module.exports = (kern, deuren) => {
   /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
@@ -80,6 +85,11 @@ module.exports = (kern, deuren) => {
   };
 
   const website = (code, v, aanroep) => {
+    if (v.soort === 'vindbaar') {
+      const r = zaakKanalen.vindbaarZet(code, ontleedVindbaar(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
+      return r.error ? { error: r.error }
+        : { ok: true, uitkomst: 'beschrijving en trefwoorden staan op de site; de RTG-browser zoekt er nu op' };
+    }
     const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error }
       : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };

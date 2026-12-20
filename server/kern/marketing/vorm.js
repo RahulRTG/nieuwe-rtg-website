@@ -24,7 +24,9 @@
    een concept dat de ondernemer zelf plaatst; er is geen koppeling. */
 const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding']);
+/* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
+   het gaat langs de uitgang `website`. */
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar']);
 
 const AANSPREEKVORMEN = Object.freeze(['je', 'u']);
 

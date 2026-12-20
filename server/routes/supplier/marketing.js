@@ -17,7 +17,9 @@ module.exports = (kern, deuren) => {
   /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
   const uitgangen = require('./marketing-uitgangen')(kern, deuren);
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
-  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code) });
+  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
+    /* De Search-afdeling leest de eigen site en de zoektellingen door dezelfde ingang. */
+    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() } });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -68,6 +70,18 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/hergebruik', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.repurposer.hergebruik(req.supplier.code, req.body, wie(req)));
+  });
+
+  /* Vindbaarheid in de RTG-browser (kern/marketing/vindbaar.js): lezen wat er
+     staat en geteld is, en de SEO Writer een voorstel op de balie laten leggen. */
+  app.post('/api/supplier/marketing/vindbaarheid', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.vindbaar.lees(req.supplier.code));
+  });
+
+  app.post('/api/supplier/marketing/vindbaarheid/voorstel', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.vindbaar.stelVoor(req.supplier.code, wie(req)));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

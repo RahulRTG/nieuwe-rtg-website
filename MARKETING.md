@@ -373,6 +373,22 @@ pas na een expliciet integratiebesluit.
    opnieuw voor. Per uitgang wordt een stuk één keer hergebruikt, tenzij dat
    voorstel werd afgewezen. Een afgeleid stuk wordt niet opnieuw hergebruikt.*
 7. **Vindbaarheid in de RTG-browser** (par. 3.5).
+   *Stand op 20 december 2026: de vindbaarheid staat. De browser
+   (`server/kern/webmaker-blader.js`) zoekt over titel, adres, trefwoorden en
+   beschrijving, in die volgorde van gewicht. Elk woord moet raken, de hele
+   titel staat bovenaan, bij gelijke stand beslist het alfabet, en elk resultaat
+   zegt waar het raakte. Bezoekcijfers tellen niet mee en betaalde plaatsing
+   bestaat niet. Beschrijving, trefwoorden en tellingen staan in
+   `server/kern/webmaker-vindbaar.js`: per site per dag hoe vaak hij verscheen,
+   en huisbreed welke zoekwoorden niets opleverden. Dat laatste alleen als het
+   op een zoekwoord lijkt (hooguit drie woorden, geen leestekens) en pas zichtbaar
+   vanaf drie keer, zonder zoeker of tijdstip. De Search-afdeling
+   (`server/kern/marketing/vindbaar.js`) leest dat: de SEO Writer stelt uit de
+   eigen site een beschrijving en trefwoorden voor, en die komen pas na
+   goedkeuring op de site; de Keyword Finder houdt alleen vergeefs gezochte
+   woorden over die de zaak echt dekt; de Rank Tracker telt verschijningen en
+   openingen en zegt wat hij niet meet. Rank Tracker en Keyword Finder zijn
+   geen eigen knoppen maar staan als lezing op het marketingscherm.*
 8. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die

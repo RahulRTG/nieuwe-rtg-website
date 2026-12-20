@@ -69,6 +69,9 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     assert.match(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
     /* het draaiboek telt, en noemt geen namen: nog niemand meldde zich aan */
     await page.waitForFunction(() => /van de 0 aangemelde klanten/.test(document.querySelector('#dbTelling').textContent));
+    /* vindbaarheid: deze zaak heeft nog geen site, dus de SEO Writer staat uit en het scherm zegt waarom */
+    await page.waitForFunction(() => /nog geen website/.test(document.querySelector('#vbStand').textContent));
+    assert.equal(await page.locator('#vbVoorstel').isDisabled(), true);
     /* zonder dossier kan geen agent schrijven: de knop staat uit */
     assert.equal(await page.locator('#agentSchrijf').isDisabled(), true);
 

@@ -13,13 +13,54 @@
    (codenaam, aantal, laatste dag -- geen omzet, geen notitie), en een door de
    manager goedgekeurde mail namens de zaak bezorgen aan leden. Wie die leden
    zijn, beslist deze ingang niet: dat zijn de codenamen die de balie op het
-   moment van goedkeuren uit de aanmeldingen telde. */
+   moment van goedkeuren uit de aanmeldingen telde.
+
+   SINDS DE VINDBAARHEID (MARKETING.md par. 3.5, stap 7): de eigen site van de
+   zaak LEZEN zoals de Search-afdeling het nodig heeft (titel, adres, tekst, en
+   de tellingen zonder bezoekers), de huisbrede lijst van zoekwoorden zonder
+   resultaat vanaf de drempel, en een door de manager goedgekeurde beschrijving
+   met trefwoorden op die site zetten. Niets anders aan de site verandert. */
 'use strict';
 const { adresVoor } = require('../kern/rtmail-adres');
 const db = require('../db');
 
+/* De eerste site van een zaak, zoals siteConcept hem ook kiest. */
+function zaakSite(web, code) {
+  const key = 'zaak:' + String(code || '');
+  const sites = web.mijn(key);
+  return sites.length ? { key, d: web.haal(key, sites[0].id) } : null;
+}
+/* De leesbare tekst van een site: alle tekstvelden van haar blokken. */
+function siteTekst(d) {
+  const uit = [];
+  for (const b of (d.blokken || [])) {
+    for (const v of Object.values(b || {})) if (typeof v === 'string' && v.length > 2 && !/^[a-z]+$/.test(v)) uit.push(v);
+  }
+  return uit.join(' ').slice(0, 20000);
+}
+
 module.exports = bronnen => Object.freeze({
   zaakKanalen: Object.freeze({
+    vindbaarheid(code) {
+      const web = bronnen.webmaker();
+      const z = web && zaakSite(web, code);
+      if (!z || !z.d) return { site: null };
+      const c = web.cijfers(z.key, z.d.id);
+      return { site: { titel: z.d.titel || '', adres: z.d.adres || '', online: !!z.d.online },
+        tekst: siteTekst(z.d), vindbaar: web.vindbaarVan(z.d.id), verschenen: web.verschenen(z.d.id),
+        geopend: (c && c.cijfers && c.cijfers.dagen) || [] };
+    },
+    leegZoekwoorden() {
+      const web = bronnen.webmaker();
+      return web ? web.leegZoekwoorden() : [];
+    },
+    vindbaarZet(code, data, wie) {
+      const web = bronnen.webmaker();
+      if (!web) return { error: 'de website-maker is niet beschikbaar' };
+      const z = zaakSite(web, code);
+      if (!z || !z.d) return { error: 'deze zaak heeft nog geen website; maak die eerst in de website-maker' };
+      return web.vindbaarZet(z.d.id, data, wie);
+    },
     mailConcept(code, { onderwerp, tekst } = {}) {
       const schrijf = bronnen.rtmailSchrijf();
       if (!schrijf) return { error: 'RTMAIL is niet beschikbaar' };

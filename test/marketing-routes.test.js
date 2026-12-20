@@ -219,6 +219,8 @@ test('11. Support met een echte gastchat: gast vraagt, agent stelt voor, manager
   assert.ok(lid, 'demo-inlog');
   const vraag = await api('/api/partner/chat/send', { supplierCode: 'KIKUNOI', dept: 'Team', text: 'Mijn zoon is allergisch voor noten. Kan de keuken daar rekening mee houden?' }, lid);
   assert.equal(vraag.status, 200, vraag.body.error || '');
+  const meld = (await api('/api/supplier/notifications', {}, manager)).body.notifications || [];
+  assert.ok(meld.some((m) => /^Spoed \(allergisch\)/.test(m.title || '')), 'escalatie: de melding draagt Spoed met het woord');
   const r = await api('/api/supplier/marketing/support/antwoorden', {}, manager);
   assert.ok(r.body.gemaakt >= 1);
   assert.ok(r.body.spoed >= 1);

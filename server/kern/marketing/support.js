@@ -93,3 +93,5 @@ module.exports = ({ dossier, balie, bronnen }) => {
   }
   return { antwoordVoorstellen, helpDocs, antwoordOpzet, spoedIn, SPOEDWOORDEN, KANALEN };
 };
+/* Ook zonder fabriek: de gastchat (routes/member/terplaatse.js) escaleert hiermee een spoedbericht. */
+module.exports.spoedIn = spoedIn;

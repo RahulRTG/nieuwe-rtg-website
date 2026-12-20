@@ -1,4 +1,4 @@
-/* DRAAIBOEKEN VOOR NURTURE EN WIN-BACK (MARKETING.md par. 4, stap 5).
+/* DRAAIBOEKEN VOOR NURTURE, WIN-BACK EN DE NIEUWSBRIEF (MARKETING.md par. 4, stap 5).
 
    Een draaiboek is hier een REGEL, geen profiel (besluit par. 3.2a): een vraag
    aan het klantenboek en de aanmeldingen op het moment dat hij gesteld wordt.
@@ -35,6 +35,13 @@ const DRAAIBOEKEN = Object.freeze({
     naam: 'Nurture',
     uitleg: 'Aangemelde leden die nog nooit of pas een keer kochten.',
     valt: (k) => !k || (Number(k.aantal) || 0) <= 1
+  }),
+  /* De Newsletter-agent: dezelfde regel zonder filter -- iedereen die zich
+     aanmeldde, en niemand anders. Volgen op De Salon telt ook hier niet. */
+  nieuwsbrief: Object.freeze({
+    naam: 'Nieuwsbrief',
+    uitleg: 'Alle leden die zich aanmeldden voor post van deze zaak.',
+    valt: () => true
   })
 });
 
@@ -52,7 +59,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
   /* Een regel uit invoer: alleen wat in de vaste lijsten staat. */
   function draaiboekRegel(b) {
     const id = String((b && b.draaiboek) || '');
-    if (!Object.prototype.hasOwnProperty.call(DRAAIBOEKEN, id)) return { error: 'Kies een draaiboek: winback of nurture.', status: 400 };
+    if (!Object.prototype.hasOwnProperty.call(DRAAIBOEKEN, id)) return { error: 'Kies een draaiboek: winback, nurture of nieuwsbrief.', status: 400 };
     if (id === 'winback') {
       const d = Number(b.dagen);
       if (!DAGEN.includes(d)) return { error: 'Kies hoe lang iemand wegbleef: ' + DAGEN.join(', ') + ' dagen.', status: 400 };

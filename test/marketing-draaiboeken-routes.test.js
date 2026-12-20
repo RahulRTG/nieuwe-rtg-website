@@ -65,7 +65,7 @@ test('2. de zaak ziet een aantal, nooit namen; een medewerker komt er niet in', 
   assert.equal((await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'x', kern: 'y' }, kok)).status, 403);
   const lijst = (await api('/api/supplier/marketing/draaiboek', {}, manager)).body;
   assert.equal(lijst.aangemeld, 1);
-  assert.deepEqual(lijst.draaiboeken.map((d) => d.id), ['winback', 'nurture']);
+  assert.deepEqual(lijst.draaiboeken.map((d) => d.id), ['winback', 'nurture', 'nieuwsbrief']);
   const t = await api('/api/supplier/marketing/draaiboek', { draaiboek: 'nurture' }, manager);
   assert.equal(t.body.aantal, 1);
   const codenaamA = (await api('/api/member/rtmail/inbox', {}, lidA)).body.adres;

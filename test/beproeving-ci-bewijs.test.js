@@ -83,7 +83,6 @@ test('de workflow publiceert uitsluitend het runartefact en bewaart meting plus 
     'een handmatige prestatiemeting hoort niet ook de drie andere urenlange jobs te starten');
   assert.match(yml, /inputs\.omvang == 'alles'/,
     'de volledige wekelijkse ronde moet handmatig nog steeds aanroepbaar blijven');
-  assert.match(yml, /RTG_BEPROEVING_EXPECTED_COMMIT:\s*\$\{\{ github\.sha \}\}/);
   assert.match(yml, /node scripts\/beproeving-ci-bewijs\.js --voorbereiden/);
   assert.match(yml, /if:\s*always\(\)[\s\S]{0,240}node scripts\/beproeving-ci-bewijs\.js --controleer/);
   assert.match(yml, /beproeving\.log/);
@@ -95,6 +94,57 @@ test('de workflow publiceert uitsluitend het runartefact en bewaart meting plus 
   assert.match(yml, /node-version-file:\s*'\.nvmrc'/);
   assert.match(yml, /ref:\s*\$\{\{ github\.sha \}\}/);
   assert.equal(fs.readFileSync(path.join(__dirname, '..', '.nvmrc'), 'utf8').trim(), '26.15.0');
+});
+
+/* DE VERWACHTE COMMIT HOORT BIJ DE TWEE STAPPEN DIE HEM LEZEN, en nergens anders.
+
+   Hij stond in de omgeving van de hele job `beproeving`. Dan erft elke stap
+   hem, en scripts/ci-lokaal.js zag in het verval, de verstrengeling, de
+   activering, de wekkers, de tredeproef en de zaakwig een ketenwaarde die hier
+   niet bestaat; scripts/bewijsladder.js telde ze daarom als "alleen in de
+   keten", om een waarde die ze geen van zessen lezen. Hier staat de structuur
+   en niet een regex over het hele bestand: die bleef slagen zolang de regel
+   ergens in ronde.yml stond, ook op jobniveau. */
+test('de verwachte commit staat alleen op de twee stappen van scripts/beproeving-ci-bewijs.js', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const tekst = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ronde.yml'), 'utf8');
+  const job = W.ontleed(tekst).jobs.beproeving;
+  for (const [naam, waarde] of Object.entries(job.env || {}))
+    assert.doesNotMatch(String(waarde), /\$\{\{/, 'jobs.beproeving.env.' + naam + ' is een ketenwaarde, en die erft elke stap');
+  const lezers = job.steps.filter(s => typeof s.run === 'string' && /scripts\/beproeving-ci-bewijs\.js/.test(s.run));
+  assert.deepEqual(lezers.map(s => s.run.match(/--(voorbereiden|controleer)/)[1]), ['voorbereiden', 'controleer']);
+  for (const s of lezers)
+    assert.equal(s.env && s.env.RTG_BEPROEVING_EXPECTED_COMMIT, '${{ github.sha }}', s.name + ' bindt aan het event-SHA');
+  /* Nergens anders, ook niet als `$RTG_...` of `env.RTG_...` in een run-blok:
+     twee sleutels in de hele werkstroommap, en dat zijn deze twee. */
+  const map = path.join(__dirname, '..', '.github', 'workflows');
+  const vermeldingen = fs.readdirSync(map).filter(n => /\.ya?ml$/.test(n)).reduce((n, bestand) =>
+    n + fs.readFileSync(path.join(map, bestand), 'utf8').split('\n')
+      .filter(r => /RTG_BEPROEVING_EXPECTED_COMMIT/.test(W.zonderCommentaar(r))).length, 0);
+  assert.equal(vermeldingen, 2);
+});
+
+/* DE ANDERE KANT VAN DEZELFDE VERHUIZING. Leest straks een ander script de naam,
+   dan krijgt dat in de keten niets meer mee en zakt het daar stil op een lege
+   commit. Deze toets zakt dan eerst; zet de waarde dan op DIE stap, en niet terug
+   op de job. Gezocht wordt naar de naam in scripts/ en server/. Wat hij niet
+   ziet: een script dat ALLE RTG_*-namen opneemt zonder er een te noemen
+   (scripts/lib/bewijsboek.js). Dat geen stap van deze job zo'n script laadt, is
+   op 20 december 2026 met de hand nagegaan en wordt hier niet bewaakt. */
+test('alleen scripts/beproeving-ci-bewijs.js leest RTG_BEPROEVING_EXPECTED_COMMIT', () => {
+  const wortel = path.join(__dirname, '..');
+  const lezers = [];
+  const loop = rel => {
+    for (const e of fs.readdirSync(path.join(wortel, rel), { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === 'data') continue;
+      const kind = rel + '/' + e.name;
+      if (e.isDirectory()) loop(kind);
+      else if (/\.(?:c|m)?js$/.test(e.name) &&
+        fs.readFileSync(path.join(wortel, kind), 'utf8').includes('RTG_BEPROEVING_EXPECTED_COMMIT')) lezers.push(kind);
+    }
+  };
+  for (const rel of ['scripts', 'server']) loop(rel);
+  assert.deepEqual(lezers.sort(), ['scripts/beproeving-ci-bewijs.js']);
 });
 
 test('voorbereiden raakt tracked LAATSTE_METING niet en alleen een verse run wordt gepubliceerd', () => {

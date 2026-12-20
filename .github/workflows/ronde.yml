@@ -431,9 +431,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # De meting moet aan het event-SHA hangen, niet aan een branchnaam die
-      # tijdens de run kan verschuiven. De validator eist de volle 40 tekens.
-      RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
+      # Alleen wat ELKE stap mag zien. De verwachte commit staat niet hier maar
+      # op de twee stappen die hem lezen (scripts/beproeving-ci-bewijs.js). Een
+      # ketenwaarde op jobniveau erft elke stap, en dan kon scripts/ci-lokaal.js
+      # het verval, de verstrengeling, de activering, de wekkers, de tredeproef
+      # en de zaakwig hier niet draaien om een waarde die ze nooit lezen.
+      # test/beproeving-ci-bewijs.test.js houdt beide kanten vast.
       RTG_BEPROEVING_NODE_MAJOR: '26'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -451,6 +454,10 @@ jobs:
       # LAATSTE_METING.json staat in Git. De wachtstand leeft daarom uitsluitend
       # onder .release: voorbereiden mag de tracked boom niet zelf vervuilen.
       - name: Bron, runtime en schone commit binden
+        env:
+          # De meting moet aan het event-SHA hangen, niet aan een branchnaam die
+          # tijdens de run kan verschuiven. De validator eist de volle 40 tekens.
+          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
         run: node scripts/beproeving-ci-bewijs.js --voorbereiden
       # Pas na de wachtstand installeren. Ook een npm-ci-storing levert zo een
       # actueel NIET_GEMETEN-register op in plaats van het ingecheckte oude.
@@ -468,6 +475,8 @@ jobs:
       # dus niet. De log wordt apart bewaard omdat ook de validator kan zakken.
       - name: Exacte prestatie-aflossing controleren
         if: always()
+        env:
+          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
         run: node scripts/beproeving-ci-bewijs.js --controleer 2>&1 | tee beproeving-ci-controle.log
       # Ook als de stap hierboven zakt willen we de cijfers hebben.
       # DE TIJD VERSTRIJKT ALLEEN HIER. Een schuld met een vervaldatum wordt in

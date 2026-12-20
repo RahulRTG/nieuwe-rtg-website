@@ -475,6 +475,37 @@ test('elke opdracht in de echte keten is herkend, en elk doel bestaat', () => {
   assert.deepEqual(weg.map(g => g.werkstroom + ':' + g.regel + ' ' + g.doel), []);
 });
 
+/* DE BEPROEVING-JOB VAN ronde.yml, na de verhuizing van de verwachte commit.
+
+   Zes stappen in die job lezen geen enkele ketenwaarde, maar erfden er een uit
+   de job-omgeving en stonden daarom hier als "hier niet". Nu draaien ze, met
+   de omgeving die de stap zet en zonder iets uit de keten. De twee stappen die
+   de commit WEL lezen, blijven keten: zonder het event-SHA is die binding hier
+   een andere handeling, en daar hoort geen herleiding bij. */
+test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de keten', () => {
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set() })
+    .filter(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving');
+  const stand = doel => rijen.filter(r => r.doel === doel).map(r => r.stand);
+  for (const doel of ['scripts/normverval.js', 'scripts/verstrengeling.js', 'scripts/activering.js',
+    'scripts/wekkers.js', 'scripts/tredeproef.js', 'scripts/zaakwig.js']) {
+    assert.deepEqual(stand(doel), ['draait'], doel);
+    const rij = rijen.find(r => r.doel === doel);
+    assert.equal(rij.gat.ketenwaarde, false, doel);
+    assert.equal(rij.herleid, false, doel + ' draait zoals de YAML hem schrijft, zonder vertaling');
+    for (const [k, v] of Object.entries(rij.gat.env)) assert.doesNotMatch(String(v), /\$\{\{/, doel + ': ' + k);
+  }
+  const binding = rijen.filter(r => r.doel === 'scripts/beproeving-ci-bewijs.js');
+  assert.equal(binding.length, 2);
+  for (const r of binding) {
+    assert.equal(r.stand, 'niet-lokaal', r.opdracht);
+    assert.equal(W.oordeel(r.gat).soortReden, 'ketenwaarde', r.opdracht);
+  }
+  /* En de volgorde van stap 1 houdt hier: de activering ververst wat de wekkers
+     lezen, dus hij staat ervoor. */
+  const plek = doel => rijen.findIndex(r => r.doel === doel);
+  assert.ok(plek('scripts/activering.js') < plek('scripts/wekkers.js'));
+});
+
 test('elke poort van de merge-keten draait hier of zegt waarom niet', () => {
   const poorten = W.poorten().filter(g => g.soort === 'toets' && (g.aanleiding || []).includes('pull_request'));
   assert.ok(poorten.length > 20, 'de merge-keten hoort tientallen poorten te hebben, niet ' + poorten.length);

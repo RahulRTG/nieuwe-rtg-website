@@ -3327,9 +3327,9 @@
       "type": "workspace",
       "icon": "grid",
       "sections": [
+        "Zo begint u",
         "Vanochtend",
-        "De balie",
-        "Wat het opleverde"
+        "De balie"
       ],
       "description": "",
       "maturity": "L0"

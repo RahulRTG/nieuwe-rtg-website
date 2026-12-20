@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T20:39:40.708Z",
-  "commit": "3b7f4baf2",
+  "op": "2026-12-20T22:17:12.512Z",
+  "commit": "983b516b6",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2258,6 +2258,7 @@
     "server/kern/marketing/pipeline.js",
     "server/kern/marketing/research.js",
     "server/kern/marketing/schrijver.js",
+    "server/kern/marketing/start.js",
     "server/kern/marketing/studio.js",
     "server/kern/marketing/support.js",
     "server/kern/marketing/teampost.js",

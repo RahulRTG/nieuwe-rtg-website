@@ -354,12 +354,22 @@ function lokaleVorm(gat, oordeel) {
   return { opdracht, herleid, vorm };
 }
 
-/* `wortel` is de boom waarvan de voorzieningen de stand lezen; standaard deze. */
+/* `wortel` is de boom waarvan de voorzieningen de stand lezen; standaard deze.
+
+   `voorziening` is wie zegt of een voorziening er is, standaard de echte peiling
+   (voorzieningStaat). scripts/bewijsladder.js geeft hier het referentieprofiel
+   (eigenaarsbesluit D1): een voorziening is er als een harde laag van de
+   Slotsuite haar eist, ook op een machine waar ze nu ontbreekt. Dan vraagt het
+   plan de machine niets, ook niet de stand van de codeboom: die is schoon als
+   het profiel een schone checkout heeft. De ronde zelf peilt altijd echt.
+   `register: false` leest de duur van een vorige ronde niet; dan hangt ook de
+   volgorde niet af van wat er op deze machine eerder draaide. */
 function plan(opties) {
   const o = opties || {};
   const wortel = o.wortel || WORTEL;
   const gedekt = o.gedekt || gewoneRonde();
-  const eerder = register(o.register).poorten || {};
+  const peil = o.voorziening || module.exports.voorzieningStaat;
+  const eerder = o.register === false ? {} : register(o.register).poorten || {};
   const alles = W.poorten({ map: o.map });
   const gekozen = alles.filter(g => {
     if (g.soort !== 'toets') return false;
@@ -392,8 +402,11 @@ function plan(opties) {
      een keer per plan, en alleen als een rij ernaar vraagt. Faalt git, dan is
      de stand onbekend, en dat telt als niet schoon. */
   let codeboom;
-  const codeboomVan = () => {
-    if (codeboom === undefined) {
+  const codeboomVan = gat => {
+    if (codeboom === undefined && o.voorziening) {
+      const s = o.voorziening('schone-checkout', gat, false, wortel);
+      codeboom = s.er ? { schoon: true, code: [] } : { schoon: null, code: [], hoe: s.hoe };
+    } else if (codeboom === undefined) {
       const v = require('./lib/stempel').vuileBoom(wortel);
       codeboom = v ? { schoon: v.code.length === 0, code: v.code.map(r => r.replace(/^\S+\s+/, '')) } : { schoon: null, code: [] };
     }
@@ -434,7 +447,7 @@ function plan(opties) {
       rij.waarom = 'vorige ronde ' + duur(traagst.ms) + (meting && meting.ms === traagst.ms ? '' : ' (gemeten op ' + traagst.waar + ', dezelfde vorm)') + ' (--snel)';
       uit.push(rij); continue;
     }
-    const mist = (gat.voorzieningen || []).map(v => ({ v, s: module.exports.voorzieningStaat(v, gat, false, wortel) })).filter(x => !x.s.er);
+    const mist = (gat.voorzieningen || []).map(v => ({ v, s: peil(v, gat, false, wortel) })).filter(x => !x.s.er);
     if (mist.length) {
       rij.stand = 'voorziening'; rij.waarom = mist.map(x => x.s.hoe).join('; '); uit.push(rij); continue;
     }
@@ -450,14 +463,15 @@ function plan(opties) {
     const meelezer = uit.filter(p => jobVan(p.gat) === jobVan(gat) && p.stand === 'draait')
       .map(p => ({ p, registers: schrijftRegisters(p.gat).filter(r => leestRegister(rij.doel, r)) }))
       .filter(x => x.registers.length);
-    const codeboom = meelezer.length ? codeboomVan() : null;
+    const codeboom = meelezer.length ? codeboomVan(gat) : null;
     if (codeboom && !codeboom.schoon) {
       rij.stand = 'voorziening';
       rij.producent = meelezer.map(x => ({ rij: x.p.gat.werkstroom + ':' + x.p.gat.regel, doel: x.p.gat.doel,
         stand: x.p.stand, registers: x.registers }));
       rij.waarom = 'producent ' + meelezer.map(x => x.p.gat.werkstroom + ':' + x.p.gat.regel + ' (' + x.p.naam + ')').join(', ') +
         ' schrijft ' + [...new Set(meelezer.flatMap(x => x.registers))].join(', ') + ' hier op ' +
-        (codeboom.schoon === null ? 'een codeboom waarvan de stand niet te lezen is'
+        (codeboom.hoe ? 'een codeboom die niet als schoon telt (' + codeboom.hoe + ')'
+          : codeboom.schoon === null ? 'een codeboom waarvan de stand niet te lezen is'
           : 'een vuile codeboom (' + codeboom.code.slice(0, 3).join(', ') + (codeboom.code.length > 3 ? ', ...' : '') + ')') +
         ', dus met boomVuil: true; de keten schrijft hem op een schone checkout';
       uit.push(rij); continue;

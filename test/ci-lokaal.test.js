@@ -1331,6 +1331,43 @@ test('een lezer na een producent op een vuile codeboom draait niet; op een schon
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* HET PLAN MET EEN EIGEN OORDEEL OVER DE VOORZIENINGEN. scripts/bewijsladder.js
+   geeft het referentieprofiel mee (eigenaarsbesluit D1). Dan vraagt het plan de
+   machine niets: niet de peiling, niet de stand van de codeboom (die is schoon
+   als het profiel een schone checkout heeft) en met `register: false` ook niet
+   de duur van een vorige ronde, die de volgorde bepaalt. */
+test('met een eigen oordeel over de voorzieningen vraagt het plan de machine niets', t => {
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:', '  reeks:', '    steps:',
+    '      - run: npm run activering:vast', '      - run: npm run wekkers:vast', '      - run: node scripts/containerproef.js'] });
+  try {
+    const machine = () => { throw new Error('het plan vroeg de machine'); };
+    t.mock.method(lokaal, 'voorzieningStaat', machine);
+    t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', machine);
+    const leesEcht = fs.readFileSync;
+    const sleutel = 'reeks.yml node scripts/containerproef.js {}';
+    t.mock.method(fs, 'readFileSync', function (pad) {
+      if (pad === lokaal.REGISTER) return JSON.stringify({ poorten: { [sleutel]: { ms: 5 } } });
+      return leesEcht.apply(this, arguments);
+    });
+    const gevraagd = [];
+    const profiel = aanwezig => naam => { gevraagd.push(naam);
+      return aanwezig.includes(naam) ? { er: true } : { er: false, hoe: naam + ' valt buiten het profiel' }; };
+    const stand = r => Object.fromEntries(r.map(x => [x.naam, x.stand]));
+    let rijen = lokaal.plan({ map, gedekt: new Set(), voorziening: profiel(['docker', 'schone-checkout']), register: false });
+    assert.deepEqual(stand(rijen), { activering: 'draait', wekkers: 'draait', containerproef: 'draait' });
+    assert.ok(rijen.every(r => r.meting === null), 'geen duur van een vorige ronde');
+    assert.deepEqual([...new Set(gevraagd)].sort(), ['docker', 'schone-checkout'], 'de codeboom via de schone checkout van het profiel');
+    rijen = lokaal.plan({ map, gedekt: new Set(), voorziening: profiel([]), register: false });
+    assert.deepEqual(stand(rijen), { activering: 'draait', wekkers: 'voorziening', containerproef: 'voorziening' });
+    assert.match(rijen.find(r => r.naam === 'wekkers').waarom,
+      /ACTIVERING\.json hier op een codeboom die niet als schoon telt \(schone-checkout valt buiten het profiel\)/);
+    assert.equal(rijen.find(r => r.naam === 'containerproef').waarom, 'docker valt buiten het profiel');
+    /* Zonder `register: false` leest hij de vorige ronde wel: de grendel hierboven ziet iets. */
+    assert.deepEqual(lokaal.plan({ map, gedekt: new Set(), voorziening: profiel(['docker']) })
+      .find(r => r.naam === 'containerproef').meting, { ms: 5 });
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* IN DE KETEN HEEFT ELKE JOB ZIJN EIGEN CHECKOUT; HIER DELEN ZE EEN WERKBOOM.
    Een job die een gevolgd register schrijft, ging voor een lezer in een andere
    job zodra hij goedkoper was, en dan las `npm run norm` (ci.yml) de net

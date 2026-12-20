@@ -3531,6 +3531,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['test/afhaalcode.test.js', 'bootst de collectiepoort voor de bestaande afhaalcode-betaalketen na; fysieke duurzaamheid wordt in de afzonderlijke crashproeven bewezen'],
     ['test/personeelsuitnodiging-montage.test.js', 'toetst de bestaande duurzame claimopties via een geïsoleerde montagefixture; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],
     ['test/boeking-opslag.test.js', 'toetst met afzonderlijke SQLite-processen het behoud van actieve boekingen bij achterlopende collecties en retentiekap; de duurzame collectiecommit hoort uitsluitend bij de geïsoleerde proef, geen nieuwe productaanroeper of PostgreSQL-/crashbewijs'],
+    ['test/boeking-opslag-historie.test.js', 'reconstrueert een historische ingekorte KV-snapshot naast het echte tx-ledger in tijdelijke SQLite en toetst in een verse worker index en agenda na topup; duurzame collectiecommits zijn fixturevoorbereiding, geen productcaller of PostgreSQL-/crashbewijs'],
     ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],
     ['test/uitgave-betaalstart.test.js', 'legt de zakelijke betaalproef vast en publiceert een gelijktijdige collectie om herlezing na bankawait en intrekking te toetsen'],
     ['test/ondernemen-kassaldo-identiteit.test.js', 'geisoleerde collectiefixture voor actuele kassaldorechten, bronwissels en opslagfalen; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],

@@ -626,7 +626,7 @@ function replayRij(gat, model, st, eerder) {
   const rij = { gat, sleutel, naam: naamVan(gat), doel: gat.doel, oordeel: W.oordeel(gat), meting: eerder[sleutel] || null,
     omgeving: W.stapOmgeving(gat), stand: gat.informatief ? 'informatief' : st.stand,
     waarom: gat.informatief ? 'de keten zakt hier zelf niet op (`|| true`)' : st.waarom, opdracht: gat.opdracht, herleid: false,
-    reeks: model.reeks, replay: { reeks: model.reeks, kandidaat: stap.kandidaat || [] } };
+    reeks: model.reeks, replay: { reeks: model.reeks, kandidaat: stap.kandidaat || [], standaard: stap.standaard || [] } };
   // Niet opsombaar, net als de tweeling: de uitvoer van het plan neemt het model niet mee.
   Object.defineProperty(rij, 'replayModel', { value: model });
   return rij;

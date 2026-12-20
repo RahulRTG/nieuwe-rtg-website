@@ -281,7 +281,8 @@ test('een herspeelbare job draait in het plan als reeks, en alleen met --alle', 
     assert.deepEqual(gewoon.map(r => [r.stand, r.reeks]), [['niet-lokaal', undefined], ['niet-lokaal', undefined]], 'de gewone ronde herspeelt niets');
     const rijen = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
     assert.deepEqual(rijen.map(r => [r.stand, r.reeks]), [['draait', 'f.yml#j'], ['draait', 'f.yml#j']]);
-    assert.deepEqual(rijen[0].replay, { reeks: 'f.yml#j', kandidaat: ['inputs.candidate'] }, 'de kandidaat staat bij de rij');
+    assert.deepEqual(rijen[0].replay, { reeks: 'f.yml#j', kandidaat: ['inputs.candidate'], standaard: [] },
+      'de kandidaat staat bij de rij, en geen invoer met zijn standaardwaarde');
     assert.equal(Object.keys(rijen[0]).includes('replayModel'), false, 'het model reist niet mee in de uitvoer');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
@@ -326,6 +327,88 @@ test('een ontbrekende voorziening van de job haalt een rij die los kan niet uit 
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* EEN INVOER MET ZIJN STANDAARDWAARDE (stap 16), en alleen waar de start met
+   de hand de enige manier is waarop de job draait. De job hieronder is
+   ronde.yml#performance-debt in het klein: de kandidaat via ||, de profielmap
+   via && en format(), en een checkout van env.K. Elke variant wijkt op een
+   punt af, en dat punt weigert hem. */
+function invoerTekst(o) {
+  const x = o || {};
+  return ['on:', ...(x.ook || []), '  workflow_dispatch:', '    inputs:',
+    '      profile:', '        type: boolean', '        default: false',
+    '      naam:', '        type: string', "        default: 'x'",
+    '      aantal:', '        type: number', '        default: 3',
+    '      leeg:', '        type: string',
+    '      ci_run:', '        type: string', "        default: ''",
+    'jobs:', '  j:', '    runs-on: ubuntu-latest', ...(x.als ? ['    if: ' + x.als] : []), '    env:',
+    '      K: ${{ inputs.candidate || github.sha }}',
+    "      P: ${{ inputs.profile && format('{0}/p', github.workspace) || '' }}", ...(x.env || []),
+    '    steps:', '      - uses: ' + CHECKOUT, ...(x.checkoutEnv || []), '        with:', '          ref: ' + (x.ref || '${{ env.K }}'),
+    '          persist-credentials: false', ...(x.stappen || ['      - run: node scripts/check.js'])].join('\n');
+}
+const invoerModel = o => model(invoerTekst(o));
+test('een invoer speelt zijn standaardwaarde alleen bij een start met de hand', () => {
+  const basis = invoerModel();
+  assert.equal(basis.ja, true, basis.waarom);
+  assert.deepEqual(basis.invoer, { profile: false, naam: 'x' }, 'geen getal, geen invoer zonder standaard, ci_run blijft NOOIT');
+  for (const s of basis.stappen) {
+    assert.deepEqual(s.kandidaat, ['github.sha', 'inputs.candidate'], 'regel ' + s.regel);
+    assert.deepEqual(s.standaard, ['inputs.profile=false'], 'regel ' + s.regel);
+  }
+  assert.equal(basis.stappen[0].diepte, 1);
+  const dispatch = "github.event_name == 'workflow_dispatch'";
+  assert.equal(invoerModel({ ook: ['  schedule:', "    - cron: '17 3 * * 0'"], als: dispatch + " && inputs.naam == 'y'" }).ja, true,
+    'een andere aanleiding mag, als de voorwaarde van de job de start met de hand eist');
+  assert.deepEqual(invoerModel({ ook: ['  schedule:', "    - cron: '17 3 * * 0'"], als: dispatch + " && inputs.naam == 'y'" }).invoer, { profile: false },
+    'een invoer die de voorwaarde noemt, krijgt geen standaardwaarde');
+  const zonderStandaard = 'ketenwaarde';
+  const nee = {
+    'ook schedule, zonder voorwaarde': [{ ook: ['  schedule:', "    - cron: '17 3 * * 0'"] }, zonderStandaard],
+    'ook schedule, voorwaarde met ||': [{ ook: ['  schedule:', "    - cron: '17 3 * * 0'"], als: dispatch + " || github.event_name == 'schedule'" }, zonderStandaard],
+    'de voorwaarde noemt profile': [{ als: dispatch + ' && inputs.profile' }, zonderStandaard],
+    'de voorwaarde noemt profile via github.event.inputs': [{ als: dispatch + " && github.event.inputs.profile == 'true'" }, zonderStandaard],
+    /* In een aangeroepen werkstroom is event_name die van de aanroeper, en de
+       invoer ook: de voorwaarde bewijst daar niets. */
+    'ook workflow_call, ook met de voorwaarde': [{ ook: ['  workflow_call:'], als: dispatch }, zonderStandaard],
+    'een getal': [{ env: ['      A: ${{ inputs.aantal }}'] }, zonderStandaard],
+    'geen standaardwaarde': [{ env: ['      A: ${{ inputs.leeg }}'] }, zonderStandaard],
+    'een andere run, ook met standaard': [{ env: ["      A: ${{ inputs.ci_run || 'x' }}"] }, zonderStandaard],
+    'een geheim naast een invoer': [{ env: ['      A: ${{ inputs.profile || secrets.X }}'] }, 'geheim'],
+    'een andere schrijfwijze': [{ env: ['      A: ${{ Inputs.profile }}'] }, zonderStandaard],
+    'een vergelijking': [{ env: ['      A: ${{ inputs.profile == true }}'] }, zonderStandaard],
+    'een onbekende invoer': [{ env: ['      A: ${{ inputs.weg || github.sha }}'] }, zonderStandaard]
+  };
+  for (const [naam, [x, soort]] of Object.entries(nee)) {
+    const m = invoerModel(x);
+    assert.equal(m.ja, false, naam);
+    assert.equal(m.soortReden, soort, naam + ': ' + m.waarom);
+  }
+});
+
+/* env.X LEEST DE ENV VAN DE WERKSTROOM OF DE JOB, en alleen in een stap die X
+   niet zelf zet; een ref moet uitgerekend HEAD opleveren. */
+test('env.X in een stap is de env van de job, en een ref moet uitgerekend HEAD zijn', () => {
+  const ja = {
+    'format van de commit': { ref: "${{ format('{0}', github.sha) }}" },
+    'env.K in een run-blok': { stappen: ['      - run: echo "${{ env.K }}"'] },
+    'env.K in de env van een stap': { stappen: ['      - env:', '          KOP: ${{ env.K }}', '        run: echo "$KOP"'] }
+  };
+  for (const [naam, x] of Object.entries(ja)) { const m = invoerModel(x); assert.equal(m.ja, true, naam + ': ' + m.waarom); }
+  const nee = {
+    'de stap zet K zelf': [{ checkoutEnv: ['        env:', '          K: main'] }, 'ketenwaarde'],
+    'een naam die niemand zet': [{ ref: '${{ env.WEG }}' }, 'ketenwaarde'],
+    'env in de env van de job': [{ env: ['      L: ${{ env.K }}'] }, 'ketenwaarde'],
+    'een ref die een tak oplevert': [{ ref: '${{ inputs.naam || github.sha }}' }, 'checkout'],
+    'een ref met een staart': [{ ref: '${{ env.K }}-x' }, 'checkout'],
+    'twee expressies': [{ ref: '${{ env.K }}${{ github.sha }}' }, 'checkout']
+  };
+  for (const [naam, [x, soort]] of Object.entries(nee)) {
+    const m = invoerModel(x);
+    assert.equal(m.ja, false, naam);
+    assert.equal(m.soortReden, soort, naam + ': ' + m.waarom);
+  }
+});
+
 /* ------------------------------------------------------------------ spelen */
 
 test('het script is het run-blok uit de YAML, met alleen de herleide atomen ingevuld', () => {
@@ -348,6 +431,24 @@ test('het script is het run-blok uit de YAML, met alleen de herleide atomen inge
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
     assert.equal(lees(map, 2, 'k.txt'), sha + '\n' + sha + ' ' + process.env.HOME + ' ' + werkruimte + '\n');
     assert.equal(uit.sha, sha);
+  } finally { weg(); }
+});
+
+/* DE EVALUATOR IN DE REPLAY. Het run-blok en de env krijgen de uitkomst: de
+   kandidaat is HEAD, de profielmap is leeg (profile staat op false), en een
+   checkout van env.K is een checkout van HEAD. */
+test('de replay rekent de expressies uit: HEAD, de standaardwaarde en de env van de job', () => {
+  const { repo, git, weg } = wegwerpRepo();
+  const tekst = invoerTekst({ stappen: ['      - run: |',
+    '          printf "%s|%s|%s\\n" "$K" "$P" "${P+gezet}" > v.txt',
+    "          echo '${{ inputs.profile }} ${{ env.K }} ${{ inputs.naam || 'y' }} ${{ inputs.profile && 'ja' || 'nee' }}' >> v.txt",
+    '          git rev-parse HEAD >> v.txt',
+    '      - uses: ' + UPLOAD, '        with:', '          name: v', '          path: v.txt'] });
+  try {
+    const { map, uit } = speel(tekst, repo);
+    const sha = git('rev-parse', 'HEAD');
+    assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
+    assert.equal(lees(map, 2, 'v.txt'), sha + '||gezet\nfalse ' + sha + ' x nee\n' + sha + '\n');
   } finally { weg(); }
 });
 
@@ -672,4 +773,93 @@ test('de bewijsladder: evidence-gate deels lokaal via adversarial, met de rijen 
   assert.equal(elders.length, 3);
   assert.deepEqual(m.lokaalNiet.map(x => x.rij).sort(), elders);
   assert.ok(m.lokaalNiet.every(x => x.soortReden === 'ketenwaarde'), JSON.stringify(m.lokaalNiet.map(x => x.soortReden)));
+});
+
+/* ronde.yml#performance-debt (stap 16). De env van de job komt uit de YAML en
+   niet uit deze toets: elke naam die de job zet, heeft in de replay de waarde
+   uit ronde.yml, en de drie expressies hun uitkomst met HEAD en de
+   standaardwaarde van profile. Komt er een expressie bij, dan zakt dit. */
+test('ronde.yml#performance-debt: herspeelbaar, met de env van de job uit de YAML', () => {
+  const job = ronde().doc.jobs['performance-debt'];
+  const m = echt('performance-debt');
+  assert.equal(m.ja, true, m.waarom);
+  assert.deepEqual(m.voorzieningen, []);
+  assert.equal(m.timeoutMs, Number(job['timeout-minutes']) * 60000);
+  assert.equal(m.stappen.find(s => s.soort === 'checkout').diepte, 1, 'geen fetch-depth: ondiep, zoals in de keten');
+  for (const s of m.stappen) {
+    assert.deepEqual(s.kandidaat, ['github.sha', 'inputs.candidate'], 'regel ' + s.regel);
+    assert.deepEqual(s.standaard, ['inputs.profile=false'], 'regel ' + s.regel);
+  }
+  const sha = 'c'.repeat(40);
+  const verwacht = Object.fromEntries(Object.entries(Object.assign({}, ronde().doc.env, job.env)).filter(([, v]) => !/\$\{\{/.test(v)));
+  Object.assign(verwacht, { RTG_PERFORMANCE_COMMIT: sha, RTG_PERFORMANCE_WORKFLOW_COMMIT: sha, RTG_CPU_PROFILE_DIR: '' });
+  assert.deepEqual(Object.keys(verwacht).sort(), Object.keys(job.env).sort(), 'precies de namen van de job, en drie expressies');
+  for (const s of m.stappen.filter(x => x.soort === 'run')) {
+    const w = { sha, werkruimte: '/w', steps: {}, invoer: m.invoer, omgeving: s.omgeving };
+    assert.deepEqual(Object.fromEntries(Object.entries(s.env).map(([k, v]) => [k, JR.vul(v, w)])), verwacht, 'regel ' + s.regel);
+  }
+});
+
+/* EN GESPEELD. De job uit ronde.yml met zijn aanleidingen, invoer, voorwaarde,
+   env, de controle op de identiteiten, de checkout en de printf van
+   WORKFLOW-IDENTITY.json, letterlijk uit de YAML; alleen npm ci, de storm en
+   het oordeel ontbreken (die kosten een half uur en horen bij --alle). */
+test('ronde.yml#performance-debt: de identiteiten en de env in de replay', () => {
+  const job = ronde().doc.jobs['performance-debt'];
+  const q = v => JSON.stringify(String(v));
+  const blok = r => r.split('\n').map(x => '          ' + x);
+  const velden = o => Object.entries(o).map(([k, v]) => [k, q(v)]);
+  const identiteit = job.steps.find(s => typeof s.run === 'string' && /WORKFLOW-IDENTITY\.json/.test(s.run));
+  const invoer = Object.entries(ronde().doc.on.workflow_dispatch.inputs)
+    .flatMap(([k, d]) => ['      ' + k + ':', ...['type', 'default'].filter(x => d[x] !== undefined).map(x => '        ' + x + ': ' + q(d[x]))]);
+  const tekst = ['on:', '  schedule:', "    - cron: '17 3 * * 0'", '  workflow_dispatch:', '    inputs:', ...invoer,
+    'jobs:', '  j:', '    runs-on: ' + job['runs-on'], '    if: ' + job.if, '    env:', ...velden(job.env).map(([k, v]) => '      ' + k + ': ' + v),
+    '    steps:', '      - run: |', ...blok(job.steps[0].run),
+    '      - uses: ' + job.steps[1].uses, '        with:', ...velden(job.steps[1].with).map(([k, v]) => '          ' + k + ': ' + v),
+    '      - run: mkdir -p artifacts/performance-debt', '      - run: |', ...blok(identiteit.run),
+    '      - run: env > artifacts/performance-debt/env.txt',
+    '      - uses: ' + UPLOAD, '        with:', '          name: p', '          path: artifacts/performance-debt/'].join('\n');
+  const { repo, git, weg } = wegwerpRepo();
+  try {
+    const { map, uit } = speel(tekst, repo);
+    const sha = git('rev-parse', 'HEAD');
+    assert.deepEqual(uit.stappen.map(s => s.outcome), Array(6).fill('success'), 'de controle op 40 tekens slaagt op HEAD');
+    assert.deepEqual(JSON.parse(lees(map, 5, 'artifacts/performance-debt/WORKFLOW-IDENTITY.json')), { candidateCommit: sha, workflowCommit: sha });
+    const env = Object.fromEntries(lees(map, 5, 'artifacts/performance-debt/env.txt').trim().split('\n').map(r => [r.split('=')[0], r.slice(r.indexOf('=') + 1)]));
+    const verwacht = Object.fromEntries(Object.entries(job.env).map(([k, v]) => [k, /\$\{\{/.test(v) ? sha : v]));
+    verwacht.RTG_CPU_PROFILE_DIR = '';
+    assert.deepEqual(Object.fromEntries(Object.keys(job.env).map(k => [k, env[k]])), verwacht);
+  } finally { weg(); }
+});
+
+/* IN HET PLAN EN IN DE BEWIJSLADDER. Met --alle draait elke rij van
+   performance-debt in de replay; zonder replay is elke rij het gat
+   `checkout` van voorheen, en de gewone ronde kent ronde.yml niet. Het
+   script telt dan als lokaal, deels: in lokaalNiet staan de kandidaat en de
+   standaardwaarde, een keer per job, en bij scripts/beproeving.js vervangen
+   die twee het gat `checkout` van zijn rij in deze job. */
+test('de bewijsladder: performance-debt lokaal via de replay, met kandidaat en standaard in lokaalNiet', () => {
+  const opties = { alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) };
+  const hier = r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'performance-debt';
+  const rijen = lokaal.plan(opties).filter(hier).sort((a, b) => a.gat.regel - b.gat.regel);
+  const regels = W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === 'performance-debt' && g.soort === 'toets').map(g => g.regel);
+  assert.deepEqual(rijen.map(r => r.gat.regel), [...new Set(regels)].sort((a, b) => a - b));
+  assert.deepEqual(rijen.map(r => r.doel), ['scripts/performance-debt.js', 'scripts/beproeving.js', 'scripts/performance-debt.js']);
+  for (const r of rijen) {
+    assert.equal(r.stand, 'draait', r.gat.regel);
+    assert.deepEqual(r.replay, { reeks: 'ronde.yml#performance-debt', kandidaat: ['github.sha', 'inputs.candidate'], standaard: ['inputs.profile=false'] });
+  }
+  const zonder = lokaal.plan(Object.assign({}, opties, { replay: false })).filter(hier);
+  assert.deepEqual(zonder.map(r => [r.stand, r.oordeel.soortReden, r.reeks]), rijen.map(() => ['niet-lokaal', 'checkout', undefined]), 'zonder replay zoals het was');
+  assert.deepEqual(lokaal.plan(Object.assign({}, opties, { alle: false })).filter(hier), [], 'de gewone ronde kent ronde.yml niet');
+
+  const uit = require('../scripts/bewijsladder').meet();
+  const mech = new Map(uit.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
+  const pd = mech.get('scripts/performance-debt.js');
+  const eerste = 'ronde.yml:' + rijen[0].gat.regel;
+  assert.equal(pd.lokaal, true);
+  assert.deepEqual(pd.lokaalNiet.map(x => [x.rij, x.soortReden]), [[eerste, 'kandidaat'], [eerste, 'standaard']]);
+  assert.match(pd.lokaalNiet[1].waarom, /^invoer = standaardwaarde; de keten kan de job ook met een andere waarde starten \(inputs\.profile=false in de replay van ronde\.yml#performance-debt/);
+  const storm = mech.get('scripts/beproeving.js').lokaalNiet.filter(x => x.rij === 'ronde.yml:' + rijen[1].gat.regel);
+  assert.deepEqual(storm.map(x => x.soortReden), ['kandidaat', 'standaard'], 'de storm draait in de replay; geen gat `checkout` meer');
 });

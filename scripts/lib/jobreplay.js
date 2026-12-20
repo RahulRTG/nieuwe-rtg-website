@@ -34,8 +34,11 @@
    voorziening `browser` vervangt zoals overal in de lokale keten; geen naam van
    de runner in de YAML; en geen script in de job dat zelf een waarde van de
    runner leest. En elk atoom in env, run en de `with` die de replay uitvoert,
-   staat in HERLEIDING. Een atoom in NOOIT, of in geen van beide, laat de job
-   staan zoals hij was: elke rij houdt zijn eigen stand en reden.
+   staat in HERLEIDING, of is een expressie die de evaluator hieronder
+   uitrekent uit niets anders dan HERLEIDING, de standaardwaarde van een
+   invoer (standaardInvoer) en een naam uit de env van de werkstroom of de job.
+   Een atoom in NOOIT, of in geen van alle, laat de job staan zoals hij was:
+   elke rij houdt zijn eigen stand en reden.
 
    NEEDS EN DE VOORWAARDE VAN DE JOB ZEGGEN WANNEER, NIET WAT. Ze bepalen of de
    keten de job draait: na welke jobs, en bij welke uitslag of uitvoer van de
@@ -52,6 +55,12 @@
    komen uit dezelfde werkboom. scripts/bewijsladder.js zet dat per mechanisme
    in lokaalNiet (soort `kandidaat`), bij elke rij die zo'n waarde gebruikt of
    na een checkout van zo'n waarde draait.
+
+   EN EEN INVOER HEEFT HIER ZIJN STANDAARDWAARDE (stap 16): de replay speelt de
+   start met de hand waarin niemand iets invult. In de keten kan wie start een
+   andere waarde kiezen (ronde.yml: profile=true, een diagnose die nooit een
+   schuld sluit); hier niet. Ook dat staat per mechanisme in lokaalNiet (soort
+   `standaard`), met de invoer en zijn waarde.
 
    NOOIT. Geen geheim, geen token, geen variabele van de repository, geen
    uitvoer of uitslag van een andere job, geen run-identiteit, en nooit CI,
@@ -100,19 +109,19 @@ const NOOIT = Object.freeze([
   { atoom: 'run_id, run_attempt, run_number', past: e => /(?<![\w])github\s*\.\s*run_(?:id|attempt|number)\b/i.test(e),
     soortReden: 'ketenwaarde', waarom: 'de identiteit van een run op GitHub' },
   { atoom: 'samengesteld', past: e => /\|\||&&|==|!=|[!<>()]|\[/.test(e), soortReden: 'ketenwaarde',
-    waarom: 'een samengestelde expressie; hier staat geen evaluator voor GitHub-expressies' },
+    waarom: 'een samengestelde expressie die de evaluator niet uitrekent (alleen ||, && en format(), elk pad met een waarde)' },
   { atoom: 'inputs.ci_run', past: e => /^inputs\.ci_run$/i.test(e), soortReden: 'ketenwaarde',
     waarom: 'een andere run van de keten' },
   { atoom: 'inputs.previous_*', past: e => /^inputs\.previous_[\w-]+$/i.test(e), soortReden: 'ketenwaarde',
     waarom: 'een eerdere release die hier niet bestaat' },
   { atoom: 'inputs.*', past: e => /^inputs\.[A-Za-z_][\w-]*$/i.test(e), soortReden: 'ketenwaarde',
-    waarom: 'een keuze van wie de werkstroom start; de replay kent alleen de kandidaat' },
+    waarom: 'een keuze van wie de werkstroom start, zonder standaardwaarde die de replay mag spelen' },
   { atoom: 'matrix.*', past: e => /^matrix\.[A-Za-z_][\w-]*$/i.test(e), soortReden: 'ketenwaarde',
     waarom: 'een matrixbeen; de replay speelt geen matrix' },
   { atoom: 'steps.<id>.outputs', past: e => /^steps\.[A-Za-z_][\w-]*\.(?:outputs|conclusion)\b/i.test(e), soortReden: 'ketenwaarde',
     waarom: 'uitvoer via $GITHUB_OUTPUT of een conclusie, die de replay niet zet' },
   { atoom: 'env.*', past: e => /^env\.[A-Za-z_][\w-]*$/i.test(e), soortReden: 'ketenwaarde',
-    waarom: 'een expressie over de omgeving; hier staat geen evaluator' },
+    waarom: 'een naam die de werkstroom of de job niet zet, die de stap zelf zet, of op het niveau van de job' },
   { atoom: 'github.event*', past: e => /^github\.event(?:_name|\.[\w.-]+)$/i.test(e), soortReden: 'ketenwaarde',
     waarom: 'de gebeurtenis van de run' },
   { atoom: 'github.*', past: e => /^github\.[A-Za-z_][\w-]*$/i.test(e), soortReden: 'ketenwaarde',
@@ -131,13 +140,70 @@ function atomenIn(tekst, isRun) {
   if (isRun) for (const m of s.replace(/\$\{\{[\s\S]*?\}\}/g, ' ').matchAll(RUNNERTEKST)) uit.push({ tekst: m[0], runner: true });
   return uit;
 }
-/* In welke tabel valt een atoom? null is onbekend. */
-function indeling(atoom) {
+/* In welke tabel valt een atoom? null is onbekend. Zonder `ctx` is het de
+   tabel zoals hij hierboven staat (test/jobreplay.test.js leest hem zo over
+   alle werkstromen). Met `ctx` ({ invoer, env }, uit herspeelbaar()) kan een
+   expressie ook `expressie` zijn: de evaluator hieronder rekent haar uit, en
+   elk pad erin heeft een waarde (HERLEIDING, een invoer in ctx.invoer, of
+   env.X met X in ctx.env). Het eerste pad zonder waarde geeft zijn eigen
+   reden uit NOOIT, of maakt de expressie onbekend; een geheim ergens in de
+   expressie gaat voor alles. */
+const EXPRESSIE = Object.freeze({ atoom: '||, && en format()', soort: 'expressie', waarde: 'uitgerekend door de evaluator, met de waarden van zijn paden' });
+const STANDAARD = Object.freeze({ atoom: 'inputs.<naam> met een standaardwaarde', soort: 'standaard',
+  waarde: 'de standaardwaarde uit workflow_dispatch: de start met de hand waarin niemand iets invult' });
+const OMGEVING = Object.freeze({ atoom: 'env.<naam> van de werkstroom of de job', soort: 'omgeving', waarde: 'de waarde die de YAML daar zet, zelf ook herleid' });
+const heeft = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
+function padIndeling(p, ctx) {
+  const h = HERLEIDING.find(r => r.patroon.test(p));
+  if (h) return { tabel: 'herleiding', regel: h };
+  const n = NOOIT.find(r => r.past(p));
+  if (n && n.atoom === 'inputs.*' && /^inputs\./.test(p) && heeft(ctx.invoer, p.slice(7))) return { tabel: 'standaard', regel: STANDAARD };
+  if (n && n.atoom === 'env.*' && /^env\./.test(p) && heeft(ctx.env, p.slice(4))) return { tabel: 'omgeving', regel: OMGEVING };
+  return n ? { tabel: 'nooit', regel: n } : null;
+}
+function indeling(atoom, ctx) {
   if (atoom.runner) return { tabel: 'nooit', regel: NOOIT_RUNNER };
   const h = HERLEIDING.find(r => r.patroon.test(atoom.expressie));
   if (h) return { tabel: 'herleiding', regel: h };
+  const boom = ctx && !geheim(atoom.expressie) ? ontleed(atoom.expressie) : null;
+  if (boom) {
+    const delen = paden(boom).map(p => Object.assign({ pad: p }, padIndeling(p, ctx)));
+    const mis = delen.find(d => !['herleiding', 'standaard', 'omgeving'].includes(d.tabel));
+    if (!mis) return { tabel: 'expressie', regel: EXPRESSIE, delen };
+    return mis.tabel === 'nooit' ? { tabel: 'nooit', regel: mis.regel } : null;
+  }
   const n = NOOIT.find(r => r.past(atoom.expressie));
   return n ? { tabel: 'nooit', regel: n } : null;
+}
+
+/* DE STANDAARDWAARDE VAN EEN INVOER (stap 16). Alleen waar de start met de
+   hand de enige manier is waarop de job draait: geen workflow_call in de
+   werkstroom (daar geeft de aanroeper de invoer), en de werkstroom kent geen
+   andere aanleiding of de voorwaarde van de job eist hem
+   (`github.event_name == 'workflow_dispatch' && ...`, zonder ||). Bij een
+   andere gebeurtenis is een invoer leeg en niet zijn standaardwaarde. Een
+   invoer die de voorwaarde van de job noemt, krijgt er geen: die voorwaarde
+   kiest hem (ronde.yml: scope). En alleen een expliciete standaardwaarde van
+   een boolean, string of choice; inputs.candidate staat in HERLEIDING en
+   ci_run en previous_* in NOOIT, en daar verandert dit niets aan. */
+function standaardInvoer(ws, jobId) {
+  const on = ws && ws.doc && ws.doc.on;
+  const job = (((ws && ws.doc) || {}).jobs || {})[jobId] || {};
+  const start = on && typeof on === 'object' && !Array.isArray(on) ? on.workflow_dispatch : null;
+  if (!start || typeof start !== 'object' || heeft(on, 'workflow_call')) return Object.freeze({});
+  const als = String(job.if === undefined ? '' : job.if).trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, '$1');
+  const alleenMetDeHand = Object.keys(on).filter(k => !k.startsWith('__')).length === 1 ||
+    (!/\|\|/.test(als) && /^github\.event_name\s*==\s*'workflow_dispatch'\s*(?:&&|$)/.test(als));
+  const uit = {};
+  if (alleenMetDeHand) for (const [naam, def] of Object.entries(start.inputs || {})) {
+    if (naam.startsWith('__') || !heeft(def, 'default') || HERLEIDING.some(r => r.patroon.test('inputs.' + naam))) continue;
+    if ((NOOIT.find(r => r.past('inputs.' + naam)) || {}).atoom !== 'inputs.*') continue;
+    if (new RegExp('inputs\\s*\\.\\s*' + naam.replace(/[^\w]/g, '\\$&') + '(?![\\w-])', 'i').test(als)) continue;
+    const soort = def.type === undefined ? 'string' : def.type, v = def.default;
+    if (soort === 'boolean' && ['true', 'false', true, false].includes(v)) uit[naam] = v === true || v === 'true';
+    else if ((soort === 'string' || soort === 'choice') && typeof v === 'string') uit[naam] = v;
+  }
+  return Object.freeze(uit);
 }
 
 /* DE EXPRESSIE (stap 16) -- fail-closed, en alleen dit: `||`, `&&`, format()
@@ -252,6 +318,8 @@ function herspeelbaar(ws, jobId, gaten) {
     return nee('de job draait op ' + JSON.stringify(job['runs-on']) + ' en niet op Linux zoals deze machine', 'platform');
   const defaults = d => (d && d.defaults && d.defaults.run) || {};
   const omgevingen = [eigenEnv(ws.doc.env), eigenEnv(job.env)];
+  const jobEnv = Object.assign({}, ...omgevingen);
+  const invoer = standaardInvoer(ws, jobId);
   const runner = Object.keys(Object.assign({}, ...omgevingen, ...job.steps.map(s => eigenEnv(s && s.env)))).filter(n => W.RUNNERNAAM.test(n));
   if (runner.length) return nee('de werkstroom zet zelf ' + runner.sort().join(', ') + ', een naam van de runner die de replay nooit zet', 'runnerwaarde');
   const leest = [...new Set((gaten || []).flatMap(g => g.runnerwaarde || []))].sort();
@@ -273,7 +341,14 @@ function herspeelbaar(ws, jobId, gaten) {
     if (!stap || typeof stap !== 'object') return nee(waar + ' is geen stap');
     const anders = Object.keys(stap).filter(k => !k.startsWith('__') && !STAPSLEUTELS.includes(k));
     if (anders.length) return nee(waar + ' zet ook ' + anders.join(', '));
-    const env = Object.assign({}, ...omgevingen, eigenEnv(stap.env));
+    const eigen = eigenEnv(stap.env);
+    const env = Object.assign({}, jobEnv, eigen);
+    /* Waar een atoom staat, bepaalt wat het mag lezen. In de env van de
+       werkstroom of de job bestaat de env-context nog niet; in een stap wel,
+       maar alleen de namen die de stap niet zelf zet (dan is niet zeker welke
+       waarde geldt, en dat raadt de replay niet). */
+    const opJob = { invoer };
+    const inStap = { invoer, env: Object.fromEntries(Object.entries(jobEnv).filter(([n]) => !heeft(eigen, n))) };
     const ruw = String(stap.if === undefined ? '' : stap.if).trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, '$1');
     if (!Object.prototype.hasOwnProperty.call(STATUS, ruw))
       return nee(waar + ' draait onder de voorwaarde ' + JSON.stringify(stap.if) + ', en die valt hier niet uit te rekenen');
@@ -285,20 +360,30 @@ function herspeelbaar(ws, jobId, gaten) {
     /* Welke atomen voert deze stap uit, en mag dat? De naam van een artefact is
        een etiket en wordt niet uitgevoerd: daar mag elk atoom staan. */
     const metWaarden = stap.with && typeof stap.with === 'object' ? stap.with : {};
-    const uitgevoerd = [...Object.values(env).flatMap(v => atomenIn(v)), ...atomenIn(stap.run, true),
-      ...Object.entries(metWaarden).filter(([k]) => !(k === 'name' && /upload-artifact/.test(String(stap.uses)))).flatMap(([, v]) => atomenIn(v)),
-      ...['shell', 'working-directory'].flatMap(k => atomenIn(stap[k]))];
-    for (const a of uitgevoerd) {
-      const d = indeling(a);
+    const metCtx = (teksten, ctx, isRun) => teksten.flatMap(v => atomenIn(v, isRun).map(a => [a, ctx]));
+    const uitgevoerd = [...metCtx(Object.entries(jobEnv).filter(([n]) => !heeft(eigen, n)).map(([, v]) => v), opJob),
+      ...metCtx(Object.values(eigen), inStap), ...metCtx([stap.run], inStap, true),
+      ...metCtx(Object.entries(metWaarden).filter(([k]) => !(k === 'name' && /upload-artifact/.test(String(stap.uses)))).map(([, v]) => v), inStap),
+      ...metCtx(['shell', 'working-directory'].map(k => stap[k]), inStap)];
+    const bladeren = [];
+    for (const [a, ctx] of uitgevoerd) {
+      const d = indeling(a, ctx);
       if (!d) return nee(waar + ' gebruikt ' + a.tekst + ', en dat staat in HERLEIDING noch in NOOIT', 'onbekend');
       if (d.tabel === 'nooit') return nee(waar + ' gebruikt ' + a.tekst + ': ' + d.regel.waarom, d.regel.soortReden);
-      const stapId = /^steps\.([A-Za-z_][\w-]*)\.outcome$/.exec(a.expressie);
-      if (stapId && !ids.has(stapId[1])) return nee(waar + ' leest ' + a.tekst + ', en die stap komt in deze job niet eerder aan de beurt');
+      for (const x of d.tabel === 'expressie' ? d.delen : [{ pad: a.expressie, tabel: d.tabel, regel: d.regel }]) {
+        const stapId = /^steps\.([A-Za-z_][\w-]*)\.outcome$/.exec(x.pad);
+        if (stapId && !ids.has(stapId[1])) return nee(waar + ' leest ' + a.tekst + ', en die stap komt in deze job niet eerder aan de beurt');
+        bladeren.push(x);
+      }
     }
     /* Een stap na een checkout van de kandidaat meet die kandidaat, ook als hij
-       de waarde zelf niet leest. */
-    model.kandidaat = [...new Set(uitgevoerd.filter(a => indeling(a).regel.soort === 'kandidaat').map(a => a.expressie)
+       de waarde zelf niet leest; en zo ook een checkout die een invoer met zijn
+       standaardwaarde koos. */
+    model.kandidaat = [...new Set(bladeren.filter(x => x.regel.soort === 'kandidaat').map(x => x.pad)
       .concat(checkout ? checkout.kandidaat : []))].sort();
+    model.standaard = [...new Set(bladeren.filter(x => x.tabel === 'standaard').map(x => x.pad + '=' + JSON.stringify(invoer[x.pad.slice(7)]))
+      .concat(checkout ? checkout.standaard : []))].sort();
+    model.omgeving = inStap.env;
 
     if (typeof stap.uses === 'string') {
       const m = ACTIE.exec(stap.uses.trim());
@@ -310,10 +395,12 @@ function herspeelbaar(ws, jobId, gaten) {
       if (m[1] === 'checkout') {
         if (checkout) return nee(waar + ' is een tweede checkout');
         /* Zonder ref de commit van de run, en die is hier HEAD; een ref moet
-           de kandidaat of die commit zijn. Een tak, tag of andere commit is
-           een andere boom dan HEAD, en die bouwt de replay niet. */
+           een expressie zijn die de kandidaat of die commit oplevert (ook via
+           de evaluator: `env.X` met X = `inputs.candidate || github.sha`). Een
+           tak, tag of andere commit is een andere boom dan HEAD, en die bouwt
+           de replay niet. */
         const ref = metWaarden.ref === undefined ? null : String(metWaarden.ref).trim();
-        if (ref !== null && !/^\$\{\{\s*(?:github\.sha|inputs\.candidate)\s*\}\}$/.test(ref))
+        if (ref !== null && !naarKandidaat(ref, inStap))
           return nee(waar + ' checkt ' + JSON.stringify(ref) + ' uit, en de replay checkt alleen HEAD uit', 'checkout');
         const diepte = metWaarden['fetch-depth'] === undefined ? '1' : String(metWaarden['fetch-depth']).trim();
         if (!/^\d+$/.test(diepte)) return nee(waar + ' haalt de geschiedenis op tot ' + JSON.stringify(metWaarden['fetch-depth']) + ', en die diepte valt hier niet te lezen', 'checkout');
@@ -354,20 +441,37 @@ function herspeelbaar(ws, jobId, gaten) {
   }
   if (!checkout) return nee('de job checkt deze repo niet uit');
   return { ja: true, reeks, werkstroom: ws.bestand, job: jobId, regel: job.__regel || 0, timeoutMs: jobMs === null ? ZES_UUR : jobMs,
-    stappen, voorzieningen: [...voorzieningen].sort() };
+    stappen, voorzieningen: [...voorzieningen].sort(), invoer };
 }
 
-/* De tekst van een stap met de herleide atomen ingevuld, en alleen die. */
+/* Levert een ref, uitgerekend, de kandidaat op? Een merkteken staat voor HEAD;
+   een ref die een andere tekst geeft, of meer dan een expressie is, niet. */
+const KANDIDAAT = '\u0000kandidaat';
+function naarKandidaat(ref, ctx) {
+  if (!/^\$\{\{(?:(?!\}\})[\s\S])*\}\}$/.test(ref)) return false;
+  try { return vul(ref, { sha: KANDIDAAT, werkruimte: '', steps: {}, invoer: ctx.invoer, omgeving: ctx.env }) === KANDIDAAT; } catch (e) { return false; }
+}
+
+/* De tekst van een stap met de herleide atomen ingevuld, en alleen die. Met
+   `w.invoer` (de replay geeft hem altijd) rekent de evaluator een expressie
+   uit; zonder is er alleen de tabel HERLEIDING. Een pad zonder waarde gooit. */
 function vul(tekst, w) {
   return String(tekst).replace(/\$\{\{([\s\S]*?)\}\}/g, (heel, binnen) => {
     const e = binnen.trim();
-    if (/^(?:github\.sha|inputs\.candidate)$/.test(e)) return w.sha;
-    if (e === 'github.workspace') return w.werkruimte;
     if (/^toJSON\(\s*steps\s*\)$/.test(e)) return JSON.stringify(w.steps, null, 2);
-    const s = /^steps\.([A-Za-z_][\w-]*)\.outcome$/.exec(e);
-    if (s) return (w.steps[s[1]] || {}).outcome || '';
-    throw new Error('niet herleid: ' + heel);
+    const boom = w.invoer ? ontleed(e) : { pad: e };
+    if (!boom) throw new Error('niet herleid: ' + heel);
+    try { return alsTekst(reken(boom, p => waardeVan(p, w))); } catch (fout) { throw new Error('niet herleid: ' + heel + ' (' + fout.message + ')'); }
   });
+}
+function waardeVan(p, w) {
+  if (/^(?:github\.sha|inputs\.candidate)$/.test(p)) return w.sha;
+  if (p === 'github.workspace') return w.werkruimte;
+  const s = /^steps\.([A-Za-z_][\w-]*)\.outcome$/.exec(p);
+  if (s) return (w.steps[s[1]] || {}).outcome || '';
+  if (/^inputs\./.test(p) && heeft(w.invoer, p.slice(7))) return w.invoer[p.slice(7)];
+  if (/^env\./.test(p) && heeft(w.omgeving, p.slice(4))) return vul(w.omgeving[p.slice(4)], Object.assign({}, w, { omgeving: null }));
+  throw new Error('geen waarde voor ' + p);
 }
 
 function gitIn(wortel, args) {
@@ -437,7 +541,8 @@ function speel(model, opties) {
       /* Na de tijdslimiet van de job draait er niets meer, ook always() niet. */
       if (geannuleerd) outcome = 'cancelled';
       else if (moet) {
-        const r = voer(stap, { sha, werkruimte, steps, map, logpad, einde, wortel, omgeving, voorziening, boomGemaakt: () => { boom = true; } });
+        const r = voer(stap, { sha, werkruimte, steps, map, logpad, einde, wortel, omgeving, voorziening, invoer: model.invoer || {},
+          boomGemaakt: () => { boom = true; } });
         outcome = r.outcome; melding = r.melding || '';
         if (r.geannuleerd) geannuleerd = true;
       }
@@ -512,7 +617,7 @@ function voer(stap, c) {
       const geen = (stap.met['if-no-files-found'] || 'warn') === 'error' && !lijst.length;
       return geen ? { outcome: 'failure', melding: 'geen bestand gevonden voor ' + JSON.stringify(stap.met.path) } : { outcome: 'success' };
     }
-    const w = { sha: c.sha, werkruimte: c.werkruimte, steps: c.steps };
+    const w = { sha: c.sha, werkruimte: c.werkruimte, steps: c.steps, invoer: c.invoer || {}, omgeving: stap.omgeving };
     const script = path.join(c.map, 'stappen', stap.index + '.sh');
     fs.writeFileSync(script, vul(stap.run, w));
     const env = c.omgeving(Object.fromEntries(Object.entries(stap.env).map(([k, v]) => [k, vul(v, w)])));
@@ -535,7 +640,7 @@ function voer(stap, c) {
 }
 
 module.exports = { HERLEIDING, NOOIT, NOOIT_RUNNER, atomenIn, indeling, herspeelbaar, speel, vul, uploadBestanden,
-  ontleed, reken, paden, alsTekst };
+  ontleed, reken, paden, alsTekst, standaardInvoer };
 
 /* node scripts/lib/jobreplay.js <werkstroom>#<job> -- een job met de hand. */
 if (require.main === module) {

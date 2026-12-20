@@ -401,7 +401,10 @@ function standVan(mechanismen) {
    binding van de checkout aan de kandidaat is lokaal een tautologie. Wat de
    keten daar meer doet (kandidaat X meten met de werkstroom van Y), staat per
    mechanisme en per job een keer in lokaalNiet, soort `kandidaat`, bij elke
-   rij van de replay die zo'n waarde gebruikt. */
+   rij van de replay die zo'n waarde gebruikt. En een invoer heeft in de replay
+   zijn standaardwaarde (de start met de hand waarin niemand iets invult);
+   de keten kan met een andere waarde starten. Dat staat er per mechanisme en
+   per job ook een keer, soort `standaard`, met elke invoer en zijn waarde. */
 const NIET_HIER = ['niet-lokaal', 'voorziening'];
 const DEELS_LOKAAL = {
   'scripts/kwalificatie.js': () => ({ werkstroom: 'release-image.yml', job: 'image', grens: require('./kwalificatie').lokaalGrens(WORTEL) })
@@ -434,6 +437,19 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk) {
       waarom: 'kandidaat = workflowrevisie; binding lokaal een tautologie (' + r.replay.kandidaat.join(' en ') +
         ' is in de replay van ' + r.replay.reeks + ' HEAD van een wegwerpwerkboom)' });
   }
+  /* Per job een keer, met elke invoer die een rij van dit doel daar met zijn
+     standaardwaarde speelt. */
+  const standaard = new Map();
+  for (const r of rijen) {
+    if (r.doel !== doel || r.stand !== 'draait' || !r.replay || !(r.replay.standaard || []).length) continue;
+    const s = standaard.get(r.replay.reeks) || { r, invoer: new Set() };
+    for (const x of r.replay.standaard) s.invoer.add(x);
+    standaard.set(r.replay.reeks, s);
+  }
+  for (const [reeks, { r, invoer }] of standaard)
+    uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'standaard',
+      waarom: 'invoer = standaardwaarde; de keten kan de job ook met een andere waarde starten (' + [...invoer].sort().join(' en ') +
+        ' in de replay van ' + reeks + ', de start met de hand waarin niemand iets invult)' });
   return uit;
 }
 
@@ -550,7 +566,7 @@ function meet(opties) {
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +
       'in zijn geheel herspeelt (scripts/lib/jobreplay.js), draait op HEAD: de kandidaat is daar de workflowrevisie, en dat staat per mechanisme ' +
-      'in `lokaalNiet` (soort `kandidaat`). Het getal hangt niet af van de machine: ' +
+      'in `lokaalNiet` (soort `kandidaat`); een invoer heeft er zijn standaardwaarde, en ook dat staat in `lokaalNiet` (soort `standaard`). Het getal hangt niet af van de machine: ' +
       'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
       'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet. `npm run ci:lokaal` peilt de machine wel echt. ' +
       'Een gestempeld register dat ouder is ' +

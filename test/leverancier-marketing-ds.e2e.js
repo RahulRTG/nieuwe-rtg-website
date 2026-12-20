@@ -130,8 +130,8 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
 
     /* Support: de agent antwoordt in woorden en verstuurt niets */
     await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie|Geen gast wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
-    const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'gastchat');
+    await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
+    const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
     assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);

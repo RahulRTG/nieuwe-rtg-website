@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T17:33:21.786Z",
-    "commit": "aa21958e3",
+    "op": "2026-12-20T17:50:34.316Z",
+    "commit": "0482ff238",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13043,7 +13043,7 @@
       "module": "server/kern/marketing/vorm.js",
       "operator": "false->true#0",
       "gezakt": 4,
-      "geprobeerd": 1
+      "geprobeerd": 2
     },
     "marketing-draaiboeken-routes.test.js": {
       "soort": "server",
@@ -13074,7 +13074,7 @@
       "module": "server/kern/marketing/finance.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 5,
-      "geprobeerd": 1
+      "geprobeerd": 2
     },
     "marketing-kern.test.js": {
       "soort": "puur",
@@ -13091,6 +13091,14 @@
       "operator": "-->+#0",
       "gezakt": 1,
       "geprobeerd": 5
+    },
+    "marketing-outreach.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/outreach.js",
+      "operator": "===->!==#0",
+      "gezakt": 2,
+      "geprobeerd": 3
     },
     "marketing-pipeline.test.js": {
       "soort": "puur",
@@ -13112,7 +13120,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 16,
+      "gezakt": 17,
       "scherp": "gezakt"
     },
     "marketing-support.test.js": {

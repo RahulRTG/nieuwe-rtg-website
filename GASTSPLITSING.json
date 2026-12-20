@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T18:13:13.248Z",
-    "commit": "067d10d89",
+    "op": "2026-12-20T18:43:16.656Z",
+    "commit": "8b0f520fa",
     "boomVuil": false,
     "boomAnders": 4,
     "instrument": "scripts/gastsplitsing.js",
@@ -340,12 +340,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/boeken.js:16",
+      "plek": "server/routes/member/boeken.js:17",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/boeken.js:86",
+      "plek": "server/routes/member/boeken.js:89",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -375,32 +375,32 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:16",
+      "plek": "server/routes/member/handel/uitjes.js:17",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:47",
+      "plek": "server/routes/member/handel/uitjes.js:48",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:81",
+      "plek": "server/routes/member/handel/uitjes.js:84",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:90",
+      "plek": "server/routes/member/handel/uitjes.js:93",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:102",
+      "plek": "server/routes/member/handel/uitjes.js:105",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:116",
+      "plek": "server/routes/member/handel/uitjes.js:119",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },

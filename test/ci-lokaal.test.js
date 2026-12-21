@@ -3046,26 +3046,38 @@ test('een rij laat geen kleinkind achter, ook niet een dat de uitvoer vasthoudt'
 
 /* En als de ronde zelf weggaat terwijl de rij loopt: de ronde wacht in
    spawnSync en kan op een signaal niets meer doen. Ook met SIGKILL op de
-   ronde alleen gaat de groep van de rij mee. */
+   ronde alleen gaat de groep van de rij mee. En met SIGKILL op de hele
+   procesgroep van de ronde (de grens van een Slotsuite-stap,
+   scripts/lib/onderbreekbaar.js): dan ging procesgroep.js mee, en bleef de
+   groep van de rij leven (naherstel 1, tegenkeuring P5). */
 test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { skip: process.platform === 'win32' }, async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rijgroep-'));
   const { spawn } = require('node:child_process');
+  const pids = [];
   try {
-    const pidbestand = path.join(map, 'kleinkind.pid');
-    const js = "const c = require('child_process').spawn('sleep', ['20'], { stdio: 'ignore' });" +
-      " require('fs').writeFileSync(process.argv[1], String(c.pid)); setTimeout(() => {}, 20000);";
-    const rij = { opdracht: process.execPath + " -e \"" + js + "\" " + pidbestand, omgeving: {} };
-    /* De ronde gaat met SIGKILL weg en ruimt zijn eigen rijmap dan niet op:
-       TMPDIR zet die map in de map van deze toets, en die gaat hieronder weg. */
-    const ronde = spawn(process.execPath, ['-e', 'require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js')) +
-      ').draai(' + JSON.stringify(rij) + ')'], { stdio: 'ignore', env: Object.assign({}, process.env, { TMPDIR: map }) });
-    for (const t0 = Date.now(); !fs.existsSync(pidbestand) && Date.now() - t0 < 10000;) await new Promise(r => setTimeout(r, 50));
-    await new Promise(r => setTimeout(r, 100));
-    const pid = Number(fs.readFileSync(pidbestand, 'utf8'));
-    ronde.kill('SIGKILL');
-    assert.ok(await sterftBinnen(pid, 3000), 'het kleinkind ' + pid + ' leeft na de ronde nog');
-    assert.equal(fs.readdirSync(map).filter(n => n.startsWith('rtg-rij-')).length, 1, 'de rijmap staat in de map van de toets');
-  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+    for (const wijze of ['de ronde', 'de groep van de ronde']) {
+      const pidbestand = path.join(map, pids.length + '.pid');
+      const js = "const c = require('child_process').spawn('sleep', ['20'], { stdio: 'ignore' });" +
+        " require('fs').writeFileSync(process.argv[1], String(c.pid)); setTimeout(() => {}, 20000);";
+      const rij = { opdracht: process.execPath + " -e \"" + js + "\" " + pidbestand, omgeving: {} };
+      /* De ronde gaat met SIGKILL weg en ruimt zijn eigen rijmap dan niet op:
+         TMPDIR zet die map in de map van deze toets, en die gaat hieronder weg. */
+      const ronde = spawn(process.execPath, ['-e', 'require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js')) +
+        ').draai(' + JSON.stringify(rij) + ')'], { stdio: 'ignore', detached: true, env: Object.assign({}, process.env, { TMPDIR: map }) });
+      for (const t0 = Date.now(); !fs.existsSync(pidbestand) && Date.now() - t0 < 10000;) await new Promise(r => setTimeout(r, 50));
+      await new Promise(r => setTimeout(r, 300));
+      const pid = Number(fs.readFileSync(pidbestand, 'utf8'));
+      /* De groep van de rij (op Linux), om hem na een gezakte toets op te ruimen. */
+      try { const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); pids.push(-Number(st.slice(st.lastIndexOf(')') + 2).split(' ')[2])); } catch (e) { /* geen /proc */ }
+      pids.push(pid);
+      if (wijze === 'de ronde') ronde.kill('SIGKILL'); else process.kill(-ronde.pid, 'SIGKILL');
+      assert.ok(await sterftBinnen(pid, 3000), wijze + ' met SIGKILL: het kleinkind ' + pid + ' leeft nog');
+    }
+    assert.equal(fs.readdirSync(map).filter(n => n.startsWith('rtg-rij-')).length, 2, 'de rijmappen staan in de map van de toets');
+  } finally {
+    for (const pid of pids) try { if (pid) process.kill(pid, 'SIGKILL'); } catch (e) { /* al weg */ }
+    fs.rmSync(map, { recursive: true, force: true });
+  }
 });
 
 /* EEN RIJ ZONDER GOEDE UITSLAG IS NIET GROEN (naherstel 1, tegenkeuring P5).

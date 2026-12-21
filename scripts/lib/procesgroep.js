@@ -14,7 +14,13 @@
      - doodt bij de tijdslimiet de hele groep;
      - geeft SIGINT, SIGTERM en SIGHUP door aan de groep;
      - doodt de groep als zijn ouder verdwijnt: de replay wacht in spawnSync en
-       kan zelf op een signaal niets meer doen.
+       kan zelf op een signaal niets meer doen;
+     - en als dit programma zelf met SIGKILL weggaat: dat gebeurt als iemand
+       de hele procesgroep van de ronde doodt (de grens van een Slotsuite-stap,
+       scripts/lib/onderbreekbaar.js), en dan draait hier niets meer. Een
+       wachter in een eigen groep houdt een pijp naar dit programma open;
+       sluit die zonder dat dit programma hem eerst stopte (bij een uitslag),
+       dan doodt hij de groep van de stap (naherstel 1, tegenkeuring P5).
    Wat de stap op de achtergrond start, blijft na een geslaagde stap gewoon
    leven, zoals in de keten tot het eind van de job.
 
@@ -38,10 +44,13 @@ let verlopen = false, signaal = null, klaar = false;
 
 const kind = spawn(opdracht, args, { cwd: werkmap, env, detached: true, stdio: ['ignore', 'inherit', 'inherit'] });
 const groep = s => { try { process.kill(-kind.pid, s); } catch (e) { /* al weg */ } };
+const WACHTER = "process.stdin.resume(); process.stdin.on('end', () => { try { process.kill(-Number(process.argv[1]), 'SIGKILL'); } catch (e) { /* al weg */ } });";
+const wachter = kind.pid ? spawn(process.execPath, ['-e', WACHTER, String(kind.pid)], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] }) : null;
 const einde = (u, code) => {
   if (klaar) return;
   klaar = true;
   fs.writeFileSync(uitslag, JSON.stringify(u));
+  if (wachter) try { process.kill(wachter.pid, 'SIGKILL'); } catch (e) { /* al weg */ }
   process.exit(code);
 };
 

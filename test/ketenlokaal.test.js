@@ -391,6 +391,46 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
     'geen andere stap krijgt een eigen grens');
 });
 
+/* DE KWALIFICATIE ZIET DE SCHONE WERKBOOM (herstelronde 5). Ze eist een schone
+   checkout en een schone werkboom, en de Slotsuite peilt dat pas bij de start
+   van de laag. Ze stond als laatste harde laag, na de keten (de :vast-rijen
+   van ronde.yml schrijven VERSTRENGELING.json, ACTIVERING.json, WEKKERS.json,
+   TREDEPROEF.json en ZAAKWIG.json) en na de Beproeving (LAATSTE_METING.json en
+   BEPROEVING.json). Zo zakte ze in elke volle ronde, en draaide de lange route
+   daar nooit. Deze toets speelt de echte volgorde van LAGEN, met elke stap
+   vervangen door niets en de lagen die de keten of de Beproeving draaien door
+   een stap die een getrackt bestand in een wegwerprepo schrijft; de stand van
+   de boom wordt in die repo echt gepeild. */
+test('de Slotsuite: in haar echte volgorde ziet de kwalificatie een schone werkboom, ook met lagen die registers schrijven', async () => {
+  const slot = require('../scripts/slotsuite');
+  const C = require('../scripts/ci-lokaal');
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-volgorde-'));
+  const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
+  const voor = fs.readFileSync(rapport, 'utf8');
+  try {
+    const git = (...a) => spawnSync('git', a, { cwd: repo, encoding: 'utf8', env: Object.assign({}, process.env,
+      { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' }) });
+    git('init', '-q');
+    fs.writeFileSync(path.join(repo, 'REGISTER.json'), '{}\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'basis');
+    const schrijftWerkboom = l => (l.stappen || []).some(st => ((st[1] && st[1][1]) || []).some(a => /(?:^|\/)(?:ci-lokaal|beproeving)\.js$/.test(a)));
+    const schrijvers = slot.LAGEN.filter(schrijftWerkboom).map(l => l.id);
+    assert.deepEqual(schrijvers, ['keten', 'beproeving'], 'de lagen die in de werkboom schrijven');
+    const schrijf = [process.execPath, ['-e', 'require("fs").appendFileSync(' + JSON.stringify(path.join(repo, 'REGISTER.json')) + ', "x")']];
+    const niets = [process.execPath, ['-e', '']];
+    const lagen = slot.LAGEN.map(l => ({ id: l.id, naam: l.naam, hard: l.hard, eist: l.eist,
+      stappen: [[l.id, schrijvers.includes(l.id) ? schrijf : niets]] }));
+    const peil = (naam, gat, vers) => /^schone-/.test(naam) ? C.voorzieningStaat(naam, gat, vers, repo) : { er: true };
+    assert.deepEqual(slot.laagMist(lagen.find(l => l.id === 'kwalificatie'), peil), [], 'voor de ronde is de boom schoon');
+    assert.equal(await slot.suite({ lagen, peil, rapport: false }), 0, 'de kwalificatie zakte op een werkboom die een eerdere laag vuil maakte');
+    assert.notEqual(git('status', '--porcelain').stdout, '', 'de schrijvers schreven wel');
+    const plek = id => slot.LAGEN.findIndex(l => l.id === id);
+    for (const id of schrijvers) assert.ok(plek('kwalificatie') < plek(id), 'de kwalificatie staat voor ' + id);
+    assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
+  } finally { fs.rmSync(repo, { recursive: true, force: true }); }
+});
+
 test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet later', async () => {
   const r = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
   assert.equal(r.ok, false, 'over de grens is gezakt');

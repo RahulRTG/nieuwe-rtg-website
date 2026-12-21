@@ -21,32 +21,34 @@
                      huisregel "bewerk de delen, niet de bundel" uithollen.
      2  POORTEN      goedkoop en hard: syntaxis, huisregels, AST, geheimen.
                      Zakt hier iets, dan is de rest tijdverspilling.
-     3  TESTS        de testsuite in de vorm van ci.yml: elke scherf, elke
+     3  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
+                     die van HEAD zijn, ook na de afbouw op die bytes met de
+                     diensten van de job (scripts/kwalificatie.js --lokaal
+                     --afbouw). Voor de keten en de Beproeving, want die
+                     schrijven registers in de werkboom, en de kwalificatie
+                     eist hem schoon.
+     4  TESTS        de testsuite in de vorm van ci.yml: elke scherf, elke
                      ijking en de zware toets als eigen been, de dekkingsvloer
                      over hun lcov, de routejournalen samengevoegd, en de
                      toets-routekaart. Zonder de
                      PostgreSQL-toetsen: die hebben in de keten een eigen job,
                      en hier een eigen laag.
-     4  POSTGRES     de PostgreSQL-toetsen in de vorm van ci.yml, met de
+     5  POSTGRES     de PostgreSQL-toetsen in de vorm van ci.yml, met de
                      diensten van hun job (PostgreSQL en Redis) via docker:
                      gestart, gezond afgewacht, en na de stap weer weg.
-     5  KETEN        de poorten die GitHub straks draait, hier gedraaid. De lijst
+     6  KETEN        de poorten die GitHub straks draait, hier gedraaid. De lijst
                      komt uit .github/workflows zelf (scripts/ci-lokaal.js), dus
                      een poort die er in de keten bij komt, staat hier vanzelf.
-     6  TOEGANKELIJK de a11y-scan over alle schermen, in de vorm van ci.yml: elk
+     7  TOEGANKELIJK de a11y-scan over alle schermen, in de vorm van ci.yml: elk
                      deel meet, daarna een oordeel over alle delen samen.
-     7  SCHERMEN     de schermtoetsen in de vorm van ci.yml: elk deel in de
+     8  SCHERMEN     de schermtoetsen in de vorm van ci.yml: elk deel in de
                      browser, de journalen samengevoegd, en dan de schermdekking.
-     8  DEKKING      de waargenomen endpointdekking en de attributie op het
+     9  DEKKING      de waargenomen endpointdekking en de attributie op het
                      routejournaal en het schermjournaal van deze ronde, en
                      het veranderbereik op die journalen en de duurmeting van
                      elk been ervan.
-     9  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
+    10  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
-    10  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
-                     die van HEAD zijn, ook na de afbouw op die bytes met de
-                     diensten van de job (scripts/kwalificatie.js --lokaal
-                     --afbouw).
     11  KEURING      het logica-oordeel over het geheel.
     12  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
@@ -913,6 +915,30 @@ const LAGEN = [
        draait immers alleen de handhavers die er WEL zijn. */
     ['samenhang', [NODE, ['scripts/samenhang.js']]]
   ] },
+  /* DE RELEASEKWALIFICATIE: de job `image` van
+     .github/workflows/release-image.yml tot en met de na-controle, in een
+     tijdelijke werkboom op HEAD (scripts/kwalificatie.js --lokaal --afbouw):
+     de bouw, de voor-controle, het herstel met het gebouwde back-upimage,
+     npm run afbouw:software op die bytes met de diensten van de job, en de
+     na-controle. Hard, want een release die niet kan bewijzen dat de geteste
+     bytes de geleverde zijn, is geen release; zonder docker-daemon, zonder
+     browser (de afbouw eist hem met RTG_EIS_INFRA=alles) of met een vuile
+     werkboom zakt hij, en hij slaat niets over. Schoon is hier zonder
+     niet-vastgelegd en zonder ongetrackt werk (kwalificatie.js eisen()), dus
+     allebei de vormen die de keten kent. Zijn grens is die van de job, niet de
+     90 minuten van een andere stap: hij draait de hele afbouw.
+
+     HIJ STAAT VOOR WAT DE WERKBOOM VUIL MAAKT (herstelronde 5). De laag keten
+     draait de :vast-rijen van ronde.yml, en die schrijven getrackte registers;
+     de Beproeving schrijft LAATSTE_METING.json en BEPROEVING.json. Als laatste
+     harde laag zakte de kwalificatie daardoor in elke volle ronde op haar eis
+     van een schone werkboom, en draaide de lange route nergens. Nu draait ze
+     direct na de bouw en de poorten, op de boom zoals hij is vastgelegd;
+     test/ketenlokaal.test.js speelt de echte volgorde na. */
+  { id: 'kwalificatie', naam: 'DE RELEASEKWALIFICATIE (image = geteste bytes)', hard: true, overslaanBijSnel: true,
+    eist: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'], stappen: [
+    ['image en werkboom', [NODE, ['scripts/kwalificatie.js', '--lokaal', '--afbouw'], undefined, undefined, KWALIFICATIE.duur]]
+  ] },
   /* DE TESTSUITE in de vorm van ci.yml (toetsenVanKeten hierboven): elk been
      na elkaar, met de bronmuterende ijkingen elk apart, zoals de keten ze elk
      een eigen runner geeft. Daarna de dekkingsvloer over hun lcov
@@ -985,22 +1011,6 @@ const LAGEN = [
     vers: TOETSEN.meters.vers.concat(VB.vers), stappen: TOETSEN.meters.stappen.concat(VB.stappen) },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
     ['de storm', [NODE, ['scripts/beproeving.js']]]
-  ] },
-  /* DE RELEASEKWALIFICATIE: de job `image` van
-     .github/workflows/release-image.yml tot en met de na-controle, in een
-     tijdelijke werkboom op HEAD (scripts/kwalificatie.js --lokaal --afbouw):
-     de bouw, de voor-controle, het herstel met het gebouwde back-upimage,
-     npm run afbouw:software op die bytes met de diensten van de job, en de
-     na-controle. Hard, want een release die niet kan bewijzen dat de geteste
-     bytes de geleverde zijn, is geen release; zonder docker-daemon, zonder
-     browser (de afbouw eist hem met RTG_EIS_INFRA=alles) of met een vuile
-     werkboom zakt hij, en hij slaat niets over. Schoon is hier zonder
-     niet-vastgelegd en zonder ongetrackt werk (kwalificatie.js eisen()), dus
-     allebei de vormen die de keten kent. Zijn grens is die van de job, niet de
-     90 minuten van een andere stap: hij draait de hele afbouw. */
-  { id: 'kwalificatie', naam: 'DE RELEASEKWALIFICATIE (image = geteste bytes)', hard: true, overslaanBijSnel: true,
-    eist: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'], stappen: [
-    ['image en werkboom', [NODE, ['scripts/kwalificatie.js', '--lokaal', '--afbouw'], undefined, undefined, KWALIFICATIE.duur]]
   ] },
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];

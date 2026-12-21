@@ -172,19 +172,56 @@ function sluiting(wortel, begin) {
    --bestanden= alleen die. Een --deel= laadt een deel, en de keten draait alle
    delen: dan telt de vereniging, dus alles. Een --bestanden= met een
    ketenwaarde erin ook. test/runnersluiting.test.js leest in de lopers na dat
-   ze zo kiezen. */
+   ze zo kiezen.
+
+   DE WAARDE ZOALS DE LOPER HEM KRIJGT (tegenkeuring ronde 9). De lezer nam
+   alles tot de eerste spatie, met de aanhalingstekens erbij: bij
+   --bestanden="x.e2e.js" zocht hij een bestand met " in de naam, vond er
+   geen, en dan laadde de rij niets, terwijl de shell de aanhalingstekens
+   weghaalt en de loper precies dat bestand draait. Nu leest hij de woorden
+   zoals de shell (woorden hieronder). Wat de meting niet kan weten, telt
+   alles: een variabele of een subshell in de waarde ($, `), een lijst zonder
+   naam (dan kiest de loper zelf alles), en een selectie die hier geen enkel
+   bestand vindt. Onbekend is niet leeg. */
 const LOPERS = Object.freeze({
   'scripts/test-runner.js': { eind: '.test.js', vul: n => (n.endsWith('.test.js') ? n : n + '.test.js') },
   'scripts/e2e.js': { eind: '.e2e.js', vul: n => n }
 });
+/* De woorden van een opdracht na de aanhalingstekens en de backslash van de
+   shell. Een expressie van de keten wordt `$`: GitHub vult hem in voor de
+   shell hem leest, ook tussen enkele aanhalingstekens. */
+function woorden(tekst) {
+  const s = String(tekst || '').replace(/\$\{\{[\s\S]*?\}\}/g, '$');
+  const uit = [];
+  let w = null, q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q === "'") { if (c === "'") q = null; else w += c; continue; }
+    if (q === '"') {
+      if (c === '"') q = null;
+      else if (c === '\\' && '"\\$`'.includes(s[i + 1] || '')) w += s[++i];
+      else w += c;
+      continue;
+    }
+    if (c === '\\' && i + 1 < s.length) { w = (w || '') + s[++i]; continue; }
+    if (c === "'" || c === '"') { q = c; w = w || ''; continue; }
+    if (/\s/.test(c)) { if (w !== null) uit.push(w); w = null; continue; }
+    w = (w || '') + c;
+  }
+  if (w !== null) uit.push(w);
+  return uit;
+}
 function geladenDoor(wortel, loper, tekst) {
   const l = LOPERS[loper];
   let alle = [];
   try { alle = fs.readdirSync(path.join(wortel, 'test')).filter(n => n.endsWith(l.eind)).sort(); } catch (e) { /* geen toetsmap */ }
-  const m = /(?:^|\s)--bestanden=(\S+)/.exec(tekst);
-  if (!m || /\$\{\{/.test(m[1])) return alle.map(n => 'test/' + n);
-  const wil = new Set(m[1].split(',').map(x => path.posix.basename(x.trim())).filter(Boolean).map(l.vul));
-  return alle.filter(n => wil.has(n)).map(n => 'test/' + n);
+  const alles = alle.map(n => 'test/' + n);
+  const w = woorden(tekst).find(x => x.startsWith('--bestanden='));
+  const waarde = w === undefined ? '' : w.slice('--bestanden='.length);
+  if (/[$`]/.test(waarde)) return alles;
+  const wil = new Set(waarde.split(',').map(x => path.posix.basename(x.trim())).filter(Boolean).map(l.vul));
+  const gekozen = alle.filter(n => wil.has(n)).map(n => 'test/' + n);
+  return gekozen.length ? gekozen : alles;
 }
 
 /* DE KINDEREN, per starter, uit dezelfde bron als de starter ze kiest:

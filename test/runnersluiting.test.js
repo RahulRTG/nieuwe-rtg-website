@@ -66,6 +66,39 @@ test('de sluiting volgt require, ook van een toetsbestand dat een loper laadt', 
     [{ bestand: 'test/lib/hulp.js', naam: 'CI' }]);
 });
 
+/* --bestanden= ZOALS DE SHELL HET LEEST (tegenkeuring ronde 9). De lezer hield
+   de aanhalingstekens in de waarde: bij --bestanden="x" of --bestanden='x' vond
+   hij geen enkel toetsbestand, en dan miste de sluiting wat dat bestand laadt,
+   terwijl de shell de aanhalingstekens weghaalt en de loper precies dat bestand
+   draait. Wat de meting niet kan weten (een variabele, een lege lijst, een naam
+   die hier niet staat), telt alles: onbekend is niet leeg. */
+test('--bestanden= met aanhalingstekens is dat bestand, en een waarde die de meting niet kent telt alles', (t) => {
+  const w = boom(t, {
+    'scripts/test-runner.js': "'use strict';\n",
+    'scripts/e2e.js': "'use strict';\n",
+    'test/a.test.js': "require('./lib/hulp');\n",
+    'test/b.test.js': "'use strict';\n",
+    'test/a.e2e.js': "require('./lib/hulp');\n",
+    'test/b.e2e.js': "'use strict';\n",
+    'test/lib/hulp.js': "if (!heeft && process.env.CI) throw new Error('x');\n"
+  });
+  const open = (opdracht) => RS.vanGat({ opdracht, opgelost: opdracht, basis: '' }, new Set(), { wortel: w }).open;
+  const hulp = [{ bestand: 'test/lib/hulp.js', naam: 'CI' }];
+  for (const [loper, eind] of [['scripts/test-runner.js', '.test.js'], ['scripts/e2e.js', '.e2e.js']]) {
+    const rij = waarde => 'node ' + loper + ' ' + waarde;
+    for (const q of ['', '"', "'"]) {
+      assert.deepEqual(open(rij('--bestanden=' + q + 'a' + eind + q)), hulp, rij('--bestanden=' + q + 'a' + eind + q));
+      assert.deepEqual(open(rij('--bestanden=' + q + 'b' + eind + q)), [], rij('--bestanden=' + q + 'b' + eind + q));
+      assert.deepEqual(open(rij('--bestanden=' + q + 'b' + eind + ',a' + eind + q)), hulp, 'twee bestanden tussen ' + (q || 'niets'));
+    }
+    assert.deepEqual(open(rij('"--bestanden=b' + eind + '"')), [], 'het hele woord tussen aanhalingstekens');
+    assert.deepEqual(open(rij('--bestanden=\\b' + eind)), [], 'een backslash haalt de shell ook weg');
+    for (const waarde of ['--bestanden=$LIJST', '--bestanden="$LIJST"', '--bestanden=`cat lijst`', '--bestanden=$(cat lijst)',
+      '--bestanden=', '--bestanden=""', '--bestanden=,', '--bestanden=c' + eind])
+      assert.deepEqual(open(rij(waarde)), hulp, waarde + ': de meting weet niet welke bestanden, dus alle');
+  }
+});
+
 /* `node ./scripts/x.js` IS `node scripts/x.js` (herstelronde 7). Het doel, de
    eigen scripts (runnerwaardeVan) en het begin van de sluiting zochten een pad
    dat direct na een spatie begint; met `./` ervoor vond geen van drie iets, en

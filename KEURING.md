@@ -551,6 +551,26 @@ job — die kunnen hier per definitie niet draaien en zeggen dat ook
 (`npm run ci:lokaal` meldt ze als NIET GEDRAAID met de reden). De rest kan wél,
 en draait hier alleen niet omdat niemand het vroeg.
 
+**Sinds 21 december 2026 zijn het twee getallen met een som** (eigenaarsbesluit
+D3). Dat "per definitie" hierboven bleek te ruim: een artefact uit een andere
+job van dezelfde run is hier na te bouwen en telt dus als lokaliseerbaar. In
+`BEWIJSLADDER.json` telt `telling.alleenKeten` nu alleen wat hier KAN draaien
+en het nog niet doet (doel nul, ratel `bewijsAlleenKeten`), en
+`telling.ketenEigen` wat van nature alleen in de keten kan (eigen ratel
+`bewijsKetenEigen`, alleen omlaag). Hun som staat ernaast als
+`telling.alleenKetenTotaal` en is het oude getal, zodat de splitsing nooit als
+daling leest. Keten-eigen is een mechanisme alleen als ELKE ketenrij een klasse
+uit een gesloten verzameling bewijst (`scripts/lib/ketenklasse.js`): een geheim
+dat de rij ook leest, een invoer die een andere run noemt, een runner buiten
+Linux die het profiel niet heeft, of een bestand dat alleen zo'n mechanisme
+maakt. De live productie en de duur van de GitHub-runners staan op een kleine
+restlijst, met per doel een controle die zakt als het bewijs uit de code
+verdwijnt. Eén lokaliseerbare rij (een artefact uit dezelfde run, een
+voorziening, een checkout, een andere vorm in de Slotsuite) houdt het
+mechanisme in `alleenKeten`, en een onbeslist besluit telt als lokaliseerbaar.
+De stand en de graad van de sporten veranderen er niet door: een keten-eigen
+mechanisme draait hier evenmin.
+
 **Zes registers dragen geen stempel, en drie staan hier niet eens.** Een bewijs
 zonder stempel hoort bij geen enkele commit; `scripts/lib/stempel.js` bestaat al
 en legt vast waartegen er gemeten is (commit, vuile boom). `NORM.json`,

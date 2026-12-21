@@ -273,7 +273,7 @@ test('12. directorysymlink die opnieuw wordt gericht kan geen vals actueel bewij
 test('13. de twee ls-files van het stempel zijn alleen in boomStatus stil, ls-files van de generator is een opsomming', (t) => {
   const STEMPEL = path.join(__dirname, '..', 'scripts', 'lib', 'stempel.js');
   const ls = (args, env) => "require('child_process').execFileSync('git', " + JSON.stringify(['ls-files'].concat(args)) + (env ? ', { env: { ...process.env } }' : '') + ');';
-  const boom = 'require(' + JSON.stringify(STEMPEL) + ').boomStatus();';
+  const boom = `require(${JSON.stringify(STEMPEL)}).boomStatus();`;
   /* Na boomStatus is de generator weer zichtbaar: de teller telt terug. */
   for (const [regel, stil] of [[boom, true], [boom + '\n' + ls(['-v', '-z']), false],
     [ls(['-z', '--others', '--exclude-per-directory=.gitignore']), false], [ls(['-v', '-z']), false], [ls(['-z', '-v'], true), false],
@@ -328,7 +328,7 @@ test('15. na een aanroep van gitOmgeving ziet het spoor een gelezen omgevingsvar
   const r = repo();
   t.after(() => fs.rmSync(r.d, { recursive: true, force: true }));
   const gen = fs.readFileSync(path.join(r.d, 'gen.js'), 'utf8');
-  fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const vlag =', 'require(' + JSON.stringify(STEMPEL) + ').gitOmgeving();\nconst vlag ='));
+  fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const vlag =', `require(${JSON.stringify(STEMPEL)}).gitOmgeving();\nconst vlag =`));
   r.commit('gitOmgeving');
   const s = r.draai({ vlag: true });
   r.commit('meting');

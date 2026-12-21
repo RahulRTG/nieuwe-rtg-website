@@ -1338,6 +1338,20 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt, naar, rondemap) {
    Elke stap en elke aanroep van docker is daarvoor asynchroon. */
 async function suite(opties) {
   const o = opties || {};
+  /* EEN TWEEDE RONDE IN HETZELFDE PROCES BEGINT LEEG (tegenkeuring D3 ronde 1).
+     RONDE is er een per proces, want de lagen dragen hun paden al bij het
+     laden. Na een gezakte laag bleef de map staan, en dan zag een volgende
+     aanroep wat de vorige schreef: de testdraaier voegt toe aan zijn
+     duurregister. Staat er nog een bouwsel opzij (een ronde viel om voor het
+     terug was), dan begint er geen ronde: dat gaat niet weg met de map. */
+  if (fs.existsSync(RONDE)) {
+    const opzij = ['bouwsel', 'motor'].map(n => path.join(RONDE, n)).filter(p => fs.existsSync(p));
+    if (opzij.length) {
+      console.error('een eerdere ronde liet een bouwsel opzij staan (' + opzij.join(', ') + '); zet het terug en start opnieuw');
+      return 1;
+    }
+    rondeWeg();
+  }
   const OB = require('./lib/onderbreekbaar');
   const lopend = { ronde: null, bouwsel: null };
   const los = OB.bewaak(async () => {

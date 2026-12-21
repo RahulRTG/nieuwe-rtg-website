@@ -684,6 +684,41 @@ test('de Slotsuite: de map van de ronde gaat weg, en blijft alleen na een gezakt
   }
 });
 
+/* EEN TWEEDE RONDE IN HETZELFDE PROCES BEGINT LEEG (tegenkeuring D3 ronde 1).
+   RONDE is er een per proces: de lagen dragen hun paden onder RONDE al bij het
+   laden. Na een gezakte laag blijft de map staan, en een tweede suite() in
+   hetzelfde proces (de toetsen doen dat) zag dan wat de eerste schreef. De
+   testdraaier VOEGT toe aan zijn duurregister, en de toets-routekaart las een
+   toets die in de tweede ronde niet draaide als gedraaid. Nu begint elke
+   aanroep met een lege map. Staat er nog een bouwsel opzij (een eerdere ronde
+   viel om voor het terug was), dan weigert hij, en blijft dat staan. */
+test('de Slotsuite: een tweede ronde in hetzelfde proces ziet niets van de eerste, en laat een bouwsel dat opzij staat staan', async () => {
+  const slot = require('../scripts/slotsuite');
+  const spoor = path.join(slot.RONDE, 'spoor');
+  const laag = js => ({ id: 'proef', naam: 'PROEF', hard: true, stappen: [['stap', [process.execPath, ['-e', js]]]] });
+  const schrijf = 'const fs = require("fs"); fs.mkdirSync(' + JSON.stringify(slot.RONDE) + ', { recursive: true }); fs.appendFileSync(' +
+    JSON.stringify(spoor) + ', "x"); process.exit(1)';
+  const leeg = 'process.exit(require("fs").existsSync(' + JSON.stringify(spoor) + ') ? 1 : 0)';
+  const log = console.log, fout = console.error;
+  try {
+    console.log = () => {};
+    console.error = () => {};
+    assert.equal(await slot.suite({ lagen: [laag(schrijf)], rapport: false }), 1);
+    assert.equal(fs.readFileSync(spoor, 'utf8'), 'x', 'de opzet: na een gezakte laag blijft de map staan');
+    assert.equal(await slot.suite({ lagen: [laag(leeg)], rapport: false }), 0, 'de tweede ronde zag wat de eerste schreef');
+    /* Een bouwsel dat nog opzij staat, gaat niet weg met de map. */
+    const opzij = path.join(slot.RONDE, 'bouwsel', 'van-de-bouw');
+    fs.mkdirSync(opzij, { recursive: true });
+    fs.writeFileSync(path.join(opzij, 'bundel.js'), 'x');
+    assert.equal(await slot.suite({ lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een bouwsel opzij begint geen ronde');
+    assert.equal(fs.readFileSync(path.join(opzij, 'bundel.js'), 'utf8'), 'x', 'en het bouwsel staat er nog');
+  } finally {
+    console.log = log;
+    console.error = fout;
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
 /* EN WAT EEN LAAG BUITEN DE REPOSITORY SCHRIJFT, STAAT IN DIE MAP (tegenkeuring
    ronde 9). De toets-routekaart ging naar een zusterbestand van de ronde
    (RONDE + '-toetsroutes.json'): het rapport noemde na een gezakte laag alleen

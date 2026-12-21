@@ -93,7 +93,9 @@ const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token en gebruikt het, en het script kan zonder dat geheim niet wat de rij vraagt (ZONDER_GEHEIM: de vorm van de rij en de code die het laat zien)',
   'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of een andere inputs.*_run, zoals previous_run en candidate_run; ' +
     'geen commit of hash), in de opdracht of in de code die hij laadt',
-  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt, of leest een kandidaat die alleen een build op macOS maakt (ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
+  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt, ' +
+    'of leest een kandidaat die alleen een build op macOS maakt, in dezelfde job of in een andere run, met de grendel van de erfregel ' +
+    '(ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
   runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)'
 });
@@ -191,7 +193,9 @@ const ZONDER_GEHEIM = Object.freeze({
        Linux), maar het manifest neemt alleen darwin/arm64 aan, en build zet
        het platform van zijn eigen proces erin en gooit buiten macOS: hun
        invoer bestaat alleen na een build op macOS (tegenkeuring D3 ronde 2:
-       hier stond voor alle drie "zonder macOS kan hij het niet");
+       hier stond voor alle drie "zonder macOS kan hij het niet"). Die grond
+       geldt alleen als de rij laat zien waar zijn kandidaat vandaan komt
+       (invoerVan, tegenkeuring D3 ronde 3);
      - native-rehearsal: hij eist dat dit proces op het platform van de
        kandidaat draait, en dat manifest is darwin/arm64. */
 const MANIFEST = { bestand: 'scripts/lib/native-artifact.js', tekst: "m.platform !== 'darwin' || m.arch !== 'arm64'" };
@@ -204,7 +208,8 @@ const ZONDER_MACOS = Object.freeze({
     Object.freeze({ opdracht: /^node scripts\/native-release\.js (?:attest|verify)\s/, grond: INVOER,
       waarom: 'tekent of verifieert de native kandidaat, en het manifest neemt alleen darwin/arm64 aan; dat platform zet alleen build erin, ' +
         'uit zijn eigen proces, en build weigert buiten macOS arm64 (in deze job of in de run die de rij noemt)',
-      bron: [MANIFEST, { bestand: 'scripts/native-release.js', tekst: 'platform:process.platform, arch:process.arch,' }, BOUW] })
+      bron: [MANIFEST, { bestand: 'scripts/native-release.js', tekst: 'platform:process.platform, arch:process.arch,' }, BOUW,
+        { bestand: 'scripts/native-release.js', tekst: "const target = path.join(output, 'candidate.rtgp');" }] })
   ]),
   'scripts/native-rehearsal.js': Object.freeze([
     Object.freeze({ opdracht: /^node scripts\/native-rehearsal\.js\s/, grond: ZONDER,
@@ -333,7 +338,99 @@ function platformVan(r, ctx) {
   const runsOn = macVan(r.gat, ctx);
   const vorm = runsOn && (ZONDER_MACOS[r.doel] || []).find(v => v.opdracht.test(String(r.gat.opdracht || '')));
   if (!vorm || bronOntbreekt(vorm, ctx.wortel || WORTEL)) return null;
-  return 'de job ' + r.gat.job + ' draait op runs-on ' + runsOn + ', en het profiel kent geen platform:macos; ' + vorm.grond + ': ' + vorm.waarom;
+  const invoer = vorm.grond === INVOER ? invoerVan(r.gat, ctx) : '';
+  if (invoer === null) return null;
+  return 'de job ' + r.gat.job + ' draait op runs-on ' + runsOn + ', en het profiel kent geen platform:macos; ' + vorm.grond + ': ' + vorm.waarom + invoer;
+}
+
+/* DE GROND INVOER IS EEN LEZING ZOALS DE ERFREGEL, EN KRIJGT ZIJN GRENDEL
+   (tegenkeuring D3 ronde 3). INVOER zegt bij attest en verify: zelf vragen ze
+   geen macOS, maar hun invoer bestaat alleen na een build op macOS. De code
+   keek niet na of die invoer echt van een build kwam: een verify zonder build
+   in de job, van test/fixtures/candidate.rtgp, of na een cp daarvan, bleef
+   platform (open falen). Nu geldt INVOER alleen als het pad van de kandidaat
+   (het eerste argument na attest of verify, letterlijk en relatief) komt van
+     - een rij van build eerder in DEZELFDE job, naar die map (build schrijft
+       <map>/candidate.rtgp: een anker in ZONDER_MACOS); of
+     - een download-artifact eerder in die job, met de run-id van een andere
+       run (inputs.*_run) in deze repository, naar die map, van een artefact
+       dat in de werkstromen alleen een job op macos-* na zijn build uploadt;
+   en met de grendel van de erfregel (producentVan): geen omgeving, `with` of
+   `uses` tot de rij noemt de naam van de kandidaat, en een opdracht die hem
+   noemt is een rij van de keten zelf (een vorm uit ZONDER_MACOS); in de
+   stappen tot de rij staat verder alleen wat het bestand aantoonbaar niet
+   maakt: een onschuldige opdracht, een rij van de keten, zo'n download, en
+   voor de eerste producent een checkout of setup-node. Op de echte werkstroom
+   houdt die grendel niet (npm ci voor de build, bron-release-bewijs ertussen,
+   en in de rollback een test met $( ) voor de verify): zie KEURING.md par. 7.
+   Geeft de herkomst als tekst, of null. */
+const BOUWDOEL = 'scripts/native-release.js', KANDIDAAT = 'candidate.rtgp';
+const isKeten = o => !breidtUit(o) && Object.values(ZONDER_MACOS).some(vs => vs.some(v => v.opdracht.test(o)));
+const prefix = n => String(n === undefined ? 'artifact' : n).split('${{')[0];
+/* Twee namen kunnen hetzelfde artefact zijn als het letterlijke begin van de een het begin van de ander is. */
+const kanZijn = (a, b) => a.startsWith(b) || b.startsWith(a);
+function bouwMap(o) {
+  const w = argvVan(o);
+  return ZONDER_MACOS[BOUWDOEL][0].opdracht.test(o) && w.length === 4 && /^[\w./-]+$/.test(w[3]) ? path.posix.normalize(w[3]).replace(/\/$/, '') : null;
+}
+/* Elk artefact in de werkstromen dat die naam kan dragen, komt van een job op macos-* die eerder in die job zijn map bouwt. */
+function vanMacBouw(werkstromen, naam) {
+  const p = prefix(naam);
+  const ups = (werkstromen || []).flatMap(ws => Object.values((ws && ws.doc && ws.doc.jobs) || {})).flatMap(job => stappenVan(job).map((s, i) => [job, i, s]))
+    .filter(([, , s]) => /upload-artifact/.test(String(s.uses || '')) && kanZijn(prefix((s.with || {}).name), p));
+  return p.length > 0 && ups.length > 0 && ups.every(([job, i, s]) => s.with && typeof job['runs-on'] === 'string' && /^macos-[A-Za-z0-9.-]+$/i.test(job['runs-on'].trim()) &&
+    stappenVan(job).slice(0, i).some(t => typeof t.run === 'string' && W.opdrachtenUit(zonderCommentaarRegels(t.run))
+      .some(o => bouwMap(o.opdracht) === path.posix.normalize(String(s.with.path || '')).replace(/\/$/, ''))));
+}
+/* Alleen een download met naam, map en run-id (geen pattern, geen andere repository). */
+const vanAndereRun = (s, ctx) => /download-artifact/.test(String(s.uses || '')) && s.with && typeof s.with['run-id'] === 'string' && typeof s.with.name === 'string' &&
+  Object.keys(s.with).every(k => ['name', 'path', 'run-id', 'github-token'].includes(k)) &&
+  expressies(s.with['run-id']).some(e => ANDERE_RUN.test(e)) && vanMacBouw(ctx.werkstromen, s.with.name);
+const mapVan = s => path.posix.normalize(String(s.with.path || '.')).replace(/\/$/, '');
+/* Een download in een map boven die van de kandidaat kan hem ook leggen. */
+const boven = (a, b) => a === '.' || a === b || b.startsWith(a + '/');
+function invoerVan(gat, ctx) {
+  const kand = argvVan(gat.opdracht)[3];
+  if (!kand || !/^[\w./-]+$/.test(kand) || kand.startsWith('/') || kand.split('/').includes('..')) return null;
+  const pad = path.posix.normalize(kand), map = path.posix.dirname(pad), naam = path.posix.basename(pad);
+  const ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
+  const job = jobVan(gat, ctx.werkstromen), stappen = stappenVan(job);
+  const tot = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
+  if (tot < 0 || naam !== KANDIDAAT || noemtIn(ws && ws.doc && ws.doc.env, naam) || noemtIn(job.env, naam)) return null;
+  let eerste = -1, herkomst = null;
+  for (let i = 0; i <= tot; i++) {
+    const s = stappen[i];
+    const download = vanAndereRun(s, ctx);
+    if (!download && (noemtIn(s.env, naam) || noemtIn(s.with, naam) || noemtIn(s.uses, naam))) return null;
+    if (s.uses !== undefined) {
+      if (download && mapVan(s) === map) {
+        if (eerste < 0) eerste = i;
+        herkomst = gat.werkstroom + ':' + s.__regel + ' (een download van een andere run)';
+        continue;
+      }
+      if (download && boven(mapVan(s), map)) return null;
+      const v = !download && eerste < 0 && VOOR_PRODUCENT.find(([re]) => re.test(String(s.uses)));
+      if (!download && (!v || (v[1] && Object.keys(s.with || {}).some(k => !v[1].includes(k))))) return null;
+      continue;
+    }
+    if (typeof s.run !== 'string') continue;
+    const schil = schilVan(s, job, ws);
+    if (schil && !/^(?:bash|sh)(?:\s|$)/.test(String(schil))) return null;
+    const run = zonderCommentaarRegels(s.run);
+    const os = W.opdrachtenUit(run).map(o => o.opdracht);
+    if (telIn(run, naam) > os.reduce((n, o) => n + telIn(o, naam), 0)) return null;
+    const eind = i === tot ? os.lastIndexOf(String(gat.opdracht)) : os.length;
+    if (eind < 0) return null;
+    for (const o of os.slice(0, eind)) {
+      if (bouwMap(o) === map && isKeten(o)) {
+        if (eerste < 0) eerste = i;
+        herkomst = gat.werkstroom + ':' + s.__regel + ' (build in deze job)';
+        continue;
+      }
+      if (o.includes(naam) ? !isKeten(o) : !(isKeten(o) || onschuldig(o, werkmapVan(s, job, ws)))) return null;
+    }
+  }
+  return herkomst ? '; de kandidaat komt van ' + herkomst : null;
 }
 
 /* De code die het bewijs van een regel op de restlijst IS, zonder commentaar. */

@@ -1244,7 +1244,12 @@ test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm ond
    hier welk; de registerronde werkt deze lijst bij met het register. De
    na-controle van de kwalificatie (release-image.yml:111) als eigen rij van
    lokaalNiet maakte deelsLokaalRijen 50 en deelsLokaalRedenen 59 (tegenkeuring
-   ronde 9): geen rij werd daarbij lokaal of keten. */
+   ronde 9): geen rij werd daarbij lokaal of keten. De grendel op de grond
+   INVOER (tegenkeuring D3 ronde 3) zette scripts/native-release.js van
+   keten-eigen (platform) naar alleenKeten: in de echte native-job staan npm ci
+   voor de build en bron-release-bewijs ertussen, en in de rollback een test met
+   $( ) voor de verify, dus attest en verify bewijzen niet dat hun kandidaat van
+   een build op macOS komt. alleenKeten 20 werd 21, ketenEigen 11 werd 10. */
 test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
@@ -1292,7 +1297,6 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/gewichtdrift.js': 'runner',
     'scripts/gewichtvoorstel.js': 'geheim',
     'scripts/native-rehearsal.js': 'platform',
-    'scripts/native-release.js': 'platform',
     'scripts/outputcollect.js': 'vorige-run',
     'scripts/publieke-tls-proef.js': 'productie',
     'scripts/release-workflow-bewijs.js': 'geheim',
@@ -1302,7 +1306,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 20, 11, 31, 21, 11, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [92, 21, 10, 31, 22, 10, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

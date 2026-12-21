@@ -249,11 +249,18 @@ test('platform: build kan het niet zonder macOS, attest en verify lezen wat alle
   const doel = 'scripts/native-release.js';
   const rij = opdracht => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' ' + opdracht))) }).get(doel);
   assert.match(rij('build .release/native').rijen[0].bewijs, /platform:macos; zonder kan hij het niet: bouwt de native kandidaat/);
-  for (const opdracht of ['attest kandidaat.rtgp bewijs.json', 'verify kandidaat.rtgp "$GITHUB_SHA"']) {
-    const r = rij(opdracht);
+  /* Attest en verify na de build in dezelfde job (zonder die build: de toets
+     'de grond INVOER alleen met een build in de job of een download van een
+     andere run' hieronder). */
+  const naBouw = opdracht => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' build .release/native')
+    .concat(stap('node ' + doel + ' ' + opdracht)))) }).get(doel);
+  for (const opdracht of ['attest .release/native/candidate.rtgp bewijs.json', 'verify .release/native/candidate.rtgp "$GITHUB_SHA"']) {
+    const r = naBouw(opdracht);
     assert.equal(r.klasse, 'platform', opdracht);
-    assert.doesNotMatch(r.rijen[0].bewijs, /zonder kan hij het niet/, opdracht + ': verify en attest vragen zelf geen macOS');
-    assert.match(r.rijen[0].bewijs, /platform:macos; zelf vraagt hij geen macOS, maar zijn invoer bestaat alleen na een build op macOS: /, opdracht);
+    const x = r.rijen.find(y => y.opdracht.endsWith(opdracht));
+    assert.doesNotMatch(x.bewijs, /zonder kan hij het niet/, opdracht + ': verify en attest vragen zelf geen macOS');
+    assert.match(x.bewijs, /platform:macos; zelf vraagt hij geen macOS, maar zijn invoer bestaat alleen na een build op macOS: /, opdracht);
+    assert.match(x.bewijs, /de kandidaat komt van w\.yml:7 \(build in deze job\)$/, opdracht);
   }
   /* Een vorm die "zonder kan hij het niet" zegt, heeft een anker in de eigen
      code van het doel dat het platform van dit proces eist. Een vorm die zijn
@@ -268,8 +275,63 @@ test('platform: build kan het niet zonder macOS, attest en verify lezen wat alle
         assert.ok(heeft(v, 'scripts/lib/native-artifact.js', "m.platform !== 'darwin'"), waar + ': geen anker op het manifest');
         assert.ok(heeft(v, 'scripts/native-release.js', 'platform:process.platform'), waar + ': geen anker dat de bouw het platform zet');
         assert.ok(heeft(v, 'scripts/native-release.js', "process.platform !== 'darwin'"), waar + ': geen anker dat de bouw macOS eist');
+        assert.ok(heeft(v, 'scripts/native-release.js', "path.join(output, 'candidate.rtgp')"), waar + ': geen anker dat de bouw de kandidaat in zijn map schrijft');
       }
     }
+});
+
+/* DE GROND INVOER IS EEN LEZING ZOALS DE ERFREGEL, MET DEZELFDE GRENDEL
+   (tegenkeuring D3 ronde 3, eerlijkheid, vondst 1). INVOER zegt bij attest en
+   verify: zelf vragen ze geen macOS, maar hun invoer bestaat alleen na een
+   build op macOS. De code keek niet na of die invoer echt van een build kwam:
+   een verify zonder build in de job, van een kandidaat uit de boom, of na een
+   cp ervan, bleef platform (open falen). Nu moet het pad van de kandidaat
+   komen van build in dezelfde job, of van een download van een andere run van
+   een artefact dat een build op macOS uploadt, en geldt de grendel van de
+   erfregel. */
+test('de grond INVOER alleen met een build in de job of een download van een andere run, en met de grendel van de erfregel', () => {
+  const doel = 'scripts/native-release.js';
+  const BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const mac = (stappen, voor) => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', (voor || []).concat(stappen))) }).get(doel).klasse;
+  const haal = (actie, w) => ['      - uses: ' + actie, '        with:'].concat(Object.entries(w).map(([k, v]) => '          ' + k + ': ' + v));
+  /* De opzet: build en verify in dezelfde job, ook met een checkout en setup-node ervoor, en attest ertussen. */
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY))), 'platform', 'de opzet');
+  assert.equal(mac(stap(BOUW).concat(stap('node ' + doel + ' attest .release/native/candidate.rtgp bewijs.json'), stap(VERIFY)),
+    haal('actions/checkout@v4', { 'persist-credentials': 'false' }).concat(haal('actions/setup-node@v4', { 'node-version-file': '.nvmrc' }))), 'platform', 'met inrichting');
+  for (const [naam, stappen] of [
+    ['verify zonder build in de job', stap(VERIFY)],
+    ['attest zonder build in de job', stap('node ' + doel + ' attest .release/native/candidate.rtgp bewijs.json')],
+    ['verify van een kandidaat uit de boom (M1)', stap(BOUW).concat(stap('node ' + doel + ' verify test/fixtures/candidate.rtgp "$GITHUB_SHA"'))],
+    ['verify na een cp uit de boom (M2)', stap(BOUW).concat(stap('cp test/fixtures/candidate.rtgp .release/native/candidate.rtgp'), stap(VERIFY))],
+    ['verify voor de build', stap(VERIFY).concat(stap(BOUW))],
+    ['verify van een andere map', stap('node ' + doel + ' build .release/ander').concat(stap(VERIFY))],
+    ['een opdracht ertussen die het bestand kan maken', stap(BOUW).concat(stap('tar -xf oud.tar'), stap(VERIFY))],
+    ['een opdracht ertussen die de kandidaat noemt', stap(BOUW).concat(stap('test -f .release/native/candidate.rtgp'), stap(VERIFY))],
+    ['een download ertussen', stap(BOUW).concat(haal('actions/download-artifact@v4', { name: 'oud', path: '.release/native' }), stap(VERIFY))],
+    ['een kandidaat in een variabele', stap(BOUW).concat(stap('node ' + doel + ' verify "$KANDIDAAT" "$GITHUB_SHA"'))]])
+    assert.equal(mac(stappen), null, naam);
+  /* Een download van een ANDERE run, van een artefact dat een build op macOS in deze werkstroom uploadt. */
+  const bouwJob = job('native', 'macos-15', stap(BOUW).concat(haal('actions/upload-artifact@v4', { name: 'native-candidate-${{ github.sha }}', path: '.release/native/' })));
+  const terug = (w, tussen, runsOn) => job('rollback', runsOn || 'macos-15', haal('actions/download-artifact@v4', Object.assign({ name: 'native-candidate-${{ inputs.candidate_commit }}',
+    path: '.release/rollback-input/candidate' }, w)).concat(tussen || [], stap('node ' + doel + ' verify .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA"')));
+  const twee = (...jobs) => deelIn({ 'w.yml': kop.concat(...jobs) }).get(doel);
+  const opzet = twee(bouwJob, terug({ 'run-id': '${{ inputs.candidate_run }}', 'github-token': '${{ github.token }}' }));
+  assert.equal(opzet.klasse, 'platform', JSON.stringify(opzet));
+  assert.match(opzet.rijen.find(x => x.rij === 'w.yml:21').bewijs, /de kandidaat komt van w\.yml:15 \(een download van een andere run\)$/);
+  for (const [naam, jobs] of [
+    ['een download uit dezelfde run', [bouwJob, terug({})]],
+    ['een run-id die geen run noemt', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_commit }}' })]],
+    ['een artefact dat geen build op macOS uploadt', [terug({ 'run-id': '${{ inputs.candidate_run }}' })]],
+    ['een artefact met die naam ook van een job zonder macOS', [bouwJob, job('ook', null, haal('actions/upload-artifact@v4', { name: 'native-candidate-x', path: 'elders' })),
+      terug({ 'run-id': '${{ inputs.candidate_run }}' })]],
+    ['een controle met $( ) voor de verify', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_run }}' },
+      stap('test "$(shasum -a 256 .release/rollback-input/candidate/candidate.rtgp | cut -d \' \' -f 1)" = "$DIGEST"'))]],
+    ['een download met een pattern', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_run }}', pattern: '\'*\'' })]],
+    ['een download uit een andere repository', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_run }}', repository: 'iemand/anders' })]],
+    ['een tweede download in een map erboven', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_run }}' },
+      haal('actions/download-artifact@v4', { name: 'native-candidate-${{ inputs.previous_commit }}', path: '.release/rollback-input', 'run-id': '${{ inputs.previous_run }}' }))]]])
+    assert.equal(twee(...jobs).klasse, null, naam);
 });
 
 test('de restlijst van het platform is klein, en zakt als het anker uit de code verdwijnt', () => {
@@ -294,14 +356,15 @@ test('de restlijst van het platform is klein, en zakt als het anker uit de code 
   for (const v of leest) assert.ok(v && v.bron.some(b => b.bestand === 'scripts/lib/native-artifact.js' && b.tekst === manifest), String(v && v.opdracht));
   /* Per doel en per vorm: elk anker uit de code halen, en dan bewijst de rij niets meer. */
   const gevallen = [['scripts/native-rehearsal.js', 'kandidaat.rtgp "$GITHUB_SHA" bewijs.json'], ['scripts/native-release.js', 'build .release/native'],
-    ['scripts/native-release.js', 'attest kandidaat.rtgp bewijs.json'], ['scripts/native-release.js', 'verify kandidaat.rtgp "$GITHUB_SHA"']];
+    ['scripts/native-release.js', 'attest .release/native/candidate.rtgp bewijs.json'], ['scripts/native-release.js', 'verify .release/native/candidate.rtgp "$GITHUB_SHA"']];
   for (const [doel, args] of gevallen) {
     const vorm = K.ZONDER_MACOS[doel].find(v => v.opdracht.test('node ' + doel + ' ' + args));
     const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-macos-'));
     try {
       const echt = new Map(K.ZONDER_MACOS[doel].flatMap(v => v.bron).map(b => [b.bestand, fs.readFileSync(path.join(WORTEL, b.bestand), 'utf8')]));
       for (const [f, tekst] of echt) { fs.mkdirSync(path.dirname(path.join(wortel, f)), { recursive: true }); fs.writeFileSync(path.join(wortel, f), tekst); }
-      const yml = { 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' ' + args))) };
+      const bouw = /^(?:attest|verify) /.test(args) ? stap('node ' + doel + ' build .release/native') : [];
+      const yml = { 'w.yml': kop.concat(job('mac', 'macos-15', bouw.concat(stap('node ' + doel + ' ' + args)))) };
       assert.equal(deelIn(yml, { wortel }).get(doel).klasse, 'platform', args);
       for (const b of vorm.bron) {
         fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand).split(b.tekst).join('/* ' + b.tekst + ' */'));
@@ -331,12 +394,14 @@ test('een andere vorm van de rij, met hetzelfde geheim of op dezelfde runner, be
     ['scripts/takken.js', ' --verwijder', null, token, 'geheim'],
     ['scripts/native-rehearsal.js', ' kandidaat.rtgp "$GITHUB_SHA" bewijs.json', 'macos-15', null, 'platform'],
     ['scripts/native-release.js', ' build .release/native', 'macos-15', null, 'platform'],
-    ['scripts/native-release.js', ' attest kandidaat.rtgp bewijs.json', 'macos-15', null, 'platform'],
-    ['scripts/native-release.js', ' verify kandidaat.rtgp "$GITHUB_SHA"', 'macos-15', null, 'platform']];
+    ['scripts/native-release.js', ' attest .release/native/candidate.rtgp bewijs.json', 'macos-15', null, 'platform'],
+    ['scripts/native-release.js', ' verify .release/native/candidate.rtgp "$GITHUB_SHA"', 'macos-15', null, 'platform']];
+  /* Attest en verify lezen wat build in dezelfde job maakt (de grond INVOER). */
+  const metBouw = (doel, run, runsOn, env) => / (?:attest|verify) /.test(run) ? blok(doel, 'node ' + doel + ' build .release/native\n          ' + run, runsOn, env) : blok(doel, run, runsOn, env);
   for (const [doel, args, runsOn, env, klasse] of gevallen) {
-    assert.equal(blok(doel, 'node ' + doel + args, runsOn, env).klasse, klasse, 'de opzet: ' + doel + args);
+    assert.equal(metBouw(doel, 'node ' + doel + args, runsOn, env).klasse, klasse, 'de opzet: ' + doel + args);
     for (const ander of ['node --check ' + doel + args, 'node --env-file=leeg.env ' + doel + args]) {
-      const u = blok(doel, ander, runsOn, env);
+      const u = metBouw(doel, ander, runsOn, env);
       assert.ok(u, ander + ': de rij hoort bij het doel');
       assert.equal(u.klasse, null, ander);
     }

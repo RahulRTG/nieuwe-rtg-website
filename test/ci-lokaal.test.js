@@ -1613,6 +1613,51 @@ test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt d
   }
 });
 
+/* DE NODE VAN EEN STAP: DE LAATSTE SETUP-NODE ERVOOR, EN EEN VERSIEBESTAND DAT
+   HIER NIET TE LEZEN IS (herstelronde 7, tegenkeuring). Twee setup-node in een
+   job: een stap ertussen draait op de eerste, een stap erna op de tweede. En
+   mutationproof.yml en ronde.yml lezen candidate/.nvmrc, een bestand van een
+   tweede checkout dat in de werkboom niet bestaat: dat is geen node van deze
+   machine, en de rij draait dan niet. Gaf de lezing daar null (geen eis), dan
+   telde de rij hier op de node van het profiel. */
+test('de node van een stap: de laatste setup-node ervoor, en een versiebestand dat hier niet te lezen is, is geen node van deze machine', () => {
+  const doc = W.ontleed(['on:', '  pull_request:', 'jobs:', '  j:', '    runs-on: ubuntu-latest', '    steps:',
+    '      - uses: actions/setup-node@v6', '        with:', "          node-version: '22'",
+    '      - run: node scripts/wetten.js --a',
+    '      - uses: actions/setup-node@v6', '        with:', "          node-version-file: '.nvmrc'",
+    '      - run: node scripts/wetten.js --b',
+    '      - uses: actions/setup-node@v6', '        with:', '          node-version-file: candidate/.nvmrc',
+    '      - run: node scripts/wetten.js --c'].join('\n') + '\n');
+  const stappen = doc.jobs.j.steps;
+  const nvmrc = fs.readFileSync(path.join(__dirname, '..', '.nvmrc'), 'utf8').trim();
+  assert.equal(W.nodeVoor(stappen, stappen[1]), '22', 'tussen de twee: de eerste');
+  assert.equal(W.nodeVoor(stappen, stappen[3]), nvmrc, 'na de tweede: de tweede');
+  assert.equal(W.nodeVoor(stappen, stappen[5]), 'onleesbaar:candidate/.nvmrc');
+  assert.equal(W.nodeVoor(stappen, stappen[0]), null, 'de setup-node zelf heeft er geen voor zich');
+  const onleesbaar = lokaal.voorzieningStaat('node:onleesbaar:candidate/.nvmrc', { opdracht: '' }, true);
+  assert.equal(onleesbaar.er, false, 'geen node van deze machine');
+  /* En zo staat het in de echte werkstromen: elke rij na een setup-node met
+     candidate/.nvmrc eist die onleesbare node, en die draait hier dan niet. */
+  const kandidaat = W.poorten().filter(g => g.node === 'onleesbaar:candidate/.nvmrc');
+  assert.ok(kandidaat.some(g => g.werkstroom === 'mutationproof.yml') && kandidaat.some(g => g.werkstroom === 'ronde.yml'),
+    'mutationproof.yml en ronde.yml lezen candidate/.nvmrc');
+  for (const g of kandidaat) assert.ok(lokaal.eisenVan(g).includes('node:onleesbaar:candidate/.nvmrc'), g.werkstroom + ':' + g.regel);
+});
+
+/* DE GLOBALE NPMRC (herstelronde 7, tegenkeuring). Een kind leest als globale
+   configuratie een pad dat niet kan bestaan, en niet de npmrc van de
+   installatie (<prefix>/etc/npmrc) waar een ontwikkelaar een registry of
+   ignore-scripts kan zetten. Zonder die regel in VAST zei npm hier de
+   globale npmrc van deze node. */
+test('een kind leest de globale npmrc van de installatie niet', () => {
+  const { spawnSync } = require('node:child_process');
+  const r = lokaal.draai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving: {} });
+  assert.equal(r.ok, true, r.uit);
+  const kind = JSON.parse(r.uit.trim().split('\n').pop());
+  const npm = spawnSync('npm', ['config', 'get', 'globalconfig'], { cwd: os.tmpdir(), env: kind, encoding: 'utf8', timeout: 60000 });
+  assert.equal(npm.stdout.trim(), path.join(os.devNull, 'npmrc'), npm.stderr);
+});
+
 /* DE HERLEIDE VORM KEURT DE COMMIT, NIET DE WERKBOOM. De deltapoort keurt het
    verschil tot wat er in de boom staat, ook niet-vastgelegd en ongetrackt werk.
    Een herstel dat alleen in de werkboom stond, gaf hier groen op een HEAD die

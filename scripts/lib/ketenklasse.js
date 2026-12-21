@@ -56,7 +56,7 @@ const KLASSEN = Object.freeze({
   platform: 'elke rij draait in een job op macos-* of windows-*, een platform dat niet in het profiel staat (D8 is niet besloten)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
   runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)',
-  'producent-keten': 'elke rij leest een bestand dat een eerdere stap van zijn job maakt, en elke opdracht van die stap die het pad noemt, is van een doel dat zelf keten-eigen is'
+  'producent-keten': 'elke rij leest bestanden die eerdere stappen van zijn job maken, en elke stap die hun naam noemt, noemt hem alleen in een rij van een doel dat zelf keten-eigen is'
 });
 
 const LIVE = Object.freeze({ RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' });
@@ -179,27 +179,59 @@ function rijBewijs(r, ctx) {
   return uit;
 }
 
-/* Leest de rij een bestand dat alleen een keten-eigen doel maakt? Elke opdracht
-   van de stap die het pad noemt, moet een rij zijn van een doel in `eigen`; een
-   opdracht zonder rij (een cat, een echo) maakt het bewijs ongeldig. */
+/* Leest de rij alleen bestanden die alleen keten-eigen doelen maken?
+
+   WIE HET PAD NOEMT, KAN HET MAKEN, EN DAT FAALT DICHT (tegenkeuring D3 ronde
+   1). Hier stond een regex op de vorm van het pad, na een spatie, een `=` of
+   een aanhalingsteken. Die zag `>pad`, `>>pad`, `1>pad`, `&>pad`,
+   `"$PWD/pad"` en `${{ github.workspace }}/pad` niet: zo'n opdracht kan het
+   bestand hier maken of overschrijven, en de lezer werd toch keten-eigen. En
+   hij keek alleen naar de EERSTE stap die het pad maakte: een latere stap die
+   het overschreef, telde niet.
+
+   Nu telt de NAAM van het bestand, waar hij ook staat. Voor elk bestand dat de
+   rij van een eerdere stap leest, moet elke stap van de job tot en met die van
+   de lezer die de naam noemt (in een opdracht, in een heredoc, in zijn
+   omgeving, in een `with` of een `uses`), hem alleen noemen in opdrachten die
+   een rij zijn van een keten-eigen doel, of van de lezer zelf in zijn eigen
+   stap. Ook de omgeving van de werkstroom en van de job mag hem niet noemen.
+   Een `test -f pad` of een `rm pad` maakt het bewijs dus ook ongeldig: liever
+   een doel te veel in alleenKeten dan een te weinig. Een stap zonder rij die
+   het pad noemt, bewijst niets, en een pad dat geen stap noemt evenmin. Leest
+   de rij meer bestanden, dan geldt dat voor elk ervan. */
+const telIn = (tekst, naam) => String(tekst || '').split(naam).length - 1;
+const noemtIn = (waarde, naam) => waarde !== undefined && waarde !== null && JSON.stringify(waarde).includes(naam);
 function producentKeten(r, ctx, eigen, alle) {
   const gat = r.gat;
-  const stappen = stappenVan(jobVan(gat, ctx.werkstromen));
-  for (const p of gat.producenten || []) {
-    const stap = stappen.find(s => s.__regel === p.regel && typeof s.run === 'string');
-    const vanStap = alle.filter(x => x.gat.werkstroom === gat.werkstroom && x.gat.job === gat.job && x.gat.regel === p.regel);
-    if (!stap || !vanStap.length) continue;
-    /* Het pad staat vanaf de wortel van de checkout; de stap noemt het vanaf
-       zijn werkmap. */
-    const pad = path.posix.relative(vanStap[0].gat.werkplaats && vanStap[0].gat.werkplaats.pad || '', p.pad);
-    const noemt = new RegExp('(?:^|[\\s=\'"])(?:\\./)?' + pad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[\\s\'"])');
-    const noemers = W.opdrachtenUit(stap.run).map(o => o.opdracht).filter(o => noemt.test(o));
-    const doelen = noemers.map(o => (vanStap.find(x => x.gat.opdracht === o) || {}).doel);
-    if (doelen.length && doelen.every(d => d && eigen.has(d)))
-      return 'leest ' + p.pad + ', dat ' + gat.werkstroom + ':' + p.regel + ' maakt met ' + [...new Set(doelen)].join(' en ') +
-        ', en dat is keten-eigen';
+  const ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
+  const job = jobVan(gat, ctx.werkstromen);
+  const stappen = stappenVan(job);
+  const tot = stappen.findIndex(s => s.__regel === gat.regel);
+  const paden = [...new Set((gat.producenten || []).map(p => p.pad))];
+  if (tot < 0 || !paden.length) return null;
+  const makers = new Set(), regels = new Set();
+  for (const pad of paden) {
+    const naam = path.posix.basename(pad);
+    if (!naam || noemtIn(ws && ws.doc && ws.doc.env, naam) || noemtIn(job.env, naam)) return null;
+    let gemaakt = false;
+    for (const s of stappen.slice(0, tot + 1)) {
+      if (noemtIn(s.env, naam) || noemtIn(s.with, naam) || noemtIn(s.uses, naam)) return null;
+      const run = typeof s.run === 'string' ? s.run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n') : '';
+      if (!telIn(run, naam)) continue;
+      const noemers = W.opdrachtenUit(run).map(o => o.opdracht).filter(o => o.includes(naam));
+      /* Staat de naam ergens die geen opdracht is (een heredoc), dan noemt iets anders hem ook. */
+      if (telIn(run, naam) > noemers.reduce((n, o) => n + telIn(o, naam), 0)) return null;
+      for (const o of noemers) {
+        const x = alle.find(y => y.gat.werkstroom === gat.werkstroom && y.gat.job === gat.job && y.gat.regel === s.__regel && y.gat.opdracht === o);
+        if (x && s.__regel === gat.regel && x.doel === r.doel) continue;
+        if (!x || !eigen.has(x.doel)) return null;
+        makers.add(x.doel); regels.add(s.__regel); gemaakt = true;
+      }
+    }
+    if (!gemaakt) return null;
   }
-  return null;
+  return 'leest ' + paden.join(' en ') + ', dat ' + gat.werkstroom + ':' + [...regels].join(', ') + ' maakt met ' + [...makers].sort().join(' en ') +
+    ', en dat is keten-eigen';
 }
 
 /* DE SPLITSING. `doelen` zijn de mechanismen die hier niet draaien, elk met zijn

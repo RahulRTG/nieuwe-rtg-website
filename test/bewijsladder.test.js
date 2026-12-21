@@ -815,25 +815,34 @@ test('de restlijst is levend: elk doel erop is keten-eigen met zijn klasse, en z
 /* EEN LOKALE VORM HAALT EEN DOEL UIT KETEN-EIGEN. Draait de Slotsuite de sonde
    hier, in een andere vorm dan de keten, dan is hij lokaliseerbaar en telt hij
    in alleenKeten; draait een laag hem in de vorm van zijn rij (het merk), dan
-   draait hij hier en telt hij in geen van beide. De som volgt. */
+   draait hij hier en telt hij in geen van beide. De som volgt.
+   EN WIE ZIJN BESTAND LEEST, VALT MEE (tegenkeuring D3 ronde 1). De triage leest
+   sonde.json en tls-bewijs.json uit dezelfde stap. Hier stond eerst +1: de
+   triage bleef keten-eigen omdat de producent-keten bij het EERSTE bewezen
+   bestand stopte (tls-bewijs.json), terwijl sonde.json dan van een doel komt dat
+   hier kan. Nu moet elk bestand dat hij leest van een keten-eigen doel komen. */
 test('een keten-eigen doel dat hier een vorm krijgt, is niet meer keten-eigen', () => {
   const echt = require('../scripts/slotsuite.js').LAGEN;
   const uit = meet();
   const met = stap => meet({ lagen: echt.concat([{ id: 'proef', naam: 'PROEF', hard: false, stappen: [stap] }]) });
-  const sonde = u => u.sporten.flatMap(s => s.mechanismen).find(m => m.doel === 'scripts/sonde.js');
+  const van = doel => u => u.sporten.flatMap(s => s.mechanismen).find(m => m.doel === doel);
+  const sonde = van('scripts/sonde.js'), triage = van('scripts/triage.js');
   assert.equal(sonde(uit).ketenEigen.klasse, 'productie');
+  assert.ok(triage(uit).ketenEigen, 'de triage is keten-eigen');
   const anders = met(['sonde hier', [process.execPath, ['scripts/sonde.js', 'http://127.0.0.1:3000']]]);
   assert.equal(sonde(anders).lokaal, false);
   assert.equal(sonde(anders).ketenEigen, undefined);
-  assert.equal(anders.telling.alleenKeten, uit.telling.alleenKeten + 1);
-  assert.equal(anders.telling.ketenEigen, uit.telling.ketenEigen - 1);
+  assert.equal(triage(anders).ketenEigen, undefined, 'de triage leest sonde.json van een doel dat hier kan');
+  assert.equal(anders.telling.alleenKeten, uit.telling.alleenKeten + 2);
+  assert.equal(anders.telling.ketenEigen, uit.telling.ketenEigen - 2);
   assert.equal(anders.telling.alleenKetenTotaal, uit.telling.alleenKetenTotaal);
   const zelfde = met(['sonde in zijn vorm', [process.execPath, ['scripts/sonde.js', '"$RTG_LIVE_URL"']],
     { keten: { werkstroom: 'live-monitor.yml', regel: 47, doel: 'scripts/sonde.js' } }]);
   assert.equal(sonde(zelfde).lokaal, true);
   assert.equal(sonde(zelfde).ketenEigen, undefined);
-  assert.equal(zelfde.telling.alleenKeten, uit.telling.alleenKeten);
-  assert.equal(zelfde.telling.ketenEigen, uit.telling.ketenEigen - 1);
+  assert.equal(triage(zelfde).ketenEigen, undefined, 'de triage leest sonde.json van een doel dat hier draait');
+  assert.equal(zelfde.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(zelfde.telling.ketenEigen, uit.telling.ketenEigen - 2);
 });
 
 /* DE GRENS TELT NIETS MET DE HAND. Hier stond "zeven van die mechanismen lezen

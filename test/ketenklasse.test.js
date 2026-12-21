@@ -138,6 +138,38 @@ test('de producent-keten: wat alleen een keten-eigen doel maakt, en niets anders
   assert.equal(cat.get('scripts/triage.js').klasse, null);
 });
 
+/* WIE HET PAD NOEMT, KAN HET MAKEN (tegenkeuring D3 ronde 1). Een producent die
+   keten-eigen is (een invoer die een andere run noemt), met extra regels in zijn
+   stap of extra stappen erna, en een lezer in de laatste stap. Een regex op de
+   vorm van het pad zag `>pad`, `1>pad` en `"$PWD/pad"` niet, en dan werd de
+   lezer keten-eigen terwijl een opdracht zonder rij het bestand hier maakt. Nu
+   telt de naam van het bestand, waar hij ook staat: dicht falen. */
+const maker = (extra, env) => ['      - run: |', '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json']
+  .concat((extra || []).map(r => '          ' + r), ['        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}'],
+    Object.entries(env || {}).map(([k, v]) => '          ' + k + ': ' + v));
+const lezer = (lees, extra, env, tussen) => deelIn({ 'w.yml': kop.concat(job('live', null, maker(extra, env)
+  .concat(tussen || [], ['      - run: node scripts/triage.js ' + (lees || '--uit=lijst.json')]))) }).get('scripts/triage.js');
+test('de producent-keten: elke opdracht of stap die het pad in welke vorm ook noemt, kan het maken', () => {
+  assert.equal(deelIn({ 'w.yml': kop.concat(job('live', null, maker())) }).get('scripts/outputcollect.js').klasse, 'vorige-run');
+  assert.ok(lezer().klasse, JSON.stringify(lezer()));
+  for (const extra of [['cat oud.json > lijst.json'], ['cat oud.json >lijst.json'], ['cat oud.json >>lijst.json'],
+    ['printf %s x 1>lijst.json'], ['echo x 2>lijst.json'], ['echo x &>lijst.json'], ['cp oud.json "$PWD/lijst.json"'],
+    ['cp oud.json ./lijst.json'], ['cp oud.json ${{ github.workspace }}/lijst.json'], ["bash <<'EOF'", 'echo {} > lijst.json', 'EOF']])
+    assert.equal(lezer(null, extra).klasse, null, extra.join(' / '));
+  /* In de omgeving van de stap, of in een `with` van een actie ertussen. */
+  assert.equal(lezer(null, ['cp oud.json "$UIT"'], { UIT: 'lijst.json' }).klasse, null);
+  assert.equal(lezer(null, null, null, ['      - uses: actions/download-artifact@v4', '        with:', '          path: lijst.json']).klasse, null);
+  /* Een latere stap die het overschrijft, ook al heeft die geen enkele rij. */
+  assert.equal(lezer(null, null, null, ['      - run: cat oud.json > lijst.json']).klasse, null);
+  /* Leest de rij twee bestanden, dan moeten ze allebei van een keten-eigen doel komen. */
+  assert.equal(lezer('--uit=lijst.json --tls=ander.json', ['cat oud.json > ander.json']).klasse, null);
+});
+
+test('de producent-keten: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
+  const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
+  assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });
+});
+
 const live = env => job('sonde', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:', '          RTG_LIVE_URL: ' + env]);
 test('de restlijst: de productie alleen in de vorm van zijn rij, en met de code die het bewijs is', () => {
   const doel = 'scripts/sonde.js';

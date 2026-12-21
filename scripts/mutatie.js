@@ -590,6 +590,7 @@ const EIGEN_MODULE = new Map([
   ['werkos-factuur-idor.test.js', ['server/bedrijf/ondernemen-factuur.js']],
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
+  ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
   // Deze HTTP-proef laadt haar scenario via test/lib. Haar onderwerp is het
   // daadwerkelijke sollicitatiebesluit, met echte PostgreSQL voor de nulproef.
   ['sollicitatie-aanname-http.pg.test.js', ['server/routes/supplier/werving/sollicitaties.js']],

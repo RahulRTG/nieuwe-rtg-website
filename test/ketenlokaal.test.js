@@ -439,6 +439,33 @@ test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet lat
   assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
 });
 
+/* EEN STAP DIE IETS OP DE ACHTERGROND ACHTERLAAT (herstelronde 5). Een stap
+   die een server start en zelf klaar is, laat een proces achter dat de pijp
+   van de uitvoer openhoudt. Zonder `groepNa` (scripts/lib/onderbreekbaar.js)
+   kwam 'close' dan pas als dat proces stopte, en stond de ronde stil tot de
+   grens van de stap. Nu doodt de stap na afloop zijn hele groep, zoals de
+   runner aan het eind van een job. */
+test('de Slotsuite: een stap die een proces op de achtergrond achterlaat, is meteen klaar, en dat proces leeft daarna niet', async () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-achtergrond-'));
+  const pidBestand = path.join(map, 'pid');
+  const leeft = pid => { try { return !/^\d+ \(.*\) Z/.test(fs.readFileSync('/proc/' + pid + '/stat', 'utf8')); } catch (e) { return false; } };
+  let pid = null;
+  try {
+    const stap = require('../scripts/slotsuite').draai('bash', ['-c', 'sleep 30 & echo $! > "$1"; echo klaar', 'stap', pidBestand], {}, map, 20000);
+    const r = await Promise.race([stap, new Promise(k => setTimeout(() => k(null), 5000))]);
+    pid = Number(fs.readFileSync(pidBestand, 'utf8'));
+    assert.ok(r, 'de stap hangt op het proces op de achtergrond');
+    assert.equal(r.ok, true);
+    assert.match(r.uit, /klaar/);
+    const tot = Date.now() + 2000;
+    while (leeft(pid) && Date.now() < tot) await new Promise(k => setTimeout(k, 50));
+    assert.equal(leeft(pid), false, 'het proces op de achtergrond is weg');
+  } finally {
+    if (pid) try { process.kill(pid, 'SIGKILL'); } catch (e) { /* al weg */ }
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});
+
 /* WAT DE SLOTSUITE EIST, TELT DE BEWIJSLADDER ALS AANWEZIG (eigenaarsbesluit
    D1, 20 december 2026). Dat mag alleen als een ronde zonder die voorziening
    niet kan slagen. Drie dingen: de eisen staan bij de laag die ze nodig heeft,
@@ -669,7 +696,10 @@ test('de Slotsuite: een been van de keten draait zonder het bouwsel, en daarna s
       ', JSON.stringify(fs.existsSync(' + JSON.stringify(bouwsel) + ') ? fs.readdirSync(' + JSON.stringify(bouwsel) + ') : null));' +
       (maak ? 'fs.mkdirSync(' + JSON.stringify(bouwsel) + ', { recursive: true }); fs.writeFileSync(' + JSON.stringify(path.join(bouwsel, 'nieuw.js')) + ', "x");' : '')]];
     const merk = { keten: { werkstroom: 'ci.yml', regel: 1, doel: 'scripts/check.js' } };
-    const lagen = [{ id: 'keten', naam: 'KETEN', hard: true, stappen: [['een', ziet('een.json', true), merk], ['twee', ziet('twee.json'), merk]] },
+    /* Ook de LAATSTE stap van de laag schrijft in het bouwsel (herstelronde 5):
+       wat die schreef, gaat bij terug() weg voordat het bouwsel van de bouw
+       terugkomt, en niet pas voor een volgende stap die er niet is. */
+    const lagen = [{ id: 'keten', naam: 'KETEN', hard: true, stappen: [['een', ziet('een.json', true), merk], ['twee', ziet('twee.json', true), merk]] },
       { id: 'eigen', naam: 'EIGEN', hard: true, stappen: [['drie', ziet('drie.json')]] }];
     assert.equal(await slot.suite({ lagen, rapport: false, bouwsel }), 0);
     const lees = naam => JSON.parse(fs.readFileSync(path.join(map, naam), 'utf8'));

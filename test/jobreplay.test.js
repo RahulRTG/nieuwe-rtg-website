@@ -619,6 +619,33 @@ test('een stap neemt bij zijn tijdslimiet zijn hele procesgroep mee, en na de jo
   }
 });
 
+/* DE OUDER VERDWIJNT (herstelronde 5). De replay wacht in spawnSync op
+   scripts/lib/procesgroep.js en kan zelf op een signaal niets meer doen. Gaat
+   hij met SIGKILL weg, dan moet procesgroep.js dat zelf zien (zijn ppid wisselt)
+   en de groep van de stap doden; anders leeft die tot de volgende replay hem
+   opruimt. Hier is een tussenproces de ouder, en dat gaat met SIGKILL. */
+test('procesgroep.js doodt de groep van de stap als zijn ouder verdwijnt', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-procesgroep-'));
+  const stapPid = path.join(map, 'stap.pid'), pgPid = path.join(map, 'pg.pid');
+  const pg = path.join(__dirname, '..', 'scripts', 'lib', 'procesgroep.js');
+  const tussen = require('node:child_process').spawn(process.execPath, ['-e',
+    'const c = require("child_process").spawn(process.execPath, ' + JSON.stringify([pg, '60000', path.join(map, 'groepen'), path.join(map, 'uitslag'), map,
+      'bash', '-c', 'echo $$ > ' + stapPid + '; exec sleep 120']) + ', { stdio: ["pipe", "ignore", "ignore"] });' +
+    'c.stdin.end(' + JSON.stringify(JSON.stringify({ PATH: process.env.PATH })) + ');' +
+    'require("fs").writeFileSync(' + JSON.stringify(pgPid) + ', String(c.pid)); setInterval(() => {}, 1000);'], { stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 100 && !(pidUit(stapPid) && pidUit(pgPid)); i++) execFileSync('sleep', ['0.05']);
+    const stap = pidUit(stapPid);
+    assert.ok(stap && leeft(stap), 'de stap draait');
+    process.kill(tussen.pid, 'SIGKILL');
+    for (let i = 0; i < 40 && leeft(stap); i++) execFileSync('sleep', ['0.05']);
+    assert.equal(leeft(stap), false, 'zonder ouder leeft de groep van de stap niet meer');
+  } finally {
+    for (const p of [pidUit(stapPid), pidUit(pgPid), tussen.pid]) if (p && leeft(p)) try { process.kill(p, 'SIGKILL'); } catch (e) { /* al weg */ }
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});
+
 /* EEN ONDERBROKEN REPLAY. Bij Ctrl-C of SIGTERM loopt de finally van speel()
    niet: de werkboom blijft in de repo geregistreerd, met een volle checkout
    eronder, en wat de job op de achtergrond startte, draait door. De volgende

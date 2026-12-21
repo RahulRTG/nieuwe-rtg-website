@@ -1500,7 +1500,7 @@ test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de she
     git('add', '.'); git('commit', '-q', '-m', 'basis');
     return { repo, git };
   };
-  const namen = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_DIR'];
+  const namen = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_DIR', 'GIT_WORK_TREE'];
   const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
   const weg = [];
   try {
@@ -1519,7 +1519,12 @@ test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de she
     git('config', '--unset', 'status.showUntrackedFiles');
     Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'status.showUntrackedFiles', GIT_CONFIG_VALUE_0: 'no' });
     verwacht();
+    /* GIT_DIR met GIT_WORK_TREE naar de schone repo: zonder die twee namen
+       weg te laten las git daar de schone boom (herstelronde 5; met alleen
+       GIT_DIR bleef de cwd de werkboom, en dan maakte het filter geen
+       verschil). */
     process.env.GIT_DIR = path.join(schoon.repo, '.git');
+    process.env.GIT_WORK_TREE = schoon.repo;
     verwacht();
     for (const n of namen) delete process.env[n];
     /* Een submodule met gewijzigd werk erin, en de configuratie zegt `ignore = all`. */

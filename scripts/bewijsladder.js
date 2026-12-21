@@ -816,7 +816,8 @@ function meet(opties) {
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
       'bewijs goed is. Waarom een rij hier niet draait, staat in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle). Een mechanisme dat de ' +
-      'Slotsuite draait, maar waarvan geen rij van de keten hier draait, telt ook als keten: die rijen staan erbij in `andereVorm`. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
+      'Slotsuite draait, maar waarvan geen rij van de keten hier draait, telt ook als keten: die rijen staan erbij in `andereVorm`; zo\'n andere vorm ' +
+      'is een ander experiment en laat een bewezen klasse staan (`ketenEigen.andereVorm`), maar maakt niets keten-eigen. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele ' +
       'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`), of met node_modules en de node van het profiel terwijl ' +

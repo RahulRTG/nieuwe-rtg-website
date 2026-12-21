@@ -933,30 +933,37 @@ test('de restlijst is levend: elk doel erop is keten-eigen met zijn klasse, en z
   }
 });
 
-/* EEN LOKALE VORM HAALT EEN DOEL UIT KETEN-EIGEN. Draait de Slotsuite de sonde
-   hier, in een andere vorm dan de keten, dan is hij lokaliseerbaar en telt hij
-   in alleenKeten; draait een laag hem in de vorm van zijn rij (het merk), dan
-   draait hij hier en telt hij in geen van beide. De som volgt.
+/* EEN ANDERE VORM HIER VERANDERT DE AARD NIET, DE VORM VAN DE RIJ WEL
+   (tegenkeuring D3 ronde 2). Draait de Slotsuite de sonde hier tegen een lokale
+   server, dan is dat een ander experiment (BEWIJSMACHINE.md par. 6a): de live
+   productie meet hij hier nog steeds niet. Hier stond dat het doel dan in
+   alleenKeten viel (+2, met de triage), maar alleen voor een stap van de
+   Slotsuite: test/sonde-bewaking.test.js doet hetzelfde in haar testlaag, en
+   dat zag de regel niet. D3 noemt een trigger, een rij van de keten die hier
+   draait. Nu blijft de klasse staan, met de vorm erbij in `andereVorm`; draait
+   een laag de sonde in de vorm van zijn rij (het merk), dan draait hij hier en
+   telt hij in geen van beide. De som volgt.
    EN WIE ZIJN BESTAND LEEST, VALT MEE (tegenkeuring D3 ronde 1). De triage leest
-   sonde.json en tls-bewijs.json uit dezelfde stap. Hier stond eerst +1: de
-   triage bleef keten-eigen omdat de producent-keten bij het EERSTE bewezen
-   bestand stopte (tls-bewijs.json), terwijl sonde.json dan van een doel komt dat
-   hier kan. Nu moet elk bestand dat hij leest van een keten-eigen doel komen. */
-test('een keten-eigen doel dat hier een vorm krijgt, is niet meer keten-eigen', () => {
+   sonde.json en tls-bewijs.json uit dezelfde stap; elk bestand dat hij leest,
+   moet van een keten-eigen doel komen. */
+test('een keten-eigen doel dat de Slotsuite in een andere vorm draait, blijft keten-eigen; in de vorm van zijn rij niet', () => {
   const echt = require('../scripts/slotsuite.js').LAGEN;
   const uit = meet();
   const met = stap => meet({ lagen: echt.concat([{ id: 'proef', naam: 'PROEF', hard: false, stappen: [stap] }]) });
   const van = doel => u => u.sporten.flatMap(s => s.mechanismen).find(m => m.doel === doel);
   const sonde = van('scripts/sonde.js'), triage = van('scripts/triage.js');
   assert.equal(sonde(uit).ketenEigen.klasse, 'productie');
+  assert.equal(sonde(uit).ketenEigen.andereVorm, undefined);
   assert.ok(triage(uit).ketenEigen, 'de triage is keten-eigen');
   const anders = met(['sonde hier', [process.execPath, ['scripts/sonde.js', 'http://127.0.0.1:3000']]]);
   assert.equal(sonde(anders).lokaal, false);
-  assert.equal(sonde(anders).ketenEigen, undefined);
-  assert.equal(triage(anders).ketenEigen, undefined, 'de triage leest sonde.json van een doel dat hier kan');
-  assert.equal(anders.telling.alleenKeten, uit.telling.alleenKeten + 2);
-  assert.equal(anders.telling.ketenEigen, uit.telling.ketenEigen - 2);
-  assert.equal(anders.telling.alleenKetenTotaal, uit.telling.alleenKetenTotaal);
+  assert.deepEqual(sonde(anders).andereVorm.map(x => x.rij), ['live-monitor.yml:47']);
+  assert.equal(sonde(anders).ketenEigen.klasse, 'productie');
+  assert.deepEqual(sonde(anders).ketenEigen.rijen, sonde(uit).ketenEigen.rijen);
+  assert.match(sonde(anders).ketenEigen.andereVorm, /^de Slotsuite draait het doel hier in een andere vorm: een ander experiment/);
+  assert.equal(triage(anders).ketenEigen.klasse, 'productie', 'de triage leest wat de sonde van de productie schrijft, en dat blijft zo');
+  for (const k of ['alleenKeten', 'ketenEigen', 'alleenKetenTotaal', 'vermeldingenAlleenKeten', 'vermeldingenKetenEigen'])
+    assert.equal(anders.telling[k], uit.telling[k], k);
   const zelfde = met(['sonde in zijn vorm', [process.execPath, ['scripts/sonde.js', '"$RTG_LIVE_URL"']],
     { keten: { werkstroom: 'live-monitor.yml', regel: 47, doel: 'scripts/sonde.js' } }]);
   assert.equal(sonde(zelfde).lokaal, true);

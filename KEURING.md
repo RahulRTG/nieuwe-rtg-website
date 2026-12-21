@@ -574,8 +574,8 @@ code verdwijnt. Wie alleen leest wat zulke mechanismen in zijn job maken, erft
 hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus
 `productie`), en het register noemt de producent; dat is geen zesde klasse.
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
-checkout, een andere vorm in de Slotsuite) houdt het mechanisme in
-`alleenKeten`, en een onbeslist besluit telt als lokaliseerbaar. De stand en de
+checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
+als lokaliseerbaar. De stand en de
 graad van de sporten veranderen er niet door: een keten-eigen mechanisme draait
 hier evenmin.
 
@@ -589,17 +589,26 @@ artefacten `toetsduur-*` die andere jobs van de run uploaden, en de code die
 die paden tot de meting maakt; een stempel `ci` zegt niets over waar de invoer
 vandaan komt.
 
-**Een andere vorm in de Slotsuite haalt een doel met opzet uit keten-eigen.**
-Draait de Slotsuite een doel hier in een andere vorm dan zijn rij in de keten
-(de sonde tegen `127.0.0.1` in plaats van tegen de live productie), dan is dat
-een ander experiment (`BEWIJSMACHINE.md` par. 6a) en meet het hier niet wat de
-keten meet. Toch telt het doel dan in `alleenKeten` en niet in `ketenEigen`:
-dat er hier een vorm van draait, zegt dat er iets te lokaliseren valt, en bij
-twijfel telt een doel in `alleenKeten` (dicht falen). Dat is een ontwerpkeuze
-en geen gat: wie zo'n lokale benadering toevoegt, ziet `alleenKeten` stijgen
-en schrijft dat op als een versoepeling met een notitie, in plaats van de
-benadering weg te laten om het getal laag te houden. `alleenKetenTotaal`
-verandert er niet door.
+**Een andere vorm in de Slotsuite verandert de aard niet** (tegenkeuring D3
+ronde 2). Draait de Slotsuite een doel hier in een andere vorm dan zijn rij in
+de keten (de sonde tegen `127.0.0.1` in plaats van tegen de live productie),
+dan is dat een ander experiment (`BEWIJSMACHINE.md` par. 6a) en meet het hier
+niet wat de keten meet. Tot deze ronde haalde zo'n vorm het doel toch uit
+`ketenEigen`, maar alleen als een stap van de Slotsuite hem draaide; de
+testlaag van de Slotsuite draait `test/sonde-bewaking.test.js`, dat de sonde
+tegen een lokale RTG-server start, en dat zag de regel niet. Hem doortrekken
+vroeg elke vorm te herkennen waarin een toets een script start, en zette de
+live productie in `alleenKeten`, het getal dat volgens D3 alleen telt wat hier
+KAN draaien; daar ging de sonde dan alleen nog uit als iemand de lokale toets
+weghaalde. D3 noemt een trigger: een rij van de keten die hier draait. Nu laat
+een andere vorm in de Slotsuite een bewezen klasse staan, en zegt het
+mechanisme het in `ketenEigen.andereVorm`; zonder bewezen klasse blijft die
+vorm de reden dat het doel lokaliseerbaar is, zodat de Slotsuite nooit iets
+keten-eigen maakt. Vandaag verandert de telling er niet door: geen keten-eigen
+doel heeft een stap in de Slotsuite. Dit is een keuze die bij de eigenaar
+hoort; de andere lezing (elke vorm hier, ook in de testlaag, houdt een doel in
+`alleenKeten`) zette `alleenKeten` op 22 tot 26, naar gelang welke toetsvormen
+meetellen. `alleenKetenTotaal` verandert er niet door.
 
 **Zes registers dragen geen stempel, en drie staan hier niet eens.** Een bewijs
 zonder stempel hoort bij geen enkele commit; `scripts/lib/stempel.js` bestaat al

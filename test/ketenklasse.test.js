@@ -485,6 +485,34 @@ test('de restlijst: de duur van de runners alleen na de download van hun metinge
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(null, haal('toetsduur-*'))) }).get(doel).klasse, null, 'de download na de rij');
 });
 
+/* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
+   ronde 2). Hier haalde een andere vorm in de Slotsuite een doel met een
+   bewezen klasse uit keten-eigen, maar alleen als een stap van de Slotsuite
+   hem draaide: test/sonde-bewaking.test.js draait de sonde in de testlaag van
+   de Slotsuite tegen een lokale server, en dat zag de regel niet. D3 noemt een
+   trigger: een rij van de keten die hier draait. Een ander experiment hier
+   (BEWIJSMACHINE.md par. 6a) laat de klasse uit de rijen staan, en het doel
+   zegt het; zonder bewezen klasse blijft het lokaliseerbaar. */
+test('een andere vorm in de Slotsuite laat een bewezen klasse staan en zegt het, en maakt niets keten-eigen', () => {
+  const doel = 'scripts/sonde.js';
+  const yml = { 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) };
+  const inSlotsuite = ds => ds.map(d => (d.doel === doel ? Object.assign({}, d, { slotsuite: true }) : d));
+  const zonder = deelIn(yml).get(doel);
+  assert.equal(zonder.klasse, 'productie');
+  assert.equal(zonder.andereVorm, undefined);
+  const met = deelIn(yml, null, inSlotsuite).get(doel);
+  assert.equal(met.klasse, 'productie', JSON.stringify(met));
+  assert.deepEqual(met.rijen, zonder.rijen);
+  assert.equal(met.waarom, zonder.waarom);
+  assert.match(met.andereVorm, /^de Slotsuite draait het doel hier in een andere vorm: een ander experiment \(BEWIJSMACHINE\.md par\. 6a\)/);
+  /* Zonder bewezen klasse: lokaliseerbaar, met de Slotsuite als reden. */
+  assert.deepEqual(deelIn({ 'live-monitor.yml': kop.concat(live('${{ inputs.url }}')) }, null, inSlotsuite).get(doel),
+    { klasse: null, waarom: 'de Slotsuite draait het doel hier, in een andere vorm dan de keten' });
+  /* Een rij die hier draait, blijft het doel terughalen, ook met de Slotsuite erbij. */
+  const hier = kop.concat(live('${{ vars.RTG_LIVE_URL }}'), job('hier', null, stap('node ' + doel + ' http://127.0.0.1:3000')));
+  assert.deepEqual(deelIn({ 'live-monitor.yml': hier }, null, inSlotsuite).get(doel), { klasse: null, waarom: 'live-monitor.yml:15 draait hier' });
+});
+
 test('zonder rij in de keten, of in de Slotsuite in een andere vorm, bewijst een doel niets', () => {
   const uit = K.deel([{ doel: 'a', rijen: [] }, { doel: 'b', slotsuite: true, rijen: [{ stand: 'niet-lokaal', gat: {} }] }, { doel: 'c', lokaal: true, rijen: [] }]);
   assert.deepEqual([...uit], [

@@ -17,8 +17,8 @@
    verzameling hieronder, en die klasse moet uit zijn rijen te BEWIJZEN zijn.
 
    STRENG, EN ZO STAAT HET HIER:
-     - een doel met een rij die hier draait (draait, gedekt, dubbel), of dat de
-       Slotsuite hier in een andere vorm draait, kan hier draaien: geen klasse;
+     - een doel met een rij die hier draait (draait, gedekt, dubbel) kan hier
+       draaien: geen klasse;
      - een doel zonder rij in de keten bewijst niets: geen klasse;
      - elke rij van het doel, ook een weggevallen tweeling, moet DEZELFDE klasse
        bewijzen. Een rij zonder klasse is lokaliseerbaar (een artefact uit
@@ -58,15 +58,22 @@
    test/bewijsladder.test.js zakt dan op de dode regel. De lijst is klein en
    blijft dat: een nieuwe regel is een besluit, geen gemak.
 
-   EEN ANDERE VORM IN DE SLOTSUITE HAALT EEN DOEL UIT KETEN-EIGEN, met opzet.
-   Draait de Slotsuite een doel hier in een andere vorm dan de keten (de sonde
-   tegen 127.0.0.1), dan is dat een ANDER experiment (BEWIJSMACHINE.md par.
-   6a), en wordt de live productie hier niet meetbaar. Toch telt het doel dan
-   in alleenKeten en niet in ketenEigen: dat er hier een vorm van draait, zegt
-   dat er iets te lokaliseren valt, en bij twijfel telt een doel in alleenKeten
-   (dicht falen). De prijs is bekend: zo'n lokale benadering laat alleenKeten
-   stijgen, en dat is dan een versoepeling met een notitie, geen reden om hem
-   weg te laten (KEURING.md par. 7).
+   EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
+   ronde 2). Draait de Slotsuite een doel hier in een andere vorm dan de keten
+   (de sonde tegen 127.0.0.1), dan is dat een ANDER experiment (BEWIJSMACHINE.md
+   par. 6a), en wordt de live productie hier niet meetbaar. Hier haalde zo'n
+   vorm het doel toch uit keten-eigen, maar alleen als een STAP van de
+   Slotsuite hem draaide: test/sonde-bewaking.test.js draait de sonde in de
+   testlaag van de Slotsuite tegen een lokale RTG-server, en dat zag de regel
+   niet. Hem doortrekken vroeg elke vorm te herkennen waarin een toets een
+   script start (een pad in een variabele, een omhulsel), en zette dan de live
+   productie in alleenKeten, het getal dat volgens D3 alleen telt wat hier KAN
+   draaien; daar ging hij alleen nog uit als iemand de lokale toets weghaalde.
+   D3 noemt een trigger: een rij van de keten die hier draait. Dus laat een
+   andere vorm in de Slotsuite een bewezen klasse staan, en zegt het doel het
+   (`andereVorm`); zonder bewezen klasse is die vorm de reden dat het doel
+   lokaliseerbaar is. De Slotsuite maakt zo nooit iets keten-eigen. Het
+   besluit ligt bij de eigenaar (KEURING.md par. 7).
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -439,7 +446,11 @@ function producentVan(r, ctx, eigen, alle) {
 /* DE SPLITSING. `doelen` zijn de mechanismen die hier niet draaien, elk met zijn
    rijen uit het plan (ook de weggevallen), en of de Slotsuite hem hier in een
    andere vorm draait. Geeft per doel de klasse met het bewijs per rij, of null
-   met de reden waarom het lokaliseerbaar is. */
+   met de reden waarom het lokaliseerbaar is. Een andere vorm in de Slotsuite
+   staat bij een keten-eigen doel als `andereVorm`, en is zonder klasse de reden. */
+const SLOTSUITE = 'de Slotsuite draait het doel hier, in een andere vorm dan de keten';
+const ANDERE_VORM = 'de Slotsuite draait het doel hier in een andere vorm: een ander experiment (BEWIJSMACHINE.md par. 6a), ' +
+  'dat de klasse uit de rijen van de keten niet weerspreekt; wat de keten meet, kan hier nog steeds niet';
 function deel(doelen, ctx) {
   const c = Object.assign({ wortel: WORTEL, werkstromen: [], profiel: [] }, ctx || {});
   const uit = new Map();
@@ -448,9 +459,11 @@ function deel(doelen, ctx) {
     const rijen = d.rijen || [];
     const hier = rijen.find(r => HIER.includes(r.stand));
     if (d.lokaal || hier) uit.set(d.doel, { klasse: null, waarom: hier ? plek(hier.gat) + ' draait hier' : 'het doel draait hier' });
-    else if (d.slotsuite) uit.set(d.doel, { klasse: null, waarom: 'de Slotsuite draait het doel hier, in een andere vorm dan de keten' });
-    else if (!rijen.length) uit.set(d.doel, { klasse: null, waarom: 'geen rij in de keten om een klasse uit te bewijzen' });
-    else kandidaat.push({ doel: d.doel, rijen: rijen.map(r => ({ r, bewijs: rijBewijs(r, c) })) });
+    else if (!rijen.length) uit.set(d.doel, { klasse: null, waarom: d.slotsuite ? SLOTSUITE : 'geen rij in de keten om een klasse uit te bewijzen' });
+    else {
+      uit.set(d.doel, null); // de volgorde van de doelen blijft die van de invoer
+      kandidaat.push({ doel: d.doel, slotsuite: !!d.slotsuite, rijen: rijen.map(r => ({ r, bewijs: rijBewijs(r, c) })) });
+    }
   }
   const alle = kandidaat.flatMap(k => k.rijen.map(x => x.r));
   const eigen = new Map();
@@ -481,9 +494,10 @@ function deel(doelen, ctx) {
         : { rij: plek(x.r.gat), opdracht: x.r.gat.opdracht, bewijs: x.erf.bewijs, producent: x.erf.producent }])).values()];
       const producent = [...new Set(rijen.flatMap(x => x.producent || []))].sort();
       uit.set(k.doel, Object.assign({ klasse: kl }, regel && regel.klasse === kl ? { waarom: regel.waarom } : {},
-        producent.length ? { producent } : {}, { rijen }));
+        producent.length ? { producent } : {}, k.slotsuite ? { andereVorm: ANDERE_VORM } : {}, { rijen }));
       continue;
     }
+    if (k.slotsuite) { uit.set(k.doel, { klasse: null, waarom: SLOTSUITE }); continue; }
     /* De reden noemt bij voorkeur een rij die hier niet draait om iets wat
        lokaal te maken is; een rij met een geheim dat hij niet zichtbaar leest,
        pas als er geen andere is. */

@@ -789,6 +789,40 @@ reacties onder de post ziet het niet.
    van het besluit: eerst de toegang tot andermans gegevens bij de facturen.
    Zolang die gaten openstaan, is in productie niet bewezen dat een zaak niet
    bij gegevens van een andere zaak kan.
+   *Afgewerkt, nog op 21 december 2026:*
+   - **De facturen**: een tweede werkruimte van hetzelfde bedrijf (dezelfde
+     verkoper) komt op zes factuurroutes niet bij een factuur van de eerste
+     (`test/werkos-factuur-idor.test.js`).
+   - **De drie rechten-tegenspraken** waren geen gat maar een register dat de
+     diepere poort niet zag: de route-ingang eist alleen een inlog, de
+     controle per object zit in `werkPoort` + `vind` (facturen) en in de
+     eigenaarscontrole van `zaakregie`. Die staan nu als handgelezen poort in
+     `server/kern/handlerpoorten/buiten-routes.js`; Werk OS heeft in
+     MUTATIECONTRACT.json geen tegenspraak meer.
+   - **De drie "dubbel bij herhalen"-routes** (`lid/aanmeld`, `mijn`,
+     `ondernemen`) hebben al een besluit van de eigenaar in IDEMBESLUIT.json
+     (code-maker, code-maker, berekening). Dat was geen gat; de inventaris
+     las het register verkeerd.
+   - **De werkruimtegrens over elke route**
+     (`test/werkos-werkruimtegrens.test.js`): werkruimte B maakt een echt lid
+     met alle rechten en spreekt met haar lid- en haar beheersleutel
+     werkruimte A aan, op elke Werk OS-route die de server kent (161 nu; een
+     nieuwe route doet vanzelf mee). Geen enkel antwoord onder de 400, en
+     nergens iets van A in een antwoord. De tegenproef: met haar eigen
+     sleutels komt A op 143 routes langs de poort, en op precies die routes
+     strandt B met 401/403 bij de poort, niet op een ontbrekend veld. Een
+     poort die elke beheersleutel of een vreemde lidsleutel aanneemt, laat de
+     toets zakken (met de hand nagegaan, plus de mutatieproef op `deuren.js`).
+   Wat deze toets NIET bewijst: de 16 routes die een RTG-sessie vragen in
+   plaats van een werkruimtesleutel (`mijn`, `lid/koppel`, `zaakregie`,
+   `post/*`, `herkomst/open`, `bedrijfsprofiel`, de twee
+   factuurherinneringen, `werk-gast/*`, `werk-leverancier/*`); hun grens is
+   het account. Voor de herinneringen en `zaakregie` staat dat bewijs er;
+   voor de andere twaalf nog niet. En productie, waar de passkey-sessie het
+   lid draagt in plaats van een sleutel in het verzoek
+   (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario). Nog
+   open uit de lijst: toetsen met een verkeerde rol (8 van de 155 gedaan) en
+   de 14 toetsbestanden zonder mutatieproef.
    De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
    werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?

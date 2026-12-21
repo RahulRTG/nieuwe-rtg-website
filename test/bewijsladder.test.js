@@ -327,6 +327,36 @@ test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de kete
   assert.equal(uit.telling.deelsLokaalRijen, 3, 'twee benen van een matrix op dezelfde regel zijn een rij');
 });
 
+/* EEN BEEN DAT WEGVALT NAAST ZIJN TWEELING OP DEZELFDE REGEL (tegenkeuring
+   ronde 8, mutant B1). Twee benen van een matrix met dezelfde sleutel: het
+   plan houdt er een, en de ander valt weg. Op dezelfde regel van de YAML is
+   dat dezelfde rij, en die staat al in lokaalNiet; zonder deze wacht stond hij
+   er twee keer in. */
+test('lokaalNiet: een weggevallen been op de regel van zijn tweeling telt niet nog eens', t => {
+  const W = require('../scripts/lib/werkstroom');
+  const yaml = ['on: push', 'jobs:', '  m:', '    runs-on: ubuntu-latest', '    strategy:', '      matrix:', '        x: [1, 2]', '    steps:',
+    '      - uses: actions/checkout@x', '        with:', '          fetch-depth: 0', '      - uses: actions/setup-node@x', '      - run: npm ci',
+    '      - run: node scripts/check.js --${{ matrix.x }}',
+    '  vol:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@x', '        with:', '          fetch-depth: 0',
+    '      - uses: actions/setup-node@x', '      - run: npm ci', '      - run: node scripts/check.js --vol'].join('\n') + '\n';
+  t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
+  const regel = W.ontleed(yaml).jobs.m.steps[3].__regel;
+  const vol = W.ontleed(yaml).jobs.vol.steps[3].__regel;
+  const gat = x => ({ werkstroom: 'x.yml', job: 'm', regel, stap: 'been ' + x, opdracht: 'node scripts/check.js --' + x,
+    soort: 'toets', doel: 'scripts/check.js', artefact: true });
+  assert.equal(W.oordeel(gat(2)).soortReden, 'artefact', 'de opzet: het weggevallen been draait hier ook niet');
+  /* Een rij die hier draait, zodat het doel lokaal is en lokaalNiet telt. */
+  const plan = [{ doel: 'scripts/check.js', stand: 'draait', oordeel: { lokaal: true }, sleutel: 'V',
+    gat: { werkstroom: 'x.yml', job: 'vol', regel: vol, stap: 'vol', opdracht: 'node scripts/check.js --vol' } },
+  { doel: 'scripts/check.js', stand: 'niet-lokaal', oordeel: { soortReden: 'artefact' }, sleutel: 'S', waarom: 'artefact', gat: gat(1) }];
+  plan.weggevallen = [{ doel: 'scripts/check.js', sleutel: 'S', gat: gat(2) }];
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => plan);
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
+  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:' + regel, 'artefact']]);
+  assert.equal(uit.telling.deelsLokaalRijen, 1);
+});
+
 /* DE INRICHTING VAN DE JOB (herstelronde 5). Een rij die hier draait, draait
    in de werkboom met node_modules en op de node van het profiel. Een job die
    voor die rij geen pakketten installeert (npm ci), heeft in de keten geen

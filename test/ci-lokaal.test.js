@@ -2745,6 +2745,63 @@ test('node:<versie> vraagt ook de npm die bij die node hoort, op het PATH van ee
   assert.equal(lokaal.voorzieningStaat(wil, { opdracht: '' }, true).er, false, 'geen werkende npm');
 });
 
+/* EN ALS DIE NPM NIET TE LEZEN IS (tegenkeuring ronde 8, mutant NA2). Staat
+   naast de node op het PATH van een stap geen lib/node_modules/npm, dan weet
+   de peiling niet welke npm die node levert. Dan is node:<versie> er niet:
+   een npm die toevallig werkt, is nog niet de npm van setup-node. */
+test('node:<versie> zonder leesbare npm naast de node is er niet', t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-npmweg-'));
+  const was = process.env.PATH;
+  t.after(() => { process.env.PATH = was; fs.rmSync(bin, { recursive: true, force: true }); });
+  const eigen = JSON.parse(fs.readFileSync(path.join(path.dirname(path.dirname(fs.realpathSync(process.execPath))),
+    'lib', 'node_modules', 'npm', 'package.json'), 'utf8')).version;
+  const wil = 'node:' + process.versions.node;
+  /* Een node die zegt wie hij is, met een prefix zonder npm ernaast. */
+  fs.mkdirSync(path.join(bin, 'bin'));
+  const node = path.join(bin, 'bin', 'node');
+  fs.writeFileSync(node, '#!/bin/sh\ncase "$1" in\n  --version) echo v' + process.versions.node + ' ;;\n  -p) echo ' + node + ' ;;\nesac\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'bin', 'npm'), '#!/bin/sh\necho ' + eigen + '\n', { mode: 0o755 });
+  process.env.PATH = path.join(bin, 'bin') + path.delimiter + was;
+  const weg = lokaal.voorzieningStaat(wil, { opdracht: '' }, true);
+  assert.equal(weg.er, false, 'geen npm naast de node');
+  assert.match(weg.hoe, /niet te lezen/);
+  fs.mkdirSync(path.join(bin, 'lib', 'node_modules', 'npm'), { recursive: true });
+  fs.writeFileSync(path.join(bin, 'lib', 'node_modules', 'npm', 'package.json'), JSON.stringify({ version: eigen }));
+  assert.equal(lokaal.voorzieningStaat(wil, { opdracht: '' }, true).er, true, 'de opzet: met de npm ernaast is hij er');
+});
+
+/* DE WORTEL IN HET GEHEUGEN VAN CARGO (tegenkeuring ronde 8, mutant CG6). Of
+   cargo er is, hangt van de wortel af: een eigen .cargo boven de motor maakt
+   hem afwezig (cargoConfig). Zonder de wortel in de sleutel deelde een proces
+   dat voor twee wortels meet de eerste uitslag. */
+test('het geheugen van de voorziening cargo is per wortel', t => {
+  const { spawnSync } = require('node:child_process');
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargo2-'));
+  const thuis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargothuis2-'));
+  const kaal = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargokaal-'));
+  const eigen = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargoeigen-'));
+  const was = { PATH: process.env.PATH, CARGO_HOME: process.env.CARGO_HOME };
+  t.after(() => {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+    for (const m of [bin, thuis, kaal, eigen]) fs.rmSync(m, { recursive: true, force: true });
+  });
+  fs.writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\necho "cargo 1.97.0 (c980f4866 2026-06-30)"\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'rustup'), '#!/bin/sh\n[ "$1 $2" = "run 1.97.1" ] && echo "cargo 1.97.1 (x)" && exit 0\nexit 1\n', { mode: 0o755 });
+  process.env.PATH = bin + path.delimiter + was.PATH;
+  process.env.CARGO_HOME = thuis;
+  for (const w of [kaal, eigen]) {
+    fs.mkdirSync(path.join(w, 'motor'));
+    spawnSync('git', ['init', '-q'], { cwd: w, env: Object.assign({}, process.env, { GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' }) });
+  }
+  fs.mkdirSync(path.join(eigen, '.cargo'));
+  fs.writeFileSync(path.join(eigen, '.cargo', 'config.toml'), '[build]\n');
+  for (const naam of ['cargo', 'rust:1.97.1']) {
+    assert.equal(lokaal.voorzieningStaat(naam, { opdracht: '' }, false, kaal).er, true, naam + ' zonder eigen configuratie');
+    assert.equal(lokaal.voorzieningStaat(naam, { opdracht: '' }, false, eigen).er, false, naam + ' met een eigen .cargo, na de andere wortel');
+    assert.equal(lokaal.voorzieningStaat(naam, { opdracht: '' }, false, kaal).er, true, naam + ' en weer de eerste');
+  }
+});
+
 /* DE VOORZIENING IS DE POORT (herstelronde 6). `git diff --exit-code -- public
    server scripts` (ci.yml, job norm) vraagt schone-werkboom, en die peiling is
    dezelfde git diff over dezelfde paden, vlak voor de rij nog een keer

@@ -512,7 +512,7 @@ test('een rij is alleen gedekt als de Slotsuite hem in dezelfde vorm draait', ()
     '      - run: node scripts/a11y.js', '      - run: node scripts/a11y.js --deel=1/4',
     '      - run: node scripts/check.js', '        env:', '          A11Y_STRICT: "1"',
     '      - run: npm run check'] });
-  const lagen = [{ id: 'x', stappen: [['a11y', [process.execPath, ['scripts/a11y.js', '--deel=1/4']]],
+  const lagen = [{ id: 'x', hard: true, stappen: [['a11y', [process.execPath, ['scripts/a11y.js', '--deel=1/4']]],
     ['check', [process.execPath, ['scripts/check.js']]]] }];
   try {
     const rijen = lokaal.plan({ map, gedekt: lokaal.gewoneRonde(lagen), register: false });
@@ -730,7 +730,7 @@ test('een lezer waarvan de producent in dezelfde job hier niet draait, draait ni
   /* `gedekt` zijn de opdrachten die de Slotsuite in precies die vorm draait. */
   const plan = (stappen, gedekt) => {
     const map = job(stappen);
-    const lagen = [{ id: 'x', stappen: gedekt.map(o => ['x', [process.execPath, o.split(' ').slice(1)]]) }];
+    const lagen = [{ id: 'x', hard: true, stappen: gedekt.map(o => ['x', [process.execPath, o.split(' ').slice(1)]]) }];
     try { return lokaal.plan({ map, gedekt: lokaal.gewoneRonde(lagen) }); }
     finally { fs.rmSync(map, { recursive: true, force: true }); }
   };
@@ -2746,8 +2746,8 @@ test('een npm-rij met een haak is een andere vorm dan het kale script, en vraagt
   const map = fixtureMap({ 'haak.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:',
     '      - run: npm run test:deel -- --bestanden=a.test.js',
     '      - run: cargo build --release --locked', '        working-directory: motor'] });
-  const kaal = [{ id: 'x', stappen: [['been', [process.execPath, ['scripts/test-runner.js', '--bestanden=a.test.js'], {}]]] }];
-  const metHaak = [{ id: 'x', stappen: [['been', [process.execPath, ['scripts/test-runner.js', '--bestanden=a.test.js'], {}, undefined, undefined,
+  const kaal = [{ id: 'x', hard: true, stappen: [['been', [process.execPath, ['scripts/test-runner.js', '--bestanden=a.test.js'], {}]]] }];
+  const metHaak = [{ id: 'x', hard: true, stappen: [['been', [process.execPath, ['scripts/test-runner.js', '--bestanden=a.test.js'], {}, undefined, undefined,
     { voor: ['pretest:deel'], na: [] }]]] }];
   try {
     const stand = lagen => lokaal.plan({ map, gedekt: lokaal.gewoneRonde(lagen), voorziening: () => ({ er: true }), register: false })

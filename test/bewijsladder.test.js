@@ -966,7 +966,7 @@ test('de restlijst is levend: elk doel erop is keten-eigen met zijn klasse, en z
 test('een keten-eigen doel dat de Slotsuite in een andere vorm draait, blijft keten-eigen; in de vorm van zijn rij niet', () => {
   const echt = require('../scripts/slotsuite.js').LAGEN;
   const uit = meet();
-  const met = stap => meet({ lagen: echt.concat([{ id: 'proef', naam: 'PROEF', hard: false, stappen: [stap] }]) });
+  const met = stap => meet({ lagen: echt.concat([{ id: 'proef', naam: 'PROEF', hard: true, stappen: [stap] }]) });
   const van = doel => u => u.sporten.flatMap(s => s.mechanismen).find(m => m.doel === doel);
   const sonde = van('scripts/sonde.js'), triage = van('scripts/triage.js');
   assert.equal(sonde(uit).ketenEigen.klasse, 'productie');
@@ -1244,13 +1244,17 @@ test('de runnersluiting staat een keer per regel, ook met twee benen', () => {
    rij laadt. */
 test('het merk en zijn sluiting tellen alleen voor een stap die het doel draait', () => {
   const merk = (args, sluiting) => [args[0], ['node', args], { keten: { werkstroom: 'w.yml', regel: 3, doel: 'scripts/a.js', sluiting } }];
-  const lagen = [{ id: 'x', stappen: [merk(['scripts/a.js', '--x'], [{ bestand: 'p.js', naam: 'CI' }]),
+  const lagen = [{ id: 'x', hard: true, stappen: [merk(['scripts/a.js', '--x'], [{ bestand: 'p.js', naam: 'CI' }]),
     merk(['scripts/b.js'], [{ bestand: 'q.js', naam: 'GITHUB_SHA' }])] }];
   assert.deepEqual([...L.merkSluitingVan(lagen)], [['w.yml:3 scripts/a.js', [{ bestand: 'p.js', naam: 'CI' }]]]);
   assert.deepEqual([...L.gelijkvormVan(lagen)], ['w.yml:3 scripts/a.js']);
-  const alleenOmhulsel = [{ id: 'y', stappen: [lagen[0].stappen[1]] }];
+  const alleenOmhulsel = [{ id: 'y', hard: true, stappen: [lagen[0].stappen[1]] }];
   assert.deepEqual([...L.merkSluitingVan(alleenOmhulsel)], []);
   assert.deepEqual([...L.gelijkvormVan(alleenOmhulsel)], []);
+  /* Een zachte laag dekt niets, ook niet met het merk (naherstel 2). */
+  const zacht = [Object.assign({}, lagen[0], { hard: false })];
+  assert.deepEqual([...L.merkSluitingVan(zacht)], []);
+  assert.deepEqual([...L.gelijkvormVan(zacht)], []);
 });
 
 /* De stap van een rij op zijn regel, exact. Een regel die geen stap begint,
@@ -1372,6 +1376,40 @@ test('ketenPlan volgt alleen een harde stap, en wat alleen onder --alle staat (o
   assert.deepEqual(zacht.map(r => r.gat.regel + ' ' + r.stand), ['1 niet-lokaal', '2 niet-lokaal', '3 gedekt', '4 niet-lokaal'], 'alleen een zachte stap: niets draait');
   assert.match(zacht[0].waarom, /geen harde laag/);
   assert.throws(() => L.ketenPlan([keten(true), keten(true, '--alle')], []), /meer dan een harde stap/, 'twee harde stappen: welke telt, zegt de ladder niet');
+});
+
+/* EEN ZACHTE LAAG TELT ALSOF HIJ ER NIET IS (naherstel 2, tegenkeuring). Zakt
+   een stap van een zachte laag, dan blijft de ronde groen; wat hij draait,
+   draait hier dus niet aantoonbaar. ketenPlan en het referentieprofiel lazen
+   alleen harde lagen, maar slotsuiteDoelen, gelijkvormVan, merkSluitingVan,
+   kwalificatieRoute en ci-lokaal gewoneRonde (de bron van `gedekt`) elke laag:
+   werd een laag met stappen zacht, dan bleven zijn doelen lokaal tellen. Latent,
+   want vandaag is elke laag met stappen hard, maar open falen. Hier wordt elke
+   laag met stappen of een bouw een voor een zacht gemaakt, en dan moet alles
+   wat de ladder leest gelijk zijn aan een Slotsuite zonder die laag. Een doel
+   dat dan nog lokaal is, draait de keten-laag zelf. */
+test('een zachte laag telt alsof hij er niet is: zijn doelen, vormen, merken en route tellen niet', () => {
+  const L = require('../scripts/bewijsladder');
+  const ci = require('../scripts/ci-lokaal');
+  const { LAGEN } = require('../scripts/slotsuite');
+  const lokaal = m => m.sporten.flatMap(sp => sp.mechanismen.map(x => x.doel + ' ' + x.lokaal + ' ' + JSON.stringify(x.lokaalNiet || [])));
+  const leest = lagen => {
+    const g = ci.gewoneRonde(lagen), r = L.kwalificatieRoute(lagen);
+    return JSON.stringify({ doelen: [...g].sort(), vormen: [...g.vormen].sort(), merken: [...g.merken].sort(), gelijk: [...L.gelijkvormVan(lagen)].sort(),
+      merkSluiting: [...L.merkSluitingVan(lagen).keys()].sort(), route: r && [...r.doelen].sort() });
+  };
+  const lagen = LAGEN.filter(l => l.hard && !l.intern && ((l.stappen || []).length || l.bouw));
+  assert.ok(lagen.length >= 8, 'de lagen met stappen: ' + lagen.map(l => l.id).join(', '));
+  for (const laag of lagen) {
+    const zacht = LAGEN.map(l => (l === laag ? Object.assign({}, l, { hard: false }) : l));
+    const zonder = LAGEN.filter(l => l !== laag);
+    assert.equal(leest(zacht), leest(zonder), laag.id + ': gewoneRonde, gelijkvorm, merken en route');
+    const a = meet({ lagen: zacht }), b = meet({ lagen: zonder });
+    assert.deepEqual(a.telling, b.telling, laag.id + ': de telling');
+    assert.deepEqual(lokaal(a), lokaal(b), laag.id + ': lokaal en lokaalNiet per doel');
+  }
+  /* De interne keuring is zacht en heeft geen rij in de keten: die blijft tellen. */
+  assert.ok(ci.gewoneRonde(LAGEN).has('scripts/keuring.js'));
 });
 
 /* DE TELLING OP HET REFERENTIEPROFIEL, LOS VAN HET REGISTER (herstelronde 7,

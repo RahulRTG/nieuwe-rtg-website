@@ -153,12 +153,20 @@ function ketenPoorten() {
   return uit;
 }
 
+/* ALLEEN EEN HARDE LAAG (naherstel 2, tegenkeuring). Zakt een stap van een
+   zachte laag, dan blijft de ronde groen (`if (!laagOk && laag.hard)` in de
+   Slotsuite): wat zo'n laag draait, draait hier dus niet aantoonbaar. Dat gold
+   voor ketenPlan en het referentieprofiel, maar slotsuiteDoelen, gelijkvormVan,
+   merkSluitingVan, kwalificatieRoute en ci-lokaal gewoneRonde (de bron van
+   `gedekt`) lazen elke laag. Nu lezen ze alleen harde lagen; de uitzondering is
+   de interne keuring, die geen rij in de keten heeft. */
+const harde = lagen => (lagen || []).filter(l => l && l.hard);
 function slotsuiteDoelen(lagen) {
   const uit = new Set();
   try {
-    for (const laag of lagen || []) {
+    for (const laag of lagen || []) if (laag.intern) uit.add('scripts/keuring.js');
+    for (const laag of harde(lagen)) {
       if (laag.bouw) uit.add('scripts/build.js');
-      if (laag.intern) uit.add('scripts/keuring.js');
       for (const stap of laag.stappen || []) {
         const args = (stap[1] && stap[1][1]) || [];
         const js = args.find(a => typeof a === 'string' && a.endsWith('.js'));
@@ -493,7 +501,7 @@ const DEELS_LOKAAL = {
    staan, rekent test/ketenlokaal.test.js na. */
 const ROUTEWAARDEN = { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' };
 function kwalificatieRoute(lagen) {
-  const args = (lagen || []).flatMap(l => l.stappen || []).map(s => (s && s[1] && s[1][1]) || [])
+  const args = harde(lagen).flatMap(l => l.stappen || []).map(s => (s && s[1] && s[1][1]) || [])
     .find(a => a[0] === 'scripts/kwalificatie.js' && a.includes('--lokaal'));
   if (!args) return null;
   const afbouw = args.includes('--afbouw');
@@ -513,7 +521,7 @@ function kwalificatieRoute(lagen) {
 }
 function gelijkvormVan(lagen) {
   const uit = new Set();
-  for (const laag of lagen || []) for (const stap of laag.stappen || []) {
+  for (const laag of harde(lagen)) for (const stap of laag.stappen || []) {
     const k = stap && stap[2] && stap[2].keten;
     if (k && ((stap[1] && stap[1][1]) || []).includes(k.doel)) uit.add(k.werkstroom + ':' + k.regel + ' ' + k.doel);
   }
@@ -522,7 +530,7 @@ function gelijkvormVan(lagen) {
 /* Per merk wat de benen van die rij laden en dat de runner leest, samen. */
 function merkSluitingVan(lagen) {
   const uit = new Map();
-  for (const laag of lagen || []) for (const stap of laag.stappen || []) {
+  for (const laag of harde(lagen)) for (const stap of laag.stappen || []) {
     const k = stap && stap[2] && stap[2].keten;
     if (!k || !((stap[1] && stap[1][1]) || []).includes(k.doel)) continue;
     const sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;

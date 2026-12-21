@@ -99,8 +99,10 @@ function gewoneRonde(lagen) {
   try {
     const LAGEN = lagen || require('./slotsuite.js').LAGEN;
     for (const laag of LAGEN || []) {
-      if (laag.bouw) { doelen.add('scripts/build.js'); vormen.add(vormVan('scripts/build.js', [], {}, '')); }
       if (laag.intern) doelen.add('scripts/keuring.js');
+      /* Alleen een harde laag dekt: een zakkende stap van een zachte laag laat de ronde groen (naherstel 2). */
+      if (!laag.hard) continue;
+      if (laag.bouw) { doelen.add('scripts/build.js'); vormen.add(vormVan('scripts/build.js', [], {}, '')); }
       for (const stap of laag.stappen || []) {
         const [cmd, args, env, werkmap, , haken] = stap[1] || [];
         const js = (args || []).find(a => typeof a === 'string' && a.endsWith('.js'));

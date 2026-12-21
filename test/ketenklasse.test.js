@@ -1148,6 +1148,29 @@ test('wat de stap voor de rij zet: elk woord dat iets zet of uitvoert, en elke n
   assert.equal(lezer(null, null, null, ['      - run: STATUS=0 echo klaar']).klasse, 'vorige-run', 'de erfregel na een gewone naam');
 });
 
+/* EEN SOM ZET EEN NAAM DIE ER NIET STAAT (naherstel 2, tegenkeuring, code).
+   zetIets zag alleen namen die letterlijk in de opdracht staan. Een som op een
+   opgebouwde naam zet de variabele die de klasse draagt zonder hem te noemen:
+   y=RTG; y=${y}_LIVE_URL; : $(( $y = 1 )). En een som leest een waarde als
+   uitdrukking: met y=RTG; y=${y}_LIVE_URL=1 zet (( y )), [[ y -eq 1 ]], $[y],
+   ${x:y}, ${a[y]}, a[y]=1 en [ -v a[y] ] de naam ook. De sonde bleef zo
+   productie en evidence-base geheim: open falen, latent. */
+test('wat de stap voor de rij zet: een som op een opgebouwde naam of op een waarde', () => {
+  const blok = (ws, doel, rij, env, voor, als) => deelIn({ [ws]: kop.concat(job('j', null, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          ' + rij, '        env:'], Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)), null, als)) }).get(doel).klasse;
+  const gevallen = [
+    ['live-monitor.yml', 'scripts/sonde.js', 'node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' }, 'productie', 'RTG_LIVE_URL', LIVE_ALS],
+    ['w.yml', 'scripts/outputcollect.js', 'node scripts/outputcollect.js ../c x "$CI_RUN_ID" ../uit', { CI_RUN_ID: '${{ inputs.ci_run }}' }, 'vorige-run', 'CI_RUN_ID'],
+    ['w.yml', 'scripts/evidence-base.js', 'node scripts/evidence-base.js', { GITHUB_TOKEN: '${{ github.token }}' }, 'geheim', 'GITHUB_TOKEN']];
+  for (const [ws, doel, rij, env, klasse, naam, als] of gevallen) {
+    const naar = ['y=' + naam.slice(0, 3), 'y=${y}' + naam.slice(3)], som = ['y=' + naam.slice(0, 3), 'y=${y}' + naam.slice(3) + '=1'];
+    assert.equal(blok(ws, doel, rij, env, naar.concat('echo "$y"'), als), klasse, 'de opzet: ' + doel);
+    for (const voor of [naar.concat(': $(( $y = 1 ))'), naar.concat('(( $y = 1 ))'), naar.concat('(( $y++ ))'), som.concat('(( y ))'), som.concat('[[ y -eq 1 ]]'),
+      som.concat('echo $[y]'), som.concat('x=1', 'echo ${x:y}'), som.concat('echo ${a[y]}'), som.concat('a[y]=1'), som.concat('[ -v a[y] ]'), som.concat('test -v a[y]')])
+      assert.equal(blok(ws, doel, rij, env, voor, als), null, doel + ' na ' + voor.join(' / '));
+  }
+});
+
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
    ronde 2). Hier haalde een andere vorm in de Slotsuite een doel met een
    bewezen klasse uit keten-eigen, maar alleen als een stap van de Slotsuite

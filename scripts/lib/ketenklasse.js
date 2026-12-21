@@ -325,8 +325,13 @@ function kopVan(opdracht) {
   for (let m; k < w.length && (m = TOEKENNING.exec(w[k])); k++) gezet.push(m[1]);
   return { gezet, woord: w[k], rest: w.slice(k + 1) };
 }
+/* Een som zet ook een naam die er niet staat (naherstel 2, tegenkeuring): op een
+   opgebouwde naam (: $(( $y = 1 ))) of via een waarde die een uitdrukking is
+   (y=RTG_LIVE_URL=1; (( y ))). Elke som, index of offset breekt dus het bewijs
+   (rekent en leestNaam hieronder, bij de erfregel), net als $( ) met een som. */
 function zetIets(o, namen) {
-  const k = kopVan(o);
+  const k = kopVan(o), t = schilTekst(o);
+  if (t === null || rekent(t) || /\$\(\(/.test(t) || leestNaam(o)) return true;
   if (k.gezet.some(n => LAAD.test(n) || namen.includes(n))) return true;
   if (ZETTER.has(k.woord) || (k.woord === 'printf' && k.rest.some(x => /^-\w*v/.test(x))) || /^\s*[A-Za-z_][\w.-]*\s*\(\s*\)/.test(o)) return true;
   return namen.some(n => new RegExp('(?<![A-Za-z0-9_])' + n + '(?![A-Za-z0-9_])').test(o.replace(new RegExp('\\$(?:\\{' + n + '\\}|' + n + '(?![A-Za-z0-9_]))', 'g'), '')));

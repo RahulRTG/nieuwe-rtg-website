@@ -138,8 +138,11 @@ test('de restlijst van het geheim is klein, en zakt als het anker uit de code ve
      script --verwijder niet, en is het een droogloop. */
   const takken = run => deelIn({ 'w.yml': kop.concat(job('opruimen', null, ['      - run: |', '          ' + run, '        env:',
     '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])) }).get('scripts/takken.js').klasse;
+  /* Een woord dat met # begint, opent het commentaar, ook als er meer achter
+     de # staat (tegenkeuring D3 ronde 3, mutant G10: alleen een losse #). */
   for (const droog of ['node scripts/takken.js --uit="a --verwijder b"', "node scripts/takken.js --uit='a --verwijder b'",
-    'node scripts/takken.js --max=40 # --verwijder', 'node scripts/takken.js --max=40 #--verwijder'])
+    'node scripts/takken.js --max=40 # --verwijder', 'node scripts/takken.js --max=40 #--verwijder',
+    'node scripts/takken.js --max=40 #opruimen --verwijder'])
     assert.equal(takken(droog), null, droog);
   for (const weg of ['node scripts/takken.js --verwijder # opruimen', 'node scripts/takken.js --max=40 --verwijder'])
     assert.equal(takken(weg), 'geheim', weg);

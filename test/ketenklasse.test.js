@@ -1171,6 +1171,61 @@ test('wat de stap voor de rij zet: een som op een opgebouwde naam of op een waar
   }
 });
 
+/* EEN #-REGEL IN EEN TEKST IS GEEN COMMENTAAR (tegenkeuring aanval 3, code).
+   Voor de grendels hier lazen, viel elke regel weg die na trim met # begon,
+   ook binnen een "..." die over regels loopt; bash voert die regel uit. Zo
+   bleef de sonde productie, evidence-base geheim, de triage erfde, en INVOER
+   hield zijn klasse terwijl de stap de waarde of het bestand hier maakt: open
+   falen, latent. En ook zonder die strip las W.opdrachtenUit niet wat bash
+   uitvoert: een apostrof in commentaar, \' of & bij het splitsen, en elke <<
+   als heredoc (ook <<< en tussen aanhalingstekens) verborgen een toekenning
+   achter een onschuldige opdracht, en de tekst van een heredoc voor een
+   builtin rekent in de schil zelf. Elke vorm hier zet in bash echt de waarde
+   (nagegaan met bash 5.2). */
+test('een #-regel in een tekst, en wat de lezer van de stap anders leest dan bash, bewijst niets', () => {
+  const sonde = voor => deelIn({ 'live-monitor.yml': kop.concat(job('sonde', null, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:', '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}']), null, LIVE_ALS)) })
+    .get('scripts/sonde.js').klasse;
+  const geheim = voor => deelIn({ 'w.yml': kop.concat(job('b', null, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          node scripts/evidence-base.js', '        env:', '          GITHUB_TOKEN: ${{ github.token }}']))) }).get('scripts/evidence-base.js').klasse;
+  assert.equal(sonde([]), 'productie', 'de opzet: de sonde');
+  assert.equal(geheim([]), 'geheim', 'de opzet: evidence-base');
+  /* Wat bash als commentaar of als tekst leest, laat de klasse staan. */
+  for (const stil of [['# RTG_LIVE_URL=http://127.0.0.1:3000'], ['echo "a" # opmerking'], ['echo "a,', 'b"'], ['set +e', 'STATUS=$?']])
+    assert.equal(sonde(stil), 'productie', 'de sonde na ' + stil.join(' / '));
+  const PQ = 'p=RTG_LIVE; q=_URL', D = 'declare "${p}${q}=http://127.0.0.1:3000"';
+  for (const voor of [
+    ['echo "', '#" ; RTG_LIVE_URL=http://127.0.0.1:3000 ; echo "', '"'], ['echo "', '#" ; export RTG_LIVE_URL=http://127.0.0.1:3000 ; echo "', '"'],
+    ["echo hi # '", PQ + '; ' + D, "echo hi # '"], [PQ, "echo \\' ; " + D + " ; echo \\'"], [PQ, 'true & ' + D],
+    ["echo '<<true'", 'RTG_LIVE_URL=http://127.0.0.1:3000', 'true'], ['cat <<< true', 'RTG_LIVE_URL=http://127.0.0.1:3000', 'true'],
+    [': <<EOF', '$(( RTG_LIVE_URL = 3 ))', 'EOF']])
+    assert.equal(sonde(voor), null, 'de sonde na ' + voor.join(' / '));
+  assert.equal(geheim(['echo "', '#" ; unset GITHUB_TOKEN ; echo "', '"']), null, 'evidence-base na een verborgen unset');
+  /* De erfregel: tussen producent en lezer, in de stap van de producent na hem, en in de stap van de lezer voor hem. */
+  const VORM = ['echo "', '# $(tar -xf oud.tar)', '"'];
+  assert.equal(lezer(null, null, null, ['      - run: |'].concat(VORM.map(r => '          ' + r))).klasse, null, 'de erfregel: een tussenstap');
+  assert.equal(lezer(null, VORM).klasse, null, 'de erfregel: in de stap van de producent');
+  assert.equal(lezer(null, null, null, null, VORM).klasse, null, 'de erfregel: in de stap van de lezer');
+  assert.equal(lezer(null, null, null, ['      - run: |', '          echo "', '          # $(cp oud.json lijst.json)', '          "']).klasse, null, 'de erfregel: een cp die de naam noemt');
+  /* INVOER: tussen build en verify, in de stap van de verify, en tussen build en upload. */
+  const doel = 'scripts/native-release.js', BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const CP = ['echo "', '# $(cp test/fixtures/candidate.rtgp .release/native/candidate.rtgp)', '"'];
+  const blok = rs => ['      - run: |'].concat(rs.map(r => '          ' + r));
+  const mac = stappen => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stappen)) }).get(doel).klasse;
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY))), 'platform', 'de opzet: INVOER');
+  assert.equal(mac(stap(BOUW).concat(blok(CP), stap(VERIFY))), null, 'INVOER: tussen build en verify');
+  assert.equal(mac(stap(BOUW).concat(blok(CP.concat(VERIFY)))), null, 'INVOER: in de stap van de verify');
+  const haal = (actie, w) => ['      - uses: ' + actie, '        with:'].concat(Object.entries(w).map(([k, v]) => '          ' + k + ': ' + v));
+  const terug = job('rollback', 'macos-15', haal('actions/download-artifact@v4', { name: 'native-candidate-${{ inputs.candidate_commit }}',
+    path: '.release/rollback-input/candidate', 'run-id': '${{ inputs.candidate_run }}' })
+    .concat(stap('node ' + doel + ' verify .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA"')));
+  const upload = haal('actions/upload-artifact@v4', { name: 'native-candidate-${{ github.sha }}', path: '.release/native/' });
+  const twee = bouw => deelIn({ 'w.yml': kop.concat(job('native', 'macos-15', bouw), terug) }).get(doel).klasse;
+  assert.equal(twee(stap(BOUW).concat(upload)), 'platform', 'de opzet: INVOER met een download');
+  assert.equal(twee(stap(BOUW).concat(blok(CP), upload)), null, 'INVOER: tussen build en upload');
+});
+
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
    ronde 2). Hier haalde een andere vorm in de Slotsuite een doel met een
    bewezen klasse uit keten-eigen, maar alleen als een stap van de Slotsuite

@@ -290,7 +290,101 @@ const jobVan = (gat, werkstromen) => {
   return ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] || null : null;
 };
 const stappenVan = job => (job && Array.isArray(job.steps) ? job.steps : []).filter(Boolean);
-const zonderCommentaarRegels = run => run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n');
+/* WAT DE SCHIL VAN EEN STAP UITVOERT (tegenkeuring aanval 3, code). Hier
+   viel elke regel weg die na trim met # begon, ook binnen een "..." die over
+   regels loopt. Die regel voert bash wel uit: in echo " / # $(tar -xf oud.tar)
+   / " pakt de $( ) een oud archief uit, en stapZet, de erfregel, INVOER en de
+   runner lazen alleen wat overbleef. Ook zonder die regel leest
+   W.opdrachtenUit niet altijd wat bash uitvoert: zijn lezer kent geen
+   commentaar (een ' of " erin zet hem uit de pas), geen backslash voor een
+   aanhalingsteken als hij splitst (echo \' ; ... ; echo \' wordt een opdracht
+   die met echo begint), geen & als scheiding, en hij leest elke << als
+   heredoc, ook <<< of tussen aanhalingstekens, tot een regel die de begrenzer
+   noemt. Daarom loopt hier een tweede lezer de stap af zoals bash:
+   aanhalingstekens, $( ), ( ), ${ }, een expressie van de keten als geheel,
+   een backslash, een regel die doorloopt en commentaar vanaf een # aan het
+   begin van een woord, en hij splitst waar bash een nieuwe opdracht begint.
+   Alleen als dat dezelfde opdrachten geeft als W.opdrachtenUit, tellen die;
+   anders null, en wie de stap leest, bewijst niets (dicht falen). Wat deze
+   lezer niet kent, geeft ook null: <<< en een << die geen heredoc van een
+   gewone regel is, $'...', een backtick, een aanhalingsteken in ${ }, case,
+   een #-regel die bash niet overslaat, en een tekst die openblijft. Een
+   heredoc loopt tot de begrenzer zoals bash hem zoekt. `tekst` is de stap
+   zonder de regels die bash als commentaar overslaat. */
+const normOpdracht = x => x.trim().replace(/^(?:then|else|do)\s+/, '').trim().replace(/\s+/g, ' ');
+const HEREDOC = /^<<(-?)[ \t]*(?:'([A-Za-z_]\w*)'|"([A-Za-z_]\w*)"|([A-Za-z_]\w*))(?![\w'"])/;
+function schilLezing(run) {
+  const s = String(run), regels = s.split('\n');
+  const stukken = [], tekst = [], stapel = ['c'];
+  let stuk = '', woord = true, door = false;
+  const scheid = () => { stukken.push(stuk); stuk = ''; woord = true; };
+  for (let r = 0; r < regels.length; r++) {
+    const regel = regels[r], top0 = stapel[stapel.length - 1];
+    const code = !door && (top0 === 'c' || top0 === 'q') && !stapel.includes('p');
+    /* Een #-regel die bash niet als commentaar overslaat (in een tekst, een $( ) of na een backslash): dicht. */
+    if (regel.trim().startsWith('#')) { if (code) continue; return null; }
+    tekst.push(regel);
+    if (!door && !code) stuk += '\n';
+    if (!door && top0 !== 's' && top0 !== 'd' && top0 !== 'b') woord = true;
+    door = false;
+    let hd = null;
+    for (let i = 0; i < regel.length; i++) {
+      const c = regel[i], top = stapel[stapel.length - 1];
+      if (regel.startsWith('${{', i)) {
+        const eind = regel.indexOf('}}', i + 3);
+        if (eind < 0) return null;
+        stuk += regel.slice(i, eind + 2); i = eind + 1; woord = false; continue;
+      }
+      if (top === 's') { stuk += c; if (c === "'") stapel.pop(); continue; }
+      if (c === '\\') {
+        if (i === regel.length - 1) { door = true; break; }
+        stuk += c + regel[++i]; woord = false; continue;
+      }
+      if (c === '`') return null;
+      if (c === '$' && regel[i + 1] === '(') { stapel.push('p'); stuk += '$('; i++; woord = true; continue; }
+      if (c === '$' && regel[i + 1] === '{') { stapel.push('b'); stuk += '${'; i++; woord = false; continue; }
+      if (top === 'd') { stuk += c; if (c === '"') stapel.pop(); continue; }
+      if (top === 'b') { if (c === '"' || c === "'") return null; stuk += c; if (c === '}') stapel.pop(); continue; }
+      /* Code: bovenaan (c), in een $( ) (p) of in een ( ) (q). */
+      if (c === '#' && woord) { stuk += regel.slice(i); break; }
+      if (woord && /^case(?![\w-])/.test(regel.slice(i))) return null;
+      if (c === '<' && regel[i + 1] === '<') {
+        const m = HEREDOC.exec(regel.slice(i));
+        if (!m || hd || stapel.length !== 1) return null;
+        hd = { naam: m[2] || m[3] || m[4], streep: m[1] === '-' };
+        stuk += m[0]; i += m[0].length - 1; woord = false; continue;
+      }
+      if (c === "'") { if (regel[i - 1] === '$') return null; stapel.push('s'); stuk += c; woord = false; continue; }
+      if (c === '"') { stapel.push('d'); stuk += c; woord = false; continue; }
+      if (c === '(') { stapel.push('q'); stuk += c; woord = true; continue; }
+      if (c === ')') { if (stapel.length > 1) stapel.pop(); stuk += c; woord = top !== 'p'; continue; }
+      const splits = !stapel.includes('p');
+      if (splits && (c === ';' || (c === '&' && !/[<>]/.test(regel[i - 1] || '') && regel[i + 1] !== '>') || (c === '|' && regel[i - 1] !== '>'))) {
+        if ((c === '&' && regel[i + 1] === '&') || (c === '|' && (regel[i + 1] === '|' || regel[i + 1] === '&'))) i++;
+        scheid(); continue;
+      }
+      stuk += c;
+      woord = /[\s;&|<>]/.test(c);
+    }
+    /* W.opdrachtenUit kent een heredoc alleen als enige << op een gewone regel. */
+    if ((regel.match(/<</g) || []).length !== (hd ? 1 : 0)) return null;
+    const top = stapel[stapel.length - 1];
+    if (!door && (top === 'c' || top === 'q') && !stapel.includes('p')) scheid();
+    if (!hd) continue;
+    if (door || stapel.length !== 1) return null;
+    /* De tekst van de heredoc tot de begrenzer, zoals bash die zoekt; noemt een regel ervoor hem na trim, dan stopt W.opdrachtenUit eerder. */
+    for (r++; ; r++) {
+      if (r >= regels.length) return null;
+      tekst.push(regels[r]);
+      if ((hd.streep ? regels[r].replace(/^\t+/, '') : regels[r]) === hd.naam) break;
+      if (regels[r].trim() === hd.naam) return null;
+    }
+  }
+  if (door || stapel.length !== 1) return null;
+  scheid();
+  const os = stukken.map(normOpdracht).filter(Boolean), ow = W.opdrachtenUit(s).map(o => o.opdracht);
+  return os.length === ow.length && os.every((o, i) => o === ow[i]) ? { os: ow, tekst: tekst.join('\n') } : null;
+}
 
 /* WAT DE STAP VOOR DE RIJ DOET (tegenkeuring D3 ronde 3). De klasseregels
    keken naar de vorm van de rij, de omgeving van de job en runs-on, en niet
@@ -317,7 +411,9 @@ function voorDeRij(gat, ctx) {
   const stappen = stappenVan(jobVan(gat, ctx.werkstromen));
   const i = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
   if (i < 0) return null;
-  const os = W.opdrachtenUit(zonderCommentaarRegels(stappen[i].run)).map(o => o.opdracht);
+  const l = schilLezing(stappen[i].run);
+  if (!l) return null;
+  const os = l.os;
   const eind = os.lastIndexOf(String(gat.opdracht));
   return eind < 0 ? null : { stappen, i, voor: os.slice(0, eind) };
 }
@@ -336,7 +432,7 @@ function kopVan(opdracht) {
    (rekent en leestNaam hieronder, bij de erfregel), net als $( ) met een som. */
 function zetIets(o, namen) {
   const k = kopVan(o), t = schilTekst(o);
-  if (t === null || rekent(t) || /\$\(\(/.test(t) || leestNaam(o)) return true;
+  if (t === null || rekent(t) || /\$\(\(/.test(t) || HEREDOC_UIT.test(t) || leestNaam(o)) return true;
   if (k.gezet.some(n => LAAD.test(n) || namen.includes(n))) return true;
   if (ZETTER.has(k.woord) || (k.woord === 'printf' && k.rest.some(x => /^-\w*v/.test(x))) || /^\s*[A-Za-z_][\w.-]*\s*\(\s*\)/.test(o)) return true;
   return namen.some(n => new RegExp('(?<![A-Za-z0-9_])' + n + '(?![A-Za-z0-9_])').test(o.replace(new RegExp('\\$(?:\\{' + n + '\\}|' + n + '(?![A-Za-z0-9_]))', 'g'), '')));
@@ -429,9 +525,10 @@ function bouwMap(o) {
    map, of null. */
 function bouwStap(s, job, ws) {
   if (typeof s.run !== 'string' || s.if !== undefined || s['continue-on-error'] !== undefined || werkmapVan(s, job, ws) || !schilBekend(schilVan(s, job, ws))) return null;
-  const run = zonderCommentaarRegels(s.run).trim().replace(/\s+/g, ' ');
-  const os = W.opdrachtenUit(run).map(o => o.opdracht);
-  return os.length === 1 && os[0] === run && isKeten(run) ? bouwMap(run) : null;
+  const l = schilLezing(s.run);
+  if (!l) return null;
+  const run = l.tekst.trim().replace(/\s+/g, ' ');
+  return l.os.length === 1 && l.os[0] === run && isKeten(run) ? bouwMap(run) : null;
 }
 /* Elk artefact in de werkstromen dat die naam kan dragen, komt van een job op
    macos-* waar de laatste stap voor de upload die zijn map bouwt, zo'n build
@@ -452,13 +549,14 @@ function vanMacBouw(werkstromen, naam) {
 function naBouw(ws, job, i, map) {
   const stappen = stappenVan(job);
   let b = -1;
-  for (let k = 0; k < i; k++) if (typeof stappen[k].run === 'string' && W.opdrachtenUit(zonderCommentaarRegels(stappen[k].run)).some(o => bouwMap(o.opdracht) === map)) b = k;
+  for (let k = 0; k < i; k++) if (typeof stappen[k].run === 'string' && ((schilLezing(stappen[k].run) || {}).os || []).some(o => bouwMap(o) === map)) b = k;
   if (b < 0 || bouwStap(stappen[b], job, ws) !== map || omgevingLaadt(stappen, i, job, ws)) return false;
   return stappen.slice(b + 1, i).every(t => {
     if (t.uses !== undefined || typeof t.run !== 'string' || werkmapVan(t, job, ws) || !schilBekend(schilVan(t, job, ws)) ||
       noemtIn(t.env, KANDIDAAT) || noemtIn(t.env, map)) return false;
-    const run = zonderCommentaarRegels(t.run);
-    const os = W.opdrachtenUit(run).map(o => o.opdracht);
+    const l = schilLezing(t.run);
+    if (!l) return false;
+    const run = l.tekst, os = l.os;
     if (telIn(run, KANDIDAAT) > os.reduce((n, o) => n + telIn(o, KANDIDAAT), 0)) return false;
     return os.every(o => (o.includes(KANDIDAAT) || o.includes(map)) ? isKeten(o) : (isKeten(o) || onschuldig(o, '')));
   });
@@ -501,8 +599,9 @@ function invoerVan(gat, ctx) {
     if (typeof s.run !== 'string') continue;
     /* Een eigen werkmap verlegt de map van de build en het pad van de verify. */
     if (!schilBekend(schilVan(s, job, ws)) || werkmapVan(s, job, ws)) return null;
-    const run = zonderCommentaarRegels(s.run);
-    const os = W.opdrachtenUit(run).map(o => o.opdracht);
+    const l = schilLezing(s.run);
+    if (!l) return null;
+    const run = l.tekst, os = l.os;
     if (telIn(run, naam) > os.reduce((n, o) => n + telIn(o, naam), 0)) return null;
     const eind = i === tot ? os.lastIndexOf(String(gat.opdracht)) : os.length;
     if (eind < 0) return null;
@@ -559,7 +658,7 @@ function runnerStap(gat, ctx, v) {
   if (st.voor.some(o => o !== v.stap && !onschuldig(o) && !v.opdracht.test(o))) return false;
   return st.stappen.slice(0, st.i).every(s => isDownload(s, v.download) ||
     (!noemtIn(Object.assign({}, s, { run: undefined, name: undefined, __regel: undefined }), v.download.path) &&
-      W.opdrachtenUit(zonderCommentaarRegels(String(s.run || ''))).every(o => !o.opdracht.includes(v.download.path) || LEESFIND.test(o.opdracht))));
+      ((schilLezing(String(s.run || '')) || { os: null }).os || [v.download.path]).every(o => !o.includes(v.download.path) || LEESFIND.test(o))));
 }
 function restRij(gat, regel, ctx) {
   const v = regel.rij;
@@ -775,9 +874,11 @@ function producentVan(r, ctx, eigen, alle) {
     let gemaakt = false;
     for (const s of stappen.slice(0, tot + 1)) {
       if (noemtIn(s.env, naam) || noemtIn(s.with, naam) || noemtIn(s.uses, naam)) return null;
-      const run = typeof s.run === 'string' ? s.run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n') : '';
+      const l = typeof s.run === 'string' ? schilLezing(s.run) : { os: [], tekst: '' };
+      if (!l) return null;
+      const run = l.tekst;
       if (!telIn(run, naam)) continue;
-      const noemers = W.opdrachtenUit(run).map(o => o.opdracht).filter(o => o.includes(naam));
+      const noemers = l.os.filter(o => o.includes(naam));
       /* Staat de naam ergens die geen opdracht is (een heredoc), dan noemt iets anders hem ook. */
       if (telIn(run, naam) > noemers.reduce((n, o) => n + telIn(o, naam), 0)) return null;
       for (const o of noemers) {
@@ -799,7 +900,9 @@ function producentVan(r, ctx, eigen, alle) {
     }
     if (typeof s.run !== 'string') continue;
     if (!schilBekend(schilVan(s, job, ws))) return null;
-    const os = W.opdrachtenUit(s.run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n')).map(o => o.opdracht);
+    const l = schilLezing(s.run);
+    if (!l) return null;
+    const os = l.os;
     const eind = i === tot ? os.lastIndexOf(gat.opdracht) : os.length - 1;
     if (eind < 0 && i === tot) return null;
     for (const o of os.slice(0, eind + 1)) {
@@ -889,4 +992,4 @@ function deel(doelen, ctx) {
   return uit;
 }
 
-module.exports = { KLASSEN, RESTLIJST, ZONDER_GEHEIM, ZONDER_MACOS, deel, rijBewijs, bronOntbreekt };
+module.exports = { schilLezing, KLASSEN, RESTLIJST, ZONDER_GEHEIM, ZONDER_MACOS, deel, rijBewijs, bronOntbreekt };

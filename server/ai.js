@@ -1,5 +1,5 @@
 /* De AI-uitwijk: één messages.create die achter de schermen meerdere
-   aanbieders kent (lokaal, Claude, OpenAI, Gemini) en automatisch naar de volgende
+   aanbieders kent (lokaal, Loes, Claude, OpenAI, Gemini) en automatisch naar de volgende
    overstapt als er een uitvalt. Zo blijft de persoonlijke AI overeind als
    een aanbieder een storing of een 429/5xx heeft -- de rest van de code
    (kern/stuur.js, translate.js, alle helpers) roept gewoon

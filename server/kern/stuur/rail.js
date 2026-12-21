@@ -51,7 +51,7 @@
    drie kwartier zoeken.
 
    DE NAAM VAN DE MODELRAIL WORDT AFGELEID EN NIET OVERGETYPT. `server/ai.js`
-   kent de ketting al (lokaal, claude, openai, gemini) en geeft hem uit als
+   kent de ketting al (lokaal, loes, claude, openai, gemini) en geeft hem uit als
    `client.aanbieders`. Een tweede lijst hier zou de 22e capabilitylijst zijn
    waar OS.md voor waarschuwt: twee plekken die hetzelfde bedoelen en na een
    jaar iets anders zeggen. */
@@ -59,13 +59,13 @@
 
 /* De gesloten lijst rails. `GEEN` staat erin als eersteklas uitkomst en niet
    als leegte: "er is geen rail" is iets anders dan "de rail zei niets". */
-const RAILS = Object.freeze(['DETERMINISTISCH', 'LOKAAL', 'CLAUDE', 'OPENAI', 'GEMINI', 'GEEN']);
+const RAILS = Object.freeze(['DETERMINISTISCH', 'LOKAAL', 'LOES', 'CLAUDE', 'OPENAI', 'GEMINI', 'GEEN']);
 
 /* De aanbiedersnaam van ai.js naar een railnaam. Onbekend blijft onbekend --
    raden zou een rail verzinnen die niemand heeft ingesteld. */
 const VAN_AANBIEDER = Object.freeze({
   local: 'LOKAAL', lokaal: 'LOKAAL', claude: 'CLAUDE', anthropic: 'CLAUDE',
-  openai: 'OPENAI', gemini: 'GEMINI'
+  openai: 'OPENAI', gemini: 'GEMINI', loes: 'LOES'
 });
 
 function modelrailNaam(client) {

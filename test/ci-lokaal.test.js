@@ -1573,6 +1573,46 @@ test('de exitcode: --eis-schoon laat een ronde zakken die zelf de boom vuil maak
   assert.equal(eindcode('GEZAKT', 0, {}), 1);
 });
 
+/* DE DRAAD TUSSEN DE VLAG EN DE EXITCODE (herstelronde 7). De laag van de
+   Slotsuite geeft --eis-schoon mee en eindcode() zakt met eisSchoon, maar
+   dat ronde() de vlag ook leest, toetste niemand: zonder die regel verdween de
+   handhaving stil, en de laag bleef groen op een boom die hij zelf vuil
+   maakte. */
+test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt dan, en anders niet', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  t.mock.method(console, 'log', () => {});
+  const { repo, weg } = wegwerpRepo();
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  push:', 'jobs:',
+    '  los:', '    steps:', '      - run: node scripts/ci-keten.js',
+    '  keur:', '    steps:', '      - run: node scripts/check.js', '        env:', '          RTG_BASIS: ' + BASIS_SHA] });
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const codes = {};
+    for (const vlaggen of [[], ['--eis-schoon']]) for (const vuil of [false, true]) {
+      fs.rmSync(path.join(repo, 'los.txt'), { force: true });
+      const poorten = {};
+      for (const r of lokaal.plan({ map, alle: true, gedekt: new Set(), wortel: repo, register: false }))
+        poorten[r.sleutel] = { ms: r.gat.job === 'los' ? 1 : 400000 };
+      fs.writeFileSync(register, JSON.stringify({ poorten }));
+      const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register, wortel: repo });
+      assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand), ['los:draait', 'keur:draait']);
+      const gedraaid = [];
+      codes[(vlaggen[0] || 'zonder') + (vuil ? ' vuil' : ' schoon')] = lokaal.ronde({
+        argv: [process.execPath, 'scripts/ci-lokaal.js'].concat(vlaggen), rijen, extern: [], wortel: repo, register, log: () => {},
+        draai: rij => {
+          gedraaid.push(rij.gat.job);
+          if (vuil) fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
+          return { ok: true, code: 0, uit: '', ms: 1 };
+        } });
+      assert.deepEqual(gedraaid, vuil ? ['los'] : ['los', 'keur'], 'de ronde draaide zoals voerUit dat doet');
+    }
+    assert.deepEqual(codes, { 'zonder schoon': 0, 'zonder vuil': 0, '--eis-schoon schoon': 0, '--eis-schoon vuil': 1 });
+  } finally {
+    weg();
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});
+
 /* DE HERLEIDE VORM KEURT DE COMMIT, NIET DE WERKBOOM. De deltapoort keurt het
    verschil tot wat er in de boom staat, ook niet-vastgelegd en ongetrackt werk.
    Een herstel dat alleen in de werkboom stond, gaf hier groen op een HEAD die

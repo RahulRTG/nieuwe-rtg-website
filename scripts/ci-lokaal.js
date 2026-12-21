@@ -1155,9 +1155,16 @@ function herspeeld(rij, rijen, replays, o) {
   return { gezakt, gedraaid };
 }
 
-function ronde() {
-  const rijen = plan();
-  const extern = jobsZonderLokaleVorm();
+/* `opties` zijn er voor de toetsen (herstelronde 7): de vlaggen, de rijen, de
+   draaier, de boom en het register. Zonder opties is het de ronde van de
+   opdrachtregel. Zo is te toetsen dat --eis-schoon ook echt gelezen wordt: de
+   exitcode en de argumenten van de laag waren getoetst, de draad ertussen
+   niet. */
+function ronde(opties) {
+  const o = opties || {};
+  const args = o.argv || process.argv;
+  const rijen = o.rijen || plan();
+  const extern = o.extern || jobsZonderLokaleVorm();
 
   if (JSONUIT) {
     console.log(JSON.stringify({ poorten: rijen.map(r => ({ werkstroom: r.gat.werkstroom, regel: r.gat.regel,
@@ -1180,15 +1187,15 @@ function ronde() {
     return 0;
   }
 
-  const voor = boomstand();
-  const boek = register();
+  const voor = boomstand(o.wortel);
+  const boek = register(o.register);
   boek.poorten = boek.poorten || {};
-  const { gezakt, gedraaid, vuil } = voerUit(rijen, { boek });
+  const { gezakt, gedraaid, vuil } = voerUit(rijen, { boek, wortel: o.wortel, draai: o.draai, log: o.log });
 
   boek.stempel = new Date().toISOString();
-  try { fs.writeFileSync(REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
+  try { fs.writeFileSync(o.register || REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
 
-  const na = boomstand();
+  const na = boomstand(o.wortel);
   const geschreven = voor && na ? [...na].filter(p => !voor.has(p)) : [];
   const nietGedraaid = rijen.filter(r => ['niet-lokaal', 'voorziening', 'overgeslagen', 'informatief', 'niet-gedraaid'].includes(r.stand));
   const dubbel = rijen.filter(r => r.stand === 'dubbel');
@@ -1232,8 +1239,8 @@ function ronde() {
      --eis-bewezen zakt hij wel: dat is de stand voor een release-oordeel, waar
      "we hebben het niet gemeten" hetzelfde gewicht hoort te hebben als "het is
      gezakt". */
-  const eisBewezen = process.argv.includes('--eis-bewezen');
-  const eisSchoon = process.argv.includes('--eis-schoon');
+  const eisBewezen = args.includes('--eis-bewezen');
+  const eisSchoon = args.includes('--eis-schoon');
   const onbewezenPoorten = nietGedraaid.length + extern.length;
   const stand = oordeelVan(gezakt, nietGedraaid.length, extern.length);
 
@@ -1262,7 +1269,7 @@ function ronde() {
     (eisSchoon ? ' (--eis-schoon: gezakt)' : '') + K.uit);
   console.log('');
 
-  try { fs.writeFileSync(REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
+  try { fs.writeFileSync(o.register || REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
 
   return eindcode(stand, vuil, { eisBewezen, eisSchoon });
 }
@@ -1303,6 +1310,6 @@ function controle() {
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
 module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
-  woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, REGISTER };
+  woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

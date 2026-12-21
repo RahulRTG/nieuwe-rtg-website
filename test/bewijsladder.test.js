@@ -804,3 +804,24 @@ test('de inrichting van een rij: op zijn regel, zonder stap niets ervoor, en de 
   assert.deepEqual(L.inrichtingMist({ opdracht: 'npm run x', werkstroom: 'd.yml', job: 'k', regel: stap('k', 2), werkmap: 'app' }, wdStromen), [NPM],
     'npm ci in de wortel zet geen node_modules in app');
 });
+
+/* hierRij: een tweeling die hier draait, draait hier (stand `dubbel`). */
+test('hierRij: draait, gedekt en dubbel draaien hier, een andere stand alleen in de vorm van een laag', () => {
+  const r = stand => ({ stand, doel: 'scripts/x.js', gat: { werkstroom: 'w.yml', regel: 4 } });
+  for (const stand of ['draait', 'gedekt', 'dubbel']) assert.equal(L.hierRij(r(stand), new Set()), true, stand);
+  for (const stand of ['niet-lokaal', 'voorziening', 'weggevallen']) assert.equal(L.hierRij(r(stand), new Set()), false, stand);
+  assert.equal(L.hierRij(r('niet-lokaal'), new Set(['w.yml:4 scripts/x.js'])), true, 'het merk van een laag');
+});
+
+/* Een Slotsuite die LAGEN niet als lijst geeft, laat de meter zakken; een
+   lege lijst zou zonder melding een leeg profiel meten. */
+test('een Slotsuite zonder lijst LAGEN laat de meting zakken', () => {
+  const id = require.resolve('../scripts/slotsuite.js');
+  const was = require.cache[id];
+  try {
+    for (const LAGEN of [{}, undefined, 'x']) {
+      require.cache[id] = { id, filename: id, loaded: true, exports: { LAGEN } };
+      assert.throws(() => L.meet(), /geen LAGEN/, JSON.stringify(LAGEN));
+    }
+  } finally { if (was) require.cache[id] = was; else delete require.cache[id]; }
+});

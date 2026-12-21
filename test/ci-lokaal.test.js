@@ -2224,13 +2224,26 @@ test('een rij die in WebKit draait, eist webkit en niet alleen de vastgelegde Ch
     '      - run: node --test test/kantoordeur.e2e.js',
     '        env:', '          RTG_TEST_MOTOR: webkit',
     '  zonder-browser:', '    runs-on: ubuntu-24.04', '    steps:',
-    '      - run: node scripts/check.js'
+    '      - run: node scripts/check.js',
+    /* Herstelronde 6: `playwright install` zonder naam zet alle drie neer, en
+       een motor buiten Chromium en WebKit vraagt een eigen voorziening. */
+    '  alles:', '    runs-on: ubuntu-24.04', '    steps:',
+    '      - run: npx playwright install --with-deps',
+    '      - run: node --test test/agenda.e2e.js',
+    '      - run: node --test test/adaptief.e2e.js',
+    '        env:', '          RTG_TEST_MOTOR: firefox',
+    '      - run: node --test test/apps-ui.e2e.js',
+    '        env:', '          RTG_TEST_MOTOR: webkit'
   ].join('\n'));
   const van = doel => rijen.find(g => g.doel === doel).voorzieningen.slice().sort();
   assert.deepEqual(van('scripts/desktop-audit.js'), ['browser'], 'een rij in Chromium vraagt alleen de vastgelegde Chromium');
   assert.deepEqual(van('test/mobile-content.e2e.js'), ['browser', 'webkit'], 'Chromium als referentie, en WebKit');
   assert.deepEqual(van('test/kantoordeur.e2e.js'), ['webkit'], 'een job die alleen WebKit neerzet');
   assert.deepEqual(van('scripts/check.js'), []);
+  assert.deepEqual(van('test/agenda.e2e.js'), ['browser'], 'playwright install zonder naam zet Chromium neer');
+  assert.deepEqual(van('test/adaptief.e2e.js'), ['browser', 'browsermotor:firefox'], 'Firefox heeft geen peiling: een eigen voorziening');
+  assert.deepEqual(van('test/apps-ui.e2e.js'), ['browser', 'webkit'], 'en WebKit ook');
+  assert.equal(lokaal.voorzieningStaat('browsermotor:firefox', { opdracht: '' }, true).er, false, 'die hier niet als aanwezig telt');
   // De echte werkstroom: beide WebKit-rijen van desktop-standard.yml.
   const echt = W.poorten().filter(g => g.werkstroom === 'desktop-standard.yml' && (g.env || {}).RTG_TEST_MOTOR === 'webkit');
   assert.equal(echt.length, 2);

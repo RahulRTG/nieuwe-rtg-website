@@ -1682,6 +1682,67 @@ test('de configuratie in HOME en /etc gaat niet mee naar een poort of naar de le
   }
 });
 
+/* WAT GIT UIT HOME LEEST, OOK ZONDER GLOBALE CONFIGURATIE (herstelronde 7).
+   GIT_CONFIG_GLOBAL=/dev/null houdt ~/.gitconfig buiten, maar de standaard
+   van core.excludesFile en core.attributesFile staat daar los van:
+   ~/.config/git/ignore en ~/.config/git/attributes. Met `lib/` in die ignore
+   (een gangbaar sjabloon) zag de lezing van de boom een ongevolgd
+   test/lib-bestand niet, en heette een werkboom schoon waarin een toets een
+   bestand laadt dat de commit niet heeft: lokaal groen, in de keten 'Cannot
+   find module'. Hetzelfde met .git/info/exclude: dat bestand is van deze
+   kloon, niet van de checkout van de keten. Alleen een .gitignore uit de
+   commit telt. */
+test('een ongevolgd bestand onder de ignore van de ontwikkelaar of van de kloon is geen schone checkout', () => {
+  const { spawnSync } = require('node:child_process');
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-negeer-'));
+  const thuis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-thuis-'));
+  const namen = ['HOME', 'XDG_CONFIG_HOME', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_COUNT', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE'];
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  try {
+    for (const n of namen) delete process.env[n];
+    process.env.HOME = thuis;
+    const git = (...a) => spawnSync('git', a, { cwd: repo, encoding: 'utf8', env: Object.assign({}, process.env,
+      { GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' }) });
+    git('init', '-q');
+    fs.mkdirSync(path.join(repo, 'test', 'lib'), { recursive: true });
+    fs.writeFileSync(path.join(repo, '.gitignore'), 'gebouwd/\n');
+    fs.writeFileSync(path.join(repo, 'test', 'a.test.js'), "require('./lib/hulp');\n");
+    git('add', '.');
+    assert.equal(git('-c', 'user.email=a@b', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'a').status, 0);
+    fs.writeFileSync(path.join(repo, 'test', 'lib', 'hulp.js'), 'module.exports = 1;\n');
+    fs.mkdirSync(path.join(thuis, '.config', 'git'), { recursive: true });
+    fs.writeFileSync(path.join(thuis, '.config', 'git', 'ignore'), 'lib/\n');
+    fs.writeFileSync(path.join(thuis, '.config', 'git', 'attributes'), '*.js -diff\n');
+    /* Eerst de opzet: met HOME zoals hij is, ziet git het bestand niet. */
+    assert.equal(git('status', '--porcelain', '--untracked-files=all').stdout, '');
+
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['test/lib/hulp.js'] });
+    assert.equal(lokaal.voorzieningStaat('schone-checkout', { opdracht: 'x', env: {} }, true, repo).er, false);
+    /* Elk kind leest de ignore en de attributen van de ontwikkelaar ook niet. */
+    const kind = require('../scripts/lib/kindomgeving').kindOmgeving({ omgeving: {} });
+    const inKind = (...a) => spawnSync('git', a, { cwd: repo, encoding: 'utf8', env: kind });
+    assert.equal(inKind('check-ignore', '-q', 'test/lib/hulp.js').status, 1, 'een kind negeert het bestand niet');
+    assert.match(inKind('check-attr', 'diff', '--', 'test/a.test.js').stdout, /: diff: unspecified$/m);
+    assert.equal(spawnSync('git', ['check-ignore', '-q', 'test/lib/hulp.js'], { cwd: repo, env: require('../scripts/lib/stempel').gitOmgeving() }).status, 1);
+
+    /* .git/info/exclude is van deze kloon, en verbergt het evenmin. */
+    fs.rmSync(path.join(thuis, '.config'), { recursive: true, force: true });
+    fs.writeFileSync(path.join(repo, '.git', 'info', 'exclude'), 'lib/\n');
+    assert.equal(git('status', '--porcelain', '--untracked-files=all').stdout, '');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['test/lib/hulp.js'] });
+
+    /* Wat de .gitignore van de commit negeert, heeft de keten ook niet: schoon. */
+    fs.rmSync(path.join(repo, 'test', 'lib', 'hulp.js'));
+    fs.mkdirSync(path.join(repo, 'gebouwd'));
+    fs.writeFileSync(path.join(repo, 'gebouwd', 'x.js'), '1;\n');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: true, bestanden: [] });
+  } finally {
+    for (const n of namen) if (was[n] === undefined) delete process.env[n]; else process.env[n] = was[n];
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(thuis, { recursive: true, force: true });
+  }
+});
+
 /* EEN PRODUCENT DIE HIER DRAAIT, OP EEN VUILE CODEBOOM. `activering:vast` stempelt
    ACTIVERING.json dan met boomVuil: true, en `wekkers:vast` weigert daarop met
    exit 1; de keten schrijft op een schone checkout en slaagt. De lezer draait

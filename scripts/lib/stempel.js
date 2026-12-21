@@ -125,8 +125,9 @@ function git(args, wortel) {
    en een register droeg boomVuil: false naast ongetrackte code.
 
    Daarom expliciete vlaggen, en een vlag wint van de configuratie: elk
-   ongetrackt bestand los (`--untracked-files=all`, ook in een nieuwe map) en
-   elke submodule (`--ignore-submodules=none`). git draait zonder de GIT_-namen
+   ongetrackt bestand los (`git ls-files --others`, ook in een nieuwe map; zie
+   hieronder waarom niet meer `git status --untracked-files=all`) en elke
+   submodule (`--ignore-submodules=none`). git draait zonder de GIT_-namen
    van de shell: GIT_CONFIG_* zet configuratie, en GIT_DIR, GIT_WORK_TREE en
    GIT_INDEX_FILE wijzen een andere boom of index aan dan de wortel; een poort
    van de lokale keten krijgt ze ook niet mee (scripts/ci-lokaal.js). En `-z`:
@@ -138,17 +139,37 @@ function git(args, wortel) {
    mee, en daarmee lazen git en elk kind ~/.gitconfig en /etc/gitconfig, met
    bijvoorbeeld core.quotepath=false. De runner heeft geen van beide. Een vaste
    lege configuratie (GIT_VAST) in plaats daarvan, hier en in elk kind van de
-   lokale keten (scripts/lib/kindomgeving.js). De configuratie van de repo zelf
-   blijft: die heeft de keten ook. */
-const GIT_VAST = Object.freeze({ GIT_CONFIG_GLOBAL: require('os').devNull, GIT_CONFIG_NOSYSTEM: '1' });
+   lokale keten (scripts/lib/kindomgeving.js).
+
+   OOK WAT GIT ZONDER CONFIGURATIE UIT HOME LEEST (herstelronde 7). De
+   standaard van core.excludesFile en core.attributesFile is
+   ~/.config/git/ignore en ~/.config/git/attributes, en die leest git ook met
+   GIT_CONFIG_GLOBAL=/dev/null. Met `lib/` in die ignore (een gangbaar
+   sjabloon) zag deze lezing een ongevolgd test/lib-bestand niet, en heette
+   een werkboom schoon waarin een toets iets laadt dat de commit niet heeft.
+   Beide staan daarom op /dev/null, op het niveau van de opdrachtregel
+   (GIT_CONFIG_COUNT), zodat ook een waarde in .git/config niet wint.
+
+   DE REPO VAN DEZE KLOON IS NIET DIE VAN DE KETEN. .git/config en
+   .git/info/exclude zijn van deze kloon; actions/checkout maakt ze vers.
+   Een ongevolgd bestand telt daarom zonder .git/info/exclude: alleen een
+   .gitignore uit de commit verbergt het (`git ls-files --others` met alleen
+   die per map), en dat heeft de keten ook. Wat .git/config verder zet, blijft
+   een gat: git heeft geen vlag die de configuratie van de repo overslaat.
+   Wat ertoe doet, zet deze lezing met een vlag vast (de vlaggen hierboven,
+   -z), en GIT_VAST zet de twee bestanden vast. */
+const GIT_VAST = Object.freeze({ GIT_CONFIG_GLOBAL: require('os').devNull, GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'core.excludesFile', GIT_CONFIG_VALUE_0: require('os').devNull,
+  GIT_CONFIG_KEY_1: 'core.attributesFile', GIT_CONFIG_VALUE_1: require('os').devNull });
 function gitOmgeving() {
   return Object.assign(Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam))), GIT_VAST);
 }
 function boomStatus(wortel) {
-  let uit;
+  let uit, los;
+  const opties = { cwd: wortel || WORTEL, encoding: 'utf8', env: gitOmgeving(), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 };
   try {
-    uit = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all', '--ignore-submodules=none'],
-      { cwd: wortel || WORTEL, encoding: 'utf8', env: gitOmgeving(), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+    uit = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=no', '--ignore-submodules=none'], opties);
+    los = execFileSync('git', ['ls-files', '-z', '--others', '--exclude-per-directory=.gitignore'], opties);
   } catch (e) { return null; }
   const delen = uit.split('\0');
   const regels = [];
@@ -159,6 +180,7 @@ function boomStatus(wortel) {
     if (/[RC]/.test(r.xy)) r.oud = delen[++i];
     regels.push(r);
   }
+  for (const pad of los.split('\0')) if (pad) regels.push({ xy: '??', pad });
   return regels;
 }
 

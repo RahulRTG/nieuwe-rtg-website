@@ -356,7 +356,15 @@ test('de producent: elke opdracht of stap die het pad in welke vorm ook noemt, k
    mutanten E1a, E1b, E4, E7, E12, E14 en E19). Haalde je er een weg, dan bleef
    alles groen, en erfde de lezer een klasse terwijl een opdracht zonder rij zijn
    bestand hier kan maken: open falen, alleenKeten een lager. Per grendel een
-   fixture, met de echte code geen klasse. */
+   fixture, met de echte code geen klasse.
+   LET OP: sinds 6c43a4c3 weigert de tweede lus van de erfregel elke opdracht
+   die niet aantoonbaar onschuldig is (cp, cd, een `uses`, een node-opdracht).
+   Die vangt deze fixtures nu zelf al, dus raken ze hun grendel niet meer (de
+   tegenkeuring van ronde 2 zag de mutanten weer overleven). Voor de omgeving,
+   de heredoc en de naam in een map raakt alleen nog een tweede keten-eigen
+   producent met een ANDERE klasse de grendel: dat staat in de toets 'de
+   gemengde herkomst' hieronder. De grendels op een `uses` en op de eigen rij
+   elders zijn sindsdien gelijkwaardig aan die lus. */
 test('de producent: de omgeving van werkstroom en job, een `uses`, de stap van de lezer en het pad in een map', () => {
   const erft = yml => deelIn({ 'w.yml': yml }).get('scripts/triage.js').klasse;
   const lees = pad => ['      - run: node scripts/triage.js --uit=' + (pad || 'lijst.json')];
@@ -380,6 +388,41 @@ test('de producent: de omgeving van werkstroom en job, een `uses`, de stap van d
   assert.equal(erft(kop.concat(job('live', null, inMap.concat(lees('uit/lijst.json'))))), 'vorige-run', 'de opzet: in een map erft hij ook');
   assert.equal(erft(kop.concat(job('live', null, inMap.concat(['      - run: cd uit && cp ../oud.json lijst.json'], lees('uit/lijst.json'))))), null, 'cd');
   assert.equal(erft(kop.concat(job('live', null, inMap.concat(['      - run: cp ../oud.json lijst.json', '        working-directory: uit'], lees('uit/lijst.json'))))), null, 'werkmap');
+});
+
+/* DE GEMENGDE HERKOMST (tegenkeuring D3 ronde 2, mutanten E1, E2, E3, E6 en
+   E21). Een tweede keten-eigen producent met een andere klasse (evidence-base,
+   geheim) schrijft hetzelfde bestand als outputcollect (vorige-run), maar
+   noemt de naam niet in zijn opdracht: via een omgevingsnaam van de stap, de
+   job of de werkstroom, in een heredoc, of met het pad in een andere
+   spelling. De tweede lus slaat zijn rij over (keten-eigen), dus alleen de
+   grendel op de naam ziet hem; zonder die grendel erfde de lezer vorige-run,
+   terwijl een gemengde herkomst niets mag erven (dicht falen). */
+test('de producent: de gemengde herkomst, ook als de tweede producent de naam alleen in zijn omgeving, een heredoc of een map noemt', () => {
+  const eerste = ['      - run: node scripts/outputcollect.js "$CI_RUN_ID" --uit=' + 'PAD', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}'];
+  const tweede = (run, env) => ['      - run: ' + run, '        env:', '          GITHUB_TOKEN: ${{ github.token }}'].concat(Object.entries(env || {}).map(([k, v]) => '          ' + k + ': ' + v));
+  const lees = pad => ['      - run: node scripts/triage.js --uit=' + pad];
+  const uit = (stappen, pad, jobEnv, wsEnv) => deelIn({ 'w.yml': (wsEnv ? ['on:', '  push:', 'env:', '  UIT: ' + pad, 'jobs:'] : kop)
+    .concat(job('live', null, eerste.map(r => r.replace('PAD', pad)).concat(stappen, lees(pad)), jobEnv ? { UIT: pad } : null)) });
+  const klassen = u => ['scripts/outputcollect.js', 'scripts/evidence-base.js', 'scripts/triage.js'].map(d => (u.get(d) || {}).klasse);
+  /* De opzet: de tweede producent noemt het bestand letterlijk, en dan erft de lezer niets. */
+  assert.deepEqual(klassen(uit(tweede('node scripts/evidence-base.js --uit=lijst.json'), 'lijst.json')), ['vorige-run', 'geheim', null]);
+  /* Zonder de tweede producent erft hij. */
+  assert.deepEqual(klassen(uit([], 'lijst.json')), ['vorige-run', undefined, 'vorige-run']);
+  const gevallen = [
+    ['de omgeving van de stap', uit(tweede('node scripts/evidence-base.js --uit="$UIT"', { UIT: 'lijst.json' }), 'lijst.json')],
+    ['de omgeving van de job', uit(tweede('node scripts/evidence-base.js --uit="$UIT"'), 'lijst.json', true)],
+    ['de omgeving van de werkstroom', uit(tweede('node scripts/evidence-base.js --uit="$UIT"'), 'lijst.json', false, true)],
+    ['een heredoc', uit(['      - run: |', "          node scripts/evidence-base.js --uit-van-invoer <<'EOF'", '          lijst.json', '          EOF',
+      '        env:', '          GITHUB_TOKEN: ${{ github.token }}'], 'lijst.json')],
+    ['het pad in een map, in een andere spelling', uit(tweede('node scripts/evidence-base.js --uit=uit/./lijst.json'), 'uit/lijst.json')]
+  ];
+  for (const [naam, u] of gevallen) {
+    const [oc, eb, tr] = klassen(u);
+    assert.equal(oc, 'vorige-run', naam + ': de eerste producent');
+    assert.equal(eb, 'geheim', naam + ': de tweede producent');
+    assert.equal(tr, null, naam + ': de lezer erft van een gemengde herkomst');
+  }
 });
 
 /* WIE HET BESTAND MAAKT ZONDER HET TE NOEMEN (tegenkeuring D3 ronde 2). Een

@@ -54,7 +54,10 @@ const MERKEN = ['Marriott', 'Hilton', 'Hyatt', 'Four Seasons', 'Ritz-Carlton', '
   'Accor', 'Sofitel', 'IHG', 'InterContinental', 'Rosewood', 'Waldorf Astoria', 'Peninsula', 'Belmond',
   'KLM', 'Transavia', 'Emirates', 'Qatar Airways', 'Lufthansa', 'Singapore Airlines', 'Air France',
   'British Airways', 'Etihad', 'Turkish Airlines', 'Delta', 'United Airlines', 'easyJet', 'Ryanair'];
-const MERK = new RegExp('\\b(?:' + MERKEN.map(m => m.replace(/[-]/g, '\\-')).join('|') + ')\\b');
+/* Alle regex-tekens escapen, niet alleen het streepje: een merknaam met een
+   punt, plus of haakje zou anders het patroon veranderen. */
+const escapeer = (t) => t.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+const MERK = new RegExp('\\b(?:' + MERKEN.map(escapeer).join('|') + ')\\b');
 
 const U_VORM = /\b(?:u|uw|wilt u|heeft u|kunt u)\b/i;
 const JE_VORM = /\b(?:je|jij|jou|jouw|jullie)\b/i;

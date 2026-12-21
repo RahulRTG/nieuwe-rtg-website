@@ -976,14 +976,9 @@ const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
   { GITHUB_SHA: 'HEAD', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
 
 /* De keten-laag draait scripts/ci-lokaal.js met deze argumenten, en de
-   bewijsladder leest zijn plan eruit (zie de laag). Zijn grens: wat de rijen
-   van dat plan samen mogen, op het ruimste profiel (elke voorziening er, niets
-   gedekt), zodat een rij die hier wel draait er altijd in past. */
-const KETENSTAP = ['scripts/ci-lokaal.js', '--eis-schoon', '--alle'];
-function ketenGrens() {
-  const ci = require('./ci-lokaal');
-  return ci.rondeGrens(ci.plan(Object.assign(ci.planOpties(KETENSTAP.slice(1)), { register: false, gedekt: new Set(), voorziening: () => ({ er: true }) })));
-}
+   bewijsladder leest zijn plan eruit (zie de laag). Zonder --alle: zie
+   ZONDER --alle bij de laag. */
+const KETENSTAP = ['scripts/ci-lokaal.js', '--eis-schoon'];
 
 /* `eist` van een laag: wat zij zelf vraagt, en daarna wat de jobs van haar
    benen met apt installeren (inrichtingVan). Leeg is geen eis. */
@@ -1083,21 +1078,21 @@ const LAGEN = [
      rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
      en op een andere node is het een ander experiment.
 
-     MET --alle (proefdraai van de Slotsuite, besluit D4). De bewijsladder telt
-     wat deze laag draait, en hij las het plan met alle: true terwijl de laag
-     zonder --alle draaide: 22 van 71 rijen draaiden, en wat alleen onder --alle
-     bestaat (de geplande werkstromen, de wachten, de herspeelde jobs van D4)
-     heette lokaal zonder dat een ronde het draaide. Nu draait de laag het hele
-     plan, en de ladder leest zijn plan uit deze stap (KETENSTAP). Dat kost uren:
-     een volle ronde duurde op de proefdraai (21 december 2026, 4 kernen)
-     ongeveer 140 minuten, en de eigenaar aanvaardde dat met D4. De grens is
-     daarom niet de 90 minuten van een andere stap maar wat de rijen van het plan
-     samen mogen (ci-lokaal.js rondeGrens), en die wordt pas bij de start van de
-     laag gerekend: het plan lezen kost bij het laden van deze module een halve
-     seconde. */
+     ZONDER --alle (besluit D4, naherstel 1). De bewijsladder telt wat deze
+     laag draait en leest zijn plan uit deze stap (KETENSTAP). Wat alleen onder
+     --alle bestaat (de geplande werkstromen, de wachten, de herspeelde jobs van
+     D4), draait hier niet en telt dus als keten (soort buiten-de-ronde). D4
+     zegt over de jobreplay: alleen in --alle, nooit in de gewone ronde, en de
+     Slotsuite IS de gewone ronde. Een eerdere stand van deze tak (ce013b9a)
+     draaide hier --alle, met een grens van wat de rijen samen mogen (86 uur,
+     ci-lokaal.js rondeGrens) en op de proefdraai ongeveer 140 minuten per
+     ronde, en schreef dat ten onrechte aan D4 toe. Dat is lezing A en een
+     besluit voor de eigenaar: met --alle hier is alleenKeten 22, zonder 41
+     (bewijsladder.js grens). Tot hij beslist, geldt de veilige stand: zonder
+     --alle, en met de grens van elke andere stap. */
   { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
     eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout'], stappen: [
-      ['de poorten van de keten', [NODE, KETENSTAP, undefined, undefined, ketenGrens]]
+      ['de poorten van de keten', [NODE, KETENSTAP]]
     ] },
   /* A11Y_STRICT=1, en dat is hier geen detail. scripts/a11y.js slaat zichzelf
      over met exitcode 0 als er geen browser staat -- terecht, want op een kale

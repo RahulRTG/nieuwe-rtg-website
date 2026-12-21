@@ -604,6 +604,22 @@ zijn eigen job schrijft (soort `producent`), en die suite draait hier niet
 voor hem. Sindsdien is het 22, zonder INVOER 22, zonder de erfregel 23 en
 zonder beide 23: ook met beide lezingen staat `alleenKeten` boven het doel
 van 21.
+
+**Een derde lezing: de keten-laag met `--alle`** (naherstel 1). De ladder telt
+een rij als lokaal als de keten-laag van de Slotsuite hem draait, en die laag
+draaide in een eerdere stand van deze tak `scripts/ci-lokaal.js --eis-schoon
+--alle`, met een grens van wat de rijen samen mogen (86 uur; op de proefdraai
+ongeveer 140 minuten per ronde erbij). Dat werd aan D4 toegeschreven, maar D4
+zegt over de jobreplay: alleen in `--alle`, nooit in de gewone ronde, en de
+Slotsuite is de gewone ronde. Het was dus een keuze van deze tak, met het
+laagste getal, en geen besluit van de eigenaar. Nu draait de laag zonder
+`--alle` en met de grens van elke andere stap; wat alleen onder `--alle`
+bestaat (de geplande werkstromen en de herspeelde jobs), telt als keten (soort
+`buiten-de-ronde`). Wat het kost, gemeten met `meet({ lagen })`: met `--alle`
+in de keten-laag is `alleenKeten` 22 (`ketenEigen` 10), zonder 41 (10), en
+`deelsLokaal` 33 tegen 24. Met de erfregel en INVOER erbij: 41, zonder INVOER
+41, zonder de erfregel 42 en zonder beide 42. Welke lijn het wordt, is een
+besluit voor de eigenaar; tot dan geldt de veilige stand.
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
 checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
 als lokaliseerbaar. De stand en de

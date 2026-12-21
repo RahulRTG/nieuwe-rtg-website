@@ -851,9 +851,12 @@ function meet(opties) {
       'in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt de rest, ' +
       'wat hier kan draaien maar het nog niet doet. De erfregel (triage) en de grond INVOER (native-release attest en verify) zijn lezingen ' +
       'van deze tak en geen besluit van de eigenaar; INVOER geldt alleen met de grendel van de erfregel, en de echte release-native.yml ' +
-      'haalt die niet, dus telt native-release in alleenKeten. Gemeten met mutanten op 21 december 2026: alleenKeten is 22, zonder INVOER 22, ' +
-      'zonder de erfregel 23 en zonder beide 23, alle vier boven het doel van 21 (voor die grendel: 20, 21, 21 en 22; met de grendel, ' +
-      'voor de meetronde het journaal van zijn eigen job las en daarom in de keten bleef: 21, 21, 22 en 22). Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
+      'haalt die niet, dus telt native-release in alleenKeten. Gemeten met mutanten op 21 december 2026, met de keten-laag zonder --alle: ' +
+      'alleenKeten is 41, zonder INVOER 41, zonder de erfregel 42 en zonder beide 42, alle vier boven het doel van 21 (met --alle in de ' +
+      'keten-laag: 22, 22, 23 en 23). De keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle (eigenaarsbesluit D4: de ' +
+      'jobreplay alleen in --alle, nooit in de gewone ronde), dus wat alleen onder --alle draait, telt hier als keten (soort `buiten-de-ronde`). ' +
+      'Met --alle in die laag (lezing A, een eerdere stand van deze tak: een grens van 86 uur en op de proefdraai ongeveer 140 minuten per ronde ' +
+      'erbij) is alleenKeten 22 en ketenEigen 10, zonder 41 en 10. Dat is een besluit voor de eigenaar en geen stand van deze tak. Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
       'bewijs goed is. Waarom een rij hier niet draait, staat in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle). Een mechanisme dat de ' +

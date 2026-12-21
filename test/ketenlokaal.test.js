@@ -407,23 +407,21 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
     'de grens van de job image, gelezen en niet overgetypt');
   /* null: een been met een haak (herstelronde 5) heeft een plek na de grens,
      en JSON maakt van het gat ervoor null. */
-  assert.deepEqual(lagenVanEenProces().filter(l => !['kwalificatie', 'keten'].includes(l.id)).flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
+  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
     'geen andere stap krijgt een eigen grens');
-  /* Behalve de keten-laag (proefdraai van de Slotsuite): met --alle duurt een
-     volle ronde langer dan 90 minuten (ongeveer 140 op de proefdraai), en zijn
-     grens is wat de rijen van zijn plan samen mogen, gerekend bij de start. In
-     dit proces, want een functie overleeft JSON niet. */
+  /* Ook de keten-laag niet (naherstel 1). Met --alle kreeg hij de grens van wat
+     de rijen van het hele plan samen mogen: 86 uur, waar de stap eerst de 90
+     minuten van elke andere stap had. Dat is lezing A en een besluit voor de
+     eigenaar; rondeGrens rekent nog wat die lezing zou vragen. In dit proces,
+     want een functie overleeft JSON niet. */
   const lokaal = require('../scripts/ci-lokaal');
   const keten = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten');
-  assert.equal(keten.stappen.length, 1);
-  const grens = keten.stappen[0][1][4];
-  assert.equal(typeof grens, 'function', 'de keten-laag rekent zijn grens bij de start');
-  const rijen = lokaal.plan(Object.assign(lokaal.planOpties(keten.stappen[0][1][1].slice(1)), { register: false, gedekt: new Set(), voorziening: () => ({ er: true }) }));
-  assert.equal(grens(), lokaal.rondeGrens(rijen));
+  assert.deepEqual(keten.stappen.map(s => s[1][4]), [undefined], 'de keten-laag heeft de grens van elke andere stap');
+  const rijen = lokaal.plan(Object.assign(lokaal.planOpties(['--eis-schoon', '--alle']), { register: false, gedekt: new Set(), voorziening: () => ({ er: true }) }));
   const draait = rijen.filter(r => r.stand === 'draait');
   const jobs = new Map(draait.filter(r => r.reeks).map(r => [r.reeks, r.replayModel.timeoutMs]));
   assert.ok(jobs.size, 'het hele plan, met de herspeelde jobs');
-  assert.equal(grens(), draait.filter(r => !r.reeks).length * 90 * 60000 + [...jobs.values()].reduce((a, b) => a + b, 0) + draait.length * 30000,
+  assert.equal(lokaal.rondeGrens(rijen), draait.filter(r => !r.reeks).length * 90 * 60000 + [...jobs.values()].reduce((a, b) => a + b, 0) + draait.length * 30000,
     'elke rij 90 minuten, elke herspeelde job de grens van zijn job, en 30 s peiling per rij');
 });
 
@@ -532,8 +530,9 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
 });
 
 /* WAT DE KETEN-LAAG ZELF DRAAIT, EIST HIJ (herstelronde 6). De laag draait
-   scripts/ci-lokaal.js met --alle (proefdraai van de Slotsuite, besluit D4),
-   en een rij zonder zijn voorziening blijft daar NIET GEDRAAID met exit 0
+   scripts/ci-lokaal.js zonder --alle (besluit D4: de jobreplay nooit in de
+   gewone ronde, naherstel 1), en een rij zonder zijn voorziening blijft daar
+   NIET GEDRAAID met exit 0
    (ONBEWEZEN). De bewijsladder telt zo'n rij als lokaal, want het
    referentieprofiel heeft de voorziening. Dus eist de laag precies de
    voorzieningen van de rijen die hij zelf draait, afgeleid uit het plan met
@@ -549,13 +548,13 @@ test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zel
   const lagen = require('../scripts/slotsuite').LAGEN;
   const keten = lagen.find(l => l.id === 'keten');
   const profiel = new Set(lagen.filter(l => l.hard).flatMap(l => l.eist || []));
-  assert.deepEqual(keten.stappen.map(s => s[1][1]), [['scripts/ci-lokaal.js', '--eis-schoon', '--alle']]);
+  assert.deepEqual(keten.stappen.map(s => s[1][1]), [['scripts/ci-lokaal.js', '--eis-schoon']]);
   const rijen = lokaal.plan(Object.assign(lokaal.planOpties(keten.stappen[0][1][1].slice(1)),
     { register: false, gedekt: lokaal.gewoneRonde(lagen), voorziening: n => ({ er: profiel.has(n), hoe: n + ' ontbreekt' }) }));
   const zelf = rijen.filter(r => r.stand === 'draait' && !r.reeks);
   const jobs = rijen.filter(r => r.stand === 'draait' && r.reeks);
   assert.ok(zelf.some(r => (r.gat.voorzieningen || []).includes('schone-checkout')), 'de deltapoort draait in de keten-laag');
-  assert.ok(jobs.length, 'de herspeelde jobs van D4 draaien in de keten-laag');
+  assert.deepEqual(jobs.map(r => r.reeks), [], 'geen herspeelde job van D4 in de gewone ronde');
   // Met de node die setup-node voor de rij zet (lokaal.eisenVan, herstelronde 6).
   const gevraagd = [...new Set(zelf.flatMap(r => lokaal.eisenVan(r.gat)).concat(jobs.flatMap(r => r.replayModel.voorzieningen)))].sort();
   assert.deepEqual([...keten.eist].sort(), gevraagd);
@@ -2129,8 +2128,13 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   const ladder = require('../scripts/bewijsladder');
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const profiel = new Set(ladder.referentieprofiel(LAGEN));
-  const rijen = ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(LAGEN),
-    voorziening: n => profiel.has(n) ? { er: true } : { er: false, hoe: n + ' buiten het profiel' } });
+  /* Het plan van de keten-laag (naherstel 1: zonder --alle). Wat alleen in het
+     hele plan staat, is daar niet-lokaal (buiten-de-ronde), met de rijen en de
+     weggevallen tweelingen van het hele plan. */
+  const rijen = ladder.ketenPlan(LAGEN, [...profiel]);
+  assert.deepEqual(ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(LAGEN),
+    voorziening: n => profiel.has(n) ? { er: true } : { er: false, hoe: n + ' buiten het profiel' } }).map(r => r.sleutel + ' ' + r.gat.regel),
+  rijen.map(r => r.sleutel + ' ' + r.gat.regel), 'de rijen van het hele plan');
   const merk = new Set(LAGEN.flatMap(l => (l.stappen || []).filter(s => s[2]).map(s => s[2].keten)
     .map(k => k.werkstroom + ':' + k.regel + ' ' + k.doel)));
   /* En de rijen die de lange route van de kwalificatie in dezelfde vorm speelt
@@ -2214,9 +2218,11 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     zet(r.doel, plek + ' ' + r.gat.opdracht);
   }
   /* live-monitor.yml viel weg in herstelronde 8: zijn enige rij (de triage)
-     leest wat de sonde in zijn job eerst schrijft en draait hier niet meer. */
+     leest wat de sonde in zijn job eerst schrijft en draait hier niet meer.
+     pages.yml en wacht.yml draaien sinds naherstel 1 alleen onder --alle, en
+     dus niet in de keten-laag (buiten-de-ronde). */
   assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
-    ['ci.yml', 'pages.yml', 'wacht.yml']);
+    ['ci.yml']);
   /* En een rij die hier draait (ook in een replay of als tweeling, of in de
      vorm van een laag) terwijl wat hij laadt een waarde van de runner leest
      (herstelronde 6, scripts/lib/runnersluiting.js): per regel een keer. Een

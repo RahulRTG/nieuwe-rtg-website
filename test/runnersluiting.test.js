@@ -148,7 +148,13 @@ test('de sluiting volgt de kinderen van een starter, uit dezelfde bron als de st
 
   const sab = W.poorten().find(g => g.werkstroom === 'ronde.yml' && g.opdracht === 'node scripts/sabotage.js');
   assert.ok(sab.runnerSluiting.some(l => l.bestand === 'scripts/plan.js' && l.naam === 'GITHUB_ACTIONS'), JSON.stringify(sab.runnerSluiting));
-  const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/sabotage.js');
+  /* De rij van sabotage staat in de ronde van ronde.yml, en die draait alleen
+     onder --alle. De keten-laag van de Slotsuite draait zonder (naherstel 1),
+     dus de afleiding is hier te zien met een keten-laag met --alle (lezing A). */
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const metAlle = LAGEN.map(l => l.id !== 'keten' ? l
+    : Object.assign({}, l, { stappen: l.stappen.map(x => [x[0], [x[1][0], ['scripts/ci-lokaal.js', '--eis-schoon', '--alle']].concat(x[1].slice(2))]) }));
+  const m = require('../scripts/bewijsladder').meet({ lagen: metAlle }).sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/sabotage.js');
   assert.ok((m.lokaalNiet || []).some(r => r.rij === 'ronde.yml:' + sab.regel && r.soortReden === 'runnersluiting'), JSON.stringify(m.lokaalNiet));
 });
 

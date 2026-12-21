@@ -1882,3 +1882,97 @@ runtime-rechten, publieke prijsclaims, contracten of groene bewijsstatussen
 gewijzigd. Berekenings- en afrekenregels staan in §9.3; concrete partneracceptatie,
 fiscale dossierbeoordeling en providerbewijs blijven vereist. Exacte capaciteit
 en Lite-inclusies blijven open tot vaststelling en aantoonbare uitvoering.
+
+## 10. Voorstel prijslijn van 21 december 2026 — NIET VASTGESTELD
+
+**Status: voorstel ter goedkeuring van de eigenaar.** Er verandert nog niets in de
+code, op de site of op een factuur. Na goedkeuring volgt een aparte PR die §1,
+§7.3, `server/kern/pasladder.js`, `server/kern/commercie/tegoed/inhoud.js`, de
+passpagina's en de tests in één keer gelijkzet.
+
+### 10.1 Aanleiding
+
+Op 21 december 2026 bleken drie bronnen elkaar tegen te spreken: §7.3 en de app
+rekenden met € 250 / € 400 / vanaf € 6.500 / € 20.000, de publieke site toonde
+€ 65 / € 150 / vanaf € 3.500 / € 14.000, en §1 hierboven noemt de sitebedragen
+maar "ex btw". De eigenaar koos die dag: **de site is leidend**, met daarbij een
+**vrijwillige bijdrage van € 10 voor de lokale foundation** en **AI-credits voor
+extern AI-gebruik: inbegrepen per pas, en bij te kopen**.
+
+### 10.2 De passen
+
+| Pas | Per maand, jaarcontract | Btw-basis | Na 30% RTFoundation (ex btw) | Wijzigt t.o.v. de app |
+|---|---:|---|---:|---|
+| RTG Community | € 0 | — | € 0 | geen |
+| RTG Pass | € 65 | incl. 21% (€ 53,72 ex) | € 37,60 | € 250 → € 65 |
+| RTG Business Lite | € 150 | excl. | € 105,00 | € 400 → € 150 |
+| RTG Business Pass | vanaf € 3.500 | excl. | vanaf € 2.450,00 | bodem € 5.000 → € 3.500, aanbod vanaf € 6.500 → € 3.500 |
+| RTG Lifestyle Pass | € 14.000 | incl. 21% (€ 11.570,25 ex) | € 8.099,17 | € 20.000 → € 14.000 (bodem idem) |
+
+De 30%-afdracht (20% lokaal, 10% stichting) blijft zoals in §1. Jaar vooruit
+betalen geeft een halve maand korting, zoals de site al zegt (§7.3-regel). §1
+krijgt bij vaststelling de juiste btw-basis per pas in plaats van "alle bedragen
+ex btw".
+
+### 10.3 De vrijwillige € 10 voor de lokale foundation
+
+- **Vrijwillig en los van de pas.** Het lid zet hem zelf aan en uit; de pasprijs
+  verandert niet en toegang hangt er nooit van af.
+- **Het is een gift, geen dienst, en draagt dus geen btw.** "€ 10 inclusief btw"
+  bestaat daarom niet: het lid geeft € 10. Hij loopt via het giftbesluit in
+  `GIFT.md` (besluit 1: de wallet van de RTFoundation), **geoormerkt op lokaal**.
+  Een oormerk is een verplichting: het portaal moet kunnen tonen waar het landde.
+- **Wat er aankomt is minder dan € 10.** De transactiekosten gaan van de
+  ontvanger af (`GIFT.md`: € 25 komt binnen als € 24,65). Het scherm zegt dat,
+  en zegt nergens "100% gaat naar de buurt".
+- **Maandelijks is fiscaal geen periodieke gift** zonder een vastgelegde
+  overeenkomst van ten minste vijf jaar (`GIFT.md` besluit 2). Het scherm belooft
+  dus geen aftrek.
+- Hij komt bovenop de 30%-afdracht en vervangt die niet.
+
+### 10.4 AI-credits voor extern AI-gebruik
+
+Lokale AI (RTG Kompas, de eigen server) blijft onbeperkt binnen de pas: die kost
+capaciteit en geen geld. Credits gelden alleen voor **externe** modellen (Loes,
+Claude, OpenAI, Gemini). Een lid ziet nooit tokens of modelnamen, alleen
+"AI-tegoed deze maand: 72% gebruikt" (§5.1).
+
+**Eenheid:** 1 credit = 1 eurocent inkoopwaarde. Daarmee is elk getal hieronder
+terug te rekenen, en verandert alleen het aantal credits per aanroep als een model
+duurder of goedkoper wordt.
+
+| Pas | Inbegrepen per maand | = inkoopwaarde | Huidig AI-budget (`ai-budget-beleid.js`) |
+|---|---:|---:|---:|
+| RTG Community | 0 | € 0 | € 0,50 per dag |
+| RTG Pass | 500 credits | € 5 | € 15 |
+| RTG Business Lite | 1.500 credits | € 15 | — (valt nu onder gratis) |
+| RTG Business Pass | 25.000 credits, daarboven contractueel | € 250 | € 5.000 |
+| RTG Lifestyle Pass | 50.000 credits | € 500 | € 5.000 |
+
+Waarom lager dan het huidige budget: bij € 65 houdt RTG na de afdracht € 37,60
+over; € 15 extern AI zou daar 40% van opeten. Bij Lifestyle zou € 5.000 ruim een
+derde van de pasprijs zijn. Het huidige budget was een veiligheidsplafond, geen
+productbelofte.
+
+**Bijkopen** gaat met de bestaande rekenregel (`bundelprijs.js`): inkoop + 25%
+veiligheidsmarge + 40% platformmarge, naar boven afgerond.
+
+| Bundel | Credits | Inkoop | Verkoop excl. btw | Consument incl. btw |
+|---|---:|---:|---:|---:|
+| AI Extra S | 1.000 | € 10 | € 18 | € 21,78 |
+| AI Extra M | 5.000 | € 50 | € 90 | € 108,90 |
+| AI Extra L | 25.000 | € 250 | € 440 | € 532,40 |
+| AI Enterprise | contract | — | contract | — |
+
+Bij het plafond gelden de drie standen van §5.1 (stoppen, vraag mij eerst,
+automatisch aanvullen met maandmaximum). Voor consumenten staat "vraag mij eerst"
+standaard aan; automatisch aanvullen nooit zonder zelfgekozen maandmaximum.
+
+### 10.5 Wat de eigenaar nog moet zeggen
+
+1. Akkoord met de passen in 10.2, inclusief de btw-basis per pas.
+2. Akkoord met de inbegrepen credits en bundelprijzen in 10.4, of andere bedragen.
+3. Of de € 10 vast is of dat het lid het bedrag zelf kiest (minimaal € 10).
+4. Wat er gebeurt met lopende afspraken tegen de oude bedragen (voorstel: die
+   blijven gelden tot hun einddatum; §7.3 zegt al dat bestaande ondertekende
+   afspraken leidend blijven).

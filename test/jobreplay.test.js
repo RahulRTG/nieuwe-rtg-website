@@ -778,9 +778,14 @@ test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid'
     assert.deepEqual(speeld, ['f.yml#j'], 'een keer per job');
     assert.deepEqual([r.gedraaid, r.gezakt], [3, 1]);
     assert.deepEqual(Object.values(boek.poorten).map(p => p.uitslag), ['staat', 'staat', 'gezakt']);
+    /* Geannuleerd is gezakt (naherstel 1): een job die zijn timeout-minutes
+       haalt, is in de keten niet groen, en hier dus ook niet. De rijen zelf
+       liepen niet, en heten NIET GEDRAAID. */
     r = ronde(uitkomst('success', 'success', 'skipped', 'cancelled'), { poorten: {} });
-    assert.deepEqual([r.gedraaid, r.gezakt], [1, 0]);
+    assert.deepEqual([r.gedraaid, r.gezakt], [1, 1], 'een geannuleerde job telt als gezakt');
     assert.deepEqual(r.kopie.map(x => x.stand), ['draait', 'niet-gedraaid', 'niet-gedraaid'], 'overgeslagen en geannuleerd zijn nooit staat');
+    r = ronde(m => Object.assign(uitkomst('success', 'success', 'success')(m), { conclusie: 'cancelled' }), { poorten: {} });
+    assert.deepEqual([r.gedraaid, r.gezakt], [2, 1], 'een replay met de conclusie cancelled telt als gezakt, ook als de stappen het niet zeggen');
     r = ronde(uitkomst('failure', 'skipped', 'skipped', 'skipped'), { poorten: {} });
     assert.deepEqual([r.gedraaid, r.gezakt], [0, 1], 'npm ci zakt zonder poort, en telt');
     assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
@@ -789,6 +794,39 @@ test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid'
     r = ronde(() => { throw new Error('kapot'); }, { poorten: {} });
     assert.deepEqual([r.gedraaid, r.gezakt], [0, 1]);
     assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* DE KETEN-LAAG OP DE TIJDSLIMIET VAN EEN JOB (naherstel 1, tegenkeuring). Een
+   herspeelde job die zijn timeout-minutes haalt, gaf in ronde() 'niet
+   gedraaid: 18' en ONBEWEZEN, en met --eis-schoon toch exit 0: de laag stond
+   dan, terwijl de rijen die de ladder lokaal telt niet liepen. Nu zakt een
+   geannuleerde job, en met --eis-schoon zakt ook een ronde waarin een rij uit
+   het plan niet liep (hier: een stap die in de uitslag ontbreekt). */
+test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een geplande rij die niet liep', t => {
+  const tekst = jobTekst(['      - run: npm ci', '      - run: node scripts/check.js', '      - run: node scripts/check.js --twee']);
+  const map = fixtureMap(tekst);
+  t.mock.method(console, 'log', () => {});
+  try {
+    const regels = W.ontleed(tekst).jobs.j.steps.map(s => s.__regel);
+    const codes = {};
+    const geval = {
+      geannuleerd: m => ({ reeks: m.reeks, map: '/nergens', conclusie: 'cancelled', stappen: regels.map(regel =>
+        ({ regel, outcome: 'cancelled', ms: 0, soort: 'run', melding: 'de tijdslimiet van de job is op' })) }),
+      ontbreekt: m => ({ reeks: m.reeks, map: '/nergens', conclusie: 'success', stappen: regels.slice(0, -1).map(regel =>
+        ({ regel, outcome: 'success', ms: 1, soort: 'run' })) }),
+      goed: m => ({ reeks: m.reeks, map: '/nergens', conclusie: 'success', stappen: regels.map(regel => ({ regel, outcome: 'success', ms: 1, soort: 'run' })) })
+    };
+    for (const [naam, speel] of Object.entries(geval)) for (const vlaggen of [[], ['--eis-schoon', '--alle']]) {
+      const rijen = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
+      assert.deepEqual(rijen.map(r => r.stand), ['draait', 'draait']);
+      t.mock.method(JR, 'speel', speel);
+      try {
+        codes[naam + (vlaggen.length ? ' schoon' : '')] = lokaal.ronde({ argv: [process.execPath, 'scripts/ci-lokaal.js'].concat(vlaggen),
+          rijen, extern: [], register: path.join(map, 'nep.cilokaal'), log: () => {}, draai: () => { throw new Error('nooit los'); } });
+      } finally { JR.speel.mock.restore(); }
+    }
+    assert.deepEqual(codes, { geannuleerd: 1, 'geannuleerd schoon': 1, ontbreekt: 0, 'ontbreekt schoon': 1, goed: 0, 'goed schoon': 0 });
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 

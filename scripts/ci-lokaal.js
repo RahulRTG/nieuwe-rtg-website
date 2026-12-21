@@ -509,10 +509,15 @@ function oordeelVan(gezakt, nietGedraaid, alleenInDeKeten) {
    de machine alles had. De Slotsuite eist schone-checkout voor haar keten-laag
    en de bewijsladder telt zo'n poort als lokaal; met --eis-schoon zakt de laag
    dan, en draait hij niet stil om een premisse die de ronde zelf brak. */
-function eindcode(stand, vuil, vlag) {
+/* EEN RIJ UIT HET PLAN DIE NIET LIEP (naherstel 1). `nietGelopen` telt de rijen
+   die bij de start `draait` waren en NIET GEDRAAID eindigden (een stap van een
+   replay die niet liep). De bewijsladder telt ze als lokaal, dus met
+   --eis-schoon laten ze de laag zakken, net als een boom die de ronde zelf
+   vuil maakte. */
+function eindcode(stand, vuil, vlag, nietGelopen) {
   if (stand === 'GEZAKT') return 1;
   if (stand === 'ONBEWEZEN' && vlag.eisBewezen) return 1;
-  if (vuil > 0 && vlag.eisSchoon) return 1;
+  if ((vuil > 0 || nietGelopen > 0) && vlag.eisSchoon) return 1;
   return 0;
 }
 
@@ -1243,10 +1248,16 @@ function herspeeld(rij, rijen, replays, o) {
     replays.set(rij.reeks, uitslag);
     const poortRegels = new Set(rijen.filter(x => x.reeks === rij.reeks).map(x => x.gat.regel));
     const zonderPoort = uitslag.stappen.filter(s => s.outcome === 'failure' && !poortRegels.has(s.regel));
-    if (uitslag.fout || zonderPoort.length) {
-      gezakt += (uitslag.fout ? 1 : 0) + zonderPoort.length;
+    /* GEANNULEERD IS GEZAKT (naherstel 1, tegenkeuring). Een job die zijn
+       timeout-minutes haalt, eindigt in de keten als cancelled, en dat is geen
+       groen. Hier werden zijn rijen NIET GEDRAAID en de ronde ONBEWEZEN, met
+       exit 0: de keten-laag stond dan terwijl geen rij liep. */
+    const geannuleerd = uitslag.conclusie === 'cancelled' || uitslag.stappen.some(s => s.outcome === 'cancelled');
+    if (uitslag.fout || zonderPoort.length || geannuleerd) {
+      gezakt += (uitslag.fout ? 1 : 0) + zonderPoort.length + (geannuleerd && !uitslag.fout ? 1 : 0);
       log('  ' + rij.reeks.padEnd(26) + K.rood + 'GEZAKT' + K.uit + K.dim + '  ' + (uitslag.fout ||
-        zonderPoort.map(s => (s.naam || s.soort) + ' (' + (s.melding || s.outcome) + ')').join('; ')) + K.uit);
+        zonderPoort.map(s => (s.naam || s.soort) + ' (' + (s.melding || s.outcome) + ')')
+          .concat(geannuleerd ? ['geannuleerd (' + ((uitslag.stappen.find(s => s.outcome === 'cancelled') || {}).melding || 'cancelled') + ')'] : []).join('; ')) + K.uit);
     }
     if (uitslag.map) log(K.dim + '    logs en artefacten: ' + uitslag.map + K.uit);
   }
@@ -1302,6 +1313,7 @@ function ronde(opties) {
   }
 
   const voor = boomstand(o.wortel);
+  const gepland = new Set(rijen.filter(r => r.stand === 'draait'));
   const boek = register(o.register);
   boek.poorten = boek.poorten || {};
   const { gezakt, gedraaid, vuil } = voerUit(rijen, { boek, wortel: o.wortel, draai: o.draai, log: o.log });
@@ -1387,11 +1399,14 @@ function ronde(opties) {
       K.dim + ' (de keten haalt hem vers op)' + K.uit : K.geel + 'bestaat hier niet' + K.uit));
   if (vuil) console.log('  vuil geworden : ' + (eisSchoon ? K.rood : K.geel) + vuil + ' poort(en) draaiden niet omdat deze ronde zelf de boom vuil maakte' +
     (eisSchoon ? ' (--eis-schoon: gezakt)' : '') + K.uit);
+  const nietGelopen = rijen.filter(r => gepland.has(r) && r.stand === 'niet-gedraaid').length;
+  if (nietGelopen) console.log('  niet gelopen  : ' + (eisSchoon ? K.rood : K.geel) + nietGelopen + ' poort(en) uit het plan liepen niet' +
+    (eisSchoon ? ' (--eis-schoon: gezakt)' : '') + K.uit);
   console.log('');
 
   try { fs.writeFileSync(o.register || REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
 
-  return eindcode(stand, vuil, { eisBewezen, eisSchoon });
+  return eindcode(stand, vuil, { eisBewezen, eisSchoon }, nietGelopen);
 }
 
 /* ==========================================================================

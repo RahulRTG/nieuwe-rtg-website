@@ -1717,6 +1717,9 @@ test('de exitcode: --eis-schoon laat een ronde zakken die zelf de boom vuil maak
   assert.equal(eindcode('BEWEZEN', 0, { eisSchoon: true }), 0);
   assert.equal(eindcode('ONBEWEZEN', 0, { eisBewezen: true }), 1);
   assert.equal(eindcode('GEZAKT', 0, {}), 1);
+  /* Een rij uit het plan die niet liep (naherstel 1): met --eis-schoon gezakt. */
+  assert.equal(eindcode('ONBEWEZEN', 0, { eisSchoon: true }, 1), 1);
+  assert.equal(eindcode('ONBEWEZEN', 0, {}, 1), 0, 'zonder de vlag blijft het voor een ontwikkelaar ONBEWEZEN');
 });
 
 /* DE DRAAD TUSSEN DE VLAG EN DE EXITCODE (herstelronde 7). De laag van de

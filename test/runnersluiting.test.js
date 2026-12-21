@@ -170,19 +170,25 @@ test('de sluiting volgt een kind dat een bestand letterlijk start, in elke vorm'
       "cp.spawn(process.execPath, [path.join(boom, 'scripts/e.js'), '--json']);",
       "cp.execSync(`node ${ROOT}/scripts/f.js`);",
       "cp.spawnSync(process.execPath, ['-e', \"require('./scripts/g.js')\"]);",
-      "cp.spawnSync(process.execPath, ['scripts/bestaat-niet.js']);"].join('\n') + '\n',
+      "cp.spawnSync(process.execPath, ['scripts/bestaat-niet.js']);",
+      /* Een .cjs-kind, en een starter met een aanroep voor het pad: de haakjes
+         daarvan sluiten de argumenten niet (tegenkeuring D3 ronde 2, RS3 en RS5). */
+      "cp.spawnSync(process.execPath, ['scripts/h.cjs']);",
+      "cp.spawnSync(knoop(), ['scripts/i.js']);"].join('\n') + '\n',
     'scripts/a.js': 'const x = process.env.GITHUB_SHA;\n',
     'scripts/b.js': 'const x = process.env.GITHUB_REF;\n',
     'scripts/c.js': 'const x = process.env.RUNNER_OS;\n',
     'scripts/lib/d.js': 'const x = process.env.RUNNER_TEMP;\n',
     'scripts/e.js': 'const x = process.env.GITHUB_RUN_ID;\n',
     'scripts/f.js': 'const x = process.env.GITHUB_ACTIONS;\n',
-    'scripts/g.js': 'const x = process.env.CI;\n'
+    'scripts/g.js': 'const x = process.env.CI;\n',
+    'scripts/h.cjs': 'const x = process.env.GITHUB_WORKFLOW;\n',
+    'scripts/i.js': 'const x = process.env.RUNNER_ARCH;\n'
   });
   const gat = { opdracht: 'node scripts/lib/starter.js', opgelost: 'node scripts/lib/starter.js', basis: '' };
   assert.deepEqual(RS.vanGat(gat, new Set(), { wortel: w }).open.map(l => l.bestand + ' ' + l.naam).sort(), [
     'scripts/a.js GITHUB_SHA', 'scripts/b.js GITHUB_REF', 'scripts/c.js RUNNER_OS', 'scripts/e.js GITHUB_RUN_ID',
-    'scripts/f.js GITHUB_ACTIONS', 'scripts/g.js CI', 'scripts/lib/d.js RUNNER_TEMP']);
+    'scripts/f.js GITHUB_ACTIONS', 'scripts/g.js CI', 'scripts/h.cjs GITHUB_WORKFLOW', 'scripts/i.js RUNNER_ARCH', 'scripts/lib/d.js RUNNER_TEMP']);
 });
 
 test('de echte boom: de bekende letterlijke kinderen, en de stappen van de meetronde', () => {

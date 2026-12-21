@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-21T15:28:15.562Z",
-    "commit": "867b28903",
+    "op": "2026-12-21T15:40:58.763Z",
+    "commit": "967ae71fd",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.23.5"
   },
@@ -26182,6 +26182,13 @@
       "operator": "browser-export-weg#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "werkcommand-productie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "werkcommandbalk.e2e.js": {
       "soort": "puur",

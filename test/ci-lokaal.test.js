@@ -3166,13 +3166,22 @@ test('een relatief pad uit de omgeving van een stap is ook zijn product, vanaf z
   const vorm = (waarde, extra) => fixtureMap({ 'journaal.yml': ['on:', '  push:', 'jobs:', '  j:', '    steps:',
     '      - run: node scripts/ci-keten.js', '        env:', '          RTG_ROUTELOG: ' + waarde].concat(extra || [],
     ['      - run: node scripts/check.js --lees=journaal.log', '      - run: node scripts/check.js --lees=sub/journaal.log',
-      '      - run: node scripts/check.js --lees=ander.log']) });
+      '      - run: node scripts/check.js --lees=ander.log', '      - run: node scripts/check.js --lees=uit/journaal',
+      '      - run: node scripts/check.js --lees=journaal']) });
   const plan = map => { try { return lokaal.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) }); }
     finally { fs.rmSync(map, { recursive: true, force: true }); } };
   const stand = (rijen, o) => { const r = rijen.find(x => x.gat.opdracht === o); return [r.stand, (r.oordeel && r.oordeel.soortReden) || null]; };
   for (const waarde of ['journaal.log', './journaal.log', '${{ github.workspace }}/journaal.log']) {
     const rijen = plan(vorm(waarde));
     assert.deepEqual(stand(rijen, 'node scripts/check.js --lees=journaal.log'), ['niet-lokaal', 'producent'], waarde);
+    assert.deepEqual(stand(rijen, 'node scripts/check.js --lees=ander.log'), ['draait', null], waarde + ': een ander pad');
+  }
+  /* Een pad zonder extensie, met een / (tegenkeuring aanval 3, code, mutant
+     N-WS4): zonder de tak voor de / las de lezer hier wat de stap in de keten
+     schrijft, en telde hij lokaal. */
+  for (const [waarde, lees] of [['uit/journaal', 'uit/journaal'], ['./journaal', 'journaal']]) {
+    const rijen = plan(vorm(waarde));
+    assert.deepEqual(stand(rijen, 'node scripts/check.js --lees=' + lees), ['niet-lokaal', 'producent'], waarde);
     assert.deepEqual(stand(rijen, 'node scripts/check.js --lees=ander.log'), ['draait', null], waarde + ': een ander pad');
   }
   /* Vanaf de werkmap van de stap. */

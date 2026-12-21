@@ -37,15 +37,21 @@ test('offline akkoord, oude offerte op tweede apparaat en onbekende leverancieru
         const later = page.locator('.poort-waas:not([hidden]) [data-sluit]'); if (await later.isVisible()) await later.click();
         await page.locator('[data-ksec="reiscontracten"]').click();
       }
-      /* Elke browsercontext is een nieuw toestel: de service worker installeert
-         opnieuw en haalt eerst de hele shell binnen (sw.js SHELL plus de
-         Edge-assets, 168 bestanden) voordat hij een pagina bestuurt. Dat is
-         geen wachten op deze toets maar op die precache. Gemeten op 21 december
-         2026 met acht gelijktijdige runs op twee kernen: 0,04 tot 14,6 s; de CI
-         ging een keer over de standaard 20 s van de pagina heen. Daarom een
-         eigen grens voor precies deze stap. De bewering blijft dezelfde: zonder
-         actieve service worker zakt hij nog steeds. */
-      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
+      /* Op 21 december 2026 kreeg de zaakpagina in de CI twee keer geen actieve
+         service worker: eerst binnen 20 s, daarna ook niet binnen 60 s. Het is
+         dus geen traagheid, en lokaal liet het zich niet naspelen. Zakt deze
+         stap, dan zegt de melding hoe de registratie erbij stond en welke
+         shellbestanden niet in de cache kwamen. */
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller).catch(async (e) => {
+        const stand = await page.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration();
+          const keys = await caches.keys(), urls = [];
+          for (const k of keys) for (const q of await (await caches.open(k)).keys()) urls.push(new URL(q.url).pathname);
+          return { pad: location.pathname, registratie: r ? { scope: r.scope, installing: r.installing && r.installing.state,
+            waiting: r.waiting && r.waiting.state, active: r.active && r.active.state } : null, caches: keys, inCache: urls.length };
+        }).catch((x) => ({ fout: String(x) }));
+        throw new Error(e.message + ' -- service worker: ' + JSON.stringify(stand));
+      });
       return { ctx, page, fouten, host: page.locator(supplier ? '#zaakReisOpdrachten' : '#reisKeten') };
     }
     const a = await open(x.reiziger.token), b = await open(x.reiziger.token);

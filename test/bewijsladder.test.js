@@ -1325,7 +1325,11 @@ test('wat de ladder als lokaal telt, is precies wat de keten-laag van de Slotsui
    keten-eigen (platform) naar alleenKeten: in de echte native-job staan npm ci
    voor de build en bron-release-bewijs ertussen, en in de rollback een test met
    $( ) voor de verify, dus attest en verify bewijzen niet dat hun kandidaat van
-   een build op macOS komt. alleenKeten 20 werd 21, ketenEigen 11 werd 10. */
+   een build op macOS komt. alleenKeten 20 werd 21, ketenEigen 11 werd 10. De
+   meetronde ging terug naar de keten (proefdraai van de Slotsuite): ronde.yml
+   geeft hem het journaal van de suite in zijn job, en die suite draait hier
+   niet voor hem (soort producent). Op b450bb43 alleen werd alleenKeten daarmee
+   20 tot 21; na de grendel werd het 21 tot 22, en deelsLokaal 34 werd 33. */
 test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
@@ -1343,6 +1347,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/gewichtdrift.js',
     'scripts/gewichtvoorstel.js',
     'scripts/imageherkomst.js',
+    'scripts/meetronde.js',
     'scripts/native-rehearsal.js',
     'scripts/native-release.js',
     'scripts/outputcollect.js',
@@ -1382,7 +1387,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 21, 10, 31, 22, 10, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [92, 22, 10, 32, 23, 10, 33, 33, 49, 58, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

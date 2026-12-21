@@ -239,7 +239,8 @@ test('de echte boom: de bekende letterlijke kinderen, en de stappen van de meetr
   const zelf = [...bron.matchAll(/\bdraai\(\s*\[\s*(['"`])([^'"`\n]+)\1/g)].map(m => m[2]);
   assert.ok(['scripts/poortwacht.js', 'scripts/kaart.js', 'scripts/bewijs.js'].every(k => zelf.includes(k)), 'de opzet: ' + zelf.join(', '));
   for (const kind of zelf) assert.ok(kinderen.includes(kind), kind + ' start de ronde zelf, en KINDEREN weet het niet');
-  const rij = W.poorten().find(g => g.opdracht === 'npm run meetronde');
+  // Op zijn doel: ronde.yml geeft hem het journaal van de suite mee (--journaal).
+  const rij = W.poorten().find(g => g.doel === 'scripts/meetronde.js');
   assert.ok(rij, 'de meetronde staat in de keten');
   assert.ok(RS.metKinderen(WORTEL, RS.beginVan(rij, WORTEL)).has('scripts/poortwacht.js'));
 });

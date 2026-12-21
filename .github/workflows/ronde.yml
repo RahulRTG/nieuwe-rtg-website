@@ -744,7 +744,7 @@ jobs:
       # op en commit hem met een reden.
       - name: De meetronde (poortwacht, de vier proeven, de keten, de matrix)
         if: always()
-        run: npm run meetronde
+        run: npm run meetronde -- --journaal=routejournaal.log
       # Welk register hoort nog bij deze commit.
       #
       # HIER STOND `|| true`, met als reden: een register dat achterloopt op een

@@ -3061,3 +3061,53 @@ test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { sk
     assert.ok(await sterftBinnen(pid, 3000), 'het kleinkind ' + pid + ' leeft na de ronde nog');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
+
+/* DE SUITE SCHRIJFT HET ROUTEJOURNAAL, DE MEETRONDE LEEST HET (proefdraai van
+   de Slotsuite). ronde.yml draait de suite met `RTG_ROUTELOG: ${{
+   github.workspace }}/routejournaal.log` en daarna de meetronde, en de
+   outputproef daarin las .routejournaal: in de keten bestond dat niet, en hier
+   las hij het journaal van een eerdere suite. Nu krijgt de meetronde het
+   journaal van zijn job (--journaal), en een pad in de werkruimte uit de
+   omgeving van een stap is een product van die stap (scripts/lib/werkstroom.js):
+   een lezer erna draait hier niet, soort producent, want de suite draait hier
+   niet in die vorm voor hem. */
+test('een pad in de werkruimte uit de omgeving van een stap is zijn product, en de lezer erna draait hier niet', () => {
+  const map = fixtureMap({ 'journaal.yml': ['on:', '  push:', 'jobs:',
+    '  j:', '    steps:',
+    '      - run: node scripts/ci-keten.js', '        env:', '          RTG_ROUTELOG: ${{ github.workspace }}/journaal.log',
+    '      - run: node scripts/check.js --lees=journaal.log',
+    '      - run: node scripts/check.js --anders',
+    '  elders:', '    steps:',
+    '      - run: node scripts/ci-keten.js --x', '        env:', '          RTG_ROUTELOG: /tmp/journaal.log',
+    '      - run: node scripts/check.js --lees=journaal.log --y'] });
+  try {
+    const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) });
+    const van = o => rijen.find(r => r.gat.opdracht === o);
+    const lezer = van('node scripts/check.js --lees=journaal.log');
+    assert.equal(lezer.stand, 'niet-lokaal');
+    assert.equal(lezer.oordeel.soortReden, 'producent');
+    assert.deepEqual(lezer.gat.producent, { pad: 'journaal.log', regel: van('node scripts/ci-keten.js').gat.regel, hoe: 'omgeving' });
+    assert.match(lezer.waarom, /in zijn omgeving meekrijgt/);
+    assert.equal(van('node scripts/check.js --anders').stand, 'draait', 'wie het pad niet leest, draait');
+    assert.equal(van('node scripts/check.js --lees=journaal.log --y').stand, 'draait', 'een pad buiten de werkruimte is geen product van de job');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+
+  /* De echte keten: de meetronde krijgt het journaal van de suite in zijn job,
+     en draait daarom hier niet. */
+  const ronde = W.poorten().filter(g => g.werkstroom === 'ronde.yml');
+  const meet = ronde.find(g => g.doel === 'scripts/meetronde.js');
+  const suite = ronde.find(g => g.job === meet.job && g.env.RTG_ROUTELOG);
+  const pad = (/^\$\{\{ github\.workspace \}\}\/(.+)$/.exec(suite.env.RTG_ROUTELOG) || [])[1];
+  assert.ok(pad, 'de suite schrijft het journaal in de werkruimte');
+  assert.ok(meet.opdracht.split(/\s+/).includes('--journaal=' + pad), 'de meetronde leest het journaal van de suite: ' + meet.opdracht);
+  assert.deepEqual(meet.producent, { pad, regel: suite.regel, hoe: 'omgeving' });
+  assert.equal(W.oordeel(meet).soortReden, 'producent');
+  /* En de meetronde geeft het door aan de twee stappen die het lezen. */
+  const M = require('../scripts/meetronde');
+  const met = M.metJournaal(M.STAPPEN, 'j.log');
+  assert.deepEqual(met.find(s => s.id === 'outputproef').cmd, ['scripts/outputproef.js', '--lees=' + path.resolve('j.log')]);
+  assert.deepEqual(met.find(s => s.id === 'bewijsmatrix').cmd, ['scripts/bewijsmatrix.js', '--journaal=' + path.resolve('j.log')]);
+  const rest = l => l.filter(s => !['outputproef', 'bewijsmatrix'].includes(s.id));
+  assert.deepEqual(rest(met), rest(M.STAPPEN), 'de andere stappen lezen geen journaal');
+  assert.equal(M.metJournaal(M.STAPPEN, ''), M.STAPPEN);
+});

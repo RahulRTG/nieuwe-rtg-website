@@ -39,6 +39,7 @@
    Draai:  node scripts/meetronde.js
            node scripts/meetronde.js --snel   (alleen 1 en 4)
            node scripts/meetronde.js --alleen=poortwacht
+           node scripts/meetronde.js --journaal=routejournaal.log
    ========================================================================== */
 'use strict';
 const fs = require('fs');
@@ -51,6 +52,19 @@ const WORTEL = path.join(__dirname, '..');
 const argv = process.argv.slice(2);
 const SNEL = argv.includes('--snel');
 const ALLEEN = (argv.find(a => a.startsWith('--alleen=')) || '').slice(9);
+/* HET ROUTEJOURNAAL VAN DE SUITE IN DEZE JOB (proefdraai van de Slotsuite).
+   ronde.yml draait de suite met RTG_ROUTELOG=routejournaal.log en daarna deze
+   ronde. De outputproef en de matrix lazen .routejournaal, en dat schrijft de
+   suite alleen zonder RTG_ROUTELOG: in de keten bestond het niet en zakte de
+   outputproef met "geen journaal", en hier las hij het journaal van een
+   eerdere suite. --journaal=PAD geeft ze allebei het journaal van de job
+   (metJournaal); STAPPEN zelf blijft de vaste vorm. */
+const JOURNAAL = (argv.find(a => a.startsWith('--journaal=')) || '').slice(11);
+const JOURNAALVLAG = Object.freeze({ outputproef: '--lees=', bewijsmatrix: '--journaal=' });
+function metJournaal(stappen, journaal) {
+  if (!journaal) return stappen;
+  return stappen.map(s => (JOURNAALVLAG[s.id] ? Object.assign({}, s, { cmd: s.cmd.concat(JOURNAALVLAG[s.id] + path.resolve(journaal)) }) : s));
+}
 
 /* Elke stap: wat hij vult, hoe hij draait, en hoe lang hij ongeveer duurt.
    `snel` markeert de stappen die ook in de korte ronde meedoen. */
@@ -218,13 +232,13 @@ async function poortwachtRonde() {
    Die wacht ontbrak hier omdat dit bestand zelf geen register schrijft en dus
    buiten het bereik van scripts/meetkeuring.js viel. Hij schrijft ze alleen
    allemaal via zijn kinderen -- wat erger is en niet minder erg. */
-module.exports = { STAPPEN, valOm };
+module.exports = { STAPPEN, valOm, metJournaal };
 if (require.main !== module) return;
 
 (async () => {
   const start = Date.now();
   const commit = nuCommit();
-  const kiezen = STAPPEN.filter(s => (ALLEEN ? s.id === ALLEEN : (SNEL ? s.snel : true)));
+  const kiezen = metJournaal(STAPPEN, JOURNAAL).filter(s => (ALLEEN ? s.id === ALLEEN : (SNEL ? s.snel : true)));
 
   console.log('\n=== DE MEETRONDE ===\n');
   console.log('  commit ' + (commit || 'onbekend') +

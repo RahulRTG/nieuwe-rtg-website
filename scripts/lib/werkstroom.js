@@ -1147,6 +1147,19 @@ function poortenVanDoc(ws) {
           if (!gevolgd().has(pad) && !geladen.some(d => d === '' || pad === d || pad.startsWith(d + '/')))
             shellUitvoer.push({ pad, regel: gat.regel, hoe: 'argument' });
       }
+      /* EN EEN PAD IN DE WERKRUIMTE UIT DE OMGEVING VAN DE STAP (proefdraai van
+         de Slotsuite). `RTG_ROUTELOG: ${{ github.workspace }}/routejournaal.log`
+         in ronde.yml laat de suite daar het routejournaal schrijven, en de
+         meetronde leest het een paar stappen later. Alleen die vorm, een
+         letterlijk pad onder de werkruimte. Ook een gevolgd bestand: de stap
+         krijgt het pad om erin te schrijven, en routejournaal.log staat in de
+         commit (een journaal van september) terwijl de suite het eerst
+         weggooit (scripts/test-runner.js); hier leest de lezer dan dat oude. */
+      for (const v of Object.values(stap.env && typeof stap.env === 'object' ? stap.env : {})) {
+        const m = typeof v === 'string' && /^\$\{\{\s*github\.workspace\s*\}\}\/([\w.\/-]+)$/.exec(v.trim());
+        const pad = m && path.posix.normalize(m[1]).replace(/^(?:\.\/)+/, '');
+        if (pad && !pad.startsWith('..')) shellUitvoer.push({ pad, regel: stap.__regel || 0, hoe: 'omgeving' });
+      }
     }
   }
   return uit;
@@ -1224,7 +1237,7 @@ function oordeel(gat) {
   if (gat.producent)
     return { lokaal: false, soortReden: 'producent', reden: 'de opdracht leest ' + gat.producent.pad + ', dat een eerdere stap van zijn job ' +
       '(regel ' + gat.producent.regel + ') ' + (gat.producent.hoe === 'argument' ? 'als argument meekrijgt en in de keten kan maken'
-        : 'in de keten maakt') + ', en die stap draait hier niet: hier leest hij de checkout of een oude versie' };
+        : gat.producent.hoe === 'omgeving' ? 'in zijn omgeving meekrijgt en in de keten maakt' : 'in de keten maakt') + ', en die stap draait hier niet: hier leest hij de checkout of een oude versie' };
   /* DE STAP DRAAIT ALLEEN NA DE UITSLAG VAN EEN EERDERE STAP (herstelronde 8).
      De triage in live-monitor.yml draait in de keten alleen bij `failure() &&
      steps.meet.outcome == 'failure'`: hij duidt een rode sonde. Hier draait hij

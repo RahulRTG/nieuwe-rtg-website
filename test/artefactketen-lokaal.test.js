@@ -388,6 +388,13 @@ test('de ladder: de dekkingsvloer telt als lokaal, zonder iets van de keten te m
   assert.equal(uit.telling.zonderTrede, zonder.telling.zonderTrede, 'ophalen en hernoemen zijn geen mechanisme');
   const merkloos = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'tests' ? l : Object.assign({}, l, { stappen: l.stappen.map(x => x[0] === 'dekkingsvloer' ? x.slice(0, 2) : x) })) });
   const mm = merkloos.sporten.flatMap(x => x.mechanismen).find(x => x.doel === 'scripts/dekkingsvloer.js');
-  assert.deepEqual((mm.lokaalNiet || []).map(x => [x.rij.split(':')[0], x.soortReden]), [['ci.yml', 'artefact']],
-    'zonder het merk van ci.yml telt de stap als een met de hand, en mist hij de rij van de keten');
+  /* Zonder het merk van ci.yml is de stap er een met de hand, en draait er
+     hier geen rij van de keten: de vloer is dan van de keten, met die rij in
+     `andereVorm` (herstelronde 5; eerst telde hij lokaal met de rij in
+     lokaalNiet). */
+  assert.equal(mm.lokaal, false, 'zonder het merk draait hier geen rij van de keten');
+  assert.equal(mm.lokaalNiet, undefined);
+  assert.deepEqual((mm.andereVorm || []).map(x => [x.rij.split(':')[0], x.soortReden]), [['ci.yml', 'artefact']],
+    'zonder het merk van ci.yml telt de stap als een met de hand, en de rij van de keten staat erbij');
+  assert.equal(merkloos.telling.alleenKeten, uit.telling.alleenKeten + 1, 'en alleen de vloer verandert');
 });

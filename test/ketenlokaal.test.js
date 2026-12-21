@@ -1704,12 +1704,23 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   assert.ok([...gemeten.values()].flat().every(x => !/undefined/.test(x)), 'elke rij met zijn plek in de keten');
   /* Wat dat hier betekent, met naam. De routekaart van de Slotsuite staat er
      met de hand en is niet de stap van ci.yml (die leest ook de duurmeting van
-     PostgreSQL en de schermen, en stempelt de commit van de run). ronde.yml
-     draait de hele suite en de dekking in een andere vorm, en de Slotsuite
-     niet. De meters en oordelen die een laag in de vorm van ci.yml draait,
-     missen niets. */
+     PostgreSQL en de schermen, en stempelt de commit van de run). Sinds
+     herstelronde 5 telt hij daarom als keten, met die rij in `andereVorm`:
+     geen rij van de keten draait hier in zijn vorm. ronde.yml draait de hele
+     suite en de dekking in een andere vorm, en de Slotsuite niet. De meters
+     en oordelen die een laag in de vorm van ci.yml draait, missen niets. */
+  /* Een lokaal doel met rijen in de keten heeft er een die hier draait; een
+     doel met `andereVorm` heeft er geen (herstelronde 5). */
+  const hierRij = r => ['draait', 'gedekt', 'dubbel'].includes(r.stand) || gelijk.has(r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.doel) || image(r);
+  for (const m of mech.values()) {
+    const van = rijen.filter(r => r.doel === m.doel);
+    if (m.lokaal && van.length) assert.ok(van.some(hierRij), m.doel + ': lokaal zonder een rij die hier draait');
+    if (m.andereVorm) assert.ok(!m.lokaal && van.length && !van.some(hierRij), m.doel + ': andereVorm terwijl een rij hier draait');
+  }
   const rij = doel => (mech.get(doel).lokaalNiet || []).map(x => x.rij.replace(/:\d+$/, '') + ' ' + x.soortReden);
-  assert.deepEqual(rij('scripts/toetsroutes.js'), ['ci.yml artefact']);
+  assert.equal(mech.get('scripts/toetsroutes.js').lokaal, false);
+  assert.deepEqual(rij('scripts/toetsroutes.js'), []);
+  assert.deepEqual(mech.get('scripts/toetsroutes.js').andereVorm.map(x => x.rij.replace(/:\d+$/, '') + ' ' + x.soortReden), ['ci.yml artefact']);
   /* Sinds herstelronde 4 ook de checkout: de jobs dekking, zware, a11y-oordeel,
      schermen-oordeel en de dekking van ci.yml checken ondiep uit, en de
      Slotsuite draait hun benen in de werkboom met de hele geschiedenis. De
@@ -1720,16 +1731,30 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     assert.deepEqual(rij(doel), ['ci.yml checkout'], doel);
   assert.deepEqual(rij('scripts/pgtoetsen.js'), []);
   /* En zonder de merken van de Slotsuite staan hun rijen er weer bij: een rij
-     verlaat lokaalNiet alleen met een lokale rij of een stap in dezelfde vorm. */
-  const kaal = ladder.meet({ lagen: LAGEN.map(l => Object.assign({}, l, l.stappen ? { stappen: l.stappen.map(s => s.slice(0, 2)) } : {})) });
-  const kaalNiet = doel => kaal.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel).lokaalNiet.map(x => x.rij);
+     verlaat lokaalNiet alleen met een lokale rij of een stap in dezelfde vorm.
+     Sinds herstelronde 5 kan een doel zonder merk ook keten worden: draait er
+     dan geen rij van de keten hier, dan staan zijn rijen in `andereVorm`. Een
+     merk maakt dus niets lokaal dat de Slotsuite niet zelf draait; zonder merk
+     telt alleen wat hier in een rij van de keten draait. */
+  const kaleLagen = LAGEN.map(l => Object.assign({}, l, l.stappen ? { stappen: l.stappen.map(s => s.slice(0, 2)) } : {}));
+  const kaal = ladder.meet({ lagen: kaleLagen });
+  const kaleRijen = ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(kaleLagen),
+    voorziening: n => profiel.has(n) ? { er: true } : { er: false, hoe: n + ' buiten het profiel' } });
+  const kaalMech = new Map(kaal.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
+  const kaalNiet = doel => (kaalMech.get(doel).lokaalNiet || kaalMech.get(doel).andereVorm).map(x => x.rij);
   for (const k of merk) {
     const [plek, doel] = k.split(' ');
     if (rijen.some(r => r.doel === doel && r.gat.werkstroom + ':' + r.gat.regel === plek && r.stand === 'niet-lokaal'))
       assert.ok(kaalNiet(doel).includes(plek), doel + ': zonder merk ontbreekt ' + plek + ' lokaal');
   }
-  assert.ok(kaal.telling.deelsLokaalRijen > uit.telling.deelsLokaalRijen);
-  assert.equal(kaal.telling.alleenKeten, uit.telling.alleenKeten, 'het merk telt niets als lokaal; het zegt alleen wat er ontbreekt');
+  for (const [doel, m] of kaalMech) {
+    if (m.lokaal) assert.equal(mech.get(doel).lokaal, true, doel + ': het merk maakt niets lokaal dat de Slotsuite niet draait');
+    else if (mech.get(doel).lokaal) {
+      assert.ok((m.andereVorm || []).length, doel + ': zonder merk draait hier geen rij van de keten, en de rijen staan erbij');
+      assert.ok(kaleRijen.filter(r => r.doel === doel).every(r => !['draait', 'gedekt', 'dubbel'].includes(r.stand)), doel + ': geen rij draait hier zonder merk');
+    }
+  }
+  assert.ok(kaal.telling.alleenKeten >= uit.telling.alleenKeten);
 });
 
 /* HET PADFILTER VAN kwalificatie-lokaal.yml DEKT WAT DE ROUTE EN DE BOUW

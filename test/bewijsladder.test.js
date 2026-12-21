@@ -225,6 +225,44 @@ test('lokaalNiet: elke rij die hier niet draait bij een lokaal doel, min wat een
   assert.equal(zonder.telling.deelsLokaalRijen, 3);
 });
 
+/* EEN STAP VAN DE SLOTSUITE IS NOG GEEN RIJ VAN DE KETEN (herstelronde 5).
+   slotsuiteDoelen neemt elk .js-bestand in een stap mee, in welke vorm ook.
+   scripts/beproeving.js en scripts/toetsroutes.js telden zo als lokaal,
+   terwijl geen enkele rij van de keten hier in zijn vorm draait: elke rij
+   stond in lokaalNiet, "deels" lokaal was nul van N. Een doel met rijen in
+   de keten telt nu alleen lokaal met minstens een rij die hier draait (het
+   plan, de Slotsuite in dezelfde vorm, of de route van de kwalificatie). De
+   rijen staan dan bij het mechanisme in `andereVorm`, en het telt als keten.
+   Een doel zonder rij in de keten (een eigen stap van de Slotsuite) houdt
+   wat het had. */
+test('een doel dat de Slotsuite in een andere vorm draait dan elke rij van de keten, is niet lokaal', t => {
+  const gat = regel => ({ werkstroom: 'x.yml', regel, stap: 'stap ' + regel, opdracht: 'node scripts/check.js --' + regel });
+  const rij = (doel, stand, regel, soortReden, waarom) => ({ doel, stand, gat: gat(regel), oordeel: { soortReden }, waarom });
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [
+    rij('scripts/check.js', 'niet-lokaal', 1, 'artefact', 'deze stap volgt op het ophalen van een artefact'),
+    rij('scripts/check.js', 'niet-lokaal', 2, 'andere-vorm', 'andere vorm'),
+    rij('scripts/deltapoort.js', 'niet-lokaal', 3, 'artefact', 'deze stap volgt op het ophalen van een artefact'),
+    rij('scripts/deltapoort.js', 'draait', 4),
+    rij('scripts/normverval.js', 'niet-lokaal', 5, 'artefact', 'deze stap volgt op het ophalen van een artefact')
+  ]);
+  const merk = (regel, doel) => ({ keten: { werkstroom: 'x.yml', regel, doel } });
+  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [
+    ['andere vorm', [process.execPath, ['scripts/check.js', '--anders']]],
+    ['de deltapoort', [process.execPath, ['scripts/deltapoort.js', '--anders']]],
+    ['dezelfde vorm', [process.execPath, ['scripts/normverval.js', '--5']], merk(5, 'scripts/normverval.js')]] }];
+  const uit = meet({ lagen });
+  const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.equal(m('scripts/check.js').lokaal, false, 'geen rij van de keten draait hier in zijn vorm');
+  assert.equal(m('scripts/check.js').lokaalNiet, undefined, 'alleen keten is geen deels lokaal');
+  assert.deepEqual(m('scripts/check.js').andereVorm.map(x => [x.rij, x.soortReden]), [['x.yml:1', 'artefact'], ['x.yml:2', 'andere-vorm']]);
+  assert.equal(m('scripts/deltapoort.js').lokaal, true, 'een rij draait hier');
+  assert.deepEqual(m('scripts/deltapoort.js').lokaalNiet.map(x => x.rij), ['x.yml:3']);
+  assert.equal(m('scripts/deltapoort.js').andereVorm, undefined);
+  assert.equal(m('scripts/normverval.js').lokaal, true, 'een laag draait de rij in zijn vorm');
+  assert.equal(m('scripts/normverval.js').lokaalNiet, undefined);
+  assert.match(uit.grens, /andereVorm/);
+});
+
 /* DE CHECKOUT VAN DE JOB (herstelronde 4). Zonder fetch-depth, of met een
    getal, haalt actions/checkout in de keten alleen de laatste commit(s) op. Een
    rij die hier draait (`draait`, of `gedekt` door een laag van de Slotsuite),

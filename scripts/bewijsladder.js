@@ -426,6 +426,12 @@ function standVan(mechanismen) {
    zoals de keten, en staat er niet in; de route van de kwalificatie speelt
    een job die zelf de hele geschiedenis uitcheckt. */
 const NIET_HIER = ['niet-lokaal', 'voorziening'];
+/* Draait deze rij hier: in het plan (ook in een replay), gedekt door de
+   Slotsuite, of in haar vorm door een laag met het merk van de rij (`gelijk`,
+   ook de route van de kwalificatie). */
+function hierRij(r, gelijk) {
+  return ['draait', 'gedekt', 'dubbel'].includes(r.stand) || gelijk.has(r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.doel);
+}
 
 /* De diepte van de checkout van deze repo in de job van een rij: 0 is de hele
    geschiedenis, null is geen checkout (of geen job die hier te lezen is). */
@@ -580,6 +586,25 @@ function meet(opties) {
   for (const g of route ? route.gelijk : []) gelijk.add(g);
   for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
   const alleenHerleid = new Set([...herleidingen.keys()].filter(d => !onherleid.has(d)));
+  /* EEN STAP VAN DE SLOTSUITE IS NOG GEEN RIJ VAN DE KETEN (herstelronde 5).
+     slotsuiteDoelen neemt elk script in een stap mee, in welke vorm ook. Heeft
+     een doel rijen in de keten en draait er hier niet een (`hierRij`), dan
+     draait de Slotsuite iets anders dan de keten, en het doel telt als keten.
+     Die rijen staan bij het mechanisme in `andereVorm`. Zo telden
+     scripts/beproeving.js en scripts/toetsroutes.js lokaal terwijl elke rij in
+     lokaalNiet stond. Een doel zonder rij in de keten houdt wat het had. */
+  const eigenRoute = doel => DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel](route) : null;
+  const andereVorm = new Map();
+  for (const r of keten.values()) {
+    if (!r.lokaal) continue;
+    const eigen = eigenRoute(r.doel);
+    const van = rijen.filter(x => x.doel === r.doel);
+    if (!van.length || van.some(x => hierRij(x, gelijk) || (eigen && x.gat.werkstroom === eigen.werkstroom && x.gat.job === eigen.job))) continue;
+    r.lokaal = false;
+    andereVorm.set(r.doel, [...new Map(van.map(x => [x.gat.werkstroom + ':' + x.gat.regel, { rij: x.gat.werkstroom + ':' + x.gat.regel,
+      stap: x.gat.stap, opdracht: x.gat.opdracht, soortReden: x.stand === 'voorziening' ? 'voorziening' : x.soortReden || (x.oordeel || {}).soortReden,
+      waarom: x.waarom }])).values()]);
+  }
 
   const gebruikt = new Set();
   const sporten = LADDER.map(sport => {
@@ -593,6 +618,7 @@ function meet(opties) {
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
       const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route, werkstromen);
       if (niet.length) m.lokaalNiet = niet;
+      if (andereVorm.has(r.doel)) m.andereVorm = andereVorm.get(r.doel);
       if (r.lokaal && herleidingen.has(r.doel)) {
         m.herleiding = herleidingen.get(r.doel);
         m.alleenHerleid = alleenHerleid.has(r.doel);
@@ -632,7 +658,8 @@ function meet(opties) {
       'zegt deze meter niet. Van de mechanismen erop meet hij dat ze DRAAIEN en waar -- niet ' +
       'of het bewijs dat ze leveren goed is, en niet of het genoeg is. `alleenKeten` telt en ' +
       'oordeelt niet: waarom een mechanisme hier niet draait (een artefact uit een andere job, een geheim, een waarde van de runner, ' +
-      'een ander platform), staat per rij in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle) en niet hier. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
+      'een ander platform), staat per rij in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle) en niet hier. Een mechanisme dat de ' +
+      'Slotsuite draait, maar waarvan geen rij van de keten hier draait, telt ook als keten: die rijen staan erbij in `andereVorm`. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele ' +
       'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`). `deelsLokaalRijen` telt die rijen; ' +

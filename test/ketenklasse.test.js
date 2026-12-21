@@ -175,6 +175,13 @@ test('een invoer die een andere run noemt, en geen andere invoer', () => {
   assert.equal(met('previous_run').klasse, 'vorige-run');
   /* De kandidaat is een waarde die D4 mag herleiden: lokaliseerbaar. */
   assert.deepEqual(met('candidate'), { klasse: null, waarom: 'w.yml:9 bewijst geen klasse (ketenwaarde): lokaliseerbaar' });
+  /* Een naam die met de naam van de invoer BEGINT, is een andere variabele
+     (tegenkeuring D3 ronde 2, mutant V3): $CI_RUN_IDX geeft CI_RUN_ID niet door. */
+  const langer = deelIn({ 'w.yml': kop.concat(job('plan', null, stap('node scripts/samenhang.js "$CI_RUN_IDX"', { CI_RUN_ID: '${{ inputs.ci_run }}' }))) })
+    .get('scripts/samenhang.js');
+  assert.equal(langer.klasse, null, JSON.stringify(langer));
+  assert.equal(deelIn({ 'w.yml': kop.concat(job('plan', null, stap('node scripts/samenhang.js "${CI_RUN_ID}"', { CI_RUN_ID: '${{ inputs.ci_run }}' }))) })
+    .get('scripts/samenhang.js').klasse, 'vorige-run', 'met accolades wel');
 });
 
 /* PLATFORM IS macOS, EN NIETS ANDERS (tegenkeuring D3 ronde 1). D8 ging alleen
@@ -617,6 +624,19 @@ test('de restlijst: de duur van de runners alleen na de download van hun metinge
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(haal('toetsduur-*'))) }).get(doel).klasse, 'runner', 'de opzet');
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(haal('lokaal-*'))) }).get(doel).klasse, null, 'een ander patroon');
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(null, haal('toetsduur-*'))) }).get(doel).klasse, null, 'de download na de rij');
+  /* En het DOEL van de download (tegenkeuring D3 ronde 2, mutant R10): naar een
+     ander pad, dan vindt de `find` in duurmetingen niets van de runners. */
+  const elders = ['      - uses: actions/download-artifact@v4', '        with:', '          pattern: toetsduur-*', '          path: elders'];
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(elders)) }).get(doel).klasse, null, 'een download naar een ander pad');
+  /* De rij zelf moet de gevonden metingen doorgeven (mutant R14): zonder
+     $gevonden leest hij in dezelfde stap het gecommitte register. */
+  const zonder = dekking(true).map(r => r.replace('node ' + doel + ' $gevonden --schrijf', 'node ' + doel + ' --schrijf'));
+  assert.notDeepEqual(zonder, dekking(true));
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), zonder) }).get(doel).klasse, null, 'de rij zonder $gevonden');
+  /* Alleen een artefact waarvan de NAAM met toetsduur- begint, haalt de
+     download binnen (mutant R7): een upload met toetsduur- in het midden is
+     geen meting van de runners die hier binnenkomt. */
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf('.toetsduur', 'scherf-toetsduur-1'), dekking(true)) }).get(doel).klasse, null, 'toetsduur- in het midden');
 });
 
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3

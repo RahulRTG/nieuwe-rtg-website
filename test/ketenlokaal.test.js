@@ -692,7 +692,7 @@ test('de Slotsuite: de map van de ronde gaat weg, en blijft alleen na een gezakt
    toets die in de tweede ronde niet draaide als gedraaid. Nu begint elke
    aanroep met een lege map. Staat er nog een bouwsel opzij (een eerdere ronde
    viel om voor het terug was), dan weigert hij, en blijft dat staan. */
-test('de Slotsuite: een tweede ronde in hetzelfde proces ziet niets van de eerste, en laat een bouwsel dat opzij staat staan', async () => {
+test('de Slotsuite: een tweede ronde in hetzelfde proces ziet niets van de eerste, en laat een bouwsel of motor die opzij staat staan', async () => {
   const slot = require('../scripts/slotsuite');
   const spoor = path.join(slot.RONDE, 'spoor');
   const laag = js => ({ id: 'proef', naam: 'PROEF', hard: true, stappen: [['stap', [process.execPath, ['-e', js]]]] });
@@ -712,6 +712,15 @@ test('de Slotsuite: een tweede ronde in hetzelfde proces ziet niets van de eerst
     fs.writeFileSync(path.join(opzij, 'bundel.js'), 'x');
     assert.equal(await slot.suite({ lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een bouwsel opzij begint geen ronde');
     assert.equal(fs.readFileSync(path.join(opzij, 'bundel.js'), 'utf8'), 'x', 'en het bouwsel staat er nog');
+    /* Net zo met de map motor/target die opzij staat (tegenkeuring D3 ronde 2,
+       mutant SS1): c89f726a beloofde het voor bouwsel en motor, en alleen het
+       bouwsel had een toets. */
+    fs.rmSync(path.join(slot.RONDE, 'bouwsel'), { recursive: true, force: true });
+    const motor = path.join(slot.RONDE, 'motor', 'van-de-bouw');
+    fs.mkdirSync(motor, { recursive: true });
+    fs.writeFileSync(path.join(motor, 'rtg-motor'), 'x');
+    assert.equal(await slot.suite({ lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een motor opzij begint geen ronde');
+    assert.equal(fs.readFileSync(path.join(motor, 'rtg-motor'), 'utf8'), 'x', 'en de motor staat er nog');
   } finally {
     console.log = log;
     console.error = fout;

@@ -331,9 +331,26 @@ function zetIets(o, namen) {
   if (ZETTER.has(k.woord) || (k.woord === 'printf' && k.rest.some(x => /^-\w*v/.test(x))) || /^\s*[A-Za-z_][\w.-]*\s*\(\s*\)/.test(o)) return true;
   return namen.some(n => new RegExp('(?<![A-Za-z0-9_])' + n + '(?![A-Za-z0-9_])').test(o.replace(new RegExp('\\$(?:\\{' + n + '\\}|' + n + '(?![A-Za-z0-9_]))', 'g'), '')));
 }
+/* WAT DE YAML ZET, EN IN WELKE SCHIL (naherstel 1, tegenkeuring). Hierboven
+   telde alleen wat in de schiltekst staat: NODE_OPTIONS=--require=./nep.js voor
+   de rij liet het bewijs vallen, maar dezelfde naam als `env:` op de stap van de
+   rij, op een eerdere stap, op de job of op de werkstroom niet. Nu breekt een
+   sleutel die LAAD raakt in de omgeving van de werkstroom, de job of een stap
+   tot en met die van de rij het bewijs ook (BASH_ENV en ENV voeren zelfs bij
+   `echo klaar` code uit), en een omgeving die geen lijst is (een expressie)
+   ook. En een eigen schil bewijst niets, behalve de vormen die GitHub zelf
+   neerzet (SCHILLEN): `sh ./nep.sh {0}`, `bash -c "python3 {0}"` of `bash
+   --init-file ./nep.sh -i {0}` draaien iets anders dan de opdracht zegt. */
+const SCHILLEN = new Set(['bash', 'sh', 'bash -e {0}', 'bash --noprofile --norc -eo pipefail {0}', 'sh -e {0}']);
+const schilBekend = schil => schil === undefined || schil === null || SCHILLEN.has(String(schil).trim().replace(/\s+/g, ' '));
+const laadtIn = env => env !== undefined && env !== null && (typeof env !== 'object' || Array.isArray(env) || Object.keys(env).some(k => LAAD.test(k)));
+const omgevingLaadt = (stappen, tot, job, ws) => laadtIn(ws && ws.doc && ws.doc.env) || laadtIn(job && job.env) ||
+  stappen.slice(0, tot + 1).some(s => laadtIn(s.env));
 function stapZet(gat, ctx, namen) {
   const st = voorDeRij(gat, ctx);
   if (!st) return true;
+  const job = jobVan(gat, ctx.werkstromen), ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
+  if (omgevingLaadt(st.stappen, st.i, job, ws) || !schilBekend(schilVan(st.stappen[st.i], job, ws))) return true;
   if (st.stappen.slice(0, st.i).some(s => /GITHUB_(?:ENV|PATH)/.test(String(s.run || '')))) return true;
   return st.voor.some(o => zetIets(o, namen));
 }
@@ -366,16 +383,20 @@ function platformVan(r, ctx) {
    platform (open falen). Nu geldt INVOER alleen als het pad van de kandidaat
    (het eerste argument na attest of verify, letterlijk en relatief) komt van
      - een rij van build eerder in DEZELFDE job, naar die map (build schrijft
-       <map>/candidate.rtgp: een anker in ZONDER_MACOS); of
+       <map>/candidate.rtgp: een anker in ZONDER_MACOS), alleen in een eigen
+       stap die niet stil kan zakken (bouwStap, naherstel 1); of
      - een download-artifact eerder in die job, met de run-id van een andere
-       run (inputs.*_run) in deze repository, naar die map, van een artefact
-       dat in de werkstromen alleen een job op macos-* na zijn build uploadt;
+       run (inputs.*_run) in deze repository, naar die map, zonder `if` of
+       continue-on-error, van een artefact dat in de werkstromen alleen een
+       job op macos-* na zo'n build uploadt (vanMacBouw);
    en met de grendel van de erfregel (producentVan): geen omgeving, `with` of
    `uses` tot de rij noemt de naam van de kandidaat, en een opdracht die hem
    noemt is een rij van de keten zelf (een vorm uit ZONDER_MACOS); in de
    stappen tot de rij staat verder alleen wat het bestand aantoonbaar niet
    maakt: een onschuldige opdracht, een rij van de keten, zo'n download, en
-   voor de eerste producent een checkout of setup-node. Op de echte werkstroom
+   voor de eerste producent een checkout of setup-node. De rij zelf heeft geen
+   `if`, geen stap heeft een eigen werkmap of een schil die GitHub niet kent,
+   en de omgeving laadt niets (naherstel 1). Op de echte werkstroom
    houdt die grendel niet (npm ci voor de build, bron-release-bewijs ertussen,
    en in de rollback een test met $( ) voor de verify): zie KEURING.md par. 7.
    Geeft de herkomst als tekst, of null. */
@@ -388,14 +409,49 @@ function bouwMap(o) {
   const w = argvVan(o);
   return ZONDER_MACOS[BOUWDOEL][0].opdracht.test(o) && w.length === 4 && /^[\w./-]+$/.test(w[3]) ? path.posix.normalize(w[3]).replace(/\/$/, '') : null;
 }
-/* Elk artefact in de werkstromen dat die naam kan dragen, komt van een job op macos-* die eerder in die job zijn map bouwt. */
+/* EEN BUILD DIE NIET STIL KAN ZAKKEN (naherstel 1, tegenkeuring). Een build
+   met `if:`, met continue-on-error, als `build || true` of `build; true`, of na
+   `set +e` kan zakken terwijl de job doorgaat, en dan leest de verify of de
+   upload wat er al lag. En een eigen werkmap verlegt de map van de build. Nu
+   telt alleen een stap die niets anders is dan de build (een opdracht, de
+   hele tekst van de stap, en dus is zijn exitcode die van de stap), zonder
+   `if`, continue-on-error of werkmap, in een schil die GitHub kent. Geeft de
+   map, of null. */
+function bouwStap(s, job, ws) {
+  if (typeof s.run !== 'string' || s.if !== undefined || s['continue-on-error'] !== undefined || werkmapVan(s, job, ws) || !schilBekend(schilVan(s, job, ws))) return null;
+  const run = zonderCommentaarRegels(s.run).trim().replace(/\s+/g, ' ');
+  const os = W.opdrachtenUit(run).map(o => o.opdracht);
+  return os.length === 1 && os[0] === run && isKeten(run) ? bouwMap(run) : null;
+}
+/* Elk artefact in de werkstromen dat die naam kan dragen, komt van een job op
+   macos-* waar de laatste stap voor de upload die zijn map bouwt, zo'n build
+   is, en waar daarna tot de upload alleen staat wat het bestand aantoonbaar
+   niet maakt: een rij van de keten, of een onschuldige opdracht die de naam en
+   de map niet noemt, zonder `uses`, werkmap of eigen schil. De upload zelf
+   heeft geen `if` (na een gezakte build uploadt `if: always()` wat er lag).
+   Het kijkt naar de werkstromen van DEZE boom; een andere run kan een andere
+   versie hebben gedraaid (een lezing, zie de grens). */
 function vanMacBouw(werkstromen, naam) {
   const p = prefix(naam);
-  const ups = (werkstromen || []).flatMap(ws => Object.values((ws && ws.doc && ws.doc.jobs) || {})).flatMap(job => stappenVan(job).map((s, i) => [job, i, s]))
-    .filter(([, , s]) => /upload-artifact/.test(String(s.uses || '')) && kanZijn(prefix((s.with || {}).name), p));
-  return p.length > 0 && ups.length > 0 && ups.every(([job, i, s]) => s.with && typeof job['runs-on'] === 'string' && /^macos-[A-Za-z0-9.-]+$/i.test(job['runs-on'].trim()) &&
-    stappenVan(job).slice(0, i).some(t => typeof t.run === 'string' && W.opdrachtenUit(zonderCommentaarRegels(t.run))
-      .some(o => bouwMap(o.opdracht) === path.posix.normalize(String(s.with.path || '')).replace(/\/$/, ''))));
+  const ups = (werkstromen || []).flatMap(ws => Object.values((ws && ws.doc && ws.doc.jobs) || {}).map(job => [ws, job]))
+    .flatMap(([ws, job]) => stappenVan(job).map((s, i) => [ws, job, i, s]))
+    .filter(([, , , s]) => /upload-artifact/.test(String(s.uses || '')) && kanZijn(prefix((s.with || {}).name), p));
+  return p.length > 0 && ups.length > 0 && ups.every(([ws, job, i, s]) => s.with && s.if === undefined && typeof job['runs-on'] === 'string' &&
+    /^macos-[A-Za-z0-9.-]+$/i.test(job['runs-on'].trim()) && naBouw(ws, job, i, path.posix.normalize(String(s.with.path || '')).replace(/\/$/, '')));
+}
+function naBouw(ws, job, i, map) {
+  const stappen = stappenVan(job);
+  let b = -1;
+  for (let k = 0; k < i; k++) if (typeof stappen[k].run === 'string' && W.opdrachtenUit(zonderCommentaarRegels(stappen[k].run)).some(o => bouwMap(o.opdracht) === map)) b = k;
+  if (b < 0 || bouwStap(stappen[b], job, ws) !== map || omgevingLaadt(stappen, i, job, ws)) return false;
+  return stappen.slice(b + 1, i).every(t => {
+    if (t.uses !== undefined || typeof t.run !== 'string' || werkmapVan(t, job, ws) || !schilBekend(schilVan(t, job, ws)) ||
+      noemtIn(t.env, KANDIDAAT) || noemtIn(t.env, map)) return false;
+    const run = zonderCommentaarRegels(t.run);
+    const os = W.opdrachtenUit(run).map(o => o.opdracht);
+    if (telIn(run, KANDIDAAT) > os.reduce((n, o) => n + telIn(o, KANDIDAAT), 0)) return false;
+    return os.every(o => (o.includes(KANDIDAAT) || o.includes(map)) ? isKeten(o) : (isKeten(o) || onschuldig(o, '')));
+  });
 }
 /* Alleen een download met naam, map en run-id (geen pattern, geen andere repository). */
 const vanAndereRun = (s, ctx) => /download-artifact/.test(String(s.uses || '')) && s.with && typeof s.with['run-id'] === 'string' && typeof s.with.name === 'string' &&
@@ -412,6 +468,8 @@ function invoerVan(gat, ctx) {
   const job = jobVan(gat, ctx.werkstromen), stappen = stappenVan(job);
   const tot = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
   if (tot < 0 || naam !== KANDIDAAT || noemtIn(ws && ws.doc && ws.doc.env, naam) || noemtIn(job.env, naam)) return null;
+  /* De rij zelf zonder `if` (na een gezakte build draait `if: always()` toch), en niets dat laadt (naherstel 1). */
+  if (stappen[tot].if !== undefined || omgevingLaadt(stappen, tot, job, ws)) return null;
   let eerste = -1, herkomst = null;
   for (let i = 0; i <= tot; i++) {
     const s = stappen[i];
@@ -419,6 +477,8 @@ function invoerVan(gat, ctx) {
     if (!download && (noemtIn(s.env, naam) || noemtIn(s.with, naam) || noemtIn(s.uses, naam))) return null;
     if (s.uses !== undefined) {
       if (download && mapVan(s) === map) {
+        /* Een download die mag zakken, laat liggen wat er lag. */
+        if (s.if !== undefined || s['continue-on-error'] !== undefined) return null;
         if (eerste < 0) eerste = i;
         herkomst = gat.werkstroom + ':' + s.__regel + ' (een download van een andere run)';
         continue;
@@ -429,8 +489,8 @@ function invoerVan(gat, ctx) {
       continue;
     }
     if (typeof s.run !== 'string') continue;
-    const schil = schilVan(s, job, ws);
-    if (schil && !/^(?:bash|sh)(?:\s|$)/.test(String(schil))) return null;
+    /* Een eigen werkmap verlegt de map van de build en het pad van de verify. */
+    if (!schilBekend(schilVan(s, job, ws)) || werkmapVan(s, job, ws)) return null;
     const run = zonderCommentaarRegels(s.run);
     const os = W.opdrachtenUit(run).map(o => o.opdracht);
     if (telIn(run, naam) > os.reduce((n, o) => n + telIn(o, naam), 0)) return null;
@@ -438,6 +498,7 @@ function invoerVan(gat, ctx) {
     if (eind < 0) return null;
     for (const o of os.slice(0, eind)) {
       if (bouwMap(o) === map && isKeten(o)) {
+        if (bouwStap(s, job, ws) !== map) return null;
         if (eerste < 0) eerste = i;
         herkomst = gat.werkstroom + ':' + s.__regel + ' (build in deze job)';
         continue;
@@ -671,7 +732,7 @@ function producentVan(r, ctx, eigen, alle) {
   const stappen = stappenVan(job);
   const tot = stappen.findIndex(s => s.__regel === gat.regel);
   const paden = [...new Set((gat.producenten || []).map(p => p.pad))];
-  if (tot < 0 || !paden.length) return null;
+  if (tot < 0 || !paden.length || omgevingLaadt(stappen, tot, job, ws)) return null;
   const makers = new Set(), regels = new Set();
   for (const pad of paden) {
     const naam = path.posix.basename(pad);
@@ -702,8 +763,7 @@ function producentVan(r, ctx, eigen, alle) {
       continue;
     }
     if (typeof s.run !== 'string') continue;
-    const schil = schilVan(s, job, ws);
-    if (schil && !/^(?:bash|sh)(?:\s|$)/.test(String(schil))) return null;
+    if (!schilBekend(schilVan(s, job, ws))) return null;
     const os = W.opdrachtenUit(s.run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n')).map(o => o.opdracht);
     const eind = i === tot ? os.lastIndexOf(gat.opdracht) : os.length - 1;
     if (eind < 0 && i === tot) return null;

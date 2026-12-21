@@ -334,6 +334,111 @@ test('de grond INVOER alleen met een build in de job of een download van een and
     assert.equal(twee(...jobs).klasse, null, naam);
 });
 
+/* EEN BUILD DIE NIET STIL KAN ZAKKEN, EN WAT ER DAN NOG KAN (naherstel 1,
+   tegenkeuring, code). De grond INVOER faalde open: een build die mocht
+   zakken (`|| true`, `; true`, `set +e`, continue-on-error, `if: false`) liet
+   de verify lezen wat er lag; een werkmap verlegde de build of de verify; en
+   in de job die het artefact uploadt, mocht tussen build en upload alles
+   staan. En zeven grendels hadden geen toets: een andere naam, een checkout na
+   de build, een schil van een andere taal, een build die weigert, een upload
+   zonder build, een absoluut pad en een pad met `..`. */
+test('de grond INVOER: een build die mag zakken, een werkmap of iets tussen build en upload, bewijst niets', () => {
+  const doel = 'scripts/native-release.js';
+  const BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const mac = stappen => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stappen)) }).get(doel).klasse;
+  const met = (run, extra) => ['      - run: ' + run].concat(extra || []);
+  const haal = (actie, w, extra) => ['      - uses: ' + actie].concat(extra || [], ['        with:'], Object.entries(w).map(([k, v]) => '          ' + k + ': ' + v));
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY))), 'platform', 'de opzet');
+  assert.equal(mac(met(BOUW, ['        shell: bash']).concat(met(VERIFY, ['        shell: bash --noprofile --norc -eo pipefail {0}']))), 'platform', 'een schil die GitHub kent');
+  for (const [naam, stappen] of [
+    ['build || true', stap(BOUW + ' || true').concat(stap(VERIFY))],
+    ['build; true', stap(BOUW + '; true').concat(stap(VERIFY))],
+    ['set +e voor de build', ['      - run: |', '          set +e', '          ' + BOUW].concat(stap(VERIFY))],
+    ['build met continue-on-error', met(BOUW, ['        continue-on-error: true']).concat(stap(VERIFY))],
+    ['build met if: false', met(BOUW, ['        if: false']).concat(stap(VERIFY))],
+    ['verify met if: always()', stap(BOUW).concat(met(VERIFY, ['        if: always()']))],
+    ['build en verify in een stap', ['      - run: |', '          ' + BOUW, '          ' + VERIFY]],
+    ['build in een werkmap elders, verify in de wortel', met(BOUW, ['        working-directory: elders']).concat(stap(VERIFY))],
+    ['een andere naam (K9d)', stap(BOUW).concat(stap('node ' + doel + ' verify .release/native/ander.rtgp "$GITHUB_SHA"'))],
+    ['een checkout na de build (K9h)', stap(BOUW).concat(haal('actions/checkout@v4', { 'persist-credentials': 'false', clean: 'true' }), stap(VERIFY))],
+    ['een tussenstap in pwsh (K9i)', stap(BOUW).concat(met('echo @(Copy-Item -Recurse test/fixtures/native .release)', ['        shell: pwsh']), stap(VERIFY))],
+    ['een build die weigert: een woord te veel (K9q)', stap(BOUW + ' extra').concat(stap(VERIFY))],
+    ['een absoluut pad (K9b)', stap('node ' + doel + ' build /tmp/native').concat(stap('node ' + doel + ' verify /tmp/native/candidate.rtgp "$GITHUB_SHA"'))],
+    ['een pad met .. (K9c)', stap('node ' + doel + ' build ../native').concat(stap('node ' + doel + ' verify ../native/candidate.rtgp "$GITHUB_SHA"'))]])
+    assert.equal(mac(stappen), null, naam);
+  /* De job die het artefact uploadt, voor een download van een andere run. */
+  const upload = (extra) => haal('actions/upload-artifact@v4', { name: 'native-candidate-${{ github.sha }}', path: '.release/native/' }, extra);
+  const terug = (w, extra) => job('rollback', 'macos-15', haal('actions/download-artifact@v4', Object.assign({ name: 'native-candidate-${{ inputs.candidate_commit }}',
+    path: '.release/rollback-input/candidate', 'run-id': '${{ inputs.candidate_run }}' }, w), extra)
+    .concat(stap('node ' + doel + ' verify .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA"')));
+  const twee = (bouw, extra) => deelIn({ 'w.yml': kop.concat(job('native', 'macos-15', bouw), terug({}, extra)) }).get(doel).klasse;
+  assert.equal(twee(stap(BOUW).concat(upload())), 'platform', 'de opzet met een download');
+  for (const [naam, bouw, extra] of [
+    ['cp uit de boom tussen build en upload', stap(BOUW).concat(stap('cp test/fixtures/candidate.rtgp .release/native/candidate.rtgp'), upload())],
+    ['tar -xf in de map tussen build en upload', stap(BOUW).concat(stap('tar -xf oud.tar -C .release/native'), upload())],
+    ['een uses tussen build en upload', stap(BOUW).concat(haal('actions/cache@v4', { path: '.release/native', key: 'x' }), upload())],
+    ['een build die mag zakken voor de upload', stap(BOUW + ' || true').concat(upload())],
+    ['een upload met if: always()', stap(BOUW).concat(upload(['        if: always()']))],
+    ['een upload zonder build (K9u)', upload()],
+    ['een download die mag zakken', stap(BOUW).concat(upload()), ['        continue-on-error: true']]])
+    assert.equal(twee(bouw, extra), null, naam);
+});
+
+/* WAT DE YAML ZET (naherstel 1, tegenkeuring). Een toekenning aan LAAD voor de
+   rij brak het bewijs, maar dezelfde naam als `env:` niet: op de stap van de
+   rij, op een eerdere stap, op de job of op de werkstroom. Voor het platform,
+   een geheim en de erfregel. */
+test('een omgeving in de YAML die bepaalt wat er laadt, bewijst niets: op de stap, ervoor, op de job en op de werkstroom', () => {
+  const omg = e => ['        env:'].concat(Object.entries(e).map(([k, v]) => '          ' + k + ': ' + v));
+  const met = (werkstroomEnv, stappen, jobEnv, runsOn, als) => kop.slice(0, 2).concat(werkstroomEnv ? ['env:'].concat(Object.entries(werkstroomEnv).map(([k, v]) => '  ' + k + ': ' + v)) : [],
+    ['jobs:'], job('j', runsOn, stappen, jobEnv, als));
+  const REH = 'node scripts/native-rehearsal.js .release/native/candidate.rtgp';
+  const TOK = { GITHUB_TOKEN: '${{ github.token }}' };
+  const gevallen = [
+    ['platform', 'scripts/native-rehearsal.js', (rij, voor) => voor.concat(['      - run: ' + REH].concat(rij ? omg(rij) : [])), 'macos-15'],
+    ['geheim', 'scripts/evidence-base.js', (rij, voor) => voor.concat(['      - run: node scripts/evidence-base.js'], omg(Object.assign({}, TOK, rij))), null],
+    ['vorige-run', 'scripts/triage.js', (rij, voor) => maker().concat(voor, ['      - run: node scripts/triage.js --uit=lijst.json'].concat(rij ? omg(rij) : [])), null]];
+  for (const [klasse, doel, stappen, runsOn] of gevallen) {
+    const een = (we, rij, voor, je) => deelIn({ 'w.yml': met(we, stappen(rij, voor || []), je, runsOn) }).get(doel).klasse;
+    assert.equal(een(null, null), klasse, 'de opzet: ' + doel);
+    assert.equal(een({ STATUS: '0' }, { STATUS: '0' }, ['      - run: echo klaar'].concat(omg({ STATUS: '0' })), { STATUS: '0' }), klasse, 'een gewone naam: ' + doel);
+    for (const [naam, waarde] of [['NODE_OPTIONS', '--require=./nep.js'], ['PATH', './nep:/usr/bin'], ['BASH_ENV', './nep.sh']]) {
+      const e = { [naam]: waarde };
+      assert.equal(een(null, e), null, doel + ': ' + naam + ' op de stap van de rij');
+      assert.equal(een(null, null, ['      - run: echo klaar'].concat(omg(e))), null, doel + ': ' + naam + ' op een stap ervoor');
+      assert.equal(een(null, null, null, e), null, doel + ': ' + naam + ' op de job');
+      assert.equal(een(e, null), null, doel + ': ' + naam + ' op de werkstroom');
+    }
+  }
+});
+
+/* EEN EIGEN SCHIL (naherstel 1, tegenkeuring). De grendel keek alleen naar het
+   eerste woord, en `sh ./nep.sh {0}` of `bash --init-file ./nep.sh -i {0}`
+   draait een script uit de boom terwijl de opdracht onschuldig leest. Nu
+   alleen de vormen die GitHub zelf neerzet, voor de rij, voor de erfregel en
+   voor INVOER. */
+test('een eigen schil bewijst niets, behalve de vormen die GitHub kent', () => {
+  const doel = 'scripts/native-release.js';
+  const BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const schil = s => s ? ['        shell: ' + s] : [];
+  const invoer = s => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap(BOUW).concat(['      - run: echo klaar'], schil(s), stap(VERIFY)))) }).get(doel).klasse;
+  const erf = s => lezer(null, null, null, ['      - run: echo klaar'].concat(schil(s))).klasse;
+  const rij = s => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', ['      - run: node scripts/native-rehearsal.js .release/native/candidate.rtgp'].concat(schil(s)))) })
+    .get('scripts/native-rehearsal.js').klasse;
+  for (const s of [null, 'bash', 'sh', 'bash -e {0}', 'bash --noprofile --norc -eo pipefail {0}', 'sh -e {0}']) {
+    assert.equal(invoer(s), 'platform', 'INVOER met ' + s);
+    assert.equal(erf(s), 'vorige-run', 'de erfregel met ' + s);
+    assert.equal(rij(s), 'platform', 'de rij met ' + s);
+  }
+  for (const s of ['sh ./nep.sh {0}', 'bash -c "python3 {0}"', 'bash --init-file ./nep.sh -i {0}', 'bash {0}', 'pwsh', 'python']) {
+    assert.equal(invoer(s), null, 'INVOER met ' + s);
+    assert.equal(erf(s), null, 'de erfregel met ' + s);
+    assert.equal(rij(s), null, 'de rij met ' + s);
+  }
+});
+
 test('de restlijst van het platform is klein, en zakt als het anker uit de code verdwijnt', () => {
   assert.ok(Object.isFrozen(K.ZONDER_MACOS));
   const regels = Object.entries(K.ZONDER_MACOS);
@@ -385,7 +490,7 @@ test('de restlijst van het platform is klein, en zakt als het anker uit de code 
    alleen de naam zoekt, werd hij keten-eigen: open falen. */
 test('een andere vorm van de rij, met hetzelfde geheim of op dezelfde runner, bewijst niets', () => {
   const token = { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' };
-  const blok = (doel, run, runsOn, env) => deelIn({ 'w.yml': kop.concat(job('j', runsOn, ['      - run: |', '          ' + run]
+  const blok = (doel, run, runsOn, env, voor) => deelIn({ 'w.yml': kop.concat(job('j', runsOn, (voor || []).concat(['      - run: |', '          ' + run])
     .concat(env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []))) }).get(doel);
   const gevallen = [
     ['scripts/evidence-base.js', '', null, token, 'geheim'],
@@ -396,8 +501,10 @@ test('een andere vorm van de rij, met hetzelfde geheim of op dezelfde runner, be
     ['scripts/native-release.js', ' build .release/native', 'macos-15', null, 'platform'],
     ['scripts/native-release.js', ' attest .release/native/candidate.rtgp bewijs.json', 'macos-15', null, 'platform'],
     ['scripts/native-release.js', ' verify .release/native/candidate.rtgp "$GITHUB_SHA"', 'macos-15', null, 'platform']];
-  /* Attest en verify lezen wat build in dezelfde job maakt (de grond INVOER). */
-  const metBouw = (doel, run, runsOn, env) => / (?:attest|verify) /.test(run) ? blok(doel, 'node ' + doel + ' build .release/native\n          ' + run, runsOn, env) : blok(doel, run, runsOn, env);
+  /* Attest en verify lezen wat build in dezelfde job maakt (de grond INVOER),
+     in een eigen stap ervoor: een build in de stap van de rij kan stil zakken
+     (naherstel 1). */
+  const metBouw = (doel, run, runsOn, env) => / (?:attest|verify) /.test(run) ? blok(doel, run, runsOn, env, ['      - run: node ' + doel + ' build .release/native']) : blok(doel, run, runsOn, env);
   for (const [doel, args, runsOn, env, klasse] of gevallen) {
     assert.equal(metBouw(doel, 'node ' + doel + args, runsOn, env).klasse, klasse, 'de opzet: ' + doel + args);
     for (const ander of ['node --check ' + doel + args, 'node --env-file=leeg.env ' + doel + args]) {

@@ -851,16 +851,22 @@ function meet(opties) {
       graadGemeten: sporten.filter(s => s.graad === 'gemeten').length,
       graadVermoed: sporten.filter(s => s.graad === 'vermoed').length,
       graadOnbekend: sporten.filter(s => s.graad === 'onbekend').length,
-      /* Eén doel kan meer sporten dienen. Bewaar ook alle ruwe vermeldingen.
+      /* Eén doel kan meer sporten dienen: de eerste drie tellen doelen, de
+         laatste drie vermeldingen (een doel per sport waarop het staat).
          SINDS BESLUIT D3 (21 december 2026) telt alleenKeten alleen wat hier KAN
          draaien maar het nog niet doet (lokaliseerbaar, doel 0); ketenEigen telt
          wat van nature alleen in de keten kan, met een klasse die zijn rijen
          bewijzen. alleenKetenTotaal is hun som, en dat is wat alleenKeten tot
-         dan telde: zo leest de splitsing nooit als een daling. */
+         dan telde: zo leest de splitsing nooit als een daling. Voor de
+         vermeldingen geldt hetzelfde: vermeldingenAlleenKeten telt sinds D3
+         alleen de lokaliseerbare, en vermeldingenAlleenKetenTotaal is wat dat
+         veld tot dan telde (tegenkeuring D3 ronde 1). */
       alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).map(m => m.doel))).size,
       ketenEigen: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).map(m => m.doel))).size,
       alleenKetenTotaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
       vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).length, 0),
+      vermeldingenKetenEigen: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).length, 0),
+      vermeldingenAlleenKetenTotaal: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
       zonderTrede: zonderTrede.length,
       /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
          bij het mechanisme). Zelf geen norm: een zichtbaar getal, zodat de

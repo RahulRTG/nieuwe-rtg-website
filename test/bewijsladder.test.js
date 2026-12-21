@@ -723,6 +723,14 @@ test('wat alleen in de keten draait, wordt geteld en niet verzwegen', () => {
   const alleenKeten = nietHier.filter(m => !m.ketenEigen).map(m => m.doel);
   const eigen = nietHier.filter(m => m.ketenEigen).map(m => m.doel);
   assert.equal(uit.telling.vermeldingenAlleenKeten, alleenKeten.length);
+  /* DE SOM VAN DE VERMELDINGEN (tegenkeuring D3 ronde 1). Het commentaar zei
+     dat vermeldingenAlleenKeten alle ruwe vermeldingen bewaart, maar sinds D3
+     telt hij alleen de lokaliseerbare. De keten-eigen vermeldingen en hun som
+     staan ernaast, en de som is wat het veld voor D3 telde: zo leest ook dit
+     getal nooit als een daling. */
+  assert.equal(uit.telling.vermeldingenKetenEigen, eigen.length);
+  assert.equal(uit.telling.vermeldingenAlleenKetenTotaal, nietHier.length);
+  assert.equal(uit.telling.vermeldingenAlleenKetenTotaal, uit.telling.vermeldingenAlleenKeten + uit.telling.vermeldingenKetenEigen, 'de som klopt niet');
   assert.equal(uit.telling.alleenKeten, new Set(alleenKeten).size);
   assert.equal(uit.telling.ketenEigen, new Set(eigen).size);
   for (const doel of nietHier.map(m => m.doel)) assert.ok(doel, 'een mechanisme zonder naam telt niet mee');
@@ -759,8 +767,10 @@ test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen al
   }
   assert.equal(zonder.telling.ketenEigen, 0);
   assert.equal(zonder.telling.alleenKeten, met.telling.alleenKetenTotaal);
-  const { alleenKeten, ketenEigen, vermeldingenAlleenKeten, ...rest } = met.telling;
-  const { alleenKeten: a, ketenEigen: k, vermeldingenAlleenKeten: v, ...restZonder } = zonder.telling;
+  assert.equal(zonder.telling.vermeldingenKetenEigen, 0);
+  assert.equal(zonder.telling.vermeldingenAlleenKeten, met.telling.vermeldingenAlleenKetenTotaal);
+  const { alleenKeten, ketenEigen, vermeldingenAlleenKeten, vermeldingenKetenEigen, ...rest } = met.telling;
+  const { alleenKeten: a, ketenEigen: k, vermeldingenAlleenKeten: v, vermeldingenKetenEigen: ve, ...restZonder } = zonder.telling;
   assert.deepEqual(rest, restZonder, 'de splitsing raakt een ander getal');
 });
 
@@ -1250,8 +1260,8 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'test/native-artifact.test.js': 'platform'
   });
   const t = m.telling;
-  assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 19, 12, 31, 20, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
+    [92, 19, 12, 31, 20, 12, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

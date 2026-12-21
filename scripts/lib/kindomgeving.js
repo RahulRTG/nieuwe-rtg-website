@@ -61,8 +61,19 @@ const W = require('./werkstroom');
    npm leest als gebruikersconfig het lege /dev/null en als globale een pad
    dat niet kan bestaan (npm weigert twee keer hetzelfde bestand). Zo heeft
    de runner het ook: geen ~/.npmrc, geen globale npmrc en geen
-   gebruikersconfig voor git. De configuratie van de repo en van npm zelf
-   blijft, want die heeft de keten ook. Zet de stap er zelf een, dan wint die. */
+   gebruikersconfig voor git. Zet de stap er zelf een, dan wint die.
+
+   EN WAT ZONDER CONFIGURATIE UIT HOME KOMT (herstelronde 7). git leest de
+   standaard van core.excludesFile en core.attributesFile uit
+   ~/.config/git/, ook met een lege globale configuratie; GIT_VAST zet beide
+   op /dev/null. cargo leest $CARGO_HOME/config.toml en een .cargo boven de
+   werkmap; dat peilt de voorziening cargo (scripts/ci-lokaal.js,
+   cargoConfig), want de toolchain moet hier gevonden worden. De
+   configuratie van npm zelf blijft. Die van de repo (.git/config,
+   .git/info/exclude) is van deze kloon en niet van de checkout van de keten:
+   schone-checkout telt een ongevolgd bestand zonder .git/info/exclude
+   (scripts/lib/stempel.js, boomStatus), en wat .git/config verder zet, is
+   een bekend gat. */
 const MACHINE = /^(?:PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_[A-Z]+|TZ|TMPDIR|TERM|DOCKER_HOST)$/;
 const NETWERK = /(?:^|[-_])(?:(?:(?:HTTPS?|ALL|FTP)[-_]|NO[-_]?)?PROXY|(?:EXTRA[-_])?CA[-_]?CERTS?(?:[-_](?:FILE|PATH))?|CA[-_]?BUNDLE|CAINFO|CAFILE|CERT[-_](?:FILE|DIR)|SSL[-_]ROOTS[-_]FILE[-_]PATH|CA[-_]STORE|STRICT[-_]SSL)$|^npm_config_ca$/i;
 const GEREEDSCHAP = /^(?:PLAYWRIGHT_BROWSERS_PATH|CARGO_HOME|RUSTUP_HOME)$/;

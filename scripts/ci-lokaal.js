@@ -170,7 +170,7 @@ const BOOM = naam => naam === 'schone-werkboom' || naam === 'schone-checkout' ||
 function voorzieningStaat(naam, gat, vers, wortel) {
   const w = wortel || WORTEL;
   const sleutel = naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '') +
-    (naam === 'browser' || naam === 'webkit' ? '|' + w : '');
+    (naam === 'browser' || naam === 'webkit' || naam === 'cargo' || naam.startsWith('rust:') ? '|' + w : '');
   if (!vers && !BOOM(naam) && voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
   let uit;
   /* Alleen de URL die de STAP zet. De shell van de ontwikkelaar gaat niet
@@ -216,9 +216,10 @@ function voorzieningStaat(naam, gat, vers, wortel) {
        en een nightly of beta is een ander kanaal dan de keten draait. */
     const r = spawnSync('cargo', ['--version'], { cwd: w, encoding: 'utf8', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) });
     const versie = String(r.stdout || '').trim();
+    const eigen = cargoConfig(w);
     uit = r.status !== 0 ? { er: false, hoe: 'geen cargo (de Rust-toolchain die `npm run motor:build` vanuit de wortel gebruikt)' }
-      : /^cargo \d+\.\d+\.\d+ \(/.test(versie) ? { er: true }
-        : { er: false, hoe: 'de standaard-cargo hier is ' + versie + ', en de runner bouwt met een stabiele' };
+      : !/^cargo \d+\.\d+\.\d+ \(/.test(versie) ? { er: false, hoe: 'de standaard-cargo hier is ' + versie + ', en de runner bouwt met een stabiele' }
+        : eigen.length ? { er: false, hoe: CARGO_EIGEN(eigen) } : { er: true };
   } else if (naam.startsWith('rust:')) {
     /* Het kanaal dat een rust-toolchain(.toml) in de map van een cargo-stap pint
        (scripts/lib/werkstroom.js, rustVan): rustup zet het in de keten neer.
@@ -228,7 +229,9 @@ function voorzieningStaat(naam, gat, vers, wortel) {
       ? spawnSync('rustup', ['run', kanaal, 'cargo', '--version'], { encoding: 'utf8', timeout: 20000,
         env: require('./lib/kindomgeving').kindOmgeving({ omgeving: { RUSTUP_AUTO_INSTALL: '0' } }) })
       : { status: null };
-    uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen Rust ' + kanaal + ' (rustup toolchain install ' + kanaal + '; een rust-toolchain.toml pint hem)' };
+    const eigen = r.status === 0 ? cargoConfig(w) : [];
+    uit = r.status !== 0 ? { er: false, hoe: 'geen Rust ' + kanaal + ' (rustup toolchain install ' + kanaal + '; een rust-toolchain.toml pint hem)' }
+      : eigen.length ? { er: false, hoe: CARGO_EIGEN(eigen) } : { er: true };
   } else if (naam.startsWith('programma:')) {
     /* Een programma dat de keten in de job van een been met apt installeert
        (scripts/slotsuite.js, inrichtingVan). Gepeild zoals de toetsen het
@@ -263,6 +266,43 @@ function voorzieningStaat(naam, gat, vers, wortel) {
   if (!BOOM(naam)) voorzieningCache.set(sleutel, uit);
   return uit;
 }
+
+/* DE CONFIGURATIE VAN CARGO (herstelronde 7). CARGO_HOME gaat mee naar elk
+   kind (scripts/lib/kindomgeving.js, GEREEDSCHAP), en cargo leest dan
+   $CARGO_HOME/config.toml, zonder CARGO_HOME ~/.cargo/config.toml, en
+   .cargo/config.toml in elke map boven de plek waar hij draait. `npm run
+   motor:build` bouwde de motor hier dan met de [build]- en
+   [profile.release]-instellingen van de ontwikkelaar: een target-dir elders,
+   overflow-checks uit. De runner heeft geen van die bestanden; een .cargo die
+   de commit draagt wel, en die telt niet. Gezocht vanaf motor/ (een cargo-stap
+   daar) tot de wortel van het bestandssysteem, en in de thuismap van cargo,
+   ook de oude naam zonder .toml. Een gevonden bestand maakt cargo afwezig, met
+   het pad erbij: wat cargo uit zo'n bestand haalt, is een ander experiment, en
+   welke sleutels onschuldig zijn, gaat niemand per machine na. */
+function cargoConfig(w) {
+  const env = require('./lib/kindomgeving').kindOmgeving({ omgeving: {} });
+  const mappen = [];
+  for (let d = path.join(w, 'motor'); ; d = path.dirname(d)) {
+    mappen.push(path.join(d, '.cargo'));
+    if (path.dirname(d) === d) break;
+  }
+  mappen.push(env.CARGO_HOME || path.join(env.HOME || require('os').homedir(), '.cargo'));
+  const uit = [];
+  for (const map of [...new Set(mappen)]) for (const naam of ['config.toml', 'config']) {
+    const p = path.join(map, naam);
+    let bestand = false;
+    try { bestand = fs.statSync(p).isFile(); } catch (e) { /* niet hier */ }
+    if (!bestand) continue;
+    const rel = path.relative(w, p);
+    const inBoom = !rel.startsWith('..') && !path.isAbsolute(rel);
+    if (inBoom && spawnSync('git', ['ls-files', '--error-unmatch', '--', rel.split(path.sep).join('/')],
+      { cwd: w, stdio: 'ignore', timeout: 30000, env: require('./lib/stempel').gitOmgeving() }).status === 0) continue;
+    uit.push(p);
+  }
+  return uit;
+}
+const CARGO_EIGEN = paden => 'cargo leest hier een eigen configuratie (' + paden.join(', ') +
+  '), en de runner heeft die niet: de motor bouwt dan met andere instellingen dan in de keten';
 
 /* DE BROWSER VAN DE KETEN. De keten zet met npm ci de playwright uit de
    lockfile neer en haalt daarna de Chromium van die playwright op

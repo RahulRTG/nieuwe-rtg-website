@@ -2418,6 +2418,62 @@ test('de voorziening cargo is een stabiele cargo op het PATH van een stap, en ru
   assert.equal(lokaal.voorzieningStaat('cargo', { opdracht: '' }, true).er, false);
 });
 
+/* DE CONFIGURATIE VAN CARGO (herstelronde 7). CARGO_HOME gaat mee naar elk
+   kind (scripts/lib/kindomgeving.js, GEREEDSCHAP), en cargo leest
+   $CARGO_HOME/config.toml (anders ~/.cargo/config.toml) en .cargo/config.toml
+   in elke map boven de plek waar hij draait. `npm run motor:build` bouwde de
+   motor hier dan met de [build]- en [profile]-instellingen van de
+   ontwikkelaar (een target-dir elders, overflow-checks uit). De runner heeft
+   geen van die bestanden; een .cargo in de commit wel, en die telt. */
+test('een eigen configuratie van cargo, in CARGO_HOME of in een map boven de wortel, maakt cargo en rust:<kanaal> afwezig', t => {
+  const { spawnSync } = require('node:child_process');
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargo-'));
+  const thuis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargothuis-'));
+  const boven = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-boven-'));
+  const wortel = path.join(boven, 'repo');
+  const was = { PATH: process.env.PATH, CARGO_HOME: process.env.CARGO_HOME };
+  t.after(() => {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+    for (const m of [bin, thuis, boven]) fs.rmSync(m, { recursive: true, force: true });
+  });
+  fs.writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\necho "cargo 1.97.0 (c980f4866 2026-06-30)"\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'rustup'), '#!/bin/sh\n[ "$1 $2" = "run 1.97.1" ] && echo "cargo 1.97.1 (x)" && exit 0\nexit 1\n', { mode: 0o755 });
+  process.env.PATH = bin + path.delimiter + was.PATH;
+  process.env.CARGO_HOME = thuis;
+  fs.mkdirSync(path.join(wortel, 'motor'), { recursive: true });
+  const git = (...a) => spawnSync('git', a, { cwd: wortel, encoding: 'utf8', env: Object.assign({}, process.env, { GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' }) });
+  git('init', '-q');
+  const staat = naam => lokaal.voorzieningStaat(naam, { opdracht: '' }, true, wortel);
+  assert.equal(staat('cargo').er, true, 'zonder eigen configuratie');
+  assert.equal(staat('rust:1.97.1').er, true);
+
+  fs.writeFileSync(path.join(thuis, 'config.toml'), '[build]\ntarget-dir = "elders"\n');
+  for (const naam of ['cargo', 'rust:1.97.1']) {
+    const s = staat(naam);
+    assert.equal(s.er, false, naam + ' met $CARGO_HOME/config.toml');
+    assert.ok(s.hoe.includes(path.join(thuis, 'config.toml')), s.hoe);
+  }
+  fs.rmSync(path.join(thuis, 'config.toml'));
+  fs.writeFileSync(path.join(thuis, 'config'), '[build]\n');
+  assert.equal(staat('cargo').er, false, 'ook de oude naam zonder .toml');
+  fs.rmSync(path.join(thuis, 'config'));
+
+  fs.mkdirSync(path.join(boven, '.cargo'));
+  fs.writeFileSync(path.join(boven, '.cargo', 'config.toml'), '[profile.release]\noverflow-checks = false\n');
+  const voorouder = staat('cargo');
+  assert.equal(voorouder.er, false, 'een .cargo in een map boven de wortel');
+  assert.ok(voorouder.hoe.includes(path.join(boven, '.cargo', 'config.toml')), voorouder.hoe);
+  fs.rmSync(path.join(boven, '.cargo'), { recursive: true });
+
+  /* Een .cargo die de commit zelf draagt, heeft de keten ook; ongevolgd niet. */
+  fs.mkdirSync(path.join(wortel, '.cargo'));
+  fs.writeFileSync(path.join(wortel, '.cargo', 'config.toml'), '[build]\n');
+  assert.equal(staat('cargo').er, false, 'een ongevolgde .cargo in de wortel');
+  git('add', '.cargo/config.toml');
+  assert.equal(git('-c', 'user.email=a@b', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'c').status, 0);
+  assert.equal(staat('cargo').er, true, 'een .cargo uit de commit');
+});
+
 /* DE VOORZIENING IS DE POORT (herstelronde 6). `git diff --exit-code -- public
    server scripts` (ci.yml, job norm) vraagt schone-werkboom, en die peiling is
    dezelfde git diff over dezelfde paden, vlak voor de rij nog een keer

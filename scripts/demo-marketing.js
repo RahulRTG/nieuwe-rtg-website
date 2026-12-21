@@ -20,7 +20,7 @@
    ALLEEN LOKAAL EN ALLEEN IN DE DEMOSTAND. Een adres buiten deze machine wordt
    geweigerd, en zonder demostand faalt al de demo-inlog (403).
 
-   Draai: start de server met RTG_DEMO=1 (npm start), daarna
+   Draai: start de server met RTG_MAGNAAT_TEST=1 (npm start), daarna
           node scripts/demo-marketing.js [http://localhost:3000] */
 'use strict';
 
@@ -57,7 +57,7 @@ async function main() {
   const lid = await api('/api/login', { tier: 'rtg', pasApp: 'rtg' });
   const zakelijk = await api('/api/login', { tier: 'business' });
   if (lid.status !== 200 || !lid.body.token) {
-    throw new Error('Geen demo-inlog (' + lid.status + '). Start de server met RTG_DEMO=1.');
+    throw new Error('Geen demo-inlog (' + lid.status + '). Start de server in Magnaat Test (RTG_MAGNAAT_TEST=1).');
   }
 
   const rooster = (await api('/api/supplier/roster', { code: ZAAK })).body;

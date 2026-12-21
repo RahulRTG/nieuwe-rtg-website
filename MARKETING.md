@@ -761,7 +761,7 @@ het marketingteam en niet onder dit besluit; hij schrijft nog uit zijn opzet.
 
 ## 7. De demozaak
 
-Wie het marketingscherm in de demostand opent, ziet zonder voorbereiding bij elke afdeling "nog niets". `npm run demo:marketing` vult daarom één demozaak, Sal de Mar (`KIKUNOI`), op een lokale server die met `RTG_DEMO=1` draait (`scripts/demo-marketing.js`).
+Wie het marketingscherm in de demostand opent, ziet zonder voorbereiding bij elke afdeling "nog niets". `npm run demo:marketing` vult daarom één demozaak, Sal de Mar (`KIKUNOI`), op een lokale server in Magnaat Test (`RTG_MAGNAAT_TEST=1`, `server/testomgeving.js`) (`scripts/demo-marketing.js`).
 
 - **Alleen via de voordeur.** Het script gebruikt dezelfde API-routes als de app, met de demo-inlog en de demopincode van de manager. Niets schrijft rechtstreeks in de opslag, dus elke stap gaat door dezelfde controles, hetzelfde journaal en dezelfde huisregels.
 - **Wat er komt te staan:** het merkdossier, een aanmelding voor post, een gastvraag met een allergie (spoed), een Salon-bericht met een reactie van een zakelijk lid, een open factuur, een site op het RTG-web, en de voorstellen van Post Writer, Email Writer, Page Updater, Support, Comment & DM, Lead Magnet, het nurture-draaiboek en de SEO Writer. Alles wacht op de balie; het script keurt niets goed.

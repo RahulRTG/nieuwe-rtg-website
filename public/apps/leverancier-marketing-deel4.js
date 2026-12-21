@@ -49,3 +49,16 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#stLead').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/leadmagnet',
     () => 'Een aanmeldtekst ligt op de balie. Een lid meldt zich via de link zelf aan.', '#stStand'));
 });
+
+/* Zo begint u (server/kern/marketing/start.js): vier stappen, alleen zolang er een openstaat.
+   Gedaan of nog niet staat er in woorden; geen score, geen percentage. */
+function toonStart(st) {
+  const sec = $('#startSectie');
+  if (!st || st.klaar) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const n = st.stappen.filter((s) => s.klaar).length;
+  $('#startStand').textContent = n + ' van de ' + st.stappen.length + ' stappen gedaan. Dit blok verdwijnt als ze alle vier gedaan zijn.';
+  $('#startStappen').innerHTML = st.stappen.map((s) => '<li><p><strong>' + esc(s.titel) + '</strong> &middot; ' +
+    (s.klaar ? 'gedaan' : 'nog te doen') + '</p><p class="ds-meta">' + esc(s.uitleg) + '</p>' +
+    (s.id === st.volgende ? '<p><a class="ds-knop" href="#' + esc(s.naar) + '">Naar deze stap</a></p>' : '') + '</li>').join('');
+}

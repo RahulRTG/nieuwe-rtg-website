@@ -74,6 +74,10 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     /* vindbaarheid: deze zaak heeft nog geen site, dus de SEO Writer staat uit en het scherm zegt waarom */
     await page.waitForFunction(() => /nog geen website/.test(document.querySelector('#vbStand').textContent));
     assert.equal(await page.locator('#vbVoorstel').isDisabled(), true);
+    /* de startgids: niets gedaan, en de eerste stap wijst naar het merkdossier */
+    await page.waitForFunction(() => /0 van de 4 stappen gedaan/.test(document.querySelector('#startStand').textContent));
+    assert.equal(await page.locator('#startSectie').isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Naar deze stap' }).getAttribute('href'), '#dossierSectie');
     /* zonder dossier kan geen agent schrijven: de knop staat uit */
     assert.equal(await page.locator('#agentSchrijf').isDisabled(), true);
 
@@ -106,6 +110,9 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.getByRole('button', { name: 'Goedkeuren' }).click();
     await page.waitForFunction(() => /Goedgekeurd/.test(document.querySelector('#balie').textContent));
     assert.match(await page.locator('#balie').textContent(), /geplaatst op De Salon/);
+    /* dossier, voorstel en besluit zijn gedaan; nu wijst de gids naar de aanmeldingen */
+    await page.waitForFunction(() => /3 van de 4 stappen gedaan/.test(document.querySelector('#startStand').textContent));
+    assert.equal(await page.getByRole('link', { name: 'Naar deze stap' }).getAttribute('href'), '#studioSectie');
     assert.match(await page.locator('#balieStand').textContent(), /keten klopt/);
     assert.match(await page.locator('[data-regel="wacht"]').textContent(), /Er wacht niets/);
     const na = (await post('/api/supplier/salon/stats', {}, manager)).body;

@@ -93,6 +93,8 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; RTMAIL krijgt een concept
   /* de marketingochtend rijdt mee op dezelfde deur; bereik, boekingen en omzet zijn gemeten (Analytics Loop) */
   const o = lijst.body.ochtend;
   assert.ok(o && Array.isArray(o.regels), 'de balie draagt de ochtend');
+  /* en de startgids: dossier, voorstel en besluit staan, de aanmeldingen nog niet */
+  assert.equal(lijst.body.start.volgende, 'aanmelding');
   for (const id of ['bereik', 'aanvragen', 'omzet']) assert.equal(o.regels.find((r) => r.id === id).graad, 'gemeten', id);
   assert.match(o.regels.find((r) => r.id === 'omzet').tekst, /betaald, zonder wat werd terugbetaald/);
   assert.match(o.regels.find((r) => r.id === 'bereik').tekst, /nog geen website/);

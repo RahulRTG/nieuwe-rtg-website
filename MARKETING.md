@@ -704,8 +704,8 @@ De eigenaar vroeg om alles volledig te bouwen en nam daarvoor deze besluiten:
 | Directe factuur-AI | via de balie: eerst een voorstel, geboekt na goedkeuren |
 | Werk OS-betaalherinnering | de Invoice Chaser slaat een factuur over waarvoor Werk OS in de laatste veertien dagen al herinnerde |
 
-Open blijft vraag 2 van par. 6.8 (hoort Werk OS bij de lanceringskern). Die
-houdt het bouwen niet tegen.
+Vraag 2 van par. 6.8 besliste de eigenaar op 21 december 2026: **Werk OS
+(`/api/bedrijf`) hoort bij WorkOS in de lanceringskern.** Zie par. 6.8.
 
 *Uitgevoerd:* de directe factuur-AI legt een factuur nu als voorstel van de
 **Invoice Writer** op de balie (`kern/facturatie/plan.js`,
@@ -738,8 +738,11 @@ laatste bericht**. Gebouwd in `server/kern/marketing/proza.js`:
   zegt dat de manager namen en feiten nakijkt. Het model keurt niets goed.
 - Zonder model, of met `RTG_AI_UIT=1`, verandert er niets.
 
-Niet gedaan: de Comment & DM Agent (antwoord op een Salon-reactie) valt onder
-het marketingteam en niet onder dit besluit; hij schrijft nog uit zijn opzet.
+**Op 21 december 2026 ook de Comment & DM Agent** (antwoord op een
+Salon-reactie, `kern/marketing/studio.js`), onder dezelfde regels: het model
+ziet de ene reactie waarop de zaak antwoordt, op codenaam en zonder de
+spoedvlag van de balie, en niets van de post zelf of de andere reacties.
+`test/marketing-proza.test.js` 3b en `test/marketing-lokaalmodel-routes.test.js` 3.
 
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen
 - **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf
@@ -753,9 +756,11 @@ het marketingteam en niet onder dit besluit; hij schrijft nog uit zijn opzet.
 ### 6.8 Wat de eigenaar hier moet beslissen
 1. **Welke afdeling eerst.** Finance heeft de meeste basis (debiteuren,
    afboeken, aansluiting); Support en Pipeline volgen.
-2. **Hoort Werk OS (`/api/bedrijf`) bij "WorkOS" in de lanceringskern?**
-   `CONSOLIDATIE.md` noemt "WorkOS (het kantoor)" maar niet welke routes dat
-   zijn. Ticket Answering, Help Docs, Contract en Spend Tracking wonen daar.
+2. ~~**Hoort Werk OS (`/api/bedrijf`) bij "WorkOS" in de lanceringskern?**~~
+   *Besloten op 21 december 2026: ja.* `CONSOLIDATIE.md` noemt "WorkOS (het
+   kantoor)" zonder routes; de eigenaar rekende Werk OS (projecten, tickets,
+   betaalherinneringen) erbij. Gevolg: Werk OS moet voor de lancering dezelfde
+   productiepoort halen als de rest van de kern. Dat werk is nog niet gedaan.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
 4. **De directe factuur-AI**: laten staan, of ook via de balie?
 

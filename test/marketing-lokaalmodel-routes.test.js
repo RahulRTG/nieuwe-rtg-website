@@ -36,6 +36,7 @@ function nepModelserver() {
         const alles = JSON.stringify(body.messages || []);
         const tekst = /eigen website/.test(alles) ? '# Het wintermenu\n\nWij koken met de winter, rustig en ingetogen.'
           : /antwoord aan een gast/.test(alles) ? 'Dank voor uw bericht over de noten. Wij komen er vandaag bij u op terug.'
+          : /Salon-post/.test(alles) ? 'Dank voor uw reactie over de schaaldieren. Wij koken op verzoek zonder.'
           : 'Dank u.';
         res.setHeader('content-type', 'application/json');
         res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: tekst }, finish_reason: 'stop' }],
@@ -94,4 +95,21 @@ test('2. Support: het lokale model herschrijft het antwoord op een echte gastcha
   const p = model.verzoeken.find((x) => /antwoord aan een gast/.test(wat(x)));
   assert.match(wat(p), /allergisch voor noten/);
   assert.doesNotMatch(wat(p), /parkeren/, 'alleen het bericht waarop geantwoord wordt, niet de geschiedenis');
+});
+
+test('3. Comment & DM (besluit van 21 december): het lokale model schrijft het antwoord op een Salon-reactie, en ziet alleen die reactie', async () => {
+  const zakelijk = (await api('/api/login', { tier: 'business' })).body.token;
+  const post = await api('/api/supplier/salon/post', { text: 'Het wintermenu staat klaar.' }, manager);
+  assert.equal(post.status, 200, JSON.stringify(post.body));
+  const eerder = await api('/api/salon/reageer', { id: post.body.postId, tekst: 'Mooi seizoen, mooie kaart.' }, zakelijk);
+  assert.equal(eerder.status, 200, JSON.stringify(eerder.body));
+  const r = await api('/api/supplier/marketing/salon/reacties', {}, manager);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(r.body.model && r.body.model.herschreven >= 1, JSON.stringify(r.body.model));
+  const v = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((x) => x.soort === 'reactie');
+  assert.equal(v.aangepast.door, 'lokaal model');
+  assert.equal(v.status, 'wacht', 'het model keurt niets goed');
+  const p = model.verzoeken.find((x) => /Salon-post/.test(wat(x)));
+  assert.match(wat(p), /Mooi seizoen/);
+  assert.doesNotMatch(wat(p), /wintermenu staat klaar/, 'de post zelf gaat niet mee, alleen de reactie');
 });

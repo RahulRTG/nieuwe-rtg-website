@@ -32,7 +32,8 @@ const SOORT = { post: 'een korte post voor De Salon', mail: 'een e-mail', pagina
   /* De afdelingen (./proza.js, besluit van 20 december): klantberichten, op codenaam. */
   herinnering: 'een vriendelijke betalingsherinnering aan een klant', antwoord: 'een antwoord aan een gast of klant op zijn bericht',
   opvolging: 'een opvolgbericht aan een klant over een offerte', kickoff: 'een bericht aan een klant bij de start van een klus',
-  update: 'een korte stand van een lopende klus of project aan een klant', opener: 'een eerste reactie aan iemand die de zaak zelf iets vroeg' };
+  update: 'een korte stand van een lopende klus of project aan een klant', opener: 'een eerste reactie aan iemand die de zaak zelf iets vroeg',
+  reactie: 'een kort antwoord van de zaak op een reactie onder haar Salon-post' };
 
 function stemOpdracht(agent, d) {
   const v = (d && d.voice) || {};

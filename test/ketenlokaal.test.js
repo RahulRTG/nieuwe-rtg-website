@@ -1909,7 +1909,9 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   const gemeten = new Map([...mech.values()].filter(m => m.lokaalNiet).map(m => [m.doel, m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht)]));
   assert.deepEqual(new Map([...gemeten].sort()), new Map([...verwacht].sort()));
   assert.equal(uit.telling.deelsLokaal, verwacht.size, 'zichtbaar geteld naast alleenKeten');
-  assert.equal(uit.telling.deelsLokaalRijen, [...verwacht.values()].flat().length);
+  /* Een rij per doel een keer, ook met twee redenen; de redenen ernaast. */
+  assert.equal(uit.telling.deelsLokaalRijen, [...verwacht.values()].reduce((n, l) => n + new Set(l).size, 0));
+  assert.equal(uit.telling.deelsLokaalRedenen, [...verwacht.values()].flat().length);
   assert.ok([...gemeten.values()].flat().every(x => !/undefined/.test(x)), 'elke rij met zijn plek in de keten');
   /* Wat dat hier betekent, met naam. De routekaart van de Slotsuite staat er
      met de hand en is niet de stap van ci.yml (die leest ook de duurmeting van

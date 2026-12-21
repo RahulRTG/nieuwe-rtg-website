@@ -762,6 +762,8 @@ function meet(opties) {
      profiel is een besluit en geen andere machine. */
   const profiel = { soort: 'referentie', aanwezig };
 
+  /* Per doel een keer: een doel kan op meer sporten staan. */
+  const perDoel = f => new Map(sporten.flatMap(s => s.mechanismen).map(m => [m.doel, f(m)])).values();
   return { sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want
        scripts/meetkeuring.js leest ze samen: een uitleg zonder grens leest als
@@ -787,7 +789,8 @@ function meet(opties) {
       'Wat hij laadt, is zijn require-sluiting en wat een loper (LOPERS) of starter (KINDEREN) daarin als kind start; het kind van een ander ' +
       'script volgt deze meter niet. ' +
       'Beslist zo\'n lezing aantoonbaar over de uitslag (een programma dat de job niet neerzet), dan is de rij hier een andere handeling en telt hij niet. ' +
-      '`deelsLokaalRijen` telt die rijen; ' +
+      '`deelsLokaalRijen` telt die rijen, elke rij (regel en opdracht) per doel een keer, ook als hij om twee redenen hier niet draait; ' +
+      '`deelsLokaalRedenen` telt de redenen; ' +
       'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +
@@ -825,9 +828,15 @@ function meet(opties) {
          doel een keer. Dit is wel een norm (bewijsDeelsLokaalRijen in
          NORM.json, alleen omlaag): een mechanisme dat uit alleenKeten naar
          deels lokaal schuift, laat dit getal stijgen, en dat is dan een
-         versoepeling met een notitie en geen gratis daling. */
-      deelsLokaalRijen: [...new Map(sporten.flatMap(s => s.mechanismen).map(m => [m.doel, (m.lokaalNiet || []).length])).values()]
-        .reduce((a, b) => a + b, 0),
+         versoepeling met een notitie en geen gratis daling.
+         RIJEN EN GEEN REDENEN (tegenkeuring ronde 8). Een rij kan om twee
+         redenen hier niet draaien (een ondiepe checkout en een lezing van de
+         runner), en dan stond hij er twee keer in. Viel er een reden weg
+         terwijl de rij nog steeds niet lokaal draait, dan daalde de ratel. Nu
+         telt elke rij (regel en opdracht) per doel een keer; de redenen staan
+         ernaast in deelsLokaalRedenen, zodat er niets uit het zicht valt. */
+      deelsLokaalRijen: [...perDoel(m => new Set((m.lokaalNiet || []).map(x => x.rij + ' ' + x.opdracht)).size)].reduce((a, b) => a + b, 0),
+      deelsLokaalRedenen: [...perDoel(m => (m.lokaalNiet || []).length)].reduce((a, b) => a + b, 0),
       /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het
          mechanisme). Ook geen norm: zichtbaar, zodat een daling die uit een
          herleiding komt niet leest als een daling uit dezelfde handeling. */

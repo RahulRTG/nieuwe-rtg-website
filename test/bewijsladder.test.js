@@ -327,6 +327,28 @@ test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de kete
   assert.equal(uit.telling.deelsLokaalRijen, 3, 'twee benen van een matrix op dezelfde regel zijn een rij');
 });
 
+/* RIJEN EN GEEN REDENEN (tegenkeuring ronde 8). deelsLokaalRijen telde de
+   vermeldingen in lokaalNiet, en een rij die om twee redenen hier niet
+   draait (een ondiepe checkout en een job zonder setup-node en npm ci) stond
+   er twee keer in. Viel er een reden weg terwijl de rij nog steeds anders
+   draait, dan daalde de ratel. Nu telt elke rij een keer, en de redenen
+   staan ernaast. */
+test('deelsLokaalRijen telt een rij met twee redenen een keer, en deelsLokaalRedenen telt de redenen', t => {
+  const W = require('../scripts/lib/werkstroom');
+  const yaml = ['on: push', 'jobs:', '  kaal:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@x',
+    '      - run: node scripts/check.js --kaal'].join('\n') + '\n';
+  t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
+  const regel = W.ontleed(yaml).jobs.kaal.steps[1].__regel;
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [{ doel: 'scripts/check.js', stand: 'draait', oordeel: { lokaal: true }, sleutel: 'K',
+    gat: { werkstroom: 'x.yml', job: 'kaal', regel, stap: 'kaal', opdracht: 'node scripts/check.js --kaal' } }]);
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
+  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:' + regel, 'checkout'], ['x.yml:' + regel, 'jobinrichting']]);
+  assert.equal(uit.telling.deelsLokaalRijen, 1, 'een rij');
+  assert.equal(uit.telling.deelsLokaalRedenen, 2, 'twee redenen');
+  assert.match(uit.grens, /deelsLokaalRedenen/);
+});
+
 /* EEN BEEN DAT WEGVALT NAAST ZIJN TWEELING OP DEZELFDE REGEL (tegenkeuring
    ronde 8, mutant B1). Twee benen van een matrix met dezelfde sleutel: het
    plan houdt er een, en de ander valt weg. Op dezelfde regel van de YAML is
@@ -1009,8 +1031,8 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'test/native-artifact.test.js',
   ]);
   const t = m.telling;
-  assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.herleid], [92, 31, 32, 34, 58, 1],
-    'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, herleid');
+  assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
+    [92, 31, 32, 34, 49, 58, 1], 'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

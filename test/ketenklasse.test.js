@@ -50,7 +50,7 @@ test('de klassen zijn een gesloten verzameling, en de restlijst is klein en draa
     assert.ok(['productie', 'runner'].includes(r.klasse), doel + ': ' + r.klasse);
     assert.ok(r.waarom && r.waarom.length > 40, doel + ' zegt niet waarom');
     assert.ok(r.rij.opdracht instanceof RegExp && r.rij.werkstroom, doel + ' noemt de vorm van zijn rij niet');
-    assert.ok(r.rij.opdracht.test('node ' + doel + (r.klasse === 'runner' ? ' $gevonden' : ' "$RTG_LIVE_URL"')), doel);
+    assert.ok(r.rij.opdracht.test('node ' + doel + (r.klasse === 'runner' ? ' $gevonden' + (doel === 'scripts/toetsduur.js' ? ' --schrijf' : '') : ' "$RTG_LIVE_URL"')), doel);
     assert.ok(r.bron.length && r.bron.every(b => b.bestand && b.tekst), doel + ' noemt geen code die het bewijs is');
     assert.equal(K.bronOntbreekt(r, WORTEL), null, doel);
   }
@@ -739,6 +739,65 @@ test('de restlijst: de duur van de runners alleen na de download van hun metinge
      download binnen (mutant R7): een upload met toetsduur- in het midden is
      geen meting van de runners die hier binnenkomt. */
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf('.toetsduur', 'scherf-toetsduur-1'), dekking(true)) }).get(doel).klasse, null, 'toetsduur- in het midden');
+});
+
+/* WAT DE STAP VOOR DE RIJ DOET (tegenkeuring D3 ronde 3). De klasseregels
+   keken naar de vorm van de rij, de omgeving van de job en runs-on, maar niet
+   naar wat dezelfde stap voor de rij doet. Een toekenning, export of unset
+   van de variabele die de klasse draagt, of een source of eval die dat kan,
+   geeft de rij een andere waarde dan de keten: de sonde meet dan 127.0.0.1,
+   outputcollect de eigen run, evidence-base zonder token. En voor de runner
+   was de stap een run.includes: de find mocht in commentaar staan, in een
+   echo, na de rij, of overschreven worden, en een eigen .toetsduur mocht in
+   duurmetingen. In elk geval bleef de rij keten-eigen: open falen. */
+test('de klasse kijkt naar wat de stap voor de rij doet', () => {
+  const blok = (werkstroom, doel, rij, env, voor, als, extra) => deelIn({ [werkstroom]: kop.concat(job('j', null, (extra || []).concat(['      - run: |'],
+    (voor || []).map(r => '          ' + r), ['          ' + rij, '        env:'], Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)), null, als)) })
+    .get(doel).klasse;
+  const LIVE = { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' };
+  const gevallen = [
+    ['live-monitor.yml', 'scripts/sonde.js', 'node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', LIVE, 'productie', 'RTG_LIVE_URL', LIVE_ALS],
+    ['live-monitor.yml', 'scripts/publieke-tls-proef.js', 'node scripts/publieke-tls-proef.js "$RTG_LIVE_URL" --bewijs=tls-bewijs.json', LIVE, 'productie', 'RTG_LIVE_URL', LIVE_ALS],
+    ['w.yml', 'scripts/outputcollect.js', 'node scripts/outputcollect.js ../c x "$CI_RUN_ID" ../uit', { CI_RUN_ID: '${{ inputs.ci_run }}' }, 'vorige-run', 'CI_RUN_ID'],
+    ['w.yml', 'scripts/evidence-base.js', 'node scripts/evidence-base.js', { GITHUB_TOKEN: '${{ github.token }}' }, 'geheim', 'GITHUB_TOKEN']];
+  for (const [ws, doel, rij, env, klasse, naam, als] of gevallen) {
+    /* De opzet, met wat live-monitor.yml voor de sonde doet: een set, een
+       andere rij die de variabele alleen doorgeeft, en een toekenning aan iets anders. */
+    assert.equal(blok(ws, doel, rij, env, ['set +e', 'node scripts/publieke-tls-proef.js "$' + naam + '" --x', 'STATUS=$?', 'echo "${' + naam + '}"'], als), klasse, 'de opzet: ' + doel);
+    for (const voor of [naam + '=http://127.0.0.1:3000', naam + '=', 'export ' + naam + '=1', 'unset ' + naam, 'read -r ' + naam + ' < waarde.txt',
+      ': "${' + naam + ':=x}"', 'source ./waarden.sh', '. ./waarden.sh', 'eval "$(cat waarden.sh)"', 'export $(cat waarden.env)', 'declare -x "$(cat waarde.txt)"',
+      'printf -v ' + naam + ' %s x', 'PATH=./nep:$PATH', 'NODE_OPTIONS="--require ./scripts/x.js"', 'IFS=,', 'node() { echo nep; }'])
+      assert.equal(blok(ws, doel, rij, env, [voor], als), null, doel + ' na ' + voor);
+    /* Een eerdere stap die naar $GITHUB_ENV schrijft, kan de waarde voor elke latere stap zetten. */
+    assert.equal(blok(ws, doel, rij, env, null, als, ['      - run: echo "' + naam + '=1" >> "$GITHUB_ENV"']), null, doel + ' na $GITHUB_ENV');
+  }
+  /* De runner: de find is een toekenning aan gevonden voor de rij, buiten
+     commentaar, precies zoals ci.yml, zonder latere toekenning; de rij geeft
+     precies door wat ci.yml doorgeeft; en niets in de stap of tussen de
+     download en de stap legt een eigen meting in duurmetingen. */
+  for (const [doel, woord, staart] of [['scripts/toetsduur.js', '--lees', ' --schrijf'], ['scripts/gewichtdrift.js', '--meting', '']]) {
+    const FIND = 'gevonden=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/' + woord + ' /\' | tr \'\\n\' \' \')';
+    const scherf = ['  scherf:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/upload-artifact@v4', '        with:', '          name: toetsduur-scherf-1', '          path: .toetsduur'];
+    const haal = ['      - uses: actions/download-artifact@v4', '        with:', '          pattern: toetsduur-*', '          path: duurmetingen'];
+    const ROW = 'node ' + doel + ' $gevonden' + staart;
+    const duur = (regels, tussen) => deelIn({ 'ci.yml': kop.concat(scherf, ['  dekking:', '    runs-on: ubuntu-latest', '    steps:'], haal, tussen || [], ['      - run: |'],
+      regels.map(r => '          ' + r)) }).get(doel).klasse;
+    /* Zoals ci.yml: een stap ertussen die duurmetingen alleen leest. */
+    const leest = ['      - run: |', '          rondes=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--ronde /\' | tr \'\\n\' \' \')',
+      '          node scripts/veranderbereik.js $rondes --vastleggen'];
+    assert.equal(duur(['set -o pipefail', FIND, 'test -n "$gevonden"', ROW], leest), 'runner', 'de opzet: ' + doel);
+    for (const [naam, regels, tussen] of [
+      ['de find in commentaar', ['# ' + FIND, 'gevonden="' + woord + ' eigen/.toetsduur"', ROW]],
+      ['de find en daarna een andere waarde', [FIND, 'gevonden="' + woord + ' eigen/.toetsduur"', ROW]],
+      ['de find in een echo', ['echo "' + FIND.replace(/"/g, '') + '"', 'gevonden="' + woord + ' eigen/.toetsduur"', ROW]],
+      ['de find na de rij', ['gevonden="' + woord + ' eigen/.toetsduur"', ROW, FIND]],
+      ['de find met een eigen meting erbij', [FIND.replace(" | tr '\\n' ' ')", "; echo " + woord + " .toetsduur)"), ROW]],
+      ['een eigen meting in duurmetingen in de stap', ['mkdir -p duurmetingen/x && cp .toetsduur duurmetingen/x/.toetsduur', FIND, ROW]],
+      ['een eigen meting erbij in de rij', [FIND, 'node ' + doel + ' $gevonden ' + woord + ' .toetsduur' + staart]],
+      ['een eigen meting in duurmetingen in een stap ertussen', [FIND, ROW], ['      - run: cp .toetsduur duurmetingen/x/.toetsduur']],
+      ['een tweede download naar duurmetingen', [FIND, ROW], ['      - uses: actions/download-artifact@v4', '        with:', '          pattern: lokaal-*', '          path: duurmetingen']]])
+      assert.equal(duur(regels, tussen), null, doel + ': ' + naam);
+  }
 });
 
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3

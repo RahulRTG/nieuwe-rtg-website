@@ -113,13 +113,13 @@ const RESTLIJST = Object.freeze({
     bron: [{ bestand: 'scripts/sonde.js', tekst: 'const BASIS = (args.find(a => /^https?:\\/\\//.test(a))' }] }),
   'scripts/toetsduur.js': Object.freeze({ klasse: 'runner',
     waarom: 'schrijft de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier is een andere populatie',
-    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/toetsduur\.js \$gevonden(?:\s|$)/,
-      stap: "gevonden=$(find duurmetingen -name .toetsduur -type f | sed 's/^/--lees /'", download: DUUR, upload: RUNNERS },
+    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/toetsduur\.js \$gevonden --schrijf$/,
+      stap: "gevonden=$(find duurmetingen -name .toetsduur -type f | sed 's/^/--lees /' | tr '\\n' ' ')", download: DUUR, upload: RUNNERS },
     bron: [{ bestand: 'scripts/toetsduur.js', tekst: "if (process.argv[i] === '--lees') paden.push(path.resolve(WORTEL, process.argv[++i]));" }] }),
   'scripts/gewichtdrift.js': Object.freeze({ klasse: 'runner',
     waarom: 'legt het duurregister naast de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier meet de afstand tussen deze machine en de runners',
-    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/gewichtdrift\.js \$gevonden(?:\s|$)/,
-      stap: "gevonden=$(find duurmetingen -name .toetsduur -type f | sed 's/^/--meting /'", download: DUUR, upload: RUNNERS },
+    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/gewichtdrift\.js \$gevonden(?: --json > gewichtdrift\.json)?$/,
+      stap: "gevonden=$(find duurmetingen -name .toetsduur -type f | sed 's/^/--meting /' | tr '\\n' ' ')", download: DUUR, upload: RUNNERS },
     bron: [{ bestand: 'scripts/gewichtdrift.js', tekst: "if (process.argv[i] === '--meting') paden.push(path.resolve(WORTEL, process.argv[++i]));" }] })
 });
 
@@ -240,10 +240,14 @@ function leestNamen(gat, wortel) {
   return uit;
 }
 /* Gebruikt de rij een omgevingswaarde waarvan de expressie aan `past` voldoet?
-   Dan zegt het terug welke naam en waar. */
-function gebruiktWaarde(gat, wortel, past) {
+   Dan zegt het terug welke naam en waar. Een naam die de stap voor de rij zet
+   (stapZet hieronder), draagt die waarde niet meer; voor de reden van een doel
+   zonder klasse telt hij wel (`ruw`). */
+function gebruiktWaarde(gat, ctx, past, ruw) {
+  const wortel = ctx.wortel || WORTEL;
   if (expressies(gat.opdracht).some(past)) return 'de opdracht zelf noemt hem';
-  const namen = Object.entries(gat.env || {}).filter(([, v]) => typeof v === 'string' && expressies(v).some(past)).map(([k]) => k).sort();
+  const namen = Object.entries(gat.env || {}).filter(([, v]) => typeof v === 'string' && expressies(v).some(past)).map(([k]) => k)
+    .filter(k => ruw || !stapZet(gat, ctx, [k])).sort();
   const inOpdracht = namen.find(n => noemtNaam(gat.opdracht, n));
   if (inOpdracht) return 'de opdracht geeft $' + inOpdracht + ' door';
   const leest = namen.length ? leestNamen(gat, wortel) : new Set();
@@ -256,6 +260,58 @@ const jobVan = (gat, werkstromen) => {
   return ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] || null : null;
 };
 const stappenVan = job => (job && Array.isArray(job.steps) ? job.steps : []).filter(Boolean);
+const zonderCommentaarRegels = run => run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n');
+
+/* WAT DE STAP VOOR DE RIJ DOET (tegenkeuring D3 ronde 3). De klasseregels
+   keken naar de vorm van de rij, de omgeving van de job en runs-on, en niet
+   naar wat dezelfde stap voor de rij doet. RTG_LIVE_URL=http://127.0.0.1:3000
+   voor de sonde, CI_RUN_ID=$GITHUB_RUN_ID voor outputcollect of unset
+   GITHUB_TOKEN voor evidence-base gaf de rij een andere waarde dan de keten,
+   en hij bleef keten-eigen. Nu zet de stap iets (stapZet) als een opdracht
+   voor de rij, tot de LAATSTE keer dat hij in zijn stap staat:
+     - een van de namen noemt anders dan als $NAAM of ${NAAM} (een toekenning,
+       export, unset, read, ${NAAM:=x}, printf -v NAAM);
+     - een builtin is die een variabele zet of een tekst als schil uitvoert
+       (ZETTER), of printf -v; of een functie maakt;
+     - een variabele toekent die bepaalt wat er laadt of hoe de schil woorden
+       splitst (LAAD: PATH, NODE_OPTIONS, LD_PRELOAD, IFS en zo);
+   of als een eerdere stap van de job naar $GITHUB_ENV of $GITHUB_PATH schrijft
+   (invoer van elke latere stap; of de omgeving van de stap daar voorgaat, is
+   hier niet vast te stellen). Is de stap van de rij niet te vinden, dan ook.
+   Dan bewijst de rij niets (dicht falen). */
+const ZETTER = new Set(['export', 'declare', 'typeset', 'readonly', 'local', 'unset', 'read', 'readarray', 'mapfile', 'let', 'getopts',
+  'eval', 'source', '.', 'alias', 'function', 'trap']);
+const LAAD = /^(?:PATH|IFS|ENV|BASH_ENV|CDPATH|GLOBIGNORE|SHELLOPTS|BASHOPTS|HOME|NODE_[A-Z0-9_]+|LD_[A-Z0-9_]+|DYLD_[A-Z0-9_]+|npm_config_\w+|NPM_CONFIG_\w+)$/;
+const TOEKENNING = /^([A-Za-z_]\w*)(?:\[[^\]]*\])?\+?=/;
+function voorDeRij(gat, ctx) {
+  const stappen = stappenVan(jobVan(gat, ctx.werkstromen));
+  const i = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
+  if (i < 0) return null;
+  const os = W.opdrachtenUit(zonderCommentaarRegels(stappen[i].run)).map(o => o.opdracht);
+  const eind = os.lastIndexOf(String(gat.opdracht));
+  return eind < 0 ? null : { stappen, i, voor: os.slice(0, eind) };
+}
+/* Het eerste programmawoord na sleutelwoorden en toekenningen, en de namen die ervoor worden toegekend. */
+function kopVan(opdracht) {
+  const w = W_RS.woorden(opdracht);
+  let k = 0;
+  while (k < w.length && SLEUTELWOORD.test(w[k])) k++;
+  const gezet = [];
+  for (let m; k < w.length && (m = TOEKENNING.exec(w[k])); k++) gezet.push(m[1]);
+  return { gezet, woord: w[k], rest: w.slice(k + 1) };
+}
+function zetIets(o, namen) {
+  const k = kopVan(o);
+  if (k.gezet.some(n => LAAD.test(n) || namen.includes(n))) return true;
+  if (ZETTER.has(k.woord) || (k.woord === 'printf' && k.rest.some(x => /^-\w*v/.test(x))) || /^\s*[A-Za-z_][\w.-]*\s*\(\s*\)/.test(o)) return true;
+  return namen.some(n => new RegExp('(?<![A-Za-z0-9_])' + n + '(?![A-Za-z0-9_])').test(o.replace(new RegExp('\\$(?:\\{' + n + '\\}|' + n + '(?![A-Za-z0-9_]))', 'g'), '')));
+}
+function stapZet(gat, ctx, namen) {
+  const st = voorDeRij(gat, ctx);
+  if (!st) return true;
+  if (st.stappen.slice(0, st.i).some(s => /GITHUB_(?:ENV|PATH)/.test(String(s.run || '')))) return true;
+  return st.voor.some(o => zetIets(o, namen));
+}
 
 /* Alleen macOS: D8 ging daarover, en de eigenaar noemde geen ander platform.
    Een windows-runner bewijst dus niets en is tot een besluit lokaliseerbaar.
@@ -292,18 +348,41 @@ function vanRunners(gat, ctx, upload) {
     .filter(([, s]) => /upload-artifact/.test(String(s.uses || '')) && s.with && String(s.with.name || '').startsWith(upload.naam));
   return ups.length > 0 && ups.every(([, s]) => s.with.path === upload.path) && ups.some(([id]) => id !== gat.job);
 }
+/* DE FIND VAN DE RUNNER (tegenkeuring D3 ronde 3). Hier stond een
+   run.includes(v.stap): de find mocht in commentaar staan, in een echo, na de
+   rij, gevonden mocht daarna een andere waarde krijgen, en een eigen
+   .toetsduur mocht in duurmetingen. Nu is de find, precies zoals ci.yml hem
+   schrijft, de enige opdracht voor de rij in zijn stap die gevonden anders
+   noemt dan als $gevonden; wat er verder voor de rij staat, is onschuldig of
+   een eerdere rij van hetzelfde doel. In de stappen van de job voor die van de
+   rij noemt alleen de download van toetsduur-* duurmetingen buiten een `run`,
+   en in een `run` alleen een find die duurmetingen leest. Wat een bestand in
+   duurmetingen maakt zonder de map te noemen (een script met een vast pad),
+   ziet deze regel niet; zie KEURING.md par. 7. */
+const LEESFIND = /^[A-Za-z_]\w*=\$\(find duurmetingen -name \.toetsduur -type f \| sed 's\/\^\/--[a-z]+ \/' \| tr '\\n' ' '\)$/;
+const isDownload = (s, d) => /download-artifact/.test(String(s.uses || '')) && s.with && s.with.pattern === d.pattern && s.with.path === d.path;
+function runnerStap(gat, ctx, v) {
+  const st = voorDeRij(gat, ctx);
+  if (!st) return false;
+  const gevonden = st.voor.filter(o => zetIets(o, ['gevonden']) || /(?<![\w$])gevonden(?!\w)/.test(o.replace(/\$(?:\{gevonden\}|gevonden(?!\w))/g, '')));
+  if (gevonden.length !== 1 || gevonden[0] !== v.stap) return false;
+  if (st.voor.some(o => o !== v.stap && !onschuldig(o) && !v.opdracht.test(o))) return false;
+  return st.stappen.slice(0, st.i).every(s => isDownload(s, v.download) ||
+    (!noemtIn(Object.assign({}, s, { run: undefined, name: undefined, __regel: undefined }), v.download.path) &&
+      W.opdrachtenUit(zonderCommentaarRegels(String(s.run || ''))).every(o => !o.opdracht.includes(v.download.path) || LEESFIND.test(o.opdracht))));
+}
 function restRij(gat, regel, ctx) {
   const v = regel.rij;
   if (gat.werkstroom !== v.werkstroom || !v.opdracht.test(String(gat.opdracht || ''))) return null;
   for (const [naam, waarde] of Object.entries(v.env || {})) if ((gat.env || {})[naam] !== waarde) return null;
+  if (stapZet(gat, ctx, Object.keys(v.env || {}))) return null;
   if (v.jobAls && (jobVan(gat, ctx.werkstromen) || {}).if !== v.jobAls) return null;
   if (v.upload && !vanRunners(gat, ctx, v.upload)) return null;
   const stappen = stappenVan(jobVan(gat, ctx.werkstromen));
   const i = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
   if ((v.stap || v.download) && i < 0) return null;
-  if (v.stap && !stappen[i].run.includes(v.stap)) return null;
-  if (v.download && !stappen.slice(0, i).some(s => /download-artifact/.test(String(s.uses || '')) && s.with &&
-    s.with.pattern === v.download.pattern && s.with.path === v.download.path)) return null;
+  if (v.stap && !runnerStap(gat, ctx, v)) return null;
+  if (v.download && !stappen.slice(0, i).some(s => isDownload(s, v.download))) return null;
   if (bronOntbreekt(regel, ctx.wortel || WORTEL)) return null;
   return regel.waarom;
 }
@@ -322,13 +401,13 @@ function argvVan(opdracht) {
   const eind = w.findIndex(x => x.startsWith('#'));
   return eind < 0 ? w : w.slice(0, eind);
 }
-function zonderGeheim(r, wortel) {
+function zonderGeheim(r, ctx) {
   const regel = ZONDER_GEHEIM[r.doel];
-  const gat = r.gat;
+  const gat = r.gat, wortel = ctx.wortel || WORTEL;
   if (!regel || !regel.opdracht.test(String(gat.opdracht || ''))) return null;
   if (regel.woord && !argvVan(gat.opdracht).includes(regel.woord)) return null;
   const waarde = (gat.env || {})[regel.naam];
-  if (typeof waarde !== 'string' || !W.geheimIn(waarde)) return null;
+  if (typeof waarde !== 'string' || !W.geheimIn(waarde) || stapZet(gat, ctx, [regel.naam])) return null;
   if (!noemtNaam(gat.opdracht, regel.naam) && !leestNamen(gat, wortel).has(regel.naam)) return null;
   return bronOntbreekt(regel, wortel) ? null : regel.waarom;
 }
@@ -338,13 +417,14 @@ function zonderGeheim(r, wortel) {
 function rijBewijs(r, ctx) {
   const gat = r.gat;
   const uit = new Map();
-  const wortel = ctx.wortel || WORTEL;
+  /* Zet de stap voor de rij iets dat bepaalt wat er laadt, dan bewijst hij niets. */
+  if (stapZet(gat, ctx, [])) return uit;
   if (gat.geheim) {
-    const g = gebruiktWaarde(gat, wortel, geheimPast);
-    const z = g && zonderGeheim(r, wortel);
+    const g = gebruiktWaarde(gat, ctx, geheimPast);
+    const z = g && zonderGeheim(r, ctx);
     if (z) uit.set('geheim', 'de keten geeft een geheim mee, en ' + g + '; zonder kan hij het niet: ' + z);
   }
-  const a = gebruiktWaarde(gat, wortel, e => ANDERE_RUN.test(e));
+  const a = gebruiktWaarde(gat, ctx, e => ANDERE_RUN.test(e));
   if (a) uit.set('vorige-run', 'een invoer noemt een andere run, en ' + a);
   const p = platformVan(r, ctx);
   if (p) uit.set('platform', p);
@@ -568,7 +648,7 @@ function deel(doelen, ctx) {
     /* Een weggevallen tweeling draagt geen oordeel van het plan: dan zijn eigen. */
     const soortVan = x => x.r.stand === 'voorziening' ? 'voorziening' : x.r.soortReden || (x.r.oordeel || W.oordeel(x.r.gat)).soortReden || x.r.stand;
     const los = k.rijen.filter(x => !x.bewijs.size && !x.erf).sort((a, b) => (a.r.gat.geheim ? 1 : 0) - (b.r.gat.geheim ? 1 : 0))[0];
-    const gebruikt = los && los.r.gat.geheim ? gebruiktWaarde(los.r.gat, c.wortel, geheimPast) : null;
+    const gebruikt = los && los.r.gat.geheim ? gebruiktWaarde(los.r.gat, c, geheimPast, true) : null;
     const mac = los ? macVan(los.r.gat, c) : null;
     uit.set(k.doel, { klasse: null, waarom: !los ? 'de rijen bewijzen elk een klasse, maar niet dezelfde'
       : gebruikt ? plek(los.r.gat) + ' krijgt een geheim en ' + gebruikt + ', maar dat hij zonder dat geheim niet kan wat de rij vraagt, ' +

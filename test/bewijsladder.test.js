@@ -642,6 +642,26 @@ test('samenhang leest een bestand dat zijn job in de keten eerst maakt, en is da
   assert.match(rij.waarom, /DEKKING-LCOV\.info/);
 });
 
+/* DE TRIAGE ZONDER ZIJN SONDE (herstelronde 8). live-monitor.yml:65 draait
+   `node scripts/triage.js --uit=sonde.json --tls=tls-bewijs.json`, en die twee
+   bestanden schrijven de sonde en de TLS-proef een stap eerder zelf, naar het
+   pad dat ze als argument krijgen. Hier heette de rij draait: lokaal las de
+   triage geen invoer en stopte met exit 2 ("er is niets gemeten"), waar hij in
+   de keten een rode sonde duidt. Bovendien draait hij in de keten alleen na
+   die rode uitslag (`if: failure() && ...`). Zonder andere rij is het doel
+   keten. */
+test('de triage leest wat de sonde in zijn job eerst schrijft, en is daarom keten', () => {
+  const uit = meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/triage.js');
+  assert.ok(m, 'de triage staat op de ladder');
+  assert.equal(m.lokaal, false, JSON.stringify(m));
+  const rijen = ciH.plan({ alle: true, register: false, voorziening: zonderPeiling }).filter(r => r.doel === 'scripts/triage.js');
+  assert.deepEqual(rijen.map(r => [r.gat.werkstroom + ':' + r.gat.regel, r.stand, r.oordeel.soortReden]),
+    [['live-monitor.yml:65', 'niet-lokaal', 'producent']]);
+  assert.match(rijen[0].oordeel.reden, /sonde\.json|tls-bewijs\.json/);
+  assert.match(rijen[0].oordeel.reden, /regel 47/);
+});
+
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven
    nul staat, zijn lokaal en keten twee kwaliteitswerelden -- en dat hoort
    zichtbaar te zijn in plaats van weggerekend. */
@@ -952,13 +972,14 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/takken.js',
     'scripts/toetsduur.js',
     'scripts/toetsroutes.js',
+    'scripts/triage.js',
     'scripts/versheid.js',
     'test/kantoordeur.e2e.js',
     'test/mobile-content.e2e.js',
     'test/native-artifact.test.js',
   ]);
   const t = m.telling;
-  assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.herleid], [92, 30, 31, 35, 60, 1],
+  assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.herleid], [92, 31, 32, 34, 58, 1],
     'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, herleid');
 });
 

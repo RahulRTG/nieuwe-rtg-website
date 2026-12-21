@@ -67,6 +67,77 @@ test('een rij die een bestand leest dat een eerdere shellstap van zijn job maakt
   assert.equal(W.oordeel(gates[3]).lokaal, true, 'een andere job heeft zijn eigen checkout');
 });
 
+/* EEN BESTAND DAT EEN SCRIPT ZELF SCHRIJFT (herstelronde 8). In
+   live-monitor.yml schrijven de sonde en de TLS-proef hun uitslag zelf, naar
+   het pad dat ze als argument krijgen (`--json=sonde.json`,
+   `--bewijs=tls-bewijs.json`), en de triage leest die twee een stap later. De
+   omleiding hierboven zag dat niet, en hier las de triage dan geen invoer
+   (exit 2, "er is niets gemeten"): een geldige uitslag van een ander
+   experiment (BEWIJSMACHINE.md par. 6a). Een letterlijk pad als argument of
+   vlagwaarde van een eerdere stap is nu ook een producent, ook als die stap het
+   pad alleen zou lezen: wie het niet zeker weet, telt het hier niet. */
+test('een rij die een pad leest dat een eerdere stap van zijn job als argument meekrijgt, draait hier niet', () => {
+  const gates = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  sonde:', '    steps:',
+    '      - run: node scripts/triage.js --uit=sonde.json',
+    '      - id: meet',
+    '        run: |',
+    '          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json',
+    "          node scripts/publieke-tls-proef.js \"$RTG_LIVE_URL\" --bewijs='uit/tls-bewijs.json' \"${{ vars.X }}/ander.json\"",
+    '      - run: node scripts/triage.js --uit=sonde.json',
+    '      - run: node scripts/triage.js --tls=./uit/tls-bewijs.json',
+    '      - run: node scripts/triage.js --uit=elders.json',
+    '      - run: node scripts/triage.js --uit=ander.json',
+    '  ander:', '    steps:', '      - run: node scripts/triage.js --uit=sonde.json'
+  ].join('\n')).filter(g => g.soort === 'toets' && /triage/.test(g.opdracht));
+  assert.deepEqual(gates.map(g => g.regel), [6, 11, 12, 13, 14, 17]);
+  assert.equal(W.oordeel(gates[0]).lokaal, true, 'voor de sonde leest hij wat de checkout heeft');
+  const o = W.oordeel(gates[1]);
+  assert.equal(o.lokaal, false);
+  assert.equal(o.soortReden, 'producent');
+  assert.match(o.reden, /sonde\.json/);
+  assert.match(o.reden, /regel 7/);
+  assert.match(o.reden, /argument/);
+  assert.equal(W.oordeel(gates[2]).soortReden, 'producent', 'een vlagwaarde tussen aanhalingstekens is hetzelfde pad');
+  assert.equal(W.oordeel(gates[3]).lokaal, true, 'een pad dat geen eerdere stap noemt, leest de checkout');
+  assert.equal(W.oordeel(gates[4]).lokaal, true, 'een pad achter een expressie is geen letterlijk pad');
+  assert.equal(W.oordeel(gates[5]).lokaal, true, 'een andere job heeft zijn eigen checkout');
+});
+
+/* EEN STAP DIE ALLEEN NA EEN RODE STAP DRAAIT (herstelronde 8). De triage in
+   live-monitor.yml draait in de keten alleen als `if: failure() &&
+   steps.meet.outcome == 'failure'` geldt: hij duidt een rode sonde. Hier draait
+   hij los, zonder die rode uitslag ervoor, en dat is een ander experiment. Een
+   voorwaarde die de keten zelf kiest (`github.event_name`), of die ook na een
+   rode stap draait (`always()`, `!cancelled()`), maakt de handeling niet
+   anders: die rij draait hier wel. */
+test('een stap die de keten alleen na de uitslag van een eerdere stap draait, draait hier niet', () => {
+  const gates = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  sonde:', '    steps:',
+    '      - run: node scripts/check.js --a',
+    "        if: failure() && steps.meet.outcome == 'failure'",
+    '      - run: node scripts/check.js --b',
+    "        if: steps.meet.conclusion == 'success'",
+    '      - run: node scripts/check.js --c',
+    '        if: ${{ !cancelled() }}',
+    '      - run: node scripts/check.js --d',
+    '        if: always()',
+    '      - run: node scripts/check.js --e',
+    "        if: github.event_name == 'push'",
+    '  na:', '    if: failure()', '    steps:', '      - run: node scripts/check.js --f'
+  ].join('\n')).filter(g => g.soort === 'toets');
+  assert.deepEqual(gates.map(g => g.regel), [6, 8, 10, 12, 14, 19]);
+  const o = W.oordeel(gates[0]);
+  assert.equal(o.lokaal, false);
+  assert.equal(o.soortReden, 'stapvoorwaarde');
+  assert.match(o.reden, /failure\(\)/);
+  assert.equal(W.oordeel(gates[1]).soortReden, 'stapvoorwaarde');
+  assert.equal(W.oordeel(gates[2]).lokaal, true, '!cancelled() draait ook na een rode stap');
+  assert.equal(W.oordeel(gates[3]).lokaal, true, 'always() draait ook na een rode stap');
+  assert.equal(W.oordeel(gates[4]).lokaal, true, 'een keuze van de keten zelf is geen uitslag van een stap');
+  assert.equal(W.oordeel(gates[5]).soortReden, 'stapvoorwaarde', 'een job die alleen na een rode job draait');
+});
+
 test('onopgeloste stapcontext draait lokaal niet met een verzonnen lege waarde', () => {
   const gates = W.poortenVan('fixture.yml', [
     'on:', '  workflow_dispatch:', 'jobs:', '  bewijs:', '    steps:',

@@ -1864,8 +1864,10 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     ingericht.add(r.doel + ' ' + plek);
     zet(r.doel, plek + ' ' + r.gat.opdracht);
   }
+  /* live-monitor.yml viel weg in herstelronde 8: zijn enige rij (de triage)
+     leest wat de sonde in zijn job eerst schrijft en draait hier niet meer. */
   assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
-    ['ci.yml', 'live-monitor.yml', 'pages.yml', 'wacht.yml']);
+    ['ci.yml', 'pages.yml', 'wacht.yml']);
   /* En een rij die hier draait (ook in een replay of als tweeling, of in de
      vorm van een laag) terwijl wat hij laadt een waarde van de runner leest
      (herstelronde 6, scripts/lib/runnersluiting.js): per regel een keer. Een

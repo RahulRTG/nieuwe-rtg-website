@@ -977,6 +977,59 @@ function shellUitvoerVan(opdracht) {
   for (const m of tekst.matchAll(/(?:^|[\s;|&(])tee\s+(?:-a\s+)?(["']?)([^\s"'<>|&;()-][^\s"'<>|&;()]*)\1/g)) uit.push(m[2]);
   return uit.filter(p => !/^\$|^\/dev\//.test(p)).map(p => path.posix.normalize(p).replace(/^(?:\.\/)+/, ''));
 }
+/* WAT EEN STAP ALS PAD MEEGEEFT (herstelronde 8). Een script dat zelf schrijft,
+   krijgt zijn pad meestal als argument: in live-monitor.yml schrijft
+   `node scripts/sonde.js ... --json=sonde.json` zijn uitslag, en de triage
+   leest sonde.json een stap later. De omleiding hierboven ziet dat niet.
+
+   Hier telt de waarde van een vlag (`--json=X`) en een los woord dat een
+   bestand noemt (een naam met een extensie, of met een punt vooraan),
+   letterlijk: zonder variabele, expressie, URL of jokerteken. `origin/main` is
+   een ref en geen bestand, en een map ziet deze meter niet. Het programma en
+   het script dat de opdracht start, zijn invoer en tellen niet. Alleen een
+   script telt (node, npm, npx, cargo, sh): de argumenten van `find` of `sed`
+   zijn een patroon, en wat zo'n programma schrijft, ziet de omleiding
+   hierboven of niets (een `cp` of een `curl -o` ziet deze meter niet).
+
+   Of de stap het pad schrijft of alleen leest, ziet deze meter niet, en dat
+   hoeft ook niet: een pad dat niet in de checkout staat en niet uit een
+   artefact komt, bestaat in de keten alleen doordat de job het maakt, en een
+   latere lezer leest hier dan de checkout of een oude versie. Een gevolgd
+   bestand telt niet: dat is de checkout zelf. Een pad onder een download ook
+   niet: ci.yml leest journalen/scherm/.schermjournaal met dekking.js en daarna
+   met attributie.js, dat komt uit een artefact, en twee lezers maken geen
+   producent. Of een pad gevolgd is, zegt de index van git en niet wat hier
+   toevallig op schijf staat: een oude sonde.json van gisteren is geen checkout. */
+let gevolgdGemeten = null;
+function gevolgd() {
+  if (gevolgdGemeten) return gevolgdGemeten;
+  let lijst = '';
+  try {
+    lijst = require('child_process').execFileSync('git', ['ls-files', '-z'], { cwd: WORTEL, encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: Object.assign({}, process.env, require('./stempel').GIT_VAST) });
+  } catch (e) { /* geen git: dan is niets gevolgd, en telt elk pad (fail-closed) */ }
+  return (gevolgdGemeten = new Set(lijst.split('\0').filter(Boolean)));
+}
+function argumentPadenVan(opdracht, doel) {
+  const woorden = [];
+  let woord = null, aanhaling = null;
+  // Een expressie van de keten is nooit een letterlijk pad, ook niet met spaties erin.
+  for (const c of String(opdracht || '').replace(/\$\{\{[\s\S]*?\}\}/g, '$') + ' ') {
+    if (aanhaling) { if (c === aanhaling) aanhaling = null; else woord += c; continue; }
+    if (c === '"' || c === "'") { aanhaling = c; woord = woord || ''; continue; }
+    if (/\s/.test(c)) { if (woord !== null) woorden.push(woord); woord = null; continue; }
+    woord = (woord || '') + c;
+  }
+  const start = woorden.findIndex((w, i) => i > 0 && !w.startsWith('-'));
+  const script = woorden[0] === 'node' && start > 0 && /\.[cm]?js$/.test(woorden[start]) ? start : -1;
+  return woorden.map((w, i) => i === 0 || i === script ? null : /^--?[\w-]+=/.test(w) ? w.slice(w.indexOf('=') + 1) : w)
+    .filter(w => w && !w.startsWith('-') && !/[$`<>|&;*?[\]{}~]|:\/\/|\.\./.test(w) &&
+      /^(?:\.[\w-]+|[^.].*\.[A-Za-z][A-Za-z0-9]*)$/.test(w.split('/').pop()))
+    .map(w => path.posix.normalize(w).replace(/^(?:\.\/)+/, '')).filter(w => w !== doel);
+}
+/* Een pad vanaf de wortel van de checkout: vanaf de werkmap van de stap, en een
+   absoluut pad blijft wat het is. */
+const vanafWortel = (werkpad, pad) => path.posix.isAbsolute(pad) ? pad : path.posix.join(werkpad || '', pad);
 /* Leest deze rij dat bestand: zijn opdracht gebruikt het pad, of de bron van
    zijn doel noemt het als letterlijke tekst (dezelfde regel als
    scripts/ci-lokaal.js, leestRegister). */
@@ -1014,12 +1067,18 @@ function poortenVanDoc(ws) {
        poorten, de Slotsuite haar eigen stappen), dus leest de lezer de
        checkout of een oude versie. Zie shellUitvoerVan. */
     const shellUitvoer = [];
+    const geladen = [];
     const browser = browsersVan(stappen);
     /* Wat de job met apt neerzet VOOR deze stap: een pakket dat pas daarna komt,
        heeft de stap niet (scripts/lib/runnersluiting.js). */
     const pakkettenVoor = stap => [...require('./runnersluiting').aptPakketten(stappen.slice(0, stappen.indexOf(stap)))].sort();
     for (const stap of stappen) {
-      if (stap && typeof stap.uses === 'string' && /download-artifact/.test(stap.uses)) artefact = true;
+      if (stap && typeof stap.uses === 'string' && /download-artifact/.test(stap.uses)) {
+        artefact = true;
+        // Waar het artefact landt: wat daar staat, maakt geen stap van de job. Zonder letterlijk pad: overal.
+        const naar = stap.with && typeof stap.with.path === 'string' && !/\$\{\{/.test(stap.with.path) ? stap.with.path : '';
+        geladen.push(path.posix.normalize(naar || '.').replace(/^(?:\.\/)+/, '').replace(/\/+$/, '').replace(/^\.$/, ''));
+      }
       if (stap && typeof stap.uses === 'string' && stap.with && typeof stap.with === 'object' &&
           typeof stap.with.output === 'string' && stap.with.output && !/\$\{\{/.test(stap.with.output))
         actieUitvoer.add(stap.with.output);
@@ -1045,6 +1104,7 @@ function poortenVanDoc(ws) {
           env: Object.assign({}, ...[ws.doc.env, job.env, stap.env]
             .filter(v => v && typeof v === 'object' && !Array.isArray(v))),
           voorwaarde: typeof stap.if === 'string' ? stap.if : '',
+          jobVoorwaarde: typeof job.if === 'string' ? job.if : '',
           werkmap: plaats.werkmap, basis, werkplaats: plaats
         };
         if (soort === 'toets' && GEEN_POORT.includes(doel)) gat.soort = 'inrichting';
@@ -1060,7 +1120,8 @@ function poortenVanDoc(ws) {
         gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
-        gat.producent = gat.soort === 'toets' ? shellUitvoer.find(u => leestBestand(gat, u.pad)) || null : null;
+        // De laatste stap ervoor die het pad noemt: dat is wat de lezer in de keten ziet.
+        gat.producent = gat.soort === 'toets' ? shellUitvoer.findLast(u => leestBestand(gat, u.pad)) || null : null;
         const envWaarden = Object.values(gat.env);
         const onopgelosteOmgeving = Object.entries(gat.env)
           .some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
@@ -1075,7 +1136,10 @@ function poortenVanDoc(ws) {
         gat.matrixElders = gat.matrix ? matrixElders(job, stap) : [];
         gat.jobBrowser = browser.size > 0;
         uit.push(gat);
-        for (const pad of shellUitvoerVan(opdracht)) shellUitvoer.push({ pad: path.posix.join(plaats.pad || '', pad), regel: gat.regel });
+        for (const pad of shellUitvoerVan(opdracht)) shellUitvoer.push({ pad: vanafWortel(plaats.pad, pad), regel: gat.regel, hoe: 'omleiding' });
+        for (const pad of (soort === 'toets' ? argumentPadenVan(opdracht, gevonden.doel) : []).map(p => vanafWortel(plaats.pad, p)))
+          if (!gevolgd().has(pad) && !geladen.some(d => d === '' || pad === d || pad.startsWith(d + '/')))
+            shellUitvoer.push({ pad, regel: gat.regel, hoe: 'argument' });
       }
     }
   }
@@ -1153,7 +1217,20 @@ function oordeel(gat) {
      zodat een rij met een eerdere reden die reden houdt. */
   if (gat.producent)
     return { lokaal: false, soortReden: 'producent', reden: 'de opdracht leest ' + gat.producent.pad + ', dat een eerdere stap van zijn job ' +
-      '(regel ' + gat.producent.regel + ') in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie' };
+      '(regel ' + gat.producent.regel + ') ' + (gat.producent.hoe === 'argument' ? 'als argument meekrijgt en in de keten kan maken'
+        : 'in de keten maakt') + ', en die stap draait hier niet: hier leest hij de checkout of een oude versie' };
+  /* DE STAP DRAAIT ALLEEN NA DE UITSLAG VAN EEN EERDERE STAP (herstelronde 8).
+     De triage in live-monitor.yml draait in de keten alleen bij `failure() &&
+     steps.meet.outcome == 'failure'`: hij duidt een rode sonde. Hier draait hij
+     los, zonder die uitslag. Een voorwaarde die de keten zelf kiest
+     (`github.event_name`), of die ook na een rode stap draait (`always()`,
+     `!cancelled()`), blijft lokaal: die draait de lokale ronde juist ook. */
+  const naUitslag = [gat.voorwaarde, gat.jobVoorwaarde].find((v, i) => typeof v === 'string' &&
+    (/(?<!!\s*)\bfailure\s*\(\s*\)/.test(v) || (i === 0 && /\bsteps\.[A-Za-z_][\w-]*\.(?:outcome|conclusion)\b/.test(v))));
+  if (naUitslag)
+    return { lokaal: false, soortReden: 'stapvoorwaarde', reden: 'de keten draait deze ' + (naUitslag === gat.voorwaarde ? 'stap' : 'job') +
+      ' alleen na de uitslag van een eerdere ' + (naUitslag === gat.voorwaarde ? 'stap' : 'job') + ' (`if: ' + naUitslag.trim() +
+      '`); die draait hier niet, en zonder die uitslag is het een ANDERE handeling' };
   return { lokaal: true, soortReden: null, reden: null };
 }
 

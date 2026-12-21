@@ -156,8 +156,19 @@ function geenAndereUpload(jobs, up, d, patroon, weiger) {
 }
 /* Een been als kale aanroep van zijn doel, direct of via een npm-script dat
    precies dat doel is, met de omgeving van zijn stap. `verboden` zijn de
-   paden die de Slotsuite zelf kiest; een been dat ze zet, weigert. */
-function kaleAanroep(W, scripts, g, verboden, weiger) {
+   paden die de Slotsuite zelf kiest; een been dat ze zet, weigert.
+
+   DE HAKEN VAN npm (herstelronde 5). `npm run test:deel -- ...` draait eerst
+   pretest:deel, en dat is `npm run motor:build`: elk been van de keten bouwt
+   de Rust-motor van HEAD, en zakt als die niet bouwt. Hier werd het been
+   `node scripts/test-runner.js ...` en ging die haak verloren: de benen
+   gebruikten wat er toevallig in motor/target stond. Met `metHaken` geeft
+   deze functie de haken mee (`haken`), en wat ze van de machine vragen
+   (`eist`, cargo); het been speelt ze in dezelfde map en met dezelfde
+   omgeving (draai hieronder). Zonder `metHaken` weigert een been met een haak:
+   die laag speelt geen haken. Een haak die iets anders draait dan node of
+   cargo, weigert ook. */
+function kaleAanroep(W, scripts, g, verboden, weiger, metHaken) {
   const o = W.oordeel(g);
   if (!o.lokaal) weiger(g.opdracht + ' kan hier niet draaien: ' + o.reden);
   const w = g.opdracht.split(' ').filter(x => x !== '2>&1');
@@ -166,7 +177,13 @@ function kaleAanroep(W, scripts, g, verboden, weiger) {
   if (!args || !args.every(a => /^[\w./=-]+$/.test(a))) weiger(g.opdracht + ' is geen kale aanroep van ' + g.doel);
   const env = W.stapOmgeving(g);
   if (verboden.some(k => k in env)) weiger(g.opdracht + ' kiest zelf waar zijn journaal of duurmeting staat');
-  return { args, env };
+  const haken = npm ? W.hakenVan(g.opdracht, scripts) : { voor: [], na: [] };
+  const namen = haken.voor.concat(haken.na);
+  if (namen.length && !metHaken) weiger(g.opdracht + ' draait in npm eerst of daarna ' + namen.join(' en ') + ', en deze laag speelt geen haken');
+  const bladeren = namen.flatMap(h => W.bladerenVan('npm run ' + h, scripts));
+  const vreemd = bladeren.filter(b => !/^(?:node|cargo)\s/.test(b));
+  if (vreemd.length) weiger('een haak van ' + g.opdracht + ' draait ' + vreemd.join('; ') + ', en de Slotsuite weet niet wat dat van de machine vraagt');
+  return { args, env, haken: namen.length ? haken : null, eist: bladeren.some(b => /^cargo\s/.test(b)) ? [W.rustVan('')] : [] };
 }
 /* De samenvoeging: precies een stap tussen de download en `tot`, alleen een
    naam en een blok, zonder ketenwaarde en zonder eigen shell of werkmap, die
@@ -480,6 +497,7 @@ function toetsenVanKeten(tekst, ronde) {
   if (!makers.length || new Set(makers.map(m => m.job)).size !== makers.length || makers.some(m => !wachtV.includes(m.job)))
     weiger('niet elk journaal onder ' + d.pattern + ' komt van een eigen job waar ' + toets.job + ' op wacht');
   const stappen = [], duren = [], duurmetingen = [], benenUit = [];
+  const hakenEist = new Set();
   for (const job of wachtV) {
     const gaten = poorten.filter(g => g.job === job && g.doel === TESTDRAAIER);
     const maker = makers.find(m => m.job === job);
@@ -503,11 +521,13 @@ function toetsenVanKeten(tekst, ronde) {
     }
     const zonder = Object.assign({}, g, { env: Object.fromEntries(Object.entries(g.env || {}).filter(([k]) => !maker || k !== 'RTG_ROUTELOG')) });
     const benen = W.benen(zonder, { perBeen: true });
-    const draaien = benen.map(b => kaleAanroep(W, scripts, b, ['RTG_ROUTELOG', 'RTG_TOETSDUUR'], weiger));
+    const draaien = benen.map(b => kaleAanroep(W, scripts, b, ['RTG_ROUTELOG', 'RTG_TOETSDUUR'], weiger, true));
     const namen = maker ? namenPerBeen(maker.s, benen, d, patroon, weiger) : [];
     benen.forEach((b, i) => {
-      const { args, env } = draaien[i];
-      if ((b.voorzieningen || []).length || b.werkmap) weiger(b.opdracht + ' vraagt een voorziening of een eigen werkmap, en de testlaag eist niets');
+      const { args, env, haken, eist } = draaien[i];
+      for (const e of eist) hakenEist.add(e);
+      /* Wat een been vraagt, mag alleen komen uit zijn haken: die eist de laag. */
+      if ((b.voorzieningen || []).some(v => !eist.includes(v)) || b.werkmap) weiger(b.opdracht + ' vraagt een voorziening of een eigen werkmap, en de testlaag eist alleen wat zijn haken vragen');
       const id = [job, ...Object.values(b.been || {})].join('-');
       const werkruimte = path.join(ronde, 'werkruimte', id);
       let dekking = null;
@@ -525,7 +545,9 @@ function toetsenVanKeten(tekst, ronde) {
       if (!maker) vers.add(path.join(ronde, 'losse-journalen'));
       duren.push(duur);
       duurmetingen.push({ job, been: b.been || null, pad: duur, bestand: STANDAARDDUUR });
-      stappen.push(['toetsen ' + id, [NODE, [TESTDRAAIER, ...woorden], Object.assign({}, env, { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur })], gelijkAan(b)]);
+      const stap = [NODE, [TESTDRAAIER, ...woorden], Object.assign({}, env, { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur })];
+      if (haken) stap.push(undefined, undefined, haken);
+      stappen.push(['toetsen ' + id, stap, gelijkAan(b)]);
       for (const r of aanraken) stappen.push(['journaal aanraken ' + id, ['bash', ['-e', '-c', r], {}, path.dirname(journaal)]]);
     });
   }
@@ -538,7 +560,7 @@ function toetsenVanKeten(tekst, ronde) {
     ...m.lees.flatMap(p => ['--lees', lokaalVan(p)]),
     ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)], gelijkAan(m.g)]);
   return { vers: [...vers], stappen, duren, duurmetingen, benen: benenUit, journaal: samengevoegd,
-    eist: inrichtingVan([...new Set(benenUit.map(b => b.job))].map(j => jobs[j]).concat([V]), weiger),
+    eist: [...new Set(inrichtingVan([...new Set(benenUit.map(b => b.job))].map(j => jobs[j]).concat([V]), weiger).concat([...hakenEist]))].sort(),
     meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])),
       eist: inrichtingVan([jobs[J]], weiger) } };
 }
@@ -936,7 +958,7 @@ const LAGEN = [
      direct na de bouw en de poorten, op de boom zoals hij is vastgelegd;
      test/ketenlokaal.test.js speelt de echte volgorde na. */
   { id: 'kwalificatie', naam: 'DE RELEASEKWALIFICATIE (image = geteste bytes)', hard: true, overslaanBijSnel: true,
-    eist: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'], stappen: [
+    eist: [...new Set(['docker', 'schone-checkout', 'schone-werkboom', 'browser'].concat(KWALIFICATIE.eist))], stappen: [
     ['image en werkboom', [NODE, ['scripts/kwalificatie.js', '--lokaal', '--afbouw'], undefined, undefined, KWALIFICATIE.duur]]
   ] },
   /* DE TESTSUITE in de vorm van ci.yml (toetsenVanKeten hierboven): elk been
@@ -1055,10 +1077,22 @@ function laagMist(laag, peil) {
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
    anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
    de keten (de kwalificatie: die van haar job); anders 90 minuten. */
-async function draai(cmd, args, extraEnv, werkmap, grens) {
-  const r = await require('./lib/onderbreekbaar').draai(cmd, args, { cwd: werkmap || WORTEL, timeout: grens || 90 * 60 * 1000,
-    maxBuffer: 256 * 1024 * 1024, env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }), groepNa: true });
-  return { ok: r.status === 0, code: r.status, uit: r.uit, ms: r.ms };
+async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
+  /* De haken van npm (kaleAanroep): eerst `npm run <pre>`, dan de stap, en
+     alleen na een geslaagde stap `npm run <post>`, zoals npm het doet; zakt er
+     een, dan stopt de reeks. Elk in dezelfde map en met dezelfde omgeving, en
+     de grens geldt voor de hele reeks. */
+  const h = haken || { voor: [], na: [] };
+  const reeks = h.voor.map(n => ['npm', ['run', n]]).concat([[cmd, args]], h.na.map(n => ['npm', ['run', n]]));
+  const eind = Date.now() + (grens || 90 * 60 * 1000);
+  let uit = '', ms = 0, r = null;
+  for (const [c, a] of reeks) {
+    r = await require('./lib/onderbreekbaar').draai(c, a, { cwd: werkmap || WORTEL, timeout: Math.max(1, eind - Date.now()),
+      maxBuffer: 256 * 1024 * 1024, env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }), groepNa: true });
+    uit += r.uit || ''; ms += r.ms || 0;
+    if (r.status !== 0) break;
+  }
+  return { ok: r.status === 0, code: r.status, uit, ms };
 }
 
 /* HET BOUWSEL IS ER NIET VOOR EEN BEEN VAN DE KETEN (herstelronde 4). De laag
@@ -1077,6 +1111,15 @@ async function draai(cmd, args, extraEnv, werkmap, grens) {
    job (scripts/lib/bouwsel.js). */
 const BOUWSEL = path.join(WORTEL, 'public', 'dist');
 const bouwselOpzij = require('./lib/bouwsel').opzij;
+/* EN DE MOTOR (herstelronde 5). motor/target staat ook in .gitignore, en een
+   job van de keten heeft hem alleen als hij de motor zelf bouwt: in de
+   testbenen via de haak pretest:deel. Hier bleef het binaire bestand van een
+   eerdere bouw staan, en dat las een been als de motor van HEAD. Nu gaat
+   motor/target in dezelfde lagen opzij, voor de hele laag: de eerste haak
+   bouwt hem vers op HEAD, de volgende benen bouwen op dezelfde bron niets
+   anders, en een laag zonder haak ziet geen motor, zoals in de keten. Na de
+   laag staat de eigen bouw er weer. */
+const MOTOR = path.join(WORTEL, 'motor', 'target');
 
 /* Een vingerafdruk over alles wat de bouw schrijft: de samengeplakte bundels,
    het geminificeerde bouwsel en de service-workers. Verandert die door een
@@ -1243,7 +1286,7 @@ async function suite(opties) {
   const OB = require('./lib/onderbreekbaar');
   const lopend = { ronde: null, bouwsel: null };
   const los = OB.bewaak(async () => {
-    if (lopend.bouwsel) lopend.bouwsel.terug();
+    if (lopend.bouwsel) for (const b of lopend.bouwsel) b.terug();
     if (lopend.ronde) {
       const weg = await require('./lib/diensten').stop(Object.assign({}, o.diensten, { ronde: lopend.ronde }));
       if (!weg.ok) console.error(weg.fout);
@@ -1316,6 +1359,7 @@ async function verloop(o, lopend) {
     const toel = [];
     const ketenvorm = (laag.stappen || []).some(st => st[2] && st[2].keten);
     const bouwsel = bouwselOpzij(o.bouwsel || BOUWSEL, RONDE);
+    const motor = bouwselOpzij(o.motor || MOTOR, RONDE, 'motor');
     if (laag.diensten) {
       process.stdout.write('  ' + 'diensten'.padEnd(22));
       const t1 = Date.now();
@@ -1333,11 +1377,11 @@ async function verloop(o, lopend) {
       console.log(K.groen + 'staat' + K.uit + K.dim + '  ' + duur(laagMs) + '  ' + diensten.regels.join(', ') + K.uit);
     }
     try {
-      if (ketenvorm) { lopend.bouwsel = bouwsel; bouwsel.opzij(); }
-      for (const [naam, [cmd, args, env, werkmap, grens]] of laag.stappen) {
+      if (ketenvorm) { lopend.bouwsel = [bouwsel, motor]; bouwsel.opzij(); motor.opzij(); }
+      for (const [naam, [cmd, args, env, werkmap, grens, haken]] of laag.stappen) {
         if (ketenvorm) bouwsel.weg();
         process.stdout.write('  ' + naam.padEnd(22));
-        const r = await draai(cmd, args, env, werkmap, grens);
+        const r = await draai(cmd, args, env, werkmap, grens, haken);
         laagMs += r.ms;
         console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
         if (!r.ok) {
@@ -1347,7 +1391,7 @@ async function verloop(o, lopend) {
         }
       }
     } finally {
-      if (ketenvorm) { bouwsel.terug(); lopend.bouwsel = null; }
+      if (ketenvorm) { try { bouwsel.terug(); } finally { motor.terug(); lopend.bouwsel = null; } }
       if (diensten) {
         const weg = await opruimen();
         if (!weg.ok) { laagOk = false; toel.push('opruimen: ' + weg.fout); console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  ' + weg.fout); }

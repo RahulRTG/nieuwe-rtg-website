@@ -747,7 +747,11 @@ const echt = (j, opties) => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => 
 test('ronde.yml: staging en appbewijs zijn herspeelbaar, beproeving niet', () => {
   const staging = echt('staging'), app = echt('appbewijs'), beproeving = echt('beproeving');
   assert.equal(staging.ja, true, staging.waarom);
-  assert.deepEqual(staging.voorzieningen, ['cargo']);
+  /* De Rust-stap draait in motor/, en daar pint motor/rust-toolchain.toml het
+     kanaal: een andere voorziening dan de standaard-cargo van de wortel, die
+     de testlaag van de Slotsuite eist (herstelronde 5). */
+  const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml'), 'utf8'))[1];
+  assert.deepEqual(staging.voorzieningen, ['rust:' + kanaal]);
   assert.equal(app.ja, true, app.waarom);
   assert.deepEqual(app.voorzieningen, ['browser']);
   assert.equal(beproeving.ja, false);
@@ -776,7 +780,9 @@ test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', (
     assert.equal(k.length, 1, doel + ': een keer per job');
     assert.match(k[0].waarom, /^kandidaat = workflowrevisie; binding lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/);
   }
-  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, false, 'cargo staat niet in het referentieprofiel (D1): staging draait in de meting niet');
+  assert.ok(uit.profiel.aanwezig.includes('cargo'), 'de testlaag eist de standaard-cargo (de haak pretest:deel)');
+  assert.ok(!uit.profiel.aanwezig.some(n => n.startsWith('rust:')), 'en geen harde laag eist het kanaal van motor/rust-toolchain.toml');
+  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, false, 'het kanaal van motor/ staat niet in het referentieprofiel (D1): staging draait in de meting niet');
   assert.equal(mech.get('scripts/beproeving-ci-bewijs.js').lokaal, false);
 });
 

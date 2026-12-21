@@ -2141,3 +2141,53 @@ test('de voorziening webkit is de WebKit van de playwright uit de lockfile, en h
     assert.match(kaal.hoe, /start hier niet/);
   } finally { fs.rmSync(basis, { recursive: true, force: true }); }
 });
+
+/* DE HAKEN VAN npm HOREN BIJ DE VORM (herstelronde 5). `npm run test:deel --
+   x` draait eerst pretest:deel (`npm run motor:build`, dus cargo), en `node
+   scripts/test-runner.js x` niet. Die twee waren hier een vorm: een stap van de
+   Slotsuite zonder de haak dekte de rij van de keten met de haak. Nu staan de
+   haken in de vorm, en vraagt een rij met een haak die cargo draait de
+   voorziening `cargo`; een cargo-stap in motor/ vraagt het kanaal dat
+   motor/rust-toolchain.toml pint. */
+test('een npm-rij met een haak is een andere vorm dan het kale script, en vraagt wat de haak draait', () => {
+  const map = fixtureMap({ 'haak.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:',
+    '      - run: npm run test:deel -- --bestanden=a.test.js',
+    '      - run: cargo build --release --locked', '        working-directory: motor'] });
+  const kaal = [{ id: 'x', stappen: [['been', [process.execPath, ['scripts/test-runner.js', '--bestanden=a.test.js'], {}]]] }];
+  const metHaak = [{ id: 'x', stappen: [['been', [process.execPath, ['scripts/test-runner.js', '--bestanden=a.test.js'], {}, undefined, undefined,
+    { voor: ['pretest:deel'], na: [] }]]] }];
+  try {
+    const stand = lagen => lokaal.plan({ map, gedekt: lokaal.gewoneRonde(lagen), voorziening: () => ({ er: true }), register: false })
+      .find(r => r.gat.regel === 6).stand;
+    assert.notEqual(stand(kaal), 'gedekt', 'een stap zonder de haak dekt de rij met de haak niet');
+    assert.equal(stand(metHaak), 'gedekt', 'met dezelfde haak wel');
+    const rijen = W.poorten({ map });
+    assert.deepEqual(W.hakenVan('npm run test:deel -- --bestanden=a.test.js'), { voor: ['pretest:deel'], na: [] });
+    assert.ok(rijen.find(g => g.regel === 6).voorzieningen.includes('cargo'), 'de haak bouwt de motor met cargo');
+    const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml'), 'utf8'))[1];
+    assert.equal(W.rustVan('motor'), 'rust:' + kanaal, 'in motor/ pint rust-toolchain.toml het kanaal');
+    assert.equal(W.rustVan(''), 'cargo', 'in de wortel de standaard van de machine');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+test('de voorziening cargo is een stabiele cargo op het PATH van een stap, en rust:<kanaal> een kanaal van rustup', t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cargo-'));
+  const was = process.env.PATH;
+  t.after(() => { process.env.PATH = was; fs.rmSync(bin, { recursive: true, force: true }); });
+  const nep = versie => {
+    fs.writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\necho "' + versie + '"\n', { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, 'rustup'), '#!/bin/sh\n[ "$1 $2 $3 $4" = "run 1.97.1 cargo --version" ] && [ "$RUSTUP_AUTO_INSTALL" = 0 ] && echo "cargo 1.97.1 (x)" && exit 0\nexit 1\n', { mode: 0o755 });
+  };
+  process.env.PATH = bin + path.delimiter + was;
+  nep('cargo 1.97.0 (c980f4866 2026-06-30)');
+  assert.equal(lokaal.voorzieningStaat('cargo', { opdracht: '' }, true).er, true);
+  nep('cargo 1.99.0-nightly (abc 2026-12-01)');
+  const nightly = lokaal.voorzieningStaat('cargo', { opdracht: '' }, true);
+  assert.equal(nightly.er, false, 'een nightly is een ander kanaal dan de runner bouwt');
+  assert.match(nightly.hoe, /nightly/);
+  assert.equal(lokaal.voorzieningStaat('rust:1.97.1', { opdracht: '' }, true).er, true);
+  assert.equal(lokaal.voorzieningStaat('rust:1.2.3', { opdracht: '' }, true).er, false, 'een kanaal dat rustup hier niet heeft, en zonder het op te halen');
+  fs.rmSync(path.join(bin, 'cargo'));
+  fs.writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\nexit 127\n', { mode: 0o755 });
+  assert.equal(lokaal.voorzieningStaat('cargo', { opdracht: '' }, true).er, false);
+});

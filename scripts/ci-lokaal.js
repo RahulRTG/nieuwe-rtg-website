@@ -99,12 +99,12 @@ function gewoneRonde(lagen) {
       if (laag.bouw) { doelen.add('scripts/build.js'); vormen.add(vormVan('scripts/build.js', [], {}, '')); }
       if (laag.intern) doelen.add('scripts/keuring.js');
       for (const stap of laag.stappen || []) {
-        const [cmd, args, env, werkmap] = stap[1] || [];
+        const [cmd, args, env, werkmap, , haken] = stap[1] || [];
         const js = (args || []).find(a => typeof a === 'string' && a.endsWith('.js'));
         if (js) doelen.add(js.replace(/^\.\//, ''));
         const map = werkmap === undefined ? '' : path.relative(WORTEL, werkmap);
         if ((cmd === process.execPath || cmd === 'node') && js && args[0] === js && !map.startsWith('..') && !path.isAbsolute(map))
-          vormen.add(vormVan(js.replace(/^\.\//, ''), args.slice(1), env || {}, map));
+          vormen.add(vormVan(js.replace(/^\.\//, ''), args.slice(1), env || {}, map, haken));
         const k = stap[2] && stap[2].keten;
         if (k && (args || []).includes(k.doel)) merken.add(k.werkstroom + ':' + k.regel + ' ' + k.doel);
       }
@@ -206,9 +206,26 @@ function voorzieningStaat(naam, gat, vers, wortel) {
     const ref = naam.slice(7);
     uit = module.exports.gitRef(ref, w) ? { er: true } : { er: false, hoe: ref + ' bestaat hier niet (git fetch origin)' };
   } else if (naam === 'cargo') {
-    /* Een herspeelde job die zelf Rust bouwt (scripts/lib/jobreplay.js). */
-    const r = spawnSync('cargo', ['--version'], { encoding: 'utf8', timeout: 20000 });
-    uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen cargo (de Rust-toolchain van motor/)' };
+    /* De standaard-Rust van de machine, zoals `npm run motor:build` hem vanuit
+       de wortel krijgt (de haak pretest:deel, herstelronde 5): daar leest rustup
+       motor/rust-toolchain.toml niet. De keten pint die versie niet; de runner
+       bouwt met zijn stabiele. Gepeild op het PATH van een stap, in de wortel,
+       en een nightly of beta is een ander kanaal dan de keten draait. */
+    const r = spawnSync('cargo', ['--version'], { cwd: w, encoding: 'utf8', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) });
+    const versie = String(r.stdout || '').trim();
+    uit = r.status !== 0 ? { er: false, hoe: 'geen cargo (de Rust-toolchain die `npm run motor:build` vanuit de wortel gebruikt)' }
+      : /^cargo \d+\.\d+\.\d+ \(/.test(versie) ? { er: true }
+        : { er: false, hoe: 'de standaard-cargo hier is ' + versie + ', en de runner bouwt met een stabiele' };
+  } else if (naam.startsWith('rust:')) {
+    /* Het kanaal dat een rust-toolchain(.toml) in de map van een cargo-stap pint
+       (scripts/lib/werkstroom.js, rustVan): rustup zet het in de keten neer.
+       Hier is het er als rustup het heeft, zonder het op te halen. */
+    const kanaal = naam.slice(5);
+    const r = /^[\w.-]+$/.test(kanaal)
+      ? spawnSync('rustup', ['run', kanaal, 'cargo', '--version'], { encoding: 'utf8', timeout: 20000,
+        env: require('./lib/kindomgeving').kindOmgeving({ omgeving: { RUSTUP_AUTO_INSTALL: '0' } }) })
+      : { status: null };
+    uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen Rust ' + kanaal + ' (rustup toolchain install ' + kanaal + '; een rust-toolchain.toml pint hem)' };
   } else if (naam.startsWith('programma:')) {
     /* Een programma dat de keten in de job van een been met apt installeert
        (scripts/slotsuite.js, inrichtingVan). Gepeild zoals de toetsen het
@@ -465,14 +482,20 @@ function leestRegister(doel, register) {
 function lokaleVorm(gat, oordeel) {
   if (!oordeel.lokaal) return null;
   const opdracht = gat.opdracht;
-  const vorm = vormVan(gat.doel || opdracht, vormArgs(opdracht, gat.opgelost), W.stapOmgeving(gat), gat.werkmap || '');
+  const vorm = vormVan(gat.doel || opdracht, vormArgs(opdracht, gat.opgelost), W.stapOmgeving(gat), gat.werkmap || '',
+    W.hakenVan(opdracht, W.pakketScriptsVan(gat.basis || '')));
   return { opdracht, herleid: !!gat.samengevoegd, vorm };
 }
 /* De omgeving op naam gesorteerd: de volgorde in de YAML of in een stap van de
-   Slotsuite maakt geen andere handeling. */
-function vormVan(doel, args, env, werkmap) {
+   Slotsuite maakt geen andere handeling. De haken van npm wel (herstelronde 5):
+   `npm run test:deel -- x` bouwt eerst de Rust-motor (pretest:deel), en
+   `node scripts/test-runner.js x` niet. Een vorm zonder haken blijft wat hij
+   was, zodat de metingen van vorige rondes blijven gelden. */
+function vormVan(doel, args, env, werkmap, haken) {
   const omgeving = Object.fromEntries(Object.entries(env || {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  return doel + '|' + args.join(' ') + '|' + JSON.stringify(omgeving) + '|' + (werkmap || '');
+  const h = haken || {};
+  const namen = (h.voor || []).concat((h.na || []).map(n => '+' + n));
+  return doel + '|' + args.join(' ') + '|' + JSON.stringify(omgeving) + '|' + (werkmap || '') + (namen.length ? '|haken:' + namen.join(',') : '');
 }
 
 /* `wortel` is de boom waarvan de voorzieningen de stand lezen; standaard deze.

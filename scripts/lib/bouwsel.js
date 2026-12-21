@@ -36,8 +36,10 @@ function verhuis(van, naar) {
   }
 }
 
-function opzij(pad, ronde) {
-  const map = path.join(ronde, 'bouwsel');
+/* `naam` is de map in de ronde: een tweede pad (motor/target, scripts/slotsuite.js)
+   krijgt een eigen map, zodat de twee elkaar niet raken. */
+function opzij(pad, ronde, naam) {
+  const map = path.join(ronde, naam || 'bouwsel');
   let n = 0, weggezet = null;
   const weg = () => { if (fs.existsSync(pad)) verhuis(pad, path.join(map, 'van-stap-' + (++n))); };
   return {

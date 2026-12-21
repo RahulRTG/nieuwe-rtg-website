@@ -470,6 +470,57 @@ function doelVan(opdracht, scripts) {
    Een LEGE waarde vraagt niets: `DATABASE_URL: ''` (ronde.yml, de
    prestatieschuld) zet de database juist uit. Die las hier eerst als "deze
    poort vraagt PostgreSQL". */
+/* DE HAKEN VAN npm (herstelronde 5). Bij `npm run x` draait npm eerst het
+   script prex en daarna postx, als die bestaan; bij `npm test` net zo pretest
+   en posttest. package.json zet pretest, pretest:deel, pretest:gate en
+   preevidence:run elk op `npm run motor:build`, en dat is `cargo build`: elk
+   been van de keten bouwt de Rust-motor van HEAD, en zakt als die niet bouwt.
+   Een vorm zonder die haak is een andere handeling, want hij gebruikt wat er
+   toevallig in motor/target staat. scripts/slotsuite.js las `npm run test:deel
+   -- ...` eerst als `node scripts/test-runner.js ...`.
+     hakenVan     de haken van een npm-opdracht, voor en na.
+     bladerenVan  wat er in de hele boom uiteindelijk draait: haken en delen,
+                  tot vijf lagen diep. Een omhulsel als
+                  scripts/lokale-toetsomgeving.js wordt niet geopend.
+     rustVan      welke Rust een cargo-opdracht in een map krijgt. rustup leest
+                  rust-toolchain(.toml) vanaf de map omhoog: in motor/ is dat
+                  het kanaal dat motor/rust-toolchain.toml pint (`rust:<kanaal>`),
+                  in de wortel de standaard van de machine (`cargo`). */
+function npmScriptNaam(opdracht) {
+  const w = String(opdracht || '').trim().split(/\s+/);
+  if (w[0] !== 'npm') return null;
+  if (w[1] === 'run' || w[1] === 'run-script') return w[2] && !w[2].startsWith('-') ? w[2] : null;
+  return w[1] === 'test' || w[1] === 't' || w[1] === 'tst' ? 'test' : null;
+}
+function hakenVan(opdracht, scripts) {
+  const s = scripts || pakketScripts();
+  const heeft = n => Object.prototype.hasOwnProperty.call(s, n);
+  const naam = npmScriptNaam(opdracht);
+  if (!naam || !heeft(naam)) return { voor: [], na: [] };
+  return { voor: heeft('pre' + naam) ? ['pre' + naam] : [], na: heeft('post' + naam) ? ['post' + naam] : [] };
+}
+function bladerenVan(opdracht, scripts, diepte) {
+  const s = scripts || pakketScripts();
+  const d = diepte || 0;
+  const naam = npmScriptNaam(opdracht);
+  if (!naam || !Object.prototype.hasOwnProperty.call(s, naam) || d >= 5) return [String(opdracht || '').trim()];
+  const h = hakenVan(opdracht, s);
+  return [...h.voor, naam, ...h.na].flatMap(n => opdrachtenUit(s[n]).flatMap(o => bladerenVan(o.opdracht, s, d + 1)));
+}
+function rustVan(map) {
+  let d = map || '';
+  for (;;) {
+    for (const naam of ['rust-toolchain.toml', 'rust-toolchain']) {
+      let tekst;
+      try { tekst = fs.readFileSync(path.join(WORTEL, d, naam), 'utf8'); } catch (e) { continue; }
+      const m = /^\s*channel\s*=\s*"([\w.-]+)"\s*$/m.exec(tekst) || (naam === 'rust-toolchain' ? /^\s*([\w.-]+)\s*$/.exec(tekst) : null);
+      return 'rust:' + (m ? m[1] : 'onleesbaar');
+    }
+    if (!d) return 'cargo';
+    d = path.posix.dirname(d) === '.' ? '' : path.posix.dirname(d);
+  }
+}
+
 /* WELKE BROWSERS ZET DE JOB NEER? (herstelronde 5) scripts/browserinstall.js
    zet de Chromium van de playwright uit de lockfile neer: `browser`.
    `playwright install` zet de browsers neer die hij noemt, en zonder naam alle
@@ -512,6 +563,11 @@ function voorzieningen(gat, jobBrowsers) {
     if (motor === 'webkit') uit.add('webkit');
     else if (motor !== 'chromium') uit.add('browsermotor:' + motor);
   }
+  /* Wat een npm-opdracht met haar haken en delen draait, en een cargo-opdracht
+     zelf: de Rust van haar map (rustVan, hierboven). */
+  const basis = /^npm\s/.test(gat.opdracht) ? pakketMap(gat.basis || '') : gat.werkmap || '';
+  const bladeren = /^npm\s/.test(gat.opdracht) ? bladerenVan(gat.opdracht, basis ? pakketScriptsVan(basis) : undefined) : [String(gat.opdracht || '')];
+  if (bladeren.some(o => /^cargo(?:\s|$)/.test(o))) uit.add(rustVan(basis));
   // Een herleide waarde brengt haar eigen eis mee (de herleidingstabel hieronder).
   for (const h of gat.herleiding || []) for (const eis of h.eist) uit.add(eis);
   /* TWEE VOORZIENINGEN DIE UIT DE OPDRACHT ZELF KOMEN. Een `git diff
@@ -1201,4 +1257,5 @@ function metWerkruimte(gat, wortel) {
 
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
   werkstromen, poorten, poortenVan, oordeel, benen, matrixVan, stapOmgeving, omgevingsNamen, dienstenVan, metWerkruimte, geheimIn, RUNNER_STANDAARD, RUNNERNAAM,
+  hakenVan, bladerenVan, rustVan, pakketScriptsVan,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

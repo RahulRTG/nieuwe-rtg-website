@@ -459,7 +459,11 @@ function herspeelbaar(ws, jobId, gaten, opties) {
       stappen.push(model);
       continue;
     }
-    if (opdrachten.some(o => /^cargo\s/.test(o))) voorzieningen.add('cargo');
+    /* De Rust van de map (scripts/lib/werkstroom.js, rustVan): in motor/ pint
+       motor/rust-toolchain.toml het kanaal (`rust:<kanaal>`), en dat is een
+       andere voorziening dan de standaard-cargo van de wortel, die de testlaag
+       van de Slotsuite eist (herstelronde 5). */
+    if (opdrachten.some(o => /^cargo\s/.test(o))) voorzieningen.add(W.rustVan(werkmap === '.' ? '' : werkmap));
     Object.assign(model, { soort: 'run', run: stap.run, shell: SHELL[shell === undefined ? 'standaard' : shell], werkmap: werkmap === '.' ? '' : werkmap });
     stappen.push(model);
   }

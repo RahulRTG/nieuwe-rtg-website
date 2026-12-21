@@ -387,7 +387,9 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
   const ws = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8');
   assert.deepEqual(laag.stappen.map(s => s[1][4]), [Number(/timeout-minutes: (\d+)/.exec(ws)[1]) * 60000],
     'de grens van de job image, gelezen en niet overgetypt');
-  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined), [],
+  /* null: een been met een haak (herstelronde 5) heeft een plek na de grens,
+     en JSON maakt van het gat ervoor null. */
+  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
     'geen andere stap krijgt een eigen grens');
 });
 
@@ -450,9 +452,11 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   /* De programma's komen uit de apt-stap van de job van een been (de toets
      hierna); de rest is een voorziening die een poort van de keten vraagt. */
   const programmas = ['programma:espeak-ng', 'programma:turnserver'];
-  assert.deepEqual(eist, { tests: [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+  /* cargo: de haak pretest:deel van de benen, en npm test in de afbouw van de
+     kwalificatie (herstelronde 5). */
+  assert.deepEqual(eist, { tests: ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
     postgres: ['docker', NODE_EIS], keten: ['gitref:origin/main'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
-    dekking: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'] },
+    dekking: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
@@ -480,7 +484,7 @@ test('de Slotsuite: een programma dat een job met apt installeert, eist de laag 
   assert.deepEqual(apt('schermen'), ['programma:espeak-ng', 'programma:turnserver']);
   const lagen = lagenVanEenProces();
   const laag = id => lagen.find(l => l.id === id);
-  assert.deepEqual(laag('tests').eist, [NODE_EIS].concat(apt('toetsscherf')), 'de testlaag draait de benen van toetsscherf');
+  assert.deepEqual(laag('tests').eist, ['cargo', NODE_EIS].concat(apt('toetsscherf')), 'de testlaag draait de benen van toetsscherf, met hun haak');
   assert.deepEqual(laag('schermen').eist, ['browser', NODE_EIS].concat(apt('schermen')));
   assert.deepEqual(laag('a11y').eist, ['browser', NODE_EIS], 'de job a11y installeert niets met apt (alleen de Microsoft-bron gaat uit)');
 
@@ -548,7 +552,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 19, 'zeven eisen, de browser van de afbouw als achtste, en sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten');
+  assert.equal(peil.mock.calls.length, 21, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, en sinds herstelronde 5 cargo in de testlaag en de kwalificatie');
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
@@ -570,6 +574,78 @@ test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', a
     assert.equal(await slot.suite({ lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
     assert.equal(fs.existsSync(merk), true, 'met de voorziening draait de laag gewoon');
     assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* DE HAKEN VAN npm (herstelronde 5). In ci.yml draait elk been `npm run
+   test:deel -- ...`, en npm draait daarvoor pretest:deel: `npm run
+   motor:build`, dus cargo. Elk been van de keten bouwt zo de Rust-motor van
+   HEAD en zakt als die niet bouwt. De Slotsuite las het been als `node
+   scripts/test-runner.js ...` en noemde het toch gelijkAan de keten: hier
+   bouwde niets de motor, en de benen lazen wat er toevallig in motor/target
+   stond (een mutant met compile_error! bleef zo groen). Nu speelt het been
+   zijn haak mee, en eist de laag cargo; de kwalificatie ook, want npm test in
+   de afbouw heeft dezelfde haak. */
+test('de Slotsuite: elk been van de testlaag speelt de haak van npm mee, en de laag eist cargo', () => {
+  const lagen = lagenVanEenProces();
+  const laag = lagen.find(l => l.id === 'tests');
+  const scripts = JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts;
+  const ci = require('../scripts/lib/werkstroom').poortenVan('ci.yml', fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8'));
+  const benen = laag.stappen.filter(s => s[2] && s[2].keten && s[2].keten.doel === 'scripts/test-runner.js');
+  assert.ok(benen.length >= 3, 'de benen van de testlaag');
+  for (const b of benen) {
+    const rij = ci.find(g => g.regel === b[2].keten.regel && g.doel === 'scripts/test-runner.js');
+    const naam = /^npm run (\S+)/.exec(rij.opdracht)[1];
+    assert.ok(scripts['pre' + naam], 'in de keten draait ' + naam + ' met een haak');
+    assert.deepEqual(b[1][5], { voor: ['pre' + naam], na: [] }, b[0] + ' speelt de haak van npm niet mee');
+  }
+  assert.ok(laag.eist.includes('cargo'), 'de testlaag eist de cargo van de haak');
+  assert.ok(lagen.find(l => l.id === 'kwalificatie').eist.includes('cargo'), 'de kwalificatie eist hem voor npm test in de afbouw');
+});
+
+test('de Slotsuite: een stap draait eerst zijn voorhaak en na een geslaagde stap zijn nahaak, en een gezakte voorhaak stopt de stap', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-haken-'));
+  try {
+    const log = path.join(map, 'log');
+    const schrijf = w => 'node -e "require(\'fs\').appendFileSync(\'log\', \'' + w + ' \')"';
+    fs.writeFileSync(path.join(map, 'package.json'), JSON.stringify({ name: 'proef', private: true, scripts: {
+      prehaak: schrijf('voor'), posthaak: schrijf('na'), prezakt: 'node -e "process.exit(3)"' } }));
+    const been = (haken, code) => ['been', [process.execPath, ['-e', 'require("fs").appendFileSync("log", "been "); process.exit(' + (code || 0) + ')'],
+      {}, map, undefined, haken]];
+    const laag = (haken, code) => ({ id: 'proef', naam: 'PROEF', hard: true, stappen: [been(haken, code)] });
+    assert.equal(await slot.suite({ lagen: [laag({ voor: ['prehaak'], na: ['posthaak'] })], rapport: false }), 0);
+    assert.equal(fs.readFileSync(log, 'utf8'), 'voor been na ', 'npm draait de haken voor en na het script');
+    fs.rmSync(log);
+    assert.equal(await slot.suite({ lagen: [laag({ voor: ['prehaak'], na: ['posthaak'] }, 1)], rapport: false }), 1);
+    assert.equal(fs.readFileSync(log, 'utf8'), 'voor been ', 'na een gezakt script draait npm de nahaak niet');
+    fs.rmSync(log);
+    assert.equal(await slot.suite({ lagen: [laag({ voor: ['prezakt'], na: [] })], rapport: false }), 1, 'een gezakte voorhaak laat het been zakken');
+    assert.equal(fs.existsSync(log), false, 'en het been draait dan niet');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+test('de Slotsuite: een laag met benen van de keten ziet geen motor van een eerdere bouw, en daarna staat hij er weer', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-motor-'));
+  try {
+    const motor = path.join(map, 'target');
+    fs.mkdirSync(path.join(motor, 'release'), { recursive: true });
+    fs.writeFileSync(path.join(motor, 'release', 'rtg-motor'), 'oud');
+    const ziet = (naam, bouw) => [process.execPath, ['-e', 'const fs = require("fs"); const p = ' + JSON.stringify(path.join(motor, 'release', 'rtg-motor')) + ';' +
+      'fs.writeFileSync(' + JSON.stringify(path.join(map, naam)) + ', JSON.stringify(fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null));' +
+      (bouw ? 'fs.mkdirSync(require("path").dirname(p), { recursive: true }); fs.writeFileSync(p, "vers");' : '')]];
+    const merk = { keten: { werkstroom: 'ci.yml', regel: 1, doel: 'scripts/check.js' } };
+    const lagen = [{ id: 'keten', naam: 'KETEN', hard: true, stappen: [['een', ziet('een.json', true), merk], ['twee', ziet('twee.json'), merk]] },
+      { id: 'eigen', naam: 'EIGEN', hard: true, stappen: [['drie', ziet('drie.json')]] }];
+    assert.equal(await slot.suite({ lagen, rapport: false, motor, bouwsel: path.join(map, 'dist') }), 0);
+    const lees = naam => JSON.parse(fs.readFileSync(path.join(map, naam), 'utf8'));
+    assert.equal(lees('een.json'), null, 'het eerste been ziet geen motor van voor de ronde');
+    assert.equal(lees('twee.json'), 'vers', 'het volgende been ziet wat de haak in deze laag bouwde');
+    assert.equal(lees('drie.json'), 'oud', 'een laag zonder merk ziet de eigen bouw');
+    assert.equal(fs.readFileSync(path.join(motor, 'release', 'rtg-motor'), 'utf8'), 'oud', 'na de laag staat de eigen bouw er weer');
+    const ronden = fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('rtg-slotsuite-' + process.pid + '-'));
+    assert.deepEqual(ronden.filter(n => fs.existsSync(path.join(os.tmpdir(), n, 'motor'))), [], 'de motor van de laag blijft niet in de ronde staan');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
@@ -954,8 +1030,8 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
   assert.equal(JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts['test:deel'], 'node scripts/test-runner.js');
   const { laag, ronde, benen, metJournaal } = testlaag();
   assert.equal(laag.hard, true);
-  assert.deepEqual(laag.eist, [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
-    'de testlaag eist alleen de node en wat toetsscherf met apt installeert: een been dat een voorziening vraagt, weigert');
+  assert.deepEqual(laag.eist, ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+    'de testlaag eist alleen de node, wat toetsscherf met apt installeert en de cargo van de haak pretest:deel: een been dat een andere voorziening vraagt, weigert');
   assert.ok(path.isAbsolute(ronde) && !ronde.startsWith(WORTEL + path.sep), 'de ronde staat buiten de repository');
   for (const p of laag.vers) {
     assert.ok(p.startsWith(ronde + path.sep), p + ' staat in de ronde');
@@ -981,9 +1057,11 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
       const i = laag.stappen.findIndex(([naam]) => naam === 'toetsen ' + job + '-' + k);
       assert.ok(i >= 0, 'het been ' + job + '-' + k + ' staat in de laag');
       gezien++;
-      const [, [cmd, args, env, werkmap]] = laag.stappen[i];
+      const [, [cmd, args, env, werkmap, , haken]] = laag.stappen[i];
       assert.equal(cmd, process.execPath);
-      assert.equal(werkmap, undefined, 'het been draait in de repository, zoals in de keten in de checkout');
+      // null: JSON maakt van het gat voor de haak null (herstelronde 5).
+      assert.ok(werkmap === undefined || werkmap === null, 'het been draait in de repository, zoals in de keten in de checkout');
+      assert.deepEqual(haken, { voor: ['pretest:deel'], na: [] }, job + '-' + k + ': npm draait in de keten eerst pretest:deel');
       /* De lcov schrijft het been in zijn eigen werkruimte, op het pad dat
          ci.yml hem geeft: daar hernoemt de keten hem, en daar haalt de upload
          hem op. */

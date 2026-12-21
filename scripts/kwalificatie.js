@@ -291,6 +291,9 @@ function lokaalRoute(root, waarden, opties) {
   const stappen = [];
   const kandidaat = {};
   const gelaten = [];
+  /* Wat de gespeelde stappen van de machine vragen, zonder de diensten die de
+     route zelf start: de Slotsuite eist het voor haar laag. */
+  const eisen = new Set();
   let nodeBestand = null;
   for (const stap of job.steps || []) {
     if (stap && typeof stap.uses === 'string') {
@@ -324,13 +327,17 @@ function lokaalRoute(root, waarden, opties) {
         if (g.soort === 'toets') {
           const oordeel = W.oordeel(Object.assign({}, g, { opdracht: ingevuld }));
           if (!oordeel.lokaal) weiger('"' + o.opdracht + '" is hier een andere handeling: ' + oordeel.reden + '.');
-          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis'].includes(v));
+          /* cargo: `npm test` in de afbouw bouwt eerst de Rust-motor (pretest,
+             scripts/lib/werkstroom.js hakenVan); de laag van de Slotsuite eist
+             hem (`eist` hieronder), net als docker en de browser. */
+          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis', 'cargo'].includes(v));
           if (vreemd.length) weiger('"' + o.opdracht + '" vraagt ' + vreemd.join(', ') + ', en dat levert de route niet.');
           const buiten = require('./lib/diensten').bereikt(env, g.voorzieningen, diensten);
           if (buiten) weiger(buiten);
         }
         for (const [k, v] of Object.entries(env))
           if (/\$\{\{|\$[A-Za-z_{]/.test(String(v))) weiger('de stap van "' + o.opdracht + '" zet ' + k + ' op een waarde van de keten.');
+        if (g.soort === 'toets') for (const v of g.voorzieningen || []) if (v !== 'postgres' && v !== 'redis') eisen.add(v);
         stappen.push({ stap: stap.name || '', regel: g.regel, opdracht: o.opdracht, doel: g.soort === 'toets' ? g.doel : null,
           argv: woorden(ingevuld), env: Object.assign({}, kandidaat, env),
           diensten: (g.voorzieningen || []).some(v => v === 'postgres' || v === 'redis') });
@@ -361,7 +368,7 @@ function lokaalRoute(root, waarden, opties) {
     for (const r of SPEELT) if (r.verplicht && afbouw && !stappen.some(s => r.vorm.test(s.opdracht)))
       weiger('de lange route speelt de afbouw, en die staat niet voor de na-controle in release-image.yml.');
     if (!nodeBestand) weiger('de job zet geen node met setup-node; welke node de runner dan heeft, weet de route niet.');
-    return { stappen, gelaten, nodeBestand, diensten: stappen.some(s => s.diensten) ? diensten : [],
+    return { stappen, gelaten, nodeBestand, diensten: stappen.some(s => s.diensten) ? diensten : [], eist: [...eisen].sort(),
       duur: (Number(job['timeout-minutes']) || 360) * 60000 };
   }
 }

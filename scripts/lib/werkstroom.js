@@ -1230,9 +1230,12 @@ function oordeel(gat) {
      steps.meet.outcome == 'failure'`: hij duidt een rode sonde. Hier draait hij
      los, zonder die uitslag. Een voorwaarde die de keten zelf kiest
      (`github.event_name`), of die ook na een rode stap draait (`always()`,
-     `!cancelled()`), blijft lokaal: die draait de lokale ronde juist ook. */
+     `!cancelled()`), blijft lokaal: die draait de lokale ronde juist ook.
+     `cancelled()` zonder `!` (alleen na een afgebroken run) en `steps.X.outputs`
+     (alleen op de uitvoer van een eerdere stap) zijn ook een uitslag van iets
+     wat hier niet gebeurt (tegenkeuring D3 ronde 1). */
   const naUitslag = [gat.voorwaarde, gat.jobVoorwaarde].find((v, i) => typeof v === 'string' &&
-    (/(?<!!\s*)\bfailure\s*\(\s*\)/.test(v) || (i === 0 && /\bsteps\.[A-Za-z_][\w-]*\.(?:outcome|conclusion)\b/.test(v))));
+    (/(?<!!\s*)\b(?:failure|cancelled)\s*\(\s*\)/.test(v) || (i === 0 && /\bsteps\.[A-Za-z_][\w-]*\.(?:outcome|conclusion|outputs)\b/.test(v))));
   if (naUitslag)
     return { lokaal: false, soortReden: 'stapvoorwaarde', reden: 'de keten draait deze ' + (naUitslag === gat.voorwaarde ? 'stap' : 'job') +
       ' alleen na de uitslag van een eerdere ' + (naUitslag === gat.voorwaarde ? 'stap' : 'job') + ' (`if: ' + naUitslag.trim() +

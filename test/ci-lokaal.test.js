@@ -173,6 +173,32 @@ test('een stap die de keten alleen na de uitslag van een eerdere stap draait, dr
   assert.equal(W.oordeel(gates[5]).soortReden, 'stapvoorwaarde', 'een job die alleen na een rode job draait');
 });
 
+/* NA EEN AFGEBROKEN RUN, EN OP DE UITVOER VAN EEN STAP (tegenkeuring D3 ronde
+   1). naUitslag ving `failure()` en `steps.X.outcome`, maar niet `cancelled()`
+   zonder `!` (de keten draait de stap alleen als de run is afgebroken, en dat
+   gebeurt hier nooit) en niet `steps.X.outputs.Y` (de keten draait hem alleen
+   als een eerdere stap dat zo uitvoerde, en die draait hier niet). Allebei
+   zijn ze de uitslag van iets wat hier niet gebeurt. */
+test('een stap of job die alleen na een afbreking of op de uitvoer van een stap draait, draait hier niet', () => {
+  const gates = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  sonde:', '    steps:',
+    '      - run: node scripts/check.js --a',
+    '        if: cancelled()',
+    '      - run: node scripts/check.js --b',
+    '        if: ${{ cancelled() }}',
+    '      - run: node scripts/check.js --c',
+    "        if: steps.basis.outputs.found == 'true'",
+    '      - run: node scripts/check.js --d',
+    '        if: ${{ !cancelled() }}',
+    '      - run: node scripts/check.js --e',
+    "        if: inputs.outputs == 'x'",
+    '  na:', '    if: cancelled()', '    steps:', '      - run: node scripts/check.js --f'
+  ].join('\n')).filter(g => g.soort === 'toets');
+  assert.deepEqual(gates.map(g => g.regel), [6, 8, 10, 12, 14, 19]);
+  assert.deepEqual(gates.map(g => W.oordeel(g).soortReden), ['stapvoorwaarde', 'stapvoorwaarde', 'stapvoorwaarde', null, null, 'stapvoorwaarde']);
+  assert.match(W.oordeel(gates[2]).reden, /steps\.basis\.outputs\.found/);
+});
+
 test('onopgeloste stapcontext draait lokaal niet met een verzonnen lege waarde', () => {
   const gates = W.poortenVan('fixture.yml', [
     'on:', '  workflow_dispatch:', 'jobs:', '  bewijs:', '    steps:',

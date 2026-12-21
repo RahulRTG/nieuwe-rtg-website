@@ -375,7 +375,7 @@ function bronVan(pad) {
 function eigenScripts(gat) {
   const uit = new Set();
   for (const tekst of [gat.opdracht, gat.opgelost])
-    for (const m of String(tekst || '').matchAll(/(?:^|[\s'"=])((?:scripts|server|test)\/[^\s'"]+\.js)\b/g))
+    for (const m of String(tekst || '').matchAll(/(?:^|[\s'"=])(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.js)\b/g))
       uit.add(gat.basis ? path.posix.join(gat.basis, m[1]) : m[1]);
   return [...uit];
 }
@@ -496,7 +496,11 @@ function doelVan(opdracht, scripts) {
     cmd = scripts[m[1]];
   }
   if (samengesteld) return { doel: cmd, opgelost: cmd, samengesteld: true };
-  const js = /(?:^|\s)((?:scripts|server|test)\/[^\s'"]+\.js)/.exec(cmd);
+  /* Met of zonder `./` ervoor (herstelronde 7): `node ./scripts/x.js` is
+     hetzelfde doel, en zonder deze vorm telde hij als een eigen doel zonder
+     runnerwaarde en zonder sluiting. Ook in eigenScripts en in
+     scripts/lib/runnersluiting.js (beginVan). */
+  const js = /(?:^|\s)(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.js)/.exec(cmd);
   if (js) return { doel: js[1], opgelost: cmd, samengesteld: false };
   return { doel: cmd.split(/\s+/).slice(0, 2).join(' '), opgelost: cmd, samengesteld: false };
 }

@@ -200,7 +200,7 @@ function beginVan(gat, wortel) {
   const uit = new Set();
   const teksten = tekstenVan(gat);
   for (const t of teksten)
-    for (const m of t.matchAll(/(?:^|[\s'"=])((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g))
+    for (const m of t.matchAll(/(?:^|[\s'"=])(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g))
       uit.add(gat.basis ? path.posix.join(gat.basis, m[1]) : m[1]);
   for (const loper of Object.keys(LOPERS)) {
     if (!uit.has(loper)) continue;

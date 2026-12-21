@@ -63,6 +63,25 @@ test('de sluiting volgt require, ook van een toetsbestand dat een loper laadt', 
     [{ bestand: 'test/lib/hulp.js', naam: 'CI' }]);
 });
 
+/* `node ./scripts/x.js` IS `node scripts/x.js` (herstelronde 7). Het doel, de
+   eigen scripts (runnerwaardeVan) en het begin van de sluiting zochten een pad
+   dat direct na een spatie begint; met `./` ervoor vond geen van drie iets, en
+   dan telde een rij die scripts/plan.js draait (GITHUB_ACTIONS, GITHUB_RUN_ID)
+   als lokaal, onder het doel `node ./scripts/plan.js`. */
+test('een pad met ./ ervoor is hetzelfde doel, dezelfde runnerwaarde en dezelfde sluiting', () => {
+  const yaml = op => ['on:', '  pull_request:', 'jobs:', '  j:', '    runs-on: ubuntu-latest', '    steps:', '      - run: ' + op].join('\n') + '\n';
+  const [kaal] = W.poortenVan('w.yml', yaml('node scripts/plan.js --x'));
+  const [punt] = W.poortenVan('w.yml', yaml('node ./scripts/plan.js --x'));
+  const [twee] = W.poortenVan('w.yml', yaml('node ././scripts/plan.js --x'));
+  assert.ok(kaal.runnerwaarde.length, 'de opzet: scripts/plan.js leest een waarde van de runner');
+  for (const g of [punt, twee]) {
+    assert.equal(g.doel, 'scripts/plan.js', g.opdracht);
+    assert.deepEqual(g.runnerwaarde, kaal.runnerwaarde, g.opdracht);
+    assert.deepEqual(RS.beginVan(g, WORTEL), RS.beginVan(kaal, WORTEL), g.opdracht);
+    assert.deepEqual(W.oordeel(g), W.oordeel(kaal), g.opdracht);
+  }
+});
+
 test('de lopers kiezen hun bestanden zoals LOPERS zegt', () => {
   const lees = (p) => fs.readFileSync(path.join(WORTEL, p), 'utf8');
   for (const [loper, l] of Object.entries(RS.LOPERS)) {

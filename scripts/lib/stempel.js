@@ -132,9 +132,17 @@ function git(args, wortel) {
    van de lokale keten krijgt ze ook niet mee (scripts/ci-lokaal.js). En `-z`:
    zonder die vlag zet git een pad met een niet-ASCII-teken tussen
    aanhalingstekens, en dan herkende isCodePad `"server/é.js"` niet als code.
-   Faalt git, dan null: onbekend is niet schoon. */
+   Faalt git, dan null: onbekend is niet schoon.
+
+   En zonder de configuratie van de ontwikkelaar (herstelronde 6): HOME gaat
+   mee, en daarmee lazen git en elk kind ~/.gitconfig en /etc/gitconfig, met
+   bijvoorbeeld core.quotepath=false. De runner heeft geen van beide. Een vaste
+   lege configuratie (GIT_VAST) in plaats daarvan, hier en in elk kind van de
+   lokale keten (scripts/lib/kindomgeving.js). De configuratie van de repo zelf
+   blijft: die heeft de keten ook. */
+const GIT_VAST = Object.freeze({ GIT_CONFIG_GLOBAL: require('os').devNull, GIT_CONFIG_NOSYSTEM: '1' });
 function gitOmgeving() {
-  return Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam)));
+  return Object.assign(Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam))), GIT_VAST);
 }
 function boomStatus(wortel) {
   let uit;
@@ -429,5 +437,5 @@ function stempelVan(bestand) {
   } catch (e) { return undefined; }   // undefined = het bestand is er niet; null = wel, maar zonder stempel
 }
 
-module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, boomStatus, gitOmgeving, sluiting,
+module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, boomStatus, gitOmgeving, GIT_VAST, sluiting,
   nuCommit, stempelVan, isCodePad, CODEPADEN, CODE, WORTEL };

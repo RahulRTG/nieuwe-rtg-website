@@ -1037,7 +1037,10 @@ test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten e
     for (const n of Object.keys(shell)) assert.equal(env[n], undefined, n + ' komt uit de shell en niet uit de YAML');
     for (const [n, v] of Object.entries(machine)) assert.equal(env[n], v, n + ' is de machine');
     for (const [n, v] of Object.entries(rij.omgeving)) assert.equal(env[n], v, n + ' zet de YAML zelf');
-    assert.deepEqual(Object.keys(env).filter(n => !(n in process.env) && !(n in rij.omgeving)), []);
+    /* En de vaste configuratie voor git en npm (herstelronde 6), en verder niets. */
+    const { VAST } = require('../scripts/lib/kindomgeving');
+    for (const [n, v] of Object.entries(VAST)) assert.equal(env[n], v, n + ' is de vaste configuratie');
+    assert.deepEqual(Object.keys(env).filter(n => !(n in process.env) && !(n in rij.omgeving) && !(n in VAST)), []);
     /* De kinderen zelf: de lokale keten en de Slotsuite, en de sms-weg van de server. */
     const kind = lokaal.draai({ opdracht: "node -e '" + sms + "'", omgeving: { STAP: 'ja', CI: 'uit-de-yaml' } });
     const slot = await require('../scripts/slotsuite').draai(process.execPath, ['-e', sms], { STAP: 'ja' });
@@ -1603,6 +1606,63 @@ test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de she
   } finally {
     for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
     for (const r of weg) fs.rmSync(r, { recursive: true, force: true });
+  }
+});
+
+/* DE CONFIGURATIE VAN DE ONTWIKKELAAR GAAT NIET MEE (herstelronde 6). De
+   toelaatlijst liet HOME door, en daarmee ~/.gitconfig en ~/.npmrc, en
+   /etc/gitconfig kwam er ook bij; de vorm in de omgeving (GIT_CONFIG_*,
+   npm_config_*) ging er wel uit. Met core.quotepath=false keurde de herleide
+   deltapoort een nieuw bestand met een niet-ASCII-naam dat hij op de runner
+   overslaat, met registry= las npm audit een andere bron, en met
+   ignore-scripts=true sloeg npm test zijn voorhaak over (de Rust-motor). Een
+   kind krijgt nu een vaste configuratie: geen globale en geen systeem-config
+   voor git, en geen gebruikers- en globale npmrc. De lezing van de boom
+   (scripts/lib/stempel.js, gitOmgeving) net zo. */
+test('de configuratie in HOME en /etc gaat niet mee naar een poort of naar de lezing van de boom', () => {
+  const { spawnSync } = require('node:child_process');
+  const stempel = require('../scripts/lib/stempel');
+  const thuis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-thuis-'));
+  const pakket = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-voorhaak-'));
+  const namen = ['HOME', 'XDG_CONFIG_HOME', 'NPM_CONFIG_USERCONFIG', 'npm_config_userconfig', 'NPM_CONFIG_GLOBALCONFIG', 'npm_config_globalconfig',
+    'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_COUNT'];
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  try {
+    fs.writeFileSync(path.join(thuis, '.gitconfig'), '[core]\n\tquotepath = false\n[status]\n\tshowUntrackedFiles = no\n');
+    fs.writeFileSync(path.join(thuis, '.npmrc'), 'registry=http://127.0.0.1:9/\nignore-scripts=true\n');
+    fs.writeFileSync(path.join(pakket, 'package.json'), JSON.stringify({ name: 'voorhaak', version: '1.0.0', private: true,
+      scripts: { pretoets: 'echo VOORHAAK-DRAAIT', toets: 'echo TOETS-DRAAIT' } }));
+    for (const n of namen) delete process.env[n];
+    process.env.HOME = thuis;
+    const lees = (env, cmd, args, cwd) => spawnSync(cmd, args, { cwd: cwd || pakket, env, encoding: 'utf8', timeout: 60000 });
+    /* Eerst de opzet: met de shell zoals hij is, ziet een proces de configuratie. */
+    assert.equal(lees(process.env, 'git', ['config', '--get', 'core.quotepath']).stdout.trim(), 'false');
+    assert.equal(lees(process.env, 'npm', ['config', 'get', 'registry']).stdout.trim(), 'http://127.0.0.1:9/');
+    assert.doesNotMatch(lees(process.env, 'npm', ['run', 'toets']).stdout, /VOORHAAK-DRAAIT/);
+
+    /* De omgeving die een poort krijgt (lokaal.draai, via kindOmgeving). */
+    const r = lokaal.draai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving: {} });
+    assert.equal(r.ok, true, r.uit);
+    const kind = JSON.parse(r.uit.trim().split('\n').pop());
+    assert.equal(kind.HOME, thuis, 'de thuismap zelf blijft: Playwright en cargo vinden er hun spullen');
+    const git = lees(kind, 'git', ['config', '--get', 'core.quotepath']);
+    assert.equal([git.status, git.stdout.trim()].join(' '), '1 ', 'core.quotepath komt niet uit ~/.gitconfig');
+    assert.doesNotMatch(lees(kind, 'git', ['config', '--list', '--show-origin']).stdout, /\/etc\/gitconfig|\.gitconfig/, 'ook niet uit /etc/gitconfig');
+    assert.equal(lees(kind, 'npm', ['config', 'get', 'registry']).stdout.trim(), 'https://registry.npmjs.org/', 'de standaardbron, zoals de runner');
+    assert.equal(lees(kind, 'npm', ['config', 'get', 'ignore-scripts']).stdout.trim(), 'false');
+    assert.match(lees(kind, 'npm', ['run', 'toets']).stdout, /VOORHAAK-DRAAIT[\s\S]*TOETS-DRAAIT/, 'de voorhaak draait, zoals in de keten');
+    /* Wat de stap zelf zet, wint: dat staat in de YAML en dus ook in de keten. */
+    const eigen = lokaal.draai({ opdracht: 'node -e console.log(process.env.npm_config_userconfig)', omgeving: { npm_config_userconfig: '/stap/npmrc' } });
+    assert.equal(eigen.uit.trim().split('\n').pop(), '/stap/npmrc');
+
+    /* De lezing van de boom: dezelfde vaste git-configuratie. */
+    const boom = lees(stempel.gitOmgeving(), 'git', ['config', '--list', '--show-origin']);
+    assert.doesNotMatch(boom.stdout, /\/etc\/gitconfig|\.gitconfig/);
+    assert.equal(lees(stempel.gitOmgeving(), 'git', ['config', '--get', 'core.quotepath']).status, 1);
+  } finally {
+    for (const n of namen) if (was[n] === undefined) delete process.env[n]; else process.env[n] = was[n];
+    fs.rmSync(thuis, { recursive: true, force: true });
+    fs.rmSync(pakket, { recursive: true, force: true });
   }
 });
 

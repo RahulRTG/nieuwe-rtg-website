@@ -1,0 +1,273 @@
+'use strict';
+/* ============================================================================
+   WAT EEN RIJ LAADT, EN WELKE WAARDE VAN DE RUNNER DAARIN GELEZEN WORDT
+   (herstelronde 6).
+
+   HET GAT. scripts/lib/werkstroom.js (runnerwaardeVan) keek alleen naar de
+   scripts die letterlijk in de opdracht staan. test/lib/coturn.js gooit in CI
+   als turnserver ontbreekt en slaat lokaal over; dat bestand laadt geen
+   opdracht rechtstreeks, maar `npm test` laadt test/rtc-relay.test.js, en die
+   laadt het. De job `image` van release-image.yml installeert geen coturn: in
+   de keten zakt de afbouw daar op, hier slaagt hij (of slaat hij over). Een
+   lokaal groene afbouw bewees zo iets anders dan de keten doet
+   (BEWIJSMACHINE.md par. 6a).
+
+   WAT DIT DOET. Per rij de require-sluiting van alles wat de opdracht laadt:
+   de scripts in de opdracht, wat een npm-script daarvan maakt (ook een
+   `npm run x` als argument van een omhulsel als scripts/lokale-toetsomgeving.js),
+   en de toetsbestanden die een loper uit LOPERS laadt. In elk bestand daarvan
+   de namen van de runner die het leest (W.RUNNER_STANDAARD), in code en niet
+   in commentaar of tekst. Elke lezing heeft een van drie gevolgen:
+
+     open        niemand heeft nagegaan wat de lezing beslist. De rij draait
+                 hier, maar een deel van wat hij laadt kan een andere tak
+                 nemen: scripts/bewijsladder.js zet hem in lokaalNiet, soort
+                 `runnersluiting`. Zo zijn checkout en jobinrichting ook
+                 geteld: de rij draait, een premisse verschilt.
+     etiket      de lezing zet alleen een etiket dat zegt waar er gemeten is.
+     voorwaarde  de lezing beslist alleen als een programma ontbreekt. Zet de
+                 job het met apt neer, dan beslist ze niets en vraagt de rij
+                 hier dat programma (`programma:<naam>`). Zet de job het niet
+                 neer, dan beslist ze wel, en is de rij hier een ANDERE
+                 handeling (W.oordeel, soort `runnersluiting`).
+   Een etiket en een voorwaarde staan met de hand in UITZONDERING, met hun
+   reden; test/runnersluiting.test.js speelt beide na. Wat daar niet staat, is
+   open: een nieuwe lezing valt nooit stil weg.
+
+   WAT DIT NIET DOET. Een script dat een toets als kind start (spawn met
+   `node scripts/x.js`), volgt de sluiting niet: dat is geen require. Een
+   naam die via een variabele wordt gelezen (`process.env[naam]`), ziet de
+   meting niet. Een require in commentaar telt wel mee: dat maakt de sluiting
+   groter en nooit kleiner.
+   ========================================================================== */
+const fs = require('fs');
+const path = require('path');
+
+const WORTEL = path.join(__dirname, '..', '..');
+
+/* DE CODE ZONDER COMMENTAAR EN ZONDER TEKST. Een tekst blijft alleen staan als
+   hij een sleutel is (`process.env['CI']`): elders is `'process.env.GITHUB_SHA'`
+   een voorbeeld in een toets en geen lezing. Een sjabloon houdt zijn `${ }`.
+   Wat deze lezer niet rond krijgt, geeft null; dan leest de meting de ruwe
+   bron, en vindt hij eerder te veel dan te weinig. */
+const REGEX_VOOR = /(?:^|[(,=:[!&|?{};+\-*%<>~^]|\.\.\.|(?<![\w$.])(?:return|typeof|case|do|else|in|of|void|delete|new|throw|yield|await))\s*$/;
+function code(bron) {
+  const s = String(bron);
+  const n = s.length;
+  const uit = [];
+  let staart = '', i = 0;
+  const stapel = [];
+  const schrijf = t => { uit.push(t); staart = (staart + t).slice(-24); };
+  const sjabloon = () => {
+    for (;;) {
+      if (i >= n) return false;
+      const x = s[i];
+      if (x === '\\') { i += 2; continue; }
+      if (x === '`') { schrijf('`'); i++; return true; }
+      if (x === '$' && s[i + 1] === '{') { schrijf('${'); i += 2; stapel.push('sjabloon'); return true; }
+      i++;
+    }
+  };
+  while (i < n) {
+    const c = s[i], d = s[i + 1];
+    if (c === '/' && d === '/') { while (i < n && s[i] !== '\n') i++; continue; }
+    if (c === '/' && d === '*') { const e = s.indexOf('*/', i + 2); if (e < 0) return null; schrijf(' '); i = e + 2; continue; }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && s[j] !== c) { if (s[j] === '\\') j++; else if (s[j] === '\n') return null; j++; }
+      if (j >= n) return null;
+      schrijf(/[\w$)\]]\s*\[\s*$/.test(staart) ? s.slice(i, j + 1) : c + c);
+      i = j + 1; continue;
+    }
+    if (c === '`') { schrijf('`'); i++; if (!sjabloon()) return null; continue; }
+    if (c === '{') { stapel.push('blok'); schrijf(c); i++; continue; }
+    if (c === '}') {
+      const was = stapel.pop();
+      schrijf(c); i++;
+      if (was === 'sjabloon' && !sjabloon()) return null;
+      continue;
+    }
+    if (c === '/' && REGEX_VOOR.test(staart)) {
+      let j = i + 1, klasse = false;
+      while (j < n) {
+        const x = s[j];
+        if (x === '\\') { j += 2; continue; }
+        if (x === '\n') return null;
+        if (klasse) { if (x === ']') klasse = false; } else if (x === '[') klasse = true; else if (x === '/') break;
+        j++;
+      }
+      if (j >= n) return null;
+      schrijf('/r/'); i = j + 1;
+      while (i < n && /[a-z]/.test(s[i])) i++;
+      continue;
+    }
+    // Een stuk gewone code in een keer, tot het volgende teken dat iets opent.
+    let j = i + 1;
+    while (j < n && !/[/"'`{}]/.test(s[j])) j++;
+    schrijf(s.slice(i, j)); i = j;
+  }
+  return stapel.length ? null : uit.join('');
+}
+
+/* Per bestand een keer: welke bestanden het met een relatief pad laadt, en
+   welke namen van de runner het leest. */
+const KANDIDAAT = /\b(?:CI|GITHUB_[A-Z0-9_]+|RUNNER_[A-Z0-9_]+)\b/;
+const bestanden = new Map();
+function infoVan(wortel, pad) {
+  const sleutel = wortel + '\0' + pad;
+  if (bestanden.has(sleutel)) return bestanden.get(sleutel);
+  let bron = null;
+  try { bron = fs.readFileSync(path.join(wortel, pad), 'utf8'); } catch (e) { /* null: niet te lezen */ }
+  let info = null;
+  if (bron !== null) {
+    const W = require('./werkstroom');
+    const laadt = [...bron.matchAll(/\brequire\s*\(\s*(['"`])(\.{1,2}\/[^'"`\n]*)\1\s*\)/g)].map(m => m[2]);
+    let namen = [];
+    if (KANDIDAAT.test(bron)) {
+      const c = code(bron);
+      namen = [...W.omgevingsNamen(c === null ? bron : c)].filter(x => W.RUNNER_STANDAARD.has(x)).sort();
+    }
+    info = { laadt, namen };
+  }
+  bestanden.set(sleutel, info);
+  return info;
+}
+function oplossen(wortel, van, spec) {
+  const basis = path.posix.normalize(path.posix.join(path.posix.dirname(van), spec));
+  if (basis.startsWith('../')) return null;
+  for (const k of [basis, basis + '.js', basis + '/index.js']) {
+    if (!/\.c?js$/.test(k)) continue;
+    try { if (fs.statSync(path.join(wortel, k)).isFile()) return k; } catch (e) { /* volgende vorm */ }
+  }
+  return null;
+}
+function sluiting(wortel, begin) {
+  const gezien = new Set();
+  const rij = [...begin];
+  while (rij.length) {
+    const p = rij.pop();
+    if (gezien.has(p)) continue;
+    const info = infoVan(wortel, p);
+    if (!info) continue;
+    gezien.add(p);
+    for (const spec of info.laadt) {
+      const q = oplossen(wortel, p, spec);
+      if (q && !gezien.has(q)) rij.push(q);
+    }
+  }
+  return gezien;
+}
+
+/* DE LOPERS: een script dat zelf toetsbestanden laadt. scripts/test-runner.js
+   alle test/*.test.js, scripts/e2e.js alle test/*.e2e.js; met een letterlijke
+   --bestanden= alleen die. Een --deel= laadt een deel, en de keten draait alle
+   delen: dan telt de vereniging, dus alles. Een --bestanden= met een
+   ketenwaarde erin ook. test/runnersluiting.test.js leest in de lopers na dat
+   ze zo kiezen. */
+const LOPERS = Object.freeze({
+  'scripts/test-runner.js': { eind: '.test.js', vul: n => (n.endsWith('.test.js') ? n : n + '.test.js') },
+  'scripts/e2e.js': { eind: '.e2e.js', vul: n => n }
+});
+function geladenDoor(wortel, loper, tekst) {
+  const l = LOPERS[loper];
+  let alle = [];
+  try { alle = fs.readdirSync(path.join(wortel, 'test')).filter(n => n.endsWith(l.eind)).sort(); } catch (e) { /* geen toetsmap */ }
+  const m = /(?:^|\s)--bestanden=(\S+)/.exec(tekst);
+  if (!m || /\$\{\{/.test(m[1])) return alle.map(n => 'test/' + n);
+  const wil = new Set(m[1].split(',').map(x => path.posix.basename(x.trim())).filter(Boolean).map(l.vul));
+  return alle.filter(n => wil.has(n)).map(n => 'test/' + n);
+}
+
+/* De teksten die de rij uitvoert: de opdracht, wat npm ervan maakt (met de
+   haken), en een `npm run x` of `npm test` die als argument van een omhulsel
+   staat. */
+function tekstenVan(gat) {
+  const W = require('./werkstroom');
+  const scripts = W.pakketScriptsVan(gat.basis || '');
+  const begin = [gat.opdracht, gat.opgelost].filter(Boolean).map(String);
+  const gezien = new Set();
+  const rij = [...begin];
+  while (rij.length && gezien.size < 400) {
+    const t = rij.shift();
+    if (gezien.has(t)) continue;
+    gezien.add(t);
+    for (const m of t.matchAll(/(?:^|[\s'"])(npm\s+(?:run(?:-script)?\s+[\w:.-]+|test|t|tst)(?=\s|$|['"]))/g))
+      for (const b of W.bladerenVan(m[1], scripts)) if (!gezien.has(b)) rij.push(b);
+  }
+  return [...gezien];
+}
+function beginVan(gat, wortel) {
+  const uit = new Set();
+  const teksten = tekstenVan(gat);
+  for (const t of teksten)
+    for (const m of t.matchAll(/(?:^|[\s'"=])((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g))
+      uit.add(gat.basis ? path.posix.join(gat.basis, m[1]) : m[1]);
+  for (const loper of Object.keys(LOPERS)) {
+    if (!uit.has(loper)) continue;
+    const tekst = teksten.filter(t => t.includes(loper) || t === gat.opdracht).join(' ');
+    for (const b of geladenDoor(wortel, loper, tekst)) uit.add(b);
+  }
+  return [...uit].sort();
+}
+
+/* WAT EEN LEZING NIET BESLIST, met de hand en met een reden. Elke regel is een
+   bewering over een bestand, en test/runnersluiting.test.js speelt hem na:
+   coturn.js met en zonder CI, met en zonder turnserver; meetbron.js met en
+   zonder GITHUB_ACTIONS. */
+const UITZONDERING = Object.freeze({
+  'test/lib/coturn.js': Object.freeze({
+    CI: Object.freeze({ soort: 'voorwaarde', programma: 'turnserver', pakket: 'coturn',
+      waarom: 'CI beslist alleen als turnserver ontbreekt: dan gooit het bestand in de keten en slaat het hier over' })
+  }),
+  'scripts/lib/meetbron.js': Object.freeze({
+    GITHUB_ACTIONS: Object.freeze({ soort: 'etiket',
+      waarom: 'alleen het etiket ci of lokaal in de bron van de duurmeting; de loper kiest er niets mee' })
+  })
+});
+
+/* De pakketten die een job met apt neerzet, uit zijn stappen. */
+function aptPakketten(stappen) {
+  const uit = new Set();
+  for (const s of stappen || []) {
+    if (!s || typeof s.run !== 'string') continue;
+    for (const m of s.run.matchAll(/apt(?:-get)?\s+install\b([^\n&|;]*)/g))
+      for (const w of m[1].trim().split(/\s+/)) if (w && !w.startsWith('-')) uit.add(w);
+  }
+  return uit;
+}
+
+/* Het oordeel voor een rij: `open` (lezingen die niemand heeft nagegaan),
+   `beslist` (een voorwaarde die in deze job beslist) en `voorzieningen` (het
+   programma dat een voorwaarde hier vraagt). `pakketten` zijn die van de job
+   van de rij. */
+const uitkomsten = new Map();
+function vanGat(gat, pakketten, opties) {
+  const wortel = (opties && opties.wortel) || WORTEL;
+  const begin = beginVan(gat, wortel);
+  const sleutel = wortel + '\0' + begin.join('\n');
+  let lezingen = uitkomsten.get(sleutel);
+  if (!lezingen) {
+    lezingen = [];
+    for (const p of [...sluiting(wortel, begin)].sort())
+      for (const naam of infoVan(wortel, p).namen) lezingen.push({ bestand: p, naam });
+    uitkomsten.set(sleutel, lezingen);
+  }
+  const open = [], beslist = [], voorzieningen = new Set();
+  for (const l of lezingen) {
+    const u = (UITZONDERING[l.bestand] || {})[l.naam];
+    if (!u) { open.push(l); continue; }
+    if (u.soort === 'etiket') continue;
+    if (pakketten && pakketten.has(u.pakket)) voorzieningen.add('programma:' + u.programma);
+    else beslist.push(Object.assign({}, l, { programma: u.programma, pakket: u.pakket, waarom: u.waarom }));
+  }
+  return { open, beslist, voorzieningen: [...voorzieningen].sort() };
+}
+
+/* Voor een reden: `bestand (NAAM, NAAM)` per bestand. */
+function tekst(lezingen) {
+  const per = new Map();
+  for (const l of lezingen) per.set(l.bestand, (per.get(l.bestand) || []).concat([l.naam]));
+  return [...per].map(([b, namen]) => b + ' (' + namen.join(', ') + ')').join(', ');
+}
+
+module.exports = { code, sluiting, geladenDoor, beginVan, vanGat, aptPakketten, tekst, LOPERS, UITZONDERING };

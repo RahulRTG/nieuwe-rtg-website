@@ -378,6 +378,9 @@ test('de grond INVOER: een build die mag zakken, een werkmap of iets tussen buil
     ['cp uit de boom tussen build en upload', stap(BOUW).concat(stap('cp test/fixtures/candidate.rtgp .release/native/candidate.rtgp'), upload())],
     ['tar -xf in de map tussen build en upload', stap(BOUW).concat(stap('tar -xf oud.tar -C .release/native'), upload())],
     ['een uses tussen build en upload', stap(BOUW).concat(haal('actions/cache@v4', { path: '.release/native', key: 'x' }), upload())],
+    /* attest leest ARTIFACT-IDENTITY.json naast de kandidaat: die naam noemt de kandidaat niet, wel de map. */
+    ['een bestand in de map tussen build en upload', stap(BOUW).concat(stap("echo '{}' > .release/native/ARTIFACT-IDENTITY.json"), upload())],
+    ['een build in een werkmap elders voor de upload', met(BOUW, ['        working-directory: elders']).concat(upload())],
     ['een build die mag zakken voor de upload', stap(BOUW + ' || true').concat(upload())],
     ['een upload met if: always()', stap(BOUW).concat(upload(['        if: always()']))],
     ['een upload zonder build (K9u)', upload()],
@@ -763,7 +766,7 @@ test('de producent: een uitbreiding achter een apostrof tussen dubbele aanhaling
   /* Wat de lezer niet kent, faalt dicht: $'...' (daarin is \' een apostrof),
      en een heredoc waarvan de schil de tekst uitbreidt; die tekst staat niet
      in de opdracht. Met een begrenzer tussen aanhalingstekens is hij letterlijk. */
-  for (const blok of [["echo $'\\'' $(tar -xf oud.tar) $'\\''"], ['cat <<EOF > /dev/null', '$(tar -xf oud.tar)', 'EOF'], ['cat <<-EOF', '`tar -xf oud.tar`', 'EOF']]) {
+  for (const blok of [["echo $'\\'' $(tar -xf oud.tar) $'\\''"], ["echo $'\\'' $(tar -xf oud.tar) 'x\\'"], ['cat <<EOF > /dev/null', '$(tar -xf oud.tar)', 'EOF'], ['cat <<-EOF', '`tar -xf oud.tar`', 'EOF']]) {
     assert.equal(lezer(null, null, null, ['      - run: |'].concat(blok.map(r => '          ' + r))).klasse, null, 'tussenstap ' + blok.join(' / '));
     assert.equal(lezer(null, blok).klasse, null, 'in de stap van de producent: ' + blok.join(' / '));
   }
@@ -796,7 +799,10 @@ test('de producent: een toekenning die bepaalt wat er laadt, of een omleiding na
     assert.equal(lezer(null, null, null, ['      - run: |', '          ' + stil]).klasse, 'vorige-run', 'tussenstap ' + stil);
   for (const v of ['PATH=./nep:$PATH', 'NODE_OPTIONS=--require=./scripts/maak.js', 'NODE_PATH=./nep', 'LD_PRELOAD=./nep.so', 'IFS=,', 'PATH=./nep:$PATH echo x',
     'printf x > scripts/outputcollect.js', 'printf x > scripts/triage.js', 'echo x >> ./scripts/lib/werkstroom.js', 'echo x > server/nep.js',
-    'echo x > test/nep.js', 'echo x > tooling/scripts/nep.js', 'echo x | tee scripts/outputcollect.js', 'echo x > node_modules/nep/index.js']) {
+    'echo x > test/nep.js', 'echo x > tooling/scripts/nep.js', 'echo x | tee scripts/outputcollect.js', 'echo x > node_modules/nep/index.js',
+    /* package.json kiest hoe node laadt ("type"), Node zoekt ook in ../node_modules, en een absoluut pad kan de code zelf zijn (naherstel 1). */
+    'echo \'{"type":"module"}\' > package.json', 'echo x | tee package-lock.json', 'echo x > ../node_modules/x.js',
+    'echo x > /home/runner/work/r/r/scripts/triage.js', 'echo x | tee /home/runner/work/r/r/package.json', 'echo x > /home/runner/.npmrc']) {
     assert.equal(lezer(null, null, null, ['      - run: |', '          ' + v]).klasse, null, 'tussenstap ' + v);
     assert.equal(deelIn({ 'w.yml': kop.concat(job('live', null, ['      - run: |', '          ' + v,
       '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}',
@@ -1012,9 +1018,58 @@ test('de klasse kijkt naar wat de stap voor de rij doet', () => {
       ['een eigen meting in duurmetingen in de stap', ['mkdir -p duurmetingen/x && cp .toetsduur duurmetingen/x/.toetsduur', FIND, ROW]],
       ['een eigen meting erbij in de rij', [FIND, 'node ' + doel + ' $gevonden ' + woord + ' .toetsduur' + staart]],
       ['een eigen meting in duurmetingen in een stap ertussen', [FIND, ROW], ['      - run: cp .toetsduur duurmetingen/x/.toetsduur']],
+      /* Een find die duurmetingen niet alleen leest (naherstel 1): alleen de vorm van ci.yml telt als lezen. */
+      ['een find die kopieert, in een stap ertussen', [FIND, ROW], ['      - run: find duurmetingen -type d -exec cp .toetsduur {} \\;']],
+      ['een find die wist, in een stap ertussen', [FIND, ROW], ['      - run: find duurmetingen -name .toetsduur -delete']],
       ['een tweede download naar duurmetingen', [FIND, ROW], ['      - uses: actions/download-artifact@v4', '        with:', '          pattern: lokaal-*', '          path: duurmetingen']]])
       assert.equal(duur(regels, tussen), null, doel + ': ' + naam);
   }
+});
+
+/* ELKE GRENDEL VAN WAT DE STAP VOOR DE RIJ ZET, MET EEN TOETS (naherstel 1,
+   tegenkeuring). De toets hierboven loopt over de klassen met een naam in de
+   omgeving; voor het platform (geen naam) droeg alleen de algemene stapZet in
+   rijBewijs, en daar zakte geen toets op. Ook zakte geen toets als een woord
+   uit ZETTER of een naam uit LAAD verdween, of als een toekenning aan het
+   geheim alleen in de geheimregel werd gezien. Daarom elk woord en elke naam
+   met de hand: wie er een weghaalt, laat hier een toets zakken. */
+test('wat de stap voor de rij zet: elk woord dat iets zet of uitvoert, en elke naam die bepaalt wat er laadt', () => {
+  const blok = (doel, rij, voor, runsOn, env, tussen) => deelIn({ 'w.yml': kop.concat(job('j', runsOn, (tussen || []).concat(['      - run: |'],
+    voor.map(v => '          ' + v), ['          ' + rij], env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []))) })
+    .get(doel).klasse;
+  const TOK = { GITHUB_TOKEN: '${{ github.token }}' };
+  const platform = (voor, env) => blok('scripts/native-rehearsal.js', 'node scripts/native-rehearsal.js .release/native/candidate.rtgp', voor, 'macos-15', env);
+  const geheim = (voor, rij) => blok('scripts/evidence-base.js', rij || 'node scripts/evidence-base.js', voor, null, TOK);
+  assert.equal(platform([]), 'platform', 'de opzet: platform');
+  assert.equal(geheim([]), 'geheim', 'de opzet: geheim');
+  assert.equal(platform(['STATUS=0', 'echo klaar > klaar.txt']), 'platform', 'een gewone toekenning en een gewone omleiding');
+  const zetters = {
+    export: 'export "$(cat waarde.txt)"', declare: 'declare -x "$(cat waarde.txt)"', typeset: 'typeset -x "$(cat waarde.txt)"',
+    readonly: 'readonly "$(cat waarde.txt)"', local: 'local "$(cat waarde.txt)"', unset: 'unset "$(cat naam.txt)"', read: 'read -r "$(cat naam.txt)" < waarde.txt',
+    readarray: 'readarray -t "$(cat naam.txt)" < waarde.txt', mapfile: 'mapfile -t "$(cat naam.txt)" < waarde.txt', let: 'let "$(cat waarde.txt)"',
+    getopts: 'getopts a "$(cat naam.txt)"', eval: 'eval "$(cat waarden.sh)"', source: 'source ./waarden.sh', '.': '. ./waarden.sh',
+    alias: 'alias node=./nep.sh', function: 'function node { echo nep; }', trap: 'trap "$(cat x.sh)" DEBUG' };
+  for (const [woord, voor] of Object.entries(zetters)) {
+    assert.equal(platform([voor]), null, 'platform na ' + woord);
+    assert.equal(geheim([voor]), null, 'geheim na ' + woord);
+  }
+  for (const voor of ['printf -v PATH %s "./nep:$PATH"', 'printf -v X %s "$(cat waarde.txt)"', 'node() { echo nep; }', 'PATH=./nep:$PATH', 'export PATH=./nep:$PATH',
+    'NODE_OPTIONS=--require=./nep.js']) {
+    assert.equal(platform([voor]), null, 'platform na ' + voor);
+    assert.equal(geheim([voor]), null, 'geheim na ' + voor);
+  }
+  /* Een toekenning aan het geheim, ook als de opdracht een ander geheim noemt. */
+  for (const voor of ['GITHUB_TOKEN=', 'GITHUB_TOKEN=x'])
+    assert.equal(geheim([voor], 'node scripts/evidence-base.js --x=${{ secrets.ANDERS }}'), null, 'geheim met een ander geheim in de opdracht, na ' + voor);
+  /* Een voorbeeld van elk alternatief van LAAD: voor de rij, op de stap van de rij, en in een tussenstap voor de erfregel. */
+  for (const naam of ['PATH', 'IFS', 'ENV', 'BASH_ENV', 'CDPATH', 'GLOBIGNORE', 'SHELLOPTS', 'BASHOPTS', 'HOME', 'NODE_PATH', 'LD_PRELOAD', 'DYLD_INSERT_LIBRARIES',
+    'npm_config_userconfig', 'NPM_CONFIG_USERCONFIG']) {
+    assert.equal(platform([naam + '=./nep']), null, 'platform na ' + naam);
+    assert.equal(platform([], { [naam]: './nep' }), null, 'platform met ' + naam + ' op de stap');
+    assert.equal(geheim([naam + '=./nep']), null, 'geheim na ' + naam);
+    assert.equal(lezer(null, null, null, ['      - run: ' + naam + '=./nep echo klaar']).klasse, null, 'de erfregel na ' + naam);
+  }
+  assert.equal(lezer(null, null, null, ['      - run: STATUS=0 echo klaar']).klasse, 'vorige-run', 'de erfregel na een gewone naam');
 });
 
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3

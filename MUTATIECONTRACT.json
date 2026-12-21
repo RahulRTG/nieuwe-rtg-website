@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-20T23:32:49.066Z",
-  "commit": "9d7d63fec",
+  "op": "2026-12-21T17:24:02.117Z",
+  "commit": "161cd5c9c",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
@@ -21,9 +21,9 @@
   "vastgesteldDoorMens": 2509,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4633,
+   "AUTHENTICATED": 4630,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 811,
+   "OBJECT_SCOPED": 814,
    "(niet af te leiden -- vraagt een verklaring)": 26,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -268,24 +268,6 @@
   },
   {
    "route": "POST /api/asset/aanvraag/betaal",
-   "bedoeld": "OBJECT_SCOPED",
-   "waargenomen": "AUTHENTICATED",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
-   "route": "POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur",
-   "bedoeld": "OBJECT_SCOPED",
-   "waargenomen": "AUTHENTICATED",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
-   "route": "POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld",
-   "bedoeld": "OBJECT_SCOPED",
-   "waargenomen": "AUTHENTICATED",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
-   "route": "POST /api/bedrijf/zaakregie",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -8194,7 +8176,7 @@
    },
    "duplicaatregel": "velden",
    "toegang": {
-    "waargenomen": "AUTHENTICATED",
+    "waargenomen": "OBJECT_SCOPED",
     "uitHandler": null,
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
@@ -8221,7 +8203,7 @@
    },
    "duplicaatregel": "leest",
    "toegang": {
-    "waargenomen": "AUTHENTICATED",
+    "waargenomen": "OBJECT_SCOPED",
     "uitHandler": null,
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
@@ -10129,7 +10111,7 @@
    },
    "duplicaatregel": "leest",
    "toegang": {
-    "waargenomen": "AUTHENTICATED",
+    "waargenomen": "OBJECT_SCOPED",
     "uitHandler": "object: werkruimte",
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": [

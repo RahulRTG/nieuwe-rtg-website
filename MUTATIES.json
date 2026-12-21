@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-21T16:26:50.679Z",
-    "commit": "f047b513c",
+    "op": "2026-12-21T17:41:49.654Z",
+    "commit": "70f76b32f",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -26401,6 +26401,14 @@
       "operator": "return-weg#0",
       "gezakt": 1,
       "geprobeerd": 6
+    },
+    "werkos-werkruimtegrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/deuren.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "werkplaats-uitgifte.test.js": {
       "soort": "server",

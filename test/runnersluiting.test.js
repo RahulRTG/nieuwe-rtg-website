@@ -116,6 +116,38 @@ test('de sluiting volgt de kinderen van een starter, uit dezelfde bron als de st
   assert.ok((m.lokaalNiet || []).some(r => r.rij === 'ronde.yml:' + sab.regel && r.soortReden === 'runnersluiting'), JSON.stringify(m.lokaalNiet));
 });
 
+/* TWEE REGELS VAN DE KINDEREN DIE GEEN TOETS BEWAAKTE (tegenkeuring ronde 8,
+   mutanten KI5 en KI7). Een kind dat zelf een starter is, start ook zijn
+   kinderen: pr-ready.js start registerklopt.js (STAPPEN), en die start de
+   toetsbestanden van vind(). En een wachter van sabotage met soort `script`
+   start de scripts in zijn opdracht. Zonder die twee bleef een lezing van de
+   runner in een kleinkind, of in het script van zo'n wachter, onzichtbaar, en
+   telde een rij die in CI een andere tak neemt hier als lokaal. */
+test('de kinderen van een kind, en het script van een wachter van sabotage', (t) => {
+  const w = boom(t, {
+    'scripts/pr-ready.js': "'use strict';\n",
+    'scripts/registerklopt.js': "'use strict';\n",
+    'scripts/sabotage.js': "'use strict';\n",
+    'test/klein.test.js': "// het register loopt achter\nrequire('./lib/kleinkind');\n",
+    'test/lib/kleinkind.js': "if (process.env.GITHUB_ACTIONS) module.exports = 1;\n",
+    'scripts/wachter.js': "const os = process.env.RUNNER_OS;\n",
+    'scripts/ander.js': "module.exports = 2;\n"
+  });
+  const gat = (opdracht) => ({ opdracht, opgelost: opdracht, basis: '' });
+  assert.ok(RS.KINDEREN['scripts/pr-ready.js'](w).includes('scripts/registerklopt.js'), 'de opzet: registerklopt is een stap van pr-ready');
+  assert.ok(RS.metKinderen(w, ['scripts/pr-ready.js']).has('test/klein.test.js'), 'het kind van een kind');
+  assert.deepEqual(RS.vanGat(gat('node scripts/pr-ready.js --voorbereiding'), new Set(), { wortel: w }).open,
+    [{ bestand: 'test/lib/kleinkind.js', naam: 'GITHUB_ACTIONS' }]);
+
+  const Wb = require('../scripts/lib/wetboek');
+  const lees = Wb.lees;
+  t.after(() => { Wb.lees = lees; });
+  Wb.lees = () => ({ boek: { wetten: [{ id: 'proef', sabotage: { wachters: ['script:node ./scripts/wachter.js --x && node scripts/ander.js'] } }] }, vormfouten: [] });
+  assert.deepEqual(RS.KINDEREN['scripts/sabotage.js'](w), ['scripts/ander.js', 'scripts/wachter.js']);
+  assert.deepEqual(RS.vanGat(gat('node scripts/sabotage.js'), new Set(), { wortel: w }).open,
+    [{ bestand: 'scripts/wachter.js', naam: 'RUNNER_OS' }]);
+});
+
 test('de lopers kiezen hun bestanden zoals LOPERS zegt', () => {
   const lees = (p) => fs.readFileSync(path.join(WORTEL, p), 'utf8');
   for (const [loper, l] of Object.entries(RS.LOPERS)) {

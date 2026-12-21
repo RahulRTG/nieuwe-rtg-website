@@ -1130,7 +1130,13 @@ function oordeel(gat) {
      rij dus niet zakken, alleen niet draaien; in de keten keurt hij wat de bouw
      van zijn job in de checkout verandert. Een herspeelde job
      (scripts/lib/jobreplay.js) draait hem wel in die vorm: verse checkout,
-     bouw, en dan de diff. */
+     bouw, en dan de diff.
+     De rij van ci.yml (job norm) is het mechanisme `git diff` van de sport
+     snel, en dat telt in scripts/bewijsladder.js alleen lokaal door die
+     herspeelde job, en die draait alleen onder --alle (eigenaarsbesluit D4).
+     De keten-laag van de Slotsuite draait zonder --alle en speelt hem niet.
+     Commit 4c5e6785 zei dat de rij bij geen mechanisme hoort; dat klopte niet
+     (herstelronde 7). */
   if ((gat.voorzieningen || []).includes('schone-werkboom'))
     return { lokaal: false, soortReden: 'tautologie', reden: 'de voorziening schone-werkboom is dezelfde ' +
       '`git diff` als de rij zelf: hier kan hij niet zakken, alleen niet draaien. Lokaal is het een tautologie, en dus een ANDERE handeling' };

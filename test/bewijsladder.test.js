@@ -897,6 +897,24 @@ test('inrichtingMist: een regel die geen stap begint, vindt de volgende stap nie
   assert.deepEqual(L.inrichtingMist(Object.assign({}, rij, { regel: tussen }), stromen).length, 2, 'regel ' + tussen + ' begint geen stap');
 });
 
+/* `git diff` IS EEN MECHANISME (herstelronde 7). Commit 4c5e6785 maakte de
+   rij `git diff --exit-code` van ci.yml (job norm) los een tautologie en zei
+   dat die rij bij geen mechanisme hoort. Hij hoort bij `git diff` in de sport
+   snel, en dat mechanisme telt lokaal alleen omdat de lokale keten onder
+   --alle de hele job herspeelt (eigenaarsbesluit D4). De keten-laag van de
+   Slotsuite draait zonder --alle en speelt hem dus niet. Valt de replay weg,
+   dan moet deze toets dat zeggen, en niet de ladder stil. */
+test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm onder --alle', () => {
+  const m = L.meet().sporten.flatMap(s => s.mechanismen.map(x => Object.assign({ sport: s.id }, x))).filter(x => x.doel === 'git diff');
+  assert.deepEqual(m.map(x => [x.sport, x.lokaal, (x.lokaalNiet || []).length]), [['snel', true, 0]]);
+  const rijen = ciH.plan({ alle: true, register: false, voorziening: zonderPeiling }).filter(r => r.doel === 'git diff');
+  assert.deepEqual(rijen.map(r => [r.gat.werkstroom + ' / ' + r.gat.job, r.stand, r.replay && r.replay.reeks]), [['ci.yml / norm', 'draait', 'ci.yml#norm']]);
+  const los = ciH.plan({ alle: true, replay: false, register: false, voorziening: zonderPeiling }).filter(r => r.doel === 'git diff');
+  assert.deepEqual(los.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'tautologie']], 'los is het een tautologie');
+  const keten = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten');
+  assert.ok(keten.stappen.every(s => !((s[1] && s[1][1]) || []).includes('--alle')), 'de keten-laag draait zonder --alle');
+});
+
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat
    zo niet in de YAML, en dan telden alle stappen als ervoor, ook een
    setup-node en npm ci NA de rij. En de werkmap van een installatie las alleen

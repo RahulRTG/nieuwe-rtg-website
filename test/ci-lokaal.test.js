@@ -2073,3 +2073,71 @@ test('een voorziening zonder eigen peiling is er niet, en zegt waarom', () => {
     assert.match(s.hoe, /onbekende voorziening/);
   }
 });
+
+/* WEBKIT IS GEEN `browser` (herstelronde 5). Elke `playwright install` maakte
+   van een job een browserjob met de voorziening `browser`, de vastgelegde
+   Chromium, ook `npx playwright install --with-deps webkit`. Een rij met
+   RTG_TEST_MOTOR=webkit (desktop-standard.yml: mobile-content en de
+   kernroutes) telde zo als lokaal op het referentieprofiel, en sloeg hier zonder
+   WebKit al zijn toetsen over met exitcode 0. Nu eist zo'n rij `webkit`, met
+   een eigen peiling, en een job heet alleen naar de browsers die hij neerzet. */
+test('een rij die in WebKit draait, eist webkit en niet alleen de vastgelegde Chromium', () => {
+  const rijen = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:',
+    '  beide:', '    runs-on: ubuntu-24.04', '    steps:',
+    '      - run: node scripts/browserinstall.js',
+    '      - run: npx playwright install --with-deps webkit',
+    '      - run: node scripts/desktop-audit.js',
+    '      - run: node --test test/mobile-content.e2e.js',
+    '        env:', '          RTG_TEST_MOTOR: webkit',
+    '  alleen-webkit:', '    runs-on: ubuntu-24.04', '    steps:',
+    '      - run: npx playwright install --with-deps webkit',
+    '      - run: node --test test/kantoordeur.e2e.js',
+    '        env:', '          RTG_TEST_MOTOR: webkit',
+    '  zonder-browser:', '    runs-on: ubuntu-24.04', '    steps:',
+    '      - run: node scripts/check.js'
+  ].join('\n'));
+  const van = doel => rijen.find(g => g.doel === doel).voorzieningen.slice().sort();
+  assert.deepEqual(van('scripts/desktop-audit.js'), ['browser'], 'een rij in Chromium vraagt alleen de vastgelegde Chromium');
+  assert.deepEqual(van('test/mobile-content.e2e.js'), ['browser', 'webkit'], 'Chromium als referentie, en WebKit');
+  assert.deepEqual(van('test/kantoordeur.e2e.js'), ['webkit'], 'een job die alleen WebKit neerzet');
+  assert.deepEqual(van('scripts/check.js'), []);
+  // De echte werkstroom: beide WebKit-rijen van desktop-standard.yml.
+  const echt = W.poorten().filter(g => g.werkstroom === 'desktop-standard.yml' && (g.env || {}).RTG_TEST_MOTOR === 'webkit');
+  assert.equal(echt.length, 2);
+  for (const g of echt) assert.ok(g.voorzieningen.includes('webkit'), g.werkstroom + ':' + g.regel + ' eist geen webkit');
+  // Op het referentieprofiel (D1, geen harde laag eist webkit) draait geen van beide hier.
+  const oordeel = n => ['browser', 'docker'].includes(n) ? { er: true } : { er: false, hoe: n + ' valt buiten het profiel' };
+  const plan = lokaal.plan({ alle: true, gedekt: lokaal.gewoneRonde([]), voorziening: oordeel, register: false });
+  for (const g of echt) {
+    const rij = plan.find(r => r.gat.werkstroom === g.werkstroom && r.gat.regel === g.regel);
+    assert.equal(rij.stand, 'voorziening', g.regel + ' telt hier als ' + rij.stand);
+  }
+});
+
+test('de voorziening webkit is de WebKit van de playwright uit de lockfile, en hij start', () => {
+  const basis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-webkitwortel-'));
+  const wortel = (naam, o) => {
+    const w = path.join(basis, naam);
+    fs.mkdirSync(path.join(w, 'node_modules', 'playwright'), { recursive: true });
+    fs.writeFileSync(path.join(w, 'package-lock.json'), JSON.stringify({ packages: { 'node_modules/playwright': { version: o.lock } } }));
+    fs.writeFileSync(path.join(w, 'node_modules', 'playwright', 'package.json'), JSON.stringify({ name: 'playwright', version: o.heeft, main: 'index.js' }));
+    const webkit = path.join(w, 'webkit-' + o.lock, 'pw_run.sh');
+    if (o.binary) { fs.mkdirSync(path.dirname(webkit), { recursive: true }); fs.writeFileSync(webkit, ''); }
+    fs.writeFileSync(path.join(w, 'node_modules', 'playwright', 'index.js'),
+      'module.exports = { webkit: { executablePath: () => ' + JSON.stringify(webkit) + ', launch: async () => ' +
+      (o.start ? '({ close: async () => {} })' : '{ throw new Error("libwoff2dec.so.1.0.2: cannot open shared object file"); }') + ' } };\n');
+    return w;
+  };
+  const staat = w => lokaal.voorzieningStaat('webkit', { opdracht: '' }, true, w);
+  try {
+    assert.equal(staat(wortel('goed', { lock: '1.66.0', heeft: '1.66.0', binary: true, start: true })).er, true);
+    assert.equal(staat(wortel('anders', { lock: '1.66.0', heeft: '1.65.0', binary: true, start: true })).er, false, 'een playwright buiten de lockfile om');
+    const zonder = staat(wortel('zonder', { lock: '1.66.0', heeft: '1.66.0', binary: false, start: true }));
+    assert.equal(zonder.er, false, 'de WebKit van de lockfile staat er niet');
+    assert.match(zonder.hoe, /playwright install --with-deps webkit/);
+    const kaal = staat(wortel('kaal', { lock: '1.66.0', heeft: '1.66.0', binary: true, start: false }));
+    assert.equal(kaal.er, false, 'zonder de systeembibliotheken van --with-deps start WebKit niet');
+    assert.match(kaal.hoe, /start hier niet/);
+  } finally { fs.rmSync(basis, { recursive: true, force: true }); }
+});

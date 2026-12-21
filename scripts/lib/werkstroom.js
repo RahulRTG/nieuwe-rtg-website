@@ -470,14 +470,48 @@ function doelVan(opdracht, scripts) {
    Een LEGE waarde vraagt niets: `DATABASE_URL: ''` (ronde.yml, de
    prestatieschuld) zet de database juist uit. Die las hier eerst als "deze
    poort vraagt PostgreSQL". */
-function voorzieningen(gat, jobBrowser) {
+/* WELKE BROWSERS ZET DE JOB NEER? (herstelronde 5) scripts/browserinstall.js
+   zet de Chromium van de playwright uit de lockfile neer: `browser`.
+   `playwright install` zet de browsers neer die hij noemt, en zonder naam alle
+   drie: chromium is `browser`, webkit `webkit`, firefox `firefox`; een andere
+   naam (chrome, msedge) heet `playwright:<naam>`, en daar is geen peiling voor.
+   Eerst maakte elke `playwright install` van een job een browserjob met
+   `browser`, ook `npx playwright install --with-deps webkit`. */
+function browsersVan(stappen) {
+  const uit = new Set();
+  for (const s of stappen) {
+    if (!s || typeof s.run !== 'string') continue;
+    for (const { opdracht } of opdrachtenUit(s.run)) {
+      if (/(?:^|\s)(?:\.\/)?scripts\/browserinstall\.js(?:\s|$)/.test(opdracht)) uit.add('browser');
+      const m = /(?:^|\s)playwright\s+install(?:\s+(.*))?$/.exec(opdracht);
+      if (!m) continue;
+      const namen = String(m[1] || '').split(/\s+/).filter(w => w && !w.startsWith('-'));
+      for (const n of namen.length ? namen : ['chromium', 'firefox', 'webkit'])
+        uit.add(n === 'chromium' ? 'browser' : n === 'webkit' || n === 'firefox' ? n : 'playwright:' + n);
+    }
+  }
+  return uit;
+}
+
+/* De motor van een browsertoets kiest RTG_TEST_MOTOR (test/helper.js,
+   testMotor): standaard Chromium, met webkit WebKit en Chromium als referentie
+   (testMotoren). Een rij vraagt de browsers van haar motor, en een motor die
+   test/helper.js niet kent of een expressie is, vraagt een voorziening zonder
+   peiling: die draait hier niet. */
+function voorzieningen(gat, jobBrowsers) {
   const uit = new Set();
   for (const [sleutel, waarde] of Object.entries(gat.env || {})) {
     if (waarde === '') continue;
     if (/^DATABASE_URL$/.test(sleutel)) uit.add('postgres');
     if (/^REDIS_URL$/.test(sleutel)) uit.add('redis');
   }
-  if (jobBrowser) uit.add('browser');
+  const browsers = jobBrowsers instanceof Set ? jobBrowsers : new Set(jobBrowsers ? ['browser'] : []);
+  if (browsers.size) {
+    const motor = String((gat.env || {}).RTG_TEST_MOTOR || 'chromium').trim().toLowerCase();
+    if (motor === 'chromium' || browsers.has('browser')) uit.add('browser');
+    if (motor === 'webkit') uit.add('webkit');
+    else if (motor !== 'chromium') uit.add('browsermotor:' + motor);
+  }
   // Een herleide waarde brengt haar eigen eis mee (de herleidingstabel hieronder).
   for (const h of gat.herleiding || []) for (const eis of h.eist) uit.add(eis);
   /* TWEE VOORZIENINGEN DIE UIT DE OPDRACHT ZELF KOMEN. Een `git diff
@@ -833,8 +867,7 @@ function poortenVanDoc(ws) {
        gebruikt; een willekeurige action maakt latere, onafhankelijke poorten
        dus niet onnodig onbereikbaar. */
     const actieUitvoer = new Set();
-    const browser = stappen.some(s => s && typeof s.run === 'string' &&
-      /browserinstall\.js|playwright\s+install/.test(s.run));
+    const browser = browsersVan(stappen);
     for (const stap of stappen) {
       if (stap && typeof stap.uses === 'string' && /download-artifact/.test(stap.uses)) artefact = true;
       if (stap && typeof stap.uses === 'string' && stap.with && typeof stap.with === 'object' &&
@@ -886,7 +919,7 @@ function poortenVanDoc(ws) {
         gat.ketenwaarde = KETENWAARDE.test(opdracht) || onopgelosteOmgeving;
         gat.matrix = matrixVan(job);
         gat.matrixElders = gat.matrix ? matrixElders(job, stap) : [];
-        gat.jobBrowser = browser;
+        gat.jobBrowser = browser.size > 0;
         uit.push(gat);
       }
     }

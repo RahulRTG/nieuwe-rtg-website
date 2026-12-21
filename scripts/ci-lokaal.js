@@ -167,7 +167,7 @@ const BOOM = naam => naam === 'schone-werkboom' || naam === 'schone-checkout' ||
 function voorzieningStaat(naam, gat, vers, wortel) {
   const w = wortel || WORTEL;
   const sleutel = naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '') +
-    (naam === 'browser' ? '|' + w : '');
+    (naam === 'browser' || naam === 'webkit' ? '|' + w : '');
   if (!vers && !BOOM(naam) && voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
   let uit;
   /* Alleen de URL die de STAP zet. De shell van de ontwikkelaar gaat niet
@@ -232,6 +232,8 @@ function voorzieningStaat(naam, gat, vers, wortel) {
     uit = anders ? { er: false, hoe: anders } : { er: true };
   } else if (naam === 'browser') {
     uit = module.exports.vastgelegdeBrowser(w);
+  } else if (naam === 'webkit') {
+    uit = vastgelegdeWebkit(w);
   } else {
     /* Een naam zonder eigen peiling is er niet. Hier stond {er: true}: een
        nieuwe voorziening zonder tak telde meteen als aanwezig, ook in laagMist
@@ -264,6 +266,28 @@ function vastgelegdeBrowser(wortel) {
   try { elders = require('./lib/scherm').herkomst(); } catch (e) { /* geen browser */ }
   return { er: false, hoe: 'de Chromium van playwright ' + lock + ' staat hier niet (' + (pad || 'geen pad') + '; node scripts/browserinstall.js)' +
     (elders !== 'geen' ? '; wat er wel staat (' + elders + ') is een andere build dan de keten installeert' : '') };
+}
+
+/* DE WEBKIT VAN DE KETEN (herstelronde 5). desktop-standard.yml zet met `npx
+   playwright install --with-deps webkit` de WebKit van de playwright uit de
+   lockfile neer, met de systeembibliotheken die hij vraagt. Hier is hij er
+   alleen als die playwright in node_modules staat, zijn WebKit er staat, en die
+   ook start: zonder de bibliotheken van --with-deps staat het bestand er wel en
+   start hij niet. Het starten gebeurt in een kind, met een grens. */
+function vastgelegdeWebkit(w) {
+  const lees = (...p) => { try { return JSON.parse(fs.readFileSync(path.join(w, ...p), 'utf8')); } catch (e) { return null; } };
+  const lock = (((lees('package-lock.json') || {}).packages || {})['node_modules/playwright'] || {}).version;
+  const heeft = (lees('node_modules', 'playwright', 'package.json') || {}).version;
+  if (!lock) return { er: false, hoe: 'de lockfile pint geen playwright' };
+  if (heeft !== lock) return { er: false, hoe: 'de playwright in node_modules is ' + (heeft || '(geen)') + ', en de lockfile pint ' + lock + ' (npm ci)' };
+  let pad = null;
+  try { pad = require(require.resolve('playwright', { paths: [w] })).webkit.executablePath(); } catch (e) { /* geen pad */ }
+  if (!pad || !fs.existsSync(pad)) return { er: false, hoe: 'de WebKit van playwright ' + lock + ' staat hier niet (' + (pad || 'geen pad') + '; npx playwright install --with-deps webkit)' };
+  const r = spawnSync(process.execPath, ['-e', 'require(require.resolve("playwright", { paths: [process.argv[1]] })).webkit.launch()' +
+    '.then(b => b.close()).then(() => process.exit(0), e => { console.error(String(e && e.message || e).split("\\n")[0]); process.exit(1); })', w],
+  { encoding: 'utf8', timeout: 60000 });
+  return r.status === 0 ? { er: true } : { er: false, hoe: 'de WebKit van playwright ' + lock + ' staat er, maar start hier niet (' +
+    (String(r.stderr || '').trim().split('\n')[0] || 'geen antwoord binnen de grens') + '; de keten installeert met --with-deps ook zijn systeembibliotheken)' };
 }
 
 /* De commit waar een ref hier naar wijst, of null. Zonder GIT_-namen uit de

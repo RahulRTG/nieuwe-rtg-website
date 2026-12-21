@@ -851,7 +851,20 @@ reacties onder de post ziet het niet.
      daarna precies ziet (alleen dat hij langs de deur komt), en
      `ondernemen/kassaldo` alleen aan de "zonder"-kant, omdat die route
      daarnaast een persoonlijk RTG-account vraagt.
-   Nog open uit de lijst: de 14 toetsbestanden zonder mutatieproef.
+   *Mutatieproef, 21 december 2026.* Van de 110 toetsbestanden die Werk OS
+   raken, waren er zes nooit gemeten en twee stonden als "al rood" of "geen
+   module". Nu gemeten: `praktijk-sessie`, `regelpublicatie-herstel`,
+   `werkcontract-tekenen`, `werkregels`, `werkstart-context` en `praktijk.e2e`
+   zakken alle zes op de INHOUD (scherp: de inlogdeuren bleven open). Het
+   eerdere "al rood" van `praktijk.e2e` kwam van een ronde op een gedeelde
+   PostgreSQL; zonder die database is hij groen en zakt hij onder mutatie.
+   `handeling-snapshot` laadt zijn onderwerp in een kindproces en kreeg daarom
+   een eigen module in `scripts/mutatie.js`; ook hij zakt. Twee blijven open:
+   `werkcommand-productie.e2e` is hier niet te meten, omdat hij op de lokale
+   PostgreSQL al zonder mutatie zakt op een opslagfout die ook op `main` lokaal
+   optreedt en in de CI niet (in het register staat hij dus nog ongemeten), en
+   `functies.test` heeft in `server/functies.js` maar één mutatiepositie, die
+   de motor niet kan gebruiken.
    De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
    werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?

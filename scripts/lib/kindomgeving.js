@@ -30,8 +30,9 @@ const W = require('./werkstroom');
    volgende open.
 
    Nu andersom: wat mee mag, staat hier, en de rest gaat niet mee.
-     MACHINE      het pad, de thuismap, de gebruiker, de shell, de taal en
-                  tijdzone, de tijdelijke map, de terminal en de docker-daemon.
+     MACHINE      het pad, de thuismap, de gebruiker, de shell, de tijdelijke
+                  map, de terminal en de docker-daemon. De taal en de
+                  tijdzone niet meer: die zet VAST (herstelronde 8).
      NETWERK      de proxy- en CA-namen van deze machine: zonder die namen bereikt
                   een kind hier het netwerk niet dat de runner rechtstreeks
                   heeft. Een npm-registry hoort er niet bij, ook niet uit een
@@ -73,8 +74,16 @@ const W = require('./werkstroom');
    .git/info/exclude) is van deze kloon en niet van de checkout van de keten:
    schone-checkout telt een ongevolgd bestand zonder .git/info/exclude
    (scripts/lib/stempel.js, boomStatus), en wat .git/config verder zet, is
-   een bekend gat. */
-const MACHINE = /^(?:PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_[A-Z]+|TZ|TMPDIR|TERM|DOCKER_HOST)$/;
+   een bekend gat.
+
+   EN DE KLOK EN DE TAAL VAN DE RUNNER (herstelronde 8). TZ, LANG en LC_*
+   gingen als machine mee. De runner (ubuntu-latest) draait in UTC
+   (/etc/localtime is Etc/UTC), met LANG=C.UTF-8 en zonder LC_*; hier
+   draaide een stap in de tijdzone en de taal van de ontwikkelaar, en een
+   tijdgevoelige toets gaf een andere uitslag (test/sparren.test.js zakt
+   onder Pacific/Kiritimati). Nu zet VAST TZ en LANG zoals de runner ze
+   heeft, en gaat geen LC_* mee. Zet de stap er zelf een, dan wint die. */
+const MACHINE = /^(?:PATH|HOME|USER|LOGNAME|SHELL|TMPDIR|TERM|DOCKER_HOST)$/;
 const NETWERK = /(?:^|[-_])(?:(?:(?:HTTPS?|ALL|FTP)[-_]|NO[-_]?)?PROXY|(?:EXTRA[-_])?CA[-_]?CERTS?(?:[-_](?:FILE|PATH))?|CA[-_]?BUNDLE|CAINFO|CAFILE|CERT[-_](?:FILE|DIR)|SSL[-_]ROOTS[-_]FILE[-_]PATH|CA[-_]STORE|STRICT[-_]SSL)$|^npm_config_ca$/i;
 const GEREEDSCHAP = /^(?:PLAYWRIGHT_BROWSERS_PATH|CARGO_HOME|RUSTUP_HOME)$/;
 const PROCESLIJN = new Set(['RTG_AFBOUW_SLOT', 'RTG_AFBOUW_SLOT_ACTIEF', 'RTG_AFBOUW_RUN_ID']);
@@ -82,7 +91,8 @@ const NOOIT = n => W.RUNNERNAAM.test(n) || (/^RTG_/i.test(n) && !PROCESLIJN.has(
 
 const os = require('os');
 const VAST = Object.freeze(Object.assign({}, require('./stempel').GIT_VAST,
-  { npm_config_userconfig: os.devNull, npm_config_globalconfig: require('path').join(os.devNull, 'npmrc') }));
+  { npm_config_userconfig: os.devNull, npm_config_globalconfig: require('path').join(os.devNull, 'npmrc') },
+  { TZ: 'Etc/UTC', LANG: 'C.UTF-8' }));
 
 function kindOmgeving(rij, basis) {
   const env = {};

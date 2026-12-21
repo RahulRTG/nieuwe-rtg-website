@@ -1143,9 +1143,10 @@ test('een naam in de naamruimte van dit huis of de runner gaat niet mee, en een 
   for (const n of vreemd) basis[n] = 'uit-de-shell';
   const kaal = lokaal.kindOmgeving({ omgeving: {} }, basis);
   for (const n of vreemd) assert.equal(kaal[n], undefined, n);
-  assert.equal(kaal.TZ, 'Pacific/Kiritimati', 'de tijdzone van de machine blijft');
-  const stap = lokaal.kindOmgeving({ omgeving: { TZ: 'UTC', LANG: 'C.UTF-8', ZZ_NIEMAND_LEEST_DIT: 'stap' } }, basis);
-  assert.deepEqual([stap.TZ, stap.LANG, stap.ZZ_NIEMAND_LEEST_DIT], ['UTC', 'C.UTF-8', 'stap'], 'wat de stap zet, wint');
+  /* Sinds herstelronde 8 de tijdzone en de taal van de runner, niet die van de machine. */
+  assert.deepEqual([kaal.TZ, kaal.LANG], ['Etc/UTC', 'C.UTF-8'], 'de klok en de taal van de runner');
+  const stap = lokaal.kindOmgeving({ omgeving: { TZ: 'Europe/Amsterdam', LANG: 'nl_NL.UTF-8', ZZ_NIEMAND_LEEST_DIT: 'stap' } }, basis);
+  assert.deepEqual([stap.TZ, stap.LANG, stap.ZZ_NIEMAND_LEEST_DIT], ['Europe/Amsterdam', 'nl_NL.UTF-8', 'stap'], 'wat de stap zet, wint');
 });
 
 /* EEN TOELAATLIJST EN GEEN METING. De meting van gelezen namen zag een naam
@@ -1159,8 +1160,10 @@ test('een naam in de naamruimte van dit huis of de runner gaat niet mee, en een 
 test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten en in de Slotsuite', async () => {
   const shell = { SMS_SANDBOX: '1', RTF_LOKAAL: 'Fonds uit de shell', MOLLIE_PROFILE_ID: 'pfl_shell',
     npm_config_node_options: '--max-old-space-size=66', SENTRY_DSN: 'https://x@example.invalid/1', NODE_PATH: '/tmp',
-    CI: 'true', GITHUB_ACTIONS: 'true', RUNNER_TEMP: os.tmpdir(), RTG_ZZ_PROXY: 'http://127.0.0.1:9' };
-  const machine = { HOME: os.homedir(), TERM: 'xterm', LC_ALL: 'C.UTF-8', HTTPS_PROXY: 'http://127.0.0.1:9',
+    CI: 'true', GITHUB_ACTIONS: 'true', RUNNER_TEMP: os.tmpdir(), RTG_ZZ_PROXY: 'http://127.0.0.1:9',
+    /* De taal van de shell gaat sinds herstelronde 8 ook niet mee: VAST zet die van de runner. */
+    LC_ALL: 'C.UTF-8' };
+  const machine = { HOME: os.homedir(), TERM: 'xterm', HTTPS_PROXY: 'http://127.0.0.1:9',
     no_proxy: 'localhost', SSL_CERT_FILE: '/dev/null', GIT_SSL_CAINFO: '/dev/null', PLAYWRIGHT_BROWSERS_PATH: os.tmpdir(),
     RTG_AFBOUW_RUN_ID: 'ouder' };
   const namen = Object.keys(shell).concat(Object.keys(machine));
@@ -1865,6 +1868,28 @@ test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de she
   } finally {
     for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
     for (const r of weg) fs.rmSync(r, { recursive: true, force: true });
+  }
+});
+
+/* DE TIJDZONE EN DE TAAL VAN DE RUNNER (tegenkeuring ronde 8). TZ, LANG en
+   LC_* gingen als machine mee naar elk kind. De runner (ubuntu-latest) draait
+   in UTC met LANG=C.UTF-8 en zonder LC_*; hier draaide een stap in de
+   tijdzone en de taal van de ontwikkelaar, en een tijdgevoelige toets gaf
+   een andere uitslag (test/sparren.test.js zakt onder Pacific/Kiritimati).
+   Nu krijgt elk kind de waarden van de runner. Wat de stap zelf zet, wint. */
+test('een kind draait in de tijdzone en de taal van de runner, niet in die van de ontwikkelaar', () => {
+  const namen = ['TZ', 'LANG', 'LC_ALL', 'LC_TIME'];
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  const lees = 'console.log(JSON.stringify([process.env.TZ,process.env.LANG,process.env.LC_ALL,process.env.LC_TIME,Reflect.construct(Date,[Date.UTC(2026,0,1,23)]).getDate()]))';
+  try {
+    Object.assign(process.env, { TZ: 'Pacific/Kiritimati', LANG: 'nl_NL.UTF-8', LC_ALL: 'nl_NL.UTF-8', LC_TIME: 'nl_NL.UTF-8' });
+    const r = lokaal.draai({ opdracht: 'node -e ' + lees, omgeving: {} });
+    assert.equal(r.ok, true, r.uit);
+    assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), ['Etc/UTC', 'C.UTF-8', null, null, 1], 'de klok en de taal van de runner');
+    const eigen = lokaal.draai({ opdracht: 'node -e ' + lees, omgeving: { TZ: 'Pacific/Kiritimati' } });
+    assert.equal(JSON.parse(eigen.uit.trim().split('\n').pop())[4], 2, 'wat de stap zelf zet, wint');
+  } finally {
+    for (const n of namen) if (was[n] === undefined) delete process.env[n]; else process.env[n] = was[n];
   }
 });
 

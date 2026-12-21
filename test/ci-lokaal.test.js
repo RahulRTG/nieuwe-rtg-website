@@ -1130,6 +1130,35 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
   assert.equal(r.uit.trim(), path.join(__dirname, '..', 'motor'));
 });
 
+/* DEZELFDE OPDRACHT IN EEN JOB MET EEN ANDERE INRICHTING (herstelronde 5). De
+   sleutel van een rij is werkstroom, opdracht, omgeving en werkmap, en niet of
+   de job eerder bouwt of hoe diep hij uitcheckt. Dezelfde opdracht in twee jobs
+   van een werkstroom viel dan als dubbele sleutel weg: de rij na een bouw en
+   met de hele geschiedenis stond nergens, ook niet in lokaalNiet, en het doel
+   telde lokaal via de kale rij. Nu krijgt de tweede rij bij een andere
+   inrichting een eigen sleutel, en staat hij met zijn eigen bouwsel in het
+   plan. Dezelfde inrichting blijft een dubbele sleutel. */
+test('dezelfde opdracht in een job die eerder bouwt of dieper uitcheckt, valt niet als dubbele sleutel weg', () => {
+  const co = diepte => ['      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', ...(diepte === undefined ? [] : ['        with:', '          fetch-depth: ' + diepte])];
+  const map = fixtureMap({ 'a.yml': ['on:', '  pull_request:', 'jobs:',
+    '  kaal:', '    steps:', ...co(), '      - run: node scripts/ast-scan.js',
+    '  gebouwd:', '    steps:', ...co(0), '      - run: npm run build', '      - run: node scripts/ast-scan.js',
+    '  diep:', '    steps:', ...co(0), '      - run: node scripts/ast-scan.js',
+    '  ook-kaal:', '    steps:', ...co(), '      - run: node scripts/ast-scan.js'] });
+  try {
+    const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) })
+      .filter(r => r.doel === 'scripts/ast-scan.js');
+    assert.deepEqual(rijen.map(r => r.gat.job).sort(), ['diep', 'gebouwd', 'kaal'], 'de kale tweeling valt weg, de andere inrichtingen niet');
+    const per = Object.fromEntries(rijen.map(r => [r.gat.job, r]));
+    assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand).sort(), ['diep:draait', 'gebouwd:draait', 'kaal:draait'],
+      'en geen van de drie is een tweeling van de ander: hun vorm verschilt in de inrichting');
+    assert.equal(per.gebouwd.bouwVooraf, true, 'de rij na de bouw ziet het bouwsel, zoals in de keten');
+    assert.equal(per.kaal.bouwVooraf, false);
+    assert.notEqual(per.gebouwd.sleutel, per.kaal.sleutel);
+    assert.equal(per.kaal.sleutel, 'a.yml node scripts/ast-scan.js {}', 'de eerste houdt de sleutel die hij had');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* DE ECHTE KETEN: release-native.yml draait zijn job op macos-15. Daar telde
    test/native-artifact.test.js als lokaal, terwijl een macOS-profiel niet
    besloten is (D8). En de stappen in tooling/ en candidate/ (ronde.yml,

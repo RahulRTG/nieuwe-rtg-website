@@ -486,6 +486,19 @@ function doelVan(opdracht, scripts) {
                   rust-toolchain(.toml) vanaf de map omhoog: in motor/ is dat
                   het kanaal dat motor/rust-toolchain.toml pint (`rust:<kanaal>`),
                   in de wortel de standaard van de machine (`cargo`). */
+/* De diepte van de checkout van deze repo in de job van een rij: 0 is de hele
+   geschiedenis, null is geen checkout (of geen job die hier te lezen is).
+   scripts/bewijsladder.js (soort `checkout`) en scripts/ci-lokaal.js (de
+   inrichting in de sleutel) lezen haar hier, en nergens anders. */
+function checkoutDiepte(gat, stromen) {
+  const ws = stromen.find(w => w.bestand === gat.werkstroom);
+  const job = ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] : null;
+  const stap = job && (job.steps || []).find(s => s && /^actions\/checkout@/.test(String(s.uses || '')) &&
+    !(s.with || {}).repository && !(s.with || {}).path);
+  if (!stap) return null;
+  const d = (stap.with || {})['fetch-depth'];
+  return d === undefined ? '1' : String(d).trim();
+}
 function npmScriptNaam(opdracht) {
   const w = String(opdracht || '').trim().split(/\s+/);
   if (w[0] !== 'npm') return null;
@@ -1257,5 +1270,5 @@ function metWerkruimte(gat, wortel) {
 
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
   werkstromen, poorten, poortenVan, oordeel, benen, matrixVan, stapOmgeving, omgevingsNamen, dienstenVan, metWerkruimte, geheimIn, RUNNER_STANDAARD, RUNNERNAAM,
-  hakenVan, bladerenVan, rustVan, pakketScriptsVan,
+  hakenVan, bladerenVan, rustVan, pakketScriptsVan, checkoutDiepte,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

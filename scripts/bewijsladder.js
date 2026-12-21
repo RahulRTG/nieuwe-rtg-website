@@ -433,17 +433,10 @@ function hierRij(r, gelijk) {
   return ['draait', 'gedekt', 'dubbel'].includes(r.stand) || gelijk.has(r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.doel);
 }
 
-/* De diepte van de checkout van deze repo in de job van een rij: 0 is de hele
-   geschiedenis, null is geen checkout (of geen job die hier te lezen is). */
-function checkoutVan(gat, werkstromen) {
-  const ws = werkstromen.find(w => w.bestand === gat.werkstroom);
-  const job = ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] : null;
-  const stap = job && (job.steps || []).find(s => s && /^actions\/checkout@/.test(String(s.uses || '')) &&
-    !(s.with || {}).repository && !(s.with || {}).path);
-  if (!stap) return null;
-  const d = (stap.with || {})['fetch-depth'];
-  return d === undefined ? '1' : String(d).trim();
-}
+/* De diepte van de checkout van deze repo in de job van een rij
+   (scripts/lib/werkstroom.js, checkoutDiepte): 0 is de hele geschiedenis,
+   null is geen checkout (of geen job die hier te lezen is). */
+const checkoutVan = (gat, werkstromen) => W.checkoutDiepte(gat, werkstromen);
 /* WAT DE JOB VOOR EEN RIJ INRICHT (herstelronde 5). Hier draait een rij in de
    werkboom met node_modules en op de node van het profiel. In de keten heeft
    de job alleen node_modules als hij voor de rij pakketten installeert

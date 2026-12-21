@@ -543,6 +543,9 @@ function plan(opties) {
 
   const uit = [];
   const gezien = new Set();
+  const inrichtingVan = new Map(), vormInrichting = new Map();
+  let werkstromenCache = null;
+  const stromen = () => werkstromenCache || (werkstromenCache = W.werkstromen(o.map));
   const vormen = new Map();
   /* De codeboom (stempel: server, scripts, public, test, motor, de pakketlijst)
      een keer per plan, en alleen als een rij ernaar vraagt. Faalt git, dan is
@@ -568,9 +571,17 @@ function plan(opties) {
     const model = replays.get(gat.werkstroom + '#' + gat.job);
     const st = model && replayStand.get(model.reeks);
     if (model && (st.stand === 'draait' || !W.oordeel(gat).lokaal)) { uit.push(replayRij(gat, model, st, eerder)); continue; }
-    const sleutel = sleutelVan(gat);
+    /* DE INRICHTING VAN DE JOB (herstelronde 5): bouwt hij eerder, en hoe diep
+       checkt hij uit. Botst de sleutel met een rij in een job met een andere
+       inrichting, dan is het geen dubbele: de tweede krijgt de inrichting in
+       zijn sleutel en blijft in het plan. Zonder botsing blijft de sleutel
+       wat hij was, zodat de metingen van vorige rondes blijven gelden. */
+    const kaal = sleutelVan(gat);
+    const inrichting = JSON.stringify({ bouw: require('./lib/bouwsel').bouwtVooraf(gat, alles), diepte: W.checkoutDiepte(gat, stromen()) });
+    const sleutel = gezien.has(kaal) && inrichtingVan.get(kaal) !== inrichting ? kaal + ' #inrichting ' + inrichting : kaal;
     if (gezien.has(sleutel)) { weggevallen.push({ gat, stand: 'weggevallen', naam: naamVan(gat) }); continue; }
     gezien.add(sleutel);
+    if (!inrichtingVan.has(kaal)) inrichtingVan.set(kaal, inrichting);
     const oordeel = W.oordeel(gat);
     const meting = eerder[sleutel] || null;
     const rij = { gat, sleutel, naam: naamVan(gat), doel: gat.doel, oordeel, meting,
@@ -646,7 +657,10 @@ function plan(opties) {
        scripts/bewijsladder.js telde dat doel als lokaal. Nu is een rij alleen
        dubbel als haar tweeling hier draait; draait die niet, dan krijgt de rij
        haar eigen stand uit haar eigen voorzieningen. */
-    const vorm = lv.vorm;
+    /* Een tweeling heeft ook dezelfde inrichting (herstelronde 5): na een bouw
+       of met de hele geschiedenis is dezelfde vorm een andere handeling. */
+    const vorm = vormen.has(lv.vorm) && vormInrichting.get(lv.vorm) !== inrichting ? lv.vorm + '|inrichting:' + inrichting : lv.vorm;
+    if (!vormInrichting.has(vorm)) vormInrichting.set(vorm, inrichting);
     if (vormen.has(vorm)) {
       const tweeling = vormen.get(vorm);
       rij.stand = 'dubbel'; rij.waarom = 'zelfde vorm als ' + tweeling.gat.werkstroom + ':' + tweeling.gat.regel;

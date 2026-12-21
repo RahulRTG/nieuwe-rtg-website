@@ -915,6 +915,53 @@ test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm ond
   assert.ok(keten.stappen.every(s => !((s[1] && s[1][1]) || []).includes('--alle')), 'de keten-laag draait zonder --alle');
 });
 
+/* DE TELLING OP HET REFERENTIEPROFIEL, LOS VAN HET REGISTER (herstelronde 7,
+   tegenkeuring). De enige absolute controle was "BEWIJSLADDER.json is wat een
+   verse meting zegt", en die staat rood tot de registerronde: de normwaarden
+   zijn een besluit voor de eigenaar. Deze toets zet de meting van deze tak
+   vast: welke mechanismen alleen in de keten draaien, en de tellingen. Een
+   wijziging die een mechanisme lokaal maakt of terugzet naar de keten, zegt
+   hier welk; de registerronde werkt deze lijst bij met het register. */
+test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
+  const m = L.meet();
+  const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
+  assert.deepEqual(keten, [
+    'node tooling/scripts/mutationproof.js',
+    'npm run afbouw:software',
+    'scripts/beproeving-ci-bewijs.js',
+    'scripts/beproeving.js',
+    'scripts/ci-pg-bewijs.js',
+    'scripts/codeql-verdict.js',
+    'scripts/evidence-base.js',
+    'scripts/evidence-calibration.js',
+    'scripts/evidence-control.js',
+    'scripts/evidence.js',
+    'scripts/gewichtdrift.js',
+    'scripts/gewichtvoorstel.js',
+    'scripts/imageherkomst.js',
+    'scripts/native-rehearsal.js',
+    'scripts/native-release.js',
+    'scripts/outputcollect.js',
+    'scripts/outputproof.js',
+    'scripts/performance-debt.js',
+    'scripts/publieke-tls-proef.js',
+    'scripts/release-workflow-bewijs.js',
+    'scripts/samenhang.js',
+    'scripts/sonde.js',
+    'scripts/staging-ci-bewijs.js',
+    'scripts/takken.js',
+    'scripts/toetsduur.js',
+    'scripts/toetsroutes.js',
+    'scripts/versheid.js',
+    'test/kantoordeur.e2e.js',
+    'test/mobile-content.e2e.js',
+    'test/native-artifact.test.js',
+  ]);
+  const t = m.telling;
+  assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.herleid], [92, 30, 31, 35, 60, 1],
+    'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, herleid');
+});
+
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat
    zo niet in de YAML, en dan telden alle stappen als ervoor, ook een
    setup-node en npm ci NA de rij. En de werkmap van een installatie las alleen

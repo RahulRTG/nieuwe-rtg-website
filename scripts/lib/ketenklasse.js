@@ -342,8 +342,43 @@ function rijBewijs(r, ctx) {
    Een `test -f pad` of een `rm pad` maakt het bewijs dus ook ongeldig: liever
    een doel te veel in alleenKeten dan een te weinig. Een stap zonder rij die
    het pad noemt, bewijst niets, en een pad dat geen stap noemt evenmin. Leest
-   de rij meer bestanden, dan geldt dat voor elk ervan. */
+   de rij meer bestanden, dan geldt dat voor elk ervan.
+
+   EN WIE HET BESTAND MAAKT ZONDER HET TE NOEMEN, KAN HET OOK (tegenkeuring D3
+   ronde 2). Een download of cache naar `.`, `tar -xf`, `cp -r map/. .`,
+   `cp map/*.json .` of een script met een vast uitvoerpad maakt het bestand
+   zonder zijn naam, en dan erfde de lezer toch. Zulke opdrachten zijn niet op
+   te sommen, dus telt het omgekeerde: in de stappen van de job tot en met de
+   opdracht van de lezer staat alleen wat het bestand aantoonbaar NIET maakt.
+   Dat is een rij van een keten-eigen doel, de lezer zelf in zijn stap, een
+   opdracht uit ONSCHULDIG (die schrijft niets dan zijn uitvoer en een
+   letterlijke omleiding), en voor de eerste producent een checkout van deze
+   boom of een setup-node. Ook voor de producent telt het: zakt hij voor hij
+   schrijft, dan staat er nog wat een eerdere stap maakte, en de triage draait
+   juist dan. Een andere `uses`, een andere schil dan bash of sh, een opdracht
+   met $( ), backticks of een expressie van de keten, of een omleiding naar
+   een variabele bewijst niets (dicht falen). Wat na de lezer in zijn stap
+   staat, raakt niet wat hij las. */
 const telIn = (tekst, naam) => String(tekst || '').split(naam).length - 1;
+const ONSCHULDIG = new Set(['set', 'echo', 'printf', 'exit', 'test', '[', 'true', 'false', ':', 'cat', 'tee']);
+const SLEUTELWOORD = /^(?:[{}!]|if|then|else|elif|fi|do|done|while|until)$/;
+const OMLEIDING = /(?:\d|&)?>>?\|?\s*("[^"]*"|[^\s;&|<>]+)/g;
+const KETENBESTAND = /^"?\$\{?GITHUB_(?:OUTPUT|STEP_SUMMARY|ENV|PATH)\}?"?$/;
+const VOOR_PRODUCENT = [[/^actions\/checkout@/, ['persist-credentials', 'fetch-depth', 'fetch-tags', 'show-progress', 'clean']], [/^actions\/setup-node@/, null]];
+/* Een letterlijke omleiding die de naam noemt, ving de regel hierboven al. */
+function onschuldig(opdracht) {
+  const t = String(opdracht).replace(/'[^']*'/g, "''");
+  if (/\$\(|`|\$\{\{/.test(t)) return false;
+  const letterlijk = w => /^[\w./-]+$/.test(w);
+  const rest = t.replace(/(?:\d|&)?>&\d+/g, ' ');
+  if ([...rest.matchAll(OMLEIDING)].some(m => !KETENBESTAND.test(m[1]) && !letterlijk(m[1]))) return false;
+  const woorden = rest.replace(OMLEIDING, ' ').trim().split(/\s+/).filter(Boolean);
+  while (woorden.length && SLEUTELWOORD.test(woorden[0])) woorden.shift();
+  while (woorden.length && /^[A-Za-z_]\w*=/.test(woorden[0])) woorden.shift();
+  if (!woorden.length) return true;
+  return ONSCHULDIG.has(woorden[0]) && (woorden[0] !== 'tee' || woorden.slice(1).every(w => w.startsWith('-') || letterlijk(w)));
+}
+const schilVan = (s, job, ws) => s.shell || (((job.defaults || {}).run || {}).shell) || ((((ws && ws.doc && ws.doc.defaults) || {}).run || {}).shell);
 const noemtIn = (waarde, naam) => waarde !== undefined && waarde !== null && JSON.stringify(waarde).includes(naam);
 function producentVan(r, ctx, eigen, alle) {
   const gat = r.gat;
@@ -373,6 +408,26 @@ function producentVan(r, ctx, eigen, alle) {
       }
     }
     if (!gemaakt) return null;
+  }
+  const eerste = stappen.findIndex(s => regels.has(s.__regel));
+  for (let i = 0; i <= tot; i++) {
+    const s = stappen[i];
+    if (s.uses !== undefined) {
+      const v = i < eerste && VOOR_PRODUCENT.find(([re]) => re.test(String(s.uses)));
+      if (!v || (v[1] && Object.keys(s.with || {}).some(k => !v[1].includes(k)))) return null;
+      continue;
+    }
+    if (typeof s.run !== 'string') continue;
+    const schil = schilVan(s, job, ws);
+    if (schil && !/^(?:bash|sh)(?:\s|$)/.test(String(schil))) return null;
+    const os = W.opdrachtenUit(s.run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n')).map(o => o.opdracht);
+    const eind = i === tot ? os.indexOf(gat.opdracht) : os.length - 1;
+    if (eind < 0 && i === tot) return null;
+    for (const o of os.slice(0, eind + 1)) {
+      const x = alle.find(y => y.gat.werkstroom === gat.werkstroom && y.gat.job === gat.job && y.gat.regel === s.__regel && y.gat.opdracht === o);
+      if (x && (eigen.has(x.doel) || (i === tot && x.doel === r.doel && o === gat.opdracht))) continue;
+      if (!onschuldig(o)) return null;
+    }
   }
   const klassen = new Set([...makers].map(d => eigen.get(d)));
   if (klassen.size !== 1) return null;

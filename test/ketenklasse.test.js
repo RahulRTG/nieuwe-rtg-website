@@ -328,6 +328,42 @@ test('de producent: de omgeving van werkstroom en job, een `uses`, de stap van d
   assert.equal(erft(kop.concat(job('live', null, inMap.concat(['      - run: cp ../oud.json lijst.json', '        working-directory: uit'], lees('uit/lijst.json'))))), null, 'werkmap');
 });
 
+/* WIE HET BESTAND MAAKT ZONDER HET TE NOEMEN (tegenkeuring D3 ronde 2). Een
+   download of cache naar `.`, een archief dat uitpakt, een kopie van een map
+   of met een jokerteken, of een script met een vast uitvoerpad: zo'n stap maakt
+   het bestand hier, en noemt de naam niet. Op de oude code erfde de lezer dan
+   toch. Ook voor de producent (een producent die zakt voor hij schrijft, laat
+   het oude bestand staan, en de triage draait juist dan) en in de stap van de
+   lezer voor zijn opdracht. Wat na de lezer in zijn stap staat, raakt niet
+   wat hij las. */
+test('de producent: een stap of opdracht die het bestand maakt zonder de naam te noemen, bewijst niets', () => {
+  const erft = (voor, tussen, inStap, na) => deelIn({ 'w.yml': kop.concat(job('live', null, (voor || []).concat(maker(inStap), tussen || [],
+    ['      - run: |'], (na && na.voor || []).map(r => '          ' + r), ['          node scripts/triage.js --uit=lijst.json'],
+    (na && na.na || []).map(r => '          ' + r)))) }).get('scripts/triage.js').klasse;
+  const haal = (actie, w) => ['      - uses: ' + actie, '        with:'].concat(Object.entries(w).map(([k, v]) => '          ' + k + ': ' + v));
+  /* De opzet: niets ertussen, of alleen wat niets schrijft. Zoals live-monitor.yml:
+     een checkout en setup-node voor de producent, en in de stappen alleen set,
+     een toewijzing, een test en een echo naar $GITHUB_OUTPUT. */
+  assert.equal(erft(), 'vorige-run');
+  const inrichting = haal('actions/checkout@v4', { 'persist-credentials': 'false' }).concat(haal('actions/setup-node@v4', { 'node-version-file': '.nvmrc' }));
+  assert.equal(erft(inrichting, null, ['STATUS=$?', 'echo "status=$STATUS" >> "$GITHUB_OUTPUT"', "echo '`$(klaar)`'", 'if [ "$STATUS" -ne 0 ]; then exit 1; fi'],
+    { voor: ['set -o pipefail'], na: ['cp oud/* .', 'echo klaar > klaar.txt'] }), 'vorige-run');
+  /* Een stap ertussen die het bestand maakt zonder zijn naam. */
+  for (const tussen of [haal('actions/download-artifact@v4', { name: 'oud', path: '.' }), haal('actions/download-artifact@v4', { name: 'lijst' }),
+    haal('actions/cache@v4', { path: '.', key: 'x' }), ['      - run: tar -xf oud.tar'], ['      - run: cp -r cache/. .'], ['      - run: cp oud/*.json .'],
+    ['      - run: cp oud/* .'], ['      - run: node scripts/check.js --snel'], ['      - run: echo x > "$F"'], ['      - run: X=$(node scripts/check.js)'],
+    ['      - run: echo "$(tar -xf oud.tar)"'], ['      - run: echo `tar -xf oud.tar`'], ['      - run: echo ${{ inputs.tekst }}'],
+    ['      - run: "[ open(\'lij\' + \'st.json\', \'w\') ]"', '        shell: python'], haal('actions/checkout@v4', { 'persist-credentials': 'false' })])
+    assert.equal(erft(null, tussen), null, tussen.join(' / '));
+  /* Voor de producent: een download, of een checkout van iets anders dan deze boom. */
+  assert.equal(erft(haal('actions/download-artifact@v4', { name: 'oud', path: '.' })), null, 'download voor de producent');
+  assert.equal(erft(haal('actions/checkout@v4', { ref: 'oud' })), null, 'checkout van een andere commit');
+  /* In de stap van de producent na hem, en in de stap van de lezer voor hem. */
+  assert.equal(erft(null, null, ['tar -xf oud.tar']), null, 'na de producent');
+  assert.equal(erft(null, null, null, { voor: ['cp oud/* .'] }), null, 'voor de lezer');
+  assert.equal(erft(null, null, null, { voor: ['echo x | tee -a *.json'] }), null, 'tee met een jokerteken');
+});
+
 test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
   const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });

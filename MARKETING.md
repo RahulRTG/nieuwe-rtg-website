@@ -813,17 +813,45 @@ reacties onder de post ziet het niet.
      strandt B met 401/403 bij de poort, niet op een ontbrekend veld. Een
      poort die elke beheersleutel of een vreemde lidsleutel aanneemt, laat de
      toets zakken (met de hand nagegaan, plus de mutatieproef op `deuren.js`).
-   Wat deze toets NIET bewijst: de 16 routes die een RTG-sessie vragen in
-   plaats van een werkruimtesleutel (`mijn`, `lid/koppel`, `zaakregie`,
-   `post/*`, `herkomst/open`, `bedrijfsprofiel`, de twee
-   factuurherinneringen, `werk-gast/*`, `werk-leverancier/*`); hun grens is
-   het account. Voor de twee herinneringen staat dat bewijs er (de
-   factuurtoets); `zaakregie` is alleen met de hand gelezen; voor de andere
-   dertien is er nog geen bewijs. En productie, waar de passkey-sessie het
-   lid draagt in plaats van een sleutel in het verzoek
-   (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario). Nog
-   open uit de lijst: toetsen met een verkeerde rol (8 van de 155 gedaan) en
-   de 14 toetsbestanden zonder mutatieproef.
+   - **De zestien routes met een RTG-sessie**
+     (`test/werkos-sessiegrens.test.js`): twee echte RTG-accounts, elk
+     gekoppeld aan een lid van hun eigen werkruimte. Op de negen routes met
+     sessie plus werkruimtesleutel (`bedrijfsprofiel`, `herkomst/open`,
+     `lid/koppel`, `post/*`, `zaakregie`, de twee factuurherinneringen) komt
+     A zelf langs de poort en strandt B met haar sessie en haar eigen
+     sleutels met 403. Waar de route belooft dat de sessie bij het lid hoort
+     (`bedrijfsprofiel`, `post/omzetten`, `zaakregie`), helpt een gestolen
+     lidsleutel van A met de sessie van B ook niet. `mijn` toont A niet aan B
+     en wel aan A. En een gast- of leverancierslink (`werk-gast/*`,
+     `werk-leverancier/*`) waarvan de stukken verwisseld zijn (A's werkruimte
+     met B's id en token, of A's id met B's token) geeft overal 404, terwijl
+     de echte link werkt. Een linkcontrole zonder hashvergelijking laat de
+     toets zakken (met de hand nagegaan, plus de mutatieproef op
+     `praktijk-delen.js`).
+   Wat nog NIET bewezen is: de eigenaarscontrole BINNEN `zaakregie` (of een
+   lid alleen zijn eigen Bureau- of Servicezaak ziet) is alleen gelezen; de
+   toets hierboven bewijst de poort ervoor. Productie, waar de passkey-sessie
+   het lid draagt in plaats van een sleutel in het verzoek
+   (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario).
+   - **De rollengrens** (`test/werkos-rollengrens.test.js`): ROLPROEF.json
+     zet de Werk OS-routes op "niet beproefbaar", omdat de rolcontrole in de
+     route zelf zit; vandaar de 8 van de 155. Deze toets maakt een lid van
+     elke rol en gaat langs elke `/api/bedrijf`-route. Op de 116 routes die
+     een recht vragen wordt een rol zonder dat recht geweigerd, en komt een
+     rol met dat recht erdoor (bij 93 een gewone rol, bij 23 kan alleen
+     directie het). De 21 routes die elk lid mag gebruiken staan vast in de
+     toets; komt er een bij, dan zakt hij tot iemand hem bewust toevoegt.
+     Daarop ziet een lid met de rol "extern" (geen enkel recht) niets van
+     wat de werkruimte bewaart: zoeken, het werkruimtebeeld, het verloop, de
+     samenhang, en het dossier en de geschiedenis van een project dat
+     directie wel ziet. De routes van het beheer-token laten geen enkel lid
+     binnen, ook directie niet. Een `werkPoort` die het recht niet meer
+     controleert, laat de toets zakken (met de hand nagegaan, plus de
+     mutatieproef op `rollen.js`). Niet getoetst: wat een lid MET het recht
+     daarna precies ziet (alleen dat hij langs de deur komt), en
+     `ondernemen/kassaldo` alleen aan de "zonder"-kant, omdat die route
+     daarnaast een persoonlijk RTG-account vraagt.
+   Nog open uit de lijst: de 14 toetsbestanden zonder mutatieproef.
    De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
    werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?

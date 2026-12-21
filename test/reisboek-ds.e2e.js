@@ -19,6 +19,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, elevateTier } = require('./helper');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
@@ -60,10 +61,15 @@ async function bladen(page) {
   return uit;
 }
 
+/* Een uniek adres per account. Hier stond Date.now() plus een toevalsgetal
+   onder de 1000; de twee accounts hieronder worden binnen enkele
+   milliseconden na elkaar gemaakt, dus ongeveer een op de duizend runs kregen
+   ze hetzelfde adres en zakte de hele toets op "Er bestaat al een account met
+   dit e-mailadres" (CI op 21 december 2026). */
 async function lid(naam) {
-  const now = Date.now() + Math.floor(Math.random() * 1000);
-  return (await post('/api/auth/register', { name: naam, email: 'reisboek-' + now + '@e.test',
-    phone: '06' + String(now).slice(-8), password: 'geheim123', geboortedatum: '1980-01-01', tier: 'rtg', pasApp: 'rtg' }, null)).token;
+  const uniek = crypto.randomUUID();
+  return (await post('/api/auth/register', { name: naam, email: 'reisboek-' + uniek + '@e.test',
+    phone: '06' + String(crypto.randomInt(10000000, 99999999)), password: 'geheim123', geboortedatum: '1980-01-01', tier: 'rtg', pasApp: 'rtg' }, null)).token;
 }
 test.before(async () => {
   if (skip) return;

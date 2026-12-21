@@ -14,7 +14,9 @@
      herinnering houdt dus haar bedrag, nummer en vervaldatum.
    Op 21 december 2026 besloot de eigenaar dat het antwoord op een Salon-reactie
    (Comment & DM, ./studio.js) onder dezelfde regels valt: het model ziet de ene
-   reactie (op codenaam) waarop de zaak antwoordt, niets van de rest van de post.
+   reactie (op codenaam) waarop de zaak antwoordt, en de eigen post van de zaak
+   waaronder die staat (anders weet het niet waarop het antwoordt), maar geen
+   andere reacties.
 
    ALLEEN PROZA. Een afboeking en een factuurvoorstel zijn boekhouding, geen
    tekst aan een klant; die blijven zoals de afdeling ze maakte.
@@ -42,14 +44,16 @@ const reactie = (r) => (r && r.omschrijving ? String(r.omschrijving).replace(/^S
 module.exports = ({ balie, dossier, schrijver, actief }) => {
   const ids = (code) => new Set((balie.lijst(code).voorstellen || []).map((v) => v.id));
 
-  async function herschrijfNieuwe(code, voor) {
+  async function herschrijfNieuwe(code, voor, opties) {
+    const postVan = (opties && typeof opties.post === 'function') ? opties.post : () => null;
     const nieuw = (balie.lijst(code).voorstellen || [])
       .filter((v) => !voor.has(v.id) && v.status === 'wacht' && PROZA.has(v.soort));
     const d = dossier.huidig(code);
     const uit = { herschreven: 0, opzet: 0, redenen: [] };
     for (const v of nieuw) {
       const s = await schrijver.herschrijf({ agent: v.soort, soort: v.soort, dossier: d, opzet: v.concept,
-        klant: laatste(v.gastlijn && v.gastlijn.vraag) || reactie(v.reactie), behoud: true });
+        klant: laatste(v.gastlijn && v.gastlijn.vraag) || reactie(v.reactie),
+        post: v.reactie ? postVan(code, String(v.reactie.id || '').split(':')[0]) : null, behoud: true });
       const r = s.werkwijze === 'lokaal model' ? balie.beslis(code, { id: v.id, actie: 'aanpassen', concept: s.concept }, DOOR) : null;
       if (r && r.ok) uit.herschreven++;
       else {
@@ -62,13 +66,13 @@ module.exports = ({ balie, dossier, schrijver, actief }) => {
   }
 
   /* Wikkel een functie van een afdeling: eerst haar eigen werk, dan het model. */
-  function na(fn) {
+  function na(fn, opties) {
     return (code, ...rest) => {
       if (!actief()) return fn(code, ...rest);
       const voor = ids(code);
       const r = fn(code, ...rest);
       if (!r || r.error) return r;
-      return herschrijfNieuwe(code, voor).then((model) => ({ ...r, model }));
+      return herschrijfNieuwe(code, voor, opties).then((model) => ({ ...r, model }));
     };
   }
 

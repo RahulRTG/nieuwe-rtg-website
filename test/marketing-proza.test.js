@@ -83,17 +83,18 @@ test('3. het model ziet van de klant alleen het bericht waarop geantwoord wordt'
   assert.match(w.verzoeken[0].system + w.verzoeken[1].system, /Laat elk getal uit de opzet staan/);
 });
 
-test('3b. een Salon-reactie (besluit van 21 december): het model ziet die ene reactie, zonder spoedvlag', async () => {
+test('3b. een Salon-reactie (besluit van 21 december): het model ziet die ene reactie en de eigen post, zonder spoedvlag', async () => {
   const w = wereld({ antwoord: 'Dank voor uw reactie. Wij zorgen ervoor.' });
   const r = await w.proza.na((code) => {
     w.rij.push({ id: 'r1', soort: 'reactie', status: 'wacht', concept: 'Dank voor uw reactie, Zilverreiger. Wij komen erop terug.',
       reactie: { id: 'p1:k1', klant: 'Zilverreiger', omschrijving: 'Spoed (allergie): Mijn dochter heeft een allergie voor schaaldieren.' } });
     return { ok: true, gemaakt: 1, code };
-  })('ZAAK');
+  }, { post: (code, id) => (code === 'ZAAK' && id === 'p1' ? 'Het wintermenu met kreeft staat klaar.' : null) })('ZAAK');
   assert.equal(r.model.herschreven, 1);
   const p = w.verzoeken[0].messages[0].content;
   assert.match(p, /Het bericht van de klant:[\s\S]*allergie voor schaaldieren/);
   assert.doesNotMatch(p, /Spoed \(/, 'de vlag van de balie is geen woord van de klant');
+  assert.match(p, /De post van de zaak waaronder gereageerd werd:\nHet wintermenu met kreeft/, 'het model weet waarop gereageerd werd');
   assert.match(w.verzoeken[0].system, /Salon-post/);
   assert.equal(w.besluiten[0].door, 'lokaal model');
 });

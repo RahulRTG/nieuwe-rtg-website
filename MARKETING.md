@@ -741,7 +741,10 @@ laatste bericht**. Gebouwd in `server/kern/marketing/proza.js`:
 **Op 21 december 2026 ook de Comment & DM Agent** (antwoord op een
 Salon-reactie, `kern/marketing/studio.js`), onder dezelfde regels: het model
 ziet de ene reactie waarop de zaak antwoordt, op codenaam en zonder de
-spoedvlag van de balie, en niets van de post zelf of de andere reacties.
+spoedvlag van de balie. Het ziet ook de eigen post van de zaak waaronder die
+reactie staat, op uitdrukkelijk verzoek van de eigenaar ("anders weet hij niet
+hoe hij moet antwoorden"); dat is openbare tekst van de zaak zelf. Andere
+reacties onder de post ziet het niet.
 `test/marketing-proza.test.js` 3b en `test/marketing-lokaalmodel-routes.test.js` 3.
 
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen

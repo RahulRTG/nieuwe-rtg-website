@@ -1060,6 +1060,16 @@ function oordeel(gat) {
   if ((gat.runnernaam || []).length)
     return { lokaal: false, soortReden: 'runnerwaarde', reden: 'de werkstroom zet zelf ' + gat.runnernaam.join(', ') +
       ', een naam van de runner die hier nooit meegaat; zonder die naam is het een ANDERE handeling' };
+  /* DE VOORZIENING IS DE POORT (herstelronde 6). `git diff --exit-code` vraagt
+     schone-werkboom, en die peiling is dezelfde git diff over dezelfde paden,
+     vlak voor de rij nog een keer (scripts/ci-lokaal.js, voerUit). Hier kan de
+     rij dus niet zakken, alleen niet draaien; in de keten keurt hij wat de bouw
+     van zijn job in de checkout verandert. Een herspeelde job
+     (scripts/lib/jobreplay.js) draait hem wel in die vorm: verse checkout,
+     bouw, en dan de diff. */
+  if ((gat.voorzieningen || []).includes('schone-werkboom'))
+    return { lokaal: false, soortReden: 'tautologie', reden: 'de voorziening schone-werkboom is dezelfde ' +
+      '`git diff` als de rij zelf: hier kan hij niet zakken, alleen niet draaien. Lokaal is het een tautologie, en dus een ANDERE handeling' };
   if ((gat.runnerBeslist || []).length) {
     const b = gat.runnerBeslist;
     return { lokaal: false, soortReden: 'runnersluiting', reden: 'wat de opdracht laadt, leest ' + require('./runnersluiting').tekst(b) +

@@ -1871,12 +1871,16 @@ test('de echte keten: de norm van ci.yml leest de ingecheckte registers, ook als
   try {
     const register = path.join(map, 'nep.cilokaal');
     const poorten = {};
-    for (const r of lokaal.plan({ alle: true }).filter(r => r.stand === 'draait')) {
+    /* Zonder replay: dan draait de norm in deze werkboom, en telt de volgorde.
+       Met --alle herspeelt de lokale keten de job norm sinds herstelronde 6 in
+       zijn geheel (de `git diff` is anders een tautologie): dan leest hij de
+       registers van zijn eigen verse werkboom, en dat staat onderaan. */
+    for (const r of lokaal.plan({ alle: true, replay: false }).filter(r => r.stand === 'draait')) {
       const g = r.gat.werkstroom + ' / ' + r.gat.job;
       poorten[r.sleutel] = { ms: g === 'ci.yml / norm' ? 400000 : g === 'ronde.yml / beproeving' ? 30000 : 1000 };
     }
     fs.writeFileSync(register, JSON.stringify({ poorten }));
-    const rijen = lokaal.plan({ alle: true, register }).filter(r => r.stand === 'draait');
+    const rijen = lokaal.plan({ alle: true, replay: false, register }).filter(r => r.stand === 'draait');
     const plek = (w, regel) => rijen.findIndex(r => r.gat.werkstroom === w && r.gat.regel === regel);
     const norm = rijen.findIndex(r => r.gat.werkstroom === 'ci.yml' && r.doel === 'scripts/norm.js');
     assert.ok(norm >= 0, 'de norm van ci.yml draait');
@@ -1885,6 +1889,9 @@ test('de echte keten: de norm van ci.yml leest de ingecheckte registers, ook als
       assert.ok(i > norm, doel + ' (plek ' + i + ') hoort na de norm van ci.yml (plek ' + norm + ')');
     }
     assert.ok(plek('ronde.yml', 502) < plek('ronde.yml', 505), 'binnen de job blijft de YAML-volgorde');
+    const herspeeld = lokaal.plan({ alle: true, register }).filter(r => r.gat.werkstroom === 'ci.yml' && r.gat.job === 'norm');
+    assert.ok(herspeeld.some(r => r.doel === 'scripts/norm.js') && herspeeld.every(r => r.replay && r.replay.reeks === 'ci.yml#norm'),
+      'met de replay draait de norm in zijn eigen werkboom, en leest hij daar de ingecheckte registers');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
@@ -2332,4 +2339,27 @@ test('de voorziening cargo is een stabiele cargo op het PATH van een stap, en ru
   fs.rmSync(path.join(bin, 'cargo'));
   fs.writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\nexit 127\n', { mode: 0o755 });
   assert.equal(lokaal.voorzieningStaat('cargo', { opdracht: '' }, true).er, false);
+});
+
+/* DE VOORZIENING IS DE POORT (herstelronde 6). `git diff --exit-code -- public
+   server scripts` (ci.yml, job norm) vraagt schone-werkboom, en die peiling is
+   dezelfde git diff over dezelfde paden, vlak voor de rij nog een keer
+   (voerUit). Los gedraaid kan de rij dus niet zakken, alleen niet draaien; in
+   de keten keurt hij wat `npm run build` in de checkout verandert. Los is het
+   dus geen lokale handeling. Met --alle herspeelt de lokale keten de job in
+   zijn geheel in een verse werkboom (scripts/lib/jobreplay.js): bouw en dan de
+   diff, de vorm van de keten. */
+test('een git diff --exit-code is los een tautologie, en draait alleen in de replay van zijn job', () => {
+  const [gat] = W.poortenVan('w.yml', ['on:', '  pull_request:', 'jobs:', '  bouw:', '    steps:',
+    '      - run: git diff --exit-code -- public server scripts'].join('\n') + '\n');
+  assert.deepEqual(gat.voorzieningen, ['schone-werkboom']);
+  const o = W.oordeel(gat);
+  assert.deepEqual([o.lokaal, o.soortReden], [false, 'tautologie']);
+  assert.match(o.reden, /niet zakken, alleen niet draaien/);
+  const los = lokaal.plan({ register: false, voorziening: () => ({ er: true }) }).filter(r => /^git diff --exit-code/.test(r.gat.opdracht));
+  assert.deepEqual(los.map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]), [['ci.yml', 'niet-lokaal', 'tautologie']]);
+  const vol = lokaal.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  const diff = vol.filter(r => /^git diff --exit-code/.test(r.gat.opdracht));
+  assert.deepEqual(diff.map(r => [r.stand, r.replay && r.replay.reeks]), [['draait', 'ci.yml#norm']]);
+  assert.ok(vol.some(r => r.doel === 'scripts/build.js' && r.replay && r.replay.reeks === 'ci.yml#norm'), 'met de bouw ervoor, in dezelfde werkboom');
 });

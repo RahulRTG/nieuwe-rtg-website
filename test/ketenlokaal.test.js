@@ -604,6 +604,41 @@ test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', a
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* DE MAP VAN DE RONDE (herstelronde 6). /tmp/rtg-slotsuite-<pid>-<ts> bleef na
+   elke ronde staan, met wat de lagen erin schreven; deze toetsen lieten er per
+   run een achter. Nu gaat hij weg, behalve na een gezakte laag, en dan zeggen
+   het rapport en het slotoordeel waar hij staat. */
+test('de Slotsuite: de map van de ronde gaat weg, en blijft alleen na een gezakte laag staan, met de plek in het rapport', async () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.RONDE, 'string', 'de Slotsuite zegt niet welke map van deze ronde is');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-map-'));
+  const rapport = path.join(map, 'RAPPORT.md');
+  const journaal = path.join(slot.RONDE, 'journaal');
+  const laag = code => ({ id: 'proef', naam: 'PROEF', hard: true, stappen: [['schrijf', [process.execPath, ['-e',
+    'const fs = require("fs"); fs.mkdirSync(' + JSON.stringify(slot.RONDE) + ', { recursive: true }); fs.writeFileSync(' +
+    JSON.stringify(journaal) + ', "x"); process.exit(' + code + ')']]]] });
+  const log = console.log;
+  try {
+    assert.equal(await slot.suite({ lagen: [laag(0)], rapport }), 0);
+    assert.equal(fs.existsSync(slot.RONDE), false, 'na een ronde die staat, is de map weg');
+    assert.doesNotMatch(fs.readFileSync(rapport, 'utf8'), /blijft staan/);
+    let uit = '';
+    console.log = (...a) => { uit += a.join(' ') + '\n'; };
+    const code = await slot.suite({ lagen: [laag(1)], rapport });
+    console.log = log;
+    assert.equal(code, 1);
+    assert.equal(fs.readFileSync(journaal, 'utf8'), 'x', 'na een gezakte laag blijft de map staan, met wat de laag schreef');
+    assert.ok(fs.readFileSync(rapport, 'utf8').includes('`' + slot.RONDE + '`'), 'het rapport zegt waar');
+    assert.ok(uit.includes('rondemap      : ' + slot.RONDE), 'het slotoordeel ook: ' + uit);
+    assert.equal(await slot.suite({ lagen: [laag(0)], rapport: false }), 0);
+    assert.equal(fs.existsSync(slot.RONDE), false);
+  } finally {
+    console.log = log;
+    fs.rmSync(map, { recursive: true, force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
 /* DE HAKEN VAN npm (herstelronde 5). In ci.yml draait elk been `npm run
    test:deel -- ...`, en npm draait daarvoor pretest:deel: `npm run
    motor:build`, dus cargo. Elk been van de keten bouwt zo de Rust-motor van
@@ -2281,7 +2316,7 @@ const ONDERBROKEN = String.raw`
   const D = [{ naam: 'postgres', image: 'postgres:16-alpine', env: {}, poorten: [{ host: 5432, container: 5432 }], opties: [], gezondheid: JSON.parse(gezond) }];
   const sh = t => ['bash', ['-c', t]];
   const lagen = [
-    { id: 'een', naam: 'EEN', hard: true, diensten: D, stappen: [['lange stap', sh('echo $$ > ' + merk + '.pid; echo begin >> ' + merk + '; sleep 20; echo eind >> ' + merk)]] },
+    { id: 'een', naam: 'EEN', hard: true, diensten: D, stappen: [['lange stap', sh((slot.RONDE ? 'mkdir -p ' + JSON.stringify(slot.RONDE) + ' && echo ' + JSON.stringify(slot.RONDE) + ' > ' + merk + '.ronde; ' : '') + 'echo $$ > ' + merk + '.pid; echo begin >> ' + merk + '; sleep 20; echo eind >> ' + merk)]] },
     { id: 'twee', naam: 'TWEE', hard: true, stappen: [['tweede laag', sh('echo tweede >> ' + merk)]] }];
   Promise.resolve(slot.suite({ lagen, rapport: false, diensten: { docker, bezet: () => false } })).then(c => process.exit(c));
 `;
@@ -2305,7 +2340,8 @@ async function onderbreek(o) {
   if (!einde) try { process.kill(-k.pid, 'SIGKILL'); } catch (e) { /* al weg */ }
   const lees = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
   const uitslag = { einde, ms: Date.now() - na, stap: lees(merk).trim().split('\n').filter(Boolean), pid: Number(lees(merk + '.pid')) || null,
-    staat: nep.staat(), aanroepen: nep.aanroepen(), uit };
+    staat: nep.staat(), aanroepen: nep.aanroepen(), uit, rondeVanStap: lees(merk + '.ronde').trim(),
+    ronde: fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('rtg-slotsuite-' + k.pid + '-')) };
   fs.rmSync(nep.map, { recursive: true, force: true });
   return uitslag;
 }
@@ -2322,6 +2358,8 @@ test('de Slotsuite: een onderbreking tijdens een stap of de gezondheidswacht sto
     assert.equal(u.staat.gemaakt.length, 1);
     assert.deepEqual(blijft(u.staat), [], naam + ': geen container van de ronde blijft staan');
     assert.ok(!/ALLES STAAT|SLOTOORDEEL/.test(u.uit), naam + ': geen oordeel na een onderbreking');
+    assert.ok(u.rondeVanStap.startsWith(path.join(os.tmpdir(), 'rtg-slotsuite-')), naam + ': de stap schreef in de map van de ronde');
+    assert.deepEqual(u.ronde, [], naam + ': de map van de ronde is weg (herstelronde 6)');
   }
   /* Tijdens de gezondheidswacht: docker noemt de dienst nog `starting`. */
   const TRAAG = { cmd: 'klaar', interval: 1000, timeout: 30000, retries: 3, start: 0 };

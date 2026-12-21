@@ -93,6 +93,18 @@ const NODE = process.execPath;
    en wat een laag daar schrijft, is van deze ronde en van geen andere. */
 const RONDE = path.join(require('os').tmpdir(), 'rtg-slotsuite-' + process.pid + '-' + Date.now());
 const RONDE_KAART = RONDE + '-toetsroutes.json';
+/* DE MAP VAN DE RONDE GAAT WEG (herstelronde 6). Wat een laag onder RONDE
+   schrijft (journalen, metingen, duurregisters, het bouwsel dat opzij stond),
+   bleef na elke ronde in de tijdelijke map staan. Nu ruimt suite() hem op in
+   zijn finally, en de haak van een onderbreking ook. Alleen na een gezakte
+   laag blijft hij staan, voor wie wil zien wat er gebeurde, en dan zeggen het
+   rapport en het slotoordeel waar; en ook als de suite zelf omvalt, want dan
+   staat niet vast dat het bouwsel al terug is. Elke laag zet het bouwsel in
+   zijn eigen finally terug, dus voor deze opruiming. */
+function rondeWeg() {
+  fs.rmSync(RONDE, { recursive: true, force: true });
+  fs.rmSync(RONDE_KAART, { force: true });
+}
 
 /* WAT DE TOEGANKELIJKHEID EN DE SCHERMTOETSEN ALLEBEI UIT ci.yml LEZEN: de
    acties van een job, het ene oordeel en de job waar het op wacht, de ene
@@ -1198,7 +1210,7 @@ function backlog(bevindingen, vorig) {
 }
 
 /* ---------- rapport ---------- */
-function schrijfRapport(uitslagen, keuring, gg, gezakt) {
+function schrijfRapport(uitslagen, keuring, gg, gezakt, naar, rondemap) {
   const nu = new Date().toISOString().slice(0, 16).replace('T', ' ');
   const r = [];
   r.push('# Rapport van de Slotsuite');
@@ -1210,6 +1222,7 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt) {
   r.push('');
   r.push(gezakt ? '**GEZAKT** -- ' + gezakt + ' laag(en) staan niet.' : '**ALLES STAAT** -- elke laag is doorlopen zonder breuk.');
   r.push('');
+  if (rondemap) r.push('De map van deze ronde blijft staan, met wat de lagen daar schreven: `' + rondemap + '`.', '');
   r.push('| Laag | Uitslag | Tijd | Toelichting |');
   r.push('|---|---|---|---|');
   for (const u of uitslagen)
@@ -1277,15 +1290,16 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt) {
   r.push('```json');
   r.push(JSON.stringify({ ronde: nu, gezakt, backlog: gg.backlog }, null, 1));
   r.push('```');
-  fs.writeFileSync(RAPPORT, r.join('\n') + '\n');
+  fs.writeFileSync(naar, r.join('\n') + '\n');
 }
 
 /* ---------- de suite ----------
    Alleen draaien als hij zelf wordt aangeroepen. Zonder dit slot start een
    require('./slotsuite') de hele suite, en dat is een valstrik die ik zelf al
    in ben gelopen. */
-/* `lagen`, `peil` en `rapport: false` zijn er voor de toetsen: een eigen laag,
-   een eigen peiling, en geen RAPPORT-SLOTSUITE.md. Geeft de exitcode terug. */
+/* `lagen`, `peil` en `rapport` (false of een pad) zijn er voor de toetsen: een
+   eigen laag, een eigen peiling, en geen RAPPORT-SLOTSUITE.md. Geeft de
+   exitcode terug. */
 /* EEN ONDERBREKING (herstelronde 4, scripts/lib/onderbreekbaar.js). De haak
    hangt voor de hele ronde, dus ook tijdens de start van de diensten: bij
    SIGINT, SIGTERM of SIGHUP stopt de lopende stap met zijn hele procesgroep,
@@ -1302,8 +1316,14 @@ async function suite(opties) {
       const weg = await require('./lib/diensten').stop(Object.assign({}, o.diensten, { ronde: lopend.ronde }));
       if (!weg.ok) console.error(weg.fout);
     }
+    rondeWeg();
   });
-  try { return await verloop(o, lopend); } finally { los(); }
+  let code = null;
+  try { code = await verloop(o, lopend); return code; } finally {
+    los();
+    if (code === 0) rondeWeg();
+    else if (code === null && fs.existsSync(RONDE)) console.error('de Slotsuite viel om; de map van de ronde blijft staan: ' + RONDE);
+  }
 }
 async function verloop(o, lopend) {
   const t0 = Date.now();
@@ -1418,13 +1438,15 @@ async function verloop(o, lopend) {
   const gg = keuring ? backlog(keuring.bevindingen, vorig)
     : { backlog: (vorig && vorig.backlog) || [], opgelost: [], nieuw: [], overgenomen: true };
   gg.vorigBestond = !!vorig;
-  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, gezakt);
+  const rondemap = gezakt && fs.existsSync(RONDE) ? RONDE : null;
+  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, gezakt, typeof o.rapport === 'string' ? o.rapport : RAPPORT, rondemap);
 
   kop('SLOTOORDEEL');
   console.log('  doorlooptijd  : ' + duur(Date.now() - t0));
   console.log('  backlog       : ' + gg.backlog.length + ' punten' +
     (gg.vorigBestond ? ' (' + gg.nieuw.length + ' nieuw, ' + gg.opgelost.length + ' opgelost)' : ' (eerste ronde)'));
-  console.log('  rapport       : RAPPORT-SLOTSUITE.md');
+  console.log('  rapport       : ' + (typeof o.rapport === 'string' ? o.rapport : 'RAPPORT-SLOTSUITE.md'));
+  if (rondemap) console.log('  rondemap      : ' + rondemap + ' (blijft staan na een gezakte laag)');
   console.log('  OORDEEL       : ' + (gezakt === 0 ? K.groen + 'ALLES STAAT' : K.rood + gezakt + ' LAAG/LAGEN GEZAKT') + K.uit);
   if (gg.backlog.length) {
     console.log('\n  ' + K.vet + 'De volgende ronde verdient:' + K.uit);
@@ -1436,4 +1458,4 @@ async function verloop(o, lopend) {
 }
 
 if (require.main === module) suite().then(code => process.exit(code));
-module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };
+module.exports = { suite, LAGEN, RONDE, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

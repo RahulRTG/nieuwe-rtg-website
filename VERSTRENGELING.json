@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-21T20:08:38.657Z",
-    "commit": "5844a51a",
-    "boomVuil": true,
-    "boomAnders": 5,
+    "op": "2026-12-21T20:19:55.794Z",
+    "commit": "650651bf",
+    "boomVuil": false,
+    "boomAnders": 2,
     "instrument": "scripts/verstrengeling.js",
     "node": "v22.23.5"
   },
@@ -13,13 +13,13 @@
   "randenGemeten": "require",
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
-  "knopen": 1218,
-  "randen": 2852,
+  "knopen": 1219,
+  "randen": 2853,
   "randenBinnenKnoop": 5169,
   "randenBuitenBereik": 22,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 883,
-    "EIGEN_DATA": 508,
+    "EIGEN_DATA": 509,
     "DOMEINRELATIE": 109,
     "LAAGRAND": 663,
     "BELEID": 18,
@@ -436,7 +436,7 @@
       "voorbeeld": "server/translate/uitslag.js"
     }
   ],
-  "lekken": 118,
+  "lekken": 119,
   "wederkerig": 39,
   "dubbeleVerklaringen": [],
   "primitieven": [
@@ -3499,7 +3499,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:alpine-demo",
@@ -3533,7 +3533,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:appcatalogus-data",
@@ -3567,7 +3567,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:wereldroutes",
@@ -3601,7 +3601,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:appgids-data",
@@ -3635,7 +3635,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:mutatie",
@@ -3669,7 +3669,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:bevoegdheid",
@@ -3703,7 +3703,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:ai-kort",
@@ -3737,7 +3737,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:beschermstand-lijst",
@@ -3771,7 +3771,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:sospositie",
@@ -3805,7 +3805,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:clips-studio",
@@ -3839,7 +3839,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:clips-signaal",
@@ -3873,7 +3873,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:clips-lezers",
@@ -3907,7 +3907,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:clips-kantoor",
@@ -3941,7 +3941,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:vakbewijs",
@@ -3975,7 +3975,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:connection-projection-rahul",
@@ -4009,7 +4009,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:consent-register-grens",
@@ -4043,7 +4043,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:journaalvorm",
@@ -4077,7 +4077,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:journaalverhuizing",
@@ -4111,7 +4111,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:journaalhaak",
@@ -4145,7 +4145,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:herstelquorum",
@@ -4179,7 +4179,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:eigenaarherstel-meldingen",
@@ -4213,7 +4213,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:eigenaarherstel-beeld",
@@ -4247,7 +4247,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:ogen",
@@ -4281,7 +4281,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:gebouw-demo",
@@ -4315,7 +4315,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:gebouw-overzicht",
@@ -4349,7 +4349,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:zorgniveau",
@@ -4383,7 +4383,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:geloofbieb-kern",
@@ -4417,7 +4417,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:intreksignaal-vorm",
@@ -4451,7 +4451,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:intreksignaal-gedeeld",
@@ -4485,7 +4485,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:koppelvlak-kaarten",
@@ -4519,7 +4519,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:schooladvies",
@@ -4553,7 +4553,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:lesmaker-demo",
@@ -4587,7 +4587,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:connection-partner",
@@ -4621,7 +4621,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:magnaat-capabilities-routes",
@@ -4655,7 +4655,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:magnaat-economenlab-training",
@@ -4689,7 +4689,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:magnaat-grootboek",
@@ -4723,7 +4723,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:magnaat-partnerstudio-bedrijf",
@@ -4757,7 +4757,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:magnaat-partnerstudio-relaties",
@@ -4791,7 +4791,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:mailontvanger",
@@ -4825,7 +4825,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:mailspf",
@@ -4859,7 +4859,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:mailmime",
@@ -4893,7 +4893,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:motorzekering",
@@ -4927,7 +4927,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:muziek-lied",
@@ -4961,7 +4961,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:muziek-uitgave-beeld",
@@ -4995,7 +4995,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:muziek-mix",
@@ -5029,7 +5029,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:persoonseis",
@@ -5063,7 +5063,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:platformfout-codes",
@@ -5097,7 +5097,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:postdatum-lezer",
@@ -5131,7 +5131,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rahul-fases",
@@ -5165,7 +5165,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reisbureau-grenzen",
@@ -5199,7 +5199,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reisgezelschap-opgave",
@@ -5233,7 +5233,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reisgezelschap-opties",
@@ -5267,7 +5267,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reisgezelschap-instemming",
@@ -5301,7 +5301,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reiswereld-bronnen",
@@ -5335,7 +5335,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reiswereld-regel",
@@ -5369,7 +5369,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:reizen-vorm",
@@ -5403,7 +5403,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rendezvous-tafels",
@@ -5437,7 +5437,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rijksbieb-data",
@@ -5471,7 +5471,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rtfappcatalogus-data",
@@ -5505,7 +5505,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rtmail-inst",
@@ -5539,7 +5539,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rtmail-leidinghold",
@@ -5573,7 +5573,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:rtmail-vrij",
@@ -5607,7 +5607,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:mediaopruim",
@@ -5641,7 +5641,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:samen-pad",
@@ -5675,7 +5675,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:sleutelwoorden-uitdaging",
@@ -5709,7 +5709,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:staffseed-publieke-diensten",
@@ -5743,7 +5743,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:leerstof-taalvorm",
@@ -5777,7 +5777,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:taalschrift",
@@ -5811,7 +5811,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:vakschema-poort",
@@ -5845,7 +5845,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:vakschema-lid",
@@ -5879,7 +5879,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:webplatform-ontwerpen",
@@ -5913,7 +5913,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:webplatform-live",
@@ -5947,7 +5947,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:werk-opslag",
@@ -5981,7 +5981,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:werkplek-kantoren",
@@ -6015,7 +6015,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:werkplek-taken",
@@ -6049,7 +6049,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:werkvormen-voorstel",
@@ -6083,7 +6083,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:bewaarbeleid-plaats",
@@ -6661,7 +6661,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:bewaartermijnen",
@@ -6695,7 +6695,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:log-redactie",
@@ -6729,7 +6729,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:pgwire",
@@ -6763,7 +6763,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:ssrf",
@@ -6797,7 +6797,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:storingen",
@@ -6831,7 +6831,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:imap",
@@ -6865,7 +6865,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:codekoppel",
@@ -6899,7 +6899,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:pgaccounts-intrekking",
@@ -6933,7 +6933,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:pgaccounts-schema",
@@ -6967,7 +6967,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:pgaccounts-commit",
@@ -7001,7 +7001,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:bestanden-pdf",
@@ -7035,7 +7035,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:borden",
@@ -7069,7 +7069,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:connect-gezinsdeur",
@@ -7103,7 +7103,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:workspace-rechten",
@@ -7137,7 +7137,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:leren-huis",
@@ -7171,7 +7171,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:mailpoort",
@@ -7205,7 +7205,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:overheid-bd",
@@ -7239,7 +7239,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:overheid-bieb",
@@ -7273,7 +7273,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:pay-correctie",
@@ -7307,7 +7307,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:pay-zaak",
@@ -7341,7 +7341,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:pay-tegoed",
@@ -7375,7 +7375,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:pay-waarde",
@@ -7409,7 +7409,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:pay-terug",
@@ -7443,7 +7443,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:payroll-os-uitgang",
@@ -7477,7 +7477,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:reis-opgave",
@@ -7511,7 +7511,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:service-kantoor-zaakbeeld",
@@ -7545,7 +7545,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:service-kantoor-learning",
@@ -7579,7 +7579,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:service-kantoor-borden",
@@ -7613,7 +7613,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:service-kantoor-ai",
@@ -7647,7 +7647,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:service-kantoor-kanalen",
@@ -7681,7 +7681,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "ingang:werkplek-bureaus-b",
@@ -7715,7 +7715,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:smtp-in",
@@ -7749,7 +7749,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "motor:trio-werkers",
@@ -7783,7 +7783,7 @@
         "domein:atelier",
         "domein:atelierweb"
       ],
-      "pct": 56
+      "pct": 57
     },
     {
       "id": "domein:intreksignaal",
@@ -7924,6 +7924,40 @@
     {
       "id": "motor:ai-kompas",
       "direct": 2,
+      "geraakt": 529,
+      "geraakteDomeinen": 372,
+      "welke": [
+        "domein:aanmeldgesprek",
+        "domein:aanmeldgesprek-aanmeld",
+        "domein:aanmeldingen",
+        "domein:aanmeldkanaal",
+        "domein:aanwezigheid",
+        "domein:activiteitendicht",
+        "domein:adresopzoek",
+        "domein:afdelingen",
+        "domein:afgeleid",
+        "domein:afhaalcode",
+        "domein:afhaalcode-toegang",
+        "domein:agenda",
+        "domein:agenda-ics",
+        "domein:agenda-pro",
+        "domein:agenda-samenstelling",
+        "domein:agenda-taal",
+        "domein:agent",
+        "domein:agent-rooster",
+        "domein:ai",
+        "domein:appstore",
+        "domein:architect",
+        "domein:arrivalpas",
+        "domein:assets",
+        "domein:atelier",
+        "domein:atelierweb"
+      ],
+      "pct": 57
+    },
+    {
+      "id": "motor:ai-stroomwacht",
+      "direct": 1,
       "geraakt": 529,
       "geraakteDomeinen": 372,
       "welke": [
@@ -40353,6 +40387,16 @@
       "wederkerig": false
     },
     {
+      "van": "motor:ai",
+      "naar": "motor:ai-stroomwacht",
+      "soort": "EIGEN_DATA",
+      "grond": "zelfde familie ai-*: een bestandsgrens (keuringsregel 13), geen domeingrens",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": true,
+      "wederkerig": false
+    },
+    {
       "van": "motor:anthropic",
       "naar": "motor:lib",
       "soort": "GEDEELDE_PRIMITIEF",
@@ -42087,7 +42131,7 @@
       "naar": "domein:rahul",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:rahul wordt door 46 knopen gebruikt (drempel 3)",
-      "gewicht": 8,
+      "gewicht": 7,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -64354,6 +64398,16 @@
     },
     {
       "van": "ingang:member",
+      "naar": "domein:rahul",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 3,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:member",
       "naar": "domein:onvervreemdbaar",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
@@ -64418,16 +64472,6 @@
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
       "gewicht": 1,
-      "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "ingang:member",
-      "naar": "domein:rahul",
-      "soort": "LAAGRAND",
-      "grond": "ingang gebruikt de laag eronder (domein)",
-      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

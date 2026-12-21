@@ -305,6 +305,36 @@ test('de restlijst van het platform is klein, en zakt als het anker uit de code 
   }
 });
 
+/* DE VORM VAN DE RIJ HOORT BIJ HET BEWIJS, PER INGANG (tegenkeuring D3 ronde
+   3, mutanten G1, G9, G12, G13 en P5). Een regel in ZONDER_GEHEIM of
+   ZONDER_MACOS geldt voor de vorm van de rij waarvoor de code het laat zien.
+   `node --check` laadt het script niet eens, en een node-optie ervoor maakt er
+   een andere handeling van: met hetzelfde token of op dezelfde macos-runner
+   bewijst zo'n rij niets. Zonder de controle op de vorm, of met een regex die
+   alleen de naam zoekt, werd hij keten-eigen: open falen. */
+test('een andere vorm van de rij, met hetzelfde geheim of op dezelfde runner, bewijst niets', () => {
+  const token = { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' };
+  const blok = (doel, run, runsOn, env) => deelIn({ 'w.yml': kop.concat(job('j', runsOn, ['      - run: |', '          ' + run]
+    .concat(env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []))) }).get(doel);
+  const gevallen = [
+    ['scripts/evidence-base.js', '', null, token, 'geheim'],
+    ['scripts/release-workflow-bewijs.js', '', null, token, 'geheim'],
+    ['scripts/gewichtvoorstel.js', ' --oordeel gewichtdrift.json', null, token, 'geheim'],
+    ['scripts/takken.js', ' --verwijder', null, token, 'geheim'],
+    ['scripts/native-rehearsal.js', ' kandidaat.rtgp "$GITHUB_SHA" bewijs.json', 'macos-15', null, 'platform'],
+    ['scripts/native-release.js', ' build .release/native', 'macos-15', null, 'platform'],
+    ['scripts/native-release.js', ' attest kandidaat.rtgp bewijs.json', 'macos-15', null, 'platform'],
+    ['scripts/native-release.js', ' verify kandidaat.rtgp "$GITHUB_SHA"', 'macos-15', null, 'platform']];
+  for (const [doel, args, runsOn, env, klasse] of gevallen) {
+    assert.equal(blok(doel, 'node ' + doel + args, runsOn, env).klasse, klasse, 'de opzet: ' + doel + args);
+    for (const ander of ['node --check ' + doel + args, 'node --env-file=leeg.env ' + doel + args]) {
+      const u = blok(doel, ander, runsOn, env);
+      assert.ok(u, ander + ': de rij hoort bij het doel');
+      assert.equal(u.klasse, null, ander);
+    }
+  }
+});
+
 /* Elke rij een klasse, maar niet dezelfde: geen klasse. Strenger dan nodig,
    maar een gemengd doel is een besluit en geen afleiding. */
 test('rijen die elk een andere klasse bewijzen, maken het doel niet keten-eigen', () => {

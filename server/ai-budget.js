@@ -115,9 +115,12 @@ function magNog(opties, nu) {
 
   const pas = pasVan(sessie);
   const budget = budgetten()[pas];
-  if (!budget || !budget.cent) return { mag: true, pas };
-
+  if (!budget) return { mag: true, pas };
   const venster = vensterVan(budget.venster, nu);
+  /* Nul is DICHT en niet "geen grens": een pas zonder externe AI (gratis, sinds
+     21 december 2026). Vroeger las !budget.cent een nul als onbeperkt. */
+  if (!(Number(budget.cent) > 0)) return { mag: false, pas, venster, besteedCent: 0, budgetCent: 0 };
+
   const b = bak();
   const rij = b.data[sleutel];
   const besteed = (rij && rij.venster === venster) ? Number(rij.cent) || 0 : 0;

@@ -51,6 +51,14 @@ function bak(begin) {
 
 const T = Date.parse('2026-08-19T10:00:00Z');
 const LID = (key, tier) => ({ key, tier });
+/* Sinds 21 december 2026 heeft geen enkele pas een DAGbudget boven nul (gratis
+   kreeg nul: geen externe AI). Het dagvenster bestaat nog en is via
+   RTG_AI_BUDGETTEN te zetten; de toetsen die het venster zelf bewijzen, zetten
+   daarom expliciet het oude gratis-dagbudget van 50 cent. */
+function metDagbudget(fn) {
+  process.env.RTG_AI_BUDGETTEN = JSON.stringify({ gratis: { venster: 'dag', cent: 50 } });
+  try { return fn(); } finally { delete process.env.RTG_AI_BUDGETTEN; }
+}
 
 test('1. een IP is geen persoon: twee leden achter een kantoor delen geen budget', () => {
   bak();
@@ -70,24 +78,30 @@ test('1. een IP is geen persoon: twee leden achter een kantoor delen geen budget
 
 test('2. het venster doet meer dan het bedrag', () => {
   bak();
-  /* EUR 0,50 per dag is over een maand ook EUR 15 -- even veel als de RTG Pass.
-     Het verschil is dat een RTG-lid zijn maand op EEN dag mag opmaken. */
+  /* PRIJZEN.md par. 10: gratis heeft GEEN externe AI, en een RTG Pass-lid 500
+     credits (= 500 eurocent) per maand. Zonder pas nooit meer dan met. */
   const gratis = beleid.BUDGETTEN.gratis, rtg = beleid.BUDGETTEN.rtg;
-  assert.equal(gratis.venster, 'dag');
+  assert.equal(gratis.cent, 0, 'gratis: geen externe AI');
   assert.equal(rtg.venster, 'maand');
-  assert.equal(gratis.cent * 30, rtg.cent, 'EUR 0,50 x 30 dagen = EUR 15 = precies de RTG-maand');
+  assert.equal(rtg.cent, 500);
+  assert.equal(beleid.BUDGETTEN['business-lite'].cent, 1500);
+  assert.equal(beleid.BUDGETTEN.business.cent, 25000);
+  assert.equal(beleid.BUDGETTEN.lifestyle.cent, 50000);
 
   const g = { sessie: null, ip: '1.1.1.1' };
   const r = { sessie: LID('user-3', 'rtg'), ip: '1.1.1.1' };
-  /* USD 1 = EUR 0,926: ruim over het gratis dagbudget, ruim binnen de maand. */
-  budget.boek(1, g, T);
+  assert.equal(budget.magNog(g, T).mag, false, 'nul is dicht, ook zonder dat er iets besteed is');
+  /* USD 1 = EUR 0,926: ruim binnen de maand van het lid. */
   budget.boek(1, r, T);
-  assert.equal(budget.magNog(g, T).mag, false, 'de gratis dag is op');
-  assert.equal(budget.magNog(r, T).mag, true, 'het RTG-lid heeft zijn maand nog bijna helemaal');
+  assert.equal(budget.magNog(r, T).mag, true, 'het RTG-lid heeft zijn maand nog grotendeels');
 
-  /* En de dag loopt af; de maand nog niet. */
+  /* Het dagvenster zelf: de dag loopt af, de maand nog niet. */
   const morgen = Date.parse('2026-08-20T10:00:00Z');
-  assert.equal(budget.magNog(g, morgen).mag, true, 'morgen is een nieuwe dag');
+  metDagbudget(() => {
+    budget.boek(1, g, T);
+    assert.equal(budget.magNog(g, T).mag, false, 'de dag is op');
+    assert.equal(budget.magNog(g, morgen).mag, true, 'morgen is een nieuwe dag');
+  });
   const volgendeMaand = Date.parse('2026-09-01T10:00:00Z');
   assert.equal(budget.vensterVan('maand', volgendeMaand), '2026-09', 'en september is een nieuwe maand');
 });
@@ -183,15 +197,16 @@ test('8. de koers en de bedragen zijn te zetten zonder codewijziging', () => {
 
   process.env.RTG_AI_BUDGETTEN = JSON.stringify({ gratis: { venster: 'maand', cent: 999 } });
   assert.equal(beleid.budgetten().gratis.cent, 999);
-  assert.equal(beleid.budgetten().rtg.cent, 1500, 'wat je niet zet, blijft staan');
+  assert.equal(beleid.budgetten().rtg.cent, 500, 'wat je niet zet, blijft staan');
   process.env.RTG_AI_BUDGETTEN = 'geen json';
-  assert.equal(beleid.budgetten().gratis.cent, 50, 'onzin valt terug op de ingebouwde tabel');
+  assert.equal(beleid.budgetten().gratis.cent, 0, 'onzin valt terug op de ingebouwde tabel');
   process.env.RTG_AI_BUDGETTEN = JSON.stringify({ gratis: { venster: 'eeuw', cent: 1 } });
   assert.equal(beleid.budgetten().gratis.venster, 'dag', 'een onbekend venster wordt niet overgenomen');
   delete process.env.RTG_AI_BUDGETTEN;
 });
 
 test('9. precies op de grens is op, en niet net niet', () => {
+  metDagbudget(() => {
   /* De grens is `besteed < budget`, dus wie er precies op zit mag NIET meer.
      Zonder deze regel is < ongemerkt in <= te veranderen: alle andere toetsen
      schieten er ruim overheen en merken het verschil niet. */
@@ -205,9 +220,11 @@ test('9. precies op de grens is op, en niet net niet', () => {
   assert.equal(budget.magNog(g, T).besteedCent, 50, 'nu precies het budget');
   assert.equal(budget.magNog(g, T).mag, false, 'precies op de grens is op');
   delete process.env.RTG_AI_KOERS;
+  });
 });
 
 test('10. het boeken begint in een nieuw venster ook echt opnieuw', () => {
+  metDagbudget(() => {
   /* magNog() leest een oude stand als nul, maar boek() moet de rij ook echt
      vervangen -- anders telt de dag van morgen door op die van vandaag zodra
      er weer geboekt wordt, en dan is de dagwissel alleen zichtbaar zolang er
@@ -246,6 +263,7 @@ test('10. het boeken begint in een nieuw venster ook echt opnieuw', () => {
   const na = budget.alleTellingen()['lid:user-wissel'];
   assert.equal(na.venster, '2026-08-19', 'de venstersoort volgt de nieuwe pas');
   assert.ok(na.cent < 50, 'en telt van nul af in dat nieuwe venster: ' + na.cent);
+  });
 });
 
 test('11. zonder sessie krijg je het gratis-budget, niet geen budget', () => {

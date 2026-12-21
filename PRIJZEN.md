@@ -63,20 +63,21 @@ waardoor is opgelopen.
 | Trede | Prijs | Voor wie | Daarbovenop |
 |---|---|---|---|
 | RTG Community | € 0 | de maatschappelijke laag; de minimale ingang tot het RTG OS | niets |
-| RTG Pass | € 65 p/m | de consument | AI boven de bundel |
-| RTG Business Lite | € 150 p/m | zzp en klein MKB | AI + betaaldienst |
-| RTG Business Pass | vanaf € 5.000 p/m | grotere organisaties | contractueel |
-| RTG Lifestyle Pass | vanaf € 20.000 p/m | high-touch, concierge, volledige regie | contractueel |
+| RTG Pass | € 65 p/m incl. btw | de consument | AI boven de bundel |
+| RTG Business Lite | € 150 p/m excl. btw | zzp en klein MKB | AI + betaaldienst |
+| RTG Business Pass | vanaf € 3.500 p/m excl. btw | grotere organisaties | contractueel |
+| RTG Lifestyle Pass | € 14.000 p/m incl. btw | high-touch, concierge, volledige regie | contractueel |
 
-Alle bedragen ex 21% btw. Van elke bijdrage gaat 30% (ex btw) naar de
+Consumentenpassen incl. 21% btw, zakelijke passen excl. btw (vastgesteld op
+21 december 2026, zie §10). Van elke bijdrage gaat 30% (ex btw) naar de
 RTFoundation: 20% blijft lokaal, 10% gaat naar de stichting zelf.
 
-**Waarom er een trede bij moest.** Tussen € 65 en € 20.000 zat niets. Een zzp'er
+**Waarom er een trede bij moest.** Tussen € 65 en € 14.000 zat niets. Een zzp'er
 of een restaurant met acht man viel daarmee tussen consument en enterprise in, en
 dat is precies de klant die MARKT.md als ingang aanwijst. Business Lite maakt de
-sprong bovendien vérdedigbaar: € 150 is software-as-a-service, € 5.000 is een
+sprong bovendien vérdedigbaar: € 150 is software-as-a-service, € 3.500 is een
 relatie met een mens erachter. Zonder die tussentrede is de sprong van € 65 naar
-€ 5.000 niet uit te leggen, en een prijs die je niet kunt uitleggen is een prijs
+€ 3.500 niet uit te leggen, en een prijs die je niet kunt uitleggen is een prijs
 waarover onderhandeld wordt.
 
 **Business Lite: veel software, geen twintig modules.** Voor € 150 krijgt een
@@ -97,8 +98,8 @@ zaak zelf bezorgt en 25 tot 35% met bezorging (MARKT.md, met bronnen). Bij
 |---|---|---|
 | 1 | Er is precies **één** gratis abonnement | `kern/pasladder.js` → `gratisTreden()`; `test/pasladder.test.js` 1 |
 | 2 | Business Lite kost minimaal **€ 150** p/m | `bodemCenten`; toets 3 |
-| 3 | Business kost minimaal **€ 5.000** p/m | `bodemCenten`; toets 3 |
-| 4 | Lifestyle kost minimaal **€ 20.000** p/m | `bodemCenten`; toets 3 |
+| 3 | Business kost minimaal **€ 3.500** p/m excl. btw | `bodemCenten`; toets 3 |
+| 4 | Lifestyle kost minimaal **€ 14.000** p/m incl. btw | `bodemCenten`; toets 3 |
 | 5 | AI boven de inbegrepen capaciteit vraagt een bundel, expliciete toestemming of een vooraf ingestelde aanvulling | `kern/commercie/tegoed.js`; `test/tegoed.test.js` 4–7 |
 | 6 | Geen abonnement veroorzaakt ooit **ongemerkt** variabele kosten | idem; automatisch aanvullen zónder maandmaximum wordt geweigerd (toets 6) |
 
@@ -373,10 +374,10 @@ die het vervangt. De vergelijking die telt is niet het kassasysteem maar de
 commissie: bij € 15.000 bezorgomzet betaalt een zaak ruim € 2.100 per maand aan
 een bezorgplatform.
 
-**Waarom de sprong naar € 5.000 verdedigbaar is.** Business Lite is
+**Waarom de sprong naar € 3.500 verdedigbaar is.** Business Lite is
 software-as-a-service; Business is een enterprise-relatie met governance, SLA en
 een vaste contactpersoon (`kern/commercie/capaciteiten.js` maakt dat verschil
-hard). Zonder de tussentrede was de sprong van € 65 naar € 5.000 niet uit te
+hard). Zonder de tussentrede was de sprong van € 65 naar € 3.500 niet uit te
 leggen, en een prijs die je niet kunt uitleggen is een prijs waarover
 onderhandeld wordt.
 
@@ -526,7 +527,7 @@ concierge-abonnementen bewijzen die positionering niet. Geen ongefundeerde
 besparingspercentages, "goedkoper dan iedereen" of vaste terugverdientijd op de
 website zetten.
 
-### 7.3 Vastgestelde prijsbasis; serviceprofielen nog uit te werken
+### 7.3 Vastgestelde prijsbasis (bijgewerkt 21 december 2026, §10); serviceprofielen nog uit te werken
 
 Consumentenbedragen zijn **inclusief btw**; zakelijke bedragen **exclusief btw**.
 Voor het rekenvoorbeeld geldt 21% Nederlandse btw op het lidmaatschap, niet
@@ -535,17 +536,17 @@ automatisch op reizen, commissies of buitenlandse diensten.
 | Bestaande pas | Maandtermijn bij jaarcontract | Jaartotaal gespreid | Jaar vooruit met korting | Positionering en besluitgrens |
 |---|---:|---:|---:|---|
 | RTG Community (`gratis`) | €0 | €0 | €0 | Reizen/lifestyle, dossier en ondersteuning bij eigen boekingen. Ook gratis zakelijke basis voor Salon, productverkoop en eigen klantenbeheer; de gratis ondernemer betaalt 15% commissie, ook bij een betaalde koper (§9.3). Over de daar vastgelegde grondslag; werkelijke providerkosten afzonderlijk zichtbaar. |
-| RTG Pass (`rtg`) | €250 incl. btw | €3.000 incl. btw | €2.875 incl. btw | Consumentenpas met premium digitale mogelijkheden en €0 RTG-verkoopcommissie op gedekte opdrachten, behalve de verkoperscommissie van gratis ondernemers (§9.3); uitbreidbaar met afzonderlijk gekozen upgrades. Bundels en eventuele menselijke service nog vast te stellen. |
-| RTG Business Lite (`business-lite`) | €400 excl. btw | €4.800 excl. btw | €4.600 excl. btw | Voor zzp/mkb; premium ondernemerstools en reis-/lifestyledienstverlening, uitbreidbaar met afzonderlijk gekozen upgrades. Als verkoper 5% commissie bij gratis leden en 0% bij betaalde leden binnen de dekking (§9.3). Gebruikersdekking en bundels nog uit te werken. |
-| RTG Business Pass (`business`) | vanaf €6.500 excl. btw | vanaf €78.000 excl. btw | vanaf €74.750 excl. btw | Zakelijke dienstverlening op overeengekomen scope, met mogelijke upgrades. De bodem is geen offerte of factuur; servicecapaciteit en verantwoordelijkheid moeten bij de werkelijk overeengekomen prijs passen. |
-| RTG Lifestyle Pass (`lifestyle`) | €20.000 incl. btw | €240.000 incl. btw | €230.000 incl. btw | Hoogwaardige persoonlijke reis- en lifestyledienstverlening met €0 RTG-verkoopcommissie op gedekte opdrachten, behalve de verkoperscommissie van gratis ondernemers (§9.3). Vast basisbedrag, niet "vanaf"; concreet serviceprofiel en personeelsdekking nog vast te stellen. |
+| RTG Pass (`rtg`) | €65 incl. btw | €780 incl. btw | €747,50 incl. btw | Consumentenpas met premium digitale mogelijkheden en €0 RTG-verkoopcommissie op gedekte opdrachten, behalve de verkoperscommissie van gratis ondernemers (§9.3); uitbreidbaar met afzonderlijk gekozen upgrades. Bundels en eventuele menselijke service nog vast te stellen. |
+| RTG Business Lite (`business-lite`) | €150 excl. btw | €1.800 excl. btw | €1.725 excl. btw | Voor zzp/mkb; premium ondernemerstools en reis-/lifestyledienstverlening, uitbreidbaar met afzonderlijk gekozen upgrades. Als verkoper 5% commissie bij gratis leden en 0% bij betaalde leden binnen de dekking (§9.3). Gebruikersdekking en bundels nog uit te werken. |
+| RTG Business Pass (`business`) | vanaf €3.500 excl. btw | vanaf €42.000 excl. btw | vanaf €40.250 excl. btw | Zakelijke dienstverlening op overeengekomen scope, met mogelijke upgrades. De bodem is geen offerte of factuur; servicecapaciteit en verantwoordelijkheid moeten bij de werkelijk overeengekomen prijs passen. |
+| RTG Lifestyle Pass (`lifestyle`) | €14.000 incl. btw | €168.000 incl. btw | €161.000 incl. btw | Hoogwaardige persoonlijke reis- en lifestyledienstverlening met €0 RTG-verkoopcommissie op gedekte opdrachten, behalve de verkoperscommissie van gratis ondernemers (§9.3). Vast basisbedrag, niet "vanaf"; concreet serviceprofiel en personeelsdekking nog vast te stellen. |
 
 Bij ieder aanbod staan **jaarprijs, twaalf maanden eerste looptijd, betaalwijze
-en opzeg-/verlengingsregel** naast elkaar. "€250 per maand" mag niet zelfstandig
+en opzeg-/verlengingsregel** naast elkaar. "€65 per maand" mag niet zelfstandig
 de indruk van een maandelijks opzegbaar abonnement wekken. Jaarlijks betalen
 verlaagt alleen de prijs, niet de twaalf maanden afgesproken dienstverlening.
-De korting is €125 voor RTG Pass, €200 voor Business Lite, vanaf €3.250 voor
-Business en €10.000 voor Lifestyle, telkens op dezelfde btw-basis als de tabel.
+De korting is €32,50 voor RTG Pass, €75 voor Business Lite, vanaf €1.750 voor
+Business en €7.000 voor Lifestyle, telkens op dezelfde btw-basis als de tabel.
 Voor Business wordt 11,5 maal de **overeengekomen** maandbasis gebruikt, niet
 automatisch 11,5 maal de bodem. Eventuele upgrades zijn nog niet geprijsd en
 vallen niet stilzwijgend onder deze basistarieven of kortingsafspraak.
@@ -825,19 +826,19 @@ deze berekening op de bodem getoond, niet als vastgestelde contractprijs.
 
 | Pas | Omzet ex btw per maand | 30% reservering | Rest vóór alle kosten |
 |---|---:|---:|---:|
-| RTG Pass | €206,61 | €61,98 | €144,63 |
-| Business Lite | €400 | €120 | €280 |
-| Business — vanaf | €6.500 | €1.950 | €4.550 |
-| Lifestyle | €16.528,93 | €4.958,68 | €11.570,25 |
+| RTG Pass | €53,72 | €16,12 | €37,60 |
+| Business Lite | €150 | €45 | €105 |
+| Business — vanaf | €3.500 | €1.050 | €2.450 |
+| Lifestyle | €11.570,25 | €3.471,07 | €8.099,17 |
 
 Bij **één jaar vooruitbetalen**, na korting en met dezelfde twaalf maanden service:
 
 | Pas | Jaaromzet ex btw na korting | 30% reservering | Rest vóór alle jaarkosten |
 |---|---:|---:|---:|
-| RTG Pass | €2.376,03 | €712,81 | €1.663,22 |
-| Business Lite | €4.600 | €1.380 | €3.220 |
-| Business — vanaf | €74.750 | €22.425 | €52.325 |
-| Lifestyle | €190.082,64 | €57.024,79 | €133.057,85 |
+| RTG Pass | €617,77 | €185,33 | €432,44 |
+| Business Lite | €1.725 | €517,50 | €1.207,50 |
+| Business — vanaf | €40.250 | €12.075 | €28.175 |
+| Lifestyle | €133.057,85 | €39.917,36 | €93.140,49 |
 
 Deze restanten zijn **geen winst en geen vrij besteedbaar personeelsbudget**:
 menselijke uitvoering, platform, AI, opslag, betaalverwerking, normale
@@ -977,8 +978,8 @@ dienstverlening, afdracht, restituties, leveranciers en geblokkeerd geld.
 
 | Huidige bron | Wat vóór invoering expliciet moet veranderen |
 |---|---|
-| `server/kern/pasladder.js`, `pasprijs.js`, `test/pasladder.test.js` | De runtime bevat nog RTG €65 ex, Lite €150 ex, Business vanaf €5.000 ex en Lifestyle vanaf €20.000 ex. De actuele beleidsprijzen staan uitsluitend in §7.3. Consumentenbruto, zakelijke bodem en de vaste Lifestyle-basis correct modelleren en afronden; een bedrag incl. btw is niet hetzelfde bedrag excl. btw. Serviceprofielen en implementatie zijn nog open. |
-| `index.html`, `public/site/passen/*.html`, `test/public-pricing.test.js` | De bestaande openbare prijsweergave en publicatietoets dragen nog de eerdere beleidsprijzen van 12 november (versie `2026-11-12.1`). Ze zijn geen actuele weergave van dit interne besluit. Publicatie, verwijzingen en toetsen moeten in een afzonderlijke geautoriseerde wijziging op §7.3 worden aangesloten, zonder daarmee een checkout, verkoopvrijgave of contractmigratie te activeren. |
+| `server/kern/pasladder.js`, `pasprijs.js`, `test/pasladder.test.js` | **Opgelost op 21 december 2026 (§10):** de runtime rekent nu met de sitebedragen (RTG €65 incl., Lite €150 excl., Business vanaf €3.500 excl., Lifestyle €14.000 incl.). Serviceprofielen en implementatie zijn nog open. |
+| `index.html`, `public/site/passen/*.html`, `test/public-pricing.test.js` | **Opgelost op 21 december 2026 (§10):** de eigenaar heeft de openbare prijsweergave (versie `2026-11-12.1`) leidend verklaard; beleid en runtime zijn erop aangesloten. Daarmee is geen checkout, verkoopvrijgave of contractmigratie geactiveerd. |
 | `server/kern/commercie/contract.js`, aanmeldingen en publieke voorwaarden | De twaalfmaandsbasis blijft; nieuwe prijzen, betaalwijze, toelating, prijslock, wettelijke herroeping en opzegging na het eerste jaar moeten samen worden bewezen. Bestaande overeenkomsten niet automatisch omzetten. |
 | `server/kern/commercie/capaciteiten.js`, partneraanmelding | Gratis zakelijke basis uit §9 is nog geen bestaand recht; scheiden van betaalde ondernemerssoftware zonder een tweede rechtenmodel. |
 | `server/kern/commercie/vergoeding.js`, partnerkanaal, subsidies | Universele nulcommissie en de oude servicegrondslag passen niet bij de 15%/15%/5%/0%-matrix in §9.3. Tarief en afrekening expliciet modelleren; geen heffing op alle omzet buiten RTG. Bestaande `lid + RTG === bruto === zaak`-afspraken niet kapot salderen. |
@@ -1882,3 +1883,105 @@ runtime-rechten, publieke prijsclaims, contracten of groene bewijsstatussen
 gewijzigd. Berekenings- en afrekenregels staan in §9.3; concrete partneracceptatie,
 fiscale dossierbeoordeling en providerbewijs blijven vereist. Exacte capaciteit
 en Lite-inclusies blijven open tot vaststelling en aantoonbare uitvoering.
+
+## 10. Prijslijn van 21 december 2026 — VASTGESTELD
+
+**Status: vastgesteld door de eigenaar op 21 december 2026.** Deze paragraaf
+gaat vóór eerdere bedragen in dit document; §1, §7.3 en de rekenvoorbeelden in
+§7 zijn erop bijgewerkt.
+
+### 10.1 Aanleiding
+
+Op 21 december 2026 bleken drie bronnen elkaar tegen te spreken: §7.3 en de app
+rekenden met € 250 / € 400 / vanaf € 6.500 / € 20.000, de publieke site toonde
+€ 65 / € 150 / vanaf € 3.500 / € 14.000, en §1 noemde de sitebedragen "ex btw".
+De eigenaar koos: **de site is leidend**, met daarbij een **vrijwillige gift
+voor de lokale foundation** en **AI-credits voor extern AI-gebruik: inbegrepen
+per pas, en bij te kopen**.
+
+### 10.2 De passen
+
+| Pas | Per maand, jaarcontract | Btw-basis | Na 30% RTFoundation (ex btw) | Was in de app |
+|---|---:|---|---:|---|
+| RTG Community | € 0 | — | € 0 | € 0 |
+| RTG Pass | € 65 | incl. 21% (€ 53,72 ex) | € 37,60 | € 250 |
+| RTG Business Lite | € 150 | excl. | € 105,00 | € 400 |
+| RTG Business Pass | vanaf € 3.500 | excl. | vanaf € 2.450,00 | vanaf € 6.500 (bodem € 5.000) |
+| RTG Lifestyle Pass | € 14.000 | incl. 21% (€ 11.570,25 ex) | € 8.099,17 | € 20.000 |
+
+De 30%-afdracht (20% lokaal, 10% stichting) blijft zoals in §1. Jaar vooruit
+betalen geeft een halve maand korting (§7.3). Lopende ondertekende afspraken
+tegen de oude bedragen blijven onder hun eigen contract gelden (§7.8).
+
+Code: `server/kern/pasladder.js` (aanbod en bodems), getoetst in
+`test/pasladder.test.js`, `test/claims-btw.test.js` en
+`test/public-pricing.test.js`.
+
+### 10.3 De vrijwillige maandgift voor de lokale foundation
+
+- **Vrijwillig en los van de pas.** Het lid zet hem zelf aan en uit en **kiest
+  zelf het bedrag, minimaal € 10 per maand**. De pasprijs verandert niet en
+  toegang hangt er nooit van af.
+- **Het is een gift, geen dienst, en draagt dus geen btw.** Hij loopt via het
+  giftbesluit in `GIFT.md` (besluit 1: de wallet van de RTFoundation),
+  **geoormerkt op lokaal**. Een oormerk is een verplichting: het portaal moet
+  kunnen tonen waar het landde.
+- **Wat er aankomt is iets minder.** Transactiekosten gaan van de ontvanger af
+  (`GIFT.md`: € 25 komt binnen als € 24,65). Het scherm zegt dat, en zegt
+  nergens "100% gaat naar de buurt".
+- **Een maandgift is fiscaal geen periodieke gift** zonder een vastgelegde
+  overeenkomst van ten minste vijf jaar (`GIFT.md` besluit 2). Het scherm belooft
+  dus geen aftrek.
+- Hij komt bovenop de 30%-afdracht en vervangt die niet.
+- **Nog niet gebouwd.** Eenmalige giften en jaarlijkse vijfjaarsplannen bestaan;
+  een automatische maandelijkse incasso niet. Dat is een eigen wijziging.
+
+### 10.4 AI-credits voor extern AI-gebruik
+
+De eigen AI (RTG Kompas, de eigen modelserver) blijft onbeperkt binnen de pas.
+Credits gelden alleen voor **externe** modellen (Loes, Claude, OpenAI, Gemini).
+Een lid ziet nooit tokens of modelnamen, alleen "AI-tegoed deze maand: 72%
+gebruikt" (§5.1).
+
+**Eenheid:** 1 credit = 1 eurocent inkoopwaarde. Het AI-budget per persoon
+(`server/ai-budget-beleid.js`, in centen) en het tegoed
+(`server/kern/commercie/tegoed/inhoud.js`, in credits) dragen daardoor
+hetzelfde getal.
+
+| Pas | Inbegrepen per maand | = inkoopwaarde | Was |
+|---|---:|---:|---:|
+| RTG Community | 0 | € 0 — geen externe AI | € 0,50 per dag |
+| RTG Pass | 500 credits | € 5 | € 15 |
+| RTG Business Lite | 1.500 credits | € 15 | viel onder gratis |
+| RTG Business Pass | 25.000 credits, daarboven contractueel | € 250 | € 5.000 |
+| RTG Lifestyle Pass | 50.000 credits | € 500 | € 5.000 |
+
+Community kreeg nul omdat een bezoeker zonder pas anders méér externe AI had
+dan een RTG Pass-lid. De Foundation-paden (kinderen, school, bijles) blijven
+vrijgesteld van het budget en sluiten nooit (`VRIJGESTELD`); het huisplafond
+blijft de noodrem.
+
+**Bijkopen** gaat met de bestaande rekenregel (`bundelprijs.js`): inkoop + 25%
+veiligheidsmarge + 40% platformmarge, naar boven afgerond.
+
+| Bundel | Credits | Inkoop | Verkoop excl. btw | Consument incl. btw |
+|---|---:|---:|---:|---:|
+| AI Extra S | 1.000 | € 10 | € 18 | € 21,78 |
+| AI Extra M | 5.000 | € 50 | € 90 | € 108,90 |
+| AI Extra L | 25.000 | € 250 | € 440 | € 532,40 |
+| AI Enterprise | contract | — | contract | — |
+
+Deze verkoopprijzen gelden zodra de boardroom de inkoop instelt op
+**1.000 cent per 1.000 credits**. Zonder die instelling blijft een bundel
+bewust onverkoopbaar (`bundelprijs.js`: geen prijs, geen verkoop).
+
+Bij het plafond gelden de drie standen van §5.1 (stoppen, vraag mij eerst,
+automatisch aanvullen met maandmaximum).
+
+### 10.5 Nog open na dit besluit
+
+1. **Een gekochte bundel verhoogt het AI-budget nog niet.** Tegoed (credits) en
+   AI-budget (centen) zijn twee lagen; ze dragen nu hetzelfde getal, maar een
+   bijgekochte bundel moet nog in de budgetgrens worden meegeteld.
+2. **De maandgift** (10.3) moet nog gebouwd worden.
+3. **Serviceprofielen** per pas (§7.3) blijven open.

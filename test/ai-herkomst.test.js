@@ -58,7 +58,10 @@ test('1. twee gelijktijdige verzoeken zien elk alleen hun eigen uitvoerplaats', 
       openaiKey: 'sk-o', openai: { apiKey: 'sk-o', baseURL: extern.base, maxRetries: 0 },
       volgorde: 'local,openai'
     });
-    const vraag = (id) => aiContext.inContext({ ip: '10.0.0.' + id.length, req: null }, async () => {
+    /* Een LID: sinds 21 december 2026 heeft een gratis bezoeker geen externe AI
+       (PRIJZEN.md par. 10), en dan zou B niet kunnen uitwijken. */
+    const vraag = (id) => aiContext.inContext({ ip: '10.0.0.' + id.length,
+      req: { session: { tier: 'rtg', key: 'user-' + id } } }, async () => {
       await ai.messages.create({ model: 'x', max_tokens: 20, messages: [{ role: 'user', content: id }] });
       return uitgevoerd();
     });

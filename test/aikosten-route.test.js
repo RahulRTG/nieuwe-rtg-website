@@ -124,7 +124,8 @@ test('7. het luik toont het budget per pas, maar nooit WIE eraan zit', () => {
   const uit = roep(app.gemount[0].fn);
 
   assert.ok(uit.budget, 'het budget staat op het luik');
-  assert.equal(uit.budget.perPas.gratis.euro, 0.5, 'de bedragen staan erbij');
+  assert.equal(uit.budget.perPas.gratis.euro, 0, 'de bedragen staan erbij: gratis heeft geen externe AI');
+  assert.equal(uit.budget.perPas.rtg.euro, 5);
   assert.equal(uit.budget.perPas.gratis.venster, 'dag');
   assert.equal(uit.budget.perPas.rtg.venster, 'maand');
   assert.equal(uit.budget.mensenMetVerbruik, 3);

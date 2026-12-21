@@ -455,4 +455,4 @@ function tekst(lezingen) {
   return [...per].map(([b, namen]) => b + ' (' + namen.join(', ') + ')').join(', ');
 }
 
-module.exports = { code, sluiting, metKinderen, geladenDoor, beginVan, vanGat, aptPakketten, tekst, LOPERS, KINDEREN, UITZONDERING, EIGEN_OMGEVING };
+module.exports = { code, sluiting, metKinderen, geladenDoor, beginVan, vanGat, aptPakketten, tekst, woorden, LOPERS, KINDEREN, UITZONDERING, EIGEN_OMGEVING };

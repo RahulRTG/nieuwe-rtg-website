@@ -157,8 +157,10 @@ const ZONDER_GEHEIM = Object.freeze({
     waarom: 'zet een nieuw gewichtregister op een tak en opent er een pull request voor, beide met het token; zonder token doet hij geen voorstel',
     bron: [{ bestand: 'scripts/gewichtvoorstel.js', tekst: "  if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) {\n    zeg('geen token of repository in de omgeving; het oordeel staat hierboven,',\n      'het voorstel wordt niet gedaan.');\n    return 0;\n  }" }] }),
   /* Het woord --verwijder zoals het script het leest (argv.includes): met een
-     waarde of als langer woord is het een droogloop (tegenkeuring D3 ronde 2). */
-  'scripts/takken.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/takken\.js\s(?:.*\s)?--verwijder(?:\s|$)/,
+     waarde of als langer woord is het een droogloop (tegenkeuring D3 ronde 2).
+     En als WOORD zoals de schil het aan argv geeft (`woord`, argvVan
+     hieronder): in een waarde tussen aanhalingstekens of na een # niet. */
+  'scripts/takken.js': Object.freeze({ naam: 'GITHUB_TOKEN', woord: '--verwijder', opdracht: /^node scripts\/takken\.js\s(?:.*\s)?--verwijder(?:\s|$)/,
     waarom: 'verwijdert takken langs de API; zonder token is niet vast te stellen welke open PR\'s er zijn, en dan stopt hij met 1 zonder iets te verwijderen',
     bron: [{ bestand: 'scripts/takken.js', tekst: "const verwijderen = process.argv.includes('--verwijder');" },
       { bestand: 'scripts/takken.js', tekst: '  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;\n  if (!token || !repo) return null;' },
@@ -309,10 +311,20 @@ function restRij(gat, regel, ctx) {
    (dat de rij doorgeeft of de code die hij laadt leest), en met de code die
    het laat zien. */
 const geheimPast = e => W.geheimIn('${{' + e + '}}');
+/* De woorden die het script in argv krijgt: na de aanhalingstekens van de
+   schil, en tot het eerste woord dat met # begint (commentaar). Een # tussen
+   aanhalingstekens telt hier ook als einde: dat haalt hooguit een woord weg,
+   en dan bewijst de rij niets (dicht falen). */
+function argvVan(opdracht) {
+  const w = W_RS.woorden(opdracht);
+  const eind = w.findIndex(x => x.startsWith('#'));
+  return eind < 0 ? w : w.slice(0, eind);
+}
 function zonderGeheim(r, wortel) {
   const regel = ZONDER_GEHEIM[r.doel];
   const gat = r.gat;
   if (!regel || !regel.opdracht.test(String(gat.opdracht || ''))) return null;
+  if (regel.woord && !argvVan(gat.opdracht).includes(regel.woord)) return null;
   const waarde = (gat.env || {})[regel.naam];
   if (typeof waarde !== 'string' || !W.geheimIn(waarde)) return null;
   if (!noemtNaam(gat.opdracht, regel.naam) && !leestNamen(gat, wortel).has(regel.naam)) return null;

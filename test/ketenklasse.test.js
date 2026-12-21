@@ -133,6 +133,16 @@ test('de restlijst van het geheim is klein, en zakt als het anker uit de code ve
     'de vorm van de rij hangt aan hoe het script het woord leest, en dat is een anker');
   assert.equal(deelIn({ 'w.yml': kop.concat(job('opruimen', null, stap('node scripts/takken.js --verwijder=nee', { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }))) })
     .get('scripts/takken.js').klasse, null);
+  /* Het WOORD zoals de schil het aan argv geeft (tegenkeuring D3 ronde 2): in
+     een waarde tussen aanhalingstekens, of na een # (commentaar), krijgt het
+     script --verwijder niet, en is het een droogloop. */
+  const takken = run => deelIn({ 'w.yml': kop.concat(job('opruimen', null, ['      - run: |', '          ' + run, '        env:',
+    '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])) }).get('scripts/takken.js').klasse;
+  for (const droog of ['node scripts/takken.js --uit="a --verwijder b"', "node scripts/takken.js --uit='a --verwijder b'",
+    'node scripts/takken.js --max=40 # --verwijder', 'node scripts/takken.js --max=40 #--verwijder'])
+    assert.equal(takken(droog), null, droog);
+  for (const weg of ['node scripts/takken.js --verwijder # opruimen', 'node scripts/takken.js --max=40 --verwijder'])
+    assert.equal(takken(weg), 'geheim', weg);
   const doel = 'scripts/release-workflow-bewijs.js';
   const regel = K.ZONDER_GEHEIM[doel];
   const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-geheim-'));

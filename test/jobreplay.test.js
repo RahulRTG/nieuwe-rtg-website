@@ -864,10 +864,18 @@ test('ronde.yml: staging en appbewijs zijn herspeelbaar, beproeving niet', () =>
   assert.ok(app.stappen.slice(0, i).filter(s => s.id).every(s => s.doorgaan), 'elke proef met continue-on-error');
 });
 
+/* De herspeelde jobs draaien alleen onder --alle (besluit D4), en de keten-laag
+   van de Slotsuite draait zonder (naherstel 1). Lokaal via een replay telt dus
+   alleen met een keten-laag met --alle (lezing A, een besluit voor de
+   eigenaar); op de echte Slotsuite zijn deze doelen keten. */
+const metAlle = () => require('../scripts/slotsuite').LAGEN.map(l => l.id !== 'keten' ? l
+  : Object.assign({}, l, { stappen: l.stappen.map(x => [x[0], [x[1][0], ['scripts/ci-lokaal.js', '--eis-schoon', '--alle']].concat(x[1].slice(2))]) }));
 test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', () => {
-  const uit = require('../scripts/bewijsladder').meet();
+  const echt = new Map(require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
+  const uit = require('../scripts/bewijsladder').meet({ lagen: metAlle() });
   const mech = new Map(uit.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
   for (const doel of ['scripts/appbewijs-ci-bewijs.js', 'scripts/appwerkt-vers.js', 'scripts/lokale-toetsomgeving.js']) {
+    assert.equal(echt.get(doel).lokaal, false, doel + ': de Slotsuite draait de replay niet (D4)');
     const m = mech.get(doel);
     assert.equal(m.lokaal, true, doel);
     const k = (m.lokaalNiet || []).filter(x => x.soortReden === 'kandidaat');
@@ -947,7 +955,9 @@ test('ci.yml#adversarial: de poort oordeelt in de replay op echte uitkomsten', (
 
 /* IN HET PLAN EN IN DE BEWIJSLADDER. Met --alle draait elke rij van
    adversarial in de replay, en ladder, rolronde en gluurronde nergens nog eens
-   los; zonder --alle is alles zoals het was. evidence-gate is dan lokaal, maar
+   los; zonder --alle is alles zoals het was. Met een keten-laag met --alle
+   (lezing A; de echte draait zonder, en dan is evidence-gate keten) is
+   evidence-gate lokaal, maar
    deels: in lokaalNiet staan precies zijn rijen in de andere jobs (de split-,
    de modus- en de mergepoort, die needs.* van andere jobs lezen), en geen
    regel `kandidaat`. */
@@ -962,7 +972,9 @@ test('de bewijsladder: evidence-gate deels lokaal via adversarial, met de rijen 
   const gewoon = lokaal.plan(Object.assign({}, opties, { alle: false })).filter(r => r.gat.werkstroom === 'ci.yml' && r.gat.job === 'adversarial');
   assert.deepEqual(gewoon.map(r => [r.doel, r.stand, r.reeks]), adv.map((r, i) => [r.doel, i < 4 ? 'draait' : 'niet-lokaal', undefined]));
 
-  const uit = require('../scripts/bewijsladder').meet();
+  assert.equal(require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/evidence-gate.js').lokaal, false,
+    'de Slotsuite draait de replay niet (D4)');
+  const uit = require('../scripts/bewijsladder').meet({ lagen: metAlle() });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/evidence-gate.js');
   assert.equal(m.lokaal, true);
   const elders = W.poorten().filter(g => g.doel === 'scripts/evidence-gate.js' && g.soort === 'toets' && g.job !== 'adversarial')

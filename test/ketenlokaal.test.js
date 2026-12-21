@@ -1811,9 +1811,12 @@ test('de bewijsladder: de lange kwalificatie laat het herstel lokaal tellen, en 
   const kortRegel = fs.readFileSync(path.join(WORTEL, '.github/workflows/kwalificatie-lokaal.yml'), 'utf8').split('\n')
     .findIndex(r => r.trim() === '- run: node scripts/kwalificatie.js --lokaal') + 1;
   assert.ok(kortRegel > 0, 'de korte route staat in kwalificatie-lokaal.yml');
+  const naControle = route.find(s => s.opdracht === 'node scripts/kwalificatie.js --controle --fase=na');
+  assert.ok(naControle && naControle.regel > afbouw.regel, 'de na-controle volgt in de route op de afbouw');
   assert.deepEqual(m(uit, 'scripts/kwalificatie.js').lokaalNiet.map(x => [x.rij, x.soortReden]),
-    [['kwalificatie-lokaal.yml:' + kortRegel, 'andere-vorm'], ['release-image.yml:163', 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting']],
-    'de korte route van kwalificatie-lokaal.yml (een andere vorm), de publicatie, en de afbouw die de route anders speelt');
+    [['kwalificatie-lokaal.yml:' + kortRegel, 'andere-vorm'], ['release-image.yml:163', 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting'],
+      ['release-image.yml:' + naControle.regel, 'runnersluiting']],
+    'de korte route van kwalificatie-lokaal.yml (een andere vorm), de publicatie, de afbouw die de route anders speelt, en de na-controle die daarop volgt');
   const kort = ladder.meet({ lagen: kortRoute(LAGEN) });
   assert.equal(m(kort, 'npm run afbouw:software').lokaal, false, 'zonder --afbouw is de afbouw van de keten');
   assert.ok(niet(kort, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel), 'en mist het herstel zijn rij');
@@ -1828,8 +1831,9 @@ test('de bewijsladder: de lange kwalificatie laat het herstel lokaal tellen, en 
   assert.equal(kort.telling.alleenKeten, uit.telling.alleenKeten);
   const keten = u => new Set(u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel));
   assert.deepEqual([...keten(kort)].sort(), [...keten(uit)].sort());
-  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2 - 1 + 1 - 1,
-    'het herstel en de na-controle erbij, de korte route als andere vorm eraf en om de inrichting erbij, en de afbouw als andere vorm eraf');
+  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 1 - 1 + 1 - 1,
+    'het herstel erbij, de korte route als andere vorm eraf en om de inrichting erbij, en de afbouw als andere vorm eraf; ' +
+    'de na-controle staat in beide (kort als grens, lang na de afbouw in andere vorm)');
   assert.deepEqual(kort.profiel, uit.profiel, 'het profiel verandert niet: PostgreSQL en Redis eist geen laag');
   assert.equal(ladder.kwalificatieRoute(LAGEN.filter(l => l.id !== 'kwalificatie')), null, 'zonder laag geen route');
 });
@@ -1888,9 +1892,13 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   assert.ok(rijen.weggevallen.some(w => w.gat.werkstroom === 'ronde.yml' && w.doel === 'scripts/dekking.js'), 'de tweede dekkingslezing van ronde.yml valt weg');
   const metWeg = rijen.concat(wegHier);
-  /* En wat de lange route in een andere vorm speelt (herstelronde 6). */
-  for (const st of kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }))
-    if (st.anders) zet('scripts/kwalificatie.js', 'release-image.yml:' + st.regel + ' ' + st.opdracht);
+  /* En wat de lange route in een andere vorm speelt (herstelronde 6), en wat
+     zij daarna in dezelfde vorm speelt, bij het doel van die stap
+     (tegenkeuring ronde 9: de na-controle volgt op een andere afbouw). */
+  const lang = kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
+  for (const st of lang) if (st.anders) zet('scripts/kwalificatie.js', 'release-image.yml:' + st.regel + ' ' + st.opdracht);
+  const eersteAnders = lang.find(st => st.anders);
+  for (const st of lang) if (st.doel && !st.anders && eersteAnders && st.regel > eersteAnders.regel) zet(st.doel, 'release-image.yml:' + st.regel + ' ' + st.opdracht);
   /* En een rij die hier draait (het plan buiten een replay, de Slotsuite, of
      een laag met het merk van de rij) terwijl zijn job in de keten ondiep
      uitcheckt: hier ziet hij de hele geschiedenis. Per regel een keer

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-21T19:14:47.622Z",
-    "commit": "8f92cd7f",
-    "boomVuil": false,
-    "boomAnders": 1,
+    "op": "2026-12-21T20:12:04.685Z",
+    "commit": "5844a51a",
+    "boomVuil": true,
+    "boomAnders": 11,
     "instrument": "scripts/mutatie.js",
     "node": "v22.23.5"
   },
@@ -3779,6 +3779,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "chatstroom.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "chauffeur-ds.e2e.js": {

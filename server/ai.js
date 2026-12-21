@@ -18,6 +18,7 @@ const { geleverdModel } = require('./ai-prijzen');
 const rem = require('./ai-rem');
 const budget = require('./ai-budget');
 const aiContext = require('./ai-context');
+const { stroomwacht } = require('./ai-stroomwacht');
 
 function maakAI(opts) {
   const ketting = bouwKetting(opts);
@@ -44,7 +45,8 @@ function maakAI(opts) {
         /* `alleenLokaal`: deze aanroep mag de eigen modelserver niet verlaten
            (bv. een merkdossier van een zaak, kern/marketing/schrijver.js). De
            vlag gaat er hier af en nooit mee naar een aanbieder. */
-        const { alleenLokaal, ...params } = invoer || {};
+        const { alleenLokaal, opTekst, ...params } = invoer || {};
+        const stroom = stroomwacht(opTekst);
         /* DE VERBRUIKSGRENS (kern/kosten/grens.js), vlak voor het geld. Dicht:
            dan geen aanroep, en valt de app terug op de regelgestuurde werkmodus
            die er toch al is voor als er geen model is -- het verschil tussen een
@@ -91,7 +93,8 @@ function maakAI(opts) {
             }
           }
           try {
-            const uit = await aanbieder.messages.create(params);
+            const uit = await aanbieder.messages.create(stroom.params(aanbieder, params));
+            stroom.na(uit);
             // diagnostiek, geen herkomst: gedeeld object; herkomst zie ai-context.js
             client.actief = aanbieder.naam;
             client.bron = aanbieder.lokaal ? 'lokaal' : 'extern';
@@ -136,6 +139,7 @@ function maakAI(opts) {
           } catch (e) {
             try { if (aanbieder.lokaal) meter.boekLokaalFout(); else meter.boekFout(); } catch (e2) {}
             laatste = e;
+            if (stroom.begonnen()) throw e;
             try { log && log.warn && log.warn('ai-uitwijk', { van: aanbieder.naam, fout: (e && e.message || '').slice(0, 120) }); } catch (e2) {}
             // door naar de volgende aanbieder
           }

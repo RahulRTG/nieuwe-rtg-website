@@ -505,6 +505,18 @@ test('de producent: een stap of opdracht die het bestand maakt zonder de naam te
   /* Voor de producent: een download, of een checkout van iets anders dan deze boom. */
   assert.equal(erft(haal('actions/download-artifact@v4', { name: 'oud', path: '.' })), null, 'download voor de producent');
   assert.equal(erft(haal('actions/checkout@v4', { ref: 'oud' })), null, 'checkout van een andere commit');
+  /* De allowlists blijven klein (tegenkeuring D3 ronde 3, mutanten O12 en
+     E27). Een woord dat een opdracht uitvoert (eval, source, ., env, exec,
+     command, xargs) is geen sleutelwoord: eval voert ook uit wat tussen
+     enkele aanhalingstekens stond. En een cache voor de producent haalt
+     bestanden uit een vorige run terug. Zou een van beide in de allowlist
+     komen, dan erfde de lezer erover heen: open falen. */
+  for (const woord of ["eval echo '$(tar -xf oud.tar)'", 'source true', '. true', 'env echo x', 'exec echo x', 'command echo x', 'xargs echo < namen.txt']) {
+    assert.equal(erft(null, ['      - run: |', '          ' + woord]), null, 'tussenstap ' + woord);
+    assert.equal(erft(null, null, [woord]), null, 'in de stap van de producent: ' + woord);
+  }
+  assert.equal(erft(haal('actions/cache@v4', { path: 'oud', key: 'x' })), null, 'een cache voor de producent');
+  assert.equal(erft(haal('actions/checkout@v4', { 'persist-credentials': 'false' }).concat(haal('actions/cache@v4', { path: 'oud', key: 'x' }))), null, 'een cache na de checkout');
   /* In de stap van de producent na hem, en in de stap van de lezer voor hem. */
   assert.equal(erft(null, null, ['tar -xf oud.tar']), null, 'na de producent');
   assert.equal(erft(null, null, null, { voor: ['cp oud/* .'] }), null, 'voor de lezer');

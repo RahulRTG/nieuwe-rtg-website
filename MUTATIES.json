@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-21T15:58:09.013Z",
-    "commit": "a052da6ad",
+    "op": "2026-12-21T16:06:58.986Z",
+    "commit": "709896189",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -26372,6 +26372,10 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "werkos-factuur-idor.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
     },
     "werkos-presentatie.test.js": {
       "soort": "puur",

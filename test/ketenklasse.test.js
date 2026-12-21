@@ -22,15 +22,16 @@ const ci = require('../scripts/ci-lokaal');
 const WORTEL = path.join(__dirname, '..');
 const kop = ['on:', '  push:', 'jobs:'];
 /* Het plan van een fixture, met elke voorziening aanwezig, en de splitsing over
-   elk doel erin. */
-function deelIn(bestanden, opties) {
+   elk doel erin. `bewerk` krijgt de doelen met hun rijen en geeft ze terug,
+   anders geordend of met een rij die het plan zo niet maakt. */
+function deelIn(bestanden, opties, bewerk) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-'));
   try {
     for (const [naam, regels] of Object.entries(bestanden)) fs.writeFileSync(path.join(map, naam), regels.join('\n') + '\n');
     const rijen = ci.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) });
     const alle = rijen.concat(rijen.weggevallen || []);
     const doelen = [...new Set(alle.map(r => r.doel).filter(Boolean))].map(doel => ({ doel, rijen: alle.filter(r => r.doel === doel) }));
-    return K.deel(doelen, Object.assign({ werkstromen: W.werkstromen(map), profiel: [] }, opties));
+    return K.deel(bewerk ? bewerk(doelen) : doelen, Object.assign({ werkstromen: W.werkstromen(map), profiel: [] }, opties));
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 }
 const job = (naam, runsOn, stappen, env, als) => ['  ' + naam + ':', '    runs-on: ' + (runsOn || 'ubuntu-latest')]
@@ -248,6 +249,34 @@ test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij ni
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });
 });
 
+/* EEN PAD DAT GEEN STAP NOEMT, BEWIJST NIETS (tegenkeuring D3 ronde 1). Het
+   plan geeft een lezer alleen paden die een eerdere stap schrijft, dus dit kan
+   alleen met een rij die het plan zo niet maakt: een tweede pad dat nergens
+   staat. Zonder die grendel erfde de lezer via het ene pad dat wel van de
+   producent komt, en telde het andere niet mee. */
+test('de producent: een pad dat geen stap van de job noemt, bewijst niets', () => {
+  const yml = { 'w.yml': kop.concat(job('live', null, maker().concat(['      - run: node scripts/triage.js --uit=lijst.json']))) };
+  const spook = ds => ds.map(d => d.doel !== 'scripts/triage.js' ? d : Object.assign({}, d, { rijen: d.rijen.map(r =>
+    Object.assign({}, r, { gat: Object.assign({}, r.gat, { producenten: r.gat.producenten.concat([{ pad: 'spook.json', regel: 7 }]) }) })) }));
+  assert.equal(deelIn(yml).get('scripts/triage.js').klasse, 'vorige-run');
+  assert.deepEqual(deelIn(yml, null, spook).get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:11 bewijst geen klasse (producent): lokaliseerbaar' });
+});
+
+/* HET VASTE PUNT (tegenkeuring D3 ronde 1). Een lezer erft pas als zijn
+   producent keten-eigen is, en de doelen komen in elke volgorde binnen. Staat
+   de lezer voor zijn producent, of erft hij van een lezer die zelf erft, dan
+   is een ronde niet genoeg: de uitkomst mag niet van de volgorde afhangen. */
+test('de erfregel: de volgorde van de doelen verandert de uitkomst niet', () => {
+  const keten = ['      - run: node scripts/triage.js --uit=lijst.json --json=duiding.json', '      - run: node scripts/samenhang.js duiding.json'];
+  const yml = { 'w.yml': kop.concat(job('live', null, maker().concat(keten))) };
+  const vooruit = deelIn(yml);
+  assert.equal(vooruit.get('scripts/triage.js').klasse, 'vorige-run', JSON.stringify(vooruit.get('scripts/triage.js')));
+  assert.equal(vooruit.get('scripts/samenhang.js').klasse, 'vorige-run', JSON.stringify(vooruit.get('scripts/samenhang.js')));
+  assert.deepEqual(vooruit.get('scripts/samenhang.js').producent, ['scripts/triage.js']);
+  const achteruit = deelIn(yml, null, ds => ds.slice().reverse());
+  assert.deepEqual([...achteruit].sort(), [...vooruit].sort());
+});
+
 const live = (env, als) => job('sonde', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:',
   '          RTG_LIVE_URL: ' + env], null, als === undefined ? LIVE_ALS : als);
 /* HET ANKER DRAAGT DE KLASSE (tegenkeuring D3 ronde 1): dat de rij de live
@@ -265,6 +294,11 @@ test('de restlijst: de productie alleen in de vorm van zijn rij, en met de code 
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ inputs.url }}')) }).get(doel).klasse, null);
   const twee = kop.concat(live('${{ vars.RTG_LIVE_URL }}'), job('ook', null, stap('node ' + doel + ' "$U" --melden', { U: '${{ vars.RTG_LIVE_URL }}' })));
   assert.equal(deelIn({ 'live-monitor.yml': twee }).get(doel).klasse, null);
+  /* Dezelfde omgeving en dezelfde job, maar de opdracht meet een ander adres:
+     de vorm van de opdracht hoort bij het bewijs. */
+  const hier = kop.concat(live('${{ vars.RTG_LIVE_URL }}'), job('hier', null,
+    stap('node ' + doel + ' http://127.0.0.1:3000 --json=hier.json', { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' }), null, LIVE_ALS));
+  assert.deepEqual(deelIn({ 'live-monitor.yml': hier }).get(doel), { klasse: null, waarom: 'live-monitor.yml:16 bewijst geen klasse (ketenwaarde): lokaliseerbaar' });
   /* Zonder de voorwaarde op de job, of met een andere: geen bewijs. */
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}', '')) }).get(doel).klasse, null);
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}', '${{ always() }}')) }).get(doel).klasse, null);

@@ -832,9 +832,26 @@ reacties onder de post ziet het niet.
    lid alleen zijn eigen Bureau- of Servicezaak ziet) is alleen gelezen; de
    toets hierboven bewijst de poort ervoor. Productie, waar de passkey-sessie
    het lid draagt in plaats van een sleutel in het verzoek
-   (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario). Nog open
-   uit de lijst: toetsen met een verkeerde rol (8 van de 155 gedaan) en de 14
-   toetsbestanden zonder mutatieproef.
+   (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario).
+   - **De rollengrens** (`test/werkos-rollengrens.test.js`): ROLPROEF.json
+     zet de Werk OS-routes op "niet beproefbaar", omdat de rolcontrole in de
+     route zelf zit; vandaar de 8 van de 155. Deze toets maakt een lid van
+     elke rol en gaat langs elke `/api/bedrijf`-route. Op de 116 routes die
+     een recht vragen wordt een rol zonder dat recht geweigerd, en komt een
+     rol met dat recht erdoor (bij 93 een gewone rol, bij 23 kan alleen
+     directie het). De 21 routes die elk lid mag gebruiken staan vast in de
+     toets; komt er een bij, dan zakt hij tot iemand hem bewust toevoegt.
+     Daarop ziet een lid met de rol "extern" (geen enkel recht) niets van
+     wat de werkruimte bewaart: zoeken, het werkruimtebeeld, het verloop, de
+     samenhang, en het dossier en de geschiedenis van een project dat
+     directie wel ziet. De routes van het beheer-token laten geen enkel lid
+     binnen, ook directie niet. Een `werkPoort` die het recht niet meer
+     controleert, laat de toets zakken (met de hand nagegaan, plus de
+     mutatieproef op `rollen.js`). Niet getoetst: wat een lid MET het recht
+     daarna precies ziet (alleen dat hij langs de deur komt), en
+     `ondernemen/kassaldo` alleen aan de "zonder"-kant, omdat die route
+     daarnaast een persoonlijk RTG-account vraagt.
+   Nog open uit de lijst: de 14 toetsbestanden zonder mutatieproef.
    De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
    werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?

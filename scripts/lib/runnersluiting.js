@@ -205,12 +205,10 @@ function geladenDoor(wortel, loper, tekst) {
    lezen is, laat de meting zakken: onbekend is niet leeg. */
 const PAD = /(?:^|[\s'"=])(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g;
 const KINDEREN = Object.freeze({
-  'scripts/sabotage.js': wortel => {
+  'scripts/sabotage.js': () => {
+    /* De lezer van sabotage.js zelf (wetboek.lees); niet te lezen gooit hij. */
     const Wb = require('./wetboek');
-    let boek;
-    try { boek = JSON.parse(fs.readFileSync(path.join(wortel, 'WETTEN.json'), 'utf8')); } catch (e) {
-      throw new Error('de kinderen van scripts/sabotage.js zijn niet te lezen (WETTEN.json): ' + e.message);
-    }
+    const boek = Wb.lees().boek;
     const uit = new Set();
     for (const wet of boek.wetten || []) for (const x of (wet.sabotage && wet.sabotage.wachters) || []) {
       const w = Wb.ontleedWachter(x);

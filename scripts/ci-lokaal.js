@@ -1045,6 +1045,46 @@ function draai(rij, wortel) {
     uit: uit + (waarom ? (uit && !uit.endsWith('\n') ? '\n' : '') + '[ci-lokaal] ' + waarom + '\n' : ''), ms: Date.now() - t0 };
 }
 
+/* DE OPDRACHTREGEL VAN EEN RONDE ALS OPTIES VAN plan() (proefdraai van de
+   Slotsuite). De bewijsladder telt een rij als lokaal als de Slotsuite hem
+   draait, en de Slotsuite draait deze ronde met de vlaggen van haar keten-laag.
+   Dan moet de ladder het plan tekenen met diezelfde vlaggen: hij telde met
+   alle: true terwijl de laag zonder --alle draaide, en wat alleen onder --alle
+   bestaat (de geplande werkstromen, de wachten, de herspeelde jobs van besluit
+   D4) heette lokaal zonder dat een lokale ronde het draaide. Alleen --alle
+   verandert het plan; --eis-schoon verandert de uitslag en niet het plan. Elke
+   andere vlag weigert: --alleen, --zonder en --snel draaien een deel, --alles
+   een andere vorm, en --lijst, --json en --controle niets, en dat tekent de
+   ladder niet na. */
+function planOpties(args) {
+  const o = {};
+  for (const a of args || []) {
+    if (a === '--alle') o.alle = true;
+    else if (a !== '--eis-schoon') throw new Error('scripts/ci-lokaal.js ' + a + ': dat plan tekent de bewijsladder niet na');
+  }
+  return o;
+}
+
+/* HOE LANG EEN RONDE MAG DUREN: wat haar rijen samen mogen. Een rij houdt
+   RIJGRENS aan (draai hierboven), een herspeelde job de grens van zijn job
+   (scripts/lib/jobreplay.js, timeout-minutes of zes uur), en de peiling vlak
+   voor een rij de 30 s van voorzieningStaat. Wie de ronde draait (de keten-laag
+   van de Slotsuite), neemt dit als grens: wat langer duurt, hangt buiten de
+   rijen. Een bovengrens en geen verwachting: een volle ronde met --alle duurde
+   op de proefdraai ongeveer 140 minuten. */
+function rondeGrens(rijen) {
+  const jobs = new Map();
+  let ms = 0;
+  for (const r of rijen) {
+    if (r.stand !== 'draait') continue;
+    ms += 30 * 1000;
+    if (r.reeks) jobs.set(r.reeks, (r.replayModel && r.replayModel.timeoutMs) || RIJGRENS);
+    else ms += RIJGRENS;
+  }
+  for (const t of jobs.values()) ms += t;
+  return ms;
+}
+
 /* WELKE BESTANDEN STAAN ER NA AFLOOP ANDERS IN DE BOOM?
 
    Een poort hoort te KIJKEN, maar een deel van deze poorten SCHRIJFT: de
@@ -1389,7 +1429,7 @@ function controle() {
 
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
-module.exports = { schoneCheckout, voorzieningStaat, npmAnders, vastgelegdeBrowser, gitRef, plan, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
+module.exports = { schoneCheckout, voorzieningStaat, npmAnders, vastgelegdeBrowser, gitRef, plan, planOpties, rondeGrens, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
   woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, refStand, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

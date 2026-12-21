@@ -21,6 +21,12 @@ const assert = require('node:assert/strict');
 
 const { meet, standVan, bewijsVan, LADDER } = require('../scripts/bewijsladder');
 
+/* De ronde van de lokale keten in een harde laag, zoals de keten-laag van de
+   Slotsuite hem start. Zonder zo'n stap draait geen rij van het plan hier
+   (bewijsladder.js ketenPlan); een proef-Slotsuite die rijen van het plan als
+   lokaal wil tellen, draait hem dus ook. */
+const KETENRONDE = ['keten', [process.execPath, ['scripts/ci-lokaal.js', '--eis-schoon', '--alle']]];
+
 test('de stand van een sport komt uit drie feiten, en niet uit een mening', () => {
   const vol = [{ lokaal: true, keten: ['ci.yml'], register: 'X.json', stempel: true }];
   assert.equal(standVan(vol).stand, 'staat');
@@ -220,7 +226,7 @@ test('lokaalNiet: elke rij die hier niet draait bij een lokaal doel, min wat een
     rij('scripts/sonde.js', 'niet-lokaal', 6, 'geheim', 'de stap krijgt een geheim uit de keten mee')
   ]);
   const merk = (regel, doel) => ({ keten: { werkstroom: 'x.yml', regel, doel } });
-  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [
+  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [KETENRONDE,
     ['dezelfde vorm', [process.execPath, ['scripts/check.js', '--5']], merk(5, 'scripts/check.js')],
     ['een ander doel', [process.execPath, ['scripts/geheimen.js']], merk(2, 'scripts/check.js')]] }];
   const uit = meet({ lagen });
@@ -262,7 +268,7 @@ test('een doel dat de Slotsuite in een andere vorm draait dan elke rij van de ke
     rij('scripts/normverval.js', 'niet-lokaal', 5, 'artefact', 'deze stap volgt op het ophalen van een artefact')
   ]);
   const merk = (regel, doel) => ({ keten: { werkstroom: 'x.yml', regel, doel } });
-  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [
+  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [KETENRONDE,
     ['andere vorm', [process.execPath, ['scripts/check.js', '--anders']]],
     ['de deltapoort', [process.execPath, ['scripts/deltapoort.js', '--anders']]],
     ['dezelfde vorm', [process.execPath, ['scripts/normverval.js', '--5']], merk(5, 'scripts/normverval.js')]] }];
@@ -318,7 +324,7 @@ test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de kete
     rij('niet-lokaal', 5, 'merk', { oordeel: { soortReden: 'artefact' } })]);
   /* Rij 5 is niet-lokaal (een artefact), maar een laag draait hem in zijn
      vorm (het merk): dan draait hij hier, met de hele geschiedenis. */
-  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]],
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [KETENRONDE, ['check', [process.execPath, ['scripts/check.js']]],
     ['merk', [process.execPath, ['scripts/check.js', '--5']], { keten: { werkstroom: 'x.yml', regel: R(5), doel: 'scripts/check.js' } }]] }] });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
   assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:' + R(2), 'checkout'], ['x.yml:' + R(3), 'checkout'], ['x.yml:' + R(5), 'checkout']]);
@@ -341,7 +347,7 @@ test('deelsLokaalRijen telt een rij met twee redenen een keer, en deelsLokaalRed
   const regel = W.ontleed(yaml).jobs.kaal.steps[1].__regel;
   t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [{ doel: 'scripts/check.js', stand: 'draait', oordeel: { lokaal: true }, sleutel: 'K',
     gat: { werkstroom: 'x.yml', job: 'kaal', regel, stap: 'kaal', opdracht: 'node scripts/check.js --kaal' } }]);
-  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [KETENRONDE, ['check', [process.execPath, ['scripts/check.js']]]] }] });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
   assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:' + regel, 'checkout'], ['x.yml:' + regel, 'jobinrichting']]);
   assert.equal(uit.telling.deelsLokaalRijen, 1, 'een rij');
@@ -373,7 +379,7 @@ test('lokaalNiet: een weggevallen been op de regel van zijn tweeling telt niet n
   { doel: 'scripts/check.js', stand: 'niet-lokaal', oordeel: { soortReden: 'artefact' }, sleutel: 'S', waarom: 'artefact', gat: gat(1) }];
   plan.weggevallen = [{ doel: 'scripts/check.js', sleutel: 'S', gat: gat(2) }];
   t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => plan);
-  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [KETENRONDE, ['check', [process.execPath, ['scripts/check.js']]]] }] });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
   assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:' + regel, 'artefact']]);
   assert.equal(uit.telling.deelsLokaalRijen, 1);
@@ -402,7 +408,7 @@ test('lokaalNiet: een rij die hier met node_modules en de node van het profiel d
   const rij = (n, jobId) => ({ doel: 'scripts/check.js', stand: 'draait', oordeel: {},
     gat: { werkstroom: 'x.yml', job: jobId, regel: R(n), stap: '', opdracht: 'node scripts/check.js --' + n } });
   t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [rij(1, 'kaal'), rij(1, 'kaal'), rij(2, 'alleennode'), rij(3, 'vol'), rij(4, 'na'), rij(5, 'elders')]);
-  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [KETENRONDE, ['check', [process.execPath, ['scripts/check.js']]]] }] });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
   assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]),
     [1, 2, 4, 5].map(n => ['x.yml:' + R(n), 'jobinrichting']));
@@ -1235,8 +1241,10 @@ test('inrichtingMist: een regel die geen stap begint, vindt de volgende stap nie
    rij `git diff --exit-code` van ci.yml (job norm) los een tautologie en zei
    dat die rij bij geen mechanisme hoort. Hij hoort bij `git diff` in de sport
    snel, en dat mechanisme telt lokaal alleen omdat de lokale keten onder
-   --alle de hele job herspeelt (eigenaarsbesluit D4). De keten-laag van de
-   Slotsuite draait zonder --alle en speelt hem dus niet. Valt de replay weg,
+   --alle de hele job herspeelt (eigenaarsbesluit D4). Hier stond: "De
+   keten-laag van de Slotsuite draait zonder --alle en speelt hem dus niet", en
+   toch telde de ladder hem lokaal (proefdraai van de Slotsuite). Nu draait de
+   keten-laag met --alle, en speelt hij de job. Valt de replay of --alle weg,
    dan moet deze toets dat zeggen, en niet de ladder stil. */
 test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm onder --alle', () => {
   const m = L.meet().sporten.flatMap(s => s.mechanismen.map(x => Object.assign({ sport: s.id }, x))).filter(x => x.doel === 'git diff');
@@ -1246,7 +1254,61 @@ test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm ond
   const los = ciH.plan({ alle: true, replay: false, register: false, voorziening: zonderPeiling }).filter(r => r.doel === 'git diff');
   assert.deepEqual(los.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'tautologie']], 'los is het een tautologie');
   const keten = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten');
-  assert.ok(keten.stappen.every(s => !((s[1] && s[1][1]) || []).includes('--alle')), 'de keten-laag draait zonder --alle');
+  assert.ok(keten.stappen.some(s => ((s[1] && s[1][1]) || []).includes('--alle')), 'de keten-laag draait met --alle');
+});
+
+/* WAT DE LADDER LOKAAL TELT, IS WAT DE SLOTSUITE DRAAIT (proefdraai van de
+   Slotsuite). De ladder las het plan met alle: true, en de keten-laag draaide
+   scripts/ci-lokaal.js zonder --alle: 64 rijen telden lokaal, 37 draaiden, en
+   alleenKeten las 20 waar het 40 was. Hier: de rijen die de ladder als lokaal
+   telt (draait, gedekt of dubbel), zijn precies de rijen die de ronde van de
+   keten-laag draait of die de Slotsuite dekt, met de vlaggen van die stap en
+   op het referentieprofiel; dat plan heeft de rijen die ci-lokaal zelf met
+   die vlaggen heeft (--json, op deze machine: de rijen, niet hun stand); en
+   een stap zonder --alle, of geen stap, laat de rijen van het hele plan staan
+   als niet-lokaal, zodat ze in de telling blijven. */
+test('wat de ladder als lokaal telt, is precies wat de keten-laag van de Slotsuite draait', () => {
+  const L = require('../scripts/bewijsladder');
+  const ci = require('../scripts/ci-lokaal');
+  const path = require('node:path');
+  const { spawnSync } = require('node:child_process');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const stappen = LAGEN.filter(l => l.hard).flatMap(l => l.stappen || []).filter(s => ((s[1] && s[1][1]) || [])[0] === 'scripts/ci-lokaal.js');
+  assert.equal(stappen.length, 1, 'een harde stap draait de lokale keten');
+  const args = stappen[0][1][1].slice(1);
+  assert.deepEqual(args, ['--eis-schoon', '--alle'], 'de keten-laag draait het hele plan (besluit D4)');
+  const profiel = L.referentieprofiel(LAGEN);
+  const basis = { register: false, gedekt: ci.gewoneRonde(LAGEN), voorziening: L.profielOordeel(profiel) };
+  const plek = r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.sleutel + ' ' + r.stand;
+  const telt = (rijen, standen) => rijen.filter(r => standen.includes(r.stand)).map(plek).sort();
+  const LOKAAL = ['draait', 'gedekt', 'dubbel'];
+  const ronde = ci.plan(Object.assign(ci.planOpties(args), basis));
+  const ladder = L.ketenPlan(LAGEN, profiel);
+  assert.deepEqual(telt(ladder, LOKAAL), telt(ronde, LOKAAL));
+  const r = spawnSync(process.execPath, ['scripts/ci-lokaal.js', ...args, '--json'], { cwd: path.join(__dirname, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(r.status, 0, r.stderr);
+  const naam = x => x.werkstroom + ':' + x.regel + ' ' + x.naam;
+  assert.deepEqual(ronde.map(x => x.gat.werkstroom + ':' + x.gat.regel + ' ' + x.naam).sort(), JSON.parse(r.stdout).poorten.map(naam).sort(),
+    'het plan van de ladder heeft de rijen van ci-lokaal zelf met deze vlaggen');
+
+  /* Zonder --alle draait hier wat de ronde zonder --alle draait, en de rest
+     van het hele plan staat erbij als buiten-de-ronde. */
+  const metArgs = a => LAGEN.map(l => l.id !== 'keten' ? l
+    : Object.assign({}, l, { stappen: l.stappen.map(s => [s[0], [s[1][0], ['scripts/ci-lokaal.js', ...a]].concat(s[1].slice(2))]) }));
+  const smal = L.ketenPlan(metArgs(['--eis-schoon']), profiel);
+  const zonderAlle = ci.plan(Object.assign({}, basis));
+  assert.deepEqual(telt(smal, ['draait', 'dubbel']), telt(zonderAlle, ['draait', 'dubbel']));
+  assert.ok(telt(ladder, ['draait', 'dubbel']).length > telt(smal, ['draait', 'dubbel']).length, 'het hele plan draait meer');
+  assert.ok(smal.some(x => x.soortReden === 'buiten-de-ronde' && x.stand === 'niet-lokaal'));
+  assert.equal(smal.length, ladder.length, 'geen rij valt uit de telling');
+  /* Geen harde stap met de lokale keten: geen rij van het plan draait hier;
+     wat de Slotsuite zelf dekt, blijft gedekt. */
+  const geen = L.ketenPlan(LAGEN.filter(l => l.id !== 'keten'), profiel);
+  assert.deepEqual(telt(geen, ['draait', 'dubbel']), []);
+  assert.equal(geen.length, ladder.length);
+  /* Een vlag die het plan anders maakt dan de ladder tekent, weigert. */
+  for (const vlag of ['--alleen=x', '--zonder=x', '--snel', '--alles', '--json'])
+    assert.throws(() => L.ketenPlan(metArgs(['--eis-schoon', '--alle', vlag]), profiel), /tekent de bewijsladder niet na/, vlag);
 });
 
 /* DE TELLING OP HET REFERENTIEPROFIEL, LOS VAN HET REGISTER (herstelronde 7,

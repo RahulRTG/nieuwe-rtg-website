@@ -651,6 +651,40 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSlui
   return uit;
 }
 
+/* HET PLAN DAT DE SLOTSUITE DRAAIT (proefdraai van de Slotsuite). De stap van
+   een harde laag die scripts/ci-lokaal.js start, geeft de vlaggen
+   (ci-lokaal.js planOpties: alleen --alle en --eis-schoon, de rest weigert),
+   en daarmee het plan op het referentieprofiel. Een rij die alleen in het hele
+   plan staat (--alle) en niet in de ronde van de Slotsuite, of een plan terwijl
+   geen harde laag ci-lokaal draait, draait hier niet: die rij staat erin als
+   `niet-lokaal`, soort `buiten-de-ronde`, zodat hij in lokaalNiet blijft
+   staan en niet stil uit de telling valt. Wat de Slotsuite zelf dekt (`gedekt`),
+   draait zij ook zonder ci-lokaal. test/bewijsladder.test.js eist dat deze rijen
+   precies zijn wat de keten-laag draait. */
+const LOKAAL_HIER = ['draait', 'gedekt', 'dubbel'];
+function ketenPlan(lagen, aanwezig) {
+  const ci = require('./ci-lokaal.js');
+  const stappen = lagen.filter(l => l.hard).flatMap(l => l.stappen || [])
+    .filter(s => Array.isArray(s[1]) && Array.isArray(s[1][1]) && s[1][1][0] === 'scripts/ci-lokaal.js');
+  if (stappen.length > 1) throw new Error('meer dan een harde stap draait scripts/ci-lokaal.js: ' + stappen.map(s => s[0]).join(', '));
+  const opties = stappen.length ? ci.planOpties(stappen[0][1][1].slice(1)) : null;
+  const basis = { gedekt: ci.gewoneRonde(lagen), voorziening: profielOordeel(aanwezig), register: false };
+  const alles = ci.plan(Object.assign({ alle: true }, basis));
+  if (opties && opties.alle) return alles;
+  const sleutel = r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.sleutel;
+  const ronde = new Map((opties ? ci.plan(Object.assign({}, opties, basis)) : []).map(r => [sleutel(r), r]));
+  const uit = alles.map(r => {
+    const eigen = ronde.get(sleutel(r));
+    if (eigen) return eigen;
+    if (!LOKAAL_HIER.includes(r.stand) || r.stand === 'gedekt') return r;
+    return Object.assign(Object.create(Object.getPrototypeOf(r)), r, { stand: 'niet-lokaal', soortReden: 'buiten-de-ronde',
+      waarom: opties ? 'deze rij staat alleen in het hele plan (--alle), en de Slotsuite draait scripts/ci-lokaal.js zonder'
+        : 'geen harde laag van de Slotsuite draait scripts/ci-lokaal.js' });
+  });
+  uit.weggevallen = alles.weggevallen;
+  return uit;
+}
+
 /* `lagen` is er voor de toetsen: een andere Slotsuite, en dus een ander profiel. */
 function meet(opties) {
   const o = opties || {};
@@ -672,9 +706,12 @@ function meet(opties) {
   }
   for (const r of keten.values()) if (lokaal.has(r.doel)) r.lokaal = true;
 
-  /* Een poort die de keten draait en die scripts/ci-lokaal.js hier ook kan
-     draaien, telt als lokaal bereikbaar -- dat is sinds de ketenlaag in de
-     Slotsuite precies wat er gebeurt.
+  /* Een poort die de keten draait, telt als lokaal bereikbaar als de ronde van
+     scripts/ci-lokaal.js die de Slotsuite draait (de keten-laag) hem draait of
+     dekt: het plan met de vlaggen van die stap (ketenPlan). Hier stond "dat is
+     sinds de ketenlaag in de Slotsuite precies wat er gebeurt", met alle: true,
+     terwijl die laag zonder --alle draaide; wat alleen onder --alle bestaat,
+     telde dan lokaal zonder dat een ronde het draaide.
 
      GOOIT HET PLAN, DAN ZAKT DEZE METER MEE. Hier stond eerst een catch die dan
      alleen de Slotsuite liet tellen: "strenger", maar stil, en dan springt
@@ -685,10 +722,9 @@ function meet(opties) {
      HET PLAN OP HET REFERENTIEPROFIEL en niet op deze machine: de voorzieningen
      komen uit wat de Slotsuite eist, en de duur van een vorige ronde hier
      (.cilokaal) bepaalt de volgorde niet. */
-  const ci = require('./ci-lokaal.js');
   const aanwezig = referentieprofiel(lagen);
   let rijen;
-  try { rijen = ci.plan({ alle: true, gedekt: ci.gewoneRonde(lagen), voorziening: profielOordeel(aanwezig), register: false }); }
+  try { rijen = ketenPlan(lagen, aanwezig); }
   catch (e) { throw new Error('de bewijsladder kan het lokale plan niet afleiden (scripts/ci-lokaal.js): ' + e.message, { cause: e }); }
   /* EEN HERLEIDE RIJ TELT, MAAR ZEGT IN WELKE VORM. Waar scripts/lib/werkstroom.js
      een ketenwaarde herleidt (de lege base.sha van push en workflow_dispatch),
@@ -938,7 +974,7 @@ function controle(uitslag, oud) {
   return { register: true, gegroeid, profiel: zelfde ? null : { register: was, vers: uitslag.profiel }, telling };
 }
 
-module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
+module.exports = { ketenPlan, LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
   controle, inrichtingMist, hierRij, lokaalNietVan, gelijkvormVan, merkSluitingVan };
 
 /* ==========================================================================

@@ -407,8 +407,24 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
     'de grens van de job image, gelezen en niet overgetypt');
   /* null: een been met een haak (herstelronde 5) heeft een plek na de grens,
      en JSON maakt van het gat ervoor null. */
-  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
+  assert.deepEqual(lagenVanEenProces().filter(l => !['kwalificatie', 'keten'].includes(l.id)).flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
     'geen andere stap krijgt een eigen grens');
+  /* Behalve de keten-laag (proefdraai van de Slotsuite): met --alle duurt een
+     volle ronde langer dan 90 minuten (ongeveer 140 op de proefdraai), en zijn
+     grens is wat de rijen van zijn plan samen mogen, gerekend bij de start. In
+     dit proces, want een functie overleeft JSON niet. */
+  const lokaal = require('../scripts/ci-lokaal');
+  const keten = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten');
+  assert.equal(keten.stappen.length, 1);
+  const grens = keten.stappen[0][1][4];
+  assert.equal(typeof grens, 'function', 'de keten-laag rekent zijn grens bij de start');
+  const rijen = lokaal.plan(Object.assign(lokaal.planOpties(keten.stappen[0][1][1].slice(1)), { register: false, gedekt: new Set(), voorziening: () => ({ er: true }) }));
+  assert.equal(grens(), lokaal.rondeGrens(rijen));
+  const draait = rijen.filter(r => r.stand === 'draait');
+  const jobs = new Map(draait.filter(r => r.reeks).map(r => [r.reeks, r.replayModel.timeoutMs]));
+  assert.ok(jobs.size, 'het hele plan, met de herspeelde jobs');
+  assert.equal(grens(), draait.filter(r => !r.reeks).length * 90 * 60000 + [...jobs.values()].reduce((a, b) => a + b, 0) + draait.length * 30000,
+    'elke rij 90 minuten, elke herspeelde job de grens van zijn job, en 30 s peiling per rij');
 });
 
 /* DE KWALIFICATIE ZIET DE SCHONE WERKBOOM (herstelronde 5). Ze eist een schone
@@ -455,6 +471,12 @@ test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet lat
   const r = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
   assert.equal(r.ok, false, 'over de grens is gezakt');
   assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
+  /* Een grens die bij de start gerekend wordt (de keten-laag), net zo. */
+  let gerekend = 0;
+  const f = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, () => { gerekend++; return 400; });
+  assert.equal(f.ok, false, 'over de grens is gezakt');
+  assert.ok(f.ms < 4000, 'gestopt na ' + f.ms + ' ms');
+  assert.equal(gerekend, 1, 'een keer gerekend, bij de start');
 });
 
 /* EEN STAP DIE IETS OP DE ACHTERGROND ACHTERLAAT (herstelronde 5). Een stap
@@ -510,13 +532,16 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
 });
 
 /* WAT DE KETEN-LAAG ZELF DRAAIT, EIST HIJ (herstelronde 6). De laag draait
-   scripts/ci-lokaal.js zonder --alle, en een rij zonder zijn voorziening blijft
-   daar NIET GEDRAAID met exit 0 (ONBEWEZEN). De bewijsladder telt zo'n rij als
-   lokaal, want het referentieprofiel heeft de voorziening. Dus eist de laag
-   precies de voorzieningen van de rijen die hij zelf draait, afgeleid uit het
-   plan op dat profiel: niets minder (dan draait hij stil niet) en niets meer
-   (dan groeit het profiel zonder rij die het vraagt). En --eis-schoon: een rij
-   die schoon vraagt en door de ronde zelf vuil werd, laat hem ook zakken. */
+   scripts/ci-lokaal.js met --alle (proefdraai van de Slotsuite, besluit D4),
+   en een rij zonder zijn voorziening blijft daar NIET GEDRAAID met exit 0
+   (ONBEWEZEN). De bewijsladder telt zo'n rij als lokaal, want het
+   referentieprofiel heeft de voorziening. Dus eist de laag precies de
+   voorzieningen van de rijen die hij zelf draait, afgeleid uit het plan met
+   de vlaggen van zijn stap op dat profiel: van een gewone rij zijn eisen, van
+   een herspeelde job wat de replay vraagt. Niets minder (dan draait hij stil
+   niet) en niets meer (dan groeit het profiel zonder rij die het vraagt). En
+   --eis-schoon: een rij die schoon vraagt en door de ronde zelf vuil werd,
+   laat hem ook zakken. */
 test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zelf draait, op het moment dat hij draait', () => {
   const lokaal = require('../scripts/ci-lokaal');
   /* De lagen van dit proces en geen JSON-kopie: gewoneRonde leest wat een stap
@@ -524,13 +549,16 @@ test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zel
   const lagen = require('../scripts/slotsuite').LAGEN;
   const keten = lagen.find(l => l.id === 'keten');
   const profiel = new Set(lagen.filter(l => l.hard).flatMap(l => l.eist || []));
-  const rijen = lokaal.plan({ register: false, gedekt: lokaal.gewoneRonde(lagen), voorziening: n => ({ er: profiel.has(n), hoe: n + ' ontbreekt' }) });
+  assert.deepEqual(keten.stappen.map(s => s[1][1]), [['scripts/ci-lokaal.js', '--eis-schoon', '--alle']]);
+  const rijen = lokaal.plan(Object.assign(lokaal.planOpties(keten.stappen[0][1][1].slice(1)),
+    { register: false, gedekt: lokaal.gewoneRonde(lagen), voorziening: n => ({ er: profiel.has(n), hoe: n + ' ontbreekt' }) }));
   const zelf = rijen.filter(r => r.stand === 'draait' && !r.reeks);
+  const jobs = rijen.filter(r => r.stand === 'draait' && r.reeks);
   assert.ok(zelf.some(r => (r.gat.voorzieningen || []).includes('schone-checkout')), 'de deltapoort draait in de keten-laag');
+  assert.ok(jobs.length, 'de herspeelde jobs van D4 draaien in de keten-laag');
   // Met de node die setup-node voor de rij zet (lokaal.eisenVan, herstelronde 6).
-  const gevraagd = [...new Set(zelf.flatMap(r => lokaal.eisenVan(r.gat)))].sort();
+  const gevraagd = [...new Set(zelf.flatMap(r => lokaal.eisenVan(r.gat)).concat(jobs.flatMap(r => r.replayModel.voorzieningen)))].sort();
   assert.deepEqual([...keten.eist].sort(), gevraagd);
-  assert.deepEqual(keten.stappen.map(s => s[1][1]), [['scripts/ci-lokaal.js', '--eis-schoon']]);
 });
 
 /* WAT EEN JOB OP ZIJN MACHINE ZET, EIST DE LAAG DIE ZIJN BENEN DRAAIT

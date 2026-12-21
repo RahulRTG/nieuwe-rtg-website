@@ -952,6 +952,16 @@ const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, sch
 const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
   { GITHUB_SHA: 'HEAD', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
 
+/* De keten-laag draait scripts/ci-lokaal.js met deze argumenten, en de
+   bewijsladder leest zijn plan eruit (zie de laag). Zijn grens: wat de rijen
+   van dat plan samen mogen, op het ruimste profiel (elke voorziening er, niets
+   gedekt), zodat een rij die hier wel draait er altijd in past. */
+const KETENSTAP = ['scripts/ci-lokaal.js', '--eis-schoon', '--alle'];
+function ketenGrens() {
+  const ci = require('./ci-lokaal');
+  return ci.rondeGrens(ci.plan(Object.assign(ci.planOpties(KETENSTAP.slice(1)), { register: false, gedekt: new Set(), voorziening: () => ({ er: true }) })));
+}
+
 /* `eist` van een laag: wat zij zelf vraagt, en daarna wat de jobs van haar
    benen met apt installeren (inrichtingVan). Leeg is geen eis. */
 function eisVan(...lijsten) {
@@ -1047,10 +1057,23 @@ const LAGEN = [
      het plan. schone-werkboom vraagt hier geen rij: de `git diff` van ci.yml is
      los een tautologie (scripts/lib/werkstroom.js). En de node van .nvmrc: elke
      rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
-     en op een andere node is het een ander experiment. */
+     en op een andere node is het een ander experiment.
+
+     MET --alle (proefdraai van de Slotsuite, besluit D4). De bewijsladder telt
+     wat deze laag draait, en hij las het plan met alle: true terwijl de laag
+     zonder --alle draaide: 22 van 71 rijen draaiden, en wat alleen onder --alle
+     bestaat (de geplande werkstromen, de wachten, de herspeelde jobs van D4)
+     heette lokaal zonder dat een ronde het draaide. Nu draait de laag het hele
+     plan, en de ladder leest zijn plan uit deze stap (KETENSTAP). Dat kost uren:
+     een volle ronde duurde op de proefdraai (21 december 2026, 4 kernen)
+     ongeveer 140 minuten, en de eigenaar aanvaardde dat met D4. De grens is
+     daarom niet de 90 minuten van een andere stap maar wat de rijen van het plan
+     samen mogen (ci-lokaal.js rondeGrens), en die wordt pas bij de start van de
+     laag gerekend: het plan lezen kost bij het laden van deze module een halve
+     seconde. */
   { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
     eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout'], stappen: [
-      ['de poorten van de keten', [NODE, ['scripts/ci-lokaal.js', '--eis-schoon']]]
+      ['de poorten van de keten', [NODE, KETENSTAP, undefined, undefined, ketenGrens]]
     ] },
   /* A11Y_STRICT=1, en dat is hier geen detail. scripts/a11y.js slaat zichzelf
      over met exitcode 0 als er geen browser staat -- terecht, want op een kale
@@ -1129,7 +1152,9 @@ function laagMist(laag, peil) {
    hierbuiten. `werkmap` is er voor een stap die buiten de repository hoort
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
    anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
-   de keten (de kwalificatie: die van haar job); anders 90 minuten. */
+   de keten (de kwalificatie: die van haar job; de keten-laag: wat de rijen van
+   zijn plan samen mogen, een functie die pas bij de start rekent); anders 90
+   minuten. */
 async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
   /* De haken van npm (kaleAanroep): eerst `npm run <pre>`, dan de stap, en
      alleen na een geslaagde stap `npm run <post>`, zoals npm het doet; zakt er
@@ -1137,7 +1162,7 @@ async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
      de grens geldt voor de hele reeks. */
   const h = haken || { voor: [], na: [] };
   const reeks = h.voor.map(n => ['npm', ['run', n]]).concat([[cmd, args]], h.na.map(n => ['npm', ['run', n]]));
-  const eind = Date.now() + (grens || 90 * 60 * 1000);
+  const eind = Date.now() + ((typeof grens === 'function' ? grens() : grens) || 90 * 60 * 1000);
   let uit = '', ms = 0, r = null;
   for (const [c, a] of reeks) {
     r = await require('./lib/onderbreekbaar').draai(c, a, { cwd: werkmap || WORTEL, timeout: Math.max(1, eind - Date.now()),

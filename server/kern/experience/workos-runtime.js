@@ -6,7 +6,8 @@ module.exports = ({ kern, bewerkCollectie, opslag, contexten, broker, crypto, tr
   const observatie = require('./workos-observatie')({ crypto, opslag, trustPlane });
   async function uitvoeren(req, methode, soort, notities) {
     if (!req || !req.session) return { status: 401, body: { error: 'Een persoonlijk account is vereist.' } };
-    if (typeof bewerkCollectie !== 'function' || typeof kern.bedrijf?.maakExperienceCommit !== 'function')
+    if (typeof bewerkCollectie !== 'function' || typeof kern.bedrijf?.maakExperienceCommit !== 'function' ||
+        !require('../../config/werkos-vrijgave').open())
       return { status: 503, body: { error: 'De gezamenlijke zakelijke opslagpoort is niet beschikbaar.' } };
     const commit = kern.bedrijf.maakExperienceCommit(bewerkCollectie, opslag);
     const uit = await commit(req, (g, gebonden) =>

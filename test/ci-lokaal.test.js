@@ -104,6 +104,41 @@ test('een rij die een pad leest dat een eerdere stap van zijn job als argument m
   assert.equal(W.oordeel(gates[5]).lokaal, true, 'een andere job heeft zijn eigen checkout');
 });
 
+/* TEE EN DE WERKMAP VAN DE PRODUCENT (tegenkeuring ronde 8). Twee regels van
+   de producent bewaakte geen toets: de herkenning van `tee`, en dat een pad
+   van een stap in een eigen werkmap vanaf die werkmap telt. Zonder de eerste
+   zag de meter `node x.js | tee uit.json` niet; zonder de tweede telde
+   `> uit.json` onder `working-directory: scripts` als uit.json in de wortel,
+   en las een lezer van scripts/uit.json hier stil de checkout. */
+test('een producent met tee, en een producent in een eigen werkmap', () => {
+  const gates = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  pijp:', '    steps:',
+    '      - run: node scripts/check.js | tee uit.json',
+    '      - run: node scripts/check.js --lees uit.json',
+    '  werkmap:', '    steps:',
+    '      - working-directory: scripts',
+    '        run: |',
+    '          echo klaar > uit.json',
+    '          node check.js --uit=r.json',
+    '      - run: node scripts/check.js --lees scripts/uit.json',
+    '      - run: node scripts/check.js --lees scripts/r.json',
+    '      - run: node scripts/check.js --lees uit.json',
+    '      - run: node scripts/check.js --lees r.json'
+  ].join('\n')).filter(g => g.soort === 'toets');
+  assert.deepEqual(gates.map(g => g.regel), [6, 7, 10, 14, 15, 16, 17]);
+  const tee = W.oordeel(gates[1]);
+  assert.equal(tee.soortReden, 'producent', 'tee schrijft uit.json');
+  assert.match(tee.reden, /uit\.json, dat een eerdere stap van zijn job \(regel 6\) in de keten maakt/);
+  const omleiding = W.oordeel(gates[3]);
+  assert.equal(omleiding.soortReden, 'producent', 'de omleiding schrijft scripts/uit.json');
+  assert.match(omleiding.reden, /leest scripts\/uit\.json/);
+  const argument = W.oordeel(gates[4]);
+  assert.equal(argument.soortReden, 'producent', 'het argument noemt scripts/r.json');
+  assert.match(argument.reden, /leest scripts\/r\.json/);
+  assert.equal(W.oordeel(gates[5]).lokaal, true, 'uit.json in de wortel is een ander bestand');
+  assert.equal(W.oordeel(gates[6]).lokaal, true, 'r.json in de wortel is een ander bestand');
+});
+
 /* EEN STAP DIE ALLEEN NA EEN RODE STAP DRAAIT (herstelronde 8). De triage in
    live-monitor.yml draait in de keten alleen als `if: failure() &&
    steps.meet.outcome == 'failure'` geldt: hij duidt een rode sonde. Hier draait

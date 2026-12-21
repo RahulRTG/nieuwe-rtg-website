@@ -1124,7 +1124,12 @@ const LAGEN = [
      het plan. schone-werkboom vraagt hier geen rij: de `git diff` van ci.yml is
      los een tautologie (scripts/lib/werkstroom.js). En de node van .nvmrc: elke
      rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
-     en op een andere node is het een ander experiment.
+     en op een andere node is het een ander experiment. webkit: de mobiele
+     inhoud en de kernroutes in WebKit (desktop-standard.yml:56 en :107)
+     draaien op een pull request, dus in deze ronde, en zonder webkit meldde
+     ci-lokaal ze NIET GEDRAAID met exit 0. De toets van deze lijst rekende op
+     een profiel waar deze eisen zelf al in zaten, en zag dat niet; nu rekent
+     een tweede toets met elke voorziening aanwezig.
 
      ZONDER --alle, met de grens van elke andere stap, zoals op main. De
      eigenaar besliste op 21 december 2026 ('s avonds, via meerkeuze) over de
@@ -1139,7 +1144,7 @@ const LAGEN = [
      het strengere getal, als alleen deze stap telde, ernaast
      (telling.alleenKetenGewoneRonde). */
   { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
-    eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout'], stappen: [
+    eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout', 'webkit'], stappen: [
       ['de poorten van de keten', [NODE, KETENSTAP]]
     ] },
   /* A11Y_STRICT=1, en dat is hier geen detail. scripts/a11y.js slaat zichzelf

@@ -1525,7 +1525,13 @@ test('een zachte laag telt alsof hij er niet is: zijn doelen, vormen, merken en 
    af uit ronde.yml#beproeving, met het merk van die rij: scripts/beproeving.js
    werd lokaal (de storm van performance-debt staat in lokaalNiet), alleenKeten
    22 werd 21, deelsLokaal 33 werd 34, deelsLokaalRijen 49 werd 50,
-   deelsLokaalRedenen 58 werd 59, en het strengere getal 41 werd 40. */
+   deelsLokaalRedenen 58 werd 59, en het strengere getal 41 werd 40. Daarna
+   eiste de keten-laag webkit, want hij draait de WebKit-rijen van
+   desktop-standard.yml op een pull request: test/kantoordeur.e2e.js en
+   test/mobile-content.e2e.js werden lokaal (met de ondiepe checkout in
+   lokaalNiet), alleenKeten 21 werd 19, deelsLokaal 34 werd 36,
+   deelsLokaalRijen 50 werd 52, deelsLokaalRedenen 59 werd 61, en het
+   strengere getal 40 werd 38. */
 test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
@@ -1558,8 +1564,6 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/toetsroutes.js',
     'scripts/triage.js',
     'scripts/versheid.js',
-    'test/kantoordeur.e2e.js',
-    'test/mobile-content.e2e.js',
     /* Draait in release-native.yml op macos-15, maar vraagt van het platform
        niets: de Slotsuite draait hem hier in elke ronde (laag tests), en geen
        anker in de code (ZONDER_MACOS) zegt dat het zonder macOS niet kan. Dus
@@ -1582,8 +1586,8 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 21, 10, 31, 22, 10, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
-  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [40, 41], 'het strengere getal: alleen de keten-stap van de Slotsuite');
+    [92, 19, 10, 29, 20, 10, 30, 36, 52, 61, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [38, 39], 'het strengere getal: alleen de keten-stap van de Slotsuite');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

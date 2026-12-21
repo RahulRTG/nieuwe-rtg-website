@@ -978,9 +978,9 @@ function meet(opties) {
       'volle ronde duurt, is hier niet gemeten: de proefdraai van 21 december 2026 duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, ' +
       'die ook onder --alle niet meer draait (soort `producent`), en de rest was geen volle ronde (tot-crash, backupcontainerproef en wetwacht ' +
       'zakten binnen twee minuten, en de herspeelde job norm stopte na de norm). Gemeten met mutanten op 21 december 2026, op die maat, ' +
-      'sinds de Slotsuite de storm van ronde.yml#beproeving in zijn vorm draait: alleenKeten is 21, zonder INVOER 21, zonder de erfregel 22 ' +
-      'en zonder beide 22, dus met beide lezingen op het doel van 21 en zonder de erfregel erboven ' +
-      '(alleenKetenGewoneRonde: 40, zonder INVOER 40, zonder de erfregel 41 en zonder beide 41). ' +
+      'sinds de Slotsuite de storm van ronde.yml#beproeving in zijn vorm draait en haar keten-laag webkit eist: alleenKeten is 19, zonder ' +
+      'INVOER 19, zonder de erfregel 20 en zonder beide 20, dus alle vier onder het doel van 21 ' +
+      '(alleenKetenGewoneRonde: 38, zonder INVOER 38, zonder de erfregel 39 en zonder beide 39). ' +
       'Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +

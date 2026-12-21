@@ -517,7 +517,7 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   /* cargo: de haak pretest:deel van de benen, en npm test in de afbouw van de
      kwalificatie (herstelronde 5). */
   assert.deepEqual(eist, { tests: ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
-    postgres: ['docker', NODE_EIS], keten: ['browser', 'docker', 'gitref:origin/main', NODE_EIS, 'schone-checkout'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
+    postgres: ['docker', NODE_EIS], keten: ['browser', 'docker', 'gitref:origin/main', NODE_EIS, 'schone-checkout', 'webkit'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
     dekking: [NODE_EIS], beproeving: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
@@ -557,6 +557,37 @@ test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zel
   // Met de node die setup-node voor de rij zet (lokaal.eisenVan, herstelronde 6).
   const gevraagd = [...new Set(zelf.flatMap(r => lokaal.eisenVan(r.gat)).concat(jobs.flatMap(r => r.replayModel.voorzieningen)))].sort();
   assert.deepEqual([...keten.eist].sort(), gevraagd);
+});
+
+/* EN WAT ZIJN RIJEN VRAGEN BUITEN HET PROFIEL. De toets hierboven rekent op
+   het profiel, en daar zit keten.eist zelf in: een rij die iets vraagt wat geen
+   harde laag eist, staat dan als `voorziening` en niet als `draait`, en telt
+   niet mee. Zo is hij een vast punt: hij slaagt met en zonder die eis. Zo
+   glipte webkit erdoor. desktop-standard.yml:56 (de mobiele inhoud in WebKit)
+   en :107 (de kernroutes in WebKit) draaien op een pull request, dus in de
+   ronde van deze laag, en zonder webkit meldde scripts/ci-lokaal.js ze NIET
+   GEDRAAID, met exit 0. Hier staat elke voorziening er: dan draait elke rij
+   van die ronde, en eist de laag precies wat die rijen vragen. Twee mutanten
+   erbij, zodat ook deze toets geen vast punt is: de laag zonder webkit, en de
+   laag met een eis die geen rij vraagt, zakken hier allebei. */
+test('de Slotsuite: de keten-laag eist ook wat zijn rijen vragen buiten het profiel', () => {
+  const lokaal = require('../scripts/ci-lokaal');
+  const lagen = require('../scripts/slotsuite').LAGEN;
+  const vergelijk = L => {
+    const keten = L.find(l => l.id === 'keten');
+    const draait = lokaal.plan(Object.assign(lokaal.planOpties(keten.stappen[0][1][1].slice(1)),
+      { register: false, gedekt: lokaal.gewoneRonde(L), voorziening: () => ({ er: true }) })).filter(r => r.stand === 'draait');
+    return { eist: [...keten.eist].sort(), gevraagd: [...new Set(draait.filter(r => !r.reeks).flatMap(r => lokaal.eisenVan(r.gat))
+      .concat(draait.filter(r => r.reeks).flatMap(r => r.replayModel.voorzieningen)))].sort() };
+  };
+  const echt = vergelijk(lagen);
+  assert.ok(echt.gevraagd.includes('webkit'), 'desktop-standard.yml draait zijn WebKit-rijen op een pull request');
+  assert.deepEqual(echt.eist, echt.gevraagd);
+  const metEis = eist => lagen.map(l => l.id !== 'keten' ? l : Object.assign({}, l, { eist }));
+  const zonder = vergelijk(metEis(echt.eist.filter(n => n !== 'webkit')));
+  assert.notDeepEqual(zonder.eist, zonder.gevraagd, 'de laag zonder webkit zakt hier');
+  const verzonnen = vergelijk(metEis(echt.eist.concat('rtg-verzonnen')));
+  assert.notDeepEqual(verzonnen.eist, verzonnen.gevraagd, 'een eis die geen rij vraagt, zakt hier ook');
 });
 
 /* WAT EEN JOB OP ZIJN MACHINE ZET, EIST DE LAAG DIE ZIJN BENEN DRAAIT
@@ -651,7 +682,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 26, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, sinds herstelronde 5 cargo in de testlaag en de kwalificatie, sinds herstelronde 6 browser, docker, schone-checkout en de node van .nvmrc in de keten-laag, en sinds de storm de vorm van ronde.yml heeft de node van .nvmrc in de beproeving');
+  assert.equal(peil.mock.calls.length, 27, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, sinds herstelronde 5 cargo in de testlaag en de kwalificatie, sinds herstelronde 6 browser, docker, schone-checkout en de node van .nvmrc in de keten-laag, sinds de storm de vorm van ronde.yml heeft de node van .nvmrc in de beproeving, en sinds de WebKit-rijen van desktop-standard.yml webkit in de keten-laag');
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);

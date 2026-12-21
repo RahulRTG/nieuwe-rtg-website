@@ -2699,7 +2699,7 @@ test('een rij die in WebKit draait, eist webkit en niet alleen de vastgelegde Ch
   const echt = W.poorten().filter(g => g.werkstroom === 'desktop-standard.yml' && (g.env || {}).RTG_TEST_MOTOR === 'webkit');
   assert.equal(echt.length, 2);
   for (const g of echt) assert.ok(g.voorzieningen.includes('webkit'), g.werkstroom + ':' + g.regel + ' eist geen webkit');
-  // Op het referentieprofiel (D1, geen harde laag eist webkit) draait geen van beide hier.
+  // Op een profiel zonder webkit (hier met de hand: browser en docker) draait geen van beide hier.
   const oordeel = n => ['browser', 'docker'].includes(n) ? { er: true } : { er: false, hoe: n + ' valt buiten het profiel' };
   const plan = lokaal.plan({ alle: true, gedekt: lokaal.gewoneRonde([]), voorziening: oordeel, register: false });
   for (const g of echt) {

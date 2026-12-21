@@ -658,6 +658,19 @@ lezingen kosten nu: 21, zonder INVOER 21, zonder de erfregel 22 en zonder
 beide 22 (strenger 40, 40, 41 en 41). Met beide lezingen staat `alleenKeten`
 op het doel van 21, zonder de erfregel erboven.
 
+Daarna eist de keten-laag van de Slotsuite ook `webkit`: de mobiele inhoud en
+de kernroutes in WebKit (`desktop-standard.yml:56` en `:107`) draaien op een
+pull request, dus in haar ronde, en zonder webkit meldde `ci-lokaal` ze NIET
+GEDRAAID met exit 0. Op een machine zonder WebKit draait de laag nu niet, en
+is de ronde niet groen. Daarmee tellen `test/kantoordeur.e2e.js` en
+`test/mobile-content.e2e.js` als lokaal, met de ondiepe checkout van hun job
+in `lokaalNiet`. Gemeten na die stap: `alleenKeten` 19, `ketenEigen` 10,
+`alleenKetenTotaal` 29 (vermeldingen 20, 10 en 30), strenger 38 (vermeldingen
+39); `deelsLokaal` 36, `deelsLokaalRijen` 52, `deelsLokaalRedenen` 61,
+`herleid` 1, en de sporten staan 4 en stap 8. De twee lezingen kosten nu: 19,
+zonder INVOER 19, zonder de erfregel 20 en zonder beide 20 (strenger 38, 38,
+39 en 39): alle vier onder het doel van 21.
+
 Hoe lang een volle ronde duurt, is hier niet gemeten. De proefdraai van 21
 december 2026 duurde samen ongeveer 143 minuten, maar daarvan was 84 de
 meetronde, die sinds hij zijn routejournaal uit zijn eigen job leest ook onder

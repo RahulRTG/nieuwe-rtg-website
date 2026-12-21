@@ -658,7 +658,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
 });
 
-test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', async () => {
+test('de Slotsuite: een harde laag zonder wat hij eist, draait niets, en de ronde is niet groen', async () => {
   const slot = require('../scripts/slotsuite');
   // Zonder deze grendel zou suite() hieronder op de vorige code de hele ronde draaien.
   assert.equal(typeof slot.laagMist, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
@@ -669,7 +669,7 @@ test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', a
     const merk = path.join(map, 'gedraaid');
     const laag = eist => ({ id: 'proef', naam: 'PROEF', hard: true, eist, stappen: [['merk',
       [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
-    assert.equal(await slot.suite({ lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde zakt');
+    assert.equal(await slot.suite({ lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde is niet groen');
     assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
     assert.equal(await slot.suite({ lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
     assert.equal(fs.existsSync(merk), true, 'met de voorziening draait de laag gewoon');
@@ -707,6 +707,68 @@ test('de Slotsuite: de map van de ronde gaat weg, en blijft alleen na een gezakt
     assert.equal(fs.existsSync(slot.RONDE), false);
   } finally {
     console.log = log;
+    fs.rmSync(map, { recursive: true, force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
+/* HET RAPPORT EN DE NETHEID VAN DE SLOTSUITE (proefdraai van de Slotsuite,
+   21 december 2026). Vier dingen die een volle ronde liet zien en die geen
+   toets had. (a) Een laag waarvan een eis hier ontbrak, heette in het rapport
+   GEZAKT: rood en ongemeten waren in de tabel niet uit elkaar te houden. (b)
+   De dekking draaide zonder de lagen die haar invoer schrijven, en zakte dan
+   op haar eigen invoer, met een veranderbereik over 74 bestanden. (c) De
+   staart van een gezakt been was de lcov-tabel; de not ok-regels stonden
+   nergens meer, en een diagnose vroeg een herhaling van twintig minuten. (d)
+   De Beproeving herschreef BEPROEVING.json en LAATSTE_METING.json en het
+   rapport belandde in de boom: een volgende laag of ronde die een schone
+   checkout eist, zakte op de suite zelf. */
+const lees = (slot, map) => {
+  const t = fs.readFileSync(map, 'utf8');
+  return { tekst: t, blok: JSON.parse(t.match(/```json\s*([\s\S]*?)```\s*$/)[1]) };
+};
+/* Alleen console.log en console.error: process.stdout.write is ook de weg van
+   de testdraaier, en die slikte dan de uitslag van een eerdere toets in. */
+async function stil(fn) {
+  const log = console.log, fout = console.error;
+  let uit = '';
+  console.log = (...a) => { uit += a.join(' ') + '\n'; };
+  console.error = (...a) => { uit += a.join(' ') + '\n'; };
+  try { return { code: await fn(), uit: uit.replace(/\x1b\[[0-9;]*m/g, '') }; } finally {
+    console.log = log; console.error = fout;
+  }
+}
+
+test('de Slotsuite: een laag zonder wat hij eist, heet NIET GEDRAAID met de reden, en de ronde is toch niet groen', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-ongedraaid-'));
+  const rapport = path.join(map, 'RAPPORT.md');
+  const laag = (id, extra, js) => Object.assign({ id, naam: id.toUpperCase(), hard: true, stappen: [['stap', [process.execPath, ['-e', js || '']]]] }, extra);
+  const nergens = { eist: ['gitref:origin/rtg-bestaat-hier-nergens'] };
+  try {
+    let r = await stil(() => slot.suite({ lagen: [laag('goed'), laag('mist', nergens)], rapport }));
+    assert.equal(r.code, 1, 'een harde laag die niet draaide, is geen geslaagde laag');
+    let { tekst, blok } = lees(slot, rapport);
+    assert.match(tekst, /^\| MIST \| NIET GEDRAAID \| - \| ontbreekt: origin\/rtg-bestaat-hier-nergens bestaat hier niet/m);
+    assert.match(tekst, /^\| GOED \| staat \|/m);
+    assert.doesNotMatch(tekst, /GEZAKT/, 'er zakte niets: ' + tekst);
+    assert.match(tekst, /\*\*NIET GROEN\*\* -- 1 harde laag draaide niet: MIST\./);
+    assert.deepEqual([blok.gezakt, blok.nietGedraaid], [0, 1]);
+    assert.match(r.uit, /NIET GEDRAAID {2}de laag eist wat hier ontbreekt/);
+    assert.doesNotMatch(r.uit, /GEZAKT/);
+    assert.match(r.uit, /OORDEEL {7}: NIET GROEN -- 1 LAAG\/LAGEN NIET GEDRAAID/);
+    /* Naast een gezakte laag: het oordeel noemt ze allebei. */
+    r = await stil(() => slot.suite({ lagen: [laag('zakt', {}, 'process.exit(3)'), laag('mist', nergens)], rapport }));
+    assert.equal(r.code, 1);
+    ({ tekst, blok } = lees(slot, rapport));
+    assert.match(tekst, /\*\*GEZAKT\*\* -- 1 laag\(en\) staan niet\. En 1 harde laag draaide niet: MIST\./);
+    assert.deepEqual([blok.gezakt, blok.nietGedraaid], [1, 1]);
+    assert.match(r.uit, /OORDEEL {7}: 1 LAAG\/LAGEN GEZAKT, 1 NIET GEDRAAID/);
+    /* Een zachte laag die niet draaide, maakt de ronde niet rood. */
+    r = await stil(() => slot.suite({ lagen: [laag('goed'), laag('zacht', Object.assign({ hard: false }, nergens))], rapport }));
+    assert.equal(r.code, 0);
+    assert.match(lees(slot, rapport).tekst, /^\| ZACHT \| NIET GEDRAAID \|/m);
+  } finally {
     fs.rmSync(map, { recursive: true, force: true });
     fs.rmSync(slot.RONDE, { recursive: true, force: true });
   }

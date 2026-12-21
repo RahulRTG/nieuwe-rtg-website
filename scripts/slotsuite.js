@@ -52,10 +52,11 @@
     11  KEURING      het logica-oordeel over het geheel.
     12  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
-   Een laag met `eist` zakt als die voorziening hier ontbreekt: de keten zonder
-   origin/main, de toegankelijkheid en de schermtoetsen zonder browser, de
-   PostgreSQL-toetsen zonder docker, de kwalificatie zonder docker, zonder
-   browser of op een vuile boom (WAT EEN LAAG EIST, hieronder). Een laag met `vers` zakt als zijn
+   Een laag met `eist` draait niet als die voorziening hier ontbreekt: de keten
+   zonder origin/main, de toegankelijkheid en de schermtoetsen zonder browser,
+   de PostgreSQL-toetsen zonder docker, de kwalificatie zonder docker, zonder
+   browser of op een vuile boom (WAT EEN LAAG EIST, hieronder). Dan heet hij
+   NIET GEDRAAID, met de reden, en is de ronde niet groen. Een laag met `vers` zakt als zijn
    map er al is, een laag met `diensten` als er een niet gezond start. Wat een
    laag leest, schrijft een laag ervoor in dezelfde ronde: zonder die laag
    (--snel, --alleen) zakt hij op zijn invoer.
@@ -64,7 +65,8 @@
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
      node scripts/slotsuite.js --snel     zonder de PostgreSQL-toetsen, de keten, de schermtoetsen, de dekking, de Beproeving en de kwalificatie
      node scripts/slotsuite.js --alleen=poorten,keuring
-   Exitcode 0 = alles staat. 1 = er is iets gezakt of STUK. 2 = zij zelf viel om. */
+   Exitcode 0 = alles staat. 1 = er is iets gezakt of STUK, of een harde laag
+   draaide niet. 2 = zij zelf viel om. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -1050,7 +1052,8 @@ const LAGEN = [
      en browser: de containerproef en de desktopbenen. Zonder een van die vier
      meldt scripts/ci-lokaal.js de rij als NIET GEDRAAID en slaagt de laag toch
      (ONBEWEZEN is exit 0), terwijl de bewijsladder de rij als lokaal telt: het
-     referentieprofiel heeft ze. Nu zakt de laag (zie WAT EEN LAAG EIST), op het
+     referentieprofiel heeft ze. Nu draait de laag niet en is de ronde niet
+     groen (zie WAT EEN LAAG EIST), op het
      moment dat hij draait en niet alleen bij de kwalificatie ervoor. En
      --eis-schoon laat hem ook zakken als de ronde zelf de boom vuil maakt voor
      een rij die schoon vraagt. test/ketenlokaal.test.js leidt de lijst af uit
@@ -1122,8 +1125,17 @@ const LAGEN = [
    machine waar die voorziening nu ontbreekt. Dat is alleen waar als een ronde
    zonder die voorziening niet kan slagen. Daarom kijkt de Slotsuite voor elke
    laag met `eist` zelf, met dezelfde peiling als scripts/ci-lokaal.js. Mist er
-   iets, dan zakt de laag en draait er niets van: een lijst die niets afdwingt,
-   liet de ladder een voorziening tellen die de ronde niet had. Dat
+   iets, dan draait er niets van de laag en is de ronde niet groen: een lijst
+   die niets afdwingt, liet de ladder een voorziening tellen die de ronde niet
+   had.
+
+   NIET GEDRAAID IS GEEN GEZAKT, EN OOK GEEN GROEN (proefdraai van de
+   Slotsuite, 21 december 2026). Het rapport noemde zo'n laag GEZAKT, en dan
+   waren rood en ongemeten in de tabel niet uit elkaar te houden: een machine
+   zonder browser leek op een gebroken toegankelijkheid. Nu heet de laag NIET
+   GEDRAAID, met wat er ontbreekt, en een harde laag die niet draaide houdt de
+   ronde rood (exitcode 1): een harde laag die niet draaide, is geen geslaagde
+   laag. Het oordeel noemt welke. Dat
    kwalificatie.js --lokaal en A11Y_STRICT=1 zelf ook zakken, blijft zo; dit is
    de grendel die niet afhangt van wat een script vandaag nog controleert.
    PostgreSQL en Redis eist geen laag, en die tellen daar dus niet: de
@@ -1265,7 +1277,8 @@ function backlog(bevindingen, vorig) {
 }
 
 /* ---------- rapport ---------- */
-function schrijfRapport(uitslagen, keuring, gg, gezakt, naar, rondemap) {
+function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
+  const { gezakt, nietGedraaid, rondemap } = ronde;
   const nu = new Date().toISOString().slice(0, 16).replace('T', ' ');
   const r = [];
   r.push('# Rapport van de Slotsuite');
@@ -1275,13 +1288,17 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt, naar, rondemap) {
   r.push('');
   r.push('## Oordeel');
   r.push('');
-  r.push(gezakt ? '**GEZAKT** -- ' + gezakt + ' laag(en) staan niet.' : '**ALLES STAAT** -- elke laag is doorlopen zonder breuk.');
+  const niet = nietGedraaid.length ? (nietGedraaid.length === 1 ? '1 harde laag draaide' : nietGedraaid.length + ' harde lagen draaiden') +
+    ' niet: ' + nietGedraaid.join(', ') + '.' : '';
+  r.push(gezakt ? '**GEZAKT** -- ' + gezakt + ' laag(en) staan niet.' + (niet ? ' En ' + niet : '')
+    : niet ? '**NIET GROEN** -- ' + niet + ' Een harde laag die niet draaide, is geen geslaagde laag.'
+      : '**ALLES STAAT** -- elke laag is doorlopen zonder breuk.');
   r.push('');
   if (rondemap) r.push('De map van deze ronde blijft staan, met wat de lagen daar schreven: `' + rondemap + '`.', '');
   r.push('| Laag | Uitslag | Tijd | Toelichting |');
   r.push('|---|---|---|---|');
   for (const u of uitslagen)
-    r.push('| ' + u.naam + ' | ' + (u.overgeslagen ? 'overgeslagen' : u.ok ? 'staat' : 'GEZAKT') + ' | ' +
+    r.push('| ' + u.naam + ' | ' + (u.overgeslagen ? 'overgeslagen' : u.nietGedraaid ? 'NIET GEDRAAID' : u.ok ? 'staat' : 'GEZAKT') + ' | ' +
       (u.ms ? duur(u.ms) : '-') + ' | ' + (u.toelichting || '') + ' |');
   r.push('');
 
@@ -1343,7 +1360,7 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt, naar, rondemap) {
 
   r.push('<!-- geheugen van de Slotsuite; hier leest de volgende ronde uit terug -->');
   r.push('```json');
-  r.push(JSON.stringify({ ronde: nu, gezakt, backlog: gg.backlog }, null, 1));
+  r.push(JSON.stringify({ ronde: nu, gezakt, nietGedraaid: nietGedraaid.length, backlog: gg.backlog }, null, 1));
   r.push('```');
   fs.writeFileSync(naar, r.join('\n') + '\n');
 }
@@ -1401,6 +1418,7 @@ async function verloop(o, lopend) {
 
   const uitslagen = [];
   let keuring = null, gezakt = 0;
+  const nietGedraaid = [];
 
   for (const laag of o.lagen || LAGEN) {
     if (ALLEEN && !ALLEEN.includes(laag.id)) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'niet gevraagd' }); continue; }
@@ -1409,10 +1427,10 @@ async function verloop(o, lopend) {
 
     const mist = laagMist(laag, o.peil);
     if (mist.length) {
-      if (laag.hard) gezakt++;
-      console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  de laag eist wat hier ontbreekt, en draait niet:');
+      if (laag.hard) nietGedraaid.push(laag.naam);
+      console.log('  ' + K.geel + 'NIET GEDRAAID' + K.uit + '  de laag eist wat hier ontbreekt:');
       for (const m of mist) console.log('    ' + K.dim + m + K.uit);
-      uitslagen.push({ naam: laag.naam, ok: false, ms: 0, toelichting: 'ontbreekt: ' + mist.join('; ') });
+      uitslagen.push({ naam: laag.naam, ok: false, nietGedraaid: true, ms: 0, toelichting: 'ontbreekt: ' + mist.join('; ') });
       continue;
     }
 
@@ -1507,23 +1525,24 @@ async function verloop(o, lopend) {
   const gg = keuring ? backlog(keuring.bevindingen, vorig)
     : { backlog: (vorig && vorig.backlog) || [], opgelost: [], nieuw: [], overgenomen: true };
   gg.vorigBestond = !!vorig;
-  const rondemap = gezakt && fs.existsSync(RONDE) ? RONDE : null;
-  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, gezakt, typeof o.rapport === 'string' ? o.rapport : RAPPORT, rondemap);
+  const rondemap = gezakt + nietGedraaid.length && fs.existsSync(RONDE) ? RONDE : null;
+  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, typeof o.rapport === 'string' ? o.rapport : RAPPORT, { gezakt, nietGedraaid, rondemap });
 
   kop('SLOTOORDEEL');
   console.log('  doorlooptijd  : ' + duur(Date.now() - t0));
   console.log('  backlog       : ' + gg.backlog.length + ' punten' +
     (gg.vorigBestond ? ' (' + gg.nieuw.length + ' nieuw, ' + gg.opgelost.length + ' opgelost)' : ' (eerste ronde)'));
   console.log('  rapport       : ' + (typeof o.rapport === 'string' ? o.rapport : 'RAPPORT-SLOTSUITE.md'));
-  if (rondemap) console.log('  rondemap      : ' + rondemap + ' (blijft staan na een gezakte laag)');
-  console.log('  OORDEEL       : ' + (gezakt === 0 ? K.groen + 'ALLES STAAT' : K.rood + gezakt + ' LAAG/LAGEN GEZAKT') + K.uit);
+  if (rondemap) console.log('  rondemap      : ' + rondemap + ' (blijft staan na een laag die zakte of niet draaide)');
+  console.log('  OORDEEL       : ' + (gezakt ? K.rood + gezakt + ' LAAG/LAGEN GEZAKT' + (nietGedraaid.length ? ', ' + nietGedraaid.length + ' NIET GEDRAAID' : '')
+    : nietGedraaid.length ? K.geel + 'NIET GROEN -- ' + nietGedraaid.length + ' LAAG/LAGEN NIET GEDRAAID' : K.groen + 'ALLES STAAT') + K.uit);
   if (gg.backlog.length) {
     console.log('\n  ' + K.vet + 'De volgende ronde verdient:' + K.uit);
     for (const b of gg.backlog.slice(0, 5))
       console.log('    - [' + b.soort + '] ' + b.tekst.slice(0, 96) + (b.rondes > 1 ? K.geel + ' (' + b.rondes + 'e ronde open)' + K.uit : ''));
   }
   console.log('');
-  return gezakt === 0 ? 0 : 1;
+  return gezakt + nietGedraaid.length === 0 ? 0 : 1;
 }
 
 if (require.main === module) suite().then(code => process.exit(code));

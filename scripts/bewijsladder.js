@@ -897,7 +897,8 @@ function registerInhoud(uitslag, stempel) {
    --controle keek eerst alleen of de restbak was gegroeid. Dan kon
    BEWIJSLADDER.json 21 zeggen terwijl een verse meting 23 gaf, en
    scripts/norm.js leest juist dat getal voor de ratel op bewijsAlleenKeten (en
-   deelsLokaalRijen voor bewijsDeelsLokaalRijen): een register dat achterloopt,
+   ketenEigen voor bewijsKetenEigen, deelsLokaalRijen voor
+   bewijsDeelsLokaalRijen): een register dat achterloopt,
    zet die ratels op een getal dat de code niet meer heeft, en niemand ziet het.
    Nu gaat de hele telling tegen een verse meting, en het profiel ook.
 

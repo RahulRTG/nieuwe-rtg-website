@@ -2375,6 +2375,20 @@ const IJKINGEN = {
       (j) => { j.telling.alleenKeten = (j.telling.alleenKeten || 0) + 4; return j; },
       () => meet().bewijsAlleenKeten - voor.bewijsAlleenKeten)
   },
+  /* DE TAND VAN 21 DECEMBER 2026 (eigenaarsbesluit D3): bewijsKetenEigen telt
+     de mechanismen die van nature alleen in de keten kunnen
+     (BEWIJSLADDER.json, telling.ketenEigen). Dezelfde vorm als
+     bewijsDeelsLokaalRijen hieronder: het register draagt het veld pas na zijn
+     eerste vastlegging met de splitsing, dus de proef zet het twee keer zelf.
+     Leest de meter alleenKeten of alleenKetenTotaal, het naaste veld van
+     hetzelfde register, dan beweegt hij hier niet mee. */
+  bewijsKetenEigen: {
+    proef: () => {
+      const met = (n) => metVervangenJson('BEWIJSLADDER.json',
+        (j) => { j.telling.ketenEigen = n; return j; }, () => meet().bewijsKetenEigen);
+      return met(7) - met(3);
+    }
+  },
   /* DE TAND VAN 20 DECEMBER 2026 (eigenaarsbesluit D2): bewijsDeelsLokaalRijen
      telt de rijen van de keten die de mechanismen die lokaal maar deels draaien,
      lokaal missen (BEWIJSLADDER.json, telling.deelsLokaalRijen). Zelfde vorm als

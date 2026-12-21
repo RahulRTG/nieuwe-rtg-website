@@ -546,8 +546,8 @@ test('het profiel is wat de harde lagen van de Slotsuite eisen, en het staat in 
 /* ============================================================================
    LOOPT HET REGISTER ACHTER? (stap 13 van de mijlpaal, 20 december 2026)
 
-   scripts/norm.js leest telling.alleenKeten en telling.deelsLokaalRijen uit
-   BEWIJSLADDER.json voor zijn ratels. --controle keek alleen of de restbak was
+   scripts/norm.js leest telling.alleenKeten, telling.ketenEigen (sinds D3) en
+   telling.deelsLokaalRijen uit BEWIJSLADDER.json voor zijn ratels. --controle keek alleen of de restbak was
    gegroeid, en dan kon het register 21 zeggen terwijl een verse meting 23 gaf.
    Nu gaat de hele telling tegen een verse meting, en het profiel van het stempel
    tegen dat van de Slotsuite. Dat het getal niet van de machine afhangt, bewaken

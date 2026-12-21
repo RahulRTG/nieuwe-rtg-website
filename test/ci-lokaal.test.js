@@ -1581,7 +1581,7 @@ test('de exitcode: --eis-schoon laat een ronde zakken die zelf de boom vuil maak
 test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt dan, en anders niet', t => {
   t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
   t.mock.method(console, 'log', () => {});
-  const { repo, weg } = wegwerpRepo();
+  const { repo, git, weg } = wegwerpRepo();
   const map = fixtureMap({ 'reeks.yml': ['on:', '  push:', 'jobs:',
     '  los:', '    steps:', '      - run: node scripts/ci-keten.js',
     '  keur:', '    steps:', '      - run: node scripts/check.js', '        env:', '          RTG_BASIS: ' + BASIS_SHA] });
@@ -1607,10 +1607,30 @@ test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt d
       assert.deepEqual(gedraaid, vuil ? ['los'] : ['los', 'keur'], 'de ronde draaide zoals voerUit dat doet');
     }
     assert.deepEqual(codes, { 'zonder schoon': 0, 'zonder vuil': 0, '--eis-schoon schoon': 0, '--eis-schoon vuil': 1 });
+    /* De basis waartegen keur vergelijkt, staat in het register (refStand). */
+    const basis = JSON.parse(fs.readFileSync(register, 'utf8')).oordeel.basis;
+    assert.deepEqual(basis.map(b => [b.ref, b.sha, typeof b.bijgewerkt]), [['origin/main', git('rev-parse', 'HEAD').trim(), 'string']]);
   } finally {
     weg();
     fs.rmSync(map, { recursive: true, force: true });
   }
+});
+
+/* HOE OUD IS DE BASIS (herstelronde 7, tegenkeuring). gitref:origin/main
+   vroeg alleen of de ref bestaat; een origin/main van een fetch van weken
+   terug haalde hem ook, terwijl de keten main vers ophaalt. De ronde zegt nu
+   welke sha het is en wanneer de ref hier voor het laatst is bijgewerkt. */
+test('refStand: de sha van een ref en de tijd van zijn laatste bijwerking, en zonder reflog onbekend', () => {
+  const { repo, git, weg } = wegwerpRepo({ main: false });
+  try {
+    assert.equal(lokaal.refStand('origin/main', repo), null, 'zonder ref');
+    git('update-ref', '-m', 'fetch: proef', 'refs/remotes/origin/main', 'HEAD');
+    const s = lokaal.refStand('origin/main', repo);
+    assert.equal(s.sha, git('rev-parse', 'HEAD').trim());
+    assert.ok(Math.abs(Date.parse(s.bijgewerkt) - Date.now()) < 120000, s.bijgewerkt);
+    fs.rmSync(path.join(repo, '.git', 'logs', 'refs', 'remotes'), { recursive: true, force: true });
+    assert.equal(lokaal.refStand('origin/main', repo).bijgewerkt, null, 'zonder reflog: onbekend, niet nu');
+  } finally { weg(); }
 });
 
 /* DE NODE VAN EEN STAP: DE LAATSTE SETUP-NODE ERVOOR, EN EEN VERSIEBESTAND DAT

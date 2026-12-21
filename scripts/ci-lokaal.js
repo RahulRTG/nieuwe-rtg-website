@@ -383,6 +383,23 @@ function gitRef(ref, wortel) {
   return r.status === 0 ? String(r.stdout).trim() : null;
 }
 
+/* HOE OUD IS DE BASIS (herstelronde 7, tegenkeuring). gitref:<ref> vraagt
+   alleen of de ref bestaat. De keten haalt main vers op; hier is origin/main
+   wat de laatste fetch van deze kloon zei, en een rij die ertegen vergelijkt
+   (de deltapoort, het verval, normbasis, nieuweroutes), vergelijkt dan met een
+   andere basis. Hoe oud die mag zijn, is een besluit voor de eigenaar; tot dan
+   zet de ronde per ref de sha en de tijd van de laatste bijwerking (de reflog
+   van de ref) in zijn register en op het scherm. Zonder reflog: null, en dat
+   staat er dan zo. */
+function refStand(ref, wortel) {
+  const sha = module.exports.gitRef(ref, wortel);
+  if (!sha) return null;
+  const r = spawnSync('git', ['log', '-g', '-1', '--date=unix', '--format=%gd', 'refs/remotes/' + ref],
+    { cwd: wortel || WORTEL, encoding: 'utf8', timeout: 30000, env: require('./lib/stempel').gitOmgeving() });
+  const m = r.status === 0 ? /@\{(\d+)\}\s*$/.exec(String(r.stdout).trim()) : null;
+  return { ref, sha, bijgewerkt: m ? new Date(Number(m[1]) * 1000).toISOString() : null };
+}
+
 /* Dezelfde lezing als scripts/lib/stempel.js (boomStatus): vlaggen die de
    git-configuratie niet kan overrulen, en geen GIT_-naam uit de shell. Een
    `status.showUntrackedFiles=no` liet hier een nieuw bestand onzichtbaar, en
@@ -1252,7 +1269,10 @@ function ronde(opties) {
     /* Aan WELKE code dit oordeel hangt. Zonder dit is "de ronde stond groen" een
        uitspraak zonder onderwerp -- precies wat scripts/lib/stempel.js voor de
        registers al oplost. */
-    commit: (() => { try { return require('./lib/stempel').stempel(); } catch (e) { return null; } })()
+    commit: (() => { try { return require('./lib/stempel').stempel(); } catch (e) { return null; } })(),
+    /* De refs waartegen een rij vergelijkt, en hoe oud ze hier zijn (refStand). */
+    basis: [...new Set(rijen.flatMap(r => eisenVan(r.gat)).filter(v => v.startsWith('gitref:')))].sort()
+      .map(v => refStand(v.slice(7), o.wortel) || { ref: v.slice(7), sha: null, bijgewerkt: null })
   };
 
   const kleur = stand === 'GEZAKT' ? K.rood : stand === 'ONBEWEZEN' ? K.geel : K.groen;
@@ -1265,6 +1285,9 @@ function ronde(opties) {
     console.log('                  ' + K.dim + 'Afwezigheid van falen is geen bewijs. Draai met --eis-bewezen' +
       '\n                  om hier ook op te zakken.' + K.uit);
   }
+  for (const b of boek.oordeel.basis)
+    console.log('  basis         : ' + b.ref + ' ' + (b.sha ? b.sha.slice(0, 10) + ', hier bijgewerkt ' + (b.bijgewerkt || 'op een onbekend moment') +
+      K.dim + ' (de keten haalt hem vers op)' + K.uit : K.geel + 'bestaat hier niet' + K.uit));
   if (vuil) console.log('  vuil geworden : ' + (eisSchoon ? K.rood : K.geel) + vuil + ' poort(en) draaiden niet omdat deze ronde zelf de boom vuil maakte' +
     (eisSchoon ? ' (--eis-schoon: gezakt)' : '') + K.uit);
   console.log('');
@@ -1310,6 +1333,6 @@ function controle() {
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
 module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
-  woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, REGISTER };
+  woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, refStand, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

@@ -993,7 +993,10 @@ test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm ond
    zijn een besluit voor de eigenaar. Deze toets zet de meting van deze tak
    vast: welke mechanismen alleen in de keten draaien, en de tellingen. Een
    wijziging die een mechanisme lokaal maakt of terugzet naar de keten, zegt
-   hier welk; de registerronde werkt deze lijst bij met het register. */
+   hier welk; de registerronde werkt deze lijst bij met het register. De
+   na-controle van de kwalificatie (release-image.yml:111) als eigen rij van
+   lokaalNiet maakte deelsLokaalRijen 50 en deelsLokaalRedenen 59 (tegenkeuring
+   ronde 9): geen rij werd daarbij lokaal of keten. */
 test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
@@ -1032,7 +1035,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   ]);
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 31, 32, 34, 49, 58, 1], 'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [92, 31, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

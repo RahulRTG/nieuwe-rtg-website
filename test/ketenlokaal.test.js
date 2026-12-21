@@ -1726,16 +1726,26 @@ test('de bewijsladder: kwalificatie telt als lokaal, staat als DEELS lokaal en h
   assert.deepEqual(kort.map(p => p.opdracht), ['node scripts/kwalificatie.js --lokaal']);
   /* En wat de route speelt in een andere vorm dan de keten (herstelronde 6):
      de afbouw, die in de job `image` zonder coturn onder CI zakt. */
-  const anders = kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).filter(s => s.anders);
+  const route = kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
+  const anders = route.filter(s => s.anders);
   assert.deepEqual(anders.map(s => s.opdracht), ['npm run afbouw:software']);
+  /* En wat de route daarna in dezelfde vorm speelt (tegenkeuring ronde 9): de
+     na-controle keurt hier een werkboom na een andere afbouw, en draait in de
+     keten niet als die afbouw zakt. Dat staat als eigen rij in lokaalNiet. */
+  const na = route.filter(s => !s.anders && s.doel === 'scripts/kwalificatie.js' && s.regel > anders[0].regel);
+  assert.deepEqual(na.map(s => s.opdracht), ['node scripts/kwalificatie.js --controle --fase=na']);
   assert.deepEqual(m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht), kort.map(p => p.werkstroom + ':' + p.regel + ' ' + p.opdracht).concat(
     kwal.lokaalGrens(WORTEL, { afbouw: true }).map(g =>
       require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'release-image.yml' && p.job === 'image' && p.opdracht === g.opdracht)
         .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join()),
-    anders.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht)));
+    anders.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht),
+    na.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht)));
   assert.equal(m.lokaalNiet[0].soortReden, 'andere-vorm');
-  assert.equal(m.lokaalNiet[m.lokaalNiet.length - 1].soortReden, 'runnersluiting');
-  assert.match(m.lokaalNiet[m.lokaalNiet.length - 1].waarom, /coturn\.js \(CI\)/);
+  for (const x of m.lokaalNiet.slice(-2)) {
+    assert.equal(x.soortReden, 'runnersluiting', x.rij);
+    assert.match(x.waarom, /coturn\.js \(CI\)/, x.rij);
+  }
+  assert.ok(m.lokaalNiet[m.lokaalNiet.length - 1].waarom.includes('release-image.yml:' + anders[0].regel), 'de na-controle noemt de afbouw waar hij op volgt');
   const vorm = new Set(kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).map(s => s.argv.slice(0, 3).join(' ')));
   const rijen = require('../scripts/ci-lokaal').plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   for (const r of rijen.filter(x => x.doel === 'scripts/kwalificatie.js' && x.gat.werkstroom === 'release-image.yml' && x.gat.job === 'image'))

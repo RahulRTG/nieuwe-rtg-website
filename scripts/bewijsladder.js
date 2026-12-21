@@ -499,10 +499,16 @@ function kwalificatieRoute(lagen) {
   const alle = require('./kwalificatie').lokaalRoute(WORTEL, ROUTEWAARDEN, { afbouw }).stappen.filter(s => s.doel);
   /* Een stap die de route in een andere vorm speelt (`anders`, herstelronde 6:
      wat hij laadt leest een waarde van de runner die in deze job beslist),
-     telt niet als dezelfde vorm. Hij staat bij de kwalificatie in lokaalNiet. */
+     telt niet als dezelfde vorm. Hij staat bij de kwalificatie in lokaalNiet.
+     Een stap erna (`na`, tegenkeuring ronde 9) speelt de route wel in zijn
+     vorm, maar op wat die andere stap achterliet: de na-controle keurt hier
+     een werkboom na een andere afbouw, en draait in de keten niet als die
+     afbouw zakt (een stap na een rode stap). Hij staat als eigen rij in
+     lokaalNiet, met de stap waar hij op volgt. */
   const stappen = alle.filter(s => !s.anders);
+  const eerste = alle.find(s => s.anders);
   return { afbouw, doelen: new Set(stappen.map(s => s.doel)), gelijk: stappen.map(s => 'release-image.yml:' + s.regel + ' ' + s.doel),
-    anders: alle.filter(s => s.anders) };
+    anders: alle.filter(s => s.anders), na: eerste ? stappen.filter(s => s.regel > eerste.regel).map(s => Object.assign({ na: eerste }, s)) : [] };
 }
 function gelijkvormVan(lagen) {
   const uit = new Set();
@@ -575,6 +581,11 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSlui
   for (const s of eigen && route ? route.anders || [] : [])
     uit.push({ rij: eigen.werkstroom + ':' + s.regel, stap: s.stap, opdracht: s.opdracht, soortReden: 'runnersluiting',
       waarom: 'de route speelt deze stap, maar in een andere vorm dan de keten: ' + s.anders });
+  for (const s of route ? (route.na || []).filter(x => x.doel === doel) : [])
+    uit.push({ rij: 'release-image.yml:' + s.regel, stap: s.stap, opdracht: s.opdracht, soortReden: 'runnersluiting',
+      waarom: 'de route speelt deze stap in dezelfde vorm, maar na release-image.yml:' + s.na.regel + ' (' + s.na.opdracht +
+        '), die zij in een andere vorm speelt: waar die stap in de keten zakt, draait deze daar niet, en hier keurt hij wat een andere ' +
+        'handeling achterliet. Die andere vorm: ' + s.na.anders });
   /* Hier draait een rij als het plan hem draait (niet in een replay), als de
      Slotsuite hem dekt, of als een laag hem in zijn vorm draait (het merk).
      Een keer per regel van de YAML: de benen van een matrix zijn dezelfde rij. */

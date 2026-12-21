@@ -299,8 +299,11 @@ test('elke rij in lokaalNiet en andereVorm draagt een soort', () => {
    (scripts/lib/jobreplay.js) en staat er dus niet in. */
 test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de keten na een ondiepe checkout, staat erin', t => {
   const W = require('../scripts/lib/werkstroom');
+  /* Elke job zet node en installeert de pakketten: deze toets gaat alleen
+     over de checkout (de inrichting heeft haar eigen toets hieronder). */
   const job = (naam, diepte, regel) => ['  ' + naam + ':', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@x',
-    ...(diepte === undefined ? [] : ['        with:', '          fetch-depth: ' + diepte]), '      - run: node scripts/check.js --' + regel];
+    ...(diepte === undefined ? [] : ['        with:', '          fetch-depth: ' + diepte]), '      - uses: actions/setup-node@x', '      - run: npm ci',
+    '      - run: node scripts/check.js --' + regel];
   const yaml = ['on: push', 'jobs:', ...job('vol', 0, 1), ...job('ondiep', undefined, 2), ...job('twee', 2, 3), ...job('herspeeld', undefined, 4),
     ...job('merk', undefined, 5)].join('\n') + '\n';
   t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
@@ -318,6 +321,46 @@ test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de kete
   assert.match(m.lokaalNiet[0].waarom, /fetch-depth 1/);
   assert.match(m.lokaalNiet[1].waarom, /fetch-depth 2/);
   assert.equal(uit.telling.deelsLokaalRijen, 3, 'twee benen van een matrix op dezelfde regel zijn een rij');
+});
+
+/* DE INRICHTING VAN DE JOB (herstelronde 5). Een rij die hier draait, draait
+   in de werkboom met node_modules en op de node van het profiel. Een job die
+   voor die rij geen pakketten installeert (npm ci), heeft in de keten geen
+   node_modules; een job zonder setup-node draait op de node van de runner.
+   De job `container` van ci.yml doet geen van beide, en containerproef.js
+   monteerde hier toch een boom met node_modules. Zo'n rij staat in
+   lokaalNiet, soort `jobinrichting`, een keer per regel. Een npm ci na de rij
+   of in een andere werkmap telt niet. */
+test('lokaalNiet: een rij die hier met node_modules en de node van het profiel draait, en in de keten zonder, staat erin', t => {
+  const W = require('../scripts/lib/werkstroom');
+  const job = (naam, stappen) => ['  ' + naam + ':', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@x',
+    '        with:', '          fetch-depth: 0', ...stappen];
+  const node = ['      - uses: actions/setup-node@x', '        with:', '          node-version-file: .nvmrc'];
+  const ci = (map) => ['      - run: npm ci', ...(map ? ['        working-directory: ' + map] : [])];
+  const draai = regel => ['      - run: node scripts/check.js --' + regel];
+  const yaml = ['on: push', 'jobs:', ...job('kaal', draai(1)), ...job('alleennode', [...node, ...draai(2)]), ...job('vol', [...node, ...ci(), ...draai(3)]),
+    ...job('na', [...node, ...draai(4), ...ci()]), ...job('elders', [...node, ...ci('sub'), ...draai(5)])].join('\n') + '\n';
+  t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
+  const rij = (regel, jobId) => ({ doel: 'scripts/check.js', stand: 'draait', oordeel: {},
+    gat: { werkstroom: 'x.yml', job: jobId, regel, stap: '', opdracht: 'node scripts/check.js --' + regel } });
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [rij(1, 'kaal'), rij(1, 'kaal'), rij(2, 'alleennode'), rij(3, 'vol'), rij(4, 'na'), rij(5, 'elders')]);
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
+  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]),
+    [['x.yml:1', 'jobinrichting'], ['x.yml:2', 'jobinrichting'], ['x.yml:4', 'jobinrichting'], ['x.yml:5', 'jobinrichting']]);
+  assert.match(m.lokaalNiet[0].waarom, /setup-node/);
+  assert.match(m.lokaalNiet[0].waarom, /npm ci/);
+  assert.doesNotMatch(m.lokaalNiet[1].waarom, /setup-node/);
+  assert.match(m.lokaalNiet[1].waarom, /node_modules/);
+});
+
+test('lokaalNiet: de containerproef draait in de keten zonder node_modules en op de node van de runner', () => {
+  const m = meet().sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/containerproef.js');
+  assert.equal(m.lokaal, true);
+  const r = (m.lokaalNiet || []).filter(x => x.soortReden === 'jobinrichting');
+  assert.deepEqual(r.map(x => x.rij.split(':')[0]), ['ci.yml']);
+  assert.match(r[0].waarom, /setup-node/);
+  assert.match(r[0].waarom, /npm ci/);
 });
 
 /* HET REFERENTIEPROFIEL (eigenaarsbesluit D1, 20 december 2026). Dezelfde commit

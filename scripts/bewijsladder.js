@@ -444,6 +444,30 @@ function checkoutVan(gat, werkstromen) {
   const d = (stap.with || {})['fetch-depth'];
   return d === undefined ? '1' : String(d).trim();
 }
+/* WAT DE JOB VOOR EEN RIJ INRICHT (herstelronde 5). Hier draait een rij in de
+   werkboom met node_modules en op de node van het profiel. In de keten heeft
+   de job alleen node_modules als hij voor de rij pakketten installeert
+   (npm ci of npm install, in dezelfde werkmap), en alleen een vaste node met
+   setup-node; anders de node van de runner. Alleen voor een rij die node of
+   npm draait. Geeft terug wat de job niet doet. */
+function inrichtingMist(gat, werkstromen) {
+  if (!/^(?:node|npm|npx)\s/.test(String(gat.opdracht || ''))) return [];
+  const ws = werkstromen.find(w => w.bestand === gat.werkstroom);
+  const job = ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] : null;
+  if (!job) return [];
+  const stappen = (job.steps || []).filter(Boolean);
+  const i = stappen.findIndex(s => typeof s.run === 'string' && W.opdrachtenUit(s.run).some(o => o.opdracht === gat.opdracht));
+  const voor = stappen.slice(0, i < 0 ? stappen.length : i);
+  const standaard = ((job.defaults || {}).run || {})['working-directory'];
+  const map = m => String(m === undefined ? standaard || '' : m).replace(/^\.\/?/, '').replace(/\/$/, '');
+  const mist = [];
+  if (!voor.some(s => /^actions\/setup-node@/.test(String(s.uses || ''))))
+    mist.push('zet geen node met setup-node (in de keten de node van de runner, hier die van het profiel)');
+  if (!voor.some(s => typeof s.run === 'string' && map(s['working-directory']) === map(gat.werkmap == null ? undefined : gat.werkmap) &&
+    W.opdrachtenUit(s.run).some(o => /^npm (?:ci|install|i)(?:\s|$)/.test(o.opdracht) && !/\s(?:-g|--global)(?:\s|$)/.test(o.opdracht))))
+    mist.push('installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met)');
+  return mist;
+}
 const DEELS_LOKAAL = {
   'scripts/kwalificatie.js': route => ({ werkstroom: 'release-image.yml', job: 'image',
     grens: require('./kwalificatie').lokaalGrens(WORTEL, { afbouw: !!(route && route.afbouw) }) })
@@ -505,6 +529,15 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
     uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'checkout',
       waarom: 'ondiepe checkout: de keten haalt in deze job alleen ' + (d === '1' ? 'de commit' : /^\d+$/.test(d) ? 'de laatste ' + d + ' commits' : 'een diepte die een expressie is') +
         ' op (fetch-depth ' + d + ', zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis' });
+  }
+  const ingericht = new Set();
+  for (const r of rijen) {
+    if (r.doel !== doel || !hier(r) || vanEigen(r) || ingericht.has(plek(r))) continue;
+    const mist = inrichtingMist(r.gat, werkstromen || []);
+    if (!mist.length) continue;
+    ingericht.add(plek(r));
+    uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'jobinrichting',
+      waarom: 'de job ' + mist.join(', en ') + ' voor deze rij' });
   }
   const reeksen = new Set();
   for (const r of rijen) {
@@ -671,7 +704,8 @@ function meet(opties) {
       'Slotsuite draait, maar waarvan geen rij van de keten hier draait, telt ook als keten: die rijen staan erbij in `andereVorm`. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele ' +
-      'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`). `deelsLokaalRijen` telt die rijen; ' +
+      'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`), of met node_modules en de node van het profiel terwijl ' +
+      'zijn job voor die rij geen pakketten installeert of geen node met setup-node zet (soort `jobinrichting`). `deelsLokaalRijen` telt die rijen; ' +
       'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +

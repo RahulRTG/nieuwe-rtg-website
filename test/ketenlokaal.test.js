@@ -1612,13 +1612,16 @@ test('de bewijsladder: de lange kwalificatie laat het herstel en de afbouw lokaa
   const kort = ladder.meet({ lagen: kortRoute(LAGEN) });
   assert.equal(m(kort, 'npm run afbouw:software').lokaal, false, 'zonder --afbouw is de afbouw van de keten');
   assert.ok(niet(kort, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel), 'en mist het herstel zijn rij');
-  /* De korte route is precies de vorm van kwalificatie-lokaal.yml: die rij is dan gedekt. */
-  assert.deepEqual(niet(kort, 'scripts/kwalificatie.js').length, 2, 'en de kwalificatie ook de na-controle, en niet meer de korte route');
-  assert.ok(!niet(kort, 'scripts/kwalificatie.js').some(r => r.startsWith('kwalificatie-lokaal.yml:')));
+  /* De korte route is precies de vorm van kwalificatie-lokaal.yml: die rij is dan gedekt. Ze draait
+     daar wel zonder npm ci, dus zonder node_modules, en hier met (herstelronde 5, `jobinrichting`). */
+  assert.deepEqual(niet(kort, 'scripts/kwalificatie.js').length, 3, 'en de kwalificatie ook de na-controle, en de korte route alleen om de inrichting');
+  assert.deepEqual(m(kort, 'scripts/kwalificatie.js').lokaalNiet.filter(x => x.rij.startsWith('kwalificatie-lokaal.yml:')).map(x => x.soortReden), ['jobinrichting'],
+    'geen andere vorm meer');
   assert.equal(kort.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => new Set(u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel));
   assert.deepEqual([...keten(kort)].filter(d => !keten(uit).has(d)), ['npm run afbouw:software']);
-  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2 - 1, 'het herstel en de na-controle erbij, de korte route eraf');
+  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2 - 1 + 1,
+    'het herstel en de na-controle erbij, de korte route als andere vorm eraf en om de inrichting erbij');
   assert.deepEqual(kort.profiel, uit.profiel, 'het profiel verandert niet: PostgreSQL en Redis eist geen laag');
   assert.equal(ladder.kwalificatieRoute(LAGEN.filter(l => l.id !== 'kwalificatie')), null, 'zonder laag geen route');
 });
@@ -1680,6 +1683,26 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     ondiep.add(r.doel + ' ' + plek);
     zet(r.doel, plek + ' ' + r.gat.opdracht);
   }
+  /* En een node- of npm-rij die hier draait in een job die er in de keten
+     geen node met setup-node of geen npm ci voor zet (herstelronde 5): hier
+     draait hij met node_modules en de node van het profiel. Per regel een
+     keer. Vandaag staan zulke jobs in vier werkstromen. */
+  const ingericht = new Set();
+  for (const r of rijen) {
+    const plek = r.gat.werkstroom + ':' + r.gat.regel;
+    const hier = r.stand === 'gedekt' || (r.stand === 'draait' && !r.replay) || (['niet-lokaal', 'voorziening'].includes(r.stand) && gelijk.has(plek + ' ' + r.doel));
+    if (!(mech.get(r.doel) || {}).lokaal || !hier || image(r) || ingericht.has(r.doel + ' ' + plek) || !/^(node|npm|npx) /.test(r.gat.opdracht)) continue;
+    const stappen = (((docs.get(r.gat.werkstroom) || {}).jobs || {})[r.gat.job] || {}).steps || [];
+    const tot = stappen.findIndex(st => typeof st.run === 'string' && st.run.includes(r.gat.opdracht));
+    const voor = stappen.slice(0, tot < 0 ? stappen.length : tot);
+    const node = voor.some(st => /^actions\/setup-node@/.test(String(st.uses || '')));
+    const pakketten = voor.some(st => typeof st.run === 'string' && /(^|\n|&& )\s*npm (ci|install)\b/.test(st.run) && !st['working-directory']);
+    if (node && pakketten) continue;
+    ingericht.add(r.doel + ' ' + plek);
+    zet(r.doel, plek + ' ' + r.gat.opdracht);
+  }
+  assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
+    ['ci.yml', 'live-monitor.yml', 'pages.yml', 'wacht.yml']);
   /* En een rij die hier in een herspeelde job draait (scripts/lib/jobreplay.js)
      op een kandidaat die hier HEAD is: per doel en per job een keer. */
   const reeksen = new Set();

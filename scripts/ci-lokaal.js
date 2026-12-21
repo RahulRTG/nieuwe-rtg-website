@@ -980,8 +980,25 @@ function duur(ms) {
 const { kindOmgeving } = require('./lib/kindomgeving');
 
 /* In de werkmap van de stap (`working-directory`), zoals de runner hem start. */
-function draai(rij, wortel) {
+/* EEN RAPPORT VAN EEN EERDERE RONDE (herstelronde 8). `npm run
+   pr:ready:voorbereiding` (ci.yml:166) hergebruikt
+   .release/pr-voorbereiding/rapport.json als de kandidaat gelijk is (commit,
+   boom, node, installatie, dag en de namen NODE_*, RTG_* en CI), en dan
+   draaien de zes stappen niet. Dat bestand staat in .gitignore, dus
+   schone-checkout ziet het niet, en het kan uit de shell van de ontwikkelaar
+   komen, met een andere omgeving dan die van het kind. De keten heeft het op
+   een schone runner nooit en draait de stappen altijd. Hier draait de rij
+   daarom met --opnieuw (scripts/lib/pr-voorbereiding.js slaat dan het
+   hergebruik over), en vormTekst zegt het. */
+const VERS = Object.freeze({ 'scripts/pr-ready.js': '--opnieuw' });
+function argvVan(rij) {
   const w = woorden(rij.opdracht);
+  const vlag = VERS[rij.doel];
+  if (!vlag || w.includes(vlag)) return w;
+  return w[0] === 'npm' && !w.includes('--') ? w.concat(['--', vlag]) : w.concat([vlag]);
+}
+function draai(rij, wortel) {
+  const w = argvVan(rij);
   const t0 = Date.now();
   const r = spawnSync(w[0], w.slice(1), { cwd: path.join(wortel || WORTEL, (rij.gat && rij.gat.werkmap) || ''), encoding: 'utf8', timeout: 90 * 60 * 1000,
     maxBuffer: 256 * 1024 * 1024, env: kindOmgeving(rij) });
@@ -1015,8 +1032,9 @@ function staart(tekst, n) {
    zelf bij push of workflow_dispatch geeft, en niet die van een pull request. */
 function vormTekst(rij) {
   const h = (rij.gat && rij.gat.herleiding) || [];
-  return h.length ? '  (herleid, de ' + h[0].vorm + '-vorm: ' +
-    h.map(x => x.naam + '=' + JSON.stringify(x.waarde)).join(', ') + ')' : '';
+  return (h.length ? '  (herleid, de ' + h[0].vorm + '-vorm: ' +
+    h.map(x => x.naam + '=' + JSON.stringify(x.waarde)).join(', ') + ')' : '') +
+    (VERS[rij.doel] ? '  (met ' + VERS[rij.doel] + ': de keten heeft geen rapport van een eerdere ronde)' : '');
 }
 
 /* Een been zegt welk been; een samenvoeging zegt over hoeveel benen. */
@@ -1332,7 +1350,7 @@ function controle() {
 
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
-module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
+module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
   woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, refStand, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

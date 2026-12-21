@@ -1871,6 +1871,29 @@ test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de she
   }
 });
 
+/* EEN RAPPORT VAN EEN EERDERE RONDE (tegenkeuring ronde 8). `npm run
+   pr:ready:voorbereiding` (ci.yml:166) hergebruikt een voorbereidingsrapport
+   in .release/ (in .gitignore) als de kandidaat gelijk is, en dan draaien de
+   zes stappen niet. Schone-checkout ziet zo'n bestand niet. De keten heeft
+   het op een schone runner nooit, en draait ze daar altijd. Hier draait de
+   rij daarom met --opnieuw, en de uitvoer zegt het. */
+test('een rij van pr-ready draait hier met --opnieuw, zoals op een schone runner', () => {
+  const rij = lokaal.plan({ alle: true, register: false, voorziening: () => ({ er: true }) })
+    .find(r => r.gat.werkstroom === 'ci.yml' && r.gat.opdracht === 'npm run pr:ready:voorbereiding');
+  assert.ok(rij, 'de rij staat in het plan');
+  assert.equal(rij.doel, 'scripts/pr-ready.js');
+  assert.deepEqual(lokaal.argvVan(rij), ['npm', 'run', 'pr:ready:voorbereiding', '--', '--opnieuw']);
+  assert.deepEqual(lokaal.argvVan({ doel: 'scripts/pr-ready.js', opdracht: 'node scripts/pr-ready.js --voorbereiding' }),
+    ['node', 'scripts/pr-ready.js', '--voorbereiding', '--opnieuw']);
+  assert.deepEqual(lokaal.argvVan({ doel: 'scripts/pr-ready.js', opdracht: 'npm run pr:ready -- --opnieuw' }),
+    ['npm', 'run', 'pr:ready', '--', '--opnieuw'], 'een keer');
+  assert.deepEqual(lokaal.argvVan({ doel: 'scripts/check.js', opdracht: 'node scripts/check.js' }), ['node', 'scripts/check.js']);
+  /* En draai() start die vorm echt. */
+  const r = lokaal.draai({ doel: 'scripts/pr-ready.js', opdracht: 'node -e console.log(JSON.stringify(process.argv.slice(1))) --', omgeving: {} });
+  assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), ['--opnieuw']);
+  assert.match(lokaal.vormTekst(rij), /--opnieuw/);
+});
+
 /* DE TIJDZONE EN DE TAAL VAN DE RUNNER (tegenkeuring ronde 8). TZ, LANG en
    LC_* gingen als machine mee naar elk kind. De runner (ubuntu-latest) draait
    in UTC met LANG=C.UTF-8 en zonder LC_*; hier draaide een stap in de

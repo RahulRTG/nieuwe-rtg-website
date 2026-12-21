@@ -35,7 +35,8 @@
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel
-       geen `platform:macos` kent.
+       geen `platform:macos` kent en de code laat zien dat het script zonder
+       macOS niet kan wat de rij vraagt (ZONDER_MACOS hieronder);
    Wat een rij bewijst, staat er bij: een klasse zonder bewijs bestaat niet.
 
    DE RESTLIJST. Twee klassen staan niet in een enkele rij: dat een doel de
@@ -82,7 +83,7 @@ const WORTEL = path.join(__dirname, '..', '..');
 const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token en gebruikt het, en het script kan zonder dat geheim niet wat de rij vraagt (ZONDER_GEHEIM: de vorm van de rij en de code die het laat zien)',
   'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of inputs.previous_*), in de opdracht of in de code die hij laadt',
-  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten)',
+  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt (ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
   runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)'
 });
@@ -157,6 +158,38 @@ const ZONDER_GEHEIM = Object.freeze({
       { bestand: 'scripts/takken.js', tekst: "  if (verwijderen && openPr === null) {\n    console.error('Kon niet vaststellen welke pull requests openstaan, dus er wordt niets verwijderd.');" }] })
 });
 
+/* ZONDER macOS KAN HET NIET: DE RESTLIJST VAN HET PLATFORM (tegenkeuring D3
+   ronde 2). Dat een rij op een macos-runner draait, maakt hem nog niet
+   keten-eigen. test/native-artifact.test.js draait in release-native.yml op
+   macos-15, maar is een eenheidstoets die van het platform niets vraagt: de
+   Slotsuite draait hem hier in elke ronde (laag tests, scripts/test-runner.js),
+   en ci.yml draait hem op Linux in de toetsscherven. De splitsing zag dat niet,
+   want de Slotsuite noemt in die laag alleen de draaier en niet de toetsen die
+   hij laadt.
+
+   De klasse platform vraagt daarom, net als geheim, dat het script ZONDER macOS
+   niet kan wat de rij vraagt, met de vorm van de rij en de code die het laat
+   zien (zonder commentaar). Verdwijnt die code, of heeft de rij een andere
+   vorm, dan bewijst de rij niets en valt het doel in alleenKeten (dicht
+   falen). Per doel, 21 december 2026, nagegaan in de code:
+     - native-release: build gooit buiten darwin/arm64 met Node 26, en attest
+       en verify nemen alleen een kandidaat aan met een manifest van
+       darwin/arm64 (scripts/lib/native-artifact.js), en die maakt alleen build;
+     - native-rehearsal: hij eist dat dit proces op het platform van de
+       kandidaat draait, en dat manifest is darwin/arm64. */
+const MANIFEST = { bestand: 'scripts/lib/native-artifact.js', tekst: "m.platform !== 'darwin' || m.arch !== 'arm64'" };
+const ZONDER_MACOS = Object.freeze({
+  'scripts/native-release.js': Object.freeze({ opdracht: /^node scripts\/native-release\.js (?:build|attest|verify)\s/,
+    waarom: 'bouwt de native kandidaat, of tekent en verifieert hem; build weigert buiten macOS arm64 met Node 26, en een kandidaat met een ander platform neemt het manifest niet aan',
+    bron: [{ bestand: 'scripts/native-release.js', tekst: "  if (process.platform !== 'darwin' || process.arch !== 'arm64' || Number(process.versions.node.split('.')[0]) !== 26)\n    throw Error('De native kandidaat vereist macOS arm64 en Node 26.');" },
+      MANIFEST] }),
+  'scripts/native-rehearsal.js': Object.freeze({ opdracht: /^node scripts\/native-rehearsal\.js\s/,
+    waarom: 'start de meegeleverde runtime en app van de native kandidaat; hij eist het platform van de kandidaat, en het manifest neemt alleen macOS arm64 aan',
+    bron: [{ bestand: 'scripts/native-rehearsal.js', tekst: '  const p = native.inspect(file);' },
+      { bestand: 'scripts/native-rehearsal.js', tekst: 'assert.equal(process.platform, p.manifest.platform); assert.equal(process.arch, p.manifest.arch);' },
+      MANIFEST] })
+});
+
 const HIER = ['draait', 'gedekt', 'dubbel'];
 const plek = gat => gat.werkstroom + ':' + gat.regel;
 const ANDERE_RUN = /(?<![\w.])inputs\s*\.\s*(?:ci_run|previous_[A-Za-z0-9_]+)\b/;
@@ -201,15 +234,21 @@ const jobVan = (gat, werkstromen) => {
 const stappenVan = job => (job && Array.isArray(job.steps) ? job.steps : []).filter(Boolean);
 
 /* Alleen macOS: D8 ging daarover, en de eigenaar noemde geen ander platform.
-   Een windows-runner bewijst dus niets en is tot een besluit lokaliseerbaar. */
-function platformVan(gat, ctx) {
+   Een windows-runner bewijst dus niets en is tot een besluit lokaliseerbaar.
+   Geeft de runner terug als de job op een macos-runner buiten het profiel draait. */
+function macVan(gat, ctx) {
   const job = jobVan(gat, ctx.werkstromen);
   const runsOn = job && job['runs-on'];
   const m = typeof runsOn === 'string' && /^(macos)-[A-Za-z0-9.-]+$/i.exec(runsOn.trim());
-  if (!m) return null;
-  const os = m[1].toLowerCase();
-  if ((ctx.profiel || []).includes('platform:' + os)) return null;
-  return 'de job ' + gat.job + ' draait op runs-on ' + runsOn.trim() + ', en het profiel kent geen platform:' + os;
+  if (!m || (ctx.profiel || []).includes('platform:' + m[1].toLowerCase())) return null;
+  return runsOn.trim();
+}
+/* En dan alleen met een regel in ZONDER_MACOS, in de vorm van die regel, met de code die het laat zien. */
+function platformVan(r, ctx) {
+  const runsOn = macVan(r.gat, ctx);
+  const regel = ZONDER_MACOS[r.doel];
+  if (!runsOn || !regel || !regel.opdracht.test(String(r.gat.opdracht || '')) || bronOntbreekt(regel, ctx.wortel || WORTEL)) return null;
+  return 'de job ' + r.gat.job + ' draait op runs-on ' + runsOn + ', en het profiel kent geen platform:macos; zonder kan hij het niet: ' + regel.waarom;
 }
 
 /* De code die het bewijs van een regel op de restlijst IS, zonder commentaar. */
@@ -273,7 +312,7 @@ function rijBewijs(r, ctx) {
   }
   const a = gebruiktWaarde(gat, wortel, e => ANDERE_RUN.test(e));
   if (a) uit.set('vorige-run', 'een invoer noemt een andere run, en ' + a);
-  const p = platformVan(gat, ctx);
+  const p = platformVan(r, ctx);
   if (p) uit.set('platform', p);
   const regel = RESTLIJST[r.doel];
   const rest = regel ? restRij(gat, regel, ctx) : null;
@@ -397,13 +436,16 @@ function deel(doelen, ctx) {
     const soortVan = x => x.r.stand === 'voorziening' ? 'voorziening' : x.r.soortReden || (x.r.oordeel || W.oordeel(x.r.gat)).soortReden || x.r.stand;
     const los = k.rijen.filter(x => !x.bewijs.size && !x.erf).sort((a, b) => (a.r.gat.geheim ? 1 : 0) - (b.r.gat.geheim ? 1 : 0))[0];
     const gebruikt = los && los.r.gat.geheim ? gebruiktWaarde(los.r.gat, c.wortel, geheimPast) : null;
+    const mac = los ? macVan(los.r.gat, c) : null;
     uit.set(k.doel, { klasse: null, waarom: !los ? 'de rijen bewijzen elk een klasse, maar niet dezelfde'
       : gebruikt ? plek(los.r.gat) + ' krijgt een geheim en ' + gebruikt + ', maar dat hij zonder dat geheim niet kan wat de rij vraagt, ' +
           'bewijst geen anker in de code (ZONDER_GEHEIM): lokaliseerbaar'
+        : mac ? plek(los.r.gat) + ' draait op runs-on ' + mac + ', maar dat het script zonder macOS niet kan wat de rij vraagt, ' +
+          'bewijst geen anker in de code (ZONDER_MACOS): lokaliseerbaar'
         : los.r.gat.geheim ? plek(los.r.gat) + ' krijgt een geheim, maar de opdracht en de code die hij laadt lezen het niet zichtbaar: geen bewijs'
           : plek(los.r.gat) + ' bewijst geen klasse (' + soortVan(los) + '): lokaliseerbaar' });
   }
   return uit;
 }
 
-module.exports = { KLASSEN, RESTLIJST, ZONDER_GEHEIM, deel, rijBewijs, bronOntbreekt };
+module.exports = { KLASSEN, RESTLIJST, ZONDER_GEHEIM, ZONDER_MACOS, deel, rijBewijs, bronOntbreekt };

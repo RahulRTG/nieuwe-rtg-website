@@ -185,7 +185,7 @@ test('een platform alleen met een letterlijke macos-runner, en zolang het profie
   const doel = 'scripts/native-release.js';
   const op = (runsOn, opties) => deelIn({ 'w.yml': kop.concat(job('mac', runsOn, stap('node ' + doel + ' build .release/native'))) }, opties).get(doel);
   assert.equal(op('macos-15').klasse, 'platform');
-  assert.match(op('macos-15').rijen[0].bewijs, /draait op runs-on macos-15, en het profiel kent geen platform:macos$/);
+  assert.match(op('macos-15').rijen[0].bewijs, /draait op runs-on macos-15, en het profiel kent geen platform:macos; zonder kan hij het niet: bouwt de native kandidaat/);
   assert.equal(op('windows-2025').klasse, null);
   assert.equal(op('windows-latest').klasse, null);
   /* D8: kent het profiel macOS, dan kan het hier. */
@@ -193,17 +193,54 @@ test('een platform alleen met een letterlijke macos-runner, en zolang het profie
   /* Een expressie of een eigen runner zegt niet welk platform het is. */
   assert.equal(op('${{ matrix.os }}').klasse, null);
   assert.equal(op('ubuntu-24.04-arm').klasse, null);
+  /* ALLEEN MET EEN ANKER (tegenkeuring D3 ronde 2). test/native-artifact.test.js
+     draait in release-native.yml op macos-15, maar is een eenheidstoets die van
+     het platform niets vraagt: de Slotsuite draait hem hier in elke ronde. Een
+     macos-runner bewijst pas iets als de code laat zien dat het script zonder
+     macOS niet kan wat de rij vraagt (ZONDER_MACOS). */
+  const toets = deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node --test test/native-artifact.test.js'))) }).get('test/native-artifact.test.js');
+  assert.deepEqual(toets, { klasse: null, waarom: 'w.yml:7 draait op runs-on macos-15, maar dat het script zonder macOS niet kan wat de rij ' +
+    'vraagt, bewijst geen anker in de code (ZONDER_MACOS): lokaliseerbaar' });
+  /* Een vorm buiten de regel ook niet. */
+  assert.equal(deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' toon x'))) }).get(doel).klasse, null);
+});
+
+test('de restlijst van het platform is klein, en zakt als het anker uit de code verdwijnt', () => {
+  assert.ok(Object.isFrozen(K.ZONDER_MACOS));
+  const regels = Object.entries(K.ZONDER_MACOS);
+  assert.ok(regels.length <= 2, 'de restlijst van het platform groeit: een nieuwe regel is een besluit, geen gemak');
+  assert.deepEqual(regels.map(([d]) => d).sort(), ['scripts/native-rehearsal.js', 'scripts/native-release.js']);
+  for (const [doel, r] of regels) {
+    assert.ok(Object.isFrozen(r) && r.opdracht instanceof RegExp && r.waarom.length > 40, doel);
+    assert.ok(r.bron.length && r.bron.some(b => b.bestand === doel) && r.bron.every(b => b.bestand && b.tekst), doel + ' noemt geen anker in zijn eigen code');
+    assert.equal(K.bronOntbreekt(r, WORTEL), null, doel);
+  }
+  const doel = 'scripts/native-rehearsal.js';
+  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-macos-'));
+  try {
+    const echt = new Map(K.ZONDER_MACOS[doel].bron.map(b => [b.bestand, fs.readFileSync(path.join(WORTEL, b.bestand), 'utf8')]));
+    for (const [f, tekst] of echt) { fs.mkdirSync(path.dirname(path.join(wortel, f)), { recursive: true }); fs.writeFileSync(path.join(wortel, f), tekst); }
+    const yml = { 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' kandidaat.rtgp "$GITHUB_SHA" bewijs.json'))) };
+    assert.equal(deelIn(yml, { wortel }).get(doel).klasse, 'platform');
+    for (const b of K.ZONDER_MACOS[doel].bron) {
+      fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand).split(b.tekst).join('/* ' + b.tekst + ' */'));
+      assert.match(K.bronOntbreekt(K.ZONDER_MACOS[doel], wortel), /bevat niet meer: /);
+      assert.equal(deelIn(yml, { wortel }).get(doel).klasse, null, b.tekst);
+      fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand));
+    }
+  } finally { fs.rmSync(wortel, { recursive: true, force: true }); }
 });
 
 /* Elke rij een klasse, maar niet dezelfde: geen klasse. Strenger dan nodig,
    maar een gemengd doel is een besluit en geen afleiding. */
 test('rijen die elk een andere klasse bewijzen, maken het doel niet keten-eigen', () => {
-  const doel = 'scripts/takken.js';
-  const mac = job('mac', 'macos-15', stap('node ' + doel + ' --verwijder'));
-  const geheim = job('linux', null, stap('node ' + doel + ' --verwijder', { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }));
+  /* De native bouw: een rij op macOS, en een die een kandidaat van een andere run verifieert. */
+  const doel = 'scripts/native-release.js';
+  const mac = job('mac', 'macos-15', stap('node ' + doel + ' build .release/native'));
+  const ander = job('linux', null, stap('node ' + doel + ' verify kandidaat.rtgp "$CI_RUN_ID"', { CI_RUN_ID: '${{ inputs.ci_run }}' }));
   assert.equal(deelIn({ 'w.yml': kop.concat(mac) }).get(doel).klasse, 'platform');
-  assert.equal(deelIn({ 'w.yml': kop.concat(geheim) }).get(doel).klasse, 'geheim');
-  assert.deepEqual(deelIn({ 'w.yml': kop.concat(mac, geheim) }).get(doel), { klasse: null, waarom: 'de rijen bewijzen elk een klasse, maar niet dezelfde' });
+  assert.equal(deelIn({ 'w.yml': kop.concat(ander) }).get(doel).klasse, 'vorige-run');
+  assert.deepEqual(deelIn({ 'w.yml': kop.concat(mac, ander) }).get(doel), { klasse: null, waarom: 'de rijen bewijzen elk een klasse, maar niet dezelfde' });
 });
 
 /* WIE HET PAD NOEMT, KAN HET MAKEN (tegenkeuring D3 ronde 1). Een producent die

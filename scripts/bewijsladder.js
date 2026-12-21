@@ -809,7 +809,7 @@ function meet(opties) {
       '(eigenaarsbesluit D3): `ketenEigen` telt de mechanismen die van nature alleen in de keten kunnen, en elk draagt in `ketenEigen` een ' +
       'klasse uit een gesloten verzameling met per rij het bewijs (scripts/lib/ketenklasse.js: een geheim dat de rij gebruikt en zonder welk het ' +
       'script niet kan wat de rij vraagt, met een anker in de code (ZONDER_GEHEIM), een invoer die ' +
-      'een andere run noemt, macOS zolang D8 niet besloten is, en op een ' +
+      'een andere run noemt, macOS zolang D8 niet besloten is en met een anker in de code dat het script zonder macOS niet kan wat de rij vraagt (ZONDER_MACOS), en op een ' +
       'kleine restlijst met de code die het bewijs draagt de live productie en de duur van de GitHub-runners; wie alleen leest wat zulke mechanismen ' +
       'in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt de rest, ' +
       'wat hier kan draaien maar het nog niet doet. Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +

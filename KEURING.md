@@ -565,7 +565,10 @@ dat de rij leest en zonder welk het script niet kan wat de rij vraagt (met een
 anker in de code; de droogloop van `takken` kan zonder token in een kleinere
 vorm en is dus lokaliseerbaar), een invoer die een andere run noemt, of een
 macOS-runner zolang het profiel die niet heeft (D8; een ander platform noemde
-de eigenaar niet). De live productie en de duur van de GitHub-runners staan op
+de eigenaar niet), ook dan met een anker in de code dat het script zonder
+macOS niet kan wat de rij vraagt (`ZONDER_MACOS`; een eenheidstoets op een
+macOS-runner, zoals `test/native-artifact.test.js`, draait hier in de
+Slotsuite en is dus lokaliseerbaar). De live productie en de duur van de GitHub-runners staan op
 een kleine restlijst, met per doel een controle die zakt als het bewijs uit de
 code verdwijnt. Wie alleen leest wat zulke mechanismen in zijn job maken, erft
 hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus

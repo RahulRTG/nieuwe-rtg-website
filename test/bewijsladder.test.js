@@ -807,7 +807,9 @@ test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen al
        anker is, staat letterlijk in de bron;
      - vorige-run: de opdracht of de omgeving noemt inputs.ci_run of
        inputs.previous_*;
-     - platform: de job draait op een letterlijke macos-runner;
+     - platform: de job draait op een letterlijke macos-runner, de regel van
+       het doel in ZONDER_MACOS past op de opdracht, en de code die daar het
+       anker is, staat letterlijk in de bron;
      - productie: de rij krijgt vars.RTG_LIVE_URL mee als RTG_LIVE_URL, geeft
        "$RTG_LIVE_URL" door, en de job draait alleen als die variabele er is;
      - runner: de stap geeft wat `find` in duurmetingen aan .toetsduur vindt
@@ -857,7 +859,12 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
         assert.match(String((g.env || {})[regel.naam]), /\$\{\{\s*(?:secrets\.\w+|github\.token)\s*\}\}/, waar);
         for (const b of regel.bron) assert.ok(bron(b.bestand).includes(b.tekst), waar + ': ' + b.bestand);
       } else if (k === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
-      else if (k === 'platform') assert.match(String(job['runs-on']), /^macos-/, waar);
+      else if (k === 'platform') {
+        assert.match(String(job['runs-on']), /^macos-/, waar);
+        const regel = KK.ZONDER_MACOS[doel];
+        assert.ok(regel && regel.opdracht.test(g.opdracht), waar + ' heeft geen regel in ZONDER_MACOS voor deze vorm');
+        for (const b of regel.bron) assert.ok(bron(b.bestand).includes(b.tekst), waar + ': ' + b.bestand);
+      }
       else if (k === 'productie') {
         assert.equal((g.env || {}).RTG_LIVE_URL, '${{ vars.RTG_LIVE_URL }}', waar);
         assert.ok(g.opdracht.includes('"$RTG_LIVE_URL"'), waar);
@@ -1270,6 +1277,10 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/versheid.js',
     'test/kantoordeur.e2e.js',
     'test/mobile-content.e2e.js',
+    /* Draait in release-native.yml op macos-15, maar vraagt van het platform
+       niets: de Slotsuite draait hem hier in elke ronde (laag tests), en geen
+       anker in de code (ZONDER_MACOS) zegt dat het zonder macOS niet kan. Dus
+       lokaliseerbaar (tegenkeuring D3 ronde 2). */
     'test/native-artifact.test.js',
   ]);
   /* De splitsing van D3: welke van hen keten-eigen zijn, en met welke klasse.
@@ -1285,12 +1296,11 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/release-workflow-bewijs.js': 'geheim',
     'scripts/sonde.js': 'productie',
     'scripts/toetsduur.js': 'runner',
-    'scripts/triage.js': 'productie',
-    'test/native-artifact.test.js': 'platform'
+    'scripts/triage.js': 'productie'
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 20, 12, 32, 21, 12, 33, 33, 49, 58, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [92, 21, 11, 32, 22, 11, 33, 33, 49, 58, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

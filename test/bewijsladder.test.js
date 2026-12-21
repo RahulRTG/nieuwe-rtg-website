@@ -307,17 +307,21 @@ test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de kete
   const yaml = ['on: push', 'jobs:', ...job('vol', 0, 1), ...job('ondiep', undefined, 2), ...job('twee', 2, 3), ...job('herspeeld', undefined, 4),
     ...job('merk', undefined, 5)].join('\n') + '\n';
   t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
-  const rij = (stand, regel, jobId, extra) => Object.assign({ doel: 'scripts/check.js', stand, oordeel: {},
-    gat: { werkstroom: 'x.yml', job: jobId, regel, stap: 'stap ' + regel, opdracht: 'node scripts/check.js --' + regel } }, extra || {});
+  /* De regel van een rij is de regel van zijn stap in de YAML, zoals
+     werkstroom.js hem zet; daar zoekt de inrichting hem op (herstelronde 6). */
+  const doc = W.ontleed(yaml);
+  const R = n => Object.values(doc.jobs).flatMap(j => j.steps).find(st => st.run === 'node scripts/check.js --' + n).__regel;
+  const rij = (stand, n, jobId, extra) => Object.assign({ doel: 'scripts/check.js', stand, oordeel: {},
+    gat: { werkstroom: 'x.yml', job: jobId, regel: R(n), stap: 'stap ' + n, opdracht: 'node scripts/check.js --' + n } }, extra || {});
   t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [rij('draait', 1, 'vol'), rij('gedekt', 2, 'ondiep'), rij('gedekt', 2, 'ondiep'), rij('draait', 3, 'twee'),
     rij('draait', 4, 'herspeeld', { replay: { reeks: 'x.yml#herspeeld', kandidaat: [], standaard: [] } }),
     rij('niet-lokaal', 5, 'merk', { oordeel: { soortReden: 'artefact' } })]);
-  /* Regel 5 is niet-lokaal (een artefact), maar een laag draait hem in zijn
+  /* Rij 5 is niet-lokaal (een artefact), maar een laag draait hem in zijn
      vorm (het merk): dan draait hij hier, met de hele geschiedenis. */
   const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]],
-    ['merk', [process.execPath, ['scripts/check.js', '--5']], { keten: { werkstroom: 'x.yml', regel: 5, doel: 'scripts/check.js' } }]] }] });
+    ['merk', [process.execPath, ['scripts/check.js', '--5']], { keten: { werkstroom: 'x.yml', regel: R(5), doel: 'scripts/check.js' } }]] }] });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
-  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:2', 'checkout'], ['x.yml:3', 'checkout'], ['x.yml:5', 'checkout']]);
+  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:' + R(2), 'checkout'], ['x.yml:' + R(3), 'checkout'], ['x.yml:' + R(5), 'checkout']]);
   assert.match(m.lokaalNiet[0].waarom, /fetch-depth 1/);
   assert.match(m.lokaalNiet[1].waarom, /fetch-depth 2/);
   assert.equal(uit.telling.deelsLokaalRijen, 3, 'twee benen van een matrix op dezelfde regel zijn een rij');
@@ -341,13 +345,15 @@ test('lokaalNiet: een rij die hier met node_modules en de node van het profiel d
   const yaml = ['on: push', 'jobs:', ...job('kaal', draai(1)), ...job('alleennode', [...node, ...draai(2)]), ...job('vol', [...node, ...ci(), ...draai(3)]),
     ...job('na', [...node, ...draai(4), ...ci()]), ...job('elders', [...node, ...ci('sub'), ...draai(5)])].join('\n') + '\n';
   t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
-  const rij = (regel, jobId) => ({ doel: 'scripts/check.js', stand: 'draait', oordeel: {},
-    gat: { werkstroom: 'x.yml', job: jobId, regel, stap: '', opdracht: 'node scripts/check.js --' + regel } });
+  const doc = W.ontleed(yaml);
+  const R = n => Object.values(doc.jobs).flatMap(j => j.steps).find(st => st.run === 'node scripts/check.js --' + n).__regel;
+  const rij = (n, jobId) => ({ doel: 'scripts/check.js', stand: 'draait', oordeel: {},
+    gat: { werkstroom: 'x.yml', job: jobId, regel: R(n), stap: '', opdracht: 'node scripts/check.js --' + n } });
   t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [rij(1, 'kaal'), rij(1, 'kaal'), rij(2, 'alleennode'), rij(3, 'vol'), rij(4, 'na'), rij(5, 'elders')]);
   const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]]] }] });
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
   assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]),
-    [['x.yml:1', 'jobinrichting'], ['x.yml:2', 'jobinrichting'], ['x.yml:4', 'jobinrichting'], ['x.yml:5', 'jobinrichting']]);
+    [1, 2, 4, 5].map(n => ['x.yml:' + R(n), 'jobinrichting']));
   assert.match(m.lokaalNiet[0].waarom, /setup-node/);
   assert.match(m.lokaalNiet[0].waarom, /npm ci/);
   assert.doesNotMatch(m.lokaalNiet[1].waarom, /setup-node/);
@@ -711,4 +717,90 @@ test('de sport `geraakt` draagt vandaag niet meer dan `vermoed`', () => {
   assert.ok(g, 'de sport bestaat');
   assert.ok(L.GRADEN.indexOf(g.graad) <= L.GRADEN.indexOf('gemeten'),
     'zolang attributie.js zijn uitslag niet draagt, kan deze sport niet bewezen zijn -- graad nu: ' + g.graad);
+});
+
+/* ==========================================================================
+   HERSTELRONDE 6: DE WEGGEVALLEN RIJ, DE INRICHTING OP REGEL, EN DE MUTANTEN
+   DIE DE TEGENKEURING LIET STAAN.
+   ========================================================================== */
+const fsH = require('node:fs');
+const osH = require('node:os');
+const pathH = require('node:path');
+const WH = require('../scripts/lib/werkstroom');
+const ciH = require('../scripts/ci-lokaal');
+const zonderPeiling = () => ({ er: true });
+function metMap(bestanden, f) {
+  const map = fsH.mkdtempSync(pathH.join(osH.tmpdir(), 'rtg-ladderfixture-'));
+  try {
+    for (const [naam, regels] of Object.entries(bestanden)) fsH.writeFileSync(pathH.join(map, naam), regels.join('\n') + '\n');
+    return f(map);
+  } finally { fsH.rmSync(map, { recursive: true, force: true }); }
+}
+const nietVan = (map, doel) => {
+  const rijen = ciH.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: zonderPeiling });
+  return L.lokaalNietVan(doel, true, rijen, new Set(), null, WH.werkstromen(map), new Map()).map(x => [x.rij, x.soortReden]);
+};
+
+/* Een stap met dezelfde sleutel als een eerdere viel uit het plan, en stond
+   dan nergens: niet in lokaalNiet, en welke van twee jobs bleef, hing af van
+   de volgorde in de YAML (ronde.yml:702; een job zonder npm ci voor of na een
+   job met). */
+test('een weggevallen rij staat in lokaalNiet, en de volgorde van de jobs verandert dat niet', () => {
+  const met = ['  met:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v6', '        with:', '          fetch-depth: 0',
+    '      - uses: actions/setup-node@v6', '      - run: npm ci', '      - run: node scripts/wetten.js --controle'];
+  const zonder = ['  zonder:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v6', '        with:', '          fetch-depth: 0',
+    '      - run: node scripts/wetten.js --controle'];
+  const kop = ['on:', '  pull_request:', 'jobs:'];
+  const regelVan = (regels, job) => regels.indexOf('      - run: node scripts/wetten.js --controle', regels.indexOf('  ' + job + ':')) + 1;
+  for (const volgorde of [[met, zonder], [zonder, met]]) {
+    const regels = kop.concat(...volgorde);
+    const uit = metMap({ 'w.yml': regels }, map => nietVan(map, 'scripts/wetten.js'));
+    assert.deepEqual(uit, [['w.yml:' + regelVan(regels, 'zonder'), 'jobinrichting']], volgorde[0][0]);
+  }
+  /* Twee keer dezelfde opdracht in een job, met een waarde van de keten: de
+     tweede viel weg, en ontbrak dan. */
+  const lees = '      - run: node scripts/wetten.js --lees "$GITHUB_WORKSPACE/journaal.log"';
+  const twee = kop.concat(['  twee:', '    runs-on: ubuntu-latest', '    steps:', lees, '      - run: node scripts/check.js', lees]);
+  assert.deepEqual(metMap({ 'w.yml': twee }, map => nietVan(map, 'scripts/wetten.js')), [['w.yml:7', 'ketenwaarde'], ['w.yml:9', 'ketenwaarde']]);
+});
+
+/* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat
+   zo niet in de YAML, en dan telden alle stappen als ervoor, ook een
+   setup-node en npm ci NA de rij. En de werkmap van een installatie las alleen
+   de standaard van de job, niet die van de werkstroom. */
+test('de inrichting van een rij: op zijn regel, zonder stap niets ervoor, en de werkmap zoals de runner hem leest', () => {
+  const kop = ['on:', '  pull_request:', 'jobs:'];
+  const yml = kop.concat([
+    '  matrix:', '    runs-on: ubuntu-latest', '    strategy:', '      matrix:', '        breedte: [a, b]', '    steps:',
+    '      - run: node scripts/wetten.js --controle --breedte ${{ matrix.breedte }}',
+    '      - uses: actions/setup-node@v6', '      - run: npm ci',
+    '  globaal:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/setup-node@v6', '      - run: npm install -g npm@11',
+    '      - run: node scripts/wetten.js --controle',
+    '  na:', '    runs-on: ubuntu-latest', '    steps:', '      - run: npm ci', '      - run: node scripts/wetten.js --controle',
+    '      - uses: actions/setup-node@v6',
+    '  kaal:', '    runs-on: ubuntu-latest', '    steps:', '      - run: cargo --version']).join('\n') + '\n';
+  const stromen = [{ bestand: 'w.yml', doc: WH.ontleed(yml) }];
+  const gaten = WH.poortenVan('w.yml', yml);
+  const van = job => gaten.find(g => g.job === job && /^(?:node scripts\/wetten\.js|cargo)/.test(g.opdracht));
+  const NODE = 'zet geen node met setup-node (in de keten de node van de runner, hier die van het profiel)';
+  const NPM = 'installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met)';
+  const benen = WH.benen(van('matrix'), { perBeen: true });
+  assert.equal(benen.length, 2);
+  for (const b of benen) assert.deepEqual(L.inrichtingMist(b, stromen), [NODE, NPM], b.opdracht + ': setup-node en npm ci komen pas na de rij');
+  assert.deepEqual(L.inrichtingMist(van('globaal'), stromen), [NPM], 'npm install -g zet geen node_modules neer');
+  assert.deepEqual(L.inrichtingMist(van('na'), stromen), [NODE], 'setup-node na de rij telt niet');
+  assert.deepEqual(L.inrichtingMist({ opdracht: 'cargo --version', werkstroom: 'w.yml', job: 'kaal', regel: van('kaal').regel, werkmap: '' }, stromen), [],
+    'alleen een rij die node of npm draait');
+  assert.deepEqual(L.inrichtingMist(Object.assign({}, van('globaal'), { regel: 9999 }), stromen), [NODE, NPM], 'zonder stap telt er niets als ervoor');
+  /* De werkmap: de stap, anders de job, anders de werkstroom. */
+  const wd = ['defaults:', '  run:', '    working-directory: app', 'on:', '  pull_request:', 'jobs:',
+    '  j:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/setup-node@v6', '      - run: npm ci', '      - run: npm run x',
+    '  k:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/setup-node@v6', '      - run: npm ci', '        working-directory: .',
+    '      - run: npm run x'].join('\n') + '\n';
+  const wdStromen = [{ bestand: 'd.yml', doc: WH.ontleed(wd) }];
+  const stap = (job, i) => WH.ontleed(wd).jobs[job].steps[i].__regel;
+  assert.deepEqual(L.inrichtingMist({ opdracht: 'npm run x', werkstroom: 'd.yml', job: 'j', regel: stap('j', 2), werkmap: 'app' }, wdStromen), [],
+    'npm ci in app, de standaard van de werkstroom');
+  assert.deepEqual(L.inrichtingMist({ opdracht: 'npm run x', werkstroom: 'd.yml', job: 'k', regel: stap('k', 2), werkmap: 'app' }, wdStromen), [NPM],
+    'npm ci in de wortel zet geen node_modules in app');
 });

@@ -579,7 +579,7 @@ function plan(opties) {
     const kaal = sleutelVan(gat);
     const inrichting = JSON.stringify({ bouw: require('./lib/bouwsel').bouwtVooraf(gat, alles), diepte: W.checkoutDiepte(gat, stromen()) });
     const sleutel = gezien.has(kaal) && inrichtingVan.get(kaal) !== inrichting ? kaal + ' #inrichting ' + inrichting : kaal;
-    if (gezien.has(sleutel)) { weggevallen.push({ gat, stand: 'weggevallen', naam: naamVan(gat) }); continue; }
+    if (gezien.has(sleutel)) { weggevallen.push({ gat, sleutel, stand: 'weggevallen', naam: naamVan(gat), doel: gat.doel }); continue; }
     gezien.add(sleutel);
     if (!inrichtingVan.has(kaal)) inrichtingVan.set(kaal, inrichting);
     const oordeel = W.oordeel(gat);
@@ -739,6 +739,11 @@ function plan(opties) {
   /* Ziet de rij public/dist? Alleen als een eerdere stap van zijn job bouwt
      (scripts/lib/bouwsel.js); voerUit zet het bouwsel daarnaar. */
   for (const r of uit) r.bouwVooraf = require('./lib/bouwsel').bouwtVooraf(r.gat, alles);
+  /* De weggevallen rijen draaien hier niet apart, maar zijn in de keten een
+     eigen rij: scripts/bewijsladder.js zet ze in lokaalNiet waar hun eigen job
+     iets anders doet dan hier (herstelronde 6). Niet opsombaar: wie het plan
+     afdrukt of draait, ziet ze niet. */
+  Object.defineProperty(uit, 'weggevallen', { value: weggevallen });
   return uit;
 }
 

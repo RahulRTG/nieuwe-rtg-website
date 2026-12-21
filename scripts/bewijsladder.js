@@ -443,21 +443,32 @@ const checkoutVan = (gat, werkstromen) => W.checkoutDiepte(gat, werkstromen);
    de job alleen node_modules als hij voor de rij pakketten installeert
    (npm ci of npm install, in dezelfde werkmap), en alleen een vaste node met
    setup-node; anders de node van de runner. Alleen voor een rij die node of
-   npm draait. Geeft terug wat de job niet doet. */
+   npm draait. Geeft terug wat de job niet doet.
+
+   De stap van de rij zoekt hij op zijn regel (herstelronde 6), niet op zijn
+   tekst: een matrixbeen of een herleide opdracht staat niet letterlijk in de
+   YAML, en dan telden alle stappen als "ervoor", ook een setup-node of npm ci
+   NA de rij. Zonder die stap telt er niets als ervoor. De werkmap van een
+   installatie leest hij zoals de runner: de stap, anders de standaard van de
+   job, anders die van de werkstroom (scripts/lib/werkstroom.js, werkplaatsVan). */
 function inrichtingMist(gat, werkstromen) {
   if (!/^(?:node|npm|npx)\s/.test(String(gat.opdracht || ''))) return [];
   const ws = werkstromen.find(w => w.bestand === gat.werkstroom);
   const job = ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] : null;
   if (!job) return [];
   const stappen = (job.steps || []).filter(Boolean);
-  const i = stappen.findIndex(s => typeof s.run === 'string' && W.opdrachtenUit(s.run).some(o => o.opdracht === gat.opdracht));
-  const voor = stappen.slice(0, i < 0 ? stappen.length : i);
-  const standaard = ((job.defaults || {}).run || {})['working-directory'];
-  const map = m => String(m === undefined ? standaard || '' : m).replace(/^\.\/?/, '').replace(/\/$/, '');
+  const i = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
+  const voor = i < 0 ? [] : stappen.slice(0, i);
+  const standaard = d => d && d.defaults && d.defaults.run ? d.defaults.run['working-directory'] : undefined;
+  const map = m => {
+    const ruw = [m, standaard(job), standaard(ws.doc)].find(v => v !== undefined && v !== null);
+    const pad = path.posix.normalize(String(ruw === undefined ? '' : ruw).trim() || '.').replace(/^(?:\.\/)+/, '').replace(/\/+$/, '');
+    return pad === '.' ? '' : pad;
+  };
   const mist = [];
   if (!voor.some(s => /^actions\/setup-node@/.test(String(s.uses || ''))))
     mist.push('zet geen node met setup-node (in de keten de node van de runner, hier die van het profiel)');
-  if (!voor.some(s => typeof s.run === 'string' && map(s['working-directory']) === map(gat.werkmap == null ? undefined : gat.werkmap) &&
+  if (!voor.some(s => typeof s.run === 'string' && map(s['working-directory']) === (gat.werkmap || '') &&
     W.opdrachtenUit(s.run).some(o => /^npm (?:ci|install|i)(?:\s|$)/.test(o.opdracht) && !/\s(?:-g|--global)(?:\s|$)/.test(o.opdracht))))
     mist.push('installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met)');
   return mist;
@@ -528,6 +539,36 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSlui
     const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
     uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom, soortReden: 'grens' }, g));
   }
+  /* DE WEGGEVALLEN RIJEN (herstelronde 6). Een stap met dezelfde sleutel als
+     een eerdere valt uit het plan (scripts/ci-lokaal.js): hier is het dezelfde
+     opdracht, en die draait een keer. In de keten is het een eigen rij, in een
+     eigen job of op een eigen plek, en die stond nergens: ronde.yml:702 (de
+     tweede dekkingslezing) ontbrak in lokaalNiet, en welke van twee jobs met
+     dezelfde opdracht bleef, hing af van de volgorde in de YAML. Nu telt hij
+     als rij van zichzelf: valt zijn eigen oordeel anders uit dan hier, of
+     draait zijn tweeling hier niet, dan staat hij erbij met die reden; draait
+     zijn tweeling hier wel, dan gaat hij mee in de toetsen hieronder (checkout,
+     jobinrichting, runnersluiting), met zijn eigen job. Een been van dezelfde
+     regel als zijn tweeling is dezelfde rij en telt niet nog eens. */
+  const weg = [], gelijkOok = new Set(gelijk);
+  for (const w of (rijen.weggevallen || []).filter(x => x.doel === doel && !vanEigen(x))) {
+    const k = rijen.find(r => r.sleutel === w.sleutel);
+    if (k && plek(k) === plek(w)) continue;
+    const o = W.oordeel(w.gat);
+    if (!o.lokaal) { uit.push({ rij: plek(w), stap: w.gat.stap, opdracht: w.gat.opdracht, soortReden: o.soortReden, waarom: o.reden }); continue; }
+    if (!k || !hierRij(k, gelijk)) {
+      uit.push({ rij: plek(w), stap: w.gat.stap, opdracht: w.gat.opdracht,
+        soortReden: !k ? 'weggevallen' : k.stand === 'voorziening' ? 'voorziening' : k.soortReden || (k.oordeel || {}).soortReden,
+        waarom: k ? 'dezelfde opdracht als ' + plek(k) + ', en die draait hier niet: ' + k.waarom : 'dubbele sleutel, zonder rij in het plan' });
+      continue;
+    }
+    /* Draait de tweeling hier in de vorm van een laag (het merk), dan deze ook:
+       het is dezelfde vorm. */
+    if (gelijk.has(plek(k) + ' ' + doel)) gelijkOok.add(plek(w) + ' ' + doel);
+    weg.push({ gat: w.gat, doel, stand: k.stand, replay: k.replay, sleutel: w.sleutel });
+  }
+  rijen = rijen.concat(weg);
+  gelijk = gelijkOok;
   /* Een stap die de eigen route in een andere vorm speelt (herstelronde 6): de
      afbouw, die hier niet zakt waar de keten zakt. De na-controle volgt hier
      dus op een andere afbouw dan in de keten. */
@@ -830,7 +871,7 @@ function controle(uitslag, oud) {
 }
 
 module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
-  controle };
+  controle, inrichtingMist, hierRij, lokaalNietVan };
 
 /* ==========================================================================
    DE UITVOER

@@ -1310,8 +1310,14 @@ test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en 
   assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
   assert.deepEqual((m('scripts/attributie.js').lokaalNiet || []).map(x => x.soortReden), ['checkout'],
     'en die mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
-  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ci.yml', 'checkout']],
+  /* ronde.yml leest het journaal twee keer met dezelfde opdracht; de tweede
+     viel als dubbele sleutel uit het plan, en stond dan nergens. Sinds
+     herstelronde 6 staan ze er allebei. */
+  const tweeKeer = require('../scripts/lib/werkstroom').poorten().filter(g => g.werkstroom === 'ronde.yml' && g.doel === 'scripts/dekking.js').map(g => 'ronde.yml:' + g.regel);
+  assert.equal(tweeKeer.length, 2);
+  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ronde.yml', 'ketenwaarde'], ['ci.yml', 'checkout']],
     'de dekking mist lokaal de vorm van ronde.yml, en van die van ci.yml alleen de ondiepe checkout van de job dekking');
+  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.filter(x => x.rij.startsWith('ronde.yml:')).map(x => x.rij), tweeKeer);
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] === 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
@@ -1716,6 +1722,23 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   for (const g of kwal.lokaalGrens(WORTEL, { afbouw: true }))
     zet('scripts/kwalificatie.js', rijen.filter(r => image(r) && r.gat.opdracht === g.opdracht).map(r => r.gat.werkstroom + ':' + r.gat.regel)[0] + ' ' + g.opdracht);
+  /* En een stap die als dubbele sleutel uit het plan viel (herstelronde 6):
+     valt zijn eigen oordeel anders uit, of draait zijn tweeling hier niet,
+     dan staat hij erbij; draait de tweeling hier wel, dan gaat hij mee in de
+     toetsen op de checkout, de inrichting en de sluiting hieronder. */
+  const W6 = require('../scripts/lib/werkstroom');
+  const draaitHier = r => ['draait', 'gedekt', 'dubbel'].includes(r.stand) || gelijk.has(r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.doel);
+  const wegHier = [];
+  for (const w of rijen.weggevallen) {
+    const plek = w.gat.werkstroom + ':' + w.gat.regel;
+    const k = rijen.find(r => r.sleutel === w.sleutel);
+    if (!(mech.get(w.doel) || {}).lokaal || image(w) || (k && k.gat.werkstroom + ':' + k.gat.regel === plek)) continue;
+    if (!W6.oordeel(w.gat).lokaal || !k || !draaitHier(k)) { zet(w.doel, plek + ' ' + w.gat.opdracht); continue; }
+    if (gelijk.has(k.gat.werkstroom + ':' + k.gat.regel + ' ' + k.doel)) gelijk.add(plek + ' ' + w.doel);
+    wegHier.push({ gat: w.gat, doel: w.doel, stand: k.stand, replay: k.replay });
+  }
+  assert.ok(rijen.weggevallen.some(w => w.gat.werkstroom === 'ronde.yml' && w.doel === 'scripts/dekking.js'), 'de tweede dekkingslezing van ronde.yml valt weg');
+  const metWeg = rijen.concat(wegHier);
   /* En wat de lange route in een andere vorm speelt (herstelronde 6). */
   for (const st of kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }))
     if (st.anders) zet('scripts/kwalificatie.js', 'release-image.yml:' + st.regel + ' ' + st.opdracht);
@@ -1730,7 +1753,7 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     return co ? String((co.with || {})['fetch-depth'] === undefined ? 1 : co.with['fetch-depth']) : null;
   };
   const ondiep = new Set();
-  for (const r of rijen) {
+  for (const r of metWeg) {
     const plek = r.gat.werkstroom + ':' + r.gat.regel;
     const hier = r.stand === 'gedekt' || (r.stand === 'draait' && !r.replay) || (['niet-lokaal', 'voorziening'].includes(r.stand) && gelijk.has(plek + ' ' + r.doel));
     if (!(mech.get(r.doel) || {}).lokaal || !hier || image(r) || ondiep.has(r.doel + ' ' + plek)) continue;
@@ -1744,13 +1767,13 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      draait hij met node_modules en de node van het profiel. Per regel een
      keer. Vandaag staan zulke jobs in vier werkstromen. */
   const ingericht = new Set();
-  for (const r of rijen) {
+  for (const r of metWeg) {
     const plek = r.gat.werkstroom + ':' + r.gat.regel;
     const hier = r.stand === 'gedekt' || (r.stand === 'draait' && !r.replay) || (['niet-lokaal', 'voorziening'].includes(r.stand) && gelijk.has(plek + ' ' + r.doel));
     if (!(mech.get(r.doel) || {}).lokaal || !hier || image(r) || ingericht.has(r.doel + ' ' + plek) || !/^(node|npm|npx) /.test(r.gat.opdracht)) continue;
     const stappen = (((docs.get(r.gat.werkstroom) || {}).jobs || {})[r.gat.job] || {}).steps || [];
-    const tot = stappen.findIndex(st => typeof st.run === 'string' && st.run.includes(r.gat.opdracht));
-    const voor = stappen.slice(0, tot < 0 ? stappen.length : tot);
+    const tot = stappen.findIndex(st => st.__regel === r.gat.regel);
+    const voor = tot < 0 ? [] : stappen.slice(0, tot);
     const node = voor.some(st => /^actions\/setup-node@/.test(String(st.uses || '')));
     const pakketten = voor.some(st => typeof st.run === 'string' && /(^|\n|&& )\s*npm (ci|install)\b/.test(st.run) && !st['working-directory']);
     if (node && pakketten) continue;
@@ -1770,7 +1793,7 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     merkLezing.set(sleutel, (merkLezing.get(sleutel) || []).concat(k.sluiting || []));
   }
   const geladen = new Set();
-  for (const r of rijen) {
+  for (const r of metWeg) {
     const plek = r.gat.werkstroom + ':' + r.gat.regel;
     const hier = ['draait', 'gedekt', 'dubbel'].includes(r.stand) || gelijk.has(plek + ' ' + r.doel);
     const lezing = ['niet-lokaal', 'voorziening'].includes(r.stand) && merkLezing.has(plek + ' ' + r.doel)
@@ -1825,7 +1848,8 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      schermen-oordeel en de dekking van ci.yml checken ondiep uit, en de
      Slotsuite draait hun benen in de werkboom met de hele geschiedenis. De
      PostgreSQL-toetsen staan in een job met fetch-depth 0. */
-  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout']);
+  /* ronde.yml leest het journaal twee keer (herstelronde 6: de tweede viel weg). */
+  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ronde.yml ketenwaarde', 'ci.yml checkout']);
   /* Sinds herstelronde 6 ook wat de toetsscherven laden en dat de runner
      leest (outputshards, evidence): een keer, voor ci.yml:333. */
   assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout', 'ci.yml runnersluiting']);

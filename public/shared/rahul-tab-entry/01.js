@@ -1,10 +1,16 @@
 // Opent Rahul met de actuele appcontext en herstelt de vorige focus.
   async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');setTimeout(function(){try{input.focus({preventScroll:true})}catch(e){input.focus()}page.scrollTop=0},120)}else if(vorige)vorige.classList.add('actief')}
+  /* Een vraag draagt de context van het Edge Blikveld. Laadt dat nog (traag
+     toestel), dan wacht hij daar hooguit 4 s op: anders ging hij met de
+     terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er
+     was, terwijl er op het scherm niets veranderd was. Zonder Edge meteen. */
+  function contextKlaar(){var t0=Date.now();return new Promise(function(ok){(function kijk(){if(window.RTGEdgeBlikveld||window.RTGEdgeRahulzicht||!document.getElementById('rtg-edge-2-loader-js')||Date.now()-t0>4000)return ok();setTimeout(kijk,50)})()})}
   async function vraag(voorstel){
     if(bezig)return false;
     bezig=true;
     try{
       await synchroniseer();
+      await contextKlaar();
       var q=typeof voorstel==='string'?voorstel.trim():input.value.trim();
       if(!q)return false;
       /* Leg het actieve werkstuk vast voordat begin() de vorige presentatie

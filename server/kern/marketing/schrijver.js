@@ -32,7 +32,8 @@ const SOORT = { post: 'een korte post voor De Salon', mail: 'een e-mail', pagina
   /* De afdelingen (./proza.js, besluit van 20 december): klantberichten, op codenaam. */
   herinnering: 'een vriendelijke betalingsherinnering aan een klant', antwoord: 'een antwoord aan een gast of klant op zijn bericht',
   opvolging: 'een opvolgbericht aan een klant over een offerte', kickoff: 'een bericht aan een klant bij de start van een klus',
-  update: 'een korte stand van een lopende klus of project aan een klant', opener: 'een eerste reactie aan iemand die de zaak zelf iets vroeg' };
+  update: 'een korte stand van een lopende klus of project aan een klant', opener: 'een eerste reactie aan iemand die de zaak zelf iets vroeg',
+  reactie: 'een kort antwoord van de zaak op een reactie onder haar Salon-post' };
 
 function stemOpdracht(agent, d) {
   const v = (d && d.voice) || {};
@@ -60,12 +61,16 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
   const blijf = (opzet, reden) => ({ concept: opzet, werkwijze: 'opzet', reden });
 
   /* `klant`: alleen het ene bericht waarop geantwoord wordt, nergens bewaard
-     (besluit van 20 december). `behoud`: elk getal uit de opzet moet blijven. */
-  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, behoud }) {
+     (besluit van 20 december). `behoud`: elk getal uit de opzet moet blijven.
+     `post`: bij een Salon-reactie de eigen post van de zaak waaronder werd
+     gereageerd (besluit van 21 december); openbare tekst van de zaak zelf. */
+  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, post, behoud }) {
     if (aiVrij && aiVrij()) return blijf(opzet, 'De AI-vrije stand staat aan.');
     if (!model || !model.messages || typeof model.messages.create !== 'function') return blijf(opzet, 'Er is geen lokaal model ingesteld.');
     const invoer = delen ? [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n') : opzet;
-    const vraag = (delen ? 'Invoer van de zaak:\n' + invoer + '\n\n' : '') + (klant ? 'Het bericht van de klant:\n' + klant + '\n\n' : '');
+    const vraag = (delen ? 'Invoer van de zaak:\n' + invoer + '\n\n' : '') +
+      (post ? 'De post van de zaak waaronder gereageerd werd:\n' + post + '\n\n' : '') +
+      (klant ? 'Het bericht van de klant:\n' + klant + '\n\n' : '');
     let tekst = '';
     let klok = null;
     try {
@@ -84,7 +89,7 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
     const eerst = new Set(toets(opzet, dossier, soort).map((t) => t.id));
     const nieuw = toets(tekst, dossier, soort).filter((t) => !eerst.has(t.id));
     if (nieuw.length) return blijf(opzet, 'De tekst van het model raakte een regel: ' + nieuw.map((t) => t.regel).join(' '));
-    const bekend = new Set(cijferGroepen(invoer + '\n' + (klant || '')));
+    const bekend = new Set(cijferGroepen(invoer + '\n' + (klant || '') + '\n' + (post || '')));
     const verzonnen = cijferGroepen(tekst).filter((g) => !bekend.has(g));
     if (verzonnen.length) return blijf(opzet, 'De tekst van het model noemde getallen die u niet gaf: ' + [...new Set(verzonnen)].join(', ') + '.');
     const weg = behoud ? [...new Set(cijferGroepen(opzet))].filter((g) => !cijferGroepen(tekst).includes(g)) : [];

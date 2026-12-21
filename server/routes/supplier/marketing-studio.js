@@ -71,11 +71,16 @@ module.exports = (kern, marketing, uitgangen, deuren) => {
     return { ok: true, uitkomst: 'als antwoord onder de reactie van ' + (c.who || 'het lid') + ' gezet' };
   };
 
-  const stuur = (res, r) => (r && r.error ? res.status(r.status || 400).json(r) : res.json(r));
+  const stuur = (res, r) => (r && typeof r.then === 'function')
+    ? r.then((x) => stuur(res, x), () => res.status(500).json({ error: 'Er ging iets mis bij het schrijven.' }))
+    : (r && r.error ? res.status(r.status || 400).json(r) : res.json(r));
+  /* Comment & DM krijgt het lokale model na zijn opzet (kern/marketing/proza.js). */
+  const postTekst = (code, id) => { const p = posts().find((x) => x.partnerCode === code && String(x.id) === String(id)); return p ? String(p.text || p.caption || '').slice(0, 600) || null : null; };
+  const reactiesMetModel = marketing.metModel((c) => studio.reactieVoorstellen(c), { post: postTekst });
   const alleen = (f) => (req, res) => { if (managerOnly(req, res)) stuur(res, f(req.supplier.code)); };
   return {
     planning: alleen((c) => studio.planOverzicht(c)),
-    reacties: alleen((c) => studio.reactieVoorstellen(c)),
+    reacties: alleen((c) => reactiesMetModel(c)),
     trends: alleen((c) => studio.trendLezing(c)),
     publiek: alleen((c) => studio.publiekLezing(c)),
     beeld: alleen((c) => studio.beeldKeuze(c)),

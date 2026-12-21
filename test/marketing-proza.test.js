@@ -83,6 +83,22 @@ test('3. het model ziet van de klant alleen het bericht waarop geantwoord wordt'
   assert.match(w.verzoeken[0].system + w.verzoeken[1].system, /Laat elk getal uit de opzet staan/);
 });
 
+test('3b. een Salon-reactie (besluit van 21 december): het model ziet die ene reactie en de eigen post, zonder spoedvlag', async () => {
+  const w = wereld({ antwoord: 'Dank voor uw reactie. Wij zorgen ervoor.' });
+  const r = await w.proza.na((code) => {
+    w.rij.push({ id: 'r1', soort: 'reactie', status: 'wacht', concept: 'Dank voor uw reactie, Zilverreiger. Wij komen erop terug.',
+      reactie: { id: 'p1:k1', klant: 'Zilverreiger', omschrijving: 'Spoed (allergie): Mijn dochter heeft een allergie voor schaaldieren.' } });
+    return { ok: true, gemaakt: 1, code };
+  }, { post: (code, id) => (code === 'ZAAK' && id === 'p1' ? 'Het wintermenu met kreeft staat klaar.' : null) })('ZAAK');
+  assert.equal(r.model.herschreven, 1);
+  const p = w.verzoeken[0].messages[0].content;
+  assert.match(p, /Het bericht van de klant:[\s\S]*allergie voor schaaldieren/);
+  assert.doesNotMatch(p, /Spoed \(/, 'de vlag van de balie is geen woord van de klant');
+  assert.match(p, /De post van de zaak waaronder gereageerd werd:\nHet wintermenu met kreeft/, 'het model weet waarop gereageerd werd');
+  assert.match(w.verzoeken[0].system, /Salon-post/);
+  assert.equal(w.besluiten[0].door, 'lokaal model');
+});
+
 test('4. een getal uit de opzet weglaten of verzinnen: het voorstel houdt zijn opzet, met de reden', async () => {
   const w = wereld({ antwoord: (p) => (p.messages[0].content.includes('allergisch')
     ? 'Dank, wij komen erop terug met 10% korting.'
@@ -108,6 +124,6 @@ test('6. weigert de balie de aanpassing, dan telt het voorstel als opzet met die
   const fn = (code) => { w.rij.push({ id: 'a2', soort: 'antwoord', status: 'wacht', concept: ANTWOORD, weiger: true }); return { ok: true }; };
   const r = await w.proza.na(fn)('ZAAK');
   assert.deepEqual(r.model, { herschreven: 0, opzet: 1, redenen: ['Voorstel niet gevonden.'] });
-  assert.deepEqual([...w.proza.PROZA].sort(), ['antwoord', 'herinnering', 'kickoff', 'opener', 'opvolging', 'update']);
+  assert.deepEqual([...w.proza.PROZA].sort(), ['antwoord', 'herinnering', 'kickoff', 'opener', 'opvolging', 'reactie', 'update']);
   assert.equal(w.proza.DOOR, 'lokaal model');
 });

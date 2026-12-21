@@ -181,6 +181,43 @@ test('de kinderen van een kind, en het script van een wachter van sabotage', (t)
     [{ bestand: 'scripts/wachter.js', naam: 'RUNNER_OS' }]);
 });
 
+/* EEN WACHTER MET ./ ERVOOR (tegenkeuring ronde 9, mutant SB2).
+   wetboek.ontleedWachter laat `test:./test/x.test.js` staan zoals het er
+   staat, en KINDEREN haalt de ./ eraf. Zonder dat heette het kind
+   `./test/x.test.js`: zijn lezing stond onder een andere naam dan het bestand,
+   een UITZONDERING op die naam gold niet, en was het kind zelf een starter,
+   dan volgde de sluiting zijn kinderen niet, want KINDEREN kent
+   `./scripts/registerklopt.js` niet. Dat laatste verbergt een lezing. */
+test('een wachter van sabotage met ./ ervoor is hetzelfde kind, en een starter start dan ook zijn kinderen', (t) => {
+  const w = boom(t, {
+    'scripts/sabotage.js': "'use strict';\n",
+    'scripts/registerklopt.js': "'use strict';\n",
+    'test/x.test.js': "const os = process.env.RUNNER_OS;\n",
+    'test/register.test.js': "// het register loopt achter\nconst ci = process.env.GITHUB_ACTIONS;\n"
+  });
+  const Wb = require('../scripts/lib/wetboek');
+  const lees = Wb.lees;
+  t.after(() => { Wb.lees = lees; });
+  Wb.lees = () => ({ boek: { wetten: [{ id: 'proef', sabotage: { wachters: ['test:./test/x.test.js', 'test:././scripts/registerklopt.js'] } }] }, vormfouten: [] });
+  assert.deepEqual(RS.KINDEREN['scripts/sabotage.js'](w), ['scripts/registerklopt.js', 'test/x.test.js']);
+  const gat = { opdracht: 'node scripts/sabotage.js', opgelost: 'node scripts/sabotage.js', basis: '' };
+  assert.deepEqual(RS.vanGat(gat, new Set(), { wortel: w }).open,
+    [{ bestand: 'test/register.test.js', naam: 'GITHUB_ACTIONS' }, { bestand: 'test/x.test.js', naam: 'RUNNER_OS' }]);
+});
+
+/* EEN e2e-RIJ MET EEN EXPLICIETE --bestanden= (tegenkeuring ronde 9, mutant
+   L7). Op de echte boom: rtc-relay.e2e.js laadt test/lib/coturn.js, een ander
+   schermbestand niet. Vult de loper de naam anders aan dan scripts/e2e.js, dan
+   vindt de sluiting het bestand niet. */
+test('de echte keten: een e2e-rij met --bestanden= laadt precies dat schermbestand', () => {
+  const beslist = opdracht => RS.vanGat({ opdracht, opgelost: opdracht, basis: '' }, new Set()).beslist.map(b => b.bestand + ' ' + b.naam);
+  assert.deepEqual(beslist('node scripts/e2e.js --bestanden=rtc-relay.e2e.js'), ['test/lib/coturn.js CI']);
+  const ander = fs.readdirSync(path.join(WORTEL, 'test')).filter(n => n.endsWith('.e2e.js') && n !== 'rtc-relay.e2e.js')
+    .find(n => !RS.sluiting(WORTEL, ['test/' + n]).has('test/lib/coturn.js'));
+  assert.ok(ander, 'de opzet: een schermbestand dat coturn niet laadt');
+  assert.deepEqual(beslist('node scripts/e2e.js --bestanden=' + ander), [], ander);
+});
+
 test('de lopers kiezen hun bestanden zoals LOPERS zegt', () => {
   const lees = (p) => fs.readFileSync(path.join(WORTEL, p), 'utf8');
   for (const [loper, l] of Object.entries(RS.LOPERS)) {

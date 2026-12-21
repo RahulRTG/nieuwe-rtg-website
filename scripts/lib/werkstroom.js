@@ -1120,8 +1120,12 @@ function poortenVanDoc(ws) {
         gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
-        // De laatste stap ervoor die het pad noemt: dat is wat de lezer in de keten ziet.
-        gat.producent = gat.soort === 'toets' ? shellUitvoer.findLast(u => leestBestand(gat, u.pad)) || null : null;
+        /* De laatste stap ervoor die het pad noemt: dat is wat de lezer in de
+           keten ziet. `producenten` zijn ze allemaal, in volgorde: wie er een
+           van aftrekt (scripts/slotsuite.js, oordeelUitKeten), ziet zo ook een
+           eerdere die een ander bestand maakt (tegenkeuring ronde 9). */
+        gat.producenten = gat.soort === 'toets' ? shellUitvoer.filter(u => leestBestand(gat, u.pad)) : [];
+        gat.producent = gat.producenten[gat.producenten.length - 1] || null;
         const envWaarden = Object.values(gat.env);
         const onopgelosteOmgeving = Object.entries(gat.env)
           .some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));

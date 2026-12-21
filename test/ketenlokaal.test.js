@@ -926,6 +926,23 @@ test('de a11y-laag weigert een oordeel dat een bestand van een eerdere shellstap
   assert.throws(() => slot.a11yVanKeten(maakt, ronde), /vraagt meer dan de metingen: de opdracht leest budget\.json/);
 });
 
+/* EN ACHTER HET BESTAND DAT DE LAAG WEL SPEELT. De schermlaag speelt het
+   schermjournaal, en de lezer bewaarde per rij alleen de laatste producent
+   (findLast): dat is de samenvoeging. Een eerdere shellstap van de job die
+   een ander bestand maakt dat scripts/schermen.js leest (NORM.json), verdween
+   daarachter, en de laag laadde met het merk `gelijk`. Nu weigert ook die. */
+test('de schermlaag weigert een tweede producent, ook achter het journaal dat zij zelf samenvoegt', () => {
+  const slot = require('../scripts/slotsuite');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-schermen-producent');
+  const ophalen = '      - name: De journalen van de vijf delen ophalen\n';
+  assert.equal(bron.split(ophalen).length, 2, 'precies een keer in ci.yml');
+  assert.match(fs.readFileSync(path.join(WORTEL, 'scripts/schermen.js'), 'utf8'), /'NORM\.json'/, 'de opzet: het oordeel leest NORM.json');
+  const maakt = bron.replace(ophalen, () => '      - run: echo x > NORM.json\n' + ophalen);
+  assert.throws(() => slot.schermenVanKeten(maakt, ronde), /vraagt meer dan de metingen: de opdracht leest NORM\.json/);
+  assert.ok(slot.schermenVanKeten(bron, ronde).stappen.length, 'zonder die stap laadt hij');
+});
+
 test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel telt als lokaal', () => {
   const ci = require('../scripts/ci-lokaal');
   const a11y = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'a11y');

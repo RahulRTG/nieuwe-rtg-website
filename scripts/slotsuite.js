@@ -133,15 +133,17 @@ const gelijkAan = g => ({ keten: Object.assign({ werkstroom: g.werkstroom, regel
    keten (samenvoegingTussen hieronder houdt die stap tegen het licht). Leest
    het oordeel dat bestand, dan is die producent hier ook aanwezig
    (scripts/lib/werkstroom.js, `producent`, herstelronde 7); een ander bestand
-   van een shellstap niet. */
+   van een shellstap niet. Dat zijn ALLE producenten van het oordeel, niet
+   alleen de laatste: achter de samenvoeging verdween een eerdere stap die
+   NORM.json maakt (tegenkeuring ronde 9). */
 function oordeelUitKeten(W, poorten, jobs, doel, weiger, speelt) {
   const oordelen = poorten.filter(g => g.doel === doel);
   if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
   const oordeel = oordelen[0];
   const keten = W.oordeel(oordeel);
   if (keten.soortReden !== 'artefact') weiger('het oordeel draait in de keten niet op een artefact uit een andere job: ' + (keten.reden || 'het haalt er voor zijn stap geen op'));
-  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false },
-    oordeel.producent && speelt && oordeel.producent.pad === speelt ? { producent: null } : {}));
+  const vreemd = (oordeel.producenten || [oordeel.producent].filter(Boolean)).filter(p => !speelt || p.pad !== speelt);
+  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false, producent: vreemd[vreemd.length - 1] || null }));
   if (!zonder.lokaal) weiger('het oordeel vraagt meer dan de metingen: ' + zonder.reden);
   const wacht = [].concat(jobs[oordeel.job].needs || []);
   if (wacht.length !== 1) weiger('het oordeel wacht niet op precies een job');

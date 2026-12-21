@@ -758,3 +758,13 @@ het marketingteam en niet onder dit besluit; hij schrijft nog uit zijn opzet.
    zijn. Ticket Answering, Help Docs, Contract en Spend Tracking wonen daar.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
 4. **De directe factuur-AI**: laten staan, of ook via de balie?
+
+## 7. De demozaak
+
+Wie het marketingscherm in de demostand opent, ziet zonder voorbereiding bij elke afdeling "nog niets". `npm run demo:marketing` vult daarom één demozaak, Sal de Mar (`KIKUNOI`), op een lokale server die met `RTG_DEMO=1` draait (`scripts/demo-marketing.js`).
+
+- **Alleen via de voordeur.** Het script gebruikt dezelfde API-routes als de app, met de demo-inlog en de demopincode van de manager. Niets schrijft rechtstreeks in de opslag, dus elke stap gaat door dezelfde controles, hetzelfde journaal en dezelfde huisregels.
+- **Wat er komt te staan:** het merkdossier, een aanmelding voor post, een gastvraag met een allergie (spoed), een Salon-bericht met een reactie van een zakelijk lid, een open factuur, een site op het RTG-web, en de voorstellen van Post Writer, Email Writer, Page Updater, Support, Comment & DM, Lead Magnet, het nurture-draaiboek en de SEO Writer. Alles wacht op de balie; het script keurt niets goed.
+- **Wat het niet verzint:** geschiedenis. De factuur is van vandaag en dus niet vervallen; de Invoice Chaser zegt eerlijk dat er niets na te bellen is.
+- **Alleen lokaal en één keer.** Een adres buiten deze machine wordt geweigerd. Heeft de zaak al een merkdossier, dan zet het script niets bij.
+

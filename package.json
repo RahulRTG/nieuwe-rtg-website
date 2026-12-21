@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node scripts/start.js",
+    "demo:marketing": "node scripts/demo-marketing.js",
     "telefoon": "RTG_LOKAAL_TLS=1 node server/trio.js",
     "single": "node server/server.js",
     "navigatie:nederland": "node scripts/navigatie-nederland.js",

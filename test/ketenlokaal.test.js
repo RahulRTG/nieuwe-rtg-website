@@ -774,6 +774,55 @@ test('de Slotsuite: een laag zonder wat hij eist, heet NIET GEDRAAID met de rede
   }
 });
 
+test('de Slotsuite: de dekking volgt uit de lagen die haar invoer schrijven, en draait niet als een daarvan niet draaide', async () => {
+  const slot = require('../scripts/slotsuite');
+  /* Afgeleid, niet overgeschreven: een laag volgt uit een eerdere laag als een
+     pad van de ronde dat hij leest (een argument of een waarde in zijn
+     omgeving), in een stap van die laag voorkomt. */
+  const R = slot.RONDE + '/';
+  const tekst = st => [...(st[1][1] || []), ...Object.values(st[1][2] || {}), st[1][3] || ''].join('\n').split(R).join('');
+  const leest = l => new Set((l.stappen || []).flatMap(st => [...(st[1][1] || []), ...Object.values(st[1][2] || {})])
+    .filter(v => typeof v === 'string' && v.startsWith(R)).map(v => v.slice(R.length)));
+  slot.LAGEN.forEach((l, i) => {
+    const uit = slot.LAGEN.slice(0, i).filter(k => [...leest(l)].some(p => (k.stappen || []).some(st => tekst(st).includes(p)))).map(k => k.id);
+    assert.deepEqual(l.volgtUit || [], uit, l.id);
+  });
+  assert.deepEqual(slot.LAGEN.find(l => l.id === 'dekking').volgtUit, ['tests', 'postgres', 'schermen']);
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-volgt-'));
+  const rapport = path.join(map, 'RAPPORT.md');
+  const merk = path.join(map, 'dekking-draaide');
+  const laag = (id, extra, js) => Object.assign({ id, naam: id.toUpperCase(), hard: true, stappen: [['stap', [process.execPath, ['-e', js || '']]]] }, extra);
+  const dekking = laag('dekking', { volgtUit: ['tests', 'schermen'] }, 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")');
+  try {
+    let r = await stil(() => slot.suite({ lagen: [laag('tests', { eist: ['gitref:origin/rtg-bestaat-hier-nergens'] }), laag('schermen'), dekking], rapport }));
+    assert.equal(r.code, 1);
+    assert.equal(fs.existsSync(merk), false, 'de dekking draaide zonder haar invoer');
+    const t = lees(slot, rapport).tekst;
+    assert.match(t, /^\| DEKKING \| NIET GEDRAAID \| - \| volgt uit tests en schermen, en tests draaide deze ronde niet \|$/m);
+    assert.match(r.uit, /NIET GEDRAAID {2}de laag volgt uit tests en schermen, en tests draaide deze ronde niet/);
+    assert.deepEqual(lees(slot, rapport).blok.nietGedraaid, 2);
+    /* Ook een laag die niet gevraagd is, of een waarvan de diensten niet
+       starten, heeft niet gedraaid. */
+    const nep = nepDocker({});
+    try {
+      r = await stil(() => slot.suite({ lagen: [laag('schermen', { diensten: PROEFDIENSTEN() }), dekking], rapport,
+        diensten: { docker: nep.docker, bezet: () => true } }));
+    } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
+    assert.equal(r.code, 1);
+    assert.equal(fs.existsSync(merk), false);
+    assert.match(lees(slot, rapport).tekst, /^\| DEKKING \| NIET GEDRAAID \| - \| volgt uit tests en schermen, en tests en schermen draaiden deze ronde niet \|$/m);
+    /* Een laag die draaide en zakte, heeft wel gedraaid: dan meet de dekking
+       wat er is, en zakt ze op haar eigen invoer als die er niet is. */
+    r = await stil(() => slot.suite({ lagen: [laag('tests', {}, 'process.exit(1)'), laag('schermen'), dekking], rapport }));
+    assert.equal(r.code, 1);
+    assert.equal(fs.existsSync(merk), true, 'na een gezakte, maar gedraaide laag draait de dekking');
+  } finally {
+    fs.rmSync(map, { recursive: true, force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
+
 /* EEN TWEEDE RONDE IN HETZELFDE PROCES BEGINT LEEG (tegenkeuring D3 ronde 1).
    RONDE is er een per proces: de lagen dragen hun paden onder RONDE al bij het
    laden. Na een gezakte laag blijft de map staan, en een tweede suite() in

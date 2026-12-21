@@ -58,8 +58,9 @@
    browser of op een vuile boom (WAT EEN LAAG EIST, hieronder). Dan heet hij
    NIET GEDRAAID, met de reden, en is de ronde niet groen. Een laag met `vers` zakt als zijn
    map er al is, een laag met `diensten` als er een niet gezond start. Wat een
-   laag leest, schrijft een laag ervoor in dezelfde ronde: zonder die laag
-   (--snel, --alleen) zakt hij op zijn invoer.
+   laag leest, schrijft een laag ervoor in dezelfde ronde. Noemt hij die laag
+   in `volgtUit` (de dekking), dan draait hij zonder haar niet en heet hij NIET
+   GEDRAAID; anders zakt hij zonder die laag (--snel, --alleen) op zijn invoer.
 
    DRAAIEN:
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
@@ -1106,8 +1107,20 @@ const LAGEN = [
      van deze ronde. Hard, zoals de stappen in de keten. Een gezakte stap houdt
      de volgende niet tegen, net als always() op het veranderbereik in de keten.
      Met --snel overgeslagen, want zonder de schermlaag is er geen
-     schermjournaal, en dan zakt hij op zijn invoer. */
+     schermjournaal, en dan zakt hij op zijn invoer.
+
+     `volgtUit` (proefdraai van de Slotsuite, 21 december 2026): de lagen die
+     schrijven wat deze laag leest. Het routejournaal en de duurmeting van de
+     benen komen uit de testlaag, de duurmeting van de PostgreSQL-toetsen uit
+     die laag, het schermjournaal uit de schermlaag. Draaide een van die niet
+     (niet gevraagd, overgeslagen, een eis die ontbrak, diensten die niet
+     startten), dan draait deze laag ook niet en heet hij NIET GEDRAAID met
+     die reden. Op de proefdraai draaide hij zonder tests en schermen, zakte
+     op zijn eigen invoer en gaf een veranderbereik over 74 bestanden: een
+     schijnfout die de echte oorzaak verborg. test/ketenlokaal.test.js leidt
+     de lijst af uit de paden van de ronde. */
   { id: 'dekking', naam: 'DE WAARGENOMEN DEKKING (de attributie en het veranderbereik)', hard: true, overslaanBijSnel: true,
+    volgtUit: ['tests', 'postgres', 'schermen'],
     ...eisVan(TOETSEN.meters.eist, VB.eist),
     vers: TOETSEN.meters.vers.concat(VB.vers), stappen: TOETSEN.meters.stappen.concat(VB.stappen) },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
@@ -1235,6 +1248,9 @@ function bouwselAfdruk() {
     try { h.update(fs.readFileSync(path.join(WORTEL, sw))); } catch (e) {}
   return h.digest('hex');
 }
+
+/* "a", "a en b", "a, b en c". */
+const en = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : l.join('');
 
 /* De laatste betekenisvolle regels van een gezakte stap: genoeg om te weten
    waar het misging, niet zoveel dat het rapport onleesbaar wordt. */
@@ -1419,22 +1435,29 @@ async function verloop(o, lopend) {
   const uitslagen = [];
   let keuring = null, gezakt = 0;
   const nietGedraaid = [];
+  /* De lagen die deze ronde draaiden, gezakt of niet (`volgtUit`). */
+  const gedraaid = new Set();
 
   for (const laag of o.lagen || LAGEN) {
     if (ALLEEN && !ALLEEN.includes(laag.id)) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'niet gevraagd' }); continue; }
     if (SNEL && laag.overslaanBijSnel) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'overgeslagen (--snel)' }); continue; }
     kop(laag.naam);
 
+    const zonder = (laag.volgtUit || []).filter(id => !gedraaid.has(id));
+    const volgt = zonder.length ? 'volgt uit ' + en(laag.volgtUit) + ', en ' + en(zonder) + (zonder.length > 1 ? ' draaiden' : ' draaide') + ' deze ronde niet' : '';
     const mist = laagMist(laag, o.peil);
-    if (mist.length) {
+    if (volgt || mist.length) {
       if (laag.hard) nietGedraaid.push(laag.naam);
-      console.log('  ' + K.geel + 'NIET GEDRAAID' + K.uit + '  de laag eist wat hier ontbreekt:');
+      if (volgt) console.log('  ' + K.geel + 'NIET GEDRAAID' + K.uit + '  de laag ' + volgt);
+      if (mist.length) console.log('  ' + K.geel + 'NIET GEDRAAID' + K.uit + '  de laag eist wat hier ontbreekt:');
       for (const m of mist) console.log('    ' + K.dim + m + K.uit);
-      uitslagen.push({ naam: laag.naam, ok: false, nietGedraaid: true, ms: 0, toelichting: 'ontbreekt: ' + mist.join('; ') });
+      uitslagen.push({ naam: laag.naam, ok: false, nietGedraaid: true, ms: 0,
+        toelichting: [volgt, mist.length ? 'ontbreekt: ' + mist.join('; ') : ''].filter(Boolean).join('; ') });
       continue;
     }
 
     if (laag.bouw) {
+      gedraaid.add(laag.id);
       const voor = bouwselAfdruk();
       process.stdout.write('  ' + 'bundels + hashes'.padEnd(22));
       const r = await draai(NODE, ['scripts/build.js']);
@@ -1448,6 +1471,7 @@ async function verloop(o, lopend) {
     }
 
     if (laag.intern) {
+      gedraaid.add(laag.id);
       const t1 = Date.now();
       try {
         delete require.cache[require.resolve('./keuring.js')];
@@ -1494,6 +1518,7 @@ async function verloop(o, lopend) {
       }
       console.log(K.groen + 'staat' + K.uit + K.dim + '  ' + duur(laagMs) + '  ' + diensten.regels.join(', ') + K.uit);
     }
+    gedraaid.add(laag.id);
     try {
       if (ketenvorm) { lopend.bouwsel = [bouwsel, motor]; bouwsel.opzij(); motor.opzij(); }
       for (const [naam, [cmd, args, env, werkmap, grens, haken]] of laag.stappen) {

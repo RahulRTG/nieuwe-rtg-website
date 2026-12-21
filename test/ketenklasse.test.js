@@ -606,6 +606,15 @@ test('de restlijst: de productie alleen in de vorm van zijn rij, en met de code 
   /* Zonder de voorwaarde op de job, of met een andere: geen bewijs. */
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}', '')) }).get(doel).klasse, null);
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}', '${{ always() }}')) }).get(doel).klasse, null);
+  /* De TLS-proef net zo (tegenkeuring D3 ronde 3, mutant R16): in de live-job,
+     met dezelfde omgeving, maar met een letterlijk adres of zonder adres meet
+     hij niet de live productie. Zonder "$RTG_LIVE_URL" in de regex telde dat
+     als productie: open falen. */
+  const tls = opdracht => deelIn({ 'live-monitor.yml': kop.concat(job('sonde', null, ['      - run: |', '          node scripts/publieke-tls-proef.js ' + opdracht,
+    '        env:', '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}'], null, LIVE_ALS)) }).get('scripts/publieke-tls-proef.js');
+  assert.equal(tls('"$RTG_LIVE_URL" --eis-release-commit --bewijs=tls-bewijs.json').klasse, 'productie', 'de opzet');
+  for (const ander of ['https://staging.rtg.example --bewijs=tls-bewijs.json', '--help', '"$RTG_LIVE_URL_OUD" --bewijs=tls-bewijs.json'])
+    assert.equal(tls(ander).klasse, null, ander);
 });
 
 /* DE CODE DIE HET BEWIJS IS. Een kopie van de bestanden van de restlijst in een
@@ -635,15 +644,19 @@ test('de restlijst zakt als het bewijs uit de code verdwijnt', () => {
    eerst een stempel (`waar: ... 'ci' : 'lokaal'`) en een registerpad: dat zegt
    niets over waar de invoer vandaan komt. Nu: de rij geeft door wat `find` in
    duurmetingen vindt als --lees, na de download van de artefacten toetsduur-*,
-   en elk artefact met die naam is een .toetsduur die een andere job uploadt. */
-test('de restlijst: de duur van de runners alleen na de download van hun metingen', () => {
-  const doel = 'scripts/toetsduur.js';
+   en elk artefact met die naam is een .toetsduur die een andere job uploadt.
+   GEWICHTDRIFT IS DE TWEELING (tegenkeuring D3 ronde 3, mutanten R15 en R20):
+   dezelfde fixtures met --meting. Zonder $gevonden in de regex, of met een
+   stap die alleen `find duurmetingen` eist, telde een lokale meting of een
+   andere find als runner: open falen. */
+for (const [doel, woord, staart] of [['scripts/toetsduur.js', '--lees', ' --schrijf'], ['scripts/gewichtdrift.js', '--meting', '']])
+test('de restlijst: de duur van de runners alleen na de download van hun metingen (' + doel + ')', () => {
   const scherf = (pad, naam) => job('scherf', null, ['      - run: npm test', '      - uses: actions/upload-artifact@v4', '        with:',
     '          name: ' + (naam || 'toetsduur-scherf-1'), '          path: ' + (pad || '.toetsduur')]);
   const dekking = (download, vind) => job('dekking', null, (download ? ['      - uses: actions/download-artifact@v4', '        with:',
     '          pattern: toetsduur-*', '          path: duurmetingen'] : []).concat(['      - run: |',
-    '          gevonden=' + (vind === undefined ? '$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--lees /\' | tr \'\\n\' \' \')' : vind),
-    '          node ' + doel + ' $gevonden --schrijf']));
+    '          gevonden=' + (vind === undefined ? '$(find duurmetingen -name .toetsduur -type f | sed \'s/^/' + woord + ' /\' | tr \'\\n\' \' \')' : vind),
+    '          node ' + doel + ' $gevonden' + staart]));
   const uit = deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true)) }).get(doel);
   assert.equal(uit.klasse, 'runner', JSON.stringify(uit));
   assert.match(uit.waarom, /toetsduur-\*/);
@@ -655,8 +668,8 @@ test('de restlijst: de duur van de runners alleen na de download van hun metinge
   const zelf = dekking(true).concat(['      - uses: actions/upload-artifact@v4', '        with:', '          name: toetsduur-dekking', '          path: .toetsduur']);
   assert.equal(deelIn({ 'ci.yml': kop.concat(zelf) }).get(doel).klasse, null);
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), zelf) }).get(doel).klasse, 'runner');
-  /* Zonder de `find` die de gevonden metingen als --lees doorgeeft: geen bewijs. */
-  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '"--lees duurmetingen/x"')) }).get(doel).klasse, null);
+  /* Zonder de `find` die de gevonden metingen als --lees (of --meting) doorgeeft: geen bewijs. */
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '"' + woord + ' duurmetingen/x"')) }).get(doel).klasse, null);
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--ronde /\')')) }).get(doel).klasse, null);
   /* De download draagt het bewijs met zijn patroon EN zijn plek (tegenkeuring D3
      ronde 2, mutanten R7 en R8): een ander patroon naar duurmetingen, of de
@@ -673,9 +686,13 @@ test('de restlijst: de duur van de runners alleen na de download van hun metinge
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(elders)) }).get(doel).klasse, null, 'een download naar een ander pad');
   /* De rij zelf moet de gevonden metingen doorgeven (mutant R14): zonder
      $gevonden leest hij in dezelfde stap het gecommitte register. */
-  const zonder = dekking(true).map(r => r.replace('node ' + doel + ' $gevonden --schrijf', 'node ' + doel + ' --schrijf'));
+  const zonder = dekking(true).map(r => r.replace('node ' + doel + ' $gevonden' + staart, 'node ' + doel + staart));
   assert.notDeepEqual(zonder, dekking(true));
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), zonder) }).get(doel).klasse, null, 'de rij zonder $gevonden');
+  /* Of met een eigen meting van hier in plaats van $gevonden (mutant R15). */
+  const eigen = dekking(true).map(r => r.replace('node ' + doel + ' $gevonden', 'node ' + doel + ' ' + woord + ' .toetsduur'));
+  assert.notDeepEqual(eigen, dekking(true));
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), eigen) }).get(doel).klasse, null, 'een eigen meting');
   /* Alleen een artefact waarvan de NAAM met toetsduur- begint, haalt de
      download binnen (mutant R7): een upload met toetsduur- in het midden is
      geen meting van de runners die hier binnenkomt. */

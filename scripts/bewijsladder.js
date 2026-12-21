@@ -851,7 +851,9 @@ function meet(opties) {
       'in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt de rest, ' +
       'wat hier kan draaien maar het nog niet doet. De erfregel (triage) en de grond INVOER (native-release attest en verify) zijn lezingen ' +
       'van deze tak en geen besluit van de eigenaar; INVOER geldt alleen met de grendel van de erfregel, en de echte release-native.yml ' +
-      'haalt die niet, dus telt native-release in alleenKeten. Gemeten met mutanten op 21 december 2026, met de keten-laag zonder --alle: ' +
+      'haalt die niet, dus telt native-release in alleenKeten. Een download van een andere run telt voor INVOER alleen als elke upload met ' +
+      'die naam in de werkstromen van deze boom van een build op macOS komt; welke versie van de werkstroom die andere run draaide, is ' +
+      'lokaal niet na te gaan, en dat is een deel van de lezing. Gemeten met mutanten op 21 december 2026, met de keten-laag zonder --alle: ' +
       'alleenKeten is 41, zonder INVOER 41, zonder de erfregel 42 en zonder beide 42, alle vier boven het doel van 21 (met --alle in de ' +
       'keten-laag: 22, 22, 23 en 23). De keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle (eigenaarsbesluit D4: de ' +
       'jobreplay alleen in --alle, nooit in de gewone ronde), dus wat alleen onder --alle draait, telt hier als keten (soort `buiten-de-ronde`). ' +

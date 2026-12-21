@@ -1038,6 +1038,8 @@ test('de grens noemt de keten-laag met --alle als lezing voor de eigenaar, met w
 test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze kosten', () => {
   const uit = meet();
   assert.match(uit.grens, /De erfregel \(triage\) en de grond INVOER \(native-release attest en verify\) zijn lezingen van deze tak en geen besluit van de eigenaar/);
+  /* Een download van een andere run: de werkstromen van DEZE boom, niet die van die run (naherstel 1, tegenkeuring). */
+  assert.match(uit.grens, /in de werkstromen van deze boom van een build op macOS komt; welke versie van de werkstroom die andere run draaide, is lokaal niet na te gaan/);
   const prijs = /Gemeten met mutanten op [^:]+: alleenKeten is (\d+), zonder INVOER (\d+), zonder de erfregel (\d+) en zonder beide (\d+)/.exec(uit.grens);
   assert.ok(prijs, 'de grens noemt niet wat de twee lezingen kosten');
   assert.equal(Number(prijs[1]), uit.telling.alleenKeten, 'de prijs in de grens hoort bij een andere telling: meet hem opnieuw met mutanten');

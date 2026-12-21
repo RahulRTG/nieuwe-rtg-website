@@ -283,3 +283,24 @@ test('13. de twee ls-files van het stempel zijn stil, ls-files als opsomming nie
     }
   }
 });
+
+/* DE STILTE VAN gitOmgeving GELDT VOOR ELKE AANROEPER (naherstel 1,
+   tegenkeuring). Onder het spoor is de kopie van de omgeving die
+   stempel.gitOmgeving() maakt stil, niet alleen voor het stempel: wie een
+   waarde uit die kopie ZELF zou lezen, las een variabele die het spoor niet
+   ziet. Dat is alleen eerlijk zolang elke aanroeper de kopie direct als `env:`
+   aan een subproces geeft (git; een ander subproces staat al in
+   `onwaarneembaar`). Een aanroep in een andere vorm laat dit zakken. */
+test('14. elke aanroep van gitOmgeving geeft de kopie direct als env aan een subproces', () => {
+  const wortel = path.join(__dirname, '..');
+  const bestanden = execFileSync('git', ['ls-files', '-z', '--', 'scripts'], { cwd: wortel, encoding: 'utf8' }).split('\0').filter((b) => b.endsWith('.js'));
+  const vormen = [];
+  for (const b of bestanden) {
+    const tekst = fs.readFileSync(path.join(wortel, b), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const m of tekst.matchAll(/[^\n]{0,60}gitOmgeving\(\)[^\n]{0,4}/g)) vormen.push([b, m[0].trim()]);
+  }
+  assert.ok(vormen.length >= 5, 'de aanroepen zijn er: ' + vormen.length);
+  const verkeerd = vormen.filter(([b, v]) => !(b === 'scripts/lib/stempel.js' && /^function gitOmgeving\(\)/.test(v)) &&
+    !/\benv: (?:require\('\.{1,2}\/(?:lib\/)?stempel'\)\.)?gitOmgeving\(\)(?:\s*[,}]|\s*\)|$)/.test(v));
+  assert.deepStrictEqual(verkeerd, []);
+});

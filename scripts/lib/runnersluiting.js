@@ -34,11 +34,20 @@
    reden; test/runnersluiting.test.js speelt beide na. Wat daar niet staat, is
    open: een nieuwe lezing valt nooit stil weg.
 
-   WAT DIT NIET DOET. Een script dat een toets als kind start (spawn met
-   `node scripts/x.js`), volgt de sluiting niet: dat is geen require. Een
-   naam die via een variabele wordt gelezen (`process.env[naam]`), ziet de
-   meting niet. Een require in commentaar telt wel mee: dat maakt de sluiting
-   groter en nooit kleiner.
+   EN WAT EEN STARTER ALS KIND START (herstelronde 7). Een kind (spawn met
+   `node --test x` of `node scripts/x.js`) is geen require. scripts/sabotage.js
+   start zijn wachters zo, en hun sluiting leest scripts/plan.js
+   (GITHUB_ACTIONS, GITHUB_RUN_ID), terwijl de rij van sabotage hier zonder
+   lezing stond. KINDEREN zegt per starter waar hij zijn kinderen vandaan
+   haalt, uit dezelfde bron als de starter zelf, en de sluiting volgt ze. Een
+   starter start alleen als hij zelf draait: de rij of een starter start hem.
+   Wie hem met require laadt (scripts/ci-keten.js leest STAPPEN), start niets.
+
+   WAT DIT NIET DOET. Een kind van een starter die niet in LOPERS of
+   KINDEREN staat, volgt de sluiting niet; scripts/bewijsladder.js zegt dat in
+   zijn grens. Een naam die via een variabele wordt gelezen
+   (`process.env[naam]`), ziet de meting niet. Een require in commentaar telt
+   wel mee: dat maakt de sluiting groter en nooit kleiner.
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -178,6 +187,52 @@ function geladenDoor(wortel, loper, tekst) {
   return alle.filter(n => wil.has(n)).map(n => 'test/' + n);
 }
 
+/* DE KINDEREN, per starter, uit dezelfde bron als de starter ze kiest:
+     scripts/sabotage.js       de wachters van het wetboek (WETTEN.json): een
+                               toets of e2e met `node --test`, `check` is
+                               scripts/check.js, `script` de scripts in zijn
+                               opdracht (sabotage.js, draai);
+     scripts/registerklopt.js  de toetsbestanden die vind() kiest;
+     scripts/pr-ready.js       de scripts van STAPPEN in
+                               scripts/lib/pr-voorbereiding.js (--voorbereiding).
+   pr-ready start daarnaast een keuze uit de toetsen (het plan van de
+   geraakte toetsen); die hangt van de wijziging af en volgt de sluiting niet.
+   test/runnersluiting.test.js leest na dat ze zo kiezen. Een bron die niet te
+   lezen is, laat de meting zakken: onbekend is niet leeg. */
+const PAD = /(?:^|[\s'"=])(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g;
+const KINDEREN = Object.freeze({
+  'scripts/sabotage.js': wortel => {
+    const Wb = require('./wetboek');
+    let boek;
+    try { boek = JSON.parse(fs.readFileSync(path.join(wortel, 'WETTEN.json'), 'utf8')); } catch (e) {
+      throw new Error('de kinderen van scripts/sabotage.js zijn niet te lezen (WETTEN.json): ' + e.message);
+    }
+    const uit = new Set();
+    for (const wet of boek.wetten || []) for (const x of (wet.sabotage && wet.sabotage.wachters) || []) {
+      const w = Wb.ontleedWachter(x);
+      if (!w) continue;
+      if (w.soort === 'check') uit.add('scripts/check.js');
+      else if (w.soort === 'script') for (const m of w.doel.matchAll(PAD)) uit.add(m[1]);
+      else uit.add(w.doel.replace(/^(?:\.\/)+/, ''));
+    }
+    return [...uit].sort();
+  },
+  'scripts/registerklopt.js': wortel => require('../registerklopt').vind(path.join(wortel, 'test')).map(n => 'test/' + n),
+  'scripts/pr-ready.js': () => require('./pr-voorbereiding').STAPPEN.map(s => s.script)
+});
+/* De sluiting van wat de rij start: het begin, en de kinderen van elke starter
+   die daarin staat of die een starter start, tot er niets bijkomt. */
+function metKinderen(wortel, begin) {
+  const alle = new Set(begin);
+  const rij = [...begin];
+  while (rij.length) {
+    const p = rij.pop();
+    if (!KINDEREN[p]) continue;
+    for (const k of KINDEREN[p](wortel)) if (!alle.has(k)) { alle.add(k); rij.push(k); }
+  }
+  return sluiting(wortel, [...alle]);
+}
+
 /* De teksten die de rij uitvoert: de opdracht, wat npm ervan maakt (met de
    haken), en een `npm run x` of `npm test` die als argument van een omhulsel
    staat. */
@@ -200,7 +255,7 @@ function beginVan(gat, wortel) {
   const uit = new Set();
   const teksten = tekstenVan(gat);
   for (const t of teksten)
-    for (const m of t.matchAll(/(?:^|[\s'"=])(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g))
+    for (const m of t.matchAll(PAD))
       uit.add(gat.basis ? path.posix.join(gat.basis, m[1]) : m[1]);
   for (const loper of Object.keys(LOPERS)) {
     if (!uit.has(loper)) continue;
@@ -248,7 +303,7 @@ function vanGat(gat, pakketten, opties) {
   let lezingen = uitkomsten.get(sleutel);
   if (!lezingen) {
     lezingen = [];
-    for (const p of [...sluiting(wortel, begin)].sort())
+    for (const p of [...metKinderen(wortel, begin)].sort())
       for (const naam of infoVan(wortel, p).namen) lezingen.push({ bestand: p, naam });
     uitkomsten.set(sleutel, lezingen);
   }
@@ -270,4 +325,4 @@ function tekst(lezingen) {
   return [...per].map(([b, namen]) => b + ' (' + namen.join(', ') + ')').join(', ');
 }
 
-module.exports = { code, sluiting, geladenDoor, beginVan, vanGat, aptPakketten, tekst, LOPERS, UITZONDERING };
+module.exports = { code, sluiting, metKinderen, geladenDoor, beginVan, vanGat, aptPakketten, tekst, LOPERS, KINDEREN, UITZONDERING };

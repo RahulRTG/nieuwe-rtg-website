@@ -1724,8 +1724,12 @@ test('de bewijsladder: de lange kwalificatie laat het herstel lokaal tellen, en 
   assert.equal(m(uit, 'npm run afbouw:software').lokaal, false, 'de route speelt de afbouw in een andere vorm: keten');
   assert.ok(!ladder.kwalificatieRoute(LAGEN).doelen.has('npm run afbouw:software'));
   assert.ok(!niet(uit, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel));
+  /* De regel van de korte route, uit de workflow zelf: het padfilter erboven groeit. */
+  const kortRegel = fs.readFileSync(path.join(WORTEL, '.github/workflows/kwalificatie-lokaal.yml'), 'utf8').split('\n')
+    .findIndex(r => r.trim() === '- run: node scripts/kwalificatie.js --lokaal') + 1;
+  assert.ok(kortRegel > 0, 'de korte route staat in kwalificatie-lokaal.yml');
   assert.deepEqual(m(uit, 'scripts/kwalificatie.js').lokaalNiet.map(x => [x.rij, x.soortReden]),
-    [['kwalificatie-lokaal.yml:81', 'andere-vorm'], ['release-image.yml:163', 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting']],
+    [['kwalificatie-lokaal.yml:' + kortRegel, 'andere-vorm'], ['release-image.yml:163', 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting']],
     'de korte route van kwalificatie-lokaal.yml (een andere vorm), de publicatie, en de afbouw die de route anders speelt');
   const kort = ladder.meet({ lagen: kortRoute(LAGEN) });
   assert.equal(m(kort, 'npm run afbouw:software').lokaal, false, 'zonder --afbouw is de afbouw van de keten');

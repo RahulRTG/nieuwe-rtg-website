@@ -82,6 +82,32 @@ test('een pad met ./ ervoor is hetzelfde doel, dezelfde runnerwaarde en dezelfde
   }
 });
 
+/* WAT EEN SCRIPT ALS KIND START (herstelronde 7). scripts/sabotage.js start
+   zijn wachters met `node --test` en geeft de omgeving door; dat is geen
+   require, en de sluiting volgde het niet. De sluiting van die wachters leest
+   scripts/plan.js (GITHUB_ACTIONS, GITHUB_RUN_ID), en toch stond de rij van
+   sabotage (ronde.yml:714) alleen met zijn checkout in lokaalNiet. KINDEREN
+   zegt per starter waar hij zijn kinderen vandaan haalt, uit dezelfde bron als
+   de starter zelf (het wetboek, vind(), STAPPEN), en de sluiting volgt ze. */
+test('de sluiting volgt de kinderen van een starter, uit dezelfde bron als de starter', () => {
+  const wetboek = require('../scripts/lib/wetboek');
+  const wachters = wetboek.lees().boek.wetten.flatMap(w => (w.sabotage && w.sabotage.wachters) || []).map(wetboek.ontleedWachter);
+  const kinderen = RS.KINDEREN['scripts/sabotage.js'](WORTEL);
+  for (const w of wachters.filter(x => x.soort === 'test' || x.soort === 'e2e')) assert.ok(kinderen.includes(w.doel), w.doel);
+  if (wachters.some(x => x.soort === 'check')) assert.ok(kinderen.includes('scripts/check.js'));
+  assert.deepEqual(RS.KINDEREN['scripts/registerklopt.js'](WORTEL), require('../scripts/registerklopt').vind().map(n => 'test/' + n));
+  assert.deepEqual(RS.KINDEREN['scripts/pr-ready.js'](WORTEL), require('../scripts/lib/pr-voorbereiding').STAPPEN.map(s => s.script));
+  /* Wie een starter alleen met require laadt, start niets. */
+  const keten = W.poorten().find(g => g.werkstroom === 'ci.yml' && g.opdracht === 'npm run ci-keten');
+  assert.ok(RS.sluiting(WORTEL, RS.beginVan(keten, WORTEL)).has('scripts/lib/pr-voorbereiding.js'), 'de opzet: ci-keten laadt de lijst');
+  assert.deepEqual([...RS.metKinderen(WORTEL, RS.beginVan(keten, WORTEL))].sort(), [...RS.sluiting(WORTEL, RS.beginVan(keten, WORTEL))].sort());
+
+  const sab = W.poorten().find(g => g.werkstroom === 'ronde.yml' && g.opdracht === 'node scripts/sabotage.js');
+  assert.ok(sab.runnerSluiting.some(l => l.bestand === 'scripts/plan.js' && l.naam === 'GITHUB_ACTIONS'), JSON.stringify(sab.runnerSluiting));
+  const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/sabotage.js');
+  assert.ok((m.lokaalNiet || []).some(r => r.rij === 'ronde.yml:' + sab.regel && r.soortReden === 'runnersluiting'), JSON.stringify(m.lokaalNiet));
+});
+
 test('de lopers kiezen hun bestanden zoals LOPERS zegt', () => {
   const lees = (p) => fs.readFileSync(path.join(WORTEL, p), 'utf8');
   for (const [loper, l] of Object.entries(RS.LOPERS)) {

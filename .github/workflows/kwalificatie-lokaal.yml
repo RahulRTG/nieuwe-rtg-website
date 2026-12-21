@@ -39,6 +39,8 @@ on:
       - scripts/build.js
       - scripts/bundel.js
       - scripts/afbouw-slot.js
+      - scripts/registerklopt.js
+      - scripts/gezakte-toetsen.js
       - scripts/websitewaarheid.js
       - scripts/workspace-worlds.js
       - scripts/world-widgets.js

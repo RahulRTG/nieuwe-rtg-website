@@ -100,6 +100,11 @@ test('de sluiting volgt de kinderen van een starter, uit dezelfde bron als de st
   if (wachters.some(x => x.soort === 'check')) assert.ok(kinderen.includes('scripts/check.js'));
   assert.deepEqual(RS.KINDEREN['scripts/registerklopt.js'](WORTEL), require('../scripts/registerklopt').vind().map(n => 'test/' + n));
   assert.deepEqual(RS.KINDEREN['scripts/pr-ready.js'](WORTEL), require('../scripts/lib/pr-voorbereiding').STAPPEN.map(s => s.script));
+  assert.deepEqual(RS.KINDEREN['scripts/pgtoetsen.js'](WORTEL), require('../scripts/lib/pg-toetslijst').TOETSEN);
+  /* dekking.js start de hele suite alleen zonder --lees (draaiSuite). */
+  const dekking = W.poorten().filter(g => g.doel === 'scripts/dekking.js');
+  assert.ok(dekking.length > 0);
+  for (const g of dekking) assert.match(g.opdracht, /--lees\s/, g.werkstroom + ':' + g.regel + ' start de suite van dekking.js; zet hem in KINDEREN');
   /* Wie een starter alleen met require laadt, start niets. */
   const keten = W.poorten().find(g => g.werkstroom === 'ci.yml' && g.opdracht === 'npm run ci-keten');
   assert.ok(RS.sluiting(WORTEL, RS.beginVan(keten, WORTEL)).has('scripts/lib/pr-voorbereiding.js'), 'de opzet: ci-keten laadt de lijst');

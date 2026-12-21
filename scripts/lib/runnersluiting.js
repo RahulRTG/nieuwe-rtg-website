@@ -194,9 +194,13 @@ function geladenDoor(wortel, loper, tekst) {
                                opdracht (sabotage.js, draai);
      scripts/registerklopt.js  de toetsbestanden die vind() kiest;
      scripts/pr-ready.js       de scripts van STAPPEN in
-                               scripts/lib/pr-voorbereiding.js (--voorbereiding).
+                               scripts/lib/pr-voorbereiding.js (--voorbereiding);
+     scripts/pgtoetsen.js      de toetsbestanden van TOETSEN in
+                               scripts/lib/pg-toetslijst.js.
    pr-ready start daarnaast een keuze uit de toetsen (het plan van de
    geraakte toetsen); die hangt van de wijziging af en volgt de sluiting niet.
+   scripts/dekking.js start de hele suite alleen zonder --lees, en elke rij
+   in de werkstromen geeft --lees mee; de toets zakt als dat verandert.
    test/runnersluiting.test.js leest na dat ze zo kiezen. Een bron die niet te
    lezen is, laat de meting zakken: onbekend is niet leeg. */
 const PAD = /(?:^|[\s'"=])(?:\.\/)*((?:scripts|server|test)\/[^\s'"]+\.c?js)\b/g;
@@ -218,7 +222,8 @@ const KINDEREN = Object.freeze({
     return [...uit].sort();
   },
   'scripts/registerklopt.js': wortel => require('../registerklopt').vind(path.join(wortel, 'test')).map(n => 'test/' + n),
-  'scripts/pr-ready.js': () => require('./pr-voorbereiding').STAPPEN.map(s => s.script)
+  'scripts/pr-ready.js': () => require('./pr-voorbereiding').STAPPEN.map(s => s.script),
+  'scripts/pgtoetsen.js': () => require('./pg-toetslijst').TOETSEN.slice()
 });
 /* De sluiting van wat de rij start: het begin, en de kinderen van elke starter
    die daarin staat of die een starter start, tot er niets bijkomt. */

@@ -624,6 +624,24 @@ test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbi
   }
 });
 
+/* DE CENSUS ZONDER ZIJN PRODUCENT (herstelronde 7). ronde.yml:705 (`npm run
+   samenhang`) leest DEKKING-LCOV.info, en dat maakt een shellstap eerder in
+   zijn job uit de lcov van de hele suite. Hier heette de rij gedekt: de
+   Slotsuite draait samenhang bij de poorten, voor elke toets en zonder dat
+   bestand, en dan meldt de census de servermodules NIET GEMETEN. Dat is een
+   controle minder, en dus een andere handeling. Zonder andere rij die hier
+   draait, is het doel keten, met de rij in andereVorm. */
+test('samenhang leest een bestand dat zijn job in de keten eerst maakt, en is daarom keten', () => {
+  const uit = meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/samenhang.js');
+  assert.ok(m, 'samenhang staat op de ladder');
+  assert.equal(m.lokaal, false);
+  const rij = (m.andereVorm || []).find(x => x.rij === 'ronde.yml:705');
+  assert.ok(rij, JSON.stringify(m));
+  assert.equal(rij.soortReden, 'producent');
+  assert.match(rij.waarom, /DEKKING-LCOV\.info/);
+});
+
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven
    nul staat, zijn lokaal en keten twee kwaliteitswerelden -- en dat hoort
    zichtbaar te zijn in plaats van weggerekend. */

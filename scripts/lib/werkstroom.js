@@ -960,6 +960,34 @@ function actiepadGebruikt(gat, pad) {
   return [gat.opdracht, gat.opgelost, ...Object.values(gat.env)].some(v => typeof v === 'string' && grens.test(v));
 }
 
+/* WAT EEN SHELLOPDRACHT ALS BESTAND SCHRIJFT (herstelronde 7): het doel van
+   een omleiding (`>`, `>>`, ook `2>`) en van `tee`, als het een letterlijk pad
+   is. Een variabele ($GITHUB_OUTPUT, "$bestand"), /dev/ en `>&1` zijn geen
+   bestand van de checkout. Een ruimere vorm (een script dat zelf schrijft, een
+   action met een eigen uitvoer) ziet dit niet; een register heeft daarvoor
+   zijn eigen tabel (scripts/ci-lokaal.js, schrijvers). */
+function shellUitvoerVan(opdracht) {
+  const uit = [];
+  const tekst = String(opdracht || '');
+  for (const m of tekst.matchAll(/(?:^|[\s;|&(])\d*>>?\s*(?![&>])(["']?)([^\s"'<>|&;()]+)\1/g)) uit.push(m[2]);
+  for (const m of tekst.matchAll(/(?:^|[\s;|&(])tee\s+(?:-a\s+)?(["']?)([^\s"'<>|&;()-][^\s"'<>|&;()]*)\1/g)) uit.push(m[2]);
+  return uit.filter(p => !/^\$|^\/dev\//.test(p)).map(p => path.posix.normalize(p).replace(/^(?:\.\/)+/, ''));
+}
+/* Leest deze rij dat bestand: zijn opdracht gebruikt het pad, of de bron van
+   zijn doel noemt het als letterlijke tekst (dezelfde regel als
+   scripts/ci-lokaal.js, leestRegister). */
+const doelBronnen = new Map();
+function leestBestand(gat, pad) {
+  if (actiepadGebruikt(gat, pad)) return true;
+  if (!gat.doel || !/^[^\s]+\.js$/.test(gat.doel)) return false;
+  if (!doelBronnen.has(gat.doel)) {
+    let bron = '';
+    try { bron = fs.readFileSync(path.join(WORTEL, gat.doel), 'utf8'); } catch (e) { /* geen bron: dan leest hij niets */ }
+    doelBronnen.set(gat.doel, bron);
+  }
+  return new RegExp("['\"`](?:\\./)?" + pad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"`]").test(doelBronnen.get(gat.doel));
+}
+
 function poortenVanDoc(ws) {
   const scripts = pakketScripts();
   const uit = [];
@@ -976,6 +1004,12 @@ function poortenVanDoc(ws) {
        gebruikt; een willekeurige action maakt latere, onafhankelijke poorten
        dus niet onnodig onbereikbaar. */
     const actieUitvoer = new Set();
+    /* En een shellstap die een bestand schrijft (herstelronde 7): `cat ... >
+       DEKKING-LCOV.info` in ronde.yml, en een latere stap van de job leest dat
+       bestand. Hier draait zo'n stap nooit (scripts/ci-lokaal.js draait alleen
+       poorten, de Slotsuite haar eigen stappen), dus leest de lezer de
+       checkout of een oude versie. Zie shellUitvoerVan. */
+    const shellUitvoer = [];
     const browser = browsersVan(stappen);
     /* Wat de job met apt neerzet VOOR deze stap: een pakket dat pas daarna komt,
        heeft de stap niet (scripts/lib/runnersluiting.js). */
@@ -1022,6 +1056,7 @@ function poortenVanDoc(ws) {
         gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
+        gat.producent = gat.soort === 'toets' ? shellUitvoer.find(u => leestBestand(gat, u.pad)) || null : null;
         const envWaarden = Object.values(gat.env);
         const onopgelosteOmgeving = Object.entries(gat.env)
           .some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
@@ -1036,6 +1071,7 @@ function poortenVanDoc(ws) {
         gat.matrixElders = gat.matrix ? matrixElders(job, stap) : [];
         gat.jobBrowser = browser.size > 0;
         uit.push(gat);
+        for (const pad of shellUitvoerVan(opdracht)) shellUitvoer.push({ pad: path.posix.join(plaats.pad || '', pad), regel: gat.regel });
       }
     }
   }
@@ -1100,6 +1136,14 @@ function oordeel(gat) {
       ', een waarde die de runner in elke stap zet; ' + [...new Set(b.map(x => x.waarom))].join('; ') + ', en de job zet ' +
       [...new Set(b.map(x => x.pakket))].join(', ') + ' niet neer. Hier is het een ANDERE handeling' };
   }
+  /* EEN BESTAND VAN EEN EERDERE SHELLSTAP (herstelronde 7, poortenVanDoc):
+     `npm run samenhang` in ronde.yml leest DEKKING-LCOV.info, dat de job vlak
+     ervoor samenstelt. Hier draait die stap niet, en leest de rij de checkout
+     of een oude versie (DEKKING-LCOV.info staat in .gitignore). Als laatste,
+     zodat een rij met een eerdere reden die reden houdt. */
+  if (gat.producent)
+    return { lokaal: false, soortReden: 'producent', reden: 'de opdracht leest ' + gat.producent.pad + ', dat een eerdere stap van zijn job ' +
+      '(regel ' + gat.producent.regel + ') in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie' };
   return { lokaal: true, soortReden: null, reden: null };
 }
 

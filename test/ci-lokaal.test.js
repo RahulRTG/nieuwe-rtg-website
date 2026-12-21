@@ -35,6 +35,38 @@ test('artifact dependency starts after download and never leaks into another job
   assert.equal(W.oordeel(gates[2]).lokaal, true);
 });
 
+/* EEN BESTAND DAT EEN EERDERE STAP VAN ZIJN JOB MAAKT (herstelronde 7). In
+   ronde.yml stelt een shellstap DEKKING-LCOV.info samen uit de lcov van de
+   hele suite, en een paar stappen later leest `npm run samenhang` dat bestand.
+   Hier draait die shellstap nooit: de lokale keten draait alleen poorten, en de
+   Slotsuite draait samenhang bij de poorten, voor elke toets. De census meldde
+   hier dan NIET GEMETEN over de servermodules, waar de keten ze meet tegen
+   onbewaakt=0: een controle minder, en een oude DEKKING-LCOV.info (die in
+   .gitignore staat) liet hem de dekking van een andere commit lezen. Wat een
+   doel leest, is wat zijn eigen bron letterlijk noemt, net als bij een
+   register (ci-lokaal.js, leestRegister). */
+test('een rij die een bestand leest dat een eerdere shellstap van zijn job maakt, draait hier niet', () => {
+  const gates = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  census:', '    steps:',
+    '      - run: node scripts/samenhang.js',
+    '      - run: |',
+    '          cat delen/*.info > ./DEKKING-LCOV.info',
+    '          echo "klaar" >> "$GITHUB_STEP_SUMMARY"',
+    '      - run: node scripts/samenhang.js --json',
+    '      - run: node scripts/check.js 2>&1',
+    '  ander:', '    steps:', '      - run: node scripts/samenhang.js'
+  ].join('\n')).filter(g => g.soort === 'toets');
+  assert.deepEqual(gates.map(g => g.regel), [6, 10, 11, 14]);
+  assert.equal(W.oordeel(gates[0]).lokaal, true, 'voor de shellstap leest hij wat de checkout heeft');
+  const o = W.oordeel(gates[1]);
+  assert.equal(o.lokaal, false);
+  assert.equal(o.soortReden, 'producent');
+  assert.match(o.reden, /DEKKING-LCOV\.info/);
+  assert.match(o.reden, /regel 7/);
+  assert.equal(W.oordeel(gates[2]).lokaal, true, 'wat check.js niet leest, telt niet, en een omleiding naar een variabele of &1 is geen bestand');
+  assert.equal(W.oordeel(gates[3]).lokaal, true, 'een andere job heeft zijn eigen checkout');
+});
+
 test('onopgeloste stapcontext draait lokaal niet met een verzonnen lege waarde', () => {
   const gates = W.poortenVan('fixture.yml', [
     'on:', '  workflow_dispatch:', 'jobs:', '  bewijs:', '    steps:',

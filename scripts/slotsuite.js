@@ -129,13 +129,19 @@ const padVan = s => String((s.with || {}).path || '').replace(/\/+$/, '');
    met al zijn benen samen. Een been zonder zo'n lezing draagt het veld niet. */
 const gelijkAan = g => ({ keten: Object.assign({ werkstroom: g.werkstroom, regel: g.regel, doel: g.doel },
   (g.runnerSluiting || []).length ? { sluiting: g.runnerSluiting } : {}) });
-function oordeelUitKeten(W, poorten, jobs, doel, weiger) {
+/* `speelt`: het bestand dat de laag zelf samenstelt, zoals de shellstap van de
+   keten (samenvoegingTussen hieronder houdt die stap tegen het licht). Leest
+   het oordeel dat bestand, dan is die producent hier ook aanwezig
+   (scripts/lib/werkstroom.js, `producent`, herstelronde 7); een ander bestand
+   van een shellstap niet. */
+function oordeelUitKeten(W, poorten, jobs, doel, weiger, speelt) {
   const oordelen = poorten.filter(g => g.doel === doel);
   if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
   const oordeel = oordelen[0];
   const keten = W.oordeel(oordeel);
   if (keten.soortReden !== 'artefact') weiger('het oordeel draait in de keten niet op een artefact uit een andere job: ' + (keten.reden || 'het haalt er voor zijn stap geen op'));
-  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false }));
+  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false },
+    oordeel.producent && speelt && oordeel.producent.pad === speelt ? { producent: null } : {}));
   if (!zonder.lokaal) weiger('het oordeel vraagt meer dan de metingen: ' + zonder.reden);
   const wacht = [].concat(jobs[oordeel.job].needs || []);
   if (wacht.length !== 1) weiger('het oordeel wacht niet op precies een job');
@@ -375,7 +381,7 @@ function schermenVanKeten(tekst, ronde) {
   const doc = W.ontleed(tekst);
   const jobs = doc.jobs || {};
   const poorten = W.poortenVan('ci.yml', tekst);
-  const { oordeel, wacht } = oordeelUitKeten(W, poorten, jobs, 'scripts/schermen.js', weiger);
+  const { oordeel, wacht } = oordeelUitKeten(W, poorten, jobs, 'scripts/schermen.js', weiger, JOURNAAL);
   if (oordeel.opdracht !== 'node ' + oordeel.doel) weiger('het oordeel is niet de kale meter op het samengevoegde journaal: ' + oordeel.opdracht);
   const gaten = poorten.filter(g => g.job === wacht && g.doel === 'scripts/e2e.js');
   if (gaten.length !== 1) weiger('de job ' + wacht + ' draait de schermtoetsen niet in precies een stap');
@@ -479,7 +485,7 @@ function toetsenVanKeten(tekst, ronde) {
   const J = meters[0].g.job;
   if (meters.some(m => m.g.job !== J)) weiger('de meters staan niet in dezelfde job');
   const wacht = [].concat(jobs[J].needs || []);
-  const schermJob = oordeelUitKeten(W, poorten, jobs, 'scripts/schermen.js', weiger).oordeel.job;
+  const schermJob = oordeelUitKeten(W, poorten, jobs, 'scripts/schermen.js', weiger, JOURNAAL).oordeel.job;
   const uploads = Object.entries(jobs).flatMap(([job, j]) => acties(j, 'upload-artifact').map(s => ({ job, s, naam: String((s.with || {}).name || 'artifact') })));
   const bronnen = new Map();
   for (const p of new Set(meters.flatMap(m => m.lees))) {
@@ -957,7 +963,13 @@ const LAGEN = [
        goedkoop en hij stelt een andere vraag dan alle stappen hieronder: niet
        "zakt er iets" maar "kijkt er iemand". Een soort ding zonder handhaver is
        precies het gat dat de rest van deze suite per definitie niet ziet -- zij
-       draait immers alleen de handhavers die er WEL zijn. */
+       draait immers alleen de handhavers die er WEL zijn.
+       Het is niet de vorm van de keten (herstelronde 7): ronde.yml draait hem
+       na de hele suite, op een DEKKING-LCOV.info die een shellstap van die job
+       samenstelt. Hier is dat bestand er niet (of het is een oud, want het staat
+       in .gitignore), en meldt de census de servermodules NIET GEMETEN. De
+       bewijsladder telt samenhang daarom als keten (andereVorm, soort
+       producent). */
     ['samenhang', [NODE, ['scripts/samenhang.js']]]
   ] },
   /* DE RELEASEKWALIFICATIE: de job `image` van

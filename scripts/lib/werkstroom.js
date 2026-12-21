@@ -1154,11 +1154,17 @@ function poortenVanDoc(ws) {
          letterlijk pad onder de werkruimte. Ook een gevolgd bestand: de stap
          krijgt het pad om erin te schrijven, en routejournaal.log staat in de
          commit (een journaal van september) terwijl de suite het eerst
-         weggooit (scripts/test-runner.js); hier leest de lezer dan dat oude. */
+         weggooit (scripts/test-runner.js); hier leest de lezer dan dat oude.
+         En een letterlijk relatief pad dat op een pad lijkt (een / of een
+         extensie; productie, 1 of 0.0.0.0 niet), vanaf de werkmap van de stap:
+         RTG_ROUTELOG: routejournaal.log schrijft hetzelfde bestand (naherstel
+         2, tegenkeuring). */
       for (const v of Object.values(stap.env && typeof stap.env === 'object' ? stap.env : {})) {
-        const m = typeof v === 'string' && /^\$\{\{\s*github\.workspace\s*\}\}\/([\w.\/-]+)$/.exec(v.trim());
-        const pad = m && path.posix.normalize(m[1]).replace(/^(?:\.\/)+/, '');
-        if (pad && !pad.startsWith('..')) shellUitvoer.push({ pad, regel: stap.__regel || 0, hoe: 'omgeving' });
+        const t = typeof v === 'string' ? v.trim() : '';
+        const m = /^\$\{\{\s*github\.workspace\s*\}\}\/([\w.\/-]+)$/.exec(t);
+        const rel = !m && /^[\w.\/-]+$/.test(t) && !t.startsWith('/') && (t.includes('/') || /\.[A-Za-z]\w*$/.test(t)) ? vanafWortel(plaats.pad, t) : null;
+        const pad = (m || rel) && path.posix.normalize(m ? m[1] : rel).replace(/^(?:\.\/)+/, '');
+        if (pad && pad !== '.' && !pad.startsWith('..')) shellUitvoer.push({ pad, regel: stap.__regel || 0, hoe: 'omgeving' });
       }
     }
   }

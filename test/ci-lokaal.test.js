@@ -3154,6 +3154,37 @@ test('een pad in de werkruimte uit de omgeving van een stap is zijn product, en 
   assert.equal(M.metJournaal(M.STAPPEN, ''), M.STAPPEN);
 });
 
+/* EEN RELATIEF PAD UIT DE OMGEVING IS OOK EEN PRODUCT (naherstel 2,
+   tegenkeuring, code). Hierboven telde alleen ${{ github.workspace }}/pad. Met
+   RTG_ROUTELOG: journaal.log of ./journaal.log schrijft de stap hetzelfde
+   bestand (de schil draait in de werkruimte), en de lezer erna draaide hier en
+   telde lokaal, terwijl hij in de keten het journaal van die stap leest: open
+   falen, latent. Nu telt ook een letterlijk relatief pad zonder .. dat op een
+   pad lijkt (een / of een extensie), vanaf de werkmap van de stap. Een waarde
+   als productie, 1 of 0.0.0.0 is geen pad. */
+test('een relatief pad uit de omgeving van een stap is ook zijn product, vanaf zijn werkmap', () => {
+  const vorm = (waarde, extra) => fixtureMap({ 'journaal.yml': ['on:', '  push:', 'jobs:', '  j:', '    steps:',
+    '      - run: node scripts/ci-keten.js', '        env:', '          RTG_ROUTELOG: ' + waarde].concat(extra || [],
+    ['      - run: node scripts/check.js --lees=journaal.log', '      - run: node scripts/check.js --lees=sub/journaal.log',
+      '      - run: node scripts/check.js --lees=ander.log']) });
+  const plan = map => { try { return lokaal.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) }); }
+    finally { fs.rmSync(map, { recursive: true, force: true }); } };
+  const stand = (rijen, o) => { const r = rijen.find(x => x.gat.opdracht === o); return [r.stand, (r.oordeel && r.oordeel.soortReden) || null]; };
+  for (const waarde of ['journaal.log', './journaal.log', '${{ github.workspace }}/journaal.log']) {
+    const rijen = plan(vorm(waarde));
+    assert.deepEqual(stand(rijen, 'node scripts/check.js --lees=journaal.log'), ['niet-lokaal', 'producent'], waarde);
+    assert.deepEqual(stand(rijen, 'node scripts/check.js --lees=ander.log'), ['draait', null], waarde + ': een ander pad');
+  }
+  /* Vanaf de werkmap van de stap. */
+  const sub = plan(vorm('journaal.log', ['        working-directory: sub']));
+  assert.deepEqual(stand(sub, 'node scripts/check.js --lees=sub/journaal.log'), ['niet-lokaal', 'producent'], 'in de werkmap sub');
+  assert.deepEqual(stand(sub, 'node scripts/check.js --lees=journaal.log'), ['draait', null], 'niet in de wortel');
+  /* Wat geen pad is of buiten de werkruimte ligt, maakt niets. */
+  for (const waarde of ['productie', '1', '0.0.0.0', '../journaal.log', '/tmp/journaal.log'])
+    for (const o of ['node scripts/check.js --lees=journaal.log', 'node scripts/check.js --lees=sub/journaal.log', 'node scripts/check.js --lees=ander.log'])
+      assert.equal(stand(plan(vorm(waarde)), o)[0], 'draait', waarde + ': ' + o);
+});
+
 /* HET HOOFDPAD GEEFT --journaal DOOR (naherstel 2, tegenkeuring, code, MR2).
    De toets hierboven roept metJournaal zelf aan; dat de ronde het ook doet, zag
    geen toets. Liet het hoofdpad metJournaal weg, dan werd --journaal stil

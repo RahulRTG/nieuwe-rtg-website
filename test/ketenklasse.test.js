@@ -1207,3 +1207,60 @@ test('zonder rij in de keten, of in de Slotsuite in een andere vorm, bewijst een
     ['c', { klasse: null, waarom: 'het doel draait hier' }]
   ]);
 });
+
+/* ACHT DICHTE GRENDELS ZONDER FIXTURE IN HUN VORM (naherstel 2, tegenkeuring,
+   code). Haalde je er een weg (mutanten K4b, K6b, K6m, KM6, KM10, KI5, KI9 en
+   KO5), dan bleef alles groen en hield een doel een keten-eigen klasse: open
+   falen. Een deel van de toetsen gebruikte working-directory: elders, en dat
+   verlegt het doel naar elders/scripts/...; dan bereikt de fixture de grendel
+   niet. Met ${{ github.workspace }}/elders blijft het doel staan. Per grendel
+   hier de vorm die hem raakt, en eerst de opzet die zijn klasse houdt. */
+test('elke dichte grendel heeft een fixture in de vorm die hem raakt', () => {
+  const WERKMAP = '${{ github.workspace }}/elders';
+  /* K4b: een open apostrof in commentaar. opdrachtenUit voegt de regels samen; bash leest commentaar en voert tar uit. */
+  assert.equal(lezer(null, null, null, ['      - run: |', "          echo x # it's", '          tar -xf oud.tar']).klasse, null, 'K4b: een apostrof in commentaar');
+  /* K6b: een rij die niet terug te vinden is, na een toekenning aan de naam. De regel `# b"` hoort bij de string,
+     maar voorDeRij haalt hem als commentaar weg, en dan sluit de string pas na de rij (dicht falen). */
+  const sonde = (voor, env) => deelIn({ 'live-monitor.yml': kop.concat(job('sonde', null, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:', '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}'], env || []), null, LIVE_ALS)) })
+    .get('scripts/sonde.js').klasse;
+  assert.equal(sonde([]), 'productie', 'de opzet: de sonde');
+  assert.equal(sonde(['echo "a,', '# b"']), null, 'K6b: ook zonder toekenning, want de rij is niet terug te vinden');
+  assert.equal(sonde(['RTG_LIVE_URL=http://127.0.0.1:3000', 'echo "a,', '# b"']), null, 'K6b: de rij is niet terug te vinden');
+  /* KO5: een omgeving die een expressie is, op de werkstroom of op de job, naast het adres op de stap. */
+  const sondeOmg = (wsEnv, jobEnv) => deelIn({ 'live-monitor.yml': ['on:', '  push:'].concat(wsEnv ? ['env: ' + wsEnv] : [], ['jobs:', '  sonde:',
+    '    runs-on: ubuntu-latest', '    if: ' + LIVE_ALS], jobEnv ? ['    env: ' + jobEnv] : [], ['    steps:', '      - run: node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json',
+    '        env:', '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}']) }).get('scripts/sonde.js').klasse;
+  assert.equal(sondeOmg(), 'productie', 'de opzet: de sonde met de omgeving op de stap');
+  assert.equal(sondeOmg('${{ fromJSON(inputs.omgeving) }}'), null, 'KO5: een expressie als omgeving van de werkstroom');
+  assert.equal(sondeOmg(null, '${{ fromJSON(inputs.omgeving) }}'), null, 'KO5: een expressie als omgeving van de job');
+  /* K6m: de rij van de runner in een eigen werkmap, op de stap of in de standaard van de job. */
+  const FIND = 'gevonden=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--lees /\' | tr \'\\n\' \' \')';
+  const scherf = ['  scherf:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/upload-artifact@v4', '        with:', '          name: toetsduur-scherf-1', '          path: .toetsduur'];
+  const duur = (stapExtra, jobExtra) => deelIn({ 'ci.yml': kop.concat(scherf, ['  dekking:', '    runs-on: ubuntu-latest'], jobExtra || [], ['    steps:',
+    '      - uses: actions/download-artifact@v4', '        with:', '          pattern: toetsduur-*', '          path: duurmetingen', '      - run: |', '          set -o pipefail',
+    '          ' + FIND, '          test -n "$gevonden"', '          node scripts/toetsduur.js $gevonden --schrijf'], stapExtra || []) }).get('scripts/toetsduur.js').klasse;
+  assert.equal(duur(), 'runner', 'de opzet: de runner');
+  assert.equal(duur(['        working-directory: ' + WERKMAP]), null, 'K6m: een werkmap op de stap van de runner');
+  assert.equal(duur(null, ['    defaults:', '      run:', '        working-directory: ' + WERKMAP]), null, 'K6m: een werkmap in de standaard van de job');
+  /* KI5: de verify in een eigen werkmap. */
+  const doel = 'scripts/native-release.js';
+  const BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const mac = stappen => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stappen)) }).get(doel).klasse;
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY))), 'platform', 'de opzet: build en verify');
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY), ['        working-directory: ' + WERKMAP])), null, 'KI5: de verify in een eigen werkmap');
+  /* KM6 en KM10: tussen build en upload een eigen schil, of een kale tar of cp; KI9: een checkout of setup-node na de download. */
+  const haal = (actie, w) => ['      - uses: ' + actie, '        with:'].concat(Object.entries(w).map(([k, v]) => '          ' + k + ': ' + v));
+  const bouw = tussen => job('native', 'macos-15', stap(BOUW).concat(tussen || [], haal('actions/upload-artifact@v4', { name: 'native-candidate-${{ github.sha }}', path: '.release/native/' })));
+  const terug = na => job('rollback', 'macos-15', haal('actions/download-artifact@v4', { name: 'native-candidate-${{ inputs.candidate_commit }}',
+    path: '.release/rollback-input/candidate', 'run-id': '${{ inputs.candidate_run }}', 'github-token': '${{ github.token }}' })
+    .concat(na || [], stap('node ' + doel + ' verify .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA"')));
+  const twee = (tussen, na) => deelIn({ 'w.yml': kop.concat(bouw(tussen), terug(na)) }).get(doel).klasse;
+  assert.equal(twee(), 'platform', 'de opzet: een download van een andere run');
+  assert.equal(twee(stap('echo klaar')), 'platform', 'de opzet: een onschuldige stap tussen build en upload');
+  assert.equal(twee(stap('echo klaar').concat(['        shell: sh ./nep.sh {0}'])), null, 'KM6: een eigen schil tussen build en upload');
+  for (const kaal of ['tar -xf oud.tar', 'cp -r oud/. .']) assert.equal(twee(stap(kaal)), null, 'KM10: tussen build en upload ' + kaal);
+  assert.equal(twee(null, haal('actions/checkout@v4', { 'persist-credentials': 'false' })), null, 'KI9: een checkout na de download');
+  assert.equal(twee(null, haal('actions/setup-node@v4', { 'node-version-file': '.nvmrc' })), null, 'KI9: setup-node na de download');
+});

@@ -244,6 +244,36 @@ test('de producent: elke opdracht of stap die het pad in welke vorm ook noemt, k
   assert.equal(lezer('--uit=lijst.json --tls=ander.json', ['cat oud.json > ander.json']).klasse, null);
 });
 
+/* ZEVEN GRENDELS VAN DE ERFREGEL ZONDER TOETS (tegenkeuring D3 ronde 2,
+   mutanten E1a, E1b, E4, E7, E12, E14 en E19). Haalde je er een weg, dan bleef
+   alles groen, en erfde de lezer een klasse terwijl een opdracht zonder rij zijn
+   bestand hier kan maken: open falen, alleenKeten een lager. Per grendel een
+   fixture, met de echte code geen klasse. */
+test('de producent: de omgeving van werkstroom en job, een `uses`, de stap van de lezer en het pad in een map', () => {
+  const erft = yml => deelIn({ 'w.yml': yml }).get('scripts/triage.js').klasse;
+  const lees = pad => ['      - run: node scripts/triage.js --uit=' + (pad || 'lijst.json')];
+  const kopie = ['      - run: cp oud.json "$UIT"'];
+  assert.equal(erft(kop.concat(job('live', null, maker().concat(lees())))), 'vorige-run', 'de opzet: zonder iets ertussen erft hij');
+  /* E1a en E1b: de omgeving van de werkstroom of van de job noemt de naam. */
+  assert.equal(erft(['on:', '  push:', 'env:', '  UIT: lijst.json', 'jobs:'].concat(job('live', null, maker().concat(kopie, lees())))), null, 'werkstroom');
+  assert.equal(erft(kop.concat(job('live', null, maker().concat(kopie, lees()), { UIT: 'lijst.json' }))), null, 'job');
+  /* E4: een `uses` die de naam noemt. */
+  assert.equal(erft(kop.concat(job('live', null, maker().concat(['      - uses: ./.github/acties/lijst.json-maker'], lees())))), null, 'uses');
+  /* E7: de lezer slaat zichzelf alleen in zijn eigen stap over; in de stap van de producent schrijft hij zelf. */
+  assert.equal(erft(kop.concat(job('live', null, maker(['node scripts/triage.js --maak=lijst.json']).concat(lees())))), null, 'eigen rij elders');
+  /* E12: in de stap van de lezer zelf, voor hem. */
+  assert.equal(erft(kop.concat(job('live', null, maker().concat(['      - run: |', '          cat oud.json > lijst.json',
+    '          node scripts/triage.js --uit=lijst.json'])))), null, 'stap van de lezer');
+  /* E19: in die stap slaat hij alleen zijn eigen doel over, niet een rij van een ander doel dat hier kan. */
+  assert.equal(erft(kop.concat(job('live', null, maker().concat(['      - run: |', '          node scripts/outputproof.js "$CAND" --uit=lijst.json',
+    '          node scripts/triage.js --uit=lijst.json', '        env:', '          CAND: ${{ inputs.candidate }}'])))), null, 'ander doel in de stap van de lezer');
+  /* E14: het pad staat in een map, en een opdracht noemt alleen de naam (na cd, of in een werkmap). */
+  const inMap = ['      - run: |', '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=uit/lijst.json', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}'];
+  assert.equal(erft(kop.concat(job('live', null, inMap.concat(lees('uit/lijst.json'))))), 'vorige-run', 'de opzet: in een map erft hij ook');
+  assert.equal(erft(kop.concat(job('live', null, inMap.concat(['      - run: cd uit && cp ../oud.json lijst.json'], lees('uit/lijst.json'))))), null, 'cd');
+  assert.equal(erft(kop.concat(job('live', null, inMap.concat(['      - run: cp ../oud.json lijst.json', '        working-directory: uit'], lees('uit/lijst.json'))))), null, 'werkmap');
+});
+
 test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
   const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });

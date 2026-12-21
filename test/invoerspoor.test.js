@@ -262,18 +262,30 @@ test('12. directorysymlink die opnieuw wordt gericht kan geen vals actueel bewij
    (een kale lijst, of een pad erachter), leest wel buiten het spoor om: dan
    maakt een nieuw gevolgd bestand de meting verouderd, en dat ziet de versheid
    alleen als die aanroep blijft staan. */
-test('13. de twee ls-files van het stempel zijn stil, ls-files als opsomming niet', (t) => {
-  for (const [args, stil] of [[['-z', '--others', '--exclude-per-directory=.gitignore'], true], [['-v', '-z'], true],
-    [[], false], [['-z'], false], [['-z', '-v', 'd'], false], [['--others', 'd'], false], [['-z', '--', 'd'], false]]) {
+/* ALLEEN HET STEMPEL ZELF (naherstel 2, tegenkeuring, code). Hier was elke
+   ls-files in de twee vormen van het stempel stil, wie hem ook aanriep. Maar
+   ls-files -v -z somt elk gevolgd bestand op: een generator die zijn invoer zo
+   opsomt, stond niet in `onwaarneembaar`, en een nieuw gevolgd bestand maakte
+   zijn meting niet verouderd. Nu zijn ze alleen stil binnen stempel.boomStatus;
+   dezelfde vorm van de generator zelf is een opsomming, ook met een kopie van
+   de omgeving (die maakt het spoor even stil voor de omgeving, en dat mag de
+   aanroep niet stil maken). */
+test('13. de twee ls-files van het stempel zijn alleen in boomStatus stil, ls-files van de generator is een opsomming', (t) => {
+  const STEMPEL = path.join(__dirname, '..', 'scripts', 'lib', 'stempel.js');
+  const ls = (args, env) => "require('child_process').execFileSync('git', " + JSON.stringify(['ls-files'].concat(args)) + (env ? ', { env: { ...process.env } }' : '') + ');';
+  const boom = 'require(' + JSON.stringify(STEMPEL) + ').boomStatus();';
+  /* Na boomStatus is de generator weer zichtbaar: de teller telt terug. */
+  for (const [regel, stil] of [[boom, true], [boom + '\n' + ls(['-v', '-z']), false],
+    [ls(['-z', '--others', '--exclude-per-directory=.gitignore']), false], [ls(['-v', '-z']), false], [ls(['-z', '-v'], true), false],
+    [ls([]), false], [ls(['-z']), false], [ls(['-z', '-v', 'd']), false], [ls(['--others', 'd']), false], [ls(['-z', '--', 'd']), false]]) {
     const r = repo();
     t.after(() => fs.rmSync(r.d, { recursive: true, force: true }));
     const gen = fs.readFileSync(path.join(r.d, 'gen.js'), 'utf8');
-    fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const a =',
-      "require('child_process').execFileSync('git', " + JSON.stringify(['ls-files'].concat(args)) + ");\nconst a ="));
+    fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const a =', regel + '\nconst a ='));
     r.commit('ls-files');
     const s = r.draai();
     r.commit('meting');
-    const naam = 'git ls-files ' + args.join(' ');
+    const naam = regel;
     if (stil) {
       assert.deepStrictEqual(s.invoer.onwaarneembaar, [], naam + ' vraagt de stand van de boom, zoals git status');
       assert.strictEqual(r.versheid(s).stand, 'actueel', naam);

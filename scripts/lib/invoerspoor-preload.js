@@ -141,13 +141,18 @@ const GIT_METADATA = new Set(['rev-parse', 'status', 'cat-file']);
    de werkboom tegen de index, en het zegt iets over het stempel en niet over
    de meting. Elke andere ls-files (kaal, met een pad, of in een andere
    combinatie) somt bestanden op, en dat kan invoer van de generator zijn: die
-   blijft in `onwaarneembaar`. De vlaggen in willekeurige volgorde, zonder pad. */
+   blijft in `onwaarneembaar`. De vlaggen in willekeurige volgorde, zonder pad.
+   EN ALLEEN UIT HET STEMPEL ZELF (naherstel 2, tegenkeuring): ls-files -v -z
+   somt ook elk gevolgd bestand op, dus dezelfde vorm van de generator zelf is
+   een opsomming. boomStatus telt daarom `spoor.boomstand` op rond zijn aanroep.
+   Een eigen teller, niet `stil`: een kopie van de omgeving maakt het spoor tot
+   de volgende tik stil, en een ls-files daarna is geen stempel. */
 const BOOMSTAND = [['--exclude-per-directory=.gitignore', '--others', '-z'], ['-v', '-z']].map((v) => v.join(' '));
 function isMetadata(bestand, args) {
   const lijst = Array.isArray(args) ? args.map(String) : [];
   if (path.basename(String(bestand || '')) !== 'git') return false;
   const sub = lijst.find((x) => !x.startsWith('-')) || '';
-  if (sub === 'ls-files') return BOOMSTAND.includes(lijst.filter((x) => x !== sub).sort().join(' '));
+  if (sub === 'ls-files') return spoor.boomstand > 0 && BOOMSTAND.includes(lijst.filter((x) => x !== sub).sort().join(' '));
   return GIT_METADATA.has(sub);
 }
 function noteerSub(bestand, args) {

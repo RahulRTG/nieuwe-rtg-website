@@ -186,11 +186,14 @@ function gitOmgeving() {
 function boomStatus(wortel) {
   let uit, los, vlag;
   const opties = { cwd: wortel || WORTEL, encoding: 'utf8', env: gitOmgeving(), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 };
+  /* Alleen hier zijn de twee ls-files stil onder het invoerspoor (invoerspoor-preload.js, BOOMSTAND). */
+  const spoor = global.__rtgInvoerspoor;
+  if (spoor) spoor.boomstand = (spoor.boomstand || 0) + 1;
   try {
     uit = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=no', '--ignore-submodules=none'], opties);
     los = execFileSync('git', ['ls-files', '-z', '--others', '--exclude-per-directory=.gitignore'], opties);
     vlag = execFileSync('git', ['ls-files', '-z', '-v'], opties);
-  } catch (e) { return null; }
+  } catch (e) { return null; } finally { if (spoor) spoor.boomstand -= 1; }
   const delen = uit.split('\0');
   const regels = [];
   for (let i = 0; i < delen.length; i++) {

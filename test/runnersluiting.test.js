@@ -207,6 +207,13 @@ test('de echte boom: de bekende letterlijke kinderen, en de stappen van de meetr
     assert.ok(fs.existsSync(path.join(WORTEL, kind)), kind);
     if (!s.cmd) assert.ok(bron.includes("draai(['" + kind + "'"), s.id + ' start de ronde zelf, en anders dan KINDEREN denkt');
   }
+  /* En elk script dat de ronde zelf met een letterlijk pad start (draai is een
+     omhulsel, geen spawn): na de metingen kaart.js en bewijs.js. Die volgde de
+     sluiting niet, terwijl de kop zei dat de meetronde in KINDEREN staat
+     (tegenkeuring D3 ronde 2). */
+  const zelf = [...bron.matchAll(/\bdraai\(\s*\[\s*(['"`])([^'"`\n]+)\1/g)].map(m => m[2]);
+  assert.ok(['scripts/poortwacht.js', 'scripts/kaart.js', 'scripts/bewijs.js'].every(k => zelf.includes(k)), 'de opzet: ' + zelf.join(', '));
+  for (const kind of zelf) assert.ok(kinderen.includes(kind), kind + ' start de ronde zelf, en KINDEREN weet het niet');
   const rij = W.poorten().find(g => g.opdracht === 'npm run meetronde');
   assert.ok(rij, 'de meetronde staat in de keten');
   assert.ok(RS.metKinderen(WORTEL, RS.beginVan(rij, WORTEL)).has('scripts/poortwacht.js'));

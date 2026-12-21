@@ -57,7 +57,8 @@
 
    WAT DIT NIET DOET. Een kind dat via een variabele start (een lijst stappen,
    een omhulsel als draai(cmd)), volgt de sluiting alleen als zijn starter in
-   KINDEREN staat; de meetronde staat er, scripts/release-gate.js,
+   KINDEREN staat; de meetronde staat er (zijn STAPPEN en elk letterlijk pad in
+   een draai([...])), scripts/release-gate.js,
    scripts/docker/start.js en scripts/pr-ready.js met zijn keuze uit de toetsen
    niet. scripts/bewijsladder.js zegt dat in zijn grens. Een naam die via een variabele wordt gelezen
    (`process.env[naam]`), ziet de meting niet. Een require in commentaar telt
@@ -284,7 +285,10 @@ function geladenDoor(wortel, loper, tekst) {
                                scripts/lib/pg-toetslijst.js;
      scripts/meetronde.js      de scripts van STAPPEN (cmd), en voor een stap
                                zonder cmd het script met zijn id, dat de ronde
-                               zelf met draai() start (de poortwacht).
+                               zelf met draai() start (de poortwacht); en elk
+                               letterlijk pad in een draai([...]) van de ronde
+                               (kaart.js en bewijs.js na de metingen,
+                               tegenkeuring D3 ronde 2).
    pr-ready start daarnaast een keuze uit de toetsen (het plan van de
    geraakte toetsen); die hangt van de wijziging af en volgt de sluiting niet.
    scripts/dekking.js start de hele suite alleen zonder --lees, en elke rij
@@ -310,7 +314,11 @@ const KINDEREN = Object.freeze({
   'scripts/registerklopt.js': wortel => require('../registerklopt').vind(path.join(wortel, 'test')).map(n => 'test/' + n),
   'scripts/pr-ready.js': () => require('./pr-voorbereiding').STAPPEN.map(s => s.script),
   'scripts/pgtoetsen.js': () => require('./pg-toetslijst').TOETSEN.slice(),
-  'scripts/meetronde.js': () => [...new Set(require('../meetronde').STAPPEN.map(s => (s.cmd ? s.cmd[0] : 'scripts/' + s.id + '.js')))].sort()
+  'scripts/meetronde.js': () => {
+    const bron = fs.readFileSync(require.resolve('../meetronde'), 'utf8');
+    const zelf = [...bron.matchAll(/\bdraai\(\s*\[\s*(['"`])([^'"`\n]+)\1/g)].map(m => m[2]).filter(p => /\.c?js$/.test(p));
+    return [...new Set(require('../meetronde').STAPPEN.map(s => (s.cmd ? s.cmd[0] : 'scripts/' + s.id + '.js')).concat(zelf))].sort();
+  }
 });
 /* De sluiting van wat de rij start: het begin, en de kinderen van elke starter
    die daarin staat of die een starter start, tot er niets bijkomt. */

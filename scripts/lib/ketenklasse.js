@@ -376,19 +376,28 @@ function rijBewijs(r, ctx) {
    boom of een setup-node. Ook voor de producent telt het: zakt hij voor hij
    schrijft, dan staat er nog wat een eerdere stap maakte, en de triage draait
    juist dan. Een andere `uses`, een andere schil dan bash of sh, een opdracht
-   met $( ), backticks of een expressie van de keten, of een omleiding naar
-   een variabele bewijst niets (dicht falen). Wat na de lezer in zijn stap
-   staat, raakt niet wat hij las. */
+   met $( ), backticks, procesvervanging (`<( )`, `>( )`) of een expressie van
+   de keten, of een omleiding naar een variabele of naar $GITHUB_ENV of
+   $GITHUB_PATH (invoer van elke latere stap) bewijst niets (dicht falen). Dat
+   geldt ook voor de rij van een keten-eigen producent en voor de opdracht van
+   de lezer zelf: de schil voert die uitbreiding uit voor het programma start.
+   Staat de opdracht van de lezer meer dan eens in zijn stap, dan telt alles
+   tot de LAATSTE. Wat daarna in zijn stap staat, raakt niet wat hij las
+   (tegenkeuring D3 ronde 2). */
 const telIn = (tekst, naam) => String(tekst || '').split(naam).length - 1;
 const ONSCHULDIG = new Set(['set', 'echo', 'printf', 'exit', 'test', '[', 'true', 'false', ':', 'cat', 'tee']);
 const SLEUTELWOORD = /^(?:[{}!]|if|then|else|elif|fi|do|done|while|until)$/;
 const OMLEIDING = /(?:\d|&)?>>?\|?\s*("[^"]*"|[^\s;&|<>]+)/g;
-const KETENBESTAND = /^"?\$\{?GITHUB_(?:OUTPUT|STEP_SUMMARY|ENV|PATH)\}?"?$/;
+/* Alleen uitvoer van de stap: $GITHUB_ENV en $GITHUB_PATH zijn invoer van elke latere stap (BASH_ENV, NODE_OPTIONS, PATH). */
+const KETENBESTAND = /^"?\$\{?GITHUB_(?:OUTPUT|STEP_SUMMARY)\}?"?$/;
+/* Wat de schil uitvoert voor of naast het programma: $( ), backticks, procesvervanging, en een expressie die de keten erin zet. */
+const UITBREIDING = /\$\(|`|\$\{\{|[<>]\(/;
+const breidtUit = opdracht => UITBREIDING.test(String(opdracht).replace(/'[^']*'/g, "''"));
 const VOOR_PRODUCENT = [[/^actions\/checkout@/, ['persist-credentials', 'fetch-depth', 'fetch-tags', 'show-progress', 'clean']], [/^actions\/setup-node@/, null]];
 /* Een letterlijke omleiding die de naam noemt, ving de regel hierboven al. */
 function onschuldig(opdracht) {
+  if (breidtUit(opdracht)) return false;
   const t = String(opdracht).replace(/'[^']*'/g, "''");
-  if (/\$\(|`|\$\{\{/.test(t)) return false;
   const letterlijk = w => /^[\w./-]+$/.test(w);
   const rest = t.replace(/(?:\d|&)?>&\d+/g, ' ');
   if ([...rest.matchAll(OMLEIDING)].some(m => !KETENBESTAND.test(m[1]) && !letterlijk(m[1]))) return false;
@@ -441,11 +450,11 @@ function producentVan(r, ctx, eigen, alle) {
     const schil = schilVan(s, job, ws);
     if (schil && !/^(?:bash|sh)(?:\s|$)/.test(String(schil))) return null;
     const os = W.opdrachtenUit(s.run.split('\n').filter(l => !l.trim().startsWith('#')).join('\n')).map(o => o.opdracht);
-    const eind = i === tot ? os.indexOf(gat.opdracht) : os.length - 1;
+    const eind = i === tot ? os.lastIndexOf(gat.opdracht) : os.length - 1;
     if (eind < 0 && i === tot) return null;
     for (const o of os.slice(0, eind + 1)) {
       const x = alle.find(y => y.gat.werkstroom === gat.werkstroom && y.gat.job === gat.job && y.gat.regel === s.__regel && y.gat.opdracht === o);
-      if (x && (eigen.has(x.doel) || (i === tot && x.doel === r.doel && o === gat.opdracht))) continue;
+      if (x && !breidtUit(o) && (eigen.has(x.doel) || (i === tot && x.doel === r.doel && o === gat.opdracht))) continue;
       if (!onschuldig(o)) return null;
     }
   }

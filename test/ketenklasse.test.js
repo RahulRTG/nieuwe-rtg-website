@@ -418,6 +418,43 @@ test('de producent: een stap of opdracht die het bestand maakt zonder de naam te
   assert.equal(erft(null, null, null, { voor: ['echo x | tee -a *.json'] }), null, 'tee met een jokerteken');
 });
 
+/* VIER GATEN IN DE ERFREGEL (tegenkeuring D3 ronde 2). Procesvervanging,
+   `<( )` en `>( )`, voert de schil uit zoals $( ), maar ONSCHULDIG weigerde
+   alleen $( ), backticks en een expressie. De opdracht van de lezer zelf en de
+   rijen van een keten-eigen producent werden helemaal overgeslagen, ook hun
+   $( ) en `<( )`, die de schil uitvoert voor het programma start. Stond de
+   opdracht van de lezer twee keer in zijn stap, dan telde alles tot de EERSTE,
+   en een schrijver ertussen bleef ongezien. En een omleiding naar $GITHUB_ENV
+   of $GITHUB_PATH is geen uitvoer maar invoer van elke latere stap (BASH_ENV,
+   NODE_OPTIONS, PATH). In elk geval erfde de lezer een klasse terwijl iets in
+   de job het bestand hier kan maken: open falen. */
+test('de producent: procesvervanging, een uitbreiding in de lezer of de producent, de lezer tweemaal, en invoer voor latere stappen bewijzen niets', () => {
+  assert.equal(lezer().klasse, 'vorige-run', 'de opzet');
+  assert.equal(lezer(null, ['echo "klaar=1" >> "$GITHUB_OUTPUT"', 'echo klaar >> "$GITHUB_STEP_SUMMARY"']).klasse, 'vorige-run', 'uitvoer van de stap mag');
+  for (const tussen of ['cat <(tar -xf oud.tar)', 'cat < <(tar -xf oud.tar)', 'echo x | tee >(tar -x)', 'cat >(tar -x) < oud.tar',
+    'echo "BASH_ENV=scripts/maak.sh" >> "$GITHUB_ENV"', 'echo "NODE_OPTIONS=--require ./scripts/maak.js" >> $GITHUB_ENV', 'echo "$PWD/nep" >> "${GITHUB_PATH}"']) {
+    assert.equal(lezer(null, null, null, ['      - run: |', '          ' + tussen]).klasse, null, 'tussenstap ' + tussen);
+    assert.equal(lezer(null, [tussen]).klasse, null, 'in de stap van de producent: ' + tussen);
+  }
+  /* De opdracht van de lezer zelf. */
+  for (const lees of ['--uit=lijst.json "$(tar -xf oud.tar)"', '--uit=lijst.json --tls=<(tar -xf oud.tar)', '--uit=lijst.json `tar -xf oud.tar`'])
+    assert.equal(lezer(lees).klasse, null, 'de lezer: ' + lees);
+  /* De rij van de producent zelf. */
+  const producent = opdracht => deelIn({ 'w.yml': kop.concat(job('live', null, ['      - run: |', '          ' + opdracht, '        env:',
+    '          CI_RUN_ID: ${{ inputs.ci_run }}', '      - run: node scripts/triage.js --uit=lijst.json'])) });
+  assert.equal(producent('node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json').get('scripts/triage.js').klasse, 'vorige-run', 'de opzet');
+  for (const o of ['node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json "$(tar -xf oud.tar)"', 'node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json --x=<(tar -xf oud.tar)']) {
+    const uit = producent(o);
+    assert.equal(uit.get('scripts/outputcollect.js').klasse, 'vorige-run', o);
+    assert.equal(uit.get('scripts/triage.js').klasse, null, 'de producent: ' + o);
+  }
+  /* De lezer tweemaal in zijn stap, met een schrijver ertussen: het plan maakt
+     van de tweede een weggevallen tweeling met dezelfde opdracht. */
+  const tweemaal = deelIn({ 'w.yml': kop.concat(job('live', null, maker().concat(['      - run: |', '          node scripts/triage.js --uit=lijst.json',
+    '          tar -xf oud.tar', '          node scripts/triage.js --uit=lijst.json']))) }).get('scripts/triage.js');
+  assert.equal(tweemaal.klasse, null, JSON.stringify(tweemaal));
+});
+
 test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
   const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });

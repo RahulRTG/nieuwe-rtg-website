@@ -2011,6 +2011,42 @@ test('een ongevolgd bestand onder de ignore van de ontwikkelaar of van de kloon 
   }
 });
 
+/* EEN BESTAND DAT GIT NIET MEER BEKIJKT (tegenkeuring ronde 8). Met
+   `git update-index --skip-worktree` of `--assume-unchanged` laat git een
+   gewijzigd bestand weg uit git status, en ls-files --others ziet het ook
+   niet: het is gevolgd. Dan heette de werkboom schoon (schone-checkout,
+   vuileBoom), terwijl de lokale stap andere code draait dan de commit. Een
+   verse checkout van de keten heeft zo'n vlag nooit; een bestand met die vlag
+   telt dus als niet schoon, ook als het nog gelijk is (wat git niet bekijkt,
+   weet hij niet). */
+test('een bestand met skip-worktree of assume-unchanged is geen schone checkout', () => {
+  const { spawnSync } = require('node:child_process');
+  const stempel = require('../scripts/lib/stempel');
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-verborgen-'));
+  try {
+    const git = (...a) => spawnSync('git', a, { cwd: repo, encoding: 'utf8', env: stempel.gitOmgeving() });
+    git('init', '-q');
+    fs.mkdirSync(path.join(repo, 'scripts'));
+    fs.writeFileSync(path.join(repo, 'scripts', 'a.js'), 'module.exports = 1;\n');
+    fs.writeFileSync(path.join(repo, 'scripts', 'b.js'), 'module.exports = 2;\n');
+    git('add', '.');
+    assert.equal(git('-c', 'user.email=a@b', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'a').status, 0);
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: true, bestanden: [] }, 'de opzet: vers is hij schoon');
+    git('update-index', '--skip-worktree', 'scripts/a.js');
+    fs.appendFileSync(path.join(repo, 'scripts', 'a.js'), 'module.exports = 3;\n');
+    assert.equal(git('status', '--porcelain', '--untracked-files=all').stdout, '', 'de opzet: git status ziet het niet');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['scripts/a.js'] });
+    assert.equal(lokaal.voorzieningStaat('schone-checkout', { opdracht: 'x', env: {} }, true, repo).er, false);
+    assert.equal(stempel.vuileBoom(repo).code.length, 1, 'en het is code');
+    git('update-index', '--no-skip-worktree', 'scripts/a.js');
+    git('checkout', '--', 'scripts/a.js');
+    git('update-index', '--assume-unchanged', 'scripts/b.js');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['scripts/b.js'] }, 'ook ongewijzigd: git kijkt niet');
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 /* EEN PRODUCENT DIE HIER DRAAIT, OP EEN VUILE CODEBOOM. `activering:vast` stempelt
    ACTIVERING.json dan met boomVuil: true, en `wekkers:vast` weigert daarop met
    exit 1; de keten schrijft op een schone checkout en slaagt. De lezer draait

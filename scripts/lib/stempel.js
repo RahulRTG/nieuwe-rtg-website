@@ -157,7 +157,16 @@ function git(args, wortel) {
    die per map), en dat heeft de keten ook. Wat .git/config verder zet, blijft
    een gat: git heeft geen vlag die de configuratie van de repo overslaat.
    Wat ertoe doet, zet deze lezing met een vlag vast (de vlaggen hierboven,
-   -z), en GIT_VAST zet de twee bestanden vast. */
+   -z), en GIT_VAST zet de twee bestanden vast.
+
+   EN WAT GIT NIET MEER BEKIJKT (herstelronde 8). Een gevolgd bestand met
+   skip-worktree of assume-unchanged (`git update-index`) laat git weg uit
+   status, ook als het gewijzigd is, en ls-files --others ziet het niet. Een
+   verse checkout van de keten heeft zo'n vlag nooit. `git ls-files -v` toont
+   de vlag (S, of een kleine letter), en zo'n bestand telt als niet schoon,
+   ook als het nog gelijk is: wat git niet bekijkt, weet hij niet. Een sparse
+   checkout zet die vlag ook, en mist bestanden die de keten heeft: ook niet
+   schoon. */
 const GIT_VAST = Object.freeze({ GIT_CONFIG_GLOBAL: require('os').devNull, GIT_CONFIG_NOSYSTEM: '1',
   GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'core.excludesFile', GIT_CONFIG_VALUE_0: require('os').devNull,
   GIT_CONFIG_KEY_1: 'core.attributesFile', GIT_CONFIG_VALUE_1: require('os').devNull });
@@ -165,11 +174,12 @@ function gitOmgeving() {
   return Object.assign(Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam))), GIT_VAST);
 }
 function boomStatus(wortel) {
-  let uit, los;
+  let uit, los, vlag;
   const opties = { cwd: wortel || WORTEL, encoding: 'utf8', env: gitOmgeving(), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 };
   try {
     uit = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=no', '--ignore-submodules=none'], opties);
     los = execFileSync('git', ['ls-files', '-z', '--others', '--exclude-per-directory=.gitignore'], opties);
+    vlag = execFileSync('git', ['ls-files', '-z', '-v'], opties);
   } catch (e) { return null; }
   const delen = uit.split('\0');
   const regels = [];
@@ -181,6 +191,8 @@ function boomStatus(wortel) {
     regels.push(r);
   }
   for (const pad of los.split('\0')) if (pad) regels.push({ xy: '??', pad });
+  const gezien = new Set(regels.map(r => r.pad));
+  for (const r of vlag.split('\0')) if (/^(?:S|[a-z]) /.test(r) && !gezien.has(r.slice(2))) regels.push({ xy: r[0] + '!', pad: r.slice(2) });
   return regels;
 }
 

@@ -111,8 +111,9 @@ const WORTEL = path.join(__dirname, '..', '..');
    eigen klasse maar erft die van zijn producent (tegenkeuring D3 ronde 1). */
 const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token en gebruikt het, en het script kan zonder dat geheim niet wat de rij vraagt (ZONDER_GEHEIM: de vorm van de rij en de code die het laat zien)',
-  'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of een andere inputs.*_run, zoals previous_run en candidate_run; ' +
-    'geen commit of hash), in de opdracht of in de code die hij laadt',
+  'vorige-run': 'elke rij gebruikt als hele waarde een invoer die de werkstroom als run-id declareert (overal type string, een naam op _run zonder vlagwoord, ' +
+    'en in de werkstroom de hele waarde van een run-id of van een omgevingsnaam op RUN_ID, zoals ci_run, previous_run en candidate_run; geen commit, hash of vlag), ' +
+    'in de opdracht of in de code die hij laadt',
   platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt, ' +
     'of leest een kandidaat die alleen een build op macOS maakt, in dezelfde job of in een andere run, met de grendel van de erfregel ' +
     '(ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
@@ -242,12 +243,38 @@ const ZONDER_MACOS = Object.freeze({
 
 const HIER = ['draait', 'gedekt', 'dubbel'];
 const plek = gat => gat.werkstroom + ':' + gat.regel;
-/* Een invoer die een RUN noemt: inputs.ci_run en elke inputs.*_run (tegenkeuring
-   D3 ronde 3). Hier stond inputs.previous_*, en dat nam ook previous_commit (een
-   commit, die je hier uitcheckt) en previous_sha256 (een hash) aan, maar niet
-   candidate_run. Het voorvoegsel zegt niet wat de invoer is; de naam _run wel. */
-const ANDERE_RUN = /(?<![\w.])inputs\s*\.\s*[A-Za-z0-9_]+_run(?![\w])/;
+/* EEN ANDERE RUN IS EEN INVOER DIE DE WERKSTROOM ALS RUN-ID DECLAREERT, EN DE
+   WAARDE IS DIE INVOER (tegenkeuring aanval 3, code en eerlijkheid). Hier stond
+   een regex die keek of een expressie inputs.*_run NOEMDE (tegenkeuring D3
+   ronde 3: het voorvoegsel previous_ nam ook previous_commit en
+   previous_sha256 aan). Zo telde CI_RUN_ID: ${{ inputs.ci_run || github.run_id }}
+   als vorige-run, terwijl de waarde bij een push de eigen run is (en
+   CI_RUN_ID=$GITHUB_RUN_ID in de schil gaf voor die waarde wel null), net als
+   ${{ github.run_id || inputs.ci_run }}; en inputs.dry_run, skip_run en
+   rerun_failed_run ook, zelfs met type: boolean. Nu telt alleen een
+   expressie die na trim precies inputs.<naam> is en de hele waarde (van de
+   omgevingsnaam, de run-id of een woord van de opdracht), en alleen een
+   invoer die de werkstroom als run-id declareert: onder workflow_dispatch of
+   workflow_call, overal met type string, een naam op _run zonder vlagwoord
+   ervoor, en in dezelfde werkstroom als hele waarde van een run-id of van een
+   omgevingsnaam op RUN_ID. */
+const VLAGWOORD = /(?:^|_)(?:dry|skip|rerun|re|no|force|retry)(?:_|$)/;
+const heleInvoer = (v, naam) => typeof v === 'string' && new RegExp('^\\$\\{\\{\\s*inputs\\s*\\.\\s*' + naam + '\\s*\\}\\}$').test(v.trim());
+function alsRunId(ws, naam) {
+  const on = ws && ws.doc && ws.doc.on && typeof ws.doc.on === 'object' ? ws.doc.on : {};
+  const decl = ['workflow_dispatch', 'workflow_call'].map(k => on[k] && on[k].inputs ? on[k].inputs[naam] : undefined).filter(d => d !== undefined);
+  if (!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_run$/.test(naam) || VLAGWOORD.test(naam.slice(0, -4)) || !decl.length ||
+    !decl.every(d => d && typeof d === 'object' && d.type === 'string')) return false;
+  const omg = env => env && typeof env === 'object' && Object.entries(env).some(([k, v]) => /RUN_ID$/.test(k) && heleInvoer(v, naam));
+  const jobs = Object.values((ws.doc && ws.doc.jobs) || {}).filter(j => j && typeof j === 'object');
+  return omg(ws.doc.env) || jobs.some(j => omg(j.env) || stappenVan(j).some(s => omg(s.env) || heleInvoer((s.with || {})['run-id'], naam)));
+}
+/* Is de expressie (wat tussen ${{ en }} staat) precies een invoer die een andere run is? */
+const andereRun = ws => e => { const m = /^\s*inputs\s*\.\s*([A-Za-z0-9_]+)\s*$/.exec(e); return !!m && alsRunId(ws, m[1]); };
 const expressies = tekst => [...String(tekst || '').matchAll(/\$\{\{([\s\S]*?)\}\}/g)].map(m => m[1]);
+/* Alleen een expressie die de hele waarde is, of in de opdracht een heel woord (met of zonder aanhalingstekens). */
+const heel = tekst => { const m = /^\s*\$\{\{([\s\S]*?)\}\}\s*$/.exec(String(tekst || '')); return m && !m[1].includes('}}') ? [m[1]] : []; };
+const heleWoorden = tekst => [...String(tekst || '').matchAll(/(?:^|\s)(["']?)\$\{\{([^}]*)\}\}\1(?=\s|$)/g)].map(m => m[2]);
 /* `$NAAM` of `${NAAM}` in de opdracht: de shell geeft de waarde door. */
 const noemtNaam = (opdracht, naam) => new RegExp('\\$(?:\\{' + naam + '\\}|' + naam + '(?![A-Za-z0-9_]))').test(String(opdracht || ''));
 
@@ -273,10 +300,10 @@ function leestNamen(gat, wortel) {
    Dan zegt het terug welke naam en waar. Een naam die de stap voor de rij zet
    (stapZet hieronder), draagt die waarde niet meer; voor de reden van een doel
    zonder klasse telt hij wel (`ruw`). */
-function gebruiktWaarde(gat, ctx, past, ruw) {
+function gebruiktWaarde(gat, ctx, past, ruw, hele) {
   const wortel = ctx.wortel || WORTEL;
-  if (expressies(gat.opdracht).some(past)) return 'de opdracht zelf noemt hem';
-  const namen = Object.entries(gat.env || {}).filter(([, v]) => typeof v === 'string' && expressies(v).some(past)).map(([k]) => k)
+  if ((hele ? heleWoorden : expressies)(gat.opdracht).some(past)) return 'de opdracht zelf noemt hem';
+  const namen = Object.entries(gat.env || {}).filter(([, v]) => typeof v === 'string' && (hele ? heel : expressies)(v).some(past)).map(([k]) => k)
     .filter(k => ruw || !stapZet(gat, ctx, [k])).sort();
   const inOpdracht = namen.find(n => noemtNaam(gat.opdracht, n));
   if (inOpdracht) return 'de opdracht geeft $' + inOpdracht + ' door';
@@ -572,9 +599,9 @@ function naBouw(ws, job, i, map) {
   });
 }
 /* Alleen een download met naam, map en run-id (geen pattern, geen andere repository). */
-const vanAndereRun = (s, ctx) => /download-artifact/.test(String(s.uses || '')) && s.with && typeof s.with['run-id'] === 'string' && typeof s.with.name === 'string' &&
+const vanAndereRun = (s, ctx, ws) => /download-artifact/.test(String(s.uses || '')) && s.with && typeof s.with['run-id'] === 'string' && typeof s.with.name === 'string' &&
   Object.keys(s.with).every(k => ['name', 'path', 'run-id', 'github-token'].includes(k)) &&
-  expressies(s.with['run-id']).some(e => ANDERE_RUN.test(e)) && vanMacBouw(ctx.werkstromen, s.with.name);
+  heel(s.with['run-id']).some(andereRun(ws)) && vanMacBouw(ctx.werkstromen, s.with.name);
 const mapVan = s => path.posix.normalize(String(s.with.path || '.')).replace(/\/$/, '');
 /* Een download in een map boven die van de kandidaat kan hem ook leggen. */
 const boven = (a, b) => a === '.' || a === b || b.startsWith(a + '/');
@@ -591,7 +618,7 @@ function invoerVan(gat, ctx) {
   let eerste = -1, herkomst = null;
   for (let i = 0; i <= tot; i++) {
     const s = stappen[i];
-    const download = vanAndereRun(s, ctx);
+    const download = vanAndereRun(s, ctx, ws);
     if (!download && (noemtIn(s.env, naam) || noemtIn(s.with, naam) || noemtIn(s.uses, naam))) return null;
     if (s.uses !== undefined) {
       if (download && mapVan(s) === map) {
@@ -723,7 +750,7 @@ function rijBewijs(r, ctx) {
     const z = g && zonderGeheim(r, ctx);
     if (z) uit.set('geheim', 'de keten geeft een geheim mee, en ' + g + '; zonder kan hij het niet: ' + z);
   }
-  const a = gebruiktWaarde(gat, ctx, e => ANDERE_RUN.test(e));
+  const a = gebruiktWaarde(gat, ctx, andereRun((ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom)), false, true);
   if (a) uit.set('vorige-run', 'een invoer noemt een andere run, en ' + a);
   const p = platformVan(r, ctx);
   if (p) uit.set('platform', p);

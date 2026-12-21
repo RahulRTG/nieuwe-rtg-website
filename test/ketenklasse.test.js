@@ -20,14 +20,21 @@ const W = require('../scripts/lib/werkstroom');
 const ci = require('../scripts/ci-lokaal');
 
 const WORTEL = path.join(__dirname, '..');
-const kop = ['on:', '  push:', 'jobs:'];
+/* De aanleiding, met de invoer die een andere run is, gedeclareerd zoals
+   ronde.yml en release-native.yml dat doen: overal type string (tegenkeuring
+   aanval 3). Hij staat onderaan elke fixture zonder eigen on:, zodat de
+   regelnummers in de toetsen blijven wat ze waren. */
+const AANLEIDING = ['on:', '  push:', '  workflow_dispatch:', '    inputs:', '      ci_run:', '        type: string', '      candidate_run:', '        type: string',
+  '      previous_run:', '        type: string'];
+const kop = ['# de aanleiding staat onderaan (AANLEIDING)', '#', 'jobs:'];
 /* Het plan van een fixture, met elke voorziening aanwezig, en de splitsing over
    elk doel erin. `bewerk` krijgt de doelen met hun rijen en geeft ze terug,
    anders geordend of met een rij die het plan zo niet maakt. */
 function deelIn(bestanden, opties, bewerk) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-'));
   try {
-    for (const [naam, regels] of Object.entries(bestanden)) fs.writeFileSync(path.join(map, naam), regels.join('\n') + '\n');
+    for (const [naam, regels] of Object.entries(bestanden))
+      fs.writeFileSync(path.join(map, naam), (regels.some(r => /^on:/.test(r)) ? regels : regels.concat(AANLEIDING)).join('\n') + '\n');
     const rijen = ci.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) });
     const alle = rijen.concat(rijen.weggevallen || []);
     const doelen = [...new Set(alle.map(r => r.doel).filter(Boolean))].map(doel => ({ doel, rijen: alle.filter(r => r.doel === doel) }));
@@ -196,6 +203,38 @@ test('een invoer die een andere run noemt, en geen andere invoer', () => {
     assert.equal(met(v).klasse, null, v);
   /* De kandidaat is een waarde die D4 mag herleiden: lokaliseerbaar. */
   assert.deepEqual(met('candidate'), { klasse: null, waarom: 'w.yml:9 bewijst geen klasse (ketenwaarde): lokaliseerbaar' });
+  /* EEN INVOER DIE DE WERKSTROOM ALS RUN-ID DECLAREERT, EN DE WAARDE IS DIE
+     INVOER (tegenkeuring aanval 3, code en eerlijkheid). De oude regel keek of
+     een expressie inputs.*_run noemde: ${{ inputs.ci_run || github.run_id }}
+     is bij een push de eigen run, en dry_run, skip_run en rerun_failed_run
+     telden ook, zelfs met type: boolean. Nu telt alleen een invoer onder
+     workflow_dispatch of workflow_call, overal met type string, een naam op
+     _run zonder vlagwoord, die de werkstroom als hele waarde van een run-id of
+     een omgevingsnaam op RUN_ID gebruikt; en alleen als de waarde van de rij
+     precies die invoer is. De job ander gebruikt ci_run als run-id, zodat
+     alleen de waarde van de rij verschilt. */
+  const ROW = 'node ' + doel + ' ../c x "$CI_RUN_ID" ../uit';
+  const ander = job('ander', null, ['      - uses: actions/download-artifact@v4', '        with:', '          name: x', '          run-id: ${{ inputs.ci_run }}']);
+  const metIn = (decl, env, opdracht, zonderAnder) => (deelIn({ 'w.yml': ['on:', '  workflow_dispatch:', '    inputs:'].concat(decl, ['jobs:'],
+    job('plan', null, stap(opdracht || ROW), env), zonderAnder ? [] : ander) }).get(opdracht ? 'scripts/samenhang.js' : doel) || {}).klasse;
+  const decl = (naam, type) => ['      ' + naam + ':', '        type: ' + type];
+  assert.equal(metIn(decl('ci_run', 'string'), { CI_RUN_ID: '${{ inputs.ci_run }}' }), 'vorige-run', 'de opzet: een eigen declaratie');
+  assert.equal(metIn(decl('ci_run', 'string'), { CI_RUN_ID: '${{ inputs.ci_run }}' }, null, true), 'vorige-run', 'de opzet: de omgevingsnaam op RUN_ID is het gebruik');
+  assert.equal(metIn(decl('ci_run', 'string'), null, 'node scripts/samenhang.js ${{ inputs.ci_run }}'), 'vorige-run', 'de opzet: een heel woord in de opdracht');
+  assert.equal(deelIn({ 'w.yml': ['on:', '  push:', 'jobs:'].concat(job('plan', null, stap(ROW), { CI_RUN_ID: '${{ inputs.ci_run }}' }), ander) }).get(doel).klasse, null,
+    'een invoer die de werkstroom niet declareert');
+  for (const type of ['boolean', 'number', 'choice'])
+    assert.equal(metIn(decl('ci_run', type), { CI_RUN_ID: '${{ inputs.ci_run }}' }), null, 'type ' + type);
+  assert.equal(metIn(decl('ci_run', 'string').concat('  workflow_call:', '    inputs:', '      ci_run:', '        type: boolean'), { CI_RUN_ID: '${{ inputs.ci_run }}' }), null,
+    'type boolean in workflow_call');
+  for (const naam of ['dry_run', 'skip_run', 'rerun_failed_run', 'no_run', 'force_run', 'retry_run'])
+    assert.equal(metIn(decl(naam, 'string'), { CI_RUN_ID: '${{ inputs.' + naam + ' }}' }), null, 'een vlag als string: ' + naam);
+  assert.equal(metIn(decl('dry_run', 'boolean'), { DRY: '${{ inputs.dry_run }}' }, 'node scripts/samenhang.js "$DRY"'), null, 'dry_run als boolean, doorgegeven als $DRY');
+  assert.equal(metIn(decl('ci_run', 'string'), { DRY: '${{ inputs.ci_run }}' }, 'node scripts/samenhang.js "$DRY"', true), null, 'een invoer die de werkstroom nergens als run-id gebruikt');
+  for (const w of ['${{ inputs.ci_run || github.run_id }}', '${{ github.run_id || inputs.ci_run }}', '${{ inputs.ci_run && github.run_id }}',
+    "${{ format('{0}', inputs.ci_run) }}", 'x${{ inputs.ci_run }}', '${{ inputs.ci_run }}-1', '${{ matrix.inputs.ci_run }}', '${{ github.event.inputs.ci_run }}'])
+    assert.equal(metIn(decl('ci_run', 'string'), { CI_RUN_ID: w }), null, 'een waarde die niet de invoer is: ' + w);
+  assert.equal(metIn(decl('ci_run', 'string'), null, 'node scripts/samenhang.js x${{ inputs.ci_run }}'), null, 'in de opdracht geen heel woord');
   /* Een naam die met de naam van de invoer BEGINT, is een andere variabele
      (tegenkeuring D3 ronde 2, mutant V3): $CI_RUN_IDX geeft CI_RUN_ID niet door. */
   const langer = deelIn({ 'w.yml': kop.concat(job('plan', null, stap('node scripts/samenhang.js "$CI_RUN_IDX"', { CI_RUN_ID: '${{ inputs.ci_run }}' }))) })
@@ -322,6 +361,9 @@ test('de grond INVOER alleen met een build in de job of een download van een and
   for (const [naam, jobs] of [
     ['een download uit dezelfde run', [bouwJob, terug({})]],
     ['een run-id die geen run noemt', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_commit }}' })]],
+    ['een run-id die ook de eigen run kan zijn (tegenkeuring aanval 3)', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_run || github.run_id }}' })]],
+    ['een run-id die meer is dan de invoer, naast een die hem heel gebruikt (tegenkeuring aanval 3)', [bouwJob, terug({ 'run-id': '${{ inputs.candidate_run }}0' }),
+      job('ook', null, haal('actions/download-artifact@v4', { name: 'x', 'run-id': '${{ inputs.candidate_run }}' }))]],
     ['een artefact dat geen build op macOS uploadt', [terug({ 'run-id': '${{ inputs.candidate_run }}' })]],
     ['een artefact met die naam ook van een job zonder macOS', [bouwJob, job('ook', null, haal('actions/upload-artifact@v4', { name: 'native-candidate-x', path: 'elders' })),
       terug({ 'run-id': '${{ inputs.candidate_run }}' })]],
@@ -606,7 +648,7 @@ test('de producent: de omgeving van werkstroom en job, een `uses`, de stap van d
   const kopie = ['      - run: cp oud.json "$UIT"'];
   assert.equal(erft(kop.concat(job('live', null, maker().concat(lees())))), 'vorige-run', 'de opzet: zonder iets ertussen erft hij');
   /* E1a en E1b: de omgeving van de werkstroom of van de job noemt de naam. */
-  assert.equal(erft(['on:', '  push:', 'env:', '  UIT: lijst.json', 'jobs:'].concat(job('live', null, maker().concat(kopie, lees())))), null, 'werkstroom');
+  assert.equal(erft(kop.slice(0, 2).concat('env:', '  UIT: lijst.json', 'jobs:').concat(job('live', null, maker().concat(kopie, lees())))), null, 'werkstroom');
   assert.equal(erft(kop.concat(job('live', null, maker().concat(kopie, lees()), { UIT: 'lijst.json' }))), null, 'job');
   /* E4: een `uses` die de naam noemt. */
   assert.equal(erft(kop.concat(job('live', null, maker().concat(['      - uses: ./.github/acties/lijst.json-maker'], lees())))), null, 'uses');
@@ -637,7 +679,7 @@ test('de producent: de gemengde herkomst, ook als de tweede producent de naam al
   const eerste = ['      - run: node scripts/outputcollect.js "$CI_RUN_ID" --uit=' + 'PAD', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}'];
   const tweede = (run, env) => ['      - run: ' + run, '        env:', '          GITHUB_TOKEN: ${{ github.token }}'].concat(Object.entries(env || {}).map(([k, v]) => '          ' + k + ': ' + v));
   const lees = pad => ['      - run: node scripts/triage.js --uit=' + pad];
-  const uit = (stappen, pad, jobEnv, wsEnv) => deelIn({ 'w.yml': (wsEnv ? ['on:', '  push:', 'env:', '  UIT: ' + pad, 'jobs:'] : kop)
+  const uit = (stappen, pad, jobEnv, wsEnv) => deelIn({ 'w.yml': (wsEnv ? kop.slice(0, 2).concat('env:', '  UIT: ' + pad, 'jobs:') : kop)
     .concat(job('live', null, eerste.map(r => r.replace('PAD', pad)).concat(stappen, lees(pad)), jobEnv ? { UIT: pad } : null)) });
   const klassen = u => ['scripts/outputcollect.js', 'scripts/evidence-base.js', 'scripts/triage.js'].map(d => (u.get(d) || {}).klasse);
   /* De opzet: de tweede producent noemt het bestand letterlijk, en dan erft de lezer niets. */

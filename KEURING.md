@@ -563,7 +563,11 @@ daling leest. Keten-eigen is een mechanisme alleen als ELKE ketenrij een klasse
 uit een gesloten verzameling bewijst (`scripts/lib/ketenklasse.js`): een geheim
 dat de rij leest en zonder welk het script niet kan wat de rij vraagt (met een
 anker in de code; de droogloop van `takken` kan zonder token in een kleinere
-vorm en is dus lokaliseerbaar), een invoer die een andere run noemt, of een
+vorm en is dus lokaliseerbaar), een invoer die de werkstroom als run-id
+declareert en die de hele waarde van de rij is (overal type string, een naam
+op `_run` zonder vlagwoord als `dry` of `skip`, en in de werkstroom de hele
+waarde van een `run-id` of van een omgevingsnaam op `RUN_ID`; `${{
+inputs.ci_run || github.run_id }}` kan de eigen run zijn en telt niet), of een
 macOS-runner zolang het profiel die niet heeft (D8; een ander platform noemde
 de eigenaar niet), ook dan met een anker in de code dat het script zonder
 macOS niet kan wat de rij vraagt (`ZONDER_MACOS`; een eenheidstoets op een

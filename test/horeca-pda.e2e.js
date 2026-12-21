@@ -120,7 +120,12 @@ test('de PDA toont uitgelogd een deur en ingelogd een werkbare servicelijst',
     if (huisNu.minuten < 2) {
       await new Promise((r) => setTimeout(r, RUIMTE - huisNu.minuten * 60000 + 1000));
     }
-    const serveerOm = tijdzone.hhmmIn(new Date(Date.now() - 20 * 60000));
+    /* Twintig minuten terug, maar nooit voorbij middernacht: tussen 00:02 en
+       00:20 gaat hij hooguit tot 00:01 terug. Deze klem stond er tot 11
+       november; bij de omzetting naar de tijd van de zaak viel hij weg, en CI
+       zakte weer zodra de schermtoetsen net na middernacht (Amsterdam) liepen. */
+    const terug = Math.min(20, tijdzone.huis(new Date()).minuten - 1);
+    const serveerOm = tijdzone.hhmmIn(new Date(Date.now() - terug * 60000));
     const laat = (await H('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: 'PDA-LAAT', gasten: 2 })).body.rekening;
     const l1 = (await H('/api/supplier/horeca/rekening/regel', { rekeningId: laat.id, naam: 'Tartaar', prijs: 22, aantal: 1, gang: 1, station: 'koud' })).body.regel;
     await H('/api/supplier/horeca/rekening/regel', { rekeningId: laat.id, naam: 'Zeebaars', prijs: 29, aantal: 1, gang: 1, station: 'warm' });

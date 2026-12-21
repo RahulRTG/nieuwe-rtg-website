@@ -100,6 +100,14 @@ test('een geheim telt alleen als het script zonder dat geheim niet kan wat de ri
   const sonde = deelIn({ 'w.yml': kop.concat(job('meet', null, stap('node scripts/sonde.js --melden', { RTG_METRICS_TOKEN: '${{ secrets.METRICS }}' }))) }).get('scripts/sonde.js');
   assert.equal(sonde.klasse, null);
   assert.match(sonde.waarom, /^w\.yml:7 krijgt een geheim en de code die de rij laadt, leest RTG_METRICS_TOKEN, maar /);
+  /* De naam van het anker moet zelf een geheim dragen (tegenkeuring D3 ronde 2,
+     mutant G2). GITHUB_TOKEN uit vars, en een ander geheim dat de opdracht
+     doorgeeft: de rij gebruikt een geheim, maar niet het geheim waarzonder het
+     script niet kan. */
+  const vars = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node scripts/evidence-base.js --sleutel="$ANDER"',
+    { GITHUB_TOKEN: '${{ vars.TOKEN }}', ANDER: '${{ secrets.ANDER }}' }))) }).get('scripts/evidence-base.js');
+  assert.equal(vars.klasse, null, JSON.stringify(vars));
+  assert.match(vars.waarom, /^w\.yml:7 krijgt een geheim en de opdracht geeft \$ANDER door, maar /);
 });
 
 test('de restlijst van het geheim is klein, en zakt als het anker uit de code verdwijnt', () => {
@@ -384,6 +392,15 @@ test('de restlijst: de duur van de runners alleen na de download van hun metinge
   /* Zonder de `find` die de gevonden metingen als --lees doorgeeft: geen bewijs. */
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '"--lees duurmetingen/x"')) }).get(doel).klasse, null);
   assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--ronde /\')')) }).get(doel).klasse, null);
+  /* De download draagt het bewijs met zijn patroon EN zijn plek (tegenkeuring D3
+     ronde 2, mutanten R7 en R8): een ander patroon naar duurmetingen, of de
+     juiste download pas na de rij, bewijst niet dat de rij de runners meet. */
+  const haal = patroon => ['      - uses: actions/download-artifact@v4', '        with:', '          pattern: ' + patroon, '          path: duurmetingen'];
+  const rij = dekking(false);
+  const metHaal = (voor, na) => rij.slice(0, 3).concat(voor || [], rij.slice(3), na || []);
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(haal('toetsduur-*'))) }).get(doel).klasse, 'runner', 'de opzet');
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(haal('lokaal-*'))) }).get(doel).klasse, null, 'een ander patroon');
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), metHaal(null, haal('toetsduur-*'))) }).get(doel).klasse, null, 'de download na de rij');
 });
 
 test('zonder rij in de keten, of in de Slotsuite in een andere vorm, bewijst een doel niets', () => {

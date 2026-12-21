@@ -57,6 +57,9 @@ test('de sluiting volgt require, ook van een toetsbestand dat een loper laadt', 
     [{ bestand: 'test/lib/hulp.js', naam: 'CI' }], 'test-runner.js laadt elk test/*.test.js');
   assert.deepEqual(RS.vanGat(gat('node scripts/test-runner.js --bestanden=b'), new Set(), { wortel: w }).open, [],
     'met --bestanden= alleen die bestanden');
+  /* Elk bestand van de lijst, niet alleen het eerste (herstelronde 7, mutant R12). */
+  assert.deepEqual(RS.vanGat(gat('node scripts/test-runner.js --bestanden=b,a'), new Set(), { wortel: w }).open,
+    [{ bestand: 'test/lib/hulp.js', naam: 'CI' }], 'met twee bestanden leest het tweede de runner');
   assert.deepEqual(RS.vanGat(gat('node scripts/test-runner.js --bestanden=${{ matrix.x }}'), new Set(), { wortel: w }).open.length, 1,
     'een ketenwaarde in --bestanden= telt alle benen samen');
   assert.deepEqual(RS.vanGat(gat('node --test test/a.test.js'), new Set(), { wortel: w }).open,

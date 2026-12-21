@@ -216,6 +216,24 @@ test('de lange route speelt elke stap in de werkboom met de omgeving van een poo
   assert.ok(!kort.log.some(r => r[0] === 'start' || r[0] === 'stop'), 'de korte route start geen diensten');
 });
 
+/* Een stap die de route in een andere vorm speelt (`anders`, de afbouw om
+   coturn), zegt dat ook op het scherm, voor hij draait: wie de route draait,
+   leest anders een groene afbouw als die van de keten (herstelronde 7, mutant
+   Q1). Een stap in dezelfde vorm zegt niets. */
+test('de route zegt bij een stap in een andere vorm dat het een andere vorm is, en alleen daar', async (t) => {
+  const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
+  const anders = route.stappen.filter(s => s.anders);
+  assert.deepEqual(anders.map(s => s.doel), ['npm run afbouw:software']);
+  const regels = [];
+  t.mock.method(console, 'log', (...a) => regels.push(a.join(' ')));
+  const uit = await speelLog(route);
+  t.mock.restoreAll();
+  assert.equal(uit.fout, null, uit.fout && uit.fout.message);
+  const letop = regels.filter(r => r.includes('let op, in een andere vorm dan de keten'));
+  assert.equal(letop.length, 1);
+  assert.ok(letop[0].includes(anders[0].argv.join(' ')) && letop[0].endsWith('let op, in een andere vorm dan de keten: ' + anders[0].anders), letop[0]);
+});
+
 test('een gezakte stap, een dienst die niet start, de grens van de job of een dienst die blijft, laat de route zakken; de diensten gaan altijd weg', async () => {
   const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
   const gezakt = await speelLog(route, { draai: (cmd, args) => args.includes('afbouw:software') ? { status: 1 } : null });

@@ -817,8 +817,9 @@ reacties onder de post ziet het niet.
    plaats van een werkruimtesleutel (`mijn`, `lid/koppel`, `zaakregie`,
    `post/*`, `herkomst/open`, `bedrijfsprofiel`, de twee
    factuurherinneringen, `werk-gast/*`, `werk-leverancier/*`); hun grens is
-   het account. Voor de herinneringen en `zaakregie` staat dat bewijs er;
-   voor de andere twaalf nog niet. En productie, waar de passkey-sessie het
+   het account. Voor de twee herinneringen staat dat bewijs er (de
+   factuurtoets); `zaakregie` is alleen met de hand gelezen; voor de andere
+   dertien is er nog geen bewijs. En productie, waar de passkey-sessie het
    lid draagt in plaats van een sleutel in het verzoek
    (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario). Nog
    open uit de lijst: toetsen met een verkeerde rol (8 van de 155 gedaan) en

@@ -805,8 +805,8 @@ test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen al
      - geheim: de rij krijgt een `secrets.*` of het token onder een naam die de
        regel van het doel in ZONDER_GEHEIM noemt, en de code die daar het
        anker is, staat letterlijk in de bron;
-     - vorige-run: de opdracht of de omgeving noemt inputs.ci_run of
-       inputs.previous_*;
+     - vorige-run: de opdracht of de omgeving noemt inputs.ci_run of een
+       andere inputs.*_run (een run, geen commit of hash);
      - platform: de job draait op een letterlijke macos-runner, een vorm van
        het doel in ZONDER_MACOS past op de opdracht, en de code die daar het
        anker is, staat letterlijk in de bron;
@@ -858,7 +858,7 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
         assert.ok(regel, waar + ' heeft geen regel in ZONDER_GEHEIM');
         assert.match(String((g.env || {})[regel.naam]), /\$\{\{\s*(?:secrets\.\w+|github\.token)\s*\}\}/, waar);
         for (const b of regel.bron) assert.ok(bron(b.bestand).includes(b.tekst), waar + ': ' + b.bestand);
-      } else if (k === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
+      } else if (k === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.\w+_run\s*\}\}/, waar);
       else if (k === 'platform') {
         assert.match(String(job['runs-on']), /^macos-/, waar);
         const regel = (KK.ZONDER_MACOS[doel] || []).find(v => v.opdracht.test(g.opdracht));

@@ -186,6 +186,14 @@ test('een invoer die een andere run noemt, en geen andere invoer', () => {
   assert.equal(met('ci_run').klasse, 'vorige-run');
   assert.match(met('ci_run').rijen[0].bewijs, /de opdracht geeft \$CI_RUN_ID door$/);
   assert.equal(met('previous_run').klasse, 'vorige-run');
+  /* ALLEEN EEN INVOER DIE EEN RUN NOEMT (tegenkeuring D3 ronde 3). Het
+     voorvoegsel previous_ zei niets over wat de invoer is: previous_commit is
+     een commit (die je hier uitcheckt) en previous_sha256 een hash, en beide
+     telden als vorige-run (open falen). candidate_run noemt wel een run, en
+     telde niet (dicht). Nu telt inputs.ci_run en elke inputs.*_run. */
+  assert.equal(met('candidate_run').klasse, 'vorige-run');
+  for (const v of ['previous_commit', 'previous_sha256', 'previous', 'candidate_commit', 'run', 'ci_run_id'])
+    assert.equal(met(v).klasse, null, v);
   /* De kandidaat is een waarde die D4 mag herleiden: lokaliseerbaar. */
   assert.deepEqual(met('candidate'), { klasse: null, waarom: 'w.yml:9 bewijst geen klasse (ketenwaarde): lokaliseerbaar' });
   /* Een naam die met de naam van de invoer BEGINT, is een andere variabele

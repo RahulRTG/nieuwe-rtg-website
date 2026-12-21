@@ -91,7 +91,8 @@ const WORTEL = path.join(__dirname, '..', '..');
    eigen klasse maar erft die van zijn producent (tegenkeuring D3 ronde 1). */
 const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token en gebruikt het, en het script kan zonder dat geheim niet wat de rij vraagt (ZONDER_GEHEIM: de vorm van de rij en de code die het laat zien)',
-  'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of inputs.previous_*), in de opdracht of in de code die hij laadt',
+  'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of een andere inputs.*_run, zoals previous_run en candidate_run; ' +
+    'geen commit of hash), in de opdracht of in de code die hij laadt',
   platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt, of leest een kandidaat die alleen een build op macOS maakt (ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
   runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)'
@@ -216,7 +217,11 @@ const ZONDER_MACOS = Object.freeze({
 
 const HIER = ['draait', 'gedekt', 'dubbel'];
 const plek = gat => gat.werkstroom + ':' + gat.regel;
-const ANDERE_RUN = /(?<![\w.])inputs\s*\.\s*(?:ci_run|previous_[A-Za-z0-9_]+)\b/;
+/* Een invoer die een RUN noemt: inputs.ci_run en elke inputs.*_run (tegenkeuring
+   D3 ronde 3). Hier stond inputs.previous_*, en dat nam ook previous_commit (een
+   commit, die je hier uitcheckt) en previous_sha256 (een hash) aan, maar niet
+   candidate_run. Het voorvoegsel zegt niet wat de invoer is; de naam _run wel. */
+const ANDERE_RUN = /(?<![\w.])inputs\s*\.\s*[A-Za-z0-9_]+_run(?![\w])/;
 const expressies = tekst => [...String(tekst || '').matchAll(/\$\{\{([\s\S]*?)\}\}/g)].map(m => m[1]);
 /* `$NAAM` of `${NAAM}` in de opdracht: de shell geeft de waarde door. */
 const noemtNaam = (opdracht, naam) => new RegExp('\\$(?:\\{' + naam + '\\}|' + naam + '(?![A-Za-z0-9_]))').test(String(opdracht || ''));

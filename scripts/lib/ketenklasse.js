@@ -406,12 +406,40 @@ const OMLEIDING = /(?:\d|&)?>>?\|?\s*("[^"]*"|[^\s;&|<>]+)/g;
 const KETENBESTAND = /^"?\$\{?GITHUB_(?:OUTPUT|STEP_SUMMARY)\}?"?$/;
 /* Wat de schil uitvoert voor of naast het programma: $( ), backticks, procesvervanging, en een expressie die de keten erin zet. */
 const UITBREIDING = /\$\(|`|\$\{\{|[<>]\(/;
-const breidtUit = opdracht => UITBREIDING.test(String(opdracht).replace(/'[^']*'/g, "''"));
+/* WAT DE SCHIL LETTERLIJK LAAT, ZEGT DE SCHIL (tegenkeuring D3 ronde 3). Hier
+   stond een kale regex op '...', die "..." en \' niet kent: een apostrof
+   tussen dubbele aanhalingstekens of na een backslash paarde met een apostrof
+   verderop, en een $( ) daartussen viel uit het zicht. Nu loopt een lezer de
+   opdracht af zoals de schil: wat tussen enkele aanhalingstekens staat, wordt
+   '', en een teken na een backslash (daarbuiten) wordt _. Staat er aan het eind
+   nog een aanhalingsteken open, dan null. Wat de lezer niet kent, faalt dicht
+   in breidtUit: $'...' (daarin is \' een apostrof), een heredoc waarvan de
+   schil de tekst uitbreidt (een begrenzer zonder aanhalingstekens; de tekst
+   staat niet in de opdracht), en een expressie van de keten, die GitHub ook
+   tussen enkele aanhalingstekens invult voor de schil hem leest. */
+function schilTekst(opdracht) {
+  const s = String(opdracht);
+  let uit = '', q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q === "'") { if (c === "'") { q = null; uit += c; } continue; }
+    if (c === '\\') { uit += '_'; i++; continue; }
+    if (c === '"') q = q ? null : '"';
+    else if (c === "'" && !q) q = "'";
+    uit += c;
+  }
+  return q ? null : uit;
+}
+const HEREDOC_UIT = /(?<!<)<<(?!<)(?!-?\s*(?:''|"[A-Za-z_]\w*"))/;
+function breidtUit(opdracht) {
+  const t = schilTekst(opdracht);
+  return t === null || /\$\{\{/.test(String(opdracht)) || /\$'/.test(t) || HEREDOC_UIT.test(t) || UITBREIDING.test(t);
+}
 const VOOR_PRODUCENT = [[/^actions\/checkout@/, ['persist-credentials', 'fetch-depth', 'fetch-tags', 'show-progress', 'clean']], [/^actions\/setup-node@/, null]];
 /* Een letterlijke omleiding die de naam noemt, ving de regel hierboven al. */
 function onschuldig(opdracht) {
   if (breidtUit(opdracht)) return false;
-  const t = String(opdracht).replace(/'[^']*'/g, "''");
+  const t = schilTekst(opdracht);
   const letterlijk = w => /^[\w./-]+$/.test(w);
   const rest = t.replace(/(?:\d|&)?>&\d+/g, ' ');
   if ([...rest.matchAll(OMLEIDING)].some(m => !KETENBESTAND.test(m[1]) && !letterlijk(m[1]))) return false;

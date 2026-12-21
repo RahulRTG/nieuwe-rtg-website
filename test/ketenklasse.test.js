@@ -548,6 +548,48 @@ test('de producent: procesvervanging, een uitbreiding in de lezer of de producen
   assert.equal(tweemaal.klasse, null, JSON.stringify(tweemaal));
 });
 
+/* WAT TUSSEN ENKELE AANHALINGSTEKENS STAAT, ZEGT DE SCHIL (tegenkeuring D3
+   ronde 3). breidtUit en onschuldig haalden enkel-gequote tekst weg met een
+   kale regex die "..." en \' niet kent: een apostrof in een tekst tussen
+   dubbele aanhalingstekens paarde met een apostrof verderop, en de $( ),
+   backticks of <( ) daartussen vielen uit het zicht. En een expressie van de
+   keten vult GitHub in voor de schil hem leest, ook tussen enkele
+   aanhalingstekens. In elk geval erfde de lezer, terwijl de uitbreiding het
+   bestand kan maken: open falen. */
+test('de producent: een uitbreiding achter een apostrof tussen dubbele aanhalingstekens of na een backslash bewijst niets', () => {
+  assert.equal(lezer().klasse, 'vorige-run', 'de opzet');
+  const vormen = ['echo "it\'s" $(tar -xf oud.tar) "it\'s"', 'echo "de PR\'s van $(tar -xf oud.tar) en de tak\'s"', "echo \\' $(tar -xf oud.tar) \\'",
+    'echo "\'" $(tar -xf oud.tar) "\'"', 'echo "it\'s" `tar -xf oud.tar` "it\'s"', 'echo "it\'s" <(tar -xf oud.tar) "it\'s"',
+    'echo "it\'s ${{ inputs.tekst }} it\'s"', 'printf \'%s\' "it\'s" $(tar -xf oud.tar) "\'"', "echo '${{ inputs.tekst }}'"];
+  for (const v of vormen) {
+    assert.equal(lezer(null, null, null, ['      - run: |', '          ' + v]).klasse, null, 'tussenstap ' + v);
+    assert.equal(lezer(null, [v]).klasse, null, 'in de stap van de producent, na hem: ' + v);
+    assert.equal(deelIn({ 'w.yml': kop.concat(job('live', null, ['      - run: |', '          ' + v,
+      '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}',
+      '      - run: node scripts/triage.js --uit=lijst.json'])) }).get('scripts/triage.js').klasse, null, 'in de stap van de producent, voor hem: ' + v);
+  }
+  /* Wat de lezer niet kent, faalt dicht: $'...' (daarin is \' een apostrof),
+     en een heredoc waarvan de schil de tekst uitbreidt; die tekst staat niet
+     in de opdracht. Met een begrenzer tussen aanhalingstekens is hij letterlijk. */
+  for (const blok of [["echo $'\\'' $(tar -xf oud.tar) $'\\''"], ['cat <<EOF > /dev/null', '$(tar -xf oud.tar)', 'EOF'], ['cat <<-EOF', '`tar -xf oud.tar`', 'EOF']]) {
+    assert.equal(lezer(null, null, null, ['      - run: |'].concat(blok.map(r => '          ' + r))).klasse, null, 'tussenstap ' + blok.join(' / '));
+    assert.equal(lezer(null, blok).klasse, null, 'in de stap van de producent: ' + blok.join(' / '));
+  }
+  /* Wat echt tussen enkele aanhalingstekens staat, voert de schil niet uit; de
+     oude regex weigerde de printf (dicht, maar niet wat de schil doet). */
+  for (const stil of [["echo '`$(klaar)`'"], ["echo \"it's\" klaar \"it's\""], ["printf '%s' \"it's\" '$(tar -xf oud.tar)'"], ['echo "a\\"b" klaar'],
+    ["cat <<'EOF' > /dev/null", '$(tar -xf oud.tar)', 'EOF'], ['cat <<-"EOF"', '`tar -xf oud.tar`', 'EOF']])
+    assert.equal(lezer(null, null, null, ['      - run: |'].concat(stil.map(r => '          ' + r))).klasse, 'vorige-run', 'tussenstap ' + stil.join(' / '));
+  /* De opdracht van de lezer en de rij van de producent zelf. */
+  for (const lees of ['--uit=lijst.json --a="it\'s" "$(tar -xf oud.tar)" --b="it\'s"', '--uit=lijst.json --a="\'" $(tar -xf oud.tar) --b="\'"'])
+    assert.equal(lezer(lees).klasse, null, 'de lezer: ' + lees);
+  const producent = deelIn({ 'w.yml': kop.concat(job('live', null, ['      - run: |',
+    '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json --a="it\'s" "$(tar -xf oud.tar)" --b="it\'s"', '        env:',
+    '          CI_RUN_ID: ${{ inputs.ci_run }}', '      - run: node scripts/triage.js --uit=lijst.json'])) });
+  assert.equal(producent.get('scripts/outputcollect.js').klasse, 'vorige-run');
+  assert.equal(producent.get('scripts/triage.js').klasse, null, 'de producent');
+});
+
 test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
   const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });

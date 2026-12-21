@@ -816,9 +816,13 @@ const HEREDOC_UIT = /(?<!<)<<(?!<)(?!-?\s*(?:''|"[A-Za-z_]\w*"))/;
    en test -v of [ -v, en voor test of [ met een variabele die -v kan zijn: een
    variabele telt alleen direct na een letterlijk eenplaatsig teken (-n, -f,
    maar niet -v, -R, -a of -o) of naast een letterlijke vergelijking (=, -eq),
-   want daar leest test hem als operand (test -n "$gevonden" in ci.yml). */
+   want daar leest test hem als operand (test -n "$gevonden" in ci.yml).
+   Ook een benoemde fd voor een omleiding (tegenkeuring aanval 3, code): in
+   : {a[n]}>/dev/null rekent bash de index n uit en zet zo een naam die er niet
+   staat, en {x}>/dev/null zet x op het nummer van de fd. */
 const VEILIGE_ACCOLADE = /\$\{[A-Za-z_]\w*(?::?[-+?][^${}`\[\]\\]*)?\}/g;
-const rekent = t => /\$\[|\(\(|\[\[|(?:^|[\s;&|(!])[A-Za-z_]\w*\[[^\]]*\]\+?=/.test(t) || t.replace(VEILIGE_ACCOLADE, '').includes('${');
+const rekent = t => /\$\[|\(\(|\[\[|(?:^|[\s;&|(!])[A-Za-z_]\w*\[[^\]]*\]\+?=|\{[A-Za-z_]\w*(?:\[[^\]]*\])?\}[<>]/.test(t) ||
+  t.replace(VEILIGE_ACCOLADE, '').includes('${');
 const EENPLAATSIG = /^-[A-Za-z]$/, VERGELIJK = /^(?:=|==|!=|<|>|-(?:eq|ne|lt|le|gt|ge|nt|ot|ef))$/, ALS_NAAM = ['-v', '-R', '-a', '-o'];
 const operand = (a, i) => (EENPLAATSIG.test(a[i - 1] || '') && !ALS_NAAM.includes(a[i - 1])) || VERGELIJK.test(a[i - 1] || '') || VERGELIJK.test(a[i + 1] || '');
 function leestNaam(o) {

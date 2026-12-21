@@ -1166,7 +1166,9 @@ test('wat de stap voor de rij zet: een som op een opgebouwde naam of op een waar
     const naar = ['y=' + naam.slice(0, 3), 'y=${y}' + naam.slice(3)], som = ['y=' + naam.slice(0, 3), 'y=${y}' + naam.slice(3) + '=1'];
     assert.equal(blok(ws, doel, rij, env, naar.concat('echo "$y"'), als), klasse, 'de opzet: ' + doel);
     for (const voor of [naar.concat(': $(( $y = 1 ))'), naar.concat('(( $y = 1 ))'), naar.concat('(( $y++ ))'), som.concat('(( y ))'), som.concat('[[ y -eq 1 ]]'),
-      som.concat('echo $[y]'), som.concat('x=1', 'echo ${x:y}'), som.concat('echo ${a[y]}'), som.concat('a[y]=1'), som.concat('[ -v a[y] ]'), som.concat('test -v a[y]')])
+      som.concat('echo $[y]'), som.concat('x=1', 'echo ${x:y}'), som.concat('echo ${a[y]}'), som.concat('a[y]=1'), som.concat('[ -v a[y] ]'), som.concat('test -v a[y]'),
+      /* Een benoemde fd met een index (tegenkeuring aanval 3, code): bash rekent de index uit. */
+      som.concat(': {a[y]}>/dev/null'), som.concat('echo x {a[y]}>/dev/null'), som.concat('exec {a[y]}<&0')])
       assert.equal(blok(ws, doel, rij, env, voor, als), null, doel + ' na ' + voor.join(' / '));
   }
 });

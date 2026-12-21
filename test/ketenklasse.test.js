@@ -602,6 +602,31 @@ test('de producent: een uitbreiding achter een apostrof tussen dubbele aanhaling
   assert.equal(producent.get('scripts/triage.js').klasse, null, 'de producent');
 });
 
+/* WAT BEPAALT WAT ER LAADT, EN DE CODE ZELF (tegenkeuring D3 ronde 3).
+   onschuldig() nam elke toekenning aan, ook PATH=./nep:$PATH: de volgende
+   `node` kan dan een nepprogramma zijn. Net zo NODE_OPTIONS, NODE_PATH,
+   LD_PRELOAD en IFS. En een letterlijke omleiding naar het script van de
+   producent of de lezer zelf (printf x > scripts/outputcollect.js) noemt
+   het gelezen bestand niet, en maakt toch wat er gemeten wordt. Beide braken
+   de erfregel niet: open falen. */
+test('de producent: een toekenning die bepaalt wat er laadt, of een omleiding naar de code, bewijst niets', () => {
+  assert.equal(lezer().klasse, 'vorige-run', 'de opzet');
+  /* Een gewone toekenning en een omleiding naar een gewoon bestand blijven onschuldig. */
+  for (const stil of ['STATUS=0', 'echo klaar > klaar.txt', 'echo klaar | tee -a log.txt'])
+    assert.equal(lezer(null, null, null, ['      - run: |', '          ' + stil]).klasse, 'vorige-run', 'tussenstap ' + stil);
+  for (const v of ['PATH=./nep:$PATH', 'NODE_OPTIONS=--require=./scripts/maak.js', 'NODE_PATH=./nep', 'LD_PRELOAD=./nep.so', 'IFS=,', 'PATH=./nep:$PATH echo x',
+    'printf x > scripts/outputcollect.js', 'printf x > scripts/triage.js', 'echo x >> ./scripts/lib/werkstroom.js', 'echo x > server/nep.js',
+    'echo x > test/nep.js', 'echo x > tooling/scripts/nep.js', 'echo x | tee scripts/outputcollect.js', 'echo x > node_modules/nep/index.js']) {
+    assert.equal(lezer(null, null, null, ['      - run: |', '          ' + v]).klasse, null, 'tussenstap ' + v);
+    assert.equal(deelIn({ 'w.yml': kop.concat(job('live', null, ['      - run: |', '          ' + v,
+      '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}',
+      '      - run: node scripts/triage.js --uit=lijst.json'])) }).get('scripts/triage.js').klasse, null, 'in de stap van de producent, voor hem: ' + v);
+  }
+  /* In een stap met een eigen werkmap valt elk pad daaronder: daar is geen omleiding een gewoon bestand. */
+  assert.equal(lezer(null, null, null, ['      - run: echo x > outputcollect.js']).klasse, 'vorige-run', 'zonder werkmap');
+  assert.equal(lezer(null, null, null, ['      - run: echo x > outputcollect.js', '        working-directory: scripts']).klasse, null, 'met werkmap');
+});
+
 test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
   const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });

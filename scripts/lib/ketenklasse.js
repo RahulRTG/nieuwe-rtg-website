@@ -366,6 +366,8 @@ function runnerStap(gat, ctx, v) {
   if (!st) return false;
   const gevonden = st.voor.filter(o => zetIets(o, ['gevonden']) || /(?<![\w$])gevonden(?!\w)/.test(o.replace(/\$(?:\{gevonden\}|gevonden(?!\w))/g, '')));
   if (gevonden.length !== 1 || gevonden[0] !== v.stap) return false;
+  const job = jobVan(gat, ctx.werkstromen), ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
+  if (werkmapVan(st.stappen[st.i], job, ws)) return false;
   if (st.voor.some(o => o !== v.stap && !onschuldig(o) && !v.opdracht.test(o))) return false;
   return st.stappen.slice(0, st.i).every(s => isDownload(s, v.download) ||
     (!noemtIn(Object.assign({}, s, { run: undefined, name: undefined, __regel: undefined }), v.download.path) &&
@@ -466,8 +468,9 @@ function rijBewijs(r, ctx) {
    opdracht van de lezer staat alleen wat het bestand aantoonbaar NIET maakt.
    Dat is een rij van een keten-eigen doel, de lezer zelf in zijn stap, een
    opdracht uit ONSCHULDIG (die schrijft niets dan zijn uitvoer en een
-   letterlijke omleiding), en voor de eerste producent een checkout van deze
-   boom of een setup-node. Ook voor de producent telt het: zakt hij voor hij
+   letterlijke omleiding naar een gewoon bestand, zonder toekenning aan wat
+   laadt), en voor de eerste producent een checkout van deze boom of een
+   setup-node. Ook voor de producent telt het: zakt hij voor hij
    schrijft, dan staat er nog wat een eerdere stap maakte, en de triage draait
    juist dan. Een andere `uses`, een andere schil dan bash of sh, een opdracht
    met $( ), backticks, procesvervanging (`<( )`, `>( )`) of een expressie van
@@ -516,20 +519,33 @@ function breidtUit(opdracht) {
   return t === null || /\$\{\{/.test(String(opdracht)) || /\$'/.test(t) || HEREDOC_UIT.test(t) || UITBREIDING.test(t);
 }
 const VOOR_PRODUCENT = [[/^actions\/checkout@/, ['persist-credentials', 'fetch-depth', 'fetch-tags', 'show-progress', 'clean']], [/^actions\/setup-node@/, null]];
-/* Een letterlijke omleiding die de naam noemt, ving de regel hierboven al. */
-function onschuldig(opdracht) {
+/* Een letterlijke omleiding die de naam noemt, ving de regel hierboven al.
+   WAT LAADT, EN DE CODE ZELF (tegenkeuring D3 ronde 3). Hier telde elke
+   toekenning als onschuldig, ook PATH=./nep:$PATH (de volgende `node` kan dan
+   een nepprogramma zijn), en elke letterlijke omleiding, ook naar het script
+   van de producent of de lezer zelf. Nu breekt een toekenning aan een
+   variabele die bepaalt wat er laadt (LAAD) het bewijs, en maakt een
+   omleiding of een tee alleen een gewoon bestand (gewoonBestand): de uitvoer
+   van de stap, /dev/null, of een letterlijk relatief pad zonder .., buiten de
+   code (CODE: scripts/, server/, test/, tooling/, node_modules/ en
+   package.json), in een stap zonder eigen werkmap (daar valt elk pad onder). */
+const CODE = /^(?:\.\/)*(?:(?:scripts|server|test|tooling|node_modules)(?:\/|$)|package(?:-lock)?\.json$)/;
+const gewoonBestand = (w, werkmap) => KETENBESTAND.test(w) || /^\/dev\/(?:null|stdout|stderr)$/.test(w) ||
+  (!werkmap && /^[\w./-]+$/.test(w) && !w.startsWith('/') && !w.split('/').includes('..') && !CODE.test(w));
+function onschuldig(opdracht, werkmap) {
   if (breidtUit(opdracht)) return false;
   const t = schilTekst(opdracht);
-  const letterlijk = w => /^[\w./-]+$/.test(w);
   const rest = t.replace(/(?:\d|&)?>&\d+/g, ' ');
-  if ([...rest.matchAll(OMLEIDING)].some(m => !KETENBESTAND.test(m[1]) && !letterlijk(m[1]))) return false;
+  if ([...rest.matchAll(OMLEIDING)].some(m => !gewoonBestand(m[1], werkmap))) return false;
   const woorden = rest.replace(OMLEIDING, ' ').trim().split(/\s+/).filter(Boolean);
   while (woorden.length && SLEUTELWOORD.test(woorden[0])) woorden.shift();
-  while (woorden.length && /^[A-Za-z_]\w*=/.test(woorden[0])) woorden.shift();
+  for (let m; woorden.length && (m = TOEKENNING.exec(woorden[0])); woorden.shift()) if (LAAD.test(m[1])) return false;
   if (!woorden.length) return true;
-  return ONSCHULDIG.has(woorden[0]) && (woorden[0] !== 'tee' || woorden.slice(1).every(w => w.startsWith('-') || letterlijk(w)));
+  return ONSCHULDIG.has(woorden[0]) && (woorden[0] !== 'tee' || woorden.slice(1).every(w => w.startsWith('-') || gewoonBestand(w, werkmap)));
 }
 const schilVan = (s, job, ws) => s.shell || (((job.defaults || {}).run || {}).shell) || ((((ws && ws.doc && ws.doc.defaults) || {}).run || {}).shell);
+const werkmapVan = (s, job, ws) => { const w = s['working-directory'] || (((job.defaults || {}).run || {})['working-directory']) ||
+  ((((ws && ws.doc && ws.doc.defaults) || {}).run || {})['working-directory']); return w && !/^\.\/?$/.test(String(w)) ? String(w) : ''; };
 const noemtIn = (waarde, naam) => waarde !== undefined && waarde !== null && JSON.stringify(waarde).includes(naam);
 function producentVan(r, ctx, eigen, alle) {
   const gat = r.gat;
@@ -577,7 +593,7 @@ function producentVan(r, ctx, eigen, alle) {
     for (const o of os.slice(0, eind + 1)) {
       const x = alle.find(y => y.gat.werkstroom === gat.werkstroom && y.gat.job === gat.job && y.gat.regel === s.__regel && y.gat.opdracht === o);
       if (x && !breidtUit(o) && (eigen.has(x.doel) || (i === tot && x.doel === r.doel && o === gat.opdracht))) continue;
-      if (!onschuldig(o)) return null;
+      if (!onschuldig(o, werkmapVan(s, job, ws))) return null;
     }
   }
   const klassen = new Set([...makers].map(d => eigen.get(d)));

@@ -3002,3 +3002,62 @@ test('een losse rij na setup-node vraagt de node die die actie zet, en draait ni
     assert.match(r.waarom, new RegExp('node:' + nvmrc.replace(/\./g, '\\.')));
   }
 });
+
+/* WAT EEN POORT ACHTERLAAT, GAAT MET HEM MEE (proefdraai van de Slotsuite).
+   draai() startte een rij met spawnSync, en die doodt bij afloop of bij zijn
+   grens alleen het directe kind. De proefdraai vond daarna nog servers op
+   PORT 35173 en 4091: een volgende poort op die poort beproefde dan een wees
+   en niet HEAD. Nu draait de rij in een eigen procesgroep
+   (scripts/lib/procesgroep.js), en na afloop gaat die hele groep weg, zoals
+   de runner aan het eind van een job opruimt. */
+function kleinkind(map, stdio) {
+  const pidbestand = path.join(map, stdio + '.pid');
+  const js = "const c = require('child_process').spawn('sleep', ['20'], { stdio: '" + stdio + "' }); c.unref();" +
+    " require('fs').writeFileSync(process.argv[1], String(c.pid));";
+  return { pidbestand, opdracht: process.execPath + " -e \"" + js + "\" " + pidbestand };
+}
+const leeftNog = pid => {
+  try { process.kill(pid, 0); } catch (e) { return e.code === 'EPERM'; }
+  try { const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return st.slice(st.lastIndexOf(')') + 2, st.lastIndexOf(')') + 3) !== 'Z'; }
+  catch (e) { return true; }
+};
+async function sterftBinnen(pid, ms) {
+  for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (!leeftNog(pid)) return true; await new Promise(r => setTimeout(r, 50)); }
+  return !leeftNog(pid);
+}
+
+test('een rij laat geen kleinkind achter, ook niet een dat de uitvoer vasthoudt', { skip: process.platform === 'win32' }, async () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rijgroep-'));
+  try {
+    for (const stdio of ['ignore', 'inherit']) {
+      const k = kleinkind(map, stdio);
+      const t0 = Date.now();
+      const r = lokaal.draai({ opdracht: k.opdracht, omgeving: {} });
+      assert.equal(r.ok, true, r.uit);
+      assert.ok(Date.now() - t0 < 10000, stdio + ': de rij wacht niet op het kleinkind (' + (Date.now() - t0) + ' ms)');
+      const pid = Number(fs.readFileSync(k.pidbestand, 'utf8'));
+      assert.ok(await sterftBinnen(pid, 3000), stdio + ': het kleinkind ' + pid + ' leeft na de rij nog');
+    }
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* En als de ronde zelf weggaat terwijl de rij loopt: de ronde wacht in
+   spawnSync en kan op een signaal niets meer doen. Ook met SIGKILL op de
+   ronde alleen gaat de groep van de rij mee. */
+test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { skip: process.platform === 'win32' }, async () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rijgroep-'));
+  const { spawn } = require('node:child_process');
+  try {
+    const pidbestand = path.join(map, 'kleinkind.pid');
+    const js = "const c = require('child_process').spawn('sleep', ['20'], { stdio: 'ignore' });" +
+      " require('fs').writeFileSync(process.argv[1], String(c.pid)); setTimeout(() => {}, 20000);";
+    const rij = { opdracht: process.execPath + " -e \"" + js + "\" " + pidbestand, omgeving: {} };
+    const ronde = spawn(process.execPath, ['-e', 'require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js')) +
+      ').draai(' + JSON.stringify(rij) + ')'], { stdio: 'ignore' });
+    for (const t0 = Date.now(); !fs.existsSync(pidbestand) && Date.now() - t0 < 10000;) await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 100));
+    const pid = Number(fs.readFileSync(pidbestand, 'utf8'));
+    ronde.kill('SIGKILL');
+    assert.ok(await sterftBinnen(pid, 3000), 'het kleinkind ' + pid + ' leeft na de ronde nog');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});

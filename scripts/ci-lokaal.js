@@ -1003,13 +1003,46 @@ function argvVan(rij) {
   if (!vlag || w.includes(vlag)) return w;
   return w[0] === 'npm' && !w.includes('--') ? w.concat(['--', vlag]) : w.concat([vlag]);
 }
+/* IN EEN EIGEN PROCESGROEP, EN DIE GAAT NA AFLOOP WEG (proefdraai van de
+   Slotsuite). spawnSync doodt bij zijn grens alleen het directe kind, en na
+   afloop niets: een server die de poort op de achtergrond startte, bleef als
+   wees op zijn poort staan (PORT 35173 en 4091), en een volgende poort op die
+   poort beproefde dan die wees in plaats van HEAD. De runner van de keten
+   ruimt aan het eind van een job alles op. Hier draait de rij daarom via
+   scripts/lib/procesgroep.js, net als een herspeelde stap: een eigen groep,
+   de grens op de hele groep, een signaal op de ronde gaat door naar de groep,
+   en verdwijnt de ronde (ook met SIGKILL), dan gaat de groep mee. Na afloop
+   doodt draai() de groep. De uitvoer gaat naar een bestand en niet door een
+   pijp: een kleinkind dat de pijp openhoudt, hield spawnSync anders tot de
+   grens vast. */
+const PROCESGROEP = path.join(__dirname, 'lib', 'procesgroep.js');
+const RIJGRENS = 90 * 60 * 1000;
 function draai(rij, wortel) {
   const w = argvVan(rij);
   const t0 = Date.now();
-  const r = spawnSync(w[0], w.slice(1), { cwd: path.join(wortel || WORTEL, (rij.gat && rij.gat.werkmap) || ''), encoding: 'utf8', timeout: 90 * 60 * 1000,
-    maxBuffer: 256 * 1024 * 1024, env: kindOmgeving(rij) });
-  return { ok: r.status === 0, code: r.status === null ? 'afgebroken' : r.status,
-    uit: String(r.stdout || '') + String(r.stderr || ''), ms: Date.now() - t0 };
+  const map = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-rij-'));
+  const [log, groepen, uitslag] = ['uit.log', 'groepen', 'uitslag.json'].map(n => path.join(map, n));
+  let u = null, uit = '';
+  try {
+    const fd = fs.openSync(log, 'a');
+    try {
+      spawnSync(process.execPath, [PROCESGROEP, String(RIJGRENS), groepen, uitslag,
+        path.join(wortel || WORTEL, (rij.gat && rij.gat.werkmap) || ''), w[0], ...w.slice(1)],
+      { input: JSON.stringify(kindOmgeving(rij)), env: {}, stdio: ['pipe', fd, fd], timeout: RIJGRENS + 30000, killSignal: 'SIGKILL' });
+    } finally { fs.closeSync(fd); }
+  } finally {
+    let lijst = '';
+    try { lijst = fs.readFileSync(groepen, 'utf8'); } catch (e) { /* geen groep */ }
+    for (const g of lijst.split('\n').map(Number).filter(n => Number.isInteger(n) && n > 1)) try { process.kill(-g, 'SIGKILL'); } catch (e) { /* al weg */ }
+    try { u = JSON.parse(fs.readFileSync(uitslag, 'utf8')); } catch (e) { /* geen uitslag */ }
+    try { uit = fs.readFileSync(log, 'utf8'); } catch (e) { /* geen uitvoer */ }
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+  const goed = !!u && u.status === 0 && !u.verlopen && !u.onderbroken && !u.fout;
+  const waarom = !u ? 'de rij gaf geen uitslag' : u.fout ? u.fout : u.verlopen ? 'de grens van de rij (' + duur(RIJGRENS) + ') is voorbij'
+    : u.onderbroken ? 'onderbroken met ' + u.onderbroken : null;
+  return { ok: goed, code: u && !waarom && u.status !== null ? u.status : 'afgebroken',
+    uit: uit + (waarom ? (uit && !uit.endsWith('\n') ? '\n' : '') + '[ci-lokaal] ' + waarom + '\n' : ''), ms: Date.now() - t0 };
 }
 
 /* WELKE BESTANDEN STAAN ER NA AFLOOP ANDERS IN DE BOOM?

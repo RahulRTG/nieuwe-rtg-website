@@ -700,13 +700,21 @@ function voer(stap, c) {
       if (String(kop.stdout).trim() !== c.sha) return { outcome: 'failure', melding: 'de ondiepe checkout staat niet op ' + c.sha };
       return { outcome: 'success', melding: 'ondiepe checkout (diepte ' + stap.diepte + ') op ' + c.sha };
     }
+    /* De node die de keten zet, en de npm die bij die node hoort: setup-node
+       zet ze samen neer, en `npm ci` en `npm run` in de stappen erna draaien
+       op die npm (tegenkeuring ronde 9; dezelfde peiling als node:<versie>
+       voor een losse rij, met de omgeving van de stappen). */
     if (stap.soort === 'setup-node') {
       const wil = versieVan(c.werkruimte, stap.met);
-      const r = spawnSync('node', ['--version'], { encoding: 'utf8', env: c.omgeving({}), timeout: 30000 });
+      const env = c.omgeving({});
+      const r = spawnSync('node', ['--version'], { encoding: 'utf8', env, timeout: 30000 });
       const heeft = String(r.stdout || '').trim().replace(/^v/, '');
       schrijf('node ' + heeft + ', de keten zet ' + wil);
-      return heeft && (heeft === wil || heeft.startsWith(wil + '.')) ? { outcome: 'success' }
-        : { outcome: 'failure', melding: 'node ' + (heeft || '(geen)') + ' op deze machine, de keten zet ' + wil };
+      if (!heeft || (heeft !== wil && !heeft.startsWith(wil + '.')))
+        return { outcome: 'failure', melding: 'node ' + (heeft || '(geen)') + ' op deze machine, de keten zet ' + wil };
+      const npm = require('../ci-lokaal').npmAnders(env);
+      schrijf(npm || 'de npm op het PATH is die van deze node');
+      return npm ? { outcome: 'failure', melding: npm } : { outcome: 'success' };
     }
     if (stap.soort === 'cache') {
       schrijf('geen cache: de replay speelt een lege cache, een uitkomst die de keten ook kent');

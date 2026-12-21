@@ -281,9 +281,10 @@ function voorzieningStaat(naam, gat, vers, wortel) {
    npm op dat PATH de npm zijn die naast die node staat
    (<prefix>/lib/node_modules/npm). Wat dit niet ziet: een `npm i -g npm@x`
    die de npm naast de node zelf vervangt; welke npm bij welke node hoort,
-   staat niet op deze machine. */
-function npmAnders() {
-  const env = require('./lib/kindomgeving').kindOmgeving({ omgeving: {} });
+   staat niet op deze machine. `env` is de omgeving van de stap: een
+   herspeelde job (scripts/lib/jobreplay.js, setup-node) peilt met de zijne
+   (tegenkeuring ronde 9). */
+function npmAnders(env = require('./lib/kindomgeving').kindOmgeving({ omgeving: {} })) {
   const node = spawnSync('node', ['-p', 'process.execPath'], { encoding: 'utf8', timeout: 20000, env });
   let bij = null;
   try {
@@ -1355,7 +1356,7 @@ function controle() {
 
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
-module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
+module.exports = { schoneCheckout, voorzieningStaat, npmAnders, vastgelegdeBrowser, gitRef, plan, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
   woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, refStand, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

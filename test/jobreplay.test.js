@@ -695,6 +695,35 @@ test('een andere nodeversie dan de keten zet, laat de job zakken en de rest over
   } finally { weg(); }
 });
 
+/* EN DE NPM NAAST DIE NODE (tegenkeuring ronde 9). setup-node zet een node met
+   de npm uit zijn uitgave. node:<versie> peilt dat voor een losse rij
+   (scripts/ci-lokaal.js, npmAnders), maar de setup-node van een replay keek
+   alleen naar `node --version`: met de goede node en een npm van een andere
+   installatie op het PATH van de stappen speelde de replay `npm ci` en `npm
+   run` op die npm, en meldde groen. */
+test('setup-node in een replay vraagt ook de npm die bij die node hoort, op het PATH van de stappen', () => {
+  const { repo, weg } = wegwerpRepo();
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replaynpm-'));
+  const eigen = JSON.parse(fs.readFileSync(path.join(path.dirname(path.dirname(fs.realpathSync(process.execPath))),
+    'lib', 'node_modules', 'npm', 'package.json'), 'utf8')).version;
+  fs.symlinkSync(process.execPath, path.join(bin, 'node'));
+  const omgeving = env => lokaal.kindOmgeving({ omgeving: Object.assign({ PATH: bin + path.delimiter + process.env.PATH }, env) });
+  const tekst = jobTekst(['      - uses: ' + SETUP_NODE, '        with:', "          node-version-file: '.nvmrc'", '      - id: na', '        run: npm --version']);
+  try {
+    fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\necho 10.9.9\n', { mode: 0o755 });
+    let { uit } = speel(tekst, repo, { omgeving });
+    assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'failure', 'skipped'], 'een andere npm naast de goede node');
+    assert.match(uit.stappen[1].melding, /npm 10\.9\.9/);
+    assert.ok(uit.stappen[1].melding.includes(eigen), uit.stappen[1].melding);
+    fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\necho ' + eigen + '\n', { mode: 0o755 });
+    ({ uit } = speel(tekst, repo, { omgeving }));
+    assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success'], 'de npm van die node');
+  } finally {
+    fs.rmSync(bin, { recursive: true, force: true });
+    weg();
+  }
+});
+
 test('upload-artifact laat een verborgen pad weg tenzij include-hidden-files', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-upload-'));
   try {

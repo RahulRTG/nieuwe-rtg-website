@@ -111,7 +111,12 @@ const padVan = s => String((s.with || {}).path || '').replace(/\/+$/, '');
    Dus ontbreekt hij lokaal niet. Een stap die hier met de hand staat, draagt
    het niet, ook niet als hij hetzelfde script draait; test/ketenlokaal.test.js
    houdt bij welke stappen het merk hebben. */
-const gelijkAan = g => ({ keten: { werkstroom: g.werkstroom, regel: g.regel, doel: g.doel } });
+/* `sluiting`: wat het been laadt en dat een waarde van de runner leest
+   (scripts/lib/runnersluiting.js, herstelronde 6). De bewijsladder zet het in
+   lokaalNiet, en dan voor het been zoals het hier draait, niet voor de stap
+   met al zijn benen samen. Een been zonder zo'n lezing draagt het veld niet. */
+const gelijkAan = g => ({ keten: Object.assign({ werkstroom: g.werkstroom, regel: g.regel, doel: g.doel },
+  (g.runnerSluiting || []).length ? { sluiting: g.runnerSluiting } : {}) });
 function oordeelUitKeten(W, poorten, jobs, doel, weiger) {
   const oordelen = poorten.filter(g => g.doel === doel);
   if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
@@ -526,8 +531,14 @@ function toetsenVanKeten(tekst, ronde) {
     benen.forEach((b, i) => {
       const { args, env, haken, eist } = draaien[i];
       for (const e of eist) hakenEist.add(e);
-      /* Wat een been vraagt, mag alleen komen uit zijn haken: die eist de laag. */
-      if ((b.voorzieningen || []).some(v => !eist.includes(v)) || b.werkmap) weiger(b.opdracht + ' vraagt een voorziening of een eigen werkmap, en de testlaag eist alleen wat zijn haken vragen');
+      /* Wat een been vraagt, mag alleen komen uit zijn haken of uit de inrichting
+         van zijn job: die eist de laag. Een programma dat de job met apt neerzet,
+         vraagt een been sinds herstelronde 6 zelf, als wat het laadt pas zonder
+         dat programma op een waarde van de runner beslist (test/lib/coturn.js,
+         scripts/lib/runnersluiting.js). */
+      const inJob = inrichtingVan([jobs[job]], weiger).filter(v => v.startsWith('programma:'));
+      if ((b.voorzieningen || []).some(v => !eist.includes(v) && !inJob.includes(v)) || b.werkmap)
+        weiger(b.opdracht + ' vraagt een voorziening of een eigen werkmap, en de testlaag eist alleen wat zijn haken en de inrichting van zijn job vragen');
       const id = [job, ...Object.values(b.been || {})].join('-');
       const werkruimte = path.join(ronde, 'werkruimte', id);
       let dekking = null;

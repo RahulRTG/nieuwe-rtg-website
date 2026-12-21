@@ -108,3 +108,68 @@ test('meetbron.js: GITHUB_ACTIONS is alleen het etiket', () => {
   assert.equal(lok[0], 'lokaal');
   assert.deepEqual(ci.slice(1), lok.slice(1), 'de rest van de bron is gelijk');
 });
+
+/* De regel op een werkstroom: dezelfde toets in een job met en zonder coturn. */
+test('een voorwaarde die de job niet inlost, maakt de rij een andere handeling; een job die haar inlost, vraagt het programma', () => {
+  const yml = ['on:', '  pull_request:', 'jobs:',
+    '  met:', '    runs-on: ubuntu-latest', '    steps:',
+    '      - run: |', '          sudo apt-get update -qq && sudo apt-get install -y -qq coturn',
+    '      - run: node --test test/rtc-relay.test.js',
+    '  zonder:', '    runs-on: ubuntu-latest', '    steps:',
+    '      - run: node --test test/rtc-relay.test.js',
+    '  later:', '    runs-on: ubuntu-latest', '    steps:',
+    '      - run: node --test test/rtc-relay.test.js',
+    '      - run: sudo apt-get install -y coturn'].join('\n');
+  const gaten = W.poortenVan('f.yml', yml).filter(g => g.soort === 'toets');
+  const met = gaten.find(g => g.job === 'met'), zonder = gaten.find(g => g.job === 'zonder');
+  /* Een pakket dat pas na de stap komt, heeft de stap niet. */
+  assert.equal(W.oordeel(gaten.find(g => g.job === 'later')).soortReden, 'runnersluiting');
+  assert.equal(W.oordeel(met).lokaal, true);
+  assert.ok(met.voorzieningen.includes('programma:turnserver'), JSON.stringify(met.voorzieningen));
+  assert.deepEqual(met.runnerBeslist, []);
+  const o = W.oordeel(zonder);
+  assert.equal(o.lokaal, false);
+  assert.equal(o.soortReden, 'runnersluiting');
+  assert.match(o.reden, /test\/lib\/coturn\.js \(CI\)/);
+  assert.match(o.reden, /coturn niet neer/);
+  assert.ok(!zonder.voorzieningen.includes('programma:turnserver'));
+});
+
+test('de echte keten: de afbouw in de job image is een andere handeling, en telt niet meer als lokaal', () => {
+  const afbouw = W.poorten().find(g => g.werkstroom === 'release-image.yml' && g.opdracht === 'npm run afbouw:software');
+  const o = W.oordeel(afbouw);
+  assert.equal(o.soortReden, 'runnersluiting', o.reden);
+  assert.match(o.reden, /test\/lib\/coturn\.js/);
+  /* De route speelt hem, maar zegt dat het een andere vorm is. */
+  const route = require('../scripts/kwalificatie').lokaalRoute(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
+  const stap = route.stappen.find(s => s.opdracht === 'npm run afbouw:software');
+  assert.match(stap.anders, /coturn/);
+  assert.ok(route.stappen.filter(s => s !== stap).every(s => !s.anders), 'alleen de afbouw');
+  const ms = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen);
+  assert.equal(ms.find(m => m.doel === 'npm run afbouw:software').lokaal, false);
+  const kw = ms.find(m => m.doel === 'scripts/kwalificatie.js');
+  assert.ok(kw.lokaalNiet.some(r => r.rij === 'release-image.yml:' + afbouw.regel && r.soortReden === 'runnersluiting'),
+    'de na-controle volgt hier op een andere afbouw: ' + JSON.stringify(kw.lokaalNiet));
+  /* En een replay van de job speelt hem evenmin: dan telde hij via een omweg toch. */
+  const wacht = W.poorten().filter(g => g.werkstroom === 'wacht.yml' && g.job === 'browser');
+  assert.ok(wacht.some(g => (g.runnerBeslist || []).length));
+  const ws = W.werkstromen().find(x => x.bestand === 'wacht.yml');
+  const m = require('../scripts/lib/jobreplay').herspeelbaar(ws, 'browser', wacht);
+  assert.equal(m.ja, false);
+  assert.equal(m.soortReden, 'runnersluiting', m.waarom);
+});
+
+test('de echte keten: een scherf van de toetsen vraagt turnserver, en de testlaag eist het', () => {
+  const g = W.poorten().find(x => x.werkstroom === 'ci.yml' && x.job === 'toetsscherf' && x.doel === 'scripts/test-runner.js');
+  assert.ok(g.voorzieningen.includes('programma:turnserver'));
+  assert.deepEqual(g.runnerBeslist, []);
+  const lagen = require('../scripts/slotsuite').LAGEN;
+  const laag = lagen.find(l => (l.stappen || []).some(s => s[2] && s[2].keten && s[2].keten.doel === 'scripts/test-runner.js'));
+  assert.ok(laag.eist.includes('programma:turnserver'), JSON.stringify(laag.eist));
+  /* En een open lezing staat bij het mechanisme in lokaalNiet. */
+  const tr = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen).find(m => m.doel === 'scripts/test-runner.js');
+  const rij = tr.lokaalNiet.find(r => r.rij === 'ci.yml:' + g.regel);
+  assert.equal(rij.soortReden, 'runnersluiting');
+  assert.match(rij.waarom, /test\/outputshards\.test\.js \(GITHUB_SHA\)/);
+  assert.doesNotMatch(rij.waarom, /coturn|meetbron/, 'een ingeloste voorwaarde en een etiket staan er niet in');
+});

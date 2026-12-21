@@ -56,6 +56,7 @@
 const fs = require('fs');
 const path = require('path');
 const W = require('./lib/werkstroom');
+const W_RS = require('./lib/runnersluiting');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, 'BEWIJSLADDER.json');
@@ -484,8 +485,13 @@ function kwalificatieRoute(lagen) {
     .find(a => a[0] === 'scripts/kwalificatie.js' && a.includes('--lokaal'));
   if (!args) return null;
   const afbouw = args.includes('--afbouw');
-  const stappen = require('./kwalificatie').lokaalRoute(WORTEL, ROUTEWAARDEN, { afbouw }).stappen.filter(s => s.doel);
-  return { afbouw, doelen: new Set(stappen.map(s => s.doel)), gelijk: stappen.map(s => 'release-image.yml:' + s.regel + ' ' + s.doel) };
+  const alle = require('./kwalificatie').lokaalRoute(WORTEL, ROUTEWAARDEN, { afbouw }).stappen.filter(s => s.doel);
+  /* Een stap die de route in een andere vorm speelt (`anders`, herstelronde 6:
+     wat hij laadt leest een waarde van de runner die in deze job beslist),
+     telt niet als dezelfde vorm. Hij staat bij de kwalificatie in lokaalNiet. */
+  const stappen = alle.filter(s => !s.anders);
+  return { afbouw, doelen: new Set(stappen.map(s => s.doel)), gelijk: stappen.map(s => 'release-image.yml:' + s.regel + ' ' + s.doel),
+    anders: alle.filter(s => s.anders) };
 }
 function gelijkvormVan(lagen) {
   const uit = new Set();
@@ -495,7 +501,20 @@ function gelijkvormVan(lagen) {
   }
   return uit;
 }
-function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
+/* Per merk wat de benen van die rij laden en dat de runner leest, samen. */
+function merkSluitingVan(lagen) {
+  const uit = new Map();
+  for (const laag of lagen || []) for (const stap of laag.stappen || []) {
+    const k = stap && stap[2] && stap[2].keten;
+    if (!k || !((stap[1] && stap[1][1]) || []).includes(k.doel)) continue;
+    const sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;
+    const lijst = uit.get(sleutel) || [];
+    for (const l of k.sluiting || []) if (!lijst.some(x => x.bestand === l.bestand && x.naam === l.naam)) lijst.push(l);
+    uit.set(sleutel, lijst);
+  }
+  return uit;
+}
+function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSluiting) {
   if (!lokaal) return [];
   const eigen = DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel](route) : null;
   const plek = r => r.gat.werkstroom + ':' + r.gat.regel;
@@ -509,6 +528,12 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
     const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
     uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom, soortReden: 'grens' }, g));
   }
+  /* Een stap die de eigen route in een andere vorm speelt (herstelronde 6): de
+     afbouw, die hier niet zakt waar de keten zakt. De na-controle volgt hier
+     dus op een andere afbouw dan in de keten. */
+  for (const s of eigen && route ? route.anders || [] : [])
+    uit.push({ rij: eigen.werkstroom + ':' + s.regel, stap: s.stap, opdracht: s.opdracht, soortReden: 'runnersluiting',
+      waarom: 'de route speelt deze stap, maar in een andere vorm dan de keten: ' + s.anders });
   /* Hier draait een rij als het plan hem draait (niet in een replay), als de
      Slotsuite hem dekt, of als een laag hem in zijn vorm draait (het merk).
      Een keer per regel van de YAML: de benen van een matrix zijn dezelfde rij. */
@@ -531,6 +556,23 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
     ingericht.add(plek(r));
     uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'jobinrichting',
       waarom: 'de job ' + mist.join(', en ') + ' voor deze rij' });
+  }
+  /* WAT DE RIJ LAADT, LEEST EEN WAARDE VAN DE RUNNER (herstelronde 6,
+     scripts/lib/runnersluiting.js). De rij draait hier, ook in een replay of
+     als tweeling, maar een bestand in de sluiting leest CI, GITHUB_* of
+     RUNNER_*, en niemand ging na wat die lezing beslist: dat deel kan hier een
+     andere tak nemen. Een keer per regel van de YAML, soort `runnersluiting`. */
+  /* Een rij die hier alleen in de vorm van een laag draait (het merk), laadt
+     wat de benen van die laag laden: een ijking per been, niet de vereniging. */
+  const sluitingVan = r => NIET_HIER.includes(r.stand) && (merkSluiting || new Map()).has(plek(r) + ' ' + doel)
+    ? merkSluiting.get(plek(r) + ' ' + doel) : r.gat.runnerSluiting || [];
+  const geladen = new Set();
+  for (const r of rijen) {
+    if (r.doel !== doel || !hierRij(r, gelijk) || geladen.has(plek(r)) || !sluitingVan(r).length) continue;
+    geladen.add(plek(r));
+    uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'runnersluiting',
+      waarom: 'wat de rij laadt, leest een waarde die de runner in elke stap zet en die hier niet bestaat: ' +
+        W_RS.tekst(sluitingVan(r)) + '; wat die lezing beslist, is niet nagegaan, en hier kan dat deel een andere tak nemen' });
   }
   const reeksen = new Set();
   for (const r of rijen) {
@@ -615,6 +657,7 @@ function meet(opties) {
     herleidingen.set(rij.doel, lijst);
   }
   const gelijk = gelijkvormVan(lagen);
+  const merkSluiting = merkSluitingVan(lagen);
   const route = kwalificatieRoute(lagen);
   const werkstromen = W.werkstromen();
   for (const d of route ? route.doelen : []) { lokaalBereikbaar.add(d); onherleid.add(d); }
@@ -651,7 +694,7 @@ function meet(opties) {
       const m = { doel: r.doel, lokaal: !!r.lokaal, keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
-      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route, werkstromen);
+      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route, werkstromen, merkSluiting);
       if (niet.length) m.lokaalNiet = niet;
       if (andereVorm.has(r.doel)) m.andereVorm = andereVorm.get(r.doel);
       if (r.lokaal && herleidingen.has(r.doel)) {
@@ -698,7 +741,10 @@ function meet(opties) {
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele ' +
       'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`), of met node_modules en de node van het profiel terwijl ' +
-      'zijn job voor die rij geen pakketten installeert of geen node met setup-node zet (soort `jobinrichting`). `deelsLokaalRijen` telt die rijen; ' +
+      'zijn job voor die rij geen pakketten installeert of geen node met setup-node zet (soort `jobinrichting`), en elke rij die hier draait terwijl ' +
+      'wat hij laadt CI, GITHUB_* of RUNNER_* leest, een waarde die hier niet bestaat (soort `runnersluiting`, scripts/lib/runnersluiting.js). ' +
+      'Beslist zo\'n lezing aantoonbaar over de uitslag (een programma dat de job niet neerzet), dan is de rij hier een andere handeling en telt hij niet. ' +
+      '`deelsLokaalRijen` telt die rijen; ' +
       'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +
@@ -707,7 +753,8 @@ function meet(opties) {
       'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
       'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet in het profiel. De lange route van de kwalificatie ' +
       '(scripts/kwalificatie.js --lokaal --afbouw in de Slotsuite) speelt de rijen van de job `image` tot de na-controle in dezelfde vorm en ' +
-      'start daarvoor zelf de diensten van die job; die rijen tellen zo, ook de afbouw. `npm run ci:lokaal` peilt de machine wel echt. ' +
+      'start daarvoor zelf de diensten van die job; die rijen tellen zo, behalve de afbouw: die speelt de route in een andere vorm ' +
+      '(de job zet geen coturn neer, soort `runnersluiting`), en hij telt dus als keten. `npm run ci:lokaal` peilt de machine wel echt. ' +
       'Een gestempeld register dat ouder is ' +
       'dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
@@ -782,7 +829,7 @@ function controle(uitslag, oud) {
   return { register: true, gegroeid, profiel: zelfde ? null : { register: was, vers: uitslag.profiel }, telling };
 }
 
-module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, registerInhoud, kwalificatieRoute,
+module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
   controle };
 
 /* ==========================================================================

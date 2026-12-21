@@ -1016,7 +1016,10 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   const inCi = e2e.filter(r => r.gat.werkstroom === 'ci.yml'), wacht = e2e.filter(r => r.gat.werkstroom === 'wacht.yml');
   assert.ok(inCi.length && inCi.every(r => r.stand === 'gedekt'), 'de Slotsuite draait de schermtoetsen al, en de keten niet nog eens: ' +
     e2e.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.stand).join(', '));
-  assert.deepEqual(wacht.map(r => [r.stand, r.soortReden]), [['niet-lokaal', 'andere-vorm']]);
+  /* Sinds herstelronde 6 is die vorm al eerder een andere handeling: de job
+     zet geen coturn neer, en test/lib/coturn.js gooit dan onder CI waar hij
+     hier overslaat (scripts/lib/runnersluiting.js). */
+  assert.deepEqual(wacht.map(r => [r.stand, r.soortReden || r.oordeel.soortReden]), [['niet-lokaal', 'runnersluiting']]);
   const oordeel = rijen.filter(r => r.doel === 'scripts/schermen.js');
   assert.deepEqual(oordeel.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'artefact']],
     'de lokale keten kan het oordeel zelf niet draaien: zijn journalen komen uit de Slotsuite');
@@ -1027,7 +1030,7 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   assert.equal(m('scripts/schermen.js').lokaal, true, 'het oordeel draait in de Slotsuite');
   assert.deepEqual(m('scripts/schermen.js').lokaalNiet.map(x => [x.rij, x.soortReden]), [['ci.yml:' + oordeel[0].gat.regel, 'checkout']],
     'en het mist daar niets van de keten, behalve dat zijn job ondiep uitcheckt');
-  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]), wacht.map(r => ['wacht.yml:' + r.gat.regel, 'andere-vorm'])
+  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]), wacht.map(r => ['wacht.yml:' + r.gat.regel, 'runnersluiting'])
     .concat([...new Set(inCi.map(r => 'ci.yml:' + r.gat.regel))].map(p => [p, 'checkout'])),
     'de schermtoetsen missen lokaal de volle ronde van wacht.yml, en de job schermen checkt ondiep uit');
   /* Zonder de schermlaag draait de lokale keten de schermtoetsen weer zelf, en
@@ -1595,11 +1598,18 @@ test('de bewijsladder: kwalificatie telt als lokaal, staat als DEELS lokaal en h
      die vorm (--lokaal zonder --afbouw) draait de Slotsuite niet. */
   const kort = require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'kwalificatie-lokaal.yml' && p.doel === 'scripts/kwalificatie.js');
   assert.deepEqual(kort.map(p => p.opdracht), ['node scripts/kwalificatie.js --lokaal']);
+  /* En wat de route speelt in een andere vorm dan de keten (herstelronde 6):
+     de afbouw, die in de job `image` zonder coturn onder CI zakt. */
+  const anders = kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).filter(s => s.anders);
+  assert.deepEqual(anders.map(s => s.opdracht), ['npm run afbouw:software']);
   assert.deepEqual(m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht), kort.map(p => p.werkstroom + ':' + p.regel + ' ' + p.opdracht).concat(
     kwal.lokaalGrens(WORTEL, { afbouw: true }).map(g =>
       require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'release-image.yml' && p.job === 'image' && p.opdracht === g.opdracht)
-        .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join())));
+        .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join()),
+    anders.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht)));
   assert.equal(m.lokaalNiet[0].soortReden, 'andere-vorm');
+  assert.equal(m.lokaalNiet[m.lokaalNiet.length - 1].soortReden, 'runnersluiting');
+  assert.match(m.lokaalNiet[m.lokaalNiet.length - 1].waarom, /coturn\.js \(CI\)/);
   const vorm = new Set(kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).map(s => s.argv.slice(0, 3).join(' ')));
   const rijen = require('../scripts/ci-lokaal').plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   for (const r of rijen.filter(x => x.doel === 'scripts/kwalificatie.js' && x.gat.werkstroom === 'release-image.yml' && x.gat.job === 'image'))
@@ -1616,11 +1626,18 @@ test('de bewijsladder: kwalificatie telt als lokaal, staat als DEELS lokaal en h
 /* DE LANGE ROUTE IN DE LADDER (stap 17). De Slotsuite draait
    kwalificatie.js --lokaal --afbouw, en die route speelt het herstel met het
    back-upimage en de afbouw zoals de job `image` ze draait, met de diensten
-   van die job. Die twee rijen tellen dus als lokaal in dezelfde vorm, en
-   alleen die: zonder --afbouw in de laag is de afbouw weer van de keten en
-   mist het herstel zijn rij weer. Elke stap van de route is een rij van het
-   plan, op dezelfde plek, met dezelfde opdracht en hetzelfde doel. */
-test('de bewijsladder: de lange kwalificatie laat het herstel en de afbouw lokaal tellen, en alleen in die vorm', () => {
+   van die job. Het herstel telt dus als lokaal in dezelfde vorm, en alleen in
+   die vorm: zonder --afbouw in de laag mist het herstel zijn rij weer.
+
+   De afbouw telde hier ook als lokaal, en dat was niet waar (herstelronde 6).
+   Hij laadt test/lib/coturn.js, dat onder CI gooit als turnserver ontbreekt,
+   en de job `image` zet geen coturn neer: in de keten zakt de afbouw daar, hier
+   slaat dat bestand over. De route speelt hem wel (de na-controle hangt
+   eraan), maar zegt dat het een andere vorm is, en de ladder telt hem dan als
+   keten, met de rij in lokaalNiet van de kwalificatie. Elke stap van de route
+   is een rij van het plan, op dezelfde plek, met dezelfde opdracht en
+   hetzelfde doel. */
+test('de bewijsladder: de lange kwalificatie laat het herstel lokaal tellen, en de afbouw alleen als andere vorm', () => {
   const ladder = require('../scripts/bewijsladder');
   const ci = require('../scripts/ci-lokaal');
   const LAGEN = require('../scripts/slotsuite').LAGEN;
@@ -1634,11 +1651,14 @@ test('de bewijsladder: de lange kwalificatie laat het herstel en de afbouw lokaa
   const herstel = route.find(s => s.doel === 'scripts/backupcontainerproef.js');
   const afbouw = route.find(s => s.doel === 'npm run afbouw:software');
   assert.ok(herstel && afbouw);
+  assert.ok(!herstel.anders && /coturn\.js \(CI\)/.test(afbouw.anders), 'alleen de afbouw is een andere vorm, en om coturn');
   const uit = ladder.meet();
-  assert.equal(m(uit, 'npm run afbouw:software').lokaal, true);
-  assert.equal(m(uit, 'npm run afbouw:software').lokaalNiet, undefined, 'de afbouw heeft in de keten maar een rij, en die speelt de route');
+  assert.equal(m(uit, 'npm run afbouw:software').lokaal, false, 'de route speelt de afbouw in een andere vorm: keten');
+  assert.ok(!ladder.kwalificatieRoute(LAGEN).doelen.has('npm run afbouw:software'));
   assert.ok(!niet(uit, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel));
-  assert.deepEqual(niet(uit, 'scripts/kwalificatie.js').length, 2, 'alleen de publicatie, en de korte route van kwalificatie-lokaal.yml (een andere vorm)');
+  assert.deepEqual(m(uit, 'scripts/kwalificatie.js').lokaalNiet.map(x => [x.rij, x.soortReden]),
+    [['kwalificatie-lokaal.yml:81', 'andere-vorm'], ['release-image.yml:163', 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting']],
+    'de korte route van kwalificatie-lokaal.yml (een andere vorm), de publicatie, en de afbouw die de route anders speelt');
   const kort = ladder.meet({ lagen: kortRoute(LAGEN) });
   assert.equal(m(kort, 'npm run afbouw:software').lokaal, false, 'zonder --afbouw is de afbouw van de keten');
   assert.ok(niet(kort, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel), 'en mist het herstel zijn rij');
@@ -1647,11 +1667,14 @@ test('de bewijsladder: de lange kwalificatie laat het herstel en de afbouw lokaa
   assert.deepEqual(niet(kort, 'scripts/kwalificatie.js').length, 3, 'en de kwalificatie ook de na-controle, en de korte route alleen om de inrichting');
   assert.deepEqual(m(kort, 'scripts/kwalificatie.js').lokaalNiet.filter(x => x.rij.startsWith('kwalificatie-lokaal.yml:')).map(x => x.soortReden), ['jobinrichting'],
     'geen andere vorm meer');
-  assert.equal(kort.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.ok(!m(kort, 'scripts/kwalificatie.js').lokaalNiet.some(x => x.soortReden === 'runnersluiting'), 'de korte route speelt de afbouw niet');
+  /* De lange route laat geen mechanisme meer lokaal tellen dan de korte: de
+     afbouw was het enige, en die is nu in beide keten. */
+  assert.equal(kort.telling.alleenKeten, uit.telling.alleenKeten);
   const keten = u => new Set(u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel));
-  assert.deepEqual([...keten(kort)].filter(d => !keten(uit).has(d)), ['npm run afbouw:software']);
-  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2 - 1 + 1,
-    'het herstel en de na-controle erbij, de korte route als andere vorm eraf en om de inrichting erbij');
+  assert.deepEqual([...keten(kort)].sort(), [...keten(uit)].sort());
+  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2 - 1 + 1 - 1,
+    'het herstel en de na-controle erbij, de korte route als andere vorm eraf en om de inrichting erbij, en de afbouw als andere vorm eraf');
   assert.deepEqual(kort.profiel, uit.profiel, 'het profiel verandert niet: PostgreSQL en Redis eist geen laag');
   assert.equal(ladder.kwalificatieRoute(LAGEN.filter(l => l.id !== 'kwalificatie')), null, 'zonder laag geen route');
 });
@@ -1693,6 +1716,9 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   for (const g of kwal.lokaalGrens(WORTEL, { afbouw: true }))
     zet('scripts/kwalificatie.js', rijen.filter(r => image(r) && r.gat.opdracht === g.opdracht).map(r => r.gat.werkstroom + ':' + r.gat.regel)[0] + ' ' + g.opdracht);
+  /* En wat de lange route in een andere vorm speelt (herstelronde 6). */
+  for (const st of kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }))
+    if (st.anders) zet('scripts/kwalificatie.js', 'release-image.yml:' + st.regel + ' ' + st.opdracht);
   /* En een rij die hier draait (het plan buiten een replay, de Slotsuite, of
      een laag met het merk van de rij) terwijl zijn job in de keten ondiep
      uitcheckt: hier ziet hij de hele geschiedenis. Per regel een keer
@@ -1733,6 +1759,27 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
     ['ci.yml', 'live-monitor.yml', 'pages.yml', 'wacht.yml']);
+  /* En een rij die hier draait (ook in een replay of als tweeling, of in de
+     vorm van een laag) terwijl wat hij laadt een waarde van de runner leest
+     (herstelronde 6, scripts/lib/runnersluiting.js): per regel een keer. Een
+     rij die alleen in de vorm van een laag draait, laadt wat de benen van die
+     laag laden (het merk draagt hun lezingen). */
+  const merkLezing = new Map();
+  for (const l of LAGEN) for (const st of l.stappen || []) if (st[2] && st[2].keten) {
+    const k = st[2].keten, sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;
+    merkLezing.set(sleutel, (merkLezing.get(sleutel) || []).concat(k.sluiting || []));
+  }
+  const geladen = new Set();
+  for (const r of rijen) {
+    const plek = r.gat.werkstroom + ':' + r.gat.regel;
+    const hier = ['draait', 'gedekt', 'dubbel'].includes(r.stand) || gelijk.has(plek + ' ' + r.doel);
+    const lezing = ['niet-lokaal', 'voorziening'].includes(r.stand) && merkLezing.has(plek + ' ' + r.doel)
+      ? merkLezing.get(plek + ' ' + r.doel) : r.gat.runnerSluiting || [];
+    if (!(mech.get(r.doel) || {}).lokaal || !hier || !lezing.length || geladen.has(r.doel + ' ' + plek)) continue;
+    geladen.add(r.doel + ' ' + plek);
+    zet(r.doel, plek + ' ' + r.gat.opdracht);
+  }
+  assert.ok(geladen.has('scripts/test-runner.js ci.yml:333'), 'de toetsscherven laden de lezingen van outputshards en evidence');
   /* En een rij die hier in een herspeelde job draait (scripts/lib/jobreplay.js)
      op een kandidaat die hier HEAD is: per doel en per job een keer. */
   const reeksen = new Set();
@@ -1779,7 +1826,9 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      Slotsuite draait hun benen in de werkboom met de hele geschiedenis. De
      PostgreSQL-toetsen staan in een job met fetch-depth 0. */
   assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout']);
-  assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout']);
+  /* Sinds herstelronde 6 ook wat de toetsscherven laden en dat de runner
+     leest (outputshards, evidence): een keer, voor ci.yml:333. */
+  assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout', 'ci.yml runnersluiting']);
   for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js', 'scripts/attributie.js', 'scripts/veranderbereik.js'])
     assert.deepEqual(rij(doel), ['ci.yml checkout'], doel);
   assert.deepEqual(rij('scripts/pgtoetsen.js'), []);

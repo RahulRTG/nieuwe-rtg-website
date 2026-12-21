@@ -407,21 +407,26 @@ test('geen rij telt als lokaal op een voorziening buiten het profiel, ook niet w
     for (const v of r.gat.voorzieningen || [])
       assert.ok(profiel.has(v), r.gat.werkstroom + ':' + r.gat.regel + ' telt als lokaal op ' + v + ', buiten het profiel');
   /* De afbouw vraagt PostgreSQL en Redis, en die eist geen laag: het plan
-     telt zijn rij dus niet. Lokaal is hij alleen via de lange route van de
-     kwalificatie, die de diensten van zijn job zelf start
-     (scripts/kwalificatie.js, speel); zonder --afbouw in die laag is hij van
-     de keten, ook op een machine met PostgreSQL en Redis. */
+     telt zijn rij dus niet. De lange route van de kwalificatie start de
+     diensten van zijn job zelf (scripts/kwalificatie.js, speel), maar speelt
+     de afbouw sinds herstelronde 6 in een andere vorm: wat hij laadt, leest
+     CI, en dat beslist in deze job (scripts/lib/runnersluiting.js). Dus is hij
+     van de keten, met en zonder --afbouw in die laag. */
   const afbouw = rijen.filter(r => r.doel === 'npm run afbouw:software');
   assert.ok(afbouw.length, 'de afbouw staat in de keten');
   for (const r of afbouw) {
-    assert.equal(r.stand, 'voorziening');
-    assert.match(r.waarom, /postgres valt buiten het referentieprofiel/);
-    assert.match(r.waarom, /redis valt buiten het referentieprofiel/);
+    assert.equal(r.stand, 'niet-lokaal');
+    assert.equal(r.oordeel.soortReden, 'runnersluiting');
+    assert.match(opties[0].voorziening('postgres', r.gat).hoe, /postgres valt buiten het referentieprofiel/);
+    assert.match(opties[0].voorziening('redis', r.gat).hoe, /redis valt buiten het referentieprofiel/);
+    assert.ok(r.gat.voorzieningen.includes('postgres') && r.gat.voorzieningen.includes('redis'), r.gat.voorzieningen.join(', '));
   }
   const mech = u => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'npm run afbouw:software');
-  assert.equal(mech(uit).lokaal, true);
+  assert.equal(mech(uit).lokaal, false);
   const LAGEN = require('../scripts/slotsuite.js').LAGEN;
-  assert.deepEqual(require('../scripts/bewijsladder').kwalificatieRoute(LAGEN).doelen.has('npm run afbouw:software'), true);
+  const route = require('../scripts/bewijsladder').kwalificatieRoute(LAGEN);
+  assert.equal(route.doelen.has('npm run afbouw:software'), false, 'de route speelt hem in een andere vorm');
+  assert.deepEqual(route.anders.map(s => s.opdracht), ['npm run afbouw:software']);
   assert.deepEqual(require('../scripts/kwalificatie').lokaalRoute(require('path').join(__dirname, '..'),
     { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).diensten.map(d => d.naam).sort(),
   ['postgres', 'redis'], 'de route start de diensten zelf');
@@ -454,8 +459,26 @@ test('het profiel is wat de harde lagen van de Slotsuite eisen, en het staat in 
   assert.equal(afbouw(meet({ lagen: zonderAfbouw(LAGEN).concat([zacht]) })), false, 'ook niet met een laag die niet hard is');
   const hard = meet({ lagen: zonderAfbouw(LAGEN).concat([{ ...zacht, hard: true }]) });
   assert.deepEqual(hard.profiel.aanwezig, verwacht.concat(['postgres', 'redis']).sort());
-  assert.equal(afbouw(hard), true, 'met een harde laag die PostgreSQL en Redis eist, telt de afbouw wel');
-  assert.equal(hard.telling.alleenKeten, kort.telling.alleenKeten - 1);
+  /* De afbouw telt sinds herstelronde 6 niet meer, ook niet met PostgreSQL en
+     Redis in het profiel: wat hij laadt, beslist op CI. Dat een harde laag met
+     die twee een rij laat tellen die alleen hen vraagt, staat daarom op een
+     eigen rij, met het oordeel dat meet() het plan meegeeft. */
+  assert.equal(afbouw(hard), false, 'een ander profiel maakt een andere handeling niet lokaal');
+  const B = require('../scripts/bewijsladder');
+  const fs = require('node:fs'), path = require('node:path');
+  const map = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-profiel-'));
+  try {
+    fs.writeFileSync(path.join(map, 'pg.yml'), ['on:', '  pull_request:', 'jobs:', '  pg:', '    runs-on: ubuntu-latest', '    steps:',
+      '      - run: node scripts/check.js', '        env:', '          DATABASE_URL: postgres://x@127.0.0.1:5432/x',
+      '          REDIS_URL: redis://127.0.0.1:6379'].join('\n') + '\n');
+    const stand = aanwezig => ci.plan({ map, gedekt: new Set(), voorziening: B.profielOordeel(aanwezig), register: false })
+      .find(r => r.doel === 'scripts/check.js');
+    assert.equal(stand(hard.profiel.aanwezig).stand, 'draait', 'met een harde laag die PostgreSQL en Redis eist, telt zo een rij wel');
+    const zonder = stand(uit.profiel.aanwezig);
+    assert.equal(zonder.stand, 'voorziening');
+    assert.match(zonder.waarom, /postgres valt buiten het referentieprofiel/);
+    assert.match(zonder.waarom, /redis valt buiten het referentieprofiel/);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
   const inhoud = require('../scripts/bewijsladder').registerInhoud(uit, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z' });
   assert.deepEqual(inhoud.stempel, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z', profiel: uit.profiel });
   assert.equal(inhoud.profiel, undefined, 'een keer, in het stempel');

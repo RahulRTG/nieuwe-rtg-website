@@ -324,9 +324,18 @@ function lokaalRoute(root, waarden, opties) {
           weiger('"' + o.opdracht + '" heeft een voorwaarde, een eigen shell of werkmap; de route speelt hem niet anders.');
         const ingevuld = vul(o.opdracht);
         const env = Object.assign({}, stap.env || {});
+        let anders = null;
         if (g.soort === 'toets') {
           const oordeel = W.oordeel(Object.assign({}, g, { opdracht: ingevuld }));
-          if (!oordeel.lokaal) weiger('"' + o.opdracht + '" is hier een andere handeling: ' + oordeel.reden + '.');
+          /* EEN LEZING VAN DE RUNNER IN WAT DE STAP LAADT (herstelronde 6,
+             scripts/lib/runnersluiting.js). De afbouw laadt test/lib/coturn.js,
+             dat in CI gooit als turnserver ontbreekt, en deze job zet coturn
+             niet neer: in de keten zakt de afbouw daar, hier niet. De route
+             speelt hem toch, want zonder afbouw kan de na-controle niet zakken,
+             maar zegt het (`anders`); scripts/bewijsladder.js telt hem dan niet
+             als dezelfde vorm. Elke andere reden weigert, zoals voorheen. */
+          if (!oordeel.lokaal && oordeel.soortReden === 'runnersluiting') anders = oordeel.reden;
+          else if (!oordeel.lokaal) weiger('"' + o.opdracht + '" is hier een andere handeling: ' + oordeel.reden + '.');
           /* cargo: `npm test` in de afbouw bouwt eerst de Rust-motor (pretest,
              scripts/lib/werkstroom.js hakenVan); de laag van de Slotsuite eist
              hem (`eist` hieronder), net als docker en de browser. */
@@ -338,9 +347,9 @@ function lokaalRoute(root, waarden, opties) {
         for (const [k, v] of Object.entries(env))
           if (/\$\{\{|\$[A-Za-z_{]/.test(String(v))) weiger('de stap van "' + o.opdracht + '" zet ' + k + ' op een waarde van de keten.');
         if (g.soort === 'toets') for (const v of g.voorzieningen || []) if (v !== 'postgres' && v !== 'redis') eisen.add(v);
-        stappen.push({ stap: stap.name || '', regel: g.regel, opdracht: o.opdracht, doel: g.soort === 'toets' ? g.doel : null,
+        stappen.push(Object.assign({ stap: stap.name || '', regel: g.regel, opdracht: o.opdracht, doel: g.soort === 'toets' ? g.doel : null,
           argv: woorden(ingevuld), env: Object.assign({}, kandidaat, env),
-          diensten: (g.voorzieningen || []).some(v => v === 'postgres' || v === 'redis') });
+          diensten: (g.voorzieningen || []).some(v => v === 'postgres' || v === 'redis') }, anders ? { anders } : {}));
       } else if (TAG.some(re => re.test(o.opdracht))) {
         const m = TAG[1].exec(o.opdracht);
         if (m && !LOKAAL_WAARDEN.includes(m[1])) weiger('de tagstap zet ' + m[1] + ', en die waarde kent de route niet.');
@@ -461,7 +470,8 @@ async function speel(route, boom, o) {
     for (const s of route.stappen) {
       const rest = einde - nu();
       if (rest <= 0) throw new Error('de grens van de job (' + route.duur / 60000 + ' minuten) is voorbij voor "' + s.opdracht + '"; daar breekt de runner de job af.');
-      console.log('\n[kwalificatie lokaal] ' + s.stap + '\n  ' + s.argv.join(' '));
+      console.log('\n[kwalificatie lokaal] ' + s.stap + '\n  ' + s.argv.join(' ') +
+        (s.anders ? '\n  let op, in een andere vorm dan de keten: ' + s.anders : ''));
       const [cmd, ...args] = s.argv[0] === 'node' ? [process.execPath].concat(s.argv.slice(1)) : s.argv;
       const env = kindOmgeving({ omgeving: Object.assign({ PATH: path.dirname(process.execPath) + path.delimiter + (process.env.PATH || '') }, s.env) });
       const r = await draai(cmd, args, { cwd: boom, stdio: 'inherit', env, timeout: rest });

@@ -412,6 +412,23 @@ function runnerwaardeVan(gat) {
   return [...uit].sort();
 }
 
+/* EN IN WAT DE OPDRACHT LAADT (herstelronde 6). runnerwaardeVan kijkt alleen
+   naar de scripts in de opdracht; scripts/lib/runnersluiting.js volgt de
+   require-sluiting, ook van de toetsbestanden die een loper laadt. Een lezing
+   die in deze job beslist (`runnerBeslist`), maakt de rij hier een andere
+   handeling (oordeel hieronder); een open lezing (`runnerSluiting`) laat hem
+   draaien, en scripts/bewijsladder.js zet hem dan in lokaalNiet. Een
+   voorwaarde die de job inlost, vraagt hier zijn programma. Voor een been
+   opnieuw, met zijn eigen opdracht. */
+function metSluiting(gat) {
+  if (gat.soort !== 'toets') { gat.runnerSluiting = []; gat.runnerBeslist = []; return gat; }
+  const s = require('./runnersluiting').vanGat(gat, new Set(gat.jobPakketten || []));
+  gat.runnerSluiting = s.open;
+  gat.runnerBeslist = s.beslist;
+  for (const v of s.voorzieningen) if (!gat.voorzieningen.includes(v)) gat.voorzieningen.push(v);
+  return gat;
+}
+
 /* DE NAMEN VAN DE RUNNER GAAN HIER NOOIT MEE, ook niet uit de YAML
    (scripts/ci-lokaal.js, kindOmgeving). Een poort die CI of GITHUB_ACTIONS
    ziet, kiest een tak voor de keten, en die moet hier niet open. Zet de
@@ -937,6 +954,9 @@ function poortenVanDoc(ws) {
        dus niet onnodig onbereikbaar. */
     const actieUitvoer = new Set();
     const browser = browsersVan(stappen);
+    /* Wat de job met apt neerzet VOOR deze stap: een pakket dat pas daarna komt,
+       heeft de stap niet (scripts/lib/runnersluiting.js). */
+    const pakkettenVoor = stap => [...require('./runnersluiting').aptPakketten(stappen.slice(0, stappen.indexOf(stap)))].sort();
     for (const stap of stappen) {
       if (stap && typeof stap.uses === 'string' && /download-artifact/.test(stap.uses)) artefact = true;
       if (stap && typeof stap.uses === 'string' && stap.with && typeof stap.with === 'object' &&
@@ -973,6 +993,8 @@ function poortenVanDoc(ws) {
         const herleid = new Set(gat.herleiding.map(h => h.naam));
         gat.voorzieningen = gat.soort === 'toets' ? voorzieningen(gat, browser) : [];
         gat.runnerwaarde = gat.soort === 'toets' ? runnerwaardeVan(gat) : [];
+        gat.jobPakketten = pakkettenVoor(stap);
+        metSluiting(gat);
         gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
@@ -1038,6 +1060,12 @@ function oordeel(gat) {
   if ((gat.runnernaam || []).length)
     return { lokaal: false, soortReden: 'runnerwaarde', reden: 'de werkstroom zet zelf ' + gat.runnernaam.join(', ') +
       ', een naam van de runner die hier nooit meegaat; zonder die naam is het een ANDERE handeling' };
+  if ((gat.runnerBeslist || []).length) {
+    const b = gat.runnerBeslist;
+    return { lokaal: false, soortReden: 'runnersluiting', reden: 'wat de opdracht laadt, leest ' + require('./runnersluiting').tekst(b) +
+      ', een waarde die de runner in elke stap zet; ' + [...new Set(b.map(x => x.waarom))].join('; ') + ', en de job zet ' +
+      [...new Set(b.map(x => x.pakket))].join(', ') + ' niet neer. Hier is het een ANDERE handeling' };
+  }
   return { lokaal: true, soortReden: null, reden: null };
 }
 
@@ -1108,7 +1136,7 @@ function benen(gat, opties) {
       Object.entries(env).some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
     nieuw.geheim = [opdracht, ...Object.values(env)].some(v => typeof v === 'string' && geheimIn(v));
     nieuw.voorzieningen = voorzieningen(nieuw, gat.jobBrowser);
-    return nieuw;
+    return metSluiting(nieuw);
   };
 
   if (!perBeen && namen.length === 1 && expressies.length === 1) {

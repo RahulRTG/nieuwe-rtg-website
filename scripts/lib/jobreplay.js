@@ -345,6 +345,11 @@ function herspeelbaar(ws, jobId, gaten, opties) {
   if (runner.length) return nee('de werkstroom zet zelf ' + runner.sort().join(', ') + ', een naam van de runner die de replay nooit zet', 'runnerwaarde');
   const leest = [...new Set((gaten || []).flatMap(g => g.runnerwaarde || []))].sort();
   if (leest.length) return nee('een script in de job leest zelf ' + leest.join(', ') + ', een waarde van de runner', 'runnerwaarde');
+  /* Ook wat een stap laadt (herstelronde 6, scripts/lib/runnersluiting.js): een
+     lezing van de runner die in deze job beslist, speelt de replay net zo min. */
+  const beslist = (gaten || []).flatMap(g => g.runnerBeslist || []);
+  if (beslist.length)
+    return nee('wat een stap laadt, leest ' + require('./runnersluiting').tekst(beslist) + ', een waarde van de runner die in deze job beslist', 'runnersluiting');
   const jobMs = minuten(job['timeout-minutes']);
   if (Number.isNaN(jobMs)) return nee('de tijdslimiet van de job is een expressie');
 

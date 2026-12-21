@@ -486,9 +486,11 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
   const uit = rijen.filter(r => r.doel === doel && NIET_HIER.includes(r.stand) && !gelijk.has(plek(r) + ' ' + doel) && !vanEigen(r))
     .map(r => ({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht,
       soortReden: r.stand === 'voorziening' ? 'voorziening' : r.soortReden || (r.oordeel || {}).soortReden, waarom: r.waarom }));
+  /* De grens van de eigen route (de na-controle, de publicatie): soort
+     `grens`, zodat ook deze rijen zeggen van welke soort ze zijn. */
   for (const g of eigen ? eigen.grens : []) {
     const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
-    uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom }, g));
+    uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom, soortReden: 'grens' }, g));
   }
   /* Hier draait een rij als het plan hem draait (niet in een replay), als de
      Slotsuite hem dekt, of als een laag hem in zijn vorm draait (het merk).
@@ -509,7 +511,7 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
     if (r.doel !== doel || r.stand !== 'draait' || !r.replay || !r.replay.kandidaat.length || reeksen.has(r.replay.reeks)) continue;
     reeksen.add(r.replay.reeks);
     uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'kandidaat',
-      waarom: 'kandidaat = workflowrevisie; binding lokaal een tautologie (' + r.replay.kandidaat.join(' en ') +
+      waarom: 'kandidaat = workflowrevisie; de binding is lokaal een tautologie (' + r.replay.kandidaat.join(' en ') +
         ' is in de replay van ' + r.replay.reeks + ' HEAD van een wegwerpwerkboom)' });
   }
   /* Per job een keer, met elke invoer die een rij van dit doel daar met zijn

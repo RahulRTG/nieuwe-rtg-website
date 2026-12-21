@@ -778,7 +778,8 @@ test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', (
     assert.equal(m.lokaal, true, doel);
     const k = (m.lokaalNiet || []).filter(x => x.soortReden === 'kandidaat');
     assert.equal(k.length, 1, doel + ': een keer per job');
-    assert.match(k[0].waarom, /^kandidaat = workflowrevisie; binding lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/);
+    /* Woordelijk de zin van eigenaarsbesluit D4 (herstelronde 5). */
+    assert.match(k[0].waarom, /^kandidaat = workflowrevisie; de binding is lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/);
   }
   assert.ok(uit.profiel.aanwezig.includes('cargo'), 'de testlaag eist de standaard-cargo (de haak pretest:deel)');
   assert.ok(!uit.profiel.aanwezig.some(n => n.startsWith('rust:')), 'en geen harde laag eist het kanaal van motor/rust-toolchain.toml');

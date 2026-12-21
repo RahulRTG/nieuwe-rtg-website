@@ -279,6 +279,18 @@ test('een doel dat de Slotsuite in een andere vorm draait dan elke rij van de ke
   assert.match(uit.grens, /andereVorm/);
 });
 
+/* ELKE RIJ DIE LOKAAL ONTBREEKT, ZEGT VAN WELKE SOORT (herstelronde 5). De
+   grensrijen van de kwalificatie (DEELS_LOKAAL) hadden geen soortReden: de
+   na-controle en de publicatie van release-image.yml stonden er zonder. */
+test('elke rij in lokaalNiet en andereVorm draagt een soort', () => {
+  const uit = meet();
+  const rijen = uit.sporten.flatMap(s => s.mechanismen).flatMap(m => (m.lokaalNiet || []).concat(m.andereVorm || []).map(x => [m.doel, x]));
+  assert.ok(rijen.length > 0);
+  assert.deepEqual(rijen.filter(([, x]) => typeof x.soortReden !== 'string' || !x.soortReden).map(([d, x]) => d + ' ' + x.rij), []);
+  const kwal = uit.sporten.flatMap(s => s.mechanismen).find(m => m.doel === 'scripts/kwalificatie.js');
+  assert.ok(kwal.lokaalNiet.some(x => /^release-image\.yml:/.test(x.rij) && x.soortReden === 'grens'), 'de grens van de route heet zo');
+});
+
 /* DE CHECKOUT VAN DE JOB (herstelronde 4). Zonder fetch-depth, of met een
    getal, haalt actions/checkout in de keten alleen de laatste commit(s) op. Een
    rij die hier draait (`draait`, of `gedekt` door een laag van de Slotsuite),

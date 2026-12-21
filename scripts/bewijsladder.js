@@ -851,8 +851,9 @@ function meet(opties) {
       'in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt de rest, ' +
       'wat hier kan draaien maar het nog niet doet. De erfregel (triage) en de grond INVOER (native-release attest en verify) zijn lezingen ' +
       'van deze tak en geen besluit van de eigenaar; INVOER geldt alleen met de grendel van de erfregel, en de echte release-native.yml ' +
-      'haalt die niet, dus telt native-release in alleenKeten. Gemeten met mutanten op 21 december 2026: alleenKeten is 21, zonder INVOER 21, ' +
-      'zonder de erfregel 22 en zonder beide 22, boven het doel van 21 (voor die grendel: 20, 21, 21 en 22). Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
+      'haalt die niet, dus telt native-release in alleenKeten. Gemeten met mutanten op 21 december 2026: alleenKeten is 22, zonder INVOER 22, ' +
+      'zonder de erfregel 23 en zonder beide 23, alle vier boven het doel van 21 (voor die grendel: 20, 21, 21 en 22; met de grendel, ' +
+      'voor de meetronde het journaal van zijn eigen job las en daarom in de keten bleef: 21, 21, 22 en 22). Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
       'bewijs goed is. Waarom een rij hier niet draait, staat in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle). Een mechanisme dat de ' +

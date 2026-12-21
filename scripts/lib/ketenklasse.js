@@ -45,8 +45,10 @@
        release-native.yml haalt de grendel niet (npm ci voor de build,
        bron-release-bewijs ertussen, in de rollback een test met $( ) voor de
        verify), dus telt native-release nu in alleenKeten: 21, zonder INVOER
-       21, zonder de erfregel 22 en zonder beide 22. Vervalt de erfregel, dan
-       staat het getal boven het doel;
+       21, zonder de erfregel 22 en zonder beide 22. Daarna ging de meetronde
+       terug naar de keten (hij leest het routejournaal van de suite in zijn
+       eigen job, soort producent): 22, zonder INVOER 22, zonder de erfregel
+       23 en zonder beide 23, alle vier boven het doel;
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel

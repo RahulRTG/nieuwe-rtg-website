@@ -598,7 +598,12 @@ kosten, gemeten met mutanten in een kloon (de vorm van INVOER weg,
 `alleenKeten` 20, zonder INVOER 21, zonder de erfregel 21 en zonder beide 22,
 boven het doel van 21. Met de grendel is het 21, zonder INVOER 21, zonder de
 erfregel 22 en zonder beide 22: vervalt de erfregel, dan telt ook de triage in
-`alleenKeten` en staat het getal boven het doel.
+`alleenKeten` en staat het getal boven het doel. Daarna ging de meetronde
+terug naar de keten: hij leest het routejournaal dat de suite met dekking in
+zijn eigen job schrijft (soort `producent`), en die suite draait hier niet
+voor hem. Sindsdien is het 22, zonder INVOER 22, zonder de erfregel 23 en
+zonder beide 23: ook met beide lezingen staat `alleenKeten` boven het doel
+van 21.
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
 checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
 als lokaliseerbaar. De stand en de

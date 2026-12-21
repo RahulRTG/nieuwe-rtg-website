@@ -1028,9 +1028,11 @@ const LAGEN = [
      --eis-schoon laat hem ook zakken als de ronde zelf de boom vuil maakt voor
      een rij die schoon vraagt. test/ketenlokaal.test.js leidt de lijst af uit
      het plan. schone-werkboom vraagt hier geen rij: de `git diff` van ci.yml is
-     los een tautologie (scripts/lib/werkstroom.js). */
+     los een tautologie (scripts/lib/werkstroom.js). En de node van .nvmrc: elke
+     rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
+     en op een andere node is het een ander experiment. */
   { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
-    eist: ['browser', 'docker', 'gitref:origin/main', 'schone-checkout'], stappen: [
+    eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout'], stappen: [
       ['de poorten van de keten', [NODE, ['scripts/ci-lokaal.js', '--eis-schoon']]]
     ] },
   /* A11Y_STRICT=1, en dat is hier geen detail. scripts/a11y.js slaat zichzelf

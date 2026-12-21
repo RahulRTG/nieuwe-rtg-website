@@ -400,6 +400,15 @@ function naamVan(gat) {
    Hij staat los omdat hij anders alleen te beproeven is door een volle ronde te
    draaien -- en een regel die je niet goedkoop kunt zien zakken, wordt niet
    beproefd. De drie standen staan uitgeschreven bij de aanroeper. */
+/* WAT EEN RIJ DIE HIER ZELF DRAAIT, VRAAGT: zijn voorzieningen, en de node die
+   zijn job met setup-node voor hem zet (herstelronde 6, scripts/lib/werkstroom.js
+   nodeVoor). Een gedekte rij, een herspeelde job en de kwalificatieroute kijken
+   die node zelf na; een losse rij draaide eerst op elke node. */
+function eisenVan(gat) {
+  const v = gat.voorzieningen || [];
+  return gat.node && !v.includes('node:' + gat.node) ? v.concat('node:' + gat.node) : v;
+}
+
 function oordeelVan(gezakt, nietGedraaid, alleenInDeKeten) {
   if (gezakt > 0) return 'GEZAKT';
   if ((nietGedraaid || 0) + (alleenInDeKeten || 0) > 0) return 'ONBEWEZEN';
@@ -633,7 +642,7 @@ function plan(opties) {
       rij.waarom = 'vorige ronde ' + duur(traagst.ms) + (meting && meting.ms === traagst.ms ? '' : ' (gemeten op ' + traagst.waar + ', dezelfde vorm)') + ' (--snel)';
       uit.push(rij); continue;
     }
-    const mist = (gat.voorzieningen || []).map(v => ({ v, s: peil(v, gat, false, wortel) })).filter(x => !x.s.er);
+    const mist = eisenVan(gat).map(v => ({ v, s: peil(v, gat, false, wortel) })).filter(x => !x.s.er);
     if (mist.length) {
       rij.stand = 'voorziening'; rij.waarom = mist.map(x => x.s.hoe).join('; '); uit.push(rij); continue;
     }
@@ -1224,6 +1233,6 @@ function controle() {
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
 module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
-  woorden, argsVan, controle, oordeelVan, eindcode, REGISTER };
+  woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

@@ -2379,3 +2379,41 @@ test('een git diff --exit-code is los een tautologie, en draait alleen in de rep
   assert.deepEqual(diff.map(r => [r.stand, r.replay && r.replay.reeks]), [['draait', 'ci.yml#norm']]);
   assert.ok(vol.some(r => r.doel === 'scripts/build.js' && r.replay && r.replay.reeks === 'ci.yml#norm'), 'met de bouw ervoor, in dezelfde werkboom');
 });
+
+/* DE NODE VAN EEN LOSSE RIJ (herstelronde 6). Een rij die scripts/ci-lokaal.js
+   zelf draait, uit een job die zijn node met setup-node zet, vraagt die node:
+   onder een andere node is het een ander experiment, en dan stond hij hier op
+   `draait` (ci.yml:639, ci.yml:648 en ronde.yml:486 tot 511 onder Node 22).
+   Een stap voor de setup-node draait op de node van de runner en vraagt niets.
+   Een versie die hier niet te lezen is, vraagt een node die er niet is. */
+test('een losse rij na setup-node vraagt de node die die actie zet, en draait niet op een andere', () => {
+  const nvmrc = fs.readFileSync(path.join(__dirname, '..', '.nvmrc'), 'utf8').trim();
+  const zet = '      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce';
+  const map = fixtureMap({ 'node.yml': ['on:', '  push:', 'jobs:',
+    '  na:', '    steps:', '      - run: node scripts/ci-keten.js --voor', zet, '        with:', "          node-version-file: '.nvmrc'",
+    '      - run: node scripts/ci-keten.js --na',
+    '  letterlijk:', '    steps:', zet, '        with:', '          node-version: v20', '      - run: node scripts/ci-keten.js --twintig',
+    '  kaal:', '    steps:', zet, '      - run: node scripts/ci-keten.js --kaal'] });
+  try {
+    const gaten = W.poortenVan('node.yml', fs.readFileSync(path.join(map, 'node.yml'), 'utf8')).filter(g => g.soort === 'toets');
+    assert.deepEqual(gaten.map(g => [g.opdracht.split(' ').pop(), g.node]),
+      [['--voor', null], ['--na', nvmrc], ['--twintig', '20'], ['--kaal', 'onleesbaar:geen versie']]);
+    assert.deepEqual(lokaal.eisenVan(gaten[1]), (gaten[1].voorzieningen || []).concat('node:' + nvmrc));
+    assert.deepEqual(lokaal.eisenVan(gaten[0]), gaten[0].voorzieningen || []);
+    const peil = n => n.startsWith('node:') ? { er: n === 'node:' + nvmrc, hoe: 'de keten zet ' + n.slice(5) } : { er: true };
+    const rijen = lokaal.plan({ map, alle: true, replay: false, register: false, gedekt: new Set(), voorziening: peil });
+    assert.deepEqual(rijen.map(r => [r.gat.opdracht.split(' ').pop(), r.stand]).sort(),
+      [['--kaal', 'voorziening'], ['--na', 'draait'], ['--twintig', 'voorziening'], ['--voor', 'draait']]);
+    const zonder = lokaal.plan({ map, alle: true, replay: false, register: false, gedekt: new Set(), voorziening: n => n.startsWith('node:') ? { er: false, hoe: 'andere node' } : { er: true } });
+    assert.deepEqual(zonder.filter(r => r.stand === 'draait').map(r => r.gat.opdracht.split(' ').pop()), ['--voor']);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  /* De echte keten, zoals de tegenkeuring het zag: zonder de node van .nvmrc
+     draait geen van die rijen meer. */
+  const echt = lokaal.plan({ alle: true, register: false, replay: false, voorziening: n => ({ er: !n.startsWith('node:'), hoe: n + ' ontbreekt' }) });
+  for (const [ws, regel] of [['ci.yml', 639], ['ci.yml', 648], ['ronde.yml', 486], ['ronde.yml', 499], ['ronde.yml', 502], ['ronde.yml', 505], ['ronde.yml', 508], ['ronde.yml', 511]]) {
+    const r = echt.find(x => x.gat.werkstroom === ws && x.gat.regel === regel);
+    assert.ok(r, ws + ':' + regel + ' staat niet in het plan');
+    assert.equal(r.stand, 'voorziening', ws + ':' + regel);
+    assert.match(r.waarom, new RegExp('node:' + nvmrc.replace(/\./g, '\\.')));
+  }
+});

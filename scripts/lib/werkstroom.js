@@ -429,6 +429,29 @@ function metSluiting(gat) {
   return gat;
 }
 
+/* DE NODE VAN DE STAP (herstelronde 6). Een job zet zijn node met
+   actions/setup-node, uit .nvmrc; een stap na die actie draait in de keten op
+   die versie, een stap ervoor op de node van de runner. De Slotsuite-lagen, de
+   jobreplay en de kwalificatieroute keken dat al na, een losse rij van
+   scripts/ci-lokaal.js niet: onder een andere node draaide hij stil, en dat is
+   een ander experiment. Hier staat de versie die de laatste setup-node voor de
+   stap zet (null zonder setup-node ervoor); een versie die hier niet te lezen
+   is (een bestand in een tweede checkout, een expressie, geen bron), krijgt
+   een naam die geen node van deze machine is, zodat de rij dan niet draait. */
+function nodeVoor(stappen, stap) {
+  const zet = stappen.slice(0, Math.max(0, stappen.indexOf(stap)))
+    .filter(s => s && typeof s.uses === 'string' && /^actions\/setup-node@/.test(s.uses.trim()));
+  if (!zet.length) return null;
+  const met = (zet[zet.length - 1].with && typeof zet[zet.length - 1].with === 'object') ? zet[zet.length - 1].with : {};
+  let ruw = met['node-version'] !== undefined ? String(met['node-version']) : null;
+  if (ruw === null && met['node-version-file'] !== undefined) {
+    const bestand = path.posix.normalize(String(met['node-version-file']).trim());
+    try { ruw = fs.readFileSync(path.join(WORTEL, bestand), 'utf8'); } catch (e) { return 'onleesbaar:' + bestand; }
+  }
+  const versie = String(ruw === null ? '' : ruw).trim().replace(/^v/, '');
+  return /^\d+(?:\.\d+){0,2}$/.test(versie) ? versie : 'onleesbaar:' + (versie || 'geen versie');
+}
+
 /* DE NAMEN VAN DE RUNNER GAAN HIER NOOIT MEE, ook niet uit de YAML
    (scripts/ci-lokaal.js, kindOmgeving). Een poort die CI of GITHUB_ACTIONS
    ziet, kiest een tak voor de keten, en die moet hier niet open. Zet de
@@ -994,6 +1017,7 @@ function poortenVanDoc(ws) {
         gat.voorzieningen = gat.soort === 'toets' ? voorzieningen(gat, browser) : [];
         gat.runnerwaarde = gat.soort === 'toets' ? runnerwaardeVan(gat) : [];
         gat.jobPakketten = pakkettenVoor(stap);
+        gat.node = nodeVoor(stappen, stap);
         metSluiting(gat);
         gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
         gat.artefact = artefact;
@@ -1306,7 +1330,7 @@ function metWerkruimte(gat, wortel) {
   return nieuw;
 }
 
-module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
+module.exports = { nodeVoor, ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
   werkstromen, poorten, poortenVan, oordeel, benen, matrixVan, stapOmgeving, omgevingsNamen, dienstenVan, metWerkruimte, geheimIn, RUNNER_STANDAARD, RUNNERNAAM,
   hakenVan, bladerenVan, rustVan, pakketScriptsVan, checkoutDiepte,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

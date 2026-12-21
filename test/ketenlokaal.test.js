@@ -684,6 +684,21 @@ test('de Slotsuite: de map van de ronde gaat weg, en blijft alleen na een gezakt
   }
 });
 
+/* EN WAT EEN LAAG BUITEN DE REPOSITORY SCHRIJFT, STAAT IN DIE MAP (tegenkeuring
+   ronde 9). De toets-routekaart ging naar een zusterbestand van de ronde
+   (RONDE + '-toetsroutes.json'): het rapport noemde na een gezakte laag alleen
+   de map, en het bestand bleef ongenoemd staan. Elk pad van een stap dat met
+   de naam van de ronde begint, is nu de map zelf of ligt erin. */
+test('de Slotsuite: wat een laag onder de naam van de ronde schrijft, ligt in de map van de ronde', () => {
+  const slot = require('../scripts/slotsuite');
+  const naast = [];
+  for (const laag of slot.LAGEN) for (const [naam, [, args, env, werkmap]] of laag.stappen || [])
+    for (const v of [...(args || []), ...Object.values(env || {}), werkmap || ''])
+      if (typeof v === 'string' && v.split(slot.RONDE).slice(1).some(rest => rest !== '' && !rest.startsWith(path.sep) && !rest.startsWith('"')))
+        naast.push(laag.id + ' ' + naam + ': ' + v);
+  assert.deepEqual(naast, []);
+});
+
 /* DE HAKEN VAN npm (herstelronde 5). In ci.yml draait elk been `npm run
    test:deel -- ...`, en npm draait daarvoor pretest:deel: `npm run
    motor:build`, dus cargo. Elk been van de keten bouwt zo de Rust-motor van

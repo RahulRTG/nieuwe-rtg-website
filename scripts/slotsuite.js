@@ -92,7 +92,11 @@ const NODE = process.execPath;
 /* RONDE is de naam van deze ronde buiten de repository; er staat nog niets,
    en wat een laag daar schrijft, is van deze ronde en van geen andere. */
 const RONDE = path.join(require('os').tmpdir(), 'rtg-slotsuite-' + process.pid + '-' + Date.now());
-const RONDE_KAART = RONDE + '-toetsroutes.json';
+/* De toets-routekaart van de ronde, in de map van de ronde (tegenkeuring ronde
+   9). Hij stond ernaast (RONDE + '-toetsroutes.json'): na een gezakte laag
+   bleef hij staan terwijl het rapport alleen de map noemde. De testlaag
+   schrijft de map al voor hij komt (het journaal en de duurmetingen). */
+const RONDE_KAART = path.join(RONDE, 'toetsroutes.json');
 /* DE MAP VAN DE RONDE GAAT WEG (herstelronde 6). Wat een laag onder RONDE
    schrijft (journalen, metingen, duurregisters, het bouwsel dat opzij stond),
    bleef na elke ronde in de tijdelijke map staan. Nu ruimt suite() hem op in
@@ -103,7 +107,6 @@ const RONDE_KAART = RONDE + '-toetsroutes.json';
    zijn eigen finally terug, dus voor deze opruiming. */
 function rondeWeg() {
   fs.rmSync(RONDE, { recursive: true, force: true });
-  fs.rmSync(RONDE_KAART, { force: true });
 }
 
 /* WAT DE TOEGANKELIJKHEID EN DE SCHERMTOETSEN ALLEBEI UIT ci.yml LEZEN: de

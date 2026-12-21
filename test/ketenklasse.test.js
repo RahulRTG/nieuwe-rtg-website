@@ -827,6 +827,40 @@ test('een backslash in een pad of programma bewijst niets: de erfregel, de grond
   for (const v of verborgen) assert.equal(twee(stap(BOUW).concat(stap(v), upload)), null, 'tussen build en upload: ' + v);
 });
 
+/* EEN WAARDE ALS NAAM OF ALS SOM (naherstel 2, tegenkeuring, code). breidtUit
+   zag alleen $(, backticks, ${{ en <( >(. Bash voert ook een $( ) uit dat in de
+   WAARDE van een variabele staat, als hij die waarde als naam of als som leest:
+   ${!x}, ${x@P}, $[y], een index (${a[z]}, a[z]=1, printf -v en test -v met
+   a[...]) en een offset (${x:y}). Met echo of printf ervoor was zo'n opdracht
+   onschuldig, en de erfregel en de grond INVOER hielden hun klasse: open falen,
+   latent (geen werkstroom gebruikt die vormen). En printf -v PATH en, na set -a,
+   ${NODE_OPTIONS:=...} zetten wat laadt. */
+test('een waarde als naam of als som bewijst niets: indirect, prompt, rekenen, een index, printf -v en test -v', () => {
+  assert.equal(lezer().klasse, 'vorige-run', 'de opzet');
+  const T = '$(tar -xf oud.tar)';
+  const vormen = [["x='a[" + T + "]'", 'echo ${!x}'], ["x='" + T + "'", 'echo ${x@P}'], ["y='a[" + T + "]'", 'echo $[y]'],
+    ["z='b[" + T + "]'", 'echo ${a[z]}'], ["z='b[" + T + "]'", 'echo ${#a[z]}'], ["y='b[" + T + "]'", 'x=1', 'echo ${x:y}'],
+    ["y='b[" + T + "]'", 'a[y]=1'], ["printf -v 'c[" + T + "]' %s x"], ['printf -v PATH %s ./nep:$PATH'],
+    ["test -v 'a[" + T + "]'"], ["[ -v 'a[" + T + "]' ]"], ["o=-v", "y='a[" + T + "]'", 'test "$o" "$y"'], ["o=-v", "y='a[" + T + "]'", '[ -n x -a "$o" "$y" ]'], ['set -a', 'echo ${NODE_OPTIONS:=--require=./nep.js}']];
+  for (const v of vormen) {
+    assert.equal(lezer(null, null, null, ['      - run: |'].concat(v.map(r => '          ' + r))).klasse, null, 'tussenstap ' + v.join(' / '));
+    assert.equal(lezer(null, v).klasse, null, 'in de stap van de producent, na hem: ' + v.join(' / '));
+    assert.equal(lezer(null, null, null, null, v).klasse, null, 'in de stap van de lezer, voor hem: ' + v.join(' / '));
+  }
+  /* Een gewone naam, met of zonder standaardwaarde, en test zonder -v, met een variabele als operand, blijven onschuldig. */
+  for (const stil of [['echo ${X}'], ['echo "${X:-standaard}" ${Y+ja}'], ['test -f klaar.txt'], ['test -n "$X"'], ['[ "$X" = ja ]'], ["printf '%s' klaar"]])
+    assert.equal(lezer(null, null, null, ['      - run: |'].concat(stil.map(r => '          ' + r))).klasse, 'vorige-run', 'tussenstap ' + stil.join(' / '));
+  const doel = 'scripts/native-release.js';
+  const BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const mac = stappen => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stappen)) }).get(doel).klasse;
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY))), 'platform', 'de opzet');
+  for (const v of vormen.slice(0, 4)) {
+    assert.equal(mac(stap(BOUW).concat(['      - run: |'].concat(v.map(r => '          ' + r)), stap(VERIFY))), null, 'tussen build en verify: ' + v.join(' / '));
+    assert.equal(mac(stap(BOUW).concat(['      - run: |'].concat(v.concat(VERIFY).map(r => '          ' + r)))), null, 'in de stap van de verify: ' + v.join(' / '));
+  }
+});
+
 /* WAT BEPAALT WAT ER LAADT, EN DE CODE ZELF (tegenkeuring D3 ronde 3).
    onschuldig() nam elke toekenning aan, ook PATH=./nep:$PATH: de volgende
    `node` kan dan een nepprogramma zijn. Net zo NODE_OPTIONS, NODE_PATH,

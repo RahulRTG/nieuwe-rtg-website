@@ -696,9 +696,30 @@ function schilTekst(opdracht) {
   return q ? null : uit;
 }
 const HEREDOC_UIT = /(?<!<)<<(?!<)(?!-?\s*(?:''|"[A-Za-z_]\w*"))/;
+/* EEN WAARDE ALS NAAM OF ALS SOM (naherstel 2, tegenkeuring, code). Bash voert
+   ook een $( ) uit dat in de WAARDE van een variabele staat, als hij die
+   waarde als naam of als som leest: ${!x}, ${x@P}, $[y], een index (${a[z]},
+   a[z]=1) en een offset (${x:y}). En een som zet elke variabele die erin
+   staat: y=RTG_LIVE_URL=1; (( y )). rekent() faalt daarom dicht op elke ${ die
+   niet ${NAAM} is of ${NAAM} met -, +, ? (ook :-, :+, :?) en een woord zonder
+   uitbreiding (dus ook niet := of =: na set -a zet dat wat laadt), op $[, ((,
+   [[ en op een toekenning met een index. leestNaam() doet het voor printf -v
+   en test -v of [ -v, en voor test of [ met een variabele die -v kan zijn: een
+   variabele telt alleen direct na een letterlijk eenplaatsig teken (-n, -f,
+   maar niet -v, -R, -a of -o) of naast een letterlijke vergelijking (=, -eq),
+   want daar leest test hem als operand (test -n "$gevonden" in ci.yml). */
+const VEILIGE_ACCOLADE = /\$\{[A-Za-z_]\w*(?::?[-+?][^${}`\[\]\\]*)?\}/g;
+const rekent = t => /\$\[|\(\(|\[\[|(?:^|[\s;&|(!])[A-Za-z_]\w*\[[^\]]*\]\+?=/.test(t) || t.replace(VEILIGE_ACCOLADE, '').includes('${');
+const EENPLAATSIG = /^-[A-Za-z]$/, VERGELIJK = /^(?:=|==|!=|<|>|-(?:eq|ne|lt|le|gt|ge|nt|ot|ef))$/, ALS_NAAM = ['-v', '-R', '-a', '-o'];
+const operand = (a, i) => (EENPLAATSIG.test(a[i - 1] || '') && !ALS_NAAM.includes(a[i - 1])) || VERGELIJK.test(a[i - 1] || '') || VERGELIJK.test(a[i + 1] || '');
+function leestNaam(o) {
+  const k = kopVan(o);
+  if (k.woord === 'printf') return k.rest.some(x => /^-\w*v/.test(x));
+  return (k.woord === 'test' || k.woord === '[') && k.rest.some((x, i, a) => x === '-v' || (x.includes('$') && !operand(a, i)));
+}
 function breidtUit(opdracht) {
   const t = schilTekst(opdracht);
-  return t === null || /\$\{\{/.test(String(opdracht)) || /\$'/.test(t) || HEREDOC_UIT.test(t) || UITBREIDING.test(t);
+  return t === null || /\$\{\{/.test(String(opdracht)) || /\$'/.test(t) || HEREDOC_UIT.test(t) || UITBREIDING.test(t) || rekent(t);
 }
 const VOOR_PRODUCENT = [[/^actions\/checkout@/, ['persist-credentials', 'fetch-depth', 'fetch-tags', 'show-progress', 'clean']], [/^actions\/setup-node@/, null]];
 /* Een letterlijke omleiding die de naam noemt, ving de regel hierboven al.
@@ -715,7 +736,7 @@ const CODE = /^(?:\.\/)*(?:(?:scripts|server|test|tooling|node_modules)(?:\/|$)|
 const gewoonBestand = (w, werkmap) => KETENBESTAND.test(w) || /^\/dev\/(?:null|stdout|stderr)$/.test(w) ||
   (!werkmap && /^[\w./-]+$/.test(w) && !w.startsWith('/') && !w.split('/').includes('..') && !CODE.test(w));
 function onschuldig(opdracht, werkmap) {
-  if (breidtUit(opdracht)) return false;
+  if (breidtUit(opdracht) || leestNaam(opdracht)) return false;
   const t = schilTekst(opdracht);
   const rest = t.replace(/(?:\d|&)?>&\d+/g, ' ');
   if ([...rest.matchAll(OMLEIDING)].some(m => !gewoonBestand(m[1], werkmap))) return false;

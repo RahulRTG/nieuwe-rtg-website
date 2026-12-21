@@ -31,7 +31,9 @@
      - een rij die alleen leest wat keten-eigen doelen in zijn job maken, ERFT
        hun klasse (de erfregel, producentVan hieronder): de triage leest wat de
        sonde van de live productie schrijft, en is dus `productie`. Dat is geen
-       eigen klasse naast de vijf van D3, en het register noemt de producent;
+       eigen klasse naast de vijf van D3, en het register noemt de producent.
+       Het is een lezing van D3 door deze tak en geen besluit van de eigenaar
+       (KEURING.md par. 7); de triage is het enige doel dat ervan profiteert;
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel

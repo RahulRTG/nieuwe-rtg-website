@@ -579,6 +579,11 @@ een kleine restlijst, met per doel een controle die zakt als het bewijs uit de
 code verdwijnt. Wie alleen leest wat zulke mechanismen in zijn job maken, erft
 hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus
 `productie`), en het register noemt de producent; dat is geen zesde klasse.
+Die erfregel is een lezing van D3 door deze tak, geen besluit van de eigenaar
+(tegenkeuring D3 ronde 2): de klasse komt uit de rijen (de rij leest alleen
+wat de productierijen in zijn job maken), maar de rij van de triage draagt
+zelf niets van de productie, en de triage is het enige doel dat ervan
+profiteert. Vervalt de regel, dan telt de triage in `alleenKeten` (21).
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
 checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
 als lokaliseerbaar. De stand en de

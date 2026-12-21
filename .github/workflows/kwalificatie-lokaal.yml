@@ -40,6 +40,7 @@ on:
       - scripts/bundel.js
       - scripts/afbouw-slot.js
       - scripts/registerklopt.js
+      - scripts/meetronde.js
       - scripts/gezakte-toetsen.js
       - scripts/websitewaarheid.js
       - scripts/workspace-worlds.js

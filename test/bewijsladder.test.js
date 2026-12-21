@@ -810,6 +810,93 @@ test('dezelfde opdracht op een andere node valt niet weg, en de volgorde van de 
   }
 });
 
+/* DE WEGGEVALLEN RIJ, VAN BEIDE KANTEN (herstelronde 7, tegenkeuring). De
+   tak die een weggevallen rij met zijn EIGEN oordeel in lokaalNiet zet, en de
+   tak die hem erin zet omdat zijn tweeling hier niet draait, konden allebei
+   weg zonder dat een toets zakte: in de fixture van ronde 6 gaven ze dezelfde
+   reden. Hier verschillen ze. Twee jobs draaien `node scripts/samenhang.js`;
+   in `maakt` maakt een shellstap eerst DEKKING-LCOV.info, dat samenhang
+   leest (soort `producent`), in `leest` niet. Dezelfde werkstroom, opdracht,
+   omgeving en inrichting: de tweede valt weg. */
+const samenhangJob = (naam, maakt, ingericht) => ['  ' + naam + ':', '    runs-on: ubuntu-latest', '    steps:',
+  '      - uses: actions/checkout@v6', '        with:', '          fetch-depth: 0']
+  .concat(ingericht ? ['      - uses: actions/setup-node@v6', '        with:', "          node-version-file: '.nvmrc'", '      - run: npm ci'] : [])
+  .concat(maakt ? ['      - run: cat delen/*.info > DEKKING-LCOV.info'] : [], ['      - run: node scripts/samenhang.js']);
+const samenhangRegel = (regels, naam) => regels.indexOf('      - run: node scripts/samenhang.js', regels.indexOf('  ' + naam + ':')) + 1;
+test('een weggevallen rij: zijn eigen oordeel telt, en een tweeling die hier niet draait, dekt hem niet', () => {
+  const kop = ['on:', '  pull_request:', 'jobs:'];
+  for (const eerst of ['maakt', 'leest']) {
+    const jobs = { maakt: samenhangJob('maakt', true, true), leest: samenhangJob('leest', false, true) };
+    const regels = kop.concat(jobs[eerst], jobs[eerst === 'maakt' ? 'leest' : 'maakt']);
+    const maakt = 'w.yml:' + samenhangRegel(regels, 'maakt'), leest = 'w.yml:' + samenhangRegel(regels, 'leest');
+    metMap({ 'w.yml': regels }, map => {
+      const rijen = ciH.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: zonderPeiling });
+      assert.equal(rijen.weggevallen.length, 1, eerst);
+      const uit = L.lokaalNietVan('scripts/samenhang.js', true, rijen, new Set(), null, WH.werkstromen(map), new Map()).map(x => [x.rij, x.soortReden]);
+      /* Eerst `maakt`: die rij blijft en draait hier niet, dus de opdracht
+         draait hier nergens, en `leest` staat er met de reden van zijn
+         tweeling. Eerst `leest`: die draait, en `maakt` valt weg met zijn
+         eigen oordeel; dat hij dezelfde opdracht is als een rij die hier
+         draait, maakt hem niet lokaal. */
+      assert.deepEqual(uit, eerst === 'maakt' ? [[maakt, 'producent'], [leest, 'producent']] : [[maakt, 'producent']], eerst);
+    });
+  }
+});
+
+/* En de tweeling die alleen in de vorm van een laag draait (het merk): dan
+   draait de weggevallen rij in die vorm mee, en gaat hij door de toetsen van
+   checkout, inrichting en runnersluiting met zijn eigen job. Zonder die regel
+   (gelijkOok) bleef hij daar buiten. */
+test('een weggevallen rij naast een tweeling met het merk van een laag gaat mee in de toetsen van zijn eigen job', () => {
+  const kop = ['on:', '  pull_request:', 'jobs:'];
+  const regels = kop.concat(samenhangJob('maakt', true, false), samenhangJob('leest', false, false));
+  const maakt = 'w.yml:' + samenhangRegel(regels, 'maakt'), leest = 'w.yml:' + samenhangRegel(regels, 'leest');
+  metMap({ 'w.yml': regels }, map => {
+    const rijen = ciH.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: zonderPeiling });
+    assert.equal(rijen.weggevallen.length, 1);
+    const uit = L.lokaalNietVan('scripts/samenhang.js', true, rijen, new Set([maakt + ' scripts/samenhang.js']), null, WH.werkstromen(map), new Map());
+    assert.deepEqual(uit.map(x => [x.rij, x.soortReden]), [[maakt, 'jobinrichting'], [leest, 'jobinrichting']]);
+  });
+});
+
+/* De runnersluiting een keer per regel van de YAML: de benen van een matrix
+   zijn dezelfde rij. */
+test('de runnersluiting staat een keer per regel, ook met twee benen', () => {
+  const been = b => ({ doel: 'scripts/x.js', stand: 'draait', gat: { werkstroom: 'w.yml', job: 'j', regel: 7, stap: 's',
+    opdracht: 'node scripts/x.js --been ' + b, runnerSluiting: [{ bestand: 'scripts/lib/y.js', naam: 'CI' }] } });
+  assert.deepEqual(L.lokaalNietVan('scripts/x.js', true, [been('a'), been('b')], new Set(), null, [], new Map()).map(x => [x.rij, x.soortReden]),
+    [['w.yml:7', 'runnersluiting']]);
+});
+
+/* Het merk van een laag hoort bij een stap die het doel van de rij ook DRAAIT.
+   Een stap met een merk en een ander script (een omhulsel, een voorbereiding)
+   zet de rij niet in de vorm van de keten, en wat hij laadt, is niet wat de
+   rij laadt. */
+test('het merk en zijn sluiting tellen alleen voor een stap die het doel draait', () => {
+  const merk = (args, sluiting) => [args[0], ['node', args], { keten: { werkstroom: 'w.yml', regel: 3, doel: 'scripts/a.js', sluiting } }];
+  const lagen = [{ id: 'x', stappen: [merk(['scripts/a.js', '--x'], [{ bestand: 'p.js', naam: 'CI' }]),
+    merk(['scripts/b.js'], [{ bestand: 'q.js', naam: 'GITHUB_SHA' }])] }];
+  assert.deepEqual([...L.merkSluitingVan(lagen)], [['w.yml:3 scripts/a.js', [{ bestand: 'p.js', naam: 'CI' }]]]);
+  assert.deepEqual([...L.gelijkvormVan(lagen)], ['w.yml:3 scripts/a.js']);
+  const alleenOmhulsel = [{ id: 'y', stappen: [lagen[0].stappen[1]] }];
+  assert.deepEqual([...L.merkSluitingVan(alleenOmhulsel)], []);
+  assert.deepEqual([...L.gelijkvormVan(alleenOmhulsel)], []);
+});
+
+/* De stap van een rij op zijn regel, exact. Een regel die geen stap begint,
+   heeft geen stap: dan telt er niets als ervoor, ook niet de stappen voor
+   de eerstvolgende stap. */
+test('inrichtingMist: een regel die geen stap begint, vindt de volgende stap niet', () => {
+  const yml = ['on:', '  pull_request:', 'jobs:', '  j:', '    runs-on: ubuntu-latest', '    steps:',
+    '      - uses: actions/setup-node@v6', '        with:', "          node-version-file: '.nvmrc'",
+    '      - run: npm ci', '      - run: node scripts/wetten.js --controle'].join('\n') + '\n';
+  const stromen = [{ bestand: 'w.yml', doc: WH.ontleed(yml) }];
+  const rij = WH.poortenVan('w.yml', yml).find(g => g.opdracht === 'node scripts/wetten.js --controle');
+  assert.deepEqual(L.inrichtingMist(rij, stromen), [], 'op zijn eigen regel: setup-node en npm ci staan ervoor');
+  const tussen = WH.ontleed(yml).jobs.j.steps[0].__regel + 1;
+  assert.deepEqual(L.inrichtingMist(Object.assign({}, rij, { regel: tussen }), stromen).length, 2, 'regel ' + tussen + ' begint geen stap');
+});
+
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat
    zo niet in de YAML, en dan telden alle stappen als ervoor, ook een
    setup-node en npm ci NA de rij. En de werkmap van een installatie las alleen

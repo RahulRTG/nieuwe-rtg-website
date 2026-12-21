@@ -873,7 +873,7 @@ function controle(uitslag, oud) {
 }
 
 module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
-  controle, inrichtingMist, hierRij, lokaalNietVan };
+  controle, inrichtingMist, hierRij, lokaalNietVan, gelijkvormVan, merkSluitingVan };
 
 /* ==========================================================================
    DE UITVOER

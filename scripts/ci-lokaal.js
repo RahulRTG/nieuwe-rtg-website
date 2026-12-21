@@ -252,7 +252,8 @@ function voorzieningStaat(naam, gat, vers, wortel) {
     const pad = String(r.stdout || '').trim().replace(/^v/, '');
     const anders = nodeAnders(process.versions.node, wil) || (pad ? nodeAnders(pad, wil) && 'op het PATH van een stap staat node ' + pad +
       ', en de keten zet ' + wil : 'er staat geen node op het PATH van een stap');
-    uit = anders ? { er: false, hoe: anders } : { er: true };
+    const npm = anders ? null : npmAnders();
+    uit = anders || npm ? { er: false, hoe: anders || npm } : { er: true };
   } else if (naam === 'browser') {
     uit = module.exports.vastgelegdeBrowser(w);
   } else if (naam === 'webkit') {
@@ -265,6 +266,30 @@ function voorzieningStaat(naam, gat, vers, wortel) {
   }
   if (!BOOM(naam)) voorzieningCache.set(sleutel, uit);
   return uit;
+}
+
+/* DE NPM VAN DE NODE (herstelronde 7). setup-node zet een node met de npm die
+   in zijn uitgave zit (26.15.0 levert npm 11.21.3), en `npm audit`, `npm ci`
+   in een replay en elke `npm run` draaien op die npm. Hier keek node:<versie>
+   alleen naar node: met node 26.15.0 en een npm van een andere installatie op
+   het PATH van een stap (10.9.9) stond de voorziening op aanwezig. Nu moet de
+   npm op dat PATH de npm zijn die naast die node staat
+   (<prefix>/lib/node_modules/npm). Wat dit niet ziet: een `npm i -g npm@x`
+   die de npm naast de node zelf vervangt; welke npm bij welke node hoort,
+   staat niet op deze machine. */
+function npmAnders() {
+  const env = require('./lib/kindomgeving').kindOmgeving({ omgeving: {} });
+  const node = spawnSync('node', ['-p', 'process.execPath'], { encoding: 'utf8', timeout: 20000, env });
+  let bij = null;
+  try {
+    const prefix = path.dirname(path.dirname(fs.realpathSync(String(node.stdout || '').trim())));
+    bij = JSON.parse(fs.readFileSync(path.join(prefix, 'lib', 'node_modules', 'npm', 'package.json'), 'utf8')).version;
+  } catch (e) { /* niet te lezen */ }
+  const r = spawnSync('npm', ['--version'], { encoding: 'utf8', timeout: 20000, env });
+  const npm = r.status === 0 ? String(r.stdout || '').trim() : '';
+  if (!bij) return 'de npm die bij de node op het PATH van een stap hoort, is hier niet te lezen';
+  if (!npm) return 'er staat geen werkende npm op het PATH van een stap (de node levert npm ' + bij + ')';
+  return npm === bij ? null : 'op het PATH van een stap staat npm ' + npm + ', en de node daar levert npm ' + bij + ' (de npm van setup-node)';
 }
 
 /* DE CONFIGURATIE VAN CARGO (herstelronde 7). CARGO_HOME gaat mee naar elk

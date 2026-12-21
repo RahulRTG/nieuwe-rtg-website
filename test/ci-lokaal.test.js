@@ -2506,6 +2506,34 @@ test('een eigen configuratie van cargo, in CARGO_HOME of in een map boven de wor
   assert.equal(staat('cargo').er, true, 'een .cargo uit de commit');
 });
 
+/* DE NPM VAN DE NODE (herstelronde 7). setup-node zet een node met de npm die
+   bij die node hoort (26.15.0 levert npm 11.21.3). node:<versie> keek naar de
+   node van dit proces en die op het PATH van een stap, maar niet naar npm: met
+   node 26.15.0 en een npm van een andere installatie op het PATH (hier 10.9.9)
+   stond node:26.15.0 op aanwezig, en `npm audit` (ci.yml:1188, lokaal), `npm
+   ci` in een replay en elke `npm run` draaiden op een andere npm. Nu moet de
+   npm op het PATH van een stap de npm zijn die naast die node staat. */
+test('node:<versie> vraagt ook de npm die bij die node hoort, op het PATH van een stap', t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-npm-'));
+  const was = process.env.PATH;
+  t.after(() => { process.env.PATH = was; fs.rmSync(bin, { recursive: true, force: true }); });
+  const eigen = JSON.parse(fs.readFileSync(path.join(path.dirname(path.dirname(fs.realpathSync(process.execPath))),
+    'lib', 'node_modules', 'npm', 'package.json'), 'utf8')).version;
+  const wil = 'node:' + process.versions.node;
+  fs.symlinkSync(process.execPath, path.join(bin, 'node'));
+  fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\necho 10.9.9\n', { mode: 0o755 });
+  process.env.PATH = bin + path.delimiter + was;
+  const anders = lokaal.voorzieningStaat(wil, { opdracht: '' }, true);
+  assert.equal(anders.er, false, 'een andere npm naast de goede node');
+  assert.match(anders.hoe, /npm 10\.9\.9/);
+  assert.ok(anders.hoe.includes(eigen), anders.hoe);
+  fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\necho ' + eigen + '\n', { mode: 0o755 });
+  assert.equal(lokaal.voorzieningStaat(wil, { opdracht: '' }, true).er, true, 'de npm van die node');
+  fs.rmSync(path.join(bin, 'npm'));
+  fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\nexit 127\n', { mode: 0o755 });
+  assert.equal(lokaal.voorzieningStaat(wil, { opdracht: '' }, true).er, false, 'geen werkende npm');
+});
+
 /* DE VOORZIENING IS DE POORT (herstelronde 6). `git diff --exit-code -- public
    server scripts` (ci.yml, job norm) vraagt schone-werkboom, en die peiling is
    dezelfde git diff over dezelfde paden, vlak voor de rij nog een keer

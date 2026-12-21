@@ -2886,6 +2886,25 @@ test('het geheugen van de voorziening cargo is per wortel', t => {
   }
 });
 
+/* DE DOCKER DIE HET KIND KRIJGT (herstelronde 8). De voorziening docker
+   peilde met de omgeving van de ontwikkelaar, en het kind krijgt
+   kindOmgeving: wat daar niet in staat (DOCKER_CONTEXT, DOCKER_CONFIG) gaat
+   niet mee. Een peiling die een andere daemon ziet dan de stap, keurt de
+   verkeerde. De nep-docker hier zegt ja zonder DOCKER_CONTEXT en nee met. */
+test('de voorziening docker peilt de docker die het kind krijgt', t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-docker-'));
+  const was = { PATH: process.env.PATH, DOCKER_CONTEXT: process.env.DOCKER_CONTEXT };
+  t.after(() => {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+    fs.rmSync(bin, { recursive: true, force: true });
+  });
+  fs.writeFileSync(path.join(bin, 'docker'), '#!/bin/sh\n[ "$1" = info ] && [ -z "$DOCKER_CONTEXT" ] && exit 0\nexit 1\n', { mode: 0o755 });
+  process.env.PATH = bin + path.delimiter + was.PATH;
+  process.env.DOCKER_CONTEXT = 'alleen-in-de-shell-van-de-ontwikkelaar';
+  assert.equal(lokaal.kindOmgeving({ omgeving: {} }).DOCKER_CONTEXT, undefined, 'de opzet: het kind krijgt de context niet');
+  assert.equal(lokaal.voorzieningStaat('docker', { opdracht: '' }, true).er, true, 'dus peilt de voorziening zonder');
+});
+
 /* DE VOORZIENING IS DE POORT (herstelronde 6). `git diff --exit-code -- public
    server scripts` (ci.yml, job norm) vraagt schone-werkboom, en die peiling is
    dezelfde git diff over dezelfde paden, vlak voor de rij nog een keer

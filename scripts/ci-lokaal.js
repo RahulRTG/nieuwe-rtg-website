@@ -185,7 +185,12 @@ function voorzieningStaat(naam, gat, vers, wortel) {
     uit = url && bereikbaar(url, 6379)
       ? { er: true } : { er: false, hoe: 'geen bereikbare Redis (' + (url || 'REDIS_URL is niet gezet') + ')' };
   } else if (naam === 'docker') {
-    const r = spawnSync('docker', ['info'], { encoding: 'utf8', timeout: 20000 });
+    /* Met de omgeving van het kind (herstelronde 8), zoals node, cargo en de
+       programma's: DOCKER_CONTEXT of DOCKER_CONFIG uit de shell gaat niet mee
+       naar de stap, dus ook niet naar de peiling. Wat het kind wel leest
+       (HOME, DOCKER_HOST, de proxy) is de docker van deze machine, net als
+       NETWERK in scripts/lib/kindomgeving.js. */
+    const r = spawnSync('docker', ['info'], { encoding: 'utf8', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) });
     uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen draaiende docker-daemon' };
   } else if (naam === 'schone-werkboom') {
     /* Alleen over de paden die de keten zelf noemt: `git diff --exit-code --

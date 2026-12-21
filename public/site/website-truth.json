@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "5ee5221c867af816a692ae4988b89f83209bf4c873ea0b4e7dfc49837fcf06d2",
+  "sourceHash": "97ff069143d0cc9f93f16ebc0d2a0646f1a071359a80ec68a5c41db1f6fc7b7b",
   "platform": [
     {
       "id": "organisatie",
@@ -1759,7 +1759,7 @@
       "name": "RTG Business Pass",
       "available": true,
       "contractPrice": true,
-      "priceLabel": "Vanaf € 5.000",
+      "priceLabel": "Vanaf € 3.500",
       "billingNote": "De uiteindelijke maandprijs wordt per klant afgesproken.",
       "audience": "grotere organisaties: een enterprise-relatie"
     },
@@ -1768,7 +1768,7 @@
       "name": "RTG Lifestyle Pass",
       "available": true,
       "contractPrice": true,
-      "priceLabel": "Vanaf € 20.000",
+      "priceLabel": "Vanaf € 14.000",
       "billingNote": "De uiteindelijke maandprijs wordt per klant afgesproken.",
       "audience": "high-touch: concierge en volledige regie, met een mens erachter"
     }

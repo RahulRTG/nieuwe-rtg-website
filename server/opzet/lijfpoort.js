@@ -99,6 +99,7 @@ module.exports = function lijfpoort(deps) {
      richting uitvoeren (bijvoorbeeld toestemming intrekken); daarvoor is de
      begrensde body nodig, vandaar deze plek en niet vóór express.json(). */
   app.use(require('../middleware/foundation-productiepoort')());
+  app.use(require('../middleware/werkos-productiepoort')());
   // een gezinstoken zonder eigenaar-account: 401 (foundation/accountplicht.js)
   app.use((req, res, next) => require('../foundation').gezinAccountPoort(req, res, next));
 

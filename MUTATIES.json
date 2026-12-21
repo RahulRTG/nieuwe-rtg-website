@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-21T14:53:33.370Z",
-    "commit": "fc6a2ed2e",
+    "op": "2026-12-21T16:26:50.679Z",
+    "commit": "f047b513c",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -26373,10 +26373,26 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "werkos-factuur-idor.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-factuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "werkos-presentatie.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "CSS-contract; alle safe-area-inset-bottom-verwijzingen hernoemen laat de toets zakken"
+    },
+    "werkos-productiepoort.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/middleware/werkos-productiepoort.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "werkos-schil.e2e.js": {
       "soort": "puur",

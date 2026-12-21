@@ -1200,14 +1200,13 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/publieke-tls-proef.js': 'productie',
     'scripts/release-workflow-bewijs.js': 'geheim',
     'scripts/sonde.js': 'productie',
-    'scripts/takken.js': 'geheim',
     'scripts/toetsduur.js': 'runner',
     'scripts/triage.js': 'productie',
     'test/native-artifact.test.js': 'platform'
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 18, 13, 31, 19, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [92, 19, 12, 31, 20, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

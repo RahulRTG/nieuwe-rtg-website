@@ -25,6 +25,9 @@
        dezelfde run, een voorziening, een tweede checkout, een andere vorm, de
        inrichting van een job, een runnerwaarde die D4 mag herleiden, een
        stapvoorwaarde, enzovoort), en dan blijft het doel in alleenKeten;
+     - een geheim dat de rij leest, telt pas als het script zonder dat geheim
+       niet kan wat de rij vraagt (ZONDER_GEHEIM hieronder); kan het dat in een
+       kleinere vorm wel, dan is de rij lokaliseerbaar;
      - een rij die alleen leest wat keten-eigen doelen in zijn job maken, ERFT
        hun klasse (de erfregel, producentVan hieronder): de triage leest wat de
        sonde van de live productie schrijft, en is dus `productie`. Dat is geen
@@ -57,7 +60,7 @@ const WORTEL = path.join(__dirname, '..', '..');
    niets meer: een rij die leest wat een keten-eigen doel maakt, krijgt geen
    eigen klasse maar erft die van zijn producent (tegenkeuring D3 ronde 1). */
 const KLASSEN = Object.freeze({
-  geheim: 'elke rij krijgt van de keten een geheim of het token, en gebruikt het: in de opdracht, of de code die de rij laadt leest de naam waarin het staat',
+  geheim: 'elke rij krijgt van de keten een geheim of het token en gebruikt het, en het script kan zonder dat geheim niet wat de rij vraagt (ZONDER_GEHEIM: de vorm van de rij en de code die het laat zien)',
   'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of inputs.previous_*), in de opdracht of in de code die hij laadt',
   platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
@@ -86,6 +89,47 @@ const RESTLIJST = Object.freeze({
     rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/gewichtdrift\.js \$gevonden(?:\s|$)/, stap: 'find duurmetingen -name .toetsduur', download: DUUR },
     bron: [{ bestand: 'scripts/gewichtdrift.js', tekst: "const REGISTER = path.join(WORTEL, 'TOETSDUUR.json');" },
       { bestand: 'scripts/gewichtdrift.js', tekst: "register = JSON.parse(fs.readFileSync(REGISTER, 'utf8'))" }] })
+});
+
+/* ZONDER GEHEIM KAN HET NIET: DE RESTLIJST VAN HET GEHEIM (tegenkeuring D3
+   ronde 1). Dat een rij een geheim krijgt en leest, maakt hem nog niet
+   keten-eigen. De droogloop van scripts/takken.js leest het token ook, maar
+   alleen voor de lijst met open PR's; zonder token geeft hij hetzelfde oordeel
+   per tak, zonder die bescherming (de kop van het script zegt het zelf). Dat is
+   een kleinere vorm die hier KAN, en dus lokaliseerbaar.
+
+   De klasse geheim vraagt daarom ook dat het script ZONDER dat geheim niet kan
+   wat de rij vraagt. Dat is niet in het algemeen uit code af te leiden, dus
+   staat het per doel hier, zoals de restlijst hieronder: de naam waaronder de
+   rij het geheim meekrijgt, de vorm van de rij waarvoor het geldt, en de code
+   die het laat zien (zonder commentaar). Verdwijnt die code, of heeft de rij
+   een andere vorm of het geheim onder een andere naam, dan bewijst de rij
+   niets en valt het doel in alleenKeten (dicht falen). Per doel, 21 december
+   2026, nagegaan in de code:
+     - evidence-base: zonder token schrijft hij found=false en haalt hij niets
+       op; de vraag gaat over eerdere groene runs van ci.yml op GitHub;
+     - release-workflow-bewijs: zonder token gooit hij een fout; hij leest de
+       workflowruns en artefacten van dezelfde commit op GitHub;
+     - gewichtvoorstel: zonder token doet hij geen voorstel (de tak en de PR
+       gaan met het token); het driftoordeel zelf staat in een eerdere stap;
+     - takken alleen met --verwijder: zonder token is de lijst met open PR's
+       null, en dan stopt hij met 1. De droogloop staat er met opzet niet. */
+const ZONDER_GEHEIM = Object.freeze({
+  'scripts/evidence-base.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/evidence-base\.js(?:\s|$)/,
+    waarom: 'zoekt de groene main-runs van ci.yml en hun bewijsboek op via de API van GitHub; zonder token schrijft hij found=false en haalt hij niets op',
+    bron: [{ bestand: 'scripts/evidence-base.js', tekst: '  const token = process.env.GITHUB_TOKEN;\n  const repo = process.env.GITHUB_REPOSITORY;\n  if (!token || !repo) {' },
+      { bestand: 'scripts/evidence-base.js', tekst: "      reason: 'geen-github-context' });\n    console.log('geen GitHub-context; bewijsbasis niet opgehaald');\n    return;\n  }" }] }),
+  'scripts/release-workflow-bewijs.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/release-workflow-bewijs\.js(?:\s|$)/,
+    waarom: 'leest de workflowruns en artefacten van dezelfde commit via de API van GitHub; zonder token gooit hij een fout en bindt hij niets',
+    bron: [{ bestand: 'scripts/release-workflow-bewijs.js', tekst: "if (!token) throw new Error('GITHUB_TOKEN ontbreekt voor commitgebonden workflowbewijs');" },
+      { bestand: 'scripts/release-workflow-bewijs.js', tekst: 'token:process.env.GITHUB_TOKEN,' }] }),
+  'scripts/gewichtvoorstel.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/gewichtvoorstel\.js(?:\s|$)/,
+    waarom: 'zet een nieuw gewichtregister op een tak en opent er een pull request voor, beide met het token; zonder token doet hij geen voorstel',
+    bron: [{ bestand: 'scripts/gewichtvoorstel.js', tekst: "  if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) {\n    zeg('geen token of repository in de omgeving; het oordeel staat hierboven,',\n      'het voorstel wordt niet gedaan.');\n    return 0;\n  }" }] }),
+  'scripts/takken.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/takken\.js\s(?:.*\s)?--verwijder(?:[\s=]|$)/,
+    waarom: 'verwijdert takken langs de API; zonder token is niet vast te stellen welke open PR\'s er zijn, en dan stopt hij met 1 zonder iets te verwijderen',
+    bron: [{ bestand: 'scripts/takken.js', tekst: '  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;\n  if (!token || !repo) return null;' },
+      { bestand: 'scripts/takken.js', tekst: "  if (verwijderen && openPr === null) {\n    console.error('Kon niet vaststellen welke pull requests openstaan, dus er wordt niets verwijderd.');" }] })
 });
 
 const HIER = ['draait', 'gedekt', 'dubbel'];
@@ -166,6 +210,21 @@ function restRij(gat, regel, ctx) {
   return regel.waarom;
 }
 
+/* Kan het script zonder het geheim niet wat de rij vraagt? Alleen met een regel
+   in ZONDER_GEHEIM, in de vorm van die regel, met het geheim onder zijn naam
+   (dat de rij doorgeeft of de code die hij laadt leest), en met de code die
+   het laat zien. */
+const geheimPast = e => W.geheimIn('${{' + e + '}}');
+function zonderGeheim(r, wortel) {
+  const regel = ZONDER_GEHEIM[r.doel];
+  const gat = r.gat;
+  if (!regel || !regel.opdracht.test(String(gat.opdracht || ''))) return null;
+  const waarde = (gat.env || {})[regel.naam];
+  if (typeof waarde !== 'string' || !W.geheimIn(waarde)) return null;
+  if (!noemtNaam(gat.opdracht, regel.naam) && !leestNamen(gat, wortel).has(regel.naam)) return null;
+  return bronOntbreekt(regel, wortel) ? null : regel.waarom;
+}
+
 /* Wat een rij op zichzelf bewijst: klasse naar bewijs. Wat hij van een
    producent erft, hangt aan andere doelen en komt in deel(). */
 function rijBewijs(r, ctx) {
@@ -173,8 +232,9 @@ function rijBewijs(r, ctx) {
   const uit = new Map();
   const wortel = ctx.wortel || WORTEL;
   if (gat.geheim) {
-    const g = gebruiktWaarde(gat, wortel, e => W.geheimIn('${{' + e + '}}'));
-    if (g) uit.set('geheim', 'de keten geeft een geheim mee, en ' + g);
+    const g = gebruiktWaarde(gat, wortel, geheimPast);
+    const z = g && zonderGeheim(r, wortel);
+    if (z) uit.set('geheim', 'de keten geeft een geheim mee, en ' + g + '; zonder kan hij het niet: ' + z);
   }
   const a = gebruiktWaarde(gat, wortel, e => ANDERE_RUN.test(e));
   if (a) uit.set('vorige-run', 'een invoer noemt een andere run, en ' + a);
@@ -301,11 +361,14 @@ function deel(doelen, ctx) {
     /* Een weggevallen tweeling draagt geen oordeel van het plan: dan zijn eigen. */
     const soortVan = x => x.r.stand === 'voorziening' ? 'voorziening' : x.r.soortReden || (x.r.oordeel || W.oordeel(x.r.gat)).soortReden || x.r.stand;
     const los = k.rijen.filter(x => !x.bewijs.size && !x.erf).sort((a, b) => (a.r.gat.geheim ? 1 : 0) - (b.r.gat.geheim ? 1 : 0))[0];
+    const gebruikt = los && los.r.gat.geheim ? gebruiktWaarde(los.r.gat, c.wortel, geheimPast) : null;
     uit.set(k.doel, { klasse: null, waarom: !los ? 'de rijen bewijzen elk een klasse, maar niet dezelfde'
-      : los.r.gat.geheim ? plek(los.r.gat) + ' krijgt een geheim, maar de opdracht en de code die hij laadt lezen het niet zichtbaar: geen bewijs'
-        : plek(los.r.gat) + ' bewijst geen klasse (' + soortVan(los) + '): lokaliseerbaar' });
+      : gebruikt ? plek(los.r.gat) + ' krijgt een geheim en ' + gebruikt + ', maar dat hij zonder dat geheim niet kan wat de rij vraagt, ' +
+          'bewijst geen anker in de code (ZONDER_GEHEIM): lokaliseerbaar'
+        : los.r.gat.geheim ? plek(los.r.gat) + ' krijgt een geheim, maar de opdracht en de code die hij laadt lezen het niet zichtbaar: geen bewijs'
+          : plek(los.r.gat) + ' bewijst geen klasse (' + soortVan(los) + '): lokaliseerbaar' });
   }
   return uit;
 }
 
-module.exports = { KLASSEN, RESTLIJST, deel, rijBewijs, bronOntbreekt };
+module.exports = { KLASSEN, RESTLIJST, ZONDER_GEHEIM, deel, rijBewijs, bronOntbreekt };

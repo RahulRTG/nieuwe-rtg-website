@@ -55,35 +55,96 @@ test('de klassen zijn een gesloten verzameling, en de restlijst is klein en draa
 
 test('een geheim telt alleen als de rij het gebruikt', () => {
   const doel = 'scripts/evidence-base.js';
-  const met = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel, { GITHUB_TOKEN: '${{ github.token }}' }))) }).get(doel);
+  const token = { GITHUB_TOKEN: '${{ github.token }}' };
+  const met = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel, token))) }).get(doel);
   assert.equal(met.klasse, 'geheim', JSON.stringify(met));
-  assert.match(met.rijen[0].bewijs, /de code die de rij laadt, leest GITHUB_TOKEN$/);
+  assert.match(met.rijen[0].bewijs, /^de keten geeft een geheim mee, en de code die de rij laadt, leest GITHUB_TOKEN; zonder kan hij het niet: /);
   /* Een geheim onder een naam die niets leest, is geen bewijs. */
   const ongelezen = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel, { ANDER: '${{ secrets.ANDER }}' }))) }).get(doel);
   assert.equal(ongelezen.klasse, null);
   assert.match(ongelezen.waarom, /^w\.yml:7 krijgt een geheim, maar de opdracht en de code die hij laadt lezen het niet zichtbaar/);
   /* In de opdracht, of doorgegeven met $NAAM: dan gebruikt hij het wel. */
-  const zelf = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel + ' --sleutel=${{ secrets.ANDER }}'))) }).get(doel);
+  const zelf = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel + ' --sleutel=${{ secrets.ANDER }}', token))) }).get(doel);
   assert.equal(zelf.klasse, 'geheim');
-  assert.match(zelf.rijen[0].bewijs, /de opdracht zelf noemt hem$/);
-  const door = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel + ' "$ANDER"', { ANDER: '${{ secrets.ANDER }}' }))) }).get(doel);
+  assert.match(zelf.rijen[0].bewijs, /de opdracht zelf noemt hem; zonder kan hij het niet: /);
+  const door = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel + ' "$ANDER"', Object.assign({ ANDER: '${{ secrets.ANDER }}' }, token)))) }).get(doel);
   assert.equal(door.klasse, 'geheim');
-  assert.match(door.rijen[0].bewijs, /de opdracht geeft \$ANDER door$/);
+  assert.match(door.rijen[0].bewijs, /de opdracht geeft \$ANDER door; zonder kan hij het niet: /);
+});
+
+/* ZONDER GEHEIM KAN HET NIET (tegenkeuring D3 ronde 1). Een geheim dat de rij
+   leest, maakt een doel nog niet keten-eigen: de droogloop van takken.js leest
+   het token ook, maar zonder token geeft hij hetzelfde oordeel per tak, alleen
+   zonder de bescherming van open PR's (de kop van het script zegt het zelf). Dat
+   is een kleinere vorm die hier kan. Alleen een anker in de code dat laat zien
+   dat het script zonder dat geheim niet kan wat de rij vraagt, maakt het
+   geheim tot een klasse. */
+test('een geheim telt alleen als het script zonder dat geheim niet kan wat de rij vraagt', () => {
+  const doel = 'scripts/takken.js', token = { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' };
+  const weg = deelIn({ 'w.yml': kop.concat(job('opruimen', null, stap('node ' + doel + ' --verwijder --max=40', token))) }).get(doel);
+  assert.equal(weg.klasse, 'geheim', JSON.stringify(weg));
+  assert.match(weg.rijen[0].bewijs, /leest GITHUB_TOKEN; zonder kan hij het niet: .*open PR/);
+  const droog = deelIn({ 'w.yml': kop.concat(job('opruimen', null, stap('node ' + doel, token))) }).get(doel);
+  assert.deepEqual(droog, { klasse: null, waarom: 'w.yml:7 krijgt een geheim en de code die de rij laadt, leest GITHUB_TOKEN, maar dat hij ' +
+    'zonder dat geheim niet kan wat de rij vraagt, bewijst geen anker in de code (ZONDER_GEHEIM): lokaliseerbaar' });
+  /* Zoals takken.yml: beide in een stap. De droogloop haalt het doel terug. */
+  const beide = deelIn({ 'w.yml': kop.concat(job('opruimen', null, ['      - run: |', '          node ' + doel + ' --verwijder', '          node ' + doel,
+    '        env:', '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])) }).get(doel);
+  assert.equal(beide.klasse, null);
+  /* Onder een andere naam dan die het anker bewijst: geen bewijs, ook al leest de code hem. */
+  assert.equal(deelIn({ 'w.yml': kop.concat(job('opruimen', null, stap('node ' + doel + ' --verwijder', { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }))) }).get(doel).klasse, null);
+  /* Een doel zonder anker leest zijn geheim wel, maar bewijst niets. */
+  const sonde = deelIn({ 'w.yml': kop.concat(job('meet', null, stap('node scripts/sonde.js --melden', { RTG_METRICS_TOKEN: '${{ secrets.METRICS }}' }))) }).get('scripts/sonde.js');
+  assert.equal(sonde.klasse, null);
+  assert.match(sonde.waarom, /^w\.yml:7 krijgt een geheim en de code die de rij laadt, leest RTG_METRICS_TOKEN, maar /);
+});
+
+test('de restlijst van het geheim is klein, en zakt als het anker uit de code verdwijnt', () => {
+  assert.ok(Object.isFrozen(K.ZONDER_GEHEIM));
+  const regels = Object.entries(K.ZONDER_GEHEIM);
+  assert.ok(regels.length <= 4, 'de restlijst van het geheim groeit: een nieuwe regel is een besluit, geen gemak');
+  assert.deepEqual(regels.map(([d]) => d).sort(), ['scripts/evidence-base.js', 'scripts/gewichtvoorstel.js', 'scripts/release-workflow-bewijs.js', 'scripts/takken.js']);
+  for (const [doel, r] of regels) {
+    assert.ok(Object.isFrozen(r) && /^[A-Z_]+$/.test(r.naam) && r.opdracht instanceof RegExp && r.waarom.length > 40, doel);
+    assert.ok(r.opdracht.test('node ' + doel + (doel === 'scripts/takken.js' ? ' --verwijder' : '')), doel);
+    assert.ok(r.bron.length && r.bron.every(b => b.bestand === doel && b.tekst), doel + ' noemt geen anker in zijn eigen code');
+    assert.ok(r.bron.some(b => b.tekst.includes(r.naam)), doel + ' noemt het geheim niet in zijn anker');
+    assert.equal(K.bronOntbreekt(r, WORTEL), null, doel);
+  }
+  assert.equal(K.ZONDER_GEHEIM['scripts/takken.js'].opdracht.test('node scripts/takken.js'), false, 'de droogloop is geen vorm zonder geheim');
+  assert.equal(K.ZONDER_GEHEIM['scripts/takken.js'].opdracht.test("node scripts/takken.js --max='40' --verwijder"), true);
+  const doel = 'scripts/release-workflow-bewijs.js';
+  const regel = K.ZONDER_GEHEIM[doel];
+  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-geheim-'));
+  try {
+    const pad = path.join(wortel, doel);
+    fs.mkdirSync(path.dirname(pad), { recursive: true });
+    const echt = fs.readFileSync(path.join(WORTEL, doel), 'utf8');
+    fs.writeFileSync(pad, echt);
+    const yml = { 'w.yml': kop.concat(job('bind', null, stap('node ' + doel, { GITHUB_TOKEN: '${{ github.token }}' }))) };
+    assert.equal(deelIn(yml, { wortel }).get(doel).klasse, 'geheim');
+    for (const b of regel.bron) {
+      fs.writeFileSync(pad, echt.split(b.tekst).join('/* ' + b.tekst + ' */'));
+      assert.match(K.bronOntbreekt(regel, wortel), /bevat niet meer: /);
+      assert.equal(deelIn(yml, { wortel }).get(doel).klasse, null, b.tekst);
+    }
+  } finally { fs.rmSync(wortel, { recursive: true, force: true }); }
 });
 
 /* STRENG: een rij die hier zou kunnen draaien, haalt het hele doel terug. */
 test('een keten-eigen doel met een lokaliseerbare of een lokale rij erbij, telt niet meer als keten-eigen', () => {
   const doel = 'scripts/sonde.js';
-  const geheim = job('meet', null, stap('node ' + doel + ' --melden', { RTG_METRICS_TOKEN: '${{ secrets.METRICS }}' }));
-  assert.equal(deelIn({ 'w.yml': kop.concat(geheim) }).get(doel).klasse, 'geheim');
-  const artefact = job('later', null, ['      - uses: actions/download-artifact@v4'].concat(stap('node ' + doel + ' --melden')));
-  const a = deelIn({ 'w.yml': kop.concat(geheim, artefact) }).get(doel);
+  const live = { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' };
+  const eigen = job('meet', null, stap('node ' + doel + ' "$RTG_LIVE_URL" --melden', live));
+  assert.equal(deelIn({ 'live-monitor.yml': kop.concat(eigen) }).get(doel).klasse, 'productie');
+  const artefact = job('later', null, ['      - uses: actions/download-artifact@v4'].concat(stap('node ' + doel + ' "$RTG_LIVE_URL" --melden')));
+  const a = deelIn({ 'live-monitor.yml': kop.concat(eigen, artefact) }).get(doel);
   /* Dezelfde opdracht valt als tweeling uit het plan (scripts/ci-lokaal.js), en
      telt hier toch met zijn eigen oordeel. */
-  assert.deepEqual(a, { klasse: null, waarom: 'w.yml:14 bewijst geen klasse (artefact): lokaliseerbaar' });
+  assert.deepEqual(a, { klasse: null, waarom: 'live-monitor.yml:14 bewijst geen klasse (artefact): lokaliseerbaar' });
   const lokaal = job('hier', null, stap('node ' + doel + ' http://127.0.0.1:3000'));
-  const l = deelIn({ 'w.yml': kop.concat(geheim, lokaal) }).get(doel);
-  assert.deepEqual(l, { klasse: null, waarom: 'w.yml:13 draait hier' });
+  const l = deelIn({ 'live-monitor.yml': kop.concat(eigen, lokaal) }).get(doel);
+  assert.deepEqual(l, { klasse: null, waarom: 'live-monitor.yml:13 draait hier' });
 });
 
 test('een invoer die een andere run noemt, en geen andere invoer', () => {
@@ -118,8 +179,8 @@ test('een platform alleen met een letterlijke macos-runner, en zolang het profie
    maar een gemengd doel is een besluit en geen afleiding. */
 test('rijen die elk een andere klasse bewijzen, maken het doel niet keten-eigen', () => {
   const doel = 'scripts/takken.js';
-  const mac = job('mac', 'macos-15', stap('node ' + doel));
-  const geheim = job('linux', null, stap('node ' + doel, { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }));
+  const mac = job('mac', 'macos-15', stap('node ' + doel + ' --verwijder'));
+  const geheim = job('linux', null, stap('node ' + doel + ' --verwijder', { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }));
   assert.equal(deelIn({ 'w.yml': kop.concat(mac) }).get(doel).klasse, 'platform');
   assert.equal(deelIn({ 'w.yml': kop.concat(geheim) }).get(doel).klasse, 'geheim');
   assert.deepEqual(deelIn({ 'w.yml': kop.concat(mac, geheim) }).get(doel), { klasse: null, waarom: 'de rijen bewijzen elk een klasse, maar niet dezelfde' });

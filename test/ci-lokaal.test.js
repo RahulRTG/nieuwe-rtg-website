@@ -3068,6 +3068,30 @@ test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { sk
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* EEN RIJ ZONDER GOEDE UITSLAG IS NIET GROEN (naherstel 1, tegenkeuring P5).
+   draai() leest de uitslag die procesgroep.js schrijft. Geen uitslag (het
+   programma viel om voor hij hem schreef), of een uitslag met status 0 die
+   toch verlopen, onderbroken of fout zegt, is geen geslaagde rij; daar zakte
+   geen toets op. De rij schrijft hier zelf de uitslag op het pad dat zijn
+   ouder kreeg (/proc) en doodt die ouder dan, zodat alleen die uitslag er ligt. */
+test('een rij zonder uitslag, of met status 0 en verlopen, onderbroken of fout, is niet groen', { skip: process.platform !== 'linux' }, () => {
+  const leeg = lokaal.draai({ opdracht: process.execPath + ' -e 1', omgeving: { X: 'a\u0000b' } });
+  assert.equal(leeg.ok, false, 'een omgeving met een NUL: procesgroep.js valt om voor de uitslag');
+  assert.match(leeg.uit, /\[ci-lokaal\] de rij gaf geen uitslag/);
+  const js = "const fs = require('fs'); const a = fs.readFileSync('/proc/' + process.ppid + '/cmdline', 'utf8').split(String.fromCharCode(0));" +
+    " const k = process.argv[1]; fs.writeFileSync(a[4], JSON.stringify({ status: 0, signal: null, [k]: k === 'verlopen' ? true : 'SIGTERM' }));" +
+    " process.kill(process.ppid, 'SIGKILL'); setTimeout(() => {}, 20000);";
+  for (const [k, waarom] of [['verlopen', /de grens van de rij .* is voorbij/], ['onderbroken', /onderbroken met SIGTERM/], ['fout', /\[ci-lokaal\] SIGTERM/]]) {
+    const r = lokaal.draai({ opdracht: process.execPath + " -e \"" + js + "\" " + k, omgeving: {} });
+    assert.equal(r.ok, false, k + ': ' + r.uit);
+    assert.equal(r.code, 'afgebroken', k);
+    assert.match(r.uit, waarom, k);
+  }
+  /* De opzet: een uitslag met alleen status 0 is wel groen. */
+  const goed = lokaal.draai({ opdracht: process.execPath + " -e \"" + js.replace("[k]: k === 'verlopen' ? true : 'SIGTERM'", 'x: 1') + "\" x", omgeving: {} });
+  assert.equal(goed.ok, true, goed.uit);
+});
+
 /* DE SUITE SCHRIJFT HET ROUTEJOURNAAL, DE MEETRONDE LEEST HET (proefdraai van
    de Slotsuite). ronde.yml draait de suite met `RTG_ROUTELOG: ${{
    github.workspace }}/routejournaal.log` en daarna de meetronde, en de

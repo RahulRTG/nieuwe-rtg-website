@@ -304,3 +304,22 @@ test('14. elke aanroep van gitOmgeving geeft de kopie direct als env aan een sub
     !/\benv: (?:require\('\.{1,2}\/(?:lib\/)?stempel'\)\.)?gitOmgeving\(\)(?:\s*[,}]|\s*\)|$)/.test(v));
   assert.deepStrictEqual(verkeerd, []);
 });
+
+/* NA gitOmgeving() IS HET SPOOR WEER WAKKER (naherstel 2, tegenkeuring, code,
+   mutant I6). gitOmgeving() maakt het spoor stil terwijl hij de omgeving
+   kopieert, en telt daarna terug. Liet hij dat terugtellen weg, dan bleef het
+   spoor na de eerste aanroep voorgoed stil: elke latere lezing van een
+   omgevingsvariabele verdween uit het stempel, en de meting heette actueel.
+   Geen toets zag het. */
+test('15. na een aanroep van gitOmgeving ziet het spoor een gelezen omgevingsvariabele weer', (t) => {
+  const STEMPEL = path.join(__dirname, '..', 'scripts', 'lib', 'stempel.js');
+  const r = repo();
+  t.after(() => fs.rmSync(r.d, { recursive: true, force: true }));
+  const gen = fs.readFileSync(path.join(r.d, 'gen.js'), 'utf8');
+  fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const vlag =', 'require(' + JSON.stringify(STEMPEL) + ').gitOmgeving();\nconst vlag ='));
+  r.commit('gitOmgeving');
+  const s = r.draai({ vlag: true });
+  r.commit('meting');
+  assert.ok(s.invoer.omgeving.includes('RTG_FIXTURE_VLAG'), JSON.stringify(s.invoer));
+  assert.strictEqual(r.versheid(s).stand, 'onbekend');
+});

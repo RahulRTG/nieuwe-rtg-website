@@ -3153,3 +3153,33 @@ test('een pad in de werkruimte uit de omgeving van een stap is zijn product, en 
   assert.deepEqual(rest(met), rest(M.STAPPEN), 'de andere stappen lezen geen journaal');
   assert.equal(M.metJournaal(M.STAPPEN, ''), M.STAPPEN);
 });
+
+/* HET HOOFDPAD GEEFT --journaal DOOR (naherstel 2, tegenkeuring, code, MR2).
+   De toets hierboven roept metJournaal zelf aan; dat de ronde het ook doet, zag
+   geen toets. Liet het hoofdpad metJournaal weg, dan werd --journaal stil
+   genegeerd, en las de outputproef lokaal een ouder .routejournaal als meting
+   van deze ronde. Hier draait meetronde.js echt, met --alleen en --journaal, en
+   een preload die alleen de instrumenten vervangt: hij schrijft hun argv op en
+   geeft status 0, zodat er niets meet of schrijft. */
+test('de meetronde geeft --journaal in zijn hoofdpad door aan de outputproef en de bewijsmatrix', (t) => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-meetronde-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const log = path.join(map, 'argv.log'), stub = path.join(map, 'stub.js');
+  fs.writeFileSync(stub, ["'use strict';", "const cp = require('child_process'), fs = require('fs');", 'const echt = cp.spawnSync;',
+    'cp.spawnSync = function (bestand, args) {',
+    "  if (bestand === process.execPath && Array.isArray(args) && String(args[0]).startsWith('scripts/')) {",
+    "    fs.appendFileSync(process.env.RTG_STUB_LOG, JSON.stringify(args) + '\\n'); return { status: 0, stdout: '', stderr: '' };", '  }',
+    '  return echt.apply(this, arguments);', '};'].join('\n'));
+  const ronde = (...args) => {
+    fs.rmSync(log, { force: true });
+    const r = require('node:child_process').spawnSync(process.execPath, ['-r', stub, path.join(__dirname, '..', 'scripts', 'meetronde.js')].concat(args),
+      { cwd: map, encoding: 'utf8', env: Object.assign({}, process.env, { RTG_STUB_LOG: log }), timeout: 60000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    return fs.readFileSync(log, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+  };
+  const journaal = path.join(map, 'routejournaal.log');
+  assert.deepEqual(ronde('--alleen=outputproef', '--journaal=' + journaal), [['scripts/outputproef.js', '--lees=' + journaal]]);
+  assert.deepEqual(ronde('--alleen=bewijsmatrix', '--journaal=routejournaal.log'), [['scripts/bewijsmatrix.js', '--journaal=' + journaal]],
+    'een relatief pad geldt vanaf de map waar de ronde start');
+  assert.deepEqual(ronde('--alleen=outputproef'), [['scripts/outputproef.js']], 'zonder --journaal leest de outputproef zoals altijd');
+});

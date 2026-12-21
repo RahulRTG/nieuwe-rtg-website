@@ -995,6 +995,20 @@ test('de grens noemt geen getal met de hand, en geen reden die het plan weerspre
   assert.match(uit.grens, /ci-lokaal\.js --lijst --alle/, 'de grens zegt niet waar de reden per rij staat');
 });
 
+/* DE TWEE LEZINGEN STAAN IN HET REGISTER (tegenkeuring D3 ronde 3). De grens
+   noemde de erfregel en de grond INVOER als vaste regels; dat het lezingen van
+   deze tak zijn en geen besluit van de eigenaar, en wat ze kosten, stond alleen
+   in KEURING.md par. 7 en in de kop van scripts/lib/ketenklasse.js. De prijs is
+   een meting met mutanten en staat er met een datum; de telling ernaast mag
+   niet ongezien van de telling van de meter afwijken. */
+test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze kosten', () => {
+  const uit = meet();
+  assert.match(uit.grens, /De erfregel \(triage\) en de grond INVOER \(native-release attest en verify\) zijn lezingen van deze tak en geen besluit van de eigenaar/);
+  const prijs = /Gemeten met mutanten op [^:]+: alleenKeten is (\d+), zonder INVOER (\d+), zonder de erfregel (\d+) en zonder beide (\d+)/.exec(uit.grens);
+  assert.ok(prijs, 'de grens noemt niet wat de twee lezingen kosten');
+  assert.equal(Number(prijs[1]), uit.telling.alleenKeten, 'de prijs in de grens hoort bij een andere telling: meet hem opnieuw met mutanten');
+});
+
 /* ============================================================================
    DE BEWIJSGRAAD VAN EEN SPORT -- de zwakste premisse, niet de sterkste.
 

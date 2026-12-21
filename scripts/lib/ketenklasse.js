@@ -33,7 +33,20 @@
        sonde van de live productie schrijft, en is dus `productie`. Dat is geen
        eigen klasse naast de vijf van D3, en het register noemt de producent.
        Het is een lezing van D3 door deze tak en geen besluit van de eigenaar
-       (KEURING.md par. 7); de triage is het enige doel dat ervan profiteert;
+       (KEURING.md par. 7). Van producentVan profiteert alleen de triage, maar
+       de redenering staat hier twee keer: de grond INVOER van ZONDER_MACOS
+       (native-release attest en verify: hun invoer bestaat alleen na een build
+       op macOS) is een tweede lezing van dezelfde soort, ook geen besluit van
+       de eigenaar, en sinds tegenkeuring D3 ronde 3 met de grendel van de
+       erfregel (invoerVan). Wat ze kosten, gemeten met mutanten in een kloon
+       (de vorm van INVOER weg, producentVan geeft null, en beide): voor die
+       grendel (b450bb43) was alleenKeten 20, zonder INVOER 21, zonder de
+       erfregel 21 en zonder beide 22, boven het doel van 21. De echte
+       release-native.yml haalt de grendel niet (npm ci voor de build,
+       bron-release-bewijs ertussen, in de rollback een test met $( ) voor de
+       verify), dus telt native-release nu in alleenKeten: 21, zonder INVOER
+       21, zonder de erfregel 22 en zonder beide 22. Vervalt de erfregel, dan
+       staat het getal boven het doel;
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel

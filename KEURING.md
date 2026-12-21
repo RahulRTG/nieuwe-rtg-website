@@ -573,8 +573,16 @@ de grond die de code werkelijk draagt: `native-release build` weigert buiten
 macOS, maar `attest` en `verify` vragen zelf geen macOS; zij lezen een
 kandidaat met een manifest van darwin/arm64, en dat maakt alleen build
 (tegenkeuring D3 ronde 2). Of die tweede grond onder D8 valt, is een vraag
-voor de eigenaar; tot dan telt hij als platform, omdat die kandidaat hier niet
-te maken is. De live productie en de duur van de GitHub-runners staan op
+voor de eigenaar. Hij is een lezing van dezelfde soort als de erfregel
+hieronder (de invoer bestaat alleen na een keten-eigen producent), en sinds
+tegenkeuring D3 ronde 3 geldt hij alleen met dezelfde grendel: het pad van de
+kandidaat komt van een build in dezelfde job of van een download van een
+andere run, en in de stappen tot de rij staat niets dat het bestand kan maken.
+De echte `release-native.yml` haalt die grendel niet: in de native-job staan
+`npm ci` en de toetsen voor de build en `bron-release-bewijs` ertussen, en in
+de rollback de controles met `[[ ]]` en `test "$( )"` voor de verify. Dus telt
+`native-release` nu in `alleenKeten` (20 werd 21, `ketenEigen` 11 werd 10):
+bij twijfel dicht. De live productie en de duur van de GitHub-runners staan op
 een kleine restlijst, met per doel een controle die zakt als het bewijs uit de
 code verdwijnt. Wie alleen leest wat zulke mechanismen in zijn job maken, erft
 hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus
@@ -582,8 +590,15 @@ hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus
 Die erfregel is een lezing van D3 door deze tak, geen besluit van de eigenaar
 (tegenkeuring D3 ronde 2): de klasse komt uit de rijen (de rij leest alleen
 wat de productierijen in zijn job maken), maar de rij van de triage draagt
-zelf niets van de productie, en de triage is het enige doel dat ervan
-profiteert. Vervalt de regel, dan telt de triage in `alleenKeten` (21).
+zelf niets van de productie. Van de erfregel zelf profiteert alleen de
+triage, maar de grond INVOER hierboven is een tweede lezing van dezelfde
+soort: de eigenaar beslist over twee lezingen en niet over een. Wat ze
+kosten, gemeten met mutanten in een kloon (de vorm van INVOER weg,
+`producentVan` geeft null, en beide): voor de grendel op INVOER was
+`alleenKeten` 20, zonder INVOER 21, zonder de erfregel 21 en zonder beide 22,
+boven het doel van 21. Met de grendel is het 21, zonder INVOER 21, zonder de
+erfregel 22 en zonder beide 22: vervalt de erfregel, dan telt ook de triage in
+`alleenKeten` en staat het getal boven het doel.
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
 checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
 als lokaliseerbaar. De stand en de
@@ -598,7 +613,14 @@ niet dat hij de productie meet. Voor de runner is het de bron van de invoer:
 wat `find` in `duurmetingen` aan `.toetsduur` vindt, na de download van de
 artefacten `toetsduur-*` die andere jobs van de run uploaden, en de code die
 die paden tot de meting maakt; een stempel `ci` zegt niets over waar de invoer
-vandaan komt.
+vandaan komt. Sinds tegenkeuring D3 ronde 3 is die `find` de opdracht zoals
+`ci.yml` hem schrijft, en de enige voor de rij in zijn stap die `gevonden` een
+waarde geeft; daarvoor noemt geen stap `duurmetingen` dan die download en een
+`find` die leest, en een geheim, adres of run-id dat dezelfde stap voor de rij
+zet, ontzet of exporteert, maakt de rij lokaliseerbaar. Wat een bestand in
+`duurmetingen` maakt zonder de map te noemen (een script met een vast pad),
+ziet die regel niet. Dat dicht maken haalde ook de echte rijen weg; het is een
+open punt, geen bewijs.
 
 **Een andere vorm in de Slotsuite verandert de aard niet** (tegenkeuring D3
 ronde 2). Draait de Slotsuite een doel hier in een andere vorm dan zijn rij in

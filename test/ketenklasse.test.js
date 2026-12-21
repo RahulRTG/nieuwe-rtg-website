@@ -1251,6 +1251,34 @@ test('wat de stap voor de rij zet: for, select en wait over de naam, en test -a 
   }
 });
 
+/* EEN OMHULSEL, EEN MAP, DE HASHTABEL EN EEN OMLEIDING VOORAAN (tegenkeuring
+   aanval 3, code). zetIets keek naar het eerste programmawoord, en dat was
+   hier command, builtin, time, hash, enable, cd, pushd, popd, wait, exec of
+   een omleiding. Bash draait in command export NODE_OPTIONS=--require=./nep.js
+   de export in deze schil, hash -p ./nep node laat node ./nep zijn, cd elders
+   laat node scripts/... een ander script laden, en time declare of
+   >/dev/null declare zet de naam. De sonde bleef productie en native-rehearsal
+   platform: open falen, latent. */
+test('wat de stap voor de rij zet: een omhulsel, een map, de hashtabel en een omleiding vooraan', () => {
+  const blok = (ws, doel, rij, voor, runsOn, env, als) => deelIn({ [ws]: kop.concat(job('j', runsOn, ['      - run: |'].concat(voor.map(v => '          ' + v),
+    ['          ' + rij], env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []), null, als)) }).get(doel).klasse;
+  const sonde = voor => blok('live-monitor.yml', 'scripts/sonde.js', 'node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', voor, null,
+    { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' }, LIVE_ALS);
+  const platform = voor => blok('w.yml', 'scripts/native-rehearsal.js', 'node scripts/native-rehearsal.js .release/native/candidate.rtgp', voor, 'macos-15');
+  assert.equal(sonde([]), 'productie', 'de opzet: de sonde');
+  assert.equal(platform([]), 'platform', 'de opzet: platform');
+  assert.equal(sonde(['echo klaar > klaar.txt', 'STATUS=0']), 'productie', 'een omleiding achteraan en een gewone toekenning');
+  const PQ = 'p=RTG_LIVE; q=_URL';
+  for (const voor of [['command export NODE_OPTIONS=--require=./nep.js'], ['builtin export NODE_OPTIONS=--require=./nep.js'],
+    ['command declare -x NODE_OPTIONS=--require=./nep.js'], ['hash -p ./nep node'], ['enable -f ./nep.so node'], ['cd elders'], ['pushd elders'], ['popd'],
+    [PQ, 'wait -p "${p}${q}"'], ['exec node scripts/nep.js'], ['coproc node scripts/nep.js'], ['shopt -s expand_aliases'], ['fc -s'],
+    [PQ, 'time declare -x "${p}${q}=http://127.0.0.1:3000"'], [PQ, '>/dev/null declare -x "${p}${q}=http://127.0.0.1:3000"'],
+    [PQ, '2> /dev/null declare -x "${p}${q}=http://127.0.0.1:3000"']]) {
+    assert.equal(sonde(voor), null, 'de sonde na ' + voor.join(' / '));
+    assert.equal(platform(voor), null, 'platform na ' + voor.join(' / '));
+  }
+});
+
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
    ronde 2). Hier haalde een andere vorm in de Slotsuite een doel met een
    bewezen klasse uit keten-eigen, maar alleen als een stap van de Slotsuite

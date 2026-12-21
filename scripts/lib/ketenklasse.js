@@ -396,7 +396,9 @@ function schilLezing(run) {
      - een van de namen noemt anders dan als $NAAM of ${NAAM} (een toekenning,
        export, unset, read, ${NAAM:=x}, printf -v NAAM);
      - een builtin is die een variabele zet of een tekst als schil uitvoert
-       (ZETTER), of printf -v; of een functie maakt;
+       (ZETTER), of printf -v; of een functie maakt; of een omhulsel dat een
+       builtin in deze schil draait, of iets dat het programma, de map of de
+       schil van de rij verandert (ook in ZETTER); of met een omleiding begint;
      - een variabele toekent die bepaalt wat er laadt of hoe de schil woorden
        splitst (LAAD: PATH, NODE_OPTIONS, LD_PRELOAD, IFS en zo);
    of als een eerdere stap van de job naar $GITHUB_ENV of $GITHUB_PATH schrijft
@@ -404,7 +406,15 @@ function schilLezing(run) {
    hier niet vast te stellen). Is de stap van de rij niet te vinden, dan ook.
    Dan bewijst de rij niets (dicht falen). */
 const ZETTER = new Set(['export', 'declare', 'typeset', 'readonly', 'local', 'unset', 'read', 'readarray', 'mapfile', 'let', 'getopts',
-  'eval', 'source', '.', 'alias', 'function', 'trap']);
+  'eval', 'source', '.', 'alias', 'function', 'trap',
+  /* Tegenkeuring aanval 3, code: een omhulsel dat een builtin in deze schil
+     draait (command export, builtin export, time declare), wat bepaalt welk
+     programma of welke map de rij krijgt (hash -p, enable -f, cd, pushd,
+     popd), wait -p, en wat de schil vervangt of een eigen draad geeft (exec,
+     coproc), shopt en fc. */
+  'command', 'builtin', 'time', 'hash', 'enable', 'cd', 'pushd', 'popd', 'wait', 'exec', 'coproc', 'shopt', 'fc']);
+/* Een opdracht die met een omleiding begint: kopVan ziet dan de omleiding als programma, en bash draait wat erna komt in deze schil. */
+const OMLEIDING_VOORAAN = /^(?:\d*|&|\{[^}]*\})[<>]/;
 const LAAD = /^(?:PATH|IFS|ENV|BASH_ENV|CDPATH|GLOBIGNORE|SHELLOPTS|BASHOPTS|HOME|NODE_[A-Z0-9_]+|LD_[A-Z0-9_]+|DYLD_[A-Z0-9_]+|npm_config_\w+|NPM_CONFIG_\w+)$/;
 const TOEKENNING = /^([A-Za-z_]\w*)(?:\[[^\]]*\])?\+?=/;
 function voorDeRij(gat, ctx) {
@@ -434,7 +444,7 @@ function zetIets(o, namen) {
   const k = kopVan(o), t = schilTekst(o);
   if (t === null || rekent(t) || /\$\(\(/.test(t) || HEREDOC_UIT.test(t) || leestNaam(o)) return true;
   if (k.gezet.some(n => LAAD.test(n) || namen.includes(n))) return true;
-  if (ZETTER.has(k.woord) || (k.woord === 'printf' && k.rest.some(x => /^-\w*v/.test(x))) || /^\s*[A-Za-z_][\w.-]*\s*\(\s*\)/.test(o)) return true;
+  if (ZETTER.has(k.woord) || OMLEIDING_VOORAAN.test(k.woord || '') || (k.woord === 'printf' && k.rest.some(x => /^-\w*v/.test(x))) || /^\s*[A-Za-z_][\w.-]*\s*\(\s*\)/.test(o)) return true;
   return namen.some(n => new RegExp('(?<![A-Za-z0-9_])' + n + '(?![A-Za-z0-9_])').test(o.replace(new RegExp('\\$(?:\\{' + n + '\\}|' + n + '(?![A-Za-z0-9_]))', 'g'), '')));
 }
 /* WAT DE YAML ZET, EN IN WELKE SCHIL (naherstel 1, tegenkeuring). Hierboven

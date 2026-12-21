@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-21T18:47:02.858Z",
-    "commit": "376d0bfb",
+    "op": "2026-12-21T17:41:49.654Z",
+    "commit": "70f76b32f",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6988,14 +6988,6 @@
       "gezakt": 7,
       "geprobeerd": 2
     },
-    "fijnafstemming.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "scripts/lib/fijnafstemming/poort.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
-    },
     "first-steps.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12085,14 +12077,6 @@
       "operator": "liegpoort /api/",
       "gezakt": 20,
       "scherp": "gezakt"
-    },
-    "loes.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/loes.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
     },
     "logboekzicht-eigen.test.js": {
       "soort": "server",
@@ -26417,6 +26401,14 @@
       "operator": "return-weg#0",
       "gezakt": 1,
       "geprobeerd": 6
+    },
+    "werkos-werkruimtegrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/deuren.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "werkplaats-uitgifte.test.js": {
       "soort": "server",

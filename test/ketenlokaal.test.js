@@ -902,6 +902,12 @@ test('de Slotsuite laat de werkboom zoals hij was: wat een laag erin schrijft en
     assert.match(t, /^\| SCHRIJVER \| staat \| [^|]+ \| alle stappen staan; schreef in de werkboom en staat weer zoals hij was: LAATSTE_METING\.json, NIEUW\.txt, WEG\.json \(bewaard in `[^`]+`\) \|$/m);
     assert.equal(fs.readFileSync(geheugen, 'utf8'), voor, 'het rapport in de repository bleef zoals het was');
     assert.ok(r.uit.includes('rapport       : ' + eigen), r.uit);
+    /* Het oordeel zegt dat er iets is teruggezet, en waar het staat: schreef iemand
+       anders tijdens de ronde in deze werkboom, dan staat dat werk alleen nog daar
+       (naherstel 1, tegenkeuring). */
+    assert.ok(t.includes('**Let op** -- de boomwacht zette terug wat lagen tijdens de ronde in de werkboom schreven: SCHRIJVER (LAATSTE_METING.json, NIEUW.txt, WEG.json).' +
+      ' Schreef iemand anders in die tijd in deze werkboom, dan staat dat werk nu alleen in `' + path.join(slot.RONDE, 'boom') + '`.'), t);
+    assert.ok(r.uit.includes('let op        : de boomwacht zette 3 bestand(en) terug; bewaard in ' + path.join(slot.RONDE, 'boom')), r.uit);
     assert.deepEqual(fs.readdirSync(slot.RONDE).sort(), ['RAPPORT-SLOTSUITE.md', 'boom'], 'na een groene ronde blijven alleen het rapport en wat de boom terug kreeg');
     /* Een bestand dat al vuil was en dat de laag verandert, is niet terug te
        zetten: de laag zakt, en de boom houdt wat de laag schreef. */
@@ -939,6 +945,31 @@ test('de Slotsuite: een bouw die zakt, staat in Wat zakte met zijn uitvoer', asy
     fs.rmSync(map, { recursive: true, force: true });
     fs.rmSync(slot.RONDE, { recursive: true, force: true });
   }
+});
+
+
+/* EEN SMALLE RONDE IS GEEN VOLLE RONDE (naherstel 1, tegenkeuring). Met
+   --snel of --alleen slaat de Slotsuite harde lagen over, en dan zei het
+   oordeel toch "ALLES STAAT -- elke laag is doorlopen zonder breuk". De
+   exitcode blijft 0 voor wie bewust versmalt, maar het oordeel noemt de
+   harde lagen die niet doorlopen zijn. ALLEEN en SNEL komen bij het laden uit
+   de opdrachtregel, dus een kindproces. */
+test('de Slotsuite met --alleen: het oordeel noemt de harde lagen die niet doorlopen zijn', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-alleen-'));
+  const rapport = path.join(map, 'RAPPORT.md');
+  const js = 'process.argv.splice(1, process.argv.length, "-", "--alleen=goed");' +
+    ' const s = require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'slotsuite.js')) + ');' +
+    ' const laag = (id, hard) => ({ id, naam: id.toUpperCase(), hard, stappen: [["stap", [process.execPath, ["-e", ""]]]] });' +
+    ' s.suite({ lagen: [laag("goed", true), laag("ander", true), laag("zacht", false)], rapport: ' + JSON.stringify(rapport) + ' })' +
+    '.then(c => { require("fs").rmSync(s.RONDE, { recursive: true, force: true }); process.exit(c); });';
+  try {
+    const r = spawnSync(process.execPath, ['-e', js], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 120000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const t = fs.readFileSync(rapport, 'utf8');
+    assert.doesNotMatch(t, /elke laag is doorlopen/);
+    assert.ok(t.includes('**STAAT VOOR DE GEVRAAGDE LAGEN** -- 1 harde laag niet doorlopen (--snel of --alleen): ANDER. Dat is geen volle ronde.'), t);
+    assert.match(r.stdout.replace(/\x1b\[[0-9;]*m/g, ''), /OORDEEL {7}: STAAT VOOR DE GEVRAAGDE LAGEN -- 1 HARDE LAAG\/LAGEN OVERGESLAGEN/);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
 

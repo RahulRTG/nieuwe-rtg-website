@@ -1159,7 +1159,16 @@ for (const laag of LAGEN) if (laag.stappen) laag.boomwacht = true;
    (boom/<laag>/<pad>) en daarna terug naar HEAD, of weg als het nieuw was. Wat
    al vuil was en dat de laag veranderde, is niet terug te zetten: dan zakt de
    laag, en staat er wat de laag schreef. `o.boom` is er voor de toetsen (een
-   eigen repository); anders is het WORTEL. */
+   eigen repository); anders is het WORTEL.
+   WAT GIT NIET ZIET, BLIJFT (naherstel 1, tegenkeuring). De peiling is die van
+   git status: een genegeerd bestand dat een laag schrijft, zoals
+   .release/pg-bewijs.json van de PostgreSQL-laag of
+   .release/unit-test-fouten.json van de toetsen, ziet zij niet, en dat blijft
+   staan. De boom is na de ronde dus git-schoon, niet in alles zoals hij was;
+   en een latere laag kan zo'n bestand met opzet lezen. En de wacht weet niet
+   wie schreef: wat iemand anders tijdens de laag in deze werkboom veranderde,
+   gaat ook terug. Het oordeel zegt daarom met "Let op" wat er terugging en
+   waar het staat. */
 const afdrukVan = p => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex'); } catch (e) { return 'weg'; } };
 function boomStand(wortel) {
   const regels = require('./lib/stempel').boomStatus(wortel);
@@ -1377,7 +1386,7 @@ function backlog(bevindingen, vorig) {
 
 /* ---------- rapport ---------- */
 function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
-  const { gezakt, nietGedraaid, rondemap, zakkers } = ronde;
+  const { gezakt, nietGedraaid, rondemap, zakkers, overgeslagen = [], teruggezet = [] } = ronde;
   const nu = new Date().toISOString().slice(0, 16).replace('T', ' ');
   const r = [];
   r.push('# Rapport van de Slotsuite');
@@ -1392,8 +1401,12 @@ function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
     ' niet: ' + nietGedraaid.join(', ') + '.' : '';
   r.push(gezakt ? '**GEZAKT** -- ' + gezakt + ' laag(en) staan niet.' + (niet ? ' En ' + niet : '')
     : niet ? '**NIET GROEN** -- ' + niet + ' Een harde laag die niet draaide, is geen geslaagde laag.'
-      : '**ALLES STAAT** -- elke laag is doorlopen zonder breuk.');
+      : overgeslagen.length ? '**STAAT VOOR DE GEVRAAGDE LAGEN** -- ' + overgeslagen.length + (overgeslagen.length === 1 ? ' harde laag' : ' harde lagen') +
+        ' niet doorlopen (--snel of --alleen): ' + overgeslagen.join(', ') + '. Dat is geen volle ronde.'
+        : '**ALLES STAAT** -- elke laag is doorlopen zonder breuk.');
   r.push('');
+  if (teruggezet.length) r.push('**Let op** -- de boomwacht zette terug wat lagen tijdens de ronde in de werkboom schreven: ' + teruggezet.join('; ') +
+    '. Schreef iemand anders in die tijd in deze werkboom, dan staat dat werk nu alleen in `' + path.join(RONDE, 'boom') + '`.', '');
   if (rondemap) r.push('De map van deze ronde blijft staan, met wat de lagen daar schreven: `' + rondemap + '`.', '');
   r.push('| Laag | Uitslag | Tijd | Toelichting |');
   r.push('|---|---|---|---|');
@@ -1525,12 +1538,16 @@ async function verloop(o, lopend) {
   const uitslagen = [];
   let keuring = null, gezakt = 0;
   const nietGedraaid = [], zakkers = [];
+  /* Harde lagen die --snel of --alleen oversloeg, en wat de boomwacht terugzette:
+     het oordeel noemt ze (naherstel 1, tegenkeuring). */
+  const overgeslagen = [], teruggezet = [];
+  let terugBestanden = 0;
   /* De lagen die deze ronde draaiden, gezakt of niet (`volgtUit`). */
   const gedraaid = new Set();
 
   for (const laag of o.lagen || LAGEN) {
-    if (ALLEEN && !ALLEEN.includes(laag.id)) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'niet gevraagd' }); continue; }
-    if (SNEL && laag.overslaanBijSnel) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'overgeslagen (--snel)' }); continue; }
+    const over = ALLEEN && !ALLEEN.includes(laag.id) ? 'niet gevraagd' : SNEL && laag.overslaanBijSnel ? 'overgeslagen (--snel)' : null;
+    if (over) { if (laag.hard) overgeslagen.push(laag.naam); uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: over }); continue; }
     kop(laag.naam);
 
     const zonder = (laag.volgtUit || []).filter(id => !gedraaid.has(id));
@@ -1641,6 +1658,8 @@ async function verloop(o, lopend) {
     if (laag.boomwacht) {
       const b = boomTerug(stand, boom, path.join(RONDE, 'boom', laag.id));
       if (b.bewaard.length) {
+        teruggezet.push(laag.naam + ' (' + b.bewaard.join(', ') + ')');
+        terugBestanden += b.bewaard.length;
         boomToel = 'schreef in de werkboom en staat weer zoals hij was: ' + b.bewaard.join(', ') + ' (bewaard in `' + b.naar + '`)';
         console.log('  ' + K.geel + 'teruggezet' + K.uit + '  ' + boomToel);
       }
@@ -1661,7 +1680,8 @@ async function verloop(o, lopend) {
     : { backlog: (vorig && vorig.backlog) || [], opgelost: [], nieuw: [], overgenomen: true };
   gg.vorigBestond = !!vorig;
   const rondemap = gezakt + nietGedraaid.length && fs.existsSync(RONDE) ? RONDE : null;
-  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, typeof o.rapport === 'string' ? o.rapport : RAPPORT, { gezakt, nietGedraaid, rondemap, zakkers });
+  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, typeof o.rapport === 'string' ? o.rapport : RAPPORT,
+    { gezakt, nietGedraaid, rondemap, zakkers, overgeslagen, teruggezet });
 
   kop('SLOTOORDEEL');
   console.log('  doorlooptijd  : ' + duur(Date.now() - t0));
@@ -1669,8 +1689,10 @@ async function verloop(o, lopend) {
     (gg.vorigBestond ? ' (' + gg.nieuw.length + ' nieuw, ' + gg.opgelost.length + ' opgelost)' : ' (eerste ronde)'));
   if (o.rapport !== false) console.log('  rapport       : ' + (typeof o.rapport === 'string' ? o.rapport : RAPPORT));
   if (rondemap) console.log('  rondemap      : ' + rondemap + ' (blijft staan na een laag die zakte of niet draaide)');
+  if (terugBestanden) console.log('  let op        : de boomwacht zette ' + terugBestanden + ' bestand(en) terug; bewaard in ' + path.join(RONDE, 'boom'));
   console.log('  OORDEEL       : ' + (gezakt ? K.rood + gezakt + ' LAAG/LAGEN GEZAKT' + (nietGedraaid.length ? ', ' + nietGedraaid.length + ' NIET GEDRAAID' : '')
-    : nietGedraaid.length ? K.geel + 'NIET GROEN -- ' + nietGedraaid.length + ' LAAG/LAGEN NIET GEDRAAID' : K.groen + 'ALLES STAAT') + K.uit);
+    : nietGedraaid.length ? K.geel + 'NIET GROEN -- ' + nietGedraaid.length + ' LAAG/LAGEN NIET GEDRAAID'
+      : overgeslagen.length ? K.geel + 'STAAT VOOR DE GEVRAAGDE LAGEN -- ' + overgeslagen.length + ' HARDE LAAG/LAGEN OVERGESLAGEN' : K.groen + 'ALLES STAAT') + K.uit);
   if (gg.backlog.length) {
     console.log('\n  ' + K.vet + 'De volgende ronde verdient:' + K.uit);
     for (const b of gg.backlog.slice(0, 5))

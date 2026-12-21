@@ -143,10 +143,11 @@ function rondeWeg(behoud) {
 const acties = (job, soort) => ((job && job.steps) || []).filter(s => s && typeof s.uses === 'string' && s.uses.startsWith('actions/' + soort + '@'));
 const padVan = s => String((s.with || {}).path || '').replace(/\/+$/, '');
 /* WELK GAT VAN DE KETEN EEN STAP HIER IS. Een stap die een functie *VanKeten
-   hieronder uit een stap van ci.yml afleidt, draagt dat gat als derde element
-   mee. scripts/bewijsladder.js leest het (eigenaarsbesluit D2, 20 december
-   2026): de lokale keten kan zo'n rij zelf niet draaien (een artefact, een
-   ketenwaarde), maar deze laag draait hem in dezelfde vorm, en de afleiding
+   hieronder uit een stap van ci.yml (de beproeving: ronde.yml) afleidt, draagt
+   dat gat als derde element mee. scripts/bewijsladder.js leest het
+   (eigenaarsbesluit D2, 20 december 2026): de lokale keten kan zo'n rij zelf
+   niet draaien (een artefact, een ketenwaarde), of laat hem liggen omdat deze
+   laag het doel draait, maar deze laag draait hem in dezelfde vorm, en de afleiding
    weigert, en dan laadt de Slotsuite niet, waar die vorm niet te volgen is.
    Dus ontbreekt hij lokaal niet. Een stap die hier met de hand staat, draagt
    het niet, ook niet als hij hetzelfde script draait; test/ketenlokaal.test.js
@@ -965,6 +966,49 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
     stappen: [['veranderbereik', [NODE, [VERANDERBEREIK, ...args], Object.assign({}, env, { RTG_VERANDERBEREIK_MAP: uit })], gelijkAan(g)]] };
 }
 
+/* DE BEPROEVING IN DE VORM VAN DE KETEN. In ronde.yml draait de job
+   `beproeving` de storm als `npm run beproeving` (in package.json precies
+   `node scripts/beproeving.js`, zonder haak), met de omgeving van de job
+   (RTG_BEPROEVING_NODE_MAJOR), op de node van setup-node, in de wortel van de
+   checkout en zonder bouwsel of motor: de job bouwt niets. Hier stond de stap
+   met de hand en zonder die omgeving, een andere vorm: de lokale keten liet
+   de rij liggen (andere-vorm) en de bewijsladder telde de storm als keten. Nu
+   draagt hij het merk van die rij (gelijkAan), en met dat merk gaan
+   public/dist en motor/target opzij, zoals in de job.
+
+   De pijp naar `tee` geeft alleen de uitslag van de storm als de schil
+   pipefail zet (ronde.yml, defaults: shell: bash); anders werd een rode storm
+   in de keten groen en hier rood. Wat zo niet af te leiden is, weigert, en
+   dan laadt de Slotsuite niet: geen job beproeving, niet precies een storm
+   daarin, een opdracht die geen kale aanroep is (ook een ander pakketscript),
+   een haak, een werkmap, een andere schil, een voorwaarde, een run-blok dat
+   meer doet dan de storm naar een log schrijven, een matrix, een voorziening,
+   en een inrichting die de Slotsuite niet volgt. */
+const BEPROEVING = 'scripts/beproeving.js';
+function beproevingVanKeten(tekst, scripts) {
+  const W = require('./lib/werkstroom');
+  const weiger = t => { throw new Error('de beproevingslaag van de Slotsuite volgt niet uit ronde.yml: ' + t); };
+  const doc = W.ontleed(tekst) || {};
+  const job = (doc.jobs || {}).beproeving;
+  if (!job) weiger('er is geen job beproeving');
+  const gaten = W.poortenVan('ronde.yml', tekst).filter(g => g.job === 'beproeving' && g.doel === BEPROEVING);
+  if (gaten.length !== 1) weiger(gaten.length + ' stappen ' + BEPROEVING + ' in de job in plaats van een');
+  const g = gaten[0];
+  const stap = (job.steps || []).find(s => s && s.__regel === g.regel);
+  if (!stap || typeof stap.run !== 'string' || stap.if !== undefined || stap['continue-on-error'] !== undefined)
+    weiger('de storm is geen run-stap zonder voorwaarde');
+  const run = [stap, job.defaults, doc.defaults].map((x, i) => (i ? (x || {}).run : x) || {});
+  if (g.werkmap || run.some(x => x['working-directory'] !== undefined)) weiger('de storm draait in een eigen werkmap');
+  if (run.map(x => x.shell).find(v => v !== undefined) !== 'bash') weiger('de storm draait niet in bash met pipefail, en dan telt zijn uitslag niet');
+  if (g.matrix || job.strategy) weiger('de job heeft een matrix');
+  if ((g.voorzieningen || []).length) weiger('de storm vraagt ' + g.voorzieningen.join(', ') + ', en deze laag eist dat niet');
+  const regels = stap.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+  const log = regels.length === 1 && regels[0].startsWith(g.opdracht + ' | tee ') ? regels[0].slice(g.opdracht.length + 7) : '';
+  if (regels.length !== 1 || (regels[0] !== g.opdracht && !/^[\w.-]+$/.test(log))) weiger('het run-blok doet meer dan de storm naar een log schrijven');
+  const { args, env } = kaleAanroep(W, scripts || W.pakketScripts(), g, [], weiger);
+  return { eist: inrichtingVan([job], weiger), stappen: [['de storm', [NODE, [BEPROEVING, ...args], env], gelijkAan(g)]] };
+}
+
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
 const A11Y = a11yVanKeten(CI_YML, RONDE);
 const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
@@ -972,6 +1016,7 @@ const TOETSEN = toetsenVanKeten(CI_YML, RONDE);
 const DEKKINGSVLOER = vloerVanKeten(CI_YML, RONDE, TOETSEN);
 const PG = postgresVanKeten(CI_YML, RONDE);
 const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, schermen: SCHERMEN });
+const BEPROEVINGSLAAG = beproevingVanKeten(fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ronde.yml'), 'utf8'));
 /* De grens van de lange kwalificatie is die van haar job in release-image.yml
    (timeout-minutes), en scripts/kwalificatie.js houdt hem zelf ook aan. */
 const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
@@ -1141,9 +1186,9 @@ const LAGEN = [
     volgtUit: ['tests', 'postgres', 'schermen'],
     ...eisVan(TOETSEN.meters.eist, VB.eist),
     vers: TOETSEN.meters.vers.concat(VB.vers), stappen: TOETSEN.meters.stappen.concat(VB.stappen) },
-  { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
-    ['de storm', [NODE, ['scripts/beproeving.js']]]
-  ] },
+  /* DE BEPROEVING, de storm van ronde.yml#beproeving in zijn vorm
+     (beproevingVanKeten hierboven). */
+  { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, ...eisVan(BEPROEVINGSLAAG.eist), stappen: BEPROEVINGSLAAG.stappen },
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];
 /* Elke laag met stappen bewaakt de werkboom (DE BOOM NA EEN LAAG); de bouw
@@ -1277,7 +1322,7 @@ async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
    verkleinde bouwsel van de eigen minifier, een ander artefact onder dezelfde
    gelijkAan. Nu gaat public/dist opzij (naar de ronde) in een laag met een stap
    die gelijkAan een rij van de keten is, en na die laag komt het terug, zoals
-   een laag zonder merk (de keten, de beproeving) het ziet. Wat een stap zelf
+   een laag zonder merk (de keten) het ziet. Wat een stap zelf
    in public/dist schrijft, gaat voor de volgende stap ook opzij: in de keten
    heeft elk been een eigen checkout. De rijen die de laag keten speelt
    (scripts/ci-lokaal.js) krijgen het per rij, alleen na een bouw in hun eigen
@@ -1707,4 +1752,4 @@ async function verloop(o, lopend) {
 }
 
 if (require.main === module) suite().then(code => process.exit(code));
-module.exports = { suite, LAGEN, KETENSTAP, RONDE, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };
+module.exports = { suite, LAGEN, KETENSTAP, RONDE, draai, laagMist, beproevingVanKeten, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

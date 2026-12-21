@@ -360,11 +360,13 @@ test('de Slotsuite: de routekaart leest het samengevoegde journaal en de duurmet
    2026). scripts/bewijsladder.js telt een rij van de keten die de lokale keten
    zelf niet kan draaien (een artefact, een ketenwaarde), niet als lokaal
    ontbrekend als een laag hier precies die stap draait. Dat mag alleen voor een
-   stap die een functie *VanKeten uit ci.yml afleidt: die weigert waar de vorm
-   niet te volgen is, en dan laadt de Slotsuite niet. Drie dingen. Elke gemerkte
-   stap draait het doel van zijn gat, en dat gat staat in de keten. De gemerkte
-   gaten zijn precies de stappen van ci.yml met een doel van een afgeleide laag,
-   elk in die laag. En een stap die hier met de hand staat, draagt geen merk. */
+   stap die een functie *VanKeten uit ci.yml afleidt (de beproeving: uit
+   ronde.yml): die weigert waar de vorm niet te volgen is, en dan laadt de
+   Slotsuite niet. Drie dingen. Elke gemerkte stap draait het doel van zijn
+   gat, en dat gat staat in de keten. De gemerkte gaten zijn precies de stappen
+   van ci.yml met een doel van een afgeleide laag, en de storm van de job
+   beproeving in ronde.yml, elk in die laag. En een stap die hier met de hand
+   staat, draagt geen merk. */
 test('de Slotsuite: een stap die uit ci.yml is afgeleid, noemt het gat van de keten, en een stap met de hand geen', () => {
   const W = require('../scripts/lib/werkstroom');
   const lagen = lagenVanEenProces();
@@ -384,16 +386,20 @@ test('de Slotsuite: een stap die uit ci.yml is afgeleid, noemt het gat van de ke
     'scripts/schermen.js': 'schermen', 'scripts/test-runner.js': 'tests', 'scripts/pgtoetsen.js': 'postgres',
     'scripts/dekking.js': 'dekking', 'scripts/attributie.js': 'dekking', 'scripts/veranderbereik.js': 'dekking',
     'scripts/dekkingsvloer.js': 'tests' };
+  /* De beproeving leidt haar storm af uit ronde.yml, en alleen uit de job
+     beproeving: de storm van performance-debt checkt een andere commit uit. */
   const verwacht = W.poortenVan('ci.yml', fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8'))
-    .filter(g => LAAG[g.doel]).map(g => [g.werkstroom + ':' + g.regel + ' ' + g.doel, LAAG[g.doel]]);
+    .filter(g => LAAG[g.doel]).map(g => [g.werkstroom + ':' + g.regel + ' ' + g.doel, LAAG[g.doel]])
+    .concat(W.poortenVan('ronde.yml', fs.readFileSync(path.join(WORTEL, '.github/workflows/ronde.yml'), 'utf8'))
+      .filter(g => g.job === 'beproeving' && g.doel === 'scripts/beproeving.js').map(g => [g.werkstroom + ':' + g.regel + ' ' + g.doel, 'beproeving']));
   assert.deepEqual([...gemerkt].map(([s, l]) => [s, [...l].join()]).sort(), [...new Map(verwacht)].sort());
-  assert.equal(new Set(verwacht.map(([, l]) => l)).size, 5, 'vijf afgeleide lagen');
+  assert.equal(new Set(verwacht.map(([, l]) => l)).size, 6, 'zes afgeleide lagen, sinds de beproeving uit ronde.yml');
   /* De routekaart staat hier met de hand, en is niet de stap van ci.yml: die
      leest de duurmeting van elk been onder toetsduur-* (ook PostgreSQL en de
      schermen) en stempelt de commit van de run (--commit). */
   const kaart = lagen.find(l => l.id === 'tests').stappen.find(s => s[0] === 'toets-routekaart');
   assert.equal(kaart[2], undefined);
-  for (const id of ['poorten', 'keten', 'beproeving', 'kwalificatie'])
+  for (const id of ['poorten', 'keten', 'kwalificatie'])
     assert.ok(lagen.find(l => l.id === id).stappen.every(s => s[2] === undefined), id + ' staat met de hand');
 });
 
@@ -512,7 +518,7 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
      kwalificatie (herstelronde 5). */
   assert.deepEqual(eist, { tests: ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
     postgres: ['docker', NODE_EIS], keten: ['browser', 'docker', 'gitref:origin/main', NODE_EIS, 'schone-checkout'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
-    dekking: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
+    dekking: [NODE_EIS], beproeving: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
@@ -613,8 +619,9 @@ test('de Slotsuite: een laag met benen van de keten eist de node die hun job met
   const nvmrc = fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim();
   const lagen = lagenVanEenProces();
   /* De keten-laag sinds herstelronde 6: hij draait zelf losse rijen uit jobs
-     met setup-node (scripts/lib/werkstroom.js nodeVoor). */
-  const metNode = ['tests', 'postgres', 'keten', 'a11y', 'schermen', 'dekking'];
+     met setup-node (scripts/lib/werkstroom.js nodeVoor). De beproeving sinds
+     ze de storm van ronde.yml#beproeving in zijn vorm draait. */
+  const metNode = ['tests', 'postgres', 'keten', 'a11y', 'schermen', 'dekking', 'beproeving'];
   for (const id of metNode)
     assert.ok((lagen.find(l => l.id === id).eist || []).includes('node:' + nvmrc), id + ' eist de node van .nvmrc niet');
   for (const l of lagen.filter(x => !metNode.includes(x.id)))
@@ -644,7 +651,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 25, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, sinds herstelronde 5 cargo in de testlaag en de kwalificatie, en sinds herstelronde 6 browser, docker, schone-checkout en de node van .nvmrc in de keten-laag');
+  assert.equal(peil.mock.calls.length, 26, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, sinds herstelronde 5 cargo in de testlaag en de kwalificatie, sinds herstelronde 6 browser, docker, schone-checkout en de node van .nvmrc in de keten-laag, en sinds de storm de vorm van ronde.yml heeft de node van .nvmrc in de beproeving');
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
@@ -1984,6 +1991,83 @@ test('de lokale keten en de ladder: het veranderbereik telt als lokaal', () => {
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
   assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/veranderbereik.js']);
+});
+
+/* DE BEPROEVING IN DE VORM VAN DE KETEN. In ronde.yml draait de job
+   `beproeving` de storm als `npm run beproeving`, met de omgeving van de job
+   (RTG_BEPROEVING_NODE_MAJOR) en zonder bouwsel of motor. De laag hier draaide
+   `node scripts/beproeving.js` met de hand en zonder die omgeving: de lokale
+   keten liet de rij dan liggen (andere-vorm), en de bewijsladder telde de
+   storm als keten. Nu leidt de Slotsuite de stap af uit ronde.yml, met het
+   merk van die rij. Drie dingen: de stap is de rij (opdracht, omgeving, node,
+   merk), de lokale keten heet hem gedekt, en de ladder telt hem lokaal met
+   alleen de rij van performance-debt in lokaalNiet. */
+test('de Slotsuite: de beproeving draait de storm in de vorm van ronde.yml#beproeving', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const tekst = fs.readFileSync(path.join(WORTEL, '.github/workflows/ronde.yml'), 'utf8');
+  const gaten = W.poortenVan('ronde.yml', tekst).filter(g => g.job === 'beproeving' && g.doel === 'scripts/beproeving.js');
+  assert.equal(gaten.length, 1, 'een storm in de job beproeving');
+  const g = gaten[0];
+  const laag = LAGEN.find(l => l.id === 'beproeving');
+  assert.equal(laag.hard, true);
+  assert.equal(laag.stappen.length, 1);
+  const [naam, [cmd, args, env, werkmap, grens, haken], merk] = laag.stappen[0];
+  assert.equal(naam, 'de storm');
+  assert.equal(cmd, process.execPath);
+  assert.deepEqual(args, ['scripts/beproeving.js'], 'npm run beproeving is in package.json precies dit');
+  assert.deepEqual(env, W.stapOmgeving(g), 'de omgeving van de job');
+  assert.equal(env.RTG_BEPROEVING_NODE_MAJOR, '26');
+  assert.deepEqual([werkmap, grens, haken], [undefined, undefined, undefined]);
+  assert.deepEqual(merk, { keten: { werkstroom: 'ronde.yml', regel: g.regel, doel: 'scripts/beproeving.js' } });
+  assert.deepEqual(laag.eist, [NODE_EIS], 'de node die setup-node in de job zet');
+
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  assert.deepEqual(rijen.filter(r => r.doel === 'scripts/beproeving.js').map(r => [r.gat.job, r.stand]).sort(),
+    [['beproeving', 'gedekt'], ['performance-debt', 'niet-lokaal']]);
+
+  const uit = ladder.meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/beproeving.js');
+  assert.equal(m.lokaal, true, 'de storm draait in de Slotsuite in de vorm van de keten');
+  assert.equal(m.andereVorm, undefined);
+  assert.deepEqual(m.lokaalNiet.map(x => [x.rij, x.soortReden]), [['ronde.yml:412', 'checkout']],
+    'alleen de storm van performance-debt, die een andere commit uitcheckt');
+  const hand = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: [['de storm', [process.execPath, ['scripts/beproeving.js']]]] })) });
+  assert.equal(hand.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
+  assert.deepEqual([...new Set(keten(hand))].filter(d => !keten(uit).includes(d)), ['scripts/beproeving.js']);
+});
+
+test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten kan draaien', () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.beproevingVanKeten, 'function', 'de Slotsuite leidt de beproeving niet af uit ronde.yml');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ronde.yml'), 'utf8');
+  const scripts = require('../scripts/lib/werkstroom').pakketScripts();
+  const vervang = (van, naar) => {
+    assert.equal(bron.split(van).length, 2, 'precies een keer in ronde.yml: ' + van);
+    return bron.replace(van, () => naar);
+  };
+  assert.deepEqual(slot.beproevingVanKeten(bron, scripts).stappen.map(s => s[1][1]), [['scripts/beproeving.js']]);
+  const storm = '      - name: De Beproeving (sqlite-schaal)\n        run: npm run beproeving 2>&1 | tee beproeving.log\n';
+  const kop = '  beproeving:\n    if: github.event_name';
+  for (const [naam, tekst, sc, fout] of [
+    ['geen job beproeving', vervang(kop, kop.replace('beproeving:', 'storm:')), scripts, /geen job beproeving/],
+    ['twee stormen', vervang(storm, storm + storm.replace('(sqlite-schaal)', '(nog eens)')), scripts, /2 stappen scripts\/beproeving\.js/],
+    ['een ander npm-script', vervang(storm, storm.replace('run beproeving ', 'run beproeving:streng ')), scripts, /geen kale aanroep/],
+    ['package.json draait iets anders', bron, Object.assign({}, scripts, { beproeving: 'node --max-old-space-size=8192 scripts/beproeving.js' }), /geen kale aanroep/],
+    ['een haak', bron, Object.assign({}, scripts, { prebeproeving: 'node scripts/build.js' }), /prebeproeving/],
+    ['een werkmap', vervang(storm, storm + '        working-directory: server\n'), scripts, /werkmap/],
+    ['een andere schil', vervang(storm, storm + '        shell: sh\n'), scripts, /pipefail/],
+    ['zonder pipefail', vervang('defaults:\n  run:\n    shell: bash\n', ''), scripts, /pipefail/],
+    ['een voorwaarde', vervang(storm, storm.replace('        run:', '        if: always()\n        run:')), scripts, /voorwaarde/],
+    ['meer in het blok', vervang(storm, storm.replace('tee beproeving.log', 'grep -v ruis')), scripts, /run-blok/],
+    ['een ketenwaarde', vervang(storm, storm + '        env:\n          RTG_X: ${{ github.sha }}\n'), scripts, /kan hier niet draaien/],
+    ['een voorziening', vervang(storm, storm + '        env:\n          DATABASE_URL: postgres://localhost/rtg\n'), scripts, /vraagt postgres/],
+    ['een matrix', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        x: [1, 2]\n    env:\n      # Alleen wat ELKE stap'), scripts, /matrix/],
+    ['een pakket buiten PROGRAMMA', vervang(storm, '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq figlet\n' + storm), scripts, /het pakket figlet/]
+  ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
 });
 
 /* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken

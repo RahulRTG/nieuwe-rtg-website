@@ -1521,7 +1521,11 @@ test('een zachte laag telt alsof hij er niet is: zijn doelen, vormen, merken en 
    dan staat de lijst van daarvoor, alleenKeten 41 werd 22, deelsLokaal 24
    werd 33, deelsLokaalRijen 34 werd 49, herleid 2 werd 1, en ketenEigen bleef
    10. Het strengere getal, als alleen de keten-stap van de Slotsuite telde,
-   staat ernaast: 41, en 42 vermeldingen. */
+   staat ernaast: 41, en 42 vermeldingen. Daarna leidde de Slotsuite de storm
+   af uit ronde.yml#beproeving, met het merk van die rij: scripts/beproeving.js
+   werd lokaal (de storm van performance-debt staat in lokaalNiet), alleenKeten
+   22 werd 21, deelsLokaal 33 werd 34, deelsLokaalRijen 49 werd 50,
+   deelsLokaalRedenen 58 werd 59, en het strengere getal 41 werd 40. */
 test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
@@ -1529,7 +1533,6 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'node tooling/scripts/mutationproof.js',
     'npm run afbouw:software',
     'scripts/beproeving-ci-bewijs.js',
-    'scripts/beproeving.js',
     'scripts/ci-pg-bewijs.js',
     'scripts/codeql-verdict.js',
     'scripts/evidence-base.js',
@@ -1579,8 +1582,8 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 22, 10, 32, 23, 10, 33, 33, 49, 58, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
-  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [41, 42], 'het strengere getal: alleen de keten-stap van de Slotsuite');
+    [92, 21, 10, 31, 22, 10, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [40, 41], 'het strengere getal: alleen de keten-stap van de Slotsuite');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

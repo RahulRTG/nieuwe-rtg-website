@@ -1050,10 +1050,13 @@ test('ronde.yml#performance-debt: de identiteiten en de env in de replay', () =>
    een verbreding van D4 die de eigenaar nog niet besliste. Tot dan blijft de
    job wat hij zonder replay was (elke rij het gat `checkout`, ook met --alle),
    blijft scripts/performance-debt.js keten, en staat de storm van
-   scripts/beproeving.js in die job als dat gat bij het mechanisme. Sinds
-   herstelronde 5 in `andereVorm` en niet in lokaalNiet: geen rij van de
-   keten draait scripts/beproeving.js hier in zijn vorm, dus het telt als
-   keten (scripts/bewijsladder.js, hierRij). */
+   scripts/beproeving.js in die job als dat gat bij het mechanisme. Van
+   herstelronde 5 tot de afgeleide beproevingslaag stond hij in `andereVorm`:
+   geen rij van de keten draaide scripts/beproeving.js hier in zijn vorm. Nu
+   draait de Slotsuite de storm van ronde.yml#beproeving in zijn vorm (het
+   merk, scripts/slotsuite.js beproevingVanKeten), telt het doel lokaal, en
+   staat deze rij in lokaalNiet: de storm van performance-debt draait hier
+   niet. */
 test('een standaardwaarde speelt de replay pas als de eigenaar D4 verbreedt: performance-debt blijft keten', () => {
   assert.equal(JR.STANDAARD_MAG, false, 'het besluit is open');
   const klein = model(invoerTekst());
@@ -1081,8 +1084,9 @@ test('een standaardwaarde speelt de replay pas als de eigenaar D4 verbreedt: per
   const uit = require('../scripts/bewijsladder').meet();
   const mech = new Map(uit.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
   assert.equal(mech.get('scripts/performance-debt.js').lokaal, false, 'keten tot het besluit');
-  assert.equal(mech.get('scripts/beproeving.js').lokaal, false, 'geen rij van de Beproeving draait hier in de vorm van de keten');
-  const storm = mech.get('scripts/beproeving.js').andereVorm.filter(x => x.rij === 'ronde.yml:' + rijen[1].gat.regel);
+  assert.equal(mech.get('scripts/beproeving.js').lokaal, true, 'de storm van de job beproeving draait hier in de vorm van de keten');
+  assert.equal(mech.get('scripts/beproeving.js').andereVorm, undefined);
+  const storm = mech.get('scripts/beproeving.js').lokaalNiet.filter(x => x.rij === 'ronde.yml:' + rijen[1].gat.regel);
   assert.deepEqual(storm.map(x => x.soortReden), ['checkout'], 'de storm draait hier niet in de job; geen kandidaat of standaard');
   assert.ok(uit.sporten.flatMap(s => s.mechanismen).flatMap(m => m.lokaalNiet || []).every(x => x.soortReden !== 'standaard'),
     'zonder besluit staat nergens een standaardwaarde in lokaalNiet');

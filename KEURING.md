@@ -646,6 +646,18 @@ mutanten in een kloon op deze maat: 22, zonder INVOER 22, zonder de erfregel
 23 en zonder beide 23, alle vier boven het doel van 21 (in het strengere getal
 41, 41, 42 en 42). Er moet dus nog minstens een mechanisme echt lokaal worden.
 
+Daarna draait de Slotsuite de storm van `ronde.yml#beproeving` in zijn vorm
+(`beproevingVanKeten` in `scripts/slotsuite.js`): dezelfde opdracht met de
+omgeving van de job, op de node van setup-node, zonder bouwsel of motor, en
+met het merk van die rij. Daarmee telt `scripts/beproeving.js` als lokaal, met
+de storm van performance-debt in `lokaalNiet`. Gemeten na die stap:
+`alleenKeten` 21, `ketenEigen` 10, `alleenKetenTotaal` 31 (vermeldingen 22, 10
+en 32), strenger 40 (vermeldingen 41); `deelsLokaal` 34, `deelsLokaalRijen` 50,
+`deelsLokaalRedenen` 59, `herleid` 1, en de sporten staan 4 en stap 8. De twee
+lezingen kosten nu: 21, zonder INVOER 21, zonder de erfregel 22 en zonder
+beide 22 (strenger 40, 40, 41 en 41). Met beide lezingen staat `alleenKeten`
+op het doel van 21, zonder de erfregel erboven.
+
 Hoe lang een volle ronde duurt, is hier niet gemeten. De proefdraai van 21
 december 2026 duurde samen ongeveer 143 minuten, maar daarvan was 84 de
 meetronde, die sinds hij zijn routejournaal uit zijn eigen job leest ook onder

@@ -1510,10 +1510,12 @@ test('een poort na een poort die de boom vuil maakte, draait niet als hij een sc
       if (!vuil) {
         assert.deepEqual(gedraaid, ['los', 'keur']);
         assert.equal(uit.gedraaid, 2);
+        assert.equal(uit.vuil, 0);
         continue;
       }
       assert.deepEqual(gedraaid, ['los'], 'de herleide poort draait niet op de vuil geworden boom');
       assert.equal(uit.gedraaid, 1);
+      assert.equal(uit.vuil, 1, 'de ronde telt dat hij zelf de boom vuil maakte (--eis-schoon)');
       const keur = rijen.find(r => r.gat.job === 'keur');
       assert.equal(keur.stand, 'voorziening');
       assert.match(keur.waarom, /^deze ronde maakte de boom vuil: .*\(los\.txt\)/);
@@ -1523,6 +1525,20 @@ test('een poort na een poort die de boom vuil maakte, draait niet als hij een sc
     weg();
     fs.rmSync(map, { recursive: true, force: true });
   }
+});
+
+/* --eis-schoon (herstelronde 6): de keten-laag van de Slotsuite zakt als de
+   ronde zelf de boom vuil maakte voor een poort die schoon vraagt. Zonder de
+   vlag blijft het ONBEWEZEN met exit 0, zoals voor een ontwikkelaar. */
+test('de exitcode: --eis-schoon laat een ronde zakken die zelf de boom vuil maakte, en verder niets', () => {
+  const { eindcode } = lokaal;
+  assert.equal(typeof eindcode, 'function');
+  assert.equal(eindcode('ONBEWEZEN', 1, {}), 0);
+  assert.equal(eindcode('ONBEWEZEN', 1, { eisSchoon: true }), 1);
+  assert.equal(eindcode('ONBEWEZEN', 0, { eisSchoon: true }), 0, 'een ontbrekende voorziening is iets anders dan een boom die de ronde vuil maakte');
+  assert.equal(eindcode('BEWEZEN', 0, { eisSchoon: true }), 0);
+  assert.equal(eindcode('ONBEWEZEN', 0, { eisBewezen: true }), 1);
+  assert.equal(eindcode('GEZAKT', 0, {}), 1);
 });
 
 /* DE HERLEIDE VORM KEURT DE COMMIT, NIET DE WERKBOOM. De deltapoort keurt het

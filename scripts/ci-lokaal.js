@@ -35,6 +35,9 @@
      node scripts/ci-lokaal.js --zonder=containerproef
      node scripts/ci-lokaal.js --controle   niets draaien: alleen of de gewone
                                             ronde elke poort nog bereikt
+     node scripts/ci-lokaal.js --eis-schoon zakken als deze ronde zelf de boom
+                                            vuil maakte voor een poort die een
+                                            schone boom vraagt (de Slotsuite)
    Exitcode 0 = niets gezakt. 1 = er is een poort gezakt (of de controle zakt).
    ========================================================================== */
 
@@ -401,6 +404,19 @@ function oordeelVan(gezakt, nietGedraaid, alleenInDeKeten) {
   if (gezakt > 0) return 'GEZAKT';
   if ((nietGedraaid || 0) + (alleenInDeKeten || 0) > 0) return 'ONBEWEZEN';
   return 'BEWEZEN';
+}
+
+/* DE EXITCODE BIJ HET OORDEEL (herstelronde 6). ONBEWEZEN geeft standaard 0
+   (zie ronde()), en dat gold ook als deze ronde ZELF de boom vuil maakte voor
+   een poort die een schone boom vraagt: die poort bleef NIET GEDRAAID terwijl
+   de machine alles had. De Slotsuite eist schone-checkout voor haar keten-laag
+   en de bewijsladder telt zo'n poort als lokaal; met --eis-schoon zakt de laag
+   dan, en draait hij niet stil om een premisse die de ronde zelf brak. */
+function eindcode(stand, vuil, vlag) {
+  if (stand === 'GEZAKT') return 1;
+  if (stand === 'ONBEWEZEN' && vlag.eisBewezen) return 1;
+  if (vuil > 0 && vlag.eisSchoon) return 1;
+  return 0;
 }
 
 function register(pad) {
@@ -962,7 +978,7 @@ function voerUit(rijen, opties) {
   const boek = o.boek || { poorten: {} };
   const vast = new Set();
   const replays = new Map();
-  let gezakt = 0, gedraaid = 0;
+  let gezakt = 0, gedraaid = 0, vuil = 0;
   let werkstroom = null;
   /* public/dist zoals de job van de rij het ziet (scripts/lib/bouwsel.js). */
   const bouwsel = require('./lib/bouwsel').perRij(path.join(o.wortel || WORTEL, 'public', 'dist'));
@@ -992,6 +1008,7 @@ function voerUit(rijen, opties) {
         .map(v => module.exports.voorzieningStaat(v, rij.gat, true, o.wortel)).filter(s => !s.er);
       if (nuVuil.length) {
         rij.stand = 'voorziening';
+        vuil++;
         rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
         log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
         // Wat op deze rij leunde (een tweeling, een lezer later in de job), draait nu ook niet.
@@ -1011,7 +1028,7 @@ function voerUit(rijen, opties) {
       }
     }
   } finally { bouwsel.klaar(); }
-  return { gezakt, gedraaid, boek };
+  return { gezakt, gedraaid, boek, vuil };
 }
 
 /* EEN RIJ VAN EEN HERSPEELDE JOB. De eerste rij van een job speelt de hele job
@@ -1087,7 +1104,7 @@ function ronde() {
   const voor = boomstand();
   const boek = register();
   boek.poorten = boek.poorten || {};
-  const { gezakt, gedraaid } = voerUit(rijen, { boek });
+  const { gezakt, gedraaid, vuil } = voerUit(rijen, { boek });
 
   boek.stempel = new Date().toISOString();
   try { fs.writeFileSync(REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
@@ -1137,6 +1154,7 @@ function ronde() {
      "we hebben het niet gemeten" hetzelfde gewicht hoort te hebben als "het is
      gezakt". */
   const eisBewezen = process.argv.includes('--eis-bewezen');
+  const eisSchoon = process.argv.includes('--eis-schoon');
   const onbewezenPoorten = nietGedraaid.length + extern.length;
   const stand = oordeelVan(gezakt, nietGedraaid.length, extern.length);
 
@@ -1161,13 +1179,13 @@ function ronde() {
     console.log('                  ' + K.dim + 'Afwezigheid van falen is geen bewijs. Draai met --eis-bewezen' +
       '\n                  om hier ook op te zakken.' + K.uit);
   }
+  if (vuil) console.log('  vuil geworden : ' + (eisSchoon ? K.rood : K.geel) + vuil + ' poort(en) draaiden niet omdat deze ronde zelf de boom vuil maakte' +
+    (eisSchoon ? ' (--eis-schoon: gezakt)' : '') + K.uit);
   console.log('');
 
   try { fs.writeFileSync(REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
 
-  if (stand === 'GEZAKT') return 1;
-  if (stand === 'ONBEWEZEN' && eisBewezen) return 1;
-  return 0;
+  return eindcode(stand, vuil, { eisBewezen, eisSchoon });
 }
 
 /* ==========================================================================
@@ -1206,6 +1224,6 @@ function controle() {
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
 module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
-  woorden, argsVan, controle, oordeelVan, REGISTER };
+  woorden, argsVan, controle, oordeelVan, eindcode, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

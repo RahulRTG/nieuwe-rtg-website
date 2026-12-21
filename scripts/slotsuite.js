@@ -1016,12 +1016,23 @@ const LAGEN = [
      in deze suite. Wat hier niet kan draaien (een artefact uit een andere job,
      een geheim, een ontbrekende postgres) meldt hij als NIET GEDRAAID met de
      reden -- en nooit als groen. Hij slaat over wat de lagen hierboven al doen. */
-  /* origin/main: de deltapoort, het verval, de normbasis en de instroompoort
-     vergelijken met die ref. Zonder hem meldt scripts/ci-lokaal.js ze als NIET
-     GEDRAAID en slaagt de laag toch; nu zakt hij (zie WAT EEN LAAG EIST). */
-  { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true, eist: ['gitref:origin/main'], stappen: [
-    ['de poorten van de keten', [NODE, ['scripts/ci-lokaal.js']]]
-  ] },
+  /* WAT DE KETEN-LAAG EIST, is wat zijn eigen rijen vragen (herstelronde 6).
+     origin/main: de deltapoort, het verval, de normbasis en de instroompoort
+     vergelijken met die ref. schone-checkout: de deltapoort en het verval
+     keuren de commit, en op een vuile boom zouden ze de werkboom keuren. docker
+     en browser: de containerproef en de desktopbenen. Zonder een van die vier
+     meldt scripts/ci-lokaal.js de rij als NIET GEDRAAID en slaagt de laag toch
+     (ONBEWEZEN is exit 0), terwijl de bewijsladder de rij als lokaal telt: het
+     referentieprofiel heeft ze. Nu zakt de laag (zie WAT EEN LAAG EIST), op het
+     moment dat hij draait en niet alleen bij de kwalificatie ervoor. En
+     --eis-schoon laat hem ook zakken als de ronde zelf de boom vuil maakt voor
+     een rij die schoon vraagt. test/ketenlokaal.test.js leidt de lijst af uit
+     het plan. schone-werkboom vraagt hier geen rij: de `git diff` van ci.yml is
+     los een tautologie (scripts/lib/werkstroom.js). */
+  { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
+    eist: ['browser', 'docker', 'gitref:origin/main', 'schone-checkout'], stappen: [
+      ['de poorten van de keten', [NODE, ['scripts/ci-lokaal.js', '--eis-schoon']]]
+    ] },
   /* A11Y_STRICT=1, en dat is hier geen detail. scripts/a11y.js slaat zichzelf
      over met exitcode 0 als er geen browser staat -- terecht, want op een kale
      CI wil je daar niet op stuklopen. Maar DIT is de slotsuite: de laatste poort

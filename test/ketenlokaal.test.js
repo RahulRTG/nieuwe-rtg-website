@@ -482,13 +482,36 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   /* cargo: de haak pretest:deel van de benen, en npm test in de afbouw van de
      kwalificatie (herstelronde 5). */
   assert.deepEqual(eist, { tests: ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
-    postgres: ['docker', NODE_EIS], keten: ['gitref:origin/main'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
+    postgres: ['docker', NODE_EIS], keten: ['browser', 'docker', 'gitref:origin/main', 'schone-checkout'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
     dekking: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
   for (const naam of Object.values(eist).flat().filter(n => !n.startsWith('programma:') && !n.startsWith('node:')))
     assert.ok(gevraagd.has(naam), naam + ' vraagt geen enkele poort van de keten');
+});
+
+/* WAT DE KETEN-LAAG ZELF DRAAIT, EIST HIJ (herstelronde 6). De laag draait
+   scripts/ci-lokaal.js zonder --alle, en een rij zonder zijn voorziening blijft
+   daar NIET GEDRAAID met exit 0 (ONBEWEZEN). De bewijsladder telt zo'n rij als
+   lokaal, want het referentieprofiel heeft de voorziening. Dus eist de laag
+   precies de voorzieningen van de rijen die hij zelf draait, afgeleid uit het
+   plan op dat profiel: niets minder (dan draait hij stil niet) en niets meer
+   (dan groeit het profiel zonder rij die het vraagt). En --eis-schoon: een rij
+   die schoon vraagt en door de ronde zelf vuil werd, laat hem ook zakken. */
+test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zelf draait, op het moment dat hij draait', () => {
+  const lokaal = require('../scripts/ci-lokaal');
+  /* De lagen van dit proces en geen JSON-kopie: gewoneRonde leest wat een stap
+     van de Slotsuite gelijkAan is, en dat overleeft JSON niet. */
+  const lagen = require('../scripts/slotsuite').LAGEN;
+  const keten = lagen.find(l => l.id === 'keten');
+  const profiel = new Set(lagen.filter(l => l.hard).flatMap(l => l.eist || []));
+  const rijen = lokaal.plan({ register: false, gedekt: lokaal.gewoneRonde(lagen), voorziening: n => ({ er: profiel.has(n), hoe: n + ' ontbreekt' }) });
+  const zelf = rijen.filter(r => r.stand === 'draait' && !r.reeks);
+  assert.ok(zelf.some(r => (r.gat.voorzieningen || []).includes('schone-checkout')), 'de deltapoort draait in de keten-laag');
+  const gevraagd = [...new Set(zelf.flatMap(r => r.gat.voorzieningen || []))].sort();
+  assert.deepEqual([...keten.eist].sort(), gevraagd);
+  assert.deepEqual(keten.stappen.map(s => s[1][1]), [['scripts/ci-lokaal.js', '--eis-schoon']]);
 });
 
 /* WAT EEN JOB OP ZIJN MACHINE ZET, EIST DE LAAG DIE ZIJN BENEN DRAAIT
@@ -579,7 +602,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 21, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, en sinds herstelronde 5 cargo in de testlaag en de kwalificatie');
+  assert.equal(peil.mock.calls.length, 24, 'zeven eisen, de browser van de afbouw als achtste, sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten, sinds herstelronde 5 cargo in de testlaag en de kwalificatie, en sinds herstelronde 6 browser, docker en schone-checkout in de keten-laag');
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);

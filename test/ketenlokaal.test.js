@@ -409,20 +409,17 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
      en JSON maakt van het gat ervoor null. */
   assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
     'geen andere stap krijgt een eigen grens');
-  /* Ook de keten-laag niet (naherstel 1). Met --alle kreeg hij de grens van wat
-     de rijen van het hele plan samen mogen: 86 uur, waar de stap eerst de 90
-     minuten van elke andere stap had. Dat is lezing A en een besluit voor de
-     eigenaar; rondeGrens rekent nog wat die lezing zou vragen. In dit proces,
-     want een functie overleeft JSON niet. */
-  const lokaal = require('../scripts/ci-lokaal');
+  /* Ook de keten-laag niet: hij draait zonder --alle en met de 90 minuten van
+     elke andere stap, zoals op main (eigenaarsbesluit van 21 december 2026).
+     Een eerdere stand van deze tak gaf hem met --alle de grens van wat de
+     rijen van het hele plan samen mogen (86 uur, rondeGrens); de eigenaar
+     wees "Slotsuite draait --alle mee" af, en rondeGrens is weg. In dit
+     proces, want een functie overleeft JSON niet. */
   const keten = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten');
   assert.deepEqual(keten.stappen.map(s => s[1][4]), [undefined], 'de keten-laag heeft de grens van elke andere stap');
-  const rijen = lokaal.plan(Object.assign(lokaal.planOpties(['--eis-schoon', '--alle']), { register: false, gedekt: new Set(), voorziening: () => ({ er: true }) }));
-  const draait = rijen.filter(r => r.stand === 'draait');
-  const jobs = new Map(draait.filter(r => r.reeks).map(r => [r.reeks, r.replayModel.timeoutMs]));
-  assert.ok(jobs.size, 'het hele plan, met de herspeelde jobs');
-  assert.equal(lokaal.rondeGrens(rijen), draait.filter(r => !r.reeks).length * 90 * 60000 + [...jobs.values()].reduce((a, b) => a + b, 0) + draait.length * 30000,
-    'elke rij 90 minuten, elke herspeelde job de grens van zijn job, en 30 s peiling per rij');
+  assert.deepEqual(keten.stappen.map(s => s[1].length), [2], 'en geen omgeving, werkmap, grens of haken: zoals op main');
+  assert.equal(keten.grens, undefined, 'en geen grens voor de laag');
+  assert.equal(require('../scripts/ci-lokaal').rondeGrens, undefined, 'geen grens voor een ronde met --alle in de Slotsuite');
 });
 
 /* DE KWALIFICATIE ZIET DE SCHONE WERKBOOM (herstelronde 5). Ze eist een schone
@@ -469,13 +466,6 @@ test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet lat
   const r = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
   assert.equal(r.ok, false, 'over de grens is gezakt');
   assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
-  /* Een grens die bij de start gerekend wordt, net zo. Geen laag geeft er nu
-     een mee; hij is er voor lezing A (de keten-laag met --alle, rondeGrens). */
-  let gerekend = 0;
-  const f = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, () => { gerekend++; return 400; });
-  assert.equal(f.ok, false, 'over de grens is gezakt');
-  assert.ok(f.ms < 4000, 'gestopt na ' + f.ms + ' ms');
-  assert.equal(gerekend, 1, 'een keer gerekend, bij de start');
 });
 
 /* EEN STAP DIE IETS OP DE ACHTERGROND ACHTERLAAT (herstelronde 5). Een stap

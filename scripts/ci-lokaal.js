@@ -1069,31 +1069,6 @@ function planOpties(args) {
   return o;
 }
 
-/* HOE LANG EEN RONDE MAG DUREN: wat haar rijen samen mogen. Een rij houdt
-   RIJGRENS aan (draai hierboven), een herspeelde job de grens van zijn job
-   (scripts/lib/jobreplay.js, timeout-minutes of zes uur), en de peiling vlak
-   voor een rij de 30 s van voorzieningStaat. Een bovengrens van deze
-   implementatie en geen verwachting (tientallen uren, naar wat er hier staat
-   en wat de Slotsuite al dekt; 86 uur toen hij erin kwam). Hoe lang een
-   volle ronde met --alle duurt, is niet gemeten: de proefdraai telde samen
-   ongeveer 143 minuten, waarvan 84 de meetronde, die ook onder --alle niet
-   meer draait, en de rest was geen volle ronde (rijen zakten vroeg). De
-   keten-laag van de Slotsuite draait zonder --alle en met de grens van elke
-   andere stap (naherstel 1 en 2, de grens van scripts/bewijsladder.js); dit
-   is wat lezing A hem zou geven, als de eigenaar die kiest. */
-function rondeGrens(rijen) {
-  const jobs = new Map();
-  let ms = 0;
-  for (const r of rijen) {
-    if (r.stand !== 'draait') continue;
-    ms += 30 * 1000;
-    if (r.reeks) jobs.set(r.reeks, (r.replayModel && r.replayModel.timeoutMs) || RIJGRENS);
-    else ms += RIJGRENS;
-  }
-  for (const t of jobs.values()) ms += t;
-  return ms;
-}
-
 /* WELKE BESTANDEN STAAN ER NA AFLOOP ANDERS IN DE BOOM?
 
    Een poort hoort te KIJKEN, maar een deel van deze poorten SCHRIJFT: de
@@ -1448,7 +1423,7 @@ function controle() {
 
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
-module.exports = { schoneCheckout, voorzieningStaat, npmAnders, vastgelegdeBrowser, gitRef, plan, planOpties, rondeGrens, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
+module.exports = { schoneCheckout, voorzieningStaat, npmAnders, vastgelegdeBrowser, gitRef, plan, planOpties, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
   woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, refStand, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

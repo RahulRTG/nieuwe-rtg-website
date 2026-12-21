@@ -981,7 +981,7 @@ const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
    --alle, zie ZONDER --alle bij de laag. De bewijsladder telt lokaal met de
    volledige lokale ronde (scripts/bewijsladder.js VOLLEDIGE_RONDE) en leest
    deze stap alleen voor het strengere getal ernaast. */
-const KETENSTAP = ['scripts/ci-lokaal.js', '--eis-schoon'];
+const KETENSTAP = Object.freeze(['scripts/ci-lokaal.js', '--eis-schoon']);
 
 /* `eist` van een laag: wat zij zelf vraagt, en daarna wat de jobs van haar
    benen met apt installeren (inrichtingVan). Leeg is geen eis. */
@@ -1246,11 +1246,10 @@ function laagMist(laag, peil) {
    hierbuiten. `werkmap` is er voor een stap die buiten de repository hoort
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
    anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
-   de keten (de kwalificatie: die van haar job); anders 90 minuten. Een grens
-   als functie rekent pas bij de start. Geen laag geeft er nu een mee: de
-   keten-laag draait zonder --alle en met de 90 minuten van elke andere stap
-   (naherstel 1). Hij blijft voor lezing A, de keten-laag met --alle en de
-   grens van ci-lokaal.js rondeGrens, als de eigenaar die kiest. */
+   de keten (de kwalificatie: die van haar job); anders 90 minuten. De
+   keten-laag krijgt er geen: hij draait zonder --alle en met de 90 minuten
+   van elke andere stap, zoals op main (eigenaarsbesluit van 21 december
+   2026). */
 async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
   /* De haken van npm (kaleAanroep): eerst `npm run <pre>`, dan de stap, en
      alleen na een geslaagde stap `npm run <post>`, zoals npm het doet; zakt er
@@ -1258,7 +1257,7 @@ async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
      de grens geldt voor de hele reeks. */
   const h = haken || { voor: [], na: [] };
   const reeks = h.voor.map(n => ['npm', ['run', n]]).concat([[cmd, args]], h.na.map(n => ['npm', ['run', n]]));
-  const eind = Date.now() + ((typeof grens === 'function' ? grens() : grens) || 90 * 60 * 1000);
+  const eind = Date.now() + (grens || 90 * 60 * 1000);
   let uit = '', ms = 0, r = null;
   for (const [c, a] of reeks) {
     r = await require('./lib/onderbreekbaar').draai(c, a, { cwd: werkmap || WORTEL, timeout: Math.max(1, eind - Date.now()),
@@ -1708,4 +1707,4 @@ async function verloop(o, lopend) {
 }
 
 if (require.main === module) suite().then(code => process.exit(code));
-module.exports = { suite, LAGEN, RONDE, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };
+module.exports = { suite, LAGEN, KETENSTAP, RONDE, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

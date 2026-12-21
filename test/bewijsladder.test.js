@@ -1382,6 +1382,21 @@ test('(a) wat de ladder als lokaal telt, is rij voor rij het plan van de volledi
   }
 });
 
+test('(b) de keten-stap van de Slotsuite is scripts/ci-lokaal.js zonder --alle, met de grens van elke andere stap', () => {
+  const S = require('../scripts/slotsuite');
+  const stappen = S.LAGEN.filter(l => l.hard).flatMap(l => (l.stappen || []).map(s => [l.id, s]))
+    .filter(([, s]) => ((s[1] && s[1][1]) || []).some(a => typeof a === 'string' && /ci-lokaal\.js$/.test(a)));
+  assert.equal(stappen.length, 1, 'een harde stap draait de lokale keten');
+  const [laag, stap] = stappen[0];
+  assert.equal(laag, 'keten');
+  assert.deepEqual(stap[1], [process.execPath, ['scripts/ci-lokaal.js', '--eis-schoon']],
+    'zonder --alle, en zonder omgeving, werkmap of eigen grens: zoals op main (daar zonder --eis-schoon)');
+  assert.deepEqual(stap[1][1], [...S.KETENSTAP], 'de stap is KETENSTAP');
+  assert.ok(!S.LAGEN.some(l => (l.stappen || []).some(s => ((s[1] && s[1][1]) || []).includes('--alle'))), 'geen laag draait --alle');
+  assert.ok(!S.LAGEN.find(l => l.id === 'keten').grens, 'de keten-laag heeft geen eigen grens');
+  assert.equal(require('../scripts/ci-lokaal').planOpties(stap[1][1].slice(1)).alle, undefined, 'het plan van de gewone ronde');
+});
+
 /* HET STRENGERE GETAL: ALLEEN DE KETEN-STAP VAN DE SLOTSUITE (tegenkeuring van
    naherstel 1, nu gewoneRondePlan). Op de echte Slotsuite is er een harde stap
    met de lokale keten en geen zachte; hier met een plan in de hand: een zachte

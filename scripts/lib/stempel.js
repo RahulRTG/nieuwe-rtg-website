@@ -170,8 +170,18 @@ function git(args, wortel) {
 const GIT_VAST = Object.freeze({ GIT_CONFIG_GLOBAL: require('os').devNull, GIT_CONFIG_NOSYSTEM: '1',
   GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'core.excludesFile', GIT_CONFIG_VALUE_0: require('os').devNull,
   GIT_CONFIG_KEY_1: 'core.attributesFile', GIT_CONFIG_VALUE_1: require('os').devNull });
+/* Onder het invoerspoor (scripts/lib/invoerspoor-preload.js) is deze kopie
+   van de omgeving stil: hij gaat naar git en niet naar de meting. Draait git
+   over de commit (rev-parse, status, de twee ls-files hierboven), dan is dat
+   het stempel; draait hij iets anders, dan staat dat subproces al in
+   `onwaarneembaar` en is de meting onbekend. Een generator die de omgeving
+   ZELF kopieert, blijft gezien (test/invoerspoor.test.js, toets 9). */
 function gitOmgeving() {
-  return Object.assign(Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam))), GIT_VAST);
+  const spoor = global.__rtgInvoerspoor;
+  if (spoor) spoor.stil = (spoor.stil || 0) + 1;
+  try {
+    return Object.assign(Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam))), GIT_VAST);
+  } finally { if (spoor) spoor.stil -= 1; }
 }
 function boomStatus(wortel) {
   let uit, los, vlag;

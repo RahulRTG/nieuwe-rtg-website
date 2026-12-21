@@ -250,3 +250,36 @@ test('12. directorysymlink die opnieuw wordt gericht kan geen vals actueel bewij
   r.commit('andere map');
   assert.equal(r.versheid(s).stand, 'onbekend', 'geen actueel bewijs als alleen de mapbinding wijzigde');
 });
+
+
+/* DE STAND VAN DE BOOM IS GEEN INVOER, EEN OPSOMMING WEL (P4 na de proefdraai).
+   Sinds 13da6fa6 vraagt het stempel de stand van de boom ook met `git ls-files
+   -z --others --exclude-per-directory=.gitignore` en `git ls-files -z -v`: wat
+   ongevolgd is, en welk gevolgd bestand de vlag skip-worktree of
+   assume-unchanged draagt. Dat is wat `git status` ook vraagt, en die draait
+   stil; de twee ls-files kwamen in `onwaarneembaar`, en toetsen 1 tot 4, 8 en
+   11 zakten op `onbekend`. Een generator die met ls-files ZIJN INVOER opsomt
+   (een kale lijst, of een pad erachter), leest wel buiten het spoor om: dan
+   maakt een nieuw gevolgd bestand de meting verouderd, en dat ziet de versheid
+   alleen als die aanroep blijft staan. */
+test('13. de twee ls-files van het stempel zijn stil, ls-files als opsomming niet', (t) => {
+  for (const [args, stil] of [[['-z', '--others', '--exclude-per-directory=.gitignore'], true], [['-v', '-z'], true],
+    [[], false], [['-z'], false], [['-z', '-v', 'd'], false], [['--others', 'd'], false], [['-z', '--', 'd'], false]]) {
+    const r = repo();
+    t.after(() => fs.rmSync(r.d, { recursive: true, force: true }));
+    const gen = fs.readFileSync(path.join(r.d, 'gen.js'), 'utf8');
+    fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const a =',
+      "require('child_process').execFileSync('git', " + JSON.stringify(['ls-files'].concat(args)) + ");\nconst a ="));
+    r.commit('ls-files');
+    const s = r.draai();
+    r.commit('meting');
+    const naam = 'git ls-files ' + args.join(' ');
+    if (stil) {
+      assert.deepStrictEqual(s.invoer.onwaarneembaar, [], naam + ' vraagt de stand van de boom, zoals git status');
+      assert.strictEqual(r.versheid(s).stand, 'actueel', naam);
+    } else {
+      assert.ok(s.invoer.onwaarneembaar.some((x) => x.startsWith('git ls-files')), naam + ' somt invoer op: ' + JSON.stringify(s.invoer.onwaarneembaar));
+      assert.strictEqual(r.versheid(s).stand, 'onbekend', naam);
+    }
+  }
+});

@@ -608,18 +608,48 @@ van 21.
 **Een derde lezing: de keten-laag met `--alle`** (naherstel 1). De ladder telt
 een rij als lokaal als de keten-laag van de Slotsuite hem draait, en die laag
 draaide in een eerdere stand van deze tak `scripts/ci-lokaal.js --eis-schoon
---alle`, met een grens van wat de rijen samen mogen (86 uur; op de proefdraai
-ongeveer 140 minuten per ronde erbij). Dat werd aan D4 toegeschreven, maar D4
-zegt over de jobreplay: alleen in `--alle`, nooit in de gewone ronde, en de
-Slotsuite is de gewone ronde. Het was dus een keuze van deze tak, met het
-laagste getal, en geen besluit van de eigenaar. Nu draait de laag zonder
-`--alle` en met de grens van elke andere stap; wat alleen onder `--alle`
-bestaat (de geplande werkstromen en de herspeelde jobs), telt als keten (soort
-`buiten-de-ronde`). Wat het kost, gemeten met `meet({ lagen })`: met `--alle`
-in de keten-laag is `alleenKeten` 22 (`ketenEigen` 10), zonder 41 (10), en
-`deelsLokaal` 33 tegen 24. Met de erfregel en INVOER erbij: 41, zonder INVOER
-41, zonder de erfregel 42 en zonder beide 42. Welke lijn het wordt, is een
-besluit voor de eigenaar; tot dan geldt de veilige stand.
+--alle`, met een grens van wat de rijen samen mogen. Dat werd aan D4
+toegeschreven, maar D4 zegt over de jobreplay: alleen in `--alle`, nooit in de
+gewone ronde, en de Slotsuite is de gewone ronde. Het was dus een keuze van
+deze tak, met het laagste getal, en geen besluit van de eigenaar. Nu draait de
+laag zonder `--alle` en met de grens van elke andere stap; wat alleen onder
+`--alle` bestaat, telt als keten (soort `buiten-de-ronde`).
+
+Naherstel 1 schreef die hele stand op zijn beurt aan D4 toe, en dat klopt ook
+niet (naherstel 2, tegenkeuring). Van de 19 mechanismen die met `--alle` in de
+keten-laag lokaal tellen en zonder niet, hangen er 5 aan een herspeelde job
+(`git diff`, appbewijs-ci-bewijs, appwerkt-vers, evidence-gate en
+lokale-toetsomgeving). De andere 14 hebben een gewone rij in een werkstroom die
+niet op een pull request draait: gepland (ronde.yml, wacht.yml), met de hand
+(pages.yml) of op een releasetag (release-image.yml). Die rijen draaide de
+Slotsuite nooit, en geen besluit van de eigenaar legt vast dat dat zo blijft.
+De eigenaar kiest dus uit drie lijnen; wat de meter bij elk geeft, gemeten met
+`meet({ lagen })`:
+
+1. **Zoals nu, zonder `--alle`** (aanbevolen tot hij beslist, want dit is de
+   veilige stand): `alleenKeten` 41, `ketenEigen` 10, `deelsLokaal` 24. Met de
+   erfregel en INVOER erbij: 41, zonder INVOER 41, zonder de erfregel 42 en
+   zonder beide 42.
+2. **`--alle` zonder de herspeelde jobs**: `alleenKeten` 27, `ketenEigen` 10,
+   `deelsLokaal` 32, en D4 blijft staan. Gemeten met het plan van
+   `ci-lokaal.js` zonder replay; een vlag in `planOpties` die dat in de
+   keten-laag zet, bestaat nog niet.
+3. **`--alle` met de herspeelde jobs** (lezing A): `alleenKeten` 22,
+   `ketenEigen` 10, `deelsLokaal` 33, en D4 gaat terug. Met de lezingen: 22,
+   zonder INVOER 22, zonder de erfregel 23 en zonder beide 23.
+
+Wat lijn 2 en 3 per ronde kosten, is niet gemeten. De proefdraai van lezing A
+(21 december 2026) duurde samen ongeveer 143 minuten, maar daarvan was 84 de
+meetronde, die sinds hij zijn routejournaal uit zijn eigen job leest ook onder
+`--alle` niet meer draait (soort `producent`). De rest, ongeveer 58 minuten, is
+geen volle ronde: tot-crash, backupcontainerproef en wetwacht zakten binnen
+twee minuten, en de herspeelde job norm stopte na de norm, zodat `git diff`
+niet draaide. De grens van `ci-lokaal.js rondeGrens` (86 uur in de stand die
+hem invoerde, en op het referentieprofiel nu minder) is de bovengrens van een
+implementatie, geen verwachting. `test/bewijsladder.test.js` leidt de
+splitsing en de drie getallen uit het plan en de meter af, en zakt als de
+grens van het register iets anders zegt.
+
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
 checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
 als lokaliseerbaar. De stand en de

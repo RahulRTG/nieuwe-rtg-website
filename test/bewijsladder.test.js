@@ -24,9 +24,9 @@ const { meet, standVan, bewijsVan, LADDER } = require('../scripts/bewijsladder')
 /* De ronde van de lokale keten in een harde laag. Zonder zo'n stap draait geen
    rij van het plan hier (bewijsladder.js ketenPlan); een proef-Slotsuite die
    rijen van het hele plan als lokaal wil tellen (ook de herspeelde jobs),
-   draait hem dus met --alle. De echte keten-laag doet dat niet (besluit D4,
-   naherstel 1): dit is lezing A, en de toetsen hieronder gebruiken hem om de
-   afleiding te keuren, niet de stand. */
+   draait hem dus met --alle. De echte keten-laag doet dat niet (naherstel 1
+   en 2; D4 verklaart daarvan alleen de herspeelde jobs): dit is lezing A, en
+   de toetsen hieronder gebruiken hem om de afleiding te keuren, niet de stand. */
 const KETENRONDE = ['keten', [process.execPath, ['scripts/ci-lokaal.js', '--eis-schoon', '--alle']]];
 
 test('de stand van een sport komt uit drie feiten, en niet uit een mening', () => {
@@ -1021,18 +1021,64 @@ test('de grens noemt geen getal met de hand, en geen reden die het plan weerspre
 /* DE DERDE LEZING (naherstel 1, tegenkeuring). De keten-laag liet ci-lokaal
    --alle draaien en schreef dat aan D4 toe; dat kostte 19 in alleenKeten en
    stond nergens. Nu draait hij zonder --alle, en de grens noemt wat --alle in
-   die laag zou geven: het getal dat de meter met die laag geeft. */
-test('de grens noemt de keten-laag met --alle als lezing voor de eigenaar, met wat de meter dan geeft', () => {
-  const uit = meet();
-  assert.match(uit.grens, /De keten-laag van de Slotsuite draait scripts\/ci-lokaal\.js zonder --alle \(eigenaarsbesluit D4/);
-  const prijs = /Met --alle in die laag \(lezing A[^)]*\) is alleenKeten (\d+) en ketenEigen (\d+), zonder (\d+) en (\d+)/.exec(uit.grens);
-  assert.ok(prijs, 'de grens noemt niet wat --alle in de keten-laag kost');
-  assert.deepEqual([Number(prijs[3]), Number(prijs[4])], [uit.telling.alleenKeten, uit.telling.ketenEigen]);
+   die laag zou geven: het getal dat de meter met die laag geeft.
+   NAHERSTEL 2 (tegenkeuring): de grens schreef toen de hele stand zonder
+   --alle aan D4 toe, met een prijs die niet meer gold. D4 gaat alleen over de
+   herspeelde jobs; de andere mechanismen hebben een gewone rij in een
+   werkstroom die niet op een pull request draait, en daarover zegt geen besluit
+   iets. Nu legt de grens drie lijnen voor, elk met wat de meter dan geeft, en
+   noemt hij welk deel aan D4 hangt. De splitsing komt hier uit het plan: wat
+   met --alle lokaal telt en zonder niet, en daarvan wat met --alle zonder
+   replay (ci-lokaal.js plan, replay: false) nog steeds lokaal telt. */
+test('de grens legt de keten-laag als drie lijnen voor, met wat de meter bij elk geeft, en zegt welk deel aan D4 hangt', t => {
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const metAlle = LAGEN.map(l => l.id !== 'keten' ? l
     : Object.assign({}, l, { stappen: l.stappen.map(s => [s[0], [s[1][0], ['scripts/ci-lokaal.js', '--eis-schoon', '--alle']].concat(s[1].slice(2))]) }));
-  const a = meet({ lagen: metAlle }).telling;
-  assert.deepEqual([Number(prijs[1]), Number(prijs[2])], [a.alleenKeten, a.ketenEigen], 'de prijs van lezing A hoort bij een andere telling');
+  const uit = meet();
+  const a = meet({ lagen: metAlle });
+  const echt = ci.plan;
+  t.mock.method(ci, 'plan', function (o) { return echt.call(this, Object.assign({}, o, o && o.alle ? { replay: false } : {})); });
+  const b = meet({ lagen: metAlle });
+  t.mock.restoreAll();
+
+  assert.match(uit.grens, /De keten-laag van de Slotsuite draait scripts\/ci-lokaal\.js zonder --alle, dus wat alleen onder --alle draait, telt hier als keten \(soort `buiten-de-ronde`\)/);
+  assert.doesNotMatch(uit.grens, /zonder --alle \(eigenaarsbesluit D4/, 'D4 verklaart niet de hele stand zonder --alle');
+  const lijn = l => {
+    const m = new RegExp('\\(' + l + '\\) [^:]+: alleenKeten (\\d+) en ketenEigen (\\d+)').exec(uit.grens);
+    assert.ok(m, 'de grens noemt lijn (' + l + ') niet met wat de meter dan geeft');
+    return [Number(m[1]), Number(m[2])];
+  };
+  assert.deepEqual(lijn('a'), [uit.telling.alleenKeten, uit.telling.ketenEigen], '(a) is de stand van deze tak');
+  assert.deepEqual(lijn('b'), [b.telling.alleenKeten, b.telling.ketenEigen], '(b) is --alle zonder de herspeelde jobs');
+  assert.deepEqual(lijn('c'), [a.telling.alleenKeten, a.telling.ketenEigen], '(c) is lezing A');
+  assert.match(uit.grens, /\(b\) [^:]+: alleenKeten \d+ en ketenEigen \d+, en D4 blijft staan/);
+  assert.match(uit.grens, /\(c\) [^:]+: alleenKeten \d+ en ketenEigen \d+, en D4 gaat terug/);
+
+  /* De splitsing, uit het plan. */
+  const lok = m => new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => x.lokaal).map(x => x.doel));
+  const kop = lok(uit), metA = lok(a), metB = lok(b);
+  assert.ok([...metB].every(d => metA.has(d)), 'zonder de herspeelde jobs telt niets lokaal wat met ze keten is');
+  const extra = [...metA].filter(d => !kop.has(d)).sort();
+  const replay = extra.filter(d => !metB.has(d)), gewoon = extra.filter(d => metB.has(d));
+  assert.ok(replay.length && gewoon.length, 'herzie deze toets: de splitsing is leeg aan een kant');
+  const plan = ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(LAGEN), voorziening: L.profielOordeel(L.referentieprofiel(LAGEN)) });
+  for (const d of replay)
+    assert.ok(plan.some(r => r.doel === d && r.replay && r.stand === 'draait'), d + ': lokaal met --alle, en alleen via een herspeelde job');
+  for (const d of gewoon)
+    assert.ok(plan.some(r => r.doel === d && !r.replay && r.stand === 'draait' && !(r.gat.aanleiding || []).includes('pull_request')),
+      d + ': een gewone rij in een werkstroom die niet op een pull request draait');
+  const split = /van de (\d+) mechanismen die met --alle in die laag lokaal tellen en zonder niet, hangen er (\d+) aan een herspeelde job \(([^)]+)\); de andere (\d+) hebben een gewone rij in een werkstroom die niet op een pull request draait/.exec(uit.grens);
+  assert.ok(split, 'de grens zegt niet welk deel van wat --alle kost aan D4 hangt');
+  assert.deepEqual([Number(split[1]), Number(split[2]), Number(split[4])], [extra.length, replay.length, gewoon.length]);
+  assert.deepEqual(split[3].split(/, | en /), replay, 'de grens noemt andere herspeelde mechanismen dan het plan');
+
+  /* De oude prijs bevatte de meetronde, die ook onder --alle niet meer draait. */
+  assert.doesNotMatch(uit.grens, /140 minuten per ronde erbij/);
+  const meetronde = plan.filter(r => r.doel === 'scripts/meetronde.js');
+  assert.ok(meetronde.length && meetronde.every(r => r.stand !== 'draait'), 'de meetronde draait onder --alle niet');
+  assert.match(uit.grens, /waarvan 84 de meetronde, die ook onder --alle niet meer draait/);
+  assert.match(uit.grens, /De grens van ci-lokaal\.js rondeGrens \(86 uur in de stand die hem invoerde\) is de bovengrens van een implementatie, geen verwachting/);
+  assert.doesNotMatch(uit.grens, /een grens van 86 uur en op de proefdraai/);
 });
 
 test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze kosten', () => {
@@ -1306,8 +1352,9 @@ test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm ond
    die vlaggen heeft (--json, op deze machine: de rijen, niet hun stand); en
    een stap zonder --alle, of geen stap, laat de rijen van het hele plan staan
    als niet-lokaal, zodat ze in de telling blijven. De keten-laag draait
-   zonder --alle (besluit D4: de jobreplay nooit in de gewone ronde,
-   naherstel 1); ce013b9a liet hem --alle draaien en schreef dat aan D4 toe. */
+   zonder --alle (naherstel 1, de veilige stand tot de eigenaar kiest; D4 zegt
+   alleen dat de jobreplay nooit in de gewone ronde draait); ce013b9a liet hem
+   --alle draaien en schreef dat aan D4 toe. */
 test('wat de ladder als lokaal telt, is precies wat de keten-laag van de Slotsuite draait', () => {
   const L = require('../scripts/bewijsladder');
   const ci = require('../scripts/ci-lokaal');
@@ -1317,7 +1364,7 @@ test('wat de ladder als lokaal telt, is precies wat de keten-laag van de Slotsui
   const stappen = LAGEN.filter(l => l.hard).flatMap(l => l.stappen || []).filter(s => ((s[1] && s[1][1]) || [])[0] === 'scripts/ci-lokaal.js');
   assert.equal(stappen.length, 1, 'een harde stap draait de lokale keten');
   const args = stappen[0][1][1].slice(1);
-  assert.deepEqual(args, ['--eis-schoon'], 'de keten-laag draait zonder --alle: D4 zegt nooit in de gewone ronde');
+  assert.deepEqual(args, ['--eis-schoon'], 'de keten-laag draait zonder --alle: de veilige stand tot de eigenaar kiest (zie de grens)');
   const profiel = L.referentieprofiel(LAGEN);
   const basis = { register: false, gedekt: ci.gewoneRonde(LAGEN), voorziening: L.profielOordeel(profiel) };
   const plek = r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.sleutel + ' ' + r.stand;
@@ -1431,10 +1478,11 @@ test('een zachte laag telt alsof hij er niet is: zijn doelen, vormen, merken en 
    geeft hem het journaal van de suite in zijn job, en die suite draait hier
    niet voor hem (soort producent). Op b450bb43 alleen werd alleenKeten daarmee
    20 tot 21; na de grendel werd het 21 tot 22, en deelsLokaal 34 werd 33.
-   Naherstel 1: de keten-laag draait zonder --alle (besluit D4, nooit in de
-   gewone ronde), en wat alleen onder --alle draait, telt als keten. Dat zijn
-   de geplande werkstromen (pages, release-image, wacht en de ronde van
-   ronde.yml) en de herspeelde jobs (adversarial, norm, staging, appbewijs):
+   Naherstel 1: de keten-laag draait zonder --alle, en wat alleen onder
+   --alle draait, telt als keten. Dat zijn de werkstromen die niet op een pull
+   request draaien (pages, release-image, wacht en de ronde van ronde.yml) en
+   de herspeelde jobs (adversarial, norm, staging, appbewijs); alleen die
+   laatste gaan over D4 (naherstel 2, zie de grens):
    alleenKeten 22 werd 41, deelsLokaal 33 werd 24, deelsLokaalRijen 49 werd
    34, herleid 1 werd 2, en ketenEigen bleef 10. Met --alle (lezing A) staat
    de lijst van daarvoor; zie de grens. */

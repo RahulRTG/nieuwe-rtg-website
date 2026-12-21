@@ -48,7 +48,12 @@
        21, zonder de erfregel 22 en zonder beide 22. Daarna ging de meetronde
        terug naar de keten (hij leest het routejournaal van de suite in zijn
        eigen job, soort producent): 22, zonder INVOER 22, zonder de erfregel
-       23 en zonder beide 23, alle vier boven het doel;
+       23 en zonder beide 23, alle vier boven het doel. Dat waren tellingen
+       met --alle in de keten-laag van de Slotsuite. Sinds 6616b8c16 draait
+       die laag zonder --alle, en is het 41, zonder INVOER 41, zonder de
+       erfregel 42 en zonder beide 42 (met --alle nog steeds 22, 22, 23 en
+       23). De stand van nu staat in de grens van scripts/bewijsladder.js, en
+       test/bewijsladder.test.js houdt die bij de meter;
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel

@@ -1075,10 +1075,14 @@ function planOpties(args) {
 /* HOE LANG EEN RONDE MAG DUREN: wat haar rijen samen mogen. Een rij houdt
    RIJGRENS aan (draai hierboven), een herspeelde job de grens van zijn job
    (scripts/lib/jobreplay.js, timeout-minutes of zes uur), en de peiling vlak
-   voor een rij de 30 s van voorzieningStaat. Een bovengrens en geen
-   verwachting: een volle ronde met --alle duurde op de proefdraai ongeveer
-   140 minuten, en dit is 86 uur. De keten-laag van de Slotsuite draait zonder
-   --alle en met de grens van elke andere stap (besluit D4, naherstel 1); dit
+   voor een rij de 30 s van voorzieningStaat. Een bovengrens van deze
+   implementatie en geen verwachting (tientallen uren, naar wat er hier staat
+   en wat de Slotsuite al dekt; 86 uur toen hij erin kwam). Hoe lang een
+   volle ronde met --alle duurt, is niet gemeten: de proefdraai telde samen
+   ongeveer 143 minuten, waarvan 84 de meetronde, die ook onder --alle niet
+   meer draait, en de rest was geen volle ronde (rijen zakten vroeg). De
+   keten-laag van de Slotsuite draait zonder --alle en met de grens van elke
+   andere stap (naherstel 1 en 2, de grens van scripts/bewijsladder.js); dit
    is wat lezing A hem zou geven, als de eigenaar die kiest. */
 function rondeGrens(rijen) {
   const jobs = new Map();

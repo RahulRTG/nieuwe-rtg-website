@@ -1080,18 +1080,21 @@ const LAGEN = [
      rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
      en op een andere node is het een ander experiment.
 
-     ZONDER --alle (besluit D4, naherstel 1). De bewijsladder telt wat deze
-     laag draait en leest zijn plan uit deze stap (KETENSTAP). Wat alleen onder
-     --alle bestaat (de geplande werkstromen, de wachten, de herspeelde jobs van
-     D4), draait hier niet en telt dus als keten (soort buiten-de-ronde). D4
-     zegt over de jobreplay: alleen in --alle, nooit in de gewone ronde, en de
-     Slotsuite IS de gewone ronde. Een eerdere stand van deze tak (ce013b9a)
-     draaide hier --alle, met een grens van wat de rijen samen mogen (86 uur,
-     ci-lokaal.js rondeGrens) en op de proefdraai ongeveer 140 minuten per
-     ronde, en schreef dat ten onrechte aan D4 toe. Dat is lezing A en een
-     besluit voor de eigenaar: met --alle hier is alleenKeten 22, zonder 41
-     (bewijsladder.js grens). Tot hij beslist, geldt de veilige stand: zonder
-     --alle, en met de grens van elke andere stap. */
+     ZONDER --alle (naherstel 1 en 2). De bewijsladder telt wat deze laag
+     draait en leest zijn plan uit deze stap (KETENSTAP). Wat alleen onder
+     --alle bestaat, draait hier niet en telt dus als keten (soort
+     buiten-de-ronde). D4 zegt over de jobreplay: alleen in --alle, nooit in de
+     gewone ronde, en de Slotsuite IS de gewone ronde. Maar D4 verklaart maar
+     een deel: van wat --alle hier lokaal zou maken, hangt een klein deel aan
+     een herspeelde job; de rest zijn gewone rijen van werkstromen die niet op
+     een pull request draaien (gepland, met de hand, op een releasetag), en
+     daarover zegt geen besluit iets. Een eerdere stand van deze tak (ce013b9a)
+     draaide hier --alle en schreef dat ten onrechte aan D4 toe. De eigenaar
+     kiest uit drie lijnen: zoals nu, --alle zonder de herspeelde jobs (D4 blijft
+     staan), of --alle met (lezing A, D4 terug); de getallen en wat bekend is van
+     de duur staan in de grens van scripts/bewijsladder.js en in KEURING.md
+     par. 7, en test/bewijsladder.test.js rekent ze na. Tot hij beslist, geldt de
+     veilige stand: zonder --alle, en met de grens van elke andere stap. */
   { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
     eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout'], stappen: [
       ['de poorten van de keten', [NODE, KETENSTAP]]

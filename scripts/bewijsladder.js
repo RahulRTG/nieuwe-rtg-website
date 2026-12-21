@@ -863,10 +863,21 @@ function meet(opties) {
       'die naam in de werkstromen van deze boom van een build op macOS komt; welke versie van de werkstroom die andere run draaide, is ' +
       'lokaal niet na te gaan, en dat is een deel van de lezing. Gemeten met mutanten op 21 december 2026, met de keten-laag zonder --alle: ' +
       'alleenKeten is 41, zonder INVOER 41, zonder de erfregel 42 en zonder beide 42, alle vier boven het doel van 21 (met --alle in de ' +
-      'keten-laag: 22, 22, 23 en 23). De keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle (eigenaarsbesluit D4: de ' +
-      'jobreplay alleen in --alle, nooit in de gewone ronde), dus wat alleen onder --alle draait, telt hier als keten (soort `buiten-de-ronde`). ' +
-      'Met --alle in die laag (lezing A, een eerdere stand van deze tak: een grens van 86 uur en op de proefdraai ongeveer 140 minuten per ronde ' +
-      'erbij) is alleenKeten 22 en ketenEigen 10, zonder 41 en 10. Dat is een besluit voor de eigenaar en geen stand van deze tak. Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
+      'keten-laag: 22, 22, 23 en 23). De keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle, dus wat alleen onder --alle ' +
+      'draait, telt hier als keten (soort `buiten-de-ronde`). Eigenaarsbesluit D4 (de jobreplay alleen in --alle, nooit in de gewone ronde) ' +
+      'verklaart daar een deel van: van de 19 mechanismen die met --alle in die laag lokaal tellen en zonder niet, hangen er 5 aan een herspeelde ' +
+      'job (git diff, scripts/appbewijs-ci-bewijs.js, scripts/appwerkt-vers.js, scripts/evidence-gate.js en scripts/lokale-toetsomgeving.js); ' +
+      'de andere 14 hebben een gewone rij in een werkstroom die niet op een pull request draait (gepland, met de hand of op een releasetag). ' +
+      'Die rijen draaide de Slotsuite nooit, en geen besluit van de eigenaar legt vast dat dat zo blijft. Drie lijnen voor de eigenaar, met wat ' +
+      'de meter bij elk geeft: (a) zoals nu, zonder --alle: alleenKeten 41 en ketenEigen 10, de veilige stand, en die geldt tot hij beslist; ' +
+      '(b) --alle zonder de herspeelde jobs (gemeten met het plan van ci-lokaal.js zonder replay; een vlag in planOpties die dat in de ' +
+      'keten-laag zet, bestaat nog niet): alleenKeten 27 en ketenEigen 10, en D4 blijft staan; (c) --alle met de herspeelde jobs (lezing A, ' +
+      'een eerdere stand van deze tak): alleenKeten 22 en ketenEigen 10, en D4 gaat terug. Wat (b) en (c) per ronde kosten, is niet gemeten. ' +
+      'De proefdraai van lezing A (21 december 2026) duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, die ook onder --alle niet meer ' +
+      'draait (soort `producent`); de rest is geen volle ronde, want tot-crash, backupcontainerproef en wetwacht zakten binnen twee minuten en de ' +
+      'herspeelde job norm stopte na de norm. De grens van ci-lokaal.js rondeGrens (86 uur in de stand die hem invoerde) is de bovengrens van een ' +
+      'implementatie, geen verwachting. ' +
+      'Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
       'bewijs goed is. Waarom een rij hier niet draait, staat in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle). Een mechanisme dat de ' +

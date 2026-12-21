@@ -179,10 +179,11 @@ function sluiting(wortel, begin) {
    --bestanden="x.e2e.js" zocht hij een bestand met " in de naam, vond er
    geen, en dan laadde de rij niets, terwijl de shell de aanhalingstekens
    weghaalt en de loper precies dat bestand draait. Nu leest hij de woorden
-   zoals de shell (woorden hieronder). Wat de meting niet kan weten, telt
-   alles: een variabele of een subshell in de waarde ($, `), een lijst zonder
-   naam (dan kiest de loper zelf alles), en een selectie die hier geen enkel
-   bestand vindt. Onbekend is niet leeg. */
+   zoals de shell (woorden hieronder). Een variabele of een subshell in de
+   waarde ($, `) kan de meting niet weten, en dan telt alles: onbekend is niet
+   leeg. Een lijst zonder naam ook, want dan kiest de loper zelf alles. Een
+   selectie die geen bestand vindt, laadt niets: de loper stopt dan met
+   "geen testbestanden geselecteerd" (exitcode 2), in de keten net zo. */
 const LOPERS = Object.freeze({
   'scripts/test-runner.js': { eind: '.test.js', vul: n => (n.endsWith('.test.js') ? n : n + '.test.js') },
   'scripts/e2e.js': { eind: '.e2e.js', vul: n => n }
@@ -220,8 +221,7 @@ function geladenDoor(wortel, loper, tekst) {
   const waarde = w === undefined ? '' : w.slice('--bestanden='.length);
   if (/[$`]/.test(waarde)) return alles;
   const wil = new Set(waarde.split(',').map(x => path.posix.basename(x.trim())).filter(Boolean).map(l.vul));
-  const gekozen = alle.filter(n => wil.has(n)).map(n => 'test/' + n);
-  return gekozen.length ? gekozen : alles;
+  return wil.size ? alle.filter(n => wil.has(n)).map(n => 'test/' + n) : alles;
 }
 
 /* DE KINDEREN, per starter, uit dezelfde bron als de starter ze kiest:

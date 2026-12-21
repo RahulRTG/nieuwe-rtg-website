@@ -70,8 +70,9 @@ test('de sluiting volgt require, ook van een toetsbestand dat een loper laadt', 
    de aanhalingstekens in de waarde: bij --bestanden="x" of --bestanden='x' vond
    hij geen enkel toetsbestand, en dan miste de sluiting wat dat bestand laadt,
    terwijl de shell de aanhalingstekens weghaalt en de loper precies dat bestand
-   draait. Wat de meting niet kan weten (een variabele, een lege lijst, een naam
-   die hier niet staat), telt alles: onbekend is niet leeg. */
+   draait. Wat de meting niet kan weten (een variabele, een subshell), telt
+   alles: onbekend is niet leeg. Een lege lijst ook, want dan kiest de loper
+   alles. Een naam die hier niet staat laadt niets: dan stopt de loper. */
 test('--bestanden= met aanhalingstekens is dat bestand, en een waarde die de meting niet kent telt alles', (t) => {
   const w = boom(t, {
     'scripts/test-runner.js': "'use strict';\n",
@@ -94,8 +95,10 @@ test('--bestanden= met aanhalingstekens is dat bestand, en een waarde die de met
     assert.deepEqual(open(rij('"--bestanden=b' + eind + '"')), [], 'het hele woord tussen aanhalingstekens');
     assert.deepEqual(open(rij('--bestanden=\\b' + eind)), [], 'een backslash haalt de shell ook weg');
     for (const waarde of ['--bestanden=$LIJST', '--bestanden="$LIJST"', '--bestanden=`cat lijst`', '--bestanden=$(cat lijst)',
-      '--bestanden=', '--bestanden=""', '--bestanden=,', '--bestanden=c' + eind])
-      assert.deepEqual(open(rij(waarde)), hulp, waarde + ': de meting weet niet welke bestanden, dus alle');
+      '--bestanden=', '--bestanden=""', '--bestanden=,'])
+      assert.deepEqual(open(rij(waarde)), hulp, waarde + ': de meting weet niet welke bestanden, of de loper kiest alle');
+    assert.deepEqual(RS.beginVan({ opdracht: rij('--bestanden="c' + eind + '"'), basis: '' }, w), [loper],
+      'een naam die hier niet staat: de loper stopt en laadt niets');
   }
 });
 

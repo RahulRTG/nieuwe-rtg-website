@@ -24,10 +24,19 @@ function vraag(poort, pad, methode = 'POST') {
 const DICHT = ['/api/bedrijf/ondernemen/factuur/maak', '/api/bedrijf/ondernemen/factuur/herinnering/verstuur',
   '/api/bedrijf/mijn', '/api/bedrijf', '/api/bedrijf/', '/api/werk-gast/beeld', '/api/werk-gast/betaling/start',
   '/api/werk-leverancier/besluit'];
+const DICHT_ENV = Object.freeze({ RTG_WERKOS_DICHT: '1' });
 const OPEN = ['/api/bedrijfsprofiel', '/api/werk-gastenlijst', '/api/supplier/marketing/balie', '/api/salon/feed'];
 
-test('1. in productie zonder vrijgave: de drie deuren zijn dicht, met 503 en no-store', async () => {
+test('0. in productie staat Werk OS standaard open (besluit van de eigenaar, 21 december 2026)', async () => {
   const poort = maakPoort({ productie: true, env: {} });
+  for (const pad of DICHT) assert.equal((await vraag(poort, pad)).door, true, pad);
+  assert.deepEqual(vrijgave.status({ productie: true, env: { RTG_WERKOS_DICHT: '0' } }),
+    { productie: true, open: true, reden: 'open-zonder-vrijgave' });
+  assert.equal(vrijgave.DICHT_NAAM, 'RTG_WERKOS_DICHT');
+});
+
+test('1. dichtgezet in productie zonder vrijgave: de drie deuren zijn dicht, met 503 en no-store', async () => {
+  const poort = maakPoort({ productie: true, env: DICHT_ENV });
   for (const pad of DICHT) {
     const r = await vraag(poort, pad);
     assert.equal(r.status, 503, pad);
@@ -38,7 +47,7 @@ test('1. in productie zonder vrijgave: de drie deuren zijn dicht, met 503 en no-
 });
 
 test('2. veilige uitgangen blijven open, maar alleen met hun eigen methode', async () => {
-  const poort = maakPoort({ productie: true, env: {} });
+  const poort = maakPoort({ productie: true, env: DICHT_ENV });
   for (const sleutel of maakPoort.VEILIGE_UITGANGEN) {
     const [methode, pad] = sleutel.split(' ');
     assert.equal((await vraag(poort, pad, methode)).door, true, sleutel);
@@ -62,7 +71,9 @@ test('4. de vlag alleen opent niets; een andere spelling ook niet', () => {
       { aangevraagd: false, vrijgegeven: false, reden: 'standaard-gesloten' });
     assert.equal(vrijgave.beoordeel({ env: { [vrijgave.ENV_NAAM]: 'true' }, root }).reden, 'vlag-ongeldig');
     assert.equal(vrijgave.beoordeel({ env: { [vrijgave.ENV_NAAM]: '1' }, root }).reden, 'runtimebewijs-ongeldig');
-    assert.equal(vrijgave.status({ productie: true, env: { [vrijgave.ENV_NAAM]: '1' }, root }).open, false);
+    assert.equal(vrijgave.status({ productie: true, env: { ...DICHT_ENV, [vrijgave.ENV_NAAM]: '1' }, root }).open, false);
+    // Een verschrijving van de dicht-instelling sluit; ze opent nooit.
+    assert.equal(vrijgave.status({ productie: true, env: { RTG_WERKOS_DICHT: 'ja' }, root }).open, false);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -70,13 +81,13 @@ test('5. vlag plus getekend dossier met de Werk OS-controles opent de poort', as
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-werkos-vrij-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   maakGetekendeVrijgave(root);
-  const env = { [vrijgave.ENV_NAAM]: '1' };
+  const env = { ...DICHT_ENV, [vrijgave.ENV_NAAM]: '1' };
   const b = vrijgave.beoordeel({ env, root });
   assert.equal(b.vrijgegeven, true, JSON.stringify(b));
   const poort = maakPoort({ productie: true, env, root });
   for (const pad of DICHT) assert.equal((await vraag(poort, pad)).door, true, pad);
   // Zonder vlag blijft hetzelfde dossier dicht.
-  assert.equal((await vraag(maakPoort({ productie: true, env: {}, root }), DICHT[0])).status, 503);
+  assert.equal((await vraag(maakPoort({ productie: true, env: DICHT_ENV, root }), DICHT[0])).status, 503);
 });
 
 test('6. een rode pentest of een dossier voor andere code houdt Werk OS dicht', async t => {

@@ -764,7 +764,10 @@ reacties onder de post ziet het niet.
    kantoor)" zonder routes; de eigenaar rekende Werk OS (projecten, tickets,
    betaalherinneringen) erbij. Gevolg: Werk OS moet voor de lancering dezelfde
    productiepoort halen als de rest van de kern.
-   *Stand op 21 december 2026: de poort staat er.* In productie zijn
+   *Stand op 21 december 2026: de poort staat er.* Later die dag besloot de
+   eigenaar: "Ik wil dat alles in productie werkt." Werk OS staat in productie
+   daarom OPEN, en de gatenlijst hieronder wordt nu afgewerkt. Met
+   `RTG_WERKOS_DICHT=1` zet de eigenaar hem dicht; dan zijn
    `/api/bedrijf`, `/api/werk-gast` en `/api/werk-leverancier` dicht (503,
    `functie-niet-beschikbaar`) tot `RTG_WERKOS_VRIJGEGEVEN=1` samengaat met een
    commit-gebonden runtimebewijs en een getekend extern dossier waarin
@@ -784,6 +787,8 @@ reacties onder de post ziet het niet.
    `zaakregie`); 3 routes voeren een herhaald verzoek opnieuw uit; 14
    toetsbestanden zijn nog niet door de mutatieproef gegaan. De volgorde is die
    van het besluit: eerst de toegang tot andermans gegevens bij de facturen.
+   Zolang die gaten openstaan, is in productie niet bewezen dat een zaak niet
+   bij gegevens van een andere zaak kan.
    De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
    werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?

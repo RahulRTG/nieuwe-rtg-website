@@ -6,9 +6,10 @@
    voor leveranciers. Een controle in één router laat de andere open; daarom
    hangt deze poort, net als die van FoundationOS, vóór alle domeinroutes.
 
-   HET CONTRACT. In productie zijn die drie routefamilies dicht tot
+   HET CONTRACT. In productie staan die drie routefamilies open, tot de
+   eigenaar RTG_WERKOS_DICHT=1 zet; dan zijn ze dicht tot
    ../config/werkos-vrijgave.js vrijgave geeft (vlag plus commit-gebonden,
-   getekend extern dossier). Buiten productie staat de poort open. De interne
+   getekend extern dossier). Buiten productie staat de poort altijd open. De interne
    ingangen sluiten met hetzelfde besluit (opzet/routetoegang.js en de
    Experience-broker): een vlag vervangt nooit een beveiligingsgrens.
 

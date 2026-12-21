@@ -25,6 +25,10 @@
        dezelfde run, een voorziening, een tweede checkout, een andere vorm, de
        inrichting van een job, een runnerwaarde die D4 mag herleiden, een
        stapvoorwaarde, enzovoort), en dan blijft het doel in alleenKeten;
+     - een rij die alleen leest wat keten-eigen doelen in zijn job maken, ERFT
+       hun klasse (de erfregel, producentVan hieronder): de triage leest wat de
+       sonde van de live productie schrijft, en is dus `productie`. Dat is geen
+       eigen klasse naast de vijf van D3, en het register noemt de producent;
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel
@@ -49,14 +53,15 @@ const { zonderCommentaar } = require('./bron');
 const WORTEL = path.join(__dirname, '..', '..');
 
 /* DE GESLOTEN VERZAMELING, in deze volgorde: bewijzen de rijen er meer dan een,
-   dan draagt het doel de eerste. */
+   dan draagt het doel de eerste. Precies wat de eigenaar bij D3 noemde, en
+   niets meer: een rij die leest wat een keten-eigen doel maakt, krijgt geen
+   eigen klasse maar erft die van zijn producent (tegenkeuring D3 ronde 1). */
 const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token, en gebruikt het: in de opdracht, of de code die de rij laadt leest de naam waarin het staat',
   'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of inputs.previous_*), in de opdracht of in de code die hij laadt',
   platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
-  runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)',
-  'producent-keten': 'elke rij leest bestanden die eerdere stappen van zijn job maken, en elke stap die hun naam noemt, noemt hem alleen in een rij van een doel dat zelf keten-eigen is'
+  runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)'
 });
 
 const LIVE = Object.freeze({ RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' });
@@ -161,8 +166,8 @@ function restRij(gat, regel, ctx) {
   return regel.waarom;
 }
 
-/* Wat een rij op zichzelf bewijst: klasse naar bewijs. `producent-keten` hangt
-   aan andere doelen en komt in deel(). */
+/* Wat een rij op zichzelf bewijst: klasse naar bewijs. Wat hij van een
+   producent erft, hangt aan andere doelen en komt in deel(). */
 function rijBewijs(r, ctx) {
   const gat = r.gat;
   const uit = new Map();
@@ -181,7 +186,10 @@ function rijBewijs(r, ctx) {
   return uit;
 }
 
-/* Leest de rij alleen bestanden die alleen keten-eigen doelen maken?
+/* DE ERFREGEL. Leest de rij alleen bestanden die alleen keten-eigen doelen in
+   zijn job maken, en hebben die allemaal DEZELFDE klasse, dan erft de rij die
+   klasse, met de producenten erbij. Verschillen hun klassen, dan erft hij niets
+   (dicht falen: een gemengde herkomst is een besluit en geen afleiding).
 
    WIE HET PAD NOEMT, KAN HET MAKEN, EN DAT FAALT DICHT (tegenkeuring D3 ronde
    1). Hier stond een regex op de vorm van het pad, na een spatie, een `=` of
@@ -203,7 +211,7 @@ function rijBewijs(r, ctx) {
    de rij meer bestanden, dan geldt dat voor elk ervan. */
 const telIn = (tekst, naam) => String(tekst || '').split(naam).length - 1;
 const noemtIn = (waarde, naam) => waarde !== undefined && waarde !== null && JSON.stringify(waarde).includes(naam);
-function producentKeten(r, ctx, eigen, alle) {
+function producentVan(r, ctx, eigen, alle) {
   const gat = r.gat;
   const ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
   const job = jobVan(gat, ctx.werkstromen);
@@ -232,8 +240,11 @@ function producentKeten(r, ctx, eigen, alle) {
     }
     if (!gemaakt) return null;
   }
-  return 'leest ' + paden.join(' en ') + ', dat ' + gat.werkstroom + ':' + [...regels].join(', ') + ' maakt met ' + [...makers].sort().join(' en ') +
-    ', en dat is keten-eigen';
+  const klassen = new Set([...makers].map(d => eigen.get(d)));
+  if (klassen.size !== 1) return null;
+  const klasse = [...klassen][0], producent = [...makers].sort();
+  return { klasse, producent, bewijs: 'erft ' + klasse + ' van ' + producent.join(' en ') + ': leest ' + paden.join(' en ') + ', dat ' +
+    gat.werkstroom + ':' + [...regels].join(', ') + ' maakt' };
 }
 
 /* DE SPLITSING. `doelen` zijn de mechanismen die hier niet draaien, elk met zijn
@@ -254,19 +265,18 @@ function deel(doelen, ctx) {
   }
   const alle = kandidaat.flatMap(k => k.rijen.map(x => x.r));
   const eigen = new Map();
-  const gemeen = k => Object.keys(KLASSEN).find(kl => k.rijen.every(x => x.bewijs.has(kl)));
+  const heeft = (x, kl) => x.bewijs.has(kl) || (x.erf && x.erf.klasse === kl);
+  const gemeen = k => Object.keys(KLASSEN).find(kl => k.rijen.every(x => heeft(x, kl)));
   /* Tot een vast punt: een doel komt erbij als zijn rijen het bewijzen, ook via
-     een producent die net keten-eigen werd. Er gaat nooit iets af, dus de lus
-     stopt; een kring zonder ander bewijs komt er nooit in. */
+     een producent die net keten-eigen werd. Er gaat nooit iets af, en een
+     klasse die een rij erft, verandert niet meer (al zijn producenten waren
+     toen al keten-eigen), dus de lus stopt; een kring zonder ander bewijs komt
+     er nooit in. */
   for (let veranderd = true; veranderd;) {
     veranderd = false;
     for (const k of kandidaat) {
       if (eigen.has(k.doel)) continue;
-      for (const x of k.rijen) {
-        if (x.bewijs.has('producent-keten')) continue;
-        const b = producentKeten(x.r, c, eigen, alle);
-        if (b) x.bewijs.set('producent-keten', b);
-      }
+      for (const x of k.rijen) if (!x.erf) x.erf = producentVan(x.r, c, eigen, alle);
       const kl = gemeen(k);
       if (kl) { eigen.set(k.doel, kl); veranderd = true; }
     }
@@ -275,9 +285,14 @@ function deel(doelen, ctx) {
     const kl = eigen.get(k.doel);
     if (kl) {
       const regel = RESTLIJST[k.doel];
+      /* Een rij die zijn klasse zelf bewijst, draagt dat bewijs; een rij die hem
+         erft, noemt zijn producenten, en het doel noemt ze allemaal. */
+      const rijen = [...new Map(k.rijen.map(x => [plek(x.r.gat) + ' ' + x.r.gat.opdracht, x.bewijs.has(kl)
+        ? { rij: plek(x.r.gat), opdracht: x.r.gat.opdracht, bewijs: x.bewijs.get(kl) }
+        : { rij: plek(x.r.gat), opdracht: x.r.gat.opdracht, bewijs: x.erf.bewijs, producent: x.erf.producent }])).values()];
+      const producent = [...new Set(rijen.flatMap(x => x.producent || []))].sort();
       uit.set(k.doel, Object.assign({ klasse: kl }, regel && regel.klasse === kl ? { waarom: regel.waarom } : {},
-        { rijen: [...new Map(k.rijen.map(x => [plek(x.r.gat) + ' ' + x.r.gat.opdracht,
-          { rij: plek(x.r.gat), opdracht: x.r.gat.opdracht, bewijs: x.bewijs.get(kl) }])).values()] }));
+        producent.length ? { producent } : {}, { rijen }));
       continue;
     }
     /* De reden noemt bij voorkeur een rij die hier niet draait om iets wat
@@ -285,7 +300,7 @@ function deel(doelen, ctx) {
        pas als er geen andere is. */
     /* Een weggevallen tweeling draagt geen oordeel van het plan: dan zijn eigen. */
     const soortVan = x => x.r.stand === 'voorziening' ? 'voorziening' : x.r.soortReden || (x.r.oordeel || W.oordeel(x.r.gat)).soortReden || x.r.stand;
-    const los = k.rijen.filter(x => !x.bewijs.size).sort((a, b) => (a.r.gat.geheim ? 1 : 0) - (b.r.gat.geheim ? 1 : 0))[0];
+    const los = k.rijen.filter(x => !x.bewijs.size && !x.erf).sort((a, b) => (a.r.gat.geheim ? 1 : 0) - (b.r.gat.geheim ? 1 : 0))[0];
     uit.set(k.doel, { klasse: null, waarom: !los ? 'de rijen bewijzen elk een klasse, maar niet dezelfde'
       : los.r.gat.geheim ? plek(los.r.gat) + ' krijgt een geheim, maar de opdracht en de code die hij laadt lezen het niet zichtbaar: geen bewijs'
         : plek(los.r.gat) + ' bewijst geen klasse (' + soortVan(los) + '): lokaliseerbaar' });

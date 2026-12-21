@@ -38,7 +38,7 @@ const job = (naam, runsOn, stappen, env) => ['  ' + naam + ':', '    runs-on: ' 
 const stap = (run, env) => ['      - run: ' + run].concat(env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []);
 
 test('de klassen zijn een gesloten verzameling, en de restlijst is klein en draagt zijn bewijs', () => {
-  assert.deepEqual(Object.keys(K.KLASSEN), ['geheim', 'vorige-run', 'platform', 'productie', 'runner', 'producent-keten']);
+  assert.deepEqual(Object.keys(K.KLASSEN), ['geheim', 'vorige-run', 'platform', 'productie', 'runner']);
   assert.ok(Object.isFrozen(K.KLASSEN) && Object.isFrozen(K.RESTLIJST));
   const rest = Object.entries(K.RESTLIJST);
   assert.ok(rest.length <= 4, 'de restlijst groeit: een nieuwe regel is een besluit, geen gemak');
@@ -125,24 +125,6 @@ test('rijen die elk een andere klasse bewijzen, maken het doel niet keten-eigen'
   assert.deepEqual(deelIn({ 'w.yml': kop.concat(mac, geheim) }).get(doel), { klasse: null, waarom: 'de rijen bewijzen elk een klasse, maar niet dezelfde' });
 });
 
-test('de producent-keten: wat alleen een keten-eigen doel maakt, en niets anders', () => {
-  const maakt = (env, extra) => ['      - run: |', '          node scripts/takken.js --uit=lijst.json'].concat(extra ? ['          ' + extra] : [],
-    env ? ['        env:', '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'] : []);
-  const leest = ['      - run: node scripts/triage.js --uit=lijst.json'];
-  const uit = deelIn({ 'w.yml': kop.concat(job('live', null, maakt(true).concat(leest))) });
-  assert.equal(uit.get('scripts/takken.js').klasse, 'geheim');
-  assert.equal(uit.get('scripts/triage.js').klasse, 'producent-keten');
-  assert.match(uit.get('scripts/triage.js').rijen[0].bewijs, /^leest lijst\.json, dat w\.yml:7 maakt met scripts\/takken\.js, en dat is keten-eigen$/);
-  /* Is de producent zelf lokaliseerbaar, dan de lezer ook. */
-  const los = deelIn({ 'w.yml': kop.concat(job('live', null, maakt(false).concat(leest))) });
-  assert.equal(los.get('scripts/takken.js').klasse, null);
-  assert.equal(los.get('scripts/triage.js').klasse, null);
-  /* Een opdracht van die stap zonder rij die het pad ook noemt, kan het ook maken. */
-  const cat = deelIn({ 'w.yml': kop.concat(job('live', null, maakt(true, 'cat oud.json > lijst.json').concat(leest))) });
-  assert.equal(cat.get('scripts/takken.js').klasse, 'geheim');
-  assert.equal(cat.get('scripts/triage.js').klasse, null);
-});
-
 /* WIE HET PAD NOEMT, KAN HET MAKEN (tegenkeuring D3 ronde 1). Een producent die
    keten-eigen is (een invoer die een andere run noemt), met extra regels in zijn
    stap of extra stappen erna, en een lezer in de laatste stap. Een regex op de
@@ -154,7 +136,35 @@ const maker = (extra, env) => ['      - run: |', '          node scripts/outputc
     Object.entries(env || {}).map(([k, v]) => '          ' + k + ': ' + v));
 const lezer = (lees, extra, env, tussen) => deelIn({ 'w.yml': kop.concat(job('live', null, maker(extra, env)
   .concat(tussen || [], ['      - run: node scripts/triage.js ' + (lees || '--uit=lijst.json')]))) }).get('scripts/triage.js');
-test('de producent-keten: elke opdracht of stap die het pad in welke vorm ook noemt, kan het maken', () => {
+/* DE ERFREGEL (tegenkeuring D3 ronde 1). Wie alleen leest wat keten-eigen doelen
+   in zijn job maken, krijgt geen eigen klasse naast de vijf van D3, maar erft
+   die van zijn producent, en het register noemt die producent. */
+test('de producent: de lezer erft de klasse van wat alleen een keten-eigen doel maakt, en niets anders', () => {
+  const leest = ['      - run: node scripts/triage.js --uit=lijst.json'];
+  const uit = deelIn({ 'w.yml': kop.concat(job('live', null, maker().concat(leest))) });
+  assert.equal(uit.get('scripts/outputcollect.js').klasse, 'vorige-run');
+  const t = uit.get('scripts/triage.js');
+  assert.equal(t.klasse, 'vorige-run', JSON.stringify(t));
+  assert.deepEqual(t.producent, ['scripts/outputcollect.js']);
+  assert.deepEqual(t.rijen, [{ rij: 'w.yml:11', opdracht: 'node scripts/triage.js --uit=lijst.json',
+    bewijs: 'erft vorige-run van scripts/outputcollect.js: leest lijst.json, dat w.yml:7 maakt', producent: ['scripts/outputcollect.js'] }]);
+  assert.equal(Object.keys(K.KLASSEN).includes('producent-keten'), false);
+  /* Is de producent zelf lokaliseerbaar, dan de lezer ook. */
+  const los = deelIn({ 'w.yml': kop.concat(job('live', null, ['      - run: node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json'].concat(leest))) });
+  assert.equal(los.get('scripts/outputcollect.js').klasse, null);
+  assert.equal(los.get('scripts/triage.js').klasse, null);
+  /* Twee producenten met een andere klasse: dan erft de lezer niets. (De sonde
+     eerst: wie het pad na een ander noemt, leest het ook, en erft dan zelf.) */
+  const twee = kop.concat(job('live', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=lijst.json',
+    '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}',
+    '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}'].concat(leest)));
+  const gemengd = deelIn({ 'live-monitor.yml': twee });
+  assert.equal(gemengd.get('scripts/outputcollect.js').klasse, 'vorige-run');
+  assert.equal(gemengd.get('scripts/sonde.js').klasse, 'productie');
+  assert.equal(gemengd.get('scripts/triage.js').klasse, null);
+});
+
+test('de producent: elke opdracht of stap die het pad in welke vorm ook noemt, kan het maken', () => {
   assert.equal(deelIn({ 'w.yml': kop.concat(job('live', null, maker())) }).get('scripts/outputcollect.js').klasse, 'vorige-run');
   assert.ok(lezer().klasse, JSON.stringify(lezer()));
   for (const extra of [['cat oud.json > lijst.json'], ['cat oud.json >lijst.json'], ['cat oud.json >>lijst.json'],
@@ -170,7 +180,7 @@ test('de producent-keten: elke opdracht of stap die het pad in welke vorm ook no
   assert.equal(lezer('--uit=lijst.json --tls=ander.json', ['cat oud.json > ander.json']).klasse, null);
 });
 
-test('de producent-keten: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
+test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij niets', () => {
   const uit = deelIn({ 'w.yml': kop.concat(job('live', null, ["      - run: echo '{}' > lijst.json", '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });
 });

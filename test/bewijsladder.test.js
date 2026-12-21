@@ -778,6 +778,10 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
   const expr = g => [g.opdracht].concat(Object.values(g.env || {})).join(' ');
   for (const [doel, m] of eigen) {
     assert.ok(Object.keys(KK.KLASSEN).includes(m.ketenEigen.klasse), doel + ' draagt een klasse buiten de verzameling');
+    /* De erfregel: wie zijn klasse erft, noemt zijn producenten, en die zijn
+       keten-eigen met dezelfde klasse. */
+    const erft = m.ketenEigen.producent || [];
+    for (const d of erft) assert.equal((eigen.get(d) || { ketenEigen: {} }).ketenEigen.klasse, m.ketenEigen.klasse, doel + ' erft van ' + d);
     const van = rijen.filter(r => r.doel === doel).concat((rijen.weggevallen || []).filter(r => r.doel === doel));
     assert.ok(van.length, doel + ' heeft geen rij in de keten');
     assert.deepEqual(van.filter(r => ['draait', 'gedekt', 'dubbel'].includes(r.stand)).map(r => r.gat.regel), [], doel + ' draait hier');
@@ -785,11 +789,11 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
     assert.ok(m.ketenEigen.rijen.every(x => typeof x.bewijs === 'string' && x.bewijs.length > 20), doel + ' heeft een rij zonder bewijs');
     for (const r of van) {
       const g = r.gat, waar = doel + ' ' + g.werkstroom + ':' + g.regel;
+      const stapVan = p => rijen.filter(x => x.gat.werkstroom === g.werkstroom && x.gat.job === g.job && x.gat.regel === p.regel).map(x => x.doel);
+      if (erft.length && (g.producenten || []).some(p => stapVan(p).some(d => erft.includes(d)))) continue;
       if (m.ketenEigen.klasse === 'geheim') assert.equal(g.geheim, true, waar);
       else if (m.ketenEigen.klasse === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
       else if (m.ketenEigen.klasse === 'platform') assert.match(runsOn(g), /^macos-/, waar);
-      else if (m.ketenEigen.klasse === 'producent-keten')
-        assert.ok((g.producenten || []).some(p => rijen.some(x => x.gat.werkstroom === g.werkstroom && x.gat.job === g.job && x.gat.regel === p.regel && eigen.has(x.doel))), waar);
       else assert.equal((KK.RESTLIJST[doel] || {}).klasse, m.ketenEigen.klasse, waar + ' staat niet op de restlijst');
     }
   }
@@ -1167,7 +1171,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/sonde.js': 'productie',
     'scripts/takken.js': 'geheim',
     'scripts/toetsduur.js': 'runner',
-    'scripts/triage.js': 'producent-keten',
+    'scripts/triage.js': 'productie',
     'test/native-artifact.test.js': 'platform'
   });
   const t = m.telling;

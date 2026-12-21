@@ -28,7 +28,11 @@
 const WACHT_MS = 20000;
 const MAX = 3000;
 const VORM = { mail: /^Onderwerp: \S/, pagina: /^# \S/ };
-const SOORT = { post: 'een korte post voor De Salon', mail: 'een e-mail', pagina: 'een stuk tekst voor de eigen website' };
+const SOORT = { post: 'een korte post voor De Salon', mail: 'een e-mail', pagina: 'een stuk tekst voor de eigen website',
+  /* De afdelingen (./proza.js, besluit van 20 december): klantberichten, op codenaam. */
+  herinnering: 'een vriendelijke betalingsherinnering aan een klant', antwoord: 'een antwoord aan een gast of klant op zijn bericht',
+  opvolging: 'een opvolgbericht aan een klant over een offerte', kickoff: 'een bericht aan een klant bij de start van een klus',
+  update: 'een korte stand van een lopende klus of project aan een klant', opener: 'een eerste reactie aan iemand die de zaak zelf iets vroeg' };
 
 function stemOpdracht(agent, d) {
   const v = (d && d.voice) || {};
@@ -37,6 +41,7 @@ function stemOpdracht(agent, d) {
     v.aanspreekvorm === 'je' ? 'Spreek de lezer aan met je en jij.' : 'Spreek de lezer aan met u.',
     'Gebruik alleen wat in de invoer staat. Verzin geen feiten, namen, prijzen, data, kortingen of percentages.',
     'Geen kunstmatige urgentie of schaarste. Beloof geen boeking en geen toegang tot een RTG-pas. Noem geen merk als partner.',
+    SOORT[agent] && !VORM[agent] && agent !== 'post' ? 'Laat elk getal uit de opzet staan: bedragen, nummers en datums. Gebruik de namen zoals ze in de opzet staan.' : '',
     agent === 'mail' ? 'Begin met "Onderwerp: " en de onderwerpregel.' : agent === 'pagina' ? 'Begin met "# " en een kop.' : 'Schrijf platte tekst, zonder kopjes.',
     'Geef alleen de tekst, zonder uitleg ervoor of erna.'
   ];
@@ -45,7 +50,7 @@ function stemOpdracht(agent, d) {
   if (d && d.regels && d.regels.length) regels.push('Eigen regels van de zaak: ' + d.regels.join(' '));
   if (d && d.publiek) regels.push('Voor wie de zaak er is: ' + d.publiek);
   if (v.voorbeelden && v.voorbeelden.length) regels.push('Zo klinkt de zaak:\n' + v.voorbeelden.map((x) => '- ' + x).join('\n'));
-  return regels.join('\n');
+  return regels.filter(Boolean).join('\n');
 }
 
 const cijferGroepen = (t) => String(t).match(/\d+/g) || [];
@@ -54,16 +59,19 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
   const wachtMs = Number(wacht) > 0 ? Number(wacht) : WACHT_MS;
   const blijf = (opzet, reden) => ({ concept: opzet, werkwijze: 'opzet', reden });
 
-  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet }) {
+  /* `klant`: alleen het ene bericht waarop geantwoord wordt, nergens bewaard
+     (besluit van 20 december). `behoud`: elk getal uit de opzet moet blijven. */
+  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, behoud }) {
     if (aiVrij && aiVrij()) return blijf(opzet, 'De AI-vrije stand staat aan.');
     if (!model || !model.messages || typeof model.messages.create !== 'function') return blijf(opzet, 'Er is geen lokaal model ingesteld.');
-    const invoer = [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n');
+    const invoer = delen ? [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n') : opzet;
+    const vraag = (delen ? 'Invoer van de zaak:\n' + invoer + '\n\n' : '') + (klant ? 'Het bericht van de klant:\n' + klant + '\n\n' : '');
     let tekst = '';
     let klok = null;
     try {
       const r = await Promise.race([
         model.messages.create({ alleenLokaal: true, model: 'claude-sonnet-5', max_tokens: 700, system: stemOpdracht(agent, dossier),
-          messages: [{ role: 'user', content: 'Invoer van de zaak:\n' + invoer + '\n\nDe opzet om te herschrijven:\n' + opzet }] }),
+          messages: [{ role: 'user', content: vraag + 'De opzet om te herschrijven:\n' + opzet }] }),
         new Promise((_, nee) => { klok = setTimeout(() => nee(new Error('te laat')), wachtMs); })
       ]);
       tekst = ((r && r.content) || []).filter((c) => c && c.type === 'text').map((c) => c.text).join('').trim();
@@ -76,9 +84,11 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
     const eerst = new Set(toets(opzet, dossier, soort).map((t) => t.id));
     const nieuw = toets(tekst, dossier, soort).filter((t) => !eerst.has(t.id));
     if (nieuw.length) return blijf(opzet, 'De tekst van het model raakte een regel: ' + nieuw.map((t) => t.regel).join(' '));
-    const bekend = new Set(cijferGroepen(invoer));
+    const bekend = new Set(cijferGroepen(invoer + '\n' + (klant || '')));
     const verzonnen = cijferGroepen(tekst).filter((g) => !bekend.has(g));
     if (verzonnen.length) return blijf(opzet, 'De tekst van het model noemde getallen die u niet gaf: ' + [...new Set(verzonnen)].join(', ') + '.');
+    const weg = behoud ? [...new Set(cijferGroepen(opzet))].filter((g) => !cijferGroepen(tekst).includes(g)) : [];
+    if (weg.length) return blijf(opzet, 'De tekst van het model liet getallen uit de opzet weg: ' + weg.join(', ') + '.');
     return { concept: tekst, werkwijze: 'lokaal model' };
   }
 

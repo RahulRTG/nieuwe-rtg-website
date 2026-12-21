@@ -62,3 +62,12 @@ function toonStart(st) {
     (s.klaar ? 'gedaan' : 'nog te doen') + '</p><p class="ds-meta">' + esc(s.uitleg) + '</p>' +
     (s.id === st.volgende ? '<p><a class="ds-knop" href="#' + esc(s.naar) + '">Naar deze stap</a></p>' : '') + '</li>').join('');
 }
+
+/* Het lokale model bij de afdelingen (server/kern/marketing/proza.js): wat het herschreef en waarom de rest bleef. */
+function modelZin(m) {
+  if (!m || !(m.herschreven + m.opzet)) return '';
+  return ' Het lokale model herschreef er ' + m.herschreven + '; kijk namen en feiten na voordat u goedkeurt.' +
+    (m.opzet ? ' ' + m.opzet + ' hielden de opzet: ' + m.redenen.join(' ') : '');
+}
+const doorModel = (v) => (v.aangepast && v.aangepast.door === 'lokaal model'
+  ? '<p class="ds-meta">Herschreven door het lokale model, op de opzet van de afdeling. Kijk namen en feiten na.</p>' : '');

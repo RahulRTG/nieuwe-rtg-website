@@ -124,7 +124,19 @@ test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken m
        browserhandeling als uit het veld tabben, maar laat de uitkomst niet
        afhangen van welk volgend element onder CI op dat moment focus krijgt. */
     await kaart.locator('input[name="reizigers"]').blur();
-    await page.waitForFunction(() => document.querySelector('.rtg-conceptwerk').getAttribute('data-versie') === '2', null, { timeout: 10000 });
+    /* Deze stap zakte op 21 december 2026 een keer in de CI (versie bleef 1)
+       en liet zich hier niet naspelen: 12 van 12 runs onder belasting kwamen
+       met een enkele POST op versie 2. Zakt hij weer, dan zegt de melding wat
+       de kaart op dat moment was, zodat de oorzaak uit de CI zelf te lezen is. */
+    await page.waitForFunction(() => document.querySelector('.rtg-conceptwerk').getAttribute('data-versie') === '2', null, { timeout: 10000 })
+      .catch(async (e) => {
+        const stand = await page.evaluate(() => [...document.querySelectorAll('.rtg-conceptwerk')].map((k) => ({
+          versie: k.getAttribute('data-versie'), bezig: k.getAttribute('aria-busy'),
+          reizigers: k.querySelector('input[name="reizigers"]') && k.querySelector('input[name="reizigers"]').value,
+          rahul: k.querySelector('.rahul') && k.querySelector('.rahul').textContent,
+          fout: [...k.querySelectorAll('.fout')].map((f) => f.textContent).filter(Boolean) })));
+        throw new Error(e.message + ' -- kaarten: ' + JSON.stringify(stand));
+      });
     await kaart.locator('input[name="dagen"]').fill('5');
     await kaart.locator('input[name="dagen"]').blur();
     await page.waitForFunction(() => document.querySelector('.rtg-conceptwerk').getAttribute('data-versie') === '3', null, { timeout: 10000 });

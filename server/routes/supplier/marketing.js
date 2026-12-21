@@ -21,7 +21,9 @@ module.exports = (kern, deuren) => {
     delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu), projecten: (c) => kern.zaakKanalen.werkProjecten(c) },
     financeOchtend: { afsluiting: (c, nu) => kern.zaakKanalen.afsluiting(c, nu), uitgaven: (c, nu) => kern.zaakKanalen.uitgaven(c, nu) } });
 
-  const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
+  /* Met een lokaal model geeft een afdeling een belofte (kern/marketing/proza.js). */
+  const antwoord = (res, r) => (r && typeof r.then === 'function') ? r.then((x) => antwoord(res, x), () => res.status(500).json({ error: 'Er ging iets mis bij het schrijven.' }))
+    : (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
 
   app.post('/api/supplier/marketing/dossier', supplierAuth, (req, res) => {
@@ -90,7 +92,7 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.analyse.lees(req.supplier.code));
   });
 
-  /* De Finance-afdeling (kern/marketing/finance.js): voorstellen op de balie, niets uitgevoerd. */
+  /* Finance (kern/marketing/finance.js): voorstellen op de balie. */
   app.post('/api/supplier/marketing/finance/herinneringen', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.finance.herinneringen(req.supplier.code));
@@ -100,7 +102,7 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.finance.koppelen(req.supplier.code));
   });
 
-  /* De Invoice Writer: de opdracht van de manager wordt een factuurvoorstel op de balie; geboekt na goedkeuren. */
+  /* De Invoice Writer: een factuurvoorstel, geboekt na goedkeuren. */
   app.post('/api/supplier/marketing/finance/factuur', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.finance.factuurVoorstel(req.supplier.code, schoon((req.body || {}).opdracht, 400)));
@@ -114,7 +116,7 @@ module.exports = (kern, deuren) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.pipeline.belvoorbereiding(req.supplier.code, (req.body || {}).klant));
   });
-  /* De Delivery-afdeling (kern/marketing/delivery.js): voorstellen op de balie, niets verstuurd. */
+  /* Delivery (kern/marketing/delivery.js): voorstellen op de balie. */
   app.post('/api/supplier/marketing/delivery/kickoff', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.delivery.kickoffs(req.supplier.code));
@@ -123,7 +125,7 @@ module.exports = (kern, deuren) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.delivery.updates(req.supplier.code));
   });
-  /* De Support-afdeling (kern/marketing/support.js): antwoorden op de balie, niets verstuurd. */
+  /* Support (kern/marketing/support.js): antwoorden op de balie. */
   app.post('/api/supplier/marketing/support/antwoorden', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.support.antwoordVoorstellen(req.supplier.code));
@@ -152,6 +154,6 @@ module.exports = (kern, deuren) => {
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    marketing.agents.schrijf(req.supplier.code, req.body, wie(req)).then((r) => antwoord(res, r), () => res.status(500).json({ error: 'De agent kon niet schrijven.' }));
+    antwoord(res, marketing.agents.schrijf(req.supplier.code, req.body, wie(req)));
   });
 };

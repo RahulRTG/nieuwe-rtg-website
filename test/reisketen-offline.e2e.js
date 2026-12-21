@@ -37,7 +37,21 @@ test('offline akkoord, oude offerte op tweede apparaat en onbekende leverancieru
         const later = page.locator('.poort-waas:not([hidden]) [data-sluit]'); if (await later.isVisible()) await later.click();
         await page.locator('[data-ksec="reiscontracten"]').click();
       }
-      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      /* Op 21 december 2026 kreeg de zaakpagina in de CI twee keer geen actieve
+         service worker: eerst binnen 20 s, daarna ook niet binnen 60 s. Het is
+         dus geen traagheid, en lokaal liet het zich niet naspelen. Zakt deze
+         stap, dan zegt de melding hoe de registratie erbij stond en welke
+         shellbestanden niet in de cache kwamen. */
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller).catch(async (e) => {
+        const stand = await page.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration();
+          const keys = await caches.keys(), urls = [];
+          for (const k of keys) for (const q of await (await caches.open(k)).keys()) urls.push(new URL(q.url).pathname);
+          return { pad: location.pathname, registratie: r ? { scope: r.scope, installing: r.installing && r.installing.state,
+            waiting: r.waiting && r.waiting.state, active: r.active && r.active.state } : null, caches: keys, inCache: urls.length };
+        }).catch((x) => ({ fout: String(x) }));
+        throw new Error(e.message + ' -- service worker: ' + JSON.stringify(stand));
+      });
       return { ctx, page, fouten, host: page.locator(supplier ? '#zaakReisOpdrachten' : '#reisKeten') };
     }
     const a = await open(x.reiziger.token), b = await open(x.reiziger.token);

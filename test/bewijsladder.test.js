@@ -714,6 +714,30 @@ test('de triage leest wat de sonde in zijn job eerst schrijft, en is daarom kete
   assert.match(rijen[0].oordeel.reden, /regel 47/);
 });
 
+/* WELK PAD GEVOLGD IS, ZEGT DEZE BOOM (tegenkeuring D3 ronde 1). Een producent
+   telt alleen voor een pad dat git niet volgt: een gevolgd bestand is de
+   checkout. gevolgd() in scripts/lib/werkstroom.js draaide git met de omgeving
+   van de shell, en dan las hij met een GIT_INDEX_FILE of GIT_DIR van een ander
+   (een hook, een rebase, een worktree-script) een andere index, en kreeg een
+   rij hier een producent die hij in de checkout niet heeft. Nu draait hij git
+   met stempel.gitOmgeving(), zoals de stempel. */
+test('welk pad gevolgd is, zegt de index van deze boom en niet GIT_INDEX_FILE of GIT_DIR uit de shell', t => {
+  const map = require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'rtg-gevolgd-'));
+  t.after(() => require('node:fs').rmSync(map, { recursive: true, force: true }));
+  const prog = "const W = require('./scripts/lib/werkstroom'); console.log(JSON.stringify(W.poorten().map(g => " +
+    "[g.werkstroom, g.regel, g.opdracht, (g.producenten || []).map(p => p.pad)])))";
+  const draai = env => {
+    const r = require('node:child_process').spawnSync(process.execPath, ['-e', prog], { cwd: require('node:path').join(__dirname, '..'),
+      env: Object.assign({}, process.env, env), encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const echt = draai({});
+  assert.ok(echt.some(g => g[3].length), 'de opzet: er zijn rijen met een producent');
+  assert.deepEqual(draai({ GIT_INDEX_FILE: require('node:path').join(map, 'lege-index') }), echt);
+  assert.deepEqual(draai({ GIT_DIR: require('node:path').join(map, 'geen-git') }), echt);
+});
+
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven
    nul staat, zijn lokaal en keten twee kwaliteitswerelden -- en dat hoort
    zichtbaar te zijn in plaats van weggerekend. */

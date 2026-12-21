@@ -999,14 +999,16 @@ function shellUitvoerVan(opdracht) {
    niet: ci.yml leest journalen/scherm/.schermjournaal met dekking.js en daarna
    met attributie.js, dat komt uit een artefact, en twee lezers maken geen
    producent. Of een pad gevolgd is, zegt de index van git en niet wat hier
-   toevallig op schijf staat: een oude sonde.json van gisteren is geen checkout. */
+   toevallig op schijf staat: een oude sonde.json van gisteren is geen checkout.
+   En de index van DEZE boom: git draait met stempel.gitOmgeving(), zonder de
+   GIT_DIR of GIT_INDEX_FILE van de shell (tegenkeuring D3 ronde 1). */
 let gevolgdGemeten = null;
 function gevolgd() {
   if (gevolgdGemeten) return gevolgdGemeten;
   let lijst = '';
   try {
     lijst = require('child_process').execFileSync('git', ['ls-files', '-z'], { cwd: WORTEL, encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: Object.assign({}, process.env, require('./stempel').GIT_VAST) });
+      maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: require('./stempel').gitOmgeving() });
   } catch (e) { /* geen git: dan is niets gevolgd, en telt elk pad (fail-closed) */ }
   return (gevolgdGemeten = new Set(lijst.split('\0').filter(Boolean)));
 }

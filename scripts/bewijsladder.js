@@ -57,6 +57,7 @@ const fs = require('fs');
 const path = require('path');
 const W = require('./lib/werkstroom');
 const W_RS = require('./lib/runnersluiting');
+const KK = require('./lib/ketenklasse');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, 'BEWIJSLADDER.json');
@@ -764,6 +765,22 @@ function meet(opties) {
       mechanismen: mechanismen.map((m) => Object.assign({}, m, { graad: graadVan(m) })) };
   });
 
+  /* WAT VAN NATURE ALLEEN IN DE KETEN KAN (eigenaarsbesluit D3, 21 december
+     2026, scripts/lib/ketenklasse.js). Een mechanisme dat hier niet draait,
+     krijgt `ketenEigen` als zijn rijen een klasse uit de gesloten verzameling
+     bewijzen; anders is het lokaliseerbaar en telt het in alleenKeten. De stand
+     en de graad lezen dat veld niet: een keten-eigen mechanisme draait hier niet,
+     en dat blijft het voor zijn sport. Per doel een keer: een doel kan op meer
+     sporten staan, en zijn rijen zijn dezelfde. */
+  const nietHier = new Map(sporten.flatMap(s => s.mechanismen).filter(m => !m.lokaal).map(m => [m.doel, m]));
+  const klassen = KK.deel([...nietHier.values()].map(m => ({ doel: m.doel, slotsuite: andereVorm.has(m.doel),
+    rijen: rijen.filter(x => x.doel === m.doel).concat((rijen.weggevallen || []).filter(x => x.doel === m.doel)) })),
+  { werkstromen, profiel: aanwezig });
+  for (const s of sporten) for (const m of s.mechanismen) {
+    const k = !m.lokaal && klassen.get(m.doel);
+    if (k && k.klasse) m.ketenEigen = k;
+  }
+
   const zonderTrede = [...keten.values()].filter(r => !gebruikt.has(r.doel))
     .map(r => ({ doel: r.doel, keten: [...r.keten].sort(), lokaal: !!r.lokaal }))
     .sort((a, b) => a.doel.localeCompare(b.doel));
@@ -788,9 +805,15 @@ function meet(opties) {
        betrapte deze meter er meteen op. */
     grens: 'De SPORTEN zijn verklaard en niet gemeten: dat een soort bewijs hier ontbreekt, ' +
       'zegt deze meter niet. Van de mechanismen erop meet hij dat ze DRAAIEN en waar -- niet ' +
-      'of het bewijs dat ze leveren goed is, en niet of het genoeg is. `alleenKeten` telt en ' +
-      'oordeelt niet: waarom een mechanisme hier niet draait (een artefact uit een andere job, een geheim, een waarde van de runner, ' +
-      'een ander platform), staat per rij in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle) en niet hier. Een mechanisme dat de ' +
+      'of het bewijs dat ze leveren goed is, en niet of het genoeg is. Wat hier niet draait, telt in twee getallen met een som ' +
+      '(eigenaarsbesluit D3): `ketenEigen` telt de mechanismen die van nature alleen in de keten kunnen, en elk draagt in `ketenEigen` een ' +
+      'klasse uit een gesloten verzameling met per rij het bewijs (scripts/lib/ketenklasse.js: een geheim dat de rij gebruikt, een invoer die ' +
+      'een andere run noemt, een platform buiten het profiel zolang D8 niet besloten is, een bestand dat alleen zo\'n mechanisme maakt, en op een ' +
+      'kleine restlijst met de code die het bewijs draagt de live productie en de duur van de GitHub-runners); `alleenKeten` telt de rest, ' +
+      'wat hier kan draaien maar het nog niet doet. Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
+      'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
+      'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
+      'bewijs goed is. Waarom een rij hier niet draait, staat in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle). Een mechanisme dat de ' +
       'Slotsuite draait, maar waarvan geen rij van de keten hier draait, telt ook als keten: die rijen staan erbij in `andereVorm`. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele ' +
@@ -826,9 +849,16 @@ function meet(opties) {
       graadGemeten: sporten.filter(s => s.graad === 'gemeten').length,
       graadVermoed: sporten.filter(s => s.graad === 'vermoed').length,
       graadOnbekend: sporten.filter(s => s.graad === 'onbekend').length,
-      // Eén doel kan meer sporten dienen. Bewaar ook alle ruwe vermeldingen.
-      alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
-      vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
+      /* Eén doel kan meer sporten dienen. Bewaar ook alle ruwe vermeldingen.
+         SINDS BESLUIT D3 (21 december 2026) telt alleenKeten alleen wat hier KAN
+         draaien maar het nog niet doet (lokaliseerbaar, doel 0); ketenEigen telt
+         wat van nature alleen in de keten kan, met een klasse die zijn rijen
+         bewijzen. alleenKetenTotaal is hun som, en dat is wat alleenKeten tot
+         dan telde: zo leest de splitsing nooit als een daling. */
+      alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).map(m => m.doel))).size,
+      ketenEigen: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).map(m => m.doel))).size,
+      alleenKetenTotaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
+      vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).length, 0),
       zonderTrede: zonderTrede.length,
       /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
          bij het mechanisme). Zelf geen norm: een zichtbaar getal, zodat de
@@ -939,8 +969,9 @@ if (require.main === module) {
     }
     if (process.exitCode) return;
     console.log('De bewijsladder klopt met de keten en met ' + naam + ': ' + uitslag.telling.mechanismen + ' mechanismen op ' +
-      uitslag.telling.sporten + ' sporten, ' + uitslag.zonderTrede.length + ' zonder sport, ' + uitslag.telling.alleenKeten +
-      ' alleen in de keten, op het profiel ' + uitslag.profiel.aanwezig.join(', ') + ' (ongewijzigd).');
+      uitslag.telling.sporten + ' sporten, ' + uitslag.zonderTrede.length + ' zonder sport, ' + uitslag.telling.alleenKetenTotaal +
+      ' alleen in de keten (' + uitslag.telling.alleenKeten + ' lokaliseerbaar, ' + uitslag.telling.ketenEigen + ' keten-eigen), op het profiel ' +
+      uitslag.profiel.aanwezig.join(', ') + ' (ongewijzigd).');
     return;
   }
 
@@ -962,7 +993,7 @@ if (require.main === module) {
         K.dim + (m.lokaal && m.keten.length ? ((m.lokaalNiet || []).length ? 'beide, lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)'
           : (m.herleiding || []).length ? (m.alleenHerleid ? 'beide, lokaal alleen in de ' : 'beide, lokaal ook in de ') +
             [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm' : 'beide')
-          : m.keten.length ? 'ALLEEN DE KETEN' : 'alleen lokaal') +
+          : m.keten.length ? (m.ketenEigen ? 'alleen de keten, keten-eigen (' + m.ketenEigen.klasse + ')' : 'ALLEEN DE KETEN') : 'alleen lokaal') +
         (m.register ? '  -> ' + m.register + (m.stempel === true ? ' (gestempeld' +
           ((m.verouderdTegen || []).length ? ', maar ouder dan ' + m.verouderdTegen.join(', ') : '') + ')'
           : m.stempel === false ? ' (zonder stempel)' : ' (STAAT HIER NIET)') : '  -> geen register') + K.uit);
@@ -975,7 +1006,8 @@ if (require.main === module) {
   }
   const t = uitslag.telling;
   console.log('  ' + t.staat + ' staat, ' + t.stap + ' een stap weg, ' + t.jaren + ' bestaat niet; ' +
-    t.alleenKeten + ' mechanisme(n) draaien alleen in de keten, ' + t.deelsLokaal + ' lokaal maar niet volledig (' +
+    t.alleenKetenTotaal + ' mechanisme(n) draaien alleen in de keten (' + t.alleenKeten + ' lokaliseerbaar, ' + t.ketenEigen +
+    ' keten-eigen), ' + t.deelsLokaal + ' lokaal maar niet volledig (' +
     t.deelsLokaalRijen + ' stap(pen) alleen in de keten), ' +
     t.herleid + ' lokaal alleen in een herleide vorm, ' + t.zonderTrede + ' zonder sport.');
   console.log('  ' + K.dim + 'Er staat met opzet geen samengesteld oordeel onder deze tabel (KEURING.md par. 5).' + K.uit + '\n');

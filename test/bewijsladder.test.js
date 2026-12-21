@@ -719,10 +719,121 @@ test('de triage leest wat de sonde in zijn job eerst schrijft, en is daarom kete
    zichtbaar te zijn in plaats van weggerekend. */
 test('wat alleen in de keten draait, wordt geteld en niet verzwegen', () => {
   const uit = meet();
-  const alleenKeten = uit.sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel));
+  const nietHier = uit.sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal));
+  const alleenKeten = nietHier.filter(m => !m.ketenEigen).map(m => m.doel);
+  const eigen = nietHier.filter(m => m.ketenEigen).map(m => m.doel);
   assert.equal(uit.telling.vermeldingenAlleenKeten, alleenKeten.length);
   assert.equal(uit.telling.alleenKeten, new Set(alleenKeten).size);
-  for (const doel of alleenKeten) assert.ok(doel, 'een mechanisme zonder naam telt niet mee');
+  assert.equal(uit.telling.ketenEigen, new Set(eigen).size);
+  for (const doel of nietHier.map(m => m.doel)) assert.ok(doel, 'een mechanisme zonder naam telt niet mee');
+  /* DE SOM (eigenaarsbesluit D3). alleenKetenTotaal is wat alleenKeten voor de
+     splitsing telde, en de splitsing schuift alleen tussen de twee: een doel
+     staat op elke sport in hetzelfde getal. */
+  assert.equal(uit.telling.alleenKetenTotaal, new Set(nietHier.map(m => m.doel)).size);
+  assert.equal(uit.telling.alleenKetenTotaal, uit.telling.alleenKeten + uit.telling.ketenEigen, 'de som klopt niet');
+  assert.deepEqual(alleenKeten.filter(d => eigen.includes(d)), [], 'een doel is op de ene sport keten-eigen en op de andere niet');
+  assert.ok(uit.telling.ketenEigen > 0 && uit.telling.alleenKeten > 0, 'de splitsing deelt niets');
+});
+
+/* DE SPLITSING VERANDERT GEEN SPORT (eigenaarsbesluit D3). Een keten-eigen
+   mechanisme draait hier niet, en dat blijft het voor de stand en de graad van
+   zijn sport. Dezelfde meting zonder splitsing (de deling geeft niets terug)
+   heeft per sport dezelfde stand, graad en mechanismen, en telt in alleenKeten
+   wat de splitsing in alleenKetenTotaal telt. */
+const KK = require('../scripts/lib/ketenklasse');
+test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen als zonder', t => {
+  const met = meet();
+  const echt = KK.deel;
+  t.mock.method(KK, 'deel', () => new Map());
+  const zonder = meet();
+  t.mock.restoreAll();
+  assert.equal(KK.deel, echt);
+  const kaal = u => u.sporten.map(s => Object.assign({}, s, { mechanismen: s.mechanismen.map(m => { const { ketenEigen, ...rest } = m; return rest; }) }));
+  assert.deepEqual(kaal(met), kaal(zonder));
+  for (const s of met.sporten) {
+    assert.deepEqual(standVan(s.mechanismen), { stand: s.stand, waarom: s.waarom }, s.id);
+    for (const m of s.mechanismen.filter(x => x.ketenEigen)) {
+      assert.equal(m.lokaal, false, m.doel + ' is keten-eigen en draait hier');
+      assert.equal(L.graadVan(m), m.graad, m.doel);
+    }
+  }
+  assert.equal(zonder.telling.ketenEigen, 0);
+  assert.equal(zonder.telling.alleenKeten, met.telling.alleenKetenTotaal);
+  const { alleenKeten, ketenEigen, vermeldingenAlleenKeten, ...rest } = met.telling;
+  const { alleenKeten: a, ketenEigen: k, vermeldingenAlleenKeten: v, ...restZonder } = zonder.telling;
+  assert.deepEqual(rest, restZonder, 'de splitsing raakt een ander getal');
+});
+
+/* ELK KETEN-EIGEN DOEL BEWIJST ZIJN KLASSE, hier los nagerekend uit het plan
+   en de werkstromen, en niet met de regels van scripts/lib/ketenklasse.js. */
+test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', t => {
+  const echt = ci.plan;
+  let rijen = null;
+  t.mock.method(ci, 'plan', function (o) { rijen = echt.call(this, o); return rijen; });
+  const uit = meet();
+  const eigen = new Map(uit.sporten.flatMap(s => s.mechanismen).filter(m => m.ketenEigen).map(m => [m.doel, m]));
+  assert.ok(eigen.size > 0);
+  const werkstromen = WH.werkstromen();
+  const runsOn = g => werkstromen.find(w => w.bestand === g.werkstroom).doc.jobs[g.job]['runs-on'];
+  const expr = g => [g.opdracht].concat(Object.values(g.env || {})).join(' ');
+  for (const [doel, m] of eigen) {
+    assert.ok(Object.keys(KK.KLASSEN).includes(m.ketenEigen.klasse), doel + ' draagt een klasse buiten de verzameling');
+    const van = rijen.filter(r => r.doel === doel).concat((rijen.weggevallen || []).filter(r => r.doel === doel));
+    assert.ok(van.length, doel + ' heeft geen rij in de keten');
+    assert.deepEqual(van.filter(r => ['draait', 'gedekt', 'dubbel'].includes(r.stand)).map(r => r.gat.regel), [], doel + ' draait hier');
+    assert.deepEqual(new Set(m.ketenEigen.rijen.map(x => x.rij + ' ' + x.opdracht)), new Set(van.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.gat.opdracht)), doel);
+    assert.ok(m.ketenEigen.rijen.every(x => typeof x.bewijs === 'string' && x.bewijs.length > 20), doel + ' heeft een rij zonder bewijs');
+    for (const r of van) {
+      const g = r.gat, waar = doel + ' ' + g.werkstroom + ':' + g.regel;
+      if (m.ketenEigen.klasse === 'geheim') assert.equal(g.geheim, true, waar);
+      else if (m.ketenEigen.klasse === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
+      else if (m.ketenEigen.klasse === 'platform') assert.match(runsOn(g), /^(?:macos|windows)-/, waar);
+      else if (m.ketenEigen.klasse === 'producent-keten')
+        assert.ok((g.producenten || []).some(p => rijen.some(x => x.gat.werkstroom === g.werkstroom && x.gat.job === g.job && x.gat.regel === p.regel && eigen.has(x.doel))), waar);
+      else assert.equal((KK.RESTLIJST[doel] || {}).klasse, m.ketenEigen.klasse, waar + ' staat niet op de restlijst');
+    }
+  }
+});
+
+/* DE RESTLIJST LEEFT: elk doel erop staat op de ladder, draait hier niet, en
+   is keten-eigen met de klasse van zijn regel. Een regel voor een doel dat hier
+   ging draaien, dat zijn bewijs in de code verloor of uit de keten verdween,
+   is dood en laat deze toets zakken. */
+test('de restlijst is levend: elk doel erop is keten-eigen met zijn klasse, en zijn code draagt het bewijs', () => {
+  const uit = meet();
+  const mechanismen = uit.sporten.flatMap(s => s.mechanismen);
+  for (const [doel, regel] of Object.entries(KK.RESTLIJST)) {
+    const m = mechanismen.find(x => x.doel === doel);
+    assert.ok(m, doel + ' staat niet meer op de ladder');
+    assert.equal(m.lokaal, false, doel + ' draait hier');
+    assert.equal((m.ketenEigen || {}).klasse, regel.klasse, doel + ': ' + JSON.stringify(m.ketenEigen));
+    assert.equal(m.ketenEigen.waarom, regel.waarom);
+    assert.equal(KK.bronOntbreekt(regel, require('node:path').join(__dirname, '..')), null, doel);
+  }
+});
+
+/* EEN LOKALE VORM HAALT EEN DOEL UIT KETEN-EIGEN. Draait de Slotsuite de sonde
+   hier, in een andere vorm dan de keten, dan is hij lokaliseerbaar en telt hij
+   in alleenKeten; draait een laag hem in de vorm van zijn rij (het merk), dan
+   draait hij hier en telt hij in geen van beide. De som volgt. */
+test('een keten-eigen doel dat hier een vorm krijgt, is niet meer keten-eigen', () => {
+  const echt = require('../scripts/slotsuite.js').LAGEN;
+  const uit = meet();
+  const met = stap => meet({ lagen: echt.concat([{ id: 'proef', naam: 'PROEF', hard: false, stappen: [stap] }]) });
+  const sonde = u => u.sporten.flatMap(s => s.mechanismen).find(m => m.doel === 'scripts/sonde.js');
+  assert.equal(sonde(uit).ketenEigen.klasse, 'productie');
+  const anders = met(['sonde hier', [process.execPath, ['scripts/sonde.js', 'http://127.0.0.1:3000']]]);
+  assert.equal(sonde(anders).lokaal, false);
+  assert.equal(sonde(anders).ketenEigen, undefined);
+  assert.equal(anders.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(anders.telling.ketenEigen, uit.telling.ketenEigen - 1);
+  assert.equal(anders.telling.alleenKetenTotaal, uit.telling.alleenKetenTotaal);
+  const zelfde = met(['sonde in zijn vorm', [process.execPath, ['scripts/sonde.js', '"$RTG_LIVE_URL"']],
+    { keten: { werkstroom: 'live-monitor.yml', regel: 47, doel: 'scripts/sonde.js' } }]);
+  assert.equal(sonde(zelfde).lokaal, true);
+  assert.equal(sonde(zelfde).ketenEigen, undefined);
+  assert.equal(zelfde.telling.alleenKeten, uit.telling.alleenKeten);
+  assert.equal(zelfde.telling.ketenEigen, uit.telling.ketenEigen - 1);
 });
 
 /* DE GRENS TELT NIETS MET DE HAND. Hier stond "zeven van die mechanismen lezen
@@ -1033,9 +1144,26 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'test/mobile-content.e2e.js',
     'test/native-artifact.test.js',
   ]);
+  /* De splitsing van D3: welke van hen keten-eigen zijn, en met welke klasse.
+     De rest is lokaliseerbaar en telt in alleenKeten. */
+  assert.deepEqual(Object.fromEntries(m.sporten.flatMap(s => s.mechanismen).filter(x => x.ketenEigen).map(x => [x.doel, x.ketenEigen.klasse]).sort()), {
+    'scripts/evidence-base.js': 'geheim',
+    'scripts/gewichtdrift.js': 'runner',
+    'scripts/gewichtvoorstel.js': 'geheim',
+    'scripts/native-rehearsal.js': 'platform',
+    'scripts/native-release.js': 'platform',
+    'scripts/outputcollect.js': 'vorige-run',
+    'scripts/publieke-tls-proef.js': 'productie',
+    'scripts/release-workflow-bewijs.js': 'geheim',
+    'scripts/sonde.js': 'productie',
+    'scripts/takken.js': 'geheim',
+    'scripts/toetsduur.js': 'runner',
+    'scripts/triage.js': 'producent-keten',
+    'test/native-artifact.test.js': 'platform'
+  });
   const t = m.telling;
-  assert.deepEqual([t.mechanismen, t.alleenKeten, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 31, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
+    [92, 18, 13, 31, 19, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

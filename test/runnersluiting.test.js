@@ -320,6 +320,39 @@ test('coturn.js: CI beslist alleen als turnserver ontbreekt', (t) => {
   assert.deepEqual(laad(false, false), { h: false, skip: true }, 'en slaat het hier over');
 });
 
+/* EEN KIND MET EEN EIGEN OMGEVING (tegenkeuring D3 ronde 2). De toets hierboven
+   start test/lib/coturn.js met een env-object van letterlijke waarden: de CI van
+   de runner bereikt dat kind niet. Toch volgde de sluiting het, en dan heette de
+   rij van pr-ready in ci.yml (via registerklopt en deze toets) een andere
+   handeling, in een job zonder coturn. Dat klopte niet. Nu staat zo'n start in
+   EIGEN_OMGEVING, met het stuk code dat het laat zien; in elke andere vorm volgt
+   de sluiting het kind weer. */
+test('een kind met een eigen omgeving volgt de sluiting niet, alleen in de vorm van EIGEN_OMGEVING', (t) => {
+  assert.ok(Object.isFrozen(RS.EIGEN_OMGEVING));
+  const regels = Object.entries(RS.EIGEN_OMGEVING);
+  assert.ok(regels.length <= 1, 'de lijst groeit: een nieuwe regel is een besluit, geen gemak');
+  for (const [starter, r] of regels) {
+    assert.ok(Object.isFrozen(r) && r.kind && r.waarom.length > 40, starter);
+    assert.ok(/\benv\b/.test(r.tekst) && !r.tekst.includes('process.env') && r.tekst.includes(r.kind), starter + ': het stuk bouwt de omgeving zelf en start het kind');
+    assert.equal(fs.readFileSync(path.join(WORTEL, starter), 'utf8').split(r.tekst).length, 2, starter + ' bevat het stuk precies een keer');
+  }
+  /* Op de echte boom: deze toets laadt coturn.js niet, en de rij van pr-ready beslist niets over coturn. */
+  assert.equal(RS.sluiting(WORTEL, ['test/runnersluiting.test.js']).has('test/lib/coturn.js'), false);
+  const pr = W.poorten().find(g => g.werkstroom === 'ci.yml' && g.doel === 'scripts/pr-ready.js');
+  assert.deepEqual(pr.runnerBeslist, [], JSON.stringify(pr.runnerBeslist));
+  /* Een kopie: zoals het stuk staat, volgt de sluiting het kind niet. Met een
+     waarde van de runner erin, met een tweede start zonder eigen omgeving (voor
+     of na het stuk), of met het stuk alleen in commentaar wel. */
+  const [starter, r] = regels[0];
+  const volgt = tekst => RS.sluiting(boom(t, { [starter]: tekst, [r.kind]: 'if (process.env.CI) module.exports = 1;\n' }), [starter]).has(r.kind);
+  const binnen = tekst => 'function laad(ci, metTurn) {\n' + tekst + '\n}\n';
+  assert.equal(volgt(binnen(r.tekst)), false, 'het stuk zoals het staat');
+  assert.equal(volgt(binnen(r.tekst.replace("if (ci) env.CI = 'true';", 'env.CI = process.env.CI;'))), true, 'een waarde van de runner');
+  assert.equal(volgt(binnen(r.tekst) + "spawnSync(process.execPath, ['" + r.kind + "']);\n"), true, 'een tweede start erna');
+  assert.equal(volgt("spawnSync(process.execPath, ['" + r.kind + "']);\n" + binnen(r.tekst)), true, 'een tweede start ervoor');
+  assert.equal(volgt('/*\n' + r.tekst + '\n*/\n'), true, 'alleen in commentaar');
+});
+
 test('meetbron.js: GITHUB_ACTIONS is alleen het etiket', () => {
   const bron = (gh) => {
     const env = { PATH: process.env.PATH };

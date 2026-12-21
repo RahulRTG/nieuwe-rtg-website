@@ -823,6 +823,7 @@ function meet(opties) {
       'zijn job voor die rij geen pakketten installeert of geen node met setup-node zet (soort `jobinrichting`), en elke rij die hier draait terwijl ' +
       'wat hij laadt CI, GITHUB_* of RUNNER_* leest, een waarde die hier niet bestaat (soort `runnersluiting`, scripts/lib/runnersluiting.js). ' +
       'Wat hij laadt, is zijn require-sluiting, elk bestand dat een bestand daarin letterlijk als kind start (spawn, exec, execFile of fork), ' +
+      'behalve een kind met een eigen omgeving dat met zijn code in EIGEN_OMGEVING staat, ' +
       'en wat een loper (LOPERS) of starter (KINDEREN) daarin als kind start; een kind dat een ander script via een variabele start, ' +
       'volgt deze meter niet. ' +
       'Beslist zo\'n lezing aantoonbaar over de uitslag (een programma dat de job niet neerzet), dan is de rij hier een andere handeling en telt hij niet. ' +

@@ -51,9 +51,9 @@
    en een lezing van de runner in zo'n kind telde dan stil als lokaal. Nu volgt
    de sluiting elk bestand dat zo'n argument letterlijk noemt (gestart
    hieronder), in elk bestand van de sluiting, ook een toets. Dat faalt dicht:
-   een kind dat de toets met een eigen omgeving start (test/runnersluiting.test.js
-   start test/lib/coturn.js met CI=true), telt mee alsof het de omgeving van de
-   runner krijgt.
+   een kind dat met een eigen omgeving start, telt mee alsof het de omgeving
+   van de runner krijgt, tenzij zijn starter in EIGEN_OMGEVING staat, met de
+   code die het laat zien (tegenkeuring D3 ronde 2).
 
    WAT DIT NIET DOET. Een kind dat via een variabele start (een lijst stappen,
    een omhulsel als draai(cmd)), volgt de sluiting alleen als zijn starter in
@@ -164,13 +164,43 @@ function infoVan(wortel, pad) {
    Een tekst die geen bestand is, volgt niets; een woord dat op een starter
    lijkt (`re.exec(`), maakt de sluiting hooguit groter. */
 const STARTER = /\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/g;
+/* EEN KIND MET EEN EIGEN OMGEVING (tegenkeuring D3 ronde 2). Start een starter
+   een kind met een env-object van letterlijke waarden, dan krijgt het kind de
+   waarden van de runner niet, en beslist een lezing daarin niets over de rij.
+   De toets van deze sluiting start de coturn-helper zo, met alleen PATH, HOME
+   en een CI die de toets kiest; daardoor heette de rij van pr-ready in ci.yml
+   een andere handeling, en dat was hij niet. Of een env-object geen waarde van
+   de runner doorgeeft, is niet in het algemeen uit code af te leiden. Dus staat
+   het per starter hier, met het aaneengesloten stuk code (zonder commentaar)
+   dat de omgeving opbouwt en het kind daarmee start. Alleen een start BINNEN
+   dat stuk volgt de sluiting niet. Staat het stuk er niet meer precies zo, of
+   start het bestand het kind ook elders, dan volgt hij het wel (dicht falen);
+   de toets van deze sluiting speelt dat na. De paden staan hieronder zonder
+   hun .js en het haakje na spawnSync als \x28: gestart() leest ook deze bron,
+   na elk woord dat op een starter lijkt, en zou een letterlijk pad of een start
+   hier als kind volgen, in elke sluiting met dit bestand erin. */
+const JS = '.js';
+const EIGEN_OMGEVING = Object.freeze({
+  ['test/runnersluiting.test' + JS]: Object.freeze({ kind: 'test/lib/coturn' + JS,
+    waarom: 'de toets start coturn.js met alleen PATH, HOME en, als hij dat kiest, CI=true: de CI van de runner bereikt het kind niet',
+    tekst: "    const env = { PATH: (metTurn ? path.join(nep, 'bin') + path.delimiter : '') + '/usr/bin:/bin', HOME: nep };\n    if (ci) env.CI = 'true';\n    const r = spawnSync\x28process.execPath, ['-e',\n      \"try { const c = require('./test/lib/coturn" + JS + "'); console.log(JSON.stringify({ h: c.HEEFT_COTURN, skip: !!c.opts.skip })); }\" +\n      \" catch (e) { console.log(JSON.stringify({ gooit: e.message })); }\"], { cwd: WORTEL, env, encoding: 'utf8' });" })
+});
+function eigenOmgeving(van, bron) {
+  const r = EIGEN_OMGEVING[van];
+  if (!r) return null;
+  const waar = bron.indexOf(r.tekst);
+  if (waar < 0 || !require('./bron').zonderCommentaar(bron).includes(r.tekst)) return null;
+  return { kind: r.kind, van: waar, tot: waar + r.tekst.length };
+}
 const KINDPAD = /(?:^|[\s'"=}/])(?:\.\/)*((?:scripts|server|test)\/[^\s'"`$]+?\.c?js)(?![\w/.-])/g;
 function bestaat(wortel, p) {
   try { return fs.statSync(path.join(wortel, p)).isFile(); } catch (e) { return false; }
 }
 function gestart(wortel, van, bron) {
   const uit = new Set();
+  const eigen = eigenOmgeving(van, bron);
   for (const m of bron.matchAll(STARTER)) {
+    const binnen = eigen && m.index >= eigen.van && m.index < eigen.tot;
     const teksten = [];
     let diep = 1, q = null, begin = 0;
     for (let i = m.index + m[0].length, tot = Math.min(bron.length, i + 4000); i < tot && diep > 0; i++) {
@@ -184,7 +214,7 @@ function gestart(wortel, van, bron) {
         kand.push(path.posix.join(path.posix.dirname(van), t));
         if (k > 0 && /^[\w.-]+(?:\/[\w.-]+)*$/.test(teksten[k - 1])) kand.push(path.posix.join(teksten[k - 1], t));
       }
-      for (const p of kand) if (!p.startsWith('../') && p !== van && bestaat(wortel, p)) uit.add(p);
+      for (const p of kand) if (!p.startsWith('../') && p !== van && !(binnen && p === eigen.kind) && bestaat(wortel, p)) uit.add(p);
     });
   }
   return [...uit].sort();
@@ -425,4 +455,4 @@ function tekst(lezingen) {
   return [...per].map(([b, namen]) => b + ' (' + namen.join(', ') + ')').join(', ');
 }
 
-module.exports = { code, sluiting, metKinderen, geladenDoor, beginVan, vanGat, aptPakketten, tekst, LOPERS, KINDEREN, UITZONDERING };
+module.exports = { code, sluiting, metKinderen, geladenDoor, beginVan, vanGat, aptPakketten, tekst, LOPERS, KINDEREN, UITZONDERING, EIGEN_OMGEVING };

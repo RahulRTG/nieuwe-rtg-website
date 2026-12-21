@@ -787,7 +787,7 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
       const g = r.gat, waar = doel + ' ' + g.werkstroom + ':' + g.regel;
       if (m.ketenEigen.klasse === 'geheim') assert.equal(g.geheim, true, waar);
       else if (m.ketenEigen.klasse === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
-      else if (m.ketenEigen.klasse === 'platform') assert.match(runsOn(g), /^(?:macos|windows)-/, waar);
+      else if (m.ketenEigen.klasse === 'platform') assert.match(runsOn(g), /^macos-/, waar);
       else if (m.ketenEigen.klasse === 'producent-keten')
         assert.ok((g.producenten || []).some(p => rijen.some(x => x.gat.werkstroom === g.werkstroom && x.gat.job === g.job && x.gat.regel === p.regel && eigen.has(x.doel))), waar);
       else assert.equal((KK.RESTLIJST[doel] || {}).klasse, m.ketenEigen.klasse, waar + ' staat niet op de restlijst');

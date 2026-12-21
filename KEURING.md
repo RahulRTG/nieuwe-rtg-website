@@ -561,14 +561,14 @@ en het nog niet doet (doel nul, ratel `bewijsAlleenKeten`), en
 `telling.alleenKetenTotaal` en is het oude getal, zodat de splitsing nooit als
 daling leest. Keten-eigen is een mechanisme alleen als ELKE ketenrij een klasse
 uit een gesloten verzameling bewijst (`scripts/lib/ketenklasse.js`): een geheim
-dat de rij ook leest, een invoer die een andere run noemt, een runner buiten
-Linux die het profiel niet heeft, of een bestand dat alleen zo'n mechanisme
-maakt. De live productie en de duur van de GitHub-runners staan op een kleine
-restlijst, met per doel een controle die zakt als het bewijs uit de code
-verdwijnt. Eén lokaliseerbare rij (een artefact uit dezelfde run, een
-voorziening, een checkout, een andere vorm in de Slotsuite) houdt het
-mechanisme in `alleenKeten`, en een onbeslist besluit telt als lokaliseerbaar.
-De stand en de graad van de sporten veranderen er niet door: een keten-eigen
+dat de rij ook leest, een invoer die een andere run noemt, een macOS-runner
+zolang het profiel die niet heeft (D8; een ander platform noemde de eigenaar
+niet), of een bestand dat alleen zo'n mechanisme maakt. De live productie en
+de duur van de GitHub-runners staan op een kleine restlijst, met per doel een
+controle die zakt als het bewijs uit de code verdwijnt. Eén lokaliseerbare
+rij (een artefact uit dezelfde run, een voorziening, een checkout, een andere
+vorm in de Slotsuite) houdt het mechanisme in `alleenKeten`, en een onbeslist
+besluit telt als lokaliseerbaar. De stand en de graad van de sporten veranderen er niet door: een keten-eigen
 mechanisme draait hier evenmin.
 
 **Zes registers dragen geen stempel, en drie staan hier niet eens.** Een bewijs

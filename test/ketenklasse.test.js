@@ -96,12 +96,17 @@ test('een invoer die een andere run noemt, en geen andere invoer', () => {
   assert.deepEqual(met('candidate'), { klasse: null, waarom: 'w.yml:9 bewijst geen klasse (ketenwaarde): lokaliseerbaar' });
 });
 
-test('een platform alleen met een letterlijke macos- of windows-runner, en zolang het profiel hem niet kent', () => {
+/* PLATFORM IS macOS, EN NIETS ANDERS (tegenkeuring D3 ronde 1). D8 ging alleen
+   over macOS; windows-* stond er ook in, en dat had de eigenaar niet genoemd.
+   De verzameling blijft gesloten bij wat hij noemde: een windows-runner is tot
+   een besluit lokaliseerbaar (dicht falen). */
+test('een platform alleen met een letterlijke macos-runner, en zolang het profiel hem niet kent', () => {
   const doel = 'scripts/native-release.js';
   const op = (runsOn, opties) => deelIn({ 'w.yml': kop.concat(job('mac', runsOn, stap('node ' + doel + ' build .release/native'))) }, opties).get(doel);
   assert.equal(op('macos-15').klasse, 'platform');
   assert.match(op('macos-15').rijen[0].bewijs, /draait op runs-on macos-15, en het profiel kent geen platform:macos$/);
-  assert.equal(op('windows-2025').klasse, 'platform');
+  assert.equal(op('windows-2025').klasse, null);
+  assert.equal(op('windows-latest').klasse, null);
   /* D8: kent het profiel macOS, dan kan het hier. */
   assert.equal(op('macos-15', { profiel: ['platform:macos'] }).klasse, null);
   /* Een expressie of een eigen runner zegt niet welk platform het is. */

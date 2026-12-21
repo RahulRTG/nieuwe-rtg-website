@@ -53,7 +53,7 @@ const WORTEL = path.join(__dirname, '..', '..');
 const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token, en gebruikt het: in de opdracht, of de code die de rij laadt leest de naam waarin het staat',
   'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of inputs.previous_*), in de opdracht of in de code die hij laadt',
-  platform: 'elke rij draait in een job op macos-* of windows-*, een platform dat niet in het profiel staat (D8 is niet besloten)',
+  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
   runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)',
   'producent-keten': 'elke rij leest bestanden die eerdere stappen van zijn job maken, en elke stap die hun naam noemt, noemt hem alleen in een rij van een doel dat zelf keten-eigen is'
@@ -126,10 +126,12 @@ const jobVan = (gat, werkstromen) => {
 };
 const stappenVan = job => (job && Array.isArray(job.steps) ? job.steps : []).filter(Boolean);
 
+/* Alleen macOS: D8 ging daarover, en de eigenaar noemde geen ander platform.
+   Een windows-runner bewijst dus niets en is tot een besluit lokaliseerbaar. */
 function platformVan(gat, ctx) {
   const job = jobVan(gat, ctx.werkstromen);
   const runsOn = job && job['runs-on'];
-  const m = typeof runsOn === 'string' && /^(macos|windows)-[A-Za-z0-9.-]+$/i.exec(runsOn.trim());
+  const m = typeof runsOn === 'string' && /^(macos)-[A-Za-z0-9.-]+$/i.exec(runsOn.trim());
   if (!m) return null;
   const os = m[1].toLowerCase();
   if ((ctx.profiel || []).includes('platform:' + os)) return null;

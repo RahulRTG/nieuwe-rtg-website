@@ -823,6 +823,43 @@ test('de Slotsuite: de dekking volgt uit de lagen die haar invoer schrijven, en 
 });
 
 
+test('de Slotsuite: de hele uitvoer van elke stap blijft in de map van de ronde, en het rapport toont de not ok-regels en de staart', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-uitvoer-'));
+  const rapport = path.join(map, 'RAPPORT.md');
+  const regels = ['TAP version 13', 'ok 1 - goed', 'not ok 2 - de eerste zakker', '  ---', '  error: "fout een"', '  ...',
+    '# Subtest: binnen', '    not ok 1 - de tweede zakker, ingesprongen'].concat(Array.from({ length: 60 }, (_, i) => '# lcov-regel ' + i));
+  const zakker = 'process.stdout.write(' + JSON.stringify(regels.join('\n') + '\n') + '); process.exit(1)';
+  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [
+    ['scherf 1/4', [process.execPath, ['-e', zakker]]],
+    ['goed', [process.execPath, ['-e', 'console.log("alles goed"); console.error("op stderr")']]]] }];
+  try {
+    const r = await stil(() => slot.suite({ lagen, rapport }));
+    assert.equal(r.code, 1);
+    const log1 = path.join(slot.RONDE, 'uitvoer', 'proef', '01-scherf-1-4.log');
+    const log2 = path.join(slot.RONDE, 'uitvoer', 'proef', '02-goed.log');
+    assert.equal(fs.readFileSync(log1, 'utf8'), regels.join('\n') + '\n', 'de hele uitvoer van de gezakte stap');
+    assert.match(fs.readFileSync(log2, 'utf8'), /alles goed/);
+    assert.match(fs.readFileSync(log2, 'utf8'), /op stderr/);
+    const t = fs.readFileSync(rapport, 'utf8');
+    const deel = t.slice(t.indexOf('## Wat zakte'));
+    assert.ok(t.includes('## Wat zakte'), t);
+    assert.ok(deel.includes('### PROEF -- scherf 1/4 (exit 1)'), deel);
+    assert.ok(deel.includes('`' + log1 + '`'), 'het rapport zegt waar de hele uitvoer staat');
+    assert.ok(deel.includes('not ok 2 - de eerste zakker'), deel);
+    assert.ok(deel.includes('not ok 1 - de tweede zakker, ingesprongen'), deel);
+    assert.ok(deel.includes('# lcov-regel 59'), 'en de staart');
+    assert.ok(!deel.includes('# lcov-regel 40\n'), 'maar niet de hele uitvoer');
+    assert.ok(!deel.includes('### PROEF -- goed'), 'een stap die staat, hoort er niet in');
+    assert.match(r.uit, /not ok 2 - de eerste zakker/, 'de console toont de not ok-regels ook');
+    assert.ok(r.uit.includes(log1), 'en waar de uitvoer staat');
+  } finally {
+    fs.rmSync(map, { recursive: true, force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
+
 /* EEN TWEEDE RONDE IN HETZELFDE PROCES BEGINT LEEG (tegenkeuring D3 ronde 1).
    RONDE is er een per proces: de lagen dragen hun paden onder RONDE al bij het
    laden. Na een gezakte laag blijft de map staan, en een tweede suite() in

@@ -1259,6 +1259,32 @@ function staart(tekst, n) {
     .filter(s => s.trim()).slice(-(n || 12)).join('\n');
 }
 
+/* DE HELE UITVOER VAN ELKE STAP (proefdraai van de Slotsuite, 21 december
+   2026). De staart van een gezakt been was de lcov-tabel van de dekking: de
+   not ok-regels stonden nergens meer, en .release/unit-test-fouten.json werd
+   door het volgende been overschreven. Een diagnose vroeg een herhaling van
+   twintig minuten. Nu gaat de uitvoer van elke stap naar de map van de ronde
+   (uitvoer/<laag>/<nn>-<stap>.log), en tonen de console en het rapport van
+   een gezakte stap zijn not ok-regels, de staart en waar de rest staat. Na
+   een groene ronde gaat dat weg, na een rode blijft het staan. */
+const NOT_OK = 40;
+function bewaarUitvoer(laag, nr, naam, tekst) {
+  const p = path.join(RONDE, 'uitvoer', laag, String(nr).padStart(2, '0') + '-' +
+    (naam.replace(/[^\w.]+/g, '-').replace(/^-+|-+$/g, '') || 'stap') + '.log');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, tekst || '');
+  return p;
+}
+function zakVan(laag, stap, r, log) {
+  const regels = String(r.uit || '').split('\n').map(s => s.replace(/\x1b\[[0-9;]*m/g, '').trimEnd());
+  return { laag, stap, code: r.code, log, notOk: regels.filter(s => /^\s*not ok\b/.test(s)), staart: staart(r.uit, 14) };
+}
+const notOkVan = z => z.notOk.slice(0, NOT_OK).concat(z.notOk.length > NOT_OK ? ['(en nog ' + (z.notOk.length - NOT_OK) + ')'] : []);
+function toonZak(z) {
+  return K.dim + notOkVan(z).concat(z.notOk.length ? ['...'] : [], z.staart.split('\n'), ['de hele uitvoer: ' + z.log])
+    .map(s => '    ' + s).join('\n') + K.uit;
+}
+
 /* ---------- het geheugen: de vorige ronde uit het rapport terugleren ---------- */
 function vorigeRonde() {
   try {
@@ -1294,7 +1320,7 @@ function backlog(bevindingen, vorig) {
 
 /* ---------- rapport ---------- */
 function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
-  const { gezakt, nietGedraaid, rondemap } = ronde;
+  const { gezakt, nietGedraaid, rondemap, zakkers } = ronde;
   const nu = new Date().toISOString().slice(0, 16).replace('T', ' ');
   const r = [];
   r.push('# Rapport van de Slotsuite');
@@ -1317,6 +1343,12 @@ function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
     r.push('| ' + u.naam + ' | ' + (u.overgeslagen ? 'overgeslagen' : u.nietGedraaid ? 'NIET GEDRAAID' : u.ok ? 'staat' : 'GEZAKT') + ' | ' +
       (u.ms ? duur(u.ms) : '-') + ' | ' + (u.toelichting || '') + ' |');
   r.push('');
+  if (zakkers.length) r.push('## Wat zakte', '');
+  for (const z of zakkers) {
+    r.push('### ' + z.laag + ' -- ' + z.stap + ' (exit ' + z.code + ')', '', 'De hele uitvoer: `' + z.log + '`', '');
+    if (z.notOk.length) r.push('De not ok-regels (' + z.notOk.length + '):', '', '```', ...notOkVan(z), '```', '');
+    r.push('De staart:', '', '```', z.staart, '```', '');
+  }
 
   if (keuring) {
     r.push('## Het logica-oordeel');
@@ -1434,7 +1466,7 @@ async function verloop(o, lopend) {
 
   const uitslagen = [];
   let keuring = null, gezakt = 0;
-  const nietGedraaid = [];
+  const nietGedraaid = [], zakkers = [];
   /* De lagen die deze ronde draaiden, gezakt of niet (`volgtUit`). */
   const gedraaid = new Set();
 
@@ -1461,9 +1493,10 @@ async function verloop(o, lopend) {
       const voor = bouwselAfdruk();
       process.stdout.write('  ' + 'bundels + hashes'.padEnd(22));
       const r = await draai(NODE, ['scripts/build.js']);
+      const log = bewaarUitvoer(laag.id, 1, 'bundels en hashes', r.uit);
       const vers = bouwselAfdruk() === voor;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
-      if (!r.ok) { gezakt++; console.log(K.dim + staart(r.uit, 12).split('\n').map(s => '    ' + s).join('\n') + K.uit); }
+      if (!r.ok) { gezakt++; zakkers.push(zakVan(laag.naam, 'bundels en hashes', r, log)); console.log(toonZak(zakkers[zakkers.length - 1])); }
       else if (!vers) console.log('  ' + K.geel + 'let op' + K.uit + '  het bouwsel liep achter op de bron en is nu bijgewerkt; commit het mee.');
       uitslagen.push({ naam: laag.naam, ok: r.ok, ms: r.ms,
         toelichting: !r.ok ? 'de bouw zelf zakte' : vers ? 'het bouwsel stond al vers' : 'het bouwsel liep achter en is bijgewerkt' });
@@ -1521,16 +1554,19 @@ async function verloop(o, lopend) {
     gedraaid.add(laag.id);
     try {
       if (ketenvorm) { lopend.bouwsel = [bouwsel, motor]; bouwsel.opzij(); motor.opzij(); }
+      let nr = 0;
       for (const [naam, [cmd, args, env, werkmap, grens, haken]] of laag.stappen) {
         if (ketenvorm) bouwsel.weg();
         process.stdout.write('  ' + naam.padEnd(22));
         const r = await draai(cmd, args, env, werkmap, grens, haken);
+        const log = bewaarUitvoer(laag.id, ++nr, naam, r.uit);
         laagMs += r.ms;
         console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
         if (!r.ok) {
           laagOk = false;
           toel.push(naam + ' gezakt');
-          console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+          zakkers.push(zakVan(laag.naam, naam, r, log));
+          console.log(toonZak(zakkers[zakkers.length - 1]));
         }
       }
     } finally {
@@ -1551,7 +1587,7 @@ async function verloop(o, lopend) {
     : { backlog: (vorig && vorig.backlog) || [], opgelost: [], nieuw: [], overgenomen: true };
   gg.vorigBestond = !!vorig;
   const rondemap = gezakt + nietGedraaid.length && fs.existsSync(RONDE) ? RONDE : null;
-  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, typeof o.rapport === 'string' ? o.rapport : RAPPORT, { gezakt, nietGedraaid, rondemap });
+  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, typeof o.rapport === 'string' ? o.rapport : RAPPORT, { gezakt, nietGedraaid, rondemap, zakkers });
 
   kop('SLOTOORDEEL');
   console.log('  doorlooptijd  : ' + duur(Date.now() - t0));

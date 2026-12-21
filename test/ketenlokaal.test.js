@@ -469,7 +469,8 @@ test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet lat
   const r = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
   assert.equal(r.ok, false, 'over de grens is gezakt');
   assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
-  /* Een grens die bij de start gerekend wordt (de keten-laag), net zo. */
+  /* Een grens die bij de start gerekend wordt, net zo. Geen laag geeft er nu
+     een mee; hij is er voor lezing A (de keten-laag met --alle, rondeGrens). */
   let gerekend = 0;
   const f = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, () => { gerekend++; return 400; });
   assert.equal(f.ok, false, 'over de grens is gezakt');
@@ -970,6 +971,12 @@ test('de Slotsuite met --alleen: het oordeel noemt de harde lagen die niet doorl
     assert.ok(t.includes('**STAAT VOOR DE GEVRAAGDE LAGEN** -- 1 harde laag niet doorlopen (--snel of --alleen): ANDER. Dat is geen volle ronde.'), t);
     assert.match(r.stdout.replace(/\x1b\[[0-9;]*m/g, ''), /OORDEEL {7}: STAAT VOOR DE GEVRAAGDE LAGEN -- 1 HARDE LAAG\/LAGEN OVERGESLAGEN/);
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  /* En de kop zegt het ook (naherstel 2, tegenkeuring): wie alleen de
+     exitcode leest, las daar "0 = alles staat" voor een ronde zonder keten,
+     kwalificatie of dekking. */
+  const kop = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'slotsuite.js'), 'utf8').split("'use strict'")[0].replace(/\s+/g, ' ');
+  assert.doesNotMatch(kop, /Exitcode 0 = alles staat/);
+  assert.match(kop, /Exitcode 0 = elke gevraagde laag staat; met --snel of --alleen is dat geen volle ronde/);
 });
 
 

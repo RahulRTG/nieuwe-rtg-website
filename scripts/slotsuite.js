@@ -68,8 +68,10 @@
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
      node scripts/slotsuite.js --snel     zonder de PostgreSQL-toetsen, de keten, de schermtoetsen, de dekking, de Beproeving en de kwalificatie
      node scripts/slotsuite.js --alleen=poorten,keuring
-   Exitcode 0 = alles staat. 1 = er is iets gezakt of STUK, of een harde laag
-   draaide niet. 2 = zij zelf viel om. */
+   Exitcode 0 = elke gevraagde laag staat; met --snel of --alleen is dat geen
+   volle ronde, en het oordeel noemt de harde lagen die niet doorlopen zijn.
+   1 = er is iets gezakt of STUK, of een gevraagde harde laag draaide niet.
+   2 = zij zelf viel om. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -1243,9 +1245,11 @@ function laagMist(laag, peil) {
    hierbuiten. `werkmap` is er voor een stap die buiten de repository hoort
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
    anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
-   de keten (de kwalificatie: die van haar job; de keten-laag: wat de rijen van
-   zijn plan samen mogen, een functie die pas bij de start rekent); anders 90
-   minuten. */
+   de keten (de kwalificatie: die van haar job); anders 90 minuten. Een grens
+   als functie rekent pas bij de start. Geen laag geeft er nu een mee: de
+   keten-laag draait zonder --alle en met de 90 minuten van elke andere stap
+   (naherstel 1). Hij blijft voor lezing A, de keten-laag met --alle en de
+   grens van ci-lokaal.js rondeGrens, als de eigenaar die kiest. */
 async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
   /* De haken van npm (kaleAanroep): eerst `npm run <pre>`, dan de stap, en
      alleen na een geslaagde stap `npm run <post>`, zoals npm het doet; zakt er

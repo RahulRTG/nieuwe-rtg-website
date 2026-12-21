@@ -799,6 +799,37 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
   }
 });
 
+/* DE WEGGEVALLEN TWEELING TELT MEE (tegenkeuring D3 ronde 1). Valt een rij als
+   tweeling uit het plan (scripts/ci-lokaal.js: dezelfde opdracht in een andere
+   job), dan draait hij in de keten toch. Bewijst hij geen klasse, dan is het
+   doel lokaliseerbaar. Zonder die rijen in de deling werd zo'n doel keten-eigen
+   en daalde alleenKeten zonder reden; op de echte data heeft geen keten-eigen
+   doel een weggevallen rij, dus alleen een tweeling erbij laat het zien. */
+test('een keten-eigen doel met een lokaliseerbare weggevallen tweeling, telt in alleenKeten', t => {
+  const echt = ci.plan;
+  const doel = 'scripts/outputcollect.js';
+  const uit = meet();
+  const van = u => u.sporten.flatMap(s => s.mechanismen).find(m => m.doel === doel);
+  assert.equal(van(uit).ketenEigen.klasse, 'vorige-run');
+  t.mock.method(ci, 'plan', function (o) {
+    const rijen = echt.call(this, o);
+    const r = rijen.find(x => x.doel === doel);
+    /* Dezelfde opdracht in een andere job, zonder de invoer die een andere run
+       noemt. Het plan zet `weggevallen` alleen-lezen, zoals scripts/ci-lokaal.js. */
+    const uit = rijen.slice();
+    Object.defineProperty(uit, 'weggevallen', { value: (rijen.weggevallen || []).concat([{ gat: Object.assign({}, r.gat, { job: 'tweeling', env: {} }),
+      sleutel: r.sleutel, stand: 'weggevallen', naam: r.naam, doel }]) });
+    return uit;
+  });
+  const met = meet();
+  t.mock.restoreAll();
+  assert.equal(van(met).lokaal, false);
+  assert.equal(van(met).ketenEigen, undefined, JSON.stringify(van(met).ketenEigen));
+  assert.equal(met.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(met.telling.ketenEigen, uit.telling.ketenEigen - 1);
+  assert.equal(met.telling.alleenKetenTotaal, uit.telling.alleenKetenTotaal);
+});
+
 /* DE RESTLIJST LEEFT: elk doel erop staat op de ladder, draait hier niet, en
    is keten-eigen met de klasse van zijn regel. Een regel voor een doel dat hier
    ging draaien, dat zijn bewijs in de code verloor of uit de keten verdween,

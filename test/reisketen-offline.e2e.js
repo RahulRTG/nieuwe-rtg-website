@@ -37,7 +37,15 @@ test('offline akkoord, oude offerte op tweede apparaat en onbekende leverancieru
         const later = page.locator('.poort-waas:not([hidden]) [data-sluit]'); if (await later.isVisible()) await later.click();
         await page.locator('[data-ksec="reiscontracten"]').click();
       }
-      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      /* Elke browsercontext is een nieuw toestel: de service worker installeert
+         opnieuw en haalt eerst de hele shell binnen (sw.js SHELL plus de
+         Edge-assets, 168 bestanden) voordat hij een pagina bestuurt. Dat is
+         geen wachten op deze toets maar op die precache. Gemeten op 21 december
+         2026 met acht gelijktijdige runs op twee kernen: 0,04 tot 14,6 s; de CI
+         ging een keer over de standaard 20 s van de pagina heen. Daarom een
+         eigen grens voor precies deze stap. De bewering blijft dezelfde: zonder
+         actieve service worker zakt hij nog steeds. */
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
       return { ctx, page, fouten, host: page.locator(supplier ? '#zaakReisOpdrachten' : '#reisKeten') };
     }
     const a = await open(x.reiziger.token), b = await open(x.reiziger.token);

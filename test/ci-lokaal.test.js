@@ -572,7 +572,18 @@ test('de Slotsuite geeft haar stappen dezelfde schone omgeving als de lokale ket
     for (const n of Object.keys(shell)) assert.equal(kind[n], undefined, n + ' komt uit de shell en niet uit de stap');
     assert.equal(kind.A11Y_STRICT, '1', 'wat de stap zet, gaat mee');
     assert.equal(kind.PATH, process.env.PATH, 'de machine blijft');
-    assert.deepEqual(kind, lokaal.kindOmgeving({ omgeving: { A11Y_STRICT: '1' } }), 'dezelfde omgeving als een poort van de lokale keten');
+    /* Wat een poort van de lokale keten WERKELIJK krijgt, en niet een waarde
+       naast de spawn: Node geeft NODE_V8_COVERAGE zelf aan elk kind mee (de
+       scherven van ci.yml draaien met --dekking), ook als env hem niet noemt.
+       Dan krijgt de poort hem ook, en zo hoort het: het kind schrijft zijn
+       dekking weg. kindOmgeving zelf geeft hem niet door. */
+    const poort = lokaal.draai({ opdracht: [process.execPath, '-p', 'JSON.stringify(process.env)'].join(' '), omgeving: { A11Y_STRICT: '1' } });
+    assert.equal(poort.ok, true, poort.uit);
+    assert.deepEqual(kind, JSON.parse(poort.uit.trim().split('\n').pop()), 'dezelfde omgeving als een poort van de lokale keten');
+    const basis = lokaal.kindOmgeving({ omgeving: { A11Y_STRICT: '1' } });
+    assert.equal(Object.hasOwn(basis, 'NODE_V8_COVERAGE'), false, 'kindOmgeving geeft de dekking niet zelf door');
+    const vanNode = process.env.NODE_V8_COVERAGE ? { NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE } : {};
+    assert.deepEqual(kind, Object.assign(basis, vanNode), 'de omgeving is kindOmgeving, op wat Node zelf meegeeft na');
   } finally {
     for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
   }

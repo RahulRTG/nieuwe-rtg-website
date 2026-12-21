@@ -903,6 +903,29 @@ test('de a11y-laag weigert wat hij niet als de keten kan draaien', () => {
   assert.throws(() => slot.a11yVanKeten(laat.replace(download, ''), ronde), /niet op een artefact uit een andere job/);
 });
 
+/* EEN ANDERE PRODUCENT DAN WAT DE LAAG ZELF SPEELT (tegenkeuring ronde 9,
+   mutant O1). oordeelUitKeten laat een producent alleen toe als het het
+   bestand is dat de laag zelf samenstelt (`speelt`, het schermjournaal), en
+   geen andere. Leest het oordeel een bestand dat een eerdere shellstap van
+   zijn job maakt, dan draait die stap hier niet en is het merk `gelijk` niet
+   waar. Geen toets hield die tweede helft vast: de mutant die de producent
+   altijd wist, overleefde. De a11y-laag speelt geen eigen bestand, dus elke
+   producent weigert daar. */
+test('de a11y-laag weigert een oordeel dat een bestand van een eerdere shellstap leest', () => {
+  const slot = require('../scripts/slotsuite');
+  const W = require('../scripts/lib/werkstroom');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-a11y-producent');
+  const oordeel = '      - name: Het oordeel over de hele ronde\n        run: node scripts/a11y-oordeel.js a11ymeting --delen=4\n';
+  assert.equal(bron.split(oordeel).length, 2, 'precies een keer in ci.yml');
+  const leest = bron.replace(oordeel, () => oordeel.replace('--delen=4', '--delen=4 budget.json'));
+  const maakt = bron.replace(oordeel, () => "      - run: echo '{}' > budget.json\n" + oordeel.replace('--delen=4', '--delen=4 budget.json'));
+  assert.deepEqual(slot.a11yVanKeten(leest, ronde).vers, [path.join(ronde, 'a11ymeting')], 'de opzet: zonder de stap die het maakt, laadt hij');
+  const g = W.poortenVan('ci.yml', maakt).find(p => p.doel === 'scripts/a11y-oordeel.js');
+  assert.equal((g.producent || {}).pad, 'budget.json', 'de opzet: de lezer ziet de producent');
+  assert.throws(() => slot.a11yVanKeten(maakt, ronde), /vraagt meer dan de metingen: de opdracht leest budget\.json/);
+});
+
 test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel telt als lokaal', () => {
   const ci = require('../scripts/ci-lokaal');
   const a11y = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'a11y');

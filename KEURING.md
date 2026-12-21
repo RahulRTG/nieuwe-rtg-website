@@ -568,7 +568,13 @@ macOS-runner zolang het profiel die niet heeft (D8; een ander platform noemde
 de eigenaar niet), ook dan met een anker in de code dat het script zonder
 macOS niet kan wat de rij vraagt (`ZONDER_MACOS`; een eenheidstoets op een
 macOS-runner, zoals `test/native-artifact.test.js`, draait hier in de
-Slotsuite en is dus lokaliseerbaar). De live productie en de duur van de GitHub-runners staan op
+Slotsuite en is dus lokaliseerbaar). Dat anker staat per vorm van de rij, met
+de grond die de code werkelijk draagt: `native-release build` weigert buiten
+macOS, maar `attest` en `verify` vragen zelf geen macOS; zij lezen een
+kandidaat met een manifest van darwin/arm64, en dat maakt alleen build
+(tegenkeuring D3 ronde 2). Of die tweede grond onder D8 valt, is een vraag
+voor de eigenaar; tot dan telt hij als platform, omdat die kandidaat hier niet
+te maken is. De live productie en de duur van de GitHub-runners staan op
 een kleine restlijst, met per doel een controle die zakt als het bewijs uit de
 code verdwijnt. Wie alleen leest wat zulke mechanismen in zijn job maken, erft
 hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus

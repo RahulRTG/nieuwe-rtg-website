@@ -90,7 +90,7 @@ const WORTEL = path.join(__dirname, '..', '..');
 const KLASSEN = Object.freeze({
   geheim: 'elke rij krijgt van de keten een geheim of het token en gebruikt het, en het script kan zonder dat geheim niet wat de rij vraagt (ZONDER_GEHEIM: de vorm van de rij en de code die het laat zien)',
   'vorige-run': 'elke rij gebruikt een invoer die een andere run noemt (inputs.ci_run of inputs.previous_*), in de opdracht of in de code die hij laadt',
-  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt (ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
+  platform: 'elke rij draait in een job op macos-*, een platform dat niet in het profiel staat (D8 is niet besloten), en het script kan zonder macOS niet wat de rij vraagt, of leest een kandidaat die alleen een build op macOS maakt (ZONDER_MACOS: de vorm van de rij en de code die het laat zien)',
   productie: 'het doel bevraagt de live productie van RTG (restlijst: de rij en de code dragen het bewijs)',
   runner: 'het doel meet de duur van de GitHub-runners van deze run (restlijst: de rij en de code dragen het bewijs)'
 });
@@ -174,27 +174,40 @@ const ZONDER_GEHEIM = Object.freeze({
    want de Slotsuite noemt in die laag alleen de draaier en niet de toetsen die
    hij laadt.
 
-   De klasse platform vraagt daarom, net als geheim, dat het script ZONDER macOS
-   niet kan wat de rij vraagt, met de vorm van de rij en de code die het laat
-   zien (zonder commentaar). Verdwijnt die code, of heeft de rij een andere
-   vorm, dan bewijst de rij niets en valt het doel in alleenKeten (dicht
-   falen). Per doel, 21 december 2026, nagegaan in de code:
-     - native-release: build gooit buiten darwin/arm64 met Node 26, en attest
-       en verify nemen alleen een kandidaat aan met een manifest van
-       darwin/arm64 (scripts/lib/native-artifact.js), en die maakt alleen build;
+   De klasse platform vraagt daarom, net als geheim, een regel per doel en per
+   VORM van de rij, met de code die het laat zien (zonder commentaar), en met
+   de grond die die code werkelijk draagt. Verdwijnt die code, of heeft de rij
+   een andere vorm, dan bewijst de rij niets en valt het doel in alleenKeten
+   (dicht falen). Per doel, 21 december 2026, nagegaan in de code:
+     - native-release build: hij gooit buiten darwin/arm64 met Node 26
+       (zonder macOS kan hij het niet);
+     - native-release attest en verify: zelf vragen ze geen macOS (hash,
+       handtekening en archief; test/native-artifact.test.js draait ze op
+       Linux), maar het manifest neemt alleen darwin/arm64 aan, en build zet
+       het platform van zijn eigen proces erin en gooit buiten macOS: hun
+       invoer bestaat alleen na een build op macOS (tegenkeuring D3 ronde 2:
+       hier stond voor alle drie "zonder macOS kan hij het niet");
      - native-rehearsal: hij eist dat dit proces op het platform van de
        kandidaat draait, en dat manifest is darwin/arm64. */
 const MANIFEST = { bestand: 'scripts/lib/native-artifact.js', tekst: "m.platform !== 'darwin' || m.arch !== 'arm64'" };
+const BOUW = { bestand: 'scripts/native-release.js', tekst: "  if (process.platform !== 'darwin' || process.arch !== 'arm64' || Number(process.versions.node.split('.')[0]) !== 26)\n    throw Error('De native kandidaat vereist macOS arm64 en Node 26.');" };
+const ZONDER = 'zonder kan hij het niet', INVOER = 'zelf vraagt hij geen macOS, maar zijn invoer bestaat alleen na een build op macOS';
 const ZONDER_MACOS = Object.freeze({
-  'scripts/native-release.js': Object.freeze({ opdracht: /^node scripts\/native-release\.js (?:build|attest|verify)\s/,
-    waarom: 'bouwt de native kandidaat, of tekent en verifieert hem; build weigert buiten macOS arm64 met Node 26, en een kandidaat met een ander platform neemt het manifest niet aan',
-    bron: [{ bestand: 'scripts/native-release.js', tekst: "  if (process.platform !== 'darwin' || process.arch !== 'arm64' || Number(process.versions.node.split('.')[0]) !== 26)\n    throw Error('De native kandidaat vereist macOS arm64 en Node 26.');" },
-      MANIFEST] }),
-  'scripts/native-rehearsal.js': Object.freeze({ opdracht: /^node scripts\/native-rehearsal\.js\s/,
-    waarom: 'start de meegeleverde runtime en app van de native kandidaat; hij eist het platform van de kandidaat, en het manifest neemt alleen macOS arm64 aan',
-    bron: [{ bestand: 'scripts/native-rehearsal.js', tekst: '  const p = native.inspect(file);' },
-      { bestand: 'scripts/native-rehearsal.js', tekst: 'assert.equal(process.platform, p.manifest.platform); assert.equal(process.arch, p.manifest.arch);' },
-      MANIFEST] })
+  'scripts/native-release.js': Object.freeze([
+    Object.freeze({ opdracht: /^node scripts\/native-release\.js build\s/, grond: ZONDER,
+      waarom: 'bouwt de native kandidaat; build weigert buiten macOS arm64 met Node 26', bron: [BOUW] }),
+    Object.freeze({ opdracht: /^node scripts\/native-release\.js (?:attest|verify)\s/, grond: INVOER,
+      waarom: 'tekent of verifieert de native kandidaat, en het manifest neemt alleen darwin/arm64 aan; dat platform zet alleen build erin, ' +
+        'uit zijn eigen proces, en build weigert buiten macOS arm64 (in deze job of in de run die de rij noemt)',
+      bron: [MANIFEST, { bestand: 'scripts/native-release.js', tekst: 'platform:process.platform, arch:process.arch,' }, BOUW] })
+  ]),
+  'scripts/native-rehearsal.js': Object.freeze([
+    Object.freeze({ opdracht: /^node scripts\/native-rehearsal\.js\s/, grond: ZONDER,
+      waarom: 'start de meegeleverde runtime en app van de native kandidaat; hij eist het platform van de kandidaat, en het manifest neemt alleen macOS arm64 aan',
+      bron: [{ bestand: 'scripts/native-rehearsal.js', tekst: '  const p = native.inspect(file);' },
+        { bestand: 'scripts/native-rehearsal.js', tekst: 'assert.equal(process.platform, p.manifest.platform); assert.equal(process.arch, p.manifest.arch);' },
+        MANIFEST] })
+  ])
 });
 
 const HIER = ['draait', 'gedekt', 'dubbel'];
@@ -250,12 +263,12 @@ function macVan(gat, ctx) {
   if (!m || (ctx.profiel || []).includes('platform:' + m[1].toLowerCase())) return null;
   return runsOn.trim();
 }
-/* En dan alleen met een regel in ZONDER_MACOS, in de vorm van die regel, met de code die het laat zien. */
+/* En dan alleen met een vorm in ZONDER_MACOS die op de opdracht past, met de code die het laat zien, en met zijn grond. */
 function platformVan(r, ctx) {
   const runsOn = macVan(r.gat, ctx);
-  const regel = ZONDER_MACOS[r.doel];
-  if (!runsOn || !regel || !regel.opdracht.test(String(r.gat.opdracht || '')) || bronOntbreekt(regel, ctx.wortel || WORTEL)) return null;
-  return 'de job ' + r.gat.job + ' draait op runs-on ' + runsOn + ', en het profiel kent geen platform:macos; zonder kan hij het niet: ' + regel.waarom;
+  const vorm = runsOn && (ZONDER_MACOS[r.doel] || []).find(v => v.opdracht.test(String(r.gat.opdracht || '')));
+  if (!vorm || bronOntbreekt(vorm, ctx.wortel || WORTEL)) return null;
+  return 'de job ' + r.gat.job + ' draait op runs-on ' + runsOn + ', en het profiel kent geen platform:macos; ' + vorm.grond + ': ' + vorm.waarom;
 }
 
 /* De code die het bewijs van een regel op de restlijst IS, zonder commentaar. */

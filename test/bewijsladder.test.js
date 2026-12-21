@@ -807,7 +807,7 @@ test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen al
        anker is, staat letterlijk in de bron;
      - vorige-run: de opdracht of de omgeving noemt inputs.ci_run of
        inputs.previous_*;
-     - platform: de job draait op een letterlijke macos-runner, de regel van
+     - platform: de job draait op een letterlijke macos-runner, een vorm van
        het doel in ZONDER_MACOS past op de opdracht, en de code die daar het
        anker is, staat letterlijk in de bron;
      - productie: de rij krijgt vars.RTG_LIVE_URL mee als RTG_LIVE_URL, geeft
@@ -861,8 +861,8 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
       } else if (k === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
       else if (k === 'platform') {
         assert.match(String(job['runs-on']), /^macos-/, waar);
-        const regel = KK.ZONDER_MACOS[doel];
-        assert.ok(regel && regel.opdracht.test(g.opdracht), waar + ' heeft geen regel in ZONDER_MACOS voor deze vorm');
+        const regel = (KK.ZONDER_MACOS[doel] || []).find(v => v.opdracht.test(g.opdracht));
+        assert.ok(regel, waar + ' heeft geen regel in ZONDER_MACOS voor deze vorm');
         for (const b of regel.bron) assert.ok(bron(b.bestand).includes(b.tekst), waar + ': ' + b.bestand);
       }
       else if (k === 'productie') {

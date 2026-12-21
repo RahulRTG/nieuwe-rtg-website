@@ -201,8 +201,47 @@ test('een platform alleen met een letterlijke macos-runner, en zolang het profie
   const toets = deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node --test test/native-artifact.test.js'))) }).get('test/native-artifact.test.js');
   assert.deepEqual(toets, { klasse: null, waarom: 'w.yml:7 draait op runs-on macos-15, maar dat het script zonder macOS niet kan wat de rij ' +
     'vraagt, bewijst geen anker in de code (ZONDER_MACOS): lokaliseerbaar' });
-  /* Een vorm buiten de regel ook niet. */
+  /* Een vorm buiten de regel ook niet, ook niet een die het script wel kent
+     (tegenkeuring D3 ronde 2, mutant P9). */
   assert.equal(deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' toon x'))) }).get(doel).klasse, null);
+  assert.equal(deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' stage kandidaat.rtgp x'))) }).get(doel).klasse, null);
+  /* Een runner die macos- alleen in zijn naam draagt, is geen macOS (mutant P4). */
+  assert.equal(op('linux-macos-15').klasse, null);
+});
+
+/* WAT HET BEWIJS ZEGT, IS WAT HET DOET (tegenkeuring D3 ronde 2). Elke rij van
+   native-release droeg dezelfde reden, "zonder macOS kan hij het niet", maar
+   alleen build vraagt macOS: attest en verify zijn gewone Node (hash,
+   handtekening, archief), en test/native-artifact.test.js draait ze op Linux.
+   Wat hen aan macOS bindt, is hun invoer: een kandidaat met een manifest van
+   darwin/arm64, en die maakt alleen build, die het platform van zijn eigen
+   proces erin zet en buiten macOS arm64 weigert. Zo staat het nu per rij, met
+   die drie ankers; zonder een ervan bewijst de rij niets. */
+test('platform: build kan het niet zonder macOS, attest en verify lezen wat alleen een build op macOS maakt', () => {
+  const doel = 'scripts/native-release.js';
+  const rij = opdracht => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' ' + opdracht))) }).get(doel);
+  assert.match(rij('build .release/native').rijen[0].bewijs, /platform:macos; zonder kan hij het niet: bouwt de native kandidaat/);
+  for (const opdracht of ['attest kandidaat.rtgp bewijs.json', 'verify kandidaat.rtgp "$GITHUB_SHA"']) {
+    const r = rij(opdracht);
+    assert.equal(r.klasse, 'platform', opdracht);
+    assert.doesNotMatch(r.rijen[0].bewijs, /zonder kan hij het niet/, opdracht + ': verify en attest vragen zelf geen macOS');
+    assert.match(r.rijen[0].bewijs, /platform:macos; zelf vraagt hij geen macOS, maar zijn invoer bestaat alleen na een build op macOS: /, opdracht);
+  }
+  /* Een vorm die "zonder kan hij het niet" zegt, heeft een anker in de eigen
+     code van het doel dat het platform van dit proces eist. Een vorm die zijn
+     invoer noemt, heeft er drie: het manifest eist darwin/arm64, de bouw zet
+     het platform van zijn proces erin, en de bouw eist macOS. */
+  const heeft = (v, f, stuk) => v.bron.some(b => b.bestand === f && b.tekst.includes(stuk));
+  for (const [d, vormen] of Object.entries(K.ZONDER_MACOS))
+    for (const v of vormen) {
+      const waar = d + ' ' + v.opdracht;
+      if (v.grond === 'zonder kan hij het niet') assert.ok(heeft(v, d, 'process.platform'), waar + ': geen anker dat macOS van dit proces eist');
+      else {
+        assert.ok(heeft(v, 'scripts/lib/native-artifact.js', "m.platform !== 'darwin'"), waar + ': geen anker op het manifest');
+        assert.ok(heeft(v, 'scripts/native-release.js', 'platform:process.platform'), waar + ': geen anker dat de bouw het platform zet');
+        assert.ok(heeft(v, 'scripts/native-release.js', "process.platform !== 'darwin'"), waar + ': geen anker dat de bouw macOS eist');
+      }
+    }
 });
 
 test('de restlijst van het platform is klein, en zakt als het anker uit de code verdwijnt', () => {
@@ -210,25 +249,40 @@ test('de restlijst van het platform is klein, en zakt als het anker uit de code 
   const regels = Object.entries(K.ZONDER_MACOS);
   assert.ok(regels.length <= 2, 'de restlijst van het platform groeit: een nieuwe regel is een besluit, geen gemak');
   assert.deepEqual(regels.map(([d]) => d).sort(), ['scripts/native-rehearsal.js', 'scripts/native-release.js']);
-  for (const [doel, r] of regels) {
-    assert.ok(Object.isFrozen(r) && r.opdracht instanceof RegExp && r.waarom.length > 40, doel);
-    assert.ok(r.bron.length && r.bron.some(b => b.bestand === doel) && r.bron.every(b => b.bestand && b.tekst), doel + ' noemt geen anker in zijn eigen code');
-    assert.equal(K.bronOntbreekt(r, WORTEL), null, doel);
-  }
-  const doel = 'scripts/native-rehearsal.js';
-  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-macos-'));
-  try {
-    const echt = new Map(K.ZONDER_MACOS[doel].bron.map(b => [b.bestand, fs.readFileSync(path.join(WORTEL, b.bestand), 'utf8')]));
-    for (const [f, tekst] of echt) { fs.mkdirSync(path.dirname(path.join(wortel, f)), { recursive: true }); fs.writeFileSync(path.join(wortel, f), tekst); }
-    const yml = { 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' kandidaat.rtgp "$GITHUB_SHA" bewijs.json'))) };
-    assert.equal(deelIn(yml, { wortel }).get(doel).klasse, 'platform');
-    for (const b of K.ZONDER_MACOS[doel].bron) {
-      fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand).split(b.tekst).join('/* ' + b.tekst + ' */'));
-      assert.match(K.bronOntbreekt(K.ZONDER_MACOS[doel], wortel), /bevat niet meer: /);
-      assert.equal(deelIn(yml, { wortel }).get(doel).klasse, null, b.tekst);
-      fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand));
+  const GRONDEN = ['zonder kan hij het niet', 'zelf vraagt hij geen macOS, maar zijn invoer bestaat alleen na een build op macOS'];
+  for (const [doel, vormen] of regels) {
+    assert.ok(Object.isFrozen(vormen) && Array.isArray(vormen) && vormen.length, doel);
+    for (const r of vormen) {
+      assert.ok(Object.isFrozen(r) && r.opdracht instanceof RegExp && r.waarom.length > 40 && GRONDEN.includes(r.grond), doel);
+      assert.ok(r.bron.length && r.bron.some(b => b.bestand === doel) && r.bron.every(b => b.bestand && b.tekst), doel + ' noemt geen anker in zijn eigen code');
+      assert.equal(K.bronOntbreekt(r, WORTEL), null, doel);
     }
-  } finally { fs.rmSync(wortel, { recursive: true, force: true }); }
+  }
+  /* Het manifest van de kandidaat is een anker van elke vorm die een kandidaat
+     leest (tegenkeuring D3 ronde 2, mutanten P7 en P8): de lijst van ankers
+     zelf kan het verliezen, en dan haalt het wegnemen ervan niets meer weg. */
+  const manifest = "m.platform !== 'darwin' || m.arch !== 'arm64'";
+  const leest = [K.ZONDER_MACOS['scripts/native-rehearsal.js'][0], K.ZONDER_MACOS['scripts/native-release.js'].find(v => v.opdracht.test('node scripts/native-release.js verify x y'))];
+  for (const v of leest) assert.ok(v && v.bron.some(b => b.bestand === 'scripts/lib/native-artifact.js' && b.tekst === manifest), String(v && v.opdracht));
+  /* Per doel en per vorm: elk anker uit de code halen, en dan bewijst de rij niets meer. */
+  const gevallen = [['scripts/native-rehearsal.js', 'kandidaat.rtgp "$GITHUB_SHA" bewijs.json'], ['scripts/native-release.js', 'build .release/native'],
+    ['scripts/native-release.js', 'attest kandidaat.rtgp bewijs.json'], ['scripts/native-release.js', 'verify kandidaat.rtgp "$GITHUB_SHA"']];
+  for (const [doel, args] of gevallen) {
+    const vorm = K.ZONDER_MACOS[doel].find(v => v.opdracht.test('node ' + doel + ' ' + args));
+    const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-macos-'));
+    try {
+      const echt = new Map(K.ZONDER_MACOS[doel].flatMap(v => v.bron).map(b => [b.bestand, fs.readFileSync(path.join(WORTEL, b.bestand), 'utf8')]));
+      for (const [f, tekst] of echt) { fs.mkdirSync(path.dirname(path.join(wortel, f)), { recursive: true }); fs.writeFileSync(path.join(wortel, f), tekst); }
+      const yml = { 'w.yml': kop.concat(job('mac', 'macos-15', stap('node ' + doel + ' ' + args))) };
+      assert.equal(deelIn(yml, { wortel }).get(doel).klasse, 'platform', args);
+      for (const b of vorm.bron) {
+        fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand).split(b.tekst).join('/* ' + b.tekst + ' */'));
+        assert.match(K.bronOntbreekt(vorm, wortel), /bevat niet meer: /);
+        assert.equal(deelIn(yml, { wortel }).get(doel).klasse, null, args + ': ' + b.tekst);
+        fs.writeFileSync(path.join(wortel, b.bestand), echt.get(b.bestand));
+      }
+    } finally { fs.rmSync(wortel, { recursive: true, force: true }); }
+  }
 });
 
 /* Elke rij een klasse, maar niet dezelfde: geen klasse. Strenger dan nodig,

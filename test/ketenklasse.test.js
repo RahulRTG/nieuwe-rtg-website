@@ -124,6 +124,15 @@ test('de restlijst van het geheim is klein, en zakt als het anker uit de code ve
   }
   assert.equal(K.ZONDER_GEHEIM['scripts/takken.js'].opdracht.test('node scripts/takken.js'), false, 'de droogloop is geen vorm zonder geheim');
   assert.equal(K.ZONDER_GEHEIM['scripts/takken.js'].opdracht.test("node scripts/takken.js --max='40' --verwijder"), true);
+  /* takken.js kijkt met argv.includes('--verwijder'): een waarde of een langer
+     woord is voor het script een droogloop, en die is lokaliseerbaar
+     (tegenkeuring D3 ronde 2, en mutant G6 zonder het eind van het woord). */
+  for (const droog of ['node scripts/takken.js --verwijder=nee', 'node scripts/takken.js --verwijder=ja --max=40', 'node scripts/takken.js --verwijderen'])
+    assert.equal(K.ZONDER_GEHEIM['scripts/takken.js'].opdracht.test(droog), false, droog);
+  assert.ok(K.ZONDER_GEHEIM['scripts/takken.js'].bron.some(b => b.tekst.includes("process.argv.includes('--verwijder')")),
+    'de vorm van de rij hangt aan hoe het script het woord leest, en dat is een anker');
+  assert.equal(deelIn({ 'w.yml': kop.concat(job('opruimen', null, stap('node scripts/takken.js --verwijder=nee', { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }))) })
+    .get('scripts/takken.js').klasse, null);
   const doel = 'scripts/release-workflow-bewijs.js';
   const regel = K.ZONDER_GEHEIM[doel];
   const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-geheim-'));

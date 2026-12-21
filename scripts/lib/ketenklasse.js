@@ -148,9 +148,12 @@ const ZONDER_GEHEIM = Object.freeze({
   'scripts/gewichtvoorstel.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/gewichtvoorstel\.js(?:\s|$)/,
     waarom: 'zet een nieuw gewichtregister op een tak en opent er een pull request voor, beide met het token; zonder token doet hij geen voorstel',
     bron: [{ bestand: 'scripts/gewichtvoorstel.js', tekst: "  if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) {\n    zeg('geen token of repository in de omgeving; het oordeel staat hierboven,',\n      'het voorstel wordt niet gedaan.');\n    return 0;\n  }" }] }),
-  'scripts/takken.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/takken\.js\s(?:.*\s)?--verwijder(?:[\s=]|$)/,
+  /* Het woord --verwijder zoals het script het leest (argv.includes): met een
+     waarde of als langer woord is het een droogloop (tegenkeuring D3 ronde 2). */
+  'scripts/takken.js': Object.freeze({ naam: 'GITHUB_TOKEN', opdracht: /^node scripts\/takken\.js\s(?:.*\s)?--verwijder(?:\s|$)/,
     waarom: 'verwijdert takken langs de API; zonder token is niet vast te stellen welke open PR\'s er zijn, en dan stopt hij met 1 zonder iets te verwijderen',
-    bron: [{ bestand: 'scripts/takken.js', tekst: '  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;\n  if (!token || !repo) return null;' },
+    bron: [{ bestand: 'scripts/takken.js', tekst: "const verwijderen = process.argv.includes('--verwijder');" },
+      { bestand: 'scripts/takken.js', tekst: '  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;\n  if (!token || !repo) return null;' },
       { bestand: 'scripts/takken.js', tekst: "  if (verwijderen && openPr === null) {\n    console.error('Kon niet vaststellen welke pull requests openstaan, dus er wordt niets verwijderd.');" }] })
 });
 

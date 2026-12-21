@@ -1226,6 +1226,29 @@ test('een #-regel in een tekst, en wat de lezer van de stap anders leest dan bas
   assert.equal(twee(stap(BOUW).concat(blok(CP), upload)), null, 'INVOER: tussen build en upload');
 });
 
+/* EEN LUS, SELECT EN TEST -a OF -o (tegenkeuring aanval 3, code). Drie
+   mutanten bleven leven: K6g (de laatste naamtoets van zetIets uit) en N-K12,
+   N-K13 en N-K14 (ALS_NAAM zonder -a en -o, of elk woord met een - ervoor als
+   operand). Alleen die naamtoets vangt for en select over de naam, en zonder
+   -a en -o leest test de volgende waarde als naam met een index, die als som
+   de naam zet: met x=-v zet [ X -a "$x" 'a[n]' ] in bash 5.2 RTG_LIVE_URL op
+   3000. Geen toets kende die vormen. */
+test('wat de stap voor de rij zet: for, select en wait over de naam, en test -a of -o voor een naam als waarde', () => {
+  const blok = (ws, doel, rij, env, voor, als) => deelIn({ [ws]: kop.concat(job('j', null, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          ' + rij, '        env:'], Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)), null, als)) }).get(doel).klasse;
+  const gevallen = [
+    ['live-monitor.yml', 'scripts/sonde.js', 'node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' }, 'productie', 'RTG_LIVE_URL', LIVE_ALS],
+    ['w.yml', 'scripts/outputcollect.js', 'node scripts/outputcollect.js ../c x "$CI_RUN_ID" ../uit', { CI_RUN_ID: '${{ inputs.ci_run }}' }, 'vorige-run', 'CI_RUN_ID'],
+    ['w.yml', 'scripts/evidence-base.js', 'node scripts/evidence-base.js', { GITHUB_TOKEN: '${{ github.token }}' }, 'geheim', 'GITHUB_TOKEN']];
+  for (const [ws, doel, rij, env, klasse, naam, als] of gevallen) {
+    const n = 'p=' + naam.slice(0, 3) + '; q=' + naam.slice(3) + '; n="${p}${q}=3000"';
+    assert.equal(blok(ws, doel, rij, env, [n, 'x=-n; [ X = "$x" ] || true', 'test -n "$x"'], als), klasse, 'de opzet: ' + doel);
+    for (const voor of [['for ' + naam + ' in http://127.0.0.1:3000; do :; done'], ['select ' + naam + ' in x; do break; done < keuze.txt'],
+      ['wait -p ' + naam], [n, 'x=-v; [ X -a "$x" \'a[n]\' ] || true'], [n, 'x=-v; [ \'\' -o "$x" \'a[n]\' ] || true'], [n, 'x=-v; test X -a "$x" \'a[n]\' || true']])
+      assert.equal(blok(ws, doel, rij, env, voor, als), null, doel + ' na ' + voor.join(' / '));
+  }
+});
+
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
    ronde 2). Hier haalde een andere vorm in de Slotsuite een doel met een
    bewezen klasse uit keten-eigen, maar alleen als een stap van de Slotsuite

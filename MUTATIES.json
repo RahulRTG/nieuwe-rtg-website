@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-21T14:53:33.370Z",
-    "commit": "fc6a2ed2e",
+    "op": "2026-12-21T15:28:15.562Z",
+    "commit": "867b28903",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 5,
     "instrument": "scripts/mutatie.js",
     "node": "v22.23.5"
   },
@@ -26377,6 +26377,14 @@
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "CSS-contract; alle safe-area-inset-bottom-verwijzingen hernoemen laat de toets zakken"
+    },
+    "werkos-productiepoort.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/middleware/werkos-productiepoort.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "werkos-schil.e2e.js": {
       "soort": "puur",

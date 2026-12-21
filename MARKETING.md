@@ -763,7 +763,29 @@ reacties onder de post ziet het niet.
    *Besloten op 21 december 2026: ja.* `CONSOLIDATIE.md` noemt "WorkOS (het
    kantoor)" zonder routes; de eigenaar rekende Werk OS (projecten, tickets,
    betaalherinneringen) erbij. Gevolg: Werk OS moet voor de lancering dezelfde
-   productiepoort halen als de rest van de kern. Dat werk is nog niet gedaan.
+   productiepoort halen als de rest van de kern.
+   *Stand op 21 december 2026: de poort staat er.* In productie zijn
+   `/api/bedrijf`, `/api/werk-gast` en `/api/werk-leverancier` dicht (503,
+   `functie-niet-beschikbaar`) tot `RTG_WERKOS_VRIJGEGEVEN=1` samengaat met een
+   commit-gebonden runtimebewijs en een getekend extern dossier waarin
+   juridische vrijgave, DPIA, een onafhankelijke pentest en een bewezen
+   back-upherstel groen zijn (`server/config/werkos-vrijgave.js`,
+   `server/middleware/werkos-productiepoort.js`). De interne ingangen sluiten
+   met hetzelfde besluit: de afdelingsagents lezen Werk OS dan niet, en de
+   Experience-broker voert geen Werk OS-opdracht uit. Open blijven alleen vier
+   veilige uitgangen: een sleutel intrekken, een uitgavegoedkeuring intrekken,
+   een storing melden en de stand van de eigen betaling van een gast.
+   Wat Werk OS nog moet bewijzen voordat die vrijgave zin heeft (gelezen uit
+   de registers van 11 tot 21 december, nog vers te meten): voor 116 van de
+   155 routes is niet bewezen dat een zaak niet bij andermans gegevens kan,
+   waaronder alle factuurroutes; 8 van de 155 routes hebben een toets met een
+   verkeerde rol; bij 3 routes is het verklaarde recht strenger dan wat de
+   route controleert (`ondernemen/factuur/herinnering/verstuur`, `…/voorbeeld`,
+   `zaakregie`); 3 routes voeren een herhaald verzoek opnieuw uit; 14
+   toetsbestanden zijn nog niet door de mutatieproef gegaan. De volgorde is die
+   van het besluit: eerst de toegang tot andermans gegevens bij de facturen.
+   De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
+   werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
 4. **De directe factuur-AI**: laten staan, of ook via de balie?
 

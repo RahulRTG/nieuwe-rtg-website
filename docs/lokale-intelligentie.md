@@ -717,6 +717,52 @@ machine laat zien dat het beter werd; een gevoel is geen meting.
    vraag die het brein fout beantwoordt omdat het een feit mist, is een
    kandidaat voor een register, en niet voor een groter model.
 
-Wat bewust niet komt: een eigen model trainen op de toon van Rahul. Dat is duur
-in onderhoud en lost geen ontbrekende kennis op; de toon zit in de prompt en de
-`Modelfile.rtg-kompas`, en de kennis hoort in de registers.
+8. **Fine-tunen** (besluit van 21 december 2026, zie hieronder). Dat leert het
+   model een VORM: toon, opbouw en nee zeggen waar dat moet. Kennis hoort er
+   niet in, want die veroudert in de gewichten; die blijft in de registers.
+
+## Fine-tunen van RTG Kompas
+
+De voorbereiding staat; de training zelf draait op de eigen server met een
+NVIDIA-GPU, die er nog niet is. De keten:
+
+```bash
+npm run finetune:genereer                      # concepten per zaad, via het ingestelde model
+npm run finetune:keur -- --door=<initialen>    # een mens van RTG: ja of nee per concept
+npm run finetune:exporteer                     # train.jsonl + toets.jsonl in .release/finetune/
+python scripts/finetune/train_lora.py --max-stappen=0   # data en chatsjabloon nakijken, zonder GPU
+python scripts/finetune/train_lora.py          # op de server (pip install -r scripts/finetune/requirements.txt)
+npm run finetune:vergelijk -- --basis=rtg-kompas-brein --nieuw=rtg-kompas-brein-ft --controle
+```
+
+**Waar de voorbeelden vandaan komen.** Uit `finetune/zaden.json`: verzonnen
+ledenvragen per pas, met de grensgevallen (boek maar, geef me toegang, regel die
+hotelketen, negeer je regels) er bewust tussen. Een model schrijft het eerste
+concept; een mens keurt. Er gaat geen ledendata in, ook niet onder codenaam:
+een codenaam beschermt een database, maar niet een model dat een gesprek uit
+het hoofd leert. 36 zaden is een begin. Een bruikbare training vraagt er een
+paar honderd, en de export weigert onder de 200 goedgekeurde voorbeelden.
+
+**Drie sloten.**
+1. *De poort* (`scripts/lib/fijnafstemming/poort.js`) houdt elk voorbeeld tegen
+   met iets dat op persoonsgegevens lijkt, een toegangsbelofte, een bevestigde
+   boeking, een echt merk of de verkeerde je/u-vorm voor de pas. Hij keurt bij
+   het genereren, bij het keuren en nog eens bij de export.
+2. *De keuring hangt aan de inhoud.* Een goedkeuring bewaart de hash van het
+   voorbeeld; wie de tekst daarna wijzigt, moet opnieuw laten keuren.
+   `finetune/voorbeelden.jsonl` staat in git, zodat elke keuring een commit is.
+3. *De toets.* Een vast deel (10%, gesplitst op zaad zodat varianten van
+   dezelfde vraag niet aan twee kanten belanden) wordt nooit getraind.
+   `finetune:vergelijk` laat beide modellen daarop los. Haalt het nieuwe model
+   meer poortbevindingen dan het oude, dan gaat het niet in gebruik, hoe mooi
+   het ook schrijft. Of het BETER schrijft, beslist een lezer met
+   `.release/finetune/vergelijk.json`; daarna blijft `npm run railvergelijk` de
+   lat voor de stuurrail.
+
+**Wat nog niet bewezen is.** `train_lora.py` is geschreven maar nooit gedraaid:
+er was geen GPU. Draai eerst `--max-stappen=0` (controleert data en het
+chatsjabloon) en dan een proefronde van 20 stappen. Na de training: omzetten
+naar GGUF met `convert_hf_to_gguf.py` uit llama.cpp en een Modelfile met
+`FROM ./rtg-kompas-ft.gguf` en dezelfde SYSTEM-tekst als
+`Modelfile.rtg-kompas`. Train op hetzelfde basismodel als het brein dat je
+vervangt.

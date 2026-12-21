@@ -135,6 +135,22 @@ test('een lokaal plan dat niet af te leiden is, laat de ladder zakken', t => {
   assert.throws(() => meet(), /werkstroom onleesbaar/);
 });
 
+/* EEN SLOTSUITE DIE NIET LAADT, LAAT DE LADDER OOK ZAKKEN (herstelronde 5).
+   scripts/slotsuite.js leidt bij het laden veel af uit ci.yml, en elk daarvan
+   kan weigeren. meet() ving dat stil af met een lege lijst lagen: dan is het
+   profiel leeg, telt alleenKeten 55 in plaats van 24, en daalt
+   deelsLokaalRijen van 51 naar 22, wat een ratel met richting omlaag als winst
+   leest. Onleesbaar is niet afwezig (BEWIJSMACHINE.md, BM-B). */
+test('een Slotsuite die niet te laden is, laat de ladder zakken', t => {
+  const Module = require('node:module');
+  const echt = Module._load;
+  t.mock.method(Module, '_load', function (verzoek) {
+    if (/(^|\/)slotsuite(\.js)?$/.test(verzoek)) throw new Error('weiger: ci.yml leest anders');
+    return echt.apply(this, arguments);
+  });
+  assert.throws(() => meet(), /de bewijsladder kan de Slotsuite niet laden.*weiger: ci\.yml leest anders/);
+});
+
 /* EEN HERLEIDE RIJ TELT, MAAR HET REGISTER ZEGT IN WELKE VORM. De deltapoort
    draait hier met de lege base.sha van push en workflow_dispatch, en dat is niet
    de PR-vorm. Zonder `herleiding` bij het mechanisme leest "lokaal" als "de

@@ -532,7 +532,14 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
 function meet(opties) {
   const o = opties || {};
   let lagen = o.lagen;
-  if (!lagen) try { lagen = require('./slotsuite.js').LAGEN || []; } catch (e) { lagen = []; }
+  /* EEN SLOTSUITE DIE NIET LAADT, LAAT DEZE METER ZAKKEN (herstelronde 5).
+     slotsuite.js leidt bij het laden veel af uit ci.yml, en elk daarvan kan
+     weigeren. Hier stond een catch met een lege lijst lagen: dan meet de
+     ladder zonder melding met een leeg profiel, en daalt deelsLokaalRijen. */
+  if (!lagen) {
+    try { lagen = require('./slotsuite.js').LAGEN; } catch (e) { throw new Error('de bewijsladder kan de Slotsuite niet laden (scripts/slotsuite.js): ' + e.message, { cause: e }); }
+    if (!Array.isArray(lagen)) throw new Error('de bewijsladder kan de Slotsuite niet laden (scripts/slotsuite.js): geen LAGEN');
+  }
   const keten = ketenPoorten();
   const lokaal = slotsuiteDoelen(lagen);
   for (const doel of lokaal) {

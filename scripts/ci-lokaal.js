@@ -232,7 +232,12 @@ function voorzieningStaat(naam, gat, vers, wortel) {
     uit = anders ? { er: false, hoe: anders } : { er: true };
   } else if (naam === 'browser') {
     uit = module.exports.vastgelegdeBrowser(w);
-  } else uit = { er: true };
+  } else {
+    /* Een naam zonder eigen peiling is er niet. Hier stond {er: true}: een
+       nieuwe voorziening zonder tak telde meteen als aanwezig, ook in laagMist
+       van de Slotsuite (herstelronde 5). */
+    uit = { er: false, hoe: 'onbekende voorziening ' + naam + ': de lokale keten heeft er geen peiling voor' };
+  }
   if (!BOOM(naam)) voorzieningCache.set(sleutel, uit);
   return uit;
 }

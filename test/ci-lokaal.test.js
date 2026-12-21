@@ -2060,3 +2060,16 @@ test('een rij ziet public/dist alleen als zijn job eerder bouwt, en wat een rij 
     fs.rmSync(map, { recursive: true, force: true });
   }
 });
+
+/* EEN ONBEKENDE VOORZIENING IS ER NIET (herstelronde 5). voorzieningStaat gaf
+   voor een naam zonder eigen tak {er: true}: een nieuwe voorziening waar
+   niemand een peiling voor schreef, telde dan meteen als aanwezig, ook in
+   laagMist van de Slotsuite. Nu andersom: zonder peiling is ze er niet, en de
+   reden zegt dat. */
+test('een voorziening zonder eigen peiling is er niet, en zegt waarom', () => {
+  for (const naam of ['rtg-onbekend', 'xvfb', 'rust']) {
+    const s = lokaal.voorzieningStaat(naam, { opdracht: '' }, true);
+    assert.equal(s.er, false, naam + ' heeft geen peiling en telt toch als aanwezig');
+    assert.match(s.hoe, /onbekende voorziening/);
+  }
+});

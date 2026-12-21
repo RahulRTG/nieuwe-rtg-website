@@ -183,6 +183,12 @@ test('de sluiting volgt een kind dat een bestand letterlijk start, in elke vorm'
       "cp.execFile(process.execPath, ['scripts/k.js']);",
       "cp.spawnSync(process.execPath, ['server/l.js']);",
       "cp.spawnSync(process.execPath, ['--naam=" + 'y'.repeat(240) + "', 'scripts/m.js']);",
+      /* Een kind na een =, direct na de } van een sjabloon, en een kale
+         ./naam naast de starter (tegenkeuring D3 ronde 3, mutanten S16, S17
+         en S19). */
+      "cp.execSync('node --require=scripts/o.js scripts/leeg.js');",
+      "cp.execSync(`node ${ROOT}scripts/p.js`);",
+      "cp.fork('./q.js');",
       "cp.execSync('echo it\\'s && node scripts/n.js');"].join('\n') + '\n',
     'scripts/a.js': 'const x = process.env.GITHUB_SHA;\n',
     'scripts/b.js': 'const x = process.env.GITHUB_REF;\n',
@@ -197,13 +203,17 @@ test('de sluiting volgt een kind dat een bestand letterlijk start, in elke vorm'
     'scripts/k.js': 'const x = process.env.GITHUB_BASE_REF;\n',
     'server/l.js': 'const x = process.env.RUNNER_NAME;\n',
     'scripts/m.js': 'const x = process.env.GITHUB_ACTOR;\n',
-    'scripts/n.js': 'const x = process.env.GITHUB_EVENT_NAME;\n'
+    'scripts/n.js': 'const x = process.env.GITHUB_EVENT_NAME;\n',
+    'scripts/o.js': 'const x = process.env.GITHUB_JOB;\n',
+    'scripts/p.js': 'const x = process.env.GITHUB_RUN_NUMBER;\n',
+    'scripts/lib/q.js': 'const x = process.env.RUNNER_TOOL_CACHE;\n'
   });
   const gat = { opdracht: 'node scripts/lib/starter.js', opgelost: 'node scripts/lib/starter.js', basis: '' };
   assert.deepEqual(RS.vanGat(gat, new Set(), { wortel: w }).open.map(l => l.bestand + ' ' + l.naam).sort(), [
     'scripts/a.js GITHUB_SHA', 'scripts/b.js GITHUB_REF', 'scripts/c.js RUNNER_OS', 'scripts/e.js GITHUB_RUN_ID',
     'scripts/f.js GITHUB_ACTIONS', 'scripts/g.js CI', 'scripts/h.cjs GITHUB_WORKFLOW', 'scripts/i.js RUNNER_ARCH', 'scripts/j.js GITHUB_HEAD_REF',
-    'scripts/k.js GITHUB_BASE_REF', 'scripts/lib/d.js RUNNER_TEMP', 'scripts/m.js GITHUB_ACTOR', 'scripts/n.js GITHUB_EVENT_NAME', 'server/l.js RUNNER_NAME']);
+    'scripts/k.js GITHUB_BASE_REF', 'scripts/lib/d.js RUNNER_TEMP', 'scripts/lib/q.js RUNNER_TOOL_CACHE', 'scripts/m.js GITHUB_ACTOR', 'scripts/n.js GITHUB_EVENT_NAME',
+    'scripts/o.js GITHUB_JOB', 'scripts/p.js GITHUB_RUN_NUMBER', 'server/l.js RUNNER_NAME']);
 });
 
 test('de echte boom: de bekende letterlijke kinderen, en de stappen van de meetronde', () => {

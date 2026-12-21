@@ -33,8 +33,10 @@ function deelIn(bestanden, opties) {
     return K.deel(doelen, Object.assign({ werkstromen: W.werkstromen(map), profiel: [] }, opties));
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 }
-const job = (naam, runsOn, stappen, env) => ['  ' + naam + ':', '    runs-on: ' + (runsOn || 'ubuntu-latest')]
-  .concat(env ? ['    env:'].concat(Object.entries(env).map(([k, v]) => '      ' + k + ': ' + v)) : [], ['    steps:'], stappen);
+const job = (naam, runsOn, stappen, env, als) => ['  ' + naam + ':', '    runs-on: ' + (runsOn || 'ubuntu-latest')]
+  .concat(als ? ['    if: ' + als] : [], env ? ['    env:'].concat(Object.entries(env).map(([k, v]) => '      ' + k + ': ' + v)) : [], ['    steps:'], stappen);
+/* De job van de live-sonde draait alleen als de keten een live adres kent. */
+const LIVE_ALS = "${{ vars.RTG_LIVE_URL != '' }}";
 const stap = (run, env) => ['      - run: ' + run].concat(env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []);
 
 test('de klassen zijn een gesloten verzameling, en de restlijst is klein en draagt zijn bewijs', () => {
@@ -135,16 +137,16 @@ test('de restlijst van het geheim is klein, en zakt als het anker uit de code ve
 test('een keten-eigen doel met een lokaliseerbare of een lokale rij erbij, telt niet meer als keten-eigen', () => {
   const doel = 'scripts/sonde.js';
   const live = { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' };
-  const eigen = job('meet', null, stap('node ' + doel + ' "$RTG_LIVE_URL" --melden', live));
+  const eigen = job('meet', null, stap('node ' + doel + ' "$RTG_LIVE_URL" --melden', live), null, LIVE_ALS);
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(eigen) }).get(doel).klasse, 'productie');
   const artefact = job('later', null, ['      - uses: actions/download-artifact@v4'].concat(stap('node ' + doel + ' "$RTG_LIVE_URL" --melden')));
   const a = deelIn({ 'live-monitor.yml': kop.concat(eigen, artefact) }).get(doel);
   /* Dezelfde opdracht valt als tweeling uit het plan (scripts/ci-lokaal.js), en
      telt hier toch met zijn eigen oordeel. */
-  assert.deepEqual(a, { klasse: null, waarom: 'live-monitor.yml:14 bewijst geen klasse (artefact): lokaliseerbaar' });
+  assert.deepEqual(a, { klasse: null, waarom: 'live-monitor.yml:15 bewijst geen klasse (artefact): lokaliseerbaar' });
   const lokaal = job('hier', null, stap('node ' + doel + ' http://127.0.0.1:3000'));
   const l = deelIn({ 'live-monitor.yml': kop.concat(eigen, lokaal) }).get(doel);
-  assert.deepEqual(l, { klasse: null, waarom: 'live-monitor.yml:13 draait hier' });
+  assert.deepEqual(l, { klasse: null, waarom: 'live-monitor.yml:14 draait hier' });
 });
 
 test('een invoer die een andere run noemt, en geen andere invoer', () => {
@@ -218,7 +220,7 @@ test('de producent: de lezer erft de klasse van wat alleen een keten-eigen doel 
      eerst: wie het pad na een ander noemt, leest het ook, en erft dan zelf.) */
   const twee = kop.concat(job('live', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=lijst.json',
     '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json', '        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}',
-    '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}'].concat(leest)));
+    '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}'].concat(leest), null, LIVE_ALS));
   const gemengd = deelIn({ 'live-monitor.yml': twee });
   assert.equal(gemengd.get('scripts/outputcollect.js').klasse, 'vorige-run');
   assert.equal(gemengd.get('scripts/sonde.js').klasse, 'productie');
@@ -246,15 +248,26 @@ test('de producent: een stap zonder rij maakt het bestand, en dan bewijst hij ni
   assert.deepEqual(uit.get('scripts/triage.js'), { klasse: null, waarom: 'w.yml:8 bewijst geen klasse (producent): lokaliseerbaar' });
 });
 
-const live = env => job('sonde', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:', '          RTG_LIVE_URL: ' + env]);
+const live = (env, als) => job('sonde', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:',
+  '          RTG_LIVE_URL: ' + env], null, als === undefined ? LIVE_ALS : als);
+/* HET ANKER DRAAGT DE KLASSE (tegenkeuring D3 ronde 1): dat de rij de live
+   productie bevraagt, staat in de rij. Hij krijgt vars.RTG_LIVE_URL mee en geeft
+   die als adres door, in een job die alleen draait als de keten een live adres
+   kent. Dat de sonde elk adres aanneemt, bewijst niets; dat is juist wat hem
+   hier lokaal laat draaien. */
 test('de restlijst: de productie alleen in de vorm van zijn rij, en met de code die het bewijs is', () => {
   const doel = 'scripts/sonde.js';
-  assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) }).get(doel).klasse, 'productie');
+  const echt = deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) }).get(doel);
+  assert.equal(echt.klasse, 'productie');
+  assert.match(echt.waarom, /vars\.RTG_LIVE_URL/);
   /* Een andere werkstroom, een andere waarde of een andere opdracht: geen bewijs. */
   assert.equal(deelIn({ 'ander.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) }).get(doel).klasse, null);
   assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ inputs.url }}')) }).get(doel).klasse, null);
   const twee = kop.concat(live('${{ vars.RTG_LIVE_URL }}'), job('ook', null, stap('node ' + doel + ' "$U" --melden', { U: '${{ vars.RTG_LIVE_URL }}' })));
   assert.equal(deelIn({ 'live-monitor.yml': twee }).get(doel).klasse, null);
+  /* Zonder de voorwaarde op de job, of met een andere: geen bewijs. */
+  assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}', '')) }).get(doel).klasse, null);
+  assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}', '${{ always() }}')) }).get(doel).klasse, null);
 });
 
 /* DE CODE DIE HET BEWIJS IS. Een kopie van de bestanden van de restlijst in een
@@ -280,14 +293,33 @@ test('de restlijst zakt als het bewijs uit de code verdwijnt', () => {
   } finally { fs.rmSync(wortel, { recursive: true, force: true }); }
 });
 
+/* DE INVOER IS DE DUUR VAN DE RUNNERS (tegenkeuring D3 ronde 1). Het anker was
+   eerst een stempel (`waar: ... 'ci' : 'lokaal'`) en een registerpad: dat zegt
+   niets over waar de invoer vandaan komt. Nu: de rij geeft door wat `find` in
+   duurmetingen vindt als --lees, na de download van de artefacten toetsduur-*,
+   en elk artefact met die naam is een .toetsduur die een andere job uploadt. */
 test('de restlijst: de duur van de runners alleen na de download van hun metingen', () => {
   const doel = 'scripts/toetsduur.js';
-  const dekking = download => job('dekking', null, (download ? ['      - uses: actions/download-artifact@v4', '        with:',
+  const scherf = (pad, naam) => job('scherf', null, ['      - run: npm test', '      - uses: actions/upload-artifact@v4', '        with:',
+    '          name: ' + (naam || 'toetsduur-scherf-1'), '          path: ' + (pad || '.toetsduur')]);
+  const dekking = (download, vind) => job('dekking', null, (download ? ['      - uses: actions/download-artifact@v4', '        with:',
     '          pattern: toetsduur-*', '          path: duurmetingen'] : []).concat(['      - run: |',
-    '          gevonden=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--lees /\' | tr \'\\n\' \' \')',
+    '          gevonden=' + (vind === undefined ? '$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--lees /\' | tr \'\\n\' \' \')' : vind),
     '          node ' + doel + ' $gevonden --schrijf']));
-  assert.equal(deelIn({ 'ci.yml': kop.concat(dekking(true)) }).get(doel).klasse, 'runner');
-  assert.deepEqual(deelIn({ 'ci.yml': kop.concat(dekking(false)) }).get(doel), { klasse: null, waarom: 'ci.yml:7 bewijst geen klasse (variabele): lokaliseerbaar' });
+  const uit = deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true)) }).get(doel);
+  assert.equal(uit.klasse, 'runner', JSON.stringify(uit));
+  assert.match(uit.waarom, /toetsduur-\*/);
+  assert.deepEqual(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(false)) }).get(doel), { klasse: null, waarom: 'ci.yml:15 bewijst geen klasse (variabele): lokaliseerbaar' });
+  /* Zonder een job die de metingen uploadt, of met een artefact van die naam dat iets anders is: geen bewijs. */
+  assert.equal(deelIn({ 'ci.yml': kop.concat(dekking(true)) }).get(doel).klasse, null);
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), scherf('TOETSDUUR.json', 'toetsduur-register').map(r => r.replace('  scherf:', '  ander:')), dekking(true)) }).get(doel).klasse, null);
+  /* Uploadt alleen de job van de rij zelf zo'n artefact, dan meet hij zichzelf en niet de runners. */
+  const zelf = dekking(true).concat(['      - uses: actions/upload-artifact@v4', '        with:', '          name: toetsduur-dekking', '          path: .toetsduur']);
+  assert.equal(deelIn({ 'ci.yml': kop.concat(zelf) }).get(doel).klasse, null);
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), zelf) }).get(doel).klasse, 'runner');
+  /* Zonder de `find` die de gevonden metingen als --lees doorgeeft: geen bewijs. */
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '"--lees duurmetingen/x"')) }).get(doel).klasse, null);
+  assert.equal(deelIn({ 'ci.yml': kop.concat(scherf(), dekking(true, '$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--ronde /\')')) }).get(doel).klasse, null);
 });
 
 test('zonder rij in de keten, of in de Slotsuite in een andere vorm, bewijst een doel niets', () => {

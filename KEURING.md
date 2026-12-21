@@ -576,6 +576,28 @@ checkout, een andere vorm in de Slotsuite) houdt het mechanisme in
 graad van de sporten veranderen er niet door: een keten-eigen mechanisme draait
 hier evenmin.
 
+**De ankers van de restlijst dragen de klasse, en niets anders** (tegenkeuring
+D3 ronde 1). Voor de productie is dat de rij zelf: hij krijgt
+`vars.RTG_LIVE_URL` mee, geeft `"$RTG_LIVE_URL"` door en staat in een job die
+alleen draait als die variabele er is; dat de sonde elke URL aanneemt, bewijst
+niet dat hij de productie meet. Voor de runner is het de bron van de invoer:
+wat `find` in `duurmetingen` aan `.toetsduur` vindt, na de download van de
+artefacten `toetsduur-*` die andere jobs van de run uploaden, en de code die
+die paden tot de meting maakt; een stempel `ci` zegt niets over waar de invoer
+vandaan komt.
+
+**Een andere vorm in de Slotsuite haalt een doel met opzet uit keten-eigen.**
+Draait de Slotsuite een doel hier in een andere vorm dan zijn rij in de keten
+(de sonde tegen `127.0.0.1` in plaats van tegen de live productie), dan is dat
+een ander experiment (`BEWIJSMACHINE.md` par. 6a) en meet het hier niet wat de
+keten meet. Toch telt het doel dan in `alleenKeten` en niet in `ketenEigen`:
+dat er hier een vorm van draait, zegt dat er iets te lokaliseren valt, en bij
+twijfel telt een doel in `alleenKeten` (dicht falen). Dat is een ontwerpkeuze
+en geen gat: wie zo'n lokale benadering toevoegt, ziet `alleenKeten` stijgen
+en schrijft dat op als een versoepeling met een notitie, in plaats van de
+benadering weg te laten om het getal laag te houden. `alleenKetenTotaal`
+verandert er niet door.
+
 **Zes registers dragen geen stempel, en drie staan hier niet eens.** Een bewijs
 zonder stempel hoort bij geen enkele commit; `scripts/lib/stempel.js` bestaat al
 en legt vast waartegen er gemeten is (commit, vuile boom). `NORM.json`,

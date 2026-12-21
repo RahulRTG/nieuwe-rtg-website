@@ -764,8 +764,27 @@ test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen al
   assert.deepEqual(rest, restZonder, 'de splitsing raakt een ander getal');
 });
 
-/* ELK KETEN-EIGEN DOEL BEWIJST ZIJN KLASSE, hier los nagerekend uit het plan
-   en de werkstromen, en niet met de regels van scripts/lib/ketenklasse.js. */
+/* ELK KETEN-EIGEN DOEL BEWIJST ZIJN KLASSE, nagerekend uit het plan en de
+   werkstromen met eigen, grovere regels dan die van scripts/lib/ketenklasse.js.
+   Wat deze toets nagaat, per klasse, voor elke rij van het doel (de weggevallen
+   tweelingen erbij), en niets meer:
+     - geheim: de rij krijgt een `secrets.*` of het token onder een naam die de
+       regel van het doel in ZONDER_GEHEIM noemt, en de code die daar het
+       anker is, staat letterlijk in de bron;
+     - vorige-run: de opdracht of de omgeving noemt inputs.ci_run of
+       inputs.previous_*;
+     - platform: de job draait op een letterlijke macos-runner;
+     - productie: de rij krijgt vars.RTG_LIVE_URL mee als RTG_LIVE_URL, geeft
+       "$RTG_LIVE_URL" door, en de job draait alleen als die variabele er is;
+     - runner: de stap geeft wat `find` in duurmetingen aan .toetsduur vindt
+       door, na een download van toetsduur-* naar duurmetingen in dezelfde job,
+       en een andere job uploadt een .toetsduur als toetsduur-*;
+     - wie erft, noemt zijn producenten, en die zijn keten-eigen met dezelfde
+       klasse; zijn rij leest van de stap van zo'n producent.
+   Wat deze toets NIET nagaat: dat de code van het doel met die invoer doet wat
+   de klasse zegt (zonder het geheim niet kan, het adres meet, de paden leest).
+   Dat dragen de ankers in de code (ketenklasse.js) en de toets op de levende
+   restlijst hieronder; deze toets leest alleen hun aanwezigheid. */
 test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', t => {
   const echt = ci.plan;
   let rijen = null;
@@ -774,12 +793,13 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
   const eigen = new Map(uit.sporten.flatMap(s => s.mechanismen).filter(m => m.ketenEigen).map(m => [m.doel, m]));
   assert.ok(eigen.size > 0);
   const werkstromen = WH.werkstromen();
-  const runsOn = g => werkstromen.find(w => w.bestand === g.werkstroom).doc.jobs[g.job]['runs-on'];
+  const doc = g => werkstromen.find(w => w.bestand === g.werkstroom).doc;
+  const stappen = (d, job) => (d.jobs[job] || {}).steps || [];
   const expr = g => [g.opdracht].concat(Object.values(g.env || {})).join(' ');
+  const bron = f => require('../scripts/lib/bron').zonderCommentaar(fsH.readFileSync(pathH.join(__dirname, '..', f), 'utf8'));
+  const gezien = new Set();
   for (const [doel, m] of eigen) {
     assert.ok(Object.keys(KK.KLASSEN).includes(m.ketenEigen.klasse), doel + ' draagt een klasse buiten de verzameling');
-    /* De erfregel: wie zijn klasse erft, noemt zijn producenten, en die zijn
-       keten-eigen met dezelfde klasse. */
     const erft = m.ketenEigen.producent || [];
     for (const d of erft) assert.equal((eigen.get(d) || { ketenEigen: {} }).ketenEigen.klasse, m.ketenEigen.klasse, doel + ' erft van ' + d);
     const van = rijen.filter(r => r.doel === doel).concat((rijen.weggevallen || []).filter(r => r.doel === doel));
@@ -788,15 +808,40 @@ test('elk keten-eigen doel bewijst zijn klasse uit zijn rijen, los nagerekend', 
     assert.deepEqual(new Set(m.ketenEigen.rijen.map(x => x.rij + ' ' + x.opdracht)), new Set(van.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.gat.opdracht)), doel);
     assert.ok(m.ketenEigen.rijen.every(x => typeof x.bewijs === 'string' && x.bewijs.length > 20), doel + ' heeft een rij zonder bewijs');
     for (const r of van) {
-      const g = r.gat, waar = doel + ' ' + g.werkstroom + ':' + g.regel;
+      const g = r.gat, waar = doel + ' ' + g.werkstroom + ':' + g.regel, d = doc(g), job = d.jobs[g.job];
       const stapVan = p => rijen.filter(x => x.gat.werkstroom === g.werkstroom && x.gat.job === g.job && x.gat.regel === p.regel).map(x => x.doel);
-      if (erft.length && (g.producenten || []).some(p => stapVan(p).some(d => erft.includes(d)))) continue;
-      if (m.ketenEigen.klasse === 'geheim') assert.equal(g.geheim, true, waar);
-      else if (m.ketenEigen.klasse === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
-      else if (m.ketenEigen.klasse === 'platform') assert.match(runsOn(g), /^macos-/, waar);
-      else assert.equal((KK.RESTLIJST[doel] || {}).klasse, m.ketenEigen.klasse, waar + ' staat niet op de restlijst');
+      if (erft.length) {
+        assert.ok((g.producenten || []).some(p => stapVan(p).some(x => erft.includes(x))), waar + ' erft, maar leest van geen producent');
+        gezien.add('erft');
+        continue;
+      }
+      const k = m.ketenEigen.klasse;
+      gezien.add(k);
+      if (k === 'geheim') {
+        const regel = KK.ZONDER_GEHEIM[doel];
+        assert.ok(regel, waar + ' heeft geen regel in ZONDER_GEHEIM');
+        assert.match(String((g.env || {})[regel.naam]), /\$\{\{\s*(?:secrets\.\w+|github\.token)\s*\}\}/, waar);
+        for (const b of regel.bron) assert.ok(bron(b.bestand).includes(b.tekst), waar + ': ' + b.bestand);
+      } else if (k === 'vorige-run') assert.match(expr(g), /\$\{\{\s*inputs\.(?:ci_run|previous_\w+)\s*\}\}/, waar);
+      else if (k === 'platform') assert.match(String(job['runs-on']), /^macos-/, waar);
+      else if (k === 'productie') {
+        assert.equal((g.env || {}).RTG_LIVE_URL, '${{ vars.RTG_LIVE_URL }}', waar);
+        assert.ok(g.opdracht.includes('"$RTG_LIVE_URL"'), waar);
+        assert.match(String(job.if), /vars\.RTG_LIVE_URL != ''/, waar);
+      } else {
+        assert.equal(k, 'runner', waar);
+        const i = stappen(d, g.job).findIndex(s => s.__regel === g.regel);
+        assert.ok(i >= 0 && /\$\(find duurmetingen -name \.toetsduur -type f \| sed 's\/\^\/--\w+ \/'/.test(stappen(d, g.job)[i].run), waar);
+        assert.ok(stappen(d, g.job).slice(0, i).some(s => /download-artifact/.test(s.uses || '') && s.with && s.with.pattern === 'toetsduur-*' && s.with.path === 'duurmetingen'), waar);
+        assert.ok(Object.entries(d.jobs).some(([id, j]) => id !== g.job && (j.steps || []).some(s => /upload-artifact/.test(s.uses || '') && s.with &&
+          String(s.with.name).startsWith('toetsduur-') && s.with.path === '.toetsduur')), waar);
+      }
     }
   }
+  /* Elke klasse en de erfregel hebben hier een doel: anders rekent deze toets
+     een tak na die op de echte data niets ziet, en belooft hij meer dan hij
+     nagaat. */
+  assert.deepEqual([...gezien].sort(), Object.keys(KK.KLASSEN).concat(['erft']).sort());
 });
 
 /* DE WEGGEVALLEN TWEELING TELT MEE (tegenkeuring D3 ronde 1). Valt een rij als

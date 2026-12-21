@@ -38,14 +38,34 @@
        geen `platform:macos` kent.
    Wat een rij bewijst, staat er bij: een klasse zonder bewijs bestaat niet.
 
-   DE RESTLIJST. Twee klassen staan niet in de rijen: dat een doel de live
-   productie bevraagt, of de duur van de GitHub-runners meet. Die staan in
-   RESTLIJST, per doel met een reden, met de vorm van de rij die het bewijs
-   draagt, en met letterlijke code (zonder commentaar, scripts/lib/bron.js) die
-   het bewijs IS. Verdwijnt die code, of krijgt het doel een rij in een andere
-   vorm, dan bewijst de rij niets meer en valt het doel terug in alleenKeten;
+   DE RESTLIJST. Twee klassen staan niet in een enkele rij: dat een doel de
+   live productie bevraagt, of de duur van de GitHub-runners meet. Die staan in
+   RESTLIJST, per doel met een reden, en met twee soorten anker die allebei de
+   KLASSE moeten dragen en niet iets anders (tegenkeuring D3 ronde 1):
+     - de vorm van de rij in zijn werkstroom. Voor de productie: de rij krijgt
+       vars.RTG_LIVE_URL mee en geeft die door, in een job die alleen draait
+       als die variabele er is. Voor de runner: de invoer is wat `find` in
+       duurmetingen vindt, na de download van de artefacten toetsduur-*, en
+       elk artefact met die naam in de werkstroom is een .toetsduur die een
+       andere job (een runner van deze run) uploadt;
+     - letterlijke code (zonder commentaar, scripts/lib/bron.js) die wat de
+       rij meegeeft tot de invoer van de meting maakt: het adres dat de sonde
+       meet, de paden die toetsduur en gewichtdrift lezen. Zonder die koppeling
+       bewijst de vorm van de rij niets over wat er gemeten wordt.
+   Verdwijnt die code, of krijgt het doel een rij in een andere vorm, dan
+   bewijst de rij niets meer en valt het doel terug in alleenKeten;
    test/bewijsladder.test.js zakt dan op de dode regel. De lijst is klein en
    blijft dat: een nieuwe regel is een besluit, geen gemak.
+
+   EEN ANDERE VORM IN DE SLOTSUITE HAALT EEN DOEL UIT KETEN-EIGEN, met opzet.
+   Draait de Slotsuite een doel hier in een andere vorm dan de keten (de sonde
+   tegen 127.0.0.1), dan is dat een ANDER experiment (BEWIJSMACHINE.md par.
+   6a), en wordt de live productie hier niet meetbaar. Toch telt het doel dan
+   in alleenKeten en niet in ketenEigen: dat er hier een vorm van draait, zegt
+   dat er iets te lokaliseren valt, en bij twijfel telt een doel in alleenKeten
+   (dicht falen). De prijs is bekend: zo'n lokale benadering laat alleenKeten
+   stijgen, en dat is dan een versoepeling met een notitie, geen reden om hem
+   weg te laten (KEURING.md par. 7).
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -68,27 +88,29 @@ const KLASSEN = Object.freeze({
 });
 
 const LIVE = Object.freeze({ RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' });
+const LIVE_JOB = "${{ vars.RTG_LIVE_URL != '' }}";
 const DUUR = Object.freeze({ pattern: 'toetsduur-*', path: 'duurmetingen' });
+const RUNNERS = Object.freeze({ naam: 'toetsduur-', path: '.toetsduur' });
 const RESTLIJST = Object.freeze({
   'scripts/publieke-tls-proef.js': Object.freeze({ klasse: 'productie',
     waarom: 'meet TLS, DNS en de release van de live productie van buitenaf; het adres is vars.RTG_LIVE_URL, en een lokale server is geen publieke domeinnaam',
-    rij: { werkstroom: 'live-monitor.yml', opdracht: /^node scripts\/publieke-tls-proef\.js "\$RTG_LIVE_URL"(?:\s|$)/, env: LIVE },
+    rij: { werkstroom: 'live-monitor.yml', opdracht: /^node scripts\/publieke-tls-proef\.js "\$RTG_LIVE_URL"(?:\s|$)/, env: LIVE, jobAls: LIVE_JOB },
     bron: [{ bestand: 'scripts/publieke-tls-proef.js', tekst: 'if (/^https?:\\/\\//.test(arg) && !uit.appUrl) uit.appUrl = arg;' },
       { bestand: 'scripts/lib/publieke-tls-proef.js', tekst: "if (net.isIP(url.hostname) || url.hostname === 'localhost' || !url.hostname.includes('.'))" }] }),
   'scripts/sonde.js': Object.freeze({ klasse: 'productie',
     waarom: 'meet de kritieke reizen van de live productie van buitenaf; het adres is vars.RTG_LIVE_URL, en zonder adres meet hij een andere server (127.0.0.1)',
-    rij: { werkstroom: 'live-monitor.yml', opdracht: /^node scripts\/sonde\.js "\$RTG_LIVE_URL"(?:\s|$)/, env: LIVE },
+    rij: { werkstroom: 'live-monitor.yml', opdracht: /^node scripts\/sonde\.js "\$RTG_LIVE_URL"(?:\s|$)/, env: LIVE, jobAls: LIVE_JOB },
     bron: [{ bestand: 'scripts/sonde.js', tekst: 'const BASIS = (args.find(a => /^https?:\\/\\//.test(a))' }] }),
   'scripts/toetsduur.js': Object.freeze({ klasse: 'runner',
-    waarom: 'schrijft de duur die de toetsscherven op de runners van deze run maten, en de verdeler van de keten weegt daarop; een meting hier is een andere populatie',
-    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/toetsduur\.js \$gevonden(?:\s|$)/, stap: 'find duurmetingen -name .toetsduur', download: DUUR },
-    bron: [{ bestand: 'scripts/toetsduur.js', tekst: "waar: process.env.GITHUB_ACTIONS ? 'ci' : 'lokaal'" },
-      { bestand: 'scripts/lib/delen.js', tekst: "const REGISTER = path.join(__dirname, '..', '..', 'TOETSDUUR.json');" }] }),
+    waarom: 'schrijft de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier is een andere populatie',
+    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/toetsduur\.js \$gevonden(?:\s|$)/,
+      stap: "gevonden=$(find duurmetingen -name .toetsduur -type f | sed 's/^/--lees /'", download: DUUR, upload: RUNNERS },
+    bron: [{ bestand: 'scripts/toetsduur.js', tekst: "if (process.argv[i] === '--lees') paden.push(path.resolve(WORTEL, process.argv[++i]));" }] }),
   'scripts/gewichtdrift.js': Object.freeze({ klasse: 'runner',
-    waarom: 'legt het duurregister naast de duur die de toetsscherven op de runners van deze run maten; een meting hier meet de afstand tussen deze machine en de runners',
-    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/gewichtdrift\.js \$gevonden(?:\s|$)/, stap: 'find duurmetingen -name .toetsduur', download: DUUR },
-    bron: [{ bestand: 'scripts/gewichtdrift.js', tekst: "const REGISTER = path.join(WORTEL, 'TOETSDUUR.json');" },
-      { bestand: 'scripts/gewichtdrift.js', tekst: "register = JSON.parse(fs.readFileSync(REGISTER, 'utf8'))" }] })
+    waarom: 'legt het duurregister naast de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier meet de afstand tussen deze machine en de runners',
+    rij: { werkstroom: 'ci.yml', opdracht: /^node scripts\/gewichtdrift\.js \$gevonden(?:\s|$)/,
+      stap: "gevonden=$(find duurmetingen -name .toetsduur -type f | sed 's/^/--meting /'", download: DUUR, upload: RUNNERS },
+    bron: [{ bestand: 'scripts/gewichtdrift.js', tekst: "if (process.argv[i] === '--meting') paden.push(path.resolve(WORTEL, process.argv[++i]));" }] })
 });
 
 /* ZONDER GEHEIM KAN HET NIET: DE RESTLIJST VAN HET GEHEIM (tegenkeuring D3
@@ -196,10 +218,20 @@ function bronOntbreekt(regel, wortel) {
   }
   return null;
 }
+/* Elk artefact met die naam in de werkstroom is dat bestand, en een andere job
+   dan die van de rij uploadt er minstens een: de metingen van de runners. */
+function vanRunners(gat, ctx, upload) {
+  const ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
+  const ups = Object.entries((ws && ws.doc && ws.doc.jobs) || {}).flatMap(([id, job]) => stappenVan(job).map(s => [id, s]))
+    .filter(([, s]) => /upload-artifact/.test(String(s.uses || '')) && s.with && String(s.with.name || '').startsWith(upload.naam));
+  return ups.length > 0 && ups.every(([, s]) => s.with.path === upload.path) && ups.some(([id]) => id !== gat.job);
+}
 function restRij(gat, regel, ctx) {
   const v = regel.rij;
   if (gat.werkstroom !== v.werkstroom || !v.opdracht.test(String(gat.opdracht || ''))) return null;
   for (const [naam, waarde] of Object.entries(v.env || {})) if ((gat.env || {})[naam] !== waarde) return null;
+  if (v.jobAls && (jobVan(gat, ctx.werkstromen) || {}).if !== v.jobAls) return null;
+  if (v.upload && !vanRunners(gat, ctx, v.upload)) return null;
   const stappen = stappenVan(jobVan(gat, ctx.werkstromen));
   const i = stappen.findIndex(s => s.__regel === gat.regel && typeof s.run === 'string');
   if ((v.stap || v.download) && i < 0) return null;

@@ -865,10 +865,17 @@ test('de shell van de ontwikkelaar lekt geen opslag of poort in een poort; de st
    een schuld die in de keten niet verlopen is, RTG_VERVAL_WORTEL las een andere
    NORM.json, RTG_METEN_OP_VUILE_BOOM opende een grendel. Wat eruit gaat, is
    elke naam die de code van dit huis leest plus de naamruimten RTG_, GITHUB_,
-   RUNNER_ en NODE_; de machine en de proceslijn van het afbouwslot blijven. */
-const staart = uit => String(uit).replace(/\x1b\[[0-9;]*m/g, '').trim().split('\n').slice(-6).join('\n');
+   RUNNER_ en NODE_; de machine en de proceslijn van het afbouwslot blijven.
+
+   WISSELVALLIG, EN WAAROM (herstelronde 5). Hij zakte in een volle ronde van
+   dit bestand soms: de uitvoer van de draai zonder haken hield na regel 181
+   van 273 op. normverval.js deed process.exit(main()), en in een pijp schrijft
+   node stdout asynchroon; bleef de lezer achter, dan ging de rest verloren.
+   Dat is in normverval.js hersteld (test/normverval.test.js). Hier wordt nu de
+   HELE uitvoer vergeleken en niet de laatste zes regels, en het plan peilt de
+   machine niet: dat de rij hier draait, hangt dan niet af van wat er staat. */
 test('geen haak uit de shell bereikt een poort die hier telt: normverval in de beproeving-job', () => {
-  const rij = lokaal.plan({ alle: true, gedekt: new Set() })
+  const rij = lokaal.plan({ alle: true, gedekt: new Set(), voorziening: () => ({ er: true }) })
     .find(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving' && r.doel === 'scripts/normverval.js');
   assert.ok(rij, 'de vervalstap van de beproeving-job staat in het plan');
   assert.equal(rij.stand, 'draait');
@@ -893,7 +900,8 @@ test('geen haak uit de shell bereikt een poort die hier telt: normverval in de b
        oude kindOmgeving gaf RTG_VERVAL_VANDAAG hier exit 1. */
     const met = lokaal.draai(rij);
     assert.equal(met.code, zonder.code, met.uit);
-    assert.equal(staart(met.uit), staart(zonder.uit));
+    assert.ok(zonder.uit.length > 1000, 'er is uitvoer om te vergelijken');
+    assert.equal(met.uit, zonder.uit);
   } finally {
     for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
   }

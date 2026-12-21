@@ -448,3 +448,27 @@ test('overgang leest uitsluitend de genoemde meter en ondersteunt decimale komma
     { van: 64.8, naar: 97.9 });
   assert.equal(verval.overgang({ meter: 'p99MsExtra 1 -> 2' }, 'p99Ms'), null, 'geen deelwoordmatch');
 });
+
+/* DE HELE UITVOER, OOK AAN EEN PIJP (herstelronde 5). In een pijp of een
+   socket schrijft node stdout asynchroon, en process.exit() wacht niet tot
+   wat nog in de wachtrij staat, weg is. Met `process.exit(main())` kapte hij
+   zijn uitslag zo af zodra de lezer achterbleef: test/ci-lokaal.test.js zag in
+   een volle ronde de uitvoer na regel 181 van 273 ophouden (rond 16 KB). Hier
+   is een trage lezer nagebootst: een haak voor het script laat elke write op
+   stdout een beurt van de lus wachten. Wie zijn uitslag zet en de lus laat
+   leeglopen, levert dan alles; wie process.exit() roept, niets meer. */
+test('hij levert zijn hele uitvoer, ook aan een lezer die achterblijft', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-normverval-traag-'));
+  try {
+    const haak = path.join(dir, 'traag.js');
+    fs.writeFileSync(haak, 'const w = process.stdout.write.bind(process.stdout);\n' +
+      'process.stdout.write = (deel, ...rest) => { setImmediate(() => w(deel, ...rest)); return true; };\n');
+    const env = Object.assign({}, process.env, { RTG_VERVAL_VANDAAG: '2026-06-01' });
+    const direct = cp.spawnSync(process.execPath, [SCRIPT], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env });
+    const traag = cp.spawnSync(process.execPath, ['-r', haak, SCRIPT], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env });
+    assert.ok(direct.stdout.length > 1000, 'er is uitvoer om te verliezen');
+    assert.equal(traag.status, direct.status);
+    assert.equal(traag.stdout.length, direct.stdout.length, 'de trage lezer krijgt alles');
+    assert.equal(traag.stdout, direct.stdout);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

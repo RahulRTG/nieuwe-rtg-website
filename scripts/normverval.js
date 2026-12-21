@@ -405,8 +405,12 @@ function main() {
   return 1;
 }
 
+/* De uitslag als exitCode en niet met process.exit() (herstelronde 5): in een
+   pijp schrijft node stdout asynchroon, en process.exit() wachtte niet tot de
+   rest weg was. Een lezer die achterbleef (de keten, spawnSync onder last)
+   kreeg dan een afgekapte uitslag. test/normverval.test.js bootst dat na. */
 if (require.main === module) {
-  try { process.exit(main()); }
-  catch (e) { console.error('\n  ' + K.rood + String(e.message || e) + K.reset + '\n'); process.exit(2); }
+  try { process.exitCode = main(); }
+  catch (e) { console.error('\n  ' + K.rood + String(e.message || e) + K.reset + '\n'); process.exitCode = 2; }
 }
 module.exports = { richtingen, genoemdeMeters, slechter, meterstand, overgang, oordeelAflossing };

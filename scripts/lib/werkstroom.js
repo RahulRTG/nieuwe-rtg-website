@@ -1223,8 +1223,9 @@ function oordeel(gat) {
      De rij van ci.yml (job norm) is het mechanisme `git diff` van de sport
      snel, en dat telt in scripts/bewijsladder.js alleen lokaal door die
      herspeelde job, en die draait alleen onder --alle (eigenaarsbesluit D4).
-     De keten-laag van de Slotsuite draait zonder --alle en speelt hem niet
-     (naherstel 1; --alle daar is lezing A, een besluit voor de eigenaar).
+     Dat is de volledige lokale ronde, de maat van lokaal (eigenaarsbesluit
+     van 21 december 2026); de keten-laag van de Slotsuite draait zonder --alle
+     en speelt hem niet.
      Commit 4c5e6785 zei dat de rij bij geen mechanisme hoort; dat klopte niet
      (herstelronde 7). */
   if ((gat.voorzieningen || []).includes('schone-werkboom'))

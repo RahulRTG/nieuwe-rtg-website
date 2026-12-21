@@ -659,28 +659,50 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSlui
   return uit;
 }
 
-/* HET PLAN DAT DE SLOTSUITE DRAAIT (proefdraai van de Slotsuite). De stap van
-   een harde laag die scripts/ci-lokaal.js start, geeft de vlaggen
-   (ci-lokaal.js planOpties: alleen --alle en --eis-schoon, de rest weigert),
-   en daarmee het plan op het referentieprofiel. Een rij die alleen in het hele
-   plan staat (--alle) en niet in de ronde van de Slotsuite, of een plan terwijl
-   geen harde laag ci-lokaal draait, draait hier niet: die rij staat erin als
-   `niet-lokaal`, soort `buiten-de-ronde`, zodat hij in lokaalNiet blijft
-   staan en niet stil uit de telling valt. Wat de Slotsuite zelf dekt (`gedekt`),
-   draait zij ook zonder ci-lokaal. test/bewijsladder.test.js eist dat deze rijen
-   precies zijn wat de keten-laag draait. */
+/* DE MAAT VAN LOKAAL (eigenaarsbesluit van 21 december 2026, 's avonds, via
+   meerkeuze: "Volledige lokale ronde"). Een mechanisme telt als lokaal als de
+   volledige lokale ronde het op het referentieprofiel (D1) draait of de
+   Slotsuite het dekt: scripts/ci-lokaal.js met --alle, ongeveer 2,5 uur. Zo
+   telde main het altijd (plan({ alle: true })), en zo stond het in D4: de
+   herspeelde jobs tellen als lokaal en draaien nooit in de gewone ronde. De
+   opdracht staat hier op een plek, VOLLEDIGE_RONDE, en ketenPlan leest geen
+   vlag van de Slotsuite. --eis-schoon verandert het plan niet maar de uitslag:
+   een rij uit het plan die niet liep, en een boom die de ronde zelf vuil
+   maakte, laten de ronde zakken (scripts/ci-lokaal.js eindcode).
+
+   DE SLOTSUITE DRAAIT DIE RONDE NIET. Haar keten-laag draait scripts/ci-lokaal.js
+   zonder --alle en met de grens van elke andere stap, zoals op main
+   (scripts/slotsuite.js KETENSTAP). Wat alleen onder --alle draait, draait dus
+   in de volledige lokale ronde en niet in de Slotsuite; daarom staat het
+   strengere getal ernaast (gewoneRondePlan, telling.alleenKetenGewoneRonde). */
+const VOLLEDIGE_RONDE = Object.freeze(['scripts/ci-lokaal.js', '--eis-schoon', '--alle']);
 const LOKAAL_HIER = ['draait', 'gedekt', 'dubbel'];
+function planBasis(lagen, aanwezig) {
+  return { gedekt: require('./ci-lokaal.js').gewoneRonde(lagen), voorziening: profielOordeel(aanwezig), register: false };
+}
 function ketenPlan(lagen, aanwezig) {
+  const ci = require('./ci-lokaal.js');
+  return ci.plan(Object.assign(ci.planOpties(VOLLEDIGE_RONDE.slice(1)), planBasis(lagen, aanwezig)));
+}
+
+/* HET STRENGERE GETAL: ALLEEN DE KETEN-STAP VAN DE SLOTSUITE. De stap van een
+   harde laag die scripts/ci-lokaal.js start, geeft de vlaggen (planOpties:
+   alleen --alle en --eis-schoon, de rest weigert). Een rij uit het hele plan
+   (`vol`, ketenPlan) die niet in die ronde staat, of elke rij als geen harde
+   laag ci-lokaal draait, is hier `niet-lokaal`, soort `buiten-de-ronde`. Wat
+   de Slotsuite zelf dekt (`gedekt`), draait zij ook zonder ci-lokaal. Alleen
+   voor telling.alleenKetenGewoneRonde: geen sport, stand of lokaalNiet leest
+   dit plan. */
+function gewoneRondePlan(lagen, aanwezig, vol) {
   const ci = require('./ci-lokaal.js');
   const stappen = lagen.filter(l => l.hard).flatMap(l => l.stappen || [])
     .filter(s => Array.isArray(s[1]) && Array.isArray(s[1][1]) && s[1][1][0] === 'scripts/ci-lokaal.js');
   if (stappen.length > 1) throw new Error('meer dan een harde stap draait scripts/ci-lokaal.js: ' + stappen.map(s => s[0]).join(', '));
   const opties = stappen.length ? ci.planOpties(stappen[0][1][1].slice(1)) : null;
-  const basis = { gedekt: ci.gewoneRonde(lagen), voorziening: profielOordeel(aanwezig), register: false };
-  const alles = ci.plan(Object.assign({ alle: true }, basis));
+  const alles = vol || ketenPlan(lagen, aanwezig);
   if (opties && opties.alle) return alles;
   const sleutel = r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.sleutel;
-  const ronde = new Map((opties ? ci.plan(Object.assign({}, opties, basis)) : []).map(r => [sleutel(r), r]));
+  const ronde = new Map((opties ? ci.plan(Object.assign({}, opties, planBasis(lagen, aanwezig))) : []).map(r => [sleutel(r), r]));
   const uit = alles.map(r => {
     const eigen = ronde.get(sleutel(r));
     if (eigen) return eigen;
@@ -691,6 +713,42 @@ function ketenPlan(lagen, aanwezig) {
   });
   uit.weggevallen = alles.weggevallen;
   return uit;
+}
+
+/* WELKE DOELEN DRAAIEN HIER, met dit plan. Een doel van de Slotsuite
+   (`lokaal`), of een doel met een rij die draait, gedekt is of dubbel, of dat
+   de route van de kwalificatie speelt. Daarna valt eraf wat de Slotsuite in
+   een andere vorm draait dan elke rij van de keten (`andereVorm`, zie meet).
+   Een functie, zodat de telling en het strengere getal dezelfde regel lezen. */
+function wieLokaal(rijen, { keten, lokaal, gelijk, route }) {
+  const bereik = new Set();
+  const onherleid = new Set(lokaal);
+  const herleidingen = new Map();
+  for (const rij of rijen) {
+    if (!LOKAAL_HIER.includes(rij.stand) || !rij.doel) continue;
+    bereik.add(rij.doel);
+    // Een gedekte rij draait niet zelf: de Slotsuite draait dat doel, zonder herleiding.
+    const h = rij.stand === 'gedekt' ? [] : (rij.gat && rij.gat.herleiding) || [];
+    if (!h.length) { onherleid.add(rij.doel); continue; }
+    const lijst = herleidingen.get(rij.doel) || [];
+    for (const x of h) lijst.push({ rij: rij.gat.werkstroom + ':' + rij.gat.regel, naam: x.naam, atoom: x.atoom, waarde: x.waarde, vorm: x.vorm });
+    herleidingen.set(rij.doel, lijst);
+  }
+  for (const d of route ? route.doelen : []) { bereik.add(d); onherleid.add(d); }
+  const hier = new Set([...keten.values()].filter(r => lokaal.has(r.doel) || bereik.has(r.doel)).map(r => r.doel));
+  const alleenHerleid = new Set([...herleidingen.keys()].filter(d => !onherleid.has(d)));
+  const eigenRoute = doel => DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel](route) : null;
+  const andereVorm = new Map();
+  for (const doel of [...hier]) {
+    const eigen = eigenRoute(doel);
+    const van = rijen.filter(x => x.doel === doel);
+    if (!van.length || van.some(x => hierRij(x, gelijk) || (eigen && x.gat.werkstroom === eigen.werkstroom && x.gat.job === eigen.job))) continue;
+    hier.delete(doel);
+    andereVorm.set(doel, [...new Map(van.map(x => [x.gat.werkstroom + ':' + x.gat.regel, { rij: x.gat.werkstroom + ':' + x.gat.regel,
+      stap: x.gat.stap, opdracht: x.gat.opdracht, soortReden: x.stand === 'voorziening' ? 'voorziening' : x.soortReden || (x.oordeel || {}).soortReden,
+      waarom: x.waarom }])).values()]);
+  }
+  return { hier, andereVorm, herleidingen, alleenHerleid };
 }
 
 /* `lagen` is er voor de toetsen: een andere Slotsuite, en dus een ander profiel. */
@@ -714,12 +772,13 @@ function meet(opties) {
   }
   for (const r of keten.values()) if (lokaal.has(r.doel)) r.lokaal = true;
 
-  /* Een poort die de keten draait, telt als lokaal bereikbaar als de ronde van
-     scripts/ci-lokaal.js die de Slotsuite draait (de keten-laag) hem draait of
-     dekt: het plan met de vlaggen van die stap (ketenPlan). Hier stond "dat is
-     sinds de ketenlaag in de Slotsuite precies wat er gebeurt", met alle: true,
-     terwijl die laag zonder --alle draaide; wat alleen onder --alle bestaat,
-     telde dan lokaal zonder dat een ronde het draaide.
+  /* Een poort die de keten draait, telt als lokaal bereikbaar als de volledige
+     lokale ronde hem draait of de Slotsuite hem dekt: het plan van
+     VOLLEDIGE_RONDE (ketenPlan, eigenaarsbesluit van 21 december 2026). Dat is
+     niet wat de keten-laag van de Slotsuite draait: die draait
+     scripts/ci-lokaal.js zonder --alle, en wat alleen onder --alle draait,
+     draait in de volledige lokale ronde. Hoeveel er in alleenKeten zou staan
+     als alleen die keten-laag telde, staat ernaast (alleenKetenGewoneRonde).
 
      GOOIT HET PLAN, DAN ZAKT DEZE METER MEE. Hier stond eerst een catch die dan
      alleen de Slotsuite liet tellen: "strenger", maar stil, en dan springt
@@ -731,55 +790,31 @@ function meet(opties) {
      komen uit wat de Slotsuite eist, en de duur van een vorige ronde hier
      (.cilokaal) bepaalt de volgorde niet. */
   const aanwezig = referentieprofiel(lagen);
-  let rijen;
-  try { rijen = ketenPlan(lagen, aanwezig); }
+  let rijen, gewoon;
+  try { rijen = ketenPlan(lagen, aanwezig); gewoon = gewoneRondePlan(lagen, aanwezig, rijen); }
   catch (e) { throw new Error('de bewijsladder kan het lokale plan niet afleiden (scripts/ci-lokaal.js): ' + e.message, { cause: e }); }
+  const gelijk = gelijkvormVan(lagen);
+  const merkSluiting = merkSluitingVan(lagen);
+  const route = kwalificatieRoute(lagen);
+  const werkstromen = W.werkstromen();
+  for (const g of route ? route.gelijk : []) gelijk.add(g);
   /* EEN HERLEIDE RIJ TELT, MAAR ZEGT IN WELKE VORM. Waar scripts/lib/werkstroom.js
      een ketenwaarde herleidt (de lege base.sha van push en workflow_dispatch),
      draait hier de vorm die de keten bij die gebeurtenissen draait, en niet de
      PR-vorm. Dat hoort in het register bij het mechanisme te staan; anders leest
      "lokaal" als "de PR-vergelijking is nagespeeld". `alleenHerleid` houdt bij
-     welke doelen hier UITSLUITEND via zo'n rij lokaal zijn. */
-  const lokaalBereikbaar = new Set();
-  const onherleid = new Set(lokaal);
-  const herleidingen = new Map();
-  for (const rij of rijen) {
-    if (!['draait', 'gedekt', 'dubbel'].includes(rij.stand) || !rij.doel) continue;
-    lokaalBereikbaar.add(rij.doel);
-    // Een gedekte rij draait niet zelf: de Slotsuite draait dat doel, zonder herleiding.
-    const h = rij.stand === 'gedekt' ? [] : (rij.gat && rij.gat.herleiding) || [];
-    if (!h.length) { onherleid.add(rij.doel); continue; }
-    const lijst = herleidingen.get(rij.doel) || [];
-    for (const x of h) lijst.push({ rij: rij.gat.werkstroom + ':' + rij.gat.regel, naam: x.naam, atoom: x.atoom, waarde: x.waarde, vorm: x.vorm });
-    herleidingen.set(rij.doel, lijst);
-  }
-  const gelijk = gelijkvormVan(lagen);
-  const merkSluiting = merkSluitingVan(lagen);
-  const route = kwalificatieRoute(lagen);
-  const werkstromen = W.werkstromen();
-  for (const d of route ? route.doelen : []) { lokaalBereikbaar.add(d); onherleid.add(d); }
-  for (const g of route ? route.gelijk : []) gelijk.add(g);
-  for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
-  const alleenHerleid = new Set([...herleidingen.keys()].filter(d => !onherleid.has(d)));
-  /* EEN STAP VAN DE SLOTSUITE IS NOG GEEN RIJ VAN DE KETEN (herstelronde 5).
+     welke doelen hier UITSLUITEND via zo'n rij lokaal zijn.
+
+     EEN STAP VAN DE SLOTSUITE IS NOG GEEN RIJ VAN DE KETEN (herstelronde 5).
      slotsuiteDoelen neemt elk script in een stap mee, in welke vorm ook. Heeft
      een doel rijen in de keten en draait er hier niet een (`hierRij`), dan
      draait de Slotsuite iets anders dan de keten, en het doel telt als keten.
      Die rijen staan bij het mechanisme in `andereVorm`. Zo telden
      scripts/beproeving.js en scripts/toetsroutes.js lokaal terwijl elke rij in
-     lokaalNiet stond. Een doel zonder rij in de keten houdt wat het had. */
-  const eigenRoute = doel => DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel](route) : null;
-  const andereVorm = new Map();
-  for (const r of keten.values()) {
-    if (!r.lokaal) continue;
-    const eigen = eigenRoute(r.doel);
-    const van = rijen.filter(x => x.doel === r.doel);
-    if (!van.length || van.some(x => hierRij(x, gelijk) || (eigen && x.gat.werkstroom === eigen.werkstroom && x.gat.job === eigen.job))) continue;
-    r.lokaal = false;
-    andereVorm.set(r.doel, [...new Map(van.map(x => [x.gat.werkstroom + ':' + x.gat.regel, { rij: x.gat.werkstroom + ':' + x.gat.regel,
-      stap: x.gat.stap, opdracht: x.gat.opdracht, soortReden: x.stand === 'voorziening' ? 'voorziening' : x.soortReden || (x.oordeel || {}).soortReden,
-      waarom: x.waarom }])).values()]);
-  }
+     lokaalNiet stond. Een doel zonder rij in de keten houdt wat het had.
+     Beide in wieLokaal, zodat het strengere getal dezelfde regel leest. */
+  const { hier, andereVorm, herleidingen, alleenHerleid } = wieLokaal(rijen, { keten, lokaal, gelijk, route });
+  for (const r of keten.values()) r.lokaal = hier.has(r.doel);
 
   const gebruikt = new Set();
   const sporten = LADDER.map(sport => {
@@ -824,6 +859,16 @@ function meet(opties) {
     const k = !m.lokaal && klassen.get(m.doel);
     if (k && k.klasse) m.ketenEigen = k;
   }
+  /* HET STRENGERE GETAL, uit dezelfde meting: dezelfde doelen, Slotsuite,
+     werkstromen en profiel, met het plan van alleen de keten-stap van de
+     Slotsuite (gewoneRondePlan). Dezelfde regels voor wat hier draait
+     (wieLokaal) en voor de klasse (KK.deel). */
+  const strikt = wieLokaal(gewoon, { keten, lokaal, gelijk, route });
+  const striktKlassen = KK.deel([...new Set(sporten.flatMap(s => s.mechanismen).map(m => m.doel))].filter(d => !strikt.hier.has(d))
+    .map(doel => ({ doel, slotsuite: strikt.andereVorm.has(doel),
+      rijen: gewoon.filter(x => x.doel === doel).concat((gewoon.weggevallen || []).filter(x => x.doel === doel)) })),
+  { werkstromen, profiel: aanwezig });
+  const striktKeten = m => !strikt.hier.has(m.doel) && !(striktKlassen.get(m.doel) || {}).klasse;
 
   const zonderTrede = [...keten.values()].filter(r => !gebruikt.has(r.doel))
     .map(r => ({ doel: r.doel, keten: [...r.keten].sort(), lokaal: !!r.lokaal }))
@@ -836,6 +881,65 @@ function meet(opties) {
 
   /* Per doel een keer: een doel kan op meer sporten staan. */
   const perDoel = f => new Map(sporten.flatMap(s => s.mechanismen).map(m => [m.doel, f(m)])).values();
+  const telling = {
+    mechanismen: gebruikt.size,
+    sporten: sporten.length,
+    staat: sporten.filter(s => s.stand === 'staat').length,
+    stap: sporten.filter(s => s.stand === 'stap').length,
+    jaren: sporten.filter(s => s.stand === 'jaren').length,
+    /* Per GRAAD, naast per stand. Nooit opgeteld: het zijn twee assen. */
+    graadBewezen: sporten.filter(s => s.graad === 'bewezen').length,
+    graadGemeten: sporten.filter(s => s.graad === 'gemeten').length,
+    graadVermoed: sporten.filter(s => s.graad === 'vermoed').length,
+    graadOnbekend: sporten.filter(s => s.graad === 'onbekend').length,
+    /* Eén doel kan meer sporten dienen: de eerste drie tellen doelen, de
+       laatste drie vermeldingen (een doel per sport waarop het staat).
+       SINDS BESLUIT D3 (21 december 2026) telt alleenKeten alleen wat hier KAN
+       draaien maar het nog niet doet (lokaliseerbaar, doel 0); ketenEigen telt
+       wat van nature alleen in de keten kan, met een klasse die zijn rijen
+       bewijzen. alleenKetenTotaal is hun som, en dat is wat alleenKeten tot
+       dan telde: zo leest de splitsing nooit als een daling. Voor de
+       vermeldingen geldt hetzelfde: vermeldingenAlleenKeten telt sinds D3
+       alleen de lokaliseerbare, en vermeldingenAlleenKetenTotaal is wat dat
+       veld tot dan telde (tegenkeuring D3 ronde 1). */
+    alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).map(m => m.doel))).size,
+    ketenEigen: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).map(m => m.doel))).size,
+    alleenKetenTotaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
+    vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).length, 0),
+    vermeldingenKetenEigen: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).length, 0),
+    vermeldingenAlleenKetenTotaal: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
+    /* WAT alleenKeten ZOU ZIJN ALS ALLEEN DE KETEN-STAP VAN DE SLOTSUITE
+       TELDE (eigenaarsbesluit van 21 december 2026). De maat is de volledige
+       lokale ronde (VOLLEDIGE_RONDE); wat alleen onder --alle draait, draait
+       niet in de Slotsuite, en dit getal zegt hoeveel dat scheelt. Geen
+       norm: een zichtbaar getal naast alleenKeten. */
+    alleenKetenGewoneRonde: new Set(sporten.flatMap(s => s.mechanismen.filter(striktKeten).map(m => m.doel))).size,
+    vermeldingenAlleenKetenGewoneRonde: sporten.reduce((n, s) => n + s.mechanismen.filter(striktKeten).length, 0),
+    zonderTrede: zonderTrede.length,
+    /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
+       bij het mechanisme). Zelf geen norm: een zichtbaar getal, zodat de
+       daling van alleenKeten niet leest als volledige gelijkwaardigheid. De
+       tand zit op het getal hieronder. */
+    deelsLokaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => (m.lokaalNiet || []).length).map(m => m.doel))).size,
+    /* Hoeveel rijen van de keten die mechanismen samen lokaal missen, per
+       doel een keer. Dit is wel een norm (bewijsDeelsLokaalRijen in
+       NORM.json, alleen omlaag): een mechanisme dat uit alleenKeten naar
+       deels lokaal schuift, laat dit getal stijgen, en dat is dan een
+       versoepeling met een notitie en geen gratis daling.
+       RIJEN EN GEEN REDENEN (tegenkeuring ronde 8). Een rij kan om twee
+       redenen hier niet draaien (een ondiepe checkout en een lezing van de
+       runner), en dan stond hij er twee keer in. Viel er een reden weg
+       terwijl de rij nog steeds niet lokaal draait, dan daalde de ratel. Nu
+       telt elke rij (regel en opdracht) per doel een keer; de redenen staan
+       ernaast in deelsLokaalRedenen, zodat er niets uit het zicht valt. */
+    deelsLokaalRijen: [...perDoel(m => new Set((m.lokaalNiet || []).map(x => x.rij + ' ' + x.opdracht)).size)].reduce((a, b) => a + b, 0),
+    deelsLokaalRedenen: [...perDoel(m => (m.lokaalNiet || []).length)].reduce((a, b) => a + b, 0),
+    /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het
+       mechanisme). Ook geen norm: zichtbaar, zodat een daling die uit een
+       herleiding komt niet leest als een daling uit dezelfde handeling. */
+    herleid: new Set(sporten.flatMap(s => s.mechanismen.filter(m => m.alleenHerleid === true).map(m => m.doel))).size
+  };
+  const t = telling;
   return { sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want
        scripts/meetkeuring.js leest ze samen: een uitleg zonder grens leest als
@@ -861,22 +965,21 @@ function meet(opties) {
       'van deze tak en geen besluit van de eigenaar; INVOER geldt alleen met de grendel van de erfregel, en de echte release-native.yml ' +
       'haalt die niet, dus telt native-release in alleenKeten. Een download van een andere run telt voor INVOER alleen als elke upload met ' +
       'die naam in de werkstromen van deze boom van een build op macOS komt; welke versie van de werkstroom die andere run draaide, is ' +
-      'lokaal niet na te gaan, en dat is een deel van de lezing. Gemeten met mutanten op 21 december 2026, met de keten-laag zonder --alle: ' +
-      'alleenKeten is 41, zonder INVOER 41, zonder de erfregel 42 en zonder beide 42, alle vier boven het doel van 21 (met --alle in de ' +
-      'keten-laag: 22, 22, 23 en 23). De keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle, dus wat alleen onder --alle ' +
-      'draait, telt hier als keten (soort `buiten-de-ronde`). Eigenaarsbesluit D4 (de jobreplay alleen in --alle, nooit in de gewone ronde) ' +
-      'verklaart daar een deel van: van de 19 mechanismen die met --alle in die laag lokaal tellen en zonder niet, hangen er 5 aan een herspeelde ' +
-      'job (git diff, scripts/appbewijs-ci-bewijs.js, scripts/appwerkt-vers.js, scripts/evidence-gate.js en scripts/lokale-toetsomgeving.js); ' +
-      'de andere 14 hebben een gewone rij in een werkstroom die niet op een pull request draait (gepland, met de hand of op een releasetag). ' +
-      'Die rijen draaide de Slotsuite nooit, en geen besluit van de eigenaar legt vast dat dat zo blijft. Drie lijnen voor de eigenaar, met wat ' +
-      'de meter bij elk geeft: (a) zoals nu, zonder --alle: alleenKeten 41 en ketenEigen 10, de veilige stand, en die geldt tot hij beslist; ' +
-      '(b) --alle zonder de herspeelde jobs (gemeten met het plan van ci-lokaal.js zonder replay; een vlag in planOpties die dat in de ' +
-      'keten-laag zet, bestaat nog niet): alleenKeten 27 en ketenEigen 10, en D4 blijft staan; (c) --alle met de herspeelde jobs (lezing A, ' +
-      'een eerdere stand van deze tak): alleenKeten 22 en ketenEigen 10, en D4 gaat terug. Wat (b) en (c) per ronde kosten, is niet gemeten. ' +
-      'De proefdraai van lezing A (21 december 2026) duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, die ook onder --alle niet meer ' +
-      'draait (soort `producent`); de rest is geen volle ronde, want tot-crash, backupcontainerproef en wetwacht zakten binnen twee minuten en de ' +
-      'herspeelde job norm stopte na de norm. De grens van ci-lokaal.js rondeGrens (86 uur in de stand die hem invoerde) is de bovengrens van een ' +
-      'implementatie, geen verwachting. ' +
+      'lokaal niet na te gaan, en dat is een deel van de lezing. ' +
+      'DE MAAT VAN LOKAAL is een besluit van de eigenaar (21 december 2026, \'s avonds, via meerkeuze: "Volledige lokale ronde"): een ' +
+      'mechanisme telt als lokaal als `' + VOLLEDIGE_RONDE.join(' ') + '` het op het referentieprofiel draait, of als de Slotsuite het dekt: ' +
+      'de volledige lokale ronde, ongeveer 2,5 uur. Zo telde main het altijd, en zo staat het in D4: de herspeelde jobs tellen als lokaal en ' +
+      'draaien nooit in de gewone ronde. Wat alleen onder --alle draait (de herspeelde jobs en de rijen van werkstromen die niet op een pull ' +
+      'request draaien: gepland, met de hand of op een releasetag), draait NIET in de Slotsuite maar in die volledige lokale ronde: de ' +
+      'keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle, zoals op main. Daarom staat het strengere getal ernaast, uit ' +
+      'dezelfde meting: hier is alleenKeten ' + t.alleenKeten + ', en als alleen de keten-stap van de Slotsuite telde, was het ' +
+      t.alleenKetenGewoneRonde + ' (`alleenKetenGewoneRonde`; vermeldingen ' + t.vermeldingenAlleenKeten + ' en ' +
+      t.vermeldingenAlleenKetenGewoneRonde + '). Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee". Hoe lang een ' +
+      'volle ronde duurt, is hier niet gemeten: de proefdraai van 21 december 2026 duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, ' +
+      'die ook onder --alle niet meer draait (soort `producent`), en de rest was geen volle ronde (tot-crash, backupcontainerproef en wetwacht ' +
+      'zakten binnen twee minuten, en de herspeelde job norm stopte na de norm). Gemeten met mutanten op 21 december 2026, op die maat: ' +
+      'alleenKeten is 22, zonder INVOER 22, zonder de erfregel 23 en zonder beide 23, alle vier boven het doel van 21 ' +
+      '(alleenKetenGewoneRonde: 41, zonder INVOER 41, zonder de erfregel 42 en zonder beide 42). ' +
       'Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
@@ -908,57 +1011,7 @@ function meet(opties) {
       'Een gestempeld register dat ouder is ' +
       'dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
-    telling: {
-      mechanismen: gebruikt.size,
-      sporten: sporten.length,
-      staat: sporten.filter(s => s.stand === 'staat').length,
-      stap: sporten.filter(s => s.stand === 'stap').length,
-      jaren: sporten.filter(s => s.stand === 'jaren').length,
-      /* Per GRAAD, naast per stand. Nooit opgeteld: het zijn twee assen. */
-      graadBewezen: sporten.filter(s => s.graad === 'bewezen').length,
-      graadGemeten: sporten.filter(s => s.graad === 'gemeten').length,
-      graadVermoed: sporten.filter(s => s.graad === 'vermoed').length,
-      graadOnbekend: sporten.filter(s => s.graad === 'onbekend').length,
-      /* Eén doel kan meer sporten dienen: de eerste drie tellen doelen, de
-         laatste drie vermeldingen (een doel per sport waarop het staat).
-         SINDS BESLUIT D3 (21 december 2026) telt alleenKeten alleen wat hier KAN
-         draaien maar het nog niet doet (lokaliseerbaar, doel 0); ketenEigen telt
-         wat van nature alleen in de keten kan, met een klasse die zijn rijen
-         bewijzen. alleenKetenTotaal is hun som, en dat is wat alleenKeten tot
-         dan telde: zo leest de splitsing nooit als een daling. Voor de
-         vermeldingen geldt hetzelfde: vermeldingenAlleenKeten telt sinds D3
-         alleen de lokaliseerbare, en vermeldingenAlleenKetenTotaal is wat dat
-         veld tot dan telde (tegenkeuring D3 ronde 1). */
-      alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).map(m => m.doel))).size,
-      ketenEigen: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).map(m => m.doel))).size,
-      alleenKetenTotaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
-      vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).length, 0),
-      vermeldingenKetenEigen: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).length, 0),
-      vermeldingenAlleenKetenTotaal: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
-      zonderTrede: zonderTrede.length,
-      /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
-         bij het mechanisme). Zelf geen norm: een zichtbaar getal, zodat de
-         daling van alleenKeten niet leest als volledige gelijkwaardigheid. De
-         tand zit op het getal hieronder. */
-      deelsLokaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => (m.lokaalNiet || []).length).map(m => m.doel))).size,
-      /* Hoeveel rijen van de keten die mechanismen samen lokaal missen, per
-         doel een keer. Dit is wel een norm (bewijsDeelsLokaalRijen in
-         NORM.json, alleen omlaag): een mechanisme dat uit alleenKeten naar
-         deels lokaal schuift, laat dit getal stijgen, en dat is dan een
-         versoepeling met een notitie en geen gratis daling.
-         RIJEN EN GEEN REDENEN (tegenkeuring ronde 8). Een rij kan om twee
-         redenen hier niet draaien (een ondiepe checkout en een lezing van de
-         runner), en dan stond hij er twee keer in. Viel er een reden weg
-         terwijl de rij nog steeds niet lokaal draait, dan daalde de ratel. Nu
-         telt elke rij (regel en opdracht) per doel een keer; de redenen staan
-         ernaast in deelsLokaalRedenen, zodat er niets uit het zicht valt. */
-      deelsLokaalRijen: [...perDoel(m => new Set((m.lokaalNiet || []).map(x => x.rij + ' ' + x.opdracht)).size)].reduce((a, b) => a + b, 0),
-      deelsLokaalRedenen: [...perDoel(m => (m.lokaalNiet || []).length)].reduce((a, b) => a + b, 0),
-      /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het
-         mechanisme). Ook geen norm: zichtbaar, zodat een daling die uit een
-         herleiding komt niet leest als een daling uit dezelfde handeling. */
-      herleid: new Set(sporten.flatMap(s => s.mechanismen.filter(m => m.alleenHerleid === true).map(m => m.doel))).size
-    } };
+    telling };
 }
 
 /* WAT IN HET REGISTER KOMT. Het profiel staat in het stempel, naast de commit en
@@ -999,7 +1052,7 @@ function controle(uitslag, oud) {
   return { register: true, gegroeid, profiel: zelfde ? null : { register: was, vers: uitslag.profiel }, telling };
 }
 
-module.exports = { ketenPlan, LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
+module.exports = { ketenPlan, gewoneRondePlan, VOLLEDIGE_RONDE, LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
   controle, inrichtingMist, hierRij, lokaalNietVan, gelijkvormVan, merkSluitingVan };
 
 /* ==========================================================================

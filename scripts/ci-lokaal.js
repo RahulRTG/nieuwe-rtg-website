@@ -1052,17 +1052,14 @@ function draai(rij, wortel) {
     uit: uit + (waarom ? (uit && !uit.endsWith('\n') ? '\n' : '') + '[ci-lokaal] ' + waarom + '\n' : ''), ms: Date.now() - t0 };
 }
 
-/* DE OPDRACHTREGEL VAN EEN RONDE ALS OPTIES VAN plan() (proefdraai van de
-   Slotsuite). De bewijsladder telt een rij als lokaal als de Slotsuite hem
-   draait, en de Slotsuite draait deze ronde met de vlaggen van haar keten-laag.
-   Dan moet de ladder het plan tekenen met diezelfde vlaggen: hij telde met
-   alle: true terwijl de laag zonder --alle draaide, en wat alleen onder --alle
-   bestaat (de geplande werkstromen, de wachten, de herspeelde jobs van besluit
-   D4) heette lokaal zonder dat een lokale ronde het draaide. Alleen --alle
-   verandert het plan; --eis-schoon verandert de uitslag en niet het plan. Elke
-   andere vlag weigert: --alleen, --zonder en --snel draaien een deel, --alles
-   een andere vorm, en --lijst, --json en --controle niets, en dat tekent de
-   ladder niet na. */
+/* DE OPDRACHTREGEL VAN EEN RONDE ALS OPTIES VAN plan(). De bewijsladder tekent
+   hiermee twee plannen: dat van de volledige lokale ronde, de maat van lokaal
+   (scripts/bewijsladder.js VOLLEDIGE_RONDE, eigenaarsbesluit van 21 december
+   2026), en dat van de keten-stap van de Slotsuite, voor het strengere getal
+   ernaast. Alleen --alle verandert het plan; --eis-schoon verandert de uitslag
+   en niet het plan. Elke andere vlag weigert: --alleen, --zonder en --snel
+   draaien een deel, --alles een andere vorm, en --lijst, --json en
+   --controle niets, en dat tekent de ladder niet na. */
 function planOpties(args) {
   const o = {};
   for (const a of args || []) {

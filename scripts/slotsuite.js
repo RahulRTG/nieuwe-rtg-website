@@ -977,9 +977,10 @@ const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, sch
 const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
   { GITHUB_SHA: 'HEAD', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
 
-/* De keten-laag draait scripts/ci-lokaal.js met deze argumenten, en de
-   bewijsladder leest zijn plan eruit (zie de laag). Zonder --alle: zie
-   ZONDER --alle bij de laag. */
+/* De keten-laag draait scripts/ci-lokaal.js met deze argumenten: zonder
+   --alle, zie ZONDER --alle bij de laag. De bewijsladder telt lokaal met de
+   volledige lokale ronde (scripts/bewijsladder.js VOLLEDIGE_RONDE) en leest
+   deze stap alleen voor het strengere getal ernaast. */
 const KETENSTAP = ['scripts/ci-lokaal.js', '--eis-schoon'];
 
 /* `eist` van een laag: wat zij zelf vraagt, en daarna wat de jobs van haar
@@ -1080,21 +1081,18 @@ const LAGEN = [
      rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
      en op een andere node is het een ander experiment.
 
-     ZONDER --alle (naherstel 1 en 2). De bewijsladder telt wat deze laag
-     draait en leest zijn plan uit deze stap (KETENSTAP). Wat alleen onder
-     --alle bestaat, draait hier niet en telt dus als keten (soort
-     buiten-de-ronde). D4 zegt over de jobreplay: alleen in --alle, nooit in de
-     gewone ronde, en de Slotsuite IS de gewone ronde. Maar D4 verklaart maar
-     een deel: van wat --alle hier lokaal zou maken, hangt een klein deel aan
-     een herspeelde job; de rest zijn gewone rijen van werkstromen die niet op
-     een pull request draaien (gepland, met de hand, op een releasetag), en
-     daarover zegt geen besluit iets. Een eerdere stand van deze tak (ce013b9a)
-     draaide hier --alle en schreef dat ten onrechte aan D4 toe. De eigenaar
-     kiest uit drie lijnen: zoals nu, --alle zonder de herspeelde jobs (D4 blijft
-     staan), of --alle met (lezing A, D4 terug); de getallen en wat bekend is van
-     de duur staan in de grens van scripts/bewijsladder.js en in KEURING.md
-     par. 7, en test/bewijsladder.test.js rekent ze na. Tot hij beslist, geldt de
-     veilige stand: zonder --alle, en met de grens van elke andere stap. */
+     ZONDER --alle, met de grens van elke andere stap, zoals op main. De
+     eigenaar besliste op 21 december 2026 ('s avonds, via meerkeuze) over de
+     maat van lokaal: "Volledige lokale ronde". Een mechanisme telt in de
+     bewijsladder als lokaal als scripts/ci-lokaal.js --alle het op het
+     referentieprofiel draait, ongeveer 2,5 uur (scripts/bewijsladder.js
+     VOLLEDIGE_RONDE); de Slotsuite blijft zoals op main. Wat alleen onder
+     --alle draait (de geplande werkstromen, de wachten, release-image en de
+     herspeelde jobs van D4, die nooit in de gewone ronde draaien), draait dus
+     NIET in deze laag maar in de volledige lokale ronde. Afgewezen: "Alleen
+     wat de Slotsuite draait" en "Slotsuite draait --alle mee". De ladder zet
+     het strengere getal, als alleen deze stap telde, ernaast
+     (telling.alleenKetenGewoneRonde). */
   { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true,
     eist: ['browser', 'docker', 'gitref:origin/main', 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'schone-checkout'], stappen: [
       ['de poorten van de keten', [NODE, KETENSTAP]]

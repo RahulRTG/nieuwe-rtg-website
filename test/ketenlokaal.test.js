@@ -531,8 +531,10 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
 });
 
 /* WAT DE KETEN-LAAG ZELF DRAAIT, EIST HIJ (herstelronde 6). De laag draait
-   scripts/ci-lokaal.js zonder --alle (besluit D4: de jobreplay nooit in de
-   gewone ronde, naherstel 1), en een rij zonder zijn voorziening blijft daar
+   scripts/ci-lokaal.js zonder --alle, zoals op main (besluit D4: de jobreplay
+   nooit in de gewone ronde; eigenaarsbesluit van 21 december 2026: wat alleen
+   onder --alle draait, draait in de volledige lokale ronde en niet in de
+   Slotsuite), en een rij zonder zijn voorziening blijft daar
    NIET GEDRAAID met exit 0
    (ONBEWEZEN). De bewijsladder telt zo'n rij als lokaal, want het
    referentieprofiel heeft de voorziening. Dus eist de laag precies de
@@ -2213,9 +2215,9 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   const ladder = require('../scripts/bewijsladder');
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const profiel = new Set(ladder.referentieprofiel(LAGEN));
-  /* Het plan van de keten-laag (naherstel 1: zonder --alle). Wat alleen in het
-     hele plan staat, is daar niet-lokaal (buiten-de-ronde), met de rijen en de
-     weggevallen tweelingen van het hele plan. */
+  /* Het plan van de volledige lokale ronde (bewijsladder.js VOLLEDIGE_RONDE,
+     de maat van lokaal sinds het eigenaarsbesluit van 21 december 2026), met
+     de rijen en de weggevallen tweelingen van het hele plan. */
   const rijen = ladder.ketenPlan(LAGEN, [...profiel]);
   assert.deepEqual(ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(LAGEN),
     voorziening: n => profiel.has(n) ? { er: true } : { er: false, hoe: n + ' buiten het profiel' } }).map(r => r.sleutel + ' ' + r.gat.regel),
@@ -2304,10 +2306,10 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   /* live-monitor.yml viel weg in herstelronde 8: zijn enige rij (de triage)
      leest wat de sonde in zijn job eerst schrijft en draait hier niet meer.
-     pages.yml en wacht.yml draaien sinds naherstel 1 alleen onder --alle, en
-     dus niet in de keten-laag (buiten-de-ronde). */
+     pages.yml en wacht.yml draaien alleen onder --alle, in de volledige lokale
+     ronde, de maat van lokaal (eigenaarsbesluit van 21 december 2026). */
   assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
-    ['ci.yml']);
+    ['ci.yml', 'pages.yml', 'wacht.yml']);
   /* En een rij die hier draait (ook in een replay of als tweeling, of in de
      vorm van een laag) terwijl wat hij laadt een waarde van de runner leest
      (herstelronde 6, scripts/lib/runnersluiting.js): per regel een keer. Een

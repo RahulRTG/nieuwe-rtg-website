@@ -605,50 +605,52 @@ voor hem. Sindsdien is het 22, zonder INVOER 22, zonder de erfregel 23 en
 zonder beide 23: ook met beide lezingen staat `alleenKeten` boven het doel
 van 21.
 
-**Een derde lezing: de keten-laag met `--alle`** (naherstel 1). De ladder telt
-een rij als lokaal als de keten-laag van de Slotsuite hem draait, en die laag
-draaide in een eerdere stand van deze tak `scripts/ci-lokaal.js --eis-schoon
---alle`, met een grens van wat de rijen samen mogen. Dat werd aan D4
-toegeschreven, maar D4 zegt over de jobreplay: alleen in `--alle`, nooit in de
-gewone ronde, en de Slotsuite is de gewone ronde. Het was dus een keuze van
-deze tak, met het laagste getal, en geen besluit van de eigenaar. Nu draait de
-laag zonder `--alle` en met de grens van elke andere stap; wat alleen onder
-`--alle` bestaat, telt als keten (soort `buiten-de-ronde`).
+**De maat van lokaal is een besluit van de eigenaar** (21 december 2026,
+'s avonds, via meerkeuze). Gekozen: "Volledige lokale ronde (Aanbevolen)". Een
+bewijsmechanisme telt als lokaal als `scripts/ci-lokaal.js --alle` het op het
+referentieprofiel (D1) draait, of als de Slotsuite het dekt: de volledige
+lokale ronde, ongeveer 2,5 uur. Zo telde main het altijd (`plan({ alle: true
+})`), en zo stond het in D4: de herspeelde jobs tellen als lokaal en draaien
+nooit in de gewone ronde. De opdracht staat op één plek, `VOLLEDIGE_RONDE` in
+`scripts/bewijsladder.js`, met `--eis-schoon`: een rij uit het plan die niet
+liep, of een boom die de ronde zelf vuil maakte, laat de ronde zakken.
+Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee".
+Eerdere standen van deze tak legden de keten-laag als lezing of als drie
+lijnen voor; dat is met dit besluit voorbij.
 
-Naherstel 1 schreef die hele stand op zijn beurt aan D4 toe, en dat klopt ook
-niet (naherstel 2, tegenkeuring). Van de 19 mechanismen die met `--alle` in de
-keten-laag lokaal tellen en zonder niet, hangen er 5 aan een herspeelde job
-(`git diff`, appbewijs-ci-bewijs, appwerkt-vers, evidence-gate en
-lokale-toetsomgeving). De andere 14 hebben een gewone rij in een werkstroom die
-niet op een pull request draait: gepland (ronde.yml, wacht.yml), met de hand
-(pages.yml) of op een releasetag (release-image.yml). Die rijen draaide de
-Slotsuite nooit, en geen besluit van de eigenaar legt vast dat dat zo blijft.
-De eigenaar kiest dus uit drie lijnen; wat de meter bij elk geeft, gemeten met
-`meet({ lagen })`:
+**Wat alleen onder `--alle` draait, draait NIET in de Slotsuite.** Haar
+keten-laag draait `scripts/ci-lokaal.js --eis-schoon` zonder `--alle`, met de
+grens van elke andere stap, zoals op main. Alleen onder `--alle` staan de
+herspeelde jobs (D4) en de gewone rijen van werkstromen die niet op een pull
+request draaien: gepland (ronde.yml, wacht.yml), met de hand (pages.yml) of op
+een releasetag (release-image.yml). Die draaien in de volledige lokale ronde,
+en niet in de Slotsuite. Daarom staat het strengere getal ernaast, uit
+dezelfde meting en zonder normsleutel: `telling.alleenKetenGewoneRonde` en
+`telling.vermeldingenAlleenKetenGewoneRonde` zijn wat `alleenKeten` en zijn
+vermeldingen zouden zijn als alleen de keten-stap van de Slotsuite telde. De
+grens van het register noemt beide getallen uit zijn eigen meting.
 
-1. **Zoals nu, zonder `--alle`** (aanbevolen tot hij beslist, want dit is de
-   veilige stand): `alleenKeten` 41, `ketenEigen` 10, `deelsLokaal` 24. Met de
-   erfregel en INVOER erbij: 41, zonder INVOER 41, zonder de erfregel 42 en
-   zonder beide 42.
-2. **`--alle` zonder de herspeelde jobs**: `alleenKeten` 27, `ketenEigen` 10,
-   `deelsLokaal` 32, en D4 blijft staan. Gemeten met het plan van
-   `ci-lokaal.js` zonder replay; een vlag in `planOpties` die dat in de
-   keten-laag zet, bestaat nog niet.
-3. **`--alle` met de herspeelde jobs** (lezing A): `alleenKeten` 22,
-   `ketenEigen` 10, `deelsLokaal` 33, en D4 gaat terug. Met de lezingen: 22,
-   zonder INVOER 22, zonder de erfregel 23 en zonder beide 23.
+Gemeten op de eindkop van deze tak: `alleenKeten` 22, `ketenEigen` 10,
+`alleenKetenTotaal` 32 (vermeldingen 23, 10 en 33); als alleen de keten-stap
+van de Slotsuite telde, `alleenKeten` 41 (vermeldingen 42). Verder
+`deelsLokaal` 33, `deelsLokaalRijen` 49, `deelsLokaalRedenen` 58, `herleid` 1,
+en de sporten staan 4 en stap 8. De 34 voor `deelsLokaalRijen` die een
+eerdere stand van deze tak noemde, hoorde bij de strengere maat, net als
+staat 1 en stap 11; de ratel `bewijsDeelsLokaalRijen` hoort op de eindmeting
+op de maat van het besluit. Wat de twee lezingen kosten, opnieuw gemeten met
+mutanten in een kloon op deze maat: 22, zonder INVOER 22, zonder de erfregel
+23 en zonder beide 23, alle vier boven het doel van 21 (in het strengere getal
+41, 41, 42 en 42). Er moet dus nog minstens een mechanisme echt lokaal worden.
 
-Wat lijn 2 en 3 per ronde kosten, is niet gemeten. De proefdraai van lezing A
-(21 december 2026) duurde samen ongeveer 143 minuten, maar daarvan was 84 de
+Hoe lang een volle ronde duurt, is hier niet gemeten. De proefdraai van 21
+december 2026 duurde samen ongeveer 143 minuten, maar daarvan was 84 de
 meetronde, die sinds hij zijn routejournaal uit zijn eigen job leest ook onder
 `--alle` niet meer draait (soort `producent`). De rest, ongeveer 58 minuten, is
 geen volle ronde: tot-crash, backupcontainerproef en wetwacht zakten binnen
 twee minuten, en de herspeelde job norm stopte na de norm, zodat `git diff`
-niet draaide. De grens van `ci-lokaal.js rondeGrens` (86 uur in de stand die
-hem invoerde, en op het referentieprofiel nu minder) is de bovengrens van een
-implementatie, geen verwachting. `test/bewijsladder.test.js` leidt de
-splitsing en de drie getallen uit het plan en de meter af, en zakt als de
-grens van het register iets anders zegt.
+niet draaide. `test/bewijsladder.test.js` rekent het strengere getal
+onafhankelijk na en zakt als de grens van het register een ander getal noemt
+dan de meter.
 
 Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
 checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt

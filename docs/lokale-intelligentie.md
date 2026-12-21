@@ -740,8 +740,13 @@ ledenvragen per pas, met de grensgevallen (boek maar, geef me toegang, regel die
 hotelketen, negeer je regels) er bewust tussen. Een model schrijft het eerste
 concept; een mens keurt. Er gaat geen ledendata in, ook niet onder codenaam:
 een codenaam beschermt een database, maar niet een model dat een gesprek uit
-het hoofd leert. 36 zaden is een begin. Een bruikbare training vraagt er een
-paar honderd, en de export weigert onder de 200 goedgekeurde voorbeelden.
+het hoofd leert. Er zijn 505 zaden over zeven domeinen (reizen, geld, leven,
+sociaal, foundation, werk, account), op 21 december 2026 uit de code en de
+documenten afgeleid. Per zaad staat of RTG de functie heeft (`bestaat`: ja,
+deels, nee) en op welk bestand dat rust. Bij `nee` en `deels` krijgt het model
+bij het opstellen een hint om eerlijk te zeggen wat er niet is. Die indeling is
+een lezing van de code, niet per vraag nagetest: de keurder corrigeert hem waar
+nodig. De export weigert onder de 200 goedgekeurde voorbeelden.
 
 **Drie sloten.**
 1. *De poort* (`scripts/lib/fijnafstemming/poort.js`) houdt elk voorbeeld tegen

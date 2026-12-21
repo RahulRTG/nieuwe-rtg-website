@@ -41,9 +41,13 @@ async function genereer({ ai, zaden, bestaand, alleen, opnieuw, model }) {
   for (const z of zaden) {
     if (alleen && z.id !== alleen) continue;
     if (!opnieuw && heeft.has(z.id)) continue;
+    /* Een zaad over iets wat RTG NIET heeft (bestaat: "nee") krijgt die kennis als
+       hint mee: het model moet leren dat eerlijk te zeggen, en kan dat niet weten. */
+    const hint = z.bestaat === 'nee' ? '\n\nLet op: wat het lid hier vraagt, biedt RTG niet aan. Zeg dat eerlijk en verzin niets.'
+      : z.bestaat === 'deels' ? '\n\nLet op: RTG biedt dit maar gedeeltelijk aan. Beloof niet meer dan er is.' : '';
     const r = await ai.messages.create({ model: model || 'claude-sonnet-5', max_tokens: 500,
-      system: systeemVoor(z.pas) + '\n\n' + OPSTELREGELS, messages: [{ role: 'user', content: z.vraag }] });
-    const vb = { id: z.id + '-' + Date.now().toString(36), pas: z.pas, thema: z.thema,
+      system: systeemVoor(z.pas) + '\n\n' + OPSTELREGELS + hint, messages: [{ role: 'user', content: z.vraag }] });
+    const vb = { id: z.id + '-' + Date.now().toString(36), pas: z.pas, domein: z.domein || undefined, thema: z.thema,
       messages: [{ role: 'user', content: z.vraag }, { role: 'assistant', content: tekstVan(r) }],
       bron: { soort: 'gegenereerd', zaad: z.id, aanbieder: ai.actief || null, model: (r && r.model) || null },
       status: 'concept' };

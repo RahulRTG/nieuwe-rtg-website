@@ -3052,13 +3052,16 @@ test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { sk
     const js = "const c = require('child_process').spawn('sleep', ['20'], { stdio: 'ignore' });" +
       " require('fs').writeFileSync(process.argv[1], String(c.pid)); setTimeout(() => {}, 20000);";
     const rij = { opdracht: process.execPath + " -e \"" + js + "\" " + pidbestand, omgeving: {} };
+    /* De ronde gaat met SIGKILL weg en ruimt zijn eigen rijmap dan niet op:
+       TMPDIR zet die map in de map van deze toets, en die gaat hieronder weg. */
     const ronde = spawn(process.execPath, ['-e', 'require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js')) +
-      ').draai(' + JSON.stringify(rij) + ')'], { stdio: 'ignore' });
+      ').draai(' + JSON.stringify(rij) + ')'], { stdio: 'ignore', env: Object.assign({}, process.env, { TMPDIR: map }) });
     for (const t0 = Date.now(); !fs.existsSync(pidbestand) && Date.now() - t0 < 10000;) await new Promise(r => setTimeout(r, 50));
     await new Promise(r => setTimeout(r, 100));
     const pid = Number(fs.readFileSync(pidbestand, 'utf8'));
     ronde.kill('SIGKILL');
     assert.ok(await sterftBinnen(pid, 3000), 'het kleinkind ' + pid + ' leeft na de ronde nog');
+    assert.equal(fs.readdirSync(map).filter(n => n.startsWith('rtg-rij-')).length, 1, 'de rijmap staat in de map van de toets');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 

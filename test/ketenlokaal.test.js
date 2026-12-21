@@ -756,6 +756,9 @@ test('de Slotsuite: een laag zonder wat hij eist, heet NIET GEDRAAID met de rede
     assert.match(r.uit, /NIET GEDRAAID {2}de laag eist wat hier ontbreekt/);
     assert.doesNotMatch(r.uit, /GEZAKT/);
     assert.match(r.uit, /OORDEEL {7}: NIET GROEN -- 1 LAAG\/LAGEN NIET GEDRAAID/);
+    /* Ook zonder gezakte laag blijft de map van de ronde staan, en het rapport zegt waar (naherstel 1, tegenkeuring P6f). */
+    assert.ok(tekst.includes('De map van deze ronde blijft staan, met wat de lagen daar schreven: `' + slot.RONDE + '`.'), tekst);
+    assert.ok(r.uit.includes('rondemap      : ' + slot.RONDE), r.uit);
     /* Naast een gezakte laag: het oordeel noemt ze allebei. */
     r = await stil(() => slot.suite({ lagen: [laag('zakt', {}, 'process.exit(3)'), laag('mist', nergens)], rapport }));
     assert.equal(r.code, 1);
@@ -910,6 +913,50 @@ test('de Slotsuite laat de werkboom zoals hij was: wat een laag erin schrijft en
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
     fs.rmSync(merk, { force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
+
+/* EEN BOUW DIE ZAKT, STAAT IN 'WAT ZAKTE' (naherstel 1, tegenkeuring P6e).
+   De bouwlaag heeft een eigen pad in verloop(); dat hij in de lijst van wat
+   zakte komt, met zijn uitvoer, droeg geen toets. */
+test('de Slotsuite: een bouw die zakt, staat in Wat zakte met zijn uitvoer', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-bouw-'));
+  const rapport = path.join(map, 'RAPPORT.md');
+  const lagen = [{ id: 'bouw', naam: 'DE BOUW', hard: true, bouw: [process.execPath, ['-e', 'console.log("de bouwfout"); process.exit(2)']] }];
+  try {
+    const r = await stil(() => slot.suite({ lagen, rapport }));
+    assert.equal(r.code, 1, r.uit);
+    const t = fs.readFileSync(rapport, 'utf8');
+    const deel = t.slice(t.indexOf('## Wat zakte'));
+    assert.ok(t.includes('## Wat zakte'), t);
+    assert.ok(deel.includes('### DE BOUW -- bundels en hashes (exit 2)'), deel);
+    assert.ok(deel.includes('de bouwfout'), deel);
+    assert.match(t, /^\| DE BOUW \| GEZAKT \| [^|]+ \| de bouw zelf zakte \|$/m);
+  } finally {
+    fs.rmSync(map, { recursive: true, force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
+
+/* EEN BOOM DIE NIET TE LEZEN IS, IS GEEN SCHONE BOOM (naherstel 1,
+   tegenkeuring P6i). Is git status hier niet te lezen (een git zonder
+   safe.directory, een werkboom zonder git), dan weet niemand wat de laag in
+   de boom schreef: de laag zakt, met die reden. Daar zakte geen toets op. */
+test('de Slotsuite: een laag met boomwacht in een boom die git niet kan lezen, zakt met de reden', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-zondergit-'));
+  const lagen = [{ id: 'schrijver', naam: 'SCHRIJVER', hard: true, boomwacht: true, stappen: [['schrijf',
+    [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(path.join(map, 'x.txt')) + ', "x")']]]] }];
+  try {
+    const r = await stil(() => slot.suite({ lagen, boom: map, rapport: false }));
+    assert.equal(r.code, 1, r.uit);
+    assert.match(r.uit, /GEZAKT {2}de laag veranderde wat al vuil was, en dat staat er nog: de stand van de werkboom is hier niet te lezen \(git status\)/);
+  } finally {
+    fs.rmSync(map, { recursive: true, force: true });
     fs.rmSync(slot.RONDE, { recursive: true, force: true });
   }
 });

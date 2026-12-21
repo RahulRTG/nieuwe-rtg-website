@@ -1550,7 +1550,8 @@ async function verloop(o, lopend) {
       gedraaid.add(laag.id);
       const voor = bouwselAfdruk();
       process.stdout.write('  ' + 'bundels + hashes'.padEnd(22));
-      const r = await draai(NODE, ['scripts/build.js']);
+      /* `bouw` als [opdracht, argumenten] is er voor de toetsen: een bouw die zakt. */
+      const r = await draai(...(Array.isArray(laag.bouw) ? laag.bouw : [NODE, ['scripts/build.js']]));
       const log = bewaarUitvoer(laag.id, 1, 'bundels en hashes', r.uit);
       const vers = bouwselAfdruk() === voor;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);

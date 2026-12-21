@@ -822,8 +822,9 @@ function meet(opties) {
       'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`), of met node_modules en de node van het profiel terwijl ' +
       'zijn job voor die rij geen pakketten installeert of geen node met setup-node zet (soort `jobinrichting`), en elke rij die hier draait terwijl ' +
       'wat hij laadt CI, GITHUB_* of RUNNER_* leest, een waarde die hier niet bestaat (soort `runnersluiting`, scripts/lib/runnersluiting.js). ' +
-      'Wat hij laadt, is zijn require-sluiting en wat een loper (LOPERS) of starter (KINDEREN) daarin als kind start; het kind van een ander ' +
-      'script volgt deze meter niet. ' +
+      'Wat hij laadt, is zijn require-sluiting, elk bestand dat een bestand daarin letterlijk als kind start (spawn, exec, execFile of fork), ' +
+      'en wat een loper (LOPERS) of starter (KINDEREN) daarin als kind start; een kind dat een ander script via een variabele start, ' +
+      'volgt deze meter niet. ' +
       'Beslist zo\'n lezing aantoonbaar over de uitslag (een programma dat de job niet neerzet), dan is de rij hier een andere handeling en telt hij niet. ' +
       '`deelsLokaalRijen` telt die rijen, elke rij (regel en opdracht) per doel een keer, ook als hij om twee redenen hier niet draait; ' +
       '`deelsLokaalRedenen` telt de redenen; ' +

@@ -152,6 +152,60 @@ test('de sluiting volgt de kinderen van een starter, uit dezelfde bron als de st
   assert.ok((m.lokaalNiet || []).some(r => r.rij === 'ronde.yml:' + sab.regel && r.soortReden === 'runnersluiting'), JSON.stringify(m.lokaalNiet));
 });
 
+/* EEN LETTERLIJK KIND (tegenkeuring D3 ronde 1). check.js, norm.js,
+   nieuweroutes.js en scripts/lib/routes.js starten een script met een
+   letterlijk pad in spawn, exec, execFile of fork, en dat stond niet in
+   KINDEREN: een lezing van de runner in zo'n kind telde stil als lokaal. Nu
+   volgt de sluiting elk pad dat zo'n argument noemt, in elke vorm die het huis
+   gebruikt; elk kind hier leest een andere naam, zodat een vorm die wegvalt
+   zichtbaar is. */
+test('de sluiting volgt een kind dat een bestand letterlijk start, in elke vorm', (t) => {
+  const w = boom(t, {
+    'scripts/lib/starter.js': [
+      "const cp = require('child_process');",
+      "cp.spawnSync(process.execPath, ['scripts/a.js', '--json'], { stdio: 'pipe' });",
+      "cp.execSync('node scripts/b.js --x');",
+      "cp.execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'c.js')]);",
+      "cp.fork(path.join(__dirname, 'd.js'));",
+      "cp.spawn(process.execPath, [path.join(boom, 'scripts/e.js'), '--json']);",
+      "cp.execSync(`node ${ROOT}/scripts/f.js`);",
+      "cp.spawnSync(process.execPath, ['-e', \"require('./scripts/g.js')\"]);",
+      "cp.spawnSync(process.execPath, ['scripts/bestaat-niet.js']);"].join('\n') + '\n',
+    'scripts/a.js': 'const x = process.env.GITHUB_SHA;\n',
+    'scripts/b.js': 'const x = process.env.GITHUB_REF;\n',
+    'scripts/c.js': 'const x = process.env.RUNNER_OS;\n',
+    'scripts/lib/d.js': 'const x = process.env.RUNNER_TEMP;\n',
+    'scripts/e.js': 'const x = process.env.GITHUB_RUN_ID;\n',
+    'scripts/f.js': 'const x = process.env.GITHUB_ACTIONS;\n',
+    'scripts/g.js': 'const x = process.env.CI;\n'
+  });
+  const gat = { opdracht: 'node scripts/lib/starter.js', opgelost: 'node scripts/lib/starter.js', basis: '' };
+  assert.deepEqual(RS.vanGat(gat, new Set(), { wortel: w }).open.map(l => l.bestand + ' ' + l.naam).sort(), [
+    'scripts/a.js GITHUB_SHA', 'scripts/b.js GITHUB_REF', 'scripts/c.js RUNNER_OS', 'scripts/e.js GITHUB_RUN_ID',
+    'scripts/f.js GITHUB_ACTIONS', 'scripts/g.js CI', 'scripts/lib/d.js RUNNER_TEMP']);
+});
+
+test('de echte boom: de bekende letterlijke kinderen, en de stappen van de meetronde', () => {
+  for (const [starter, kind] of [['scripts/check.js', 'scripts/mutatiecontract.js'], ['scripts/check.js', 'scripts/servicecaps.js'],
+    ['scripts/check.js', 'scripts/language-proof.js'], ['scripts/check.js', 'scripts/trust-evidence-plane.js'], ['scripts/norm.js', 'scripts/keuring.js'],
+    ['scripts/nieuweroutes.js', 'scripts/routekaart.js'], ['scripts/lib/routes.js', 'scripts/routekaart.js']])
+    assert.ok(RS.sluiting(WORTEL, [starter]).has(kind), starter + ' start ' + kind);
+  /* De meetronde start zijn proeven via een variabele (draai(s.cmd)): dan staan
+     ze in KINDEREN, uit STAPPEN, en een stap zonder cmd start de ronde zelf. */
+  const { STAPPEN } = require('../scripts/meetronde');
+  const bron = fs.readFileSync(path.join(WORTEL, 'scripts/meetronde.js'), 'utf8');
+  const kinderen = RS.KINDEREN['scripts/meetronde.js'](WORTEL);
+  for (const s of STAPPEN) {
+    const kind = s.cmd ? s.cmd[0] : 'scripts/' + s.id + '.js';
+    assert.ok(kinderen.includes(kind), s.id);
+    assert.ok(fs.existsSync(path.join(WORTEL, kind)), kind);
+    if (!s.cmd) assert.ok(bron.includes("draai(['" + kind + "'"), s.id + ' start de ronde zelf, en anders dan KINDEREN denkt');
+  }
+  const rij = W.poorten().find(g => g.opdracht === 'npm run meetronde');
+  assert.ok(rij, 'de meetronde staat in de keten');
+  assert.ok(RS.metKinderen(WORTEL, RS.beginVan(rij, WORTEL)).has('scripts/poortwacht.js'));
+});
+
 /* TWEE REGELS VAN DE KINDEREN DIE GEEN TOETS BEWAAKTE (tegenkeuring ronde 8,
    mutanten KI5 en KI7). Een kind dat zelf een starter is, start ook zijn
    kinderen: pr-ready.js start registerklopt.js (STAPPEN), en die start de

@@ -1229,6 +1229,11 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/outputcollect.js',
     'scripts/outputproof.js',
     'scripts/performance-debt.js',
+    /* Sinds de sluiting letterlijke kinderen volgt (tegenkeuring D3 ronde 1):
+       pr-ready start via registerklopt test/runnersluiting.test.js, die
+       test/lib/coturn.js als kind start, en de job zet geen coturn neer. Dat
+       kind krijgt een eigen omgeving, maar dat ziet de meter niet: dicht falen. */
+    'scripts/pr-ready.js',
     'scripts/publieke-tls-proef.js',
     'scripts/release-workflow-bewijs.js',
     'scripts/samenhang.js',
@@ -1261,7 +1266,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 19, 12, 31, 20, 12, 32, 34, 50, 59, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [92, 20, 12, 32, 21, 12, 33, 33, 49, 58, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

@@ -43,9 +43,23 @@
    starter start alleen als hij zelf draait: de rij of een starter start hem.
    Wie hem met require laadt (scripts/ci-keten.js leest STAPPEN), start niets.
 
-   WAT DIT NIET DOET. Een kind van een starter die niet in LOPERS of
-   KINDEREN staat, volgt de sluiting niet; scripts/bewijsladder.js zegt dat in
-   zijn grens. Een naam die via een variabele wordt gelezen
+   EEN LETTERLIJK KIND VOLGT DE SLUITING ZELF (tegenkeuring D3 ronde 1).
+   check.js start mutatiecontract, servicecaps, language-proof en
+   trust-evidence-plane, norm.js start keuring.js, nieuweroutes.js en
+   scripts/lib/routes.js starten routekaart.js: met een letterlijk pad in de
+   argumenten van spawn, exec, execFile of fork. Die stonden niet in KINDEREN,
+   en een lezing van de runner in zo'n kind telde dan stil als lokaal. Nu volgt
+   de sluiting elk bestand dat zo'n argument letterlijk noemt (gestart
+   hieronder), in elk bestand van de sluiting, ook een toets. Dat faalt dicht:
+   een kind dat de toets met een eigen omgeving start (test/runnersluiting.test.js
+   start test/lib/coturn.js met CI=true), telt mee alsof het de omgeving van de
+   runner krijgt.
+
+   WAT DIT NIET DOET. Een kind dat via een variabele start (een lijst stappen,
+   een omhulsel als draai(cmd)), volgt de sluiting alleen als zijn starter in
+   KINDEREN staat; de meetronde staat er, scripts/release-gate.js,
+   scripts/docker/start.js en scripts/pr-ready.js met zijn keuze uit de toetsen
+   niet. scripts/bewijsladder.js zegt dat in zijn grens. Een naam die via een variabele wordt gelezen
    (`process.env[naam]`), ziet de meting niet. Een require in commentaar telt
    wel mee: dat maakt de sluiting groter en nooit kleiner.
    ========================================================================== */
@@ -136,10 +150,43 @@ function infoVan(wortel, pad) {
       const c = code(bron);
       namen = [...W.omgevingsNamen(c === null ? bron : c)].filter(x => W.RUNNER_STANDAARD.has(x)).sort();
     }
-    info = { laadt, namen };
+    info = { laadt, namen, start: gestart(wortel, pad, bron) };
   }
   bestanden.set(sleutel, info);
   return info;
+}
+/* WAT EEN BESTAND LETTERLIJK ALS KIND START (tegenkeuring D3 ronde 1). De
+   teksten in de argumenten van spawn, exec, execFile en fork (ook Sync) die een
+   bestand hier noemen: een pad vanaf de wortel (`'scripts/x.js'`, `'node
+   scripts/x.js --y'`), een naam naast het bestand (`path.join(__dirname,
+   'x.js')`) of een naam na zijn map (`path.join(ROOT, 'scripts', 'x.js')`).
+   Een tekst die geen bestand is, volgt niets; een woord dat op een starter
+   lijkt (`re.exec(`), maakt de sluiting hooguit groter. */
+const STARTER = /\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/g;
+const KINDPAD = /(?:^|[\s'"=}/])(?:\.\/)*((?:scripts|server|test)\/[^\s'"`$]+?\.c?js)(?![\w/.-])/g;
+function bestaat(wortel, p) {
+  try { return fs.statSync(path.join(wortel, p)).isFile(); } catch (e) { return false; }
+}
+function gestart(wortel, van, bron) {
+  const uit = new Set();
+  for (const m of bron.matchAll(STARTER)) {
+    const teksten = [];
+    let diep = 1, q = null, begin = 0;
+    for (let i = m.index + m[0].length, tot = Math.min(bron.length, i + 4000); i < tot && diep > 0; i++) {
+      const c = bron[i];
+      if (q) { if (c === '\\') i++; else if (c === q) { teksten.push(bron.slice(begin, i)); q = null; } continue; }
+      if (c === '"' || c === "'" || c === '`') { q = c; begin = i + 1; } else if ('([{'.includes(c)) diep++; else if (')]}'.includes(c)) diep--;
+    }
+    teksten.forEach((t, k) => {
+      const kand = [...t.matchAll(KINDPAD)].map(x => x[1]);
+      if (/^(?:\.\/)*[\w.-]+\.c?js$/.test(t)) {
+        kand.push(path.posix.join(path.posix.dirname(van), t));
+        if (k > 0 && /^[\w.-]+(?:\/[\w.-]+)*$/.test(teksten[k - 1])) kand.push(path.posix.join(teksten[k - 1], t));
+      }
+      for (const p of kand) if (!p.startsWith('../') && p !== van && bestaat(wortel, p)) uit.add(p);
+    });
+  }
+  return [...uit].sort();
 }
 function oplossen(wortel, van, spec) {
   const basis = path.posix.normalize(path.posix.join(path.posix.dirname(van), spec));
@@ -163,6 +210,7 @@ function sluiting(wortel, begin) {
       const q = oplossen(wortel, p, spec);
       if (q && !gezien.has(q)) rij.push(q);
     }
+    for (const q of info.start) if (!gezien.has(q)) rij.push(q);
   }
   return gezien;
 }
@@ -233,7 +281,10 @@ function geladenDoor(wortel, loper, tekst) {
      scripts/pr-ready.js       de scripts van STAPPEN in
                                scripts/lib/pr-voorbereiding.js (--voorbereiding);
      scripts/pgtoetsen.js      de toetsbestanden van TOETSEN in
-                               scripts/lib/pg-toetslijst.js.
+                               scripts/lib/pg-toetslijst.js;
+     scripts/meetronde.js      de scripts van STAPPEN (cmd), en voor een stap
+                               zonder cmd het script met zijn id, dat de ronde
+                               zelf met draai() start (de poortwacht).
    pr-ready start daarnaast een keuze uit de toetsen (het plan van de
    geraakte toetsen); die hangt van de wijziging af en volgt de sluiting niet.
    scripts/dekking.js start de hele suite alleen zonder --lees, en elke rij
@@ -258,7 +309,8 @@ const KINDEREN = Object.freeze({
   },
   'scripts/registerklopt.js': wortel => require('../registerklopt').vind(path.join(wortel, 'test')).map(n => 'test/' + n),
   'scripts/pr-ready.js': () => require('./pr-voorbereiding').STAPPEN.map(s => s.script),
-  'scripts/pgtoetsen.js': () => require('./pg-toetslijst').TOETSEN.slice()
+  'scripts/pgtoetsen.js': () => require('./pg-toetslijst').TOETSEN.slice(),
+  'scripts/meetronde.js': () => [...new Set(require('../meetronde').STAPPEN.map(s => (s.cmd ? s.cmd[0] : 'scripts/' + s.id + '.js')))].sort()
 });
 /* De sluiting van wat de rij start: het begin, en de kinderen van elke starter
    die daarin staat of die een starter start, tot er niets bijkomt. */

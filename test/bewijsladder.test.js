@@ -782,6 +782,34 @@ test('een weggevallen rij staat in lokaalNiet, en de volgorde van de jobs verand
   assert.deepEqual(metMap({ 'w.yml': twee }, map => nietVan(map, 'scripts/wetten.js')), [['w.yml:7', 'ketenwaarde'], ['w.yml:9', 'ketenwaarde']]);
 });
 
+/* DEZELFDE OPDRACHT OP EEN ANDERE NODE IS GEEN TWEELING (herstelronde 7). De
+   sleutel en de inrichting van een rij droegen de bouw en de diepte van de
+   checkout, niet wat de job verder vraagt. Een job met setup-node 22 en een
+   met de node van .nvmrc, elk met `node scripts/wetten.js --controle`: de
+   tweede viel weg. Stond de job met 22 eerst, dan was wetten.js hier nergens
+   lokaal (de rij van .nvmrc viel weg naast een rij die hier niet draait);
+   stond hij als tweede, dan viel hij weg naast een draaiende tweeling en
+   stond de rij op node 22 nergens. De volgorde van de YAML besliste. */
+test('dezelfde opdracht op een andere node valt niet weg, en de volgorde van de jobs verandert niets', () => {
+  const job = (naam, node) => ['  ' + naam + ':', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v6', '        with:', '          fetch-depth: 0',
+    '      - uses: actions/setup-node@v6', '        with:', '          ' + node, '      - run: npm ci', '      - run: node scripts/wetten.js --controle'];
+  const nvmrc = job('nvmrc', "node-version-file: '.nvmrc'"), andere = job('andere', "node-version: '22'");
+  const kop = ['on:', '  pull_request:', 'jobs:'];
+  const regelVan = (regels, naam) => regels.indexOf('      - run: node scripts/wetten.js --controle', regels.indexOf('  ' + naam + ':')) + 1;
+  const peil = v => v === 'node:22' ? { er: false, hoe: 'node 22 valt buiten het profiel' } : { er: true };
+  for (const volgorde of [[nvmrc, andere], [andere, nvmrc]]) {
+    const regels = kop.concat(...volgorde);
+    metMap({ 'w.yml': regels }, map => {
+      const rijen = ciH.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: peil });
+      const stand = Object.fromEntries(rijen.filter(r => r.doel === 'scripts/wetten.js').map(r => [r.gat.job, r.stand]));
+      assert.deepEqual(stand, { nvmrc: 'draait', andere: 'voorziening' }, volgorde[0][0]);
+      assert.deepEqual(rijen.weggevallen, [], volgorde[0][0]);
+      assert.deepEqual(L.lokaalNietVan('scripts/wetten.js', true, rijen, new Set(), null, WH.werkstromen(map), new Map()).map(x => [x.rij, x.soortReden]),
+        [['w.yml:' + regelVan(regels, 'andere'), 'voorziening']], volgorde[0][0]);
+    });
+  }
+});
+
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat
    zo niet in de YAML, en dan telden alle stappen als ervoor, ook een
    setup-node en npm ci NA de rij. En de werkmap van een installatie las alleen

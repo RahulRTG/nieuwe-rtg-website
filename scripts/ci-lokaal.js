@@ -640,9 +640,14 @@ function plan(opties) {
        checkt hij uit. Botst de sleutel met een rij in een job met een andere
        inrichting, dan is het geen dubbele: de tweede krijgt de inrichting in
        zijn sleutel en blijft in het plan. Zonder botsing blijft de sleutel
-       wat hij was, zodat de metingen van vorige rondes blijven gelden. */
+       wat hij was, zodat de metingen van vorige rondes blijven gelden.
+       En wat de job verder vraagt (herstelronde 7): de node van zijn
+       setup-node, de browser en de programma's van zijn job (eisenVan). Een
+       rij op node 22 viel weg naast dezelfde opdracht op de node van .nvmrc,
+       en welke van de twee bleef, besliste de volgorde van de YAML. */
     const kaal = sleutelVan(gat);
-    const inrichting = JSON.stringify({ bouw: require('./lib/bouwsel').bouwtVooraf(gat, alles), diepte: W.checkoutDiepte(gat, stromen()) });
+    const inrichting = JSON.stringify({ bouw: require('./lib/bouwsel').bouwtVooraf(gat, alles), diepte: W.checkoutDiepte(gat, stromen()),
+      eisen: [...new Set(eisenVan(gat))].sort() });
     const sleutel = gezien.has(kaal) && inrichtingVan.get(kaal) !== inrichting ? kaal + ' #inrichting ' + inrichting : kaal;
     if (gezien.has(sleutel)) { weggevallen.push({ gat, sleutel, stand: 'weggevallen', naam: naamVan(gat), doel: gat.doel }); continue; }
     gezien.add(sleutel);

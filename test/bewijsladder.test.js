@@ -1350,6 +1350,28 @@ test('wat de ladder als lokaal telt, is precies wat de keten-laag van de Slotsui
     assert.throws(() => L.ketenPlan(metArgs(['--eis-schoon', '--alle', vlag]), profiel), /tekent de bewijsladder niet na/, vlag);
 });
 
+/* ALLEEN DE HARDE STAP, EN WAT ALLEEN ONDER --alle STAAT (naherstel 1,
+   tegenkeuring). Op de echte Slotsuite is er een harde stap met de lokale
+   keten en geen zachte, dus de toets hierboven zag twee grendels van
+   ketenPlan niet: een zachte laag die ci-lokaal draait (zakt hij, dan blijft
+   de ronde groen) telt niet, en een rij die alleen in het hele plan staat,
+   telt als keten, ook als hij daar `dubbel` is. Hier met een plan in de hand. */
+test('ketenPlan volgt alleen een harde stap, en wat alleen onder --alle staat (ook dubbel) telt als keten', t => {
+  const L = require('../scripts/bewijsladder');
+  const rij = (stand, regel) => ({ doel: 'scripts/check.js', stand, sleutel: 'K', gat: { werkstroom: 'x.yml', regel } });
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', o => o.alle ? [rij('draait', 1), rij('dubbel', 2), rij('gedekt', 3), rij('draait', 4)] : [rij('draait', 1)]);
+  const keten = (hard, ...args) => ({ id: hard ? 'keten' : 'zacht', naam: 'K', hard, stappen: [['de poorten', [process.execPath, ['scripts/ci-lokaal.js', '--eis-schoon', ...args]]]] });
+  const standen = lagen => L.ketenPlan(lagen, []).map(r => r.gat.regel + ' ' + r.stand + (r.soortReden ? ' ' + r.soortReden : ''));
+  const gewoon = ['1 draait', '2 niet-lokaal buiten-de-ronde', '3 gedekt', '4 niet-lokaal buiten-de-ronde'];
+  assert.deepEqual(standen([keten(true)]), gewoon, 'de harde stap zonder --alle');
+  assert.deepEqual(standen([keten(true, '--alle')]), ['1 draait', '2 dubbel', '3 gedekt', '4 draait'], 'de harde stap met --alle');
+  assert.deepEqual(standen([keten(true), keten(false, '--alle')]), gewoon, 'een zachte stap met --alle ernaast verandert niets');
+  const zacht = L.ketenPlan([keten(false, '--alle')], []);
+  assert.deepEqual(zacht.map(r => r.gat.regel + ' ' + r.stand), ['1 niet-lokaal', '2 niet-lokaal', '3 gedekt', '4 niet-lokaal'], 'alleen een zachte stap: niets draait');
+  assert.match(zacht[0].waarom, /geen harde laag/);
+  assert.throws(() => L.ketenPlan([keten(true), keten(true, '--alle')], []), /meer dan een harde stap/, 'twee harde stappen: welke telt, zegt de ladder niet');
+});
+
 /* DE TELLING OP HET REFERENTIEPROFIEL, LOS VAN HET REGISTER (herstelronde 7,
    tegenkeuring). De enige absolute controle was "BEWIJSLADDER.json is wat een
    verse meting zegt", en die staat rood tot de registerronde: de normwaarden

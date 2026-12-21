@@ -1,0 +1,192 @@
+/* ============================================================================
+   WAT VAN NATURE ALLEEN IN DE KETEN KAN (scripts/lib/ketenklasse.js,
+   eigenaarsbesluit D3 van 21 december 2026).
+
+   De splitsing van alleenKeten is alleen eerlijk als een doel zijn klasse uit
+   zijn RIJEN bewijst, en terugvalt zodra er een rij bij komt die dat niet doet.
+   Elke bewering hier is een fixture met een werkstroom: eerst de vorm die de
+   klasse bewijst, dan dezelfde met een rij of een gegeven minder, en dan valt
+   het doel terug in alleenKeten (klasse null, met de reden).
+   ========================================================================== */
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const K = require('../scripts/lib/ketenklasse');
+const W = require('../scripts/lib/werkstroom');
+const ci = require('../scripts/ci-lokaal');
+
+const WORTEL = path.join(__dirname, '..');
+const kop = ['on:', '  push:', 'jobs:'];
+/* Het plan van een fixture, met elke voorziening aanwezig, en de splitsing over
+   elk doel erin. */
+function deelIn(bestanden, opties) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-'));
+  try {
+    for (const [naam, regels] of Object.entries(bestanden)) fs.writeFileSync(path.join(map, naam), regels.join('\n') + '\n');
+    const rijen = ci.plan({ map, alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) });
+    const alle = rijen.concat(rijen.weggevallen || []);
+    const doelen = [...new Set(alle.map(r => r.doel).filter(Boolean))].map(doel => ({ doel, rijen: alle.filter(r => r.doel === doel) }));
+    return K.deel(doelen, Object.assign({ werkstromen: W.werkstromen(map), profiel: [] }, opties));
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+}
+const job = (naam, runsOn, stappen, env) => ['  ' + naam + ':', '    runs-on: ' + (runsOn || 'ubuntu-latest')]
+  .concat(env ? ['    env:'].concat(Object.entries(env).map(([k, v]) => '      ' + k + ': ' + v)) : [], ['    steps:'], stappen);
+const stap = (run, env) => ['      - run: ' + run].concat(env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []);
+
+test('de klassen zijn een gesloten verzameling, en de restlijst is klein en draagt zijn bewijs', () => {
+  assert.deepEqual(Object.keys(K.KLASSEN), ['geheim', 'vorige-run', 'platform', 'productie', 'runner', 'producent-keten']);
+  assert.ok(Object.isFrozen(K.KLASSEN) && Object.isFrozen(K.RESTLIJST));
+  const rest = Object.entries(K.RESTLIJST);
+  assert.ok(rest.length <= 4, 'de restlijst groeit: een nieuwe regel is een besluit, geen gemak');
+  for (const [doel, r] of rest) {
+    /* Alleen wat niet uit de rijen volgt: wat wel volgt, hoort in de regels. */
+    assert.ok(['productie', 'runner'].includes(r.klasse), doel + ': ' + r.klasse);
+    assert.ok(r.waarom && r.waarom.length > 40, doel + ' zegt niet waarom');
+    assert.ok(r.rij.opdracht instanceof RegExp && r.rij.werkstroom, doel + ' noemt de vorm van zijn rij niet');
+    assert.ok(r.rij.opdracht.test('node ' + doel + (r.klasse === 'runner' ? ' $gevonden' : ' "$RTG_LIVE_URL"')), doel);
+    assert.ok(r.bron.length && r.bron.every(b => b.bestand && b.tekst), doel + ' noemt geen code die het bewijs is');
+    assert.equal(K.bronOntbreekt(r, WORTEL), null, doel);
+  }
+});
+
+test('een geheim telt alleen als de rij het gebruikt', () => {
+  const doel = 'scripts/evidence-base.js';
+  const met = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel, { GITHUB_TOKEN: '${{ github.token }}' }))) }).get(doel);
+  assert.equal(met.klasse, 'geheim', JSON.stringify(met));
+  assert.match(met.rijen[0].bewijs, /de code die de rij laadt, leest GITHUB_TOKEN$/);
+  /* Een geheim onder een naam die niets leest, is geen bewijs. */
+  const ongelezen = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel, { ANDER: '${{ secrets.ANDER }}' }))) }).get(doel);
+  assert.equal(ongelezen.klasse, null);
+  assert.match(ongelezen.waarom, /^w\.yml:7 krijgt een geheim, maar de opdracht en de code die hij laadt lezen het niet zichtbaar/);
+  /* In de opdracht, of doorgegeven met $NAAM: dan gebruikt hij het wel. */
+  const zelf = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel + ' --sleutel=${{ secrets.ANDER }}'))) }).get(doel);
+  assert.equal(zelf.klasse, 'geheim');
+  assert.match(zelf.rijen[0].bewijs, /de opdracht zelf noemt hem$/);
+  const door = deelIn({ 'w.yml': kop.concat(job('basis', null, stap('node ' + doel + ' "$ANDER"', { ANDER: '${{ secrets.ANDER }}' }))) }).get(doel);
+  assert.equal(door.klasse, 'geheim');
+  assert.match(door.rijen[0].bewijs, /de opdracht geeft \$ANDER door$/);
+});
+
+/* STRENG: een rij die hier zou kunnen draaien, haalt het hele doel terug. */
+test('een keten-eigen doel met een lokaliseerbare of een lokale rij erbij, telt niet meer als keten-eigen', () => {
+  const doel = 'scripts/sonde.js';
+  const geheim = job('meet', null, stap('node ' + doel + ' --melden', { RTG_METRICS_TOKEN: '${{ secrets.METRICS }}' }));
+  assert.equal(deelIn({ 'w.yml': kop.concat(geheim) }).get(doel).klasse, 'geheim');
+  const artefact = job('later', null, ['      - uses: actions/download-artifact@v4'].concat(stap('node ' + doel + ' --melden')));
+  const a = deelIn({ 'w.yml': kop.concat(geheim, artefact) }).get(doel);
+  /* Dezelfde opdracht valt als tweeling uit het plan (scripts/ci-lokaal.js), en
+     telt hier toch met zijn eigen oordeel. */
+  assert.deepEqual(a, { klasse: null, waarom: 'w.yml:14 bewijst geen klasse (artefact): lokaliseerbaar' });
+  const lokaal = job('hier', null, stap('node ' + doel + ' http://127.0.0.1:3000'));
+  const l = deelIn({ 'w.yml': kop.concat(geheim, lokaal) }).get(doel);
+  assert.deepEqual(l, { klasse: null, waarom: 'w.yml:13 draait hier' });
+});
+
+test('een invoer die een andere run noemt, en geen andere invoer', () => {
+  const doel = 'scripts/outputcollect.js';
+  const met = v => deelIn({ 'w.yml': kop.concat(job('plan', null, stap('node ' + doel + ' ../c x "$CI_RUN_ID" ../uit'), { CI_RUN_ID: '${{ inputs.' + v + ' }}' })) }).get(doel);
+  assert.equal(met('ci_run').klasse, 'vorige-run');
+  assert.match(met('ci_run').rijen[0].bewijs, /de opdracht geeft \$CI_RUN_ID door$/);
+  assert.equal(met('previous_run').klasse, 'vorige-run');
+  /* De kandidaat is een waarde die D4 mag herleiden: lokaliseerbaar. */
+  assert.deepEqual(met('candidate'), { klasse: null, waarom: 'w.yml:9 bewijst geen klasse (ketenwaarde): lokaliseerbaar' });
+});
+
+test('een platform alleen met een letterlijke macos- of windows-runner, en zolang het profiel hem niet kent', () => {
+  const doel = 'scripts/native-release.js';
+  const op = (runsOn, opties) => deelIn({ 'w.yml': kop.concat(job('mac', runsOn, stap('node ' + doel + ' build .release/native'))) }, opties).get(doel);
+  assert.equal(op('macos-15').klasse, 'platform');
+  assert.match(op('macos-15').rijen[0].bewijs, /draait op runs-on macos-15, en het profiel kent geen platform:macos$/);
+  assert.equal(op('windows-2025').klasse, 'platform');
+  /* D8: kent het profiel macOS, dan kan het hier. */
+  assert.equal(op('macos-15', { profiel: ['platform:macos'] }).klasse, null);
+  /* Een expressie of een eigen runner zegt niet welk platform het is. */
+  assert.equal(op('${{ matrix.os }}').klasse, null);
+  assert.equal(op('ubuntu-24.04-arm').klasse, null);
+});
+
+/* Elke rij een klasse, maar niet dezelfde: geen klasse. Strenger dan nodig,
+   maar een gemengd doel is een besluit en geen afleiding. */
+test('rijen die elk een andere klasse bewijzen, maken het doel niet keten-eigen', () => {
+  const doel = 'scripts/takken.js';
+  const mac = job('mac', 'macos-15', stap('node ' + doel));
+  const geheim = job('linux', null, stap('node ' + doel, { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }));
+  assert.equal(deelIn({ 'w.yml': kop.concat(mac) }).get(doel).klasse, 'platform');
+  assert.equal(deelIn({ 'w.yml': kop.concat(geheim) }).get(doel).klasse, 'geheim');
+  assert.deepEqual(deelIn({ 'w.yml': kop.concat(mac, geheim) }).get(doel), { klasse: null, waarom: 'de rijen bewijzen elk een klasse, maar niet dezelfde' });
+});
+
+test('de producent-keten: wat alleen een keten-eigen doel maakt, en niets anders', () => {
+  const maakt = (env, extra) => ['      - run: |', '          node scripts/takken.js --uit=lijst.json'].concat(extra ? ['          ' + extra] : [],
+    env ? ['        env:', '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'] : []);
+  const leest = ['      - run: node scripts/triage.js --uit=lijst.json'];
+  const uit = deelIn({ 'w.yml': kop.concat(job('live', null, maakt(true).concat(leest))) });
+  assert.equal(uit.get('scripts/takken.js').klasse, 'geheim');
+  assert.equal(uit.get('scripts/triage.js').klasse, 'producent-keten');
+  assert.match(uit.get('scripts/triage.js').rijen[0].bewijs, /^leest lijst\.json, dat w\.yml:7 maakt met scripts\/takken\.js, en dat is keten-eigen$/);
+  /* Is de producent zelf lokaliseerbaar, dan de lezer ook. */
+  const los = deelIn({ 'w.yml': kop.concat(job('live', null, maakt(false).concat(leest))) });
+  assert.equal(los.get('scripts/takken.js').klasse, null);
+  assert.equal(los.get('scripts/triage.js').klasse, null);
+  /* Een opdracht van die stap zonder rij die het pad ook noemt, kan het ook maken. */
+  const cat = deelIn({ 'w.yml': kop.concat(job('live', null, maakt(true, 'cat oud.json > lijst.json').concat(leest))) });
+  assert.equal(cat.get('scripts/takken.js').klasse, 'geheim');
+  assert.equal(cat.get('scripts/triage.js').klasse, null);
+});
+
+const live = env => job('sonde', null, ['      - run: |', '          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:', '          RTG_LIVE_URL: ' + env]);
+test('de restlijst: de productie alleen in de vorm van zijn rij, en met de code die het bewijs is', () => {
+  const doel = 'scripts/sonde.js';
+  assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) }).get(doel).klasse, 'productie');
+  /* Een andere werkstroom, een andere waarde of een andere opdracht: geen bewijs. */
+  assert.equal(deelIn({ 'ander.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) }).get(doel).klasse, null);
+  assert.equal(deelIn({ 'live-monitor.yml': kop.concat(live('${{ inputs.url }}')) }).get(doel).klasse, null);
+  const twee = kop.concat(live('${{ vars.RTG_LIVE_URL }}'), job('ook', null, stap('node ' + doel + ' "$U" --melden', { U: '${{ vars.RTG_LIVE_URL }}' })));
+  assert.equal(deelIn({ 'live-monitor.yml': twee }).get(doel).klasse, null);
+});
+
+/* DE CODE DIE HET BEWIJS IS. Een kopie van de bestanden van de restlijst in een
+   eigen wortel: zo houdt het. Staat het stuk code er alleen nog als commentaar,
+   of is het bestand weg, dan bewijst de rij niets meer. */
+test('de restlijst zakt als het bewijs uit de code verdwijnt', () => {
+  const doel = 'scripts/sonde.js';
+  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ketenklasse-wortel-'));
+  try {
+    const regel = K.RESTLIJST[doel];
+    const pad = path.join(wortel, regel.bron[0].bestand);
+    fs.mkdirSync(path.dirname(pad), { recursive: true });
+    const echt = fs.readFileSync(path.join(WORTEL, regel.bron[0].bestand), 'utf8');
+    fs.writeFileSync(pad, echt);
+    const yml = { 'live-monitor.yml': kop.concat(live('${{ vars.RTG_LIVE_URL }}')) };
+    assert.equal(deelIn(yml, { wortel }).get(doel).klasse, 'productie');
+    fs.writeFileSync(pad, echt.split(regel.bron[0].tekst).join('const BASIS = (process.env.ADRES' + '\n/* ' + regel.bron[0].tekst + ' */\n'));
+    assert.match(K.bronOntbreekt(regel, wortel), /^scripts\/sonde\.js bevat niet meer: /);
+    assert.equal(deelIn(yml, { wortel }).get(doel).klasse, null);
+    fs.rmSync(pad);
+    assert.match(K.bronOntbreekt(regel, wortel), /^scripts\/sonde\.js bevat niet meer: /);
+    for (const [d, r] of Object.entries(K.RESTLIJST)) assert.ok(K.bronOntbreekt(r, wortel), d + ' bewijst zonder zijn code');
+  } finally { fs.rmSync(wortel, { recursive: true, force: true }); }
+});
+
+test('de restlijst: de duur van de runners alleen na de download van hun metingen', () => {
+  const doel = 'scripts/toetsduur.js';
+  const dekking = download => job('dekking', null, (download ? ['      - uses: actions/download-artifact@v4', '        with:',
+    '          pattern: toetsduur-*', '          path: duurmetingen'] : []).concat(['      - run: |',
+    '          gevonden=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--lees /\' | tr \'\\n\' \' \')',
+    '          node ' + doel + ' $gevonden --schrijf']));
+  assert.equal(deelIn({ 'ci.yml': kop.concat(dekking(true)) }).get(doel).klasse, 'runner');
+  assert.deepEqual(deelIn({ 'ci.yml': kop.concat(dekking(false)) }).get(doel), { klasse: null, waarom: 'ci.yml:7 bewijst geen klasse (variabele): lokaliseerbaar' });
+});
+
+test('zonder rij in de keten, of in de Slotsuite in een andere vorm, bewijst een doel niets', () => {
+  const uit = K.deel([{ doel: 'a', rijen: [] }, { doel: 'b', slotsuite: true, rijen: [{ stand: 'niet-lokaal', gat: {} }] }, { doel: 'c', lokaal: true, rijen: [] }]);
+  assert.deepEqual([...uit], [
+    ['a', { klasse: null, waarom: 'geen rij in de keten om een klasse uit te bewijzen' }],
+    ['b', { klasse: null, waarom: 'de Slotsuite draait het doel hier, in een andere vorm dan de keten' }],
+    ['c', { klasse: null, waarom: 'het doel draait hier' }]
+  ]);
+});

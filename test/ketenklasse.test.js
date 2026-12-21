@@ -539,8 +539,10 @@ test('rijen die elk een andere klasse bewijzen, maken het doel niet keten-eigen'
 const maker = (extra, env) => ['      - run: |', '          node scripts/outputcollect.js "$CI_RUN_ID" --uit=lijst.json']
   .concat((extra || []).map(r => '          ' + r), ['        env:', '          CI_RUN_ID: ${{ inputs.ci_run }}'],
     Object.entries(env || {}).map(([k, v]) => '          ' + k + ': ' + v));
-const lezer = (lees, extra, env, tussen) => deelIn({ 'w.yml': kop.concat(job('live', null, maker(extra, env)
-  .concat(tussen || [], ['      - run: node scripts/triage.js ' + (lees || '--uit=lijst.json')]))) }).get('scripts/triage.js');
+/* `voor`: opdrachten in de stap van de lezer, voor hem. */
+const lezer = (lees, extra, env, tussen, voor) => deelIn({ 'w.yml': kop.concat(job('live', null, maker(extra, env)
+  .concat(tussen || [], voor ? ['      - run: |'].concat(voor.map(r => '          ' + r), ['          node scripts/triage.js ' + (lees || '--uit=lijst.json')])
+    : ['      - run: node scripts/triage.js ' + (lees || '--uit=lijst.json')]))) }).get('scripts/triage.js');
 /* DE ERFREGEL (tegenkeuring D3 ronde 1). Wie alleen leest wat keten-eigen doelen
    in zijn job maken, krijgt geen eigen klasse naast de vijf van D3, maar erft
    die van zijn producent, en het register noemt die producent. */
@@ -783,6 +785,46 @@ test('de producent: een uitbreiding achter een apostrof tussen dubbele aanhaling
     '          CI_RUN_ID: ${{ inputs.ci_run }}', '      - run: node scripts/triage.js --uit=lijst.json'])) });
   assert.equal(producent.get('scripts/outputcollect.js').klasse, 'vorige-run');
   assert.equal(producent.get('scripts/triage.js').klasse, null, 'de producent');
+});
+
+/* EEN BACKSLASH VERBERGT DE NAAM (naherstel 2, tegenkeuring, code). schilTekst
+   maakte van een teken na een backslash een _ en liet dat teken weg: l\ijst.json
+   werd l_jst.json, een gewoon bestand dat de naam niet noemt. De schil haalt de
+   backslash weg en schrijft lijst.json, of de kandidaat. Zo hielden de erfregel
+   en de grond INVOER hun klasse terwijl een stap de invoer hier maakt: open
+   falen, een regressie van 7e1a8c8df. Nu blijft de backslash staan voor een
+   gewoon teken, en dan is het woord geen gewoon bestand en geen onschuldig
+   programma (dicht); alleen voor $, `, ", ' en \ wordt hij _, en dat teken staat
+   in geen naam die een grendel bewaakt. */
+test('een backslash in een pad of programma bewijst niets: de erfregel, de grond INVOER en de job van de upload', () => {
+  assert.equal(lezer().klasse, 'vorige-run', 'de opzet');
+  for (const v of ["echo '[]' > l\\ijst.json", "echo '[]' | tee l\\ijst.json", "echo '[]' > lijst\\.json", "echo '[]' | t\\ee lijst.json",
+    "ec\\ho '[]' > lijst.json", 'P\\ATH=./nep:$PATH']) {
+    assert.equal(lezer(null, null, null, ['      - run: |', '          ' + v]).klasse, null, 'tussenstap ' + v);
+    assert.equal(lezer(null, [v]).klasse, null, 'in de stap van de producent, na hem: ' + v);
+    assert.equal(lezer(null, null, null, null, [v]).klasse, null, 'in de stap van de lezer, voor hem: ' + v);
+  }
+  /* Wat de schil letterlijk laat, erft nog: een backslash als argument van echo, of voor een aanhalingsteken. */
+  for (const stil of ['echo l\\ijst.json', 'echo "a\\"b" klaar'])
+    assert.equal(lezer(null, null, null, ['      - run: |', '          ' + stil]).klasse, 'vorige-run', 'tussenstap ' + stil);
+  const doel = 'scripts/native-release.js';
+  const BOUW = 'node ' + doel + ' build .release/native';
+  const VERIFY = 'node ' + doel + ' verify .release/native/candidate.rtgp "$GITHUB_SHA"';
+  const mac = stappen => deelIn({ 'w.yml': kop.concat(job('mac', 'macos-15', stappen)) }).get(doel).klasse;
+  assert.equal(mac(stap(BOUW).concat(stap(VERIFY))), 'platform', 'de opzet');
+  const verborgen = ['echo x > .release/nat\\ive/c\\andidate.rtgp', 'echo x | tee .release/native/candidate\\.rtgp'];
+  for (const v of verborgen) {
+    assert.equal(mac(stap(BOUW).concat(stap(v), stap(VERIFY))), null, 'tussen build en verify: ' + v);
+    assert.equal(mac(stap(BOUW).concat(['      - run: |', '          ' + v, '          ' + VERIFY])), null, 'in de stap van de verify: ' + v);
+  }
+  const haal = (actie, w) => ['      - uses: ' + actie, '        with:'].concat(Object.entries(w).map(([k, v]) => '          ' + k + ': ' + v));
+  const upload = haal('actions/upload-artifact@v4', { name: 'native-candidate-${{ github.sha }}', path: '.release/native/' });
+  const terug = job('rollback', 'macos-15', haal('actions/download-artifact@v4', { name: 'native-candidate-${{ inputs.candidate_commit }}',
+    path: '.release/rollback-input/candidate', 'run-id': '${{ inputs.candidate_run }}' })
+    .concat(stap('node ' + doel + ' verify .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA"')));
+  const twee = bouw => deelIn({ 'w.yml': kop.concat(job('native', 'macos-15', bouw), terug) }).get(doel).klasse;
+  assert.equal(twee(stap(BOUW).concat(upload)), 'platform', 'de opzet met een download');
+  for (const v of verborgen) assert.equal(twee(stap(BOUW).concat(stap(v), upload)), null, 'tussen build en upload: ' + v);
 });
 
 /* WAT BEPAALT WAT ER LAADT, EN DE CODE ZELF (tegenkeuring D3 ronde 3).

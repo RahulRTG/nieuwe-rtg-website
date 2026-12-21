@@ -672,19 +672,23 @@ const UITBREIDING = /\$\(|`|\$\{\{|[<>]\(/;
    tussen dubbele aanhalingstekens of na een backslash paarde met een apostrof
    verderop, en een $( ) daartussen viel uit het zicht. Nu loopt een lezer de
    opdracht af zoals de schil: wat tussen enkele aanhalingstekens staat, wordt
-   '', en een teken na een backslash (daarbuiten) wordt _. Staat er aan het eind
-   nog een aanhalingsteken open, dan null. Wat de lezer niet kent, faalt dicht
-   in breidtUit: $'...' (daarin is \' een apostrof), een heredoc waarvan de
-   schil de tekst uitbreidt (een begrenzer zonder aanhalingstekens; de tekst
-   staat niet in de opdracht), en een expressie van de keten, die GitHub ook
-   tussen enkele aanhalingstekens invult voor de schil hem leest. */
+   '', en een backslash (daarbuiten) voor $, `, ", ' of \ wordt met dat teken _.
+   Voor elk ander teken blijft hij staan (naherstel 2, tegenkeuring): de schil
+   haalt hem weg, en l\ijst.json noemt dan lijst.json zonder die naam; met de
+   backslash erin is het woord geen gewoon bestand en geen onschuldig programma
+   (dicht). Staat er aan het eind nog een aanhalingsteken open, dan null. Wat
+   de lezer niet kent, faalt dicht in breidtUit: $'...' (daarin is \' een
+   apostrof), een heredoc waarvan de schil de tekst uitbreidt (een begrenzer
+   zonder aanhalingstekens; de tekst staat niet in de opdracht), en een
+   expressie van de keten, die GitHub ook tussen enkele aanhalingstekens invult
+   voor de schil hem leest. */
 function schilTekst(opdracht) {
   const s = String(opdracht);
   let uit = '', q = null;
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (q === "'") { if (c === "'") { q = null; uit += c; } continue; }
-    if (c === '\\') { uit += '_'; i++; continue; }
+    if (c === '\\') { const n = s[i + 1]; uit += n === undefined || '$`"\'\\'.includes(n) ? '_' : c + n; i++; continue; }
     if (c === '"') q = q ? null : '"';
     else if (c === "'" && !q) q = "'";
     uit += c;

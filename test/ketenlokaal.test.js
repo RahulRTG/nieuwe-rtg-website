@@ -860,6 +860,62 @@ test('de Slotsuite: de hele uitvoer van elke stap blijft in de map van de ronde,
 });
 
 
+test('de Slotsuite laat de werkboom zoals hij was: wat een laag erin schrijft en het rapport landen in de map van de ronde', async () => {
+  const slot = require('../scripts/slotsuite');
+  const C = require('../scripts/ci-lokaal');
+  /* Elke laag met stappen bewaakt de boom; de bouw niet, want die schrijft het
+     bouwsel met opzet ("commit het mee"), en de keuring draait in dit proces. */
+  assert.deepEqual(slot.LAGEN.filter(l => l.boomwacht).map(l => l.id), slot.LAGEN.filter(l => l.stappen).map(l => l.id));
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-boom-'));
+  const geheugen = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
+  const voor = fs.readFileSync(geheugen, 'utf8');
+  const git = (...a) => spawnSync('git', a, { cwd: repo, encoding: 'utf8', env: Object.assign({}, process.env,
+    { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' }) });
+  const merk = path.join(repo, '..', path.basename(repo) + '-schoon-gezien');
+  try {
+    git('init', '-q');
+    fs.writeFileSync(path.join(repo, 'LAATSTE_METING.json'), '{"oud":1}\n');
+    fs.writeFileSync(path.join(repo, 'WEG.json'), '{}\n');
+    fs.writeFileSync(path.join(repo, '.gitignore'), 'genegeerd/\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'basis');
+    const js = 'const fs = require("fs"), p = require("path"), r = ' + JSON.stringify(repo) + ';' +
+      'fs.writeFileSync(p.join(r, "LAATSTE_METING.json"), "{\\"nieuw\\":1}\\n"); fs.rmSync(p.join(r, "WEG.json"));' +
+      'fs.writeFileSync(p.join(r, "NIEUW.txt"), "n"); fs.mkdirSync(p.join(r, "genegeerd"), { recursive: true }); fs.writeFileSync(p.join(r, "genegeerd", "x"), "g")';
+    const peil = (naam, gat, vers) => /^schone-/.test(naam) ? C.voorzieningStaat(naam, gat, vers, repo) : { er: true };
+    const lagen = [
+      { id: 'schrijver', naam: 'SCHRIJVER', hard: true, boomwacht: true, stappen: [['schrijf', [process.execPath, ['-e', js]]]] },
+      { id: 'schoon', naam: 'SCHOON', hard: true, boomwacht: true, eist: ['schone-checkout'], stappen: [['merk',
+        [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] }];
+    const r = await stil(() => slot.suite({ lagen, peil, boom: repo }));
+    assert.equal(r.code, 0, r.uit);
+    assert.equal(git('status', '--porcelain').stdout, '', 'de boom is na de ronde zoals hij was');
+    assert.equal(fs.existsSync(merk), true, 'de laag erna zag een schone checkout');
+    const bewaard = path.join(slot.RONDE, 'boom', 'schrijver');
+    assert.equal(fs.readFileSync(path.join(bewaard, 'LAATSTE_METING.json'), 'utf8'), '{"nieuw":1}\n', 'de meting is niet verloren');
+    assert.equal(fs.readFileSync(path.join(bewaard, 'NIEUW.txt'), 'utf8'), 'n');
+    assert.equal(fs.readFileSync(path.join(repo, 'genegeerd', 'x'), 'utf8'), 'g', 'wat genegeerd is, blijft staan');
+    const eigen = path.join(slot.RONDE, 'RAPPORT-SLOTSUITE.md');
+    const t = fs.readFileSync(eigen, 'utf8');
+    assert.match(t, /^\| SCHRIJVER \| staat \| [^|]+ \| alle stappen staan; schreef in de werkboom en staat weer zoals hij was: LAATSTE_METING\.json, NIEUW\.txt, WEG\.json \(bewaard in `[^`]+`\) \|$/m);
+    assert.equal(fs.readFileSync(geheugen, 'utf8'), voor, 'het rapport in de repository bleef zoals het was');
+    assert.ok(r.uit.includes('rapport       : ' + eigen), r.uit);
+    assert.deepEqual(fs.readdirSync(slot.RONDE).sort(), ['RAPPORT-SLOTSUITE.md', 'boom'], 'na een groene ronde blijven alleen het rapport en wat de boom terug kreeg');
+    /* Een bestand dat al vuil was en dat de laag verandert, is niet terug te
+       zetten: de laag zakt, en de boom houdt wat de laag schreef. */
+    fs.writeFileSync(path.join(repo, 'LAATSTE_METING.json'), '{"eigen":1}\n');
+    const r2 = await stil(() => slot.suite({ lagen: lagen.slice(0, 1), boom: repo, rapport: false }));
+    assert.equal(r2.code, 1);
+    assert.match(r2.uit, /de laag veranderde wat al vuil was, en dat staat er nog: LAATSTE_METING\.json/);
+    assert.equal(fs.readFileSync(path.join(repo, 'LAATSTE_METING.json'), 'utf8'), '{"nieuw":1}\n');
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(merk, { force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
+
 /* EEN TWEEDE RONDE IN HETZELFDE PROCES BEGINT LEEG (tegenkeuring D3 ronde 1).
    RONDE is er een per proces: de lagen dragen hun paden onder RONDE al bij het
    laden. Na een gezakte laag blijft de map staan, en een tweede suite() in

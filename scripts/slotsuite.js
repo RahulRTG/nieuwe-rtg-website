@@ -50,8 +50,10 @@
     10  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
     11  KEURING      het logica-oordeel over het geheel.
-    12  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
-                     vorige ronde, wat is nieuw, en de backlog op volgorde.
+    12  RAPPORT      RAPPORT-SLOTSUITE.md in de map van de ronde: uitslag, wat
+                     is opgelost sinds de vorige ronde, wat is nieuw, en de
+                     backlog op volgorde.
+   De suite laat de werkboom zoals hij was (DE BOOM NA EEN LAAG, hieronder).
    Een laag met `eist` draait niet als die voorziening hier ontbreekt: de keten
    zonder origin/main, de toegankelijkheid en de schermtoetsen zonder browser,
    de PostgreSQL-toetsen zonder docker, de kwalificatie zonder docker, zonder
@@ -73,7 +75,10 @@ const fs = require('fs');
 const path = require('path');
 
 const WORTEL = path.join(__dirname, '..');
-const RAPPORT = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
+/* Het geheugen: het rapport zoals het in de repository staat. De volgende
+   ronde leest het terug (vorigeRonde); het nieuwe rapport gaat naar de map van
+   de ronde (RAPPORT, hieronder). */
+const GEHEUGEN = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
 const argv = process.argv.slice(2);
 const SNEL = argv.includes('--snel');
 const alleenArg = (argv.find(a => a.startsWith('--alleen=')) || '').slice(9);
@@ -100,6 +105,15 @@ const RONDE = path.join(require('os').tmpdir(), 'rtg-slotsuite-' + process.pid +
    bleef hij staan terwijl het rapport alleen de map noemde. De testlaag
    schrijft de map al voor hij komt (het journaal en de duurmetingen). */
 const RONDE_KAART = path.join(RONDE, 'toetsroutes.json');
+/* HET RAPPORT LANDT IN DE MAP VAN DE RONDE (proefdraai van de Slotsuite, 21
+   december 2026). Het stond in de werkboom, en elke ronde liet die dus vuil
+   achter: een volgende ronde met --alleen=keten of --alleen=kwalificatie
+   (schone-checkout) zakte op de suite zelf. Wie deze ronde het geheugen wil
+   maken, zet het rapport in de repository en legt het vast. Na een groene
+   ronde blijven het rapport en wat de boom terugkreeg staan (BLIJFT), de rest
+   van de map gaat weg. */
+const RAPPORT = path.join(RONDE, 'RAPPORT-SLOTSUITE.md');
+const BLIJFT = ['RAPPORT-SLOTSUITE.md', 'boom'];
 /* DE MAP VAN DE RONDE GAAT WEG (herstelronde 6). Wat een laag onder RONDE
    schrijft (journalen, metingen, duurregisters, het bouwsel dat opzij stond),
    bleef na elke ronde in de tijdelijke map staan. Nu ruimt suite() hem op in
@@ -107,9 +121,15 @@ const RONDE_KAART = path.join(RONDE, 'toetsroutes.json');
    laag blijft hij staan, voor wie wil zien wat er gebeurde, en dan zeggen het
    rapport en het slotoordeel waar; en ook als de suite zelf omvalt, want dan
    staat niet vast dat het bouwsel al terug is. Elke laag zet het bouwsel in
-   zijn eigen finally terug, dus voor deze opruiming. */
-function rondeWeg() {
-  fs.rmSync(RONDE, { recursive: true, force: true });
+   zijn eigen finally terug, dus voor deze opruiming. `behoud` (sinds de
+   proefdraai): wat na een groene ronde of een onderbreking blijft staan, het
+   rapport en wat de boom terugkreeg; is er niets van, dan gaat de map weg. */
+function rondeWeg(behoud) {
+  if (!behoud) return fs.rmSync(RONDE, { recursive: true, force: true });
+  let namen = [];
+  try { namen = fs.readdirSync(RONDE); } catch (e) { return; }
+  for (const n of namen) if (!behoud.includes(n)) fs.rmSync(path.join(RONDE, n), { recursive: true, force: true });
+  if (!fs.readdirSync(RONDE).length) fs.rmdirSync(RONDE);
 }
 
 /* WAT DE TOEGANKELIJKHEID EN DE SCHERMTOETSEN ALLEBEI UIT ci.yml LEZEN: de
@@ -1128,6 +1148,48 @@ const LAGEN = [
   ] },
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];
+/* Elke laag met stappen bewaakt de werkboom (DE BOOM NA EEN LAAG); de bouw
+   niet, want die schrijft het bouwsel met opzet, en de keuring draait in dit
+   proces en schrijft niets. */
+for (const laag of LAGEN) if (laag.stappen) laag.boomwacht = true;
+
+/* DE BOOM NA EEN LAAG (proefdraai van de Slotsuite, 21 december 2026). De
+   Beproeving herschrijft BEPROEVING.json en LAATSTE_METING.json, de :vast-rijen
+   van de keten schrijven registers, en dat bleef na de ronde in de werkboom
+   staan. Dan zakte een volgende laag of ronde die een schone checkout eist op
+   de suite zelf, en keurde de keuring na de Beproeving een boom die de suite
+   veranderde. Nu kijkt een laag met `boomwacht` voor en na zijn stappen naar
+   de boom, met de peiling van schone-checkout (stempel.boomStatus): wat de laag
+   veranderde aan een bestand dat schoon was, gaat naar de map van de ronde
+   (boom/<laag>/<pad>) en daarna terug naar HEAD, of weg als het nieuw was. Wat
+   al vuil was en dat de laag veranderde, is niet terug te zetten: dan zakt de
+   laag, en staat er wat de laag schreef. `o.boom` is er voor de toetsen (een
+   eigen repository); anders is het WORTEL. */
+const afdrukVan = p => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex'); } catch (e) { return 'weg'; } };
+function boomStand(wortel) {
+  const regels = require('./lib/stempel').boomStatus(wortel);
+  if (regels === null) return null;
+  const stand = new Map();
+  for (const r of regels) for (const p of [r.pad, r.oud]) if (p !== undefined) stand.set(p, { xy: r.xy, afdruk: afdrukVan(path.join(wortel, p)) });
+  return stand;
+}
+function boomTerug(voor, wortel, naar) {
+  const na = boomStand(wortel);
+  if (!voor || !na) return { bewaard: [], blijft: ['de stand van de werkboom is hier niet te lezen (git status)'], naar };
+  const bewaard = [], blijft = [];
+  for (const p of [...new Set([...voor.keys(), ...na.keys()])].sort()) {
+    const v = voor.get(p), n = na.get(p);
+    if (v && n && v.xy === n.xy && v.afdruk === n.afdruk) continue;
+    const abs = path.join(wortel, p);
+    if (n && n.afdruk !== 'weg') { fs.mkdirSync(path.dirname(path.join(naar, p)), { recursive: true }); fs.copyFileSync(abs, path.join(naar, p)); }
+    if (v) { blijft.push(p); continue; }
+    if (n.xy === '??') fs.rmSync(abs, { force: true });
+    else if (n.xy.endsWith('!') || require('child_process').spawnSync('git', ['checkout', '-q', 'HEAD', '--', p],
+      { cwd: wortel, stdio: 'ignore', env: require('./lib/stempel').gitOmgeving() }).status !== 0) { blijft.push(p); continue; }
+    bewaard.push(p);
+  }
+  return { bewaard, blijft, naar };
+}
 
 /* WAT EEN LAAG EIST (`eist`), en waarom de Slotsuite dat zelf nakijkt.
 
@@ -1288,7 +1350,7 @@ function toonZak(z) {
 /* ---------- het geheugen: de vorige ronde uit het rapport terugleren ---------- */
 function vorigeRonde() {
   try {
-    const t = fs.readFileSync(RAPPORT, 'utf8');
+    const t = fs.readFileSync(GEHEUGEN, 'utf8');
     const m = t.match(/```json\s*([\s\S]*?)```\s*$/);
     return m ? JSON.parse(m[1]) : null;
   } catch (e) { return null; }
@@ -1325,8 +1387,9 @@ function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
   const r = [];
   r.push('# Rapport van de Slotsuite');
   r.push('');
-  r.push('_Automatisch geschreven door `scripts/slotsuite.js` op ' + nu + ' UTC. Niet met de hand bijwerken:');
-  r.push('de volgende ronde overschrijft dit bestand en leest het JSON-blok onderaan terug als geheugen._');
+  r.push('_Automatisch geschreven door `scripts/slotsuite.js` op ' + nu + ' UTC, in de map van de ronde. Niet met de hand bijwerken.');
+  r.push('De volgende ronde leest het JSON-blok onderaan terug als geheugen uit RAPPORT-SLOTSUITE.md in de repository:');
+  r.push('wie deze ronde het geheugen wil maken, zet dit bestand daar neer en legt het vast._');
   r.push('');
   r.push('## Oordeel');
   r.push('');
@@ -1417,9 +1480,9 @@ function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
    Alleen draaien als hij zelf wordt aangeroepen. Zonder dit slot start een
    require('./slotsuite') de hele suite, en dat is een valstrik die ik zelf al
    in ben gelopen. */
-/* `lagen`, `peil` en `rapport` (false of een pad) zijn er voor de toetsen: een
-   eigen laag, een eigen peiling, en geen RAPPORT-SLOTSUITE.md. Geeft de
-   exitcode terug. */
+/* `lagen`, `peil`, `boom` en `rapport` (false of een pad) zijn er voor de
+   toetsen: een eigen laag, een eigen peiling, een eigen repository voor de
+   boomwacht, en geen of een ander rapport. Geeft de exitcode terug. */
 /* EEN ONDERBREKING (herstelronde 4, scripts/lib/onderbreekbaar.js). De haak
    hangt voor de hele ronde, dus ook tijdens de start van de diensten: bij
    SIGINT, SIGTERM of SIGHUP stopt de lopende stap met zijn hele procesgroep,
@@ -1450,12 +1513,12 @@ async function suite(opties) {
       const weg = await require('./lib/diensten').stop(Object.assign({}, o.diensten, { ronde: lopend.ronde }));
       if (!weg.ok) console.error(weg.fout);
     }
-    rondeWeg();
+    rondeWeg(['boom']);
   });
   let code = null;
   try { code = await verloop(o, lopend); return code; } finally {
     los();
-    if (code === 0) rondeWeg();
+    if (code === 0) rondeWeg(BLIJFT);
     else if (code === null && fs.existsSync(RONDE)) console.error('de Slotsuite viel om; de map van de ronde blijft staan: ' + RONDE);
   }
 }
@@ -1552,6 +1615,9 @@ async function verloop(o, lopend) {
       console.log(K.groen + 'staat' + K.uit + K.dim + '  ' + duur(laagMs) + '  ' + diensten.regels.join(', ') + K.uit);
     }
     gedraaid.add(laag.id);
+    const boom = o.boom || WORTEL;
+    const stand = laag.boomwacht ? boomStand(boom) : null;
+    let boomToel = '';
     try {
       if (ketenvorm) { lopend.bouwsel = [bouwsel, motor]; bouwsel.opzij(); motor.opzij(); }
       let nr = 0;
@@ -1576,8 +1642,20 @@ async function verloop(o, lopend) {
         if (!weg.ok) { laagOk = false; toel.push('opruimen: ' + weg.fout); console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  ' + weg.fout); }
       }
     }
+    if (laag.boomwacht) {
+      const b = boomTerug(stand, boom, path.join(RONDE, 'boom', laag.id));
+      if (b.bewaard.length) {
+        boomToel = 'schreef in de werkboom en staat weer zoals hij was: ' + b.bewaard.join(', ') + ' (bewaard in `' + b.naar + '`)';
+        console.log('  ' + K.geel + 'teruggezet' + K.uit + '  ' + boomToel);
+      }
+      if (b.blijft.length) {
+        laagOk = false;
+        toel.push('de laag veranderde wat al vuil was, en dat staat er nog: ' + b.blijft.join(', '));
+        console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  ' + toel[toel.length - 1]);
+      }
+    }
     if (!laagOk && laag.hard) gezakt++;
-    uitslagen.push({ naam: laag.naam, ok: laagOk, ms: laagMs, toelichting: toel.join(', ') || 'alle stappen staan' });
+    uitslagen.push({ naam: laag.naam, ok: laagOk, ms: laagMs, toelichting: [toel.join(', ') || 'alle stappen staan'].concat(boomToel || []).join('; ') });
   }
 
   const vorig = vorigeRonde();
@@ -1593,7 +1671,7 @@ async function verloop(o, lopend) {
   console.log('  doorlooptijd  : ' + duur(Date.now() - t0));
   console.log('  backlog       : ' + gg.backlog.length + ' punten' +
     (gg.vorigBestond ? ' (' + gg.nieuw.length + ' nieuw, ' + gg.opgelost.length + ' opgelost)' : ' (eerste ronde)'));
-  console.log('  rapport       : ' + (typeof o.rapport === 'string' ? o.rapport : 'RAPPORT-SLOTSUITE.md'));
+  if (o.rapport !== false) console.log('  rapport       : ' + (typeof o.rapport === 'string' ? o.rapport : RAPPORT));
   if (rondemap) console.log('  rondemap      : ' + rondemap + ' (blijft staan na een laag die zakte of niet draaide)');
   console.log('  OORDEEL       : ' + (gezakt ? K.rood + gezakt + ' LAAG/LAGEN GEZAKT' + (nietGedraaid.length ? ', ' + nietGedraaid.length + ' NIET GEDRAAID' : '')
     : nietGedraaid.length ? K.geel + 'NIET GROEN -- ' + nietGedraaid.length + ' LAAG/LAGEN NIET GEDRAAID' : K.groen + 'ALLES STAAT') + K.uit);

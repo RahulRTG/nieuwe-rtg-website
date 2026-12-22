@@ -2,14 +2,16 @@
    het personeel. Hoort bij school/peiling.js (uitzetten, sluiten, uitslag),
    dat de lijst, het merk en de uitslagrekening via de context meegeeft.
 
-   Het merk is de hele anonimiteit in een regel: een hash van het schoolgeheim,
-   de peiling en de deelnemer. Hij staat in `merken` en zegt DAT er geantwoord
-   is; het antwoord zelf gaat los in `antwoorden`, zonder enige verwijzing
-   terug. Zo kan er niet twee keer gestemd worden en is er toch geen weg van een
-   score naar een mens. Er is met opzet ook geen tijdstip bij een antwoord --
-   alleen de dag, want "17:42:03" is bij een kleine groep al bijna een naam. */
+   Het merk zegt DAT er geantwoord is, het antwoord zelf wordt opgeteld en is
+   daarna weg (./peiling-telling.js). Zo kan er niet twee keer gestemd worden, en
+   staat er nergens een score met een mens, een plek of een tijd ernaast. Ook geen
+   dag: bij een kleine groep is dat al bijna een naam. */
+const { doeMee } = require('./peiling-telling');
+
+const UITLEG = 'Anoniem: uw scores worden opgeteld en niet los bewaard. Alleen dat u meedeed onthouden we, als merkteken, tot de peiling sluit.';
+
 module.exports = (sctx) => {
-  const { router, save, nu, K, gezinSessie, personeelVan, leerlingSleutel,
+  const { router, save, K, gezinSessie, personeelVan, leerlingSleutel, merkVoor,
     peilingLijst: P, peilingMerk: merk, peilingUitslag: uitslag, S } = sctx;
 
   /* ---------- meedoen: gezin ---------- */
@@ -30,23 +32,21 @@ module.exports = (sctx) => {
           alGeantwoord: p.merken.includes(merk(sch, p, leerlingSleutel(s.g.code, s.p.id))) });
     }
     res.json({ ok: true, peilingen: uit.slice(0, 20),
-      uitleg: 'Anoniem: alleen uw scores worden bewaard, niet wie u bent. Daarom is er ook geen open tekstveld.' });
+      uitleg: UITLEG + ' Daarom is er ook geen open tekstveld.' });
   });
 
   function antwoord(sch, p, wie, scores, res) {
-    const stempel = merk(sch, p, wie);
-    if (p.merken.includes(stempel)) return res.status(409).json({ error: 'Er is voor u al geantwoord op deze peiling.' });
     const nette = p.stellingen.map((_, i) => {
       const x = Math.round(Number(scores[i]));
       return x >= 1 && x <= 5 ? x : null;
     });
     if (nette.every(x => x == null)) return res.status(400).json({ error: 'Antwoord per stelling met 1 tot en met 5.' });
-    p.merken.push(stempel);
-    p.antwoorden.push({ scores: nette, at: nu().slice(0, 10) }); // dag, niet het tijdstip: dat is al bijna een vingerafdruk
+    const r = doeMee(p, merk(sch, p, wie), nette, merkVoor);
+    if (r.error) return res.status(r.status).json({ error: r.error });
     save();
     const u = uitslag(p);
     res.json({ ok: true, bedankt: true, antwoorden: u.aantal, uitslagZichtbaar: u.genoeg,
-      uitleg: 'Uw scores staan los van uw naam opgeslagen; ook de school kan ze niet naar u herleiden.' });
+      uitleg: 'Uw scores zijn opgeteld en niet los bewaard. De school ziet alleen gemiddelden, en pas vanaf vijf antwoorden.' });
   }
 
   router.post('/school/peiling/antwoord', (req, res) => {
@@ -78,7 +78,7 @@ module.exports = (sctx) => {
       .map(p => ({ id: p.id, titel: p.titel, stellingen: p.stellingen, tot: p.tot,
         alGeantwoord: p.merken.includes(merk(pv.sch, p, 'p:' + pv.p.id)) }));
     res.json({ ok: true, peilingen: uit.slice(0, 20),
-      uitleg: 'Anoniem: alleen uw scores worden bewaard, niet wie u bent. De school ziet pas een uitslag vanaf vijf antwoorden.' });
+      uitleg: UITLEG + ' De school ziet pas een uitslag vanaf vijf antwoorden.' });
   });
 
   // en het personeel, met hetzelfde slot en dezelfde anonimiteit

@@ -20,7 +20,8 @@ const VERZAMELINGEN = Object.freeze([
   ['rtfos', () => require('../kern/rtfos/anoniem')],
   ['magnaatOordelen', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatOordelen],
   ['magnaatLeven', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatLeven],
-  ['officeAntwoorden', () => require('../kern/office/formulier')]
+  ['officeAntwoorden', () => require('../kern/office/formulier')],
+  ['foundation', () => require('../school/peiling-telling')]
 ]);
 
 module.exports = function maakStemgeheimOvergang({ db, bewerkCollectie, merk, veeg, log = console }) {

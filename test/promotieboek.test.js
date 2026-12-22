@@ -193,6 +193,7 @@ if(a.includes('build')){process.exit(99)}
 if(a[0]==='image'&&a[1]==='inspect'){const id=a[a.length-1];if(!lokaal[id])process.exit(1);
   if(a.some(x=>x.includes('RepoDigests')))process.stdout.write(id+' ["ghcr.io/rtg/x@'+lokaal[id]+'"]\\n');process.exit(0)}
 if(a[0]==='run'&&a.includes('sha256sum')){process.stdout.write(${JSON.stringify(PIN)}+'  /app/release-bewijs.json\\n');process.exit(0)}
+if(a[0]==='run'&&a.some(x=>x.includes('rtg-backup-envelop')))process.exit(fs.existsSync(${JSON.stringify(path.join(root, 'oud-backupimage'))})?1:0);
 process.exit(0)
 `, { mode: 0o755 });
   const draai = (...args) => spawnSync('sh', [path.join(root, 'scripts/docker/live.sh'), ...args],
@@ -238,6 +239,17 @@ test('live.sh rollback naar een bewezen image zet exact dat image terug zonder t
   assert.deepEqual(bouwRegels(log), [], 'rollback bouwde een image');
   assert.equal(fs.readFileSync(path.join(root, '.rtg-live-release'), 'utf8'), APP + '\n' + BCK + '\n' + PIN + '\n');
   assert.match(fs.readFileSync(path.join(root, 'audit.log'), 'utf8'), /rollback\.uitgevoerd/);
+  /* Het back-upimage van het doel is van voor de hybride envelop: dat zou, wat er ook in
+     live.env staat, zonder iets te zeggen klassieke sets gaan maken. Alleen wie dat met
+     zoveel woorden kiest, komt erdoor. */
+  fs.writeFileSync(path.join(root, 'oud-backupimage'), '');
+  fs.writeFileSync(log, '');
+  const stil = draai('rollback', DIG);
+  assert.equal(stil.status, 65, stil.stdout + stil.stderr);
+  assert.match(stil.stderr, /stil klassieke back-ups maken; rollback geweigerd/);
+  assert.doesNotMatch(fs.readFileSync(log, 'utf8'), /compose .*up/);
+  fs.appendFileSync(path.join(root, 'deploy/live.env'), 'RTG_BACKUP_ENVELOP=klassiek\n');
+  assert.equal(draai('rollback', DIG).status, 0);
   // een tag in plaats van een digest: geweigerd voordat er iets gebeurt
   assert.equal(draai('rollback', 'v1.0.0').status, 64);
 });

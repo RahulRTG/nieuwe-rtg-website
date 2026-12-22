@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const { zonderGeheim } = require('../lib/geenlek');
+const { keurBackupsleutels } = require('../lib/backup-hostkeuring');
 const path = require('path');
 const crypto = require('crypto');
 const { leesEnv, leesGeheim } = require('./start');
@@ -174,6 +175,9 @@ if (publiek) {
   const certPad = path.resolve(String(live.RTG_BACKUP_PUBLIC_CERT_FILE || ''));
   try { new crypto.X509Certificate(fs.readFileSync(certPad)); }
   catch (e) { fouten.push('Publiek back-upcertificaat ontbreekt of is ongeldig: ' + certPad + '.'); }
+  const backupsleutels = keurBackupsleutels(live, { root: ROOT, opslag: [backupDir, offsiteDir] });
+  fouten.push(...backupsleutels.fouten);
+  waarschuwingen.push(...backupsleutels.waarschuwingen);
   if (!env.ERR_WEBHOOK_URL)
     waarschuwingen.push('Geen ERR_WEBHOOK_URL: de externe GitHub-sonde merkt totale uitval, maar interne fouten melden dan alleen op het techniekbord.');
   /* TURN wordt niet nogmaals los als waarschuwing gekeurd. De gedeelde
@@ -196,5 +200,5 @@ if (fouten.length) {
   process.exit(1);
 }
 console.log('\n✓ Geheimen en productieconfiguratie zijn startklaar.' +
-      (publiek ? ' Native HTTPS en versleutelde en off-site back-ups zijn afgedwongen.' :
+      (publiek ? ' Native HTTPS en hybride versleutelde en off-site back-ups zijn afgedwongen.' :
     (env.RTG_PRIVATE_BETA === '1' ? ' De app blijft een private, lokale beta.' : ' Draai voor publieke livegang ook npm run golive.')));

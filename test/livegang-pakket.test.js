@@ -7,6 +7,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { zonderBootstrap } = require('../scripts/eigenaar-claim');
 const { bereidVoor } = require('../scripts/motor-initialisatie');
+const { maakBackupsleutels } = require('./lib/backupsleutels-fixture');
 
 const ROOT = path.join(__dirname, '..');
 const lees = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -96,6 +97,19 @@ test('live-, motorinit-, herstel- en backupscript zijn geldige shell en herstel 
     'direct --sluit-offline weigert zonder duurzaam readbackbewijs');
   assert.match(eigenaarClaim, /servername: domein/);
   assert.doesNotMatch(eigenaarClaim, /rejectUnauthorized\s*:\s*false/);
+});
+
+test('de publieke opstelling is hybride tenzij iemand met zoveel woorden klassiek kiest', () => {
+  const live = lees('docker-compose.live.yml');
+  const dienst = naam => live.match(new RegExp('^  ' + naam + ':\\n[\\s\\S]*?(?=^  [a-z]+:\\n|^[a-z]+:\\n)', 'm'))[0];
+  assert.match(dienst('backup'), /RTG_BACKUP_ENVELOP: \$\{RTG_BACKUP_ENVELOP:-hybride\}/);
+  assert.match(dienst('herstel'), /RTG_RESTORE_ENVELOP: \$\{RTG_RESTORE_ENVELOP:-hybride\}/);
+  // Zonder opgave ziet de container /dev/null; het script weigert dan, en er komt nooit stil iets klassieks.
+  for (const [naam, sleutel, plek] of [['backup', 'RTG_BACKUP_KEYS_HOST_DIR', '/run/rtg-sleutelmap'], ['backup', 'RTG_BACKUP_SIGN_HOST_DIR', '/run/rtg-teken'],
+    ['herstel', 'RTG_RESTORE_HOLDERS_HOST_DIR', '/run/rtg-houders'], ['herstel', 'RTG_RESTORE_SLEUTELSET_HOST_DIR', '/run/rtg-sleutelset']])
+    assert.ok(dienst(naam).includes('- ${' + sleutel + ':-/dev/null}:' + plek + ':ro'), naam + ' krijgt ' + sleutel + ' alleen-lezen');
+  // De back-upserver ondertekent, maar kan zijn eigen back-ups niet openen.
+  assert.doesNotMatch(dienst('backup'), /PRIVATE_KEY|HOLDERS|SLEUTELSET_HOST/);
 });
 
 test('de offline back-upsleutel kan een AES-GCM CMS-set echt openen', () => {
@@ -221,12 +235,14 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
     fs.mkdirSync(backupDir); fs.mkdirSync(offsiteDir);
     const sleutel = spawnSync('sh', [path.join(ROOT, 'scripts/docker/backup-sleutel.sh'), privateKey, publicCert], { encoding: 'utf8' });
     assert.equal(sleutel.status, 0, sleutel.stderr);
+    const { live: sleutelregels } = maakBackupsleutels(path.join(tmp, 'ceremonie'));
     const livePad = path.join(tmp, 'live.env');
     fs.writeFileSync(livePad, [
       'RTG_PUBLISH_HOST=0.0.0.0', 'RTG_PUBLISH_PORT=443', 'RTG_CONTAINER_PORT=443',
       'RTG_PAPIEREN_HOST_DIR=' + path.dirname(papierenPad),
       'RTG_BACKUP_HOST_DIR=' + backupDir, 'RTG_BACKUP_OFFSITE_HOST_DIR=' + offsiteDir,
       'RTG_BACKUP_OFFSITE_IMMUTABLE=1', 'RTG_BACKUP_PUBLIC_CERT_FILE=' + publicCert,
+      ...Object.entries(sleutelregels).map(([naam, waarde]) => naam + '=' + waarde),
       'RTG_IMAGE=rtg-app:live', ''
     ].join('\n'), { mode: 0o600 });
     const keur = spawnSync(process.execPath, [path.join(ROOT, 'scripts/docker/controle.js'), '--publiek'], {
@@ -235,7 +251,17 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
         RTG_MOTOR_STATE_KEY_SECRET_FILE: motorSleutelPad, RTG_LIVE_ENV_FILE: livePad }
     });
     assert.equal(keur.status, 0, keur.stdout + keur.stderr);
-    assert.match(keur.stdout, /versleutelde en off-site back-ups zijn afgedwongen/);
+    assert.match(keur.stdout, /hybride versleutelde en off-site back-ups zijn afgedwongen/);
+    // De keuring is aangesloten: met alleen het klassieke certificaat komt een server niet live.
+    const klassiekPad = path.join(tmp, 'live-klassiek.env');
+    fs.writeFileSync(klassiekPad, fs.readFileSync(livePad, 'utf8') + 'RTG_BACKUP_ENVELOP=klassiek\n', { mode: 0o600 });
+    const klassiek = spawnSync(process.execPath, [path.join(ROOT, 'scripts/docker/controle.js'), '--publiek'], {
+      encoding: 'utf8',
+      env: { ...process.env, RTG_ENV_FILE: envPad, RTG_POSTGRES_PASSWORD_FILE: pgPad,
+        RTG_MOTOR_STATE_KEY_SECRET_FILE: motorSleutelPad, RTG_LIVE_ENV_FILE: klassiekPad }
+    });
+    assert.equal(klassiek.status, 1, klassiek.stdout + klassiek.stderr);
+    assert.match(klassiek.stdout, /Een uitrol vraagt de hybride envelop/);
 
     if (process.platform !== 'win32') {
       const complianceLink = path.join(tmp, 'compliance-parent-link');

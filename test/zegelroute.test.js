@@ -1,13 +1,14 @@
 /* RTG Zegel-routes (server.js): een lid maakt een zegel voor een partner, de
    partner haalt de publieke sleutel op en verifieert OFFLINE (met server/lib/
    zegel.controleer). Getoetst: selectieve onthulling (alleen ware, gevraagde
-   feiten; geen ruwe gegevens), onkoppelbare pseudoniemen per partner, en dat een
-   feit dat niet klopt (onder 18) niet te bewijzen valt.
+   feiten; geen ruwe gegevens), onkoppelbare pseudoniemen per partner, dat een
+   feit dat niet klopt (onder 18) niet te bewijzen valt, en dat een servicebewijs
+   aan geen van beide deuren voor een Zegel doorgaat.
    Draai los: node --test test/zegelroute.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stop, elevateTier, kantoorAlsPersoon } = require('./helper');
-const { controleer } = require('../server/lib/zegel');
+const { controleer, maakZegel, canoniekBericht } = require('../server/lib/zegel');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -209,6 +210,33 @@ test('5. een niet geziene geboortedatum levert nooit een leeftijd in het zegel',
     const e = await zegelVan(await registreer(base, { tier: 'rtg', geboortedatum: '1990-01-01' }));
     assert.equal(e.claims.leeftijd18, true, 'gezien en 18+: wel');
     assert.deepEqual(e.nietBewezen, {}, 'en dan valt er niets uit te leggen');
+  } finally {
+    stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
+/* De sleutel van de DRAAIENDE server: maakZegel op dezelfde datamap leest
+   hetzelfde sleutelbestand. Zo is dit precies het bewijs dat Work OS, de
+   bibliotheek en het Leerhuis op hun ontvangsten zetten. */
+test('6. een servicebewijs van deze server gaat aan geen van beide deuren door voor een Zegel', async () => {
+  const TMP = verseDataDir();
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  try {
+    const huis = maakZegel({ dataDir: TMP });
+    assert.equal((await (await fetch(base + '/api/zegel/sleutel')).json()).sleutel, huis.publiekeSleutel(), 'opzet: dezelfde sleutel');
+    const { signature, ...verklaring } = huis.tekenBericht('rtg.service.workos', { receiptId: 'r1' });
+    const token = Buffer.from(canoniekBericht(verklaring)).toString('base64url') + '.' + signature;
+
+    assert.deepEqual((await api(base, '/api/zegel/controleer', { token })).body, { geldig: false, reden: 'vorm' });
+
+    // de manager, want alleen die leest het activiteitenlog van de zaak terug
+    const staff = (await api(base, '/api/supplier/roster', { code: 'KIKUNOI' })).body.staff.find(x => x.role === 'manager');
+    const sup = (await api(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: staff.id, pin: '1234' })).body.token;
+    assert.deepEqual((await api(base, '/api/supplier/zegel/check', { token }, sup)).body, { geldig: false, reden: 'vorm' });
+    const spoor = JSON.stringify((await api(base, '/api/supplier/activity', {}, sup)).body.activity);
+    assert.match(spoor, /via Zegel: afgewezen \(vorm\)/, 'en zo staat hij ook in het activiteitenlog');
+    assert.doesNotMatch(spoor, /via Zegel: geldig/);
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

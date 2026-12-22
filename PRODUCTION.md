@@ -407,6 +407,7 @@ docker start rtg-motor-1 rtg-app-1 rtg-sentinel-1 rtg-backup-1
 
 Bij code 0 is de database overgezet en is `npm run live:deploy` de volgende
 stap. Bij code 79 heeft 16 na de overgang nog gedraaid; zie "Terug naar 16".
+Elke andere code betekent dat de wacht zelf niet kon draaien; start dan niets.
 
 **Zonder back-up na een terugval.** Komt er na de overgang een release terug van
 ervóór, vanzelf of met `npm run live:rollback`, dan draait de database op 19 en
@@ -443,9 +444,9 @@ Weigeringen, en wat ze vragen:
 
 | Melding | Wat te doen |
 | --- | --- |
-| `postgres16-1 exited (78)` | De oude server weigerde zelf te starten. De reden staat in `docker compose --profile pg-migratie logs postgres16`, en hieronder. |
+| `postgres16-1 exited (78)` | De oude server weigerde zelf te starten. De live-route drukt de reden af, in de regels die met `[postgres16]` beginnen. Zonder die route staan ze in `docker compose --profile pg-migratie logs postgres16`. Wat ze vragen staat hieronder. |
 | `nog iemand met de oude database verbonden` | Er schrijft nog iets. Stop app, motor en back-up en begin opnieuw. |
-| `er loopt al een overzetting` | Een andere container zet al over naar hetzelfde volume, bijvoorbeeld omdat je verbinding wegviel en hij doorwerkt. `docker ps --filter volume=rtg_rtg-pgdata` laat hem zien. Wacht tot hij klaar is, of stop hem met `docker stop` en begin opnieuw. |
+| `er loopt al een overzetting` | Een andere container zet al over naar hetzelfde volume, bijvoorbeeld omdat je verbinding wegviel en hij doorwerkt. `docker ps --filter name=rtg-pg-migratie-run` laat hem zien. Wacht tot hij klaar is, of stop hem met `docker stop` en begin opnieuw. |
 | `extra rollen` | Die gaan met dit pad niet mee; verzwijgen doet het script niet. Noteer ze met hun rechten (`\du` en `\dp`), haal ze een voor een uit de oude database met `reassign owned by NAAM to rtg; drop owned by NAAM; drop role NAAM`, zet over, en maak rol en rechten daarna op 19 opnieuw aan. In de oude database kom je na de live-route met `docker compose exec postgres psql -U rtg`, en anders met `docker compose --profile pg-migratie exec postgres16 psql -U rtg`. |
 | `instelling(en) per database of rol` | Idem. Noteer ze (`\drds`), haal ze weg met `alter database rtg reset all` of `alter role rtg reset all`, en zet ze op 19 opnieuw. |
 | `andere databases` of `in de database postgres ... eigen tabellen` | Alleen de database `rtg` gaat mee. Bewaar de rest met `pg_dump`, haal hem uit de oude server en zet hem na de overgang op 19 terug. |
@@ -459,7 +460,6 @@ Weigeringen, en wat ze vragen:
 | `PostgreSQL 16 heeft daarna nog gedraaid` | Na de overgang is er weer op 16 gewerkt. Er zijn twee databases, en alleen jij weet welke de bron is: zie "Terug naar 16". Tot je gekozen hebt start er niets en wordt er niets overgezet. |
 | `LET OP: ... ALTER SYSTEM` | Geen weigering. Deze instellingen gaan niet mee; het script noemt aan het eind de namen, zonder de waarden. Zet ze op 19 opnieuw als je ze nog wilt. |
 
-**Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1). De
 Draait 16 niet meer en wil je hem bewaren voor zijn volume weggaat, start hem dan
 los en laat het back-upimage van de draaiende release hem lezen. Het oude volume
 mag pas weg na `[backup] compleet`:
@@ -472,6 +472,7 @@ RTG_BACKUP_IMAGE="$(sed -n 2p .rtg-live-release)" docker compose --env-file depl
 docker compose --profile pg-migratie rm --stop --force postgres16
 ```
 
+**Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1). De
 back-up en de bouw gaan eerst, want die kunnen terwijl alles nog draait. De
 Dockerfile bouwt alleen met de commit erbij; zonder die regel zou de bouw pas
 weigeren als de site al stilligt. Elke stap wacht op de vorige (`&&`).
@@ -561,8 +562,16 @@ rijen. Hij doet voor:
 - het terugzetten van een back-up van 16 op 19.
 
 `test/release-hardening.test.js` voert het uitrolscript uit tegen opnemers en
-controleert welke opdrachten het geeft en in welke volgorde. Met de hand gemeten
-op 22 december 2026, en niet in CI: een tabel van 1,1 GB gaat over in 44 seconden.
+controleert welke opdrachten het geeft en in welke volgorde.
+
+Met de hand, op 22 december 2026, en niet in CI: een tabel van 1,1 GB gaat over in
+44 seconden. En het uitrolscript draaide door de echte Compose heen op echte
+databases, met stand-ins voor de app, de motor, de cache, de virusscanner en de
+vrijgavescripts: een overgang die slaagt, een die wordt afgebroken (Ctrl-C, een
+weggevallen terminal, `kill`), de terugkeer naar 16 en beide keuzes daarna. De
+opdrachtblokken uit deze paragraaf zijn daarbij uitgevoerd, op de bouw van de
+images na.
+
 **Niet** bewezen: het uitrolscript op een echte host met een echte release, en de
 duur op productievolume. De mutatieproef (`scripts/mutationproof.Dockerfile`)
 draait bewust nog op 16; dat is een meetomgeving en geen productie.

@@ -121,6 +121,18 @@ function maakPgAccounts({ url, log, onFout }) {
   async function upsertStaff(row) {
     await schrijfEnMeld(upStaffSQL(), STAFF_COLS.map(c => row[c] === undefined ? null : row[c]), 'staff', row.id);
   }
+  /* Voor het beheer van de kluis (accounts/onderhoud-gedeeld.js): alleen deze kolommen,
+     en alleen als ze nog zijn zoals ze gelezen zijn. De melding gaat mee: een draaiende
+     app die de oude rij houdt, botst anders bij elke volgende wijziging van dat lid. */
+  async function vervangKluis(rij, nieuw) {
+    const k = Object.keys(nieuw), n = k.length;
+    const { rows } = await pool.query(`WITH wijziging AS (
+      UPDATE users SET ${k.map((c, i) => c + '=$' + (i + 1)).join(', ')} WHERE id=$${2 * n + 1}
+        AND ${k.map((c, i) => c + '=$' + (n + i + 1)).join(' AND ')} RETURNING id)
+      SELECT pg_notify($${2 * n + 2}, $${2 * n + 3}) FROM wijziging`,
+    [...Object.values(nieuw), ...k.map(c => rij[c]), rij.id, KANAAL, 'user:' + rij.id + ':' + BRON]);
+    return rows.length > 0;
+  }
   async function deleteUser(id) {
     await schrijfEnMeld('DELETE FROM users WHERE id = $1', [id], 'user', id);
   }
@@ -146,7 +158,7 @@ function maakPgAccounts({ url, log, onFout }) {
     try { await pool.end(); } catch (e) {}
   }
 
-  return { schema, reserveerBlok, pullAlles, upsertUser, upsertStaff, deleteUser,
+  return { schema, reserveerBlok, pullAlles, upsertUser, upsertStaff, deleteUser, vervangKluis,
     pasAccountWijzigingenToe, luister, sluit, pool, intrekkingen, vanMij, BRON,
     USER_COLS, STAFF_COLS };
 }

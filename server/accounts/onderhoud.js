@@ -2,7 +2,8 @@
 
    ./gebonden doet de crypto (zegelen en gebonden lezen). Dit deel doet wat je
    ERMEE moet kunnen: rijen herzegelen, een bestaande installatie migreren, de
-   stand opnemen, en de kluissleutel roteren.
+   stand opnemen, en de kluissleutel roteren. Hetzelfde op de gedeelde accounts in
+   PostgreSQL staat in ./onderhoud-gedeeld.
 
    Afgesplitst omdat het een ander onderwerp is dan de binding zelf -- en omdat
    ./gebonden er anders over de 10 KB van keuringsregel 13 heen ging. */
@@ -46,40 +47,39 @@ function haalRij(db, id) {
 
    Een kolom die niet opengaat laten we met opzet staan: herzegelen mag nooit
    gegevens vernietigen (dezelfde regel als de sleutelrotatie in de Rust-kluis).
-   Geeft het aantal herzegelde kolommen terug. */
-function herzegel(db, id) {
-  const rij = haalRij(db, id);
-  if (!rij) return 0;
-  const zet = [], vals = [];
+   Geeft het aantal herzegelde kolommen terug.
+
+   De oude waarde staat in de UPDATE. Het commando is een ander proces dan de app;
+   schrijft die intussen, dan blijft staan wat hij schreef. */
+function vernieuw(rij) {
+  const nieuw = {};
   for (const kolom of KOLOMMEN) {
     if (rij[kolom] == null) continue;
     const r = g.leesMet(kolom, rij);
     if (r == null) continue;                    // onleesbaar: niet aanraken
     if (r.gebonden && r.idx === 0) continue;    // al gebonden EN op de actieve sleutel
-    zet.push(kolom + ' = ?');
-    vals.push(g.zegel(kolom, id, r.tekst));
+    nieuw[kolom] = g.zegel(kolom, rij.id, r.tekst);
   }
-  if (!zet.length) return 0;
-  db.prepare('UPDATE ' + TABEL + ' SET ' + zet.join(', ') + ' WHERE id = ?').run(...vals, id);
-  return zet.length;
+  return nieuw;
+}
+function herzegel(db, id) {
+  const rij = haalRij(db, id);
+  const nieuw = rij ? vernieuw(rij) : {}, namen = Object.keys(nieuw);
+  if (!namen.length) return 0;
+  const r = db.prepare('UPDATE ' + TABEL + ' SET ' + namen.map(k => k + ' = ?').join(', ') +
+    ' WHERE id = ?' + namen.map(k => ' AND ' + k + ' = ?').join(''))
+    .run(...Object.values(nieuw), id, ...namen.map(k => rij[k]));
+  return r.changes ? namen.length : 0;
 }
 
 /* Migreer de hele tabel: herzegel elke rij die nog werk nodig heeft. Veilig om
-   vaker te draaien (een rij die al klaar is wordt overgeslagen).
-
-   `markeer` is optioneel en krijgt elk gewijzigd id. In Postgres-modus hoort daar
-   mirror.markUser in, anders blijft de spiegel op de oude blobs staan: die zijn
-   nog wel leesbaar (oude vormen en oude sleutels blijven dat), maar dan is de
-   binding daar niet rond en dat is precies wat je na een migratie wilt aantonen. */
-function migreer(db, markeer) {
+   vaker te draaien (een rij die al klaar is wordt overgeslagen). */
+function migreer(db) {
   const ids = db.prepare('SELECT id FROM ' + TABEL).all().map(r => r.id);
   let rijen = 0, kolommen = 0;
   for (const id of ids) {
     const n = herzegel(db, id);
-    if (n) {
-      rijen++; kolommen += n;
-      if (typeof markeer === 'function') markeer(id);
-    }
+    if (n) { rijen++; kolommen += n; }
   }
   return { rijen, kolommen };
 }
@@ -95,25 +95,27 @@ function migreer(db, markeer) {
                   blijven staan tot iemand ernaar kijkt.
 
    Rijen zonder enkele kluiswaarde tellen niet mee; daar valt niets te binden. */
-function stand(db) {
-  const rijen = db.prepare('SELECT id, ' + KOLOMMEN.join(', ') + ' FROM ' + TABEL).all();
-  let gebonden = 0, ongebonden = 0, onleesbaar = 0, oudeSleutel = 0;
+const legeStand = () => ({ rijen: 0, gebonden: 0, ongebonden: 0, onleesbaar: 0, oudeSleutel: 0, sleutels: g.ring().length });
+function tel(s, rijen) {
   for (const r of rijen) {
+    s.rijen++;
     const gevuld = KOLOMMEN.filter(k => r[k] != null);
     if (!gevuld.length) continue;
     const gelezen = gevuld.map(k => g.leesMet(k, r));
-    if (gelezen.some(x => x == null)) { onleesbaar++; continue; }
-    if (!gelezen.every(x => x.gebonden)) { ongebonden++; continue; }
-    gebonden++;
-    if (gelezen.some(x => x.idx !== 0)) oudeSleutel++;
+    if (gelezen.some(x => x == null)) { s.onleesbaar++; continue; }
+    if (!gelezen.every(x => x.gebonden)) { s.ongebonden++; continue; }
+    s.gebonden++;
+    if (gelezen.some(x => x.idx !== 0)) s.oudeSleutel++;
   }
-  return { rijen: rijen.length, gebonden, ongebonden, onleesbaar, oudeSleutel, sleutels: g.ring().length };
+  return s;
 }
+const stand = db => tel(legeStand(), db.prepare('SELECT id, ' + KOLOMMEN.join(', ') + ' FROM ' + TABEL).all());
 
 /* ---------- sleutelrotatie ----------
 
    Een gecompromitteerde kluissleutel moet te vervangen zijn zonder de gegevens te
-   verliezen en zonder downtime. Dat gaat zo:
+   verliezen. Dat gaat met de app stil: die houdt zijn ring in het geheugen, en leest
+   alles wat hier onder de nieuwe sleutel komt pas na een herstart. Het gaat zo:
 
      1. een verse sleutel VOORAAN in de ring (die wordt de actieve);
      2. de ring EERST duurzaam naar schijf, vóór er iets is hersleuteld -- zo wijst
@@ -130,14 +132,14 @@ function stand(db) {
    meebewegen, dan kon niemand meer op zijn e-mailadres inloggen -- en halverwege
    een rotatie zou de helft van de leden buitenstaan. Die sleutel blijft dus gepind
    (S.VAULT, zie ./state) en de rotatie raakt alleen de versleuteling. */
-function roteer(db, { schrijfRing, markeer } = {}) {
+function roteer(db, { schrijfRing } = {}) {
   if (typeof schrijfRing !== 'function') {
     throw new Error('roteer heeft schrijfRing nodig: de ring moet eerst duurzaam op schijf.');
   }
   const nieuweRing = [crypto.randomBytes(32)].concat(g.ring());
   schrijfRing(nieuweRing);        // stap 2: eerst duurzaam, dan pas hersleutelen
   S.RING = nieuweRing;
-  return Object.assign({ sleutels: nieuweRing.length }, migreer(db, markeer));
+  return Object.assign({ sleutels: nieuweRing.length }, migreer(db));
 }
 
-module.exports = { herzegel, migreer, stand, roteer };
+module.exports = { herzegel, migreer, stand, roteer, vernieuw, tel, legeStand };

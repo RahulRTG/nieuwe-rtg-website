@@ -9,7 +9,11 @@
    Plaintext blijft uitsluitend mogelijk op de twee vaste Compose-servicenamen
    uit deze repository en op de lokale machine. Dit is bewust geen env-
    allowlist: een omgevingsvariabele waarmee elke willekeurige host "intern"
-   kan worden genoemd zou dezelfde poort weer openen. */
+   kan worden genoemd zou dezelfde poort weer openen.
+
+   Welke sleuteluitwisseling de lijn gebruikt, staat ook in de URL: `tlsbeleid`.
+   De database hoeft niet van RTG te zijn, dus de standaard is `voorkeur`: hybride
+   voorop, en een klassieke lijn wordt gemeld. `hybride` laat niets anders toe. */
 'use strict';
 
 const fs = require('fs');
@@ -19,6 +23,8 @@ const crypto = require('crypto');
 
 const INTERNE_HOSTS = new Set(['localhost', 'postgres', 'keurpostgres']);
 const GELDIGE_MODI = new Set(['', 'disable', 'require', 'verify-ca', 'verify-full']);
+const TLSBELEID = ['hybride', 'voorkeur', 'klassiek'];
+const VLOEREN = ['TLSv1.3', 'TLSv1.2'];
 
 function hostSchoon(host) {
   let h = String(host || '').trim().toLowerCase();
@@ -50,7 +56,15 @@ function ontleedUrl(waarde) {
      config gezien kunnen worden terwijl een rechtstreekse Client alleen de URL
      ontvangt; dat zou opnieuw twee verschillende werkelijkheden maken. */
   const caPad = String(u.searchParams.get('sslrootcert') || '');
-  return { url: u, host: hostSchoon(u.hostname), sslmode, caPad, intern: isInterneHost(u.hostname) };
+  /* `tlsbeleid` is van onszelf: psql en pg_dump kennen hem niet. De vloer heeft de
+     naam die libpq eraan geeft; TLS 1.2 is er voor een server die niet anders kan. */
+  const tlsbeleid = u.searchParams.get('tlsbeleid') || 'voorkeur';
+  const tlsVloer = u.searchParams.get('ssl_min_protocol_version') || 'TLSv1.3';
+  if (!TLSBELEID.includes(tlsbeleid)) throw new Error('DATABASE_URL: tlsbeleid="' + tlsbeleid + '" bestaat niet; kies hybride, voorkeur of klassiek.');
+  if (!VLOEREN.includes(tlsVloer)) throw new Error('DATABASE_URL: ssl_min_protocol_version="' + tlsVloer + '" kan niet; kies TLSv1.3 of TLSv1.2.');
+  if (tlsbeleid === 'hybride' && (tlsVloer !== 'TLSv1.3' || !sslmode || sslmode === 'disable'))
+    throw new Error('DATABASE_URL: tlsbeleid=hybride kan alleen over TLS 1.3; zet sslmode=verify-full en laat ssl_min_protocol_version weg.');
+  return { url: u, host: hostSchoon(u.hostname), sslmode, caPad, tlsbeleid, tlsVloer, intern: isInterneHost(u.hostname) };
 }
 
 function certBlokken(pem) {

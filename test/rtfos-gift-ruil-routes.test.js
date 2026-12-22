@@ -647,6 +647,14 @@ test('17b. de maandgift over de draad: de deur, de codenaam uit de sessie, en wa
   assert.equal((await api('/api/rtfos/gift/maand/mijn', {}, A.token)).body.maandgift, null,
     'de afspraak landde op de codenaam uit het lijf');
 
+  // MET SLEUTEL, twee keer: een dubbeltik tekent geen tweede machtiging.
+  const metSleutel = Object.assign({}, lijf, { idem: 'maand-17b' });
+  const drie = await api('/api/rtfos/gift/maand/zet', metSleutel, M.token);
+  const vier = await api('/api/rtfos/gift/maand/zet', metSleutel, M.token);
+  assert.equal(vier.body.herhaald, true, JSON.stringify(vier.body).slice(0, 160));
+  assert.equal(vier.body.maandgift.machtiging.kenmerk, drie.body.maandgift.machtiging.kenmerk);
+  assert.equal((await api('/api/rtfos/gift/maand/zet', Object.assign({}, metSleutel, { euro: 16 }), M.token)).status, 409);
+
   // STOPPEN, twee keer: de tweede wordt geweigerd.
   const stop1 = await api('/api/rtfos/gift/maand/stop', {}, M.token);
   assert.equal(stop1.status, 200);
@@ -654,6 +662,11 @@ test('17b. de maandgift over de draad: de deur, de codenaam uit de sessie, en wa
   const stop2 = await api('/api/rtfos/gift/maand/stop', {}, M.token);
   assert.equal(stop2.status, 404);
   assert.match(stop2.body.error, /geen lopende maandgift/);
+  await api('/api/rtfos/gift/maand/zet', lijf, M.token);
+  assert.equal((await api('/api/rtfos/gift/maand/stop', { idem: 'stop-17b' }, M.token)).status, 200);
+  const nog = await api('/api/rtfos/gift/maand/stop', { idem: 'stop-17b' }, M.token);
+  assert.equal(nog.status, 200, 'dezelfde stop nog eens gaf een foutmelding');
+  assert.equal(nog.body.herhaald, true);
 });
 
 test('17c. het incassocontract over de draad: alleen de boardroom, en er wordt niets geind', async () => {

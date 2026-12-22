@@ -45,9 +45,10 @@
       toon('#maandTeken', stand.weg === 'machtiging');
       $('#maandNu').innerHTML = lopend(stand.maandgift);
       const s = $('#maandStop');
+      const stopSleutel = RTGId('maandstop'); // een per getoonde afspraak: nog eens drukken is dezelfde stop
       if (s) s.addEventListener('click', async () => {
         s.disabled = true;
-        try { const r = await api(MAAND + 'stop', {}); dicht(); await teken(); meld(r.zegt.map(esc).join('<br>'), true); }
+        try { const r = await api(MAAND + 'stop', { idem: stopSleutel }); dicht(); await teken(); meld(r.zegt.map(esc).join('<br>'), true); }
         catch (e) { meld(esc(e.message)); s.disabled = false; }
       });
       /* Staan giften dicht, dan blijft een lopende maandgift hier te stoppen. */
@@ -74,7 +75,7 @@
           await teken();
           return meld('Je pas is intussen veranderd. Kijk de velden na en vraag het opnieuw.');
         }
-        gezien = b;
+        gezien = Object.assign(b, { idem: RTGId('maand') }); // een sleutel per voorproef, niet per klik
         $('#maandBedrag').textContent = eur(r.voorproef.euro) + ' per maand';
         $('#maandGevolgen').innerHTML = zinnen(r.voorproef.zegt);
         toon('#maandProef', true);

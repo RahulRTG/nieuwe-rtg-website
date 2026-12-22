@@ -1,6 +1,6 @@
 /* ============================================================================
    Handgelezen contracten voor de MAANDGIFT aan de lokale foundation
-   (routes/rtfos/ruil.js -> kern/rtfos/gift-maand.js, 22 december 2026).
+   (routes/rtfos/maandgift.js -> kern/rtfos/gift-maand.js, 22 december 2026).
 
    ELKE REGEL IS GEMETEN. test/rtfos-gift-ruil-routes.test.js, toets 17b, roept
    elk van de drie routes twee keer aan tegen een echte server; wat daar de
@@ -39,17 +39,19 @@ const CONTRACTEN = {
   'POST /api/rtfos/gift/maand/zet': contract('rtfos.gift.maand.zet', 'nietHerhaalbaar',
     'INTENTIONALLY_NON_IDEMPOTENT',
     'de tweede oproep gaf 200 met `vervangen` gelijk aan de eerste afspraak en een ander ' +
-    'machtigingskenmerk; daarna toonde /mijn precies een lopende maandgift',
+    'machtigingskenmerk; daarna toonde /mijn precies een lopende maandgift. Met dezelfde `idem` gaf de ' +
+    'tweede `herhaald: true` en hetzelfde kenmerk, en een ander bedrag eronder 409',
     'zet() stopt de lopende afspraak van dezelfde codenaam voordat de nieuwe wordt weggeschreven, ' +
     'en roept de betaallaag niet aan. Of het samen met de pas gaat, volgt uit het account in de ' +
     'sessie en een lopend getekend contract, niet uit het lijf.',
     'Een tweede `zet` is hoe iemand zijn bedrag of stad wijzigt: het is een nieuwe afspraak en hoort ' +
-    'dat te zijn. Er beweegt hier geen geld, en omdat de nieuwe de oude vervangt lopen er nooit twee; ' +
-    'een dubbeltik laat dus een afspraak achter en geen dubbele gift.'),
+    'dat te zijn. Er beweegt hier geen geld en er lopen er nooit twee. Het scherm stuurt een ' +
+    'herhaalsleutel mee, zodat een dubbeltik geen tweede machtiging tekent.'),
 
   /* Een toestandscontrole en geen idempotentie: de tweede wordt GEWEIGERD. */
   'POST /api/rtfos/gift/maand/stop': contract('rtfos.gift.maand.stop', 'hooguitEens', 'PROTECTED',
-    'de eerste oproep gaf 200 en trok de machtiging in; de tweede gaf 404 "geen lopende maandgift"',
+    'de eerste oproep gaf 200 en trok de machtiging in; de tweede gaf 404 "geen lopende maandgift", ' +
+    'en met dezelfde `idem` 200 met `herhaald: true`',
     'stop() zoekt de lopende afspraak van de codenaam uit de sessie; is die er niet, dan verandert er niets'),
 
   /* Het incassocontract (routes/rtfos/incasso.js), gemeten door 17c. */

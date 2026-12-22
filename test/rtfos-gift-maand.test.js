@@ -372,3 +372,35 @@ test('wissen: de afspraak stopt, de naam gaat eruit en het kenmerk telt door', (
   const r = gift.maand.zet('Ander', Object.assign({ euro: 20, stad: 'S1' }, machtiging), { accountId: 9 });
   assert.equal(r.maandgift.machtiging.kenmerk, 'RTF-M-00002');
 });
+
+test('dezelfde herhaalsleutel tekent geen tweede machtiging, en een ander bedrag eronder wordt geweigerd', () => {
+  const { gift, ctx } = bouw();
+  const b = Object.assign({ euro: 15, stad: 'S1' }, machtiging), sleutel = { accountId: 8, idemSleutel: 'k1' };
+  const een = gift.maand.zet('Los', b, sleutel), twee = gift.maand.zet('Los', b, sleutel);
+  assert.equal(twee.herhaald, true);
+  assert.equal(twee.maandgift.machtiging.kenmerk, een.maandgift.machtiging.kenmerk);
+  assert.equal(twee.maandgift.actief, true, 'de herhaling verving de eerste');
+  assert.equal(twee.geindNu, false);
+  assert.equal(ctx.S().maandgiften.length, 1);
+  assert.equal(gift.maand.zet('Los', Object.assign({}, b, { euro: 20 }), sleutel).status, 409);
+  assert.ok(!gift.maand.zet('Ander', b, sleutel).herhaald, 'de sleutel van een ander gaf zijn afspraak terug');
+  const nieuw = gift.maand.zet('Los', b, { accountId: 8, idemSleutel: 'k2' });
+  assert.equal(nieuw.vervangen, een.maandgift.id);
+  const oud = gift.maand.zet('Los', b, sleutel);
+  assert.equal(oud.maandgift.actief, false, 'een late herhaling wekte een vervangen afspraak');
+  assert.match(oud.zegt[0], /loopt niet meer/);
+});
+
+test('nog eens stoppen met dezelfde sleutel is gelukt, en raakt een nieuwere maandgift niet', () => {
+  const { gift, db } = bouw(); lidMet(db, 7);
+  const zet = () => gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  const een = zet();
+  assert.equal(gift.maand.stop('Lid', { idemSleutel: 's1' }).ok, true);
+  const nog = gift.maand.stop('Lid', { idemSleutel: 's1' });
+  assert.equal(nog.herhaald, true);
+  assert.equal(nog.maandgift.id, een.maandgift.id);
+  assert.equal(gift.maand.stop('Lid').status, 404);
+  const twee = zet();
+  gift.maand.stop('Lid', { idemSleutel: 's1' });
+  assert.equal(gift.maand.mijn('Lid', {}, { accountId: 7 }).maandgift.id, twee.maandgift.id);
+});

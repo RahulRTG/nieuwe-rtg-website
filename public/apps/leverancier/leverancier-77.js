@@ -83,7 +83,7 @@
   async function laadZorgbalieLev(){
     if (!has('care') || !API.live) return;
     try { zbLev = await API.call('/supplier/care/agenda', zbLevDatum ? { datum: zbLevDatum } : {}); }
-    catch(e){ zbLev = null; }
+    catch(e){ zbLev = null; return laadMislukt('#zbWrap', 'empty', e, laadZorgbalieLev); }
     renderZorgbalieLev();
   }
   function renderZorgbalieLev(){

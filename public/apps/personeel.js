@@ -80,7 +80,7 @@
   const heeftGebouw = () => heeftModule('gebouw');
   async function laadGebouwPda(){
     if (!heeftGebouw()) return;
-    try { pdGeb = await API.call('/supplier/gebouw', {}); } catch(e){ pdGeb = null; }
+    try { pdGeb = await API.call('/supplier/gebouw', {}); } catch(e){ pdGeb = null; return laadMislukt('#gebouwPdaWrap', 'card', e, laadGebouwPda); }
     renderGebouwPda();
   }
   function renderGebouwPda(){
@@ -135,7 +135,7 @@
   const heeftMarina = () => heeftModule('marina');
   async function laadMarinaPda(){
     if (!heeftMarina()) return;
-    try { pdMar = await API.call('/supplier/marina', {}); } catch(e){ pdMar = null; }
+    try { pdMar = await API.call('/supplier/marina', {}); } catch(e){ pdMar = null; return laadMislukt('#marinaPdaWrap', 'card', e, laadMarinaPda); }
     renderMarinaPda();
   }
   function renderMarinaPda(){
@@ -181,13 +181,25 @@
     doe('data-pmca', ds => ({ pad: '/supplier/marina/concierge/status', data: { id: ds.pmca, status: 'afgerond' } }));
   }
 
+  /* LADEN MISLUKT: ZEG HET, EN STOP. Een laadfunctie die hier haar tekenfunctie
+     weer aanroept, laadt opnieuw zolang de gegevens leeg zijn: een eindeloze lus
+     (test/laadlus.test.js). De knop laat de mens bepalen wanneer het opnieuw gaat. */
+  function laadMislukt(doel, klas, e, opnieuw){
+    const el = $(doel); if (!el) return;
+    el.innerHTML = '<div class="'+klas+'"><p></p><button class="abtn" type="button">'+T('laden.opnieuw','Probeer opnieuw')+'</button></div>';
+    el.querySelector('p').textContent = (e && e.message) || T('laden.mislukt','Laden lukte niet.');
+    el.querySelector('button').addEventListener('click', opnieuw);
+  }
+
   // ---- de verzekeraar op zak: adviesvragen, declaraties, pas-controle ----
   let pdPol = null, pdPolZorg = null;
   const heeftPolis = () => heeftModule('verzekeraar');
   async function laadPolisPda(){
     if (!heeftPolis()) return;
-    try { pdPol = await API.call('/supplier/polis', {}); } catch(e){ pdPol = null; }
-    try { pdPolZorg = await API.call('/supplier/zorgpolis', {}); } catch(e){ pdPolZorg = null; }
+    try {
+      pdPol = await API.call('/supplier/polis', {});
+      pdPolZorg = await API.call('/supplier/zorgpolis', {});
+    } catch(e){ pdPol = pdPolZorg = null; return laadMislukt('#polisPdaWrap', 'card', e, laadPolisPda); }
     renderPolisPda();
   }
   function renderPolisPda(){
@@ -2675,7 +2687,7 @@
   const heeftBoer = () => heeftModule('boer');
   async function laadBoer(){
     if (!heeftBoer()) return;
-    try { pdBoer = (await API.call('/supplier/boerderij/overzicht', {})); } catch(e){ pdBoer = null; }
+    try { pdBoer = (await API.call('/supplier/boerderij/overzicht', {})); } catch(e){ pdBoer = null; return laadMislukt('#boerPdaWrap', 'card', e, laadBoer); }
     renderBoer();
   }
   function boerPdaToe(r){ if (r && r.overzicht) pdBoer = r.overzicht; renderBoer(); }

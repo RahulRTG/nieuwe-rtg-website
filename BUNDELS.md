@@ -13,7 +13,7 @@ omlaag.
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 110 delen, 10677 regels in de delen
+`public/apps/app-main/` -- 110 delen, 10670 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -638,7 +638,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 628 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 629 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "66db5f7ed8c32c8f998bda0dc94da86345fc118142bfe4641e2746bf30c4e29e",
+  "sourceHash": "aaf0b582b6611fb8d4cf666e7884f0b374226985a259131da685669edcf0bc5a",
   "platform": [
     {
       "id": "organisatie",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "8ed84b2f8c466768345d8ee19da99389f80ed482760b5c1c206226e93bbbaa5f"
+      "sourceHash": "89b9fbcb6752e73cd2b72031e4687cb98a4a13b4707324941e027c34bb69e27e"
     }
   ],
   "worlds": {

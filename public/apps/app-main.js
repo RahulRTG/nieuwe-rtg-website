@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '0f1cd5ac';
+var RTG_BOUW = 'c5b962c8';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -2460,7 +2460,20 @@ var RTG_BOUW = '0f1cd5ac';
     snap: key => snapKies(key)
   };
 
+  /* Een oproep die binnenkwam op een ander RTG-scherm (public/ds/edge-gesprek.js).
+     Hij wordt hier de gewone inkomende oproep: opnemen blijft een eigen tik, en
+     pas dan vraagt de app een microfoon. Ouder dan 45 seconden telt niet meer. */
+  function neemOproepOver(){
+    let o = null;
+    try { o = JSON.parse(sessionStorage.getItem('rtg.edge.oproep')); sessionStorage.removeItem('rtg.edge.oproep'); } catch(e) {}
+    if (!o || typeof o.from !== 'string' || !Number.isFinite(o.om)) return;
+    const oud = Date.now() - o.om;
+    if (oud < 0 || oud > 45000) { toast(T('sal.oproepverlopen','Deze oproep is verlopen.')); return; }
+    opBelsignaal({ kind: 'ring', from: o.from, codename: String(o.codename || ''), video: !!o.video });
+  }
+
   function belVanBerichten(){
+    neemOproepOver();
     const url = new URL(location.href), naam = url.searchParams.get('bel');
     if (!naam || !API.live) return;
     const video = url.searchParams.get('video') === '1';

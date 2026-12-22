@@ -330,20 +330,12 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
        ook een vierde wereld bij gekomen. Wat de bewering doet is onveranderd:
        de LADE en de RAIL horen hetzelfde aanbod te dragen, want anders krijgt
        een telefoon minder deuren dan een computer. */
-    /* Het mobiele contract heeft nu één zichtbare commandocentrum-eigenaar.
-       De oude Edge/Command-bron blijft verborgen in de DOM voor bestaande
-       handlers; de volgende stap toetst de zichtbare route zelf. */
-    /* Het zichtbare mobiele oppervlak is nu het Persoonlijk commandocentrum.
-       De oude Edge-menurij blijft als verborgen bron voor bestaande handlers
-       in de DOM, maar is geen tweede klikdoel meer. De route naar de actuele
-       wereldkeuze loopt via de zichtbare commandocentrumknop en "Acties op dit
-       scherm" in dezelfde Adaptive Edge-sheet. */
-    const centrum = page.locator('.ds-edge-command');
-    assert.equal(await centrum.isVisible(), true, 'het mobiele commandocentrum hoort zichtbaar te zijn');
-    await centrum.getByRole('button', { name: 'Open persoonlijk commandocentrum' }).click();
-    const dialoog = page.locator('.ds-edge-command__dialog[open]');
-    await dialoog.waitFor({ state: 'visible', timeout: 10000 });
-    await dialoog.getByRole('button', { name: 'Acties op dit scherm' }).click();
+    /* Onderaan staat één Edge: die van het Design System, als gast (EDGE.md
+       par. 15.2). De oude Edge-menurij blijft als verborgen bron voor bestaande
+       handlers in de DOM, maar is geen tweede klikdoel. */
+    const balk = page.locator('.ds-edge--gast .ds-edge__balk');
+    assert.equal(await balk.isVisible(), true, 'de Edge hoort zichtbaar te zijn');
+    await balk.locator('[data-ds-edge="acties"]').click();
     await page.waitForSelector('.rtg-adaptive-sheet[aria-hidden="false"]', { state: 'visible', timeout: 10000 });
     const actueleActies = await page.evaluate(() => ({
       werelden: document.querySelectorAll('.cmd-nav button[data-url]').length,

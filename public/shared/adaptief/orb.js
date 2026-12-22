@@ -42,7 +42,7 @@
   function lang() { var g = w.RTGGrammatica; return g && g.DREMPELS && g.DREMPELS.lang; }
 
   function root() { return d.getElementById('rtgCommand'); }
-  function mond() { var r = root(); return d.querySelector('.ds-edge-command__lips') || (r && r.querySelector('.cmd-mondknop')); }
+  function mond() { var r = root(); return d.querySelector('.ds-edge--gast [data-ds-edge="rahul"]') || (r && r.querySelector('.cmd-mondknop')); }
 
   /* Wat er te doen valt, gesplitst in wat kan en wat niet kan. Beide lijsten
      staan er; het verschil is dat de tweede zijn reden draagt. */

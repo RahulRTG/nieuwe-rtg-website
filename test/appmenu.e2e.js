@@ -165,7 +165,7 @@ async function wachtWerelden(page) {
    horen, en de nav draagt alleen nog werelden. De voet (Rahul, Instellingen,
    Pagina-instellingen) staat in .cmd-bankvoet en niet hierin. */
 async function werelden(page) {
-  return page.locator('.ds-edge-command__dialog [data-edge-world]').evaluateAll(buttons=>({
+  return page.locator('.ds-edge--gast .ds-edge__werelden button').evaluateAll(buttons=>({
     werelden:buttons.map(el=>{const r=el.getBoundingClientRect();return {url:el.dataset.url,naam:el.textContent.trim(),glyf:!!el.querySelector('.cmd-glyf svg'),breed:r.width,hoog:r.height,top:r.top};})
   }));
 }
@@ -185,7 +185,7 @@ async function openEdge(page) {
 
 async function openWereldWerkblad(page, url) {
   const dialog=await openEdge(page);
-  await dialog.locator('[data-edge-world][data-url="'+url+'"]').click();
+  await dialog.locator('.ds-edge__werelden [data-url="'+url+'"]').click();
 }
 
 async function openLade(page) {
@@ -499,8 +499,8 @@ test('het beginscherm draagt geen gereedschapskist: het systeem komt van de witt
     /* DEUR EEN: de witte Edge opent de persoonlijke zijde. De zwarte bank is
        geen zichtbare omweg meer; profiel, meldingen en weergave wonen in één
        warme laag die vanaf dezelfde hamburger bereikbaar is. */
-    await openEdge(page, 'here');
-    const ruimte = page.getByRole('dialog',{name:'Uw commandocentrum',exact:true}).getByRole('button',{name:'Uw ruimte',exact:true});
+    await page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="menu"]').click();
+    const ruimte = page.locator('#dsEdgeBlad').getByRole('button',{name:'Uw ruimte',exact:true});
     await ruimte.waitFor({ state: 'visible', timeout: 5000 });
     await ruimte.click();
     await page.waitForFunction(() => document.querySelector('#rtgCommand')
@@ -594,8 +594,8 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
     await wachtWerelden(page);
     await openEdge(page, 'all');
     const b = await page.evaluate(() => ({
-      koppen: [...document.querySelectorAll('.ds-edge-command__dialog section[aria-label="Uw vier werelden"] > h3')].map((k) => k.textContent.trim()),
-      werelden: [...document.querySelectorAll('.ds-edge-command__dialog [data-edge-world]')].map((el) => {
+      koppen: [...document.querySelectorAll('#dsEdgePaginaapp .ds-edge__groep')].filter((k) => k.nextElementSibling?.classList.contains('ds-edge__werelden')).map((k) => k.textContent.trim()),
+      werelden: [...document.querySelectorAll('.ds-edge--gast .ds-edge__werelden button')].map((el) => {
         const r = el.getBoundingClientRect();
         return { url: el.dataset.url, naam: el.textContent.trim(),
           breed: Math.round(r.width), hoog: Math.round(r.height), top: Math.round(r.top) };
@@ -605,7 +605,7 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
        die in geen wereld hingen; dat is weg (WERELDEN.md) en die twaalf staan
        nu in hun eigen wereld. De bank draagt navigatie en geen tweede
        voorraadkast. */
-    assert.deepEqual(b.koppen, ['Uw vier werelden'],
+    assert.deepEqual(b.koppen, ['Uw werelden'],
       'het witte menu benoemt de vier werelden niet, gevonden: ' + b.koppen.join(', '));
     assert.deepEqual(b.werelden.map((w) => w.url),
       ['/apps/rtg.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/os-publiek.html'],
@@ -762,7 +762,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     const maat = await page.evaluate(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f.contentDocument;
-      const balk = document.querySelector('.ds-edge-command__dock');
+      const balk = document.querySelector('.ds-edge--gast .ds-edge__balk');
       const eigen = doc.querySelector('.hoofdtabs');
       /* Een ds-scherm draagt zijn eigen Edge; in een blad hoort die te wijken
          voor de ene Edge van de werktafel, en telt hij dus mee als onderbalk. */
@@ -864,7 +864,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     const bureau = await page.evaluate(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const tabs = f.contentDocument.querySelector('.hoofdtabs');
-      const schil = document.querySelector('.ds-edge-command__dock');
+      const schil = document.querySelector('.ds-edge--gast .ds-edge__balk');
       return { tabs: getComputedStyle(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 0,
         schil: getComputedStyle(schil).display !== 'none' && schil.getBoundingClientRect().height > 0 };
     });
@@ -915,7 +915,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const doc = f.contentDocument;
       return {
         acties: window.RTGAdaptief.context().acties,
-        schil: zichtbaar(document.querySelector('.ds-edge-command__dock')) && document.querySelectorAll('.ds-edge-command').length === 1,
+        schil: zichtbaar(document.querySelector('.ds-edge--gast .ds-edge__balk')) && document.querySelectorAll('.ds-edge-command').length === 1,
         bank: zichtbaar(doc.querySelector('#rvBank')),
         rahul: zichtbaar(doc.querySelector('#rvRahul')),
         /* Reizen & Veilig staat op het Design System: in een blad tekent het
@@ -949,7 +949,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe'), doc = f.contentDocument;
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      return { eigenaren: [...document.querySelectorAll('.ds-edge-command__dock'), doc.querySelector('.tos-nav'), doc.querySelector('.ds-edge__balk')].filter(zichtbaar).length,
+      return { eigenaren: [...document.querySelectorAll('.ds-edge--gast .ds-edge__balk'), doc.querySelector('.tos-nav'), doc.querySelector('.ds-edge__balk')].filter(zichtbaar).length,
         travel: zichtbaar(doc.querySelector('.tos-nav')), ingebed: doc.documentElement.classList.contains('ds-ingebed'),
         kop: zichtbaar(doc.querySelector('.ds-kop')) };
     }), { eigenaren: 1, travel: false, ingebed: true, kop: false },
@@ -977,7 +977,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     const vervoer = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      const buiten = [...document.querySelectorAll('.ds-edge-command__dock')];
+      const buiten = [...document.querySelectorAll('.ds-edge--gast .ds-edge__balk')];
       const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/ov.html');
@@ -1074,7 +1074,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/navigatie.html');
       return { bank: zichtbaar(rv.contentDocument.querySelector('#rvBank')),
-        schil: zichtbaar(document.querySelector('.ds-edge-command__dock')) && document.querySelectorAll('.ds-edge-command').length === 1,
+        schil: zichtbaar(document.querySelector('.ds-edge--gast .ds-edge__balk')) && document.querySelectorAll('.ds-edge-command').length === 1,
         kindnav: zichtbaar(leaf && leaf.contentDocument.querySelector('.tos-nav')),
         directeBladen: frames.length };
     });
@@ -1092,7 +1092,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/navigatie.html');
-      return [document.querySelector('.ds-edge-command__dock'), rv.contentDocument.querySelector('#rvBank'),
+      return [document.querySelector('.ds-edge--gast .ds-edge__balk'), rv.contentDocument.querySelector('#rvBank'),
         leaf.contentDocument.querySelector('.tos-nav')].filter(zichtbaar).length;
     }), 1, 'na terugdraaien naar telefoon verschijnen de drie balken opnieuw');
 
@@ -1202,7 +1202,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
       const zichtbaar = (el) => !!(el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0);
       return { state: r.dataset.rtgSecondScreen, top: Math.round(rect.top), bottom: Math.round(innerHeight - rect.bottom),
         width: Math.round(rect.width), modules: r.querySelectorAll('[data-ss-module]').length,
-        balken: [document.querySelector('.ds-edge-command__dock')].filter(zichtbaar).length,
+        balken: [document.querySelector('.ds-edge--gast .ds-edge__balk')].filter(zichtbaar).length,
         overloop: b.scrollWidth > b.clientWidth,
         personal: document.body.hasAttribute('data-rtg-personal-surface'),
         quick: [...r.querySelectorAll('.rtg-ss-quick > .rtg-ss-quick-door')].map(x => x.textContent.replace('›', '').trim()),
@@ -1260,7 +1260,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.waitForFunction(() => {
       const r = document.getElementById('rtgCommand');
-      const deur = document.querySelector('.ds-edge-command__lips') ||
+      const deur = document.querySelector('.ds-edge--gast [data-ds-edge="rahul"]') ||
         r.querySelector('.cmd-lade');
       return r.dataset.rtgSecondScreen === 'peek' && document.activeElement === deur;
     });
@@ -1282,7 +1282,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     }, null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand');
-      return [...document.querySelectorAll('.ds-edge-command__dock')].filter(x => getComputedStyle(x).display !== 'none').length;
+      return [...document.querySelectorAll('.ds-edge--gast .ds-edge__balk')].filter(x => getComputedStyle(x).display !== 'none').length;
     }), 1, 'na een moduleactie hoort nog steeds één onderdock zichtbaar te zijn');
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.keyboard.press('Escape');

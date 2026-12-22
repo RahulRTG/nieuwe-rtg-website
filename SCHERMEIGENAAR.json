@@ -325,7 +325,8 @@
     "site.werelden.travelos": "site/werelden/travelos.html",
     "site.werelden.workos": "site/werelden/workos.html",
     "library.werk": "apps/library.html",
-    "ontwerp.voorbeeld": "ds/voorbeeld.html"
+    "ontwerp.voorbeeld": "ds/voorbeeld.html",
+    "ontwerp.edgevoorbeeld": "ds/edge-voorbeeld.html"
   },
   "oordelen": [
     {
@@ -3103,6 +3104,12 @@
       "rol": "eigenaar",
       "doelgroep": "ontwikkelaar",
       "doel": "De zeven schermtypen van het RTG Design System in telefoonkaders naast elkaar zien, om het systeem naast de goedgekeurde mockups te leggen (ONTWERPSYSTEEM.md); voorbeeldinhoud, geen echte gegevens."
+    },
+    "ds/edge-voorbeeld.html": {
+      "capability": "ontwerp.edgevoorbeeld",
+      "rol": "eigenaar",
+      "doelgroep": "ontwikkelaar",
+      "doel": "De Edge als tweede scherm beproeven op een vast voorbeeldscherm: drie standen, drie pagina's en een andere inhoud per deel in beeld (EDGE.md par. 15); voorbeeldinhoud, geen echte gegevens."
     }
   }
 }

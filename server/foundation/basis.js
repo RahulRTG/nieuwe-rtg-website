@@ -12,6 +12,7 @@ const { db, save, DATA_DIR, bewerkCollectie } = require('./../db');
 const { eigenVeld } = require('./../kern/util'); // veilige objecttoegang (geen prototype-pollution)
 const foutisolatie = require('../lib/foutisolatie');
 const klok = require('../lib/klok');
+const { log } = require('../log');
 
 module.exports = function maakBasis() {
   /* ---------- versleuteling van gevoelige gezinsdata ----------
@@ -34,7 +35,22 @@ module.exports = function maakBasis() {
       const c = crypto.createCipheriv('aes-256-gcm', SLEUTEL, iv);
       const ct = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
       return 'enc:' + Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
-    } catch (e) { return text; }
+    } catch (e) {
+      /* Hier stond `return text`: viel de versleuteling uit, dan kwam de plek van
+         een kind leesbaar op schijf en zei de route "ok". Nu gaat de schrijfactie
+         niet door; elke aanroeper versleutelt voordat hij iets wegzet. */
+      throw new Error('Het gezinsgegeven kon niet worden versleuteld; er is niets opgeslagen.');
+    }
+  }
+  /* Een leeg veld is hier geen antwoord maar een storing: na een verloren of
+     vervangen foundation.key leest ELK veld leeg, ook een allergie. Een keer
+     gemeld en zonder inhoud; de rest van de pagina blijft staan. */
+  let leesfoutGemeld = false;
+  function meldLeesfout() {
+    if (leesfoutGemeld) return;
+    leesfoutGemeld = true;
+    log.uitzondering(new Error('een versleuteld gezinsgegeven is niet te lezen en verschijnt nu leeg; ' +
+      'klopt foundation.key bij deze database? Volgende leesfouten worden niet meer gemeld.'), { waar: 'foundation/basis' });
   }
   function decS(blob) {
     if (typeof blob !== 'string' || !blob.startsWith('enc:')) return blob; // oude/onversleutelde waarde
@@ -43,7 +59,7 @@ module.exports = function maakBasis() {
       const d = crypto.createDecipheriv('aes-256-gcm', SLEUTEL, buf.subarray(0, 12));
       d.setAuthTag(buf.subarray(12, 28));
       return Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString('utf8');
-    } catch (e) { return ''; }
+    } catch (e) { meldLeesfout(); return ''; }
   }
 
   const { teVaak, misluktePoging, goedePoging, ipVan } = require('./rem');

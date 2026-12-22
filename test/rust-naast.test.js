@@ -3,10 +3,10 @@
 
    test/rust.test.js doorzoekt de datamap op wat een lid invult. Deze toets doet
    hetzelfde voor wat het huis er zelf naast zet, en wat een back-upset jaren
-   bewaart: het archief van afgeronde tickets en de kopie die een upgrade vooraf
-   maakt. Alles gaat via de gewone deuren naar binnen, dan stopt de server, en dan
-   wordt elk bestand in de datamap byte voor byte doorzocht. Daarna moet de app het
-   nog gewoon kunnen lezen.
+   bewaart: het archief van afgeronde tickets, de kopie die een upgrade vooraf maakt
+   en de namen van het personeel in rtg.db. Alles gaat via de gewone deuren naar
+   binnen, dan stopt de server, en dan wordt elk bestand in de datamap byte voor byte
+   doorzocht. Daarna moet de app het nog gewoon kunnen lezen.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
      archiefregels.js voegToe zonder kluis.versleutel, en geen
@@ -15,6 +15,7 @@
      zelfzorg/upgraden.js zonder kluis.versleutel, en geen
        verzegel(BACKUP_DIR) voor de dagkopie                                 toets 2
      een db.json die bij de start niet wordt overgenomen (db/starten.js)     toets 5
+     een personeelsnaam die niet wordt gezegeld (accounts/staff-naam.js)     toets 2
 
    Draai: node --test test/rust-naast.test.js
    ========================================================================== */
@@ -40,7 +41,8 @@ fs.writeFileSync(LATER, 'const nu = Date.now.bind(Date); Date.now = () => nu() +
 
 const NAALD = {
   adres: 'Naaldenkade 41-XKCD, Ibiza',
-  allergie: 'NAALD-ALLERGIE-CASHEW-5521'
+  allergie: 'NAALD-ALLERGIE-CASHEW-5521',
+  medewerker: 'Naald Zilvermeeuw-Vandaele'
 };
 
 const api = (base, pad, body, token) => fetch(base + pad, { method: 'POST',
@@ -68,7 +70,8 @@ async function dagkopieNa(moment) {
   throw new Error('de dagkopie kwam niet af');
 }
 
-let srv, kopie, ref, upgradekopie;
+let srv, kopie, ref, later, upgradekopie, collega;
+const alsCollega = base => json(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: collega.staff.id, pin: collega.pin });
 test.before(async () => {
   srv = await startServer({ env: ENV });
   const reg = await json(srv.base, '/api/auth/register', { name: 'Naast Lid', email: 'naast@rtg.test', phone: '0612345698',
@@ -76,14 +79,20 @@ test.before(async () => {
   maakBetaaldRtgTestaccount(DATA, 'naast@rtg.test');
   const { staff } = await json(srv.base, '/api/supplier/roster', { code: 'KIKUNOI' });
   const manager = (await json(srv.base, '/api/supplier/login', { code: 'KIKUNOI', staffId: staff.find(x => x.role === 'manager').id, pin: '1234' })).token;
+  collega = await json(srv.base, '/api/supplier/staff/add', { name: NAALD.medewerker, func: 'Bediening' }, manager);
+  assert.equal(collega.staff.name, NAALD.medewerker);
+  await alsCollega(srv.base);
   const { producten } = await json(srv.base, '/api/supplier/bezorg/product', { name: 'Paella om mee te nemen', price: 24 }, manager);
   await json(srv.base, '/api/supplier/bezorg/instellingen', { aan: true, ophalen: true, bezorgen: true }, manager);
-  const { order } = await json(srv.base, '/api/bezorg/bestel', { supplierCode: 'KIKUNOI', levering: 'bezorgen',
-    adres: NAALD.adres, note: NAALD.allergie, items: [{ id: producten[0].id, qty: 1 }] }, reg.token);
-  ref = order.ref;
-  assert.equal(order.adres, NAALD.adres);
-  assert.equal(order.allergyNote, NAALD.allergie);
-  await json(srv.base, '/api/order/pay', { ref }, reg.token);
+  const bestel = async () => {
+    const { order } = await json(srv.base, '/api/bezorg/bestel', { supplierCode: 'KIKUNOI', levering: 'bezorgen',
+      adres: NAALD.adres, note: NAALD.allergie, items: [{ id: producten[0].id, qty: 1 }] }, reg.token);
+    assert.equal(order.adres, NAALD.adres);
+    assert.equal(order.allergyNote, NAALD.allergie);
+    await json(srv.base, '/api/order/pay', { ref: order.ref }, reg.token);
+    return order.ref;
+  };
+  ref = await bestel();
   await json(srv.base, '/api/supplier/bezorg/neem', { refs: [ref] }, manager);
   await json(srv.base, '/api/supplier/bezorg/inpak', { ref, bon: ref, tas: 'tas 1', items: [producten[0].id] }, manager);
   await json(srv.base, '/api/supplier/bezorg/pakcheck', { refs: [ref] }, manager);
@@ -91,6 +100,7 @@ test.before(async () => {
   await json(srv.base, '/api/supplier/bezorg/status', { refs: [ref], status: 'bezorgd' }, manager);
   const upgrade = await json(srv.base, '/api/office/zelfzorg/upgrade', { naam: 'Testmens' }, await eigenaar(srv.base));
   upgradekopie = /pre-upgrade-[^;)]+\.json/.exec(upgrade.acties[0].wat)[0];
+  later = await bestel();
   await stopNet(srv.child);
 
   const herstart = Date.now();
@@ -121,6 +131,9 @@ test('3. en de app leest het gewoon terug', async () => {
   const csv = await exporteer(srv.base);
   assert.match(csv, /bestelling;.*1x Paella om mee te nemen;bezorgd;ja/, 'het gearchiveerde ticket staat in de boekhoud-export');
   assert.ok(!csv.includes('LET OP'));
+  const { staff } = await json(srv.base, '/api/supplier/roster', { code: 'KIKUNOI' });
+  assert.equal(staff.find(x => x.id === collega.staff.id).name, NAALD.medewerker, 'de personeelslijst toont de naam');
+  assert.ok((await alsCollega(srv.base)).token, 'en inloggen werkt');
 });
 
 test('4. gaat er een regel niet open, dan zegt de export dat zelf', async () => {
@@ -133,7 +146,7 @@ test('4. gaat er een regel niet open, dan zegt de export dat zelf', async () => 
 });
 
 test('5. de kopie van voor de upgrade is terug te zetten zoals PRODUCTION.md het zegt', async () => {
-  const telt = async (naam, metKopie) => {
+  const kast = async (naam, metKopie) => {
     const nieuw = path.join(TMP, naam);
     fs.cpSync(kopie, nieuw, { recursive: true });
     if (metKopie) {
@@ -141,10 +154,12 @@ test('5. de kopie van voor de upgrade is terug te zetten zoals PRODUCTION.md het
       fs.copyFileSync(path.join(DATA, 'backups', upgradekopie), path.join(nieuw, 'db.json'));
     }
     srv = await startServer({ env: { ...ENV, RTG_DATA_DIR: nieuw, RTG_STORE: 'sqlite' } });
-    const { total } = await json(srv.base, '/api/office/timeline', { q: ref }, await eigenaar(srv.base));
+    const tok = await eigenaar(srv.base);
+    const staat = async q => (await json(srv.base, '/api/office/timeline', { q }, tok)).total === 1;
+    const uit = { ervoor: await staat(ref), erna: await staat(later) };
     await stopNet(srv.child);
-    return total;
+    return uit;
   };
-  assert.equal(await telt('dag', false), 0, 'in de dagback-up is het ticket al naar het archief');
-  assert.equal(await telt('voor-de-upgrade', true), 1, 'met de kopie staat het weer in de kast');
+  assert.equal((await kast('dag', false)).erna, true, 'de dagback-up kent de bestelling van na de upgrade');
+  assert.deepEqual(await kast('voor-de-upgrade', true), { ervoor: true, erna: false }, 'met de kopie staat de kast er weer zoals ervoor');
 });

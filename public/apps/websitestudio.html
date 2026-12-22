@@ -207,6 +207,8 @@
 <div class="sheet" id="openSheet"><div class="box">
   <h2>Opgeslagen sjablonen</h2><div class="sub">Open een eerder bewaard ontwerp om verder te werken.</div>
   <div id="openlijst"></div>
+  <!-- Het kantoor had een overzichtsroute van het RTG-web, maar geen scherm dat hem las. -->
+  <div class="sub" id="webOverzicht" role="status"></div>
 </div></div>
 
 <div class="melding" id="melding" role="status"></div>
@@ -440,6 +442,11 @@ async function openen(){
       wb.addEventListener('click',async()=>{if(!confirm('Wilt u het sjabloon "'+(it.titel||'')+'" verwijderen?'+(it.etalage?' Het verdwijnt daarmee ook uit de etalage.':'')))return;try{await api('verwijder',{id:it.id});if(DESIGN&&DESIGN.id===it.id)delete DESIGN.id;meld('Sjabloon verwijderd.');openen();}catch(e){meld(e.message);}});
       r.appendChild(wb);l.appendChild(r);});
     $('#openSheet').classList.add('open');
+    /* Alleen tellingen: hoeveel sites er zijn en welke het meest bezocht worden. */
+    fetch('/api/office/web/overzicht',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:'{}'}).then(r=>r.ok?r.json():null).then(o=>{
+      if(!o) return;
+      $('#webOverzicht').textContent='Het RTG-web nu: '+o.sites+' site'+(o.sites===1?'':'s')+', waarvan '+o.online+' online ('+o.zakelijk+' van een zaak), samen '+o.bezoeken+' bezoek'+(o.bezoeken===1?'':'en')+'.'+((o.top||[]).length?' Meest bezocht: '+o.top.slice(0,5).map(t=>t.adres+'.rtg '+t.bezoeken).join(' · ')+'.':'');
+    }).catch(()=>{});
   }catch(e){ meld(e.message); }
 }
 // De export is een op zichzelf staande pagina met een kleine runtime: hij kiest

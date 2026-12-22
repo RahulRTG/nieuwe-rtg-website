@@ -24,6 +24,7 @@ const PAREN = [
   ['een intentie herzien', 'public/apps/rtgone.html', "'/api/rtgone/intentie/herzie'", 'server/routes/rtgone.js', "'/api/rtgone/intentie/herzie'"],
   ['een automatisering laten vervallen', 'public/apps/rtgone.html', "'/api/rtgone/automatisering/vervalt'", 'server/routes/rtgone.js', "'/api/rtgone/automatisering/vervalt'"],
   ['een eigen voorstel intrekken', 'public/apps/decision-room.js', "'/api/rtgone/goedkeuring/intrek'", 'server/routes/rtgone.js', "'/api/rtgone/goedkeuring/intrek'"],
+  ['het RTG-web in cijfers voor het kantoor', 'public/apps/websitestudio.html', "fetch('/api/office/web/overzicht'", 'server/routes/webmeting.js', "'/api/office/web/overzicht'"],
   ['de weggehaalde gesprekken openen', 'public/apps/comm.html', 'archief: !!staat.archief', 'server/routes/member/comm.js', 'archief: !!req.body.archief'],
 ];
 for (const [wat, scherm, aanroep, route, pad] of PAREN) {
@@ -47,4 +48,8 @@ test('een bewerkt bericht laat zien wat er eerst stond, en Wijzig verdwijnt na e
   assert.ok(scherm.includes('m.gewijzigd && m.was'), 'het scherm leest de bewaarde tekst niet');
   assert.ok(scherm.includes('< 15 * 60000'), 'de kwartiergrens staat niet op het scherm');
   assert.ok(lees('server/kern/comm/deelnemer.js').includes('WIJZIG_MS = 15 * 60000'), 'de grens in de kern is veranderd');
+});
+
+test('de zaak leest dat offline de eindstand van haar site is', () => {
+  assert.ok(lees('public/apps/zaakweb.html').includes('"Zet offline" is de eindstand'));
 });

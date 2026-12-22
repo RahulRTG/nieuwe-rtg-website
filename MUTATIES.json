@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-21T20:19:41.059Z",
-    "commit": "650651bf",
+    "op": "2026-12-22T00:00:13.721Z",
+    "commit": "af0f12694",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -3781,13 +3781,6 @@
       "gezakt": 8,
       "scherp": "gezakt"
     },
-    "chatstroom.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
     "chauffeur-ds.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6995,14 +6988,6 @@
       "gezakt": 7,
       "geprobeerd": 2
     },
-    "fijnafstemming.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "scripts/lib/fijnafstemming/poort.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
-    },
     "first-steps.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -8693,7 +8678,11 @@
     },
     "handeling-snapshot.test.js": {
       "soort": "puur",
-      "staat": "geen module gevonden"
+      "staat": "gezakt",
+      "module": "server/bedrijf/handeling-commit.js",
+      "operator": "optie-uit#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "handeling-uitvoering.test.js": {
       "soort": "puur",
@@ -12092,14 +12081,6 @@
       "operator": "liegpoort /api/",
       "gezakt": 20,
       "scherp": "gezakt"
-    },
-    "loes.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/loes.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
     },
     "logboekzicht-eigen.test.js": {
       "soort": "server",
@@ -17232,6 +17213,15 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "praktijk-sessie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "gezakt": 5,
+      "traag": true,
+      "reden": "kwam er niet uit binnen het gewone budget van 90s maar wel binnen 360s: deze toets is TRAAG, hij lekt niets",
+      "operator": "liegpoort /api/",
+      "scherp": "gezakt"
+    },
     "praktijk-transacties-http.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -17241,8 +17231,10 @@
     },
     "praktijk.e2e.js": {
       "soort": "server",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 2
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "praktijk.test.js": {
       "soort": "puur",
@@ -18033,6 +18025,13 @@
       "operator": "route-doel-weg#0",
       "gezakt": 1,
       "geprobeerd": 14
+    },
+    "regelpublicatie-herstel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "regelvoorstel.test.js": {
       "soort": "puur",
@@ -26266,6 +26265,13 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "werkcontract-tekenen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "werkcontract-tekenversie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -26417,6 +26423,14 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "werkos-rollengrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/rollen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "werkos-schil.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -26424,6 +26438,14 @@
       "operator": "return-weg#0",
       "gezakt": 1,
       "geprobeerd": 6
+    },
+    "werkos-sessiegrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/praktijk-delen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "werkos-werkruimtegrens.test.js": {
       "soort": "puur",
@@ -26503,6 +26525,13 @@
       "operator": "===->!==#7",
       "gezakt": 1,
       "geprobeerd": 249
+    },
+    "werkregels.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "werkregels.test.js": {
       "soort": "server",
@@ -26604,6 +26633,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 9
+    },
+    "werkstart-context.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "werkstart-context.test.js": {
       "soort": "puur",
@@ -27247,7 +27283,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 4,
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "zaakregie.e2e.js": {

@@ -301,6 +301,11 @@ test('database, back-up en CI staan op dezelfde PostgreSQL-major, en de overgang
   assert.match(image(oud), /^postgres:16-alpine@sha256:[a-f0-9]{64}$/);
   for (const b of [oud, over]) assert.match(b, /profiles: \["pg-migratie"\]/);
   assert.match(oud, /- rtg-pg:\/var\/lib\/postgresql\/data\n/);
+  // Hij leest de markering op het nieuwe volume, en schrijft daar nooit. Zonder
+  // deze koppeling start een herhaling 16 na de overgang gewoon weer, en zet zij
+  // daarmee de wacht op 79 (scripts/docker/pg16-start.sh, geval 2).
+  assert.match(oud, /- rtg-pgdata:\/nieuw:ro\n/, 'de oude server ziet niet of de overgang al is afgerond');
+  assert.match(lees('scripts/docker/pg16-start.sh'), /\$\{RTG_PG_NIEUW_DIR:-\/nieuw\}\/\.rtg-pg16-naar-19/);
   assert.match(oud, /entrypoint: \["\/bin\/sh", "\/usr\/local\/bin\/rtg-pg16-start"\]/);
   assert.match(oud, /- \.\/scripts\/docker\/pg16-start\.sh:\/usr\/local\/bin\/rtg-pg16-start:ro\n/);
   assert.match(lees('scripts/docker/pg16-start.sh'),

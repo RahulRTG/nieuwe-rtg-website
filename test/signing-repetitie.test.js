@@ -19,7 +19,11 @@
      plaats van uit een gebouwd image, en de digests zijn synthetisch. Wat een
      echte registry teruggeeft, bewijst pas de eerste echte tag.
    - NIET: de bevoegdheid van een echte custodian. Dit zijn testsleutels in het
-     geheugen van deze toets; ze komen nooit in de repository. */
+     geheugen van deze toets; ze komen nooit in de repository.
+
+   De repetitie loopt twee keer: met een anker per rol, zoals vandaag, en met twee
+   (Ed25519 en ML-DSA-87), zoals na de tweede sleutelceremonie. Een Node die geen
+   ML-DSA tekent, moet dan bij de sleutelcontrole EN bij het binden weigeren. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,6 +32,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const trust = require('../server/config/release-trust');
+const { tweedeAnkers, geheimen } = require('./release-trust-fixture');
+const { KAN_TEKENEN, KAN_CONTROLEREN, tweedePaar } = require('./lib/hybride-sleutels');
+const VAST = require('./fixtures/hybride-handtekening.json');
 
 const BRON = path.join(__dirname, '..');
 const STARTPUNTEN = ['scripts/imageherkomst.js', 'scripts/kwalificatie.js', 'scripts/bron-release-bewijs.js',
@@ -69,7 +76,7 @@ function run(root, args, env = {}) {
     env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env } });
 }
 
-function opstelling(t) {
+function opstelling(t, hybride = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-signing-repetitie-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const rel of [...sluiting(), ...DATA]) {
@@ -85,6 +92,7 @@ function opstelling(t) {
     fs.mkdirSync(path.join(root, 'deploy'), { recursive: true });
     fs.writeFileSync(path.join(root, rol.publicFile), pem(rollen[naam].publicKey, 'spki'));
   }
+  if (hybride) tweedeAnkers(root, rollen);
   const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' });
   for (const a of [['init', '--quiet'], ['config', 'user.email', 'repetitie@test.invalid'],
     ['config', 'user.name', 'Repetitie'], ['add', '.'], ['commit', '--quiet', '-m', 'kandidaat']])
@@ -97,9 +105,14 @@ const CI = { GITHUB_WORKFLOW: 'Release-imagekandidaat', GITHUB_RUN_ID: '4242', R
 const DIGEST = 'sha256:' + 'a1'.repeat(32);
 const BACKUP_DIGEST = 'sha256:' + 'b2'.repeat(32);
 
-test('generale repetitie: de signingstappen van release-image.yml lopen als proces op elkaar aan', t => {
-  const { root, rollen, commit } = opstelling(t);
-  const bouwSleutel = { RTG_RELEASE_SIGN_KEY: pem(rollen.BUILD.privateKey, 'pkcs8') };
+const WEIGERT = /niet met ML-DSA-87 tekenen; gebruik Node 24\.7 of nieuwer/;
+
+for (const hybride of [false, true]) test('generale repetitie' + (hybride ? ' met twee ankers per rol' : '') +
+  ': de signingstappen van release-image.yml lopen als proces op elkaar aan', t => {
+  const { root, rollen, commit } = opstelling(t, hybride);
+  const bouwSleutel = geheimen(rollen, 'BUILD');
+  assert.equal(Object.keys(bouwSleutel).length, hybride ? 2 : 1);
+  const kanTekenen = !hybride || KAN_TEKENEN;
   const image = 'ghcr.io/rtg/repetitie:candidate-' + commit.slice(0, 12) + '-4242';
   const backup = 'ghcr.io/rtg/repetitie:candidate-backup-' + commit.slice(0, 12) + '-4242';
   const stap = (naam, args, env) => {
@@ -109,7 +122,14 @@ test('generale repetitie: de signingstappen van release-image.yml lopen als proc
   };
 
   // "Ondertekeningsrollen vóór bouw bewijzen"
-  stap('sleutelcontrole', ['scripts/imageherkomst.js', '--sleutelcontrole'], bouwSleutel);
+  const vooraf = run(root, ['scripts/imageherkomst.js', '--sleutelcontrole'], bouwSleutel);
+  assert.equal(vooraf.status, kanTekenen ? 0 : 1, vooraf.stdout + vooraf.stderr);
+  if (!kanTekenen) assert.match(vooraf.stderr, WEIGERT);
+  else {
+    for (const v of trust.anchors(root).BUILD.vingerafdrukken) assert.ok(vooraf.stdout.includes(v.algoritme + ' sha256 ' + v.sha256));
+    if (hybride) assert.doesNotMatch(vooraf.stdout, /LET OP/);
+    else assert.match(vooraf.stdout, /LET OP: nog alleen Ed25519, zonder ML-DSA-87-anker: BUILD, EVIDENCE, PROMOTION/, 'het gat is stil');
+  }
 
   // "Bevries CI-uitvoering en exacte Git-bron" (de suites zelf draaien hier niet)
   fs.mkdirSync(path.join(root, '.release'), { recursive: true });
@@ -159,6 +179,13 @@ test('generale repetitie: de signingstappen van release-image.yml lopen als proc
       '--bewijs=.release/image-release-bewijs.json', '--uit=.release/' + uit, '--eis-image']);
 
   // "Herkomst binden aan het digest en tekenen"
+  if (!kanTekenen) {
+    const binden = run(root, ['scripts/imageherkomst.js', '--binden', '--rol=app', '--image=' + image, '--digest=' + DIGEST,
+      '--bewijs=.release/image-release-bewijs.json', '--sbom=.release/sbom.json', '--uit=.release/herkomst.json'], { ...bouwSleutel, ...CI });
+    assert.equal(binden.status, 1);
+    assert.match(binden.stderr, WEIGERT);
+    return assert.equal(fs.existsSync(path.join(root, '.release', 'herkomst.json')), false, 'er ligt een herkomst zonder twee handtekeningen');
+  }
   for (const [img, dg, sbom, uit, rol] of [[image, DIGEST, 'sbom.json', 'herkomst.json', 'app'],
     [backup, BACKUP_DIGEST, 'sbom-backup.json', 'herkomst-backup.json', 'backup']])
     stap('binden', ['scripts/imageherkomst.js', '--binden', '--rol=' + rol, '--image=' + img, '--digest=' + dg,
@@ -185,9 +212,21 @@ test('generale repetitie: de signingstappen van release-image.yml lopen als proc
   const doc = JSON.parse(fs.readFileSync(path.join(root, '.release', 'herkomst.json'), 'utf8'));
   const zonder = { ...doc }; delete zonder.handtekening;
   const H = require(path.join(root, 'scripts', 'imageherkomst.js'));
-  assert.equal(H.controleerHandtekening(zonder, doc.handtekening.waarde, pem(rollen.BUILD.publicKey, 'spki')), true);
-  assert.equal(H.controleerHandtekening(zonder, doc.handtekening.waarde, pem(rollen.PROMOTION.publicKey, 'spki')), false,
+  const anker = naam => hybride ? trust.anchors(root)[naam] : pem(rollen[naam].publicKey, 'spki');
+  assert.equal(H.controleerHandtekening(zonder, doc.handtekening.waarde, anker('BUILD')), true);
+  assert.equal(H.controleerHandtekening(zonder, doc.handtekening.waarde, anker('PROMOTION')), false,
     'een buildhandtekening klopt ook onder het promotieanker');
+  assert.equal(doc.handtekening.algoritme, hybride ? 'ed25519+ml-dsa-87' : 'ed25519');
+  if (hybride) {
+    // dezelfde bouwsleutel, maar alleen de klassieke helft: dat was gisteren genoeg
+    const bestand = path.join(root, '.release', 'herkomst.json'), goed = fs.readFileSync(bestand);
+    fs.writeFileSync(bestand, JSON.stringify({ ...zonder, handtekening: { ...doc.handtekening,
+      waarde: H.teken(zonder, rollen.BUILD.privateKey) } }, null, 2) + '\n');
+    const half = controle(image, DIGEST, 'sbom.json', 'herkomst.json');
+    assert.notEqual(half.status, 0, 'een klassieke handtekening ging door na het tweede anker');
+    assert.match(half.stderr, /alleen Ed25519; sinds zijn tweede anker vraagt BUILD beide handtekeningen/);
+    fs.writeFileSync(bestand, goed);
+  }
 
   // Een nieuw prerelease-dossier na de ondertekening hoort niet meer bij deze
   // kandidaat. De strenge controle herberekent alle bevroren uitvoeringsbytes.
@@ -224,6 +263,49 @@ test('generale repetitie: de verkeerde rol, geen sleutel of een ontbrekend anker
   const zonderAnker = probeer({ RTG_RELEASE_SIGN_KEY: pem(rollen.BUILD.privateKey, 'pkcs8') });
   assert.equal(zonderAnker.status, 1);
   assert.match(zonderAnker.stderr, /vertrouwensanker ontbreekt/);
+});
+
+test('generale repetitie met twee ankers: een ontbrekend, verwisseld of beschadigd tweede deel stopt de keten vóór de bouw', t => {
+  const { root, rollen } = opstelling(t, true);
+  const goed = geheimen(rollen, 'BUILD'), anker = path.join(root, trust.ROLES.BUILD.hybride.publicFile);
+  const probeer = (env, tekst) => {
+    const r = run(root, ['scripts/imageherkomst.js', '--sleutelcontrole'], env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, tekst);
+    assert.doesNotMatch(r.stdout + r.stderr, /PRIVATE KEY/);
+  };
+  // de secret van gisteren alleen is niet genoeg, en de nieuwe alleen ook niet
+  probeer({ RTG_RELEASE_SIGN_KEY: goed.RTG_RELEASE_SIGN_KEY }, /RTG_RELEASE_SIGN_KEY_PQ ontbreekt/);
+  probeer({ RTG_RELEASE_SIGN_KEY_PQ: goed.RTG_RELEASE_SIGN_KEY_PQ }, /RTG_RELEASE_SIGN_KEY ontbreekt/);
+  // de tweede helft van een andere rol
+  probeer({ ...goed, RTG_RELEASE_SIGN_KEY_PQ: rollen.EVIDENCE.pq.prive },
+    KAN_TEKENEN ? /RTG_RELEASE_SIGN_KEY_PQ hoort niet bij het vaste vertrouwensanker/ : WEIGERT);
+  // een beschadigd tweede anker is geen reden om terug te vallen op het eerste
+  fs.writeFileSync(anker, rollen.BUILD.pq.publiek.slice(0, 400));
+  probeer(goed, /ML-DSA-87-vertrouwensanker is ongeldig.*niet terug op alleen Ed25519/);
+  fs.writeFileSync(anker, tweedePaar().publiek);
+  probeer(goed, KAN_TEKENEN ? /RTG_RELEASE_SIGN_KEY_PQ hoort niet bij/ : WEIGERT);
+});
+
+test('een hybride herkomst van een andere uitvoering is als proces na te kijken, ook door een Node die niet kan tekenen', t => {
+  const { root } = opstelling(t);
+  fs.writeFileSync(path.join(root, trust.ROLES.BUILD.publicFile), VAST.ed25519);
+  fs.writeFileSync(path.join(root, trust.ROLES.BUILD.hybride.publicFile), VAST.mldsa87);
+  fs.mkdirSync(path.join(root, '.release'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.release', 'sbom.json'), VAST.sbom);
+  const document = JSON.parse(VAST.inhoud);
+  const controle = waarde => {
+    fs.writeFileSync(path.join(root, '.release', 'herkomst.json'),
+      JSON.stringify({ ...document, handtekening: { algoritme: VAST.profiel, waarde } }));
+    return run(root, ['scripts/imageherkomst.js', '--controle', '--herkomst=.release/herkomst.json',
+      '--sbom=.release/sbom.json', '--draait=' + document.image.digest]);
+  };
+  const r = controle(VAST.handtekening);
+  assert.equal(r.status, KAN_CONTROLEREN ? 0 : 1, r.stdout + r.stderr);
+  if (!KAN_CONTROLEREN) assert.match(r.stderr, /niet met ML-DSA-87 controleren; gebruik Node 24\.7/);
+  const [versie, ed, ml] = VAST.handtekening.split('.');
+  assert.equal(controle([versie, ed, ml.replace(/^./, c => c === 'A' ? 'B' : 'A')].join('.')).status, 1, 'de ML-DSA-helft wordt niet nagekeken');
+  assert.equal(controle([versie, ed.replace(/^./, c => c === 'A' ? 'B' : 'A'), ml].join('.')).status, 1, 'de Ed25519-helft wordt niet nagekeken');
 });
 
 /* De repetitie typt de stappen van de workflow na, en een naschrift loopt uit

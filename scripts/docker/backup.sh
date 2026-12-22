@@ -39,6 +39,7 @@ umask 077
 : "${RTG_BACKUP_CHUNK_MB:=32}"
 : "${RTG_BACKUP_VERIFY:=volledig}"
 : "${RTG_BACKUP_RETRY_INTERVAL:=900}"
+: "${RTG_BACKUP_RPO_SECONDS:=}"
 : "${RTG_BACKUP_STATUS_FILE:=/backups/rtg-backup.stand}"
 : "${RTG_BACKUP_KEUR:=0}"
 : "${RTG_BACKUP_MOTOR_DIR:=}"
@@ -62,6 +63,11 @@ geheel_getal RTG_BACKUP_RETRY_INTERVAL "$RTG_BACKUP_RETRY_INTERVAL"
 geheel_getal RTG_BACKUP_REGISTER_MIN "$RTG_BACKUP_REGISTER_MIN"
 [ "$RTG_BACKUP_INTERVAL" -ge 300 ] || { echo "[backup] interval moet minstens 300 seconden zijn" >&2; exit 78; }
 [ "$RTG_BACKUP_RETRY_INTERVAL" -ge 60 ] || { echo "[backup] RTG_BACKUP_RETRY_INTERVAL moet minstens 60 seconden zijn" >&2; exit 78; }
+# Het afgesproken maximale gegevensverlies (RPO). Wie sneller gegevens terug
+# belooft dan er sets gemaakt worden, heeft een belofte die nooit klopt.
+[ -n "$RTG_BACKUP_RPO_SECONDS" ] || RTG_BACKUP_RPO_SECONDS=$((RTG_BACKUP_INTERVAL + 3600))
+geheel_getal RTG_BACKUP_RPO_SECONDS "$RTG_BACKUP_RPO_SECONDS"
+[ "$RTG_BACKUP_RPO_SECONDS" -ge "$RTG_BACKUP_INTERVAL" ] || { echo "[backup] RTG_BACKUP_RPO_SECONDS ($RTG_BACKUP_RPO_SECONDS) is korter dan het interval ($RTG_BACKUP_INTERVAL): dat maximale gegevensverlies is met deze rondes niet te halen" >&2; exit 78; }
 [ "$RTG_BACKUP_CHUNK_MB" -ge 1 ] && [ "$RTG_BACKUP_CHUNK_MB" -le 1024 ] || { echo "[backup] RTG_BACKUP_CHUNK_MB moet tussen 1 en 1024 liggen" >&2; exit 78; }
 case "$RTG_BACKUP_VERIFY" in volledig|licht) ;; *) echo "[backup] RTG_BACKUP_VERIFY moet volledig of licht zijn" >&2; exit 78 ;; esac
 [ -r "$PGPASSWORD_FILE" ] || { echo "[backup] databasegeheim ontbreekt" >&2; exit 78; }
@@ -113,6 +119,7 @@ schrijf_stand() {
     printf 'laatste-uitslag=%s\n' "$1"
     printf 'laatste-geslaagd=%s\n' "$LAATSTE_GESLAAGD"
     printf 'interval=%s\n' "$RTG_BACKUP_INTERVAL"
+    printf 'grens=%s\n' "$RTG_BACKUP_RPO_SECONDS"
     printf 'sleutelset=%s\nsleutelset-stempel=%s\n' "${ss_sleutelset% *}" "${ss_sleutelset#* }"
     printf 'reden=%s\n' "$ss_tekst"
   } > "$RTG_BACKUP_STATUS_FILE.nieuw" 2>/dev/null &&
@@ -220,6 +227,10 @@ case "$RTG_BACKUP_ENVELOP" in
     ;;
 esac
 if [ "$RTG_BACKUP_KEUR" = 1 ]; then
+  for keur_map in /backups ${RTG_BACKUP_OFFSITE_DIR:+"$RTG_BACKUP_OFFSITE_DIR"}; do
+    envelop_beschrijfbaar "$keur_map" ||
+      envelop_stop 78 "$keur_map is voor deze container (uid $(id -u)) niet te beschrijven; elke back-up zou mislukken"
+  done
   if [ "$RTG_BACKUP_ENVELOP" = hybride ] && [ -n "$RTG_BACKUP_MOTOR_DIR" ]; then
     [ "$(envelop_geld_veld "$RTG_BACKUP_MOTOR_DIR/state.json" formaat)" = "$ENVELOP_GELD_FORMAAT" ] ||
       envelop_stop 78 "de geldstand van de motor ($RTG_BACKUP_MOTOR_DIR/state.json) is niet te lezen of heeft een onbekend formaat; elke back-up zou het grootboek missen"
@@ -368,6 +379,28 @@ som_bytes() {
 }
 
 toets_dump() { pg_restore --list "$1" >/dev/null 2>&1; }
+
+# De laatste dagback-up die de app heeft afgerond, in $app_bron. Leeg betekent
+# "nog geen gemaakt". Is het volume of de map niet te lezen, dan is dat iets heel
+# anders: elke set mist dan alles van de app. Zo ging het in de gewone
+# zelfhost-opstelling: root zonder rechten kwam niet in de map van de app, en de
+# ronde zei alleen dat er "nog geen" back-up was. `ls` en geen `test -r`: de
+# laatste zegt voor root altijd ja, ook als het lezen daarna mislukt. En eerst
+# het volume zelf, want achter een dichte map "bestaat" er ook niets.
+zoek_appdag() {
+  app_bron=''
+  [ -d /app-data ] || return 0
+  ls /app-data >/dev/null 2>&1 || return 1
+  [ -d /app-data/backups ] || return 0
+  # De app ruimt oude dagen op; verdwijnt er net een, dan struikelt find daar een
+  # keer over. Blijft het misgaan, dan is er een dag niet te lezen.
+  za_f="$(find /app-data/backups -mindepth 2 -maxdepth 2 -name .complete -type f 2>/dev/null)" || {
+    sleep 2
+    za_f="$(find /app-data/backups -mindepth 2 -maxdepth 2 -name .complete -type f 2>/dev/null)" || return 1
+  }
+  if [ -n "$za_f" ]; then app_bron="$(dirname "$(printf '%s\n' "$za_f" | sort | tail -n 1)")"; fi
+}
+ENVELOP_APPDAG_DICHT='de dagback-up van de app is niet te lezen (rechten op /app-data), de bestanden van de app zitten niet in deze set'
 
 # De automatische controle na elke ronde: van ELKE bewaarde set, hier en
 # off-site, de handtekeningen, het register en (bij "volledig") elke byte, en
@@ -529,12 +562,12 @@ ronde_hybride() {
 
   rh_app=0
   app_basis="/backups/app/${stempel}.tar.gz.pq"
-  app_dag="$(find /app-data/backups -mindepth 2 -maxdepth 2 -name .complete -type f 2>/dev/null | sort | tail -n 1 || true)"
-  if [ -n "$app_dag" ]; then
-    app_bron="$(dirname "$app_dag")"
+  rh_onvolledig=''
+  zoek_appdag || rh_onvolledig="$ENVELOP_APPDAG_DICHT"
+  if [ -n "$app_bron" ]; then
     verzegel_gekeurd "$app_basis" "het app-archief" bron_app lezer_app
     rh_app="$(cat "$ENVELOP_WERK/delen")"
-  else
+  elif [ -z "$rh_onvolledig" ]; then
     echo "[backup] waarschuwing: nog geen atomisch afgeronde app-back-up gevonden" >&2
   fi
 
@@ -542,12 +575,12 @@ ronde_hybride() {
   # is dan de database werkt de app zelf bij: de motor is leidend en een
   # herhaalde boeking telt niet dubbel. Een ouder grootboek zou betalingen kwijt
   # zijn die in de database wel staan.
-  rh_geld=0; rh_genesis='-'; rh_gsleutel='-'; rh_onvolledig=''
+  rh_geld=0; rh_genesis='-'; rh_gsleutel='-'
   geld_basis="/backups/geld/${stempel}.json.pq"
   if [ -z "$RTG_BACKUP_MOTOR_DIR" ]; then
     envelop_waarschuw "RTG_BACKUP_MOTOR_DIR is niet gezet; de geldstand van de motor zit NIET in deze set"
-  elif [ ! -r "$RTG_BACKUP_MOTOR_DIR/state.json" ]; then
-    rh_onvolledig="de geldstand van de motor ontbreekt of is niet te lezen"
+  elif ! head -c 1 "$RTG_BACKUP_MOTOR_DIR/state.json" >/dev/null 2>&1; then
+    rh_onvolledig="${rh_onvolledig:+$rh_onvolledig, }de geldstand van de motor ontbreekt of is niet te lezen"
   else
     verzegel_gekeurd "$geld_basis" "de geldstand" bron_geld lezer_geld
     if [ "$(envelop_geld_veld "$ENVELOP_WERK/geld.staart" formaat)" = "$ENVELOP_GELD_FORMAAT" ]; then
@@ -556,7 +589,8 @@ ronde_hybride() {
     fi
     if [ "${rh_genesis:--}" != '-' ] && [ "${rh_gsleutel:--}" != '-' ]; then rh_geld="$(cat "$ENVELOP_WERK/delen")"
     else
-      rh_genesis='-'; rh_gsleutel='-'; rh_onvolledig="de geldstand van de motor heeft een formaat dat deze back-up niet kent"
+      rh_genesis='-'; rh_gsleutel='-'
+      rh_onvolledig="${rh_onvolledig:+$rh_onvolledig, }de geldstand van de motor heeft een formaat dat deze back-up niet kent"
       rm -f "/backups/geld/.${stempel}.json.pq."*
     fi
     if [ -e "$RTG_BACKUP_MOTOR_DIR/kluis.json" ]; then
@@ -566,7 +600,7 @@ ronde_hybride() {
 
   # Van de sleutelbestanden van de app gaan alleen controlegetallen mee.
   envelop_sleutelbestanden /app-data > "$ENVELOP_WERK/sleutels.nu" ||
-    rh_onvolledig="${rh_onvolledig:+$rh_onvolledig; }$ENVELOP_REDEN"
+    rh_onvolledig="${rh_onvolledig:+$rh_onvolledig, }$ENVELOP_REDEN"
 
   # De set draagt een momentopname van de sleutelmap mee, zodat hij ook over
   # jaren nog te controleren en te openen is.
@@ -667,7 +701,7 @@ maak_sleutelset() {
   for ms_f in /backups /app-data ${RTG_BACKUP_OFFSITE_DIR:+"$RTG_BACKUP_OFFSITE_DIR"}; do
     case "$ms_doel/" in "$ms_f"/*) envelop_stop 78 "$ms_doel ligt onder $ms_f; een sleutelset hoort nooit bij de back-ups of de gegevens" ;; esac
   done
-  [ -d "$ms_doel" ] && [ -w "$ms_doel" ] || envelop_stop 78 "RTG_BACKUP_SLEUTELSET ($ms_doel) is geen beschrijfbare map"
+  envelop_beschrijfbaar "$ms_doel" || envelop_stop 78 "RTG_BACKUP_SLEUTELSET ($ms_doel) is geen beschrijfbare map"
   [ -z "$(ls -A "$ms_doel")" ] || envelop_stop 73 "$ms_doel is niet leeg; geef elke sleutelset een eigen, lege map"
 
   ms_werk="$ENVELOP_WERK/set"
@@ -762,9 +796,9 @@ ronde_klassiek() {
     mv "$pg_tmp" "$pg_doel"
   fi
 
-  app_dag="$(find /app-data/backups -mindepth 2 -maxdepth 2 -name .complete -type f 2>/dev/null | sort | tail -n 1 || true)"
-  if [ -n "$app_dag" ]; then
-    app_bron="$(dirname "$app_dag")"
+  rk_tekst="set gemaakt met envelop $RTG_BACKUP_ENVELOP"; rk_rc=0
+  zoek_appdag || { rk_tekst="set gemaakt, maar niet volledig: $ENVELOP_APPDAG_DICHT"; rk_rc=65; }
+  if [ -n "$app_bron" ]; then
     app_tmp="/backups/app/.${stempel}.tar.gz.tmp"
     app_doel="/backups/app/${stempel}.tar.gz"
     rm -f "$app_tmp"
@@ -778,7 +812,7 @@ ronde_klassiek() {
     fi
     (cd /backups && sha256sum "postgres/$(basename "$pg_doel")" "app/$(basename "$app_doel")") > "/backups/${stempel}.sha256"
   else
-    echo "[backup] waarschuwing: nog geen atomisch afgeronde app-back-up gevonden" >&2
+    if [ "$rk_rc" -eq 0 ]; then echo "[backup] waarschuwing: nog geen atomisch afgeronde app-back-up gevonden" >&2; fi
     (cd /backups && sha256sum "postgres/$(basename "$pg_doel")") > "/backups/${stempel}.sha256"
   fi
 
@@ -786,8 +820,10 @@ ronde_klassiek() {
   opschonen
   label=""
   if [ "$RTG_BACKUP_ENVELOP" = klassiek ]; then label=" (AES-256-GCM versleuteld)"; fi
-  printf '%s\n' "set gemaakt met envelop $RTG_BACKUP_ENVELOP" > "$ENVELOP_WERK/reden"
-  echo "[backup] compleet: $stempel$label"
+  printf '%s\n' "$rk_tekst" > "$ENVELOP_WERK/reden"
+  if [ "$rk_rc" -eq 0 ]; then echo "[backup] compleet: $stempel$label"
+  else echo "[backup] $stempel$label: $rk_tekst" >&2; fi
+  return "$rk_rc"
 }
 
 if [ -n "$RTG_BACKUP_SLEUTELSET" ]; then

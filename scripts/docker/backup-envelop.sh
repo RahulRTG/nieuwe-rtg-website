@@ -142,6 +142,15 @@ envelop_werkmap() {
   ENVELOP_WERK="$(mktemp -d "$ew_basis/rtg-envelop.XXXXXX")" || envelop_stop 73 "kan geen werkmap maken in $ew_basis"
 }
 
+# Is MAP hier te beschrijven? busybox "test -w" kijkt alleen naar de rechtenbits
+# en noemt een alleen-lezen koppeling dus beschrijfbaar. Een proefbestand is geen
+# antwoord: op een write-once plek blijft dat voor altijd staan.
+envelop_beschrijfbaar() {
+  [ -d "$1" ] && [ -w "$1" ] || return 1
+  [ -r /proc/mounts ] || return 0
+  awk -v d="$1" '$2 == d { o = $4 } END { exit (o ~ /^ro(,|$)/) ? 1 : 0 }' /proc/mounts
+}
+
 # Vrije ruimte in de werkmap, in MiB.
 envelop_werk_vrij_mb() { df -k "$ENVELOP_WERK" 2>/dev/null | awk 'NR == 2 { print int($4 / 1024) }'; }
 
@@ -1018,7 +1027,9 @@ envelop_zelftest() {
     envelop_stop 70 "zelftest: de envelop gaat open zonder de juiste post-quantumsleutel"
   fi
   [ ! -s "$ez/terug-k" ] && [ ! -s "$ez/terug-p" ] || envelop_stop 70 "zelftest: een mislukte opening laat klaartekst achter"
-  printf 'X' | dd of="$ez/uit.0002" bs=1 seek=4096 conv=notrunc 2>/dev/null
+  # Zestien bytes en niet een: een vaste letter over een willekeurige byte is in
+  # 1 op de 256 gevallen geen wijziging, en dan weigert een goede server zichzelf.
+  head -c 16 /dev/zero | dd of="$ez/uit.0002" bs=1 seek=4096 conv=notrunc 2>/dev/null
   if envelop_open_delen "$ez/uit" 3 "$ez/rsa.pem" "$ez/kem.pem" "$ez/terug2"; then
     envelop_stop 70 "zelftest: een gewijzigd deel wordt geopend"
   fi

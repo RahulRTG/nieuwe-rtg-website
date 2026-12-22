@@ -32,9 +32,13 @@ COPY scripts/docker/backup-sleutel.sh /usr/local/bin/rtg-backup-sleutel
 # image kreeg. Levert Alpine ooit een andere reeks dan de gevalideerde, of kan
 # die ML-KEM of ML-DSA niet, dan mislukt de BOUW en niet de back-up van morgen.
 # /stand is het kleine volume waarop de sidecar zijn stand aan de app laat zien.
+# /app-data en /motor-data zijn hier van uid 1000, zodat Docker dat overneemt op
+# een vers volume: op een lege server is het herstel de eerste die ze ziet, en
+# het draait niet als root.
 RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel /usr/local/bin/rtg-backup-envelop \
       /usr/local/bin/rtg-backup-controle /usr/local/bin/rtg-backup-sleutel \
  && mkdir -m 1777 /stand \
+ && install -d -m 0700 -o 1000 -g 1000 /app-data /motor-data \
  && /bin/sh /usr/local/bin/rtg-backup-controle zelftest
 
 # RTG / RTFoundation productie-image.

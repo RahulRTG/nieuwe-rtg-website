@@ -165,17 +165,16 @@ case "$sub" in
     envelop_stuk_vorm "$f" "$ENVELOP_STAND_KOP" 32 || { echo "[controle] de stand heeft een onbekende vorm"; exit 1; }
     uitslag="$(envelop_veld "$f" laatste-uitslag)" || uitslag='onbekend'
     laatste="$(envelop_veld "$f" laatste-geslaagd)" || laatste='-'
-    interval="$(envelop_veld "$f" interval)" || interval=86400
-    case "$interval" in ''|*[!0-9]*) interval=86400 ;; esac
     if [ "$uitslag" != geslaagd ]; then
       echo "[controle] laatste ronde: $uitslag -- $(envelop_veld "$f" reden || true)"
       exit 1
     fi
     envelop_is_stempel "$laatste" || { echo "[controle] er is nog geen geslaagde set"; exit 1; }
-    # De grens is het afgesproken maximale gegevensverlies (RPO): het interval
-    # plus een uur speling, tenzij RTG_BACKUP_RPO_SECONDS iets anders zegt.
-    rpo="${RTG_BACKUP_RPO_SECONDS:-$((interval + 3600))}"
-    case "$rpo" in ''|*[!0-9]*) rpo=$((interval + 3600)) ;; esac
+    # De grens is het afgesproken maximale gegevensverlies (RPO). De sidecar
+    # schrijft hem in zijn stand, zodat de healthcheck en de app hetzelfde
+    # oordeel vellen; RTG_BACKUP_RPO_SECONDS is er om een andere vraag te stellen.
+    rpo="${RTG_BACKUP_RPO_SECONDS:-$(envelop_veld "$f" grens || true)}"
+    case "$rpo" in ''|*[!0-9]*) echo "[controle] de stand noemt geen afgesproken grens"; exit 1 ;; esac
     toen="$(envelop_stempel_seconden "$laatste")" || toen=0
     leeftijd=$(($(date -u +%s) - toen))
     if [ "$leeftijd" -gt "$rpo" ]; then

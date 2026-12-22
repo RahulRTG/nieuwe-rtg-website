@@ -101,6 +101,8 @@ async function stempelVan(p) {
  * rootbestandssysteem, geen capabilities, werkgeheugen als enige schrijfplek. */
 const HARD = ['--rm', '--user', '1000:1000', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges:true',
   '--tmpfs', '/tmp:rw,noexec,nosuid,size=128m'];
+// De sidecar van de basis-compose draait als root zonder rechten, en niet als de gebruiker van de app.
+const HARD_BASIS = HARD.filter(a => !['--user', '1000:1000'].includes(a));
 const WORTEL = { RTG_WORTEL_WACHTZIN_FILE: '/ceremonie/wortel.wz' };
 const HUIDIG = { RTG_BACKUP_KEYS_DIR: '/run/rtg-sleutelmap' };
 const KLASSIEKE_SLEUTEL = { RTG_BACKUP_PRIVATE_KEY_FILE: '/offline/private.pem' };
@@ -140,13 +142,13 @@ function baan(id) {
   async function sql(query, db = 'rtg') {
     return (await geslaagd(dockerNaast(['exec', '-i', pg, 'psql', '-X', '-U', 'rtg', '-d', db, '-At', '-v', 'ON_ERROR_STOP=1'], query))).stdout.trim();
   }
-  const gehard = (prog, argv = [], { env = {}, mounts = [], net = 'none' } = {}) =>
-    dockerNaast(['run', ...HARD, '--network', net, '--entrypoint', 'sh', ...mounts.flatMap(m => mount(...m)),
+  const gehard = (prog, argv = [], { env = {}, mounts = [], net = 'none', hard = HARD } = {}) =>
+    dockerNaast(['run', ...hard, '--network', net, '--entrypoint', 'sh', ...mounts.flatMap(m => mount(...m)),
       ...Object.entries(env).flatMap(([k, v]) => ['-e', k + '=' + v]), runtimeImage, '/usr/local/bin/' + prog, ...argv]);
   const sleutel = (argv, env = {}, mounts = [['ceremonie', '/ceremonie'], ['houders', '/houders', true]]) => gehard('rtg-backup-sleutel', argv, { env, mounts });
   const proefPakket = groep => sleutel(['proef-pakket', '/run/rtg-sleutelmap', '/houders/groep/' + groep], {},
     [['sleutelmap', '/run/rtg-sleutelmap', true], ['houders', '/houders', true]]);
-  const backup = (env = {}, { extra = [], opslag = 'backup', offsite = 'offsite', app = 'app', motor = 'motor' } = {}) => gehard('rtg-backup', [], { net: netwerk,
+  const backup = (env = {}, { extra = [], opslag = 'backup', offsite = 'offsite', app = 'app', motor = 'motor', hard } = {}) => gehard('rtg-backup', [], { net: netwerk, hard,
     env: { ...PGENV, RTG_BACKUP_ONCE: '1', RTG_BACKUP_OFFSITE_DIR: '/offsite',
       RTG_BACKUP_PUBLIC_CERT_FILE: '/run/secrets/backup_public_cert.pem', RTG_BACKUP_KEYS_DIR: '/run/rtg-sleutelmap',
       RTG_BACKUP_SIGN_DIR: '/run/rtg-teken', RTG_BACKUP_ROOT_IDS: ids, RTG_BACKUP_CHUNK_MB: '1',
@@ -245,6 +247,8 @@ done
   ]);
   stap('sleutelceremonie: 3 houders met eigen sleutel en wachtzin, envelop verzegeld naar 2 van 3, wortel apart; 1 houder opent niets');
 }
+/* Zestien bytes: een vaste letter over een willekeurige byte wijzigt in 1 op de 256 gevallen niets. */
+const vermink = (bestand, plek = 5000) => `head -c 16 /dev/zero | dd of=${bestand} bs=1 seek=${plek} conv=notrunc 2>/dev/null`;
 const andereKaart = () => ({ RTG_BACKUP_ROOT_IDS: ids.split(':').reverse().join(':') });
 
 /* ---- 2. Hybride back-up -------------------------------------------------- */
@@ -333,7 +337,7 @@ mkdir -p /app-data/tls /app-data/theater; printf '%s' certificaat > /app-data/tl
     ['app-ring', 'sed -i 1d vault.ring', '/app-data'], ['motor-ander', geldstand(ANDER_GENESIS, 4096) + ' > state.json', '/motor-data']]);
   const geldAnder = () => shell('sha256sum /m/state.json; ls -A /m | wc -l', '1000:1000', mount('motor-ander', '/m', true));
   const anderVoor = await geldAnder();
-  await shell('mkdir /sleutelset/ander; cp -R /sleutelset/een /sleutelset/vals; printf X | dd of=/sleutelset/vals/sleutelset.pq.0001 bs=1 seek=500 conv=notrunc 2>/dev/null');
+  await shell('mkdir /sleutelset/ander; cp -R /sleutelset/een /sleutelset/vals; ' + vermink('/sleutelset/vals/sleutelset.pq.0001', 500));
   await geslaagd(maakSleutelset('/sleutelset/ander', {}, { app: 'app-ander' }));
   const SET = { RTG_RESTORE_SLEUTELSET_DIR: '/sleutelset/een' };
   const vreemd = '/houders/anna/';
@@ -355,15 +359,15 @@ mkdir -p /app-data/tls /app-data/theater; printf '%s' certificaat > /app-data/tl
     ['post-quantumhandtekening vervangen (de klassieke klopt nog)', `head -c 4627 /dev/urandom > ${s1}.manifest.sig.mldsa87`, 'ac', {}, 65, /beide kloppen/],
     ['klassieke handtekening vervangen (de post-quantum klopt nog)', `head -c 64 /dev/urandom > ${s1}.manifest.sig.ed25519`, 'ac', {}, 65, /beide kloppen/],
     ['post-quantumhandtekening weggehaald', `rm ${s1}.manifest.sig.mldsa87`, 'ac', {}, 65, /beide kloppen/],
-    ['een deel gewijzigd', `printf X | dd of=postgres/${s1}.dump.pq.0002 bs=1 seek=5000 conv=notrunc 2>/dev/null`, 'ac', {}, 65, /wijkt af/],
+    ['een deel gewijzigd', vermink(`postgres/${s1}.dump.pq.0002`), 'ac', {}, 65, /wijkt af/],
     ['een deel weggehaald', `rm postgres/${s1}.dump.pq.0002`, 'ac', {}, 65, /ontbreekt/],
     ['de sleutelkapsel vervangen', `head -c 1568 /dev/urandom > postgres/${s1}.dump.pq.kem`, 'ac', {}, 65, /wijkt af/],
-    ['een deel gewijzigd en de controlesomlijst opnieuw berekend', `printf X | dd of=postgres/${s1}.dump.pq.0001 bs=1 seek=5000 conv=notrunc 2>/dev/null
+    ['een deel gewijzigd en de controlesomlijst opnieuw berekend', vermink(`postgres/${s1}.dump.pq.0001`) + `
 sha256sum $(sed 's/^[0-9a-f]*  //' ${s1}.sha256) > nieuw; mv nieuw ${s1}.sha256`, 'ac', {}, 65, /niet de lijst die ondertekend is/],
     ['de set vervangen door een klassieke set met dezelfde stempel',
       `rm ${s1}.manifest* postgres/${s1}.dump.pq.* app/${s1}.tar.gz.pq.*; true > postgres/${s1}.dump.cms`, 'ac', {}, 78, /niet stilzwijgend teruggezet/],
     ['de momentopname van de sleutelmap vervangen', `head -c 4096 /dev/urandom > sleutels/${s1}.sleutels.tar`, 'ac', {}, 65, /momentopname/],
-    ['de geldstand gewijzigd', `printf X | dd of=geld/${s1}.json.pq.0001 bs=1 seek=5000 conv=notrunc 2>/dev/null`, 'ac', {}, 65, /wijkt af/],
+    ['de geldstand gewijzigd', vermink(`geld/${s1}.json.pq.0001`), 'ac', {}, 65, /wijkt af/],
     ['de geldstand weggehaald', `rm geld/${s1}.json.pq.*`, 'ac', {}, 65, /ontbreekt/],
     ['een ander grootboek op het motorvolume', null, 'ac', {}, 78, /ANDER grootboek/, { motor: 'motor-ander' }],
     ['geen plek voor het grootboek', null, 'ac', { RTG_BACKUP_MOTOR_DIR: '' }, 78, /wijst geen map aan/],
@@ -428,14 +432,14 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
   // De server is weg: alleen de back-up, de sleutelset, de vertrouwenskaart en twee sleutelhouders zijn er nog.
   const leeg = { app: 'app-leeg', motor: 'motor-leeg' };
   const elders = (script, user) => shell(script, user, [...mount('app-leeg', '/a'), ...mount('motor-leeg', '/m')]);
-  await elders('chown 1000:1000 /a /m', '0:0');
   await sql('DROP DATABASE rtg WITH (FORCE);', 'postgres');
   const nieuw = await geslaagd(herstel(s1, 'ac', SET, leeg), /geld=geplaatst sleutelbestanden=geplaatst sleutelhouders=anna,carla/);
   assert.match(nieuw.stdout, new RegExp('grootboek is teruggezet: genesis ' + GENESIS + ', verzegeld met sleutel ' + MOTORSLEUTEL));
   assert.equal(await sql('SELECT id,bedrag,tekst FROM bewijs;'), '1|42.15|originele rij');
   assert.equal(await elders(SLEUTELBESTANDEN.replace('/app-data', '/a')), sleutelsVoor);
   assert.equal((await elders('sha256sum /m/state.json')).slice(0, 64), geldVoor.slice(0, 64));
-  // Precies deze bestanden, en geen enkel leesbaar voor een ander dan de app.
+  // Precies deze bestanden, en geen enkel leesbaar voor een ander dan de app. De volumes waren
+  // nieuw en niemand heeft de rechten klaargezet: dat hoort het image zelf goed te doen.
   assert.equal(await elders(inhoudVan('/a') + '; ' + inhoudVan('/m') + '; find /a /m -type f ! -perm 600'),
     '.complete db.json secret.key vault.key vault.ring state.json');
   // Een sleutelring die een sleutel kwijt is, komt uit de sleutelset; de huidige gaat opzij en wordt niet gewist.
@@ -549,7 +553,7 @@ async function sleutelbaan({ mount, shell, kopieen, sleutel, proefPakket, backup
 }
 
 /* ---- Baan 3: geen stille terugval; veilig stoppen, vastleggen en melden -- */
-async function afwijkingenbaan({ shell, kopieen, sql, backup, controle, herstel }, s1) {
+async function afwijkingenbaan({ mount, shell, kopieen, sql, backup, controle, herstel }, s1) {
   const aantalSets = () => shell('ls /backups/*.sha256 | wc -l');
   const voor = await aantalSets();
   await geweigerd(backup({ PATH: '/nep:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' }, { extra: [['nep', '/nep', true]] }), 69, /niet gevalideerd/);
@@ -575,8 +579,22 @@ async function afwijkingenbaan({ shell, kopieen, sql, backup, controle, herstel 
   assert.equal(await sql('SELECT tekst FROM bewijs WHERE id=1;'), 'originele rij');
   stap('geen stille terugval: niet-gevalideerde OpenSSL en ontbrekende sleutelmap stoppen de back-up, een klassieke set gaat alleen op uitdrukkelijk verzoek terug');
 
+  // De zelfhost-opstelling van docker-compose.yml: root zonder rechten, en een dagback-up die alleen
+  // de app mag lezen. Zonder het recht om te lezen mist de set de app, en dat mag niet groen heten.
+  const DICHT = { volume: 'chmod 700 .', map: 'chmod 755 .; chmod 700 backups', dag: 'chmod 755 . backups; chmod 700 backups/20261209; chmod 600 backups/20261209/*' };
+  await kopieen(Object.entries(DICHT).map(([laag, script]) => ['app-' + laag, script, '/app-data']));
+  const basis = (laag, hard = []) => backup({ RTG_BACKUP_ENVELOP: 'geen', RTG_BACKUP_OFFSITE_DIR: '', RTG_BACKUP_MOTOR_DIR: '' },
+    { app: 'app-' + laag, opslag: 'basis', hard: [...HARD_BASIS, ...hard] });
+  const inBasis = script => shell('cd /b\n' + script, '0:0', mount('basis', '/b', true));
+  for (const laag of Object.keys(DICHT)) await geweigerd(basis(laag), 65, /niet volledig: de dagback-up van de app is niet te lezen \(rechten/);
+  assert.equal(await inBasis("ls app; sed -n 's/^laatste-uitslag=//p' rtg-backup.stand"), 'afwijking');
+  const sb = await stempelVan(basis('dag', ['--cap-add=DAC_READ_SEARCH']));
+  assert.equal(await inBasis('tar -xzOf app/' + sb + '.tar.gz ./db.json; ls app | wc -l'), '{"bewijs":"origineel"}\n1');
+  stap('zelfhost-opstelling zonder leesrecht: de set mist de app en de ronde is rood; met alleen leesrecht (DAC_READ_SEARCH) zit de app erin');
+
   // Zonder leesbaar grootboek komt er wel een set, maar geen groene ronde.
   await geweigerd(backup({ RTG_BACKUP_KEUR: '1', RTG_BACKUP_MOTOR_DIR: '/offsite' }), 78, /elke back-up zou het grootboek missen/);
+  await geweigerd(backup({ RTG_BACKUP_KEUR: '1', RTG_BACKUP_OFFSITE_DIR: '/app-data' }), 78, /\/app-data is .* niet te beschrijven/);
   const zonderGeld = await geweigerd(backup({ RTG_BACKUP_MOTOR_DIR: '/offsite' }), 65, /niet volledig: de geldstand van de motor ontbreekt/);
   await geweigerd(controle(['stand']), 1, /afwijking/);
   assert.match(zonderGeld.stdout + zonderGeld.stderr, /set \d{8}T\d{6}Z is gemaakt, maar/);
@@ -592,7 +610,7 @@ async function afwijkingenbaan({ shell, kopieen, sql, backup, controle, herstel 
   await Promise.all([geslaagd(controle(['stand'])), geweigerd(controle(['stand'], { RTG_BACKUP_RPO_SECONDS: '1' }), 1, /afgesproken is hoogstens 1/)]);
   // Een beschadigde off-site kopie wordt bij de eerstvolgende ronde gevonden.
   const offsiteDeel = `/offsite/${s1}/postgres/${s1}.dump.pq.0001`;
-  await shell(`chmod u+w ${offsiteDeel}; printf X | dd of=${offsiteDeel} bs=1 seek=5000 conv=notrunc 2>/dev/null; chmod 400 ${offsiteDeel}`);
+  await shell(`chmod u+w ${offsiteDeel}; ${vermink(offsiteDeel)}; chmod 400 ${offsiteDeel}`);
   await geweigerd(backup(), 65, new RegExp('AFGEKEURD off-site set ' + s1));
   await geweigerd(controle(['stand']), 1, /afwijking/);
   await shell(`chmod u+w ${offsiteDeel}; cat /backups/postgres/${s1}.dump.pq.0001 > ${offsiteDeel}; chmod 400 ${offsiteDeel}`);
@@ -633,7 +651,7 @@ async function afwijkingenbaan({ shell, kopieen, sql, backup, controle, herstel 
     const uitkomst = await Promise.allSettled([herstelbaan(een, s1), sleutelbaan(twee, s1), afwijkingenbaan(drie, s1)]);
     const fouten = uitkomst.filter(r => r.status === 'rejected').map(r => r.reason);
     if (fouten.length) throw new Error(fouten.map(e => e.message).join('\n---\n'));
-    assert.equal(stappen, 13, 'elke bewijsstap is gezet');
+    assert.equal(stappen, 14, 'elke bewijsstap is gezet');
     console.log('GESLAAGD: echte hybride versleutelde database/app-back-up en off-site kopie teruggezet door twee sleutelhouders; rij, bedrag, sequence en appdata geverifieerd.');
     console.log('GESLAAGD: herstel op een lege server met alleen de back-up, de sleutelset, de vertrouwenskaart en twee sleutelhouders; sleutelbestanden en grootboek zijn byte voor byte terug.');
     console.log('GESLAAGD: verkeerde bevestiging, ontbrekende of te weinig sleutels, vervalste handtekeningen, gewijzigde delen en een stille terugval naar klassiek laten bestaande gegevens intact.');

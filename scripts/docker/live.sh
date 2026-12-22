@@ -88,6 +88,139 @@ geldige_rollbackset() {
     [ "$(docker run --rm --entrypoint sha256sum "$1" /app/release-bewijs.json 2>/dev/null | awk '{print $1}')" = "$3" ]
 }
 
+# PostgreSQL 16 -> 19 (PRODUCTION.md, "Van PostgreSQL 16 naar 19"). De
+# overgangswacht leest alleen; zijn exitcode is het antwoord.
+pg_vraag() {
+  wacht_status=0
+  wacht_uit="$(compose run --rm --no-deps pg-overgang 2>&1)" || wacht_status=$?
+}
+
+# De vraag vooraf, voor elke opdracht die een dienst stopt of `up` geeft. Compose
+# vervangt daarbij de databasecontainer, en de wacht weigert de nieuwe pas als de
+# oude al weg is. Alleen pg-migratie mag verder bij 78: dat is zijn werk.
+pg_poort() {
+  pg_vraag
+  case "$wacht_status" in
+    0) ;;
+    78)
+      if [ "$opdracht" = "pg-migratie" ]; then return 0; fi
+      echo "[live] deze installatie heeft nog PostgreSQL 16-gegevens die niet zijn overgezet; er is niets stilgelegd of gewisseld" >&2
+      echo "[live] maak eerst een back-up (npm run live:backup) en rol dan uit met: npm run live:pg-migratie" >&2
+      echo "[live] de stappen en de terugweg staan in PRODUCTION.md, 'Van PostgreSQL 16 naar 19'" >&2
+      exit 78 ;;
+    79)
+      echo "[live] de overgang naar PostgreSQL 19 is afgerond, maar PostgreSQL 16 heeft daarna nog gedraaid; er is niets stilgelegd of gewisseld" >&2
+      echo "[live] welke van de twee de laatste gegevens heeft, is niet vast te stellen. Kies zelf welke stand blijft: PRODUCTION.md, 'Van PostgreSQL 16 naar 19', onder 'Terug naar 16'" >&2
+      exit 79 ;;
+    *)
+      printf '%s\n' "$wacht_uit" >&2
+      echo "[live] de overgangswacht van PostgreSQL kon niet draaien (code $wacht_status); er is niets stilgelegd of gewisseld" >&2
+      exit 70 ;;
+  esac
+}
+
+# De container van een dienst. `compose ps -q` noemt alleen wat draait, terwijl
+# na een onderbroken overgang of een herstart van de host alles stilstaat en
+# juist de gestopte container de terugweg is. Wat nooit gestart is (Created, een
+# rest van een afgebroken wissel) telt niet mee, een eenmalige `run` ook niet.
+dienst_container() {
+  gevonden="$(compose ps -q "$1" 2>/dev/null || true)"
+  if [ -n "$gevonden" ]; then printf '%s\n' "$gevonden"; return 0; fi
+  for gevonden in $(compose ps -aq "$1" 2>/dev/null || true); do
+    if [ "$(docker inspect --format='{{.State.Status}} {{index .Config.Labels "com.docker.compose.oneoff"}}' "$gevonden" 2>/dev/null)" = "exited False" ]; then
+      printf '%s\n' "$gevonden"
+    fi
+  done
+}
+
+# Het einde van een overzetting die niet goed afliep: mislukt, geweigerd of
+# onderbroken. $1 is de eindcode, $2 de reden. Keert niet terug.
+#
+# Niet de exitcode maar de wacht zegt of er is overgezet: een fout of een Ctrl-C
+# kan vlak NA de markering vallen. Alleen bij 78 gaat 16 weer aan. Staat de
+# markering er, dan zou alles wat daarna op 16 wordt geschreven zoekraken. Het
+# script gaat dan ook niet zelf door met de uitrol: er ging iets mis of een mens
+# wilde stoppen, en live:deploy doet precies de rest, met alle controles vooraf.
+overgang_af() {
+  # Een tweede Ctrl-C of een terminal die er niet meer is, mag dit niet
+  # halverwege afbreken: ook een mislukte echo niet. docker vangt zijn seinen zelf
+  # op en stopt er dus wel van; hier krijgt hij geen terminal, ook niet als invoer.
+  trap '' INT HUP TERM PIPE
+  set +e
+  exec </dev/null
+  if command -v setsid >/dev/null 2>&1; then docker() { setsid -w docker "$@"; }; fi
+  # Weigerde de oude server zelf te starten, dan staat de reden alleen in zijn
+  # eigen log, en dat gaat hieronder met de container weg.
+  compose --profile pg-migratie logs --no-color --no-log-prefix postgres16 2>/dev/null | grep '^\[postgres16\]' >&2
+  # `compose rm` slaat een `compose run` over. Is alleen de client weggevallen,
+  # dan loopt het overzetten nog door en zou het straks alsnog markeren.
+  compose --profile pg-migratie rm --stop --force postgres16 >/dev/null 2>&1
+  hulp="$(compose --profile pg-migratie ps -aq pg-migratie 2>/dev/null)"
+  # shellcheck disable=SC2086 -- container-ID's, bewust gesplitst.
+  if [ -n "$hulp" ]; then docker rm --force $hulp >/dev/null 2>&1; fi
+  if ! hulp="$(compose --profile pg-migratie ps -aq --status running postgres16 pg-migratie 2>/dev/null)" || [ -n "$hulp" ]; then
+    overgang_ligt_stil "$1" "$2" "de hulpdiensten postgres16 en pg-migratie zijn niet gestopt"
+  fi
+  pg_vraag
+  case "$wacht_status" in
+    78) ;;
+    0)
+      echo "[live] de overgang eindigde niet zoals het hoort ($2), maar de database IS overgezet, vergeleken en gemarkeerd. PostgreSQL 16 gaat daarom niet meer aan" >&2
+      echo "[live] de site ligt stil. Breng hem op PostgreSQL 19 op met: npm run live:deploy" >&2
+      exit "$1" ;;
+    *)
+      printf '%s\n' "$wacht_uit" >&2
+      overgang_ligt_stil "$1" "$2" "of de database is overgezet, is niet vast te stellen (wacht: code $wacht_status)" ;;
+  esac
+  echo "[live] de database is NIET overgezet ($2); de gegevens van PostgreSQL 16 zijn niet gewijzigd" >&2
+  # Twee servers op een gegevensmap beschadigen haar, en in containers zien ze
+  # elkaar niet (scripts/docker/pg16-start.sh). Kijk dus eerst wie erop draait.
+  # Een container zonder dit volume is niet de oude database.
+  oud_volume="$(docker inspect --format='{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' "$oude_db" 2>/dev/null)"
+  [ -n "$oud_volume" ] || overgang_ligt_stil "$1" "$2" "er is geen container van PostgreSQL 16 gevonden om weer aan te zetten"
+  bezet="$(docker ps -q --no-trunc --filter "volume=$oud_volume")" || overgang_ligt_stil "$1" "$2" "wie er op het oude volume draait, is niet vast te stellen"
+  for cid in $bezet; do
+    [ "$cid" = "$oude_db" ] || overgang_ligt_stil "$1" "$2" "er draait nog een andere container op het oude volume ($cid)"
+  done
+  # Precies de containers van daarvoor, zoals ze waren. Een onderbroken stop kan
+  # nog lopen; zonder deze herhaling valt een net aangezette container alsnog uit.
+  compose stop app motor sentinel backup postgres >/dev/null 2>&1
+  docker start "$oude_db" >/dev/null || overgang_ligt_stil "$1" "$2" "de oude database start niet"
+  teller=0
+  while [ "$teller" -lt 30 ] && [ "$(docker inspect --format='{{.State.Health.Status}}' "$oude_db" 2>/dev/null)" != "healthy" ]; do
+    teller=$((teller + 1)); sleep 2
+  done
+  terug_status=0
+  # shellcheck disable=SC2086 -- container-ID's, bewust gesplitst.
+  if [ -n "$oude_rest" ]; then docker start $oude_rest >/dev/null || terug_status=$?; fi
+  if [ -n "$vorig" ] && [ "$terug_status" -eq 0 ] && wacht_ready && probe_lokaal; then
+    echo "[live] de vorige release draait weer op PostgreSQL 16; er is niets gewisseld" >&2
+    exit "$1"
+  fi
+  overgang_ligt_stil "$1" "$2" "PostgreSQL 16 staat weer aan, maar de site werd niet klaar"
+}
+overgang_ligt_stil() {
+  echo "[live] de overgang is afgebroken ($2) en de vorige release kwam niet vanzelf terug: $3" >&2
+  echo "[live] incidentingreep vereist: PRODUCTION.md, 'Van PostgreSQL 16 naar 19', onder 'Na een onderbreking'" >&2
+  exit "$1"
+}
+
+# Een pg_dump of pg_restore weigert een server van een andere major. Het
+# back-upimage wisselt mee met een release en de database niet, dus na een
+# terugval horen ze niet vanzelf bij elkaar. De databasemajor komt uit het image
+# van de wacht, dat test/release-hardening.test.js gelijk houdt aan dat van de database.
+pg_majors() {
+  major='s/^.*(PostgreSQL) \([0-9][0-9]*\).*$/\1/p'
+  dump_major="$(docker run --rm --pull never --network none --entrypoint pg_dump "$BACKUP_IMAGE" --version 2>/dev/null | sed -n "$major")"
+  db_major="$(compose run --rm --no-deps --entrypoint postgres pg-overgang --version 2>/dev/null | sed -n "$major")"
+  [ -n "$dump_major" ] && [ "$dump_major" = "$db_major" ]
+}
+waarschuw_backup() {
+  if pg_majors; then return 0; fi
+  echo "[live] LET OP: het back-upimage heeft pg_dump ${dump_major:-onbekend} en de database is PostgreSQL ${db_major:-onbekend}. Zolang dat verschilt komen er GEEN nieuwe back-ups en kan live:restore niets terugzetten" >&2
+  echo "[live] dat blijft zo tot een release met een back-upimage van dezelfde major live staat; wat tot dan wel kan, staat in PRODUCTION.md, 'Van PostgreSQL 16 naar 19', onder 'Zonder back-up na een terugval'" >&2
+}
+
 opdracht="${1:-}"
 case "$opdracht" in
   check)
@@ -119,35 +252,21 @@ case "$opdracht" in
     [ "$(docker image inspect --format='{{.Id}}' "$kandidaat_backup")" = "$kandidaat_backup_id" ] || {
       echo "[live] het lokale kandidaat-backupimage wijkt af van zijn bewijs" >&2; exit 65;
     }
-    # PostgreSQL 16 -> 19 (PRODUCTION.md, "Van PostgreSQL 16 naar 19"). De
-    # overgangswacht leest alleen, en zegt met code 78 dat er nog gegevens van
-    # 16 liggen die niet zijn overgezet. Dat wordt hier gevraagd, vóór er iets
-    # is stilgelegd of gewisseld: een gewone uitrol zou de oude database
-    # stoppen, waarna de nieuwe terecht weigert leeg te starten.
-    pg_overzetten=0
-    wacht_status=0
-    wacht_uit="$(compose run --rm --no-deps pg-overgang 2>&1)" || wacht_status=$?
-    case "$opdracht:$wacht_status" in
-      deploy:0) ;;
-      pg-migratie:78) pg_overzetten=1 ;;
-      deploy:78)
-        echo "[live] deze installatie heeft nog PostgreSQL 16-gegevens die niet zijn overgezet; er is niets stilgelegd of gewisseld" >&2
-        echo "[live] maak eerst een back-up (npm run live:backup) en rol dan uit met: npm run live:pg-migratie" >&2
-        echo "[live] de stappen en de terugweg staan in PRODUCTION.md, 'Van PostgreSQL 16 naar 19'" >&2
-        exit 78 ;;
-      pg-migratie:0)
-        echo "[live] er valt niets over te zetten: deze installatie is al overgezet of nieuw; gebruik deploy" >&2
-        exit 64 ;;
-      *)
-        printf '%s\n' "$wacht_uit" >&2
-        echo "[live] de overgangswacht van PostgreSQL kon niet draaien (code $wacht_status); er is niets stilgelegd of gewisseld" >&2
-        exit 70 ;;
-    esac
-    app_id="$(compose ps -q app 2>/dev/null || true)"
+    pg_poort
+    if [ "$opdracht" = "pg-migratie" ] && [ "$wacht_status" -eq 0 ]; then
+      echo "[live] er valt niets over te zetten: deze installatie is al overgezet of nieuw; gebruik deploy" >&2
+      exit 64
+    fi
+    app_id="$(dienst_container app)"
     vorig=""
-    if [ -n "$app_id" ]; then vorig="$(docker inspect --format='{{.Image}}' "$app_id" 2>/dev/null || true)"; fi
+    if [ -n "$app_id" ]; then
+      vorig="$(docker inspect --format='{{.Image}}' "$app_id" 2>/dev/null || true)"
+      # Een stilstaande app is alleen een terugweg als hij live is geweest. Een
+      # eerste kandidaat die niet klaar werd, staat hier ook gestopt.
+      if [ -z "$(compose ps -q app 2>/dev/null || true)" ] && [ "$vorig" != "$(sed -n '1p' "$STATE" 2>/dev/null)" ]; then vorig=""; fi
+    fi
     vorig_backup=""
-    backup_id="$(compose ps -q backup 2>/dev/null || true)"
+    backup_id="$(dienst_container backup)"
     if [ -n "$backup_id" ]; then vorig_backup="$(docker inspect --format='{{.Image}}' "$backup_id" 2>/dev/null || true)"; fi
     vorige_pin=""
     if [ -n "$vorig" ]; then
@@ -186,56 +305,54 @@ case "$opdracht" in
     # actieve record in de artefactketen; lukt dat niet, dan gaat hij ook niet live.
     node scripts/promotieboek.js --archiveer --image-id="$kandidaat_id" \
       --backup-id="$kandidaat_backup_id" --pin="$bewijs_pin" --omgeving="$OMGEVING" || exit 65
-    if [ "$pg_overzetten" -eq 1 ]; then
+    if [ "$opdracht" = "pg-migratie" ]; then
       # De schrijvers en de oude database gaan uit; het overzetten weigert zelf
       # zolang er nog iemand verbonden is. De containers worden alleen
-      # gestopt: mislukt het overzetten, dan gaan precies deze weer aan zoals
-      # ze waren. Dat moet met docker zelf, want `compose start` eist de wacht
-      # van de nieuwe databasedienst en krijgt de oude container daar niet
-      # langs (scripts/pgmigratieproef.js, stap 1c).
-      oude_db="$(compose ps -q postgres 2>/dev/null || true)"
-      oude_rest="$(compose ps -q motor app sentinel backup 2>/dev/null || true)"
+      # gestopt: gaat het mis, dan zet overgang_af precies deze weer aan. Dat
+      # moet met docker zelf, want `compose start` eist de wacht van de nieuwe
+      # databasedienst en krijgt de oude container daar niet langs
+      # (scripts/pgmigratieproef.js, stap 1c). Ze liggen dus vast voor er iets
+      # stopt, en vanaf dan leidt ook een onderbreking naar overgang_af.
+      oude_db="$(dienst_container postgres)"
+      if [ -n "$vorig" ]; then
+        oude_rest="$(for dienst in motor app sentinel backup; do dienst_container "$dienst"; done)"
+      else
+        oude_rest="$(compose ps -q motor app sentinel backup 2>/dev/null || true)"
+      fi
+      trap 'overgang_af 129 "de terminal viel weg"' HUP
+      trap 'overgang_af 130 "onderbroken"' INT
+      trap 'overgang_af 143 "onderbroken"' TERM
       echo "[live] de site ligt stil tot de database is overgezet naar PostgreSQL 19" >&2
       migratie_status=0
       compose stop app motor sentinel backup postgres || migratie_status=$?
       if [ "$migratie_status" -eq 0 ]; then
         compose --profile pg-migratie run --rm pg-migratie || migratie_status=$?
       fi
-      compose --profile pg-migratie rm --stop --force postgres16 >/dev/null 2>&1 || true
-      if [ "$migratie_status" -ne 0 ]; then
-        echo "[live] de database is NIET overgezet (code $migratie_status); het oude volume is niet aangeraakt" >&2
-        terug_status=0
-        if [ -n "$oude_db" ]; then
-          # shellcheck disable=SC2086 -- container-ID's, bewust gesplitst.
-          docker start $oude_db >/dev/null || terug_status=$?
-          teller=0
-          # shellcheck disable=SC2086
-          while [ "$teller" -lt 30 ] && [ "$(docker inspect --format='{{.State.Health.Status}}' $oude_db 2>/dev/null)" != "healthy" ]; do
-            teller=$((teller + 1)); sleep 2
-          done
-        fi
-        if [ -n "$oude_rest" ]; then
-          # shellcheck disable=SC2086
-          docker start $oude_rest >/dev/null || terug_status=$?
-        fi
-        if [ -n "$vorig" ] && [ "$terug_status" -eq 0 ] && wacht_ready && probe_lokaal; then
-          echo "[live] de vorige release draait weer op PostgreSQL 16; er is niets gewisseld" >&2
-        else
-          echo "[live] de vorige release kwam niet vanzelf terug; incidentingreep vereist (PRODUCTION.md, 'Van PostgreSQL 16 naar 19')" >&2
-        fi
-        exit 1
+      if [ "$migratie_status" -eq 75 ]; then
+        # Een ander is bezig, of een eerdere poging loopt zonder live.sh door.
+        # Opruimen zou die overzetting afbreken.
+        trap - INT HUP TERM
+        echo "[live] er loopt al een overzetting; die is met rust gelaten en de site ligt nog stil" >&2
+        echo "[live] wacht tot zij klaar is (docker ps) en draai npm run live:pg-migratie opnieuw: dat zegt dan wat er nog moet" >&2
+        exit 75
       fi
+      [ "$migratie_status" -eq 0 ] || overgang_af 1 "code $migratie_status"
+      trap - INT HUP TERM
       echo "[live] de database is overgezet; de release komt nu op PostgreSQL 19 op" >&2
     fi
     # Image-ID's zijn immutable; een verplaatste lokale tag kan hier niets meer
     # verwisselen tussen controle en `compose up`.
     IMAGE="$kandidaat"
     BACKUP_IMAGE="$kandidaat_backup"
+    # De oude hulpserver is nu klaar. Ook bij een gewone uitrol: is live.sh hard
+    # afgebroken, dan heeft het overzetten zich zelf afgemaakt en draait hij nog.
+    compose --profile pg-migratie rm --stop --force postgres16 >/dev/null 2>&1 || true
     start_status=0
     compose up -d --no-build postgres redis motor app sentinel backup || start_status=$?
     if [ "$start_status" -eq 0 ] && wacht_ready && probe_lokaal; then
       printf '%s\n%s\n%s\n' "$kandidaat_id" "$kandidaat_backup_id" "$bewijs_pin" > "$STATE"
       echo "[live] klaar: $kandidaat ($kandidaat_id) op $APP_URL"
+      waarschuw_backup
       node scripts/artefactketen.js noteer-uitgevoerd --soort=promotie --omgeving="$OMGEVING" --auditboek || {
         echo "[live] WAARSCHUWING-ALS-FOUT: de uitrol is gewisseld maar de uitgevoerd-regel kon niet in het auditboek; herstel dit vóór de volgende stap" >&2; exit 70;
       }
@@ -252,9 +369,7 @@ case "$opdracht" in
           printf '%s\n%s\n%s\n' "$vorig" "$vorig_backup" "$vorige_pin" > "$STATE"
           echo "[live] automatisch naar de volledige immutable rollbackset teruggezet" >&2
         else echo "[live] ook de rollback werd niet ready; incidentingreep vereist" >&2; fi
-        if [ "$pg_overzetten" -eq 1 ]; then
-          echo "[live] LET OP: de database draait nu op PostgreSQL 19, en het teruggezette back-upimage is van vóór die versie: pg_dump 16 weigert een nieuwere server. Er komen GEEN nieuwe back-ups tot een release met het nieuwe back-upimage live staat (PRODUCTION.md, 'Van PostgreSQL 16 naar 19')." >&2
-        fi
+        waarschuw_backup
       else
         compose stop app motor sentinel backup >/dev/null 2>&1 || true
         echo "[live] eerste kandidaat gestopt; er was volgens expliciet beleid nog geen vorige release" >&2
@@ -286,6 +401,7 @@ case "$opdracht" in
       echo "[live] lokale bootstrap-image wijkt af van het gekeurde image" >&2; exit 65;
     }
     IMAGE="$bootstrap_image"
+    pg_poort
     compose up -d --no-build --wait postgres
     owner_nonce="$(node -e 'process.stdout.write(require("crypto").randomBytes(24).toString("base64url"))')"
     owner_status=0
@@ -560,7 +676,9 @@ case "$opdracht" in
     node scripts/rand.js "$APP_URL"
     ;;
   backup)
-    compose run --rm -e RTG_BACKUP_ONCE=1 backup
+    # Zonder --no-deps vervangt Compose eerst de draaiende database door die van
+    # deze checkout. Een back-up leest wat er draait en verandert dat nooit.
+    compose run --rm --no-deps -e RTG_BACKUP_ONCE=1 backup
     ;;
   rollback)
     # Terugdraaien benoemt een EERDER GOEDGEKEURD DIGEST. Een tag, branch, commit of
@@ -594,10 +712,12 @@ case "$opdracht" in
     # keten en eist de bewaarde kwalificatie van exact dit doel.
     node scripts/promotieboek.js --rollback --image-id="$IMAGE" --backup-id="$BACKUP_IMAGE" \
       --pin="$RTG_RELEASE_BEWIJS_SHA256" --omgeving="$OMGEVING" || exit 65
+    pg_poort
     compose up -d --no-build motor app sentinel backup
     wacht_ready && probe_lokaal
     printf '%s\n%s\n%s\n' "$IMAGE" "$BACKUP_IMAGE" "$RTG_RELEASE_BEWIJS_SHA256" > "$STATE"
     echo "[live] volledige immutable rollbackset actief: $doel"
+    waarschuw_backup
     node scripts/artefactketen.js noteer-uitgevoerd --soort=rollback --omgeving="$OMGEVING" --auditboek || {
       echo "[live] de rollback is uitgevoerd maar de uitgevoerd-regel kon niet in het auditboek; herstel dit eerst" >&2; exit 70;
     }
@@ -608,6 +728,13 @@ case "$opdracht" in
     private="${RTG_BACKUP_PRIVATE_KEY_FILE:-}"
     [ -r "$private" ] || {
       echo "[live] sluit het offline medium aan en zet RTG_BACKUP_PRIVATE_KEY_FILE op de privésleutel" >&2
+      exit 78
+    }
+    pg_poort
+    # herstel.sh weigert dit verschil zelf ook, maar pas als de site al stilligt.
+    pg_majors || {
+      echo "[live] het back-upimage heeft pg_restore ${dump_major:-onbekend} en de database is PostgreSQL ${db_major:-onbekend}; daarmee is niets terug te zetten. Er is niets stilgelegd" >&2
+      echo "[live] gebruik het back-upimage van dezelfde major als de database: PRODUCTION.md, 'Van PostgreSQL 16 naar 19', onder 'Zonder back-up na een terugval'" >&2
       exit 78
     }
     echo "[live] stop eerst schrijvers en herstel daarna $stamp"

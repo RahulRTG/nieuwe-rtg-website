@@ -330,34 +330,114 @@ PostgreSQL 19 niet. Hij leest alleen.
 **Met de live-route** (`scripts/docker/live.sh`):
 
 1. `npm run live:backup`, en controleer dat de back-up op de externe schijf
-   staat. Deze is nog met 16 gemaakt; `pg_restore` 19 kan hem lezen.
+   staat. Deze is nog met 16 gemaakt; `pg_restore` 19 kan hem lezen. Dat werkt
+   ook vanuit de nieuwe checkout: een back-up leest de database die er draait
+   en vervangt haar nooit.
 2. `npm run live:pg-migratie` in plaats van `npm run live:deploy`. Het is
    dezelfde uitrol, met alle controles ervoor, en één stap ertussen. Een gewone
    `live:deploy` weigert op zo'n installatie vóór er iets stilligt en wijst
-   hierheen.
+   hierheen. Een weggevallen verbinding telt als afbreken; draai dit op een
+   server op afstand dus in `tmux` of `screen`.
+
+Ook `live:rollback`, `live:restore` en `live:owner` weigeren daar vooraf, want
+ze zouden de draaiende database vervangen. Moet er vóór de overgang nog iets
+worden teruggedraaid of teruggezet, doe dat dan vanuit de checkout van de
+release die draait.
 
 Wat `live:pg-migratie` doet, in deze volgorde: alle controles van een uitrol,
 dan app, motor, sentinel, back-up en de oude database stoppen, de inhoud in één
 stroom van 16 naar 19 brengen, beide kanten vergelijken (per tabel het aantal
-rijen en een controlesom over de inhoud, en verder reeksen, kolommen, indexen
-en beperkingen), en pas bij gelijkheid de markering schrijven waar de wacht op
-let. Daarna komt de nieuwe release op, op PostgreSQL 19. **De site ligt stil
+rijen en een controlesom over de inhoud, en verder de reeksen en het schema), en
+pas bij gelijkheid de markering schrijven waar de wacht op let. Daarna komt de
+nieuwe release op, op PostgreSQL 19. **De site ligt stil
 vanaf het stoppen tot de nieuwe release klaar is.** Hoe lang dat duurt hangt
 af van de omvang van de database en is niet op productievolume gemeten: oefen
 het eerst op een kopie.
 
 Loopt het anders:
 
-- **Het overzetten mislukt of weigert.** Het oude volume is niet aangeraakt en
-  er is niets gewisseld. Het script zet precies de gestopte containers weer
+- **Het overzetten mislukt of weigert.** De gegevens van 16 zijn niet gewijzigd
+  en er is niets gewisseld. Het script zet precies de gestopte containers weer
   aan; de vorige release draait dan weer op 16. Opnieuw proberen mag altijd:
   wat een afgebroken poging in het nieuwe volume achterliet, wordt overschreven.
+- **Je breekt het af, of de verbinding valt weg.** Het script haalt eerst zijn
+  hulpdiensten weg en zet dan de vorige release terug, net als bij een
+  mislukking. Laat het uitlopen. Was het overzetten op dat moment al afgerond,
+  dan gaat 16 niet meer aan: wat daar nog wordt geschreven zou zoekraken. De
+  site blijft dan stil en het script zegt dat `npm run live:deploy` de rest doet.
 - **Het overzetten slaagt, maar de nieuwe release wordt niet klaar.** Het
   script zet de vorige app terug, maar de database is dan al 19. De vorige app
-  werkt daarop; het vorige back-upimage niet, want `pg_dump` 16 weigert een
-  nieuwere server. Er komen dan **geen nieuwe back-ups** tot een release met
-  het nieuwe back-upimage live staat. Het script zegt dit erbij. Hetzelfde
-  geldt voor `npm run live:rollback` naar een release van vóór de overgang.
+  werkt daarop; het vorige back-upimage niet. Zie "Zonder back-up na een
+  terugval" hieronder.
+
+**Na een onderbreking.** Is het script hard afgebroken (`kill -9`, of de host
+viel uit), dan staat alles stil en komt er niets vanzelf terug. Draai dan
+`npm run live:pg-migratie` opnieuw. Het vindt de stilstaande containers en het
+rollbackdoel terug, en zijn antwoord zegt wat er nog moet:
+
+- `er loopt al een overzetting`: de container werkt zonder het script door.
+  Wacht tot `docker ps` geen `pg-migratie` meer noemt en herhaal de opdracht.
+- `er valt niets over te zetten`: het overzetten was af. Rol uit met
+  `npm run live:deploy`.
+- `in het oude volume ligt een postmaster.pid`: de oude server was niet netjes
+  gestopt. Het script zet de vorige release dan weer aan, en die herstelt
+  zichzelf. Draait de site weer, herhaal de opdracht dan een keer.
+
+Eindigt het script met `incidentingreep vereist`, dan kwam de vorige release
+niet terug. Haal eerst de hulpdiensten weg en vraag dan de wacht welke database
+de bron is; dit raakt geen gegevens:
+
+```bash
+docker compose --profile pg-migratie rm --stop --force postgres16
+docker ps --filter name=rtg-pg-migratie-run     # leeg; anders: docker stop <naam>
+docker compose run --rm --no-deps pg-overgang; echo "code $?"
+docker ps --filter volume=rtg_rtg-pg            # hooguit rtg-postgres-1
+docker ps --all --filter name=rtg-postgres-1    # hoort postgres:16 te noemen
+```
+
+Alleen bij code 78, en als de lijsten kloppen, mag de oude database weer aan. De
+rest volgt als zij gezond is. Noemt de laatste regel postgres:19, start die
+container dan niet: `docker start` gaat langs de wacht heen en geeft de app een
+lege database.
+
+```bash
+docker start rtg-postgres-1
+docker start rtg-motor-1 rtg-app-1 rtg-sentinel-1 rtg-backup-1
+```
+
+Bij code 0 is de database overgezet en is `npm run live:deploy` de volgende
+stap. Bij code 79 heeft 16 na de overgang nog gedraaid; zie "Terug naar 16".
+
+**Zonder back-up na een terugval.** Komt er na de overgang een release terug van
+ervóór, vanzelf of met `npm run live:rollback`, dan draait de database op 19 en
+heeft het back-upimage nog `pg_dump` 16. Dat weigert een nieuwere server. De
+back-upcontainer blijft dan herstarten, er komen **geen nieuwe back-ups**, en
+`live:restore` weigert voordat het iets stillegt. Het script zegt dit na elke
+wissel waar het speelt. Het is voorbij zodra een release met het nieuwe
+back-upimage live staat. Tot dan kan het met dat image alleen. De site blijft
+draaien. De herstartende back-upcontainer gaat er eerst voor uit: bij elke start
+ruimt hij tijdelijke back-upbestanden op, ook die van deze ronde. Hij blijft uit
+tot de volgende uitrol; hier kon hij toch niets.
+
+```bash
+live() { docker compose --env-file deploy/live.env -f docker-compose.yml -f docker-compose.live.yml "$@"; }
+nieuw="$(sed -n 's/^RTG_CANDIDATE_BACKUP_IMAGE=//p' deploy/live.env)"
+live stop backup
+RTG_BACKUP_IMAGE="$nieuw" live run --rm --no-deps -e RTG_BACKUP_ONCE=1 backup
+```
+
+Een back-up terugzetten in die toestand gaat in hetzelfde venster, met de offline
+privésleutel aangesloten. De laatste regel hoort er ook bij als het terugzetten
+weigert:
+
+```bash
+stempel=<timestamp van de set>
+live stop app motor backup
+RTG_BACKUP_IMAGE="$nieuw" RTG_BACKUP_PRIVATE_KEY_FILE=<pad naar de sleutel> \
+  RTG_RESTORE_STAMP="$stempel" RTG_RESTORE_CONFIRM="HERSTEL-$stempel" \
+  live --profile ops run --rm herstel
+docker start rtg-motor-1 rtg-app-1
+```
 
 Weigeringen, en wat ze vragen:
 
@@ -379,25 +459,79 @@ Weigeringen, en wat ze vragen:
 | `PostgreSQL 16 heeft daarna nog gedraaid` | Na de overgang is er weer op 16 gewerkt. Er zijn twee databases, en alleen jij weet welke de bron is: zie "Terug naar 16". Tot je gekozen hebt start er niets en wordt er niets overgezet. |
 | `LET OP: ... ALTER SYSTEM` | Geen weigering. Deze instellingen gaan niet mee; het script noemt aan het eind de namen, zonder de waarden. Zet ze op 19 opnieuw als je ze nog wilt. |
 
-**Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1):
+**Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1). De
+back-up en de bouw gaan eerst, want die kunnen terwijl alles nog draait. De
+Dockerfile bouwt alleen met de commit erbij; zonder die regel zou de bouw pas
+weigeren als de site al stilligt. Elke stap wacht op de vorige (`&&`).
 
 ```bash
-docker compose stop app motor backup postgres
-docker compose --profile pg-migratie run --rm pg-migratie
-docker compose --profile pg-migratie rm --stop --force postgres16
-docker compose up -d --build
+docker compose run --rm --no-deps -e RTG_BACKUP_ONCE=1 backup &&
+RTG_RELEASE_COMMIT="$(git rev-parse HEAD)" docker compose build &&
+docker compose stop app motor sentinel backup postgres &&
+docker compose --profile pg-migratie run --rm pg-migratie &&
+docker compose --profile pg-migratie rm --stop --force postgres16 &&
+docker compose up -d
 ```
 
-**Terug naar 16** kan zolang het oude volume er ligt, en kost alles wat sinds
-de overgang is geschreven. Het is een noodgreep: stop alles, zet de checkout
-op de laatste release van vóór de overgang en start daar. Die Compose kent het
-nieuwe volume niet en start 16 op het oude. Wie daarna opnieuw wil overzetten,
-haalt eerst het nieuwe volume weg (`docker volume rm rtg_rtg-pgdata`); anders
-weigert het overzetten met `al gemigreerd`.
+Weigert of mislukt het overzetten, of breek je het af, volg dan de stappen onder
+`incidentingreep vereist` bij "Na een onderbreking". `docker compose start` helpt
+daar niet: dat eist de wacht van de nieuwe database.
 
-**Opruimen.** Haal het oude volume pas weg (`docker volume rm rtg_rtg-pg`) als
-er op 19 een back-up is gemaakt én teruggezet. Tot dan is het de enige kopie
-van de toestand van vóór de overgang.
+**Terug naar 16** kan zolang het oude volume er ligt, en kost alles wat sinds
+de overgang is geschreven. Het is een noodgreep. Een onderbroken overzetting kan
+de hulpserver `postgres16` hebben achtergelaten. `docker compose stop` slaat die
+over, en twee servers op één gegevensmap beschadigen haar. Dus eerst:
+
+```bash
+docker compose --profile pg-migratie rm --stop --force postgres16
+docker compose stop
+docker ps --filter volume=rtg_rtg-pg
+```
+
+Ga pas verder als die laatste lijst leeg is. Zet dan de checkout op de laatste
+release van vóór de overgang en start daar: `npm run live:rollback
+sha256:<digest>`, of zonder de live-route
+`RTG_RELEASE_COMMIT="$(git rev-parse HEAD)" docker compose up -d --build`. Die
+Compose kent het nieuwe volume niet en start 16 op het oude.
+
+Vanaf dan zijn er twee standen, en de wacht kan niet zien welke de goede is. Elke
+uitrol vanuit een nieuwe checkout weigert daarom met code 79. Kies in die nieuwe
+checkout zelf wat blijft:
+
+- **De stand van 16 blijft**, en wat tussendoor op 19 is geschreven vervalt. Haal
+  het nieuwe volume weg en zet opnieuw over:
+
+  ```bash
+  docker rm rtg-pg-overgang-1
+  docker volume rm rtg_rtg-pgdata
+  npm run live:pg-migratie
+  ```
+
+- **De stand van 19 blijft**, en wat daarna op 16 is geschreven vervalt. Bewaar
+  dat eerst met `npm run live:backup`, zolang 16 nog draait. Eindigt die met
+  `[backup] compleet`, haal dan het oude volume weg:
+
+  ```bash
+  docker compose stop
+  docker rm rtg-postgres-1 rtg-pg-overgang-1
+  docker volume rm rtg_rtg-pg
+  npm run live:deploy
+  ```
+
+Een volume gaat pas weg als geen container het meer vasthoudt, ook geen
+stilstaande; `docker volume rm` noemt anders welke dat nog doet. Zonder de
+live-route horen op de plaats van `live:pg-migratie`, `live:backup` en
+`live:deploy` de opdrachten uit "Zonder de live-route".
+
+**Opruimen.** Haal het oude volume pas weg als er op 19 een back-up is gemaakt
+én teruggezet. Tot dan is het de enige kopie van de toestand van vóór de
+overgang. De stilstaande container van de wacht houdt het nog vast en gaat dus
+eerst; de volgende uitrol maakt hem opnieuw aan. De site draait gewoon door.
+
+```bash
+docker rm rtg-pg-overgang-1
+docker volume rm rtg_rtg-pg
+```
 
 Wat hiervan is bewezen, en wat niet. `scripts/pgmigratieproef.js` draait de
 overgang in CI door de echte Compose heen, met de echte images, op een database

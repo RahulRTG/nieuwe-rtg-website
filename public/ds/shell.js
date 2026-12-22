@@ -65,8 +65,35 @@
     try { return w.localStorage.getItem('rtg_member_token'); } catch (e) { return null; }
   }
 
-  /* RTGDs.hulp is voor de twee Edge-scripts hieronder, niet voor schermen. */
-  w.RTGDs = { versie: 1, token: token, hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
+  /* De weergave (Licht, Donker, RTG Bordeaux): een voorkeur van dit toestel,
+     hier in de <head> gezet zodat het scherm niet eerst licht opflitst. Zonder
+     keuze blijft het attribuut weg en geldt de standaard uit tokens.css. */
+  var WEERGAVEN = ['licht', 'donker', 'rtg'];
+  function weergave(kies) {
+    var v = kies;
+    try {
+      if (kies && WEERGAVEN.indexOf(kies) >= 0) w.localStorage.setItem('rtg_ds_weergave', kies);
+      else v = w.localStorage.getItem('rtg_ds_weergave');
+    } catch (e) {}
+    if (WEERGAVEN.indexOf(v) >= 0) d.documentElement.setAttribute('data-ds-weergave', v);
+    return d.documentElement.getAttribute('data-ds-weergave') || 'licht';
+  }
+  weergave();
+  /* Waar het lid mee bezig was: alleen pad en titel van de schermen in dit
+     tabblad, zodat de Edge ernaar terug kan vegen. Geen inhoud, geen query. */
+  function bezig() {
+    try { return JSON.parse(w.sessionStorage.getItem('rtg_ds_bezig') || '[]'); } catch (e) { return []; }
+  }
+  d.addEventListener('DOMContentLoaded', function () {
+    if (d.documentElement.classList.contains('ds-ingebed')) return;
+    var pad = w.location.pathname, lijst = bezig().filter(function (x) { return x && x.pad !== pad; });
+    lijst.unshift({ pad: pad, titel: String(d.title || pad).slice(0, 80) });
+    try { w.sessionStorage.setItem('rtg_ds_bezig', JSON.stringify(lijst.slice(0, 6))); } catch (e) {}
+  }, { once: true });
+
+  /* RTGDs.hulp is voor de Edge-scripts hieronder, niet voor schermen. */
+  w.RTGDs = { versie: 1, token: token, weergave: weergave, weergaven: WEERGAVEN, bezig: bezig,
+    hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
 
   /* De zoekknop in de kop opent de sprong (shared/sprong.js, door de server
      op elke pagina gezet): twee tikken naar elke functie (TIKKEN.md). */
@@ -93,4 +120,11 @@
   laadScript('/shared/edge/blikveld.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-modi.js');
+  /* De Edge als tweede scherm (EDGE.md par. 15): alleen op een scherm dat
+     ervoor kiest, tot de eigenaar de uitrol naar alle schermen besluit. */
+  if (d.documentElement.hasAttribute('data-ds-edge-scherm')) {
+    laadScript('/ds/edge-context.js');
+    laadScript('/ds/edge-scherm.js');
+    laadScript('/ds/edge-app.js');
+  }
 }(window, document));

@@ -48,6 +48,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { extern } = require('../server/lib/haal');
 /* DE VEILIGE-CODEREGEL WOONT IN DE KERN en wordt hier niet nagetypt: een tweede
    regex zou een dag later net iets anders toelaten dan de poort die hem moet
    tegenhouden (LAT.md regel 4). */
@@ -179,7 +180,7 @@ function leesBronindex(tekst, opties) {
    weigert de bron. Een fout wordt daarom doorgegeven en niet weggeslikt --
    stilte zou als "de bron heeft niets" landen. */
 async function haal(url) {
-  const r = await fetch(url);
+  const r = await extern(url);
   if (!r.ok) throw new Error('De bronindex is niet op te halen: HTTP ' + r.status + ' van ' + url);
   return await r.text();
 }

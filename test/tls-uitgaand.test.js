@@ -50,6 +50,20 @@ test('de instelling bereikt elke beller: klassiek is klassiek, en een onbekende 
     assert.deepEqual([k, r.ok, r.code || 'RTG_TLS_BELEID'], [k, false, 'RTG_TLS_BELEID'], r.tekst);
 });
 
+test('de eigenaarsclaim belt de eigen voordeur ook onder het beleid', async () => {
+  // hij gaat naar deze machine zelf maar keurt het certificaat tegen het domein, dus haal.js past hier niet
+  const claim = async tlsOpties => {
+    const o = await overkant(tlsOpties);
+    try {
+      return (await inKind(({ poort, domein }) => require('./scripts/eigenaar-claim')
+        .plaatselijkeRegistratie({ poort, domein, body: {} }).then(r => r.status, e => e.code), { poort: o.poorten.web, domein: naam('http') })).uit;
+    } finally { await o.sluit(); }
+  };
+  assert.equal(await claim({ ...ec, minVersion: 'TLSv1.3', ecdhCurve: 'X25519MLKEM768' }), 200);
+  assert.equal(await claim({ ...ec, minVersion: 'TLSv1.3', ecdhCurve: 'X25519' }), 200, 'ook een server onder RTG_TLS_BELEID=klassiek');
+  assert.notEqual(await claim({ ...ec, maxVersion: 'TLSv1.2', ciphers: 'ECDHE-ECDSA-AES256-SHA384' }), 200, 'maar niet zonder AEAD');
+});
+
 test('post naar een smarthost op het open internet gaat nooit in platte tekst weg', async () => {
   const draai = async (extra) => {
     const o = await overkant(ec, extra);

@@ -1,7 +1,8 @@
 'use strict';
 /* Elke plek waar de server zelf TLS spreekt, als een functie die ECHT belt, elk
    met een eigen hostnaam: zo is te zien wie er wat meldt. EXTERN belt een derde
-   partij, INTERN een machine van onszelf. Draait in het kindproces van ./tls-kind.js. */
+   partij, INTERN een machine van onszelf. Draait in het kindproces van ./tls-kind.js.
+   Of hier niemand ontbreekt, controleert ../tls-inventaris.test.js. */
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const net = require('node:net');
@@ -73,7 +74,12 @@ const EXTERN = {
     const r = await require(S + 'smtp-direct-gesprek').bijServer(naam('mx'), p.smtp, { van: 'a@bel.example', naar: 'b@bel.example', bericht: 'Subject: x\r\n\r\nx', naam: 'ik' });
     if (r.soort !== 'bezorgd') throw new Error(r.waarom);
     return r;
-  } }
+  } },
+  // gereedschap: dit belt vanaf een werkplek of een runner, vaak met een sleutel in de kop
+  evidence: { bestand: 'scripts/evidence-base.js', bel: p => require('../../scripts/evidence-base').vraag(web('evidence', p), 't') },
+  wetwacht: { bestand: 'scripts/wetwacht.js', bel: p => lukt(require('../../scripts/wetwacht').meet([{ code: 'x', bron: web('wetwacht', p) }]), r => r.x.afdruk) },
+  vrijgave: { bestand: 'scripts/vrijgave-stand.js', bel: p => { process.env.RTG_VRIJGAVE_URL = web('vrijgave', p); return require('../../scripts/vrijgave-stand').haal(); } },
+  baseline: { bestand: 'scripts/lib/vrijgave-baseline.js', bel: p => require('../../scripts/lib/vrijgave-baseline').haalOverzicht({ url: web('baseline', p), token: 't' }) }
 };
 function mail(url) {
   return require(S + 'smtp').createTransport(url, { timeout: 4000 }).sendMail({ from: 'a@bel.example', to: 'b@bel.example', subject: 'x', text: 'x' });

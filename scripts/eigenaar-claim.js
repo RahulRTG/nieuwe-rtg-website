@@ -18,6 +18,7 @@ const path = require('path');
 const readline = require('readline');
 const { Writable } = require('stream');
 const { leesEnv } = require('./docker/start');
+const beleid = require('../server/lib/tls-beleid');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -64,6 +65,7 @@ function plaatselijkeRegistratie({ poort, domein, body }) {
   const gegevens = Buffer.from(JSON.stringify(body));
   return new Promise((resolve, reject) => {
     const req = https.request({
+      ...beleid.extern(),
       hostname: '127.0.0.1', port: poort, path: '/api/auth/register', method: 'POST',
       // Verbind lokaal, maar valideer het certificaat tegen de echte domeinnaam.
       // De claim mag pas na een geslaagde ACME-uitgifte worden uitgevoerd.

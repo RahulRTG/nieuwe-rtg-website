@@ -1,7 +1,7 @@
-'use strict';
 /* DE CRYPTO-INVENTARIS ALS LEZER (scripts/lib/crypto-inventaris.js en de drie
-   bestanden ernaast). Wat een treffer betekent en welke fase hij heeft, toetst
-   test/cryptografie.test.js; hier gaat het om ZIEN.
+   bestanden ernaast): hij vindt elke vorm die hij kent, en niet wat er alleen op
+   lijkt. Wat een treffer betekent en welke fase hij heeft, toetst
+   test/cryptografie.test.js.
 
    Een inventaris die iets mist, meldt dat niet uit zichzelf: hij is dan gewoon
    groen. Daarom staat naast elke vorm die gevonden moet worden ook een vorm die
@@ -29,6 +29,7 @@
    - fetch als waarde telt niet                     -> 'een sleuteluitwisseling van TLS, WebRTC, ...'
    - een sleutel zegt niet welk algoritme hij is    -> 'een vastgepinde publieke sleutel'
    - niet opgelost wordt niet geteld                -> 'totalen per klasse' */
+'use strict';
 const test = require('node:test');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
@@ -444,7 +445,7 @@ test('de woordenlijst van de inventaris telt zichzelf niet, een aanroep daar wel
   fs.renameSync(path.join(root, eigen), path.join(root, 'scripts/lib/ander.js'));
   r = inventariseer(root);
   assert.equal(r.algoritmeTreffers['ML-KEM-768'], 1);
-  for (const p of LABELTABELLEN) assert.ok(fs.existsSync(path.join(ROOT, p)) || p.endsWith('indeling.js'), p + ' bestaat niet (meer)');
+  for (const p of LABELTABELLEN) assert.ok(fs.existsSync(path.join(ROOT, p)), p + ' bestaat niet (meer)');
 });
 
 test('totalen per klasse, met wat niet op te lossen is apart', t => {

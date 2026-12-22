@@ -601,8 +601,19 @@ test('de terugweg meldt alleen succes als alles echt terug is', () => {
   for (const [wat, knoppen, reden] of [
     ['er draait nog een container op het oude volume', { extra: [['vreemdid', 'elders', { volume: 'oudvolume' }]] }, /nog een andere container op het oude volume \(vreemdid\)/],
     ['de hulpserver wil niet weg', { hulpBlijft: true }, /hulpdiensten postgres16 en pg-migratie zijn niet gestopt/],
-    ['de databasecontainer staat niet op het oude volume', { stand: { postgres: 'created' }, extra: [['db19', 'postgres', { volume: 'nieuwvolume', in: 'exited' }]] }, /geen container van PostgreSQL 16 gevonden/]
+    ['er is geen databasecontainer die ooit draaide', { stand: { postgres: 'created' } }, /geen container van PostgreSQL 16 gevonden/]
   ]) assert.equal(zonder(wat, knoppen, reden).plek('docker start'), -1, wat);
+});
+
+test('staat de database al op 19 terwijl er nog een 16 ligt, dan legt pg-migratie de site niet stil', () => {
+  // Het overzetten wist die 19 niet en weigert dus altijd. Daarna is er geen 16
+  // om weer aan te zetten, en bleef een draaiende site uit.
+  for (const stand of ['running', 'exited']) {
+    const r = draaiLive('pg-migratie', { wacht: 78, stand: { postgres: 'created' }, extra: [['db19', 'postgres', { volume: 'nieuwvolume', in: stand }]] });
+    assert.equal(r.code, 78, r.fout);
+    nietsGedaan(r, 'database op 19, ' + stand);
+    assert.match(r.fout, /twee databases[\s\S]*niets stilgelegd[\s\S]*PRODUCTION\.md/);
+  }
 });
 
 test('na een mislukte overzetting beslist de wacht en niet de exitcode of 16 weer aan mag', () => {

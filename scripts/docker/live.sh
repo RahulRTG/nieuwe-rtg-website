@@ -175,8 +175,6 @@ overgang_af() {
   echo "[live] de database is NIET overgezet ($2); de gegevens van PostgreSQL 16 zijn niet gewijzigd" >&2
   # Twee servers op een gegevensmap beschadigen haar, en in containers zien ze
   # elkaar niet (scripts/docker/pg16-start.sh). Kijk dus eerst wie erop draait.
-  # Een container zonder dit volume is niet de oude database.
-  oud_volume="$(docker inspect --format='{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' "$oude_db" 2>/dev/null)"
   [ -n "$oud_volume" ] || overgang_ligt_stil "$1" "$2" "er is geen container van PostgreSQL 16 gevonden om weer aan te zetten"
   bezet="$(docker ps -q --no-trunc --filter "volume=$oud_volume")" || overgang_ligt_stil "$1" "$2" "wie er op het oude volume draait, is niet vast te stellen"
   for cid in $bezet; do
@@ -253,9 +251,22 @@ case "$opdracht" in
       echo "[live] het lokale kandidaat-backupimage wijkt af van zijn bewijs" >&2; exit 65;
     }
     pg_poort
-    if [ "$opdracht" = "pg-migratie" ] && [ "$wacht_status" -eq 0 ]; then
-      echo "[live] er valt niets over te zetten: deze installatie is al overgezet of nieuw; gebruik deploy" >&2
-      exit 64
+    if [ "$opdracht" = "pg-migratie" ]; then
+      if [ "$wacht_status" -eq 0 ]; then
+        echo "[live] er valt niets over te zetten: deze installatie is al overgezet of nieuw; gebruik deploy" >&2
+        exit 64
+      fi
+      # Het overzetten wist nooit een 19 die niet van een eigen poging is. Is dat
+      # de database van deze site, dan zou hij alleen stilvallen: pg-migratie
+      # weigert, en er is geen container van 16 om weer aan te zetten. Een
+      # container zonder het volume van 16 is niet de oude database.
+      oude_db="$(dienst_container postgres)"
+      oud_volume="$(docker inspect --format='{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' "$oude_db" 2>/dev/null || true)"
+      if [ -n "$oude_db" ] && [ -z "$oud_volume" ]; then
+        echo "[live] er zijn twee databases: deze site gebruikt er een die niet op het volume van PostgreSQL 16 staat, en daar liggen ook nog gegevens. Er is niets stilgelegd of gewisseld" >&2
+        echo "[live] kies zelf welke van de twee blijft: PRODUCTION.md, 'Van PostgreSQL 16 naar 19', in de tabel onder 'er zijn twee databases'" >&2
+        exit 78
+      fi
     fi
     app_id="$(dienst_container app)"
     vorig=""
@@ -312,8 +323,8 @@ case "$opdracht" in
       # moet met docker zelf, want `compose start` eist de wacht van de nieuwe
       # databasedienst en krijgt de oude container daar niet langs
       # (scripts/pgmigratieproef.js, stap 1c). Ze liggen dus vast voor er iets
-      # stopt, en vanaf dan leidt ook een onderbreking naar overgang_af.
-      oude_db="$(dienst_container postgres)"
+      # stopt (oude_db al hierboven), en vanaf dan leidt ook een onderbreking
+      # naar overgang_af.
       if [ -n "$vorig" ]; then
         oude_rest="$(for dienst in motor app sentinel backup; do dienst_container "$dienst"; done)"
       else

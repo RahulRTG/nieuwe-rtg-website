@@ -452,7 +452,7 @@ Weigeringen, en wat ze vragen:
 | `geen enkele tabel` | De oude database is leeg; er valt niets over te zetten. Verwachtte je gegevens, dan kijk je naar het verkeerde volume. Hoort hij leeg te zijn, haal dan het oude volume weg; 19 begint dan vers. |
 | `in het oude volume staan geen PostgreSQL 16-gegevens` | Deze installatie is op 19 begonnen: je hoeft niets te doen. Zegt de overgangswacht dat de gegevens in de wortel van het volume staan (de indeling van voor 14 augustus 2026), zet ze dan met de gestopte database op hun plek: `docker compose --profile pg-migratie run --rm --no-deps --entrypoint sh postgres16 -c 'cd /var/lib/postgresql/data && mkdir -m 700 pgdata && chown postgres: pgdata && find . -mindepth 1 -maxdepth 1 ! -name pgdata -exec mv {} pgdata/ \;'` |
 | `in het oude volume ligt een postmaster.pid` | De oude PostgreSQL 16 draait nog, of is niet netjes gestopt. Twee servers op één gegevensmap beschadigen haar, en in containers zien ze elkaar niet. Stop de oude database. Geeft `docker ps --filter volume=rtg_rtg-pg` daarna niets terug, dan is het slot een overblijfsel en mag het opnieuw met `RTG_PG16_SLOT_IS_VERLATEN=ja`. |
-| `in het nieuwe volume staat al een PostgreSQL 19-database` | Er zijn twee databases, en die op 19 komt niet van een eerdere poging. Het script wist haar niet. Kies zelf welke van de twee de bron is, zoals onder "Terug naar 16". |
+| `in het nieuwe volume staat al een PostgreSQL 19-database` of `er zijn twee databases` | Er zijn twee databases, en die op 19 komt niet van een eerdere poging. Het script wist haar niet. Kies zelf welke van de twee de bron is, zoals onder "Terug naar 16", met één verschil: hier draait 16 niet, dus `live:backup` zou 19 bewaren. Houd je 19, bewaar 16 dan zoals hieronder. |
 | `de inhoud verschilt` of `het schema verschilt tussen 16 en 19` | De regels erboven zeggen wat er verschilt. Er is niets gemarkeerd; 16 blijft de bron. Is er tijdens het overzetten geschreven, stop dan wat er schreef en begin opnieuw. Is er niet geschreven, dan is dit een fout die eerst moet worden uitgezocht. |
 | `kwam niet op`, `geen toegang tot PostgreSQL 19` of `sloot niet netjes af` | Er is iets met de nieuwe server zelf: een vol volume, of een databasegeheim dat niet klopt. Er is niets gemarkeerd; los dat op en begin opnieuw. |
 | `al gemigreerd` | PostgreSQL 19 is nu de bron. Opnieuw overzetten zou nieuwere gegevens overschrijven en gebeurt daarom niet. |
@@ -460,6 +460,18 @@ Weigeringen, en wat ze vragen:
 | `LET OP: ... ALTER SYSTEM` | Geen weigering. Deze instellingen gaan niet mee; het script noemt aan het eind de namen, zonder de waarden. Zet ze op 19 opnieuw als je ze nog wilt. |
 
 **Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1). De
+Draait 16 niet meer en wil je hem bewaren voor zijn volume weggaat, start hem dan
+los en laat het back-upimage van de draaiende release hem lezen. Het oude volume
+mag pas weg na `[backup] compleet`:
+
+```bash
+docker compose --profile pg-migratie up -d --wait postgres16 &&
+RTG_BACKUP_IMAGE="$(sed -n 2p .rtg-live-release)" docker compose --env-file deploy/live.env \
+  -f docker-compose.yml -f docker-compose.live.yml \
+  run --rm --no-deps -e PGHOST=postgres16 -e RTG_BACKUP_ONCE=1 backup
+docker compose --profile pg-migratie rm --stop --force postgres16
+```
+
 back-up en de bouw gaan eerst, want die kunnen terwijl alles nog draait. De
 Dockerfile bouwt alleen met de commit erbij; zonder die regel zou de bouw pas
 weigeren als de site al stilligt. Elke stap wacht op de vorige (`&&`).

@@ -1270,6 +1270,48 @@ test('een #-regel in een tekst, en wat de lezer van de stap anders leest dan bas
   assert.equal(twee(stap(BOUW).concat(blok(CP), upload)), null, 'INVOER: tussen build en upload');
 });
 
+/* WAT DE LEZER VAN DE STAP NIET KENT, HEEFT ELK ZIJN FIXTURE (naherstel 1 van
+   de maat, tegenkeuring, code). De lezer zegt null bij een backtick, case,
+   $'...', een aanhalingsteken in ${ } en een regel die de begrenzer van een
+   heredoc pas na trim noemt, maar geen toets kende die vormen: haalde je een
+   van die grendels weg (mutanten S7, S12, S14, S9 en S10, en S20 die de
+   begrenzer na trim zoekt), dan bleef alles groen en hield het doel zijn
+   klasse. In elke vorm hieronder leest W.opdrachtenUit hetzelfde als de lezer
+   zonder die grendel, dus de eindvergelijking vangt het niet, en voert bash
+   5.2 de toekenning uit voor de rij (nagegaan met -eo pipefail: nep.js laadt,
+   of de nep-node start). Equivalent bleken: een tweede heredoc op een regel en
+   een heredoc in ( ) (S13, S13b en S25 vangen elkaar, met de telling van <<),
+   << in een tekst of commentaar (S18: dan leest W.opdrachtenUit een heredoc en
+   de lezer niet), een regel die de begrenzer pas na trim noemt in een andere
+   vorm dan hieronder (S19: dan stopt W.opdrachtenUit eerder en leest hij meer
+   opdrachten), een open tekst aan het eind (S21: voor de rij neemt hij de rij
+   mee, na de rij raakt hij niet wat ervoor staat), woord na < of > en na
+   ; & | in $( ) of aan het begin van een regel daarin (S23, S24: de lezer ziet
+   daar hooguit meer opdrachten dan bash, en $( ) is een subschil), een )
+   bovenaan (S26: die staat alleen in case) en woord in "..." (S27: daar al
+   onwaar). */
+test('wat de lezer van de stap niet kent, bewijst niets: een backtick, case, $\'...\', een aanhalingsteken in ${ } en een begrenzer na trim', () => {
+  const blok = (ws, doel, rij, env, voor, runsOn, als) => deelIn({ [ws]: kop.concat(job('j', runsOn, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          ' + rij], env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []), null, als)) }).get(doel).klasse;
+  const gevallen = [
+    ['live-monitor.yml', 'scripts/sonde.js', 'node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' }, null, LIVE_ALS, 'productie'],
+    ['w.yml', 'scripts/native-rehearsal.js', 'node scripts/native-rehearsal.js .release/native/candidate.rtgp', null, 'macos-15', null, 'platform'],
+    ['w.yml', 'scripts/evidence-base.js', 'node scripts/evidence-base.js', { GITHUB_TOKEN: '${{ github.token }}' }, null, null, 'geheim'],
+    ['w.yml', 'scripts/outputcollect.js', 'node scripts/outputcollect.js ../c x "$CI_RUN_ID" ../uit', { CI_RUN_ID: '${{ inputs.ci_run }}' }, null, null, 'vorige-run']];
+  const vormen = zet => ({
+    backtick: ['echo `echo "`', zet, 'echo `"`'],
+    case: ['case x in x) ' + zet + ' ;; esac'],
+    'een $\'...\' met \\\'': ["echo $'a\\'b' X ; " + zet + " ; echo $'c\\'d' \\'"],
+    'een apostrof in ${ }': ['echo "${x:-\'}"\'}" ; ' + zet + " ; echo \\'"],
+    'een begrenzer na trim': ["cat <<'EOF'", '  EOF', "'", 'EOF', zet, "echo \\'"] });
+  for (const [ws, doel, rij, env, runsOn, als, klasse] of gevallen) {
+    assert.equal(blok(ws, doel, rij, env, [], runsOn, als), klasse, 'de opzet: ' + doel);
+    for (const zet of ['export NODE_OPTIONS=--require=./nep.js', 'PATH=./nep:$PATH'])
+      for (const [naam, voor] of Object.entries(vormen(zet)))
+        assert.equal(blok(ws, doel, rij, env, voor, runsOn, als), null, doel + ' na ' + naam + ': ' + voor.join(' / '));
+  }
+});
+
 /* EEN LUS, SELECT EN TEST -a OF -o (tegenkeuring aanval 3, code). Drie
    mutanten bleven leven: K6g (de laatste naamtoets van zetIets uit) en N-K12,
    N-K13 en N-K14 (ALS_NAAM zonder -a en -o, of elk woord met een - ervoor als

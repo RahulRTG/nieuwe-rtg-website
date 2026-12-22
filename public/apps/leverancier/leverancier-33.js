@@ -31,7 +31,7 @@
   const kortN = n => n >= 1000 ? (Math.round(n/100)/10)+'K' : String(n);
   async function laadSamenwerking(){
     if (!API.live) return;
-    try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; }
+    try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; return laadMislukt('#swWrap', 'empty', e, laadSamenwerking); }
     try { swLijst = { creators: (await API.call('/supplier/samenwerking/creators', {})).creators };
       if (sw && sw.isCreator) swLijst.leveranciers = (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers;
     } catch(e){ swLijst = {}; }

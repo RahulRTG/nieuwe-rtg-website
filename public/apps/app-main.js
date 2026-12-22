@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '3842171b';
+var RTG_BOUW = 'c6f3b406';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -7954,7 +7954,11 @@ var RTG_BOUW = '3842171b';
   let paspoortInboxData = null;
   async function laadPaspoortInbox(){
     if (!user || !user.account){ const el = $('#paspoortInbox'); if (el) el.innerHTML = ''; return; }
-    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ paspoortInboxData = null; }
+    /* Mislukt dit, dan blijft staan wat er stond. Niet opnieuw tekenen: zonder
+       gegevens laadt renderPaspoortInbox() meteen opnieuw, en dan draait dit
+       eindeloos rond (test/laadlus.test.js). De volgende verversing van het
+       beginscherm of een livebericht probeert het vanzelf weer. */
+    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ return; }
     renderPaspoortInbox();
   }
   function renderPaspoortInbox(){

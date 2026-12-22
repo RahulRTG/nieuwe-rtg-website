@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-21T07:28:58.438Z",
-  "completedAt": "2026-12-21T07:29:57.712Z",
-  "node": "v22.23.5",
+  "startedAt": "2026-12-22T13:56:56.784Z",
+  "completedAt": "2026-12-22T13:57:31.860Z",
+  "node": "v22.24.0",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "fb1c6d603201e8c1e24635af9397faebf3d0c90db6223c3f08bf387fa6e0c044",
+  "testOutputSha256": "eb4835f7ba4544b192cd225f1c96cfb9a9b08222943f3c2b712d3a1f8b5594c4",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
-    "public/apps/app.html": "ffa6c1e71f5cf9b2ca4a7df2da626f385a8951918f4f0b8d03ceecf098754b5c",
-    "public/apps/app-main.js": "abb975a0befb8104ac85cfbe536d23da80299fbc66aa682931945977064fabe6",
+    "public/apps/app.html": "6eefedec8c93c1911ca833d084714fa77f591fa7d3f30dc000208e8bb657602e",
+    "public/apps/app-main.js": "72756fbe0c113021c596574aec894956741613d1ef14dfa0c8bd1467581402c1",
     "public/shared/rtg-edge-2.css": "5ac6920ab86473edce36958ed39e01a4e3d86e8ab9dbfe674228ca0106947e70",
     "public/shared/rtg-adaptive-edge.css": "db226458d20ff7ee2dc7326445b0f60a438b6d07bab952cf96ed315ff5c9b06e",
     "public/shared/rtg-simple.css": "6a0f02d084cfbe57ed92734aca7abec248b10f9886536511bd77ff786c0c3a7a",
@@ -44,7 +44,7 @@
   },
   "productionReady114Languages": false,
   "scope": "RTG member account portal and shared language loader; mobile Chromium, synthetic input.",
-  "browser": "158.0.8127.88",
+  "browser": "159.0.8154.112",
   "viewport": {
     "width": 390,
     "height": 844

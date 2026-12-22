@@ -1000,11 +1000,14 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
    anders de standaard van de job of de werkstroom, zoals bij de storm zelf:
    ongezet of `bash`, en al het andere weigert (slotherstel; met de storm op
    `shell: bash` liet een eigen standaardschil de binding en npm ci in de keten
-   onder die schil draaien). Een stap na de storm raakt hem niet. Een job die
-   mag zakken (continue-on-error) weigert ook. En de grens is die van de
-   keten: timeout-minutes van de stap of de job, de kleinste, en zonder grens
-   360 minuten, de standaard van GitHub; hier stond de 90 minuten van elke
-   andere stap, en dan slaagde een storm die de keten afbreekt. */
+   onder die schil draaien). Van de checkouts mag alleen de eerste van de job
+   er staan: een tweede vervangt in de keten de boom (`ref: main` na de commit
+   van de run) of zet er een map naast, en de commit van de storm las de laag
+   van de eerste. Een stap na de storm raakt hem niet. Een job die mag zakken
+   (continue-on-error) weigert ook. En de grens is die van de keten:
+   timeout-minutes van de stap of de job, de kleinste, en zonder grens 360
+   minuten, de standaard van GitHub; hier stond de 90 minuten van elke andere
+   stap, en dan slaagde een storm die de keten afbreekt. */
 const BEPROEVING = 'scripts/beproeving.js';
 const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);
 /* Wat GitHub een run-stap meegeeft: de stap zelf, daarna `defaults.run` van de
@@ -1049,8 +1052,11 @@ function beproevingVanKeten(tekst, scripts) {
   if (regels.length !== 1 || (regels[0] !== g.opdracht && !/^[\w.-]+$/.test(log))) weiger('het run-blok doet meer dan de storm naar een log schrijven');
   if (job['continue-on-error'] !== undefined) weiger('de job mag zakken (continue-on-error), en dan telt de uitslag van de storm in de keten niet');
   const reeks = job.steps || [];
-  for (const s of reeks.slice(0, reeks.indexOf(stap))) {
-    const reden = voorDeStorm(s, job, doc);
+  const ervoor = reeks.slice(0, reeks.indexOf(stap));
+  const checkouts = ervoor.filter(s => s && typeof s.uses === 'string' && /^actions\/checkout@/.test(s.uses.trim()));
+  for (const s of ervoor) {
+    const reden = voorDeStorm(s, job, doc) ||
+      (checkouts.indexOf(s) > 0 ? 'een tweede checkout: die zet een andere boom neer of een map erbij, en de Slotsuite draait in deze werkboom' : '');
     if (reden) weiger('voor de storm staat ' + JSON.stringify((s && (s.name || s.uses || s.run)) || s) + ' (' + reden + '), en de Slotsuite draait alleen de storm');
   }
   const grenzen = [stap, job].map(x => x['timeout-minutes']).filter(v => v !== undefined);

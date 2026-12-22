@@ -2095,6 +2095,8 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   const binding = '          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}\n        run: node scripts/beproeving-ci-bewijs.js --voorbereiden\n';
   const SCHIL = '        shell: bash -e scripts/nep.sh {0}\n';
   const JOBKOP = '    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap';
+  const CHECKOUT = '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n';
+  const REF = '          ref: ${{ github.sha }}\n          persist-credentials: false\n          # Het verval';
   const APT = '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n';
   for (const [naam, tekst, sc, fout] of [
     ['geen job beproeving', vervang(kop, kop.replace('beproeving:', 'storm:')), scripts, /geen job beproeving/],
@@ -2174,7 +2176,16 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
        de laatste regel (SB7b), aanvaardde de Slotsuite een blok van twee
        regels: de bouw voor de storm in zijn gewoonste vorm. */
     ['npm ci en dan een bouw, op twee regels', vervang(npmci, npmci.replace('- run: npm ci\n', '- run: |\n          npm ci\n          npm run build\n')), scripts, /voor de storm/],
-    ['een bouw en dan npm ci, op twee regels', vervang(npmci, npmci.replace('- run: npm ci\n', '- run: |\n          npm run build\n          npm ci\n')), scripts, /voor de storm/]
+    ['een bouw en dan npm ci, op twee regels', vervang(npmci, npmci.replace('- run: npm ci\n', '- run: |\n          npm run build\n          npm ci\n')), scripts, /voor de storm/],
+    /* Slotherstel, tegenkeuring 3, code: EEN TWEEDE CHECKOUT. Elke checkout
+       stond op de lijst, en voor de commit telde de eerste. Met na de checkout
+       van de run nog een van main draait de keten de storm van main, en hield
+       de Slotsuite het merk. Alleen de eerste checkout van de job mag er
+       staan: een tweede weigert in elke volgorde, ook in een eigen map. */
+    ['de commit van de run en daarna main', vervang(storm, CHECKOUT + '        with:\n          ref: main\n' + storm), scripts, /voor de storm.*tweede checkout/],
+    ['main en daarna de commit van de run', vervang(REF, REF.replace('${{ github.sha }}', 'main'),
+      vervang(storm, CHECKOUT + '        with:\n          ref: ${{ github.sha }}\n' + storm)), scripts, /voor de storm.*tweede checkout/],
+    ['een tweede checkout in een eigen map', vervang(storm, CHECKOUT + '        with:\n          path: tooling\n' + storm), scripts, /voor de storm.*tweede checkout/]
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
   /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
      dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de

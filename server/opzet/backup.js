@@ -29,8 +29,8 @@ module.exports = function maakBackup(deps) {
   const { fs, path, DATA_DIR, db, accounts, checkpointSqlite, checkpointGrootboek } = deps;
 
   const BACKUP_DIR = path.join(DATA_DIR, 'backups');
-  // De twee lijsten staan in ./backup-lijst.js; server/backupstand.js leest ze ook.
-  const { BACKUP_BESTANDEN, BACKUP_MAPPEN } = require('./backup-lijst');
+  // De lijsten staan in ./backup-lijst.js; server/backupstand.js leest ze ook.
+  const { BACKUP_BESTANDEN, BACKUP_MAPPEN, bronVan } = require('./backup-lijst');
 
   /* Een map kopieren, plat en zonder verrassingen: alleen gewone bestanden, een
      niveau diep per submap. Het archief is een map met maandbestanden, geen boom
@@ -80,7 +80,7 @@ module.exports = function maakBackup(deps) {
     const sqliteSnapshots = [];
     for (const f of BACKUP_BESTANDEN) {
       if (f.endsWith('.db-wal')) continue; // verwerkt door SQLite, nooit los kopiëren
-      const from = path.join(DATA_DIR, f);
+      const from = bronVan(DATA_DIR, f);
       if (fs.existsSync(from)) {
         const doel = path.join(dir, f);
         if (f.endsWith('.db')) {

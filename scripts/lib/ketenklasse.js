@@ -489,13 +489,47 @@ const schilBekend = schil => schil === undefined || schil === null || SCHILLEN.h
 const laadtIn = env => env !== undefined && env !== null && (typeof env !== 'object' || Array.isArray(env) || Object.keys(env).some(k => LAAD.test(k)));
 const omgevingLaadt = (stappen, tot, job, ws) => laadtIn(ws && ws.doc && ws.doc.env) || laadtIn(job && job.env) ||
   stappen.slice(0, tot + 1).some(s => laadtIn(s.env));
+/* WAT VOOR DE RIJ STAAT, STAAT OP EEN TOEGESTANE LIJST (naherstel 1 van de
+   maat, tegenkeuring, code). zetIets is een weigerlijst, en daar glipte door
+   wat bash wel uitvoert: een functie na een sleutelwoord of { ({ node() { echo
+   nep; }; }), een lus over een naam die bepaalt wat er laadt (for PATH in
+   ./nep:$PATH, en na set -a for NODE_OPTIONS in ...), sed -i op het script van
+   de rij, en exit 0, waarna de rij nooit draait. Nu moet elke opdracht voor de
+   rij in zijn stap ook onschuldig zijn, zoals voor de producent en de runner:
+   een gewone toekenning, of echo, printf, test, [, true, false, :, cat of tee
+   met alleen een gewoon bestand als uitvoer (onschuldig hieronder); set alleen
+   met -e, -u, -x, -v of -o met pipefail, errexit, nounset, xtrace of verbose;
+   geen exit; de find van de runner precies zoals ci.yml hem schrijft
+   (LEESFIND); of een script van deze boom onder scripts/ dat node draait, met
+   argumenten die onschuldig zijn, in een stap zonder eigen werkmap: een andere
+   rij van de keten, zoals de TLS-proef voor de sonde in live-monitor.yml en de
+   eerste rij van gewichtdrift in ci.yml. Al het andere bewijst niets (dicht
+   falen), ook een script dat er niet is. In de werkstromen van deze boom staat
+   voor een keten-eigen rij verder alleen set -o pipefail, set +e, die find,
+   test -n "$gevonden" en TLS_STATUS=$?. */
+const SET_OPTIE = new Set(['pipefail', 'errexit', 'nounset', 'xtrace', 'verbose']);
+function veiligVoor(o, werkmap, wortel) {
+  if (LEESFIND.test(o)) return true;
+  const rij = /^node\s+((?:\.\/)?scripts\/[\w./-]+\.(?:js|mjs|cjs))(?=\s|$)/.exec(o);
+  if (rij) return !werkmap && !rij[1].split('/').includes('..') && fs.existsSync(path.join(wortel, rij[1])) && onschuldig('echo' + o.slice(rij[0].length), werkmap);
+  if (!onschuldig(o, werkmap)) return false;
+  const k = kopVan(o);
+  if (k.woord === 'exit') return false;
+  if (k.woord !== 'set') return true;
+  for (let i = 0; i < k.rest.length; i++) {
+    const m = /^[-+]([euvx]*)(o?)$/.exec(k.rest[i]);
+    if (!m || (m[2] && !SET_OPTIE.has(k.rest[++i]))) return false;
+  }
+  return true;
+}
 function stapZet(gat, ctx, namen) {
   const st = voorDeRij(gat, ctx);
   if (!st) return true;
   const job = jobVan(gat, ctx.werkstromen), ws = (ctx.werkstromen || []).find(w => w.bestand === gat.werkstroom);
   if (omgevingLaadt(st.stappen, st.i, job, ws) || !schilBekend(schilVan(st.stappen[st.i], job, ws))) return true;
   if (st.stappen.slice(0, st.i).some(s => /GITHUB_(?:ENV|PATH)/.test(String(s.run || '')))) return true;
-  return st.voor.some(o => zetIets(o, namen));
+  const werkmap = werkmapVan(st.stappen[st.i], job, ws);
+  return st.voor.some(o => zetIets(o, namen) || !veiligVoor(o, werkmap, ctx.wortel || WORTEL));
 }
 
 /* Alleen macOS: D8 ging daarover, en de eigenaar noemde geen ander platform.

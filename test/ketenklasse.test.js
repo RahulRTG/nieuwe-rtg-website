@@ -1384,6 +1384,44 @@ test('wat de stap voor de rij zet: een omhulsel, een map, de hashtabel en een om
   }
 });
 
+/* WAT VOOR DE RIJ STAAT, STAAT OP EEN TOEGESTANE LIJST (naherstel 1 van de
+   maat, tegenkeuring, code). zetIets is een weigerlijst, en op deze vormen
+   hield een doel zijn klasse terwijl bash 5.2 iets laadt of de rij overslaat:
+   een functie na een sleutelwoord of {, een lus over een naam die bepaalt wat
+   er laadt (ook met set -a), sed -i op het script van de rij en exit 0. Een
+   ander programma voor de rij (node, npm ci) en set met een optie die
+   verandert hoe de schil de rij leest (-a, -k, -f, --), bewijzen ook niets.
+   Wat in de werkstromen voor een keten-eigen rij staat (set -o pipefail,
+   set +e, test -n), en een gewone toekenning of echo, laten de klasse staan. */
+test('wat voor de rij staat, moet onschuldig zijn: een functie na een sleutelwoord, een lus over wat laadt, sed -i, exit en een ander programma', () => {
+  const blok = (ws, doel, rij, env, voor, runsOn, als) => deelIn({ [ws]: kop.concat(job('j', runsOn, ['      - run: |'].concat(voor.map(r => '          ' + r),
+    ['          ' + rij], env ? ['        env:'].concat(Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)) : []), null, als)) }).get(doel).klasse;
+  const gevallen = [
+    ['live-monitor.yml', 'scripts/sonde.js', 'node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', { RTG_LIVE_URL: '${{ vars.RTG_LIVE_URL }}' }, null, LIVE_ALS, 'productie'],
+    ['w.yml', 'scripts/native-rehearsal.js', 'node scripts/native-rehearsal.js .release/native/candidate.rtgp', null, 'macos-15', null, 'platform'],
+    ['w.yml', 'scripts/evidence-base.js', 'node scripts/evidence-base.js', { GITHUB_TOKEN: '${{ github.token }}' }, null, null, 'geheim'],
+    ['w.yml', 'scripts/outputcollect.js', 'node scripts/outputcollect.js ../c x "$CI_RUN_ID" ../uit', { CI_RUN_ID: '${{ inputs.ci_run }}' }, null, null, 'vorige-run']];
+  for (const [ws, doel, rij, env, runsOn, als, klasse] of gevallen) {
+    assert.equal(blok(ws, doel, rij, env, [], runsOn, als), klasse, 'de opzet: ' + doel);
+    assert.equal(blok(ws, doel, rij, env, ['set -o pipefail', 'set +e', 'set -euo pipefail', 'STATUS=0', 'echo klaar > klaar.txt', 'test -n "$STATUS"', 'true', ':'],
+      runsOn, als), klasse, 'onschuldig voor ' + doel);
+    for (const voor of [['{ node() { echo nep; }; }'], ['if node() { echo nep; }; then :; fi'], ['while node() { echo nep; }; do break; done'],
+      ['for PATH in "./nep:$PATH"; do :; done'], ['set -a', 'for NODE_OPTIONS in --require=./nep.js; do :; done'], ['for HOME in ./nep; do :; done'],
+      ['sed -i s/a/b/ ' + doel], ['exit 0'], ['if true; then exit 0; fi'], ['node scripts/nep.js'], ['npm ci'], ['set -a'], ['set -k'], ['set -f'], ['set -- x'], ['set - x'],
+      ['set -o posix'], ['node scripts/check.js "$(cat x)"'], ['node scripts/check.js > ' + doel], ['node --require ./nep.js scripts/check.js'],
+      ['node scripts/../scripts/check.js']])
+      assert.equal(blok(ws, doel, rij, env, voor, runsOn, als), null, doel + ' na ' + voor.join(' / '));
+    /* Een andere rij van de keten: een script van deze boom, met onschuldige argumenten. */
+    assert.equal(blok(ws, doel, rij, env, ['node scripts/check.js "$STATUS" --x > uit.txt', 'STATUS=$?'], runsOn, als), klasse, 'een script van deze boom voor ' + doel);
+  }
+  /* In een eigen werkmap is scripts/ een andere map: dan bewijst ook een script van deze boom niets. */
+  const elders = voor => deelIn({ 'live-monitor.yml': kop.concat(job('j', null, ['      - run: |'].concat(voor.map(v => '          ' + v),
+    ['          node scripts/sonde.js "$RTG_LIVE_URL" --json=sonde.json', '        env:', '          RTG_LIVE_URL: ${{ vars.RTG_LIVE_URL }}',
+      '        working-directory: ${{ github.workspace }}/elders']), null, LIVE_ALS)) }).get('scripts/sonde.js').klasse;
+  assert.equal(elders(['STATUS=0']), 'productie', 'de opzet: de sonde in een eigen werkmap');
+  assert.equal(elders(['node scripts/check.js']), null, 'een script in een eigen werkmap');
+});
+
 /* EEN ANDERE VORM IN DE SLOTSUITE VERANDERT DE AARD NIET (tegenkeuring D3
    ronde 2). Hier haalde een andere vorm in de Slotsuite een doel met een
    bewezen klasse uit keten-eigen, maar alleen als een stap van de Slotsuite

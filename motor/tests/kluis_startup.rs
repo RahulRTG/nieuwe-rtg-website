@@ -99,7 +99,8 @@ struct Motor { kind: Child, adres: String, log: Arc<Mutex<String>>, lezer: Optio
 impl Motor {
     fn start(mut opdracht: Command) -> Motor {
         let adres = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
-        let mut kind = opdracht.env("RTG_MOTOR_ADDR", &adres).stderr(Stdio::piped()).spawn().unwrap();
+        let mut kind = opdracht.env("RTG_MOTOR_ADDR", &adres).stderr(Stdio::piped()).spawn()
+            .expect("de motor start niet; draait deze toets als root, dan moet gebruiker 65534 de proefmap kunnen betreden (zet TMPDIR anders op een map waar dat mag)");
         let log = Arc::new(Mutex::new(String::new()));
         let (uit, naar) = (kind.stderr.take().unwrap(), Arc::clone(&log));
         let lezer = std::thread::spawn(move || for regel in BufReader::new(uit).lines().map_while(Result::ok) {

@@ -238,7 +238,8 @@ fn laad_of_maak_keyring(pad: &Path, heeft_data: bool) -> Result<(Vec<[u8; SLEUTE
         /* Eerst de naam, dan pas de sleutel. Van twee motoren die tegelijk voor het
            eerst starten krijgt er zo maar één de naam; anders houden ze elk een eigen
            sleutel, en één daarvan staat nergens op schijf. Lukt het schrijven niet, dan
-           komt de naam weer vrij voor een volgende start. */
+           komt de naam weer vrij voor een volgende start. Na een harde stop ertussen staat
+           er een lege ring zonder data; het log zegt dan dat die opzij mag. */
         schrijf_sync(pad, "", true)
             .and_then(|_| schrijf_keyring(pad, &ring, 0).inspect_err(|_| { let _ = fs::remove_file(pad); }))
             .map_err(|e| format!("nieuwe sleutelring is niet te schrijven: {}", e))?;
@@ -458,8 +459,8 @@ impl Kluis {
 
        Anti-terugrol: `manifest.gen >= keyring.gen`. De keyring bewaart de hoogste
        generatie die ooit duurzaam bedoeld was; we schrijven eerst de datafile en
-       daarna pas de keyring, dus na een crash kan de datafile één generatie VOOR
-       lopen (dat is OK), maar nooit ACHTER (dat = terugrol). Een oudere datafile
+       daarna pas de keyring, dus na een crash kan de datafile VOOR lopen (dat is
+       OK), maar nooit ACHTER (dat = terugrol). Een oudere datafile
        terugzetten valt zo op. (Restrisico: wie ook de keyring-sidecar terugrolt
        naar exact dezelfde oude generatie krijgt een oude-maar-consistente stand;
        forgen of records uit verschillende standen mengen lukt daarmee nog steeds
@@ -1228,9 +1229,8 @@ mod tests {
         std::fs::remove_dir_all(&d).ok();
     }
 
-    /* Een datafile die er staat maar niet te lezen is, opende eerst als een lege
-       kluis. Op generatie 0 (crash tussen datafile en anker) zelfs schrijfbaar, en
-       dan schreef de eerstvolgende flush de oude records weg. */
+    /* Een datafile die er staat maar niet te lezen is, opende eerst als een lege,
+       schrijfbare kluis. De eerstvolgende flush schreef de oude records dan weg. */
     #[test]
     fn onleesbaar_kluisbestand_is_geen_lege_kluis() {
         for ring in [OUDE_RING, &OUDE_RING.replace("gen 2", "gen 0")] {

@@ -235,10 +235,10 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     nieuwe; tot dan valt een teruggezet record niet op. Een oudere motor kent de
     nieuwe vorm niet en kan zo'n kluis alleen nog lezen.
   - **Dicht bij twijfel:** alleen een eerste start, zonder sleutelbestand én
-    zonder datafile, maakt een verse sleutel. Is de sleutelring leeg, onleesbaar
-    of op één regel beschadigd, ontbreekt hij terwijl er een datafile staat, of
-    is die datafile zelf niet te lezen, dan gaat de kluis niet open en blijven
-    beide bestanden zoals ze zijn. Een kapotte regel overslaan kan niet: een
+    zonder datafile, maakt een verse sleutel. Is de sleutelring leeg of onleesbaar,
+    heeft hij een ongeldige regel, ontbreekt hij terwijl er een datafile staat, of
+    is die datafile als geheel niet te lezen, dan gaat de kluis niet open en blijven
+    beide bestanden zoals ze zijn. Een ongeldige regel overslaan kan niet: een
     record vindt zijn sleutel op positie. Het geld in hetzelfde proces draait
     door, elke `/api/kluis/*` antwoordt 503 met de reden, en het log zegt wat er
     te herstellen is. Restrisico: zijn beide bestanden weg, dan is dat van een

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-22T06:57:50.585Z",
-   "commit": "ff7e5cd9",
+   "op": "2026-12-22T09:34:25.001Z",
+   "commit": "c57325af",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4072,6 +4072,7 @@
      "server/lib/mutatiecontracten-tegoedbon.js",
      "server/lib/mutatiecontracten-teruggave.js",
      "server/lib/mutatiecontracten-terugvast.js",
+     "server/lib/mutatiecontracten-terugweg.js",
      "server/lib/mutatiecontracten-ticketcodes.js",
      "server/lib/mutatiecontracten-toestemming.js",
      "server/lib/mutatiecontracten-tweedehand.js",
@@ -4653,6 +4654,7 @@
      "server/routes/member/bureau.js",
      "server/routes/member/cadeaukaart.js",
      "server/routes/member/comm-stand.js",
+     "server/routes/member/comm-taal.js",
      "server/routes/member/comm.js",
      "server/routes/member/gegevens.js",
      "server/routes/member/gegevenskaart.js",
@@ -6612,7 +6614,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "5d425031f9e749e2",
+  "ROUTEBRON.json": "e0934a45c75dee87",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -13228,7 +13230,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 103,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13254,7 +13256,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 71,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13267,7 +13269,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 43,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -13319,7 +13321,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 137,
+    "regel": 140,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35458,7 +35460,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/taal.js",
-    "regel": 11,
+    "regel": 13,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -35471,7 +35473,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/taal.js",
-    "regel": 14,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

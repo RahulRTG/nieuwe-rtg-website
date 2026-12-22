@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-22T06:57:50.585Z",
-  "commit": "ff7e5cd9",
+  "op": "2026-12-22T09:34:25.001Z",
+  "commit": "c57325af",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4070,6 +4070,7 @@
     "server/lib/mutatiecontracten-tegoedbon.js",
     "server/lib/mutatiecontracten-teruggave.js",
     "server/lib/mutatiecontracten-terugvast.js",
+    "server/lib/mutatiecontracten-terugweg.js",
     "server/lib/mutatiecontracten-ticketcodes.js",
     "server/lib/mutatiecontracten-toestemming.js",
     "server/lib/mutatiecontracten-tweedehand.js",
@@ -4651,6 +4652,7 @@
     "server/routes/member/bureau.js",
     "server/routes/member/cadeaukaart.js",
     "server/routes/member/comm-stand.js",
+    "server/routes/member/comm-taal.js",
     "server/routes/member/comm.js",
     "server/routes/member/gegevens.js",
     "server/routes/member/gegevenskaart.js",
@@ -15539,7 +15541,7 @@
   {
    "route": "POST /api/comm/begin",
    "bestand": "server/routes/member/comm.js",
-   "regel": 103,
+   "regel": 106,
    "samengesteld": false
   },
   {
@@ -15551,13 +15553,13 @@
   {
    "route": "POST /api/comm/gesprek",
    "bestand": "server/routes/member/comm.js",
-   "regel": 71,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/comm/inbox",
    "bestand": "server/routes/member/comm.js",
-   "regel": 43,
+   "regel": 45,
    "samengesteld": false
   },
   {
@@ -15581,7 +15583,7 @@
   {
    "route": "POST /api/comm/stuur",
    "bestand": "server/routes/member/comm.js",
-   "regel": 137,
+   "regel": 140,
    "samengesteld": false
   },
   {
@@ -25925,13 +25927,13 @@
   {
    "route": "POST /api/member/taal",
    "bestand": "server/routes/member/taal.js",
-   "regel": 11,
+   "regel": 13,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/taal/zet",
    "bestand": "server/routes/member/taal.js",
-   "regel": 14,
+   "regel": 16,
    "samengesteld": false
   },
   {

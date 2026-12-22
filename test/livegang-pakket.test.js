@@ -58,7 +58,8 @@ test('live-compose ontsluit native HTTPS en schermt herstel af', () => {
 });
 
 test('live-, motorinit-, herstel- en backupscript zijn geldige shell en herstel is dubbel bevestigd', () => {
-  for (const bestand of ['scripts/docker/live.sh', 'scripts/docker/motor-init.sh', 'scripts/docker/herstel.sh', 'scripts/docker/backup.sh']) {
+  for (const bestand of ['live.sh', 'motor-init.sh', 'herstel.sh', 'backup.sh', 'backup-envelop.sh', 'backup-controle.sh',
+    'backup-sleutel.sh'].map(naam => 'scripts/docker/' + naam)) {
     const r = spawnSync('sh', ['-n', path.join(ROOT, bestand)], { encoding: 'utf8' });
     assert.equal(r.status, 0, bestand + ': ' + r.stderr);
   }

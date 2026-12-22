@@ -107,6 +107,10 @@ if (publiek) {
     fouten.push('Native live-HTTPS vereist RTG_TLS=1 en RTG_ACME=1.');
   if (env.RTG_ACME_STAGING === '1')
     fouten.push('RTG_ACME_STAGING=1 gebruikt geen publiek vertrouwd certificaat en is verboden voor livegang.');
+  /* De app start wel op klassiek, maar live.sh meet na de wissel het publieke
+     TLS-bewijs. Dat zakt dan, en de uitrol rolt terug. Liever hier dan daar. */
+  if (tlsBeleid.keur(env).stand === 'klassiek')
+    fouten.push('RTG_TLS_BELEID=klassiek levert geen publiek TLS-bewijs (RTG_TLS_KWANTUM); live.sh zou de uitrol daarop terugdraaien.');
   if (!env.RTG_TLS_EMAIL || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.RTG_TLS_EMAIL))
     fouten.push('RTG_TLS_EMAIL ontbreekt of is ongeldig; certificaatmeldingen kunnen dan niet aankomen.');
   if (env.RTG_PROXY_HOPS !== '0')

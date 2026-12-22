@@ -214,6 +214,31 @@ De app kan HTTPS zelf termineren, zonder nginx/Caddy ervoor:
 
 Het sleutelmateriaal (self-signed cert, ACME-accountsleutel, opgehaalde certificaten) staat onder `<datamap>/tls/` en wordt nooit gecommit. Een reverse proxy/CDN (Cloudflare) ervoor mag nog steeds — dan laat je `RTG_TLS` uit en blijft `trust proxy` de bron van waarheid voor `X-Forwarded-Proto`.
 
+**Welke sleutels er worden uitgewisseld.** Het beleid staat op één plek
+(`server/lib/tls-beleid.js`, instellingen in `.env.example`). Standaard is TLS 1.3
+de vloer en krijgt elke client die het kan de hybride groep X25519MLKEM768: wie
+dat verkeer nu opneemt, moet later zowel de kromme als ML-KEM breken om het te
+lezen. In productie start de server niet op een Node die die groep niet kent,
+tenzij iemand bewust `RTG_TLS_BELEID=klassiek` heeft gezet.
+
+Twee grenzen, en die staan hier omdat het beleid ze niet kan oplossen:
+
+- **Het geldt alleen waar de app zelf TLS spreekt.** Handelt een tunnel, een CDN of
+  een eigen proxy de TLS af, dan bepaalt die wat een bezoeker krijgt en zegt
+  `RTG_TLS_BELEID` niets. Dan is alleen de publieke proef een antwoord:
+  `node scripts/publieke-tls-proef.js https://jouwdomein`.
+- **Het certificaat blijft klassiek.** Het bewijs dat een bezoeker met deze server
+  praat, is een gewone WebPKI-handtekening. Die houdt vandaag een vervalser tegen,
+  niet een toekomstige aanvaller met een kwantumcomputer. Voor opgenomen verkeer
+  maakt dat niet uit; daar beslist de sleuteluitwisseling.
+
+De proef doet daarom twee handdrukken: een gewone, en een die alleen hybride
+groepen aanbiedt. Lukt de tweede niet, dan zakt hij op `RTG_TLS_KWANTUM`. Kan de
+Node waarop hij draait het zelf niet, dan op `RTG_TLS_KWANTUM_ONMEETBAAR`: werk
+dan die Node bij (OpenSSL 3.5 of nieuwer), want over de rand is er dan niets
+gezegd. `live:deploy` draait hem na de wissel met de Node van de host, en
+`live:check` kijkt vooraf of die het kan.
+
 ### Backup en herstel (oefen dit, geloof het niet)
 
 De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
@@ -647,9 +672,10 @@ dev-lekken, registratie/eigenaar/backoffice werken.
    vorige immutable app- en backupset terug. Readiness accepteert geen
    self-signed certificaat: ook bij de lokale loopbackproef blijven APP_URL,
    SNI, hostnamecontrole en de publieke trustketen leidend. `npm run live:probe`
-   meet daarna via echte DNS de certificaatketen/SAN/looptijd, HSTS en de
-   padbehoudende HTTP→HTTPS-redirect en bewaart
-   `.release/publieke-tls-bewijs.json`; vervolgens lopen veiligheidsrand en SLO.
+   meet daarna via echte DNS de certificaatketen/SAN/looptijd, TLS 1.3 met een
+   hybride sleuteluitwisseling, HSTS en de padbehoudende HTTP→HTTPS-redirect en
+   bewaart `.release/publieke-tls-bewijs.json`; vervolgens lopen veiligheidsrand
+   en SLO.
 
 - [ ] `npm run live:golive` geeft exitcode 0 in de productiecontainer. Op een
       verse host mag de eerste ronde uitsluitend op `RTG_OWNER_BOOTSTRAP`
@@ -675,7 +701,7 @@ dev-lekken, registratie/eigenaar/backoffice werken.
 - [ ] De sleutels (`RTG_ENC_KEY`, `RTG_VAULT_KEY`, `RTG_SECRET_KEY`) staan als omgevingsvariabele, **niet** in de datamap. Zonder deze regel schrijft de server ze als bestand naast de data, en dan opent een gestolen schijf zichzelf
 - [ ] Weet dat de outbox met een sleutel versleuteld is: mislukte verzendingen teruglezen gaat met `npm run outbox` (met dezelfde `RTG_ENC_KEY`)
 - [ ] `DATABASE_URL` gezet, PostgreSQL draait; back-up/restore van de database één keer geoefend
-- [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur
+- [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur, en moet dan zelf TLS 1.3 met X25519MLKEM768 geven
 - [ ] Redis draait; `REDIS_URL` en `RTG_PIN_ENTERPRISE=1` zijn gezet, en een
       startproef zonder Redis is aantoonbaar geblokkeerd
 - [ ] `ERR_WEBHOOK_URL` gezet, en de **zelfproef** op het techniekbord komt

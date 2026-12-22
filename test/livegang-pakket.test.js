@@ -273,6 +273,11 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
     const beleid = metHostNode([path.join(ROOT, 'scripts/docker/controle.js'), '--publiek']);
     assert.equal(beleid.status, 1, beleid.stdout + beleid.stderr);
     assert.match(beleid.stdout, /✗ RTG_TLS_BELEID="streng" bestaat niet/);
+    fs.writeFileSync(envPad, envTekst + 'RTG_TLS_BELEID=klassiek\n', { mode: 0o600 });
+    const klassiek = metHostNode([path.join(ROOT, 'scripts/docker/controle.js'), '--publiek']);
+    assert.equal(klassiek.status, 1, klassiek.stdout + klassiek.stderr);
+    assert.match(klassiek.stdout, /✗ RTG_TLS_BELEID=klassiek levert geen publiek TLS-bewijs/,
+      'een uitrol die na de wissel zeker terugrolt, begint niet');
     fs.writeFileSync(envPad, envTekst, { mode: 0o600 });
 
     fs.appendFileSync(envPad, 'RTG_ACME_STAGING=1\n');

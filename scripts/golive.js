@@ -410,7 +410,9 @@ const { leesEnvBestand } = goliveEnv;
   if (env.RTG_TLS === '1' && env.RTG_ACME === '1')
     console.log(' - Native TLS/ACME staat klaar; DNS moet naar deze server wijzen en poort 80/443 moet publiek bereikbaar zijn.');
   else
-    console.log(' - TLS-terminatie via de gekozen reverse proxy/load balancer moet nog buiten de app worden ingericht.');
+    console.log(' - TLS-terminatie via de gekozen reverse proxy/load balancer moet nog buiten de app worden ingericht. ' +
+      'RTG_TLS_BELEID telt daar niet: ook die rand moet TLS 1.3 met X25519MLKEM768 geven.');
+  console.log(' - Wat een bezoeker echt krijgt, zegt alleen de publieke TLS-proef na de uitrol (npm run live:probe).');
   console.log(' - Volumetrische DDoS-bescherming vóór de server is afhankelijk van het risicoprofiel; de app-WAF is de tweede linie.');
   console.log(' - Een onafhankelijke pentest voor de lancering; eigen tests vervangen geen vreemde ogen.');
   console.log('   (Backups: npm run live:backup; herstel: npm run live:restore -- <timestamp>.)');

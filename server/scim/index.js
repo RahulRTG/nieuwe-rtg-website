@@ -119,9 +119,10 @@ async function maak(accounts, org, gegevens, gebruikersync) {
     tier: 'guest', realName: naam, phone: null   // identiteit is geen betaald abonnement
   });
   if (typeof accounts.setEmailVerified === 'function') accounts.setEmailVerified(user.id);
-  /* Vastleggen dat dit account van deze organisatie is. Het subject is hier de
-     e-mail-hash: de IdP heeft nog geen SSO-sub afgegeven (die komt pas bij de
-     eerste inlog), en bij die inlog wordt het account op adres teruggevonden. */
+  /* Vastleggen dat dit account van deze organisatie is. Het subject is hier het
+     e-mailadres, waarvan legVast alleen een zoekwaarde bewaart: de IdP heeft nog
+     geen SSO-sub afgegeven (die komt pas bij de eerste inlog), en bij die inlog
+     wordt het account op adres teruggevonden. */
   sso.legVast(org, 'scim:' + email, user.id);
   if (gegevens.active === false) accounts.zetActief(user.id, false);
   return { user: accounts.getUserById(user.id), bestond: false };

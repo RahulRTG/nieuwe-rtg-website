@@ -149,6 +149,13 @@ Heb je meer machines, draai het dan op elke machine, want elke `rtg.db` is een e
 bestand. `test/personeelsnaam.test.js` en `test/personeelsnaam.pg.test.js` zoeken de
 bestanden byte voor byte af.
 
+Wie via de provider van zijn werkgever binnenkomt, wordt herkend aan het `subject`
+dat die provider stuurt. Bij SAML is dat vaak het e-mailadres, en bij SCIM altijd.
+`sso_identiteiten` bewaart daarvan alleen een HMAC onder een eigen doelsleutel, met de
+organisatie erin (`server/sso/identiteiten.js`); niets in huis toont een subject, dus
+er staat ook geen versleutelde kopie naast. Een rij van voor december 2026 gaat om bij
+de eerstvolgende inlog, en wie niet meer inlogt bij `--migreer`.
+
 ### Opgeslagen bestanden zijn aan hun naam gebonden
 
 Hetzelfde geldt voor de bestandsopslag (`server/kluis.js`). De versleuteling
@@ -183,7 +190,8 @@ app dus eerst stil, anders kan hij de hersleutelde rijen niet lezen. Met Postgre
 hoeft dat niet: daar maakt `--roteer` alleen de sleutel. Zet de ring op elke
 instance, herstart ze een voor een, en laat dan `--migreer` de waarden omzetten.
 
-Wat **niet** meeroteert zijn de zoek-hashes op e-mail en telefoon. Die zijn een
+Wat **niet** meeroteert zijn de zoek-hashes op e-mail en telefoon, en de zoekwaarde
+op het subject van een SSO-koppeling. Die zijn een
 HMAC met de oorspronkelijke sleutel en staan als opzoeksleutel in de database —
 zouden ze meebewegen, dan kon niemand meer op zijn e-mailadres inloggen, en
 halverwege een rotatie zou de helft van de leden buitenstaan. Die sleutel blijft

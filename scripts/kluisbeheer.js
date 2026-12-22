@@ -40,13 +40,14 @@
    Een draaiende app kent een nieuwe sleutel pas na een herstart. Zonder PostgreSQL
    hersleutelt --roteer meteen, dus zet de app daar eerst stil; met PostgreSQL stopt
    --roteer na het maken van de sleutel: eerst de ring overal, dan --migreer.
-   De zoek-hashes op e-mail en telefoon roteren NIET mee; die blijven op de
-   oorspronkelijke sleutel, anders kan niemand meer op zijn e-mailadres inloggen. */
+   De zoek-hashes op e-mail, telefoon en het SSO-subject roteren NIET mee; die blijven
+   op de oorspronkelijke sleutel, anders herkent de volgende inlog niemand meer. */
 const accounts = require('../server/accounts');
 accounts.init();
 const S = require('../server/accounts/state');
 const onderhoud = require('../server/accounts/onderhoud');
 const mirror = require('../server/accounts/mirror');
+const sso = require('../server/sso/identiteiten');
 const inPg = require('./lib/kluisbeheer-pg');
 
 const migreren = process.argv.includes('--migreer');
@@ -56,6 +57,15 @@ function toon(label, s) {
   console.log('  ' + label.padEnd(8) + s.rijen + ' rijen | ' + s.gebonden + ' gebonden, ' +
     s.ongebonden + ' ongebonden (' + s.plat + ' zonder versleuteling), ' + s.onleesbaar + ' onleesbaar | ' +
     s.oudeSleutel + ' op een oude sleutel | ' + s.sleutels + ' sleutel(s) in de ring');
+}
+
+/* De koppelingen met een provider (server/sso/identiteiten.js) staan alleen in rtg.db,
+   ook met PostgreSQL. Ze dragen geen kluiswaarde maar een zoekwaarde, dus ze tellen
+   apart en doen niet mee aan een nieuwe sleutel. */
+function toonSso() {
+  const open = sso.leesbaar(S.db).length;
+  if (open) console.log('  sso:    ' + open + ' koppeling(en) met een provider dragen het subject nog leesbaar, vaak een e-mailadres');
+  return open;
 }
 
 function waarschuwOnleesbaar(s) {
@@ -101,6 +111,7 @@ async function hoofd(pg) {
     Object.entries(onderhoud.TABELLEN).map(([t, k]) => t + ': ' + k.join(', ')).join('; ') + ')\n');
   const voor = await neemStand();
   toon('nu:', voor);
+  const ssoOpen = toonSso();
 
   if (!migreren && !roteren) {
     const stuk = waarschuwOnleesbaar(voor);
@@ -113,7 +124,8 @@ async function hoofd(pg) {
       console.log('\n  ' + voor.oudeSleutel + ' rij(en) staan nog op een oudere sleutel uit de ring.');
       console.log('  Draai `npm run kluisbeheer -- --migreer` om de rotatie af te maken.');
     }
-    if (!stuk && !voor.ongebonden && !voor.oudeSleutel) {
+    if (ssoOpen) console.log('\n  Draai `npm run kluisbeheer -- --migreer` om die koppelingen op een zoekwaarde te zetten.');
+    if (!stuk && !voor.ongebonden && !voor.oudeSleutel && !ssoOpen) {
       console.log('\n  De kluis is rond: elke gevulde kolom is gebonden en staat op de actieve sleutel.');
     }
     return !stuk;
@@ -138,6 +150,7 @@ async function hoofd(pg) {
     uitslag = pg ? await inPg.migreer(pg) : onderhoud.migreer(S.db);
   }
   console.log('  ' + uitslag.rijen + ' rij(en) herzegeld, ' + uitslag.kolommen + ' kolom(men) bijgewerkt.');
+  if (ssoOpen) console.log('  ' + sso.zetAllesOm(S.db) + ' koppeling(en) met een provider op een zoekwaarde gezet.');
   const schoon = await ruimOp(pg);
 
   const na = await neemStand();

@@ -3,10 +3,11 @@
 
    test/rust.test.js doorzoekt de datamap op wat een lid invult. Deze toets doet
    hetzelfde voor wat het huis er zelf naast zet, en wat een back-upset jaren
-   bewaart: het archief van afgeronde tickets, de kopie die een upgrade vooraf maakt
-   en de namen van het personeel in rtg.db. Alles gaat via de gewone deuren naar
-   binnen, dan stopt de server, en dan wordt elk bestand in de datamap byte voor byte
-   doorzocht. Daarna moet de app het nog gewoon kunnen lezen.
+   bewaart: het archief van afgeronde tickets, de kopie die een upgrade vooraf maakt,
+   en in rtg.db de namen van het personeel en wie iemand bij zijn provider is. Alles
+   gaat via de gewone deuren naar binnen, dan stopt de server, en dan wordt elk bestand
+   in de datamap byte voor byte doorzocht. Daarna moet de app het nog gewoon kunnen
+   lezen.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
      archiefregels.js voegToe zonder kluis.versleutel, en geen
@@ -16,6 +17,7 @@
        verzegel(BACKUP_DIR) voor de dagkopie                                 toets 2
      een db.json die bij de start niet wordt overgenomen (db/starten.js)     toets 5
      een personeelsnaam die niet wordt gezegeld (accounts/staff-naam.js)     toets 2
+     het SAML-subject zelf als zoekwaarde (sso/identiteiten.js)              toets 2
 
    Draai: node --test test/rust-naast.test.js
    ========================================================================== */
@@ -27,13 +29,15 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { startServer, stopNet, stopHard, maakBetaaldRtgTestaccount } = require('./helper');
+const idp = require('./saml-idp');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rust-naast-'));
 const DATA = path.join(TMP, 'data');
 /* De sleutels buiten de datamap, zoals het hoort: toets 5 zet een back-up terug.
    In process.env, zodat ook de hulpprocessen van ./helper.js ze hebben. */
 for (const naam of ['RTG_ENC_KEY', 'RTG_VAULT_KEY', 'RTG_SECRET_KEY']) process.env[naam] = crypto.randomBytes(32).toString('hex');
-const ENV = { SMTP_URL: '', RTG_DATA_DIR: DATA };
+const ONS = 'https://rtg.test';
+const ENV = { SMTP_URL: '', RTG_DATA_DIR: DATA, APP_URL: ONS };
 /* Afgeronde tickets gaan pas na een kwartaal het archief in. Deze regel zet voor
    een hele server de klok honderd dagen verder; server/archief.js leest Date.now. */
 const LATER = path.join(TMP, 'later.js');
@@ -42,7 +46,8 @@ fs.writeFileSync(LATER, 'const nu = Date.now.bind(Date); Date.now = () => nu() +
 const NAALD = {
   adres: 'Naaldenkade 41-XKCD, Ibiza',
   allergie: 'NAALD-ALLERGIE-CASHEW-5521',
-  medewerker: 'Naald Zilvermeeuw-Vandaele'
+  medewerker: 'Naald Zilvermeeuw-Vandaele',
+  subject: 'naald.grutto@naast-klant.nl'
 };
 
 const api = (base, pad, body, token) => fetch(base + pad, { method: 'POST',
@@ -70,7 +75,27 @@ async function dagkopieNa(moment) {
   throw new Error('de dagkopie kwam niet af');
 }
 
-let srv, kopie, ref, later, upgradekopie, collega;
+/* Een klant met zijn eigen SAML-provider, waar het subject het e-mailadres is. */
+const PROVIDER = 'https://idp.naast-klant.nl', IDP = idp.sleutelpaar('naast.test');
+async function zetProvider(base) {
+  const { token } = await json(base, '/api/techniek/inloggen', { login: 'roellie.i@gmail.com', wachtwoord: 'Imran' });
+  await json(base, '/api/techniek/sso', { org: 'O-NAAST', naam: 'Naast', issuer: PROVIDER, clientId: 'c', domeinen: 'naast-klant.nl' }, token);
+  await json(base, '/api/techniek/sso/saml', { org: 'O-NAAST', entityId: PROVIDER, ssoUrl: PROVIDER + '/sso', certificaat: IDP.cert }, token);
+}
+async function viaSaml(base, email = NAALD.subject) {
+  const heen = await fetch(base + '/api/sso/saml/start?org=O-NAAST&terug=%2F', { redirect: 'manual' });
+  const relay = new URL(heen.headers.get('location')).searchParams.get('RelayState');
+  const { xml } = idp.geldig({ id: '_n-' + crypto.randomBytes(6).toString('hex'), issuer: PROVIDER, sub: NAALD.subject, email,
+    acs: ONS + '/api/sso/saml/acs', publiek: ONS + '/saml/metadata', inResponseTo: relay, naam: 'Naald Grutto', key: IDP.key });
+  const terug = await fetch(base + '/api/sso/saml/acs', { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ SAMLResponse: Buffer.from(xml).toString('base64'), RelayState: relay }) });
+  assert.equal(terug.status, 302, 'de assertie wordt aanvaard');
+  const { state } = await json(base, '/api/sso/wissel', { sso: new URL(terug.headers.get('location'), base).searchParams.get('sso') });
+  return state.user.id;
+}
+
+let srv, kopie, ref, later, upgradekopie, collega, samlLid;
 const alsCollega = base => json(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: collega.staff.id, pin: collega.pin });
 test.before(async () => {
   srv = await startServer({ env: ENV });
@@ -79,6 +104,8 @@ test.before(async () => {
   maakBetaaldRtgTestaccount(DATA, 'naast@rtg.test');
   const { staff } = await json(srv.base, '/api/supplier/roster', { code: 'KIKUNOI' });
   const manager = (await json(srv.base, '/api/supplier/login', { code: 'KIKUNOI', staffId: staff.find(x => x.role === 'manager').id, pin: '1234' })).token;
+  await zetProvider(srv.base);
+  samlLid = await viaSaml(srv.base);
   collega = await json(srv.base, '/api/supplier/staff/add', { name: NAALD.medewerker, func: 'Bediening' }, manager);
   assert.equal(collega.staff.name, NAALD.medewerker);
   await alsCollega(srv.base);
@@ -134,6 +161,7 @@ test('3. en de app leest het gewoon terug', async () => {
   const { staff } = await json(srv.base, '/api/supplier/roster', { code: 'KIKUNOI' });
   assert.equal(staff.find(x => x.id === collega.staff.id).name, NAALD.medewerker, 'de personeelslijst toont de naam');
   assert.ok((await alsCollega(srv.base)).token, 'en inloggen werkt');
+  assert.equal(await viaSaml(srv.base, 'nieuw.adres@naast-klant.nl'), samlLid, 'de provider komt op hetzelfde account uit, aan het subject herkend');
 });
 
 test('4. gaat er een regel niet open, dan zegt de export dat zelf', async () => {

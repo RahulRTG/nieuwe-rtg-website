@@ -236,3 +236,52 @@ test('20. een OPENBAAR adres zonder NODE_ENV weigert ook de proefstanden die zic
   assert.equal([...r.fouten, ...r.hardeFouten].some(f => f.includes('RTG_STAATLOG')), false,
     'RTG_STAATLOG=false zet niets aan en hoort de start niet te breken');
 });
+
+/* DE HYBRIDE SLEUTELUITWISSELING. Kan de Node onder de server geen
+   X25519MLKEM768, dan daalt elke verbinding stil naar klassiek -- na een wissel
+   van basisimage, zonder dat er een regel code verandert. Op deze machine staat
+   zo'n Node niet, dus een voorgeladen bestand geeft het ene antwoord dat hij zou
+   geven (test/lib/node-zonder-mlkem.cjs); het startpad zelf is het echte. */
+function startProductie(extra, voorladen) {
+  const path = require('node:path'); const fs = require('node:fs');
+  const map = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-tlspoort-'));
+  const kind = require('node:child_process').spawn(process.execPath,
+    [...(voorladen ? ['--require', path.join(__dirname, 'lib', 'node-zonder-mlkem.cjs')] : []), path.join(__dirname, '..', 'server', 'server.js')],
+    { env: { PATH: process.env.PATH, HOME: map, RTG_DATA_DIR: map, STUN_UIT: '1', ...VEILIG, ...extra }, stdio: ['ignore', 'pipe', 'pipe'] });
+  return new Promise(klaar => {
+    let uit = '';
+    /* Voorbij de keuring gaat dit proces PostgreSQL en Redis zoeken; daar gaat
+       deze toets niet over, dus het stopt zodra de keuring zijn oordeel geeft. */
+    const lees = d => { uit += d; if (/productieconfiguratie gecontroleerd: in orde/.test(uit)) kind.kill('SIGKILL'); };
+    kind.stdout.on('data', lees); kind.stderr.on('data', lees);
+    const klok = setTimeout(() => kind.kill('SIGKILL'), 60000);
+    kind.on('exit', code => { clearTimeout(klok); fs.rmSync(map, { recursive: true, force: true }); klaar({ code, uit }); });
+  });
+}
+
+test('21. productie op een Node zonder hybride groep weigert de start; alleen een uitgesproken klassiek mag', async () => {
+  const goed = await startProductie({}, false);
+  assert.match(goed.uit, /productieconfiguratie gecontroleerd: in orde/, 'met deze Node komt dezelfde configuratie langs de keuring:\n' + goed.uit.slice(-800));
+
+  const zonder = await startProductie({}, true);
+  assert.equal(zonder.code, 1, zonder.uit.slice(-800));
+  assert.match(zonder.uit, /kent de groep X25519MLKEM768 niet/);
+  assert.match(zonder.uit, /\[config\] 1 configuratiefout\(en\) in productie; start afgebroken/, 'en dat is de enige reden');
+
+  const bewust = await startProductie({ RTG_TLS_BELEID: 'klassiek' }, true);
+  assert.match(bewust.uit, /productieconfiguratie gecontroleerd: in orde/, bewust.uit.slice(-800));
+  assert.match(bewust.uit, /RTG_TLS_BELEID=klassiek: de hybride sleuteluitwisseling staat UIT/, 'en dat staat in het opstartlog');
+});
+
+test('22. een TLS-beleid dat niet bestaat of zichzelf tegenspreekt is overal een harde fout', () => {
+  for (const NODE_ENV of ['production', 'development', 'test', undefined])
+    for (const tls of [{ RTG_TLS_BELEID: 'streng' }, { RTG_TLS_MIN: '1.0' }, { RTG_TLS_BELEID: 'eis', RTG_TLS_MIN: '1.2' }])
+      assert.ok(config.valideer({ ...VEILIG, NODE_ENV, APP_URL: 'http://localhost:3000', ...tls }).hardeFouten.some(f => /RTG_TLS_/.test(f)),
+        NODE_ENV + ' ' + JSON.stringify(tls));
+  const stil = config.valideer(VEILIG);
+  assert.deepEqual([...stil.hardeFouten, ...stil.fouten, ...stil.waarschuwingen].filter(f => /RTG_TLS_/.test(f)), [], 'de standaard is stil');
+  const los = config.valideer({ ...VEILIG, RTG_TLS_MIN: '1.2', RTG_TLS_INTERN_VOORKEUR: 'anker.voorbeeld.test' });
+  assert.equal(los.fouten.length + los.hardeFouten.length, 0, JSON.stringify(los.fouten));
+  assert.ok(los.waarschuwingen.some(w => /RTG_TLS_MIN=1\.2.*TLS 1\.2 is nooit hybride/.test(w)), 'elke versoepeling meldt zich');
+  assert.ok(los.waarschuwingen.some(w => /RTG_TLS_INTERN_VOORKEUR=anker\.voorbeeld\.test/.test(w)));
+});

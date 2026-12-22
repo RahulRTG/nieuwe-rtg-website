@@ -84,9 +84,10 @@ const { leesEnvBestand } = goliveEnv;
   if (env.RTG_PRIVATE_BETA === '1')
     blokkeer('RTG_PRIVATE_BETA=1 staat nog aan: deze stand is alleen voor localhost en mag nooit als publieke livegang worden goedgekeurd.');
   const r = config.valideer(env);
-  for (const f of r.fouten) blokkeer(f);
+  const foutieveConfig = r.hardeFouten.concat(r.fouten);   // op allebei weigert de server te starten
+  for (const f of foutieveConfig) blokkeer(f);
   for (const w of r.waarschuwingen) waarschuw(w);
-  if (!r.fouten.length) goed('Configuratie: geen blokkerende fouten.');
+  if (!foutieveConfig.length) goed('Configuratie: geen blokkerende fouten.');
   /* HET RELAIS ECHT BEPROEVEN, niet alleen de variabelen. Publieke voice/video
      vereist TURN (productie-communicatie.js); een geldige TURN_URL en een sterk
      TURN_SECRET bewijzen alleen dat de configuratie er netjes uitziet. Deze

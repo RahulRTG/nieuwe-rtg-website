@@ -253,6 +253,28 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
         'een symlink mag de smalle compliance-bind mount niet naar een ander hostpad verleggen');
     }
 
+    /* De Node van de host is niet die van de container. Kan de host geen hybride
+       TLS, dan kan hij het publieke bewijs niet meten -- dat is een blokkade voor
+       live:check, maar nooit een reden om de container klassiek te zetten. */
+    const metHostNode = (vlaggen, extra) => spawnSync(process.execPath, [...vlaggen], { encoding: 'utf8',
+      env: { ...process.env, RTG_ENV_FILE: envPad, RTG_POSTGRES_PASSWORD_FILE: pgPad,
+        RTG_MOTOR_STATE_KEY_SECRET_FILE: motorSleutelPad, RTG_LIVE_ENV_FILE: livePad, ...extra } });
+    const ZONDER = ['--require', path.join(__dirname, 'lib', 'node-zonder-mlkem.cjs'), path.join(ROOT, 'scripts/docker/controle.js')];
+    const oudeHost = metHostNode([...ZONDER, '--publiek']);
+    assert.equal(oudeHost.status, 1, oudeHost.stdout + oudeHost.stderr);
+    assert.match(oudeHost.stdout, /✗ Node .* op deze host kent geen hybride TLS-groep.*werk Node op de host bij/);
+    assert.match(oudeHost.stdout, /Niet startklaar: 1 blokkerende fout/);
+    assert.doesNotMatch(oudeHost.stdout, /klassiek/, 'geen raad die de container verzwakt');
+    assert.match(metHostNode(ZONDER).stdout, /⚠ Node .* op deze host kent geen hybride TLS-groep.*De container heeft zijn eigen Node/);
+
+    /* En een beleid waar de server op weigert te starten, blokkeert hier al. */
+    const envTekst = fs.readFileSync(envPad, 'utf8');
+    fs.appendFileSync(envPad, 'RTG_TLS_BELEID=streng\n');
+    const beleid = metHostNode([path.join(ROOT, 'scripts/docker/controle.js'), '--publiek']);
+    assert.equal(beleid.status, 1, beleid.stdout + beleid.stderr);
+    assert.match(beleid.stdout, /✗ RTG_TLS_BELEID="streng" bestaat niet/);
+    fs.writeFileSync(envPad, envTekst, { mode: 0o600 });
+
     fs.appendFileSync(envPad, 'RTG_ACME_STAGING=1\n');
     const staging = spawnSync(process.execPath, [path.join(ROOT, 'scripts/docker/controle.js'), '--publiek'], {
       encoding: 'utf8',

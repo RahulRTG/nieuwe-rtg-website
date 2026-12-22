@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const { leesEnv, leesGeheim } = require('./start');
 const { leesSleutelring } = require('../motor-initialisatie');
 const config = require('../../server/config');
+const tlsBeleid = require('../../server/lib/tls-beleid');
 
 const ROOT = path.join(__dirname, '..', '..');
 const envPad = path.resolve(process.env.RTG_ENV_FILE || path.join(ROOT, '.env.productie'));
@@ -73,9 +74,21 @@ if (env.RTG_MOTOR_STATE_KEY_FILE !== '/run/secrets/rtg-motor-state-key')
 if (!/^g-[a-f0-9]{32}$/.test(String(env.RTG_MOTOR_EXPECT_GENESIS || '')))
   fouten.push('Initialiseer het geldvolume eenmalig met npm run motor:init; RTG_MOTOR_EXPECT_GENESIS ontbreekt of is ongeldig.');
 
+/* De harde fouten horen erbij: daar breekt de server op af, dus hier ook. Een
+   ding gaat eruit, en dat is wat de Node van DEZE HOST niet kan. De server
+   draait op de Node van de container en keurt die zelf bij zijn start. Bleef de
+   melding een blokkade, dan zette iemand klassiek aan voor een container die
+   hybride kan. Met --publiek telt de host wel mee: live.sh meet met deze Node
+   het publieke TLS-bewijs. */
 const uitslag = config.valideer(env);
-fouten.push(...uitslag.fouten);
+const hostNode = tlsBeleid.keur(env).runtimeFout;
+fouten.push(...uitslag.hardeFouten.concat(uitslag.fouten).filter(f => f !== hostNode));
 waarschuwingen.push(...uitslag.waarschuwingen);
+if (hostNode) {
+  const kent = tlsBeleid.runtime() + ' op deze host kent geen hybride TLS-groep. ';
+  if (publiek) fouten.push(kent + 'live.sh meet daarmee het publieke TLS-bewijs en strandt dan op RTG_TLS_KWANTUM_ONMEETBAAR; werk Node op de host bij.');
+  else waarschuwingen.push(kent + 'De container heeft zijn eigen Node en keurt die bij de start.');
+}
 
 if (publiek) {
   let appUrl = null;

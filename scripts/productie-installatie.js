@@ -247,7 +247,7 @@ async function hoofd() {
   console.log('\nSamenvatting (geheimen blijven verborgen):');
   for (const r of samenvatting(kandidaat)) console.log(' - ' + r.naam.padEnd(29) + r.waarde);
   for (const fout of invoerFouten) console.log(' ✗ ' + fout);
-  for (const fout of keuring.fouten) console.log(' ✗ ' + fout);
+  for (const fout of keuring.hardeFouten.concat(keuring.fouten)) console.log(' ✗ ' + fout);
   for (const waarschuwing of keuring.waarschuwingen) console.log(' ⚠ ' + waarschuwing);
   if (invoerFouten.length) throw new Error('Herstel de ongeldige invoer; er is niets geschreven.');
   if (!(await jaNee('Deze waarden atomair naar .env.productie schrijven', false))) throw new Error('Niets gewijzigd.');

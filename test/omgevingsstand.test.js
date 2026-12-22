@@ -64,6 +64,23 @@ test('P1-1: NODE_ENV=test op een netwerkadres start niet', async () => {
   assert.match(r.uit, /NODE_ENV=test met RTG_BIND=0\.0\.0\.0/);
 });
 
+/* Zelfde klasse fout, andere variabele: een typefout in het TLS-beleid mag niet
+   stil de standaard worden. Hier over het echte startpad, buiten productie. */
+for (const [waarde, reden] of [[{ RTG_TLS_BELEID: 'streng' }, /RTG_TLS_BELEID="streng" bestaat niet; kies voorkeur, eis of klassiek/],
+  [{ RTG_TLS_BELEID: 'eis', RTG_TLS_MIN: '1.2' }, /spreken elkaar tegen/]]) {
+  test('TLS-beleid ' + JSON.stringify(waarde) + ' start niet, en zegt waarom', async () => {
+    const r = await start(waarde);
+    assert.equal(r.code, 1, 'een onbekend beleid hoort de start te breken:\n' + r.uit.slice(-600));
+    assert.match(r.uit, reden);
+  });
+}
+
+test('TLS-beleid: buiten productie start een Node zonder hybride groep wel, met een luide regel', async () => {
+  const r = await start({ NODE_OPTIONS: '--require ' + path.join(__dirname, 'lib', 'node-zonder-mlkem.cjs') });
+  assert.equal(r.code, null, 'lokaal werken blijft mogelijk:\n' + r.uit.slice(-600));
+  assert.match(r.uit, /\[config\] Node .* kent de groep X25519MLKEM768 niet/);
+});
+
 test('P1-1: de toetsstand zonder RTG_BIND luistert alleen op de loopback', async () => {
   assert.equal(luisterHost({ NODE_ENV: 'test' }, ''), '127.0.0.1');
   assert.equal(luisterHost({ NODE_ENV: 'test', RTG_BIND: '::1' }, ''), '::1');

@@ -19,11 +19,14 @@ const AFGETEKEND = {
   door: 'gelezen handler plus test/rtfos-gift-ruil-routes.test.js (17b) tegen een echte server',
   op: OP
 };
+const BAAS = { klasse: 'AUTHENTICATED', deur: 'boardroomAuth' };
 const contract = (mutatieId, klasse, stand, gemeten, nagekeken, waarom) => Object.assign({
   mutatieId, herkomst: 'mens', semantiek: { klasse }, toegang: LID, stand,
   bewijs: { gemeten: 'test/rtfos-gift-ruil-routes.test.js 17b: ' + gemeten, op: OP },
   nagekeken, afgetekend: AFGETEKEND
 }, waarom ? { waarom } : {});
+
+const INCASSO = gemeten => ({ gemeten: 'test/rtfos-gift-ruil-routes.test.js 17c: ' + gemeten, op: OP });
 
 const CONTRACTEN = {
   'POST /api/rtfos/gift/maand/mijn': contract('rtfos.gift.maand.mijn', 'idempotent', 'NOT_APPLICABLE',
@@ -47,7 +50,18 @@ const CONTRACTEN = {
   /* Een toestandscontrole en geen idempotentie: de tweede wordt GEWEIGERD. */
   'POST /api/rtfos/gift/maand/stop': contract('rtfos.gift.maand.stop', 'hooguitEens', 'PROTECTED',
     'de eerste oproep gaf 200 en trok de machtiging in; de tweede gaf 404 "geen lopende maandgift"',
-    'stop() zoekt de lopende afspraak van de codenaam uit de sessie; is die er niet, dan verandert er niets')
+    'stop() zoekt de lopende afspraak van de codenaam uit de sessie; is die er niet, dan verandert er niets'),
+
+  /* Het incassocontract (routes/rtfos/incasso.js), gemeten door 17c. */
+  'POST /api/rtfos/gift/incasso/stand': Object.assign(contract('rtfos.gift.incasso.stand', 'idempotent', 'NOT_APPLICABLE',
+    'twee keer 200 met hetzelfde antwoord', 'overzicht() telt de lopende afspraken en schrijft niets weg'),
+  { toegang: BAAS, bewijs: INCASSO('twee keer 200 met hetzelfde antwoord') }),
+  'POST /api/rtfos/gift/incasso/contract/zet': Object.assign(contract('rtfos.gift.incasso.contract.zet', 'idempotent',
+    'INTENTIONALLY_NON_IDEMPOTENT', '',
+    'contractZet() overschrijft het ene contract dat er is, schrijft een auditregel en int niets',
+    'het contract zelf is na de tweede keer hetzelfde, maar elke druk van de boardroom hoort een eigen ' +
+    'auditregel te krijgen; samenvouwen zou een druk uit het journaal wissen'),
+  { toegang: BAAS, bewijs: INCASSO('de tweede oproep gaf 200 met hetzelfde incassant-ID; weghalen gaf 200 en daarna 404') })
 };
 
 module.exports = { CONTRACTEN };

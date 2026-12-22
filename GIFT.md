@@ -418,6 +418,23 @@ machtiging volgens `kern/machtiging.js`; die wordt vastgelegd en **niet geïnd**
 geen aftrek die de ANBI-stand niet draagt, en wijst op het vijfjaarsplan voor wie
 aftrek zonder drempel wil.
 
-**Wat er nog niet is:** het scherm in de app, het incassocontract van de
-stichting, en een bericht aan het lid als een termijn is overgeslagen (het staat
-nu alleen in het eigen overzicht).
+**Het scherm (22 december 2026).** De maandgift staat op `geven.html`
+(`geven-maand.js`). De gever ziet eerst wat er gebeurt en bevestigt daarna; de
+zinnen komen van de server (`gift-maand-zinnen.js`), en een ander bedrag intikken
+haalt de voorproef weg. Loopt iemands pas af, dan zegt het scherm dat er niets
+meer gaat.
+
+**De boardroom kon de stand niet openzetten, en nu wel.** De giftvormen
+(besluit 2) waren op het kantoorscherm nergens te kiezen, terwijl "Open zetten"
+daarop weigerde. Ze staan er nu als knoppen. Of de stand opengaat, blijft een
+besluit van de boardroom.
+
+**Een overgeslagen termijn geeft bericht.** Een keer per termijn, met de reden,
+op de sleutel van het lid (`kern/maandgift-haak.js`). Een gelukte gift geeft geen
+bericht; die staat in het RTG Pay-overzicht.
+
+**Het incassocontract heeft een plek** (`gift-incasso.js`): de boardroom legt het
+incassant-ID, de bank en het kenmerk vast en ziet welke machtigingen klaarstaan,
+op codenaam. **Er wordt ook daarna niets geïnd.** Dat vraagt nog een koppeling
+met de gekozen bank, en elke gever moet het volledige rekeningnummer daar opgeven,
+want RTG bewaart er vier tekens van.

@@ -1947,8 +1947,10 @@ Code: `server/kern/pasladder.js` (aanbod en bodems), getoetst in
     een incassocontract en een incassant-ID op naam van de stichting. Elk
     antwoord zegt dat met `geindNu: false`. Zodra dat contract er is, hoeft
     alleen de afschrijving te worden aangesloten.
-  - **Nog niet gebouwd:** het scherm in de app. De routes staan er; een lid kan
-    de maandgift pas aanzetten als het scherm er is.
+  - **Het scherm** staat op `/apps/foundation/geven.html`: eerst zien wat er
+    gebeurt, dan bevestigen. Een overgeslagen termijn geeft het lid bericht.
+  - **Het kantoor** kiest de giftvormen en legt het incassocontract vast op het
+    RTF-kantoorscherm, onder Giften. Openzetten blijft een besluit van de boardroom.
 
 ### 10.4 AI-credits voor extern AI-gebruik
 
@@ -2001,5 +2003,5 @@ automatisch aanvullen met maandmaximum).
 2. **De maandgift** (10.3) — **gebouwd op 22 december 2026**, op twee
    manieren: voor **leden** samen met de pasbetaling uit het RTG Pay-saldo, voor
    **niet-leden** met een eigen machtiging waarvan nog niets wordt geïnd. Open
-   blijft: het scherm, en het incassocontract van de stichting.
+   blijft: het incassocontract van de stichting en de koppeling met haar bank.
 3. **Serviceprofielen** per pas (§7.3) blijven open.

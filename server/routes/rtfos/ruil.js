@@ -93,7 +93,7 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
   const accountVan = req => (req.session && req.session.account && req.session.account.id) || null;
   app.post('/api/rtfos/gift/maand/mijn', auth, leesRem, (req, res) => {
     if (geenGast(req, res)) return;
-    veilig(res, () => rtfos.gift.maand.mijn(ik(req)));
+    veilig(res, () => rtfos.gift.maand.mijn(ik(req), lijf(req), { accountId: accountVan(req) }));
   });
   app.post('/api/rtfos/gift/maand/zet', auth, schrijfRem, (req, res) => {
     if (geenGast(req, res)) return;

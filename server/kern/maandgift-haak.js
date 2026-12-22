@@ -9,7 +9,10 @@
       en geen fout naar boven: wat er gebeurt, staat bij de maandgift zelf.
    2. EEN JAARTERMIJN IS TWAALF MAANDEN. Of een termijn een jaar dekt, komt uit
       het getekende aanbod (kern/commercie/contract/abonnement.js), niet uit het
-      bedrag. */
+      bedrag.
+   3. WORDT EEN TERMIJN OVERGESLAGEN, DAN HOORT HET LID DAT. Een keer per
+      termijn, met de reden, op de eigen sleutel van het lid. Een gelukte gift
+      staat al in zijn RTG Pay-overzicht en krijgt hier geen bericht. */
 'use strict';
 
 function maandenVan(c, termijn) {
@@ -19,7 +22,13 @@ function maandenVan(c, termijn) {
   return a.voorwaarden && a.voorwaarden.jaarVervolg === 'maand' ? 1 : 12;
 }
 
-function maakMaandgiftHaak({ contractVan, accounts, gift, log }) {
+function berichtVan(r) {
+  return { icon: 'pay', scope: 'pay', title: 'Je maandgift is overgeslagen',
+    body: r.bedrag + ' aan de RTFoundation in ' + r.stad + ' is deze termijn niet gegeven. ' + r.reden +
+      ' Je hoeft niets te doen: we halen dit niet in.' };
+}
+
+function maakMaandgiftHaak({ contractVan, accounts, gift, log, meld }) {
   return function naPas(ctx) {
     try {
       const g = typeof gift === 'function' ? gift() : gift;
@@ -29,6 +38,7 @@ function maakMaandgiftHaak({ contractVan, accounts, gift, log }) {
       const c = typeof contractVan === 'function' ? contractVan(ctx.contractId) : null;
       g.maand.naPasbetaling(u.codename, { contractId: ctx.contractId, termijn: ctx.termijn,
         maanden: maandenVan(c, ctx.termijn) })
+        .then(r => { if (meld && r && r.status === 'overgeslagen' && r.nieuw) meld('user-' + ctx.accountId, berichtVan(r)); })
         .catch(e => log && log.warn && log.warn('maandgift', String((e && e.message) || e)));
     } catch (e) {
       if (log && log.warn) log.warn('maandgift', String((e && e.message) || e));
@@ -44,6 +54,7 @@ const lopendePas = kern => accountId => kern.aanmeldingen.contracten.rij().some(
    wat de afwikkeling teruggaf, ongewijzigd: de gift verandert die uitkomst niet. */
 function maakPasAfgewikkeld(kern, { accounts, log }) {
   const naPas = maakMaandgiftHaak({ accounts, log,
+    meld: (sleutel, note) => kern.meldLid && kern.meldLid(sleutel, note),
     contractVan: id => kern.aanmeldingen.contracten.vind(id),
     gift: () => (kern.rtfos && kern.rtfos.gift) || null });
   return async function pasAfgewikkeld(ctx) {

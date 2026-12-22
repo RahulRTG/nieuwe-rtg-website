@@ -656,6 +656,27 @@ test('17b. de maandgift over de draad: de deur, de codenaam uit de sessie, en wa
   assert.match(stop2.body.error, /geen lopende maandgift/);
 });
 
+test('17c. het incassocontract over de draad: alleen de boardroom, en er wordt niets geind', async () => {
+  /* Ook de METING onder server/lib/mutatiecontracten-maandgift.js. */
+  const STAND = '/api/rtfos/gift/incasso/stand', ZET = '/api/rtfos/gift/incasso/contract/zet';
+  for (const pad of [STAND, ZET]) {
+    assert.equal((await api(pad, {})).status, 401, pad + ' ging zonder sessie open');
+    const l = await api(pad, {}, A.token);
+    assert.ok([401, 403].includes(l.status), pad + ' ging open voor een lid: ' + l.status);
+  }
+  const s1 = await api(STAND, {}, kantoor), s2 = await api(STAND, {}, kantoor);
+  assert.equal(s1.status, 200, JSON.stringify(s1.body).slice(0, 160));
+  assert.deepEqual(s2.body, s1.body);
+  const lijf = { incassantId: 'DE98ZZZ09999999999', bank: 'Voorbeeldbank', kenmerk: 'INC-1', vanaf: '2027-01-01' };
+  const een = await api(ZET, lijf, kantoor), twee = await api(ZET, lijf, kantoor);
+  assert.equal(een.status, 200, JSON.stringify(een.body).slice(0, 160));
+  assert.equal(twee.status, 200);
+  assert.equal(twee.body.contract.incassantId, een.body.contract.incassantId);
+  assert.equal(twee.body.geindNu, false);
+  assert.equal((await api(ZET, { contract: null }, kantoor)).body.contract, null);
+  assert.equal((await api(ZET, { contract: null }, kantoor)).status, 404);
+});
+
 test('18. met een ANBI-beschikking heet het stuk een giftbewijs -- behalve waar er iets tegenover staat', async () => {
   /* DE LAATSTE TOETS, want hij verandert de ANBI-stand voor alles wat erna zou
      komen. Twee dingen tegelijk: onbekend of aangevraagd is nooit stilzwijgend

@@ -152,6 +152,87 @@ test('het scherm belooft geen aftrek, noemt het vijfjaarsplan en de transactieko
   assert.match(zegt, /€ 10,00/);
 });
 
+test('de voorproef zegt vooraf wat zetten daarna vastlegt, en legt zelf niets vast', () => {
+  const { gift, db, ctx } = bouw(); lidMet(db, 7);
+  const m = gift.maand.mijn('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  assert.equal(m.weg, 'pas');
+  assert.deepEqual(m.steden, [{ id: 'S1', naam: 'Haarlem' }], 'een dichte stad stond in de keuzelijst');
+  assert.equal((ctx.S().maandgiften || []).length, 0, 'lezen legde iets vast');
+  assert.deepEqual(gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 }).zegt, m.voorproef.zegt);
+  assert.equal(gift.maand.mijn('Lid', { euro: 9, stad: 'S1' }, { accountId: 7 }).status, 400);
+  assert.equal(gift.maand.mijn('Los', {}, { accountId: 8 }).weg, 'machtiging');
+});
+
+test('loopt de pas af, dan zegt het overzicht dat er niets meer gaat', () => {
+  const { gift, db } = bouw(); lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  assert.equal(gift.maand.mijn('Lid', {}, { accountId: 7 }).letOp, null);
+  db.data.contracten[0].status = 'BEEINDIGD';
+  assert.match(gift.maand.mijn('Lid', {}, { accountId: 7 }).letOp, /geen lopende pas/);
+});
+
+test('staan losse giften dicht, dan is er geen maandgift te zetten', () => {
+  const { gift, db } = bouw(); lidMet(db, 7);
+  gift.standZet({ vormen: ['periodiek'] }, 'eigenaar');
+  assert.equal(gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 }).status, 409);
+  assert.equal(gift.standZet({ vormen: [] }, 'eigenaar').status, 409, 'een open stand bleef zonder vorm achter');
+  assert.deepEqual(gift.stand().vormen, ['periodiek']);
+});
+
+test('een stad die dichtgaat ontvangt niets meer, en een storing lekt geen foutmelding', async () => {
+  const { gift, db, ctx, geboekt } = bouw({ payAntwoord: () => { throw new Error('ECONNREFUSED 10.0.0.5'); } });
+  lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  const stuk = await gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 1 });
+  assert.equal(stuk.status, 'overgeslagen');
+  assert.doesNotMatch(stuk.reden, /ECONN|10\.0/);
+  ctx.S().steden[0].status = 'gesloten';
+  const dicht = await gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 2 });
+  assert.match(dicht.reden, /stad/);
+  assert.equal(geboekt.length, 1, 'er ging toch een boeking naar een dichte stad');
+});
+
+test('een overgeslagen termijn geeft het lid een bericht, een keer, en een gelukte geen', async () => {
+  let saldo = false;
+  const { gift, db } = bouw({ payAntwoord: (b) => (saldo ? { ok: true, centen: b.centen, kosten: 35 }
+    : { status: 409, error: 'Onvoldoende saldo.' }) });
+  lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  const post = [];
+  const haak = maakMaandgiftHaak({ accounts: { getUserById: () => ({ codename: 'Lid' }) }, gift: () => gift,
+    log: { warn: (...a) => assert.fail(a.join(' ')) }, meld: (k, n) => post.push([k, n]) });
+  const ga = async termijn => { haak({ accountId: 7, contractId: 'C7', termijn }); await new Promise(r => setTimeout(r, 20)); };
+  await ga(2);
+  await ga(2);
+  assert.equal(post.length, 1, 'dezelfde termijn gaf ' + post.length + ' berichten');
+  assert.equal(post[0][0], 'user-7');
+  assert.match(post[0][1].body, /€ 10,00.*Haarlem.*saldo.*niet in/);
+  saldo = true;
+  await ga(3);
+  assert.equal(post.length, 1, 'een gelukte gift gaf ook een bericht');
+});
+
+test('het incassocontract: een echt ID, terug te vinden, en ook daarna wordt er niets geind', () => {
+  const { gift, ctx, db } = bouw(); lidMet(db, 7);
+  const incasso = require('../server/kern/rtfos/gift-incasso')(ctx);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  gift.maand.zet('Los', Object.assign({ euro: 20, stad: 'S1' }, machtiging), { accountId: 8 });
+  const leeg = incasso.overzicht();
+  assert.equal(leeg.contract, null);
+  assert.deepEqual([leeg.samenMetPas.aantal, leeg.machtigingen.aantal, leeg.machtigingen.perMaand], [1, 1, 20]);
+  assert.ok(!JSON.stringify(leeg).includes('Jansen'), 'de naam op de rekening staat in het kantooroverzicht');
+  const goed = { incassantId: 'DE98 ZZZ0 9999 9999 99', bank: 'Voorbeeldbank', kenmerk: 'INC-1', vanaf: '2027-01-01' };
+  assert.equal(incasso.contractZet(Object.assign({}, goed, { incassantId: 'DE97ZZZ09999999999' }), 'baas').status, 400);
+  assert.equal(incasso.contractZet(Object.assign({}, goed, { bank: '' }), 'baas').status, 400);
+  assert.equal(incasso.contractZet(Object.assign({}, goed, { vanaf: 'straks' }), 'baas').status, 400);
+  const r = incasso.contractZet(goed, 'baas');
+  assert.equal(r.contract.incassantId, 'DE98ZZZ09999999999');
+  assert.equal(r.geindNu, false);
+  assert.ok(r.vraagt.some(v => /koppeling/.test(v)));
+  assert.equal(incasso.contractZet({ contract: null }, 'baas').contract, null);
+  assert.equal(incasso.contractZet({ contract: null }, 'baas').status, 404);
+});
+
 test('een losse gift kan zich via de route niet als maandgift voordoen', async () => {
   const { gift, ctx } = bouw();
   await gift.bevestig({ codenaam: 'Lid', euro: 10, stad: 'S1', maandgift: true });

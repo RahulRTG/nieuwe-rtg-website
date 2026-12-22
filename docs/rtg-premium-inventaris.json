@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-22T14:13:39.963Z",
+  "gemetenOp": "2026-12-22T14:38:01.314Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "14f56fea75965da866283bc1129dc760b395ea17",
+  "commit": "c0f068a70ff32bd829af3145ea747fdd528826ef",
   "branch": "claude/quirky-wozniak-k6a60y",
-  "werkboom": "MM EXPERIENCEWERKT.json\nMM LANGUAGECAPABILITY.json\nMM LANGUAGEFAILOVER.json\nMM MEANINGPARITY.json\nMM SCHERMFUNCTIE.json\nM  docs/rtg-premium-inventaris.json\nM  docs/rtg-premium-inventaris.md\nM  public/apps/app-main.js\nM  public/apps/app-main/app-main-01.js\nM  public/apps/app.html\nM  public/apps/foundation/sw.js\nM  public/apps/werkruimte.html\nM  public/images/start/app-schermen/HERKOMST.json\nM  public/images/start/app-schermen/gebruiker.png\nM  public/images/start/app-schermen/organisatie.png\nM  public/images/start/app-schermen/partner.png\nM  public/site/website-truth.json\nM  public/sw.js\n",
+  "werkboom": " M EXPERIENCEWERKT.json\n M LANGUAGECAPABILITY.json\n M LANGUAGEFAILOVER.json\n M MEANINGPARITY.json\n M SCHERMFUNCTIE.json\nM  public/images/start/app-schermen/HERKOMST.json\nM  public/images/start/app-schermen/gebruiker.png\nM  public/site/website-truth.json\nM  public/sw.js\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "f004758906e0f9f91ce52a9b00f907437dd918c3f3bb2887465237486102d11f",
+  "manifestHash": "a972feeb59caae14e5ab1109aef76277eb5e680f21b7e37042b03ce7a2962969",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -1139,7 +1139,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2706735,
-      "sha256": "01ab7e4e0726cb176dd59e066f129e6a9ae5c6dbe88094f7c371757e8261348f",
+      "sha256": "b4c71420765b62635ec0d1eb085894ac04fd44994e15148fb707b9625180f1a0",
       "groep": "(root)"
     },
     {
@@ -1607,13 +1607,13 @@
     {
       "bestand": "LANGUAGECAPABILITY.json",
       "bytes": 141655,
-      "sha256": "b3e53310d755b70ef684939530919dc9ed882e7d29b12377f6d6bc89c380ca21",
+      "sha256": "d31cc2556233ce9f0e1555d7466fc03c2059e19c8ff4cd09db463686eaef6ebf",
       "groep": "(root)"
     },
     {
       "bestand": "LANGUAGEFAILOVER.json",
       "bytes": 4842,
-      "sha256": "4db8df827faf022e8913250c3ac8db9245b2ed3d62a368cb4d26e449a34b4109",
+      "sha256": "1d6ca496c57c80fc86a7fb4d0992646bc38f034abf1376e2ba73205f7a277554",
       "groep": "(root)"
     },
     {
@@ -1799,7 +1799,7 @@
     {
       "bestand": "MEANINGPARITY.json",
       "bytes": 304184,
-      "sha256": "cd34ff626360bd9d6a5e45c576ceec611e76ffa92a4cdfb393b3232a4acce565",
+      "sha256": "374069553f8e2b2906575af602da6cae55868c1969e8797c1a0e72ddd43bba98",
       "groep": "(root)"
     },
     {
@@ -2441,7 +2441,7 @@
     {
       "bestand": "SCHERMFUNCTIE.json",
       "bytes": 479263,
-      "sha256": "019fa9f6d837fb2a4cc06c659a95eabb8001dfb8f216f615766b33e9a29e6b72",
+      "sha256": "d4c0d253b989f8e5ba33e3faadab4a2c4e3bf7d24e13738f29c46c3de9585298",
       "groep": "(root)"
     },
     {
@@ -12148,8 +12148,8 @@
     },
     {
       "bestand": "public/ds/componenten/edge-scherm.css",
-      "bytes": 12242,
-      "sha256": "4edb3e97f3e9dc9da1e6c3e8c1f4dc01c434eb9a38a88a4328ee56c638eccc73",
+      "bytes": 12536,
+      "sha256": "c7d2adaaff08b4e74bba514f522a3ce6bb0c6edaaa0daf4495fb226496f9ca5a",
       "groep": "public"
     },
     {
@@ -13715,13 +13715,13 @@
     {
       "bestand": "public/images/start/app-schermen/HERKOMST.json",
       "bytes": 1297,
-      "sha256": "e86919b7a8c4d7765f6502fffc6ea0bb23dde86af2e3dc66dcf064474c5e08da",
+      "sha256": "1417cf92e4db77c19f047aa6dcb5b0db6c193fad188196e41c5bb2634567b478",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/gebruiker.png",
-      "bytes": 234519,
-      "sha256": "e521d9cb3db9c6a357f933a55a1e0297c5f93959b0d9a7b3c7aa3ef53cf52b31",
+      "bytes": 234543,
+      "sha256": "d85810ee0a1c2f880406b6fdc74df6d6b79999927ad3d81fab6caaec2ba91497",
       "groep": "public"
     },
     {
@@ -18335,7 +18335,7 @@
     {
       "bestand": "public/site/website-truth.json",
       "bytes": 88962,
-      "sha256": "c6d374249f49a5a45d97922bf01071bd4aec56f77abf8862379361a1b5975ffd",
+      "sha256": "1a024ef97c6ea2016f5e30d058fc45003aedf202fd63eb390e23bbc644f47c0f",
       "groep": "public"
     },
     {
@@ -18395,7 +18395,7 @@
     {
       "bestand": "public/sw.js",
       "bytes": 10186,
-      "sha256": "3dce10a36d354ec01563a73762f732f55477a9a7afcd7e773996b370441e7c69",
+      "sha256": "e6fa853c8858a1036234a5ae2efcac66548b439300f2e9928ee4b453721cd10e",
       "groep": "public"
     },
     {
@@ -19834,8 +19834,8 @@
     },
     {
       "bestand": "scripts/lib/appcontract.js",
-      "bytes": 76323,
-      "sha256": "189c24a6f0fea0593d43e1e3d70df4e2f19787905592752cb906cb3680af54a1",
+      "bytes": 76327,
+      "sha256": "2bdd4bf4f769897c892225094cb62729ecacd252184542092a8c3c1e655dc7d7",
       "groep": "scripts"
     },
     {
@@ -78238,7 +78238,7 @@
     },
     "public": {
       "bestanden": 2368,
-      "bytes": 58716026
+      "bytes": 58716344
     },
     "screenshots": {
       "bestanden": 3,
@@ -78246,7 +78246,7 @@
     },
     "scripts": {
       "bestanden": 880,
-      "bytes": 11847316
+      "bytes": 11847320
     },
     "server": {
       "bestanden": 5271,
@@ -292131,7 +292131,7 @@
         "hex": 0
       },
       "public/ds/componenten/edge-scherm.css": {
-        "bytes": 12242,
+        "bytes": 12536,
         "important": 0,
         "hex": 0
       },
@@ -413154,7 +413154,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-22",
-      "commit": "14f56fea"
+      "commit": "c0f068a7"
     },
     "bronnen": {
       "schermroutes": {
@@ -490703,7 +490703,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "6a89eb20734a5e4a014495ea5ffe68f0ce1ccb2009f4fdc9c706357c06b1d85b",
+      "sourceHash": "b5efe80385b7e1096c7434a08f840eed1be4b2d3eb726a81beb18cc80d6e7ec3",
       "summary": {
         "dimensions": {
           "proven": 0,

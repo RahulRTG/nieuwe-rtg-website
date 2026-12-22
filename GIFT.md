@@ -446,3 +446,11 @@ incassant-ID, de bank en het kenmerk vast en ziet welke machtigingen klaarstaan,
 op codenaam. **Er wordt ook daarna niets geïnd.** Dat vraagt nog een koppeling
 met de gekozen bank, en elke gever moet het volledige rekeningnummer daar opgeven,
 want RTG bewaart er vier tekens van.
+
+**Ook RTG Pay zelf moet zijn vrijgegeven.** In productie weigert de vrijgavepoort
+elke nieuwe boeking tot `geld.intern_saldo` is vrijgegeven; dat besluit van de
+eigenaar staat nog open (`kern/vrijgave/baseline.js`). Staat de giftstand open en
+RTG Pay niet, dan vervalt elke termijn van een lid, met bericht en reden, en
+beweegt er geen geld. Geef dus eerst RTG Pay vrij en zet daarna pas de giftstand
+open. Gemeten op een echte PostgreSQL in `test/maandgift.pg.test.js`, samen met
+de duurzame vastlegging, de herhaling, het lage saldo en een SIGKILL.

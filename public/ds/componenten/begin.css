@@ -1,0 +1,64 @@
+/* Het beginscherm van de leden-app (WERELD.md, shared/command/beginscherm.js)
+   in de vorm van de mockups: een kapitaalregel, een grote groet, Rahul als
+   ingang en de werelden als beeld met hun naam eronder op een dunne lijn.
+
+   Het document eromheen heeft nog oude, ongelaagde stijlbladen; de eerste
+   regel zet die voor dit scherm opzij, net als edge-gast.css voor de Edge. */
+.ds-begin:not(#_#_#_), .ds-begin:not(#_#_#_) *, .ds-begin:not(#_#_#_) *::before, .ds-begin:not(#_#_#_) *::after { all: revert-layer; }
+
+@layer rtg.reset {
+  .ds-begin, .ds-begin *, .ds-begin *::before, .ds-begin *::after { box-sizing: border-box; }
+  .ds-begin :is(h2, p) { margin: 0; }
+  .ds-begin button { appearance: none; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+}
+@layer rtg.scherm {
+  .ds-begin {
+    container-type: inline-size; flex: 1 1 auto; min-inline-size: 0; min-block-size: 100%;
+    overflow: hidden auto; color: var(--ds-inkt); background: var(--ds-grond);
+    font: 400 var(--ds-maat-tekst)/1.55 var(--ds-letter-tekst); -webkit-font-smoothing: antialiased;
+    padding: var(--ds-ruimte-8) max(var(--ds-ruimte-4), env(safe-area-inset-right, 0px)) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-16) + env(safe-area-inset-bottom, 0px)) max(var(--ds-ruimte-4), env(safe-area-inset-left, 0px));
+    scroll-padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8) + env(safe-area-inset-bottom, 0px));
+  }
+  .ds-begin > * { inline-size: 100%; max-inline-size: 61rem; margin-inline: auto; }
+  .ds-begin__merk { color: var(--ds-inkt-zacht); font: 600 11px/1.4 var(--ds-letter-tekst); letter-spacing: .16em; text-transform: uppercase; }
+  .ds-begin .ds-begin__groet { margin-block-start: var(--ds-ruimte-3); font: 400 var(--ds-maat-display)/1.02 var(--ds-letter-display); letter-spacing: -.02em; text-wrap: balance; }
+  .ds-begin .ds-begin__vraag { margin-block-start: var(--ds-ruimte-2); color: var(--ds-inkt-zacht); }
+
+  .ds-begin .ds-begin__rahul {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px; align-items: center; gap: var(--ds-ruimte-3);
+    margin-block: var(--ds-ruimte-6) var(--ds-ruimte-8); padding: 15px var(--ds-ruimte-4);
+    border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-capsule); background: var(--ds-oppervlak);
+    transition: border-color var(--ds-duur-kort) var(--ds-curve);
+  }
+  .ds-begin__rahul:hover { border-color: var(--ds-metaal); }
+  .ds-begin__golf { display: flex; align-items: center; gap: 3px; block-size: 24px; color: var(--ds-metaal); }
+  .ds-begin__golf i { inline-size: 2px; block-size: var(--golf-hoogte); background: currentColor; }
+  .ds-begin__pijl { justify-self: end; font-size: 1.125rem; line-height: 1; transition: transform var(--ds-duur-kort) var(--ds-curve); }
+
+  .ds-begin .ds-begin__titel { font: 400 var(--ds-maat-kop)/1.15 var(--ds-letter-display); }
+  .ds-begin__werelden { display: grid; gap: var(--ds-ruimte-6); margin-block-start: var(--ds-ruimte-4); }
+  .ds-begin .ds-begin__wereld {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--ds-ruimte-4);
+    min-inline-size: 0; padding: 0 0 var(--ds-ruimte-3); border-block-end: 1px solid var(--ds-lijnkleur);
+  }
+  .ds-begin__beeld { grid-column: 1 / -1; display: block; inline-size: 100%; aspect-ratio: 16 / 9; margin-block-end: var(--ds-ruimte-3); object-fit: cover; object-position: 66% center; border-radius: var(--ds-radius-inhoud); }
+  .ds-begin__wereld:first-child .ds-begin__beeld { aspect-ratio: 4 / 3; }
+  .ds-begin__wereld strong { display: block; font: 400 1.625rem/1.15 var(--ds-letter-display); overflow-wrap: anywhere; }
+  .ds-begin__wereld small { display: block; margin-block-start: 2px; color: var(--ds-inkt-zacht); font-size: var(--ds-maat-klein); }
+  .ds-begin__wereld:hover .ds-begin__pijl { transform: translateX(4px); }
+  .ds-begin__wereld:hover { border-color: var(--ds-metaal); }
+  .ds-begin :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 4px; }
+
+  @container (min-width: 36rem) {
+    .ds-begin__werelden { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-ruimte-8) var(--ds-ruimte-6); }
+    .ds-begin__wereld:first-child .ds-begin__beeld { aspect-ratio: 16 / 9; }
+  }
+  /* Op een telefoon houdt de app onderaan ruimte vrij (--v4-edge-space); de
+     grond loopt daaronder door, zodat de Edge op hetzelfde vlak ligt. Op een
+     breed scherm ligt de bovenbalk (--v4-header) over dit vlak heen. */
+  @media (max-width: 999px) { .ds-begin { position: absolute; inset-inline: 0; inset-block: 0 calc(-1 * (var(--v4-edge-space, 82px) + env(safe-area-inset-bottom, 0px))); min-block-size: 0; } }
+  /* Een tablet heeft de hoge bovenbalk al, over de eerste 28 pixels heen. */
+  @media (min-width: 700px) and (max-width: 999px) { .ds-begin { padding-block-start: var(--ds-ruimte-16); } }
+  @media (min-width: 1000px) { .ds-begin { padding: calc(var(--v4-header, 72px) + var(--ds-ruimte-12)) var(--ds-ruimte-12) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-16)); } }
+  @media (prefers-reduced-motion: reduce) { .ds-begin * { transition: none; } }
+}

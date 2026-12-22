@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-21",
-    "commit": "bb45999a2"
+    "op": "2026-12-22",
+    "commit": "8dd2774b"
   },
   "bronnen": {
     "schermroutes": {
@@ -2198,7 +2198,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 68
+      "schermen": 69
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -2321,10 +2321,10 @@
     "server/kern/wereldroutes/work.js"
   ],
   "totaal": {
-    "schermen": 329,
+    "schermen": 330,
     "aliassen": 20,
-    "zonderServer": 52,
-    "zonderInkomend": 3,
+    "zonderServer": 53,
+    "zonderInkomend": 4,
     "overlapParen": 23,
     "titelbotsingen": 1,
     "menuOpAlias": 0
@@ -2879,7 +2879,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 215,
+      "inkomend": 218,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -3924,7 +3924,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 38,
+      "inkomend": 39,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -8888,7 +8888,7 @@
         "/api/rahul"
       ],
       "zonderServer": false,
-      "inkomend": 37,
+      "inkomend": 39,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -10706,7 +10706,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 19,
+      "inkomend": 20,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -10715,12 +10715,12 @@
         "public/apps/rtg.html",
         "public/apps/saloon/acties.js",
         "public/apps/sociaal.html",
+        "public/ds/edge-gast.js",
         "public/ds/edge-modi.js",
         "public/ds/edge.js",
         "public/shared/clipdeler.js",
         "public/shared/clipdeler/clipdeler-01.js",
-        "public/shared/rosapps.js",
-        "public/shared/rtg-adaptive-edge-services.js"
+        "public/shared/rosapps.js"
       ]
     },
     {
@@ -12112,7 +12112,7 @@
         "/api/pay"
       ],
       "zonderServer": false,
-      "inkomend": 12,
+      "inkomend": 13,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -12124,9 +12124,9 @@
         "public/apps/theater.html",
         "public/apps/thuis.html",
         "public/apps/vonk.html",
+        "public/ds/edge-nu.js",
         "public/shared/rosapps.js",
-        "server/kern/appgids-data/deel1.js",
-        "server/kern/appgids-data/deel1c.js"
+        "server/kern/appgids-data/deel1.js"
       ]
     },
     {
@@ -12631,7 +12631,7 @@
         "/api/reisbureau"
       ],
       "zonderServer": false,
-      "inkomend": 24,
+      "inkomend": 25,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/app-main/app-main-42.js",
@@ -12643,9 +12643,9 @@
         "public/apps/reizen-wereld.js",
         "public/apps/reizen.html",
         "public/apps/sociaal.html",
+        "public/ds/edge-nu.js",
         "public/shared/command/console.js",
-        "public/shared/experience-intent.js",
-        "public/shared/interface/modules/travel-actions.js"
+        "public/shared/experience-intent.js"
       ]
     },
     {
@@ -13039,13 +13039,14 @@
         "/api/verblijf"
       ],
       "zonderServer": false,
-      "inkomend": 8,
+      "inkomend": 9,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/hotels-momenten.js",
         "public/apps/hotels.html",
         "public/apps/reizen-performance-taxi.js",
         "public/apps/vluchten.html",
+        "public/ds/edge-nu.js",
         "public/shared/travel-os-config.js",
         "server/kern/appgids-data/deel1b.js",
         "server/kern/wereld/koppel.js",
@@ -14613,7 +14614,7 @@
         "/api/veiligheid"
       ],
       "zonderServer": false,
-      "inkomend": 22,
+      "inkomend": 23,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -15439,6 +15440,27 @@
       "inkomendVan": [
         "server/kern/appgids-data/deel3.js"
       ]
+    },
+    {
+      "bestand": "public/ds/edge-voorbeeld.html",
+      "url": "/ds/edge-voorbeeld.html",
+      "titel": "Uw programma · Parijs (voorbeeld)",
+      "h1": "Uw programma",
+      "soort": "scherm",
+      "aliasNaar": null,
+      "wereld": [],
+      "rollen": [],
+      "schrijft": "nee",
+      "schil": [
+        "public/ds/shell.js"
+      ],
+      "paden": [],
+      "schilPaden": [],
+      "domeinen": [],
+      "zonderServer": true,
+      "inkomend": 0,
+      "inIndex": 1,
+      "inkomendVan": []
     },
     {
       "bestand": "public/ds/voorbeeld.html",

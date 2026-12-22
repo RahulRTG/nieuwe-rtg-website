@@ -142,7 +142,9 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
   }
   const document = {
     body: node(), head: node(), createElement: () => node(), getElementById: () => null, addEventListener() {},
-    querySelector: k => k === '.wk-tabs' ? host : null
+    querySelector: k => k === '.wk-tabs' ? host : null,
+    /* De schil zoekt haar plek met querySelectorAll, om tabs van de Edge zelf over te slaan. */
+    querySelectorAll: k => k === '.wk-tabs' ? [Object.assign(host, { closest: () => null })] : []
   };
   const context = { app: 'Werkblad', deel: 'Aanvraag', verwijzingen: [{ soort: 'aanvraag', id: '123' }] };
   const env = {

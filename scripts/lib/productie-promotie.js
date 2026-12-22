@@ -80,7 +80,7 @@ function maak(root, commit, env = process.env) {
   const kandidaat = isNative ? require('./native-kandidaat').controleer(root, commit)
     : require('./live-kandidaat').controleer(root, commit);
   if (!isNative) eisKetenbesluit(root, commit, kandidaat, env);
-  return { formaat:isNative ? 'rtg-native-promotie-v1' : 'rtg-productie-promotie-v2', ondertekenDomein:trust.ROLES.PROMOTION.domain, gemaakt:new Date().toISOString(),
+  return { formaat:isNative ? 'rtg-native-promotie-v1' : 'rtg-productie-promotie-v2', ondertekenDomein:trust.anchors(root).PROMOTION.domein, gemaakt:new Date().toISOString(),
     commit, release:status.release, goedgekeurdDoor:approver, besluit:ticket,
     productieStand:status.PRODUCTION_STATUS,
     productionStatus:{ pad:'.release/productie-status.json',
@@ -96,10 +96,12 @@ function maak(root, commit, env = process.env) {
 
 function teken(documentBytes, key) { return trust.sign('PROMOTION', documentBytes, key); }
 
-function controleerStructuur(document, commit, status, kaart) {
+/* `domein` komt uit het PROMOTION-anker, zodat een besluit van voor een tweede
+   anker geen besluit van daarna wordt. */
+function controleerStructuur(document, commit, status, kaart, domein) {
   const isNative = status.artifactSoort === 'native';
   if (!document || document.formaat !== (isNative ? 'rtg-native-promotie-v1' : 'rtg-productie-promotie-v2') ||
-      document.ondertekenDomein !== trust.ROLES.PROMOTION.domain ||
+      document.ondertekenDomein !== domein ||
       document.commit !== commit || document.release !== status.release ||
       document.productieStand !== status.PRODUCTION_STATUS ||
       !Number.isFinite(Date.parse(document.gemaakt)) ||
@@ -123,24 +125,21 @@ function controleerStructuur(document, commit, status, kaart) {
 }
 
 function controleer(root, commit) {
-  let documentBytes, signatureBytes, publicBytes, document, key;
+  // `key` is het hele PROMOTION-anker: een sleutel, of twee die allebei moeten kloppen.
+  let documentBytes, sigTekst, key, document;
   try {
     documentBytes = leesRegulier(path.join(root, REL.document));
-    signatureBytes = leesRegulier(path.join(root, REL.handtekening), 1024);
-    publicBytes = trust.anchors(root).PROMOTION.bytes;
+    sigTekst = leesRegulier(path.join(root, REL.handtekening), trust.MAX_HANDTEKENING).toString('ascii').trim();
+    key = trust.anchors(root).PROMOTION;
     document = JSON.parse(documentBytes.toString('utf8'));
-    key = crypto.createPublicKey(publicBytes);
   } catch (e) { throw new Error('Ondertekende productiepromotie of vaste promotiesleutel ontbreekt.'); }
-  if (key.asymmetricKeyType !== 'ed25519') throw new Error('Vaste promotiesleutel is niet Ed25519.');
-  const sigTekst = signatureBytes.toString('ascii').trim();
-  const sig = Buffer.from(sigTekst, 'base64');
-  if (!/^[A-Za-z0-9+/]{86}==$/.test(sigTekst) || sig.length !== 64 ||
-      !trust.verify('PROMOTION', documentBytes, sigTekst, key))
-    throw new Error('Productiepromotie heeft geen geldige release-authority-handtekening.');
+  if (!trust.verify('PROMOTION', documentBytes, sigTekst, key))
+    throw new Error('Productiepromotie heeft geen geldige release-authority-handtekening' +
+      trust.beoordeel('PROMOTION', documentBytes, sigTekst, key).uitleg + '.');
   const status = leesProductiestatus(commit, root);
   const kaart = bewijskaart(root, status.artifactSoort || 'oci');
   const statusHash = sha256(leesRegulier(path.join(root, '.release', 'productie-status.json')));
-  if (!controleerStructuur(document, commit, status, kaart) ||
+  if (!controleerStructuur(document, commit, status, kaart, key.domein) ||
       document.productionStatus.sha256 !== statusHash)
     throw new Error('Productiepromotie hoort niet exact bij READY, kandidaat en bewijsbytes.');
   return document;

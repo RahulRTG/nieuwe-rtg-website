@@ -19,7 +19,8 @@ const trust = require('../server/config/release-trust');
 const H = require('../scripts/imageherkomst');
 const boek = require('../scripts/lib/promotieboek');
 const keten = require('../scripts/lib/artefactketen');
-const { wortel, COMMIT } = require('./lib/artefact-fixture');
+const { wortel, tweedeAnkers, COMMIT } = require('./lib/artefact-fixture');
+const { KAN_TEKENEN, isRuntimeWeigering } = require('./lib/hybride-sleutels');
 
 const BRON = path.join(__dirname, '..');
 const APP = 'sha256:' + 'a'.repeat(64), BCK = 'sha256:' + 'b'.repeat(64);
@@ -41,14 +42,14 @@ function promoveer(w, { digest, backupDigest, imageId, backupImageId, run }) {
 const A = { digest: DIG, backupDigest: BDIG, imageId: APP, backupImageId: BCK, run: 'a' };
 const C = { digest: DIG2, backupDigest: BDIG2, imageId: APP2, backupImageId: BCK2, run: 'c' };
 
-function herkomstDoc(rol, digest, sleutel, kw = {}) {
-  const doc = H.maakHerkomst({ image: 'ghcr.io/rtg/x:candidate', digest, sbomBytes: Buffer.from('{}'),
+function herkomstDoc(rol, digest, sleutel, kw = {}, anker = undefined) {
+  const doc = H.maakHerkomst({ anker, image: 'ghcr.io/rtg/x:candidate', digest, sbomBytes: Buffer.from('{}'),
     sbomComponenten: 1, bewijs: { inhoudSha256: 'f'.repeat(64), bestandAantal: 3 },
     kwalificatie: { formaat: 'rtg-kwalificatie-v1', rol, imageId: APP, backupImageId: BCK,
       inhoudSha256: 'f'.repeat(64), bestandAantal: 3, imageBewijsSha256: '1'.repeat(64),
       voorSha256: '2'.repeat(64), naSha256: '3'.repeat(64), ...kw },
     gemaakt: '2026-10-06T00:00:00.000Z' });
-  doc.handtekening = { algoritme: 'ed25519', waarde: H.teken(doc, sleutel) };
+  doc.handtekening = { algoritme: anker ? anker.algoritme : 'ed25519', waarde: H.teken(doc, sleutel) };
   return Buffer.from(JSON.stringify(doc) + '\n');
 }
 
@@ -60,14 +61,17 @@ function promotieDoc(over = {}) {
     ...over }) + '\n');
 }
 
-function opstelling(t) {
-  const w = wortel(t);
-  const root = w.root;
+/* hybride: elke rol heeft zijn tweede anker, en tekent met beide helften. */
+function opstelling(t, { hybride = false } = {}) {
+  const w = wortel(t, { hybride });
+  const root = w.root, ankers = trust.anchors(root);
+  const sleutel = rol => hybride ? trust.authorizedPrivate(root, rol, w.env) : w.sleutels[rol];
   fs.mkdirSync(path.join(root, '.release'), { recursive: true });
   const zet = (bytes = {}) => {
-    const b = { promotie: promotieDoc(), herkomst: herkomstDoc('app', DIG, w.sleutels.BUILD),
-      backupHerkomst: herkomstDoc('backup', BDIG, w.sleutels.BUILD), ...bytes };
-    b.promotieSig = b.promotieSig || Buffer.from(trust.sign('PROMOTION', b.promotie, w.sleutels.PROMOTION) + '\n');
+    const b = { promotie: promotieDoc({ ondertekenDomein: ankers.PROMOTION.domein }),
+      herkomst: herkomstDoc('app', DIG, sleutel('BUILD'), {}, ankers.BUILD),
+      backupHerkomst: herkomstDoc('backup', BDIG, sleutel('BUILD'), {}, ankers.BUILD), ...bytes };
+    b.promotieSig = b.promotieSig || Buffer.from(trust.sign('PROMOTION', b.promotie, sleutel('PROMOTION')) + '\n');
     for (const [naam, rel] of Object.entries(boek.BRONNEN)) fs.writeFileSync(path.join(root, rel), b[naam]);
   };
   return { ...w, sleutels: { BUILD: { privateKey: w.sleutels.BUILD }, PROMOTION: { privateKey: w.sleutels.PROMOTION } }, zet };
@@ -166,8 +170,8 @@ test('een herkomst zonder kwalificatie van DIT image maakt geen rollbackdoel', t
    promotieboek leest dezelfde keten en eist de bewaarde kwalificatie. Het
    auditboek (PostgreSQL) is hier een stomp die alleen zegt dat de regel staat:
    dat het echte boek schrijft en verankert, bewijzen de *.pg-toetsen. */
-function liveOpstelling(t) {
-  const o = opstelling(t);
+function liveOpstelling(t, opties) {
+  const o = opstelling(t, opties);
   const { root } = o;
   for (const rel of ['scripts/docker/live.sh', 'scripts/promotieboek.js', 'scripts/lib/promotieboek.js',
     'scripts/lib/kwalificatie.js', 'scripts/release-bewijs.js', 'scripts/imageherkomst.js',
@@ -240,4 +244,47 @@ test('live.sh rollback naar een bewezen image zet exact dat image terug zonder t
   assert.match(fs.readFileSync(path.join(root, 'audit.log'), 'utf8'), /rollback\.uitgevoerd/);
   // een tag in plaats van een digest: geweigerd voordat er iets gebeurt
   assert.equal(draai('rollback', 'v1.0.0').status, 64);
+});
+
+/* ---- twee ankers per rol --------------------------------------------------
+   Het archief en de rollback als proces, met een promotie en herkomsten die door
+   beide sleutels getekend zijn. Een Node die dat niet kan, archiveert niets. */
+test('met twee ankers per rol: archief en live.sh rollback werken op hybride handtekeningen', t => {
+  if (!KAN_TEKENEN) {
+    const w = wortel(t, { hybride: true });
+    return assert.throws(() => promoveer(w, A), isRuntimeWeigering);
+  }
+  const { root, draai, log, terugNaarA } = liveOpstelling(t, { hybride: true });
+  terugNaarA({ archief: true });
+  assert.match(fs.readFileSync(path.join(boek.mapVoor(root, APP), 'promotieSig'), 'utf8'), /^v2\./);
+  assert.deepEqual(boek.controleerRollback(root, doel), []);
+  const r = draai('rollback', DIG);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(fs.readFileSync(log, 'utf8'), /compose .* up -d --no-build motor app sentinel backup/);
+});
+
+test('met twee ankers per rol: een promotie of herkomst met alleen de Ed25519-sleutel wordt niet gearchiveerd', t => {
+  const w = KAN_TEKENEN ? opstelling(t, { hybride: true }) : wortel(t, { hybride: true });
+  if (!KAN_TEKENEN) return assert.throws(() => trust.authorizedPrivate(w.root, 'PROMOTION', w.env), isRuntimeWeigering);
+  promoveer(w, A);
+  const ankers = trust.anchors(w.root), promotie = promotieDoc({ ondertekenDomein: ankers.PROMOTION.domein });
+  w.zet({ promotie, promotieSig: Buffer.from(trust.sign('PROMOTION', promotie, w.sleutels.PROMOTION.privateKey)) });
+  assert.throws(() => boek.archiveer(w.root, doel), /geen geldige PROMOTION-handtekening \(alleen Ed25519; sinds zijn tweede anker/);
+  w.zet({ herkomst: herkomstDoc('app', DIG, w.sleutels.BUILD.privateKey, {}, ankers.BUILD) });
+  assert.throws(() => boek.archiveer(w.root, doel), /app-herkomst heeft geen geldige BUILD-handtekening \(alleen Ed25519/);
+  w.zet({ promotie: promotieDoc() });
+  assert.throws(() => boek.archiveer(w.root, doel), /niet de vorm van een OCI-promotie/, 'het oude domein, wel hybride getekend');
+  w.zet();
+  boek.archiveer(w.root, doel);
+});
+
+test('wordt het tweede anker later gezet, dan is de oude release geen rollbackdoel meer: live.sh weigert voor er iets wisselt', t => {
+  const { root, env, draai, log, terugNaarA } = liveOpstelling(t);
+  terugNaarA({ archief: true });
+  tweedeAnkers({ root, env });
+  const r = draai('rollback', DIG);
+  assert.equal(r.status, 65, r.stdout + r.stderr);
+  assert.match(r.stderr, /KETEN_ONGELDIG.*alleen Ed25519; sinds zijn tweede anker vraagt BUILD beide handtekeningen/);
+  assert.doesNotMatch(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '', /compose .*up/);
+  assert.match(boek.controleerRollback(root, doel).join(' '), /artefactketen beslist en is niet te lezen/);
 });

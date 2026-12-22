@@ -7,7 +7,7 @@
     "appwerktDefecten": 0,
     "beweringenZonderVulcontrole": 57,
     "bewijsAchterstand": 763,
-    "bewijsAlleenKeten": 21,
+    "bewijsAlleenKeten": 19,
     "bewijsCellenBewezen": 28249,
     "bronBlindeBestanden": 0,
     "browserpoortToetsen": 584,
@@ -177,7 +177,8 @@
     "schilHerstarts": 9,
     "schilDubbeleVerzoeken": 1,
     "gemeenschapOpenBekend": 0,
-    "bewijsDeelsLokaalRijen": 12
+    "bewijsDeelsLokaalRijen": 52,
+    "bewijsKetenEigen": 10
   },
   "notities": [
     {
@@ -4934,6 +4935,30 @@
       "meter": "kernBreedte 1317 -> 1318",
       "reden": "De marketingbalie (MARKETING.md, PR #764) levert een goedgekeurd voorstel namens de zaak af bij RTMAIL en de website. Dat is een nieuwe koppeling en geen verruiming van de meter. Besluit van de eigenaar op 18 december 2026 (optie c): in plaats van supplier de hele schrijfkant van RTMAIL (rtmailSchrijf) en de website-maker (webZaak) te geven -- +2 op kernBreedte en +2 op kernGedeeld -- krijgt supplier een smalle ingang, kern.zaakKanalen (server/opzet/kanalentoegang.js), die alleen een concept in het postvak zet en een kop en tekst aan het concept van de site toevoegt. Niet verzenden, niet publiceren. kernGedeeld blijft 193.",
       "waarheen": "Geen: een tweede afnemer die namens een zaak een concept in een kanaal wil zetten, hoort dezelfde ingang te gebruiken in plaats van een eigen."
+    },
+    {
+      "datum": "2026-12-22",
+      "soort": "structureel",
+      "sleutel": "bewijsAlleenKeten",
+      "meter": "bewijsAlleenKeten 21 -> 19 (naast de nieuwe bewijsKetenEigen 10; samen 29)",
+      "reden": "DIT IS EEN HERDEFINITIE EN EEN ECHTE DALING TEGELIJK, EN ZE STAAN HIER UIT ELKAAR. De eigenaar besloot op 20 december 2026 dat de norm niet omhoog gaat (\"maak van 41, terug naar 21 en dan 0\"): het ingecheckte register op main zei 21 terwijl een verse meting 41 gaf (39 op het referentieprofiel), omdat het register sinds 18 oktober niet meer was afgeleid. Drie besluiten van de eigenaar bepalen sindsdien wat dit getal telt. Een: het splitsen (D3, 21 december). bewijsAlleenKeten telt alleen nog wat lokaal KAN draaien en dat nog niet doet; wat van nature alleen in de keten kan (geheimen, productie, de echte runner, gegevens van een vorige run) staat onder bewijsKetenEigen, met een eigen ratel omlaag, en elk mechanisme moet zijn klasse uit zijn rijen bewijzen (scripts/lib/ketenklasse.js). Twee: de maat van lokaal (21 december). Lokaal is wat de volledige lokale ronde draait (scripts/ci-lokaal.js --alle op het referentieprofiel, ongeveer 2,5 uur), zoals main het altijd telde; dat draait NIET in de Slotsuite, en het strengere getal staat ernaast in het register (alleenKetenGewoneRonde 38). Drie: de keten-laag van de Slotsuite eist WebKit (22 december). Twee van de daling rusten daarop: test/kantoordeur.e2e.js en test/mobile-content.e2e.js tellen lokaal omdat WebKit in het referentieprofiel zit, maar hebben op geen machine een groene lokale run; die run volgt op een machine met WebKit. De som bewijsAlleenKeten + bewijsKetenEigen is 29 tegen 39 op main met dezelfde maat: dat verschil is wat er werkelijk lokaal is gaan draaien, de rest van de daling is de splitsing.",
+      "waarheen": "BEWIJSLADDER.json draagt beide getallen en hun som (alleenKeten, ketenEigen, alleenKetenTotaal) en het strengere getal (alleenKetenGewoneRonde); bewijsKetenEigen is de nieuwe ratel voor wat hier wegviel; KEURING.md par. 7 beschrijft de maat en de prijs van de twee lezingen; test/ketenklasse.test.js en test/bewijsladder.test.js bewaken de klassen en de som."
+    },
+    {
+      "datum": "2026-12-22",
+      "soort": "structureel",
+      "sleutel": "bewijsKetenEigen",
+      "meter": "bewijsKetenEigen nieuw op 10",
+      "reden": "Besluit D3 van de eigenaar van 21 december 2026 (splitsen). Dit zijn de bewijsmechanismen die van nature alleen in de keten kunnen draaien: ze hebben een geheim, productie, de echte GitHub-runner of gegevens van een andere run nodig. Ze telden tot nu toe mee in bewijsAlleenKeten. Een mechanisme komt hier alleen in als zijn rijen dat bewijzen (scripts/lib/ketenklasse.js); wie dat bewijs niet levert, telt in bewijsAlleenKeten. De ratel gaat alleen omlaag.",
+      "waarheen": "BEWIJSLADDER.json (telling.ketenEigen, per mechanisme de klasse en de rij die hem draagt); scripts/lib/ketenklasse.js; test/ketenklasse.test.js."
+    },
+    {
+      "datum": "2026-12-22",
+      "soort": "structureel",
+      "sleutel": "bewijsDeelsLokaalRijen",
+      "meter": "bewijsDeelsLokaalRijen nieuw op 52 (op deze tak stond tussentijds 12; op main bestaat de sleutel niet)",
+      "reden": "Besluit D2 van de eigenaar (20 december 2026): een mechanisme dat lokaal een echt deel van zijn werk doet, telt als lokaal, maar wat het lokaal NIET draait staat zichtbaar in het register, met een eigen ratel omlaag. Besluit van 21 december: de ratel begint op de eindmeting van de tak. Het tussengetal 12 is halverwege de tak gemeten met een oudere definitie; daarna kwamen er eerlijke soorten bij die het gat groter laten zien en niet de code slechter maken. De eindmeting per soort: checkout 28, ketenwaarde 6, runnersluiting 6, kandidaat 3, geheim 3, voorziening 2, andere-vorm 2, platform 1, grens 1. Elke rij (regel en opdracht) telt per doel een keer, ook als hij om twee redenen hier niet draait; de redenen staan ernaast (deelsLokaalRedenen 61).",
+      "waarheen": "BEWIJSLADDER.json (per mechanisme lokaalNiet, met rij, opdracht, soortReden en waarom); telling.deelsLokaalRijen en deelsLokaalRedenen; test/bewijsladder.test.js."
     }
   ],
   "prestatie": {
@@ -5074,7 +5099,7 @@
     "edgeVeldHoofdactie": "2026-12-20",
     "edgeVeldTrust": "2026-09-23",
     "edgeVeldContextZelf": "2026-12-20",
-    "bewijsAlleenKeten": "2026-10-18",
+    "bewijsAlleenKeten": "2026-12-22",
     "positieZonderTermijn": "2026-10-04",
     "positieNietVergeten": "2026-10-18",
     "positieStromenGezien": "2026-09-29",
@@ -5101,7 +5126,8 @@
     "stempelOngevraagd": "2026-10-18",
     "stempelInPoort": "2026-10-18",
     "stempelSchrijversGezien": "2026-10-18",
-    "bewijsDeelsLokaalRijen": "2026-12-20"
+    "bewijsDeelsLokaalRijen": "2026-12-22",
+    "bewijsKetenEigen": "2026-12-22"
   },
   "uitzonderingen": [],
   "grens": "Een ratel over AANTALLEN, geen oordeel over gedrag: dat een meter op de norm staat, zegt dat het getal niet slechter werd dan bij de vorige --vastleggen, niet dat het onderliggende risico klein is of dat de meter zelf nog hetzelfde meet (daarvoor: test/meterijk.test.js en de ijking per meter). Een meter die hier niet staat, wordt door niets vastgehouden (metingenZonderRatel); een verlaging met de hand heeft een notitie nodig (scripts/normverval.js). Zegt niets over routedekking, ketens of documentwaarheid."

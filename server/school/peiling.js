@@ -16,7 +16,9 @@
       zijn.
    3. EEN ONDERGRENS VOOR DE UITSLAG. Onder de vijf antwoorden komt er geen
       cijfer uit, alleen "nog te weinig antwoorden". In een klas van acht is
-      "anoniem" met drie antwoorden een leugen.
+      "anoniem" met drie antwoorden een leugen. De grens geldt per stelling: wie
+      er een overslaat telt daar niet mee, en het gemiddelde van een stelling die
+      maar een ouder invulde is het antwoord van die ouder.
    4. GEEN CIJFER PER DOCENT. De stellingen gaan over de school en het
       onderwijs; er is geen veld om een medewerker aan een score te hangen. Dat
       is bewust, want zo'n cijfer wordt binnen een jaar een beoordeling. */
@@ -35,13 +37,12 @@ module.exports = (sctx) => {
     crypto.createHash('sha256').update(String(sch.token) + ':' + p.id + ':' + wie).digest('hex').slice(0, 24));
 
   function uitslag(p) {
-    const n = p.aantal;
-    if (n < MIN_ANTWOORDEN) return { aantal: n, genoeg: false, gemiddelde: null,
-      let: 'Nog te weinig antwoorden (' + n + ' van ' + MIN_ANTWOORDEN + '). Onder die grens is een uitslag niet anoniem.' };
-    const per = perStelling(p);
+    const n = p.aantal, per = perStelling(p, MIN_ANTWOORDEN);
     const alle = per.filter(x => x.gemiddelde != null);
+    if (!alle.length) return { aantal: n, genoeg: false, gemiddelde: null,
+      let: 'Nog te weinig antwoorden (' + n + '; een stelling vraagt er ' + MIN_ANTWOORDEN + '). Onder die grens is een uitslag niet anoniem.' };
     return { aantal: n, genoeg: true, stellingen: per,
-      gemiddelde: alle.length ? Math.round((alle.reduce((t, x) => t + x.gemiddelde, 0) / alle.length) * 10) / 10 : null };
+      gemiddelde: Math.round((alle.reduce((t, x) => t + x.gemiddelde, 0) / alle.length) * 10) / 10 };
   }
 
   // het dashboardbeeld: de laatste peiling met genoeg antwoorden, of niets
@@ -92,7 +93,7 @@ module.exports = (sctx) => {
       uitslag: uitslag(p), minimum: MIN_ANTWOORDEN,
       let: 'Geen scores per medewerker: de stellingen gaan over de school.' });
     res.json({ ok: true, peilingen: P(g.sch).map(x => ({ id: x.id, titel: x.titel, doelgroep: x.doelgroep,
-      open: x.open, klasCode: x.klasCode, antwoorden: x.aantal, genoeg: x.aantal >= MIN_ANTWOORDEN })) });
+      open: x.open, klasCode: x.klasCode, antwoorden: x.aantal, genoeg: uitslag(x).genoeg })) });
   });
 
   return { peilingUitslag: uitslag, MIN_ANTWOORDEN, peilingLijst: P, peilingMerk: merk };

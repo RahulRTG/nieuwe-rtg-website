@@ -95,6 +95,22 @@ test('een heel team antwoordt: de uitslag klopt, niemand telt dubbel en de tekst
   assert.deepEqual([u.aantal, u.genoeg, u.stellingen.map(s => [s.aantal, s.gemiddelde])], [7, true, [[7, 3], [7, 3.4]]]);
 });
 
+test('een stelling met minder dan vijf antwoorden krijgt geen cijfer', async () => {
+  const uit = async (pid) => (await goed(F + '/peiling/uitslag', directie({ peilingId: pid }))).uitslag;
+  const pid = await maak('Een stelling mag je overslaan');
+  // vijf antwoorden, maar de tweede stelling vulde er maar een in: dat gemiddelde is dan zijn antwoord
+  for (const [i, p] of team.slice(0, 5).entries()) assert.equal((await antwoord(p, pid, [4, i ? null : 1])).status, 200);
+  const u = await uit(pid);
+  assert.deepEqual([u.aantal, u.genoeg, u.gemiddelde, u.stellingen.map(s => [s.aantal, s.gemiddelde])], [5, true, 4, [[5, 4], [1, null]]]);
+  // en vijf antwoorden zijn geen uitslag als geen enkele stelling er vijf heeft
+  const los = await maak('Iedereen slaat er een over');
+  for (const [i, p] of team.slice(0, 5).entries()) await antwoord(p, los, i % 2 ? [2, null] : [null, 5]);
+  const v = await uit(los);
+  assert.deepEqual([v.aantal, v.genoeg, v.gemiddelde, v.stellingen], [5, false, null, undefined]);
+  const lijst = (await goed(F + '/peiling/uitslag', directie())).peilingen;
+  assert.deepEqual([pid, los].map(x => lijst.find(p => p.id === x).genoeg), [true, false]);
+});
+
 test('met alles wat er op schijf staat is geen antwoord bij een collega te leggen', async () => {
   const { school, peiling } = await uitEnLees();
   const p = peiling(id);

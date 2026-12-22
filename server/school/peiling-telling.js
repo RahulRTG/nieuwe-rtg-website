@@ -46,11 +46,12 @@ function doeMee(p, stempel, scores, merkVoor) {
   return { ok: true };
 }
 
-/* Per stelling het aantal scores en het gemiddelde op een decimaal. */
-const perStelling = (p) => p.stellingen.map((stelling, i) => {
+/* Per stelling het aantal scores en, vanaf `minimum`, het gemiddelde op een
+   decimaal. */
+const perStelling = (p, minimum) => p.stellingen.map((stelling, i) => {
   const t = p.telling[i] || [], aantal = t.reduce((n, x) => n + x, 0);
   const som = t.reduce((n, x, j) => n + x * (j + 1), 0);
-  return { stelling, aantal, gemiddelde: aantal ? Math.round((som / aantal) * 10) / 10 : null };
+  return { stelling, aantal, gemiddelde: aantal >= minimum ? Math.round((som / aantal) * 10) / 10 : null };
 });
 
 /* De peilingen van voor 22 december 2026 (../opzet/stemgeheim-overgang.js): de

@@ -17,7 +17,9 @@
    RTG_ENC_KEY. Openen probeert eerst de huidige sleutel en dan de ring op
    volgorde; de GCM-tag zegt zelf of een sleutel past, dus de opgeslagen vormen
    hebben geen sleutelnummer nodig. Zonder de ring stopte elke installatie na een
-   nieuwe sleutel bij de start, op al haar eigen gegevens. */
+   nieuwe sleutel bij de start, op al haar eigen gegevens. Oude waarden overzetten
+   doet `npm run opslagsleutel` (scripts/opslagsleutel.js); dat zegt ook wanneer de
+   ring leeg mag. */
 const crypto = require('crypto');
 const { uitWaarde } = require('./lib/sleutelbestand');
 

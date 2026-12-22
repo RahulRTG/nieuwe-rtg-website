@@ -29,7 +29,10 @@
    dus ook (RTG_VAULT_RING, komma-gescheiden hex, nieuwste eerst), net als
    RTG_VAULT_KEY. Zonder de ring kan een andere instance de verse blobs niet lezen.
    De zoek-hashes op e-mail en telefoon roteren NIET mee; die blijven op de
-   oorspronkelijke sleutel, anders kan niemand meer op zijn e-mailadres inloggen. */
+   oorspronkelijke sleutel, anders kan niemand meer op zijn e-mailadres inloggen.
+
+   De opslagsleutel (RTG_ENC_KEY: de hele database, bestanden, media) is een andere
+   sleutel met een eigen commando: npm run opslagsleutel. */
 const accounts = require('../server/accounts');
 accounts.init();
 const S = require('../server/accounts/state');

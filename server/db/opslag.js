@@ -31,7 +31,12 @@ function beslotenMap(d) { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }
    fsync naar schijf, en daarna de map, zodat de hernoeming zelf een
    stroomstoring overleeft. Zonder die fsync kan de directory de nieuwe naam al
    hebben terwijl de data nog in de buffer stond: dat geeft een leeg of half
-   bestand na een stroomuitval. */
+   bestand na een stroomuitval.
+
+   Twee opties zijn voor wie niet de enige schrijver hoeft te zijn (het hersleutelen
+   van bestanden, scripts/lib/opslagsleutel-bestanden.js): een eigen naam voor het
+   tijdelijke bestand, en `mits`, de laatste vraag voor het hernoemen. Is het
+   antwoord nee, dan blijft het doel zoals het is en komt er false terug. */
 function schrijfDuurzaam(doel, data, mode, opties) {
   const vereist = opties?.vereist === true;
   // fs.writeSync accepteert ArrayBufferViews, niet alleen Buffer. Gebruik
@@ -41,7 +46,7 @@ function schrijfDuurzaam(doel, data, mode, opties) {
     throw new TypeError('Een snapshot vereist tekst of een ArrayBufferView.');
   const bytes = typeof data === 'string' ? Buffer.from(data)
     : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
-  const tmp = doel + '.tmp';
+  const tmp = opties?.tmp || doel + '.tmp';
   const fd = fs.openSync(tmp, 'w', mode || 0o600);
   try {
     // Een geslaagde write kan minder bytes schrijven dan gevraagd. Pas na de
@@ -56,6 +61,7 @@ function schrijfDuurzaam(doel, data, mode, opties) {
     fs.fsyncSync(fd);
   } finally { fs.closeSync(fd); }
   try { fs.chmodSync(tmp, mode || 0o600); } catch (e) {}
+  if (opties?.mits && !opties.mits()) { fs.unlinkSync(tmp); return false; }
   fs.renameSync(tmp, doel);
   // Een best-effort cache blijft bruikbaar op platforms zonder directory-fsync.
   // Een vereiste snapshot mag dat ontbrekende bewijs niet als succes melden.
@@ -66,6 +72,7 @@ function schrijfDuurzaam(doel, data, mode, opties) {
     if (vereist) throw Object.assign(new Error('Snapshot zichtbaar maar directorybevestiging ontbreekt: ' + e.message),
       { cause: e, code: 'SNAPSHOT_ONBEVESTIGD', snapshotZichtbaar: true });
   }
+  return true;
 }
 
 // Zoek de nieuwste bruikbare dagbackup (server maakt die in DATA_DIR/backups).

@@ -47,13 +47,13 @@ function verifieerImageProvenance(rapport, commit, buildAnchor) {
 }
 
 function verifieerRunnerMeting(g, meting, trustRoot) {
-  let anker;
-  try { anker = runnerTrust.laad(trustRoot, meting.runnerTrustVersion); }
+  let runner;
+  try { runner = runnerTrust.laad(trustRoot, meting.runnerTrustVersion); }
   catch (e) { throw new Error('runner-trustanker-ongeldig'); }
-  if (g.runnerTrustVersion !== anker.version || g.runnerKeySha256 !== anker.sha256)
+  if (g.runnerTrustVersion !== runner.version || g.runnerKeySha256 !== runner.sha256)
     throw new Error('runner-trustanker-wijkt-af');
   const ongetekend = { ...meting }; delete ongetekend.signature;
-  if (!runnerTrust.verifieer(ongetekend, meting.signature, anker.key))
+  if (!runnerTrust.verifieer(ongetekend, meting.signature, runner.anker))
     throw new Error('runner-handtekening-klopt-niet-bij-gepind-anker');
 }
 

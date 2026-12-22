@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const trust = require('../server/config/release-trust');
 const voorbeeld = require('./fixtures/hybride-handtekening.json');
-const { pem, losAnker, isRuntimeWeigering } = require('./lib/hybride-sleutels');
+const { ed25519, pem, losAnker, isRuntimeWeigering } = require('./lib/hybride-sleutels');
 const { trustFixture } = require('./release-trust-fixture');
 const { COMMIT, maakGetekendeVrijgave } = require('./foundation-vrijgave-fixture');
 const NODIG = /niet met ML-DSA-87 controleren; gebruik Node 24\.7 of nieuwer/;
@@ -119,4 +119,21 @@ test('de externe vrijgave blijft dan dicht, en zegt dat het aan de Node ligt en 
   b.dossier.controles.imageVulnerabilityScan.bewijs.sha256 = extern.sha256(fs.readFileSync(scan));
   zet(b.root, b.dossier, bytes => trust.sign('EVIDENCE', bytes, b.trustKeys.EVIDENCE.privateKey));
   assert.equal(extern.controleerReleaseRoot(b.root, COMMIT).reden, KAN_NIET);
+});
+
+test('ook een meting van een runner met twee sleutels is dan geen bewijs, bij de meter en in de dossierlaag', async t => {
+  const { root } = opstelling(t), NU = Date.parse('2026-10-01T12:00:00.000Z');
+  fs.writeFileSync(path.join(root, 'deploy/evidence-runner-v1.pub'), pem(ed25519().publicKey));
+  fs.writeFileSync(path.join(root, 'deploy/evidence-runner-v1.mldsa87.pub'), onbekend(losAnker()));
+  const meter = require('../scripts/lib/extern-meter'), regel = voorbeeld.handtekening;
+  let meting;
+  const r = await meter.meet('observabilityIncident', {}, { root, commit:COMMIT, nu:() => NU, correlationId:'proef-12345678',
+    env:{ RTG_EVIDENCE_RUNNER_URL:'https://runner.rtg.example/probe', RTG_EVIDENCE_RUNNER_TOKEN:'x'.repeat(32), RTG_EVIDENCE_RUNNER_TRUST_VERSION:'v1' },
+    runnerCall:async v => meting = { format:meter.FORMAAT, runnerTrustVersion:'v1', control:v.control, commit:v.commit, correlationId:v.correlationId,
+      requestSha256:v.requestSha256, measurementId:'meter-12345678', startedAt:v.requestedAt, finishedAt:v.requestedAt, observations:{ gemeten:true }, signature:regel } });
+  assert.equal(r.stand, 'FAIL');
+  assert.match(r.redenen[0], NODIG);
+  const { sha256 } = require('../server/config/evidence-runner-trust').laad(root, 'v1');
+  assert.throws(() => require('../server/config/external-machine-evidence').verifieerRunnerMeting(
+    { runnerTrustVersion:'v1', runnerKeySha256:sha256 }, meting, root), isRuntimeWeigering);
 });

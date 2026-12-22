@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-21T07:28:09.227Z",
-   "commit": "bb45999a2",
+   "op": "2026-12-22T05:32:45.824Z",
+   "commit": "d54fb124",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -268,6 +268,7 @@
      "server/config/turn-adres.js",
      "server/config/turn-credential.js",
      "server/config/turn.js",
+     "server/config/werkos-vrijgave.js",
      "server/db/afsluiten.js",
      "server/db/audit-compat.js",
      "server/db/audit-ingang.js",
@@ -4197,6 +4198,7 @@
      "server/middleware/travel-bearer-productiepoort.js",
      "server/middleware/versieadres.js",
      "server/middleware/voordeur.js",
+     "server/middleware/werkos-productiepoort.js",
      "server/migraties/index.js",
      "server/migraties/lijst.js",
      "server/mollie.js",
@@ -5285,7 +5287,6 @@
      "server/betaal/connect",
      "server/betaal/uitbetaalgate.json",
      "server/config",
-     "server/data",
      "server/db",
      "server/db/tx",
      "server/foundation",
@@ -5547,7 +5548,6 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
-     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -6607,7 +6607,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "8cecba9bf48bb592",
+  "ROUTEBRON.json": "4be2195851f6fb28",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",

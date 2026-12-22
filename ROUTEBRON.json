@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-22T05:32:45.824Z",
-  "commit": "d54fb124",
+  "op": "2026-12-22T08:44:42.198Z",
+  "commit": "7ba56379",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1133,6 +1133,7 @@
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
     "server/kern/commercie/tegoed/betaalbewijs.js",
+    "server/kern/commercie/tegoed/gedaan.js",
     "server/kern/commercie/tegoed/inhoud.js",
     "server/kern/commercie/tegoed/plafond.js",
     "server/kern/commercie/tegoed/rij.js",
@@ -44252,7 +44253,7 @@
   {
    "route": "GET /api/techniek/ai/kosten",
    "bestand": "server/routes/techniek/aikosten.js",
-   "regel": 57,
+   "regel": 62,
    "samengesteld": false
   },
   {

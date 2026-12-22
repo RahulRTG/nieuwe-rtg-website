@@ -75,7 +75,7 @@ export PGUSER PGDATABASE PGPASSWORD
 oud() { psql --no-psqlrc --quiet --host="$RTG_PG_OUD_HOST" --dbname="$PGDATABASE" --tuples-only --no-align -v ON_ERROR_STOP=1 "$@"; }
 nieuw() { psql --no-psqlrc --quiet --dbname="$PGDATABASE" --tuples-only --no-align -v ON_ERROR_STOP=1 "$@"; }
 
-# ---- 1. De bron: echt 16, bereikbaar, en niemand anders verbonden ----------
+# ---- 1. De bron: echt 16, bereikbaar, gevuld, en niemand anders verbonden ---
 pg_isready --host="$RTG_PG_OUD_HOST" --dbname="$PGDATABASE" >/dev/null \
   || weiger "de oude database ($RTG_PG_OUD_HOST) is niet bereikbaar"
 bron_num="$(oud --command='SHOW server_version_num')"
@@ -92,12 +92,27 @@ anderen() {
 [ "$(anderen)" = "0" ] \
   || weiger "er is nog iemand met de oude database verbonden. Stop eerst de app en de back-up (docker compose stop), en draai dit opnieuw."
 
-# Wat een dump met --no-owner niet meeneemt, mag er dan ook niet zijn: extra
-# rollen en instellingen per database of rol zouden stil verdwijnen.
+# Een bron zonder tabellen is geen bron: leeg vergeleken met leeg is altijd gelijk.
+tel_tabellen="select count(*) from pg_tables where schemaname not in ('pg_catalog', 'information_schema')"
+bron_tabellen="$(oud --command="$tel_tabellen")"
+[ "$bron_tabellen" != "0" ] \
+  || weiger "de oude database $PGDATABASE heeft geen enkele tabel; er valt niets over te zetten. Is dat zoals het hoort, haal dan het oude volume weg (PRODUCTION.md); PostgreSQL 19 begint dan vers."
+
+# Wat een dump van deze ene database met --no-owner niet meeneemt, mag er dan ook
+# niet zijn: andere databases, extra rollen en instellingen per database of rol
+# zouden stil verdwijnen. ALTER SYSTEM gaat ook niet mee, maar daar hangen geen
+# gegevens aan: dat meldt het script aan het eind, zonder de waarden (daar kan
+# een geheim in staan).
+databases="$(oud --command="select string_agg(datname, ', ' order by datname) from pg_database where datname not in ('postgres', 'template0', 'template1', current_database())")"
+[ -z "$databases" ] || weiger "in de oude server staan nog andere databases ($databases). Die gaan niet mee met dit pad. Bewaar ze met pg_dump, haal ze uit de oude server (drop database) en zet ze na de overgang terug op PostgreSQL $RTG_PG_DOEL_MAJOR."
+los="$(oud --dbname=postgres --command="$tel_tabellen")"
+[ "$los" = "0" ] \
+  || weiger "in de database postgres van de oude server staan eigen tabellen. Die gaan niet mee met dit pad; alleen $PGDATABASE wordt overgezet. Bewaar ze met pg_dump en haal ze daar weg."
 rollen="$(oud --command="select string_agg(rolname, ', ' order by rolname) from pg_roles where rolname !~ '^pg_' and rolname <> current_user")"
-[ -z "$rollen" ] || weiger "de oude database kent extra rollen ($rollen). Die gaan niet mee met dit pad; zet ze eerst met de hand over of verwijder ze."
+[ -z "$rollen" ] || weiger "de oude database kent extra rollen ($rollen). Die gaan niet mee met dit pad. Noteer ze met hun rechten, haal ze uit de oude database (reassign owned by ... to $PGUSER; drop owned by ...; drop role ...) en maak ze na de overgang op PostgreSQL $RTG_PG_DOEL_MAJOR opnieuw aan. De opdrachten staan in PRODUCTION.md."
 instellingen="$(oud --command='select count(*) from pg_db_role_setting')"
-[ "$instellingen" = "0" ] || weiger "de oude database heeft $instellingen instelling(en) per database of rol (ALTER DATABASE/ROLE ... SET). Die gaan niet mee met dit pad."
+[ "$instellingen" = "0" ] || weiger "de oude database heeft $instellingen instelling(en) per database of rol (ALTER DATABASE/ROLE ... SET). Die gaan niet mee met dit pad. Noteer ze (\\drds in psql), haal ze weg (ALTER DATABASE/ROLE ... RESET ALL) en zet ze na de overgang opnieuw."
+systeem="$(oud --command="select string_agg(distinct name, ', ') from pg_file_settings where sourcefile like '%/postgresql.auto.conf'")"
 
 zeg "bron: PostgreSQL $bron_num op $RTG_PG_OUD_HOST, niemand anders verbonden"
 
@@ -203,4 +218,5 @@ mv "$merk.tmp" "$merk"
 sync
 
 zeg "AFGEROND. PostgreSQL $RTG_PG_DOEL_MAJOR heeft de gegevens; het oude volume staat er onaangeroerd naast."
+[ -z "$systeem" ] || zeg "LET OP: op de oude server stonden instellingen van ALTER SYSTEM ($systeem). Die zijn niet meegegaan; zet ze op PostgreSQL $RTG_PG_DOEL_MAJOR opnieuw als je ze nog wilt."
 zeg "Daarna: docker compose --profile pg-migratie rm --stop --force postgres16 && docker compose up -d (de live-route doet dit zelf)"

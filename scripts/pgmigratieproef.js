@@ -14,9 +14,10 @@
  *   1. op een draaiende installatie weigert de voorcontrole zonder iets stil te
  *      leggen, start er geen tweede 16 op dezelfde gegevensmap, en komt de oude
  *      database na een stop ongewijzigd terug; daarna start 19 NIET leeg;
- *   2. het overzetten weigert zolang er nog iemand verbonden is, en als er rollen
- *      of instellingen per database zijn die niet mee zouden gaan -- zonder iets
- *      te markeren;
+ *   2. het overzetten weigert zolang er nog iemand verbonden is, en bij alles
+ *      wat niet mee zou gaan: een rol, een andere database, tabellen in de
+ *      database postgres, een instelling per database. Ook een lege bron
+ *      weigert. In het nieuwe volume staat dan nog niets;
  *   3. raakt er onderweg iets kwijt (een rij weg, een waarde anders, een rij
  *      dubbel, een index, trigger, functie, standaardwaarde of voorwaarde), dan
  *      ziet de vergelijking dat stuk voor stuk en volgt er geen markering;
@@ -315,15 +316,28 @@ const tabellenVan = inhoud => inhoud.split('\n').filter(r => r.startsWith('tabel
     wachtTot('de open verbinding', () => sql(a, 'postgres16', 'select count(*) ' + slapers) === '1');
     weigertVooraf(/nog iemand met de oude database verbonden/);
     zonderSlapers();
-    // 2b. Een rol die niet mee zou gaan.
-    sql(a, 'postgres16', 'create role meelezer login');
-    weigertVooraf(/extra rollen \(meelezer\)/);
-    sql(a, 'postgres16', 'drop role meelezer');
-    // 2c. Een instelling per database.
+    // 2b. Een rol die niet mee zou gaan. Het advies uit de melding is uitvoerbaar, ook als de rol rechten heeft.
+    sql(a, 'postgres16', 'create role meelezer login; grant select on klanten to meelezer');
+    weigertVooraf(/extra rollen \(meelezer\)[\s\S]*reassign owned by \.\.\. to rtg; drop owned by \.\.\.; drop role \.\.\./);
+    sql(a, 'postgres16', 'reassign owned by meelezer to rtg; drop owned by meelezer; drop role meelezer');
+    // 2c. Een andere database in dezelfde server, en tabellen in de database postgres.
+    sql(a, 'postgres16', 'create database tweede');
+    weigertVooraf(/andere databases \(tweede\)/);
+    sql(a, 'postgres16', 'drop database tweede');
+    sql(a, 'postgres16', 'create table vergeten (x integer)', 'postgres');
+    weigertVooraf(/in de database postgres van de oude server staan eigen tabellen/);
+    sql(a, 'postgres16', 'drop table vergeten', 'postgres');
+    // 2d. Een instelling per database.
     sql(a, 'postgres16', "alter database rtg set work_mem = '32MB'");
     weigertVooraf(/1 instelling\(en\) per database of rol/);
     sql(a, 'postgres16', 'alter database rtg reset all');
-    klaar('2. overzetten weigert, en schrijft niets: open verbinding, extra rol, instelling per database');
+    // 2e. Een lege bron: leeg vergeleken met leeg is gelijk, en zou dus gemarkeerd worden.
+    sql(a, 'postgres16', 'alter database rtg rename to opzij', 'postgres');
+    sql(a, 'postgres16', 'create database rtg', 'postgres');
+    weigertVooraf(/heeft geen enkele tabel/);
+    sql(a, 'postgres16', 'drop database rtg', 'postgres');
+    sql(a, 'postgres16', 'alter database opzij rename to rtg', 'postgres');
+    klaar('2. overzetten weigert, en schrijft niets: open verbinding, extra rol, andere database, tabellen in postgres, instelling per database, lege bron');
 
     // 3. Er gaat onderweg iets mis: geen markering, en een code die zegt wat er was.
     const gaatMis = (code, env, ...meldingen) => {
@@ -367,12 +381,13 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
       '--format=custom', '--compress=6', '--no-owner', '--no-privileges'], { encoding: 'buffer' }).stdout;
     assert.ok(oudeBackup.length > 1000 && oudeBackup.subarray(0, 5).toString() === 'PGDMP', 'de dump van 16 is een echte custom-dump');
 
-    // 4. Overzetten.
+    // 4. Overzetten. Een ALTER SYSTEM-instelling gaat niet mee en wordt gemeld, zonder de waarde.
+    sql(a, 'postgres16', "alter system set work_mem = '64MB'");
     const over = migreer(a);
     assert.equal(over.status, 0, over.stdout + over.stderr);
     const tabellen = tabellenVan(voor);
     assert.ok(over.stdout.includes('gelijk aan beide kanten: ' + tabellen.length + ' tabel(len), ' + tabellen.reduce((n, t) => n + Number(t[2]), 0) + ' rij(en)'), over.stdout);
-    assert.match(over.stdout, /AFGEROND/);
+    assert.match(over.stdout, /AFGEROND/); assert.match(over.stdout, /ALTER SYSTEM \(work_mem\)/); assert.doesNotMatch(over.stdout, /64MB/);
     assert.equal(inVolume(a, 'rtg-pgdata', 'ls -A /v | sort | tr "\\n" " "'), '.rtg-pg16-naar-19 19');
     assert.equal(sql(a, 'postgres16', INHOUD), voor, 'de oude database is door het overzetten niet veranderd');
     const nogEens = migreer(a);

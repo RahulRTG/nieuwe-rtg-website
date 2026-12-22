@@ -18,7 +18,11 @@
 (function (w, d) {
   'use strict';
   if (w.RTGDs) return;
-  if (!d.documentElement.hasAttribute('data-ds')) return;
+  /* De leden-app is nog geen DS-scherm maar draagt wel deze Edge, als gast
+     (EDGE.md par. 15.2). /shared/edge/command-center.js laadt deze schil daar
+     pas als het lid binnen is. */
+  var gast = d.documentElement.hasAttribute('data-ds-edge-gast') && w.RTGEdgeGast;
+  if (!d.documentElement.hasAttribute('data-ds') && !gast) return;
   /* Ingebed (een blad van de werktafel, een iframe, ?embed=1): de buitenste
      schil heeft al een Edge en een kop; dit scherm tekent er dan geen tweede
      (EDGE.md, zelfde regel als rtg-edge-system.js). Vroeg gezet, zodat de kop
@@ -75,8 +79,11 @@
       if (kies && WEERGAVEN.indexOf(kies) >= 0) w.localStorage.setItem('rtg_ds_weergave', kies);
       else v = w.localStorage.getItem('rtg_ds_weergave');
     } catch (e) {}
-    if (WEERGAVEN.indexOf(v) >= 0) d.documentElement.setAttribute('data-ds-weergave', v);
-    return d.documentElement.getAttribute('data-ds-weergave') || 'licht';
+    /* Bij een gast kleurt de keuze alleen de Edge; de rest van dat document
+       heeft nog zijn eigen weergave. */
+    var doel = gast ? d.querySelector('.ds-edge--gast') : d.documentElement;
+    if (doel && WEERGAVEN.indexOf(v) >= 0) doel.setAttribute('data-ds-weergave', v);
+    return (doel && doel.getAttribute('data-ds-weergave')) || 'licht';
   }
   weergave();
   /* Waar het lid mee bezig was: alleen pad en titel van de schermen in dit
@@ -84,7 +91,7 @@
   function bezig() {
     try { return JSON.parse(w.sessionStorage.getItem('rtg_ds_bezig') || '[]'); } catch (e) { return []; }
   }
-  d.addEventListener('DOMContentLoaded', function () {
+  if (!gast) d.addEventListener('DOMContentLoaded', function () {
     if (d.documentElement.classList.contains('ds-ingebed')) return;
     var pad = w.location.pathname, lijst = bezig().filter(function (x) { return x && x.pad !== pad; });
     lijst.unshift({ pad: pad, titel: String(d.title || pad).slice(0, 80) });
@@ -92,7 +99,7 @@
   }, { once: true });
 
   /* RTGDs.hulp is voor de Edge-scripts hieronder, niet voor schermen. */
-  w.RTGDs = { versie: 1, token: token, weergave: weergave, weergaven: WEERGAVEN, bezig: bezig,
+  w.RTGDs = { versie: 1, token: token, weergave: weergave, weergaven: WEERGAVEN, bezig: bezig, gast: gast,
     hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
 
   /* De zoekknop in de kop opent de sprong (shared/sprong.js, door de server
@@ -127,8 +134,8 @@
     laadScript('/ds/edge-voet.js');
     laadScript('/ds/edge-scherm.js');
     laadScript('/ds/edge-nu.js');
-    laadScript('/shared/stroom.js');
-    laadScript('/ds/edge-gesprek.js');
+    /* In de leden-app bezit app-main de gesprekken al. */
+    if (!gast) { laadScript('/shared/stroom.js'); laadScript('/ds/edge-gesprek.js'); }
     laadScript('/ds/edge-app.js');
   }
 }(window, document));

@@ -294,7 +294,7 @@ test('Edge voert appbediening uit, controleert actuele beschikbaarheid en sluit 
     }, account.token);
     const page = await context.newPage();
     await page.goto(await pasAppAdres(base, account.token), { waitUntil: 'domcontentloaded' });
-    await page.locator('.ds-edge-command__lips').waitFor({state:'visible'});
+    await page.locator('.ds-edge--gast [data-ds-edge="rahul"]').waitFor({state:'visible'});
     await page.waitForSelector('#rtgCommand[data-stand="open"]');
     await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
     assert.equal(await page.locator('.cmd-balk').isVisible(), false);

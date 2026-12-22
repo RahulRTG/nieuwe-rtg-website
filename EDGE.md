@@ -1276,7 +1276,35 @@ rit, offerte, betaalverzoek en belsignaal.
   blijft. De Edge vraagt nooit een microfoon. Een lopend gesprek blijft in de
   leden-app; in een tabblad op de achtergrond verschijnt geen oproep.
 
-**De hoofdapp heeft dit niet.** Een proef op 22 december 2026 liet zien dat de
-nieuwe Edge in `/apps/app.html` wel werkt maar niet past: de oude stijlbladen
-staan buiten de cascadelagen en winnen, en de werktafel (`shared/command.js`)
-heeft al een eigen balk op dezelfde plek. Dat vraagt de migratie van dat scherm.
+### 15.2 De Edge als gast in de leden-app
+
+**Staat** (eigenaarsbesluit 22 december 2026: de hoofdapp in delen, eerst de
+balk). Bewijs: `test/edge-command-center.e2e.js`.
+
+`/apps/app.html` is **geen** DS-scherm, maar draagt sinds deze stap dezelfde
+Edge. De geschilderde balk en het losse venster "Uw commandocentrum" zijn weg;
+hun functies zitten in de balk en de drie pagina's.
+
+- **Een Edge, geen kopie.** `html[data-ds-edge-gast]` laat `/ds/shell.js` de Edge
+  laden zonder het scherm tot DS-scherm te promoveren. Alles wat hier anders is
+  staat in `public/ds/edge-gast.js`; `shared/edge/command-center.js` bezit alleen
+  de plek, het moment (na inloggen) en de rij van het tweede vlak.
+- **Afscherming.** De oude bladen staan buiten de cascadelagen en winnen dus van
+  elke laag. `componenten/edge-gast.css` zet ze voor de Edge opzij met een regel
+  die alleen `all: revert-layer` zegt. Dat is de enige vorm die buiten een laag
+  mag staan; `scripts/ontwerpsysteem.js` weigert elke andere.
+- **Hele app** leest de accountgebonden gids (`RTGEdgeDirectory`), dus de toegang
+  wordt bij elke zoekvraag en elke tik opnieuw gelezen. Een functie opent in de
+  Edge; een wereld, een instelling en een tab van de app op het grote scherm.
+- **Dit scherm** kijkt naar het document van het blad op het grote scherm en
+  volgt dus ook zijn scroll.
+- **Bezig** toont de bladen die nog open staan. Dat zijn dezelfde documenten, dus
+  hier gaat niet-opgeslagen invoer **niet** verloren.
+- **Acties** opent nog de bestaande actielaag, omdat die een zware handeling
+  weegt en zegt waarom iets niet kan (par. 11). Zijn vorm is nog de oude.
+- **Uitloggen** haalt de Edge weg en maakt zijn pagina's leeg.
+- **Licht, Donker en RTG** kleuren hier alleen de Edge, en de DS-schermen die
+  daarna openen; de rest van de app heeft nog zijn eigen weergave.
+
+Nog niet over: de poort (inloggen) houdt de oude Edge, en het beginscherm, de
+kop en de overige vlakken van de app hebben nog hun oude vorm.

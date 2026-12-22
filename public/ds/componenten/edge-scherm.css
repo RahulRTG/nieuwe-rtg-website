@@ -42,7 +42,7 @@
   .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__nu,
   .ds-edge:has(.ds-edge__balk:not([data-ds-modus="navigatie"])) .ds-edge__nu,
   /* Vraagt of meldt het systeem onderin iets, dan wijken beide stroken. */
-  .ds-scherm:has(.ds-plek, .ds-plaatsdienst, .ds-melding.toon, .ds-melding.zie) :is(.ds-edge__nu, .ds-edge__verder),
+  :where(.ds-scherm, .ds-edge-gastheer):has(.ds-plek, .ds-plaatsdienst, .ds-melding.toon, .ds-melding.zie) :is(.ds-edge__nu, .ds-edge__verder),
   .ds-edge__nu[hidden],
   .ds-edge[data-ds-edge-stand="open"] .ds-edge__verder,
   .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__verder,
@@ -143,6 +143,8 @@
   .ds-edge__groep { margin: var(--ds-ruimte-6) 0 var(--ds-ruimte-1); font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst); letter-spacing: var(--ds-spatie-label); text-transform: uppercase; color: var(--ds-metaal); }
   .ds-edge__rijen { display: grid; margin: 0; padding: 0; list-style: none; }
   .ds-edge__rij { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-ruimte-3); inline-size: 100%; min-block-size: var(--ds-doel); padding: 0; border: 0; border-block-end: 1px solid var(--ds-lijnkleur); background: transparent; color: inherit; font: 400 var(--ds-maat-tekst) / 1.3 var(--ds-letter-tekst); text-align: start; text-decoration: none; cursor: pointer; }
+  .ds-edge__werelden .ds-edge__rij { justify-content: flex-start; }
+  .ds-edge__werelden svg { display: block; inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   .ds-edge__rij small { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
   .ds-edge__rij[data-ds-edge-klaar] { color: var(--ds-inkt-zacht); }
   .ds-edge__hoofd { margin-block-start: var(--ds-ruimte-6); }

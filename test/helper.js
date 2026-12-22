@@ -1782,8 +1782,10 @@ async function edgeActies(page) {
   // Chat/mail lenen hun echte invoer aan de surface; haar mond opent dezelfde
   // acties. Nooit op de bewust verborgen oude balk blijven wachten.
   if (!await page.locator('.rtg-adaptive-sheet').isVisible()) {
-    const command = await persoonlijkCommandocentrum(page);
-    if (command) await command.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
+    /* De leden-app draagt de DS-Edge als gast (EDGE.md par. 15.2); Acties opent
+       daar deze zelfde laag. */
+    const gast = page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="acties"]');
+    if (await gast.isVisible()) await gast.click();
     else {
     const mounted = page.locator('.rtg-adaptive-surface [data-rtg-adaptive-action="ai"]');
     if (await mounted.isVisible()) await mounted.click();
@@ -1843,14 +1845,9 @@ async function edgeRahul(page) {
   /* DS-Edge als tweede scherm (EDGE.md par. 15): de lippen klappen uit en de
      vraag aan Rahul staat vast in het paneel. Enter zonder vraag opent dezelfde
      Rahul-modus in de balk. */
-  if (await page.locator('html[data-ds] .ds-edge__scherm').count()) {
+  if (await page.locator('html:is([data-ds], [data-ds-edge-gast]) .ds-edge__scherm').count()) {
     if (await page.getAttribute('.ds-edge', 'data-ds-edge-stand') !== 'open') await page.click('.ds-edge [data-ds-edge="rahul"]');
     await page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true }).press('Enter');
-    return;
-  }
-  const command = await persoonlijkCommandocentrum(page);
-  if (command) {
-    await command.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
     return;
   }
   const mouth = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]');
@@ -1871,23 +1868,16 @@ async function edgeRahul(page) {
   await open.click();
 }
 
-async function persoonlijkCommandocentrum(page) {
-  const bestaand = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
-  if (await bestaand.isVisible()) return bestaand;
-  const knop = page.getByRole('button', { name: /^(Open persoonlijk commandocentrum|Persoonlijk commandocentrum)$/ });
-  if (!await knop.isVisible()) return null;
-  await knop.click();
-  const dialog = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
-  await dialog.waitFor({ state: 'visible' });
-  return dialog;
-}
-
+/* De uitgeklapte Edge van de leden-app, op Hele app, met het zoekveld gevuld. */
 async function edgeZoek(page, query) {
-  await page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true }).waitFor({ state: 'visible' });
-  const dialog = await persoonlijkCommandocentrum(page);
-  await page.waitForFunction(() => document.querySelector('.ds-edge-command__dialog')?.getAttribute('aria-busy') !== 'true');
-  await dialog.getByRole('searchbox', { name: 'Zoek alle RTG-functies' }).fill(query);
-  return dialog;
+  const lippen = page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="rahul"]');
+  await lippen.waitFor({ state: 'visible' });
+  const scherm = page.locator('.ds-edge--gast .ds-edge__scherm');
+  if (!await scherm.isVisible()) await lippen.click();
+  const veld = scherm.getByRole('searchbox', { name: 'Zoek een functie', exact: true });
+  await veld.waitFor({ state: 'visible' });
+  await veld.fill(query);
+  return scherm;
 }
 
 async function edgeWerkbladen(page) {
@@ -1932,10 +1922,13 @@ async function bankDeur(page, naam, opties) {
   /* Tijdens login wordt de gesloten Command-root door de echte werktafel
      vervangen. Een kort zichtbare gesloten root is nog geen bedienbare deur. */
   await page.waitForSelector('#rtgCommand[data-stand="open"]', { state: 'visible', timeout: 10000 });
-  const command = page.locator('.ds-edge-command__nav');
+  const command = page.locator('.ds-edge--gast .ds-edge__balk');
   if (await command.isVisible()) {
     if (naam === 'Rahul') await edgeRahul(page);
-    else if (naam === 'Instellingen') await command.getByRole('button', { name: 'Instellingen', exact: true }).click();
+    else if (naam === 'Instellingen') {
+      await command.locator('[data-ds-edge="menu"]').click();
+      await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Instellingen', exact: true }).click();
+    }
     else throw new Error('Onbekende bankdeur: ' + naam);
     return;
   }

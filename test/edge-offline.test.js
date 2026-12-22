@@ -46,6 +46,9 @@ test('worker installation precaches the actual DS assets together with its shell
   vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), context);
   let installed; listeners.install({ waitUntil: promise => { installed = promise; } }); await installed;
   for (const asset of manifest.assets) assert.ok(stored.includes(asset), asset);
+  /* cache.addAll weigert een lijst met een dubbel adres in haar geheel: dan
+     installeert de worker niet en is er niets offline, zonder zichtbare fout. */
+  assert.deepEqual(stored.filter((p, i) => stored.indexOf(p) !== i), [], 'een adres staat dubbel in de offline-lijst');
   assert.ok(stored.includes('/shared/edge/command-center.js'));
   assert.ok(stored.includes('/images/brand/edge-painted-20261114/texture.jpg'));
 });

@@ -16,8 +16,9 @@
       ev.preventDefault();
       var q = veld.value.trim();
       naarBalk();
-      R.edge.modus('rahul', { vraag: q });
       veld.value = '';
+      if (R.gast) return R.gast.rahul(q);
+      R.edge.modus('rahul', { vraag: q });
       var stuur = R.edge.delen.balk().querySelector('button[aria-label="Verstuur"]');
       if (q && stuur) stuur.click();
     });

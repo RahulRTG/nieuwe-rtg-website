@@ -1,8 +1,9 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-26f9d5f1';
+const CACHE = 'rtg-app-fac96ec7';
 const SHELL = [
-  '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/navigation.js', '/shared/edge/command-center.js', '/shared/edge/communication.js',
+  '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
+  '/shared/edge/communication.js',
   '/shared/sw-edge-assets.js', '/ds/edge.assets.json', '/images/brand/owner-20261114/lips-transparent-v1.png',
   '/images/brand/edge-painted-20261114/texture.jpg',
   '/shared/interface/module-sdk.js',
@@ -81,7 +82,6 @@ const SHELL = [
   '/shared/interface/second-screen.css', '/shared/interface/workspace-components.css', '/shared/interface/second-screen-personal.css', '/shared/interface/workspace-empty.js', '/shared/interface/second-screen-modules.js',
   '/shared/interface/modules/context.js', '/shared/interface/modules/work-view.js', '/shared/interface/modules/work-edge.js', '/shared/interface/modules/work.js',
   '/shared/interface/second-screen.js', '/shared/interface/second-screen-personal.js', '/manifest.webmanifest', '/icon.svg',
-
   '/shared/i18n.js',
   '/shared/taalschil/zh.json', '/shared/taalschil/hi.json', '/shared/taalschil/es.json',
   '/shared/taalschil/ar.json', '/shared/taalschil/bn.json', '/shared/taalschil/pt.json',

@@ -140,6 +140,7 @@
       if (ev.touches) { if (vinger !== null && Math.abs(y - vinger) < 8) return; vinger = y; }
       if (omhoog) { if (stand === 'dicht') zet('balk'); return; }
       if (!ev.touches && !ev.deltaY) return;
+      if (R.gast && R.gast.vast()) return;
       if (stand !== 'balk' || edge.contains(ev.target) || edge.contains(d.activeElement)) return;
       if (R.edge.huidig() !== 'navigatie' || !d.getElementById('dsEdgeBlad').hidden) return;
       zet('dicht');
@@ -162,7 +163,9 @@
     zet: function (naar) { if (edge && /^(?:dicht|balk|open)$/.test(naar)) zet(naar); },
     /* Voor /ds/edge-app.js: een pagina vullen op het moment dat hij in beeld komt. */
     vul: function (naam, fn) { vullers[naam] = fn; },
-    sluit: function () { if (edge) zet('balk'); }
+    sluit: function () { if (edge) zet('balk'); },
+    /* Na uitloggen (alleen bij een gast): geen lijst of kader blijft staan. */
+    wis: function () { if (edge) { zet('balk'); PAGINAS.forEach(function (x) { paginas[x[0]].textContent = ''; }); } }
   };
   if (R.edge.delen.balk()) bouw();
   else d.addEventListener('DOMContentLoaded', function () { w.setTimeout(bouw, 0); }, { once: true });

@@ -16,6 +16,9 @@
   var R = w.RTGDs;
   if (!R || !R.edge || R.edgeContext) return;
   var luisteraars = [], laatste = '', wacht = 0;
+  /* Het document dat het lid leest: dit scherm, of in de leden-app het blad
+     dat op het grote scherm staat (/ds/edge-gast.js). */
+  function bron() { return R.gast ? R.gast.doc() : d; }
 
   function zichtbaar(x) {
     return !x.closest('.ds-edge') && !x.closest('[hidden], [inert], dialog:not([open])') && x.getClientRects().length > 0;
@@ -28,7 +31,7 @@
      laatste deel dat erboven begon, anders het eerste. */
   function kopVan(x) {
     var id = (x.getAttribute('aria-labelledby') || '').split(/\s+/)[0];
-    return (id && d.getElementById(id)) || x.querySelector('h1, h2, h3');
+    return (id && x.ownerDocument.getElementById(id)) || x.querySelector('h1, h2, h3');
   }
   /* Een <br> in een kop is een spatie; textContent plakt de woorden aaneen. */
   function kopTekst(k) {
@@ -38,13 +41,13 @@
     return tekst(kopie);
   }
   function deel() {
-    var delen = Array.prototype.filter.call(d.querySelectorAll('[data-ds-edge-context]'), zichtbaar);
-    if (!delen.length) delen = Array.prototype.filter.call(d.querySelectorAll('section'), function (x) {
+    var delen = Array.prototype.filter.call(bron().querySelectorAll('[data-ds-edge-context]'), zichtbaar);
+    if (!delen.length) delen = Array.prototype.filter.call(bron().querySelectorAll('section'), function (x) {
       var k = kopVan(x);
       return zichtbaar(x) && k && k.getClientRects().length > 0 && !!tekst(k);
     });
     if (!delen.length) return null;
-    var lijn = w.innerHeight * 0.4, kies = delen[0];
+    var lijn = bron().defaultView.innerHeight * 0.4, kies = delen[0];
     delen.forEach(function (x) { if (x.getBoundingClientRect().top <= lijn) kies = x; });
     return kies;
   }
@@ -59,13 +62,15 @@
     return !('value' in x) || !/^(?:INPUT|SELECT|TEXTAREA)$/.test(x.tagName) || !String(x.value).trim();
   }
   function lees() {
-    var x = deel(), kop = d.querySelector('main h1, .ds-scherm h1, h1');
+    var begin = R.gast && R.gast.begin(), doc = bron();
+    if (begin) return begin;
+    var x = deel(), kop = doc.querySelector('main h1, .ds-scherm h1, h1');
     var eigen = x && x.hasAttribute('data-ds-edge-context');
-    var hoofd = Array.prototype.filter.call((eigen ? x : d).querySelectorAll('[data-hoofdactie]'), bruikbaar)[0] || null;
+    var hoofd = Array.prototype.filter.call((eigen ? x : doc).querySelectorAll('[data-hoofdactie]'), bruikbaar)[0] || null;
     var status = x && x.querySelector('[data-ds-edge-status]');
     return {
       deel: x,
-      titel: eigen ? x.getAttribute('data-ds-edge-context') : kopTekst(kopVan(x || d.body)) || tekst(kop || d.head).slice(0, 60) || d.title,
+      titel: eigen ? x.getAttribute('data-ds-edge-context') : kopTekst(kopVan(x || doc.body)) || tekst(kop || doc.head).slice(0, 60) || doc.title,
       sub: x ? x.getAttribute('data-ds-edge-sub') || '' : '',
       nodig: x ? Array.prototype.filter.call(x.querySelectorAll(eigen ? '[data-ds-edge-nodig]' : VERPLICHT), zichtbaar).map(function (n) {
         return { el: n, label: tekst(n, 'data-ds-edge-nodig') || naamVan(n), open: open(n) };
@@ -75,7 +80,7 @@
       /* Pas opvragen als het paneel ze toont: de lijst is van het appmenu. */
       acties: !(R.edgeScherm && R.edgeScherm.stand() === 'open') ? [] : eigen ? Array.prototype.filter.call(x.querySelectorAll('[data-ds-actie]'), bruikbaar).filter(function (a) { return a !== hoofd; })
         .map(function (a) { return { label: tekst(a, 'data-ds-actie'), doe: function () { a.click(); } }; })
-        : R.edge.delen.schermActies().filter(function (a) { return !hoofd || a.label !== tekst(hoofd, 'data-ds-actie'); })
+        : (R.gast ? R.gast.acties() : R.edge.delen.schermActies()).filter(function (a) { return !hoofd || a.label !== tekst(hoofd, 'data-ds-actie'); })
     };
   }
   /* Naar een element van het scherm gaan: in beeld brengen en de focus geven.
@@ -87,6 +92,7 @@
   }
   function meld() {
     wacht = 0;
+    volg(bron());
     var c = lees();
     var sleutel = [c.titel, c.sub, c.status, c.hoofd && c.hoofd.label].concat(c.nodig.map(function (n) { return n.label + n.open; }),
       c.acties.map(function (a) { return a.label; })).join('|');
@@ -104,6 +110,7 @@
   var verder = null, hoofdNu = null;
   function inBeeld(x) {
     var b = x.getBoundingClientRect(), balk = R.edge.delen.balk();
+    if (x.ownerDocument !== d) return b.top >= 0 && b.bottom <= x.ownerDocument.defaultView.innerHeight;
     return b.top >= 0 && b.bottom <= (balk && balk.getClientRects().length ? balk.getBoundingClientRect().top : w.innerHeight);
   }
   function slim(c) {
@@ -122,22 +129,29 @@
 
   /* Alleen een scroll van de mens verandert de Edge (HERITAGE.md par. 6); een
      scroll van de software laat hem staan. */
-  var mens = -1e6;
-  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(function (n) {
-    d.addEventListener(n, function () { mens = w.performance.now(); }, { passive: true, capture: true });
-  });
-  w.addEventListener('scroll', function () { if (w.performance.now() - mens < 1500) plan(); }, { passive: true, capture: true });
-  w.addEventListener('resize', plan, { passive: true });
-  d.addEventListener('input', plan, true);
-  d.addEventListener('change', plan, true);
-  d.addEventListener('click', function () { w.setTimeout(plan, 60); }, true);
-  /* Een scherm dat zijn inhoud ophaalt, verandert zonder klik of scroll.
-     Hoogstens vier keer per seconde, en nooit op wat de Edge zelf tekent. */
-  var straks = 0;
-  new w.MutationObserver(function (lijst) {
-    if (straks || lijst.every(function (m) { var t = m.target; return t.closest && t.closest('.ds-edge'); })) return;
-    straks = w.setTimeout(function () { straks = 0; plan(); }, 250);
-  }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'aria-disabled', 'open'] });
+  var mens = -1e6, gevolgd = new w.WeakSet();
+  function volg(doc) {
+    if (gevolgd.has(doc)) return;
+    gevolgd.add(doc);
+    var venster = doc.defaultView;
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(function (n) {
+      doc.addEventListener(n, function () { mens = w.performance.now(); }, { passive: true, capture: true });
+    });
+    venster.addEventListener('scroll', function () { if (w.performance.now() - mens < 1500) plan(); }, { passive: true, capture: true });
+    venster.addEventListener('resize', plan, { passive: true });
+    doc.addEventListener('input', plan, true);
+    doc.addEventListener('change', plan, true);
+    doc.addEventListener('click', function () { w.setTimeout(plan, 60); }, true);
+    /* Een scherm dat zijn inhoud ophaalt, verandert zonder klik of scroll.
+       Hoogstens vier keer per seconde, en nooit op wat de Edge zelf tekent. */
+    var straks = 0;
+    new w.MutationObserver(function (lijst) {
+      if (straks || lijst.every(function (m) { var t = m.target; return t.closest && t.closest('.ds-edge'); })) return;
+      straks = w.setTimeout(function () { straks = 0; plan(); }, 250);
+    }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'aria-disabled', 'open'] });
+  }
+  volg(d);
+  if (R.gast) w.addEventListener('rtg-command-surfacechange', plan);
 
   R.edgeContext = {
     lees: lees, toon: toon, ververs: plan,

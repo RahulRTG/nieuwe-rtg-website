@@ -79,6 +79,8 @@ function telHex(css) {
   return n;
 }
 const telImportant = css => (css.match(/!\s*important/gi) || []).length;
+/* Alleen .ds-selectors, en `all: revert-layer` als enige declaratie. */
+const AFSCHERMING = /(?<=^|\})\s*\.ds-[^{};]*\{\s*all:\s*revert-layer;?\s*\}/g;
 const VERBORGEN = /\.ds-scherm \[hidden\] \{ display: none !important; \}/;
 const telKleurfunctie = css => {
   let n = 0;
@@ -273,7 +275,7 @@ function contractFouten(meting, DS = module.exports.DS) {
     .matchAll(/(?:^|[;{])\s*(--ds-[\w-]+)\s*:/g)].map(m => m[1])));
   for (const f of cssBestanden) {
     const r = rel(f);
-    const s = zonderCommentaar(fs.readFileSync(f, 'utf8'));
+    let s = zonderCommentaar(fs.readFileSync(f, 'utf8'));
     const deel = path.relative(DS, f).split(path.sep).join('/');
 
     // Een typefout in een verplicht token laat de browser de declaratie stil
@@ -288,7 +290,11 @@ function contractFouten(meting, DS = module.exports.DS) {
     { let diep = 0, min = 0; for (const c of s) { if (c === '{') diep++; else if (c === '}') { diep--; min = Math.min(min, diep); } }
       if (diep !== 0 || min < 0) { fouten.push(r + ': accolades sluiten niet (' + (diep > 0 ? diep + ' open' : 'een } te veel') + ')'); continue; } }
     /* 1. Alles zit in een benoemde cascadelaag uit het contract. Een regel
-          buiten een laag wint van elke laag -- dat is precies het lek. */
+          buiten een laag wint van elke laag -- dat is precies het lek. Een
+          uitzondering, omdat hij het lek juist dicht: een .ds-regel met als
+          ENIGE declaratie `all: revert-layer`. Die kan geen vorm geven, alleen
+          ongelaagde erfenis opzij zetten (componenten/edge-gast.css). */
+    const kaal = s; s = s.replace(AFSCHERMING, '');
     let diepte = 0, buiten = '';
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
@@ -310,6 +316,7 @@ function contractFouten(meting, DS = module.exports.DS) {
       }
       fouten.push(r + ': losse opdracht buiten een laag ("' + stmt.slice(0, 60) + '")');
     }
+    s = kaal;
     /* 2. Geen !important: in een gelaagd systeem is er precies een reden, en
        die staat hier met naam. Een belangrijke declaratie in de VROEGSTE laag
        wint van elke latere laag; zonder dat zet een component met een eigen

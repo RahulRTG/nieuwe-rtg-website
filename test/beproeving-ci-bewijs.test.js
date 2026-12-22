@@ -155,24 +155,45 @@ test('alleen scripts/beproeving-ci-bewijs.js leest RTG_BEPROEVING_EXPECTED_COMMI
    naam niet, en zakt in de keten net zo stil op een lege commit. Daarom mag
    onder scripts/ en server/ precies een regel de export noemen of het script
    laden, en dat is deze regel van scripts/slotsuite.js; de lijst die zij
-   vult, wordt daar alleen in voorDeStorm geraadpleegd. Wat deze toets niet
-   ziet: een naam die in stukken wordt samengesteld. */
+   vult, wordt daar alleen in voorDeStorm geraadpleegd.
+
+   Naherstel van de slotkeuring, vondst 7: "het script laden" was een regel
+   met `require` of `import` EN het pad erop. Een require over twee regels,
+   of het pad in een variabele, met daarna Object.values over de exports,
+   noemt de export niet en ging er ongezien langs. Daarom telt nu elke
+   VERMELDING van de naam van het script, waar ook in een bestand en ook in
+   commentaar: het woord waar de naam in staat, per bestand. Dat zijn er
+   vier, en een vijfde laat deze toets zakken, wat het ook is. Wat de toets
+   niet ziet: een naam die in stukken wordt samengesteld, en een lader die
+   het script niet noemt (alles uit de map scripts/ bijvoorbeeld). */
 test('de export VERWACHTE_COMMIT dient alleen de toegestane lijst van de Slotsuite', () => {
   const wortel = path.join(__dirname, '..');
   const gebruik = [];
+  const vermeldingen = [];
   const loop = rel => {
     for (const e of fs.readdirSync(path.join(wortel, rel), { withFileTypes: true })) {
       if (e.name === 'node_modules' || e.name === 'data') continue;
       const kind = rel + '/' + e.name;
       if (e.isDirectory()) loop(kind);
-      else if (/\.(?:c|m)?js$/.test(e.name) && kind !== 'scripts/beproeving-ci-bewijs.js')
-        for (const regel of fs.readFileSync(path.join(wortel, kind), 'utf8').split('\n'))
+      else if (/\.(?:c|m)?js$/.test(e.name) && kind !== 'scripts/beproeving-ci-bewijs.js') {
+        const bron = fs.readFileSync(path.join(wortel, kind), 'utf8');
+        for (const regel of bron.split('\n'))
           if (/(?<![\w$])VERWACHTE_COMMIT(?![\w$])/.test(regel) || /(?:require|import)\b.*beproeving-ci-bewijs/.test(regel)) gebruik.push([kind, regel.trim()]);
+        for (const m of bron.matchAll(/\S*beproeving-ci-bewijs\S*/g)) vermeldingen.push([kind, m[0]]);
+      }
     }
   };
   for (const rel of ['scripts', 'server']) loop(rel);
   assert.deepEqual(gebruik, [['scripts/slotsuite.js',
     "const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);"]]);
+  /* Elke vermelding van het script: het patroon van de bewijsladder (een
+     regex, geen pad), de opdracht van de binding in de kop en in de lijst van
+     de Slotsuite, en de ene require. */
+  assert.deepEqual(vermeldingen.map(v => v.join(' :: ')).sort(), [
+    'scripts/bewijsladder.js :: /beproeving-ci-bewijs\\.js$/]',
+    "scripts/slotsuite.js :: [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);",
+    'scripts/slotsuite.js :: scripts/beproeving-ci-bewijs.js',
+    'scripts/slotsuite.js :: scripts/beproeving-ci-bewijs.js']);
   const lijst = fs.readFileSync(path.join(wortel, 'scripts', 'slotsuite.js'), 'utf8').split('\n').filter(r => /(?<![\w$])VOOR_DE_STORM(?![\w$])/.test(r));
   assert.equal(lijst.length, 2, 'de lijst wordt gevuld en op een plek geraadpleegd');
   assert.match(lijst[1], /^\s*const mag = .*VOOR_DE_STORM\.get\(regels\[0\]\);$/);

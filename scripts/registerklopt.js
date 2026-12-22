@@ -150,7 +150,19 @@ function volledig(ronde) {
    viel de staart weg met de samenvatting erbij: status 0, geen "# tests". De
    poort zei daarop terecht dat een onvolledige uitvoer geen bewijs is, maar
    bij registers die klopten. Een poort die rood wordt van zijn eigen leiding
-   stuurt de lezer de verkeerde kant op. */
+   stuurt de lezer de verkeerde kant op.
+
+   WAT HET BESTAND KOST. Wordt de poort zelf tijdens een ronde gestopt (SIGTERM
+   of SIGINT naar alleen dit proces), dan loopt de `finally` hieronder niet:
+   spawnSync houdt het proces vast tot het kind klaar is. De map
+   rtg-registerklopt-* blijft dan met de uitvoer tot dat moment in de
+   tijdelijke map staan, en de ronde zelf loopt door tot haar eigen einde: zij
+   schrijft naar een bestand en merkt niet dat de lezer weg is. Met de pijp
+   bleef er niets op schijf en stopte het kind bij zijn eerstvolgende regel.
+   Gemeten op 22 december 2026 met een kind dat elke 50 ms een regel schrijft:
+   1,5 s na de stop leeft het nog en staat de map er nog. Een Ctrl-C in een
+   terminal gaat naar de hele procesgroep en stopt het kind wel; ook dan
+   blijft de map staan. Wie de poort van buiten stopt, ruimt beide zelf op. */
 function draaiVolledig(args, opties = {}) {
   const map = fs.mkdtempSync(path.join(opties.tmp || os.tmpdir(), 'rtg-registerklopt-'));
   const paden = ['stdout', 'stderr'].map(n => path.join(map, n));

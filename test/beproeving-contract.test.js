@@ -101,6 +101,13 @@ test('de antwoordadapter bewaart een niet-JSON weigering voor de lekscan', async
   assert.equal(weegAntwoord(r.status, r.data).lek, 'e-mailadres');
 });
 
+test('de beproeving zoekt psql zonder vaste major, zodat een nieuwere client niet wordt overgeslagen', () => {
+  const bron = require('node:fs').readFileSync(require.resolve('../scripts/beproeving'), 'utf8');
+  const zoeklijst = bron.match(/for \(const p of \[([^\]]+)\]\) \{\s+try \{ execFileSync\(p, \['--version'\]/);
+  assert.ok(zoeklijst, 'de zoeklijst van vindPsql is niet gevonden');
+  assert.doesNotMatch(zoeklijst[1], /\d/);
+});
+
 test('de storm ontvangt de HTTP-methode die de server registreert', () => {
   const routes = alleRoutes();
   assert.ok(routes.length > 100);

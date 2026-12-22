@@ -169,7 +169,7 @@ gemak brengt. In deze code betekent dat:
   de embedded sqlite/JSON. Zelfde vorm en veldnamen als node-pg (`new Pool({...})`,
   `pool.query(text, params)`, `pool.connect()` → client met `.release()`), dus
   `server/pg/*`, `server/pgaccounts.js` en het grootboek merken er niets van. Geborgd
-  tegen een ECHTE Postgres 16 met SCRAM: alle integratietests (`*.pg.test.js`,
+  tegen een ECHTE Postgres 19 met SCRAM: alle integratietests (`*.pg.test.js`,
   concurrency + advisory locks, LISTEN/NOTIFY, transacties, encryptie-at-rest) draaien
   eroverheen, en de pure kern (type-decodering, parameter-codering, connection-string)
   los in `test/pgwire.test.js`.

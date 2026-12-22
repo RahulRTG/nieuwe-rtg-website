@@ -171,7 +171,7 @@ function liveOpstelling(t) {
   const { root } = o;
   for (const rel of ['scripts/docker/live.sh', 'scripts/promotieboek.js', 'scripts/lib/promotieboek.js',
     'scripts/lib/kwalificatie.js', 'scripts/release-bewijs.js', 'scripts/imageherkomst.js',
-    'scripts/lib/stempel.js', 'server/config/release-trust.js', 'scripts/artefactketen.js', 'scripts/lib/artefactketen.js']) {
+    'scripts/lib/stempel.js', 'server/config/release-trust.js', 'server/lib/hybride-handtekening.js', 'scripts/artefactketen.js', 'scripts/lib/artefactketen.js']) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.copyFileSync(path.join(BRON, rel), path.join(root, rel));
   }

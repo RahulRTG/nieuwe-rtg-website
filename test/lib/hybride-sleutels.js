@@ -29,7 +29,14 @@ const KAN_TEKENEN = proef !== null && probeer(() => crypto.sign(null, Buffer.fro
    Genoeg voor wat alleen naar het ANKER kijkt, op elke Node. */
 const losAnker = () => wikkel(Buffer.concat([BEGIN_PUBLIEK, crypto.randomBytes(2592)]));
 
+/* Een ML-DSA-paar als twee stukken PEM, dus ook op een Node die het niet leest.
+   Daar horen de twee niet bij elkaar, en dat geeft niet: hij moet toch weigeren. */
+function tweedePaar() {
+  if (KAN_CONTROLEREN) { const p = mldsa87(); return { publiek:pem(p.publicKey), prive:pem(p.privateKey) }; }
+  return { publiek:losAnker(), prive:wikkel(Buffer.concat([BEGIN_PRIVE, crypto.randomBytes(32)])).replaceAll('PUBLIC KEY', 'PRIVATE KEY') };
+}
+
 /* Klopt er iets niet omdat deze Node het niet kan, dan heet dat zo. */
 const isRuntimeWeigering = e => e.code === 'HYBRIDE_RUNTIME' && /Node 24\.7 of nieuwer/.test(e.message);
 
-module.exports = { ed25519, mldsa87, losAnker, pem, wikkel, KAN_TEKENEN, KAN_CONTROLEREN, isRuntimeWeigering };
+module.exports = { ed25519, mldsa87, losAnker, tweedePaar, pem, wikkel, KAN_TEKENEN, KAN_CONTROLEREN, isRuntimeWeigering };

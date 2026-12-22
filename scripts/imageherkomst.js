@@ -45,7 +45,7 @@
    een handtekening van beide sleutels (server/config/release-trust.js).
 
    Bootstrap echte identiteiten uitsluitend volgens deploy/TRUST.md. Draai:
-     node scripts/imageherkomst.js --sleutelcontrole
+     node scripts/imageherkomst.js --sleutelcontrole [--rol=EVIDENCE|PROMOTION]
      node scripts/imageherkomst.js --sbom --image=ghcr.io/org/app:v1 --uit=.release/sbom.json
      node scripts/imageherkomst.js --binden --image=ghcr.io/org/app:v1 --digest=sha256:... \
           --sbom=.release/sbom.json --uit=.release/herkomst.json
@@ -443,12 +443,14 @@ function doeNieuweSleutel() {
 
 /* authorizedPrivate() weigert ook als deze Node een van de helften niet kan
    tekenen: dat hoort hier om te vallen en niet pas na de bouw. De vingerafdrukken
-   zijn publiek; de houder legt ze naast zijn ceremonieverslag. */
+   zijn publiek; de houder legt ze naast zijn ceremonieverslag. De houder van een
+   andere rol kijkt zijn eigen paar na met --rol=EVIDENCE of --rol=PROMOTION. */
 function doeSleutelcontrole() {
-  trust.authorizedPrivate(WORTEL, 'BUILD');
+  const rol = argument('rol') || 'BUILD';
+  trust.authorizedPrivate(WORTEL, rol);
   const ankers = trust.anchors(WORTEL), gat = trust.gat(ankers);
-  console.log('Build-ondertekening gereed: drie gescheiden publieke rollen en passende build-private-key.');
-  for (const v of ankers.BUILD.vingerafdrukken) console.log('  BUILD ' + v.algoritme + ' sha256 ' + v.sha256);
+  console.log('Ondertekening voor ' + rol + ' gereed: drie gescheiden publieke rollen, en de private kant hoort bij dit anker.');
+  for (const v of ankers[rol].vingerafdrukken) console.log('  ' + rol + ' ' + v.algoritme + ' sha256 ' + v.sha256);
   if (gat) console.log('LET OP: ' + gat + '.');
 }
 

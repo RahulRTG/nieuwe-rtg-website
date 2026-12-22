@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-22T00:00:13.721Z",
-    "commit": "af0f12694",
+    "op": "2026-12-22T14:29:41.562Z",
+    "commit": "6f75502912",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v22.23.5"
+    "node": "v22.24.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -27498,6 +27498,47 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "comm-groep-zicht.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "comm-ledenpoort.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "laadlus.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
+    "lus-terugweg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/webmeting.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 45
+    },
+    "rtfos-gift-maand.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/maandgift-haak.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "rtgone-afsluiten.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
     }
   }
 }

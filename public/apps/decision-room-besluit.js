@@ -28,6 +28,12 @@
       '<label class="dr-invoer ds-werkdocument-invoer"><span>Waarom trekt u het in?</span><textarea name="reden" maxlength="400" class="ds-invoer ds-invoer--tekst"></textarea></label>' +
       '<button class="ds-knop ds-knop--klein dr-secundair ds-werkdocument-secundair" type="submit">Trek voorstel in</button></form>';
   }
+  async function trekIn(formulier, id, api, melding, ververs) {
+    var waarom = String(new FormData(formulier).get('reden') || '').trim();
+    if (!waarom) { melding('Zeg kort waarom u het voorstel intrekt.'); return; }
+    try { await api('/api/rtgone/goedkeuring/intrek', { id: id, reden: waarom }); await ververs(); melding('Uw voorstel is ingetrokken.'); }
+    catch (fout) { melding(fout.message); }
+  }
   function gesloten(x) {
     var U = w.DecisionRoomUtil, b = x.besluit || {}, labels = { goedgekeurd: 'Goedgekeurd', afgewezen: 'Niet uitvoeren', aanpassen: 'Terug voor aanpassing', ingetrokken: 'Ingetrokken door de aanvrager' };
     if (x.status === 'ingetrokken') b = { reden: x.intrekReden };
@@ -49,5 +55,5 @@
       '<div class="dr-beslis ds-werkdocument-beslis"><button type="button" data-dr-open="afweging" class="ds-knop ds-knop--klein">Nogmaals afwegen</button><button class="ds-knop ds-knop--klein dr-primair ds-werkdocument-primair" type="submit">Menselijk bevestigen →</button></div></div>' +
       '<aside class="dr-borging ds-werkdocument-borging"><div class="dr-ey ds-werkdocument-ey">Na uw bevestiging</div><h3>Borging zonder extra zoekwerk.</h3>' + borging(x) + '<div class="dr-grens ds-werkdocument-grens"><b>De mens beslist.</b> Uw keuze wordt met tijd, rol, dossier en gebruikte bron vastgelegd. Rahul kan voorbereiden, nooit bevestigen.</div></aside></form>';
   }
-  w.DecisionRoomBesluit = Object.freeze({ teken: teken });
+  w.DecisionRoomBesluit = Object.freeze({ teken: teken, trekIn: trekIn });
 }(window));

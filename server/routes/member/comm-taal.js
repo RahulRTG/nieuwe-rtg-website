@@ -12,16 +12,19 @@
 
 const LEDEN = ['personal', 'group'];
 
-module.exports = (kern) => async function inTaal(key, gesprek) {
-  const taal = ((kern.db && kern.db.data && kern.db.data.memberTaal) || {})[key];
-  if (!taal || !gesprek || !LEDEN.includes(gesprek.soort)) return gesprek;
-  const vertaler = require('../../translate');
-  const berichten = await Promise.all((gesprek.berichten || []).map(async (m) => {
-    if (m.vanMij || !m.tekst) return m;
-    try {
-      const t = await vertaler.translate(m.tekst, taal, m.lang || undefined);
-      return t.translated ? Object.assign({}, m, { tekst: t.text, vertaaldUit: t.from }) : m;
-    } catch (e) { return m; }
-  }));
-  return Object.assign({}, gesprek, { berichten, taal });
+module.exports = (kern) => {
+  const taalVan = require('./taal').taalVan(kern.db);
+  return async function inTaal(key, gesprek) {
+    const taal = taalVan(key);
+    if (!taal || !gesprek || !LEDEN.includes(gesprek.soort)) return gesprek;
+    const vertaler = require('../../translate');
+    const berichten = await Promise.all((gesprek.berichten || []).map(async (m) => {
+      if (m.vanMij || !m.tekst) return m;
+      try {
+        const t = await vertaler.translate(m.tekst, taal, m.lang || undefined);
+        return t.translated ? Object.assign({}, m, { tekst: t.text, vertaaldUit: t.from }) : m;
+      } catch (e) { return m; }
+    }));
+    return Object.assign({}, gesprek, { berichten, taal });
+  };
 };

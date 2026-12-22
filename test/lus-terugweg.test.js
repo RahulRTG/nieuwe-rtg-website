@@ -23,7 +23,7 @@ const PAREN = [
   ['een frictie afsluiten', 'public/apps/rtgone.html', "'/api/rtgone/frictie/sluit'", 'server/routes/rtgone.js', "'/api/rtgone/frictie/sluit'"],
   ['een intentie herzien', 'public/apps/rtgone.html', "'/api/rtgone/intentie/herzie'", 'server/routes/rtgone.js', "'/api/rtgone/intentie/herzie'"],
   ['een automatisering laten vervallen', 'public/apps/rtgone.html', "'/api/rtgone/automatisering/vervalt'", 'server/routes/rtgone.js', "'/api/rtgone/automatisering/vervalt'"],
-  ['een eigen voorstel intrekken', 'public/apps/decision-room.js', "'/api/rtgone/goedkeuring/intrek'", 'server/routes/rtgone.js', "'/api/rtgone/goedkeuring/intrek'"],
+  ['een eigen voorstel intrekken', 'public/apps/decision-room-besluit.js', "'/api/rtgone/goedkeuring/intrek'", 'server/routes/rtgone.js', "'/api/rtgone/goedkeuring/intrek'"],
   ['het RTG-web in cijfers voor het kantoor', 'public/apps/websitestudio.html', "fetch('/api/office/web/overzicht'", 'server/routes/webmeting.js', "'/api/office/web/overzicht'"],
   ['sollicitatiepost langer bewaren', 'public/apps/leverancier-rtmail-leiding.js', "api('leiding/verleng'", 'server/routes/rtmail-bestuur.js', "'/api/supplier/rtmail/leiding/verleng'"],
   ['een juridische hold aanvragen', 'public/apps/leverancier-rtmail-leiding.js', "api('leiding/hold'", 'server/routes/rtmail-bestuur.js', "'/api/supplier/rtmail/leiding/hold'"],

@@ -1498,6 +1498,52 @@ test('alleenKetenGewoneRonde is wat alleenKeten zou zijn als alleen de keten-sta
   assert.deepEqual([vol.alleenKeten, vol.ketenEigen], [tel.alleenKeten, tel.ketenEigen], 'de keten-laag verandert de maat niet');
 });
 
+/* HET STRENGERE GETAL LEEST DE KLASSE EN DE WEGGEVALLEN RIJEN VAN DE GEWONE
+   RONDE (naherstel 1 van de maat, tegenkeuring, code). Op de echte gegevens
+   geven het hele plan en de gewone ronde voor elk doel buiten beide dezelfde
+   klasse, en dan bleef de toets hierboven groen als de afleiding de klassen
+   van het hele plan las (mutant L4), de rijen van het hele plan (L6) of de
+   weggevallen rijen niet doorgaf (L9). Hier verschillen ze wel: de sonde
+   krijgt een rij die alleen onder --alle draait (in het hele plan lokaal, in
+   de gewone ronde blijft hij productie), en evidence-base een weggevallen
+   tweeling zonder geheim (in beide plannen lokaliseerbaar). Dezelfde
+   onafhankelijke nabootsing als hierboven moet dan hetzelfde zeggen. */
+test('het strengere getal leest de klasse en de weggevallen rijen van de gewone ronde, en niet die van het hele plan', t => {
+  const L = require('../scripts/bewijsladder');
+  const ci = require('../scripts/ci-lokaal');
+  const echt = ci.plan;
+  const sleutel = r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.sleutel;
+  const kloon = (r, extra) => Object.assign(Object.create(Object.getPrototypeOf(r)), r, extra);
+  /* Het hele plan met de twee verschillen; de gewone ronde blijft wat hij is. */
+  const anders = function (o) {
+    const alles = echt.call(this, o);
+    const sonde = alles.find(r => r.doel === 'scripts/sonde.js');
+    const geheim = alles.find(r => r.doel === 'scripts/evidence-base.js');
+    assert.ok(sonde && geheim, 'de sonde en evidence-base hebben een rij in het plan');
+    const uit = alles.concat(kloon(sonde, { stand: 'draait', sleutel: sonde.sleutel + ' alleen-onder-alle' }));
+    uit.weggevallen = (alles.weggevallen || []).concat(kloon(geheim, { stand: 'niet-lokaal', gat: Object.assign({}, geheim.gat, { env: {}, geheim: false }) }));
+    return uit;
+  };
+  t.mock.method(ci, 'plan', function (o) { return o && o.alle ? anders.call(this, o) : echt.call(this, o); });
+  const tel = L.meet();
+  const mech = doel => tel.sporten.flatMap(s => s.mechanismen).find(m => m.doel === doel);
+  assert.equal(mech('scripts/sonde.js').lokaal, true, 'de opzet: de sonde draait in het hele plan');
+  assert.equal(mech('scripts/evidence-base.js').ketenEigen, undefined, 'de opzet: de tweeling zonder geheim maakt evidence-base lokaliseerbaar');
+  t.mock.restoreAll();
+  t.mock.method(ci, 'plan', function (o) {
+    if (!o || !o.alle) return echt.call(this, o);
+    const alles = anders.call(this, o);
+    const ronde = new Map(echt.call(this, Object.assign({}, o, { alle: false })).map(r => [sleutel(r), r]));
+    const uit = alles.map(r => ronde.get(sleutel(r)) || (['draait', 'dubbel'].includes(r.stand) ? kloon(r, { stand: 'niet-lokaal', soortReden: 'buiten-de-ronde' }) : r));
+    uit.weggevallen = alles.weggevallen;
+    return uit;
+  });
+  const na = L.meet();
+  t.mock.restoreAll();
+  assert.equal(na.sporten.flatMap(s => s.mechanismen).find(m => m.doel === 'scripts/sonde.js').ketenEigen.klasse, 'productie', 'in de gewone ronde blijft de sonde productie');
+  assert.deepEqual([tel.telling.alleenKetenGewoneRonde, tel.telling.vermeldingenAlleenKetenGewoneRonde], [na.telling.alleenKeten, na.telling.vermeldingenAlleenKeten]);
+});
+
 /* EEN ZACHTE LAAG TELT ALSOF HIJ ER NIET IS (naherstel 2, tegenkeuring). Zakt
    een stap van een zachte laag, dan blijft de ronde groen; wat hij draait,
    draait hier dus niet aantoonbaar. ketenPlan en het referentieprofiel lazen

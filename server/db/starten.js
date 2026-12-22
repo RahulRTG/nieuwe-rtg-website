@@ -40,7 +40,7 @@ module.exports = ({ save }) => {
       if (!db.data) {
         // migratiepad: wie met RTG_STORE=sqlite overstapt terwijl er nog een
         // db.json ligt, neemt die data mee in plaats van leeg te beginnen
-        const oud = leesLokaleSnapshot();
+        const oud = leesLokaleSnapshot({ streng: true });
         if (oud) console.log('[db] bestaande db.json overgenomen in de SQLite-opslag.');
         db.data = oud || seed();
         save();
@@ -50,7 +50,7 @@ module.exports = ({ save }) => {
       db.data = geheugen.laadGeheugen();
       if (!db.data) {
         // migratiepad: een bestaande db.json neemt zijn data mee de GEHEUGEN-opslag in
-        const oud = leesLokaleSnapshot();
+        const oud = leesLokaleSnapshot({ streng: true });
         if (oud) console.log('[db] bestaande db.json overgenomen in de GEHEUGEN-opslag.');
         db.data = oud || seed();
         save();

@@ -54,6 +54,7 @@ const TOETSEN = Object.freeze([
   'test/txledger.pg.test.js',
   'test/pg-snapshot.test.js',
   'test/grafsteen.pg.test.js',
+  'test/opslagsleutel.pg.test.js',
   'test/pg-wachten.test.js',
   'test/intrekking-multi-instance.pg.test.js',
   'test/grand-integratie.pg.test.js',

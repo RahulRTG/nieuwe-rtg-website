@@ -84,11 +84,17 @@ function laadUitBackup() {
   return null;
 }
 
-function leesLokaleSnapshot() {
+/* `streng` is voor wie de uitkomst meteen als DE gegevens wegschrijft: de overstap
+   van db.json naar SQLite, naar de geheugenopslag of naar een lege PostgreSQL. Past
+   de sleutel niet, dan is het bestand heel en mist er een sleutel; terugvallen zou
+   dan een oudere kopie of verse gegevens tot de nieuwe waarheid maken. Zonder
+   `streng` is de snapshot alleen een warme cache naast PostgreSQL. */
+function leesLokaleSnapshot({ streng = false } = {}) {
   try {
     if (!fs.existsSync(DB_FILE)) return null;
     return JSON.parse(kluis.ontsleutel(fs.readFileSync(DB_FILE, 'utf8')));
   } catch (e) {
+    if (streng && e.code === kluis.SLEUTELFOUT) throw e;
     // Een corrupte of onleesbare snapshot mag niet geruisloos verdwijnen: dan
     // valt de app stil terug op een backup (of leeg) zonder dat iemand het merkt.
     console.warn('[db] snapshot onleesbaar (' + DB_FILE + '):', e.message, '- val terug op backup');

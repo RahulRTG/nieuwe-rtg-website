@@ -54,7 +54,11 @@
     try{
       var r=await mail.api('concepten',{});drafts.textContent='';
       var h=d.createElement('h2');h.textContent='Uw concepten';drafts.appendChild(h);
-      (r.concepten||[]).forEach(function(c){var b=d.createElement('button');b.type='button';b.textContent=(c.onderwerp||'Zonder onderwerp')+' · '+(c.naar||'Nog geen ontvanger');b.onclick=function(){if(c.plan){tell('Dit concept staat gepland.');return;}open(c);};if(c.plan){b.disabled=true;b.textContent+=' · gepland';}drafts.appendChild(b);});
+      (r.concepten||[]).forEach(function(c){var b=d.createElement('button');b.type='button';b.textContent=(c.onderwerp||'Zonder onderwerp')+' · '+(c.naar||'Nog geen ontvanger');b.onclick=function(){if(c.plan){tell('Dit concept staat gepland.');return;}open(c);};if(c.plan){b.disabled=true;b.textContent+=' · gepland';}drafts.appendChild(b);
+        /* Een concept kon bewaard, heropend en verstuurd worden, maar nooit weg. */
+        var weg=d.createElement('button');weg.type='button';weg.textContent='Gooi weg';weg.setAttribute('aria-label','Gooi het concept '+(c.onderwerp||'zonder onderwerp')+' weg');
+        weg.onclick=async function(){if(!w.confirm('Wilt u dit concept weggooien? Het wordt niet verstuurd.'))return;weg.disabled=true;try{await mail.api('concept/weg',{id:c.id});await list();}catch(e){weg.disabled=false;drafts.appendChild(d.createTextNode(' '+e.message));}};
+        drafts.appendChild(weg);});
       if(!(r.concepten||[]).length)drafts.appendChild(d.createTextNode('U heeft geen open concepten.'));
       drafts.scrollIntoView({block:'center'});
     }catch(e){drafts.textContent=e.message;}

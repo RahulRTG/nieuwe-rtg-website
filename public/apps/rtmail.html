@@ -479,7 +479,7 @@ async function openBericht(m){
        en laat een spoor na -- dat hoort niet onder een knop in een postvak. */
     '<div class="acties">'+
       (volledig.map!=='archief'?'<button class="knp" data-act="archief" data-contextactie>Opbergen</button>':'<button class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
-      (volledig.map!=='prullenbak'?'<button class="knp" data-act="prullenbak" data-contextactie>Weggooien</button>':'')+
+      (volledig.map!=='prullenbak'?'<button class="knp" data-act="prullenbak" data-contextactie>Weggooien</button>':'<button class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
       '<button class="knp" data-act="ster" data-contextactie>'+(volledig.favoriet?'Ster eraf':'Ster erop')+'</button>'+
       '<button class="knp" data-act="sluimer" data-contextactie>Sluimeren tot morgen</button>'+
       '<button class="knp" data-act="draad" data-stand="gesprek">Toon het gesprek</button>'+

@@ -1,0 +1,32 @@
+'use strict';
+/* Lus-doorlichting, eerste lichting: de server kende de terugweg al, het
+   scherm bood hem niet aan. Deze toets houdt vast dat elk scherm de bestaande
+   route werkelijk aanroept, en dat die route nog bestaat. */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const lees = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+const PAREN = [
+  ['een concept weggooien', 'public/apps/rtmail-compose.js', "mail.api('concept/weg'", 'server/routes/rtmail-schrijf.js', "'/concept/weg'"],
+  ['een website verwijderen', 'public/apps/sitemaker.html', "api('/api/site/verwijder'", 'server/routes/webmaker.js', "'/api/site/verwijder'"],
+  ['een sjabloon verwijderen', 'public/apps/websitestudio.html', "api('verwijder'", 'server/routes/atelierweb.js', "'/api/office/atelierweb/verwijder'"],
+  ['een map hernoemen of weghalen', 'public/apps/bestanden/app/01-overzicht.js', "api('map', wat)", 'server/routes/bestanden.js', "'/api/bestanden/map'"],
+  ['de weggehaalde gesprekken openen', 'public/apps/comm.html', 'archief: !!staat.archief', 'server/routes/member/comm.js', 'archief: !!req.body.archief'],
+];
+for (const [wat, scherm, aanroep, route, pad] of PAREN) {
+  test('het scherm biedt aan: ' + wat, () => {
+    assert.ok(lees(scherm).includes(aanroep), scherm + ' roept de route niet aan');
+    assert.ok(lees(route).includes(pad), route + ' kent de route niet meer');
+  });
+}
+
+test('een bericht in de prullenbak kan terug naar het postvak', () => {
+  const regel = lees('public/apps/rtmail.html').split('\n').find((r) => r.includes("volledig.map!=='prullenbak'"));
+  assert.ok(regel && regel.includes('data-act="in"'), 'de prullenbak mist de terugknop');
+});
+
+test('de gebouwde bundel van Bestanden draagt de mapknoppen', () => {
+  assert.ok(lees('public/apps/bestanden/app.js').includes('data-mapdoe'));
+});

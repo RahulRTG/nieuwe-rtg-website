@@ -434,7 +434,11 @@ async function openen(){
       const eb=document.createElement('button');eb.textContent=it.etalage?'Uit etalage':'In etalage';
       eb.addEventListener('click',async()=>{try{await api('etalage',{id:it.id,aan:!it.etalage});meld(it.etalage?'Uit de etalage gehaald.':'In de etalage gezet: leden kunnen hiermee beginnen.');openen();}catch(e){meld(e.message);}});
       r.appendChild(eb);
-      const ob=document.createElement('button');ob.textContent='Open';ob.addEventListener('click',async()=>{try{const dd=await api('haal',{id:it.id});DESIGN=dd.design;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};$('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';$('#openSheet').classList.remove('open');zetBewerk(true);meld('Geopend.');}catch(e){meld(e.message);}});r.appendChild(ob);l.appendChild(r);});
+      const ob=document.createElement('button');ob.textContent='Open';ob.addEventListener('click',async()=>{try{const dd=await api('haal',{id:it.id});DESIGN=dd.design;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};$('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';$('#openSheet').classList.remove('open');zetBewerk(true);meld('Geopend.');}catch(e){meld(e.message);}});r.appendChild(ob);
+      /* Bewaren en in de etalage zetten kon; een sjabloon weggooien niet. */
+      const wb=document.createElement('button');wb.textContent='Verwijder';wb.setAttribute('aria-label','Verwijder het sjabloon '+(it.titel||''));
+      wb.addEventListener('click',async()=>{if(!confirm('Wilt u het sjabloon "'+(it.titel||'')+'" verwijderen?'+(it.etalage?' Het verdwijnt daarmee ook uit de etalage.':'')))return;try{await api('verwijder',{id:it.id});if(DESIGN&&DESIGN.id===it.id)delete DESIGN.id;meld('Sjabloon verwijderd.');openen();}catch(e){meld(e.message);}});
+      r.appendChild(wb);l.appendChild(r);});
     $('#openSheet').classList.add('open');
   }catch(e){ meld(e.message); }
 }

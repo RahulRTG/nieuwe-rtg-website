@@ -327,10 +327,17 @@
     alles.forEach(function (l) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = l.naam;
-      b.setAttribute('aria-current', staat.lade === l.id ? 'true' : 'false');
-      b.addEventListener('click', function () { staat.lade = l.id; laadInbox(); });
+      b.setAttribute('aria-current', !staat.archief && staat.lade === l.id ? 'true' : 'false');
+      b.addEventListener('click', function () { staat.lade = l.id; staat.archief = false; laadInbox(); });
       n.appendChild(b);
     });
+    /* 'Uit de lijst halen' zette een gesprek weg, maar de la waar het dan
+       ligt was nergens te openen: het bleef onvindbaar. */
+    var a = document.createElement('button');
+    a.type = 'button'; a.textContent = 'Uit de lijst gehaald';
+    a.setAttribute('aria-current', staat.archief ? 'true' : 'false');
+    a.addEventListener('click', function () { staat.archief = true; staat.lade = null; laadInbox(); });
+    n.appendChild(a);
   }
 
   var klok = function (at) {
@@ -349,6 +356,7 @@
     var n = $('#gesprekken');
     n.textContent = '';
     if (!staat.gesprekken.length) {
+      if (staat.archief) { n.innerHTML = '<p class="leeg">U heeft geen gesprekken uit de lijst gehaald.</p>'; return; }
       n.innerHTML = RTGLeeg.html({ ey: 'Berichten', titel: 'Nog geen gesprekken in deze la.',
         wat: 'Wat u hier begint blijft in deze la staan, gescheiden van uw andere gesprekken.',
         actie: { tekst: 'Begin een gesprek', doel: '#nieuwBtn' } });
@@ -373,7 +381,7 @@
   }
 
   function laadInbox() {
-    return api('/api/comm/inbox', { lade: staat.lade }).then(function (d) {
+    return api('/api/comm/inbox', { lade: staat.lade, archief: !!staat.archief }).then(function (d) {
       staat.laden = d.laden || [];
       staat.gesprekken = d.gesprekken || [];
       tekenLaden(); tekenInbox();

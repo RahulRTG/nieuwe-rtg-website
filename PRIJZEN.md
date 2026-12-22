@@ -1943,10 +1943,9 @@ Credits gelden alleen voor **externe** modellen (Loes, Claude, OpenAI, Gemini).
 Een lid ziet nooit tokens of modelnamen, alleen "AI-tegoed deze maand: 72%
 gebruikt" (§5.1).
 
-**Eenheid:** 1 credit = 1 eurocent inkoopwaarde. Het AI-budget per persoon
-(`server/ai-budget-beleid.js`, in centen) en het tegoed
-(`server/kern/commercie/tegoed/inhoud.js`, in credits) dragen daardoor
-hetzelfde getal.
+**Eenheid:** 1 credit = 1 eurocent inkoopwaarde. Sinds 22 december 2026 is
+het tegoed (`server/kern/commercie/tegoed/inhoud.js`) de enige tabel; de
+grens op de AI-aanroep (`server/ai-budget.js`) leest daaruit (10.5).
 
 | Pas | Inbegrepen per maand | = inkoopwaarde | Was |
 |---|---:|---:|---:|
@@ -1980,10 +1979,11 @@ automatisch aanvullen met maandmaximum).
 
 ### 10.5 Nog open na dit besluit
 
-1. **AI-tegoed en AI-budget worden één laag** (besloten 22 december 2026).
-   Nu zijn het twee lagen met hetzelfde getal, en verhoogt een gekochte bundel
-   de budgetgrens niet. Het budget gaat op in het tegoed, zodat er één bron is
-   voor wat een lid extern mag gebruiken. Aparte wijziging.
+1. **AI-tegoed en AI-budget zijn één laag** (besloten en gebouwd op 22
+   december 2026). Het tegoed is de enige bron voor wat iemand extern mag
+   gebruiken; een gekochte bundel telt mee in de grens op de AI-aanroep. Een
+   vrijgestelde Foundation-aanroep gaat niet van iemands credits af, en
+   kantoorwerk valt onder het huisplafond.
 2. **De maandgift** (10.3) komt er op twee manieren (besloten 22 december
    2026): voor **leden** als aparte regel zonder btw op de pasfactuur, met één
    betaling; voor **niet-leden** als eigen maandincasso via de wallet van de

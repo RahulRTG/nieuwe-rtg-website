@@ -185,7 +185,12 @@ test('een retour met overstap zoeken, kiezen op een aanbeveling en in een keer b
   assert.match(await page.locator('#rzUit').textContent(), /Goedkoopst/); assert.match(await page.locator('#rzUit').textContent(), /Snelst/);
   const goedkoop = page.locator('[data-route]').filter({ hasText: 'Goedkoopst' }); await goedkoop.locator('summary').click();
   assert.match(await goedkoop.textContent(), /Overstap in Parijs.*Beschermd.*koffer gaat meestal door/); await goedkoop.scrollIntoViewIfNeeded(); await beeld(page, '390-routes');
-  await goedkoop.locator('[data-rz-kies]').click(); await page.locator('[data-route] [data-rz-kies]').first().click(); await page.waitForSelector('[data-geheel]');
+  await goedkoop.locator('[data-rz-kies]').click(); await page.waitForSelector('[data-rz-kant="terug"]');
+  // de terugreis is opnieuw gezocht bij deze heenreis, en terug naar de heenreis kan altijd
+  assert.equal(await page.locator('[data-rz-enkel]').count(), 1); await page.locator('[data-rz-heen]').click(); await page.waitForSelector('[data-rz-kant="heen"]');
+  await page.locator('[data-route]').filter({ hasText: 'Goedkoopst' }).locator('[data-rz-kies]').click(); await page.waitForSelector('[data-rz-kant="terug"]');
+  await page.locator('[data-route] [data-rz-kies]').first().click(); await page.waitForSelector('[data-geheel]');
+  assert.equal(await page.locator('#rzHeel').count(), 0, 'de hele reis kan nog niet met een terugreis erbij');
   assert.match(await page.locator('[data-geheel]').textContent(), /560,00/); await beeld(page, '390-geheel');
   await page.locator('#rzBoek').click(); const vak = page.locator('[data-order]').filter({ hasText: 'Oslo en terug' }); await vak.waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'geen zijwaarts schuiven'); await vak.scrollIntoViewIfNeeded(); await beeld(page, '390-retour');

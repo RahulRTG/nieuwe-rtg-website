@@ -133,6 +133,7 @@ test('de grenzen: een ander lid, een oude prijs, te weinig stoelen, buiten de or
   assert.equal((await w.lucht.verkoopZet('t', a.id, { stoelen: 1, prijs: 1 })).status, 409);
   for (const n of [0, 10, 1.5, 'x']) assert.equal((await maak(w, 'y', a, n, 10000)).status, 400);
   const lijst = JSON.stringify(await w.lucht.orderLijst());
+  assert.match(lijst, /"bron":"vluchtorder:or_/, 'het totaal in de verkooplijst noemt de order waaruit het is geteld');
   assert.doesNotMatch(lijst, /"key"|"idem"/);
   assert.doesNotMatch(JSON.stringify(w.lucht.bord({})), /"bezet"|"stoelen"/, 'het bord noemt geen resterende stoelen');
 });

@@ -5,7 +5,9 @@
    - zonder ja van het lid ziet de verzekeraar niets, en vooraf ziet het lid
      precies wat er weggaat; namen van hotels gaan nooit mee;
    - alleen de eigen verzekeraar antwoordt, en nooit zonder uitleg;
-   - ontkoppelen haalt de gestuurde lijst weg.
+   - ontkoppelen haalt de gestuurde lijst weg;
+   - over HTTP ziet het lid in elke stap zelf waar zijn polis en zijn vraag
+     staan, en een gast ziet niets.
    Draai los: node --test test/reispolis.test.js */
 'use strict';
 const test = require('node:test');
@@ -49,8 +51,12 @@ test('de verzekeraar ziet niets zonder ja, en een andere verzekeraar nooit', asy
   const voor = JSON.stringify(db.data), kijk = await vraag();
   assert.equal(JSON.stringify(db.data), voor, 'bekijken stuurt niets'); assert.equal(kijk.waarde, 18000);
   assert.deepEqual(kijk.opties[0].kosten, { vlucht: 2500, rit: 500, verblijf: 1000 });
-  assert.equal((await vraag({ akkoord: true, versie: 9 })).status, 409, 'andere versie dan het lid zag');
-  const [een, twee] = await Promise.all([vraag({ akkoord: true, versie: 1 }), vraag({ akkoord: true, versie: 1 })]);
+  assert.equal(kijk.opties[0].bron, 'reis:RTG-R-1234567890', 'de extra kosten noemen de reis waarop ze zijn gerekend, met het nummer dat het lid toch al deelt');
+  const c = kijk.controle; assert.equal((await vraag({ akkoord: true, versie: 9, controle: c })).status, 409, 'andere versie dan het lid zag');
+  assert.match((await vraag({ akkoord: true, versie: 1, controle: 'oud' })).error, /bedragen zijn intussen veranderd/, 'andere bedragen dan het lid zag');
+  assert.equal(JSON.stringify(db.data), voor, 'een geweigerde vraag stuurt niets');
+  const [een, twee] = await Promise.all([vraag({ akkoord: true, versie: 1, controle: c }), vraag({ akkoord: true, versie: 1, controle: c })]);
+  assert.equal(een.vraag.reden, 'eigen-wens');
   assert.equal(een.vraag.id, twee.vraag.id, 'een dubbele tik is een vraag');
   const zicht = await p.overzicht('A'); assert.equal(zicht.vragen.length, 1); assert.doesNotMatch(JSON.stringify(zicht), /Hotel Geheim|"lid"/);
   assert.equal((await p.overzicht('B')).vragen.length, 0); assert.equal((await p.antwoord('B', { id: een.vraag.id, ...ja })).status, 404);
@@ -80,6 +86,7 @@ test('over HTTP: een nummer, een nee met alternatief, en een antwoord tijdens de
   try {
     const ops = await inlog('LUCHT'), segur = await inlog('SEGUR'), hoshi = await inlog('HOSHI'), u = Date.now().toString().slice(-8), mail = 'rp' + u + '@x.nl';
     const lid = (await post('/api/auth/register', { name: 'Reiziger', email: mail, phone: '06' + u, password: 'geheim123', geboortedatum: '1990-05-05', geslacht: 'v', pasApp: 'rtg' })).body.token;
+    const gast = await post('/api/member/reispolis', {}, lid); assert.equal(gast.status, 403, 'een gast heeft geen polis'); assert.match(gast.body.error, /voor leden/);
     maakBetaaldRtgTestaccount(TMP, mail);
     await goed('/api/onboarding/paspoort', { nummer: 'NX1234567', vervaldatum: '2032-01-01', nationaliteit: 'Nederlandse', geboortedatum: '1990-05-05' }, lid);
     const v = [];
@@ -99,18 +106,28 @@ test('over HTTP: een nummer, een nee met alternatief, en een antwoord tijdens de
     // de verzekeraar
     const codenaam = (await goed('/api/state', {}, lid)).state.user.codename;
     assert.equal((await post('/api/supplier/reispolis', {}, hoshi)).status, 403); assert.equal((await post('/api/member/reispolis')).status, 401);
+    // wat het lid zelf ziet: [zijn polis met haar stand, de stand van zijn vraag, wat de verzekeraar aan de eerste optie bijdraagt]
+    const eigen = async () => { const b = await goed('/api/member/reispolis', {}, lid), q = b.vragen[0];
+      return [b.polissen.map(p => p.id + ' ' + p.status).join(), q ? q.stand : null, q && q.opties[0] ? q.opties[0].vergoed ?? null : null]; };
+    assert.deepEqual(await eigen(), ['', null, null], 'nog geen polis en geen vraag');
     const pol = (await goed('/api/supplier/reispolis/uitnodigen', { codenaam, van: dag(0), tot: dag(30) }, segur)).polis;
+    assert.deepEqual(await eigen(), [pol.id + ' uitgenodigd', null, null], 'de uitnodiging staat klaar, gekoppeld is er nog niets');
     const wissel = { id: order.id, soort: 'verplaats', vluchtId: v[1].id }, regel = async () => (await goed('/api/member/vluchten/order/voorstel', wissel, lid)).voorstel.gevolgen.regels.find(x => x.soort === 'verzekering');
     assert.match((await regel()).uitleg, /RTG kent uw reisverzekering niet/);
     await goed('/api/member/reispolis/koppel', { id: pol.id, ja: true }, lid); assert.match((await regel()).uitleg, /vooraf vragen/);
     const kijk = await goed('/api/member/reispolis/vraag', { orderId: order.id }, lid); assert.equal(kijk.opties[0].kosten.vlucht, 8000);
-    const vr = (await goed('/api/member/reispolis/vraag', { orderId: order.id, akkoord: true, versie: kijk.versie }, lid)).vraag;
+    assert.deepEqual(await eigen(), [pol.id + ' gekoppeld', null, null], 'bekijken stuurt nog niets');
+    const vr = (await goed('/api/member/reispolis/vraag', { orderId: order.id, akkoord: true, versie: kijk.versie, controle: kijk.controle }, lid)).vraag;
+    assert.deepEqual(await eigen(), [pol.id + ' gekoppeld', 'open', null], 'gestuurd, nog geen antwoord');
     await goed('/api/supplier/reispolis/antwoord', { id: vr.id, dekt: { vlucht: true, verblijf: true }, max: 5000, rechtstreeks: true, toelichting: 'Extra vluchtkosten tot 50 euro.' }, segur);
+    assert.deepEqual(await eigen(), [pol.id + ' gekoppeld', 'antwoord', 5000], 'het antwoord staat bij de optie');
     assert.match((await regel()).uitleg, /€ 50,00 toe; u betaalt zelf € 30,00.*rechtstreeks/);
     const vs = (await goed('/api/member/vluchten/order/voorstel', wissel, lid)).voorstel;
     await goed('/api/member/vluchten/order/wijzig', Object.assign({ versie: vs.versie, verschil: vs.verschil, bijkomend: vs.gevolgen.bijkomend, idem: 'w1' }, wissel), lid);
-    assert.equal((await goed('/api/supplier/reispolis', {}, segur)).kpi.opgelost, 1);
+    assert.equal((await goed('/api/supplier/reispolis', {}, segur)).kpi.opgelost, 1); assert.deepEqual(await eigen(), [pol.id + ' gekoppeld', 'gekozen', 5000]);
     const consent = await goed('/api/toestemming', {}, lid); assert.ok(consent.toestemmingen.some(t => t.laag === 'reispolis'));
     await goed('/api/toestemming/intrek', { laag: 'reispolis', id: pol.id }, lid); assert.equal((await goed('/api/supplier/reispolis', {}, segur)).vragen.length, 0);
+    const weg = (await goed('/api/member/reispolis', {}, lid)).vragen[0]; assert.equal((await eigen())[0], pol.id + ' losgekoppeld');
+    assert.deepEqual([weg.stand, weg.opties, weg.waarde, weg.antwoord], ['ingetrokken', [], 0, null], 'ook bij het lid is de gestuurde lijst weg');
   } finally { stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });

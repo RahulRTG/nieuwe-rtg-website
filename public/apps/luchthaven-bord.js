@@ -18,6 +18,7 @@
            L.veld('Soort', '<select class="ds-invoer" id="nSoort">' + L.opties([['vertrek'], ['aankomst']]) + '</select>') +
            L.veld('Categorie', '<select class="ds-invoer" id="nCat">' + L.opties([['lijn', 'lijnvlucht'], ['privejet', 'privejet'], ['helikopter', 'helikopter']]) + '</select>') +
            L.veld('Bestemming / herkomst', '<input class="ds-invoer" id="nBest" placeholder="Bestemming / herkomst" maxlength="60">') +
+           L.veld('Dag (leeg is vandaag)', '<input class="ds-invoer" id="nDag" type="date">') +
            L.veld('Tijd', '<input class="ds-invoer" id="nTijd" type="time" value="12:00">') +
            L.veld('Gate', '<select class="ds-invoer" id="nGate"></select>') + '</div>' +
           '<button class="ds-knop ds-knop--primair ds-taak__actie" type="button" id="nMaak" data-ds-actie="Op het bord">Op het bord</button>') +
@@ -28,7 +29,7 @@
       $('#nCat').addEventListener('change', vulPlekken);
       $('#nMaak').addEventListener('click', function () {
         stap(api('/api/lucht/vlucht/maak', { nummer: $('#nNr').value, soort: $('#nSoort').value, categorie: $('#nCat').value,
-          bestemming: $('#nBest').value, tijd: $('#nTijd').value, gate: $('#nGate').value })
+          bestemming: $('#nBest').value, datum: $('#nDag').value || undefined, tijd: $('#nTijd').value, gate: $('#nGate').value })
           .then(function () { meld('Op het bord.'); laadVluchten(); }));
       });
       laadVluchten();

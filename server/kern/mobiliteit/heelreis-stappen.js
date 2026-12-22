@@ -27,7 +27,7 @@ module.exports = (ctx) => {
 
   const LEG_VAST = {
     async vlucht(session, r, d) {
-      const uit = await lucht().orderMaak(session, codenaamVan(session.key), { id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, idem: idemVan(r, d) });
+      const uit = await lucht().orderMaak(session, codenaamVan(session.key), { id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, bron: 'heelreis:' + r.id, idem: idemVan(r, d) });   // de order onthoudt bij welke hele reis hij hoort
       return uit.error ? uit : { ok: true, ref: uit.order.id };
     },
     async taxi(session, r, d, punten) { return ritMaak(session, r, d, punten, d.vertrekAt); },

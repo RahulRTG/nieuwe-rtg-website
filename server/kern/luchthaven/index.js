@@ -116,7 +116,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
     const vip = vipVan(v);
     return { id: v.id, nummer: v.nummer, soort: v.soort, categorie: catVan(v), icoon: CATEGORIEEN[catVan(v)],
       bestemming: v.bestemming, datum: v.datum, tijd: v.tijd,
-      gate: v.gate, toestel: v.toestel, status: v.status, vertraging: v.vertraging || null,
+      gate: v.gate, toestel: v.toestel, status: v.status, vertraging: v.vertraging ? { minuten: v.vertraging.minuten, reden: v.vertraging.reden } : null,
       draai: v.soort === 'vertrek' ? { klaar: draaiRond(v), taken: draaiTakenVoor(v).map(t => ({ taak: t, klaar: !!(v.draai && v.draai[t]) })) } : null,
       vip: vip ? { soort: vip.soort, suite: vip.suite, rond: vipRond(vip) } : null,
       klaring: v.klaring || null, band: v.band || null, verkoop: verkoop.koopBeeld(v), geannuleerd: v.status === 'geannuleerd' };
@@ -132,7 +132,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
       gate: plekken.includes(data.gate) ? data.gate : plekken[0], toestel: schoon(data.toestel, 20) || 'RTG-0X',
       status: data.soort === 'aankomst' ? 'onderweg' : 'gepland', draai: {}, klaring: null, vertraging: null, band: null, at: nu() };
     L().vluchten.unshift(v);
-    L().vluchten = L().vluchten.slice(0, 5000);
+    require('./order-regels').snoei(L());
     return v;
   }
 

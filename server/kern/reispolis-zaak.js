@@ -15,7 +15,7 @@ module.exports = ({ kern, save, schoon, keyVanCodenaam, notify, DELEN, id, nu, i
       for (const p of d.polissen) if (p.code === code) polissen.push({ id: p.id, codenaam: p.codenaam, van: p.van, tot: p.tot, status: p.status });
       const mijne = d.vragen.filter(v => v.code === code && v.stand !== 'ingetrokken').slice(0, 10);
       if (!mijne.length) continue;
-      const orders = (await kern.lucht.mijnOrders(key)).orders;
+      const orders = (await kern.lucht.mijnOrders(key, true)).orders;
       for (const v of mijne) vragen.push(Object.assign({ codenaam: v.codenaam, van: v.van }, vraagBeeld(v, orders.find(o => o.id === v.orderId))));
     }
     vragen.sort((a, b) => (a.stand === 'open' ? 0 : 1) - (b.stand === 'open' ? 0 : 1) || b.at.localeCompare(a.at));

@@ -36,6 +36,8 @@ test('alleen wat echt vrij is komt erin, van slapen tot clubs en vip-shopping', 
   const per = Object.fromEntries(r.soorten.map(s => [s.soort, s.items[0]]));
   assert.equal(per.verblijf.prijs, 20000); assert.equal(per.tafel.datum, dag(6), 'de eerste dag met plaats'); assert.deepEqual(per.activiteit.tijden, ['14:00']);
   assert.equal(per.activiteit.regel, 'open', 'waar betaald moet worden, gaat het in de eigen app verder');
+  assert.ok(r.soorten.flatMap(s => s.items).every(i => i.bron === 'aanbod:' + i.code), 'elke prijs noemt het eigen aanbod van de zaak waar hij uit komt');
+  assert.doesNotMatch(JSON.stringify(r), /"zaak:/, 'de interne zaakvlag gaat niet mee naar het lid');
 });
 test('geen aanbod is geen regel; onder 18 geen clubs; een verborgen zaak telt niet; een kapotte bron heet zo', () => {
   const doe = (z, s, w, k) => maakBestemmingsaanbod({ kern: kernMet(z, k) }).bestemmingsaanbod(s || { key: 'x', leeftijd: 30 }, w || wens);

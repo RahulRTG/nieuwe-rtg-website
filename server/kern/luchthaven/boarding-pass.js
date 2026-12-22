@@ -9,7 +9,7 @@
 
 module.exports = ({ db, bewerkCollectie, crypto,
   nu = () => new Date().toISOString(), vandaag = () => new Date().toISOString().slice(0, 10) }) => {
-  const t = require('./boarding-pass-toegang')({ crypto, nu });
+  const t = require('./boarding-pass-toegang')({ crypto, nu }), R = require('./order-regels');
 
   function metLuchthaven(werk) {
     const pasToe = bron => {
@@ -66,13 +66,13 @@ module.exports = ({ db, bewerkCollectie, crypto,
          de enige weg: anders neemt deze deur plaatsen in buiten de telling om. */
       if (v.verkoop) return { status: 409, error: 'Deze vlucht boekt u als order, met prijs en aantal reizigers.' };
       if (l.boekingen.some(b => b.key === key && b.vluchtId === v.id && b.status !== 'geannuleerd'))
-        return { status: 409, error: 'Je staat al op deze vlucht.' };
+        return { status: 409, error: 'U staat al op deze vlucht.' };
       const b = { id: t.nieuwId('bk'), vluchtId: v.id, key,
         codenaam: String(codenaam || 'Reiziger').slice(0, 60), status: 'geboekt',
         stoel: null, koffers: 0, pass_id: null, toegang: null,
         pass_historie: [], pass_claims: [], at: nu() };
       l.boekingen.unshift(b);
-      if (l.boekingen.length > 50000) l.boekingen.length = 50000;
+      R.snoei(l);
       return { status: 200, ok: true, boekingId: b.id, vluchtId: v.id, statusBoeking: b.status };
     });
   }
@@ -177,7 +177,9 @@ module.exports = ({ db, bewerkCollectie, crypto,
     /* Een boeking die bij een wijziging door een nieuwe is vervangen, verdwijnt
        uit beeld, tenzij er nog koffers op staan: die moet het lid blijven zien. */
     const zichtbaar = x => x.key === key && (!x.vervangenDoor || l.koffers.some(k => k.boekingId === x.id));
-    for (const b of l.boekingen.filter(zichtbaar).slice(0, 200)) {
+    /* Wat nog loopt gaat voor: oude annuleringen mogen een reis niet verdringen. */
+    const mijn = l.boekingen.filter(zichtbaar), los = b => b.status === 'geannuleerd';
+    for (const b of mijn.filter(x => !los(x)).concat(mijn.filter(los).slice(0, 200))) {
       const p = boekingPubliek(l, b);
       if (p) boekingen.push(p);
     }

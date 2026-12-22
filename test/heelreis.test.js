@@ -5,7 +5,13 @@
    - een uitval halverwege is op te ruimen zonder iets dubbel te doen;
    - dezelfde tik boekt een keer, ook tegelijk;
    - een andere vlucht neemt de ritten mee, na akkoord en met hun kosten;
-   - over HTTP: van plan tot verplaatsen, met echte kaartverkoop.
+   - over HTTP: van plan tot verplaatsen, met echte kaartverkoop;
+   - over HTTP: loslaten en bijwerken weigeren zonder sessie, een gast en een
+     ander lid, en laten een geboekte reis heel; schuift de airline de vlucht,
+     dan ziet het lid eerst wat er meegaat en schuift de rit pas na het akkoord.
+   WAT HIER NIET BEWEZEN IS: het loslaten zelf (een boeking die bleef hangen)
+   loopt alleen op de kern, met een namaakvlucht, -rit en -kaartje. Over HTTP is
+   een vastgelopen boeking niet te maken zonder de server te laten omvallen.
    Draai los: node --test test/heelreis.test.js */
 'use strict';
 const test = require('node:test');
@@ -72,6 +78,11 @@ test('vijf reizigers: vlucht, vier ritten en twintig kaartjes in een keer, en he
   const m = (await w.ctx.heelMijn(S)).reizen[0];
   assert.equal(m.rond, false, 'zonder chauffeur is de reis nog niet rond'); assert.match(m.uitleg, /chauffeur/);
   assert.doesNotMatch(JSON.stringify(w.db.data.mobHeleReizen), /"lat"|"lng"/, 'geen coordinaten in de bewaarde reis');
+  // elk bedrag noemt zijn bron: het verse plan van de server, nooit wat het verzoek erover zegt
+  const hr = w.db.data.mobHeleReizen[0], grond = hr.onderdelen.filter(d => d.soort !== 'vlucht');
+  assert.equal(hr.bron, 'heelplan:v1'); assert.ok(grond.length === 24 && grond.every(d => d.bron === 'reisplan:mix'));
+  assert.equal(hr.totaal, hr.aantal * hr.onderdelen[0].perStuk + grond.reduce((n, d) => n + d.prijs, 0), 'het totaal is na te rekenen uit de eigen onderdelen');
+  assert.deepEqual(m.onderdelen.map(d => d.bron), hr.onderdelen.map(d => d.bron || null), 'het lid ziet dezelfde bron als er bewaard is');
 });
 
 test('een overstap op een andere luchthaven: de rit ertussen hoort erbij, moet op tijd zijn en schuift mee', async () => {
@@ -187,6 +198,19 @@ test('over HTTP: van plan tot verplaatsen, met taxi, bus, vlucht en taxi', async
     assert.equal((await goed('/api/mob/heelreis/boek', Object.assign({}, wil, { idem: 'heel-2' }), lid)).id, ok.id);
     const reis = (await goed('/api/mob/heelreis/mijn', {}, lid)).reizen[0];
     assert.deepEqual(reis.onderdelen.map(d => d.soort).filter(x => x !== 'zelf'), ['vlucht', 'taxi', 'kaartje', 'kaartje']);
+    // loslaten en bijwerken: niet zonder sessie, niet voor een gast, niet op de reis van een ander; en een geboekte reis blijft heel
+    const mail2 = 'ha' + u + '@x.nl', tel2 = '06' + String(Number(u) + 1).padStart(8, '0').slice(-8);
+    const ander = (await post('/api/auth/register', { name: 'Ander', email: mail2, phone: tel2, password: 'geheim123', geboortedatum: '1991-06-06', geslacht: 'm', pasApp: 'rtg' })).body.token;
+    const beide = async (token, status, tekst, wie) => { for (const pad of ['loslaten', 'bijwerken']) {
+      const r = await post('/api/mob/heelreis/' + pad, { id: ok.id }, token); assert.equal(r.status, status, pad + ' ' + wie); assert.match(r.body.error, tekst, pad + ' ' + wie); } };
+    await beide(null, 401, /Niet ingelogd/, 'zonder sessie'); await beide(ander, 403, /voor leden/, 'als gast');
+    maakBetaaldRtgTestaccount(TMP, mail2); await beide(ander, 404, /niet gevonden/, 'op de reis van een ander');
+    const los = await post('/api/mob/heelreis/loslaten', { id: ok.id }, lid); assert.equal(los.status, 409, 'een geboekte reis'); assert.match(los.body.error, /valt niets los te laten/);
+    assert.deepEqual((await goed('/api/mob/heelreis/bijwerken', { id: ok.id }, lid)).gevolgen, { regels: [], bijkomend: 0 }, 'de vlucht staat waar hij stond: er valt niets bij te werken');
+    const ritten = async () => (await goed('/api/mob/mijn', {}, lid)).ritten.filter(r => r.status !== 'geannuleerd').map(r => r.vertrekWens);
+    const taxi = async () => { const d = (await goed('/api/mob/heelreis/mijn', {}, lid)).reizen[0].onderdelen.find(x => x.soort === 'taxi'); return [d.past, d.vertrekAt]; };
+    assert.deepEqual((await goed('/api/mob/heelreis/mijn', {}, lid)).reizen[0], reis, 'na al die weigeringen staat de reis er nog precies zo');
+    assert.deepEqual(await ritten(), [(await taxi())[1]], 'en de rit ook');
     // de zaken van het eiland: alleen wat er echt is
     const stad = { stad: 'Ibiza', van: dag(5), tot: dag(7), personen: 2 };
     const soort = (r, s) => (r.soorten.find(x => x.soort === s) || { items: [] }).items;
@@ -216,5 +240,18 @@ test('over HTTP: van plan tot verplaatsen, met taxi, bus, vlucht en taxi', async
     await goed('/api/supplier/verblijf/beslis', { id: twee.id, actie: 'bevestig' }, await inlog(twee.supplierCode));
     const slot = await mijn();
     assert.deepEqual(slot.filter(x => ['aangevraagd', 'bevestigd'].includes(x.status)).map(x => x.id), [twee.id]);
+    // de airline schuift de vlucht drie kwartier op: eerst zien wat er meegaat, en pas na het akkoord schuift de rit
+    const [, was] = await taxi(), straks = new Date(Date.parse(was) + 45 * 60000).toISOString();
+    assert.deepEqual([await taxi(), await ritten()], [[true, was], [was]], 'na het verplaatsen past de rit bij de vlucht');
+    await goed('/api/lucht/vlucht/vertraag', { id: vluchten[1].id, minuten: 45, reden: 'late aankomst van het toestel' }, ops);
+    assert.deepEqual(await taxi(), [false, was], 'de vlucht schoof, de rit nog niet');
+    const g = (await goed('/api/mob/heelreis/bijwerken', { id: ok.id }, lid)).gevolgen;
+    assert.deepEqual(g.regels.map(x => [x.soort, x.uitkomst, x.naarAt || null]), [['rit', 'gaat-mee', straks], ['vervoerbewijs', 'zelf', null], ['vervoerbewijs', 'zelf', null]]);
+    assert.deepEqual([await taxi(), await ritten()], [[false, was], [was]], 'kijken verzet niets');
+    const anders = await post('/api/mob/heelreis/bijwerken', { id: ok.id, akkoord: g.bijkomend + 1 }, lid);
+    assert.equal(anders.status, 409, 'andere kosten dan het lid zag'); assert.match(anders.body.error, /niets gewijzigd/); assert.deepEqual(await ritten(), [was]);
+    assert.deepEqual(await goed('/api/mob/heelreis/bijwerken', { id: ok.id, akkoord: g.bijkomend }, lid), { ok: true, verzet: 1, mislukt: [] });
+    assert.deepEqual([await taxi(), await ritten()], [[true, straks], [straks]], 'een nieuwe rit op de nieuwe tijd, de oude is los');
+    assert.equal((await goed('/api/mob/heelreis/bijwerken', { id: ok.id, akkoord: 0 }, lid)).verzet, 0, 'nog een keer doet niets dubbel'); assert.deepEqual(await ritten(), [straks]);
     } finally { stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });

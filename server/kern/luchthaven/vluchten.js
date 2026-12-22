@@ -2,6 +2,7 @@
    vluchten, gates en vertragingen, de statusketen met de harde grendels) en
    de passagiersketen (boeken op codenaam, inchecken met kofferlabels, mijn
    reizen). Krijgt de gedeelde ctx van ./index.js. */
+const { isDag } = require('./order-regels');
 module.exports = (ctx) => {
   const { save, nu, schoon, vandaag, L, seed, vluchten, vind, actief, keten, catVan,
     plekkenVoor, draaiTakenVoor, draaiRond, vipVan, vipRond, publiek, _vluchtMaak, visumtaakVan,
@@ -12,6 +13,8 @@ module.exports = (ctx) => {
   /* ---------- vluchtleiding: het bord, gates en vertragingen ---------- */
   function vluchtMaak(actor, data) {
     data = data || {};
+    if (data.datum && (!isDag(data.datum) || data.datum < vandaag())) return { status: 400, error: 'Kies een dag vanaf vandaag.' };
+    if (data.tijd && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(data.tijd))) return { status: 400, error: 'Geef een tijd op, bijvoorbeeld 14:30.' };
     const categorie = CATEGORIEEN[data.categorie] ? data.categorie : 'lijn';
     const plekken = plekkenVoor(categorie);
     if (data.gate && !plekken.includes(data.gate)) return { status: 400, error: 'Kies voor deze categorie een plek uit: ' + plekken.join(', ') + '.' };
@@ -72,6 +75,7 @@ module.exports = (ctx) => {
   function vluchtGate(actor, vid, gate) {
     const v = vind(vid);
     if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
+    if (v.soort === 'elders') return { status: 409, error: 'Deze reis loopt niet over ons bord en heeft hier geen gate.' };
     if (!GATES.includes(gate)) return { status: 400, error: 'Kies een bestaande gate (' + GATES.join(', ') + ').' };
     const bezet = vluchten().some(x => x.id !== v.id && actief(x) && x.gate === gate && x.datum === v.datum);
     if (bezet) return { status: 409, error: 'Gate ' + gate + ' is vandaag al bezet.' };

@@ -31,7 +31,9 @@ function weeg(x, oud, nieuw) {
   if (!nieuw) return { uitkomst: 'zelf', uitleg: 'Dit blijft staan. Annuleer het apart als u niet gaat.' };
   if (x.soort === 'verblijf') {
     const van = landt(oud), naar = landt(nieuw);
-    if (x.tot && x.tot <= naar) return { uitkomst: 'zelf', uitleg: 'Dit verblijf is voorbij voordat u aankomt.' };
+    if (x.tot && x.tot <= naar) return x.tot > nieuw.datum && nieuw.nummer && nieuw.nummer.includes(' + ')
+      ? { uitkomst: 'nakijken', uitleg: 'Dit verblijf valt tijdens uw reis. Kijk of het bij uw overstap hoort.' }
+      : { uitkomst: 'zelf', uitleg: 'Dit verblijf is voorbij voordat u aankomt.' };
     if (x.van >= van && x.van < naar) return { uitkomst: 'zelf', uitleg: 'U komt ' + N(nachten(x.van, naar)) + ' later aan. Vraag het hotel de kamer vast te houden.' };
     if (naar < van && x.van > naar) return { uitkomst: 'zelf', uitleg: 'U bent er ' + N(nachten(naar, x.van)) + ' eerder. Voor die tijd heeft u hier nog geen kamer.' };
     return { uitkomst: 'klopt', uitleg: 'Geen gevolg.' };
@@ -85,11 +87,13 @@ module.exports = (ctx) => {
   function gevolgen(key, orderId, boekingen, oud, nieuw, versie, terug) {
     const stil = [], regels = [];
     const eigen = new Set(boekingen), datums = [oud.datum, (nieuw || oud).datum].sort(), weging = terug ? weegTerug : weeg;
-    const totEn = iso(Date.parse(datums[1]) + NA_DAGEN * DAG).slice(0, 10);
+    const totEn = iso(Date.parse(datums[1]) + (terug ? 0 : NA_DAGEN) * DAG).slice(0, 10);
+    /* Wie net na middernacht terugvliegt, checkte de dag ervoor uit. */
+    const vanAf = iso(Date.parse(datums[0]) - (terug ? DAG : 0)).slice(0, 10);
     for (const [naam, lees] of Object.entries(lagenVan(key))) {
       let rijen; try { rijen = lees(); } catch (e) { stil.push(naam); continue; }
       if (rijen.onvolledig) stil.push(naam);
-      for (const x of rijen) if (!eigen.has(x.kenmerk) && x.van && x.van <= totEn && (x.tot || x.van) >= datums[0]) {
+      for (const x of rijen) if (!eigen.has(x.kenmerk) && x.van && x.van <= totEn && (x.tot || x.van) >= vanAf) {
         const h = herstelVan(x.soort);
         if (h && h.verborgen(x.kenmerk)) continue;
         const rij = Object.assign({ soort: x.soort, titel: x.titel, van: x.van, tijd: x.tijd || null, link: x.link }, weging(x, oud, nieuw));
@@ -98,7 +102,7 @@ module.exports = (ctx) => {
     }
     let vervoer = { regels: [], bijkomend: 0 };
     if (!terug) try { vervoer = vervoerVan().heelGevolg(key, orderId, nieuw); } catch (e) { stil.push('vervoer'); }
-    if (!nieuw || nieuw.datum !== oud.datum) regels.push(verzekering(key, orderId, versie, oud, nieuw));
+    if (!nieuw || nieuw.id !== oud.id) regels.push(verzekering(key, orderId, versie, oud, nieuw));
     return { regels: regels.concat(vervoer.regels).sort((a, b) => RANG[a.uitkomst] - RANG[b.uitkomst]), bijkomend: vervoer.bijkomend, stil };
   }
   /* Na het akkoord: de gekozen vervangers aanvragen. Elk apart: lukt er een niet,

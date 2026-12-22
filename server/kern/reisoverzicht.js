@@ -15,7 +15,6 @@
 'use strict';
 
 const DAG = 86400000, NA_DAGEN = 14;
-const plaats = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const cent = n => Math.round((Number(n) || 0) * 100);
 const WEG = ['geannuleerd', 'no-show', 'verlopen', 'terugbetaald'];
 const reisnummerVan = orderId => 'RTG-R-' + String(orderId).split('_').pop().slice(0, 10).toUpperCase();
@@ -23,7 +22,7 @@ const reisnummerVan = orderId => 'RTG-R-' + String(orderId).split('_').pop().sli
 const signaal = s => (s === 'geweigerd' ? 'let-op' : ['aangevraagd', 'wacht-op-betaling'].includes(s) ? 'wacht' : 'vast');
 const NAAM = { aangevraagd: 'wacht op de zaak', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet' };
 
-const { overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');
+const { plaats, overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');
 
 function maakReisoverzicht({ kern }) {
   const zaak = code => (kern.db.data.suppliers || []).find(s => s.code === code) || {};
@@ -54,24 +53,26 @@ function maakReisoverzicht({ kern }) {
     try { return h ? h.anders(key, x.id) : []; } catch (e) { return []; }
   }
   const vervoerRij = d => ({ soort: d.soort, id: d.id, titel: d.titel + (d.van ? ' · ' + d.van + ' → ' + d.naar : ''), at: d.vertrekAt, stand: d.stand, signaal: !d.vast ? (['geannuleerd', 'onbekend'].includes(d.stand) ? 'let-op' : 'wacht') : !d.past ? 'let-op' : 'vast',
-    wie: d.wie ? zaak(d.wie).name || d.wie : null, bedrag: d.prijs || 0, betaald: d.soort === 'kaartje' ? d.prijs : 0, betaling: d.betaling, terug: d.terug, anders: [] });
+    wie: d.wie ? zaak(d.wie).name || d.wie : null, bedrag: d.prijs || 0, bron: d.bron || null, betaald: d.soort === 'kaartje' ? d.prijs : 0, betaling: d.betaling, terug: d.terug, anders: [] });
 
   async function reisoverzicht(sess) {
-    const key = sess.key, orders = (await kern.lucht.mijnOrders(key)).orders.filter(o => o.status !== 'geannuleerd' && o.vlucht);
+    const key = sess.key, orders = (await kern.lucht.mijnOrders(key, true)).orders.filter(o => o.status !== 'geannuleerd' && o.vlucht);
     const stil = [], los = [];
     for (const [naam, lees] of Object.entries(BRON)) { try { los.push(...lees(key)); } catch (e) { stil.push(naam); } }
     let heel = []; try { heel = (await kern.mobiliteitReis.heelMijn(sess)).reizen; } catch (e) { stil.push('vervoer'); }
     /* Bij welke order hoort deze boeking? De laatste vlucht ernaartoe ervoor. */
-    const bij = x => orders.filter(o => plaats(o.vlucht.bestemming) === plaats(x.stad) && o.vlucht.datum <= x.datum && (Date.parse(x.datum) - Date.parse(o.vlucht.datum)) / DAG <= NA_DAGEN)
+    const bij = x => orders.filter(o => plaats(o.vlucht.bestemming) === plaats(x.stad) && o.vlucht.datum <= x.datum && (!o.terug || x.datum <= o.terug.datum) && (Date.parse(x.datum) - Date.parse(o.vlucht.datum)) / DAG <= NA_DAGEN)
       .sort((a, b) => b.vlucht.datum.localeCompare(a.vlucht.datum))[0];
     /* Een kamer in een tussenstop hoort ook bij de reis. */
     const tussenstop = (o, x) => [o.heen, o.terug].filter(Boolean).flatMap(r => r.delen).some(d => d.overstap && plaats(d.overstap.plaats) === plaats(x.stad) && d.vertrek.datum >= x.datum && (Date.parse(d.vertrek.datum) - Date.parse(x.datum)) / DAG <= 1);
+    /* Een boeking hoort bij een reis, ook als twee reizen langs dezelfde stad gaan. */
+    const eigenaar = x => orders.find(o => tussenstop(o, x)) || bij(x);
     const goed = los.filter(x => x.datum && !WEG.includes(x.status) && !opgelost(x, los));
     const reizen = orders.map(o => {
       const h = heel.find(r => r.orderId === o.id && r.status === 'geboekt');
       const diensten = vluchtRijen(o)
         .concat(h ? h.onderdelen.filter(d => d.soort !== 'vlucht').map(vervoerRij) : [])
-        .concat(goed.filter(x => bij(x) === o || tussenstop(o, x)).sort((a, b) => (a.datum + (a.tijd || '')).localeCompare(b.datum + (b.tijd || '')))
+        .concat(goed.filter(x => eigenaar(x) === o).sort((a, b) => (a.datum + (a.tijd || '')).localeCompare(b.datum + (b.tijd || '')))
           .map(({ code, stad, status, vervangt, ...x }) => Object.assign(x, { anders: anders(key, Object.assign({ status }, x)) })))
         .concat(overstapRijen(o, h, goed));
       const tel = s => diensten.filter(d => d.signaal === s).length, som = v => diensten.reduce((n, d) => n + (d[v] || 0), 0);

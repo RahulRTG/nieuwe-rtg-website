@@ -13,6 +13,7 @@
 
 const V = require('./verbinding');
 const tz = require('../tijdzone');
+const { risicoVan, lastVan } = require('./verbinding-zoek');
 const UUR = 3600000, MAX_LIJST = 24;
 
 const op = (ms, zone) => (ms == null ? null : { datum: tz.datumIn(new Date(ms), zone), tijd: tz.hhmmIn(new Date(ms), zone), at: new Date(ms).toISOString(), nlTijd: !zone });
@@ -32,7 +33,7 @@ function beeld(vb, papierVan) {
 function tijden(vb) {
   const s = vb.stukken, a = (laatste(vb).v.verkoop || {}).aankomst;
   const plek = p => (p && p.lat != null ? { lat: p.lat, lng: p.lng, label: p.label } : null);
-  return { id: vb.id, nummer: nummer(vb), bestemming: laatste(vb).naar, datum: op(s[0].op, s[0].zoneVan).datum, landt: (op(laatste(vb).aan, laatste(vb).zoneNaar) || op(s[0].op, s[0].zoneVan)).datum,
+  return { id: vb.id, nummer: nummer(vb), bestemming: laatste(vb).naar, datum: op(s[0].op, s[0].zoneVan).datum, tijd: op(s[0].op, s[0].zoneVan).tijd, landt: (op(laatste(vb).aan, laatste(vb).zoneNaar) || op(s[0].op, s[0].zoneVan)).datum,
     vertrekAt: new Date(s[0].op).toISOString(), aankomstAt: laatste(vb).aan == null ? null : new Date(laatste(vb).aan).toISOString(), aankomst: plek(a), wissels: wissels(vb) };
 }
 /* Overstappen waarbij de reiziger naar een andere luchthaven of station moet, en
@@ -47,19 +48,23 @@ function wissels(vb) {
 
 const duur = vb => (laatste(vb).aan == null ? Infinity : laatste(vb).aan - vb.stukken[0].op);
 function maten(vb) {
-  const o = overstappen(vb), tel = f => o.filter(f).length, d = duur(vb);
-  return { id: vb.id, prijs: V.prijs(vb), duur: d, comfort: 2 * o.length + 3 * tel(x => x.nacht) + 3 * tel(x => x.wissel) + tel(x => x.bagage === 'ophalen') + (d === Infinity ? 24 : d / (6 * UUR)),
-    risico: o.length + 3 * tel(x => !x.beschermd) + tel(x => x.wissel) + tel(x => x.minuten < 1.5 * x.minimaal) };
+  const o = overstappen(vb), som = f => o.reduce((n, x) => n + f(x), 0), d = duur(vb);
+  /* `bron`: de prijs in de vergelijking is de som van de verkoopprijzen van precies deze vluchten. */
+  return { id: vb.id, prijs: V.prijs(vb), bron: 'vluchtverkoop:' + vb.id, duur: d, los: o.filter(x => !x.beschermd).length,
+    comfort: 2 * o.length + som(lastVan) + (d === Infinity ? 8 : d / (3 * UUR)), risico: o.length + som(risicoVan) };
 }
+/* Een vlucht zonder bekende landing kan best de goedkoopste zijn; alleen de
+   snelste kan hij niet heten. */
 function keuzes(rij) {
-  const m = rij.map(maten), snelst = Math.min(...m.map(x => x.duur)), mee = m.filter(x => snelst === Infinity || x.duur <= 3 * snelst);
-  const beste = (veld, ook) => (mee.slice().sort((a, b) => (a[veld] === b[veld] ? 0 : a[veld] - b[veld]) || a[ook] - b[ook] || a.comfort - b.comfort)[0] || {}).id || null;
-  return { goedkoopst: beste('prijs', 'duur'), snelst: snelst === Infinity ? null : beste('duur', 'prijs'), comfortabelst: beste('comfort', 'prijs'), betrouwbaarst: beste('risico', 'prijs') };
+  const m = rij.map(maten), snelst = Math.min(...m.map(x => x.duur)), mee = m.filter(x => x.duur === Infinity || x.duur <= 3 * snelst);
+  const beste = (...velden) => (mee.slice().sort((a, b) => { for (const v of velden) if (a[v] !== b[v]) return a[v] - b[v]; return 0; })[0] || {}).id || null;
+  return { goedkoopst: beste('prijs', 'duur', 'comfort'), snelst: snelst === Infinity ? null : beste('duur', 'prijs', 'comfort'),
+    comfortabelst: beste('comfort', 'prijs'), betrouwbaarst: beste('risico', 'los', 'prijs', 'comfort') };
 }
 /* De lijst is begrensd; wat we aanraden valt er nooit buiten. */
 function lijst(rij, papierVan) {
   const k = rij.length ? keuzes(rij) : {}, vast = new Set(Object.values(k));
   const kort = rij.filter(vb => vast.has(vb.id)).concat(rij.filter(vb => !vast.has(vb.id)).sort((a, b) => a.stukken.length - b.stukken.length || a.stukken[0].op - b.stukken[0].op)).slice(0, MAX_LIJST);
-  return { keuzes: k, routes: kort.sort((a, b) => a.stukken[0].op - b.stukken[0].op).map(vb => Object.assign(beeld(vb, papierVan), { prijs: V.prijs(vb) })) };
+  return { keuzes: k, meer: rij.length - kort.length, routes: kort.sort((a, b) => a.stukken[0].op - b.stukken[0].op).map(vb => Object.assign(beeld(vb, papierVan), { prijs: V.prijs(vb) })) };
 }
-module.exports = { beeld, tijden, wissels, keuzes, lijst, nummer, overstappen };
+module.exports = { beeld, tijden, wissels, keuzes, maten, lijst, nummer, overstappen };

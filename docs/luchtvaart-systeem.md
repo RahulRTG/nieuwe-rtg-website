@@ -174,6 +174,9 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 | Wisselkoersen | De vervoerder vult de prijs in euro zelf in; RTG rekent niets om |
 | Een externe vluchtbron en tickets van elders | De reisinformatie gaat nu alleen over de eigen oefenluchthaven |
 | Een eigen, afgesloten omgeving per airline | Nu is er één luchthaven, geen airline als klant |
+| De rest annuleren als de reis al begonnen is | Wie onderweg strandt, kan omboeken. Geld terug voor de vluchten die nog komen regelt hij nu zelf met de vervoerder |
+| Papieren voor een overstap | De indicatie geldt voor een verblijf. Of een land een apart transitvisum vraagt, weet RTG niet |
+| De hele reis met terugreis | Vervoer van deur tot deur kan nu alleen bij een enkele reis vanaf RTG Airport |
 | Voorwaarden per tarief | RTG kent per vlucht één percentage voor geld terug; vult de verkoper niets in, dan staat er "nog niet bekend" |
 | Aansluiting op NDC en ONE Order | Zonder dit kan een airline niet samenwerken met andere |
 | Andere paspoorten dan het Nederlandse | De Reiswijzer geeft nu alleen daarvoor een indicatie |
@@ -220,11 +223,11 @@ De code: `server/kern/mobiliteit/heelreis*.js`, `server/kern/luchthaven/` (`verb
 | Beschermd of zelfstandig | Beschermd is dezelfde airline, of airlines met een overstapafspraak. Dan is omboeken gratis. Zelfstandig betekent dat de reiziger een gemiste vlucht zelf betaalt, en dat staat er vóór het boeken |
 | Bagage | Gaat meestal door bij een beschermde overstap; anders ophalen en opnieuw inleveren |
 | Papieren per tussenland | De indicatie van de Reiswijzer, alleen voor een Nederlands paspoort |
-| Andere luchthaven | Staat bij de overstap. Wie de hele reis boekt, kan de rit ertussen meeboeken als er aanbod is. Bij los boeken en op de terugweg regelt de reiziger dit zelf |
+| Andere luchthaven | Staat bij de overstap. Wie een enkele reis vanaf RTG Airport als hele reis boekt, kan de rit ertussen meeboeken als er aanbod is. Met een terugreis erbij, bij los boeken en op de terugweg regelt de reiziger dit zelf |
 | Een nacht wachten | Een knop laat zien welke hotels en restaurants daar vrij zijn |
 | Gemiste aansluiting | RTG geeft bericht en zoekt verder vanaf waar de reiziger dan is. Hij kiest zelf en geeft akkoord |
 | Verzekering | De reiziger kan de nieuwe route aan zijn verzekeraar voorleggen; een mens daar beslist |
-| Een deel annuleren | Per vlucht staat wat terugkomt, wat niet, en wat nog niet bekend is |
+| Een deel annuleren | Per vlucht staat wat terugkomt, wat niet, en wat nog niet bekend is. Een goedkope voorwaarde reist mee als de reiziger omboekt |
 | Trein, bus en boot | Kunnen een stuk van de reis zijn. Taxi's horen bij de rit van deur tot deur |
 | Tijd en geld | Tijden staan in de tijd ter plaatse. Kent RTG de tijdzone niet, dan is het Nederlandse tijd en staat dat erbij. Een eigen munt staat naast de prijs in euro |
 

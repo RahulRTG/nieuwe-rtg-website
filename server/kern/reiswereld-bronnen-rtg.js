@@ -51,7 +51,7 @@ function vluchten({ kern, regel, bron }, key, uit, stil) {
     bron('vluchten', () => {
       const d = kern.lucht.mijn(key) || {};
       const luchthaven = kern.lucht.plek ? kern.lucht.plek() : null;
-      const b = (d.boekingen || []).filter(x => x.status !== 'geannuleerd').map(x => regel('vlucht', {
+      const b = (d.boekingen || []).filter(x => x.status !== 'geannuleerd' && (x.vlucht || {}).soort === 'vertrek').map(x => regel('vlucht', {
         titel: (x.vlucht || {}).nummer, bestemming: (x.vlucht || {}).bestemming,
         van: (x.vlucht || {}).datum, tijd: (x.vlucht || {}).tijd, plek: luchthaven,
         status: x.status, kenmerk: x.id, herkomst: 'rtg',

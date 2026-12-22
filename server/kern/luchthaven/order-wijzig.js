@@ -11,10 +11,11 @@ const { bereken } = require('./order-rekenen');
 const { dagen } = require('./gevolgen');
 
 module.exports = (ctx) => {
-  const { metOrders, vindOrder, boeking, agenda, beeld, raaktHeen, vandaag, nu, vervoerVan, vluchtTijden } = ctx;
+  const { boardingPass, metOrders, vindOrder, boeking, agenda, beeld, raaktHeen, vandaag, nu, vervoerVan, vluchtTijden } = ctx;
 
   async function orderWijzig(sess, id, wens) {
     const w = wens || {}, idem = String(w.idem || '').slice(0, 80);
+    if (typeof w.soort !== 'string') return { status: 400, error: 'Kies wat u wilt wijzigen.' };
     if (!idem) return { status: 400, error: 'De herhaalsleutel ontbreekt; laad het scherm opnieuw.' };
     const afdruk = [w.soort, w.vluchtId || '', w.nr || ''].join('|') + (w.richting === 'terug' ? '|terug' : ''), heen = raaktHeen(w);
     let weg = [], schuif = 0;
@@ -25,18 +26,18 @@ module.exports = (ctx) => {
       if (eerder) schuif = eerder.dagen || 0;
       if (eerder) return eerder.afdruk === afdruk ? { ok: true, herhaald: true, order: beeld(l, o) }
         : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere wijziging.' };
-      const r = bereken(l, o, w, vandaag());
+      const r = bereken(l, o, w);
       if (r.error) return r;
       const p = r.plan;
-      if (Number(w.versie) !== o.versie || Number(w.verschil) !== p.verschil)
+      if (w.versie !== o.versie || w.verschil !== p.verschil)
         return { status: 409, error: 'De order of de prijs is intussen veranderd. Er is niets gewijzigd; bekijk het voorstel opnieuw.' };
       /* Het lid keurde ook de kosten van zijn ritten goed; zijn die anders, dan
          gaat er niets door. Lezen mag hier: het wijzigt niets buiten de order. */
-      if (heen && Number(w.bijkomend || 0) !== ritKosten(sess.key, o.id, p.naar))
+      if (heen && (w.bijkomend || 0) !== ritKosten(sess.key, o.id, p.naar))
         return { status: 409, error: 'De kosten van uw vervoer zijn intussen veranderd. Er is niets gewijzigd; bekijk het voorstel opnieuw.' };
       const van = B.tijden(V.verbinding(l, o[p.richting] || o.heen)), ri = p.richting;
       weg = []; schuif = p.soort === 'verplaats' && heen ? dagen(van, B.tijden(p.naar)) : 0;
-      const los = (ids, door) => ids.forEach(bid => { const b = l.boekingen.find(x => x.id === bid); weg.push(bid); if (b) { b.status = 'geannuleerd'; if (door) b.vervangenDoor = door; } });
+      const los = (ids, door) => ids.forEach(bid => { const b = l.boekingen.find(x => x.id === bid); weg.push(bid); if (b) { if (b.toegang) boardingPass.toegang.bearer.intrekken(b.toegang, 'order', 'order gewijzigd'); b.status = 'geannuleerd'; if (door) b.vervangenDoor = door; } });
       R.levend(o).filter(x => p.nrs.includes(x.nr)).forEach((regel, i) => {
         if (!p.naar) { los(p.soort === 'terug-weg' ? regel.terug.boekingen : R.boekingen({ reizigers: [regel] })); if (p.soort === 'terug-weg') regel.terug = null; else regel.weg = true; return; }
         /* Een verse boeking: pas, stoel en koffers van de oude vlucht horen niet
@@ -44,7 +45,7 @@ module.exports = (ctx) => {
         const oud = regel[ri] ? regel[ri].boekingen : [], op = id => oud.find(bid => (l.boekingen.find(b => b.id === bid) || {}).vluchtId === id);
         const nieuw = p.naar.vluchten.map(v => op(v.id) || boeking(l, o, regel.nr, v.id));
         los(oud.filter(bid => !nieuw.includes(bid)), nieuw.find(bid => !oud.includes(bid)));
-        regel[ri] = { boekingen: nieuw, prijzen: p.prijzen[i] };
+        regel[ri] = Object.assign({}, p.delen[i], { boekingen: nieuw });
       });
       if (p.naar) o[ri] = p.naar.id;
       if (p.soort === 'terug-weg') o.terug = null;
@@ -56,7 +57,7 @@ module.exports = (ctx) => {
           : p.soort === 'annuleer' ? 'Order geannuleerd' : 'Reiziger ' + p.nrs[0] + ' afgemeld' });
       return { ok: true, order: beeld(l, o) };
     });
-    if (uit.ok && !uit.herhaald) await agenda(sess.key, weg, uit.order);
+    if (uit.ok && !uit.herhaald) try { await agenda(sess.key, weg, uit.order); } catch (e) { /* de wijziging staat al vast */ }
     /* Pas nu de ritten, en ook bij een herhaling: wat al goed staat, blijft staan.
        Lukt het niet, dan is de vlucht wel gewijzigd en staat dat er eerlijk bij. */
     if (uit.ok && heen) uit.vervoer = await volg(sess, uit.order);

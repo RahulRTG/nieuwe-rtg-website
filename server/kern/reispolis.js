@@ -52,11 +52,11 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
   function vraagBeeld(v, o) {
     const stand = standVan(v, o), a = v.antwoord;
     const opties = v.opties.map(x => Object.assign({}, x, a ? verdeel(x, a) : {}, stand === 'gekozen' && gekozen(o, x.id) ? { gekozen: true } : {}));
-    return { id: v.id, reisnummer: reisnummerVan(v.orderId), orderId: v.orderId, verzekeraar: naam(v.code), stand, at: v.at, geschrapt: v.geschrapt, waarde: v.waarde, opties,
+    return { id: v.id, reisnummer: reisnummerVan(v.orderId), orderId: v.orderId, verzekeraar: naam(v.code), stand, at: v.at, geschrapt: v.geschrapt, reden: v.reden || (v.geschrapt ? 'geschrapt' : 'eigen-wens'), waarde: v.waarde, opties,
       antwoord: a ? { dekt: a.dekt, max: a.max, rechtstreeks: a.rechtstreeks, toelichting: a.toelichting, at: a.at } : null };
   }
   async function mijn(key) {
-    const d = lees(key), orders = d.vragen.length ? (await kern.lucht.mijnOrders(key)).orders : [];
+    const d = lees(key), orders = d.vragen.length ? (await kern.lucht.mijnOrders(key, true)).orders : [];
     return { ok: true, polissen: d.polissen.map(p => ({ id: p.id, verzekeraar: naam(p.code), van: p.van, tot: p.tot, status: p.status })),
       vragen: d.vragen.map(v => vraagBeeld(v, orders.find(o => o.id === v.orderId))) };
   }
@@ -65,8 +65,9 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
   /* Voor het gevolgenoverzicht (kern/luchthaven/gevolgen.js): wat zegt de
      verzekeraar over precies deze vlucht? */
   function voorReis(key, orderId, versie, vluchtId, datum) {
-    const p = polisOp(key, datum); if (!p) return null;
-    const v = lees(key).vragen.find(x => x.orderId === orderId && x.code === p.code && x.versie === versie && ['open', 'antwoord'].includes(x.stand));
+    const d = lees(key), lopend = d.vragen.find(x => x.orderId === orderId && x.versie === versie && ['open', 'antwoord'].includes(x.stand));
+    const p = (lopend && d.polissen.find(x => x.code === lopend.code && x.status === 'gekoppeld')) || polisOp(key, datum); if (!p) return null;
+    const v = d.vragen.find(x => x.orderId === orderId && x.code === p.code && x.versie === versie && ['open', 'antwoord'].includes(x.stand));
     const o = v && v.opties.find(x => x.id === vluchtId);
     return { verzekeraar: naam(p.code), stand: !v ? 'niet-gevraagd' : v.stand, uitkomst: v && v.antwoord && o ? Object.assign({ totaal: o.totaal, rechtstreeks: v.antwoord.rechtstreeks }, verdeel(o, v.antwoord)) : null };
   }
@@ -93,10 +94,12 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
       if (r.error) continue;
       const g = r.voorstel.gevolgen, kosten = { vlucht: plus(r.voorstel.verschil), rit: plus(g.bijkomend),
         verblijf: g.regels.filter(x => x.soort === 'verblijf' && x.vervang).reduce((n, x) => n + plus(x.vervang.totaal - x.vervang.was), 0) };
-      opties.push({ id: a.id, richting, datum: a.datum, tijd: a.tijd, kosten, totaal: kosten.vlucht + kosten.rit + kosten.verblijf, zelfRegelen: g.regels.filter(x => x.uitkomst === 'zelf').length });
+      const n = a.nieuw || a;   // het eerste stuk dat anders wordt
+      opties.push({ id: a.id, richting, nummer: n.nummer, datum: n.datum, tijd: n.tijd, aankomst: a.aankomst ? a.aankomst.datum + ' ' + a.aankomst.tijd : null, kosten, totaal: kosten.vlucht + kosten.rit + kosten.verblijf, bron: 'reis:' + reisnummerVan(o.id), zelfRegelen: g.regels.filter(x => x.uitkomst === 'zelf').length });
     }
     const reis = (await kern.reisoverzicht(sess)).reizen.find(r => r.orderId === o.id);
-    return { geschrapt: [o.status, o.terugStatus].includes('vlucht-vervallen'), waarde: reis ? reis.bedrag : o.totaal, opties };
+    const stand = [o.status, o.terugStatus], reden = stand.includes('vlucht-vervallen') ? 'geschrapt' : stand.includes('overstap-gemist') ? 'overstap-gemist' : 'eigen-wens';
+    return { geschrapt: reden === 'geschrapt', reden, waarde: reis ? reis.bedrag : o.totaal, opties };
   }
   async function vraag(sess, b) {
     const o = await orderVan(sess.key, String(b.orderId || ''));
@@ -107,9 +110,12 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
     if (loopt()) return { ok: true, herhaald: true, vraag: vraagBeeld(loopt(), o) };
     const lijst = await lijstVoor(sess, o);
     if (!lijst.opties.length) return { status: 409, error: 'Er is nu geen andere vlucht om voor te leggen. Bel uw verzekeraar.' };
-    const deelt = 'Uw codenaam, het reisnummer, de reisdata, de bedragen hieronder en of de vlucht is geschrapt. Geen namen van hotels of zaken.';
-    if (b.akkoord !== true) return Object.assign({ ok: true, verzekeraar: naam(p.code), deelt, versie: o.versie }, lijst);
+    const controle = require('node:crypto').createHash('sha256').update(JSON.stringify(lijst)).digest('hex').slice(0, 24);
+    const deelt = 'Uw codenaam, het reisnummer, de reisdata, de bedragen hieronder en waarom u een andere vlucht zoekt. Geen namen van hotels of zaken.';
+    if (b.akkoord !== true) return Object.assign({ ok: true, verzekeraar: naam(p.code), deelt, versie: o.versie, controle }, lijst);
     if (Number(b.versie) !== o.versie) return { status: 409, error: 'Uw reis is intussen veranderd. Bekijk opnieuw wat we sturen.' };
+    /* Wat er weggaat is precies wat het lid zag. */
+    if (b.controle !== controle) return { status: 409, error: 'De bedragen zijn intussen veranderd. Bekijk opnieuw wat we sturen.' };
     if (loopt()) return { ok: true, herhaald: true, vraag: vraagBeeld(loopt(), o) };   // een tweede tik tijdens het rekenen
     const v = Object.assign({ id: id('pv'), code: p.code, codenaam: p.codenaam, orderId: o.id, versie: o.versie, van: o.vlucht.datum, stand: 'open', antwoord: null, at: nu() }, lijst);
     const d = schrijf(sess.key); d.vragen.unshift(v); d.vragen.length = Math.min(d.vragen.length, MAX_VRAGEN); save();

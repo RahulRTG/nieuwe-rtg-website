@@ -21,9 +21,11 @@ w.RTGReisOverzicht = function (c) {
 
   /* ---- de reisverzekering ---- */
   const KOSTEN = { vlucht: 'vlucht', rit: 'vervoer', verblijf: 'verblijf' };
-  const optie = (o, laagst) => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + (o.gekozen ? 'Gekozen · ' : '') + datum(o.datum) + ' ' + esc(o.tijd) + '</span>' + tekst('Extra kosten ' + euro(o.totaal) + ' (' + Object.keys(KOSTEN).filter(k => o.kosten[k]).map(k => KOSTEN[k] + ' ' + euro(o.kosten[k])).join(', ').replace(/^$/, 'geen') + ')') +
+  const optie = (o, laagst) => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + (o.gekozen ? 'Gekozen · ' : '') + (o.richting === 'terug' ? 'Terug · ' : 'Heen · ') + esc(o.nummer || '') + ' ' + datum(o.datum) + ' ' + esc(o.tijd) + '</span>' + tekst('Extra kosten ' + euro(o.totaal) + ' (' + Object.keys(KOSTEN).filter(k => o.kosten[k]).map(k => KOSTEN[k] + ' ' + euro(o.kosten[k])).join(', ').replace(/^$/, 'geen') + ')') +
     (o.vergoed === undefined ? '' : tekst('Vergoed ' + euro(o.vergoed) + ' · u betaalt zelf ' + euro(o.zelf) + (laagst ? ' · laagste voor u' : ''))) + (o.zelfRegelen ? tekst(o.zelfRegelen + ' onderdeel moet u zelf regelen') : '') + '</span><span></span></li>';
-  const lijst = os => { const min = Math.min(...os.map(o => o.zelf)), een = os.length > 1 && os.filter(o => o.zelf === min).length === 1; return '<ul class="ds-lijst">' + os.map(o => optie(o, een && o.zelf === min)).join('') + '</ul>'; };
+  const REDEN = { geschrapt: 'uw vlucht is geschrapt', 'overstap-gemist': 'u mist een overstap', 'eigen-wens': 'u wilt zelf een andere vlucht' };
+  /* Het laagste bedrag geldt per richting: heen en terug zijn geen alternatieven van elkaar. */
+  const lijst = os => '<ul class="ds-lijst">' + os.map(o => { const zelfde = os.filter(x => x.richting === o.richting), min = Math.min(...zelfde.map(x => x.zelf)); return optie(o, zelfde.length > 1 && o.zelf === min && zelfde.filter(x => x.zelf === min).length === 1); }).join('') + '</ul>';
   const STAND = { open: 'Uw vraag ligt bij de verzekeraar', antwoord: 'Antwoord van uw verzekeraar', gekozen: 'U koos een voorgelegde vlucht', vervallen: 'Uw reis is veranderd; dit antwoord geldt niet meer' };
   const vraag = v => '<p class="ds-kaart__titel">' + STAND[v.stand] + '</p>' + (v.antwoord ? '<p>' + esc(v.antwoord.toelichting) + '</p><p class="ds-meta">Vergoedt hoogstens ' + euro(v.antwoord.max) + (v.antwoord.rechtstreeks ? '. Hij wil de zaken rechtstreeks betalen; in deze oefenversie gaat er nog geen geld over.' : '.') + '</p>' : '') + (v.stand === 'vervallen' ? '' : lijst(v.opties));
   const polis = p => kaart('<p class="ds-label">Reisverzekering</p><h3 class="ds-kaart__titel">' + esc(p.verzekeraar) + '</h3><p class="ds-meta">' + datum(p.van) + ' tot ' + datum(p.tot) + '</p>' + (p.status === 'uitgenodigd'
@@ -32,9 +34,9 @@ w.RTGReisOverzicht = function (c) {
   async function legVoor(uit, orderId) {
     let r; try { r = await api('/api/member/reispolis/vraag', { orderId }); } catch (e) { meld(e.message); return; }
     if (r.vraag) { herlaad(); return; }
-    uit.innerHTML = '<p class="ds-kaart__titel">Dit sturen we naar ' + esc(r.verzekeraar) + '</p><p class="ds-meta">' + esc(r.deelt) + '</p><p class="ds-meta">Waarde van uw hele reis: ' + euro(r.waarde) + (r.geschrapt ? ' · uw vlucht is geschrapt' : '') + '</p>' + lijst(r.opties.map(o => Object.assign({}, o, { zelf: 0 }))) + knop('Akkoord, vraag het', 'data-pol-stuur', 'primair');
+    uit.innerHTML = '<p class="ds-kaart__titel">Dit sturen we naar ' + esc(r.verzekeraar) + '</p><p class="ds-meta">' + esc(r.deelt) + '</p><p class="ds-meta">Waarde van uw hele reis: ' + euro(r.waarde) + ' · reden: ' + REDEN[r.reden] + '</p>' + lijst(r.opties.map(o => Object.assign({}, o, { zelf: 0 }))) + knop('Akkoord, vraag het', 'data-pol-stuur', 'primair');
     uit.querySelector('[data-pol-stuur]').addEventListener('click', async e => { e.target.disabled = true;
-      try { await api('/api/member/reispolis/vraag', { orderId, akkoord: true, versie: r.versie }); meld('Uw vraag is verstuurd.'); herlaad(); } catch (x) { meld(x.message); e.target.disabled = false; } });
+      try { await api('/api/member/reispolis/vraag', { orderId, akkoord: true, versie: r.versie, controle: r.controle }); meld('Uw vraag is verstuurd.'); herlaad(); } catch (x) { meld(x.message); e.target.disabled = false; } });
   }
 
   async function toon(vak) {

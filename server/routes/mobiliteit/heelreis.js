@@ -9,10 +9,10 @@
 module.exports = (kern, { stuur }) => {
   const { app, auth, gegevensStop } = kern;
   const reis = kern.mobiliteitReis;
+  // de weigering staat bij de toets, zoals in routes/mobiliteit.js: zo leest de gastmeter haar tekst
   const geenGast = (req, res) => {
-    if (req.session.tier !== 'guest') return false;
-    res.status(403).json({ error: 'Een hele reis boeken is voor leden.' });
-    return true;
+    if (req.session.tier === 'guest') { res.status(403).json({ error: 'Een hele reis boeken is voor leden.' }); return true; }
+    return false;
   };
   const veilig = async (res, werk) => {
     try { stuur(res, await werk()); }

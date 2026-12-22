@@ -7,7 +7,7 @@ w.RTGOrderKaart = function (c) {
   const { esc, api, meld, datum, euro, knop, kaart, kies, herlaad, verbinding, GEVOLG } = c;
   const STAND = { actief: 'actief', geannuleerd: 'geannuleerd', 'vlucht-vervallen': 'uw vlucht gaat niet door', 'overstap-gemist': 'uw overstap wordt te kort' };
   const mis = s => s === 'vlucht-vervallen' || s === 'overstap-gemist';
-  const optie = a => '<option value="' + esc(a.id) + '">' + datum(a.datum) + ' · ' + esc(a.tijd) + ' · ' + esc(a.nummer) + (a.overstappen ? ' · ' + verbinding.overstappen(a.overstappen) : '') + '</option>';
+  const optie = a => '<option value="' + esc(a.id) + '">' + (a.nieuw.eerste ? '' : 'Vanaf ' + esc(a.nieuw.van) + ': ') + datum(a.nieuw.datum) + ' · ' + esc(a.nieuw.tijd) + ' · ' + esc(a.nummer) + (a.overstappen ? ' · ' + verbinding.overstappen(a.overstappen) : '') + '</option>';
 
   /* Een andere vlucht kiezen, voor een richting. */
   function anders(o, richting) {
@@ -33,10 +33,12 @@ w.RTGOrderKaart = function (c) {
     return '<div data-order="' + esc(o.id) + '">' + kaart(h) + '</div>';
   }
   function voorstelKaart(p) {
-    const naar = p.naar && esc(p.naar.nummer) + ' op ' + datum(p.naar.datum) + ' om ' + esc(p.naar.tijd);
+    const naar = p.naar && esc(p.naar.nummer) + (p.naar.nieuw.eerste ? '' : ', vanaf ' + esc(p.naar.nieuw.van)) + ' op ' + datum(p.naar.nieuw.datum) + ' om ' + esc(p.naar.nieuw.tijd);
+    const per = p.terug && p.terug.per.length > 1 ? '<ul class="ds-lijst" data-terug-per>' + p.terug.per.map(x => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + esc(x.nummer) + '</span><span class="ds-lijst__tekst">' +
+      ['terug ' + euro(x.zeker), x.kwijt ? 'niet terug ' + euro(x.kwijt) : '', x.onbekend ? 'nog niet bekend ' + euro(x.onbekend) : ''].filter(Boolean).join(' · ') + '</span></span><span></span></li>').join('') + '</ul>' : '';
     const titel = { verplaats: 'Naar ' + naar, 'terug-erbij': 'Terug met ' + naar, 'terug-weg': 'De terugreis annuleren', annuleer: 'De hele order annuleren', 'reiziger-weg': 'Reiziger ' + p.reizigers[0] + ' afmelden' }[p.soort];
     return kaart('<p class="ds-label">Voorstel · er is nog niets gewijzigd</p><h3 class="ds-kaart__titel">' + titel + '</h3><p class="ds-meta">Was ' + euro(p.oudTotaal) + ', wordt ' + euro(p.nieuwTotaal) + '</p>' +
-      (p.toelichting ? '<p class="ds-meta">' + esc(p.toelichting) + '</p>' : '') + (p.naar && p.naar.overstappen ? verbinding.lijst(p.naar) : '') + GEVOLG.html(p.gevolgen) +
+      (p.toelichting ? '<p class="ds-meta">' + esc(p.toelichting) + '</p>' : '') + per + (p.naar && p.naar.overstappen ? verbinding.lijst(p.naar) : '') + GEVOLG.html(p.gevolgen) +
       '<p class="ds-meta">' + esc(p.betaling) + '</p>' + knop('Akkoord, wijzig', 'data-or-ja', 'primair') + knop('Laat zoals het is', 'data-or-nee'));
   }
   function koppel(vak, o) {

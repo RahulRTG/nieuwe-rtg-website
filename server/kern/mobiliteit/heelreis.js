@@ -23,21 +23,24 @@ module.exports = (ctx) => {
   const zet = (rid, werk) => inzet(lijst => { const r = lijst.find(x => x.id === rid); if (r) werk(r); return r ? structuredClone(r) : null; });
   const zetDeel = (rid, did, velden) => zet(rid, r => Object.assign(r.onderdelen.find(d => d.id === did), velden));
 
-  /* Van een gekozen plan naar losse onderdelen, in de volgorde van vastleggen. */
+  /* Van een gekozen plan naar losse onderdelen, in de volgorde van vastleggen.
+     Elk bedrag draagt zijn `bron`: de verkoop van de vlucht of de grondoptie uit
+     ./reisplan. Die komt uit het verse plan van de server en nooit uit het
+     verzoek, en zegt waar de prijs vandaan komt, niet wie eraan verdient. */
   function onderdelenVan(plan, delen) {
-    const uit = [{ id: 'vlucht', soort: 'vlucht', stand: 'open', perStuk: plan.vlucht.prijs, titel: plan.vlucht.nummer + ' naar ' + plan.vlucht.bestemming }];
+    const uit = [{ id: 'vlucht', soort: 'vlucht', stand: 'open', perStuk: plan.vlucht.prijs, bron: 'vluchtverkoop:' + plan.vlucht.id, titel: plan.vlucht.nummer + ' naar ' + plan.vlucht.bestemming }];
     const punten = {}, kaartjes = [], zelf = [];
-    for (const e of delen.flatMap(o => o.etappes)) {
-      const basis = { kant: e.kant, anker: e.anker || null, van: e.van, naar: e.naar, vertrekAt: e.vertrekAt, minuten: e.minuten };
+    for (const o of delen) for (const e of o.etappes) {
+      const basis = { kant: e.kant, anker: e.anker || null, wissel: e.wissel || null, landing: e.landing || null, van: e.van, naar: e.naar, vertrekAt: e.vertrekAt, minuten: e.minuten };
       if (e.wijze === 'taxi') for (let i = 1; i <= e.aantal; i++) {
-        const d = Object.assign({ id: e.id + '-t' + i, soort: 'taxi', stand: 'open', titel: 'Taxi', prijs: e.perStuk,
+        const d = Object.assign({ id: e.id + '-t' + i, soort: 'taxi', stand: 'open', titel: 'Taxi', prijs: e.perStuk, bron: 'reisplan:' + o.id,
           reizigers: Math.min(4, plan.aantal - (i - 1) * 4) }, basis);
         punten[d.id] = e.punten; uit.push(d);
       } else if (e.wijze === 'ov' && e.vooraf) for (let i = 1; i <= e.aantal; i++)
         kaartjes.push(Object.assign({ id: e.id + '-k' + i, soort: 'kaartje', stand: 'open', titel: e.lijn, vervoerder: e.vervoerder,
-          lijnId: e.lijnId, halteVan: e.punten.van.id, halteNaar: e.punten.naar.id, prijs: e.perStuk }, basis));
+          lijnId: e.lijnId, halteVan: e.punten.van.id, halteNaar: e.punten.naar.id, prijs: e.perStuk, bron: 'reisplan:' + o.id }, basis));
       else zelf.push(Object.assign({ id: e.id, soort: 'zelf', stand: 'zelf', titel: e.wijze === 'ov' ? e.lijn : 'Lopen',
-        prijs: e.wijze === 'ov' ? e.perStuk * e.aantal : 0, doe: e.wijze === 'ov' ? 'Check zelf in; u betaalt onderweg.' : '' }, basis));
+        prijs: e.wijze === 'ov' ? e.perStuk * e.aantal : 0, bron: 'reisplan:' + o.id, doe: e.wijze === 'ov' ? 'Check zelf in; u betaalt onderweg.' : '' }, basis));
     }
     return { onderdelen: uit.concat(kaartjes, zelf), punten };
   }
@@ -83,7 +86,7 @@ module.exports = (ctx) => {
     const { onderdelen, punten } = onderdelenVan(plan, keuze.delen);
     const v = plan.vlucht;
     const nieuw = { id: id('hr'), key: session.key, codenaam: codenaamVan(session.key), idem, afdruk, status: 'bezig', sinds: klok(), gemaakt: nu(),
-      vluchtId: v.id, aantal: plan.aantal, totaal: keuze.totaal, vertrekAt: v.vertrekAt, aankomstAt: v.aankomstAt || null, onderdelen };
+      vluchtId: v.id, aantal: plan.aantal, totaal: keuze.totaal, bron: 'heelplan:' + v.id, vertrekAt: v.vertrekAt, aankomstAt: v.aankomstAt || null, onderdelen };
     const geclaimd = await inzet(lijst => { const r = eerder(lijst); if (r) return structuredClone(r); lijst.unshift(nieuw); return null; });
     if (geclaimd) return antwoord(geclaimd);
 

@@ -1,8 +1,7 @@
 (function (w) {
 'use strict';
 /* Mijn reizen en Persoonlijk vliegen, op het RTG Design System: Detail (de
-   instapkaart, met groot beeld) en Taak (een charter aanvragen). De
-   instapcode is tabgebonden: de server geeft haar een keer uit, dit tabblad
+   instapkaart) en Taak (een charter aanvragen). De instapcode is tabgebonden: de server geeft haar een keer uit, dit tabblad
    bewaart haar in sessionStorage, en Mijn reizen geeft haar nooit terug. */
 w.RTGVluchtMomenten = function (c) {
   const { $, esc, api, meld, datum, leeg, herlaad, na } = c;
@@ -38,12 +37,11 @@ w.RTGVluchtMomenten = function (c) {
   async function laadMijn() {
     let d; try { d = await api('/api/member/vluchten/mijn'); } catch (e) { $('#inhoud').innerHTML = leeg(esc(e.message)); return; }
     MIJN = d;
-    d.boekingen = d.boekingen.filter(b => b.vlucht.soort === 'vertrek' || b.koffers.length);
-    const pas = d.boekingen.some(b => b.status === 'ingecheckt');
+    const hier = d.boekingen.filter(b => b.vlucht.soort === 'vertrek' || b.koffers.length), pas = hier.some(b => b.status === 'ingecheckt');
     document.body.dataset.dsSchermtype = pas ? 'detail' : 'collectie';
     $('#inhoud').innerHTML = '<div class="ds-schermkop"><div><p class="ds-label">Mijn reizen</p><h2 class="ds-kaart__titel">Klaar om in te stappen.</h2></div><span class="ds-meta">' + d.boekingen.length + (d.boekingen.length === 1 ? ' vlucht' : ' vluchten') + '</span></div>' +
-      (d.boekingen.length ? '<div class="ds-collectie__raster">' + d.boekingen.map(b => b.status === 'ingecheckt' ? instapkaart(b) : boeking(b)).join('') + '</div>'
-        : '<div class="ds-status ds-status--binnen"><h2 class="ds-status__titel">Nog geen reizen.</h2><p class="ds-status__tekst">Kies eerst een vlucht, of vraag persoonlijk vervoer aan.</p><button class="ds-knop ds-knop--primair ds-status__actie" type="button" data-naar="bord">Vluchten</button></div>');
+      (hier.length ? '<div class="ds-collectie__raster">' + hier.map(b => b.status === 'ingecheckt' ? instapkaart(b) : boeking(b)).join('') + '</div>'
+        : d.boekingen.length ? '<p class="ds-meta">U checkt in bij de vervoerder.</p>' : '<div class="ds-status ds-status--binnen"><h2 class="ds-status__titel">Nog geen reizen.</h2><p class="ds-status__tekst">Kies eerst een vlucht, of vraag persoonlijk vervoer aan.</p><button class="ds-knop ds-knop--primair ds-status__actie" type="button" data-naar="bord">Vluchten</button></div>');
     na(d.boekingen);
     document.querySelectorAll('[data-in]').forEach(b => b.addEventListener('click', async () => {
       const kof = document.querySelector('[data-kof="' + b.dataset.in + '"]');

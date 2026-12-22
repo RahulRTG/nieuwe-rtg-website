@@ -1,10 +1,10 @@
 /* Routes "luchthaven": RTG Airport (kern/luchthaven.js).
    - Het luchthavenpersoneel (supplier LUCHT, roster-login): vluchtleiding,
      platform (de draai), toren (klaring), bagagekelder en security.
-   - Leden: het vertrek/aankomstbord, een vlucht boeken, inchecken (boarding
-     pass op codenaam) en de eigen boekingen met kofferstatus.
-   Operationele routes achter supplierAuth + type luchthaven; ledenroutes
-   achter de gewone sessie-auth. */
+   - Leden: het bord, boeken, inchecken (boarding pass op codenaam) en de
+     eigen boekingen met kofferstatus.
+   Personeelsroutes achter supplierAuth + type luchthaven; ledenroutes
+   achter de sessie-auth. */
 module.exports = (kern) => {
   const { app, auth, supplierAuth, liveCodename, lucht, gegevensStop } = kern;
   const rem = require('../rem');
@@ -108,12 +108,13 @@ module.exports = (kern) => {
   app.post('/api/member/vluchten/order/maak', auth, (req, res) => {
     if (!lid(req, res) || gegevensStop(req, res, 'vlucht')) return;
     const b = req.body || {};
-    veilig(res, () => lucht.orderMaak(req.session, liveCodename(req.session), Object.assign({}, b, { idem: b.idem })));
+    veilig(res, () => lucht.orderMaak(req.session, liveCodename(req.session), Object.assign({}, b, { idem: b.idem, bron: undefined })));
   });
   app.post('/api/member/vluchten/order/voorstel', auth, (req, res) => { if (lid(req, res)) veilig(res, () => lucht.orderVoorstel(req.session, String(req.body.id || ''), req.body || {})); });
   app.post('/api/member/vluchten/order/wijzig', auth, (req, res) => {
     const b = req.body || {};
     // een andere vlucht vraagt geldige papieren; afmelden of annuleren kan altijd
+    if (typeof b.soort !== 'string') return res.status(400).json({ error: 'Kies wat u wilt wijzigen.' });
     if (!lid(req, res) || (['verplaats', 'terug-erbij'].includes(b.soort) && gegevensStop(req, res, 'vlucht'))) return;
     // een andere kamer of tafel: de zaak moet het lid kunnen bereiken
     if (Array.isArray(b.vervang) && b.vervang.length && gegevensStop(req, res, 'reservering')) return;

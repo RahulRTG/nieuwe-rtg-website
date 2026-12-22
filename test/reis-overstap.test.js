@@ -81,7 +81,7 @@ test('een overstap: haalbaar, beschermd, koffer, nacht, andere plek en eigen min
 test('tijdzones, een trein als aansluiting, papieren per tussenland en de eigen munt', async () => {
   const w = wereld();
   await w.weg('Z1', 'Tokio', 5, '08:00', 720, { airline: 'Ver', aankomst: plek('Haneda', { minuten: 720, zone: 'Asia/Tokyo' }) });
-  await w.tussen('ZT', 'Tokio', 'Osaka', 6, '09:00', 150, { wijze: 'trein', vertrek: plek('Tokio Station', { plaats: 'Tokio', zone: 'Asia/Tokyo' }), aankomst: plek('Shin-Osaka', { minuten: 150, zone: 'Asia/Tokyo' }), valuta: { code: 'JPY', bedrag: '14720' } });
+  await w.tussen('ZT', 'Tokio', 'Osaka', 6, '09:00', 150, { wijze: 'trein', vertrek: plek('Tokio Station', { plaats: 'Tokio', zone: 'Asia/Tokyo', lat: 40.2 }), aankomst: plek('Shin-Osaka', { minuten: 150, zone: 'Asia/Tokyo' }), valuta: { code: 'JPY', bedrag: '14720' } });
   const r = (await w.zoek({ naar: 'Osaka', datum: dag(5) })).heen.routes[0], [vlucht, trein] = r.delen;
   assert.equal(trein.wijze, 'trein'); assert.equal(trein.vertrek.tijd, '09:00', 'de tijd ter plaatse'); assert.equal(trein.vertrek.nlTijd, false); assert.deepEqual(trein.valuta, { code: 'JPY', bedrag: '14720' });
   assert.equal(vlucht.aankomst.datum, dag(6), 'na middernacht in Tokio');
@@ -117,12 +117,15 @@ test('de terugreis: erbij, verplaatsen, eraf, en nooit voor de aankomst', async 
   assert.equal((await w.maak('x', heen, 20000, { terug: vroeg })).status, 409);
   const o = w.goed(await w.maak('x', heen, 10000)).order; assert.deepEqual(o.terugOpties.map(x => x.id), [terug, t2]);
   assert.equal(w.goed(await w.wijzig('x', o.id, { soort: 'terug-erbij', vluchtId: terug })).order.totaal, 22000);
+  const weg = async () => (await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'annuleer' })).voorstel;
+  const eerst = await weg(); assert.deepEqual([eerst.terug.zeker, eerst.terug.onbekend, eerst.terug.kwijt], [6000, 10000, 6000], 'per stuk de voorwaarde, en onbekend heet onbekend');
+  assert.deepEqual(eerst.terug.per, [{ nummer: 'T1', airline: null, zeker: 0, onbekend: 10000, kwijt: 0 }, { nummer: 'T3', airline: null, zeker: 6000, onbekend: 0, kwijt: 6000 }], 'per vlucht wat terugkomt');
+  assert.match(eerst.toelichting, /niet terug.*nog niet bekend/);
   assert.match((await w.wijzig('x', o.id, { soort: 'verplaats', vluchtId: later })).error, /passen uw heenreis en terugreis/);
   assert.equal(w.goed(await w.wijzig('x', o.id, { soort: 'verplaats', richting: 'terug', vluchtId: t2 })).order.totaal, 25000);
   w.goed(await w.wijzig('x', o.id, { soort: 'verplaats', richting: 'terug', vluchtId: terug }));
-  const p = (await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'annuleer' })).voorstel;
-  assert.deepEqual(p.terug, { zeker: 6000, onbekend: 10000, kwijt: 6000 }, 'per stuk de voorwaarde, en onbekend heet onbekend');
-  assert.match(p.toelichting, /niet terug.*nog niet bekend/);
+  /* via een vlucht zonder bekende voorwaarde: dan weten we het daarna ook niet meer */
+  const p = await weg(); assert.deepEqual([p.terug.zeker, p.terug.onbekend, p.terug.kwijt], [0, 22000, 0], 'de voorwaarde reist mee met het geld');
   const na = w.goed(await w.wijzig('x', o.id, { soort: 'terug-weg' })).order; assert.deepEqual([na.terug, na.totaal, w.bezet(terug), w.bezet(heen)], [null, 10000, 0, 1]);
 });
 

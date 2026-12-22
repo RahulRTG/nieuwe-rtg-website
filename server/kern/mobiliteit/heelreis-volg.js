@@ -10,21 +10,13 @@
    planning: de rit blijft dezelfde rit, met hetzelfde aantal minuten ervoor. */
 'use strict';
 
+const { besluit, wissel } = require('./heelreis-besluit');
 const VERZETBAAR = ['aangevraagd', 'geprijsd', 'aangeboden', 'geaccepteerd'];
 const TOEGEWEZEN = ['geaccepteerd', 'onderweg', 'aangekomen'];
 
 module.exports = (ctx) => {
   const { opdrachtMet, opdrachtAnnuleer, kaartMet, kaartStand, lucht, opslag, heelStap, heelZet, heelZetDeel, klok } = ctx;
   const alle = () => opslag.bak('mobHeleReizen');
-  const anker = (kant, v) => (kant === 'voor' ? v.vertrekAt : v.aankomstAt) || null;
-
-  /* Waar hoort dit onderdeel te staan bij vlucht `v`? null = weten we niet. */
-  const wissel = (d, v) => ((v.wissels || [])[Number(d.kant.split('-')[1])] || {}).landt || null;
-  function nieuweTijd(r, d, v) {
-    if (d.kant.startsWith('over')) { const w = wissel(d, v); return w && d.anker ? new Date(Date.parse(d.vertrekAt) + Date.parse(w) - Date.parse(d.anker)).toISOString() : null; }
-    const oud = anker(d.kant, { vertrekAt: d.bijVertrek || r.vertrekAt, aankomstAt: d.bijAankomst || r.aankomstAt }), nu = anker(d.kant, v);
-    return oud && nu ? new Date(Date.parse(d.vertrekAt) + Date.parse(nu) - Date.parse(oud)).toISOString() : null;
-  }
   /* Dezelfde regel als opdrachtAnnuleer, vooraf: wat kost het loslaten van deze rit? */
   function losKosten(o) {
     const v = o.annulering || { gratisTotMin: 5, kostenDeel: 0 };
@@ -41,18 +33,18 @@ module.exports = (ctx) => {
     let bijkomend = 0;
     for (const d of r ? r.onderdelen : []) {
       if (!['taxi', 'kaartje', 'zelf'].includes(d.soort) || (d.soort === 'zelf' && !d.doe)) continue;
-      const at = v ? nieuweTijd(r, d, v) : null;
-      if (v && at === d.vertrekAt) continue;
+      if (d.stand === 'los') continue;
+      const b = besluit(r, d, v), at = b.at || null;
+      if (b.doe === 'blijft') continue;
       const rij = { soort: d.soort === 'taxi' ? 'rit' : 'vervoerbewijs', titel: d.titel + ' · ' + d.van + ' → ' + d.naar, van: d.vertrekAt, link: '/apps/ov.html' };
       if (d.soort === 'taxi') {
         const o = opdrachtMet(d.ref);
         if (!o || o.status === 'geannuleerd') continue;
         const kosten = losKosten(o);
         if (!VERZETBAAR.includes(o.status)) Object.assign(rij, { uitkomst: 'zelf', uitleg: 'Deze rit is al begonnen. RTG verandert hem niet meer.' });
-        else if (v && !at) Object.assign(rij, { uitkomst: 'zelf', uitleg: 'Van de nieuwe vlucht kennen we de aankomsttijd niet. Plan deze rit zelf opnieuw.' });
-        else { bijkomend += kosten; Object.assign(rij, { uitkomst: 'gaat-mee', naarAt: at, kosten,
-          uitleg: at ? 'RTG vraagt de rit opnieuw aan voor de nieuwe tijd.' : 'RTG annuleert deze rit.' }); }
-      } else if (d.soort === 'kaartje') Object.assign(rij, { uitkomst: 'zelf', uitleg: 'Uw kaartje blijft op de oude tijd staan. Vraag de vervoerder of het mee kan.' });
+        else if (b.doe === 'zelf') Object.assign(rij, { uitkomst: 'zelf', uitleg: b.uitleg });
+        else { bijkomend += kosten; Object.assign(rij, { uitkomst: 'gaat-mee', naarAt: at, kosten, uitleg: b.uitleg }); }
+      } else if (d.soort === 'kaartje') Object.assign(rij, { uitkomst: 'zelf', uitleg: v && b.doe === 'weg' ? 'Dit kaartje heeft u in de nieuwe reis niet nodig. Vraag de vervoerder of u geld terugkrijgt.' : 'Uw kaartje blijft op de oude tijd staan. Vraag de vervoerder of het mee kan.' });
       else Object.assign(rij, { uitkomst: 'zelf', uitleg: 'Hier checkt u zelf in; reis op de nieuwe tijd.' });
       regels.push(rij);
     }
@@ -66,16 +58,16 @@ module.exports = (ctx) => {
     const r = bijOrder(session.key, orderId), mislukt = [];
     let verzet = 0;
     for (const d of r ? r.onderdelen.filter(x => x.soort === 'taxi' && x.stand === 'klaar') : []) {
-      const o = opdrachtMet(d.ref), at = v ? nieuweTijd(r, d, v) : null;
-      if (!o || (v && at === d.vertrekAt)) continue;
-      if (!VERZETBAAR.includes(o.status) || (v && !at)) { if (o.status !== 'geannuleerd') mislukt.push(d.titel); continue; }
+      const o = opdrachtMet(d.ref), b = besluit(r, d, v), at = b.at || null;
+      if (!o || b.doe === 'blijft') continue;
+      if (!VERZETBAAR.includes(o.status) || b.doe === 'zelf') { if (o.status !== 'geannuleerd') mislukt.push(d.titel + ': ' + (b.doe === 'zelf' ? b.uitleg : 'deze rit is al begonnen.')); continue; }
       let nieuw = null;
       if (at) {
         nieuw = heelStap.ritMaak(session, r, d, { van: o.van, naar: o.naar }, at);
         if (nieuw.error) { mislukt.push(d.titel + ': ' + nieuw.error); continue; }
-        await heelZetDeel(r.id, d.id, { ref: nieuw.ref, vertrekAt: at, bijVertrek: v.vertrekAt, bijAankomst: v.aankomstAt || null, anker: d.anker ? wissel(d, v) : null });
+        await heelZetDeel(r.id, d.id, { ref: nieuw.ref, vertrekAt: at, bijVertrek: v.vertrekAt, bijAankomst: v.aankomstAt || null, anker: d.anker ? wissel(d, v).landt : null });
       } else await heelZetDeel(r.id, d.id, { stand: 'los' });
-      const weg = opdrachtAnnuleer(o.ref, 'lid', at ? 'de vlucht is verplaatst' : 'de vlucht is geannuleerd');
+      const weg = opdrachtAnnuleer(o.ref, 'lid', at ? 'de vlucht is verplaatst' : v ? 'de overstap is vervallen' : 'de vlucht is geannuleerd');
       if (weg.error) mislukt.push('De oude rit staat nog open: ' + o.ref); else verzet++;
     }
     if (r && !v) await heelZet(r.id, x => { x.status = 'geannuleerd'; });
@@ -84,7 +76,7 @@ module.exports = (ctx) => {
 
   /* ---- wat het lid ziet ---- */
   function deelBeeld(r, d, v) {
-    const uit = { id: d.id, soort: d.soort, kant: d.kant || null, titel: d.titel, van: d.van || null, naar: d.naar || null, vertrekAt: d.vertrekAt || null, prijs: d.prijs ?? null };
+    const uit = { id: d.id, soort: d.soort, kant: d.kant || null, titel: d.titel, van: d.van || null, naar: d.naar || null, vertrekAt: d.vertrekAt || null, prijs: d.prijs ?? null, bron: d.bron || null };
     if (d.soort === 'taxi') {
       const o = opdrachtMet(d.ref);
       uit.stand = !o ? 'onbekend' : o.status === 'geannuleerd' ? 'geannuleerd' : ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) ? 'wacht op een chauffeur' : 'chauffeur bevestigd';
@@ -98,14 +90,15 @@ module.exports = (ctx) => {
       Object.assign(uit, { wie: (k && k.vervoerderNaam) || d.vervoerder, betaling: 'Betaald uit uw RTG-wallet.', terug: 'De vervoerder beslist of u geld terugkrijgt.' });
     } else if (d.soort === 'zelf') { uit.stand = d.doe || 'zelf'; uit.vast = true; if (d.doe) uit.betaling = 'U betaalt onderweg.'; }
     else { uit.stand = 'staat in RTG'; uit.vast = true; }
-    const at = v && d.kant ? nieuweTijd(r, d, v) : null;
-    uit.past = !at || at === d.vertrekAt;
+    const b = v && d.kant ? besluit(r, d, v) : null;
+    uit.wissel = d.wissel || null;
+    uit.past = !b || b.doe === 'blijft' || !!b.onbekend;
     return uit;
   }
   function heelBeeld(r, orders) {
     const d = r.onderdelen.find(x => x.soort === 'vlucht'), o = orders.find(x => x.id === d.ref);
     const v = o && o.vlucht && o.status === 'actief' ? lucht().vluchtTijden(o.vlucht.id) : null;
-    const delen = r.onderdelen.map(x => deelBeeld(r, x, v)), actief = r.status === 'geboekt';
+    const delen = r.onderdelen.filter(x => !(r.status === 'geboekt' && x.stand === 'los')).map(x => deelBeeld(r, x, v)), actief = r.status === 'geboekt';
     return { id: r.id, status: r.status, orderId: d.ref || null, vlucht: o && o.vlucht ? { nummer: o.vlucht.nummer, bestemming: o.vlucht.bestemming } : null,
       titel: d.titel, aantal: r.aantal, totaal: r.totaal, onderdelen: delen,
       rond: actief && delen.every(x => x.vast), pastNiet: actief && delen.some(x => !x.past),
@@ -113,7 +106,7 @@ module.exports = (ctx) => {
         : delen.some(x => !x.vast) ? 'Nog niet alles is bevestigd. Een rit is pas zeker als een chauffeur hem aanneemt.' : '' };
   }
   async function heelMijn(session) {
-    const orders = (await lucht().mijnOrders(session.key)).orders;
+    const orders = (await lucht().mijnOrders(session.key, true)).orders;
     return { ok: true, reizen: alle().filter(r => r.key === session.key && !['mislukt', 'geannuleerd'].includes(r.status)).slice(0, 10).map(r => heelBeeld(r, orders)) };
   }
   /* De knop "Vervoer bijwerken": de airline verschoof de vlucht, dus loopt het

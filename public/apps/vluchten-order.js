@@ -14,7 +14,7 @@ w.RTGVluchtOrder = function (c) {
 
   const deel = Object.assign({}, c, { euro, knop, kaart, kies });
   deel.verbinding = w.RTGVerbinding(deel);
-  const GEVOLG = w.RTGVluchtGevolgen(deel), KAART = w.RTGOrderKaart(Object.assign({ GEVOLG }, deel)), ZOEK = w.RTGReisZoek(deel), HEEL = w.RTGHeelReis(Object.assign({ gevolgen: GEVOLG }, deel));
+  const GEVOLG = w.RTGVluchtGevolgen(deel), KAART = w.RTGOrderKaart(Object.assign({ GEVOLG }, deel)), ZOEK = w.RTGReisZoek(Object.assign({ heel: () => HEEL }, deel)), HEEL = w.RTGHeelReis(Object.assign({ gevolgen: GEVOLG }, deel));
 
   /* ---- het bord: prijs en de boekknop ---- */
   const regel = v => (v.verkoop ? '<p class="ds-detail__status">' + euro(v.verkoop.prijs) + ' per persoon' + (v.verkoop.plaats ? '' : ' · vol') + '</p>' : '');

@@ -10,13 +10,15 @@
     var getal = function (id, max) { return '<input class="ds-invoer" id="' + id + '" type="number" min="0" max="' + max + '">'; };
     function afspraken(p) {
       return L.veld('Airline of vervoerder', tekst(p + 'Airline')) + L.veld('Overstapafspraak met anderen (naam)', tekst(p + 'Samen')) +
-        L.veld('Kortste overstap in minuten', getal(p + 'Min', 600)) + L.veld('Terug bij annuleren in procent (leeg is onbekend)', getal(p + 'Terug', 100));
+        L.veld('Kortste overstap in minuten', getal(p + 'Min', 600)) + L.veld('Terug bij annuleren in procent (leeg is onbekend)', getal(p + 'Terug', 100)) +
+        L.veld('Eigen munt (mag leeg)', tekst(p + 'Munt', 'GBP')) + L.veld('Prijs in die munt', tekst(p + 'Bedrag', '42.00'));
     }
     function lees(p) {
       var uit = {}, w1 = $('#' + p + 'Airline').value.trim(), w2 = $('#' + p + 'Samen').value.trim();
       if (w1) uit.airline = w1; if (w2) uit.samen = w2;
       if ($('#' + p + 'Min').value !== '') uit.minOverstap = Number($('#' + p + 'Min').value);
       if ($('#' + p + 'Terug').value !== '') uit.terugDeel = Number($('#' + p + 'Terug').value);
+      if ($('#' + p + 'Munt').value.trim()) uit.valuta = { code: $('#' + p + 'Munt').value.trim().toUpperCase(), bedrag: $('#' + p + 'Bedrag').value.trim() };
       return uit;
     }
     function kant(p, kop) {
@@ -27,7 +29,7 @@
         L.veld('Soort', '<select class="ds-invoer" id="elWijze"><option value="vlucht">Vlucht</option><option value="trein">Trein</option><option value="bus">Bus</option><option value="boot">Boot</option></select>') +
         L.veld('Nummer', tekst('elNummer')) + L.veld('Dag', '<input class="ds-invoer" id="elDag" type="date">') + L.veld('Vertrektijd ter plaatse', '<input class="ds-invoer" id="elTijd" type="time">') + L.veld('Reisduur in minuten', getal('elDuur', 1440)) +
         kant('elV', 'Van') + kant('elN', 'Naar') + L.veld('Aantal stoelen', getal('elStoelen', 900)) + L.veld('Prijs per stoel in euro', tekst('elPrijs', '49,00')) +
-        L.veld('Eigen munt (mag leeg)', tekst('elMunt', 'GBP')) + L.veld('Prijs in die munt', tekst('elBedrag', '42.00')) + afspraken('el') + '</div>' +
+        afspraken('el') + '</div>' +
         '<button class="ds-knop ds-knop--primair ds-taak__actie" type="button" id="elMaak">Voeg de aansluiting toe</button>');
     }
     function plek(p) { var x = $('#' + p + 'Punt').value.split(','); return { plaats: $('#' + p + 'Stad').value.trim(), label: $('#' + p + 'Naam').value.trim(), lat: x.length === 2 ? Number(x[0]) : null, lng: x.length === 2 ? Number(x[1]) : null, zone: $('#' + p + 'Zone').value.trim() || undefined }; }
@@ -36,8 +38,7 @@
         var prijs = $('#elPrijs').value.trim().replace(',', '.');
         if (!/^\d+(\.\d{1,2})?$/.test(prijs)) return L.meld('Vul een prijs in, bijvoorbeeld 49,00.');
         L.stap(L.api('/api/lucht/elders/maak', Object.assign(lees('el'), { wijze: $('#elWijze').value, nummer: $('#elNummer').value, datum: $('#elDag').value, tijd: $('#elTijd').value, bestemming: $('#elNStad').value.trim(),
-          vertrek: plek('elV'), aankomst: Object.assign(plek('elN'), { minuten: Number($('#elDuur').value) }), stoelen: Number($('#elStoelen').value), prijs: Math.round(Number(prijs) * 100),
-          valuta: $('#elMunt').value.trim() ? { code: $('#elMunt').value.trim().toUpperCase(), bedrag: $('#elBedrag').value.trim() } : undefined })).then(function () { L.meld('De aansluiting staat in de verkoop.'); klaar(); }));
+          vertrek: plek('elV'), aankomst: Object.assign(plek('elN'), { minuten: Number($('#elDuur').value) }), stoelen: Number($('#elStoelen').value), prijs: Math.round(Number(prijs) * 100) })).then(function () { L.meld('De aansluiting staat in de verkoop.'); klaar(); }));
       });
     }
     return { html: html, koppel: koppel, afspraken: afspraken, lees: lees };

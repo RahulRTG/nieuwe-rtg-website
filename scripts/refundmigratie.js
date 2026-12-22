@@ -251,7 +251,31 @@ const LEZERS = {
     gedaan: 'filtert op de uitkomst van ticketsVoorSlot() (kern/leverancier/zaak.js), en die sluit `geweigerd` al uit' },
   'public/apps/app-main/app-main-21.js': { collectie: 'boekingen', soort: 'toont', stand: 'geen-werk',
     wat: 'de betaalknop bij de eigen afspraken van een lid',
-    gedaan: 'de lijst sluit `afgerond` en `geweigerd` uit voordat hij `paid` leest' }
+    gedaan: 'de lijst sluit `afgerond` en `geweigerd` uit voordat hij `paid` leest' },
+
+  /* --- het reisoverzicht, ingedeeld op 22 december 2026. De meter wijst dit
+         bestand lexicaal toe aan orders EN boekingen, en `orders` is daar zijn
+         bovengrens: de `orders` in hetzelfde venster zijn VLUCHTORDERS
+         (kern.lucht.mijnOrders, de collectie `luchthaven`) en niet
+         db.data.orders. Een vluchtorder draagt geen betaalstand -- in de
+         oefenversie wordt niets afgerekend, en de vluchtregels zeggen dan ook
+         vast `betaald: 0` (kern/reisoverzicht-vlucht.js). De ene `.paid` in dit
+         bestand komt uit boekingenVanKlant(): de eigen boekingen van het lid,
+         en daar zitten de tickets bij (een boeking met kind `ticket`). Vandaar
+         twee collecties en geen bestelling.
+
+         Gelezen tegen dezelfde terugstortweg als het blok hierboven en langs
+         dezelfde regel ingedeeld: deze lezer sluit `geweigerd` NIET uit -- een
+         nee blijft er met opzet staan -- dus hij leunt alleen op `paid` en
+         wacht. Hij toont het bedrag per regel EN telt het op boven de reis;
+         hij staat op de soort die stil breekt. --- */
+  'server/kern/reisoverzicht.js': { collectie: ['tickets', 'boekingen'], soort: 'telt', stand: 'wacht',
+    wat: 'wat het lid per ticket of boeking van een reis al betaald heeft, en de som "betaald" boven de hele reis',
+    tedoen: 'leest `b.paid` zonder `refunded` ernaast, en een `geweigerd`e boeking blijft in het overzicht staan tot er ' +
+      'iets voor in de plaats is (WEG sluit `terugbetaald` uit, niet `geweigerd`). Een geannuleerde boeking toont nu ' +
+      'alleen 0 omdat annuleren `paid` wist; gaan tickets of boekingen om, dan staat het teruggestorte bedrag als ' +
+      'betaald op de regel EN in de som van de reis -- de stille soort -- en moet hier `!b.refunded` bij (of de ' +
+      'annulering zet de status dan op `terugbetaald`, zoals bij orders: die valt via WEG al weg)' }
 };
 
 /* Plekken die `paid` noemen zonder er een betaalstand uit te lezen. Ze staan

@@ -235,6 +235,27 @@ test('een invoer die een andere run noemt, en geen andere invoer', () => {
     "${{ format('{0}', inputs.ci_run) }}", 'x${{ inputs.ci_run }}', '${{ inputs.ci_run }}-1', '${{ matrix.inputs.ci_run }}', '${{ github.event.inputs.ci_run }}'])
     assert.equal(metIn(decl('ci_run', 'string'), { CI_RUN_ID: w }), null, 'een waarde die niet de invoer is: ' + w);
   assert.equal(metIn(decl('ci_run', 'string'), null, 'node scripts/samenhang.js x${{ inputs.ci_run }}'), null, 'in de opdracht geen heel woord');
+  /* DE DECLARATIEKANT (naherstel 1 van de maat, tegenkeuring, code). Hierboven
+     declareert de job ander ci_run altijd als hele run-id, en verschilt alleen
+     het gebruik. Of de werkstroom de invoer zelf als HELE waarde van een run-id
+     of een omgevingsnaam op RUN_ID gebruikt, en of de naam op _run eindigt
+     zonder vlagwoord, had geen fixture: zonder het anker of de hele waarde, de
+     naamvorm of re in VLAGWOORD (mutanten V-omg-hele, V-heleInvoer-anker,
+     V-naam-run en V-vlag-re) bleef alles groen en telde samenhang hieronder
+     als vorige-run. Hier gebruikt de rij de invoer als heel woord, en de
+     werkstroom declareert hem alleen in een vorm die geen run-id is. */
+  const RIJ = 'node scripts/samenhang.js ${{ inputs.ci_run }}';
+  assert.equal(metIn(decl('ci_run', 'string'), { CI_RUN_ID: '${{ inputs.ci_run }}' }, RIJ, true), 'vorige-run', 'de opzet: de werkstroom declareert ci_run als hele waarde');
+  for (const w of ['${{ inputs.ci_run || github.run_id }}', 'x${{ inputs.ci_run }}', '${{ inputs.ci_run }}-1'])
+    assert.equal(metIn(decl('ci_run', 'string'), { CI_RUN_ID: w }, RIJ, true), null, 'een declaratie die niet de invoer is: CI_RUN_ID=' + w);
+  const metWith = id => (deelIn({ 'w.yml': ['on:', '  workflow_dispatch:', '    inputs:'].concat(decl('ci_run', 'string'), ['jobs:'],
+    job('haal', null, ['      - uses: actions/download-artifact@v4', '        with:', '          name: x', '          run-id: ' + id]), job('plan', null, stap(RIJ))) })
+    .get('scripts/samenhang.js') || {}).klasse;
+  assert.equal(metWith('${{ inputs.ci_run }}'), 'vorige-run', 'de opzet: een hele run-id');
+  assert.equal(metWith('${{ inputs.ci_run }}-1'), null, 'een run-id die niet de invoer is');
+  for (const naam of ['ci_commit', 're_run'])
+    assert.equal(metIn(decl(naam, 'string'), { CI_RUN_ID: '${{ inputs.' + naam + ' }}' }, 'node scripts/samenhang.js ${{ inputs.' + naam + ' }}', true), null,
+      'heel als CI_RUN_ID, maar de naam is geen run: ' + naam);
   /* Een naam die met de naam van de invoer BEGINT, is een andere variabele
      (tegenkeuring D3 ronde 2, mutant V3): $CI_RUN_IDX geeft CI_RUN_ID niet door. */
   const langer = deelIn({ 'w.yml': kop.concat(job('plan', null, stap('node scripts/samenhang.js "$CI_RUN_IDX"', { CI_RUN_ID: '${{ inputs.ci_run }}' }))) })

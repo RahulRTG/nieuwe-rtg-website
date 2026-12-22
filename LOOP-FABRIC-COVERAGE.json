@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
+    "routes": 5704,
     "mutationContracts": 5575,
     "screens": 329
   },
@@ -14439,7 +14439,7 @@
         "/api/rtgone"
       ],
       "behaviourEvidence": {
-        "routeCount": 16,
+        "routeCount": 20,
         "mutationRoutes": 20,
         "declaredMutationSemantics": 8,
         "sourceFileCount": 1,

@@ -1043,8 +1043,12 @@ function voorDeStorm(s, job, doc) {
   const regels = blokVan(s);
   const mag = regels.length === 1 && VOOR_DE_STORM.get(regels[0]);
   if (!mag) return 'het run-blok is niet precies `npm ci` of de binding';
-  return s.env === undefined || (typeof s.env === 'object' && !Array.isArray(s.env) && Object.keys(s.env).every(k => mag.includes(k))) ? ''
-    : 'de stap krijgt een omgeving die niet op de lijst staat';
+  if (s.env === undefined) return '';
+  /* `env:` zonder inhoud is in YAML null: geen tabel, en dan valt hier niet na
+     te gaan wat de stap meekrijgt. Een weigering, geen TypeError bij het laden. */
+  if (!s.env || typeof s.env !== 'object' || Array.isArray(s.env)) return 'de omgeving (env) van de stap is leeg of geen tabel van namen';
+  const vreemd = Object.keys(s.env).filter(k => !mag.includes(k));
+  return vreemd.length ? 'de stap zet ' + vreemd.join(', ') + ' in zijn omgeving, en dat staat niet op de lijst' : '';
 }
 function beproevingVanKeten(tekst, scripts, wortel) {
   const W = require('./lib/werkstroom');

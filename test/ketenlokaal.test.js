@@ -2151,8 +2151,8 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['npm ci met meer', vervang(npmci, npmci.replace('npm ci\n', 'npm ci && npm run build\n')), scripts, /voor de storm/],
     ['npm ci mag zakken', vervang(npmci, npmci.replace('npm ci\n', 'npm ci\n        continue-on-error: true\n')), scripts, /voor de storm/],
     ['npm ci in een eigen werkmap', vervang(npmci, npmci.replace('npm ci\n', 'npm ci\n        working-directory: server\n')), scripts, /voor de storm/],
-    ['npm ci met een omgeving', vervang(npmci, npmci + '        env:\n          npm_config_omit: dev\n'), scripts, /voor de storm/],
-    ['de binding met meer omgeving', vervang(binding, binding.replace('        run:', '          NODE_OPTIONS: --require=./nep.js\n        run:')), scripts, /voor de storm/],
+    ['npm ci met een omgeving', vervang(npmci, npmci + '        env:\n          npm_config_omit: dev\n'), scripts, /voor de storm.*npm_config_omit/],
+    ['de binding met meer omgeving', vervang(binding, binding.replace('        run:', '          NODE_OPTIONS: --require=./nep.js\n        run:')), scripts, /voor de storm.*zet NODE_OPTIONS in/],
     ['setup-node onder een voorwaarde', vervang(node, node.replace('- uses:', '- if: false\n        uses:')), scripts, /voor de storm/],
     ['een andere actie voor de storm', vervang(storm, '      - uses: actions/cache@v4\n        with:\n          path: public/dist\n          key: bouwsel\n' + storm), scripts, /voor de storm/],
     ['de job mag zakken', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: 60\n    continue-on-error: true\n    env:\n      # Alleen wat ELKE stap'), scripts, /job mag zakken/],
@@ -2198,7 +2198,16 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
        of een postinstall die BEPROEVING.json klaarzet, bouwt de keten voor de
        storm en de Slotsuite niet. Een geval per haak, en elk noemt zijn haak. */
     ...NPM_CI_HAKEN.map(h => ['npm ci draait de haak ' + h, bron, Object.assign({}, scripts, { [h]: 'npm run build' }),
-      new RegExp('voor de storm staat npm ci.*: de haak ' + h + ' uit package\\.json;')])
+      new RegExp('voor de storm staat npm ci.*: de haak ' + h + ' uit package\\.json;')]),
+    /* Slotherstel, tegenkeuring 3, code: EEN LEGE OMGEVING. `env:` zonder
+       inhoud is in YAML null. Op npm ci of de binding viel de Slotsuite daar
+       bij het laden op met een TypeError (Object.keys van null), en de
+       bewijsladder zakte mee zonder te zeggen wat er mis is. Nu een weigering
+       die de stap en de omgeving noemt. */
+    ['npm ci met een lege omgeving', vervang(npmci, npmci + '        env:\n'), scripts, /voor de storm staat "npm ci" \(de omgeving \(env\) van de stap is leeg/],
+    ['de binding met een lege omgeving', vervang(binding, binding.replace('          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}\n', '')), scripts,
+      /voor de storm staat "Bron, runtime en schone commit binden" \(de omgeving \(env\) van de stap is leeg/],
+    ['npm ci met een lijst als omgeving', vervang(npmci, npmci + '        env: [a, b]\n'), scripts, /voor de storm staat "npm ci" \(de omgeving \(env\) van de stap is leeg of geen tabel/]
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
   /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
      dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de

@@ -879,7 +879,12 @@ function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
                  pad in die checkout, zodat het hetzelfde mechanisme blijft en
                  scripts/ci-keten.js zijn bestaan nog keurt. Een job zonder enige
                  checkout geldt hier als een checkout in de wortel; zo schrijft
-                 elke fixture hem. */
+                 elke fixture hem. Twee checkouts op hetzelfde pad voor de stap:
+                 in de keten vervangt de laatste de boom van de eerste. Hier
+                 telde de eerste (de sortering op padlengte is stabiel), en dan
+                 heette een stap na `ref: main` lokaal. Nu is dat in elke
+                 volgorde niet-lokaal: welke boom er dan staat, en wat de
+                 tweede van de eerste laat liggen, leest deze regel niet. */
 const DEZE_MACHINE = /^ubuntu-(?:latest|\d+\.\d+)$/;
 const DEZE_REF = /^\$\{\{\s*github\.sha\s*\}\}$/;
 function werkplaatsVan(ws, job, stap, stappen) {
@@ -910,6 +915,10 @@ function werkplaatsVan(ws, job, stap, stappen) {
   if (!dekt) return weiger('werkmap', 'de stap draait in ' + (uit.werkmap || 'de wortel van de werkruimte') +
     ', en daar staat in deze job geen checkout van deze repo');
   uit.pad = dekt.pad ? uit.werkmap.slice(dekt.pad.length).replace(/^\//, '') : uit.werkmap;
+  const zelfde = checkouts.filter(c => c.pad === dekt.pad);
+  if (zelfde.length > 1) return weiger('checkout', 'de job checkt voor deze stap ' + zelfde.length + ' keer uit in ' +
+    (dekt.pad ? dekt.pad + '/' : 'de wortel van de werkruimte') + ' (ref ' + zelfde.map(c => c.ref === undefined ? 'zonder' : String(c.ref)).join(', daarna ') +
+    '); in de keten vervangt de laatste de boom van de eerste, en welke boom er dan staat leest deze regel niet');
   if (dekt.repo !== undefined && !/^\$\{\{\s*github\.repository\s*\}\}$/.test(String(dekt.repo)))
     return weiger('checkout', 'de stap draait in een checkout van ' + JSON.stringify(dekt.repo) + ', niet van deze repo');
   if (dekt.pad) return weiger('checkout', 'de stap draait in ' + dekt.pad + '/, een tweede checkout die de keten in deze job maakt' +

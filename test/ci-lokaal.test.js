@@ -1322,6 +1322,22 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
   assert.equal(metCheckout(co(['repository: iemand/anders'])).soortReden, 'checkout');
   assert.equal(metCheckout(co(['ref: ${{ github.sha }}', 'fetch-depth: 0'])).lokaal, true);
   assert.equal(metCheckout(co()).lokaal, true);
+  /* Twee checkouts op hetzelfde pad (slotherstel, tegenkeuring 3, code). In de
+     keten vervangt de tweede de boom van de eerste. Hier telde de eerste: met
+     eerst de commit van de run en daarna main heette de stap lokaal, terwijl
+     de keten hem op main draait. Welke boom er na twee checkouts staat, leest
+     deze regel niet: in beide volgordes niet-lokaal, met de reden. */
+  for (const [eerste, tweede] of [['${{ github.sha }}', 'main'], ['main', '${{ github.sha }}'], ['${{ github.sha }}', '${{ github.sha }}']]) {
+    const dubbel = metCheckout(co(['ref: ' + eerste]).concat(co(['ref: ' + tweede])));
+    assert.deepEqual([dubbel.lokaal, dubbel.soortReden], [false, 'checkout'], eerste + ' en daarna ' + tweede);
+    assert.match(dubbel.reden, /2 keer uit in de wortel/, eerste + ' en daarna ' + tweede);
+  }
+  const kaalDubbel = metCheckout(co().concat(co(['path: .'])));
+  assert.match(kaalDubbel.reden, /2 keer uit in de wortel/, 'zonder ref, en `path: .` is de wortel');
+  assert.equal(metCheckout(co().concat(co(['path: tooling']))).lokaal, true, 'een checkout op een ander pad is geen tweede op dit pad');
+  const erna = W.poortenVan('fixture.yml', ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:', ...co(),
+    '      - run: node scripts/check.js', ...co(['ref: main'])].join('\n'))[0];
+  assert.equal(W.oordeel(erna).lokaal, true, 'een checkout NA de stap raakt hem niet');
 
   /* En in het plan: de werkmap staat in de vorm, de sleutel en de map van draai(). */
   const twee = fixtureMap({ 'cargo.yml': ['on:', '  pull_request:', 'jobs:',

@@ -44,9 +44,10 @@ function maakAanmeldgesprek({ db, schoon, leeftijdVan, swStart, swZeg }) {
 
   function intakeStart() {
     opruimen();
-    /* Het nummer van het gesprek is de sleutel ervan: wie het kent praat mee, ook
-       halverwege een inlog. Hier stond de tijd plus zes tekens uit Math.random. */
-    const id = 'ag' + crypto.randomBytes(16).toString('hex');
+    /* Aan de poort is er nog geen token of account: wie dit nummer noemt, praat
+       verder en krijgt aan het eind de ingevulde gegevens terug. Het is dus een
+       sleutel, en die komt niet uit de klok en Math.random: die zijn na te rekenen. */
+    const id = crypto.randomBytes(16).toString('base64url');
     const g = { stap: 'doel', velden: {}, warmte: 0, beurten: 0, at: nu(), werkgever: null };
     gesprekken.set(id, g);
     return { id, tekst: 'Ik ben Rahul. Aanmelden, inloggen, of eerst uitleg?' };

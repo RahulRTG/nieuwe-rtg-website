@@ -41,7 +41,7 @@ test('een gespreksnummer is niet te raden', (t) => {
   const { intakeStart } = maakAanmeldgesprek({ db: { data: {} }, schoon: String, leeftijdVan: () => 30 });
   const nummers = Array.from({ length: 50 }, () => intakeStart().id);
   assert.equal(new Set(nummers).size, 50);
-  for (const n of nummers) assert.match(n, /^ag[0-9a-f]{32}$/);
+  for (const n of nummers) assert.match(n, /^[A-Za-z0-9_-]{22}$/, 'zestien bytes, zonder klok of voorvoegsel');
 });
 
 test('de poort is van Rahul: aanmelden en inloggen als gesprek', async () => {

@@ -1625,6 +1625,10 @@ function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
   r.push('```json');
   r.push(JSON.stringify({ ronde: nu, gezakt, nietGedraaid: nietGedraaid.length, backlog: gg.backlog }, null, 1));
   r.push('```');
+  /* De map van het rapport is de map van de ronde, en die maakt alleen een laag
+     die draait. Draaide er geen (--alleen=keten zonder de voorzieningen), dan
+     viel de Slotsuite hier om op ENOENT, na NIET GEDRAAID en zonder rapport. */
+  fs.mkdirSync(path.dirname(naar), { recursive: true });
   fs.writeFileSync(naar, r.join('\n') + '\n');
 }
 

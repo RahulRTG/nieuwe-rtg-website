@@ -813,6 +813,42 @@ test('de Slotsuite: een laag zonder wat hij eist, heet NIET GEDRAAID met de rede
   }
 });
 
+/* EEN RONDE WAARIN GEEN LAAG DRAAIDE (slotherstel, tegenkeuring 3,
+   eerlijkheid). Het rapport landt in de map van de ronde, en die map maakte
+   alleen een laag die draaide. Met --alleen=keten op een machine zonder de
+   voorzieningen drukte de Slotsuite NIET GEDRAAID af en viel ze daarna in
+   schrijfRapport om op ENOENT: rood (exit 1), maar zonder rapport, en de reden
+   stond alleen op het scherm. Hier de eigen plek van het rapport, en geen pad
+   dat de toets zelf klaarzet. */
+test('de Slotsuite: een ronde waarin geen laag draaide, schrijft toch haar rapport, met NIET GEDRAAID en exit 1', async () => {
+  const slot = require('../scripts/slotsuite');
+  const rapport = path.join(slot.RONDE, 'RAPPORT-SLOTSUITE.md');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-geenlaag-'));
+  const laag = { id: 'mist', naam: 'MIST', hard: true, eist: ['gitref:origin/rtg-bestaat-hier-nergens'],
+    stappen: [['stap', [process.execPath, ['-e', '']]]] };
+  fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  try {
+    const r = await stil(() => slot.suite({ lagen: [laag] }));
+    assert.equal(r.code, 1, 'een harde laag die niet draaide, is geen geslaagde laag: ' + r.uit);
+    assert.match(r.uit, /NIET GEDRAAID {2}de laag eist wat hier ontbreekt/);
+    assert.equal(fs.existsSync(rapport), true, 'het rapport staat in de map van de ronde, ook als geen laag die map maakte');
+    const { tekst, blok } = lees(slot, rapport);
+    assert.match(tekst, /^\| MIST \| NIET GEDRAAID \| - \| ontbreekt: origin\/rtg-bestaat-hier-nergens bestaat hier niet/m);
+    assert.match(tekst, /\*\*NIET GROEN\*\* -- 1 harde laag draaide niet: MIST\./);
+    assert.deepEqual([blok.gezakt, blok.nietGedraaid], [0, 1]);
+    assert.ok(r.uit.includes('rapport       : ' + rapport), r.uit);
+    assert.match(r.uit, /OORDEEL {7}: NIET GROEN -- 1 LAAG\/LAGEN NIET GEDRAAID/);
+    /* En een eigen pad in een map die er nog niet is: de map van HET RAPPORT, niet die van de ronde. */
+    const elders = path.join(map, 'diep', 'dieper', 'RAPPORT.md');
+    assert.equal((await stil(() => slot.suite({ lagen: [laag], rapport: elders }))).code, 1);
+    assert.match(lees(slot, elders).tekst, /^\| MIST \| NIET GEDRAAID \|/m);
+    assert.equal(fs.existsSync(slot.RONDE), false, 'en dan maakt het rapport de map van de ronde niet');
+  } finally {
+    fs.rmSync(map, { recursive: true, force: true });
+    fs.rmSync(slot.RONDE, { recursive: true, force: true });
+  }
+});
+
 test('de Slotsuite: de dekking volgt uit de lagen die haar invoer schrijven, en draait niet als een daarvan niet draaide', async () => {
   const slot = require('../scripts/slotsuite');
   /* Afgeleid, niet overgeschreven: een laag volgt uit een eerdere laag als een

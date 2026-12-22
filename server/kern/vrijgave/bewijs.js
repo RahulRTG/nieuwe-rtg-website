@@ -32,11 +32,10 @@
    Het oordeel wordt daarom bewaard tot een van de bewijsbestanden of van de
    publieke sleutels in deploy/ van grootte, tijd of inode verandert, en hoogstens
    VIJF MINUTEN. Een vervangen sleutel is een ingetrokken sleutel en telt dus ook
-   geen vijf minuten door. Dat is geen uitstel van
-   de noodknop: uitzetten loopt via ./stand.js en is niet aan deze cache
-   gebonden. Bewijs dat tijdens het draaien VERDWIJNT, valt binnen een
-   verzoek weg (de stat ziet het meteen); bewijs dat erbij komt telt binnen
-   vijf minuten. */
+   geen vijf minuten door. Dat is geen uitstel van de noodknop: uitzetten loopt
+   via ./stand.js en is niet aan deze cache gebonden. Bewijs dat tijdens het
+   draaien VERDWIJNT, valt binnen een verzoek weg (de stat ziet het meteen);
+   bewijs dat erbij komt telt binnen vijf minuten. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

@@ -25,7 +25,7 @@ volledig afgescheiden, vluchtige omgeving. De stagingrepetitie bindt alleen aan
 loopback, gebruikt synthetische data en verwijdert de tijdelijke omgeving.
 
 De knop voert bewust geen echte uitrol uit. Ook READY is nog geen toestemming:
-`npm run deploy:productie` eist daarnaast een afzonderlijke Ed25519-getekende
+`npm run deploy:productie` eist daarnaast een afzonderlijk getekende
 promotie door de release-authority, gebonden aan dezelfde commit, twee image-
 digests en alle bewijsbytes. Een domein, mailroute, betaalrail, juridische
 vrijgave of persoonsgegevens worden nooit door software verzonnen.
@@ -481,8 +481,10 @@ CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onde
   machine of meer instances (vloot/trio).
 - **Herkomst van het image** — de release-workflow maakt na de push een
   stuklijst (SBOM, CycloneDX 1.5) UIT het gepubliceerde image en bindt die met
-  een Ed25519-handtekening aan het image-digest, het releasebewijs en de commit
-  (`scripts/imageherkomst.js`). Waarom dat nodig was naast `release-bewijs.json`:
+  een handtekening van de bouwrol aan het image-digest, het releasebewijs en de
+  commit (`scripts/imageherkomst.js`). Dat is Ed25519, en Ed25519 én ML-DSA-87
+  zodra die rol een tweede anker heeft (`deploy/TRUST.md`). Waarom dat nodig was
+  naast `release-bewijs.json`:
   dat bewijs hasht de BRON van dit huis, maar een image is meer dan deze
   repository -- uit `node:22-slim` komen ruim honderd deb-pakketten mee die wij
   niet schrijven. Op "zit die kwetsbaarheid in wat jullie draaien?" gaf een
@@ -699,7 +701,7 @@ dev-lekken, registratie/eigenaar/backoffice werken.
       PostgreSQL/Redis-suite zijn zonder fail, skip of todo groen op exact de
       releasecommit; de CI-herkomst bindt deze bewijzen aan beide image-digests
 - [ ] `npm run release:gate:productie` is groen; het CI-imagebewijs, SBOM en de
-      Ed25519-herkomst zijn ongewijzigd en volledig verifieerbaar
+      ondertekende herkomst zijn ongewijzigd en volledig verifieerbaar
 - [ ] `npm run productie:status` meldt exact `PRODUCTION_STATUS=READY` met nul
       blokkades; daarna is een afzonderlijk getekend promotiebesluit gemaakt en
       `npm run promotie:controle` is groen

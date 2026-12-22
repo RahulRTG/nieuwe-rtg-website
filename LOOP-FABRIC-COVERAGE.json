@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
+    "routes": 5703,
     "mutationContracts": 5574,
     "screens": 329
   },
@@ -23317,7 +23317,7 @@
         "/api/rtfos"
       ],
       "behaviourEvidence": {
-        "routeCount": 213,
+        "routeCount": 216,
         "mutationRoutes": 216,
         "declaredMutationSemantics": 71,
         "sourceFileCount": 10,

@@ -133,6 +133,22 @@ dienst_container() {
   done
 }
 
+# Een pg_dump of pg_restore weigert een server van een andere major. Het
+# back-upimage wisselt mee met een release en de database niet, dus na een
+# terugval horen ze niet vanzelf bij elkaar. De databasemajor komt uit het image
+# van de wacht, dat test/release-hardening.test.js gelijk houdt aan dat van de database.
+pg_majors() {
+  major='s/^.*(PostgreSQL) \([0-9][0-9]*\).*$/\1/p'
+  dump_major="$(docker run --rm --pull never --network none --entrypoint pg_dump "$BACKUP_IMAGE" --version 2>/dev/null | sed -n "$major")"
+  db_major="$(compose run --rm --no-deps --entrypoint postgres pg-overgang --version 2>/dev/null | sed -n "$major")"
+  [ -n "$dump_major" ] && [ "$dump_major" = "$db_major" ]
+}
+waarschuw_backup() {
+  if pg_majors; then return 0; fi
+  echo "[live] LET OP: het back-upimage heeft pg_dump ${dump_major:-onbekend} en de database is PostgreSQL ${db_major:-onbekend}. Zolang dat verschilt komen er GEEN nieuwe back-ups en kan live:restore niets terugzetten" >&2
+  echo "[live] dat blijft zo tot een release met een back-upimage van dezelfde major live staat; wat tot dan wel kan, staat in PRODUCTION.md, 'Van PostgreSQL 16 naar 19', onder 'Zonder back-up na een terugval'" >&2
+}
+
 opdracht="${1:-}"
 case "$opdracht" in
   check)
@@ -271,6 +287,7 @@ case "$opdracht" in
     if [ "$start_status" -eq 0 ] && wacht_ready && probe_lokaal; then
       printf '%s\n%s\n%s\n' "$kandidaat_id" "$kandidaat_backup_id" "$bewijs_pin" > "$STATE"
       echo "[live] klaar: $kandidaat ($kandidaat_id) op $APP_URL"
+      waarschuw_backup
       node scripts/artefactketen.js noteer-uitgevoerd --soort=promotie --omgeving="$OMGEVING" --auditboek || {
         echo "[live] WAARSCHUWING-ALS-FOUT: de uitrol is gewisseld maar de uitgevoerd-regel kon niet in het auditboek; herstel dit vóór de volgende stap" >&2; exit 70;
       }
@@ -287,9 +304,7 @@ case "$opdracht" in
           printf '%s\n%s\n%s\n' "$vorig" "$vorig_backup" "$vorige_pin" > "$STATE"
           echo "[live] automatisch naar de volledige immutable rollbackset teruggezet" >&2
         else echo "[live] ook de rollback werd niet ready; incidentingreep vereist" >&2; fi
-        if [ "$opdracht" = "pg-migratie" ]; then
-          echo "[live] LET OP: de database draait nu op PostgreSQL 19, en het teruggezette back-upimage is van vóór die versie: pg_dump 16 weigert een nieuwere server. Er komen GEEN nieuwe back-ups tot een release met het nieuwe back-upimage live staat (PRODUCTION.md, 'Van PostgreSQL 16 naar 19')." >&2
-        fi
+        waarschuw_backup
       else
         compose stop app motor sentinel backup >/dev/null 2>&1 || true
         echo "[live] eerste kandidaat gestopt; er was volgens expliciet beleid nog geen vorige release" >&2
@@ -637,6 +652,7 @@ case "$opdracht" in
     wacht_ready && probe_lokaal
     printf '%s\n%s\n%s\n' "$IMAGE" "$BACKUP_IMAGE" "$RTG_RELEASE_BEWIJS_SHA256" > "$STATE"
     echo "[live] volledige immutable rollbackset actief: $doel"
+    waarschuw_backup
     node scripts/artefactketen.js noteer-uitgevoerd --soort=rollback --omgeving="$OMGEVING" --auditboek || {
       echo "[live] de rollback is uitgevoerd maar de uitgevoerd-regel kon niet in het auditboek; herstel dit eerst" >&2; exit 70;
     }
@@ -650,6 +666,12 @@ case "$opdracht" in
       exit 78
     }
     pg_poort
+    # herstel.sh weigert dit verschil zelf ook, maar pas als de site al stilligt.
+    pg_majors || {
+      echo "[live] het back-upimage heeft pg_restore ${dump_major:-onbekend} en de database is PostgreSQL ${db_major:-onbekend}; daarmee is niets terug te zetten. Er is niets stilgelegd" >&2
+      echo "[live] gebruik het back-upimage van dezelfde major als de database: PRODUCTION.md, 'Van PostgreSQL 16 naar 19', onder 'Zonder back-up na een terugval'" >&2
+      exit 78
+    }
     echo "[live] stop eerst schrijvers en herstel daarna $stamp"
     compose stop app motor backup
     RTG_BACKUP_PRIVATE_KEY_FILE="$private" RTG_RESTORE_STAMP="$stamp" RTG_RESTORE_CONFIRM="HERSTEL-$stamp" compose --profile ops run --rm herstel

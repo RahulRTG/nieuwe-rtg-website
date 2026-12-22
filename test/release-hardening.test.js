@@ -601,3 +601,26 @@ test('live:backup leest de database die er draait en vervangt nooit een dienst',
   assert.equal(r.opdrachten.length, 1, r.opdrachten.join('\n'));
   assert.match(r.opdrachten[0], / run --rm --no-deps -e RTG_BACKUP_ONCE=1 backup$/);
 });
+
+test('past het back-upimage niet bij de database, dan zegt elke wissel dat, en zet restore niets stil', () => {
+  const luid = /LET OP: het back-upimage heeft pg_dump 16 en de database is PostgreSQL 19[\s\S]*GEEN nieuwe back-ups[\s\S]*live:restore/;
+  for (const [wat, opdracht, knoppen, code] of [
+    ['overgang geslaagd, release niet klaar', 'pg-migratie', { wacht: 78, klaar: 2 }, 1],
+    ['een latere mislukte uitrol', 'deploy', { klaar: 2 }, 1],
+    ['een handmatige rollback', 'rollback ' + DOEL, {}, 0],
+    ['een uitrol met een oud back-upimage', 'deploy', { dump: [16, 16] }, 0]
+  ]) {
+    const r = draaiLive(opdracht, knoppen);
+    assert.equal(r.code, code, wat + '\n' + r.fout);
+    assert.match(r.fout, luid, wat);
+  }
+  // Niet vast te stellen is geen "in orde".
+  assert.match(draaiLive('rollback ' + DOEL, { dump: ['', 19] }).fout, /pg_dump onbekend/);
+  for (const [wat, knoppen] of [['rollback', { dump: [19, 19] }]]) assert.doesNotMatch(draaiLive('rollback ' + DOEL, knoppen).fout, /LET OP/, wat);
+  for (const dump of [[16, 19], ['', 19]]) {
+    const r = draaiLive('restore ' + STEMPEL, { dump });
+    assert.equal(r.code, 78, r.fout);
+    assert.match(r.fout, /Er is niets stilgelegd[\s\S]*PRODUCTION\.md/);
+    nietsGedaan(r, 'restore met pg_restore ' + (dump[0] || 'onbekend'));
+  }
+});

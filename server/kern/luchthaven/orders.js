@@ -77,7 +77,7 @@ module.exports = (ctx) => {
   /* De gevolgen voor de rest van de reis. Een reiziger minder verandert geen
      tijden; dan is er niets te verschuiven. */
   const gevolgVan = (key, o, van, p) => (p.soort === 'reiziger-weg' ? { regels: [], bijkomend: 0, stil: [] }
-    : ctx.gevolgen(key, o.id, o.reizigers.map(r => r.boekingId), van, p.naar || null));
+    : ctx.gevolgen(key, o.id, o.reizigers.map(r => r.boekingId), van, p.naar || null, o.versie));
 
   async function orderVoorstel(sess, id, wens) {
     let order = null, plan = null, van = null;

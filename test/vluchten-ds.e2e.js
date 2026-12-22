@@ -181,6 +181,8 @@ test('de hele reis in een keer, regelen op de bestemming, en een dag later met e
     await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 6, prijs: 9900, aankomst: { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 } }, lucht);
     ids.push(v.id);
   }
+  const segur = await inlog('SEGUR'), codenaam = (await post('/api/state')).state.user.codename;
+  await post('/api/supplier/reispolis/uitnodigen', { codenaam, van: over(0), tot: over(60) }, segur);
   const { ctx, page, fouten } = await open(390, 844);
   await page.locator('[data-boek="' + ids[0] + '"]').evaluate(b => b.click());
   await page.locator('#orHeel').click();
@@ -206,11 +208,37 @@ test('de hele reis in een keer, regelen op de bestemming, en een dag later met e
   await page.waitForFunction(() => /gastenlijst/.test(document.querySelector('[data-aanbod]').textContent) && /Aangevraagd/.test(document.querySelector('[data-aanbod]').textContent));
   await page.locator('[data-aanbod]').scrollIntoViewIfNeeded(); await beeld(page, '390-aanbod');
   const vak = page.locator('[data-order]').filter({ hasText: 'RT991' });
+  // de verzekeraar: koppelen, eerst zien wat er weggaat, dan pas sturen
+  await page.locator('[data-pol-ja]').click();
+  const reis = page.locator('[data-reis]').filter({ hasText: 'RT991' });
+  await reis.locator('[data-pol-vraag]').click();
+  await page.waitForSelector('[data-pol-stuur]');
+  const mee = await reis.locator('[data-pol-lijst]').textContent();
+  assert.match(mee, /Dit sturen we naar Segur Advies/); assert.doesNotMatch(mee, /Garden kamer/);
+  assert.match(await reis.textContent(), /Reisnummer RTG-R-[0-9A-F]{10}.*wacht op bevestiging.*Garden kamer/s);
+  await reis.scrollIntoViewIfNeeded(); await beeld(page, '390-reisoverzicht');
+  await page.locator('[data-pol-stuur]').scrollIntoViewIfNeeded(); await beeld(page, '390-polisvraag');
+  await page.locator('[data-pol-stuur]').click();
+  await page.waitForFunction(() => /Uw vraag ligt bij de verzekeraar/.test(document.body.textContent));
+  // op het scherm van de verzekeraar antwoordt een medewerker
+  const zaak = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  await zaak.addInitScript(k => { localStorage.setItem('rtg_sup_token', k); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, segur);
+  const balie = await zaak.newPage(), balieFouten = letOpFouten(balie, []);
+  await balie.goto(srv.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
+  await balie.waitForSelector('[data-rpv]', { state: 'attached' });
+  if (!(await balie.locator('[data-rpv]').isVisible())) await balie.locator('[data-tab="polis"]').first().evaluate(b => b.click());
+  await balie.locator('[data-rpv]').scrollIntoViewIfNeeded(); await beeld(balie, '1280-verzekeraar');
+  for (const d of ['vlucht', 'rit', 'verblijf']) await balie.locator('[data-rpd="' + d + '"]').check();
+  await balie.locator('[data-rpm]').fill('200'); await balie.locator('[data-rpt]').fill('Extra kosten tot 200 euro.');
+  await balie.locator('[data-rpja]').click();
+  await balie.waitForFunction(() => /beantwoord/.test(document.querySelector('[data-rpv]').textContent));
+  assert.deepEqual(balieFouten, []); await zaak.close();
   await vak.locator('[data-or-naar]').selectOption(ids[1]);
   await vak.locator('[data-or-wens="verplaats"]').click();
   await page.waitForSelector('[data-gevolg="gaat-mee"]');
   const g = await page.locator('[data-gevolg="gaat-mee"]').textContent();
   assert.match(g, /Garden kamer/); assert.match(g, /Taxi/);
+  assert.match(await page.locator('body').textContent(), /De verzekeraar zegt € [0-9,]+ toe; u betaalt zelf/);
   await page.locator('[data-gevolg="gaat-mee"]').scrollIntoViewIfNeeded(); await beeld(page, '390-gevolgen');
   await page.locator('[data-or-ja]').click();
   await page.waitForFunction(() => /Aangevraagd/.test(document.querySelector('#melding').textContent));

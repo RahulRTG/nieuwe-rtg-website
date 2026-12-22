@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-22",
   "gemeten": {
-    "bestanden": 3464,
-    "vormen": 1737,
-    "velden": 2382,
-    "modules": 1019,
-    "domeinen": 344,
+    "bestanden": 3468,
+    "vormen": 1748,
+    "velden": 2388,
+    "modules": 1022,
+    "domeinen": 347,
     "envelopDrempel": 21,
-    "envelop": 31,
-    "veldenDomeineigen": 1648,
+    "envelop": 32,
+    "veldenDomeineigen": 1653,
     "veldenGedeeldVanafVier": 242,
     "gelijkendeVormparen": 65
   },
@@ -18,6 +18,7 @@
     "at",
     "bron",
     "centen",
+    "code",
     "codenaam",
     "datum",
     "doel",
@@ -60,18 +61,6 @@
       ]
     },
     {
-      "veld": "code",
-      "domeinen": 20,
-      "waar": [
-        "kern/arrivalpas",
-        "kern/bestemmingsaanbod",
-        "kern/fiscaal",
-        "kern/handelsketen",
-        "kern/invoer-bevestiging",
-        "kern/livinglab"
-      ]
-    },
-    {
       "veld": "sinds",
       "domeinen": 19,
       "waar": [
@@ -85,7 +74,7 @@
     },
     {
       "veld": "wie",
-      "domeinen": 18,
+      "domeinen": 19,
       "waar": [
         "bedrijf",
         "kern/comm",
@@ -97,7 +86,7 @@
     },
     {
       "veld": "supplierCode",
-      "domeinen": 17,
+      "domeinen": 18,
       "waar": [
         "kern/arrivalpas",
         "kern/autoverkoop",
@@ -105,6 +94,18 @@
         "kern/comm",
         "kern/commercie",
         "kern/ervaring"
+      ]
+    },
+    {
+      "veld": "versie",
+      "domeinen": 17,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/beroepenbieb",
+        "kern/command",
+        "kern/envelop",
+        "kern/fluister"
       ]
     },
     {
@@ -120,15 +121,15 @@
       ]
     },
     {
-      "veld": "versie",
+      "veld": "bedrag",
       "domeinen": 16,
       "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/beroepenbieb",
+        "kern/bureau",
         "kern/command",
-        "kern/envelop",
-        "kern/fluister"
+        "kern/gemeente",
+        "kern/koppel",
+        "kern/labfonds",
+        "kern/livinglab"
       ]
     },
     {
@@ -153,18 +154,6 @@
         "kern/atelier",
         "kern/beroepenbieb",
         "kern/boerderij"
-      ]
-    },
-    {
-      "veld": "bedrag",
-      "domeinen": 15,
-      "waar": [
-        "kern/bureau",
-        "kern/command",
-        "kern/gemeente",
-        "kern/koppel",
-        "kern/labfonds",
-        "kern/livinglab"
       ]
     },
     {
@@ -525,6 +514,18 @@
         "kern/magnaat-capabilities",
         "kern/magnaatwereld",
         "kern/mailsleutel"
+      ]
+    },
+    {
+      "veld": "duurMin",
+      "domeinen": 11,
+      "waar": [
+        "kern/avond",
+        "kern/bureau",
+        "kern/care",
+        "kern/gemeente",
+        "kern/leverancier",
+        "kern/mall"
       ]
     }
   ],

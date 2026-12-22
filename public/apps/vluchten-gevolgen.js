@@ -58,6 +58,8 @@ w.RTGVluchtGevolgen = function (c) {
       ja.disabled = false;
     });
   }
-  return { html, keuzes, verslag, aanbod };
+  /* Na een nee van een zaak: iets anders op dezelfde dagen, langs dezelfde weg. */
+  const vraagAnders = (d, o) => { const [code, id] = o.keuze.split(':'), v = VRAAG[d.soort]({ code, id, datum: o.van, tot: o.tot }, o.tijd, d.personen); return api(v[0], v[1]); };
+  return { html, keuzes, verslag, aanbod, vraagAnders };
 };
 })(window);

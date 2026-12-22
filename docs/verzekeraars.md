@@ -60,6 +60,28 @@ Noor wordt ziek, twee weken voor vertrek. Haar vakantiehuis van € 1.200 is bet
 
 **In RTG:** Reizen, wijzigen en nazorg bestaan.
 
+#### Wat al werkt: antwoord tijdens de verstoring
+
+Dit staat los van de doorgeefreis en is een oefenversie. Er is geen echte verzekeraar aangesloten.
+
+1. De verzekeraar nodigt een lid uit op codenaam. Het lid zegt zelf ja en kan altijd ontkoppelen.
+2. Moet de reis anders, dan ziet het lid eerst precies wat er naar de verzekeraar gaat: data, bedragen
+   per soort en of de vlucht is geschrapt. Namen van hotels of zaken gaan niet mee.
+3. Een medewerker van de verzekeraar zegt wat gedekt is, tot welk bedrag, en of hij rechtstreeks
+   betaalt. Afwijzen kan alleen met een reden.
+4. Het lid ziet per vlucht wat het zelf betaalt, en welke vlucht dan het goedkoopst is.
+
+| Vraag | Antwoord nu |
+|---|---|
+| Valt de wijziging onder de dekking? | De verzekeraar zegt het; RTG nooit |
+| Welke extra kosten worden vergoed? | Vlucht, vervoer en verblijf apart, tot een maximum |
+| Is een andere reis goedkoper? | RTG rekent het uit per vlucht |
+| Is een claim te voorkomen? | De verzekeraar ziet de extra kosten naast de waarde van de hele reis |
+| Kan de verzekeraar rechtstreeks betalen? | Alleen als toezegging; er gaat nog geen geld over |
+
+De waarde van de reis is wat de boekingen kosten, niet wat een claim zou zijn. De code staat in
+`server/kern/reispolis.js`; de proef in `test/reispolis.test.js`.
+
 ### 2. Zorg: Het herstelhotel
 
 Meneer Bakker mag het ziekenhuis uit, maar kan thuis de trap niet op. **Nu:** Hij blijft liggen tot er thuis iets geregeld is.

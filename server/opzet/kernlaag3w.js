@@ -23,6 +23,8 @@ Object.assign(kern, require('../kern/reiswereld').maakReiswereld({ kern }));
 Object.assign(kern, require('../kern/reizen').maakReizen({ kern }));
 /* Wat er op de bestemming echt te regelen is; leest de eigenaren, bezit niets. */
 Object.assign(kern, require('../kern/bestemmingsaanbod').maakBestemmingsaanbod({ kern }));
+/* Een reis, een nummer, een lijst; ook deze leest alleen. */
+Object.assign(kern, require('../kern/reisoverzicht').maakReisoverzicht({ kern }));
 /* RTG Kantoor (kern/kantoorwereld.js): dezelfde laag, maar dan over de
    kantoorwereld -- agenda, taken, documenten en gedeelde bestanden. Ook deze
    bezit niets en schrijft nooit; werken doet u in de specialist. Dezelfde

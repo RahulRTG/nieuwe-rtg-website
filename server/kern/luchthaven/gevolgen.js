@@ -54,7 +54,21 @@ const RANG = { zelf: 0, keuze: 1, 'gaat-mee': 2, nakijken: 3, klopt: 4 };
 const dagen = (a, b) => nachten(tijden(a).datum, tijden(b).datum);
 
 module.exports = (ctx) => {
-  const { vind, lagenVan, vervoerVan, herstelVan } = ctx;
+  const { vind, lagenVan, vervoerVan, herstelVan, polisVan } = ctx;
+  const geld = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
+  /* Wat zegt de verzekeraar over deze wijziging? Alleen zijn eigen antwoord. */
+  function verzekering(key, orderId, versie, oud, nieuw) {
+    const rij = { soort: 'verzekering', titel: 'Uw reisverzekering', van: null, tijd: null, link: null, uitkomst: 'nakijken' };
+    let p = null, kapot = false; try { p = polisVan().voorReis(key, orderId, versie, nieuw && nieuw.id, oud.datum); } catch (e) { kapot = true; }
+    if (!p) return Object.assign(rij, { uitleg: kapot ? 'We konden uw reisverzekering nu niet lezen. Vraag het uw verzekeraar.'
+      : 'RTG kent uw reisverzekering niet. Vraag uw verzekeraar of de wijziging gedekt is.' });
+    Object.assign(rij, { titel: 'Reisverzekering bij ' + p.verzekeraar, polis: { stand: p.stand } });
+    const u = p.uitkomst;
+    if (!u) return Object.assign(rij, { uitleg: p.stand === 'open' ? 'Uw vraag ligt bij de verzekeraar. Wacht liever op het antwoord voordat u akkoord geeft.'
+      : p.stand === 'antwoord' || !nieuw ? 'Over deze keuze heeft uw verzekeraar niets gezegd. Bel hem om het te vragen.' : 'U kunt vooraf vragen wat er gedekt is.' });
+    return Object.assign(rij, { uitkomst: 'klopt', uitleg: 'Extra kosten ' + geld(u.totaal) + '. De verzekeraar zegt ' + geld(u.vergoed) + ' toe; u betaalt zelf ' + geld(u.zelf) + '.' +
+      (u.vergoed && u.rechtstreeks ? ' Hij wil de zaken rechtstreeks betalen.' : '') });
+  }
   const vluchtTijden = id => { const v = vind(id); return v ? tijden(v) : null; };
 
   /* Kan RTG het zelf oplossen? Dan staat de beste vervanger er al bij. Hij gaat
@@ -70,7 +84,7 @@ module.exports = (ctx) => {
 
   /* `boekingen` zijn de eigen vluchtboekingen van deze order; die staan ook in
      de bronnen en horen niet als gevolg van zichzelf terug te komen. */
-  function gevolgen(key, orderId, boekingen, van, naar) {
+  function gevolgen(key, orderId, boekingen, van, naar, versie) {
     const oud = tijden(van), nieuw = naar ? tijden(naar) : null, stil = [], regels = [];
     const eigen = new Set(boekingen), datums = [oud.datum, (nieuw || oud).datum].sort();
     const totEn = iso(Date.parse(datums[1]) + NA_DAGEN * DAG).slice(0, 10);
@@ -86,8 +100,7 @@ module.exports = (ctx) => {
     }
     let vervoer = { regels: [], bijkomend: 0 };
     try { vervoer = vervoerVan().heelGevolg(key, orderId, nieuw); } catch (e) { stil.push('vervoer'); }
-    if (!nieuw || nieuw.datum !== oud.datum) regels.push({ soort: 'verzekering', titel: 'Uw reisverzekering', van: null, tijd: null, link: null,
-      uitkomst: 'nakijken', uitleg: 'RTG kent uw reisverzekering niet. Vraag uw verzekeraar of de wijziging gedekt is.' });
+    if (!nieuw || nieuw.datum !== oud.datum) regels.push(verzekering(key, orderId, versie, oud, nieuw));
     return { regels: regels.concat(vervoer.regels).sort((a, b) => RANG[a.uitkomst] - RANG[b.uitkomst]), bijkomend: vervoer.bijkomend, stil };
   }
   /* Na het akkoord: de gekozen vervangers aanvragen. Elk apart: lukt er een niet,

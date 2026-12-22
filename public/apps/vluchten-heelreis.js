@@ -6,6 +6,7 @@
 w.RTGHeelReis = function (c) {
   const { $, esc, api, meld, datum, euro, knop, kaart, kies, gevolgen, naarMijn, herlaad } = c;
   const klok = at => new Intl.DateTimeFormat(document.documentElement.lang || 'nl', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(new Date(at));
+  const OVERZICHT = w.RTGReisOverzicht(c);
   let PLEK = [];
   const spec = i => { const p = PLEK[Number(i)]; return !p ? undefined : p.soort === 'favoriet' ? { favoriet: p.code } : p.soort === 'halte' ? { halte: p.code } : { zaak: p.code }; };
   const opties = eerste => '<option value="">' + eerste + '</option>' + PLEK.map((p, i) => '<option value="' + i + '">' + esc(p.naam) + '</option>').join('');
@@ -46,28 +47,15 @@ w.RTGHeelReis = function (c) {
   }
 
   /* ---- onder Mijn reizen ---- */
-  const reisKaart = r => '<div data-heel="' + esc(r.id) + '">' + kaart('<p class="ds-label">' + (r.rond ? 'Alles bevestigd' : r.status === 'geboekt' ? 'Nog niet alles bevestigd' : 'Niet afgerond') + '</p><h3 class="ds-kaart__titel">' + esc(r.titel) + '</h3>' +
-    (r.uitleg ? '<p class="ds-meta">' + esc(r.uitleg) + '</p>' : '') + '<ul class="ds-lijst">' + r.onderdelen.map(d => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + esc(d.titel) + (d.vertrekAt ? ' · ' + klok(d.vertrekAt) : '') + '</span><span class="ds-lijst__tekst">' + (d.van ? esc(d.van) + ' → ' + esc(d.naar) + ' · ' : '') + esc(d.stand) + (d.past ? '' : ' · past niet meer bij uw vlucht') + '</span></span><span></span></li>').join('') + '</ul>' +
-    (r.pastNiet ? '<p class="ds-detail__status">Uw vlucht is verschoven. Uw vervoer staat nog op de oude tijd.</p>' + knop('Vervoer bijwerken', 'data-heel-bij', 'primair') : '') + (['bezig', 'herstel'].includes(r.status) ? knop('Afronden', 'data-heel-los', 'primair') : '') + '<div data-heel-uit></div>') + '</div>';
   async function onderMijn(orders) {
-    let r; try { r = (await api('/api/mob/heelreis/mijn')).reizen; } catch (x) { meld(x.message); return; }
     const vak = document.createElement('section'), actief = orders.filter(o => o.status === 'actief');
-    vak.innerHTML = (r.length ? '<h2 class="ds-kaart__titel">Uw hele reis</h2><div class="ds-collectie__raster">' + r.map(reisKaart).join('') + '</div>' : '') +
-      (actief.length ? '<h2 class="ds-kaart__titel">Op uw bestemming</h2>' + actief.map(o => '<div data-best="' + esc(o.id) + '">' + kies('Dagen in ' + esc(o.vlucht.bestemming), 'data-best-n', [1, 2, 3, 4, 5, 7, 10, 14].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('')) + knop('Kijk wat er is', 'data-best-ja') + '<div data-best-uit></div></div>').join('') : '');
+    const reis = document.createElement('section'); $('#inhoud').appendChild(reis); await OVERZICHT.toon(reis);
+    vak.innerHTML = (actief.length ? '<h2 class="ds-kaart__titel">Op uw bestemming</h2>' + actief.map(o => '<div data-best="' + esc(o.id) + '">' + kies('Dagen in ' + esc(o.vlucht.bestemming), 'data-best-n', [1, 2, 3, 4, 5, 7, 10, 14].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('')) + knop('Kijk wat er is', 'data-best-ja') + '<div data-best-uit></div></div>').join('') : '');
     $('#inhoud').appendChild(vak);
     vak.querySelectorAll('[data-best]').forEach(x => x.querySelector('[data-best-ja]').addEventListener('click', () => {
       const o = actief.find(y => y.id === x.dataset.best), n = Number(x.querySelector('[data-best-n]').value);
       gevolgen.aanbod(x.querySelector('[data-best-uit]'), { stad: o.vlucht.bestemming, van: o.vlucht.datum, tot: new Date(Date.parse(o.vlucht.datum) + n * 86400000).toISOString().slice(0, 10), personen: o.reizigers.filter(y => !y.weg).length });
     }));
-    vak.querySelectorAll('[data-heel]').forEach(x => {
-      const id = x.dataset.heel, los = x.querySelector('[data-heel-los]'), bij = x.querySelector('[data-heel-bij]');
-      if (los) los.addEventListener('click', async () => { los.disabled = true; try { await api('/api/mob/heelreis/loslaten', { id }); meld('Alles is losgelaten.'); herlaad(); } catch (e) { meld(e.message); los.disabled = false; } });
-      if (bij) bij.addEventListener('click', async () => {
-        let g; try { g = (await api('/api/mob/heelreis/bijwerken', { id })).gevolgen; } catch (e) { meld(e.message); return; }
-        const uit = x.querySelector('[data-heel-uit]'); uit.innerHTML = gevolgen.html(Object.assign({ stil: [] }, g)) + knop('Akkoord, werk bij', 'data-heel-ja', 'primair');
-        uit.querySelector('[data-heel-ja]').addEventListener('click', async () => { try { const a = await api('/api/mob/heelreis/bijwerken', { id, akkoord: g.bijkomend }); meld(a.mislukt.length ? 'Niet gelukt: ' + a.mislukt.join(' ') : 'Uw vervoer is bijgewerkt.'); herlaad(); } catch (e) { meld(e.message); } });
-      });
-    });
   }
   return { start, onderMijn };
 };

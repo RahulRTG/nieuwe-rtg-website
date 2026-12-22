@@ -38,6 +38,7 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
   const tafelHerstel = {
     verborgen: id => { const r = alle().find(x => x.id === id); return !!(r && r.vervangt && r.status === 'aangevraagd'); },
     opties(key, id, dagen) { const r = eigen(key, id); return r && lopend(r) ? zoek(r, dagen).slice(0, 4) : []; },
+    anders(key, id) { const r = eigen(key, id); return r && r.status === 'geweigerd' ? zoek(r, 0, [r.supplierCode]).slice(0, 3) : []; },
     vraag(sess, w) {
       const r = eigen(sess.key, w.kenmerk);
       if (!r) return { status: 404, error: 'Reservering niet gevonden.' };

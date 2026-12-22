@@ -13,6 +13,8 @@ module.exports = kern => ({
   reiswijzerVan: bestemming => kern().reiswijzer(bestemming),
   paspoortTotVan: key => kern().paspoortLevensloop.paspoortVervaldatumVan(key),
   vervoerVan: () => kern().mobiliteitReis,
+  // de gekoppelde reisverzekeraar, als het lid er een heeft
+  polisVan: () => kern().reispolis,
   // wie een vervanger kan zoeken, per soort; elk domein regelt zijn eigen aanvraag
   herstelVan: soort => ({ verblijf: kern().verblijfHerstel, reservering: (kern().ervaringLid || {}).tafelHerstel })[soort] || null,
   /* De bronnen waar een andere vlucht iets mee doet, elk apart zodat een kapotte

@@ -87,9 +87,14 @@ module.exports = (ctx) => {
       const o = opdrachtMet(d.ref);
       uit.stand = !o ? 'onbekend' : o.status === 'geannuleerd' ? 'geannuleerd' : ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) ? 'wacht op een chauffeur' : 'chauffeur bevestigd';
       uit.vast = uit.stand === 'chauffeur bevestigd';
+      uit.wie = (o && o.vervoerder) || 'De chauffeur die de rit aanneemt';
+      uit.betaling = 'U betaalt na de rit.';
+      const a = (o && o.annulering) || { gratisTotMin: 5, kostenDeel: 0 };
+      uit.terug = 'Annuleren is kosteloos tot ' + a.gratisTotMin + ' minuten nadat een chauffeur aanneemt' + (a.kostenDeel ? ', daarna ' + Math.round(a.kostenDeel * 100) + '% van de prijs.' : '.');
     } else if (d.soort === 'kaartje') {
       const k = kaartMet(d.ref); uit.stand = k ? 'kaartje ' + kaartStand(k).stand.replace(/-/g, ' ') : 'onbekend'; uit.vast = !!k;
-    } else if (d.soort === 'zelf') { uit.stand = d.doe || 'zelf'; uit.vast = true; }
+      Object.assign(uit, { wie: (k && k.vervoerderNaam) || d.vervoerder, betaling: 'Betaald uit uw RTG-wallet.', terug: 'De vervoerder beslist of u geld terugkrijgt.' });
+    } else if (d.soort === 'zelf') { uit.stand = d.doe || 'zelf'; uit.vast = true; if (d.doe) uit.betaling = 'U betaalt onderweg.'; }
     else { uit.stand = 'staat in RTG'; uit.vast = true; }
     const at = v && d.kant ? nieuweTijd(r, d, v) : null;
     uit.past = !at || at === d.vertrekAt;

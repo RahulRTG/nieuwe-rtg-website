@@ -48,6 +48,8 @@ module.exports = (ctx, { boek, annuleer }) => {
     /* Een aanvraag die zelf al een vervanger is, hoort niet nog eens in de lijst. */
     verborgen: vid => { const v = lijst().find(x => x.id === vid); return !!(v && v.vervangt && v.status === 'aangevraagd'); },
     opties(key, vid, dagen) { const v = eigen(key, vid); return v && lopend(v) ? zoek(v, dagen).slice(0, 4) : []; },
+    /* Een rechtstreekse aanvraag die geweigerd is: wat kan er op die dagen wel? */
+    anders(key, vid) { const v = eigen(key, vid); return v && v.status === 'geweigerd' ? zoek(v, 0, [v.supplierCode + ':' + v.roomId]).slice(0, 3) : []; },
     vraag(sess, w) {
       const v = eigen(sess.key, w.kenmerk);
       if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };

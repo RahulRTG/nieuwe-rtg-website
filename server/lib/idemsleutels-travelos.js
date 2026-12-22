@@ -50,6 +50,16 @@ const SLEUTELS = {
   'POST /api/mob/heelreis/mijn': { leest: true },
   'POST /api/mob/heelreis/loslaten': { nietIdempotent: true, waarom: 'brengt naar een stand (alles los); de handler is daar zelf idempotent op' },
   'POST /api/mob/heelreis/bijwerken': { nietIdempotent: true, waarom: 'zet elke rit bij de huidige vlucht; wat al goed staat wordt overgeslagen' },
+  /* De reisverzekeraar en het overzicht. Koppelen zet een STAND, en ontkoppelen
+     direct na koppelen is een echte tweede stap. Vraag, uitnodiging en antwoord
+     weert de kern zelf: een lopende vraag komt terug, de rest geeft 409. */
+  'POST /api/member/reisoverzicht': { leest: true },
+  'POST /api/member/reispolis': { leest: true },
+  'POST /api/supplier/reispolis': { leest: true },
+  'POST /api/member/reispolis/koppel': { nietIdempotent: true, waarom: 'zet een stand (gekoppeld of niet); de handler is daar zelf idempotent op' },
+  'POST /api/member/reispolis/vraag': { nietIdempotent: true, waarom: 'zonder akkoord leest hij alleen; met akkoord geeft een tweede tik dezelfde lopende vraag terug' },
+  'POST /api/supplier/reispolis/uitnodigen': { nietIdempotent: true, waarom: 'een lopende polis of uitnodiging voor dit lid geeft 409; er komt geen tweede bij' },
+  'POST /api/supplier/reispolis/antwoord': { nietIdempotent: true, waarom: 'een beantwoorde vraag geeft 409; een antwoord wordt nooit overschreven' },
   /* Stoelen en prijs VERVANGEN een stand; terug naar een eerdere prijs binnen
      het venster is een echte derde stap en geen herhaling. */
   'POST /api/lucht/verkoop/zet': { nietIdempotent: true,

@@ -157,7 +157,9 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 | Andere vlucht, reiziger afmelden, annuleren | Eerst een voorstel, dan akkoord; is de prijs intussen anders, dan gebeurt er niets |
 | Geschrapte vlucht: omboeken zonder meerprijs | Ook als de nieuwe vlucht duurder is |
 | De hele reis in één keer: vervoer, vlucht, vervoer | Lukt één onderdeel niet, dan wordt alles teruggedraaid, ook een kaartje dat net betaald was |
-| Alle gevolgen van een andere vlucht in één overzicht | Hotel, tafel, taxi, activiteit en eigen agenda; van de verzekering zegt RTG dat het die niet kent |
+| Alle gevolgen van een andere vlucht in één overzicht | Hotel, tafel, taxi, activiteit, eigen agenda en een gekoppelde reisverzekering |
+| Eén reisnummer en één overzicht per reis | Per dienst: vast of niet, wie levert, wat u betaalt en wat u terugkrijgt |
+| De verzekeraar antwoordt tijdens de verstoring | Een mens bij de verzekeraar beslist; het lid ziet vooraf wat er wordt gestuurd |
 | Zelf een ander hotel of een andere tafel zoeken | De oude boeking blijft tot de nieuwe is bevestigd; na een nee vraagt RTG de volgende |
 | Regelen op de bestemming: slapen, eten, clubs, vip-shopping, wellness, activiteiten, huurauto | Alleen wat op die dagen echt vrij is; geen aanbod betekent geen regel |
 | Zes reisvragen met zekerheid, bron en tijd | Een bord dat achterloopt wordt "weten we nog niet" |
@@ -186,6 +188,12 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 4. **Doorzoeken.** Zegt een hotel nee, dan vraagt RTG het volgende in dezelfde plaats, nooit duurder
    dan wat het lid goedkeurde. Lukt niets, dan blijft de oude boeking staan en krijgt het lid bericht.
 
+5. **Overzien.** Alles van een reis staat onder één reisnummer. Per dienst staat er of het vastligt,
+   wie verantwoordelijk is, wat er betaald is en wat annuleren kost. Zegt een hotel of restaurant nee,
+   dan staan er andere mogelijkheden bij. Kan RTG iets niet lezen, dan zegt het overzicht dat.
+6. **De verzekeraar vragen.** Heeft het lid zijn reisverzekering gekoppeld, dan kan het een andere
+   vlucht voorleggen vóór het akkoord geeft (zie `docs/verzekeraars.md`, paragraaf 3, idee 1).
+
 Wat dit niet doet:
 
 - **Alleen zaken en vervoerders die bij RTG zijn aangesloten.** Treinen, airlines en hotels van buiten
@@ -197,7 +205,7 @@ Wat dit niet doet:
   het geheel en gelden er regels voor garantie. Laat dit nakijken voordat er echt geld loopt.
 
 De code: `server/kern/mobiliteit/heelreis*.js`, `server/kern/luchthaven/gevolgen.js`,
-`server/kern/bestemmingsaanbod.js`, `server/kern/verblijf/vervang.js` en
+`server/kern/bestemmingsaanbod.js`, `server/kern/reisoverzicht.js`, `server/kern/reispolis.js`, `server/kern/verblijf/vervang.js` en
 `server/kern/ervaring/tafel-vervang.js`.
 
 ### De twintig modules

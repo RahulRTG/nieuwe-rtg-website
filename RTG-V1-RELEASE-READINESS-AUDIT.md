@@ -671,8 +671,32 @@ las hun rapporten na.
 | **N21** | P3 | Bewust zo (ronde 5) | `server/routes/member/sessies.js` (sluit-overige) | "Sluit alle andere sessies" trekt per sessie in en verzet `sessies_vanaf` niet. Een openstaande mailwissel of een inlogbewijs blijft dus geldig; voor het inlogbewijs blijft wel een code nodig. | Zelf gezien in de herkeuring van N12 en in de eindkeuring. | Zie besluitpunt 3. |
 | **N22** | Info | OPEN, al aanwezig | kantoorroutes `/api/office/*` met `Idempotency-Key` | 12 'finish'-luisteraars bij een grens van 11: een `MaxListenersExceededWarning` per verzoek, ook in productie. Op de basis waren het 11 bij een grens van 10, dus de marge is gelijk gebleven. | Zelf gezien in de eindkeuring, op vier kantoorroutes. | Uitzoeken welke laag de negende luisteraar hangt; een `close`-luisteraar volstaat daar mogelijk. |
 | **N23** | Info | OPEN, al aanwezig | `server/accounts/herstel.js` tegenover `tokens.js` en `actietokens.js` | De grens wordt gezet met `lib/klok` (te verzetten met `RTG_KLOK`), de uitgifte met `Date.now()`. Onder een verzette klok vallen tokens verkeerd. In productie weigert `RTG_KLOK`. | Zelf gezien in de eindkeuring. | Beide met dezelfde klok. |
-| **N24** | P3 | OPEN, al aanwezig | `server/routes/aanmeldgesprek.js`, `server/kern/sleutelwoorden-uitdaging.js` | Het gesprek schrijft niets in het inlogspoor (`logInlog`), ook geen geweigerde poging. Daarnaast zegt het na de eerste twee woorden alleen "ik hoor je ... terug" als die twee goed waren. Wie gokt, weet dus vóór het derde woord of de eerste twee klopten. | Alleen in de code gelezen, door herkeuring 2 van N3. | Het spoor aansluiten. De echo pas na alle woorden geven. |
+| **N24** | P3 | **FIXED (22 december 2026, buiten een ronde)**, was OPEN, al aanwezig | `server/routes/aanmeldgesprek.js`, `server/kern/sleutelwoorden-uitdaging.js` | Het gesprek schrijft niets in het inlogspoor (`logInlog`), ook geen geweigerde poging. Daarnaast zegt het na de eerste twee woorden alleen "ik hoor je ... terug" als die twee goed waren. Wie gokt, weet dus vóór het derde woord of de eerste twee klopten. | Alleen in de code gelezen, door herkeuring 2 van N3. | Het spoor aansluiten. De echo pas na alle woorden geven. |
 | **N25** | Info | OPEN | PostgreSQL-stand van N11 en N12 | Niet live beproefd met een echte `DATABASE_URL`: de 503 boven de PG-grens, de commit die dan niet komt, en het verse lezen van `sessies_vanaf`. Alleen met de nepmotor van de toetsen. | Volledigheidscriticus van de eindkeuring. | De `*.pg.test.js` en `standbypoort-antwoord` draaien met een database (in CI gebeurt dat voor de PG-toetsen). |
+
+**N24 is later gedicht, buiten een ronde (22 december 2026, niet herkeurd).** Het
+bleek ernstiger dan hier stond: een foute opening telde nergens mee.
+
+- **Vóór:** alleen na twee goede woorden kwam de zin "ik hoor je ... terug". Wie
+  na dat antwoord ophing, had geen poging verbruikt en kon zo per gesprek gratis
+  twee woorden proberen. In het inlogspoor stond er niets van.
+- **Na:** op de opening komt altijd dezelfde zin, ook bij een onbekende naam. Elke
+  opening telt op het gedeelde slot (`server/pinslot.js`), een keer per
+  uitdaging en voordat er gerekend wordt: na vijf zonder geslaagde inlog gaat de
+  naam een minuut dicht. Ook een goede opening telt, anders vertelt het slot welke
+  goed was; een geslaagde inlog zet de teller op nul. Elke poging geeft een regel
+  in het inlogspoor, zonder woorden en zonder de ingetikte naam. Daarnaast draagt
+  de opgeslagen uitkomst van een woord nu een zegel met een sleutel die niet in de
+  opslag staat; bestaande rijen krijgen het bij de start.
+- **Regressie (zakt vóór, slaagt na):** `test/sleutelwoorden-aanval.test.js`,
+  `test/sleutelwoorden-spoor.test.js`, `test/sleutelwoorden-kluis.test.js` en
+  `test/sleutelwoorden.pg.test.js`. Elke bewaking is een keer weggehaald en liet
+  een toets zakken.
+- **Blijft open, en geldt voor elke inlogdeur:** op PostgreSQL komt een weigering
+  met een 401 of 403 niet in het inlogspoor. Een verzoek dat zo eindigt, legt zijn
+  werkkopie niet vast (`server/db/postgres-verzoeken.js`), en de regel zit daarin.
+  Zelf gezien met drie foute wachtwoorden op PostgreSQL 16. Een verloren poging met
+  sleutelwoorden antwoordt met 200 en staat er wel in.
 
 ### Besluitpunten voor de eigenaar
 

@@ -177,7 +177,7 @@
     "schilHerstarts": 9,
     "schilDubbeleVerzoeken": 1,
     "gemeenschapOpenBekend": 0,
-    "bewijsDeelsLokaalRijen": 52,
+    "bewijsDeelsLokaalRijen": 50,
     "bewijsKetenEigen": 10
   },
   "notities": [
@@ -4959,6 +4959,15 @@
       "meter": "bewijsDeelsLokaalRijen nieuw op 52 (op deze tak stond tussentijds 12; op main bestaat de sleutel niet)",
       "reden": "Besluit D2 van de eigenaar (20 december 2026): een mechanisme dat lokaal een echt deel van zijn werk doet, telt als lokaal, maar wat het lokaal NIET draait staat zichtbaar in het register, met een eigen ratel omlaag. Besluit van 21 december: de ratel begint op de eindmeting van de tak. Het tussengetal 12 is halverwege de tak gemeten met een oudere definitie; daarna kwamen er eerlijke soorten bij die het gat groter laten zien en niet de code slechter maken. De eindmeting per soort: checkout 28, ketenwaarde 6, runnersluiting 6, kandidaat 3, geheim 3, voorziening 2, andere-vorm 2, platform 1, grens 1. Elke rij (regel en opdracht) telt per doel een keer, ook als hij om twee redenen hier niet draait; de redenen staan ernaast (deelsLokaalRedenen 61).",
       "waarheen": "BEWIJSLADDER.json (per mechanisme lokaalNiet, met rij, opdracht, soortReden en waarom); telling.deelsLokaalRijen en deelsLokaalRedenen; test/bewijsladder.test.js."
+    },
+    {
+      "datum": "2026-12-22",
+      "soort": "structureel",
+      "sleutel": "bewijsDeelsLokaalRijen",
+      "van": 52,
+      "meter": "bewijsDeelsLokaalRijen 52 -> 50",
+      "reden": "De containerjob in ci.yml is met de overgang naar PostgreSQL 19 ingericht als de lokale ronde: volledige geschiedenis, node uit .nvmrc en npm ci. Daarmee draaien de rijen van scripts/containerproef.js en scripts/backupcontainerproef.js lokaal op dezelfde inrichting als in de keten, en vallen hun twee rijen uit het gat. De nieuwe migratieproef (scripts/pgmigratieproef.js) staat in dezelfde job en heeft geen rij die lokaal niet draait.",
+      "waarheen": "BEWIJSLADDER.json (telling.deelsLokaalRijen, per mechanisme lokaalNiet); .github/workflows/ci.yml, job container; test/bewijsladder.test.js toets 18."
     }
   ],
   "prestatie": {

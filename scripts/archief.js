@@ -9,7 +9,7 @@
    Gebruik:
      npm run archief                               wat er ligt, met aantallen
      npm run archief -- orders-2026-03.jsonl       een bestand uit het archief
-     npm run --silent archief -- <pad> > uit.jsonl een bestand van elders
+     npm run archief --silent -- <pad> > uit.jsonl een bestand van elders
 
    Per record een regel JSON op stdout; meldingen gaan naar stderr. Gaat er iets
    niet open, dan staat dat er en is de uitgang 1. */

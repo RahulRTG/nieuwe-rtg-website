@@ -30,7 +30,7 @@ module.exports = (ctx) => {
      serialiseren; Postgres zelf blijft dan het vangnet.
 
      De kopie draagt alles van de kast en gaat dus net als db.json door de kluis.
-     Teruglezen: `npm run --silent archief -- <pad van de kopie>`. Terugzetten: als
+     Teruglezen: `npm run archief --silent -- <pad van de kopie>`. Terugzetten: als
      db.json in een lege datamap, met dezelfde RTG_ENC_KEY (PRODUCTION.md, "Backup
      en herstel"). Hij gaat weg met de dagback-ups van die dag (opzet/backup.js). */
   function backup() {

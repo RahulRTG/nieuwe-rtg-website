@@ -285,7 +285,7 @@ zichtbaar is -- dat tweede bewijst dat de kluis het weer doet.
 zet eerst de hele kast weg als `<datamap>/backups/pre-upgrade-v<schema>-<tijd>.json`,
 met `RTG_ENC_KEY` verzegeld zoals `db.json`. Hij verdwijnt samen met de
 dagback-ups van die dag. Lezen gaat met
-`npm run --silent archief -- <pad van de kopie> > kast.json`; dat bestand is
+`npm run archief --silent -- <pad van de kopie> > kast.json`; dat bestand is
 leesbaar, dus ruim het daarna op. Terugzetten: volg de stappen hierboven met de
 dagback-up van die dag, haal `store.db` weer uit de herstelmap en zet de kopie
 daar neer als `db.json`, met dezelfde `RTG_ENC_KEY` en `RTG_STORE=sqlite`. De

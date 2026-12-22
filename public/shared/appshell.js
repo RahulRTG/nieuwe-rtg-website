@@ -40,6 +40,43 @@
         if (!res.ok) throw Object.assign(new Error(data.error || foutTekst), { status: res.status, data: data });
         return data;
       },
+      /* Hetzelfde verzoek, maar het antwoord komt in regels JSON binnen
+         (application/x-ndjson): opRegel krijgt elke regel, en de belofte geeft
+         de regel met type "klaar". Antwoordt de server gewoon met JSON (een
+         fout, of een server zonder stroom), dan gedraagt dit zich als call(). */
+      async stroom(pad, body, opRegel) {
+        var headers = { 'Content-Type': 'application/json' };
+        if (this.token) headers['Authorization'] = 'Bearer ' + this.token;
+        var lang = (w.RTGi18n ? w.RTGi18n.lang : 'nl');
+        var res = await fetch((String(pad).indexOf('/api/') === 0 ? '' : prefix) + pad, {
+          method: 'POST', headers: headers,
+          body: JSON.stringify(Object.assign({ lang: lang }, body || {}, { stroom: true }))
+        });
+        var soort = res.headers.get('content-type') || '';
+        if (soort.indexOf('application/x-ndjson') !== 0 || !res.body) {
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok) throw Object.assign(new Error(data.error || foutTekst), { status: res.status, data: data });
+          return data;
+        }
+        var lezer = res.body.getReader(), dec = new TextDecoder(), rest = '', klaar = null;
+        function regel(r) {
+          if (!r.trim()) return;
+          var o; try { o = JSON.parse(r); } catch (e) { return; }
+          if (o.type === 'klaar') klaar = o;
+          else if (o.type === 'fout') throw Object.assign(new Error(o.error || foutTekst), { data: o });
+          else if (opRegel) opRegel(o);
+        }
+        for (;;) {
+          var stap = await lezer.read();
+          if (stap.done) break;
+          rest += dec.decode(stap.value, { stream: true });
+          var i;
+          while ((i = rest.indexOf('\n')) !== -1) { regel(rest.slice(0, i)); rest = rest.slice(i + 1); }
+        }
+        regel(rest + dec.decode());
+        if (!klaar) throw new Error(foutTekst);
+        return klaar;
+      },
       /* Een bestand downloaden dat achter de inlog zit. Nooit via
          window.open('...?token=...'): dat token opent elke schrijfroute van de
          app en belandt in serverlogs, proxylogs, de Referer en de

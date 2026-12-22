@@ -43,13 +43,13 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     AI_TONE, naamEn, dagContext, stemmingVoor, geloofRegel };
   const { aiSystemPrompt, cannedAnswer } = require('./ai/prompt')(ctx);
 
-  // Geeft tekst plus de taal die werkelijk is uitgevoerd.
-  async function generateAiReply(tier, convo, lang, key) {
+  // Geeft tekst plus de werkelijk uitgevoerde taal.
+  async function generateAiReply(tier, convo, lang, key, opTekst) {
     lang = lang || 'nl';
     const gesprek = gesprekVan(convo);
     const last = gesprek.length ? gesprek[gesprek.length - 1].content : '';
 
-    // Een reis hoort bij het lid en wordt een keer gelezen voor alle paden.
+    // De reis van het lid, een keer gelezen voor alle paden.
     const eigenReis = (ledenInhoudVan ? (ledenInhoudVan(key) || {}) : {}).trip || null;
 
     // Opt-in: alleen een gesloten Nederlands contract slaat het model over.
@@ -61,7 +61,7 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
         const pak = chatPakket({ delen: aiSystemPrompt(tier, lang, key, true), convo, toon: AI_TONE,
           venster: vensterVan(anthropic), antwoord: 1024 });
         if (!pak.ok) throw new Error(pak.uitleg);
-        const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 1024, system: pak.system, messages: pak.messages });
+        const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 1024, system: pak.system, messages: pak.messages, opTekst });
         const reply = r.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
         if (reply) modelTekst = reply;
       } catch (e) { console.error('Claude-fout (rahul):', e.message); }
@@ -95,7 +95,7 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       // Gratis/nazorg krijgt service, niet stilzwijgend een betaald AI-model.
       const metAi = user.tier === 'rtg' && opties.betaaldeAi !== false;
       const reply = metAi
-        ? await generateAiReply(user.tier, md.conversation, lang, 'user-' + user.id)
+        ? await generateAiReply(user.tier, md.conversation, lang, 'user-' + user.id, opties.opTekst)
         : { text: 'Voor hulp bij uw account, betaling of nazorg kunt u een medewerker vragen. Bekijk uw hulpvragen via Hulp in de app.', lang: 'nl' };
       md.conversation.push({ from: metAi ? 'rahul' : 'service', text: reply.text,
         lang: reply.lang, at: new Date().toISOString(), channel: metAi ? 'rahul' : 'service' });

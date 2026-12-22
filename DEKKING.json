@@ -1,23 +1,43 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-22T07:55:02.960Z",
-    "commit": "e39ae5bb2783a3d9b067eefa9162ac170db288b5",
+    "op": "2026-12-22T13:04:26.066Z",
+    "commit": "ddf57340a5852a2583b4d8906454c59eb799c8df",
     "broncommit": null,
-    "routesToen": 5708
+    "routesToen": 5713
   },
   "herkomst": {
-    "soort": "lokale-waarnemingsunie",
+    "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 1,
+    "aantalBestanden": 5,
     "bestanden": [
       {
-        "pad": "routes.log",
-        "bytes": 3983549,
-        "sha256": "15e42ec80371a001d083eff211cd2e72991c580b63654cbfb097784d9edc3d99"
+        "pad": "dekking-uit-samengevoegde-prs.log",
+        "bytes": 184624,
+        "sha256": "9122a4cf6fe3c04953ba5c67c44466255dda40c362eb0cdbf726a551a88ef5ac"
+      },
+      {
+        "pad": "integratie-schermen-aa.log",
+        "bytes": 122145,
+        "sha256": "ced765ef9042673d944f0fac90443e3ca8733fec9a82835fa3d8b1c3bff26912"
+      },
+      {
+        "pad": "integratie-schermen-ab.log",
+        "bytes": 160361,
+        "sha256": "d1d949277761d8afb82f9d1cce9f995fc2f7b2a88229de167aa0dd8a82b4722b"
+      },
+      {
+        "pad": "integratie-schermen-ac.log",
+        "bytes": 34963,
+        "sha256": "4381fc1600da7ae95b8e6db962a2787b5024135050fc081101e334e2cd48ad8b"
+      },
+      {
+        "pad": "integratie-toetsen.log",
+        "bytes": 29867,
+        "sha256": "dd3d24a0402ed45ad02068798311f2f7d12d351ae4ee86ce511613d9cbc89664"
       }
     ],
-    "suiteStatus": 1
+    "suiteStatus": null
   },
   "kwalificatie": {
     "status": "NIET_VASTGESTELD",

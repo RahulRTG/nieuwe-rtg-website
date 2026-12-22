@@ -1125,11 +1125,16 @@ const munten = maakMunten({ db, save, muntbetaal });
 
 /* Munt en kaart delen dezelfde getoetste factuurafwikkeling. */
 const { maakSettlement } = require('./kern/settlement');
+const maandgiftNaPas = require('./kern/maandgift-haak').maakMaandgiftHaak({ db, accounts, log,
+  gift: () => (kern.rtfos && kern.rtfos.gift) || null });
 /* payOplaadAfronden als LATE binding: de betaalkern wordt pas verderop gebouwd
    (kernlaag), maar deze functie draait pas als er een webhook binnenkomt -- dan
    staat hij er. Sinds MONEY-012 alleen nog voor oude kaartWachtend-rijen. */
 const settleFactuur = maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd,
-  naAbonnementsbetaling: (ctx) => kern.aanmeldingen.automatisch.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn),
+  naAbonnementsbetaling: async (ctx) => {
+    const uit = await kern.aanmeldingen.automatisch.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn);
+    if (uit && uit.ok === true) maandgiftNaPas(ctx); // de vrijwillige maandgift, zonder te wachten
+    return uit; },
   payOplaadAfronden: (a) => (kern.pay && kern.pay.oplaadAfronden ? kern.pay.oplaadAfronden(a) : null),
   // bevestigt het IBAN waarvandaan is opgeladen, zodat de wachttijd op DIE rekening vervalt
   payIbanBevestigd: (a) => (kern.pay && kern.pay.ibanBevestigd ? kern.pay.ibanBevestigd(a) : null) });

@@ -394,3 +394,30 @@ btw-berekening. De btw hoort in `kern/fiscaal/tarief.js` en nergens anders;
 zolang deze winkel geen fiscale behandeling per artikel draagt, staat er geen
 btw-bedrag op het scherm — een 0 die niemand heeft gerekend is erger dan een
 lege plek.
+
+## 10. De maandgift aan de lokale foundation (22 december 2026)
+
+Besluit van de eigenaar, uitgeschreven in `PRIJZEN.md` §10.3: een vrijwillige
+maandgift, het lid kiest zelf het bedrag (minimaal € 10), geoormerkt op de eigen
+stad. Hij staat in `kern/rtfos/gift-maand.js`.
+
+**Er komt geen betaalweg bij.** De maandgift roept de betaallaag nergens zelf
+aan; hij betaalt alleen langs `gift-betalen.js`, en `test/rtfos-gift.test.js`
+bewaakt dat nu ook voor dit bestand. De bron heet `maandelijkse_donatie` — en
+alleen deze module kan dat zetten, zodat een losse gift zich via de route niet
+als maandgift kan voordoen.
+
+**Twee wegen, en de weg volgt uit wie het is.** Wie een lopende, getekende pas
+heeft, geeft samen met zijn pas: de haak `kern/maandgift-haak.js` hangt achter
+de afwikkeling van een bevestigde pastermijn en wacht daar niet op — mislukt de
+gift, dan is de pas nog steeds betaald. Wie geen pas heeft, tekent een
+machtiging volgens `kern/machtiging.js`; die wordt vastgelegd en **niet geïnd**
+(par. 8: dit huis heeft geen incasso-rail).
+
+**Een maandgift is geen periodieke gift** (besluit 2). Het scherm zegt dat, belooft
+geen aftrek die de ANBI-stand niet draagt, en wijst op het vijfjaarsplan voor wie
+aftrek zonder drempel wil.
+
+**Wat er nog niet is:** het scherm in de app, het incassocontract van de
+stichting, en een bericht aan het lid als een termijn is overgeslagen (het staat
+nu alleen in het eigen overzicht).

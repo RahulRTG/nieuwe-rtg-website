@@ -37,8 +37,11 @@
 module.exports = (ctx, { standVan, voorbereidVan, bronUitGift, termijnAf }) => {
   const { schoon, naarCenten, nu, audit } = ctx;
 
-  async function bevestig(b) {
+  /* `intern` komt nooit van een route: alleen ./gift-maand.js zet `maandgift`,
+     zodat een losse gift zich niet als maandgift kan voordoen. */
+  async function bevestig(b, intern) {
     b = b || {};
+    const maandgift = !!(intern && intern.maandgift === true);
     const codenaam = schoon(b.codenaam, 40);
     if (!codenaam) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
 
@@ -68,7 +71,7 @@ module.exports = (ctx, { standVan, voorbereidVan, bronUitGift, termijnAf }) => {
     const idem = schoon(b.idem, 60) || ('gift-' + codenaam + '-' + centen + '-' + (v.voornemen.project || '') + '-' + nu().slice(0, 10));
     const oms = v.voornemen.soort === 'sponsoring'
       ? 'Sponsoring RTFoundation'
-      : ('Gift RTFoundation' + (v.voornemen.project ? ' -- ' + v.voornemen.project : ''));
+      : ((maandgift ? 'Maandgift' : 'Gift') + ' RTFoundation' + (v.voornemen.project ? ' -- ' + v.voornemen.project : ''));
 
     const betaald = await pay.partnerIn({
       supplierCode: ontvanger.code, codenaam, centen, oms, soort: 'gift', idem
@@ -85,7 +88,7 @@ module.exports = (ctx, { standVan, voorbereidVan, bronUitGift, termijnAf }) => {
            `schoon(b.projectId)`, en dat is precies hoe een verzonnen id in de
            boekhouding van de stichting belandde. */
         projectId: v.voornemen.projectId || null,
-        soort: v.voornemen.soort,
+        soort: maandgift && v.voornemen.soort === 'donatie' ? 'maandelijkse_donatie' : v.voornemen.soort,
         centen, gever: codenaam, anoniem: v.voornemen.anoniem,
         kenmerk: 'online gift', door: codenaam,
         idem: 'gift:' + codenaam + ':' + idem

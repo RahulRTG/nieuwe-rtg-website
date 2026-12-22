@@ -87,6 +87,23 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
     veilig(res, () => rtfos.gift.plan.stop(ik(req), lijf(req)));
   });
 
+  /* De maandgift aan de lokale foundation (kern/rtfos/gift-maand.js). Of het
+     samen met de pas gaat of via een machtiging, beslist de kern uit het
+     account in de sessie -- het verzoek kan dat niet meesturen. */
+  const accountVan = req => (req.session && req.session.account && req.session.account.id) || null;
+  app.post('/api/rtfos/gift/maand/mijn', auth, leesRem, (req, res) => {
+    if (geenGast(req, res)) return;
+    veilig(res, () => rtfos.gift.maand.mijn(ik(req)));
+  });
+  app.post('/api/rtfos/gift/maand/zet', auth, schrijfRem, (req, res) => {
+    if (geenGast(req, res)) return;
+    veilig(res, () => rtfos.gift.maand.zet(ik(req), lijf(req), { accountId: accountVan(req) }));
+  });
+  app.post('/api/rtfos/gift/maand/stop', auth, schrijfRem, (req, res) => {
+    if (geenGast(req, res)) return;
+    veilig(res, () => rtfos.gift.maand.stop(ik(req)));
+  });
+
   /* DE WINKEL. Hij hangt bij de ledendeur en niet bij de giftroutes, en dat is
      het hele punt: een aankoop is geen gift. De etalage mag iedereen met een
      account zien; kopen doet de sessie zelf, en de prijs komt van de server. */

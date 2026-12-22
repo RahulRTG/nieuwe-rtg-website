@@ -184,9 +184,11 @@ module.exports = (ctx) => {
     bronUitGift: (x) => ctx.bronUitGift(x),
     termijnAf: periodiek.termijnAf
   });
+  /* De maandgift aan de lokale foundation: hij betaalt alleen langs `betalen`. */
+  const maand = require('./gift-maand')(ctx, { standVan: stand, bevestigVan: betalen.bevestig });
 
   return { stand, standZet, voorbereid: voornemen.voorbereid, bevestig: betalen.bevestig,
-    plan: periodiek, machtiging, projecten, ontbreekt, STANDEN, VORMEN, ANBI_STANDEN };
+    plan: periodiek, machtiging, maand, projecten, ontbreekt, STANDEN, VORMEN, ANBI_STANDEN };
 };
 module.exports.STANDEN = STANDEN;
 module.exports.VORMEN = VORMEN;

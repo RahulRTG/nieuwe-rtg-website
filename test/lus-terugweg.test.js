@@ -25,6 +25,8 @@ const PAREN = [
   ['een automatisering laten vervallen', 'public/apps/rtgone.html', "'/api/rtgone/automatisering/vervalt'", 'server/routes/rtgone.js', "'/api/rtgone/automatisering/vervalt'"],
   ['een eigen voorstel intrekken', 'public/apps/decision-room.js', "'/api/rtgone/goedkeuring/intrek'", 'server/routes/rtgone.js', "'/api/rtgone/goedkeuring/intrek'"],
   ['het RTG-web in cijfers voor het kantoor', 'public/apps/websitestudio.html', "fetch('/api/office/web/overzicht'", 'server/routes/webmeting.js', "'/api/office/web/overzicht'"],
+  ['sollicitatiepost langer bewaren', 'public/apps/leverancier-rtmail-leiding.js', "api('leiding/verleng'", 'server/routes/rtmail-bestuur.js', "'/api/supplier/rtmail/leiding/verleng'"],
+  ['een juridische hold aanvragen', 'public/apps/leverancier-rtmail-leiding.js', "api('leiding/hold'", 'server/routes/rtmail-bestuur.js', "'/api/supplier/rtmail/leiding/hold'"],
   ['de weggehaalde gesprekken openen', 'public/apps/comm.html', 'archief: !!staat.archief', 'server/routes/member/comm.js', 'archief: !!req.body.archief'],
 ];
 for (const [wat, scherm, aanroep, route, pad] of PAREN) {
@@ -52,4 +54,9 @@ test('een bewerkt bericht laat zien wat er eerst stond, en Wijzig verdwijnt na e
 
 test('de zaak leest dat offline de eindstand van haar site is', () => {
   assert.ok(lees('public/apps/zaakweb.html').includes('"Zet offline" is de eindstand'));
+});
+
+test('het zaakpostvak laadt de knoppen van de leidingsplek en toont ze bij een geopend bericht', () => {
+  const h = lees('public/apps/leverancier-rtmail.html');
+  assert.ok(h.includes('/apps/leverancier-rtmail-leiding.js') && h.includes('RTGMailLeiding.toon(api, volledig'));
 });

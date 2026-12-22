@@ -36,6 +36,8 @@ module.exports = (kern) => {
     isGeblokkeerd: isGeblokkeerd || (() => true),
     zijnVrienden: zijnVrienden || (() => false) });
 
+  const inTaal = require('./comm-taal')(kern);
+
   /* De inbox: alles wat van jou is, uit de kern EN uit de bronnen die nog in
      hun eigen module wonen (kern/comm/bronnen.js). Voor wie kijkt is dat een
      lijst; dat de ene helft hier woont en de andere daar, is een detail van
@@ -44,7 +46,7 @@ module.exports = (kern) => {
     if (geenGast(req, res)) return;
     try {
       comm.levensteken(mij(req));
-      const eigen = comm.inbox(mij(req), { lade: req.body.lade, archief: !!req.body.archief });
+      const eigen = comm.inbox(mij(req), { lade: req.body.lade, archief: !!req.body.archief, zicht: poort.zicht(mij(req)) });
       let extern = [];
       if (!req.body.archief && commBronnen) {
         extern = commBronnen.alles(mij(req), req.session.account);
@@ -68,7 +70,7 @@ module.exports = (kern) => {
      een eigen scherm waar ze thuishoren. Vandaar dat open() daar null geeft en
      deze tak de lezer netjes doorstuurt in plaats van een leeg venster te
      tonen. */
-  app.post('/api/comm/gesprek', auth, (req, res) => {
+  app.post('/api/comm/gesprek', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     try {
       comm.levensteken(mij(req));
@@ -79,7 +81,8 @@ module.exports = (kern) => {
         const rij = (commBronnen.alles(mij(req), req.session.account) || []).find((g) => g.id === id) || {};
         return res.json({ ok: true, gesprek: Object.assign({}, rij, uit, { id, extern: true, typt: [] }) });
       }
-      res.json({ ok: true, gesprek: comm.gesprek(mij(req), id, { aantal: req.body.aantal }) });
+      const g = comm.gesprek(mij(req), id, { aantal: req.body.aantal, zicht: poort.zicht(mij(req)) });
+      res.json({ ok: true, gesprek: await inTaal(mij(req), g) });
     } catch (e) { fout(res, e); }
   });
 
@@ -116,7 +119,7 @@ module.exports = (kern) => {
         ? comm.tussen(mij(req), anderen[0])
         : comm.gesprekMaak({ soort: 'group', deelnemers: [mij(req)].concat(anderen),
           titel: req.body.titel, door: mij(req) });
-      res.json({ ok: true, gesprek: comm.gesprek(mij(req), g.id) });
+      res.json({ ok: true, gesprek: comm.gesprek(mij(req), g.id, { zicht: poort.zicht(mij(req)) }) });
     } catch (e) { fout(res, e); }
   });
 
@@ -145,7 +148,7 @@ module.exports = (kern) => {
       comm.levensteken(mij(req));
       comm.bericht({ gesprekId: id, van: mij(req), tekst: req.body.tekst,
         antwoordOp: req.body.antwoordOp, idem: req.body.idem });
-      res.json({ ok: true, gesprek: comm.gesprek(mij(req), id) });
+      res.json({ ok: true, gesprek: comm.gesprek(mij(req), id, { zicht: poort.zicht(mij(req)) }) });
     } catch (e) { fout(res, e); }
   });
 

@@ -470,7 +470,7 @@
       html += '<span style="display:block;font-size:.7rem;color:var(--rtg-goud);font-weight:600;">' + esc(m.van) + '</span>';
     }
     html += esc(m.weg ? 'Dit bericht is ingetrokken.' : (m.tekst || '(bijlage)'));
-    html += '<span class="onder">' + esc(klok(m.at)) + (m.gewijzigd ? ' &middot; bewerkt' : '') + '</span>';
+    html += '<span class="onder">' + esc(klok(m.at)) + (m.gewijzigd ? ' &middot; bewerkt' : '') + (m.vertaaldUit ? ' &middot; vertaald uit ' + esc(String(m.vertaaldUit).toUpperCase()) : '') + '</span>';
     el.innerHTML = html;
 
     if (!m.weg && !g.extern) {

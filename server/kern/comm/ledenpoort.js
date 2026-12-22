@@ -9,9 +9,11 @@
    voor gesprekken tussen leden (personal en group); een rit, een bestelling of
    een servicezaak heeft zijn eigen module met zijn eigen regels.
 
-   WAT HIER BEWUST NIET IN ZIT: blokkades binnen een groep. Of een groepsbericht
-   van iemand die je blokkeert geweigerd of voor jou verborgen moet worden is
-   een besluit van de eigenaar en geen stille bouw. */
+   IN EEN GROEP VERBERGT EEN BLOKKADE, EN WEIGERT ZE NIET (besluit van de
+   eigenaar, 22 december 2026). Weigeren zou een lid de macht geven om een
+   ander in een hele groep het zwijgen op te leggen. `zicht` levert daarom een
+   leesfilter: wie jij blokkeert of wie jou blokkeert, lees je in een groep
+   niet meer, en de rest van de groep merkt er niets van. */
 'use strict';
 
 const LEDEN = ['personal', 'group'];
@@ -34,7 +36,9 @@ function maakLedenpoort({ tegenover, isGeblokkeerd, zijnVrienden, keur }) {
       if (!k.ok) throw new Error(k.reden);
     }
   }
-  return { schrijf };
+  /* Van wie ziet `mij` berichten? De kern past dit alleen in groepen toe. */
+  const zicht = (mij) => (van) => van === mij || !isGeblokkeerd(mij, van);
+  return { schrijf, zicht };
 }
 
 module.exports = { maakLedenpoort };

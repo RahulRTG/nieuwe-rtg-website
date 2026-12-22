@@ -17,6 +17,7 @@
 'use strict';
 
 const { idVanKey } = require('../lib/lidsleutel');
+const maandgift = require('../kern/maandgift-haak');
 
 module.exports = (kern, hulp) => {
   const { accounts, archief, bewerkCollectie, crypto, db, etaMinutes, findSupplier, onboarding, haversine, keyVanCodenaam, klokVan, leeftijdVan, logActivity, media, notify, openVacatures, notifySupplier, path, rememberSession, save, schoon, sseToCustomer, sseToOffice, supplierState, zetRtgai } = hulp;
@@ -160,11 +161,8 @@ Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto
      boekt langs pay.partnerIn -- de stichting heeft een wallet zoals een
      leverancier -- en bouwt zelf geen betaalweg. Ontbreekt pay, dan weigert die
      module met een reden in plaats van stil te doen alsof er is betaald. */
-  pay: kern.pay,
-  /* Wie geeft samen met zijn pas (kern/rtfos/gift-maand.js)? Wie een lopende,
-     getekende pas heeft. Dat vraagt de giftlaag hier en leest hij niet zelf. */
-  lopendePas: (accountId) => kern.aanmeldingen.contracten.rij().some(c => c.accountId === accountId &&
-    c.automatischAbonnement && ['ACTIEF', 'OPZEGGEND'].includes(c.status)) }));
+  pay: kern.pay, lopendePas: maandgift.lopendePas(kern) }));
+kern.pasAfgewikkeld = maandgift.maakPasAfgewikkeld(kern, { accounts, log: console });
 
 kern.foundationregistratie = require('../kern/foundationregistratie-register')({ db, save, crypto, schoon });
 

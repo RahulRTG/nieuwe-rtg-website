@@ -124,7 +124,7 @@ test('een machtiging int niets, zegt dat, en weigert een maximum onder het maand
   assert.equal(r.geindNu, false);
   assert.equal(r.maandgift.machtiging.ibanEinde, '1234');
   assert.ok(!JSON.stringify(r).includes('0417164300'), 'het volledige rekeningnummer wordt niet bewaard');
-  assert.match(gift.maand.vooraf('Los').tekst, /zou/);
+  assert.match(gift.maand.maandAankondiging('Los').tekst, /zou/);
   const p = await gift.maand.naPasbetaling('Los', { contractId: 'X', termijn: 1 });
   assert.equal(p.geen, true);
   assert.equal(geboekt.length, 0, 'een machtiging boekt niets');
@@ -169,4 +169,27 @@ test('de haak wacht niet en gooit niet: de pasbetaling loopt hier nooit op stuk'
   assert.ok(fouten.some(f => /stuk/.test(f)));
   const zonder = maakMaandgiftHaak({ accounts, gift: () => null, log });
   assert.doesNotThrow(() => zonder({ accountId: 7 }));
+});
+
+test('de afwikkeling geeft haar eigen uitkomst terug, en de gift volgt alleen na een geslaagde', async () => {
+  const { maakPasAfgewikkeld, lopendePas } = require('../server/kern/maandgift-haak');
+  const gezien = [];
+  let uitkomst = { ok: false, status: 'WACHT_OP_KLANT' };
+  const kern = {
+    aanmeldingen: { automatisch: { afgewikkeld: async () => uitkomst },
+      contracten: { vind: () => ({ aanbod: { frequentie: 'jaar' } }),
+        rij: () => [{ accountId: 7, automatischAbonnement: true, status: 'OPZEGGEND' },
+          { accountId: 9, automatischAbonnement: true, status: 'BEEINDIGD' }] } },
+    rtfos: { gift: { maand: { naPasbetaling: async (wie, o) => { gezien.push([wie, o.maanden]); return { ok: true }; } } } }
+  };
+  const af = maakPasAfgewikkeld(kern, { accounts: { getUserById: () => ({ codename: 'Lid' }) }, log: console });
+  assert.deepEqual(await af({ accountId: 7, contractId: 'C7', termijn: 1 }), uitkomst);
+  assert.equal(gezien.length, 0, 'een termijn die nog wacht, gaf toch een gift');
+  uitkomst = { ok: true };
+  assert.deepEqual(await af({ accountId: 7, contractId: 'C7', termijn: 1 }), uitkomst);
+  assert.deepEqual(gezien, [['Lid', 12]]);
+  const pas = lopendePas(kern);
+  assert.equal(pas(7), true);
+  assert.equal(pas(9), false);
+  assert.equal(pas(1), false);
 });

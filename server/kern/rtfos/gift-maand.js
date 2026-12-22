@@ -160,7 +160,7 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
   }
 
   /* De aankondiging bij een machtiging: KLAARGEZET, niet verstuurd. */
-  function vooraf(codenaam) {
+  function maandAankondiging(codenaam) {
     const a = lopend(schoon(codenaam, 40));
     if (!a || a.weg !== 'machtiging') return { ok: true, machtiging: null };
     return Object.assign({ ok: true, kenmerk: a.machtiging.kenmerk, dagenVooraf: regels.AANKONDIGING_DAGEN,
@@ -168,5 +168,5 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
         a.machtiging.kenmerk + ', van de rekening die eindigt op ' + a.machtiging.ibanEinde + '.' }, NIET);
   }
 
-  return { mijn, zet, stop, naPasbetaling, vooraf, MIN_CENTEN };
+  return { mijn, zet, stop, naPasbetaling, maandAankondiging, MIN_CENTEN };
 };

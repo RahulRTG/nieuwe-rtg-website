@@ -1,7 +1,7 @@
 /* De maandgift van een lid gaat SAMEN MET ZIJN PAS (PRIJZEN.md par. 10.5).
    Deze haak hangt achter de afwikkeling van een bevestigde pastermijn
-   (server.js, naAbonnementsbetaling) en zet daar de maandgift in gang langs
-   kern/rtfos/gift-maand.js.
+   (server.js, naAbonnementsbetaling -> kern.pasAfgewikkeld) en zet daar de
+   maandgift in gang langs kern/rtfos/gift-maand.js.
 
    TWEE REGELS:
    1. DE PASBETALING WACHT HIER NIET OP. De gift is een tweede, vrijwillige
@@ -36,4 +36,21 @@ function maakMaandgiftHaak({ contractVan, accounts, gift, log }) {
   };
 }
 
-module.exports = { maakMaandgiftHaak, maandenVan };
+/* Wie geeft samen met zijn pas? Wie een lopende, getekende pas heeft. */
+const lopendePas = kern => accountId => kern.aanmeldingen.contracten.rij().some(c =>
+  c.accountId === accountId && c.automatischAbonnement && ['ACTIEF', 'OPZEGGEND'].includes(c.status));
+
+/* De afwikkeling van een pastermijn, met de maandgift erachter. Hij geeft terug
+   wat de afwikkeling teruggaf, ongewijzigd: de gift verandert die uitkomst niet. */
+function maakPasAfgewikkeld(kern, { accounts, log }) {
+  const naPas = maakMaandgiftHaak({ accounts, log,
+    contractVan: id => kern.aanmeldingen.contracten.vind(id),
+    gift: () => (kern.rtfos && kern.rtfos.gift) || null });
+  return async function pasAfgewikkeld(ctx) {
+    const uit = await kern.aanmeldingen.automatisch.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn);
+    if (uit && uit.ok === true) naPas(ctx);
+    return uit;
+  };
+}
+
+module.exports = { maakMaandgiftHaak, maakPasAfgewikkeld, lopendePas, maandenVan };

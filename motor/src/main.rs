@@ -100,16 +100,25 @@ fn gids_pad() -> PathBuf {
     PathBuf::from(env("RTG_MOTOR_GIDS", "motor-data/gids.bin"))
 }
 
-fn open_kluis() -> rtg_motor::kluis::Kluis {
+/* Open de kluis. Lukt dat niet, dan blijft hij dicht en draait de motor door: het
+   geld in dit proces hangt niet aan de kluis. Er komt nooit stil een lege kluis
+   voor in de plaats; elke kluisroute antwoordt 503 met de reden (zie main) en het
+   log zegt wat er te doen is. */
+fn open_kluis() -> Result<rtg_motor::kluis::Kluis, String> {
     let sleutel = PathBuf::from(env("RTG_KLUIS_KEY_FILE", "motor-data/secret.key"));
     let data = PathBuf::from(env("RTG_KLUIS_DATA", "motor-data/kluis.json"));
     if let Some(dir) = data.parent() {
         let _ = fs::create_dir_all(dir);
     }
-    rtg_motor::kluis::Kluis::open(&sleutel, &data).unwrap_or_else(|e| {
-        eprintln!("[motor] kluis kon niet openen: {}", e);
-        std::process::exit(1);
-    })
+    let k = rtg_motor::kluis::Kluis::open(&sleutel, &data).inspect_err(|e| {
+        eprintln!("[motor] KLUIS DICHT: {}.", e);
+        eprintln!("[motor] De geldroutes draaien door; /api/kluis/* antwoordt 503. Er is niets overschreven.");
+        eprintln!("[motor] Herstel de rechten, of zet {} en {} samen terug uit een back-up, en start opnieuw.",
+            sleutel.display(), data.display());
+        eprintln!("[motor] Haal zelf geen regel of bestand weg: een record vindt zijn sleutel op de plaats in de ring.");
+    })?;
+    eprintln!("[motor] kluis actief: XChaCha20-Poly1305, sleutel-vingerafdruk {}", k.vingerafdruk());
+    Ok(k)
 }
 
 /* Write-behind voor de kluis: elke ~500 ms een versleutelde snapshot als er iets
@@ -424,12 +433,11 @@ fn main() {
     }
 
     // kluis: identiteitskluis met onze eigen ChaCha20-Poly1305 (zero-dep)
-    let router_kluis = {
-        let k = Arc::new(std::sync::Mutex::new(open_kluis()));
-        eprintln!("[motor] kluis actief: XChaCha20-Poly1305, sleutel-vingerafdruk {}", k.lock().unwrap().vingerafdruk());
+    let router_kluis = open_kluis().map(|k| {
+        let k = Arc::new(std::sync::Mutex::new(k));
         start_kluis_flusher(Arc::clone(&k));
         k
-    };
+    });
 
     // De Ontsmetter: malware-scanner (zero-dep, byte-scan in een enkele pass)
     let router_av = Arc::new(std::sync::Mutex::new(AvStand::default()));
@@ -456,7 +464,10 @@ fn main() {
             return gids_route(&router_gids, req);
         }
         if req.path.starts_with("/api/kluis/") {
-            return kluis_route(&router_kluis, req);
+            return match &router_kluis {
+                Ok(k) => kluis_route(k, req),
+                Err(reden) => fout(503, &format!("De kluis is dicht: {}.", reden)),
+            };
         }
         if req.path.starts_with("/api/av/") {
             return av_route(&router_av, req);

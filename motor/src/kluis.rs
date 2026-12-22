@@ -11,7 +11,7 @@
    sleutel wordt nooit gelogd of teruggegeven; de status toont alleen een
    niet-omkeerbare vingerafdruk.
 
-   Twee harde garanties bovenop de encryptie zelf:
+   Drie harde garanties bovenop de encryptie zelf:
 
    1. CONTEXT-BINDING (AAD). Elk record wordt verzegeld met zijn eigen sleutel/
       codenaam als "additional authenticated data". Een blob dat onder codenaam
@@ -26,7 +26,13 @@
       schrijven we EERST de nieuwe keyring naar schijf (fsync) en pas daarna
       hersleutelen we de records. Crasht de motor halverwege, dan wijst elk blob
       nog steeds naar een sleutel die op schijf staat -- niets wordt onleesbaar.
-      De actieve (nieuwste) sleutel is altijd de laatste in de keyring. */
+      De actieve (nieuwste) sleutel is altijd de laatste in de keyring.
+
+   3. DICHT BIJ TWIJFEL. Alleen een echte eerste start (geen sleutelbestand EN
+      geen datafile) maakt een verse keyring. Staat er al iets dat onleesbaar of
+      beschadigd is, dan gaat de kluis niet open en blijven de bestanden zoals ze
+      zijn: een nieuwe sleutel over een kapotte ring heen maakt elk record
+      voorgoed onleesbaar. De motor draait dan door zonder kluis (zie main.rs). */
 use crate::aead;
 use crate::json::Json;
 use std::collections::HashMap;
@@ -155,81 +161,111 @@ fn schrijf_keyring(pad: &Path, sleutels: &[[u8; SLEUTEL_LEN]], generatie: u64) -
     Ok(())
 }
 
-/* Laad de keyring uit het sleutelbestand (hex, één sleutel per regel), of maak
-   er een met de OS-CSPRNG en schrijf hem weg. Backwards-compatibel: een oud
-   bestand met één sleutel (geen newline) leest gewoon als keyring met lengte 1.
-   Onherkenbare regels worden overgeslagen; als er geen enkele geldige sleutel is
-   maken we een verse keyring. */
-fn laad_of_maak_keyring(pad: &Path) -> io::Result<(Vec<[u8; SLEUTEL_LEN]>, u64)> {
+/* Staat er iets op dit pad? Bewust niet `Path::exists`: dat zegt ook "nee" als we
+   er niet bij mogen of als een koppeling nergens heen wijst. "Nee" betekent hier
+   dat er een nieuwe sleutel mag komen, dus twijfel is een fout en geen nee. */
+fn staat_er(pad: &Path, wat: &str) -> Result<bool, String> {
+    match fs::symlink_metadata(pad) {
+        Ok(_) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(format!("{} is niet te bereiken: {}", wat, e)),
+    }
+}
+
+/* Laad de keyring uit het sleutelbestand (hex, één sleutel per regel, de generatie
+   als laatste regel), of maak er bij een eerste start een met de OS-CSPRNG.
+   Backwards-compatibel: een oud bestand met één sleutel (geen newline, geen
+   generatie) leest gewoon als keyring met lengte 1 op generatie 0.
+
+   Alles wat geen geldige regel is, is een fout; er wordt niets overgeslagen en
+   niets overschreven. Een blob vindt zijn sleutel op POSITIE: wie één regel
+   overslaat, laat alle volgende blobs naar de verkeerde sleutel wijzen. De melding
+   noemt alleen het regelnummer. De regel zelf kan een bijna hele sleutel zijn, en
+   deze tekst gaat naar het log en naar de 503. */
+fn laad_of_maak_keyring(pad: &Path, heeft_data: bool) -> Result<(Vec<[u8; SLEUTEL_LEN]>, u64), String> {
     /* De keyring krijgt direct zijn maximale capaciteit. Dat is geen
        micro-optimalisatie maar hygiene: zou de Vec later hergroeien (bij
        `roteer_sleutel`), dan kopieert hij zijn inhoud naar een nieuwe buffer en
        geeft de OUDE ongewist vrij -- met alle sleutels er nog in. Drop wist
        alleen de buffer die de Vec op dat moment vasthoudt. Met de capaciteit
        vooraf gebeurt die hergroei nooit. 255 x 32 byte is 8 KB, verwaarloosbaar. */
-    if let Ok(tekst) = fs::read_to_string(pad) {
-        let mut ring = Vec::with_capacity(MAX_SLEUTELS);
-        let mut generatie: u64 = 0;
-        for regel in tekst.lines() {
-            let regel = regel.trim();
-            if regel.is_empty() {
-                continue;
-            }
-            if let Some(g) = regel.strip_prefix("gen ") {
-                generatie = g.trim().parse().unwrap_or(0);
-                continue;
-            }
-            if let Some(b) = van_hex(regel) {
-                if b.len() == SLEUTEL_LEN && ring.len() < MAX_SLEUTELS {
-                    let mut k = [0u8; SLEUTEL_LEN];
-                    k.copy_from_slice(&b);
-                    ring.push(k);
-                }
-            }
-        }
-        if !ring.is_empty() {
-            return Ok((ring, generatie));
-        }
-    }
-    let mut k = [0u8; SLEUTEL_LEN];
-    aead::os_random(&mut k)?;
     let mut ring = Vec::with_capacity(MAX_SLEUTELS);
-    ring.push(k);
-    schrijf_keyring(pad, &ring, 0)?;
-    Ok((ring, 0))
+    if !staat_er(pad, "sleutelring")? {
+        if heeft_data {
+            return Err("sleutelring ontbreekt terwijl er wel een kluisbestand staat".into());
+        }
+        let mut k = [0u8; SLEUTEL_LEN];
+        aead::os_random(&mut k).map_err(|e| format!("geen willekeur voor een sleutel: {}", e))?;
+        ring.push(k);
+        schrijf_keyring(pad, &ring, 0).map_err(|e| format!("nieuwe sleutelring is niet te schrijven: {}", e))?;
+        return Ok((ring, 0));
+    }
+    let tekst = fs::read_to_string(pad).map_err(|e| format!("sleutelring is niet leesbaar: {}", e))?;
+    let mut generatie: Option<u64> = None;
+    for (n, regel) in tekst.lines().enumerate() {
+        let regel = regel.trim();
+        if regel.is_empty() {
+            continue;
+        }
+        let kapot = || format!("sleutelring is beschadigd op regel {}", n + 1);
+        if generatie.is_some() {
+            return Err(kapot()); // de generatie is altijd de laatste regel
+        }
+        if let Some(g) = regel.strip_prefix("gen ") {
+            generatie = Some(g.trim().parse().map_err(|_| kapot())?);
+            continue;
+        }
+        let k: [u8; SLEUTEL_LEN] = van_hex(regel).and_then(|b| b.try_into().ok()).ok_or_else(kapot)?;
+        // een dubbele sleutel schuift de posities op, net als een ontbrekende
+        if ring.len() == MAX_SLEUTELS || ring.contains(&k) {
+            return Err(kapot());
+        }
+        ring.push(k);
+    }
+    if ring.is_empty() {
+        return Err("sleutelring is leeg".into());
+    }
+    Ok((ring, generatie.unwrap_or(0)))
 }
 
 impl Kluis {
-    pub fn open(sleutel_pad: &Path, data_pad: &Path) -> io::Result<Kluis> {
-        let (sleutels, keyring_gen) = laad_of_maak_keyring(sleutel_pad)?;
+    /* Open de kluis, of zeg waarom dat niet kan. Een datafile die er staat maar
+       niet te lezen is, is geen lege kluis: wie hem zo opent, schrijft hem bij de
+       eerstvolgende flush leeg. Eerst de ring lezen, dan de datafile: de flusher
+       schrijft andersom, dus een flush ertussen lijkt nooit op een terugrol. */
+    pub fn open(sleutel_pad: &Path, data_pad: &Path) -> Result<Kluis, String> {
+        let heeft_data = staat_er(data_pad, "kluisbestand")?;
+        let (sleutels, keyring_gen) = laad_of_maak_keyring(sleutel_pad, heeft_data)?;
         let vaf = vingerafdruk(&sleutels[sleutels.len() - 1]);
-        let mut store = HashMap::new();
-        let mut manifest_blob: Option<Vec<u8>> = None;
-        if let Ok(tekst) = fs::read_to_string(data_pad) {
-            if let Ok(Json::Obj(m)) = crate::json::parse(&tekst) {
-                for (k, v) in m {
-                    if let Some(h) = v.as_str() {
-                        if let Some(b) = van_hex(h) {
-                            if k == MANIFEST_KEY {
-                                manifest_blob = Some(b);
-                            } else {
-                                store.insert(k, b);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        // nu al in `k`: ketst de datafile hieronder af, dan wist Drop de sleutels
         let mut k = Kluis {
             sleutels,
             sleutel_pad: sleutel_pad.to_path_buf(),
             vingerafdruk: vaf,
-            store,
+            store: HashMap::new(),
             pad: data_pad.to_path_buf(),
             generatie: keyring_gen,
             geknoeid: false,
             vuil: false,
         };
+        let mut manifest_blob: Option<Vec<u8>> = None;
+        if heeft_data {
+            let tekst = fs::read_to_string(data_pad).map_err(|e| format!("kluisbestand is niet leesbaar: {}", e))?;
+            let m = match crate::json::parse(&tekst) {
+                Ok(Json::Obj(m)) => m,
+                _ => return Err("kluisbestand is beschadigd: geen geldige JSON".into()),
+            };
+            for (key, v) in m {
+                // geen hex = valt weg, en dan klopt de recordset niet meer met het manifest
+                if let Some(b) = v.as_str().and_then(van_hex) {
+                    if key == MANIFEST_KEY {
+                        manifest_blob = Some(b);
+                    } else {
+                        k.store.insert(key, b);
+                    }
+                }
+            }
+        }
         // Integriteit van de HELE kluis (niet alleen per record): controleer het
         // gezegelde manifest. Zo valt op als iemand met schijftoegang een record
         // WIST, een record TOEVOEGT, of de datafile TERUGROLT naar een oudere
@@ -576,7 +612,8 @@ mod tests {
             k.bewaar("X", "geheim").unwrap();
             std::fs::write(&dp, k.snapshot().dump()).unwrap();
         }
-        // open met een ANDERE sleutel: de blobs zijn onleesbaar
+        // open met een ANDERE sleutel (uit een eigen kluis): de blobs zijn onleesbaar
+        drop(Kluis::open(&d.join("b.key"), &d.join("b.json")).unwrap());
         let k2 = Kluis::open(&d.join("b.key"), &dp).unwrap();
         assert!(k2.onthul("X").is_none(), "een andere sleutel mag niets kunnen onthullen");
         std::fs::remove_dir_all(&d).ok();
@@ -832,6 +869,184 @@ mod tests {
         let k2 = Kluis::open(&kp, &dp).unwrap();
         assert_eq!(k2.geknoeid, false, "datafile één generatie voor is normaal na een crash, geen terugrol");
         assert_eq!(k2.onthul("NEVEL").unwrap(), "een");
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een kluis zoals de motor hem schreef vóór hij dichtging bij twijfel: via
+       /api/kluis/bewaar en de flusher, met de code van commit a06a4fca. NEVEL staat
+       onder sleutel 0, SPOOK en het manifest onder sleutel 1, generatie 2. De twee
+       sleutels zijn met opzet een zichtbaar patroon en beschermen niets. */
+    const OUDE_RING: &str = "\
+         000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\n\
+         202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f\n\
+         gen 2\n";
+    const OUDE_DATA: &str = "\
+         {\"NEVEL\":\"007afce4169405ce188ff863749c4901acc290dc99904a4e0600586778838c55be4a4833df2a2053275a7d2e5d78358c\
+         6f6fd98b216c3a2571c10814fb898f9df0c5e259ba86c382077f9a0c97666dc8ceaa22ef2b0dea0a5914977d38683176\
+         d8ff2cc9c897ad68bd\",\
+         \"SPOOK\":\"012dbfd5b45f3d819eb73c59652b2ab34abc86ce3af41ac791351c8cf7b56b85136a8ddb9aacd7a57e7d04e3943cf335\
+         6d9d450bf2f48ea7c6bc865dc3f1e4daf2d1277f1ca2767543c6972f5186c4a9659d4460583b630d595d8e4d11e0703a\
+         d22dea580bb0e0ff4d\",\
+         \"__manifest__\":\"01f9f940b99466413c37cb7c316e205f2a305a6d33744ecea386ca4baefab1d89871f05b7800c0c82f5e3ff914358d61\
+         69ea4bd0bfb973a8f77636cd\"}";
+
+    /// Een verse map met deze twee bestanden; `None` = dat bestand is er niet.
+    fn leg_neer(ring: Option<&[u8]>, data: Option<&str>) -> (PathBuf, PathBuf, PathBuf) {
+        let d = tmp();
+        let (kp, dp) = (d.join("secret.key"), d.join("kluis.json"));
+        if let Some(r) = ring { std::fs::write(&kp, r).unwrap(); }
+        if let Some(t) = data { std::fs::write(&dp, t).unwrap(); }
+        (d, kp, dp)
+    }
+
+    /// Alles wat er in de map staat, zodat "er is niets geschreven" na te tellen is.
+    fn inhoud(d: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+        let mut uit: Vec<_> = std::fs::read_dir(d).unwrap().map(|e| e.unwrap().path())
+            .map(|p| { let b = std::fs::read(&p).ok(); (p, b) }).collect();
+        uit.sort();
+        uit
+    }
+
+    /// Openen moet mislukken en op schijf niets veranderen. Geeft de reden terug.
+    fn blijft_dicht(d: &Path, kp: &Path, dp: &Path, wat: &str) -> String {
+        let voor = inhoud(d);
+        let reden = Kluis::open(kp, dp).err().unwrap_or_else(|| panic!("{}: de kluis ging open", wat));
+        assert_eq!(inhoud(d), voor, "{}: er is iets op schijf veranderd", wat);
+        reden
+    }
+
+    #[test]
+    fn bestaande_kluis_gaat_zonder_extra_stap_open() {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let voor = inhoud(&d);
+        let mut k = Kluis::open(&kp, &dp).unwrap();
+        assert!(!k.geknoeid && k.mag_schrijven());
+        assert_eq!((k.sleutelversies(), k.aantal(), k.generatie), (2, 2, 2));
+        assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel", "onder de eerste sleutel");
+        assert_eq!(k.onthul("SPOOK").unwrap(), "dossier van spook", "onder de nieuwste sleutel");
+        assert_eq!(inhoud(&d), voor, "alleen openen schrijft niets");
+        k.bewaar("MIST", "kan er gewoon bij").unwrap();
+        std::fs::remove_dir_all(&d).ok();
+
+        // de oudste vorm: één sleutel, geen newline, geen generatie, nog geen data
+        let (d, kp, dp) = leg_neer(Some(&OUDE_RING.as_bytes()[..64]), None);
+        let voor = inhoud(&d);
+        let k = Kluis::open(&kp, &dp).unwrap();
+        assert!(!k.geknoeid);
+        assert_eq!((k.sleutelversies(), k.generatie), (1, 0));
+        assert_eq!(inhoud(&d), voor);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Eerste start: er komt een ring, en de volgende start gebruikt DIE ring. Zo
+       staat een installatie erbij waar nog niets in de kluis is gezet. */
+    #[test]
+    fn eerste_start_maakt_een_ring_en_de_tweede_houdt_hem() {
+        let d = tmp();
+        let (kp, dp) = (d.join("nieuw").join("secret.key"), d.join("nieuw").join("kluis.json"));
+        let k = Kluis::open(&kp, &dp).unwrap();
+        assert!(!k.geknoeid && k.mag_schrijven());
+        let ring = std::fs::read_to_string(&kp).unwrap();
+        assert_eq!((ring.lines().next().unwrap().len(), ring.lines().nth(1)), (64, Some("gen 0")));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(&kp).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        let k2 = Kluis::open(&kp, &dp).unwrap();
+        assert!(!k2.geknoeid && k2.mag_schrijven());
+        assert_eq!(k2.vingerafdruk(), k.vingerafdruk(), "de tweede start houdt dezelfde sleutel");
+        assert_eq!(std::fs::read_to_string(&kp).unwrap(), ring);
+        std::fs::remove_dir_all(&d).ok();
+
+        // een ring die niet op schijf komt, is geen ring: na een herstart is hij weg
+        let (d, kp, dp) = leg_neer(None, None);
+        std::fs::create_dir(d.join("secret.tmp")).unwrap();
+        assert!(blijft_dicht(&d, &kp, &dp, "tijdelijk bestand bezet").starts_with("nieuwe sleutelring is niet te schrijven"));
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een regel overslaan schuift alle sleutels erna op, en een verse ring maakt
+       elk record voorgoed onleesbaar. De reden is hier letterlijk nageteld: er mag
+       geen stuk van de regel zelf in staan, want dat is sleutelmateriaal. */
+    #[test]
+    fn beschadigde_sleutelring_is_een_fout_en_blijft_staan() {
+        let (nul, een) = (&OUDE_RING[..64], &OUDE_RING[65..129]);
+        let te_veel: String = (0..=MAX_SLEUTELS).map(|i| format!("{:064x}\n", i)).collect();
+        for (wat, ring, reden) in [
+            ("eerste sleutel met een vreemd teken", OUDE_RING.replacen("00", "0z", 1), "sleutelring is beschadigd op regel 1"),
+            ("tweede sleutel een teken te kort", OUDE_RING.replace("3f\n", "3\n"), "sleutelring is beschadigd op regel 2"),
+            ("tweede sleutel een byte te kort", OUDE_RING.replace("3f\n", "\n"), "sleutelring is beschadigd op regel 2"),
+            ("een regel die niets is", format!("\n# sleutels\n{}", OUDE_RING), "sleutelring is beschadigd op regel 2"),
+            ("een dubbele sleutel", format!("{}\n{}", nul, OUDE_RING), "sleutelring is beschadigd op regel 2"),
+            ("meer sleutels dan een versie kan aanwijzen", te_veel, "sleutelring is beschadigd op regel 256"),
+            ("een generatie die geen getal is", OUDE_RING.replace("gen 2", "gen z"), "sleutelring is beschadigd op regel 3"),
+            ("een tweede, lagere generatie", format!("{}gen 0\n", OUDE_RING), "sleutelring is beschadigd op regel 4"),
+            ("een sleutel na de generatie", format!("{}\ngen 2\n{}\n", nul, een), "sleutelring is beschadigd op regel 3"),
+            ("een leeg bestand", String::new(), "sleutelring is leeg"),
+            ("alleen witregels", "\n  \n".into(), "sleutelring is leeg"),
+            ("alleen een generatie", "gen 2\n".into(), "sleutelring is leeg"),
+        ] {
+            for data in [Some(OUDE_DATA), None] {
+                let (d, kp, dp) = leg_neer(Some(ring.as_bytes()), data);
+                assert_eq!(blijft_dicht(&d, &kp, &dp, wat), reden, "{}", wat);
+                std::fs::remove_dir_all(&d).ok();
+            }
+        }
+    }
+
+    /* "Niet te lezen" is iets anders dan "niet aanwezig". Foute rechten staan in
+       tests/kluis_startup.rs: root leest daar doorheen, dus dat vraagt een eigen
+       proces onder een andere gebruiker. */
+    #[cfg(unix)]
+    #[test]
+    fn onleesbare_sleutelring_is_geen_eerste_start() {
+        for data in [Some(OUDE_DATA), None] {
+            let (d, kp, dp) = leg_neer(Some(&[0xff; 65]), data);
+            assert!(blijft_dicht(&d, &kp, &dp, "geen tekst").starts_with("sleutelring is niet leesbaar"));
+            std::fs::remove_file(&kp).unwrap();
+            std::fs::create_dir(&kp).unwrap();
+            assert!(blijft_dicht(&d, &kp, &dp, "een map").starts_with("sleutelring is niet leesbaar"));
+            std::fs::remove_dir(&kp).unwrap();
+            std::os::unix::fs::symlink(d.join("volume/secret.key"), &kp).unwrap();
+            assert!(blijft_dicht(&d, &kp, &dp, "een koppeling naar niets").starts_with("sleutelring is niet leesbaar"));
+            assert!(std::fs::symlink_metadata(&kp).unwrap().file_type().is_symlink(), "de koppeling staat er nog");
+            std::fs::remove_dir_all(&d).ok();
+        }
+    }
+
+    #[test]
+    fn verdwenen_sleutelring_krijgt_geen_vervanger_zolang_er_data_is() {
+        let (d, kp, dp) = leg_neer(None, Some(OUDE_DATA));
+        assert_eq!(blijft_dicht(&d, &kp, &dp, "ring weg"), "sleutelring ontbreekt terwijl er wel een kluisbestand staat");
+        // zet hem terug en alles is er weer
+        std::fs::write(&kp, OUDE_RING).unwrap();
+        let k = Kluis::open(&kp, &dp).unwrap();
+        assert!(!k.geknoeid);
+        assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel");
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een datafile die er staat maar niet te lezen is, opende eerst als een lege
+       kluis. Op generatie 0 (crash tussen datafile en anker) zelfs schrijfbaar, en
+       dan schreef de eerstvolgende flush de oude records weg. */
+    #[test]
+    fn onleesbaar_kluisbestand_is_geen_lege_kluis() {
+        for ring in [OUDE_RING, &OUDE_RING.replace("gen 2", "gen 0")] {
+            for data in ["", "{", &OUDE_DATA[..300], "[]", "null"] {
+                let (d, kp, dp) = leg_neer(Some(ring.as_bytes()), Some(data));
+                assert_eq!(blijft_dicht(&d, &kp, &dp, data), "kluisbestand is beschadigd: geen geldige JSON");
+                std::fs::remove_dir_all(&d).ok();
+            }
+            let (d, kp, dp) = leg_neer(Some(ring.as_bytes()), None);
+            std::fs::create_dir(&dp).unwrap();
+            assert!(blijft_dicht(&d, &kp, &dp, "een map").starts_with("kluisbestand is niet leesbaar"));
+            std::fs::remove_dir_all(&d).ok();
+        }
+        // weten we niet of hij er is, dan is dat ook geen eerste start: geen nieuwe ring
+        let (d, kp, geen_map) = leg_neer(None, Some("een bestand waar een map hoort"));
+        let reden = blijft_dicht(&d, &kp, &geen_map.join("kluis.json"), "pad loopt dood");
+        assert!(reden.starts_with("kluisbestand is niet te bereiken"), "{}", reden);
         std::fs::remove_dir_all(&d).ok();
     }
 }

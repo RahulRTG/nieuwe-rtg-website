@@ -51,6 +51,8 @@ Omgeving:
 | `RTG_MOTOR_MAXCONN`| `1024`                 | plafond gelijktijdige verbindingen|
 | `RTG_MOTOR_DATA`   | `motor-data/state.json`| snapshot-bestand (durability)     |
 | `RTG_MOTOR_TOKEN`  | *(leeg)*               | gedeeld geheim voor de poortwacht (min. 16 tekens) |
+| `RTG_KLUIS_KEY_FILE` | `motor-data/secret.key`| sleutelring van de kluis          |
+| `RTG_KLUIS_DATA`   | `motor-data/kluis.json`| versleutelde records van de kluis |
 | `RTG_KLUIS_NEGEER_GEKNOEID` | *(leeg)*      | `1` = schrijven toestaan ondanks een niet-kloppend kluis-manifest |
 
 ### De poortwacht
@@ -218,6 +220,15 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     statusbord toont `geknoeid`. Restrisico: wie óók het sleutelbestand
     terugrolt naar exact dezelfde oude generatie krijgt een oude-maar-consistente
     stand; forgen of records mengen lukt daarmee nog steeds niet.
+  - **Dicht bij twijfel:** alleen een eerste start, zonder sleutelbestand én
+    zonder datafile, maakt een verse sleutel. Is de sleutelring leeg, onleesbaar
+    of op één regel beschadigd, ontbreekt hij terwijl er een datafile staat, of
+    is die datafile zelf niet te lezen, dan gaat de kluis niet open en blijven
+    beide bestanden zoals ze zijn. Een kapotte regel overslaan kan niet: een
+    record vindt zijn sleutel op positie. Het geld in hetzelfde proces draait
+    door, elke `/api/kluis/*` antwoordt 503 met de reden, en het log zegt wat er
+    te herstellen is. Restrisico: zijn beide bestanden weg, dan is dat van een
+    eerste start niet te onderscheiden.
   - **Sleutel wissen bij afsluiten** (zeroize-on-drop over de hele keyring,
     black_box-beschermd).
   - Verse willekeurige nonce per record (/dev/urandom), sleutel gescheiden van de

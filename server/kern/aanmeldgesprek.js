@@ -20,6 +20,7 @@
    het inlog-pad in ./aanmeldgesprek-inlog.js; hier staan de gespreksstaat en
    het doel-onderscheid. */
 
+const crypto = require('crypto');
 const maakHulp = require('./aanmeldgesprek-hulp');
 const aanmeldStap = require('./aanmeldgesprek-aanmeld');
 const maakInlog = require('./aanmeldgesprek-inlog');
@@ -43,7 +44,9 @@ function maakAanmeldgesprek({ db, schoon, leeftijdVan, swStart, swZeg }) {
 
   function intakeStart() {
     opruimen();
-    const id = 'ag' + nu().toString(36) + Math.random().toString(36).slice(2, 8);
+    /* Het nummer van het gesprek is de sleutel ervan: wie het kent praat mee, ook
+       halverwege een inlog. Hier stond de tijd plus zes tekens uit Math.random. */
+    const id = 'ag' + crypto.randomBytes(16).toString('hex');
     const g = { stap: 'doel', velden: {}, warmte: 0, beurten: 0, at: nu(), werkgever: null };
     gesprekken.set(id, g);
     return { id, tekst: 'Ik ben Rahul. Aanmelden, inloggen, of eerst uitleg?' };

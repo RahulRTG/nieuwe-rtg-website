@@ -32,6 +32,18 @@ function posities(tekst) {
   return uit;
 }
 
+/* Het nummer van een gesprek is de sleutel ervan: wie het kent, praat mee, ook
+   halverwege een inlog. Het hangt dus niet aan de klok en niet aan Math.random. */
+test('een gespreksnummer is niet te raden', (t) => {
+  t.mock.method(Math, 'random', () => 0);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 1) });
+  const { maakAanmeldgesprek } = require('../server/kern/aanmeldgesprek');
+  const { intakeStart } = maakAanmeldgesprek({ db: { data: {} }, schoon: String, leeftijdVan: () => 30 });
+  const nummers = Array.from({ length: 50 }, () => intakeStart().id);
+  assert.equal(new Set(nummers).size, 50);
+  for (const n of nummers) assert.match(n, /^ag[0-9a-f]{32}$/);
+});
+
 test('de poort is van Rahul: aanmelden en inloggen als gesprek', async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ag-'));
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });

@@ -115,6 +115,7 @@ fn open_kluis() -> rtg_motor::kluis::Kluis {
 /* Write-behind voor de kluis: elke ~500 ms een versleutelde snapshot als er iets
    veranderde. De klaartekst raakt de schijf nooit. */
 fn start_kluis_flusher(kluis: Arc<std::sync::Mutex<rtg_motor::kluis::Kluis>>) {
+    let mut gemeld = false; // een storing een keer melden, niet twee keer per seconde
     thread::spawn(move || loop {
         thread::sleep(Duration::from_millis(500));
         let (pad, tekst) = {
@@ -130,9 +131,24 @@ fn start_kluis_flusher(kluis: Arc<std::sync::Mutex<rtg_motor::kluis::Kluis>>) {
                 eprintln!("[motor] kluis GEKNOEID: flush overgeslagen, datafile blijft ongemoeid voor onderzoek.");
                 continue;
             }
-            k.vuil = false;
-            // momentopname bumpt de generatie en zegelt een vers manifest mee
-            (k.pad().to_path_buf(), k.momentopname().dump())
+            /* momentopname bumpt de generatie en zegelt een vers manifest mee. Lukt dat
+               niet (geen willekeur, dus geen nonce), dan schrijven we niets: de vorige
+               stand blijft staan, en `vuil` ook, zodat de volgende ronde het opnieuw
+               probeert en de wijziging niet verloren gaat. */
+            match k.momentopname() {
+                Ok(stand) => {
+                    k.vuil = false;
+                    gemeld = false;
+                    (k.pad().to_path_buf(), stand.dump())
+                }
+                Err(e) => {
+                    if !gemeld {
+                        eprintln!("[motor] kluis NIET weggeschreven: {}. De vorige stand blijft staan; elke halve seconde een nieuwe poging.", e);
+                    }
+                    gemeld = true;
+                    continue;
+                }
+            }
         };
         let tmp = pad.with_extension("tmp");
         if fs::write(&tmp, tekst.as_bytes()).is_ok() && fs::rename(&tmp, &pad).is_ok() {

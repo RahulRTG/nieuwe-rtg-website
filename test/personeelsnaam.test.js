@@ -32,6 +32,7 @@
      zwijgen over RTG_VAULT_RING bij een nieuwe sleutel      toets 5
      voegToe() zonder savepoint                              toets 6
      ... en met de naam leesbaar in de INSERT                toets 1, 6
+     een mislukte rij die zijn savepoint open laat           toets 6b
    Alleen de naam leesbaar in de INSERT, met savepoint, blijft groen: dan staat de rij
    pas gezegeld in de WAL. De lege plek is daar de tweede grendel.
 
@@ -254,4 +255,17 @@ test('6. een crash tussen de rij en zijn zegel laat geen medewerker zonder naam 
     console.log(JSON.stringify([rijen, s.name, a.listStaff('CRASH').length]));`], dir);
   assert.deepEqual(JSON.parse(na.stdout), [0, 'Zilvermeeuw', 1]);
   assert.equal(treffers(dir, 'Zilvermeeuw'), 0);
+});
+
+test('6b. mislukt een nieuwe rij, dan staat wat daarna komt gewoon op schijf', () => {
+  const g = { supplierCode: 'DUBBEL', name: 'Zilvermeeuw', pin: '1234', memberId: 4242 };
+  accounts.createStaffZaai(g);
+  assert.throws(() => accounts.createStaffZaai(g), /UNIQUE/, 'een lid heeft maar een plek per zaak');
+  const na = accounts.createStaffZaai({ ...g, memberId: 4243 });
+  // Een andere verbinding ziet alleen wat echt is vastgelegd.
+  const ander = new DatabaseSync(path.join(process.env.RTG_DATA_DIR, 'rtg.db'), { readOnly: true });
+  const ids = ander.prepare("SELECT id FROM supplier_staff WHERE supplier_code = 'DUBBEL' ORDER BY id").all().map(r => r.id);
+  ander.close();
+  assert.equal(ids.length, 2);
+  assert.ok(ids.includes(na.id));
 });

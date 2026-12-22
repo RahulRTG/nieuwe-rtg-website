@@ -29,13 +29,16 @@
       De actieve (nieuwste) sleutel is altijd de laatste in de keyring.
 
    3. DICHT BIJ TWIJFEL. Alleen een echte eerste start (geen sleutelbestand EN
-      geen datafile) maakt een verse keyring. Staat er al iets dat onleesbaar of
-      beschadigd is, dan gaat de kluis niet open en blijven de bestanden zoals ze
+      geen datafile) maakt een verse keyring. Is de ring of de datafile als geheel
+      niet te lezen, dan gaat de kluis niet open en blijven de bestanden zoals ze
       zijn: een nieuwe sleutel over een kapotte ring heen maakt elk record
-      voorgoed onleesbaar. De motor draait dan door zonder kluis (zie main.rs). */
+      voorgoed onleesbaar. De motor draait dan door zonder kluis (zie main.rs).
+      Gaat hij wel open maar klopt het manifest niet of is een record niet te
+      openen, dan mag er alleen gelezen worden. */
 use crate::aead;
 use crate::duurzaam::sync_dir;
 use crate::json::Json;
+use crate::sha256;
 use crate::snapshotkluis::schrijf_sync;
 use std::collections::HashMap;
 use std::fs;
@@ -48,7 +51,8 @@ const SLEUTEL_LEN: usize = 32;
 const MAX_SLEUTELS: usize = 255; // versie past in 1 byte (0..=254)
 const PAD_BUCKET: usize = 64; // klaartekst wordt naar een veelvoud hiervan gepad
 const MANIFEST_KEY: &str = "__manifest__"; // gereserveerde sleutel: geen record
-const MANIFEST_AAD: &[u8] = b"rtg-kluis-manifest-v1";
+const MANIFEST_AAD: &[u8] = b"rtg-kluis-manifest-v2\n"; // het regeleinde: zie toets_naam
+const MANIFEST_AAD_V1: &str = "rtg-kluis-manifest-v1"; // alleen nog om te lezen
 
 pub struct Kluis {
     sleutels: Vec<[u8; SLEUTEL_LEN]>, // keyring; actief = laatste
@@ -57,12 +61,13 @@ pub struct Kluis {
     store: HashMap<String, Vec<u8>>, // key -> [versie:1] || nonce:24 || ciphertext+tag
     pad: PathBuf,
     generatie: u64,      // monotone teller; leeft ook in het sleutelbestand
-    pub geknoeid: bool,  // true = manifest klopt niet of ontbreekt (gewist of teruggerold)
+    pub geknoeid: bool,  // true = er klopt iets niet (zie `afwijking`), dus alleen lezen
     pub vuil: bool,
     duurzaam: u64,       // de generatie die zeker in de datafile staat; alleen die mag in de ring
     in_ring: u64,        // de generatie die nu in de ring op schijf staat
     ring_beproefd: bool, // dit proces heeft de ring zelf weten te schrijven
     pub schrijf_fout: Option<String>, // waarom de laatste poging niet op schijf kwam
+    pub afwijking: String, // wat er bij het openen niet klopte; leeg = niets
 }
 
 fn naar_hex(b: &[u8]) -> String {
@@ -95,6 +100,24 @@ fn van_hex(s: &str) -> Option<Vec<u8>> {
         i += 2;
     }
     Some(uit)
+}
+
+/* Mag een record zo heten? Records en manifest gebruiken dezelfde sleutels; alleen de
+   AAD houdt ze uit elkaar, en bij een record is dat de naam. Een record dat precies zo
+   heet als de AAD van het manifest levert dus een blob op dat ook als manifest geldt.
+   Vandaar dat die AAD op een regeleinde eindigt en een naam er geen mag hebben. De AAD
+   van v1 was wel een gewone naam; die weigeren we apart. */
+fn toets_naam(key: &str) -> Result<(), String> {
+    if key.is_empty() {
+        return Err("Geen sleutel.".into());
+    }
+    if key == MANIFEST_KEY || key == MANIFEST_AAD_V1 {
+        return Err("Gereserveerde sleutel.".into());
+    }
+    if key.contains('\n') {
+        return Err("Een sleutel mag geen regeleinde bevatten.".into());
+    }
+    Ok(())
 }
 
 /* Lengte-verhulling: pad de klaartekst tot een veelvoud van PAD_BUCKET met een
@@ -277,46 +300,56 @@ impl Kluis {
             in_ring: keyring_gen,
             ring_beproefd: false,
             schrijf_fout: None,
+            afwijking: String::new(),
         };
         let mut manifest_blob: Option<Vec<u8>> = None;
-        let mut leeg = true;
         if heeft_data {
             let tekst = fs::read_to_string(&k.pad).map_err(|e| format!("kluisbestand is niet leesbaar: {}", e))?;
             let m = match crate::json::parse(&tekst) {
                 Ok(Json::Obj(m)) => m,
                 _ => return Err("kluisbestand is beschadigd: geen geldige JSON".into()),
             };
-            leeg = m.is_empty(); // een onleesbaar record telt hier dus mee
             for (key, v) in m {
-                // geen hex = valt weg, en dan klopt de recordset niet meer met het manifest
-                if let Some(b) = v.as_str().and_then(van_hex) {
-                    if key == MANIFEST_KEY {
-                        manifest_blob = Some(b);
-                    } else {
-                        k.store.insert(key, b);
-                    }
+                // Geen hex is een beschadigd record en geen ontbrekend record. De tekst zelf
+                // blijft bewaard: open gaat hij niet, maar een flush laat hem niet verdwijnen.
+                let b = v.as_str().and_then(van_hex).unwrap_or_else(|| v.dump().into_bytes());
+                if key == MANIFEST_KEY {
+                    manifest_blob = Some(b);
+                } else {
+                    k.store.insert(key, b);
                 }
             }
         }
         // Integriteit van de HELE kluis (niet alleen per record): controleer het
         // gezegelde manifest. Zo valt op als iemand met schijftoegang een record
-        // WIST, een record TOEVOEGT, of de datafile TERUGROLT naar een oudere
-        // snapshot. Geen manifest is alleen goed bij een eerste start: generatie
+        // WIST, TOEVOEGT, VERVANGT of TERUGZET, of de hele datafile TERUGROLT naar een
+        // oudere snapshot. Geen manifest is alleen goed bij een eerste start: generatie
         // nul en een lege kluis. Elke flush schrijft er een mee, dus daarna is een
         // ontbrekend manifest een weggehaald manifest.
-        if let Some(blob) = manifest_blob {
-            match k.verifieer_manifest(&blob, keyring_gen) {
-                Some(gen) => { k.generatie = gen; k.duurzaam = gen; }
-                None => { k.geknoeid = true; }
-            }
-        } else {
-            k.geknoeid = !leeg || keyring_gen > 0;
+        //
+        // Daarnaast moet elk record echt opengaan. Hoort de sleutelring niet bij de data,
+        // of is een oudere sleutel beschadigd, dan kan het manifest nog gewoon sluiten.
+        let mut afwijking: Vec<String> = Vec::new();
+        let dicht = k.store.keys().filter(|key| k.onthul(key).is_none()).count();
+        if dicht > 0 {
+            afwijking.push(format!("niet te openen met deze sleutelring: {} van {} records", dicht, k.store.len()));
         }
+        if k.store.keys().any(|key| toets_naam(key).is_err()) {
+            afwijking.push("er staat een record in met een naam die de kluis niet aanneemt".into());
+        }
+        match manifest_blob.map(|blob| k.verifieer_manifest(&blob, keyring_gen)) {
+            Some(Some(gen)) => { k.generatie = gen; k.duurzaam = gen; }
+            Some(None) => afwijking.push("het manifest klopt niet (record gewist, toegevoegd, vervangen of teruggezet)".into()),
+            None if k.store.is_empty() && keyring_gen == 0 => {}
+            None => afwijking.push("het manifest ontbreekt".into()),
+        }
+        k.geknoeid = !afwijking.is_empty();
+        k.afwijking = afwijking.join("; ");
         /* Bewuste ontsnapping voor de operator: na onderzoek (of bij een bekende,
            verklaarde afwijking) kan de kluis weer schrijfbaar worden gezet. Dit
            is expliciet en luid, niet stil -- en het is de enige weg terug. */
         if k.geknoeid && std::env::var("RTG_KLUIS_NEGEER_GEKNOEID").as_deref() == Ok("1") {
-            eprintln!("[kluis] LET OP: manifest klopt niet of ontbreekt, maar RTG_KLUIS_NEGEER_GEKNOEID=1 -- schrijven blijft toegestaan.");
+            eprintln!("[kluis] LET OP: {}. RTG_KLUIS_NEGEER_GEKNOEID=1 staat aan, dus schrijven blijft toegestaan.", k.afwijking);
             k.geknoeid = false;
         }
         Ok(k)
@@ -326,8 +359,8 @@ impl Kluis {
         self.sleutels.len() - 1
     }
 
-    /* Het schrijfslot. Zodra het manifest niet klopt of ontbreekt (record gewist,
-       toegevoegd, of de datafile teruggerold) gaat de kluis op read-only.
+    /* Het schrijfslot. Klopte er bij het openen iets niet (record gewist, vervangen of
+       onleesbaar, of de datafile teruggerold), dan staat de kluis op read-only.
 
        Waarom dat moet: `momentopname` bumpt de generatie en zegelt een VERS
        manifest over de huidige recordset. Zonder dit slot zou de eerste flush na
@@ -346,7 +379,7 @@ impl Kluis {
        weggehaalde datafile later op een eerste start. */
     fn schrijfslot(&mut self) -> Result<(), String> {
         if self.geknoeid {
-            return Err("Kluis staat op GEKNOEID (manifest klopt niet of ontbreekt): schrijven geweigerd om het bewijs te bewaren. Onderzoek de datafile; zet RTG_KLUIS_NEGEER_GEKNOEID=1 om bewust door te gaan.".into());
+            return Err(format!("Kluis staat op GEKNOEID ({}): schrijven geweigerd om het bewijs te bewaren. Onderzoek de datafile; zet RTG_KLUIS_NEGEER_GEKNOEID=1 om bewust door te gaan.", self.afwijking));
         }
         let fout = match &self.schrijf_fout {
             None if !self.ring_beproefd => self.schrijf_ring().err(),
@@ -377,19 +410,30 @@ impl Kluis {
         !self.geknoeid
     }
 
-    // Canonieke manifest-bytes: generatie (8 LE) || gesorteerde recordsleutels
-    // met \n ertussen. Dit is wat we verzegelen en bij open weer natellen.
+    /* Canonieke manifest-bytes: generatie (8 LE), dan per record op naam gesorteerd de
+       lengte van de naam (4 LE), de naam en de SHA-256 van zijn blob. Dit is wat we
+       verzegelen en bij open weer natellen. Door de hash telt ook de inhoud mee: een
+       oude kopie van één record is op zichzelf een echt blob, maar niet dat blob. */
     fn manifest_bytes(&self, generatie: u64) -> Vec<u8> {
-        let mut keys: Vec<&String> = self.store.keys().collect();
-        keys.sort();
-        let mut uit = Vec::new();
-        uit.extend_from_slice(&generatie.to_le_bytes());
-        for (i, key) in keys.iter().enumerate() {
-            if i > 0 {
-                uit.push(b'\n');
-            }
+        let mut records: Vec<_> = self.store.iter().collect();
+        records.sort();
+        let mut uit = generatie.to_le_bytes().to_vec();
+        for (key, blob) in records {
+            uit.extend_from_slice(&(key.len() as u32).to_le_bytes());
             uit.extend_from_slice(key.as_bytes());
+            uit.extend_from_slice(&sha256::digest(blob));
         }
+        uit
+    }
+
+    /* De eerste vorm: alleen de namen, met \n ertussen. Die zegt niets over de inhoud.
+       Alleen nog om een bestaande kluis te openen; de eerstvolgende flush schrijft er
+       een in de nieuwe vorm, met een hogere generatie, en daarna is deze een terugrol. */
+    fn manifest_bytes_v1(&self, generatie: u64) -> Vec<u8> {
+        let mut keys: Vec<&str> = self.store.keys().map(|k| k.as_str()).collect();
+        keys.sort();
+        let mut uit = generatie.to_le_bytes().to_vec();
+        uit.extend_from_slice(keys.join("\n").as_bytes());
         uit
     }
 
@@ -415,7 +459,8 @@ impl Kluis {
        lopen (dat is OK), maar nooit ACHTER (dat = terugrol). Een oudere datafile
        terugzetten valt zo op. (Restrisico: wie ook de keyring-sidecar terugrolt
        naar exact dezelfde oude generatie krijgt een oude-maar-consistente stand;
-       forgen of records mengen lukt daarmee nog steeds niet.) */
+       forgen of records uit verschillende standen mengen lukt daarmee nog steeds
+       niet. Bij een manifest in de eerste vorm wel: dat ziet geen inhoud.) */
     fn verifieer_manifest(&self, blob: &[u8], keyring_gen: u64) -> Option<u64> {
         if blob.len() < 1 + NONCE_LEN {
             return None;
@@ -424,7 +469,10 @@ impl Kluis {
         let sleutel = self.sleutels.get(versie)?;
         let mut n = [0u8; NONCE_LEN];
         n.copy_from_slice(&blob[1..1 + NONCE_LEN]);
-        let klaar = aead::xopen(sleutel, &n, MANIFEST_AAD, &blob[1 + NONCE_LEN..])?; // vervalst -> None
+        let ct = &blob[1 + NONCE_LEN..];
+        let nieuw = aead::xopen(sleutel, &n, MANIFEST_AAD, ct);
+        let eerste_vorm = nieuw.is_none();
+        let klaar = nieuw.or_else(|| aead::xopen(sleutel, &n, MANIFEST_AAD_V1.as_bytes(), ct))?; // vervalst -> None
         if klaar.len() < 8 {
             return None;
         }
@@ -432,8 +480,9 @@ impl Kluis {
         if gen < keyring_gen {
             return None; // terugrol
         }
-        if klaar != self.manifest_bytes(gen) {
-            return None; // record gewist/toegevoegd/verwisseld
+        let verwacht = if eerste_vorm { self.manifest_bytes_v1(gen) } else { self.manifest_bytes(gen) };
+        if klaar != verwacht {
+            return None; // record gewist/toegevoegd/verwisseld/teruggezet
         }
         Some(gen)
     }
@@ -443,12 +492,7 @@ impl Kluis {
        klaartekst raakt de schijf nooit onversleuteld. */
     pub fn bewaar(&mut self, key: &str, klaartekst: &str) -> Result<(), String> {
         self.schrijfslot()?;
-        if key.is_empty() {
-            return Err("Geen sleutel.".into());
-        }
-        if key == MANIFEST_KEY {
-            return Err("Gereserveerde sleutel.".into());
-        }
+        toets_naam(key)?;
         let versie = self.actieve_versie();
         let blob = self.verzegel_record(versie, key, klaartekst.as_bytes())?;
         self.store.insert(key.to_string(), blob);
@@ -980,10 +1024,15 @@ mod tests {
          \"__manifest__\":\"01f9f940b99466413c37cb7c316e205f2a305a6d33744ecea386ca4baefab1d89871f05b7800c0c82f5e3ff914358d61\
          69ea4bd0bfb973a8f77636cd\"}";
 
-    fn oude_data_zonder(weg: &[&str]) -> String {
-        let mut j = crate::json::parse(OUDE_DATA).unwrap();
+    /// De datafile zoals iemand met schijftoegang hem achterlaat: zonder deze regels, en
+    /// met deze erbij of eroverheen.
+    fn met_knoei(data: &str, weg: &[&str], erbij: &[(&str, &str)]) -> String {
+        let mut j = crate::json::parse(data).unwrap();
         if let Json::Obj(m) = &mut j {
             m.retain(|k, _| !weg.contains(&k.as_str()));
+        }
+        for (key, blob) in erbij {
+            j.set(key, Json::Str(blob.to_string()));
         }
         j.dump()
     }
@@ -1140,7 +1189,7 @@ mod tests {
     #[test]
     fn weggehaald_manifest_telt_als_geknoeid() {
         let gen0 = OUDE_RING.replace("gen 2", "gen 0");
-        let zonder = oude_data_zonder(&[MANIFEST_KEY, "SPOOK"]);
+        let zonder = met_knoei(OUDE_DATA, &[MANIFEST_KEY, "SPOOK"], &[]);
         for (wat, ring, data, nevel_leest) in [
             ("manifest en record weg", OUDE_RING, Some(zonder.as_str()), true),
             ("alles weg uit de datafile", OUDE_RING, Some("{}"), false),
@@ -1432,5 +1481,119 @@ mod tests {
         assert!(!na.geknoeid && na.sleutelversies() == 3);
         assert_eq!(na.onthul("NEVEL").as_deref(), Some("dossier van nevel"));
         std::fs::remove_dir_all(&d).ok();
+    }
+
+    /// De oude kluis van hierboven na één ronde van deze motor: ring en datafile.
+    fn verse_kluis() -> (String, String) {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let k = in_bedrijf(&kp, &dp);
+        k.lock().unwrap().bewaar("NEVEL", "nieuw adres").unwrap();
+        Kluis::flush(&k).unwrap();
+        let uit = (std::fs::read_to_string(&kp).unwrap(), std::fs::read_to_string(&dp).unwrap());
+        std::fs::remove_dir_all(&d).ok();
+        uit
+    }
+
+    /* Wie alleen de datafile kan schrijven, blijft van ring en manifest af en knoeit met de
+       records. Zolang het manifest alleen de namen bewaakte viel daar niets van op, zolang
+       er maar dezelfde namen uit te lezen waren. */
+    #[test]
+    fn manifest_bewaakt_de_inhoud_en_niet_alleen_de_namen() {
+        let (ring, data) = verse_kluis();
+        let oud = crate::json::parse(OUDE_DATA).unwrap();
+        for (wat, geknoeid, data) in [
+            ("niets veranderd", false, data.clone()),
+            ("record gewist", true, met_knoei(&data, &["SPOOK"], &[])),
+            ("alles gewist, de namen samen in één nepregel", true, met_knoei(&data, &["NEVEL", "SPOOK"], &[("NEVEL\nSPOOK", "00")])),
+            ("inhoud vervangen", true, met_knoei(&data, &[], &[("NEVEL", "00")])),
+            ("één record terug naar een oudere kopie", true, met_knoei(&data, &[], &[("NEVEL", oud.str_at("NEVEL").unwrap())])),
+            ("de hele datafile terug naar het eerste manifest", true, OUDE_DATA.to_string()),
+        ] {
+            let (d, kp, dp) = leg_neer(Some(ring.as_bytes()), Some(&data));
+            let k = Kluis::open(&kp, &dp).unwrap();
+            assert_eq!((k.geknoeid, k.afwijking.is_empty()), (geknoeid, !geknoeid), "{}: {}", wat, k.afwijking);
+            std::fs::remove_dir_all(&d).ok();
+        }
+    }
+
+    /* Eén ander teken, waar dan ook in de ring of de datafile: de kluis blijft dicht, staat
+       op geknoeid, of alles is nog precies te lezen. Een dossier dat stil verdwijnt is er
+       nooit bij. Op een kluis van de vorige motor en op een van deze. */
+    #[test]
+    fn geen_enkel_beschadigd_teken_blijft_stil() {
+        let vers = verse_kluis();
+        for (ring, data, nevel) in [(OUDE_RING, OUDE_DATA, "dossier van nevel"), (&vers.0, &vers.1, "nieuw adres")] {
+            let (d, kp, dp) = leg_neer(None, None);
+            let toets = |ring: &str, data: &str, wat: String| {
+                for (p, tekst) in [(&kp, ring), (&dp, data)] {
+                    let _ = std::fs::remove_file(p); // overschrijven duurt op ext4 honderd keer zo lang
+                    std::fs::write(p, tekst).unwrap();
+                }
+                match Kluis::open(&kp, &dp) {
+                    Ok(k) if !k.geknoeid => {
+                        assert_eq!((k.onthul("NEVEL").as_deref(), k.onthul("SPOOK").as_deref()), (Some(nevel), Some("dossier van spook")), "stil: {}", wat);
+                        false
+                    }
+                    _ => true,
+                }
+            };
+            assert!(!toets(ring, data, "onbeschadigd".into()));
+            let (mut betrapt, mut proeven) = (0, 0);
+            for (naam, tekst) in [("ring", ring), ("datafile", data)] {
+                for i in 0..tekst.len() {
+                    for nieuw in ["", "0", "f", "z", "\"", "\n"].into_iter().filter(|n| *n != &tekst[i..i + 1]) {
+                        let kapot = format!("{}{}{}", &tekst[..i], nieuw, &tekst[i + 1..]);
+                        let wat = format!("{} teken {} wordt {:?}", naam, i, nieuw);
+                        betrapt += if naam == "ring" { toets(&kapot, data, wat) } else { toets(ring, &kapot, wat) } as usize;
+                        proeven += 1;
+                    }
+                }
+            }
+            assert!(betrapt * 100 > proeven * 95, "{} van de {} betrapt", betrapt, proeven);
+            std::fs::remove_dir_all(&d).ok();
+        }
+    }
+
+    /* Voor de versleuteling verschilt het manifest van een record alleen in zijn naam. Mag een
+       aanroeper een record onder die naam bewaren, dan maakt hij zelf een geldig manifest. */
+    #[test]
+    fn een_record_kan_niet_voor_manifest_doorgaan() {
+        let (d, kp, dp) = leg_neer(None, None);
+        let k = in_bedrijf(&kp, &dp);
+        for naam in ["", MANIFEST_KEY, MANIFEST_AAD_V1, std::str::from_utf8(MANIFEST_AAD).unwrap(), "NEVEL\nSPOOK"] {
+            assert!(k.lock().unwrap().bewaar(naam, "x").is_err(), "{:?}", naam);
+        }
+        assert_eq!(k.lock().unwrap().aantal(), 0);
+        k.lock().unwrap().bewaar("Zoë, 2e\tnevel", "elke andere naam mag").unwrap();
+        Kluis::flush(&k).unwrap();
+        assert!(!Kluis::open(&kp, &dp).unwrap().geknoeid);
+        // zo'n record van een vorige motor telt niet als goed, ook al sluit het manifest eromheen
+        {
+            let mut k = k.lock().unwrap();
+            let blob = k.verzegel_record(0, MANIFEST_AAD_V1, b"x").unwrap();
+            k.store.insert(MANIFEST_AAD_V1.into(), blob);
+            k.vuil = true;
+        }
+        Kluis::flush(&k).unwrap();
+        let na = Kluis::open(&kp, &dp).unwrap();
+        assert!(na.geknoeid && na.afwijking.contains("naam"), "{}", na.afwijking);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een kopie van de sleutelring van voor een rotatie leest de records van daarna niet. De
+       reden moet dat zeggen: wie alleen "manifest klopt niet" ziet, zoekt in de datafile. En
+       bij een beschadigde oudere sleutel sluit het manifest zelfs nog. */
+    #[test]
+    fn verkeerde_sleutelring_is_te_herkennen() {
+        for (ring, data, reden) in [
+            (format!("{}\ngen 1\n", &OUDE_RING[..64]), verse_kluis().1.as_str(),
+                "niet te openen met deze sleutelring: 2 van 2 records; het manifest klopt niet (record gewist, toegevoegd, vervangen of teruggezet)"),
+            (OUDE_RING.replacen("0001", "0002", 1), OUDE_DATA, "niet te openen met deze sleutelring: 1 van 2 records"),
+        ] {
+            let (d, kp, dp) = leg_neer(Some(ring.as_bytes()), Some(data));
+            let k = Kluis::open(&kp, &dp).unwrap();
+            assert_eq!((k.geknoeid, k.afwijking.as_str()), (true, reden));
+            std::fs::remove_dir_all(&d).ok();
+        }
     }
 }

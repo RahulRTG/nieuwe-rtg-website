@@ -212,16 +212,25 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     ciphertext-lengte verraadt zo alleen de emmer, niet of een slot een leeg
     profiel of een vol dossier bevat.
   - **Tamper-evident manifest (anti-wissen + anti-terugrol):** naast de
-    per-record-authenticatie draagt de kluis een gezegeld manifest (generatie +
-    de complete recordset). Bij `open` valt op als iemand met schijftoegang een
-    record WIST, een record TOEVOEGT, of de datafile TERUGROLT naar een oudere
-    snapshot (de generatie leeft ook in het sleutelbestand als hoogste waarmerk;
-    datafile-eerst-dan-keyring voorkomt een valse melding na een crash). Ook een
-    manifest dat er niet meer is telt als geknoeid: zonder manifest gaat alleen
-    een eerste start open (generatie nul en een lege kluis). Het
-    statusbord toont `geknoeid`. Restrisico: wie óók het sleutelbestand
-    terugrolt naar exact dezelfde oude generatie krijgt een oude-maar-consistente
-    stand; forgen of records mengen lukt daarmee nog steeds niet.
+    per-record-authenticatie draagt de kluis een gezegeld manifest: de generatie,
+    en van elk record de naam en de SHA-256 van zijn blob. Bij `open` valt op als
+    iemand met schijftoegang een record WIST, TOEVOEGT, VERVANGT of TERUGZET naar
+    een oudere kopie, of de hele datafile TERUGROLT naar een oudere snapshot (de
+    generatie leeft ook in het sleutelbestand als hoogste waarmerk;
+    datafile-eerst-dan-keyring voorkomt een valse melding na een crash). Ook gaat
+    elk record één keer open, want met een verkeerde of beschadigde sleutelring kan
+    het manifest nog sluiten. Klopt er iets niet, dan is de kluis alleen te lezen en
+    toont het statusbord `geknoeid` met de reden. Een manifest dat er niet meer is
+    telt ook zo: zonder manifest gaat alleen een eerste start gewoon open (generatie
+    nul en een lege kluis). Een kluis met records van vóór het manifest is dus eerst
+    alleen te lezen; geef hem één keer vrij met `RTG_KLUIS_NEGEER_GEKNOEID=1`.
+    Restrisico: wie óók het sleutelbestand terugrolt naar exact dezelfde oude
+    generatie krijgt een oude-maar-consistente stand; forgen of records uit
+    verschillende standen mengen lukt daarmee nog steeds niet.
+    De eerste vorm van het manifest bevatte alleen de namen. Een kluis die er nog
+    zo een heeft gaat gewoon open en krijgt bij de eerstvolgende schrijfactie de
+    nieuwe; tot dan valt een teruggezet record niet op. Een oudere motor kent de
+    nieuwe vorm niet en kan zo'n kluis alleen nog lezen.
   - **Dicht bij twijfel:** alleen een eerste start, zonder sleutelbestand én
     zonder datafile, maakt een verse sleutel. Is de sleutelring leeg, onleesbaar
     of op één regel beschadigd, ontbreekt hij terwijl er een datafile staat, of

@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-22T09:25:55.828Z",
+  "gemetenOp": "2026-12-22T11:57:49.459Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "b06136ce1125316553cefba7200724e1acc33a03",
+  "commit": "13e30d0dbf85fd64c0efae97b52f2c47a3510072",
   "branch": "claude/quirky-wozniak-k6a60y",
-  "werkboom": " M EXPERIENCEWERKT.json\n M LANGUAGECAPABILITY.json\n M LANGUAGEFAILOVER.json\n M MEANINGPARITY.json\n M SCHERMFUNCTIE.json\nM  public/ds/edge-voorbeeld.html\n",
+  "werkboom": " M EXPERIENCEWERKT.json\n M LANGUAGECAPABILITY.json\n M LANGUAGEFAILOVER.json\n M MEANINGPARITY.json\nM  SCHERMEIGENAAR.json\n M SCHERMFUNCTIE.json\nM  test/edge-nu.e2e.js\nM  test/rtg-adaptive-edge.e2e.js\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -278,7 +278,7 @@
     "injecterendeScripts": 76,
     "catalogus": 148,
     "uniekeCatalogusPaden": 122,
-    "capabilities": 305,
+    "capabilities": 306,
     "openOordelen": 8,
     "routerPaden": 5682,
     "zonderEigenaarApps": 0
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "07300efe57c622528ea688b0f786cfc86969d923424943ba3c3537a12627e696",
+  "manifestHash": "5ce1eee20d3eac3cad38414b02dee98c321b2656be543fa3ed087c51e0afdfb4",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -1013,7 +1013,7 @@
     {
       "bestand": "DOCUMENTENKAART.md",
       "bytes": 228075,
-      "sha256": "bdd62eb289b235e0a8ddf3a6064775756c9e4aebfad7f4203aa8d2f3a56e8dbe",
+      "sha256": "779481b7b811ee25972041052ce4827957151a297dfd536855b2cf3a8eca50ee",
       "groep": "(root)"
     },
     {
@@ -1079,7 +1079,7 @@
     {
       "bestand": "EDGE.md",
       "bytes": 93597,
-      "sha256": "59f671a68b5f5a52a7321894649ccdcec4be8614d05856384c85fa9c87cd3703",
+      "sha256": "40b131cdbf3553e59c6da55a98e32b1f3cb7a0ff8217963f949ad8d246e30bbb",
       "groep": "(root)"
     },
     {
@@ -1139,7 +1139,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2706735,
-      "sha256": "2d0fcb78f90fce6596ae3f38d8ae36b572d4265bc879c70bdb0d56b4482a4172",
+      "sha256": "b0e8dabce1114cc68d32cfe58ab7df66ad487eeea848e5b6899fab89c2289d52",
       "groep": "(root)"
     },
     {
@@ -1607,13 +1607,13 @@
     {
       "bestand": "LANGUAGECAPABILITY.json",
       "bytes": 141655,
-      "sha256": "1ee515a8784695937d5af1ee9acecfa3e2494bb5343cdcfe94213128b8b48321",
+      "sha256": "d04452eef4d23fb5dd4c2833a2943f0d994cd3152e762f3ec915e6f7c2166132",
       "groep": "(root)"
     },
     {
       "bestand": "LANGUAGEFAILOVER.json",
       "bytes": 4842,
-      "sha256": "57125e6745380b144e718968d348dbd7e6b2c7188d12c04ef33b0bee88dfe942",
+      "sha256": "dd39eaf4824e3199024143e2b2da67c5c0259689ef005753be3d79bc1f29a510",
       "groep": "(root)"
     },
     {
@@ -1799,7 +1799,7 @@
     {
       "bestand": "MEANINGPARITY.json",
       "bytes": 304184,
-      "sha256": "4940a2abd6252e695e4508091c5ce4a43f4c37dde96e3bced36e50613b984caa",
+      "sha256": "690594aba365d40c38220aff21a04dfc3652b688240ffc2d48d0504628a92544",
       "groep": "(root)"
     },
     {
@@ -2434,14 +2434,14 @@
     },
     {
       "bestand": "SCHERMEIGENAAR.json",
-      "bytes": 226787,
-      "sha256": "ce911ea58eb4557a0a04fd5e62c7388cb6477ca97e59a546bf9c16f447e73de7",
+      "bytes": 227191,
+      "sha256": "bf2dd36d662b004a55626f70dab568156e5b2b767595a6c0a92ec78998f07d62",
       "groep": "(root)"
     },
     {
       "bestand": "SCHERMFUNCTIE.json",
       "bytes": 479263,
-      "sha256": "8d3b09460efc1bc008a87623574c084832fafa36b22f8c366200488be35ed2c0",
+      "sha256": "ee763d5a8bf5f1d82679bad75bbfb26f9b9d073d60437535ce77ac625e579000",
       "groep": "(root)"
     },
     {
@@ -60004,8 +60004,8 @@
     },
     {
       "bestand": "test/ds-shell-laden.test.js",
-      "bytes": 3434,
-      "sha256": "14e028c54dc28cb676cd7fe82f53a861b7225e79adde2330ca8bdb9675135d18",
+      "bytes": 4017,
+      "sha256": "5db01d78aa5c043b3907fc0a141449e877954d3077882fc11e6879b149c2dd8e",
       "groep": "test"
     },
     {
@@ -60160,8 +60160,8 @@
     },
     {
       "bestand": "test/edge-nu.e2e.js",
-      "bytes": 8115,
-      "sha256": "f72d5de7edee6368fa4c9b17acd5bbc9611b1e8802c75ddad831546cf9544a65",
+      "bytes": 8122,
+      "sha256": "12ed6d67b2557e182fae9c1d8c5ec6616cf2851903d2dc3a4f636f4d6e46a560",
       "groep": "test"
     },
     {
@@ -71914,8 +71914,8 @@
     },
     {
       "bestand": "test/rtg-adaptive-edge.e2e.js",
-      "bytes": 32324,
-      "sha256": "61a79d46294a97c8b4a6ec6446cbc0837478124057a5a1b113362ad081134d30",
+      "bytes": 32357,
+      "sha256": "1ea84053a9b8da62dd8161c19c7dc13184f49ed9952f15d162123593c4fb3bc2",
       "groep": "test"
     },
     {
@@ -78154,7 +78154,7 @@
     },
     "(root)": {
       "bestanden": 423,
-      "bytes": 113570242
+      "bytes": 113570646
     },
     ".evidence": {
       "bestanden": 1,
@@ -78234,7 +78234,7 @@
     },
     "test": {
       "bestanden": 3785,
-      "bytes": 35823291
+      "bytes": 35823914
     }
   },
   "paginas": [
@@ -285992,7 +285992,12 @@
       "schermId": "screen:/ds/edge-voorbeeld.html",
       "titel": "Uw programma · Parijs (voorbeeld)",
       "groep": "Overig publiek",
-      "eigenaar": null,
+      "eigenaar": {
+        "capability": "ontwerp.edgevoorbeeld",
+        "rol": "eigenaar",
+        "doelgroep": "ontwikkelaar",
+        "doel": "De Edge als tweede scherm beproeven op een vast voorbeeldscherm: drie standen, drie pagina's en een andere inhoud per deel in beeld (EDGE.md par. 15); voorbeeldinhoud, geen echte gegevens."
+      },
       "oordelen": [],
       "wereld": "travel",
       "schermtypen": [
@@ -402273,7 +402278,8 @@
       "site.werelden.travelos": "site/werelden/travelos.html",
       "site.werelden.workos": "site/werelden/workos.html",
       "library.werk": "apps/library.html",
-      "ontwerp.voorbeeld": "ds/voorbeeld.html"
+      "ontwerp.voorbeeld": "ds/voorbeeld.html",
+      "ontwerp.edgevoorbeeld": "ds/edge-voorbeeld.html"
     },
     "oordelen": [
       {
@@ -411103,6 +411109,12 @@
         "rol": "eigenaar",
         "doelgroep": "ontwikkelaar",
         "doel": "De zeven schermtypen van het RTG Design System in telefoonkaders naast elkaar zien, om het systeem naast de goedgekeurde mockups te leggen (ONTWERPSYSTEEM.md); voorbeeldinhoud, geen echte gegevens."
+      },
+      "ds/edge-voorbeeld.html": {
+        "capability": "ontwerp.edgevoorbeeld",
+        "rol": "eigenaar",
+        "doelgroep": "ontwikkelaar",
+        "doel": "De Edge als tweede scherm beproeven op een vast voorbeeldscherm: drie standen, drie pagina's en een andere inhoud per deel in beeld (EDGE.md par. 15); voorbeeldinhoud, geen echte gegevens."
       }
     }
   },
@@ -411111,7 +411123,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-22",
-      "commit": "b06136ce"
+      "commit": "13e30d0d"
     },
     "bronnen": {
       "schermroutes": {
@@ -488660,7 +488672,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "5dab96b03a02be3abca7fb129895a4b8548f865197105164cfb8573bc7d7dbb0",
+      "sourceHash": "62f1596560f9477aebbd164f76e359df89d73b120658f1083d816f70265c68d9",
       "summary": {
         "dimensions": {
           "proven": 0,

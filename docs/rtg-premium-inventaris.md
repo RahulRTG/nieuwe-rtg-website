@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-22T09:25:55.828Z. Branch: `claude/quirky-wozniak-k6a60y`. Commit: `b06136ce1125316553cefba7200724e1acc33a03`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-22T11:57:49.459Z. Branch: `claude/quirky-wozniak-k6a60y`. Commit: `13e30d0dbf85fd64c0efae97b52f2c47a3510072`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -28,7 +28,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | injecterendeScripts | 76 |
 | catalogus | 148 |
 | uniekeCatalogusPaden | 122 |
-| capabilities | 305 |
+| capabilities | 306 |
 | openOordelen | 8 |
 | routerPaden | 5682 |
 | zonderEigenaarApps | 0 |
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 423 | 113570242 |
+| (root) | 423 | 113570646 |
 | .evidence | 1 | 1176851 |
 | .github | 18 | 212829 |
 | .ontwerp | 5 | 38214 |
@@ -58,7 +58,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | scripts | 880 | 11846723 |
 | server | 5271 | 29757795 |
 | storeapps | 16 | 57175 |
-| test | 3785 | 35823291 |
+| test | 3785 | 35823914 |
 
 ## Wat de migratie moet oplossen
 
@@ -516,7 +516,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 
 | Bestand | Titel | Eigenaar / capability | Type | DS | Edge-signalen | Aanpak |
 |---|---|---|---|---|---|---|
-| public/ds/edge-voorbeeld.html | Uw programma · Parijs (voorbeeld) | Niet geregistreerd | detail | Nee | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/ds/edge-voorbeeld.html | Uw programma · Parijs (voorbeeld) | eigenaar: ontwerp.edgevoorbeeld | detail | Nee | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/ds/voorbeeld.html | RTG Design System: voorbeeld | eigenaar: ontwerp.voorbeeld | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 
 ### Publieke site
@@ -635,4 +635,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `07300efe57c622528ea688b0f786cfc86969d923424943ba3c3537a12627e696`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `5ce1eee20d3eac3cad38414b02dee98c321b2656be543fa3ed087c51e0afdfb4`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

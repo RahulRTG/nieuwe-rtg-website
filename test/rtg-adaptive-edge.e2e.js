@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdres } = require('./helper');
+const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdres, wachtOpRust } = require('./helper');
 const edgeCore = require('../public/shared/rtg-adaptive-edge-core.js');
 const pw = laadPlaywright();
 
@@ -438,7 +438,7 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
         await page.waitForSelector('#inhoud .ds-status__titel');
         /* De Edge leest opgehaalde inhoud hoogstens vier keer per seconde; pas
            als dat verwerkt is, meet deze proef alleen de scroll. */
-        await page.waitForTimeout(700);
+        await wachtOpRust(page, '.ds-edge', { rondes: 5 });
         const m = await page.evaluate(async () => {
           const edge = document.querySelector('.ds-edge'), voor = edge.getBoundingClientRect().bottom;
           let mutaties = 0;

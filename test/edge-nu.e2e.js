@@ -15,7 +15,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, wachtOpRust, volgVerzoeken } = require('./helper');
 const { maakReisketenFixture, goed } = require('./lib/reisketen-fixture');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
@@ -52,6 +52,7 @@ async function scherm(token, pad = '/ds/edge-voorbeeld.html') {
     if (!localStorage.getItem('rtg_member_token')) localStorage.setItem('rtg_member_token', t);
     localStorage.setItem('rtg_cookieinfo_v1', '1'); localStorage.setItem('rtg_lang', 'nl');
   }, token);
+  await volgVerzoeken(page);
   await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
   return { ctx, page, gelezen, stuk };
@@ -61,7 +62,7 @@ const soorten = page => page.$$eval('.ds-edge__nulijst .ds-edge__rij', l => l.ma
 
 test('onderweg, akkoord en betalen staan er na het openen, en de Edge voert niets uit', { skip }, async () => {
   const { ctx, page, gelezen, stuk } = await scherm(lid);
-  await page.waitForTimeout(1500);
+  await wachtOpRust(page, null, { rondes: 5 });
   assert.deepEqual(gelezen, [], 'voor het openen leest de Edge niets');
   await klapUit(page);
   await page.waitForSelector('.ds-edge__nulijst .ds-edge__rij');
@@ -86,7 +87,7 @@ test('onderweg, akkoord en betalen staan er na het openen, en de Edge voert niet
   await page.goto(srv.base + '/ds/edge-voorbeeld.html', { waitUntil: 'domcontentloaded' });
   await klapUit(page);
   await page.waitForSelector('#dsEdgePaginaapp .ds-edge__zoek');
-  await page.waitForTimeout(800);
+  await wachtOpRust(page, '#dsEdgePaginaapp', { rondes: 3 });
   assert.deepEqual(await soorten(page), [], 'niets van het vorige account');
   assert.deepEqual(stuk, []);
   await ctx.close();
@@ -112,11 +113,9 @@ test('een oproep: weigeren bereikt de beller, het gesprek gaat naar de leden-app
     const s = window.RTGStroom.open('/api/stream', { token: localStorage.getItem('rtg_member_token') });
     s.addEventListener('call', e => klaar(JSON.parse(e.data).kind));
     s.onopen = () => { window.luistert = true; };
-    setTimeout(() => { window.luistert = true; }, 2500);
   }));
   await ander.page.waitForFunction(() => window.luistert);
   await stroom;
-  await page.waitForTimeout(500);
   goed(await bel(), 'bellen');
   await page.waitForSelector('.ds-edge__balk[data-ds-modus="oproep"]');
   assert.match(await page.textContent('.ds-edge__wie'), /Spraakoproep/);

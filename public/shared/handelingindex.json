@@ -2468,6 +2468,12 @@
       "url": "/apps/media.html"
     },
     {
+      "label": "Afsluiten",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
       "label": "Automatisering voorbereiden",
       "app": "RTG One",
       "wereld": "WorkOS",
@@ -2492,6 +2498,18 @@
       "url": "/apps/rtgone.html"
     },
     {
+      "label": "Klopt niet",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
+      "label": "Laat vervallen",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
       "label": "Leg belofte vast",
       "app": "RTG One",
       "wereld": "WorkOS",
@@ -2511,6 +2529,18 @@
     },
     {
       "label": "Open alles",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
+      "label": "Opgelost",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
+      "label": "Opnieuw bevestigen",
       "app": "RTG One",
       "wereld": "WorkOS",
       "url": "/apps/rtgone.html"
@@ -2738,6 +2768,12 @@
       "url": "/apps/rtmail.html"
     },
     {
+      "label": "Etiket erbij",
+      "app": "RTMail",
+      "wereld": "WorkOS",
+      "url": "/apps/rtmail.html"
+    },
+    {
       "label": "Gesprek",
       "app": "RTMail",
       "wereld": "WorkOS",
@@ -2798,12 +2834,6 @@
       "url": "/apps/rtmail.html"
     },
     {
-      "label": "Sluimeren tot morgen",
-      "app": "RTMail",
-      "wereld": "WorkOS",
-      "url": "/apps/rtmail.html"
-    },
-    {
       "label": "Team opheffen",
       "app": "RTMail",
       "wereld": "WorkOS",
@@ -2834,19 +2864,19 @@
       "url": "/apps/rtmail.html"
     },
     {
-      "label": "Toon het gesprek",
+      "label": "toon",
+      "app": "RTMail",
+      "wereld": "WorkOS",
+      "url": "/apps/rtmail.html"
+    },
+    {
+      "label": "Toon alles",
       "app": "RTMail",
       "wereld": "WorkOS",
       "url": "/apps/rtmail.html"
     },
     {
       "label": "Versturen",
-      "app": "RTMail",
-      "wereld": "WorkOS",
-      "url": "/apps/rtmail.html"
-    },
-    {
-      "label": "Verstuur antwoord",
       "app": "RTMail",
       "wereld": "WorkOS",
       "url": "/apps/rtmail.html"
@@ -3446,6 +3476,12 @@
       "url": "/apps/foundation/kwesties.html"
     },
     {
+      "label": "Cijfers",
+      "app": "Website",
+      "wereld": "WorkOS",
+      "url": "/apps/sitemaker.html"
+    },
+    {
       "label": "Desktop",
       "app": "Website",
       "wereld": "WorkOS",
@@ -3465,6 +3501,12 @@
     },
     {
       "label": "Historie",
+      "app": "Website",
+      "wereld": "WorkOS",
+      "url": "/apps/sitemaker.html"
+    },
+    {
+      "label": "Later publiceren",
       "app": "Website",
       "wereld": "WorkOS",
       "url": "/apps/sitemaker.html"
@@ -3501,6 +3543,12 @@
     },
     {
       "label": "Voorbeeld",
+      "app": "Website",
+      "wereld": "WorkOS",
+      "url": "/apps/sitemaker.html"
+    },
+    {
+      "label": "Wat gebeurde er",
       "app": "Website",
       "wereld": "WorkOS",
       "url": "/apps/sitemaker.html"

@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-22T00:00:35.276Z",
-  "commit": "cee05f1ef",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-22T06:52:34.550Z",
+  "commit": "92e4a878",
+  "boomVuil": true,
+  "boomAnders": 5,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v22.23.5"
+  "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5571,
-  "geclassificeerd": 5571,
+  "totaal": 5575,
+  "geclassificeerd": 5575,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
    "NOT_APPLICABLE": 1373,
-   "PROTECTED": 809,
+   "PROTECTED": 813,
    "INTENTIONALLY_NON_IDEMPOTENT": 271
   },
-  "vastgesteldDoorMens": 2509,
+  "vastgesteldDoorMens": 2513,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4630,
+   "AUTHENTICATED": 4634,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 814,
    "(niet af te leiden -- vraagt een verklaring)": 26,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 48
+   "niet gemeten": 52
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -105055,6 +105055,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "rtgone.automatisering.vervalt",
+   "route": "POST /api/rtgone/automatisering/vervalt",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "rtgone.automatisering.voer",
    "route": "POST /api/rtgone/automatisering/voer",
    "semantiek": {
@@ -105163,6 +105184,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "rtgone.frictie.sluit",
+   "route": "POST /api/rtgone/frictie/sluit",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "rtgone.goedkeuring",
    "route": "POST /api/rtgone/goedkeuring",
    "semantiek": {
@@ -105217,6 +105259,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "rtgone.goedkeuring.intrek",
+   "route": "POST /api/rtgone/goedkeuring/intrek",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "rtgone.intentie",
    "route": "POST /api/rtgone/intentie",
    "semantiek": {
@@ -105240,6 +105303,27 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "rtgone.intentie.herzie",
+   "route": "POST /api/rtgone/intentie/herzie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

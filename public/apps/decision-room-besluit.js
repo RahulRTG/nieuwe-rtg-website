@@ -17,7 +17,7 @@
     if (!lijst.length) return '';
     return '<h3>Beoordelingen</h3>' + lijst.map(function (v, i) {
       return '<div class="dr-borgstap ds-werkdocument-borgstap"><i>' + (i + 1) + '</i><span><b>' + U.veilig(v.label || 'Beoordelaar') + ' · ' + U.veilig(keuze[v.besluit] || v.besluit) + '</b><small>' +
-        U.veilig(v.reden || 'Geen reden opgegeven.') + (v.voorwaarde ? ' Voorwaarde: ' + U.veilig(v.voorwaarde) : '') + ' · ' + U.veilig(new Date(v.at).toLocaleString('nl-NL')) + '</small></span></div>';
+        U.veilig(v.reden || 'Geen reden opgegeven.') + (v.voorwaarde ? ' Voorwaarde: ' + U.veilig(v.voorwaarde) : '') + ' · ' + U.veilig(new Date(v.at).toLocaleString(document.documentElement.lang || undefined)) + '</small></span></div>';
     }).join('');
   }
   /* De aanvrager kreeg op het eigen voorstel het beslisformulier en pas na

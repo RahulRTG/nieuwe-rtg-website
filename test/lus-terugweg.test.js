@@ -14,6 +14,16 @@ const PAREN = [
   ['een sjabloon verwijderen', 'public/apps/websitestudio.html', "api('verwijder'", 'server/routes/atelierweb.js', "'/api/office/atelierweb/verwijder'"],
   ['een map hernoemen of weghalen', 'public/apps/bestanden/app/01-overzicht.js', "api('map', wat)", 'server/routes/bestanden.js', "'/api/bestanden/map'"],
   ['antwoorden op een bericht', 'public/apps/rtmail.html', "api('antwoord',{id:m.id,tekst})", 'server/routes/rtmail-vak.js', "'/antwoord'"],
+  ['een etiket zetten of weghalen', 'public/apps/rtmail.html', "api('etiket',{id:m.id,label,aan})", 'server/routes/rtmail-vak.js', "'/etiket'"],
+  ['op een etiket filteren', 'public/apps/rtmail.html', '{map:MAP,label:ETIKET}', 'server/routes/rtmail-vak.js', 'label: b.label'],
+  ['de cijfers van de eigen site', 'public/apps/sitemaker.html', "api('/api/site/cijfers'", 'server/routes/webmeting.js', "'/api/site/cijfers'"],
+  ['een publicatie plannen', 'public/apps/sitemaker.html', "api('/api/site/plan'", 'server/routes/webmaker.js', "'/api/site/plan'"],
+  ['het spoor van de eigen site', 'public/apps/sitemaker.html', "api('/api/site/spoor'", 'server/routes/webmaker.js', "'/api/site/spoor'"],
+  ['bereidingsstappen vastleggen', 'public/apps/horeca/stappen.js', "K.api('/keuken/stappen', { naam: naam, stappen: lijst })", 'server/routes/supplier/horeca/keuken-regie.js', "'/api/supplier/horeca/keuken/stappen'"],
+  ['een frictie afsluiten', 'public/apps/rtgone.html', "'/api/rtgone/frictie/sluit'", 'server/routes/rtgone.js', "'/api/rtgone/frictie/sluit'"],
+  ['een intentie herzien', 'public/apps/rtgone.html', "'/api/rtgone/intentie/herzie'", 'server/routes/rtgone.js', "'/api/rtgone/intentie/herzie'"],
+  ['een automatisering laten vervallen', 'public/apps/rtgone.html', "'/api/rtgone/automatisering/vervalt'", 'server/routes/rtgone.js', "'/api/rtgone/automatisering/vervalt'"],
+  ['een eigen voorstel intrekken', 'public/apps/decision-room.js', "'/api/rtgone/goedkeuring/intrek'", 'server/routes/rtgone.js', "'/api/rtgone/goedkeuring/intrek'"],
   ['de weggehaalde gesprekken openen', 'public/apps/comm.html', 'archief: !!staat.archief', 'server/routes/member/comm.js', 'archief: !!req.body.archief'],
 ];
 for (const [wat, scherm, aanroep, route, pad] of PAREN) {

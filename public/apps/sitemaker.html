@@ -205,6 +205,13 @@
     <button class="knop" id="offlineKnop" hidden>Uit de lucht halen</button>
   </div>
   <div id="onlineNoot" class="s-uavf10"></div>
+  <!-- De zaak had deze drie al; het lid had dezelfde routes zonder knoppen. -->
+  <div class="ds-presentatie-keuzerij h-mt50">
+    <button class="knop" id="cijfersKnop">Cijfers</button>
+    <button class="knop" id="planKnop" hidden>Later publiceren</button>
+    <button class="knop" id="spoorKnop" hidden>Wat gebeurde er</button>
+  </div>
+  <div id="onlineExtra" class="s-uavf10" role="status"></div>
 </div></div>
 
 <div class="melding" id="melding" role="status"></div>
@@ -629,12 +636,35 @@ function onlineSheet(){
   if(!DESIGN.id){ meld('Bewaar je site eerst.'); bewaar(true).then(()=>{ if(DESIGN.id) onlineSheet(); }); return; }
   $('#adresIn').value=DESIGN.adres||'';
   $('#offlineKnop').hidden=!DESIGN.online;
+  $('#planKnop').hidden=!DESIGN.online; $('#spoorKnop').hidden=!DESIGN.online; $('#onlineExtra').textContent='';
   $('#onlineNoot').textContent=DESIGN.online?('Je site is online op '+DESIGN.adres+'.rtg'):'';
   $('#onlineSheet').classList.add('open');
 }
 async function publiceer(){
   const adres=$('#adresIn').value.trim();
   try{ const r=await api('/api/site/publiceer',{id:DESIGN.id,adres}); DESIGN.adres=r.adres; DESIGN.online=true; DESIGN.wacht=false; $('#onlineSheet').classList.remove('open'); lintBij(); meld('Je staat online op '+r.adres+'.rtg'); }
+  catch(e){ meld(e.message); }
+}
+/* Cijfers, plannen en het spoor van de eigen site. Wat er NIET gemeten wordt
+   staat erbij: anders leest iemand "12 bezoeken" als "12 mensen". */
+function extraRegels(regels){ const vak=$('#onlineExtra'); vak.textContent=''; regels.forEach(t=>{ const p=document.createElement('p'); p.textContent=t; vak.appendChild(p); }); }
+async function toonCijfers(){
+  try{ const c=(await api('/api/site/cijfers',{id:DESIGN.id})).cijfers; const regels=[c.totaal+' bezoek'+(c.totaal===1?'':'en')+' en '+c.formulieren+' bericht'+(c.formulieren===1?'':'en')+' via het formulier. Je eigen bezoeken tellen niet mee.'];
+    if((c.paginas||[]).length) regels.push('Per pagina: '+c.paginas.map(x=>x.slug+' '+x.aantal).join(' · '));
+    if((c.dagen||[]).length) regels.push('Per dag: '+c.dagen.slice(-14).map(x=>x.dag.slice(5)+' '+x.aantal).join(' · '));
+    regels.push('Niet gemeten: '+(c.nietGemeten||[]).join(', ')+'. RTG meet dingen, geen mensen.'); extraRegels(regels); }
+  catch(e){ meld(e.message); }
+}
+async function planPublicatie(){
+  const inv=prompt('Op welk moment moeten je wijzigingen naar buiten?\nBijvoorbeeld: 2027-01-15 09:00 (laat leeg om een planning in te trekken)');
+  if(inv===null) return;
+  let moment='';
+  if(inv.trim()){ const d=new Date(inv.trim().replace(' ','T')); if(isNaN(d)){ meld('Dat moment begrijp ik niet. Schrijf het als 2027-01-15 09:00.'); return; } moment=d.toISOString(); }
+  try{ const r=await api('/api/site/plan',{id:DESIGN.id,moment}); extraRegels([r.plan?'Gepland. Wat er op dat moment klaarstaat, gaat dan naar buiten. Intrekken kan met dezelfde knop en een leeg veld.':'De planning is ingetrokken.']); }
+  catch(e){ meld(e.message); }
+}
+async function toonSpoor(){
+  try{ const r=await api('/api/site/spoor',{id:DESIGN.id}); extraRegels((r.lijst||[]).length?r.lijst.map(x=>String(x.op||'').replace('T',' ').slice(0,16)+' · '+x.wat):['Nog niets vastgelegd.']); }
   catch(e){ meld(e.message); }
 }
 async function offline(){
@@ -662,6 +692,9 @@ else {
   $('#onlineKnop').addEventListener('click',onlineSheet);
   $('#publiceerKnop').addEventListener('click',publiceer);
   $('#offlineKnop').addEventListener('click',offline);
+  $('#cijfersKnop').addEventListener('click',toonCijfers);
+  $('#planKnop').addEventListener('click',planPublicatie);
+  $('#spoorKnop').addEventListener('click',toonSpoor);
   $('#themaKnop').addEventListener('click',()=>{DESIGN.thema=DESIGN.thema==='donker'?'licht':'donker';$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';syncKleurInputs();render();});
   $('#kAcc').addEventListener('input',e=>{DESIGN.accent=e.target.value;bouwSwatches();render();});
   $('#kBg').addEventListener('input',e=>{DESIGN.kleuren=DESIGN.kleuren||{};DESIGN.kleuren.bg=e.target.value;render();});

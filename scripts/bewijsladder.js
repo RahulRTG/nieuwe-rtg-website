@@ -838,7 +838,12 @@ function meet(opties) {
       if (!sport.patronen.some(p => p.test(r.doel))) continue;
       gebruikt.add(r.doel);
       const bewijs = bewijsVan(r.doel);
-      const m = { doel: r.doel, lokaal: !!r.lokaal, keten: [...r.keten].sort(),
+      /* `lokaalGewoneRonde` (naherstel 2 van de maat, tegenkeuring,
+         eerlijkheid): of het mechanisme ook lokaal telde als alleen de
+         keten-stap van de Slotsuite telde (strikt, hierboven). Zonder dit
+         stond een mechanisme dat alleen onder --alle draait, kaal als
+         "beide". Alleen zichtbaar, net als standGewoneRonde. */
+      const m = { doel: r.doel, lokaal: !!r.lokaal, lokaalGewoneRonde: strikt.hier.has(r.doel), keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
       const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route, werkstromen, merkSluiting);
@@ -1008,6 +1013,8 @@ function meet(opties) {
       'en als alleen de keten-stap van de Slotsuite telde, stonden er ' + t.staatGewoneRonde + ' en waren er ' + t.stapGewoneRonde +
       ' een stap weg (`staatGewoneRonde` en `stapGewoneRonde`; per sport `standGewoneRonde`). ' +
       (alleenVol.length ? 'Alleen door de volledige lokale ronde staan: ' + alleenVol.join(', ') + '.' : 'Geen sport staat alleen door de volledige lokale ronde.') +
+      ' Per mechanisme zegt `lokaalGewoneRonde` of het ook lokaal telde als alleen de keten-stap van de Slotsuite telde; een lokaal ' +
+      'mechanisme zonder dat veld draait alleen in de volledige lokale ronde en niet in de Slotsuite, en de tabel zegt dat erbij.' +
       ' Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee". Hoe lang een ' +
       'volle ronde duurt, is hier niet gemeten: de proefdraai van 21 december 2026 duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, ' +
       'die ook onder --alle niet meer draait (soort `producent`), en de rest was geen volle ronde (tot-crash, backupcontainerproef en wetwacht ' +
@@ -1049,6 +1056,20 @@ function meet(opties) {
     telling };
 }
 
+/* WAT DE TABEL PER MECHANISME ZEGT. Een lokaal mechanisme dat de keten-stap
+   van de Slotsuite niet draait (`lokaalGewoneRonde` false), draait alleen in
+   de volledige lokale ronde, en dat staat erbij: anders leest "beide" als "de
+   Slotsuite draait dit" (naherstel 2 van de maat, tegenkeuring, eerlijkheid). */
+function etiketVan(m) {
+  if (!m.keten.length) return 'alleen lokaal';
+  if (!m.lokaal) return m.ketenEigen ? 'alleen de keten, keten-eigen (' + m.ketenEigen.klasse + ')' : 'ALLEEN DE KETEN';
+  const vol = m.lokaalGewoneRonde ? '' : ', alleen in de volledige lokale ronde en niet in de Slotsuite';
+  if ((m.lokaalNiet || []).length) return 'beide' + vol + ', lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)';
+  if ((m.herleiding || []).length) return 'beide' + vol + (m.alleenHerleid ? ', lokaal alleen in de ' : ', lokaal ook in de ') +
+    [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm';
+  return 'beide' + vol;
+}
+
 /* WAT IN HET REGISTER KOMT. Het profiel staat in het stempel, naast de commit en
    de node: het hoort bij de meting en niet bij de ladder (D1). */
 function registerInhoud(uitslag, stempel) {
@@ -1088,7 +1109,7 @@ function controle(uitslag, oud) {
 }
 
 module.exports = { ketenPlan, gewoneRondePlan, VOLLEDIGE_RONDE, LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
-  controle, inrichtingMist, hierRij, lokaalNietVan, gelijkvormVan, merkSluitingVan };
+  controle, inrichtingMist, hierRij, lokaalNietVan, gelijkvormVan, merkSluitingVan, etiketVan };
 
 /* ==========================================================================
    DE UITVOER
@@ -1157,10 +1178,7 @@ if (require.main === module) {
       K.uit + K.dim + ' (wat hem draagt, draait alleen in de volledige lokale ronde)' + K.uit);
     for (const m of s.mechanismen)
       console.log('         ' + (m.lokaal ? '  ' : K.geel + '! ' + K.uit) + m.doel.replace(/^scripts\//, '').padEnd(30) +
-        K.dim + (m.lokaal && m.keten.length ? ((m.lokaalNiet || []).length ? 'beide, lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)'
-          : (m.herleiding || []).length ? (m.alleenHerleid ? 'beide, lokaal alleen in de ' : 'beide, lokaal ook in de ') +
-            [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm' : 'beide')
-          : m.keten.length ? (m.ketenEigen ? 'alleen de keten, keten-eigen (' + m.ketenEigen.klasse + ')' : 'ALLEEN DE KETEN') : 'alleen lokaal') +
+        K.dim + etiketVan(m) +
         (m.register ? '  -> ' + m.register + (m.stempel === true ? ' (gestempeld' +
           ((m.verouderdTegen || []).length ? ', maar ouder dan ' + m.verouderdTegen.join(', ') : '') + ')'
           : m.stempel === false ? ' (zonder stempel)' : ' (STAAT HIER NIET)') : '  -> geen register') + K.uit);

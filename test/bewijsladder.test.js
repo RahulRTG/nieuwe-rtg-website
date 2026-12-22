@@ -1507,6 +1507,12 @@ test('alleenKetenGewoneRonde is wat alleenKeten zou zijn als alleen de keten-sta
   assert.deepEqual(na.sporten.map(s => [s.id, s.stand]), uit.sporten.map(s => [s.id, s.standGewoneRonde]), 'de stand per sport als alleen de keten-stap telde');
   assert.deepEqual([na.telling.staat, na.telling.stap, na.telling.jaren], [tel.staatGewoneRonde, tel.stapGewoneRonde, tel.jaren]);
   assert.ok(tel.staatGewoneRonde <= tel.staat, 'strenger staat er nooit meer');
+  /* PER MECHANISME OOK (naherstel 2 van de maat, tegenkeuring, eerlijkheid).
+     `lokaalGewoneRonde` is wat `lokaal` in de nabootsing is. Zonder dit stond
+     een mechanisme dat alleen onder --alle draait, in het register en de
+     tabel kaal als "beide", en dat leest als "de Slotsuite draait dit". */
+  const per = (u, veld) => u.sporten.flatMap(s => s.mechanismen.map(m => s.id + ' ' + m.doel + ' ' + m[veld]));
+  assert.deepEqual(per(uit, 'lokaalGewoneRonde'), per(na, 'lokaal'), 'per mechanisme: lokaal als alleen de keten-stap telde');
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const metAlle = LAGEN.map(l => l.id !== 'keten' ? l
     : Object.assign({}, l, { stappen: l.stappen.map(s => [s[0], [s[1][0], [...L.VOLLEDIGE_RONDE]].concat(s[1].slice(2))]) }));
@@ -1516,6 +1522,35 @@ test('alleenKetenGewoneRonde is wat alleenKeten zou zijn als alleen de keten-sta
   assert.deepEqual([vol.alleenKeten, vol.ketenEigen], [tel.alleenKeten, tel.ketenEigen], 'de keten-laag verandert de maat niet');
   assert.deepEqual(volUit.sporten.map(s => [s.id, s.standGewoneRonde]), uit.sporten.map(s => [s.id, s.stand]));
   assert.deepEqual([vol.staatGewoneRonde, vol.stapGewoneRonde], [tel.staat, tel.stap]);
+  assert.deepEqual(per(volUit, 'lokaalGewoneRonde'), per(uit, 'lokaal'), 'met --alle in de keten-stap per mechanisme gelijk');
+});
+
+/* DE TABEL ZEGT HET PER MECHANISME (naherstel 2 van de maat, tegenkeuring,
+   eerlijkheid). Het register en de tabel per sport zeiden wat alleen door de
+   volledige ronde staat; per mechanisme niet: negentien mechanismen die de
+   Slotsuite niet draait, stonden er als "beide", zes zonder enige lokaalNiet
+   (git diff, activering, verstrengeling, wekkers, tredeproef, zaakwig). Nu
+   draagt elk mechanisme `lokaalGewoneRonde` uit dezelfde meting, en zegt de
+   tabel bij elk lokaal mechanisme zonder dat veld dat het alleen in de
+   volledige lokale ronde draait en niet in de Slotsuite. */
+test('de tabel zegt bij elk mechanisme dat alleen in de volledige lokale ronde draait, dat de Slotsuite het niet draait', () => {
+  const L = require('../scripts/bewijsladder');
+  assert.equal(typeof L.etiketVan, 'function', 'de tabel leidt het etiket per mechanisme af');
+  const uit = L.meet();
+  const ms = uit.sporten.flatMap(s => s.mechanismen);
+  assert.ok(ms.every(m => typeof m.lokaalGewoneRonde === 'boolean'), 'elk mechanisme draagt lokaalGewoneRonde');
+  assert.ok(ms.every(m => m.lokaal || !m.lokaalGewoneRonde), 'wat de keten-stap draait, draait ook in de volledige ronde');
+  const alleenVol = m => m.lokaal && m.keten.length > 0 && !m.lokaalGewoneRonde;
+  const ZIN = 'alleen in de volledige lokale ronde en niet in de Slotsuite';
+  assert.ok(ms.some(alleenVol), 'herzie deze toets: de Slotsuite draait nu elk lokaal mechanisme');
+  for (const m of ms) assert.equal(L.etiketVan(m).includes(ZIN), alleenVol(m), m.doel + ': ' + L.etiketVan(m));
+  assert.ok(L.etiketVan(ms.find(m => m.doel === 'git diff')).startsWith('beide, ' + ZIN), 'git diff, zonder lokaalNiet');
+  const r = require('node:child_process').spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const regels = r.stdout.replace(/\x1b\[\d+m/g, '').split('\n');
+  assert.equal(regels.filter(x => x.includes(ZIN)).length, ms.filter(alleenVol).length, 'de tabel toont het etiket bij elke vermelding');
+  for (const m of ms.filter(alleenVol))
+    assert.ok(regels.some(x => x.includes(' ' + m.doel.replace(/^scripts\//, '')) && x.includes(L.etiketVan(m))), m.doel + ' in de tabel');
 });
 
 /* WAT EEN EXIT 0 VAN DE VOLLEDIGE RONDE NIET BEWIJST (naherstel 1 van de maat,

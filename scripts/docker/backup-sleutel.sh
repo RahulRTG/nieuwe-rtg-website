@@ -209,12 +209,18 @@ niet oplevert, is niet van RTG.
 Instelling voor back-up en herstel (een regel):
   RTG_BACKUP_ROOT_IDS=$k_ed:$k_pq
 
-Zelf narekenen, op elke machine met OpenSSL 3.0 of nieuwer:
-  openssl pkey -pubin -in sleutelmap/wortel.ed25519.pub -outform DER | sha256sum
-  openssl pkeyutl -verify -pubin -inkey sleutelmap/wortel.ed25519.pub -rawin \\
-    -in KIT.manifest -sigfile KIT.manifest.sig.ed25519
-De post-quantumhelft (SLH-DSA) rekent u na met de OpenSSL uit de kit, NADAT de
-regels hierboven klopten.
+Een herstelkit narekenen VOORDAT u er iets uit start. In de map van de kit, op
+elke machine met OpenSSL 3.0 of nieuwer:
+  1. for s in ed25519 slhdsa256s; do
+       grep -v -e ----- sleutelmap/wortel.\$s.pub | base64 -d | sha256sum; done
+     (moet de twee getallen hierboven geven, in deze volgorde)
+  2. openssl pkeyutl -verify -pubin -inkey sleutelmap/wortel.ed25519.pub -rawin \\
+       -in KIT.manifest -sigfile KIT.manifest.sig.ed25519
+     (moet "Signature Verified Successfully" zeggen)
+  3. sed -n 's/^bestand=\([0-9a-f]*\) /\1  /p' KIT.manifest | sha256sum -c
+     (moet bij elk bestand OK zeggen)
+De post-quantumhelft (SLH-DSA) controleert de kit daarna zelf, met de OpenSSL
+die erin zit.
 
 Na het intrekken van een sleutel hoort hier een hoger minimaal registernummer
 te staan. Vervang dan alle afdrukken.
@@ -478,6 +484,8 @@ case "$sub" in
     envelop_teken wortel "$1/KIT.manifest" "$W_ED" "$W_PQ" "$W_WZ" || envelop_stop 70 "de wortel kan de kit niet ondertekenen"
     envelop_getekend wortel "$1/KIT.manifest" "$1/sleutelmap/wortel.ed25519.pub" "$1/sleutelmap/wortel.slhdsa256s.pub" ||
       envelop_stop 70 "de handtekeningen onder de kit kloppen niet"
+    # Een kit is openbaar en wordt gelezen door iemand die wij niet kennen.
+    chmod 0644 "$1/KIT.manifest.sig.ed25519" "$1/KIT.manifest.sig.slhdsa256s"
     envelop_meld "de herstelkit is ondertekend door de wortel (Ed25519 + SLH-DSA-SHA2-256s)"
     ;;
 

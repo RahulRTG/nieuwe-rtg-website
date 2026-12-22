@@ -136,4 +136,4 @@ function keurBackupsleutels(live, { root, opslag = [], platform = process.platfo
   }
 }
 
-module.exports = { keurBackupsleutels, sleutelId };
+module.exports = { keurBackupsleutels, sleutelId, ligtIn };

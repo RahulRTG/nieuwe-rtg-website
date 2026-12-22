@@ -20,17 +20,20 @@
  *   - geen stille terugval: een klassieke set, een niet-gevalideerde OpenSSL of
  *     een verouderd register worden geweigerd in plaats van gedoogd;
  *   - rotatie zonder verlies van historische toegang, en intrekken dat werkt;
- *   - een mislukte of afwijkende ronde stopt veilig, wordt vastgelegd en gemeld.
+ *   - een mislukte of afwijkende ronde stopt veilig, wordt vastgelegd en gemeld;
+ *   - de herstelkit: herstel op een kale Debian zonder RTG, OpenSSL, PostgreSQL,
+ *     Docker of netwerk, met alleen de kit, de kaart, de back-up en de houders.
  * Wat hier NIET mee bewezen is, staat in deploy/HERSTELKIT.md: onveranderbare en
  * geografisch gescheiden opslag, hardware voor de sleutels en een onafhankelijke
  * beoordeling van de envelop.
  *
- * Na de eerste back-up lopen drie banen naast elkaar, elk met een eigen kopie
+ * Na de eerste back-up lopen vier banen naast elkaar, elk met een eigen kopie
  * van de opslag en de sleutels en een eigen database.
  */
-const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
+const { laatsteProef } = require('../server/backupketenstand');
 const root = path.join(__dirname, '..');
 const naam = 'rtg-backupproef-' + process.pid + '-' + randomBytes(4).toString('hex');
 const image = naam + ':local', netwerk = naam + '-net';
@@ -43,12 +46,15 @@ const volumes = new Map(), databases = [];
 const tekst = p => fs.readFileSync(path.join(root, p), 'utf8');
 const pgImage = tekst('docker-compose.yml').match(/^  postgres:\n\s+image:\s+(\S+)/m)?.[1];
 assert.ok(pgImage, 'Compose moet zijn echte PostgreSQL-image benoemen');
+// De vreemde machine: een kale Debian zonder OpenSSL of PostgreSQL. Het is de basis van het app-image.
+const VREEMDE = tekst('Dockerfile').match(/^FROM (node:\S+-slim@sha256:[a-f0-9]{64})$/m)?.[1];
+assert.ok(VREEMDE, 'de Dockerfile moet zijn Debian-basis met een digest noemen');
 const args = process.argv.slice(2);
 assert.ok(args.length === 0 || (args.length === 1 && /^--image=.+/.test(args[0])), 'gebruik: backupcontainerproef.js [--image=<gebouwde kandidaat>]');
 const bestaand = args[0]?.slice('--image='.length);
 const begin = process.hrtime.bigint();
 const seconden = () => Number(process.hrtime.bigint() - begin) / 1e9;
-let runtimeImage, ids, stappen = 0;
+let runtimeImage, ids, kitmap, stappen = 0;
 const stap = t => { stappen++; console.log('  goed  [' + seconden().toFixed(1).padStart(5) + ' s] ' + t); };
 
 /* Opzetten en opruimen gebeurt een voor een. */
@@ -64,15 +70,16 @@ let bezig = 0; const wachtrij = [];
 async function dockerNaast(args, invoer = '') {
   while (bezig >= 4) await new Promise(r => wachtrij.push(r));
   bezig++;
-  try {
-    return await new Promise((klaar, stuk) => {
-      const p = spawn('docker', args, { cwd: root, stdio: ['pipe', 'pipe', 'pipe'], timeout: 600000 });
-      let stdout = '', stderr = '';
-      p.stdout.on('data', d => { stdout += d; }); p.stderr.on('data', d => { stderr += d; });
-      p.on('error', stuk); p.on('close', status => klaar({ status, stdout, stderr }));
-      p.stdin.on('error', () => {}); p.stdin.end(invoer);
-    });
-  } finally { bezig--; wachtrij.shift()?.(); }
+  try { return await opHost('docker', args, invoer); } finally { bezig--; wachtrij.shift()?.(); }
+}
+function opHost(prog, args, invoer = '', env = process.env) {
+  return new Promise((klaar, stuk) => {
+    const p = spawn(prog, args, { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'], timeout: 600000 });
+    let stdout = '', stderr = '';
+    p.stdout.on('data', d => { stdout += d; }); p.stderr.on('data', d => { stderr += d; });
+    p.on('error', stuk); p.on('close', status => klaar({ status, stdout, stderr }));
+    p.stdin.on('error', () => {}); p.stdin.end(invoer);
+  });
 }
 function volume(v) {
   if (!volumes.has(v)) { volumes.set(v, naam + '-' + v); docker(['volume', 'create', volumes.get(v)]); }
@@ -628,6 +635,71 @@ async function afwijkingenbaan({ mount, shell, kopieen, sql, backup, controle, h
   stap('mislukte ronde: geen halve set, wel een ondertekend bewijsstuk en een rode stand; beschadigde off-site kopie gevonden; de bewijsketen is niet stil aan te passen');
 }
 
+/* ---- Baan 4: de herstelkit, op een machine die niets van RTG heeft -------- */
+async function kitbaan({ mount, shell, kopieen, maakSleutelset }, s1) {
+  kitmap = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kitproef-'));
+  const sleutelmap = path.join(kitmap, 'sleutelmap'), kit = path.join(kitmap, 'kit');
+  const wie = process.getuid ? process.getuid() + ':' + process.getgid() : '0:0';
+  fs.mkdirSync(sleutelmap);
+  await shell('cp -R /sleutelmap/. /naar/; chown -R ' + wie + ' /naar; mkdir /sleutelset/kit; chown 1000:1000 /sleutelset/kit', '0:0', ['-v', sleutelmap + ':/naar']);
+  await geslaagd(maakSleutelset('/sleutelset/kit'));
+  await kopieen([['kit-schade', vermink(`postgres/${s1}.dump.pq.0002`)]]);
+
+  // De eigenaar maakt de kit en de wortel tekent hem. Wie hem krijgt rekent hem na met de OpenSSL
+  // van zijn EIGEN machine en de kaart; uit de kit draait dan nog niets behalve het script.
+  const controleer = (map, kaart = ids) => opHost('sh', [path.join(map, 'herstel-offline.sh'), 'controleer', '--wortel', kaart], '', { PATH: process.env.PATH });
+  await geslaagd(opHost(process.execPath, ['scripts/herstelkit.js', '--image=' + runtimeImage, '--sleutelmap=' + sleutelmap, '--wortel=' + ids, '--uit=' + kit]), /NOG NIET ONDERTEKEND/);
+  await geweigerd(controleer(kit), 65, /nooit ondertekend/);
+  fs.chmodSync(kit, 0o777); // in deze proef ligt de wortel bij gebruiker 1000 en is de kit van een ander
+  await geslaagd(dockerNaast(['run', ...HARD, '--network', 'none', ...mount('ceremonie', '/ceremonie', true), '-v', kit + ':/kit', '-e', 'RTG_WORTEL_WACHTZIN_FILE=/ceremonie/wortel.wz',
+    '--entrypoint', 'sh', runtimeImage, '/usr/local/bin/rtg-backup-sleutel', 'teken-kit', '/kit', '/ceremonie/c1/wortel']), /ondertekend door de wortel/);
+  fs.chmodSync(kit, 0o755);
+  const nagerekend = (await geslaagd(controleer(kit), /gaat open met 2 van deze sleutelhouders: anna bob carla/)).stdout.match(/--nagerekend ([0-9a-f]{64})/)[1];
+  await geweigerd(controleer(kit, ids.split(':').reverse().join(':')), 65, /NIET die van uw vertrouwenskaart/);
+  // Een kit waarvan alleen de post-quantumhandtekening niet klopt: de klassieke controle ziet dat niet.
+  const vals = path.join(kitmap, 'vals'), pq = path.join(vals, 'KIT.manifest.sig.slhdsa256s');
+  fs.cpSync(kit, vals, { recursive: true });
+  const kapot = fs.readFileSync(pq); kapot.fill(0, 5000, 5016); fs.writeFileSync(pq, kapot);
+  await geslaagd(controleer(vals));
+  stap('herstelkit: gemaakt uit dit image, ondertekend door de wortel en nagerekend met een gewone OpenSSL en de kaart; een kit zonder handtekening en een andere kaart worden geweigerd');
+
+  // Een beheerder met sudo op een kale server; meer rechten dan dat heeft deze container niet.
+  const vreemd = (script, { map = kit, net = 'none' } = {}) => dockerNaast(['run', '--rm', '--network', net, '--cap-add', 'SYS_ADMIN',
+    '--security-opt', 'apparmor=unconfined', '--security-opt', 'seccomp=unconfined', '-v', map + ':/media/kit:ro', ...mount('offsite', '/media/offsite'), ...mount('backup', '/media/server'),
+    ...mount('kit-schade', '/media/schade'), ...mount('houders', '/media/houders', true), ...mount('sleutelset', '/media/sleutelset', true), '--entrypoint', 'sh', VREEMDE, '-c',
+    'set -eu\nfor p in openssl psql postgres docker; do if command -v $p; then exit 99; fi; done\nkit() { sh /media/kit/herstel-offline.sh "$@" --wortel ' + ids + ' --nagerekend ' + nagerekend + '; }\n' + script]);
+  const houders = groep => ' --houders /media/houders/groep/' + groep, set = ' --sleutelset /media/sleutelset/kit', SCHEIDING = '== uitkomst';
+  const opslag = () => shell('find /backups /offsite -type f -exec sha256sum {} + | sort | sha256sum');
+  const voor = await opslag();
+  const WEIGERINGEN = [
+    [' --backup /media/offsite' + houders('b'), 78, /te weinig sleutelhouders/],
+    [' --backup /media/schade' + houders('ac'), 65, /een bestand van \S+ ontbreekt of wijkt af/],
+    [' --backup /media/offsite' + houders('ac'), 65, /Ed25519 en SLH-DSA moeten beide kloppen/, vals],
+  ];
+  const [proef, echt] = await Promise.all([
+    // De proef draait op een machine MET netwerk: de afgeschermde ruimte hoort het zelf weg te laten.
+    geslaagd(vreemd('kit proef --backup /media/offsite' + houders('ac') + ' --uit /srv/proef\necho "' + SCHEIDING + '"; ls -A /srv/proef; cat /srv/proef/herstelverslag.txt', { net: netwerk })),
+    geslaagd(vreemd(`kit herstel ${s1} --backup /media/server${houders('ac')}${set} --uit /srv/rtg
+kit geheimen${houders('ac')}${set} --uit /srv/geheim
+printf "SELECT id,bedrag,tekst FROM bewijs; SELECT count(*) FROM groot; SELECT extname FROM pg_extension WHERE extname='pg_trgm';" | kit kijk --uit /srv/rtg > /srv/gezien
+echo "${SCHEIDING}"; tail -n 3 /srv/gezien; cat /srv/rtg/app/db.json; cat /srv/geheim/geheimen/server/env.productie
+cd /srv/rtg; sha256sum app/secret.key app/vault.key app/vault.ring motor/state.json | cut -c1-64; ls -A; stat -c '%a %n' /srv/rtg postgres app motor`)),
+    ...WEIGERINGEN.map(([argv, code, patroon, map]) => geweigerd(vreemd('s=0; kit proef' + argv + ' --uit /srv/uit || s=$?\n[ -z "$(ls -A /srv/uit)" ] || exit 98\nexit $s', { map }), code, patroon)),
+  ]);
+  const na = r => r.stdout.split(SCHEIDING + '\n')[1].trim();
+  // De regel die de beheerder overneemt, moet een regel zijn die het techniekbord leest (BAK-02).
+  const logboek = path.join(kitmap, 'herstelproeven.txt');
+  fs.writeFileSync(logboek, proef.stdout.match(/^\d{8}T\d{6}Z stempel=.* kit=\S+$/m)[0] + '\n');
+  assert.deepEqual({ ...laatsteProef(logboek, Date.now()), seconden: 0 }, { dagen: 0, seconden: 0, kit: true });
+  assert.match(na(proef), /^herstelverslag\.txt\nRTG-HERSTELVERSLAG 1\n[^]*^netwerk=geen\nstempel=\S+\nwijze=proef\n/m, 'van een proef blijft alleen het verslag over');
+  const verwacht = (await shell('cd /app-data; sha256sum secret.key vault.key vault.ring /motor-data/state.json | cut -c1-64; cat /geheimen/env.productie')).split('\n');
+  assert.equal(na(echt), ['1|42.15|originele rij', '60000', 'pg_trgm', '{"bewijs":"origineel"}', ...verwacht.slice(4), ...verwacht.slice(0, 4),
+    'app', 'herstelverslag.txt', 'motor', 'postgres', '700 /srv/rtg', '700 postgres', '700 app', '700 motor'].join('\n'));
+  assert.equal(await opslag(), voor, 'een herstel uit de kit verandert niets aan de back-up');
+  stap('herstel uit de kit op een kale Debian zonder RTG, OpenSSL, PostgreSQL, Docker of netwerk: database, extensie, appdata, sleutels, grootboek en servergeheimen terug; een houder alleen, een beschadigde back-up en een vervalste kit geweigerd');
+  return Number(echt.stdout.match(/GELUKT in (\d+) seconden/)[1]);
+}
+
 (async () => {
   try {
     docker(['info']);
@@ -638,28 +710,31 @@ async function afwijkingenbaan({ mount, shell, kopieen, sql, backup, controle, h
     assert.match(runtimeImage, /^sha256:[a-f0-9]{64}$/);
     console.log('Getest back-upimage: ' + runtimeImage);
     docker(['network', 'create', '--internal', netwerk]);
-    const banen = [baan('-herstel'), baan('-sleutels'), baan('-afwijkingen')];
-    const [een, twee, drie] = banen;
-    const gestart = Promise.allSettled(banen.map(b => b.startDatabase()));
+    const banen = [baan('-herstel'), baan('-sleutels'), baan('-afwijkingen'), baan('-kit')];
+    const [een, twee, drie, vier] = banen;
+    // De kitbaan heeft geen database nodig: die zit in de kit.
+    const gestart = Promise.allSettled([een, twee, drie].map(b => b.startDatabase()));
     await ceremonie(een);
     for (const r of await gestart) if (r.status === 'rejected') throw r.reason;
     console.log('Databaseversie: ' + await een.sql('SHOW server_version;'));
     console.log('Gereedschap in het image: ' + (await een.shell('openssl version | cut -d" " -f1-2; pg_dump --version')).replace(/\n/g, '; '));
     const s1 = await hybrideBackup(een);
-    await Promise.all([twee.neemOver(een), drie.neemOver(een)]);
+    await Promise.all([twee, drie, vier].map(b => b.neemOver(een)));
     // Elke baan loopt uit voordat er wordt opgeruimd; de eerste fout telt.
-    const uitkomst = await Promise.allSettled([herstelbaan(een, s1), sleutelbaan(twee, s1), afwijkingenbaan(drie, s1)]);
+    const uitkomst = await Promise.allSettled([herstelbaan(een, s1), sleutelbaan(twee, s1), afwijkingenbaan(drie, s1), kitbaan(vier, s1)]);
     const fouten = uitkomst.filter(r => r.status === 'rejected').map(r => r.reason);
     if (fouten.length) throw new Error(fouten.map(e => e.message).join('\n---\n'));
-    assert.equal(stappen, 14, 'elke bewijsstap is gezet');
+    assert.equal(stappen, 16, 'elke bewijsstap is gezet');
     console.log('GESLAAGD: echte hybride versleutelde database/app-back-up en off-site kopie teruggezet door twee sleutelhouders; rij, bedrag, sequence en appdata geverifieerd.');
     console.log('GESLAAGD: herstel op een lege server met alleen de back-up, de sleutelset, de vertrouwenskaart en twee sleutelhouders; sleutelbestanden en grootboek zijn byte voor byte terug.');
     console.log('GESLAAGD: verkeerde bevestiging, ontbrekende of te weinig sleutels, vervalste handtekeningen, gewijzigde delen en een stille terugval naar klassiek laten bestaande gegevens intact.');
-    console.log('GEMETEN: ' + stappen + ' bewijsstappen in ' + Math.round(seconden()) + ' s; herstel van de proefset ' + uitkomst[0].value + ' s; sets ' + [s1, ...uitkomst[1].value].join(', ') + '.');
+    console.log('GESLAAGD: herstel met de herstelkit op een vreemde machine zonder netwerk en zonder iets van RTG.');
+    console.log('GEMETEN: ' + stappen + ' bewijsstappen in ' + Math.round(seconden()) + ' s; herstel van de proefset ' + uitkomst[0].value + ' s, uit de kit ' + uitkomst[3].value + ' s met uitpakken erbij; sets ' + [s1, ...uitkomst[1].value].join(', ') + '.');
   } finally {
     for (const pg of databases) docker(['rm', '-f', '-v', pg], { magFalen: true });
     docker(['volume', 'rm', '-f', ...volumes.values()], { magFalen: true });
     docker(['network', 'rm', netwerk], { magFalen: true });
     if (!bestaand) docker(['image', 'rm', image], { magFalen: true });
+    if (kitmap) fs.rmSync(kitmap, { recursive: true, force: true });
   }
 })().catch(err => { console.error(err.message); process.exitCode = 1; });

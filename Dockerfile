@@ -28,6 +28,11 @@ COPY scripts/docker/herstel.sh /usr/local/bin/rtg-herstel
 COPY scripts/docker/backup-envelop.sh /usr/local/bin/rtg-backup-envelop
 COPY scripts/docker/backup-controle.sh /usr/local/bin/rtg-backup-controle
 COPY scripts/docker/backup-sleutel.sh /usr/local/bin/rtg-backup-sleutel
+# Wat scripts/herstelkit.js naast het bestandssysteem van dit image in een
+# herstelkit legt. Het zit in het image, zodat kit en gereedschap altijd bij
+# elkaar horen en samen door de releaseproef zijn gegaan.
+COPY scripts/docker/herstel-offline.sh /usr/local/share/rtg-herstelkit/herstel-offline.sh
+COPY scripts/docker/herstelkit-leesmij.md /usr/local/share/rtg-herstelkit/LEESMIJ.md
 # De zelftest maakt en opent een hybride envelop met precies de OpenSSL die dit
 # image kreeg. Levert Alpine ooit een andere reeks dan de gevalideerde, of kan
 # die ML-KEM of ML-DSA niet, dan mislukt de BOUW en niet de back-up van morgen.

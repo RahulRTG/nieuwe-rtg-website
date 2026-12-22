@@ -128,8 +128,8 @@ test('4. een herstelproef stopt niets, en alleen een geslaagde proef telt', t =>
   assert.deepEqual(fs.readdirSync(path.join(s.root, '.release')), ['herstelproeven.txt']);
   // De app leest deze regel terug; schrijver en lezer spreken dezelfde taal.
   const { laatsteProef } = require('../server/backupketenstand');
-  assert.deepEqual(laatsteProef(genoteerd, Date.now()), { dagen: 0, seconden: 7 });
-  assert.deepEqual(laatsteProef(genoteerd, Date.now() + 101 * 86400000), { dagen: 101, seconden: 7 });
+  assert.deepEqual(laatsteProef(genoteerd, Date.now()), { dagen: 0, seconden: 7, kit: false });
+  assert.deepEqual(laatsteProef(genoteerd, Date.now() + 101 * 86400000), { dagen: 101, seconden: 7, kit: false });
 });
 
 test('5. een sleutelset is compleet en komt nooit bij de back-ups te liggen', t => {

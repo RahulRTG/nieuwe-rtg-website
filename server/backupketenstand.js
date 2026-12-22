@@ -55,14 +55,18 @@ const uur = ms => Math.max(0, Math.floor(ms / 3600000));
 
 /* De laatste geslaagde herstelproef op de eigen gegevens. live.sh schrijft na
    elke proef een regel (npm run live:herstelproef). Een back-up waarvan nog
-   nooit iemand heeft gezien dat hij teruggaat, is een aanname. */
+   nooit iemand heeft gezien dat hij teruggaat, is een aanname.
+
+   Een proef met de herstelkit eindigt op kit=<versie>. Alleen die zegt dat het
+   ook gaat zonder deze server, zonder Docker en zonder register. */
 const PROEF_MAX_DAGEN = 100;
 function laatsteProef(pad, nu) {
-  let regel;
-  try { regel = fs.readFileSync(pad, 'utf8').trimEnd().split('\n').pop(); } catch (e) { return null; }
-  const m = /^(\d{8}T\d{6}Z) stempel=\d{8}T\d{6}Z wijze=proef [^\n]*\bduur-seconden=(\d{1,7}) /.exec(regel || '');
+  let tekst;
+  try { tekst = fs.readFileSync(pad, 'utf8').trimEnd(); } catch (e) { return null; }
+  const m = /^(\d{8}T\d{6}Z) stempel=\d{8}T\d{6}Z wijze=proef [^\n]*\bduur-seconden=(\d{1,7}) /.exec(tekst.slice(tekst.lastIndexOf('\n') + 1));
   const toen = m && tijdVan(m[1]);
-  return toen === null || !m ? null : { dagen: Math.max(0, Math.floor((nu - toen) / 86400000)), seconden: Number(m[2]) };
+  return toen === null || !m ? null : { dagen: Math.max(0, Math.floor((nu - toen) / 86400000)), seconden: Number(m[2]),
+    kit: / kit=\d{8}T\d{6}Z-[0-9a-f]{12}$/m.test(tekst) };
 }
 
 /* -> { status, detail } voor het techniekbord (BAK-02). */
@@ -116,6 +120,7 @@ function oordeel({ pad = process.env.RTG_BACKUP_STAND_FILE, proefPad = process.e
   const proef = proefPad ? laatsteProef(proefPad, nu) : null;
   if (!proef) let_op.push('Er is nog geen herstelproef op de eigen gegevens gedaan (npm run live:herstelproef).');
   else if (proef.dagen > PROEF_MAX_DAGEN) let_op.push(`De laatste herstelproef op de eigen gegevens is ${proef.dagen} dagen oud; doe er elk kwartaal een (npm run live:herstelproef).`);
+  if (proef && !proef.kit) let_op.push('Met de herstelkit is nog nooit geoefend; of een herstel zonder deze server lukt, heeft dus nog niemand gezien (deploy/HERSTELKIT.md).');
   return let_op.length
     ? onbekend(laatste + ' ' + let_op.join(' '))
     : { status: 'ok', detail: `${laatste} Hybride versleuteld en ondertekend, en de sleutelset dekt de sleutels van nu. Laatste herstelproef: ${proef.dagen} dagen geleden, in ${proef.seconden} seconden terug.` };

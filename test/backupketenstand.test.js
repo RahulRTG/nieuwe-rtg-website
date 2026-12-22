@@ -23,6 +23,8 @@
      -> "2. alles wat geen heldere stand is" ZAKT (RAAK)
    - in alarm-aanvullend de voorwaarde b.status === 'fout' vervangen door true
      -> "4. rood gaat een keer de deur uit" ZAKT (RAAK)
+   - in oordeel() de waarschuwing over de herstelkit weggehaald
+     -> "3. zwakker dan afgesproken" ZAKT (RAAK)
 
    Draai los: node --test test/backupketenstand.test.js */
 'use strict';
@@ -62,8 +64,9 @@ schrijf_stand "$5" "$6" "$8"`, path.join(root, 'scripts/docker/backup-envelop.sh
 const healthcheck = pad => spawnSync('sh', [path.join(root, 'scripts/docker/backup-controle.sh'), 'stand'],
   { encoding: 'utf8', env: { PATH: process.env.PATH, TMPDIR: TMP, RTG_BACKUP_STATUS_FILE: pad } });
 const proefregel = dagen => stempel(dagen * 24 * UUR) + ' stempel=20261209T000000Z wijze=proef envelop=hybride duur-seconden=9 database-bytes=1 sleutelhouders=anna,carla\n';
-const proeven = (...dagen) => { const pad = path.join(TMP, 'proeven' + (++teller)); fs.writeFileSync(pad, dagen.map(proefregel).join('')); return pad; };
-const PROEF_GEDAAN = proeven(200, 3);
+const metKit = dagen => proefregel(dagen).trimEnd() + ' kit=20261222T144117Z-96feeef4befe\n';
+const proeven = (...dagen) => { const pad = path.join(TMP, 'proeven' + (++teller)); fs.writeFileSync(pad, dagen.map(d => (typeof d === 'string' ? d : proefregel(d))).join('')); return pad; };
+const PROEF_GEDAAN = proeven(metKit(300), 200, 3);
 const lees = (pad, meer = {}) => oordeel({ pad, proefPad: PROEF_GEDAAN, productie: true, ...meer });
 
 test('1. schrijver en lezers: rood is in de healthcheck en in de app hetzelfde rood', () => {
@@ -123,11 +126,14 @@ test('3. zwakker dan afgesproken staat er met zoveel woorden bij', () => {
   // Een back-up die nog nooit is teruggezet is een aanname, en een oude proef zegt weinig over nu.
   const goed = schrijf();
   for (const [proefPad, patroon] of [['', /nog geen herstelproef/], [path.join(TMP, 'geen-proef'), /nog geen herstelproef/],
-    [proeven(3, 101), /herstelproef op de eigen gegevens is 101 dagen oud/]]) {
+    [proeven(metKit(3), 101), /herstelproef op de eigen gegevens is 101 dagen oud/],
+    // Een proef op deze server zegt niet dat het ook zonder deze server gaat.
+    [proeven(200, 3), /Met de herstelkit is nog nooit geoefend/]]) {
     const uit = lees(goed, { proefPad });
     assert.equal(uit.status, 'waarschuwing', uit.detail);
     assert.match(uit.detail, patroon);
   }
+  assert.equal(lees(goed, { proefPad: proeven(metKit(5)) }).status, 'ok', 'een proef met de kit telt ook als proef');
 });
 
 test('4. rood gaat een keer de deur uit, en het herstel ook', t => {

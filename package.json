@@ -31,6 +31,7 @@
     "live:restore": "sh scripts/docker/live.sh restore",
     "live:herstelproef": "sh scripts/docker/live.sh herstelproef",
     "live:sleutelset": "sh scripts/docker/live.sh sleutelset",
+    "herstelkit": "node scripts/herstelkit.js",
     "ai:lokaal:check": "node scripts/lokale-ai-check.js",
     "ai:vrij:werkt": "node scripts/ai-vrij-werkt.js",
     "modelvrij:proeven": "node --test test/modelvrije-proeven.test.js test/modelvrije-proeven.e2e.js",

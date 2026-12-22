@@ -839,8 +839,8 @@ envelop_wachtzin() {
   fi
   if [ -r "$1/wachtzin" ]; then printf '%s\n' "$1/wachtzin"; return 0; fi
   [ -t 0 ] || return 1
-  ew_f="$ENVELOP_WERK/wz.$(basename "$1")"
-  printf 'Wachtzin van sleutelhouder %s: ' "$(basename "$1")" >&2
+  ew_f="$ENVELOP_WERK/wz.$2"
+  printf 'Wachtzin van sleutelhouder %s: ' "$2" >&2
   stty -echo 2>/dev/null || true
   ew_zin=''
   IFS= read -r ew_zin || true
@@ -951,8 +951,10 @@ envelop_pakket_open() {
   po_laag="$1/$po_keuze"
   for po_lid in $po_keuze_leden; do
     po_d="$(awk -v n="$po_lid" '$1 == n { sub(/^[0-9]+ /, ""); print; exit }' "$ENVELOP_WERK/houders.lijst")"
-    po_wie="$(basename "$po_d")"
-    po_wz="$(envelop_wachtzin "$po_d")" || { ENVELOP_REDEN="de wachtzin van sleutelhouder $po_wie ontbreekt"; return 1; }
+    # De naam uit het pakket, dat via het register is ondertekend. Hoe iemand zijn
+    # map of medium noemt, zegt niet wie het is.
+    po_wie="$(sed -n "s/^houder=$po_lid \([A-Za-z0-9_.-]*\) .*/\1/p" "$po_p" | sed -n 1p)"
+    po_wz="$(envelop_wachtzin "$po_d" "$po_wie")" || { ENVELOP_REDEN="de wachtzin van sleutelhouder $po_wie ontbreekt"; return 1; }
     if ! envelop_open_delen "$po_laag" 1 "$po_d/houder.prive.pem" "$po_d/houder.kem.prive.pem" "$ENVELOP_WERK/laag.tar" "$po_wz"; then
       ENVELOP_REDEN="sleutelhouder $po_wie kan zijn laag niet openen (verkeerde sleutel of wachtzin)"
       return 1

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-22T09:16:25.029Z",
-   "commit": "cf5fd250",
+   "op": "2026-12-22T09:34:21.781Z",
+   "commit": "06ff4621",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2951,6 +2951,7 @@
      "server/kern/rtfos/gemeente.js",
      "server/kern/rtfos/gift-betalen.js",
      "server/kern/rtfos/gift-incasso.js",
+     "server/kern/rtfos/gift-maand-herhaling.js",
      "server/kern/rtfos/gift-maand-termijn.js",
      "server/kern/rtfos/gift-maand-zinnen.js",
      "server/kern/rtfos/gift-maand.js",
@@ -6617,7 +6618,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "3711e9b6ad3b7282",
+  "ROUTEBRON.json": "c69b8de88b09c5e2",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",

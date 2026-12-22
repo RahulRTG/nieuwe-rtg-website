@@ -184,7 +184,7 @@ function downloadVan(job, weiger, kandidaten) {
   if (!dl || meer.length || dl.if || d.name || d['merge-multiple'] || d['run-id'] || d['github-token'] ||
       !/^[\w.-]+\*?[\w.-]*$/.test(d.pattern || '') || !/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(d.path || ''))
     weiger('de download is niet een patroon uit deze run, zonder samenvoegen, naar een eigen map');
-  return { dl, d, patroon: new RegExp('^' + d.pattern.replace(/\./g, '\\.').replace('*', '.*') + '$') };
+  return { dl, d, patroon: new RegExp('^' + d.pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*') + '$') };
 }
 function namenPerBeen(up, benen, d, patroon, weiger) {
   const namen = new Set();
@@ -247,7 +247,7 @@ function samenvoegingTussen(doc, job, dl, tot, d, bestand, wat, weiger) {
   const van = reeks.indexOf(dl);
   const tussen = van >= 0 && tot > van ? reeks.slice(van + 1, tot) : [];
   const blok = tussen.length === 1 && typeof tussen[0].run === 'string' ? tussen[0].run : '';
-  const schrijft = new RegExp('>>?\\s*' + bestand.replace(/\./g, '\\.') + '(?![\\w./-])');
+  const schrijft = new RegExp('>>?\\s*' + bestand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w./-])');
   if (!blok || Object.keys(tussen[0]).some(k => k !== 'name' && k !== 'run') || doc.defaults || job.defaults ||
       /\$\{\{|\$\{?GITHUB_|\$\{?RUNNER_/.test(blok) || !blok.includes(d.path + '/') || !schrijft.test(blok))
     weiger('tussen de download en ' + wat + ' staat niet precies een samenvoeging die de journalen uit ' + d.path + ' in ' + bestand + ' zet');

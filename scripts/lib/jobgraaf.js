@@ -121,7 +121,7 @@ function uploadVan(stap, wat) {
 /* Een patroon voor de naam van een artefact: letters, cijfers, . _ - en * of ?. */
 function patroonVan(p, wat) {
   if (!/^[\w.*?-]+$/.test(String(p || ''))) throw new Error(wat + ' heeft geen patroon dat hier te lezen is: ' + JSON.stringify(p));
-  return new RegExp('^' + String(p).replace(/\./g, '\\.').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]') + '$');
+  return new RegExp('^' + String(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '[^/]*').replace(/\\\?/g, '[^/]') + '$');
 }
 function downloadVan(stap, wat) {
   if (!isActie(stap, 'download-artifact')) throw new Error(wat + ' is geen vastgepinde actions/download-artifact');

@@ -296,7 +296,7 @@ function nieuwereInvoer(bron, register) {
   const eigen = stempelOp(register);
   if (eigen === null) return [];
   return fs.readdirSync(WORTEL).filter(n => /^[A-Z][A-Z0-9_-]*\.json$/.test(n) && n !== register)
-    .filter(n => new RegExp("['\"`]" + n.replace(/\./g, '\\.') + "['\"`]").test(bron))
+    .filter(n => new RegExp("['\"`]" + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"`]").test(bron))
     .map(n => ({ register: n, op: stempelOp(n) }))
     .filter(x => x.op !== null && x.op > eigen)
     .map(x => x.register).sort();

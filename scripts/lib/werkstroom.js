@@ -351,7 +351,7 @@ function omgevingsNamen(bron) {
       if (sleutel === 'env') aliassen.add(naam || 'env');
     }
   for (const a of aliassen) {
-    const e = a.replace(/\$/g, '\\$');
+    const e = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const m of s.matchAll(new RegExp('(?<![\\w$.])' + e +
       '(?:\\s*\\.\\s*([A-Z][A-Z0-9_]*)\\b|\\s*\\[\\s*[\'"`]([A-Z][A-Z0-9_]*)[\'"`]\\s*\\])', 'g'))) uit.add(m[1] || m[2]);
   }

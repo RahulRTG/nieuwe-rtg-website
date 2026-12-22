@@ -1115,6 +1115,17 @@ test('geen haak uit de shell bereikt een poort die hier telt: normverval in de b
 /* EEN ALIAS IS OOK EEN LEZING. De meting van de haken ving alleen
    `process.env.X` en `process.env['X']`; twaalf namen die de code via een alias
    leest, gingen uit de shell mee naar rijen die een echte server starten. */
+/* CodeQL op PR #794: de alias ging de regex in met alleen het dollarteken
+   ontsnapt. Een alias uit een destructurering is vrije tekst (alles na de
+   dubbele punt), en met haakjes erin werd dat een groep: de lezing gaf dan de
+   inhoud van die groep terug als omgevingsnaam. Een alias is letterlijke tekst. */
+test('een alias met regex-tekens is letterlijke tekst en stuurt de lezing niet', () => {
+  const bron = ['const { env: e = (STD) } = process;', 'const t = e = STD.GEHEIM;'].join('\n');
+  assert.deepEqual([...W.omgevingsNamen(bron)], []);
+  // De gewone alias met een dollarteken blijft werken.
+  assert.deepEqual([...W.omgevingsNamen('const $e = process.env;\n$e.MET_DOLLAR;')], ['MET_DOLLAR']);
+});
+
 test('een naam die de code via een alias leest, is ook een haak', () => {
   const bron = [
     "function ronde(env = process.env) { return env.ALLEEN_ALIAS + env['OOK_ALIAS']; }",

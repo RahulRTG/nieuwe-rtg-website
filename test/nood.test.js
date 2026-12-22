@@ -102,7 +102,10 @@ test('onversleuteld alleen naar deze machine; anders start hij niet', async () =
   }
 });
 
-test('een TLS-instelling die niet bestaat houdt hem tegen', async () => {
-  const n = await start({ RTG_HOOFD_URL: 'https://localhost:1', RTG_TLS_BELEID: 'streng' });
-  try { assert.equal(n.stand, 1); assert.match(n.log(), /RTG_TLS_BELEID="streng" bestaat niet/); } finally { await stopHard(n.kind); }
+test('een TLS-instelling die niet bestaat houdt hem tegen, en in productie ook een uitgezette certificaatcontrole', async () => {
+  for (const [env, reden] of [[{ RTG_TLS_BELEID: 'streng' }, /RTG_TLS_BELEID="streng" bestaat niet/],
+    [{ NODE_ENV: 'production', NODE_TLS_REJECT_UNAUTHORIZED: '0' }, /zet de certificaatcontrole uit voor het hele proces/]]) {
+    const n = await start({ RTG_HOOFD_URL: 'https://localhost:1', ...env });
+    try { assert.equal(n.stand, 1, n.log()); assert.match(n.log(), reden); } finally { await stopHard(n.kind); }
+  }
 });

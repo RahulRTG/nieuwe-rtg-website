@@ -201,6 +201,32 @@ test('een instelling die niet bestaat of zichzelf tegenspreekt levert nergens op
     assert.deepEqual(beleid.keur(env).fouten, [], JSON.stringify(env));
 });
 
+/* Deze leest Node zelf. Hij zet de controle uit op elke lijn die er niet zelf om
+   vraagt, en een hybride lijn met wie er toevallig antwoordt beschermt niemand. */
+test('NODE_TLS_REJECT_UNAUTHORIZED=0: in productie geen enkel profiel, daarbuiten een melding', async () => {
+  const uit = { NODE_TLS_REJECT_UNAUTHORIZED: '0' }, productie = { ...uit, NODE_ENV: 'production' };
+  for (const profiel of [() => beleid.inkomend(productie), () => beleid.inkomendMail(productie), () => beleid.extern(productie),
+    () => beleid.intern('localhost', productie)])
+    assert.throws(profiel, e => e.code === 'RTG_TLS_BELEID' && /zet de certificaatcontrole uit voor het hele proces/.test(e.message));
+  assert.deepEqual(beleid.keur(uit).fouten, []);
+  assert.match(beleid.keur(uit).inProductie.join(), /zet de certificaatcontrole uit/);
+  // wat de schakelaar doet, met dezelfde opties: zonder hem weigert `extern` dit certificaat, met hem niet
+  const was = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+  await serveer(beleid.inkomend({}), async poort => {
+    const bel = () => new Promise(klaar => {
+      const s = require('node:tls').connect({ host: '127.0.0.1', port: poort, servername: 'localhost', ...beleid.extern(uit) }, () => { s.destroy(); klaar('verbonden'); });
+      s.on('error', e => klaar(e.code));
+    });
+    const waarschuw = process.emitWarning; process.emitWarning = () => {};      // Node meldt de schakelaar zelf ook
+    try {
+      delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+      assert.equal(await bel(), 'DEPTH_ZERO_SELF_SIGNED_CERT');
+      process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+      assert.equal(await bel(), 'verbonden');
+    } finally { process.emitWarning = waarschuw; if (was === undefined) delete process.env.NODE_TLS_REJECT_UNAUTHORIZED; else process.env.NODE_TLS_REJECT_UNAUTHORIZED = was; }
+  });
+});
+
 test('terugvallen naar een derde is een regel in het logboek, een keer per host', async () => {
   const gezegd = []; const echt = console.warn;
   const vraag = poort => new Promise((klaar, stuk) => {

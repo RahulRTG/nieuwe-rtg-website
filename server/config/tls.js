@@ -9,12 +9,12 @@
        `eis` bedoelde, zou dan denken dat klassiek dicht is;
      - een Node die de hybride groep niet kent is in productie een fout en
        daarbuiten een waarschuwing. Zonder deze poort daalt de sleuteluitwisseling
-       na een wissel van Node of basisimage zonder dat iemand het ziet;
+       na een wissel van Node of basisimage zonder dat iemand het ziet. Hetzelfde
+       voor de schakelaar van Node die elke certificaatcontrole uitzet;
      - een bewuste versoepeling mag, en meldt zich bij iedere start.
 
-   En in productie twee dingen die het beleid onderuit halen zonder er een woord
-   aan te veranderen: een schakelaar van Node die de certificaatcontrole van elke
-   uitgaande lijn uitzet, en een eigen lijn die in platte tekst over een net gaat. */
+   En in productie een eigen lijn die in platte tekst over een net gaat: die haalt
+   het beleid onderuit zonder er een woord aan te veranderen. */
 'use strict';
 const beleid = require('../lib/tls-beleid');
 const { magPlat } = require('../lib/haal');
@@ -27,8 +27,6 @@ const EIGEN_LIJNEN = { RTG_DOOS_CLOUD: false, RTG_DOOS_BUREN: true,
   RTG_MOTOR_SHADOW: true, RTG_MOTOR_GELD_URL: true, RTG_MOTOR_REKEN_URL: true };
 
 function keurProductielijnen(env, fouten) {
-  if (env.NODE_TLS_REJECT_UNAUTHORIZED === '0')
-    fouten.push('NODE_TLS_REJECT_UNAUTHORIZED=0 zet de certificaatcontrole uit voor het hele proces; elke uitgaande verbinding praat dan met wie er antwoordt. Haal hem weg.');
   for (const [naam, eigenNet] of Object.entries(EIGEN_LIJNEN))
     for (const adres of String(env[naam] || '').split(',').map(s => s.trim()).filter(Boolean)) {
       let u; try { u = new URL(adres); } catch (e) { fouten.push(naam + ' bevat geen adres: ' + adres); continue; }
@@ -42,7 +40,7 @@ function keurTls(env, { fouten, waarschuwingen, hardeFouten }) {
   hardeFouten.push(...k.fouten);
   if (env.NODE_ENV === 'production') keurProductielijnen(env, fouten);
   if (k.fouten.length) return;
-  if (k.runtimeFout) (env.NODE_ENV === 'production' ? fouten : waarschuwingen).push(k.runtimeFout);
+  (env.NODE_ENV === 'production' ? fouten : waarschuwingen).push(...k.inProductie);
   if (k.stand === 'klassiek') waarschuwingen.push('RTG_TLS_BELEID=klassiek: de hybride sleuteluitwisseling staat UIT. ' +
     'Verkeer dat nu wordt opgenomen, is later te openen. Zet hem terug op voorkeur of eis zodra het kan.');
   if (k.vloer === 'TLSv1.2') waarschuwingen.push('RTG_TLS_MIN=1.2: de voordeur laat TLS 1.2 weer toe, en TLS 1.2 is nooit hybride. ' +

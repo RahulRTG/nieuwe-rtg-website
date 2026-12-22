@@ -4,8 +4,8 @@
    WAAROM. Wie nu een verbinding opneemt, kan hem later openen als de
    sleuteluitwisseling klassiek was (X25519, P-256). Een hybride groep legt ML-KEM
    naast zo'n kromme: beide moeten breken. OpenSSL 3.5 zet zo'n groep zelf al
-   voorop, maar dat was een standaard van een ander: hier legde niets hem vast,
-   niets mat hem, en een herladen certificaat had hem stil kunnen weggooien.
+   voorop, maar dat was een standaard van een ander: niets legde hem hier vast en
+   niets mat hem.
 
    NAAR BINNEN, RTG_TLS_BELEID:
      voorkeur   hybride zodra de client het kan, klassiek voor wie het niet kan
@@ -60,9 +60,10 @@ const weiger = tekst => { throw Object.assign(new Error('[tls] ' + tekst), { cod
 
 const hosts = v => String(v || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean);
 
-/* Leest en keurt de instelling. `fouten` breken elke start af. `runtimeFout`
-   zegt dat deze Node geen hybride groep kent: in productie een fout, daarbuiten
-   een waarschuwing (config/tls.js). */
+/* Leest en keurt de instelling. `fouten` breken elke start af. `inProductie`
+   alleen daar, en is daarbuiten een waarschuwing (config/tls.js): deze Node kent
+   geen hybride groep (`runtimeFout`), of een schakelaar die Node zelf leest zet
+   de certificaatcontrole uit op elke lijn die er niet zelf om vraagt. */
 function keur(env = process.env) {
   const stand = String(env.RTG_TLS_BELEID || '').trim() || 'voorkeur';
   const min = String(env.RTG_TLS_MIN || '').trim() || '1.3';
@@ -81,14 +82,17 @@ function keur(env = process.env) {
       'Neem een Node met OpenSSL 3.5 of nieuwer, of kies bewust RTG_TLS_BELEID=klassiek.';
     if (stand === 'eis') fouten.push(runtimeFout);
   }
-  return { stand, vloer: min === '1.2' ? 'TLSv1.2' : 'TLSv1.3', fouten, runtimeFout };
+  const inProductie = runtimeFout ? [runtimeFout] : [];
+  if (env.NODE_TLS_REJECT_UNAUTHORIZED === '0') inProductie.push('NODE_TLS_REJECT_UNAUTHORIZED=0 zet de certificaatcontrole ' +
+    'uit voor het hele proces; elke uitgaande verbinding praat dan met wie er antwoordt. Haal hem weg.');
+  return { stand, vloer: min === '1.2' ? 'TLSv1.2' : 'TLSv1.3', fouten, runtimeFout, inProductie };
 }
 
 /* Niet alleen de startkeuring houdt een ongeldig beleid tegen: elk proces dat
    hier opties haalt (poortwachter, noodserver, script) loopt er ook op vast. */
 function geldig(env = process.env) {
   const k = keur(env);
-  const fouten = k.runtimeFout && env.NODE_ENV === 'production' ? [...new Set(k.fouten.concat(k.runtimeFout))] : k.fouten;
+  const fouten = env.NODE_ENV === 'production' ? [...new Set(k.fouten.concat(k.inProductie))] : k.fouten;
   if (fouten.length) weiger(fouten.join(' '));
   return k;
 }

@@ -2,8 +2,8 @@
 /* Het externe vrijgavedossier onder twee ankers (server/config/external-release.js).
    De gewone toetsen staan in foundation-vrijgave.test.js en release-trust.test.js;
    hier staat wat er verandert zodra EVIDENCE of BUILD zijn ML-DSA-87-anker krijgt.
-   Aan het einde hangt de bewijsas van de vrijgavepoort: die opent een geldrail
-   alleen op dit dossier.
+   Aan het einde hangen de poorten die op dit dossier opengaan: de beschermde
+   Foundation-functies, Werk OS en de geldrails.
 
    Een Node die geen ML-DSA tekent, maakt hier geen dossier. Dat is dan de uitslag. */
 const test = require('node:test');
@@ -13,6 +13,8 @@ const os = require('node:os');
 const path = require('node:path');
 const extern = require('../server/config/external-release');
 const trust = require('../server/config/release-trust');
+const foundation = require('../server/config/foundation-vrijgave');
+const werkos = require('../server/config/werkos-vrijgave');
 const { maakBewijs } = require('../server/kern/vrijgave/bewijs');
 const { COMMIT, maakGetekendeVrijgave, maakRuntimeBewijs } = require('./foundation-vrijgave-fixture');
 const { tweedeAnkers, geheimen } = require('./release-trust-fixture');
@@ -78,6 +80,26 @@ test('de beeldscan in het dossier volgt het BUILD-anker: herkomst met een handte
   const root = map(t), { trustKeys } = maakGetekendeVrijgave(root);
   tweedeAnkers(root, trustKeys, ['BUILD']);
   assert.equal(reden(root), 'image-scan-kandidaatherkomst-ontbreekt', 'EVIDENCE is nog klassiek en klopt; de scan niet meer');
+});
+
+test('de poorten van de Foundation en Werk OS volgen hetzelfde anker', t => {
+  const poorten = { foundation, werkos }, klassiek = map(t), { trustKeys } = maakGetekendeVrijgave(klassiek);
+  const open = [true, 'ondertekend-bewijs-geldig'];
+  const oordeel = (naam, root) => poorten[naam].beoordeel({ env:{ [poorten[naam].ENV_NAAM]:'1' }, root });
+  const elk = (root, verwacht, wat) => { for (const naam of Object.keys(poorten)) {
+    const o = oordeel(naam, root);
+    assert.deepEqual([o.vrijgegeven, o.reden], verwacht, naam + ': ' + wat);
+  } };
+  elk(klassiek, open, 'zonder tweede anker telt een handtekening');
+  tweedeAnkers(klassiek, trustKeys, ['EVIDENCE']);
+  maakRuntimeBewijs(klassiek);
+  elk(klassiek, [false, 'ondertekendomein-is-niet:RTG:EXTERNAL-EVIDENCE:v2'], 'erna is hetzelfde dossier geschiedenis');
+  const s = hybrideRoot(t, { hybride:['EVIDENCE', 'BUILD'] });
+  if (!s) return;
+  elk(s.root, open, 'met beide handtekeningen gaan zij open');
+  assert.equal(oordeel('foundation', s.root).sleutelSha256, trust.anchors(s.root).EVIDENCE.sha256);
+  fs.writeFileSync(sigPad(s.root), fs.readFileSync(sigPad(s.root), 'ascii').split('.')[1]);
+  elk(s.root, [false, 'handtekening-mist-ml-dsa-87'], 'een helft opent niets');
 });
 
 test('de vrijgavepoort: een geldrail opent op beide handtekeningen, en sluit meteen als het anker verandert', t => {

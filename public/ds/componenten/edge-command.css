@@ -22,6 +22,9 @@
   .ds-command-main { min-inline-size: 0; min-block-size: 0; display: grid; grid-template-rows: 48px minmax(0,1fr); margin: 0; padding: 0; }
   .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: 72px calc(80px + env(safe-area-inset-bottom,0px)); inset-inline: 0; z-index: 1; background: var(--ds-grond); }
   .ds-command-tabs { display: flex; overflow-x: auto; align-items: stretch; color: var(--ds-cover-inkt); background: var(--ds-cover-grond); }
+  /* Zonder open blad is er niets te kiezen, en dan staat de rij er ook niet. */
+  .ds-command-tabs:empty { display: none; }
+  .ds-command-main:has(> .ds-command-tabs:empty) { grid-template-rows: minmax(0,1fr); }
   .ds-command-tab { display: inline-flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); color: var(--ds-cover-inkt); background: transparent; border: 0; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
   .ds-command-tab.actief { background: color-mix(in srgb,var(--ds-cover-inkt) 10%,transparent); }
   .ds-command-tab i { font-style: normal; }

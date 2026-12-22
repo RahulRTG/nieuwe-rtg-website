@@ -27,7 +27,8 @@
      ... of alleen wat de kluis zelf weigert                  toets 4
      ... of meldt per regel in plaats van per bestand         toets 4, 5
      een halve regel niet afgesloten, of zonder het merk      toets 6
-     een restje van een omgevallen proces blijft liggen       toets 7
+     een restje van een omgevallen proces blijft liggen, of
+       gaat al weg terwijl het nog vers is                    toets 7
      geen controle op inode en grootte voor de wissel         toets 8 (tijdens)
      de rest uit het oude bestand niet nalopen                toets 8 (vlak-voor-de-wissel)
      schrijfRegels die niet terugkijkt naar de naam           toets 8 (net-geopend)
@@ -246,6 +247,7 @@ for (const moment of ['half-geschreven', 'voor-de-wissel', 'na-de-wissel']) {
     regels.verzegel(w.map);
     assert.deepEqual(leesbaarIn(w.map), []);
     assert.deepEqual(w.refs(), refs, 'de volgende ronde maakt het af');
+    for (const n of naast) assert.ok(fs.existsSync(path.join(w.map, n)), 'een vers restje kan van een proces zijn dat nog bezig is');
     // Het restje van een omgevallen proces gaat weg zodra het oud genoeg is.
     for (const n of naast) fs.utimesSync(path.join(w.map, n), new Date(0), new Date(0));
     regels.verzegel(w.map);

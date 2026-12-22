@@ -508,7 +508,8 @@ test('elke opdracht die iets stopt of wisselt vraagt eerst de overgangswacht, en
 test('een gewone uitrol op een overgezette of verse installatie loopt zoals voorheen', () => {
   const r = draaiLive('deploy');
   assert.equal(r.code, 0, r.fout);
-  opVolgorde(r, 'run --rm --no-deps pg-overgang', WISSEL + ' [app=kandidaat-app backup=kandidaat-backup]');
+  // Een overzetting die zichzelf afmaakte nadat live.sh hard was afgebroken, liet de oude 16 aan staan.
+  opVolgorde(r, 'run --rm --no-deps pg-overgang', HULP_WEG, WISSEL + ' [app=kandidaat-app backup=kandidaat-backup]');
   for (const stuk of [' stop ', OVER, 'docker start']) assert.equal(r.plek(stuk), -1, stuk);
   assert.equal(r.live, K);
   assert.doesNotMatch(r.fout, /LET OP/);
@@ -555,6 +556,8 @@ test('mislukt het overzetten, dan gaan precies de oude containers weer aan en wo
   const r = draaiLive('pg-migratie', { wacht: 78, migratie: 65, gezond: 4 });
   assert.equal(r.code, 1, r.fout);
   assert.match(r.fout, /NIET overgezet \(code 65\)[\s\S]*draait weer op PostgreSQL 16/);
+  // Weigerde de oude server zelf, dan staat de reden alleen in zijn log, en dat gaat met de container weg.
+  assert.match(r.fout, /\[postgres16\] GEWEIGERD: antwoord van de opnemer/);
   // Eerst de oude 16 uit het migratieprofiel weg, dan de database, dan de rest.
   opVolgorde(r, OVER, HULP_WEG, DB_TERUG, REST_TERUG);
   allesTerug(r);
@@ -572,6 +575,93 @@ test('mislukt het stilleggen, dan wordt er niet overgezet en komt de oude site t
   assert.match(r.fout, /NIET overgezet \(code 1\)[\s\S]*draait weer op PostgreSQL 16/);
   allesTerug(r);
   assert.equal(r.plek(' up -d'), -1);
+});
+
+test('de terugweg meldt alleen succes als alles echt terug is', () => {
+  const basis = { wacht: 78, migratie: 65 };
+  const zonder = (wat, knoppen, reden) => {
+    const r = draaiLive('pg-migratie', { ...basis, ...knoppen });
+    assert.equal(r.code, 1, wat + '\n' + r.fout);
+    assert.doesNotMatch(r.fout, /draait weer op PostgreSQL 16/, wat);
+    assert.match(r.fout, reden, wat);
+    assert.match(r.fout, /incidentingreep vereist: PRODUCTION\.md/, wat);
+    assert.equal(r.plek(' up -d'), -1, wat); assert.equal(r.live, A, wat);
+    return r;
+  };
+  const db = zonder('de database start niet', { startFout: 'dbid' }, /de oude database start niet/);
+  assert.equal(db.plek(REST_TERUG), -1, 'de app hoort niet op te komen zonder zijn database');
+  zonder('de rest start niet', { startFout: 'appid' }, /de site werd niet klaar/);
+  zonder('de site antwoordt niet', { klaar: 99 }, /de site werd niet klaar/);
+  // Een tweede server op dezelfde gegevensmap beschadigt haar: dan liever niets aan.
+  for (const [wat, knoppen, reden] of [
+    ['er draait nog een container op het oude volume', { extra: [['vreemdid', 'elders', { volume: 'oudvolume' }]] }, /nog een andere container op het oude volume \(vreemdid\)/],
+    ['de hulpserver wil niet weg', { hulpBlijft: true }, /hulpdiensten postgres16 en pg-migratie zijn niet gestopt/],
+    ['de databasecontainer staat niet op het oude volume', { stand: { postgres: 'created' }, extra: [['db19', 'postgres', { volume: 'nieuwvolume', in: 'exited' }]] }, /geen container van PostgreSQL 16 gevonden/]
+  ]) assert.equal(zonder(wat, knoppen, reden).plek('docker start'), -1, wat);
+});
+
+test('na een mislukte overzetting beslist de wacht en niet de exitcode of 16 weer aan mag', () => {
+  const over = draaiLive('pg-migratie', { wacht: [78, 0], migratie: 130 });
+  assert.equal(over.code, 1, over.fout);
+  assert.match(over.fout, /IS overgezet[\s\S]*npm run live:deploy/);
+  assert.doesNotMatch(over.fout, /NIET overgezet|draait weer/);
+  for (const wacht of [79, 1, 125]) {
+    const r = draaiLive('pg-migratie', { wacht: [78, wacht], migratie: 1 });
+    assert.equal(r.code, 1, r.fout);
+    assert.match(r.fout, /niet vast te stellen[\s\S]*incidentingreep vereist/);
+    assert.equal(r.plek('docker start'), -1, 'bij twijfel gaat 16 niet aan');
+  }
+  for (const stuk of ['docker start', ' up -d']) assert.equal(over.plek(stuk), -1, stuk);
+  assert.equal(over.live, A);
+});
+
+test('een onderbreking ruimt de hulpdiensten op en zet de oude site terug', () => {
+  for (const [naam, code] of [['INT', 130], ['HUP', 129], ['TERM', 143]]) for (const bij of ['stop', 'migratie']) {
+    const r = draaiLive('pg-migratie', { wacht: 78, signaal: { bij, naam }, wees: true }), wat = naam + ' tijdens ' + bij;
+    assert.equal(r.code, code, wat + '\n' + r.fout);
+    opVolgorde(r, STIL, HULP_WEG, DB_TERUG, REST_TERUG);
+    allesTerug(r);
+    for (const id of ['hulpid', 'weesid']) assert.equal(r.stand(id), undefined, wat + ': ' + id + ' is blijven staan');
+    // Een onderbroken stop kan nog lopen. Zonder herhaling valt een net aangezette container alsnog uit.
+    assert.equal(r.opdrachten.slice(0, r.plek(DB_TERUG)).filter(o => o.includes(STIL)).length, 2, wat);
+    if (bij === 'stop') assert.equal(r.plek(OVER), -1, wat);
+    else opVolgorde(r, OVER, 'docker rm --force weesid', DB_TERUG);
+    assert.match(r.fout, /NIET overgezet[\s\S]*draait weer op PostgreSQL 16/, wat);
+    assert.equal(r.plek(' up -d'), -1, wat); assert.equal(r.live, A, wat);
+  }
+  // Een ongeduldige tweede Ctrl-C mag de terugweg niet halverwege laten stranden.
+  const nogeens = draaiLive('pg-migratie', { wacht: 78, signaal: { bij: 'migratie', naam: 'INT' }, nogeens: true });
+  assert.equal(nogeens.code, 130, nogeens.fout);
+  assert.match(nogeens.fout, /draait weer op PostgreSQL 16/);
+  allesTerug(nogeens);
+  // Viel het signaal na de markering, dan gaat 16 niet meer aan.
+  const laat = draaiLive('pg-migratie', { wacht: [78, 0], signaal: { bij: 'migratie', naam: 'INT' } });
+  assert.equal(laat.code, 130, laat.fout);
+  assert.match(laat.fout, /IS overgezet[\s\S]*npm run live:deploy/);
+  assert.equal(laat.plek('docker start'), -1);
+});
+
+test('valt met de terminal ook de uitvoer weg, dan loopt de terugweg toch af', async () => {
+  const opstelling = bereid({ wacht: 78, signaal: { bij: 'migratie', naam: 'HUP', uitvoerDicht: true }, wees: true });
+  try {
+    const kind = require('node:child_process').spawn('sh', [path.join(opstelling.map, 'scripts/docker/live.sh'), 'pg-migratie'], { env: opstelling.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const klaar = new Promise(los => kind.on('exit', (code, sein) => los({ code, sein })));
+    const log = path.join(opstelling.S, 'opdrachten.log');
+    while (!(fs.existsSync(log) && fs.readFileSync(log, 'utf8').includes(OVER)) && kind.exitCode === null) await new Promise(los => setTimeout(los, 10));
+    kind.stdout.destroy(); kind.stderr.destroy();
+    fs.rmSync(path.join(opstelling.S, 'wacht-op-dichte-uitvoer'), { force: true });
+    assert.deepEqual(await klaar, { code: 129, sein: null });
+    const r = oogst(opstelling, 129, '', '');
+    opVolgorde(r, OVER, HULP_WEG, DB_TERUG, REST_TERUG);
+    allesTerug(r);
+  } finally { fs.rmSync(opstelling.map, { recursive: true, force: true }); }
+});
+
+test('loopt er al een overzetting, dan laat pg-migratie die met rust', () => {
+  const r = draaiLive('pg-migratie', { wacht: 78, migratie: 75 });
+  assert.equal(r.code, 75, r.fout);
+  assert.match(r.fout, /er loopt al een overzetting/);
+  for (const stuk of [HULP_WEG, 'rm --force', 'docker start', ' up -d']) assert.equal(r.plek(stuk), -1, stuk);
 });
 
 test('na een onderbreking of herstart staat alles stil, en kan de overgang opnieuw met hetzelfde rollbackdoel', () => {

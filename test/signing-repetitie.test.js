@@ -39,7 +39,7 @@ const VAST = require('./fixtures/hybride-handtekening.json');
 
 const BRON = path.join(__dirname, '..');
 const STARTPUNTEN = ['scripts/imageherkomst.js', 'scripts/kwalificatie.js', 'scripts/bron-release-bewijs.js',
-  'scripts/release-bewijs.js', 'scripts/lib/productie-vrijgave.js', 'scripts/external-release-teken.js'];
+  'scripts/release-bewijs.js', 'scripts/lib/productie-vrijgave.js', 'scripts/external-release-teken.js', 'scripts/productie-status.js'];
 const DATA = ['package.json', 'package-lock.json', 'motor/Cargo.lock', '.nvmrc'];
 
 /* Alleen wat de stappen werkelijk laden, gevolgd over hun eigen require's
@@ -133,6 +133,11 @@ for (const hybride of [false, true]) test('generale repetitie' + (hybride ? ' me
     if (hybride) assert.doesNotMatch(vooraf.stdout, /LET OP/);
     else assert.match(vooraf.stdout, /LET OP: nog alleen Ed25519, zonder ML-DSA-87-anker: BUILD, EVIDENCE, PROMOTION/, 'het gat is stil');
   }
+  // De productiestatus zakt hier op ontbrekend bewijs; het gat staat er toch bij.
+  fs.mkdirSync(path.join(root, 'test'));
+  const status = run(root, ['scripts/productie-status.js']);
+  assert.match(status.stdout, /^PRODUCTION_STATUS=/, status.stderr);
+  assert.equal(/LET OP: nog alleen Ed25519, zonder ML-DSA-87-anker: BUILD, EVIDENCE, PROMOTION/.test(status.stdout), !hybride, status.stdout);
 
   // "Bevries CI-uitvoering en exacte Git-bron" (de suites zelf draaien hier niet)
   fs.mkdirSync(path.join(root, '.release'), { recursive: true });

@@ -4457,9 +4457,13 @@ console.log('\n53) elk scherm is vanaf de bank te bereiken');
 
    WAT HIJ NIET KAN. Of de handtekening ooit gezet is, weet dit bestand niet:
    dat hangt aan een secret in GitHub. Wel kan hij eisen dat de publieke sleutel,
-   als hij er staat, een echte Ed25519-sleutel is -- een verminkte plak tekst in
+   als hij er staat, een echte sleutel is -- een verminkte plak tekst in
    deploy/release-sleutel.pub zou anders pas opvallen op het moment dat iemand
-   een release probeert te verifieren. */
+   een release probeert te verifieren.
+
+   DE STAND VAN DE ANKERS (scripts/lib/ankerstand.js) hoort er ook bij: welke rol
+   nog met alleen Ed25519 tekent, of een tweede anker is weggehaald, en of elke
+   tekenstap in de workflows beide secrets krijgt zodra BUILD er twee vraagt. */
 console.log('\n54) de release-workflow publiceert niets zonder stuklijst en herkomst');
 {
   const wfPad = path.join(ROOT, '.github/workflows/release-image.yml');
@@ -4482,16 +4486,12 @@ console.log('\n54) de release-workflow publiceert niets zonder stuklijst en herk
     if (!/upload-artifact/.test(wf) || !/sbom\.json/.test(wf)) klachten.push('de stuklijst wordt niet bewaard: zonder upload blijft er na de run niets van over');
     /* Een sleutel die er WEL staat maar geen sleutel is, is erger dan geen
        sleutel: hij ziet eruit als een vertrouwensanker. */
-    const trust = require('../server/config/release-trust');
-    const ankerAanwezig = Object.values(trust.ROLES).some(rol => fs.existsSync(path.join(ROOT, rol.publicFile)));
-    if (ankerAanwezig) {
-      try {
-        trust.anchors(ROOT);
-      } catch (e) { klachten.push(e.message); }
-    }
+    const ankers = require('./lib/ankerstand').stand(ROOT);
+    klachten.push(...ankers.klachten);
     if (klachten.length) klachten.forEach(fout);
     else ok('de workflow maakt de stuklijst na de push, bindt hem aan het digest, controleert en bewaart hem' +
-      (ankerAanwezig ? ', met drie verschillende Ed25519-vertrouwensankers' : ' (trust-bootstrap ontbreekt: imagepublicatie en promotie blijven geblokkeerd)'));
+      (ankers.aanwezig ? ', met drie verschillende vertrouwensankers' : ' (trust-bootstrap ontbreekt: imagepublicatie en promotie blijven geblokkeerd)'));
+    for (const melding of ankers.meldingen) console.log('  ! ' + melding);
   }
 }
 

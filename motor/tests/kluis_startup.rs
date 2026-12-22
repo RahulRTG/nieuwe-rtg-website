@@ -154,3 +154,34 @@ fn kluis_die_niet_open_kan_houdt_het_geld_niet_tegen_en_verliest_niets() {
     assert!(status == 200 && !stand.bool_at("geknoeid"));
     assert_eq!(m.vraag("/api/pay/overzicht", r#"{"codenaam":"NEVEL"}"#).1.i64_at("saldo"), Some(2500));
 }
+
+/* Een weggehaald manifest (hier: de hele datafile) mag niet als verse kluis
+   doorgaan. En de weg terug die het log noemt, moet ook echt werken. */
+#[test]
+fn kluis_zonder_manifest_weigert_schrijven_tot_de_operator_hem_vrijgeeft() {
+    let p = Proef::nieuw("manifest");
+    let data = p.pad("kluis.json");
+    let bewaar = r#"{"key":"SPOOK","data":"dossier van spook"}"#;
+    let m = Motor::start(p.motor());
+    assert_eq!(m.vraag("/api/kluis/bewaar", bewaar).0, 200);
+    p.wacht_op_generatie(1);
+    m.stop();
+    fs::remove_file(&data).unwrap();
+
+    let m = Motor::start(p.motor());
+    assert!(m.vraag("/api/kluis/status", "{}").1.bool_at("geknoeid"));
+    assert_eq!(m.vraag("/api/kluis/bewaar", bewaar).0, 400);
+    let log = m.stop();
+    assert!(log.contains("kluis GEKNOEID") && log.contains("RTG_KLUIS_NEGEER_GEKNOEID=1"), "{}", log);
+    assert!(!data.exists(), "er komt geen vers kluisbestand voor in de plaats");
+
+    let mut vrijgegeven = p.motor();
+    vrijgegeven.env("RTG_KLUIS_NEGEER_GEKNOEID", "1");
+    let m = Motor::start(vrijgegeven);
+    assert_eq!(m.vraag("/api/kluis/bewaar", bewaar).0, 200);
+    p.wacht_op_generatie(2);
+    m.stop();
+    let m = Motor::start(p.motor());
+    assert!(!m.vraag("/api/kluis/status", "{}").1.bool_at("geknoeid"), "daarna kan de vlag er weer af");
+    assert_eq!(m.vraag("/api/kluis/onthul", r#"{"key":"SPOOK"}"#).1.str_at("data"), Some("dossier van spook"));
+}

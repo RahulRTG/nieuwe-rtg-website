@@ -53,7 +53,7 @@ Omgeving:
 | `RTG_MOTOR_TOKEN`  | *(leeg)*               | gedeeld geheim voor de poortwacht (min. 16 tekens) |
 | `RTG_KLUIS_KEY_FILE` | `motor-data/secret.key`| sleutelring van de kluis          |
 | `RTG_KLUIS_DATA`   | `motor-data/kluis.json`| versleutelde records van de kluis |
-| `RTG_KLUIS_NEGEER_GEKNOEID` | *(leeg)*      | `1` = schrijven toestaan ondanks een niet-kloppend kluis-manifest |
+| `RTG_KLUIS_NEGEER_GEKNOEID` | *(leeg)*      | `1` = schrijven toestaan ondanks een kluis-manifest dat niet klopt of ontbreekt |
 
 ### De poortwacht
 
@@ -216,7 +216,9 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     de complete recordset). Bij `open` valt op als iemand met schijftoegang een
     record WIST, een record TOEVOEGT, of de datafile TERUGROLT naar een oudere
     snapshot (de generatie leeft ook in het sleutelbestand als hoogste waarmerk;
-    datafile-eerst-dan-keyring voorkomt een valse melding na een crash). Het
+    datafile-eerst-dan-keyring voorkomt een valse melding na een crash). Ook een
+    manifest dat er niet meer is telt als geknoeid: zonder manifest gaat alleen
+    een eerste start open (generatie nul en een lege kluis). Het
     statusbord toont `geknoeid`. Restrisico: wie óók het sleutelbestand
     terugrolt naar exact dezelfde oude generatie krijgt een oude-maar-consistente
     stand; forgen of records mengen lukt daarmee nog steeds niet.

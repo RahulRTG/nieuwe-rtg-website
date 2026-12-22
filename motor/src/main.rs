@@ -118,6 +118,12 @@ fn open_kluis() -> Result<rtg_motor::kluis::Kluis, String> {
         eprintln!("[motor] Haal zelf geen regel of bestand weg: een record vindt zijn sleutel op de plaats in de ring.");
     })?;
     eprintln!("[motor] kluis actief: XChaCha20-Poly1305, sleutel-vingerafdruk {}", k.vingerafdruk());
+    if k.geknoeid {
+        eprintln!("[motor] kluis GEKNOEID: het manifest klopt niet of ontbreekt. Lezen mag, schrijven is geweigerd.");
+        eprintln!("[motor] Vergelijk {} en {} met een back-up. Is de stand verklaard, start dan met",
+            sleutel.display(), data.display());
+        eprintln!("[motor] RTG_KLUIS_NEGEER_GEKNOEID=1 tot de eerste schrijfactie een vers manifest heeft gezet.");
+    }
     Ok(k)
 }
 
@@ -161,7 +167,7 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
             .set("records", Json::Num(k.aantal() as f64))
             .set("crypto", Json::Str("XChaCha20-Poly1305 (24-byte nonce), codenaam-gebonden (AAD), lengte-verhuld, versleuteld op schijf".into()))
             .set("sleutelversies", Json::Num(k.sleutelversies() as f64))
-            .set("integriteit", Json::Str(if k.geknoeid { "GEKNOEID: manifest klopt niet (record gewist of teruggerold)".into() } else { "ok: manifest sluit (anti-wis + anti-terugrol)".to_string() }))
+            .set("integriteit", Json::Str(if k.geknoeid { "GEKNOEID: manifest klopt niet of ontbreekt (record gewist of teruggerold)".into() } else { "ok: manifest sluit (anti-wis + anti-terugrol)".to_string() }))
             .set("geknoeid", Json::Bool(k.geknoeid))
             .set("sleutelVingerafdruk", Json::Str(k.vingerafdruk().to_string()));
         return Response { status: 200, body: b.dump() };

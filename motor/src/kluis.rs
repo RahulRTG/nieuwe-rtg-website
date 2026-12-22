@@ -54,7 +54,7 @@ pub struct Kluis {
     store: HashMap<String, Vec<u8>>, // key -> [versie:1] || nonce:24 || ciphertext+tag
     pad: PathBuf,
     generatie: u64,      // monotone teller; leeft ook in het sleutelbestand
-    pub geknoeid: bool,  // true = manifest klopt niet (record gewist of teruggerold)
+    pub geknoeid: bool,  // true = manifest klopt niet of ontbreekt (gewist of teruggerold)
     pub vuil: bool,
 }
 
@@ -249,12 +249,14 @@ impl Kluis {
             vuil: false,
         };
         let mut manifest_blob: Option<Vec<u8>> = None;
+        let mut leeg = true;
         if heeft_data {
             let tekst = fs::read_to_string(data_pad).map_err(|e| format!("kluisbestand is niet leesbaar: {}", e))?;
             let m = match crate::json::parse(&tekst) {
                 Ok(Json::Obj(m)) => m,
                 _ => return Err("kluisbestand is beschadigd: geen geldige JSON".into()),
             };
+            leeg = m.is_empty(); // een onleesbaar record telt hier dus mee
             for (key, v) in m {
                 // geen hex = valt weg, en dan klopt de recordset niet meer met het manifest
                 if let Some(b) = v.as_str().and_then(van_hex) {
@@ -269,18 +271,22 @@ impl Kluis {
         // Integriteit van de HELE kluis (niet alleen per record): controleer het
         // gezegelde manifest. Zo valt op als iemand met schijftoegang een record
         // WIST, een record TOEVOEGT, of de datafile TERUGROLT naar een oudere
-        // snapshot. Geen manifest (verse/oude kluis) = niets te controleren.
+        // snapshot. Geen manifest is alleen goed bij een eerste start: generatie
+        // nul en een lege kluis. Elke flush schrijft er een mee, dus daarna is een
+        // ontbrekend manifest een weggehaald manifest.
         if let Some(blob) = manifest_blob {
             match k.verifieer_manifest(&blob, keyring_gen) {
                 Some(gen) => { k.geknoeid = false; k.generatie = gen.max(keyring_gen); }
                 None => { k.geknoeid = true; }
             }
+        } else {
+            k.geknoeid = !leeg || keyring_gen > 0;
         }
         /* Bewuste ontsnapping voor de operator: na onderzoek (of bij een bekende,
            verklaarde afwijking) kan de kluis weer schrijfbaar worden gezet. Dit
            is expliciet en luid, niet stil -- en het is de enige weg terug. */
         if k.geknoeid && std::env::var("RTG_KLUIS_NEGEER_GEKNOEID").as_deref() == Ok("1") {
-            eprintln!("[kluis] LET OP: manifest klopt niet, maar RTG_KLUIS_NEGEER_GEKNOEID=1 -- schrijven blijft toegestaan.");
+            eprintln!("[kluis] LET OP: manifest klopt niet of ontbreekt, maar RTG_KLUIS_NEGEER_GEKNOEID=1 -- schrijven blijft toegestaan.");
             k.geknoeid = false;
         }
         Ok(k)
@@ -290,8 +296,8 @@ impl Kluis {
         self.sleutels.len() - 1
     }
 
-    /* Het schrijfslot. Zodra het manifest niet klopt (record gewist, toegevoegd,
-       of de datafile teruggerold) gaat de kluis op read-only.
+    /* Het schrijfslot. Zodra het manifest niet klopt of ontbreekt (record gewist,
+       toegevoegd, of de datafile teruggerold) gaat de kluis op read-only.
 
        Waarom dat moet: `momentopname` bumpt de generatie en zegelt een VERS
        manifest over de huidige recordset. Zonder dit slot zou de eerste flush na
@@ -304,7 +310,7 @@ impl Kluis {
        zet `geknoeid` bij het openen niet). */
     fn schrijfslot(&self) -> Result<(), String> {
         if self.geknoeid {
-            return Err("Kluis staat op GEKNOEID (manifest klopt niet): schrijven geweigerd om het bewijs te bewaren. Onderzoek de datafile; zet RTG_KLUIS_NEGEER_GEKNOEID=1 om bewust door te gaan.".into());
+            return Err("Kluis staat op GEKNOEID (manifest klopt niet of ontbreekt): schrijven geweigerd om het bewijs te bewaren. Onderzoek de datafile; zet RTG_KLUIS_NEGEER_GEKNOEID=1 om bewust door te gaan.".into());
         }
         Ok(())
     }
@@ -890,6 +896,14 @@ mod tests {
          \"__manifest__\":\"01f9f940b99466413c37cb7c316e205f2a305a6d33744ecea386ca4baefab1d89871f05b7800c0c82f5e3ff914358d61\
          69ea4bd0bfb973a8f77636cd\"}";
 
+    fn oude_data_zonder(weg: &[&str]) -> String {
+        let mut j = crate::json::parse(OUDE_DATA).unwrap();
+        if let Json::Obj(m) = &mut j {
+            m.retain(|k, _| !weg.contains(&k.as_str()));
+        }
+        j.dump()
+    }
+
     /// Een verse map met deze twee bestanden; `None` = dat bestand is er niet.
     fn leg_neer(ring: Option<&[u8]>, data: Option<&str>) -> (PathBuf, PathBuf, PathBuf) {
         let d = tmp();
@@ -1024,6 +1038,36 @@ mod tests {
         let k = Kluis::open(&kp, &dp).unwrap();
         assert!(!k.geknoeid);
         assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel");
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Wie een record wist, kan het manifest net zo goed meewissen. Dan mag de kluis
+       niet doen alsof hij nieuw is: de generatie in de ring, of wat er nog in de
+       datafile staat, zegt dat er een manifest hoort te zijn. */
+    #[test]
+    fn weggehaald_manifest_telt_als_geknoeid() {
+        let gen0 = OUDE_RING.replace("gen 2", "gen 0");
+        let zonder = oude_data_zonder(&[MANIFEST_KEY, "SPOOK"]);
+        for (wat, ring, data, nevel_leest) in [
+            ("manifest en record weg", OUDE_RING, Some(zonder.as_str()), true),
+            ("alles weg uit de datafile", OUDE_RING, Some("{}"), false),
+            ("datafile weg", OUDE_RING, None, false),
+            ("records zonder manifest op generatie 0", &gen0, Some(&zonder), true),
+            ("alleen een onleesbaar record op generatie 0", &gen0, Some(r#"{"NEVEL":"geen hex"}"#), false),
+            ("ring afgekapt op een regelgrens", &OUDE_RING[..65], Some(OUDE_DATA), true),
+        ] {
+            let (d, kp, dp) = leg_neer(Some(ring.as_bytes()), data);
+            let voor = inhoud(&d);
+            let mut k = Kluis::open(&kp, &dp).unwrap();
+            assert!(k.geknoeid && !k.mag_schrijven(), "{}: moet opvallen", wat);
+            assert!(k.bewaar("NIEUW", "x").is_err(), "{}: schrijven moet geweigerd zijn", wat);
+            assert_eq!(k.onthul("NEVEL").is_some(), nevel_leest, "{}: lezen blijft werken", wat);
+            assert_eq!(inhoud(&d), voor, "{}: het bewijs blijft staan", wat);
+            std::fs::remove_dir_all(&d).ok();
+        }
+        // generatie nul en er staat nog niets in: dat is wel een eerste start
+        let (d, kp, dp) = leg_neer(Some(gen0.as_bytes()), Some("{}"));
+        assert!(!Kluis::open(&kp, &dp).unwrap().geknoeid);
         std::fs::remove_dir_all(&d).ok();
     }
 

@@ -32,7 +32,7 @@ test('de leden-app draagt de ene Edge: gids, kader, blad volgen, tweede vlak en 
       }, member.token);
       const page = await context.newPage(), errors = []; h.letOpFouten(page, errors);
       await page.goto(srv.base + '/apps/app.html?pas=rtg', { waitUntil: 'domcontentloaded' });
-      await page.locator(BALK).waitFor({ timeout: 30000 });
+      await page.locator(BALK).waitFor({ state: 'attached', timeout: 30000 });
       assert.deepEqual(await page.locator(BALK + ' .ds-edge__knop').evaluateAll(k => k.map(b => b.getAttribute('aria-label') || b.textContent.trim())),
         ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu'], 'dezelfde vaste knoppen als op elk DS-scherm');
       assert.equal(await page.locator('.rtg-adaptive-bar:visible, .ds-edge:visible').count(), 1, 'er is precies een balk');
@@ -73,6 +73,17 @@ test('de leden-app draagt de ene Edge: gids, kader, blad volgen, tweede vlak en 
       await edge.locator('#dsEdgePaginabezig').getByRole('button', { name: /TravelOS|Reizen/ }).click();
       assert.equal(await page.evaluate(() => document.querySelector('.ds-command-main-selected iframe').contentWindow.__blijf), 1, 'Bezig laadt niets opnieuw');
 
+      /* Het blad loopt door tot de onderrand en begint onder de kop: geen losse
+         strook erachter, ook niet waar het vak eromheen ruimte vrijhoudt. */
+      await edge.press('Escape'); await page.locator('#dsEdgeBlad').waitFor({ state: 'hidden' });
+      for (const width of [390, 660, 834, 1440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.waitForFunction(() => {
+          const v = document.querySelector('.ds-command-main').getBoundingClientRect(), k = document.querySelector('.rtg-v4-header').getBoundingClientRect();
+          return Math.abs(v.bottom - innerHeight) <= 1 && Math.abs(v.top - k.bottom) <= 1;
+        }, null, { timeout: 5000 });
+      }
+
       /* Het tweede vlak: vastzetten, wisselen, en pas na een tweede tik sluiten. */
       await edgeUit(page); await page.locator(BALK + ' [data-ds-edge="menu"]').click();
       await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Zet dit blad in het tweede vlak', exact: true }).click();
@@ -81,7 +92,7 @@ test('de leden-app draagt de ene Edge: gids, kader, blad volgen, tweede vlak en 
         await page.setViewportSize({ width, height: 1000 });
         const g = await page.evaluate(() => {
           const vak = s => document.querySelector(s).getBoundingClientRect();
-          const rij = vak('.ds-edge-command__toolbar'), balk = vak('.ds-edge--gast .ds-edge__balk'), vlak = vak('.ds-command-edge-pane'), main = vak('.ds-command-main-selected iframe');
+          const rij = vak('.ds-edge-command__toolbar'), balk = vak('.ds-edge--gast .ds-edge__mond'), vlak = vak('.ds-command-edge-pane'), main = vak('.ds-command-main-selected iframe');
           return { rijBoven: rij.top, rijOnder: rij.bottom, balkBoven: balk.top, vlakOnder: vlak.bottom, vlakBoven: vlak.top, mainOnder: main.bottom, mainHoog: main.height,
             over: document.documentElement.scrollWidth > innerWidth };
         });

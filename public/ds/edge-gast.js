@@ -27,6 +27,28 @@
     return { deel: null, titel: 'Uw RTG', sub: 'Kies een wereld, of open een functie in de Edge.',
       nodig: [], hoofd: null, status: '', acties: extra() };
   }
+  /* De lippen staan los op het blad. Heeft het blad onder die plek bediening die
+     niet weg te scrollen is, dan krijgt het daar ruimte; een blad dat wel
+     scrolt krijgt een staart, zodat zijn laatste regel vrijkomt. */
+  function onderrand() {
+    var vlak = d.querySelector('.ds-command-main'), x = w.innerWidth / 2, nodig = false;
+    if (!vlak) return;
+    Array.prototype.forEach.call(vlak.querySelectorAll('.ds-command-main-selected iframe'), function (f) {
+      var r = f.getBoundingClientRect(), k, v, n, wortel, scrolt, e, s;
+      if (x <= r.left || x >= r.right) return;
+      try { k = f.contentDocument; v = f.contentWindow; n = k.elementFromPoint(x - r.left, v.innerHeight - 24); } catch (fout) { return; }
+      if (!n) return;
+      wortel = k.documentElement; scrolt = wortel.scrollHeight > v.innerHeight + 80;
+      if (scrolt) wortel.classList.add('rtg-command-lippen');
+      for (e = n; e && e !== wortel; e = e.parentElement) {
+        s = v.getComputedStyle(e);
+        if (/fixed|sticky/.test(s.position) && e.offsetHeight < v.innerHeight / 2) nodig = true;
+        if (/auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1) scrolt = true;
+      }
+      if (!scrolt && n.closest('button,a,input,textarea,select,[role="button"]')) nodig = true;
+    });
+    if (nodig !== vlak.hasAttribute('data-ds-onderrand')) vlak.toggleAttribute('data-ds-onderrand', nodig);
+  }
   function staat() { return C().getSurfaceState(); }
   function vlak() {
     var s = staat(), uit = [];
@@ -112,9 +134,9 @@
       [['.rtg-v4-header', 'ds-appkop'], ['#rtgCommand .cmd-bank', 'ds-ruimte']].forEach(function (x) {
         var n = d.querySelector(x[0]); if (n) n.classList.add(x[1]);
       });
-      return Array.prototype.slice.call(d.querySelectorAll('.ds-edge-command, .ds-edge--gast, .ds-begin, .ds-appkop, .ds-ruimte'));
+      return Array.prototype.slice.call(d.querySelectorAll('.ds-edge-command, .ds-command-main, .ds-edge--gast, .ds-begin, .ds-appkop, .ds-ruimte'));
     },
-    doc: doc, begin: begin, acties: acties, groot: groot,
+    onderrand: onderrand, doc: doc, begin: begin, acties: acties, groot: groot,
     /* Een lopend gesprek of een tweede vlak heeft zijn bediening in de balk. */
     vast: function () { return !!staat().edge || !!d.querySelector('.ds-edge-call:not([hidden])'); },
     klaar: function () { return w.RTGEdgeDirectory && w.RTGEdgeDirectory.ready ? w.RTGEdgeDirectory.ready() : Promise.resolve(); },

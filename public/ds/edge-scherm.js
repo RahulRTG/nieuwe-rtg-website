@@ -161,6 +161,7 @@
       if (open) mond.setAttribute('data-ds-edge-nodig', String(open)); else mond.removeAttribute('data-ds-edge-nodig');
       mond.setAttribute('aria-label', 'Open de Edge: ' + c.titel + (open ? ', nog ' + open + ' nodig' : ''));
       if (stand === 'open') tekenScherm(c);
+      if (R.gast) R.gast.onderrand();
     });
     rust();
   }

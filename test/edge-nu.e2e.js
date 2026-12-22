@@ -122,7 +122,7 @@ test('een oproep: weigeren bereikt de beller, het gesprek gaat naar de leden-app
   assert.match(await page.textContent('.ds-edge__wie'), /Spraakoproep/);
   await page.click('[data-ds-edge="weiger"]');
   assert.equal(await antwoord, 'decline', 'de beller hoort de weigering');
-  await page.waitForSelector('.ds-edge__balk[data-ds-modus="navigatie"]');
+  await page.waitForSelector('.ds-edge__balk[data-ds-modus="navigatie"]', { state: 'attached' });
 
   goed(await bel(), 'opnieuw bellen');
   await page.waitForSelector('.ds-edge__balk[data-ds-modus="oproep"]');

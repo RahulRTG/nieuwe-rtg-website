@@ -1,3 +1,7 @@
+/* De bladrij staat in de oude app; ongelaagde stijlbladen wijken hier, net als
+   in edge-gast.css. */
+.ds-command-tabs:not(#_#_#_), .ds-command-tabs:not(#_#_#_) * { all: revert-layer; }
+
 @layer rtg.component {
   .ds-edge-art { display: block; inline-size: 72px; block-size: 48px; object-fit: contain; }
   .ds-edge-retired { display: none; }
@@ -20,21 +24,26 @@
   .ds-command-workspace { --ds-edge-screen-height: clamp(220px,32dvh,380px); }
   .ds-command-workspace[data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 380px)); }
   .ds-command-main { min-inline-size: 0; min-block-size: 0; display: grid; grid-template-rows: 48px minmax(0,1fr); margin: 0; padding: 0; }
-  .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: 72px calc(80px + env(safe-area-inset-bottom,0px)); inset-inline: 0; z-index: 1; background: var(--ds-grond); }
-  .ds-command-tabs { display: flex; overflow-x: auto; align-items: stretch; color: var(--ds-cover-inkt); background: var(--ds-cover-grond); }
+  .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: var(--ds-werkboven, 72px) calc(-1 * var(--ds-werkrand, 0px)); inset-inline: 0; z-index: 1; background: var(--ds-grond); }
+  /* Het blad loopt door tot de onderrand; de lippen staan er los op. Alleen een
+     blad dat zijn eigen bediening vast onderin heeft, krijgt daar ruimte onder
+     (edge-gast.js), anders liggen de lippen op een knop. */
+  .ds-command-main[data-ds-onderrand]:has(.ds-command-pane) { padding-block-end: calc(60px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-tabs { display: flex; overflow-x: auto; align-items: stretch; color: var(--ds-inkt); background: var(--ds-grond); border-block-end: 1px solid var(--ds-lijnkleur); }
   /* Zonder open blad is er niets te kiezen, en dan staat de rij er ook niet. */
   .ds-command-tabs:empty { display: none; }
   .ds-command-main:has(> .ds-command-tabs:empty) { grid-template-rows: minmax(0,1fr); }
-  .ds-command-tab { display: inline-flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); color: var(--ds-cover-inkt); background: transparent; border: 0; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
-  .ds-command-tab.actief { background: color-mix(in srgb,var(--ds-cover-inkt) 10%,transparent); }
+  .ds-command-tab { display: inline-flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); color: var(--ds-inkt-zacht); background: transparent; border: 0; border-block-end: 2px solid transparent; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-command-tab.actief { color: var(--ds-inkt); border-block-end-color: var(--ds-accent); }
+  .ds-command-tab { appearance: none; margin: 0; border-radius: 0; }
   .ds-command-tab i { font-style: normal; }
   .ds-command-surfaces { min-inline-size: 0; min-block-size: 0; display: flex; position: relative; box-sizing: border-box; }
-  .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 136px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 136px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
   .ds-command-frame { inline-size: 100%; block-size: 100%; min-block-size: 0; }
   .ds-command-pane { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; position: relative; overflow: hidden; }
   .ds-command-pane iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
   .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: none; }
-  .ds-command-edge-pane { position: fixed; inset-inline: 0; inset-block-end: calc(136px + env(safe-area-inset-bottom,0px)); block-size: var(--ds-edge-screen-height); z-index: 9240; background: var(--ds-grond); overflow: hidden; }
+  .ds-command-edge-pane { position: fixed; inset-inline: 0; inset-block-end: calc(136px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); block-size: var(--ds-edge-screen-height); z-index: 9240; background: var(--ds-grond); overflow: hidden; }
   .ds-command-edge-pane iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
   .ds-command-pane[data-main-order="0"] { order: 0; }
   .ds-command-pane[data-main-order="1"] { order: 1; }
@@ -49,9 +58,9 @@
   .ds-edge-call-screen.open { display: flex; }
   .ds-edge-call-screen > video { min-block-size: 0; }
   .ds-edge-call-screen { overflow: hidden; }
-  .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(200px + env(safe-area-inset-bottom,0px)); }
-  .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(144px + env(safe-area-inset-bottom,0px)); }
-  .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(200px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
+  .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(144px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
+  .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
   .ds-command-workspace[data-call-open="true"][data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 444px)); }
   @media (min-width: 1000px) {
     /* Beide werkbladen volgen dezelfde werkruimte, ook als die smaller is dan
@@ -61,18 +70,21 @@
     .ds-command-workspace.rtg-ss-panel .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-panel,360px); }
     .ds-command-workspace .ds-command-edge-pane { position: absolute; inset-block-start: 100%; inset-block-end: auto; }
     .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: block; } }
+  /* Het vak om de werktafel houdt op telefoon en tablet onderaan ruimte vrij en
+     begint daar op een andere hoogte dan de kop. Deze twee maten heffen dat op. */
+  @media (max-width: 699px) { .ds-command-main:has(.ds-command-pane), .ds-command-edge-pane { --ds-werkboven: 0px; --ds-werkrand: var(--v4-edge-space, 0px); } }
+  @media (min-width: 700px) and (max-width: 999px) { .ds-command-main:has(.ds-command-pane), .ds-command-edge-pane { --ds-werkboven: calc(var(--v4-header, 72px) - var(--edge-top, 44px)); --ds-werkrand: var(--rtg-adaptive-inset, 96px); } }
   @media (max-width: 639px) {
     .ds-edge-command__toolbar { gap: var(--ds-ruimte-2); padding-inline: var(--ds-ruimte-2); }
     .ds-edge-command__toolbar strong { margin-inline-start: var(--ds-ruimte-3); }
     .ds-edge-command__toolbar .ds-edge-command__button:last-child { margin-inline-end: var(--ds-ruimte-3); }
     .ds-edge-command__toolbar .ds-edge-command__button { padding-inline: var(--ds-ruimte-2); font-size: var(--ds-maat-meta); }
     .ds-command-workspace { --ds-edge-screen-height: 150px; }
-    .ds-command-main:has(.ds-command-pane) { inset-block-start: 48px; inset-block-end: calc(80px + env(safe-area-inset-bottom,0px)); }
-    .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 136px + env(safe-area-inset-bottom,0px)); }
-    .ds-command-edge-pane { inset-block-end: calc(136px + env(safe-area-inset-bottom,0px)); }
-    .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(200px + env(safe-area-inset-bottom,0px)); }
-    .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(144px + env(safe-area-inset-bottom,0px)); }
-    .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px)); }
+    .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 136px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
+    .ds-command-edge-pane { inset-block-end: calc(136px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
+    .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(200px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
+    .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(144px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
+    .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
     .ds-edge-call { padding-inline: var(--ds-ruimte-2); gap: var(--ds-ruimte-2); }
   }
 }

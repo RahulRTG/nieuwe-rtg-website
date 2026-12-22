@@ -25,15 +25,7 @@ module.exports = (kern) => {
     if (!productiedeur.eigenaarDirect().ok) return false;
     try { return eigenaar.isEigenaar(accounts, accounts.verifyToken(String(token || ''))); } catch (e) { return false; }
   };
-  /* WIE er achter een query-token zit en of die aan de servicebalie mag: daarop
-     richt kern/sse.js een kantoorsignaal (`alleenVoor`). Dezelfde lezer als bij
-     een gewoon verzoek, alleen heeft een stroom geen kop om hem uit te halen. De
-     gedeelde code is geen mens en krijgt null. */
-  const officeQueryWie = (token) => {
-    const mens = kern.boardroomWie({ get: () => 'Bearer ' + String(token || '') });
-    return { mens, balie: () => kern.magBalie(mens) };
-  };
-  const octx = { kern, officeQueryMag, officeQueryOpNaam, officeQueryWie };
+  const octx = { kern, officeQueryMag, officeQueryOpNaam };
   require('./office/veiligheid')(octx);
   require('./office/partneraanvragen')(octx);
   require('./office/partners')(octx);

@@ -578,15 +578,16 @@ async function neemOp(id) {
      rinkelt, dus staat er dan ook een knop Opnemen. Zonder deze grendel
      overschreef die het lopende gesprek, en deelt dat lid door zonder dat hier
      nog iemand kan ophangen. */
-  if (BELNEEMT || (BELMOTOR && BELMOTOR.actief)) return meld('U bent nog in gesprek. Hang eerst op.');
+  if (BELMOTOR && BELMOTOR.actief) return meld('U bent nog in gesprek. Hang eerst op.');
+  if (BELNEEMT) return meld('Een ogenblik, er wordt al opgenomen.');
   BELNEEMT = true;
   let r;
-  try {
-    if (BELGESPREK) await belStop();
-    r = await api('gesprek/neem', { gesprek: id });
-  } finally { BELNEEMT = false; }
+  try { r = await api('gesprek/neem', { gesprek: id }); } finally { BELNEEMT = false; }
+  /* Pas NU maakt de kaart van een afgelopen gesprek plaats. Was een collega net
+     eerder, dan staat daar nog wat er getypt is. */
+  if (BELGESPREK) api('gesprek/eind', { gesprek: BELGESPREK.id }).catch(() => {});
   BELGESPREK = r.gesprek;
-  $('#belblad').innerHTML = '<div class="kaart"><h2>Gesprek ' + esc(r.gesprek.id) + '</h2>'
+  $('#belblad').innerHTML = '<div class="kaart"><h2 id="belKop" tabindex="-1">Gesprek ' + esc(r.gesprek.id) + '</h2>'
     + '<p class="sub" id="belStand">Verbinden&hellip;</p>'
     + '<div class="rij"><video id="bLokaal" muted autoplay playsinline hidden></video>'
     + '<video id="bExtern" autoplay playsinline' + (r.gesprek.ondersteuning ? '' : ' hidden') + '></video></div>'
@@ -604,6 +605,9 @@ async function neemOp(id) {
   }
   $('#bOpen').onclick = () => poging(() => openZaak(r.gesprek.zaak));
   $('#bStop').onclick = () => poging(belStop);
+  /* De knop Opnemen verdwijnt uit de rij. Zonder dit staat het toetsenbord dan
+     nergens, en de kaart bij een lange rij buiten beeld. */
+  $('#belKop').focus();
   BELMOTOR = window.RTGServiceBel.maak({
     rol: 'opnemer', video: !!r.gesprek.video, token: TOKEN,
     elLokaal: $('#bLokaal'), elExtern: $('#bExtern'),
@@ -611,7 +615,7 @@ async function neemOp(id) {
     opStand: (stand) => {
       const el = $('#belStand'); if (el) el.textContent = stand;
       /* De kaart blijft staan tot de medewerker hem sluit: wat er in de
-         meeleesbaan staat, wordt nergens bewaard en is misschien nog nodig. */
+         meeleesbaan staat, komt daarna niet terug en is misschien nog nodig. */
       const b = $('#bStop'); if (b && stand === 'opgehangen') b.textContent = 'Sluiten';
     },
     opTekst: (regel) => { if (BELMEE && regel) BELMEE.voed(regel, { wie: 'De beller', bron: 'mens' }); }
@@ -621,8 +625,11 @@ async function neemOp(id) {
 }
 
 async function belStop() {
+  const g = BELGESPREK;
   if (BELMOTOR) BELMOTOR.stop();
-  if (BELGESPREK) await api('gesprek/eind', { gesprek: BELGESPREK.id });
+  if (g) await api('gesprek/eind', { gesprek: g.id });
+  /* Op een trage lijn kan het volgende gesprek er al staan; dat blijft. */
+  if (BELGESPREK !== g) return;
   BELGESPREK = null; BELMOTOR = null;
   $('#belblad').innerHTML = '';
   meld('Opgehangen.');

@@ -358,6 +358,11 @@ daarna stuurt alleen naar wie opnam (`alleenVoor` in `kern/sse.js`). Tot
 22 december 2026 kreeg elke open kantoorstroom alles binnen, ook een sessie die
 deze routes met een 403 weigeren; alleen het scherm gooide het weg.
 
+Draait RTG op meer dan één proces (`RTG_SPREIDING`), dan weet het proces van het
+lid pas even later wat er op dat van de medewerker gebeurde, terwijl een sein er
+meteen is. Wie over de stand van een oproep beslist, leest hem daarom eerst
+opnieuw uit de gedeelde opslag (`ververs` in `kern/service/gesprek.js`).
+
 ### De schermen, en de meeleesbaan
 
 Het lid belt op `/apps/service-bel.html` (een eigen scherm en geen laatje: een
@@ -367,10 +372,10 @@ van dezelfde onderhandeling lopen gegarandeerd uit elkaar. Camera en microfoon
 gaan langs de **mediapoort** (`shared/media.js`), die vijf verschillende
 oorzaken uit elkaar houdt in plaats van ze op "geen toegang" te gooien.
 
-Een medewerker voert één gesprek tegelijk, en de kaart daarvan staat in de
-cockpit **naast** het werkblad en niet erin. Een tweede oproep, "Open de zaak" en
-elk ander tabblad schrijven het werkblad opnieuw; de ophangknop en het beeld
-blijven dan staan zolang het lid aan de lijn is.
+Een medewerker voert per venster één gesprek tegelijk, en de kaart daarvan staat
+in de cockpit **naast** het werkblad en niet erin. Een tweede oproep, "Open de
+zaak" en elk ander tabblad schrijven het werkblad opnieuw; de ophangknop en het
+beeld blijven dan staan zolang het lid aan de lijn is.
 
 Beide kanten dragen een **meeleesbaan** (`shared/meelezen.js`): een tekstbaan
 waarin allebei kan worden meegetypt. Bij een hulplijn weegt die het zwaarst —

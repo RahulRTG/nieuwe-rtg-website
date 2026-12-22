@@ -39,7 +39,7 @@ module.exports = function maakService({ db, save, crypto, inzagelog, notify, sse
   /* Bellen naar RTG binnen de app: geen provider, geen nummer, en de zaak ligt
      ernaast open. De signaleringskanalen komen van buiten -- deze laag legt zelf
      geen verbinding aan en kijkt niet in het pakket. */
-  const gesprekken = require('./gesprek')({ db, save, crypto, zaken, loop, sseToCustomer, sseToOffice });
+  const gesprekken = require('./gesprek')({ db, save, crypto, zaken, loop, sseToCustomer, sseToOffice, bewerkCollectie });
 
   /* De derde AI-rol: de enige die iets kan OPENEN, en dus de enige die langs
      de bevestiging van het lid moet. Hij hangt achter machtiging en bevestiging

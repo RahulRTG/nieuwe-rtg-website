@@ -13,7 +13,7 @@
 'use strict';
 
 module.exports = function maakGesprekLijn(c) {
-  const { G, vind, stand, kort, magBellen, nu, schoon,
+  const { G, vind, ververs, stand, kort, magBellen, nu, schoon,
     zaken, loop, save, crypto, sseToCustomer, sseToOffice } = c;
 
   /* ---------------------------------------------------------- opbellen ---- */
@@ -76,7 +76,8 @@ module.exports = function maakGesprekLijn(c) {
   }
 
   /* ------------------------------------------------------- aannemen ------- */
-  function neem(id, { mens } = {}) {
+  async function neem(id, { mens } = {}) {
+    await ververs();
     const g = vind(id);
     if (!g) return { status: 404, error: 'Deze oproep kennen wij niet.' };
     const s = stand(g);
@@ -105,8 +106,8 @@ module.exports = function maakGesprekLijn(c) {
    stem. Wie hem wel wil bewaren, neemt daarmee een besluit over de inhoud van
    een gesprek, en dat is iets anders dan vastleggen DAT er gebeld is. */
 const SIGNALEN = ['accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy', 'tekst'];
-  function signaal(id, { van, wie, kind, payload } = {}) {
-    const g = vind(id);
+  async function signaal(id, { van, wie, kind, payload } = {}) {
+    let g = vind(id);
     if (!g) return { status: 404, error: 'Deze oproep kennen wij niet.' };
     if (!SIGNALEN.includes(String(kind))) return { status: 400, error: 'Onbekend signaal.' };
     if (stand(g) === 'beeindigd') return { status: 400, error: 'Dit gesprek is voorbij.' };
@@ -119,7 +120,10 @@ const SIGNALEN = ['accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy
          typt en het netwerkadres van zijn toestel. Het ging naar elke open
          kantoorstroom, ook naar wie deze routes niet eens mag aanroepen, en
          alleen het scherm gooide het weg. Heeft er nog niemand opgenomen, dan is
-         er niemand voor wie het bestemd is -- en dan gaat het nergens heen. */
+         er niemand voor wie het bestemd is -- en dan gaat het nergens heen. Maar
+         "niemand" telt pas als de opslag het ook zegt: zie ververs() in
+         ./gesprek.js. */
+      if (!g.mens) { await ververs(); g = vind(id) || g; }
       if (!g.mens) return { ok: true, let: 'Er heeft nog niemand opgenomen; dit signaal is niet doorgegeven.' };
       if (typeof sseToOffice === 'function') {
         try { sseToOffice('servicebel', bericht, { mens: g.mens, balie: true }); } catch (e) {}
@@ -130,7 +134,8 @@ const SIGNALEN = ['accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy
     return { ok: true };
   }
 
-  function eind(id, { door } = {}) {
+  async function eind(id, { door } = {}) {
+    await ververs();
     const g = vind(id);
     if (!g) return { status: 404, error: 'Deze oproep kennen wij niet.' };
     if (g.status === 'beeindigd') return { ok: true, gesprek: kort(g), let: 'Dit gesprek was al voorbij.' };

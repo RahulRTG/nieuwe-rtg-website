@@ -3,6 +3,7 @@
    scherm, als gast (EDGE.md par. 15.2). Bewijst met een echt lid dat hij
    uitklapt naar de accountgebonden gids, een functie bedient terwijl het grote
    scherm blijft staan, het open blad volgt en het tweede vlak bedient. */
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const h = require('./helper');
@@ -67,13 +68,13 @@ test('de leden-app draagt de ene Edge: gids, kader, blad volgen, tweede vlak en 
       await page.waitForFunction(() => document.querySelectorAll('.ds-command-pane').length === 2);
 
       /* Bezig is het blad dat nog open staat: hetzelfde document, dus met invoer. */
-      await page.locator(BALK + ' [data-ds-edge="rahul"]').click();
+      await edgeUit(page); await page.locator(BALK + ' [data-ds-edge="rahul"]').click();
       await edge.getByRole('tab', { name: 'Bezig' }).click();
       await edge.locator('#dsEdgePaginabezig').getByRole('button', { name: /TravelOS|Reizen/ }).click();
       assert.equal(await page.evaluate(() => document.querySelector('.ds-command-main-selected iframe').contentWindow.__blijf), 1, 'Bezig laadt niets opnieuw');
 
       /* Het tweede vlak: vastzetten, wisselen, en pas na een tweede tik sluiten. */
-      await page.locator(BALK + ' [data-ds-edge="menu"]').click();
+      await edgeUit(page); await page.locator(BALK + ' [data-ds-edge="menu"]').click();
       await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Zet dit blad in het tweede vlak', exact: true }).click();
       await page.locator('.ds-command-edge-pane').waitFor();
       for (const width of [1440, 834, 390]) {
@@ -97,7 +98,7 @@ test('de leden-app draagt de ene Edge: gids, kader, blad volgen, tweede vlak en 
       await page.locator('.ds-command-edge-pane').waitFor({ state: 'detached' });
 
       /* Uitloggen haalt de Edge met zijn inhoud weg en geeft de poort zijn balk terug. */
-      await page.locator(BALK + ' [data-ds-edge="rahul"]').click();
+      await edgeUit(page); await page.locator(BALK + ' [data-ds-edge="rahul"]').click();
       await page.evaluate(() => document.getElementById('app').classList.remove('active'));
       await page.locator('.ds-edge--gast').waitFor({ state: 'detached' });
       assert.deepEqual(errors, []);

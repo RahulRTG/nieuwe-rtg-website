@@ -93,7 +93,7 @@ test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken m
        Rahul-tab blijft alleen de bestaande gespreks-/goedkeuringseigenaar en
        wordt niet als tweede knop zichtbaar. */
     const edgeRahul = page.locator('[data-ds-edge="rahul"]');
-    await edgeRahul.waitFor({ state: 'visible', timeout: 20000 });
+    await edgeRahul.waitFor({ state: 'attached', timeout: 20000 });
     await require('./helper').edgeRahul(page);
     const edgeVeld = page.locator('.ds-edge__veld[aria-label="Vraag Rahul"]');
     await edgeVeld.waitFor({ state: 'visible', timeout: 10000 });

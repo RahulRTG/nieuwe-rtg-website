@@ -27,7 +27,7 @@ async function context(token, family) {
 const isDs = (page) => page.locator('html[data-ds]').count().then(n => n > 0);
 async function open(page, route) {
   await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk');
+  await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk', { state: 'attached' });
   if (await isDs(page)) return;
   await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
   if (await page.locator('.wp-domain:not([open])>summary:visible').count()) await page.locator('.wp-domain>summary').click();

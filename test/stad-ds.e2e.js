@@ -35,7 +35,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/stad.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => !/Laden/.test(document.querySelector('#app').textContent));
   return { ctx, page, fouten };
 }

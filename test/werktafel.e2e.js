@@ -23,6 +23,7 @@
 
    Draait alleen waar Playwright beschikbaar is; anders overgeslagen.
    Draai: npm run e2e */
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, wachtOpRust, wachtTot, pasAppAdres } = require('./helper');
@@ -335,7 +336,7 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
        handlers in de DOM, maar is geen tweede klikdoel. */
     const balk = page.locator('.ds-edge--gast .ds-edge__balk');
     assert.equal(await balk.isVisible(), true, 'de Edge hoort zichtbaar te zijn');
-    await balk.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(balk); await balk.locator('[data-ds-edge="acties"]').click();
     await page.waitForSelector('.rtg-adaptive-sheet[aria-hidden="false"]', { state: 'visible', timeout: 10000 });
     const actueleActies = await page.evaluate(() => ({
       werelden: document.querySelectorAll('.cmd-nav button[data-url]').length,

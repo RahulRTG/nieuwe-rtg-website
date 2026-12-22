@@ -472,7 +472,7 @@ for (const breedte of [390, 430, 699, 700, 999, 1440]) test('Leden-app: het conc
     await page.fill('#askInput', payload);
     await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))); });
     const content = await page.locator('#content').boundingBox();
-    const edge = await page.locator('.ds-edge--gast .ds-edge__balk').boundingBox();
+    const edge = await page.locator('.ds-edge--gast .ds-edge__mond').boundingBox();
     assert.ok(content.y + content.height <= edge.y, 'the conversation scroll area ends above the Edge: ' + JSON.stringify({ content, edge }));
     await page.click('#askBtn');
     await page.waitForSelector('#chat .bubble.user', { timeout: 10000 });

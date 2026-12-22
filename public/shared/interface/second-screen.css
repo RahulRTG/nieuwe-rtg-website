@@ -280,7 +280,7 @@
     width: min(380px, calc(100vw - var(--rtg-ss-safe-left) - var(--rtg-ss-safe-right) - 24px));
   }
   .rtg-interface-second-screen.rtg-ss-panel .cmd-bank {
-    width: min(340px, calc(100vw - var(--rtg-ss-safe-left) - var(--rtg-ss-safe-right) - 24px));
+    width: min(420px, calc(100vw - var(--rtg-ss-safe-left) - var(--rtg-ss-safe-right) - 24px));
   }
   html[data-hand="links"] .rtg-interface-second-screen .cmd-bank {
     left: auto;

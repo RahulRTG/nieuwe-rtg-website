@@ -1,6 +1,7 @@
 /* Approved daily rooms, proven with a real empty account and real mutations.
    Failed reads and empty searches are distinct. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -17,7 +18,7 @@ async function post(base, route, body, token) {
 async function language(page, code, name) {
   const huidige=(await page.locator('html').getAttribute('lang')).toUpperCase();
   if (await page.locator('html[data-ds]').count()) {
-    await page.locator('[data-ds-edge="menu"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="menu"]').click();
     await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button',{name:/^(Instellingen|Settings)$/}).click();
   } else {
     await page.locator('#osMenuBtn').click();
@@ -47,8 +48,8 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       assert.ok(Object.hasOwn(routes, app), 'alleen een expliciet gemeten Daily-route');
       await page.goto(srv.base + routes[app], { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body[data-daily-state="' + state + '"]');
-      await page.waitForSelector('.ds-edge__balk');
-      await page.waitForSelector('[data-ds-edge="menu"]');
+      await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
+      await page.waitForSelector('[data-ds-edge="menu"]', { state: 'attached' });
       await page.evaluate(() => document.fonts.ready);
     }
     async function screenshot(name) {
@@ -146,7 +147,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     await (await chooser).setFiles({ name: 'Reisplanning.txt', mimeType: 'text/plain', buffer: Buffer.from('Onze reisplanning.') });
     await page.waitForSelector('#lijst .item');
     page.once('dialog', d => d.accept('Reizen'));
-    await page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
     await page.locator('#dsEdgeBlad').getByRole('button',{name:'+ Map',exact:true}).click();
     await page.waitForSelector('#mappen .mapkaart');
     const files = await post(srv.base, '/api/bestanden/mijn', {}, reg.token);

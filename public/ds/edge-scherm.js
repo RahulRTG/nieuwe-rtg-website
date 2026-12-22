@@ -1,9 +1,10 @@
 /* RTG Design System: de Edge als tweede scherm (EDGE.md par. 15).
 
    Drie standen op de ene Edge: dicht (alleen de lippen), balk (de bestaande
-   modi) en open (het paneel). De lippen zijn de trap: dicht -> balk -> open
-   -> balk. Escape sluit het paneel; lezen (scrollen door de mens) sluit de balk.
-   Een scherm begint als balk, zodat Home en Menu meteen zichtbaar zijn.
+   modi) en open (het paneel). Een scherm rust op de lippen (eigenaarsbesluit
+   22 december 2026); een tik toont de balk, nog een tik het paneel. Een keuze,
+   een tik ernaast, lezen of Escape brengt de lippen terug. Een modus met eigen
+   bediening (een oproep, een object) blijft zichtbaar: dat regelt edge-scherm.css.
 
    Open begint op Hele app (eigenaarsbesluit) en heeft drie pagina's naast elkaar, te vegen of te kiezen met de tabs:
    Hele app | Dit scherm | Bezig (waar u vandaan kwam). "Dit scherm" volgt het
@@ -29,6 +30,8 @@
     C.ververs();
     if (focus) (naar === 'dicht' ? mond : naar === 'open' ? tabs.app : balk.querySelector('[data-ds-edge="rahul"]') || balk).focus();
   }
+  /* De ruststand. Een gesprek of tweede vlak van de gast houdt zijn bediening. */
+  function rust(focus) { zet(R.gast && R.gast.vast() ? 'balk' : 'dicht', focus); }
   function naarPagina(naam, direct) {
     var p = paginas[naam];
     if (vullers[naam]) vullers[naam](p);
@@ -59,7 +62,7 @@
       groep(p, 'Nog nodig');
       var ul = el('ul', 'ds-edge__rijen');
       c.nodig.forEach(function (n) {
-        var li = rij(n.label, n.open ? 'Invullen' : 'Ingevuld', function () { zet('balk'); C.toon(n.el); });
+        var li = rij(n.label, n.open ? 'Invullen' : 'Ingevuld', function () { rust(); C.toon(n.el); });
         if (!n.open) li.firstChild.setAttribute('data-ds-edge-klaar', '1');
         ul.appendChild(li);
       });
@@ -88,7 +91,7 @@
     scherm = el('section', 'ds-edge__scherm', { id: 'dsEdgeScherm', 'aria-labelledby': 'dsEdgeSchermTitel' });
     var kop = el('div', 'ds-edge__schermkop'), label = el('span', 'ds-edge__label'), sluit = el('button', 'ds-edge__sluit', { type: 'button', 'aria-label': 'Klap de Edge in' });
     label.textContent = 'Edge'; sluit.innerHTML = svg('<path d="m6 9 6 6 6-6"/>');
-    sluit.addEventListener('click', function () { zet('balk', true); });
+    sluit.addEventListener('click', function () { rust(true); });
     kop.appendChild(label); kop.appendChild(sluit); scherm.appendChild(kop);
     var tablijst = el('div', 'ds-edge__tabs', { role: 'tablist', 'aria-label': 'Edge' });
     strook = el('div', 'ds-edge__paginas');
@@ -115,7 +118,7 @@
       if (vullers[naam]) vullers[naam](paginas[naam]);
     }, { passive: true });
     scherm.appendChild(tablijst); scherm.appendChild(strook);
-    scherm.appendChild(R.edgeVoet.rahul(function () { zet('balk'); })); scherm.appendChild(R.edgeVoet.weergave());
+    scherm.appendChild(R.edgeVoet.rahul(function () { rust(); })); scherm.appendChild(R.edgeVoet.weergave());
     scherm.hidden = true;
     edge.insertBefore(scherm, edge.firstChild);
     mond = el('button', 'ds-edge__mond', { type: 'button', 'aria-controls': 'dsEdgeScherm' });
@@ -129,21 +132,24 @@
       ev.stopImmediatePropagation(); ev.preventDefault();
       zet(stand === 'open' ? 'balk' : 'open', true);
     }, true);
-    d.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && !ev.defaultPrevented && stand === 'open') zet('balk', true);
-    });
-    /* Omlaag lezen sluit de balk, omhoog brengt hem terug: alleen wiel of vinger, en
-       nooit terwijl er in de Edge gewerkt wordt. */
+    /* Een druk op Escape is een stap: eerst een open blad, dan pas de balk. */
+    var kon = false;
+    d.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') kon = stand === 'open' || (stand === 'balk' && vrij() && edge.contains(d.activeElement)); }, true);
+    d.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !ev.defaultPrevented && kon) rust(true); });
+    /* De balk is vrij om te wijken als hij geen eigen modus of blad draagt. */
+    function vrij() { return !(R.gast && R.gast.vast()) && R.edge.huidig() === 'navigatie' && d.getElementById('dsEdgeBlad').hidden; }
+    /* Een dialoog geeft de focus terug aan zijn knop in de balk; die blijft dus. */
+    d.addEventListener('pointerdown', function (ev) {
+      if (stand === 'balk' && !ev.target.closest('.ds-edge, dialog, [role="dialog"]') && vrij()) zet('dicht');
+    }, { passive: true });
+    /* Lezen sluit de balk: alleen wiel of vinger, en nooit terwijl er in de
+       Edge gewerkt wordt. */
     var vinger = null;
     function lezen(ev) {
-      var y = ev.touches && ev.touches[0].clientY, omhoog = ev.touches ? vinger !== null && y > vinger : ev.deltaY < 0;
-      if (ev.touches) { if (vinger !== null && Math.abs(y - vinger) < 8) return; vinger = y; }
-      if (omhoog) { if (stand === 'dicht') zet('balk'); return; }
-      if (!ev.touches && !ev.deltaY) return;
-      if (R.gast && R.gast.vast()) return;
-      if (stand !== 'balk' || edge.contains(ev.target) || edge.contains(d.activeElement)) return;
-      if (R.edge.huidig() !== 'navigatie' || !d.getElementById('dsEdgeBlad').hidden) return;
-      zet('dicht');
+      var y = ev.touches && ev.touches[0].clientY;
+      if (ev.touches ? vinger !== null && Math.abs(y - vinger) < 8 : !ev.deltaY) return;
+      vinger = y;
+      if (stand === 'balk' && !edge.contains(ev.target) && !edge.contains(d.activeElement) && vrij()) zet('dicht');
     }
     w.addEventListener('touchstart', function (ev) { vinger = ev.touches[0].clientY; }, { passive: true });
     w.addEventListener('wheel', lezen, { passive: true });
@@ -155,7 +161,7 @@
       mond.setAttribute('aria-label', 'Open de Edge: ' + c.titel + (open ? ', nog ' + open + ' nodig' : ''));
       if (stand === 'open') tekenScherm(c);
     });
-    zet('balk');
+    rust();
   }
 
   R.edgeScherm = {
@@ -163,9 +169,9 @@
     zet: function (naar) { if (edge && /^(?:dicht|balk|open)$/.test(naar)) zet(naar); },
     /* Voor /ds/edge-app.js: een pagina vullen op het moment dat hij in beeld komt. */
     vul: function (naam, fn) { vullers[naam] = fn; },
-    sluit: function () { if (edge) zet('balk'); },
+    sluit: function () { if (edge) rust(); },
     /* Na uitloggen (alleen bij een gast): geen lijst of kader blijft staan. */
-    wis: function () { if (edge) { zet('balk'); PAGINAS.forEach(function (x) { paginas[x[0]].textContent = ''; }); } }
+    wis: function () { if (edge) { zet('dicht'); PAGINAS.forEach(function (x) { paginas[x[0]].textContent = ''; }); } }
   };
   if (R.edge.delen.balk()) bouw();
   else d.addEventListener('DOMContentLoaded', function () { w.setTimeout(bouw, 0); }, { once: true });

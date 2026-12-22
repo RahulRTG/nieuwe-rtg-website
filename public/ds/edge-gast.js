@@ -30,22 +30,22 @@
   function staat() { return C().getSurfaceState(); }
   function vlak() {
     var s = staat(), uit = [];
-    if (s.main && !s.edge) uit.push({ label: 'Zet dit blad in het tweede vlak', doe: function () { R().edgeScherm.zet('balk'); C().pinCurrent(); } });
+    if (s.main && !s.edge) uit.push({ label: 'Zet dit blad in het tweede vlak', doe: function () { R().edgeScherm.sluit(); C().pinCurrent(); } });
     return uit;
   }
   function ruimte() {
     /* Uit de open Edge gaat de focus eerst naar de lippen, zodat sluiten van
        Uw ruimte daar weer uitkomt. */
     var open = R().edgeScherm.stand() === 'open';
-    R().edgeScherm.zet('balk');
-    if (open) R().edge.delen.balk().querySelector('[data-ds-edge="rahul"]').focus();
+    R().edgeScherm.sluit();
+    if (open) R().edge.delen.balk().parentNode.querySelector('.ds-edge__mond').focus();
     var host = d.getElementById('rtgCommand'), eigenaar = host && host.__rtgSecondScreen;
     if (eigenaar) eigenaar.setState('panel');
   }
   function extra() { return [{ label: 'Uw ruimte', doe: ruimte }]; }
   function open(url, titel) { return function () { groot(url, titel); }; }
   function groot(url, titel) {
-    R().edgeScherm.zet('balk');
+    R().edgeScherm.sluit();
     C().open(url, titel);
   }
   /* De handelingen van het blad bezit het blad zelf: eerst zijn eigen
@@ -62,7 +62,7 @@
   function navigatie() {
     var r = R(), D = r.edge.delen, svg = r.hulp.svg, I = r.hulp.ICONEN, balk = D.balk();
     var home = D.knop('home', 'Home', svg(I.home));
-    home.addEventListener('click', function () { r.edgeScherm.zet('balk'); C().thuis(); });
+    home.addEventListener('click', function () { r.edgeScherm.sluit(); C().thuis(); });
     balk.appendChild(home);
     balk.appendChild(D.bladKnop('werelden', 'Werelden', svg(I.werelden), 'Uw werelden', function () {
       return D.lijst(werelden().map(function (x) { return { label: x.name, doe: function () { kies(x); } }; }));
@@ -98,7 +98,7 @@
   function kies(x, q) {
     var uit = w.RTGEdgeDirectory.open(x.id, 'main', q || '');
     if (uit && uit.ok === false) return uit.reason || 'Dit onderdeel kon niet worden geopend.';
-    R().edgeScherm.zet('balk');
+    R().edgeScherm.sluit();
     return '';
   }
   var HUIS = /^\/apps\/(?:app|index|bureau)\.html(?:[?#]|$)/;
@@ -106,6 +106,14 @@
   w.RTGEdgeGast = {
     modi: { navigatie: navigatie },
     host: function () { return d.querySelector('.ds-edge-command'); },
+    /* De vlakken die de weergave van de Edge volgen. De bovenbalk en Uw ruimte
+       houden hun eigen bouw en krijgen alleen hun naam in het ontwerpsysteem. */
+    vlakken: function () {
+      [['.rtg-v4-header', 'ds-appkop'], ['#rtgCommand .cmd-bank', 'ds-ruimte']].forEach(function (x) {
+        var n = d.querySelector(x[0]); if (n) n.classList.add(x[1]);
+      });
+      return Array.prototype.slice.call(d.querySelectorAll('.ds-edge-command, .ds-edge--gast, .ds-begin, .ds-appkop, .ds-ruimte'));
+    },
     doc: doc, begin: begin, acties: acties, groot: groot,
     /* Een lopend gesprek of een tweede vlak heeft zijn bediening in de balk. */
     vast: function () { return !!staat().edge || !!d.querySelector('.ds-edge-call:not([hidden])'); },
@@ -131,7 +139,7 @@
         .map(function (x) { return { titel: x.titel, klein: 'Staat nog open', doe: function () { groot(x.url, x.titel); } }; });
     },
     rahul: function (q) {
-      R().edgeScherm.zet('balk');
+      R().edgeScherm.sluit();
       var vorm = q && d.querySelector('#rtgCommand .cmd-vraagvorm'), veld = vorm && vorm.querySelector('input');
       if (!veld) return w.RTGAdaptiveEdge ? w.RTGAdaptiveEdge.openView('rahul') : C().rahul();
       C().rahul(); veld.value = q; vorm.requestSubmit();

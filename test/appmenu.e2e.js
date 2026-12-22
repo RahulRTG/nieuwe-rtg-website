@@ -31,6 +31,7 @@
 
    Draait alleen waar Playwright beschikbaar is; anders overgeslagen.
    Draai: npm run e2e */
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stop, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, edgeActies, volgVerzoeken, wachtOpRust, wachtTot } = require('./helper');
@@ -307,10 +308,10 @@ test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
               const edgeGreep = [...document.querySelectorAll(
                 '.rtg-edge-2-reveal,.rtg-edge-2-edge-reveal')].some(zichtbaar);
               /* Een scherm op het Design System (public/ds/) draagt de
-                 systeemdeur in zijn eigen Edge: de Menu-knop in .ds-edge__balk. */
+                 systeemdeur in zijn eigen Edge: de lippen, met Menu een tik verder. */
               return zichtbaar(document.getElementById('osMenuBtn')) ||
                 zichtbaar(document.querySelector('.rtg-edge-menu')) ||
-                zichtbaar(document.querySelector('.ds-edge__balk [data-ds-edge="menu"]')) ||
+                zichtbaar(document.querySelector('.ds-edge__mond')) ||
                 zichtbaar(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]')) ||
                 edgeGreep ||
                 [...document.querySelectorAll('[data-rtg-safe-exit]')].some(zichtbaar) ||
@@ -327,7 +328,7 @@ test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
                 adaptive: zichtbaar(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]')),
                 legacy: zichtbaar(document.getElementById('osMenuBtn')),
                 edge: zichtbaar(document.querySelector('.rtg-edge-menu')),
-                ds: zichtbaar(document.querySelector('.ds-edge__balk [data-ds-edge="menu"]')),
+                ds: zichtbaar(document.querySelector('.ds-edge__mond')),
                 edgeGreep: [...document.querySelectorAll(
                   '.rtg-edge-2-reveal,.rtg-edge-2-edge-reveal')].some(zichtbaar),
                 veiligeUitgang: [...document.querySelectorAll('[data-rtg-safe-exit]')].some(zichtbaar),
@@ -486,7 +487,7 @@ test('het beginscherm draagt geen gereedschapskist: het systeem komt van de witt
     /* DEUR EEN: de witte Edge opent de persoonlijke zijde. De zwarte bank is
        geen zichtbare omweg meer; profiel, meldingen en weergave wonen in één
        warme laag die vanaf dezelfde hamburger bereikbaar is. */
-    await page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="menu"]').click();
+    await edgeUit(page); await page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="menu"]').click();
     const ruimte = page.locator('#dsEdgeBlad').getByRole('button',{name:'Uw ruimte',exact:true});
     await ruimte.waitFor({ state: 'visible', timeout: 5000 });
     await ruimte.click();
@@ -1091,7 +1092,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     const los = await ctx.newPage();
     await los.setViewportSize({ width: 393, height: 852 });
     await los.goto(base + '/apps/reizen-veilig.html', { waitUntil: 'domcontentloaded' });
-    await los.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(los); await los.locator('[data-ds-edge="acties"]').click();
     await los.locator('#dsEdgeBlad').getByRole('button', { name: 'Gaan', exact: true }).click();
     await los.waitForSelector('#rvPanes [data-actief] iframe[src*="/apps/ov.html"][src*="embed=1"]', { timeout: 20000 });
     await los.waitForFunction(() => {
@@ -1247,7 +1248,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.waitForFunction(() => {
       const r = document.getElementById('rtgCommand');
-      const deur = document.querySelector('.ds-edge--gast [data-ds-edge="rahul"]') ||
+      const deur = document.querySelector('.ds-edge--gast .ds-edge__mond') ||
         r.querySelector('.cmd-lade');
       return r.dataset.rtgSecondScreen === 'peek' && document.activeElement === deur;
     });

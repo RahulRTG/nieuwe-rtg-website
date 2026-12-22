@@ -33,7 +33,7 @@ async function open(breedte, hoogte, taal = 'nl', pas = null) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/arrival.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 function morgen() { return new Date(Date.now() + 86400000).toISOString().slice(0, 10); }

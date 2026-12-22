@@ -13,6 +13,7 @@
    6. een oproep verschijnt in de Edge; weigeren bereikt de beller, en "Naar
       het gesprek" geeft hem over aan de leden-app, die zelf laat opnemen. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, wachtOpRust, volgVerzoeken } = require('./helper');
@@ -54,10 +55,10 @@ async function scherm(token, pad = '/ds/edge-voorbeeld.html') {
   }, token);
   await volgVerzoeken(page);
   await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
+  await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
   return { ctx, page, gelezen, stuk };
 }
-const klapUit = page => page.click('.ds-edge__balk [data-ds-edge="rahul"]');
+const klapUit = async page => { await edgeUit(page); await page.click('.ds-edge__balk [data-ds-edge="rahul"]'); };
 const soorten = page => page.$$eval('.ds-edge__nulijst .ds-edge__rij', l => l.map(b => [b.dataset.dsEdgeSoort, b.textContent.replace(/\s/g, ' ')]));
 
 test('onderweg, akkoord en betalen staan er na het openen, en de Edge voert niets uit', { skip }, async () => {

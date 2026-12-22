@@ -42,7 +42,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = baas, zoek = '' } = 
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/luchthaven.html' + zoek, { waitUntil: 'domcontentloaded' });
-  if (!zoek) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  if (!zoek) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 const cockpit = page => page.waitForFunction(() => /Vluchten vandaag/.test(document.querySelector('#app').textContent));

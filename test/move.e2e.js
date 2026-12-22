@@ -18,6 +18,7 @@
 
    Draai los: node --test test/move.e2e.js */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -98,7 +99,7 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
 
     /* De verderknop is een handeling van het scherm (data-ds-actie): de Edge
        biedt hem onder Acties aan, zoals een lid hem daar ook vindt. */
-    await page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
     await page.locator('#dsEdgeBlad button', { hasText: label }).click();
     await page.waitForURL(/navigatie\.html/, { timeout: 15000 });
     const naar = String(new URL(page.url()).searchParams.get('naar') || '').split(',').map(Number);
@@ -118,7 +119,7 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
     const vliegLabel = (await vlucht.page.locator('#verder').textContent()).trim();
     assert.match(vliegLabel, /airport|luchthaven/i, 'de charterknop noemt de luchthaven');
     assert.doesNotMatch(vliegLabel, /parijs|bourget/i, 'niet de bestemming');
-    await vlucht.page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(vlucht.page); await vlucht.page.locator('[data-ds-edge="acties"]').click();
     await vlucht.page.locator('#dsEdgeBlad button', { hasText: vliegLabel }).click();
     await vlucht.page.waitForURL(/navigatie\.html/);
     const vliegPlek = (await post(base, '/api/move/volgende', {}, vliegTok)).data.volgende.plek;

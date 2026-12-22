@@ -1,5 +1,6 @@
 /* Equivalent controls converge by action identity, never by translated text. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test=require('node:test'),assert=require('node:assert/strict');
 const {startServer,stopHard,laadPlaywright,browserOpties,geenBrowser,wachtOpNetstilte}=require('./helper');
 const {haalSessies,opslagVoor}=require('../scripts/lib/proefsessies');
@@ -24,15 +25,15 @@ test('de Edge biedt elke backoffice- en reisactie eenmaal en voert de juiste han
      daar elk precies een keer, ook na een wissel van werkblad. */
   await page.goto(srv.base+'/apps/reizen-veilig.html');await wachtOpNetstilte(page);
   const rvActies=page.locator('#dsEdgeBlad');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   assert.equal(await rvActies.getByRole('button',{name:'Vandaag',exact:true}).count(),1,width+': Vandaag eenmaal');
   await rvActies.getByRole('button',{name:'Reizen',exact:true}).click();
   await page.waitForFunction(()=>!!document.querySelector('[data-actief][data-id="reisblad"]'));
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   assert.equal(await rvActies.getByRole('button',{name:'Reizen',exact:true}).count(),1,'een nieuw actief werkblad maakt geen dubbele actie');
   await rvActies.getByRole('button',{name:'Vandaag',exact:true}).click();
   await page.waitForFunction(()=>!!document.querySelector('[data-actief][data-id="overzicht"]'));
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   assert.equal(await rvActies.getByRole('button',{name:'Vandaag',exact:true}).count(),1,'teruggaan blijft dezelfde handeling');
   await ctx.close();
  }

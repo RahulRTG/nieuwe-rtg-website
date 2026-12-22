@@ -40,7 +40,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = kmar } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/marechaussee.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 const cockpit = page => page.waitForFunction(() => /Controles gedaan/.test(document.querySelector('#app').textContent));

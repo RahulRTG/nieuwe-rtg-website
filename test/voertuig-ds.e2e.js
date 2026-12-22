@@ -37,7 +37,7 @@ async function open(breedte, hoogte, taal = 'nl', token = zaak, zoek = '?voertui
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/voertuig.html' + zoek, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   if (token) await page.waitForSelector('#vloot [data-voertuig]', { timeout: 30000 });
   return { ctx, page, fouten };
 }

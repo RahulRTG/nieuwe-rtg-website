@@ -124,7 +124,7 @@ async function dsPalette(scope, world, card) {
 }
 async function kleur(scope, route, world, card) { return dsRoutes.has(route) ? dsPalette(scope, world, card) : palette(scope, world, card); }
 async function ready(page) { await h.wachtOpSchil(page); }
-async function klaar(page, route) { if (dsRoutes.has(route)) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]'); else await ready(page); }
+async function klaar(page, route) { if (dsRoutes.has(route)) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' }); else await ready(page); }
 async function activeFrame(page, selector) {
   const handle = await page.waitForSelector(selector);
   const frame = await handle.contentFrame(); await frame.waitForLoadState('load'); return frame;

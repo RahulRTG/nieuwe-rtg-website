@@ -104,7 +104,7 @@ test('de volledige Edge blijft in rust bedienbaar, focusveilig en vastgezet',
     /* Reisboek staat op het RTG Design System (TRAVELOS-MIGRATIE.md): daar
        staat precies één Edge, die van /ds/, en geen tweede oude ernaast. */
     const eenDsEdge = async () => {
-      await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+      await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
       assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.ds-edge').length,
         document.querySelectorAll('.rtg-adaptive-edge').length]), [1, 0], 'het reisboek tekent precies één Edge');
     };
@@ -133,7 +133,7 @@ test('de ds-Edge op TravelOS blijft in rust bedienbaar en wordt bij herstel een 
   { skip: geenBrowser(pw) }, async () => {
   const srv = await startServer({ env: { SMTP_URL: '' } });
   let browser;
-  const dsGereed = (page) => page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  const dsGereed = (page) => page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   try {
     browser = await pw.chromium.launch(browserOpties(pw));
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

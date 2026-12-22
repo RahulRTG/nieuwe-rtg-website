@@ -152,6 +152,20 @@ test('een binnenkomende regel VOUWT DE BAAN OPEN', () => {
   assert.equal(m.isOpen, true);
 });
 
+test('een baan die VANZELF openvouwt, pakt de cursor niet af', () => {
+  /* Een medewerker schrijft een antwoord in de zaak en het lid typt een regel.
+     Verhuist de cursor dan mee, dan gaan zijn volgende woorden naar het lid. */
+  const { w } = laad();
+  const m = w.RTGMeelezen.maak({});
+  const veld = vind(m.el, 'meelees-veld');
+  m.voed('ben je er nog?', { wie: 'De ander' });
+  assert.equal(m.isOpen, true);
+  assert.ok(!veld.gefocust, 'een regel van de ander trok de cursor naar de baan');
+  m.sluit();
+  vind(m.el, 'meelees-knop').vuur('click');
+  assert.ok(veld.gefocust, 'wie de baan zelf opent, kan niet meteen typen');
+});
+
 test('de baan is een LOG met aria-live, zodat een schermlezer meekomt', () => {
   const { w } = laad();
   const m = w.RTGMeelezen.maak({});

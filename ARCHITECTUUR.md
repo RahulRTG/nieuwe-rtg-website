@@ -133,7 +133,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | `auth` | 21 | 6 | 8 | 54 |
 | `member` | 782 | 82 | 15 | 330 |
 | `supplier` | 692 | 145 | 5 | 262 |
-| `office` | 100 | 22 | 3 | 93 |
+| `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
 | `techniek` | 80 | 20 | 1 | 64 |

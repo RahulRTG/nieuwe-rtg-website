@@ -7483,6 +7483,7 @@
       "server/kern/schoolbieb.js",
       "server/kern/service/bevestiging.js",
       "server/kern/service/foutsignaal.js",
+      "server/kern/service/gesprek.js",
       "server/kern/service/kwaliteit.js",
       "server/kern/service/loop-source.js",
       "server/kern/service/machtiging-grenzen.js",

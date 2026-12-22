@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-22T04:52:33.727Z",
-  "commit": "b92e26df",
+  "op": "2026-12-22T05:28:06.447Z",
+  "commit": "7c94af9d",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2948,6 +2948,9 @@
     "server/kern/rtfos/geld.js",
     "server/kern/rtfos/gemeente.js",
     "server/kern/rtfos/gift-betalen.js",
+    "server/kern/rtfos/gift-incasso.js",
+    "server/kern/rtfos/gift-maand-termijn.js",
+    "server/kern/rtfos/gift-maand-zinnen.js",
     "server/kern/rtfos/gift-maand.js",
     "server/kern/rtfos/gift-machtiging.js",
     "server/kern/rtfos/gift-periodiek.js",
@@ -4799,6 +4802,7 @@
     "server/routes/rtfos/bescherming.js",
     "server/routes/rtfos/doelgroepen.js",
     "server/routes/rtfos/governance.js",
+    "server/routes/rtfos/incasso.js",
     "server/routes/rtfos/index.js",
     "server/routes/rtfos/netwerk.js",
     "server/routes/rtfos/opvang.js",
@@ -6620,9 +6624,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5707,
+  "routerRoutes": 5709,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5703,
+  "routerRoutesMetBestand": 5705,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6630,7 +6634,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 788,
+  "alleenRouter": 790,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -10779,6 +10783,8 @@
   "POST /api/rtfos/gemeente/opdracht",
   "POST /api/rtfos/gemeenten",
   "POST /api/rtfos/gift/bevestig",
+  "POST /api/rtfos/gift/incasso/contract/zet",
+  "POST /api/rtfos/gift/incasso/stand",
   "POST /api/rtfos/gift/maand/mijn",
   "POST /api/rtfos/gift/maand/stop",
   "POST /api/rtfos/gift/maand/zet",
@@ -35438,6 +35444,18 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/rtfos/gift/incasso/contract/zet",
+   "bestand": "server/routes/rtfos/incasso.js",
+   "regel": 8,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/incasso/stand",
+   "bestand": "server/routes/rtfos/incasso.js",
+   "regel": 6,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/rtfos/gift/maand/mijn",
    "bestand": "server/routes/rtfos/ruil.js",
    "regel": 94,
@@ -36316,19 +36334,19 @@
   {
    "route": "POST /api/rtfos/winkel/artikel/zet",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 133,
+   "regel": 135,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/artikelen",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 131,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/bestellingen",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 135,
+   "regel": 137,
    "samengesteld": false
   },
   {
@@ -36346,7 +36364,7 @@
   {
    "route": "POST /api/rtfos/winkel/stand",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 137,
+   "regel": 139,
    "samengesteld": false
   },
   {

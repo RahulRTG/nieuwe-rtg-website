@@ -88,9 +88,11 @@ function maakUitdaging({ crypto, accounts, herken, teLang, slot }) {
 
   /* Een beurt in de uitdaging. Stap 'open' verwacht de eerste twee woorden in een
      zin; stap 'sluit' het derde. Succes geeft { ok, userId }; met `nogmaals` is er
-     niets geteld of gewogen en blijft de stap staan. In het antwoord staat pas aan
-     het eind of het klopte. */
-  async function swZeg(id, tekst) {
+     niets geteld of gewogen en blijft de stap staan. `geweigerd(lid)` wordt een
+     keer aangeroepen per verloren poging, zodra die verloren is (het inlogspoor,
+     zie ../routes/aanmeldgesprek.js). Dat loopt met opzet buiten het antwoord om:
+     in het antwoord zelf staat pas aan het eind of het klopte. */
+  async function swZeg(id, tekst, geweigerd = () => {}) {
     const c = uitdagingen.get(id);
     if (!c) return { status: 410, error: 'Deze inlogpoging ken ik niet meer; begin gerust opnieuw.' };
     if (Date.now() - c.at > UITDAAG_TTL) { uitdagingen.delete(id); return { status: 410, error: 'De inlogpoging verliep; begin opnieuw.' }; }
@@ -106,12 +108,14 @@ function maakUitdaging({ crypto, accounts, herken, teLang, slot }) {
       const b = await herken(c.lid, c.volgorde[1], tekst);
       c.openOk = c.lid != null && a && b;
       c.stap = 'sluit';
+      if (!c.openOk) geweigerd(c.lid);
       return { stap: 'sluit', posSluit: c.volgorde[2] };
     }
     // stap 'sluit': een keer, dus de uitdaging gaat weg voor het rekenen
     uitdagingen.delete(id);
     const derde = await herken(c.lid, c.volgorde[2], tekst);
     if (c.openOk && derde) { slot.goed(c.doel); return { ok: true, userId: c.lid }; }
+    if (c.openOk) geweigerd(c.lid);   // een foute opening had haar regel al
     return { status: 401, error: 'Dat klopte net niet helemaal.' };
   }
 

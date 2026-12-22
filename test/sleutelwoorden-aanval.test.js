@@ -18,7 +18,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { WOORDEN, maakProef, telScrypt } = require('./lib/sleutelwoorden-proef');
+const { WOORDEN, maakProef, telScrypt, gevraagd } = require('./lib/sleutelwoorden-proef');
 const { MAX_TOKENS } = require('../server/kern/sleutelwoorden');
 const { maakAanmeldgesprek } = require('../server/kern/aanmeldgesprek');
 
@@ -132,14 +132,13 @@ test('ook in het gesprek: Rahul zegt in alle vier de gevallen dezelfde zin', asy
   const { sw, slot } = await metLisa();
   const { intakeStart, intakeZeg } = maakAanmeldgesprek({ db: { data: {} }, schoon: (t, n) => String(t).trim().slice(0, n),
     leeftijdVan: () => 30, swStart: sw.swStart, swZeg: sw.swZeg });
-  const ORD = ['eerste', 'tweede', 'derde', 'vierde'];
   const zinnen = new Set();
   for (const [naam, login, goed] of GEVALLEN) {
     slot.map.clear();
     const { id } = intakeStart();
     await intakeZeg(id, 'inloggen'); await intakeZeg(id, login);
     const vraag = (await intakeZeg(id, 'met mijn sleutelwoorden')).tekst;
-    const pos = [...vraag.matchAll(/eerste|tweede|derde|vierde/g)].map(m => ORD.indexOf(m[0]));
+    const pos = gevraagd(vraag);
     assert.equal(pos.length, 2, vraag);
     const r = await intakeZeg(id, goed ? WOORDEN[pos[0]] + ' en ' + WOORDEN[pos[1]] : FOUT);
     for (const w of WOORDEN) assert.ok(!r.tekst.includes(w), naam + ': er komt geen woord terug');

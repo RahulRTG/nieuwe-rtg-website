@@ -20,7 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { startServer, stop } = require('./helper');
-const { WOORDEN, maakProef, telScrypt, oudeRij, NU, TOEN } = require('./lib/sleutelwoorden-proef');
+const { WOORDEN, maakProef, telScrypt, oudeRij, gevraagd, NU, TOEN } = require('./lib/sleutelwoorden-proef');
 const { SCRYPT_N, SCRYPT_R, SCRYPT_P } = require('../server/accounts/wachtwoord');
 const { afleidSleutel } = require('../server/accounts/kluis');
 
@@ -165,7 +165,6 @@ test('zonder zegelsleutel wordt er niets kaal bewaard', async () => {
 });
 
 /* ---- de echte server op een datamap met een oude rij ---- */
-const ORD = ['eerste', 'tweede', 'derde', 'vierde'];
 for (const store of ['json', 'sqlite']) {
   test('de start zegelt een oude rij in ' + store + ': het lid logt in en de kale waarde staat in geen bestand meer', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-swkluis-'));
@@ -215,7 +214,7 @@ for (const store of ['json', 'sqlite']) {
       const start = await api('/api/aanmeld/start');
       const zeg = async (tekst) => (await api('/api/aanmeld/zeg', { id: start.body.id, tekst })).body;
       await zeg('inloggen'); await zeg('oud@rij.test');
-      const pos = (t) => [...t.matchAll(/eerste|tweede|derde|vierde/g)].map(m => WOORDEN[ORD.indexOf(m[0])]);
+      const pos = (t) => gevraagd(t).map(p => WOORDEN[p]);
       const open = await zeg(pos((await zeg('met mijn sleutelwoorden')).tekst).join(' en '));
       const klaar = await zeg(pos(open.tekst)[0]);
       assert.equal(klaar.ingelogd, true, 'het lid merkt niets van de overgang: ' + JSON.stringify(klaar).slice(0, 200));

@@ -49,4 +49,8 @@ const oudeRij = (woorden = WOORDEN) => ({ at: '2026-09-01T10:00:00.000Z', woorde
 
 const NU = [SCRYPT_N, SCRYPT_R, SCRYPT_P].join(' '), TOEN = '16384 8 1';
 
-module.exports = { WOORDEN, maakProef, telScrypt, oudeRij, NU, TOEN };
+/* Welke posities Rahul in zijn zin vraagt, als plek in WOORDEN. */
+const ORD = ['eerste', 'tweede', 'derde', 'vierde'];
+const gevraagd = (tekst) => [...String(tekst).matchAll(/eerste|tweede|derde|vierde/g)].map(m => ORD.indexOf(m[0]));
+
+module.exports = { WOORDEN, maakProef, telScrypt, oudeRij, gevraagd, NU, TOEN };

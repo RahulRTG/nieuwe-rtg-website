@@ -5,6 +5,7 @@
     "aanmeldgesprek": [
       "intakeStart",
       "intakeZeg",
+      "logInlog",
       "sessieregister",
       "stateFor",
       "tweefactor"

@@ -156,8 +156,8 @@ function intern(host, env = process.env) {
    Node 24 en nieuwer noemt de groep; Node 22 geeft bij een hybride groep een
    leeg antwoord. Leeg is dus `null` (niet te zeggen) en telt nergens als bewijs. */
 function uitkomst(socket) {
-  const protocol = (socket.getProtocol && socket.getProtocol()) || null;
-  const k = (socket.getEphemeralKeyInfo && socket.getEphemeralKeyInfo()) || {};
+  const vraag = naam => (socket && socket[naam] && socket[naam]()) || null;   // een gewone socket heeft ze niet
+  const protocol = vraag('getProtocol'), k = vraag('getEphemeralKeyInfo') || {};
   const klassiek = protocol !== 'TLSv1.3' || k.type === 'ECDH' || k.type === 'DH';
   return { protocol, groep: k.name || null, hybride: protocol && klassiek ? false : (HYBRIDE.includes(k.name) ? true : null) };
 }

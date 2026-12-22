@@ -215,6 +215,8 @@ test('terugvallen naar een derde is een regel in het logboek, een keer per host'
   await serveer({ ecdhCurve: 'X25519' }, async poort => { await vraag(poort); await vraag(poort); });
   assert.equal(gezegd.length, 1, gezegd.join('\n'));
   assert.match(gezegd[0], /derde\.voorbeeld\.test koos TLSv1\.3 met een klassieke sleuteluitwisseling \(X25519\)/);
+  // geen TLS of geen socket meer: niets te zeggen, en dus ook geen oordeel
+  for (const s of [new (require('node:net').Socket)(), undefined]) assert.deepEqual(beleid.uitkomst(s), { protocol: null, groep: null, hybride: null });
 });
 
 /* EEN NODE ZONDER ML-KEM. Op deze machine staat er geen (alle drie dragen

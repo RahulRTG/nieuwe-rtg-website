@@ -27,7 +27,9 @@
  *   6. een back-up die nog met 16 is gemaakt, is op 19 terug te zetten;
  *   7. is de oude server niet netjes gestopt, dan blijft zijn slot liggen: de
  *      oude 16 start dan pas na een uitdrukkelijk woord, en herstelt zichzelf;
- *   8. een afgebroken poging blokkeert de start en is veilig te herhalen;
+ *   8. een database op 19 die niet van een poging is, wordt niet gewist; twee
+ *      pogingen tegelijk kunnen niet; een poging die met SIGKILL eindigt
+ *      blokkeert de start en is veilig te herhalen;
  *   9. een verse installatie komt zonder migratie gewoon op.
  *
  * Alleen eigen wegwerpcontainers, -netwerken en -volumes; geen hostpoorten.
@@ -145,8 +147,8 @@ const migreer = (project, o) => compose(project, [...PROFIEL, 'run', '--rm', 'pg
 const wacht = project => compose(project, ['run', '--rm', '--no-deps', 'pg-overgang'], { magFalen: true });
 const draait = (project, dienst) => compose(project, ['ps', '--status', 'running', '--services']).stdout.split('\n').includes(dienst);
 const volume = (project, v) => project + '_' + v;
-function inVolume(project, v, script) {
-  return docker(['run', '--rm', '--network', 'none', '--entrypoint', 'sh', '-v', volume(project, v) + ':/v:ro', PG19, '-c', script],
+function inVolume(project, v, script, schrijf = false) {
+  return docker(['run', '--rm', '--network', 'none', '--entrypoint', 'sh', '-v', volume(project, v) + ':/v' + (schrijf ? '' : ':ro'), PG19, '-c', script],
     { magFalen: true }).stdout.trim();
 }
 const gemarkeerd = project => inVolume(project, 'rtg-pgdata', 'test -f /v/.rtg-pg16-naar-19 && echo ja || echo nee') === 'ja';
@@ -388,7 +390,7 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     const tabellen = tabellenVan(voor);
     assert.ok(over.stdout.includes('gelijk aan beide kanten: ' + tabellen.length + ' tabel(len), ' + tabellen.reduce((n, t) => n + Number(t[2]), 0) + ' rij(en)'), over.stdout);
     assert.match(over.stdout, /AFGEROND/); assert.match(over.stdout, /ALTER SYSTEM \(work_mem\)/); assert.doesNotMatch(over.stdout, /64MB/);
-    assert.equal(inVolume(a, 'rtg-pgdata', 'ls -A /v | sort | tr "\\n" " "'), '.rtg-pg16-naar-19 19');
+    assert.equal(inVolume(a, 'rtg-pgdata', 'ls -A /v | sort | tr "\\n" " "'), '.rtg-pg16-naar-19 19', 'er blijft een markering over en geen bezig-merk');
     assert.equal(sql(a, 'postgres16', INHOUD), voor, 'de oude database is door het overzetten niet veranderd');
     const nogEens = migreer(a);
     assert.equal(nogEens.status, 78, nogEens.stdout + nogEens.stderr);
@@ -435,8 +437,6 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.notEqual(metSlot.status, 0, 'met een achtergebleven slot hoort de oude 16 niet vanzelf te starten');
     assert.match(log16(b), /RTG_PG16_SLOT_IS_VERLATEN=ja/);
     compose(b, [...PROFIEL, 'rm', '--stop', '--force', 'postgres16']);
-    // In een nieuwe opstelling bestaat het nieuwe volume hier nog niet.
-    docker(['volume', 'create', '--label', 'com.docker.compose.project=' + b, '--label', 'com.docker.compose.volume=rtg-pgdata', volume(b, 'rtg-pgdata')]);
     start16(b, { env: { RTG_PG16_SLOT_IS_VERLATEN: 'ja' } });
     // Na een harde stop mag een reeks VOORUIT zijn gesprongen (PostgreSQL legt reekswaarden
     // per 32 vooruit vast); terug mag nooit, en aan de rijen mag niets veranderd zijn.
@@ -447,16 +447,39 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     for (const [r, stand] of Object.entries(reeksen(voorKlap))) assert.ok(reeksen(voorB)[r] >= stand, r + ' mag na herstel niet zijn teruggelopen');
     klaar('7. een achtergebleven slot: de oude 16 start pas na een uitdrukkelijk woord, en heeft dan alles nog');
 
-    // 8. De toestand na een poging die stierf tussen terugzetten en markeren:
-    //    een 19-cluster met iets erin, en geen markering.
-    docker(['run', '--rm', '--detach', '--name', naam + '-half', '--network', 'none',
+    // 8a. In het nieuwe volume staat een echte 19-database die niet van een poging is: die blijft.
+    docker(['run', '--rm', '--detach', '--name', naam + '-eigen', '--network', 'none',
       '-e', 'POSTGRES_USER=rtg', '-e', 'POSTGRES_PASSWORD_FILE=/geheim', '-e', 'POSTGRES_DB=rtg', '-v', geheim + ':/geheim:ro',
       '-v', volume(b, 'rtg-pgdata') + ':/var/lib/postgresql', PG19, 'postgres', '-c', 'listen_addresses=']);
     // De tijdelijke server van het aanmaken telt niet: pas de echte is proces 1.
-    wachtTot('de halve toestand', () =>
-      docker(['exec', naam + '-half', 'sh', '-c', 'test "$(head -n 1 /var/lib/postgresql/19/docker/postmaster.pid)" = 1'], { magFalen: true }).status === 0
-      && docker(['exec', naam + '-half', 'psql', '-X', '-U', 'rtg', '-d', 'rtg', '-c', 'create table if not exists rest_van_poging (x int)'], { magFalen: true }).status === 0);
-    docker(['stop', naam + '-half']);
+    wachtTot('de eigen 19-database', () =>
+      docker(['exec', naam + '-eigen', 'sh', '-c', 'test "$(head -n 1 /var/lib/postgresql/19/docker/postmaster.pid)" = 1'], { magFalen: true }).status === 0
+      && docker(['exec', naam + '-eigen', 'psql', '-X', '-U', 'rtg', '-d', 'rtg', '-c', 'create table if not exists van_een_mens (x int)'], { magFalen: true }).status === 0);
+    docker(['stop', naam + '-eigen']);
+    const afdruk = () => inVolume(b, 'rtg-pgdata', 'cd /v && find . -type f -exec md5sum {} + | sort | md5sum');
+    const eigen = afdruk();
+    const eigenBlijft = migreer(b);
+    assert.equal(eigenBlijft.status, 78, eigenBlijft.stdout + eigenBlijft.stderr);
+    assert.match(eigenBlijft.stderr, /niet van een afgebroken migratie is/);
+    assert.equal(afdruk(), eigen, 'de database die er stond is bestand voor bestand gelijk gebleven');
+    inVolume(b, 'rtg-pgdata', 'rm -rf /v/19', true);
+
+    // 8b. Twee tegelijk. De eerste blijft na het terugzetten hangen; de tweede wordt geweigerd.
+    const eerste = naam + '-eerste';
+    compose(b, [...PROFIEL, 'run', '--detach', '--name', eerste, 'pg-migratie'], { metOverlay: true, env: { PROEF_NA_RESTORE: 'touch /tmp/hangt; sleep 600' } });
+    wachtTot('de eerste poging hangt', () => docker(['exec', eerste, 'test', '-e', '/tmp/hangt'], { magFalen: true }).status === 0);
+    const tweede = migreer(b);
+    assert.equal(tweede.status, 75, tweede.stdout + tweede.stderr);
+    assert.match(tweede.stderr, /er loopt al een overzetting/);
+    assert.equal(docker(['exec', eerste, 'psql', '-X', '-U', 'rtg', '-d', 'rtg', '-Atc', 'select count(*) from klanten']).stdout.trim(), '400', 'de lopende poging is niet geraakt');
+
+    // 8c. De eerste eindigt met SIGKILL, en van haar cluster rest alleen PG_VERSION: de stand
+    //     die een poging achterlaat die vroeg in het aanmaken stierf. De entrypoint slaat het
+    //     aanmaken dan over; een herhaling begint daarom met een lege versiemap.
+    docker(['kill', eerste]);
+    docker(['rm', '--force', eerste]);
+    inVolume(b, 'rtg-pgdata', 'find /v/19/docker -mindepth 1 -maxdepth 1 ! -name PG_VERSION -exec rm -rf {} +', true);
+    assert.equal(inVolume(b, 'rtg-pgdata', 'ls -A /v/19/docker'), 'PG_VERSION');
     assert.equal(gemarkeerd(b), false);
     assert.notEqual(start19(b, { magFalen: true }).status, 0, 'een afgebroken poging mag de database niet laten starten');
     assert.match(compose(b, ['logs', '--no-color', 'pg-overgang']).stdout, /eerdere migratie is afgebroken/);
@@ -465,8 +488,9 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.equal(herhaald.status, 0, herhaald.stdout + herhaald.stderr);
     stop16(b);
     start19(b);
-    assert.equal(sql(b, 'postgres', INHOUD), voorB, 'en van de afgebroken poging is niets over');
-    klaar('8. een afgebroken poging blokkeert de start en is veilig te herhalen');
+    assert.equal(sql(b, 'postgres', INHOUD), voorB);
+    assert.equal(overNetwerk(b, WACHTWOORD, 'select count(*) from klanten').stdout.trim(), '400', 'na een herhaling komt de app er over het netwerk in');
+    klaar('8. een database die niet van een poging is blijft staan, twee pogingen tegelijk kan niet, en na een SIGKILL is herhalen veilig');
 
     /* ---------- C: een verse installatie ---------- */
     const c = projecten.vers;
@@ -478,7 +502,7 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
 
     console.log('\nPG-MIGRATIEPROEF GESLAAGD: 16 -> 19 door de echte Compose heen');
   } finally {
-    docker(['rm', '--force', naam + '-half'], { magFalen: true });
+    docker(['rm', '--force', naam + '-eigen', naam + '-eerste'], { magFalen: true });
     for (const p of Object.values(projecten)) {
       compose(p, [...PROFIEL, 'down', '--volumes', '--remove-orphans', '--timeout', '5'], { magFalen: true });
       // Een volume dat de proef zelf vooraf aanmaakte, ruimt `down` niet altijd op.

@@ -14,11 +14,15 @@
 # beide kanten gelijk zijn, schrijft het de markering die de overgangswacht
 # (pg-overgang.sh) leest. Zonder markering start PostgreSQL 19 niet.
 #
+# WAT HET NOOIT WIST. Een PostgreSQL 19-database die niet van een eigen,
+# afgebroken poging is. Zo'n poging laat het bezig-merk achter; alleen als dat
+# er staat, begint een herhaling met het leegmaken van de versiemap.
+#
 # WAT HET NIET DOET. Het stopt de app niet en start hem niet: dat doet de mens
 # die migreert. Het weigert wel als er nog iemand met de oude database verbonden is.
 #
 # UITGANGEN. Alleen 0 betekent: overgezet en gemarkeerd. 78 = geweigerd voor er
-# iets is geschreven; 65 = 16 en 19
+# iets is geschreven; 75 = er loopt al een overzetting; 65 = 16 en 19
 # verschillen; 70 = PostgreSQL 19 kwam niet op. Elke andere code is een fout
 # onderweg.
 set -Eeuo pipefail
@@ -34,7 +38,9 @@ umask 077
 : "${RTG_PG_WACHT_SECONDEN:=120}"
 
 merk="$RTG_PG_NIEUW_DIR/.rtg-pg16-naar-19"
-export PGDATA="$RTG_PG_NIEUW_DIR/$RTG_PG_DOEL_MAJOR/docker"
+bezig="$merk.bezig"
+versiemap="$RTG_PG_NIEUW_DIR/$RTG_PG_DOEL_MAJOR"
+export PGDATA="$versiemap/docker"
 werk="$(mktemp -d)"
 server_pid=""
 begonnen=0
@@ -62,12 +68,24 @@ opruimen() {
   elif [ -e "$merk" ]; then
     echo "[pg-migratie] ONDERBROKEN NA DE MARKERING (code $code). De gegevens zijn overgezet; PostgreSQL 19 is nu de bron. Start PostgreSQL 16 niet opnieuw." >&2
   else
-    echo "[pg-migratie] NIET AFGEROND (code $code). Het oude volume is niet aangeraakt; PostgreSQL 19 start niet zonder markering. Opnieuw draaien is veilig." >&2
+    echo "[pg-migratie] NIET AFGEROND (code $code). Het oude volume is niet aangeraakt; PostgreSQL 19 start niet zonder markering. Opnieuw draaien is veilig en begint met een leeg doel." >&2
   fi
 }
 trap opruimen EXIT
 
+# ---- 0. Een tegelijk --------------------------------------------------------
+# Het slot ligt op de map van het nieuwe volume zelf; er komt geen bestand bij.
+# Het geldt tussen alle containers op deze host, en de kernel laat het los zodra
+# het laatste proces van deze poging weg is, ook na een SIGKILL. Pas met het slot
+# in de hand telt de blik op de markering: een andere poging kan haar anders net
+# daarna nog zetten.
+exec 9<"$RTG_PG_NIEUW_DIR"
+flock -n 9 || weiger "er loopt al een overzetting naar dit volume, in een andere container. Wacht tot die klaar is, of stop die container en begin opnieuw." 75
 [ ! -e "$merk" ] || weiger "deze installatie is al gemigreerd ($(head -n 1 "$merk")). PostgreSQL 19 is nu de bron; opnieuw overzetten zou nieuwere gegevens overschrijven."
+if [ -e "$versiemap" ] && [ ! -e "$bezig" ]; then
+  weiger "in het nieuwe volume staat al een PostgreSQL $RTG_PG_DOEL_MAJOR-database die niet van een afgebroken migratie is. Die wordt niet gewist. Kies eerst zelf welke van de twee databases de bron is (PRODUCTION.md, 'Van PostgreSQL 16 naar 19')."
+fi
+
 [ -r "$PGPASSWORD_FILE" ] || weiger "databasegeheim ontbreekt ($PGPASSWORD_FILE)"
 PGPASSWORD="$(tr -d '\r\n' < "$PGPASSWORD_FILE")"
 export PGUSER PGDATABASE PGPASSWORD
@@ -116,8 +134,17 @@ systeem="$(oud --command="select string_agg(distinct name, ', ') from pg_file_se
 
 zeg "bron: PostgreSQL $bron_num op $RTG_PG_OUD_HOST, niemand anders verbonden"
 
-# ---- 2. Het doel: PostgreSQL 19 op het nieuwe volume, alleen de eigen socket --
+# ---- 2. Het doel: een schone PostgreSQL 19, alleen de eigen socket ----------
+# Het bezig-merk staat op schijf voor de cluster er is. Wordt deze poging dan
+# afgebroken, op welk moment ook, dan weet de volgende dat de versiemap van haar
+# is, en begint zij met een lege. Een half aangemaakte cluster hergebruiken kan
+# niet: de entrypoint kijkt alleen of PG_VERSION bestaat en slaat dan alles over,
+# ook de netwerkregel waar de app door naar binnen komt.
 begonnen=1
+: > "$bezig"
+sync
+rm -rf "$versiemap"
+
 # De entrypoint van het image maakt de gegevensmap aan precies zoals de
 # gewone databaseservice dat zou doen (zelfde gebruiker, wachtwoord en
 # databasenaam), en voert daarna de server zelf uit: zijn proces-id blijft
@@ -138,13 +165,8 @@ start_server() {
   weiger "PostgreSQL $RTG_PG_DOEL_MAJOR kwam niet op in het nieuwe volume" 70
 }
 start_server ''
-doel_num="$(nieuw --dbname=postgres --command='SHOW server_version_num')"
+doel_num="$(nieuw --command='SHOW server_version_num')"
 zeg "doel: PostgreSQL $doel_num op het nieuwe volume, alleen bereikbaar vanuit deze container"
-
-# Het doel is nog nooit in gebruik geweest (er is geen markering), dus wat er
-# van een afgebroken poging in staat mag weg.
-dropdb --if-exists --force "$PGDATABASE"
-createdb "$PGDATABASE"
 
 # ---- 3. Overzetten in een stroom ------------------------------------------
 zeg "overzetten ..."
@@ -216,6 +238,7 @@ stop_server || true
 chmod 0644 "$merk.tmp"
 mv "$merk.tmp" "$merk"
 sync
+rm -f "$bezig"
 
 zeg "AFGEROND. PostgreSQL $RTG_PG_DOEL_MAJOR heeft de gegevens; het oude volume staat er onaangeroerd naast."
 [ -z "$systeem" ] || zeg "LET OP: op de oude server stonden instellingen van ALTER SYSTEM ($systeem). Die zijn niet meegegaan; zet ze op PostgreSQL $RTG_PG_DOEL_MAJOR opnieuw als je ze nog wilt."

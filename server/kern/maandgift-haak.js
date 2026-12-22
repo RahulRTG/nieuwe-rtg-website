@@ -19,14 +19,14 @@ function maandenVan(c, termijn) {
   return a.voorwaarden && a.voorwaarden.jaarVervolg === 'maand' ? 1 : 12;
 }
 
-function maakMaandgiftHaak({ db, accounts, gift, log }) {
+function maakMaandgiftHaak({ contractVan, accounts, gift, log }) {
   return function naPas(ctx) {
     try {
       const g = typeof gift === 'function' ? gift() : gift;
       if (!g || !g.maand || !ctx) return;
       const u = accounts && accounts.getUserById ? accounts.getUserById(ctx.accountId) : null;
       if (!u || !u.codename) return;
-      const c = ((db.data && db.data.contracten) || []).find(x => x.id === ctx.contractId) || null;
+      const c = typeof contractVan === 'function' ? contractVan(ctx.contractId) : null;
       g.maand.naPasbetaling(u.codename, { contractId: ctx.contractId, termijn: ctx.termijn,
         maanden: maandenVan(c, ctx.termijn) })
         .catch(e => log && log.warn && log.warn('maandgift', String((e && e.message) || e)));

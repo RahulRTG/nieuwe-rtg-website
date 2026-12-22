@@ -29,6 +29,8 @@ function bouw({ payAntwoord } = {}) {
     return typeof payAntwoord === 'function' ? payAntwoord(b) : { ok: true, centen: b.centen, kosten: 35 }; } };
   ctx.S().steden.push({ id: 'S1', naam: 'Haarlem', status: 'actief' });
   ctx.S().steden.push({ id: 'S2', naam: 'Dicht', status: 'voorbereiding' });
+  ctx.lopendePas = id => db.data.contracten.some(c => c.accountId === id && c.automatischAbonnement &&
+    ['ACTIEF', 'OPZEGGEND'].includes(c.status));
   const gift = require('../server/kern/rtfos/gift')(ctx);
   ctx.bronUitGift = (x) => { const b = Object.assign({ id: 'B' + (ctx.S().bronnen.length + 1) }, x);
     ctx.S().bronnen.push(b); return b; };
@@ -122,7 +124,7 @@ test('een machtiging int niets, zegt dat, en weigert een maximum onder het maand
   assert.equal(r.geindNu, false);
   assert.equal(r.maandgift.machtiging.ibanEinde, '1234');
   assert.ok(!JSON.stringify(r).includes('0417164300'), 'het volledige rekeningnummer wordt niet bewaard');
-  assert.match(gift.maand.aankondiging('Los').tekst, /zou/);
+  assert.match(gift.maand.vooraf('Los').tekst, /zou/);
   const p = await gift.maand.naPasbetaling('Los', { contractId: 'X', termijn: 1 });
   assert.equal(p.geen, true);
   assert.equal(geboekt.length, 0, 'een machtiging boekt niets');
@@ -161,10 +163,10 @@ test('de haak wacht niet en gooit niet: de pasbetaling loopt hier nooit op stuk'
   const log = { warn: (...a) => fouten.push(a.join(' ')) };
   const kapot = { maand: { naPasbetaling: async () => { throw new Error('stuk'); } } };
   const accounts = { getUserById: () => ({ codename: 'Lid' }) };
-  const haak = maakMaandgiftHaak({ db: { data: { contracten: [] } }, accounts, gift: () => kapot, log });
+  const haak = maakMaandgiftHaak({ contractVan: () => null, accounts, gift: () => kapot, log });
   assert.equal(haak({ accountId: 7, contractId: 'C7', termijn: 2 }), undefined);
   await new Promise(r => setImmediate(r));
   assert.ok(fouten.some(f => /stuk/.test(f)));
-  const zonder = maakMaandgiftHaak({ db: { data: {} }, accounts, gift: () => null, log });
+  const zonder = maakMaandgiftHaak({ accounts, gift: () => null, log });
   assert.doesNotThrow(() => zonder({ accountId: 7 }));
 });

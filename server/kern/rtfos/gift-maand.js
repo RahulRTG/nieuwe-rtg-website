@@ -62,8 +62,7 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
 
   /* Lid is wie een lopende, getekende pas heeft -- niet wat de sessie of het
      verzoek zegt. `accountId` komt van de route, uit de sessie. */
-  const heeftPas = id => Number.isSafeInteger(id) && ((ctx.db && ctx.db.data && ctx.db.data.contracten) || [])
-    .some(c => c.accountId === id && c.automatischAbonnement && ['ACTIEF', 'OPZEGGEND'].includes(c.status));
+  const heeftPas = id => typeof ctx.lopendePas === 'function' && ctx.lopendePas(id) === true;
 
   function zet(codenaam, b, { accountId } = {}) {
     b = b || {};
@@ -100,7 +99,7 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
     save();
 
     const zegt = weg === 'pas'
-      ? ['Elke keer dat je pas is betaald, gaat er ' + tekst(centen) + ' per maand uit je RTG Pay-saldo naar de RTFoundation in ' + stad.naam + '.',
+      ? ['Bij elke pastermijn gaat er ' + tekst(centen) + ' per maand uit je RTG Pay-saldo naar de RTFoundation in ' + stad.naam + '.',
         'Betaal je je pas per jaar, dan gaat de gift van twaalf maanden in een keer.',
         'Staat er niet genoeg op je saldo, dan slaan we die maand over en zeggen we dat. We halen niets later in.']
       : ['Getekend onder kenmerk ' + machtiging.kenmerk + '. Daarmee herken je een afschrijving op je rekening.',
@@ -161,7 +160,7 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
   }
 
   /* De aankondiging bij een machtiging: KLAARGEZET, niet verstuurd. */
-  function aankondiging(codenaam) {
+  function vooraf(codenaam) {
     const a = lopend(schoon(codenaam, 40));
     if (!a || a.weg !== 'machtiging') return { ok: true, machtiging: null };
     return Object.assign({ ok: true, kenmerk: a.machtiging.kenmerk, dagenVooraf: regels.AANKONDIGING_DAGEN,
@@ -169,5 +168,5 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
         a.machtiging.kenmerk + ', van de rekening die eindigt op ' + a.machtiging.ibanEinde + '.' }, NIET);
   }
 
-  return { mijn, zet, stop, naPasbetaling, aankondiging, MIN_CENTEN };
+  return { mijn, zet, stop, naPasbetaling, vooraf, MIN_CENTEN };
 };

@@ -1125,7 +1125,8 @@ const munten = maakMunten({ db, save, muntbetaal });
 
 /* Munt en kaart delen dezelfde getoetste factuurafwikkeling. */
 const { maakSettlement } = require('./kern/settlement');
-const maandgiftNaPas = require('./kern/maandgift-haak').maakMaandgiftHaak({ db, accounts, log,
+const maandgiftNaPas = require('./kern/maandgift-haak').maakMaandgiftHaak({ accounts, log,
+  contractVan: (id) => kern.aanmeldingen.contracten.vind(id),
   gift: () => (kern.rtfos && kern.rtfos.gift) || null });
 /* payOplaadAfronden als LATE binding: de betaalkern wordt pas verderop gebouwd
    (kernlaag), maar deze functie draait pas als er een webhook binnenkomt -- dan

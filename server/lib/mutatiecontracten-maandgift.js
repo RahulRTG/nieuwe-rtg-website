@@ -19,11 +19,11 @@ const AFGETEKEND = {
   door: 'gelezen handler plus test/rtfos-gift-ruil-routes.test.js (17b) tegen een echte server',
   op: OP
 };
-const contract = (mutatieId, klasse, stand, gemeten, nagekeken) => ({
+const contract = (mutatieId, klasse, stand, gemeten, nagekeken, waarom) => Object.assign({
   mutatieId, herkomst: 'mens', semantiek: { klasse }, toegang: LID, stand,
   bewijs: { gemeten: 'test/rtfos-gift-ruil-routes.test.js 17b: ' + gemeten, op: OP },
   nagekeken, afgetekend: AFGETEKEND
-});
+}, waarom ? { waarom } : {});
 
 const CONTRACTEN = {
   'POST /api/rtfos/gift/maand/mijn': contract('rtfos.gift.maand.mijn', 'idempotent', 'NOT_APPLICABLE',
@@ -39,7 +39,10 @@ const CONTRACTEN = {
     'machtigingskenmerk; daarna toonde /mijn precies een lopende maandgift',
     'zet() stopt de lopende afspraak van dezelfde codenaam voordat de nieuwe wordt weggeschreven, ' +
     'en roept de betaallaag niet aan. Of het samen met de pas gaat, volgt uit het account in de ' +
-    'sessie en een lopend getekend contract, niet uit het lijf.'),
+    'sessie en een lopend getekend contract, niet uit het lijf.',
+    'Een tweede `zet` is hoe iemand zijn bedrag of stad wijzigt: het is een nieuwe afspraak en hoort ' +
+    'dat te zijn. Er beweegt hier geen geld, en omdat de nieuwe de oude vervangt lopen er nooit twee; ' +
+    'een dubbeltik laat dus een afspraak achter en geen dubbele gift.'),
 
   /* Een toestandscontrole en geen idempotentie: de tweede wordt GEWEIGERD. */
   'POST /api/rtfos/gift/maand/stop': contract('rtfos.gift.maand.stop', 'hooguitEens', 'PROTECTED',

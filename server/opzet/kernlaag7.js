@@ -160,7 +160,11 @@ Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto
      boekt langs pay.partnerIn -- de stichting heeft een wallet zoals een
      leverancier -- en bouwt zelf geen betaalweg. Ontbreekt pay, dan weigert die
      module met een reden in plaats van stil te doen alsof er is betaald. */
-  pay: kern.pay }));
+  pay: kern.pay,
+  /* Wie geeft samen met zijn pas (kern/rtfos/gift-maand.js)? Wie een lopende,
+     getekende pas heeft. Dat vraagt de giftlaag hier en leest hij niet zelf. */
+  lopendePas: (accountId) => kern.aanmeldingen.contracten.rij().some(c => c.accountId === accountId &&
+    c.automatischAbonnement && ['ACTIEF', 'OPZEGGEND'].includes(c.status)) }));
 
 kern.foundationregistratie = require('../kern/foundationregistratie-register')({ db, save, crypto, schoon });
 

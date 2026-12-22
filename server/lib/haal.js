@@ -41,6 +41,9 @@ const UITPAKKEN = { br: zlib.createBrotliDecompress, gzip: zlib.createGunzip, de
 const ALGEMENE_KOPPEN = ['accept', 'accept-encoding', 'accept-language', 'user-agent'];
 
 const naamVan = u => u.hostname.replace(/^\[|\]$/g, '');
+/* Mag een eigen lijn in platte tekst? Naar deze machine zelf; met `eigenNet` ook naar
+   wat naast ons staat. De startkeuring (config/tls.js) leest dezelfde regel. */
+const magPlat = (host, eigenNet) => isLoopback(host) || (!!eigenNet && adresSoort(host) !== 'openbaar');
 const fout = (code, tekst, cause) => Object.assign(new Error(tekst, cause && { cause }), { code });
 
 function bel(profiel, u, method, koppen, lijf, signal) {
@@ -82,7 +85,7 @@ async function haal(profiel, adres, opties = {}) {
   let u = new URL(adres);
   const redirect = profiel === 'intern' ? 'manual' : opties.redirect || 'follow';
   if (u.protocol === 'http:') {
-    if (profiel === 'intern' && opties.plat !== true && !isLoopback(u.hostname))
+    if (profiel === 'intern' && opties.plat !== true && !magPlat(u.hostname))
       throw fout('RTG_TLS_ONVERSLEUTELD', u.host + ' staat als http ingesteld; een eigen lijn over een netwerk gaat alleen over https.');
     return fetch(adres, { ...opties, redirect });
   }
@@ -117,6 +120,7 @@ async function haal(profiel, adres, opties = {}) {
 
 module.exports = {
   intern: (adres, opties) => haal('intern', adres, opties),
-  eigenNet: (adres, opties) => haal('intern', adres, { ...opties, plat: adresSoort(new URL(adres).hostname) !== 'openbaar' }),
-  extern: (adres, opties) => haal('extern', adres, opties)
+  eigenNet: (adres, opties) => haal('intern', adres, { ...opties, plat: magPlat(new URL(adres).hostname, true) }),
+  extern: (adres, opties) => haal('extern', adres, opties),
+  magPlat
 };

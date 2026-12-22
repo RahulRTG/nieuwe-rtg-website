@@ -285,3 +285,25 @@ test('22. een TLS-beleid dat niet bestaat of zichzelf tegenspreekt is overal een
   assert.ok(los.waarschuwingen.some(w => /RTG_TLS_MIN=1\.2.*TLS 1\.2 is nooit hybride/.test(w)), 'elke versoepeling meldt zich');
   assert.ok(los.waarschuwingen.some(w => /RTG_TLS_INTERN_VOORKEUR=anker\.voorbeeld\.test/.test(w)));
 });
+
+test('23. productie start niet met een uitgezette certificaatcontrole of een eigen lijn in platte tekst over een net', async () => {
+  const over = extra => { const r = config.valideer({ ...VEILIG, ...extra }); return [...r.hardeFouten, ...r.fouten]; };
+  assert.deepEqual(over({}), []);
+  for (const [extra, reden] of [
+    [{ NODE_TLS_REJECT_UNAUTHORIZED: '0' }, /NODE_TLS_REJECT_UNAUTHORIZED=0 zet de certificaatcontrole uit/],
+    [{ RTG_DOOS_CLOUD: 'https://portaal.voorbeeld.nl,http://10.0.0.4:3000' }, /RTG_DOOS_CLOUD gaat onversleuteld naar 10\.0\.0\.4:3000/],
+    [{ RTG_DOOS_CLOUD: 'portaal' }, /RTG_DOOS_CLOUD bevat geen adres: portaal/],
+    [{ RTG_DOOS_BUREN: 'http://buur.voorbeeld.nl' }, /RTG_DOOS_BUREN gaat onversleuteld naar buur\.voorbeeld\.nl/],
+    [{ RTG_MOTOR_GELD_URL: 'http://motor.voorbeeld.nl:3100' }, /RTG_MOTOR_GELD_URL gaat onversleuteld naar motor\.voorbeeld\.nl:3100/]]) {
+    const fouten = over(extra);
+    assert.equal(fouten.length, 1, JSON.stringify(extra) + ': ' + fouten.join('\n'));
+    assert.match(fouten[0], reden);
+  }
+  // wat in de documenten staat, blijft gewoon mogen: de motor in compose, een buurdoos op het eigen netwerk
+  assert.deepEqual(over({ RTG_MOTOR_GELD_URL: 'http://motor:3100', RTG_MOTOR_SHADOW: 'http://127.0.0.1:3100', RTG_DOOS_CLOUD: 'https://portaal.voorbeeld.nl',
+    RTG_DOOS_BUREN: 'http://192.168.1.50:3000,http://doos-2.local:3000' }), []);
+
+  const echt = await startProductie({ NODE_TLS_REJECT_UNAUTHORIZED: '0' }, false);
+  assert.equal(echt.code, 1, echt.uit.slice(-800));
+  assert.match(echt.uit, /1 configuratiefout\(en\) in productie; start afgebroken/);
+});

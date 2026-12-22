@@ -68,6 +68,7 @@ pub struct Kluis {
     ring_beproefd: bool, // dit proces heeft de ring zelf weten te schrijven
     pub schrijf_fout: Option<String>, // waarom de laatste poging niet op schijf kwam
     pub afwijking: String, // wat er bij het openen niet klopte; leeg = niets
+    pub noodgreep: bool,   // er klopte iets niet, maar een operator gaf de kluis vrij
 }
 
 fn naar_hex(b: &[u8]) -> String {
@@ -301,6 +302,7 @@ impl Kluis {
             ring_beproefd: false,
             schrijf_fout: None,
             afwijking: String::new(),
+            noodgreep: false,
         };
         let mut manifest_blob: Option<Vec<u8>> = None;
         if heeft_data {
@@ -351,6 +353,7 @@ impl Kluis {
         if k.geknoeid && std::env::var("RTG_KLUIS_NEGEER_GEKNOEID").as_deref() == Ok("1") {
             eprintln!("[kluis] LET OP: {}. RTG_KLUIS_NEGEER_GEKNOEID=1 staat aan, dus schrijven blijft toegestaan.", k.afwijking);
             k.geknoeid = false;
+            k.noodgreep = true;
         }
         Ok(k)
     }
@@ -379,7 +382,7 @@ impl Kluis {
        weggehaalde datafile later op een eerste start. */
     fn schrijfslot(&mut self) -> Result<(), String> {
         if self.geknoeid {
-            return Err(format!("Kluis staat op GEKNOEID ({}): schrijven geweigerd om het bewijs te bewaren. Onderzoek de datafile; zet RTG_KLUIS_NEGEER_GEKNOEID=1 om bewust door te gaan.", self.afwijking));
+            return Err(format!("Kluis staat op GEKNOEID ({}): schrijven en wissen geweigerd om het bewijs te bewaren. Het log van de motor zegt wat er te doen is.", self.afwijking));
         }
         let fout = match &self.schrijf_fout {
             None if !self.ring_beproefd => self.schrijf_ring().err(),
@@ -545,6 +548,16 @@ impl Kluis {
         String::from_utf8(pt).ok()
     }
 
+    /* Waarom `onthul` niets gaf, als dat iets anders is dan "er is niets onder deze naam".
+       Een dossier dat niet opengaat, of dat weggehaald kan zijn, mag voor wie leest niet
+       lijken op een lid zonder dossier. */
+    pub fn waarom_niet(&self, key: &str) -> Option<String> {
+        if self.store.contains_key(key) {
+            return Some("Het record staat er, maar gaat niet open met deze sleutelring.".into());
+        }
+        self.geknoeid.then(|| format!("Niet gevonden, maar de kluis staat op GEKNOEID ({}): het record kan weggehaald zijn.", self.afwijking))
+    }
+
     /* Roteer de sleutel: genereer een verse sleutel, zet hem als nieuwe actieve
        sleutel, en hersleutel ALLE records ernaartoe. Crash-veilig: de nieuwe
        keyring gaat EERST naar schijf (fsync) voordat we ook maar één record
@@ -597,16 +610,16 @@ impl Kluis {
         Ok(hersleuteld)
     }
 
-    /// Wis een record. Weigert (false) zolang de kluis op geknoeid staat.
-    pub fn wis(&mut self, key: &str) -> bool {
-        if self.geknoeid {
-            return false;
-        }
+    /* Wis een record en zeg of er een stond. Kan de kluis niet schrijven, dan is dat een
+       fout en geen "er was niets": wie een dossier laat wissen, moet weten dat het er nog
+       staat. Elke naam mag, ook een die `bewaar` weigert: zo'n record moet weg kunnen. */
+    pub fn wis(&mut self, key: &str) -> Result<bool, String> {
+        self.schrijfslot()?;
         let weg = self.store.remove(key).is_some();
         if weg {
             self.vuil = true;
         }
-        weg
+        Ok(weg)
     }
 
     pub fn aantal(&self) -> usize {
@@ -975,7 +988,7 @@ mod tests {
 
         // en elke schrijfweg is dicht
         assert!(k2.bewaar("NIEUW", "x").is_err(), "bewaar moet geweigerd worden");
-        assert!(!k2.wis("NEVEL"), "wissen moet geweigerd worden");
+        assert!(k2.wis("NEVEL").is_err(), "wissen moet geweigerd worden");
         assert!(k2.roteer_sleutel().is_err(), "roteren moet geweigerd worden");
         assert!(k2.onthul("NEVEL").is_some(), "het record staat er nog");
 

@@ -113,16 +113,22 @@ fn open_kluis() -> Result<rtg_motor::kluis::Kluis, String> {
     let k = rtg_motor::kluis::Kluis::open(&sleutel, &data).inspect_err(|e| {
         eprintln!("[motor] KLUIS DICHT: {}.", e);
         eprintln!("[motor] De geldroutes draaien door; /api/kluis/* antwoordt 503. Er is niets overschreven.");
+        if fs::symlink_metadata(&data).is_err() {
+            eprintln!("[motor] Er is geen {} te vinden. Kijk eerst of pad, volume en rechten kloppen.", data.display());
+            eprintln!("[motor] Is er nog nooit iets in de kluis bewaard, zet {} dan opzij en start opnieuw.", sleutel.display());
+            return;
+        }
         eprintln!("[motor] Herstel de rechten, of zet {} en {} samen terug uit een back-up, en start opnieuw.",
             sleutel.display(), data.display());
         eprintln!("[motor] Haal zelf geen regel of bestand weg: een record vindt zijn sleutel op de plaats in de ring.");
     })?;
     eprintln!("[motor] kluis actief: XChaCha20-Poly1305, sleutel-vingerafdruk {}", k.vingerafdruk());
     if k.geknoeid {
-        eprintln!("[motor] kluis GEKNOEID: {}. Lezen mag, schrijven is geweigerd.", k.afwijking);
-        eprintln!("[motor] Vergelijk {} en {} met een back-up. Is de stand verklaard, start dan met",
+        eprintln!("[motor] kluis GEKNOEID: {}. Lezen mag, schrijven en wissen is geweigerd.", k.afwijking);
+        eprintln!("[motor] Kijk eerst of {} en {} bij elkaar horen, en zet anders de juiste terug uit een back-up.",
             sleutel.display(), data.display());
-        eprintln!("[motor] RTG_KLUIS_NEGEER_GEKNOEID=1 tot de eerste schrijfactie een vers manifest heeft gezet.");
+        eprintln!("[motor] Is de stand verklaard, maak dan een kopie van beide bestanden en start met RTG_KLUIS_NEGEER_GEKNOEID=1 tot de eerste schrijfactie een vers manifest heeft gezet.");
+        eprintln!("[motor] Een record dat niet opengaat blijft ook dan staan, en houdt de kluis op GEKNOEID tot het gewist is.");
     }
     Ok(k)
 }
@@ -159,8 +165,13 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
             .set("records", Json::Num(k.aantal() as f64))
             .set("crypto", Json::Str("XChaCha20-Poly1305 (24-byte nonce), codenaam-gebonden (AAD), lengte-verhuld, versleuteld op schijf".into()))
             .set("sleutelversies", Json::Num(k.sleutelversies() as f64))
-            .set("integriteit", Json::Str(if k.geknoeid { format!("GEKNOEID: {}", k.afwijking) } else { "ok: manifest sluit (anti-wis + anti-terugrol)".to_string() }))
+            .set("integriteit", Json::Str(match (k.geknoeid, k.noodgreep) {
+                (true, _) => format!("GEKNOEID: {}", k.afwijking),
+                (_, true) => format!("vrijgegeven met RTG_KLUIS_NEGEER_GEKNOEID=1; bij het openen: {}", k.afwijking),
+                _ => "ok: manifest sluit (anti-wis + anti-terugrol)".into(),
+            }))
             .set("geknoeid", Json::Bool(k.geknoeid))
+            .set("noodgreep", Json::Bool(k.noodgreep))
             .set("laatsteSchrijfFout", k.schrijf_fout.clone().map(Json::Str).unwrap_or(Json::Null))
             .set("sleutelVingerafdruk", Json::Str(k.vingerafdruk().to_string()));
         return Response { status: 200, body: b.dump() };
@@ -176,7 +187,8 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
     match req.path.as_str() {
         // bewaar de echte gegevens (versleuteld). `data` mag JSON-tekst zijn.
         "/api/kluis/bewaar" => {
-            let data = body.str_at("data").unwrap_or("");
+            // geen lege tekst ervan maken: dan is het vorige dossier weg
+            let Some(data) = body.str_at("data") else { return fout(400, "Geef 'data' als tekst.") };
             let mut k = kluis.lock().unwrap();
             match k.bewaar(key, data) {
                 Ok(()) => {
@@ -196,14 +208,22 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
                     b.set("ok", Json::Bool(true)).set("data", Json::Str(d));
                     Response { status: 200, body: b.dump() }
                 }
-                None => fout(404, "Niets gevonden of niet te ontsleutelen."),
+                None => match k.waarom_niet(key) {
+                    Some(reden) => fout(503, &reden),
+                    None => fout(404, "Niets gevonden."),
+                },
             }
         }
         "/api/kluis/wis" => {
             let mut k = kluis.lock().unwrap();
-            let mut b = Json::obj();
-            b.set("ok", Json::Bool(true)).set("gewist", Json::Bool(k.wis(key)));
-            Response { status: 200, body: b.dump() }
+            match k.wis(key) {
+                Ok(weg) => {
+                    let mut b = Json::obj();
+                    b.set("ok", Json::Bool(true)).set("gewist", Json::Bool(weg));
+                    Response { status: 200, body: b.dump() }
+                }
+                Err(e) => fout(400, &e),
+            }
         }
         // roteer de kluissleutel: verse sleutel, alle records hersleuteld.
         // Crash-veilig via de keyring (nieuwe sleutel eerst duurzaam op schijf).

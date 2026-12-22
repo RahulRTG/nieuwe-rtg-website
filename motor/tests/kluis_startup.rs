@@ -36,6 +36,13 @@ impl Proef {
         p
     }
     fn pad(&self, naam: &str) -> PathBuf { self.map.join(naam) }
+    /// Haal een regel uit de datafile of zet er iets anders neer, zoals iemand met schijftoegang.
+    fn knoei(&self, key: &str, blob: Option<&str>) {
+        let Json::Obj(mut m) = json::parse(&fs::read_to_string(self.pad("kluis.json")).unwrap()).unwrap() else { panic!("geen kluisbestand") };
+        m.retain(|k, _| k != key);
+        m.extend(blob.map(|b| (key.to_string(), Json::Str(b.into()))));
+        fs::write(self.pad("kluis.json"), Json::Obj(m).dump()).unwrap();
+    }
     fn motor(&self) -> Command {
         let mut c = Command::new(self.pad("rtg-motor"));
         c.env("RTG_MOTOR_STATE_KEY_FILE", self.pad("money.key"))
@@ -45,6 +52,11 @@ impl Proef {
             .env("RTG_KLUIS_KEY_FILE", self.pad("secret.key"))
             .env("RTG_KLUIS_DATA", self.pad("kluis.json"))
             .env("RTG_MOTOR_TOKEN", TOKEN).env_remove("RTG_KLUIS_NEGEER_GEKNOEID");
+        c
+    }
+    fn motor_met_noodgreep(&self) -> Command {
+        let mut c = self.motor();
+        c.env("RTG_KLUIS_NEGEER_GEKNOEID", "1");
         c
     }
     /* Root leest en schrijft door bestandsrechten heen. Draait de toets als root, dan
@@ -111,6 +123,16 @@ impl Motor {
         Ok((kop.split(' ').nth(1).unwrap().parse().unwrap(), json::parse(inhoud).unwrap()))
     }
     fn vraag(&self, pad: &str, body: &str) -> (u16, Json) { self.verzoek(TOKEN, pad, body).unwrap() }
+    /// Een kluisroute voor één naam. Een weigering komt terug als zijn reden.
+    fn kluis(&self, route: &str, key: &str) -> (u16, String) {
+        let (status, body) = self.vraag(&format!("/api/kluis/{}", route), &format!(r#"{{"key":"{}","data":"dossier van {}"}}"#, key, key));
+        (status, body.str_at("error").map(String::from).unwrap_or_else(|| body.dump()))
+    }
+    /// geknoeid, noodgreep, en wat de status over de integriteit zegt.
+    fn integriteit(&self) -> (bool, bool, String) {
+        let stand = self.vraag("/api/kluis/status", "{}").1;
+        (stand.bool_at("geknoeid"), stand.bool_at("noodgreep"), stand.str_at("integriteit").unwrap().to_string())
+    }
     /// Wacht tot dit in het log staat, terwijl de motor draait.
     fn wacht_op_log(&self, wat: &str) { wacht(wat, || self.log.lock().unwrap().contains(wat)); }
     /// Het hele log van een motor die gestopt is.
@@ -171,35 +193,134 @@ fn kluis_die_niet_open_kan_houdt_het_geld_niet_tegen_en_verliest_niets() {
     assert_eq!(m.vraag("/api/pay/overzicht", r#"{"codenaam":"NEVEL"}"#).1.i64_at("saldo"), Some(2500));
 }
 
-/* Een weggehaald manifest (hier: de hele datafile) mag niet als verse kluis
-   doorgaan. En de weg terug die het log noemt, moet ook echt werken. */
+/* Een weggehaald manifest mag niet als verse kluis doorgaan: niet als de hele datafile weg
+   is, en niet als de records er nog staan. Geen enkele route mag dan doen of er niets aan
+   de hand is. En de weg terug die het log noemt, moet ook echt werken. */
 #[test]
 fn kluis_zonder_manifest_weigert_schrijven_tot_de_operator_hem_vrijgeeft() {
-    let p = Proef::nieuw("manifest");
-    let data = p.pad("kluis.json");
-    let bewaar = r#"{"key":"SPOOK","data":"dossier van spook"}"#;
+    for alles_weg in [true, false] {
+        let p = Proef::nieuw(if alles_weg { "datafile-weg" } else { "manifest-weg" });
+        let m = Motor::start(p.motor());
+        assert_eq!(m.kluis("bewaar", "SPOOK").0, 200);
+        p.wacht_op_generatie(1);
+        m.stop();
+        if alles_weg { fs::remove_file(p.pad("kluis.json")).unwrap() } else { p.knoei("__manifest__", None) }
+        let voor = fs::read(p.pad("kluis.json")).ok();
+
+        let m = Motor::start(p.motor());
+        assert_eq!(m.integriteit(), (true, false, "GEKNOEID: het manifest ontbreekt".into()));
+        for route in ["bewaar", "wis", "roteer"] {
+            let (status, reden) = m.kluis(route, "SPOOK");
+            assert!(status == 400 && reden.starts_with("Kluis staat op GEKNOEID (het manifest ontbreekt)"), "{}: {} {}", route, status, reden);
+        }
+        for (key, staat_er) in [("SPOOK", !alles_weg), ("NEVEL", false)] {
+            let (status, uit) = m.kluis("onthul", key);
+            if staat_er {
+                assert!(status == 200 && uit.contains("dossier van SPOOK"), "lezen mag, en wissen heeft echt niets gewist: {} {}", status, uit);
+            } else {
+                assert!(status == 503 && uit.contains("GEKNOEID"), "{} lijkt een lid zonder dossier: {} {}", key, status, uit);
+            }
+        }
+        let log = m.stop();
+        assert!(log.contains("kluis GEKNOEID") && log.contains("RTG_KLUIS_NEGEER_GEKNOEID=1"), "{}", log);
+        assert!(fs::read(p.pad("kluis.json")).ok() == voor, "er komt geen vers kluisbestand voor in de plaats");
+
+        let m = Motor::start(p.motor_met_noodgreep());
+        let (geknoeid, noodgreep, tekst) = m.integriteit();
+        assert!(!geknoeid && noodgreep && !tekst.starts_with("ok") && tekst.contains("het manifest ontbreekt"), "{}", tekst);
+        assert_eq!(m.kluis("onthul", "NEVEL"), (404, "Niets gevonden.".into()), "vrijgegeven: dan telt wat er staat");
+        assert_eq!(m.kluis("bewaar", "SPOOK").0, 200);
+        p.wacht_op_generatie(2);
+        m.stop();
+        let m = Motor::start(p.motor());
+        assert_eq!(m.integriteit(), (false, false, "ok: manifest sluit (anti-wis + anti-terugrol)".into()), "daarna kan de vlag er weer af");
+        assert!(m.kluis("onthul", "SPOOK").1.contains("dossier van SPOOK"));
+        for gewist in ["true", "false"] {
+            assert_eq!(m.kluis("wis", "SPOOK"), (200, format!(r#"{{"gewist":{},"ok":true}}"#, gewist)));
+        }
+        assert_eq!(m.kluis("onthul", "SPOOK").0, 404);
+    }
+}
+
+/* De ring is een kopie van voor de rotatie, of een record is beschadigd. Het log zegt dan
+   eerst dat het aan de sleutels kan liggen. Wie toch de noodgreep pakt raakt niets kwijt:
+   wat niet opengaat blijft staan, en houdt de kluis op geknoeid tot iemand het wist. */
+#[test]
+fn record_dat_niet_opengaat_blijft_staan_tot_iemand_het_wist() {
+    let p = Proef::nieuw("ring");
+    let ring = p.pad("secret.key");
     let m = Motor::start(p.motor());
-    assert_eq!(m.vraag("/api/kluis/bewaar", bewaar).0, 200);
+    assert_eq!(m.kluis("bewaar", "NEVEL").0, 200);
     p.wacht_op_generatie(1);
-    m.stop();
-    fs::remove_file(&data).unwrap();
-
-    let m = Motor::start(p.motor());
-    assert!(m.vraag("/api/kluis/status", "{}").1.bool_at("geknoeid"));
-    assert_eq!(m.vraag("/api/kluis/bewaar", bewaar).0, 400);
-    let log = m.stop();
-    assert!(log.contains("kluis GEKNOEID") && log.contains("RTG_KLUIS_NEGEER_GEKNOEID=1"), "{}", log);
-    assert!(!data.exists(), "er komt geen vers kluisbestand voor in de plaats");
-
-    let mut vrijgegeven = p.motor();
-    vrijgegeven.env("RTG_KLUIS_NEGEER_GEKNOEID", "1");
-    let m = Motor::start(vrijgegeven);
-    assert_eq!(m.vraag("/api/kluis/bewaar", bewaar).0, 200);
+    let oude_ring = fs::read(&ring).unwrap();
+    assert_eq!(m.kluis("roteer", "").0, 200);
     p.wacht_op_generatie(2);
     m.stop();
+    let echte_ring = fs::read(&ring).unwrap();
+
+    fs::write(&ring, &oude_ring).unwrap();
     let m = Motor::start(p.motor());
-    assert!(!m.vraag("/api/kluis/status", "{}").1.bool_at("geknoeid"), "daarna kan de vlag er weer af");
-    assert_eq!(m.vraag("/api/kluis/onthul", r#"{"key":"SPOOK"}"#).1.str_at("data"), Some("dossier van spook"));
+    let (status, reden) = m.kluis("onthul", "NEVEL");
+    assert!(status == 503 && reden.contains("gaat niet open met deze sleutelring"), "{} {}", status, reden);
+    let log = m.stop();
+    let plek = |wat: &str| log.find(wat).unwrap_or_else(|| panic!("{} staat niet in het log: {}", wat, log));
+    let raad = [plek("GEKNOEID: niet te openen met deze sleutelring: 1 van 1 records"), plek("zet anders de juiste terug"),
+        plek("maak dan een kopie van beide bestanden"), plek("RTG_KLUIS_NEGEER_GEKNOEID=1")];
+    assert!(raad.is_sorted(), "de noodgreep komt pas na de ring en de kopie: {}", log);
+
+    // toch vrijgegeven, en er is ook nog een record dat geen hex meer is
+    p.knoei("SPOOK", Some("dit was ooit een blob"));
+    let m = Motor::start(p.motor_met_noodgreep());
+    assert_eq!(m.kluis("bewaar", "MIST").0, 200);
+    p.wacht_op_generatie(2);
+    wacht("het nieuwe record op schijf", || fs::read_to_string(p.pad("kluis.json")).unwrap().contains("MIST"));
+    m.stop();
+    let m = Motor::start(p.motor());
+    assert_eq!(m.integriteit().2, "GEKNOEID: niet te openen met deze sleutelring: 2 van 3 records");
+    m.stop();
+    fs::write(&ring, &echte_ring).unwrap();
+    let m = Motor::start(p.motor());
+    for key in ["NEVEL", "MIST"] { assert!(m.kluis("onthul", key).1.contains("dossier van"), "{} is weer te lezen", key); }
+    assert_eq!(m.kluis("onthul", "SPOOK").0, 503);
+    m.stop();
+    let m = Motor::start(p.motor_met_noodgreep());
+    assert!(m.kluis("wis", "SPOOK").1.contains(r#""gewist":true"#));
+    p.wacht_op_generatie(3);
+    m.stop();
+    assert!(!Motor::start(p.motor()).integriteit().0, "gewist, dus de kluis is weer in orde");
+}
+
+/* Wie het dossier als object stuurt in plaats van als tekst, vergist zich. Er een lege
+   tekst van maken kost het dossier dat er al stond. */
+#[test]
+fn bewaar_zonder_tekst_laat_het_vorige_dossier_staan() {
+    let p = Proef::nieuw("tekst");
+    let m = Motor::start(p.motor());
+    assert_eq!(m.kluis("bewaar", "NEVEL").0, 200);
+    for data in [r#","data":{"naam":"x"}"#, r#","data":7"#, r#","data":null"#, ""] {
+        let (status, body) = m.vraag("/api/kluis/bewaar", &format!(r#"{{"key":"NEVEL"{}}}"#, data));
+        assert_eq!((status, body.str_at("error")), (400, Some("Geef 'data' als tekst.")), "{}", data);
+    }
+    assert!(m.kluis("onthul", "NEVEL").1.contains("dossier van NEVEL"));
+}
+
+/* Elke installatie heeft een sleutelring, ook als de kluis nooit is gebruikt. Raakt die ring
+   stuk, dan is er geen back-up om terug te zetten en helpt alleen opzij zetten. Het log moet
+   dat zeggen, en het moet ook werken. */
+#[test]
+fn kapotte_ring_van_een_ongebruikte_kluis_is_opzij_te_zetten() {
+    let p = Proef::nieuw("ongebruikt");
+    let ring = p.pad("secret.key");
+    Motor::start(p.motor()).stop();
+    fs::write(&ring, "").unwrap();
+    let m = Motor::start(p.motor());
+    assert_eq!(m.kluis("onthul", "NEVEL"), (503, "De kluis is dicht: sleutelring is leeg.".into()));
+    let log = m.stop();
+    assert!(log.contains("Kijk eerst of pad, volume en rechten kloppen") && !log.contains("uit een back-up"), "{}", log);
+    assert!(log.contains(&format!("nooit iets in de kluis bewaard, zet {} dan opzij", ring.display())), "{}", log);
+    fs::rename(&ring, p.pad("secret.key.kapot")).unwrap();
+    let m = Motor::start(p.motor());
+    assert_eq!((m.integriteit().0, m.kluis("bewaar", "NEVEL").0), (false, 200));
 }
 
 /* Een record krijgt antwoord voordat het op schijf staat. Lukt het schrijven niet, dan

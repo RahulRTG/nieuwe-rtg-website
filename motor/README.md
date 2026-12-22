@@ -53,7 +53,7 @@ Omgeving:
 | `RTG_MOTOR_TOKEN`  | *(leeg)*               | gedeeld geheim voor de poortwacht (min. 16 tekens) |
 | `RTG_KLUIS_KEY_FILE` | `motor-data/secret.key`| sleutelring van de kluis; moet schrijfbaar blijven, want de motor zet er de generatie in en bij een rotatie de nieuwe sleutel |
 | `RTG_KLUIS_DATA`   | `motor-data/kluis.json`| versleutelde records van de kluis |
-| `RTG_KLUIS_NEGEER_GEKNOEID` | *(leeg)*      | `1` = schrijven toestaan ondanks een kluis-manifest dat niet klopt of ontbreekt |
+| `RTG_KLUIS_NEGEER_GEKNOEID` | *(leeg)*      | `1` = schrijven toestaan op een kluis die op GEKNOEID staat; maak eerst een kopie van beide kluisbestanden |
 
 ### De poortwacht
 
@@ -220,10 +220,13 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     datafile-eerst-dan-keyring voorkomt een valse melding na een crash). Ook gaat
     elk record één keer open, want met een verkeerde of beschadigde sleutelring kan
     het manifest nog sluiten. Klopt er iets niet, dan is de kluis alleen te lezen en
-    toont het statusbord `geknoeid` met de reden. Een manifest dat er niet meer is
-    telt ook zo: zonder manifest gaat alleen een eerste start gewoon open (generatie
-    nul en een lege kluis). Een kluis met records van vóór het manifest is dus eerst
-    alleen te lezen; geef hem één keer vrij met `RTG_KLUIS_NEGEER_GEKNOEID=1`.
+    toont het statusbord `geknoeid` met de reden. `bewaar`, `wis` en `roteer`
+    weigeren dan, en `onthul` antwoordt 503 en geen 404 op een record dat weg is of
+    niet opengaat. Een manifest dat er niet meer is telt ook zo: zonder manifest
+    gaat alleen een eerste start gewoon open (generatie nul en een lege kluis). Een
+    kluis met records van vóór het manifest is dus eerst alleen te lezen; geef hem
+    één keer vrij met `RTG_KLUIS_NEGEER_GEKNOEID=1`. Een record dat niet opengaat
+    blijft ook dan staan, en houdt de kluis op `geknoeid` tot iemand het wist.
     Restrisico: wie óók het sleutelbestand terugrolt naar exact dezelfde oude
     generatie krijgt een oude-maar-consistente stand; forgen of records uit
     verschillende standen mengen lukt daarmee nog steeds niet.
@@ -243,12 +246,12 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     twee bestanden niet mee: wie de kluis in gebruik neemt, regelt daar eerst een
     back-up voor. Kopieer ze samen en met de motor stil, want met een flush of een
     rotatie ertussen horen sleutelring en datafile niet meer bij elkaar.
-  - **Wegschrijven:** een 200 op `/api/kluis/bewaar` betekent aangenomen; binnen
-    ongeveer een halve seconde staat het record op schijf, met `fsync` op bestand
-    en map. Lukt dat niet, dan staat de reden één keer in het log en zolang de
-    storing duurt als `laatsteSchrijfFout` in de status, en neemt de kluis niets
-    nieuws aan tot het weer lukt. Wat al was aangenomen blijft klaarstaan; stopt
-    de motor tijdens de storing, dan is dat deel weg.
+  - **Wegschrijven:** een 200 op `/api/kluis/bewaar` of `/api/kluis/wis` betekent
+    aangenomen; binnen ongeveer een halve seconde staat het op schijf, met `fsync`
+    op bestand en map. Lukt dat niet, dan staat de reden één keer in het log en
+    zolang de storing duurt als `laatsteSchrijfFout` in de status, en neemt de
+    kluis niets nieuws aan tot het weer lukt. Wat al was aangenomen blijft
+    klaarstaan; stopt de motor tijdens de storing, dan is dat deel weg.
   - **Sleutel wissen bij afsluiten** (zeroize-on-drop over de hele keyring,
     black_box-beschermd).
   - Verse willekeurige nonce per record (/dev/urandom), sleutel gescheiden van de

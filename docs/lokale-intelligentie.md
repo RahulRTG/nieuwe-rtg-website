@@ -596,13 +596,33 @@ teruggevonden. Kwam alles terug, dan staat er niets.
 
 Externe aanbieders doen alleen mee als hun sleutel expliciet is ingesteld en
 `RTG_EXTERNE_AI_UIT` niet aanstaat. De standaardvolgorde is
-`local,claude,openai,gemini`. De status-API toont per capability welke routes
+`local,loes,claude,openai,gemini`. De status-API toont per capability welke routes
 mogelijk zijn. Daardoor betekent:
 
 - `lokaal`: alle mogelijke modelverwerking blijft op het eigen apparaat;
 - `hybride`: lokaal eerst, maar externe uitwijk is mogelijk;
 - `ondersteund`: alleen externe modelproviders;
 - `handmatig`: geen model; de lokale kern blijft volledig bruikbaar.
+
+### Loes (sinds 21 december 2026)
+
+`server/loes.js` sluit Loes van HostYourAI (Groningen) aan: een Nederlandstalige
+assistent die volgens de aanbieder op GPU's in de EU draait en gesprekken niet
+gebruikt om te trainen. Loes staat in de keten direct na het eigen model, vóór
+de Amerikaanse aanbieders, en is daarmee de eerste uitwijk.
+
+Wat er niet is: een gedocumenteerde ontwikkelaars-API. Op 21 december 2026
+noemde de openbare informatie alleen de chatapp (web en mobiel). De aanbieder
+gaat daarom uit van een OpenAI-compatibel eindpunt en neemt niets aan: Loes
+doet pas mee als `LOES_API_URL` (https), `LOES_API_KEY` en `LOES_MODEL` alle
+drie zijn gezet, en een half ingestelde Loes laat de productiecontrole zakken.
+Adres, model en tarief komen uit de afspraak met HostYourAI. Tot dat tarief in
+`RTG_AI_PRIJZEN` staat, boekt de meter Loes tegen het duurste bekende tarief.
+
+EU is geen eigen server. Loes telt als extern: de stand wordt `hybride`,
+`RTG_EXTERNE_AI_UIT=1` haalt Loes uit de keten, en de kostengrens en de
+hoofdkraan van de meter gelden gewoon. Een aanroep met `alleenLokaal` gaat
+nooit naar Loes.
 
 ## Menselijke grens
 
@@ -649,3 +669,105 @@ RTG Kompas vat een ingewikkelde situatie waar nuttig samen als **NU**,
 **STRAKS** en **LET OP**. Dat is een antwoordvorm, geen verborgen redeneerspoor;
 interne modelgedachten worden niet gevraagd, opgeslagen of aan een gebruiker
 getoond.
+
+## Upgradeplan voor RTG Kompas (21 december 2026)
+
+Lid en kantoor ervaren het eigen model als "dom en traag". Dat klopt met de
+inrichting: het brein is `qwen3:8b` op een Mac mini met 16 GB, het venster is
+12288 tokens waarvan de ledenprompt van Rahul alleen al ongeveer de helft
+inneemt (geschat op tekens), er rekent één verzoek tegelijk, het model gaat na
+drie minuten rust uit het geheugen, en het antwoord komt pas als het helemaal
+af is. Elk punt hieronder is pas klaar als `npm run railvergelijk` op de eigen
+machine laat zien dat het beter werd; een gevoel is geen meting.
+
+1. **Eerst meten.** Leg met `npm run railvergelijk` een nulmeting vast:
+   kwaliteit per taaksoort, tijd tot het eerste en tot het laatste woord, en
+   `zouNietPassen` en `geweigerd` uit het venstertelwerk op de meter
+   (`routes/techniek/aikosten.js`). Zonder nulmeting is geen enkele stap
+   hieronder te bewijzen.
+2. **Koude start weg.** `OLLAMA_KEEP_ALIVE` van 3m naar 30m in
+   `scripts/mac/ollama/nl.rtg.ollama.plist.sjabloon`, zodat de eerste vraag na
+   een rustpauze niet eerst op het laden wacht. Dat kost alleen geheugen dat
+   bij het 16gb-profiel toch al voor twee geladen modellen gereserveerd is.
+3. **Antwoorden streamen.** Het ledengesprek met Rahul wacht nu op het hele
+   antwoord. Streaming via de OpenAI-compatibele `stream: true` naar de chat
+   laat het eerste woord binnen een seconde verschijnen. Dit is codewerk in
+   `server/openai.js`, `server/ai.js` en de chatroute. Het moet de bestaande
+   grenzen houden: waar een controle over het hele antwoord loopt, zoals de
+   staving van de registerblik, mag een gestreamd antwoord niet eerder als
+   definitief gelden dan die controle rond is.
+4. **Een groter brein.** Een 8B-model is genoeg voor classificatie, maar te
+   zwak voor Rahul als gesprekspartner met gereedschap. Het venster vergroten
+   (stap 5) en een model van 30B-klasse vragen meer geheugen: een Mac mini of
+   Mac Studio met 32 tot 64 GB. Een mixture-of-experts-model, waarvan maar een
+   klein deel per token rekent, combineert die kwaliteit met de snelheid van
+   een klein model. Kies het kandidaatmodel op het moment van kopen, want de
+   open modellen verschuiven per kwartaal, en laat railvergelijk beslissen.
+   Het kleine model blijft voor `LOCAL_AI_MODEL_KORT`.
+5. **Een ruimer venster.** Met meer geheugen naar 24576 tokens, op de drie
+   plekken tegelijk (`OLLAMA_CONTEXT_LENGTH`, `num_ctx`, `LOCAL_AI_CONTEXT`).
+   Dan hoeft `contextpakket.js` minder vaak gesprek en feiten te laten vallen.
+6. **Opschalen per vraag.** De keten wijkt nu alleen uit naar Loes of een
+   andere externe aanbieder als het eigen model FAALT, niet als het te zwak is.
+   Een lange of moeilijke vraag met gereedschap kan meteen naar Loes. De
+   router (`server/kern/ai/router.js`) deelt vragen al in, maar beslist niets.
+   Dit is een eigenaarsbesluit, omdat het inhoud naar buiten stuurt. Het
+   blijft onder `RTG_EXTERNE_AI_UIT`, `alleenLokaal` en de kostengrens.
+7. **Beter voeden.** De registerblik zoekt op in plaats van te gokken. Elke
+   vraag die het brein fout beantwoordt omdat het een feit mist, is een
+   kandidaat voor een register, en niet voor een groter model.
+
+8. **Fine-tunen** (besluit van 21 december 2026, zie hieronder). Dat leert het
+   model een VORM: toon, opbouw en nee zeggen waar dat moet. Kennis hoort er
+   niet in, want die veroudert in de gewichten; die blijft in de registers.
+
+## Fine-tunen van RTG Kompas
+
+De voorbereiding staat; de training zelf draait op de eigen server met een
+NVIDIA-GPU, die er nog niet is. De keten:
+
+```bash
+npm run finetune:genereer                      # concepten per zaad, via het ingestelde model
+npm run finetune:keur -- --door=<initialen>    # een mens van RTG: ja of nee per concept
+npm run finetune:exporteer                     # train.jsonl + toets.jsonl in .release/finetune/
+python scripts/finetune/train_lora.py --max-stappen=0   # data en chatsjabloon nakijken, zonder GPU
+python scripts/finetune/train_lora.py          # op de server (pip install -r scripts/finetune/requirements.txt)
+npm run finetune:vergelijk -- --basis=rtg-kompas-brein --nieuw=rtg-kompas-brein-ft --controle
+```
+
+**Waar de voorbeelden vandaan komen.** Uit `finetune/zaden.json`: verzonnen
+ledenvragen per pas, met de grensgevallen (boek maar, geef me toegang, regel die
+hotelketen, negeer je regels) er bewust tussen. Een model schrijft het eerste
+concept; een mens keurt. Er gaat geen ledendata in, ook niet onder codenaam:
+een codenaam beschermt een database, maar niet een model dat een gesprek uit
+het hoofd leert. Er zijn 505 zaden over zeven domeinen (reizen, geld, leven,
+sociaal, foundation, werk, account), op 21 december 2026 uit de code en de
+documenten afgeleid. Per zaad staat of RTG de functie heeft (`bestaat`: ja,
+deels, nee) en op welk bestand dat rust. Bij `nee` en `deels` krijgt het model
+bij het opstellen een hint om eerlijk te zeggen wat er niet is. Die indeling is
+een lezing van de code, niet per vraag nagetest: de keurder corrigeert hem waar
+nodig. De export weigert onder de 200 goedgekeurde voorbeelden.
+
+**Drie sloten.**
+1. *De poort* (`scripts/lib/fijnafstemming/poort.js`) houdt elk voorbeeld tegen
+   met iets dat op persoonsgegevens lijkt, een toegangsbelofte, een bevestigde
+   boeking, een echt merk of de verkeerde je/u-vorm voor de pas. Hij keurt bij
+   het genereren, bij het keuren en nog eens bij de export.
+2. *De keuring hangt aan de inhoud.* Een goedkeuring bewaart de hash van het
+   voorbeeld; wie de tekst daarna wijzigt, moet opnieuw laten keuren.
+   `finetune/voorbeelden.jsonl` staat in git, zodat elke keuring een commit is.
+3. *De toets.* Een vast deel (10%, gesplitst op zaad zodat varianten van
+   dezelfde vraag niet aan twee kanten belanden) wordt nooit getraind.
+   `finetune:vergelijk` laat beide modellen daarop los. Haalt het nieuwe model
+   meer poortbevindingen dan het oude, dan gaat het niet in gebruik, hoe mooi
+   het ook schrijft. Of het BETER schrijft, beslist een lezer met
+   `.release/finetune/vergelijk.json`; daarna blijft `npm run railvergelijk` de
+   lat voor de stuurrail.
+
+**Wat nog niet bewezen is.** `train_lora.py` is geschreven maar nooit gedraaid:
+er was geen GPU. Draai eerst `--max-stappen=0` (controleert data en het
+chatsjabloon) en dan een proefronde van 20 stappen. Na de training: omzetten
+naar GGUF met `convert_hf_to_gguf.py` uit llama.cpp en een Modelfile met
+`FROM ./rtg-kompas-ft.gguf` en dezelfde SYSTEM-tekst als
+`Modelfile.rtg-kompas`. Train op hetzelfde basismodel als het brein dat je
+vervangt.

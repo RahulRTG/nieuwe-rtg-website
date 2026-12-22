@@ -27475,6 +27475,29 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "chatstroom.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "fijnafstemming.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/fijnafstemming/poort.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "loes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/loes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     }
   }
 }

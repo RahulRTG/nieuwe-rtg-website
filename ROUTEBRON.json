@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-22T05:32:45.824Z",
-  "commit": "d54fb124",
+  "op": "2026-12-22T05:39:39.672Z",
+  "commit": "c9395d43",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2091,6 +2091,7 @@
     "server/kern/luchthaven/index.js",
     "server/kern/luchthaven/royaal.js",
     "server/kern/luchthaven/vluchten.js",
+    "server/kern/maandgift-haak.js",
     "server/kern/machtiging.js",
     "server/kern/magnaat-capabilities-bronnen.js",
     "server/kern/magnaat-capabilities-routes.js",
@@ -2947,6 +2948,10 @@
     "server/kern/rtfos/geld.js",
     "server/kern/rtfos/gemeente.js",
     "server/kern/rtfos/gift-betalen.js",
+    "server/kern/rtfos/gift-incasso.js",
+    "server/kern/rtfos/gift-maand-termijn.js",
+    "server/kern/rtfos/gift-maand-zinnen.js",
+    "server/kern/rtfos/gift-maand.js",
     "server/kern/rtfos/gift-machtiging.js",
     "server/kern/rtfos/gift-periodiek.js",
     "server/kern/rtfos/gift-projecten.js",
@@ -4001,6 +4006,7 @@
     "server/lib/mutatiecontracten-lidabonnement.js",
     "server/lib/mutatiecontracten-living-world.js",
     "server/lib/mutatiecontracten-loop-fabric.js",
+    "server/lib/mutatiecontracten-maandgift.js",
     "server/lib/mutatiecontracten-machinesleutels.js",
     "server/lib/mutatiecontracten-magnaatleven.js",
     "server/lib/mutatiecontracten-makerslus.js",
@@ -4796,6 +4802,7 @@
     "server/routes/rtfos/bescherming.js",
     "server/routes/rtfos/doelgroepen.js",
     "server/routes/rtfos/governance.js",
+    "server/routes/rtfos/incasso.js",
     "server/routes/rtfos/index.js",
     "server/routes/rtfos/netwerk.js",
     "server/routes/rtfos/opvang.js",
@@ -5285,6 +5292,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5546,6 +5554,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6615,9 +6624,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5704,
+  "routerRoutes": 5709,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5700,
+  "routerRoutesMetBestand": 5705,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6625,7 +6634,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 785,
+  "alleenRouter": 790,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -10774,6 +10783,11 @@
   "POST /api/rtfos/gemeente/opdracht",
   "POST /api/rtfos/gemeenten",
   "POST /api/rtfos/gift/bevestig",
+  "POST /api/rtfos/gift/incasso/contract/zet",
+  "POST /api/rtfos/gift/incasso/stand",
+  "POST /api/rtfos/gift/maand/mijn",
+  "POST /api/rtfos/gift/maand/stop",
+  "POST /api/rtfos/gift/maand/zet",
   "POST /api/rtfos/gift/machtiging/intrek",
   "POST /api/rtfos/gift/machtiging/mijn",
   "POST /api/rtfos/gift/machtiging/teken",
@@ -35426,25 +35440,55 @@
   {
    "route": "POST /api/rtfos/gift/bevestig",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 141,
+   "regel": 158,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/incasso/contract/zet",
+   "bestand": "server/routes/rtfos/incasso.js",
+   "regel": 8,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/incasso/stand",
+   "bestand": "server/routes/rtfos/incasso.js",
+   "regel": 6,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/mijn",
+   "bestand": "server/routes/rtfos/ruil.js",
+   "regel": 94,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/stop",
+   "bestand": "server/routes/rtfos/ruil.js",
+   "regel": 102,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/zet",
+   "bestand": "server/routes/rtfos/ruil.js",
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/gift/machtiging/intrek",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 134,
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/gift/machtiging/mijn",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 126,
+   "regel": 143,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/gift/machtiging/teken",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 130,
+   "regel": 147,
    "samengesteld": false
   },
   {
@@ -35480,7 +35524,7 @@
   {
    "route": "POST /api/rtfos/gift/projecten",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 117,
+   "regel": 134,
    "samengesteld": false
   },
   {
@@ -36284,43 +36328,43 @@
   {
    "route": "POST /api/rtfos/winkel",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 93,
+   "regel": 110,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/artikel/zet",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 133,
+   "regel": 135,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/artikelen",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 131,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/bestellingen",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 135,
+   "regel": 137,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/koop",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 97,
+   "regel": 114,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/mijn",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 109,
+   "regel": 126,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/stand",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 137,
+   "regel": 139,
    "samengesteld": false
   },
   {

@@ -21,6 +21,8 @@
  *   3. raakt er onderweg iets kwijt (een rij weg, een waarde anders, een rij
  *      dubbel, een index, trigger, functie, standaardwaarde of voorwaarde), dan
  *      ziet de vergelijking dat stuk voor stuk en volgt er geen markering;
+ *      evenmin als 19 niet opkomt, de app er niet in zou komen of 19 niet netjes
+ *      afsluit;
  *   4. na het overzetten is de inhoud per tabel gelijk, lopen reeksen door,
  *      werken de triggers, en werkt het wachtwoord over het netwerk;
  *   5. een tweede keer overzetten wordt geweigerd en laat 19 met rust;
@@ -98,21 +100,27 @@ volumes:
 `;
 
 /* Iets laten misgaan op een vast moment. De overlay zet dit omslagje voor
-   pg_restore in de overzetcontainer: het echte programma draait
+   pg_restore en vacuumdb in de overzetcontainer: het echte programma draait
    gewoon, en daarna gebeurt wat de proef zegt. Zo is te zien of het script een
    verschil werkelijk tegenhoudt; in het script zelf zit geen proefschakelaar. */
 const omslag = path.join(werk, 'omslag.sh'), overlay = path.join(werk, 'compose-omslag.yml');
 const OMSLAG = `#!/bin/sh
 naam="$(basename "$0")"
 "/usr/local/bin/$naam" "$@" || exit $?
-eval "$PROEF_NA_RESTORE"
+case "$naam" in
+  pg_restore) eval "$PROEF_NA_RESTORE" ;;
+  vacuumdb) eval "$PROEF_NA_VACUUM" ;;
+esac
 `;
 const OVERLAY = `services:
   pg-migratie:
     environment:
       PROEF_NA_RESTORE: "\${PROEF_NA_RESTORE:-}"
+      PROEF_NA_VACUUM: "\${PROEF_NA_VACUUM:-}"
+      POSTGRES_INITDB_ARGS: "\${PROEF_INITDB:-}"
     volumes:
       - ${omslag}:/usr/local/sbin/pg_restore:ro
+      - ${omslag}:/usr/local/sbin/vacuumdb:ro
 `;
 
 function draai(cmd, a, opties = {}) {
@@ -373,10 +381,16 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     // 3c. Iemand komt tijdens het overzetten bij de oude database binnen.
     gaatMis(65, { PROEF_NA_RESTORE: "psql -X --host=postgres16 --command='select pg_sleep(600)' >/dev/null 2>&1 & sleep 1" }, /tijdens het overzetten heeft iemand met de oude database verbonden/);
     zonderSlapers();
+    // 3d. Een cluster waar de app over het netwerk niet in kan: alles gelijk, en toch niet klaar.
+    gaatMis(70, { PROEF_NA_RESTORE: `sed -i '/^host all all all/d' "$PGDATA/pg_hba.conf"` }, /geeft over het netwerk geen toegang tot PostgreSQL 19/);
+    // 3e. PostgreSQL 19 sneuvelt na de vergelijking.
+    gaatMis(70, { PROEF_NA_VACUUM: 'kill -9 "$(head -n 1 "$PGDATA/postmaster.pid")"' }, /PostgreSQL 19 sloot niet netjes af/);
+    // 3f. PostgreSQL 19 komt helemaal niet op.
+    gaatMis(70, { PROEF_INITDB: '--deze-optie-bestaat-niet' }, /PostgreSQL 19 kwam niet op in het nieuwe volume/);
     const naFouten = wacht(a);
     assert.equal(naFouten.status, 78, naFouten.stdout + naFouten.stderr);
     assert.equal(sql(a, 'postgres16', INHOUD), voor, 'de oude database is door de mislukte pogingen niet veranderd');
-    klaar('3. elk verschil in inhoud of schema wordt gezien, en er komt dan geen markering');
+    klaar('3. elk verschil in inhoud of schema wordt gezien, en zonder toegang voor de app of een nette afsluiting komt er geen markering');
 
     // Een back-up zoals de back-upcontainer hem tot nu toe maakte: pg_dump 16, dezelfde vlaggen als backup.sh.
     const oudeBackup = compose(a, [...PROFIEL, 'exec', '-T', 'postgres16', 'pg_dump', '-U', 'rtg', '-d', 'rtg',

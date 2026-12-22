@@ -11,7 +11,8 @@
 # komt dus geen onversleutelde dump op schijf te staan.
 #
 # WANNEER HET KLAAR IS. Pas als de inhoud, de reeksen en het hele schema aan
-# beide kanten gelijk zijn, schrijft het de markering die de overgangswacht
+# beide kanten gelijk zijn, het databasegeheim over het netwerk toegang geeft en
+# 19 netjes is afgesloten, schrijft het de markering die de overgangswacht
 # (pg-overgang.sh) leest. Zonder markering start PostgreSQL 19 niet.
 #
 # WAT HET NOOIT WIST. Een PostgreSQL 19-database die niet van een eigen,
@@ -23,8 +24,8 @@
 #
 # UITGANGEN. Alleen 0 betekent: overgezet en gemarkeerd. 78 = geweigerd voor er
 # iets is geschreven; 75 = er loopt al een overzetting; 65 = 16 en 19
-# verschillen; 70 = PostgreSQL 19 kwam niet op. Elke andere code is een fout
-# onderweg.
+# verschillen; 70 = PostgreSQL 19 kwam niet op, liet de app niet binnen of sloot
+# niet netjes af. Elke andere code is een fout onderweg.
 set -Eeuo pipefail
 umask 077
 
@@ -164,6 +165,19 @@ start_server() {
   sed 's/^/[pg-migratie]   /' "$werk/server.log" >&2 || true
   weiger "PostgreSQL $RTG_PG_DOEL_MAJOR kwam niet op in het nieuwe volume" 70
 }
+# Netjes afgesloten is wat de gegevensmap er zelf over zegt. Een server die
+# onderweg sneuvelde of zijn laatste checkpoint niet kwijt kon, laat een andere
+# stand achter.
+sluit_netjes() {
+  local uit=0 stand
+  stop_server || uit=$?
+  stand="$(LC_ALL=C pg_controldata "$PGDATA" | sed -n 's/^Database cluster state: *//p')"
+  if [ "$uit" -ne 0 ] || [ "$stand" != "shut down" ]; then
+    sed 's/^/[pg-migratie]   /' "$werk/server.log" >&2 || true
+    weiger "PostgreSQL $RTG_PG_DOEL_MAJOR sloot niet netjes af (code $uit, stand '$stand'). Is er nog ruimte op het volume?" 70
+  fi
+}
+
 start_server ''
 doel_num="$(nieuw --command='SHOW server_version_num')"
 zeg "doel: PostgreSQL $doel_num op het nieuwe volume, alleen bereikbaar vanuit deze container"
@@ -229,7 +243,15 @@ zeg "gelijk aan beide kanten: $tabellen tabel(len), $rijen rij(en), elke reeks e
 
 # ---- 5. Afronden -----------------------------------------------------------
 vacuumdb --analyze-only --dbname="$PGDATABASE" >/dev/null
-stop_server || true
+sluit_netjes
+# De deur waar de app door komt. Hierboven liep alles over de eigen socket, en die
+# vraagt geen wachtwoord: een cluster waar de app niet in kan, zou daar gelijk
+# uitkomen. De server start dus nog een keer, nu op het adres van deze container,
+# en require_auth eist dat er echt om het wachtwoord is gevraagd.
+start_server "$(hostname)"
+PGREQUIREAUTH=scram-sha-256 nieuw --host="$(hostname)" --command='select 1' >/dev/null \
+  || weiger "het databasegeheim geeft over het netwerk geen toegang tot PostgreSQL $RTG_PG_DOEL_MAJOR; de app zou er niet in komen." 70
+sluit_netjes
 {
   echo "afgerond op $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "van PostgreSQL $bron_num naar $doel_num"

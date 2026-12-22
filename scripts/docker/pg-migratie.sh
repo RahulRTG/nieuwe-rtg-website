@@ -10,14 +10,17 @@
 # (pg_dump 19 leest 16; dat is de door PostgreSQL voorgeschreven richting), er
 # komt dus geen onversleutelde dump op schijf te staan.
 #
-# WANNEER HET KLAAR IS. Pas als tabellen, rijen, inhoud, reeksen, kolommen,
-# indexen en beperkingen aan beide kanten gelijk zijn, schrijft het de markering die de
-# overgangswacht (pg-overgang.sh) leest. Zonder markering start PostgreSQL 19
-# niet. Mislukt er iets, dan is het oude volume niet aangeraakt en mag dit
-# gewoon opnieuw.
+# WANNEER HET KLAAR IS. Pas als de inhoud, de reeksen en het hele schema aan
+# beide kanten gelijk zijn, schrijft het de markering die de overgangswacht
+# (pg-overgang.sh) leest. Zonder markering start PostgreSQL 19 niet.
 #
 # WAT HET NIET DOET. Het stopt de app niet en start hem niet: dat doet de mens
 # die migreert. Het weigert wel als er nog iemand met de oude database verbonden is.
+#
+# UITGANGEN. Alleen 0 betekent: overgezet en gemarkeerd. 78 = geweigerd voor er
+# iets is geschreven; 65 = 16 en 19
+# verschillen; 70 = PostgreSQL 19 kwam niet op. Elke andere code is een fout
+# onderweg.
 set -Eeuo pipefail
 umask 077
 
@@ -31,25 +34,34 @@ umask 077
 : "${RTG_PG_WACHT_SECONDEN:=120}"
 
 merk="$RTG_PG_NIEUW_DIR/.rtg-pg16-naar-19"
+export PGDATA="$RTG_PG_NIEUW_DIR/$RTG_PG_DOEL_MAJOR/docker"
 werk="$(mktemp -d)"
 server_pid=""
+begonnen=0
 
 zeg() { echo "[pg-migratie] $*"; }
 weiger() { echo "[pg-migratie] GEWEIGERD: $1" >&2; exit "${2:-78}"; }
 
+# INT = fast shutdown: netjes, zonder op sessies te wachten. Geeft terug hoe de
+# server eindigde.
 stop_server() {
-  [ -n "$server_pid" ] || return 0
-  if kill -0 "$server_pid" 2>/dev/null; then
-    kill -INT "$server_pid" 2>/dev/null || true   # INT = fast shutdown: netjes, zonder op sessies te wachten
-    wait "$server_pid" 2>/dev/null || true
-  fi
+  local pid="$server_pid" uit=0
+  [ -n "$pid" ] || return 0
   server_pid=""
+  kill -INT "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || uit=$?
+  return "$uit"
 }
 opruimen() {
   code=$?
-  stop_server
+  stop_server || true
   rm -rf "$werk"
-  if [ "$code" -ne 0 ]; then
+  [ "$code" -ne 0 ] || return 0
+  if [ "$begonnen" -eq 0 ]; then
+    echo "[pg-migratie] NIET BEGONNEN (code $code). Deze poging heeft niets geschreven." >&2
+  elif [ -e "$merk" ]; then
+    echo "[pg-migratie] ONDERBROKEN NA DE MARKERING (code $code). De gegevens zijn overgezet; PostgreSQL 19 is nu de bron. Start PostgreSQL 16 niet opnieuw." >&2
+  else
     echo "[pg-migratie] NIET AFGEROND (code $code). Het oude volume is niet aangeraakt; PostgreSQL 19 start niet zonder markering. Opnieuw draaien is veilig." >&2
   fi
 }
@@ -90,6 +102,7 @@ instellingen="$(oud --command='select count(*) from pg_db_role_setting')"
 zeg "bron: PostgreSQL $bron_num op $RTG_PG_OUD_HOST, niemand anders verbonden"
 
 # ---- 2. Het doel: PostgreSQL 19 op het nieuwe volume, alleen de eigen socket --
+begonnen=1
 # De entrypoint van het image maakt de gegevensmap aan precies zoals de
 # gewone databaseservice dat zou doen (zelfde gebruiker, wachtwoord en
 # databasenaam), en voert daarna de server zelf uit: zijn proces-id blijft
@@ -97,21 +110,20 @@ zeg "bron: PostgreSQL $bron_num op $RTG_PG_OUD_HOST, niemand anders verbonden"
 # tijdelijke die tijdens het aanmaken even draait.
 # Met het gewone masker: de entrypoint maakt als root de versiemap aan en
 # gaat daarna verder als postgres, die er dan wel doorheen moet kunnen.
-( umask 022; exec docker-entrypoint.sh postgres -c listen_addresses='' ) > "$werk/server.log" 2>&1 &
-server_pid=$!
-klaar=0
-for _ in $(seq 1 "$RTG_PG_WACHT_SECONDEN"); do
-  kill -0 "$server_pid" 2>/dev/null || break
-  pidbestand="$(find "$RTG_PG_NIEUW_DIR" -maxdepth 3 -name postmaster.pid 2>/dev/null | head -n 1)"
-  if [ -n "$pidbestand" ] && [ "$(head -n 1 "$pidbestand" 2>/dev/null)" = "$server_pid" ] \
-     && pg_isready --dbname=postgres >/dev/null 2>&1; then klaar=1; break; fi
-  sleep 1
-done
-if [ "$klaar" != "1" ]; then
+start_server() {
+  ( umask 022; exec docker-entrypoint.sh postgres -c listen_addresses="$1" ) > "$werk/server.log" 2>&1 &
+  server_pid=$!
+  for _ in $(seq 1 "$((RTG_PG_WACHT_SECONDEN * 5))"); do
+    kill -0 "$server_pid" 2>/dev/null || break
+    if [ "$(head -n 1 "$PGDATA/postmaster.pid" 2>/dev/null)" = "$server_pid" ] \
+       && pg_isready --dbname=postgres >/dev/null 2>&1; then return 0; fi
+    sleep 0.2
+  done
   sed 's/^/[pg-migratie]   /' "$werk/server.log" >&2 || true
   weiger "PostgreSQL $RTG_PG_DOEL_MAJOR kwam niet op in het nieuwe volume" 70
-fi
-doel_num="$(psql --no-psqlrc --dbname=postgres --tuples-only --no-align --command='SHOW server_version_num')"
+}
+start_server ''
+doel_num="$(nieuw --dbname=postgres --command='SHOW server_version_num')"
 zeg "doel: PostgreSQL $doel_num op het nieuwe volume, alleen bereikbaar vanuit deze container"
 
 # Het doel is nog nooit in gebruik geweest (er is geen markering), dus wat er
@@ -125,59 +137,62 @@ pg_dump --host="$RTG_PG_OUD_HOST" --dbname="$PGDATABASE" --format=custom --no-pa
   | pg_restore --exit-on-error --no-owner --no-privileges --dbname="$PGDATABASE"
 
 # ---- 4. Vergelijken: dezelfde vragen aan beide kanten ----------------------
+# DE INHOUD: per tabel het aantal rijen en een som over de rijen. Elke rij krijgt
+# haar eigen md5, en twee stukken daarvan worden als getal opgeteld. Zo hangt de
+# som niet van de volgorde af, en hoeft de tabel nergens als een geheel in het
+# geheugen: aaneengeplakt liep een tabel boven 1 GB tegen de grens die PostgreSQL
+# aan een tekst stelt. Een gewijzigde, een ontbrekende en een dubbele rij geven
+# elk een andere som. Verder de stand van elke reeks, en de grote objecten.
 # Vaste sessie-instellingen, zodat tijd, getallen en bytes aan beide kanten
-# hetzelfde worden uitgeschreven; vaste sortering (COLLATE "C"), zodat de
-# volgorde niet van de landinstelling van de server afhangt.
-vaststellen="set timezone = 'UTC'; set datestyle = 'ISO'; set extra_float_digits = 3; set bytea_output = 'hex'; set intervalstyle = 'postgres';"
-som_sql="$vaststellen
-select format('select %L || ''|'' || count(*) || ''|'' || coalesce(md5(string_agg(t::text, E''\\n'' order by t::text collate \"C\")), ''leeg'') from %I.%I t',
-  schemaname || '.' || tablename, schemaname, tablename)
-from pg_tables where schemaname not in ('pg_catalog', 'information_schema') order by schemaname, tablename \\gexec"
-# De bouw als FEITEN uit de catalogus (naam, soort, kolommen), niet als
-# uitgeschreven definities: die tekst verschilt per versie. PostgreSQL 18 en
-# later bewaren NOT NULL bovendien als benoemde beperking (soort n); 16 doet
-# dat niet. NOT NULL wordt daarom per kolom vergeleken en soort n blijft hier weg.
-buiten="('pg_catalog', 'information_schema', 'pg_toast')"
-bouw_sql="$vaststellen
-select 'reeks|' || schemaname || '.' || sequencename || '|' || coalesce(last_value::text, 'ongebruikt') from pg_sequences order by 1;
-select 'kolom|' || table_schema || '.' || table_name || '.' || column_name || '|' || udt_name || '|' || is_nullable
-  from information_schema.columns where table_schema not in $buiten order by 1;
-select 'index|' || n.nspname || '.' || c.relname || '|' || t.relname || '|' || i.indisunique::text || '|' || i.indisprimary::text || '|' ||
-    (select string_agg(coalesce(a.attname, '(uitdrukking)'), ',' order by k.ord)
-       from unnest(i.indkey) with ordinality k(attnum, ord)
-       left join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum)
-  from pg_index i join pg_class c on c.oid = i.indexrelid join pg_class t on t.oid = i.indrelid
-  join pg_namespace n on n.oid = c.relnamespace where n.nspname not in $buiten order by 1;
-select 'beperking|' || n.nspname || '.' || coalesce(t.relname, '-') || '.' || c.conname || '|' || c.contype::text || '|' ||
-    coalesce((select string_agg(a.attname, ',' order by k.ord)
-       from unnest(c.conkey) with ordinality k(attnum, ord)
-       join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum), '')
-  from pg_constraint c join pg_namespace n on n.oid = c.connamespace left join pg_class t on t.oid = c.conrelid
-  where n.nspname not in $buiten and c.contype <> 'n' order by 1;
-select 'uitbreiding|' || extname from pg_extension where extname <> 'plpgsql' order by 1;"
+# hetzelfde worden uitgeschreven; row(t.*) en niet t, want bij een tabel met een
+# kolom die ook t heet zou dat alleen die kolom zijn.
+inhoud_sql() { cat <<'SQL'
+set timezone = 'UTC'; set datestyle = 'ISO'; set extra_float_digits = 3; set bytea_output = 'hex'; set intervalstyle = 'postgres';
+select format($$select %L || count(*) || '|' || coalesce(sum(('x' || substr(h, 1, 15))::bit(60)::bigint), 0) || '-' || coalesce(sum(('x' || substr(h, 16, 15))::bit(60)::bigint), 0)
+  from (select md5(row(t.*)::text) as h from %I.%I t) rij$$, 'tabel|' || n.nspname || '.' || c.relname || '|', n.nspname, c.relname)
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where c.relkind in ('r', 'p', 'm') and c.relispopulated and c.relpersistence <> 't' and n.nspname not in ('pg_catalog', 'information_schema')
+order by n.nspname collate "C", c.relname collate "C" \gexec
+select format($$select %L || last_value || '|' || is_called from %I.%I$$, 'reeks|' || n.nspname || '.' || c.relname || '|', n.nspname, c.relname)
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where c.relkind = 'S' and c.relpersistence <> 't' and n.nspname not in ('pg_catalog', 'information_schema')
+order by n.nspname collate "C", c.relname collate "C" \gexec
+select 'grote objecten|' || count(*) || '|' || coalesce(sum(('x' || substr(md5(lo_get(oid)), 1, 15))::bit(60)::bigint), 0) from pg_largeobject_metadata;
+SQL
+}
+# DE BOUW: het hele schema zoals dezelfde pg_dump 19 het van beide servers leest:
+# kolommen, standaardwaarden, indexen met hun voorwaarde, beperkingen, functies en
+# triggers. Met een client aan beide kanten blijven er twee versieverschillen
+# over. De regels met de serverversie gaan eruit. En NOT NULL is sinds 18 een
+# benoemde beperking, waarvan pg_dump de naam noemt als die is afgekapt; 16 kent
+# die naam niet, dus die gaat eruit en de NOT NULL zelf blijft staan.
+bouw() {
+  pg_dump "$@" --dbname="$PGDATABASE" --schema-only --no-owner --no-privileges --restrict-key=vergelijking --no-password \
+    | sed -E -e '/^-- Dumped (from|by) /d' -e 's/ CONSTRAINT ("([^"]|"")+"|[^" ]+) NOT NULL/ NOT NULL/'
+}
 
-printf '%s\n' "$som_sql" | oud > "$werk/inhoud.oud"
-printf '%s\n' "$som_sql" | nieuw > "$werk/inhoud.nieuw"
-printf '%s\n' "$bouw_sql" | oud > "$werk/bouw.oud"
-printf '%s\n' "$bouw_sql" | nieuw > "$werk/bouw.nieuw"
+inhoud_sql | oud > "$werk/inhoud.oud"
+inhoud_sql | nieuw > "$werk/inhoud.nieuw"
+bouw --host="$RTG_PG_OUD_HOST" > "$werk/bouw.oud"
+bouw > "$werk/bouw.nieuw"
 
 if ! diff "$werk/inhoud.oud" "$werk/inhoud.nieuw" > "$werk/verschil.inhoud"; then
-  sed 's/^/[pg-migratie]   /' "$werk/verschil.inhoud" >&2
-  weiger "de inhoud verschilt tussen 16 en 19 (tabel|rijen|som hierboven). Is er tijdens het overzetten nog geschreven?" 65
+  sed -n '/^[-+][a-z]/s/^/[pg-migratie]   /p' "$werk/verschil.inhoud" >&2
+  weiger "de inhoud verschilt tussen 16 en 19 (tabel|rijen|som hierboven; - is 16, + is 19). Is er tijdens het overzetten nog geschreven?" 65
 fi
 if ! diff "$werk/bouw.oud" "$werk/bouw.nieuw" > "$werk/verschil.bouw"; then
   sed 's/^/[pg-migratie]   /' "$werk/verschil.bouw" >&2
-  weiger "reeksen, kolommen, indexen, beperkingen of uitbreidingen verschillen tussen 16 en 19" 65
+  weiger "het schema verschilt tussen 16 en 19 (hierboven; - is 16, + is 19)" 65
 fi
 [ "$(anderen)" = "0" ] || weiger "tijdens het overzetten heeft iemand met de oude database verbonden; de vergelijking is niet meer te vertrouwen." 65
 
-tabellen="$(wc -l < "$werk/inhoud.oud" | tr -d ' ')"
-rijen="$(awk -F'|' '{n += $2} END {print n + 0}' "$werk/inhoud.oud")"
-zeg "gelijk aan beide kanten: $tabellen tabel(len), $rijen rij(en), en $(wc -l < "$werk/bouw.oud" | tr -d ' ') feit(en) over reeksen, kolommen, indexen en beperkingen"
+tabellen="$(grep -c '^tabel|' "$werk/inhoud.oud")"
+rijen="$(awk -F'|' '/^tabel\|/ {n += $(NF - 1)} END {print n + 0}' "$werk/inhoud.oud")"
+zeg "gelijk aan beide kanten: $tabellen tabel(len), $rijen rij(en), elke reeks en het hele schema"
 
 # ---- 5. Afronden -----------------------------------------------------------
 vacuumdb --analyze-only --dbname="$PGDATABASE" >/dev/null
-stop_server
+stop_server || true
 {
   echo "afgerond op $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "van PostgreSQL $bron_num naar $doel_num"
@@ -187,5 +202,5 @@ chmod 0644 "$merk.tmp"
 mv "$merk.tmp" "$merk"
 sync
 
-zeg "AFGEROND. PostgreSQL 19 heeft de gegevens; het oude volume staat er onaangeroerd naast."
+zeg "AFGEROND. PostgreSQL $RTG_PG_DOEL_MAJOR heeft de gegevens; het oude volume staat er onaangeroerd naast."
 zeg "Daarna: docker compose --profile pg-migratie rm --stop --force postgres16 && docker compose up -d (de live-route doet dit zelf)"

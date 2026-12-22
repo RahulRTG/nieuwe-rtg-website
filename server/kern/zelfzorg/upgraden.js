@@ -6,6 +6,7 @@
    moeten, hoort in de ontwikkelstraat (code), niet in een datamigratie. */
 
 const pakket = require('../../../package.json');
+const kluis = require('../../kluis');
 
 module.exports = (ctx) => {
   const { db, save, schrijf, fs, path, DATA_DIR } = ctx;
@@ -26,7 +27,12 @@ module.exports = (ctx) => {
   /* Voor de grote klap eerst een kopie van de kast. Op mega-schaal (waar
      Postgres de waarheid is en de kast honderden MB's kan zijn) slaan we de
      lokale kopie eerlijk over in plaats van de server minutenlang te laten
-     serialiseren; Postgres zelf blijft dan het vangnet. */
+     serialiseren; Postgres zelf blijft dan het vangnet.
+
+     De kopie draagt alles van de kast en gaat dus net als db.json door de kluis.
+     Teruglezen: `npm run --silent archief -- <pad van de kopie>`. Terugzetten: als
+     db.json in een lege datamap, met dezelfde RTG_ENC_KEY (PRODUCTION.md, "Backup
+     en herstel"). Hij gaat weg met de dagback-ups van die dag (opzet/backup.js). */
   function backup() {
     try {
       const j = JSON.stringify(db.data);
@@ -34,7 +40,7 @@ module.exports = (ctx) => {
       const dir = path.join(DATA_DIR, 'backups');
       fs.mkdirSync(dir, { recursive: true });
       const naam = 'pre-upgrade-v' + huidig() + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
-      fs.writeFileSync(path.join(dir, naam), j, { mode: 0o600 });
+      fs.writeFileSync(path.join(dir, naam), kluis.versleutel(j), { mode: 0o600 });
       return { gemaakt: true, bestand: naam };
     } catch (e) { return { gemaakt: false, reden: e.message }; }
   }
@@ -47,7 +53,7 @@ module.exports = (ctx) => {
     }
     const acties = [];
     const bak = backup();
-    acties.push({ wat: bak.gemaakt ? 'back-up gemaakt (' + bak.bestand + ')' : 'back-up overgeslagen: ' + bak.reden, aantal: 1 });
+    acties.push({ wat: bak.gemaakt ? 'back-up gemaakt (' + bak.bestand + '; teruglezen: npm run archief)' : 'back-up overgeslagen: ' + bak.reden, aantal: 1 });
     for (const m of wachtend) {
       m.run();
       db.data.__schema = m.v;

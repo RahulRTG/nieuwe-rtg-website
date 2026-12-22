@@ -3,20 +3,25 @@
 
    test/rust.test.js doorzoekt de datamap op wat een lid invult. Deze toets doet
    hetzelfde voor wat het huis er zelf naast zet, en wat een back-upset jaren
-   bewaart: het archief van afgeronde tickets. Alles gaat via de gewone deuren
-   naar binnen, dan stopt de server, en dan wordt elk bestand in de datamap byte
-   voor byte doorzocht. Daarna moet de app het nog gewoon kunnen lezen.
+   bewaart: het archief van afgeronde tickets en de kopie die een upgrade vooraf
+   maakt. Alles gaat via de gewone deuren naar binnen, dan stopt de server, en dan
+   wordt elk bestand in de datamap byte voor byte doorzocht. Daarna moet de app het
+   nog gewoon kunnen lezen.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
      archiefregels.js voegToe zonder kluis.versleutel, en geen
        verzegel() voor de dagkopie (een van de twee: het andere vangt het)   toets 2
      export.csv zonder de melding uit leesAlles()                            toets 4
+     zelfzorg/upgraden.js zonder kluis.versleutel, en geen
+       verzegel(BACKUP_DIR) voor de dagkopie                                 toets 2
+     een db.json die bij de start niet wordt overgenomen (db/starten.js)     toets 5
 
    Draai: node --test test/rust-naast.test.js
    ========================================================================== */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -24,7 +29,10 @@ const { startServer, stopNet, stopHard, maakBetaaldRtgTestaccount } = require('.
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rust-naast-'));
 const DATA = path.join(TMP, 'data');
-const ENV = { SMTP_URL: '', RTG_DATA_DIR: DATA, RTG_ENC_KEY: 'b'.repeat(64) };
+/* De sleutels buiten de datamap, zoals het hoort: toets 5 zet een back-up terug.
+   In process.env, zodat ook de hulpprocessen van ./helper.js ze hebben. */
+for (const naam of ['RTG_ENC_KEY', 'RTG_VAULT_KEY', 'RTG_SECRET_KEY']) process.env[naam] = crypto.randomBytes(32).toString('hex');
+const ENV = { SMTP_URL: '', RTG_DATA_DIR: DATA };
 /* Afgeronde tickets gaan pas na een kwartaal het archief in. Deze regel zet voor
    een hele server de klok honderd dagen verder; server/archief.js leest Date.now. */
 const LATER = path.join(TMP, 'later.js');
@@ -60,7 +68,7 @@ async function dagkopieNa(moment) {
   throw new Error('de dagkopie kwam niet af');
 }
 
-let srv, kopie;
+let srv, kopie, ref, upgradekopie;
 test.before(async () => {
   srv = await startServer({ env: ENV });
   const reg = await json(srv.base, '/api/auth/register', { name: 'Naast Lid', email: 'naast@rtg.test', phone: '0612345698',
@@ -72,7 +80,7 @@ test.before(async () => {
   await json(srv.base, '/api/supplier/bezorg/instellingen', { aan: true, ophalen: true, bezorgen: true }, manager);
   const { order } = await json(srv.base, '/api/bezorg/bestel', { supplierCode: 'KIKUNOI', levering: 'bezorgen',
     adres: NAALD.adres, note: NAALD.allergie, items: [{ id: producten[0].id, qty: 1 }] }, reg.token);
-  const { ref } = order;
+  ref = order.ref;
   assert.equal(order.adres, NAALD.adres);
   assert.equal(order.allergyNote, NAALD.allergie);
   await json(srv.base, '/api/order/pay', { ref }, reg.token);
@@ -81,6 +89,8 @@ test.before(async () => {
   await json(srv.base, '/api/supplier/bezorg/pakcheck', { refs: [ref] }, manager);
   await json(srv.base, '/api/supplier/bezorg/status', { refs: [ref], status: 'onderweg' }, manager);
   await json(srv.base, '/api/supplier/bezorg/status', { refs: [ref], status: 'bezorgd' }, manager);
+  const upgrade = await json(srv.base, '/api/office/zelfzorg/upgrade', { naam: 'Testmens' }, await eigenaar(srv.base));
+  upgradekopie = /pre-upgrade-[^;)]+\.json/.exec(upgrade.acties[0].wat)[0];
   await stopNet(srv.child);
 
   const herstart = Date.now();
@@ -96,6 +106,7 @@ test('1. het ticket is er echt, in het archief en in de dagkopie (anders bewijst
     assert.equal(namen.length, 1, 'een maandbestand: ' + namen.join(', '));
     assert.ok(fs.statSync(path.join(dir, 'archief', namen[0])).size > 200);
   }
+  assert.ok(fs.statSync(path.join(DATA, 'backups', upgradekopie)).size > 10000, 'en de kopie van voor de upgrade ook');
 });
 
 for (const [wat, naald] of Object.entries(NAALD)) {
@@ -119,4 +130,21 @@ test('4. gaat er een regel niet open, dan zegt de export dat zelf', async () => 
   assert.match(csv, /;LET OP;;;"orders-.*\.jsonl: 1 regel\(s\) gaan niet open/);
   assert.match(csv, /1x Paella om mee te nemen/, 'en de rest staat er gewoon in');
   await stopNet(srv.child);
+});
+
+test('5. de kopie van voor de upgrade is terug te zetten zoals PRODUCTION.md het zegt', async () => {
+  const telt = async (naam, metKopie) => {
+    const nieuw = path.join(TMP, naam);
+    fs.cpSync(kopie, nieuw, { recursive: true });
+    if (metKopie) {
+      fs.rmSync(path.join(nieuw, 'store.db'));
+      fs.copyFileSync(path.join(DATA, 'backups', upgradekopie), path.join(nieuw, 'db.json'));
+    }
+    srv = await startServer({ env: { ...ENV, RTG_DATA_DIR: nieuw, RTG_STORE: 'sqlite' } });
+    const { total } = await json(srv.base, '/api/office/timeline', { q: ref }, await eigenaar(srv.base));
+    await stopNet(srv.child);
+    return total;
+  };
+  assert.equal(await telt('dag', false), 0, 'in de dagback-up is het ticket al naar het archief');
+  assert.equal(await telt('voor-de-upgrade', true), 1, 'met de kopie staat het weer in de kast');
 });

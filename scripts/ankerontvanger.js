@@ -45,6 +45,12 @@ const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex');
    andere machine en neemt daarom geen code van het huis over. */
 const HERZEGEL_DOEL = 'rtg-herzegeling-v1\n';
 
+/* Een gewone vergelijking stopt bij het eerste verschil, en dan zegt de antwoordtijd
+   tot waar een poging klopt. Van beide kanten eerst een SHA-256: altijd 32 bytes, dus
+   ook de lengte van de sleutel blijft binnen. */
+const hash = v => crypto.createHash('sha256').update(String(v)).digest();
+const zelfde = (a, b) => crypto.timingSafeEqual(hash(a), hash(b));
+
 function kanoniek(v) {
   if (Array.isArray(v)) return '[' + v.map(kanoniek).join(',') + ']';
   if (v && typeof v === 'object')
@@ -143,7 +149,7 @@ function maakOntvanger({ map, sleutel, publiek, herstelPubliek } = {}) {
 
   const server = http.createServer((req, res) => {
     const stuur = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
-    if (sleutel && req.headers.authorization !== 'Bearer ' + sleutel) return stuur(401, { error: 'sleutel ontbreekt of klopt niet' });
+    if (sleutel && !zelfde(req.headers.authorization || '', 'Bearer ' + sleutel)) return stuur(401, { error: 'sleutel ontbreekt of klopt niet' });
     const pad = new URL(req.url, 'http://x').pathname.replace(/\/+$/, '');
     if (req.method === 'GET' && pad.endsWith('/anker/laatste')) {
       const l = laatste();

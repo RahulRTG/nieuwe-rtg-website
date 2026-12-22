@@ -884,7 +884,15 @@ function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
                  telde de eerste (de sortering op padlengte is stabiel), en dan
                  heette een stap na `ref: main` lokaal. Nu is dat in elke
                  volgorde niet-lokaal: welke boom er dan staat, en wat de
-                 tweede van de eerste laat liggen, leest deze regel niet. */
+                 tweede van de eerste laat liggen, leest deze regel niet.
+                 "Hetzelfde pad" was daarbij een vergelijking van letterlijke
+                 paden. Een checkout voor de stap met een expressie als pad
+                 (`${{ github.workspace }}`), een absoluut pad of een pad
+                 buiten de werkruimte kan de wortel zijn, en een tweede
+                 checkout in een map van de boom waarin de stap draait
+                 (`path: scripts` naast de wortel) vervangt een stuk van die
+                 boom of zet er een map bij: ook niet-lokaal, om dezelfde
+                 reden. */
 const DEZE_MACHINE = /^ubuntu-(?:latest|\d+\.\d+)$/;
 const DEZE_REF = /^\$\{\{\s*github\.sha\s*\}\}$/;
 function werkplaatsVan(ws, job, stap, stappen) {
@@ -907,8 +915,13 @@ function werkplaatsVan(ws, job, stap, stappen) {
   const eerder = stappen.slice(0, Math.max(0, stappen.indexOf(stap)));
   const checkouts = eerder.filter(s => s && typeof s.uses === 'string' && /^actions\/checkout@/.test(s.uses.trim()))
     .map(s => { const w = (s.with && typeof s.with === 'object') ? s.with : {};
-      const p = path.posix.normalize(String(w.path || '.')).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '');
-      return { pad: p === '.' ? '' : p, repo: w.repository, ref: w.ref }; });
+      const ruw = String(w.path || '.').trim();
+      const p = path.posix.normalize(ruw || '.').replace(/^(?:\.\/)+/, '').replace(/\/+$/, '');
+      const vreemd = /\$/.test(ruw) || path.posix.isAbsolute(p) || /^~/.test(p) || p === '..' || p.startsWith('../');
+      return { pad: p === '.' ? '' : p, repo: w.repository, ref: w.ref, ruw, vreemd }; });
+  const vreemd = checkouts.find(c => c.vreemd);
+  if (vreemd) return weiger('checkout', 'de job checkt voor deze stap uit in ' + JSON.stringify(vreemd.ruw) +
+    ', een expressie of een pad buiten de werkruimte; waar die boom landt, en of hij de boom van de stap vervangt, leest deze regel niet');
   if (!stappen.some(s => s && typeof s.uses === 'string' && /^actions\/checkout@/.test(s.uses.trim()))) checkouts.push({ pad: '' });
   const dekt = checkouts.filter(c => !c.pad || uit.werkmap === c.pad || uit.werkmap.startsWith(c.pad + '/'))
     .sort((a, b) => b.pad.length - a.pad.length)[0];
@@ -919,6 +932,9 @@ function werkplaatsVan(ws, job, stap, stappen) {
   if (zelfde.length > 1) return weiger('checkout', 'de job checkt voor deze stap ' + zelfde.length + ' keer uit in ' +
     (dekt.pad ? dekt.pad + '/' : 'de wortel van de werkruimte') + ' (ref ' + zelfde.map(c => c.ref === undefined ? 'zonder' : String(c.ref)).join(', daarna ') +
     '); in de keten vervangt de laatste de boom van de eerste, en welke boom er dan staat leest deze regel niet');
+  const erin = checkouts.filter(c => c.pad !== dekt.pad && (!dekt.pad || c.pad.startsWith(dekt.pad + '/')));
+  if (erin.length) return weiger('checkout', 'de job checkt voor deze stap ook uit in ' + erin.map(c => c.pad + '/').join(', ') + ', binnen ' +
+    (dekt.pad ? dekt.pad + '/' : 'de wortel van de werkruimte') + ' waar de stap draait; in de keten staat daar dan een andere boom of een map erbij, en hier is er alleen deze werkboom');
   if (dekt.repo !== undefined && !/^\$\{\{\s*github\.repository\s*\}\}$/.test(String(dekt.repo)))
     return weiger('checkout', 'de stap draait in een checkout van ' + JSON.stringify(dekt.repo) + ', niet van deze repo');
   if (dekt.pad) return weiger('checkout', 'de stap draait in ' + dekt.pad + '/, een tweede checkout die de keten in deze job maakt' +

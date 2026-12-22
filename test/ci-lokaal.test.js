@@ -1345,7 +1345,44 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
   }
   const kaalDubbel = metCheckout(co().concat(co(['path: .'])));
   assert.match(kaalDubbel.reden, /2 keer uit in de wortel/, 'zonder ref, en `path: .` is de wortel');
-  assert.equal(metCheckout(co().concat(co(['path: tooling']))).lokaal, true, 'een checkout op een ander pad is geen tweede op dit pad');
+  /* Naherstel van de slotkeuring, vondst 4: "hetzelfde pad" vergeleek
+     letterlijke paden. actions/checkout lost `path:` op tegen de werkruimte,
+     dus een expressie of een absoluut pad kan de wortel zijn: met de commit
+     van de run en daarna main in `${{ github.workspace }}` heette de stap
+     lokaal. Een pad dat hier niet te lezen is of buiten de werkruimte valt, is
+     niet-lokaal, op welke checkout voor de stap het ook staat. */
+  for (const pad of ['${{ github.workspace }}', '${{ env.WAAR }}', '/home/runner/work/r/r', '../buiten', 'x/../..', '~/elders']) {
+    for (const reeks of [co(['ref: ${{ github.sha }}']).concat(co(['ref: main', 'path: ' + pad])), co(['path: ' + pad]).concat(co(['ref: main'])), co(['path: ' + pad])]) {
+      const elders = metCheckout(reeks);
+      assert.deepEqual([elders.lokaal, elders.soortReden], [false, 'checkout'], pad);
+      assert.ok(elders.reden.startsWith('de job checkt voor deze stap uit in ' + JSON.stringify(pad) + ', een expressie of een pad buiten de werkruimte'), pad + ': ' + elders.reden);
+    }
+  }
+  /* En een tweede checkout in een map van de boom waarin de stap draait.
+     `path: scripts` naast de wortel vervangt scripts/ van de eerste (de stap
+     `node scripts/check.js` vindt zijn script daar niet meer), en `path:
+     tooling` zet er een map bij die hier niet staat. Dat heette "een ander
+     pad" en dus lokaal. Nu niet-lokaal, in elke volgorde, met de map erbij;
+     het blijft een andere reden dan twee keer op hetzelfde pad. */
+  for (const [reeks, binnen] of [
+    [co(['ref: ${{ github.sha }}']).concat(co(['ref: main', 'path: scripts'])), /^de job checkt voor deze stap ook uit in scripts\/, binnen de wortel van de werkruimte waar de stap draait/],
+    [co(['path: scripts']).concat(co()), /^de job checkt voor deze stap ook uit in scripts\/, binnen de wortel van de werkruimte waar de stap draait/],
+    [co().concat(co(['repository: iemand/anders', 'path: scripts/lib'])), /ook uit in scripts\/lib\/, binnen de wortel/],
+    [co().concat(co(['path: tooling'])), /ook uit in tooling\/, binnen de wortel/],
+    [co().concat(co(['path: tooling'])).concat(co(['path: candidate'])), /ook uit in tooling\/, candidate\/, binnen de wortel/]
+  ]) {
+    const erin = metCheckout(reeks);
+    assert.deepEqual([erin.lokaal, erin.soortReden], [false, 'checkout'], String(binnen));
+    assert.match(erin.reden, binnen);
+  }
+  /* Net zo onder een eigen map: tooling/sub ligt in tooling/, tooling-b en
+     candidate niet. Daar blijft de reden dat de stap in een tweede checkout
+     draait, en twee keer tooling/ blijft twee keer op hetzelfde pad. */
+  const inTooling = reeks => metCheckout(reeks, ['        working-directory: tooling']).reden;
+  assert.match(inTooling(co(['path: tooling']).concat(co(['path: tooling/sub']))), /ook uit in tooling\/sub\/, binnen tooling\/ waar de stap draait/);
+  assert.match(inTooling(co(['path: tooling']).concat(co(['path: tooling-b']))), /^de stap draait in tooling\/, een tweede checkout/);
+  assert.match(tooling.reden, /^de stap draait in tooling\/, een tweede checkout/, 'een checkout naast de map van de stap is er geen in');
+  assert.match(inTooling(co(['path: tooling']).concat(co(['path: tooling', 'ref: main']))), /2 keer uit in tooling\//);
   const erna = W.poortenVan('fixture.yml', ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:', ...co(),
     '      - run: node scripts/check.js', ...co(['ref: main'])].join('\n'))[0];
   assert.equal(W.oordeel(erna).lokaal, true, 'een checkout NA de stap raakt hem niet');

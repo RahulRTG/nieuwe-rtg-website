@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-22T12:08:41.408Z",
-   "commit": "cf561dd8",
+   "op": "2026-12-22T09:36:58.884Z",
+   "commit": "7d47c1b2",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -990,6 +990,7 @@
      "server/kern/comm/gast.js",
      "server/kern/comm/gesprek.js",
      "server/kern/comm/index.js",
+     "server/kern/comm/ledenpoort.js",
      "server/kern/comm/tonen.js",
      "server/kern/comm/werk-lijsten.js",
      "server/kern/comm/werk.js",
@@ -3022,6 +3023,7 @@
      "server/kern/rtgonderzoeker-bronnen.js",
      "server/kern/rtgonderzoeker-handmatig.js",
      "server/kern/rtgonderzoeker.js",
+     "server/kern/rtgone-afsluiten.js",
      "server/kern/rtgone-automatisering.js",
      "server/kern/rtgone-bestuur.js",
      "server/kern/rtgone-idem.js",
@@ -4062,6 +4064,7 @@
      "server/lib/mutatiecontracten-rtfsamen.js",
      "server/lib/mutatiecontracten-rtgboek.js",
      "server/lib/mutatiecontracten-rtgid.js",
+     "server/lib/mutatiecontracten-rtgone-afsluiten.js",
      "server/lib/mutatiecontracten-rugdekking.js",
      "server/lib/mutatiecontracten-salon.js",
      "server/lib/mutatiecontracten-samenvoeging.js",
@@ -4080,6 +4083,7 @@
      "server/lib/mutatiecontracten-tegoedbon.js",
      "server/lib/mutatiecontracten-teruggave.js",
      "server/lib/mutatiecontracten-terugvast.js",
+     "server/lib/mutatiecontracten-terugweg.js",
      "server/lib/mutatiecontracten-ticketcodes.js",
      "server/lib/mutatiecontracten-toestemming.js",
      "server/lib/mutatiecontracten-tweedehand.js",
@@ -4664,6 +4668,7 @@
      "server/routes/member/cadeaukaart.js",
      "server/routes/member/chatstroom.js",
      "server/routes/member/comm-stand.js",
+     "server/routes/member/comm-taal.js",
      "server/routes/member/comm.js",
      "server/routes/member/gegevens.js",
      "server/routes/member/gegevenskaart.js",
@@ -6623,7 +6628,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "eafe832af2b3f776",
+  "ROUTEBRON.json": "8e9e1203dde009db",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6705,10 +6710,10 @@
   }
  },
  "telling": {
-  "capabilities": 5598,
+  "capabilities": 5597,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 75,
+  "zonderHerhaalproef": 74,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -13239,7 +13244,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 94,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13265,7 +13270,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 62,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13278,7 +13283,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 34,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -13330,7 +13335,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/comm.js",
-    "regel": 128,
+    "regel": 140,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35469,7 +35474,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/taal.js",
-    "regel": 11,
+    "regel": 13,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -35482,7 +35487,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/taal.js",
-    "regel": 14,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58313,7 +58318,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 26,
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58322,11 +58327,24 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/rtgone/automatisering/vervalt",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/rtgone.js",
+    "regel": 21,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/rtgone/automatisering/voer",
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 25,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58339,7 +58357,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 24,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58375,6 +58393,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/rtgone/frictie/sluit",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/rtgone.js",
+    "regel": 20,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/rtgone/goedkeuring",
    "rol": "office",
    "bronregistratie": {
@@ -58401,6 +58432,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/rtgone/goedkeuring/intrek",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/rtgone.js",
+    "regel": 22,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/rtgone/intentie",
    "rol": "office",
    "bronregistratie": {
@@ -58411,6 +58455,19 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/rtgone/intentie/herzie",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/rtgone.js",
+    "regel": 19,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -58431,7 +58488,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 22,
+    "regel": 27,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58444,7 +58501,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 23,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58457,7 +58514,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 21,
+    "regel": 26,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58470,7 +58527,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 20,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58483,7 +58540,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 18,
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58496,7 +58553,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
-    "regel": 19,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

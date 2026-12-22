@@ -147,7 +147,7 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 184 regels in de delen
+`public/apps/bestanden/app/` -- 2 delen, 206 regels in de delen
 
 | deel | onderwerp |
 |---|---|

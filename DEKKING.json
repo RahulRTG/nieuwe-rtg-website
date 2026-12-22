@@ -1,28 +1,23 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-22T05:28:16.340Z",
-    "commit": "7c94af9d3b6d0195d121c9583508559e491a0ae7",
+    "op": "2026-12-22T07:55:02.960Z",
+    "commit": "e39ae5bb2783a3d9b067eefa9162ac170db288b5",
     "broncommit": null,
-    "routesToen": 5709
+    "routesToen": 5708
   },
   "herkomst": {
-    "soort": "geimporteerde-waarnemingsunie",
+    "soort": "lokale-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 1,
     "bestanden": [
       {
-        "pad": "routejournaal.log",
-        "bytes": 184312,
-        "sha256": "55221de6ef8451a37b72b80795354cb5614173230da63f61547fc10eecbbaa65"
-      },
-      {
-        "pad": "maandgift-routes.log",
-        "bytes": 11961,
-        "sha256": "3f307abeda7122e1a44e7cabf2bd057e6c025577d43f318efd7d74f6478dfbf6"
+        "pad": "routes.log",
+        "bytes": 3983549,
+        "sha256": "15e42ec80371a001d083eff211cd2e72991c580b63654cbfb097784d9edc3d99"
       }
     ],
-    "suiteStatus": null
+    "suiteStatus": 1
   },
   "kwalificatie": {
     "status": "NIET_VASTGESTELD",
@@ -4000,13 +3995,17 @@
     "POST /api/rtgid/weiger",
     "POST /api/rtgid/wie",
     "POST /api/rtgone/automatisering/herstel",
+    "POST /api/rtgone/automatisering/vervalt",
     "POST /api/rtgone/automatisering/voer",
     "POST /api/rtgone/automatisering/voorbereid",
     "POST /api/rtgone/belofte",
     "POST /api/rtgone/frictie",
+    "POST /api/rtgone/frictie/sluit",
     "POST /api/rtgone/goedkeuring",
     "POST /api/rtgone/goedkeuring/beslis",
+    "POST /api/rtgone/goedkeuring/intrek",
     "POST /api/rtgone/intentie",
+    "POST /api/rtgone/intentie/herzie",
     "POST /api/rtgone/overdracht",
     "POST /api/rtgone/project/bewijs",
     "POST /api/rtgone/project/oplever",

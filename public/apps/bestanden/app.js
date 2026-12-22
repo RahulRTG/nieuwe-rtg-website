@@ -64,9 +64,31 @@
         ? '<span class="hier">' + esc(s.naam) + '</span>'
         : '<button class="ds-knop" type="button" data-ga="' + s.id + '">' + esc(s.naam) + '</button>');
     });
+    /* Een map kon gemaakt worden, maar niet hernoemd of weggehaald, terwijl
+       de server beide kent en een bestand wel te hernoemen is. */
+    if (stap.length) h += ' <button class="ds-knop" type="button" data-mapdoe="naam">Hernoem map</button>' +
+      ' <button class="ds-knop" type="button" data-mapdoe="weg">Map weghalen</button>';
     $('#pad').innerHTML = h;
     Array.prototype.forEach.call($('#pad').querySelectorAll('[data-ga]'), function (el) {
       el.addEventListener('click', function () { hier = el.dataset.ga || null; teken(); });
+    });
+    Array.prototype.forEach.call($('#pad').querySelectorAll('[data-mapdoe]'), function (el) {
+      el.addEventListener('click', function () {
+        var map = stap[stap.length - 1], wat = { id: map.id };
+        if (el.dataset.mapdoe === 'naam') {
+          var naam = prompt('Hoe moet de map heten?', map.naam);
+          if (!naam || !naam.trim() || naam.trim() === map.naam) return;
+          wat.naam = naam.trim();
+        } else {
+          if (!confirm('Wilt u de map "' + map.naam + '" weghalen? De inhoud gaat een niveau omhoog; er wordt niets verwijderd.')) return;
+          wat.weg = true;
+        }
+        api('map', wat).then(function (r) {
+          if (r.body.error) return meld(r.body.error);
+          if (wat.weg) hier = map.ouder || null;
+          laad();
+        });
+      });
     });
   }
   function rijtje(it) {

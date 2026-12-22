@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-22T12:08:41.408Z",
-  "commit": "cf561dd8",
+  "op": "2026-12-22T09:36:58.884Z",
+  "commit": "7d47c1b2",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -988,6 +988,7 @@
     "server/kern/comm/gast.js",
     "server/kern/comm/gesprek.js",
     "server/kern/comm/index.js",
+    "server/kern/comm/ledenpoort.js",
     "server/kern/comm/tonen.js",
     "server/kern/comm/werk-lijsten.js",
     "server/kern/comm/werk.js",
@@ -3020,6 +3021,7 @@
     "server/kern/rtgonderzoeker-bronnen.js",
     "server/kern/rtgonderzoeker-handmatig.js",
     "server/kern/rtgonderzoeker.js",
+    "server/kern/rtgone-afsluiten.js",
     "server/kern/rtgone-automatisering.js",
     "server/kern/rtgone-bestuur.js",
     "server/kern/rtgone-idem.js",
@@ -4060,6 +4062,7 @@
     "server/lib/mutatiecontracten-rtfsamen.js",
     "server/lib/mutatiecontracten-rtgboek.js",
     "server/lib/mutatiecontracten-rtgid.js",
+    "server/lib/mutatiecontracten-rtgone-afsluiten.js",
     "server/lib/mutatiecontracten-rugdekking.js",
     "server/lib/mutatiecontracten-salon.js",
     "server/lib/mutatiecontracten-samenvoeging.js",
@@ -4078,6 +4081,7 @@
     "server/lib/mutatiecontracten-tegoedbon.js",
     "server/lib/mutatiecontracten-teruggave.js",
     "server/lib/mutatiecontracten-terugvast.js",
+    "server/lib/mutatiecontracten-terugweg.js",
     "server/lib/mutatiecontracten-ticketcodes.js",
     "server/lib/mutatiecontracten-toestemming.js",
     "server/lib/mutatiecontracten-tweedehand.js",
@@ -4662,6 +4666,7 @@
     "server/routes/member/cadeaukaart.js",
     "server/routes/member/chatstroom.js",
     "server/routes/member/comm-stand.js",
+    "server/routes/member/comm-taal.js",
     "server/routes/member/comm.js",
     "server/routes/member/gegevens.js",
     "server/routes/member/gegevenskaart.js",
@@ -6631,9 +6636,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5709,
+  "routerRoutes": 5708,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5705,
+  "routerRoutesMetBestand": 5704,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6641,7 +6646,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 790,
+  "alleenRouter": 789,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -10961,13 +10966,17 @@
   "POST /api/rtgid/weiger",
   "POST /api/rtgid/wie",
   "POST /api/rtgone/automatisering/herstel",
+  "POST /api/rtgone/automatisering/vervalt",
   "POST /api/rtgone/automatisering/voer",
   "POST /api/rtgone/automatisering/voorbereid",
   "POST /api/rtgone/belofte",
   "POST /api/rtgone/frictie",
+  "POST /api/rtgone/frictie/sluit",
   "POST /api/rtgone/goedkeuring",
   "POST /api/rtgone/goedkeuring/beslis",
+  "POST /api/rtgone/goedkeuring/intrek",
   "POST /api/rtgone/intentie",
+  "POST /api/rtgone/intentie/herzie",
   "POST /api/rtgone/overdracht",
   "POST /api/rtgone/project/bewijs",
   "POST /api/rtgone/project/oplever",
@@ -15551,7 +15560,7 @@
   {
    "route": "POST /api/comm/begin",
    "bestand": "server/routes/member/comm.js",
-   "regel": 94,
+   "regel": 106,
    "samengesteld": false
   },
   {
@@ -15563,13 +15572,13 @@
   {
    "route": "POST /api/comm/gesprek",
    "bestand": "server/routes/member/comm.js",
-   "regel": 62,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/comm/inbox",
    "bestand": "server/routes/member/comm.js",
-   "regel": 34,
+   "regel": 45,
    "samengesteld": false
   },
   {
@@ -15593,7 +15602,7 @@
   {
    "route": "POST /api/comm/stuur",
    "bestand": "server/routes/member/comm.js",
-   "regel": 128,
+   "regel": 140,
    "samengesteld": false
   },
   {
@@ -25937,13 +25946,13 @@
   {
    "route": "POST /api/member/taal",
    "bestand": "server/routes/member/taal.js",
-   "regel": 11,
+   "regel": 13,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/taal/zet",
    "bestand": "server/routes/member/taal.js",
-   "regel": 14,
+   "regel": 16,
    "samengesteld": false
   },
   {
@@ -36473,19 +36482,25 @@
   {
    "route": "POST /api/rtgone/automatisering/herstel",
    "bestand": "server/routes/rtgone.js",
-   "regel": 26,
+   "regel": 31,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtgone/automatisering/vervalt",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/automatisering/voer",
    "bestand": "server/routes/rtgone.js",
-   "regel": 25,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/automatisering/voorbereid",
    "bestand": "server/routes/rtgone.js",
-   "regel": 24,
+   "regel": 29,
    "samengesteld": false
   },
   {
@@ -36501,6 +36516,12 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/rtgone/frictie/sluit",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 20,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/rtgone/goedkeuring",
    "bestand": "server/routes/rtgone.js",
    "regel": 16,
@@ -36513,9 +36534,21 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/rtgone/goedkeuring/intrek",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 22,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/rtgone/intentie",
    "bestand": "server/routes/rtgone.js",
    "regel": 12,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtgone/intentie/herzie",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 19,
    "samengesteld": false
   },
   {
@@ -36527,37 +36560,37 @@
   {
    "route": "POST /api/rtgone/project/bewijs",
    "bestand": "server/routes/rtgone.js",
-   "regel": 22,
+   "regel": 27,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/project/oplever",
    "bestand": "server/routes/rtgone.js",
-   "regel": 23,
+   "regel": 28,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/project/taak",
    "bestand": "server/routes/rtgone.js",
-   "regel": 21,
+   "regel": 26,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/project/van-mail",
    "bestand": "server/routes/rtgone.js",
-   "regel": 20,
+   "regel": 25,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/rol/geef",
    "bestand": "server/routes/rtgone.js",
-   "regel": 18,
+   "regel": 23,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/rol/trek",
    "bestand": "server/routes/rtgone.js",
-   "regel": 19,
+   "regel": 24,
    "samengesteld": false
   },
   {

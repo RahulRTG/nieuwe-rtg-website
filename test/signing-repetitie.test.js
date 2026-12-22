@@ -33,12 +33,13 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const trust = require('../server/config/release-trust');
 const { tweedeAnkers, geheimen } = require('./release-trust-fixture');
+const { maakGetekendeVrijgave } = require('./foundation-vrijgave-fixture');
 const { KAN_TEKENEN, KAN_CONTROLEREN, tweedePaar } = require('./lib/hybride-sleutels');
 const VAST = require('./fixtures/hybride-handtekening.json');
 
 const BRON = path.join(__dirname, '..');
 const STARTPUNTEN = ['scripts/imageherkomst.js', 'scripts/kwalificatie.js', 'scripts/bron-release-bewijs.js',
-  'scripts/release-bewijs.js', 'scripts/lib/productie-vrijgave.js'];
+  'scripts/release-bewijs.js', 'scripts/lib/productie-vrijgave.js', 'scripts/external-release-teken.js'];
 const DATA = ['package.json', 'package-lock.json', 'motor/Cargo.lock', '.nvmrc'];
 
 /* Alleen wat de stappen werkelijk laden, gevolgd over hun eigen require's
@@ -92,13 +93,15 @@ function opstelling(t, hybride = false) {
     fs.mkdirSync(path.join(root, 'deploy'), { recursive: true });
     fs.writeFileSync(path.join(root, rol.publicFile), pem(rollen[naam].publicKey, 'spki'));
   }
-  if (hybride) tweedeAnkers(root, rollen);
+  if (hybride) tweedeAnkers(root, rollen, hybride === true ? undefined : hybride);
+  const runner = crypto.generateKeyPairSync('ed25519');
+  fs.writeFileSync(path.join(root, 'deploy', 'evidence-runner-v1.pub'), pem(runner.publicKey, 'spki'));
   const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' });
   for (const a of [['init', '--quiet'], ['config', 'user.email', 'repetitie@test.invalid'],
     ['config', 'user.name', 'Repetitie'], ['add', '.'], ['commit', '--quiet', '-m', 'kandidaat']])
     assert.equal(git(...a).status, 0, 'git ' + a.join(' '));
   const commit = git('rev-parse', 'HEAD').stdout.trim();
-  return { root, rollen, commit };
+  return { root, rollen, runner, commit };
 }
 
 const CI = { GITHUB_WORKFLOW: 'Release-imagekandidaat', GITHUB_RUN_ID: '4242', RUNNER_NAME: 'repetitie' };
@@ -285,6 +288,40 @@ test('generale repetitie met twee ankers: een ontbrekend, verwisseld of beschadi
   probeer(goed, /ML-DSA-87-vertrouwensanker is ongeldig.*niet terug op alleen Ed25519/);
   fs.writeFileSync(anker, tweedePaar().publiek);
   probeer(goed, KAN_TEKENEN ? /RTG_RELEASE_SIGN_KEY_PQ hoort niet bij/ : WEIGERT);
+});
+
+/* De tweede ondertekenaar: de beoordelaar van het externe dossier. Zijn script
+   draait op zijn eigen host, dus ook met de Node die daar toevallig staat. */
+for (const hybride of [false, true]) test('generale repetitie' + (hybride ? ' met twee ankers voor de beoordelaar' : '') +
+  ': external-release-teken.js tekent als proces alleen een dossier dat bij zijn anker hoort', t => {
+  const { root, rollen, runner, commit } = opstelling(t, hybride && ['EVIDENCE']);
+  const dossier = path.join(root, '.release', 'external-release.json'), sig = path.join(root, '.release', 'external-release.sig');
+  maakGetekendeVrijgave(root, { commit, sleutels: rollen.EVIDENCE, buildKeys: rollen.BUILD, runnerKeys: runner, runtimeBewijs: false, ongetekend: true });
+  const teken = env => run(root, ['scripts/external-release-teken.js'], env);
+  const weigert = (env, tekst) => {
+    const r = teken(env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, tekst);
+    assert.doesNotMatch(r.stdout + r.stderr, /PRIVATE KEY/);
+    assert.equal(fs.existsSync(sig), false, 'er ligt een handtekening die er niet mag zijn');
+  };
+  const goed = geheimen(rollen, 'EVIDENCE');
+  weigert({}, /RTG_EVIDENCE_SIGN_KEY ontbreekt/);
+  weigert({ RTG_EVIDENCE_SIGN_KEY: pem(rollen.BUILD.privateKey, 'pkcs8'), RTG_EVIDENCE_SIGN_KEY_PQ: goed.RTG_EVIDENCE_SIGN_KEY_PQ || '' },
+    hybride && !KAN_TEKENEN ? /hoort niet bij het vaste vertrouwensanker|gebruik Node 24\.7/ : /RTG_EVIDENCE_SIGN_KEY hoort niet bij het vaste vertrouwensanker/);
+  if (hybride) {
+    weigert({ RTG_EVIDENCE_SIGN_KEY: goed.RTG_EVIDENCE_SIGN_KEY }, /RTG_EVIDENCE_SIGN_KEY_PQ ontbreekt/);
+    // een dossier dat nog voor de ratel is opgemaakt
+    const bytes = fs.readFileSync(dossier);
+    fs.writeFileSync(dossier, JSON.stringify({ ...JSON.parse(bytes), ondertekenDomein: 'RTG:EXTERNAL-EVIDENCE:v1' }));
+    weigert(goed, /Dossier geweigerd: ondertekendomein-is-niet:RTG:EXTERNAL-EVIDENCE:v2/);
+    fs.writeFileSync(dossier, bytes);
+    if (!KAN_TEKENEN) return weigert(goed, WEIGERT);
+  }
+  const r = teken(goed);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Extern dossier ondertekend voor /);
+  assert.match(fs.readFileSync(sig, 'ascii'), hybride ? /^v2\.[A-Za-z0-9+/=]{88}\.[A-Za-z0-9+/=]{6172}\n$/ : /^[A-Za-z0-9+/]{86}==\n$/);
 });
 
 test('een hybride herkomst van een andere uitvoering is als proces na te kijken, ook door een Node die niet kan tekenen', t => {

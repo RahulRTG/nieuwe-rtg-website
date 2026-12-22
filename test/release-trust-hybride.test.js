@@ -111,11 +111,12 @@ test('het vaste voorbeeld van een andere uitvoering: goed op elke Node die ML-DS
     assert.throws(() => trust.verify('BUILD', inhoud, voorbeeld.handtekening, anker), h.isRuntimeWeigering);
     const uitslag = trust.beoordeel('BUILD', inhoud, voorbeeld.handtekening, anker);
     assert.equal(uitslag.ok, false);
+    assert.equal(uitslag.code, 'HYBRIDE_RUNTIME');
     assert.match(uitslag.uitleg, /Node 24\.7/);
     return;
   }
-  assert.deepEqual(trust.beoordeel('BUILD', inhoud, voorbeeld.handtekening, anker), { ok:true, uitleg:'' });
-  assert.deepEqual(trust.beoordeel('BUILD', Buffer.from('iets anders'), voorbeeld.handtekening, anker), { ok:false, uitleg:'' });
+  assert.deepEqual(trust.beoordeel('BUILD', inhoud, voorbeeld.handtekening, anker), { ok:true, code:'', uitleg:'' });
+  assert.deepEqual(trust.beoordeel('BUILD', Buffer.from('iets anders'), voorbeeld.handtekening, anker), { ok:false, code:'', uitleg:'' });
   assert.equal(trust.verify('EVIDENCE', inhoud, voorbeeld.handtekening, anker), false);
   // Alleen het tweede anker anders: de Ed25519-helft klopt nog, en dat is niet genoeg.
   fs.writeFileSync(tweede(root, 'BUILD'), h.tweedePaar().publiek);

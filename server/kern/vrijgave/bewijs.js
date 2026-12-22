@@ -7,8 +7,9 @@
        bestand van de draaiende code ertegen. Een gekopieerd bewijs van commit A
        geeft code B dus nooit vrij.
      - server/config/external-release.js `controleerBestanden()` controleert het
-       externe dossier: Ed25519-handtekening op het gepinde anker, de commit, en
-       de hash van ieder bewijsbestand per controle.
+       externe dossier: de handtekening onder het gepinde anker (Ed25519, en ook
+       ML-DSA-87 zodra dat anker er staat), de commit, en de hash van ieder
+       bewijsbestand per controle.
    Deze module zet die twee achter elkaar, per capability met haar EIGEN lijst
    controles, en voegt twee dingen toe die voor geld nodig zijn en daar niet
    stonden:
@@ -28,8 +29,10 @@
 
    DE PRIJS VAN DE CONTROLE, en waarom er een cache is. Het releasebewijs
    verifieert ieder bestand van de runtime; dat per verzoek doen is onbetaalbaar.
-   Het oordeel wordt daarom bewaard tot een van de bewijsbestanden van grootte,
-   tijd of inode verandert, en hoogstens VIJF MINUTEN. Dat is geen uitstel van
+   Het oordeel wordt daarom bewaard tot een van de bewijsbestanden of van de
+   publieke sleutels in deploy/ van grootte, tijd of inode verandert, en hoogstens
+   VIJF MINUTEN. Een vervangen sleutel is een ingetrokken sleutel en telt dus ook
+   geen vijf minuten door. Dat is geen uitstel van
    de noodknop: uitzetten loopt via ./stand.js en is niet aan deze cache
    gebonden. Bewijs dat tijdens het draaien VERDWIJNT, valt binnen een
    verzoek weg (de stat ziet het meteen); bewijs dat erbij komt telt binnen
@@ -110,10 +113,15 @@ function standaardBronnen(root) {
   const dossierPad = () => fv.dossierPaden(root).find(p => {
     try { return fs.lstatSync(p).isFile(); } catch (e) { return false; }
   }) || null;
+  const deploy = path.join(root, 'deploy');
+  const ankers = () => {
+    try { return fs.readdirSync(deploy).filter(n => n.endsWith('.pub')).sort().map(n => path.join(deploy, n)); }
+    catch (e) { return [deploy]; }
+  };
   return {
     paden() {
       const d = dossierPad();
-      const uit = [path.join(root, 'release-bewijs.json')];
+      const uit = [path.join(root, 'release-bewijs.json'), ...ankers()];
       if (d) { const p = extern.padenVoorDossier(d, root); uit.push(p.dossierPad, p.handtekeningPad); }
       return uit;
     },

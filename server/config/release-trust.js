@@ -61,15 +61,16 @@ function verify(name, bytes, signature, anker) {
   const entry = role(name);
   return !(anker && anker.naam && anker.naam !== name) && keur(entry, bytes, signature, anker);
 }
-/* Voor wie klachten verzamelt: { ok, uitleg }. `uitleg` plakt achter de klacht en
-   zegt wanneer het niet aan de sleutel ligt: deze Node kan het niet nakijken, of de
-   handtekening is klassiek terwijl de rol er twee vraagt. Afgekeurd is het altijd. */
+/* Voor wie klachten verzamelt: { ok, code, uitleg }. `uitleg` plakt achter de klacht
+   en zegt wanneer het niet aan de sleutel ligt: deze Node kan het niet nakijken, of de
+   handtekening is klassiek terwijl de rol er twee vraagt. `code` zegt hetzelfde voor
+   een machine. Afgekeurd is het in beide gevallen. */
 function beoordeel(name, bytes, signature, anker) {
   try {
     const ok = verify(name, bytes, signature, anker);
-    const klassiek = !ok && !!anker && anker.hybride && KLASSIEK.test(String(signature || ''));
-    return { ok, uitleg:klassiek ? ' (alleen Ed25519; sinds zijn tweede anker vraagt ' + name + ' beide handtekeningen, zie deploy/TRUST.md)' : '' };
-  } catch (e) { if (!hybride.isRuntimeFout(e)) throw e; return { ok:false, uitleg:' (' + e.message + ')' }; }
+    if (ok || !anker || !anker.hybride || !KLASSIEK.test(String(signature || ''))) return { ok, code:'', uitleg:'' };
+    return { ok, code:'ALLEEN_ED25519', uitleg:' (alleen Ed25519; sinds zijn tweede anker vraagt ' + name + ' beide handtekeningen, zie deploy/TRUST.md)' };
+  } catch (e) { if (!hybride.isRuntimeFout(e)) throw e; return { ok:false, code:e.code, uitleg:' (' + e.message + ')' }; }
 }
 
 function leesSleutelbestand(file) {

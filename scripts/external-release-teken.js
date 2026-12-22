@@ -2,7 +2,8 @@
 /* Onderteken een reeds door onafhankelijke partijen aangeleverd dossier.
    Dit maakt geen enkele controle groen: iedere PASS en ieder bewijsbestand
    moet al bestaan en kloppen. De privésleutel komt uitsluitend uit de secret
-   RTG_EVIDENCE_SIGN_KEY; het vaste evidence-anker staat in deploy/. */
+   RTG_EVIDENCE_SIGN_KEY; het vaste evidence-anker staat in deploy/. Heeft die rol
+   daar een tweede anker, dan ook uit RTG_EVIDENCE_SIGN_KEY_PQ, en tekenen beide. */
 'use strict';
 
 const fs = require('node:fs');
@@ -22,7 +23,8 @@ function teken(root = ROOT, env = process.env) {
   const paden = extern.padenVoorDossier(path.join(root, '.release', 'external-release.json'), root);
   const dossierBytes = extern.leesRegulier(paden.dossierPad, extern.MAX_DOSSIER_BYTES);
   const dossier = JSON.parse(dossierBytes.toString('utf8'));
-  const structuur = extern.controleerStructuur(dossier, commit, extern.ALLE_CONTROLES);
+  const structuur = extern.controleerStructuur(dossier, commit, extern.ALLE_CONTROLES,
+    { domein:trust.anchors(root).EVIDENCE.domein });
   if (!structuur.ok) throw new Error('Dossier geweigerd: ' + structuur.reden + '.');
   const map = fs.lstatSync(paden.bewijsRoot);
   if (!map.isDirectory() || map.isSymbolicLink()) throw new Error('Externe bewijsmap is niet regulier.');

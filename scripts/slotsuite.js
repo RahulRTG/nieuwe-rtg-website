@@ -1002,7 +1002,7 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
    zonder grens 360 minuten, de standaard van GitHub; hier stond de 90 minuten
    van elke andere stap, en dan slaagde een storm die de keten afbreekt. */
 const BEPROEVING = 'scripts/beproeving.js';
-const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', ['RTG_BEPROEVING_EXPECTED_COMMIT']]]);
+const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);
 function voorDeStorm(s) {
   if (!s || s.if !== undefined || s['continue-on-error'] !== undefined) return false;
   if (typeof s.uses === 'string') return s.run === undefined && /^actions\/(?:checkout|setup-node)@[\w.-]+$/.test(s.uses.trim());

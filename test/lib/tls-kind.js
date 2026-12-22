@@ -45,7 +45,7 @@ function vertrouwen(namen) {
       });
     });
   }
-  return { ec, rsa, inKind };
+  return { ec, rsa, ca, inKind };
 }
 
 module.exports = { vertrouwen };

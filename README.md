@@ -1287,6 +1287,13 @@ noodadres gewoon laden; de API antwoordt dan met een nette uitleg en de apps
 tonen hun demoweergave tot de hoofdservers terug zijn. Eigen status:
 `GET /nood/health`.
 
+De lijn naar de hoofdingang is TLS 1.3 met een hybride sleuteluitwisseling, of
+hij is er niet. Kan wat er voor de hoofdingang staat dat nog niet, dan gaat er
+geen API-verkeer door en zegt `/nood/health` waarom; `RTG_TLS_INTERN_VOORKEUR` is
+de uitgesproken uitzondering. Onversleuteld gaat hij alleen naar deze machine
+zelf. De noodserver luistert op http: zet er TLS voor. Toets:
+`test/nood.test.js`.
+
 Alle apps zijn ook op desktop te openen: de telefoon-apps (leden-app,
 partner-apps, PDA) tonen op een breed scherm een gecentreerd toestelkader, de
 backoffice is een volwaardige desktopwerkplek, en elke app is als PWA ook op

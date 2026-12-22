@@ -13,17 +13,48 @@
      zelf terug op hun demoweergave.
 
    Starten:  RTG_HOOFD_URL=https://rahultravelgroup.example node server/nood.js
-   Poort:    RTG_NOOD_POORT (standaard 3100)                              */
+   Poort:    RTG_NOOD_POORT (standaard 3100)
+
+   DE LIJN NAAR DE HOOFDINGANG draagt de sessies van iedereen die hier zit. Beide
+   kanten zijn van RTG, dus: TLS 1.3 met een hybride sleuteluitwisseling, of geen
+   verbinding (lib/tls-beleid.js, intern). Staat er voor de hoofdingang iets dat
+   dat nog niet kan, dan is RTG_TLS_INTERN_VOORKEUR=<host> de uitgesproken
+   uitzondering. Kijk dat na voordat het nodig is: /nood/health zegt wat er is
+   afgesproken, of waarom er niets is afgesproken.
+
+   DEZE POORT ZELF spreekt gewoon http. Zet er TLS voor (proxy of tunnel); dat
+   stuk van de lijn valt dus buiten dit beleid. */
 
 const express = require('./web');
 const http = require('http');
 const https = require('https');
 const path = require('path');
+const beleid = require('./lib/tls-beleid');
+const { isLoopback } = require('./lib/luisteradres');
+const { adresSoort } = require('./config/adressoort');
 
 const POORT = Number(process.env.RTG_NOOD_POORT || 3100);
 const HOOFD = (process.env.RTG_HOOFD_URL || 'http://localhost:3000').replace(/\/$/, '');
 const hoofdUrl = new URL(HOOFD);
 const agent = hoofdUrl.protocol === 'https:' ? https : http;
+
+/* Deze server draait los en komt dus niet langs de startkeuring van de app. Wat
+   hij niet mag, zegt hij daarom zelf, en dan start hij niet. */
+if (agent === http && !isLoopback(hoofdUrl.hostname) &&
+    (process.env.NODE_ENV === 'production' || adresSoort(hoofdUrl.hostname) === 'openbaar'))
+  throw new Error('RTG_HOOFD_URL=' + HOOFD + ' is onversleuteld; naar een andere machine gaat het API-verkeer alleen over https.');
+const NAAR_HOOFD = { hostname: hoofdUrl.hostname, port: hoofdUrl.port || (agent === https ? 443 : 80),
+  ...(agent === https ? beleid.intern(hoofdUrl.hostname) : {}) };
+
+/* Een weigering op het beleid lijkt van buiten op een storing. Dan zoekt iemand
+   op de dag dat het telt op de verkeerde plek; daarom zijn eigen regel. */
+let geweigerdGemeld = false;
+function waaromNiet(e) {
+  if (!beleid.weigertHybride(e)) return 'niet bereikbaar (' + ((e && (e.code || e.message)) || 'onbekend') + ')';
+  const reden = hoofdUrl.host + ' spreekt geen TLS 1.3 met een hybride groep (zie RTG_TLS_INTERN_VOORKEUR)';
+  if (!geweigerdGemeld) { geweigerdGemeld = true; console.error('[nood] GEEN DOORGIFTE: ' + reden); }
+  return reden;
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -36,26 +67,26 @@ app.use((req, res, next) => {
   next();
 });
 
-// eigen status, los van de hoofdservers: zijn wij er, en is de hoofdingang er?
-app.get('/nood/health', (req, res) => {
-  const probe = agent.request({
-    hostname: hoofdUrl.hostname, port: hoofdUrl.port || (hoofdUrl.protocol === 'https:' ? 443 : 80),
-    path: '/api/health', method: 'GET', timeout: 3000
-  }, up => {
+// is de hoofdingang er, en wat is er op die lijn afgesproken?
+function peilHoofd(klaar) {
+  const probe = agent.request({ ...NAAR_HOOFD, path: '/api/health', method: 'GET', timeout: 3000 }, up => {
     up.resume();
-    res.json({ ok: true, nood: true, poort: POORT, hoofd: up.statusCode === 200, hoofdUrl: HOOFD });
+    klaar({ hoofd: up.statusCode === 200, lijn: beleid.meldKlassiek(hoofdUrl.hostname, up.socket) });
   });
   probe.on('timeout', () => probe.destroy(new Error('timeout')));
-  probe.on('error', () => res.json({ ok: true, nood: true, poort: POORT, hoofd: false, hoofdUrl: HOOFD }));
+  probe.on('error', e => klaar({ hoofd: false, reden: waaromNiet(e) }));
   probe.end();
-});
+}
+
+// eigen status, los van de hoofdservers
+app.get('/nood/health', (req, res) =>
+  peilHoofd(stand => res.json({ ok: true, nood: true, poort: POORT, hoofdUrl: HOOFD, ...stand })));
 
 /* API-doorgifte naar de hoofdingang. Streaming in beide richtingen, zodat
    ook SSE (realtime meldingen) en CSV-downloads gewoon werken. */
 app.use('/api', (req, res) => {
   const doorgifte = agent.request({
-    hostname: hoofdUrl.hostname,
-    port: hoofdUrl.port || (hoofdUrl.protocol === 'https:' ? 443 : 80),
+    ...NAAR_HOOFD,
     path: '/api' + req.url,
     method: req.method,
     headers: { ...req.headers, host: hoofdUrl.host },
@@ -64,7 +95,8 @@ app.use('/api', (req, res) => {
     res.writeHead(antwoord.statusCode, antwoord.headers);
     antwoord.pipe(res);
   });
-  const nietBereikbaar = () => {
+  const nietBereikbaar = e => {
+    waaromNiet(e);
     if (res.headersSent) return res.end();
     res.status(503).json({
       error: 'De hoofdservers zijn op dit moment niet bereikbaar. U zit op de noodserver: de apps en pagina’s blijven werken, en zodra de hoofdservers terug zijn doet ook inloggen en boeken het hier direct weer.',
@@ -82,4 +114,5 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.listen(POORT, () => {
   console.log('[nood] RTG-noodserver luistert op poort ' + POORT + ' · hoofdingang: ' + HOOFD);
   console.log('[nood] bedoeld voor een andere machine/hoster dan de hoofdservers');
+  peilHoofd(s => { if (!s.hoofd) console.warn('[nood] de hoofdingang antwoordt nu niet: ' + (s.reden || 'geen 200 op /api/health')); });
 });

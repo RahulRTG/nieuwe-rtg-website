@@ -104,6 +104,14 @@
     catch (fout) { melding(fout.message); } finally { knop.disabled = false; }
   });
   root.addEventListener('submit', async function (e) {
+    if (e.target.id === 'drIntrekForm') {
+      e.preventDefault();
+      var waarom = String(new FormData(e.target).get('reden') || '').trim();
+      if (!waarom) { melding('Zeg kort waarom u het voorstel intrekt.'); return; }
+      try { await api('/api/rtgone/goedkeuring/intrek', { id: gekozenId, reden: waarom }); await laad(); open('besluit'); melding('Uw voorstel is ingetrokken.'); }
+      catch (fout) { melding(fout.message); }
+      return;
+    }
     if (e.target.id !== 'drBesluitForm') return; e.preventDefault();
     var fd = new FormData(e.target), reden = String(fd.get('reden') || '').trim();
     if (!reden) { melding('Leg kort vast waarom u deze keuze maakt.'); e.target.elements.reden.focus(); return; }

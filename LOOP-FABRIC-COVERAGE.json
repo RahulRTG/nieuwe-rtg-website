@@ -23320,7 +23320,7 @@
         "routeCount": 218,
         "mutationRoutes": 218,
         "declaredMutationSemantics": 73,
-        "sourceFileCount": 11,
+        "sourceFileCount": 12,
         "kernelDependencyCount": 1,
         "screenCount": 14,
         "sourceFiles": [
@@ -23330,6 +23330,7 @@
           "server/routes/rtfos/governance.js",
           "server/routes/rtfos/incasso.js",
           "server/routes/rtfos/index.js",
+          "server/routes/rtfos/maandgift.js",
           "server/routes/rtfos/netwerk.js",
           "server/routes/rtfos/opvang.js",
           "server/routes/rtfos/portalen.js",

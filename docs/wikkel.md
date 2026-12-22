@@ -124,12 +124,39 @@ drie kanten: de ontvanger, de balie en het merk (alleen zichtbaar voor de eigena
 
 ## 6. Zo werkt het voor het merk
 
-1. Het merk kiest water, maandverband of voedsel, en een aantal.
+1. Het merk kiest water, maandverband of voedsel, een aantal, een of meer
+   plekken, en eenmalig of elke maand. Bij maandverband kiest het ook of het aan
+   jongeren onder de 18 geeft.
 2. Een medewerker van RTG keurt merk, tekst en beeld.
 3. Het merk betaalt vooraf en krijgt een factuur, geen giftbewijs.
 4. Het merk ziet aantallen per stad en maand, nooit mensen. Kleine groepen toont
    RTG niet.
 5. Wat overblijft, gaat naar hetzelfde product of terug naar het merk.
+
+### Kiezen waar het heen gaat
+
+Een merk kiest zelf de plekken, bijvoorbeeld rond zijn eigen winkels. Het ziet per
+plek hoeveel er nog ligt. Zonder extra regel gaat dan veel naar populaire buurten
+en weinig naar plekken waar niemand adverteert. Daarom:
+
+- **10% van elke campagne gaat naar waar het bijna op is.** Dat staat vooraf op het
+  scherm en op de factuur.
+- Een merk kiest een plek, nooit een soort mensen. RTG toont voorraad en geen
+  gegevens over armoede in een buurt.
+- Geen enkel merk krijgt een plek voor zich alleen.
+- Een school kan een uitgiftepunt zijn, maar dan altijd met de neutrale wikkel.
+- Bij water beslissen gemeente en waterbedrijf mee over de plek.
+
+### Kiezen of jongeren meedoen
+
+| Keuze van het merk | Wat er gebeurt |
+|---|---|
+| **Ja** (staat vooraf aan) | Een deel van de pakken, als aanname 20%, krijgt de neutrale wikkel |
+| **Nee** | Alle pakken krijgen de merkwikkel. Jongeren krijgen een neutraal pak dat een ander betaalt |
+
+**Een nee van een merk is nooit een nee aan de balie.** Is er geen neutraal pak
+meer, dan haalt de balie de wikkel van een ander pak. RTG legt dit vooraf vast in
+de afspraak met het merk. En ook bij een ja ziet een jongere nooit reclame.
 
 ### Zo blijft het eerlijk
 
@@ -149,6 +176,20 @@ bij één balie zijn een reden om te bellen, niet om bezoekers te weigeren.
 **Eerlijk over de grens:** dit maakt misbruik klein en zichtbaar, niet onmogelijk.
 Met twee telefoons kan iemand twee pakken halen. Dat voorkomen vraagt namen, en
 dat schrikt juist mensen af die het nodig hebben.
+
+### Wat het concept verder beter maakt
+
+| Verbetering | Waarom | In het ontwerp |
+|---|---|---|
+| **Voorraad zien voordat je gaat** | Niemand loopt voor niets naar een lege balie. De ontvanger ziet "op voorraad" of "nu op", geen aantallen, want dat geeft druk | Ja |
+| **10% naar tekorten** | Ook plekken zonder merk blijven gevuld | Ja |
+| **Elke maand betalen** | De behoefte is er elke maand; losse acties laten gaten vallen | Ja |
+| **Samen betalen** | De bakker en de kapper kunnen samen een wikkel delen vanaf bijvoorbeeld 25 pakken per zaak: "Betaald door ondernemers in Zuid" | Nog niet |
+| **Nuttige binnenkant** | De binnenkant van de wikkel is reclamevrij en wijst de weg naar gratis hulp, bijvoorbeeld bij geldzorgen | Nog niet |
+
+**Mijn eerste keuze na de proef is samen betalen.** Het maakt RTG minder
+afhankelijk van een paar grote merken en past bij de ondernemers die al op het
+platform zitten.
 
 ## 7. Grenzen
 
@@ -216,6 +257,8 @@ De eerste optie is steeds het advies.
 **Al besloten (22 december 2026):** RTG verdient hier niets aan en levert de
 techniek. De verpakking is echt en wordt betaald.
 
+Ook besloten: een merk kiest zelf de plekken en of het aan jongeren geeft.
+
 1. **Wie betaalt de verpakking?**
    - **A. Het merk, als zichtbare post op de factuur.** Het merk krijgt er de
      reclameruimte voor; maakt een pak wel duurder.
@@ -234,6 +277,12 @@ techniek. De verpakking is echt en wordt betaald.
    - B. Water. Eenvoudig voor de gebruiker, maar plaatsing hangt af van gemeente en
      waterbedrijf.
    - C. Voedsel. Grote behoefte, maar de meeste regels en de hoogste kosten.
+
+5. **Hoeveel gaat er naar plekken met een tekort?**
+   - **A. 10% van elke campagne.** Klein genoeg voor het merk, maar vult niet elk
+     tekort.
+   - B. 25%. Eerlijker verdeeld, maar het merk heeft minder te kiezen.
+   - C. Niets. Eenvoudig te verkopen, maar sommige buurten blijven leeg.
 
 ## 10. De proef
 

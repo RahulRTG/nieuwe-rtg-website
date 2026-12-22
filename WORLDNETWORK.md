@@ -149,7 +149,8 @@ een kern. Alleen gecontroleerde agentcommunicatie is echt nieuw.
 
 ## C. De bouwvolgorde
 
-Elke stap levert iets bruikbaars op en kan los worden teruggedraaid.
+Elke stap levert iets bruikbaars op en kan los worden teruggedraaid. De proef in
+par. G en de bouwstenen in par. H veranderen de volgorde; die staat onderaan par. H.
 
 ### Stap 1. Iedereen een eigen plek
 
@@ -272,7 +273,7 @@ akkoord. Elke stap is een eigen PR met eigen toetsen; niets gaat vanzelf live.
 |---|---|---|
 | Wie krijgt een website? | Alle leden met een pas, zoals nu | Ook gratis accounts, met één pagina en extra toezicht |
 | Hoe begint hij? | Als concept; het lid zet hem online | Direct online, maar dan met vrijwel lege pagina's |
-| Wat eerst? | Eén vraag van begin tot eind (par. G), daarna stap 1 | Eerst stap 1: iedereen een website |
+| Wat eerst? | De volgorde onderaan par. H: reparaties, één keten, dan het recept *vakman* | Eerst iedereen een website (stap 1) |
 
 ## G. De ketenproef: kan RTG dit vandaag al?
 
@@ -321,3 +322,93 @@ Geen zes motoren, maar deze ene vraag van begin tot eind, voor één soort klus:
 afhaker verder kan zonder iets opnieuw in te vullen. Pas daarna hetzelfde patroon
 bij een tweede markt. Blijkt daar veel eigen code nodig, dan is het geen generiek
 mechanisme en hoort dit plan te worden herzien.
+
+## H. Bouwstenen: een onderneming samenstellen zonder te programmeren
+
+Aanvulling van de eigenaar, 22 december 2026: een gebruiker moet niet alleen een
+website bouwen, maar RTG-functies kunnen combineren. **Dit wordt de kern van het
+voorstel.** De website is dan de buitenkant van wat iemand heeft samengesteld.
+
+### Wat er al ligt
+
+`CREATE.md` par. 3 onderscheidt drie soorten blokken: **inhoud** (12), **view**
+(1, leest een bron) en **handeling** (1, het formulier). Lego voor ondernemingen
+betekent dus vooral: van één handelingsblok naar een kleine, gecontroleerde set.
+De functies erachter bestaan grotendeels.
+
+| Bouwsteen | Eigenaar vandaag | Wat er nodig is |
+|---|---|---|
+| Reserveren | `/api/reserveer`, `kern/vakwerk/` | Blok voor zaken; een boekbare agenda voor gewone leden heb ik niet gevonden |
+| Betalen | `kern/pay/`, `kern/commerce/` | Het blok opent de bestaande afrekening en rekent nooit zelf |
+| Winkel | `webplatform-live.js`, bron `winkel` | **Gebouwd maar onbereikbaar:** de maker bewaart het blok stil als "contact" (nagespeeld) |
+| Gastenlijst | `/api/event/rsvp`, bijeenkomsten in `kern/genootschap/` | Blok, plus een keuze: event van een zaak of bijeenkomst van een groep |
+| Ledenbeheer | `kern/genootschap/`, `kern/clubs/` | Blok "word lid" dat een aanvraag doet; de beheerder laat toe |
+| Onderwijs | `kern/lesmaker.js`, `kern/connect/` | Blok dat een les of leertraject opent; kinderen houden hun eigen regels |
+| Samenwerking | `kern/samenwerking.js`, `kern/synergie.js` | Blok met aanbod van een partner, na akkoord van beide kanten |
+| AI-agent | `kern/stuur/mandaat.js` | Eerst alleen voorbereiden: vragen sorteren, antwoord klaarzetten |
+| Sponsoring | `kern/rugdekking/` | **Besluit:** `RUGDEKKING.md` is het besluit vóór de sponsorknop |
+| Ruilhandel | `kern/rtfos/ruil.js`, zonder geld | **Besluit** zodra er waarde of een bedrijf bij komt |
+
+### Eén contract per bouwsteen
+
+De bouwstenen worden geen nieuw domein maar een **register**: een gesloten lijst
+in de vorm van `kern/appstore/machtigingen.js`. Elke bouwsteen verklaart:
+
+- **wie de eigenaar is**, en welke bestaande route hij opent;
+- **wat hij nodig heeft**: pas, genre, vergunning, vakbewijs of 18+;
+- **wat je mag instellen**, als vaste velden en nooit als vrije code;
+- **wat er gebeurt bij herhalen**, volgens de zes klassen van `kern/mutatie.js`;
+- **wat de bezoeker ziet** als de bouwsteen uitvalt.
+
+De server toetst dit bij plaatsen, bij publiceren **en bij elk gebruik**. Een
+blok op een pagina geeft dus nooit recht op een handeling. Verloopt een
+vergunning, dan sluit het blok vanzelf.
+
+### Drie niveaus, in deze volgorde
+
+1. **Recepten.** Eén keuze zet een werkend geheel klaar: *fotograaf* (portfolio,
+   offerte, afspraak), *vereniging* (leden, bijeenkomst, gastenlijst), *docent*
+   (lessen, aanmelding). Dit is voor de meeste mensen genoeg.
+2. **Losse bouwstenen.** Zelf toevoegen, weghalen en instellen in de maker.
+3. **Verbindingen.** "Als een offerte akkoord is, zet dan de les klaar." Alleen
+   uit een vaste lijst van gebeurtenissen en gevolgen.
+
+Niveau 3 is het moeilijkste. Daar ontstaan lussen, dubbele uitvoering en
+gevolgen die niemand overziet. Daarom: maximaal één gevolg per verbinding, geen
+verbinding die een andere start, alleen gevolgen die veilig herhaalbaar zijn, en
+een zichtbaar logboek. Geld, toegang en contracten mogen nooit een automatisch
+gevolg zijn; daar wordt het een klaargezette taak voor een mens.
+
+### Wat dit niet wordt
+
+- **Geen eigen code van gebruikers.** Dat is de App Store, met zijn keuring en
+  afgesloten cel. Een app van derden kan later een bouwsteen worden.
+- **Geen gedeeld projectmodel.** `CREATE.md` mat dat makers bijna niets delen.
+  Een bouwsteen wijst naar zijn domein en kopieert er niets uit.
+- **Geen onderneming zonder ondernemer.** Wie structureel verkoopt, loopt langs
+  de bestaande controles voor een zaak. Een blok is geen omweg daaromheen.
+
+### Hoe dit samenvalt met de ketenproef
+
+De ketenproef vond de zwakke plek al: twee bestaande functies die niet op elkaar
+aansluiten. Lego op losse aansluitingen valt uit elkaar. Daarom eerst één recept
+met een echte keten eronder.
+
+**Eerste recept: vakman.** Website, vraag, offerte, akkoord, afspraak, met de
+terugweg uit par. G. Dat raakt maar één nieuw soort blok ("Vraag een offerte") en
+bewijst het hele contract.
+
+*Klaar als:* een vakman zonder uitleg het recept kiest en publiceert, een klant
+via die website een afspraak krijgt, en een afhaker of dubbele klik geen verloren
+of dubbele klus oplevert. Daarna het tweede recept (vereniging), dat heel andere
+functies gebruikt. Past dat in hetzelfde contract, dan is het echt Lego.
+
+### Aangepaste volgorde
+
+1. Reparaties: de grens van 20.000 sites, het winkelblok en de offerte die na
+   annuleren op "akkoord" blijft.
+2. De keten uit par. G voor één soort klus.
+3. Het register met het recept *vakman*.
+4. "Mijn website" in de browser (stap 1 uit par. C), nu met recepten als begin.
+5. Het recept *vereniging*, als toets of het contract standhoudt.
+6. Pas dan losse bouwstenen, verbindingen en de overige stappen uit par. C.

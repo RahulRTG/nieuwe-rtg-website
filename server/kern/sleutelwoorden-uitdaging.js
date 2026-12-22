@@ -10,7 +10,8 @@
 
    - ROTERENDE DEELVERZAMELING. Elke inlog kiest willekeurig drie van de vier
      posities en hun volgorde. Wie meekijkt ziet hooguit drie woorden en nooit
-     welke opstelling de volgende keer geldt, dus replay valt dood.
+     welke opstelling de volgende keer geldt, dus replay valt dood. De keuze komt
+     daarom uit crypto: Math.random is uit een paar uitkomsten vooruit te rekenen.
    - DE LOKVINK. Een onbekend account (of een account zonder sleutelwoorden)
      krijgt toch een uitdaging, met hetzelfde rekenwerk, die aan het eind gewoon
      faalt. Zo verklapt de poort niet welke e-mailadressen bekend zijn. Dat het
@@ -32,7 +33,7 @@ function maakUitdaging({ crypto, accounts, rij, herken, teVaak, fout, slotGoed, 
 
   function kiesDrie() {
     const p = [0, 1, 2, 3];
-    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    for (let i = p.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [p[i], p[j]] = [p[j], p[i]]; }
     return p.slice(0, PER_KEER);
   }
 

@@ -25,6 +25,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const beleid = require('../server/lib/tls-beleid');
+const { extern } = require('../server/lib/haal');
+const { meetHybride } = require('./lib/hybride-handdruk');
 
 const args = process.argv.slice(2);
 const BASIS = (args.find(a => /^https?:\/\//.test(a)) || 'http://127.0.0.1:3000').replace(/\/+$/, '');
@@ -54,7 +57,7 @@ async function loop(reis) {
   }
   let status = 0, reden = null;
   try {
-    const r = await fetch(BASIS + reis.pad, metEinde(opties));
+    const r = await extern(BASIS + reis.pad, metEinde(opties));
     status = r.status;
     await r.arrayBuffer();
   } catch (e) {
@@ -73,7 +76,11 @@ async function loop(reis) {
 /* Het certificaat van de basis-URL bekijken zonder er een verzoek overheen te
    sturen: een kale TLS-handdruk, de einddatum lezen, weer weg. Levert null
    als er niets te meten valt (http, of de handdruk faalt -- een kapotte
-   handdruk valt al op de reizen zelf en hoort daar thuis). */
+   handdruk valt al op de reizen zelf en hoort daar thuis).
+
+   Het protocol en de sleuteluitwisseling staan erbij als MELDING en niet als reis:
+   een klassieke rand is geen storing. Wie erop wil zakken heeft de vrijgaveproef
+   (scripts/publieke-tls-proef.js), die in dezelfde bewaking meeloopt. */
 function certMonster(basisUrl) {
   if (!/^https:/.test(basisUrl)) return Promise.resolve(null);
   const { hostname, port } = new URL(basisUrl);
@@ -81,10 +88,16 @@ function certMonster(basisUrl) {
     const tls = require('tls');
     let klaar = false;
     const af = uit => { if (!klaar) { klaar = true; try { s.destroy(); } catch {} resolve(uit); } };
-    const s = tls.connect({ host: hostname, port: Number(port) || 443, servername: hostname, timeout: 10000 }, () => {
-      const c = s.getPeerCertificate();
+    const doel = { host: hostname, port: Number(port) || 443, servername: hostname };
+    const s = tls.connect({ ...beleid.extern({}), ...doel, timeout: 10000 }, async () => {
+      const c = s.getPeerCertificate(), gewoon = beleid.uitkomst(s);
       const dagen = Math.floor((new Date(c.valid_to).getTime() - Date.now()) / 86400000);
+      s.destroy();       // gelezen is gelezen: wat deze lijn hierna nog doet, telt niet mee
+      const m = await meetHybride({ ...doel, timeoutMs: 10000 });
+      const koosKlassiek = m.kan && gewoon.hybride === false;     // kan het wel, geeft het niet
       af({
+        protocol: gewoon.protocol, hybride: koosKlassiek ? false : m.kan,
+        sleutels: koosKlassiek ? 'koos ' + gewoon.groep + ' voor een gewone client' : m.reden || m.groep || 'groep niet te noemen op deze Node',
         at: new Date().toISOString(), reis: 'tls-geldigheid', status: 0, ms: 0, dagen,
         gelukt: dagen >= 14, traag: false,
         reden: dagen >= 14 ? null : 'certificaat verloopt over ' + dagen + ' dagen -- de vernieuwing hoort rond dag 30 te draaien'
@@ -107,7 +120,7 @@ async function bewakingMonster(basisUrl) {
   const begin = Date.now();
   const m = { at: new Date().toISOString(), reis: 'bewaking', status: 0, ms: 0, gelukt: false, traag: false, reden: null };
   try {
-    const r = await fetch(basisUrl + '/api/metrics/kort', metEinde({ headers: Object.assign({ 'x-rtg-sonde': '1' },
+    const r = await extern(basisUrl + '/api/metrics/kort', metEinde({ headers: Object.assign({ 'x-rtg-sonde': '1' },
       TOKEN ? { authorization: 'Bearer ' + TOKEN } : {}) }));
     m.status = r.status;
     const d = await r.json().catch(() => null);
@@ -152,7 +165,9 @@ async function bewakingMonster(basisUrl) {
   if (cert) {
     monsters.push(cert);
     console.log((cert.gelukt ? '\u2713' : '\u2717') + ' ' + 'tls-geldigheid'.padEnd(30) + '   -' +
-      '      - ms  ' + (cert.reden || ('certificaat nog ' + cert.dagen + ' dagen geldig')));
+      '      - ms  ' + (cert.reden || ('certificaat nog ' + cert.dagen + ' dagen geldig')) +
+      '; ' + cert.protocol + ', hybride sleuteluitwisseling: ' +
+      (cert.hybride === null ? 'niet gemeten' : cert.hybride ? 'ja' : 'NEE') + ' (' + cert.sleutels + ')');
   }
 
   const bewaking = await bewakingMonster(BASIS);
@@ -170,7 +185,7 @@ async function bewakingMonster(basisUrl) {
 
   if (MELDEN) {
     try {
-      const r = await fetch(NAAR + '/api/sonde/melding', metEinde({
+      const r = await extern(NAAR + '/api/sonde/melding', metEinde({
         method: 'POST',
         headers: Object.assign({ 'content-type': 'application/json' },
           TOKEN ? { authorization: 'Bearer ' + TOKEN } : {}),

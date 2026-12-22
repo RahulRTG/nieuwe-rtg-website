@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 3644 |
 | losse beweringen (`test(...)`) | 23972 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 837 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3325 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 4 |
-| niets van beide | 123 |
+| niets van beide | 120 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -481,7 +481,7 @@ toets omvalt.
 | `chaos.pg.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | Chaos-/concurrency-test: meerdere gelijktijdige schrijvers naar DEZELFDE Postgres-collectie, om te bewijzen dat er onder contentie niets verloren gaat. Elke "schrijver" is een eigen pg-adapterinstance (eigen... |
 | `chaos.test.js` | 7 | gezakt op `>=->>#0` | De meetkant van de chaosproef (scripts/lib/chaosmeet.js). HET OMLEGGEN ZELF IS EEN SCRIPT (scripts/chaos.js): dat start een eigen trio, schiet de ACTIEVE server met SIGKILL om en meet door. |
 | `charter.test.js` | 9 | gezakt op `liegpoort /api/` | Charter (boten en jachten), eerlijk verhuren: vaste dagprijs vooraf betaald, met of zonder schipper, bareboat alleen met vaarbewijs, dubbele boekingen onmogelijk, staat met foto's VOOR het uitvaren en NA de... |
-| `chatstroom.test.js` | 6 | -- | HET ANTWOORD IN STUKKEN: van modelserver tot de bel in de app. Wat hier vast moet liggen, en waarom: 1. |
+| `chatstroom.test.js` | 6 | gezakt op `liegpoort /api/` | HET ANTWOORD IN STUKKEN: van modelserver tot de bel in de app. Wat hier vast moet liggen, en waarom: 1. |
 | `check-functiebereik.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | Regel 42 zelf, zonder de volledige keuring of een gekopieerde analyser. De bron en parser/walker zijn echt; alleen de ene gelezen bundel is geheugen. |
 | `ci-beleidsgrens.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De onafhankelijke meetlat leest echte Git-objecten. Deze proeven wijzigen workflows, tests, normen en bestandsmodi in wegwerprepositories. |
 | `ci-keten.test.js` | 11 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -848,7 +848,7 @@ toets omvalt.
 | `festival-vooruit.test.js` | 13 | gezakt op `!==->===#0` | NORM EN VOORSPELLING: HET GETAL IS VAN EEN MENS. WAAROM DIT BESTAAT LAT-regel 3 zegt dat een meter zonder invoer niets hoort te beweren, en een voorspellingslaag is precies de plek waar die regel sneuvelt. |
 | `festival.test.js` | 20 | gezakt op `!==->===#0` | RTG FESTIVAL: HET TERREIN, DE PAS EN DE VOORUITBLIK. WAAROM DIT BESTAAT Een festival was in dit huis een `activiteit` van een zaak, en dat model kon vier dingen niet (FESTIVAL.md par. |
 | `festivalpas.test.js` | 9 | gezakt op `!==->===#0` | De code van een festivalpas (festivalos.toegangspas, server/kern/festival/pas-toegang.js). Elke control uit RELEASEKANDIDAAT.md B9 heeft hier een toets die zakt als de control weg is; de routes met een echte server... |
-| `fijnafstemming.test.js` | 10 | -- | De voorbereiding van fine-tuning (scripts/finetune/, scripts/lib/fijnafstemming/). Wat hier vastligt: de poort houdt privégegevens, toegangsbeloftes, bevestigde boekingen, echte merken en de verkeerde toon tegen; een... |
+| `fijnafstemming.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | De voorbereiding van fine-tuning (scripts/finetune/, scripts/lib/fijnafstemming/). Wat hier vastligt: de poort houdt privégegevens, toegangsbeloftes, bevestigde boekingen, echte merken en de verkeerde toon tegen; een... |
 | `fiscaal-aansluiting.test.js` | 7 | gezakt op `===->!==#0` | DE AFSLUITING VAN EEN PERIODE: hoeveel van dit geld is bewezen. De controles bestonden al maar stonden elk in hun eigen module. |
 | `fiscaal-bronnen.test.js` | 6 | gezakt op `!==->===#0` | HET BRONNENREGISTER: waar komen de regels vandaan, en wat mag een bron zelf. Zes beweringen, en de tweede is waar het om draait. |
 | `fiscaal-gateway.test.js` | 10 | gezakt op `liegpoort /api/` | DE AANGIFTEGATEWAY: klaargezet, niet aangezet. Zeven beweringen, en de eerste is de enige die er echt toe doet. |
@@ -1437,7 +1437,7 @@ toets omvalt.
 | `livinglab-uitleen.test.js` | 8 | gezakt op `liegpoort /api/` | APPARATUUR BUITEN HET LAB -- uitlenen met een keten die niemand herschrijft. Wat deze toets vastlegt: 1. |
 | `livinglab-vraagbesluit.test.js` | 7 | gezakt op `liegpoort /api/` | HET BESLUIT OVER EEN BUURTVRAAG -- ook "nee" is een antwoord. Wat deze toets vastlegt: 1. |
 | `livinglab.test.js` | 20 | gezakt op `liegpoort /api/` | Het RTF Living Lab: de onderzoekscyclus met haar poorten, de ethieklaag, de bewijsmotor, de scheiding van onderzoeksdata, de apparatuurpoort en de pijplijn naar echte verandering. Draai los: node --test... |
-| `loes.test.js` | 6 | -- | Loes als externe aanbieder (server/loes.js). Getest tegen een nagemaakt OpenAI-compatibel eindpunt: geen echte API, geen sleutel. |
+| `loes.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | Loes als externe aanbieder (server/loes.js). Getest tegen een nagemaakt OpenAI-compatibel eindpunt: geen echte API, geen sleutel. |
 | `logboekzicht-eigen.test.js` | 6 | gezakt op `liegpoort /api/` | KLOKGRENS, DERDE RONDE: "de medewerker zelf" op id, en de kanalen die de tweede tegenlezing van PR #584 vond. Eigenaarsbesluiten van 11 oktober 2026: klok-, inlog- en plekIn-tijden ziet alleen de manager en de... |
 | `loghygiene.test.js` | 6 | gezakt op `&&->||#0` | LOGHYGIENE -- lekt er een naam, e-mailadres of token via de logs? Een systeem kan zijn database keurig versleutelen en toch alle identiteiten weggeven, omdat ze in platte tekst in de logs staan. |
 | `logredactie-takken.test.js` | 16 | gezakt op `voorwaarde-omkeren#0` | DE LOGREDACTIE TAK VOOR TAK (server/log-redactie.js). Wat dit bestand vasthoudt: welke geheimvormen geheimVrij wegschrijft (PEM, wachtwoord in een verbindings-URL, betaal- en AWS-sleutels, Basic en Bearer, Cookie,... |

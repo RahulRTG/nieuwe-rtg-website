@@ -130,6 +130,15 @@ fn vingerafdruk(sleutel: &[u8; SLEUTEL_LEN]) -> String {
     naar_hex(&aead::sleutel_afdruk(sleutel))
 }
 
+/* Wis een sleutel uit het geheugen. black_box zorgt dat de compiler dat niet
+   wegoptimaliseert (de bytes worden immers daarna niet meer gelezen). */
+fn wis_sleutel(sleutel: &mut [u8; SLEUTEL_LEN]) {
+    for b in sleutel.iter_mut() {
+        *b = 0;
+    }
+    std::hint::black_box(&*sleutel);
+}
+
 /* Vervang een bestand in één keer, en zo dat het een stroomuitval overleeft: eerst
    de inhoud op schijf, dan de naam, dan de map. Zonder de eerste stap staat er na een
    uitval een leeg bestand onder de goede naam.
@@ -509,14 +518,21 @@ impl Kluis {
                 MAX_SLEUTELS
             ));
         }
-        let mut nieuw = [0u8; SLEUTEL_LEN];
-        aead::os_random(&mut nieuw).map_err(|e| e.to_string())?;
-        self.sleutels.push(nieuw);
+        self.sleutels.push([0u8; SLEUTEL_LEN]);
         let versie = self.actieve_versie();
 
-        // 1) keyring EERST duurzaam op schijf (met de huidige generatie) -- vóór
-        //    enig record hersleuteld is.
-        schrijf_keyring(&self.sleutel_pad, &self.sleutels, self.generatie).map_err(|e| e.to_string())?;
+        // 1) keyring EERST duurzaam op schijf -- vóór enig record hersleuteld is.
+        //    Lukt dat niet, dan gaat de nieuwe sleutel er meteen weer uit. Bleef hij
+        //    de actieve, dan was elk record van daarna na een herstart onleesbaar.
+        let gezet = aead::os_random(&mut self.sleutels[versie]).map_err(|e| e.to_string())
+            .and_then(|_| self.schrijf_ring());
+        if let Err(e) = gezet {
+            wis_sleutel(&mut self.sleutels[versie]);
+            self.sleutels.pop();
+            return Err(e);
+        }
+        self.vingerafdruk = vingerafdruk(&self.sleutels[versie]);
+        self.vuil = true;
 
         // 2) hersleutel elk record naar de nieuwe versie, gebonden aan zijn codenaam.
         let keys: Vec<String> = self.store.keys().cloned().collect();
@@ -534,9 +550,6 @@ impl Kluis {
             self.store.insert(key, blob);
             hersleuteld += 1;
         }
-
-        self.vingerafdruk = vingerafdruk(&self.sleutels[versie]);
-        self.vuil = true;
         Ok(hersleuteld)
     }
 
@@ -635,16 +648,9 @@ impl Kluis {
 
 impl Drop for Kluis {
     /* Wis ALLE sleutels uit het geheugen bij afsluiten, zodat ze niet in een
-       core-dump of vrijgegeven geheugen blijven staan. black_box zorgt dat de
-       compiler het wissen niet wegoptimaliseert (de bytes worden immers daarna
-       niet meer gelezen). */
+       core-dump of vrijgegeven geheugen blijven staan. */
     fn drop(&mut self) {
-        for sleutel in self.sleutels.iter_mut() {
-            for b in sleutel.iter_mut() {
-                *b = 0;
-            }
-            std::hint::black_box(&*sleutel);
-        }
+        self.sleutels.iter_mut().for_each(wis_sleutel);
     }
 }
 
@@ -1378,6 +1384,53 @@ mod tests {
         for (k, p, wat) in [(kp.as_path(), Path::new(""), "het kluisbestand"), (Path::new(""), dp.as_path(), "de sleutelring")] {
             assert!(blijft_dicht(&d, k, p, wat).starts_with(&format!("pad van {} is niet te gebruiken", wat)));
         }
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Komt de nieuwe sleutel niet op schijf, dan mag hij ook niet in gebruik blijven: alles
+       wat daarna wordt verzegeld is na een herstart onleesbaar. */
+    #[test]
+    fn mislukte_rotatie_laat_geen_sleutel_achter() {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let k = in_bedrijf(&kp, &dp);
+        k.lock().unwrap().bewaar("MIST", "een").unwrap(); // tot hier was de ring te schrijven
+        let bezet = d.join("secret.key.tmp");
+        std::fs::create_dir(&bezet).unwrap();
+        {
+            let mut k = k.lock().unwrap();
+            let vaf = k.vingerafdruk().to_string();
+            assert!(k.roteer_sleutel().unwrap_err().contains("sleutelring is niet te schrijven"));
+            assert_eq!((k.sleutelversies(), k.vingerafdruk()), (2, vaf.as_str()));
+            // de plek waar hij stond hoort niet meer bij de lijst, dus daar komt Drop niet
+            let plek = k.sleutels.spare_capacity_mut()[0];
+            assert_eq!(unsafe { plek.assume_init() }, [0u8; SLEUTEL_LEN], "de sleutel is ook gewist");
+        }
+        std::fs::remove_dir(&bezet).unwrap();
+        Kluis::flush(&k).unwrap();
+        k.lock().unwrap().bewaar("NEVEL", "bijgewerkt").unwrap();
+        Kluis::flush(&k).unwrap();
+        let na = Kluis::open(&kp, &dp).unwrap();
+        assert!(!na.geknoeid && na.sleutelversies() == 2);
+        for (key, wat) in [("NEVEL", "bijgewerkt"), ("MIST", "een"), ("SPOOK", "dossier van spook")] {
+            assert_eq!(na.onthul(key).as_deref(), Some(wat), "{}", key);
+        }
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een rotatie terwijl de flusher nog met de datafile bezig is. Zet zij de generatie van
+       die stand alvast in de ring, dan opent de kluis na een harde stop als geknoeid terwijl
+       er niets mis is. */
+    #[test]
+    fn rotatie_tijdens_een_flush_geeft_geen_valse_melding() {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let mut k = Kluis::open(&kp, &dp).unwrap();
+        k.bewaar("NEVEL", "bijgewerkt").unwrap();
+        let _nooit_op_schijf = k.momentopname();
+        k.roteer_sleutel().unwrap();
+        drop(k);
+        let na = Kluis::open(&kp, &dp).unwrap();
+        assert!(!na.geknoeid && na.sleutelversies() == 3);
+        assert_eq!(na.onthul("NEVEL").as_deref(), Some("dossier van nevel"));
         std::fs::remove_dir_all(&d).ok();
     }
 }

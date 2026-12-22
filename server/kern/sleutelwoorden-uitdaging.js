@@ -1,5 +1,6 @@
-/* De INLOG-UITDAGING van de sleutelwoorden (het instellen, het normaliseren en
-   het hashen staan in ./sleutelwoorden.js).
+/* De INLOG-UITDAGING van de sleutelwoorden (het instellen en het normaliseren
+   staan in ./sleutelwoorden.js, het bewaren en wegen in
+   ./sleutelwoorden-kluis.js).
 
    Afgesplitst omdat het een ander onderwerp is dan het bewaren van vier woorden
    -- en omdat het hoofdbestand door de meting van taak 17 over de 9,4 kB van de

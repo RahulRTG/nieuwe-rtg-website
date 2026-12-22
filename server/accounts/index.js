@@ -138,6 +138,9 @@ const api = {
   /* Een afgeleide sleutel voor een ander doel; de ruwe sessiesleutel verlaat de
      kluis nooit. Zie ./kluis.js voor waarom dat geen netheid maar scheiding is. */
   sleutelVoor: kluis.sleutelVoor,
+  /* Een merkteken onder zo'n doelsleutel: dezelfde tekst geeft hetzelfde teken,
+     en zonder de sleutel is het niet na te rekenen. Zonder sleutel null. */
+  merkVoor: (doel, tekst) => kluis.signMet(kluis.sleutelVoor(doel), tekst),
   /* Routes bewaren nooit een rauw eenmalig bewijs in een dossier. Ook deze
      afdruk/vergelijking loopt via de accountsgevel, zodat geen route het
      binnenwerk van de identiteitskluis rechtstreeks hoeft te importeren. */

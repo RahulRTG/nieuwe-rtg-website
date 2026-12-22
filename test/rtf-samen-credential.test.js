@@ -158,12 +158,13 @@ test('Foundation-browser bewaart alleen kamer-id en deelt nooit querycredentials
     assert.equal(geheim.isEenmalig('POST', route), true);
 });
 
-test('startup bindt Samen, boarding, WerkOS, sleutelwoorden en partnercodes aan de migratiepoort', () => {
+test('startup bindt Samen, boarding, WerkOS, sleutelwoorden, stemmen en partnercodes aan de migratiepoort', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'server.js'), 'utf8');
   assert.match(bron, /samen: \(\) => kern\.samenRtf\.migreerAlles\(\)/);
   assert.match(bron, /boarding: \(\) => kern\.lucht\.migreerBoardingPasses\(\)/);
   assert.match(bron, /werk: \(\) => kern\.bedrijf\.migreerSleutels\(bewerkCollectie\)/);
   assert.match(bron, /woorden: \(\) => kern\.swMigreer\(\)/);
+  assert.match(bron, /stemmen: \(\) => stemgeheimOvergang\(\)/);
   assert.match(bron, /partner: \(\) => kern\.partnerOudeCodes\.migreerOudeCodes\(\)/);
   assert.match(bron, /startPostgres:\s*startPostgresMetToegang/);
   assert.match(bron, /require\('\.\/opzet\/clusterbesturing'\)\(\{[^\n]*load, migreerLokaleToegang, initRealtime/);
@@ -174,7 +175,7 @@ test('startup bindt Samen, boarding, WerkOS, sleutelwoorden en partnercodes aan 
 /* Gedragsbewijs van de echte coördinator: oude bronproeven keken alleen naar
    drie losse vlaggen. Die werden al groen vóór de WerkOS/partnercommits. */
 const maakToegangsmigraties = require('../server/opzet/toegangsmigraties');
-const migratieNamen = ['salon', 'samen', 'boarding', 'werk', 'woorden', 'partner'];
+const migratieNamen = ['salon', 'samen', 'boarding', 'werk', 'woorden', 'stemmen', 'partner'];
 function migratieProef(store = 'sqlite', afwijkend = {}) {
   const spoor = [];
   const staat = { motor: true, accounts: true };
@@ -186,7 +187,7 @@ function migratieProef(store = 'sqlite', afwijkend = {}) {
   return { spoor, staat, poort: maakToegangsmigraties({ ...opties, ...afwijkend }) };
 }
 
-test('lokale toegang opent pas na zes commits en volgt beide opslagmotoren', () => {
+test('lokale toegang opent pas na zeven commits en volgt beide opslagmotoren', () => {
   const { poort, spoor, staat } = migratieProef();
   assert.equal(poort.opslagKlaar(), false);
   poort.migreerLokaleToegang();

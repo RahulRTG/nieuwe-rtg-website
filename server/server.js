@@ -46,6 +46,7 @@ const { opslagKlaar, migreerLokaleToegang, startPostgresMetToegang } =
     boarding: () => kern.lucht.migreerBoardingPasses(),
     werk: () => kern.bedrijf.migreerSleutels(bewerkCollectie),
     woorden: () => kern.swMigreer(),
+    stemmen: () => stemgeheimOvergang(),
     partner: () => kern.partnerOudeCodes.migreerOudeCodes()
   });
 const i18n = require('./translate');
@@ -1646,9 +1647,10 @@ require('./opzet/kernlaag7')(kern, hulp);
 require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop daar waarom dat NA alle Object.assign moet
 
 /* JSON/SQLite/geheugen geladen: oude kale codes (Salon, Samen, boarding,
-   WerkOS, sleutelwoorden, B21 partnerpersoneel) weg vóór verkeer; lokaal synchroon of niet starten. */
+   WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen met een mens eraan weg vóór verkeer; lokaal synchroon of niet starten. */
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
+const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ db, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });
 if (STORE !== 'postgres' && db.writable) migreerLokaleToegang();
 
 /* DE TWEE SLOTEN OP PUBLIEK VERKOPEN, aan de commerce-laag gegeven als LEZERS.

@@ -9,8 +9,9 @@
    het lichaam. Een stem heeft drie mogelijke inhouden, dus zo'n afdruk is na te
    rekenen; dat doet deze toets ook, met de lichamen die hij zelf verstuurde.
 
-   De tweede toets wist beide sporen helemaal en start opnieuw: wie al stemde of
-   antwoordde, kan het dan nog steeds niet twee keer.
+   De laatste toets wist beide sporen helemaal, zet de opslag terug in de vorm van
+   voor de reparatie en start opnieuw: wie al stemde of antwoordde, kan het dan
+   nog steeds niet twee keer, en de start haalt de mens uit de oude regels.
 
    Draai los: node --test test/stemgeheim-spoor.test.js */
 'use strict';
@@ -101,14 +102,14 @@ test.before(async () => {
   await beloofd({ key: leraar.personeelId }, F + '/peiling/antwoord-personeel', team);
 
   /* Een anonieme melding, door de mens die op naam in het kantoor zit. */
-  await beloofd({ key: 'melder' }, '/api/rtfos/melding/maak', { soort: 'klokkenluider', zwaarte: 'hoog', anoniem: true,
+  await beloofd({ key: 'kantoor' }, '/api/rtfos/melding/maak', { soort: 'klokkenluider', zwaarte: 'hoog', anoniem: true,
     tekst: 'Het stadsbestuur gunt opdrachten aan een eigen bedrijf.' }, kantoor);
 
   /* De vertrouwenspersoon, buiten de werkgever om. */
   const rol = (await goed('/api/supplier/roster', { code: 'RIJK' })).staff.find(m => m.role === 'manager');
   const dienst = (await goed('/api/supplier/login', { code: 'RIJK', staffId: rol.id, pin: '1234' })).token;
-  await beloofd({ key: rol.id }, '/api/staff/trust/send', { text: 'Ik voel me niet veilig op de avonddienst.', anon: true }, dienst);
-  await beloofd({ key: rol.id }, '/api/staff/trust/thread', {}, dienst);
+  await beloofd({ key: 'RIJK' }, '/api/staff/trust/send', { text: 'Ik voel me niet veilig op de avonddienst.', anon: true }, dienst);
+  await beloofd({ key: 'RIJK' }, '/api/staff/trust/thread', {}, dienst);
 
   Object.assign(W, { a, b, beraad, ouders, team, F });
   await stopNet(srv.child);
@@ -144,8 +145,9 @@ test('een stem, een antwoord en een melding staan in de sporen zonder wie, zonde
       assert.equal(r.verzoek, undefined, naam + ' draagt een verzoek-id, en dat wijst terug naar andere regels');
     }
     /* Wat er verder nog in een regel zou kunnen glippen: niets van de mens en
-       niets van wat hij stuurde. */
-    const plat = JSON.stringify(onder);
+       niets van wat hij stuurde. De schakels van de keten zelf tellen niet mee:
+       in een hash staat elk kort getal wel ergens. */
+    const plat = JSON.stringify(onder.map(({ hash, vorige, zegel, vorig, ...rest }) => rest));
     for (const v of verstuurd) assert.ok(!plat.includes(v.wie.key), naam + ' noemt ' + v.wie.key);
     for (const iets of [W.a.codenaam, W.b.codenaam, String(W.beraad), W.ouders.peilingId, W.team.personeelToken])
       assert.ok(!plat.includes(iets), naam + ' noemt ' + iets);
@@ -198,6 +200,8 @@ test('zonder een enkele spoorregel stemt en antwoordt nog steeds niemand twee ke
   const data = JSON.parse(fs.readFileSync(BESTAND, 'utf8'));
   delete data.handelingLog;
   delete data.apiSpoor;
+  /* De oude vorm: een stem op de milliseconde. */
+  for (const s of data.rijkStemmen) s.at = '2026-10-03T09:12:44.137Z';
   fs.writeFileSync(BESTAND, JSON.stringify(data));
   srv = await startServer({ env: OMGEVING });
   assert.equal((await api('/api/overheid/stem', { keuze: 'voor' }, W.a.token)).status, 409, 'het referendum');
@@ -208,6 +212,8 @@ test('zonder een enkele spoorregel stemt en antwoordt nog steeds niemand twee ke
   await goed('/api/beraad/stem', { beraad: W.beraad, keuze: 'voor' }, W.b.token);
   await goed('/api/beraad/sluit', { beraad: W.beraad }, W.a.token);
   await stopNet(srv.child);
-  const b = JSON.parse(fs.readFileSync(BESTAND, 'utf8')).beraad.lijst.find(x => x.id === W.beraad);
+  const na = JSON.parse(fs.readFileSync(BESTAND, 'utf8'));
+  assert.deepEqual(na.rijkStemmen.map(s => [s.key, s.at]), [[W.a.key, '2026-10-03T00:00:00.000Z']], 'de start zette de oude stem op de dag');
+  const b = na.beraad.lijst.find(x => x.id === W.beraad);
   assert.deepEqual([b.rondes[0].uitslag.voor, b.rondes[0].uitslag.tegen, b.rondes[0].uitslag.uitgebracht], [2, 0, 2]);
 });

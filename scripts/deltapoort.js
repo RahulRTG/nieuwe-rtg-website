@@ -125,20 +125,25 @@ function bepaalBasis() { return zoekBasis(WORTEL, arg('--basis', process.env.RTG
 
 /* ------------------------------------------------- de bestanden en hun twee versies */
 
+/* MET -z (herstelronde 6). Zonder die vlag zet git een pad met een
+   niet-ASCII-teken tussen aanhalingstekens, met het teken als octale reeks
+   (core.quotepath staat standaard aan, ook op de runner): `"public/\303\251.html"`
+   begon dan niet met public/, en geen regel keurde het. Met -z staat elk pad
+   letterlijk, gescheiden door NUL, en een hernoeming als drie velden. */
 function gewijzigdeBestanden(basis) {
-  const rauw = git(['diff', '--name-status', '-M', basis, '--']);
+  const velden = git(['diff', '--name-status', '-z', '-M', basis, '--']).split('\0');
   const uit = [];
-  for (const regel of rauw.split('\n')) {
-    if (!regel.trim()) continue;
-    const delen = regel.split('\t');
-    const status = delen[0][0];
+  for (let i = 0; i < velden.length;) {
+    const kop = velden[i++];
+    if (!kop) continue;
+    const status = kop[0];
+    /* Bij een hernoeming (en een kopie) staat eerst de oude naam en dan de
+       nieuwe. De oude naam is nodig om de VORIGE versie op te halen -- zonder
+       dat telt een hernoemd bestand als nieuw, en dan zou elke hernoeming van
+       een oud bestand plots de volle nieuwbouwlat krijgen. */
+    const oud = velden[i++];
+    const nieuw = status === 'R' || status === 'C' ? velden[i++] : oud;
     if (status === 'D') continue;                       // weg is weg; daar valt niets aan te keuren
-    /* Bij een hernoeming staat de oude naam in kolom twee en de nieuwe in drie.
-       De oude naam is nodig om de VORIGE versie op te halen -- zonder dat telt
-       een hernoemd bestand als nieuw, en dan zou elke hernoeming van een oud
-       bestand plots de volle nieuwbouwlat krijgen. */
-    const oud = status === 'R' ? delen[1] : delen[1];
-    const nieuw = status === 'R' ? delen[2] : delen[1];
     uit.push({ status, oudPad: status === 'A' ? null : oud, pad: nieuw });
   }
   /* NOG NIET TOEGEVOEGDE BESTANDEN TELLEN MEE, en dat is geen netheid maar een
@@ -153,8 +158,8 @@ function gewijzigdeBestanden(basis) {
      bestanden die hij niet heeft bekeken is LAT.md regel 3 in zijn stilste
      vorm. */
   const gezien = new Set(uit.map(b => b.pad));
-  for (const pad of git(['ls-files', '--others', '--exclude-standard']).split('\n')) {
-    if (!pad.trim() || gezien.has(pad)) continue;
+  for (const pad of git(['ls-files', '-z', '--others', '--exclude-standard']).split('\0')) {
+    if (!pad || gezien.has(pad)) continue;
     uit.push({ status: 'A', oudPad: null, pad });
   }
   return uit;

@@ -116,14 +116,97 @@ function git(args, wortel) {
   } catch (e) { return ''; }
 }
 
-/* `extra` komt er ONGEWIJZIGD bij, voor wat alleen dit instrument weet -- het
-   aantal routes van dat moment, de gebruikte seed, de opstelling. Zie
-   scripts/poortwacht.js, die zijn omgevingsvlaggen meegeeft. */
-function gitRuw(args, wortel) {
+/* DE STAND VAN DE BOOM, ZOALS DE DELTAPOORT HEM ZIET. `git status --porcelain`
+   volgt de configuratie, en `status.showUntrackedFiles=no` (uit de repo, de
+   gebruiker, het systeem of GIT_CONFIG_COUNT/KEY/VALUE in de shell) verbergt
+   dan elk ongetrackt bestand. scripts/deltapoort.js keurt die wel (`git ls-files
+   --others --exclude-standard`), en zo heette een werkboom met een nieuw bestand
+   hier schoon: de herleide deltapoort keurde dan de werkboom en niet de commit,
+   en een register droeg boomVuil: false naast ongetrackte code.
+
+   Daarom expliciete vlaggen, en een vlag wint van de configuratie: elk
+   ongetrackt bestand los (`git ls-files --others`, ook in een nieuwe map; zie
+   hieronder waarom niet meer `git status --untracked-files=all`) en elke
+   submodule (`--ignore-submodules=none`). git draait zonder de GIT_-namen
+   van de shell: GIT_CONFIG_* zet configuratie, en GIT_DIR, GIT_WORK_TREE en
+   GIT_INDEX_FILE wijzen een andere boom of index aan dan de wortel; een poort
+   van de lokale keten krijgt ze ook niet mee (scripts/ci-lokaal.js). En `-z`:
+   zonder die vlag zet git een pad met een niet-ASCII-teken tussen
+   aanhalingstekens, en dan herkende isCodePad `"server/é.js"` niet als code.
+   Faalt git, dan null: onbekend is niet schoon.
+
+   En zonder de configuratie van de ontwikkelaar (herstelronde 6): HOME gaat
+   mee, en daarmee lazen git en elk kind ~/.gitconfig en /etc/gitconfig, met
+   bijvoorbeeld core.quotepath=false. De runner heeft geen van beide. Een vaste
+   lege configuratie (GIT_VAST) in plaats daarvan, hier en in elk kind van de
+   lokale keten (scripts/lib/kindomgeving.js).
+
+   OOK WAT GIT ZONDER CONFIGURATIE UIT HOME LEEST (herstelronde 7). De
+   standaard van core.excludesFile en core.attributesFile is
+   ~/.config/git/ignore en ~/.config/git/attributes, en die leest git ook met
+   GIT_CONFIG_GLOBAL=/dev/null. Met `lib/` in die ignore (een gangbaar
+   sjabloon) zag deze lezing een ongevolgd test/lib-bestand niet, en heette
+   een werkboom schoon waarin een toets iets laadt dat de commit niet heeft.
+   Beide staan daarom op /dev/null, op het niveau van de opdrachtregel
+   (GIT_CONFIG_COUNT), zodat ook een waarde in .git/config niet wint.
+
+   DE REPO VAN DEZE KLOON IS NIET DIE VAN DE KETEN. .git/config en
+   .git/info/exclude zijn van deze kloon; actions/checkout maakt ze vers.
+   Een ongevolgd bestand telt daarom zonder .git/info/exclude: alleen een
+   .gitignore uit de commit verbergt het (`git ls-files --others` met alleen
+   die per map), en dat heeft de keten ook. Wat .git/config verder zet, blijft
+   een gat: git heeft geen vlag die de configuratie van de repo overslaat.
+   Wat ertoe doet, zet deze lezing met een vlag vast (de vlaggen hierboven,
+   -z), en GIT_VAST zet de twee bestanden vast.
+
+   EN WAT GIT NIET MEER BEKIJKT (herstelronde 8). Een gevolgd bestand met
+   skip-worktree of assume-unchanged (`git update-index`) laat git weg uit
+   status, ook als het gewijzigd is, en ls-files --others ziet het niet. Een
+   verse checkout van de keten heeft zo'n vlag nooit. `git ls-files -v` toont
+   de vlag (S, of een kleine letter), en zo'n bestand telt als niet schoon,
+   ook als het nog gelijk is: wat git niet bekijkt, weet hij niet. Een sparse
+   checkout zet die vlag ook, en mist bestanden die de keten heeft: ook niet
+   schoon. */
+const GIT_VAST = Object.freeze({ GIT_CONFIG_GLOBAL: require('os').devNull, GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'core.excludesFile', GIT_CONFIG_VALUE_0: require('os').devNull,
+  GIT_CONFIG_KEY_1: 'core.attributesFile', GIT_CONFIG_VALUE_1: require('os').devNull });
+/* Onder het invoerspoor (scripts/lib/invoerspoor-preload.js) is deze kopie
+   van de omgeving stil: hij gaat naar git en niet naar de meting. Draait git
+   over de commit (rev-parse, status, de twee ls-files hierboven), dan is dat
+   het stempel; draait hij iets anders, dan staat dat subproces al in
+   `onwaarneembaar` en is de meting onbekend. Een generator die de omgeving
+   ZELF kopieert, blijft gezien (test/invoerspoor.test.js, toets 9). */
+function gitOmgeving() {
+  const spoor = global.__rtgInvoerspoor;
+  if (spoor) spoor.stil = (spoor.stil || 0) + 1;
   try {
-    return execFileSync('git', args, { cwd: wortel || WORTEL, encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'] });
-  } catch (e) { return ''; }
+    return Object.assign(Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam))), GIT_VAST);
+  } finally { if (spoor) spoor.stil -= 1; }
+}
+function boomStatus(wortel) {
+  let uit, los, vlag;
+  const opties = { cwd: wortel || WORTEL, encoding: 'utf8', env: gitOmgeving(), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 };
+  /* Alleen hier zijn de twee ls-files stil onder het invoerspoor (invoerspoor-preload.js, BOOMSTAND). */
+  const spoor = global.__rtgInvoerspoor;
+  if (spoor) spoor.boomstand = (spoor.boomstand || 0) + 1;
+  try {
+    uit = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=no', '--ignore-submodules=none'], opties);
+    los = execFileSync('git', ['ls-files', '-z', '--others', '--exclude-per-directory=.gitignore'], opties);
+    vlag = execFileSync('git', ['ls-files', '-z', '-v'], opties);
+  } catch (e) { return null; } finally { if (spoor) spoor.boomstand -= 1; }
+  const delen = uit.split('\0');
+  const regels = [];
+  for (let i = 0; i < delen.length; i++) {
+    if (!delen[i]) continue;
+    const r = { xy: delen[i].slice(0, 2), pad: delen[i].slice(3) };
+    // Bij een hernoeming of kopie volgt na het nieuwe pad het oude.
+    if (/[RC]/.test(r.xy)) r.oud = delen[++i];
+    regels.push(r);
+  }
+  for (const pad of los.split('\0')) if (pad) regels.push({ xy: '??', pad });
+  const gezien = new Set(regels.map(r => r.pad));
+  for (const r of vlag.split('\0')) if (/^(?:S|[a-z]) /.test(r) && !gezien.has(r.slice(2))) regels.push({ xy: r[0] + '!', pad: r.slice(2) });
+  return regels;
 }
 
 /* Welk script draait hier? process.argv[1] en niet een naam die het instrument
@@ -202,6 +285,9 @@ function sluiting(startPad) {
   return gezien;
 }
 
+/* `extra` komt er ONGEWIJZIGD bij, voor wat alleen dit instrument weet -- het
+   aantal routes van dat moment, de gebruikte seed, de opstelling. Zie
+   scripts/poortwacht.js, die zijn omgevingsvlaggen meegeeft. */
 function stempel(extra, opties) {
   const wortel = opties && opties.wortel ? path.resolve(opties.wortel) : WORTEL;
   const commit = git(['rev-parse', '--short', 'HEAD'], wortel) || null;
@@ -237,20 +323,17 @@ function exactStempel(extra, opties) {
    dit veld moet voorkomen. */
 function vuileBoom(wortel) {
   const root = wortel || WORTEL;
-  /* ONGETRIMD opvragen. `git()` trimt zijn uitvoer, en daarmee verdwijnt de
-     spatie waarmee " M pad" begint -- een vaste positie tellen gaf dan een pad
-     dat een letter miste, en elk gewijzigd codebestand belandde stilzwijgend
-     bij "buiten de code". Precies de kant op die niemand wil. */
-  const status = gitRuw(['status', '--porcelain'], root);
-  if (status === '' && !git(['rev-parse', '--short', 'HEAD'], root)) return null;
-  const regels = status.split('\n').filter(r => r.trim());
+  /* NIET UIT GETRIMDE TEKST TELLEN. `git()` trimt zijn uitvoer, en daarmee
+     verdween de spatie waarmee " M pad" begint -- een vaste positie tellen gaf
+     dan een pad dat een letter miste, en elk gewijzigd codebestand belandde
+     stilzwijgend bij "buiten de code". boomStatus() leest de velden los (`-z`). */
+  const regels = boomStatus(root);
+  if (regels === null || (!regels.length && !git(['rev-parse', '--short', 'HEAD'], root))) return null;
   const code = [], anders = [];
   for (const r of regels) {
-    /* --porcelain: twee tekens status, een spatie, dan het pad. Bij een
-       hernoeming staat er "oud -> nieuw"; dan tellen beide kanten mee. */
-    const pad = r.slice(3);   // XY + spatie; de regel is hier nog ongetrimd
-    const delen = pad.split(' -> ');
-    (delen.some(isCodePad) ? code : anders).push(r.trim());
+    /* Bij een hernoeming tellen beide kanten mee, en de regel zegt "XY oud -> nieuw". */
+    const tekst = (r.xy + ' ' + (r.oud !== undefined ? r.oud + ' -> ' : '') + r.pad).trim();
+    ([r.pad, r.oud].filter(p => p !== undefined).some(isCodePad) ? code : anders).push(tekst);
   }
   return { code, anders };
 }
@@ -401,5 +484,5 @@ function stempelVan(bestand) {
   } catch (e) { return undefined; }   // undefined = het bestand is er niet; null = wel, maar zonder stempel
 }
 
-module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, sluiting,
+module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, boomStatus, gitOmgeving, GIT_VAST, sluiting,
   nuCommit, stempelVan, isCodePad, CODEPADEN, CODE, WORTEL };

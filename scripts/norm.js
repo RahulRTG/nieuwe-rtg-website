@@ -200,13 +200,47 @@ const METERS = [
      zijn lokaal en de keten twee kwaliteitswerelden, en dan is een groene lokale
      ronde iets anders dan een groen vinkje.
 
-     ALLEEN OMLAAG, en niet omdat elk mechanisme lokaal MOET kunnen draaien: zeven
-     van de zestien lezen een artefact uit een andere job en kunnen hier per
-     definitie niet. Die staan in de teller omdat ze eerlijk geteld horen te
-     worden, niet omdat ze weg moeten. Wat de tand tegenhoudt is de andere kant:
-     er mag geen bewijs BIJKOMEN dat alleen GitHub kan leveren zonder dat iemand
-     dat opschrijft. */
-  { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'bewijsmechanismen die alleen in de keten draaien en niet lokaal (uit BEWIJSLADDER.json)' },
+     ALLEEN OMLAAG, en sinds eigenaarsbesluit D3 (21 december 2026) met doel
+     nul. Het getal telt alleen nog wat hier KAN draaien maar het nog niet doet
+     (telling.alleenKeten, lokaliseerbaar); wat van nature alleen in de keten
+     kan, telt in bewijsKetenEigen hieronder. Daarvoor stonden hier beide in een
+     getal, en dan vroeg de tand het onmogelijke (een geheim, de live productie)
+     en verborg hij wat wel kan. Hun som staat in het register
+     (telling.alleenKetenTotaal), zodat de splitsing niet als daling leest. */
+  { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'bewijsmechanismen die lokaal kunnen draaien en het nog alleen in de keten doen (uit BEWIJSLADDER.json)' },
+  /* WAT VAN NATURE ALLEEN IN DE KETEN KAN (BEWIJSLADDER.json,
+     telling.ketenEigen; eigenaarsbesluit D3 van 21 december 2026).
+
+     Een mechanisme telt hier als zijn rijen een klasse uit een gesloten
+     verzameling bewijzen (scripts/lib/ketenklasse.js): een geheim dat de rij
+     gebruikt, een invoer die een andere run noemt, een platform buiten het
+     profiel, de live productie of de duur van de GitHub-runners (een kleine
+     bewaakte restlijst), of een bestand dat alleen zo'n mechanisme maakt.
+
+     Een eigen ratel, ALLEEN OMLAAG. Niet omdat zo'n mechanisme weg moet, maar
+     omdat er geen bewijs mag BIJKOMEN dat alleen GitHub kan leveren zonder dat
+     iemand dat opschrijft. Schuift een mechanisme van alleenKeten hierheen
+     (iemand geeft het een geheim of een macOS-runner), dan daalt die tand en
+     stijgt deze: een versoepeling met een notitie, geen gratis daling. */
+  { sleutel: 'bewijsKetenEigen', richting: 'omlaag', wat: 'bewijsmechanismen die van nature alleen in de keten kunnen draaien, met een bewezen klasse (uit BEWIJSLADDER.json)' },
+  /* WAT DEELS LOKAAL MIST (BEWIJSLADDER.json, telling.deelsLokaalRijen;
+     eigenaarsbesluit D2 van 20 december 2026).
+
+     Een mechanisme dat lokaal draait maar een rij van de keten hier niet doet
+     (een artefact uit een andere job, een ketenwaarde, een geheim), telt niet
+     meer als alleen-keten: het telt als lokaal, met dat gat zichtbaar in
+     lokaalNiet. Dat is eerlijk zolang het gat een getal is dat niet stil kan
+     groeien. Deze tand is dat getal: de rijen die de deels-lokale mechanismen
+     samen lokaal missen, per mechanisme een keer.
+
+     Hij hoort naast bewijsAlleenKeten en niet erin. Haalt iemand een
+     mechanisme uit alleen-keten door er een lokale stap naast te zetten die
+     maar een deel van de keten doet, dan zakt die teller en stijgt deze; de
+     verschuiving is dan een versoepeling hier, met een notitie, en geen gratis
+     daling daar. Omgekeerd zakt deze teller pas als een rij echt lokaal gaat
+     draaien in dezelfde vorm als de keten (een gemarkeerde laag van de
+     Slotsuite) of als de keten hem niet meer heeft. */
+  { sleutel: 'bewijsDeelsLokaalRijen', richting: 'omlaag', wat: 'rijen van de keten die de deels lokaal draaiende bewijsmechanismen lokaal missen (uit BEWIJSLADDER.json)' },
   /* TOETSEN ZONDER VASTGESTELD BEREIK (VERANDERBEREIK-RONDE.json,
      npm run veranderbereik).
 
@@ -2007,6 +2041,8 @@ function meet(bronnen) {
     verwijzingGebreken: leesRegister('MENSTAALPROEF.json', (j) => (j.verwijzingveiligheid.gebreken || []).length),
     mensmutatieZonderWacht: leesRegister('MENSMUTATIE.json', (j) => j.telling.geenWacht),
     bewijsAlleenKeten: leesRegister('BEWIJSLADDER.json', (j) => j.telling.alleenKeten),
+    bewijsKetenEigen: leesRegister('BEWIJSLADDER.json', (j) => j.telling.ketenEigen),
+    bewijsDeelsLokaalRijen: leesRegister('BEWIJSLADDER.json', (j) => j.telling.deelsLokaalRijen),
     veranderbereikZonderBereik: leesRegister('VERANDERBEREIK-RONDE.json', (j) => j.gemeten.zonderBereik),
     veranderbereikStatisch: leesRegister('VERANDERBEREIK-KENNIS.json', (j) => j.gemeten.statischBereik),
     /* Vers gerekend en niet uit het register gelezen: deze meting kost een paar

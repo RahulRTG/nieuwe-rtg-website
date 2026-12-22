@@ -1,7 +1,10 @@
 name: Kwalificatie lokaal (de Slotsuite-route werkt)
 # DE LOKALE ROUTE VAN DE RELEASEKWALIFICATIE, op een schone machine gedraaid.
-# scripts/kwalificatie.js --lokaal is wat de Slotsuite lokaal draait: dezelfde
-# bouw en voor-controle als release-image.yml, in een tijdelijke werkboom.
+# scripts/kwalificatie.js --lokaal is de korte route: dezelfde bouw en
+# voor-controle als release-image.yml, in een tijdelijke werkboom. De Slotsuite
+# draait de lange (--lokaal --afbouw: daarna ook de afbouw met de diensten van
+# de job en de na-controle), en daar zit precies deze route in; de afbouw
+# zelf past niet in deze job (geen diensten, geen browser, 40 minuten).
 # Een route die alleen op iemands laptop loopt, verrot ongemerkt; deze job
 # draait hem precies zoals een ontwikkelaar hem draait (geen extra vlaggen,
 # geen geheimen, geen registry) zodra er iets verandert waar hij van afhangt.
@@ -36,6 +39,9 @@ on:
       - scripts/build.js
       - scripts/bundel.js
       - scripts/afbouw-slot.js
+      - scripts/registerklopt.js
+      - scripts/meetronde.js
+      - scripts/gezakte-toetsen.js
       - scripts/websitewaarheid.js
       - scripts/workspace-worlds.js
       - scripts/world-widgets.js
@@ -65,8 +71,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      # De hele geschiedenis, zoals release-image.yml: de route weigert een
+      # ondiepe clone (scripts/kwalificatie.js, lokaalMag), want haar
+      # tijdelijke werkboom is die van deze clone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:

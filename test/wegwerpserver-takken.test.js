@@ -17,7 +17,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
+const { spawn } = require('node:child_process');
 const wegwerp = require('../scripts/lib/wegwerpserver');
+const proefserver = require('../scripts/lib/proefserver');
 
 const PROEFMAP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-wegwerp-tak-'));
 test.after(() => fs.rmSync(PROEFMAP, { recursive: true, force: true }));
@@ -28,9 +30,11 @@ function stub(naam, code) {
   return p;
 }
 /* Antwoordt alleen op het pad dat in de omgeving staat, en schrijft een regel
-   naar stdout zodat een log iets te vangen heeft. */
+   naar stdout zodat een log iets te vangen heeft. /api/health geeft, net als de
+   echte server, de pid van het proces dat antwoordt. */
 const DIENT = stub('dient', "console.log('stub op ' + process.env.PORT + ' bind ' + process.env.RTG_BIND);" +
-  "require('http').createServer((q, s) => { s.statusCode = q.url === '/api/ready' || q.url === '/api/health' ? 200 : 404; s.end('ok'); })" +
+  "require('http').createServer((q, s) => { s.statusCode = q.url === '/api/ready' || q.url === '/api/health' ? 200 : 404;" +
+  " s.end(q.url === '/api/health' ? JSON.stringify({ ok: true, pid: process.pid }) : 'ok'); })" +
   ".listen(Number(process.env.PORT), '127.0.0.1');\n");
 const STERFT = stub('sterft', 'process.exit(3);\n');
 const HANGT = stub('hangt', 'setInterval(() => {}, 1000);\n');
@@ -131,4 +135,47 @@ test('een server die niet opkomt en ook niet sterft, is een fout -- en wordt opg
   await assert.rejects(wegwerp.start({ programma: HANGT, wachtMs: 500, datamap }),
     /kwam niet op binnen de wachttijd/);
   assert.equal(fs.existsSync(datamap), true, 'ook bij een fout blijft een aangeleverde map staan');
+});
+
+/* EEN VASTE POORT WAAR AL IETS ANTWOORDT. De eigen server sterft dan op
+   EADDRINUSE, en de 200 op het gereedpad komt van die ander: een wees van een
+   eerdere ronde, of dezelfde proef uit een andere werkboom. Dat is geen eigen
+   server, en een instrument dat hem beproeft, beproeft een andere installatie
+   dan deze boom (BEWIJSMACHINE.md par. 6a). */
+async function vreemdeServer() {
+  const s = http.createServer((q, r) => { r.statusCode = 200; r.end(JSON.stringify({ ok: true, pid: process.pid })); });
+  await new Promise(k => s.listen(0, '127.0.0.1', k));
+  return s;
+}
+
+test('een vaste poort waar al een andere server antwoordt, is geen eigen server', async () => {
+  const vreemd = await vreemdeServer();
+  const poort = vreemd.address().port;
+  try {
+    await assert.rejects(wegwerp.start({ programma: DIENT, poort, gereed: 'ready', wachtMs: 5000 }), /antwoordt een andere server/);
+    await assert.rejects(wegwerp.start({ programma: DIENT, poort, gereed: 'ready', magSterven: true, wachtMs: 5000 }),
+      /antwoordt een andere server/, 'ook wie op een sterfgeval wacht, krijgt geen vreemde server als levend');
+  } finally { vreemd.close(); }
+});
+
+test('proefserver.wachtGezond: alleen het eigen kind is gezond, niet wat er verder op de poort antwoordt', async () => {
+  const vraagAan = basis => (m, p) => fetch(basis + p).then(r => ({ status: r.status }), () => ({ status: 0 }));
+  const vreemd = await vreemdeServer();
+  const basis = 'http://127.0.0.1:' + vreemd.address().port;
+  const hangt = spawn(process.execPath, [HANGT], { stdio: 'ignore' });
+  const sterft = spawn(process.execPath, [STERFT], { stdio: 'ignore' });
+  try {
+    await new Promise(k => sterft.once('exit', k));
+    assert.equal(await proefserver.wachtGezond(vraagAan(basis), 3, { child: hangt, base: basis }), false,
+      'de poort antwoordt, maar met een andere pid dan die van het eigen kind');
+    assert.equal(await proefserver.wachtGezond(vraagAan(basis), 3, { child: sterft, base: basis }), false,
+      'het eigen kind is al gestorven');
+  } finally { hangt.kill('SIGKILL'); vreemd.close(); }
+  const poort = await wegwerp.vrijePoort();
+  const eigen = spawn(process.execPath, [DIENT], { env: Object.assign({}, process.env, { PORT: String(poort) }), stdio: 'ignore' });
+  const eigenBasis = 'http://127.0.0.1:' + poort;
+  try {
+    assert.equal(await proefserver.wachtGezond(vraagAan(eigenBasis), 80, { child: eigen, base: eigenBasis }), true);
+  } finally { eigen.kill('SIGKILL'); }
+  assert.ok(await totDood(eigen.pid) && await totDood(hangt.pid));
 });

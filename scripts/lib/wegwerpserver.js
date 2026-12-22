@@ -129,6 +129,24 @@ async function wachtTotOp(basis, msMax, pad) {
   return false;
 }
 
+/* WIE ANTWOORDT ER OP DE POORT? Op een vaste poort kan al iets luisteren: een
+   wees van een eerdere ronde, of dezelfde proef uit een andere werkboom op deze
+   machine. De eigen server sterft dan stil op EADDRINUSE, en de 200 op het
+   gereedpad komt van die ander. Wie daarop doorgaat, beproeft een andere
+   installatie dan deze boom (BEWIJSMACHINE.md par. 6a). /api/health geeft de
+   pid van het proces dat antwoordt, en alleen het eigen kind is de eigen
+   server. */
+async function eigenServer(basis, pid) {
+  try {
+    const r = await fetch(basis + '/api/health', { signal: AbortSignal.timeout(3000) });
+    const j = await r.json();
+    return { ja: !!j && j.pid === pid, pid: j && j.pid };
+  } catch (e) { return { ja: false, pid: null }; }
+}
+const vreemd = (poort, w, pid) => new Error('op poort ' + poort + ' antwoordt een andere server' +
+  (w.pid ? ' (pid ' + w.pid + ')' : '') + ' dan de eigen (pid ' + pid + '): een achtergebleven of vreemde server ' +
+  'zou dan beproefd worden in plaats van deze boom');
+
 /* De servers die nog niet zijn opgeruimd, en de ENE exit-haak die ze bij het
    afsluiten alsnog opruimt. Een instrument dat halverwege afbreekt hoort geen
    server en geen datamap achter te laten; daarvoor is een haak genoeg. */
@@ -205,7 +223,13 @@ async function start(opties) {
     const eind = Date.now() + (o.wachtMs || 45000);
     while (Date.now() < eind) {
       if (kind.exitCode !== null) return { basis, poort, datamap, kind, klaar, dood: true };
-      try { const r = await fetch(basis + gereedPad); if (r.ok) return { basis, poort, datamap, kind, klaar, dood: false }; } catch (e) {}
+      let op = false;
+      try { op = (await fetch(basis + gereedPad)).ok; } catch (e) {}
+      if (op && o.poort) {
+        const w = await eigenServer(basis, kind.pid);
+        if (!w.ja) { klaar(); throw vreemd(poort, w, kind.pid); }
+      }
+      if (op) return { basis, poort, datamap, kind, klaar, dood: false };
       await new Promise(r => setTimeout(r, 200));
     }
     klaar();
@@ -213,7 +237,12 @@ async function start(opties) {
   }
   const op = await wachtTotOp(basis, o.wachtMs || 90000, gereedPad);
   if (!op) { klaar(); throw new Error('de wegwerpserver kwam niet op binnen de wachttijd'); }
+  /* Alleen op een vaste poort: een vrije poort is net door ons gekozen. */
+  if (o.poort) {
+    const w = await eigenServer(basis, kind.pid);
+    if (!w.ja) { klaar(); throw vreemd(poort, w, kind.pid); }
+  }
   return { basis, poort, datamap, kind, klaar, dood: false };
 }
 
-module.exports = { gereedschapsomgeving, start, vrijePoort, wachtTotOp, WORTEL };
+module.exports = { gereedschapsomgeving, start, vrijePoort, wachtTotOp, eigenServer, WORTEL };

@@ -52,6 +52,59 @@ test('nul, overgeslagen, geannuleerde of onvolledig gerapporteerde registertests
   assert.equal(poort.volledig({ status: null, signal: 'SIGKILL', stdout: tap }), false);
 });
 
+/* De poort draaide haar rondes door een pijp, met --test-force-exit erbij. Wat
+   bij die stop nog onderweg was, viel weg: status 0 en geen samenvatting, en
+   dus "geen bewijs" bij registers die klopten. Een kind dat veel schrijft en
+   dan meteen stopt, is precies die vorm. */
+test('wat een ronde vlak voor haar stop schrijft, komt volledig aan en laat niets achter', () => {
+  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-registerpijp-'));
+  try {
+    const kind = "process.stdout.write('x'.repeat(1e6) + '\\n# tests 1\\n');" +
+      "process.stderr.write('y'.repeat(3e5)); process.exit(3);";
+    const r = poort.draaiVolledig(['-e', kind], { tmp });
+    assert.equal(r.status, 3);
+    assert.equal(r.stdout.length, 1e6 + 11);
+    assert.ok(r.stdout.endsWith('\n# tests 1\n'));
+    assert.equal(r.stderr.length, 3e5);
+    assert.deepEqual(fs.readdirSync(tmp), [], 'de map van de ronde is opgeruimd');
+    // En de poort zelf gebruikt hem: geen eigen pijp naast deze leiding.
+    const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'registerklopt.js'), 'utf8');
+    assert.match(bron, /const draai = \(lijst\) => draaiVolledig\(/);
+    assert.equal((bron.match(/spawnSync\(/g) || []).length, 1, 'een aanroep van spawnSync, in draaiVolledig');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+/* HOE DE RONDE EINDIGDE, KOMT OOK DOOR (naherstel van de slotkeuring, vondst
+   6). De toets hierboven pint alleen een exitcode. Een ronde die door een
+   signaal stopt of niet start, heeft geen exitcode: viel het signaal of de
+   fout onderweg weg en werd de lege status een 0 (mutanten DV6 en DV7), dan
+   las volledig() een afgebroken ronde met een hele samenvatting als bewijs. */
+test('een ronde die door een signaal stopt of niet start, komt zo door en is geen bewijs', () => {
+  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-registereinde-'));
+  try {
+    const tap = '# tests 1\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n';
+    const heel = poort.draaiVolledig(['-e', "process.stdout.write('" + tap + "');"], { tmp });
+    assert.deepEqual([heel.status, heel.signal, heel.error], [0, null, undefined]);
+    assert.equal(poort.volledig(heel), true, 'dezelfde samenvatting, gewoon geeindigd: dat is bewijs');
+    /* Het kind schrijft zijn hele samenvatting naar het bestand en stopt
+       zichzelf dan met SIGKILL; de wachter houdt het in leven tot het signaal
+       aankomt en is zelf geen einde. */
+    const gestopt = poort.draaiVolledig(['-e', "require('fs').writeSync(1, '" + tap + "'); process.kill(process.pid, 'SIGKILL'); setTimeout(() => {}, 60000);"], { tmp });
+    assert.deepEqual([gestopt.status, gestopt.signal], [null, 'SIGKILL']);
+    assert.equal(gestopt.stdout, heel.stdout, 'de samenvatting stond er helemaal');
+    assert.equal(poort.volledig(gestopt), false, 'een ronde die door een signaal stopt, is geen bewijs');
+    const start = poort.draaiVolledig(['-e', 'process.exit(0)'], { tmp, cwd: path.join(tmp, 'bestaat-niet') });
+    assert.equal(start.status, null);
+    assert.equal(start.error && start.error.code, 'ENOENT', 'de fout van het starten komt door');
+    assert.equal(poort.volledig(Object.assign({}, start, { stdout: heel.stdout })), false, 'een ronde die niet startte, is geen bewijs');
+    assert.deepEqual(fs.readdirSync(tmp), [], 'geen van de drie laat een map achter');
+    /* En volledig() weegt de drie elk apart: een exitcode, een signaal of
+       een fout is er elk een, ook naast een hele samenvatting. */
+    for (const [naam, einde] of [['exitcode 1', { status: 1 }], ['een signaal', { status: 0, signal: 'SIGTERM' }], ['een fout', { status: 0, error: new Error('x') }]])
+      assert.equal(poort.volledig(Object.assign({ stdout: heel.stdout }, einde)), false, naam);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('het script weigert bij een te dunne afleiding in plaats van groen te melden', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'registerklopt.js'), 'utf8');
   assert.match(bron, /namen\.length < \d+/,

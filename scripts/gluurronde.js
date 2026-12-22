@@ -308,7 +308,7 @@ async function main() {
   console.log('\n' + K.vet + 'DE GLUURRONDE' + K.reset + K.grijs + ' -- mag lid A bij de spullen van lid B' + K.reset);
   console.log('  ' + K.grijs + 'tegen ' + basis + (srv ? ' (eigen boot)' : ' (meegegeven)') + K.reset + '\n');
 
-  if (!await proefserver.wachtGezond(vraag)) {
+  if (!await proefserver.wachtGezond(vraag, undefined, srv)) {
     console.error('  ' + K.rood + 'De server kwam niet op; er is niets gemeten.' + K.reset);
     console.error('  ' + K.grijs + 'Dat is geen schone uitslag maar een ontbrekende meting (LAT.md regel 3).' + K.reset + '\n');
     proefserver.stop(srv); return 2;

@@ -117,3 +117,45 @@ test('een server die een toets start houdt de naam van die toets', () => {
   assert.equal(ikDraaiDeToets('/repo/scripts/dekkingsvloer.js',
     { NODE_TEST_CONTEXT: 'child-v8' }, []), null);
 });
+
+/* ---- --naar: HETZELFDE REGISTER, EEN ANDER PAD ----
+
+   De Slotsuite draait deze meter lokaal zoals de keten (ci.yml, job `dekking`):
+   op het samengevoegde routejournaal en het schermjournaal, met --schrijf. In
+   de keten is ATTRIBUTIE.json een artefact van een wegwerpcheckout; hier zou
+   --schrijf hem in de repository zetten, als bestand dat niemand commit en dat
+   de schone boom van de kwalificatie breekt. --naar schrijft hetzelfde register
+   naar een pad buiten de repository, naar het voorbeeld van
+   scripts/toetsroutes.js. Zonder --naar blijft alles zoals het was. */
+const { spawnSync } = require('node:child_process');
+const WORTEL = path.join(__dirname, '..');
+const REGISTER = path.join(WORTEL, 'ATTRIBUTIE.json');
+
+test('--naar schrijft de attributie naar dat pad, ook met --schrijf, en niet in de repository', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-attr-naar-'));
+  const was = fs.existsSync(REGISTER) ? fs.readFileSync(REGISTER) : null;
+  try {
+    const j = path.join(map, 'journaal.log');
+    fs.writeFileSync(j, 'TOETS GET /api/health ' + EEN + '\n');
+    for (const extra of [[], ['--schrijf']]) {
+      const naar = path.join(map, 'uit' + extra.length + '.json');
+      const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/attributie.js'), '--lees', j, ...extra, '--naar', naar],
+        { cwd: WORTEL, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(fs.existsSync(naar), true, 'het register staat op het gevraagde pad (' + extra.join(' ') + ')');
+      const uit = JSON.parse(fs.readFileSync(naar, 'utf8'));
+      assert.equal(uit.per[EEN].stand, 'waargenomen');
+      assert.deepEqual(uit.gelezen.journalen, [j]);
+      assert.deepEqual(fs.existsSync(REGISTER) ? fs.readFileSync(REGISTER) : null, was, 'de repository bleef zoals hij was');
+    }
+    const zonder = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/attributie.js'), '--lees', path.join(map, 'weg.log'),
+      '--naar', path.join(map, 'niets.json')], { cwd: WORTEL, encoding: 'utf8' });
+    assert.equal(zonder.status, 2, 'zonder journaal geen meting, ook niet naar een ander pad');
+    assert.equal(fs.existsSync(path.join(map, 'niets.json')), false);
+  } finally {
+    /* Schreef een oude attributie.js met --schrijf toch in de repository, dan
+       hoort die rommel hier weg; de toets is dan al gezakt. */
+    if (was === null) fs.rmSync(REGISTER, { force: true }); else fs.writeFileSync(REGISTER, was);
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});

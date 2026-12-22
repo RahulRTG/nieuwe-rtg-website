@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-22T00:00:13.721Z",
-    "commit": "af0f12694",
+    "op": "2026-12-22T06:42:15.564Z",
+    "commit": "feb4edfc9",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v22.23.5"
+    "node": "v26.15.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -1691,6 +1691,14 @@
       "operator": "voorwaarde-omkeren#3",
       "gezakt": 1,
       "geprobeerd": 26
+    },
+    "artefactketen-lokaal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/werkstroom.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "artefactketen-takken.test.js": {
       "soort": "puur",
@@ -10194,6 +10202,14 @@
       "gezakt": 11,
       "scherp": "gezakt"
     },
+    "jobreplay.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/werkstroom.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 30,
+      "geprobeerd": 1
+    },
     "journaalbestand-weerbaar.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -10654,6 +10670,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "ketenklasse.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/ketenklasse.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 26,
+      "geprobeerd": 1
     },
     "ketenlokaal.test.js": {
       "soort": "puur",
@@ -20202,6 +20226,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 15,
       "scherp": "gezakt"
+    },
+    "runnersluiting.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/werkstroom.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
     },
     "runtime-release-stempel.test.js": {
       "soort": "puur",

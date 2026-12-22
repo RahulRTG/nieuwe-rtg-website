@@ -63,7 +63,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { stempel } = require('./lib/stempel');
+const { stempel, eisSchoneBoom, magSchrijven } = require('./lib/stempel');
 
 const WORTEL = path.join(__dirname, '..');
 const arg = (naam, std) => { const i = process.argv.indexOf(naam); return i > 0 ? process.argv[i + 1] : std; };
@@ -311,7 +311,13 @@ if (require.main === module) {
     } finally { try { fs.rmSync(map, { recursive: true, force: true }); } catch (e) {} }
 
     const gezakt = uit.reduce((n, r) => n + r.stappenGezakt + r.invariantenGezakt, 0);
-    if (process.argv.includes('--vastleggen')) {
+    /* DE GRENDEL OP HET SCHRIJFMOMENT, net als de tredeproef. Op een vuile boom
+       schreef de wig ZAAKWIG.json met `boomVuil: true` en een stempel dat
+       repo-waarheid claimt. Sinds de verwachte commit van de Beproeving alleen
+       nog op zijn eigen twee stappen staat, draait scripts/ci-lokaal.js deze
+       stap ook hier, in een werkboom die zelden schoon is. Het rapport en de
+       afsluitcode blijven: die zijn de controle. */
+    if (process.argv.includes('--vastleggen') && magSchrijven(eisSchoneBoom('zaakwig'), 'ZAAKWIG.json')) {
       fs.writeFileSync(path.join(WORTEL, 'ZAAKWIG.json'), JSON.stringify({
         /* Met stempel en `hoe`: deze wig loopt een echte bestelling langs een
            draaiende server, dus hij veroudert met de code eronder. */

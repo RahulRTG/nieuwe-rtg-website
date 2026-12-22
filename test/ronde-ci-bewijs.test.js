@@ -2,7 +2,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const commit = 'a'.repeat(40), op = '2026-12-11T12:00:00Z';
+const commit = 'a'.repeat(40), werkstroom = 'c'.repeat(40), op = '2026-12-11T12:00:00Z';
 const rows = [{ app: 'a', functie: 'fa', ingang: '/a' }, { app: 'b', functie: 'fb', ingang: '/b' }];
 function fixture() {
   const start = { commit, startedAt: op, node: 'v26.15.0' };
@@ -16,7 +16,7 @@ function fixture() {
   return { files, steps, clean: true };
 }
 function run(name, f) {
-  const process = { env: { CANDIDATE_SHA: commit, RUNNER_SHA: commit, STEP_OUTCOMES: JSON.stringify(f.steps) } };
+  const process = { env: { CANDIDATE_SHA: commit, WORKFLOW_SHA: werkstroom, STEP_OUTCOMES: JSON.stringify(f.steps) } };
   const output = new Map();
   const mocks = {
     'node:fs': { readFileSync: p => { if (!f.files[p]) throw Error('ontbreekt: ' + p); return Buffer.from(JSON.stringify(f.files[p])); },
@@ -35,6 +35,7 @@ function run(name, f) {
 test('appbewijs accepteert uitsluitend alle verse en geslaagde metingen van dezelfde bron', () => {
   const good = run('appbewijs-ci-bewijs', fixture());
   assert.ifError(good.error); assert.equal(good.exitCode, 0); assert.equal(good.report.status, 'PASS');
+  assert.equal(good.report.runner, werkstroom, 'de revisie van de werkstroom (WORKFLOW_SHA) staat naast de kandidaat');
   const cases = [
     f => { f.files['APPWERKT.json'].regels[1] = { ...f.files['APPWERKT.json'].regels[0] }; },
     f => { f.files['APPWERKT.json'].regels[1].ingang = '/ander'; },

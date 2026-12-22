@@ -2375,6 +2375,36 @@ const IJKINGEN = {
       (j) => { j.telling.alleenKeten = (j.telling.alleenKeten || 0) + 4; return j; },
       () => meet().bewijsAlleenKeten - voor.bewijsAlleenKeten)
   },
+  /* DE TAND VAN 21 DECEMBER 2026 (eigenaarsbesluit D3): bewijsKetenEigen telt
+     de mechanismen die van nature alleen in de keten kunnen
+     (BEWIJSLADDER.json, telling.ketenEigen). Dezelfde vorm als
+     bewijsDeelsLokaalRijen hieronder: het register draagt het veld pas na zijn
+     eerste vastlegging met de splitsing, dus de proef zet het twee keer zelf.
+     Leest de meter alleenKeten of alleenKetenTotaal, het naaste veld van
+     hetzelfde register, dan beweegt hij hier niet mee. */
+  bewijsKetenEigen: {
+    proef: () => {
+      const met = (n) => metVervangenJson('BEWIJSLADDER.json',
+        (j) => { j.telling.ketenEigen = n; return j; }, () => meet().bewijsKetenEigen);
+      return met(7) - met(3);
+    }
+  },
+  /* DE TAND VAN 20 DECEMBER 2026 (eigenaarsbesluit D2): bewijsDeelsLokaalRijen
+     telt de rijen van de keten die de mechanismen die lokaal maar deels draaien,
+     lokaal missen (BEWIJSLADDER.json, telling.deelsLokaalRijen). Zelfde vorm als
+     bewijsAlleenKeten hierboven, met een verschil: de proef zet het veld twee
+     keer zelf en meet het verschil, in plaats van op te hogen tegen de
+     nulmeting. Het register draagt het veld pas na zijn eerste vastlegging met
+     de nieuwe ladder, en een nulmeting zonder veld is undefined. Leest de meter
+     een ander veld van hetzelfde register (deelsLokaal, het aantal
+     mechanismen, of alleenKeten), dan beweegt hij hier niet mee. */
+  bewijsDeelsLokaalRijen: {
+    proef: () => {
+      const met = (n) => metVervangenJson('BEWIJSLADDER.json',
+        (j) => { j.telling.deelsLokaalRijen = n; return j; }, () => meet().bewijsDeelsLokaalRijen);
+      return met(7) - met(3);
+    }
+  },
   /* DE TAND VAN 15 SEPTEMBER 2026: veranderbereikZonderBereik telt de toetsen
      waarvan het BRONBESTANDbereik nergens uit volgt -- niet statisch (geen
      require-kant naar server/) en niet waargenomen (geen route in het journaal

@@ -62,7 +62,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { stempel } = require('./lib/stempel');
+const { stempel, versheid } = require('./lib/stempel');
 
 const WORTEL = path.join(__dirname, '..');
 const V = require('./verstrengeling');
@@ -116,10 +116,13 @@ function functiesVoorBestand(rel, envelopen) {
   ).map(e => e.id);
 }
 
-function meet() {
-  let activering;
-  try { activering = JSON.parse(fs.readFileSync(path.join(WORTEL, 'ACTIVERING.json'), 'utf8')); }
+function leesActivering() {
+  try { return JSON.parse(fs.readFileSync(path.join(WORTEL, 'ACTIVERING.json'), 'utf8')); }
   catch (e) { throw new Error('ACTIVERING.json ontbreekt (' + e.message + '); draai npm run activering:vast -- zonder envelopen is niet te zeggen wie een wekker kan uitzetten'); }
+}
+
+function meet(activeringIn) {
+  const activering = activeringIn || leesActivering();
   const envelopen = activering.envelopen || [];
 
   const wekkers = [];
@@ -239,19 +242,51 @@ function rapport(r) {
   return L.join('\n');
 }
 
-if (require.main === module) {
-  const r = meet();
-  if (process.argv.includes('--json')) process.stdout.write(JSON.stringify(r, null, 2) + '\n');
-  else if (process.argv.includes('--vastleggen')) {
-    fs.writeFileSync(path.join(WORTEL, 'WEKKERS.json'),
-      /* Met stempel en `hoe`: scripts/versheid.js meet hiermee of dit register
-         nog bij de code van vandaag hoort. Zonder stempel zou hij eerlijk
-         "ouderdom niet vast te stellen" melden, en dat is een uitslag die je
-         niet vrijwillig aan een meter geeft. */
-      JSON.stringify({ stempel: stempel(), hoe: 'npm run wekkers:vast',
-        grens: 'Dit vindt ingangen aan hun PATROON in de code (setInterval, subscribe, createServer, spawn) plus de verklaarde webhooks. Wat hij NIET aantoont: dat een gevonden wekker ook echt loopt, en dat de lijst compleet is -- een ingang in een vorm die hier niet staat, bestaat voor deze meter niet. Een wekker BINNEN de envelop van een functie gaat bovendien niet vanzelf uit als die functie uit gaat.', ...r }, null, 2) + '\n');
-    process.stdout.write(rapport(r) + '\n\nVastgelegd in WEKKERS.json\n');
-  } else process.stdout.write(rapport(r) + '\n');
+/* DE VOLGORDE IS EEN EIS EN GEEN GEWOONTE. Deze meter leest de envelopen uit
+   ACTIVERING.json, en in .github/workflows/ronde.yml ververst
+   `activering:vast` dat register een stap eerder in dezelfde job. Draai je de
+   twee los of in de verkeerde volgorde, dan meet hij de code van vandaag tegen
+   de envelopen van een andere dag: een geldige uitslag van het verkeerde
+   experiment (BEWIJSMACHINE.md par. 6a). Dat is hier al eens gebeurd:
+   WEKKERS.json werd gestempeld VOOR de ACTIVERING.json die er nu naast staat.
+
+   Dus weigert hij vast te leggen zolang ACTIVERING.json niet vers is voor HEAD
+   (scripts/lib/stempel.js versheid(): gemeten op deze commit, of sindsdien
+   geen code gewijzigd die de activeringsmeter inleest, en nooit op een vuile
+   boom). Het rapport op het scherm blijft vrij: dat is geen repo-waarheid.
+
+   Het besluit en de inhoud staan in een functie zonder bijwerking, zodat de
+   toets de weigering ziet zonder het echte register aan te raken; schrijven
+   doet alleen de aanroep onder de vlag. */
+function activeringVers(activering, huidigeCommit) {
+  return versheid(activering && activering.stempel, huidigeCommit);
 }
 
-module.exports = { meet, rapport, functiesVoorBestand, PATRONEN };
+function vastlegging(activering, huidigeCommit) {
+  const vers = activeringVers(activering, huidigeCommit);
+  if (!vers.vers) return { ok: false, reden: 'ACTIVERING.json is niet vers voor deze code: ' + vers.reden };
+  const r = meet(activering);
+  /* Met stempel en `hoe`: scripts/versheid.js meet hiermee of dit register
+     nog bij de code van vandaag hoort. Zonder stempel zou hij eerlijk
+     "ouderdom niet vast te stellen" melden, en dat is een uitslag die je
+     niet vrijwillig aan een meter geeft. */
+  return { ok: true, r, tekst: JSON.stringify({ stempel: stempel(), hoe: 'npm run wekkers:vast',
+    grens: 'Dit vindt ingangen aan hun PATROON in de code (setInterval, subscribe, createServer, spawn) plus de verklaarde webhooks. Wat hij NIET aantoont: dat een gevonden wekker ook echt loopt, en dat de lijst compleet is -- een ingang in een vorm die hier niet staat, bestaat voor deze meter niet. Een wekker BINNEN de envelop van een functie gaat bovendien niet vanzelf uit als die functie uit gaat.', ...r }, null, 2) + '\n' };
+}
+
+if (require.main === module) {
+  if (process.argv.includes('--json')) process.stdout.write(JSON.stringify(meet(), null, 2) + '\n');
+  else if (process.argv.includes('--vastleggen')) {
+    const uit = vastlegging(leesActivering());
+    if (!uit.ok) {
+      process.stderr.write('[WEKKERS.json niet geschreven] ' + uit.reden +
+        '\n    Draai eerst npm run activering:vast op een schone boom, en dan pas deze.\n');
+      process.exitCode = 1;
+    } else {
+      fs.writeFileSync(path.join(WORTEL, 'WEKKERS.json'), uit.tekst);
+      process.stdout.write(rapport(uit.r) + '\n\nVastgelegd in WEKKERS.json\n');
+    }
+  } else process.stdout.write(rapport(meet()) + '\n');
+}
+
+module.exports = { meet, rapport, functiesVoorBestand, activeringVers, vastlegging, PATRONEN };

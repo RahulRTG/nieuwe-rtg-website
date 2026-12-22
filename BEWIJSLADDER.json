@@ -1,11 +1,28 @@
 {
   "stempel": {
-    "op": "2026-10-18T10:37:48.922Z",
-    "commit": "b1978df5",
+    "op": "2026-12-22T14:22:45.340Z",
+    "commit": "c392e0b8c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/bewijsladder.js",
-    "node": "v22.22.0"
+    "node": "v26.15.0",
+    "profiel": {
+      "soort": "referentie",
+      "aanwezig": [
+        "browser",
+        "cargo",
+        "docker",
+        "gitref:origin/main",
+        "node:26.15.0",
+        "programma:espeak-ng",
+        "programma:redis-server",
+        "programma:turnserver",
+        "programma:xmllint",
+        "schone-checkout",
+        "schone-werkboom",
+        "webkit"
+      ]
+    }
   },
   "sporten": [
     {
@@ -13,6 +30,7 @@
       "naam": "Snelle bewijzen",
       "wat": "huisregels, statische analyse, geheimen, het contract van de keten zelf",
       "stand": "staat",
+      "standGewoneRonde": "staat",
       "waarom": "1 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is git diff (vermoed)",
@@ -20,6 +38,7 @@
         {
           "doel": "git diff",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -27,6 +46,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -36,6 +56,7 @@
         {
           "doel": "scripts/ast-scan.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -43,6 +64,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -53,6 +75,7 @@
         {
           "doel": "scripts/check.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -60,6 +83,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -70,6 +94,7 @@
         {
           "doel": "scripts/ci-keten.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -77,6 +102,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -87,6 +113,7 @@
         {
           "doel": "scripts/ci-lokaal.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [],
           "aanleiding": [],
           "register": null,
@@ -96,7 +123,8 @@
         },
         {
           "doel": "scripts/codeql-verdict.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "codeql.yml"
           ],
@@ -114,6 +142,7 @@
         {
           "doel": "scripts/deltapoort.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -121,33 +150,28 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
-        },
-        {
-          "doel": "scripts/document-fitness.js",
-          "lokaal": true,
-          "keten": [
-            "ci.yml"
+          "herleiding": [
+            {
+              "rij": "ci.yml:639",
+              "naam": "RTG_BASIS",
+              "atoom": "${{ github.event.pull_request.base.sha }}",
+              "waarde": "",
+              "vorm": "workflow_dispatch"
+            }
           ],
-          "aanleiding": [
-            "pull_request",
-            "push",
-            "schedule",
-            "workflow_dispatch"
-          ],
-          "register": null,
-          "stempel": null,
-          "grond": null,
+          "alleenHerleid": true,
           "graad": "vermoed"
         },
         {
           "doel": "scripts/geheimen.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -155,16 +179,34 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1190",
+              "stap": "Secret-scan - faal op gelekte sleutels/tokens in de broncode",
+              "opdracht": "npm run secrets",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ci.yml:1190",
+              "stap": "Secret-scan - faal op gelekte sleutels/tokens in de broncode",
+              "opdracht": "npm run secrets",
+              "soortReden": "jobinrichting",
+              "waarom": "de job installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/keuring.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [],
           "aanleiding": [],
           "register": null,
@@ -175,6 +217,7 @@
         {
           "doel": "scripts/nieuweroutes.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -182,6 +225,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -192,6 +236,7 @@
         {
           "doel": "scripts/normverval.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml",
             "ronde.yml"
@@ -200,16 +245,28 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "herleiding": [
+            {
+              "rij": "ci.yml:648",
+              "naam": "RTG_BASIS",
+              "atoom": "${{ github.event.pull_request.base.sha }}",
+              "waarde": "",
+              "vorm": "workflow_dispatch"
+            }
+          ],
+          "alleenHerleid": false,
           "graad": "vermoed"
         },
         {
-          "doel": "scripts/releaseketenwacht.js",
+          "doel": "scripts/ontwerpsysteem.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -217,16 +274,18 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
-          "register": null,
-          "stempel": null,
-          "grond": null,
+          "register": "ONTWERPNORM.json",
+          "stempel": false,
+          "grond": "schrijft",
           "graad": "vermoed"
         },
         {
           "doel": "scripts/samenhang.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -237,11 +296,21 @@
           "register": "NORM.json",
           "stempel": false,
           "grond": "schrijft",
+          "andereVorm": [
+            {
+              "rij": "ronde.yml:705",
+              "stap": "De samenhang (wie bewaakt wat)",
+              "opdracht": "npm run samenhang",
+              "soortReden": "producent",
+              "waarom": "de opdracht leest DEKKING-LCOV.info, dat een eerdere stap van zijn job (regel 681) in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/schermfunctie.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -249,6 +318,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "SCHERMFUNCTIE.json",
@@ -259,6 +329,7 @@
         {
           "doel": "scripts/wetten.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -266,6 +337,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "NORM.json",
@@ -280,6 +352,7 @@
       "naam": "Wat kan deze wijziging raken",
       "wat": "de affected-graaf: welk bewijs moet opnieuw",
       "stand": "staat",
+      "standGewoneRonde": "stap",
       "waarom": "2 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/attributie.js (vermoed)",
@@ -287,6 +360,7 @@
         {
           "doel": "scripts/activering.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -301,7 +375,8 @@
         },
         {
           "doel": "scripts/attributie.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -309,16 +384,27 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "ATTRIBUTIE.json",
           "stempel": null,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1630",
+              "stap": "De attributie (van welke toets weten we wat hij aanraakt)",
+              "opdracht": "node scripts/attributie.js --lees journalen/test/routejournaal.log --lees journalen/scherm/.schermjournaal --schrijf",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/evidence-base.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -326,16 +412,28 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "geheim",
+            "rijen": [
+              {
+                "rij": "ci.yml:177",
+                "opdracht": "node scripts/evidence-base.js",
+                "bewijs": "de keten geeft een geheim mee, en de code die de rij laadt, leest GITHUB_TOKEN; zonder kan hij het niet: zoekt de groene main-runs van ci.yml en hun bewijsboek op via de API van GitHub; zonder token schrijft hij found=false en haalt hij niets op"
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/evidence-calibration.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -343,6 +441,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -352,7 +451,8 @@
         },
         {
           "doel": "scripts/evidence-control.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -360,6 +460,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -369,7 +470,8 @@
         },
         {
           "doel": "scripts/evidence-gate.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -377,16 +479,41 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:954",
+              "stap": "Beide onafhankelijke bewijsdelen moeten groen zijn",
+              "opdracht": "node scripts/evidence-gate.js --mode=split --unit=${{ needs.incremental-unit.result }} --unit-count=${{ needs.preflight.outputs.unit }} --browser=${{ needs.incremental-browser.result }} --browser-count=${{ needs.preflight.outputs.e2e }}",
+              "soortReden": "ketenwaarde",
+              "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
+            },
+            {
+              "rij": "ci.yml:1092",
+              "stap": "De gekozen bewijsroute moet groen zijn",
+              "opdracht": "node scripts/evidence-gate.js --mode=${{ needs.preflight.outputs.mode }} --incremental=${{ needs.incremental.result }} --full=${{ needs.test-volledig.result }}",
+              "soortReden": "ketenwaarde",
+              "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
+            },
+            {
+              "rij": "ci.yml:1094",
+              "stap": "RTG Merge Gate wacht ook op de risicogebonden poorten",
+              "opdracht": "node scripts/evidence-gate.js --mode=merge --route=${{ needs.preflight.outputs.mode }} --risk=${{ needs.preflight.outputs.risk }} --event=${{ github.event_name }} --keuringen=${{ needs.keuringen.result }} --norm=${{ needs.norm.result }} --security=${{ needs.security.result }} --dependency=${{ needs.dependency-review.result }} --adversarial=${{ needs.adversarial.result }} --container=${{ needs.container.result }} --schermen=${{ needs.schermen-oordeel.result }}",
+              "soortReden": "ketenwaarde",
+              "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/evidence.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -394,6 +521,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -404,6 +532,7 @@
         {
           "doel": "scripts/outputcollect.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -414,11 +543,22 @@
           "register": ".provenance.json",
           "stempel": null,
           "grond": "schrijft",
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "vorige-run",
+            "rijen": [
+              {
+                "rij": "ronde.yml:259",
+                "opdracht": "node scripts/outputcollect.js ../candidate \"$CANDIDATE_SHA\" \"$CI_RUN_ID\" ../output-input",
+                "bewijs": "een invoer noemt een andere run, en de opdracht geeft $CI_RUN_ID door"
+              }
+            ]
+          }
         },
         {
-          "doel": "scripts/toetsroutes.js",
+          "doel": "scripts/pr-ready.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -426,16 +566,55 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:166",
+              "stap": "Dezelfde kandidaatvoorbereiding als lokaal",
+              "opdracht": "npm run pr:ready:voorbereiding",
+              "soortReden": "runnersluiting",
+              "waarom": "wat de rij laadt, leest een waarde die de runner in elke stap zet en die hier niet bestaat: scripts/ci-pg-bewijs.js (GITHUB_SHA), scripts/evidence.js (GITHUB_OUTPUT, GITHUB_STEP_SUMMARY), scripts/plan.js (GITHUB_ACTIONS, GITHUB_RUN_ID); wat die lezing beslist, is niet nagegaan, en hier kan dat deel een andere tak nemen"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
+          "doel": "scripts/toetsroutes.js",
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
+          "keten": [
+            "ci.yml"
+          ],
+          "aanleiding": [
+            "pull_request",
+            "push",
+            "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "TOETSROUTES.json",
           "stempel": null,
           "grond": "schrijft",
+          "andereVorm": [
+            {
+              "rij": "ci.yml:1721",
+              "stap": "De toets-routekaart over rondes (meten, geen poort)",
+              "opdracht": "node scripts/toetsroutes.js --lees journalen/test/routejournaal.log $rondes $vorige --commit \"${{ github.sha }}\" --schrijf",
+              "soortReden": "artefact",
+              "waarom": "deze stap volgt op het ophalen van een artefact uit een andere job"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/veranderbereik.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -443,16 +622,30 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "VERANDERBEREIK-KENNIS.json",
           "stempel": true,
           "grond": "schrijft",
-          "graad": "gemeten"
+          "verouderdTegen": [
+            "ROUTEBRON.json"
+          ],
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1693",
+              "stap": "Het veranderbereik (van welke toets weten we welke BESTANDEN hij dekt)",
+              "opdracht": "node scripts/veranderbereik.js --lees journalen/test/routejournaal.log --lees journalen/scherm/.schermjournaal $rondes --vastleggen",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
+          "graad": "vermoed"
         },
         {
           "doel": "scripts/verstrengeling.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -471,14 +664,16 @@
       "id": "eenheid",
       "naam": "Eenheid, contract en bevoegdheid",
       "wat": "de toetssuite zelf, plus de as-proeven per route",
-      "stand": "staat",
-      "waarom": "1 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
+      "stand": "stap",
+      "standGewoneRonde": "stap",
+      "waarom": "draait aan beide kanten, maar het gestempelde register is ouder dan een register dat zijn meter leest: scripts/wekkers.js (ACTIVERING.json)",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is node tooling/scripts/mutationproof.js (vermoed)",
       "mechanismen": [
         {
           "doel": "node tooling/scripts/mutationproof.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "mutationproof.yml"
           ],
@@ -490,8 +685,41 @@
           "graad": "vermoed"
         },
         {
+          "doel": "scripts/lokale-toetsomgeving.js",
+          "lokaal": true,
+          "lokaalGewoneRonde": false,
+          "keten": [
+            "ronde.yml"
+          ],
+          "aanleiding": [
+            "schedule",
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:129",
+              "stap": "Trio, belasting, failover en Sentinel in wegwerpdata",
+              "opdracht": "node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1",
+              "soortReden": "voorziening",
+              "waarom": "de herspeelde job ronde.yml#staging: rust:1.97.1 valt buiten het referentieprofiel: geen harde laag van de Slotsuite eist hem (scripts/slotsuite.js, `eist`)"
+            },
+            {
+              "rij": "ronde.yml:179",
+              "stap": "Taken, herstart en herstel",
+              "opdracht": "node scripts/lokale-toetsomgeving.js node scripts/voltooiproef.js --vastleggen 2>&1",
+              "soortReden": "kandidaat",
+              "waarom": "kandidaat = workflowrevisie; de binding is lokaal een tautologie (github.sha en inputs.candidate is in de replay van ronde.yml#appbewijs HEAD van een wegwerpwerkboom)"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
           "doel": "scripts/outputproof.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -507,6 +735,7 @@
         {
           "doel": "scripts/pgtoetsen.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -514,6 +743,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -524,6 +754,7 @@
         {
           "doel": "scripts/test-runner.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml",
             "ronde.yml"
@@ -532,16 +763,41 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "unit-test-fouten.json",
           "stempel": null,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:672",
+              "stap": "De hele suite, met routejournaal en dekking",
+              "opdracht": "npm test -- --dekking=dekkinglcov",
+              "soortReden": "ketenwaarde",
+              "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
+            },
+            {
+              "rij": "ci.yml:539",
+              "stap": "De zware toets draaien (zonder dekking, zie hierboven)",
+              "opdracht": "npm run test:deel -- --bestanden=ast-grens.test.js --zonder-ijkingen 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ci.yml:333",
+              "stap": "Deze scherf, met dekking als lcov",
+              "opdracht": "npm run test:deel -- --deel=${{ matrix.scherf }}/4 --zonder-ijkingen --zonder-zware --dekking=dekking 2>&1",
+              "soortReden": "runnersluiting",
+              "waarom": "wat de rij laadt, leest een waarde die de runner in elke stap zet en die hier niet bestaat: scripts/ci-pg-bewijs.js (GITHUB_SHA), scripts/codeql-verdict.js (GITHUB_REF, GITHUB_RUN_ID, GITHUB_SHA), scripts/dekkingsgat.js (GITHUB_STEP_SUMMARY), scripts/evidence-base.js (GITHUB_OUTPUT, GITHUB_REPOSITORY, GITHUB_RUN_ID), scripts/evidence-control.js (GITHUB_SHA), scripts/evidence.js (GITHUB_OUTPUT, GITHUB_STEP_SUMMARY), scripts/gewichtvoorstel.js (GITHUB_REF_NAME, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SHA), scripts/imageherkomst.js (GITHUB_RUN_ID, GITHUB_WORKFLOW, RUNNER_NAME), scripts/mutationproof-plan.js (GITHUB_SHA), scripts/mutationproof.js (GITHUB_ACTIONS), scripts/outputproof.js (GITHUB_SHA, RUNNER_TEMP), scripts/plan.js (GITHUB_ACTIONS, GITHUB_RUN_ID), scripts/release-workflow-bewijs.js (GITHUB_API_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SHA), scripts/takken.js (GITHUB_REPOSITORY), scripts/toetsduur.js (GITHUB_ACTIONS), test/outputshards.test.js (GITHUB_SHA); wat die lezing beslist, is niet nagegaan, en hier kan dat deel een andere tak nemen"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/wekkers.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -552,11 +808,15 @@
           "register": "WEKKERS.json",
           "stempel": true,
           "grond": "naam",
-          "graad": "bewezen"
+          "verouderdTegen": [
+            "ACTIVERING.json"
+          ],
+          "graad": "vermoed"
         },
         {
           "doel": "test/isolatiepoort.test.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -564,6 +824,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -573,7 +834,8 @@
         },
         {
           "doel": "test/native-artifact.test.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-native.yml"
           ],
@@ -593,6 +855,7 @@
       "naam": "Echte reizen per rol",
       "wat": "een keten van begin tot eind, met de actor die hem loopt",
       "stand": "staat",
+      "standGewoneRonde": "stap",
       "waarom": "3 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/experience.js (vermoed)",
@@ -600,6 +863,7 @@
         {
           "doel": "scripts/experience.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "desktop-standard.yml"
           ],
@@ -611,11 +875,28 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "desktop-standard.yml:60",
+              "stap": "Living Experience contract en daadwerkelijke pilotproeven",
+              "opdracht": "npm run experience:prove",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "desktop-standard.yml:60",
+              "stap": "Living Experience contract en daadwerkelijke pilotproeven",
+              "opdracht": "npm run experience:prove",
+              "soortReden": "runnersluiting",
+              "waarom": "wat de rij laadt, leest een waarde die de runner in elke stap zet en die hier niet bestaat: scripts/imageherkomst.js (GITHUB_RUN_ID, GITHUB_WORKFLOW, RUNNER_NAME); wat die lezing beslist, is niet nagegaan, en hier kan dat deel een andere tak nemen"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/ladder.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -623,6 +904,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "LADDER.json",
@@ -633,6 +915,7 @@
         {
           "doel": "scripts/rolronde.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -640,6 +923,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "ROLRONDE.json",
@@ -650,6 +934,7 @@
         {
           "doel": "scripts/tredeproef.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -665,6 +950,7 @@
         {
           "doel": "scripts/zaakwig.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -684,13 +970,15 @@
       "naam": "Tenant, veiligheid en tegenspel",
       "wat": "isolatie, aanval, gluren, verraad, sabotage, overleving",
       "stand": "staat",
-      "waarom": "2 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
+      "standGewoneRonde": "stap",
+      "waarom": "1 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is npm audit (vermoed)",
       "mechanismen": [
         {
           "doel": "npm audit",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -698,15 +986,33 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1188",
+              "stap": "Harde poort - faal op kwetsbare dependencies (high/critical)",
+              "opdracht": "npm audit --audit-level=high",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ci.yml:1188",
+              "stap": "Harde poort - faal op kwetsbare dependencies (high/critical)",
+              "opdracht": "npm audit --audit-level=high",
+              "soortReden": "jobinrichting",
+              "waarom": "de job installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/gluurronde.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -714,6 +1020,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "GLUURRONDE.json",
@@ -724,6 +1031,7 @@
         {
           "doel": "scripts/overleving.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -731,16 +1039,22 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "OVERLEVING.json",
           "stempel": true,
           "grond": "schrijft",
-          "graad": "bewezen"
+          "verouderdTegen": [
+            "KANTOORMACHT.json",
+            "VERTROUWEN.json"
+          ],
+          "graad": "vermoed"
         },
         {
           "doel": "scripts/sabotage.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -751,6 +1065,22 @@
           "register": "sabotage-journaal.json",
           "stempel": null,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:714",
+              "stap": "De sabotage (zet elke handhaver echt uit)",
+              "opdracht": "node scripts/sabotage.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ronde.yml:714",
+              "stap": "De sabotage (zet elke handhaver echt uit)",
+              "opdracht": "node scripts/sabotage.js",
+              "soortReden": "runnersluiting",
+              "waarom": "wat de rij laadt, leest een waarde die de runner in elke stap zet en die hier niet bestaat: scripts/plan.js (GITHUB_ACTIONS, GITHUB_RUN_ID); wat die lezing beslist, is niet nagegaan, en hier kan dat deel een andere tak nemen"
+            }
+          ],
           "graad": "vermoed"
         }
       ]
@@ -759,14 +1089,16 @@
       "id": "storing",
       "naam": "Storing en herstel",
       "wat": "chaos, crash, faalpad, terugweg, geheugen",
-      "stand": "staat",
-      "waarom": "1 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
+      "stand": "stap",
+      "standGewoneRonde": "stap",
+      "waarom": "draait aan beide kanten, maar lokaal maar deels: scripts/grondwacht.js (2 stap(pen) alleen in de keten); scripts/heapproef.js (2 stap(pen) alleen in de keten); scripts/tot-crash.js (1 stap(pen) alleen in de keten)",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/grondwacht.js (vermoed)",
       "mechanismen": [
         {
           "doel": "scripts/grondwacht.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "wacht.yml"
           ],
@@ -777,11 +1109,28 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "wacht.yml:71",
+              "stap": "De grondwacht",
+              "opdracht": "node scripts/grondwacht.js 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "wacht.yml:71",
+              "stap": "De grondwacht",
+              "opdracht": "node scripts/grondwacht.js 2>&1",
+              "soortReden": "jobinrichting",
+              "waarom": "de job installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/heapproef.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -792,11 +1141,28 @@
           "register": "HEAPPROEF.json",
           "stempel": true,
           "grond": "naam",
-          "graad": "bewezen"
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:621",
+              "stap": "IJking (een bekend lek MOET gevonden worden)",
+              "opdracht": "npm run heapproef:ijk 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ronde.yml:627",
+              "stap": "De meting",
+              "opdracht": "npm run heapproef 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
+          "graad": "gemeten"
         },
         {
           "doel": "scripts/native-rehearsal.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-native.yml"
           ],
@@ -807,11 +1173,27 @@
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "platform",
+            "rijen": [
+              {
+                "rij": "release-native.yml:55",
+                "opdracht": "node scripts/native-rehearsal.js .release/native/candidate.rtgp \"$GITHUB_SHA\" .release/native/RUNTIME-PROOF.json --topology",
+                "bewijs": "de job native draait op runs-on macos-15, en het profiel kent geen platform:macos; zonder kan hij het niet: start de meegeleverde runtime en app van de native kandidaat; hij eist het platform van de kandidaat, en het manifest neemt alleen macOS arm64 aan"
+              },
+              {
+                "rij": "release-native.yml:131",
+                "opdracht": "node scripts/native-rehearsal.js .release/rollback-input/candidate/candidate.rtgp \"$CANDIDATE_SHA\" .release/native-rollback/ROLLBACK-PROOF.json .release/rollback-input/previous/candidate.rtgp --topology",
+                "bewijs": "de job rollback draait op runs-on macos-15, en het profiel kent geen platform:macos; zonder kan hij het niet: start de meegeleverde runtime en app van de native kandidaat; hij eist het platform van de kandidaat, en het manifest neemt alleen macOS arm64 aan"
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/tot-crash.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -822,6 +1204,15 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:590",
+              "stap": "Tot crash (sqlite-schaal)",
+              "opdracht": "npm run tot-crash 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         }
       ]
@@ -830,14 +1221,16 @@
       "id": "prestatie",
       "naam": "Prestatiebudgetten",
       "wat": "de storm, de duurmeting en de gewichten",
-      "stand": "staat",
-      "waarom": "1 mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter",
+      "stand": "stap",
+      "standGewoneRonde": "stap",
+      "waarom": "draait aan beide kanten, maar lokaal maar deels: scripts/beproeving.js (1 stap(pen) alleen in de keten); scripts/dekking.js (3 stap(pen) alleen in de keten); scripts/dekkingsvloer.js (1 stap(pen) alleen in de keten)",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/beproeving-ci-bewijs.js (vermoed)",
       "mechanismen": [
         {
           "doel": "scripts/beproeving-ci-bewijs.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -853,6 +1246,7 @@
         {
           "doel": "scripts/beproeving.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ronde.yml"
           ],
@@ -863,11 +1257,21 @@
           "register": "BEPROEVING.json",
           "stempel": true,
           "grond": "naam",
-          "graad": "bewezen"
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:412",
+              "stap": "Bestaande storm, geld, misbruik en herstel",
+              "opdracht": "node scripts/beproeving.js 2>&1",
+              "soortReden": "checkout",
+              "waarom": "de job checkt \"${{ env.RTG_PERFORMANCE_COMMIT }}\" uit en niet de commit van de run; hier staat deze werkboom"
+            }
+          ],
+          "graad": "gemeten"
         },
         {
           "doel": "scripts/dekking.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml",
             "ronde.yml"
@@ -876,16 +1280,41 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "DEKKING.json",
           "stempel": true,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:694",
+              "stap": "Waargenomen endpoint-dekking (uit het journaal)",
+              "opdracht": "node scripts/dekking.js --lees \"$GITHUB_WORKSPACE/routejournaal.log\"",
+              "soortReden": "ketenwaarde",
+              "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
+            },
+            {
+              "rij": "ronde.yml:701",
+              "stap": "Waargenomen routedekking, 100% is de eis (uit het journaal)",
+              "opdracht": "node scripts/dekking.js --lees \"$GITHUB_WORKSPACE/routejournaal.log\"",
+              "soortReden": "ketenwaarde",
+              "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
+            },
+            {
+              "rij": "ci.yml:1618",
+              "stap": "Waargenomen endpoint-dekking (uit beide routejournalen)",
+              "opdracht": "node scripts/dekking.js --lees journalen/test/routejournaal.log --lees journalen/scherm/.schermjournaal",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "gemeten"
         },
         {
           "doel": "scripts/dekkingsvloer.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -893,16 +1322,27 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1047",
+              "stap": "De dekkingsvloer, over alle scherven opgeteld",
+              "opdracht": "node scripts/dekkingsvloer.js --scherven 4",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/gewichtdrift.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -910,16 +1350,34 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "runner",
+            "waarom": "legt het duurregister naast de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier meet de afstand tussen deze machine en de runners",
+            "rijen": [
+              {
+                "rij": "ci.yml:1745",
+                "opdracht": "node scripts/gewichtdrift.js $gevonden",
+                "bewijs": "legt het duurregister naast de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier meet de afstand tussen deze machine en de runners"
+              },
+              {
+                "rij": "ci.yml:1745",
+                "opdracht": "node scripts/gewichtdrift.js $gevonden --json > gewichtdrift.json",
+                "bewijs": "legt het duurregister naast de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier meet de afstand tussen deze machine en de runners"
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/gewichtvoorstel.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -927,16 +1385,28 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "geheim",
+            "rijen": [
+              {
+                "rij": "ci.yml:1802",
+                "opdracht": "node scripts/gewichtvoorstel.js --oordeel gewichtdrift.json",
+                "bewijs": "de keten geeft een geheim mee, en de code die de rij laadt, leest GITHUB_TOKEN; zonder kan hij het niet: zet een nieuw gewichtregister op een tak en opent er een pull request voor, beide met het token; zonder token doet hij geen voorstel"
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/performance-debt.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -952,6 +1422,7 @@
         {
           "doel": "scripts/toetsduur.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ci.yml"
           ],
@@ -959,12 +1430,24 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "TOETSDUUR.json",
           "stempel": false,
           "grond": "schrijft",
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "runner",
+            "waarom": "schrijft de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier is een andere populatie",
+            "rijen": [
+              {
+                "rij": "ci.yml:1761",
+                "opdracht": "node scripts/toetsduur.js $gevonden --schrijf",
+                "bewijs": "schrijft de duur die de toetsscherven op de runners van deze run maten (hun .toetsduur, als artefact toetsduur-*); een meting hier is een andere populatie"
+              }
+            ]
+          }
         }
       ]
     },
@@ -973,13 +1456,15 @@
       "naam": "Scherm, toegankelijkheid en browser",
       "wat": "de schermsuite, de a11y-scan en het oordeel erover",
       "stand": "stap",
-      "waarom": "draait aan beide kanten, maar laat geen gestempeld register achter",
+      "standGewoneRonde": "stap",
+      "waarom": "draait aan beide kanten, maar lokaal maar deels: scripts/a11y-oordeel.js (1 stap(pen) alleen in de keten); scripts/a11y.js (2 stap(pen) alleen in de keten); scripts/desktop-audit.js (1 stap(pen) alleen in de keten); scripts/e2e.js (2 stap(pen) alleen in de keten); scripts/experience-coverage.js (1 stap(pen) alleen in de keten); scripts/schermen.js (1 stap(pen) alleen in de keten); test/kantoordeur.e2e.js (1 stap(pen) alleen in de keten); test/mobile-content.e2e.js (1 stap(pen) alleen in de keten); test/warm-presentation.e2e.js (1 stap(pen) alleen in de keten)",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/a11y-oordeel.js (vermoed)",
       "mechanismen": [
         {
           "doel": "scripts/a11y-oordeel.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -987,16 +1472,27 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1417",
+              "stap": "Het oordeel over de hele ronde",
+              "opdracht": "node scripts/a11y-oordeel.js a11ymeting --delen=4",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/a11y.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml",
             "wacht.yml"
@@ -1005,16 +1501,34 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "wacht.yml:108",
+              "stap": "Eigen a11y-scan van de vlaggenschip-schermen",
+              "opdracht": "node scripts/a11y.js",
+              "soortReden": "andere-vorm",
+              "waarom": "andere vorm: de gewone ronde draait scripts/a11y.js alleen met andere argumenten, omgeving of werkmap, en deze vorm draait hier niet"
+            },
+            {
+              "rij": "ci.yml:1374",
+              "stap": "Eigen a11y-scan (dit kwart), uitgelogd + ingelogd + raakvlak",
+              "opdracht": "node scripts/a11y.js --deel=1/4 --meting=a11ymeting/deel-1.json",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/desktop-audit.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "desktop-standard.yml"
           ],
@@ -1026,11 +1540,21 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "desktop-standard.yml:53",
+              "stap": "(zonder naam)",
+              "opdracht": "npm run desktop:controle -- --width 1440",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/e2e.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml",
             "wacht.yml"
@@ -1039,16 +1563,60 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "wacht.yml:106",
+              "stap": "Scherm-tests (PWA in de browser)",
+              "opdracht": "npm run e2e",
+              "soortReden": "runnersluiting",
+              "waarom": "wat de opdracht laadt, leest test/lib/coturn.js (CI), een waarde die de runner in elke stap zet; CI beslist alleen als turnserver ontbreekt: dan gooit het bestand in de keten en slaat het hier over, en de job zet coturn niet neer. Hier is het een ANDERE handeling"
+            },
+            {
+              "rij": "ci.yml:1484",
+              "stap": "Scherm-tests (PDA in de browser)",
+              "opdracht": "npm run e2e -- --deel=1/1 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
+          "doel": "scripts/experience-coverage.js",
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
+          "keten": [
+            "desktop-standard.yml"
+          ],
+          "aanleiding": [
+            "pull_request",
+            "push",
+            "workflow_dispatch"
+          ],
+          "register": "EXPERIENCEWERKT.json",
+          "stempel": false,
+          "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "desktop-standard.yml:63",
+              "stap": "Volledige Experience-inventaris en bewijscontract",
+              "opdracht": "npm run experience:coverage:check",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/schermen.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -1056,16 +1624,27 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "NORM.json",
           "stempel": false,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1558",
+              "stap": "Schermdekking (welke apps heeft een toets echt geopend)",
+              "opdracht": "node scripts/schermen.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "test/kantoordeur.e2e.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "desktop-standard.yml"
           ],
@@ -1077,11 +1656,21 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "desktop-standard.yml:107",
+              "stap": "(zonder naam)",
+              "opdracht": "node --test --test-concurrency=1 test/kantoordeur.e2e.js test/rtg-edge-2.e2e.js test/rahulscherm.e2e.js test/paytegoed.e2e.js test/reisschermen.e2e.js test/experience-travel.e2e.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "test/mobile-content.e2e.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "desktop-standard.yml"
           ],
@@ -1093,11 +1682,21 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "desktop-standard.yml:56",
+              "stap": "(zonder naam)",
+              "opdracht": "node --test --test-concurrency=1 test/mobile-content.e2e.js test/pass-startup.e2e.js test/world-palette.e2e.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "test/warm-presentation.e2e.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "desktop-standard.yml"
           ],
@@ -1109,6 +1708,15 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "desktop-standard.yml:54",
+              "stap": "(zonder naam)",
+              "opdracht": "node --test --test-concurrency=1 test/warm-presentation.e2e.js test/world-desktop-identity.e2e.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         }
       ]
@@ -1118,13 +1726,51 @@
       "naam": "Migratie en gegevensintegriteit",
       "wat": "schemamigraties, bewaartermijnen, de container die opkomt",
       "stand": "stap",
+      "standGewoneRonde": "stap",
       "waarom": "draait aan beide kanten, maar laat geen gestempeld register achter",
       "graad": "vermoed",
-      "graadWaarom": "de zwakste premisse is scripts/containerproef.js (vermoed)",
+      "graadWaarom": "de zwakste premisse is scripts/backupcontainerproef.js (vermoed)",
       "mechanismen": [
         {
+          "doel": "scripts/backupcontainerproef.js",
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
+          "keten": [
+            "ci.yml",
+            "release-image.yml"
+          ],
+          "aanleiding": [
+            "pull_request",
+            "push",
+            "schedule",
+            "workflow_call",
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1301",
+              "stap": "Het back-upimage herstelt versleutelde gegevens naar de Compose-database",
+              "opdracht": "node scripts/backupcontainerproef.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ci.yml:1301",
+              "stap": "Het back-upimage herstelt versleutelde gegevens naar de Compose-database",
+              "opdracht": "node scripts/backupcontainerproef.js",
+              "soortReden": "jobinrichting",
+              "waarom": "de job zet geen node met setup-node (in de keten de node van de runner, hier die van het profiel), en installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
           "doel": "scripts/containerproef.js",
-          "lokaal": false,
+          "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -1132,16 +1778,34 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ci.yml:1299",
+              "stap": "De Node uit de Dockerfile draait de CMD uit de Dockerfile",
+              "opdracht": "node scripts/containerproef.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "ci.yml:1299",
+              "stap": "De Node uit de Dockerfile draait de CMD uit de Dockerfile",
+              "opdracht": "node scripts/containerproef.js",
+              "soortReden": "jobinrichting",
+              "waarom": "de job zet geen node met setup-node (in de keten de node van de runner, hier die van het profiel), en installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/norm.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml",
             "ronde.yml"
@@ -1150,16 +1814,27 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "NORM.json",
           "stempel": false,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:514",
+              "stap": "De norm (structureel hard, prestatie alleen gemeten)",
+              "opdracht": "npm run norm",
+              "soortReden": "voorziening",
+              "waarom": "producent niet in deze reeks: ronde.yml:469 (beproeving, gedekt) schrijft in de keten LAATSTE_METING.json, BEPROEVING.json vlak voor deze stap; hier zou hij de vorige stand lezen"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/normbasis.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -1167,6 +1842,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -1181,13 +1857,15 @@
       "naam": "Releasebewijs",
       "wat": "de bronboom gehasht, de stuklijst, de herkomst, de poort ervoor",
       "stand": "stap",
+      "standGewoneRonde": "stap",
       "waarom": "draait aan beide kanten, maar laat geen gestempeld register achter",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is npm run afbouw:software (vermoed)",
       "mechanismen": [
         {
           "doel": "npm run afbouw:software",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml"
           ],
@@ -1200,8 +1878,59 @@
           "graad": "vermoed"
         },
         {
+          "doel": "scripts/appbewijs-ci-bewijs.js",
+          "lokaal": true,
+          "lokaalGewoneRonde": false,
+          "keten": [
+            "ronde.yml"
+          ],
+          "aanleiding": [
+            "schedule",
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:207",
+              "stap": "Exacte bron, volledige noemer en uitkomst bewaren",
+              "opdracht": "node scripts/appbewijs-ci-bewijs.js",
+              "soortReden": "kandidaat",
+              "waarom": "kandidaat = workflowrevisie; de binding is lokaal een tautologie (github.sha en inputs.candidate is in de replay van ronde.yml#appbewijs HEAD van een wegwerpwerkboom)"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
+          "doel": "scripts/appwerkt-vers.js",
+          "lokaal": true,
+          "lokaalGewoneRonde": false,
+          "keten": [
+            "ronde.yml"
+          ],
+          "aanleiding": [
+            "schedule",
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:203",
+              "stap": "Versheid van het samengestelde bewijs",
+              "opdracht": "node scripts/appwerkt-vers.js --controle 2>&1",
+              "soortReden": "kandidaat",
+              "waarom": "kandidaat = workflowrevisie; de binding is lokaal een tautologie (github.sha en inputs.candidate is in de replay van ronde.yml#appbewijs HEAD van een wegwerpwerkboom)"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
           "doel": "scripts/bron-release-bewijs.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml",
             "release-native.yml"
@@ -1213,11 +1942,28 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "release-native.yml:53",
+              "stap": "Exacte broninventaris bewaren",
+              "opdracht": "node scripts/bron-release-bewijs.js --uit=.release/native/bron-release-bewijs.json",
+              "soortReden": "platform",
+              "waarom": "de job draait op \"macos-15\" en niet op Linux zoals deze machine; een tweede profiel is niet besloten (D8)"
+            },
+            {
+              "rij": "release-image.yml:132",
+              "stap": "Bevries CI-uitvoering en exacte Git-bron",
+              "opdracht": "node scripts/bron-release-bewijs.js",
+              "soortReden": "runnersluiting",
+              "waarom": "wat de rij laadt, leest een waarde die de runner in elke stap zet en die hier niet bestaat: scripts/imageherkomst.js (GITHUB_RUN_ID, GITHUB_WORKFLOW, RUNNER_NAME); wat die lezing beslist, is niet nagegaan, en hier kan dat deel een andere tak nemen"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/build.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -1225,6 +1971,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": null,
@@ -1234,7 +1981,8 @@
         },
         {
           "doel": "scripts/ci-pg-bewijs.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml"
           ],
@@ -1250,6 +1998,7 @@
         {
           "doel": "scripts/envelop.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -1257,6 +2006,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "ENVELOP.json",
@@ -1267,6 +2017,7 @@
         {
           "doel": "scripts/gezag.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "ci.yml"
           ],
@@ -1274,6 +2025,7 @@
             "pull_request",
             "push",
             "schedule",
+            "workflow_call",
             "workflow_dispatch"
           ],
           "register": "GEZAG.json",
@@ -1284,6 +2036,7 @@
         {
           "doel": "scripts/imageherkomst.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml"
           ],
@@ -1298,7 +2051,8 @@
         },
         {
           "doel": "scripts/meetronde.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -1313,12 +2067,39 @@
         },
         {
           "doel": "scripts/release-workflow-bewijs.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml"
           ],
           "aanleiding": [
             "push",
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "geheim",
+            "rijen": [
+              {
+                "rij": "release-image.yml:50",
+                "opdracht": "node scripts/release-workflow-bewijs.js",
+                "bewijs": "de keten geeft een geheim mee, en de code die de rij laadt, leest GITHUB_TOKEN; zonder kan hij het niet: leest de workflowruns en artefacten van dezelfde commit via de API van GitHub; zonder token gooit hij een fout en bindt hij niets"
+              }
+            ]
+          }
+        },
+        {
+          "doel": "scripts/staging-ci-bewijs.js",
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
+          "keten": [
+            "ronde.yml"
+          ],
+          "aanleiding": [
+            "schedule",
             "workflow_dispatch"
           ],
           "register": null,
@@ -1328,7 +2109,8 @@
         },
         {
           "doel": "scripts/versheid.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -1342,8 +2124,40 @@
           "graad": "vermoed"
         },
         {
+          "doel": "scripts/websitewaarheid.js",
+          "lokaal": true,
+          "lokaalGewoneRonde": false,
+          "keten": [
+            "pages.yml"
+          ],
+          "aanleiding": [
+            "workflow_dispatch"
+          ],
+          "register": null,
+          "stempel": null,
+          "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "pages.yml:35",
+              "stap": "Werk de publieke appwaarheid bij",
+              "opdracht": "node scripts/websitewaarheid.js",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "pages.yml:35",
+              "stap": "Werk de publieke appwaarheid bij",
+              "opdracht": "node scripts/websitewaarheid.js",
+              "soortReden": "jobinrichting",
+              "waarom": "de job installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
+          "graad": "vermoed"
+        },
+        {
           "doel": "scripts/zekerheid.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "ronde.yml"
           ],
@@ -1354,6 +2168,15 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "ronde.yml:723",
+              "stap": "Wat we weten, en wat niet",
+              "opdracht": "npm run zekerheid",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            }
+          ],
           "graad": "vermoed"
         }
       ]
@@ -1363,13 +2186,15 @@
       "naam": "Onveranderlijke kandidaat",
       "wat": "het image gebonden aan een digest en een handtekening",
       "stand": "stap",
-      "waarom": "draait aan beide kanten, maar laat geen gestempeld register achter",
+      "standGewoneRonde": "stap",
+      "waarom": "draait aan beide kanten, maar lokaal maar deels: scripts/artefactketen.js (3 stap(pen) alleen in de keten); scripts/kwalificatie.js (4 stap(pen) alleen in de keten)",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/artefactketen.js (vermoed)",
       "mechanismen": [
         {
           "doel": "scripts/artefactketen.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml"
           ],
@@ -1380,11 +2205,35 @@
           "register": null,
           "stempel": null,
           "grond": null,
+          "lokaalNiet": [
+            {
+              "rij": "release-image.yml:229",
+              "stap": "Artefact (digest en image-id) ondertekend vastleggen",
+              "opdracht": "node scripts/artefactketen.js gebouwd --commit=\"$GITHUB_SHA\" --run=\"${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\" --digest=\"$digest\" --backup-digest=\"$backup_digest\" --image-id=\"$image_id\" --backup-image-id=\"$backup_id\"",
+              "soortReden": "geheim",
+              "waarom": "de stap krijgt een geheim uit de keten mee"
+            },
+            {
+              "rij": "release-image.yml:239",
+              "stap": "De tests draaien tegen exact het gepubliceerde digest",
+              "opdracht": "node scripts/artefactketen.js testen --commit=\"$GITHUB_SHA\" --repo=\"${RTG_CANDIDATE_IMAGE%:*}\" --digest=\"$digest\" --backup-repo=\"${RTG_CANDIDATE_BACKUP_IMAGE%:*}\" --backup-digest=\"$backup_digest\"",
+              "soortReden": "geheim",
+              "waarom": "de stap krijgt een geheim uit de keten mee"
+            },
+            {
+              "rij": "release-image.yml:239",
+              "stap": "De tests draaien tegen exact het gepubliceerde digest",
+              "opdracht": "node scripts/artefactketen.js controleer",
+              "soortReden": "geheim",
+              "waarom": "de stap krijgt een geheim uit de keten mee"
+            }
+          ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/imageherkomst.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-image.yml"
           ],
@@ -1400,6 +2249,7 @@
         {
           "doel": "scripts/kwalificatie.js",
           "lokaal": true,
+          "lokaalGewoneRonde": true,
           "keten": [
             "kwalificatie-lokaal.yml",
             "release-image.yml"
@@ -1414,21 +2264,40 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "stap": "Kwalificatie na de tests (werkboom = nog steeds het image)",
-              "opdracht": "node scripts/kwalificatie.js --controle --fase=na",
-              "waarom": "de na-controle hoort na de afbouw op de imagebytes (npm run afbouw:software); zonder die afbouw ertussen kan hij niet zakken"
+              "rij": "kwalificatie-lokaal.yml:84",
+              "stap": "(zonder naam)",
+              "opdracht": "node scripts/kwalificatie.js --lokaal",
+              "soortReden": "andere-vorm",
+              "waarom": "andere vorm: de gewone ronde draait scripts/kwalificatie.js alleen met andere argumenten, omgeving of werkmap, en deze vorm draait hier niet"
             },
             {
+              "rij": "release-image.yml:163",
+              "soortReden": "grens",
               "stap": "Publiceer het geteste releasekandidaat",
               "opdracht": "node scripts/kwalificatie.js --gepubliceerd --image=\"$RTG_CANDIDATE_IMAGE\" --backup=\"$RTG_CANDIDATE_BACKUP_IMAGE\"",
               "waarom": "vraagt een registry: het image wordt gepusht en teruggehaald"
+            },
+            {
+              "rij": "release-image.yml:94",
+              "stap": "Volledige software-afbouw",
+              "opdracht": "npm run afbouw:software",
+              "soortReden": "runnersluiting",
+              "waarom": "de route speelt deze stap, maar in een andere vorm dan de keten: wat de opdracht laadt, leest test/lib/coturn.js (CI), een waarde die de runner in elke stap zet; CI beslist alleen als turnserver ontbreekt: dan gooit het bestand in de keten en slaat het hier over, en de job zet coturn niet neer. Hier is het een ANDERE handeling"
+            },
+            {
+              "rij": "release-image.yml:111",
+              "stap": "Kwalificatie na de tests (werkboom = nog steeds het image)",
+              "opdracht": "node scripts/kwalificatie.js --controle --fase=na",
+              "soortReden": "runnersluiting",
+              "waarom": "de route speelt deze stap in dezelfde vorm, maar na release-image.yml:94 (npm run afbouw:software), die zij in een andere vorm speelt: waar die stap in de keten zakt, draait deze daar niet, en hier keurt hij wat een andere handeling achterliet. Die andere vorm: wat de opdracht laadt, leest test/lib/coturn.js (CI), een waarde die de runner in elke stap zet; CI beslist alleen als turnserver ontbreekt: dan gooit het bestand in de keten en slaat het hier over, en de job zet coturn niet neer. Hier is het een ANDERE handeling"
             }
           ],
           "graad": "vermoed"
         },
         {
           "doel": "scripts/native-release.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "release-native.yml"
           ],
@@ -1448,13 +2317,15 @@
       "naam": "Staging, canary en productieverificatie",
       "wat": "de repetitie, de uitrol en de sonde erna",
       "stand": "stap",
-      "waarom": "draait aan beide kanten, maar laat geen gestempeld register achter",
+      "standGewoneRonde": "stap",
+      "waarom": "draait aan beide kanten, maar lokaal maar deels: scripts/wetwacht.js (2 stap(pen) alleen in de keten)",
       "graad": "vermoed",
       "graadWaarom": "de zwakste premisse is scripts/publieke-tls-proef.js (vermoed)",
       "mechanismen": [
         {
           "doel": "scripts/publieke-tls-proef.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "live-monitor.yml"
           ],
@@ -1465,11 +2336,23 @@
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "productie",
+            "waarom": "meet TLS, DNS en de release van de live productie van buitenaf; het adres is vars.RTG_LIVE_URL, en een lokale server is geen publieke domeinnaam",
+            "rijen": [
+              {
+                "rij": "live-monitor.yml:47",
+                "opdracht": "node scripts/publieke-tls-proef.js \"$RTG_LIVE_URL\" --eis-release-commit --bewijs=tls-bewijs.json",
+                "bewijs": "meet TLS, DNS en de release van de live productie van buitenaf; het adres is vars.RTG_LIVE_URL, en een lokale server is geen publieke domeinnaam"
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/sonde.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "live-monitor.yml"
           ],
@@ -1480,11 +2363,23 @@
           "register": null,
           "stempel": null,
           "grond": null,
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "productie",
+            "waarom": "meet de kritieke reizen van de live productie van buitenaf; het adres is vars.RTG_LIVE_URL, en zonder adres meet hij een andere server (127.0.0.1)",
+            "rijen": [
+              {
+                "rij": "live-monitor.yml:47",
+                "opdracht": "node scripts/sonde.js \"$RTG_LIVE_URL\" --json=sonde.json",
+                "bewijs": "meet de kritieke reizen van de live productie van buitenaf; het adres is vars.RTG_LIVE_URL, en zonder adres meet hij een andere server (127.0.0.1)"
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/takken.js",
           "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "takken.yml"
           ],
@@ -1498,7 +2393,8 @@
         },
         {
           "doel": "scripts/triage.js",
-          "lokaal": true,
+          "lokaal": false,
+          "lokaalGewoneRonde": false,
           "keten": [
             "live-monitor.yml"
           ],
@@ -1509,11 +2405,30 @@
           "register": "TRIAGE.json",
           "stempel": null,
           "grond": "schrijft",
-          "graad": "vermoed"
+          "graad": "vermoed",
+          "ketenEigen": {
+            "klasse": "productie",
+            "producent": [
+              "scripts/publieke-tls-proef.js",
+              "scripts/sonde.js"
+            ],
+            "rijen": [
+              {
+                "rij": "live-monitor.yml:65",
+                "opdracht": "node scripts/triage.js --uit=sonde.json --tls=tls-bewijs.json 2>&1",
+                "bewijs": "erft productie van scripts/publieke-tls-proef.js en scripts/sonde.js: leest tls-bewijs.json en sonde.json, dat live-monitor.yml:47 maakt",
+                "producent": [
+                  "scripts/publieke-tls-proef.js",
+                  "scripts/sonde.js"
+                ]
+              }
+            ]
+          }
         },
         {
           "doel": "scripts/wetwacht.js",
           "lokaal": true,
+          "lokaalGewoneRonde": false,
           "keten": [
             "wacht.yml"
           ],
@@ -1524,6 +2439,22 @@
           "register": "WETBRONNEN.json",
           "stempel": false,
           "grond": "schrijft",
+          "lokaalNiet": [
+            {
+              "rij": "wacht.yml:126",
+              "stap": "De wetwacht",
+              "opdracht": "node scripts/wetwacht.js 2>&1",
+              "soortReden": "checkout",
+              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
+            },
+            {
+              "rij": "wacht.yml:126",
+              "stap": "De wetwacht",
+              "opdracht": "node scripts/wetwacht.js 2>&1",
+              "soortReden": "jobinrichting",
+              "waarom": "de job installeert geen pakketten met npm ci (in de keten zonder node_modules, hier met) voor deze rij"
+            }
+          ],
           "graad": "vermoed"
         }
       ]
@@ -1531,20 +2462,31 @@
   ],
   "zonderTrede": [],
   "uitleg": "Welk bewijsmechanisme op welke sport van de bewijsladder staat, afgeleid uit de keten in .github/workflows en uit de scripts zelf. Per sport de stand (staat, een stap weg, bestaat niet) en per mechanisme of het lokaal draait, alleen in de keten, of beide.",
-  "grens": "De SPORTEN zijn verklaard en niet gemeten: dat een soort bewijs hier ontbreekt, zegt deze meter niet. Van de mechanismen erop meet hij dat ze DRAAIEN en waar -- niet of het bewijs dat ze leveren goed is, en niet of het genoeg is. `alleenKeten` telt en oordeelt niet: zeven van die mechanismen lezen een artefact uit een andere job en kunnen lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. En er staat met opzet geen samengesteld eindoordeel onder deze tabel (KEURING.md par. 5).",
+  "grens": "De SPORTEN zijn verklaard en niet gemeten: dat een soort bewijs hier ontbreekt, zegt deze meter niet. Van de mechanismen erop meet hij dat ze DRAAIEN en waar -- niet of het bewijs dat ze leveren goed is, en niet of het genoeg is. Wat hier niet draait, telt in twee getallen met een som (eigenaarsbesluit D3): `ketenEigen` telt de mechanismen die van nature alleen in de keten kunnen, en elk draagt in `ketenEigen` een klasse uit een gesloten verzameling met per rij het bewijs (scripts/lib/ketenklasse.js: een geheim dat de rij gebruikt en zonder welk het script niet kan wat de rij vraagt, met een anker in de code (ZONDER_GEHEIM), een invoer die een andere run noemt, macOS zolang D8 niet besloten is en met een anker in de code dat het script zonder macOS niet kan wat de rij vraagt, of dat zijn invoer een kandidaat is die alleen een build op macOS maakt (ZONDER_MACOS, per vorm van de rij), en op een kleine restlijst met de code die het bewijs draagt de live productie en de duur van de GitHub-runners; wie alleen leest wat zulke mechanismen in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt de rest, wat hier kan draaien maar het nog niet doet. De erfregel (triage) en de grond INVOER (native-release attest en verify) zijn lezingen van deze tak en geen besluit van de eigenaar; INVOER geldt alleen met de grendel van de erfregel, en de echte release-native.yml haalt die niet, dus telt native-release in alleenKeten. Een download van een andere run telt voor INVOER alleen als elke upload met die naam in de werkstromen van deze boom van een build op macOS komt; welke versie van de werkstroom die andere run draaide, is lokaal niet na te gaan, en dat is een deel van de lezing. DE MAAT VAN LOKAAL is een besluit van de eigenaar (21 december 2026, 's avonds, via meerkeuze: \"Volledige lokale ronde\"): een mechanisme telt als lokaal als `scripts/ci-lokaal.js --eis-schoon --alle` het op het referentieprofiel draait, of als de Slotsuite het dekt: de volledige lokale ronde (zoals de optie het noemde: ongeveer 2,5 uur; gemeten is die duur niet, zie hieronder). Een rij die deze ladder op het profiel telt, maar waarvoor op de machine van de ronde een voorziening ontbreekt, blijft NIET GEDRAAID, en de ronde eindigt ONBEWEZEN met exit 0: een exit 0 van die ronde zegt niet dat alles wat lokaal telt, ook draaide. Zo telde main het altijd, en zo staat het in D4: de herspeelde jobs tellen als lokaal en draaien nooit in de gewone ronde. Wat alleen onder --alle draait (de herspeelde jobs en de rijen van werkstromen die niet op een pull request draaien: gepland, met de hand of op een releasetag), draait NIET in de Slotsuite maar in die volledige lokale ronde: de keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle en met de grens van elke andere stap (90 minuten), zoals op main; meer dekt \"zoals op main\" niet: verder is de laag strenger dan op main, met --eis-schoon, met de eisen die haar rijen vragen, en met webkit, waarmee het referentieprofiel groeide (`profiel`). Daarom staat het strengere getal ernaast, uit dezelfde meting: hier is alleenKeten 19, en als alleen de keten-stap van de Slotsuite telde, was het 38 (`alleenKetenGewoneRonde`; vermeldingen 20 en 39). Voor de sporten ook: hier staan er 4 en zijn er 8 een stap weg, en als alleen de keten-stap van de Slotsuite telde, stonden er 1 en waren er 11 een stap weg (`staatGewoneRonde` en `stapGewoneRonde`; per sport `standGewoneRonde`). Alleen door de volledige lokale ronde staan: geraakt, reis, grens. Per mechanisme zegt `lokaalGewoneRonde` of het ook lokaal telde als alleen de keten-stap van de Slotsuite telde; een lokaal mechanisme zonder dat veld draait alleen in de volledige lokale ronde en niet in de Slotsuite, en de tabel zegt dat erbij. Afgewezen: \"Alleen wat de Slotsuite draait\" en \"Slotsuite draait --alle mee\". Hoe lang een volle ronde duurt, is hier niet gemeten: de proefdraai van 21 december 2026 duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, die ook onder --alle niet meer draait (soort `producent`), en de rest was geen volle ronde (tot-crash, backupcontainerproef en wetwacht zakten binnen twee minuten, en de herspeelde job norm stopte na de norm). Gemeten met mutanten op 21 december 2026, op die maat, sinds de Slotsuite de storm van ronde.yml#beproeving in zijn vorm draait en haar keten-laag webkit eist: alleenKeten is 19, zonder INVOER 19, zonder de erfregel 20 en zonder beide 20, dus alle vier onder het doel van 21 (alleenKetenGewoneRonde: 38, zonder INVOER 38, zonder de erfregel 39 en zonder beide 39). Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het bewijs goed is. Waarom een rij hier niet draait, staat in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle). Een mechanisme dat de Slotsuite draait, maar waarvan geen rij van de keten hier draait, telt ook als keten: die rijen staan erbij in `andereVorm`; zo'n andere vorm is een ander experiment en laat een bewezen klasse staan (`ketenEigen.andereVorm`), maar maakt niets keten-eigen. `deelsLokaal` telt de mechanismen die lokaal draaien maar minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`), of met node_modules en de node van het profiel terwijl zijn job voor die rij geen pakketten installeert of geen node met setup-node zet (soort `jobinrichting`), en elke rij die hier draait terwijl wat hij laadt CI, GITHUB_* of RUNNER_* leest, een waarde die hier niet bestaat (soort `runnersluiting`, scripts/lib/runnersluiting.js). Wat hij laadt, is zijn require-sluiting, elk bestand dat een bestand daarin letterlijk als kind start (spawn, exec, execFile of fork), behalve een kind met een eigen omgeving dat met zijn code in EIGEN_OMGEVING staat, en wat een loper (LOPERS) of starter (KINDEREN) daarin als kind start; een kind dat een ander script via een variabele start, volgt deze meter niet. Beslist zo'n lezing aantoonbaar over de uitslag (een programma dat de job niet neerzet), dan is de rij hier een andere handeling en telt hij niet. `deelsLokaalRijen` telt die rijen, elke rij (regel en opdracht) per doel een keer, ook als hij om twee redenen hier niet draait; `deelsLokaalRedenen` telt de redenen; dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle in zijn geheel herspeelt (scripts/lib/jobreplay.js), draait op HEAD: de kandidaat is daar de workflowrevisie, en dat staat per mechanisme in `lokaalNiet` (soort `kandidaat`); een job die een invoer met zijn standaardwaarde leest, speelt hij niet (dat staat buiten D4, tot de eigenaar het besluit). Het getal hangt niet af van de machine: een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet in het profiel. De lange route van de kwalificatie (scripts/kwalificatie.js --lokaal --afbouw in de Slotsuite) speelt de rijen van de job `image` tot de na-controle in dezelfde vorm en start daarvoor zelf de diensten van die job; die rijen tellen zo, behalve de afbouw: die speelt de route in een andere vorm (de job zet geen coturn neer, soort `runnersluiting`), en hij telt dus als keten. `npm run ci:lokaal` peilt de machine wel echt. Een gestempeld register dat ouder is dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel onder deze tabel (KEURING.md par. 5).",
   "telling": {
-    "mechanismen": 85,
+    "mechanismen": 92,
     "sporten": 12,
-    "staat": 7,
-    "stap": 5,
+    "staat": 4,
+    "stap": 8,
     "jaren": 0,
     "graadBewezen": 0,
     "graadGemeten": 0,
     "graadVermoed": 12,
     "graadOnbekend": 0,
-    "alleenKeten": 21,
-    "vermeldingenAlleenKeten": 22,
+    "alleenKeten": 19,
+    "ketenEigen": 10,
+    "alleenKetenTotaal": 29,
+    "vermeldingenAlleenKeten": 20,
+    "vermeldingenKetenEigen": 10,
+    "vermeldingenAlleenKetenTotaal": 30,
+    "alleenKetenGewoneRonde": 38,
+    "vermeldingenAlleenKetenGewoneRonde": 39,
+    "staatGewoneRonde": 1,
+    "stapGewoneRonde": 11,
     "zonderTrede": 0,
-    "deelsLokaal": 1
+    "deelsLokaal": 36,
+    "deelsLokaalRijen": 52,
+    "deelsLokaalRedenen": 61,
+    "herleid": 1
   }
 }

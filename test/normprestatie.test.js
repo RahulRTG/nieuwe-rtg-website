@@ -175,3 +175,60 @@ test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kand
   assert.equal(assess('558f4e603', lat, geldig()).status, 'BLOCKED', 'volledige kandidaatidentiteit is verplicht');
   assert.equal(assess(commit, lat, geldig(), true).status, 'BLOCKED', 'een profielrun is diagnose en kan geen schuld sluiten');
 });
+
+/* DE ISOLATIE IS AFGELEID, NIET BEWEERD (stap 16). RUN-IDENTITY.json zei
+   altijd "Fresh GitHub-hosted runner", ook op een laptop en in de replay van
+   scripts/lib/jobreplay.js. Nu noemt hij alleen wat het script zelf ziet: de
+   geschiedenis van de checkout, of de boom schoon is, de opslag en welke
+   sleutels leeg zijn. Een GitHub-runner claimt hij nooit, ook niet met
+   GITHUB_ACTIONS in de omgeving: die naam leest hij niet, en dat houdt de job
+   herspeelbaar (een script dat een waarde van de runner leest, draait in de
+   lokale keten niet). En hij beschrijft de checkout zoals die binnenkwam:
+   prepare haalt daarna zelf twee gevolgde registers weg en schrijft onder
+   artifacts/, en dat is geen vuil van de checkout. De fixture is daarom als
+   deze repo: BEPROEVING.json en LAATSTE_METING.json gevolgd, artifacts/ niet
+   genegeerd. */
+test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', () => {
+  const { prepare } = require('../scripts/performance-debt');
+  const { execFileSync } = require('node:child_process');
+  const W = require('../scripts/lib/werkstroom');
+  const schoonEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
+  const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: schoonEnv }).trim();
+  const repo = fs.mkdtempSync(path.join(TMP, 'repo-'));
+  git(repo, 'init', '-q'); git(repo, 'config', 'user.email', 'proef@rtg.invalid'); git(repo, 'config', 'user.name', 'proef');
+  for (const naam of ['NORM.json', 'BEPROEVING.json', 'LAATSTE_METING.json']) fs.writeFileSync(path.join(repo, naam), '{}\n');
+  git(repo, 'add', '.'); git(repo, 'commit', '-q', '-m', 'basis');
+  /* Na elke prepare terug naar de commit, alleen in deze wegwerprepo's. */
+  const terug = root => { git(root, 'reset', '-q', '--hard'); git(root, 'clean', '-qfdx'); };
+  const kopie = path.join(TMP, 'ondiep');
+  git(TMP, 'clone', '-q', '--depth=1', 'file://' + repo, kopie);
+  const env = extra => Object.assign({ RTG_PERFORMANCE_COMMIT: git(repo, 'rev-parse', 'HEAD'), RTG_STORE: 'sqlite',
+    DATABASE_URL: '', PG_URL: '', SMTP_URL: '', ANTHROPIC_API_KEY: '' }, extra);
+  const isolatie = (root, extra) => {
+    const m = prepare(root, env(extra));
+    const opgeslagen = JSON.parse(fs.readFileSync(path.join(root, 'artifacts', 'performance-debt', 'RUN-IDENTITY.json'), 'utf8'));
+    assert.equal(opgeslagen.isolation, m.isolation);
+    assert.equal(fs.existsSync(path.join(root, 'BEPROEVING.json')), false, 'prepare haalde de vorige meting weg');
+    terug(root);
+    return m.isolation;
+  };
+  for (const extra of [{}, { GITHUB_ACTIONS: 'true', CI: 'true', RUNNER_ENVIRONMENT: 'github-hosted' }]) {
+    const vol = isolatie(repo, extra);
+    assert.doesNotMatch(vol, /github|fresh/i, 'geen runner en geen verse machine: ' + vol);
+    assert.match(vol, /full history, clean/);
+    assert.match(vol, /store sqlite/);
+    assert.match(vol, /DATABASE_URL empty, PG_URL empty, SMTP_URL empty, ANTHROPIC_API_KEY empty/);
+    assert.match(isolatie(kopie, extra), /shallow history, clean/, 'een ondiepe checkout zoals de keten hem maakt');
+  }
+  fs.writeFileSync(path.join(repo, 'los.txt'), 'niet vastgelegd\n');
+  const vuil = isolatie(repo, { ANTHROPIC_API_KEY: 'sk-geheim', RTG_STORE: 'postgres' });
+  assert.match(vuil, /1 uncommitted path/);
+  assert.match(vuil, /store postgres/);
+  assert.match(vuil, /ANTHROPIC_API_KEY set/);
+  assert.doesNotMatch(vuil, /sk-geheim/, 'een sleutel staat er bij naam, nooit met zijn waarde');
+  /* En de afleiding leest geen waarde van de runner: de rijen van het script in
+     ronde.yml houden runnerwaarde leeg. */
+  const rijen = W.poorten().filter(g => g.doel === 'scripts/performance-debt.js' && g.soort === 'toets');
+  assert.equal(rijen.length, 2);
+  for (const g of rijen) assert.deepEqual(g.runnerwaarde, [], g.werkstroom + ':' + g.regel);
+});

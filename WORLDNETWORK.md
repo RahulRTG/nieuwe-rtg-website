@@ -94,3 +94,181 @@ geen globale TTL-cache die een ingetrokken recht nog minuten laat doorwerken.
 Daarna kunnen capability-adapters worden aangesloten, elk met eigen
 publicatie-, bevoegdheids-, herstel- en bewijstests. De universele vorm vervangt
 geen sectorspecifieke betekenis of menselijke bevestiging.
+
+---
+
+# Uitwerking: het verbonden web (voorstel, 22 december 2026)
+
+**Stand: voorstel, niet gebouwd en niet door de eigenaar vastgesteld.** De
+aanleiding is het concept "RTG NetworkOS": iedere persoon, zaak en plek een
+eigen digitale plek die niet alleen toont maar ook handelt, met de RTG-browser
+als ingang. Dat concept is geschreven zonder de broncode te kennen. Hieronder
+staat het naast wat er werkelijk is; gelezen in de code, niet integraal getest.
+
+## A. De conclusie vooraf
+
+Het meeste bestaat al, maar het hangt niet aan elkaar. De browser zoekt sites en
+bedrijfsnamen, terwijl de Mall ernaast al aanbod, vrije momenten en aanvragen
+kent. **Het werk is daarom vooral verbinden, niet bouwen.**
+
+Er komt geen product "NetworkOS" bij. World Network is deze laag al, en de
+vier-productregel (`PLATFORM.md` par. 0) laat geen vijfde app toe. Voor een lid
+heet het gewoon **RTG Browser** en **Mijn website**.
+
+## B. De twintig bouwstenen tegen de code
+
+**Staat** = de kern is er. **Verbinden** = de delen zijn er, de draad ertussen
+niet. **Ontbreekt** = nog te maken. **Besluit** = eerst een keuze van de eigenaar.
+
+| Bouwsteen uit het concept | Wat er al is | Stand en wat resteert |
+|---|---|---|
+| Living Web | `kern/webplatform-live.js`: live blokken voor menu, kamers, agenda, winkel, vacatures | **Staat** voor zaken. **Ontbreekt** voor leden: hun site is alleen tekst en beeld |
+| Intent Engine | `kern/mall/concierge.js` (zin naar filters, met terugval zonder AI), `kern/experience/network-compose.js` (tot acht onderdelen) | **Verbinden**: de browser gebruikt geen van beide |
+| Universal Search | `kern/mall/zoek.js`; `/api/browser/zoek` zoekt alleen sites en bedrijfsnamen | **Verbinden** |
+| Economic Graph | `kern/experience/network-graph.js`, `kern/commerce/graaf.js` | **Staat** als leeslaag; blijft zonder eigen opslag |
+| Reverse Marketplace | `kern/mall/aanvragen.js`: plaatsen, reageren, kiezen, aanvaarden, afronden | **Staat** voor één vak per vraag. **Ontbreekt**: één vraag met meerdere onderdelen |
+| Collaboration Engine | `kern/synergie.js`: pakket van 2 tot 5 zaken, ieder tekent voor zijn aandeel | **Staat**. **Verbinden** met een aanvraag, plus de punten in par. D |
+| Agent Exchange | `kern/stuur/mandaat.js`, `kern/namens/`, `kern/agentteken.js` | Grenzen **staan**. Overleg tussen twee agents **ontbreekt** |
+| Opportunity Engine | `kern/mall/vraagbeeld.js`: tekorten per plaats, zonder personen | Vraagkant **staat**. Koppeling aan vrije capaciteit **ontbreekt** |
+| Capacity Exchange | `kern/mall/stand.js`, `stand-agenda.js`, `extern.js` | Tonen **staat**. Restcapaciteit aanbieden aan andere zaken **ontbreekt** |
+| Service Protocol | `kern/mall/aanbodvorm.js` en `kern/commerce/werkwoordlijst.js` | Intern **staat**. Een export in een open standaard **ontbreekt** |
+| City Engine | `kern/stadsweefsel/`, `kern/mall/plek.js`, `apps/stad.html` | **Verbinden**: geen stadspagina in de browser |
+| Destination Engine | `kern/reis*`, `kern/reisoplosser.js` | **Staat** bij TravelOS; blijft daar |
+| Identity Layer | codenamen, `kern/paspoort.js`, RTG iD | **Staat** |
+| Consent Engine | `kern/consent*.js` | **Staat**; nieuwe deling wordt daar geregistreerd |
+| Trust Web | `kern/paspoort.js`, `kern/persoonseis.js`, `kern/aanmeldingen/bewijs.js` | Controles **staan**. **Verbinden**: de browser toont niet wát gecontroleerd is |
+| Transaction Engine | `kern/pay/`, `kern/commerce/`, `kern/handelsketen.js` | **Staat**; er komt geen tweede betaalweg |
+| Social Economy | `kern/rtfos/`, waaronder `ruil.js` (buurtruil zonder geld) | **Staat**, bewust gescheiden van de commerciële economie |
+| Knowledge Network | School, bibliotheken, LibraryOS | **Staat**; geen werk in dit plan |
+| Web Federation | `kern/webdomein.js`, standaard uit | **Besluit**: hierdoor kan iedereen meelezen |
+| Developer Platform | `kern/appstore/` | **Staat** |
+
+Van de vijf mechanismen die het concept als eerste wil bouwen, hebben er vier al
+een kern. Alleen gecontroleerde agentcommunicatie is echt nieuw.
+
+## C. De bouwvolgorde
+
+Elke stap levert iets bruikbaars op en kan los worden teruggedraaid.
+
+### Stap 1. Iedereen een eigen plek
+
+- **"Mijn website" bovenaan de browser**, met bekijken, bewerken en online
+  zetten. De lege gids krijgt dezelfde knop in plaats van een verwijzing.
+- **Het startontwerp is een concept.** `/api/site/persoonlijk` publiceert nu
+  direct; dat wordt klaarzetten, en het lid publiceert zelf. Het concept ontstaat
+  bij het eerste openen, niet bij registratie: anders ontstaan duizenden pagina's
+  die niemand heeft gevraagd.
+- **Hergebruik:** `genereerPersoon`, `bewaar`, `publiceer`, de maker en zijn
+  versies. Geen nieuwe opslag.
+- **Eerst repareren: de grens van 20.000 sites.** `kern/webmaker.js` kapt de
+  lijst af na elke nieuwe site. Nagespeeld: bij een volle lijst verdwijnt de
+  oudste site, ook als die online staat, en de maker krijgt gewoon "gelukt". Het
+  hoort te weigeren met uitleg, zoals `kern/mall/aanvragen.js` doet.
+- **Ook repareren:** de persoonlijke site wordt herkend aan zijn adres. Wie het
+  adres wijzigt, krijgt een tweede. Er hoort een eigen kenmerk op.
+
+*Klaar als:* een nieuw lid in de browser zijn concept ziet, niets online staat
+zonder eigen handeling, en site 20.001 geen bestaande site verwijdert.
+
+### Stap 2. De browser zoekt oplossingen
+
+- Het zoekvak vraagt naast sites ook `mallZoek`, met `concierge.js` voor hele
+  zinnen. Resultaten staan onder drie koppen: **Direct te regelen**, **Bedrijven**
+  en **Sites van leden**.
+- Een zin met meerdere onderdelen gaat naar de samensteller die hierboven staat.
+- Niets gevonden? Dan **"Plaats als vraag"**, met de bestaande aanvraag vooraf
+  ingevuld.
+- Onbekende beschikbaarheid blijft "onbekend". De knop opent het domein dat boekt.
+
+*Klaar als:* "tafel voor vier in Haarlem" echte aanbieders toont, en dezelfde
+zoekvraag zonder AI ook werkt.
+
+### Stap 3. Websites die iets doen
+
+- **Leden:** een live blok "Wat ik aanbied" uit de eigen advertenties op de
+  marktplaats, en een blok "Wat ik zoek". Beide staan uit tot het lid ze plaatst.
+- **Zaken:** bij diensten, tafels en kamers het eerstvolgende vrije moment uit
+  `stand-agenda.js`, met een knop naar de bestaande boeking.
+- **Vertrouwen:** de browser toont per zaak wat er is gecontroleerd en wanneer.
+  Geen score.
+- Een blok leest alleen en rekent nooit zelf (`COMMERCE.md` par. 5, grens 5).
+
+*Klaar als:* een prijswijziging of volle agenda op de site klopt zonder dat de
+eigenaar zijn site bewerkt.
+
+### Stap 4. Eén vraag, meerdere aanbieders
+
+- Een vraag "bruiloft voor 15.000 euro" wordt een verzameling gewone aanvragen,
+  één per vak. Elke zaak ziet alleen haar eigen onderdeel.
+- Het lid ziet één overzicht: per onderdeel de voorstellen, de som en wat nog
+  ontbreekt. Kiezen blijft per aanbieder, met een eigen bevestiging.
+- Pas daarna een gezamenlijk voorstel via `synergie.js` (zie par. D).
+
+*Klaar als:* één gedeeltelijk geslaagde vraag eerlijk toont wat rond is en wat
+niet.
+
+### Stap 5. Elkaars diensten op je site
+
+- Een hotel kan het aanbod van een taxibedrijf op zijn site zetten, na akkoord
+  van beide kanten. Dat loopt via het patroon van `kern/samenwerking.js`.
+- Het blok wijst naar de echte aanbieder en zegt wie levert. Trekt één partij
+  zich terug, dan verdwijnt het meteen.
+- **Commissie is een besluit** (`COMMERCIE.md`, `PRIJZEN.md`) en komt niet vanzelf
+  mee. Is die er, dan ziet de koper dat.
+
+### Stap 6. Kansen signaleren
+
+- Tekorten uit `vraagbeeld.js` naast vrije capaciteit van zaken die daar zelf voor
+  kiezen. Uitkomst: een voorstel aan de zaken, nooit een automatische afspraak.
+- Begin met één plaats en twee vakken, en meet of zaken er iets mee doen.
+
+### Stap 7. Agents die voorbereiden
+
+- De agent van een zaak zet een reactie op een aanvraag klaar; die van een lid
+  vergelijkt reacties. Ze wisselen **vaste velden** uit (prijs, datum,
+  voorwaarden, geldigheid) en geen vrije tekst. Zo kan de tekst van de ene partij
+  de agent van de andere niet sturen.
+- Het mandaat kan bestaande rechten alleen versmallen, en een mens bevestigt.
+  Betalen valt er altijd buiten.
+
+### Stap 8. Naar buiten
+
+- Pagina's op een eigen domein krijgen schema.org-gegevens uit de bestaande
+  aanbodvorm, zodat zoekmachines ze begrijpen.
+- Een stadspagina bundelt sites, aanbod en events van één plaats.
+- Kan pas na het besluit over `dom-eigendomein`.
+
+## D. Wat eerst een besluit of reparatie vraagt
+
+1. **Vlucht plus hotel is een andere zaak dan een bruiloft.** Meerdere
+   reisdiensten samen verkopen kan een pakketreis zijn, met garantie en
+   aansprakelijkheid (`PRIJZEN.md`, `TRAVELCOMMERCE.md`). Gezamenlijke
+   reisvoorstellen blijven dicht tot een jurist de rol van RTG heeft bepaald.
+2. **`synergie.js` is niet klaar voor breder gebruik.** De aankoop controleert
+   geen beschikbaarheid en boekt de aandelen na elkaar. Weigert een latere
+   boeking, dan draait deze code de eerdere niet terug. Eerst alles-of-niets.
+3. **Medische vragen horen niet op de open vraagmarkt.** Ook een anonieme
+   aanvraag kan iemands gezondheid prijsgeven. Die gaan naar de zorg- en
+   Foundation-domeinen.
+4. **Geen betaalde plaatsing.** Het concept noemt advertenties; `MARKETING.md` en
+   `SALOON.md` sluiten betaalde rangschikking uit. Passend is alleen een aanbod
+   op een vraag die iemand zelf plaatste.
+5. **Ruilhandel met waarde** heeft fiscale gevolgen en is geen onderdeel van dit
+   plan. De buurtruil zonder geld bestaat al.
+6. **Schaal.** Gids en zoeken lopen nu door alle sites heen, en de gids toont er
+   hooguit 200. Meten vóór er een site per lid staat.
+
+## E. Hoe dit past in de lopende afspraken
+
+`CONSOLIDATIE.md` staat geen nieuwe domeinen toe tot de domeininventaris klaar
+is. Stap 1 tot en met 3 verbinden bestaande domeinen en vallen daar naar mijn
+lezing buiten. Stap 4, 6 en 7 voegen gedrag toe en vragen vooraf een expliciet
+akkoord. Elke stap is een eigen PR met eigen toetsen; niets gaat vanzelf live.
+
+## F. Openstaande besluiten
+
+| Besluit | Voorstel | Alternatief |
+|---|---|---|
+| Wie krijgt een website? | Alle leden met een pas, zoals nu | Ook gratis accounts, met één pagina en extra toezicht |
+| Hoe begint hij? | Als concept; het lid zet hem online | Direct online, maar dan met vrijwel lege pagina's |
+| Hoever nu? | Stap 1 en 2 | Alleen stap 1, of door tot en met stap 3 |

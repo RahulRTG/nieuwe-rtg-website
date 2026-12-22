@@ -1580,6 +1580,24 @@ test('de tabel zegt bij elk mechanisme dat alleen in de volledige lokale ronde d
   assert.ok(ms.some(alleenVol), 'herzie deze toets: de Slotsuite draait nu elk lokaal mechanisme');
   for (const m of ms) assert.equal(L.etiketVan(m).includes(ZIN), alleenVol(m), m.doel + ': ' + L.etiketVan(m));
   assert.ok(L.etiketVan(ms.find(m => m.doel === 'git diff')).startsWith('beide, ' + ZIN), 'git diff, zonder lokaalNiet');
+  /* Elke tak van etiketVan op een fixture (slotherstel, tegenkeuring 3, code,
+     mutant BE1). De echte gegevens kennen geen herleid mechanisme dat alleen in
+     de volledige ronde draait: de keten-stap draait de deltapoort en het
+     normverval ook. Zonder de zin in die tak bleef de toets dus groen, en
+     stond er dan "beide, lokaal alleen in de ...-vorm" bij een mechanisme dat
+     de Slotsuite niet draait. */
+  const proef = extra => L.etiketVan(Object.assign({ doel: 'scripts/x.js', keten: ['x.yml'], lokaal: true, lokaalGewoneRonde: false }, extra));
+  const herleiding = [{ vorm: 'workflow_dispatch' }, { vorm: 'schedule' }, { vorm: 'workflow_dispatch' }];
+  assert.equal(proef({ herleiding, alleenHerleid: true }), 'beide, ' + ZIN + ', lokaal alleen in de workflow_dispatch, schedule-vorm');
+  assert.equal(proef({ herleiding, alleenHerleid: false }), 'beide, ' + ZIN + ', lokaal ook in de workflow_dispatch, schedule-vorm');
+  assert.equal(proef({ herleiding, alleenHerleid: true, lokaalGewoneRonde: true }), 'beide, lokaal alleen in de workflow_dispatch, schedule-vorm');
+  assert.equal(proef({ lokaalNiet: [{}, {}], herleiding }), 'beide, ' + ZIN + ', lokaal DEELS (2 stap(pen) alleen in de keten)');
+  assert.equal(proef({ lokaalNiet: [{}], lokaalGewoneRonde: true }), 'beide, lokaal DEELS (1 stap(pen) alleen in de keten)');
+  assert.equal(proef({}), 'beide, ' + ZIN);
+  assert.equal(proef({ lokaalGewoneRonde: true }), 'beide');
+  assert.equal(proef({ lokaal: false }), 'ALLEEN DE KETEN');
+  assert.equal(proef({ lokaal: false, ketenEigen: { klasse: 'geheim' } }), 'alleen de keten, keten-eigen (geheim)');
+  assert.equal(proef({ keten: [], lokaalGewoneRonde: true }), 'alleen lokaal');
   const r = require('node:child_process').spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const regels = r.stdout.replace(/\x1b\[\d+m/g, '').split('\n');

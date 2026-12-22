@@ -2083,9 +2083,9 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   assert.equal(typeof slot.beproevingVanKeten, 'function', 'de Slotsuite leidt de beproeving niet af uit ronde.yml');
   const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ronde.yml'), 'utf8');
   const scripts = require('../scripts/lib/werkstroom').pakketScripts();
-  const vervang = (van, naar) => {
-    assert.equal(bron.split(van).length, 2, 'precies een keer in ronde.yml: ' + van);
-    return bron.replace(van, () => naar);
+  const vervang = (van, naar, tekst = bron) => {
+    assert.equal(tekst.split(van).length, 2, 'precies een keer in ronde.yml: ' + van);
+    return tekst.replace(van, () => naar);
   };
   assert.deepEqual(slot.beproevingVanKeten(bron, scripts).stappen.map(s => s[1][1]), [['scripts/beproeving.js']]);
   const storm = '      - name: De Beproeving (sqlite-schaal)\n        run: npm run beproeving 2>&1 | tee beproeving.log\n';
@@ -2094,6 +2094,7 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   const node = '"GEEN BASIS".\n          fetch-depth: 0\n      - uses: actions/setup-node@';
   const binding = '          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}\n        run: node scripts/beproeving-ci-bewijs.js --voorbereiden\n';
   const SCHIL = '        shell: bash -e scripts/nep.sh {0}\n';
+  const JOBKOP = '    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap';
   const APT = '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n';
   for (const [naam, tekst, sc, fout] of [
     ['geen job beproeving', vervang(kop, kop.replace('beproeving:', 'storm:')), scripts, /geen job beproeving/],
@@ -2157,7 +2158,16 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
        het merk van de rij, terwijl in de keten dan eerst nep.sh draait. */
     ['npm ci in een eigen schil', vervang(npmci, npmci + SCHIL), scripts, /voor de storm/],
     ['de binding in een eigen schil', vervang(binding, binding + SCHIL), scripts, /voor de storm/],
-    ['een inrichting in een eigen schil', vervang(storm, APT + SCHIL + storm), scripts, /voor de storm/]
+    ['een inrichting in een eigen schil', vervang(storm, APT + SCHIL + storm), scripts, /voor de storm/],
+    /* En de schil die een stap ERFT. De storm las de eerste gezette waarde van
+       de stap, de standaard van de job en die van de werkstroom; de stappen
+       ervoor alleen hun eigen `shell:`. Met de storm zelf op `shell: bash` en
+       een eigen standaardschil van de job of de werkstroom draaiden de binding
+       en npm ci in de keten onder die schil, en hield de Slotsuite het merk. */
+    ['een eigen standaardschil van de job, de storm zelf in bash', vervang(JOBKOP, JOBKOP.replace('    env:\n', '    defaults:\n      run:\n' + SCHIL + '    env:\n'),
+      vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/],
+    ['een eigen standaardschil van de werkstroom, de storm zelf in bash', vervang('defaults:\n  run:\n    shell: bash\n', 'defaults:\n  run:\n' + SCHIL.slice(4),
+      vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/]
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
   /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
      dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de
@@ -2170,6 +2180,11 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   assert.deepEqual(grens(vervang(storm, storm + '        timeout-minutes: 500\n')), [job * 60000], 'de job houdt de stap in');
   assert.deepEqual(grens(vervang('    timeout-minutes: ' + job + '\n    env:\n      # Alleen wat ELKE stap', '    env:\n      # Alleen wat ELKE stap')), [360 * 60000],
     'zonder grens de standaard van GitHub');
+  /* `shell: bash` is de schil die de werkstroom al als standaard zet: op een
+     stap voor de storm of als standaard van de job is dat geen eigen schil. */
+  assert.deepEqual(grens(vervang(npmci, npmci + '        shell: bash\n')), [job * 60000], 'npm ci met shell: bash is dezelfde stap');
+  assert.deepEqual(grens(vervang(JOBKOP, JOBKOP.replace('    env:\n', '    defaults:\n      run:\n        shell: bash\n    env:\n'))), [job * 60000],
+    'bash als standaard van de job is geen eigen schil');
   const apt = slot.beproevingVanKeten(vervang(storm, APT + storm), scripts);
   assert.deepEqual(apt.eist, [NODE_EIS, 'programma:xmllint'].sort(), 'een inrichting voor de storm wordt een eis');
 });

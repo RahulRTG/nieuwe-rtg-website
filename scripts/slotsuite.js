@@ -996,21 +996,37 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
    --voorbereiden`, met alleen de verwachte commit als omgeving; hij schrijft
    alleen onder .release), `npm ci` zonder omgeving, en een inrichting die
    inrichtingVan regel voor regel leest; elk zonder voorwaarde, zonder
-   continue-on-error, eigen schil of werkmap. Een stap na de storm raakt hem
-   niet. Een job die mag zakken (continue-on-error) weigert ook. En de grens is
-   die van de keten: timeout-minutes van de stap of de job, de kleinste, en
-   zonder grens 360 minuten, de standaard van GitHub; hier stond de 90 minuten
-   van elke andere stap, en dan slaagde een storm die de keten afbreekt. */
+   continue-on-error, eigen schil of werkmap. De schil is die van de stap, en
+   anders de standaard van de job of de werkstroom, zoals bij de storm zelf:
+   ongezet of `bash`, en al het andere weigert (slotherstel; met de storm op
+   `shell: bash` liet een eigen standaardschil de binding en npm ci in de keten
+   onder die schil draaien). Een stap na de storm raakt hem niet. Een job die
+   mag zakken (continue-on-error) weigert ook. En de grens is die van de
+   keten: timeout-minutes van de stap of de job, de kleinste, en zonder grens
+   360 minuten, de standaard van GitHub; hier stond de 90 minuten van elke
+   andere stap, en dan slaagde een storm die de keten afbreekt. */
 const BEPROEVING = 'scripts/beproeving.js';
 const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);
-function voorDeStorm(s) {
-  if (!s || s.if !== undefined || s['continue-on-error'] !== undefined) return false;
-  if (typeof s.uses === 'string') return s.run === undefined && /^actions\/(?:checkout|setup-node)@[\w.-]+$/.test(s.uses.trim());
-  if (typeof s.run !== 'string' || s.shell !== undefined || s['working-directory'] !== undefined) return false;
-  if (RICHT_IN.test(s.run)) return true;
+/* Wat GitHub een run-stap meegeeft: de stap zelf, daarna `defaults.run` van de
+   job en van de werkstroom. De schil is de eerste gezette waarde daarvan. */
+const runVan = (s, job, doc) => [s, job.defaults, doc.defaults].map((x, i) => (i ? (x || {}).run : x) || {});
+const schilVan = (s, job, doc) => runVan(s, job, doc).map(x => x.shell).find(v => v !== undefined);
+/* Waarom een stap niet voor de storm mag staan; leeg als hij op de lijst staat. */
+function voorDeStorm(s, job, doc) {
+  if (!s || typeof s !== 'object') return 'dat is geen stap';
+  if (s.if !== undefined || s['continue-on-error'] !== undefined) return 'de stap heeft een voorwaarde of mag zakken';
+  if (typeof s.uses === 'string') return s.run === undefined && /^actions\/(?:checkout|setup-node)@[\w.-]+$/.test(s.uses.trim()) ? ''
+    : 'de actie is niet de checkout of setup-node';
+  if (typeof s.run !== 'string') return 'het is geen run-stap';
+  if (s['working-directory'] !== undefined) return 'de stap heeft een eigen werkmap';
+  const schil = schilVan(s, job, doc);
+  if (schil !== undefined && schil !== 'bash') return 'de stap draait in de schil ' + JSON.stringify(schil) + ' en niet in bash';
+  if (RICHT_IN.test(s.run)) return '';
   const regels = s.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
   const mag = regels.length === 1 && VOOR_DE_STORM.get(regels[0]);
-  return !!mag && (s.env === undefined || (typeof s.env === 'object' && !Array.isArray(s.env) && Object.keys(s.env).every(k => mag.includes(k))));
+  if (!mag) return 'het run-blok is niet precies `npm ci` of de binding';
+  return s.env === undefined || (typeof s.env === 'object' && !Array.isArray(s.env) && Object.keys(s.env).every(k => mag.includes(k))) ? ''
+    : 'de stap krijgt een omgeving die niet op de lijst staat';
 }
 function beproevingVanKeten(tekst, scripts) {
   const W = require('./lib/werkstroom');
@@ -1024,9 +1040,8 @@ function beproevingVanKeten(tekst, scripts) {
   const stap = (job.steps || []).find(s => s && s.__regel === g.regel);
   if (!stap || typeof stap.run !== 'string' || stap.if !== undefined || stap['continue-on-error'] !== undefined)
     weiger('de storm is geen run-stap zonder voorwaarde');
-  const run = [stap, job.defaults, doc.defaults].map((x, i) => (i ? (x || {}).run : x) || {});
-  if (g.werkmap || run.some(x => x['working-directory'] !== undefined)) weiger('de storm draait in een eigen werkmap');
-  if (run.map(x => x.shell).find(v => v !== undefined) !== 'bash') weiger('de storm draait niet in bash met pipefail, en dan telt zijn uitslag niet');
+  if (g.werkmap || runVan(stap, job, doc).some(x => x['working-directory'] !== undefined)) weiger('de storm draait in een eigen werkmap');
+  if (schilVan(stap, job, doc) !== 'bash') weiger('de storm draait niet in bash met pipefail, en dan telt zijn uitslag niet');
   if (g.matrix || job.strategy) weiger('de job heeft een matrix');
   if ((g.voorzieningen || []).length) weiger('de storm vraagt ' + g.voorzieningen.join(', ') + ', en deze laag eist dat niet');
   const regels = stap.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
@@ -1034,9 +1049,10 @@ function beproevingVanKeten(tekst, scripts) {
   if (regels.length !== 1 || (regels[0] !== g.opdracht && !/^[\w.-]+$/.test(log))) weiger('het run-blok doet meer dan de storm naar een log schrijven');
   if (job['continue-on-error'] !== undefined) weiger('de job mag zakken (continue-on-error), en dan telt de uitslag van de storm in de keten niet');
   const reeks = job.steps || [];
-  const vreemd = reeks.slice(0, reeks.indexOf(stap)).find(s => !voorDeStorm(s));
-  if (vreemd !== undefined) weiger('voor de storm staat ' + JSON.stringify((vreemd && (vreemd.name || vreemd.uses || vreemd.run)) || vreemd) +
-    ', en de Slotsuite draait alleen de storm');
+  for (const s of reeks.slice(0, reeks.indexOf(stap))) {
+    const reden = voorDeStorm(s, job, doc);
+    if (reden) weiger('voor de storm staat ' + JSON.stringify((s && (s.name || s.uses || s.run)) || s) + ' (' + reden + '), en de Slotsuite draait alleen de storm');
+  }
   const grenzen = [stap, job].map(x => x['timeout-minutes']).filter(v => v !== undefined);
   if (grenzen.some(v => !/^\d+$/.test(String(v).trim()) || !(Number(v) > 0))) weiger('de grens (timeout-minutes) is geen getal minuten: ' + grenzen.join(', '));
   const grens = Math.min(360, ...grenzen.map(Number)) * 60000;

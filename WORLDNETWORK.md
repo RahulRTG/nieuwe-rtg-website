@@ -99,11 +99,12 @@ geen sectorspecifieke betekenis of menselijke bevestiging.
 
 # Uitwerking: het verbonden web (voorstel, 22 december 2026)
 
-**Stand: voorstel, niet gebouwd en niet door de eigenaar vastgesteld.** De
+**Stand: voorstel, niet gebouwd en niet door de eigenaar vastgesteld.** Par. G
+bevat de proef die laat zien wat vandaag al werkt en waar het breekt. De
 aanleiding is het concept "RTG NetworkOS": iedere persoon, zaak en plek een
 eigen digitale plek die niet alleen toont maar ook handelt, met de RTG-browser
 als ingang. Dat concept is geschreven zonder de broncode te kennen. Hieronder
-staat het naast wat er werkelijk is; gelezen in de code, niet integraal getest.
+staat het naast wat er werkelijk is. Par. B is gelezen in de code, niet getest.
 
 ## A. De conclusie vooraf
 
@@ -271,4 +272,52 @@ akkoord. Elke stap is een eigen PR met eigen toetsen; niets gaat vanzelf live.
 |---|---|---|
 | Wie krijgt een website? | Alle leden met een pas, zoals nu | Ook gratis accounts, met één pagina en extra toezicht |
 | Hoe begint hij? | Als concept; het lid zet hem online | Direct online, maar dan met vrijwel lege pagina's |
-| Hoever nu? | Stap 1 en 2 | Alleen stap 1, of door tot en met stap 3 |
+| Wat eerst? | Eén vraag van begin tot eind (par. G), daarna stap 1 | Eerst stap 1: iedereen een website |
+
+## G. De ketenproef: kan RTG dit vandaag al?
+
+Op 22 december 2026 is op een tijdelijke testserver één vraag nagespeeld: *"Ik
+wil mijn woning in Haarlem verduurzamen met maximaal 3000 euro"*, zonder AI. De
+testgegevens bevatten geen Haarlemse zaken; de aanbiederskant is daarom ook op
+Ibiza gespeeld, met een bouwbedrijf en een goudsmid. Het was een handmatige
+proef en er is nog geen vaste toets van.
+
+**Uitslag: in elke stap werkt iets, maar als losse stukken. De keten is niet
+rond.**
+
+| Stap | Wat werkt | Waar het breekt |
+|---|---|---|
+| **1. Begrijpen** | De concierge antwoordt en zegt eerlijk dat hij de zin als gewone zoekopdracht las | Plaats en budget komen niet uit de zin, ook al staan ze er letterlijk. Resultaat: 43 treffers, waaronder een reis naar Lissabon en een jurk. De browser vindt niets |
+| **2. Ontdekken** | De samensteller zegt eerlijk dat er in Haarlem niets is | Hij kent alleen "een dienst". Op Ibiza is een APK-keuring het eerste voorstel voor een woning |
+| **3. Verbinden** | De aanvraag bereikt zaken op plaats; in Haarlem ziet niemand hem | Er wordt op verdieping gekozen, niet op vak: de goudsmid krijgt de isolatieklus ook. Een gezamenlijke offerte kan niet |
+| **4. Controleren** | Een reactie draagt prijs, zaak en tijd | Een prijs van 4200 euro op een budget van 3000 krijgt geen signaal. De reactie toont niet wat er over de zaak is gecontroleerd |
+| **5. Uitvoeren** | Vraag, keuze en aanvaarding werken. De losse vakofferte wordt na akkoord een bevestigde boeking in de agenda van de zaak | **De grootste breuk:** een aanvaarde aanvraag wordt geen offerte of boeking. Het lid begint opnieuw in een ander scherm |
+| **6. Herstellen** | Haakt de aannemer af, dan opent de vraag weer en is de andere reactie direct te kiezen | Na annuleren van de boeking blijft de offerte op "akkoord" staan |
+
+**Subsidie en financiering horen hier niet als werkend te staan.** De regeling
+"Verduurzaming woning, maximaal 4000 euro" komt uit voorbeeldregels van een
+simulatie (`kern/overheid/demo-beleid.js`), maar het antwoord aan het lid zegt dat
+niet. Zo'n uitkomst mag nooit in een echt plan belanden. Financiering is in deze
+proef niet gespeeld en vraagt eerst de bevoegdheidslaag (`kern/bevoegdheid/`).
+
+### De eerste verticale keten
+
+Geen zes motoren, maar deze ene vraag van begin tot eind, voor één soort klus:
+
+1. **Lezen zonder AI.** Bekende plaatsen, bedragen en datums haalt gewone code
+   uit de zin. AI mag aanvullen; het lid ziet en verbetert wat er begrepen is.
+2. **Vak op de aanvraag.** De vraag gaat naar passende genres, niet naar een hele
+   verdieping. `kern/handelsketen.js` doet dit tussen zaken al.
+3. **Signaal bij de reactie:** boven budget, en welke controles RTG heeft gedaan.
+4. **De draad van keuze naar offerte.** Aanvaardt de zaak, dan ontstaat met
+   dezelfde gegevens een vakofferte met verwijzing naar de aanvraag. Het bestaande
+   akkoord maakt de boeking.
+5. **Terugweg.** Annuleren werkt door in offerte en aanvraag, zodat het lid een
+   andere zaak kan kiezen.
+6. **Een vaste ketenproef** met dit verhaal, inclusief een afhaker en een dubbele
+   verzending.
+
+*Klaar als:* het lid één keer zijn vraag stelt, één voortgang ziet en na een
+afhaker verder kan zonder iets opnieuw in te vullen. Pas daarna hetzelfde patroon
+bij een tweede markt. Blijkt daar veel eigen code nodig, dan is het geen generiek
+mechanisme en hoort dit plan te worden herzien.

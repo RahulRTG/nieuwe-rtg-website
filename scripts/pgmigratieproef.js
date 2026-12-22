@@ -11,6 +11,7 @@
  * tabellen die de lastige types raken.
  *
  * Wat hij bewijst:
+ *   0. de overgangswacht geeft bij elke stand van de twee volumes zijn eigen code;
  *   1. op een draaiende installatie weigert de voorcontrole zonder iets stil te
  *      leggen, start er geen tweede 16 op dezelfde gegevensmap, en komt de oude
  *      database na een stop ongewijzigd terug; daarna start 19 NIET leeg;
@@ -27,12 +28,15 @@
  *      werken de triggers, en werkt het wachtwoord over het netwerk;
  *   5. een tweede keer overzetten wordt geweigerd en laat 19 met rust;
  *   6. een back-up die nog met 16 is gemaakt, is op 19 terug te zetten;
- *   7. is de oude server niet netjes gestopt, dan blijft zijn slot liggen: de
+ *   7. heeft 16 na de overgang nog gedraaid, dan start er niets vanzelf, en is
+ *      de stand van 16 daarna alsnog over te zetten;
+ *   8. is de oude server niet netjes gestopt, dan blijft zijn slot liggen: de
  *      oude 16 start dan pas na een uitdrukkelijk woord, en herstelt zichzelf;
- *   8. een database op 19 die niet van een poging is, wordt niet gewist; twee
+ *   9. een database op 19 die niet van een poging is, wordt niet gewist; twee
  *      pogingen tegelijk kunnen niet; een poging die met SIGKILL eindigt
  *      blokkeert de start en is veilig te herhalen;
- *   9. een verse installatie komt zonder migratie gewoon op.
+ *  10. een verse installatie komt zonder migratie gewoon op, en het overzetten
+ *      laat haar met rust.
  *
  * Alleen eigen wegwerpcontainers, -netwerken en -volumes; geen hostpoorten.
  * Zonder Docker is dit rood. Deze proef draait in de containerjob van CI.
@@ -251,6 +255,48 @@ function bestaandeInstallatie(project) {
 }
 const tabellenVan = inhoud => inhoud.split('\n').filter(r => r.startsWith('tabel|')).map(r => r.split('|'));
 
+/* De standen van de twee volumes, en wat de wacht erop hoort te zeggen. Het getal
+   is de volgorde waarin de bestanden zijn geschreven; de markering is steeds 2. */
+const MERK = 'nieuw/.rtg-pg16-naar-19', BEZIG = MERK + '.bezig', OPTS = 'oud/pgdata/postmaster.opts';
+const STANDEN = {
+  vers: [0, /verse installatie/, {}],
+  'vers-in-gebruik': [0, /verse installatie/, { 'nieuw/19/docker/PG_VERSION': 1 }],
+  'niet-overgezet': [78, /--profile pg-migratie run --rm pg-migratie/, { 'oud/pgdata/PG_VERSION': 1, [OPTS]: 1 }],
+  'cluster-in-de-wortel': [78, /Verplaats ze eerst naar de map pgdata/, { 'oud/PG_VERSION': 1, 'oud/postmaster.opts': 1 }],
+  'oud-onleesbaar': [78, /GEWEIGERD/, { 'oud/PG_VERSION': 1 }],
+  'eigen-19-naast-16': [78, /niet van een migratie is/, { 'oud/pgdata/PG_VERSION': 1, 'nieuw/19/docker/PG_VERSION': 1 }],
+  afgebroken: [78, /migratie naar PostgreSQL 19 is afgebroken[\s\S]*Opnieuw draaien is veilig/, { 'oud/pgdata/PG_VERSION': 1, [BEZIG]: 1, 'nieuw/19/docker/PG_VERSION': 1 }],
+  'afgebroken-en-oud-weg': [78, /zet een back-up terug/, { [BEZIG]: 1, 'nieuw/19/docker/PG_VERSION': 1 }],
+  afgerond: [0, /is afgerond; de database mag starten/, { 'oud/pgdata/PG_VERSION': 1, [OPTS]: 1, [MERK]: 2 }],
+  'afgerond-en-bezig-bleef-staan': [0, /is afgerond/, { 'oud/pgdata/PG_VERSION': 1, [OPTS]: 1, [MERK]: 2, [BEZIG]: 1 }],
+  'afgerond-en-oud-weg': [0, /is afgerond/, { [MERK]: 2 }],
+  '16-draaide-daarna': [79, /PostgreSQL 16 heeft daarna nog gedraaid/, { 'oud/pgdata/PG_VERSION': 1, [OPTS]: 3, [MERK]: 2 }],
+  '16-draaide-daarna-in-de-wortel': [79, /PostgreSQL 16 heeft daarna nog gedraaid/, { 'oud/PG_VERSION': 1, 'oud/postmaster.opts': 3, [MERK]: 2 }],
+  'niet-te-zien-of-16-draaide': [79, /of dat is niet te zien/, { 'oud/pgdata/PG_VERSION': 1, [MERK]: 2 }]
+};
+function wachtBijElkeStand() {
+  const standen = path.join(werk, 'standen');
+  for (const [stand, [, , bestanden]] of Object.entries(STANDEN)) {
+    for (const map of ['oud', 'nieuw']) fs.mkdirSync(path.join(standen, stand, map), { recursive: true });
+    for (const [rel, volgorde] of Object.entries(bestanden)) {
+      const pad = path.join(standen, stand, rel), tijd = new Date(Date.UTC(2026, 11, volgorde));
+      fs.mkdirSync(path.dirname(pad), { recursive: true });
+      fs.writeFileSync(pad, rel.endsWith('PG_VERSION') ? '16\n' : '');
+      fs.utimesSync(pad, tijd, tijd);
+    }
+  }
+  fs.chmodSync(path.join(standen, 'oud-onleesbaar', 'oud'), 0o700);
+  // Als de gebruiker en met de shell waaronder de wacht in Compose draait.
+  const uit = docker(['run', '--rm', '--network', 'none', '--user', '70:70', '--cap-drop', 'ALL', '--read-only', '--entrypoint', 'sh',
+    '--volume', standen + ':/standen:ro', '--volume', path.join(root, 'scripts/docker/pg-overgang.sh') + ':/wacht:ro', PG19, '-c',
+    'for s in /standen/*; do code=0; tekst="$(RTG_PG_OUD_DIR="$s/oud" RTG_PG_NIEUW_DIR="$s/nieuw" sh /wacht 2>&1)" || code=$?; echo "${s##*/}|$code|"$tekst; done']).stdout;
+  const antwoorden = Object.fromEntries(uit.trim().split('\n').map(r => [r.split('|')[0], r]));
+  for (const [stand, [code, meldt]] of Object.entries(STANDEN)) {
+    assert.ok(antwoorden[stand]?.startsWith(stand + '|' + code + '|'), stand + ' hoort code ' + code + ' te geven: ' + antwoorden[stand]);
+    assert.match(antwoorden[stand], meldt);
+  }
+}
+
 (async () => {
   try {
     docker(['info']);
@@ -259,6 +305,10 @@ const tabellenVan = inhoud => inhoud.split('\n').filter(r => r.startsWith('tabel
     fs.writeFileSync(omslag, OMSLAG, { mode: 0o755 });
     fs.writeFileSync(overlay, OVERLAY);
     console.log('Van ' + PG16 + '\nnaar ' + PG19);
+
+    // 0. De wacht, bij elke stand die de volumes kunnen hebben.
+    wachtBijElkeStand();
+    klaar('0. de overgangswacht geeft bij elk van de ' + Object.keys(STANDEN).length + ' standen zijn eigen code en melding');
 
     /* ---------- A: een bestaande installatie, zoals zij nu draait ---------- */
     const a = projecten.bestaand;
@@ -422,12 +472,12 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.notEqual(overNetwerk(a, 'fout-' + WACHTWOORD, 'select 1').status, 0, 'een fout wachtwoord komt er niet in');
     klaar('4. overgezet: inhoud per tabel gelijk, reeks loopt door, triggers werken, wachtwoord werkt over het netwerk');
 
-    // 5. Een tweede keer overzetten zou nieuwere gegevens overschrijven: geweigerd.
+    // 5. Een tweede keer overzetten zou nieuwere gegevens overschrijven: geweigerd. De oude
+    //    server komt er ook niet meer voor op, zodat de wacht 19 daarna gewoon laat starten.
     compose(a, ['stop', 'postgres']);
     const opnieuw = migreer(a);
-    assert.equal(opnieuw.status, 78, opnieuw.stdout + opnieuw.stderr);
-    assert.match(opnieuw.stderr, /al gemigreerd/);
-    stop16(a);
+    assert.notEqual(opnieuw.status, 0, opnieuw.stdout + opnieuw.stderr);
+    assert.match(log16(a), /GEWEIGERD: de overgang naar PostgreSQL 19 is al afgerond/);
     start19(a);
     assert.equal(sql(a, 'postgres', 'select count(*) from boekingen'), '1501', 'de rij van na het overzetten staat er nog');
     klaar('5. een tweede keer overzetten wordt geweigerd; 19 blijft de bron');
@@ -441,10 +491,33 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     sql(a, 'postgres', 'drop database terugzet', 'postgres');
     klaar('6. een back-up die met PostgreSQL 16 is gemaakt, is op 19 terug te zetten');
 
+    // 7. Terug naar 16, en daarna weer vooruit. De rijen die 16 er intussen bij kreeg staan
+    //    niet in 19: er start niets vanzelf, en er wordt niets vanzelf overgezet.
+    compose(a, ['stop', 'postgres']);
+    oud(a, ['up', '--detach', '--wait', 'postgres']);
+    assert.equal(oudAntwoord(a, "insert into klanten select 401, 'na-de-terugkeer', profiel, sleutel, saldo, sinds from klanten where id = 1 returning id"), '401');
+    oud(a, ['stop', 'postgres']);
+    const tweeBronnen = wacht(a);
+    assert.equal(tweeBronnen.status, 79, tweeBronnen.stdout + tweeBronnen.stderr);
+    assert.match(tweeBronnen.stdout + tweeBronnen.stderr, /PostgreSQL 16 heeft daarna nog gedraaid/);
+    assert.notEqual(start19(a, { magFalen: true }).status, 0, '19 mag niet stil op de oudere stand opkomen');
+    assert.equal(draait(a, 'postgres'), false);
+    assert.notEqual(migreer(a).status, 0, 'en er wordt niets vanzelf overgezet');
+    // De mens kiest de stand van 16: de gestopte containers houden het nieuwe volume vast en gaan eerst weg.
+    compose(a, [...PROFIEL, 'rm', '--stop', '--force', 'postgres', 'postgres16', 'pg-overgang']);
+    docker(['volume', 'rm', volume(a, 'rtg-pgdata')]);
+    const alsnog = migreer(a);
+    assert.equal(alsnog.status, 0, alsnog.stdout + alsnog.stderr);
+    compose(a, [...PROFIEL, 'rm', '--stop', '--force', 'postgres16']);
+    start19(a);
+    assert.equal(sql(a, 'postgres', "select (select count(*) from klanten where id = 401) || ',' || (select count(*) from boekingen)"), '1,1500', 'de stand van 16 is overgenomen, die van 19 is vervallen');
+    compose(a, ['stop', 'postgres']);
+    klaar('7. heeft 16 na de overgang nog gedraaid, dan start er niets vanzelf; de gekozen stand is daarna over te zetten');
+
     /* ---------- B: niet netjes gestopt, en een afgebroken poging ---------- */
     const b = projecten.afgebroken;
     const voorKlap = bestaandeInstallatie(b);
-    // 7. Niet netjes gestopt (stroom weg, SIGKILL): het slot blijft liggen terwijl er niets meer draait.
+    // 8. Niet netjes gestopt (stroom weg, SIGKILL): het slot blijft liggen terwijl er niets meer draait.
     oud(b, ['kill', 'postgres']);
     wachtTot('de oude container is weg', () => !draait(b, 'postgres'));
     const metSlot = start16(b, { magFalen: true });
@@ -459,9 +532,9 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     const reeksen = t => Object.fromEntries(t.split('\n').filter(r => r.startsWith('reeks|')).map(r => [r.split('|')[1], Number(r.split('|')[2])]));
     assert.equal(zonderReeks(voorB), zonderReeks(voorKlap), 'na het uitdrukkelijke woord herstelt 16 zichzelf, met dezelfde inhoud');
     for (const [r, stand] of Object.entries(reeksen(voorKlap))) assert.ok(reeksen(voorB)[r] >= stand, r + ' mag na herstel niet zijn teruggelopen');
-    klaar('7. een achtergebleven slot: de oude 16 start pas na een uitdrukkelijk woord, en heeft dan alles nog');
+    klaar('8. een achtergebleven slot: de oude 16 start pas na een uitdrukkelijk woord, en heeft dan alles nog');
 
-    // 8a. In het nieuwe volume staat een echte 19-database die niet van een poging is: die blijft.
+    // 9a. In het nieuwe volume staat een echte 19-database die niet van een poging is: die blijft.
     docker(['run', '--rm', '--detach', '--name', naam + '-eigen', '--network', 'none',
       '-e', 'POSTGRES_USER=rtg', '-e', 'POSTGRES_PASSWORD_FILE=/geheim', '-e', 'POSTGRES_DB=rtg', '-v', geheim + ':/geheim:ro',
       '-v', volume(b, 'rtg-pgdata') + ':/var/lib/postgresql', PG19, 'postgres', '-c', 'listen_addresses=']);
@@ -478,7 +551,7 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.equal(afdruk(), eigen, 'de database die er stond is bestand voor bestand gelijk gebleven');
     inVolume(b, 'rtg-pgdata', 'rm -rf /v/19', true);
 
-    // 8b. Twee tegelijk. De eerste blijft na het terugzetten hangen; de tweede wordt geweigerd.
+    // 9b. Twee tegelijk. De eerste blijft na het terugzetten hangen; de tweede wordt geweigerd.
     const eerste = naam + '-eerste';
     compose(b, [...PROFIEL, 'run', '--detach', '--name', eerste, 'pg-migratie'], { metOverlay: true, env: { PROEF_NA_RESTORE: 'touch /tmp/hangt; sleep 600' } });
     wachtTot('de eerste poging hangt', () => docker(['exec', eerste, 'test', '-e', '/tmp/hangt'], { magFalen: true }).status === 0);
@@ -487,7 +560,7 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.match(tweede.stderr, /er loopt al een overzetting/);
     assert.equal(docker(['exec', eerste, 'psql', '-X', '-U', 'rtg', '-d', 'rtg', '-Atc', 'select count(*) from klanten']).stdout.trim(), '400', 'de lopende poging is niet geraakt');
 
-    // 8c. De eerste eindigt met SIGKILL, en van haar cluster rest alleen PG_VERSION: de stand
+    // 9c. De eerste eindigt met SIGKILL, en van haar cluster rest alleen PG_VERSION: de stand
     //     die een poging achterlaat die vroeg in het aanmaken stierf. De entrypoint slaat het
     //     aanmaken dan over; een herhaling begint daarom met een lege versiemap.
     docker(['kill', eerste]);
@@ -496,7 +569,7 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.equal(inVolume(b, 'rtg-pgdata', 'ls -A /v/19/docker'), 'PG_VERSION');
     assert.equal(gemarkeerd(b), false);
     assert.notEqual(start19(b, { magFalen: true }).status, 0, 'een afgebroken poging mag de database niet laten starten');
-    assert.match(compose(b, ['logs', '--no-color', 'pg-overgang']).stdout, /eerdere migratie is afgebroken/);
+    assert.match(compose(b, ['logs', '--no-color', 'pg-overgang']).stdout, /eerdere migratie naar PostgreSQL 19 is afgebroken/);
     assert.equal(draait(b, 'postgres'), false);
     const herhaald = migreer(b);
     assert.equal(herhaald.status, 0, herhaald.stdout + herhaald.stderr);
@@ -504,7 +577,7 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     start19(b);
     assert.equal(sql(b, 'postgres', INHOUD), voorB);
     assert.equal(overNetwerk(b, WACHTWOORD, 'select count(*) from klanten').stdout.trim(), '400', 'na een herhaling komt de app er over het netwerk in');
-    klaar('8. een database die niet van een poging is blijft staan, twee pogingen tegelijk kan niet, en na een SIGKILL is herhalen veilig');
+    klaar('9. een database die niet van een poging is blijft staan, twee pogingen tegelijk kan niet, en na een SIGKILL is herhalen veilig');
 
     /* ---------- C: een verse installatie ---------- */
     const c = projecten.vers;
@@ -512,7 +585,20 @@ alter sequence rtg_id_seq increment by 1;`), /het schema verschilt tussen 16 en 
     assert.match(sql(c, 'postgres', 'show server_version_num'), /^19\d{4}$/);
     assert.match(compose(c, ['logs', '--no-color', 'pg-overgang']).stdout, /verse installatie/);
     assert.equal(sql(c, 'postgres', 'select current_user'), 'rtg');
-    klaar('9. een verse installatie komt zonder migratie op PostgreSQL 19 op');
+    // Overzetten heeft hier geen bron. Het mag er ook geen maken en de levende database niet
+    // raken: niet terwijl zij draait, en niet als zij stilstaat.
+    sql(c, 'postgres', "create table klanten (id integer primary key); insert into klanten select generate_series(1, 5000)");
+    for (const stand of ['draaiend', 'gestopt']) {
+      if (stand === 'gestopt') compose(c, ['stop', 'postgres']);
+      const r = migreer(c);
+      assert.notEqual(r.status, 0, stand + ': er valt niets over te zetten\n' + r.stdout + r.stderr);
+      assert.match(log16(c), /GEWEIGERD: in het oude volume staan geen PostgreSQL 16-gegevens/);
+      assert.equal(inVolume(c, 'rtg-pg', 'ls -A /v | wc -l'), '0', stand + ': de oude dienst mag geen nieuwe cluster aanmaken');
+      assert.equal(gemarkeerd(c), false);
+    }
+    start19(c);
+    assert.equal(sql(c, 'postgres', 'select count(*) from klanten'), '5000', 'de levende database staat er nog');
+    klaar('10. een verse installatie komt zonder migratie op PostgreSQL 19 op, en het overzetten laat haar met rust');
 
     console.log('\nPG-MIGRATIEPROEF GESLAAGD: 16 -> 19 door de echte Compose heen');
   } finally {

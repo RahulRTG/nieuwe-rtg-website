@@ -237,3 +237,47 @@ test('beraad: een ronde van voor de reparatie gaat bij de start om, en blijft te
   assert.equal(w.stem('user-1', 'voor').herhaling, true);
   assert.deepEqual(Object.values(w.ronde().stemmen), ['voor']);
 });
+
+/* ---- de anonieme melding ---- */
+test('melding: anoniem is zonder sleutel, zonder uur en niet tussen de regels van wie net bezig was', () => {
+  const db = { data: {} };
+  const ctx = require('../server/kern/rtfos/basis')({ db, save() {}, crypto, boardroomWie: r => r.key, magBoardroom: () => false });
+  const integriteit = require('../server/kern/rtfos/integriteit')(Object.assign(ctx, { save() {} }));
+  const S = ctx.S();
+  S.steden.push({ id: 'haarlem', naam: 'Haarlem', status: 'actief' });
+  S.zetels.push({ key: 'user-7', stad: 'haarlem', rol: 'projectleider' });
+  const meld = (anoniem) => integriteit.meld({ key: 'user-7' }, { stad: 'haarlem', soort: 'klacht', zwaarte: 'laag',
+    tekst: 'er klopt iets niet met de inkoop', anoniem });
+  S.audit.push({ id: 'gisteren', wie: 'user-7', wat: 'project.maak', at: '2026-01-01T11:00:00.000Z' });
+  S.incidenten.push({ id: 'gisteren', anoniem: false, melder: 'user-7', at: '2026-01-01T11:00:00.000Z' });
+
+  // user-7 werkt, meldt anoniem, en werkt door; er staat vandaag ook een melding op naam
+  ctx.audit('user-7', 'project.stand', 'p1');
+  assert.equal(meld(false).melding.melder, 'user-7');
+  const r = meld(true);
+  assert.equal(r.melding.melder, 'anoniem');
+  assert.match(r.melding.at, DAG, 'ook het antwoord noemt geen uur');
+  ctx.audit('user-7', 'project.stand', 'p2');
+
+  assert.deepEqual(S.audit.map(x => x.wie + ' ' + x.wat), ['user-7 project.stand', 'user-7 melding.nieuw', 'user-7 project.stand',
+    'anoniem melding.nieuw', 'user-7 project.maak'], 'aan het begin van zijn dag, niet tussen het werk van user-7');
+  assert.deepEqual(S.incidenten.map(x => [x.id === 'gisteren', x.anoniem]), [[true, false], [false, true], [false, false]]);
+  for (const x of [S.audit[3], S.incidenten[1]]) assert.match(x.at, DAG);
+  for (const x of [S.audit[1], S.incidenten[2]]) assert.doesNotMatch(x.at, DAG, 'een melding op naam houdt haar tijd');
+  assert.ok(!JSON.stringify([S.audit[3], S.incidenten[1]]).includes('user-7'));
+});
+
+test('melding: een anonieme regel van voor de reparatie verliest haar uur en haar plek', () => {
+  const op = (u) => '2026-11-04T' + u + '.250Z';
+  const data = { rtfos: {
+    audit: [{ id: 'd', wie: 'user-7', at: op('10:05:00') }, { id: 'c', wie: 'anoniem', at: op('10:03:00') },
+      { id: 'b', wie: 'user-7', at: op('10:01:00') }, { id: 'a', wie: 'user-2', at: '2026-11-03T18:00:00.000Z' }],
+    incidenten: [{ id: '1', anoniem: false, at: op('09:00:00') }, { id: '2', anoniem: true, melder: null, at: op('10:03:00') }] } };
+  assert.deepEqual(gaOm(data), ['rtfos']);
+  assert.deepEqual(data.rtfos.audit.map(x => x.id), ['d', 'b', 'c', 'a']);
+  assert.deepEqual(data.rtfos.incidenten.map(x => x.id), ['2', '1']);
+  assert.equal(data.rtfos.audit[2].at, '2026-11-04T00:00:00.000Z');
+  assert.equal(data.rtfos.incidenten[0].at, '2026-11-04T00:00:00.000Z');
+  assert.equal(data.rtfos.audit[0].at, op('10:05:00'), 'een regel op naam blijft zoals hij was');
+  assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer');
+});

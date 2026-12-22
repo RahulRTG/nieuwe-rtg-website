@@ -13,6 +13,7 @@
 
 /* De eenheid van geld staat op een plek, en dit deel rekent er niet naast. */
 const EENHEID = require('../geld/eenheid');
+const anoniem = require('./anoniem');
 
 /* De modules per stad. Elke stad zet ze zelf aan of uit; staat een module uit,
    dan geeft zijn ingang 403 met de reden, niet stilzwijgend een lege lijst
@@ -73,12 +74,13 @@ module.exports = ({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroo
      landelijke bestuur. Een spoor dat de machtigste partij kan uitvegen is geen
      spoor. De staart wordt begrensd (de db is geen archief), maar met een
      TELLER erbij, zodat "er staat niets meer" en "er is nooit iets geweest"
-     nooit hetzelfde lezen. */
+     nooit hetzelfde lezen. Van een anonieme melder alleen de dag (./anoniem.js). */
   function audit(wie, wat, doel, extra, inStaat) {
     const s = inStaat || S();
-    const rij = s.audit;
-    rij.unshift({ id: rid(), wie: schoon(wie, 60) || 'onbekend', wat: schoon(wat, 60),
-      doel: schoon(doel, 80), extra: schoon(extra, 200), at: nu() });
+    const rij = s.audit, stil = wie === anoniem.NAAM;
+    const regel = { id: rid(), wie: schoon(wie, 60) || 'onbekend', wat: schoon(wat, 60),
+      doel: schoon(doel, 80), extra: schoon(extra, 200), at: stil ? anoniem.dag() : nu() };
+    if (stil) anoniem.legIn(rij, regel, true); else rij.unshift(regel);
     if (rij.length > 20000) {
       const weg = rij.length - 20000;
       rij.splice(20000, weg);

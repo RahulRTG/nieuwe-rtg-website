@@ -60,5 +60,7 @@ const isBurgerpad = (pad) => {
 /* Alleen de dag, in dezelfde vorm als een gewone tijd, zodat een lezer die
    een ISO-tijd verwacht niet breekt. */
 const dag = (ms) => new Date(ms == null ? Date.now() : ms).toISOString().slice(0, 10) + 'T00:00:00.000Z';
+// De dag van een tijd die er al stond; null als het geen tijd is.
+const dagVan = (at) => (Number.isFinite(Date.parse(at)) ? dag(Date.parse(at)) : null);
 
-module.exports = { BURGERPADEN, BELOOFD, PSEUDONIEM, isBurgerpad, dag };
+module.exports = { BURGERPADEN, BELOOFD, PSEUDONIEM, isBurgerpad, dag, dagVan };

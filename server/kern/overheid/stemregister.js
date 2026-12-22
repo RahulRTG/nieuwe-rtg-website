@@ -12,7 +12,7 @@
 'use strict';
 
 const { legErtussen, schud } = require('../../lib/losvolgorde');
-const { dag } = require('../../lib/burgerpad');
+const { dag, dagVan } = require('../../lib/burgerpad');
 
 const heeftGestemd = (lijst, verkiezingId, key) =>
   (lijst || []).some(s => s.verkiezingId === verkiezingId && s.key === key);
@@ -20,11 +20,10 @@ const schrijfIn = (lijst, verkiezingId, key) => legErtussen(lijst, { verkiezingI
 
 /* De regels van voor 22 december 2026 stonden op de milliseconde en op volgorde
    van binnenkomst (../../opzet/stemgeheim-overgang.js). */
-const alleenDag = (at) => (Number.isFinite(Date.parse(at)) ? dag(Date.parse(at)) : null);
-const nodig = (lijst) => Array.isArray(lijst) && lijst.some(s => s && s.at !== alleenDag(s.at));
+const nodig = (lijst) => Array.isArray(lijst) && lijst.some(s => s && s.at !== dagVan(s.at));
 function zetOm(lijst) {
   if (!nodig(lijst)) return 0;
-  schud(lijst).forEach((s, i) => { lijst[i] = { ...s, at: alleenDag(s.at) }; });
+  schud(lijst).forEach((s, i) => { lijst[i] = { ...s, at: dagVan(s.at) }; });
   return lijst.length;
 }
 

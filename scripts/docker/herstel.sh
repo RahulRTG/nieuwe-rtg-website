@@ -20,6 +20,20 @@
 # datamap NAAST de bestaande en wisselt pas als alles er staat. Elke uitgang
 # voor die wissel laat de bestaande gegevens intact. Code 74 is de enige die
 # iets anders zegt: de wissel was begonnen en is niet afgemaakt.
+#
+# HET GROOTBOEK van de motor (RTG_BACKUP_MOTOR_DIR) wordt nooit gewist en nooit
+# stil vervangen. RTG_RESTORE_GELD zegt wat er mag:
+#   auto      staat er nog geen grootboek, dan komt dat van de set er. Staat er
+#             hetzelfde grootboek (zelfde genesis), dan blijft dat staan: het is
+#             nieuwer dan de set. Staat er een ANDER, dan stopt het herstel.
+#   vervang   dat van de set komt ervoor in de plaats; het oude blijft ernaast staan.
+#   behoud    het grootboek blijft hoe dan ook zoals het is.
+#
+# DE SLEUTELS van de app zitten niet in de set. Het manifest zegt welke erbij
+# horen; ontbreekt er een, dan komt hij uit de sleutelset
+# (RTG_RESTORE_SLEUTELSET_DIR) of stopt het herstel: gegevens terugzetten die
+# daarna niemand kan lezen is geen herstel. Met RTG_RESTORE_SLEUTELS=behoud gaat
+# het toch door met de sleutels die er liggen.
 set -eu
 umask 077
 
@@ -39,6 +53,10 @@ umask 077
 : "${RTG_BACKUP_KEYS_DIR:=}"
 : "${RTG_BACKUP_ROOT_IDS:=}"
 : "${RTG_BACKUP_REGISTER_MIN:=0}"
+: "${RTG_BACKUP_MOTOR_DIR:=}"
+: "${RTG_RESTORE_GELD:=auto}"
+: "${RTG_RESTORE_SLEUTELS:=controleer}"
+: "${RTG_RESTORE_SLEUTELSET_DIR:=}"
 
 ENVELOP_ROL=herstel
 HIER="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
@@ -71,6 +89,8 @@ case "$RTG_RESTORE_ENVELOP" in
   hybride|klassiek|geen) ;;
   *) echo "[herstel] RTG_RESTORE_ENVELOP moet hybride, klassiek of geen zijn" >&2; exit 78 ;;
 esac
+case "$RTG_RESTORE_GELD" in auto|vervang|behoud) ;; *) echo "[herstel] RTG_RESTORE_GELD moet auto, vervang of behoud zijn" >&2; exit 78 ;; esac
+case "$RTG_RESTORE_SLEUTELS" in controleer|behoud) ;; *) echo "[herstel] RTG_RESTORE_SLEUTELS moet controleer of behoud zijn" >&2; exit 78 ;; esac
 case "$RTG_BACKUP_REGISTER_MIN" in ''|*[!0-9]*) echo "[herstel] RTG_BACKUP_REGISTER_MIN moet een geheel getal zijn" >&2; exit 78 ;; esac
 [ -r "$PGPASSWORD_FILE" ] || { echo "[herstel] databasegeheim ontbreekt" >&2; exit 78; }
 begin="$(date -u +%s)"
@@ -104,7 +124,11 @@ fi
 
 stage="${RTG_RESTORE_WORK_DIR:-/tmp}/rtg-herstel-$RTG_RESTORE_STAMP"
 app_nieuw=/app-data/.rtg-herstel-nieuw
+sleutels_nieuw=/app-data/.rtg-herstel-sleutels
+geld_nieuw="$RTG_BACKUP_MOTOR_DIR/.rtg-herstel-state.json"
+nu="$(envelop_nu)"
 wissel=0
+opzij=''
 nieuwe_db=''
 ruim_op() {
   ro_rc=$?
@@ -117,6 +141,8 @@ ruim_op() {
       # Voor de wissel is alles nog naast de bestaande gegevens gebeurd.
       if [ -n "$nieuwe_db" ]; then dropdb --if-exists --force "$nieuwe_db" 2>/dev/null || true; fi
       if [ -d "$app_nieuw" ]; then rm -rf -- "$app_nieuw" || true; fi
+      if [ -d "$sleutels_nieuw" ]; then rm -rf -- "$sleutels_nieuw" || true; fi
+      if [ -n "$RTG_BACKUP_MOTOR_DIR" ] && [ -f "$geld_nieuw" ]; then rm -f -- "$geld_nieuw" || true; fi
     fi
   fi
   # De ontsleutelde dump en het uitgepakte archief zijn klaartekst.
@@ -127,57 +153,119 @@ ruim_op() {
 trap ruim_op EXIT
 trap 'exit 143' HUP INT TERM
 
+# open_envelop UITMAP WAT: de twee privesleutels bij de ontvangers van het laatst
+# gekeurde manifest, van de sleutelhouders samen of uit de opgegeven bestanden.
+# Zet klassiek_prive, pq_prive en wz.
+open_envelop() {
+  if [ -n "$RTG_RESTORE_HOLDERS_DIR" ]; then
+    [ -d "$RTG_RESTORE_HOLDERS_DIR" ] || envelop_stop 78 "RTG_RESTORE_HOLDERS_DIR is geen map"
+    pakket="$ENVELOP_SLEUTELMAP/pakketten/$ENVELOP_ONTVANGER_PQ"
+    [ -r "$pakket/pakket" ] || envelop_stop 66 "er is geen sleutelpakket voor de envelopsleutel van $2"
+    envelop_pakket_open "$pakket" "$RTG_RESTORE_HOLDERS_DIR" "$1" || envelop_stop 78 "$ENVELOP_REDEN"
+    klassiek_prive="$1/envelop.prive.pem"
+    pq_prive="$1/envelop.kem.prive.pem"
+    houders="$ENVELOP_HOUDERS"
+    wz=''
+    envelop_meld "het sleutelpakket van $2 is geopend door: $houders"
+  else
+    klassiek_prive="$RTG_BACKUP_PRIVATE_KEY_FILE"
+    pq_prive="$RTG_BACKUP_KEM_PRIVATE_KEY_FILE"
+    wz="$RTG_BACKUP_PRIVATE_KEY_PASS_FILE"
+    [ -s "$klassiek_prive" ] && [ -n "$pq_prive" ] && [ -s "$pq_prive" ] ||
+      envelop_stop 78 "een hybride set vraagt de sleutelhouders (RTG_RESTORE_HOLDERS_DIR) of BEIDE privesleutels (RTG_BACKUP_PRIVATE_KEY_FILE en RTG_BACKUP_KEM_PRIVATE_KEY_FILE); met alleen de klassieke sleutel gaat hij niet open"
+  fi
+  [ "$(envelop_id_prive "$klassiek_prive" "$wz")" = "$ENVELOP_ONTVANGER_KLASSIEK" ] ||
+    envelop_stop 78 "de klassieke privesleutel hoort niet bij $2 (of de wachtzin klopt niet)"
+  [ "$(envelop_id_prive "$pq_prive" "$wz")" = "$ENVELOP_ONTVANGER_PQ" ] ||
+    envelop_stop 78 "de post-quantum privesleutel hoort niet bij $2 (of de wachtzin klopt niet)"
+}
+
+# Wat er met het grootboek gebeurt, beslist VOOR er iets is aangeraakt.
+# Zet geld_doe: plaats, vervang of laat.
+beslis_geld() {
+  geld_doe=laat
+  if [ "$ENVELOP_GELD_DELEN" -eq 0 ]; then
+    geld_verslag=niet-in-set
+    envelop_waarschuw "set $RTG_RESTORE_STAMP bevat geen geldstand; het grootboek van de motor blijft zoals het is"
+    return 0
+  fi
+  [ "$(envelop_geld_veld "$geld" formaat)" = "$ENVELOP_GELD_FORMAAT" ] &&
+    [ "$(envelop_geld_veld "$geld" genesisId)" = "$ENVELOP_GELD_GENESIS" ] ||
+    envelop_stop 65 "de geldstand in set $RTG_RESTORE_STAMP is niet het grootboek dat het manifest noemt"
+  geld_verslag=gecontroleerd
+  [ "$RTG_RESTORE_MODE" = herstel ] || return 0
+  if [ "$RTG_RESTORE_GELD" = behoud ]; then geld_verslag=behouden; return 0; fi
+  [ -n "$RTG_BACKUP_MOTOR_DIR" ] && [ -d "$RTG_BACKUP_MOTOR_DIR" ] ||
+    envelop_stop 78 "deze set bevat de geldstand van de motor, maar RTG_BACKUP_MOTOR_DIR wijst geen map aan om hem terug te zetten; wijs hem aan of kies RTG_RESTORE_GELD=behoud"
+  if [ ! -e "$RTG_BACKUP_MOTOR_DIR/state.json" ]; then geld_doe=plaats
+  elif [ "$RTG_RESTORE_GELD" = vervang ]; then geld_doe=vervang
+  elif [ "$(envelop_geld_veld "$RTG_BACKUP_MOTOR_DIR/state.json" genesisId)" = "$ENVELOP_GELD_GENESIS" ]; then
+    geld_verslag=behouden
+    envelop_meld "het grootboek van de motor is hetzelfde ($ENVELOP_GELD_GENESIS) en blijft staan; het is nieuwer dan de set"
+  else
+    envelop_stop 78 "op het motorvolume staat een ANDER grootboek dan $ENVELOP_GELD_GENESIS uit de set; er is niets aangeraakt. RTG_RESTORE_GELD=vervang zet dat van de set terug (het huidige blijft ernaast staan), RTG_RESTORE_GELD=behoud laat het huidige staan"
+  fi
+}
+
+# Liggen de sleutels er waarmee deze gegevens te lezen zijn? Wat ontbreekt of
+# afwijkt komt uit de sleutelset, of het herstel stopt hier.
+beslis_sleutels() {
+  sleutel_namen=''; sleutel_verslag=gelijk
+  if [ ! -s "$ENVELOP_WERK/sleutels.nodig" ]; then sleutel_verslag=niet-in-manifest; return 0; fi
+  if [ -d /app-data ]; then envelop_sleutelbestanden /app-data > "$ENVELOP_WERK/sleutels.nu" || envelop_stop 78 "$ENVELOP_REDEN"
+  else true > "$ENVELOP_WERK/sleutels.nu"; fi
+  envelop_regels_missen "$ENVELOP_WERK/sleutels.nodig" "$ENVELOP_WERK/sleutels.nu" > "$ENVELOP_WERK/sleutels.missen"
+  [ -s "$ENVELOP_WERK/sleutels.missen" ] || return 0
+  sleutel_namen="$(sed -n 's/^sleutelbestand=\([^ ]*\) .*/\1/p' "$ENVELOP_WERK/sleutels.missen" | sort -u | tr '\n' ' ')"
+  sleutel_namen="${sleutel_namen% }"
+  if [ -n "$RTG_RESTORE_SLEUTELSET_DIR" ]; then
+    envelop_controleer_sleutelset "$RTG_RESTORE_SLEUTELSET_DIR" || envelop_stop 65 "de sleutelset is afgekeurd: $ENVELOP_REDEN"
+    open_envelop "$ENVELOP_WERK/sleutels" "de sleutelset"
+    envelop_sleutelset_uitpakken "$RTG_RESTORE_SLEUTELSET_DIR" "$klassiek_prive" "$pq_prive" "$wz" "$ENVELOP_WERK/sleutelset" ||
+      envelop_stop 65 "$ENVELOP_REDEN"
+    envelop_wis "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
+    envelop_sleutelbestanden "$ENVELOP_WERK/sleutelset/app" > "$ENVELOP_WERK/sleutels.set" || envelop_stop 65 "$ENVELOP_REDEN"
+    [ -z "$(envelop_regels_missen "$ENVELOP_WERK/sleutels.missen" "$ENVELOP_WERK/sleutels.set")" ] ||
+      envelop_stop 78 "ook in de sleutelset zitten niet de sleutels waarmee set $RTG_RESTORE_STAMP is gemaakt ($sleutel_namen); gebruik een sleutelset uit dezelfde tijd"
+    sleutel_verslag=geplaatst
+    [ "$RTG_RESTORE_MODE" = herstel ] || { sleutel_verslag=in-sleutelset; sleutel_namen=''; }
+    return 0
+  fi
+  sleutel_verslag=afwijkend
+  if [ "$RTG_RESTORE_MODE" = proef ] || [ "$RTG_RESTORE_SLEUTELS" = behoud ]; then
+    envelop_waarschuw "deze sleutelbestanden ontbreken in de datamap of zijn andere dan bij de set: $sleutel_namen. Wat ermee is versleuteld, is na dit herstel niet te lezen."
+    sleutel_namen=''
+    return 0
+  fi
+  envelop_stop 78 "deze sleutelbestanden ontbreken in de datamap of zijn andere dan bij de set: $sleutel_namen. Zonder die sleutels is de teruggezette inhoud niet te lezen; er is niets aangeraakt. Geef de sleutelset op (RTG_RESTORE_SLEUTELSET_DIR), of kies uitdrukkelijk RTG_RESTORE_SLEUTELS=behoud"
+}
+
 houders='-'
+geld_doe=laat; geld_verslag='-'; sleutel_namen=''; sleutel_verslag='-'
+geld="/backups/geld/$RTG_RESTORE_STAMP.json"
 # Eerst ALLES valideren en uitpakken; pas daarna raakt dit script de database
 # en de datamap aan. De sha256-regels zijn relatief aan /backups, zodat dezelfde
 # set ook in de write-once off-site map zelfstandig te verifiëren is.
 if [ "$soort" = hybride ]; then
   envelop_openssl_poort soepel
   envelop_werkmap soepel
-  if [ -n "$RTG_BACKUP_KEYS_DIR" ]; then
-    [ -d "$RTG_BACKUP_KEYS_DIR" ] || envelop_stop 78 "RTG_BACKUP_KEYS_DIR is geen map"
-    sleutelmap="$RTG_BACKUP_KEYS_DIR"
-  else
-    # De set draagt zijn eigen momentopname van de sleutelmap mee. Die is op dit
-    # punt nog niet vertrouwd; dat wordt hij pas door de wortel-ID's hieronder.
-    sleutelmap="$ENVELOP_WERK/sleutelmap"
-    envelop_sleutelmap_uit_tar "/backups/sleutels/$RTG_RESTORE_STAMP.sleutels.tar" "$sleutelmap" ||
-      envelop_stop 65 "de momentopname van de sleutelmap in set $RTG_RESTORE_STAMP ontbreekt of bevat iets onverwachts; geef de sleutelmap op met RTG_BACKUP_KEYS_DIR"
-  fi
   [ -n "$RTG_BACKUP_ROOT_IDS" ] ||
     envelop_stop 78 "RTG_BACKUP_ROOT_IDS ontbreekt: neem de twee wortel-ID's over van de vertrouwenskaart. Zonder die kaart is niet vast te stellen dat deze set en deze sleutels echt zijn."
-  envelop_register_vertrouwd "$sleutelmap" "$RTG_BACKUP_ROOT_IDS" "$RTG_BACKUP_REGISTER_MIN" ||
-    envelop_stop 65 "het sleutelregister is niet te vertrouwen: $ENVELOP_REDEN"
+  # De set draagt zijn eigen momentopname van de sleutelmap mee. Die telt pas
+  # nadat hij is getoetst aan de wortel-ID's.
+  envelop_register_laad "/backups/sleutels/$RTG_RESTORE_STAMP.sleutels.tar" ||
+    envelop_stop 65 "het sleutelregister van set $RTG_RESTORE_STAMP is niet te vertrouwen: $ENVELOP_REDEN"
   envelop_controleer_set /backups "$RTG_RESTORE_STAMP" volledig ||
     envelop_stop 65 "set $RTG_RESTORE_STAMP is afgekeurd: $ENVELOP_REDEN"
   envelop_meld "set $RTG_RESTORE_STAMP is echt en ongeschonden (register $ENVELOP_REGISTER_NR, handtekeningen $ENVELOP_ED_ALG + ML-DSA-87, elke byte gecontroleerd)"
 
-  wz="$RTG_BACKUP_PRIVATE_KEY_PASS_FILE"
-  if [ -n "$RTG_RESTORE_HOLDERS_DIR" ]; then
-    [ -d "$RTG_RESTORE_HOLDERS_DIR" ] || envelop_stop 78 "RTG_RESTORE_HOLDERS_DIR is geen map"
-    pakket="$sleutelmap/pakketten/$ENVELOP_ONTVANGER_PQ"
-    [ -r "$pakket/pakket" ] || envelop_stop 66 "er is geen sleutelpakket voor de envelopsleutel van set $RTG_RESTORE_STAMP"
-    envelop_pakket_open "$pakket" "$RTG_RESTORE_HOLDERS_DIR" "$ENVELOP_WERK/sleutels" || envelop_stop 78 "$ENVELOP_REDEN"
-    klassiek_prive="$ENVELOP_WERK/sleutels/envelop.prive.pem"
-    pq_prive="$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
-    houders="$ENVELOP_HOUDERS"
-    wz=''
-    envelop_meld "het sleutelpakket is geopend door: $houders"
-  else
-    klassiek_prive="$RTG_BACKUP_PRIVATE_KEY_FILE"
-    pq_prive="$RTG_BACKUP_KEM_PRIVATE_KEY_FILE"
-    [ -s "$klassiek_prive" ] && [ -n "$pq_prive" ] && [ -s "$pq_prive" ] ||
-      envelop_stop 78 "een hybride set vraagt de sleutelhouders (RTG_RESTORE_HOLDERS_DIR) of BEIDE privesleutels (RTG_BACKUP_PRIVATE_KEY_FILE en RTG_BACKUP_KEM_PRIVATE_KEY_FILE); met alleen de klassieke sleutel gaat hij niet open"
-  fi
-  [ "$(envelop_id_prive "$klassiek_prive" "$wz")" = "$ENVELOP_ONTVANGER_KLASSIEK" ] ||
-    envelop_stop 78 "de klassieke privesleutel hoort niet bij set $RTG_RESTORE_STAMP (of de wachtzin klopt niet)"
-  [ "$(envelop_id_prive "$pq_prive" "$wz")" = "$ENVELOP_ONTVANGER_PQ" ] ||
-    envelop_stop 78 "de post-quantum privesleutel hoort niet bij set $RTG_RESTORE_STAMP (of de wachtzin klopt niet)"
+  sed -n '/^sleutelbestand=/p' "/backups/$RTG_RESTORE_STAMP.manifest" > "$ENVELOP_WERK/sleutels.nodig"
+  open_envelop "$ENVELOP_WERK/sleutels" "set $RTG_RESTORE_STAMP"
 
   # De ontsleutelde bestanden zijn zo groot als de set zelf. Past dat niet in
   # de werkmap, dan stopt het hier, voor er iets is aangeraakt.
   mkdir -p "$stage"
-  nodig_kb="$(find /backups/postgres /backups/app -maxdepth 1 -type f -name "$RTG_RESTORE_STAMP.*.pq.*" -exec du -k {} + 2>/dev/null | awk '{ n += $1 } END { print int(n) }')"
+  nodig_kb="$(find /backups/postgres /backups/app /backups/geld -maxdepth 1 -type f -name "$RTG_RESTORE_STAMP.*.pq.*" -exec du -k {} + 2>/dev/null | awk '{ n += $1 } END { print int(n) }')"
   vrij_kb="$(df -k "$stage" | awk 'NR == 2 { print int($4) }')"
   case "$nodig_kb:$vrij_kb" in *[!0-9:]*|:*|*:) nodig_kb=0; vrij_kb=1 ;; esac
   [ "$vrij_kb" -gt $((nodig_kb + nodig_kb / 4 + 65536)) ] ||
@@ -198,8 +286,15 @@ if [ "$soort" = hybride ]; then
   else
     app="$stage/geen-app-archief"
   fi
+  if [ "$ENVELOP_GELD_DELEN" -gt 0 ]; then
+    envelop_open_delen "$geld.pq" "$ENVELOP_GELD_DELEN" "$klassiek_prive" "$pq_prive" "$stage/geld.json" "$wz" ||
+      envelop_stop 65 "de geldstand van $RTG_RESTORE_STAMP gaat niet open; er is niets aangeraakt"
+    geld="$stage/geld.json"
+  fi
   # De privesleutels van de envelop hebben hun werk gedaan.
   envelop_wis "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
+  beslis_geld
+  beslis_sleutels
 else
   if [ "$soort" = klassiek ]; then
     echo "[herstel] waarschuwing: set $RTG_RESTORE_STAMP is alleen klassiek versleuteld en niet ondertekend; herstel op uitdrukkelijk verzoek" >&2
@@ -270,6 +365,17 @@ server_major="$((server_versie / 10000))"
   exit 78
 }
 
+# Wat er in de datamap staat en met opzet niet in de back-up zit: de namen uit
+# BACKUP_NIET in server/opzet/backup-lijst.js (test/backupketen.test.js houdt de
+# twee gelijk), het sleutelmateriaal en wat een herstel zelf opzij zette.
+blijft_staan() {
+  case "$1" in
+    backups|theater|tls|quarantaine|vertaalkast|navigatie|toestel|dooskas|dooswifi.json|vloot) return 0 ;;
+    *.key|*.ring|voor-herstel-*|.rtg-herstel-*) return 0 ;;
+  esac
+  return 1
+}
+
 oude_db="${PGDATABASE}_voor_herstel"
 db_bestaat() {
   [ "$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres --command="SELECT count(*) FROM pg_database WHERE datname = '$1'")" = 1 ]
@@ -306,6 +412,17 @@ else
     # Wat hieronder blijft staan, wordt ook nooit door de back-up vervangen.
     rm -rf -- "$app_nieuw/backups" "$app_nieuw/tls" "$app_nieuw"/*.key "$app_nieuw"/*.ring
   fi
+  # De sleutels en het grootboek staan klaar op hun eigen schijf; de wissel zelf
+  # is daardoor alleen hernoemen.
+  if [ -n "$sleutel_namen" ]; then
+    rm -rf -- "$sleutels_nieuw"
+    mkdir "$sleutels_nieuw"
+    for naam in $sleutel_namen; do cp "$ENVELOP_WERK/sleutelset/app/$naam" "$sleutels_nieuw/$naam"; done
+  fi
+  if [ "$geld_doe" != laat ]; then
+    cp "$geld" "$geld_nieuw"
+    sync
+  fi
   dropdb --if-exists --force "$oude_db"
 
   # De wissel. Vanaf hier is de set leidend; afbreken geeft code 74.
@@ -323,14 +440,45 @@ else
     exit 70
   fi
   if [ -d "$app_nieuw" ]; then
-    # De back-up bevat alleen expliciet toegestane runtimebestanden en -mappen.
-    # De map backups blijft staan; zo wist herstel nooit zijn eigen bron.
-    # Sleutelmateriaal blijft ook staan: de sleutels van de app zitten met opzet
-    # NIET in de back-up (PRODUCTION.md), dus wie ze hier wist, zet gegevens terug
-    # die daarna niemand meer kan ontsleutelen.
-    find /app-data -mindepth 1 -maxdepth 1 ! -name backups ! -name '*.key' ! -name '*.ring' ! -name tls ! -name "$(basename "$app_nieuw")" -exec rm -rf -- {} +
+    # Alleen wat de set zelf vervangt wordt gewist, met de nevenbestanden van
+    # SQLite erbij: een oude -wal naast een teruggezette database is schade.
+    # Wat bewust niet in de back-up zit blijft staan. Hier stond "alles behalve
+    # de map backups", en dan wist een herstel ook de sleutels en de filmpjes
+    # van leden: juist datgene wat in geen enkele set zit en niet terugkomt.
+    # De rest hoort niet bij deze set en gaat opzij, zodat de app er niet mee
+    # verdergaat en er toch niets verdwijnt.
+    for pad in /app-data/* /app-data/.[!.]*; do
+      if [ ! -e "$pad" ] && [ ! -L "$pad" ]; then continue; fi
+      naam="${pad#/app-data/}"
+      if blijft_staan "$naam"; then continue; fi
+      hoofd="${naam%-wal}"; hoofd="${hoofd%-shm}"; hoofd="${hoofd%-journal}"
+      if [ -e "$app_nieuw/$naam" ] || [ -e "$app_nieuw/$hoofd" ]; then
+        rm -rf -- "$pad"
+      else
+        mv -- "$pad" "/app-data/voor-herstel-$nu.$naam"
+        opzij="$opzij $naam"
+      fi
+    done
+    if [ -n "$opzij" ]; then
+      echo "[herstel] dit stond in de datamap en zit niet in de set; het is opzij gezet als voor-herstel-$nu.<naam> en niet gewist:$opzij"
+    fi
     find "$app_nieuw" -mindepth 1 -maxdepth 1 -exec mv -f -- {} /app-data/ \;
     rmdir "$app_nieuw"
+  fi
+  # Wat er lag gaat opzij en wordt nooit gewist: een sleutel of een grootboek is
+  # niet opnieuw te maken.
+  for naam in $sleutel_namen; do
+    if [ -e "/app-data/$naam" ]; then mv -- "/app-data/$naam" "/app-data/voor-herstel-$nu.$naam"; fi
+    mv -- "$sleutels_nieuw/$naam" "/app-data/$naam"
+  done
+  if [ -d "$sleutels_nieuw" ]; then rmdir "$sleutels_nieuw"; fi
+  if [ "$geld_doe" != laat ]; then
+    geld_verslag=geplaatst
+    if [ -e "$RTG_BACKUP_MOTOR_DIR/state.json" ]; then
+      mv -- "$RTG_BACKUP_MOTOR_DIR/state.json" "$RTG_BACKUP_MOTOR_DIR/state.json.voor-herstel-$nu"
+      geld_verslag=vervangen
+    fi
+    mv -- "$geld_nieuw" "$RTG_BACKUP_MOTOR_DIR/state.json"
   fi
   wissel=0
   dropdb --if-exists --force "$oude_db" || envelop_waarschuw "de database van voor het herstel staat er nog als $oude_db; verwijder hem met dropdb"
@@ -338,9 +486,12 @@ fi
 
 # Een regel die een mens kan lezen en een script kan uitlezen: dit is de
 # gemeten hersteltijd (RTO) van deze set op deze machine.
-echo "[herstel] verslag: stempel=$RTG_RESTORE_STAMP wijze=$RTG_RESTORE_MODE envelop=$soort duur-seconden=$(($(date -u +%s) - begin)) database-bytes=$database_bytes app-bytes=$app_bytes tabellen=$tabellen sleutelhouders=$houders"
+echo "[herstel] verslag: stempel=$RTG_RESTORE_STAMP wijze=$RTG_RESTORE_MODE envelop=$soort duur-seconden=$(($(date -u +%s) - begin)) database-bytes=$database_bytes app-bytes=$app_bytes tabellen=$tabellen geld=$geld_verslag sleutelbestanden=$sleutel_verslag sleutelhouders=$houders"
 if [ "$RTG_RESTORE_MODE" = proef ]; then
   echo "[herstel] proef geslaagd: $RTG_RESTORE_STAMP is terug te zetten; er is niets overschreven"
 else
+  if [ "$geld_doe" != laat ]; then
+    echo "[herstel] het grootboek is teruggezet: genesis $ENVELOP_GELD_GENESIS, verzegeld met sleutel $ENVELOP_GELD_SLEUTEL. RTG_MOTOR_EXPECT_GENESIS en motor_state_key moeten daarbij horen, anders start de motor niet."
+  fi
   echo "[herstel] compleet: $RTG_RESTORE_STAMP; start de app en controleer /api/ready, inloggen en een echte naam"
 fi

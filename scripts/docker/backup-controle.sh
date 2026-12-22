@@ -9,6 +9,7 @@
 #   set STEMPEL [MAP]    een set; MAP mag ook een off-site setmap zijn
 #   keten [MAP]          de keten van ondertekende bewijsstukken onder MAP/uitvoeringen
 #   sleutelmap [MAP]     het sleutelregister tegen de wortel-ID's, met een overzicht
+#   sleutelset MAP       een sleutelset: echt, ongeschonden, en wat erin zit (niet de inhoud)
 #   kit KITMAP           een herstelkit: handtekeningen van de wortel en elke byte
 #   stand                gezondheid van de sidecar (voor de healthcheck)
 #
@@ -34,7 +35,7 @@ trap envelop_ruim_op EXIT
 trap 'exit 143' HUP INT TERM
 
 sub="${1:-}"
-[ -n "$sub" ] || { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 64; }
+[ -n "$sub" ] || { awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 64; }
 shift
 
 voorbereiden() {
@@ -44,31 +45,15 @@ voorbereiden() {
     envelop_stop 78 "RTG_BACKUP_ROOT_IDS ontbreekt: neem de twee wortel-ID's over van de vertrouwenskaart. Zonder die kaart valt er niets te controleren."
 }
 
-# Het register dat bij een set hoort: de opgegeven sleutelmap, of de
-# momentopname in de set zelf. In beide gevallen telt alleen wat de wortel van
-# de vertrouwenskaart heeft ondertekend.
-register_voor() {
-  if [ -n "$RTG_BACKUP_KEYS_DIR" ]; then
-    envelop_register_vertrouwd "$RTG_BACKUP_KEYS_DIR" "$RTG_BACKUP_ROOT_IDS" "$RTG_BACKUP_REGISTER_MIN"
-    return
-  fi
-  rm -rf "$ENVELOP_WERK/sleutelmap"
-  if ! envelop_sleutelmap_uit_tar "$1/sleutels/$2.sleutels.tar" "$ENVELOP_WERK/sleutelmap"; then
-    ENVELOP_REDEN="de momentopname van de sleutelmap in set $2 ontbreekt of bevat iets onverwachts"
-    return 1
-  fi
-  envelop_register_vertrouwd "$ENVELOP_WERK/sleutelmap" "$RTG_BACKUP_ROOT_IDS" "$RTG_BACKUP_REGISTER_MIN"
-}
-
 stempels_in() {
-  { ls "$1" 2>/dev/null; ls "$1/postgres" 2>/dev/null; ls "$1/app" 2>/dev/null; } |
+  { ls "$1" 2>/dev/null; ls "$1/postgres" 2>/dev/null; ls "$1/app" 2>/dev/null; ls "$1/geld" 2>/dev/null; } |
     sed -n 's/^\([0-9]\{8\}T[0-9]\{6\}Z\)\..*$/\1/p' | sort -u
 }
 
 keur_set() {
   ENVELOP_INGETROKKEN=0
-  if register_voor "$1" "$2" && envelop_controleer_set "$1" "$2" "$RTG_BACKUP_VERIFY"; then
-    echo "[controle] goed       $2  (register $ENVELOP_REGISTER_NR; database $ENVELOP_DB_DELEN delen, app $ENVELOP_APP_DELEN delen)"
+  if envelop_register_laad "$1/sleutels/$2.sleutels.tar" && envelop_controleer_set "$1" "$2" "$RTG_BACKUP_VERIFY"; then
+    echo "[controle] goed       $2  (register $ENVELOP_REGISTER_NR; database $ENVELOP_DB_DELEN delen, app $ENVELOP_APP_DELEN delen, grootboek $(if [ "$ENVELOP_GELD_DELEN" -gt 0 ]; then echo "$ENVELOP_GELD_GENESIS"; else echo ontbreekt; fi))"
     return 0
   fi
   if [ "$ENVELOP_INGETROKKEN" = 1 ]; then
@@ -116,14 +101,10 @@ case "$sub" in
   keten)
     voorbereiden
     map="${1:-/backups}"
-    if [ -n "$RTG_BACKUP_KEYS_DIR" ]; then
-      register_voor "$map" - || envelop_stop 65 "$ENVELOP_REDEN"
-    else
-      # Zonder opgegeven sleutelmap: het nieuwste register dat onder MAP ligt.
-      nieuwste="$(stempels_in "$map" | tail -n 1)"
-      [ -n "$nieuwste" ] || envelop_stop 66 "er is geen set onder $map om een sleutelregister uit te nemen; geef RTG_BACKUP_KEYS_DIR op"
-      register_voor "$map" "$nieuwste" || envelop_stop 65 "$ENVELOP_REDEN"
-    fi
+    # Zonder opgegeven sleutelmap: het nieuwste register dat onder MAP ligt.
+    nieuwste="$(stempels_in "$map" | tail -n 1)"
+    [ -n "$RTG_BACKUP_KEYS_DIR$nieuwste" ] || envelop_stop 66 "er is geen set onder $map om een sleutelregister uit te nemen; geef RTG_BACKUP_KEYS_DIR op"
+    envelop_register_laad "$map/sleutels/$nieuwste.sleutels.tar" || envelop_stop 65 "$ENVELOP_REDEN"
     envelop_controleer_keten "$map" || envelop_stop 65 "$ENVELOP_REDEN"
     echo "[controle] de keten van $ENVELOP_STUKKEN bewijsstukken is heel en elk stuk is echt (register $ENVELOP_REGISTER_NR)"
     ;;
@@ -140,6 +121,14 @@ case "$sub" in
       [ -r "$pakket" ] || continue
       echo "[controle] sleutelpakket $(basename "$(dirname "$pakket")" | cut -c1-16): $(envelop_veld "$pakket" nodig) van $(envelop_veld "$pakket" aantal) sleutelhouders nodig"
     done
+    ;;
+
+  sleutelset)
+    [ "$#" -eq 1 ] && [ -d "$1" ] || envelop_stop 64 "gebruik: sleutelset MAP"
+    voorbereiden
+    envelop_controleer_sleutelset "$1" || envelop_stop 65 "de sleutelset is afgekeurd: $ENVELOP_REDEN"
+    echo "[controle] de sleutelset van $ENVELOP_SLEUTELSET_STEMPEL is echt en ongeschonden (register $ENVELOP_REGISTER_NR); erin zitten:"
+    sed -n 's/^inhoud=/[controle]   /p' "$1/sleutelset.manifest"
     ;;
 
   kit)

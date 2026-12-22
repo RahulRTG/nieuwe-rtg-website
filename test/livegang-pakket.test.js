@@ -67,7 +67,9 @@ test('live-, motorinit-, herstel- en backupscript zijn geldige shell en herstel 
   assert.match(herstel, /HERSTEL-\$RTG_RESTORE_STAMP/);
   assert.match(herstel, /sha256sum -c/);
   assert.match(herstel, /pg_restore --exit-on-error/);
-  assert.match(herstel, /! -name backups/);
+  // Wat blijft staan en wat opzij gaat, bewijst test/backupketen.test.js.
+  assert.doesNotMatch(herstel, /find \/app-data[^\n]*-exec rm/,
+    'een herstel wist niet de hele datamap: sleutels en filmpjes zitten in geen enkele set en komen niet terug');
   assert.match(herstel, /onveilig bestandstype in app-archief/);
   assert.ok(herstel.indexOf('tar -tvzf "$app"') < herstel.indexOf('tar -xzf "$app"'),
     'links en speciale bestandstypen worden vóór extractie geweigerd');

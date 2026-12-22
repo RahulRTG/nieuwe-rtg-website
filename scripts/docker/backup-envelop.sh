@@ -66,7 +66,11 @@ ENVELOP_UITVOERING_KOP='RTG-BACKUP-UITVOERING 1'
 ENVELOP_REGISTER_KOP='RTG-SLEUTELREGISTER 1'
 ENVELOP_PAKKET_KOP='RTG-SLEUTELPAKKET 1'
 ENVELOP_KIT_KOP='RTG-HERSTELKIT 1'
+ENVELOP_SLEUTELSET_KOP='RTG-SLEUTELSET 1'
 ENVELOP_STAND_KOP='RTG-BACKUP-STAND 1'
+# Zoals motor/src/snapshotkluis.rs hem schrijft; test/backupketen.test.js houdt
+# de twee gelijk.
+ENVELOP_GELD_FORMAAT='rtg-motor-money-snapshot-v1'
 ENVELOP_GEEN_VORIGE='0000000000000000000000000000000000000000000000000000000000000000'
 ENVELOP_WERK=''
 ENVELOP_OPENSSL=''
@@ -189,6 +193,56 @@ envelop_voor() { expr "x$1" \< "x$2" >/dev/null; }
 # Seconden sinds 1970 van een stempel (busybox en GNU date lezen deze vorm beide).
 envelop_stempel_seconden() {
   date -u -d "$(printf '%s' "$1" | sed 's/^\(....\)\(..\)\(..\)T\(..\)\(..\)\(..\)Z$/\1-\2-\3 \4:\5:\6/')" +%s 2>/dev/null
+}
+
+# envelop_sleutelbestanden MAP -> regels "sleutelbestand=<naam> <controlegetal>"
+#   De sleutels van de app (*.key en *.ring in de datamap) gaan met opzet niet
+#   mee in de back-up. Het manifest noemt er daarom een controlegetal van:
+#   SHA-256 over een vaste aanhef, de naam en de inhoud. Het zijn willekeurige
+#   sleutels van minstens 256 bits, dus het getal verraadt er niets van. Het laat
+#   wel zien of een herstel op dezelfde sleutels terugkomt, VOOR er iets wordt
+#   aangeraakt. Een ring krijgt een getal per regel: hij mag na een rotatie
+#   langer zijn geworden, maar geen sleutel zijn kwijtgeraakt. Van waarden uit
+#   .env komt er nooit een getal; daar kan een mens iets raadbaars hebben ingevuld.
+envelop_sleutelbestanden() {
+  for sb_f in "$1"/*.key "$1"/*.ring; do
+    [ -e "$sb_f" ] || continue
+    sb_naam="$(basename "$sb_f")"
+    case "$sb_naam" in
+      # Een sleutel die een eerder herstel opzij heeft gezet hoort nergens meer bij.
+      voor-herstel-*) continue ;;
+      *[!A-Za-z0-9._-]*) envelop_waarschuw "een sleutelbestand met een onverwachte naam wordt overgeslagen"; continue ;;
+    esac
+    if [ ! -f "$sb_f" ] || [ ! -r "$sb_f" ]; then ENVELOP_REDEN="sleutelbestand $sb_naam is niet te lezen"; return 1; fi
+    case "$sb_naam" in
+      *.ring)
+        while IFS= read -r sb_regel || [ -n "$sb_regel" ]; do
+          [ -n "$sb_regel" ] || continue
+          printf 'sleutelbestand=%s ' "$sb_naam"
+          printf 'rtg-sleutelbestand-v1 %s\n%s\n' "$sb_naam" "$sb_regel" | sha256sum | cut -c1-64
+        done < "$sb_f" ;;
+      *)
+        printf 'sleutelbestand=%s ' "$sb_naam"
+        { printf 'rtg-sleutelbestand-v1 %s\n' "$sb_naam"; cat "$sb_f"; } | sha256sum | cut -c1-64 ;;
+    esac
+  done
+}
+
+# envelop_regels_missen NODIG AANWEZIG: de regels van NODIG die niet letterlijk
+# in AANWEZIG staan.
+envelop_regels_missen() {
+  while IFS= read -r rm_regel; do
+    [ -n "$rm_regel" ] || continue
+    grep -qxF -- "$rm_regel" "$2" || printf '%s\n' "$rm_regel"
+  done < "$1"
+}
+
+# envelop_geld_veld BESTAND NAAM: formaat, genesisId of keyId van de geldstand
+# van de Rust-motor. Dat bestand is JSON op een regel, met het vercijferde
+# grootboek vooraan en de korte velden achteraan; alleen de staart is dus nodig.
+envelop_geld_veld() {
+  tail -c 1024 "$1" 2>/dev/null | tr ',{}' '\n\n\n' |
+    sed -n 's/^ *"'"$2"'" *: *"\([A-Za-z0-9._-]*\)" *$/\1/p' | sed -n 1p
 }
 
 # Een privesleutel kan een wachtzin dragen. Er wordt ALTIJD een bron genoemd,
@@ -381,7 +435,7 @@ envelop_stuk_vorm() {
   [ -f "$1" ] && [ -r "$1" ] || return 1
   [ "$(envelop_bytes "$1")" -le 262144 ] || return 1
   [ "$(sed -n 1p "$1")" = "$2" ] || return 1
-  [ "$(wc -l < "$1" | tr -d ' ')" -le "${3:-64}" ] || return 1
+  [ "$(wc -l < "$1" | tr -d ' ')" -le "${3:-128}" ] || return 1
   if tail -n +2 "$1" | grep -Evq '^[a-z0-9-]+=[A-Za-z0-9 .,:_+()/@-]*$'; then return 1; fi
   return 0
 }
@@ -534,6 +588,54 @@ envelop_sleutelmap_uit_tar() {
   return 0
 }
 
+# envelop_register_laad TAR
+#   Het register uit RTG_BACKUP_KEYS_DIR, of anders uit de momentopname TAR die
+#   de set zelf meedraagt. In beide gevallen telt alleen wat de wortel van de
+#   vertrouwenskaart (RTG_BACKUP_ROOT_IDS) heeft ondertekend.
+envelop_register_laad() {
+  if [ -n "${RTG_BACKUP_KEYS_DIR:-}" ]; then
+    if [ ! -d "$RTG_BACKUP_KEYS_DIR" ]; then ENVELOP_REDEN="RTG_BACKUP_KEYS_DIR is geen map"; return 1; fi
+    rl_map="$RTG_BACKUP_KEYS_DIR"
+  else
+    rl_map="$ENVELOP_WERK/sleutelmap"
+    rm -rf "$rl_map"
+    if ! envelop_sleutelmap_uit_tar "$1" "$rl_map"; then
+      ENVELOP_REDEN="de momentopname van de sleutelmap ($(basename "$1")) ontbreekt of bevat iets onverwachts; geef de sleutelmap op met RTG_BACKUP_KEYS_DIR"
+      return 1
+    fi
+  fi
+  envelop_register_vertrouwd "$rl_map" "${RTG_BACKUP_ROOT_IDS:-}" "${RTG_BACKUP_REGISTER_MIN:-0}"
+}
+
+# envelop_manifest_echt BESTAND KOP STEMPEL
+#   Wat een back-upset en een sleutelset delen: de vorm en de twee
+#   handtekeningen, het stempel, de envelop en de twee ontvangers, alle getoetst
+#   aan het register. Zet ENVELOP_ONTVANGER_KLASSIEK en ENVELOP_ONTVANGER_PQ.
+envelop_manifest_echt() {
+  me_m="$1"; me_s="$3"
+  envelop_stuk_echt "$me_m" "$2" stempel || return 1
+  if [ "$(envelop_veld "$me_m" stempel)" != "$me_s" ]; then ENVELOP_REDEN="het manifest hoort bij een andere set dan $me_s"; return 1; fi
+  me_suite="$(envelop_veld "$me_m" envelop)" || me_suite=''
+  if [ "$me_suite" != "$ENVELOP_SUITE" ]; then
+    ENVELOP_REDEN="set $me_s gebruikt envelop '$me_suite' en dit script kent alleen '$ENVELOP_SUITE'; gebruik de herstelkit waarmee de set is gemaakt"
+    return 1
+  fi
+  me_ok="$(envelop_veld "$me_m" ontvanger-klassiek)" || me_ok=''
+  me_op="$(envelop_veld "$me_m" ontvanger-postquantum)" || me_op=''
+  case "$me_op" in "$ENVELOP_KEM":*) ;; *) ENVELOP_REDEN="het manifest van $me_s noemt geen $ENVELOP_KEM-ontvanger"; return 1 ;; esac
+  case "$me_ok" in RSA-*:*) ;; *) ENVELOP_REDEN="het manifest van $me_s noemt geen klassieke ontvanger"; return 1 ;; esac
+  # Een ingetrokken ENVELOPsleutel betekent: er wordt niets nieuws meer naar
+  # verzegeld. Een set die er al naar verzegeld is blijft echt (dat zeggen de
+  # handtekeningen) en moet te herstellen blijven; hem weigeren zou alleen
+  # onszelf treffen. Bij een ingetrokken ONDERTEKENsleutel ligt dat anders.
+  me_vlag="${ENVELOP_INGETROKKEN:-0}"; me_mag="${ENVELOP_INGETROKKEN_MAG:-0}"; ENVELOP_INGETROKKEN_MAG=1; me_rc=0
+  envelop_register_sleutel envelop-klassiek "${me_ok%%:*}" "${me_ok#*:}" "$me_s" &&
+    envelop_register_sleutel envelop-postquantum "$ENVELOP_KEM" "${me_op#*:}" "$me_s" || me_rc=1
+  ENVELOP_INGETROKKEN_MAG="$me_mag"; ENVELOP_INGETROKKEN="$me_vlag"
+  [ "$me_rc" -eq 0 ] || return 1
+  ENVELOP_ONTVANGER_KLASSIEK="${me_ok#*:}"; ENVELOP_ONTVANGER_PQ="${me_op#*:}"
+}
+
 # envelop_controleer_set MAP STEMPEL [volledig|licht]
 #   De controle die GEEN privesleutel vraagt en dus door iedereen kan worden
 #   gedaan: handtekeningen, register, manifest, de controlesomlijst en (bij
@@ -546,26 +648,7 @@ envelop_controleer_set() {
   ENVELOP_REDEN=''
   if ! envelop_is_stempel "$ec_s"; then ENVELOP_REDEN="$ec_s is geen stempel"; return 1; fi
   if [ ! -r "$ec_m" ]; then ENVELOP_REDEN="het manifest van $ec_s ontbreekt"; return 1; fi
-  envelop_stuk_echt "$ec_m" "$ENVELOP_MANIFEST_KOP" stempel || return 1
-  if [ "$(envelop_veld "$ec_m" stempel)" != "$ec_s" ]; then ENVELOP_REDEN="het manifest hoort bij een andere set dan $ec_s"; return 1; fi
-  ec_suite="$(envelop_veld "$ec_m" envelop)" || ec_suite=''
-  if [ "$ec_suite" != "$ENVELOP_SUITE" ]; then
-    ENVELOP_REDEN="set $ec_s gebruikt envelop '$ec_suite' en dit script kent alleen '$ENVELOP_SUITE'; gebruik de herstelkit waarmee de set is gemaakt"
-    return 1
-  fi
-  ec_ok="$(envelop_veld "$ec_m" ontvanger-klassiek)" || ec_ok=''
-  ec_op="$(envelop_veld "$ec_m" ontvanger-postquantum)" || ec_op=''
-  case "$ec_op" in "$ENVELOP_KEM":*) ;; *) ENVELOP_REDEN="het manifest van $ec_s noemt geen $ENVELOP_KEM-ontvanger"; return 1 ;; esac
-  case "$ec_ok" in RSA-*:*) ;; *) ENVELOP_REDEN="het manifest van $ec_s noemt geen klassieke ontvanger"; return 1 ;; esac
-  # Een ingetrokken ENVELOPsleutel betekent: er wordt niets nieuws meer naar
-  # verzegeld. Een set die er al naar verzegeld is blijft echt (dat zeggen de
-  # handtekeningen) en moet te herstellen blijven; hem weigeren zou alleen
-  # onszelf treffen. Bij een ingetrokken ONDERTEKENsleutel ligt dat anders.
-  ec_vlag="${ENVELOP_INGETROKKEN:-0}"; ec_mag="${ENVELOP_INGETROKKEN_MAG:-0}"; ENVELOP_INGETROKKEN_MAG=1; ec_rc=0
-  envelop_register_sleutel envelop-klassiek "${ec_ok%%:*}" "${ec_ok#*:}" "$ec_s" &&
-    envelop_register_sleutel envelop-postquantum "$ENVELOP_KEM" "${ec_op#*:}" "$ec_s" || ec_rc=1
-  ENVELOP_INGETROKKEN_MAG="$ec_mag"; ENVELOP_INGETROKKEN="$ec_vlag"
-  [ "$ec_rc" -eq 0 ] || return 1
+  envelop_manifest_echt "$ec_m" "$ENVELOP_MANIFEST_KOP" "$ec_s" || return 1
   if [ ! -r "$ec_som" ]; then ENVELOP_REDEN="de controlesomlijst van $ec_s ontbreekt"; return 1; fi
   if [ "$(envelop_sha256 "$ec_som")" != "$(envelop_veld "$ec_m" sha256-lijst)" ]; then
     ENVELOP_REDEN="de controlesomlijst van $ec_s is niet de lijst die ondertekend is"
@@ -573,15 +656,20 @@ envelop_controleer_set() {
   fi
   # De lijst is ondertekend, maar wat er in mag staan ligt hier nog eens vast:
   # alleen de bestanden van deze set, zonder pad dat de setmap kan verlaten.
-  if grep -Evq "^[0-9a-f]{64}  (postgres/$ec_s\.dump\.pq\.([0-9]{4}|kem)|app/$ec_s\.tar\.gz\.pq\.([0-9]{4}|kem)|sleutels/$ec_s\.sleutels\.tar)\$" "$ec_som"; then
+  if grep -Evq "^[0-9a-f]{64}  (postgres/$ec_s\.dump\.pq\.([0-9]{4}|kem)|app/$ec_s\.tar\.gz\.pq\.([0-9]{4}|kem)|geld/$ec_s\.json\.pq\.([0-9]{4}|kem)|sleutels/$ec_s\.sleutels\.tar)\$" "$ec_som"; then
     ENVELOP_REDEN="de ondertekende lijst van $ec_s noemt een bestand dat niet bij de set hoort"
     return 1
   fi
   ec_db="$(envelop_veld "$ec_m" database-delen)" || ec_db=''
   ec_app="$(envelop_veld "$ec_m" app-delen)" || ec_app=''
-  case "$ec_db:$ec_app" in *[!0-9:]*|:*|*:) ENVELOP_REDEN="het manifest van $ec_s noemt geen aantal delen"; return 1 ;; esac
+  ec_geld="$(envelop_veld "$ec_m" geld-delen)" || ec_geld=''
+  ec_genesis="$(envelop_veld "$ec_m" geld-genesis)" || ec_genesis=''
+  ec_gsleutel="$(envelop_veld "$ec_m" geld-sleutel)" || ec_gsleutel=''
+  case "$ec_db:$ec_app:$ec_geld" in *[!0-9:]*|:*|*::*|*:) ENVELOP_REDEN="het manifest van $ec_s noemt geen aantal delen"; return 1 ;; esac
+  if [ -z "$ec_genesis" ] || [ -z "$ec_gsleutel" ]; then ENVELOP_REDEN="het manifest van $ec_s zegt niet welke geldstand erin zit"; return 1; fi
   envelop_delen_compleet "$ec_som" "postgres/$ec_s\.dump\.pq" "$ec_db" 1 || { ENVELOP_REDEN="de databasedump van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
   envelop_delen_compleet "$ec_som" "app/$ec_s\.tar\.gz\.pq" "$ec_app" 0 || { ENVELOP_REDEN="het app-archief van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
+  envelop_delen_compleet "$ec_som" "geld/$ec_s\.json\.pq" "$ec_geld" 0 || { ENVELOP_REDEN="de geldstand van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
   if [ "$ec_diepte" = volledig ]; then
     if ! (cd "$ec_map" && sha256sum -c "$ec_s.sha256" >/dev/null 2>&1); then
       ENVELOP_REDEN="een bestand van $ec_s ontbreekt of wijkt af van de ondertekende controlesom"
@@ -593,8 +681,51 @@ envelop_controleer_set() {
     done < "$ec_som"
   fi
   ENVELOP_DB_DELEN="$ec_db"; ENVELOP_APP_DELEN="$ec_app"
-  ENVELOP_ONTVANGER_KLASSIEK="${ec_ok#*:}"; ENVELOP_ONTVANGER_PQ="${ec_op#*:}"
+  ENVELOP_GELD_DELEN="$ec_geld"; ENVELOP_GELD_GENESIS="$ec_genesis"; ENVELOP_GELD_SLEUTEL="$ec_gsleutel"
   return 0
+}
+
+# envelop_controleer_sleutelset MAP
+#   Een sleutelset (backup.sh, RTG_BACKUP_SLEUTELSET) zonder hem te openen:
+#   handtekeningen, register en elke byte. Zet ENVELOP_SLEUTELSET_DELEN.
+envelop_controleer_sleutelset() {
+  cs_m="$1/sleutelset.manifest"; ENVELOP_REDEN=''
+  if [ ! -r "$cs_m" ]; then ENVELOP_REDEN="$1 bevat geen sleutelset.manifest"; return 1; fi
+  envelop_register_laad "$1/sleutelmap.tar" || return 1
+  envelop_stuk_vorm "$cs_m" "$ENVELOP_SLEUTELSET_KOP" || { ENVELOP_REDEN="sleutelset.manifest heeft een onbekende vorm"; return 1; }
+  ENVELOP_SLEUTELSET_STEMPEL="$(envelop_veld "$cs_m" stempel)" || ENVELOP_SLEUTELSET_STEMPEL=''
+  envelop_manifest_echt "$cs_m" "$ENVELOP_SLEUTELSET_KOP" "$ENVELOP_SLEUTELSET_STEMPEL" || return 1
+  sed -n 's/^bestand=\([0-9a-f]\{64\}\) \([A-Za-z0-9.]*\)$/\1  \2/p' "$cs_m" > "$ENVELOP_WERK/sleutelset.lijst"
+  cs_n="$(envelop_veld "$cs_m" delen)" || cs_n=''
+  case "$cs_n" in ''|*[!0-9]*) ENVELOP_REDEN="sleutelset.manifest noemt geen aantal delen"; return 1 ;; esac
+  if [ "$(grep -c '^bestand=' "$cs_m")" -ne $((cs_n + 2)) ] ||
+     ! envelop_delen_compleet "$ENVELOP_WERK/sleutelset.lijst" 'sleutelset\.pq' "$cs_n" 1 ||
+     ! grep -q '  sleutelmap\.tar$' "$ENVELOP_WERK/sleutelset.lijst"; then
+    ENVELOP_REDEN="sleutelset.manifest noemt niet precies de bestanden van een sleutelset"; return 1
+  fi
+  if ! (cd "$1" && sha256sum -c "$ENVELOP_WERK/sleutelset.lijst" >/dev/null 2>&1); then
+    ENVELOP_REDEN="een bestand van de sleutelset ontbreekt of wijkt af van het ondertekende manifest"; return 1
+  fi
+  ENVELOP_SLEUTELSET_DELEN="$cs_n"
+}
+
+# envelop_sleutelset_uitpakken MAP KLASSIEK_PRIVE KEM_PRIVE WACHTZINBESTAND UITMAP
+#   Na envelop_controleer_sleutelset. UITMAP krijgt app/ (sleutelbestanden van
+#   de datamap) en server/ (de geheimen van de server) en hoort op tmpfs of op
+#   de nieuwe server zelf.
+envelop_sleutelset_uitpakken() {
+  if ! envelop_open_delen "$1/sleutelset.pq" "$ENVELOP_SLEUTELSET_DELEN" "$2" "$3" "$ENVELOP_WERK/sleutelset.tar" "$4"; then
+    ENVELOP_REDEN="de sleutelset gaat niet open met deze sleutels"; return 1
+  fi
+  su_rc=0
+  if tar -tf "$ENVELOP_WERK/sleutelset.tar" | grep -Evqx '(app|server)/([A-Za-z0-9_][A-Za-z0-9._-]*)?' ||
+     tar -tvf "$ENVELOP_WERK/sleutelset.tar" | grep -Evq '^[-d]'; then
+    ENVELOP_REDEN="de sleutelset bevat een onverwacht bestand"; su_rc=1
+  elif ! mkdir -p "$5" || ! tar -xf "$ENVELOP_WERK/sleutelset.tar" -C "$5"; then
+    ENVELOP_REDEN="de sleutelset is niet uit te pakken in $5"; su_rc=1
+  fi
+  envelop_wis "$ENVELOP_WERK/sleutelset.tar"
+  return "$su_rc"
 }
 
 # envelop_delen_compleet LIJST PATROON AANTAL MINIMUM: de delen 0001..AANTAL en

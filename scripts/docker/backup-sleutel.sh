@@ -28,6 +28,9 @@
 #       wordt opnieuw verzegeld naar de nieuwe groep.
 #   trek-in ID UITMAP SLEUTELMAP WORTELMAP
 #       Een gestolen of verloren sleutel telt daarna nergens meer.
+#   sleutelset-open SLEUTELSET HOUDERSMAP UITMAP
+#       Pakt een sleutelset uit op een nieuwe server (backup.sh maakt hem). De
+#       wortel-ID's van de vertrouwenskaart gaan mee in RTG_BACKUP_ROOT_IDS.
 #   teken-kit KITMAP WORTELMAP
 #   kaart SLEUTELMAP
 #
@@ -37,7 +40,7 @@ set -eu
 umask 077
 
 case "${1:-}" in
-  houder|ceremonie|proef-pakket|roteer-teken|roteer-envelop|herverpak|trek-in|teken-kit|kaart) ;;
+  houder|ceremonie|proef-pakket|roteer-teken|roteer-envelop|herverpak|trek-in|sleutelset-open|teken-kit|kaart) ;;
   *)
     ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
     prive="${1:-}"
@@ -68,7 +71,9 @@ elif [ -r "$HIER/backup-envelop.sh" ]; then . "$HIER/backup-envelop.sh"
 else echo "[backup-sleutel] de envelop-bibliotheek ontbreekt naast dit script" >&2; exit 69
 fi
 sub="$1"; shift
-envelop_openssl_poort strikt
+# Sleutels maken vraagt een gevalideerde OpenSSL. Openen wat er al ligt mag ook
+# over tien jaar nog; dat slaagt of faalt hard.
+case "$sub" in proef-pakket|sleutelset-open|kaart) envelop_openssl_poort soepel ;; *) envelop_openssl_poort strikt ;; esac
 envelop_werkmap soepel
 trap envelop_ruim_op EXIT
 trap 'exit 143' HUP INT TERM
@@ -444,6 +449,25 @@ case "$sub" in
     sluit_af "$uit"
     envelop_meld "sleutel $(printf '%s' "$id" | cut -c1-16) is ingetrokken; register $ENVELOP_REGISTER_NR"
     envelop_meld "VERVANG DE VERTROUWENSKAART: het minimale registernummer is nu $ENVELOP_REGISTER_NR. Een ouder register, waarin deze sleutel nog meedoet, wordt daarna overal geweigerd."
+    ;;
+
+  sleutelset-open)
+    [ "$#" -eq 3 ] || envelop_stop 64 "gebruik: sleutelset-open SLEUTELSET HOUDERSMAP UITMAP"
+    uit="$3"
+    [ -n "${RTG_BACKUP_ROOT_IDS:-}" ] || envelop_stop 78 "RTG_BACKUP_ROOT_IDS ontbreekt: neem de twee wortel-ID's over van de vertrouwenskaart"
+    mkdir -p "$uit"
+    [ -z "$(ls -A "$uit")" ] || envelop_stop 73 "$uit is niet leeg; overschrijven geweigerd"
+    envelop_controleer_sleutelset "$1" || envelop_stop 65 "de sleutelset is afgekeurd: $ENVELOP_REDEN"
+    envelop_pakket_open "$ENVELOP_SLEUTELMAP/pakketten/$ENVELOP_ONTVANGER_PQ" "$2" "$ENVELOP_WERK/sleutels" || envelop_stop 78 "$ENVELOP_REDEN"
+    envelop_sleutelset_uitpakken "$1" "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem" '' "$uit" ||
+      envelop_stop 65 "$ENVELOP_REDEN"
+    chmod -R go-rwx "$uit" 2>/dev/null || true
+    envelop_meld "de sleutelset van $ENVELOP_SLEUTELSET_STEMPEL is geopend door $ENVELOP_HOUDERS en staat onversleuteld in $uit"
+    envelop_meld "  server/env.productie      hoort als .env.productie op de nieuwe server"
+    envelop_meld "  server/live.env           hoort als deploy/live.env"
+    envelop_meld "  server/<overige namen>    horen onder .rtg-secrets/"
+    envelop_meld "  app/                      zet het herstel zelf op zijn plek (RTG_RESTORE_SLEUTELSET_DIR)"
+    envelop_meld "Verwijder $uit zodra de bestanden op hun plek staan."
     ;;
 
   teken-kit)

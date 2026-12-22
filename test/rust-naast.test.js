@@ -5,18 +5,18 @@
    hetzelfde voor wat het huis er zelf naast zet, en wat een back-upset jaren
    bewaart: het archief van afgeronde tickets, de kopie die een upgrade vooraf maakt,
    en in rtg.db de namen van het personeel en wie iemand bij zijn provider is. Alles
-   gaat via de gewone deuren naar binnen, dan stopt de server, en dan wordt elk bestand
-   in de datamap byte voor byte doorzocht. Daarna moet de app het nog gewoon kunnen
-   lezen.
+   gaat via de gewone deuren naar binnen, en dan wordt elk bestand in de datamap byte
+   voor byte doorzocht: terwijl de server draait, met de -wal erbij, en nog eens als hij
+   stilstaat. Daarna moet de app het nog gewoon kunnen lezen.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
      archiefregels.js voegToe zonder kluis.versleutel, en geen
        verzegel() voor de dagkopie (een van de twee: het andere vangt het)   toets 2
      export.csv zonder de melding uit leesAlles()                            toets 4
-     zelfzorg/upgraden.js zonder kluis.versleutel, en geen
-       verzegel(BACKUP_DIR) voor de dagkopie                                 toets 2
+     zelfzorg/upgraden.js zonder kluis.versleutel                            toets 2
      een db.json die bij de start niet wordt overgenomen (db/starten.js)     toets 5
-     een personeelsnaam die niet wordt gezegeld (accounts/staff-naam.js)     toets 2
+     een personeelsnaam die niet wordt gezegeld (accounts/staff-naam.js)     toets 2, 6
+     ... of eerst leesbaar in de INSERT staat, wat alleen de -wal verraadt   toets 2
      het SAML-subject zelf als zoekwaarde (sso/identiteiten.js)              toets 2
      een leesbare kolom, een leesbaar bestand of een tabel die README.md
        niet noemt                                                            toets 6, 7
@@ -66,6 +66,7 @@ function alleBestanden(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d =>
     d.isDirectory() ? alleBestanden(path.join(dir, d.name)) : [path.join(dir, d.name)]);
 }
+const leesbaarIn = naald => alleBestanden(DATA).filter(f => fs.readFileSync(f).includes(naald)).map(f => path.relative(DATA, f));
 const eigenaar = async base => (await json(base, '/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).token;
 const exporteer = async base => (await api(base, '/api/office/export.csv', {}, await eigenaar(base))).text();
 /* De dagkopie loopt na de start door; pas met een verse .complete is hij af. */
@@ -98,7 +99,7 @@ async function viaSaml(base, email = NAALD.subject) {
   return state.user.id;
 }
 
-let srv, kopie, ref, later, upgradekopie, collega, samlLid;
+let srv, kopie, ref, later, upgradekopie, collega, samlLid, draaiend;
 const alsCollega = base => json(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: collega.staff.id, pin: collega.pin });
 test.before(async () => {
   srv = await startServer({ env: ENV });
@@ -131,6 +132,13 @@ test.before(async () => {
   const upgrade = await json(srv.base, '/api/office/zelfzorg/upgrade', { naam: 'Testmens' }, await eigenaar(srv.base));
   upgradekopie = /pre-upgrade-[^;)]+\.json/.exec(upgrade.acties[0].wat)[0];
   later = await bestel();
+  // Nu ook al zoeken: na een nette stop heeft SQLite de -wal leeggemaakt.
+  const kast = new DatabaseSync(path.join(DATA, 'rtg.db'), { readOnly: true });
+  draaiend = { wal: fs.readFileSync(path.join(DATA, 'rtg.db-wal')),
+    waarden: [kast.prepare('SELECT name AS w FROM supplier_staff WHERE id = ?').get(collega.staff.id).w,
+      kast.prepare('SELECT subject AS w FROM sso_identiteiten WHERE user_id = ?').get(samlLid).w],
+    lekt: Object.fromEntries(Object.entries(NAALD).map(([wat, naald]) => [wat, leesbaarIn(naald)])) };
+  kast.close();
   await stopNet(srv.child);
 
   const herstart = Date.now();
@@ -147,12 +155,14 @@ test('1. het ticket is er echt, in het archief en in de dagkopie (anders bewijst
     assert.ok(fs.statSync(path.join(dir, 'archief', namen[0])).size > 200);
   }
   assert.ok(fs.statSync(path.join(DATA, 'backups', upgradekopie)).size > 10000, 'en de kopie van voor de upgrade ook');
+  for (const waarde of draaiend.waarden)
+    assert.ok(draaiend.wal.includes(waarde), 'de naam en het subject stonden in rtg.db-wal toen we daar zochten');
 });
 
 for (const [wat, naald] of Object.entries(NAALD)) {
   test('2. ' + wat + ' is nergens leesbaar in de datamap', () => {
-    const lekt = alleBestanden(DATA).filter(f => fs.readFileSync(f).includes(naald)).map(f => path.relative(DATA, f));
-    assert.deepEqual(lekt, []);
+    assert.deepEqual(draaiend.lekt[wat], [], 'terwijl de server draait');
+    assert.deepEqual(leesbaarIn(naald), [], 'en als hij stilstaat');
   });
 }
 

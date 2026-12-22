@@ -363,11 +363,21 @@ Weigeringen, en wat ze vragen:
 
 | Melding | Wat te doen |
 | --- | --- |
+| `postgres16-1 exited (78)` | De oude server weigerde zelf te starten. De reden staat in `docker compose --profile pg-migratie logs postgres16`, en hieronder. |
 | `nog iemand met de oude database verbonden` | Er schrijft nog iets. Stop app, motor en back-up en begin opnieuw. |
-| `extra rollen` of `instelling(en) per database of rol` | Die gaan met dit pad niet mee. Zet ze met de hand over of haal ze weg; verzwijgen doet het script niet. |
+| `er loopt al een overzetting` | Een andere container zet al over naar hetzelfde volume, bijvoorbeeld omdat je verbinding wegviel en hij doorwerkt. `docker ps --filter volume=rtg_rtg-pgdata` laat hem zien. Wacht tot hij klaar is, of stop hem met `docker stop` en begin opnieuw. |
+| `extra rollen` | Die gaan met dit pad niet mee; verzwijgen doet het script niet. Noteer ze met hun rechten (`\du` en `\dp`), haal ze een voor een uit de oude database met `reassign owned by NAAM to rtg; drop owned by NAAM; drop role NAAM`, zet over, en maak rol en rechten daarna op 19 opnieuw aan. In de oude database kom je na de live-route met `docker compose exec postgres psql -U rtg`, en anders met `docker compose --profile pg-migratie exec postgres16 psql -U rtg`. |
+| `instelling(en) per database of rol` | Idem. Noteer ze (`\drds`), haal ze weg met `alter database rtg reset all` of `alter role rtg reset all`, en zet ze op 19 opnieuw. |
+| `andere databases` of `in de database postgres ... eigen tabellen` | Alleen de database `rtg` gaat mee. Bewaar de rest met `pg_dump`, haal hem uit de oude server en zet hem na de overgang op 19 terug. |
+| `geen enkele tabel` | De oude database is leeg; er valt niets over te zetten. Verwachtte je gegevens, dan kijk je naar het verkeerde volume. Hoort hij leeg te zijn, haal dan het oude volume weg; 19 begint dan vers. |
+| `in het oude volume staan geen PostgreSQL 16-gegevens` | Deze installatie is op 19 begonnen: je hoeft niets te doen. Zegt de overgangswacht dat de gegevens in de wortel van het volume staan (de indeling van voor 14 augustus 2026), zet ze dan met de gestopte database op hun plek: `docker compose --profile pg-migratie run --rm --no-deps --entrypoint sh postgres16 -c 'cd /var/lib/postgresql/data && mkdir -m 700 pgdata && chown postgres: pgdata && find . -mindepth 1 -maxdepth 1 ! -name pgdata -exec mv {} pgdata/ \;'` |
 | `in het oude volume ligt een postmaster.pid` | De oude PostgreSQL 16 draait nog, of is niet netjes gestopt. Twee servers op één gegevensmap beschadigen haar, en in containers zien ze elkaar niet. Stop de oude database. Geeft `docker ps --filter volume=rtg_rtg-pg` daarna niets terug, dan is het slot een overblijfsel en mag het opnieuw met `RTG_PG16_SLOT_IS_VERLATEN=ja`. |
-| `de inhoud verschilt tussen 16 en 19` | Er is tijdens het overzetten geschreven. Er is niets gemarkeerd; begin opnieuw. |
+| `in het nieuwe volume staat al een PostgreSQL 19-database` | Er zijn twee databases, en die op 19 komt niet van een eerdere poging. Het script wist haar niet. Kies zelf welke van de twee de bron is, zoals onder "Terug naar 16". |
+| `de inhoud verschilt` of `het schema verschilt tussen 16 en 19` | De regels erboven zeggen wat er verschilt. Er is niets gemarkeerd; 16 blijft de bron. Is er tijdens het overzetten geschreven, stop dan wat er schreef en begin opnieuw. Is er niet geschreven, dan is dit een fout die eerst moet worden uitgezocht. |
+| `kwam niet op`, `geen toegang tot PostgreSQL 19` of `sloot niet netjes af` | Er is iets met de nieuwe server zelf: een vol volume, of een databasegeheim dat niet klopt. Er is niets gemarkeerd; los dat op en begin opnieuw. |
 | `al gemigreerd` | PostgreSQL 19 is nu de bron. Opnieuw overzetten zou nieuwere gegevens overschrijven en gebeurt daarom niet. |
+| `PostgreSQL 16 heeft daarna nog gedraaid` | Na de overgang is er weer op 16 gewerkt. Er zijn twee databases, en alleen jij weet welke de bron is: zie "Terug naar 16". Tot je gekozen hebt start er niets en wordt er niets overgezet. |
+| `LET OP: ... ALTER SYSTEM` | Geen weigering. Deze instellingen gaan niet mee; het script noemt aan het eind de namen, zonder de waarden. Zet ze op 19 opnieuw als je ze nog wilt. |
 
 **Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1):
 
@@ -390,14 +400,26 @@ er op 19 een back-up is gemaakt én teruggezet. Tot dan is het de enige kopie
 van de toestand van vóór de overgang.
 
 Wat hiervan is bewezen, en wat niet. `scripts/pgmigratieproef.js` draait de
-overgang in CI door de echte Compose heen, met de echte images: een draaiende
-installatie, de weigeringen hierboven, een afgebroken poging, een verse
-installatie, en het terugzetten van een back-up van 16 op 19.
+overgang in CI door de echte Compose heen, met de echte images, op een database
+met het schema van de app zelf (door de servercode aangemaakt) en verzonnen
+rijen. Hij doet voor:
+
+- een draaiende installatie, een verse installatie, en een die na de overgang nog
+  op 16 heeft gedraaid;
+- elke weigering uit de tabel hierboven. De opdracht die een cluster uit de
+  wortel van het volume haalt, is alleen met de hand beproefd;
+- een verschil dat onderweg ontstaat: een rij weg, een waarde anders, een rij
+  dubbel, een index, trigger, functie, standaardwaarde of voorwaarde anders. Elk
+  daarvan houdt de markering tegen;
+- twee pogingen tegelijk, en een poging die met SIGKILL eindigt;
+- het terugzetten van een back-up van 16 op 19.
+
 `test/release-hardening.test.js` voert het uitrolscript uit tegen opnemers en
-controleert welke opdrachten het geeft en in welke volgorde. **Niet** bewezen:
-het uitrolscript op een echte host met een echte release, en de duur op
-productievolume. De mutatieproef (`scripts/mutationproof.Dockerfile`) draait
-bewust nog op 16; dat is een meetomgeving en geen productie.
+controleert welke opdrachten het geeft en in welke volgorde. Met de hand gemeten
+op 22 december 2026, en niet in CI: een tabel van 1,1 GB gaat over in 44 seconden.
+**Niet** bewezen: het uitrolscript op een echte host met een echte release, en de
+duur op productievolume. De mutatieproef (`scripts/mutationproof.Dockerfile`)
+draait bewust nog op 16; dat is een meetomgeving en geen productie.
 
 ### Laat de log door een PIJP lopen, niet naar een bestand
 

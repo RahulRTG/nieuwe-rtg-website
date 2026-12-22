@@ -495,9 +495,11 @@ services:
   # Alleen voor het eenmalige overzetten (profiel pg-migratie): de oude server
   # op het oude volume, en de container die zijn inhoud naar 19 brengt.
   #
-  # De oude server start via scripts/docker/pg16-start.sh, dat weigert zolang er
-  # nog een PostgreSQL op dezelfde gegevensmap draait: twee servers op een map
-  # beschadigen haar, en in containers zien ze elkaar niet.
+  # De oude server start via scripts/docker/pg16-start.sh. Dat weigert zolang er
+  # nog een PostgreSQL op dezelfde gegevensmap draait (twee servers op een map
+  # beschadigen haar, en in containers zien ze elkaar niet), als er helemaal geen
+  # gegevens van 16 liggen, en als de overgang al is afgerond. Voor dat laatste
+  # ziet hij het nieuwe volume, alleen-lezen.
   postgres16:
     image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
     profiles: ["pg-migratie"]
@@ -514,6 +516,7 @@ services:
     volumes:
       - ./scripts/docker/pg16-start.sh:/usr/local/bin/rtg-pg16-start:ro
       - rtg-pg:/var/lib/postgresql/data
+      - rtg-pgdata:/nieuw:ro
     networks:
       - data
     shm_size: 256m

@@ -38,6 +38,7 @@ const DEKKING = {
   'gastzorg.js': { laag: 'locatie' },
   'salon-claimcode.js': { reden: 'een tijdelijke aanbiedingsclaim; status bewaakt een bearer en is geen toestemming voor gegevensgebruik' },
   'rtgone-projecten.js': { reden: 'status actief beschrijft de levensloop van een projectintentie; er wordt geen toestemming voor gegevensgebruik vastgelegd' },
+  'luchthaven/orders.js': { reden: 'een vluchtorder van het lid zelf; status zegt of de reis doorgaat en legt geen toestemming voor gegevensgebruik vast' },
   'assets/aanvraag-betaal.js': { reden: 'een ticket op een object; geen toestemming maar bezit' }
 };
 

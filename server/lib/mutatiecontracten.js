@@ -78,6 +78,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-reisnazorg').CONTRACTEN,
   require('./mutatiecontracten-reisherkomst').CONTRACTEN,
   require('./mutatiecontracten-reisketen').CONTRACTEN,
+  require('./mutatiecontracten-vluchtorder').CONTRACTEN,
   require('./mutatiecontracten-conciergelus').CONTRACTEN,
   require('./mutatiecontracten-partnernetwerk').CONTRACTEN,
   /* Een lid en zijn eigen lidmaatschap: twee lezers en een opzegging. Eigen

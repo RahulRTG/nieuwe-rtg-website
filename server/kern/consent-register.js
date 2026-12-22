@@ -79,6 +79,9 @@ const LAGEN = [
   { id: 'rtgid-machtiging', naam: 'Mensen die namens u mogen inloggen', richting: 'doet', gedekt: true,
     doel: 'Zodat iemand die u vertrouwt iets voor u kan regelen als u dat zelf niet kunt.',
     termijn: 'venster' },
+  { id: 'reispolis', naam: 'Uw gekoppelde reisverzekeraar', richting: 'ziet', gedekt: true,
+    doel: 'Zodat uw verzekeraar tijdens een verstoring kan zeggen wat gedekt is, als u hem dat vraagt.',
+    termijn: 'venster' },
   /* GEVONDEN OP 31 AUGUSTUS 2026, en het was precies de fout waar de kop van dit
      bestand voor waarschuwt: een zaak die uw ECHTE NAAM mag opvragen
      (kern/metier/bewijs.js) stond hier niet, en ook niet bij het niet-gedekte.

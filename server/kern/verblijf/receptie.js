@@ -10,7 +10,7 @@ module.exports = (ctx) => {
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
     if (v.status !== 'aangevraagd') return { status: 409, error: 'Dit verblijf is al ' + v.status + '.' };
     if (actie === 'bevestig') {
-      const bezet = overlapt(supplier.code, v.roomId, v.aankomst, v.vertrek, v.id);
+      const bezet = overlapt(supplier.code, v.roomId, v.aankomst, v.vertrek, v.vervangt || v.id);
       if (bezet) return { status: 409, error: v.roomName + ' is inmiddels bezet in die periode.' };
       v.status = 'bevestigd';
     } else v.status = 'geweigerd';
@@ -19,6 +19,7 @@ module.exports = (ctx) => {
       ? 'Uw verblijf bij ' + supplier.name + ' is bevestigd: ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek + '.'
       : supplier.name + ' kan uw verblijf van ' + v.aankomst + ' helaas niet plaatsen.';
     notify(v.customerKey, { icon: 'hotel', title: supplier.name, body: tekst, scope: 'orders' });
+    ctx.naBesluit(v);
     sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' });
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
     return { ok: true, verblijf: v };

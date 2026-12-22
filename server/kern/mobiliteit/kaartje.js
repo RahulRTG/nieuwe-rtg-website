@@ -42,7 +42,10 @@ module.exports = (ctx) => {
 
   /* Een kaartje kopen. `session` is het lid; betalen gaat uit de wallet met
      autolaad, precies zoals het uitchecken in RTG OV. */
-  async function kaartKoop(session, body = {}) {
+  /* `intern` komt nooit van de client: een hele reis (./heelreis) koopt een
+     kaartje voor een later tijdvak, en de overeenkomst moet DAN gelden. */
+  async function kaartKoop(session, body = {}, intern = {}) {
+    const start = intern.vanaf ? new Date(Date.parse(intern.vanaf) - 15 * 60000) : new Date();
     ensureKaartjes();
     const product = schoon(body.product, 20);
     const p = PRODUCTEN[product];
@@ -59,7 +62,7 @@ module.exports = (ctx) => {
     if (!m.aan) return { status: 409, error: 'Kaartverkoop is hier niet beschikbaar: ' + m.reden, module: 'public_transport_ticketing' };
 
     // de overeenkomst: RTG verkoopt namens de vervoerder, of helemaal niet
-    const mag = magVerkopen(zaak.code, lijn.id, product);
+    const mag = magVerkopen(zaak.code, lijn.id, product, start.toISOString().slice(0, 10));
     if (!mag.mag) return { status: 409, error: 'Er mag hier geen ' + p.naam.toLowerCase() + ' verkocht worden: ' + mag.reden };
 
     /* Een dagkaart geldt op de hele lijn en heeft dus geen traject; de andere
@@ -112,7 +115,6 @@ module.exports = (ctx) => {
     const intussen = body.idem ? kaartMet(aankoopId) : null;
     if (intussen) return { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(intussen, true) };
 
-    const start = new Date();
     const k = {
       id: aankoopId,
       key: session.key, codenaam,

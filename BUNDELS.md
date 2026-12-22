@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 539 delen, 0 zonder onderwerp.**
+**75 bundels, 540 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -247,7 +247,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 118 delen, 10081 regels in de delen
+`public/apps/leverancier/` -- 119 delen, 10113 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -332,6 +332,7 @@ omlaag.
 | `leverancier-55b.js` | Werkbeleid: wat staat er dicht op de passen van uw mensen? |
 | `leverancier-55c.js` | "Vooruit": wat er op de zaak afkomt |
 | `leverancier-55d.js` | De post-voorstellen van de zaak: datums die zichzelf aandienen |
+| `leverancier-55d1.js` | DE REISVERZEKERAAR TIJDENS EEN VERSTORING (kern/reispolis.js) |
 | `leverancier-55e.js` | TIJD VAN HET TEAM (VRIJHEID.md): de kaart in het Kantoor waarin een leidinggevende beoordeelt wat op een MENS wacht e... |
 | `leverancier-56.js` | een cel op het zaakbord, en de samenvatting van schakelaars |
 | `leverancier-56a.js` | Vervolg van leverancier-56 (op de 10 kB-leesgrens geknipt toen het Meer-scherm er een knop bij kreeg -- RTG Commerce) |

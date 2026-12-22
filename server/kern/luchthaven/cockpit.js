@@ -27,7 +27,7 @@ module.exports = (ctx) => {
   function cockpit() {
     seed();
     const d = vandaag();
-    const vandaagV = vluchten().filter(v => v.datum === d);
+    const vandaagV = vluchten().filter(v => v.datum === d && v.soort !== 'elders');
     const signalen = [];
     for (const v of vandaagV) {
       if (v.soort === 'vertrek' && ['inchecken', 'boarding'].includes(v.status) && !draaiRond(v)) {

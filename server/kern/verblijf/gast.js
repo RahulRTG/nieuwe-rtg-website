@@ -4,7 +4,9 @@
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
     id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt } = ctx;
-  function boek(sess, codenaam, body) {
+  /* `vervangt` komt nooit van de client: het eigen oude verblijf telt dan niet
+     als bezet (./vervang.js). */
+  function boek(sess, codenaam, body, vervangt) {
     const s = findSupplier(body.supplierCode);
     if (!s || !Array.isArray(s.rooms)) return { status: 404, error: 'Dit adres heeft geen kamers.' };
     if (s.settings && s.settings.ordersOpen === false) return { status: 409, error: s.name + ' neemt op dit moment geen boekingen aan.' };
@@ -16,7 +18,7 @@ module.exports = (ctx) => {
     if (!isDatum(vertrek) || vertrek <= aankomst) return { status: 400, error: 'De vertrekdatum moet na de aankomst liggen.' };
     const nachten = nachtenTussen(aankomst, vertrek);
     if (nachten > 60) return { status: 400, error: 'Boeken kan tot zestig nachten in een keer.' };
-    const bezet = overlapt(s.code, kamer.id, aankomst, vertrek);
+    const bezet = overlapt(s.code, kamer.id, aankomst, vertrek, vervangt);
     if (bezet) return { status: 409, error: kamer.name + ' is bezet in die periode; vrij vanaf ' + bezet.vertrek + '.' };
     const personen = Math.min(10, Math.max(1, parseInt(body.personen, 10) || 2));
     const v = {

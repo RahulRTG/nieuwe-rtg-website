@@ -32,8 +32,10 @@ module.exports = (ctx) => {
       // volgt pas daarna en gebruikt uitsluitend het openbare boekings-id.
       const vt = visum();
       if (vt) for (const b of uit.refs) await vt.bijAnnulering(b.key, b.id);
+      await ctx.meldReizigers(v.id);
       return { ok: true, vlucht: publiek(vind(v.id)) };
     }
+    if (v.soort === 'elders') return { status: 409, error: 'Deze reis loopt niet over ons bord. Hier kan alleen annuleren of een vertraging.' };
     const k = keten(v);
     if (!k.includes(status)) return { status: 400, error: 'Onbekende status voor deze vlucht (' + k.join(' -> ') + ').' };
     const van = k.indexOf(v.status), naar = k.indexOf(status);
@@ -53,7 +55,7 @@ module.exports = (ctx) => {
     save();
     return { ok: true, vlucht: publiek(v) };
   }
-  function vluchtVertraag(actor, vid, minuten, reden) {
+  async function vluchtVertraag(actor, vid, minuten, reden) {
     const v = vind(vid);
     if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
     if (!actief(v)) return { status: 409, error: 'Deze vlucht is al ' + v.status + '.' };
@@ -64,6 +66,7 @@ module.exports = (ctx) => {
     v.tijd = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
     v.vertraging = { minuten: (v.vertraging ? v.vertraging.minuten : 0) + m, reden: schoon(reden, 120) || 'operationele redenen', door: actor || 'vluchtleiding', at: nu() };
     save();
+    await ctx.meldReizigers(v.id);
     return { ok: true, vlucht: publiek(v) };
   }
   function vluchtGate(actor, vid, gate) {
@@ -77,7 +80,7 @@ module.exports = (ctx) => {
   }
   function bord(filter) {
     filter = filter || {};
-    let lijst = vluchten().filter(v => v.datum >= vandaag());
+    let lijst = vluchten().filter(v => v.datum >= vandaag() && v.soort !== 'elders');
     if (filter.soort === 'vertrek' || filter.soort === 'aankomst') lijst = lijst.filter(v => v.soort === filter.soort);
     lijst = lijst.slice().sort((a, b) => (a.datum + a.tijd).localeCompare(b.datum + b.tijd));
     return { ok: true, gates: GATES, banen: BANEN, vluchten: lijst.slice(0, 80).map(publiek),

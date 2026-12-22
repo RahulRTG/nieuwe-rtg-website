@@ -22,26 +22,8 @@
 
 const klok = require('../lib/klok');
 
-/* DE PARTIJSLEUTEL, naast de weergavenaam.
-
-   `wie` is tekst die een mens leest, en daar mag je niet op groeperen. Twee
-   redenen, en allebei zijn het echte fouten en geen theorie:
-
-     - de lagen vullen hem als `supplierName || supplierCode`. Ontbreekt de naam
-       een keer, dan valt DEZELFDE zaak in twee groepen -- een keer onder zijn
-       naam en een keer onder zijn code;
-     - twee verschillende partijen kunnen dezelfde naam dragen, en dan zou
-       "sluit deze relatie" bij de verkeerde aankomen.
-
-   Vandaar een aparte sleutel, met de CODE als bron en de naam alleen als
-   terugval. Waar een laag helemaal geen partij kent, is de sleutel `null` --
-   die rijen worden niet gegroepeerd en dat is eerlijker dan ze aan elkaar
-   plakken omdat hun label toevallig gelijk is. */
-const sleutel = (v) => {
-  const t = String(v == null ? '' : v).trim().toLowerCase();
-  return t ? t.slice(0, 80) : null;
-};
-
+/* Waarop we groeperen, en waarom dat niet de naam is: ./consent-partij.js. */
+const { sleutel } = require('./consent-partij');
 const dagVan = d => (d ? String(d).slice(0, 10) : null);
 /* Een dag is genoeg voor een toestemming die weken loopt. De paspoort-inzage
    duurt tien minuten, en "Tot 2026-08-18" leest daar als "de hele dag nog". */
@@ -141,6 +123,9 @@ module.exports = ({ kern, LAGEN, NIET_GEDEKT }) => {
         wat: stukken.length ? stukken.join(', ') : 'uw zorgprofiel',
         tot: null, richting: 'ziet', intrekbaar: true });
     }
+
+    for (const p of pak('Reisverzekering', kern.reispolis && (() => kern.reispolis.koppelingen(key))) || []) uit.push({ laag: 'reispolis', id: p.id, wie: p.naam, partij: sleutel(p.code),
+      wat: 'De reisdata en bedragen die u zelf voorlegt', tot: dagVan(p.tot), richting: 'ziet', intrekbaar: true });
 
     /* De naamvrijgave uit Metier: de zaak krijgt geen KOPIE van uw naam maar het
        recht hem live uit de kluis te lezen. Daarom staat `wat` er zo: intrekken

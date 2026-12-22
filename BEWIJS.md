@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3653 bestanden en 24038 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3641 bestanden en 23956 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3653 |
-| losse beweringen (`test(...)`) | 24038 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 838 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3325 |
+| toetsbestanden | 3641 |
+| losse beweringen (`test(...)`) | 23956 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 837 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 7 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3122 bestanden, 23011 beweringen.
+3113 bestanden, 22937 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3162,7 +3162,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-531 bestanden, 1027 beweringen.
+528 bestanden, 1019 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|

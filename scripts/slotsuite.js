@@ -280,6 +280,8 @@ const PROGRAMMA = Object.freeze({ 'libxml2-utils': 'xmllint', 'redis-server': 'r
 const APT_BRON = ['for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do',
   'if [ -f "$source" ]; then', 'sudo mv "$source" "${source}.disabled"', 'fi', 'done'].join('\n');
 const PAKKET = '[a-z0-9][a-z0-9.+-]*';
+/* Een stap die de machine inricht: inrichtingVan leest hem regel voor regel. */
+const RICHT_IN = /(?:^|[\s;&|(])(?:sudo|apt-get|apt|dpkg)(?:\s|$)/m;
 function nodeVan(job, weiger) {
   const zet = ((job && job.steps) || []).filter(s => s && /^actions\/setup-node@/.test(String(s.uses || '')));
   if (zet.length !== 1) weiger('een job van deze benen zet zijn node niet met precies een setup-node');
@@ -296,7 +298,7 @@ function inrichtingVan(jobs, weiger) {
   if (nodes.length > 1) weiger('een job van deze benen zet een andere node dan de andere (' + nodes.join(', ') + ')');
   for (const n of nodes) eist.add('node:' + n);
   for (const job of jobs) for (const s of (job && job.steps) || []) {
-    if (!s || typeof s.run !== 'string' || !/(?:^|[\s;&|(])(?:sudo|apt-get|apt|dpkg)(?:\s|$)/m.test(s.run)) continue;
+    if (!s || typeof s.run !== 'string' || !RICHT_IN.test(s.run)) continue;
     const regels = s.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
     if (regels.join('\n') === APT_BRON) continue;
     if (s.if !== undefined || s['continue-on-error'] !== undefined) weiger('de inrichting ' + JSON.stringify(s.name || regels[0]) + ' staat onder een voorwaarde');
@@ -983,8 +985,33 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
    daarin, een opdracht die geen kale aanroep is (ook een ander pakketscript),
    een haak, een werkmap, een andere schil, een voorwaarde, een run-blok dat
    meer doet dan de storm naar een log schrijven, een matrix, een voorziening,
-   en een inrichting die de Slotsuite niet volgt. */
+   en een inrichting die de Slotsuite niet volgt.
+
+   WAT VOOR DE STORM STAAT (naherstel 2 van de maat, tegenkeuring, code).
+   "De job bouwt niets" was een zin over ronde.yml van vandaag en geen
+   controle: met een bouw, een naam of map naar GITHUB_ENV of GITHUB_PATH, of
+   een klaargezette BEPROEVING.json voor de storm hield de laag het merk van
+   de rij. Nu staat elke stap ervoor op een toegestane lijst (voorDeStorm):
+   de checkout, setup-node, de binding (`node scripts/beproeving-ci-bewijs.js
+   --voorbereiden`, met alleen de verwachte commit als omgeving; hij schrijft
+   alleen onder .release), `npm ci` zonder omgeving, en een inrichting die
+   inrichtingVan regel voor regel leest; elk zonder voorwaarde, zonder
+   continue-on-error, eigen schil of werkmap. Een stap na de storm raakt hem
+   niet. Een job die mag zakken (continue-on-error) weigert ook. En de grens is
+   die van de keten: timeout-minutes van de stap of de job, de kleinste, en
+   zonder grens 360 minuten, de standaard van GitHub; hier stond de 90 minuten
+   van elke andere stap, en dan slaagde een storm die de keten afbreekt. */
 const BEPROEVING = 'scripts/beproeving.js';
+const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', ['RTG_BEPROEVING_EXPECTED_COMMIT']]]);
+function voorDeStorm(s) {
+  if (!s || s.if !== undefined || s['continue-on-error'] !== undefined) return false;
+  if (typeof s.uses === 'string') return s.run === undefined && /^actions\/(?:checkout|setup-node)@[\w.-]+$/.test(s.uses.trim());
+  if (typeof s.run !== 'string' || s.shell !== undefined || s['working-directory'] !== undefined) return false;
+  if (RICHT_IN.test(s.run)) return true;
+  const regels = s.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+  const mag = regels.length === 1 && VOOR_DE_STORM.get(regels[0]);
+  return !!mag && (s.env === undefined || (typeof s.env === 'object' && !Array.isArray(s.env) && Object.keys(s.env).every(k => mag.includes(k))));
+}
 function beproevingVanKeten(tekst, scripts) {
   const W = require('./lib/werkstroom');
   const weiger = t => { throw new Error('de beproevingslaag van de Slotsuite volgt niet uit ronde.yml: ' + t); };
@@ -1005,8 +1032,16 @@ function beproevingVanKeten(tekst, scripts) {
   const regels = stap.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
   const log = regels.length === 1 && regels[0].startsWith(g.opdracht + ' | tee ') ? regels[0].slice(g.opdracht.length + 7) : '';
   if (regels.length !== 1 || (regels[0] !== g.opdracht && !/^[\w.-]+$/.test(log))) weiger('het run-blok doet meer dan de storm naar een log schrijven');
+  if (job['continue-on-error'] !== undefined) weiger('de job mag zakken (continue-on-error), en dan telt de uitslag van de storm in de keten niet');
+  const reeks = job.steps || [];
+  const vreemd = reeks.slice(0, reeks.indexOf(stap)).find(s => !voorDeStorm(s));
+  if (vreemd !== undefined) weiger('voor de storm staat ' + JSON.stringify((vreemd && (vreemd.name || vreemd.uses || vreemd.run)) || vreemd) +
+    ', en de Slotsuite draait alleen de storm');
+  const grenzen = [stap, job].map(x => x['timeout-minutes']).filter(v => v !== undefined);
+  if (grenzen.some(v => !/^\d+$/.test(String(v).trim()) || !(Number(v) > 0))) weiger('de grens (timeout-minutes) is geen getal minuten: ' + grenzen.join(', '));
+  const grens = Math.min(360, ...grenzen.map(Number)) * 60000;
   const { args, env } = kaleAanroep(W, scripts || W.pakketScripts(), g, [], weiger);
-  return { eist: inrichtingVan([job], weiger), stappen: [['de storm', [NODE, [BEPROEVING, ...args], env], gelijkAan(g)]] };
+  return { eist: inrichtingVan([job], weiger), stappen: [['de storm', [NODE, [BEPROEVING, ...args], env, undefined, grens], gelijkAan(g)]] };
 }
 
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
@@ -1297,7 +1332,8 @@ function laagMist(laag, peil) {
    hierbuiten. `werkmap` is er voor een stap die buiten de repository hoort
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
    anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
-   de keten (de kwalificatie: die van haar job); anders 90 minuten. De
+   de keten (de kwalificatie en de beproeving: die van hun job); anders 90
+   minuten. De
    keten-laag krijgt er geen: hij draait zonder --alle en met de 90 minuten
    van elke andere stap, zoals op main (eigenaarsbesluit van 21 december
    2026). */

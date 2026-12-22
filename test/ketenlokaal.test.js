@@ -413,7 +413,12 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
     'de grens van de job image, gelezen en niet overgetypt');
   /* null: een been met een haak (herstelronde 5) heeft een plek na de grens,
      en JSON maakt van het gat ervoor null. */
-  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
+  /* De beproeving ook (naherstel 2 van de maat): de grens van haar job in
+     ronde.yml, getoetst bij de beproevingslaag. */
+  const ronde = fs.readFileSync(path.join(WORTEL, '.github/workflows/ronde.yml'), 'utf8');
+  assert.deepEqual(lagenVanEenProces().find(l => l.id === 'beproeving').stappen.map(s => s[1][4]),
+    [Number(/^  beproeving:\n(?: {4}.*\n)*? {4}timeout-minutes: (\d+)\n/m.exec(ronde)[1]) * 60000], 'de grens van de job beproeving');
+  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie' && l.id !== 'beproeving').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined && x !== null), [],
     'geen andere stap krijgt een eigen grens');
   /* Ook de keten-laag niet: hij draait zonder --alle en met de 90 minuten van
      elke andere stap, zoals op main (eigenaarsbesluit van 21 december 2026).
@@ -2051,7 +2056,8 @@ test('de Slotsuite: de beproeving draait de storm in de vorm van ronde.yml#bepro
   assert.deepEqual(args, ['scripts/beproeving.js'], 'npm run beproeving is in package.json precies dit');
   assert.deepEqual(env, W.stapOmgeving(g), 'de omgeving van de job');
   assert.equal(env.RTG_BEPROEVING_NODE_MAJOR, '26');
-  assert.deepEqual([werkmap, grens, haken], [undefined, undefined, undefined]);
+  assert.deepEqual([werkmap, grens, haken], [undefined, Number(/^  beproeving:\n(?: {4}.*\n)*? {4}timeout-minutes: (\d+)\n/m.exec(tekst)[1]) * 60000, undefined],
+    'geen werkmap en geen haken; de grens van de job, gelezen en niet overgetypt');
   assert.deepEqual(merk, { keten: { werkstroom: 'ronde.yml', regel: g.regel, doel: 'scripts/beproeving.js' } });
   assert.deepEqual(laag.eist, [NODE_EIS], 'de node die setup-node in de job zet');
 
@@ -2083,6 +2089,9 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   assert.deepEqual(slot.beproevingVanKeten(bron, scripts).stappen.map(s => s[1][1]), [['scripts/beproeving.js']]);
   const storm = '      - name: De Beproeving (sqlite-schaal)\n        run: npm run beproeving 2>&1 | tee beproeving.log\n';
   const kop = '  beproeving:\n    if: github.event_name';
+  const npmci = '      # actueel NIET_GEMETEN-register op in plaats van het ingecheckte oude.\n      - run: npm ci\n';
+  const node = '"GEEN BASIS".\n          fetch-depth: 0\n      - uses: actions/setup-node@';
+  const binding = '          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}\n        run: node scripts/beproeving-ci-bewijs.js --voorbereiden\n';
   for (const [naam, tekst, sc, fout] of [
     ['geen job beproeving', vervang(kop, kop.replace('beproeving:', 'storm:')), scripts, /geen job beproeving/],
     ['twee stormen', vervang(storm, storm + storm.replace('(sqlite-schaal)', '(nog eens)')), scripts, /2 stappen scripts\/beproeving\.js/],
@@ -2115,8 +2124,42 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['een ketenwaarde', vervang(storm, storm + '        env:\n          RTG_X: ${{ github.sha }}\n'), scripts, /kan hier niet draaien/],
     ['een voorziening', vervang(storm, storm + '        env:\n          DATABASE_URL: postgres://localhost/rtg\n'), scripts, /vraagt postgres/],
     ['een matrix', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        x: [1, 2]\n    env:\n      # Alleen wat ELKE stap'), scripts, /matrix/],
-    ['een pakket buiten PROGRAMMA', vervang(storm, '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq figlet\n' + storm), scripts, /het pakket figlet/]
+    ['een pakket buiten PROGRAMMA', vervang(storm, '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq figlet\n' + storm), scripts, /het pakket figlet/],
+    /* Naherstel 2 van de maat, tegenkeuring, code: WAT VOOR DE STORM STAAT. De
+       laag zei "de job bouwt niets", maar keek er niet naar: met een bouw, een
+       naam of map naar GITHUB_ENV of GITHUB_PATH, of een klaargezette
+       BEPROEVING.json voor de storm hield de Slotsuite het merk van de rij,
+       terwijl de keten dan een ander experiment draait. Net zo een stap ervoor
+       onder een voorwaarde of die mag zakken, en een job die mag zakken. */
+    ['een bouw voor de storm', vervang(storm, '      - run: npm run build\n' + storm), scripts, /voor de storm/],
+    ['een naam naar GITHUB_ENV voor de storm', vervang(storm, '      - run: echo "RTG_BEPROEVING_SCHAAL=klein" >> "$GITHUB_ENV"\n' + storm), scripts, /voor de storm/],
+    ['NODE_OPTIONS naar GITHUB_ENV voor de storm', vervang(storm, '      - run: echo "NODE_OPTIONS=--max-old-space-size=512" >> "$GITHUB_ENV"\n' + storm), scripts, /voor de storm/],
+    ['een map naar GITHUB_PATH voor de storm', vervang(storm, '      - run: echo "$PWD/nep" >> "$GITHUB_PATH"\n' + storm), scripts, /voor de storm/],
+    ['een klaargezette BEPROEVING.json', vervang(storm, '      - run: cp .release/oud.json BEPROEVING.json\n' + storm), scripts, /voor de storm/],
+    ['npm ci met meer', vervang(npmci, npmci.replace('npm ci\n', 'npm ci && npm run build\n')), scripts, /voor de storm/],
+    ['npm ci mag zakken', vervang(npmci, npmci.replace('npm ci\n', 'npm ci\n        continue-on-error: true\n')), scripts, /voor de storm/],
+    ['npm ci in een eigen werkmap', vervang(npmci, npmci.replace('npm ci\n', 'npm ci\n        working-directory: server\n')), scripts, /voor de storm/],
+    ['npm ci met een omgeving', vervang(npmci, npmci + '        env:\n          npm_config_omit: dev\n'), scripts, /voor de storm/],
+    ['de binding met meer omgeving', vervang(binding, binding.replace('        run:', '          NODE_OPTIONS: --require=./nep.js\n        run:')), scripts, /voor de storm/],
+    ['setup-node onder een voorwaarde', vervang(node, node.replace('- uses:', '- if: false\n        uses:')), scripts, /voor de storm/],
+    ['een andere actie voor de storm', vervang(storm, '      - uses: actions/cache@v4\n        with:\n          path: public/dist\n          key: bouwsel\n' + storm), scripts, /voor de storm/],
+    ['de job mag zakken', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: 60\n    continue-on-error: true\n    env:\n      # Alleen wat ELKE stap'), scripts, /job mag zakken/],
+    ['een grens die een expressie is', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: ${{ inputs.grens }}\n    env:\n      # Alleen wat ELKE stap'), scripts, /grens/],
+    ['een grens van nul op de storm', vervang(storm, storm + '        timeout-minutes: 0\n'), scripts, /grens/]
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
+  /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
+     dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de
+     kleinste, met 360 minuten als de standaard van GitHub. De echte job heeft
+     er een, en zonder die stond hier de 90 minuten van elke andere stap. */
+  const grens = (tekst) => slot.beproevingVanKeten(tekst, scripts).stappen.map(s => s[1][4]);
+  const job = Number(/^  beproeving:\n(?: {4}.*\n)*? {4}timeout-minutes: (\d+)\n/m.exec(bron)[1]);
+  assert.deepEqual(grens(bron), [job * 60000], 'de grens van de job, gelezen en niet overgetypt');
+  assert.deepEqual(grens(vervang(storm, storm + '        timeout-minutes: 5\n')), [5 * 60000], 'de grens van de stap, als die kleiner is');
+  assert.deepEqual(grens(vervang(storm, storm + '        timeout-minutes: 500\n')), [job * 60000], 'de job houdt de stap in');
+  assert.deepEqual(grens(vervang('    timeout-minutes: ' + job + '\n    env:\n      # Alleen wat ELKE stap', '    env:\n      # Alleen wat ELKE stap')), [360 * 60000],
+    'zonder grens de standaard van GitHub');
+  const apt = slot.beproevingVanKeten(vervang(storm, '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n' + storm), scripts);
+  assert.deepEqual(apt.eist, [NODE_EIS, 'programma:xmllint'].sort(), 'een inrichting voor de storm wordt een eis');
 });
 
 /* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken

@@ -57,7 +57,10 @@ module.exports = ({ findSupplier, horeca }) => {
          bar-item telt daar al streng als alcohol. Twee plekken die dezelfde vraag
          beantwoorden lopen uiteen (LAT-regel 4). */
       alcohol: !!m.alcohol,
-      uitverkocht: !!uit[m.id] || capaciteitPauze.has(String(m.id)),
+      /* De 86-knop van de keuken (/api/supplier/menu/86) zet m.uitverkocht op
+         het gerecht zelf. Die las deze kaart niet: de keuken meldde 'op' en de
+         gast en de PDA zagen het gerecht nog als leverbaar. */
+      uitverkocht: !!uit[m.id] || !!m.uitverkocht || capaciteitPauze.has(String(m.id)),
       tijdelijkGepauzeerd: capaciteitPauze.has(String(m.id)),
       sindsWanneerUit: uit[m.id] ? uit[m.id].at : null,
       twin: twins[m.id] && twins[m.id].publicatie ? { versie: twins[m.id].publicatie.versie,

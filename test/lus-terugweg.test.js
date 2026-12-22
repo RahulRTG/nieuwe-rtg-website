@@ -13,6 +13,7 @@ const PAREN = [
   ['een website verwijderen', 'public/apps/sitemaker.html', "api('/api/site/verwijder'", 'server/routes/webmaker.js', "'/api/site/verwijder'"],
   ['een sjabloon verwijderen', 'public/apps/websitestudio.html', "api('verwijder'", 'server/routes/atelierweb.js', "'/api/office/atelierweb/verwijder'"],
   ['een map hernoemen of weghalen', 'public/apps/bestanden/app/01-overzicht.js', "api('map', wat)", 'server/routes/bestanden.js', "'/api/bestanden/map'"],
+  ['antwoorden op een bericht', 'public/apps/rtmail.html', "api('antwoord',{id:m.id,tekst})", 'server/routes/rtmail-vak.js', "'/antwoord'"],
   ['de weggehaalde gesprekken openen', 'public/apps/comm.html', 'archief: !!staat.archief', 'server/routes/member/comm.js', 'archief: !!req.body.archief'],
 ];
 for (const [wat, scherm, aanroep, route, pad] of PAREN) {
@@ -29,4 +30,11 @@ test('een bericht in de prullenbak kan terug naar het postvak', () => {
 
 test('de gebouwde bundel van Bestanden draagt de mapknoppen', () => {
   assert.ok(lees('public/apps/bestanden/app.js').includes('data-mapdoe'));
+});
+
+test('een bewerkt bericht laat zien wat er eerst stond, en Wijzig verdwijnt na een kwartier', () => {
+  const scherm = lees('public/apps/comm.html');
+  assert.ok(scherm.includes('m.gewijzigd && m.was'), 'het scherm leest de bewaarde tekst niet');
+  assert.ok(scherm.includes('< 15 * 60000'), 'de kwartiergrens staat niet op het scherm');
+  assert.ok(lees('server/kern/comm/deelnemer.js').includes('WIJZIG_MS = 15 * 60000'), 'de grens in de kern is veranderd');
 });

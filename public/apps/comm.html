@@ -504,13 +504,22 @@
         api('/api/comm/reactie', { id: staat.open, berichtId: m.id, teken: 'emo-duim' }).then(laadGesprek);
       }));
       act.appendChild(knopje('Antwoord', function () { zetAntwoord(m); }));
-      if (m.vanMij) {
+      /* De server bewaart bij een bewerkt bericht wat er eerst stond, juist
+         zodat 'bewerkt' te controleren is; het scherm liet dat nergens zien. */
+      if (m.gewijzigd && m.was) {
+        act.appendChild(knopje('Wat stond er eerst', function () { alert('Dit stond er eerst:\n\n' + m.was); }));
+      }
+      /* Wijzigen mag een kwartier (kern/comm/deelnemer.js); daarna stond de
+         knop er nog en kwam de weigering pas na het typen. */
+      if (m.vanMij && Date.now() - new Date(m.at).getTime() < 15 * 60000) {
         act.appendChild(knopje('Wijzig', function () {
           var nieuw = window.prompt('Bericht wijzigen', m.tekst || '');
           if (nieuw == null) return;
           api('/api/comm/wijzig', { id: staat.open, berichtId: m.id, tekst: nieuw })
             .then(laadGesprek).catch(function (e) { alert(e.message); });
         }));
+      }
+      if (m.vanMij) {
         act.appendChild(knopje('Trek in', function () {
           if (!window.confirm('Dit bericht intrekken? De ander ziet dat er iets stond.')) return;
           api('/api/comm/wis', { id: staat.open, berichtId: m.id }).then(laadGesprek);

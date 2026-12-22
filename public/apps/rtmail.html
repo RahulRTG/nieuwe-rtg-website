@@ -478,6 +478,7 @@ async function openBericht(m){
        omdat je op een knop drukte. Echt vernietigen loopt via het bewaarbeleid
        en laat een spoor na -- dat hoort niet onder een knop in een postvak. */
     '<div class="acties">'+
+      (volledig.van&&volledig.van!=='rtg@rtmail'?'<button class="knp prim" data-act="antwoord" data-stand="antwoord">Antwoorden</button>':'')+
       (volledig.map!=='archief'?'<button class="knp" data-act="archief" data-contextactie>Opbergen</button>':'<button class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
       (volledig.map!=='prullenbak'?'<button class="knp" data-act="prullenbak" data-contextactie>Weggooien</button>':'<button class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
       '<button class="knp" data-act="ster" data-contextactie>'+(volledig.favoriet?'Ster eraf':'Ster erop')+'</button>'+
@@ -497,6 +498,7 @@ async function handel(m, wat){
   const fout=t=>{ const f=$('#aFout'); if(f){ f.textContent=t; f.hidden=false; } };
   try{
     if(wat==='draad') return toonDraad(m);
+    if(wat==='antwoord') return schrijfAntwoord(m);
     if(wat==='ster'){ await api('ster',{id:m.id,aan:!m.favoriet}); m.favoriet=!m.favoriet; return openBericht(m); }
     if(wat==='sluimer'){
       const morgen=new Date(Date.now()+86400000).toISOString();
@@ -506,6 +508,28 @@ async function handel(m, wat){
     await api('verplaats',{id:m.id,map:wat});
     laadInbox();
   }catch(e){ fout(e.message); }
+}
+
+/* Antwoorden. De zaak kon dat al; het lid kon alleen een nieuw bericht
+   beginnen en moest de ontvanger en het onderwerp overtypen. De ontvanger
+   volgt op de server uit het bericht zelf, dus hier valt niets te kiezen. */
+function schrijfAntwoord(m){
+  $('#main').innerHTML='<button class="terug" id="terug">← terug naar het bericht</button>'+
+    '<div class="kaart"><h2>Antwoord op: '+esc(m.onderwerp||'(zonder onderwerp)')+'</h2>'+
+    '<div class="meta">Aan '+esc(m.van)+'</div>'+
+    '<textarea class="vld" id="sTekst" rows="8" placeholder="Je antwoord" aria-label="Je antwoord" maxlength="8000"></textarea>'+
+    '<div class="knprij"><button class="knp prim" id="sStuur">Verstuur antwoord</button></div>'+
+    '<div class="fout" id="aFout" role="alert" hidden></div></div>';
+  $('#terug').addEventListener('click',()=>openBericht(m));
+  $('#sTekst').focus();
+  $('#sStuur').addEventListener('click',async()=>{
+    const tekst=$('#sTekst').value.trim(), f=$('#aFout');
+    if(!tekst){ f.textContent='Schrijf eerst je antwoord.'; f.hidden=false; return; }
+    if(!confirm('Wil je dit antwoord versturen aan '+m.van+'?')) return;
+    $('#sStuur').disabled=true;
+    try{ await api('antwoord',{id:m.id,tekst}); laadInbox(); }
+    catch(e){ $('#sStuur').disabled=false; f.textContent=e.message; f.hidden=false; }
+  });
 }
 
 /* Het gesprek. Wat er buiten beeld blijft wordt GETELD en genoemd: verzwijgen

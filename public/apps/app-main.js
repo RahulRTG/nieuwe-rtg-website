@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '3842171b';
+var RTG_BOUW = 'a34b9c65';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -2460,7 +2460,20 @@ var RTG_BOUW = '3842171b';
     snap: key => snapKies(key)
   };
 
+  /* Een oproep die binnenkwam op een ander RTG-scherm (public/ds/edge-gesprek.js).
+     Hij wordt hier de gewone inkomende oproep: opnemen blijft een eigen tik, en
+     pas dan vraagt de app een microfoon. Ouder dan 45 seconden telt niet meer. */
+  function neemOproepOver(){
+    let o = null;
+    try { o = JSON.parse(sessionStorage.getItem('rtg.edge.oproep')); sessionStorage.removeItem('rtg.edge.oproep'); } catch(e) {}
+    if (!o || typeof o.from !== 'string' || !Number.isFinite(o.om)) return;
+    const oud = Date.now() - o.om;
+    if (oud < 0 || oud > 45000) { toast(T('sal.oproepverlopen','Deze oproep is verlopen.')); return; }
+    opBelsignaal({ kind: 'ring', from: o.from, codename: String(o.codename || ''), video: !!o.video });
+  }
+
   function belVanBerichten(){
+    neemOproepOver();
     const url = new URL(location.href), naam = url.searchParams.get('bel');
     if (!naam || !API.live) return;
     const video = url.searchParams.get('video') === '1';
@@ -7954,7 +7967,11 @@ var RTG_BOUW = '3842171b';
   let paspoortInboxData = null;
   async function laadPaspoortInbox(){
     if (!user || !user.account){ const el = $('#paspoortInbox'); if (el) el.innerHTML = ''; return; }
-    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ paspoortInboxData = null; }
+    /* Mislukt dit, dan blijft staan wat er stond. Niet opnieuw tekenen: zonder
+       gegevens laadt renderPaspoortInbox() meteen opnieuw, en dan draait dit
+       eindeloos rond (test/laadlus.test.js). De volgende verversing van het
+       beginscherm of een livebericht probeert het vanzelf weer. */
+    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ return; }
     renderPaspoortInbox();
   }
   function renderPaspoortInbox(){
@@ -9144,8 +9161,28 @@ var RTG_BOUW = '3842171b';
       } catch (e) { bubble(T('direct.mis','Versturen lukte nog niet. Uw tekst blijft hieronder staan.'), 'ai'); const i = $('#askInput'); if (i) i.value = q; }
       return;
     }
-    try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
-    catch (e) { toast(e.message || 'Versturen mislukt.'); }
+    if (typeof API.stroom !== 'function') {
+      try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
+      catch (e) { toast(e.message || 'Versturen mislukt.'); }
+      return;
+    }
+    /* Het antwoord groeit in beeld terwijl Rahul schrijft. De live bel is een
+       voorproef: "klaar" brengt het bewaarde gesprek, en dat vervangt hem. */
+    bubble(q, 'user');
+    let live = null;
+    try {
+      const d = await API.stroom('/chat/send', { text: q }, (o) => {
+        if (o.type !== 'tekst') return;
+        if (!live) { live = bubble('', 'ai'); live.setAttribute('aria-busy', 'true'); }
+        live.textContent += o.tekst;
+        $('#content').scrollTop = $('#content').scrollHeight;
+      });
+      renderChatMsgs(d.messages, d.mode || eigenChatMode());
+    } catch (e) {
+      if (live) live.remove();
+      toast(e.message || 'Versturen mislukt.');
+      try { const h = await API.call('/chat/history', {}); renderChatMsgs(h.messages, h.mode || eigenChatMode()); } catch (e2) {}
+    }
   }
 
   /* De websitebrief gaat pas naar de server NADAT de gebruiker in deze app is

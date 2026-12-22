@@ -60,9 +60,9 @@ test('Heel RTG: "video" vindt Videobellen, en een tik opent de kiezer met de vri
       await p.waitForFunction(() => window.RTGSocial && window.RTGSocial.ok() && window.RTGSocial.lijst().length > 0, null, { timeout: 30000 });
       const breed = viewport.width + ' px';
       const dialog = await require('./helper').edgeZoek(p,'tweede scherm');
-      assert.equal(await dialog.locator('[data-edge-result="link:tweedescherm"]').count(),0,breed+': een lid zonder werkrol vindt het zaakscherm niet');
+      assert.equal(await dialog.locator('[data-ds-functie="link:tweedescherm"]').count(),0,breed+': een lid zonder werkrol vindt het zaakscherm niet');
       await require('./helper').edgeZoek(p,'video');
-      const treffer=dialog.locator('[data-edge-result="os:videobellen"]');
+      const treffer=dialog.locator('[data-ds-functie="os:videobellen"]');
       await treffer.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
       assert.equal(await treffer.count(), 1, breed + ': Heel RTG vindt Videobellen niet bij "video"');
       await treffer.click();

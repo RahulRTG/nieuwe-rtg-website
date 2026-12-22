@@ -106,7 +106,8 @@ test('2. alleen een volledig exact gebonden, geboekte en gereconcilieerde betali
     productId: C.PRODUCT_ID, productVersion: 1,
     offerId: C.OFFER_ID, offerVersion: 1,
     paymentTruthRef: 'BW-EXACT-001', ledgerRef: 'PB-EXACT-001',
-    reconciliationRef: 'REC-EXACT-001', amountCenten: 200, currency: 'EUR'
+    // AI Extra S (1.000 credits sinds 21-12-2026) bij 20 cent per 1000: 35 cent, afgerond 1 euro
+    reconciliationRef: 'REC-EXACT-001', amountCenten: 100, currency: 'EUR'
   });
   assert.equal(uit.decision.source.provenance.paymentTruth[0].sourceRef, 'BW-EXACT-001');
   assert.equal(Object.isFrozen(uit), true);

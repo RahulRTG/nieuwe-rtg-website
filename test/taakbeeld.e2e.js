@@ -96,8 +96,8 @@ test('onder het antwoord van Rahul staat het taakbeeld van de server, niet de be
        reisconcept, en de open aanvraag wordt niet het onderwerp. De centrale
        DS Edge draagt de vraag over aan dezelfde Rahul Command-eigenaar; zo
        bewijst de proef ook de actuele universele ingang. */
-    await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').click();
-    await page.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
+    await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').waitFor();
+    await require('./helper').edgeRahul(page);
     const edgeVeld = page.locator('.ds-edge__veld[aria-label="Vraag Rahul"]');
     await edgeVeld.fill('Ik wil met zes vrienden vier dagen naar Rome, maximaal 800 euro per persoon.');
     await edgeVeld.press('Enter');

@@ -98,6 +98,10 @@
     "menselijkeuitvoering:controle": "node scripts/menselijkeuitvoering.js --controle",
     "railvergelijk": "node scripts/railvergelijk.js",
     "railvergelijk:controle": "node scripts/railvergelijk.js --controle",
+    "finetune:genereer": "node scripts/finetune/genereer.js",
+    "finetune:keur": "node scripts/finetune/keur.js",
+    "finetune:exporteer": "node scripts/finetune/exporteer.js",
+    "finetune:vergelijk": "node scripts/finetune/vergelijk.js",
     "vindbaar:controle": "node scripts/vindbaar.js --controle",
     "beproeving:mega": "node --max-old-space-size=8192 scripts/beproeving.js",
     "slotsuite": "node scripts/slotsuite.js",
@@ -561,7 +565,7 @@
     "bezorgproef": "node scripts/bezorgproef.js"
   },
   "devDependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.1"
   },
   "bin": {
     "rtg": "scripts/rtg.js"

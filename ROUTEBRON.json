@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-21T07:28:09.227Z",
-  "commit": "bb45999a2",
+  "op": "2026-12-22T14:31:43.657Z",
+  "commit": "6f75502912",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -64,6 +64,7 @@
     "server/ai-providerketting.js",
     "server/ai-rem.js",
     "server/ai-stand.js",
+    "server/ai-stroomwacht.js",
     "server/ai.js",
     "server/anthropic.js",
     "server/archief.js",
@@ -266,6 +267,7 @@
     "server/config/turn-adres.js",
     "server/config/turn-credential.js",
     "server/config/turn.js",
+    "server/config/werkos-vrijgave.js",
     "server/db/afsluiten.js",
     "server/db/audit-compat.js",
     "server/db/audit-ingang.js",
@@ -986,6 +988,7 @@
     "server/kern/comm/gast.js",
     "server/kern/comm/gesprek.js",
     "server/kern/comm/index.js",
+    "server/kern/comm/ledenpoort.js",
     "server/kern/comm/tonen.js",
     "server/kern/comm/werk-lijsten.js",
     "server/kern/comm/werk.js",
@@ -1132,6 +1135,7 @@
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
     "server/kern/commercie/tegoed/betaalbewijs.js",
+    "server/kern/commercie/tegoed/gedaan.js",
     "server/kern/commercie/tegoed/inhoud.js",
     "server/kern/commercie/tegoed/plafond.js",
     "server/kern/commercie/tegoed/rij.js",
@@ -2090,6 +2094,7 @@
     "server/kern/luchthaven/index.js",
     "server/kern/luchthaven/royaal.js",
     "server/kern/luchthaven/vluchten.js",
+    "server/kern/maandgift-haak.js",
     "server/kern/machtiging.js",
     "server/kern/magnaat-capabilities-bronnen.js",
     "server/kern/magnaat-capabilities-routes.js",
@@ -2753,6 +2758,7 @@
     "server/kern/rahul-profiel.js",
     "server/kern/rahul.js",
     "server/kern/rahul/stemming.js",
+    "server/kern/rahul/stroomschrob.js",
     "server/kern/rahul/taal.js",
     "server/kern/rahul/twijfel.js",
     "server/kern/rampbeeld/advies.js",
@@ -2946,6 +2952,11 @@
     "server/kern/rtfos/geld.js",
     "server/kern/rtfos/gemeente.js",
     "server/kern/rtfos/gift-betalen.js",
+    "server/kern/rtfos/gift-incasso.js",
+    "server/kern/rtfos/gift-maand-herhaling.js",
+    "server/kern/rtfos/gift-maand-termijn.js",
+    "server/kern/rtfos/gift-maand-zinnen.js",
+    "server/kern/rtfos/gift-maand.js",
     "server/kern/rtfos/gift-machtiging.js",
     "server/kern/rtfos/gift-periodiek.js",
     "server/kern/rtfos/gift-projecten.js",
@@ -3010,6 +3021,7 @@
     "server/kern/rtgonderzoeker-bronnen.js",
     "server/kern/rtgonderzoeker-handmatig.js",
     "server/kern/rtgonderzoeker.js",
+    "server/kern/rtgone-afsluiten.js",
     "server/kern/rtgone-automatisering.js",
     "server/kern/rtgone-bestuur.js",
     "server/kern/rtgone-idem.js",
@@ -3787,6 +3799,7 @@
     "server/lib/handelingselectie.js",
     "server/lib/handelingsspoor.js",
     "server/lib/handelingwie.js",
+    "server/lib/http-stroom.js",
     "server/lib/http.js",
     "server/lib/http1-res.js",
     "server/lib/http1.js",
@@ -4000,6 +4013,7 @@
     "server/lib/mutatiecontracten-lidabonnement.js",
     "server/lib/mutatiecontracten-living-world.js",
     "server/lib/mutatiecontracten-loop-fabric.js",
+    "server/lib/mutatiecontracten-maandgift.js",
     "server/lib/mutatiecontracten-machinesleutels.js",
     "server/lib/mutatiecontracten-magnaatleven.js",
     "server/lib/mutatiecontracten-makerslus.js",
@@ -4048,6 +4062,7 @@
     "server/lib/mutatiecontracten-rtfsamen.js",
     "server/lib/mutatiecontracten-rtgboek.js",
     "server/lib/mutatiecontracten-rtgid.js",
+    "server/lib/mutatiecontracten-rtgone-afsluiten.js",
     "server/lib/mutatiecontracten-rugdekking.js",
     "server/lib/mutatiecontracten-salon.js",
     "server/lib/mutatiecontracten-samenvoeging.js",
@@ -4066,6 +4081,7 @@
     "server/lib/mutatiecontracten-tegoedbon.js",
     "server/lib/mutatiecontracten-teruggave.js",
     "server/lib/mutatiecontracten-terugvast.js",
+    "server/lib/mutatiecontracten-terugweg.js",
     "server/lib/mutatiecontracten-ticketcodes.js",
     "server/lib/mutatiecontracten-toestemming.js",
     "server/lib/mutatiecontracten-tweedehand.js",
@@ -4122,6 +4138,7 @@
     "server/lib/zegelketen.js",
     "server/local-ai-poort.js",
     "server/local-ai.js",
+    "server/loes.js",
     "server/log-aggregatie.js",
     "server/log-meting.js",
     "server/log-redactie.js",
@@ -4195,11 +4212,13 @@
     "server/middleware/travel-bearer-productiepoort.js",
     "server/middleware/versieadres.js",
     "server/middleware/voordeur.js",
+    "server/middleware/werkos-productiepoort.js",
     "server/migraties/index.js",
     "server/migraties/lijst.js",
     "server/mollie.js",
     "server/muntbetaal.js",
     "server/nood.js",
+    "server/openai-stroom.js",
     "server/openai.js",
     "server/opzet/aanbouw.js",
     "server/opzet/aanbouw2.js",
@@ -4645,7 +4664,9 @@
     "server/routes/member/bureau-lus.js",
     "server/routes/member/bureau.js",
     "server/routes/member/cadeaukaart.js",
+    "server/routes/member/chatstroom.js",
     "server/routes/member/comm-stand.js",
+    "server/routes/member/comm-taal.js",
     "server/routes/member/comm.js",
     "server/routes/member/gegevens.js",
     "server/routes/member/gegevenskaart.js",
@@ -4794,7 +4815,9 @@
     "server/routes/rtfos/bescherming.js",
     "server/routes/rtfos/doelgroepen.js",
     "server/routes/rtfos/governance.js",
+    "server/routes/rtfos/incasso.js",
     "server/routes/rtfos/index.js",
+    "server/routes/rtfos/maandgift.js",
     "server/routes/rtfos/netwerk.js",
     "server/routes/rtfos/opvang.js",
     "server/routes/rtfos/portalen.js",
@@ -6615,9 +6638,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5704,
+  "routerRoutes": 5713,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5700,
+  "routerRoutesMetBestand": 5709,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6625,9 +6648,9 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 785,
+  "alleenRouter": 794,
   "alleenBron": 335,
-  "toetsbaarPct": 86.2
+  "toetsbaarPct": 86.1
  },
  "verschillen": [
   {
@@ -10774,6 +10797,11 @@
   "POST /api/rtfos/gemeente/opdracht",
   "POST /api/rtfos/gemeenten",
   "POST /api/rtfos/gift/bevestig",
+  "POST /api/rtfos/gift/incasso/contract/zet",
+  "POST /api/rtfos/gift/incasso/stand",
+  "POST /api/rtfos/gift/maand/mijn",
+  "POST /api/rtfos/gift/maand/stop",
+  "POST /api/rtfos/gift/maand/zet",
   "POST /api/rtfos/gift/machtiging/intrek",
   "POST /api/rtfos/gift/machtiging/mijn",
   "POST /api/rtfos/gift/machtiging/teken",
@@ -10940,13 +10968,17 @@
   "POST /api/rtgid/weiger",
   "POST /api/rtgid/wie",
   "POST /api/rtgone/automatisering/herstel",
+  "POST /api/rtgone/automatisering/vervalt",
   "POST /api/rtgone/automatisering/voer",
   "POST /api/rtgone/automatisering/voorbereid",
   "POST /api/rtgone/belofte",
   "POST /api/rtgone/frictie",
+  "POST /api/rtgone/frictie/sluit",
   "POST /api/rtgone/goedkeuring",
   "POST /api/rtgone/goedkeuring/beslis",
+  "POST /api/rtgone/goedkeuring/intrek",
   "POST /api/rtgone/intentie",
+  "POST /api/rtgone/intentie/herzie",
   "POST /api/rtgone/overdracht",
   "POST /api/rtgone/project/bewijs",
   "POST /api/rtgone/project/oplever",
@@ -15530,7 +15562,7 @@
   {
    "route": "POST /api/comm/begin",
    "bestand": "server/routes/member/comm.js",
-   "regel": 94,
+   "regel": 106,
    "samengesteld": false
   },
   {
@@ -15542,13 +15574,13 @@
   {
    "route": "POST /api/comm/gesprek",
    "bestand": "server/routes/member/comm.js",
-   "regel": 62,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/comm/inbox",
    "bestand": "server/routes/member/comm.js",
-   "regel": 34,
+   "regel": 45,
    "samengesteld": false
   },
   {
@@ -15572,7 +15604,7 @@
   {
    "route": "POST /api/comm/stuur",
    "bestand": "server/routes/member/comm.js",
-   "regel": 128,
+   "regel": 140,
    "samengesteld": false
   },
   {
@@ -25916,13 +25948,13 @@
   {
    "route": "POST /api/member/taal",
    "bestand": "server/routes/member/taal.js",
-   "regel": 11,
+   "regel": 13,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/taal/zet",
    "bestand": "server/routes/member/taal.js",
-   "regel": 14,
+   "regel": 16,
    "samengesteld": false
   },
   {
@@ -30236,7 +30268,7 @@
   {
    "route": "POST /api/office/state",
    "bestand": "server/routes/office/toegang.js",
-   "regel": 155,
+   "regel": 156,
    "samengesteld": false
   },
   {
@@ -35430,6 +35462,36 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/rtfos/gift/incasso/contract/zet",
+   "bestand": "server/routes/rtfos/incasso.js",
+   "regel": 8,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/incasso/stand",
+   "bestand": "server/routes/rtfos/incasso.js",
+   "regel": 6,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/mijn",
+   "bestand": "server/routes/rtfos/maandgift.js",
+   "regel": 30,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/stop",
+   "bestand": "server/routes/rtfos/maandgift.js",
+   "regel": 38,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/zet",
+   "bestand": "server/routes/rtfos/maandgift.js",
+   "regel": 34,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/rtfos/gift/machtiging/intrek",
    "bestand": "server/routes/rtfos/ruil.js",
    "regel": 134,
@@ -36290,19 +36352,19 @@
   {
    "route": "POST /api/rtfos/winkel/artikel/zet",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 133,
+   "regel": 135,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/artikelen",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 131,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/bestellingen",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 135,
+   "regel": 137,
    "samengesteld": false
   },
   {
@@ -36320,7 +36382,7 @@
   {
    "route": "POST /api/rtfos/winkel/stand",
    "bestand": "server/routes/rtfos/index.js",
-   "regel": 137,
+   "regel": 139,
    "samengesteld": false
   },
   {
@@ -36422,19 +36484,25 @@
   {
    "route": "POST /api/rtgone/automatisering/herstel",
    "bestand": "server/routes/rtgone.js",
-   "regel": 26,
+   "regel": 31,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtgone/automatisering/vervalt",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/automatisering/voer",
    "bestand": "server/routes/rtgone.js",
-   "regel": 25,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/automatisering/voorbereid",
    "bestand": "server/routes/rtgone.js",
-   "regel": 24,
+   "regel": 29,
    "samengesteld": false
   },
   {
@@ -36450,6 +36518,12 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/rtgone/frictie/sluit",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 20,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/rtgone/goedkeuring",
    "bestand": "server/routes/rtgone.js",
    "regel": 16,
@@ -36462,9 +36536,21 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/rtgone/goedkeuring/intrek",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 22,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/rtgone/intentie",
    "bestand": "server/routes/rtgone.js",
    "regel": 12,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtgone/intentie/herzie",
+   "bestand": "server/routes/rtgone.js",
+   "regel": 19,
    "samengesteld": false
   },
   {
@@ -36476,37 +36562,37 @@
   {
    "route": "POST /api/rtgone/project/bewijs",
    "bestand": "server/routes/rtgone.js",
-   "regel": 22,
+   "regel": 27,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/project/oplever",
    "bestand": "server/routes/rtgone.js",
-   "regel": 23,
+   "regel": 28,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/project/taak",
    "bestand": "server/routes/rtgone.js",
-   "regel": 21,
+   "regel": 26,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/project/van-mail",
    "bestand": "server/routes/rtgone.js",
-   "regel": 20,
+   "regel": 25,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/rol/geef",
    "bestand": "server/routes/rtgone.js",
-   "regel": 18,
+   "regel": 23,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtgone/rol/trek",
    "bestand": "server/routes/rtgone.js",
-   "regel": 19,
+   "regel": 24,
    "samengesteld": false
   },
   {
@@ -44252,7 +44338,7 @@
   {
    "route": "GET /api/techniek/ai/kosten",
    "bestand": "server/routes/techniek/aikosten.js",
-   "regel": 57,
+   "regel": 62,
    "samengesteld": false
   },
   {

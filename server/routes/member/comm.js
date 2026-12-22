@@ -22,10 +22,21 @@ const { veiligeFout } = require('../../kern/util');
 module.exports = (kern) => {
   const { app, auth, geenGast, commBronnen, commAi } = kern;
   const { comm } = kern.communicatieLid;
-  const { zijnVrienden } = kern.sociaalLid;
+  const { zijnVrienden, isGeblokkeerd } = kern.sociaalLid;
   if (!comm) return;
   const fout = (res, e) => res.status(400).json({ error: veiligeFout(e) });
   const mij = (req) => req.session.key;
+  /* Een poort voor elke schrijfroute hieronder: wie geblokkeerd is schrijft
+     niet door, en de 9+-tekstpoort geldt hier net als in de vriendenchat
+     (kern/comm/ledenpoort.js). */
+  const poort = require('../../kern/comm/ledenpoort').maakLedenpoort({
+    tegenover: comm.tegenover, keur: require('../../kern/veilig').keur,
+    /* Zonder sociale laag is er ook geen gesprek tussen leden te beginnen;
+       de poort weigert dan liever dan dat hij open valt. */
+    isGeblokkeerd: isGeblokkeerd || (() => true),
+    zijnVrienden: zijnVrienden || (() => false) });
+
+  const inTaal = require('./comm-taal')(kern);
 
   /* De inbox: alles wat van jou is, uit de kern EN uit de bronnen die nog in
      hun eigen module wonen (kern/comm/bronnen.js). Voor wie kijkt is dat een
@@ -35,7 +46,7 @@ module.exports = (kern) => {
     if (geenGast(req, res)) return;
     try {
       comm.levensteken(mij(req));
-      const eigen = comm.inbox(mij(req), { lade: req.body.lade, archief: !!req.body.archief });
+      const eigen = comm.inbox(mij(req), { lade: req.body.lade, archief: !!req.body.archief, zicht: poort.zicht(mij(req)) });
       let extern = [];
       if (!req.body.archief && commBronnen) {
         extern = commBronnen.alles(mij(req), req.session.account);
@@ -59,7 +70,7 @@ module.exports = (kern) => {
      een eigen scherm waar ze thuishoren. Vandaar dat open() daar null geeft en
      deze tak de lezer netjes doorstuurt in plaats van een leeg venster te
      tonen. */
-  app.post('/api/comm/gesprek', auth, (req, res) => {
+  app.post('/api/comm/gesprek', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     try {
       comm.levensteken(mij(req));
@@ -70,7 +81,8 @@ module.exports = (kern) => {
         const rij = (commBronnen.alles(mij(req), req.session.account) || []).find((g) => g.id === id) || {};
         return res.json({ ok: true, gesprek: Object.assign({}, rij, uit, { id, extern: true, typt: [] }) });
       }
-      res.json({ ok: true, gesprek: comm.gesprek(mij(req), id, { aantal: req.body.aantal }) });
+      const g = comm.gesprek(mij(req), id, { aantal: req.body.aantal, zicht: poort.zicht(mij(req)) });
+      res.json({ ok: true, gesprek: await inTaal(mij(req), g) });
     } catch (e) { fout(res, e); }
   });
 
@@ -107,7 +119,7 @@ module.exports = (kern) => {
         ? comm.tussen(mij(req), anderen[0])
         : comm.gesprekMaak({ soort: 'group', deelnemers: [mij(req)].concat(anderen),
           titel: req.body.titel, door: mij(req) });
-      res.json({ ok: true, gesprek: comm.gesprek(mij(req), g.id) });
+      res.json({ ok: true, gesprek: comm.gesprek(mij(req), g.id, { zicht: poort.zicht(mij(req)) }) });
     } catch (e) { fout(res, e); }
   });
 
@@ -132,15 +144,16 @@ module.exports = (kern) => {
       if (id.startsWith('bron:')) {
         throw new Error('Dit kanaal heeft zijn eigen verstuurweg; open het gesprek opnieuw.');
       }
+      poort.schrijf(mij(req), id, req.body.tekst);
       comm.levensteken(mij(req));
       comm.bericht({ gesprekId: id, van: mij(req), tekst: req.body.tekst,
         antwoordOp: req.body.antwoordOp, idem: req.body.idem });
-      res.json({ ok: true, gesprek: comm.gesprek(mij(req), id) });
+      res.json({ ok: true, gesprek: comm.gesprek(mij(req), id, { zicht: poort.zicht(mij(req)) }) });
     } catch (e) { fout(res, e); }
   });
 
   /* De standkant (wijzigen, wissen, reacties, lezen, vlaggen, concept, typen,
      de por, zoeken en @Rahul) staat in ./comm-stand.js -- hier aangeroepen op
      de plek waar die routes stonden. */
-  require('./comm-stand')({ app, auth, geenGast, comm, commAi, fout, mij });
+  require('./comm-stand')({ app, auth, geenGast, comm, commAi, fout, mij, poort });
 };

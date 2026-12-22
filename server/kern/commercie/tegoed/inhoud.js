@@ -25,20 +25,22 @@
    `null` betekent contractueel: de hoogte staat op het contract. */
 const INBEGREPEN = {
   gratis: 0,
-  rtg: 2000,
-  'business-lite': 20000,
-  business: null,        // contractueel
-  lifestyle: null        // contractueel
+  rtg: 500,
+  'business-lite': 1500,
+  business: 25000,       // daarboven contractueel (contractCredits)
+  lifestyle: 50000
 };
+/* Vastgesteld op 21 december 2026 (PRIJZEN.md par. 10): 1 credit is 1 eurocent
+   inkoopwaarde aan EXTERNE modellen. De eigen modelserver kost geen credits. */
 
 /* De bundels. Alleen capaciteit en een naam -- geen model, geen tokens. De
    prijs ontbreekt met opzet: die wordt gerekend uit de inkoopkant, en die laag
    bestaat nog niet. Een verzonnen bedrag hier zou precies de fout zijn die
    PRIJZEN.md par. 4.12 beschrijft. */
 const BUNDELS = {
-  'ai-s': { id: 'ai-s', naam: 'AI Extra S', credits: 5000, wat: 'een kleine aanvulling' },
-  'ai-m': { id: 'ai-m', naam: 'AI Extra M', credits: 20000, wat: 'een normale zakelijke aanvulling' },
-  'ai-l': { id: 'ai-l', naam: 'AI Extra L', credits: 100000, wat: 'zwaar gebruik' },
+  'ai-s': { id: 'ai-s', naam: 'AI Extra S', credits: 1000, wat: 'een kleine aanvulling' },
+  'ai-m': { id: 'ai-m', naam: 'AI Extra M', credits: 5000, wat: 'een normale zakelijke aanvulling' },
+  'ai-l': { id: 'ai-l', naam: 'AI Extra L', credits: 25000, wat: 'zwaar gebruik' },
   'ai-xl': { id: 'ai-xl', naam: 'AI Enterprise', credits: null, wat: 'overeengekomen capaciteit' }
 };
 
@@ -47,9 +49,29 @@ const BELEID = { STOP: 'STOP', VRAAG_MIJ: 'VRAAG_MIJ', AUTO_AANVULLEN: 'AUTO_AAN
 // bij welk deel van het tegoed er gewaarschuwd wordt
 const WAARSCHUWING = 0.8;
 
+/* De tabel zoals hij NU geldt. Een eigenaar kan een getal zetten zonder
+   codewijziging met RTG_AI_TEGOED (JSON, credits per trede); wat je niet zet,
+   blijft staan, en onzin valt terug op de ingebouwde tabel. Sinds 22 december
+   2026 is dit de ENIGE tabel voor extern AI-gebruik: het oude AI-budget per
+   persoon (../../../ai-budget.js) leest hieruit en heeft geen eigen bedragen
+   meer (PRIJZEN.md par. 10.5). */
+function tabel() {
+  if (!process.env.RTG_AI_TEGOED) return INBEGREPEN;
+  try {
+    const eigen = JSON.parse(process.env.RTG_AI_TEGOED);
+    const uit = {};
+    for (const pas of Object.keys(INBEGREPEN)) {
+      const v = eigen && eigen[pas];
+      uit[pas] = (v === null || (Number.isFinite(Number(v)) && Number(v) >= 0 && v !== '' && v !== true))
+        ? (v === null ? null : Number(v)) : INBEGREPEN[pas];
+    }
+    return uit;
+  } catch (e) { return INBEGREPEN; }
+}
+
 function inbegrepenVoor(pas) {
-  const v = INBEGREPEN[String(pas || '')];
+  const v = tabel()[String(pas || '')];
   return v === undefined ? 0 : v;
 }
 
-module.exports = { INBEGREPEN, BUNDELS, BELEID, WAARSCHUWING, inbegrepenVoor };
+module.exports = { INBEGREPEN, BUNDELS, BELEID, WAARSCHUWING, inbegrepenVoor, tabel };

@@ -113,19 +113,25 @@ test('7. het luik toont het budget per pas, maar nooit WIE eraan zit', () => {
      dat een grens te krap staat. */
   meter.nulstel();
   const budget = require('../server/ai-budget');
-  budget.zetOpslag(() => ({ data: {
-    'lid:user-1': { venster: '2026-08', cent: 1500, aanroepen: 40, pas: 'rtg' },
-    'lid:user-2': { venster: '2026-08', cent: 10, aanroepen: 2, pas: 'rtg' },
-    'lid:user-3': { venster: '2026-08-19', cent: 8, aanroepen: 3, pas: 'gratis', vrijCent: 8 }
-  }, bewaar() {} }));
+  /* Sinds 22 december 2026 leest het luik de rijen van het AI-tegoed: een laag
+     (PRIJZEN.md par. 10.5). Rijen van een andere maand tellen niet mee. */
+  const maand = new Date(require('../server/lib/klok').nu()).toISOString().slice(0, 7);
+  const rijen = [
+    { houder: 'user-1', maand, pas: 'rtg', verbruikt: 500, bijgekocht: 0 },
+    { houder: 'user-2', maand, pas: 'rtg', verbruikt: 10, bijgekocht: 0 },
+    { houder: 'user-3', maand, pas: 'gratis', verbruikt: 0, bijgekocht: 0, vrijCredits: 8 },
+    { houder: 'user-4', maand: '2001-01', pas: 'rtg', verbruikt: 900, bijgekocht: 0 }
+  ];
+  budget.zetTegoed(() => ({ alleRijen: () => rijen }));
 
   const app = neppApp();
   route({ app, techAuth: () => {}, eigenaarAlleen: () => {} });
   const uit = roep(app.gemount[0].fn);
 
   assert.ok(uit.budget, 'het budget staat op het luik');
-  assert.equal(uit.budget.perPas.gratis.euro, 0.5, 'de bedragen staan erbij');
-  assert.equal(uit.budget.perPas.gratis.venster, 'dag');
+  assert.equal(uit.budget.perPas.gratis.euro, 0, 'de bedragen staan erbij: gratis heeft geen externe AI');
+  assert.equal(uit.budget.perPas.rtg.euro, 5);
+  assert.equal(uit.budget.perPas.rtg.credits, 500, 'in credits, de eenheid van het tegoed');
   assert.equal(uit.budget.perPas.rtg.venster, 'maand');
   assert.equal(uit.budget.mensenMetVerbruik, 3);
   assert.equal(uit.budget.mensenOpDeGrens, 1, 'een van de drie zit aan zijn grens');
@@ -133,7 +139,8 @@ test('7. het luik toont het budget per pas, maar nooit WIE eraan zit', () => {
 
   /* En nu de grens die ertoe doet: geen enkele sleutel komt mee naar buiten. */
   const alles = JSON.stringify(uit);
-  for (const sleutel of ['user-1', 'user-2', 'user-3', 'lid:']) {
+  budget.zetTegoed(null);
+  for (const sleutel of ['user-1', 'user-2', 'user-3', 'user-4']) {
     assert.equal(alles.includes(sleutel), false, 'het luik hoort ' + sleutel + ' niet te noemen');
   }
 });

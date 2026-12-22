@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1268,
+  "catalogi": 1266,
   "verschillendeNamen": 762,
-  "namenInMeerDomeinen": 139,
-  "woordenMetMeerBetekenissen": 120,
-  "betekenissenTotaal": 456,
+  "namenInMeerDomeinen": 138,
+  "woordenMetMeerBetekenissen": 119,
+  "betekenissenTotaal": 454,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
   "dubbelingen": 36,
@@ -412,7 +412,6 @@
       "naam": "PASSEN",
       "betekenissenVanDitWoord": 1,
       "waar": [
-        "server/ai-budget-beleid.js",
         "server/kern/aanmeldingen/catalogus.js",
         "server/kern/paseis.js",
         "server/kern/pasgeschiedenis.js",
@@ -420,9 +419,9 @@
       ],
       "leden": 4,
       "voorbeeld": [
-        "gratis",
         "rtg",
         "lifestyle",
+        "business-lite",
         "business"
       ]
     },
@@ -573,7 +572,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 263,
+  "dubbelingenZonderNaam": 232,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -3845,5 +3844,5 @@
       ]
     }
   ],
-  "bestanden": 5234
+  "bestanden": 5257
 }

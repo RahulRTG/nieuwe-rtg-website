@@ -12,9 +12,9 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
-    "mutationContracts": 5571,
-    "screens": 329
+    "routes": 5709,
+    "mutationContracts": 5580,
+    "screens": 330
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -8095,6 +8095,7 @@
       "server/routes/member/aitegoed.js",
       "server/routes/member/bureau-lus.js",
       "server/routes/member/bureau.js",
+      "server/routes/member/comm-stand.js",
       "server/routes/member/comm.js",
       "server/routes/member/genootschap-gezin.js",
       "server/routes/member/genootschap.js",
@@ -14439,9 +14440,9 @@
         "/api/rtgone"
       ],
       "behaviourEvidence": {
-        "routeCount": 16,
-        "mutationRoutes": 16,
-        "declaredMutationSemantics": 4,
+        "routeCount": 20,
+        "mutationRoutes": 20,
+        "declaredMutationSemantics": 8,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 4,
@@ -23318,10 +23319,10 @@
         "/api/rtfos"
       ],
       "behaviourEvidence": {
-        "routeCount": 213,
-        "mutationRoutes": 213,
-        "declaredMutationSemantics": 68,
-        "sourceFileCount": 10,
+        "routeCount": 218,
+        "mutationRoutes": 218,
+        "declaredMutationSemantics": 73,
+        "sourceFileCount": 12,
         "kernelDependencyCount": 1,
         "screenCount": 14,
         "sourceFiles": [
@@ -23329,7 +23330,9 @@
           "server/routes/rtfos/bescherming.js",
           "server/routes/rtfos/doelgroepen.js",
           "server/routes/rtfos/governance.js",
+          "server/routes/rtfos/incasso.js",
           "server/routes/rtfos/index.js",
+          "server/routes/rtfos/maandgift.js",
           "server/routes/rtfos/netwerk.js",
           "server/routes/rtfos/opvang.js",
           "server/routes/rtfos/portalen.js",

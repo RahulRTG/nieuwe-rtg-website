@@ -253,6 +253,16 @@
   let toastTimer;
   function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3000); }
 
+  /* LADEN MISLUKT: ZEG HET, EN STOP. Een laadfunctie die hier haar tekenfunctie
+     weer aanroept, laadt opnieuw zolang de gegevens leeg zijn: een eindeloze lus
+     (test/laadlus.test.js). De knop laat de mens bepalen wanneer het opnieuw gaat. */
+  function laadMislukt(doel, klas, e, opnieuw){
+    const el = $(doel); if (!el) return;
+    el.innerHTML = '<div class="'+klas+'"><p></p><button class="obtn" type="button">'+T('laden.opnieuw','Probeer opnieuw')+'</button></div>';
+    el.querySelector('p').textContent = (e && e.message) || T('laden.mislukt','Laden lukte niet.');
+    el.querySelector('button').addEventListener('click', opnieuw);
+  }
+
   // ---- sollicitatiechat: samen met de kandidaat een afspraak maken ----
   let apChatId = null, apChatTimer = null;
   function escT(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -4377,7 +4387,7 @@
   const URG_KL = { 'hoog':'#E0736A', 'midden':'var(--gold)', 'laag':'var(--soft)' };
   async function laadBoerderij(){
     if (!has('boerderij') || !API.live) return;
-    try { boer = await API.call('/supplier/boerderij/overzicht', {}); } catch(e){ boer = null; }
+    try { boer = await API.call('/supplier/boerderij/overzicht', {}); } catch(e){ boer = null; return laadMislukt('#boerWrap', 'empty', e, laadBoerderij); }
     renderBoerderij();
   }
   function boerToe(r){ if (r && r.overzicht){ boer = r.overzicht; } else if (r && r.percelen){ boer = r; } renderBoerderij(); }
@@ -4497,7 +4507,7 @@
   const PLAT_ICO = { instagram:'', tiktok:'', youtube:'▶', x:'𝕏', twitch:'', podcast:'', blog:'' };
   async function laadCreator(){
     if (!has('creator') || !API.live) return;
-    try { cr = await API.call('/supplier/creator/overzicht', {}); } catch(e){ cr = null; }
+    try { cr = await API.call('/supplier/creator/overzicht', {}); } catch(e){ cr = null; return laadMislukt('#creatorWrap', 'empty', e, laadCreator); }
     renderCreator();
   }
   function crToe(r){ if (r && r.overzicht) cr = r.overzicht; else if (r && r.stats) cr = r; renderCreator(); }
@@ -4646,7 +4656,7 @@
   const kortN = n => n >= 1000 ? (Math.round(n/100)/10)+'K' : String(n);
   async function laadSamenwerking(){
     if (!API.live) return;
-    try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; }
+    try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; return laadMislukt('#swWrap', 'empty', e, laadSamenwerking); }
     try { swLijst = { creators: (await API.call('/supplier/samenwerking/creators', {})).creators };
       if (sw && sw.isCreator) swLijst.leveranciers = (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers;
     } catch(e){ swLijst = {}; }
@@ -9143,7 +9153,7 @@
   async function laadZorgbalieLev(){
     if (!has('care') || !API.live) return;
     try { zbLev = await API.call('/supplier/care/agenda', zbLevDatum ? { datum: zbLevDatum } : {}); }
-    catch(e){ zbLev = null; }
+    catch(e){ zbLev = null; return laadMislukt('#zbWrap', 'empty', e, laadZorgbalieLev); }
     renderZorgbalieLev();
   }
   function renderZorgbalieLev(){

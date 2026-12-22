@@ -24,7 +24,9 @@ for(const width of [390,1440])test(width+'px: context, verloren antwoord, bronco
   const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(12000);h.letOpFouten(page,errors);
   await page.goto(await h.pasAppAdres(srv.base,token));await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
   const dialog=await h.edgeZoek(page,'Food Court');
-  await dialog.locator('[data-edge-result="link:foodcourt"]').click();
+  await dialog.locator('[data-ds-functie="link:foodcourt"]').click();
+  // Een functie opent eerst in de Edge; het lid zet hem zelf op het grote scherm.
+  await dialog.getByRole('link',{name:'Op het grote scherm',exact:true}).click();
   await page.waitForFunction(()=>{const f=document.querySelector('#rtgCommand .ds-command-pane.actief iframe');return f&&f.contentWindow.location.pathname==='/apps/foodcourt.html';});
   const app=page.frames().find(frame=>new URL(frame.url()).pathname==='/apps/foodcourt.html');
   assert.ok(app,'Food Court is werkelijk geopend als werkblad');

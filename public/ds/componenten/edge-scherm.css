@@ -1,0 +1,176 @@
+/* De Edge als tweede scherm (EDGE.md par. 15). Drie standen op dezelfde
+   Edge: dicht (alleen de lippen), balk (de bestaande modi) en open (het
+   paneel). Het paneel volgt de weergave van het scherm; de balk houdt zijn
+   glas. Alleen vorm: wat erin staat leest /ds/edge-context.js van het
+   scherm, en het scherm blijft eigenaar van elke handeling. */
+@layer rtg.component {
+  .ds-edge__mond {
+    display: none;
+    position: relative;
+    margin-inline: auto;
+    inline-size: 76px;
+    min-block-size: var(--ds-doel);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ds-edge__mond svg { inline-size: 54px; block-size: 27px; }
+  .ds-edge__mond img { inline-size: 64px; block-size: auto; }
+  .ds-edge__mond:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+  .ds-edge__mond[data-ds-edge-nodig]::after {
+    content: attr(data-ds-edge-nodig);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    min-inline-size: 20px;
+    padding-inline: var(--ds-ruimte-1);
+    border-radius: var(--ds-radius-capsule);
+    background: var(--ds-accent);
+    color: var(--ds-accent-inkt);
+    font: 600 var(--ds-maat-meta) / 20px var(--ds-letter-tekst);
+    text-align: center;
+  }
+  /* Voor een scherm zonder schermtype dat zelf al ruimte onderaan vrijhoudt. */
+  .ds-edge-ruimte { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8)); }
+  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__mond { display: block; }
+  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__balk,
+  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__blad,
+  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__verder,
+  .ds-edge:not([data-ds-edge-stand="balk"]) .ds-edge__nu,
+  .ds-edge:has(.ds-edge__verder:not([hidden])) .ds-edge__nu,
+  .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__nu,
+  .ds-edge:has(.ds-edge__balk:not([data-ds-modus="navigatie"])) .ds-edge__nu,
+  /* Vraagt of meldt het systeem onderin iets, dan wijken beide stroken. */
+  :where(.ds-scherm, .ds-edge-gastheer):has(.ds-plek, .ds-plaatsdienst, .ds-melding.toon, .ds-melding.zie) :is(.ds-edge__nu, .ds-edge__verder),
+  .ds-edge__nu[hidden],
+  .ds-edge[data-ds-edge-stand="open"] .ds-edge__verder,
+  .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__verder,
+  .ds-edge:has(.ds-edge__balk:not([data-ds-modus="navigatie"])) .ds-edge__verder { display: none; }
+  .ds-edge__verder {
+    display: block;
+    max-inline-size: 100%;
+    min-block-size: var(--ds-doel);
+    margin: 0 auto var(--ds-ruimte-2);
+    padding-inline: var(--ds-ruimte-6);
+    border: 1px solid var(--ds-glasrand);
+    border-radius: var(--ds-radius-capsule);
+    background: var(--ds-accent);
+    color: var(--ds-accent-inkt);
+    box-shadow: var(--ds-schaduw-systeem);
+    font: 500 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
+    cursor: pointer;
+  }
+  /* Nu voor u: onderweg, goedkeuren of betalen, met hetzelfde glas als de balk. */
+  .ds-edge__nu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-ruimte-3);
+    inline-size: 100%;
+    min-block-size: var(--ds-doel);
+    margin-block-end: var(--ds-ruimte-2);
+    padding-inline: var(--ds-ruimte-6);
+    border: 1px solid var(--ds-glasrand);
+    border-radius: var(--ds-radius-capsule);
+    background: var(--ds-glas);
+    color: var(--ds-cover-inkt);
+    box-shadow: var(--ds-schaduw-systeem);
+    font: 400 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
+    text-align: start;
+    cursor: pointer;
+  }
+  .ds-edge__nu span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-edge__nu strong { flex: none; font-weight: 600; }
+  .ds-edge__nu:focus-visible, .ds-edge__antwoord:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+  .ds-edge__nulijst:not(:empty) { margin-block-end: var(--ds-ruimte-4); }
+  /* Een inkomend gesprek vult de balk: wie belt, weigeren, naar het gesprek. */
+  .ds-edge__wie { display: grid; flex: 1 1 auto; min-inline-size: 0; padding-inline-start: var(--ds-ruimte-3); }
+  .ds-edge__wie strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .ds-edge__wie small { font-size: var(--ds-maat-meta); }
+  .ds-edge__antwoord {
+    flex: none;
+    min-block-size: var(--ds-doel);
+    padding-inline: var(--ds-ruimte-4);
+    border: 1px solid var(--ds-glasrand);
+    border-radius: var(--ds-radius-capsule);
+    background: transparent;
+    color: inherit;
+    font: 500 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
+    cursor: pointer;
+  }
+  .ds-edge__antwoord--ja { background: var(--ds-accent); color: var(--ds-accent-inkt); }
+  .ds-edge__verder:hover { background: var(--ds-accent-hover); }
+  .ds-edge__verder:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+  .ds-edge[data-ds-edge-stand="open"] {
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(var(--ds-schermhoogte) - var(--ds-ruimte-12));
+    background: var(--ds-grond);
+    color: var(--ds-inkt);
+    border: 1px solid var(--ds-lijnkleur);
+    border-radius: var(--ds-radius-systeem);
+    box-shadow: var(--ds-schaduw-systeem);
+  }
+  .ds-edge[data-ds-edge-stand="open"] .ds-edge__balk {
+    flex: none;
+    background: transparent;
+    border: 0;
+    border-block-start: 1px solid var(--ds-lijnkleur);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .ds-edge[data-ds-edge-stand="open"] .ds-edge__knop:hover,
+  .ds-edge[data-ds-edge-stand="open"] .ds-edge__knop[aria-expanded="true"] { color: var(--ds-accent); }
+  .ds-edge[data-ds-edge-stand="open"] .ds-edge__blad { margin: var(--ds-ruimte-3); }
+
+  .ds-edge__scherm { display: flex; flex-direction: column; min-block-size: 0; flex: 1 1 auto; }
+  .ds-edge__schermkop { display: flex; align-items: center; gap: var(--ds-ruimte-2); padding: var(--ds-ruimte-4) var(--ds-ruimte-4) 0 var(--ds-ruimte-6); }
+  .ds-edge__label { flex: 1 1 auto; font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst); letter-spacing: var(--ds-spatie-label); text-transform: uppercase; color: var(--ds-metaal); }
+  .ds-edge__sluit { display: grid; place-items: center; inline-size: var(--ds-doel); block-size: var(--ds-doel); padding: 0; border: 0; border-radius: var(--ds-radius-cirkel); background: transparent; color: inherit; cursor: pointer; }
+  .ds-edge__sluit svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ds-edge__tabs { display: flex; gap: var(--ds-ruimte-6); padding-inline: var(--ds-ruimte-6); border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-edge__tab { min-block-size: var(--ds-doel); padding: 0; border: 0; border-block-end: 2px solid transparent; background: transparent; color: var(--ds-inkt-zacht); font: 500 var(--ds-maat-klein) / 1 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-edge__tab[aria-selected="true"] { color: var(--ds-inkt); border-block-end-color: var(--ds-accent); }
+  .ds-edge__tab:focus-visible, .ds-edge__sluit:focus-visible, .ds-edge__rij:focus-visible, .ds-edge__keuze:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+  .ds-edge__paginas { display: flex; flex: 1 1 auto; min-block-size: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain; scrollbar-width: none; }
+  .ds-edge__pagina { flex: 0 0 100%; min-inline-size: 0; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; padding: var(--ds-ruimte-4) var(--ds-ruimte-6) var(--ds-ruimte-6); }
+  .ds-edge__titel { margin: 0; font: 400 var(--ds-maat-kop) / 1.15 var(--ds-letter-display); }
+  .ds-edge__sub { margin: var(--ds-ruimte-1) 0 0; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); }
+  .ds-edge__groep { margin: var(--ds-ruimte-6) 0 var(--ds-ruimte-1); font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst); letter-spacing: var(--ds-spatie-label); text-transform: uppercase; color: var(--ds-metaal); }
+  .ds-edge__rijen { display: grid; margin: 0; padding: 0; list-style: none; }
+  .ds-edge__rij { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-ruimte-3); inline-size: 100%; min-block-size: var(--ds-doel); padding: 0; border: 0; border-block-end: 1px solid var(--ds-lijnkleur); background: transparent; color: inherit; font: 400 var(--ds-maat-tekst) / 1.3 var(--ds-letter-tekst); text-align: start; text-decoration: none; cursor: pointer; }
+  .ds-edge__werelden .ds-edge__rij { justify-content: flex-start; }
+  .ds-edge__werelden svg { display: block; inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .ds-edge__rij small { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
+  .ds-edge__rij[data-ds-edge-klaar] { color: var(--ds-inkt-zacht); }
+  .ds-edge__hoofd { margin-block-start: var(--ds-ruimte-6); }
+  .ds-edge__noot { margin: var(--ds-ruimte-2) 0 0; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); text-align: center; }
+  .ds-edge__vraag { display: flex; gap: var(--ds-ruimte-2); margin-block-start: var(--ds-ruimte-6); border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-edge__vraag input { flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--ds-doel); padding: 0; border: 0; background: transparent; color: inherit; font: 400 var(--ds-maat-tekst) / 1.2 var(--ds-letter-tekst); }
+  .ds-edge__vraag input::placeholder { color: var(--ds-inkt-zacht); }
+  .ds-edge__vraag input:focus { outline: none; }
+  .ds-edge__vraag:focus-within { border-block-end-color: var(--ds-accent); }
+  .ds-edge__scherm > .ds-edge__vraag { flex: none; margin: 0 var(--ds-ruimte-6) var(--ds-ruimte-3); }
+  .ds-edge__zoek { margin-block: 0 var(--ds-ruimte-2); }
+  .ds-edge__weergave { display: flex; flex: none; align-items: center; gap: var(--ds-ruimte-4); padding-inline: var(--ds-ruimte-6); border-block-start: 1px solid var(--ds-lijnkleur); font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); }
+  .ds-edge__weergave span { flex: 1 1 auto; }
+  .ds-edge__keuze { min-block-size: var(--ds-doel); padding: 0; border: 0; border-block-end: 1px solid transparent; background: transparent; color: var(--ds-inkt-zacht); font: inherit; cursor: pointer; }
+  .ds-edge__keuze[aria-pressed="true"] { color: var(--ds-inkt); border-block-end-color: var(--ds-accent); }
+  .ds-edge__kader { display: block; inline-size: 100%; block-size: min(52dvh, 30rem); margin-block-start: var(--ds-ruimte-3); border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); background: var(--ds-oppervlak); }
+  .ds-edge__kaderkop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ds-ruimte-3); }
+  .ds-edge__kaderkop a, .ds-edge__kaderkop button { padding: 0; border: 0; background: transparent; color: var(--ds-accent); font: 500 var(--ds-maat-klein) / 1.4 var(--ds-letter-tekst); text-underline-offset: 3px; text-decoration: underline; cursor: pointer; }
+
+  /* Tablet en desktop (mockup "Werkruimte"): het open paneel staat naast het
+     scherm in plaats van eroverheen. */
+  @media (min-width: 64rem) {
+    .ds-edge[data-ds-edge-stand="open"] { inset-inline-start: auto; inset-block-start: var(--ds-ruimte-6); inline-size: 26rem; margin-inline: 0; }
+    .ds-edge-open-breed { padding-inline-end: 28rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-edge__paginas { scroll-behavior: smooth; }
+  }
+}

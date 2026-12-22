@@ -1099,18 +1099,32 @@ script dat netjes 59 per minuut doet loopt een dag lang door.
 
 Wat ertussen zat is een grens die bij de **persoon** hoort.
 
-| pas | venster | budget |
-|---|---|---|
-| gratis (en wie niet is ingelogd) | per dag | € 0,50 |
-| RTG Pass | per maand | € 15 |
-| Lifestyle Pass en Business Pass | per maand | € 5.000 |
+**Eén laag met het AI-tegoed** (sinds 22 december 2026, `PRIJZEN.md` par.
+10.5). De grens per persoon komt uit het AI-tegoed
+(`server/kern/commercie/tegoed/inhoud.js`), in credits per maand; 1 credit =
+1 eurocent aan externe modellen. `server/ai-budget.js` heeft geen eigen tabel of
+teller meer: het zegt alleen wie dit is, of dit pad nooit sluit, en wat de
+aanroep kostte. Een gekochte bundel telt daardoor gewoon mee, en lid en kraan
+zien dezelfde stand.
 
-**Kijk naar het venster, niet naar het bedrag.** € 0,50 per dag is over een
-maand ook € 15 -- precies de RTG Pass. Het verschil is dus niet hoeveel je
-krijgt maar hoe vrij je erin bent: een RTG-lid mag zijn maand op één dag
-opmaken, een gratis gebruiker nooit meer dan een halve euro op een dag. Wie wil
-dat een betalend lid ook méér krijgt, verandert één getal in `BUDGETTEN`
-(`server/ai-budget-beleid.js`, of `RTG_AI_BUDGETTEN` als JSON in de omgeving).
+| pas | inbegrepen per maand |
+|---|---|
+| gratis (en wie niet is ingelogd) | 0 -- geen externe AI |
+| RTG Pass | 500 credits (€ 5) |
+| Business Lite | 1.500 credits (€ 15) |
+| Business Pass | 25.000 credits (€ 250), daarboven het contract |
+| Lifestyle Pass | 50.000 credits (€ 500) |
+
+De eigen modelserver kost geen credits. Nul is **dicht**, niet onbeperkt:
+anders kreeg een bezoeker zonder pas meer externe AI dan een RTG Pass-lid. Een
+bedrag aanpassen zonder codewijziging kan met `RTG_AI_TEGOED` (JSON, credits
+per pas). Een fractie van een credit telt: een korte aanroep kost minder dan
+een eurocent, en afronden naar nul zou hem gratis maken.
+
+**Kantoorwerk is werk van het huis.** Een medewerker of de eigenaar heeft
+geen ledensessie en zou anders op zijn IP als gratis tellen. Verzoeken met een
+kantoorhandvat (`req.officeKey`) vallen onder het huisplafond, net als
+achtergrondwerk.
 
 **Een IP is geen persoon.** De rem hiernaast sleutelt op IP, en voor een grens
 per minuut is dat prima. Voor een dag- of maandbudget is het op twee manieren
@@ -1123,8 +1137,8 @@ terug op het IP en krijgt het gratis-budget, want anders is uitloggen de manier
 om er onderuit te komen.
 
 **De Foundation sluit nooit.** Alles onder `/api/foundation`, `/api/rtf`,
-`/api/bijles`, `/api/onderwijs` en `/api/member/leren` telt wel mee maar wordt
-nooit afgesloten. Dat volgt uit een regel die er al stond (`test/modelkeuze.test.js`):
+`/api/bijles`, `/api/onderwijs` en `/api/member/leren` telt wel mee, apart en
+níet van iemands credits af, maar wordt nooit afgesloten. Dat volgt uit een regel die er al stond (`test/modelkeuze.test.js`):
 wat een kind te horen krijgt is geen kostenpost. Een bijlesdocent die halverwege
 een som stopt omdat het tegoed op is, is precies dat wel. Alleen het huisplafond
 kan die aanroepen nog stoppen. De lijst staat op één plek, met een reden per
@@ -1139,7 +1153,7 @@ pas verschilt is "upgrade voor meer AI" de vanzelfsprekende volgende zin, en
 dan is de rem een verkoopargument geworden (LIFE.md: een relatie is geen
 trechter). Het bericht wijst naar wat er wél kan -- de handmatige werkmodus.
 
-**De munt.** De aanbieders factureren in dollar, deze budgetten staan in euro.
+**De munt.** De aanbieders factureren in dollar, het tegoed staat in eurocent.
 Daar zit dus een koers tussen, met een peildatum, overschrijfbaar met
 `RTG_AI_KOERS` -- en die veroudert net zo hard als de prijstabel. Hij bewaakt
 een orde van grootte; het is geen boekhouding. **De ingebouwde koers (1 EUR =
@@ -1147,7 +1161,7 @@ een orde van grootte; het is geen boekhouding. **De ingebouwde koers (1 EUR =
 kijken: dit huis heeft geen koersbron en verzint er ook geen.**
 
 De stand staat op hetzelfde luik als de meter (`GET /api/techniek/ai/kosten`):
-de bedragen per pas, hoeveel mensen er verbruik hebben, hoeveel er aan hun
+de credits per pas, hoeveel mensen er deze maand verbruik hebben, hoeveel er aan hun
 grens zitten, en wat de vrijgestelde oppervlakken kostten. Bewust een AANTAL en
 geen lijst -- wie er aan zijn grens zit is een gegeven over een lid, en dat
 hoort niet in een kostenoverzicht te staan omdat het toevallig te tellen is.

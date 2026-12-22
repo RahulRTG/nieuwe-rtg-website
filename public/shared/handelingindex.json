@@ -2726,6 +2726,12 @@
       "url": "/apps/rtmail.html"
     },
     {
+      "label": "Antwoorden",
+      "app": "RTMail",
+      "wereld": "WorkOS",
+      "url": "/apps/rtmail.html"
+    },
+    {
       "label": "Archief",
       "app": "RTMail",
       "wereld": "WorkOS",
@@ -2835,6 +2841,12 @@
     },
     {
       "label": "Versturen",
+      "app": "RTMail",
+      "wereld": "WorkOS",
+      "url": "/apps/rtmail.html"
+    },
+    {
+      "label": "Verstuur antwoord",
       "app": "RTMail",
       "wereld": "WorkOS",
       "url": "/apps/rtmail.html"

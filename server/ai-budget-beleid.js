@@ -30,12 +30,18 @@ const usdNaarEuro = (usd) => (Number(usd) || 0) / koers();
 
 /* De budgetten, in EUROCENT zodat er nergens met halve centen wordt gerekend.
    `venster` is 'dag' of 'maand'. Te overschrijven met RTG_AI_BUDGETTEN (JSON),
-   zodat een wijziging geen codewijziging hoeft te zijn. */
+   zodat een wijziging geen codewijziging hoeft te zijn.
+   Sinds 21 december 2026 (PRIJZEN.md par. 10) is dit ook het INBEGREPEN
+   AI-tegoed van de pas: 1 credit = 1 eurocent, dus 500 cent = 500 credits.
+   Gratis krijgt GEEN externe AI (cent 0 = dicht, zie ./ai-budget.js): anders
+   kreeg een bezoeker zonder pas meer dan een RTG Pass-lid. Wat gratis wel heeft,
+   is de eigen modelserver, en de Foundation-paden hieronder sluiten nooit. */
 const BUDGETTEN = {
-  gratis:    { venster: 'dag',   cent: 50 },
-  rtg:       { venster: 'maand', cent: 1500 },
-  lifestyle: { venster: 'maand', cent: 500000 },
-  business:  { venster: 'maand', cent: 500000 }
+  gratis:    { venster: 'dag',   cent: 0 },
+  rtg:       { venster: 'maand', cent: 500 },
+  'business-lite': { venster: 'maand', cent: 1500 },
+  lifestyle: { venster: 'maand', cent: 50000 },
+  business:  { venster: 'maand', cent: 25000 }
 };
 
 function budgetten() {
@@ -55,7 +61,7 @@ function budgetten() {
 /* De pas van een sessie. Dezelfde vertaling als kern/ledenregister.js maakt:
    tier 'guest' heet naar buiten 'gratis'. Geen sessie = gratis, want uitloggen
    hoort geen manier te zijn om ergens onderuit te komen. */
-const PASSEN = ['gratis', 'rtg', 'lifestyle', 'business'];
+const PASSEN = ['gratis', 'rtg', 'business-lite', 'lifestyle', 'business'];
 function pasVan(sessie) {
   const tier = sessie && sessie.tier;
   if (!tier || tier === 'guest') return 'gratis';

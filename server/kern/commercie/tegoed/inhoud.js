@@ -25,20 +25,22 @@
    `null` betekent contractueel: de hoogte staat op het contract. */
 const INBEGREPEN = {
   gratis: 0,
-  rtg: 2000,
-  'business-lite': 20000,
-  business: null,        // contractueel
-  lifestyle: null        // contractueel
+  rtg: 500,
+  'business-lite': 1500,
+  business: 25000,       // daarboven contractueel (contractCredits)
+  lifestyle: 50000
 };
+/* Vastgesteld op 21 december 2026 (PRIJZEN.md par. 10): 1 credit is 1 eurocent
+   inkoopwaarde aan EXTERNE modellen. De eigen modelserver kost geen credits. */
 
 /* De bundels. Alleen capaciteit en een naam -- geen model, geen tokens. De
    prijs ontbreekt met opzet: die wordt gerekend uit de inkoopkant, en die laag
    bestaat nog niet. Een verzonnen bedrag hier zou precies de fout zijn die
    PRIJZEN.md par. 4.12 beschrijft. */
 const BUNDELS = {
-  'ai-s': { id: 'ai-s', naam: 'AI Extra S', credits: 5000, wat: 'een kleine aanvulling' },
-  'ai-m': { id: 'ai-m', naam: 'AI Extra M', credits: 20000, wat: 'een normale zakelijke aanvulling' },
-  'ai-l': { id: 'ai-l', naam: 'AI Extra L', credits: 100000, wat: 'zwaar gebruik' },
+  'ai-s': { id: 'ai-s', naam: 'AI Extra S', credits: 1000, wat: 'een kleine aanvulling' },
+  'ai-m': { id: 'ai-m', naam: 'AI Extra M', credits: 5000, wat: 'een normale zakelijke aanvulling' },
+  'ai-l': { id: 'ai-l', naam: 'AI Extra L', credits: 25000, wat: 'zwaar gebruik' },
   'ai-xl': { id: 'ai-xl', naam: 'AI Enterprise', credits: null, wat: 'overeengekomen capaciteit' }
 };
 

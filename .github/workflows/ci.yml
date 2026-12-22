@@ -1293,9 +1293,21 @@ jobs:
     if: needs.preflight.outputs.mode == 'full' || needs.preflight.outputs.risk != 'light'
     timeout-minutes: 15
     steps:
+      # DEZE JOB IS INGERICHT ZOALS DE LOKALE RONDE. De drie proeven hieronder
+      # draaien lokaal in een werkboom met de hele geschiedenis, met de Node uit
+      # .nvmrc en met node_modules. Met een ondiepe checkout, de Node van de
+      # runner en zonder npm ci was dezelfde opdracht hier een andere handeling,
+      # en telde de bewijsladder elke rij als een gat (bewijsDeelsLokaalRijen).
+      # De proeven zelf draaien in de containers; dit kost een halve minuut.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
       - name: De Node uit de Dockerfile draait de CMD uit de Dockerfile
         run: node scripts/containerproef.js
       - name: Het back-upimage herstelt versleutelde gegevens naar de Compose-database

@@ -142,7 +142,8 @@ function ruimOp(db) {
 /* ---------- sleutelrotatie ----------
 
    Een gecompromitteerde kluissleutel moet te vervangen zijn zonder de gegevens te
-   verliezen en zonder downtime. Dat gaat zo:
+   verliezen. Dat gaat zo (een app die al draait kent de nieuwe sleutel pas na een
+   herstart; hoe je dat plant staat in scripts/kluisbeheer.js):
 
      1. een verse sleutel VOORAAN in de ring (die wordt de actieve);
      2. de ring EERST duurzaam naar schijf, vóór er iets is hersleuteld -- zo wijst

@@ -1003,13 +1003,28 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
    onder die schil draaien). Van de checkouts mag alleen de eerste van de job
    er staan: een tweede vervangt in de keten de boom (`ref: main` na de commit
    van de run) of zet er een map naast, en de commit van de storm las de laag
-   van de eerste. Een stap na de storm raakt hem niet. Een job die mag zakken
-   (continue-on-error) weigert ook. En de grens is die van de keten:
-   timeout-minutes van de stap of de job, de kleinste, en zonder grens 360
-   minuten, de standaard van GitHub; hier stond de 90 minuten van elke andere
-   stap, en dan slaagde een storm die de keten afbreekt. */
+   van de eerste. En `npm ci` draait de levenscyclus van package.json
+   (NPM_CI_HAKEN): met `"prepare": "npm run build"` bouwt de keten voor de
+   storm en de Slotsuite niet, dus een van die haken naast een npm ci voor de
+   storm weigert, en een binding.gyp in de wortel ook (het derde argument is
+   die wortel, voor de toets). Een stap na de storm raakt hem niet. Een job
+   die mag zakken (continue-on-error) weigert ook. En de grens is die van de
+   keten: timeout-minutes van de stap of de job, de kleinste, en zonder grens
+   360 minuten, de standaard van GitHub; hier stond de 90 minuten van elke
+   andere stap, en dan slaagde een storm die de keten afbreekt. */
 const BEPROEVING = 'scripts/beproeving.js';
 const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);
+/* Wat `npm ci` in de wortel uit package.json draait (npm 11, de npm van de
+   node uit .nvmrc): nadat node_modules er staat de drie dependencies-haken
+   (arborist, reify), en daarna de zeven van lib/commands/ci.js, prepublish
+   incluis. Staat er een in package.json, dan doet de stap `npm ci` meer dan
+   installeren. Net zo met een binding.gyp in de wortel: zonder install- of
+   preinstall-script draait npm dan `node-gyp rebuild` als install
+   (@npmcli/run-script). */
+const NPM_CI_HAKEN = Object.freeze(['predependencies', 'dependencies', 'postdependencies', 'preinstall', 'install', 'postinstall',
+  'prepublish', 'preprepare', 'prepare', 'postprepare']);
+/* De regels van een run-blok, zonder lege regels en commentaar. */
+const blokVan = s => (s && typeof s.run === 'string' ? s.run : '').split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
 /* Wat GitHub een run-stap meegeeft: de stap zelf, daarna `defaults.run` van de
    job en van de werkstroom. De schil is de eerste gezette waarde daarvan. */
 const runVan = (s, job, doc) => [s, job.defaults, doc.defaults].map((x, i) => (i ? (x || {}).run : x) || {});
@@ -1025,13 +1040,13 @@ function voorDeStorm(s, job, doc) {
   const schil = schilVan(s, job, doc);
   if (schil !== undefined && schil !== 'bash') return 'de stap draait in de schil ' + JSON.stringify(schil) + ' en niet in bash';
   if (RICHT_IN.test(s.run)) return '';
-  const regels = s.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+  const regels = blokVan(s);
   const mag = regels.length === 1 && VOOR_DE_STORM.get(regels[0]);
   if (!mag) return 'het run-blok is niet precies `npm ci` of de binding';
   return s.env === undefined || (typeof s.env === 'object' && !Array.isArray(s.env) && Object.keys(s.env).every(k => mag.includes(k))) ? ''
     : 'de stap krijgt een omgeving die niet op de lijst staat';
 }
-function beproevingVanKeten(tekst, scripts) {
+function beproevingVanKeten(tekst, scripts, wortel) {
   const W = require('./lib/werkstroom');
   const weiger = t => { throw new Error('de beproevingslaag van de Slotsuite volgt niet uit ronde.yml: ' + t); };
   const doc = W.ontleed(tekst) || {};
@@ -1059,10 +1074,15 @@ function beproevingVanKeten(tekst, scripts) {
       (checkouts.indexOf(s) > 0 ? 'een tweede checkout: die zet een andere boom neer of een map erbij, en de Slotsuite draait in deze werkboom' : '');
     if (reden) weiger('voor de storm staat ' + JSON.stringify((s && (s.name || s.uses || s.run)) || s) + ' (' + reden + '), en de Slotsuite draait alleen de storm');
   }
+  const pakket = scripts || W.pakketScripts();
+  const meer = !ervoor.some(s => blokVan(s).join('\n') === 'npm ci') ? []
+    : NPM_CI_HAKEN.filter(h => Object.hasOwn(pakket, h)).map(h => 'de haak ' + h + ' uit package.json')
+      .concat(fs.existsSync(path.join(wortel || WORTEL, 'binding.gyp')) ? ['node-gyp rebuild, om binding.gyp in de wortel'] : []);
+  if (meer.length) weiger('voor de storm staat npm ci, en dat draait meer dan de installatie: ' + meer.join(', ') + '; de Slotsuite draait alleen de storm');
   const grenzen = [stap, job].map(x => x['timeout-minutes']).filter(v => v !== undefined);
   if (grenzen.some(v => !/^\d+$/.test(String(v).trim()) || !(Number(v) > 0))) weiger('de grens (timeout-minutes) is geen getal minuten: ' + grenzen.join(', '));
   const grens = Math.min(360, ...grenzen.map(Number)) * 60000;
-  const { args, env } = kaleAanroep(W, scripts || W.pakketScripts(), g, [], weiger);
+  const { args, env } = kaleAanroep(W, pakket, g, [], weiger);
   return { eist: inrichtingVan([job], weiger), stappen: [['de storm', [NODE, [BEPROEVING, ...args], env, undefined, grens], gelijkAan(g)]] };
 }
 

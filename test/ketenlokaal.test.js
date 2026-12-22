@@ -2096,6 +2096,12 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   const SCHIL = '        shell: bash -e scripts/nep.sh {0}\n';
   const JOBKOP = '    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap';
   const CHECKOUT = '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n';
+  /* Wat `npm ci` in de wortel uit package.json draait (npm 11: de drie
+     dependencies-haken in de reify van arborist, de zeven daarna in
+     lib/commands/ci.js). Hier overgetypt en niet uit de Slotsuite gelezen:
+     een haak die daar van de lijst valt, moet hier zakken. */
+  const NPM_CI_HAKEN = ['predependencies', 'dependencies', 'postdependencies', 'preinstall', 'install', 'postinstall',
+    'prepublish', 'preprepare', 'prepare', 'postprepare'];
   const REF = '          ref: ${{ github.sha }}\n          persist-credentials: false\n          # Het verval';
   const APT = '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n';
   for (const [naam, tekst, sc, fout] of [
@@ -2185,13 +2191,20 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['de commit van de run en daarna main', vervang(storm, CHECKOUT + '        with:\n          ref: main\n' + storm), scripts, /voor de storm.*tweede checkout/],
     ['main en daarna de commit van de run', vervang(REF, REF.replace('${{ github.sha }}', 'main'),
       vervang(storm, CHECKOUT + '        with:\n          ref: ${{ github.sha }}\n' + storm)), scripts, /voor de storm.*tweede checkout/],
-    ['een tweede checkout in een eigen map', vervang(storm, CHECKOUT + '        with:\n          path: tooling\n' + storm), scripts, /voor de storm.*tweede checkout/]
+    ['een tweede checkout in een eigen map', vervang(storm, CHECKOUT + '        with:\n          path: tooling\n' + storm), scripts, /voor de storm.*tweede checkout/],
+    /* Slotherstel, tegenkeuring 3, code: DE LEVENSCYCLUS VAN npm ci. De laag
+       weigerde een haak van de storm zelf (prebeproeving) en keek niet naar
+       wat `npm ci` uit package.json draait. Met `"prepare": "npm run build"`
+       of een postinstall die BEPROEVING.json klaarzet, bouwt de keten voor de
+       storm en de Slotsuite niet. Een geval per haak, en elk noemt zijn haak. */
+    ...NPM_CI_HAKEN.map(h => ['npm ci draait de haak ' + h, bron, Object.assign({}, scripts, { [h]: 'npm run build' }),
+      new RegExp('voor de storm staat npm ci.*: de haak ' + h + ' uit package\\.json;')])
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
   /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
      dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de
      kleinste, met 360 minuten als de standaard van GitHub. De echte job heeft
      er een, en zonder die stond hier de 90 minuten van elke andere stap. */
-  const grens = (tekst) => slot.beproevingVanKeten(tekst, scripts).stappen.map(s => s[1][4]);
+  const grens = (tekst, sc = scripts) => slot.beproevingVanKeten(tekst, sc).stappen.map(s => s[1][4]);
   const job = Number(/^  beproeving:\n(?: {4}.*\n)*? {4}timeout-minutes: (\d+)\n/m.exec(bron)[1]);
   assert.deepEqual(grens(bron), [job * 60000], 'de grens van de job, gelezen en niet overgetypt');
   assert.deepEqual(grens(vervang(storm, storm + '        timeout-minutes: 5\n')), [5 * 60000], 'de grens van de stap, als die kleiner is');
@@ -2203,6 +2216,21 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   assert.deepEqual(grens(vervang(npmci, npmci + '        shell: bash\n')), [job * 60000], 'npm ci met shell: bash is dezelfde stap');
   assert.deepEqual(grens(vervang(JOBKOP, JOBKOP.replace('    env:\n', '    defaults:\n      run:\n        shell: bash\n    env:\n'))), [job * 60000],
     'bash als standaard van de job is geen eigen schil');
+  /* Zonder `npm ci` voor de storm draait geen van die haken in de job, en een
+     haak die npm ci niet draait (prepack) is er geen van. */
+  assert.deepEqual(grens(bron, Object.assign({}, scripts, { prepack: 'npm run build', postbuild: 'npm run build' })), [job * 60000], 'prepack en postbuild draait npm ci niet');
+  assert.deepEqual(grens(vervang(npmci, npmci.replace('      - run: npm ci\n', '')), Object.assign({}, scripts, { prepare: 'npm run build' })), [job * 60000],
+    'zonder npm ci voor de storm draait prepare daar niet');
+  /* En de haak die niet in package.json staat: met een binding.gyp in de
+     wortel draait npm ci `node-gyp rebuild`. De wortel is het derde argument. */
+  const gyp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-gyp-'));
+  try {
+    assert.deepEqual(slot.beproevingVanKeten(bron, scripts, gyp).stappen.map(s => s[1][4]), [job * 60000], 'een wortel zonder binding.gyp');
+    fs.writeFileSync(path.join(gyp, 'binding.gyp'), '{}\n');
+    assert.throws(() => slot.beproevingVanKeten(bron, scripts, gyp), /voor de storm staat npm ci.*node-gyp rebuild/);
+    assert.deepEqual(slot.beproevingVanKeten(vervang(npmci, npmci.replace('      - run: npm ci\n', '')), scripts, gyp).stappen.map(s => s[1][4]), [job * 60000],
+      'zonder npm ci voor de storm bouwt niemand hem');
+  } finally { fs.rmSync(gyp, { recursive: true, force: true }); }
   const apt = slot.beproevingVanKeten(vervang(storm, APT + storm), scripts);
   assert.deepEqual(apt.eist, [NODE_EIS, 'programma:xmllint'].sort(), 'een inrichting voor de storm wordt een eis');
 });

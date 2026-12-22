@@ -3,13 +3,17 @@
 *Conceptvoorstel van 22 december 2026. Er is niets gebouwd en niets besloten; de
 besluiten voor de eigenaar staan in paragraaf 9. De eigenaar heeft de richting
 bepaald: het gaat om maatschappelijke goederen zoals drinkwater, maandverband en
-voedselpakketten, niet om leuke extra's.*
+voedselpakketten, niet om leuke extra's. RTG verdient er niets aan en levert de
+techniek, die eerlijk verloop moet bewaken. Er komt echte verpakking.*
 
 ## 1. Het idee in het kort
 
 Een merk koopt reclameruimte op een verpakking. Met dat geld wordt de inhoud
-betaald, en de ontvanger krijgt die gratis. Bij RTG is de verpakking digitaal:
-het scherm rond de ophaalcode. Dat scherm heet **de Wikkel**.
+betaald, en de ontvanger krijgt die gratis. **De Wikkel** bestaat uit twee delen:
+een echte papieren wikkel om het pak, en het scherm rond de ophaalcode.
+
+**Wie doet wat:** het merk betaalt product, verpakking, vervoer en uitgifte. RTG
+levert de techniek, bewaakt de telling en rekent daar niets voor.
 
 > Iemand heeft maandverband nodig, kiest een pak en krijgt een code. Op de code
 > staat: "Reclame. Dit pak wordt betaald door [merk]". Bij de balie laat diegene
@@ -25,7 +29,7 @@ voedselpakketten betaalt een merk wel mee, maar ziet de ontvanger nooit reclame.
 | Wat RTG regelt | Een openbaar tappunt | Een pak bij een balie in de buurt | Een pakket via een bestaande hulporganisatie |
 | Voor wie | Iedereen | Iedereen | Iedereen, eenmalig zonder bewijs; vaste hulp via een voedselbank |
 | Hoe krijg je het | Zonder code of account | Met een code | Met een code, ophalen of brengen |
-| Waar het merk staat | In de app bij het tappunt | Op het scherm met de code | Alleen op de pagina "Wie betaalt dit?" |
+| Waar het merk staat | Op een bordje en in de app | Op de wikkel en bij de code | Alleen op de pagina "Wie betaalt dit?" |
 | Wat het merk koopt | Een tappunt voor een jaar | Een aantal pakken | Een aantal pakketten |
 
 **Waarom geen flessen water?** Kraanwater is in Nederland al goedkoop en veilig.
@@ -69,8 +73,8 @@ per product zijn aannames, exclusief btw.
 | | Kosten | Nodig aan gewone reclamecontacten | Conclusie |
 |---|---:|---:|---|
 | Tappunt, per jaar | € 600 | 4.000 tot 17.000 | Mogelijk op een drukke plek |
-| Pak maandverband | € 3 | 20 tot 86 | Niet uit losse vertoningen |
-| Voedselpakket | € 30 | 200 tot 857 | Alleen als een merk het hele pakket betaalt |
+| Pak maandverband | € 4 | 27 tot 114 | Niet uit losse vertoningen |
+| Voedselpakket | € 32 | 213 tot 914 | Alleen als een merk het hele pakket betaalt |
 
 De € 600 voor een tappunt is een ruime aanname. Waterbedrijven noemen sterk
 verschillende bedragen:
@@ -83,10 +87,27 @@ verschillende bedragen:
 dan voor gewone reclame. Wat het daarvoor krijgt, is een concreet verhaal:
 "wij betaalden 500 pakken in deze stad", met controleerbare aantallen.
 
-De € 3 voor maandverband bestaat uit ongeveer € 2,50 voor het pak en € 0,50 voor
-uitgifte en administratie. Bij 500 pakken betaalt het merk € 1.500 en blijft er
-€ 250 over voor al het werk. **Dat dekt een klein project niet.** RTG legt bij de
-proef dus toe, of een partner of gemeente draagt de vaste kosten.
+**Waar de euro's heen gaan**, als aanname:
+
+| | Maandverband, per pak | Voedselpakket | Tappunt, per jaar |
+|---|---:|---:|---:|
+| Product | € 2,50 | € 25 | € 570 |
+| Verpakking of bordje | € 0,80 | € 2 | € 30 |
+| Vervoer en uitgifte | € 0,70 | € 5 | |
+| Techniek en controle door RTG | € 0 | € 0 | € 0 |
+| **Het merk betaalt** | **€ 4** | **€ 32** | **€ 600** |
+
+**De verpakking weegt mee, vooral bij kleine aantallen.** Een drukker noemt voor
+[bedrukte wikkels](https://www.verpakkingenbedrukken.nl/sleeves) ongeveer € 401 bij
+500 stuks en € 546 bij 1.000. Als dat totaalprijzen zijn, wat nog moet worden
+nagevraagd, kost een wikkel € 0,80 en daarna € 0,55. Kies daarom een
+**papieren wikkel om een bestaand pak** en geen eigen doos: dat is goedkoper, geeft
+minder afval en laat de productinformatie van de fabrikant intact.
+
+**RTG verdient niets, maar het kost RTG wel iets.** Software, beheer en toezicht
+komen voor rekening van RTG. `PRIJZEN.md` par. 7.7 laat RTG volledig op
+abonnementen draaien, dus dit is een uitgave die daarin moet passen. Leg een
+maximumbedrag per jaar vast.
 
 ## 5. Zo ziet de ontvanger het
 
@@ -99,7 +120,7 @@ proef dus toe, of een partner of gemeente draagt de vaste kosten.
 Bezorgen gebeurt in een gewone tas zonder logo.
 
 Er is een [klikbaar ontwerp](https://claude.ai/artifact/YKT13e5HAkkYsAbqzzXwdK) van
-beide kanten: de ontvanger en het merk (alleen zichtbaar voor de eigenaar).
+drie kanten: de ontvanger, de balie en het merk (alleen zichtbaar voor de eigenaar).
 
 ## 6. Zo werkt het voor het merk
 
@@ -110,10 +131,31 @@ beide kanten: de ontvanger en het merk (alleen zichtbaar voor de eigenaar).
    RTG niet.
 5. Wat overblijft, gaat naar hetzelfde product of terug naar het merk.
 
+### Zo blijft het eerlijk
+
+Vier dingen kunnen misgaan. De techniek volgt daarom **het pak en niet de mens**:
+
+| Risico | Wat ertegen helpt |
+|---|---|
+| Pakken verdwijnen onderweg of bij de balie | Elk pak heeft een uniek nummer op de wikkel. Ontvangen, uitgegeven en voorraad moeten samen kloppen |
+| Een code wordt vaker gebruikt | Elke code werkt één keer |
+| Pakken worden doorverkocht | "Niet voor verkoop" en het nummer staan op de wikkel, zodat een pak naar zijn balie is terug te leiden |
+| Een merk betaalt en ziet geen resultaat, of RTG houdt geld over | Openbare telling per campagne: betaald, uitgegeven, op voorraad en kwijt. Eén keer per jaar controle door iemand van buiten |
+
+Per telefoon is er één open code tegelijk. Wie geen code of telefoon heeft, krijgt
+het pak gewoon van de balie; dat wordt apart geteld. Veel uitgiften zonder code
+bij één balie zijn een reden om te bellen, niet om bezoekers te weigeren.
+
+**Eerlijk over de grens:** dit maakt misbruik klein en zichtbaar, niet onmogelijk.
+Met twee telefoons kan iemand twee pakken halen. Dat voorkomen vraagt namen, en
+dat schrikt juist mensen af die het nodig hebben.
+
 ## 7. Grenzen
 
 - **Niemand hoeft iets te bewijzen** voor water, maandverband of een eenmalig
   voedselpakket. Geen inkomensvraag en geen uitleg.
+- **Er is altijd een neutrale wikkel**, voor jongeren en voor wie geen reclame wil.
+  Het merk betaalt die mee.
 - **Jongeren krijgen hetzelfde, zonder reclame.** Juist scholieren hebben
   maandverband nodig, dus een 18+-grens zou hier verkeerd zijn. Eigen opgave van
   leeftijd is genoeg, want een verkeerd antwoord kost niemand iets.
@@ -141,11 +183,8 @@ beide kanten: de ontvanger en het merk (alleen zichtbaar voor de eigenaar).
 | Code die één keer werkt | Bestaat voor bestellingen | `server/kern/afhaalcode.js` |
 | Kleine groepen verbergen | Bestaat | `server/kern/bedrijfsmaat/poort.js` |
 | Aanvragen zonder account | **Ontbreekt** | |
+| Nummer per pak en scannen bij uitgifte | **Ontbreekt**; de voorraad telt nu per partij | |
 | Wikkel, merkcampagne en pagina "Wie betaalt dit?" | **Ontbreken** | |
-
-**Misbruik.** Zonder account kan iemand veel codes maken. Beperk daarom het aantal
-per balie per dag en laat de balie beslissen. Accepteer dat sommige mensen extra
-meenemen; strenge controle raakt vooral wie het nodig heeft.
 
 **Foundation of RTG?** De Foundation belooft op meerdere schermen "geen reclame".
 De Wikkel hoort dus in de RTG-app. De Foundation kan de goederen uitdelen, maar
@@ -159,6 +198,10 @@ niet. Bouwen vraagt een apart besluit.
 
 - **Btw (klasse: advies).** RTG verkoopt reclame en geeft goederen weg. Een
   btw-adviseur moet beoordelen wat dat betekent voor heffing en aftrek.
+- **Verpakkingsregels.** Sinds 12 augustus 2026 gelden nieuwe
+  [Europese verpakkingseisen](https://www.rvo.nl/onderwerpen/eu-wetgeving/verpakkingseisen-ppwr),
+  waaronder een conformiteitsverklaring. Wie de verpakking laat ontwerpen, kan als
+  fabrikant gelden. Leg vast of dat het merk is of RTG.
 - **Voedselveiligheid.** Koeling, allergenen en houdbaarheid horen bij een ervaren
   organisatie.
 - **Privacy.** Een aanvraag voor maandverband of voedselhulp kan iets zeggen over
@@ -170,11 +213,13 @@ niet. Bouwen vraagt een apart besluit.
 
 De eerste optie is steeds het advies.
 
-1. **Verdient RTG hieraan?**
-   - **A. Nee. Het merk betaalt alleen product en werk.** Geloofwaardig en goed uit
-     te leggen, maar geen inkomstenbron.
-   - B. Ja, een vast en zichtbaar bedrag per product. Maakt groei makkelijker, maar
-     roept de vraag op waarom RTG verdient aan armoede.
+**Al besloten (22 december 2026):** RTG verdient hier niets aan en levert de
+techniek. De verpakking is echt en wordt betaald.
+
+1. **Wie betaalt de verpakking?**
+   - **A. Het merk, als zichtbare post op de factuur.** Het merk krijgt er de
+     reclameruimte voor; maakt een pak wel duurder.
+   - B. RTG. Goedkoper voor het merk, maar dan legt RTG op elk pak toe.
 2. **Wie deelt uit?**
    - **A. Bestaande organisaties, met RTG als digitale laag.** Snel en ervaren; RTG
      is afhankelijk van hun medewerking.
@@ -197,11 +242,12 @@ met een bestaande organisatie en met mensen die het zelf nodig hebben.
 
 | Vraag | Doorgaan als | Stoppen als |
 |---|---|---|
-| Wil een merk betalen? | Minstens 1 van 3 tekent voor € 3 per pak | Geen enkel merk wil |
+| Wil een merk betalen? | Minstens 1 van 3 tekent voor € 4 per pak | Geen enkel merk wil |
 | Komt het bij mensen? | 70% of meer is opgehaald | Minder dan 35% |
+| Klopt de telling? | Minder dan 2% van de pakken is kwijt | Meer dan 10% is kwijt |
 | Voelt het waardig? | Balies en gebruikers zeggen ja | Mensen haken af door de reclame |
 | Komt het merk terug? | Een tweede bestelling | Het merk ziet geen waarde |
 
-Deze grenzen zijn voorstellen. **De derde vraag weegt het zwaarst:** schrikt de
+Deze grenzen zijn voorstellen. **Of het waardig voelt, weegt het zwaarst.** Schrikt de
 reclame mensen af, dan verdwijnt hij bij de ontvanger en staat het merk alleen nog
 op "Wie betaalt dit?".

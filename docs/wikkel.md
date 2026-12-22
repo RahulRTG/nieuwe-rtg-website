@@ -1,223 +1,207 @@
-# De Wikkel: merken betalen de verpakking, het lid krijgt het product gratis
+# De Wikkel: reclame betaalt wat gratis zou moeten zijn
 
 *Conceptvoorstel van 22 december 2026. Er is niets gebouwd en niets besloten; de
-besluiten voor de eigenaar staan in paragraaf 9.*
+besluiten voor de eigenaar staan in paragraaf 9. De eigenaar heeft de richting
+bepaald: het gaat om maatschappelijke goederen zoals drinkwater, maandverband en
+voedselpakketten, niet om leuke extra's.*
 
 ## 1. Het idee in het kort
 
-Een merk koopt de reclameruimte op een verpakking, en met dat geld wordt de
-inhoud betaald. Bij RTG is die verpakking digitaal: het scherm rond iets wat een
-lid krijgt of ophaalt. We noemen dat scherm **de Wikkel**.
+Een merk koopt reclameruimte op een verpakking. Met dat geld wordt de inhoud
+betaald, en de ontvanger krijgt die gratis. Bij RTG is de verpakking digitaal:
+het scherm rond de ophaalcode. Dat scherm heet **de Wikkel**.
 
-> Een lid kiest een cadeau, bijvoorbeeld een koffie bij een zaak in de buurt. Op
-> de afhaalcode staat: "Aangeboden door [merk]". Het lid betaalt niets, de zaak
-> krijgt haar normale vergoeding en het merk betaalt per opgehaald cadeau.
+> Iemand heeft maandverband nodig, kiest een pak en krijgt een code. Op de code
+> staat: "Reclame. Dit pak wordt betaald door [merk]". Bij de balie laat diegene
+> alleen de code zien.
 
-**Advies: doe een kleine proef waarin het merk per opgehaald cadeau betaalt en
-het lid het cadeau bij een zaak ophaalt.** Verkoop geen losse vertoningen en
-verstuur in de proef niets per post. Paragraaf 3 laat zien waarom.
+**Advies: begin met maandverband.** Drinkwater is de tweede stap. Bij
+voedselpakketten betaalt een merk wel mee, maar ziet de ontvanger nooit reclame.
 
-## 2. Wat de markt leert
+## 2. Drie goederen, drie manieren
+
+| | **Drinkwater** | **Maandverband** | **Voedselpakket** |
+|---|---|---|---|
+| Wat RTG regelt | Een openbaar tappunt | Een pak bij een balie in de buurt | Een pakket via een bestaande hulporganisatie |
+| Voor wie | Iedereen | Iedereen | Iedereen, eenmalig zonder bewijs; vaste hulp via een voedselbank |
+| Hoe krijg je het | Zonder code of account | Met een code | Met een code, ophalen of brengen |
+| Waar het merk staat | In de app bij het tappunt | Op het scherm met de code | Alleen op de pagina "Wie betaalt dit?" |
+| Wat het merk koopt | Een tappunt voor een jaar | Een aantal pakken | Een aantal pakketten |
+
+**Waarom geen flessen water?** Kraanwater is in Nederland al goedkoop en veilig.
+Een tappunt helpt langer dan flessen en geeft geen afval. In een land zonder veilig
+kraanwater is dat anders; dat valt buiten dit voorstel.
+
+**Waarom geen reclame bij eten?** Wie voedselhulp nodig heeft, kan niet echt
+weigeren om naar reclame te kijken. Dan betaalt diegene toch, met aandacht.
+
+## 3. Bestaat dit al?
+
+Ja, vooral voor maandverband in het buitenland:
 
 | Voorbeeld | Hoe het werkt | Les voor RTG |
 |---|---|---|
-| [FreeWater](https://thehustle.co/news/entrepreneur-trying-to-make-essential-products-free) (VS, sinds 2021) | Merken adverteren op flessen en pakken water, die gratis worden uitgedeeld. Een fles kost het merk [ongeveer $1](https://www.pymnts.com/news/retail/2023/how-freewater-gives-away-its-product-still-makes-money/); FreeWater houdt er naar verluidt 20 tot 25 cent aan over | Het werkt bij een heel goedkoop product dat in bulk wordt uitgedeeld. Gratis automaten en een gratis supermarkt waren aangekondigd; we vonden geen bewijs dat ze er kwamen |
-| [ABS Notebooks](https://www.wikipedia.org/wiki/All_By_Students_Notebooks) (VS, 2006) | Gratis collegeblokken met advertenties, volgens Wikipedia 700.000 studenten in 2008 | Een duidelijke doelgroep op een vaste plek is verkoopbaar |
-| [SoPost](https://sopost.com/case-studies/) | Merken laten hun eigen proefproduct online aanvragen | Het merk betaalt voor kennismaking met het product. SoPost meldt zelf dat 13 tot 18% daarna koopt |
-| [Bijsluiters in pakketten](https://parceldealz.com/en/) | Reclame in de doos van een webwinkel | Een contact levert maar 3,5 tot 15 cent op |
+| [On the House](https://www.startupdaily.net/topic/funding/free-period-products-startup-on-the-house-raises-5-5-million-series-a/) (Australië) | Automaten met een reclamescherm. Wie een product wil, scant een QR-code en registreert zich. Haalde 5,5 miljoen dollar op | Merken willen hiervoor betalen. RTG kan zich onderscheiden zonder registratie |
+| [Ads on Pads](https://www.nzherald.co.nz/business/small-business/small-business-how-ads-on-pads-is-diversifying-the-advertising-game/premium/YAPQJ4QUAJGSXLVQ5J45CZQ6TA/) (Nieuw-Zeeland, Australië) | Reclame op de automaat en de verpakking | Het oorspronkelijke idee bestaat dus letterlijk |
+| [FreeWater](https://www.pymnts.com/news/retail/2023/how-freewater-gives-away-its-product-still-makes-money/) (VS) | Water in flessen en pakken vol reclame, ongeveer $ 1 per stuk voor het merk | Werkt bij een goedkoop product in grote aantallen |
 
-**Betrouwbaarheid.** Deze cijfers komen uit zoekresultaten. De pagina's zelf
-waren vanuit de werkomgeving niet te openen, dus controleer ze vóór gebruik in
-een offerte. De SoPost-percentages zijn verkoopcijfers van het bedrijf zelf, uit
-geslaagde campagnes.
+**In Nederland is de behoefte groot en bestaat er al een netwerk:**
 
-## 3. De rekensom
+- 1 op de 8 menstruerende vrouwen heeft met menstruatiearmoede te maken. Er zijn
+  ruim 3.100 uitgiftepunten, volgens het
+  [Armoedefonds](https://www.armoedefonds.nl/in-actie-tegen-menstruatiearmoede-bij-het-vng-jaarcongres-2026/).
+- [155.600 mensen](https://www.gemeente.nu/sociaal/aantal-klanten-voedselbanken-stijgt-in-2025-met-75-procent/)
+  kregen in 2025 hulp van een voedselbank, 7,5% meer dan een jaar eerder.
 
-**Alleen reclame verkopen brengt te weinig op.** Bij 3,5 tot 15 cent per contact
-zijn er 20 tot 86 contacten nodig om één koffie van € 3 te betalen.
+**RTG moet dit netwerk dus versterken en niet nabouwen.** RTG brengt geld van
+merken en een digitale code; bestaande organisaties brengen kennis, plekken en
+mensen. Met geen van deze organisaties is contact geweest.
 
-**Verzenden is te duur.** Een zakelijk brievenbuspakje kost
-[ongeveer € 3,57](https://www.postnl.nl/zakelijk/post-versturen/verzendopties/brievenbuspakje/),
-meer dan de koffie zelf.
+**Betrouwbaarheid.** De cijfers komen uit zoekresultaten. De pagina's zelf waren
+vanuit de werkomgeving niet te openen. Controleer ze vóór gebruik naar buiten.
 
-**Betalen per opgehaald cadeau kan wel uit.** Een voorbeeld, exclusief btw. Alle
-bedragen zijn aannames die de proef moet toetsen:
+## 4. De rekensom
 
-| Per opgehaald cadeau | Bedrag |
-|---|---:|
-| Het merk betaalt | € 5,00 |
-| De zaak ontvangt | € 3,00 |
-| RTG ontvangt | € 2,00 |
-| Bij 30% maatschappelijke afdracht over het RTG-deel | − € 0,60 |
-| **Over voor RTG, vóór kosten** | **€ 1,40** |
+Reclame in of bij een pakket levert grofweg 3,5 tot 15 cent per contact op,
+volgens aanbieders van [bijsluiters](https://parceldealz.com/en/). De bedragen
+per product zijn aannames, exclusief btw.
 
-Stel dat een campagne vier uur werk kost à € 50, dus € 200. Dan speelt RTG quitte
-bij 143 cadeaus. Bij 300 cadeaus betaalt het merk € 1.500 en houdt RTG € 220
-over, vóór platform- en verkoopkosten. **Eén kleine campagne is dus een test en
-nog geen verdienmodel.** Winst vraagt herhaling, grotere aantallen of een hoger
-tarief.
+| | Kosten | Nodig aan gewone reclamecontacten | Conclusie |
+|---|---:|---:|---|
+| Tappunt, per jaar | € 600 | 4.000 tot 17.000 | Mogelijk op een drukke plek |
+| Pak maandverband | € 3 | 20 tot 86 | Niet uit losse vertoningen |
+| Voedselpakket | € 30 | 200 tot 857 | Alleen als een merk het hele pakket betaalt |
 
-Deze opbrengst hoort niet in de basisbegroting: `PRIJZEN.md` par. 7.7 laat RTG
-volledig op abonnementen draaien en zet overige inkomsten op € 0.
+De € 600 voor een tappunt is een ruime aanname. Waterbedrijven noemen sterk
+verschillende bedragen:
+[WMD](https://wmd.nl/wp-content/uploads/2024/01/Watertappunt-WMD-folder-januari-2024.pdf)
+€ 3.140 inclusief tien jaar onderhoud,
+[Waterbedrijf Groningen](https://waterbedrijfgroningen.nl/wp-content/uploads/2024/02/Informatie-watertappunten-Waterbedrijf-Groningen-2024.pdf)
+€ 5.645 plus € 1.707 per jaar. In het laatste geval is € 600 dus te weinig.
 
-## 4. Twee vormen die we verkopen
+**Daarom betaalt het merk per product en niet per vertoning.** Het betaalt dan meer
+dan voor gewone reclame. Wat het daarvoor krijgt, is een concreet verhaal:
+"wij betaalden 500 pakken in deze stad", met controleerbare aantallen.
 
-| | **Proef het merk** | **Het merk trakteert** |
-|---|---|---|
-| Wat het lid krijgt | Een product van het merk zelf | Iets van een RTG-zaak, zoals koffie |
-| Wat het merk levert | Product plus vergoeding | Alleen de vergoeding |
-| Past bij | Verzorging, eten en drinken, reisartikelen | Bank, telecom, vervoer, hotel |
-| Waarom het merk betaalt | Mensen proberen het product en komen terug | Sympathie en zichtbaarheid |
-| Voordeel voor de zaak | Vergoeding voor uitgifte en extra bezoek | Betaalde omzet en extra bezoek |
+De € 3 voor maandverband bestaat uit ongeveer € 2,50 voor het pak en € 0,50 voor
+uitgifte en administratie. Bij 500 pakken betaalt het merk € 1.500 en blijft er
+€ 250 over voor al het werk. **Dat dekt een klein project niet.** RTG legt bij de
+proef dus toe, of een partner of gemeente draagt de vaste kosten.
 
-Begin met **Proef het merk**. Daar is het resultaat het best uit te leggen: koopt
-15% daarna het product, dan kost een nieuwe koper bij € 5 per cadeau ongeveer
-€ 33, plus het product zelf. Is het 5%, dan is dat € 100. Het model past dus vooral bij
-producten die mensen vaker kopen.
+## 5. Zo ziet de ontvanger het
 
-Een digitaal product, zoals een e-book of een maand toegang tot een dienst, kan
-ook. Dat scheelt ophalen, maar het merk ziet dan minder van een echte ontmoeting.
+1. **Kiezen.** "Wat heb je nodig?" met drie grote keuzes.
+2. **Plek kiezen.** Een balie in de buurt, of brengen bij een voedselpakket.
+3. **Code.** Met de naam van het merk, behalve onder de 18 en bij voedsel.
+4. **Ophalen.** Alleen de code laten zien. De code werkt één keer.
+5. **Klaar.** Geteld wordt dat er iets is opgehaald, niet door wie.
 
-## 5. Zo ziet het lid het
+Bezorgen gebeurt in een gewone tas zonder logo.
 
-1. **Vinden.** In de Mall komt een rustige plek "Cadeaus". Het lid gaat er zelf
-   heen; er komt geen melding of mail.
-2. **Kiezen.** De kaart zegt wat het is, waar het op te halen is, wie betaalt en
-   dat er niets tegenover staat.
-3. **Ontvangen.** Het lid krijgt een afhaalcode met de Wikkel eromheen: merknaam,
-   beeld, één zin en desgewenst een link.
-4. **Ophalen.** De zaak scant de code. Die werkt één keer.
-5. **Klaar.** Het cadeau staat bij de bestellingen. Er volgt geen reclame.
-
-Later kan een Wikkel ook rond een gewone bestelling, ticket of volgpagina, en als
-bedrukte zak of beker met een RTG-code. Dat zijn aparte stappen na de proef.
-
-### Voorbeeldtekst (verzonnen merk)
-
-> **Een handcrème van Atelier Noord**
-> Aangeboden door Atelier Noord, dat dit cadeau betaalt. U hoeft er niets voor te
-> doen. Op te halen bij Hotel De Gracht.
+Er is een [klikbaar ontwerp](https://claude.ai/artifact/YKT13e5HAkkYsAbqzzXwdK) van
+beide kanten: de ontvanger en het merk (alleen zichtbaar voor de eigenaar).
 
 ## 6. Zo werkt het voor het merk
 
-1. Het merk kiest een product, stad, periode en maximumaantal.
-2. Een medewerker van RTG keurt merk, product, tekst en beeld.
-3. Het merk betaalt het maximum vooraf. Pas daarna gaat de campagne open.
-4. Is het aantal bereikt, dan staat er "op" en stopt de campagne.
-5. Het merk krijgt een eindafrekening, en niet-opgehaalde cadeaus worden
-   teruggestort of verrekend.
-
-**Het rapport** toont hoeveel cadeaus zijn gekozen en opgehaald, per stad en per
-week. Bij minder dan tien leden toont RTG geen getal. Het merk krijgt nooit namen,
-codenamen of e-mailadressen. Of iemand later koopt, meet het merk zelf,
-bijvoorbeeld met een kortingscode die voor iedereen gelijk is.
+1. Het merk kiest water, maandverband of voedsel, en een aantal.
+2. Een medewerker van RTG keurt merk, tekst en beeld.
+3. Het merk betaalt vooraf en krijgt een factuur, geen giftbewijs.
+4. Het merk ziet aantallen per stad en maand, nooit mensen. Kleine groepen toont
+   RTG niet.
+5. Wat overblijft, gaat naar hetzelfde product of terug naar het merk.
 
 ## 7. Grenzen
 
-De meeste volgen uit bestaande RTG-besluiten:
-
+- **Niemand hoeft iets te bewijzen** voor water, maandverband of een eenmalig
+  voedselpakket. Geen inkomensvraag en geen uitleg.
+- **Jongeren krijgen hetzelfde, zonder reclame.** Juist scholieren hebben
+  maandverband nodig, dus een 18+-grens zou hier verkeerd zijn. Eigen opgave van
+  leeftijd is genoeg, want een verkeerd antwoord kost niemand iets.
 - **Gratis is echt gratis.** Volgens de
   [ACM](https://www.acm.nl/nl/verkoop-aan-consumenten/reclame-en-verleiden/iets-gratis-noemen)
-  mag iets alleen gratis heten als de consument ook niet betaalt met
-  persoonsgegevens of een andere tegenprestatie. Dus geen verplichte video,
-  review, nieuwsbrief of gegevens voor het merk.
-- **Geen reclame op basis van gedrag.** `NEIGING.md` par. 3.4 sluit adverteren als
-  doel uit. Een merk kiest een stad en een plek, nooit een type mens.
-- **De volgorde is niet te koop.** Cadeaus staan apart en tellen niet mee in de
-  zoekresultaten van de Mall (`server/kern/mall/zoekweging.js`).
-- **Altijd herkenbaar.** "Aangeboden door" staat op de kaart en op de code.
-- **Alleen 18+**, via de bestaande poort `server/kern/volwassen.js`.
-- **Niet in de RTFoundation, School, zorg, De Salon of RTG Sound.** De Foundation
-  en Sound beloven nu al "zonder reclame".
-- **Geen druk.** Geen aftelklok, "nog 3 over", spaarkaart of dagelijkse beloning.
-- **Niet voor** alcohol, tabak en vapes, gokken, leningen, medicijnen,
-  zuigelingenvoeding en politiek.
-- **Geen verzonnen partners.** Een merk verschijnt pas na een getekende afspraak.
-
-**De Foundation staat hier los van.** Een merk dat reclame koopt, doet geen gift
-(`GIFT.md`). RTG mag het dus niet verkopen als "u steunt het goede doel".
+  mag de ontvanger ook niet betalen met persoonsgegevens of een andere
+  tegenprestatie. Dus geen verplichte video, review of nieuwsbrief.
+- **Behoefte is nooit een doelgroep.** Dat iemand maandverband of eten nodig
+  heeft, wordt niet voor reclame gebruikt en niet aan een profiel gekoppeld.
+  `NEIGING.md` par. 3.4 sluit adverteren als doel al uit.
+- **Geen lijst van arme mensen.** `server/kern/rtfos/voorraad.js` legt een
+  bestemming of codenaam vast en geen naam; dat blijft zo.
+- **Zonder merk gaat het door.** Er is een reserve nodig, zodat maandverband niet
+  verdwijnt zodra een campagne stopt.
+- **Niet elk merk mag meedoen.** Geen alcohol, tabak, gokken, leningen, medicijnen
+  of politiek. Ook geen afslankproducten bij voedsel of maandverband.
+- **Geen druk.** Geen aftelklok, "nog 3 over" of spaaractie.
 
 ## 8. Wat er al is en wat ontbreekt
 
 | Onderdeel | Stand | Waar |
 |---|---|---|
-| Afhaalcode die één keer werkt | Bestaat voor bestellingen; moet cadeaus leren kennen | `server/kern/afhaalcode.js` |
-| Overzicht voor het lid | Bestaat; cadeau wordt een extra soort | `server/kern/mall/bestellingen.js` |
-| Facturen | Bestaan; de campagnefactuur moet erbij | `server/kern/facturatie.js` |
-| Minimale groepsgrootte in rapporten | Bestaat | `server/kern/bedrijfsmaat/poort.js` |
-| 18+-poort | Bestaat; vraagt een door RTG gezien identiteitsbewijs | `server/kern/volwassen.js` |
-| Campagne met budget, keuring en maximum | **Ontbreekt** | De bestaande `rtgcampagne.js` werft leden voor RTG zelf en is hier niet voor bedoeld |
-| Cadeaus-plek, Wikkel en merkrapport | **Ontbreken** | |
+| Voorraad met uitgiftepunten en houdbaarheid | Bestaat in de Foundation, ook voor voedsel en hygiëne | `server/kern/rtfos/voorraad.js` |
+| Sponsoring apart van giften | Bestaat | `server/kern/rtfos/herkomst.js`, `geld.js` |
+| Code die één keer werkt | Bestaat voor bestellingen | `server/kern/afhaalcode.js` |
+| Kleine groepen verbergen | Bestaat | `server/kern/bedrijfsmaat/poort.js` |
+| Aanvragen zonder account | **Ontbreekt** | |
+| Wikkel, merkcampagne en pagina "Wie betaalt dit?" | **Ontbreken** | |
 
-**Technische kern.** Een cadeau is een recht op één bepaald product bij één zaak.
-Het is geen saldo, niet overdraagbaar en niet in te wisselen voor geld. Zo blijft
-het weg van de RTG-cadeaubon, die als elektronisch geld is aangemerkt
-(`server/kern/cadeaubon.js`). Een gekozen cadeau reserveert één stuk; wordt het
-niet opgehaald, dan komt het na bijvoorbeeld 48 uur weer vrij. Per lid geldt één
-cadeau per campagne.
+**Misbruik.** Zonder account kan iemand veel codes maken. Beperk daarom het aantal
+per balie per dag en laat de balie beslissen. Accepteer dat sommige mensen extra
+meenemen; strenge controle raakt vooral wie het nodig heeft.
 
-**Wanneer bouwen.** `CONSOLIDATIE.md` staat onderzoek en ontwerp toe, maar geen
-nieuwe domeinen voordat de inventaris van de domeinen klaar is. Bouwen vraagt dus
-een apart besluit. De proef hieronder kan grotendeels zonder nieuwe software.
+**Foundation of RTG?** De Foundation belooft op meerdere schermen "geen reclame".
+De Wikkel hoort dus in de RTG-app. De Foundation kan de goederen uitdelen, maar
+geld van RTG naar de Foundation vraagt een vastgelegde afspraak
+(`server/kern/economie/firewall.js`).
+
+**Wanneer bouwen.** `CONSOLIDATIE.md` laat ontwerp toe, maar nieuwe domeinen nog
+niet. Bouwen vraagt een apart besluit.
 
 ### Laten nakijken
 
-- **Btw (klasse: advies).** De zaak levert aan RTG, RTG verkoopt een campagne aan
-  het merk en het lid krijgt iets gratis. Voor weggeven tot
-  [€ 15](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/bijzondere_regelingen/vouchers-zegels-waardebonnen)
-  bestaat een regeling, maar of die hier geldt moet een btw-adviseur beoordelen.
-- **Gratis.** Mag dit woord als eerst een account en leeftijdscontrole nodig zijn?
-- **Reclameregels voor platforms.** De Europese DSA vraagt herkenbare reclame met
-  de naam van de betaler. Kleine ondernemingen zijn mogelijk vrijgesteld; wij
-  houden ons er in dit ontwerp toch aan.
-- **Productaansprakelijkheid** bij een allergische reactie of terugroepactie.
+- **Btw (klasse: advies).** RTG verkoopt reclame en geeft goederen weg. Een
+  btw-adviseur moet beoordelen wat dat betekent voor heffing en aftrek.
+- **Voedselveiligheid.** Koeling, allergenen en houdbaarheid horen bij een ervaren
+  organisatie.
+- **Privacy.** Een aanvraag voor maandverband of voedselhulp kan iets zeggen over
+  gezondheid of armoede. Doe vóór de proef een privacytoets.
+- **Reclameregels.** De Wikkel moet herkenbaar zijn als reclame, met de naam van de
+  betaler.
 
 ## 9. Besluiten voor de eigenaar
 
 De eerste optie is steeds het advies.
 
-1. **Wie ziet de Wikkel?**
-   - **A. Iedereen vindt Cadeaus zelf in de Mall; verder nergens reclame.** Past
-     bij het premium karakter en levert minder bereik op.
-   - B. Community-leden zien ook een Wikkel rond gewone bestellingen. Meer bereik,
-     maar gratis leden krijgen dan reclame waar ze niet om vroegen.
-   - C. Alle leden zien hem overal. Meeste bereik, maar slecht te verdedigen
-     tegenover iemand die € 250 of meer per maand betaalt.
-2. **Hoe betaalt het merk?**
-   - **A. Per opgehaald cadeau, maximum vooraf betaald.** Eerlijk voor het merk;
-     RTG draagt het risico van een slecht lopende campagne.
-   - B. Een vast startbedrag plus een bedrag per cadeau. Dekt het werk van RTG,
-     maar is lastiger te verkopen zonder bewezen resultaat. Logisch na de proef.
-   - C. Per vertoning. Bekend bij adverteerders, maar te weinig opbrengst.
-3. **Geldt de 30% maatschappelijke afdracht ook hier?**
-   - **A. Ja, over het deel dat RTG overhoudt.** Eén verhaal; kost in het
-     voorbeeld € 0,60 per cadeau.
-   - B. Nee, alleen over lidbijdragen. Meer marge, maar dan moet RTG dat verschil
-     duidelijk uitleggen.
-4. **Wat is de volgende stap?**
-   - **A. Eerst drie merken en drie zaken spreken.** Kost weinig en toetst of
-     iemand € 5 wil betalen voordat er iets wordt gebouwd.
-   - B. Meteen een klikbaar ontwerp maken. Helpt in gesprekken, maar toetst de
-     prijs niet.
-   - C. Meteen bouwen. Vraagt een uitzondering op `CONSOLIDATIE.md`.
+1. **Verdient RTG hieraan?**
+   - **A. Nee. Het merk betaalt alleen product en werk.** Geloofwaardig en goed uit
+     te leggen, maar geen inkomstenbron.
+   - B. Ja, een vast en zichtbaar bedrag per product. Maakt groei makkelijker, maar
+     roept de vraag op waarom RTG verdient aan armoede.
+2. **Wie deelt uit?**
+   - **A. Bestaande organisaties, met RTG als digitale laag.** Snel en ervaren; RTG
+     is afhankelijk van hun medewerking.
+   - B. De RTFoundation zelf. Meer eigen regie, maar vraagt mensen, opslag en een
+     afspraak tussen RTG en Foundation.
+3. **Ziet iemand met een voedselpakket reclame?**
+   - **A. Nooit.** Beschermt de ontvanger; voedsel is lastiger te verkopen.
+   - B. Alleen als iemand dat zelf aanzet. Iets meer opbrengst, maar de druk om ja
+     te zeggen blijft.
+4. **Waarmee beginnen?**
+   - **A. Maandverband.** Klein, goedkoop, houdbaar en al bewezen in het buitenland.
+   - B. Water. Eenvoudig voor de gebruiker, maar plaatsing hangt af van gemeente en
+     waterbedrijf.
+   - C. Voedsel. Grote behoefte, maar de meeste regels en de hoogste kosten.
 
 ## 10. De proef
 
-Eén stad, één merk, drie zaken, 300 cadeaus, vier weken. Alleen leden die de
-18+-poort al halen. RTG deelt de codes handmatig uit en de zaken houden de
-uitgifte bij.
+Eén stad, één merk, drie balies, 500 pakken maandverband, acht weken. Praat eerst
+met een bestaande organisatie en met mensen die het zelf nodig hebben.
 
 | Vraag | Doorgaan als | Stoppen als |
 |---|---|---|
-| Wil een merk betalen? | Minstens 1 van 3 tekent voor € 5 per cadeau | Niemand wil meer dan € 3 betalen |
-| Halen leden het op? | 60% of meer van de gekozen cadeaus | Minder dan 30% |
-| Werkt het in de zaak? | Alle drie willen nog een keer | Twee van de drie haken af |
-| Komt het merk terug? | Het merk boekt een tweede campagne | Het merk ziet geen waarde |
+| Wil een merk betalen? | Minstens 1 van 3 tekent voor € 3 per pak | Geen enkel merk wil |
+| Komt het bij mensen? | 70% of meer is opgehaald | Minder dan 35% |
+| Voelt het waardig? | Balies en gebruikers zeggen ja | Mensen haken af door de reclame |
+| Komt het merk terug? | Een tweede bestelling | Het merk ziet geen waarde |
 
-Deze grenzen zijn voorstellen, geen marktgemiddelden. Valt een uitkomst ertussen,
-dan volgt een tweede proef met één wijziging. **De belangrijkste uitkomst is de
-tweede boeking:** een merk dat terugkomt, laat zien dat dit meer is dan een leuke
-actie.
-
-Zijn er te weinig leden in één stad die de 18+-poort halen, dan is 300 niet
-haalbaar. Tel dat eerst, vóór het gesprek met een merk.
+Deze grenzen zijn voorstellen. **De derde vraag weegt het zwaarst:** schrikt de
+reclame mensen af, dan verdwijnt hij bij de ontvanger en staat het merk alleen nog
+op "Wie betaalt dit?".

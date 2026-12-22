@@ -44,6 +44,7 @@
 'use strict';
 
 const klok = require('./klok');
+const { intern } = require('./haal');
 
 /* Een bestemming die deze regel niet haalt, is er geen. Zie punt 1. */
 function keurBestemming(url) {
@@ -63,7 +64,7 @@ function keurBestemming(url) {
 function maakAnkerpost({ ankerdienst, nu, haal, omgeving } = {}) {
   const tijd = nu || klok.nu;
   const env = omgeving || process.env;
-  const fetchen = haal || globalThis.fetch;
+  const fetchen = haal || intern;
 
   const instelling = () => ({
     url: env.RTG_ANKERPOST_URL || null,
@@ -75,12 +76,13 @@ function maakAnkerpost({ ankerdienst, nu, haal, omgeving } = {}) {
     const inst = instelling();
     const keur = keurBestemming(inst.url);
     if (!keur.ok) return { ok: false, inBedrijf: false, reden: keur.reden };
-    if (!fetchen) return { ok: false, inBedrijf: false, reden: 'deze omgeving heeft geen fetch; de post kan niet spreken' };
     const kop = { 'content-type': 'application/json' };
     if (inst.sleutel) kop.authorization = 'Bearer ' + inst.sleutel;
     try {
+      /* `plat`: http komt hier alleen als keurBestemming het met
+         RTG_ANKERPOST_ONVEILIG=1 doorliet. Over https is het hybride of niets. */
       const a = await fetchen(new URL(pad, keur.url).toString(), {
-        method: lijf ? 'POST' : 'GET', headers: kop,
+        method: lijf ? 'POST' : 'GET', headers: kop, plat: true,
         body: lijf ? JSON.stringify(lijf) : undefined,
         signal: AbortSignal.timeout(Math.max(1, inst.seconden) * 1000)
       });

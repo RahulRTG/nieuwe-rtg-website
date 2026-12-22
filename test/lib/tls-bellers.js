@@ -1,7 +1,7 @@
 'use strict';
-/* Elke plek waar de server zelf TLS naar buiten spreekt, als een functie die ECHT
-   belt, elk met een eigen hostnaam: zo is te zien wie er wat meldt. Draait in het
-   kindproces van ./tls-kind.js. */
+/* Elke plek waar de server zelf TLS spreekt, als een functie die ECHT belt, elk
+   met een eigen hostnaam: zo is te zien wie er wat meldt. EXTERN belt een derde
+   partij, INTERN een machine van onszelf. Draait in het kindproces van ./tls-kind.js. */
 const crypto = require('node:crypto');
 const net = require('node:net');
 const S = '../../server/';
@@ -76,7 +76,18 @@ function mail(url) {
   return require(S + 'smtp').createTransport(url, { timeout: 4000 }).sendMail({ from: 'a@bel.example', to: 'b@bel.example', subject: 'x', text: 'x' });
 }
 
-async function belAlle(poorten) {
+const motor = (kort, p) => Object.assign(process.env, { RTG_MOTOR_REKEN_URL: web(kort, p), RTG_MOTOR_SHADOW: web(kort, p), RTG_MAGNAAT_RUST: 'motor' });
+const INTERN = {
+  anker: { bestand: 'server/lib/ankerpost.js', bel: p => lukt(require(S + 'lib/ankerpost').maakAnkerpost({ ankerdienst: { blok: () => ({ zegel: 'z' }) },
+    omgeving: { RTG_ANKERPOST_URL: web('anker', p) } }).post(), r => r.ok) },
+  sink: { bestand: 'server/kern/auditboek/ankersink.js', bel: p => require(S + 'kern/auditboek/ankersink').httpSink(web('sink', p), { token: 't' }).append({ ankerNr: 1 }) },
+  schaduw: { bestand: 'server/kern/pay/schaduw.js', bel: p => { motor('schaduw', p); return lukt(require(S + 'kern/pay/schaduw')().stand(0), r => !r.fout); } },
+  geldmotor: { bestand: 'server/kern/motorzekering.js', bel: p => lukt(require(S + 'kern/motorzekering')({ url: web('geldmotor', p),
+    koppen: () => ({}), timeoutMs: 4000 }).verstuur('x', {}), r => r.http === 200) },
+  rekenmotor: { bestand: 'server/kern/magnaat-motorklant.js', bel: p => { motor('rekenmotor', p); return require(S + 'kern/magnaat-motorklant')().markt({}); } }
+};
+
+async function belAlle(poorten, lijst = EXTERN) {
   const echt = net.Socket.prototype.connect;       // een vast adres staat op poort 443
   net.Socket.prototype.connect = function (o, ...rest) {
     const doel = Array.isArray(o) ? o[0] : o;
@@ -84,11 +95,11 @@ async function belAlle(poorten) {
     return echt.call(this, o, ...rest);
   };
   const uit = {};
-  await Promise.all(Object.entries(EXTERN).map(async ([k, b]) => {
+  await Promise.all(Object.entries(lijst).map(async ([k, b]) => {
     try { const r = await b.bel(poorten); uit[k] = { ok: true, tls: r && r.tls }; }
     catch (e) { uit[k] = { ok: false, code: e.code || '', tekst: String(e.message) }; }
   }));
   return uit;
 }
 
-module.exports = { EXTERN, naam, belAlle };
+module.exports = { EXTERN, INTERN, naam, belAlle };

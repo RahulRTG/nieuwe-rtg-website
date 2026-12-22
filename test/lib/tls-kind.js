@@ -30,6 +30,7 @@ function vertrouwen(namen) {
       dns.lookup = (naam, o, klaar) => { if (typeof o === 'function') klaar = o;
         setImmediate(() => o && o.all ? klaar(null, [{ address: '127.0.0.1', family: 4 }]) : klaar(null, '127.0.0.1', 4)); };
       const regels = []; for (const k of ['warn', 'error']) console[k] = (...a) => regels.push(a.join(' '));
+      console.log = (...a) => process.stderr.write(a.join(' ') + '\\n');   // stdout is voor de uitslag
       (${werk})(${JSON.stringify(invoer === undefined ? null : invoer)}).then(
         uit => process.stdout.write(JSON.stringify({ uit, regels }), () => process.exit(0)),
         e => process.stderr.write(String(e && e.stack || e), () => process.exit(1)));`;

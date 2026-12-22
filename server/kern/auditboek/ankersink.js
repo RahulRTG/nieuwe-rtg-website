@@ -11,7 +11,10 @@
                is: een tweede schrijfpoging voor hetzelfde volgnummer faalt,
                tenzij de bytes identiek zijn.
      httpSink  een HTTPS-dienst met POST (toevoegen) en GET (alles teruglezen),
-               bedoeld voor een transparantielogboek of object-lock-opslag.
+               bedoeld voor een transparantielogboek of object-lock-opslag. De
+               lijn draagt een vast token, dus: een hybride sleuteluitwisseling of
+               geen verbinding (RTG_TLS_INTERN_VOORKEUR noemt een sink die dat nog
+               niet kan).
 
    WAT DEZE LAAG NIET KAN. Ze kan niet vaststellen dat een map echt ver van de
    database ligt of dat de dienst echt niets kan overschrijven. Dat is een
@@ -24,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { kanoniek } = require('./regel');
+const { intern } = require('../../lib/haal');
 
 const BESTAND = /^anker-(\d{12})\.json$/;
 const naam = nr => 'anker-' + String(nr).padStart(12, '0') + '.json';
@@ -64,7 +68,7 @@ function httpSink(url, { token, timeoutMs = 5000 } = {}) {
   const kop = { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
   const vraag = async (opties) => {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), timeoutMs);
-    try { return await fetch(url, { ...opties, headers: kop, signal: ac.signal }); } finally { clearTimeout(t); }
+    try { return await intern(url, { ...opties, headers: kop, signal: ac.signal }); } finally { clearTimeout(t); }
   };
   return {
     soort: 'http', naam: 'http:' + new URL(url).host,

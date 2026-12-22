@@ -30,7 +30,9 @@
         append-only staan; de gewone ankersleutel kan dit niet autoriseren.
 
    Draai: RTG_ANKER_MAP=/pad/naar/worm PORT=8443 node scripts/ankerontvanger.js
-   (achter TLS; de ankerpost weigert http zonder RTG_ANKERPOST_ONVEILIG=1).
+   (achter TLS; de ankerpost weigert http zonder RTG_ANKERPOST_ONVEILIG=1, en
+   over https belt hij alleen met TLS 1.3 en een hybride groep. Wat ervoor staat
+   moet dus X25519MLKEM768 kennen: OpenSSL 3.5 of nieuwer).
    ========================================================================== */
 'use strict';
 

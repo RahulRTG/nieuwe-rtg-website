@@ -31,17 +31,17 @@ module.exports = ({ db, save, crypto }) => {
   const eenmalig = require('./rtgone-idem')({ S, save, vind, nu });
   function state(huisRuw, context) {
     const huis = geldigHuis(huisRuw), s = S(), inHuis = x => x.huis === huis || x.huis === 'gedeeld';
-    const fr = s.fricties.filter(inHuis), jaarCenten = fr.reduce((n, f) => n + f.jaarCenten, 0);
+    const frAlle = s.fricties.filter(inHuis), fr = frAlle.filter(f => !f.status || f.status === 'open'), jaarCenten = fr.reduce((n, f) => n + f.jaarCenten, 0);
     return { ok: true, huis,
       stats: { beloftenOpen: s.beloften.filter(x => inHuis(x) && x.status === 'open').length,
         intentiesActief: s.intenties.filter(x => inHuis(x) && x.status === 'actief').length,
         frictieUren: Math.round(fr.reduce((n, f) => n + f.jaarMinuten, 0) / 60), frictieEuro: Math.round(jaarCenten / 100),
         overdrachten: s.overdrachten.filter(inHuis).length },
       intenties: s.intenties.filter(inHuis).slice(0, 60), beloften: s.beloften.filter(inHuis).slice(0, 80),
-      fricties: fr.slice(0, 60), overdrachten: s.overdrachten.filter(inHuis).slice(0, 30),
+      fricties: frAlle.slice(0, 60), overdrachten: s.overdrachten.filter(inHuis).slice(0, 30),
       automatiseringen: s.automatiseringen.filter(inHuis).slice(0, 30), goedkeuringen: s.goedkeuringen.filter(inHuis).slice(0, 80), projecten: s.projecten.filter(inHuis).slice(0, 80),
       rollen: (context && context.baas) ? s.rollen.filter(inHuis).slice(0, 100) : [], audit: s.audit.filter(inHuis).slice(0, 40),
-      governance: { rollen: rollenVoor(context && context.key, huis), rechten: rechtenVoor(context || {}, huis), baas: !!(context && context.baas), identiteit: context && context.label || null, catalogus: ROLLEN },
+      governance: { rollen: rollenVoor(context && context.key, huis), rechten: rechtenVoor(context || {}, huis), baas: !!(context && context.baas), identiteit: context && context.label || null, key: context && context.key || null, catalogus: ROLLEN },
       vandaag: liveVandaag(huis, context || {}) };
   }
   function intentieMaak(body, actor) {
@@ -81,7 +81,8 @@ module.exports = ({ db, save, crypto }) => {
     rtmailBerichten,
     save, S, id, geldigHuis, tekst, vind, log, nu, klokDatum, besluittypen: BESLUITTYPEN, goedkeuringMaak
   });
-  return { rtgone: { state,
+  const afsluiten = require('./rtgone-afsluiten')({ S, save, vind, tekst, nu, log });
+  return { rtgone: { state, ...afsluiten,
     intentieMaak: (body, actor, idem) => eenmalig('intentie', 'intenties', body, actor, () => intentieMaak(body, actor), idem),
     belofteMaak: (body, actor, idem) => eenmalig('belofte', 'beloften', body, actor, () => belofteMaak(body, actor), idem),
     frictieMaak: (body, actor, idem) => eenmalig('frictie', 'fricties', body, actor, () => frictieMaak(body, actor), idem),

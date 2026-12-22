@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
-    "mutationContracts": 5571,
+    "routes": 5704,
+    "mutationContracts": 5575,
     "screens": 329
   },
   "classifications": [
@@ -8094,6 +8094,7 @@
       "server/routes/member/aitegoed.js",
       "server/routes/member/bureau-lus.js",
       "server/routes/member/bureau.js",
+      "server/routes/member/comm-stand.js",
       "server/routes/member/comm.js",
       "server/routes/member/genootschap-gezin.js",
       "server/routes/member/genootschap.js",
@@ -14438,9 +14439,9 @@
         "/api/rtgone"
       ],
       "behaviourEvidence": {
-        "routeCount": 16,
-        "mutationRoutes": 16,
-        "declaredMutationSemantics": 4,
+        "routeCount": 20,
+        "mutationRoutes": 20,
+        "declaredMutationSemantics": 8,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 4,

@@ -104,8 +104,18 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
       meta: { sleutel: 'paar:' + paar.join('|') } }, opties || {}));
   }
 
+  /* Wie er TEGENOVER een deelnemer zit, voor de poorten van de routes
+     (blokkade, verbonden). Smaller dan gesprekVan en alleen voor wie zelf in
+     het gesprek zit: een buitenstaander leert hier niets, ook niet dat het
+     gesprek bestaat. */
+  function tegenover(gid, key) {
+    const g = gesprekVan(String(gid || ''));
+    if (!magErin(g, key)) return null;
+    return { soort: g.soort, anderen: g.deelnemers.filter((d) => d !== key) };
+  }
+
   return { G, B, S, GKijk, BKijk, standVan, standZet, gesprekVan, magErin, eis,
-    gesprekMaak, gesprekMetSleutel, tussen };
+    gesprekMaak, gesprekMetSleutel, tussen, tegenover };
 }
 
 module.exports = { maakGesprek, MAX_DEELNEMERS };

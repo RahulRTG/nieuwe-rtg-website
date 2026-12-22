@@ -2094,6 +2094,17 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['zonder pipefail', vervang('defaults:\n  run:\n    shell: bash\n', ''), scripts, /pipefail/],
     ['een voorwaarde', vervang(storm, storm.replace('        run:', '        if: always()\n        run:')), scripts, /voorwaarde/],
     ['meer in het blok', vervang(storm, storm.replace('tee beproeving.log', 'grep -v ruis')), scripts, /run-blok/],
+    /* Naherstel 1 van de maat, tegenkeuring, code: elke weigering een eigen
+       vorm. Zonder de telling van de regels (mutant B11), met elke lognaam
+       (B12), zonder continue-on-error (B4) of zonder de standaard van de job
+       (B20) aanvaardde de Slotsuite elk van deze, en zei ze dat ze de storm in
+       de vorm van de keten draait terwijl de keten meer eist of minder telt. */
+    ['een tweede regel na de storm', vervang(storm, storm.replace('        run: npm run beproeving 2>&1 | tee beproeving.log\n',
+      '        run: |\n          npm run beproeving 2>&1\n          test -s BEPROEVING.json\n')), scripts, /run-blok/],
+    ['iets achter tee', vervang(storm, storm.replace('tee beproeving.log', 'tee beproeving.log && grep -q PASS beproeving.log')), scripts, /run-blok/],
+    ['de storm mag zakken', vervang(storm, storm + '        continue-on-error: true\n'), scripts, /voorwaarde/],
+    ['een andere schil als standaard van de job', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap',
+      '    timeout-minutes: 60\n    defaults:\n      run:\n        shell: sh\n    env:\n      # Alleen wat ELKE stap'), scripts, /pipefail/],
     ['een ketenwaarde', vervang(storm, storm + '        env:\n          RTG_X: ${{ github.sha }}\n'), scripts, /kan hier niet draaien/],
     ['een voorziening', vervang(storm, storm + '        env:\n          DATABASE_URL: postgres://localhost/rtg\n'), scripts, /vraagt postgres/],
     ['een matrix', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        x: [1, 2]\n    env:\n      # Alleen wat ELKE stap'), scripts, /matrix/],

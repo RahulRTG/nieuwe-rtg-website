@@ -141,6 +141,8 @@ const api = {
   /* Een merkteken onder zo'n doelsleutel: dezelfde tekst geeft hetzelfde teken,
      en zonder de sleutel is het niet na te rekenen. Zonder sleutel null. */
   merkVoor: (doel, tekst) => kluis.signMet(kluis.sleutelVoor(doel), tekst),
+  // scrypt op de kosten van een wachtwoord, voor de sleutelwoorden (./wachtwoord.js)
+  geheimkosten: require('./wachtwoord').geheimkosten,
   /* Routes bewaren nooit een rauw eenmalig bewijs in een dossier. Ook deze
      afdruk/vergelijking loopt via de accountsgevel, zodat geen route het
      binnenwerk van de identiteitskluis rechtstreeks hoeft te importeren. */

@@ -84,8 +84,7 @@ const schrijfHash = (salt, hash, N, r, p) =>
    inlogpoging genoeg om de server minutenlang te laten malen en zijn geheugen op
    te eten -- een denial of service via een veld dat er onschuldig uitziet. Een
    hash met waarden buiten deze grenzen is geen hash maar rommel, en rommel faalt
-   dicht. De sleutelwoorden dragen hun kosten ook in de rij en lezen ze langs
-   dezelfde grenzen (../kern/sleutelwoorden-kluis.js). */
+   dicht. */
 const kostenGeldig = (N, r, p) => [N, r, p].every(Number.isInteger) &&
   N >= 1024 && N <= 1048576 && r >= 1 && r <= 32 && p >= 1 && p <= 16;
 
@@ -141,7 +140,15 @@ function moetVernieuwen(stored) {
   return h.oud || h.N < SCRYPT_N || h.r < SCRYPT_R || h.p < SCRYPT_P;
 }
 
+/* Voor een geheim dat iemand uit zijn hoofd kent en dat niet hier woont (de
+   sleutelwoorden, ../kern/sleutelwoorden-kluis.js): dezelfde scrypt, de kosten
+   van nu en dezelfde grenzen op kosten uit de opslag. De gevel geeft dit door. */
+const geheimkosten = Object.freeze({
+  nu: Object.freeze({ N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P }), geldig: kostenGeldig,
+  scrypt: (geheim, zout, lengte, k) => scryptAsync(geheim, zout, lengte, scryptOpties(k.N, k.r, k.p))
+});
+
 module.exports = {
   scryptAsync, hashPasswordSync, hashDemoSync, hashPassword, verifyPassword, moetVernieuwen,
-  scryptOpties, kostenGeldig, SCRYPT_N, SCRYPT_R, SCRYPT_P, DEMO_N
+  geheimkosten, SCRYPT_N, SCRYPT_R, SCRYPT_P, DEMO_N
 };

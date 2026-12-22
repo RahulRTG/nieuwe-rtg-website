@@ -43,17 +43,16 @@
    zolang er nog oude rijen zijn; de meting staat in ./sleutelwoorden.js. */
 'use strict';
 
-const { scryptAsync, scryptOpties, kostenGeldig, SCRYPT_N, SCRYPT_R, SCRYPT_P } = require('../accounts/wachtwoord');
-
 const AANTAL = 4;                                      // zoveel woorden onthoudt een lid
 const RECEPT = 'sleutelwoorden-v1';                    // tevens het doel van de zegelsleutel
 const LENGTE = 32;
-const NU = { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P };
 const TOEN = { N: 16384, r: 8, p: 1 };                 // een rij zonder recept
 
 module.exports = function maakWoordkluis({ crypto, accounts, bewerkCollectie, veeg, log }) {
   if (!accounts || typeof accounts.sleutelVoor !== 'function')
     throw new Error('sleutelwoorden: zonder accounts.sleutelVoor is er geen sleutel voor het zegel, en kaal bewaren we ze niet.');
+  // dezelfde scrypt en dezelfde kosten als het wachtwoord, langs de gevel van de kluis
+  const { nu: NU, geldig: kostenGeldig, scrypt } = accounts.geheimkosten;
 
   function zegelsleutel() {
     const sleutel = accounts.sleutelVoor(RECEPT), vinger = accounts.sleutelVoor(RECEPT + '|kid');
@@ -61,7 +60,6 @@ module.exports = function maakWoordkluis({ crypto, accounts, bewerkCollectie, ve
     return { sleutel, merk: 's-' + vinger.toString('hex').slice(0, 8) };
   }
   const zegel = (sleutel, uitkomst) => crypto.createHmac('sha256', sleutel).update(uitkomst).digest();
-  const scrypt = (woord, zout, k) => scryptAsync(woord, zout, LENGTE, scryptOpties(k.N, k.r, k.p));
   const kosten = new Map();                            // wat er voorkomt; die van nu altijd
   const ken = ({ N, r, p }) => { const naam = [N, r, p].join(); if (!kosten.has(naam)) kosten.set(naam, { N, r, p }); };
   ken(NU);
@@ -96,7 +94,7 @@ module.exports = function maakWoordkluis({ crypto, accounts, bewerkCollectie, ve
     for (const woord of woorden) {
       const zout = crypto.randomBytes(16);
       uit.push({ ...NU, zout: zout.toString('base64'),
-        hash: zegel(sleutel, await scrypt(woord, zout, NU)).toString('base64') });
+        hash: zegel(sleutel, await scrypt(woord, zout, LENGTE, NU)).toString('base64') });
     }
     return { recept: RECEPT, sleutel: merk, at: new Date().toISOString(), woorden: uit };
   }
@@ -113,7 +111,7 @@ module.exports = function maakWoordkluis({ crypto, accounts, bewerkCollectie, ve
     const langs = [...kosten.values()];
     let raak = false;
     for (const woord of woorden) for (const k of langs)
-      if (crypto.timingSafeEqual(zegel(sleutel, await scrypt(woord, zout, k)), hoort)) raak = true;
+      if (crypto.timingSafeEqual(zegel(sleutel, await scrypt(woord, zout, LENGTE, k)), hoort)) raak = true;
     return raak;
   }
 

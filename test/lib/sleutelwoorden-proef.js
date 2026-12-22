@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const { maakSleutelwoorden } = require('../../server/kern/sleutelwoorden');
 const { maakPinSlot } = require('../../server/pinslot');
 const { afleidSleutel } = require('../../server/accounts/kluis');
-const { SCRYPT_N, SCRYPT_R, SCRYPT_P } = require('../../server/accounts/wachtwoord');
+const { geheimkosten, SCRYPT_N, SCRYPT_R, SCRYPT_P } = require('../../server/accounts/wachtwoord');
 
 const WOORDEN = ['lavendel', 'kompas', 'orkaan', 'veranda'];
 
@@ -18,7 +18,7 @@ function maakProef({ users = {}, db = { data: {} }, geheim = crypto.randomBytes(
   slot = slot || maakPinSlot({ beveilig: beveilig || { meld: (...a) => meldingen.push(a) } });
   const accounts = {
     findByLogin: (login) => users[String(login || '').toLowerCase().trim()] || null,
-    sleutelVoor: (doel) => afleidSleutel(geheim, doel)
+    sleutelVoor: (doel) => afleidSleutel(geheim, doel), geheimkosten
   };
   const bewerkCollectie = (naam, werk) => {
     const kopie = JSON.parse(JSON.stringify(db.data[naam] || {}));

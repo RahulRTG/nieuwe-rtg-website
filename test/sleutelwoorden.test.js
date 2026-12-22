@@ -19,13 +19,14 @@ const { maakPinSlot } = require('../server/pinslot');
 /* De echte afleiding van de zegelsleutel, met een eigen geheim: de kluis zelf
    is in een los toetsproces niet geopend. */
 const { afleidSleutel } = require('../server/accounts/kluis');
+const { geheimkosten } = require('../server/accounts/wachtwoord');
 const GEHEIM = crypto.randomBytes(32).toString('hex');
 
 // een nep-kluis + nep-accounts, zodat we de kern los kunnen beproeven
 function opstelling(users) {
   const db = { data: {} };
   const accounts = { findByLogin: (login) => users[String(login || '').toLowerCase()] || null,
-    sleutelVoor: (doel) => afleidSleutel(GEHEIM, doel) };
+    sleutelVoor: (doel) => afleidSleutel(GEHEIM, doel), geheimkosten };
   const sw = maakSleutelwoorden({ db, save: () => {}, crypto, accounts, slot: maakPinSlot() });
   return sw;
 }

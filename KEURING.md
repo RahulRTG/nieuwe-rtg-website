@@ -605,9 +605,9 @@ erfregel 22 en zonder beide 22: vervalt de erfregel, dan telt ook de triage in
 `alleenKeten` en staat het getal boven het doel. Daarna ging de meetronde
 terug naar de keten: hij leest het routejournaal dat de suite met dekking in
 zijn eigen job schrijft (soort `producent`), en die suite draait hier niet
-voor hem. Sindsdien is het 22, zonder INVOER 22, zonder de erfregel 23 en
-zonder beide 23: ook met beide lezingen staat `alleenKeten` boven het doel
-van 21.
+voor hem. Toen werd het 22, zonder INVOER 22, zonder de erfregel 23 en
+zonder beide 23: ook met beide lezingen stond `alleenKeten` boven het doel
+van 21. Wat het nu is, staat bij de eindkop hieronder.
 
 **De maat van lokaal is een besluit van de eigenaar** (21 december 2026,
 's avonds, via meerkeuze). Gekozen: "Volledige lokale ronde (Aanbevolen)". Een
@@ -634,17 +634,18 @@ dezelfde meting en zonder normsleutel: `telling.alleenKetenGewoneRonde` en
 vermeldingen zouden zijn als alleen de keten-stap van de Slotsuite telde. De
 grens van het register noemt beide getallen uit zijn eigen meting.
 
-Gemeten op de eindkop van deze tak: `alleenKeten` 22, `ketenEigen` 10,
+Gemeten bij dat besluit: `alleenKeten` 22, `ketenEigen` 10,
 `alleenKetenTotaal` 32 (vermeldingen 23, 10 en 33); als alleen de keten-stap
 van de Slotsuite telde, `alleenKeten` 41 (vermeldingen 42). Verder
 `deelsLokaal` 33, `deelsLokaalRijen` 49, `deelsLokaalRedenen` 58, `herleid` 1,
 en de sporten staan 4 en stap 8. De 34 voor `deelsLokaalRijen` die een
 eerdere stand van deze tak noemde, hoorde bij de strengere maat, net als
 staat 1 en stap 11; de ratel `bewijsDeelsLokaalRijen` hoort op de eindmeting
-op de maat van het besluit. Wat de twee lezingen kosten, opnieuw gemeten met
-mutanten in een kloon op deze maat: 22, zonder INVOER 22, zonder de erfregel
-23 en zonder beide 23, alle vier boven het doel van 21 (in het strengere getal
-41, 41, 42 en 42). Er moet dus nog minstens een mechanisme echt lokaal worden.
+op de maat van het besluit (de eindkop hieronder). Wat de twee lezingen toen
+kostten, opnieuw gemeten met mutanten in een kloon op deze maat: 22, zonder
+INVOER 22, zonder de erfregel 23 en zonder beide 23, alle vier boven het doel
+van 21 (in het strengere getal 41, 41, 42 en 42). Er moest dus nog minstens
+een mechanisme echt lokaal worden; de twee stappen hieronder deden dat.
 
 Daarna draait de Slotsuite de storm van `ronde.yml#beproeving` in zijn vorm
 (`beproevingVanKeten` in `scripts/slotsuite.js`): dezelfde opdracht met de
@@ -654,8 +655,8 @@ de storm van performance-debt in `lokaalNiet`. Gemeten na die stap:
 `alleenKeten` 21, `ketenEigen` 10, `alleenKetenTotaal` 31 (vermeldingen 22, 10
 en 32), strenger 40 (vermeldingen 41); `deelsLokaal` 34, `deelsLokaalRijen` 50,
 `deelsLokaalRedenen` 59, `herleid` 1, en de sporten staan 4 en stap 8. De twee
-lezingen kosten nu: 21, zonder INVOER 21, zonder de erfregel 22 en zonder
-beide 22 (strenger 40, 40, 41 en 41). Met beide lezingen staat `alleenKeten`
+lezingen kostten toen: 21, zonder INVOER 21, zonder de erfregel 22 en zonder
+beide 22 (strenger 40, 40, 41 en 41). Met beide lezingen stond `alleenKeten`
 op het doel van 21, zonder de erfregel erboven.
 
 Daarna eist de keten-laag van de Slotsuite ook `webkit`: de mobiele inhoud en
@@ -667,9 +668,23 @@ is de ronde niet groen. Daarmee tellen `test/kantoordeur.e2e.js` en
 in `lokaalNiet`. Gemeten na die stap: `alleenKeten` 19, `ketenEigen` 10,
 `alleenKetenTotaal` 29 (vermeldingen 20, 10 en 30), strenger 38 (vermeldingen
 39); `deelsLokaal` 36, `deelsLokaalRijen` 52, `deelsLokaalRedenen` 61,
-`herleid` 1, en de sporten staan 4 en stap 8. De twee lezingen kosten nu: 19,
-zonder INVOER 19, zonder de erfregel 20 en zonder beide 20 (strenger 38, 38,
-39 en 39): alle vier onder het doel van 21.
+`herleid` 1, en de sporten staan 4 en stap 8. De twee lezingen kosten na die
+stap: 19, zonder INVOER 19, zonder de erfregel 20 en zonder beide 20
+(strenger 38, 38, 39 en 39): alle vier onder het doel van 21.
+
+**De eindkop van deze tak**, uit de meter (`meet().telling`) na die twee
+stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29
+(vermeldingen 20, 10 en 30); als alleen de keten-stap van de Slotsuite telde,
+`alleenKeten` 38 (vermeldingen 39). Verder `deelsLokaal` 36,
+`deelsLokaalRijen` 52, `deelsLokaalRedenen` 61, `herleid` 1, en de sporten
+staan 4 en stap 8. Dat `deelsLokaalRijen` van 49 via 50 naar 52 ging, is
+eerlijk: elk mechanisme dat lokaal werd, nam de rij mee die hier nog niet zo
+draait (`ronde.yml:412`, de storm van performance-debt, en de ondiepe
+checkout van `desktop-standard.yml:56` en `:107`, elk soort `checkout`).
+Daarom: de ratel `bewijsDeelsLokaalRijen` hoort op 52, niet op de 49 van het
+besluit. De twee lezingen kosten hier 19, zonder INVOER 19, zonder de
+erfregel 20 en zonder beide 20 (strenger 38, 38, 39 en 39).
+`test/bewijsladder.test.js` houdt deze alinea bij de meter, zoals de grens.
 
 Hoe lang een volle ronde duurt, is hier niet gemeten. De proefdraai van 21
 december 2026 duurde samen ongeveer 143 minuten, maar daarvan was 84 de

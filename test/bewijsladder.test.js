@@ -1073,6 +1073,42 @@ test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze
   assert.equal(Number(streng[1]), uit.telling.alleenKetenGewoneRonde, 'de strenge prijs hoort bij een andere telling: meet hem opnieuw met mutanten');
 });
 
+/* DE EINDKOP IN KEURING.md PAR. 7 IS DIE VAN DE METER (integratie, 22
+   december 2026). Herstel A schreef in par. 7 "Gemeten op de eindkop van deze
+   tak: `alleenKeten` 22", met `deelsLokaalRijen` 49 en de zin dat de ratel
+   `bewijsDeelsLokaalRijen` op de eindmeting hoort. De bouwer zette er twee
+   stappen achter (de storm van ronde.yml#beproeving en webkit in de
+   keten-laag), en die zin bleef staan: samen noemde par. 7 een eindkop die
+   het niet meer was, en de registerronde leest daar het getal van de ratel.
+   De kop van scripts/lib/ketenklasse.js zei hetzelfde over de prijs ("Dat is
+   ook de prijs op de maat"). De grens houdt de toets hierboven bij de meter;
+   par. 7 nu ook: precies een alinea noemt de eindkop, met de getallen van de
+   meter, de ratel op zijn deelsLokaalRijen en de prijs bij zijn alleenKeten.
+   De kop van ketenklasse.js noemt geen prijs van nu, maar wijst naar de grens. */
+test('KEURING.md par. 7 noemt een eindkop, en dat is de telling van de meter', () => {
+  const fs = require('fs'), path = require('path');
+  const t = meet().telling;
+  const tekst = fs.readFileSync(path.join(__dirname, '..', 'KEURING.md'), 'utf8');
+  const van = tekst.indexOf('\n## 7. '), tot = tekst.indexOf('\n## 8. ');
+  assert.ok(van >= 0 && tot > van, 'KEURING.md heeft geen par. 7 voor par. 8');
+  const kop = tekst.slice(van, tot).split(/\n\s*\n/).map(a => a.replace(/\s+/g, ' ')).filter(a => /eindkop van deze tak/.test(a));
+  assert.equal(kop.length, 1, 'par. 7 noemt de eindkop van deze tak niet in precies een alinea');
+  const getal = (re, wat) => { const m = re.exec(kop[0]); assert.ok(m, 'de eindkop noemt ' + wat + ' niet'); return m.slice(1).map(Number); };
+  assert.deepEqual(getal(/`alleenKeten` (\d+), `ketenEigen` (\d+), `alleenKetenTotaal` (\d+) \(vermeldingen (\d+), (\d+) en (\d+)\)/, 'de telling'),
+    [t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal]);
+  assert.deepEqual(getal(/als alleen de keten-stap van de Slotsuite telde, `alleenKeten` (\d+) \(vermeldingen (\d+)\)/, 'het strengere getal'),
+    [t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde]);
+  assert.deepEqual(getal(/`deelsLokaal` (\d+), `deelsLokaalRijen` (\d+), `deelsLokaalRedenen` (\d+), `herleid` (\d+), en de sporten staan (\d+) en stap (\d+)/, 'de rest'),
+    [t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid, t.staat, t.stap]);
+  assert.deepEqual(getal(/de ratel `bewijsDeelsLokaalRijen` hoort op (\d+)/, 'de ratel'), [t.deelsLokaalRijen]);
+  assert.deepEqual(getal(/(\d+), zonder INVOER \d+, zonder de erfregel \d+ en zonder beide \d+/, 'de prijs'), [t.alleenKeten]);
+  assert.deepEqual(getal(/\(strenger (\d+), \d+, \d+ en \d+\)/, 'de strenge prijs'), [t.alleenKetenGewoneRonde]);
+  const kk = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'lib', 'ketenklasse.js'), 'utf8');
+  const kkKop = kk.slice(0, kk.indexOf('*/')).replace(/\s+/g, ' ');
+  assert.doesNotMatch(kkKop, /Dat is ook de prijs/, 'de kop van ketenklasse.js noemt een prijs als stand van nu');
+  assert.match(kkKop, /De stand van nu staat in de grens van scripts\/bewijsladder\.js/);
+});
+
 /* ============================================================================
    DE BEWIJSGRAAD VAN EEN SPORT -- de zwakste premisse, niet de sterkste.
 

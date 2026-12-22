@@ -48,12 +48,12 @@
        21, zonder de erfregel 22 en zonder beide 22. Daarna ging de meetronde
        terug naar de keten (hij leest het routejournaal van de suite in zijn
        eigen job, soort producent): 22, zonder INVOER 22, zonder de erfregel
-       23 en zonder beide 23, alle vier boven het doel. Dat is ook de prijs
-       op de maat die de eigenaar op 21 december 2026 koos (de volledige
-       lokale ronde, --alle; opnieuw gemeten): 22, 22, 23 en 23, en als alleen
-       de keten-stap van de Slotsuite telde 41, 41, 42 en 42. De stand van nu
-       staat in de grens van scripts/bewijsladder.js, en
-       test/bewijsladder.test.js houdt die bij de meter;
+       23 en zonder beide 23, alle vier boven het doel. Op de maat die de
+       eigenaar op 21 december 2026 koos (de volledige lokale ronde, --alle)
+       was het bij dat besluit ook 22, 22, 23 en 23, strenger 41, 41, 42 en
+       42; daarna draaide de Slotsuite meer in de vorm van de keten (KEURING.md
+       par. 7). De stand van nu staat in de grens van scripts/bewijsladder.js,
+       en test/bewijsladder.test.js houdt die bij de meter;
      - een besluit dat nog open staat, telt als lokaliseerbaar: codeql-verdict
        (D5) en de GITHUB_ACTIONS-grendel van mutationproof (D7) hebben hier geen
        klasse. Alleen macOS (D8) valt in `platform`, en dat zolang het profiel

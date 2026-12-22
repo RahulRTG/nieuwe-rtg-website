@@ -44,12 +44,12 @@ test.before(async () => {
         assert.ok(req.headers['idempotency-key']);
         assert.equal(form.get('payment_intent_data[setup_future_usage]'), 'off_session');
         assert.equal(form.get('success_url'), 'https://rtg.example/apps/geld.html?abonnement=herstel#lidmaatschap');
-        assert.equal(form.get('line_items[0][price_data][unit_amount]'), '25000');
+        assert.equal(form.get('line_items[0][price_data][unit_amount]'), '6500');
         const metadata = { referentie: form.get('metadata[referentie]'), toestemmingRef: form.get('metadata[toestemmingRef]') };
         sessie = { id: 'cs_http', mode: 'payment', status: 'open', payment_status: 'unpaid',
           payment_intent: 'pi_http', customer: 'cus_http', client_reference_id: metadata.referentie,
-          metadata, amount_total: 25000, currency: 'eur', url: 'https://checkout.stripe.com/c/synthetisch' };
-        intent = { id: 'pi_http', status: 'requires_action', amount: 25000, amount_received: 0,
+          metadata, amount_total: 6500, currency: 'eur', url: 'https://checkout.stripe.com/c/synthetisch' };
+        intent = { id: 'pi_http', status: 'requires_action', amount: 6500, amount_received: 0,
           currency: 'eur', metadata, customer: 'cus_http', payment_method: 'pm_http', latest_charge: 'ch_http',
           setup_future_usage: 'off_session' };
         uit = sessie;
@@ -115,7 +115,7 @@ test('echte HTTP-herstart sluit instroom na tekenen, niet eigen betalen, herstel
   assert.equal(gemaakt, 1);
   assert.equal((await eigen('herstel', { contractId })).body.status, 'WACHT_OP_KLANT');
   assert.equal(inspecteer().tier, 'guest');
-  sessie.status = 'complete'; sessie.payment_status = 'paid'; intent.status = 'succeeded'; intent.amount_received = 25000;
+  sessie.status = 'complete'; sessie.payment_status = 'paid'; intent.status = 'succeeded'; intent.amount_received = 6500;
   const raw = JSON.stringify({ id: 'evt_http_abonnement', type: 'checkout.session.completed', data: { object: sessie } });
   const tijd = Math.floor(Date.now() / 1000);
   const handtekening = crypto.createHmac('sha256', env.STRIPE_WEBHOOK_SECRET).update(tijd + '.' + raw).digest('hex');

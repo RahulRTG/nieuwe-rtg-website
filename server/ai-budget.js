@@ -27,9 +27,8 @@
    ze zijn staat in README.md ("Het AI-budget per persoon"). Twee dingen die je
    moet weten voordat je een getal aanraakt:
 
-     - Het venster doet meer dan het bedrag. EUR 0,50 per dag is over een maand
-       ook EUR 15. Het verschil tussen gratis en RTG Pass is dus VRIJHEID (mag
-       je je maand op een dag opmaken) en niet volume.
+     - Gratis heeft geen externe AI (PRIJZEN.md par. 10); kantoorwerk is werk
+       van het huis en telt niet als gratis.
      - Een oppervlak van de RTFoundation telt wel mee maar sluit NOOIT. Dat
        volgt uit test/modelkeuze.test.js: wat een kind te horen krijgt is geen
        kostenpost. Alleen het huisplafond kan die aanroepen nog stoppen.
@@ -39,10 +38,8 @@
    CLAUDE.md (geen kunstmatige urgentie) en LIFE.md (een relatie is geen
    trechter).
 
-   DE MUNT. De prijstabel van de meter staat in DOLLAR, want zo factureren de
-   aanbieders; deze budgetten staan in EURO. De koers daartussen veroudert net
-   zo hard als die prijstabel, staat hieronder met een peildatum, en is er om
-   een orde van grootte te bewaken -- niet om een boekhouding op te baseren.
+   DE MUNT: de meter rekent in dollar, deze budgetten in euro; de koers staat
+   met peildatum in ./ai-budget-beleid.js.
    ========================================================================== */
 'use strict';
 const klok = require('./lib/klok');
@@ -105,6 +102,10 @@ function magNog(opties, nu) {
   const o = opties || {};
   const vrij = o.vrijgesteld !== undefined ? o.vrijgesteld : vrijgesteldPad(ctx.pad());
   if (vrij) return { mag: true, vrijgesteld: true };
+  /* Een medewerker of de eigenaar heeft geen ledensessie en zou anders
+     op zijn IP als GRATIS tellen -- en gratis heeft sinds 21 december 2026 geen
+     externe AI. Kantoorwerk is werk van het huis: het huisplafond is de grens. */
+  if ((o.kantoor !== undefined ? o.kantoor : ctx.kantoor())) return { mag: true, kantoor: true };
   const sessie = o.sessie !== undefined ? o.sessie : ctx.sessie();
   const ip = o.ip !== undefined ? o.ip : ctx.ip();
   const sleutel = sleutelVan(sessie, ip);
@@ -132,6 +133,7 @@ function magNog(opties, nu) {
    kost, hij wordt er alleen niet op afgesloten. */
 function boek(usd, opties, nu) {
   const o = opties || {};
+  if ((o.kantoor !== undefined ? o.kantoor : ctx.kantoor())) return null;   // huiswerk
   const sessie = o.sessie !== undefined ? o.sessie : ctx.sessie();
   const ip = o.ip !== undefined ? o.ip : ctx.ip();
   const sleutel = sleutelVan(sessie, ip);

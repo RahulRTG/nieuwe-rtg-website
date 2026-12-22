@@ -287,3 +287,21 @@ test('12. de sessie wordt pas op het moment van de aanroep gelezen', () => {
     assert.equal(budget.magNog(undefined, T).pas, 'lifestyle', 'en nu wordt hij wel gezien');
   });
 });
+
+test('13. kantoorwerk is werk van het huis, geen gratis bezoeker', () => {
+  /* Een medewerker heeft geen ledensessie. Zonder deze regel telde de
+     curatieronde van het kantoor op het IP als GRATIS, en gratis heeft geen
+     externe AI meer: het kantoor viel stil (test/salon-curatie.test.js 8). */
+  bak();
+  const req = { ip: '127.0.0.1', path: '/api/office/salon/belang/beoordeel', officeKey: 'user-7' };
+  ctx.inContext({ ip: req.ip, req }, () => {
+    const uit = budget.magNog(undefined, T);
+    assert.equal(uit.mag, true);
+    assert.equal(uit.kantoor, true);
+    assert.equal(budget.boek(5, undefined, T), null, 'de meter telt het, niet een persoonsbudget');
+  });
+  req.officeKey = null;
+  ctx.inContext({ ip: req.ip, req }, () => {
+    assert.equal(budget.magNog(undefined, T).mag, false, 'zonder kantoorhandvat is het gewoon gratis');
+  });
+});

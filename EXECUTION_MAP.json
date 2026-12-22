@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-22T09:36:58.884Z",
-   "commit": "7d47c1b2",
+   "op": "2026-12-22T12:49:11.059Z",
+   "commit": "f47cb980c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5308,6 +5308,7 @@
      "server/betaal/connect",
      "server/betaal/uitbetaalgate.json",
      "server/config",
+     "server/data",
      "server/db",
      "server/db/tx",
      "server/foundation",
@@ -5569,6 +5570,7 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
+     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -6628,7 +6630,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "8e9e1203dde009db",
+  "ROUTEBRON.json": "325d96e4ca8156fa",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6710,10 +6712,10 @@
   }
  },
  "telling": {
-  "capabilities": 5597,
+  "capabilities": 5602,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 74,
+  "zonderHerhaalproef": 79,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -44800,7 +44802,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/toegang.js",
-    "regel": 155,
+    "regel": 156,
     "samengesteld": false
    },
    "herhaling": "beschermd",

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-22T09:36:58.884Z",
-  "commit": "7d47c1b2",
+  "op": "2026-12-22T12:49:11.059Z",
+  "commit": "f47cb980c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5306,6 +5306,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5567,6 +5568,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6636,9 +6638,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5708,
+  "routerRoutes": 5713,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5704,
+  "routerRoutesMetBestand": 5709,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6646,9 +6648,9 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 789,
+  "alleenRouter": 794,
   "alleenBron": 335,
-  "toetsbaarPct": 86.2
+  "toetsbaarPct": 86.1
  },
  "verschillen": [
   {
@@ -30266,7 +30268,7 @@
   {
    "route": "POST /api/office/state",
    "bestand": "server/routes/office/toegang.js",
-   "regel": 155,
+   "regel": 156,
    "samengesteld": false
   },
   {

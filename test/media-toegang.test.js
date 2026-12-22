@@ -15,9 +15,11 @@
       een korte publieke cache en niet een jaar immutable;
    5. een nieuwe upload is standaard privé.
 
-   De bestandsnaam achter een link is versleuteld; de toets kent de sleutel
-   (RTG_ENC_KEY) en haalt hem eruit, zodat hij kan bewijzen dat de kale route
-   precies DAT bestand weigert. Draai: node --test test/media-toegang.test.js */
+   De bestandsnaam achter een link is versleuteld; de toets kent de sleutel (een
+   doelsleutel uit RTG_SECRET_KEY) en haalt hem eruit, zodat hij kan bewijzen dat
+   de kale route precies DAT bestand weigert. Tot 22 december 2026 volgde die
+   sleutel uit RTG_ENC_KEY, en was elke link een offline toets voor de opslag.
+   Draai: node --test test/media-toegang.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -30,20 +32,23 @@ const { registreerGratis } = require('../scripts/lib/gratisaccount');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==';
 const ENC = 'b'.repeat(64);
-const SLEUTEL = crypto.createHash('sha256').update('rtg-media-link-v1\0').update(ENC).digest();
+const SECRET = 'd'.repeat(64);
+const { afleidSleutel } = require('../server/accounts/kluis');
+const linkSleutel = basis => crypto.createHash('sha256').update('rtg-media-link-v1\0').update(basis).digest();
+const SLEUTEL = linkSleutel(afleidSleutel(Buffer.from(SECRET, 'hex'), 'media-link'));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-media-toegang-'));
 let srv, base;
 
-function ontsleutel(token) {
+function ontsleutel(token, sleutel = SLEUTEL) {
   const raw = Buffer.from(token, 'base64url');
-  const d = crypto.createDecipheriv('aes-256-gcm', SLEUTEL, raw.subarray(0, 12));
+  const d = crypto.createDecipheriv('aes-256-gcm', sleutel, raw.subarray(0, 12));
   d.setAAD(Buffer.from('rtg-media-link-v1'));
   d.setAuthTag(raw.subarray(12, 28));
   return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8'));
 }
-function maakToken(payload) {
+function maakToken(payload, sleutel = SLEUTEL) {
   const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', SLEUTEL, iv);
+  const c = crypto.createCipheriv('aes-256-gcm', sleutel, iv);
   c.setAAD(Buffer.from('rtg-media-link-v1'));
   const enc = Buffer.concat([c.update(Buffer.from(JSON.stringify(payload))), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64url');
@@ -84,7 +89,7 @@ async function alsOnbestaand(url, wie, token) {
 }
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: ENC, DEMO_SUPPLIER: 'KIKUNOI' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: ENC, RTG_SECRET_KEY: SECRET, DEMO_SUPPLIER: 'KIKUNOI' } });
   base = srv.base;
 });
 test.after(() => {
@@ -170,6 +175,71 @@ test(LINKROUTE + ': een vervalste of verlopen link opent niets', async () => {
   const nep = Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64url');
   assert.equal((await haal('/media/t/' + nep)).status, 404, 'een link met een andere sleutel opent niets');
   assert.equal((await haal('/media/')).status, 404, 'er is geen lijst van de map');
+});
+
+/* Wie een link heeft en een gok naar RTG_ENC_KEY, kan die gok thuis nakijken zodra
+   de linksleutel eruit volgt. Dit zijn de afleidingen die in deze codebase
+   voorkomen: rauw, als tekst, een SHA-256, met het linklabel en via een
+   doelsleutel. Geeft wat de link prijsgeeft, of null. */
+function gokMetOpslagsleutel(token, enc) {
+  const gokken = [];
+  for (const b of [Buffer.from(enc, 'hex'), Buffer.from(enc, 'utf8'), crypto.createHash('sha256').update(enc).digest()]) {
+    const doel = afleidSleutel(b, 'media-link');
+    if (b.length === 32) gokken.push(b);
+    gokken.push(linkSleutel(b), crypto.createHash('sha256').update(b).digest(), doel, linkSleutel(doel));
+  }
+  for (const k of gokken) { try { return ontsleutel(token, k); } catch (e) { /* deze niet */ } }
+  return null;
+}
+
+test('een link is geen offline toets voor RTG_ENC_KEY', async () => {
+  const A = await lid();
+  const p = await api('/api/salon/plaats', { tekst: 'test', media: [{ beeld: PNG, alt: 'x' }], publiek: 'alleenik' }, A);
+  const token = p.body.post.media[0].src.slice('/media/t/'.length);
+  const naam = ontsleutel(token).n;
+  assert.match(naam, /^[0-9a-f]{32}\.png$/, 'de linksleutel volgt uit RTG_SECRET_KEY en het doel, en uit niets anders');
+  const oud = maakToken({ n: naam, e: Date.now() + 60000 }, linkSleutel(ENC));
+  assert.equal(gokMetOpslagsleutel(oud, ENC).n, naam, 'controle: een link van de oude soort verraadt een goede gok');
+  assert.equal(gokMetOpslagsleutel(token, ENC), null, 'met de juiste opslagsleutel in de hand blijft de link dicht');
+  assert.equal((await haal('/media/t/' + oud)).status, 404, 'en de server neemt een link van de oude soort niet meer aan');
+});
+
+test('zonder geheim een willekeurige processleutel, en nooit alsnog RTG_ENC_KEY', () => {
+  const t = require('../server/media/toegang');
+  const naam = 'a'.repeat(32) + '.png', stond = process.env.RTG_ENC_KEY;
+  process.env.RTG_ENC_KEY = ENC;
+  try {
+    for (const geheim of [undefined, () => null, () => { throw new Error('de kluis is nog dicht'); }]) {
+      t.zet({ geheim });
+      const token = t.teken(naam);
+      assert.equal(t.leesLink(token), naam, 'binnen dit proces werkt de link');
+      assert.equal(gokMetOpslagsleutel(token, ENC), null);
+    }
+  } finally {
+    if (stond === undefined) delete process.env.RTG_ENC_KEY; else process.env.RTG_ENC_KEY = stond;
+    t.zet({});
+  }
+});
+
+/* Productie draait meer dan een server. De linksleutel hangt aan RTG_SECRET_KEY,
+   en die is daar verplicht en gelijk; de datamap van een server doet niet mee. */
+test('een link van de ene server opent op de andere, en niet onder een ander RTG_SECRET_KEY', async () => {
+  const A = await lid();
+  const p = await api('/api/salon/plaats', { tekst: 'test', media: [{ beeld: PNG, alt: 'x' }], publiek: 'alleenik' }, A);
+  const src = p.body.post.media[0].src, naam = naamUitLink(src);
+  const hier = await haal(src);
+  assert.equal(hier.status, 200);
+  for (const [secret, status] of [[SECRET, 200], ['e'.repeat(64), 404]]) {
+    const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-media-tweede-'));
+    fs.mkdirSync(path.join(map, 'media'));
+    fs.copyFileSync(path.join(TMP, 'media', naam), path.join(map, 'media', naam));
+    const twee = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: map, RTG_ENC_KEY: ENC, RTG_SECRET_KEY: secret } });
+    try {
+      const r = await fetch(twee.base + src);
+      assert.equal(r.status, status, 'met ' + secret.slice(0, 4) + '...');
+      if (status === 200) assert.deepEqual(Buffer.from(await r.arrayBuffer()), hier.bytes, 'en levert hetzelfde beeld');
+    } finally { stop(twee.child); fs.rmSync(map, { recursive: true, force: true }); }
+  }
 });
 
 test('bewust openbaar: de etalagefoto van een zaak blijft openbaar, met een korte publieke cache', async () => {
@@ -527,7 +597,7 @@ test('N2: een oude bevroren kopie in commBerichten komt via /api/comm/gesprek ni
     bijlage: { soort: 'post', id: p.body.post.id, author: 'AuteurBevroren', place: 'PlekBevroren', text: 'TEKST BEVROREN', photo: '/media/bevroren.png' } });
   kv.prepare('UPDATE kv SET val = ?, ver = ver + 1 WHERE key = ?').run(kluis.versleutel(JSON.stringify(berichten)), 'commBerichten');
   kv.close();
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: ENC, DEMO_SUPPLIER: 'KIKUNOI' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: ENC, RTG_SECRET_KEY: SECRET, DEMO_SUPPLIER: 'KIKUNOI' } });
   base = srv.base;
   const C2 = (await api('/api/auth/login', { email: email[C], password: 'geheim123' })).body.token;
   assert.ok(C2, 'C logt opnieuw in');

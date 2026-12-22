@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-22T13:30:44.345Z. Branch: `claude/quirky-wozniak-k6a60y`. Commit: `4922697d68694199100095403f11c86dc8e3a0dd`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-22T14:13:39.963Z. Branch: `claude/quirky-wozniak-k6a60y`. Commit: `14f56fea75965da866283bc1129dc760b395ea17`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -53,12 +53,12 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 24 | 365927 |
 | ontwerp | 36 | 330374 |
-| public | 2368 | 58712997 |
+| public | 2368 | 58716026 |
 | screenshots | 3 | 114378 |
-| scripts | 880 | 11846723 |
+| scripts | 880 | 11847316 |
 | server | 5271 | 29757795 |
 | storeapps | 16 | 57175 |
-| test | 3787 | 35838561 |
+| test | 3787 | 35840581 |
 
 ## Wat de migratie moet oplossen
 
@@ -635,4 +635,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `da34492e1af8bf282bb148cd6ab9e44726906b00b37daf12272a35965f870992`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `f004758906e0f9f91ce52a9b00f907437dd918c3f3bb2887465237486102d11f`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

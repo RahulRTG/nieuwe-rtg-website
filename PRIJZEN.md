@@ -1996,10 +1996,11 @@ automatisch aanvullen met maandmaximum).
 
 ### 10.5 Nog open na dit besluit
 
-1. **AI-tegoed en AI-budget worden één laag** (besloten 22 december 2026).
-   Nu zijn het twee lagen met hetzelfde getal, en verhoogt een gekochte bundel
-   de budgetgrens niet. Het budget gaat op in het tegoed, zodat er één bron is
-   voor wat een lid extern mag gebruiken. Aparte wijziging.
+1. **AI-tegoed en AI-budget zijn één laag** (besloten en gebouwd op 22
+   december 2026). Het tegoed is de enige bron voor wat iemand extern mag
+   gebruiken; een gekochte bundel telt mee in de grens op de AI-aanroep. Een
+   vrijgestelde Foundation-aanroep gaat niet van iemands credits af, en
+   kantoorwerk valt onder het huisplafond.
 2. **De maandgift** (10.3) — **gebouwd op 22 december 2026**, op twee
    manieren: voor **leden** samen met de pasbetaling uit het RTG Pay-saldo, voor
    **niet-leden** met een eigen machtiging waarvan nog niets wordt geïnd. Open

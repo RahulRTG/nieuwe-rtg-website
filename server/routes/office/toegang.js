@@ -55,7 +55,7 @@ app.post('/api/office/securitylog', officeAuth, (req, res) => {
    Het veld "over" filtert op sleutel. De ketenstand gaat over het HELE spoor en
    niet over de selectie: een filter mag nooit bepalen of het bewijs klopt. */
 app.post('/api/office/handelingen', officeAuth, (req, res) => {
-  res.json(Object.assign({ ok: true }, handelingsspoor.lijst({
+  res.json(Object.assign({ ok: true }, handelingsspoor.beeld({
     over: req.body && req.body.over ? String(req.body.over).slice(0, 60) : null,
     max: req.body && req.body.max
   })));

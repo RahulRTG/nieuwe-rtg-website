@@ -235,7 +235,8 @@ const { schild, ssrf, zetWacht, zetRtgai } = require('./opzet/verzoekketen')({
   beveiligVan: () => beveilig,
   muntenVan: () => munten, settleFactuurVan: () => settleFactuur,
   // de opdrachtenrij bestaat pas verderop; de payout-webhook leest hem per verzoek
-  opdrachtenVan: () => betaalOpdrachten
+  opdrachtenVan: () => betaalOpdrachten,
+  sleutelVoor: doel => accounts.sleutelVoor(doel)   // de afdruk in het handelingsspoor
 });
 
 /* ---------- de poortwachters voor de routers staan in ./opzet/poortwachters.js
@@ -343,7 +344,8 @@ const { logInlog, securityLogKeten } =
    twee verschillende opslagplekken, en die zijn er niet.
 
    Deze instantie bestaat voor het LEZEN: het kantoor vraagt het hele spoor op,
-   een lid alleen zijn eigen regels. Zie ../lib/handelingsspoor.js. */
+   een lid alleen zijn eigen regels. Zij krijgt daarom geen sleutel voor de
+   afdruk; die heeft alleen de schrijver nodig. Zie ./lib/handelingsspoor.js. */
 const handelingsspoor = require('./lib/handelingsspoor')({ db, save });
 
 /* DE ANKERDIENST: het ene getal dat naar buiten moet.

@@ -34,7 +34,7 @@ function teDiep(wortel) {
 
 module.exports = function lijfpoort(deps) {
   const { app, express, db, save, log, betaal, betaalWaarheid, muntbetaal, opslagKlaar,
-    zaakdoos, muntenVan, settleFactuurVan, opdrachtenVan } = deps;
+    zaakdoos, muntenVan, settleFactuurVan, opdrachtenVan, sleutelVoor } = deps;
 
   // Eigen HMAC-webhook moet, net als betaalwebhooks, de onbewerkte bytes zien.
   require('./storingenwebhook')({ app, express, log });
@@ -117,8 +117,9 @@ module.exports = function lijfpoort(deps) {
   app.use(require('../lib/idem-poort')());
 
   /* 3c. Het handelingsspoor: elke GESLAAGDE schrijfactie laat een geketende
-     regel na -- wie, wanneer, welk pad, en een hash van de body. Nooit de body
-     zelf; waarom dat de dragende keuze is, staat in ../lib/handelingsspoor.js.
+     regel na -- wie, wanneer, welk pad, en een afdruk van de body onder een
+     doelsleutel (`sleutelVoor`), behalve op een inlog of ander geheim pad. Nooit
+     de body zelf; waarom dat de dragende keuze is, staat in ../lib/handelingsspoor.js.
 
      Hij staat NA de idem-poort, zodat een herhaling die daar wordt beantwoord
      niet nog een keer in het spoor belandt: dat was immers geen tweede
@@ -139,7 +140,7 @@ module.exports = function lijfpoort(deps) {
   /* A-P1-05: kritieke handelingen krijgen EERST een duurzame regel; lukt dat niet,
      dan gaat de handeling niet door (opzet/kritiekspoor.js). De auth-poorten roepen hem aan
      (`kritiekspoor.poort`), want pas daar staat de actor vast. */
-  const spoor = require('../lib/handelingsspoor')({ db, save });
+  const spoor = require('../lib/handelingsspoor')({ db, save, sleutel: sleutelVoor });
   const dbKern = require('../db');
   require('./kritiekspoor').haak({ handelingsspoor: spoor,
     vastleggen: require('../lib/duurzaam')({ bijeen: dbKern.bijeen, save: save.bind(null, ['handelingLog']), inBundel: dbKern.inBundel, bron: 'handelingsspoor' }) });

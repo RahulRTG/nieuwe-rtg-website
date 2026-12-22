@@ -76,6 +76,16 @@ test('auditspoor in PostgreSQL: atomair met de mutatie, vervalsing wordt 503 + a
         assert.ok(v.verzoek, 'met het verzoek-id (P2-7)');
         assert.ok(h.some(r => r.pad === '/api/pay/kascode' && r.status === 200), 'en de eindregel');
         assert.equal(keten.verifieer(h).ok, true);
+        assert.match(v.afdruk, /^v2:[0-9a-f]{32}$/, 'met een afdruk onder de doelsleutel');
+      });
+
+      /* De registratie hierboven commit zelf ook vroeg, met het wachtwoord in
+         het lijf. Die regel gaat buiten de middleware om (regelVoorVroegeCommit). */
+      await t.test('1a2. een registratie: de vroege regel en de eindregel dragen geen afdruk', async () => {
+        const reg = (await lees('handelingLog')).filter(r => r.pad === '/api/auth/register');
+        assert.ok(reg.some(r => r.stand === 'vastgelegd'), 'er is een vroege regel: ' + JSON.stringify(reg));
+        assert.ok(reg.some(r => r.status === 200), 'en een eindregel');
+        assert.deepEqual(reg.map(r => r.afdruk), reg.map(() => ''));
       });
 
       await t.test('1b. faalt UITSLUITEND de auditschrijf, dan geen 2xx en geen vastgelegde kascode', async () => {

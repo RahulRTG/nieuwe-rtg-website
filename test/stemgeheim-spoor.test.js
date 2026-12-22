@@ -200,8 +200,12 @@ test('zonder een enkele spoorregel stemt en antwoordt nog steeds niemand twee ke
   const data = JSON.parse(fs.readFileSync(BESTAND, 'utf8'));
   delete data.handelingLog;
   delete data.apiSpoor;
-  /* De oude vorm: een stem op de milliseconde. */
+  /* De oude vorm: een stem op de milliseconde, en een keuze per ledensleutel. */
   for (const s of data.rijkStemmen) s.at = '2026-10-03T09:12:44.137Z';
+  const oud = data.beraad.lijst.find(x => x.id === W.beraad).rondes[0];
+  assert.ok(!JSON.stringify(oud.stemmen).includes('user-'), 'ook een echte server bewaart de stem zonder ledensleutel');
+  oud.stemmen = { [W.a.key]: 'voor', [W.b.key]: 'tegen' };
+  delete oud.stemmers;
   fs.writeFileSync(BESTAND, JSON.stringify(data));
   srv = await startServer({ env: OMGEVING });
   assert.equal((await api('/api/overheid/stem', { keuze: 'voor' }, W.a.token)).status, 409, 'het referendum');
@@ -216,4 +220,5 @@ test('zonder een enkele spoorregel stemt en antwoordt nog steeds niemand twee ke
   assert.deepEqual(na.rijkStemmen.map(s => [s.key, s.at]), [[W.a.key, '2026-10-03T00:00:00.000Z']], 'de start zette de oude stem op de dag');
   const b = na.beraad.lijst.find(x => x.id === W.beraad);
   assert.deepEqual([b.rondes[0].uitslag.voor, b.rondes[0].uitslag.tegen, b.rondes[0].uitslag.uitgebracht], [2, 0, 2]);
+  assert.ok(!Object.keys(b.rondes[0].stemmen).some(k => k.startsWith('user-')), 'de start haalde de ledensleutel van de oude stemmen');
 });

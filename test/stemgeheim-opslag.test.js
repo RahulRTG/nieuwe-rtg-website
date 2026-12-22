@@ -13,15 +13,15 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { afleidSleutel, signMet } = require('../server/accounts/kluis');
+const crypto = require('crypto');
+const { merk, merkMet } = require('./lib/merk-proef');
+const keten = require('../server/lib/keten');
 const { legErtussen, schud } = require('../server/lib/losvolgorde');
 const maakOvergang = require('../server/opzet/stemgeheim-overgang');
 
 const DAG = /^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/;
 const AANTAL = 60;
 const reeks = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-/* Dezelfde functies als op de server, met een sleutel van deze toets. */
-const merk = (doel, tekst) => signMet(afleidSleutel('sleutel van deze toets', doel), tekst);
 
 /* Hoe vaak staat hetzelfde op dezelfde plek? In een geschudde lijst is dat
    gemiddeld een keer, hoe lang de lijst ook is; twaalf keer of vaker komt minder
@@ -84,4 +84,156 @@ test('referendum: het register van voor de reparatie gaat bij de start om, een k
   for (const r of data.rijkStemmen) assert.equal(r.at, '2026-10-03T00:00:00.000Z');
   los(data.rijkStemmen.map(r => r.key), oud.map(r => r.key), 'het oude register staat nog op volgorde');
   assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer en opent geen transactie');
+});
+
+/* ---- het beraad ---- */
+const KEUZES = ['voor', 'tegen', 'onthouding'];
+function kring(n, opties = {}) {
+  const db = { data: {} }, gewekt = [];
+  const codenaamVan = k => 'Codenaam ' + k;
+  const genootschap = require('../server/kern/genootschap')({ db, save() {}, codenaamVan, keyVanCodenaam: null, notify() {} });
+  const maak = (hulp) => require('../server/kern/beraad')({ db, save() {}, codenaamVan, genootschap, merk,
+    notify: (key) => gewekt.push(key), ...hulp });
+  const beraad = maak(opties);
+  const leden = reeks(n, i => 'user-' + (i + 1));
+  const sess = (key) => ({ key });
+  const groep = genootschap.richtOp(sess(leden[0]), { naam: 'De stemkring', soort: 'openbaar' }).groep.id;
+  for (const k of leden.slice(1)) genootschap.tredBinnen(sess(k), groep);
+  const id = beraad.open(sess(leden[0]), { drager: { soort: 'genootschap', id: groep }, vraag: 'Gaan we naar Gent?', gevoelig: true }).beraad.id;
+  beraad.voorstel(sess(leden[0]), id, { tekst: 'Op 12 mei.' });
+  beraad.naarStemmen(sess(leden[0]), id);
+  const ronde = () => db.data.beraad.lijst[0].rondes.slice(-1)[0];
+  const stem = (key, keuze, b = beraad) => b.stem(sess(key), id, keuze);
+  return { db, genootschap, groep, beraad, maak, leden, sess, id, ronde, stem, gewekt };
+}
+
+test('beraad: de opslag weet wat er gestemd is en wie er stemde, en niet wie wat stemde', () => {
+  const w = kring(AANTAL);
+  // gestemd in een andere volgorde dan de ledenlijst, zoals dat gaat
+  const volgorde = schud(w.leden), keuze = new Map(volgorde.map((k, i) => [k, KEUZES[i % 3]]));
+  for (const k of volgorde) assert.equal(w.stem(k, keuze.get(k)).ok, true);
+  const r = w.ronde();
+  assert.deepEqual(Object.values(r.stemmen).sort(), [...keuze.values()].sort(), 'elke stem telt');
+  assert.deepEqual(Object.keys(r.stemmers).sort(), [...w.leden].sort());
+
+  // geen enkele ledensleutel bij een keuze, waar dan ook in het beraad
+  const treffers = [];
+  (function loop(x, pad) {
+    if (!x || typeof x !== 'object') return;
+    for (const [k, v] of Object.entries(x)) {
+      if (w.leden.includes(k) && KEUZES.includes(v)) treffers.push(pad + '.' + k);
+      loop(v, pad + '.' + k);
+    }
+  })(w.db.data.beraad, 'beraad');
+  assert.deepEqual(treffers, []);
+
+  // de plek zegt niets: niet tegen de volgorde van stemmen, en niet tegen de stemmers
+  const opPlek = Object.keys(r.stemmen).map(t => volgorde.find(k => merk('beraad-stem-v1', JSON.stringify([String(w.id), 1, 1, k])) === t));
+  assert.ok(opPlek.every(Boolean), 'opzet: met de sleutel is de bus wel na te rekenen');
+  los(opPlek, volgorde, 'de stemmen liggen op volgorde van stemmen');
+  los(opPlek, Object.keys(r.stemmers), 'de stemmen liggen op volgorde van de stemmers');
+  assert.deepEqual(Object.keys(r.stemmers), [...w.leden].sort(), 'en de stemmers liggen op sleutel');
+
+  // zonder de sleutel valt er niets na te rekenen, ook niet met alles wat ernaast staat
+  const tekst = (k) => [k, String(w.id) + k, JSON.stringify([String(w.id), 1, 1, k])];
+  const gok = (f) => w.leden.flatMap(k => tekst(k).map(f)).filter(t => Object.keys(r.stemmen).some(s => t.startsWith(s))).length;
+  assert.equal(gok(t => crypto.createHash('sha256').update(t).digest('hex')), 0);
+  assert.equal(gok(t => crypto.createHmac('sha256', String(w.id)).update(t).digest('hex')), 0);
+});
+
+test('beraad: de tijdlijn kent de dag van een stem, en een lid ziet niet hoeveel er al gestemd is', () => {
+  const w = kring(6);
+  const zicht = () => w.beraad.lees(w.sess('user-1'), w.id).beraad.tijdlijn;
+  const voor = zicht();
+  for (const k of w.leden) w.stem(k, 'voor');
+  w.stem('user-2', 'tegen');
+  assert.deepEqual(zicht(), voor, 'de stand van de tijdlijn telt de stemmen niet mee');
+  const regels = w.db.data.beraad.lijst[0].tijdlijn.filter(x => /stem-gewijzigd|gestemd/.test(x.wat));
+  assert.equal(regels.length, 7, 'de tijdlijn zegt DAT er gestemd is');
+  for (const x of regels) assert.match(x.at, DAG);
+  w.beraad.sluit(w.sess('user-1'), w.id, {});
+  const na = zicht();
+  assert.equal(na.regels, voor.regels + 1, 'na het sluiten staat alleen de eindstand erbij');
+  w.beraad.gezien(w.sess('user-3'), w.id);
+  assert.deepEqual(zicht(), na, 'wie de uitkomst las, is niet te tellen');
+});
+
+test('beraad: uit de top van de tijdlijn valt het aantal stemmen niet na te rekenen', () => {
+  const w = kring(6);
+  for (const k of w.leden.slice(0, 5)) w.stem(k, 'voor');
+  w.beraad.sluit(w.sess('user-1'), w.id, {});
+  w.beraad.heropen(w.sess('user-1'), w.id, { reden: 'Er is een nieuwe datum bijgekomen.' });
+  const regels = [...w.db.data.beraad.lijst[0].tijdlijn].reverse();
+  const top = w.beraad.lees(w.sess('user-2'), w.id).beraad.tijdlijn.top;
+  // een lid dat elke regel raadt, ook de tijden en wie er sloot, maar het zout niet kent
+  const bouw = (kies) => regels.map(kies).reduce((vorige, { hash, vorige: _, nr, ...inhoud }) =>
+    keten.schakel(inhoud, vorige && vorige.hash, vorige ? vorige.nr + 1 : 1), null).hash;
+  assert.equal(bouw(x => x), top, 'opzet: met het zout komt dezelfde top eruit');
+  assert.notEqual(bouw(({ zout, ...x }) => x), top);
+  const stil = regels.filter(x => ['gestemd', 'terugkoppeling'].includes(x.wat));
+  assert.deepEqual([stil.length, new Set(stil.map(x => x.zout)).size], [10, 10], 'elke stille regel zijn eigen zout');
+  for (const x of stil) assert.match(x.zout, /^[0-9a-f]{32}$/);
+});
+
+test('beraad: wijzigen kan, twee keer stemmen niet, en wie stemde hoort de uitkomst ook als hij vertrok', () => {
+  const w = kring(6);
+  for (const k of w.leden) w.stem(k, 'voor');
+  assert.equal(w.stem('user-2', 'voor').herhaling, true);
+  assert.equal(w.stem('user-2', 'tegen').ok, true);
+  assert.equal(w.stem('user-2', 'tegen').beraad.rondes[0].mijnStem, 'tegen');
+  assert.equal(w.beraad.lees(w.sess('user-3'), w.id).beraad.rondes[0].mijnStem, 'voor');
+  w.genootschap.vertrek(w.sess('user-4'), w.groep);
+  assert.ok(w.beraad.sluit(w.sess('user-1'), w.id, {}).ok);
+  const u = w.ronde().uitslag;
+  assert.deepEqual([u.voor, u.tegen, u.uitgebracht], [5, 1, 6]);
+  assert.deepEqual([...w.gewekt].sort(), w.leden, 'elk precies een keer');
+});
+
+test('beraad: een merkteken geldt voor een versie van een voorstel; wie weer stemt is niet te volgen', () => {
+  const w = kring(6);
+  const bus = () => { for (const k of w.leden) w.stem(k, 'voor'); return Object.keys(w.ronde().stemmen); };
+  const eerste = bus();
+  w.beraad.voorstel(w.sess('user-1'), w.id, { tekst: 'Op 13 mei.' });
+  assert.deepEqual([w.ronde().stemmen, w.ronde().stemmers], [{}, {}], 'een nieuw voorstel zet de stemmen terug');
+  w.beraad.naarStemmen(w.sess('user-1'), w.id);
+  const tweede = bus();
+  assert.equal(tweede.length, 6);
+  assert.deepEqual(tweede.filter(t => eerste.includes(t)), []);
+});
+
+test('beraad: zonder sleutel gaat er geen stem in, en na een sleutelwissel stemt niemand opnieuw', () => {
+  const w = kring(4);
+  const dicht = w.maak({ merk: () => null });
+  const voor = JSON.stringify(w.db.data.beraad);
+  assert.equal(w.stem('user-1', 'voor', dicht).status, 503);
+  assert.equal(w.stem('user-1', 'voor', w.maak({ merk: undefined })).status, 503, 'een vergeten koppeling is geen kale stem');
+  assert.equal(JSON.stringify(w.db.data.beraad), voor, 'er is niets bewaard');
+
+  w.stem('user-1', 'voor');
+  const wissel = w.maak({ merk: merkMet('de volgende sleutel') });
+  assert.equal(w.stem('user-1', 'tegen', wissel).status, 409, 'zijn eerste stem telt al mee');
+  assert.equal(w.stem('user-2', 'tegen', wissel).ok, true, 'wie nog niet stemde, stemt gewoon');
+  assert.ok(wissel.sluit(w.sess('user-1'), w.id, {}).ok);
+  assert.deepEqual([w.ronde().uitslag.voor, w.ronde().uitslag.tegen], [1, 1]);
+});
+
+test('beraad: een ronde van voor de reparatie gaat bij de start om, en blijft te wijzigen', () => {
+  const w = kring(AANTAL);
+  const r = w.ronde();
+  r.stemmen = Object.fromEntries(w.leden.map((k, i) => [k, KEUZES[i % 3]]));
+  delete r.stemmers;
+  assert.deepEqual(gaOm(w.db.data), ['beraad']);
+  assert.ok(!Object.keys(r.stemmen).some(k => w.leden.includes(k)), 'geen ledensleutel meer bij een stem');
+  w.leden.forEach((k, i) => assert.equal(w.beraad.lees(w.sess(k), w.id).beraad.rondes[0].mijnStem, KEUZES[i % 3], k));
+  assert.equal(w.stem('user-1', 'tegen').ok, true);
+  assert.equal(Object.keys(r.stemmen).length, AANTAL, 'nog steeds een stem per lid');
+  assert.deepEqual(gaOm(w.db.data), [], 'een tweede start vindt niets meer');
+
+  // zonder sleutel gaat er niets om en start de server niet door
+  r.stemmen = { 'user-1': 'voor' }; delete r.stemmers;
+  assert.throws(() => gaOm(w.db.data, { merk: () => null }), /zonder sleutel/);
+  assert.deepEqual(r.stemmen, { 'user-1': 'voor' }, 'en er raakt geen stem kwijt');
+  // komt een oude ronde er toch nog tussendoor, dan telt hij geen lid dubbel
+  assert.equal(w.stem('user-1', 'voor').herhaling, true);
+  assert.deepEqual(Object.values(w.ronde().stemmen), ['voor']);
 });

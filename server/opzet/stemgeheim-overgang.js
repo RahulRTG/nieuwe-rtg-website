@@ -15,7 +15,8 @@
 'use strict';
 
 const VERZAMELINGEN = Object.freeze([
-  ['rijkStemmen', () => require('../kern/overheid/stemregister')]
+  ['rijkStemmen', () => require('../kern/overheid/stemregister')],
+  ['beraad', () => require('../kern/beraad/stembus')]
 ]);
 
 module.exports = function maakStemgeheimOvergang({ db, bewerkCollectie, merk, veeg, log = console }) {

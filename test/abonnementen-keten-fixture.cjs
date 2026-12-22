@@ -48,7 +48,9 @@ function keten(echt = {}) {
     const p = btw.overBruto(Math.round(o.bijdrage * 100), o.btwProfiel);
     return { ...o, ...p, centen: verdeel(p.nettoCenten, HUIDIGE_VERSIE).totaalCenten }; } };
   const settle = require('../server/kern/settlement').maakSettlement({ db: f.db, accounts: f.accounts, fonds,
-    naAbonnementsbetaling: ctx => service.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn) });
+    // Een toets die ook meet wat NA de pasbetaling komt, geeft hier de echte haak mee.
+    naAbonnementsbetaling: ctx => echt.naBetaling ? echt.naBetaling(ctx, service)
+      : service.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn) });
   require('../server/kern/betaalwaarheid/inkomend')({ betaalWaarheid: bw, settleFactuur: settle });
   async function getekend(input = {}) {
     const r = await service.aanbod(1, body(input));

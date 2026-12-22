@@ -18,6 +18,10 @@
   .ds-edge :is(.ds-edge__mond, .ds-edge__knop--rahul) img { inline-size: 36px; block-size: auto; filter: brightness(var(--ds-lippen-glans)); }
   /* Tijdens het scrollen zijn de lippen 95% doorzichtig (eigenaarsbesluit). Ze
      blijven aan te tikken, en wie ze met het toetsenbord vasthoudt ziet ze. */
+  /* Omhoog vegen op de lippen opent de handelingen (adaptief/diepte.js). Zonder
+     deze regels sleept de browser het plaatje weg of scrolt hij de pagina. */
+  .ds-edge__mond { touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ds-edge__mond > * { pointer-events: none; }
   .ds-edge__mond { transition: opacity var(--ds-duur-kort) ease; }
   .ds-edge[data-ds-edge-leest] .ds-edge__mond:not(:focus-visible) { opacity: .05; }
   .ds-edge__mond:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }

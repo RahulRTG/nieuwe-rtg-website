@@ -44,17 +44,24 @@ krijgt zijn bewijskracht van een ondertekend anker buiten de database. Die sleut
 staat bewust NIET in `ROLES` hierboven: `anchors()` eist precies drie rollen en
 een vierde zou elke releaseverifier laten breken. Het is een eigen, vast anker:
 
-| Rol | Private secret | Publiek verificatieanker | Signature-domein |
+| Rol | Private secrets | Publieke verificatieankers | Signature-domein |
 |---|---|---|---|
-| Auditanker | `RTG_AUDIT_ANKER_SIGN_KEY` (alleen de ankerdienst) | `deploy/audit-anker.pub` | `RTG:AUDIT-ANKER:v1` |
+| Auditanker | `RTG_AUDIT_ANKER_SIGN_KEY` en `RTG_AUDIT_ANKER_SIGN_KEY_PQ` | `deploy/audit-anker.pub` en `deploy/audit-anker.mldsa87.pub` | `RTG:AUDIT-ANKER:v2` |
 
-De publieke sleutel hoort in de repository (zoals de andere ankers); de private
-sleutel in een secrets manager, uitsluitend voor het proces dat `scripts/auditboek.js
-dienst` draait. **De app mag hem nooit krijgen**: de productiekeuring weigert een
-app met `RTG_AUDIT_ANKER_SIGN_KEY`. Genereer hem zoals de andere rollen (Ed25519,
-PKCS#8-PEM privé, SPKI-PEM publiek). Dit repository maakt hem niet aan en
-verleent niemand automatisch ankerbevoegdheid; zolang `deploy/audit-anker.pub`
-ontbreekt weigert een productiestart op PostgreSQL te starten.
+Er is geen stand met één sleutel: er is nooit een ankersleutel gemaakt, dus er is
+ook geen oud anker dat nog moet meetellen. Beide bestanden horen er te zijn. Zolang
+er een ontbreekt weigert een productiestart op PostgreSQL.
+
+De publieke sleutels horen in de repository (zoals de andere ankers); de private
+in een secrets manager, uitsluitend waar wordt verankerd: bij het proces dat
+`scripts/auditboek.js dienst` draait, en op de host die een releasestap vastlegt
+(`scripts/artefactketen.js … --auditboek`, `live.sh deploy` en `rollback`). **De app
+mag ze nooit krijgen**: de productiekeuring weigert een app met een van de twee.
+Dit repository maakt ze niet aan en verleent niemand automatisch
+ankerbevoegdheid.
+
+Deze sleutels zijn vandaag niet te roteren: alle ankers van een boek worden met
+hetzelfde paar nagekeken. Vervangen maakt de bestaande ankers ongeldig.
 
 ## Eenmalige bevoegde bootstrap
 

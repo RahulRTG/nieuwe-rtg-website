@@ -10,7 +10,7 @@
 const fs = require('node:fs');
 const Module = require('node:module');
 const path = require('node:path');
-const { wikkel } = require('./hybride-sleutels');
+const { onbekend } = require('./hybride-sleutels');
 
 const DOEL = path.join(__dirname, '..', '..', 'server', 'lib', 'hybride-handtekening.js');
 const ECHT = '30820a32300b060960864801650304031303820a2100', ONBEKEND = ECHT.replace('0403130382', '0403630382');
@@ -22,12 +22,4 @@ Module._extensions['.js'] = (module, bestand) => {
   if (bron.split(ECHT).length !== 2 || ECHT === ONBEKEND) throw new Error('Het algoritmenummer staat niet meer op zijn plek.');
   module._compile(bron.replace(ECHT, ONBEKEND), bestand);
 };
-
-/* Een echt ML-DSA-anker zoals de oude Node het ziet: dezelfde sleutel onder een
-   nummer dat hij niet kent. */
-function onbekend(pem) {
-  const der = Buffer.from(pem.split('\n').filter(r => r && !r.startsWith('-')).join(''), 'base64');
-  der[16] = 0x63;
-  return wikkel(der);
-}
 module.exports = { onbekend };

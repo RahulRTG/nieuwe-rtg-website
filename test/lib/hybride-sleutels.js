@@ -36,7 +36,15 @@ function tweedePaar() {
   return { publiek:losAnker(), prive:wikkel(Buffer.concat([BEGIN_PRIVE, crypto.randomBytes(32)])).replaceAll('PUBLIC KEY', 'PRIVATE KEY') };
 }
 
+/* Een echt ML-DSA-anker zoals een Node het ziet die het algoritme niet kent:
+   dezelfde sleutel onder een nummer dat geen OpenSSL heeft. Hoort bij ./oude-node.js. */
+function onbekend(publiek) {
+  const der = Buffer.from(publiek.split('\n').filter(r => r && !r.startsWith('-')).join(''), 'base64');
+  der[16] = 0x63;
+  return wikkel(der);
+}
+
 /* Klopt er iets niet omdat deze Node het niet kan, dan heet dat zo. */
 const isRuntimeWeigering = e => e.code === 'HYBRIDE_RUNTIME' && /Node 24\.7 of nieuwer/.test(e.message);
 
-module.exports = { ed25519, mldsa87, losAnker, tweedePaar, pem, wikkel, KAN_TEKENEN, KAN_CONTROLEREN, isRuntimeWeigering };
+module.exports = { ed25519, mldsa87, losAnker, tweedePaar, onbekend, pem, wikkel, KAN_TEKENEN, KAN_CONTROLEREN, isRuntimeWeigering };

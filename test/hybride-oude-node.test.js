@@ -121,6 +121,18 @@ test('de externe vrijgave blijft dan dicht, en zegt dat het aan de Node ligt en 
   assert.equal(extern.controleerReleaseRoot(b.root, COMMIT).reden, KAN_NIET);
 });
 
+test('het auditanker: de sleutels zijn te lezen, maar een anker is dan niet na te kijken en dus niet in orde', t => {
+  const vast = require('./fixtures/auditanker.json'), map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-oude-node-'));
+  t.after(() => fs.rmSync(map, { recursive:true, force:true }));
+  fs.writeFileSync(path.join(map, 'a.pub'), vast.ed25519);
+  fs.writeFileSync(path.join(map, 'b.pub'), onbekend(vast.mldsa87));
+  const env = { RTG_AUDIT_ANKER_PUBLIC_KEY_FILE:path.join(map, 'a.pub'), RTG_AUDIT_ANKER_PUBLIC_KEY_FILE_PQ:path.join(map, 'b.pub') };
+  const { laadPubliek, laadSleutels } = require('../server/kern/auditboek/sleutels'), { publiek } = laadPubliek(env);
+  assert.ok(publiek, 'de productiekeuring moet ook hier de sleutels kunnen lezen');
+  assert.throws(() => require('../server/kern/auditboek/anker').controleerLijst(vast.ankers, { boekId:vast.boekId, publiek }), isRuntimeWeigering);
+  assert.throws(() => laadSleutels({ ...env, RTG_AUDIT_ANKER_SIGN_KEY:'x', RTG_AUDIT_ANKER_SIGN_KEY_PQ:'x' }), /RTG_AUDIT_ANKER_SIGN_KEY/);
+});
+
 test('ook een meting van een runner met twee sleutels is dan geen bewijs, bij de meter en in de dossierlaag', async t => {
   const { root } = opstelling(t), NU = Date.parse('2026-10-01T12:00:00.000Z');
   fs.writeFileSync(path.join(root, 'deploy/evidence-runner-v1.pub'), pem(ed25519().publicKey));

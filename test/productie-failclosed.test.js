@@ -25,13 +25,12 @@ const openbaar = require('../server/config/openbaar');
 const productiedeur = require('../server/kern/kantoor/productiedeur');
 
 /* Sinds het auditboek eist PostgreSQL-productie een extern anker (twee bestemmingen en
-   een publieke ankersleutel, server/config/productie-auditboek.js). Alleen de
-   aanwezigheid van een PEM wordt gekeurd; deze sleutel is een wegwerpexemplaar. */
+   twee publieke ankersleutels, server/config/productie-auditboek.js). De keuring leest
+   die sleutels echt; deze zijn wegwerpexemplaren. */
 const AUDIT_ANKER = (() => {
   const fs = require('node:fs'); const os = require('node:os'); const p = require('node:path');
-  const pub = p.join(fs.mkdtempSync(p.join(os.tmpdir(), 'rtg-anker-')), 'audit-anker.pub');
-  fs.writeFileSync(pub, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
-  return { RTG_AUDIT_ANKER_DIRS: '/srv/anker-a,/srv/anker-b', RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub };
+  const map = fs.mkdtempSync(p.join(os.tmpdir(), 'rtg-anker-'));
+  return { RTG_AUDIT_ANKER_DIRS: '/srv/anker-a,/srv/anker-b', ...require('./lib/auditanker-sleutels').publiekeEnv(map) };
 })();
 
 /* Een volledige, veilige productieconfiguratie (zelfde opsomming als

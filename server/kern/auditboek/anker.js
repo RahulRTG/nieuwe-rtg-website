@@ -2,10 +2,9 @@
    HET ANKER -- de kop van het auditboek, getekend en naar buiten gebracht.
 
    Een anker zegt: "op dit tijdstip stond de kop van boek X op regel N met hash H,
-   en dit is het K-de anker". Het is getekend met een Ed25519-sleutel die NIET in
-   de database staat (RTG_AUDIT_ANKER_SIGN_KEY; de publieke helft staat vast in
-   deploy/audit-anker.pub of RTG_AUDIT_ANKER_PUBLIC_KEY_FILE), en elk anker draagt
-   de hash van zijn voorganger. Daarmee zijn drie aanvallen zichtbaar:
+   en dit is het K-de anker". Het is getekend met twee sleutels die NIET in de
+   database staan (Ed25519 en ML-DSA-87, zie ./sleutels.js), en elk anker draagt de
+   hash van zijn voorganger. Daarmee zijn drie aanvallen zichtbaar:
 
      kop afknippen     de database heeft minder regels dan een anker vastlegde;
      herschrijven      de regel op het ankerpunt heeft een andere hash;
@@ -13,62 +12,36 @@
                        dan de andere (twee sinks vergelijken elkaar).
 
    Een aanvaller met ALLEEN de database kan dit niet herstellen: hij heeft de
-   sleutel niet en kan de sinks niet overschrijven. Een aanvaller met database,
-   sleutel EN alle sinks wel -- dat is de grens van dit ontwerp en ze staat in
-   AUDITBOEK.md, niet in een voetnoot.
+   sleutels niet en kan de sinks niet overschrijven. Een aanvaller met database,
+   beide sleutels EN alle sinks wel -- dat is de grens van dit ontwerp en ze staat
+   in AUDITBOEK.md, niet in een voetnoot.
    ========================================================================== */
 'use strict';
 const crypto = require('crypto');
-const path = require('path');
-const trust = require('../../config/release-trust');
+const hybride = require('../../lib/hybride-handtekening');
 const { kanoniek } = require('./regel');
+const { DOMEIN } = require('./sleutels');
 
-const DOMEIN = 'RTG:AUDIT-ANKER:v1\0';
-const FORMAAT = 'rtg-auditanker-v1';
-const hex = b => crypto.createHash('sha256').update(b).digest('hex');
-const zonderSig = v => { const z = { ...v }; delete z.handtekening; return z; };
-const ankerHash = v => hex(DOMEIN + kanoniek(zonderSig(v)));
+const FORMAAT = 'rtg-auditanker-v2';
+const inhoud = v => { const z = { ...v }; delete z.handtekening; return kanoniek(z); };
+const ankerHash = v => crypto.createHash('sha256').update(DOMEIN + '\0' + inhoud(v)).digest('hex');
 
-function teken(v, prive) {
-  if (!prive || prive.asymmetricKeyType !== 'ed25519') throw new Error('Ankersleutel moet een private Ed25519-sleutel zijn.');
-  return { ...v, handtekening: crypto.sign(null, Buffer.from(DOMEIN + kanoniek(zonderSig(v))), prive).toString('base64') };
+/* `sleutels` komt uit laadSleutels(). Kan deze Node ML-DSA-87 niet tekenen of niet
+   nakijken, dan gooien deze twee (hybride.isRuntimeFout): dat is geen "nee". */
+function teken(v, { publiek, prive }) {
+  return { ...v, handtekening: hybride.teken({ domein: DOMEIN, set: publiek, prive }, inhoud(v)) };
 }
-function controleerHandtekening(v, publiek) {
-  try {
-    if (!v || !/^[A-Za-z0-9+/]{86}==$/.test(String(v.handtekening || ''))) return false;
-    return crypto.verify(null, Buffer.from(DOMEIN + kanoniek(zonderSig(v))), publiek, Buffer.from(v.handtekening, 'base64'));
-  } catch (e) { return false; }
-}
-
-/* Sleutels uit de omgeving. De PRIVATE sleutel is optioneel (een verifieerder
-   heeft hem niet nodig en hoort hem niet te hebben); de publieke is verplicht
-   om iets te kunnen controleren. Hoort de private niet bij de vaste publieke,
-   dan weigert dit -- een sleutel die het anker niet kan verifieren is waardeloos. */
-function laadSleutels(env = process.env, root = path.join(__dirname, '..', '..', '..')) {
-  const bestand = env.RTG_AUDIT_ANKER_PUBLIC_KEY_FILE || path.join(root, 'deploy', 'audit-anker.pub');
-  let publiek = null, prive = null;
-  try { publiek = trust.readPublic(bestand).key; } catch (e) { publiek = null; }
-  const ruw = String(env.RTG_AUDIT_ANKER_SIGN_KEY || '');
-  if (ruw) {
-    try {
-      prive = crypto.createPrivateKey(ruw.includes('BEGIN') ? ruw : { key: Buffer.from(ruw, 'base64'), format: 'der', type: 'pkcs8' });
-      if (prive.asymmetricKeyType !== 'ed25519') throw new Error();
-    } catch (e) { throw new Error('RTG_AUDIT_ANKER_SIGN_KEY is geen geldige private Ed25519-sleutel.'); }
-    if (!publiek) throw new Error('De publieke ankersleutel ontbreekt (deploy/audit-anker.pub): een handtekening zonder bekende sleutel bewijst niets.');
-    if (!crypto.createPublicKey(prive).export({ type: 'spki', format: 'der' }).equals(publiek.export({ type: 'spki', format: 'der' })))
-      throw new Error('RTG_AUDIT_ANKER_SIGN_KEY hoort niet bij de vaste publieke ankersleutel.');
-  }
-  return { publiek, prive, vingerafdruk: publiek ? hex(publiek.export({ type: 'spki', format: 'der' })) : null };
-}
+const controleerHandtekening = (v, publiek) => hybride.verifieer({ domein: DOMEIN, set: publiek }, inhoud(v), v.handtekening);
 
 /* De lijst van één sink nalopen: handtekening, boek-id, volgnummers vanaf 1
-   zonder gat, en de ketenhash. Geeft de klachten terug; leeg = in orde. */
+   zonder gat, en de ketenhash. Geeft de klachten terug; leeg = in orde. Een anker
+   van een ander formaat, ook het oude v1, telt niet mee. */
 function controleerLijst(lijst, { boekId, publiek }) {
   const k = [];
   let vorige = null, verwacht = 1;
   for (const v of lijst) {
     if (!v || v.formaat !== FORMAAT) { k.push('anker met onbekend formaat'); continue; }
-    if (!publiek || !controleerHandtekening(v, publiek)) { k.push('anker ' + v.ankerNr + ': handtekening klopt niet'); }
+    if (!controleerHandtekening(v, publiek)) { k.push('anker ' + v.ankerNr + ': handtekening klopt niet'); }
     if (v.boekId !== boekId) k.push('anker ' + v.ankerNr + ' hoort bij een ander boek');
     if (v.ankerNr !== verwacht) k.push('ankerketen heeft een gat: verwacht ' + verwacht + ', gevonden ' + v.ankerNr);
     if ((v.vorigeAnkerHash || null) !== vorige) k.push('anker ' + v.ankerNr + ' wijst niet naar zijn voorganger');
@@ -116,7 +89,7 @@ async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSi
   const laatste = alle[alle.length - 1] || null;
   if (laatste && laatste.kop.nr === top.nr && !force) return { overgeslagen: 'ongewijzigd', ankerNr: laatste.ankerNr };
   const v = teken({ formaat: FORMAAT, boekId, ankerNr: laatste ? laatste.ankerNr + 1 : 1, vorigeAnkerHash: laatste ? ankerHash(laatste) : null,
-    kop: top, tijd: new Date(nu).toISOString() }, sleutels.prive);
+    kop: top, tijd: new Date(nu).toISOString() }, sleutels);
   const uitslag = await Promise.allSettled(sinks.map(s => s.append(v)));
   const ontvangsten = uitslag.map((u, i) => ({ sink: sinks[i].naam, ok: u.status === 'fulfilled', ontvangst: u.status === 'fulfilled' ? u.value : String(u.reason && u.reason.message || u.reason) }));
   const gelukt = ontvangsten.filter(o => o.ok).length;
@@ -126,4 +99,4 @@ async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSi
   return { ankerNr: v.ankerNr, kop: top, ontvangsten, gelukt };
 }
 
-module.exports = { teken, controleerHandtekening, controleerLijst, ankerHash, laadSleutels, maakAnker, leesSinks, gelijkTrekken, kop, FORMAAT, DOMEIN };
+module.exports = { teken, controleerHandtekening, controleerLijst, ankerHash, maakAnker, leesSinks, gelijkTrekken, kop, FORMAAT };

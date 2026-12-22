@@ -17,8 +17,7 @@ test('productiecommandobalk bevestigt en hervat een werkelijk gecommitteerde opd
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-workcommand-productie-'));
     // Alleen configuratiefixtures: deze proef verstuurt geen media en bewijst
     // geen externe auditverankering. De privésleutel gaat niet naar de app.
-    const pub = path.join(tmp, 'anker.pub');
-    fs.writeFileSync(pub, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+    const ankerPub = require('./lib/auditanker-sleutels').publiekeEnv(tmp);
     const ankers = ['anker-a', 'anker-b'].map(n => path.join(tmp, n));
     ankers.forEach(p => fs.mkdirSync(p));
     let child, browser, sluit = false;
@@ -41,7 +40,7 @@ test('productiecommandobalk bevestigt en hervat een werkelijk gecommitteerde opd
       OFFICE_CODE: 'GEHEIME-CODE-123', OFFICE_TOTP_SECRET: 'JBSWY3DPEHPK3PXP',
       RTG_MEDIA_BACKEND: 's3', RTG_MEDIA_S3_ENDPOINT: 'https://media.voorbeeld.test',
       RTG_MEDIA_S3_BUCKET: 'rtg-test', RTG_MEDIA_S3_KEY: 'test-key', RTG_MEDIA_S3_SECRET: 'test-secret',
-      RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub, RTG_AUDIT_ANKER_DIRS: ankers.join(','),
+      ...ankerPub, RTG_AUDIT_ANKER_DIRS: ankers.join(','),
       RTG_ISOLATIE_AFDWINGEN: '1', RTG_BETALEN_UIT: '1', RTG_AI_UIT: '1', RTG_HERSTEL_SMS_UIT_BEWUST: '1'
     };
     const keuring = require('../server/config').valideer({ ...process.env, ...env });

@@ -1116,14 +1116,35 @@ test('geen haak uit de shell bereikt een poort die hier telt: normverval in de b
    `process.env.X` en `process.env['X']`; twaalf namen die de code via een alias
    leest, gingen uit de shell mee naar rijen die een echte server starten. */
 /* CodeQL op PR #794: de alias ging de regex in met alleen het dollarteken
-   ontsnapt. Een alias uit een destructurering is vrije tekst (alles na de
-   dubbele punt), en met haakjes erin werd dat een groep: de lezing gaf dan de
-   inhoud van die groep terug als omgevingsnaam. Een alias is letterlijke tekst. */
+   ontsnapt. Een alias uit een destructurering was toen vrije tekst (alles na
+   de dubbele punt), en met haakjes erin werd dat een groep: de lezing gaf dan
+   de inhoud van die groep terug als omgevingsnaam. Een alias is letterlijke
+   tekst. Sinds het naherstel van de slotkeuring is de alias de naam voor het
+   is-teken (de toets hieronder), en gaat de standaardwaarde de regex niet
+   meer in; van de regex-tekens kan alleen het dollarteken nog in een alias
+   staan, en dat geval staat hier. */
 test('een alias met regex-tekens is letterlijke tekst en stuurt de lezing niet', () => {
   const bron = ['const { env: e = (STD) } = process;', 'const t = e = STD.GEHEIM;'].join('\n');
   assert.deepEqual([...W.omgevingsNamen(bron)], []);
   // De gewone alias met een dollarteken blijft werken.
   assert.deepEqual([...W.omgevingsNamen('const $e = process.env;\n$e.MET_DOLLAR;')], ['MET_DOLLAR']);
+});
+
+/* Naherstel van de slotkeuring, vondst 5: de bron hierboven heeft een alias,
+   en dat is `e`, niet de tekst `e = (STD)`. Met alles na de dubbele punt als
+   alias zag de lezing `e.NAAM` daarna niet, voor en na de ontsnapping: een
+   hernoemde `env` met een standaardwaarde las stil niets. De alias is de naam
+   voor het is-teken; de standaardwaarde is er geen. */
+test('een alias uit process met een standaardwaarde is de naam voor het is-teken', () => {
+  const namen = bron => [...W.omgevingsNamen(bron)].sort();
+  for (const standaard of ['reserve', '(STD)', '(a, b)', 'f(1)', 'a[0]'])
+    assert.deepEqual(namen('const { env: e = ' + standaard + ' } = process;\ne.GITHUB_SHA; e["OOK"];'), ['GITHUB_SHA', 'OOK'], standaard);
+  assert.deepEqual(namen('const { env = reserve, argv } = process;\nenv.KORT;'), ['KORT'], 'zonder hernoeming, met een standaardwaarde');
+  assert.deepEqual(namen('const { argv, env: $o = reserve } = process;\n$o.MET_DOLLAR;'), ['MET_DOLLAR']);
+  /* De standaardwaarde zelf is geen alias, en een andere sleutel ook niet. */
+  assert.deepEqual(namen('const { env: e = STD } = process;\nSTD.GEHEIM; reserve.NIET;'), []);
+  assert.deepEqual(namen('const { argv: e = env } = process;\ne.NIET; env.OOK_NIET;'), []);
+  assert.deepEqual(namen('const { omgeving: env } = process;\nenv.NIET;'), [], 'env als nieuwe naam van iets anders');
 });
 
 test('een naam die de code via een alias leest, is ook een haak', () => {

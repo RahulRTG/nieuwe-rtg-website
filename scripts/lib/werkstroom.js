@@ -328,12 +328,15 @@ function soortVan(opdracht) {
    process`, en daarna `env.X`; of in een keer `const { X, Y: y } =
    process.env`. scripts/ci-lokaal.js las alleen de eerste twee vormen, en
    twaalf namen gingen daardoor uit de shell mee naar een poort, waaronder de
-   timer van de bankronde en het webhookgeheim van Stripe Connect. Een alias
-   leest hier alleen namen in hoofdletters: dat is de vorm van een
-   omgevingsnaam, en `env.length` of `e.message` zijn dat niet. Een naam die
-   via een omgevingsobject als argument binnenkomt, ziet deze meting niet;
-   daarom werkt de lokale keten sinds de derde tegenkeuring met een
-   toelaatlijst, en dient deze meting alleen nog runnerwaardeVan() hieronder. */
+   timer van de bankronde en het webhookgeheim van Stripe Connect. Uit
+   `process` mag `env` ook hernoemd zijn en een standaardwaarde dragen; de
+   alias is dan de naam voor het is-teken. Een geneste destructurering van
+   `env` uit `process` leest deze meting niet. Een alias leest hier alleen
+   namen in hoofdletters: dat is de vorm van een omgevingsnaam, en
+   `env.length` of `e.message` zijn dat niet. Een naam die via een
+   omgevingsobject als argument binnenkomt, ziet deze meting niet; daarom
+   werkt de lokale keten sinds de derde tegenkeuring met een toelaatlijst, en
+   dient deze meting alleen nog runnerwaardeVan() hieronder. */
 function omgevingsNamen(bron) {
   const s = String(bron);
   const uit = new Set();
@@ -347,10 +350,16 @@ function omgevingsNamen(bron) {
   for (const m of s.matchAll(/([A-Za-z_$][\w$]*)\s*=\s*process\.env\b(?!\s*[.[])/g)) aliassen.add(m[1]);
   for (const m of s.matchAll(/\{([^{}]*)\}\s*=\s*process\b(?!\s*[.[])/g))
     for (const d of m[1].split(',')) {
-      const [sleutel, naam] = d.split(':').map(x => x.trim());
-      if (sleutel === 'env') aliassen.add(naam || 'env');
+      /* `env`, `env: e`, en elk met een standaardwaarde. De alias is de naam
+         voor de `=`: met alles na de dubbele punt als alias (`e = x`) werd
+         een lezing `e.NAAM` daarna niet gezien. */
+      const v = /^\s*env\s*(?::\s*([A-Za-z_$][\w$]*)\s*)?(?:=|$)/.exec(d);
+      if (v) aliassen.add(v[1] || 'env');
     }
   for (const a of aliassen) {
+    /* Een alias is hier altijd een naam, en daarin kan alleen het dollarteken
+       een regex-teken zijn. De ontsnapping is toch volledig: zo hangt zij
+       niet aan de twee patronen hierboven. */
     const e = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const m of s.matchAll(new RegExp('(?<![\\w$.])' + e +
       '(?:\\s*\\.\\s*([A-Z][A-Z0-9_]*)\\b|\\s*\\[\\s*[\'"`]([A-Z][A-Z0-9_]*)[\'"`]\\s*\\])', 'g'))) uit.add(m[1] || m[2]);

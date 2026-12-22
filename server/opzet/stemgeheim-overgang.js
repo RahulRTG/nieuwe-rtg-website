@@ -17,7 +17,9 @@
 const VERZAMELINGEN = Object.freeze([
   ['rijkStemmen', () => require('../kern/overheid/stemregister')],
   ['beraad', () => require('../kern/beraad/stembus')],
-  ['rtfos', () => require('../kern/rtfos/anoniem')]
+  ['rtfos', () => require('../kern/rtfos/anoniem')],
+  ['magnaatOordelen', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatOordelen],
+  ['magnaatLeven', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatLeven]
 ]);
 
 module.exports = function maakStemgeheimOvergang({ db, bewerkCollectie, merk, veeg, log = console }) {

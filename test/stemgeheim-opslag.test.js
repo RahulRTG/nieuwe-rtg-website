@@ -281,3 +281,47 @@ test('melding: een anonieme regel van voor de reparatie verliest haar uur en haa
   assert.equal(data.rtfos.audit[0].at, op('10:05:00'), 'een regel op naam blijft zoals hij was');
   assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer');
 });
+
+/* ---- het oordeel over het spel ---- */
+test('Magnaat: aan een oordeel is niet te zien van welk leven het is', () => {
+  const db = { data: {} };
+  const L = require('../server/kern/magnaat-leven').maakLeven({ db, nu: () => 1e12 });
+  const { OORDEELSOORTEN } = require('../server/kern/magnaat-leven/oordeel');
+  const spelers = reeks(AANTAL, i => 'speler-' + i);
+  spelers.forEach((k, i) => {
+    L.staat(k);
+    // elk leven op een eigen dag: precies wat het herkenbaar maakte
+    Object.assign(db.data.magnaatLeven[k], { dag: 100 + i, zelfstandigMag: 100 + i });
+    const r = L.actie(k, { actie: 'oordeel', moment: 'zelfstandig', oordeel: Object.keys(OORDEELSOORTEN)[i % 3], toelichting: 'regel ' + i });
+    assert.ok(!r.error, r.error);
+  });
+  const lijst = db.data.magnaatOordelen;
+  assert.equal(lijst.length, AANTAL);
+  // het leven weet DAT er een antwoord is, en niet op welke dag
+  for (const k of spelers) assert.deepEqual(db.data.magnaatLeven[k].oordelen, { zelfstandig: true });
+  for (const x of lijst) assert.equal(x.dag % 10, 0, 'dag ' + x.dag + ' wijst een leven aan');
+  los(lijst.map(x => x.tekst), spelers.map((k, i) => 'regel ' + i), 'de oordelen staan op volgorde van binnenkomst');
+});
+
+test('Magnaat: vol is vol, en dan valt de oudste datum eraf, waar hij ook staat', () => {
+  const O = require('../server/kern/magnaat-leven/oordeel');
+  const rij = (op, tekst) => ({ moment: 'voorbij', moeilijkheid: 'normaal', dag: 90, oordeel: 'goed', tekst, op });
+  const lijst = reeks(O.MAX, i => rij('2026-10-02', 'r' + i));
+  lijst[777] = rij('2026-10-01', 'de oudste');
+  O.oordeelGeef({ dag: 97, voorbij: { dag: 97 }, meldingen: [] }, { moment: 'voorbij', oordeel: 'goed', toelichting: 'de nieuwste' }, lijst, Date.UTC(2026, 9, 3));
+  assert.equal(lijst.length, O.MAX);
+  assert.ok(!lijst.some(x => x.tekst === 'de oudste'));
+  assert.equal(O.oordeelOverzicht(lijst).regels[0].tekst, 'de nieuwste', 'het kantoor leest op datum');
+});
+
+test('Magnaat: oordelen en levens van voor de reparatie gaan bij de start om', () => {
+  const oud = reeks(AANTAL, i => ({ moment: 'voorbij', moeilijkheid: 'zwaar', dag: 200 + i, oordeel: 'goed', tekst: 'regel ' + i, op: '2026-10-01' }));
+  const data = { magnaatOordelen: oud.map(x => ({ ...x })),
+    magnaatLeven: { a: { dag: 7, oordelen: { onderneming: 5, voorbij: 207 } }, b: { dag: 3 } } };
+  assert.deepEqual(gaOm(data), ['magnaatOordelen', 'magnaatLeven']);
+  assert.deepEqual(data.magnaatLeven, { a: { dag: 7, oordelen: { onderneming: true, voorbij: true } }, b: { dag: 3 } });
+  assert.deepEqual(data.magnaatOordelen.map(x => x.tekst).sort(), oud.map(x => x.tekst).sort());
+  assert.ok(data.magnaatOordelen.every(x => x.dag % 10 === 0));
+  los(data.magnaatOordelen.map(x => x.tekst), oud.map(x => x.tekst), 'de oude oordelen staan nog op volgorde');
+  assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer');
+});

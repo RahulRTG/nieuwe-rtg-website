@@ -226,6 +226,24 @@ test('4. een ingetrokken sessie-id sluit die sessie en geen andere', async () =>
   }
 });
 
+/* Een kantoor- of zaaksessie is een record en geen ondertekend token, dus zij overleeft
+   een nieuwe RTG_SECRET_KEY. Haar intrekking moet dat dan ook doen: anders gaat een
+   gesloten sessie weer open op het moment dat iemand na een lek de sleutel vervangt. */
+test('4. een ingetrokken sessie-id blijft ingetrokken onder een andere sessiesleutel', async () => {
+  const T = vers(), sid = 'abcdefghijkl', oudeVorm = 'oudoudoudoud';
+  assert.equal(await T.trekInSessie(sid, Date.now() + 60000), true);
+  db.prepare('INSERT INTO ingetrokken_tokens (hash, verloopt) VALUES (?, ?)').run(kluis.sign('sessie:' + oudeVorm), Date.now() + 60000);
+  signaal._wis(); // herstart: alleen de database weet het nog
+  assert.equal(T.sessieIngetrokken(sid), true);
+  assert.equal(T.sessieIngetrokken(oudeVorm), true, 'een rij van voor deze vorm telt zolang de sleutel dezelfde is');
+  const sleutel = S.SECRET;
+  try {
+    S.SECRET = crypto.randomBytes(32);
+    assert.equal(T.sessieIngetrokken(sid), true, 'de gesloten sessie ging met de nieuwe sleutel weer open');
+    assert.equal(T.sessieIngetrokken('mnopqrstuvwx'), false);
+  } finally { S.SECRET = sleutel; }
+});
+
 test('5. de sessiegrens en een uitgezet account winnen van een geldige handtekening', () => {
   const T = vers();
   const t = T.issueToken(7);

@@ -1038,6 +1038,20 @@ mod tests {
          \"__manifest__\":\"01f9f940b99466413c37cb7c316e205f2a305a6d33744ecea386ca4baefab1d89871f05b7800c0c82f5e3ff914358d61\
          69ea4bd0bfb973a8f77636cd\"}";
 
+    // Dezelfde kluis nadat deze motor er één keer in schreef: generatie 3, en het manifest in
+    // de huidige vorm. De andere toetsen lezen wat dezelfde code net schreef en merken een
+    // gewijzigde vorm dus niet; een kluis op schijf gaat er wel van op geknoeid.
+    const HUIDIGE_DATA: &str = "\
+         {\"NEVEL\":\"007afce4169405ce188ff863749c4901acc290dc99904a4e0600586778838c55be4a4833df2a2053275a7d\
+         2e5d78358c6f6fd98b216c3a2571c10814fb898f9df0c5e259ba86c382077f9a0c97666dc8ceaa22ef2b0dea0a591497\
+         7d38683176d8ff2cc9c897ad68bd\",\
+         \"SPOOK\":\"014e2dccb41899432f4d611977470094021be67de99c017341a4ef1d34351e3a40d2bac45be0b510d4c4e3\
+         ca32e167ec637fee6b5fe98a570b4fbd26856e264e160ca196a3612fe5dadd6fdd3a846af3ed2cfebfe928713166b8b6\
+         a9ea6b74f802fba8041dfafaad5c\",\
+         \"__manifest__\":\"016c2bc32d60a3b263e0bc2f2865742f535595f6f6b40a911e278e9caffc5af5fb665b51632a4b6\
+         7866ac32f47a28822ac530c86e240c46589d50ff37cdde8bd7a73ab0ecc8466e6a15aedbe775b08d6c08103f3790f930\
+         a26eabdc0d1f78597e989b38c302bf5b535bdac042d2da2076aab433920b5561c46cc83cffcecf6de35ac20\"}";
+
     /// De datafile zoals iemand met schijftoegang hem achterlaat: zonder deze regels, en
     /// met deze erbij of eroverheen.
     fn met_knoei(data: &str, weg: &[&str], erbij: &[(&str, &str)]) -> String {
@@ -1086,17 +1100,19 @@ mod tests {
 
     #[test]
     fn bestaande_kluis_gaat_zonder_extra_stap_open() {
-        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
-        let voor = inhoud(&d);
-        let mut k = Kluis::open(&kp, &dp).unwrap();
-        assert!(!k.geknoeid && k.mag_schrijven());
-        assert_eq!((k.sleutelversies(), k.aantal(), k.generatie), (2, 2, 2));
-        assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel", "onder de eerste sleutel");
-        assert_eq!(k.onthul("SPOOK").unwrap(), "dossier van spook", "onder de nieuwste sleutel");
-        Kluis::flush(&in_bedrijf(&kp, &dp)).unwrap();
-        assert_eq!(inhoud(&d), voor, "openen schrijft niets, en een ronde zonder wijziging ook niet");
-        k.bewaar("MIST", "kan er gewoon bij").unwrap();
-        std::fs::remove_dir_all(&d).ok();
+        for (gen, data) in [(2, OUDE_DATA), (3, HUIDIGE_DATA)] {
+            let (d, kp, dp) = leg_neer(Some(OUDE_RING.replace("gen 2", &format!("gen {}", gen)).as_bytes()), Some(data));
+            let voor = inhoud(&d);
+            let mut k = Kluis::open(&kp, &dp).unwrap();
+            assert!(!k.geknoeid && k.mag_schrijven(), "generatie {}: {}", gen, k.afwijking);
+            assert_eq!((k.sleutelversies(), k.aantal(), k.generatie), (2, 2, gen));
+            assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel", "onder de eerste sleutel");
+            assert_eq!(k.onthul("SPOOK").unwrap(), "dossier van spook", "onder de nieuwste sleutel");
+            Kluis::flush(&in_bedrijf(&kp, &dp)).unwrap();
+            assert_eq!(inhoud(&d), voor, "openen schrijft niets, en een ronde zonder wijziging ook niet");
+            k.bewaar("MIST", "kan er gewoon bij").unwrap();
+            std::fs::remove_dir_all(&d).ok();
+        }
 
         // de oudste vorm: één sleutel, geen newline, geen generatie, nog geen data
         let (d, kp, dp) = leg_neer(Some(&OUDE_RING.as_bytes()[..64]), None);

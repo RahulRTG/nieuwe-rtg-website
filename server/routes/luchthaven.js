@@ -22,6 +22,7 @@ module.exports = (kern) => {
     (req.session && req.session.key) || 'anoniem') + '|' + String(req.ip || '');
   const passRem = rem({ windowMs: 60000, limit: 30, key: sleutel });
   const loungeRem = rem({ windowMs: 60000, limit: 20, key: sleutel });
+  const zoekRem = rem({ windowMs: 60000, limit: 60, key: sleutel });
   const lidPassRem = rem({ windowMs: 60000, limit: 8, key: sleutel });
   function luchtzijdePoort(req, res, next) {
     const toegestaan = lucht.isLucht(req.supplier) || !!(req.supplier && req.supplier.settings && req.supplier.settings.luchtzijde === true);
@@ -34,7 +35,7 @@ module.exports = (kern) => {
   app.post('/api/lucht/bord', supplierAuth, poort, (req, res) => res.json(lucht.bord(req.body || {})));
   app.post('/api/lucht/vlucht/maak', supplierAuth, poort, (req, res) => stuur(res, lucht.vluchtMaak(wie(req), req.body || {})));
   app.post('/api/lucht/vlucht/status', supplierAuth, poort, async (req, res) => stuur(res, await lucht.vluchtStatus(wie(req), String(req.body.id || ''), String(req.body.status || ''))));
-  app.post('/api/lucht/vlucht/vertraag', supplierAuth, poort, (req, res) => stuur(res, lucht.vluchtVertraag(wie(req), String(req.body.id || ''), req.body.minuten, req.body.reden)));
+  app.post('/api/lucht/vlucht/vertraag', supplierAuth, poort, async (req, res) => stuur(res, await lucht.vluchtVertraag(wie(req), String(req.body.id || ''), req.body.minuten, req.body.reden)));
   app.post('/api/lucht/vlucht/gate', supplierAuth, poort, (req, res) => stuur(res, lucht.vluchtGate(wie(req), String(req.body.id || ''), String(req.body.gate || ''))));
   app.post('/api/lucht/draai/taak', supplierAuth, poort, (req, res) => stuur(res, lucht.draaiTaak(wie(req), String(req.body.id || ''), String(req.body.taak || ''))));
   app.post('/api/lucht/toren/klaring', supplierAuth, poort, (req, res) => stuur(res, lucht.torenKlaring(wie(req), String(req.body.id || ''), String(req.body.baan || ''))));
@@ -43,6 +44,7 @@ module.exports = (kern) => {
   app.post('/api/lucht/security/zet', supplierAuth, poort, (req, res) => stuur(res, lucht.securityZet(wie(req), String(req.body.id || ''), req.body || {})));
   // de verkoop: stoelen en prijs op een vlucht, en de orders op codenaam
   app.post('/api/lucht/verkoop/zet', supplierAuth, poort, (req, res) => veilig(res, () => lucht.verkoopZet(wie(req), String(req.body.id || ''), req.body || {})));
+  app.post('/api/lucht/elders/maak', supplierAuth, poort, (req, res) => veilig(res, () => lucht.eldersMaak(wie(req), req.body || {})));
   app.post('/api/lucht/orders', supplierAuth, poort, (req, res) => veilig(res, () => lucht.orderLijst()));
   // het charterloket (privejets en helikopters): operations beslist, nooit de AI
   app.post('/api/lucht/charters', supplierAuth, poort, (req, res) => res.json(lucht.charterLijst()));
@@ -100,9 +102,9 @@ module.exports = (kern) => {
   });
   app.post('/api/member/vluchten/mijn', auth, (req, res) =>
     veilig(res, () => lucht.mijnVeilig(req.session.key)));
-  /* de vluchtorder: maken, een wijziging laten voorrekenen, en die bevestigen;
-     de herhaalsleutels zijn EIGEN (middleware/idempotentie-eigen.js) */
+  // de vluchtorder; de herhaalsleutels zijn EIGEN (middleware/idempotentie-eigen.js)
   app.post('/api/member/vluchten/orders', auth, (req, res) => { if (lid(req, res)) veilig(res, () => lucht.mijnOrders(req.session.key)); });
+  app.post('/api/member/vluchten/zoek', auth, zoekRem, (req, res) => { if (lid(req, res)) veilig(res, () => lucht.reisZoek(req.session, req.body || {})); });
   app.post('/api/member/vluchten/order/maak', auth, (req, res) => {
     if (!lid(req, res) || gegevensStop(req, res, 'vlucht')) return;
     const b = req.body || {};
@@ -112,7 +114,7 @@ module.exports = (kern) => {
   app.post('/api/member/vluchten/order/wijzig', auth, (req, res) => {
     const b = req.body || {};
     // een andere vlucht vraagt geldige papieren; afmelden of annuleren kan altijd
-    if (!lid(req, res) || (b.soort === 'verplaats' && gegevensStop(req, res, 'vlucht'))) return;
+    if (!lid(req, res) || (['verplaats', 'terug-erbij'].includes(b.soort) && gegevensStop(req, res, 'vlucht'))) return;
     // een andere kamer of tafel: de zaak moet het lid kunnen bereiken
     if (Array.isArray(b.vervang) && b.vervang.length && gegevensStop(req, res, 'reservering')) return;
     veilig(res, () => lucht.orderWijzig(req.session, String(b.id || ''), Object.assign({}, b, { idem: b.idem })));
@@ -120,6 +122,5 @@ module.exports = (kern) => {
   app.post('/api/member/vluchten/reisinfo', auth, (req, res) => {
     if (lid(req, res)) veilig(res, async () => lucht.reisinfo(req.session.key, String(req.body.id || ''), (await lucht.mijnOrders(req.session.key)).orders));
   });
-  // een charter aanvragen (privejet of helikopter); operations bevestigt of wijst af
   app.post('/api/member/vluchten/charter', auth, (req, res) => { if (!lid(req, res)) return; if (gegevensStop(req, res, 'reservering')) return; const b = req.body || {}; /* de herhaalsleutel: EIGEN in middleware/idempotentie-eigen.js */ stuur(res, lucht.charterVraag(req.session, liveCodename(req.session), Object.assign({}, b, { idem: b.idem }))); });
 };

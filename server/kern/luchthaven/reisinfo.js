@@ -25,17 +25,18 @@ function vertrek(v) {
   const [u, m] = v.tijd.split(':').map(Number);
   const extra = v.vertraging ? v.vertraging.minuten : 0;
   const gepland = (((u * 60 + m - extra) % 1440) + 1440) % 1440;
-  const moment = tz.moment(v.datum, gepland + extra);
-  return { gepland: tz.hhmmIn(tz.moment(v.datum, gepland)), nu: tz.hhmmIn(moment),
-    datum: tz.datumIn(moment), moment, extra };
+  const zone = v.zone || undefined, moment = tz.moment(v.datum, gepland + extra, zone);
+  return { gepland: tz.hhmmIn(tz.moment(v.datum, gepland, zone), zone), nu: tz.hhmmIn(moment, zone),
+    datum: tz.datumIn(moment, zone), moment, extra };
 }
 
 const nl = d => String(d).split('-').reverse().join('-');
 
 /* Puur: alle invoer komt binnen, zodat een toets elk geval kan narekenen. */
-function antwoorden({ b, v, security, wijzer, paspoortTot, alternatieven, moment }) {
+function antwoorden({ b, v, security, wijzer, paspoortTot, alternatieven, moment, overstap }) {
   const at = new Date(moment).toISOString(), t = vertrek(v);
   const a = (id, vraag, stand, antwoord, bron, doe) => ({ id, vraag, stand, antwoord, bron, doe: doe || '', at });
+  const elders = v.soort === 'elders' || v.soort === 'aankomst', van = elders && v.verkoop && v.verkoop.vertrek ? v.verkoop.vertrek.plaats : null;
   const weg = v.status === 'geannuleerd', vertrokken = v.status === 'vertrokken';
   const achter = !weg && !vertrokken && moment - t.moment.getTime() > ACHTER_MS;
   const uit = [];
@@ -50,6 +51,10 @@ function antwoorden({ b, v, security, wijzer, paspoortTot, alternatieven, moment
   else uit.push(a('mee', 'Mag ik mee?', 'onbekend', 'Dat weten we nog niet: voor ' + v.bestemming + ' kennen we de regels niet.', 'Geen bron', 'Vraag het de airline of het reisbureau.'));
 
   if (weg) uit.push(a('vlucht', 'Waar is mijn vlucht?', 'zeker', v.nummer + ' gaat niet door.', BORD, 'Kijk hieronder wat u nu kunt doen.'));
+  /* Hij vertrekt niet van ons eigen veld: dan hebben we alleen de dienstregeling. */
+  else if (elders) uit.push(a('vlucht', 'Waar is mijn vlucht?', moment > t.moment.getTime() && v.soort === 'elders' ? 'onbekend' : 'verwachting',
+    v.nummer + (v.soort === 'aankomst' ? ' landt volgens ons bord om ' + t.nu + ' op ' + nl(t.datum) + '.' : ' vertrekt volgens de dienstregeling om ' + t.nu + ' op ' + nl(t.datum) + (van ? ' uit ' + van : '') + (v.zone ? ', plaatselijke tijd.' : ', Nederlandse tijd.')),
+    v.soort === 'aankomst' ? BORD : 'De opgave van de vervoerder, niet live', 'U checkt in bij de vervoerder zelf. Kijk ter plaatse op het bord.'));
   else if (vertrokken) uit.push(a('vlucht', 'Waar is mijn vlucht?', 'zeker', v.nummer + ' is vertrokken. Waar het toestel nu is, weten we niet.', BORD));
   else if (achter) uit.push(a('vlucht', 'Waar is mijn vlucht?', 'onbekend', 'Dat weten we nog niet: de vertrektijd van ' + t.nu + ' is voorbij, maar het bord is niet bijgewerkt.', BORD, 'Kijk op de borden in de hal of vraag het bij gate ' + v.gate + '.'));
   else uit.push(a('vlucht', 'Waar is mijn vlucht?', 'verwachting', v.nummer + ' vertrekt naar verwachting om ' + t.nu + ' op ' + nl(t.datum) + ' van gate ' + v.gate + '.' +
@@ -62,9 +67,11 @@ function antwoorden({ b, v, security, wijzer, paspoortTot, alternatieven, moment
   else uit.push(a('koffer', 'Waar is mijn koffer?', 'zeker', k.map(x => x.tag + ': laatst ' + (KOFFER[x.status] || x.status) + (x.band ? ', band ' + x.band : '')).join('. ') + '.',
     'Bagagekelder van RTG Airport, laatste melding', k.some(x => x.status === 'vermist') ? 'Meld u bij de bagagebalie en houd uw kofferlabel bij de hand.' : ''));
 
-  const open = (security || []).filter(f => f.open && f.id !== 'fp').map(f => f.wachtMinuten);
+  const plek = overstap && 'In ' + overstap.plaats + ' heeft u ' + overstap.minuten + ' minuten om over te stappen; wij rekenen met minstens ' + overstap.minimaal + '.';
+  const open = elders ? [] : (security || []).filter(f => f.open && f.id !== 'fp').map(f => f.wachtMinuten);
   uit.push(open.length && !weg && !vertrokken
-    ? a('op-tijd', 'Haal ik het?', 'verwachting', 'De controle duurt nu ongeveer ' + Math.min(...open) + ' minuten. Uw reis naar de luchthaven en een overstap elders kennen we hier niet.', 'Wachttijd van security, RTG Airport', 'Reken ook tijd voor inchecken en lopen.')
+    ? a('op-tijd', 'Haal ik het?', 'verwachting', 'De controle duurt nu ongeveer ' + Math.min(...open) + ' minuten. Uw reis naar de luchthaven en een overstap elders kennen we hier niet.' + (plek ? ' ' + plek : ''), 'Wachttijd van security, RTG Airport', 'Reken ook tijd voor inchecken en lopen.')
+    : plek && !weg ? a('op-tijd', 'Haal ik het?', 'verwachting', plek, 'De tijden die de vervoerders opgaven', overstap.krap ? 'Dit is krap. Kijk bij uw order of er een andere verbinding is.' : '')
     : a('op-tijd', 'Haal ik het?', 'onbekend', weg ? 'Deze vlucht gaat niet door.' : vertrokken ? 'Deze vlucht is vertrokken. Een eventuele overstap elders kennen we niet.' : 'Dat weten we nog niet: er is geen actuele wachttijd.', 'Wachttijd van security, RTG Airport'));
 
   uit.push(weg
@@ -87,10 +94,11 @@ module.exports = (ctx) => {
     const b = mijn.boekingen.find(x => x.id === String(boekingId || ''));
     if (!b) return { status: 404, error: 'Boeking niet gevonden.' };
     const v = vind(b.vluchtId);
-    const order = (orders || []).find(o => o.reizigers.some(r => r.boekingId === b.id));
-    return { ok: true, boekingId: b.id, vlucht: publiek(v), grens: 'Dit gaat alleen over vluchten van RTG Airport. Er is geen externe vluchtbron aangesloten.',
+    const order = (orders || []).find(o => o.reizigers.some(r => r.boekingen.includes(b.id)));
+    const vb = order && [order.heen, order.terug].find(x => x && x.delen.some(d => d.id === v.id)), na = vb && vb.delen[vb.delen.findIndex(d => d.id === v.id) + 1];
+    return { ok: true, boekingId: b.id, vlucht: publiek(v), grens: 'Actuele informatie hebben we alleen van RTG Airport. Er is geen externe vluchtbron aangesloten.',
       antwoorden: antwoorden({ b, v, security: L().security, wijzer: probeer(() => reiswijzerVan(v.bestemming)),
-        paspoortTot: probeer(() => paspoortTotVan(key)), alternatieven: order ? order.alternatieven : [], moment: klok.nu() }) };
+        paspoortTot: probeer(() => paspoortTotVan(key)), alternatieven: order ? (vb === order.terug ? order.terugAlternatieven : order.alternatieven) : [], overstap: na && na.overstap, moment: klok.nu() }) };
   }
   return { reisinfo };
 };

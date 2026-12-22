@@ -47,11 +47,11 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
     if (['open', 'antwoord'].includes(v.stand) === false) return v.stand;
     if (!o || o.status === 'geannuleerd') return 'vervallen';
     if (o.versie === v.versie) return v.stand;
-    return v.stand === 'antwoord' && o.versie === v.versie + 1 && v.opties.some(x => x.id === o.vlucht.id) ? 'gekozen' : 'vervallen';
+    return v.stand === 'antwoord' && o.versie === v.versie + 1 && v.opties.some(x => gekozen(o, x.id)) ? 'gekozen' : 'vervallen';
   }
   function vraagBeeld(v, o) {
     const stand = standVan(v, o), a = v.antwoord;
-    const opties = v.opties.map(x => Object.assign({}, x, a ? verdeel(x, a) : {}, stand === 'gekozen' && o.vlucht.id === x.id ? { gekozen: true } : {}));
+    const opties = v.opties.map(x => Object.assign({}, x, a ? verdeel(x, a) : {}, stand === 'gekozen' && gekozen(o, x.id) ? { gekozen: true } : {}));
     return { id: v.id, reisnummer: reisnummerVan(v.orderId), orderId: v.orderId, verzekeraar: naam(v.code), stand, at: v.at, geschrapt: v.geschrapt, waarde: v.waarde, opties,
       antwoord: a ? { dekt: a.dekt, max: a.max, rechtstreeks: a.rechtstreeks, toelichting: a.toelichting, at: a.at } : null };
   }
@@ -60,6 +60,7 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
     return { ok: true, polissen: d.polissen.map(p => ({ id: p.id, verzekeraar: naam(p.code), van: p.van, tot: p.tot, status: p.status })),
       vragen: d.vragen.map(v => vraagBeeld(v, orders.find(o => o.id === v.orderId))) };
   }
+  const gekozen = (o, id) => o.vlucht.id === id || !!(o.terug && o.terug.id === id);
   const polisOp = (key, datum) => lees(key).polissen.find(p => p.status === 'gekoppeld' && p.van <= datum && datum <= p.tot) || null;
   /* Voor het gevolgenoverzicht (kern/luchthaven/gevolgen.js): wat zegt de
      verzekeraar over precies deze vlucht? */
@@ -87,15 +88,15 @@ function maakReispolis({ kern, db, save, crypto, schoon, keyVanCodenaam, notify,
      soort, uit hetzelfde voorstel dat het lid zelf te zien krijgt. */
   async function lijstVoor(sess, o) {
     const opties = [];
-    for (const a of o.alternatieven) {
-      const r = await kern.lucht.orderVoorstel(sess, o.id, { soort: 'verplaats', vluchtId: a.id });
+    for (const [a, richting] of o.alternatieven.map(x => [x, 'heen']).concat((o.terugAlternatieven || []).map(x => [x, 'terug']))) {
+      const r = await kern.lucht.orderVoorstel(sess, o.id, { soort: 'verplaats', vluchtId: a.id, richting });
       if (r.error) continue;
       const g = r.voorstel.gevolgen, kosten = { vlucht: plus(r.voorstel.verschil), rit: plus(g.bijkomend),
         verblijf: g.regels.filter(x => x.soort === 'verblijf' && x.vervang).reduce((n, x) => n + plus(x.vervang.totaal - x.vervang.was), 0) };
-      opties.push({ id: a.id, datum: a.datum, tijd: a.tijd, kosten, totaal: kosten.vlucht + kosten.rit + kosten.verblijf, zelfRegelen: g.regels.filter(x => x.uitkomst === 'zelf').length });
+      opties.push({ id: a.id, richting, datum: a.datum, tijd: a.tijd, kosten, totaal: kosten.vlucht + kosten.rit + kosten.verblijf, zelfRegelen: g.regels.filter(x => x.uitkomst === 'zelf').length });
     }
     const reis = (await kern.reisoverzicht(sess)).reizen.find(r => r.orderId === o.id);
-    return { geschrapt: o.status === 'vlucht-vervallen', waarde: reis ? reis.bedrag : o.totaal, opties };
+    return { geschrapt: [o.status, o.terugStatus].includes('vlucht-vervallen'), waarde: reis ? reis.bedrag : o.totaal, opties };
   }
   async function vraag(sess, b) {
     const o = await orderVan(sess.key, String(b.orderId || ''));

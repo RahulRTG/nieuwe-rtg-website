@@ -37,11 +37,13 @@ const SLEUTELS = {
   'POST /api/residentie/suite/zet': { nietIdempotent: true,
     waarom: 'zet een stand (naam, open) en de handler is daar zelf idempotent op; een herhaald oud antwoord zou een wissel open/dicht binnen het venster opslokken' },
   'POST /api/member/vluchten/charter': { zelfdeVerzoek: true },
-  /* De vluchtorder: deze drie lezen en rekenen alleen. */
+  /* De vluchtorder: deze lezen en rekenen alleen. */
   'POST /api/member/vluchten/orders': { leest: true },
   'POST /api/member/vluchten/order/voorstel': { leest: true },
   'POST /api/member/vluchten/reisinfo': { leest: true },
   'POST /api/lucht/orders': { leest: true },
+  'POST /api/member/vluchten/zoek': { leest: true },
+  'POST /api/lucht/elders/maak': { nietIdempotent: true, waarom: 'hetzelfde nummer op dezelfde dag geeft 409; er komt geen tweede bij' },
   /* De hele reis: drie lezen alleen. Loslaten en bijwerken brengen naar een
      STAND (alles los; elke rit bij de vlucht van nu) en doen een tweede keer
      niets. Een bewaard antwoord zou een tweede verschuiving laten opslokken. */

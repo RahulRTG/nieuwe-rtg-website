@@ -13,7 +13,8 @@ w.RTGVluchtOrder = function (c) {
   const kies = (label, id, opties) => '<label class="ds-veld">' + KOFFER + '<span><span class="ds-veld__label">' + label + '</span><select class="ds-veld__invoer" ' + id + '>' + opties + '</select></span><span></span></label>';
 
   const deel = Object.assign({}, c, { euro, knop, kaart, kies });
-  const GEVOLG = w.RTGVluchtGevolgen(deel), HEEL = w.RTGHeelReis(Object.assign({ gevolgen: GEVOLG }, deel));
+  deel.verbinding = w.RTGVerbinding(deel);
+  const GEVOLG = w.RTGVluchtGevolgen(deel), KAART = w.RTGOrderKaart(Object.assign({ GEVOLG }, deel)), ZOEK = w.RTGReisZoek(deel), HEEL = w.RTGHeelReis(Object.assign({ gevolgen: GEVOLG }, deel));
 
   /* ---- het bord: prijs en de boekknop ---- */
   const regel = v => (v.verkoop ? '<p class="ds-detail__status">' + euro(v.verkoop.prijs) + ' per persoon' + (v.verkoop.plaats ? '' : ' · vol') + '</p>' : '');
@@ -40,26 +41,6 @@ w.RTGVluchtOrder = function (c) {
   }
 
   /* ---- mijn reizen: orders, voorstellen en de reisvragen ---- */
-  function orderKaart(o) {
-    const v = o.vlucht || {}, actief = o.status !== 'geannuleerd', levend = o.reizigers.filter(r => !r.weg);
-    const stand = { actief: 'actief', geannuleerd: 'geannuleerd', 'vlucht-vervallen': 'uw vlucht gaat niet door' }[o.status];
-    let h = '<p class="ds-label">Order · ' + esc(v.nummer) + '</p><h3 class="ds-kaart__titel">' + esc(v.bestemming) + '</h3><p class="ds-meta">' + datum(v.datum) + ' · ' + esc(v.tijd) + ' · ' +
-      levend.length + (levend.length === 1 ? ' reiziger' : ' reizigers') + ' · ' + euro(o.totaal) + '</p><p class="ds-detail__status">' + stand + '</p><p class="ds-meta">' + esc(o.betaling) + '</p>';
-    if (actief) {
-      if (o.alternatieven.length) h += kies(o.status === 'actief' ? 'Andere vlucht' : 'Kosteloos omboeken naar', 'data-or-naar', o.alternatieven.map(a => '<option value="' + esc(a.id) + '">' + datum(a.datum) + ' · ' + esc(a.tijd) + ' · ' + esc(a.nummer) + '</option>').join('')) + knop('Bekijk deze vlucht', 'data-or-wens="verplaats"', o.status === 'actief' ? 'stil' : 'primair');
-      else if (o.status !== 'actief') h += '<p class="ds-meta">We zien nu geen andere vlucht waar iedereen op past. De balie van de airline helpt u verder.</p>';
-      if (levend.length > 1) h += kies('Iemand gaat niet mee', 'data-or-nr', levend.map(r => '<option value="' + r.nr + '">Reiziger ' + r.nr + '</option>').join('')) + knop('Afmelden', 'data-or-wens="reiziger-weg"');
-      h += knop('Order annuleren', 'data-or-wens="annuleer"');
-    }
-    return '<div data-order="' + esc(o.id) + '">' + kaart(h) + '</div>';
-  }
-  function voorstelKaart(p) {
-    const titel = p.soort === 'verplaats' ? 'Naar ' + esc(p.naar.nummer) + ' op ' + datum(p.naar.datum) + ' om ' + esc(p.naar.tijd) : p.soort === 'annuleer' ? 'De hele order annuleren' : 'Reiziger ' + p.reizigers[0] + ' afmelden';
-    return kaart('<p class="ds-label">Voorstel · er is nog niets gewijzigd</p><h3 class="ds-kaart__titel">' + titel + '</h3><p class="ds-meta">Was ' + euro(p.oudTotaal) + ', wordt ' + euro(p.nieuwTotaal) + '</p>' +
-      (p.toelichting ? '<p class="ds-meta">' + esc(p.toelichting) + '</p>' : '') +
-      GEVOLG.html(p.gevolgen) +
-      '<p class="ds-meta">' + esc(p.betaling) + '</p>' + knop('Akkoord, wijzig', 'data-or-ja', 'primair') + knop('Laat zoals het is', 'data-or-nee'));
-  }
   const STAND = { zeker: 'Zeker', verwachting: 'Verwachting', onbekend: 'Weten we nog niet' };
   const klok = at => new Intl.DateTimeFormat(document.documentElement.lang || 'nl', { hour: '2-digit', minute: '2-digit' }).format(new Date(at));
   const vraag = a => kaart('<p class="ds-label">' + STAND[a.stand] + '</p><h3 class="ds-kaart__titel">' + esc(a.vraag) + '</h3><p>' + esc(a.antwoord) + '</p>' +
@@ -71,35 +52,23 @@ w.RTGVluchtOrder = function (c) {
       '<div class="ds-collectie__raster" data-reisinfo>' + r.antwoorden.map(vraag).join('') + '</div><p class="ds-meta">' + esc(r.grens) + '</p>';
     $('#infoTerug').addEventListener('click', herlaad);
   }
-  function koppel(vak, o) {
-    vak.querySelectorAll('[data-or-wens]').forEach(b => b.addEventListener('click', async () => {
-      const wens = { id: o.id, soort: b.dataset.orWens };
-      if (wens.soort === 'verplaats') wens.vluchtId = vak.querySelector('[data-or-naar]').value;
-      if (wens.soort === 'reiziger-weg') wens.nr = Number(vak.querySelector('[data-or-nr]').value);
-      let p; try { p = (await api('/api/member/vluchten/order/voorstel', wens)).voorstel; } catch (x) { meld(x.message); return; }
-      vak.innerHTML = voorstelKaart(p);
-      const idem = w.RTGIdem('orderwijziging'), ja = vak.querySelector('[data-or-ja]');
-      vak.querySelector('[data-or-nee]').addEventListener('click', herlaad);
-      ja.addEventListener('click', async () => {
-        ja.disabled = true;
-        try { meld(GEVOLG.verslag(await api('/api/member/vluchten/order/wijzig', Object.assign({ versie: p.versie, verschil: p.verschil, bijkomend: p.gevolgen.bijkomend, vervang: GEVOLG.keuzes(vak, p.gevolgen), idem }, wens)))); } catch (x) { meld(x.message); }
-        herlaad();
-      });
-      ja.focus();
-    }));
-  }
   /* Onder Mijn reizen: de orders, en per vlucht een ingang naar de reisvragen. */
   async function onderMijn(boekingen) {
     let orders; try { orders = (await api('/api/member/vluchten/orders')).orders; } catch (x) { meld(x.message); return; }
     const gezien = new Set(), uniek = boekingen.filter(b => { const nieuw = !gezien.has(b.vlucht.id); gezien.add(b.vlucht.id); return nieuw; });
     const vak = document.createElement('section');
     vak.innerHTML = (uniek.length ? '<h2 class="ds-kaart__titel">Vragen over uw vlucht?</h2><nav class="ds-chips" aria-label="Reisinformatie">' + uniek.map(b => '<button class="ds-chip" type="button" data-info="' + esc(b.id) + '">' + esc(b.vlucht.nummer) + ' · ' + datum(b.vlucht.datum) + '</button>').join('') + '</nav>' : '') +
-      (orders.length ? '<h2 class="ds-kaart__titel">Uw orders</h2><div class="ds-collectie__raster">' + orders.map(orderKaart).join('') + '</div>' : '');
+      (orders.length ? '<h2 class="ds-kaart__titel">Uw orders</h2><div class="ds-collectie__raster">' + orders.map(KAART.html).join('') + '</div>' : '');
     $('#inhoud').appendChild(vak);
     await HEEL.onderMijn(orders);
     vak.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => toonInfo(b.dataset.info)));
-    vak.querySelectorAll('[data-order]').forEach(x => koppel(x, orders.find(o => o.id === x.dataset.order)));
+    vak.querySelectorAll('[data-order]').forEach(x => KAART.koppel(x, orders.find(o => o.id === x.dataset.order)));
   }
-  return { regel, boekbaar, start, onderMijn };
+  function bijBord() {
+    const vak = document.createElement('div');
+    vak.innerHTML = knop('Zoek een reis met overstap of terugreis', 'id="rzStart"', 'primair');
+    $('#inhoud').prepend(vak); $('#rzStart').addEventListener('click', ZOEK.start);
+  }
+  return { regel, boekbaar, start, onderMijn, bijBord };
 };
 })(window);

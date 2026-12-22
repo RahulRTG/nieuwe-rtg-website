@@ -177,7 +177,7 @@ module.exports = ({ db, bewerkCollectie, crypto,
     /* Een boeking die bij een wijziging door een nieuwe is vervangen, verdwijnt
        uit beeld, tenzij er nog koffers op staan: die moet het lid blijven zien. */
     const zichtbaar = x => x.key === key && (!x.vervangenDoor || l.koffers.some(k => k.boekingId === x.id));
-    for (const b of l.boekingen.filter(zichtbaar).slice(0, 20)) {
+    for (const b of l.boekingen.filter(zichtbaar).slice(0, 200)) {
       const p = boekingPubliek(l, b);
       if (p) boekingen.push(p);
     }

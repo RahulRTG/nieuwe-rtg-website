@@ -74,6 +74,20 @@ test('vijf reizigers: vlucht, vier ritten en twintig kaartjes in een keer, en he
   assert.doesNotMatch(JSON.stringify(w.db.data.mobHeleReizen), /"lat"|"lng"/, 'geen coordinaten in de bewaarde reis');
 });
 
+test('een overstap op een andere luchthaven: de rit ertussen hoort erbij, moet op tijd zijn en schuift mee', async () => {
+  const w = wereld(), T = m => new Date(Date.parse(w.vlucht.vertrekAt) + m * 60000).toISOString(), p = (label, x) => ({ lat: 45 + x, lng: 2, label });
+  const over = (land, weg) => [{ plaats: 'Parijs', landt: T(land), vertrekt: T(weg), van: p('CDG', 0), naar: p('Orly', 1) }];
+  w.vlucht.wissels = over(90, 400); w.vlucht.aankomstAt = T(520);
+  const plan = w.ctx.heelPlan(S, { vluchtId: 'v1', aantal: 2 }); assert.equal(plan.ok, true, plan.error);
+  assert.deepEqual([plan.over[0].id, plan.over[0].plaats, plan.over[0].opties.length], ['over-0', 'Parijs', 1]);
+  const r = await w.ctx.heelBoek(S, { vluchtId: 'v1', aantal: 2, 'over-0': 'mix', totaal: 20000 + plan.over[0].opties[0].prijs, idem: 'over' }); assert.equal(r.ok, true, r.error);
+  const rit = w.db.data.mobOpdrachten[0]; assert.equal(rit.vertrek, T(90 + 45), 'drie kwartier na de landing');
+  const g = w.ctx.heelGevolg(S.key, 'o' + [...w.orders.keys()][0].slice(1), Object.assign({}, w.vlucht, { wissels: over(150, 460) }));
+  assert.equal(g.regels.find(x => x.soort === 'rit').naarAt, T(150 + 45), 'de landing schuift een uur, de rit ook');
+  w.vlucht.wissels = over(90, 190);
+  const krap = w.ctx.heelPlan(S, { vluchtId: 'v1', aantal: 2 }).over[0]; assert.equal(krap.opties.length, 0, 'een rit die de volgende vlucht mist is geen optie'); assert.ok(krap.reden);
+});
+
 test('dezelfde tik boekt een keer, ook als hij twintig keer tegelijk komt', async () => {
   const w = wereld(), uit = await Promise.all(Array.from({ length: 20 }, () => boek(w)));
   assert.ok(uit.some(x => x.ok)); assert.deepEqual(w.open(), { orders: 1, ritten: 4, saldo: 6000 });

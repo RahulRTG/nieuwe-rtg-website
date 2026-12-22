@@ -38,6 +38,7 @@ w.RTGVluchtMomenten = function (c) {
   async function laadMijn() {
     let d; try { d = await api('/api/member/vluchten/mijn'); } catch (e) { $('#inhoud').innerHTML = leeg(esc(e.message)); return; }
     MIJN = d;
+    d.boekingen = d.boekingen.filter(b => b.vlucht.soort === 'vertrek' || b.koffers.length);
     const pas = d.boekingen.some(b => b.status === 'ingecheckt');
     document.body.dataset.dsSchermtype = pas ? 'detail' : 'collectie';
     $('#inhoud').innerHTML = '<div class="ds-schermkop"><div><p class="ds-label">Mijn reizen</p><h2 class="ds-kaart__titel">Klaar om in te stappen.</h2></div><span class="ds-meta">' + d.boekingen.length + (d.boekingen.length === 1 ? ' vlucht' : ' vluchten') + '</span></div>' +

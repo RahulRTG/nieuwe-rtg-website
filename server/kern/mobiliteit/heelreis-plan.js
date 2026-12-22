@@ -10,7 +10,7 @@
    meetellen zou beloven dat alles geregeld is. */
 'use strict';
 
-const TIJD = { voorVlucht: 120, speling: 15, naLanding: 45 };   // minuten
+const TIJD = { voorVlucht: 120, speling: 15, naLanding: 45, wissel: 60 };   // minuten
 const PER_WAGEN = 4;
 const MIN = 60000;
 const iso = ms => new Date(ms).toISOString();
@@ -21,13 +21,14 @@ module.exports = (ctx) => {
 
   /* Een grondoptie rond de vlucht: elke etappe krijgt zijn eigen vertrektijd. */
   function optie(o, kant, vlucht, n) {
+    const wissel = kant.startsWith('over') ? vlucht.wissels[Number(kant.split('-')[1])] : null;
     const start = kant === 'voor'
       ? Date.parse(vlucht.vertrekAt) - (TIJD.voorVlucht + TIJD.speling + o.totaal.minuten) * MIN
-      : Date.parse(vlucht.aankomstAt) + TIJD.naLanding * MIN;
+      : Date.parse(wissel ? wissel.landt : vlucht.aankomstAt) + TIJD.naLanding * MIN;
     let t = start, prijs = 0, onderweg = 0;
     const etappes = o.etappes.map((e, i) => {
       const at = t; t += e.minuten * MIN;
-      const uit = { id: kant + '-' + i, kant, wijze: e.wijze, vertrekAt: iso(at), minuten: e.minuten,
+      const uit = { id: kant + '-' + i, kant, anker: wissel ? wissel.landt : undefined, wijze: e.wijze, vertrekAt: iso(at), minuten: e.minuten,
         van: naam(e.van), naar: naam(e.naar), punten: { van: e.van, naar: e.naar } };
       if (e.wijze === 'taxi') { uit.aantal = Math.ceil(n / PER_WAGEN); uit.perStuk = e.prijs; prijs += e.prijs * uit.aantal; }
       if (e.wijze === 'ov') {
@@ -38,13 +39,14 @@ module.exports = (ctx) => {
       }
       return uit;
     });
+    if (wissel && t + TIJD.wissel * MIN > Date.parse(wissel.vertrekt)) return null;   // dan haalt u de volgende niet
     return { id: o.id, naam: o.naam, minuten: o.totaal.minuten, vertrekAt: iso(start), aankomstAt: iso(t), prijs, onderweg, etappes };
   }
 
   function kantVan(session, kant, van, naar, vlucht, n) {
     const p = reisPlan(session, { van, naar });
     if (p.error) return p;
-    const opties = p.opties.map(o => optie(o, kant, vlucht, n));
+    const opties = p.opties.map(o => optie(o, kant, vlucht, n)).filter(Boolean);
     const haalbaar = opties.filter(o => Date.parse(o.vertrekAt) > klok());
     if (!haalbaar.length) return { status: 409, error: opties.length
       ? 'Met dit vervoer haalt u de vlucht niet meer op tijd.' : (p.reden || 'Er is hier geen vervoer beschikbaar.') };
@@ -56,7 +58,8 @@ module.exports = (ctx) => {
   function heelPlan(session, body = {}) {
     const n = Number(body.aantal), vlucht = lucht().reisVlucht(body.vluchtId, n);
     if (vlucht.error) return vlucht;
-    if (!body.van && !body.naar) return { status: 400, error: 'Kies waar u vertrekt of waar u naartoe gaat.' };
+    const over = vlucht.wissels || [];
+    if (!body.van && !body.naar && !over.length) return { status: 400, error: 'Kies waar u vertrekt of waar u naartoe gaat.' };
     const veld = lucht().plek(), uit = { ok: true, vlucht, aantal: n, voor: null, na: null };
     if (body.van) {
       uit.voor = kantVan(session, 'voor', body.van, veld, vlucht, n);
@@ -67,15 +70,20 @@ module.exports = (ctx) => {
       uit.na = kantVan(session, 'na', vlucht.aankomst, body.naar, vlucht, n);
       if (uit.na.error) return Object.assign({}, uit.na, { error: 'Na de landing: ' + uit.na.error });
     }
+    /* Een overstap op een andere luchthaven of station: ook dat vervoer hoort
+       erbij. Weten we er niets voor, dan staat dat er en regelt het lid het. */
+    uit.over = over.map((w, i) => { const k = kantVan(session, 'over-' + i, w.van, w.naar, vlucht, n);
+      return k.error ? { id: 'over-' + i, plaats: w.plaats, van: w.van.label, naar: w.naar.label, opties: [], reden: k.error } : Object.assign({ id: 'over-' + i, plaats: w.plaats }, k); });
     return uit;
   }
 
   /* De keuze van het lid: per kant een optie, en het totaal dat erbij hoort. */
   function heelKeuze(plan, body = {}) {
     const delen = [];
-    for (const kant of ['voor', 'na']) {
-      if (!plan[kant]) continue;
-      const o = plan[kant].opties.find(x => x.id === body[kant]);
+    const kanten = [['voor', plan.voor], ...(plan.over || []).filter(x => x.opties.length).map(x => [x.id, x]), ['na', plan.na]];
+    for (const [kant, k] of kanten) {
+      if (!k) continue;
+      const o = k.opties.find(x => x.id === body[kant]);
       if (!o) return { status: 409, error: 'Dat vervoer is er niet meer. Bekijk de reis opnieuw.' };
       delen.push(o);
     }

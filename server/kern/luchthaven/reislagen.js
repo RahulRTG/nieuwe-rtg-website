@@ -2,7 +2,7 @@
    LEZEN: de andere delen van een reis, de landregels en tot wanneer het
    paspoort van dit lid geldig is. Eén ding doet iets: `vervoerVan` laat de
    ritten van een hele reis meebewegen (kern/mobiliteit/heelreis-volg), en dat
-   gebeurt pas na het akkoord van het lid. `kern` is laat gebonden, want deze
+   gebeurt pas na het akkoord van het lid. (`meldLid` stuurt alleen een bericht.) `kern` is laat gebonden, want deze
    lagen worden later opgebouwd dan de luchthaven. Ontbreekt er een, dan gooit
    de aanroep en zegt het antwoord dat we het niet weten. */
 'use strict';
@@ -12,6 +12,7 @@ const { agendaLidSleutel } = require('../agenda');
 module.exports = kern => ({
   reiswijzerVan: bestemming => kern().reiswijzer(bestemming),
   paspoortTotVan: key => kern().paspoortLevensloop.paspoortVervaldatumVan(key),
+  meldLid: (key, title, body) => kern().notify(key, { icon: 'vluchten', title, body, scope: 'vluchten' }),
   vervoerVan: () => kern().mobiliteitReis,
   // de gekoppelde reisverzekeraar, als het lid er een heeft
   polisVan: () => kern().reispolis,

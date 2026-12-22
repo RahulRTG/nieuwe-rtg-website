@@ -31,17 +31,18 @@ w.RTGHeelReis = function (c) {
   const etappe = e => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + esc(e.wijze === 'taxi' ? (e.aantal > 1 ? e.aantal + ' taxi\'s' : 'Taxi') : e.wijze === 'ov' ? e.lijn : 'Lopen') + ' · ' + klok(e.vertrekAt) + '</span><span class="ds-lijst__tekst">' + esc(e.van) + ' → ' + esc(e.naar) + ' · ' + e.minuten + ' min' +
     (e.wijze === 'ov' && !e.vooraf ? ' · u checkt zelf in' : '') + '</span></span><span></span></li>';
   function toonPlan(p, wens, idem) {
+    p.over = p.over || []; p.over.forEach(o => { if (o.opties.length) p[o.id] = o; }); const KANT = ['voor', ...p.over.map(o => o.id), 'na'];
     const deel = (kant, titel) => (p[kant] ? '<h3 class="ds-kaart__titel">' + titel + '</h3>' + kies('Vervoer', 'data-hr="' + kant + '"', p[kant].opties.map(o => '<option value="' + esc(o.id) + '">' + esc(o.naam) + ' · ' + o.minuten + ' min · ' + euro(o.prijs) + '</option>').join('')) + '<ul class="ds-lijst" data-hre="' + kant + '"></ul>' : '');
-    $('#hrUit').innerHTML = deel('voor', 'Naar de luchthaven') + '<h3 class="ds-kaart__titel">Uw vlucht</h3><p class="ds-meta">' + esc(p.vlucht.nummer) + ' · ' + klok(p.vlucht.vertrekAt) + ' · ' + p.aantal + ' × ' + euro(p.vlucht.prijs) + '</p>' + deel('na', 'Na de landing') +
+    $('#hrUit').innerHTML = deel('voor', 'Naar de luchthaven') + '<h3 class="ds-kaart__titel">Uw vlucht</h3><p class="ds-meta">' + esc(p.vlucht.nummer) + ' · ' + klok(p.vlucht.vertrekAt) + ' · ' + p.aantal + ' × ' + euro(p.vlucht.prijs) + '</p>' + p.over.map(o => (o.opties.length ? deel(o.id, 'Overstap in ' + esc(o.plaats)) : '<h3 class="ds-kaart__titel">Overstap in ' + esc(o.plaats) + '</h3><p>Van ' + esc(o.van) + ' naar ' + esc(o.naar) + ' regelt u zelf: ' + esc(o.reden) + '</p>')).join('') + deel('na', 'Na de landing') +
       '<p class="ds-kaart__titel" id="hrTotaal"></p><p class="ds-meta" id="hrBetaal"></p><button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" type="button" id="hrBoek">Boek alles</button>';
-    const keus = () => { const uit = {}; let t = p.vlucht.prijs * p.aantal, nu = 0; for (const k of ['voor', 'na']) if (p[k]) { const o = p[k].opties.find(x => x.id === document.querySelector('[data-hr="' + k + '"]').value); uit[k] = o.id; t += o.prijs;
+    const keus = () => { const uit = {}; let t = p.vlucht.prijs * p.aantal, nu = 0; for (const k of KANT) if (p[k]) { const o = p[k].opties.find(x => x.id === document.querySelector('[data-hr="' + k + '"]').value); uit[k] = o.id; t += o.prijs;
       nu += o.etappes.filter(e => e.wijze === 'ov' && e.vooraf).reduce((s, e) => s + e.perStuk * e.aantal, 0); document.querySelector('[data-hre="' + k + '"]').innerHTML = o.etappes.map(etappe).join(''); } return Object.assign(uit, { totaal: t, nu }); };
     const tel = () => { const k = keus(); $('#hrTotaal').textContent = 'Totaal ' + euro(k.totaal);
       $('#hrBetaal').textContent = (k.nu ? 'U betaalt nu ' + euro(k.nu) + ' voor uw kaartjes, uit uw RTG-wallet; is er te weinig saldo, dan laadt die automatisch bij. ' : '') + 'Voor de vlucht wordt niets afgerekend: dat deel is een oefenversie. Een taxi betaalt u na de rit. Lukt er een onderdeel niet, dan draaien we alles terug.'; };
     document.querySelectorAll('[data-hr]').forEach(x => x.addEventListener('change', tel)); tel();
     $('#hrBoek').addEventListener('click', async e => {
       e.target.disabled = true; const k = keus();
-      try { await api('/api/mob/heelreis/boek', Object.assign({}, wens, { voor: k.voor, na: k.na, totaal: k.totaal, idem: idem + '-' + [k.voor, k.na, k.totaal, $('#hrVan').value, $('#hrNaar').value].join('.') })); meld('Uw hele reis staat in RTG.'); naarMijn(); }
+      try { await api('/api/mob/heelreis/boek', Object.assign({}, wens, k, { nu: undefined, idem: idem + '-' + [KANT.map(x => k[x]).join('.'), k.totaal, $('#hrVan').value, $('#hrNaar').value].join('.') })); meld('Uw hele reis staat in RTG.'); naarMijn(); }
       catch (x) { meld(x.message); e.target.disabled = false; $('#hrBetaal').textContent = x.message; }
     });
   }
@@ -54,7 +55,7 @@ w.RTGHeelReis = function (c) {
     $('#inhoud').appendChild(vak);
     vak.querySelectorAll('[data-best]').forEach(x => x.querySelector('[data-best-ja]').addEventListener('click', () => {
       const o = actief.find(y => y.id === x.dataset.best), n = Number(x.querySelector('[data-best-n]').value);
-      gevolgen.aanbod(x.querySelector('[data-best-uit]'), { stad: o.vlucht.bestemming, van: o.vlucht.datum, tot: new Date(Date.parse(o.vlucht.datum) + n * 86400000).toISOString().slice(0, 10), personen: o.reizigers.filter(y => !y.weg).length });
+      gevolgen.aanbod(x.querySelector('[data-best-uit]'), { stad: o.vlucht.bestemming, van: o.vlucht.landt, tot: new Date(Date.parse(o.vlucht.landt) + n * 86400000).toISOString().slice(0, 10), personen: o.reizigers.filter(y => !y.weg).length });
     }));
   }
   return { start, onderMijn };

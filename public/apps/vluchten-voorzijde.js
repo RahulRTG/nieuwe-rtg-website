@@ -92,7 +92,7 @@ async function laadBord() {
       '<p class="ds-meta">' + datum(v.datum) + ' · ' + esc(v.soort) + ' · gate ' + esc(v.gate) + '</p><p class="ds-detail__status">' + status(v) + '</p>' + ver + ORDER.regel(v) + boek + '</div></article>';
   }).join('') + '</div>' : leeg('Geen vluchten op het bord.');
   h += '<div class="ds-collectie__raster"><button class="ds-kaart ds-kaart--beeld" type="button" data-naar="charter"><img class="ds-kaart__beeld" src="/campagne/jet.jpg" alt="" loading="lazy"><span class="ds-kaart__inhoud"><span class="ds-kaart__titel">Persoonlijk vliegen</span><span class="ds-kaart__sub">Vraag een privévlucht of helikopter aan. Operations bevestigt persoonlijk.</span></span></button></div>';
-  $('#inhoud').innerHTML = h;
+  $('#inhoud').innerHTML = h; ORDER.bijBord();
   function filterBord() {
     const q = $('#vliegNaar').value.trim().toLowerCase(), dag = $('#vliegDatum').value, soort = $('#vliegSoort').value;
     let n = 0; document.querySelectorAll('[data-vlucht-zoek]').forEach(r => { const toon = (!q || r.dataset.vluchtZoek.includes(q)) && (!dag || r.dataset.datum === dag) && (!soort || r.dataset.soort === soort); r.hidden = !toon; if (toon) n++; });

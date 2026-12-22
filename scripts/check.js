@@ -995,6 +995,7 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
     ['/api/member/rechterhand/logboek/regel', 'idem: een onderhoudsregel bij eigen bezit'],
     ['/api/member/rechterhand/logboek/regel/weg', 'idem'],
     ['/api/member/vluchten/orders', 'je eigen vluchtorders opvragen; de papieren zijn bij het maken gevraagd'],
+    ['/api/member/vluchten/zoek', 'een reis zoeken; er gebeurt nog niets en de papieren vragen we bij het boeken'],
     ['/api/member/vluchten/order/voorstel', 'een wijziging laten voorrekenen; er gebeurt nog niets'],
     ['/api/member/reisoverzicht', 'je eigen reis bekijken; er gebeurt nog niets'],
     ['/api/member/reispolis', 'je eigen reisverzekering bekijken; er gebeurt nog niets'],

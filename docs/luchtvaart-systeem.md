@@ -148,7 +148,7 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 ## 6. Hoe ver is RTG nu?
 
 **Er staat een werkende oefenversie, geen systeem dat een airline kan gebruiken.** De code staat in
-`server/kern/luchthaven/`; de proeven in `test/vluchtorder.test.js` en `test/vluchtorder.pg.test.js`.
+`server/kern/luchthaven/`; de proeven in `test/vluchtorder.test.js`, `test/reis-overstap.test.js` en `test/vluchtorder.pg.test.js`.
 
 | Werkt nu | Bewezen met |
 |---|---|
@@ -162,15 +162,19 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 | De verzekeraar antwoordt tijdens de verstoring | Een mens bij de verzekeraar beslist; het lid ziet vooraf wat er wordt gestuurd |
 | Zelf een ander hotel of een andere tafel zoeken | De oude boeking blijft tot de nieuwe is bevestigd; na een nee vraagt RTG de volgende |
 | Regelen op de bestemming: slapen, eten, clubs, vip-shopping, wellness, activiteiten, huurauto | Alleen wat op die dagen echt vrij is; geen aanbod betekent geen regel |
+| Retour en tot zeven overstappen per richting, in één order | Geen stoel dubbel en geen halve order: 300 kopers tegelijk op drie vluchten, en 40 met twee servers op één database |
+| Kiezen uit goedkoopst, snelst, comfortabelst en betrouwbaarst | Een route die meer dan drie keer zo lang duurt als de snelste wordt niet aanbevolen |
 | Zes reisvragen met zekerheid, bron en tijd | Een bord dat achterloopt wordt "weten we nog niet" |
 
 | Er ontbreekt nog | Waarom dat telt |
 |---|---|
 | Betalen, geld terug en een echt ticket | Zonder dit is het geen verkoop |
-| Retour, overstap, stoelkeuze, kinderen | Zonder dit is het geen gewone reis |
+| Stoelkeuze en kinderen | Zonder dit is het geen gewone reis |
+| Cijfers over vertragingen | "Betrouwbaarst" kijkt nu alleen naar bescherming en ruimte bij het overstappen |
+| Wisselkoersen | De vervoerder vult de prijs in euro zelf in; RTG rekent niets om |
 | Een externe vluchtbron en tickets van elders | De reisinformatie gaat nu alleen over de eigen oefenluchthaven |
 | Een eigen, afgesloten omgeving per airline | Nu is er één luchthaven, geen airline als klant |
-| Voorwaarden per tarief | RTG toont het prijsverschil, niet wat iemand echt terugkrijgt |
+| Voorwaarden per tarief | RTG kent per vlucht één percentage voor geld terug; vult de verkoper niets in, dan staat er "nog niet bekend" |
 | Aansluiting op NDC en ONE Order | Zonder dit kan een airline niet samenwerken met andere |
 | Andere paspoorten dan het Nederlandse | De Reiswijzer geeft nu alleen daarvoor een indicatie |
 
@@ -204,9 +208,27 @@ Wat dit niet doet:
 - **Eén reis verkopen kan juridisch een pakketreis zijn.** Dan is de verkoper verantwoordelijk voor
   het geheel en gelden er regels voor garantie. Laat dit nakijken voordat er echt geld loopt.
 
-De code: `server/kern/mobiliteit/heelreis*.js`, `server/kern/luchthaven/gevolgen.js`,
+De code: `server/kern/mobiliteit/heelreis*.js`, `server/kern/luchthaven/` (`verbinding*.js`, `overstap.js`, `order-*.js`, `gevolgen*.js`),
 `server/kern/bestemmingsaanbod.js`, `server/kern/reisoverzicht.js`, `server/kern/reispolis.js`, `server/kern/verblijf/vervang.js` en
 `server/kern/ervaring/tafel-vervang.js`.
+
+### Overstappen
+
+| Wat | Hoe het nu werkt |
+|---|---|
+| Minimale overstaptijd | 60 minuten als de overstap beschermd is, 120 als u zelf overstapt, 180 als u naar een andere luchthaven of een ander station moet. Vraagt de vervoerder meer, dan geldt dat. Dit zijn aannames van RTG |
+| Beschermd of zelfstandig | Beschermd is dezelfde airline, of airlines met een overstapafspraak. Dan is omboeken gratis. Zelfstandig betekent dat de reiziger een gemiste vlucht zelf betaalt, en dat staat er vóór het boeken |
+| Bagage | Gaat meestal door bij een beschermde overstap; anders ophalen en opnieuw inleveren |
+| Papieren per tussenland | De indicatie van de Reiswijzer, alleen voor een Nederlands paspoort |
+| Andere luchthaven | Staat bij de overstap. Wie de hele reis boekt, kan de rit ertussen meeboeken als er aanbod is. Bij los boeken en op de terugweg regelt de reiziger dit zelf |
+| Een nacht wachten | Een knop laat zien welke hotels en restaurants daar vrij zijn |
+| Gemiste aansluiting | RTG geeft bericht en zoekt verder vanaf waar de reiziger dan is. Hij kiest zelf en geeft akkoord |
+| Verzekering | De reiziger kan de nieuwe route aan zijn verzekeraar voorleggen; een mens daar beslist |
+| Een deel annuleren | Per vlucht staat wat terugkomt, wat niet, en wat nog niet bekend is |
+| Trein, bus en boot | Kunnen een stuk van de reis zijn. Taxi's horen bij de rit van deur tot deur |
+| Tijd en geld | Tijden staan in de tijd ter plaatse. Kent RTG de tijdzone niet, dan is het Nederlandse tijd en staat dat erbij. Een eigen munt staat naast de prijs in euro |
+
+Alles komt uit wat vervoerders bij RTG zelf te koop zetten. Is er geen aanbod, dan is er geen route.
 
 ### De twintig modules
 
@@ -218,7 +240,7 @@ hierbij past, maar nog niet voor een airline.
 | Module | Stand | Volgende bewijs |
 |---|---|---|
 | Reserveringen en stoelen | Oefenversie | Duizenden boekingen tegelijk met meerdere servers |
-| Order per reis | Oefenversie | Retour en overstap in één order |
+| Order per reis | Oefenversie | Echte orders van één airline naast die van RTG leggen |
 | Reisinformatie | Oefenversie | Een maand vergelijken met een echte vluchtbron |
 | Inchecken | Oefenversie | Een pas die een echte luchthaven leest |
 | Bagage | Oefenversie | Labels volgens de standaard |

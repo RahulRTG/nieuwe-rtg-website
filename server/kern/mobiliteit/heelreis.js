@@ -28,7 +28,7 @@ module.exports = (ctx) => {
     const uit = [{ id: 'vlucht', soort: 'vlucht', stand: 'open', perStuk: plan.vlucht.prijs, titel: plan.vlucht.nummer + ' naar ' + plan.vlucht.bestemming }];
     const punten = {}, kaartjes = [], zelf = [];
     for (const e of delen.flatMap(o => o.etappes)) {
-      const basis = { kant: e.kant, van: e.van, naar: e.naar, vertrekAt: e.vertrekAt, minuten: e.minuten };
+      const basis = { kant: e.kant, anker: e.anker || null, van: e.van, naar: e.naar, vertrekAt: e.vertrekAt, minuten: e.minuten };
       if (e.wijze === 'taxi') for (let i = 1; i <= e.aantal; i++) {
         const d = Object.assign({ id: e.id + '-t' + i, soort: 'taxi', stand: 'open', titel: 'Taxi', prijs: e.perStuk,
           reizigers: Math.min(4, plan.aantal - (i - 1) * 4) }, basis);
@@ -65,7 +65,7 @@ module.exports = (ctx) => {
   async function heelBoek(session, body = {}) {
     const idem = schoon(body.idem, 80);
     if (!idem) return { status: 400, error: 'De herhaalsleutel ontbreekt; laad het scherm opnieuw.' };
-    const afdruk = JSON.stringify([body.vluchtId, body.aantal, body.voor || null, body.na || null, body.totaal]);
+    const afdruk = JSON.stringify([body.vluchtId, body.aantal, body.voor || null, body.na || null, body.totaal].concat(Object.keys(body).filter(k => /^over-\d$/.test(k)).sort().map(k => k + '=' + body[k])));
     const eerder = lijst => lijst.find(x => x.key === session.key && x.idem === idem);
     const antwoord = r => r.afdruk !== afdruk ? { status: 409, error: 'Deze herhaalsleutel hoort bij een andere reis.' }
       : r.status === 'geboekt' ? { ok: true, herhaald: true, id: r.id }

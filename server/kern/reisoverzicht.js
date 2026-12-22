@@ -23,6 +23,8 @@ const reisnummerVan = orderId => 'RTG-R-' + String(orderId).split('_').pop().sli
 const signaal = s => (s === 'geweigerd' ? 'let-op' : ['aangevraagd', 'wacht-op-betaling'].includes(s) ? 'wacht' : 'vast');
 const NAAM = { aangevraagd: 'wacht op de zaak', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet' };
 
+const { overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');
+
 function maakReisoverzicht({ kern }) {
   const zaak = code => (kern.db.data.suppliers || []).find(s => s.code === code) || {};
   const rij = (soort, x, meer) => Object.assign({ soort, id: x.id || x.ref, status: x.status, stand: NAAM[x.status] || x.status, signaal: signaal(x.status),
@@ -62,15 +64,16 @@ function maakReisoverzicht({ kern }) {
     /* Bij welke order hoort deze boeking? De laatste vlucht ernaartoe ervoor. */
     const bij = x => orders.filter(o => plaats(o.vlucht.bestemming) === plaats(x.stad) && o.vlucht.datum <= x.datum && (Date.parse(x.datum) - Date.parse(o.vlucht.datum)) / DAG <= NA_DAGEN)
       .sort((a, b) => b.vlucht.datum.localeCompare(a.vlucht.datum))[0];
+    /* Een kamer in een tussenstop hoort ook bij de reis. */
+    const tussenstop = (o, x) => [o.heen, o.terug].filter(Boolean).flatMap(r => r.delen).some(d => d.overstap && plaats(d.overstap.plaats) === plaats(x.stad) && d.vertrek.datum >= x.datum && (Date.parse(d.vertrek.datum) - Date.parse(x.datum)) / DAG <= 1);
     const goed = los.filter(x => x.datum && !WEG.includes(x.status) && !opgelost(x, los));
     const reizen = orders.map(o => {
-      const h = heel.find(r => r.orderId === o.id && r.status === 'geboekt'), weg = o.status !== 'actief';
-      const diensten = [{ soort: 'vlucht', id: o.id, titel: 'Vlucht ' + o.vlucht.nummer + ' naar ' + o.vlucht.bestemming, datum: o.vlucht.datum, tijd: o.vlucht.tijd,
-        stand: weg ? 'gaat niet door' : 'staat in RTG', signaal: weg ? 'let-op' : 'vast', wie: 'De airline', bedrag: o.totaal, betaald: 0,
-        betaling: 'Oefenversie: er is niets afgerekend.', terug: 'Bij een echt ticket bepalen de regels van de airline dit.', anders: [] }]
+      const h = heel.find(r => r.orderId === o.id && r.status === 'geboekt');
+      const diensten = vluchtRijen(o)
         .concat(h ? h.onderdelen.filter(d => d.soort !== 'vlucht').map(vervoerRij) : [])
-        .concat(goed.filter(x => bij(x) === o).sort((a, b) => (a.datum + (a.tijd || '')).localeCompare(b.datum + (b.tijd || '')))
-          .map(({ code, stad, status, vervangt, ...x }) => Object.assign(x, { anders: anders(key, Object.assign({ status }, x)) })));
+        .concat(goed.filter(x => bij(x) === o || tussenstop(o, x)).sort((a, b) => (a.datum + (a.tijd || '')).localeCompare(b.datum + (b.tijd || '')))
+          .map(({ code, stad, status, vervangt, ...x }) => Object.assign(x, { anders: anders(key, Object.assign({ status }, x)) })))
+        .concat(overstapRijen(o, h, goed));
       const tel = s => diensten.filter(d => d.signaal === s).length, som = v => diensten.reduce((n, d) => n + (d[v] || 0), 0);
       return { reisnummer: reisnummerVan(o.id), orderId: o.id, bestemming: o.vlucht.bestemming, datum: o.vlucht.datum, diensten,
         tel: { vast: tel('vast'), wacht: tel('wacht'), letOp: tel('let-op') }, bedrag: som('bedrag'), betaald: som('betaald'),

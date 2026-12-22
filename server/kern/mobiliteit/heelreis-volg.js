@@ -19,7 +19,9 @@ module.exports = (ctx) => {
   const anker = (kant, v) => (kant === 'voor' ? v.vertrekAt : v.aankomstAt) || null;
 
   /* Waar hoort dit onderdeel te staan bij vlucht `v`? null = weten we niet. */
+  const wissel = (d, v) => ((v.wissels || [])[Number(d.kant.split('-')[1])] || {}).landt || null;
   function nieuweTijd(r, d, v) {
+    if (d.kant.startsWith('over')) { const w = wissel(d, v); return w && d.anker ? new Date(Date.parse(d.vertrekAt) + Date.parse(w) - Date.parse(d.anker)).toISOString() : null; }
     const oud = anker(d.kant, { vertrekAt: d.bijVertrek || r.vertrekAt, aankomstAt: d.bijAankomst || r.aankomstAt }), nu = anker(d.kant, v);
     return oud && nu ? new Date(Date.parse(d.vertrekAt) + Date.parse(nu) - Date.parse(oud)).toISOString() : null;
   }
@@ -71,7 +73,7 @@ module.exports = (ctx) => {
       if (at) {
         nieuw = heelStap.ritMaak(session, r, d, { van: o.van, naar: o.naar }, at);
         if (nieuw.error) { mislukt.push(d.titel + ': ' + nieuw.error); continue; }
-        await heelZetDeel(r.id, d.id, { ref: nieuw.ref, vertrekAt: at, bijVertrek: v.vertrekAt, bijAankomst: v.aankomstAt || null });
+        await heelZetDeel(r.id, d.id, { ref: nieuw.ref, vertrekAt: at, bijVertrek: v.vertrekAt, bijAankomst: v.aankomstAt || null, anker: d.anker ? wissel(d, v) : null });
       } else await heelZetDeel(r.id, d.id, { stand: 'los' });
       const weg = opdrachtAnnuleer(o.ref, 'lid', at ? 'de vlucht is verplaatst' : 'de vlucht is geannuleerd');
       if (weg.error) mislukt.push('De oude rit staat nog open: ' + o.ref); else verzet++;
@@ -82,7 +84,7 @@ module.exports = (ctx) => {
 
   /* ---- wat het lid ziet ---- */
   function deelBeeld(r, d, v) {
-    const uit = { id: d.id, soort: d.soort, titel: d.titel, van: d.van || null, naar: d.naar || null, vertrekAt: d.vertrekAt || null, prijs: d.prijs ?? null };
+    const uit = { id: d.id, soort: d.soort, kant: d.kant || null, titel: d.titel, van: d.van || null, naar: d.naar || null, vertrekAt: d.vertrekAt || null, prijs: d.prijs ?? null };
     if (d.soort === 'taxi') {
       const o = opdrachtMet(d.ref);
       uit.stand = !o ? 'onbekend' : o.status === 'geannuleerd' ? 'geannuleerd' : ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) ? 'wacht op een chauffeur' : 'chauffeur bevestigd';

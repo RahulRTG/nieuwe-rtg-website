@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-22",
   "gemeten": {
-    "bestanden": 3468,
-    "vormen": 1748,
-    "velden": 2388,
-    "modules": 1022,
-    "domeinen": 347,
+    "bestanden": 3476,
+    "vormen": 1754,
+    "velden": 2397,
+    "modules": 1025,
+    "domeinen": 348,
     "envelopDrempel": 21,
     "envelop": 32,
     "veldenDomeineigen": 1653,
-    "veldenGedeeldVanafVier": 242,
-    "gelijkendeVormparen": 65
+    "veldenGedeeldVanafVier": 241,
+    "gelijkendeVormparen": 66
   },
   "envelop": [
     "aantal",
@@ -61,6 +61,18 @@
       ]
     },
     {
+      "veld": "wie",
+      "domeinen": 20,
+      "waar": [
+        "bedrijf",
+        "kern/comm",
+        "kern/commerce",
+        "kern/consent-lezers",
+        "kern/factuurcorrectie-gronden",
+        "kern/horeca"
+      ]
+    },
+    {
       "veld": "sinds",
       "domeinen": 19,
       "waar": [
@@ -70,18 +82,6 @@
         "kern/command",
         "kern/commercie",
         "kern/ledenbalie-inzage"
-      ]
-    },
-    {
-      "veld": "wie",
-      "domeinen": 19,
-      "waar": [
-        "bedrijf",
-        "kern/comm",
-        "kern/commerce",
-        "kern/consent-lezers",
-        "kern/factuurcorrectie-gronden",
-        "kern/horeca"
       ]
     },
     {
@@ -181,6 +181,18 @@
       ]
     },
     {
+      "veld": "aan",
+      "domeinen": 14,
+      "waar": [
+        "kern/afdelingen",
+        "kern/command",
+        "kern/geldbeleid",
+        "kern/klok",
+        "kern/lidboard",
+        "kern/luchthaven"
+      ]
+    },
+    {
       "veld": "name",
       "domeinen": 14,
       "waar": [
@@ -229,18 +241,6 @@
       ]
     },
     {
-      "veld": "aan",
-      "domeinen": 13,
-      "waar": [
-        "kern/afdelingen",
-        "kern/command",
-        "kern/geldbeleid",
-        "kern/klok",
-        "kern/lidboard",
-        "kern/pay"
-      ]
-    },
-    {
       "veld": "categorie",
       "domeinen": 13,
       "waar": [
@@ -250,6 +250,18 @@
         "kern/groothandel",
         "kern/magnaat-partnerstudio-bedrijf",
         "kern/mall"
+      ]
+    },
+    {
+      "veld": "op",
+      "domeinen": 13,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/galerij",
+        "kern/gedachten"
       ]
     },
     {
@@ -346,18 +358,6 @@
         "kern/command",
         "kern/concern",
         "kern/livinglab"
-      ]
-    },
-    {
-      "veld": "op",
-      "domeinen": 12,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/galerij",
-        "kern/gedachten"
       ]
     },
     {
@@ -998,6 +998,21 @@
       ]
     },
     {
+      "gelijkenis": 0.86,
+      "a": "server/kern/reisoverzicht-vlucht.js",
+      "b": "server/kern/reisoverzicht.js",
+      "domeinA": "kern/reisoverzicht-vlucht",
+      "domeinB": "kern/reisoverzicht",
+      "gedeeld": [
+        "anders",
+        "betaald",
+        "betaling",
+        "signaal",
+        "terug",
+        "wie"
+      ]
+    },
+    {
       "gelijkenis": 0.8,
       "a": "server/kern/mall/demozaken.js",
       "b": "server/kern/retail/vloerbeeld.js",
@@ -1083,19 +1098,6 @@
       "gelijkenis": 0.8,
       "a": "server/kern/library/journal.js",
       "b": "server/bedrijf/loop-source-change.js",
-      "domeinA": "kern/library",
-      "domeinB": "bedrijf",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/bedrijf/loop-source-lifecycle.js",
       "domeinA": "kern/library",
       "domeinB": "bedrijf",
       "gedeeld": [

@@ -162,8 +162,8 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
     GATES, STANDS, HELIPADS, BANEN, DRAAI_TAKEN, KOFFER_KETEN, VIP_PROTOCOL };
   Object.assign(api, require('./vluchten')(ctx));
   Object.assign(api, require('./grond')(ctx));
-  Object.assign(api, royaal, require('./orders')(ctx), require('./reisinfo')(ctx),
-    { verkoopZet: verkoop.verkoopZet, orderLijst: verkoop.orderLijst, reisVlucht: verkoop.reisVlucht, vluchtTijden: ctx.vluchtTijden });
+  Object.assign(api, royaal, require('./orders')(ctx), require('./reisinfo')(ctx), require('./order-zoek')(ctx), verkoop, { vluchtTijden: ctx.vluchtTijden });
+  delete api.koopBeeld;
   delete api.mijnCharters; // intern; de leden zien hem via mijn()
   return { lucht: api };
 }

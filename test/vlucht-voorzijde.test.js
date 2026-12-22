@@ -46,7 +46,7 @@ test('de instapcode blijft tabgebonden, vernieuwbaar en intrekbaar', () => {
 });
 
 test('de vluchtlaag blijft klein en heeft geen eigen stijl', () => {
-  for (const f of ['public/apps/vluchten.html', 'public/apps/vluchten-voorzijde.js', 'public/apps/vluchten-momenten.js', 'public/apps/vluchten-order.js', 'public/apps/luchthaven-verkoop.js'])
+  for (const f of ['public/apps/vluchten.html', 'public/apps/vluchten-voorzijde.js', 'public/apps/vluchten-momenten.js', 'public/apps/vluchten-verbinding.js', 'public/apps/vluchten-zoek.js', 'public/apps/vluchten-orderkaart.js', 'public/apps/vluchten-order.js', 'public/apps/luchthaven-verkoop.js'])
     assert.ok(Buffer.byteLength(lees(f)) < 10 * 1024, f);
   assert.doesNotMatch(html, /<style|style="|\/shared\/[\w-]+\.css/);
   assert.doesNotMatch(js, /style="|\.style\./);

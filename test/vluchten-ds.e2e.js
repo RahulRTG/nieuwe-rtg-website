@@ -170,6 +170,32 @@ test('een order maken, reisvragen lezen, een voorstel zien en pas daarna wijzige
   await ctx.close();
 });
 
+test('een retour met overstap zoeken, kiezen op een aanbeveling en in een keer boeken', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), E = { stoelen: 9, airline: 'Demo Lucht', terugDeel: 50 }, p = (label, m) => Object.assign({ label, lat: 45, lng: 5 }, m);
+  const bord = async (b, z) => { const v = (await post('/api/lucht/vlucht/maak', b, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { ...E, ...z, id: v.id }, lucht); };
+  await bord({ nummer: 'RO1', bestemming: 'Parijs', datum: over(20), tijd: '09:00' }, { prijs: 8000, aankomst: p('Charles de Gaulle', { minuten: 90 }) });
+  await bord({ nummer: 'RO9', bestemming: 'Oslo', datum: over(20), tijd: '10:00' }, { prijs: 40000, aankomst: p('Gardermoen', { minuten: 180 }) });
+  await bord({ nummer: 'RO4', soort: 'aankomst', bestemming: 'RTG Airport', datum: over(24), tijd: '18:00' }, { prijs: 11000, vertrek: p('Gardermoen', { plaats: 'Oslo', minuten: 180 }) });
+  const been = (nummer, d, tijd, vanaf, airline) => post('/api/lucht/elders/maak', { ...E, airline, nummer, bestemming: 'Oslo', datum: over(d), tijd, prijs: 9000, vertrek: p(vanaf, { plaats: 'Parijs' }), aankomst: p('Gardermoen', { minuten: 120 }) }, lucht);
+  await been('RO2', 20, '12:30', 'Charles de Gaulle', 'Demo Lucht'); await been('RO3', 21, '09:00', 'Orly', 'Andere Demo');
+  const { ctx, page, fouten } = await open(390, 844);
+  await page.locator('#rzStart').click(); await page.waitForSelector('#rzZoek');
+  await page.locator('#rzNaar').selectOption('Oslo'); await page.locator('#rzHeen').fill(over(20)); await page.locator('#rzTerug').fill(over(24)); await page.locator('#rzAantal').selectOption('2');
+  await page.locator('#rzZoek').click(); await page.waitForSelector('[data-route]');
+  assert.match(await page.locator('#rzUit').textContent(), /Goedkoopst/); assert.match(await page.locator('#rzUit').textContent(), /Snelst/);
+  const goedkoop = page.locator('[data-route]').filter({ hasText: 'Goedkoopst' }); await goedkoop.locator('summary').click();
+  assert.match(await goedkoop.textContent(), /Overstap in Parijs.*Beschermd.*koffer gaat meestal door/); await goedkoop.scrollIntoViewIfNeeded(); await beeld(page, '390-routes');
+  await goedkoop.locator('[data-rz-kies]').click(); await page.locator('[data-route] [data-rz-kies]').first().click(); await page.waitForSelector('[data-geheel]');
+  assert.match(await page.locator('[data-geheel]').textContent(), /560,00/); await beeld(page, '390-geheel');
+  await page.locator('#rzBoek').click(); const vak = page.locator('[data-order]').filter({ hasText: 'Oslo en terug' }); await vak.waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'geen zijwaarts schuiven'); await vak.scrollIntoViewIfNeeded(); await beeld(page, '390-retour');
+  assert.match(await page.locator('[data-reis]').filter({ hasText: 'RO1' }).textContent(), /Terug met RO4/);
+  await vak.locator('[data-or-wens="terug-weg"]').click(); await page.waitForSelector('[data-or-ja]');
+  assert.match(await page.locator('[data-order]').filter({ hasText: 'Voorstel' }).textContent(), /krijgt u . 110,00 terug; niet terug: . 110,00/); await beeld(page, '390-terugweg');
+  await page.locator('[data-or-nee]').click(); await page.waitForSelector('[data-order]');
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
 test('de hele reis in een keer, regelen op de bestemming, en een dag later met een akkoord', { skip }, async () => {
   const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [];
   const inlog = async code => { const m = (await post('/api/supplier/roster', { code }, null)).staff.find(x => x.role === 'manager'); return (await post('/api/supplier/login', { code, staffId: m.id, pin: '1234' }, null)).token; };

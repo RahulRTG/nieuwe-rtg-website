@@ -25,6 +25,8 @@ const REIS = 'test/heelreis.test.js en test/bestemmingsaanbod.test.js';
 const hr = c => JSON.parse(JSON.stringify(c).split(PROEF).join(REIS));
 const POLIS = 'test/reispolis.test.js';
 const rp = c => JSON.parse(JSON.stringify(c).split(PROEF).join(POLIS));
+const OVER = 'test/reis-overstap.test.js';
+const ov = c => JSON.parse(JSON.stringify(c).split(PROEF).join(OVER));
 const IN = { klasse: 'AUTHENTICATED' };
 
 const CONTRACTEN = {
@@ -39,6 +41,8 @@ const CONTRACTEN = {
     'een dubbele tik wijzigt een keer (versie 2 en niet 3); een oude versie of prijs geeft 409 zonder wijziging'),
   'POST /api/lucht/verkoop/zet': beschermd('lucht.verkoop.zet', IN,
     'stoelen en prijs worden toegewezen en niet opgeteld; minder stoelen dan er vergeven zijn geeft 409'),
+  'POST /api/member/vluchten/zoek': ov(leest('member.vluchten.zoek', IN, 'Zoekt verbindingen in wat te koop staat; er wordt niets gezet.')),
+  'POST /api/lucht/elders/maak': ov(beschermd('lucht.elders.maak', IN, 'hetzelfde nummer op dezelfde dag geeft een tweede keer 409')),
   'POST /api/mob/heelreis/plan': hr(leest('mob.heelreis.plan', IN, 'Rekent een hele reis voor; er wordt niets gezet.')),
   'POST /api/mob/heelreis/aanbod': hr(leest('mob.heelreis.aanbod', IN, 'Leest wat zaken op de bestemming vrij hebben; er wordt niets gezet.')),
   'POST /api/mob/heelreis/mijn': hr(leest('mob.heelreis.mijn', IN, 'Geeft de eigen reizen terug; er wordt niets gezet.')),

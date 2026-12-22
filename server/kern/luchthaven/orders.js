@@ -2,9 +2,9 @@
    reizigers (docs/luchtvaart-systeem.md, module Order Management).
 
    EEN ORDER BEZIT GEEN PLAATSEN. Hij bundelt echte boekingen uit dezelfde
-   collectie, een per reiziger; inchecken, koffers en de boarding pass blijven
-   dus van de bestaande keten. Alles loopt door `metLuchthaven`, een
-   transactie: of de hele order staat er, of niets.
+   collectie, een per reiziger per vlucht; inchecken, koffers en de boarding pass
+   blijven van de bestaande keten. Heenreis, terugreis en elke overstap gaan door
+   een transactie (`metLuchthaven`): of de hele order staat er, of niets.
 
    VOORSTEL, AKKOORD, IN EEN KEER. `voorstel` rekent en verandert niets.
    `wijzig` rekent binnen de transactie opnieuw en voert alleen uit als de
@@ -19,14 +19,19 @@
 'use strict';
 
 const R = require('./order-regels');
-const { dagen } = require('./gevolgen');
+const V = require('./verbinding');
+const B = require('./verbinding-beeld');
+const { bereken } = require('./order-rekenen');
 
 module.exports = (ctx) => {
-  const { boardingPass, vandaag, nu, schoon, visumtaakVan, vervoerVan, vluchtTijden } = ctx;
+  const { boardingPass, meldLid, vandaag, nu, schoon, visumtaakVan } = ctx;
   const { beeld, planBeeld } = require('./order-beeld')(ctx);
   const t = boardingPass.toegang;
   const visum = () => (visumtaakVan && visumtaakVan()) || null;
   const vindOrder = (l, id, key) => l.orders.find(o => o.id === String(id || '') && o.key === key);
+
+  /* Elke transactie ziet elke order in dezelfde vorm. */
+  const metOrders = werk => boardingPass.metLuchthaven(l => werk(R.normaal(l)));
 
   function boeking(l, o, nr, vluchtId) {
     const b = { id: t.nieuwId('bk'), vluchtId, orderId: o.id, reiziger: nr, key: o.key,
@@ -42,20 +47,25 @@ module.exports = (ctx) => {
     const d = data || {}, n = Number(d.aantal), idem = String(d.idem || '').slice(0, 80);
     if (!Number.isInteger(n) || n < 1 || n > R.MAX_REIZIGERS) return { status: 400, error: 'Kies 1 tot ' + R.MAX_REIZIGERS + ' reizigers.' };
     if (!idem) return { status: 400, error: 'De herhaalsleutel ontbreekt; laad het scherm opnieuw.' };
-    const uit = await boardingPass.metLuchthaven(l => {
+    const start = d.id + '|' + n + (d.terug ? '|' + d.terug : ''), fout = (status, error) => ({ status, error });
+    const uit = await metOrders(l => {
       const eerder = l.orders.find(o => o.key === sess.key && o.idem === idem);
-      if (eerder) return eerder.start === d.id + '|' + n ? { ok: true, herhaald: true, order: beeld(l, eerder) }
-        : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere order.' };
-      const v = l.vluchten.find(x => x.id === String(d.id || ''));
-      if (!R.teKoop(v, vandaag())) return { status: 404, error: 'Deze vlucht is niet te koop.' };
-      if (R.alOp(l, sess.key, v.id)) return { status: 409, error: 'Je staat al op deze vlucht.' };
-      if (Number(d.prijs) !== v.verkoop.prijs) return { status: 409, error: 'De prijs is intussen veranderd. Bekijk de vlucht opnieuw.' };
-      if (R.vrij(l, v) < n) return { status: 409, error: 'Op deze vlucht is geen plaats meer voor ' + n + (n === 1 ? ' reiziger.' : ' reizigers.') };
+      if (eerder) return eerder.start === start ? { ok: true, herhaald: true, order: beeld(l, eerder) } : fout(409, 'Deze herhaalsleutel hoort bij een andere order.');
+      const heen = V.verbinding(l, d.id), terug = d.terug ? V.verbinding(l, d.terug) : null, alles = [heen, terug].filter(Boolean).flatMap(x => x.vluchten);
+      if (!heen || (d.terug && !terug) || alles.some(v => !R.teKoop(v, vandaag()))) return fout(404, 'Deze vlucht is niet te koop.');
+      if (!V.klopt(heen) || (terug && !V.klopt(terug))) return fout(409, 'Deze vluchten sluiten niet op elkaar aan.');
+      if (terug && (V.norm(terug.stukken[0].van) !== V.norm(R.laatste(heen).naar) || V.norm(R.laatste(terug).naar) !== V.norm(heen.stukken[0].van)))
+        return fout(409, 'De terugreis moet beginnen waar u aankomt en eindigen waar u vertrok.');
+      if (terug && !R.volgtOp(heen, terug)) return fout(409, 'De terugreis vertrekt voordat u bent aangekomen.');
+      if (alles.some(v => R.alOp(l, sess.key, v.id))) return fout(409, 'Je staat al op deze vlucht.');
+      if (Number(d.prijs) !== V.prijs(heen) + (terug ? V.prijs(terug) : 0)) return fout(409, 'De prijs is intussen veranderd. Bekijk de vlucht opnieuw.');
+      const past = R.pastOp(l, sess.key, n, vandaag());
+      if (alles.some(v => !past(v))) return fout(409, 'Op deze vlucht is geen plaats meer voor ' + n + (n === 1 ? ' reiziger.' : ' reizigers.'));
       const o = { id: t.nieuwId('or'), key: sess.key, codenaam: schoon(codenaam, 60) || 'Reiziger', versie: 1,
-        status: 'actief', vluchtId: v.id, reizigers: [], idem, start: d.id + '|' + n, at: nu(), historie: [] };
-      for (let nr = n; nr >= 1; nr--)
-        o.reizigers.unshift({ nr, prijs: v.verkoop.prijs, boekingId: boeking(l, o, nr, v.id) });
-      o.historie.push({ wat: 'Order gemaakt voor ' + n + (n === 1 ? ' reiziger' : ' reizigers') + ' op ' + v.nummer, at: nu(), idem });
+        status: 'actief', heen: heen.id, terug: terug && terug.id, reizigers: [], idem, start, at: nu(), historie: [] };
+      const deel = (nr, vb) => ({ boekingen: vb.vluchten.map(v => boeking(l, o, nr, v.id)), prijzen: vb.vluchten.map(v => v.verkoop.prijs) });
+      for (let nr = n; nr >= 1; nr--) o.reizigers.unshift({ nr, heen: deel(nr, heen), terug: terug && deel(nr, terug) });
+      o.historie.push({ wat: 'Order gemaakt voor ' + n + (n === 1 ? ' reiziger' : ' reizigers') + ' op ' + B.nummer(heen) + (terug ? ', terug met ' + B.nummer(terug) : ''), at: nu(), idem });
       l.orders.unshift(o);
       return { ok: true, order: beeld(l, o) };
     });
@@ -71,81 +81,35 @@ module.exports = (ctx) => {
     const eerste = order && order.status === 'actief' && order.reizigers.find(r => !r.weg);
     if (eerste) await vt.bijBoeking(key, { ref: eerste.boekingId, bestemming: order.vlucht.bestemming, vertrek: order.vlucht.datum });
   }
-  const mijnOrders = key => boardingPass.metLuchthaven(l => ({ ok: true,
+  const mijnOrders = key => metOrders(l => ({ ok: true,
     orders: l.orders.filter(o => o.key === key).slice(0, 20).map(o => beeld(l, o)) }));
 
-  /* De gevolgen voor de rest van de reis. Een reiziger minder verandert geen
-     tijden; dan is er niets te verschuiven. */
-  const gevolgVan = (key, o, van, p) => (p.soort === 'reiziger-weg' ? { regels: [], bijkomend: 0, stil: [] }
-    : ctx.gevolgen(key, o.id, o.reizigers.map(r => r.boekingId), van, p.naar || null, o.versie));
+  /* De gevolgen voor de rest van de reis. Een reiziger minder, of een terugreis
+     erbij, verandert geen tijden die al vastlagen; dan is er niets te verschuiven. */
+  const raaktHeen = p => p.soort === 'annuleer' || (p.soort === 'verplaats' && p.richting !== 'terug');
+  const gevolgVan = (key, o, van, p) => (p.soort !== 'verplaats' && p.soort !== 'annuleer' ? { regels: [], bijkomend: 0, stil: [] }
+    : ctx.gevolgen(key, o.id, R.boekingen(o), van, p.naar ? B.tijden(p.naar) : null, o.versie, !raaktHeen(p)));
 
   async function orderVoorstel(sess, id, wens) {
     let order = null, plan = null, van = null;
-    const uit = await boardingPass.metLuchthaven(l => {
+    const uit = await metOrders(l => {
       const o = vindOrder(l, id, sess.key);
       if (!o) return { status: 404, error: 'Order niet gevonden.' };
-      const r = R.bereken(l, o, wens, vandaag());
+      const r = bereken(l, o, wens, vandaag());
       if (r.error) return r;
-      order = o; plan = r.plan; van = l.vluchten.find(v => v.id === o.vluchtId);
+      order = o; plan = r.plan; van = B.tijden(V.verbinding(l, o[raaktHeen(plan) || !o.terug ? 'heen' : 'terug']));
       return { ok: true, voorstel: planBeeld(r.plan) };
     });
     if (uit.ok) uit.voorstel.gevolgen = gevolgVan(sess.key, order, van, plan);
     return uit;
   }
-  async function orderWijzig(sess, id, wens) {
-    const w = wens || {}, idem = String(w.idem || '').slice(0, 80);
-    if (!idem) return { status: 400, error: 'De herhaalsleutel ontbreekt; laad het scherm opnieuw.' };
-    const afdruk = [w.soort, w.vluchtId || '', w.nr || ''].join('|');
-    let weg = [], schuif = 0;
-    const uit = await boardingPass.metLuchthaven(l => {
-      const o = vindOrder(l, id, sess.key);
-      if (!o) return { status: 404, error: 'Order niet gevonden.' };
-      const eerder = o.historie.find(h => h.idem === idem);
-      if (eerder) schuif = eerder.dagen || 0;
-      if (eerder) return eerder.afdruk === afdruk ? { ok: true, herhaald: true, order: beeld(l, o) }
-        : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere wijziging.' };
-      const r = R.bereken(l, o, w, vandaag());
-      if (r.error) return r;
-      const p = r.plan;
-      if (Number(w.versie) !== o.versie || Number(w.verschil) !== p.verschil)
-        return { status: 409, error: 'De order of de prijs is intussen veranderd. Er is niets gewijzigd; bekijk het voorstel opnieuw.' };
-      /* Het lid keurde ook de kosten van zijn ritten goed; zijn die anders, dan
-         gaat er niets door. Lezen mag hier: het wijzigt niets buiten de order. */
-      if (p.soort !== 'reiziger-weg' && Number(w.bijkomend || 0) !== ritKosten(sess.key, o.id, p.naar))
-        return { status: 409, error: 'De kosten van uw vervoer zijn intussen veranderd. Er is niets gewijzigd; bekijk het voorstel opnieuw.' };
-      weg = []; schuif = p.soort === 'verplaats' ? dagen(l.vluchten.find(v => v.id === o.vluchtId), p.naar) : 0;
-      for (const regel of R.levend(o).filter(x => p.nrs.includes(x.nr))) {
-        const b = l.boekingen.find(x => x.id === regel.boekingId);
-        weg.push(regel.boekingId);
-        if (b) b.status = 'geannuleerd';
-        if (p.soort === 'verplaats') {
-          /* Een verse boeking: pas, stoel en koffers van de oude vlucht horen
-             niet stilzwijgend bij de nieuwe. */
-          regel.boekingId = boeking(l, o, regel.nr, p.naar.id);
-          if (b) b.vervangenDoor = regel.boekingId;
-          if (!p.vervallen) regel.prijs = p.naar.verkoop.prijs;
-        } else regel.weg = true;
-      }
-      if (p.soort === 'verplaats') o.vluchtId = p.naar.id;
-      if (p.soort === 'annuleer') o.status = 'geannuleerd';
-      o.versie++;
-      o.historie.push({ idem, afdruk, dagen: schuif, at: nu(), wat: p.soort === 'verplaats' ? 'Verplaatst naar ' + p.naar.nummer + ' op ' + p.naar.datum
-        : p.soort === 'annuleer' ? 'Order geannuleerd' : 'Reiziger ' + p.nrs[0] + ' afgemeld' });
-      return { ok: true, order: beeld(l, o) };
-    });
-    if (uit.ok && !uit.herhaald) await agenda(sess.key, weg, uit.order);
-    /* Pas nu de ritten, en ook bij een herhaling: wat al goed staat, blijft staan.
-       Lukt het niet, dan is de vlucht wel gewijzigd en staat dat er eerlijk bij. */
-    if (uit.ok && w.soort !== 'reiziger-weg') uit.vervoer = await volg(sess, uit.order);
-    if (uit.ok && w.soort === 'verplaats' && schuif) uit.vervangen = ctx.vervang(sess, w.vervang, schuif);
-    return uit;
-  }
-  function ritKosten(key, orderId, naar) {
-    try { return vervoerVan().heelGevolg(key, orderId, naar ? vluchtTijden(naar.id) : null).bijkomend; } catch (e) { return 0; }
-  }
-  async function volg(sess, order) {
-    try { return await vervoerVan().heelVolg(sess, order.id, order.status === 'geannuleerd' ? null : vluchtTijden(order.vlucht.id)); }
-    catch (e) { return { verzet: 0, mislukt: ['Uw vervoer kon nu niet worden bijgewerkt. Kijk bij Mijn reizen.'] }; }
-  }
+  const { orderWijzig } = require('./order-wijzig')(Object.assign({}, ctx, { metOrders, vindOrder, boeking, agenda, beeld, raaktHeen }));
+  /* Een vlucht viel uit of schoof op. Wie er daardoor iets moet kiezen, hoort het
+     meteen; het bericht zelf verandert niets. */
+  ctx.meldReizigers = async vluchtId => {
+    const wie = await metOrders(l => l.orders.filter(o => o.status === 'actief').flatMap(o => R.RICHTINGEN.filter(r => V.ids(o[r]).includes(vluchtId))
+      .map(r => [o, R.stand(l, o, r)]).filter(x => R.probleem(x[1])).map(([o2, st]) => ({ key: o2.key, vervallen: st.vervallen }))));
+    for (const x of wie) try { meldLid(x.key, x.vervallen ? 'Uw vlucht gaat niet door' : 'Uw overstap wordt te kort', 'Kies bij Mijn reizen een andere vlucht.'); } catch (e) { /* een bericht dat niet lukt, houdt de vluchtleiding niet tegen */ }
+  };
   return { orderMaak, mijnOrders, orderVoorstel, orderWijzig };
 };

@@ -73,6 +73,9 @@ Ter vergelijking: IATA verwacht voor 2026 ongeveer
 Het plan voegt daar € 0,87 per reiziger aan toe, dus ruwweg een vijfde. Een airline zal daar
 hard bewijs voor vragen.
 
+De functies van IATA, de informatie voor reizigers en het boekingssysteem staan in
+[Een compleet luchtvaartsysteem](luchtvaart-systeem.md).
+
 ## 4. Wat het dieper maakt
 
 1. **Eén reserve voor twee klanten.** Dezelfde vrijgehouden kamer helpt een verzekerde na een

@@ -2102,6 +2102,13 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['een tweede regel na de storm', vervang(storm, storm.replace('        run: npm run beproeving 2>&1 | tee beproeving.log\n',
       '        run: |\n          npm run beproeving 2>&1\n          test -s BEPROEVING.json\n')), scripts, /run-blok/],
     ['iets achter tee', vervang(storm, storm.replace('tee beproeving.log', 'tee beproeving.log && grep -q PASS beproeving.log')), scripts, /run-blok/],
+    /* Naherstel 2 van de maat, tegenkeuring, code: ook iets VOOR de storm op
+       zijn regel. Met een log die elke ` | tee ` op de regel aanvaardt (mutant
+       BN-tee-overal) hield de Slotsuite het merk van de rij, terwijl de keten
+       de storm in server/ draait, helemaal niet, of na iets anders. */
+    ['een andere map voor de storm', vervang(storm, storm.replace('run: npm run beproeving', 'run: cd server && npm run beproeving')), scripts, /run-blok/],
+    ['de storm draait niet', vervang(storm, storm.replace('run: npm run beproeving', 'run: true || npm run beproeving')), scripts, /run-blok/],
+    ['iets anders voor de storm', vervang(storm, storm.replace('run: npm run beproeving', 'run: echo x; npm run beproeving')), scripts, /run-blok/],
     ['de storm mag zakken', vervang(storm, storm + '        continue-on-error: true\n'), scripts, /voorwaarde/],
     ['een andere schil als standaard van de job', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap',
       '    timeout-minutes: 60\n    defaults:\n      run:\n        shell: sh\n    env:\n      # Alleen wat ELKE stap'), scripts, /pipefail/],

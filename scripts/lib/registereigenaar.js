@@ -132,6 +132,16 @@ const EIGENAAR = {
   'RTG-LOOP-FABRIC-VERTICAL-SLICE.md': { soort: 'BRON', waarom: 'Handgeschreven beschrijving van de verticale slice (#502).' },
   'MENSGROND.json': { schrijver: 'scripts/mensgrond.js',
     waarom: 'De gesloten lijst mensgronden woont in scripts/lib/mensgrond.js; deze meter legt hem naast de effecten, de bodem, de mandaatgrammatica en de herstelregisters, en is de enige schrijver.' },
+  /* Verklaard op 22 december 2026. Tot de proefdraai van de Slotsuite schreef
+     scripts/slotsuite.js dit bestand zelf in de wortel, en detecteer() vond
+     die schrijver. Sindsdien landt het rapport in de map van de ronde, buiten
+     de repository, zodat een ronde de werkboom niet vuil achterlaat; het
+     bestand in de wortel is het geheugen dat de volgende ronde terugleest, en
+     komt er alleen als een mens het rapport van een ronde daar neerzet en
+     vastlegt. De inhoud blijft dus van de Slotsuite, maar een meting van de
+     bron ziet de schrijver niet meer: vandaar verklaard en niet gemeten. */
+  'RAPPORT-SLOTSUITE.md': { schrijver: 'scripts/slotsuite.js',
+    waarom: 'Het rapport van een ronde van de Slotsuite (schrijfRapport), door een mens uit de map van de ronde in de repository gezet als geheugen voor de volgende ronde; scripts/slotsuite.js schrijft de inhoud en leest hem terug (GEHEUGEN), maar schrijft niet meer in de werkboom.' },
   /* Uit ONVERKLAARDE_BOTSING gehaald op 28 september 2026, toen een verse
      outputproef voor het eerst een instrument in zijn stempel droeg. De reden
      staat in de kop van scripts/outputband.js zelf en is hier niet verzonnen. */

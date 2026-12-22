@@ -7,6 +7,8 @@ const tls = require('tls');
 /* SNI alleen bij een NAAM -- zie de kop van ./lib/sni.js. Een IP als
    servername weigert Node hard, en dat liet deze client in CI omvallen. */
 const { sniVan } = require('./lib/sni');
+const beleid = require('./lib/tls-beleid');
+const { adresSoort } = require('./config/adressoort');
 const os = require('os');
 const crypto = require('crypto');
 const ssrf = require('./kern/ssrf');
@@ -128,7 +130,7 @@ function verstuur(cfg, bericht) {
     };
 
     const sock = cfg.secure
-      ? tls.connect(Object.assign({ host: cfg.host, port: cfg.port }, sniVan(cfg.host)), () => start(sock, true))
+      ? tls.connect({ ...beleid.extern(), host: cfg.host, port: cfg.port, ...sniVan(cfg.host) }, () => start(sock, true))
       : net.connect({ host: cfg.host, port: cfg.port }, () => start(sock, false));
     sock.on('error', klaarMislukt);
   });
@@ -141,15 +143,23 @@ function verstuur(cfg, bericht) {
     if (!versleuteld && /STARTTLS/.test(caps)) {
       await commando(socket, lezer, 'STARTTLS', [220], 'STARTTLS');
       socket = await new Promise((res, rej) => {
-        const t = tls.connect(Object.assign({ socket }, sniVan(cfg.host)), () => res(t));
+        const t = tls.connect({ ...beleid.extern(), socket, ...sniVan(cfg.host) }, () => res(t));
         t.on('error', rej);
       });
-      socket.setTimeout(cfg.timeout, () => { throw new Error('SMTP: tijd verstreken'); });
+      // niet werpen: dat is hier een onafgevangen fout, en die neemt het hele proces mee
+      socket.setTimeout(cfg.timeout, () => socket.destroy(new Error('SMTP: tijd verstreken')));
       lezer = maakLezer(socket);
       ehlo = await commando(socket, lezer, 'EHLO ' + cfg.naam, [250], 'EHLO(TLS)');
       caps = ehlo.tekst.toUpperCase();
       versleuteld = true;
     }
+
+    /* Een smarthost zonder STARTTLS kreeg een bericht zonder inlog gewoon in platte
+       tekst. Naar een relay op deze machine of het eigen netwerk mag dat; over het
+       open internet niet, want wie het aanbod onderweg weghaalt leest dan mee. */
+    if (!versleuteld && adresSoort(cfg.host) === 'openbaar')
+      throw new Error('SMTP: ' + cfg.host + ' biedt geen TLS aan; over het open internet gaat geen post in platte tekst');
+    const lijn = versleuteld ? beleid.meldKlassiek(cfg.host, socket) : null;
 
     if (cfg.user) {
       if (!versleuteld) throw new Error('SMTP: weiger AUTH over een onversleutelde verbinding');
@@ -170,7 +180,7 @@ function verstuur(cfg, bericht) {
 
     try { await commando(socket, lezer, 'QUIT', [221], 'QUIT'); } catch (e) { /* sommige servers kappen het gewoon af */ }
     try { socket.end(); } catch (e) {}
-    return { accepted: rcpts, response: '250 verzonden' };
+    return { accepted: rcpts, response: '250 verzonden', tls: lijn };
   }
 
   async function authenticeer(socket, lezer, caps) {

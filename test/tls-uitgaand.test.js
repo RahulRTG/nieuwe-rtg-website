@@ -6,7 +6,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EXTERN, naam } = require('./lib/tls-bellers');
 const { overkant } = require('./lib/tls-overkant');
-const { ec, rsa, inKind } = require('./lib/tls-kind').vertrouwen(Object.keys(EXTERN).map(naam));
+const { NOEMT_GROEP } = require('./lib/handdruk');
+const { ec, rsa, inKind } = require('./lib/tls-kind').vertrouwen(Object.keys(EXTERN).map(naam).concat('relay.toetsbedrijf.nl'));
 
 async function belAlle(tlsOpties, env) {
   const o = await overkant(tlsOpties);
@@ -20,6 +21,9 @@ async function belAlle(tlsOpties, env) {
 test('tegen een overkant die alleen hybride wil, komt iedereen door en is er niets te melden', async () => {
   const uit = await belAlle({ ...ec, minVersion: 'TLSv1.3', ecdhCurve: 'X25519MLKEM768' });
   for (const [k, r] of Object.entries(uit)) assert.deepEqual([k, r.ok, r.tekst, r.gemeld], [k, true, undefined, 0]);
+  // de post zegt zelf wat er is afgesproken, en niet wat er werd aangeboden
+  for (const k of ['smtps', 'starttls', 'mx']) assert.deepEqual(uit[k].tls,
+    { protocol: 'TLSv1.3', groep: NOEMT_GROEP ? 'X25519MLKEM768' : null, hybride: NOEMT_GROEP ? true : null }, k);
 });
 
 test('een derde partij die het nog niet kan blijft bereikbaar, en elke beller meldt dat een keer', async () => {
@@ -27,6 +31,7 @@ test('een derde partij die het nog niet kan blijft bereikbaar, en elke beller me
     [{ maxVersion: 'TLSv1.2', ecdhCurve: 'prime256v1', ciphers: 'ECDHE-ECDSA-AES128-GCM-SHA256' }, 'TLSv1.2']]) {
     const uit = await belAlle({ ...ec, ...opties });
     for (const [k, r] of Object.entries(uit)) assert.deepEqual([k, r.ok, r.tekst, r.gemeld], [k, true, undefined, 1], protocol);
+    for (const k of ['smtps', 'starttls', 'mx']) assert.deepEqual([uit[k].tls.protocol, uit[k].tls.hybride], [protocol, false], k);
   }
 });
 
@@ -43,4 +48,23 @@ test('de instelling bereikt elke beller: klassiek is klassiek, en een onbekende 
   for (const [k, r] of Object.entries(await belAlle(hybride, { RTG_TLS_BELEID: 'klassiek' }))) assert.equal(r.ok, false, k);
   for (const [k, r] of Object.entries(await belAlle(hybride, { RTG_TLS_BELEID: 'streng' })))
     assert.deepEqual([k, r.ok, r.code || 'RTG_TLS_BELEID'], [k, false, 'RTG_TLS_BELEID'], r.tekst);
+});
+
+test('post naar een smarthost op het open internet gaat nooit in platte tekst weg', async () => {
+  const draai = async (extra) => {
+    const o = await overkant(ec, extra);
+    try {
+      return (await inKind(async poort => {
+        const stuur = host => require('./server/smtp').createTransport('smtp://' + host + ':' + poort, { timeout: 1500 })
+          .sendMail({ from: 'a@b.nl', to: 'c@d.nl', subject: 'x', text: 'x' }).then(r => 'weg ' + JSON.stringify(r.tls), e => e.message);
+        return [await stuur('relay.toetsbedrijf.nl'), await stuur('127.0.0.1')];
+      }, o.poorten.smtp)).uit;
+    } finally { await o.sluit(); }
+  };
+  const [buiten, eigen] = await draai({ plat: true });
+  assert.match(buiten, /relay\.toetsbedrijf\.nl biedt geen TLS aan/);
+  assert.equal(eigen, 'weg null', 'naar een relay op deze machine mag het wel');
+  // en een mailserver die na de handdruk zwijgt kost een bericht, niet het proces
+  const [stil] = await draai({ zwijgt: true });
+  assert.match(stil, /tijd verstreken/);
 });

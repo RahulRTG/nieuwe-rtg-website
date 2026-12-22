@@ -36,13 +36,23 @@ const EXTERN = {
   turn: { bestand: 'server/kern/rtc/turnclient.js', bel: async p => {
     const k = await require(S + 'kern/rtc/turnclient').verbind({ transport: 'tls', host: naam('turn'), poort: p.redis, timeoutMs: 4000 });
     k.sluit();
+  } },
+  smtps: { bestand: 'server/smtp.js', bel: p => mail('smtps://' + naam('smtps') + ':' + p.smtps) },
+  starttls: { bestand: 'server/smtp.js', bel: p => mail('smtp://' + naam('starttls') + ':' + p.smtp) },
+  mx: { bestand: 'server/smtp-direct-gesprek.js', bel: async p => {
+    const r = await require(S + 'smtp-direct-gesprek').bijServer(naam('mx'), p.smtp, { van: 'a@bel.example', naar: 'b@bel.example', bericht: 'Subject: x\r\n\r\nx', naam: 'ik' });
+    if (r.soort !== 'bezorgd') throw new Error(r.waarom);
+    return r;
   } }
 };
+function mail(url) {
+  return require(S + 'smtp').createTransport(url, { timeout: 4000 }).sendMail({ from: 'a@bel.example', to: 'b@bel.example', subject: 'x', text: 'x' });
+}
 
 async function belAlle(poorten) {
   const uit = {};
   await Promise.all(Object.entries(EXTERN).map(async ([k, b]) => {
-    try { await b.bel(poorten); uit[k] = { ok: true }; }
+    try { const r = await b.bel(poorten); uit[k] = { ok: true, tls: r && r.tls }; }
     catch (e) { uit[k] = { ok: false, code: e.code || '', tekst: String(e.message) }; }
   }));
   return uit;

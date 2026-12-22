@@ -5,6 +5,7 @@ const net = require('net');
 const tls = require('tls');
 const os = require('os');
 const { sniVan } = require('./lib/sni');
+const beleid = require('./lib/tls-beleid');
 const CRLF = '\r\n';
 const TIJD = Number(process.env.MAIL_TIMEOUT_MS || 20000);
 
@@ -38,6 +39,7 @@ async function bijServer(host, poort, { van, naar, bericht, naam }) {
     return { soort: 'tijdelijk', host, waarom: e.message };
   }
 
+  let lijn = null;   // wat er echt is afgesproken; null = in platte tekst afgeleverd
   try {
     let g = praat(sok);
     let a = await g.lees();
@@ -56,9 +58,10 @@ async function bijServer(host, poort, { van, naar, bericht, naam }) {
            opnieuw proberen is veilig, doorsturen via een mogelijke MITM niet. */
         /* SNI alleen bij een NAAM -- de regel woont sinds 26 augustus 2026 in
            ./lib/sni.js, omdat hij hier wel stond en in smtp.js en redis.js niet. */
-        sok = tls.connect(Object.assign({ socket: sok, rejectUnauthorized: true }, sniVan(host)));
+        sok = tls.connect({ ...beleid.extern(), socket: sok, rejectUnauthorized: true, ...sniVan(host) });
         // secureConnect volgt pas na certificaatcontrole; secure is te vroeg.
         await new Promise((res, rej) => { sok.once('secureConnect', res); sok.once('error', rej); });
+        lijn = beleid.meldKlassiek(host, sok);
         g = praat(sok);
         a = await g.zeg('EHLO ' + ik);
         if (!goed(a.code)) return { soort: 'tijdelijk', host, code: a.code, waarom: a.tekst };
@@ -78,7 +81,7 @@ async function bijServer(host, poort, { van, naar, bericht, naam }) {
     a = await g.lees();
     if (!goed(a.code)) return { soort: tijdelijk(a.code) ? 'tijdelijk' : 'permanent', host, code: a.code, waarom: a.tekst };
     try { await g.zeg('QUIT'); } catch (e) { /* de deur dichtdoen is beleefdheid, geen eis */ }
-    return { soort: 'bezorgd', host, code: a.code, tekst: a.tekst, tls: kanTls };
+    return { soort: 'bezorgd', host, code: a.code, tekst: a.tekst, tls: lijn };
   } catch (e) {
     return { soort: 'tijdelijk', host, waarom: e.message };
   } finally {

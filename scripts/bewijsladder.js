@@ -662,13 +662,21 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSlui
 /* DE MAAT VAN LOKAAL (eigenaarsbesluit van 21 december 2026, 's avonds, via
    meerkeuze: "Volledige lokale ronde"). Een mechanisme telt als lokaal als de
    volledige lokale ronde het op het referentieprofiel (D1) draait of de
-   Slotsuite het dekt: scripts/ci-lokaal.js met --alle, ongeveer 2,5 uur. Zo
+   Slotsuite het dekt: scripts/ci-lokaal.js met --alle (zoals de optie het
+   noemde: ongeveer 2,5 uur; gemeten is die duur niet, zie de grens). Zo
    telde main het altijd (plan({ alle: true })), en zo stond het in D4: de
    herspeelde jobs tellen als lokaal en draaien nooit in de gewone ronde. De
    opdracht staat hier op een plek, VOLLEDIGE_RONDE, en ketenPlan leest geen
    vlag van de Slotsuite. --eis-schoon verandert het plan niet maar de uitslag:
-   een rij uit het plan die niet liep, en een boom die de ronde zelf vuil
-   maakte, laten de ronde zakken (scripts/ci-lokaal.js eindcode).
+   een rij die bij de start op deze machine zou draaien en niet liep, en een
+   boom die de ronde zelf vuil maakte, laten de ronde zakken
+   (scripts/ci-lokaal.js eindcode). Een rij die deze ladder op het
+   referentieprofiel telt, maar waarvoor hier een voorziening ontbreekt, staat
+   bij de start niet als `draait`: hij blijft NIET GEDRAAID, en de ronde
+   eindigt ONBEWEZEN met exit 0. De volledige ronde peilt het profiel niet,
+   zoals de keten-laag van de Slotsuite dat wel doet (laagMist). Een exit 0
+   van die ronde zegt dus niet dat alles wat hier als lokaal telt, ook
+   draaide (naherstel 1 van de maat, tegenkeuring).
 
    DE SLOTSUITE DRAAIT DIE RONDE NIET. Haar keten-laag draait scripts/ci-lokaal.js
    zonder --alle en met de grens van elke andere stap, zoals op main
@@ -987,7 +995,10 @@ function meet(opties) {
       'lokaal niet na te gaan, en dat is een deel van de lezing. ' +
       'DE MAAT VAN LOKAAL is een besluit van de eigenaar (21 december 2026, \'s avonds, via meerkeuze: "Volledige lokale ronde"): een ' +
       'mechanisme telt als lokaal als `' + VOLLEDIGE_RONDE.join(' ') + '` het op het referentieprofiel draait, of als de Slotsuite het dekt: ' +
-      'de volledige lokale ronde, ongeveer 2,5 uur. Zo telde main het altijd, en zo staat het in D4: de herspeelde jobs tellen als lokaal en ' +
+      'de volledige lokale ronde (zoals de optie het noemde: ongeveer 2,5 uur; gemeten is die duur niet, zie hieronder). Een rij die ' +
+      'deze ladder op het profiel telt, maar waarvoor op de machine van de ronde een voorziening ontbreekt, blijft NIET GEDRAAID, en de ronde ' +
+      'eindigt ONBEWEZEN met exit 0: een exit 0 van die ronde zegt niet dat alles wat lokaal telt, ook draaide. ' +
+      'Zo telde main het altijd, en zo staat het in D4: de herspeelde jobs tellen als lokaal en ' +
       'draaien nooit in de gewone ronde. Wat alleen onder --alle draait (de herspeelde jobs en de rijen van werkstromen die niet op een pull ' +
       'request draaien: gepland, met de hand of op een releasetag), draait NIET in de Slotsuite maar in die volledige lokale ronde: de ' +
       'keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle, zoals op main. Daarom staat het strengere getal ernaast, uit ' +

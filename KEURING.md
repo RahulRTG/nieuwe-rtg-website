@@ -613,11 +613,19 @@ van 21. Wat het nu is, staat bij de eindkop hieronder.
 's avonds, via meerkeuze). Gekozen: "Volledige lokale ronde (Aanbevolen)". Een
 bewijsmechanisme telt als lokaal als `scripts/ci-lokaal.js --alle` het op het
 referentieprofiel (D1) draait, of als de Slotsuite het dekt: de volledige
-lokale ronde, ongeveer 2,5 uur. Zo telde main het altijd (`plan({ alle: true
-})`), en zo stond het in D4: de herspeelde jobs tellen als lokaal en draaien
-nooit in de gewone ronde. De opdracht staat op één plek, `VOLLEDIGE_RONDE` in
-`scripts/bewijsladder.js`, met `--eis-schoon`: een rij uit het plan die niet
-liep, of een boom die de ronde zelf vuil maakte, laat de ronde zakken.
+lokale ronde (zoals de optie het noemde: ongeveer 2,5 uur; gemeten is die duur
+niet, zie verderop). Zo telde main het altijd (`plan({ alle: true })`), en zo
+stond het in D4: de herspeelde jobs tellen als lokaal en draaien nooit in de
+gewone ronde. De opdracht staat op één plek, `VOLLEDIGE_RONDE` in
+`scripts/bewijsladder.js`, met `--eis-schoon`: een rij die bij de start op
+deze machine zou draaien en niet liep, en een boom die de ronde zelf vuil
+maakte, laten de ronde zakken. Een rij die de ladder op het referentieprofiel
+telt, maar waarvoor hier een voorziening ontbreekt, staat bij de start niet
+als `draait`: hij blijft NIET GEDRAAID, en de ronde eindigt ONBEWEZEN met exit
+0. De volledige ronde peilt het profiel niet, zoals de keten-laag van de
+Slotsuite dat wel doet (`laagMist`). Een exit 0 van die ronde zegt dus niet
+dat alles wat lokaal telt, ook draaide; het scherm van de ronde noemt wat niet
+draaide ("niet gedraaid: N -- en dat is geen groen").
 Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee".
 Eerdere standen van deze tak legden de keten-laag als lezing of als drie
 lijnen voor; dat is met dit besluit voorbij.
@@ -645,7 +653,12 @@ op de maat van het besluit (de eindkop hieronder). Wat de twee lezingen toen
 kostten, opnieuw gemeten met mutanten in een kloon op deze maat: 22, zonder
 INVOER 22, zonder de erfregel 23 en zonder beide 23, alle vier boven het doel
 van 21 (in het strengere getal 41, 41, 42 en 42). Er moest dus nog minstens
-een mechanisme echt lokaal worden; de twee stappen hieronder deden dat.
+een mechanisme echt lokaal worden; de twee stappen hieronder deden dat. Het
+commitbericht van die stap (a3e663531) zegt dat zijn getallen gelijk zijn aan
+een losse meting op deze maat (meet-maatA.js, buiten deze repo). Dat klopt
+alleen voor de velden buiten de gewone ronde: die losse meting zet `--alle` in
+de keten-stap, en geeft voor `alleenKetenGewoneRonde` en zijn vermeldingen 22
+en 23, waar de meter 41 en 42 zegt.
 
 Daarna draait de Slotsuite de storm van `ronde.yml#beproeving` in zijn vorm
 (`beproevingVanKeten` in `scripts/slotsuite.js`): dezelfde opdracht met de
@@ -657,7 +670,12 @@ en 32), strenger 40 (vermeldingen 41); `deelsLokaal` 34, `deelsLokaalRijen` 50,
 `deelsLokaalRedenen` 59, `herleid` 1, en de sporten staan 4 en stap 8. De twee
 lezingen kostten toen: 21, zonder INVOER 21, zonder de erfregel 22 en zonder
 beide 22 (strenger 40, 40, 41 en 41). Met beide lezingen stond `alleenKeten`
-op het doel van 21, zonder de erfregel erboven.
+op het doel van 21, zonder de erfregel erboven. De storm zelf liep in een
+ronde van de Slotsuite op a147bd96f, de stand van voor de rebase: de storm
+stond, in 8m 9s. Op 8b5495a99 zelf is hij niet gedraaid, en het commitbericht
+noemt die run. Tussen de twee veranderden alleen KEURING.md,
+`scripts/lib/ketenklasse.js` en twee toetsen; `scripts/slotsuite.js` en
+`scripts/beproeving.js` zijn dezelfde.
 
 Daarna eist de keten-laag van de Slotsuite ook `webkit`: de mobiele inhoud en
 de kernroutes in WebKit (`desktop-standard.yml:56` en `:107`) draaien op een
@@ -670,7 +688,16 @@ in `lokaalNiet`. Gemeten na die stap: `alleenKeten` 19, `ketenEigen` 10,
 39); `deelsLokaal` 36, `deelsLokaalRijen` 52, `deelsLokaalRedenen` 61,
 `herleid` 1, en de sporten staan 4 en stap 8. De twee lezingen kosten na die
 stap: 19, zonder INVOER 19, zonder de erfregel 20 en zonder beide 20
-(strenger 38, 38, 39 en 39): alle vier onder het doel van 21.
+(strenger 38, 38, 39 en 39): alle vier onder het doel van 21. Op deze tak zijn
+die twee rijen nooit lokaal gedraaid: de WebKit van playwright 1.66.0
+(webkit-2405) staat niet op de machine waarop deze tak gebouwd is (voor de
+mobiele inhoud ook de Chromium van die versie niet), en de netwerkregels daar
+weigerden de download (403 van de proxy, zegt het commitbericht van
+22c680545). Ze tellen als
+lokaal omdat webkit in het referentieprofiel staat (D1: de keten-laag eist
+hem), niet omdat er een groene ronde van is; `scripts/ci-lokaal.js
+--eis-schoon --alle --alleen=kantoordeur.e2e,mobile-content.e2e` geeft daar
+voor beide NIET GEDRAAID met exit 0.
 
 **De eindkop van deze tak**, uit de meter (`meet().telling`) na die twee
 stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29

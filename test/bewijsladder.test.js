@@ -1036,7 +1036,7 @@ test('de grens zegt de maat van de eigenaar, met het strengere getal van de mete
   const t = uit.telling;
   assert.match(uit.grens, /DE MAAT VAN LOKAAL is een besluit van de eigenaar \(21 december 2026, 's avonds, via meerkeuze: "Volledige lokale ronde"\)/);
   assert.ok(uit.grens.includes('`' + L.VOLLEDIGE_RONDE.join(' ') + '` het op het referentieprofiel draait'), 'de grens noemt de opdracht van het besluit');
-  assert.match(uit.grens, /ongeveer 2,5 uur/);
+  assert.match(uit.grens, /zoals de optie het noemde: ongeveer 2,5 uur/);
   assert.match(uit.grens, /zo staat het in D4: de herspeelde jobs tellen als lokaal en draaien nooit in de gewone ronde/);
   assert.match(uit.grens, /draait NIET in de Slotsuite maar in die volledige lokale ronde: de keten-laag van de Slotsuite draait scripts\/ci-lokaal\.js zonder --alle, zoals op main/);
   const getal = /hier is alleenKeten (\d+), en als alleen de keten-stap van de Slotsuite telde, was het (\d+) \(`alleenKetenGewoneRonde`; vermeldingen (\d+) en (\d+)\)/.exec(uit.grens);
@@ -1516,6 +1516,63 @@ test('alleenKetenGewoneRonde is wat alleenKeten zou zijn als alleen de keten-sta
   assert.deepEqual([vol.alleenKeten, vol.ketenEigen], [tel.alleenKeten, tel.ketenEigen], 'de keten-laag verandert de maat niet');
   assert.deepEqual(volUit.sporten.map(s => [s.id, s.standGewoneRonde]), uit.sporten.map(s => [s.id, s.stand]));
   assert.deepEqual([vol.staatGewoneRonde, vol.stapGewoneRonde], [tel.staat, tel.stap]);
+});
+
+/* WAT EEN EXIT 0 VAN DE VOLLEDIGE RONDE NIET BEWIJST (naherstel 1 van de maat,
+   tegenkeuring, eerlijkheid). KEURING.md par. 7 en de kop bij VOLLEDIGE_RONDE
+   zeiden dat met --eis-schoon "een rij uit het plan die niet liep" de ronde
+   laat zakken. Dat geldt alleen voor een rij die bij de start hier zou
+   draaien. Een rij die de ladder op het referentieprofiel als `draait` telt,
+   maar waarvoor hier een voorziening ontbreekt, blijft NIET GEDRAAID, en de
+   ronde eindigt ONBEWEZEN met exit 0: de volledige ronde peilt het profiel
+   niet, zoals de keten-laag van de Slotsuite (laagMist) dat wel doet. Dat
+   raakt precies de twee WebKit-rijen die op deze tak lokaal werden, en die
+   hier nooit gedraaid zijn. Hier: het gedrag zelf, en dat par. 7 en de kop
+   het zeggen. En "ongeveer 2,5 uur" is het etiket van de keuze en geen
+   gemeten duur: overal waar het staat, staat het zo. */
+test('de volledige ronde zakt niet op een voorziening die hier ontbreekt, en par. 7, de kop en de grens zeggen dat', t => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const L = require('../scripts/bewijsladder');
+  const ci = require('../scripts/ci-lokaal');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const webkit = L.ketenPlan(LAGEN, L.referentieprofiel(LAGEN))
+    .filter(r => ['test/kantoordeur.e2e.js', 'test/mobile-content.e2e.js'].includes(r.doel) && r.stand === 'draait');
+  assert.deepEqual(webkit.map(r => r.gat.werkstroom + ':' + r.gat.regel).sort(), ['desktop-standard.yml:107', 'desktop-standard.yml:56'],
+    'op het referentieprofiel draaien de twee WebKit-rijen');
+  /* Een machine zonder webkit: dezelfde rijen, bij de start `voorziening`. */
+  const hier = webkit.map(r => Object.assign(Object.create(Object.getPrototypeOf(r)), r, { stand: 'voorziening', waarom: 'webkit ontbreekt hier' }));
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-volle-ronde-'));
+  const regels = [];
+  let code;
+  t.mock.method(console, 'log', (...a) => { regels.push(a.join(' ')); });
+  try {
+    code = ci.ronde({ argv: [process.execPath, ...L.VOLLEDIGE_RONDE], rijen: hier, extern: [], register: path.join(map, 'register.json'),
+      log: () => {}, draai: () => { throw new Error('in deze ronde draait niets'); } });
+  } finally {
+    t.mock.restoreAll();
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+  assert.equal(code, 0, 'de volledige ronde zakt hier op een ontbrekende voorziening: pas par. 7 en de kop bij VOLLEDIGE_RONDE aan');
+  assert.ok(regels.some(r => /OORDEEL.*ONBEWEZEN/.test(r)), 'de ronde zegt ONBEWEZEN');
+  const tekst = fs.readFileSync(path.join(__dirname, '..', 'KEURING.md'), 'utf8');
+  const par7 = tekst.slice(tekst.indexOf('\n## 7. '), tekst.indexOf('\n## 8. ')).replace(/\s+/g, ' ');
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'bewijsladder.js'), 'utf8').replace(/\s+/g, ' ');
+  const kop = bron.slice(bron.indexOf('/* DE MAAT VAN LOKAAL'), bron.indexOf('const VOLLEDIGE_RONDE'));
+  for (const [naam, x] of [['KEURING.md par. 7', par7], ['de kop bij VOLLEDIGE_RONDE', kop]]) {
+    assert.doesNotMatch(x, /een rij uit het plan die niet liep/, naam + ' zegt dat elke rij uit het plan die niet liep de ronde laat zakken');
+    assert.match(x, /een rij die bij de start op deze machine zou draaien en niet liep/, naam);
+    assert.match(x, /blijft NIET GEDRAAID, en de ronde eindigt ONBEWEZEN met exit 0/, naam);
+    assert.match(x, /De volledige ronde peilt het profiel niet, zoals de keten-laag van de Slotsuite dat wel doet \(`?laagMist`?\)/, naam);
+  }
+  assert.match(par7, /Op deze tak zijn die twee rijen nooit lokaal gedraaid/);
+  const grens = meet().grens;
+  assert.match(grens, /blijft NIET GEDRAAID, en de ronde eindigt ONBEWEZEN met exit 0/, 'de grens van het register');
+  const slot = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'slotsuite.js'), 'utf8').replace(/\s+/g, ' ');
+  for (const [naam, x] of [['KEURING.md par. 7', par7], ['scripts/bewijsladder.js', bron], ['scripts/slotsuite.js', slot], ['de grens', grens]]) {
+    const n = (x.match(/2,5 uur/g) || []).length;
+    assert.ok(n > 0, naam + ' noemt de keuze niet');
+    assert.equal((x.match(/zoals de optie het noemde: ongeveer 2,5 uur/g) || []).length, n, naam + ' noemt 2,5 uur als duur, en die is niet gemeten');
+  }
 });
 
 /* HET STRENGERE GETAL LEEST DE KLASSE EN DE WEGGEVALLEN RIJEN VAN DE GEWONE

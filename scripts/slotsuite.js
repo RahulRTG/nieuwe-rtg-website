@@ -1135,8 +1135,9 @@ const LAGEN = [
      eigenaar besliste op 21 december 2026 ('s avonds, via meerkeuze) over de
      maat van lokaal: "Volledige lokale ronde". Een mechanisme telt in de
      bewijsladder als lokaal als scripts/ci-lokaal.js --alle het op het
-     referentieprofiel draait, ongeveer 2,5 uur (scripts/bewijsladder.js
-     VOLLEDIGE_RONDE); de Slotsuite blijft zoals op main. Wat alleen onder
+     referentieprofiel draait (zoals de optie het noemde: ongeveer 2,5 uur;
+     gemeten is die duur niet), scripts/bewijsladder.js VOLLEDIGE_RONDE; de
+     Slotsuite blijft zoals op main. Wat alleen onder
      --alle draait (de geplande werkstromen, de wachten, release-image en de
      herspeelde jobs van D4, die nooit in de gewone ronde draaien), draait dus
      NIET in deze laag maar in de volledige lokale ronde. Afgewezen: "Alleen

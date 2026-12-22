@@ -209,6 +209,23 @@ test('config: plaintext-override kan de productiesleutel niet omzeilen', () => {
     'ook een expliciete override mag onversleutelde productie niet openen');
 });
 
+/* De kopie op RTG_BACKUP_DIR verlaat de machine zonder envelop. Dat mag, maar wie hem
+   aanzet hoort dat te lezen, met de weg erbij die wel verzegelt. Daarom ook de echte
+   start: een melding die alleen valideer() kent, ziet geen beheerder. */
+test('config: een tweede back-upkopie zonder envelop staat in het startlog', () => {
+  const over = regel => /^RTG_BACKUP_DIR/.test(regel);
+  assert.ok(!config.valideer({ NODE_ENV: 'production' }).waarschuwingen.some(over), 'zonder tweede kopie valt er niets te melden');
+  const r = config.valideer({ NODE_ENV: 'production', RTG_BACKUP_DIR: '/mnt/backup/rtg' });
+  assert.match(r.waarschuwingen.find(over) || '', /geen envelop.*back-upcontainer.*hybride envelop/);
+  assert.ok(!r.fouten.some(over), 'op een schijf die zelf versleuteld is mag het, dus geen blokkade');
+
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-tweede-kopie-'));
+  const start = spawnSync(process.execPath, ['server/server.js'], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 60000,
+    env: { PATH: process.env.PATH, HOME: map, NODE_ENV: 'production', RTG_DATA_DIR: map, RTG_BACKUP_DIR: path.join(map, 'tweede') } });
+  fs.rmSync(map, { recursive: true, force: true });
+  assert.match(start.stdout + start.stderr, /\[config\] RTG_BACKUP_DIR: .*geen envelop/);
+});
+
 test('config: productie vereist een vast adres voor gevoelige links', () => {
   const zonder = config.valideer({ NODE_ENV: 'production' });
   assert.ok(zonder.fouten.some(f => /APP_URL ontbreekt.*Host-header/.test(f)),

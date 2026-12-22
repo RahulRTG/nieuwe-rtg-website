@@ -217,7 +217,8 @@ Het sleutelmateriaal (self-signed cert, ACME-accountsleutel, opgehaalde certific
 ### Backup en herstel (oefen dit, geloof het niet)
 
 De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
-`RTG_BACKUP_DIR` ook een kopie op een tweede schijf. Meegekopieerd worden
+`RTG_BACKUP_DIR` ook een kopie op een tweede schijf (zie de waarschuwing
+hieronder). Meegekopieerd worden
 `db.json`, `rtg.db`, `store.db`, `grootboek.db` en de overige bestanden uit
 `server/opzet/backup-lijst.js`. SQLite maakt per database een zelfstandige
 snapshot via zijn online backup-API, met een integriteitscontrole. Er staat
@@ -239,6 +240,16 @@ eentje waardeloos is. Bewaar `RTG_VAULT_KEY` en `RTG_SECRET_KEY` in een
 secrets manager, met een tweede kopie ergens waar je erbij kunt als die
 secrets manager onbereikbaar is. Zonder die sleutels krijg je na een herstel
 wel alle accounts terug, maar geen enkele naam: die blijven versleuteld.
+
+**`RTG_BACKUP_DIR` is geen kopie voor buiten de deur.** De dagmap gaat er bestand
+voor bestand heen, zonder envelop eromheen. Wat door de kluis gaat blijft
+versleuteld; de rest is leesbaar voor wie de schijf heeft, zoals codenamen,
+gebruikersnamen en wachtwoordhashes. RTG ruimt die kopieën ook nooit op. Gebruik hem
+dus alleen op een schijf die zelf versleuteld is (FileVault, LUKS) en ruim zelf op.
+De productiestart zegt dit ook in het log. Voor een kopie buiten de deur is er de
+back-upcontainer hieronder, met de hybride envelop om de hele set. De native route
+(`deploy/NATIVE.md`) draait die container niet en heeft dus nog geen verzegelde
+kopie buiten de deur.
 
 In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 
@@ -442,7 +453,8 @@ CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onde
   de andere niet lezen en kloppen de e-mail-login-hash en sessietokens niet.
 - **Data-duurzaamheid** — lokaal wegschrijven gaat atomisch (tmp + rename) én
   duurzaam (`fsync` op bestand en map), plus dagelijkse back-ups met retentie en
-  een tweede-schijf-kopie (`RTG_BACKUP_DIR`). Herstelt automatisch uit de
+  een kopie op een tweede, zelf versleutelde schijf (`RTG_BACKUP_DIR`, zonder
+  envelop en zonder retentie; zie §3). Herstelt automatisch uit de
   nieuwste back-up als het hoofdbestand corrupt is.
 - **Betaal-naad** — `server/betaal.js`: idempotente betalingen (geen
   dubbele afschrijving bij herhaling) en webhook-verificatie met handtekening.

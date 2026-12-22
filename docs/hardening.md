@@ -97,7 +97,9 @@ nu streng (zie 8): geen `unsafe-inline` meer voor scripts.
 ## 9. Operationeel broos  (aangepakt)
 Corrupte `db.json` valt bij het laden terug op de nieuwste dagbackup; een
 onverwachte datavorm stopt het opstarten (niet over goede data heen schrijven);
-schema-versie toegevoegd. Optionele off-site backup naar `RTG_BACKUP_DIR`.
+schema-versie toegevoegd. Optionele tweede kopie naar `RTG_BACKUP_DIR`; die heeft
+geen envelop, dus voor buiten de deur is er de back-upcontainer (`PRODUCTION.md`,
+"Backup en herstel").
 
 ## Privacy op schijf  (aangepakt)
 - **Bestandsrechten**: de datamap is 0700 en alle databestanden (db.json,

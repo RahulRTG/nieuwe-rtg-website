@@ -1409,7 +1409,13 @@ test('wat voor de rij staat, moet onschuldig zijn: een functie na een sleutelwoo
       ['for PATH in "./nep:$PATH"; do :; done'], ['set -a', 'for NODE_OPTIONS in --require=./nep.js; do :; done'], ['for HOME in ./nep; do :; done'],
       ['sed -i s/a/b/ ' + doel], ['exit 0'], ['if true; then exit 0; fi'], ['node scripts/nep.js'], ['npm ci'], ['set -a'], ['set -k'], ['set -f'], ['set -- x'], ['set - x'],
       ['set -o posix'], ['node scripts/check.js "$(cat x)"'], ['node scripts/check.js > ' + doel], ['node --require ./nep.js scripts/check.js'],
-      ['node scripts/../scripts/check.js']])
+      ['node scripts/../scripts/check.js'],
+      /* Naherstel 2 van de maat, tegenkeuring, code: een bestaand script buiten
+         scripts/ (mutant VV1, zonder `scripts/` in het patroon) en een pad onder
+         scripts/ zonder extensie, een map (VV2). Beide bestaan, en beide
+         bewezen dan de klasse; de grens is een script van deze boom onder
+         scripts/. */
+      ['node test/startpagina.test.js'], ['node scripts/lib']])
       assert.equal(blok(ws, doel, rij, env, voor, runsOn, als), null, doel + ' na ' + voor.join(' / '));
     /* Een andere rij van de keten: een script van deze boom, met onschuldige argumenten. */
     assert.equal(blok(ws, doel, rij, env, ['node scripts/check.js "$STATUS" --x > uit.txt', 'STATUS=$?'], runsOn, als), klasse, 'een script van deze boom voor ' + doel);

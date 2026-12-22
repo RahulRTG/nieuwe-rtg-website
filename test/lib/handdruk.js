@@ -31,18 +31,23 @@ async function serveer(opties, werk) {
 }
 
 /* Een client met de gegeven opties. Geslaagd is pas geslaagd als er een byte van
-   de server binnen is: in TLS 1.3 is de client eerder klaar dan de server. */
-function handdruk(poort, opties) {
+   de server binnen is: in TLS 1.3 is de client eerder klaar dan de server. `zeg`
+   is wat de client na de handdruk stuurt, voor een server die niet zelf begint. */
+function handdruk(poort, opties, zeg) {
   return new Promise(klaar => {
-    let sessie = null, uit = null;
-    const s = tls.connect({ host: '127.0.0.1', port: poort, servername: 'localhost', rejectUnauthorized: false, ...opties });
-    const eind = r => { if (uit) return; uit = r; s.destroy(); klaar(r); };
+    let sessie = null, uit = null, gelukt = null;
+    const s = tls.connect({ host: '127.0.0.1', port: poort, servername: 'localhost', rejectUnauthorized: false, ...opties },
+      () => { if (zeg) s.write(zeg); });
+    const eind = r => { if (uit) return; uit = gelukt ? { ...gelukt, sessie } : r; s.destroy(); klaar(uit); };
     s.setTimeout(8000, () => eind({ ok: false, code: 'ETIMEDOUT' }));
     s.on('session', x => { sessie = x; });
     s.on('error', e => eind({ ok: false, code: e.code || '', tekst: String(e.message) }));
     s.on('close', () => eind({ ok: false, code: 'GESLOTEN' }));
-    s.once('data', () => setTimeout(() => eind({ ok: true, ...uitkomst(s), suite: s.getCipher().name,
-      hervat: s.isSessionReused(), sessie, cn: (s.getPeerCertificate().subject || {}).CN }), 20));
+    s.once('data', () => {
+      gelukt = { ok: true, ...uitkomst(s), suite: s.getCipher().name, hervat: s.isSessionReused(),
+        cn: (s.getPeerCertificate().subject || {}).CN };
+      setTimeout(eind, 20);   // het sessieticket komt los van de eerste byte
+    });
   });
 }
 

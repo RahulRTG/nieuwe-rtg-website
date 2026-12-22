@@ -162,7 +162,7 @@ bleef.
    bereikbare poorten 80/443 TCP plus 3478 UDP.
 
    Een reverse proxy is **niet meer nodig**: met `RTG_TLS=1` en `RTG_ACME=1`
-   regelt de app zelf HTTP/2, TLS 1.2/1.3, Let's Encrypt en de vernieuwing. Zet
+   regelt de app zelf HTTP/2, TLS 1.3, Let's Encrypt en de vernieuwing. Zet
    je er tóch Caddy/Nginx voor, geef dan `X-Forwarded-Proto` door, want de app
    leunt op `trust proxy`.
 

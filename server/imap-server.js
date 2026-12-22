@@ -15,6 +15,7 @@
 const net = require('net');
 const tls = require('tls');
 const maakGesprek = require('./imap');
+const tlsBeleid = require('./lib/tls-beleid');
 
 const CRLF = '\r\n';
 
@@ -30,7 +31,9 @@ module.exports = (opties) => {
 
   /* De server. `tlsOpties` met een sleutel en certificaat maakt er IMAPS van;
      zonder draait hij plat, en dat hoort alleen achter een eigen doorgeefluik.
-     Er wordt niet gedaan alsof plat veilig is. */
+     Er wordt niet gedaan alsof plat veilig is. Met TLS geldt hetzelfde beleid als
+     op de voordeur: over deze lijn gaat bij elke inlog een apparaatsleutel die
+     een half jaar tot een jaar geldig is. */
   function start() {
     const onConn = (sok) => {
       sok.setEncoding('utf8');
@@ -49,7 +52,7 @@ module.exports = (opties) => {
       });
       sok.on('error', () => {});
     };
-    const srv = tlsOpties && tlsOpties.key ? tls.createServer(tlsOpties, onConn) : net.createServer(onConn);
+    const srv = tlsOpties && tlsOpties.key ? tls.createServer({ ...tlsBeleid.inkomend(), ...tlsOpties }, onConn) : net.createServer(onConn);
     return new Promise((res) => srv.listen(poort || 1143, host || '127.0.0.1', () => res(srv)));
   }
 

@@ -165,7 +165,7 @@ logboeken, energie-instellingen): `scripts/mac/LEESMIJ.md`. Weghalen kan met
 | `REDIS_URL` | Gedeelde realtime-bus, intrekking en atomische RTG-PIN-antifraudegrenzen. **Go-live weigert zonder Redis** |
 | `ERR_WEBHOOK_URL` | Beproefde externe alarmering voor fouten, SLO, journaalketen en canary. **Publieke productie weigert zonder deze uitgang.** |
 | `RTG_PIN_ENTERPRISE=1` | Laat productie fail-closed weigeren wanneer `REDIS_URL` ontbreekt; aanbevolen voor iedere publieke livegang |
-| `RTG_TLS=1` | De app termineert **zelf** TLS/HTTPS op Node's tls-stack (HTTP/2 + HTTP/1.1-terugval via ALPN, TLS 1.2 als vloer, harde ciphers) — een aparte reverse proxy voor TLS is dan niet meer nodig. Zonder cert maakt ze een self-signed voor local |
+| `RTG_TLS=1` | De app termineert **zelf** TLS/HTTPS op Node's tls-stack (HTTP/2 + HTTP/1.1-terugval via ALPN, TLS 1.3 als vloer, een hybride sleuteluitwisseling voor elke client die dat kan) — een aparte reverse proxy voor TLS is dan niet meer nodig. Zonder cert maakt ze een self-signed voor local |
 | `RTG_ACME=1` + `RTG_TLS_DOMAIN` + `RTG_TLS_EMAIL` | Met `RTG_TLS=1`: de app haalt en vernieuwt **zelf** een echt Let's Encrypt-certificaat (eigen ACME-client, HTTP-01 op poort 80, live cert-herlaad zonder herstart). `RTG_ACME_STAGING=1` om eerst tegen de staging-CA te oefenen |
 
 Aanbevolen: `ERR_WEBHOOK_URL` (externe alarmering) en SMTP (`SMTP_URL`). Voor
@@ -394,10 +394,12 @@ const srv = ca.geefUitServer({ names: ['zaakdoos.intern'] });   // { certPem, ke
 const cli = ca.geefUitClient({ cn: 'instance-2' });             // clientcert voor mTLS
 ```
 
-De TLS-server zet mTLS aan met `maakServer(app, { cert, key, ca: ca.bundelPem(), requestCert: true })`:
+De TLS-server zet mTLS aan met `maakServer(app, { cert, key, ca: ca.bundelPem(), crl: ca.crlPem(), requestCert: true })`:
 dan vraagt hij het clientcertificaat op en verifieert het tegen onze CA. Intrekken
 kan op serial (`ca.trekIn(serial)`); `ca.crlPem()` geeft de door de CA ondertekende
-CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onder
+CRL. De server leest haar bij de start; na een intrekking begint hij pas met de
+nieuwe lijst als hij opnieuw wordt opgezet. Een herladen certificaat houdt anker,
+lijst en TLS-beleid (`server/lib/tls.js`). De CA-sleutel en de intrekkingslijst staan onder
 `<datamap>/tls/ca/` en worden NOOIT gecommit.
 
 ---

@@ -122,7 +122,7 @@ const LEK_RONDES = Number(process.env.LEK_RONDES || (MODE === 'postgres' ? 3 : (
 
 function vindPsql() {
   if (process.env.MEGA_PSQL) return process.env.MEGA_PSQL;
-  for (const p of ['/usr/lib/postgresql/16/bin/psql', '/usr/bin/psql', 'psql']) {
+  for (const p of ['/usr/bin/psql', 'psql']) {
     try { execFileSync(p, ['--version'], { stdio: 'ignore' }); return p; } catch (e) {}
   }
   return 'psql';

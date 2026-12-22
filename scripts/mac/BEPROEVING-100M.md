@@ -28,8 +28,8 @@ pg_isready         # draait hij ook?
 ## Postgres klaarzetten (eenmalig)
 
 ```bash
-brew install postgresql@16
-brew services start postgresql@16
+brew install postgresql@19
+brew services start postgresql@19
 createdb rtgmega
 psql rtgmega -c 'select version();'
 ```

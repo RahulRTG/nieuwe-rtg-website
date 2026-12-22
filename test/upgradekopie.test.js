@@ -34,6 +34,7 @@ process.env.RTG_DATA_DIR = path.join(TMP, 'proces');
 delete process.env.RTG_BACKUP_DIR;
 test.after(() => { fs.rmSync(TMP, { recursive: true, force: true }); });
 
+const kluis = require('../server/kluis');
 const maakUpgrade = require('../server/kern/zelfzorg/upgraden');
 const maakBackup = require('../server/opzet/backup');
 const NAALD = 'NAALD-KAST-VOOR-DE-UPGRADE-6614';
@@ -99,4 +100,5 @@ test('3. een oude platte kopie wordt alsnog verzegeld en blijft leesbaar', async
   await w.backup();
   assert.ok(!fs.readFileSync(pad).includes(NAALD));
   assert.deepEqual(JSON.parse(lees(pad, process.env.RTG_ENC_KEY).stdout), w.db.data);
+  assert.deepEqual(JSON.parse(kluis.ontsleutel(fs.readFileSync(pad, 'utf8'))), w.db.data, 'en als db.json leest de start hem ook');
 });

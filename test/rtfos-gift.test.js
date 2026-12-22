@@ -307,7 +307,7 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
   /* En niets van buiten het domein. De requires staan in de ONGESTRIPTE bron,
      want het pad zit in een tekst. */
   for (const deel of delen.concat('gift-betalen.js', 'gift-machtiging.js', 'gift-maand.js',
-    'gift-maand-zinnen.js', 'gift-incasso.js')) {
+    'gift-maand-termijn.js', 'gift-maand-zinnen.js', 'gift-incasso.js')) {
     const ruw = fs.readFileSync(path.join(__dirname, '..', 'server', 'kern', 'rtfos', deel), 'utf8');
     for (const m of ruw.match(/require\((['"])([^'"]+)\1\)/g) || []) {
       const pad = m.replace(/require\(['"]|['"]\)/g, '');
@@ -320,7 +320,7 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
          zonder opslag, zonder routes en zonder sessie; de opslag blijft van elk
          domein zelf. */
       /* ../../iban is de controle op het incassant-ID: een rekenproef, geen opslag. */
-      assert.match(pad, /^(\.\/(gift-vormen|gift-voornemen|gift-betalen|gift-periodiek|gift-machtiging|gift-maand|gift-maand-zinnen|gift-projecten|herkomst)|\.\.\/machtiging|\.\.\/\.\.\/iban)$/,
+      assert.match(pad, /^(\.\/(gift-vormen|gift-voornemen|gift-betalen|gift-periodiek|gift-machtiging|gift-maand|gift-maand-termijn|gift-maand-zinnen|gift-projecten|herkomst)|\.\.\/machtiging|\.\.\/\.\.\/iban)$/,
         deel + ' haalt ' + pad + ' binnen; de giftlaag hoort binnen kern/rtfos te blijven -- de betaallaag komt via de ctx en niet via een require');
     }
   }
@@ -330,7 +330,7 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
      kan boeken, is precies wat GELD.md verbiedt. */
   /* De maandgift valt onder dezelfde regel: hij betaalt alleen langs
      gift-betalen.js (via `bevestigVan`) en roept de betaallaag nergens zelf aan. */
-  for (const deel of ['gift-machtiging.js', 'gift-maand.js', 'gift-maand-zinnen.js', 'gift-incasso.js']) {
+  for (const deel of ['gift-machtiging.js', 'gift-maand.js', 'gift-maand-termijn.js', 'gift-maand-zinnen.js', 'gift-incasso.js']) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'server', 'kern', 'rtfos', deel), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ')
       .replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');

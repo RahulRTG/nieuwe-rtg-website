@@ -185,7 +185,7 @@ module.exports = (ctx) => {
     bronUitGift: (x) => ctx.bronUitGift(x),
     termijnAf: periodiek.termijnAf
   });
-  const maand = require('./gift-maand')(ctx, { standVan: stand, bevestigVan: betalen.bevestig });
+  const maand = require('./gift-maand')(ctx, { standVan: stand, betalen });
 
   return { stand, standZet, voorbereid: voornemen.voorbereid, bevestig: betalen.bevestig,
     plan: periodiek, machtiging, maand, projecten, ontbreekt, STANDEN, VORMEN, ANBI_STANDEN };

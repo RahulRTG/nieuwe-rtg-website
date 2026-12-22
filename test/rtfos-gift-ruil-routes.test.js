@@ -677,6 +677,25 @@ test('17c. het incassocontract over de draad: alleen de boardroom, en er wordt n
   assert.equal((await api(ZET, { contract: null }, kantoor)).status, 404);
 });
 
+test('17d. staan giften dicht, dan is een lopende maandgift nog te zien en te stoppen; en wissen haalt hem weg', async () => {
+  const D = await lid('Dora Doorgever'), W = await lid('Wim Wisser');
+  const lijf = { stad: STAD, euro: 15, houder: 'Echte Naam', iban: 'NL91ABNA0417164300', max: 20 };
+  for (const x of [D, W]) assert.equal((await api('/api/rtfos/gift/maand/zet', lijf, x.token)).status, 200);
+
+  await api('/api/rtfos/gift/stand/zet', { stand: 'dicht' }, kantoor);
+  try {
+    const m = await api('/api/rtfos/gift/maand/mijn', {}, D.token);
+    assert.equal(m.body.open, false);
+    assert.equal(m.body.maandgift.actief, true);
+    assert.equal((await api('/api/rtfos/gift/maand/stop', {}, D.token)).status, 200);
+  } finally { assert.equal((await api('/api/rtfos/gift/stand/zet', { stand: 'open' }, kantoor)).status, 200); }
+
+  const staat = async () => JSON.stringify((await api('/api/rtfos/gift/incasso/stand', {}, kantoor)).body);
+  assert.ok((await staat()).includes(W.codenaam));
+  assert.equal((await api('/api/privacy/delete', {}, W.token)).status, 200);
+  assert.ok(!(await staat()).includes(W.codenaam), 'een gewist account stond nog als getekende machtiging bij het kantoor');
+});
+
 test('18. met een ANBI-beschikking heet het stuk een giftbewijs -- behalve waar er iets tegenover staat', async () => {
   /* DE LAATSTE TOETS, want hij verandert de ANBI-stand voor alles wat erna zou
      komen. Twee dingen tegelijk: onbekend of aangevraagd is nooit stilzwijgend

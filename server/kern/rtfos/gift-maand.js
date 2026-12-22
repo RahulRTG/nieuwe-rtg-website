@@ -20,9 +20,11 @@ const regels = require('../machtiging');
 const { tekst, fiscaal, gevolgen, letOp } = require('./gift-maand-zinnen');
 
 const MIN_CENTEN = 1000;
+/* Zoveel maanden kan een pastermijn dekken; die gaan in een boeking. */
+const MEESTE_MAANDEN = 12;
 const HUIS = 'De RTFoundation';
 
-module.exports = (ctx, { standVan, bevestigVan }) => {
+module.exports = (ctx, { standVan, betalen }) => {
   const { nu, rid, schoon, S, audit, euro, save, naarCenten, stadVan } = ctx;
   const NIET = regels.nietGeind(HUIS);
 
@@ -31,6 +33,7 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
     if (!Array.isArray(s.maandgiften)) s.maandgiften = [];
     return s.maandgiften;
   };
+  const maxCenten = () => Math.floor(betalen.maxCenten() / MEESTE_MAANDEN / 100) * 100;
   const lopend = ik => A().find(a => a.codenaam === ik && a.actief) || null;
 
   function beeld(a) {
@@ -43,15 +46,18 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
         stornoWeken: regels.STORNO_WEKEN, aankondigingDagen: regels.AANKONDIGING_DAGEN }) : null };
   }
 
+  // elke termijn loopt als losse gift; die vorm moet open
+  const isOpen = g => g.stand === 'open' && (g.vormen || []).includes('eenmalig');
+
   /* Mag dit bedrag naar deze stad? Voor de voorproef en voor het vastleggen. */
   function eis(b) {
-    const g = standVan();
-    // elke termijn loopt als losse gift; die vorm moet open
-    if (g.stand !== 'open' || !(g.vormen || []).includes('eenmalig'))
+    if (!isOpen(standVan()))
       return { status: 409, error: 'RTG neemt op dit moment geen maandgiften aan.' };
     const centen = naarCenten(b.euro);
     if (!centen || centen < MIN_CENTEN)
       return { status: 400, error: 'Een maandgift is ten minste ' + tekst(MIN_CENTEN) + ' per maand.' };
+    if (centen > maxCenten())
+      return { status: 400, error: 'Een maandgift is ten hoogste ' + tekst(maxCenten()) + ' per maand. Wil je meer geven, doe dan een losse gift.' };
     const stad = stadVan(b.stad);
     if (!stad || stad.status !== 'actief')
       return { status: 400, error: 'Kies de stad van je lokale foundation; alleen een stad die open is kan een gift ontvangen.' };
@@ -69,16 +75,18 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
       const e = eis(b);
       if (!e.ok) return e;
       voorproef = { euro: euro(e.centen), stad: e.stad.naam, vervangt: !!a,
-        zegt: gevolgen(weg, e.centen, e.stad.naam, NIET).concat(fiscaal(standVan())) };
+        zegt: gevolgen(weg, e.centen, e.stad.naam, NIET, volgende(accountId)).concat(fiscaal(standVan())) };
     }
     return Object.assign({ ok: true, maandgift: beeld(a), weg, letOp: letOp(a, lid), voorproef,
       steden: (S().steden || []).filter(s => s.status === 'actief').map(s => ({ id: s.id, naam: s.naam })),
-      minimum: euro(MIN_CENTEN), zegt: fiscaal(standVan()) }, a && a.weg === 'machtiging' ? NIET : {});
+      open: isOpen(standVan()), minimum: euro(MIN_CENTEN),
+      maximum: Number.isFinite(maxCenten()) ? euro(maxCenten()) : null, zegt: fiscaal(standVan()) }, a && a.weg === 'machtiging' ? NIET : {});
   }
 
   /* Lid is wie een lopende, getekende pas heeft -- niet wat de sessie of het
      verzoek zegt. `accountId` komt van de route, uit de sessie. */
   const heeftPas = id => typeof ctx.lopendePas === 'function' && ctx.lopendePas(id) === true;
+  const volgende = id => (typeof ctx.volgendePas === 'function' ? ctx.volgendePas(id) : null);
 
   function zet(codenaam, b, { accountId } = {}) {
     b = b || {};
@@ -107,11 +115,11 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
     const a = { id: rid(), codenaam: ik, centen, stad: stad.id, stadNaam: stad.naam, weg,
       actief: true, at: nu(), termijnen: [], machtiging };
     A().push(a);
-    audit(ik, 'maandgift.gezet', a.id, tekst(centen) + ' per maand, ' + weg + ', ' + stad.naam);
+    audit('gever', 'maandgift.gezet', a.id, tekst(centen) + ' per maand, ' + weg + ', ' + stad.naam);
     save();
 
     const zegt = (machtiging ? ['Getekend onder kenmerk ' + machtiging.kenmerk + '. Daarmee herken je een afschrijving op je rekening.'] : [])
-      .concat(gevolgen(weg, centen, stad.naam, NIET));
+      .concat(gevolgen(weg, centen, stad.naam, NIET, volgende(accountId)));
     return Object.assign({ ok: true, maandgift: beeld(a), vervangen: oud ? oud.id : null },
       weg === 'machtiging' ? NIET : {}, { zegt: zegt.concat(fiscaal(standVan())) });
   }
@@ -134,39 +142,30 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
     const a = lopend(ik);
     if (!a) return { status: 404, error: 'Je hebt geen lopende maandgift.' };
     stopIntern(a, ik);
-    audit(ik, 'maandgift.gestopt', a.id, tekst(a.centen));
+    audit('gever', 'maandgift.gestopt', a.id, tekst(a.centen));
     save();
     return { ok: true, maandgift: beeld(a),
       zegt: ['Je maandgift is gestopt. Vanaf nu gaat er niets meer naar de RTFoundation in ' + a.stadNaam + '.'] };
   }
 
-  /* Na een BEVESTIGDE pasbetaling (../maandgift-haak.js). Een keer per
-     pastermijn: de sleutel volgt uit contract plus termijn. Gooit nooit. */
-  async function naPasbetaling(codenaam, { contractId, termijn, maanden } = {}) {
-    const ik = schoon(codenaam, 40);
-    const a = ik && lopend(ik);
-    if (!a || a.weg !== 'pas') return { ok: true, geen: true };
-    const sleutel = schoon(contractId, 60) + ':' + Number(termijn);
-    const eerder = a.termijnen.find(t => t.sleutel === sleutel);
-    if (eerder && eerder.status === 'gegeven') return { ok: true, herhaald: true };
-    const keer = maanden === 12 ? 12 : 1;
-    const centen = a.centen * keer;
-    let r, fout = null;
-    const plek = stadVan(a.stad);
-    if (!plek || plek.status !== 'actief') r = { error: 'De stad van je maandgift neemt op dit moment geen giften aan.' };
-    else try {
-      r = await bevestigVan({ codenaam: ik, euro: centen / 100, vorm: 'eenmalig', stad: a.stad,
-        idem: 'maandgift-' + a.id + '-' + sleutel }, { maandgift: true });
-    } catch (e) { fout = String((e && e.message) || e).slice(0, 200); r = { error: 'Er ging aan onze kant iets mis.' }; }
-    const rij = { sleutel, at: nu(), centen, status: r && r.ok ? 'gegeven' : 'overgeslagen',
-      bron: (r && r.bron) || null, reden: r && r.ok ? null : String((r && r.error) || 'onbekend').slice(0, 200) };
-    if (eerder) Object.assign(eerder, rij); else a.termijnen.push(rij);
-    audit(ik, 'maandgift.' + rij.status, a.id, tekst(centen) + (rij.reden ? ' -- ' + (fout || rij.reden) : ''));
-    save();
-    // `nieuw`: per termijn krijgt het lid een keer bericht (../maandgift-haak.js)
-    return { ok: rij.status === 'gegeven', status: rij.status, reden: rij.reden, nieuw: !eerder,
-      bedrag: tekst(centen), stad: a.stadNaam };
+  /* Wie zijn account laat wissen (../vergeten.js): de afspraak stopt en de naam
+     op de rekening gaat eruit. De rij blijft, want het kenmerk telt door. */
+  function vergeet(codenaam) {
+    const eigen = A().filter(a => codenaam && a.codenaam === codenaam);
+    for (const a of eigen) {
+      if (a.actief) stopIntern(a, 'gewist');
+      a.codenaam = null;
+      if (a.gestoptDoor === codenaam) a.gestoptDoor = 'gever';
+      if (a.machtiging) {
+        Object.assign(a.machtiging, { houder: null, ibanEinde: null });
+        if (a.machtiging.ingetrokkenDoor === codenaam) a.machtiging.ingetrokkenDoor = 'gever';
+      }
+    }
+    if (eigen.length) save();
+    return { gewist: eigen.length };
   }
+
+  const { naPasbetaling } = require('./gift-maand-termijn')(ctx, { lijst: A, lopend, bevestigVan: betalen.bevestig });
 
   /* De aankondiging bij een machtiging: KLAARGEZET, niet verstuurd. */
   function maandAankondiging(codenaam) {
@@ -177,5 +176,5 @@ module.exports = (ctx, { standVan, bevestigVan }) => {
         a.machtiging.kenmerk + ', van de rekening die eindigt op ' + a.machtiging.ibanEinde + '.' }, NIET);
   }
 
-  return { mijn, zet, stop, naPasbetaling, maandAankondiging, MIN_CENTEN };
+  return { mijn, zet, stop, naPasbetaling, vergeet, maandAankondiging, MIN_CENTEN };
 };

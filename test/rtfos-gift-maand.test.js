@@ -17,7 +17,7 @@
    ========================================================================== */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { maandenVan, maakMaandgiftHaak } = require('../server/kern/maandgift-haak');
+const { maakMaandgiftHaak, volgendePas } = require('../server/kern/maandgift-haak');
 
 function bouw({ payAntwoord } = {}) {
   const db = { data: { contracten: [] } };
@@ -25,7 +25,7 @@ function bouw({ payAntwoord } = {}) {
     boardroomWie: () => null, magBoardroom: () => false });
   Object.assign(ctx, { db, save: () => {}, crypto: require('crypto') });
   const geboekt = [];
-  ctx.pay = { partnerIn: async (b) => { geboekt.push(b);
+  ctx.pay = { MAX_CENTEN: 500000, partnerIn: async (b) => { geboekt.push(b);
     return typeof payAntwoord === 'function' ? payAntwoord(b) : { ok: true, centen: b.centen, kosten: 35 }; } };
   ctx.S().steden.push({ id: 'S1', naam: 'Haarlem', status: 'actief' });
   ctx.S().steden.push({ id: 'S2', naam: 'Dicht', status: 'voorbereiding' });
@@ -39,6 +39,10 @@ function bouw({ payAntwoord } = {}) {
 }
 const lidMet = (db, accountId) => db.data.contracten.push({ id: 'C' + accountId, accountId,
   automatischAbonnement: true, status: 'ACTIEF', aanbod: { frequentie: 'maand' } });
+/* Een getekend contract zoals kern/commercie/contract/abonnement.js het leest. */
+const contract = (frequentie, startAt = '2026-01-10T00:00:00.000Z') => ({ id: 'C7', accountId: 7, automatischAbonnement: true,
+  status: 'ACTIEF', startAt, verrekening: {}, aanbod: { frequentie, voorwaarden: { jaarVervolg: 'maand' },
+    prijs: { btwProfiel: 'NL_HOOG', maand: { brutoCenten: 6500 }, jaar: { brutoCenten: 78000 } } } });
 const machtiging = { houder: 'J. Jansen', ibanEinde: '1234', max: 50 };
 
 test('de stand is open en de ontvanger staat', () => {
@@ -90,9 +94,6 @@ test('een keer per pastermijn, ook als de afwikkeling herhaalt', async () => {
 });
 
 test('een jaartermijn geeft twaalf maanden in een keer, en dat komt uit het aanbod', async () => {
-  assert.equal(maandenVan({ aanbod: { frequentie: 'maand' } }, 1), 1);
-  assert.equal(maandenVan({ aanbod: { frequentie: 'jaar' } }, 1), 12);
-  assert.equal(maandenVan({ aanbod: { frequentie: 'jaar', voorwaarden: { jaarVervolg: 'maand' } } }, 2), 1);
   const { gift, db, geboekt } = bouw(); lidMet(db, 7);
   gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
   await gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 1, maanden: 12 });
@@ -201,7 +202,7 @@ test('een overgeslagen termijn geeft het lid een bericht, een keer, en een geluk
   const post = [];
   const haak = maakMaandgiftHaak({ accounts: { getUserById: () => ({ codename: 'Lid' }) }, gift: () => gift,
     log: { warn: (...a) => assert.fail(a.join(' ')) }, meld: (k, n) => post.push([k, n]) });
-  const ga = async termijn => { haak({ accountId: 7, contractId: 'C7', termijn }); await new Promise(r => setTimeout(r, 20)); };
+  const ga = termijn => haak({ accountId: 7, contractId: 'C7', termijn });
   await ga(2);
   await ga(2);
   assert.equal(post.length, 1, 'dezelfde termijn gaf ' + post.length + ' berichten');
@@ -239,17 +240,16 @@ test('een losse gift kan zich via de route niet als maandgift voordoen', async (
   assert.equal(ctx.S().bronnen[0].soort, 'donatie');
 });
 
-test('de haak wacht niet en gooit niet: de pasbetaling loopt hier nooit op stuk', async () => {
+test('de haak gooit niet: de pasbetaling loopt hier nooit op stuk', async () => {
   const fouten = [];
   const log = { warn: (...a) => fouten.push(a.join(' ')) };
   const kapot = { maand: { naPasbetaling: async () => { throw new Error('stuk'); } } };
   const accounts = { getUserById: () => ({ codename: 'Lid' }) };
   const haak = maakMaandgiftHaak({ contractVan: () => null, accounts, gift: () => kapot, log });
-  assert.equal(haak({ accountId: 7, contractId: 'C7', termijn: 2 }), undefined);
-  await new Promise(r => setImmediate(r));
+  await haak({ accountId: 7, contractId: 'C7', termijn: 2 });
   assert.ok(fouten.some(f => /stuk/.test(f)));
   const zonder = maakMaandgiftHaak({ accounts, gift: () => null, log });
-  assert.doesNotThrow(() => zonder({ accountId: 7 }));
+  await zonder({ accountId: 7 });
 });
 
 test('de afwikkeling geeft haar eigen uitkomst terug, en de gift volgt alleen na een geslaagde', async () => {
@@ -258,7 +258,7 @@ test('de afwikkeling geeft haar eigen uitkomst terug, en de gift volgt alleen na
   let uitkomst = { ok: false, status: 'WACHT_OP_KLANT' };
   const kern = {
     aanmeldingen: { automatisch: { afgewikkeld: async () => uitkomst },
-      contracten: { vind: () => ({ aanbod: { frequentie: 'jaar' } }),
+      contracten: { vind: () => contract('jaar'),
         rij: () => [{ accountId: 7, automatischAbonnement: true, status: 'OPZEGGEND' },
           { accountId: 9, automatischAbonnement: true, status: 'BEEINDIGD' }] } },
     rtfos: { gift: { maand: { naPasbetaling: async (wie, o) => { gezien.push([wie, o.maanden]); return { ok: true }; } } } }
@@ -273,4 +273,102 @@ test('de afwikkeling geeft haar eigen uitkomst terug, en de gift volgt alleen na
   assert.equal(pas(7), true);
   assert.equal(pas(9), false);
   assert.equal(pas(1), false);
+});
+
+test('te weinig saldo laadt NIET bij: de echte zaakbetaling, zonder bank en zonder kaart', async () => {
+  const bijgeladen = [];
+  const boekAsync = async () => ({ status: 402, error: 'Onvoldoende saldo.' });
+  const betaalMetDekking = require('../server/kern/pay/dekking')({ boekAsync, reserveerSleutel: () => null,
+    zorgSaldo: async (x) => { bijgeladen.push(x); return { ok: true, bijgeladen: x.centen }; } });
+  const { partnerIn } = require('../server/kern/pay/partner')({ save() {}, rekLid: x => 'lid:' + x, rekPartner: x => 'zaak:' + x,
+    saldoVan: () => 0, metIdem: (_k, _v, fn) => fn(), boekAsync, betaalMetDekking, betaaldienstKosten: () => 0,
+    grootboek: () => [], MIN_CENTEN: 1, MAX_CENTEN: 500000, fees: {}, opdrachten: { registreerTeruggang() {} } });
+  const { gift, db } = bouw({ payAntwoord: partnerIn }); lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  const r = await gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 2 });
+  assert.equal(r.status, 'overgeslagen');
+  assert.match(r.reden, /saldo/i);
+  assert.equal(bijgeladen.length, 0, 'de maandgift laadde de wallet bij');
+  await gift.bevestig({ codenaam: 'Lid', euro: 10 });
+  assert.equal(bijgeladen.length, 1, 'een losse gift met een druk op de knop laadt wel bij');
+});
+
+test('een ander bedrag tussen een afwikkeling en haar herhaling geeft niet nog eens', async () => {
+  const { gift, db, geboekt } = bouw(); lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  await gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 3 });
+  gift.maand.zet('Lid', { euro: 15, stad: 'S1' }, { accountId: 7 });
+  assert.equal((await gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 3 })).herhaald, true);
+  assert.equal(geboekt.length, 1);
+});
+
+test('twee passen geven een keer per maand, en een jaartermijn trekt de gedekte maand eraf', async () => {
+  const { gift, db, geboekt } = bouw(); lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  const na = (contractId, termijn, van, tot, maanden = 1) => gift.maand.naPasbetaling('Lid',
+    { contractId, termijn, maanden, van: van + 'T00:00:00.000Z', tot: tot + 'T00:00:00.000Z' });
+  await na('A', 1, '2026-01-01', '2026-02-01');
+  assert.equal((await na('B', 1, '2026-01-15', '2026-02-15')).gedekt, true);
+  await na('A', 2, '2026-02-01', '2026-03-01');
+  assert.deepEqual(geboekt.map(g => g.centen), [1000, 1000]);
+  await na('J', 1, '2026-02-10', '2027-02-10', 12);
+  assert.equal(geboekt[2].centen, 11000, 'de al gegeven maand ging nog eens mee');
+  assert.equal((await na('A', 3, '2026-03-01', '2026-04-01')).gedekt, true);
+});
+
+test('wijzigt de afspraak tijdens de boeking, dan staat de uitkomst bij de afspraak die gaf', async () => {
+  let los; const wacht = new Promise(r => { los = r; });
+  const { gift, ctx, db } = bouw({ payAntwoord: async b => { await wacht; return { ok: true, centen: b.centen, kosten: 0 }; } });
+  lidMet(db, 7);
+  gift.maand.zet('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 });
+  const bezig = gift.maand.naPasbetaling('Lid', { contractId: 'C7', termijn: 1 });
+  gift.maand.stop('Lid');
+  ctx.S().maandgiften = JSON.parse(JSON.stringify(ctx.S().maandgiften));
+  los(); await bezig;
+  assert.equal(ctx.S().maandgiften[0].termijnen[0].status, 'gegeven', 'de uitkomst landde in een dode kopie');
+});
+
+test('er is een maximum, afgeleid van het plafond per boeking', () => {
+  const { gift, db } = bouw(); lidMet(db, 7);
+  assert.equal(gift.maand.mijn('Lid', {}, { accountId: 7 }).maximum, 416);
+  const r = gift.maand.zet('Lid', { euro: 417, stad: 'S1' }, { accountId: 7 });
+  assert.equal(r.status, 400);
+  assert.match(r.error, /ten hoogste € 416,00/);
+});
+
+test('wie een jaar vooruit betaalde, leest wanneer de gift begint', () => {
+  const { gift, db, ctx } = bouw(); lidMet(db, 7);
+  const start = new Date(Date.now() - 60 * 24 * 3600e3).toISOString();
+  const kern = { aanmeldingen: { contracten: { rij: () => [contract('jaar', start)] } } };
+  ctx.volgendePas = volgendePas(kern);
+  const op = ctx.volgendePas(7);
+  assert.ok(Date.parse(op) - Date.now() > 270 * 24 * 3600e3, 'het jaar was al betaald: ' + op);
+  assert.equal(ctx.volgendePas(8), null);
+  const zegt = gift.maand.mijn('Lid', { euro: 10, stad: 'S1' }, { accountId: 7 }).voorproef.zegt.join(' ');
+  assert.ok(zegt.includes(op.slice(0, 10).split('-').reverse().join('-')), zegt);
+  assert.match(zegt, /voor die tijd geef je niets/);
+  assert.match(zegt, /laden je saldo er niet voor bij/);
+});
+
+test('de haak wacht op de gift en geeft de periode van de termijn mee', async () => {
+  const gezien = []; let klaar = false;
+  const gift = { maand: { naPasbetaling: async (_w, o) => { gezien.push(o); await new Promise(r => setTimeout(r, 15)); klaar = true; } } };
+  const haak = maakMaandgiftHaak({ accounts: { getUserById: () => ({ codename: 'Lid' }) }, gift, contractVan: () => contract('jaar'),
+    log: { warn: (...a) => assert.fail(a.join(' ')) } });
+  await haak({ accountId: 7, contractId: 'C7', termijn: 1 });
+  assert.equal(klaar, true);
+  await haak({ accountId: 7, contractId: 'C7', termijn: 2 });
+  assert.deepEqual(gezien.map(o => o.maanden), [12, 1]);
+  assert.equal(gezien[1].van.slice(0, 10), '2027-01-10');
+});
+
+test('wissen: de afspraak stopt, de naam gaat eruit en het kenmerk telt door', () => {
+  const { gift, ctx } = bouw();
+  gift.maand.zet('Los', Object.assign({ euro: 20, stad: 'S1' }, machtiging), { accountId: 8 });
+  assert.equal(gift.maand.vergeet('Los').gewist, 1);
+  const over = JSON.stringify([ctx.S().maandgiften, ctx.S().audit]);
+  assert.ok(!/Los|Jansen|1234/.test(over), over);
+  assert.equal(gift.maand.mijn('Los', {}, { accountId: 8 }).maandgift, null);
+  const r = gift.maand.zet('Ander', Object.assign({ euro: 20, stad: 'S1' }, machtiging), { accountId: 9 });
+  assert.equal(r.maandgift.machtiging.kenmerk, 'RTF-M-00002');
 });

@@ -82,6 +82,7 @@ test('Maandgift: de boardroom zet hem open, een gever geeft per maand en stopt w
     await p.locator('#maandReken').click();
     await p.waitForSelector('#maandJa', { state: 'visible' });
     assert.equal(await tekstVan(p, '#maandBedrag'), '€ 15,00 per maand');
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'maandProef', 'wie voorleest, hoort de gevolgen niet');
     assert.match(await tekstVan(p, '#maandGevolgen'), /Haarlem.*niets afgeschreven.*transactiekosten/s);
     await p.locator('#maandEuro').fill('16');
     assert.equal(await p.locator('#maandJa').isVisible(), false, 'na een ander bedrag stond de oude voorproef er nog');
@@ -106,9 +107,14 @@ test('Maandgift: de boardroom zet hem open, een gever geeft per maand en stopt w
     await wachtOpTekst(k, /DE98ZZZ09999999999/, { in: '#incassoIn' });
     assert.match(await tekstVan(k, '#incassoIn'), /nog niets geïnd/);
 
-    /* 4. Stoppen. */
+    /* 4. Stoppen, ook als de boardroom giften inmiddels dicht heeft gezet. */
+    assert.equal((await post('/api/rtfos/gift/stand/zet', { stand: 'dicht' }, kantoor)).status, 200);
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await p.waitForSelector('#maandStop', { state: 'visible' });
+    assert.equal(await p.locator('#maandReken').isVisible(), false, 'er was een nieuwe maandgift te zetten terwijl giften dicht staan');
     await p.locator('#maandStop').click();
     await wachtOpTekst(p, /Je maandgift is gestopt/, { in: '#maandMeld' });
+    assert.ok(await p.locator('#maandMeld').isVisible(), 'de bevestiging van het stoppen was niet te zien');
     assert.equal(await p.locator('#maandStop').count(), 0);
     assert.deepEqual(fouten, [], 'JS-fouten: ' + fouten.join(' | '));
   } finally {

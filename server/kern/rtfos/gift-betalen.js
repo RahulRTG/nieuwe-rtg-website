@@ -74,7 +74,10 @@ module.exports = (ctx, { standVan, voorbereidVan, bronUitGift, termijnAf }) => {
       : ((maandgift ? 'Maandgift' : 'Gift') + ' RTFoundation' + (v.voornemen.project ? ' -- ' + v.voornemen.project : ''));
 
     const betaald = await pay.partnerIn({
-      supplierCode: ontvanger.code, codenaam, centen, oms, soort: 'gift', idem
+      supplierCode: ontvanger.code, codenaam, centen, oms, soort: 'gift', idem,
+      /* Bij een maandgift staat niemand op een knop te drukken: is het saldo te
+         laag, dan vervalt de termijn en wordt er NIET bijgeladen van bank of kaart. */
+      alleenSaldo: maandgift
     });
     if (!betaald || betaald.error) return betaald || { status: 502, error: 'De betaling is niet gelukt.' };
 
@@ -124,5 +127,8 @@ module.exports = (ctx, { standVan, voorbereidVan, bronUitGift, termijnAf }) => {
         : []) };
   }
 
-  return { bevestig };
+  /* Het plafond per boeking, van de betaallaag zelf. */
+  const maxCenten = () => { const { MAX_CENTEN } = ctx.pay || {}; return MAX_CENTEN || Infinity; };
+
+  return { bevestig, maxCenten };
 };

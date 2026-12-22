@@ -13,15 +13,16 @@
   const MAAND = '/api/rtfos/gift/maand/';
 
   function start({ $, esc, eur, api }) {
-    let stand = null, gezien = null;
+    let stand = null, gezien = null, beurt = 0;
     const toon = (id, aan) => $(id).classList.toggle('verborgen', !aan);
     const meld = (t, goed) => { $('#maandMeld').innerHTML = t ? '<div class="melder' + (goed ? ' goed' : '') + ' ruimte">' + t + '</div>' : ''; };
     const zinnen = r => r.map(z => '<div class="gevolg">' + esc(z) + '</div>').join('');
-    const dicht = () => { gezien = null; toon('#maandProef', false); };
+    /* `beurt` telt elke wijziging: een antwoord op oude invoer opent niets meer. */
+    const dicht = () => { beurt++; gezien = null; toon('#maandProef', false); };
 
     function lopend(m) {
       if (!m) return '';
-      const t = m.termijnen.slice(-3).reverse().map(x => '<div class="kosten">' + esc(new Date(x.at).toLocaleDateString('nl-NL')) + ' \u00b7 ' +
+      const t = m.termijnen.slice(-3).reverse().map(x => '<div class="kosten">' + esc(new Date(x.at).toLocaleDateString(document.documentElement.lang || undefined)) + ' \u00b7 ' +
         esc(eur(x.euro)) + ' \u00b7 ' + (x.status === 'gegeven' ? 'gegeven' : 'overgeslagen: ' + esc(x.reden)) + '</div>').join('');
       return '<div class="gevolg"><b>' + esc(eur(m.euro)) + ' per maand aan ' + esc(m.stad) + '</b>' +
         '<div class="kosten">' + (m.weg === 'pas' ? 'Samen met je pas, uit je RTG Pay-saldo.'
@@ -38,7 +39,7 @@
       if (stand.steden.some(s => s.id === oud)) kies.value = oud;
       $('#maandUitleg').textContent = !stand.steden.length
         ? 'Er is nog geen stad open die een maandgift kan ontvangen.'
-        : 'Je kiest zelf het bedrag, vanaf ' + eur(stand.minimum) + ' per maand, en stopt wanneer je wilt.' +
+        : 'Je kiest zelf het bedrag, vanaf ' + eur(stand.minimum) + (stand.maximum ? ' tot ' + eur(stand.maximum) : '') + ' per maand, en stopt wanneer je wilt.' +
           (stand.maandgift ? ' Een nieuwe afspraak vervangt je huidige.' : '');
       $('#maandReken').disabled = !stand.steden.length;
       toon('#maandTeken', stand.weg === 'machtiging');
@@ -49,7 +50,9 @@
         try { const r = await api(MAAND + 'stop', {}); dicht(); await teken(); meld(r.zegt.map(esc).join('<br>'), true); }
         catch (e) { meld(esc(e.message)); s.disabled = false; }
       });
-      toon('#maandKaart', true);
+      /* Staan giften dicht, dan blijft een lopende maandgift hier te stoppen. */
+      toon('#maandVorm', stand.open);
+      if (stand.open || stand.maandgift) toon('#maandKaart', true);
     }
 
     const lijf = () => Object.assign({ euro: Number($('#maandEuro').value), stad: $('#maandStad').value },
@@ -57,18 +60,26 @@
         max: Number($('#maandMax').value), kanaal: 'app' } : {});
 
     ['#maandEuro', '#maandStad', '#maandHouder', '#maandIban', '#maandMax'].forEach(id => $(id).addEventListener('input', dicht));
-    $('#maandTerug').addEventListener('click', dicht);
+    $('#maandTerug').addEventListener('click', () => { dicht(); $('#maandReken').focus(); });
 
     $('#maandReken').addEventListener('click', async () => {
       meld(''); dicht();
-      const b = lijf();
+      const b = lijf(), mijn = beurt;
       try {
         const r = await api(MAAND + 'mijn', { euro: b.euro, stad: b.stad });
+        if (mijn !== beurt) return;
+        /* De pas kan intussen zijn afgelopen of begonnen: dan vraagt de andere
+           weg andere velden, en klopt dit voornemen niet meer. */
+        if (r.weg !== stand.weg) {
+          await teken();
+          return meld('Je pas is intussen veranderd. Kijk de velden na en vraag het opnieuw.');
+        }
         gezien = b;
         $('#maandBedrag').textContent = eur(r.voorproef.euro) + ' per maand';
         $('#maandGevolgen').innerHTML = zinnen(r.voorproef.zegt);
         toon('#maandProef', true);
-      } catch (e) { meld(esc(e.message)); }
+        $('#maandProef').focus();
+      } catch (e) { if (mijn === beurt) meld(esc(e.message)); }
     });
 
     $('#maandJa').addEventListener('click', async () => {

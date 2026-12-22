@@ -146,33 +146,6 @@
       <div class="uitleg ruimte" id="vNiets"></div>
     </div>
 
-    <!-- DE MAANDGIFT (geven-maand.js). Alleen zichtbaar als losse giften open
-         staan. Zelfde volgorde als hierboven: eerst de gevolgen, dan bevestigen. -->
-    <div class="gkaart verborgen" id="maandKaart">
-      <div class="gsec">Elke maand geven aan je lokale foundation</div>
-      <div id="maandNu"></div>
-      <div class="uitleg" id="maandUitleg"></div>
-      <div class="rij ruimte">
-        <select class="gveld" id="maandStad" aria-label="Stad van je lokale foundation"></select>
-        <input class="gveld" id="maandEuro" type="number" min="10" step="1" inputmode="decimal" placeholder="Bedrag per maand in euro" aria-label="Bedrag per maand in euro">
-      </div>
-      <div class="rij ruimte verborgen" id="maandTeken">
-        <input class="gveld" id="maandHouder" placeholder="Naam op de rekening" autocomplete="name" aria-label="Naam op de rekening">
-        <input class="gveld" id="maandIban" placeholder="Laatste 4 tekens" maxlength="4" aria-label="Laatste vier tekens van je rekeningnummer">
-        <input class="gveld" id="maandMax" type="number" min="10" step="1" inputmode="decimal" placeholder="Maximum per maand" aria-label="Maximum per maand">
-      </div>
-      <div class="rij ruimte"><button class="gknop" id="maandReken">Laat zien wat er gebeurt</button></div>
-      <div id="maandMeld" role="status"></div>
-      <div class="verborgen ruimte" id="maandProef">
-        <div class="bedrag" id="maandBedrag"></div>
-        <div id="maandGevolgen"></div>
-        <div class="rij ruimte">
-          <button class="gknop vol" id="maandJa">Ja, geef dit elke maand</button>
-          <button class="gknop" id="maandTerug">Terug</button>
-        </div>
-      </div>
-    </div>
-
     <!-- HET MEERJARIGE PLAN. Alleen zichtbaar als de vorm "periodiek" openstaat;
          een periodieke gift is namelijk een AFSPRAAK en niet een bedrag, dus hij
          hoort niet in het formulier hierboven maar hier. -->
@@ -203,6 +176,35 @@
       <div class="rij ruimte">
         <a class="gknop" href="os-donateur.html">Naar mijn overzicht</a>
         <button class="gknop" id="nogeen">Nog een gift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DE MAANDGIFT (geven-maand.js). Staat buiten #app: ook als giften dicht
+       staan, moet een lopende maandgift te stoppen zijn. Zelfde volgorde als hierboven: eerst de gevolgen, dan bevestigen. -->
+  <div class="gkaart verborgen" id="maandKaart">
+    <div class="gsec">Elke maand geven aan je lokale foundation</div>
+    <div id="maandNu"></div>
+    <div id="maandVorm">
+    <div class="uitleg" id="maandUitleg"></div>
+    <div class="rij ruimte">
+      <select class="gveld" id="maandStad" aria-label="Stad van je lokale foundation"></select>
+      <input class="gveld" id="maandEuro" type="number" min="10" step="1" inputmode="decimal" placeholder="Bedrag per maand in euro" aria-label="Bedrag per maand in euro">
+    </div>
+    <div class="rij ruimte verborgen" id="maandTeken">
+      <input class="gveld" id="maandHouder" placeholder="Naam op de rekening" autocomplete="name" aria-label="Naam op de rekening">
+      <input class="gveld" id="maandIban" placeholder="Laatste 4 tekens" maxlength="4" aria-label="Laatste vier tekens van je rekeningnummer">
+      <input class="gveld" id="maandMax" type="number" min="10" step="1" inputmode="decimal" placeholder="Maximum per maand" aria-label="Maximum per maand">
+    </div>
+    <div class="rij ruimte"><button class="gknop" id="maandReken">Laat zien wat er gebeurt</button></div>
+    </div>
+    <div id="maandMeld" role="status"></div>
+    <div class="verborgen ruimte" id="maandProef" role="group" tabindex="-1" aria-labelledby="maandBedrag">
+      <div class="bedrag" id="maandBedrag"></div>
+      <div id="maandGevolgen"></div>
+      <div class="rij ruimte">
+        <button class="gknop vol" id="maandJa">Ja, geef dit elke maand</button>
+        <button class="gknop" id="maandTerug">Terug</button>
       </div>
     </div>
   </div>
@@ -265,6 +267,7 @@ async function start() {
     STAND = await api('/api/rtfos/gift/stand', {});
   } catch (e) { $('#poort').classList.remove('verborgen'); return; }
 
+  RTGMaandgift.start({ $, esc, eur, api });
   if (STAND.stand !== 'open') {
     $('#dicht').classList.remove('verborgen');
     $('#dichtzin').textContent = STAND.uitleg;
@@ -275,7 +278,6 @@ async function start() {
     '<option value="' + esc(v) + '">' + esc(VORMNAAM[v] || v) + '</option>').join('');
   toonProjectrij();
   if (STAND.vormen.includes('periodiek')) { $('#planKaart').classList.remove('verborgen'); planTeken(); }
-  if (STAND.vormen.includes('eenmalig')) RTGMaandgift.start({ $, esc, eur, api });
 }
 
 function toonProjectrij() {

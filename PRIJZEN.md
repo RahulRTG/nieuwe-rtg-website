@@ -1940,7 +1940,8 @@ Code: `server/kern/pasladder.js` (aanbod en bodems), getoetst in
     gaat de gift uit het **RTG Pay-saldo** van het lid naar de wallet van de
     stichting, langs dezelfde giftbetaling als een losse gift. Er is dus geen
     regel op de Stripe-factuur en RTG houdt geen geld van derden vast. Een
-    jaarpas geeft twaalf maanden in één keer. Is er te weinig saldo, dan wordt
+    jaartermijn geeft de maanden van dat jaar in één keer; wie zijn jaar al had
+    betaald, begint bij de volgende pastermijn. Is er te weinig saldo, dan wordt
     die termijn **overgeslagen met de reden erbij**; er wordt niets ingehaald.
   - **Niet-leden** tekenen een **machtiging** (maximum per incasso, alleen de
     laatste vier tekens van de rekening). **Er wordt niets geïnd**: dat vraagt

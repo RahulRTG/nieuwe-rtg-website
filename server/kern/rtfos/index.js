@@ -10,7 +10,7 @@ module.exports = (state) => {
   const ctx = require('./basis')({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroom });
   // De schrijflaag en de kluis gaan mee op dezelfde context: elk deel schrijft
   // via dezelfde save() en versleutelt via dezelfde sleutel.
-  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas });
+  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas, volgendePas: state.volgendePas });
 
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);

@@ -15,11 +15,17 @@ function fiscaal(g) {
     'De transactiekosten gaan van de gift af, dus er komt iets minder dan het volle bedrag aan.'];
 }
 
-function gevolgen(weg, centen, stadNaam, nietGeind) {
+const dag = iso => String(iso).slice(0, 10).split('-').reverse().join('-');
+
+/* `volgende` is het begin van de eerstvolgende pastermijn, of null als er geen
+   meer komt. Wie een jaar vooruit betaalde, leest hier dat er tot dan niets gaat. */
+function gevolgen(weg, centen, stadNaam, nietGeind, volgende) {
   if (weg === 'pas') {
-    return ['Bij elke pastermijn gaat er ' + tekst(centen) + ' per maand uit je RTG Pay-saldo naar de RTFoundation in ' + stadNaam + '.',
-      'Betaal je je pas per jaar, dan gaat de gift van twaalf maanden in een keer: ' + tekst(centen * 12) + '.',
-      'Staat er niet genoeg op je saldo, dan slaan we die termijn over en krijg je daar bericht van. We halen niets later in.'];
+    return ['Bij elke volgende pasbetaling gaat er ' + tekst(centen) + ' per maand uit je RTG Pay-saldo naar de RTFoundation in ' + stadNaam + '.',
+      volgende ? 'Je volgende pastermijn begint op ' + dag(volgende) + '. Dan gaat de gift voor het eerst mee; voor die tijd geef je niets.'
+        : 'Er staat geen volgende pasbetaling gepland, dus er gaat nu niets.',
+      'Betaal je later een heel jaar vooruit, dan gaat de gift voor dat jaar in een keer mee: ten hoogste ' + tekst(centen * 12) + '.',
+      'Staat er niet genoeg op je saldo, dan slaan we die termijn over en krijg je daar bericht van. We laden je saldo er niet voor bij en halen niets later in.'];
   }
   return ['Je tekent een machtiging voor ' + tekst(centen) + ' per maand aan de RTFoundation in ' + stadNaam + '.',
     'Je krijgt elke termijn ' + regels.AANKONDIGING_DAGEN + ' dagen van tevoren bericht met het bedrag en de datum.',

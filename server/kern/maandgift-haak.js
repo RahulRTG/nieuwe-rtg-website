@@ -3,10 +3,11 @@
    (server.js, naAbonnementsbetaling -> kern.pasAfgewikkeld) en zet daar de
    maandgift in gang langs kern/rtfos/gift-maand.js.
 
-   TWEE REGELS:
-   1. DE PASBETALING WACHT HIER NIET OP. De gift is een tweede, vrijwillige
-      handeling; mislukt hij, dan is de pas nog steeds betaald. Daarom geen await
-      en geen fout naar boven: wat er gebeurt, staat bij de maandgift zelf.
+   DRIE REGELS:
+   1. EEN MISLUKTE GIFT RAAKT DE PASBETALING NIET. Er wordt wel OP GEWACHT, want
+      in PostgreSQL hoort de gift in dezelfde requestcommit als de afwikkeling:
+      zonder wachten sluit die, en landt de gift in een dode kopie. Wachten kost
+      weinig: er wordt alleen uit het saldo geboekt, nooit bijgeladen.
    2. EEN JAARTERMIJN IS TWAALF MAANDEN. Of een termijn een jaar dekt, komt uit
       het getekende aanbod (kern/commercie/contract/abonnement.js), niet uit het
       bedrag.
@@ -15,12 +16,7 @@
       staat al in zijn RTG Pay-overzicht en krijgt hier geen bericht. */
 'use strict';
 
-function maandenVan(c, termijn) {
-  const a = c && c.aanbod;
-  if (!a || a.frequentie !== 'jaar') return 1;
-  if (termijn === 1) return 12;
-  return a.voorwaarden && a.voorwaarden.jaarVervolg === 'maand' ? 1 : 12;
-}
+const { termijn, tussen } = require('./commercie/contract/abonnement');
 
 function berichtVan(r) {
   return { icon: 'pay', scope: 'pay', title: 'Je maandgift is overgeslagen',
@@ -29,17 +25,17 @@ function berichtVan(r) {
 }
 
 function maakMaandgiftHaak({ contractVan, accounts, gift, log, meld }) {
-  return function naPas(ctx) {
+  return async function naPas(ctx) {
     try {
       const g = typeof gift === 'function' ? gift() : gift;
       if (!g || !g.maand || !ctx) return;
       const u = accounts && accounts.getUserById ? accounts.getUserById(ctx.accountId) : null;
       if (!u || !u.codename) return;
       const c = typeof contractVan === 'function' ? contractVan(ctx.contractId) : null;
-      g.maand.naPasbetaling(u.codename, { contractId: ctx.contractId, termijn: ctx.termijn,
-        maanden: maandenVan(c, ctx.termijn) })
-        .then(r => { if (meld && r && r.status === 'overgeslagen' && r.nieuw) meld('user-' + ctx.accountId, berichtVan(r)); })
-        .catch(e => log && log.warn && log.warn('maandgift', String((e && e.message) || e)));
+      const t = c ? termijn(c, ctx.termijn) : {};
+      const r = await g.maand.naPasbetaling(u.codename, { contractId: ctx.contractId, termijn: ctx.termijn,
+        maanden: t.frequentie === 'jaar' ? 12 : 1, van: t.van, tot: t.tot });
+      if (meld && r && r.status === 'overgeslagen' && r.nieuw) meld('user-' + ctx.accountId, berichtVan(r));
     } catch (e) {
       if (log && log.warn) log.warn('maandgift', String((e && e.message) || e));
     }
@@ -47,8 +43,16 @@ function maakMaandgiftHaak({ contractVan, accounts, gift, log, meld }) {
 }
 
 /* Wie geeft samen met zijn pas? Wie een lopende, getekende pas heeft. */
-const lopendePas = kern => accountId => kern.aanmeldingen.contracten.rij().some(c =>
+const passenVan = (kern, accountId) => kern.aanmeldingen.contracten.rij().filter(c =>
   c.accountId === accountId && c.automatischAbonnement && ['ACTIEF', 'OPZEGGEND'].includes(c.status));
+const lopendePas = kern => accountId => passenVan(kern, accountId).length > 0;
+
+/* Wanneer begint zijn eerstvolgende pastermijn? Null als er geen meer komt. */
+const volgendePas = kern => accountId => {
+  const nu = new Date(), ver = new Date(nu.getTime() + 400 * 24 * 60 * 60 * 1000).toISOString();
+  return passenVan(kern, accountId).map(c => tussen(c, nu.toISOString(), ver)[0])
+    .filter(Boolean).map(t => t.van).sort()[0] || null;
+};
 
 /* De afwikkeling van een pastermijn, met de maandgift erachter. Hij geeft terug
    wat de afwikkeling teruggaf, ongewijzigd: de gift verandert die uitkomst niet. */
@@ -59,9 +63,9 @@ function maakPasAfgewikkeld(kern, { accounts, log }) {
     gift: () => (kern.rtfos && kern.rtfos.gift) || null });
   return async function pasAfgewikkeld(ctx) {
     const uit = await kern.aanmeldingen.automatisch.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn);
-    if (uit && uit.ok === true) naPas(ctx);
+    if (uit && uit.ok === true) await naPas(ctx);
     return uit;
   };
 }
 
-module.exports = { maakMaandgiftHaak, maakPasAfgewikkeld, lopendePas, maandenVan };
+module.exports = { maakMaandgiftHaak, maakPasAfgewikkeld, lopendePas, volgendePas };

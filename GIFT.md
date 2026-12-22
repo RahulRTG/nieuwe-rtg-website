@@ -433,6 +433,14 @@ besluit van de boardroom.
 op de sleutel van het lid (`kern/maandgift-haak.js`). Een gelukte gift geeft geen
 bericht; die staat in het RTG Pay-overzicht.
 
+**Alleen uit het saldo, en een keer per maand.** De maandgift laadt de wallet
+nooit bij van bank of kaart: is het saldo te laag, dan vervalt de termijn. Twee
+lopende passen geven samen een keer per maand (`gift-maand-termijn.js`). Er is een
+maximum, afgeleid van het RTG Pay-plafond per boeking. Wie zijn jaar al vooruit
+betaalde, leest op welke datum de gift begint; tot dan geeft hij niets. Stoppen
+kan ook als giften dicht staan, en het wissen van een account stopt de maandgift
+en haalt de naam op de rekening weg.
+
 **Het incassocontract heeft een plek** (`gift-incasso.js`): de boardroom legt het
 incassant-ID, de bank en het kenmerk vast en ziet welke machtigingen klaarstaan,
 op codenaam. **Er wordt ook daarna niets geïnd.** Dat vraagt nog een koppeling

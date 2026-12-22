@@ -161,8 +161,9 @@ Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto
      boekt langs pay.partnerIn -- de stichting heeft een wallet zoals een
      leverancier -- en bouwt zelf geen betaalweg. Ontbreekt pay, dan weigert die
      module met een reden in plaats van stil te doen alsof er is betaald. */
-  pay: kern.pay, lopendePas: maandgift.lopendePas(kern) }));
+  pay: kern.pay, lopendePas: maandgift.lopendePas(kern), volgendePas: maandgift.volgendePas(kern) }));
 kern.pasAfgewikkeld = maandgift.maakPasAfgewikkeld(kern, { accounts, log: console });
+kern.maandgiftVergeet = codenaam => kern.rtfos.gift.maand.vergeet(codenaam);
 
 kern.foundationregistratie = require('../kern/foundationregistratie-register')({ db, save, crypto, schoon });
 

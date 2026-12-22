@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-21T07:28:09.227Z",
-  "commit": "bb45999a2",
+  "op": "2026-12-22T04:52:09.944Z",
+  "commit": "ede2d556",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -266,6 +266,7 @@
     "server/config/turn-adres.js",
     "server/config/turn-credential.js",
     "server/config/turn.js",
+    "server/config/werkos-vrijgave.js",
     "server/db/afsluiten.js",
     "server/db/audit-compat.js",
     "server/db/audit-ingang.js",
@@ -2090,6 +2091,7 @@
     "server/kern/luchthaven/index.js",
     "server/kern/luchthaven/royaal.js",
     "server/kern/luchthaven/vluchten.js",
+    "server/kern/maandgift-haak.js",
     "server/kern/machtiging.js",
     "server/kern/magnaat-capabilities-bronnen.js",
     "server/kern/magnaat-capabilities-routes.js",
@@ -2946,6 +2948,7 @@
     "server/kern/rtfos/geld.js",
     "server/kern/rtfos/gemeente.js",
     "server/kern/rtfos/gift-betalen.js",
+    "server/kern/rtfos/gift-maand.js",
     "server/kern/rtfos/gift-machtiging.js",
     "server/kern/rtfos/gift-periodiek.js",
     "server/kern/rtfos/gift-projecten.js",
@@ -4000,6 +4003,7 @@
     "server/lib/mutatiecontracten-lidabonnement.js",
     "server/lib/mutatiecontracten-living-world.js",
     "server/lib/mutatiecontracten-loop-fabric.js",
+    "server/lib/mutatiecontracten-maandgift.js",
     "server/lib/mutatiecontracten-machinesleutels.js",
     "server/lib/mutatiecontracten-magnaatleven.js",
     "server/lib/mutatiecontracten-makerslus.js",
@@ -4195,6 +4199,7 @@
     "server/middleware/travel-bearer-productiepoort.js",
     "server/middleware/versieadres.js",
     "server/middleware/voordeur.js",
+    "server/middleware/werkos-productiepoort.js",
     "server/migraties/index.js",
     "server/migraties/lijst.js",
     "server/mollie.js",
@@ -6615,9 +6620,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5704,
+  "routerRoutes": 5707,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5700,
+  "routerRoutesMetBestand": 5703,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6625,7 +6630,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 785,
+  "alleenRouter": 788,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -10774,6 +10779,9 @@
   "POST /api/rtfos/gemeente/opdracht",
   "POST /api/rtfos/gemeenten",
   "POST /api/rtfos/gift/bevestig",
+  "POST /api/rtfos/gift/maand/mijn",
+  "POST /api/rtfos/gift/maand/stop",
+  "POST /api/rtfos/gift/maand/zet",
   "POST /api/rtfos/gift/machtiging/intrek",
   "POST /api/rtfos/gift/machtiging/mijn",
   "POST /api/rtfos/gift/machtiging/teken",
@@ -35426,25 +35434,43 @@
   {
    "route": "POST /api/rtfos/gift/bevestig",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 141,
+   "regel": 158,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/mijn",
+   "bestand": "server/routes/rtfos/ruil.js",
+   "regel": 94,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/stop",
+   "bestand": "server/routes/rtfos/ruil.js",
+   "regel": 102,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtfos/gift/maand/zet",
+   "bestand": "server/routes/rtfos/ruil.js",
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/gift/machtiging/intrek",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 134,
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/gift/machtiging/mijn",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 126,
+   "regel": 143,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/gift/machtiging/teken",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 130,
+   "regel": 147,
    "samengesteld": false
   },
   {
@@ -35480,7 +35506,7 @@
   {
    "route": "POST /api/rtfos/gift/projecten",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 117,
+   "regel": 134,
    "samengesteld": false
   },
   {
@@ -36284,7 +36310,7 @@
   {
    "route": "POST /api/rtfos/winkel",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 93,
+   "regel": 110,
    "samengesteld": false
   },
   {
@@ -36308,13 +36334,13 @@
   {
    "route": "POST /api/rtfos/winkel/koop",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 97,
+   "regel": 114,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtfos/winkel/mijn",
    "bestand": "server/routes/rtfos/ruil.js",
-   "regel": 109,
+   "regel": 126,
    "samengesteld": false
   },
   {

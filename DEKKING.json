@@ -1,170 +1,25 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-20T18:43:25.282Z",
-    "commit": "d5c5db0723740e47c587e00c81efd30589d6a4a3",
+    "op": "2026-12-22T04:51:15.665Z",
+    "commit": "ede2d556fe1519c083a18b457f1e04d8d710da7f",
     "broncommit": null,
-    "routesToen": 5704
+    "routesToen": 5707
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 31,
+    "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "draaiboek-route-observations.log",
-        "bytes": 9226,
-        "sha256": "d0b0fa74ddcc9b86e324de1b7f62f33dd5187f91ba1ebff6865b2e546de05f74"
-      },
-      {
-        "pad": "support-route-observations.log",
-        "bytes": 7369,
-        "sha256": "00c1e52bcc3d0355239133cd50e6f5ab02b9293dd2c5f9304539975f55c52911"
-      },
-      {
         "pad": "routejournaal.log",
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "bytes": 184312,
+        "sha256": "55221de6ef8451a37b72b80795354cb5614173230da63f61547fc10eecbbaa65"
       },
       {
-        "pad": "pipeline-e2e.log",
-        "bytes": 3653,
-        "sha256": "def4865b1c526171df1a7c28de117b0b8cdfdf1008e0ba8b5c20b0ea5f081e29"
-      },
-      {
-        "pad": "pipeline-routes.log",
-        "bytes": 4755,
-        "sha256": "6d227b109823c0011b8c1aee066414ca669e48c3de31b11fad2c0e283c6f70e5"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 1499830,
-        "sha256": "2eb6e6b403d3b926d6336ee3c65fbce3d9ec1e2931159f1c36b17f2663310a67"
-      },
-      {
-        "pad": "delivery-e2e.log",
-        "bytes": 4035,
-        "sha256": "1ae99df12b81293804f725c14f9e0fa13cfa0a88e842ac995cc45b02a5370f7e"
-      },
-      {
-        "pad": "outreach.log",
-        "bytes": 7561,
-        "sha256": "4705672b75b1f422fedbfaf0b32739f3a3df4b526372032c5bd47088a82123d3"
-      },
-      {
-        "pad": "campagnes.log",
-        "bytes": 1393,
-        "sha256": "53ef3e906167d1cfd265430f54798d5bc564c109e3c819a51e6f5d43b9edba66"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "pad": "marketing-route-observations.log",
-        "bytes": 1739,
-        "sha256": "af739177d0daa5a8c6ba6103242d785f1eba0b2888648478d00a39c7880e250f"
-      },
-      {
-        "pad": "delivery-routes.log",
-        "bytes": 5245,
-        "sha256": "4adae11758e5522fcbcdad4c46c38932e01ec1e00666ded88c73857703ea2f55"
-      },
-      {
-        "pad": "finance-factuur.log",
-        "bytes": 5245,
-        "sha256": "4adae11758e5522fcbcdad4c46c38932e01ec1e00666ded88c73857703ea2f55"
-      },
-      {
-        "pad": "finance-route-observations.log",
-        "bytes": 3250,
-        "sha256": "749c6ae5c7d502a263c661755d510b8bf01fd6b8ba87fe1e58afe275f047e025"
-      },
-      {
-        "pad": "marketing-analyse-route-observations.log",
-        "bytes": 2740,
-        "sha256": "86f980c7b132b934fdab4004d5da61d22189e4357cdd14a150fed7846e7a9667"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 987284,
-        "sha256": "040188507d65c51fb70ab7ad2ffdb8ce68cd5f713dbd8b1f04c86f8f2a4dbb3e"
-      },
-      {
-        "pad": "vindbaar-route-observations.log",
-        "bytes": 4540,
-        "sha256": "efb7f6ed7ce484ebaf0a2ea62b6816dbd6bc108a84a8bb327dbb31cf585ddc2e"
-      },
-      {
-        "pad": "prplus-aanmeld.log",
-        "bytes": 2374,
-        "sha256": "a34bd1ff7f68e0940d46996529a4bee188860402f72f8b6395c510409f6a8296"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 223,
-        "sha256": "8b0d5d298ccf046cd918ed9a7cb4b26bd2d95066fac5626c35d3e10f59fb28ee"
-      },
-      {
-        "pad": "support-team.log",
-        "bytes": 13168,
-        "sha256": "79fa1586a98e2aa8b8b4ab30d4c6152d0bb294da3e1ad171c51b2e925671545c"
-      },
-      {
-        "pad": "fin-ochtend-routes.log",
-        "bytes": 5245,
-        "sha256": "4adae11758e5522fcbcdad4c46c38932e01ec1e00666ded88c73857703ea2f55"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 732338,
-        "sha256": "ad86bc1f10ad9d7416bf9fd0c97d83f317506bab19ca6a8e87e868adadac6054"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 605184,
-        "sha256": "025df39abe54599a6db4e0736661b9a4a98ea55e52319ff878f41a39457a3c72"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "pad": "repurposer-route-observations.log",
-        "bytes": 4844,
-        "sha256": "f4d28ef02848cd0850d25351b585a1260b4a48e489ee946a1bfc411a4e5aa788"
-      },
-      {
-        "pad": "factuur-ai.log",
-        "bytes": 2120,
-        "sha256": "a621e630011f7b098df9b5ff10c2abae38a1c5c4eba8de450022a1e5ccdae9cb"
-      },
-      {
-        "pad": "kliks.log",
-        "bytes": 2780,
-        "sha256": "a99ae6990f887bdebf572fa363df982f1cff05c53014d83be5b26484d51905da"
-      },
-      {
-        "pad": "main-nieuw-route-observations.log",
-        "bytes": 67296,
-        "sha256": "23eef013ec50426475b7528a1e428d745663fdddb5675d87f825c1c6b873c748"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 3829266,
-        "sha256": "db9861383fc09150153332abeb0fcfc1973ea572fae948648ce669d72bb1f0bc"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 4407,
-        "sha256": "81b047317ea9e777be99c0309b4c3c23d68212838eb8fd5034924cf276245af3"
+        "pad": "maandgift-routes.log",
+        "bytes": 5696,
+        "sha256": "beb885b1b4d4e338f903ac1fde12a5710077f9f22a7d92856626a967919183df"
       }
     ],
     "suiteStatus": null
@@ -3974,6 +3829,9 @@
     "POST /api/rtfos/gemeente/opdracht",
     "POST /api/rtfos/gemeenten",
     "POST /api/rtfos/gift/bevestig",
+    "POST /api/rtfos/gift/maand/mijn",
+    "POST /api/rtfos/gift/maand/stop",
+    "POST /api/rtfos/gift/maand/zet",
     "POST /api/rtfos/gift/machtiging/intrek",
     "POST /api/rtfos/gift/machtiging/mijn",
     "POST /api/rtfos/gift/machtiging/teken",
@@ -4937,6 +4795,7 @@
     "POST /api/supplier/marketing/balie",
     "POST /api/supplier/marketing/balie/beslis",
     "POST /api/supplier/marketing/balie/voorstel",
+    "POST /api/supplier/marketing/beeld",
     "POST /api/supplier/marketing/delivery/kickoff",
     "POST /api/supplier/marketing/delivery/updates",
     "POST /api/supplier/marketing/dossier",
@@ -4947,11 +4806,16 @@
     "POST /api/supplier/marketing/finance/herinneringen",
     "POST /api/supplier/marketing/finance/koppelen",
     "POST /api/supplier/marketing/hergebruik",
+    "POST /api/supplier/marketing/leadmagnet",
     "POST /api/supplier/marketing/outreach/openers",
     "POST /api/supplier/marketing/pipeline/opvolgen",
     "POST /api/supplier/marketing/pipeline/voorbereiding",
+    "POST /api/supplier/marketing/planning",
     "POST /api/supplier/marketing/research/briefs",
     "POST /api/supplier/marketing/research/markt",
+    "POST /api/supplier/marketing/research/publiek",
+    "POST /api/supplier/marketing/research/trends",
+    "POST /api/supplier/marketing/salon/reacties",
     "POST /api/supplier/marketing/support/antwoorden",
     "POST /api/supplier/marketing/support/helpdocs",
     "POST /api/supplier/marketing/teampost",
@@ -5871,12 +5735,6 @@
     "GET /toestel/cel",
     "GET /toestel/cel.js",
     "GET /toestel/manifest.json",
-    "GET /werken/:code",
-    "POST /api/supplier/marketing/planning",
-    "POST /api/supplier/marketing/salon/reacties",
-    "POST /api/supplier/marketing/research/trends",
-    "POST /api/supplier/marketing/research/publiek",
-    "POST /api/supplier/marketing/beeld",
-    "POST /api/supplier/marketing/leadmagnet"
+    "GET /werken/:code"
   ]
 }

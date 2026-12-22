@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5700,
-    "mutationContracts": 5571,
+    "mutationContracts": 5574,
     "screens": 329
   },
   "classifications": [
@@ -23318,8 +23318,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 213,
-        "mutationRoutes": 213,
-        "declaredMutationSemantics": 68,
+        "mutationRoutes": 216,
+        "declaredMutationSemantics": 71,
         "sourceFileCount": 10,
         "kernelDependencyCount": 1,
         "screenCount": 14,

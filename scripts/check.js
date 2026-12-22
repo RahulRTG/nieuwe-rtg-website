@@ -994,6 +994,8 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
     ['/api/member/rechterhand/logboek/object/weg', 'idem'],
     ['/api/member/rechterhand/logboek/regel', 'idem: een onderhoudsregel bij eigen bezit'],
     ['/api/member/rechterhand/logboek/regel/weg', 'idem'],
+    ['/api/member/vluchten/orders', 'je eigen vluchtorders opvragen; de papieren zijn bij het maken gevraagd'],
+    ['/api/member/vluchten/order/voorstel', 'een wijziging laten voorrekenen; er gebeurt nog niets'],
     ['/api/tickets/aanbod', 'het aanbod bekijken; er gebeurt nog niets'],
     /* De afhaalcode van een eigen bestelling. De bestelling zelf ging AL langs de
        poort (/api/order en /api/bezorg/bestel); tonen en intrekken delen met de

@@ -11,7 +11,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const lees = bestand => fs.readFileSync(path.join(root, bestand), 'utf8');
 const html = lees('public/apps/vluchten.html');
-const js = lees('public/apps/vluchten-voorzijde.js') + lees('public/apps/vluchten-momenten.js');
+const js = lees('public/apps/vluchten-voorzijde.js') + lees('public/apps/vluchten-momenten.js') + lees('public/apps/vluchten-order.js');
 
 test('RTG Vlucht draagt het goedgekeurde TravelOS-drieluik', () => {
   assert.match(html, /\/ds\/rtg-ds\.css/);
@@ -46,7 +46,7 @@ test('de instapcode blijft tabgebonden, vernieuwbaar en intrekbaar', () => {
 });
 
 test('de vluchtlaag blijft klein en heeft geen eigen stijl', () => {
-  for (const f of ['public/apps/vluchten.html', 'public/apps/vluchten-voorzijde.js', 'public/apps/vluchten-momenten.js'])
+  for (const f of ['public/apps/vluchten.html', 'public/apps/vluchten-voorzijde.js', 'public/apps/vluchten-momenten.js', 'public/apps/vluchten-order.js', 'public/apps/luchthaven-verkoop.js'])
     assert.ok(Buffer.byteLength(lees(f)) < 10 * 1024, f);
   assert.doesNotMatch(html, /<style|style="|\/shared\/[\w-]+\.css/);
   assert.doesNotMatch(js, /style="|\.style\./);

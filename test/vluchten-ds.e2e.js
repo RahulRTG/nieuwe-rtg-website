@@ -132,6 +132,44 @@ test('een vlucht kiezen, inchecken en de instapkaart zien, tegen de echte luchth
   await ctx.close();
 });
 
+test('een order maken, reisvragen lezen, een voorstel zien en pas daarna wijzigen', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const ids = [];
+  for (const [nummer, n, prijs] of [['RT981', 9, 12900], ['RT982', 10, 14900]]) {
+    const v = (await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Porto', datum: over(n), tijd: '08:15' }, lucht)).vlucht;
+    await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 6, prijs }, lucht);
+    ids.push(v.id);
+  }
+  const { ctx, page, fouten } = await open(390, 844);
+  await page.locator('[data-boek="' + ids[0] + '"]').evaluate(b => b.click());
+  await page.locator('#orAantal').selectOption('2');
+  assert.match(await page.locator('#orTotaal').textContent(), /258,00/);
+  assert.match(await page.locator('#inhoud').textContent(), /niets afgerekend/);
+  await beeld(page, '390-order');
+  await page.locator('#orMaak').click();
+  await page.waitForSelector('[data-order]');
+  assert.match(await page.locator('[data-order]').textContent(), /2 reizigers/);
+  assert.match(await page.locator('#inhoud').textContent(), /reiziger 2/, 'de tweede boeking is herkenbaar');
+  await page.locator('[data-info]').filter({ hasText: 'RT981' }).click();
+  await page.waitForSelector('[data-reisinfo]');
+  assert.equal(await page.locator('[data-reisinfo] article').count(), 6);
+  assert.match(await page.locator('[data-reisinfo]').textContent(), /Weten we nog niet/);
+  await beeld(page, '390-reisinfo');
+  await page.locator('#infoTerug').click();
+  await page.locator('[data-or-wens="verplaats"]').click();
+  await page.waitForSelector('[data-or-ja]');
+  const voorstel = await page.locator('[data-order]').textContent();
+  assert.match(voorstel, /nog niets gewijzigd/); assert.match(voorstel, /298,00/);
+  await beeld(page, '390-voorstel');
+  assert.equal((await post('/api/member/vluchten/orders', {}, token)).orders[0].versie, 1);
+  await page.locator('[data-or-ja]').click();
+  await page.waitForFunction(() => /RT982/.test((document.querySelector('[data-order]') || {}).textContent || ''));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'geen zijwaarts schuiven');
+  await beeld(page, '390-orders');
+  assert.deepEqual(fouten, []);
+  await ctx.close();
+});
+
 test('persoonlijk vliegen is een aanvraag die Operations bevestigt', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=charter');
   await page.waitForSelector('#chVraag');

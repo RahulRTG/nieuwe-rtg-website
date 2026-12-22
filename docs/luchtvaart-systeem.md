@@ -1,7 +1,9 @@
 # Een compleet luchtvaartsysteem in RTG
 
 *Onderzoek en concept, 22 december 2026. Vervolg op
-[RTG voor luchtvaartmaatschappijen](luchtvaart.md). Er is niets gebouwd en niemand is benaderd.*
+[RTG voor luchtvaartmaatschappijen](luchtvaart.md). De eigenaar koos diezelfde dag voor
+allebei tegelijk bouwen. Van de reisinformatie en de orderkern staat nu een eerste oefenversie in de
+code (par. 6). Niemand is benaderd.*
 
 ## 1. De conclusie
 
@@ -145,20 +147,74 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 
 ## 6. Hoe ver is RTG nu?
 
-**Vluchten boeken in RTG is een oefenversie, geen boekingssysteem.** In de code
-(`kern/luchthaven/boarding-pass.js` en `vluchten.js`) zie ik:
+**Er staat een werkende oefenversie, geen systeem dat een airline kan gebruiken.** De code staat in
+`server/kern/luchthaven/`; de proeven in `test/vluchtorder.test.js` en `test/vluchtorder.pg.test.js`.
 
-| Er is | Er ontbreekt |
+| Werkt nu | Bewezen met |
 |---|---|
-| Vlucht kiezen en boeken | **Een maximum aantal stoelen**; er kan onbeperkt worden geboekt |
-| Inchecken met een veilige pas | Prijs, betaling en geld terug |
-| Koffers met een label | Stoelkeuze; de stoel volgt de volgorde van inchecken |
-| Vertraging en annulering | De eerste vertrektijd; die wordt bij vertraging overschreven |
-| Eén vlucht per boeking | Retour, overstap en meer reizigers |
-| Een visumtaak in de agenda | Andere paspoorten dan het Nederlandse |
+| Een vlucht verkopen met een aantal stoelen en een prijs | Geen stoel dubbel bij 2.000 orders tegelijk; ook niet met twee servers op één PostgreSQL-database (60 orders) |
+| Eén order voor 1 tot 9 reizigers | Een order lukt helemaal of helemaal niet |
+| Andere vlucht, reiziger afmelden, annuleren | Eerst een voorstel, dan akkoord; is de prijs intussen anders, dan gebeurt er niets |
+| Geschrapte vlucht: omboeken zonder meerprijs | Ook als de nieuwe vlucht duurder is |
+| Zien wat er nog meer aan de reis vastzit | RTG noemt het hotel of vervoer, maar past het niet aan |
+| Zes reisvragen met zekerheid, bron en tijd | Een bord dat achterloopt wordt "weten we nog niet" |
 
-De reisketen van het reisbureau is een betere basis: die kent al offerte, akkoord, leveranciers,
-betaling en nazorg.
+| Er ontbreekt nog | Waarom dat telt |
+|---|---|
+| Betalen, geld terug en een echt ticket | Zonder dit is het geen verkoop |
+| Retour, overstap, stoelkeuze, kinderen | Zonder dit is het geen gewone reis |
+| Een externe vluchtbron en tickets van elders | De reisinformatie gaat nu alleen over de eigen oefenluchthaven |
+| Een eigen, afgesloten omgeving per airline | Nu is er één luchthaven, geen airline als klant |
+| Voorwaarden per tarief | RTG toont het prijsverschil, niet wat iemand echt terugkrijgt |
+| Aansluiting op NDC en ONE Order | Zonder dit kan een airline niet samenwerken met andere |
+| Andere paspoorten dan het Nederlandse | De Reiswijzer geeft nu alleen daarvoor een indicatie |
+
+### De twintig modules
+
+De eigenaar wil het systeem in twintig modules bouwen, en **elke module moet zichzelf apart
+bewijzen** voordat zij echt gebruikt wordt. "Oefenversie" betekent: werkt en is getest, maar niet
+met echt geld, echte tickets of een echte airline. "Deels" betekent: RTG heeft een onderdeel dat
+hierbij past, maar nog niet voor een airline.
+
+| Module | Stand | Volgende bewijs |
+|---|---|---|
+| Reserveringen en stoelen | Oefenversie | Duizenden boekingen tegelijk met meerdere servers |
+| Order per reis | Oefenversie | Retour en overstap in één order |
+| Reisinformatie | Oefenversie | Een maand vergelijken met een echte vluchtbron |
+| Inchecken | Oefenversie | Een pas die een echte luchthaven leest |
+| Bagage | Oefenversie | Labels volgens de standaard |
+| Passagiersrechten | Alleen uitleg | Regels nagekeken door een jurist |
+| Verkoop en tarieven | Alleen een vaste prijs | Voorwaarden per tarief |
+| Hulp bij uitval | Alleen omboeken | Bed, eten en vervoer in één nacht regelen |
+| Bestemming (hotel, eten, vervoer) | Deels | Voorstel sturen naar de zaak zelf |
+| Zakelijke reizen | Deels | Een bedrijf met eigen reisregels |
+| Extra hulp voor reizigers | Deels | Aanvraag die de luchthaven bevestigt |
+| Beveiliging en koppelingen | Deels | Keuring van buiten en een proefkoppeling |
+| Betaling en afrekening | Niet voor airlines | Via een betaalbedrijf met vergunning |
+| Prijs en opbrengst sturen | Niet | Eerst echte verkoopcijfers |
+| Verkoopkanalen | Niet | Verbinding met één kanaal |
+| Lege stoelen | Niet | Mag gewone verkoop niet verdringen |
+| Diensten voor de crew | Niet | Eén hotel, één route |
+| Spaarprogramma | Niet | Eerst een besluit over punten |
+| Medische en sociale reizen | Niet | Hangt samen met De Zorgvraag |
+| Cijfers voor de airline | Niet | Per airline afgesloten |
+
+### Klant worden zonder over te stappen
+
+Een airline vervangt haar boekingssysteem niet na één gesprek. Daarom verkoopt RTG in vier stappen,
+en elke stap moet ook los waarde hebben:
+
+1. **Hulp eromheen:** hotel, vervoer en eten. Het eigen systeem blijft.
+2. **Samen verkopen:** extra diensten en kaartverkoop.
+3. **Aansluiten:** orders en klantenservice lopen mee.
+4. **Overstappen:** alleen als RTG aantoonbaar beter werkt.
+
+Een voorbeeld dat de ronde doet, is € 3 waarde per reiziger, dus € 15 miljoen bij vijf miljoen
+reizigers. **Gebruik dat getal nog niet in een gesprek.** Het is een aanname, de kosten van RTG en van
+de aansluiting gaan er nog af, en stap 1 levert maar een deel ervan.
+
+Ook "goedkoper dan het oude systeem" kan RTG nog niet zeggen. Wel te zeggen en te laten zien is: één
+order, één voorstel, geen stoel dubbel.
 
 ## 7. De bouwvolgorde
 
@@ -187,7 +243,7 @@ Elke stap moet los iets waard zijn.
 
 De eerste optie is het advies.
 
-1. **Wat bouwen we eerst?**
+1. **Wat bouwen we eerst?** *Gekozen op 22 december 2026: C, allebei tegelijk.*
    - **A. De reisinformatie.** Leden hebben er meteen iets aan en er is geen airline voor nodig.
    - B. De orderkern. Dit is het hart van het plan, maar levert pas iets op met een airline.
    - C. Allebei tegelijk. Sneller compleet, maar twee keer zoveel werk en risico.
@@ -198,7 +254,8 @@ De eerste optie is het advies.
    - **A. Ja, met controle van buiten.** Zonder dit zal een airline moeilijk vertrouwen.
    - B. Eigen aanbod voorrang geven. Meer verkoop, maar riskant voor vertrouwen en regels.
 
-Bouwen vraagt volgens `CONSOLIDATIE.md` een apart besluit. Ook moet `REIZEN.md` par. 5 dan worden
+De bouw blijft in het bestaande luchthavendeel en gaat niet vanzelf live; dat vraagt volgens
+`CONSOLIDATIE.md` een apart besluit. Voor echte verkoop moet `REIZEN.md` par. 5 worden
 aangevuld: RTG verkoopt nog steeds geen eigen vliegtickets, maar levert wel het systeem.
 
 De bronnen komen uit zoekresultaten en zijn niet geopend. De schermen staan in het

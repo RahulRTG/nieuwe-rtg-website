@@ -17,7 +17,8 @@ const START_VIEW = new URLSearchParams(location.search).get('view');
 let TAB = ['mijn', 'charter'].includes(START_VIEW) ? START_VIEW : 'bord';
 let BORD = null;   // wat er binnenkwam; waaruit dit scherm tekent
 const leeg = t => '<div class="ds-status ds-status--binnen"><p class="ds-status__tekst">' + t + '</p></div>';
-const MOMENTEN = window.RTGVluchtMomenten({ $, esc, api, meld, datum, leeg, herlaad: () => laad() });
+const ORDER = window.RTGVluchtOrder({ $, esc, api, meld, datum, naarMijn: () => zetTab('mijn'), herlaad: () => zetTab(TAB) });
+const MOMENTEN = window.RTGVluchtMomenten({ $, esc, api, meld, datum, leeg, herlaad: () => laad(), na: ORDER.onderMijn });
 /* Meenemen (shared/uitvoer.js): u neemt mee wat u aankijkt, het bord of uw
    eigen boekingen, met de velden los zoals de app ze van de server krijgt. */
 if (window.RTGUitvoer) RTGUitvoer.bron(() => {
@@ -84,11 +85,11 @@ async function laadBord() {
     '<div class="ds-schermkop"><h2 class="ds-kaart__titel">Beschikbare vluchten</h2><span class="ds-meta" id="vluchtAantal">' + d.vluchten.length + ' op het bord</span></div>';
   h += d.vluchten.length ? '<div class="ds-collectie__raster">' + d.vluchten.map(v => {
     const ver = v.vertraging ? '<p class="ds-detail__status">+' + esc(v.vertraging.minuten) + ' min</p>' : '';
-    const boek = (v.soort === 'vertrek' && ['gepland', 'inchecken'].includes(v.status)) ? '<div><button class="ds-knop ds-knop--primair ds-knop--klein" type="button" data-boek="' + esc(v.id) + '">Kies deze vlucht</button></div>' : '';
+    const boek = (v.soort === 'vertrek' && ['gepland', 'inchecken'].includes(v.status) && ORDER.boekbaar(v)) ? '<div><button class="ds-knop ds-knop--primair ds-knop--klein" type="button" data-boek="' + esc(v.id) + '">Kies deze vlucht</button></div>' : '';
     const zoek = esc([v.nummer, v.bestemming, v.datum, v.soort].join(' ').toLowerCase());
     return '<article class="ds-kaart" data-vlucht-zoek="' + zoek + '" data-datum="' + esc(v.datum) + '" data-soort="' + esc(v.soort) + '"><div class="ds-kaart__inhoud">' +
       '<p class="ds-label">' + esc(v.nummer) + '</p><h3 class="ds-kaart__titel">' + esc(v.tijd) + ' · ' + esc(v.bestemming) + '</h3>' +
-      '<p class="ds-meta">' + datum(v.datum) + ' · ' + esc(v.soort) + ' · gate ' + esc(v.gate) + '</p><p class="ds-detail__status">' + status(v) + '</p>' + ver + boek + '</div></article>';
+      '<p class="ds-meta">' + datum(v.datum) + ' · ' + esc(v.soort) + ' · gate ' + esc(v.gate) + '</p><p class="ds-detail__status">' + status(v) + '</p>' + ver + ORDER.regel(v) + boek + '</div></article>';
   }).join('') + '</div>' : leeg('Geen vluchten op het bord.');
   h += '<div class="ds-collectie__raster"><button class="ds-kaart ds-kaart--beeld" type="button" data-naar="charter"><img class="ds-kaart__beeld" src="/campagne/jet.jpg" alt="" loading="lazy"><span class="ds-kaart__inhoud"><span class="ds-kaart__titel">Persoonlijk vliegen</span><span class="ds-kaart__sub">Vraag een privévlucht of helikopter aan. Operations bevestigt persoonlijk.</span></span></button></div>';
   $('#inhoud').innerHTML = h;
@@ -99,6 +100,7 @@ async function laadBord() {
   }
   $('#vliegNaar').addEventListener('input', filterBord); $('#vliegDatum').addEventListener('change', filterBord); $('#vliegSoort').addEventListener('change', filterBord);
   document.querySelectorAll('[data-boek]').forEach(b => b.addEventListener('click', async () => {
+    const v = d.vluchten.find(x => x.id === b.dataset.boek); if (v.verkoop) return ORDER.start(v);
     try { const r = await api('/api/member/vluchten/boek', { id: b.dataset.boek }); meld('Geboekt: ' + r.boeking.id + '. Inchecken kan zodra het open staat.'); } catch (e) { meld(e.message); }
   }));
 }

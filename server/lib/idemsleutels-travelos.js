@@ -36,6 +36,15 @@ const SLEUTELS = {
   'POST /api/residentie/suite': { leest: true },
   'POST /api/residentie/suite/zet': { nietIdempotent: true,
     waarom: 'zet een stand (naam, open) en de handler is daar zelf idempotent op; een herhaald oud antwoord zou een wissel open/dicht binnen het venster opslokken' },
-  'POST /api/member/vluchten/charter': { zelfdeVerzoek: true }
+  'POST /api/member/vluchten/charter': { zelfdeVerzoek: true },
+  /* De vluchtorder: deze drie lezen en rekenen alleen. */
+  'POST /api/member/vluchten/orders': { leest: true },
+  'POST /api/member/vluchten/order/voorstel': { leest: true },
+  'POST /api/member/vluchten/reisinfo': { leest: true },
+  'POST /api/lucht/orders': { leest: true },
+  /* Stoelen en prijs VERVANGEN een stand; terug naar een eerdere prijs binnen
+     het venster is een echte derde stap en geen herhaling. */
+  'POST /api/lucht/verkoop/zet': { nietIdempotent: true,
+    waarom: 'zet een stand (stoelen, prijs) en de handler is daar zelf idempotent op; een herhaald oud antwoord zou een prijs die heen en terug gaat opslokken' }
 };
 module.exports = { SLEUTELS };

@@ -14,6 +14,9 @@
                   bagagekelder, security, de cockpit en de AI-operations
      ./royaal     het charterloket (operations beslist), de Koninklijke
                   Vleugel (vips onder protocolnaam) en de lounges
+     ./orders     de vluchtorder van een lid (./order-regels rekent,
+                  ./order-beeld toont, ./order-verkoop is de verkoper)
+     ./reisinfo   zes reisvragen, met bron, tijd en zekerheid
    Vast patroon: maakLuchthaven(state) -> { lucht: api }. */
 const { demoAan } = require('../demostand');
 
@@ -51,7 +54,7 @@ const FILTERS = [
   { id: 'fp', naam: 'Priority (Lifestyle en Business)' }
 ];
 
-function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaakVan }) {
+function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaakVan, kern }) {
   const nu = () => new Date().toISOString();
   const id = p => (p || 'x') + crypto.randomBytes(4).toString('hex');
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 120);
@@ -64,7 +67,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
     if (!db.data.luchthaven || typeof db.data.luchthaven !== 'object')
       db.data.luchthaven = { vluchten: [], boekingen: [], koffers: [], security: [], charters: [], vips: [], lounge: [] };
     const l = db.data.luchthaven;
-    for (const k of ['vluchten', 'boekingen', 'koffers', 'security', 'charters', 'vips', 'lounge']) if (!Array.isArray(l[k])) l[k] = [];
+    for (const k of ['vluchten', 'boekingen', 'koffers', 'security', 'charters', 'vips', 'lounge', 'orders']) if (!Array.isArray(l[k])) l[k] = [];
     return l;
   }
 
@@ -115,7 +118,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
       gate: v.gate, toestel: v.toestel, status: v.status, vertraging: v.vertraging || null,
       draai: v.soort === 'vertrek' ? { klaar: draaiRond(v), taken: draaiTakenVoor(v).map(t => ({ taak: t, klaar: !!(v.draai && v.draai[t]) })) } : null,
       vip: vip ? { soort: vip.soort, suite: vip.suite, rond: vipRond(vip) } : null,
-      klaring: v.klaring || null, band: v.band || null, geannuleerd: v.status === 'geannuleerd' };
+      klaring: v.klaring || null, band: v.band || null, verkoop: verkoop.koopBeeld(v), geannuleerd: v.status === 'geannuleerd' };
   }
 
   function _vluchtMaak(data) {
@@ -133,11 +136,12 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
   }
 
   // de gedeelde ctx voor de deelbestanden
-  const ctx = { db, save, crypto, anthropic, nu, id, schoon, vandaag, visumtaakVan,
+  const ctx = { db, save, crypto, anthropic, nu, id, schoon, vandaag, visumtaakVan, ...require('./reislagen')(kern),
     L, seed, vluchten, vind, actief, keten, catVan, plekkenVoor, draaiTakenVoor, draaiRond,
     vipVan, vipRond, publiek, _vluchtMaak, boardingPass,
     GATES, STANDS, HELIPADS, BANEN, BANDEN, CATEGORIEEN, LOUNGES,
     VERTREK_KETEN, AANKOMST_KETEN, DRAAI_TAKEN, KOFFER_KETEN, VIP_SOORTEN, VIP_PROTOCOL };
+  const verkoop = require('./order-verkoop')(ctx);
   const royaal = require('./royaal')(ctx);
   // mijn reizen (in ./vluchten) toont ook de eigen charteraanvragen
   ctx.mijnCharters = royaal.mijnCharters;
@@ -156,7 +160,8 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
     GATES, STANDS, HELIPADS, BANEN, DRAAI_TAKEN, KOFFER_KETEN, VIP_PROTOCOL };
   Object.assign(api, require('./vluchten')(ctx));
   Object.assign(api, require('./grond')(ctx));
-  Object.assign(api, royaal);
+  Object.assign(api, royaal, require('./orders')(ctx), require('./reisinfo')(ctx),
+    { verkoopZet: verkoop.verkoopZet, orderLijst: verkoop.orderLijst });
   delete api.mijnCharters; // intern; de leden zien hem via mijn()
   return { lucht: api };
 }

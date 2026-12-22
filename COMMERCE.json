@@ -1,13 +1,13 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-12-21",
+  "vastgelegd": "2026-12-22",
   "gemeten": {
-    "bestanden": 3450,
+    "bestanden": 3456,
     "domeinenTotaal": 822,
-    "koopbareVormen": 645,
-    "koopbareDomeinen": 138,
+    "koopbareVormen": 646,
+    "koopbareDomeinen": 139,
     "envelopDrempel": 9,
-    "envelop": 38,
+    "envelop": 39,
     "veldenDomeineigen": 825,
     "veldenNietEnvelop": 1111,
     "gelijkendeVormparen": 20,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 134,
-    "optelDomeinen": 64,
+    "optellingen": 135,
+    "optelDomeinen": 65,
     "optelCenten": 72,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 57
+    "optelOnbekend": 58
   },
   "envelop": [
     "aantal",
@@ -33,6 +33,7 @@
     "bron",
     "centen",
     "codenaam",
+    "datum",
     "door",
     "economischeSleutel",
     "id",
@@ -65,13 +66,13 @@
     "wat"
   ],
   "perWerkwoord": {
-    "toon": 99,
-    "prijs": 45,
-    "beschikbaarheid": 58,
-    "reserveer": 37,
-    "bevestig": 65,
+    "toon": 100,
+    "prijs": 46,
+    "beschikbaarheid": 59,
+    "reserveer": 38,
+    "bevestig": 66,
     "lever": 27,
-    "annuleer": 39,
+    "annuleer": 40,
     "retour": 10
   },
   "overalAanwezig": [],
@@ -392,6 +393,28 @@
         "bevestig": "boekingStand",
         "lever": "uitgifte",
         "annuleer": "intrekken"
+      },
+      "telt": 6
+    },
+    {
+      "domein": "kern/luchthaven",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "bereken",
+        "beschikbaarheid": "agenda",
+        "reserveer": "controleerEnClaim",
+        "bevestig": "boek",
+        "annuleer": "annuleerVlucht"
       },
       "telt": 6
     },

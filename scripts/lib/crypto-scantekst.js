@@ -211,6 +211,17 @@ const vasteWaarde = v => VERSIE.test(v) ? v : /^(?:0|1|true|false|auto|Optional|
    regelen. RTG kiest daar alleen de configuratie van. */
 const PROGRAMMA = [[/^(?:\S*\/)?certbot$/, 'TLS door certbot'], [/^(?:\S*\/)?cloudflared$/, 'TLS door cloudflared'],
   [/^(?:(?:\S*\/)?turnserver|(?:\S*\/)?coturn\/coturn[:@].*|tls-listening-port(?:=.*)?)$/, 'TLS door coturn']];
+/* git dat iets ophaalt. Draait die code daarna, dan hangt haar echtheid aan het
+   certificaat of de SSH-sleutel van de andere kant. */
+function gitHaalt(woorden) {
+  const g = woorden.findIndex(w => /^(?:\S*\/)?git$/.test(w.tekst));
+  for (let i = g + 1; g >= 0 && i < woorden.length; i++) {
+    const t = woorden[i].tekst;
+    if (/^-[Cc]$/.test(t)) i++;                          // git -C map ...
+    else if (t[0] !== '-') return /^(?:fetch|pull|clone)$/.test(t) ? woorden[g] : null;
+  }
+  return null;
+}
 
 /* ------------------------------------------------------------- de treffers */
 
@@ -229,6 +240,8 @@ function scanWoorden(woorden, constanten = new Map()) {
     else if (ssl.asym && !sleutel.length)
       uit.push({ lijn, soort: 'opdracht', opdracht: ssl.opdracht, algoritme: null, sleutel: 'asymmetrisch', opgelost: null });
   }
+  const git = gitHaalt(woorden);
+  if (git) uit.push({ lijn: git.lijn, soort: 'eindpunt', protocol: 'TLS of SSH door git' });
   for (let i = 0; i < (ssl ? op : woorden.length); i++) {
     const w = woorden[i], m = TOEWIJZING.exec(w.tekst.replace(/^--?/, ''));
     const kaal = w.tekst.replace(/:$/, '');

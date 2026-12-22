@@ -14,7 +14,7 @@ const crypto = require('node:crypto');
 const { bundels } = require('../bundel');
 const { stukken } = require('./bron');
 const { KLASSEN, klasseVan, schrijfwijzen, labelVan } = require('./cryptolabels');
-const { scanJs, AANROEPEN } = require('./crypto-scanjs');
+const { scanJs, veldlabel, AANROEPEN } = require('./crypto-scanjs');
 const { scanTekst, constantenVan, ingelezen, SHELLTEKST } = require('./crypto-scantekst');
 
 /* Deze vier moeten er zijn. Ontbreekt er een, dan is de scan niet compleet. */
@@ -45,18 +45,21 @@ function leesvorm(bestand) {
 
 /* Het voorfilter. Een treffer in JavaScript vraagt altijd een van deze woorden
    in de tekst: de naam van een algoritme, van een aanroep of van een protocol.
-   Staat er geen in, dan kan ontleden niets opleveren. Dat scheelt het grootste
-   deel van de leestijd; test/crypto-inventaris.test.js houdt vast dat elke
-   schrijfwijze en elke aanroep er doorheen komt. */
+   Staat er geen in, dan kan ontleden niets opleveren. Een algoritme telt alleen
+   als een string ermee begint, achter het hekje van een XML-naam of als veld
+   ({ RS256: ... }), dus het woord HMAC in een zin kost geen ontleding.
+   Dat scheelt het grootste deel van de leestijd; test/crypto-inventaris.test.js
+   houdt vast dat elke schrijfwijze en elke aanroep er doorheen komt. */
 const vlucht = w => w.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-const WOORDEN = new RegExp('(?<![A-Za-z0-9])(?:' + [...schrijfwijzen()].sort((a, b) => b.length - a.length).map(vlucht).join('|') +
+const WOORDEN = new RegExp('(?:#|[\'"`][*?:+,/\\s]*)(?:' + [...schrijfwijzen()].sort((a, b) => b.length - a.length).map(vlucht).join('|') +
   '|aes(?:128|256)-(?:gcm-)?sha\\d*|(?:tls_)?(?:ecdhe|dhe)[-_]\\w+[-_].*|tls_(?:aes|chacha20|rsa)_\\w+)(?![A-Za-z0-9])', 'i');
+const VELDEN = new RegExp('\\b(?:' + schrijfwijzen().filter(w => /^[a-z]\w*$/.test(w) && veldlabel(w)).join('|') + ')\\s*:', 'i');
 const NAMEN = new RegExp('\\b(?:' + [...AANROEPEN].join('|') + '|TLSSocket|pushManager|\\w*RTCPeerConnection|' +
   'minVersion|maxVersion|ecdhCurve|sigalgs|ciphers|DEFAULT_(?:M\\w+_VERSION|ECDH_CURVE|CIPHERS)|RTG_TLS\\w*)\\b|\\bcredentials\\s*(?:\\?\\.|\\.|\\[)|' +
   '[\'"](?:node:)?(?:https|tls|http2)[\'"]|\\balg[\'"]?\\s*:\\s*-|openssl');
 /* In de browser telt een fetch alleen met een uitgeschreven https-adres; elders
    ook als het adres uit een variabele komt (zie keurTreffers). */
-const kanTreffen = (tekst, categorie) => NAMEN.test(tekst) || WOORDEN.test(tekst) || SHELLTEKST.test(tekst) ||
+const kanTreffen = (tekst, categorie) => NAMEN.test(tekst) || WOORDEN.test(tekst) || VELDEN.test(tekst) || SHELLTEKST.test(tekst) ||
   (/\bfetch\b/.test(tekst) && (categorie !== 'browser' || /['"`]https:/i.test(tekst)));
 
 function scanRust(bron) {
@@ -234,7 +237,7 @@ function inventariseer(root) {
     bronSha256: sha(JSON.stringify(bestanden.map(b => [b.bestand, b.sha256]))),
     wortels: [...WORTELS, ...UITROL], extensies: ['.js', '.rs', '.html', '.sh', '.command', '.yml', 'Dockerfile', '.pub'], overgeslagen,
     nietGemeten: ['configuratie buiten deze repository (.env, coturn, DNS)', 'inhoud van sleutels en secrets',
-      'dependencies en OS', 'wat de TLS-runtime werkelijk afspreekt', 'TLS van curl, git, docker, npm en de browser zelf',
+      'dependencies en OS', 'wat de TLS-runtime werkelijk afspreekt', 'TLS van curl, docker, npm, gh en de browser zelf', 'git dat vanuit JavaScript start',
       'aliassen over bestandsgrenzen en gegevensstroom', 'toetsen onder test/', 'algoritmen zonder regel in cryptolabels.js',
       'Rust-semantiek', 'sleutelrotatie', 'bewaartermijnen', 'productiegebruik'],
     grens: 'Kandidaten voor menselijke beoordeling; geen CycloneDX-CBOM of veiligheidsbewijs. Canonieke bundeldelen worden via hun bytegelijke bundel ontleed; alle bronbestanden behouden hun hash. Trefferaantallen zijn geen unieke implementaties.',

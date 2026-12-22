@@ -21,7 +21,7 @@
    sleutel, bewijst een bron nooit. */
 const { parse } = require('../ast/parser');
 const { loop } = require('../ast/walk');
-const { labelVan, labelsIn, labelVanCose, dubbelzinnig } = require('./cryptolabels');
+const { labelVan, labelsIn, labelVanCose, klasseVan, dubbelzinnig } = require('./cryptolabels');
 const { scanTekst, scanWoorden, vasteWaarde, SHELLTEKST } = require('./crypto-scantekst');
 
 const AANROEPEN = new Set(['createCipheriv', 'createDecipheriv', 'createHash',
@@ -284,7 +284,7 @@ function scanJs(bron) {
   loop(parse(bron), (node, pad) => {
     lezer.onthoud(node);
     if (node.type === 'CallExpression' || node.type === 'NewExpression') aanroepen.push(node);
-    else if (node.type === 'Property') opties.push({ lijn: node.lijn, naam: sleutelNaam(node), waarde: node.value });
+    else if (node.type === 'Property') { opties.push({ lijn: node.lijn, naam: sleutelNaam(node), waarde: node.value }); leesVeldnaam(node, pad, meld); }
     else if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression')
       opties.push({ lijn: node.lijn, naam: naamVan(node.left), waarde: node.right });
     else if (node.type === 'ArrayExpression') arrayAlsOpdracht(node, pad, treffers);
@@ -311,6 +311,19 @@ function leesNaam(node, pad, meld) {
   if (['LogicalExpression', 'ConditionalExpression', 'VariableDeclarator', 'AssignmentPattern', 'AssignmentExpression', 'Property',
     'CallExpression', 'ReturnStatement', 'ArrowFunctionExpression'].includes(plek.type) && plek.test !== zelf)
     meld(node.lijn, 'eindpunt', { protocol: 'TLS-client', doel: 'niet_opgelost' });
+}
+
+/* Een tabel als { RS256: {...}, ES256: {...} } noemt zijn algoritmen zonder quotes
+   (server/sso/jwt.js). Alleen de namen waar een migratie over gaat: een veld dat
+   `sha256` heet is meestal een uitkomst en geen keuze. */
+function veldlabel(naam) {
+  const label = dubbelzinnig(naam) ? null : labelVan(naam);
+  return label && !['hash', 'symmetrisch'].includes(klasseVan(label)) ? label : null;
+}
+function leesVeldnaam(node, pad, meld) {
+  if (node.shorthand || node.computed || node.key.type !== 'Identifier' || (pad[pad.length - 1] || {}).type !== 'ObjectExpression') return;
+  const label = veldlabel(node.key.name);
+  if (label) meld(node.lijn, 'algoritmeverwijzing', { algoritme: label });
 }
 
 function leesTekst(node, pad, meld, treffers) {
@@ -385,4 +398,4 @@ function arrayAlsOpdracht(node, pad, treffers) {
   if (op >= 0) for (const t of scanWoorden(woorden.slice(op))) treffers.push({ ...t, via: 'argumentenlijst' });
 }
 
-module.exports = { scanJs, AANROEPEN };
+module.exports = { scanJs, veldlabel, AANROEPEN };

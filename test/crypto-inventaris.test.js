@@ -14,12 +14,17 @@
    - een parsefout telt als gelezen                 -> 'bekend-foute bron' en 'een quote die nooit sluit'
    - de eigen woordenlijst telt mee, of verbergt
      juist ook aanroepen                            -> 'de woordenlijst van de inventaris telt zichzelf niet'
-   - voorfilter zonder protocolnamen of zonder
-     algoritmenamen                                 -> 'het voorfilter laat elke schrijfwijze door'
+   - voorfilter zonder protocolnamen, zonder
+     algoritmenamen of zonder veldnamen, en juist
+     een dat elk woord in commentaar doorlaat       -> 'het voorfilter laat elke schrijfwijze door'
    - een parameter telt als vaste sleutel           -> 'het sleuteltype wordt nooit geraden'
    - een eigen functie `sign` telt als crypto       -> 'alleen een aanroep op crypto is cryptografie'
    - EC en rsa tellen overal                        -> 'EC en rsa tellen alleen op een plek over sleutels'
    - een half herkende lijst telt toch              -> 'een lijst telt als al zijn leden, of als geen'
+   - een veldnaam telt niet, of een uitgepakt veld
+     telt mee                                       -> 'een tabel met JOSE-namen als veld telt'
+   - git dat ophaalt telt niet, of elke git-opdracht
+     telt                                           -> 'git dat iets ophaalt is een eindpunt'
    - ingelezen scripts of heredocs overgeslagen     -> 'shell: vlaggen, vervolgregels, ...'
    - fetch als waarde telt niet                     -> 'een sleuteluitwisseling van TLS, WebRTC, ...'
    - een sleutel zegt niet welk algoritme hij is    -> 'een vastgepinde publieke sleutel'
@@ -211,19 +216,36 @@ test('een lijst telt als al zijn leden, of als geen', () => {
 test('het voorfilter laat elke schrijfwijze, elke aanroep en elk protocol door', () => {
   for (const w of labels.schrijfwijzen()) for (const vorm of [w, w.toUpperCase()])
     assert.ok(kanTreffen("doe('" + vorm + "')", 'browser'), vorm);
+  // Zonder quotes telt een naam alleen als veld van een tabel, en alleen de namen waar een migratie over gaat.
+  for (const w of labels.schrijfwijzen().filter(x => /^[a-z]\w*$/.test(x))) for (const naam of [w, w.toUpperCase()]) {
+    const bron = '({ ' + naam + ' : 1 })', telt = scanJs(bron).length > 0;
+    assert.ok(!telt || kanTreffen(bron, 'browser'), bron);
+    assert.equal(telt, !['hash', 'symmetrisch'].includes(labels.klasseVan(labels.labelVan(w))) && !labels.dubbelzinnig(w), bron);
+  }
   for (const a of AANROEPEN) assert.ok(kanTreffen('k.' + a + '(x)', 'browser'), a);
   for (const bron of ["require('node:tls')", "require('https')", 'new RTCPeerConnection(c)', 'navigator.credentials.get(o)',
     'reg.pushManager.subscribe(o)', '({ alg: -7 })', "({ 'alg': -257 })", 'e.RTG_TLS_BELEID', "({ ecdhCurve: g })", 'tls.DEFAULT_MIN_VERSION = v',
-    "'ECDHE-RSA-AES128-GCM-SHA256'", "'AES128-SHA'", "fetch('https://voorbeeld.invalid')", "x('openssl genrsa 2048')"]) {
+    "'ECDHE-RSA-AES128-GCM-SHA256'", "'AES128-SHA'", "fetch('https://voorbeeld.invalid')", "x('openssl genrsa 2048')",
+    // Een lijst, met een merkteken voor het eerste lid, en de naam in een XML-handtekening.
+    "'?X25519MLKEM768:X25519'", '`*X25519/P-256`', "' : RSA-SHA256'", "'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'"]) {
     assert.ok(kanTreffen(bron, 'browser'), bron);
     assert.ok(scanJs(bron).length, 'het voorbeeld is zelf een treffer: ' + bron);
   }
   assert.ok(!kanTreffen("fetch('/api/mij').then(toon)", 'browser'), 'de eigen voordeur staat al bij de server');
   assert.ok(kanTreffen('fetch(adres)', 'server'));
   assert.ok(!kanTreffen('const a = 1; // gewone code', 'server'));
+  assert.ok(!kanTreffen("// de HMAC onder het pakket, met SHA-256\nconst a = b;", 'server'), 'een woord in commentaar kost geen ontleding');
 });
 
 /* ---------------------------------------------------- herkomst en sleuteltype */
+
+test('een tabel met JOSE-namen als veld telt; het uitpakken ervan en een veld dat sha256 heet niet', () => {
+  const r = scanJs(`const ALG = {
+      RS256: { hash: 'sha256' },
+      ES384: { hash: 'sha384' }, sha256: x, rsa: y };
+    const { ES512 } = ALG, { PS256: p } = ALG; doe({ ES256 });`).filter(t => t.algoritme && !/^SHA/.test(t.algoritme));
+  assert.deepEqual(r.map(t => [t.lijn, t.soort, t.algoritme]), [[2, 'algoritmeverwijzing', 'RS256'], [3, 'algoritmeverwijzing', 'ES384']]);
+});
 
 test('alleen een aanroep op crypto is cryptografie; een eigen functie die sign heet niet', () => {
   const r = scanJs(`const { sign: teken, createHash } = require('node:crypto'); const { subtle } = globalThis.crypto;
@@ -381,6 +403,12 @@ test('Dockerfile, compose, workflow en een cloudsjabloon worden gelezen', t => {
   assert.deepEqual(van('infra/brug.yaml').map(t => [t.lijn, t.algoritme || t.instelling || t.operatie || t.protocol]),
     [[2, 'RSA'], [3, 'TlsPolicy'], [6, 'sign'], [7, 'TLS-client']]);
   assert.deepEqual(scanYaml('ZipFile: geen blok\n'), []);
+});
+
+test('git dat iets ophaalt is een eindpunt: of die code klopt, hangt aan TLS of SSH', () => {
+  const r = scanTekst('until git fetch origin "$TAK"; do sleep 1; done\nsudo -u x /usr/bin/git -C "$REPO" pull --ff-only || echo "geen git pull"\n' +
+    'git clone https://voorbeeld.invalid/x\n# git pull\ngit merge --ff-only origin/main\ngit log --grep fetch\ngit -C pull status\n');
+  assert.deepEqual(r.filter(t => t.soort === 'eindpunt').map(t => [t.lijn, t.protocol]), [1, 2, 3].map(n => [n, 'TLS of SSH door git']));
 });
 
 test('een pagina wordt gelezen per script, op het regelnummer van de pagina', () => {

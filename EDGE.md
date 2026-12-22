@@ -1222,28 +1222,33 @@ dus die meting hoort bij de volgende stap.
 
 ## 15. De Edge als tweede scherm (22 december 2026)
 
-**Staat, op een voorbeeldscherm** (`/ds/edge-voorbeeld.html`); de uitrol naar
-de echte schermen **vraagt een besluit**. De richting is van de eigenaar: de
-Edge is uw tweede scherm, en is op elk scherm en bij elke scroll anders.
+**Staat, op elk scherm dat zelf op het Design System staat** (eigenaarsbesluit:
+alle schermen, en de Edge opent met Hele app). Schermen met de oudere Edge
+(`shared/rtg-adaptive-edge.js`, waaronder `/apps/app.html`) krijgen hem bij hun
+eigen migratie; tot dan verandert daar niets.
 
-- **Drie standen, een Edge.** Dicht toont alleen de lippen (met een teller van
-  wat nog nodig is), balk toont de bestaande modi, open toont het paneel. De
-  lippen klappen uit, Escape klapt in, en lezen (een scroll van de mens) sluit
-  de balk.
+- **Drie standen, een Edge.** Een scherm begint als balk, zodat Home en Menu
+  meteen zichtbaar zijn. Omlaag lezen laat alleen de lippen staan (met een
+  teller van wat nog nodig is), omhoog brengt de balk terug. De lippen klappen
+  het paneel uit; Escape sluit het. Alleen wiel of vinger telt: een scroll van
+  de software laat de Edge staan (`HERITAGE.md` par. 6).
+- **De vaste knoppen blijven vast.** De slimme stap is een eigen knop boven de
+  balk: de `data-hoofdactie` van het deel in beeld, en alleen zolang die knop
+  zelf buiten beeld staat.
 - **Het paneel volgt de scroll.** Een scherm verdeelt zich in delen met
-  `data-ds-edge-context`; het deel in beeld levert titel, `data-ds-edge-nodig`,
-  de bestaande `data-hoofdactie` en `data-ds-actie`. De knop "Acties" draagt de
-  hoofdactie van dat deel. `public/ds/edge-context.js` leest dit en bewaart niets.
+  `data-ds-edge-context` en `data-ds-edge-nodig`; zonder die aanwijzing zijn het
+  zijn secties met een kop, en zijn verplichte velden. De actielijst is die van
+  "Acties". `public/ds/edge-context.js` leest dit en bewaart niets.
 - **De Edge voert niets zelf uit.** Hij klikt de knop van het scherm aan; het
   scherm houdt bevestiging en rechten, en de server beslist (par. 6).
 - **Drie pagina's.** Naar links vegen gaat van Hele app naar Dit scherm naar
-  Bezig. Hele app leest `shared/sprongindex.json` en Bezig het pad en de titel
-  van eerdere schermen in dit tabblad. Beide openen een scherm ingebed
-  (`?embed=1`), dus met zijn eigen sessie en rechten, terwijl het grote scherm
-  blijft staan.
-- **Aanzetten** gaat per scherm met `data-ds-edge-scherm` op `<html>`. Zonder
-  dat attribuut verandert er aan een bestaand scherm niets.
+  Bezig. Hele app leest `shared/sprongindex.json` en opent alleen interne
+  approutes; Bezig leest pad en titel van eerdere schermen in dit tabblad. Beide
+  openen een scherm ingebed (`?embed=1`), met zijn eigen sessie en rechten,
+  terwijl het grote scherm blijft staan.
+- **Rahul staat vast onderin het paneel**, met dezelfde verzendweg als de balk.
 
 Een pagina in Bezig is een nieuwe lading van dat scherm: niet-opgeslagen invoer
 in het vorige scherm komt dus **niet** mee. Modi voor bellen, betalen, onderweg
-en goedkeuren zijn **richting** en niet gebouwd. Bewijs: `test/edge-scherm.e2e.js`.
+en goedkeuren zijn **richting** en niet gebouwd. Voorbeeld:
+`/ds/edge-voorbeeld.html`. Bewijs: `test/edge-scherm.e2e.js`.

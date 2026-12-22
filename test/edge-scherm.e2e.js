@@ -6,7 +6,7 @@
    2. het paneel volgt de SCROLL: een ander deel in beeld geeft een andere
       titel, een andere hoofdactie en een andere "nog nodig";
    3. de Edge voert niets zelf uit: de hoofdactie in het paneel en de slimme
-      knop in de balk klikken de knop van het scherm aan, en de status komt van
+      knop boven de balk klikken de knop van het scherm aan, en de status komt van
       het scherm terug;
    4. vegen: de drie pagina's staan naast elkaar, de tab volgt de pagina, en
       "Hele app" opent een functie in een ingebed kader terwijl het grote
@@ -34,14 +34,22 @@ async function open() {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + ROUTE, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"] .ds-edge__mond');
+  await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
   return { ctx, page, fouten };
 }
 
 test('drie standen: de lippen klappen uit, Escape klapt in', { skip }, async () => {
   const { ctx, page, fouten } = await open();
   assert.equal(await page.locator('.ds-edge').count(), 1, 'precies een Edge');
-  assert.equal(await page.locator('.ds-edge__balk').isVisible(), false, 'dicht toont geen balk');
+  assert.equal(await page.locator('.ds-edge__balk [data-ds-edge="menu"]').isVisible(), true, 'een scherm begint met zichtbare navigatie');
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, 40);
+  await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
+  assert.equal(await page.locator('.ds-edge__balk').isVisible(), false, 'lezen laat alleen de lippen staan');
+  await page.mouse.wheel(0, -20);
+  await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
+  await page.mouse.wheel(0, 40);
+  await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
   assert.equal(await page.getAttribute('.ds-edge__mond', 'data-ds-edge-nodig'), '2', 'de lippen tellen wat het deel in beeld nog nodig heeft');
   await page.click('.ds-edge__mond');
   assert.equal(await stand(page), 'balk');
@@ -49,11 +57,12 @@ test('drie standen: de lippen klappen uit, Escape klapt in', { skip }, async () 
   await page.click('.ds-edge__balk [data-ds-edge="rahul"]');
   assert.equal(await stand(page), 'open');
   assert.equal(await page.locator('#dsEdgeScherm').isVisible(), true);
-  assert.equal(await page.getAttribute('#dsEdgeTabscherm', 'aria-selected'), 'true', 'open begint op Dit scherm');
+  assert.equal(await page.getAttribute('#dsEdgeTabapp', 'aria-selected'), 'true', 'open begint op Hele app');
+  await page.waitForSelector('#dsEdgePaginaapp .ds-edge__rij');
   await page.keyboard.press('Escape');
   assert.equal(await stand(page), 'balk');
   await page.keyboard.press('Escape');
-  assert.equal(await stand(page), 'dicht');
+  assert.equal(await stand(page), 'balk', 'Escape laat de navigatie staan');
   assert.deepEqual(fouten, []);
   await ctx.close();
 });
@@ -78,9 +87,15 @@ test('het paneel volgt de scroll en klikt de knop van het scherm zelf aan', { sk
   await page.waitForFunction(() => document.querySelector('.ds-edge__noot').textContent === 'Voorbeeld: klaargezet, niets verstuurd');
 
   /* Een ander deel in beeld: een andere Edge. */
+  await page.keyboard.press('Shift'); /* de mens is bezig; een scroll van de software alleen telt niet */
   await page.evaluate(() => { window.RTGDs.edgeScherm.zet('balk'); document.querySelector('#verblijfTitel').scrollIntoView({ block: 'start' }); });
-  await page.waitForFunction(() => document.querySelector('.ds-edge__balk [data-ds-edge="acties"]').textContent === 'Neem mee in aanvraag');
-  await page.click('.ds-edge__balk [data-ds-edge="acties"]');
+  /* Staat de hoofdknop van het scherm in beeld, dan herhaalt de Edge hem niet. */
+  await page.evaluate(() => document.querySelector('#verblijfKnop').scrollIntoView({ block: 'center' }));
+  await page.waitForSelector('.ds-edge__verder', { state: 'hidden' });
+  await page.evaluate(() => { const t = document.querySelector('[data-ds-edge-context="Maison Rive"]').getBoundingClientRect(); scrollBy(0, t.top - innerHeight * 0.38); });
+  await page.waitForFunction(() => { const k = document.querySelector('.ds-edge__verder'); return !k.hidden && k.textContent === 'Neem mee in aanvraag'; });
+  assert.equal(await page.textContent('.ds-edge__balk [data-ds-edge="acties"]'), 'Acties', 'de vaste knop houdt zijn betekenis');
+  await page.click('.ds-edge__verder');
   assert.equal(await page.textContent('#verblijfStatus'), 'Voorbeeld: in uw concept gezet, niets geboekt', 'de slimme knop klikt de hoofdactie van het deel in beeld');
   await page.evaluate(() => window.RTGDs.edgeScherm.zet('open'));
   assert.equal(await titel(), 'Maison Rive');

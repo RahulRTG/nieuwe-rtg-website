@@ -20,6 +20,13 @@
     var i = pad.indexOf('#'), voor = i < 0 ? pad : pad.slice(0, i);
     return voor + (voor.indexOf('?') < 0 ? '?' : '&') + 'embed=1' + (i < 0 ? '' : pad.slice(i));
   }
+  /* Dezelfde grens als de sprong: alleen een interne app-route. Een tab of
+     os-app woont in de leden-app en opent daar met zijn stand in de hash. */
+  var ROUTE = /^\/apps\/(?!\.{1,2}(?:\/|[?#]|$))(?!.*\/\.{1,2}(?:\/|[?#]|$))[A-Za-z0-9_.\/-]+(?:[?#][^\s]*)?$/;
+  function veilig(x) {
+    var pad = x.url || (x.sleutel ? '/apps/app.html#' + (x.soort === 'tab' ? 'tab=' : 'os=') + encodeURIComponent(x.sleutel) : '');
+    return ROUTE.test(pad) ? pad : null;
+  }
   function kader(p, pad, titel, terug) {
     p.textContent = '';
     var kop = el('div', 'ds-edge__kaderkop'), t = el('h2', 'ds-edge__titel');
@@ -94,8 +101,8 @@
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
     }).then(function (j) {
-      index = (j.items || []).filter(function (x) { return x.soort === 'link' && /^\/[^/]/.test(x.url || ''); }).map(function (x) {
-        return { titel: x.naam, klein: x.wereld || '', pad: x.url, woorden: (x.woorden || []).join(' ').toLowerCase() };
+      index = (j.items || []).filter(veilig).map(function (x) {
+        return { titel: x.naam, klein: x.wereld || '', pad: veilig(x), woorden: (x.woorden || []).join(' ').toLowerCase() };
       });
       lijst(p);
     }).catch(function () {

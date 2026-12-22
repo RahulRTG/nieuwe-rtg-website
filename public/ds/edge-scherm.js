@@ -2,9 +2,10 @@
 
    Drie standen op de ene Edge: dicht (alleen de lippen), balk (de bestaande
    modi) en open (het paneel). De lippen zijn de trap: dicht -> balk -> open
-   -> balk. Escape en lezen (scrollen door de mens) gaan een trede terug.
+   -> balk. Escape sluit het paneel; lezen (scrollen door de mens) sluit de balk.
+   Een scherm begint als balk, zodat Home en Menu meteen zichtbaar zijn.
 
-   Open heeft drie pagina's naast elkaar, te vegen of te kiezen met de tabs:
+   Open begint op Hele app (eigenaarsbesluit) en heeft drie pagina's naast elkaar, te vegen of te kiezen met de tabs:
    Hele app | Dit scherm | Bezig (waar u vandaan kwam). "Dit scherm" volgt het
    deel dat in beeld is (/ds/edge-context.js); de andere twee vult
    /ds/edge-app.js. Vegen is gewoon horizontaal scrollen met snap: geen eigen
@@ -15,7 +16,6 @@
   if (!R || !R.edge || !R.edgeContext || R.edgeScherm) return;
   var h = R.hulp, el = h.el, svg = h.svg, C = R.edgeContext;
   var PAGINAS = [['app', 'Hele app'], ['scherm', 'Dit scherm'], ['bezig', 'Bezig']];
-  var NAMEN = { licht: 'Licht', donker: 'Donker', rtg: 'RTG' };
   var edge, balk, scherm, strook, mond, tabs = {}, paginas = {}, vullers = {}, stand = '';
 
   function zet(naar, focus) {
@@ -25,9 +25,9 @@
     scherm.hidden = naar !== 'open';
     mond.setAttribute('aria-expanded', String(naar !== 'dicht'));
     d.body.classList.toggle('ds-edge-open-breed', naar === 'open');
-    if (naar === 'open') { tekenScherm(C.lees()); naarPagina('scherm', true); }
+    if (naar === 'open') { tekenScherm(C.lees()); naarPagina('app', true); }
     C.ververs();
-    if (focus) (naar === 'dicht' ? mond : naar === 'open' ? tabs.scherm : balk.querySelector('[data-ds-edge="rahul"]') || balk).focus();
+    if (focus) (naar === 'dicht' ? mond : naar === 'open' ? tabs.app : balk.querySelector('[data-ds-edge="rahul"]') || balk).focus();
   }
   function naarPagina(naam, direct) {
     var p = paginas[naam];
@@ -50,7 +50,8 @@
   function groep(naar, titel) { var p = el('p', 'ds-edge__groep'); p.textContent = titel; naar.appendChild(p); }
   /* "Dit scherm": alles hier wijst naar een element van het scherm zelf. */
   function tekenScherm(c) {
-    var p = paginas.scherm, vraagHad = p.querySelector('.ds-edge__vraag input'), tekst = vraagHad ? vraagHad.value : '', had = vraagHad === d.activeElement;
+    var p = paginas.scherm;
+    var focus = p.contains(d.activeElement) ? d.activeElement.textContent : null;
     p.textContent = '';
     var t = el('h2', 'ds-edge__titel', { id: 'dsEdgeSchermTitel' }); t.textContent = c.titel; p.appendChild(t);
     if (c.sub) { var s = el('p', 'ds-edge__sub'); s.textContent = c.sub; p.appendChild(s); }
@@ -74,37 +75,10 @@
     if (c.acties.length) {
       groep(p, 'Ook op dit deel');
       var al = el('ul', 'ds-edge__rijen');
-      c.acties.forEach(function (a) { al.appendChild(rij(a.label, '', function () { a.el.click(); C.ververs(); })); });
+      c.acties.forEach(function (a) { al.appendChild(rij(a.label, '', function () { a.doe(); C.ververs(); })); });
       p.appendChild(al);
     }
-    /* Rahul: dezelfde modus als de balk, met de vraag al ingevuld. */
-    var vorm = el('form', 'ds-edge__vraag'), veld = el('input', '', { type: 'text', maxlength: '300', autocomplete: 'off', 'aria-label': 'Vraag het Rahul', placeholder: 'Vraag het Rahul…' });
-    veld.value = tekst;
-    vorm.appendChild(veld);
-    vorm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var q = veld.value.trim();
-      if (!q) return;
-      zet('balk');
-      R.edge.modus('rahul', { vraag: q });
-    });
-    p.appendChild(vorm);
-    if (had) veld.focus();
-  }
-
-  function weergaveRij() {
-    var r = el('div', 'ds-edge__weergave', { role: 'group', 'aria-label': 'Weergave' }), l = el('span');
-    l.textContent = 'Weergave'; r.appendChild(l);
-    R.weergaven.forEach(function (v) {
-      var b = el('button', 'ds-edge__keuze', { type: 'button', 'data-ds-weergave-kies': v, 'aria-pressed': String(R.weergave() === v) });
-      b.textContent = NAMEN[v];
-      b.addEventListener('click', function () {
-        R.weergave(v);
-        Array.prototype.forEach.call(r.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      });
-      r.appendChild(b);
-    });
-    return r;
+    if (focus !== null) (Array.prototype.filter.call(p.querySelectorAll('button'), function (b) { return b.textContent === focus; })[0] || tabs.scherm).focus();
   }
 
   function bouw() {
@@ -140,7 +114,8 @@
       kies(naam);
       if (vullers[naam]) vullers[naam](paginas[naam]);
     }, { passive: true });
-    scherm.appendChild(tablijst); scherm.appendChild(strook); scherm.appendChild(weergaveRij());
+    scherm.appendChild(tablijst); scherm.appendChild(strook);
+    scherm.appendChild(R.edgeVoet.rahul(function () { zet('balk'); })); scherm.appendChild(R.edgeVoet.weergave());
     scherm.hidden = true;
     edge.insertBefore(scherm, edge.firstChild);
     mond = el('button', 'ds-edge__mond', { type: 'button', 'aria-controls': 'dsEdgeScherm' });
@@ -155,17 +130,21 @@
       zet(stand === 'open' ? 'balk' : 'open', true);
     }, true);
     d.addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Escape' || ev.defaultPrevented || stand === 'dicht') return;
-      if (stand === 'balk' && (!d.getElementById('dsEdgeBlad').hidden || R.edge.huidig() !== 'navigatie')) return;
-      zet(stand === 'open' ? 'balk' : 'dicht', true);
+      if (ev.key === 'Escape' && !ev.defaultPrevented && stand === 'open') zet('balk', true);
     });
-    /* Lezen sluit de balk: alleen een scroll van de mens (wiel of vinger), en
+    /* Omlaag lezen sluit de balk, omhoog brengt hem terug: alleen wiel of vinger, en
        nooit terwijl er in de Edge gewerkt wordt. */
+    var vinger = null;
     function lezen(ev) {
+      var y = ev.touches && ev.touches[0].clientY, omhoog = ev.touches ? vinger !== null && y > vinger : ev.deltaY < 0;
+      if (ev.touches) { if (vinger !== null && Math.abs(y - vinger) < 8) return; vinger = y; }
+      if (omhoog) { if (stand === 'dicht') zet('balk'); return; }
+      if (!ev.touches && !ev.deltaY) return;
       if (stand !== 'balk' || edge.contains(ev.target) || edge.contains(d.activeElement)) return;
       if (R.edge.huidig() !== 'navigatie' || !d.getElementById('dsEdgeBlad').hidden) return;
       zet('dicht');
     }
+    w.addEventListener('touchstart', function (ev) { vinger = ev.touches[0].clientY; }, { passive: true });
     w.addEventListener('wheel', lezen, { passive: true });
     w.addEventListener('touchmove', lezen, { passive: true });
 
@@ -175,8 +154,7 @@
       mond.setAttribute('aria-label', 'Open de Edge: ' + c.titel + (open ? ', nog ' + open + ' nodig' : ''));
       if (stand === 'open') tekenScherm(c);
     });
-    d.body.classList.add('ds-edge-tweede');
-    zet('dicht');
+    zet('balk');
   }
 
   R.edgeScherm = {

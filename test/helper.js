@@ -1840,6 +1840,14 @@ async function edgeBediening(page, naam, actieId) {
    van de vijf vloeiende standen en draagt daarna over aan het beveiligde
    gesprek. Tests nemen dezelfde zichtbare route als een gebruiker. */
 async function edgeRahul(page) {
+  /* DS-Edge als tweede scherm (EDGE.md par. 15): de lippen klappen uit en de
+     vraag aan Rahul staat vast in het paneel. Enter zonder vraag opent dezelfde
+     Rahul-modus in de balk. */
+  if (await page.locator('html[data-ds] .ds-edge__scherm').count()) {
+    if (await page.getAttribute('.ds-edge', 'data-ds-edge-stand') !== 'open') await page.click('.ds-edge [data-ds-edge="rahul"]');
+    await page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true }).press('Enter');
+    return;
+  }
   const command = await persoonlijkCommandocentrum(page);
   if (command) {
     await command.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();

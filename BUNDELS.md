@@ -638,7 +638,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 628 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 629 regels in de delen
 
 | deel | onderwerp |
 |---|---|

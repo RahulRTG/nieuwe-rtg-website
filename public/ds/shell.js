@@ -120,10 +120,11 @@
   laadScript('/shared/edge/blikveld.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-modi.js');
-  /* De Edge als tweede scherm (EDGE.md par. 15): alleen op een scherm dat
-     ervoor kiest, tot de eigenaar de uitrol naar alle schermen besluit. */
-  if (d.documentElement.hasAttribute('data-ds-edge-scherm')) {
+  /* De Edge als tweede scherm (EDGE.md par. 15), op elk DS-scherm
+     (eigenaarsbesluit 22 december 2026). Ingebed is er geen Edge. */
+  if (!d.documentElement.classList.contains('ds-ingebed')) {
     laadScript('/ds/edge-context.js');
+    laadScript('/ds/edge-voet.js');
     laadScript('/ds/edge-scherm.js');
     laadScript('/ds/edge-app.js');
   }

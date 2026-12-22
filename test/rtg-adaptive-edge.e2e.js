@@ -436,6 +436,9 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
         await page.goto(base + '/apps/reisboek.html', { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
         await page.waitForSelector('#inhoud .ds-status__titel');
+        /* De Edge leest opgehaalde inhoud hoogstens vier keer per seconde; pas
+           als dat verwerkt is, meet deze proef alleen de scroll. */
+        await page.waitForTimeout(700);
         const m = await page.evaluate(async () => {
           const edge = document.querySelector('.ds-edge'), voor = edge.getBoundingClientRect().bottom;
           let mutaties = 0;
@@ -453,10 +456,12 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
     });
 
     /* TravelOS staat op het RTG Design System: daar is de ds-Edge de ene rand,
-       zonder Edge 2 en zonder verkleinstanden. Wat deze proef op reizen bewaakte
-       (een echt wiel scrolt de pagina en de onderste bediening blijft er,
-       vast en bereikbaar), eist hij daarom van de ds-Edge. */
-    await t.test('reizen: een wiel omlaag scrolt, en de ds-Edge blijft vast staan', async () => {
+       zonder Edge 2. Sinds het eigenaarsbesluit van 22 december 2026 (EDGE.md
+       par. 15) trekt hij zich bij het lezen terug tot de lippen. Bewaakt
+       wordt dat de bediening er blijft: de lippen staan in beeld op dezelfde
+       rand, een tik geeft de hele balk terug op zijn oude plaats, en een
+       wiel omhoog doet dat ook. */
+    await t.test('reizen: een wiel omlaag scrolt, de ds-Edge wordt de lippen en komt heel terug', async () => {
       const page = await context.newPage();
       try {
         await page.goto(base + '/apps/reizen.html', { waitUntil: 'domcontentloaded' });
@@ -466,9 +471,20 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
         await page.mouse.move(195, 420);
         await page.mouse.wheel(0, 700);
         await page.waitForFunction(() => scrollY > 50);
-        const na = await page.locator('.ds-edge__balk').boundingBox();
+        const mond = await page.locator('.ds-edge__mond').boundingBox();
+        assert.ok(mond && mond.height >= 44 && mond.y + mond.height <= page.viewportSize().height, 'de lippen vielen uit beeld');
+        await page.locator('.ds-edge__mond').click();
+        let na = await page.locator('.ds-edge__balk').boundingBox();
         assert.ok(Math.abs(na.y - voor.y) < 1 && na.height >= 63.5, 'de Edge bewoog of kromp bij het wiel: ' + JSON.stringify([voor, na]));
         assert.ok(na.y + na.height <= page.viewportSize().height, 'de Edge viel uit beeld');
+        await page.evaluate(() => document.activeElement.blur());
+        await page.mouse.move(195, 420);
+        await page.mouse.wheel(0, 100);
+        await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
+        await page.mouse.wheel(0, -60);
+        await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
+        na = await page.locator('.ds-edge__balk').boundingBox();
+        assert.ok(Math.abs(na.y - voor.y) < 1, 'omhoog brengt de balk op zijn plaats terug');
       } finally { await page.close(); }
     });
 

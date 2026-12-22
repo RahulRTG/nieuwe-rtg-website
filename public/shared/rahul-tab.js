@@ -13,7 +13,7 @@
   laadStijl('/shared/rahul-tab/helpers.js');
 
   var selectors='.wk-tabs,.rv-tabs>div,.lo-tabs,.pn-tabs,.pn-top>div,.po-tabs,.ir-tabs,.ir-shell>main>header>div,.cmd-tabs,[data-tabs],[role="tablist"],main>header>div,.topbar,.appbar,body>header,.wd-page>header'.split(','),host=null;
-  for(var i=0;i<selectors.length&&!host;i++)host=document.querySelector(selectors[i]);
+  for(var i=0;i<selectors.length&&!host;i++)host=[].filter.call(document.querySelectorAll(selectors[i]),function(x){return !x.closest('.ds-edge');})[0];
   if(!host||document.getElementById('wkRahulTab')||host.querySelector('.rtg-rahul-tab'))return;
 
   var tab=document.createElement('button');tab.type='button';tab.className='rtg-rahul-tab ds-rahul-tab';tab.innerHTML='Rahul<small>KOMPAS</small>';host.appendChild(tab);

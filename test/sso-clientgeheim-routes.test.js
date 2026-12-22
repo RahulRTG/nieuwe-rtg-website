@@ -18,6 +18,8 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { startServer, stop, stopNet } = require('./helper');
 const { zwaarApi } = require('./zwaarpasskey');
+const { afleidSleutel } = require('../server/accounts/kluis');
+const { sluitMet } = require('../server/accounts/gebonden');
 
 const KEYS = { RTG_ENC_KEY: 'k'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64), RTG_SECRET_KEY: 's'.repeat(64) };
 const GEHEIM = 'ssogeheim-' + crypto.randomBytes(10).toString('hex');
@@ -33,18 +35,14 @@ function maakApi(base, extra) {
 }
 const koppeling = (org, geheim) => ({ org, naam: org, issuer: 'https://idp.' + org + '.test', clientId: 'c-' + org,
   domeinen: [org + '.test'], actief: true, ...(geheim ? { clientSecret: geheim } : {}) });
-/* De oude opslag (kluis.enc) en de state van een inlogpoging (sso/staat.js) zijn
-   allebei AES-256-GCM onder de kluissleutel; met dezelfde RTG_VAULT_KEY als de
-   server kan de toets ze zelf maken. */
-function oudeKluis(tekst) {
-  const sleutel = crypto.createHash('sha256').update(KEYS.RTG_VAULT_KEY).digest();
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', sleutel, iv);
-  const ct = Buffer.concat([c.update(tekst, 'utf8'), c.final()]);
-  return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
-}
-const staatVoor = (org) => Buffer.from(oudeKluis(JSON.stringify({ org, nonce: 'n', verifier: 'v', terug: '/',
-  tot: Date.now() + 600000 })), 'base64').toString('base64url');
+/* Met dezelfde sleutels als de server maakt de toets zelf wat hij nodig heeft. De
+   oude opslag staat kaal onder de kluissleutel; de state van een inlogpoging
+   (sso/staat.js) heeft een eigen afgeleide sleutel en een etiket. */
+const sleutelUit = (naam) => crypto.createHash('sha256').update(KEYS[naam]).digest();
+const oudeKluis = (tekst) => sluitMet(sleutelUit('RTG_VAULT_KEY'), tekst);
+const poging = (org) => JSON.stringify({ org, nonce: 'n', verifier: 'v', terug: '/', tot: Date.now() + 600000 });
+const b64url = (b64) => Buffer.from(b64, 'base64').toString('base64url');
+const staatVoor = (org) => b64url(sluitMet(afleidSleutel(sleutelUit('RTG_SECRET_KEY'), 'sso-state-v1'), poging(org), Buffer.from('rtg-sso-state-v1')));
 const bevatOpSchijf = (map, tekst) => fs.readdirSync(map).filter(f => /^(rtg\.db|db\.json)/.test(f))
   .filter(f => fs.readFileSync(path.join(map, f)).includes(tekst));
 
@@ -162,7 +160,7 @@ test('het clientgeheim: zetten, roteren met overlap, nooit terug, en dicht met d
   assert.equal(pGerekt.status, 503, 'een opgerekte datum maakt het slot onleesbaar, niet langer geldig');
   assert.equal(pGerekt.body.code, 'SSO_GEHEIM_ONLEESBAAR');
   // ook de terugreis: een geldige state, maar zonder bruikbaar geheim geen tokenruil
-  const terug = (org) => fetch(prod.base + '/api/sso/terug?code=c&state=' + staatVoor(org),
+  const terug = (org, state) => fetch(prod.base + '/api/sso/terug?code=c&state=' + (state || staatVoor(org)),
     { redirect: 'manual', headers: { 'X-Forwarded-Proto': 'https' } })
     .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
   const tLeeg = await terug('leeg');
@@ -171,6 +169,10 @@ test('het clientgeheim: zetten, roteren met overlap, nooit terug, en dicht met d
   assert.equal((await terug('gerekt')).body.code, 'SSO_GEHEIM_ONLEESBAAR');
   const tGoed = await terug('goed');
   assert.equal(tGoed.status, 401, 'met een geldig geheim gaat de terugreis wel naar de (onbereikbare) provider: ' + JSON.stringify(tGoed.body));
+  // dezelfde inhoud onder de sleutel van de identiteitskluis is hier geen inlogpoging
+  const tKluis = await terug('goed', b64url(oudeKluis(poging('goed'))));
+  assert.equal(tKluis.status, 400, JSON.stringify(tKluis.body));
+  assert.match(tKluis.body.error, /verlopen of niet geldig/);
   const pOud = await start('oud');
   assert.equal(pOud.status, 502, 'een geheim uit de oude opslag werkt na herzegelen: ' + JSON.stringify(pOud.body));
   await stopNet(prod.child);

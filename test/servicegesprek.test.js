@@ -16,11 +16,13 @@
      niets van terugkomt;
    - twee keer op bellen drukken geeft geen twee rinkels in het kantoor;
    - een gemiste oproep laat de melder niet met lege handen achter;
-   - een derde die een gespreksnummer raadt, komt er niet tussen. */
+   - een derde die een gespreksnummer raadt, komt er niet tussen;
+   - en wat het lid typt en deelt komt alleen aan bij wie opnam, niet bij elke
+     collega met een open kantoorstroom. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, kantoorAlsPersoon, elevateTier } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, kantoorKoppelBody, stroomAdres, elevateTier } = require('./helper');
 
 const post = (base) => async (pad, body, tok) => {
   const r = await fetch(base + pad, {
@@ -156,4 +158,105 @@ test('een gemiste oproep laat de beller niet met lege handen achter', async () =
     assert.match(JSON.stringify(d.body.zaak.tijdlijn), /niet opgenomen/,
       'de beller hoort niet dat wij niet opnamen en dat zijn melding blijft staan');
   } finally { await stop(o.srv); }
+});
+
+/* Een open stroom als bak: de berichten staan er in volgorde in, elk met zijn
+   kop (`id:`) erbij. `tot` wacht op iets dat wel komt; dat iets NIET kwam, lees
+   je pas af nadat een later bericht op dezelfde verbinding binnen is. */
+async function luister(base, pad, tok, opties) {
+  const ac = new AbortController();
+  const r = await fetch(await stroomAdres(base, pad, tok, opties), { signal: ac.signal });
+  assert.equal(r.status, 200, 'de stroom ' + pad + ' gaat niet open');
+  const lezer = r.body.getReader();
+  const bak = { tekst: '', stop: () => ac.abort() };
+  (async () => {
+    try { for (;;) { const { value, done } = await lezer.read(); if (done) return; bak.tekst += Buffer.from(value).toString(); } }
+    catch (e) { /* afgebroken */ }
+  })();
+  bak.tot = async (patroon) => {
+    const eind = Date.now() + 15000;
+    while (!patroon.test(bak.tekst)) {
+      if (Date.now() > eind) throw new Error('de stroom gaf geen ' + patroon + ': ' + bak.tekst.slice(0, 400));
+      await new Promise(z => setImmediate(z));
+    }
+  };
+  bak.soorten = () => [...bak.tekst.matchAll(/event: servicebel\ndata: (.*)/g)].map(m => JSON.parse(m[1]).kind);
+  /* `retry:` is het eerste dat een stroom schrijft; daarna staat hij in de lijst
+     zodra de server dit verzoek heeft afgerond. */
+  await bak.tot(/retry:/);
+  return bak;
+}
+
+test('wat het lid typt en deelt, komt alleen aan bij wie opnam', async () => {
+  const o = await opzet('rtg');
+  const stromen = {};
+  try {
+    const collega = async (naam, zetel) => {
+      const reg = (await o.p('/api/auth/register', { name: naam, email: naam.toLowerCase() + '@x.nl', phone: '06123450' + naam.length,
+        password: 'geheim123', geboortedatum: '1985-05-05', pasApp: 'rtg' })).body;
+      const k = await o.p('/api/account/koppel', await kantoorKoppelBody(o.srv.base, reg.token), reg.token);
+      assert.equal(k.status, 200, JSON.stringify(k.body).slice(0, 160));
+      if (zetel) assert.equal((await o.p('/api/office/balie/zetel', { key: 'user-' + reg.state.user.id }, o.balie)).status, 200);
+      return (await o.p('/api/account/start', { rol: 'kantoor' }, reg.token)).body.token;
+    };
+    const wie = { opnemer: o.balie, balie: await collega('Baliecollega', true), kantoor: await collega('Kantoorcollega', false),
+      code: (await o.p('/api/office/login', { code: 'RTG-OFFICE' })).body.token };
+    for (const [naam, tok] of Object.entries(wie)) stromen[naam] = await luister(o.srv.base, '/api/office/stream', tok, { stroom: 'kantoor' });
+    /* DE GRENS WAAR HET OM GAAT: wie deze routes niet mag aanroepen, hoort er ook
+       niets van. Zonder deze regels bewijst de toets niets over de zetel. */
+    assert.equal((await o.p('/api/office/service/gesprekken', {}, wie.balie)).status, 200);
+    assert.equal((await o.p('/api/office/service/gesprekken', {}, wie.kantoor)).status, 403);
+    assert.equal((await o.p('/api/office/service/gesprekken', {}, wie.code)).status, 403);
+
+    const z = (await o.p('/api/service/open', { titel: 'Kijk even mee', tekst: 'Het lukt niet' }, o.token)).body.zaak;
+    const g = (await o.p('/api/service/bel', { id: z.id, ondersteuning: true }, o.token)).body.gesprek;
+    const signaal = (kind, payload) => o.p('/api/service/bel/signaal', { gesprek: g.id, kind, payload }, o.token);
+    /* Terwijl het nog rinkelt is er niemand voor wie een regel bestemd is. */
+    const vroeg = await signaal('tekst', { r: 'GEHEIM-VOOR-OPNEMEN' });
+    assert.match(vroeg.body.let, /niemand opgenomen/, 'het antwoord doet alsof de regel is aangekomen');
+
+    assert.equal((await o.p('/api/office/service/gesprek/neem', { gesprek: g.id }, wie.opnemer)).status, 200);
+    await signaal('offer', { type: 'offer', sdp: 'GEHEIM-SDP c=IN IP4 203.0.113.7' });
+    await signaal('ice', { candidate: 'GEHEIM-ICE 192.168.1.23' });
+    await signaal('tekst', { r: 'GEHEIM-IN-GESPREK' });
+
+    /* HET BAKEN: een kantoorbreed signaal van later. Wie dat heeft, heeft alles
+       gehad wat er daarvoor voor hem was. */
+    assert.equal((await o.p('/api/live/start', {}, o.token)).status, 200);
+    for (const s of Object.values(stromen)) await s.tot(/"scope":"live"/);
+
+    assert.deepEqual(stromen.opnemer.soorten(), ['rinkelt', 'offer', 'ice', 'tekst'], 'wie opnam mist een signaal');
+    assert.match(stromen.opnemer.tekst, /GEHEIM-IN-GESPREK/);
+    assert.deepEqual(stromen.balie.soorten(), ['rinkelt'], 'een baliecollega hoort de oproep, en niet het gesprek');
+    assert.deepEqual(stromen.kantoor.soorten(), [], 'een kantoorsessie zonder zetel kreeg signalen');
+    assert.deepEqual(stromen.code.soorten(), [], 'de gedeelde kantoorcode kreeg signalen');
+    for (const naam of ['balie', 'kantoor', 'code']) {
+      assert.doesNotMatch(stromen[naam].tekst, /GEHEIM/, naam + ' kreeg iets uit het gesprek van een ander');
+    }
+    assert.doesNotMatch(stromen.opnemer.tekst, /GEHEIM-VOOR-OPNEMEN/, 'een regel van voor het opnemen kwam alsnog aan');
+  } finally { for (const s of Object.values(stromen)) s.stop(); await stop(o.srv); }
+});
+
+test('een gericht kantoorsignaal gaat bij twijfel naar niemand', () => {
+  const { maakSse } = require('../server/kern/sse');
+  let lever = null;
+  const sse = maakSse({ bus: { subscribe: (_k, f) => { lever = f; } } });
+  const kreeg = {};
+  const hang = (naam, extra) => { kreeg[naam] = 0;
+    sse.sseClients.push({ office: true, res: { write: () => { kreeg[naam] += 1; return true; }, end() {} }, ...extra }); };
+  hang('kaal', {});
+  hang('stuk', { mens: 'user-1', balie: () => { throw new Error('bron weg'); } });
+  hang('zonderZetel', { mens: 'user-1', balie: () => false });
+  hang('zetel', { mens: 'user-1', balie: () => true });
+  hang('collega', { mens: 'user-2', balie: () => true });
+  const naar = (alleenVoor) => {
+    for (const k of Object.keys(kreeg)) kreeg[k] = 0;
+    lever({ doel: 'office', event: 'servicebel', data: {}, ...(alleenVoor ? { alleenVoor } : {}) });
+    return Object.keys(kreeg).filter(k => kreeg[k]);
+  };
+  assert.deepEqual(naar(null), ['kaal', 'stuk', 'zonderZetel', 'zetel', 'collega'], 'een gewoon kantoorsignaal verandert niet');
+  assert.deepEqual(naar({ balie: true }), ['zetel', 'collega']);
+  assert.deepEqual(naar({ mens: 'user-1', balie: true }), ['zetel']);
+  assert.deepEqual(naar({ mens: null, balie: true, iets: 1 }), [], 'een beperking die deze laag niet kent, opende de deur');
+  assert.deepEqual(naar({}), [], 'een lege beperking opende de deur');
 });

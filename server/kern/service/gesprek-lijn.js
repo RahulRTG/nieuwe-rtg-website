@@ -64,10 +64,11 @@ module.exports = function maakGesprekLijn(c) {
     /* Het kantoor hoort dat er iemand belt. Alleen het NUMMER van het gesprek en
        de zaak -- geen naam, geen codenaam, geen onderwerp: wie opneemt ziet de
        zaak vanzelf, en een rinkel in een open kantoor hoeft niet te vertellen
-       waar het over gaat. */
+       waar het over gaat. En alleen wie aan de balie mag zitten hoort hem: een
+       ander kan de oproep toch niet aannemen. */
     if (typeof sseToOffice === 'function') {
       try { sseToOffice('servicebel', { kind: 'rinkelt', gesprek: g.id, zaak: z.id,
-        video: !!video, ondersteuning: !!ondersteuning }); } catch (e) {}
+        video: !!video, ondersteuning: !!ondersteuning }, { balie: true }); } catch (e) {}
     }
     return { ok: true, gesprek: kort(g), zaak: z.id,
       let: 'Wij laten uw oproep in het kantoor rinkelen. Neemt er niemand op, dan blijft uw zaak staan en ' +
@@ -112,12 +113,19 @@ const SIGNALEN = ['accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy
     if (van === 'melder' && String(wie) !== g.melder) return { status: 403, error: 'Dit gesprek is niet van u.' };
     if (van === 'mens' && String(wie) !== g.mens) return { status: 403, error: 'U heeft deze oproep niet aangenomen.' };
 
+    const bericht = { kind, gesprek: g.id, zaak: g.zaak, payload: payload || null };
     if (van === 'melder') {
+      /* NAAR EEN MENS EN NIET NAAR HET KANTOOR. In dit pakket zit wat het lid
+         typt en het netwerkadres van zijn toestel. Het ging naar elke open
+         kantoorstroom, ook naar wie deze routes niet eens mag aanroepen, en
+         alleen het scherm gooide het weg. Heeft er nog niemand opgenomen, dan is
+         er niemand voor wie het bestemd is -- en dan gaat het nergens heen. */
+      if (!g.mens) return { ok: true, let: 'Er heeft nog niemand opgenomen; dit signaal is niet doorgegeven.' };
       if (typeof sseToOffice === 'function') {
-        try { sseToOffice('servicebel', { kind, gesprek: g.id, zaak: g.zaak, payload: payload || null }); } catch (e) {}
+        try { sseToOffice('servicebel', bericht, { mens: g.mens, balie: true }); } catch (e) {}
       }
     } else if (typeof sseToCustomer === 'function') {
-      try { sseToCustomer(g.melder, 'servicebel', { kind, gesprek: g.id, zaak: g.zaak, payload: payload || null }); } catch (e) {}
+      try { sseToCustomer(g.melder, 'servicebel', bericht); } catch (e) {}
     }
     return { ok: true };
   }

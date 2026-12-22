@@ -1,7 +1,7 @@
 /* Backoffice (deelmodule): inloggen, het beveiligingslog, de tijdlijn, export, de live-stream en de status.
    Draait op de gedeelde kern; gemount vanuit routes/office.js. */
 module.exports = (octx) => {
-  const { kern, officeQueryMag } = octx;
+  const { kern, officeQueryMag, officeQueryWie } = octx;
   const { OFFICE_CODE, app, archief, crypto, db, loginFails, noteFailedTry, officeAuth, kluisAuth, officeState,
           rememberSession, sessionFor, sseClients, tooManyTries, totpOk, veiligGelijk, logInlog, securityLogKeten,
           handelingsspoor, sessiestroom } = kern;
@@ -146,7 +146,7 @@ app.get('/api/office/stream', async (req, res) => {
      sluit hem bij een intrekking, en kern/sse.js vraagt voor elk bericht opnieuw
      of het token nog een kantoortoken is. */
   const oSess = sessionFor(tok);
-  const client = { office: true, res, sid: (oSess && oSess.sid) || null, geldig: () => officeQueryMag(tok) };
+  const client = { office: true, res, sid: (oSess && oSess.sid) || null, geldig: () => officeQueryMag(tok), ...officeQueryWie(tok) };
   sseClients.push(client);
   const ping = setInterval(() => res.write(': ping\n\n'), 25000);
   req.on('close', () => { clearInterval(ping); const i = sseClients.indexOf(client); if (i >= 0) sseClients.splice(i, 1); });

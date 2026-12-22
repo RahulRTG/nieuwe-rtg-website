@@ -14,6 +14,9 @@
    5. BEELD EN GELUID KOMEN AAN. "Opgenomen" is nog geen verbinding: de cockpit
       luisterde ooit naar de verkeerde stroom, en toen stond alles hierboven
       groen terwijl geen enkel gesprek tot stand kwam.
+   6. EEN TWEEDE OPROEP LAAT HET LOPENDE GESPREK STAAN. De rinkel tekende het
+      werkblad opnieuw en nam de gesprekskaart mee: geen beeld en geen
+      ophangknop meer, terwijl het lid doordeelde en de microfoon open bleef.
 
    Draait alleen waar Playwright met een passende browser staat; anders
    overgeslagen. Draai: npm run e2e */
@@ -142,39 +145,108 @@ test('de cockpit ziet de oproep rinkelen en neemt op', { skip: geenBrowser(pw) }
   });
 });
 
+/* Een lopende meekijksessie: het lid deelt, de medewerker kijkt mee. */
+async function meekijken(page, base, token, balie, ctx) {
+  const { zaak } = await api(base, '/api/service/open', { titel: 'Kijk even mee', tekst: 'Het lukt niet' }, token);
+  /* Alleen de schermkiezer is nagebootst; de track is echt en rijdt over de
+     echte WebRTC-verbinding. */
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const doek = document.createElement('canvas'); doek.width = 640; doek.height = 360;
+      const pen = doek.getContext('2d'); let n = 0;
+      setInterval(() => { pen.fillStyle = n++ % 2 ? '#fff' : '#000'; pen.fillRect(0, 0, 640, 360); }, 50);
+      return doek.captureStream(15);
+    };
+  });
+  await page.goto(base + '/apps/service-bel.html?ondersteuning=1&zaak=' + zaak.id, { waitUntil: 'domcontentloaded' });
+  await page.click('#bSupport', { timeout: 20000 });
+  await page.waitForSelector('#bDeel', { timeout: 20000 });
+  assert.equal(await page.locator('#bDeel').isDisabled(), true, 'delen kan al voordat er een medewerker is');
+
+  const kantoor = await ctx.newPage();
+  await kantoor.addInitScript((t) => { try { localStorage.setItem('rtg_office_token', t); } catch (e) {} }, balie);
+  await kantoor.goto(base + '/apps/service.html', { waitUntil: 'domcontentloaded' });
+  await kantoor.click('#tBel', { timeout: 20000 });
+  await kantoor.click('[data-neem]', { timeout: 20000 });
+
+  await page.waitForSelector('#bDeel:not([disabled])', { timeout: 20000 });
+  const sporen = () => kantoor.evaluate(() => {
+    const v = document.querySelector('#bExtern'), s = v && v.srcObject;
+    return { beeld: s ? s.getVideoTracks().length : 0, geluid: s ? s.getAudioTracks().length : 0 };
+  });
+  assert.deepEqual(await sporen(), { beeld: 0, geluid: 1 }, 'er is beeld voordat het lid iets deelt, of er is geen geluid');
+
+  await page.click('#bDeel');
+  await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
+  assert.deepEqual(await sporen(), { beeld: 1, geluid: 1 }, 'het gedeelde scherm heeft het geluid van het lid vervangen');
+  return { kantoor, zaak };
+}
+
 test('een RTG-lid deelt zijn scherm, en de medewerker krijgt beeld en houdt geluid', { skip: geenBrowser(pw) }, async () => {
+  await metLid('rtg', meekijken);
+});
+
+test('een tweede oproep laat het lopende gesprek en het werkblad staan', { skip: geenBrowser(pw) }, async () => {
   await metLid('rtg', async (page, base, token, balie, ctx) => {
-    const { zaak } = await api(base, '/api/service/open', { titel: 'Kijk even mee', tekst: 'Het lukt niet' }, token);
-    /* Alleen de schermkiezer is nagebootst; de track is echt en rijdt over de
-       echte WebRTC-verbinding. */
-    await page.addInitScript(() => {
-      navigator.mediaDevices.getDisplayMedia = async () => {
-        const doek = document.createElement('canvas'); doek.width = 640; doek.height = 360;
-        const pen = doek.getContext('2d'); let n = 0;
-        setInterval(() => { pen.fillStyle = n++ % 2 ? '#fff' : '#000'; pen.fillRect(0, 0, 640, 360); }, 50);
-        return doek.captureStream(15);
-      };
+    const { kantoor, zaak } = await meekijken(page, base, token, balie, ctx);
+    const leeft = () => kantoor.evaluate(() => {
+      const v = document.querySelector('#bExtern'), s = v && v.srcObject;
+      return { ophangen: !!document.querySelector('#bStop'), speelt: !!v && !v.paused,
+        sporen: s ? s.getTracks().filter(x => x.readyState === 'live').length : 0 };
     });
-    await page.goto(base + '/apps/service-bel.html?ondersteuning=1&zaak=' + zaak.id, { waitUntil: 'domcontentloaded' });
-    await page.click('#bSupport', { timeout: 20000 });
-    await page.waitForSelector('#bDeel', { timeout: 20000 });
-    assert.equal(await page.locator('#bDeel').isDisabled(), true, 'delen kan al voordat er een medewerker is');
+    const heel = { ophangen: true, speelt: true, sporen: 2 };
+    assert.deepEqual(await leeft(), heel);
 
-    const kantoor = await ctx.newPage();
-    await kantoor.addInitScript((t) => { try { localStorage.setItem('rtg_office_token', t); } catch (e) {} }, balie);
-    await kantoor.goto(base + '/apps/service.html', { waitUntil: 'domcontentloaded' });
+    const ander = (await api(base, '/api/auth/register', { name: 'Tweede Lid', email: 'tweede@x.nl', phone: '0612345799',
+      password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+    const zaak2 = (await api(base, '/api/service/open', { titel: 'Ik ook', tekst: 'Graag hulp' }, ander)).zaak;
+    const rinkel = async () => (await api(base, '/api/service/bel', { id: zaak2.id, ondersteuning: true }, ander)).gesprek.id;
+    const tweede = await rinkel();
+    const neem = '[data-neem="' + tweede + '"]';
+    await kantoor.waitForSelector(neem, { timeout: 20000 });
+    assert.deepEqual(await leeft(), heel, 'de tweede oproep veegde het lopende gesprek weg');
+
+    /* Een gesprek tegelijk: anders hoort het eerste lid het tweede gesprek mee. */
+    await kantoor.click(neem);
+    await kantoor.waitForFunction(() => /nog in gesprek/.test(document.querySelector('#melding').textContent), null, { timeout: 20000 });
+    const stand = async () => Object.fromEntries((await api(base, '/api/office/service/gesprekken', {}, balie))
+      .gesprekken.map(g => [g.zaak, g.status]));
+    assert.deepEqual(await stand(), { [zaak.id]: 'bezig', [zaak2.id]: 'rinkelt' });
+
+    await kantoor.click('#bOpen');
+    await kantoor.waitForSelector('#main .cockpit', { timeout: 20000 });
+    assert.deepEqual(await leeft(), heel, '"Open de zaak" veegde het lopende gesprek weg');
+
+    await kantoor.click('#bStop');
+    await page.waitForFunction(() => /beëindigd/.test(document.querySelector('#stand').textContent), null, { timeout: 20000 });
+    await kantoor.waitForFunction(() => !document.querySelector('#bStop'), null, { timeout: 20000 });
+    assert.equal(await kantoor.locator('#main .cockpit').count(), 1, 'ophangen haalde de medewerker uit de zaak');
+    assert.deepEqual(await stand(), { [zaak2.id]: 'rinkelt' });
+
+    /* En na het ophangen kan de volgende gewoon. Op een trage lijn lijkt er na
+       een klik niets te gebeuren; wie dan een ander aanklikt, neemt er toch een op. */
+    const derde = (await api(base, '/api/service/bel', { id: zaak.id, ondersteuning: true }, token)).gesprek.id;
+    await kantoor.route('**/gesprek/neem', async (r) => { await new Promise(k => setTimeout(k, 600)); await r.continue(); });
+    await kantoor.click('#terug');
     await kantoor.click('#tBel', { timeout: 20000 });
-    await kantoor.click('[data-neem]', { timeout: 20000 });
+    await kantoor.click(neem, { timeout: 20000 });
+    await kantoor.click('[data-neem="' + derde + '"]');
+    await kantoor.waitForSelector('#bStop', { timeout: 20000 });
+    await kantoor.waitForTimeout(900);
+    assert.deepEqual(await stand(), { [zaak2.id]: 'bezig', [zaak.id]: 'rinkelt' }, 'er zijn twee gesprekken tegelijk aangenomen');
 
-    await page.waitForSelector('#bDeel:not([disabled])', { timeout: 20000 });
-    const sporen = () => kantoor.evaluate(() => {
-      const s = document.querySelector('#bExtern').srcObject;
-      return { beeld: s ? s.getVideoTracks().length : 0, geluid: s ? s.getAudioTracks().length : 0 };
+    /* Een oproep trekt de medewerker ook niet uit een ander blad. Zou hij dat
+       doen, dan vraagt hij de belrij op in dezelfde tel als hij de rinkel hoort. */
+    await kantoor.click('#tKwaliteit');
+    await kantoor.waitForFunction(() => /Zonder opnieuw uitleggen/.test(document.querySelector('#main').textContent), null, { timeout: 20000 });
+    await kantoor.evaluate(() => {
+      window.__rij = 0; window.__rinkels = 0;
+      const haal = window.fetch;
+      window.fetch = (...a) => { if (/service\/gesprekken$/.test(String(a[0]))) window.__rij += 1; return haal(...a); };
+      BELBRON.addEventListener('servicebel', () => { window.__rinkels += 1; });
     });
-    assert.deepEqual(await sporen(), { beeld: 0, geluid: 1 }, 'er is beeld voordat het lid iets deelt, of er is geen geluid');
-
-    await page.click('#bDeel');
-    await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
-    assert.deepEqual(await sporen(), { beeld: 1, geluid: 1 }, 'het gedeelde scherm heeft het geluid van het lid vervangen');
+    await rinkel();
+    await kantoor.waitForFunction(() => window.__rinkels > 0, null, { timeout: 20000 });
+    assert.equal(await kantoor.evaluate(() => window.__rij), 0, 'een oproep verving het blad waar de medewerker op zat');
   });
 });

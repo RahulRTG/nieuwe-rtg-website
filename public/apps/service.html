@@ -102,7 +102,13 @@
   <button class="knop" id="ververs">Verversen</button>
 </header>
 
-<main id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></main>
+<!-- HET LOPENDE GESPREK STAAT NAAST HET WERKBLAD EN NIET ERIN. Elk blad schrijft
+     #main opnieuw; stond de gesprekskaart daar, dan veegde een tweede oproep of
+     "Open de zaak" het beeld en de ophangknop weg terwijl het lid doordeelde. -->
+<main>
+<div id="belblad"></div>
+<div id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></div>
+</main>
 <div class="melding" id="melding" role="status"></div>
 
 <script src="/shared/media.js"></script>
@@ -383,6 +389,7 @@ function bindZaak(z) {
 /* -------------------------------------------------------------- patronen -- */
 async function patronen() {
   const d = await api('patronen', {});
+  STAND.blad = 'patronen';
   $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
     + '<button class="knop" aria-current="true">Patronen</button>'
     + '<button class="knop" id="tFouten">Foutsignalen</button>'
@@ -419,6 +426,7 @@ async function patronen() {
 /* ---------------------------------------------------------- foutsignalen -- */
 async function fouten() {
   const d = await api('foutsignalen', {});
+  STAND.blad = 'fouten';
   const t = d.tel || {};
   $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
     + '<button class="knop" id="tPatronen">Patronen</button>'
@@ -452,6 +460,7 @@ async function fouten() {
    is precies wat BESTUUR.md verbiedt. */
 async function kanalen() {
   const d = await api('kanalen', {});
+  STAND.blad = 'kanalen';
   const rij = (k) => '<div class="waarom"><b>' + esc(k.naam) + '</b> &middot; '
     + '<span class="stil">' + esc(k.stand) + ' (' + esc(k.graad) + ')</span>'
     + (k.adres ? '<br><code>' + esc(k.adres) + '</code>' : '')
@@ -481,6 +490,7 @@ async function kanalen() {
 
 async function kwaliteit() {
   const d = await api('kwaliteit', {});
+  STAND.blad = 'kwaliteit';
   const maat = (m) => m.nietTeZeggen
     ? '<span class="stil">niet te zeggen &middot; ' + esc(m.waarom) + '</span>'
     : esc(m.procent) + '% <span class="stil">(' + esc(m.deel) + ' van ' + esc(m.van) + ')</span>';
@@ -514,7 +524,7 @@ async function kwaliteit() {
    aannemen. De WebRTC-dans staat in /shared/servicebel.js en is dezelfde als
    die van het lid; twee kopieen van dezelfde onderhandeling lopen gegarandeerd
    uit elkaar. */
-let BELMOTOR = null, BELGESPREK = null, BELBRON = null, BELMEE = null;
+let BELMOTOR = null, BELGESPREK = null, BELBRON = null, BELMEE = null, BELNEEMT = false;
 
 function belLuister() {
   if (!window.EventSource || BELBRON) return;
@@ -524,7 +534,9 @@ function belLuister() {
   BELBRON.addEventListener('servicebel', (ev) => {
     let d = null; try { d = JSON.parse(ev.data); } catch (e) { return; }
     if (!d) return;
-    /* Een rinkel is voor iedereen; een signaal alleen voor wie opnam. */
+    /* Een rinkel is voor de hele balie, een signaal alleen voor wie opnam. Dat
+       regelt de server (kern/service/gesprek-lijn.js); de toets hieronder houdt
+       alleen twee tabbladen van dezelfde medewerker uit elkaar. */
     if (d.kind === 'rinkelt') { if (STAND.blad === 'bel') poging(belrij); return; }
     if (!BELGESPREK || d.gesprek !== BELGESPREK.id || !BELMOTOR) return;
     BELMOTOR.ontvang(d.kind, d.payload);
@@ -535,6 +547,9 @@ async function belrij() {
   STAND.blad = 'bel';
   belLuister();
   const d = await api('gesprekken', {});
+  /* Een oproep ververst deze rij vanzelf. Is de medewerker intussen doorgeklikt,
+     dan blijft staan wat hij nu voor zich heeft. */
+  if (STAND.blad !== 'bel') return;
   $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
     + '<button class="knop" id="tPatronen">Patronen</button>'
     + '<button class="knop" id="tFouten">Foutsignalen</button>'
@@ -552,14 +567,24 @@ async function belrij() {
       : '<p class="sub">Niemand aan de lijn.</p>')
     + '<p class="stil">Bellen hoort bij de Lifestyle- en Business Pass. Een RTG-lid dat een mens wil, '
     + 'komt in de wachtrij terecht met de stand &quot;wacht op een mens&quot; \u2014 dat is een ondergrens en geen belknop.</p>'
-    + '</div><div id="belblad"></div>';
+    + '</div>';
   $('#tWachtrij').onclick = () => poging(wachtrij); $('#tPatronen').onclick = () => poging(patronen);
   $('#tFouten').onclick = () => poging(fouten); $('#tKwaliteit').onclick = () => poging(kwaliteit);
   document.querySelectorAll('[data-neem]').forEach(b => { b.onclick = () => poging(() => neemOp(b.dataset.neem)); });
 }
 
 async function neemOp(id) {
-  const r = await api('gesprek/neem', { gesprek: id });
+  /* EEN GESPREK TEGELIJK. De kaart blijft staan als er een tweede oproep
+     rinkelt, dus staat er dan ook een knop Opnemen. Zonder deze grendel
+     overschreef die het lopende gesprek, en deelt dat lid door zonder dat hier
+     nog iemand kan ophangen. */
+  if (BELNEEMT || (BELMOTOR && BELMOTOR.actief)) return meld('U bent nog in gesprek. Hang eerst op.');
+  BELNEEMT = true;
+  let r;
+  try {
+    if (BELGESPREK) await belStop();
+    r = await api('gesprek/neem', { gesprek: id });
+  } finally { BELNEEMT = false; }
   BELGESPREK = r.gesprek;
   $('#belblad').innerHTML = '<div class="kaart"><h2>Gesprek ' + esc(r.gesprek.id) + '</h2>'
     + '<p class="sub" id="belStand">Verbinden&hellip;</p>'
@@ -583,9 +608,15 @@ async function neemOp(id) {
     rol: 'opnemer', video: !!r.gesprek.video, token: TOKEN,
     elLokaal: $('#bLokaal'), elExtern: $('#bExtern'),
     stuur: (kind, payload) => api('gesprek/signaal', { gesprek: r.gesprek.id, kind, payload }),
-    opStand: (stand) => { const el = $('#belStand'); if (el) el.textContent = stand; },
+    opStand: (stand) => {
+      const el = $('#belStand'); if (el) el.textContent = stand;
+      /* De kaart blijft staan tot de medewerker hem sluit: wat er in de
+         meeleesbaan staat, wordt nergens bewaard en is misschien nog nodig. */
+      const b = $('#bStop'); if (b && stand === 'opgehangen') b.textContent = 'Sluiten';
+    },
     opTekst: (regel) => { if (BELMEE && regel) BELMEE.voed(regel, { wie: 'De beller', bron: 'mens' }); }
   });
+  if (STAND.blad === 'bel') poging(belrij);
   if (!(await BELMOTOR.start())) meld('Wij kunnen uw microfoon niet gebruiken.');
 }
 
@@ -593,8 +624,9 @@ async function belStop() {
   if (BELMOTOR) BELMOTOR.stop();
   if (BELGESPREK) await api('gesprek/eind', { gesprek: BELGESPREK.id });
   BELGESPREK = null; BELMOTOR = null;
+  $('#belblad').innerHTML = '';
   meld('Opgehangen.');
-  await belrij();
+  if (STAND.blad === 'bel') await belrij();
 }
 
 /* ------------------------------------------------------------------ start -- */

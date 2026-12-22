@@ -11,10 +11,10 @@
    Net zo dun als de andere helft: auth, doorgeven aan kern/comm, antwoord
    terug. Elke regel staat in de kern, want daar komt ook elke andere module
    langs. */
-module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij }) => {
+module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort }) => {
   app.post('/api/comm/wijzig', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { comm.wijzig(mij(req), req.body.id, req.body.berichtId, req.body.tekst); res.json({ ok: true }); }
+    try { poort.schrijf(mij(req), req.body.id, req.body.tekst); comm.wijzig(mij(req), req.body.id, req.body.berichtId, req.body.tekst); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
   app.post('/api/comm/wis', auth, (req, res) => {
@@ -24,7 +24,7 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij }) => {
   });
   app.post('/api/comm/reactie', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json({ ok: true, reacties: comm.reactie(mij(req), req.body.id, req.body.berichtId, req.body.teken) }); }
+    try { poort.schrijf(mij(req), req.body.id); res.json({ ok: true, reacties: comm.reactie(mij(req), req.body.id, req.body.berichtId, req.body.teken) }); }
     catch (e) { fout(res, e); }
   });
 
@@ -49,7 +49,7 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij }) => {
      te kosten. */
   app.post('/api/comm/typt', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { comm.typtNu(mij(req), req.body.id); res.json({ ok: true }); }
+    try { poort.schrijf(mij(req), req.body.id); comm.typtNu(mij(req), req.body.id); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
 
@@ -58,7 +58,7 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij }) => {
      de kern, zodat hij ook geldt als een module hem aanroept. */
   app.post('/api/comm/por', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { comm.nudge(mij(req), req.body.id); res.json({ ok: true }); }
+    try { poort.schrijf(mij(req), req.body.id); comm.nudge(mij(req), req.body.id); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
 

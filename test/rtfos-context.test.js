@@ -80,6 +80,11 @@ function bouwContext() {
   ctx.giftMachtigingWeg = () => [];
   ctx.bronUitGift = () => null;
   ctx.winkelOntvanger = () => null;
+  /* Uit de state die de server meegeeft (kern/rtfos/index.js, de Object.assign
+     bovenaan; gezet in opzet/kernlaag7.js). gift-maand.js leest ze LUI en
+     controleert zelf of ze er zijn. */
+  ctx.lopendePas = () => false;
+  ctx.volgendePas = () => null;
   return ctx;
 }
 

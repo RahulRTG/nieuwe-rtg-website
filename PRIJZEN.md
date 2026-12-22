@@ -1933,8 +1933,25 @@ Code: `server/kern/pasladder.js` (aanbod en bodems), getoetst in
   overeenkomst van ten minste vijf jaar (`GIFT.md` besluit 2). Het scherm belooft
   dus geen aftrek.
 - Hij komt bovenop de 30%-afdracht en vervangt die niet.
-- **Nog niet gebouwd.** Eenmalige giften en jaarlijkse vijfjaarsplannen bestaan;
-  een automatische maandelijkse incasso niet. Dat is een eigen wijziging.
+- **Gebouwd op 22 december 2026** in `server/kern/rtfos/gift-maand.js`, met de
+  routes `/api/rtfos/gift/maand/{mijn,zet,stop}`. Het oormerk "lokaal" is de
+  **stad** van de gift; alleen een stad die open is kan hem ontvangen.
+  - **Leden** (een lopende, getekende pas): na elke **bevestigde** pasbetaling
+    gaat de gift uit het **RTG Pay-saldo** van het lid naar de wallet van de
+    stichting, langs dezelfde giftbetaling als een losse gift. Er is dus geen
+    regel op de Stripe-factuur en RTG houdt geen geld van derden vast. Een
+    jaartermijn geeft de maanden van dat jaar in één keer; wie zijn jaar al had
+    betaald, begint bij de volgende pastermijn. Is er te weinig saldo, dan wordt
+    die termijn **overgeslagen met de reden erbij**; er wordt niets ingehaald.
+  - **Niet-leden** tekenen een **machtiging** (maximum per incasso, alleen de
+    laatste vier tekens van de rekening). **Er wordt niets geïnd**: dat vraagt
+    een incassocontract en een incassant-ID op naam van de stichting. Elk
+    antwoord zegt dat met `geindNu: false`. Zodra dat contract er is, hoeft
+    alleen de afschrijving te worden aangesloten.
+  - **Het scherm** staat op `/apps/foundation/geven.html`: eerst zien wat er
+    gebeurt, dan bevestigen. Een overgeslagen termijn geeft het lid bericht.
+  - **Het kantoor** kiest de giftvormen en legt het incassocontract vast op het
+    RTF-kantoorscherm, onder Giften. Openzetten blijft een besluit van de boardroom.
 
 ### 10.4 AI-credits voor extern AI-gebruik
 
@@ -1984,8 +2001,8 @@ automatisch aanvullen met maandmaximum).
    Nu zijn het twee lagen met hetzelfde getal, en verhoogt een gekochte bundel
    de budgetgrens niet. Het budget gaat op in het tegoed, zodat er één bron is
    voor wat een lid extern mag gebruiken. Aparte wijziging.
-2. **De maandgift** (10.3) komt er op twee manieren (besloten 22 december
-   2026): voor **leden** als aparte regel zonder btw op de pasfactuur, met één
-   betaling; voor **niet-leden** als eigen maandincasso via de wallet van de
-   RTFoundation. Aparte wijziging.
+2. **De maandgift** (10.3) — **gebouwd op 22 december 2026**, op twee
+   manieren: voor **leden** samen met de pasbetaling uit het RTG Pay-saldo, voor
+   **niet-leden** met een eigen machtiging waarvan nog niets wordt geïnd. Open
+   blijft: het incassocontract van de stichting en de koppeling met haar bank.
 3. **Serviceprofielen** per pas (§7.3) blijven open.

@@ -2,13 +2,13 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-22",
   "gemeten": {
-    "bestanden": 3450,
-    "domeinenTotaal": 822,
-    "koopbareVormen": 645,
+    "bestanden": 3456,
+    "domeinenTotaal": 823,
+    "koopbareVormen": 646,
     "koopbareDomeinen": 138,
     "envelopDrempel": 9,
     "envelop": 38,
-    "veldenDomeineigen": 825,
+    "veldenDomeineigen": 824,
     "veldenNietEnvelop": 1111,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
@@ -17,9 +17,9 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 134,
+    "optellingen": 135,
     "optelDomeinen": 64,
-    "optelCenten": 72,
+    "optelCenten": 73,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 57
@@ -3049,6 +3049,16 @@
       ]
     },
     {
+      "domein": "kern/rtfos",
+      "plekken": 5,
+      "waar": [
+        "server/kern/rtfos/donateur.js",
+        "server/kern/rtfos/geld.js",
+        "server/kern/rtfos/gift-incasso.js",
+        "server/kern/rtfos/inkoop-sluiten.js"
+      ]
+    },
+    {
       "domein": "kern/commercie",
       "plekken": 4,
       "waar": [
@@ -3076,16 +3086,6 @@
         "server/kern/magnaat-leven/groei.js",
         "server/kern/magnaat-leven/volgende.js",
         "server/kern/magnaat-leven/weergave.js"
-      ]
-    },
-    {
-      "domein": "kern/rtfos",
-      "plekken": 4,
-      "waar": [
-        "server/kern/rtfos/donateur.js",
-        "server/kern/rtfos/geld.js",
-        "server/kern/rtfos/inkoop-sluiten.js",
-        "server/kern/rtfos/winkel.js"
       ]
     },
     {

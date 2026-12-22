@@ -108,6 +108,11 @@
     <div class="sec">Neemt RTG giften aan voor de stichting?</div>
     <div id="giftIn"><div class="leeg">Laden...</div></div>
   </div>
+  <!-- Maandgiften en het incassocontract (kantoor-incasso.js). -->
+  <div class="kaart" id="incassoKaart">
+    <div class="sec">Maandgiften en automatische incasso</div>
+    <div id="incassoIn"><div class="leeg">Laden...</div></div>
+  </div>
   <!-- rtgdeel-vast: het kamerdetail hoort bij geen enkel deel. De pagina zet
        het zelf open en dicht bij het rooster hierboven; zo blijft dat werken
        met het menu erbij. -->
@@ -285,6 +290,7 @@ const giftApi = (pad, body) => fetch('/api/rtfos/gift/' + pad, {
    manier om een token mee te sturen is een tweede plek die kan verlopen. */
 const kop = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN });
 
+const VORM_TEKST = { eenmalig: 'Eenmalig', geoormerkt: 'Voor een project', periodiek: 'Meerjarig' };
 const ANBI_TEKST = { onbekend: 'Niet vastgelegd', nee: 'Geen ANBI', aangevraagd: 'Aanvraag loopt', ja: 'ANBI' };
 
 async function giftTeken() {
@@ -303,9 +309,15 @@ async function giftTeken() {
             (x.blokkeert === false ? ' <i>(houdt de knop niet tegen)</i>' : '') + '</div>').join('') + '</div>'
         : '') +
       '<div id="walletBlok" class="h-mt70"></div>' +
+      /* Besluit 2 uit GIFT.md. Deze knoppen ontbraken: "Open zetten" weigerde om
+         een vorm die nergens te kiezen was. */
+      '<div class="h-mt70"><div class="sec">Welke giften neemt de stichting aan?</div><div class="rij" id="giftVormen">' +
+        Object.keys(VORM_TEKST).map(v => '<button class="knop' + (g.vormen.includes(v) ? '' : ' stil') + '" data-vorm="' + v +
+          '" aria-pressed="' + g.vormen.includes(v) + '">' + (g.vormen.includes(v) ? '\u2713 ' : '') + VORM_TEKST[v] + '</button>').join('') +
+      '</div><div class="kpi h-mt30">De maandgift aan een lokale foundation loopt als eenmalige gift per termijn.</div></div>' +
       '<div class="h-mt70"><div class="sec">ANBI-status</div><div class="rij" id="giftAnbi">' +
         ['nee', 'aangevraagd', 'ja', 'onbekend'].map(x =>
-          '<button class="knop' + (g.anbi === x ? '' : ' stil') + '" data-anbi="' + x + '">' + ANBI_TEKST[x] + '</button>').join('') +
+          '<button class="knop' + (g.anbi === x ? '' : ' stil') + '" data-anbi="' + x + '" aria-pressed="' + (g.anbi === x) + '">' + (g.anbi === x ? '\u2713 ' : '') + ANBI_TEKST[x] + '</button>').join('') +
       '</div>' +
       (g.anbi === 'ja' ? '<div class="kpi h-mt30">RSIN ' + esc(g.rsin) + '</div>' : '') +
       '<div class="rij h-mt40"><input class="veld smal" id="giftRsin" placeholder="RSIN (9 cijfers)" value="' + esc(g.rsin || '') + '"></div>' +
@@ -314,6 +326,10 @@ async function giftTeken() {
 
     $('#giftWissel').addEventListener('click', () => giftZet({ stand: open ? 'dicht' : 'open' }));
     walletTeken(g);
+    $('#giftVormen').querySelectorAll('[data-vorm]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.vorm;
+      giftZet({ vormen: g.vormen.includes(v) ? g.vormen.filter(x => x !== v) : g.vormen.concat(v) });
+    }));
     $('#giftAnbi').querySelectorAll('[data-anbi]').forEach(b => b.addEventListener('click', () =>
       giftZet(b.dataset.anbi === 'ja'
         ? { anbi: 'ja', rsin: $('#giftRsin').value.trim() }
@@ -371,13 +387,19 @@ async function walletTeken(g) {
 }
 
 async function giftZet(lijf) {
+  /* Twee tikken achter elkaar rekenden allebei op de oude stand, en dan viel de
+     eerste keuze stil weg. Dicht tot het antwoord er is. */
+  const knoppen = [...document.querySelectorAll('#giftWissel, #giftVormen button, #giftAnbi button')];
+  knoppen.forEach(b => { b.disabled = true; });
   try { await giftApi('stand/zet', lijf); giftTeken(); }
-  catch (e) { const m = $('#giftMeld'); if (m) m.innerHTML = '<div class="melder fout">' + esc(e.message) + '</div>'; }
+  catch (e) { knoppen.forEach(b => { b.disabled = false; }); const m = $('#giftMeld'); if (m) m.innerHTML = '<div class="melder fout">' + esc(e.message) + '</div>'; }
 }
 /* Dezelfde reden als bij laad() en raadLaad() hierboven: zonder kantoorsessie
    staat de deur er al en bestaat #giftIn niet meer. */
 if (TOKEN) giftTeken();
 </script>
+<script src="kantoor-incasso.js"></script>
+<script>if (TOKEN) RTGIncasso.start({ $, esc, giftApi });</script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

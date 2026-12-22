@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
-    "mutationContracts": 5571,
+    "routes": 5705,
+    "mutationContracts": 5576,
     "screens": 329
   },
   "classifications": [
@@ -23317,10 +23317,10 @@
         "/api/rtfos"
       ],
       "behaviourEvidence": {
-        "routeCount": 213,
-        "mutationRoutes": 213,
-        "declaredMutationSemantics": 68,
-        "sourceFileCount": 10,
+        "routeCount": 218,
+        "mutationRoutes": 218,
+        "declaredMutationSemantics": 73,
+        "sourceFileCount": 12,
         "kernelDependencyCount": 1,
         "screenCount": 14,
         "sourceFiles": [
@@ -23328,7 +23328,9 @@
           "server/routes/rtfos/bescherming.js",
           "server/routes/rtfos/doelgroepen.js",
           "server/routes/rtfos/governance.js",
+          "server/routes/rtfos/incasso.js",
           "server/routes/rtfos/index.js",
+          "server/routes/rtfos/maandgift.js",
           "server/routes/rtfos/netwerk.js",
           "server/routes/rtfos/opvang.js",
           "server/routes/rtfos/portalen.js",

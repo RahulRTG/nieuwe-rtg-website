@@ -44,4 +44,6 @@ const CONTRACTEN = {
     'leest alleen na actuele profiel-, lidmaatschap- en relatiecontrole')
 };
 
-module.exports = { CONTRACTEN };
+/* De maandgift hangt hier aan en niet in ./mutatiecontracten.js: dat bestand zit
+   tegen zijn groottegrens, en dit zijn net als hierboven RTFoundation-routes. */
+module.exports = { CONTRACTEN: Object.assign({}, CONTRACTEN, require('./mutatiecontracten-maandgift').CONTRACTEN) };

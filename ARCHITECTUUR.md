@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5708 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5713 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5704 |
-| servermodules (`server/**/*.js`) | 5259 |
-| routebestanden (`server/routes/**`) | 701 |
-| kernmodules (`server/kern/**`) | 3284 |
+| API-endpoints | 5713 |
+| servermodules (`server/**/*.js`) | 5280 |
+| routebestanden (`server/routes/**`) | 705 |
+| kernmodules (`server/kern/**`) | 3294 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 482 |
-| toetsbestanden (`test/*.test.js`) | 3113 |
-| schermtoetsen (`test/*.e2e.js`) | 530 |
+| toetsbestanden (`test/*.test.js`) | 3122 |
+| schermtoetsen (`test/*.e2e.js`) | 531 |
 
 ## 2. De weg van een verzoek
 
@@ -148,7 +148,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3884 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3889 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 

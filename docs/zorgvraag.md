@@ -67,7 +67,7 @@ Zonder eigen voordeel doet niemand mee.
 |---|---|---|
 | Arts | Eén korte vraag in plaats van losse brieven en telefoontjes | Ongeveer een minuut per vraag (aanname) |
 | Ziekenhuis | Zekerheid over betaling en minder onbetaalde rekeningen | Een offerte en twee meldingen |
-| Verzekeraar | Volledige aanvragen, minder heen en weer | Vooraf antwoord geven |
+| Verzekeraar | Volledige aanvragen, minder heen en weer. Meer in [RTG voor verzekeraars](verzekeraars.md) | Vooraf antwoord geven; dat is gratis |
 | Gemeente | Ziet wat al is vergoed | Een besluit binnen de afgesproken tijd |
 
 ### Wie ziet wat

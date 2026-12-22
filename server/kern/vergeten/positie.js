@@ -36,6 +36,7 @@
 const POSITIE_TAKKEN = Object.freeze([
   ['mobOpdrachten', 'wisMobiliteit'],      // ritten: punten en reiziger eruit, de rit blijft
   ['mobReizen', 'wisMobiliteit'],          // eigen reisoverzichten: weg
+  ['mobHeleReizen', 'wisMobiliteit'],      // hele reizen: weg (de plekken staan er als tekst)
   ['mobFavorieten', 'wisMobiliteit'],      // eigen plekken: weg
   ['veilig', 'wisVeilig'],                 // plek, spoor, kring en alarmen
   ['ontmoetDates', 'wisOntmoeten'],        // date-positie en SOS-plek

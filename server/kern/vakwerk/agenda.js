@@ -15,6 +15,10 @@ module.exports = (ctx) => {
   const { save, findSupplier, boekingenVanZaak, genreVan, datumVan, tijdVan,
     geldigeTijd, naarMin, naarTijd } = ctx;
 
+  /* Een modehuis en een juwelier hebben geen vakwerkbord, maar verkopen wel tijd:
+     een prive-afspraak of een passessie heeft dezelfde uren en tijdvakken nodig. */
+  const heeftAgenda = s => !!(s && (genreVan(s) || ['modehuis', 'juwelier'].includes(s.type)));
+
   function urenVan(s) {
     const u = s.vakUren || {};
     return {
@@ -30,12 +34,12 @@ module.exports = (ctx) => {
   }
   function uren(code) {
     const s = findSupplier(code);
-    if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
+    if (!heeftAgenda(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     return { ok: true, uren: urenVan(s) };
   }
   function urenZet(code, data) {
     const s = findSupplier(code);
-    if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
+    if (!heeftAgenda(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     const nu = urenVan(s);
     const d = data || {};
     const dagen = Array.isArray(d.dagen) && d.dagen.length === 7 ? d.dagen.map(Boolean) : nu.dagen;
@@ -59,7 +63,7 @@ module.exports = (ctx) => {
   }
   function slots(code, serviceId, datum) {
     const s = findSupplier(code);
-    if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
+    if (!heeftAgenda(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(datum || ''))) return { status: 400, error: 'Kies een geldige datum.' };
     const dienst = (s.services || []).find(x => x.id === serviceId);
     const duur = (dienst && dienst.duurMin) || 60;

@@ -2,27 +2,27 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-22",
   "gemeten": {
-    "bestanden": 3456,
-    "domeinenTotaal": 822,
-    "koopbareVormen": 646,
-    "koopbareDomeinen": 139,
+    "bestanden": 3464,
+    "domeinenTotaal": 823,
+    "koopbareVormen": 662,
+    "koopbareDomeinen": 140,
     "envelopDrempel": 9,
-    "envelop": 39,
-    "veldenDomeineigen": 825,
-    "veldenNietEnvelop": 1111,
-    "gelijkendeVormparen": 20,
+    "envelop": 41,
+    "veldenDomeineigen": 831,
+    "veldenNietEnvelop": 1118,
+    "gelijkendeVormparen": 21,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
     "werkwoordCombinaties": 43,
-    "wagenVormen": 34,
-    "wagenVormenUniek": 31,
+    "wagenVormen": 36,
+    "wagenVormenUniek": 32,
     "wagenDomeinen": 22,
-    "optellingen": 135,
-    "optelDomeinen": 65,
+    "optellingen": 138,
+    "optelDomeinen": 66,
     "optelCenten": 72,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 58
+    "optelOnbekend": 61
   },
   "envelop": [
     "aantal",
@@ -57,20 +57,22 @@
     "status",
     "supplierCode",
     "titel",
+    "tot",
     "totaal",
     "totaalCenten",
     "uitleg",
     "valuta",
     "van",
     "vraag",
-    "wat"
+    "wat",
+    "zaak"
   ],
   "perWerkwoord": {
     "toon": 100,
     "prijs": 46,
     "beschikbaarheid": 59,
     "reserveer": 38,
-    "bevestig": 66,
+    "bevestig": 67,
     "lever": 27,
     "annuleer": 40,
     "retour": 10
@@ -115,7 +117,7 @@
       },
       "bewijs": {
         "toon": "aboBeeld",
-        "prijs": "prijsUit",
+        "prijs": "losKosten",
         "beschikbaarheid": "magVerkopen",
         "reserveer": "claim",
         "bevestig": "aboKoop",
@@ -543,7 +545,7 @@
       "bewijs": {
         "toon": "lijst",
         "prijs": "offerteAkkoord",
-        "beschikbaarheid": "reviewsOpen",
+        "beschikbaarheid": "heeftAgenda",
         "reserveer": "onderhoudHerinner",
         "bevestig": "offerteAkkoord",
         "annuleer": "offerteIntrek"
@@ -587,7 +589,7 @@
         "toon": "meldWachtlijst",
         "beschikbaarheid": "agendaVoor",
         "reserveer": "annuleerReservering",
-        "bevestig": "plaatsReview",
+        "bevestig": "plaats",
         "annuleer": "annuleerItem"
       },
       "telt": 5
@@ -1135,7 +1137,7 @@
       },
       "bewijs": {
         "toon": "lijst",
-        "beschikbaarheid": "openVan",
+        "beschikbaarheid": "lopend",
         "bevestig": "boek",
         "annuleer": "annuleer"
       },
@@ -1875,6 +1877,23 @@
       },
       "bewijs": {
         "toon": "overzicht"
+      },
+      "telt": 1
+    },
+    {
+      "domein": "kern/bestemmingsaanbod",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "bevestig": "plaats"
       },
       "telt": 1
     },
@@ -2984,6 +3003,18 @@
         "ledgerRef",
         "rail"
       ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/ervaring/tafel-vervang.js",
+      "b": "server/kern/luchthaven/gevolgen.js",
+      "domeinA": "kern/ervaring",
+      "domeinB": "kern/luchthaven",
+      "gedeeld": [
+        "keuze",
+        "tijd",
+        "was"
+      ]
     }
   ],
   "wagens": [
@@ -3022,6 +3053,16 @@
       ]
     },
     {
+      "domein": "kern/mobiliteit",
+      "plekken": 8,
+      "waar": [
+        "server/kern/mobiliteit/heelreis-plan.js",
+        "server/kern/mobiliteit/heelreis.js",
+        "server/kern/mobiliteit/reis.js",
+        "server/kern/mobiliteit/reisbeleid-toets.js"
+      ]
+    },
+    {
       "domein": "kern/horeca",
       "plekken": 7,
       "waar": [
@@ -3039,16 +3080,6 @@
         "server/kern/facturatie/betaalregeling.js",
         "server/kern/facturatie/creditnota.js",
         "server/kern/facturatie/herinnering.js"
-      ]
-    },
-    {
-      "domein": "kern/mobiliteit",
-      "plekken": 6,
-      "waar": [
-        "server/kern/mobiliteit/reis.js",
-        "server/kern/mobiliteit/reisbeleid-toets.js",
-        "server/kern/mobiliteit/reisplan-etappe.js",
-        "server/kern/mobiliteit/reisplan.js"
       ]
     },
     {

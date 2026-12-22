@@ -42,6 +42,14 @@ const SLEUTELS = {
   'POST /api/member/vluchten/order/voorstel': { leest: true },
   'POST /api/member/vluchten/reisinfo': { leest: true },
   'POST /api/lucht/orders': { leest: true },
+  /* De hele reis: drie lezen alleen. Loslaten en bijwerken brengen naar een
+     STAND (alles los; elke rit bij de vlucht van nu) en doen een tweede keer
+     niets. Een bewaard antwoord zou een tweede verschuiving laten opslokken. */
+  'POST /api/mob/heelreis/plan': { leest: true },
+  'POST /api/mob/heelreis/aanbod': { leest: true },
+  'POST /api/mob/heelreis/mijn': { leest: true },
+  'POST /api/mob/heelreis/loslaten': { nietIdempotent: true, waarom: 'brengt naar een stand (alles los); de handler is daar zelf idempotent op' },
+  'POST /api/mob/heelreis/bijwerken': { nietIdempotent: true, waarom: 'zet elke rit bij de huidige vlucht; wat al goed staat wordt overgeslagen' },
   /* Stoelen en prijs VERVANGEN een stand; terug naar een eerdere prijs binnen
      het venster is een echte derde stap en geen herhaling. */
   'POST /api/lucht/verkoop/zet': { nietIdempotent: true,

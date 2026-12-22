@@ -20,6 +20,9 @@ const leest = (mutatieId, toegang, waarom) => ({ mutatieId, herkomst: 'mens', to
   bewijs: { gemeten: PROEF, op: OP } });
 const beschermd = (mutatieId, toegang, gemeten) => ({ mutatieId, herkomst: 'mens', toegang, semantiek: { klasse: 'idempotent' },
   stand: 'PROTECTED', afgetekend, bewijs: { gemeten: PROEF + ': ' + gemeten, op: OP } });
+/* De hele reis heeft zijn eigen proef. */
+const REIS = 'test/heelreis.test.js en test/bestemmingsaanbod.test.js';
+const hr = c => JSON.parse(JSON.stringify(c).split(PROEF).join(REIS));
 const IN = { klasse: 'AUTHENTICATED' };
 
 const CONTRACTEN = {
@@ -33,7 +36,13 @@ const CONTRACTEN = {
   'POST /api/member/vluchten/order/wijzig': beschermd('member.vluchten.order.wijzig', eigen('de order uit `id`'),
     'een dubbele tik wijzigt een keer (versie 2 en niet 3); een oude versie of prijs geeft 409 zonder wijziging'),
   'POST /api/lucht/verkoop/zet': beschermd('lucht.verkoop.zet', IN,
-    'stoelen en prijs worden toegewezen en niet opgeteld; minder stoelen dan er vergeven zijn geeft 409')
+    'stoelen en prijs worden toegewezen en niet opgeteld; minder stoelen dan er vergeven zijn geeft 409'),
+  'POST /api/mob/heelreis/plan': hr(leest('mob.heelreis.plan', IN, 'Rekent een hele reis voor; er wordt niets gezet.')),
+  'POST /api/mob/heelreis/aanbod': hr(leest('mob.heelreis.aanbod', IN, 'Leest wat zaken op de bestemming vrij hebben; er wordt niets gezet.')),
+  'POST /api/mob/heelreis/mijn': hr(leest('mob.heelreis.mijn', IN, 'Geeft de eigen reizen terug; er wordt niets gezet.')),
+  'POST /api/mob/heelreis/boek': hr(beschermd('mob.heelreis.boek', IN, 'twintig keer dezelfde tik tegelijk boekt een reis; een breuk op elk onderdeel laat niets staan')),
+  'POST /api/mob/heelreis/loslaten': hr(beschermd('mob.heelreis.loslaten', eigen('de reis uit `id`'), 'een tweede keer geeft 409 en betaalt niets dubbel terug')),
+  'POST /api/mob/heelreis/bijwerken': hr(beschermd('mob.heelreis.bijwerken', eigen('de reis uit `id`'), 'nog een keer bijwerken verzet niets; andere kosten dan getoond geven 409'))
 };
 
 module.exports = { CONTRACTEN };

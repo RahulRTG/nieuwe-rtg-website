@@ -156,7 +156,10 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 | Eén order voor 1 tot 9 reizigers | Een order lukt helemaal of helemaal niet |
 | Andere vlucht, reiziger afmelden, annuleren | Eerst een voorstel, dan akkoord; is de prijs intussen anders, dan gebeurt er niets |
 | Geschrapte vlucht: omboeken zonder meerprijs | Ook als de nieuwe vlucht duurder is |
-| Zien wat er nog meer aan de reis vastzit | RTG noemt het hotel of vervoer, maar past het niet aan |
+| De hele reis in één keer: vervoer, vlucht, vervoer | Lukt één onderdeel niet, dan wordt alles teruggedraaid, ook een kaartje dat net betaald was |
+| Alle gevolgen van een andere vlucht in één overzicht | Hotel, tafel, taxi, activiteit en eigen agenda; van de verzekering zegt RTG dat het die niet kent |
+| Zelf een ander hotel of een andere tafel zoeken | De oude boeking blijft tot de nieuwe is bevestigd; na een nee vraagt RTG de volgende |
+| Regelen op de bestemming: slapen, eten, clubs, vip-shopping, wellness, activiteiten, huurauto | Alleen wat op die dagen echt vrij is; geen aanbod betekent geen regel |
 | Zes reisvragen met zekerheid, bron en tijd | Een bord dat achterloopt wordt "weten we nog niet" |
 
 | Er ontbreekt nog | Waarom dat telt |
@@ -168,6 +171,34 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 | Voorwaarden per tarief | RTG toont het prijsverschil, niet wat iemand echt terugkrijgt |
 | Aansluiting op NDC en ONE Order | Zonder dit kan een airline niet samenwerken met andere |
 | Andere paspoorten dan het Nederlandse | De Reiswijzer geeft nu alleen daarvoor een indicatie |
+
+### De hele reis als één geheel
+
+**De regel: de airline beheert de vlucht, RTG helpt de hele reis te regelen.** Zo werkt het nu:
+
+1. **Boeken.** Het lid kiest vertrekpunt, vlucht en eindpunt, ziet één totaal en tikt één keer. De
+   vlucht en de ritten worden eerst vastgelegd, de kaartjes als laatste, want daar beweegt geld.
+2. **Aankleden.** RTG laat zien wat er op de bestemming vrij is. Clubs alleen vanaf 18 jaar.
+   Vip-shopping is een afspraak die een modehuis of juwelier zelf aanbiedt; RTG verzint die niet.
+   Waar vooraf betaald moet worden, gaat het verder in de app die daarbij hoort.
+3. **Verschuiven.** Gaat de vlucht een dag later, dan staat per onderdeel wat er gebeurt. Een kamer
+   of tafel die niet duurder is, staat al aan. Kost hij meer, dan zet het lid hem zelf aan.
+4. **Doorzoeken.** Zegt een hotel nee, dan vraagt RTG het volgende in dezelfde plaats, nooit duurder
+   dan wat het lid goedkeurde. Lukt niets, dan blijft de oude boeking staan en krijgt het lid bericht.
+
+Wat dit niet doet:
+
+- **Alleen zaken en vervoerders die bij RTG zijn aangesloten.** Treinen, airlines en hotels van buiten
+  vragen elk een contract en een koppeling.
+- **Een aanvraag is geen bevestiging.** Een taxi is zeker als een chauffeur hem aanneemt, een kamer
+  als het hotel ja zegt.
+- **Kaartjes voor bus en trein gaan niet mee** als de vlucht verschuift. Dat beslist de vervoerder.
+- **Eén reis verkopen kan juridisch een pakketreis zijn.** Dan is de verkoper verantwoordelijk voor
+  het geheel en gelden er regels voor garantie. Laat dit nakijken voordat er echt geld loopt.
+
+De code: `server/kern/mobiliteit/heelreis*.js`, `server/kern/luchthaven/gevolgen.js`,
+`server/kern/bestemmingsaanbod.js`, `server/kern/verblijf/vervang.js` en
+`server/kern/ervaring/tafel-vervang.js`.
 
 ### De twintig modules
 
@@ -186,7 +217,7 @@ hierbij past, maar nog niet voor een airline.
 | Passagiersrechten | Alleen uitleg | Regels nagekeken door een jurist |
 | Verkoop en tarieven | Alleen een vaste prijs | Voorwaarden per tarief |
 | Hulp bij uitval | Alleen omboeken | Bed, eten en vervoer in één nacht regelen |
-| Bestemming (hotel, eten, vervoer) | Deels | Voorstel sturen naar de zaak zelf |
+| Bestemming (hotel, eten, clubs, winkels, vervoer) | Oefenversie | Een proef met echte zaken in één plaats |
 | Zakelijke reizen | Deels | Een bedrijf met eigen reisregels |
 | Extra hulp voor reizigers | Deels | Aanvraag die de luchthaven bevestigt |
 | Beveiliging en koppelingen | Deels | Keuring van buiten en een proefkoppeling |

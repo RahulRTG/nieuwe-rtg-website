@@ -31,4 +31,6 @@ function maakLogies({ db }) {
   return { logies: { overzicht } };
 }
 
-module.exports = { maakLogies };
+/* Slaapt men hier? Een spa heeft ook `rooms`, maar dat zijn behandelcabines. */
+const SLAAPHUIS = ['hotel', 'apartment', 'villa'];
+module.exports = { maakLogies, SLAAPHUIS };

@@ -39,7 +39,10 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   const ctx = { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
     id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt };
   const { boek, mijnVerblijven, annuleer } = require('./verblijf/gast')(ctx);
+  /* Verschuift de reis, dan zoekt RTG zelf een andere kamer (./verblijf/vervang). */
+  const { verblijfHerstel, verblijfVrij, naBesluit } = require('./verblijf/vervang')(ctx, { boek, annuleer });
+  ctx.naBesluit = naBesluit;
   const { beslis, checkIn, checkOut, noShow, gastDeur, kamerplanning, receptie } = require('./verblijf/receptie')(ctx);
 
-  return { verblijfBoek: boek, mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
+  return { verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
 };

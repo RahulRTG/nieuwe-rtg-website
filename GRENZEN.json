@@ -1201,8 +1201,10 @@
       "status"
     ],
     "mobiliteit": [
+      "bestemmingsaanbod",
       "mobiliteitKantoor",
       "mobiliteitLid",
+      "mobiliteitReis",
       "mobiliteitRit",
       "mobiliteitZaak",
       "stuur"

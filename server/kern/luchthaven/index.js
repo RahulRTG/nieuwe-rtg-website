@@ -16,6 +16,7 @@
                   Vleugel (vips onder protocolnaam) en de lounges
      ./orders     de vluchtorder van een lid (./order-regels rekent,
                   ./order-beeld toont, ./order-verkoop is de verkoper)
+     ./gevolgen   wat een andere vlucht doet met de rest van de reis
      ./reisinfo   zes reisvragen, met bron, tijd en zekerheid
    Vast patroon: maakLuchthaven(state) -> { lucht: api }. */
 const { demoAan } = require('../demostand');
@@ -141,6 +142,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
     vipVan, vipRond, publiek, _vluchtMaak, boardingPass,
     GATES, STANDS, HELIPADS, BANEN, BANDEN, CATEGORIEEN, LOUNGES,
     VERTREK_KETEN, AANKOMST_KETEN, DRAAI_TAKEN, KOFFER_KETEN, VIP_SOORTEN, VIP_PROTOCOL };
+  Object.assign(ctx, require('./gevolgen')(ctx));
   const verkoop = require('./order-verkoop')(ctx);
   const royaal = require('./royaal')(ctx);
   // mijn reizen (in ./vluchten) toont ook de eigen charteraanvragen
@@ -161,7 +163,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
   Object.assign(api, require('./vluchten')(ctx));
   Object.assign(api, require('./grond')(ctx));
   Object.assign(api, royaal, require('./orders')(ctx), require('./reisinfo')(ctx),
-    { verkoopZet: verkoop.verkoopZet, orderLijst: verkoop.orderLijst });
+    { verkoopZet: verkoop.verkoopZet, orderLijst: verkoop.orderLijst, reisVlucht: verkoop.reisVlucht, vluchtTijden: ctx.vluchtTijden });
   delete api.mijnCharters; // intern; de leden zien hem via mijn()
   return { lucht: api };
 }

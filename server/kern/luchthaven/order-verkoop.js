@@ -5,6 +5,7 @@
 'use strict';
 
 const R = require('./order-regels');
+const { tijden } = require('./gevolgen');
 
 module.exports = (ctx) => {
   const { boardingPass, vandaag, nu, schoon } = ctx;
@@ -18,8 +19,17 @@ module.exports = (ctx) => {
     if (!Number.isInteger(prijs) || prijs < 0 || prijs > 10000000) return { status: 400, error: 'Geef de prijs per stoel in hele centen.' };
     const al = R.bezet(l, v.id);
     if (stoelen < al) return { status: 409, error: 'Er zijn al ' + al + ' plaatsen vergeven; minder stoelen kan niet.' };
-    v.verkoop = { stoelen, prijs, door: schoon(actor, 60), at: nu() };
-    return { status: 200, ok: true, vluchtId: v.id, verkoop: { stoelen, prijs, bezet: al } };
+    /* Waar en wanneer de vlucht landt, als de verkoper dat weet. Zonder dit kan
+       niemand vervoer na de landing plannen, en dan zegt RTG dat ook. */
+    let aankomst = (v.verkoop && v.verkoop.aankomst) || null;
+    if (data && data.aankomst) {
+      const a = data.aankomst, minuten = Number(a.minuten), lat = Number(a.lat), lng = Number(a.lng), label = schoon(a.label, 60);
+      if (!Number.isInteger(minuten) || minuten < 10 || minuten > 1440 || !label || a.lat == null || a.lng == null ||
+        !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180)) return { status: 400, error: 'Geef bij de aankomst een naam, een plek en de vluchtduur in minuten.' };
+      aankomst = { label, lat, lng, minuten };
+    }
+    v.verkoop = { stoelen, prijs, aankomst, door: schoon(actor, 60), at: nu() };
+    return { status: 200, ok: true, vluchtId: v.id, verkoop: { stoelen, prijs, bezet: al, aankomst } };
   });
   const orderLijst = () => boardingPass.metLuchthaven(l => ({ ok: true, betaling: GEEN_BETALING,
     verkoop: l.vluchten.filter(v => R.teKoop(v, vandaag())).map(v => Object.assign(kort(v),
@@ -30,5 +40,13 @@ module.exports = (ctx) => {
 
   /* Voor het openbare bord: de prijs en of er plaats is, nooit hoeveel nog. */
   const koopBeeld = v => (R.teKoop(v, vandaag()) ? { prijs: v.verkoop.prijs, plaats: R.vrij(ctx.L(), v) > 0 } : null);
-  return { verkoopZet, orderLijst, koopBeeld };
+  /* Een vlucht zoals een hele reis hem nodig heeft (kern/mobiliteit/heelreis). */
+  function reisVlucht(id, aantal) {
+    const v = ctx.vind(String(id || '')), n = Number(aantal);
+    if (!Number.isInteger(n) || n < 1 || n > R.MAX_REIZIGERS) return { status: 400, error: 'Kies 1 tot ' + R.MAX_REIZIGERS + ' reizigers.' };
+    if (!R.teKoop(v, vandaag())) return { status: 404, error: 'Deze vlucht is niet te koop.' };
+    if (R.vrij(ctx.L(), v) < n) return { status: 409, error: 'Op deze vlucht is geen plaats voor iedereen.' };
+    return Object.assign(tijden(v), { prijs: v.verkoop.prijs });
+  }
+  return { verkoopZet, orderLijst, koopBeeld, reisVlucht };
 };

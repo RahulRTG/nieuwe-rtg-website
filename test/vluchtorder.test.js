@@ -27,7 +27,7 @@ const idem = () => 'idem-' + (++teller);
 /* De collectietransactie zoals de opslag haar belooft: een voor een, en bij een
    fout niets bewaard. Met een echte wachtbeurt ertussen, zodat gelijktijdige
    orders ook werkelijk door elkaar aankomen. */
-function wereld(reisVan) {
+function wereld(kern) {
   const db = { data: {} };
   let rij = Promise.resolve();
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => {
@@ -38,7 +38,8 @@ function wereld(reisVan) {
     return uit;
   }));
   const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie, crypto, visumtaakVan: () => null,
-    kern: () => ({ mijnReizen: reisVan || (() => ({ reizen: [] })) }) });
+    kern: () => Object.assign({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) },
+      agenda: { lijst: () => [] }, mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }, kern) });
   const vlucht = async (nummer, d, tijd, stoelen, prijs, bestemming) => {
     const v = lucht.vluchtMaak('t', { nummer, bestemming: bestemming || 'Lissabon', datum: dag(d), tijd }).vlucht;
     if (stoelen) assert.equal((await lucht.verkoopZet('t', v.id, { stoelen, prijs })).ok, true);
@@ -136,16 +137,39 @@ test('de grenzen: een ander lid, een oude prijs, te weinig stoelen, buiten de or
   assert.doesNotMatch(JSON.stringify(w.lucht.bord({})), /"bezet"|"stoelen"/, 'het bord noemt geen resterende stoelen');
 });
 
-test('het voorstel noemt de andere delen van de reis, en zegt het als het die niet kon lezen', async () => {
-  let delen = null;
-  const w = wereld(() => { if (!delen) throw new Error('stil'); return { reizen: [{ onderdelen: delen }] }; });
-  const a = await w.vlucht('RT910', 5, '10:00', 4, 10000);
+test('een dag later: een overzicht van alle gevolgen, over de apps heen', async () => {
+  const rij = (soort, titel, van, tijd, meer) => Object.assign({ soort, titel, van, tijd, kenmerk: titel }, meer);
+  const w = wereld({
+    reiswereld: { komend: () => ({ stil: [], komend: [rij('verblijf', 'Kamer', dag(5), null, { tot: dag(8) }), rij('activiteit', 'Museum', dag(7), '14:00')] }) },
+    ervaringLid: { agendaVoor: () => ({ dagen: [{ items: [{ soort: 'reservering', titel: 'Tafel', datum: dag(5), tijd: '20:00', ref: 't' }] }] }) },
+    agenda: { lijst: () => [{ id: 'a1', titel: 'Tandarts', datum: dag(6), tijd: '09:30' }, { id: 'a2', titel: 'Iets', datum: dag(6), tijd: null }, { id: 'a3', titel: 'Oud', datum: dag(6), tijd: null, gedaan: true }] }
+  });
+  const a = await w.vlucht('RT910', 5, '10:00', 4, 10000), b = await w.vlucht('RT911', 6, '10:00', 4, 12500);
   const o = (await maak(w, 'x', a, 1, 10000)).order;
-  const stil = await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'annuleer' });
-  assert.deepEqual(stil.voorstel.geraakt, { gelezen: false, delen: [] });
-  delen = [{ soort: 'vlucht', kenmerk: o.reizigers[0].boekingId }, { soort: 'verblijf', titel: 'Kamer', kenmerk: 'k1', van: dag(5) }];
-  const r = (await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'annuleer' })).voorstel.geraakt;
-  assert.deepEqual(r.delen.map(x => x.titel), ['Kamer']);
+  const voor = JSON.stringify(w.db.data);
+  const g = (await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'verplaats', vluchtId: b.id })).voorstel.gevolgen;
+  assert.equal(JSON.stringify(w.db.data), voor, 'kijken verandert niets');
+  const per = Object.fromEntries(g.regels.map(r => [r.titel, r]));
+  assert.equal(per.Kamer.uitkomst, 'zelf'); assert.match(per.Kamer.uitleg, /1 nacht later/);
+  assert.match(per.Tafel.uitleg, /nog niet vertrokken/);
+  assert.match(per.Tandarts.uitleg, /vlak ervoor/, 'de eigen agenda botst met de nieuwe vlucht');
+  assert.equal(per.Iets.uitkomst, 'nakijken', 'zonder tijd weten we het niet');
+  assert.equal(per.Museum.uitkomst, 'klopt', 'wat klopt staat er ook');
+  assert.equal(per['Uw reisverzekering'].uitkomst, 'nakijken');
+  assert.ok(!per.Oud && g.stil.length === 0);
+  const weg = (await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'annuleer' })).voorstel.gevolgen;
+  assert.ok(weg.regels.filter(r => r.titel === 'Kamer' || r.titel === 'Tafel').every(r => /Annuleer het apart/.test(r.uitleg)));
+});
+
+test('een bron die niet te lezen is wordt genoemd, en de rest blijft staan', async () => {
+  const w = wereld({ ervaringLid: { agendaVoor: () => { throw new Error('stuk'); } }, mobiliteitReis: null, agenda: { lijst: () => [{ id: 'a', titel: 'Tandarts', datum: dag(5), tijd: null }] } });
+  const a = await w.vlucht('RT910', 5, '10:00', 4, 10000), b = await w.vlucht('RT911', 6, '10:00', 4, 10000);
+  const o = (await maak(w, 'x', a, 1, 10000)).order;
+  const v = (await w.lucht.orderVoorstel(S('x'), o.id, { soort: 'verplaats', vluchtId: b.id })).voorstel;
+  assert.deepEqual(v.gevolgen.stil, ['tafels en evenementen', 'vervoer']);
+  assert.ok(v.gevolgen.regels.some(r => r.titel === 'Tandarts'));
+  const r = await w.lucht.orderWijzig(S('x'), o.id, { soort: 'verplaats', vluchtId: b.id, versie: 1, verschil: 0, idem: idem() });
+  assert.equal(r.ok, true); assert.equal(r.vervoer.mislukt.length, 1, 'de vlucht is verzet en het vervoer zegt dat het niet lukte');
 });
 
 test('reisinformatie: zes vragen, elk met stand, bron en tijd; een achterlopend bord wordt onbekend', () => {
@@ -198,7 +222,7 @@ test('over HTTP: personeel verkoopt, het lid boekt en wijzigt, en de deuren zijn
     assert.match(info.body.antwoorden[0].antwoord, /Portugal/);
     assert.match(info.body.antwoorden[0].antwoord, /01-01-2032/, 'de vervaldatum komt uit het eigen dossier');
     const p = await post('/api/member/vluchten/order/voorstel', { id: o.body.order.id, soort: 'reiziger-weg', nr: 2 }, lid);
-    assert.equal(p.body.voorstel.geraakt.gelezen, true);
+    assert.deepEqual(p.body.voorstel.gevolgen, { regels: [], bijkomend: 0, stil: [] });
     const w = await post('/api/member/vluchten/order/wijzig', { id: o.body.order.id, soort: 'reiziger-weg', nr: 2, versie: 1, verschil: p.body.voorstel.verschil, idem: 'http-2' }, lid);
     assert.equal(w.body.order.totaal, 14900);
     const staf = await post('/api/lucht/orders', {}, ops);

@@ -26,6 +26,7 @@
      cdt + cdt-tijden/-export    de Nederlandse taxiverplichting: diensten,
                                  arbeids-, rij- en rusttijden, en een export
      reisplan + reis             taxi en OV in EEN reis, met EEN overzicht
+     heelreis (-plan, -stappen, -volg)  de vlucht erbij: heel of niets geboekt
      reisbeleid + zakelijk       het reisbeleid van een werkgever: grenzen,
                                  goedkeuring en het maandoverzicht
 
@@ -42,6 +43,8 @@
    geen commerciele luchtvaart of zeevaart uit: die producten zijn een
    marktplaats voor gecertificeerde exploitanten, wat je terugziet in de
    boekingsvorm 'aanvraag' -- daar zit altijd een mens tussen. */
+
+const huisklok = require('../../lib/klok');
 
 function maakMobiliteit(state) {
   const { db, save, crypto, schoon, codenaamVan, haversine, etaMinutes, notify,
@@ -93,6 +96,11 @@ function maakMobiliteit(state) {
   Object.assign(ctx, require('./reisplan-etappe')(ctx));
   Object.assign(ctx, require('./reisplan')(ctx));
   Object.assign(ctx, require('./reis')(ctx));
+  // de hele reis: de vlucht erbij, alles in een keer, en het vervoer dat volgt
+  Object.assign(ctx, { lucht: state.lucht, bewerkCollectie, klok: () => huisklok.nu(), hierAlsNaam: require('./hiernaam')(ctx).hierAlsNaam });
+  for (const deel of ['plan', 'stappen']) Object.assign(ctx, require('./heelreis-' + deel)(ctx));
+  Object.assign(ctx, require('./heelreis')(ctx));
+  Object.assign(ctx, require('./heelreis-volg')(ctx));
   // de zakelijke laag: het beleid eerst, want de rittenmotor toetst eraan
   Object.assign(ctx, require('./reisbeleid')(ctx));
   // de toets staat apart (10 KB-lat); hij leunt op beleidVan/werktBij hierboven

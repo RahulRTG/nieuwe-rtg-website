@@ -918,7 +918,7 @@ const {
    ticketsVoorSlot, optieAan en zijnVrienden meeneemt. */
 const {
   reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
-  tafelplanning, reserveringTafel, reserveringKomst, walkIn,
+  tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
   annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
   betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer,
@@ -1483,7 +1483,7 @@ const kern = {
   ...require('./opzet/gastentoegang')({
     ervaring: {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
-      reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
+      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,

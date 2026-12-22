@@ -21,6 +21,8 @@ Object.assign(kern, require('../kern/reiswereld').maakReiswereld({ kern }));
    uw agenda staat. Bezit geen boeking; wat hij niet kan plaatsen legt hij los
    met de reden erbij. */
 Object.assign(kern, require('../kern/reizen').maakReizen({ kern }));
+/* Wat er op de bestemming echt te regelen is; leest de eigenaren, bezit niets. */
+Object.assign(kern, require('../kern/bestemmingsaanbod').maakBestemmingsaanbod({ kern }));
 /* RTG Kantoor (kern/kantoorwereld.js): dezelfde laag, maar dan over de
    kantoorwereld -- agenda, taken, documenten en gedeelde bestanden. Ook deze
    bezit niets en schrijft nooit; werken doet u in de specialist. Dezelfde

@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-22",
   "gemeten": {
-    "bestanden": 3456,
-    "vormen": 1722,
-    "velden": 2376,
-    "modules": 1012,
-    "domeinen": 343,
+    "bestanden": 3464,
+    "vormen": 1737,
+    "velden": 2382,
+    "modules": 1019,
+    "domeinen": 344,
     "envelopDrempel": 21,
     "envelop": 31,
-    "veldenDomeineigen": 1644,
-    "veldenGedeeldVanafVier": 241,
+    "veldenDomeineigen": 1648,
+    "veldenGedeeldVanafVier": 242,
     "gelijkendeVormparen": 65
   },
   "envelop": [
@@ -61,19 +61,19 @@
     },
     {
       "veld": "code",
-      "domeinen": 19,
+      "domeinen": 20,
       "waar": [
         "kern/arrivalpas",
+        "kern/bestemmingsaanbod",
         "kern/fiscaal",
         "kern/handelsketen",
         "kern/invoer-bevestiging",
-        "kern/livinglab",
-        "kern/luchthaven"
+        "kern/livinglab"
       ]
     },
     {
       "veld": "sinds",
-      "domeinen": 18,
+      "domeinen": 19,
       "waar": [
         "bedrijf",
         "kern/afdelingen",
@@ -276,6 +276,18 @@
       ]
     },
     {
+      "veld": "zaak",
+      "domeinen": 13,
+      "waar": [
+        "kern/appstore",
+        "kern/avond",
+        "kern/bestemmingsaanbod",
+        "kern/bureau",
+        "kern/commerce",
+        "kern/fiscaal"
+      ]
+    },
+    {
       "veld": "land",
       "domeinen": 13,
       "waar": [
@@ -357,18 +369,6 @@
         "kern/bureau",
         "kern/galerij",
         "kern/gedachten"
-      ]
-    },
-    {
-      "veld": "zaak",
-      "domeinen": 12,
-      "waar": [
-        "kern/appstore",
-        "kern/avond",
-        "kern/bureau",
-        "kern/commerce",
-        "kern/fiscaal",
-        "kern/mobiliteit"
       ]
     },
     {

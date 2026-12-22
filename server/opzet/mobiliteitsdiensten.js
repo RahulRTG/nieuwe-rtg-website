@@ -7,6 +7,7 @@ module.exports = state => {
   const bron = require('../kern/mobiliteit').maakMobiliteit(state);
   return Object.freeze({
     mobiliteitLid: vervoersdeur(bron, ["mobAanbod","mobMijn","mobVraag","mobAnnuleer","mobToegang","plekLijst","favZet","favLijst","ontvangstBevestig","ontvangstProbleem","pendelReserveer","pendelVoorMedewerker","beleidLees","besteedDezeMaand","reisPlan","reisBoek","reisMijn","reisAnnuleer","kaartKoop","kaartMijn","kaartAanbod","kaartToonVoor","aboKoop","aboMijn","aboAanbod"]),
+    mobiliteitReis: vervoersdeur(bron, ["heelPlan","heelBoek","heelMijn","heelLoslaten","heelBijwerken","heelGevolg","heelVolg"]),
     mobiliteitRit: vervoersdeur(bron, ["opdrachtMet","opdrachtBeeld","opdrachtNaar","opdrachtPositie"]),
     mobiliteitZaak: vervoersdeur(bron, ["assetLijst","assetZet","matchGewichten","matchGewichtenZet","dispatchBeeld","dispatchVoorstel","dispatchWijsToe","dispatchOverboek","dispatchTelefoonboeking","dispatchSpoor","pendelZet","pendelLijst","pendelRooster","pendelPlan","pendelNoShow","beleidZet","zakelijkWacht","zakelijkBesluit","zakelijkOverzicht","kaartControle","storingMeld","storingLijst","storingTeruggave","dienstStart","dienstSoort","dienstEind","cdtBeeld","regimeZet","cdtExport","cdtExportLijst","cdtOverdracht","dienstverlenerZet","koppelingStand"]),
     mobiliteitKantoor: vervoersdeur(bron, ["modBord","modZet","modStoring","modAan","overeenkomstZet","overeenkomstLijst"]),

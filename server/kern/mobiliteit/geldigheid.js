@@ -53,7 +53,7 @@ module.exports = (ctx) => {
        dan pakt de compensatie voor een late bus zijn rit af. Bij uitval is het
        omgekeerd juist: die rit is niet gereden en het geld is helemaal terug. */
     if (k.terugbetaald && k.terugbetaald.volledig)
-      return { stand: 'terugbetaald', reden: 'de rit is uitgevallen; het bedrag is terugbetaald op ' +
+      return { stand: 'terugbetaald', reden: (k.terugbetaald.soort === 'heelreis' ? 'de hele reis ging niet door' : 'de rit is uitgevallen') + '; het bedrag is terugbetaald op ' +
         k.terugbetaald.at.slice(0, 16).replace('T', ' ') };
     const p = PRODUCTEN[k.product] || PRODUCTEN.enkel;
     const gebruikt = (k.validaties || []).length;

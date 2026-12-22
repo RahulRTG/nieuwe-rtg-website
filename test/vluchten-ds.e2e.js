@@ -170,6 +170,57 @@ test('een order maken, reisvragen lezen, een voorstel zien en pas daarna wijzige
   await ctx.close();
 });
 
+test('de hele reis in een keer, regelen op de bestemming, en een dag later met een akkoord', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [];
+  const inlog = async code => { const m = (await post('/api/supplier/roster', { code }, null)).staff.find(x => x.role === 'manager'); return (await post('/api/supplier/login', { code, staffId: m.id, pin: '1234' }, null)).token; };
+  const club = await inlog('NACHT');
+  const e = (await post('/api/supplier/event', { action: 'add', event: { name: 'Nacht aan zee', date: over(13), time: '23:00', capacity: 40 } }, club)).events[0];
+  await post('/api/supplier/event', { action: 'publish', id: e.id }, club);
+  for (const [nummer, n] of [['RT991', 12], ['RT992', 13]]) {
+    const v = (await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Ibiza', datum: over(n), tijd: '13:00' }, lucht)).vlucht;
+    await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 6, prijs: 9900, aankomst: { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 } }, lucht);
+    ids.push(v.id);
+  }
+  const { ctx, page, fouten } = await open(390, 844);
+  await page.locator('[data-boek="' + ids[0] + '"]').evaluate(b => b.click());
+  await page.locator('#orHeel').click();
+  await page.waitForSelector('[data-heelreis]');
+  await page.locator('#hrVan').selectOption({ label: 'Sal de Mar' });
+  await page.locator('#hrNaar').selectOption({ label: 'Aguamarina Ibiza' });
+  await page.locator('#hrAantal').selectOption('2');
+  await page.locator('#hrPlan').click();
+  await page.waitForSelector('#hrBoek');
+  await page.locator('[data-hr="voor"]').selectOption('taxi'); await page.locator('[data-hr="na"]').selectOption('taxi');
+  await page.locator('#hrTotaal').scrollIntoViewIfNeeded(); await beeld(page, '390-heelreis');
+  await page.locator('#hrBoek').click();
+  await page.waitForSelector('[data-heel]');
+  assert.match(await page.locator('[data-heel]').textContent(), /wacht op een chauffeur/);
+  await page.locator('[data-heel]').scrollIntoViewIfNeeded(); await beeld(page, '390-heelreis-mijn');
+  const best = page.locator('[data-best]').filter({ hasText: 'Ibiza' });
+  await best.locator('[data-best-ja]').click();
+  await page.waitForSelector('[data-aanbod]');
+  const tekst = await page.locator('[data-aanbod]').textContent();
+  assert.match(tekst, /Nacht aan zee/); assert.match(tekst, /Garden kamer/); assert.match(tekst, /Vip-shopping.*Stylingafspraak/, 'de winkel biedt het zelf aan'); assert.doesNotMatch(tekst, /Sunset Session(?!s)|Cabine/, 'geen voorbeeldavond en geen spa-cabine als slaapkamer');
+  await page.getByLabel('Nacht aan zee', { exact: true }).check(); await page.getByLabel('Garden kamer', { exact: true }).check();
+  await page.locator('[data-ab-ja]').click();
+  await page.waitForFunction(() => /gastenlijst/.test(document.querySelector('[data-aanbod]').textContent) && /Aangevraagd/.test(document.querySelector('[data-aanbod]').textContent));
+  await page.locator('[data-aanbod]').scrollIntoViewIfNeeded(); await beeld(page, '390-aanbod');
+  const vak = page.locator('[data-order]').filter({ hasText: 'RT991' });
+  await vak.locator('[data-or-naar]').selectOption(ids[1]);
+  await vak.locator('[data-or-wens="verplaats"]').click();
+  await page.waitForSelector('[data-gevolg="gaat-mee"]');
+  const g = await page.locator('[data-gevolg="gaat-mee"]').textContent();
+  assert.match(g, /Garden kamer/); assert.match(g, /Taxi/);
+  await page.locator('[data-gevolg="gaat-mee"]').scrollIntoViewIfNeeded(); await beeld(page, '390-gevolgen');
+  await page.locator('[data-or-ja]').click();
+  await page.waitForFunction(() => /Aangevraagd/.test(document.querySelector('#melding').textContent));
+  const kamers = (await post('/api/verblijf/mijn')).verblijven.filter(v => v.status === 'aangevraagd');
+  assert.deepEqual(kamers.map(v => v.aankomst).sort(), [over(12), over(13)], 'de oude blijft tot de nieuwe bevestigd is');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'geen zijwaarts schuiven');
+  assert.deepEqual(fouten, []);
+  await ctx.close();
+});
+
 test('persoonlijk vliegen is een aanvraag die Operations bevestigt', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=charter');
   await page.waitForSelector('#chVraag');

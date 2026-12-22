@@ -113,6 +113,8 @@ module.exports = (kern) => {
     const b = req.body || {};
     // een andere vlucht vraagt geldige papieren; afmelden of annuleren kan altijd
     if (!lid(req, res) || (b.soort === 'verplaats' && gegevensStop(req, res, 'vlucht'))) return;
+    // een andere kamer of tafel: de zaak moet het lid kunnen bereiken
+    if (Array.isArray(b.vervang) && b.vervang.length && gegevensStop(req, res, 'reservering')) return;
     veilig(res, () => lucht.orderWijzig(req.session, String(b.id || ''), Object.assign({}, b, { idem: b.idem })));
   });
   app.post('/api/member/vluchten/reisinfo', auth, (req, res) => {

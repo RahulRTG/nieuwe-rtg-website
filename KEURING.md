@@ -731,8 +731,8 @@ ook dat toetsbestand draait voor het vastleggen.
 **De eindkop van deze tak**, uit de meter (`meet().telling`) na die twee
 stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29
 (vermeldingen 20, 10 en 30); als alleen de keten-stap van de Slotsuite telde,
-`alleenKeten` 38 (vermeldingen 39). Verder `deelsLokaal` 36,
-`deelsLokaalRijen` 52, `deelsLokaalRedenen` 61, `herleid` 1, en de sporten
+`alleenKeten` 38 (vermeldingen 39). Verder `deelsLokaal` 34,
+`deelsLokaalRijen` 50, `deelsLokaalRedenen` 57, `herleid` 1, en de sporten
 staan 4 en stap 8; als alleen de keten-stap van de Slotsuite telde, stonden
 de sporten 1 en stap 11 (`staatGewoneRonde` en `stapGewoneRonde`, en per
 sport `standGewoneRonde`): geraakt, reis en grens staan alleen door rijen die
@@ -741,8 +741,13 @@ de Slotsuite. Dat `deelsLokaalRijen` van 49 via 50 naar 52 ging, is
 eerlijk: elk mechanisme dat lokaal werd, nam de rij mee die hier nog niet zo
 draait (`ronde.yml:412`, de storm van performance-debt, en de ondiepe
 checkout van `desktop-standard.yml:56` en `:107`, elk soort `checkout`).
-Daarom: de ratel `bewijsDeelsLokaalRijen` hoort op 52, niet op de 49 van het
-besluit. De twee lezingen kosten hier 19, zonder INVOER 19, zonder de
+Daarom stond de ratel `bewijsDeelsLokaalRijen` op 52 en niet op de 49 van
+het besluit. Met PostgreSQL 19 kreeg de job `container` in `ci.yml` de
+inrichting van de lokale ronde (de volledige checkout, node uit `.nvmrc` en
+`npm ci`): de rijen van `containerproef` en `backupcontainerproef` draaien
+daar sindsdien zoals hier, en de migratieproef die erbij kwam ook
+(`mechanismen` 92 werd 93). Sindsdien: de ratel `bewijsDeelsLokaalRijen` hoort
+op 50. De twee lezingen kosten hier 19, zonder INVOER 19, zonder de
 erfregel 20 en zonder beide 20 (strenger 38, 38, 39 en 39).
 `test/bewijsladder.test.js` houdt deze alinea bij de meter, zoals de grens.
 

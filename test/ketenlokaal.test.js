@@ -3107,8 +3107,8 @@ test('de PostgreSQL-laag volgt ci.yml en weigert wat hij niet als de keten kan d
   };
   const pg = slot.postgresVanKeten(bron, ronde);
   assert.deepEqual(pg.vers, [path.join(ronde, 'pg.toetsduur')]);
-  const keuringen = '    timeout-minutes: 20\n    services:\n      postgres:\n        image: postgres:16-alpine\n';
-  assert.equal(slot.postgresVanKeten(vervang(keuringen, keuringen.replace('16-alpine', '19-alpine')), ronde).diensten[0].image, 'postgres:19-alpine',
+  const keuringen = '    timeout-minutes: 20\n    services:\n      postgres:\n        image: postgres:19-alpine\n';
+  assert.equal(slot.postgresVanKeten(vervang(keuringen, keuringen.replace('19-alpine', '20-alpine')), ronde).diensten[0].image, 'postgres:20-alpine',
     'een ander image in ci.yml is hier een ander image, zonder dat iemand iets overtypt');
   const stap = '          node scripts/pgtoetsen.js\n';
   const env = '          RTG_EIS_INFRA: pg,redis\n';

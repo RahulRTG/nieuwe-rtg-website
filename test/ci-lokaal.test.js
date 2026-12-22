@@ -998,11 +998,11 @@ test('matrixbenen: de echte werkstromen draaien elk been, of voegen alleen een v
   const van = (ws, regel) => rijen.filter(r => r.gat.werkstroom === ws && r.gat.regel === regel);
   assert.deepEqual(van('desktop-standard.yml', 53).map(r => [r.opdracht, r.stand]), [
     ['npm run desktop:controle -- --width 1440', 'draait'], ['npm run desktop:controle -- --width 390', 'draait']]);
-  assert.deepEqual(van('ci.yml', 1484).map(r => [r.opdracht, r.stand, r.herleid]),
+  assert.deepEqual(van('ci.yml', 1501).map(r => [r.opdracht, r.stand, r.herleid]),
     [['npm run e2e -- --deel=1/1 2>&1', 'draait', true]]);
-  assert.deepEqual(van('ci.yml', 1374).map(r => r.opdracht), [1, 2, 3, 4].map(k =>
+  assert.deepEqual(van('ci.yml', 1391).map(r => r.opdracht), [1, 2, 3, 4].map(k =>
     'node scripts/a11y.js --deel=' + k + '/4 --meting=a11ymeting/deel-' + k + '.json'));
-  assert.ok(van('ci.yml', 1374).every(r => r.omgeving.A11Y_STRICT === '1' && r.stand === 'draait'));
+  assert.ok(van('ci.yml', 1391).every(r => r.omgeving.A11Y_STRICT === '1' && r.stand === 'draait'));
   assert.deepEqual(van('ci.yml', 539).map(r => r.opdracht),
     ['npm run test:deel -- --bestanden=ast-grens.test.js --zonder-ijkingen 2>&1']);
   for (const r of rijen.filter(x => x.gat.been || x.gat.samengevoegd))

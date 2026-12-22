@@ -419,12 +419,24 @@ test('lokaalNiet: een rij die hier met node_modules en de node van het profiel d
   assert.match(m.lokaalNiet[1].waarom, /node_modules/);
 });
 
-test('lokaalNiet: de containerproef draait in de keten zonder node_modules en op de node van de runner', () => {
-  const m = meet().sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/containerproef.js');
-  assert.equal(m.lokaal, true);
-  const r = (m.lokaalNiet || []).filter(x => x.soortReden === 'jobinrichting');
+/* Tot PostgreSQL 19 draaide de job `container` zonder node_modules en op de
+   node van de runner, en stonden containerproef en backupcontainerproef hier
+   met een rij jobinrichting. Die job is nu ingericht als de lokale ronde (de
+   volledige checkout, node uit .nvmrc, npm ci), en de migratieproef die erbij
+   kwam draait er ook zo. Wie een van die drie stappen uit de job haalt, ziet
+   de rij hier terugkomen. De soort zelf bestaat nog op echte rijen: een job
+   zonder npm ci. */
+test('lokaalNiet: de containerjob is ingericht als de lokale ronde, en een job zonder npm ci nog niet', () => {
+  const alle = meet().sporten.flatMap(s => s.mechanismen);
+  for (const doel of ['scripts/containerproef.js', 'scripts/backupcontainerproef.js', 'scripts/pgmigratieproef.js']) {
+    const m = alle.find(x => x.doel === doel);
+    assert.equal(m.lokaal, true, doel);
+    assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [], doel);
+  }
+  const g = alle.find(x => x.doel === 'scripts/geheimen.js');
+  const r = (g.lokaalNiet || []).filter(x => x.soortReden === 'jobinrichting');
   assert.deepEqual(r.map(x => x.rij.split(':')[0]), ['ci.yml']);
-  assert.match(r[0].waarom, /setup-node/);
+  assert.doesNotMatch(r[0].waarom, /setup-node/);
   assert.match(r[0].waarom, /npm ci/);
 });
 
@@ -1897,7 +1909,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 19, 10, 29, 20, 10, 30, 36, 52, 61, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [93, 19, 10, 29, 20, 10, 30, 34, 50, 57, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
   assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [38, 39], 'het strengere getal: alleen de keten-stap van de Slotsuite');
   assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [4, 8, 1, 11], 'de sporten op beide maten');
   assert.deepEqual(m.sporten.filter(s => s.stand !== s.standGewoneRonde).map(s => [s.id, s.stand, s.standGewoneRonde]),

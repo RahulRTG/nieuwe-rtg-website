@@ -37,6 +37,9 @@ betaling, spoed, verdelen bij schaarste en een dossier met meer verzekeraars.
 
 ## 3. Twaalf verzekeraars, twaalf ideeën
 
+Hieronder staat elk idee kort. De lus, het geld en de proef staan in
+[De doorgeefreis](doorgeefreis.md) en [de elf andere ideeën](verzekeraars-uitwerking.md).
+
 ### 1. Reis: De doorgeefreis
 
 Noor wordt ziek, twee weken voor vertrek. Haar vakantiehuis van € 1.200 is betaald. **Nu:** De verzekeraar betaalt € 1.200 en het huis blijft leeg.

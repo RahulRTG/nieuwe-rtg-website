@@ -13,7 +13,8 @@
    3. past er geen sleutel, dan zegt de fout wat er waarschijnlijk ontbreekt en
       nooit welke sleutel er geprobeerd is;
    4. een ring die niet klopt, stopt het proces bij het laden;
-   5. zegelstand telt wat er echt opengaat en raadt niet naar de markering.
+   5. zegelstand telt wat er echt opengaat en raadt niet naar de markering;
+   6. in Techniek is te zien dat er nog oude sleutels meegaan.
 
    MUTATIES die zijn gedraaid (LAT.md regel 2), met de toets die erop zakte:
    - de ring niet proberen bij het openen          -> 2, 2a, 2b en 5
@@ -165,4 +166,17 @@ test('5. zegelstand telt wat er echt opengaat', () => {
   assert.equal(nu.zegelstand(nu.versleutelBestand(doc, 'a.jpg'), 'b.jpg'), 'onleesbaar');
   assert.throws(() => nu.zegelstand(nu.versleutelBestand(doc, 'a.jpg')), /vraagt de bestandsnaam/);
   assert.equal(laadKluis(undefined).zegelstand(oud.versleutel('t')), 'onleesbaar', 'zonder sleutel gaat er niets open');
+});
+
+test('6. de controle in Techniek noemt het aantal oude sleutels, en geen sleutel', () => {
+  const enc01 = ring => {
+    const r = spawnSync(process.execPath, ['-e', "console.log(JSON.stringify(require(process.argv[1]).CHECKS_BASIS.find(c=>c.code==='ENC-01').run({})))",
+      require.resolve('../server/techniek-basis')], { encoding: 'utf8', env: { PATH: process.env.PATH, RTG_ENC_KEY: NIEUW, RTG_ENC_RING: ring } });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const met = enc01(OUD + ',' + OUDER);
+  assert.equal(met.status, 'ok'); assert.match(met.detail, /RTG_ENC_RING, alleen om te lezen: 2\. .*npm run opslagsleutel/);
+  assert.ok(![NIEUW, OUD, OUDER].some(k => met.detail.includes(k)));
+  assert.doesNotMatch(enc01('').detail, /RTG_ENC_RING/);
 });

@@ -31,7 +31,9 @@ const CHECKS_BASIS = [
   {
     id: 'versleuteling', naam: 'Versleuteling-at-rest', code: 'ENC-01', categorie: 'Beveiliging',
     run: () => kluis.AAN
-      ? { status: 'ok', detail: 'Gegevens worden versleuteld opgeslagen (RTG_ENC_KEY actief).' }
+      // Alleen het aantal: tellen wat er nog onder een oude sleutel ligt vraagt elke waarde te openen, en dat doet het commando.
+      ? { status: 'ok', detail: 'Gegevens worden versleuteld opgeslagen (RTG_ENC_KEY actief).' + (kluis.OUDE_SLEUTELS
+        ? ' Oude sleutels in RTG_ENC_RING, alleen om te lezen: ' + kluis.OUDE_SLEUTELS + '. Wat er nog onder ligt telt npm run opslagsleutel.' : '') }
       : { status: 'waarschuwing', detail: 'Uit: gegevens staan onversleuteld op schijf. Zet RTG_ENC_KEY in productie.' }
   },
   {

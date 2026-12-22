@@ -239,6 +239,11 @@ dan die Node bij (OpenSSL 3.5 of nieuwer), want over de rand is er dan niets
 gezegd. `live:deploy` draait hem na de wissel met de Node van de host, en
 `live:check` kijkt vooraf of die het kan.
 
+Techniekcontrole **TLS-01** op het backoffice-statusbord laat zien wat er is
+ingesteld: het beleid, de vloer en of deze Node de groep kent. Een versoepeling
+blijft daar staan, ook als het opstartlog al weg is. Staat TLS voor de app, dan zegt
+hij dat hij de voordeur niet kent; dat is dus geen meting van de rand.
+
 ### Backup en herstel (oefen dit, geloof het niet)
 
 De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met

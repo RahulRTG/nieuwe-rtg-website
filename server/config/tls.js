@@ -52,4 +52,20 @@ function keurTls(env, { fouten, waarschuwingen, hardeFouten }) {
     'Haal een host eruit zodra hij hybride kan.');
 }
 
-module.exports = { keurTls };
+/* Voor het techniekbord (TLS-01). Een versoepeling meldt zich bij de start, maar
+   dat log rolt door; op het bord blijft hij staan. Het bord zegt wat hier is
+   ingesteld. Wat een bezoeker krijgt, meet alleen de publieke proef. */
+function tlsStand(env = process.env) {
+  const u = { fouten: [], waarschuwingen: [], hardeFouten: [] };
+  keurTls(env, u);
+  const fout = u.hardeFouten.concat(u.fouten);
+  if (fout.length) return { status: 'fout', detail: fout.join(' ') };
+  if (u.waarschuwingen.length) return { status: 'waarschuwing', detail: u.waarschuwingen.join(' ') };
+  const { stand, vloer } = beleid.keur(env);
+  const wat = 'beleid "' + stand + '", vloer ' + vloer + ', ' + beleid.runtime() + ' kent ' + beleid.HYBRIDE[0] + '.';
+  if (env.RTG_TLS === '1') return { status: 'ok', detail: 'De app handelt TLS zelf af: ' + wat };
+  return { status: 'waarschuwing', detail: 'De voordeur valt hier buiten: TLS staat voor de app (tunnel, proxy of CDN) of ontbreekt. ' +
+    'Meet hem met npm run rand. Voor de eigen verbindingen geldt: ' + wat };
+}
+
+module.exports = { keurTls, tlsStand };

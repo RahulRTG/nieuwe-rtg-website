@@ -77,6 +77,39 @@ test('de voordeur: RTG_TLS_MIN=1.2 laat een oude client toe, met AEAD en zonder 
   });
 });
 
+/* Het bord leest de instelling en niet de verbinding. Dus hier de andere helft:
+   een echte voordeur onder dezelfde instelling, en doet die wat het bord zegt? */
+test('het techniekbord (TLS-01) zegt over de voordeur wat die ook doet', async () => {
+  const { maakServer } = require('../server/lib/tls');
+  const { CHECKS } = require('../server/techniek');
+  const bord = CHECKS.find(c => c.code === 'TLS-01');
+  for (const [env, status, zegt, klassiekMag, oudMag] of [
+    [{ RTG_TLS: '1' }, 'ok', /beleid "voorkeur", vloer TLSv1\.3/, true, false],
+    [{ RTG_TLS: '1', RTG_TLS_BELEID: 'eis' }, 'ok', /beleid "eis", vloer TLSv1\.3/, false, false],
+    [{ RTG_TLS: '1', RTG_TLS_BELEID: 'klassiek' }, 'waarschuwing', /staat UIT/, true, false],
+    [{ RTG_TLS: '1', RTG_TLS_MIN: '1.2' }, 'waarschuwing', /TLS 1\.2 weer toe/, true, true]
+  ]) await met(env, async () => {
+    const uit = await bord.run();
+    assert.equal(uit.status, status, JSON.stringify(env) + ' ' + uit.detail);
+    assert.match(uit.detail, zegt);
+    const server = maakServer(app, { cert: EC.certPem, key: EC.keyPem });
+    const poort = await luister(server);
+    try {
+      const mag = async opties => (await handdruk(poort, opties, WEB)).ok;
+      assert.equal(await mag({ ecdhCurve: 'X25519MLKEM768' }), env.RTG_TLS_BELEID !== 'klassiek', 'hybride bij ' + uit.detail);
+      assert.equal(await mag({ ecdhCurve: 'X25519' }), klassiekMag, 'klassiek bij ' + uit.detail);
+      assert.equal(await mag({ maxVersion: 'TLSv1.2' }), oudMag, 'TLS 1.2 bij ' + uit.detail);
+    } finally { await sluit(server); }
+  });
+  // zonder eigen TLS weet het bord niets van de voordeur, en dat is geen groen bolletje
+  await met({ RTG_TLS: '0' }, async () => {
+    const uit = await bord.run();
+    assert.equal(uit.status, 'waarschuwing');
+    assert.match(uit.detail, /voor de app \(tunnel, proxy of CDN\).*npm run rand/);
+  });
+  await met({ RTG_TLS: '1', RTG_TLS_BELEID: 'streng' }, async () => assert.equal((await bord.run()).status, 'fout'));
+});
+
 test('het HTTP/2-pad met een certificaat is dezelfde deur; een pad dat niet klopt breekt', async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-tlsdeur-'));
   const cert = path.join(map, 'c.pem'), key = path.join(map, 'k.pem');

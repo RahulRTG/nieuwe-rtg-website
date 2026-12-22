@@ -39,17 +39,17 @@ betaling, spoed, verdelen bij schaarste en een dossier met meer verzekeraars.
 
 ### 1. Reis: De doorgeefreis
 
-Noor wordt ziek, een week voor vertrek. Haar reis van € 2.400 is betaald. **Nu:** De verzekeraar betaalt € 2.400 en de kamer blijft leeg.
+Noor wordt ziek, twee weken voor vertrek. Haar vakantiehuis van € 1.200 is betaald. **Nu:** De verzekeraar betaalt € 1.200 en het huis blijft leeg.
 
 1. Noor geeft toestemming om de reis door te geven.
-2. RTG vraagt de reisorganisatie om een nieuwe naam.
+2. RTG vraagt de verhuurder om een nieuwe naam.
 3. Een andere reiziger neemt de reis over.
 4. Noor krijgt haar volledige vergoeding.
 
 **Wie mag er in haar plaats?**
 
-- *Iemand die € 1.500 betaalt.* Na € 150 kosten is de verzekeraar € 1.050 kwijt in plaats van € 2.400.
-- *Een gezin dat geen vakantie kan betalen.* De verzekeraar schenkt de reis. Noor en het gezin blijven onbekend voor elkaar.
+- *Iemand die € 720 betaalt.* Met € 50 kosten is de verzekeraar € 530 kwijt in plaats van € 1.200.
+- *Een gezin dat geen vakantie kan betalen.* De verzekeraar schenkt de reis en betaalt alleen € 50 extra. Noor en het gezin blijven onbekend voor elkaar.
 
 **Waarom het anders is:** Een annulering wordt iemands vakantie.
 
@@ -294,10 +294,10 @@ Er komt storm. Een zeiljacht ligt op een open plek. **Nu:** De schipper belt zel
 | Cyber | Openblijven tijdens een hack | Uren tot de balie werkt |
 | Boot | Schade voorkomen | Boten die op tijd binnen lagen |
 
-**Rekenvoorbeeld Reis (aannames):** een reis van € 2.400 gaat door naar iemand die
-€ 1.500 betaalt. De overdracht kost € 150. De verzekeraar is dan € 1.050 kwijt, een
-verschil van € 1.350. Lukt doorgeven bij één op de tien annuleringen, dan is dat gemiddeld
-€ 135 per annulering, vóór de kosten van RTG.
+**Rekenvoorbeeld Reis (aannames):** een vakantiehuis van € 1.200 gaat voor € 720 naar iemand
+anders. De overdracht kost € 50. De verzekeraar is dan € 530 kwijt, een verschil van € 670.
+Bij een pakketreis is het voordeel vaak kleiner. De volledige uitwerking met rekenmodel staat
+in [De doorgeefreis](doorgeefreis.md).
 
 **Waarom Reis kansrijk is:** ongeveer
 [één op de drie claims](https://www.overstappen.nl/nieuws/een-op-de-drie-reisverzekering-claims-betreft-een-geannuleerde-reis/)
@@ -358,7 +358,7 @@ verhaal en niet deze hele lijst. Drie ideeën laten samen de breedte zien:
 
 | Idee | Kleinste proef | Stoppen als |
 |---|---|---|
-| De doorgeefreis | 20 geannuleerde pakketreizen, met de hand | Minder dan 2 worden overgenomen |
+| De doorgeefreis | 100 geschikte annuleringen, met de hand | Minder dan 10 worden overgenomen |
 | Morgen weer open | 10 restaurants in één stad oefenen een verhuizing | Vergunning of hygiëne lukt niet binnen een week |
 | Het werk dat wel kan | 10 mensen, vrijwillig, met een deskundige | Iemand voelt druk om mee te doen |
 

@@ -2280,6 +2280,49 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   assert.deepEqual(apt.eist, [NODE_EIS, 'programma:xmllint'].sort(), 'een inrichting voor de storm wordt een eis');
 });
 
+/* HET PAD DAT DE SLOTSUITE ZELF LOOPT (naherstel van de slotkeuring, vondst 1).
+   De toets hierboven geeft `scripts` en de wortel mee, en de Slotsuite doet dat
+   niet: zij roept beproevingVanKeten(tekst) aan, en dan komen de haken uit
+   W.pakketScripts() en staat binding.gyp in haar eigen wortel. Een mutant die
+   alleen een meegegeven `scripts` las, of binding.gyp alleen in een meegegeven
+   wortel zocht (KH16, KH15), overleefde daardoor elke toets, terwijl de
+   Slotsuite dan met `"prepare": "npm run build"` in package.json gewoon laadt
+   en het merk van de rij houdt. Hier dus zonder tweede en derde argument, met
+   package.json en de wortel zoals de Slotsuite ze leest: W.pakketScripts en
+   fs.existsSync, voor de duur van een aanroep vervangen. En een keer het laden
+   zelf, in een eigen proces: daar staat de aanroep die de laag vult. */
+test('de beproevingslaag weigert een haak van npm ci en een binding.gyp ook op het pad van de Slotsuite zelf', () => {
+  const slot = require('../scripts/slotsuite');
+  const W = require('../scripts/lib/werkstroom');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ronde.yml'), 'utf8');
+  const GYP = path.join(WORTEL, 'binding.gyp');
+  const echt = { scripts: W.pakketScripts, bestaat: fs.existsSync };
+  assert.equal(echt.bestaat(GYP), false, 'de wortel heeft geen binding.gyp; anders zegt deze toets niets');
+  const zelf = (haken, gyp) => {
+    W.pakketScripts = () => Object.assign({}, echt.scripts(), haken);
+    fs.existsSync = p => (p === GYP ? gyp : echt.bestaat(p));
+    try { return slot.beproevingVanKeten(bron).stappen.map(s => s[1][1]); } finally { W.pakketScripts = echt.scripts; fs.existsSync = echt.bestaat; }
+  };
+  assert.deepEqual(zelf({}, false), [['scripts/beproeving.js']], 'zonder haak en zonder binding.gyp volgt de laag de job');
+  assert.deepEqual(zelf({ prepack: 'npm run build' }, false), [['scripts/beproeving.js']], 'prepack draait npm ci niet');
+  /* Dezelfde tien haken als in de toets hierboven, ook hier overgetypt. */
+  for (const h of ['predependencies', 'dependencies', 'postdependencies', 'preinstall', 'install', 'postinstall', 'prepublish', 'preprepare', 'prepare', 'postprepare'])
+    assert.throws(() => zelf({ [h]: 'npm run build' }, false), new RegExp('voor de storm staat npm ci.*: de haak ' + h + ' uit package\\.json;'), h);
+  assert.throws(() => zelf({}, true), /voor de storm staat npm ci.*: node-gyp rebuild, om binding\.gyp in de wortel;/);
+  assert.equal(W.pakketScripts, echt.scripts, 'package.json wordt weer echt gelezen');
+  assert.equal(fs.existsSync, echt.bestaat);
+  /* En de Slotsuite zelf, met een haak en een binding.gyp: zij laadt niet, en
+     zegt beide. Zonder die twee laadt zij; dat deed dit bestand hierboven al. */
+  const kind = ["const fs = require('fs');", "const W = require('./scripts/lib/werkstroom');",
+    'const echt = W.pakketScripts, bestaat = fs.existsSync;',
+    "W.pakketScripts = () => Object.assign({}, echt(), { prepare: 'npm run build' });",
+    'fs.existsSync = p => p === ' + JSON.stringify(GYP) + ' || bestaat(p);',
+    "require('./scripts/slotsuite');"].join('\n');
+  const r = spawnSync(process.execPath, ['-e', kind], { cwd: WORTEL, encoding: 'utf8' });
+  assert.notEqual(r.status, 0, 'de Slotsuite laadt met een haak aan npm ci en een binding.gyp in de wortel');
+  assert.match(r.stderr, /de beproevingslaag van de Slotsuite volgt niet uit ronde\.yml: voor de storm staat npm ci, en dat draait meer dan de installatie: de haak prepare uit package\.json, node-gyp rebuild, om binding\.gyp in de wortel;/);
+});
+
 /* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken
    een schrijffout (een meting mag een toets nooit omgooien), dus een pad in een
    map die er niet was, gaf een stil leeg journaal. De Slotsuite laat elk been

@@ -1980,8 +1980,12 @@ automatisch aanvullen met maandmaximum).
 
 ### 10.5 Nog open na dit besluit
 
-1. **Een gekochte bundel verhoogt het AI-budget nog niet.** Tegoed (credits) en
-   AI-budget (centen) zijn twee lagen; ze dragen nu hetzelfde getal, maar een
-   bijgekochte bundel moet nog in de budgetgrens worden meegeteld.
-2. **De maandgift** (10.3) moet nog gebouwd worden.
+1. **AI-tegoed en AI-budget worden één laag** (besloten 22 december 2026).
+   Nu zijn het twee lagen met hetzelfde getal, en verhoogt een gekochte bundel
+   de budgetgrens niet. Het budget gaat op in het tegoed, zodat er één bron is
+   voor wat een lid extern mag gebruiken. Aparte wijziging.
+2. **De maandgift** (10.3) komt er op twee manieren (besloten 22 december
+   2026): voor **leden** als aparte regel zonder btw op de pasfactuur, met één
+   betaling; voor **niet-leden** als eigen maandincasso via de wallet van de
+   RTFoundation. Aparte wijziging.
 3. **Serviceprofielen** per pas (§7.3) blijven open.

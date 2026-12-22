@@ -24,6 +24,13 @@
    starten -- dus draaien we de echte server met de echte CMD in de echte
    Node-image, met de map eronder gemonteerd. Dat is een halve minuut.
 
+   DE PAKKETTEN VAN DE WERKMAP GAAN NIET MEE. Die map heeft node_modules (de
+   toetsen gebruiken playwright, en de containerjob draait npm ci), het image
+   niet: dat installeert met --omit=dev en houdt dus niets over. Met de werkmap
+   kaal als /app kwam een server die zo'n pakket nodig heeft hier gewoon op.
+   Daarom ligt er een lege map overheen, en vraagt de proef in de draaiende
+   container na dat geen enkel dev-pakket te laden is.
+
    Wat dit dus WEL en NIET dekt. Wel: de Node-versie, de startvlag, de
    opstartketen en /api/health. Niet: de Rust-fase, de COPY-regels en de
    rechten van de gebruiker `node` -- die blijven voor de release-bouw.
@@ -64,6 +71,13 @@ function leesDockerfile() {
 
 function docker(args, opties) {
   return spawnSync('docker', args, { encoding: 'utf8', ...(opties || {}) });
+}
+
+/* Elk pakket dat `npm ci --omit=dev` weglaat, uit de lockfile waar het image
+   zelf uit installeert. */
+function devPakketten() {
+  const lock = JSON.parse(fs.readFileSync(path.join(WORTEL, 'package-lock.json'), 'utf8'));
+  return Object.keys(lock.packages).filter(p => lock.packages[p].dev).map(p => p.replace(/^.*node_modules\//, ''));
 }
 
 async function wacht(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -123,7 +137,10 @@ async function gezond(url, seconden) {
   }
 
   /* ---------- 3. en dan de echte server, met de echte CMD ----------
-     Zonder node_modules: nul runtime-dependencies betekent dat dit kan. */
+     Zonder node_modules: nul runtime-dependencies betekent dat dit kan. Heeft
+     de werkmap die map niet, dan valt er niets af te dekken; docker zou het
+     koppelpunt dan als root in de werkmap aanmaken. */
+  const afdekking = fs.existsSync(path.join(WORTEL, 'node_modules')) ? ['--tmpfs', '/app/node_modules'] : [];
   docker(['rm', '-f', NAAM]); // een restant van een afgebroken ronde
   /* RTG_LOKAAL_NETWERK=BEVESTIGD: sinds A-P1-02 (server/lib/luisteradres.js)
      luistert een ontwikkelserver zonder bewijs van een lokaal netwerk alleen op
@@ -133,12 +150,18 @@ async function gezond(url, seconden) {
      (-p hieronder). Dat is de bevestiging die de regel vraagt, geen uitzondering
      erop. */
   const run = docker(['run', '-d', '--name', NAAM,
-    '-v', WORTEL + ':/app', '-w', '/app',
+    '-v', WORTEL + ':/app', ...afdekking, '-w', '/app',
     '-e', 'RTG_DATA_DIR=/tmp/rtgproef', '-e', 'SMTP_URL=', '-e', 'PORT=3000',
     '-e', 'RTG_LOKAAL_NETWERK=BEVESTIGD',
     '-p', '127.0.0.1:' + POORT + ':3000',
     image, ...cmd]);
-  if (run.status !== 0) klaar(1, '  docker run mislukte:\n' + (run.stderr || '').trim());
+  /* klaar() stopt het proces, dus eerst opruimen en dan pas de uitslag vellen:
+     anders blijft de container van een gezakte proef staan. */
+  let gezakt = '';
+  if (run.status !== 0) {
+    docker(['rm', '-f', NAAM]); // bij een bezette poort is hij wel aangemaakt
+    klaar(1, '  docker run mislukte:\n' + (run.stderr || '').trim());
+  }
 
   try {
     const uit = await gezond('http://127.0.0.1:' + POORT + '/api/health', 60);
@@ -146,12 +169,20 @@ async function gezond(url, seconden) {
       const logs = docker(['logs', '--tail', '40', NAAM]);
       console.log('\n  --- laatste 40 regels uit de container ---');
       console.log(((logs.stdout || '') + (logs.stderr || '')).trim().split('\n').map(l => '  ' + l).join('\n'));
-      klaar(1, '\n  DE CONTAINER KWAM NIET OP: /api/health gaf binnen 60s geen 200 (' + uit.waarom + ').');
+      gezakt = '\n  DE CONTAINER KWAM NIET OP: /api/health gaf binnen 60s geen 200 (' + uit.waarom + ').';
+    } else {
+      console.log('  ✓ de container komt op en /api/health antwoordt met 200');
+      const r = docker(['exec', NAAM, 'node', '-e', 'console.log(' + JSON.stringify(devPakketten()) +
+        ".filter(n => { try { require.resolve(n); return true; } catch (e) { return e.code !== 'MODULE_NOT_FOUND'; } }).join(', '))"]);
+      if (r.status !== 0) gezakt = '  Niet na te gaan welke pakketten de container kan laden:\n' + (r.stderr || '').trim();
+      else if (r.stdout.trim()) gezakt = '\n  DE CONTAINER KAN MEER LADEN DAN HET IMAGE: ' + r.stdout.trim() + '.\n' +
+        '  Het echte image heeft geen dev-pakketten, dus dat de server hier opkomt zegt niets.';
+      else console.log('  ✓ geen enkel dev-pakket is in de container te laden, net als in het image');
     }
-    console.log('  ✓ de container komt op en /api/health antwoordt met 200');
   } finally {
     docker(['rm', '-f', NAAM]);
   }
+  if (gezakt) klaar(1, gezakt);
 
   console.log('\n  De container komt op met de Node en de CMD uit de Dockerfile.');
 })().catch(e => klaar(1, '  FOUT: ' + e.message));

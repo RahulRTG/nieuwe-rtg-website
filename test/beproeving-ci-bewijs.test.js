@@ -147,6 +147,37 @@ test('alleen scripts/beproeving-ci-bewijs.js leest RTG_BEPROEVING_EXPECTED_COMMI
   assert.deepEqual(lezers.sort(), ['scripts/beproeving-ci-bewijs.js']);
 });
 
+/* EN DE NAAM ZONDER DE NAAM (slotherstel, tegenkeuring 3, code). De Slotsuite
+   noemt de verwachte commit niet letterlijk: zij leest hem uit de export
+   VERWACHTE_COMMIT van scripts/beproeving-ci-bewijs.js, voor haar toegestane
+   lijst. Daarmee kan ook een tweede LEZER om de toets hierboven heen:
+   `process.env[require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]` bevat de
+   naam niet, en zakt in de keten net zo stil op een lege commit. Daarom mag
+   onder scripts/ en server/ precies een regel de export noemen of het script
+   laden, en dat is deze regel van scripts/slotsuite.js; de lijst die zij
+   vult, wordt daar alleen in voorDeStorm geraadpleegd. Wat deze toets niet
+   ziet: een naam die in stukken wordt samengesteld. */
+test('de export VERWACHTE_COMMIT dient alleen de toegestane lijst van de Slotsuite', () => {
+  const wortel = path.join(__dirname, '..');
+  const gebruik = [];
+  const loop = rel => {
+    for (const e of fs.readdirSync(path.join(wortel, rel), { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === 'data') continue;
+      const kind = rel + '/' + e.name;
+      if (e.isDirectory()) loop(kind);
+      else if (/\.(?:c|m)?js$/.test(e.name) && kind !== 'scripts/beproeving-ci-bewijs.js')
+        for (const regel of fs.readFileSync(path.join(wortel, kind), 'utf8').split('\n'))
+          if (/(?<![\w$])VERWACHTE_COMMIT(?![\w$])/.test(regel) || /(?:require|import)\b.*beproeving-ci-bewijs/.test(regel)) gebruik.push([kind, regel.trim()]);
+    }
+  };
+  for (const rel of ['scripts', 'server']) loop(rel);
+  assert.deepEqual(gebruik, [['scripts/slotsuite.js',
+    "const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);"]]);
+  const lijst = fs.readFileSync(path.join(wortel, 'scripts', 'slotsuite.js'), 'utf8').split('\n').filter(r => /(?<![\w$])VOOR_DE_STORM(?![\w$])/.test(r));
+  assert.equal(lijst.length, 2, 'de lijst wordt gevuld en op een plek geraadpleegd');
+  assert.match(lijst[1], /^\s*const mag = .*VOOR_DE_STORM\.get\(regels\[0\]\);$/);
+});
+
 test('voorbereiden raakt tracked LAATSTE_METING niet en alleen een verse run wordt gepubliceerd', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'beproeving-ci-bewijs.js'), 'utf8');
   const voorbereiding = bron.slice(bron.indexOf('function voorbereiden'), bron.indexOf('function controleren'));

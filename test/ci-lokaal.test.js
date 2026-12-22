@@ -1413,10 +1413,22 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
     '  wortel:', '    steps:', '      - run: cargo test --locked',
     '  motor:', '    steps:', '      - run: cargo test --locked', '        working-directory: motor'] });
   try {
-    const rijen = lokaal.plan({ map: twee, alle: true, gedekt: new Set() });
+    /* De peiling is hier vervangen. De stap in motor/ vraagt het kanaal dat
+       motor/rust-toolchain.toml pint, en dat stond op de ontwikkelmachine wel
+       en op de runner van de toetsscherf niet: daar zakte deze toets op
+       'motor:voorziening' (PR #794, 22 december 2026). Wat deze regels
+       bewaken is de vorm en de sleutel, niet wat er op de machine staat; dat
+       de rij het gepinde kanaal vraagt, staat er nu met zoveel woorden bij. */
+    const gevraagd = new Set();
+    const peil = staat => naam => { gevraagd.add(naam); return staat(naam) ? { er: true } : { er: false, hoe: 'niet op deze machine' }; };
+    const rijen = lokaal.plan({ map: twee, alle: true, gedekt: new Set(), voorziening: peil(() => true) });
     assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:draait', 'wortel:draait'],
       'dezelfde opdracht in een andere map is geen dubbel en geen dubbele sleutel');
     assert.match(rijen.find(r => r.gat.job === 'motor').sleutel, / @motor$/);
+    assert.ok([...gevraagd].some(n => /^rust:\d+\.\d+\.\d+$/.test(n)), 'de stap in motor/ vraagt het kanaal uit motor/rust-toolchain.toml');
+    const zonder = lokaal.plan({ map: twee, alle: true, gedekt: new Set(), voorziening: peil(n => !n.startsWith('rust:')) });
+    assert.deepEqual(zonder.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:voorziening', 'wortel:draait'],
+      'zonder het gepinde kanaal draait alleen de stap in de wortel');
   } finally { fs.rmSync(twee, { recursive: true, force: true }); }
   const r = lokaal.draai({ opdracht: "node -e 'console.log(process.cwd())'", omgeving: {}, gat: { werkmap: 'motor' } });
   assert.equal(r.ok, true, r.uit);

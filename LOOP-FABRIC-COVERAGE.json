@@ -8094,6 +8094,7 @@
       "server/routes/member/aitegoed.js",
       "server/routes/member/bureau-lus.js",
       "server/routes/member/bureau.js",
+      "server/routes/member/comm-stand.js",
       "server/routes/member/comm.js",
       "server/routes/member/genootschap-gezin.js",
       "server/routes/member/genootschap.js",

@@ -18,7 +18,7 @@
    generateAuthenticationOptions, verifyAuthenticationResponse. */
 'use strict';
 const crypto = require('crypto');
-const { b64u, vanB64u, sha256, gelijk, cborLees, ontleedAuthData, coseNaarSleutel, verifieerHandtekening } = require('./cbor');
+const { b64u, vanB64u, sha256, gelijk, cborLees, ontleedAuthData, coseNaarSleutel, verifieerHandtekening, ALG_BIJ_KTY } = require('./cbor');
 
 function controleerClientData(clientDataJSON, verwachtType, verwachteChallenge, verwachteOrigin) {
   let c;
@@ -38,11 +38,8 @@ function controleerClientData(clientDataJSON, verwachtType, verwachteChallenge, 
 
 /* ================= publieke API (zelfde vorm als @simplewebauthn) ================= */
 
-const PUB_KEY_PARAMS = [                              // volgorde als het pakket: EdDSA, ES256, RS256
-  { alg: -8, type: 'public-key' },
-  { alg: -7, type: 'public-key' },
-  { alg: -257, type: 'public-key' }
-];
+// dezelfde lijst die ./cbor.js terugvraagt; volgorde als het pakket: EdDSA, ES256, RS256
+const PUB_KEY_PARAMS = [1, 2, 3].map(kty => ({ alg: ALG_BIJ_KTY[kty], type: 'public-key' }));
 
 function generateRegistrationOptions(opts) {
   const challenge = b64u(crypto.randomBytes(32));

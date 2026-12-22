@@ -48,12 +48,18 @@ function cMap(m) {
 
 /* Een authenticator voor een bepaalde rpID (de hostnaam waarvoor de sleutel
    geldt). Geeft de prive-sleutel terug om mee te ondertekenen, de credential-id
-   en een bouwer voor authenticatorData. */
-function maakAuthenticator(rpID) {
-  const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+   en een bouwer voor authenticatorData. Met { rsa: <bits> } een RSA-sleutel van
+   die lengte (RS256), zoals een ouder of kapot toestel hem kan aanleveren. */
+function maakAuthenticator(rpID, opties) {
+  const rsa = opties && opties.rsa;
+  const { publicKey, privateKey } = rsa
+    ? crypto.generateKeyPairSync('rsa', { modulusLength: rsa })
+    : crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const jwk = publicKey.export({ format: 'jwk' });
-  const cose = cMap(new Map([[1, 2], [3, -7], [-1, 1],
-    [-2, Buffer.from(jwk.x, 'base64url')], [-3, Buffer.from(jwk.y, 'base64url')]]));
+  const deel = veld => Buffer.from(jwk[veld], 'base64url');
+  const cose = cMap(new Map(rsa
+    ? [[1, 3], [3, -257], [-1, deel('n')], [-2, deel('e')]]
+    : [[1, 2], [3, -7], [-1, 1], [-2, deel('x')], [-3, deel('y')]]));
   const credId = crypto.randomBytes(20);
   const rpIdHash = crypto.createHash('sha256').update(rpID).digest();
   const authData = (flags, count, withCred) => {
@@ -82,7 +88,7 @@ function maakAuthenticator(rpID) {
         signature: b64u(crypto.sign('sha256', teTekenen, privateKey)), userHandle: null } };
   }
 
-  return { privateKey, credId, authData, registratieAntwoord, loginAntwoord };
+  return { privateKey, credId, cose, authData, registratieAntwoord, loginAntwoord };
 }
 
 const clientData = (type, challenge, origin, extra) =>

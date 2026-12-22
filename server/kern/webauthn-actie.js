@@ -56,7 +56,7 @@ module.exports = (ctx, acties) => {
         expectedOrigin: origin, expectedRPID: hostnaam,
         credential: { id: cred.id, publicKey: vanB64(cred.publicKey), counter: cred.counter || 0, transports: cred.transports },
         requireUserVerification: true });
-    } catch (e) { return { status: 401, error: 'De passkey kon deze handeling niet bevestigen.' }; }
+    } catch (e) { return { status: 401, error: e.vervang || 'De passkey kon deze handeling niet bevestigen.' }; }
     if (!uit.verified) return { status: 401, error: 'De passkey kon deze handeling niet bevestigen.' };
     cred.counter = uit.authenticationInfo.newCounter;
     cred.laatstGebruikt = klok.datum().toISOString();

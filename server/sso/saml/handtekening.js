@@ -39,6 +39,7 @@
 const crypto = require('crypto');
 const X = require('./xml');
 const { canoniek, EXCLUSIEF, INCLUSIEF, TOEGESTAAN } = require('./c14n');
+const { rsaBezwaar } = require('../../lib/rsasterkte');
 
 const DS = 'http://www.w3.org/2000/09/xmldsig#';
 const EC = 'http://www.w3.org/2001/10/xml-exc-c14n#';
@@ -66,14 +67,24 @@ function gelijk(a, b) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/* Van een certificaat (PEM of kale base64) naar een publieke sleutel. */
+/* Van een certificaat (PEM of kale base64) naar een publieke sleutel. Een te korte
+   RSA-sleutel valt hier al af: bij het instellen met een 400, en bij een
+   koppeling die er al stond met de reden in het logboek. */
 function sleutelUit(certificaat) {
   const ruw = String(certificaat || '').trim();
   if (!ruw) throw new Error('deze koppeling heeft geen ondertekencertificaat; dan valt er niets te controleren');
   const pem = ruw.includes('-----BEGIN')
     ? ruw
     : '-----BEGIN CERTIFICATE-----\n' + ruw.replace(/\s+/g, '').replace(/(.{64})/g, '$1\n').trim() + '\n-----END CERTIFICATE-----';
-  return new crypto.X509Certificate(pem).publicKey;
+  const sleutel = new crypto.X509Certificate(pem).publicKey;
+  const bezwaar = rsaBezwaar(sleutel);
+  if (bezwaar) throw new Error('het ondertekencertificaat van deze koppeling draagt ' + bezwaar +
+    '. Vraag de provider om een nieuw certificaat en zet dat bij de koppeling');
+  return sleutel;
+}
+/* Voor het overzicht van de beheerder: waarom dit certificaat niemand binnenlaat. */
+function certificaatBezwaar(certificaat) {
+  try { sleutelUit(certificaat); return null; } catch (e) { return e.message; }
 }
 
 /* Het element met dit ID -- en alleen als er precies EEN is. */
@@ -165,4 +176,4 @@ function controleer(wortel, certificaat) {
   return gedekt;
 }
 
-module.exports = { controleer, sleutelUit, bijId, DS, EXCLUSIEF };
+module.exports = { controleer, sleutelUit, certificaatBezwaar, bijId, DS, EXCLUSIEF };

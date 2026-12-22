@@ -1,164 +1,383 @@
 # RTG voor verzekeraars
 
-*Voorstel, 22 december 2026. Er is niets gebouwd en geen verzekeraar is benaderd.
-Hoort bij [De Zorgvraag](zorgvraag.md).*
+*Voorstel, 22 december 2026, tweede versie. Er is niets gebouwd en geen verzekeraar is
+benaderd. Hoort bij [De Zorgvraag](zorgvraag.md).*
 
 ## 1. De kern
 
-**Een verzekeraar keert uit. RTG regelt de hulp eromheen.** De verzekeraar beslist
-over de dekking, RTG organiseert verblijf, vervoer en ondersteuning in één dossier met
-de klant. RTG verzekert zelf niets en draagt geen verzekeringsrisico.
+**Een verzekeraar betaalt voor wat stukging. RTG zorgt dat het leven doorgaat.**
 
-Het advies: **begin bij reisverzekeraars, met één dienst.** Niet met tien modules voor
-tien markten.
+Geld uitkeren kan elke verzekeraar. Een lege keuken, hotelkamer of ligplaats vinden op de
+dag dat het misgaat, kan er geen alleen. RTG kent 79 soorten zaken. Daarom krijgt elke
+verzekeraar hieronder een eigen idee, en geen standaardpakket.
 
-## 2. Waarom een verzekeraar een account opent
+## 2. Het Reservenet: de motor onder alle ideeën
 
-| Belang | Wat RTG biedt | Hoe je het meet |
+Elke zaak kan aangeven wat er leegstaat: een kamer, een bus, een keuken op een gesloten
+dag, een ligplaats of een paar vrije uren. Samen is dat het Reservenet.
+
+1. **De ondernemer kiest** wat hij vrijhoudt, wanneer en voor welke prijs.
+2. **De verzekeraar betaalt een klein bedrag voor het vrijhouden** en een vast bedrag bij
+   gebruik. Dat geld gaat naar de ondernemer; wat RTG rekent, staat er apart bij.
+3. **Er gebeurt iets.** RTG vraagt alleen de zaken die passen en dichtbij zijn.
+4. **De zaak zegt ja of nee.** Nee zeggen mag altijd, tenzij hij betaald vrijhoudt.
+5. **Bij schaarste gaat nood voor.** Eerst wie vannacht geen veilige plek heeft. Een
+   duurdere polis geeft geen voorrang. Gemeente en hulpdiensten houden de leiding.
+
+**Eén gebeurtenis, één dossier.** Een storm raakt bij één gezin het dak, de auto, de hond
+en een reis. Dat zijn vier verzekeraars. Het gezin vertelt het één keer, en elke
+verzekeraar ziet alleen zijn eigen deel.
+
+**Waarom dit waardevol is:** hoe meer zaken meedoen, hoe sterker het net, voor alle
+verzekeraars tegelijk. En ondernemers verdienen aan wat anders leegstaat.
+
+**Wat er al is:** `server/kern/handelsketen.js` stuurt een aanvraag al naar een hele soort
+zaken, met offerte, planning, levering en factuur. **Wat ontbreekt:** vrijhouden tegen
+betaling, spoed, verdelen bij schaarste en een dossier met meer verzekeraars.
+
+## 3. Twaalf verzekeraars, twaalf ideeën
+
+### 1. Reis: De doorgeefreis
+
+Noor wordt ziek, een week voor vertrek. Haar reis van € 2.400 is betaald. **Nu:** De verzekeraar betaalt € 2.400 en de kamer blijft leeg.
+
+1. Noor geeft toestemming om de reis door te geven.
+2. RTG vraagt de reisorganisatie om een nieuwe naam.
+3. Een andere reiziger neemt de reis over.
+4. Noor krijgt haar volledige vergoeding.
+
+**Wie mag er in haar plaats?**
+
+- *Iemand die € 1.500 betaalt.* Na € 150 kosten is de verzekeraar € 1.050 kwijt in plaats van € 2.400.
+- *Een gezin dat geen vakantie kan betalen.* De verzekeraar schenkt de reis. Noor en het gezin blijven onbekend voor elkaar.
+
+**Waarom het anders is:** Een annulering wordt iemands vakantie.
+
+**De grens:** Alleen als de overdracht op tijd kan. Bij pakketreizen is daar een wettelijk recht voor; losse vliegtickets kunnen vaak niet op een andere naam.
+
+**In RTG:** Reizen, wijzigen en nazorg bestaan.
+
+### 2. Zorg: Het herstelhotel
+
+Meneer Bakker mag het ziekenhuis uit, maar kan thuis de trap niet op. **Nu:** Hij blijft liggen tot er thuis iets geregeld is.
+
+1. Het ziekenhuis meldt dat hij klaar is voor vertrek.
+2. RTG zoekt een rustig hotel dichtbij, met lift.
+3. Thuiszorg komt daar langs, het hotel kookt.
+4. Zijn partner kan blijven slapen.
+
+**Waar mag het herstel plaatsvinden?**
+
+- *In een hotelkamer.* Een lege kamer in het laagseizoen krijgt een doel. De zorg komt van een erkende zorgverlener.
+- *Thuis, met een bed beneden.* Een verhuizer zet het bed neer. Een klusser maakt de drempels veilig.
+
+**Waarom het anders is:** Hotel, keuken, vervoer en thuiszorg zitten al in één netwerk.
+
+**De grens:** Een hotel is geen zorginstelling. De arts bepaalt of het veilig kan.
+
+**In RTG:** Hotels en zorg aan huis bestaan.
+
+### 3. Inkomen: Het werk dat wel kan
+
+Kok Samir kan door zijn rug niet meer lang staan. **Nu:** Hij zit thuis tot hij zijn oude werk weer kan, of helemaal uitvalt.
+
+1. Samir kiest zelf wat hij wel kan en leuk vindt.
+2. RTG zoekt werk in 79 soorten zaken.
+3. Hij probeert het twee weken, zonder druk.
+4. Hij beslist zelf of hij verdergaat.
+
+**Wat wil Samir proberen?**
+
+- *Gastheer in een hotel.* Hij kent gasten en eten al. Hij werkt twee ochtenden, afwisselend zittend en staand.
+- *Koks opleiden.* Zijn vak blijft. Hij geeft les vanaf een kruk in een keuken in de buurt.
+
+**Waarom het anders is:** Iemand verliest zijn werk, maar niet zijn vak.
+
+**De grens:** Meedoen is vrij. Stoppen heeft nooit gevolgen via RTG, en de zaak ziet nooit een diagnose.
+
+**In RTG:** Roosters en zaken bestaan.
+
+### 4. Bedrijf: Morgen weer open
+
+Er was brand in de keuken van een restaurant. Vrijdag zijn er 60 gasten. **Nu:** Zes weken dicht. Gasten en personeel lopen weg.
+
+1. RTG ziet welke keukens op vrijdag dicht zijn.
+2. De eigenaren spreken huur en regels af.
+3. Reserveringen en rooster verhuizen mee.
+4. Gasten krijgen het nieuwe adres.
+
+**Hoe gaat het restaurant verder?**
+
+- *Te gast in een andere zaak.* Het restaurant draait drie avonden per week. De andere zaak verdient aan een gesloten dag.
+- *Koken voor thuis.* De ploeg kookt in een gehuurde keuken en bezorgt bij de vaste gasten.
+
+**Waarom het anders is:** De beste verzekering is een collega met een lege keuken.
+
+**De grens:** Voedselveiligheid, vergunning en aansprakelijkheid moeten eerst kloppen.
+
+**In RTG:** Reserveringen, roosters en keukens bestaan.
+
+### 5. Evenement: Plan B staat klaar
+
+Zaterdag is er een festival. Donderdag dreigt zware wind. **Nu:** Op zaterdagochtend afgelasten en alles terugbetalen.
+
+1. Vooraf spreekt iedereen één windgrens af.
+2. RTG houdt een hal en bussen achter de hand.
+3. De grens wordt bereikt en een mens besluit.
+4. Bezoekers, artiesten en leveranciers krijgen één bericht.
+
+**Wat gebeurt er bij te veel wind?**
+
+- *Verhuizen naar de hal.* Het festival gaat kleiner door. Wie niet mee kan, krijgt zijn geld terug.
+- *Een dag opschuiven.* Hotels en vervoer schuiven mee. De verzekeraar betaalt alleen de extra nacht.
+
+**Waarom het anders is:** Je verzekert niet de afgelasting, maar het doorgaan.
+
+**De grens:** De burgemeester en de veiligheid gaan altijd voor.
+
+**In RTG:** Festivals, vervoer en hotels bestaan.
+
+### 6. Wonen: Het gewone leven gaat door
+
+Na een lekkage kan een gezin vijf weken niet thuis wonen. **Nu:** Een hotel ver weg en twintig telefoontjes.
+
+1. Het gezin noemt wat echt moet blijven: school, werk, hond.
+2. RTG zoekt een appartement binnen die cirkel.
+3. Drogen, schilderen en verhuizen staan in één planning.
+4. Loopt een klus uit, dan schuift het verblijf mee.
+
+**Wat is het belangrijkste?**
+
+- *Dicht bij school.* Een kleiner appartement op loopafstand. De kinderen missen geen dag.
+- *De hond mag mee.* Een huis met tuin, iets verder weg. Vervoer naar school is geregeld.
+
+**Waarom het anders is:** Niet het huis staat centraal, maar de week van het gezin.
+
+**De grens:** De verzekeraar bepaalt vooraf wat hij betaalt.
+
+**In RTG:** Appartementen, klussers en verhuizers bestaan.
+
+### 7. Auto: Rijden zonder auto
+
+De auto van Esra staat tien dagen in de garage. **Nu:** Een standaard leenauto, ook als zij die niet nodig heeft.
+
+1. Esra zegt welke ritten deze week echt moeten.
+2. RTG legt auto, taxi, fiets en ov naast elkaar.
+3. Zij kiest per dag wat past.
+4. De garage meldt wanneer de auto klaar is.
+
+**Wat gebeurt er met geld dat overblijft?**
+
+- *Esra houdt een deel.* Zuiniger reizen loont. Wie een auto nodig heeft, krijgt die gewoon.
+- *Naar ritten voor anderen.* Het gaat naar vervoer voor mensen die naar het ziekenhuis moeten.
+
+**Waarom het anders is:** Je vervangt niet de auto, maar de rit.
+
+**De grens:** Nooit minder dan de dekking belooft, en nooit druk om minder te gebruiken.
+
+**In RTG:** Autoverhuur, taxi en fietsen bestaan.
+
+### 8. Uitvaart: Eén keer vertellen
+
+De vader van Lina is overleden. De familie woont in drie landen. **Nu:** Lina vertelt het slechte nieuws steeds opnieuw, aan de telefoon.
+
+1. Lina of iemand die ze vertrouwt vertelt het één keer.
+2. RTG regelt reis en verblijf voor de familie.
+3. Abonnementen en afspraken komen op één lijst.
+4. Na een maand vraagt een mens hoe het gaat.
+
+**Wat mag RTG uit handen nemen?**
+
+- *Alles rond de familie.* Reis, slapen en eten. Lina hoeft alleen ja te zeggen.
+- *Alles rond de papieren.* Brieven liggen klaar. Lina tekent zelf en niets gaat weg zonder haar.
+
+**Waarom het anders is:** Rust is hier de dienst.
+
+**De grens:** Geen verkoop en geen aanbiedingen, ook later niet.
+
+**In RTG:** Reizen en verblijf bestaan; nabestaandenhulp niet.
+
+### 9. Dier: Baasje in het ziekenhuis
+
+Mevrouw De Wit moet worden opgenomen. Haar hond is alleen. **Nu:** Ze stelt de opname uit.
+
+1. Ze legt vooraf vast wie voor haar hond zorgt.
+2. Bij opname krijgt de oppas een seintje.
+3. Voer, medicijnen en gewoontes zijn bekend.
+4. Elke dag komt er een foto.
+
+**Waar gaat de hond heen?**
+
+- *Een oppas aan huis.* De hond blijft in zijn eigen mand.
+- *Een klein pension.* Er is dag en nacht iemand, en de dierenarts zit dichtbij.
+
+**Waarom het anders is:** Een dierenpolis helpt een mens op tijd naar de dokter.
+
+**De grens:** De oppas ziet alleen de hond en de data, niet waarom iemand weg is.
+
+**In RTG:** Dierenpensions en dierenartsen bestaan.
+
+### 10. Recht: Eerst de feiten
+
+Een klant en een aannemer hebben ruzie over een badkamer. **Nu:** Twee advocaten en een jaar wachten.
+
+1. Beiden kiezen welke afspraken en foto’s ze delen.
+2. RTG zet ze op volgorde, zonder oordeel.
+3. Ze strepen aan waarover ze het eens zijn.
+4. Een bemiddelaar van buiten bespreekt de rest.
+
+**Wat is er nog nodig?**
+
+- *Een tweede vakman kijkt.* Die beschrijft wat goed en fout is. Meestal wordt de ruzie dan kleiner.
+- *Afspraken over herstel.* Het geld blijft apart staan tot het werk is goedgekeurd.
+
+**Waarom het anders is:** Veel ruzie gaat over wat er is afgesproken. Dat ligt dan al klaar.
+
+**De grens:** RTG beslist nooit wie gelijk heeft. Naar de rechter gaan blijft altijd mogelijk.
+
+**In RTG:** Offertes en bewijs van levering bestaan.
+
+### 11. Cyber: Een dag zonder systeem
+
+Een hotel is gehackt. Er staan 40 gasten aan de balie. **Nu:** Niemand weet wie welke kamer heeft.
+
+1. Elke nacht ligt er een kleine noodlijst klaar.
+2. Het hotel oefent twee keer per jaar een uur zonder systeem.
+3. Bij een hack opent RTG een schone noodbalie.
+4. Specialisten herstellen, de gasten slapen.
+
+**Wat moet als eerste werken?**
+
+- *De balie.* Namen, kamers en sleutels. Betalen kan later.
+- *De keuken.* Bestellingen en allergieën. Dat is belangrijk voor de veiligheid.
+
+**Waarom het anders is:** Je oefent niet hoe je een hack voorkomt, maar hoe je openblijft.
+
+**De grens:** Ook RTG kan uitvallen. De noodlijst werkt daarom ook zonder RTG.
+
+**In RTG:** Balie en kassa bestaan; de noodbalie niet.
+
+### 12. Boot: Een veilige haven
+
+Er komt storm. Een zeiljacht ligt op een open plek. **Nu:** De schipper belt zelf tien havens.
+
+1. De schipper legt de grens van zijn boot vast.
+2. RTG ziet een dag vooraf waar plek is.
+3. De haven houdt een ligplaats twee uur vast.
+4. De schipper kiest en vaart op tijd.
+
+**Er is maar één plek vrij. Wie krijgt die?**
+
+- *Wie het dichtst bij gevaar ligt.* De havenmeester beslist. Een duurdere polis geeft geen voorrang.
+- *Samen delen.* Kleine boten liggen langszij. Zo passen er drie op één plek.
+
+**Waarom het anders is:** De goedkoopste schade is een boot die op tijd binnen ligt.
+
+**De grens:** De schipper blijft altijd zelf verantwoordelijk voor zijn vertrek.
+
+**In RTG:** Havens en jachten bestaan.
+
+## 4. Wat levert het op?
+
+| Verzekeraar | Waar het voordeel zit | Wat je meet |
 |---|---|---|
-| Lagere kosten | Vooraf een voorstel met prijs; geen losse boekingen achteraf | Kosten per hulpvraag |
-| Minder werk | Eén dossier in plaats van bellen tussen partijen | Minuten per hulpvraag |
-| Tevreden klanten | Eén plek voor verblijf, vervoer, familie en thuiskomst | Vraag na afloop |
-| Klanten behouden | Hulp die je merkt, niet alleen een betaling | Pas na een jaar te zien |
-| Grip op risico | Vastgelegd wie wat besloot en waarom | Controle door iemand van buiten |
+| Reis | De reis heeft nog waarde | Opbrengst min kosten van overdracht |
+| Zorg | Kortere wachttijd op vertrek uit het ziekenhuis | Dagen tussen klaar en weg |
+| Inkomen | Eerder passend werk | Wie na zes maanden nog werkt, vrijwillig |
+| Bedrijf | Minder dagen dicht | Omzet tijdens het herstel |
+| Evenement | Minder volledig afgelasten | Deel van de kaarten dat geldig blijft |
+| Wonen | Korter en passender verblijf | Dagen en telefoontjes |
+| Auto | Alleen vervoer dat nodig is | Kosten per rit |
+| Uitvaart | Rust | Wat de familie zelf zegt, geen kosten |
+| Dier | Opname niet uitgesteld | Oppas geregeld voor de opname |
+| Recht | Kleinere ruzies | Deel dat zonder rechter eindigt |
+| Cyber | Openblijven tijdens een hack | Uren tot de balie werkt |
+| Boot | Schade voorkomen | Boten die op tijd binnen lagen |
 
-## 3. Met welke verzekeraars beginnen?
+**Rekenvoorbeeld Reis (aannames):** een reis van € 2.400 gaat door naar iemand die
+€ 1.500 betaalt. De overdracht kost € 150. De verzekeraar is dan € 1.050 kwijt, een
+verschil van € 1.350. Lukt doorgeven bij één op de tien annuleringen, dan is dat gemiddeld
+€ 135 per annulering, vóór de kosten van RTG.
 
-| Volgorde | Markt | Waarom |
-|---:|---|---|
-| **1** | **Reis** | RTG regelt al reizen. Het resultaat is per hulpvraag direct te zien, en de klant is al een reiziger |
-| 2 | Zorg | Sluit aan op De Zorgvraag. Grote groep, maar zware privacy-eisen |
-| 3 | Inkomen (arbeidsongeschiktheid) | Rooster en werk zitten al in RTG. Vraagt deskundige begeleiding |
-| Later | Wonen, auto, bedrijf, dier, uitvaart, recht, evenement | RTG heeft daar nog geen bewezen netwerk |
+**Waarom Reis kansrijk is:** ongeveer
+[één op de drie claims](https://www.overstappen.nl/nieuws/een-op-de-drie-reisverzekering-claims-betreft-een-geannuleerde-reis/)
+gaat over annuleren, volgens Overstappen.nl. Een pakketreis mag je
+[overdragen aan een ander](https://europa.eu/youreurope/citizens/travel/holidays/package-travel/index_nl.htm),
+als je dat op tijd meldt; de organisator mag er kosten voor rekenen.
 
-**Waarom zorg niet eerst?** De markt telt volgens
-[Vektis](https://www.vektis.nl/uploads/Publicaties/Zorgthermometer/Zorgthermometer%20Verzekerden%20in%20Beeld_2026_update.pdf)
-tien concerns, dus elk gesprek duurt lang en weegt zwaar. En preventie betaalt zich pas
-na jaren terug, terwijl een klant elk jaar mag overstappen; dit jaar deed 6,4% dat.
-
-**RTG vervangt de alarmcentrale niet.** Medische hulp en medisch vervoer blijven daar.
-RTG doet wat eromheen ligt: een langer verblijf, een nieuwe terugreis, familie en hulp
-bij thuiskomst.
-
-## 4. Wat zit er in het account?
-
-| Onderdeel | Wat het doet | Stand in RTG |
-|---|---|---|
-| Hulp op reis | Dekking bevestigen, voorstel, akkoord, volgen | Reizen wijzigen en nazorg bestaan; de koppeling met een verzekeraar **ontbreekt** |
-| Vergoedingsvragen | Vraag vooraf uit De Zorgvraag beantwoorden, met reden | Declaraties bestaan met dezelfde regel (`server/kern/zorgpolis.js`); de vraag vooraf **ontbreekt** |
-| Verzekerden en zorgpas | Inschrijven op codenaam, pas in de wallet | Bestaat, als oefenversie met vaste pakketten |
-| Resultaat | Kosten, tijd en tevredenheid, zonder personen | **Ontbreekt** voor verzekeraars |
-| Eigen naam en rechten | Eigen merk, eigen inlog en rollen per medewerker | Bestaat voor werkruimtes (`TENANT.md`); een volledig eigen domein wordt bewust geweigerd |
-| Meekijken met de klant | Hulp op het scherm, na toestemming | Bestaat in de RTG-service (`SERVICE.md` par. 13i), nog niet voor een verzekeraar |
-| Vertrekken | Gegevens meenemen bij het einde | Bestaat voor werkruimtes (`TENANT.md` par. 6b) |
-
-Het huidige accounttype heet "Verzekeringen (advies)". Een verzekeraar en een adviseur
-zijn verschillende rollen en horen gescheiden te worden.
+**Waarom Dier serieus is:** een
+[Nederlands literatuuroverzicht](https://tvgg.nl/article/download/18095/20142/39965)
+meldt dat sommige ouderen een opname uitstellen vanwege hun huisdier. Hoe vaak dat
+gebeurt, heb ik niet gevonden.
 
 ## 5. Wat betaalt een verzekeraar?
 
-**Voorstel: € 0,50 per verzekerde per maand, met de Business Pass als ondergrens.** Die
-begint bij € 6.500 per maand exclusief btw (`PRIJZEN.md` par. 7.3). Het tarief van
-€ 0,50 is een aanname en geen vastgestelde prijs.
+| Onderdeel | Naar wie |
+|---|---|
+| Zakelijk account, vanaf € 6.500 per maand exclusief btw (Business Pass, `PRIJZEN.md` par. 7.3) | RTG |
+| Vrijhouden voor het Reservenet | De ondernemer |
+| Gebruik van een kamer, rit, keuken of klus | De ondernemer |
 
-| 100.000 verzekerden, per jaar | Bedrag |
-|---|---:|
-| Verwachte besparing, € 10 per verzekerde (aanname) | € 1.000.000 |
-| Kosten RTG | € 600.000 |
-| **Voordeel voor de verzekeraar** | **€ 400.000** |
+- **RTG krijgt geen deel van de besparing.** Anders verdient RTG aan minder hulp.
+- **Een Zorgvraag beantwoorden blijft gratis**, ook zonder account. De Wikkel en De
+  Zorgvraag leveren RTG niets op.
+- **Kleine verzekeraars kunnen samen vrijhouden**, als een jurist bevestigt dat dit mag.
+  Ze wisselen geen premies of klantgegevens uit.
 
-**Het omslagpunt is € 6 per verzekerde per jaar.** Daaronder kost RTG de verzekeraar
-geld. Invoering en de kosten van de hulp zelf komen er nog bij. Toon in een gesprek dus
-eerst dit omslagpunt en niet het rendement.
-
-- **Vaste prijs, geen deel van de besparing.** Wie verdient aan lagere kosten, krijgt
-  belang bij minder hulp. Dat past niet bij RTG.
-- **Geen vergoeding van leveranciers voor een opdracht**, tenzij die zichtbaar is voor
-  de verzekeraar. Anders lijkt de keuze voor een hotel gekocht.
-
-### En "RTG verdient niets"?
-
-Dat blijft gelden voor De Wikkel en De Zorgvraag. Een vergoedingsvraag beantwoorden is
-voor elke verzekeraar **gratis, ook zonder account**. Betaald wordt alleen voor zakelijke
-diensten zoals hulp op reis. Betalen geeft nooit voorrang, extra gegevens of invloed op
-wie hulp krijgt.
+Het tarief van € 0,50 per verzekerde uit de vorige versie is geen uitgangspunt meer. Een
+verzekeraar vergelijkt per idee: bij Reis per annulering, bij Bedrijf per dag dicht.
 
 ## 6. Grenzen die niet te koop zijn
 
-Zonder deze grenzen openen klanten geen dossier, en dan heeft de verzekeraar er ook
-niets aan.
+1. **Niets voor premie of acceptatie.** Een verzekeraar ziet alleen zijn eigen dossier.
+2. **Een mens beslist over dekking.** AI zoekt en vat samen, en wijst nooit iemand af.
+3. **Meedoen is vrij.** Zonder RTG blijft de dekking gelijk.
+4. **Een verzekeraar ziet niet of er een inzameling loopt**, en giften vervangen nooit
+   dekking.
+5. **Een ziekte, ruzie of overlijden is nooit een reden voor een aanbieding.**
+6. **Geen voorrang voor geld.** Ook niet binnen het Reservenet.
 
-1. **Geen gegevens voor premie of acceptatie.** Een verzekeraar ziet alleen de vraag die
-   de klant deelt, nooit gedrag, aankopen of andere RTG-apps.
-2. **Een mens beslist over dekking.** AI vat samen, vertaalt en controleert of iets
-   ontbreekt.
-3. **Een verzekeraar ziet niet of er een inzameling loopt.** Anders kan dat een
-   afwijzing beïnvloeden.
-4. **Giften vervangen geen dekking.** Wat verzekerd is, betaalt de verzekeraar; pas wat
-   overblijft gaat naar helpers of de pot.
-5. **Meedoen is vrijwillig.** Wie geen RTG gebruikt, krijgt dezelfde dekking en premie.
-6. **Reclame voor andere RTG-apps staat los van een dossier.** Niemand krijgt een
-   reisaanbieding omdat hij ziek is.
+## 7. Wat een verzekeraar vooraf wil zien
 
-## 7. Wat ik uit het aangeleverde plan heb overgenomen
+| Vraag | Stand |
+|---|---|
+| Onafhankelijk bewijs van beveiliging (ISO 27001 of SOC 2) | **Ontbreekt**; kost volgens `NORM.md` maanden |
+| Contract en gegevens voor [DORA](https://www.dnb.nl/dora) | **Ontbreekt** |
+| Privacytoets en afspraken over wie waarvoor verantwoordelijk is | **Ontbreekt** |
+| Plan voor als RTG uitvalt of stopt | Deels |
+| Inschrijven, zorgpas en declaraties | Bestaat als oefenversie (`server/kern/zorgpolis.js`) |
 
-| Idee | Keuze | Reden |
+**Laten nakijken door een jurist:** regels voor bemiddeling in verzekeringen, samenwerken
+tussen concurrerende verzekeraars, aansprakelijkheid in een geleende keuken, zorg in een
+hotel, en proefwerk naast een uitkering.
+
+## 8. Aan de slag
+
+**Praat met alle soorten, en bouw waar iemand ja zegt.** Elke verzekeraar krijgt zijn eigen
+verhaal en niet deze hele lijst. Drie ideeën laten samen de breedte zien:
+
+| Idee | Kleinste proef | Stoppen als |
 |---|---|---|
-| Herstel en hulp na een incident | **Nu**, voor reis | Past bij wat RTG al doet |
-| Eigen verzekeraarsomgeving | **Nu**, met drie schermen | Tien centra tegelijk levert tien halve producten op |
-| Businesscase | **Nu**, met omslagpunt | Eerlijker dan alleen het gunstige geval |
-| Verzekeraar als distributiepartner | **Na de proef** | Sterk idee, maar eerst vertrouwen |
-| Fonds van een verzekeraar | **Na de proef** | Storten in de gezamenlijke pot, zonder zicht op personen |
-| Preventie | **Later** | Zinvol, maar het resultaat is lastig te bewijzen |
-| Samen inkopen | **Later, met jurist** | Samen onderhandelen voor concurrenten raakt het mededingingsrecht |
-| Fraudecontrole | **Alleen het eigen dossier** | Geen gedeelde lijst van verdachte mensen |
-| Vergoeding per besparing | **Niet doen** | Zie par. 5 |
+| De doorgeefreis | 20 geannuleerde pakketreizen, met de hand | Minder dan 2 worden overgenomen |
+| Morgen weer open | 10 restaurants in één stad oefenen een verhuizing | Vergunning of hygiëne lukt niet binnen een week |
+| Het werk dat wel kan | 10 mensen, vrijwillig, met een deskundige | Iemand voelt druk om mee te doen |
 
-## 8. Wat een verzekeraar vooraf wil zien
+Deze grenzen zijn voorstellen. Er is geen software nodig om te beginnen.
 
-| Vraag | Wat RTG nodig heeft | Stand |
-|---|---|---|
-| Is het veilig? | Onafhankelijk bewijs, zoals ISO 27001 of SOC 2 | **Ontbreekt**; kost volgens `NORM.md` maanden |
-| Voldoet het aan DORA? | Contract en gegevens voor het [register van ICT-leveranciers](https://www.dnb.nl/nieuws-voor-de-sector/toezicht-2026/dora-uitvraag-dora-informatieregister-in-maart-2026/) dat verzekeraars bijhouden | **Ontbreekt** |
-| Wie is verantwoordelijk voor gegevens? | Privacytoets en verwerkersafspraken | **Ontbreekt** |
-| Wat als RTG stopt? | Plan voor overdracht en teruggeven van gegevens | Deels |
-| Heeft het gewerkt? | Een proef met een eerlijke vergelijking | **Ontbreekt** |
-
-**Dit is de echte drempel, niet het aantal functies.** Begin met het bewijs voor
-beveiliging zodra de eerste verzekeraar serieus interesse heeft. Laat een jurist nagaan
-of hulp regelen of klanten doorverwijzen onder de regels voor bemiddeling valt.
-
-## 9. De proef
-
-Eén reisverzekeraar, één product, drie maanden, minstens 100 hulpvragen. Alleen hulp
-zonder medische gegevens.
-
-| Vraag | Doorgaan als | Stoppen als |
-|---|---|---|
-| Kost een hulpvraag minder? | Minstens 5% lager dan vergelijkbare hulpvragen | Duurder |
-| Scheelt het werk? | Minder minuten per hulpvraag | Meer werk |
-| Is de klant beter geholpen? | Minstens even tevreden als nu | Minder tevreden |
-| Wil de verzekeraar betalen? | Tekent voor een vervolg | Alleen als het gratis is |
-
-Deze grenzen zijn voorstellen. Spreek vooraf af wat telt als besparing en laat iemand van
-buiten narekenen.
-
-## 10. Besluiten voor de eigenaar
+## 9. Besluiten voor de eigenaar
 
 De eerste optie is steeds het advies.
 
-1. **Met welke markt beginnen?**
-   - **A. Reis.** Dicht bij RTG en snel te meten; kleiner dan zorg.
-   - B. Zorg. Groot en maatschappelijk sterk, maar jaren werk aan vertrouwen en regels.
-   - C. Inkomen. Past bij roosters en werk, maar vraagt deskundige begeleiders.
-2. **Hoe betaalt een verzekeraar?**
-   - **A. Vast bedrag per verzekerde, met een ondergrens.** Voorspelbaar en zonder
-     verkeerde prikkel.
-   - B. Per afgeronde hulpvraag. Makkelijker om mee te beginnen, maar wisselende inkomsten.
-3. **Is de proef gratis?**
-   - **A. Betaald tegen kostprijs.** Laat zien of er echt interesse is.
-   - B. Gratis. Lagere drempel, maar RTG draagt alle kosten.
+1. **Welk idee maken we als eerste helemaal af?**
+   - **A. De doorgeefreis.** Past bij RTG, is makkelijk uit te leggen en kan een gezin een
+     vakantie geven. Werkt alleen als overdragen op tijd kan.
+   - B. Morgen weer open. Maakt het Reservenet het sterkst, maar vraagt veel zaken per stad.
+   - C. Het werk dat wel kan. Verandert het meest voor iemand, maar vraagt de meeste zorg.
+2. **Wat gebeurt er met een doorgegeven reis?**
+   - **A. De verzekeraar kiest per reis: verkopen of schenken.**
+   - B. Altijd een vast deel schenken. Socialer, maar minder makkelijk te verkopen.
 
-De cijfers en regels hierboven komen uit zoekresultaten; de bronnen zelf zijn niet
-geopend. Er is een [klikbaar ontwerp](https://claude.ai/artifact/YKT13e5HAkkYsAbqzzXwdK)
-(alleen zichtbaar voor de eigenaar).
+De cijfers en regels komen uit zoekresultaten; de bronnen zelf zijn niet geopend. Personen
+en voorbeelden zijn verzonnen. Er is een
+[klikbaar ontwerp](https://claude.ai/artifact/YKT13e5HAkkYsAbqzzXwdK) (alleen zichtbaar
+voor de eigenaar).

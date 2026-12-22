@@ -3,9 +3,17 @@
    belt, elk met een eigen hostnaam: zo is te zien wie er wat meldt. Draait in het
    kindproces van ./tls-kind.js. */
 const crypto = require('node:crypto');
+const net = require('node:net');
 const S = '../../server/';
-const naam = kort => kort + '.bel.example';
+// drie bellers kiezen hun host niet zelf: een vast adres, of alleen het eigen netwerk
+const HOST = { handelsbron: 'www.kvk.nl', kvk: 'api.kvk.nl', spraak: 'spraak.local', opname: 'opname.local' };
+const naam = kort => HOST[kort] || kort + '.bel.example';
 const web = (kort, p) => 'https://' + naam(kort) + ':' + p.web + '/';
+
+/* Voor wie alleen een uitslag teruggeeft: een mislukking is hier een fout. */
+const lukt = async (belofte, goed) => { const r = await belofte; if (!goed(r)) throw new Error(JSON.stringify(r)); };
+const kern = extra => ({ db: { data: {} }, save() {}, LANDEN: {}, peiljaar: 2026, ...extra });
+const spraak = (kort, p) => ({ env: { LOCAL_AI_URL: 'https://' + naam(kort) + ':' + p.web, LOCAL_AI_LAN_TOESTAAN: '1', LOCAL_AI_MODEL_SPRAAK: 'klein' } });
 
 const EXTERN = {
   http: { bestand: 'server/lib/http.js', bel: p => require(S + 'lib/http').vraag({ url: web('http', p), maxRetries: 0 }) },
@@ -37,6 +45,25 @@ const EXTERN = {
     const k = await require(S + 'kern/rtc/turnclient').verbind({ transport: 'tls', host: naam('turn'), poort: p.redis, timeoutMs: 4000 });
     k.sluit();
   } },
+  fiscaal: { bestand: 'server/kern/fiscaal/regelwacht.js', bel: p => {
+    process.env.FISCAAL_BRON_URL = web('fiscaal', p);
+    return lukt(require(S + 'kern/fiscaal/regelwacht')(kern()).regelwacht.check(), r => r.ok);
+  } },
+  spiegel: { bestand: 'server/kern/fiscaal/bronnen/index.js', bel: p => {
+    process.env.FISCAAL_BRON_SPIEGEL = web('spiegel', p);
+    return lukt(require(S + 'kern/fiscaal/bronnen').maakBronnen(kern()).bronnen.haal('spiegel'), r => r.ok);
+  } },
+  rechtsvorm: { bestand: 'server/kern/onderneming/rechtsvormwacht.js', bel: p => {
+    process.env.RECHTSVORM_BRON_URL = web('rechtsvorm', p);
+    return lukt(require(S + 'kern/onderneming/rechtsvormwacht')(kern()).rechtsvormwacht.check(), r => r.ok);
+  } },
+  handelsbron: { bestand: 'server/kern/handelsregelwacht.js', bel: () => lukt(require(S + 'kern/handelsregelwacht')(kern()).check('kvk'), r => r.ok) },
+  loonbron: { bestand: 'server/kern/payroll/bijwerken.js', bel: p => require(S + 'kern/payroll/bijwerken').urlBron({ url: web('loonbron', p) }).haal() },
+  kvk: { bestand: 'server/kern/kvkvoorcontrole.js', bel: () => lukt(require(S + 'kern/kvkvoorcontrole').voorcontrole({ apiKey: 'k', kvkNummer: '12345678', company: 'x' }), r => r.status === 'gevonden') },
+  spraak: { bestand: 'server/kern/spraaktekst.js', bel: p => lukt(require(S + 'kern/spraaktekst').transcribeer(Buffer.from('geluid'), spraak('spraak', p)), r => r.ok) },
+  opname: { bestand: 'server/kern/spraaktekst-opname.js', bel: p => lukt(require(S + 'kern/spraaktekst').transcribeerOpname(Buffer.from('geluid'), spraak('opname', p)), r => r.ok) },
+  sonde: { bestand: 'server/kern/command/sonde.js', bel: p => lukt(require(S + 'kern/command/sonde').maakSonde({ save() {}, vak: () => (p.vak = p.vak || {}),
+    reizen: [{ id: 'x', pad: '' }] }).draai({ basis: web('sonde', p) }), r => r.gelukt === 1) },
   smtps: { bestand: 'server/smtp.js', bel: p => mail('smtps://' + naam('smtps') + ':' + p.smtps) },
   starttls: { bestand: 'server/smtp.js', bel: p => mail('smtp://' + naam('starttls') + ':' + p.smtp) },
   mx: { bestand: 'server/smtp-direct-gesprek.js', bel: async p => {
@@ -50,6 +77,12 @@ function mail(url) {
 }
 
 async function belAlle(poorten) {
+  const echt = net.Socket.prototype.connect;       // een vast adres staat op poort 443
+  net.Socket.prototype.connect = function (o, ...rest) {
+    const doel = Array.isArray(o) ? o[0] : o;
+    if (doel && Number(doel.port) === 443) doel.port = poorten.web;
+    return echt.call(this, o, ...rest);
+  };
   const uit = {};
   await Promise.all(Object.entries(EXTERN).map(async ([k, b]) => {
     try { const r = await b.bel(poorten); uit[k] = { ok: true, tls: r && r.tls }; }

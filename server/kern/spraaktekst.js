@@ -104,8 +104,8 @@ function beschikbaar(env) {
 /* Het transcriberen zelf. Geeft { ok, tekst } of { error } -- nooit een halve
    uitkomst, en nooit een lege string die op stilte lijkt terwijl er iets misging.
 
-   `fetch` en `FormData` zijn ingebouwd sinds Node 18; er komt geen pakket bij
-   (keuringsregel: nul dependencies). */
+   `FormData` is ingebouwd sinds Node 18; er komt geen pakket bij (keuringsregel:
+   nul dependencies). */
 async function transcribeer(bytes, { soort, taal, env, fetchImpl } = {}) {
   const e = env || process.env;
   const st = beschikbaar(e);
@@ -130,7 +130,7 @@ async function transcribeer(bytes, { soort, taal, env, fetchImpl } = {}) {
      worden. */
   form.append('response_format', 'text');
 
-  const doe = fetchImpl || fetch;
+  const doe = fetchImpl || require('../lib/haal').extern;
   let r;
   try {
     r = await doe(basis + '/v1/audio/transcriptions', { method: 'POST', body: form });

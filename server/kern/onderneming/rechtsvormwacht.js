@@ -54,7 +54,7 @@ const filterStappen = (lijst) => (Array.isArray(lijst)
     .map(s => schoonTekst(s, MAX_STAP)).slice(0, MAX_STAPPEN) : null);
 
 module.exports = ({ db, save, fetchImpl }) => {
-  const haal = fetchImpl || ((...a) => fetch(...a));
+  const haal = fetchImpl || require('../../lib/haal').extern;
 
   const eigen = require('../eigencollectie')({ db, domein: 'kern/onderneming/rechtsvormwacht', bezit: { rechtsvormRegels: 'kaart' } });
   const staat = () => eigen.bak('rechtsvormRegels',

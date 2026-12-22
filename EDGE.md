@@ -1249,6 +1249,34 @@ eigen migratie; tot dan verandert daar niets.
 - **Rahul staat vast onderin het paneel**, met dezelfde verzendweg als de balk.
 
 Een pagina in Bezig is een nieuwe lading van dat scherm: niet-opgeslagen invoer
-in het vorige scherm komt dus **niet** mee. Modi voor bellen, betalen, onderweg
-en goedkeuren zijn **richting** en niet gebouwd. Voorbeeld:
-`/ds/edge-voorbeeld.html`. Bewijs: `test/edge-scherm.e2e.js`.
+in het vorige scherm komt dus **niet** mee. Voorbeeld: `/ds/edge-voorbeeld.html`.
+Bewijs: `test/edge-scherm.e2e.js`.
+
+### 15.1 Nu voor u: onderweg, goedkeuren, betalen en bellen
+
+**Staat, op dezelfde schermen.** Bewijs: `test/edge-nu.e2e.js`, met een echte
+rit, offerte, betaalverzoek en belsignaal.
+
+| soort | bron | handelt af |
+|---|---|---|
+| onderweg | `/api/mob/mijn`, de lopende rit | `/apps/rit.html` |
+| goedkeuren | `/api/reisbureau/keten`, een geldige aangeboden offerte | `/apps/reisbureau.html` |
+| betalen | `/api/pay/overzicht` (Klompjes aan u) en een bevestigde, onbetaalde reis | `/apps/pay.html`, `/apps/reisbureau.html` |
+
+- **Geen register** (par. 12, besluit 8): `public/ds/edge-nu.js` leest de routes
+  van de domeinen en opent hun scherm. Betalen en akkoord geven gebeurt daar.
+- **Pas lezen na het openen.** Stond er iets, dan kijkt de Edge op volgende
+  schermen van dit tabblad zelf; bewaard wordt alleen DAT er iets was.
+- **Niet gelezen is iets anders dan niets.** Een bron die uitvalt wordt genoemd.
+- **Een ding boven de balk.** De stap van het scherm gaat voor de strook van Nu,
+  en een vraag of melding van het systeem gaat voor beide.
+- **Bellen.** `public/ds/edge-gesprek.js` luistert op de bestaande oproepstroom.
+  Weigeren gaat langs `/api/member/call`; "Naar het gesprek" geeft de oproep
+  eenmalig (45 seconden geldig) over aan de leden-app, waar opnemen een eigen tik
+  blijft. De Edge vraagt nooit een microfoon. Een lopend gesprek blijft in de
+  leden-app; in een tabblad op de achtergrond verschijnt geen oproep.
+
+**De hoofdapp heeft dit niet.** Een proef op 22 december 2026 liet zien dat de
+nieuwe Edge in `/apps/app.html` wel werkt maar niet past: de oude stijlbladen
+staan buiten de cascadelagen en winnen, en de werktafel (`shared/command.js`)
+heeft al een eigen balk op dezelfde plek. Dat vraagt de migratie van dat scherm.

@@ -74,9 +74,16 @@
     toon(eerder[0]);
   }
 
+  /* Een functie in Hele app openen, met de weg terug naar de lijst. */
+  var paginaApp = null;
+  function inKader(pad, titel) {
+    kader(paginaApp, pad, titel, { label: 'Terug naar alle functies', doe: function () { if (index) lijst(paginaApp); else app(paginaApp); } });
+  }
   /* Hele app: de lijst, met een zoekveld als versnelling (nooit als voorwaarde). */
   function lijst(p) {
     p.textContent = '';
+    var nu = el('div', 'ds-edge__nulijst'); p.appendChild(nu);
+    if (R.edgeNu) R.edgeNu.vul(nu, inKader);
     var vorm = el('div', 'ds-edge__vraag ds-edge__zoek'), veld = el('input', '', { type: 'search', autocomplete: 'off', 'aria-label': 'Zoek een functie', placeholder: 'Zoek een functie…' });
     vorm.appendChild(veld); p.appendChild(vorm);
     var houder = el('div'); p.appendChild(houder);
@@ -87,13 +94,14 @@
       }).slice(0, q ? 40 : 400);
       houder.textContent = '';
       if (!raak.length) { var n = el('p', 'ds-edge__sub', { role: 'status' }); n.textContent = 'Geen functie gevonden.'; houder.appendChild(n); return; }
-      rijen(houder, raak, function (x) { kader(p, x.pad, x.titel, { label: 'Terug naar alle functies', doe: function () { lijst(p); } }); });
+      rijen(houder, raak, function (x) { inKader(x.pad, x.titel); });
     }
     veld.addEventListener('input', teken);
     teken();
   }
   var appBegonnen = false;
   function app(p) {
+    paginaApp = p;
     if (appBegonnen) return;
     appBegonnen = true;
     leeg(p, 'Hele app', 'De functies worden geladen…');
@@ -104,14 +112,21 @@
       index = (j.items || []).filter(veilig).map(function (x) {
         return { titel: x.naam, klein: x.wereld || '', pad: veilig(x), woorden: (x.woorden || []).join(' ').toLowerCase() };
       });
-      lijst(p);
+      /* Wie intussen al een functie opende, houdt die voor zich. */
+      if (!p.querySelector('iframe')) lijst(p);
     }).catch(function () {
       appBegonnen = false;
       leeg(p, 'Hele app', 'De lijst met functies kon niet worden geladen. Veeg terug en probeer het opnieuw.');
     });
   }
 
-  R.edgeApp = { ingebed: ingebed };
+  R.edgeApp = { ingebed: ingebed,
+    /* Voor /ds/edge-nu.js: klap uit en toon dit scherm in de Edge. */
+    toon: function (pad, titel) {
+      if (!ROUTE.test(pad)) return;
+      R.edgeScherm.zet('open');
+      if (paginaApp) inKader(pad, titel);
+    } };
   R.edgeScherm.vul('bezig', bezig);
   R.edgeScherm.vul('app', app);
 }(window, document));

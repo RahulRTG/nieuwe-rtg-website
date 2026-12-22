@@ -37,6 +37,13 @@
   .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__balk,
   .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__blad,
   .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__verder,
+  .ds-edge:not([data-ds-edge-stand="balk"]) .ds-edge__nu,
+  .ds-edge:has(.ds-edge__verder:not([hidden])) .ds-edge__nu,
+  .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__nu,
+  .ds-edge:has(.ds-edge__balk:not([data-ds-modus="navigatie"])) .ds-edge__nu,
+  /* Vraagt of meldt het systeem onderin iets, dan wijken beide stroken. */
+  .ds-scherm:has(.ds-plek, .ds-plaatsdienst, .ds-melding.toon, .ds-melding.zie) :is(.ds-edge__nu, .ds-edge__verder),
+  .ds-edge__nu[hidden],
   .ds-edge[data-ds-edge-stand="open"] .ds-edge__verder,
   .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__verder,
   .ds-edge:has(.ds-edge__balk:not([data-ds-modus="navigatie"])) .ds-edge__verder { display: none; }
@@ -54,6 +61,45 @@
     font: 500 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
     cursor: pointer;
   }
+  /* Nu voor u: onderweg, goedkeuren of betalen, met hetzelfde glas als de balk. */
+  .ds-edge__nu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-ruimte-3);
+    inline-size: 100%;
+    min-block-size: var(--ds-doel);
+    margin-block-end: var(--ds-ruimte-2);
+    padding-inline: var(--ds-ruimte-6);
+    border: 1px solid var(--ds-glasrand);
+    border-radius: var(--ds-radius-capsule);
+    background: var(--ds-glas);
+    color: var(--ds-cover-inkt);
+    box-shadow: var(--ds-schaduw-systeem);
+    font: 400 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
+    text-align: start;
+    cursor: pointer;
+  }
+  .ds-edge__nu span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-edge__nu strong { flex: none; font-weight: 600; }
+  .ds-edge__nu:focus-visible, .ds-edge__antwoord:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+  .ds-edge__nulijst:not(:empty) { margin-block-end: var(--ds-ruimte-4); }
+  /* Een inkomend gesprek vult de balk: wie belt, weigeren, naar het gesprek. */
+  .ds-edge__wie { display: grid; flex: 1 1 auto; min-inline-size: 0; padding-inline-start: var(--ds-ruimte-3); }
+  .ds-edge__wie strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .ds-edge__wie small { font-size: var(--ds-maat-meta); }
+  .ds-edge__antwoord {
+    flex: none;
+    min-block-size: var(--ds-doel);
+    padding-inline: var(--ds-ruimte-4);
+    border: 1px solid var(--ds-glasrand);
+    border-radius: var(--ds-radius-capsule);
+    background: transparent;
+    color: inherit;
+    font: 500 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
+    cursor: pointer;
+  }
+  .ds-edge__antwoord--ja { background: var(--ds-accent); color: var(--ds-accent-inkt); }
   .ds-edge__verder:hover { background: var(--ds-accent-hover); }
   .ds-edge__verder:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 

@@ -126,6 +126,9 @@
     laadScript('/ds/edge-context.js');
     laadScript('/ds/edge-voet.js');
     laadScript('/ds/edge-scherm.js');
+    laadScript('/ds/edge-nu.js');
+    laadScript('/shared/stroom.js');
+    laadScript('/ds/edge-gesprek.js');
     laadScript('/ds/edge-app.js');
   }
 }(window, document));

@@ -1663,6 +1663,44 @@ test('de volledige ronde zakt niet op een voorziening die hier ontbreekt, en par
   }
 });
 
+/* TWEE KOPPEN DIE MEER ZEIDEN DAN ER GELDT (slotherstel van de maat, 22
+   december 2026; tegenkeuring 3). (a) De kop bij laagMist zegt dat een
+   voorziening uit het profiel als lokaal telt omdat een ronde zonder haar niet
+   kan slagen. Voor een rij die alleen onder --alle draait is dat niet de
+   reden: de Slotsuite draait hem niet, en de volledige ronde eindigt zonder
+   zo'n voorziening ONBEWEZEN met exit 0 (de toets hierboven). Dat hij telt,
+   rust op het besluit over de maat. (b) De kop van de beproevingslaag zei
+   "de grens is die van de keten". De grens van de job dekt in de keten de
+   hele job, en hier alleen de storm: een bovengrens. KEURING.md par. 7 noemde
+   de grens niet. Hier: dat de tekst er staat, en dat hij klopt met de laag. */
+test('de kop bij laagMist en de grens van de storm zeggen wat voor rijen onder --alle en voor de job niet geldt', () => {
+  const fs = require('fs'), path = require('path');
+  const plat = s => s.replace(/\s+/g, ' ');
+  const slot = plat(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'slotsuite.js'), 'utf8'));
+  const kopMist = slot.slice(slot.indexOf('/* WAT EEN LAAG EIST'), slot.indexOf('function laagMist('));
+  assert.ok(kopMist.length > 200, 'de kop bij laagMist niet gevonden');
+  assert.match(kopMist, /Voor een rij die alleen onder --alle draait, geldt die reden niet: de Slotsuite draait hem niet, de volledige lokale ronde eindigt zonder zo'n voorziening ONBEWEZEN met exit 0/);
+  assert.match(kopMist, /rust op het eigenaarsbesluit van 21 december 2026 over de maat van lokaal en niet op een ronde die zakt; het strengere getal staat ernaast in telling\.alleenKetenGewoneRonde/);
+  const kopStorm = slot.slice(slot.indexOf('/* DE BEPROEVING IN DE VORM VAN DE KETEN'), slot.indexOf('const BEPROEVING = '));
+  const tekst = fs.readFileSync(path.join(__dirname, '..', 'KEURING.md'), 'utf8');
+  const par7 = plat(tekst.slice(tekst.indexOf('\n## 7. '), tekst.indexOf('\n## 8. ')));
+  for (const [naam, x] of [['de kop van de beproevingslaag', kopStorm], ['KEURING.md par. 7', par7]]) {
+    assert.ok(x.length > 200, naam + ' niet gevonden');
+    assert.match(x, /De grens van de job is daarbij een bovengrens: in de keten dekt hij de hele job, met de checkout, setup-node, de binding en `?npm ci`? erbij, en hier krijgt de storm hem alleen/i, naam);
+    assert.match(x, /Een storm die er net onder blijft, slaagt hier en kan de keten afbreken/, naam);
+  }
+  /* Wat de tekst zegt, is wat de laag doet: de grens van de job staat hier op
+     de ene stap die de storm is, en in de job staan er stappen voor. Krijgt de
+     storm in ronde.yml een eigen grens, herzie dan deze toets en de tekst. */
+  const W = require('../scripts/lib/werkstroom');
+  const job = W.ontleed(fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ronde.yml'), 'utf8')).jobs.beproeving;
+  const storm = job.steps.findIndex(s => s && typeof s.run === 'string' && /^npm run beproeving\b/.test(s.run.trim()));
+  assert.ok(storm > 0 && job.steps[storm]['timeout-minutes'] === undefined, 'de storm heeft geen eigen grens en staat niet vooraan in de job');
+  assert.ok(job.steps.slice(0, storm).some(s => s && typeof s.run === 'string' && s.run.trim() === 'npm ci'), 'npm ci telt in de keten mee in de grens van de job');
+  const laag = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'beproeving');
+  assert.deepEqual(laag.stappen.map(s => [s[0], s[1][4]]), [['de storm', Number(job['timeout-minutes']) * 60000]], 'de grens van de job, hier op de storm alleen');
+});
+
 /* HET STRENGERE GETAL LEEST DE KLASSE EN DE WEGGEVALLEN RIJEN VAN DE GEWONE
    RONDE (naherstel 1 van de maat, tegenkeuring, code). Op de echte gegevens
    geven het hele plan en de gewone ronde voor elk doel buiten beide dezelfde

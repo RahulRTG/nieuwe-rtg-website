@@ -1011,7 +1011,11 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
    die mag zakken (continue-on-error) weigert ook. En de grens is die van de
    keten: timeout-minutes van de stap of de job, de kleinste, en zonder grens
    360 minuten, de standaard van GitHub; hier stond de 90 minuten van elke
-   andere stap, en dan slaagde een storm die de keten afbreekt. */
+   andere stap, en dan slaagde een storm die de keten afbreekt. De grens van
+   de job is daarbij een BOVENGRENS: in de keten dekt hij de hele job, met de
+   checkout, setup-node, de binding en npm ci erbij, en hier krijgt de storm
+   hem alleen. Een storm die er net onder blijft, slaagt hier en kan de keten
+   afbreken; strenger dan de keten is deze grens dus nooit. */
 const BEPROEVING = 'scripts/beproeving.js';
 const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);
 /* Wat `npm ci` in de wortel uit package.json draait (npm 11, de npm van de
@@ -1348,7 +1352,12 @@ function boomTerug(voor, wortel, naar) {
    laag met `eist` zelf, met dezelfde peiling als scripts/ci-lokaal.js. Mist er
    iets, dan draait er niets van de laag en is de ronde niet groen: een lijst
    die niets afdwingt, liet de ladder een voorziening tellen die de ronde niet
-   had.
+   had. Voor een rij die alleen onder --alle draait, geldt die reden niet: de
+   Slotsuite draait hem niet, de volledige lokale ronde eindigt zonder zo'n
+   voorziening ONBEWEZEN met exit 0, en dat de ladder hem toch als lokaal
+   telt, rust op het eigenaarsbesluit van 21 december 2026 over de maat van
+   lokaal en niet op een ronde die zakt; het strengere getal staat ernaast in
+   telling.alleenKetenGewoneRonde.
 
    NIET GEDRAAID IS GEEN GEZAKT, EN OOK GEEN GROEN (proefdraai van de
    Slotsuite, 21 december 2026). Het rapport noemde zo'n laag GEZAKT, en dan

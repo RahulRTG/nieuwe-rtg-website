@@ -671,7 +671,12 @@ Daarna draait de Slotsuite de storm van `ronde.yml#beproeving` in zijn vorm
 (`beproevingVanKeten` in `scripts/slotsuite.js`): dezelfde opdracht met de
 omgeving van de job, op de node van setup-node, zonder bouwsel of motor, en
 met het merk van die rij. Daarmee telt `scripts/beproeving.js` als lokaal, met
-de storm van performance-debt in `lokaalNiet`. Gemeten na die stap:
+de storm van performance-debt in `lokaalNiet`. De grens van de storm is
+`timeout-minutes` van de stap of de job, de kleinste. De grens van de job is
+daarbij een bovengrens: in de keten dekt hij de hele job, met de checkout,
+setup-node, de binding en `npm ci` erbij, en hier krijgt de storm hem alleen.
+Een storm die er net onder blijft, slaagt hier en kan de keten afbreken.
+Gemeten na die stap:
 `alleenKeten` 21, `ketenEigen` 10, `alleenKetenTotaal` 31 (vermeldingen 22, 10
 en 32), strenger 40 (vermeldingen 41); `deelsLokaal` 34, `deelsLokaalRijen` 50,
 `deelsLokaalRedenen` 59, `herleid` 1, en de sporten staan 4 en stap 8. De twee

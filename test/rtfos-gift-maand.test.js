@@ -351,12 +351,16 @@ test('wie een jaar vooruit betaalde, leest wanneer de gift begint', () => {
 });
 
 test('de haak wacht op de gift en geeft de periode van de termijn mee', async () => {
-  const gezien = []; let klaar = false;
-  const gift = { maand: { naPasbetaling: async (_w, o) => { gezien.push(o); await new Promise(r => setTimeout(r, 15)); klaar = true; } } };
+  const gezien = []; let boekAf, terug = false;
+  const boeking = new Promise(r => { boekAf = r; });
+  const gift = { maand: { naPasbetaling: async (_w, o) => { gezien.push(o); await boeking; } } };
   const haak = maakMaandgiftHaak({ accounts: { getUserById: () => ({ codename: 'Lid' }) }, gift, contractVan: () => contract('jaar'),
     log: { warn: (...a) => assert.fail(a.join(' ')) } });
-  await haak({ accountId: 7, contractId: 'C7', termijn: 1 });
-  assert.equal(klaar, true);
+  const loopt = haak({ accountId: 7, contractId: 'C7', termijn: 1 }).then(() => { terug = true; });
+  await new Promise(setImmediate);
+  assert.equal(gezien.length, 1);
+  assert.equal(terug, false, 'de haak kwam terug terwijl de gift nog liep');
+  boekAf(); await loopt;
   await haak({ accountId: 7, contractId: 'C7', termijn: 2 });
   assert.deepEqual(gezien.map(o => o.maanden), [12, 1]);
   assert.equal(gezien[1].van.slice(0, 10), '2027-01-10');

@@ -12,6 +12,7 @@
    3. NA HET WACHTEN OPNIEUW OPZOEKEN. Tijdens de boeking kan de afspraak zijn
       gewijzigd; het resultaat hoort bij de rij zoals hij dan is. */
 'use strict';
+const regels = require('../machtiging');
 const { tekst } = require('./gift-maand-zinnen');
 
 const DAG = 24 * 60 * 60 * 1000;
@@ -22,7 +23,7 @@ function gedekteMaanden(van, tot) {
   return over > 0 ? Math.ceil(over / (31 * DAG)) : 0;
 }
 
-module.exports = (ctx, { lijst, lopend, bevestigVan }) => {
+module.exports = (ctx, { lijst, lopend, bevestigVan, niet }) => {
   const { nu, schoon, audit, save, stadVan } = ctx;
 
   /* Gooit nooit: de uitkomst staat bij de afspraak. */
@@ -60,5 +61,14 @@ module.exports = (ctx, { lijst, lopend, bevestigVan }) => {
       nieuw: !alles.some(t => t.sleutel === sleutel), bedrag: tekst(centen), stad: stadNaam };
   }
 
-  return { naPasbetaling };
+  /* De aankondiging bij een machtiging: KLAARGEZET, niet verstuurd. */
+  function maandAankondiging(codenaam) {
+    const a = lopend(schoon(codenaam, 40));
+    if (!a || a.weg !== 'machtiging') return { ok: true, machtiging: null };
+    return Object.assign({ ok: true, kenmerk: a.machtiging.kenmerk, dagenVooraf: regels.AANKONDIGING_DAGEN,
+      tekst: 'Over ' + regels.AANKONDIGING_DAGEN + ' dagen zou ' + tekst(a.centen) + ' worden afgeschreven onder kenmerk ' +
+        a.machtiging.kenmerk + ', van de rekening die eindigt op ' + a.machtiging.ibanEinde + '.' }, niet);
+  }
+
+  return { naPasbetaling, maandAankondiging };
 };

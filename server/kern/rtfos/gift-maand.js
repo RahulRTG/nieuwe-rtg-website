@@ -46,6 +46,8 @@ module.exports = (ctx, { standVan, betalen }) => {
         stornoWeken: regels.STORNO_WEKEN, aankondigingDagen: regels.AANKONDIGING_DAGEN }) : null };
   }
 
+  const herhaling = require('./gift-maand-herhaling')(ctx, { lijst: A, beeld, niet: NIET });
+
   // elke termijn loopt als losse gift; die vorm moet open
   const isOpen = g => g.stand === 'open' && (g.vormen || []).includes('eenmalig');
 
@@ -88,21 +90,12 @@ module.exports = (ctx, { standVan, betalen }) => {
   const heeftPas = id => typeof ctx.lopendePas === 'function' && ctx.lopendePas(id) === true;
   const volgende = id => (typeof ctx.volgendePas === 'function' ? ctx.volgendePas(id) : null);
 
-  /* De herhaalsleutel staat OP de afspraak en niet in een aparte bewaarlaag: die
-     zou de naam op de rekening kopieren, en die kopie overleeft vergeet(). */
-  const eerder = (ik, veld, sleutel) => (sleutel && A().find(a => a.codenaam === ik && a[veld] === sleutel)) || null;
-
   function zet(codenaam, b, { accountId, idemSleutel } = {}) {
     b = b || {};
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
-    const al = eerder(ik, 'idem', idemSleutel);
-    if (al) {
-      if (al.centen !== naarCenten(b.euro) || al.stad !== b.stad)
-        return { status: 409, error: 'Deze herhaalsleutel hoort bij een andere maandgift.' };
-      return Object.assign({ ok: true, herhaald: true, maandgift: beeld(al), vervangen: null },
-        al.weg === 'machtiging' ? NIET : {}, { zegt: [al.actief ? 'Deze maandgift stond al vast.' : 'Deze maandgift loopt niet meer.'] });
-    }
+    const al = herhaling.gezet(ik, b, idemSleutel);
+    if (al) return al;
     const e = eis(b);
     if (!e.ok) return e;
     const { centen, stad } = e;
@@ -150,9 +143,8 @@ module.exports = (ctx, { standVan, betalen }) => {
   function stop(codenaam, { idemSleutel } = {}) {
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
-    /* Eerst de herhaling: een late tweede keer stopt nooit een nieuwere afspraak. */
-    const al = eerder(ik, 'stopIdem', idemSleutel);
-    if (al) return { ok: true, herhaald: true, maandgift: beeld(al), zegt: ['Deze maandgift was al gestopt.'] };
+    const al = herhaling.gestopt(ik, idemSleutel);
+    if (al) return al;
     const a = lopend(ik);
     if (!a) return { status: 404, error: 'Je hebt geen lopende maandgift.' };
     stopIntern(a, ik);
@@ -180,16 +172,8 @@ module.exports = (ctx, { standVan, betalen }) => {
     return { gewist: eigen.length };
   }
 
-  const { naPasbetaling } = require('./gift-maand-termijn')(ctx, { lijst: A, lopend, bevestigVan: betalen.bevestig });
-
-  /* De aankondiging bij een machtiging: KLAARGEZET, niet verstuurd. */
-  function maandAankondiging(codenaam) {
-    const a = lopend(schoon(codenaam, 40));
-    if (!a || a.weg !== 'machtiging') return { ok: true, machtiging: null };
-    return Object.assign({ ok: true, kenmerk: a.machtiging.kenmerk, dagenVooraf: regels.AANKONDIGING_DAGEN,
-      tekst: 'Over ' + regels.AANKONDIGING_DAGEN + ' dagen zou ' + tekst(a.centen) + ' worden afgeschreven onder kenmerk ' +
-        a.machtiging.kenmerk + ', van de rekening die eindigt op ' + a.machtiging.ibanEinde + '.' }, NIET);
-  }
+  const { naPasbetaling, maandAankondiging } = require('./gift-maand-termijn')(ctx, {
+    lijst: A, lopend, bevestigVan: betalen.bevestig, niet: NIET });
 
   return { mijn, zet, stop, naPasbetaling, vergeet, maandAankondiging, MIN_CENTEN };
 };

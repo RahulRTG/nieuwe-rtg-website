@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3641 bestanden en 23949 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3641 bestanden en 23950 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3641 |
-| losse beweringen (`test(...)`) | 23949 |
+| losse beweringen (`test(...)`) | 23950 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 837 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3113 bestanden, 22933 beweringen.
+3113 bestanden, 22934 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|

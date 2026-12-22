@@ -14,6 +14,8 @@
     var Veilig = w.Veilig;
     if (!st.ingesteld) {
       $('#zinKaart').innerHTML =
+        (st.vervallen ? '<p><strong>Uw vorige zin werkt niet meer.</strong> Stel hem opnieuw in; tot die tijd ' +
+          'slaat hij geen alarm.</p>' : '') +
         '<label class="stil lbl" for="zin">Kies uw zin (minstens drie woorden)</label>' +
         '<input id="zin" maxlength="120" autocomplete="off" placeholder="Een gewone zin uit uw eigen leven">' +
         /* Met opzet GEEN voorbeeldzin. Zou hier een zin staan, dan kiest een deel

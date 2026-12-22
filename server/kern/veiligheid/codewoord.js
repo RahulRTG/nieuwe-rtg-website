@@ -50,6 +50,12 @@ module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
       .digest('hex');
   }
 
+  /* VAN WELKE SERVERSLEUTEL DE AFDRUK IS. Vervangt iemand RTG_SECRET_KEY, dan klopt geen
+     afdruk meer: de zin slaat geen alarm en het scherm bleef zeggen dat hij was ingesteld.
+     Met dit merk vraagt het scherm om een nieuwe. */
+  const merk = () => kluis.sign('codewoord-merk').slice(0, 16);
+  const vervallen = c => c.merk != null && c.merk !== merk();
+
   const gelijk = (a, b) => {
     const A = Buffer.from(String(a), 'utf8'), B = Buffer.from(String(b), 'utf8');
     return A.length === B.length && crypto.timingSafeEqual(A, B);
@@ -75,7 +81,7 @@ module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
     const C = lijsten();
     const zout = crypto.randomBytes(16).toString('hex');
     C[handle] = {
-      zout, hash: afdruk(zout, w), aantal: w.length,
+      zout, hash: afdruk(zout, w), merk: merk(), aantal: w.length,
       aan: true, at: nu(), laatst: null, keer: 0,
       // wat er moet gebeuren; standaard alles wat stil kan
       doe: { alarm: true, locatie: true, stil: true }
@@ -91,13 +97,14 @@ module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
        niemand meer kan bereiken. Zonder dit is de enige manier om erachter te
        komen dat je hem gebruikt op het slechtst denkbare moment. */
     const leeg = !!(alarm.kringLeeg && alarm.kringLeeg(handle));
+    if (c && vervallen(c)) return { ingesteld: false, vervallen: true, aan: false, kringLeeg: leeg };
     return c ? { ingesteld: true, aan: c.aan !== false, aantal: c.aantal, at: c.at, keer: c.keer || 0, doe: c.doe,
       kringLeeg: leeg, laatsteMislukking: c.mislukt || null } : { ingesteld: false, aan: false, kringLeeg: leeg };
   }
 
   function codewoordSchakel(handle, aan) {
     const C = lijsten();
-    if (!C[handle]) return { status: 404, error: 'Er is nog geen codewoord ingesteld.' };
+    if (!C[handle] || vervallen(C[handle])) return { status: 404, error: 'Er is nog geen codewoord ingesteld.' };
     // ook hier, want een kring kan leeg raken nadat het codewoord is ingesteld
     if (aan !== false && alarm.kringLeeg && alarm.kringLeeg(handle))
       return { status: 400, error: 'Je kring is leeg. Zet er eerst iemand in; een codewoord dat niemand bereikt geeft je een zekerheid die er niet is.' };

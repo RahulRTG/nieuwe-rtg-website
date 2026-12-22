@@ -1,0 +1,122 @@
+/* ============================================================================
+   WAT ER NAAST DE DATABASE OP SCHIJF STAAT, GAAT OOK DOOR DE KLUIS.
+
+   test/rust.test.js doorzoekt de datamap op wat een lid invult. Deze toets doet
+   hetzelfde voor wat het huis er zelf naast zet, en wat een back-upset jaren
+   bewaart: het archief van afgeronde tickets. Alles gaat via de gewone deuren
+   naar binnen, dan stopt de server, en dan wordt elk bestand in de datamap byte
+   voor byte doorzocht. Daarna moet de app het nog gewoon kunnen lezen.
+
+   MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
+     archiefregels.js voegToe zonder kluis.versleutel, en geen
+       verzegel() voor de dagkopie (een van de twee: het andere vangt het)   toets 2
+     export.csv zonder de melding uit leesAlles()                            toets 4
+
+   Draai: node --test test/rust-naast.test.js
+   ========================================================================== */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { startServer, stopNet, stopHard, maakBetaaldRtgTestaccount } = require('./helper');
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rust-naast-'));
+const DATA = path.join(TMP, 'data');
+const ENV = { SMTP_URL: '', RTG_DATA_DIR: DATA, RTG_ENC_KEY: 'b'.repeat(64) };
+/* Afgeronde tickets gaan pas na een kwartaal het archief in. Deze regel zet voor
+   een hele server de klok honderd dagen verder; server/archief.js leest Date.now. */
+const LATER = path.join(TMP, 'later.js');
+fs.writeFileSync(LATER, 'const nu = Date.now.bind(Date); Date.now = () => nu() + 100 * 86400000;\n');
+
+const NAALD = {
+  adres: 'Naaldenkade 41-XKCD, Ibiza',
+  allergie: 'NAALD-ALLERGIE-CASHEW-5521'
+};
+
+const api = (base, pad, body, token) => fetch(base + pad, { method: 'POST',
+  headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+  body: JSON.stringify(body || {}) });
+async function json(base, pad, body, token) {
+  const r = await api(base, pad, body, token);
+  const uit = await r.json().catch(() => ({}));
+  assert.equal(r.status, 200, pad + ': ' + JSON.stringify(uit));
+  return uit;
+}
+function alleBestanden(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d =>
+    d.isDirectory() ? alleBestanden(path.join(dir, d.name)) : [path.join(dir, d.name)]);
+}
+const eigenaar = async base => (await json(base, '/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).token;
+const exporteer = async base => (await api(base, '/api/office/export.csv', {}, await eigenaar(base))).text();
+/* De dagkopie loopt na de start door; pas met een verse .complete is hij af. */
+async function dagkopieNa(moment) {
+  for (let i = 0; i < 150; i++) {
+    const af = alleBestanden(path.join(DATA, 'backups')).find(f => f.endsWith('.complete') && fs.statSync(f).mtimeMs > moment);
+    if (af) return path.dirname(af);
+    await new Promise(r => setTimeout(r, 200));
+  }
+  throw new Error('de dagkopie kwam niet af');
+}
+
+let srv, kopie;
+test.before(async () => {
+  srv = await startServer({ env: ENV });
+  const reg = await json(srv.base, '/api/auth/register', { name: 'Naast Lid', email: 'naast@rtg.test', phone: '0612345698',
+    password: 'NaaldWachtwoord!42', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(DATA, 'naast@rtg.test');
+  const { staff } = await json(srv.base, '/api/supplier/roster', { code: 'KIKUNOI' });
+  const manager = (await json(srv.base, '/api/supplier/login', { code: 'KIKUNOI', staffId: staff.find(x => x.role === 'manager').id, pin: '1234' })).token;
+  const { producten } = await json(srv.base, '/api/supplier/bezorg/product', { name: 'Paella om mee te nemen', price: 24 }, manager);
+  await json(srv.base, '/api/supplier/bezorg/instellingen', { aan: true, ophalen: true, bezorgen: true }, manager);
+  const { order } = await json(srv.base, '/api/bezorg/bestel', { supplierCode: 'KIKUNOI', levering: 'bezorgen',
+    adres: NAALD.adres, note: NAALD.allergie, items: [{ id: producten[0].id, qty: 1 }] }, reg.token);
+  const { ref } = order;
+  assert.equal(order.adres, NAALD.adres);
+  assert.equal(order.allergyNote, NAALD.allergie);
+  await json(srv.base, '/api/order/pay', { ref }, reg.token);
+  await json(srv.base, '/api/supplier/bezorg/neem', { refs: [ref] }, manager);
+  await json(srv.base, '/api/supplier/bezorg/inpak', { ref, bon: ref, tas: 'tas 1', items: [producten[0].id] }, manager);
+  await json(srv.base, '/api/supplier/bezorg/pakcheck', { refs: [ref] }, manager);
+  await json(srv.base, '/api/supplier/bezorg/status', { refs: [ref], status: 'onderweg' }, manager);
+  await json(srv.base, '/api/supplier/bezorg/status', { refs: [ref], status: 'bezorgd' }, manager);
+  await stopNet(srv.child);
+
+  const herstart = Date.now();
+  srv = await startServer({ env: { ...ENV, NODE_OPTIONS: '--require ' + LATER } });
+  kopie = await dagkopieNa(herstart);
+  await stopNet(srv.child);
+});
+test.after(async () => { if (srv) await stopHard(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
+
+test('1. het ticket is er echt, in het archief en in de dagkopie (anders bewijst de rest niets)', () => {
+  for (const dir of [DATA, kopie]) {
+    const namen = fs.readdirSync(path.join(dir, 'archief'));
+    assert.equal(namen.length, 1, 'een maandbestand: ' + namen.join(', '));
+    assert.ok(fs.statSync(path.join(dir, 'archief', namen[0])).size > 200);
+  }
+});
+
+for (const [wat, naald] of Object.entries(NAALD)) {
+  test('2. ' + wat + ' is nergens leesbaar in de datamap', () => {
+    const lekt = alleBestanden(DATA).filter(f => fs.readFileSync(f).includes(naald)).map(f => path.relative(DATA, f));
+    assert.deepEqual(lekt, []);
+  });
+}
+
+test('3. en de app leest het gewoon terug', async () => {
+  srv = await startServer({ env: ENV });
+  const csv = await exporteer(srv.base);
+  assert.match(csv, /bestelling;.*1x Paella om mee te nemen;bezorgd;ja/, 'het gearchiveerde ticket staat in de boekhoud-export');
+  assert.ok(!csv.includes('LET OP'));
+});
+
+test('4. gaat er een regel niet open, dan zegt de export dat zelf', async () => {
+  const map = path.join(DATA, 'archief');
+  fs.appendFileSync(path.join(map, fs.readdirSync(map)[0]), 'RTGENC1:' + 'A'.repeat(120) + '\n');
+  const csv = await exporteer(srv.base);
+  assert.match(csv, /;LET OP;;;"orders-.*\.jsonl: 1 regel\(s\) gaan niet open/);
+  assert.match(csv, /1x Paella om mee te nemen/, 'en de rest staat er gewoon in');
+  await stopNet(srv.child);
+});

@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const opslag = require('../opslag');
+const regels = require('../../archiefregels');
 
 /* HIER VERDWEEN BOEKING 50.001. Zonder grootboek (de json- en geheugen-standen)
    was dit de enige plek waar de staart uit het RAM ging: `st.arr.length = cap`,
@@ -11,7 +12,8 @@ const opslag = require('../opslag');
    stringlengte aan -- maar een bevestigde boeking hoort niet weg te vallen
    omdat er een nieuwere bij kwam.
    De staart gaat daarom eerst duurzaam (fsync) naar dezelfde archiefmap die
-   archief.js gebruikt en die de backup al meeneemt. Lukt dat schrijven niet,
+   archief.js gebruikt en die de backup al meeneemt, met RTG_ENC_KEY regel voor
+   regel verzegeld (teruglezen: npm run archief). Lukt dat schrijven niet,
    dan kappen we NIET: liever een te grote collectie dan een boeking die
    nergens meer staat. Faalt het bij volle schijf, dan zou elke volgende
    boeking het opnieuw proberen, dus geldt er een minuut rust tussen pogingen. */
@@ -21,9 +23,7 @@ function bewaarStaart(naam, weg) {
   try {
     const map = path.join(opslag.DATA_DIR, 'archief');
     fs.mkdirSync(map, { recursive: true, mode: 0o700 });
-    const fd = fs.openSync(path.join(map, naam + '-afgekapt.jsonl'), 'a', 0o600);
-    try { fs.writeSync(fd, weg.map(t => JSON.stringify(t)).join('\n') + '\n'); fs.fsyncSync(fd); }
-    finally { fs.closeSync(fd); }
+    regels.voegToe(path.join(map, naam + '-afgekapt.jsonl'), weg);
     console.warn('[tx] ' + naam + ': ' + weg.length + ' item(s) buiten de grens weggeschreven naar archief/' +
       naam + '-afgekapt.jsonl en uit het werkgeheugen gehaald.');
     return true;

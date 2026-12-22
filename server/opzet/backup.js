@@ -23,6 +23,8 @@
 'use strict';
 
 const klok = require('../lib/klok');
+const { STORE } = require('../db/opslag');
+const archiefregels = require('../archiefregels');
 const sqliteSnapshot = require('./backup-sqlite');
 
 module.exports = function maakBackup(deps) {
@@ -31,6 +33,10 @@ module.exports = function maakBackup(deps) {
   const BACKUP_DIR = path.join(DATA_DIR, 'backups');
   // De twee lijsten staan in ./backup-lijst.js; server/backupstand.js leest ze ook.
   const { BACKUP_BESTANDEN, BACKUP_MAPPEN } = require('./backup-lijst');
+  /* In de vloot is elke groep leider, en met PostgreSQL delen ze een datamap. Dan
+     zet alleen de groep om die er ook in archiveert (./kernlaag7b.js). */
+  const groep = process.env.RTG_DOMAINS;
+  const zetOm = STORE !== 'postgres' || !groep || /\boffice\b/.test(groep);
 
   /* Een map kopieren, plat en zonder verrassingen: alleen gewone bestanden, een
      niveau diep per submap. Het archief is een map met maandbestanden, geen boom
@@ -121,6 +127,10 @@ module.exports = function maakBackup(deps) {
   }
   async function maakDag() {
     try {
+      /* Eerst verzegelen wat nog van voor RTG_ENC_KEY leesbaar in archief/ ligt.
+         Hier, omdat alleen de leider dit draait en nog voor de eerste kopie: wat
+         er leesbaar in gaat, blijft leesbaar in elke set die ervan is gemaakt. */
+      if (zetOm) archiefregels.verzegel(path.join(DATA_DIR, 'archief'));
       // Checkpoint blijft onderhoud, maar is geen voorwaarde voor een correcte
       // kopie. Ook met een oude WAL-lezer maakt SQLite een consistente snapshot.
       try { accounts.checkpoint(); } catch (e) {}

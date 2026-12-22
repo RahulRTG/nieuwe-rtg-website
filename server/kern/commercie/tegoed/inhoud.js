@@ -49,9 +49,29 @@ const BELEID = { STOP: 'STOP', VRAAG_MIJ: 'VRAAG_MIJ', AUTO_AANVULLEN: 'AUTO_AAN
 // bij welk deel van het tegoed er gewaarschuwd wordt
 const WAARSCHUWING = 0.8;
 
+/* De tabel zoals hij NU geldt. Een eigenaar kan een getal zetten zonder
+   codewijziging met RTG_AI_TEGOED (JSON, credits per trede); wat je niet zet,
+   blijft staan, en onzin valt terug op de ingebouwde tabel. Sinds 22 december
+   2026 is dit de ENIGE tabel voor extern AI-gebruik: het oude AI-budget per
+   persoon (../../../ai-budget.js) leest hieruit en heeft geen eigen bedragen
+   meer (PRIJZEN.md par. 10.5). */
+function tabel() {
+  if (!process.env.RTG_AI_TEGOED) return INBEGREPEN;
+  try {
+    const eigen = JSON.parse(process.env.RTG_AI_TEGOED);
+    const uit = {};
+    for (const pas of Object.keys(INBEGREPEN)) {
+      const v = eigen && eigen[pas];
+      uit[pas] = (v === null || (Number.isFinite(Number(v)) && Number(v) >= 0 && v !== '' && v !== true))
+        ? (v === null ? null : Number(v)) : INBEGREPEN[pas];
+    }
+    return uit;
+  } catch (e) { return INBEGREPEN; }
+}
+
 function inbegrepenVoor(pas) {
-  const v = INBEGREPEN[String(pas || '')];
+  const v = tabel()[String(pas || '')];
   return v === undefined ? 0 : v;
 }
 
-module.exports = { INBEGREPEN, BUNDELS, BELEID, WAARSCHUWING, inbegrepenVoor };
+module.exports = { INBEGREPEN, BUNDELS, BELEID, WAARSCHUWING, inbegrepenVoor, tabel };

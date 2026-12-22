@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 3655 |
 | losse beweringen (`test(...)`) | 24041 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 838 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3325 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3330 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
-| niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 8 |
-| niets van beide | 127 |
+| niet te meten (al rood, geen module gevonden, ...) | 196 |
+| alleen in de kop *genoemd*, nog niet gemeten | 4 |
+| niets van beide | 125 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -525,9 +525,9 @@ toets omvalt.
 | `comm-deelnemer.test.js` | 10 | gezakt op `===->!==#0` | Wat een deelnemer met een gesprek doet nadat het bericht er staat (server/kern/comm/deelnemer.js). DIT WAS EEN GAT, en het viel pas op toen de kern werd opgeknipt. |
 | `comm-dm.test.js` | 10 | gezakt op `===->!==#0` | De verhuizing van de priveberichten naar de communicatiekern (server/kern/comm/dm.js). WAAROM DIT EEN EIGEN TOETS HEEFT. |
 | `comm-gast.test.js` | 12 | gezakt op `===->!==#0` | De verhuizing van het gastcontact naar de communicatiekern (server/kern/comm/gast.js). DE DERDE VOORRAAD, en de eerste waarin een LID en een ZAAK in hetzelfde gesprek zitten. |
-| `comm-groep-zicht.test.js` | 2 | genoemd | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
+| `comm-groep-zicht.test.js` | 2 | gezakt op `liegpoort /api/` | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
 | `comm-herhaalsleutel.test.js` | 3 | gezakt op `expliciete bronmutatie` | EEN BERICHT MET EEN HERHAALSLEUTEL STAAT ER EEN KEER (19 oktober 2026). De voltooiproef van Berichten (scripts/lib/voltooi/berichten.js) zag een dubbele tik en een nieuwe poging na een afgebroken verbinding TWEE... |
-| `comm-ledenpoort.test.js` | 3 | genoemd | DE LEDENPOORT VAN DE COMMUNICATIE-APP (server/kern/comm/ledenpoort.js). De vriendenchat en het bellen weigeren een geblokkeerde en houden de 9+-tekstpoort aan. |
+| `comm-ledenpoort.test.js` | 3 | gezakt op `liegpoort /api/` | DE LEDENPOORT VAN DE COMMUNICATIE-APP (server/kern/comm/ledenpoort.js). De vriendenchat en het bellen weigeren een geblokkeerde en houden de 9+-tekstpoort aan. |
 | `comm-stand-routes.test.js` | 2 | gezakt op `liegpoort /api/` | HET COMMUNICATIEPLATFORM: ZOEKEN EN HET CONCEPT -- /api/comm/zoek en /api/comm/concept. De andere comm-deuren lopen via de schermsuite (comm.e2e.js); deze twee riep geen Node-toets aan. |
 | `comm-vergeten.test.js` | 6 | gezakt op `===->!==#0` | Het wisrecht op de gesprekken van de communicatiekern (server/kern/vergeten/gesprekken.js). WAAROM DEZE TOETS ER IS, en waarom hij er niet was. |
 | `comm-werk.test.js` | 8 | gezakt op `===->!==#0` | De verhuizing van de sollicitatiechat naar de communicatiekern (server/kern/comm/werk.js). DE VIERDE EN LAATSTE GROTE VOORRAAD. |
@@ -1331,7 +1331,7 @@ toets omvalt.
 | `kyc-wiswerk-herstart.test.js` | 1 | -- | Bewijs van herstel na een echte SIGKILL en twee mislukte bevestigingen. De gewone server hervat bij opstarten; nieuw bewijs en andere accounts blijven. |
 | `kycspoor.test.js` | 5 | gezakt op `expliciete bronmutatie` | HET KYC-BESLUIT LAAT EEN SPOOR NA. DE ZWAARSTE HANDELING DIE DIT KANTOOR KENT liet er geen achter. |
 | `kycspoorvast.test.js` | 1 | gezakt op `liegpoort /api/` | DE KYC-WACHTRIJ EN HET KYC-BESLUIT GAAN NIET DOOR ZONDER VASTSTAAND SPOOR. test/kycspoor.test.js bewijst dat het besluit een regel in het inzagejournaal achterlaat. |
-| `laadlus.test.js` | 2 | genoemd | EEN MISLUKT VERZOEK MAG GEEN EINDELOZE LUS WORDEN. Het patroon: laadX() zet X op null als het verzoek mislukt en roept renderX() aan; renderX() ziet dat X leeg is en roept laadX() aan. |
+| `laadlus.test.js` | 2 | geen module gevonden | EEN MISLUKT VERZOEK MAG GEEN EINDELOZE LUS WORDEN. Het patroon: laadX() zet X op null als het verzoek mislukt en roept renderX() aan; renderX() ziet dat X leeg is en roept laadX() aan. |
 | `laatste-negen.test.js` | 4 | gezakt op `liegpoort /api/` | DE LAATSTE ZES -- open verbindingen, padparameters en de kinderkant. foundation/gezin/:code/kanaal, foundation/les/:code/stream, foundation/schrift/:code, supplier/stream en de twee rtf/social/kind/boardroom-routes... |
 | `laatste-twee-endpoints.test.js` | 6 | gezakt op `liegpoort /api/` | DE LAATSTE TWEE ENDPOINTS DIE NOOIT WERDEN AANGERAAKT. Het routejournaal (server/routelog.js, uitgelezen door scripts/dekking.js) zegt precies welke routes tijdens de suite echt zijn aangeroepen. |
 | `lab-geheim.test.js` | 3 | gezakt op `true->false#0` | Bedrijfsgeheimen in het Onderzoekslab (kern/onderzoekslab.js): wie aan een project werkt (op het team) ziet het; de boardroom ziet alles; een buitenstaander ziet niets. Draai: npm test |
@@ -1479,7 +1479,7 @@ toets omvalt.
 | `luchtzijde-taal.test.js` | 5 | gezakt op `liegpoort /api/` | De luchtzijde-stand voor partners (boarding pass aan de deur, dubbele prijzen op de kassa, de vertaalknop) + de moedertaal van het account (iedereen praat de eigen taal, de ander leest de zijne in de vriendenchat). |
 | `luisteraarlek.test.js` | 3 | gezakt op `liegpoort /api/` | LUISTERAARS EN HAKEN DIE NIET MEEGROEIEN. Een MaxListenersExceededWarning is in dit huis geen ruis maar een meetpunt: hij betekent dat er per verzoek of per opstart een luisteraar bijkomt die nooit weggaat. |
 | `luisteradres-takken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | WAAR LUISTERT DE SERVER, EN WELKE STAND IS DIT? -- tak voor tak. |
-| `lus-terugweg.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `lus-terugweg.test.js` | 6 | gezakt op `route-doel-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `lusproef.test.js` | 4 | gezakt op `===->!==#1` | DE LUSPROEF EN ZIJN REGISTER -- de zesde keten, en sinds 24 september 2026 een bron van bewijs voor APPWERKT. scripts/lusproef.js loopt de ontdeklus van Foundation Connect af (CONNECT.md) tegen een wegwerpserver. |
 | `lussen.test.js` | 27 | gezakt op `===->!==#0` | DE LUSINDEX (scripts/lussen.js + scripts/lib/lusvorm.js). WAT DEZE TOETS WERKELIJK BEWAAKT. |
 | `maandgift.pg.test.js` | 1 | -- | DE MAANDGIFT OP EEN ECHTE POSTGRESQL. Waarom naast test/rtfos-gift-maand.test.js: in PostgreSQL landt werk waarop niet gewacht wordt in een dode kopie zodra de requestcommit sluit. |
@@ -2250,7 +2250,7 @@ toets omvalt.
 | `rtfos-bestuur.test.js` | 6 | gezakt op `liegpoort /api/` | ZES ROUTES VAN HET FOUNDATION OS DIE DOOR NIEMAND WERDEN AANGEROEPEN /api/rtfos/activiteiten, /api/rtfos/beleid, /api/rtfos/herkomst, /api/rtfos/subsidies, /api/rtfos/vergadering en /api/rtfos/voorraad stonden... |
 | `rtfos-context.test.js` | 3 | geen bronmutatie mogelijk | WAT DE GEDEELDE CONTEXT BELOOFT -- en wat 47 modules eruit halen. DEZE TOETS KOMT UIT EEN FOUT DIE GROEN BLEEF. |
 | `rtfos-doelgroepen.test.js` | 6 | gezakt op `liegpoort /api/` | HET FOUNDATION OS: DE DRIE DOELGROEPEN ZONDER RTG-ACCOUNT De vrijwilliger, de hulpvrager en de buurt stonden wel IN het systeem maar konden er niet IN. Deze toetsen gaan over de grenzen van die drie ingangen, en die... |
-| `rtfos-gift-maand.test.js` | 29 | -- | DE MAANDGIFT AAN DE LOKALE FOUNDATION (kern/rtfos/gift-maand.js). Besluit van 22 december 2026 (PRIJZEN.md par. |
+| `rtfos-gift-maand.test.js` | 29 | gezakt op `voorwaarde-omkeren#0` | DE MAANDGIFT AAN DE LOKALE FOUNDATION (kern/rtfos/gift-maand.js). Besluit van 22 december 2026 (PRIJZEN.md par. |
 | `rtfos-gift-ruil-routes.test.js` | 21 | gezakt op `liegpoort /api/` | ZESTIEN ROUTES VAN DE BUURTRUIL, DE GIFTLAAG EN DE WINKEL -- OVER DE DRAAD. De kern van deze drie delen wordt al getoetst (test/rtfos-ruil.test.js, test/rtfos-gift.test.js, test/rtfos-winkel.test.js), maar die drie... |
 | `rtfos-gift.test.js` | 37 | gezakt op `!==->===#0` | DE GIFTSTAND -- de doneerknop die nog dicht staat (kern/rtfos/gift.js). Deze toets bewaakt een voorbereiding, en dat is een ander soort toets dan gewoonlijk: hij moet vooral vastleggen wat er NIET gebeurt. |
 | `rtfos-governance.test.js` | 15 | gezakt op `liegpoort /api/` | FASE DRIE: DE GOVERNANCE-LAAG VAN DE STICHTING Dit is de laag waarop een stichting wordt afgerekend als het misgaat. Niet op wat ze deed, maar op of ze het BEVOEGD deed, of ze het kon LATEN ZIEN, en of ze had gekeken... |
@@ -2309,7 +2309,7 @@ toets omvalt.
 | `rtgid.test.js` | 27 | gezakt op `liegpoort /api/` | RTG iD: de DigiD-vervanger op de eigen identiteitskluis. Bewaakt de koppelflow (code, bevestigen, weigeren, eenmalig token), de selectieve gegevensdeling (18plus zonder geboortedatum, alleen wat gevraagd is), het... |
 | `rtgjson-takken.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | WAAROM DEZE TOETSEN ER ZIJN. De dekkingsmeting over de hele suite liet in server/lib/rtgjson.js een reeks takken zien die geen enkele toets raakte: de diepte-grens via opties (en de val terug op de standaard), elke... |
 | `rtgjson.test.js` | 6 | gezakt op `liegpoort /api/` | De eigen JSON-motor (server/lib/rtgjson): in huis gecodeerd in plaats van de ingebouwde JSON, en op de grenzen ingebouwd (HTTP-body in, res.json uit, db-snapshots). Bewijs in drie lagen: (1) spec-randgevallen en een... |
-| `rtgone-afsluiten.test.js` | 5 | genoemd | RTG ONE: DE TERUGWEG (server/kern/rtgone-afsluiten.js). Een intentie, een frictie, een voorbereide automatisering en een wachtend voorstel konden worden gemaakt en nooit afgesloten. |
+| `rtgone-afsluiten.test.js` | 5 | gezakt op `liegpoort /api/` | RTG ONE: DE TERUGWEG (server/kern/rtgone-afsluiten.js). Een intentie, een frictie, een voorbereide automatisering en een wachtend voorstel konden worden gemaakt en nooit afgesloten. |
 | `rtgone-voorzijde.test.js` | 4 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `rtgone.test.js` | 10 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `rtgzetel.test.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

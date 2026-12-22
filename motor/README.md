@@ -230,7 +230,10 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     record vindt zijn sleutel op positie. Het geld in hetzelfde proces draait
     door, elke `/api/kluis/*` antwoordt 503 met de reden, en het log zegt wat er
     te herstellen is. Restrisico: zijn beide bestanden weg, dan is dat van een
-    eerste start niet te onderscheiden.
+    eerste start niet te onderscheiden. En `scripts/docker/backup.sh` neemt deze
+    twee bestanden niet mee: wie de kluis in gebruik neemt, regelt daar eerst een
+    back-up voor. Kopieer ze samen en met de motor stil, want met een flush of een
+    rotatie ertussen horen sleutelring en datafile niet meer bij elkaar.
   - **Sleutel wissen bij afsluiten** (zeroize-on-drop over de hele keyring,
     black_box-beschermd).
   - Verse willekeurige nonce per record (/dev/urandom), sleutel gescheiden van de

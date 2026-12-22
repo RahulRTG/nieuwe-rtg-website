@@ -828,9 +828,15 @@ reacties onder de post ziet het niet.
      de echte link werkt. Een linkcontrole zonder hashvergelijking laat de
      toets zakken (met de hand nagegaan, plus de mutatieproef op
      `praktijk-delen.js`).
-   Wat nog NIET bewezen is: de eigenaarscontrole BINNEN `zaakregie` (of een
-   lid alleen zijn eigen Bureau- of Servicezaak ziet) is alleen gelezen; de
-   toets hierboven bewijst de poort ervoor. Productie, waar de passkey-sessie
+   De eigenaarscontrole BINNEN `zaakregie` is sinds 22 december bewezen
+   (`test/zaakregie-workos-route.test.js`): voor de Servicekant gold dat al,
+   en nu ook voor Bureau. Een lid van dezelfde werkruimte krijgt de
+   Bureauzaak van een ander niet te zien: zonder Lifestyle Pass houdt de
+   productpoort hem tegen, met de pas zegt de route "deze zaak kennen wij
+   niet" zonder de titel te noemen, en zijn eigen Bureauzaak ziet hij wel.
+   Zoekt de route met de hand in alle accounts in plaats van in het eigen
+   account, dan zakt de toets (200 in plaats van 404).
+   Wat nog NIET bewezen is: productie, waar de passkey-sessie
    het lid draagt in plaats van een sleutel in het verzoek
    (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario).
    - **De rollengrens** (`test/werkos-rollengrens.test.js`): ROLPROEF.json

@@ -325,3 +325,66 @@ test('Magnaat: oordelen en levens van voor de reparatie gaan bij de start om', (
   los(data.magnaatOordelen.map(x => x.tekst), oud.map(x => x.tekst), 'de oude oordelen staan nog op volgorde');
   assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer');
 });
+
+/* ---- het anonieme formulier van RTG Office ---- */
+function formulier(wijze) {
+  const db = { data: {} };
+  const state = { db, crypto, save() {}, codenaamVan: k => 'cn-' + k, sseToCustomer() {}, notify() {}, keyVanCodenaam: () => null,
+    schoon: (t, n) => String(t == null ? '' : t).trim().slice(0, n) };
+  const basis = require('../server/kern/office/basis').maakBasis(state);
+  const o = Object.assign(require('../server/kern/office/docs')(state, basis), require('../server/kern/office/formulier')(state, basis));
+  const id = o.officeMaak('eigenaar', { soort: 'formulier' }).id;
+  const vragen = [{ tekst: 'Wat vindt u?', soort: 'open', opties: [] }, { tekst: 'En verder?', soort: 'open', opties: [] },
+    { tekst: 'Cijfer', soort: 'schaal', opties: [] }];
+  const zet = (w) => assert.equal(o.officeBewaar('eigenaar', id, { inhoud: { vragen, wijze: w } }).ok, true);
+  zet(wijze);
+  db.data.officeDocs[id].kring = 'team'; db.data.officeDocs[id].kringDeel = 'lezen';
+  const vul = (k, antwoorden) => assert.equal(o.officeVul(k, id, { antwoorden }, 'team').ok, true);
+  return { db, id, zet, vul, uitslag: () => o.officeUitslag('eigenaar', id) };
+}
+
+test('formulier: wat anoniem binnenkwam blijft anoniem, ook als de eigenaar de stand omzet', () => {
+  const f = formulier('anoniem');
+  f.vul('bea', ['de leiding luistert niet', 'niets', 2]);
+  f.zet('codenaam');
+  f.vul('cor', ['prima zo', 'ga door', 5]);
+  const u = f.uitslag();
+  assert.ok(!JSON.stringify(u).includes('cn-bea'), 'de eigenaar ziet alsnog wie wat antwoordde');
+  assert.deepEqual(u.vragen[0].teksten.find(t => t.tekst === 'prima zo'), { van: 'cn-cor', tekst: 'prima zo' });
+  assert.deepEqual(u.vragen[0].teksten.find(t => t.tekst !== 'prima zo'), { tekst: 'de leiding luistert niet' });
+  assert.deepEqual([u.wijze, u.aantal, u.anoniem, u.wie.map(w => w.van)], ['codenaam', 2, 1, ['cn-cor']]);
+  assert.equal(u.vragen[2].gemiddelde, 3.5, 'en het telt gewoon mee');
+  // wie daarna op codenaam opnieuw invult, kiest daar zelf voor
+  f.vul('bea', ['de leiding luistert niet', 'niets', 2]);
+  assert.equal(f.uitslag().anoniem, 0);
+});
+
+test('formulier: twee antwoorden van een mens zijn in de anonieme uitslag niet te koppelen', () => {
+  const f = formulier('anoniem');
+  const mensen = reeks(AANTAL, i => 'mens-' + String(i).padStart(2, '0'));
+  // hetzelfde mens, twee vragen: een tekst die niets over de ander zegt
+  const eerste = schud(mensen.map((k, i) => 'a' + i)), tweede = schud(mensen.map((k, i) => 'b' + i));
+  mensen.forEach((k, i) => f.vul(k, [eerste[i], tweede[i], 3]));
+  const [een, twee] = f.uitslag().vragen.slice(0, 2).map(v => v.teksten.map(t => t.tekst));
+  const paar = new Map(eerste.map((t, i) => [t, tweede[i]]));
+  los(een.map(t => paar.get(t)), twee, 'de antwoorden van een mens staan bij elke vraag op dezelfde plek');
+  los(een, eerste, 'de antwoorden staan op volgorde van binnenkomst');
+});
+
+test('formulier: een inzending van voor de reparatie blijft anoniem als haar formulier ooit anoniem was', () => {
+  const f = formulier('anoniem');
+  f.vul('bea', ['de leiding luistert niet', 'niets', 2]);
+  f.zet('codenaam');
+  const ander = formulier('codenaam');
+  ander.vul('cor', ['prima zo', 'ga door', 5]);
+  // de oude vorm: de inzending zegt niet in welke stand ze binnenkwam
+  const data = { officeDocs: { ...f.db.data.officeDocs, ...ander.db.data.officeDocs },
+    officeAntwoorden: { ...f.db.data.officeAntwoorden, ...ander.db.data.officeAntwoorden } };
+  const z = data.officeAntwoorden[f.id].bea, op = data.officeAntwoorden[ander.id].cor;
+  delete z.anoniem; delete op.anoniem;
+  assert.ok(JSON.stringify(f.uitslag()).includes('cn-bea'), 'opzet: zo stond hij er, met naam');
+  assert.deepEqual(gaOm(data), ['officeAntwoorden']);
+  assert.ok(!JSON.stringify(f.uitslag()).includes('cn-bea'));
+  assert.deepEqual([z.anoniem, op.anoniem], [true, undefined], 'een formulier dat altijd op codenaam stond, blijft zoals het was');
+  assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer');
+});

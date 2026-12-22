@@ -36,7 +36,7 @@
         '<option value="anoniem"' + (wijze === 'anoniem' ? ' selected' : '') + '>Anoniem</option></select>' +
         '<span class="fstil">' + (wijze === 'anoniem'
           ? 'U ziet niet wie wat antwoordde. RTG weet het wel (een inzending per persoon); dat staat er voor de invuller ook bij.'
-          : 'Elke inzending draagt de codenaam van de invuller.') + '</span>' +
+          : 'Elke inzending draagt de codenaam van de invuller. Wat anoniem binnenkwam, blijft dat.') + '</span>' +
         '<button class="knop" id="fDicht" type="button">' + (dicht ? 'Open de inzendingen weer' : 'Sluit de inzendingen') + '</button>' +
         '<button class="knop" id="fUitslag" type="button">Bekijk antwoorden</button></div>' +
         (dicht ? '<p class="fstil">Gesloten: er komen geen antwoorden meer bij. De uitslag blijft gewoon te bekijken.</p>' : '') +

@@ -19,17 +19,18 @@ const VERZAMELINGEN = Object.freeze([
   ['beraad', () => require('../kern/beraad/stembus')],
   ['rtfos', () => require('../kern/rtfos/anoniem')],
   ['magnaatOordelen', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatOordelen],
-  ['magnaatLeven', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatLeven]
+  ['magnaatLeven', () => require('../kern/magnaat-leven/oordeel').OVERGANG.magnaatLeven],
+  ['officeAntwoorden', () => require('../kern/office/formulier')]
 ]);
 
 module.exports = function maakStemgeheimOvergang({ db, bewerkCollectie, merk, veeg, log = console }) {
   return function migreer() {
     const werk = VERZAMELINGEN.map(([naam, laad]) => [naam, laad()])
-      .filter(([naam, domein]) => db.data[naam] != null && domein.nodig(db.data[naam]));
+      .filter(([naam, domein]) => db.data[naam] != null && domein.nodig(db.data[naam], db.data));
     const stap = (i) => {
       if (i < werk.length) {
         const [naam, domein] = werk[i];
-        const uit = bewerkCollectie(naam, (waarde) => { domein.zetOm(waarde, merk); });
+        const uit = bewerkCollectie(naam, (waarde) => { domein.zetOm(waarde, merk, db.data); });
         return uit && typeof uit.then === 'function' ? uit.then(() => stap(i + 1)) : stap(i + 1);
       }
       if (!werk.length) return undefined;

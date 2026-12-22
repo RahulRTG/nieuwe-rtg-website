@@ -6,15 +6,12 @@
    aftelklok, geen "nog 2 beschikbaar", geen suggestie die toevallig het duurst
    is. Drie plekken waar dat concreet wordt:
 
-   1. Een prijs die zakte krijgt dezelfde opmaak als een prijs die steeg. Een
-      groen uitroepteken bij het ene en niets bij het andere is aandrang met
-      een kleurtje.
-   2. Bij "wat je lopen hebt" staat GEEN knop om alles af te rekenen. Achter die
-      regels zitten verschillende partijen met eigen bevestigingen; elke regel
+   1. Een prijs die zakte krijgt dezelfde opmaak als een prijs die steeg; een
+      groen uitroepteken alleen bij het ene is aandrang met een kleurtje.
+   2. Bij "wat je lopen hebt" staat GEEN knop om alles af te rekenen: elke regel
       wijst naar het scherm dat hem werkelijk beheert.
-   3. Een onvolledige bundel toont geen prijsvergelijk maar zijn waarschuwing.
-      Doorrekenen zonder onderdeel laat iemand een korting kopen die hij niet
-      krijgt.
+   3. Een onvolledige bundel toont geen prijsvergelijk maar zijn waarschuwing:
+      anders koopt iemand een korting die hij niet krijgt.
 
    Deelt $, esc, euro, meld en api met mijnmall.js, dat eerder wordt geladen. */
 
@@ -83,6 +80,7 @@ async function tekenBestellingen() {
       ' konden we op dit moment niets ophalen. De rest klopt wel.</p></div>'
     : '';
 
+  tekenZaakpost(d.bestellingen || []);
   if (!d.aantal) {
     $('#bestellingen').innerHTML = stuk + '<div class="leeg">U heeft op dit moment niets lopen.</div>';
     return;
@@ -102,6 +100,45 @@ async function tekenBestellingen() {
           (r.betaald === true ? ' &middot; betaald' : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
       '</a>').join('') + '</div>' +
     '<p class="shop-order-note">' + esc(d.opmerking) + '</p>';
+}
+
+/* ---------- post van zaken ----------
+   De aanmelding waar de draaiboeken van een zaak aan hangen (MARKETING.md par.
+   3.2): alleen wie zich hier aanmeldt, krijgt post van die zaak. De lijst toont
+   de zaken waar u iets bestelde en de zaken waarvoor u al aangemeld bent; de
+   knop staat altijd uit tot u hem zelf aanzet. */
+/* Een zaak blijft in de lijst staan zolang het scherm open is. Een aanmeldlink
+   van een zaak (?postvan=) zet haar erbij; de knop blijft uit tot u hem aanzet. */
+const zaakpostGezien = new Map();
+const POSTVAN = new URLSearchParams(location.search).get('postvan');
+async function tekenZaakpost(bestellingen) {
+  let mijn;
+  let ook = null;
+  try { const r = await api('/api/member/zaakpost', POSTVAN ? { ook: POSTVAN } : {}); mijn = r.zaken || []; ook = r.ook; }
+  catch (e) { $('#zaakpost').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; return; }
+  const aan = new Set(mijn.map((z) => z.zaak));
+  const zaken = new Map(zaakpostGezien);
+  if (ook) zaken.set(ook.zaak, ook.naam);
+  for (const z of mijn) zaken.set(z.zaak, z.naam || z.zaak);
+  for (const r of bestellingen) if (r.aanbiederCode && !zaken.has(r.aanbiederCode)) zaken.set(r.aanbiederCode, r.aanbieder || r.aanbiederCode);
+  zaken.forEach((naam, code) => zaakpostGezien.set(code, naam));
+  if (!zaken.size) {
+    $('#zaakpost').innerHTML = '<div class="leeg">Zodra u bij een zaak iets bestelt, kunt u zich hier aanmelden voor haar post.</div>';
+    return;
+  }
+  $('#zaakpost').innerHTML = [...zaken.entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([code, naam]) =>
+    '<div class="rij" data-zaakpost="' + esc(code) + '"><span class="groei">' + esc(naam) + '</span>' +
+      '<button class="knop stil" type="button" aria-pressed="' + (aan.has(code) ? 'true' : 'false') + '" data-zaak="' + esc(code) + '">' +
+        (aan.has(code) ? 'Aangemeld · afmelden' : 'Post ontvangen') + '</button></div>').join('');
+  $('#zaakpost').querySelectorAll('button[data-zaak]').forEach((k) => k.addEventListener('click', async () => {
+    const nieuw = k.getAttribute('aria-pressed') !== 'true';
+    k.disabled = true;
+    try {
+      await api('/api/member/zaakpost/zet', { zaak: k.dataset.zaak, aan: nieuw });
+      meld(nieuw ? 'U krijgt voortaan post van deze zaak.' : 'U bent afgemeld; deze zaak mailt u niet meer.');
+      tekenZaakpost(bestellingen);
+    } catch (e) { meld(e.message); k.disabled = false; }
+  }));
 }
 
 /* ---------- samengesteld aanbod ---------- */

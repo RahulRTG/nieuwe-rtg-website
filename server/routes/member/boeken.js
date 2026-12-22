@@ -11,6 +11,7 @@ module.exports = (kern) => {
   const { app, auth, db, save, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
   const { boekingenVoegToe, boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
   const { isFavoriet } = kern.ervaringLid;
+  const campagnes = require('../../kern/marketing/campagnes')({ db, save, crypto });
 
   app.post('/api/booking/request', auth, (req, res) => {
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
@@ -45,6 +46,8 @@ module.exports = (kern) => {
     };
     boekingenVoegToe(boeking);
     save();
+    // de Call Tracker telt alleen een totaal per campagne; op de boeking komt niets
+    campagnes.campagneTel(s.code, req.body.campagne, 'boeking');
     if (!vooraf) {
       notifySupplier(s.code, { icon: 'agenda', title: 'Nieuwe boeking (betaling achteraf)', body: codename + ': ' + dienst.name + (wanneer ? ' · ' + wanneer : '') + ' · € ' + dienst.price });
       sseToSupplier(s.code, 'sync', { scope: 'orders' });

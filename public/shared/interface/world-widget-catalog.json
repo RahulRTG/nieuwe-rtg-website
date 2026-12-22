@@ -3317,6 +3317,24 @@
       "maturity": "L0"
     },
     {
+      "id": "leverancier-marketing",
+      "url": "/apps/leverancier-marketing.html",
+      "name": "Marketing van uw zaak",
+      "world": "work",
+      "worlds": [
+        "work"
+      ],
+      "type": "workspace",
+      "icon": "grid",
+      "sections": [
+        "Zo begint u",
+        "Vanochtend",
+        "De balie"
+      ],
+      "description": "",
+      "maturity": "L0"
+    },
+    {
       "id": "leverancier-rtmail",
       "url": "/apps/leverancier-rtmail.html",
       "name": "RTMAIL zaak",

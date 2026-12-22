@@ -12,9 +12,9 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5662,
-    "mutationContracts": 5533,
-    "screens": 328
+    "routes": 5700,
+    "mutationContracts": 5571,
+    "screens": 329
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -4040,6 +4040,7 @@
       "server/kern/experience/broker-evidence.js",
       "server/kern/experience/broker-preview.js",
       "server/kern/experience/volgorde.js",
+      "server/kern/facturatie/loket.js",
       "server/kern/factuurcorrectie-gronden.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/festival/gereed.js",
@@ -8710,10 +8711,10 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 472,
-        "mutationRoutes": 471,
-        "declaredMutationSemantics": 193,
-        "sourceFileCount": 43,
+        "routeCount": 475,
+        "mutationRoutes": 474,
+        "declaredMutationSemantics": 196,
+        "sourceFileCount": 44,
         "kernelDependencyCount": 203,
         "screenCount": 27,
         "sourceFiles": [
@@ -8734,7 +8735,7 @@
           "server/routes/member/bureau.js",
           "server/routes/member/lifestyle.js"
         ],
-        "sourceFilesOmitted": 27,
+        "sourceFilesOmitted": 28,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -16689,10 +16690,10 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1045,
-        "mutationRoutes": 1044,
-        "declaredMutationSemantics": 355,
-        "sourceFileCount": 209,
+        "routeCount": 1080,
+        "mutationRoutes": 1079,
+        "declaredMutationSemantics": 390,
+        "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,
         "sourceFiles": [
@@ -16713,7 +16714,7 @@
           "server/routes/journalistiek.js",
           "server/routes/kantoorpakket-formaten.js"
         ],
-        "sourceFilesOmitted": 193,
+        "sourceFilesOmitted": 194,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

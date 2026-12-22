@@ -41,9 +41,9 @@
 
   function kaartNieuwsbrief(){
     const nb = data.nieuwsbrief || {};
-    let h = '<div class="tkc"><h3>' + T('pr2.brief', 'Nieuwsbrief aan volgers') + '</h3>' +
-      '<div class="tkc-who">' + T('pr2.brief.s', 'Via RTMAIL, op codenaam, aan iedereen die uw zaak volgt. Hoogstens 1 per 7 dagen: zo blijft de brief welkom.') +
-      ' · ' + (nb.volgers || 0) + ' ' + T('mk.volgers', 'Volgers').toLowerCase() + '</div>';
+    let h = '<div class="tkc"><h3>' + T('pr2.brief', 'Nieuwsbrief aan aangemelde leden') + '</h3>' +
+      '<div class="tkc-who">' + T('pr2.brief.s', 'Via RTMAIL, op codenaam, alleen aan leden die zich bij uw zaak aanmeldden voor post. Volgen is geen aanmelding. Hoogstens 1 per 7 dagen, met een afmeldregel eronder.') +
+      ' · ' + (nb.volgers || 0) + ' ' + T('pr2.aangemeld', 'aangemeld') + '</div>';
     if (nb.laatste) h += '<div class="st-row"><span>' + esc(nb.laatste.onderwerp) + '<span class="sub">' + wanneer(nb.laatste.at) + ' · ' + nb.laatste.verstuurd + ' ' + T('pr2.bezorgd', 'bezorgd') + '</span></span></div>';
     h += nb.magWeer
       ? '<div class="st-form h-mt50"><input class="st-in" id="prNbOnd" placeholder="' + T('pr2.onderwerp', 'Onderwerp') + '">' +
@@ -97,7 +97,7 @@
       const v = id => (document.getElementById(id) || {}).value || '';
       if (!v('prNbOnd').trim() || !v('prNbTekst').trim()){ if (ctx.toast) ctx.toast(T('pr2.nbleeg', 'Geef de brief een onderwerp en een tekst.')); return; }
       return doe('/supplier/pr/nieuwsbrief', { onderwerp: v('prNbOnd'), tekst: v('prNbTekst') },
-        d => T('pr2.verstuurd', 'Verstuurd aan') + ' ' + d.verstuurd + ' ' + T('mk.volgers', 'Volgers').toLowerCase() + '.');
+        d => T('pr2.verstuurd', 'Verstuurd aan') + ' ' + d.verstuurd + ' ' + T('pr2.aangemeld', 'aangemeld') + '.');
     }
     if (q('#prDossier') && window.RTGPersdossier) return RTGPersdossier.open(ctx, data);
   }

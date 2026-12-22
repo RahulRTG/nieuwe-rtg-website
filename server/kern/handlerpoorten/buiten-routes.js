@@ -17,6 +17,16 @@
 'use strict';
 
 const ROUTEPOORTEN = {
+  /* Werk OS, handgelezen op 21 december 2026 (MARKETING.md par. 6.8). De router
+     vraagt alleen een sessie; de objectpoort staat in de handler. */
+  'POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld': { toegang: 'OBJECT_SCOPED', veld: 'projectId',
+    wat: 'werkPoort met financiele rechten, dan ondernemen-factuur.js vind: opdracht in de eigen werkruimte, ' +
+      'factuurverwijzing werk:<werkruimte>:<opdracht> en de eigen verkoper (test/werkos-factuur-idor.test.js)' },
+  'POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur': { toegang: 'OBJECT_SCOPED', veld: 'projectId',
+    wat: 'dezelfde controle als /herinnering/voorbeeld, plus het lid moet bij het ingelogde account horen' },
+  'POST /api/bedrijf/zaakregie': { toegang: 'OBJECT_SCOPED', veld: 'id',
+    wat: 'zaakregie.js eigenZaak: de Bureau- of Servicezaak moet van het ingelogde account zijn, ' +
+      'en het werkruimtelid moet bij hetzelfde account horen' },
   /* De gezinsprofielcontrole, inline: rtf.verifieerProfiel(code, token). */
   'POST /api/rtf/apply/chat': { toegang: 'OBJECT_SCOPED', veld: 'code',
     wat: 'rtf.verifieerProfiel(code, token), plus de chat moet van dit profiel zijn' },

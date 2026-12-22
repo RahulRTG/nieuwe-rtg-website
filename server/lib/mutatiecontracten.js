@@ -120,7 +120,7 @@ const CONTRACTEN = Object.assign({},
      zelf geen product, recht, bestelling of betaling. */
   require('./mutatiecontracten-mall-living').CONTRACTEN,
   /* De zevenenveertig die uit de afleidgang vielen toen die een grens erbij
-     kreeg, met de hand gelezen op 13 september 2026 (zie de kop van de eerste). */
+     kreeg, met de hand gelezen op 13 september 2026. */
   require('./mutatiecontracten-afleidrest').CONTRACTEN,
   require('./mutatiecontracten-afleidrest-b').CONTRACTEN,
   require('./mutatiecontracten-afleidrest-c').CONTRACTEN,
@@ -150,13 +150,13 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-appstore-lus').CONTRACTEN,
   require('./mutatiecontracten-appstore-samen').CONTRACTEN,
   require('./mutatiecontracten-makerslus').CONTRACTEN,
-  /* Wat de proefronde van 17 december 2026 uit de afgeleide lijst haalde. */
+  /* Proefronde 17-12-2026, uit de afgeleide lijst. */
   require('./mutatiecontracten-weblezen').CONTRACTEN,
   require('./mutatiecontracten-webdaden').CONTRACTEN,
   require('./mutatiecontracten-verseronde').CONTRACTEN,
   require('./mutatiecontracten-verseronde-b').CONTRACTEN,
-  require('./mutatiecontracten-ronde6').CONTRACTEN);
-
+  require('./mutatiecontracten-ronde6').CONTRACTEN,
+  require('./mutatiecontracten-finance'));
 
 require('./mutatiecontracten-effectguard');
 

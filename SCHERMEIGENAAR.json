@@ -194,6 +194,7 @@
     "handel.aanvragen": "apps/leverancier-aanvragen.html",
     "handel.verkoopwegen": "apps/leverancier-commerce.html",
     "zaak.rtmail": "apps/leverancier-rtmail.html",
+    "zaak.marketing": "apps/leverancier-marketing.html",
     "service.hulp": "apps/leverancier-service.html",
     "zaak.beheer": "apps/leverancier.html",
     "dag.overzicht": "apps/life.html",
@@ -2097,6 +2098,13 @@
       "rol": "eigenaar",
       "doelgroep": "zaak",
       "doel": "Een zaak beheert langs welke verkoopwegen hij verkoopt en handelt retouren af."
+    },
+    "apps/leverancier-marketing.html": {
+      "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":["link:rtmail","link:sitemaker"],"sceneFamily":"Command","riskClass":"sensitive","scenarioFamilies":["communication","content"],"rationale":"Marketingbalie van de zaak: niets gaat naar buiten zonder akkoord van de manager; uitvoering loopt via De Salon, RTMAIL en de website-maker, zonder tweede publicatieweg."},
+      "capability": "zaak.marketing",
+      "rol": "eigenaar",
+      "doelgroep": "zaak",
+      "doel": "De manager van een zaak legt het merkdossier vast, laat agents voorstellen schrijven en keurt elk voorstel goed voordat het naar buiten gaat."
     },
     "apps/leverancier-rtmail.html": {
       "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":["link:rtmail"],"sceneFamily":"Salon","riskClass":"sensitive","scenarioFamilies":["communication","identity"],"rationale":"Zakelijke mailschil houdt de zaakssessie; open gedeeld-componentoordeel blijft staan en voorkomt tweede mailimplementatie."},

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-20T09:31:29.368Z",
-    "commit": "f739d1f9",
+    "op": "2026-12-22T00:00:13.721Z",
+    "commit": "af0f12694",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.0"
+    "node": "v22.23.5"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -3624,6 +3624,13 @@
       "gezakt": 1,
       "geprobeerd": 26
     },
+    "campagnelink.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "campus-scherm.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -6728,11 +6735,19 @@
         "testSha256": "ed7134206454952b41fa8c2b1f0cde395d88645ef9d7b1814e35d657d7aaf624"
       }
     },
+    "facturatie-plan.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/plan.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "facturatie.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 6,
       "scherp": "gezakt"
     },
     "factuur-afwikkeling.test.js": {
@@ -8663,7 +8678,11 @@
     },
     "handeling-snapshot.test.js": {
       "soort": "puur",
-      "staat": "geen module gevonden"
+      "staat": "gezakt",
+      "module": "server/bedrijf/handeling-commit.js",
+      "operator": "optie-uit#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "handeling-uitvoering.test.js": {
       "soort": "puur",
@@ -11538,6 +11557,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "leverancier-marketing-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "leverancier-overlays-presentatie.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -13014,6 +13040,200 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
+    "marketing-analyse.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/analyse.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 2
+    },
+    "marketing-campagnes-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "marketing-campagnes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/campagnes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "marketing-delivery.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/vorm.js",
+      "operator": "false->true#0",
+      "gezakt": 4,
+      "geprobeerd": 2
+    },
+    "marketing-draaiboeken-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "marketing-draaiboeken.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/klok.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 7
+    },
+    "marketing-finance-ochtend.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/finance-ochtend.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "marketing-finance.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/finance.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 2
+    },
+    "marketing-kern.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/vorm.js",
+      "operator": "false->true#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "marketing-kliks.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/kliks.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
+    "marketing-lokaalmodel-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "marketing-ochtend.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/tijdzone.js",
+      "operator": "-->+#0",
+      "gezakt": 1,
+      "geprobeerd": 5
+    },
+    "marketing-outreach.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/outreach.js",
+      "operator": "===->!==#0",
+      "gezakt": 2,
+      "geprobeerd": 3
+    },
+    "marketing-pipeline.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/pipeline.js",
+      "operator": "optie-uit#0",
+      "gezakt": 2,
+      "geprobeerd": 3
+    },
+    "marketing-proza.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/proza.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
+    "marketing-repurposer.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/hergebruik.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
+    "marketing-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 17,
+      "scherp": "gezakt"
+    },
+    "marketing-schrijver.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/vorm.js",
+      "operator": "false->true#0",
+      "gezakt": 1,
+      "geprobeerd": 3
+    },
+    "marketing-start.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/start.js",
+      "operator": "!==->===#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "marketing-studio-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
+    "marketing-studio.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/studio.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "marketing-support.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/support.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 2
+    },
+    "marketing-vindbaar-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "marketing-vindbaar.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/vindbaar.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "marketing-werkos.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/zaakwerk.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 2
+    },
     "markt-waarheid-saveherstel.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -13551,6 +13771,13 @@
       "scherp": "gezakt"
     },
     "mijn-sessies-scherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "mijnmall-zaakpost.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
@@ -16986,6 +17213,15 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "praktijk-sessie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "gezakt": 5,
+      "traag": true,
+      "reden": "kwam er niet uit binnen het gewone budget van 90s maar wel binnen 360s: deze toets is TRAAG, hij lekt niets",
+      "operator": "liegpoort /api/",
+      "scherp": "gezakt"
+    },
     "praktijk-transacties-http.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -16995,8 +17231,10 @@
     },
     "praktijk.e2e.js": {
       "soort": "server",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 2
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "praktijk.test.js": {
       "soort": "puur",
@@ -17787,6 +18025,13 @@
       "operator": "route-doel-weg#0",
       "gezakt": 1,
       "geprobeerd": 14
+    },
+    "regelpublicatie-herstel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "regelvoorstel.test.js": {
       "soort": "puur",
@@ -25660,6 +25905,14 @@
       "gezakt": 1,
       "geprobeerd": 3
     },
+    "webvindbaar.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/webmaker-vindbaar.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "wegwerpserver-takken.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -26012,6 +26265,13 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "werkcontract-tekenen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "werkcontract-tekenversie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -26142,10 +26402,34 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "werkos-factuur-idor.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-factuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "werkos-presentatie.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "CSS-contract; alle safe-area-inset-bottom-verwijzingen hernoemen laat de toets zakken"
+    },
+    "werkos-productiepoort.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/middleware/werkos-productiepoort.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "werkos-rollengrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/rollen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "werkos-schil.e2e.js": {
       "soort": "puur",
@@ -26154,6 +26438,22 @@
       "operator": "return-weg#0",
       "gezakt": 1,
       "geprobeerd": 6
+    },
+    "werkos-sessiegrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/praktijk-delen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "werkos-werkruimtegrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/deuren.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "werkplaats-uitgifte.test.js": {
       "soort": "server",
@@ -26225,6 +26525,13 @@
       "operator": "===->!==#7",
       "gezakt": 1,
       "geprobeerd": 249
+    },
+    "werkregels.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "werkregels.test.js": {
       "soort": "server",
@@ -26326,6 +26633,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 9
+    },
+    "werkstart-context.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "werkstart-context.test.js": {
       "soort": "puur",
@@ -26969,7 +27283,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 4,
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "zaakregie.e2e.js": {

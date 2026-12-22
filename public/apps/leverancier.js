@@ -4756,7 +4756,9 @@
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;
-        try { const r = await API.call('/supplier/facturen/ai', { opdracht });
+        try { let r = await API.call('/supplier/facturen/ai', { opdracht });
+          /* Een factuur maken gaat langs de marketingbalie: pas goedkeuren boekt (MARKETING.md par. 6.6a). */
+          if (r.naarBalie) r = await API.call('/supplier/marketing/finance/factuur', { opdracht });
           factAiAntwoord = '<div class="mitem"'+(r.gedaan?' style="border-left:3px solid #7EE0A3;"':'')+'><div class="ds s-pcf0s6">'+esc(r.antwoord)+'</div></div>';
           if (r.overzicht){ fact = r.overzicht; }
           renderFacturen(); }
@@ -6887,6 +6889,11 @@
     // RTMAIL voor de zaak: het postvak op de zaakcode, waar de draaiboeken hun
     // seintjes bezorgen (eigen pagina, zelfde zaak-inlog).
     const rtmail = '<button class="meer-btn" data-rtmail="1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b>RTMAIL</b></button>';
+    // Het marketingteam van de zaak (MARKETING.md): merkdossier, agents en de
+    // balie waar de manager elk voorstel goedkeurt. Alleen voor de manager; de
+    // server zegt hetzelfde, dit verbergt alleen een tegel die toch 403 geeft.
+    const mktMag = (() => { const a = actor(); return !!(a.manager || a.role === 'manager' || !a.staffId); })();
+    const marketing = mktMag ? '<button class="meer-btn" data-marketing="1"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg><b>Marketing</b></button>' : '';
     /* RTG Handel: inkoop bij andere zaken, over alle genres heen (eigen pagina,
        zelfde zaak-inlog). Zie server/kern/handelsketen.js. */
     const handel = '<button class="meer-btn" data-handel="1"><svg viewBox="0 0 24 24"><path d="M3 7h13l2 4h3v6H3z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><b>RTG Handel</b></button>';
@@ -6898,12 +6905,13 @@
     const comm = '<button class="meer-btn" data-commerce="1"><svg viewBox="0 0 24 24"><path d="M4 7h16l-2 11H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><b>'+T('tab.commerce','Verkoop &amp; retour')+'</b></button>';
     el.innerHTML = '<div class="meer-grid">' + keys.map(k =>
       '<button class="meer-btn" data-goto2="'+k+'"><svg viewBox="0 0 24 24">'+TABDEF[k].svg+'</svg><b>'+T('tab.'+k, TABDEF[k].label)+'</b></button>'
-    ).join('') + web + office + rtmail + handel + ghost + festival + scherm + '</div>';
+    ).join('') + web + office + rtmail + marketing + handel + ghost + festival + scherm + '</div>';
     el.querySelectorAll('[data-goto2]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.goto2)));
     el.querySelectorAll('[data-festival]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/festival.html'; }));
     el.querySelectorAll('[data-zaakweb]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/zaakweb.html'; }));
     el.querySelectorAll('[data-office]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/office.html?werk=zaak'; }));
     el.querySelectorAll('[data-rtmail]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/leverancier-rtmail.html'; }));
+    el.querySelectorAll('[data-marketing]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/leverancier-marketing.html'; }));
     el.querySelectorAll('[data-commerce]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/leverancier-commerce.html'; }));
     el.querySelectorAll('[data-handel]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/handel.html'; }));
     el.querySelectorAll('[data-ghost]').forEach(b => b.addEventListener('click', () => { location.href = '/apps/ghost.html'; }));

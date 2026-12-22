@@ -149,16 +149,17 @@ const CONTROL = {
   control: 'AUDIT-KETEN-LOKAAL',
   wat: 'wijziging en verwijdering MIDDEN in het auditspoor breken de keten aantoonbaar',
   eigenaar: 'Security',
-  bewijs: ['test/keten.test.js', 'test/securitylog-keten.test.js', 'test/boardlog-keten.test.js', 'test/democratie.test.js'],
+  bewijs: ['test/keten.test.js', 'test/securitylog-keten.test.js', 'test/boardlog-keten.test.js', 'test/democratie.test.js',
+    'test/marketing-kern.test.js'],
   bewijsstuk: 'de ketenhash van het journaal (inzagelog.ketenTop(), securityLogKeten().top)',
-  /* ALLE ZES: inzagejournaal, securityLog, livingLab.audit, het
-     boardroom-journaal van het lid, het handelingsspoor en het kwestiejournaal
-     van kern/democratie. Komt er een journaal bij, dan hoort dit getal te
-     zakken. Handmatig geteld: er is geen register van auditjournalen.
+  /* ALLE ZEVEN: inzagejournaal, securityLog, livingLab.audit, het
+     boardroom-journaal van het lid, het handelingsspoor, het kwestiejournaal
+     van kern/democratie en dat van kern/marketing. Komt er een journaal
+     bij, dan zakt dit getal. Met de hand geteld.
 
      DIT ZEGT NIET dat het auditspoor dicht is. De meeste schrijfroutes laten
      GEEN spoor na (de AUDIT-kolom in BEWIJSMATRIX.json staat op nul). */
-  dekking: { beproefd: 6, totaal: 6, eenheid: 'auditjournalen aan de keten' },
+  dekking: { beproefd: 7, totaal: 7, eenheid: 'auditjournalen aan de keten' },
   grens: 'ziet uitsluitend wat er BINNEN het overgebleven journaal niet klopt. Wie de ' +
     'NIEUWSTE regels weggooit, houdt een perfect kloppende keten over -- sporen wissen ' +
     'van wat je zojuist deed valt hier dus niet op. Daarvoor is AUDIT-KETEN-VERANKERD ' +

@@ -25,7 +25,7 @@ test('Business en Lifestyle blijven menselijke toelating; akkoord maakt nog geen
 });
 test('nieuw Business-aanbod vereist werkelijk afgesproken prijs boven nieuwe bodem; Lifestyle krijgt geen verzonnen maatwerkprijs', () => {
   const f = fixture('business');
-  for (const bedrag of [undefined, NaN, 0, 5000, 6499.99]) assert.equal(f.beslis('Mens', bedrag).status, 400);
+  for (const bedrag of [undefined, NaN, 0, 3000, 3499.99]) assert.equal(f.beslis('Mens', bedrag).status, 400);
   assert.equal(f.a.contract, undefined);
   assert.equal(f.beslis('Mens', 6700).ok, true);
   assert.equal(f.a.contract.maandCenten, 670000);

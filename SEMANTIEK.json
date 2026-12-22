@@ -258,6 +258,24 @@
       ]
     },
     {
+      "naam": "PASSEN",
+      "betekenissenVanDitWoord": 1,
+      "waar": [
+        "server/ai-budget-beleid.js",
+        "server/kern/aanmeldingen/catalogus.js",
+        "server/kern/paseis.js",
+        "server/kern/pasgeschiedenis.js",
+        "server/kern/passen.js"
+      ],
+      "leden": 5,
+      "voorbeeld": [
+        "gratis",
+        "rtg",
+        "business-lite",
+        "lifestyle"
+      ]
+    },
+    {
       "naam": "REGIOS",
       "betekenissenVanDitWoord": 1,
       "waar": [
@@ -409,24 +427,6 @@
       ]
     },
     {
-      "naam": "PASSEN",
-      "betekenissenVanDitWoord": 1,
-      "waar": [
-        "server/ai-budget-beleid.js",
-        "server/kern/aanmeldingen/catalogus.js",
-        "server/kern/paseis.js",
-        "server/kern/pasgeschiedenis.js",
-        "server/kern/passen.js"
-      ],
-      "leden": 4,
-      "voorbeeld": [
-        "gratis",
-        "rtg",
-        "lifestyle",
-        "business"
-      ]
-    },
-    {
       "naam": "PRIORITEITEN",
       "betekenissenVanDitWoord": 1,
       "waar": [
@@ -573,7 +573,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 263,
+  "dubbelingenZonderNaam": 244,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -3845,5 +3845,5 @@
       ]
     }
   ],
-  "bestanden": 5234
+  "bestanden": 5236
 }

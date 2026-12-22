@@ -1101,16 +1101,18 @@ Wat ertussen zat is een grens die bij de **persoon** hoort.
 
 | pas | venster | budget |
 |---|---|---|
-| gratis (en wie niet is ingelogd) | per dag | € 0,50 |
-| RTG Pass | per maand | € 15 |
-| Lifestyle Pass en Business Pass | per maand | € 5.000 |
+| gratis (en wie niet is ingelogd) | per dag | € 0 -- geen externe AI |
+| RTG Pass | per maand | € 5 |
+| Business Lite | per maand | € 15 |
+| Business Pass | per maand | € 250 (daarboven het contract) |
+| Lifestyle Pass | per maand | € 500 |
 
-**Kijk naar het venster, niet naar het bedrag.** € 0,50 per dag is over een
-maand ook € 15 -- precies de RTG Pass. Het verschil is dus niet hoeveel je
-krijgt maar hoe vrij je erin bent: een RTG-lid mag zijn maand op één dag
-opmaken, een gratis gebruiker nooit meer dan een halve euro op een dag. Wie wil
-dat een betalend lid ook méér krijgt, verandert één getal in `BUDGETTEN`
-(`server/ai-budget-beleid.js`, of `RTG_AI_BUDGETTEN` als JSON in de omgeving).
+Vastgesteld op 21 december 2026 (`PRIJZEN.md` par. 10): dit budget is ook het
+inbegrepen AI-tegoed van de pas, 1 credit = 1 eurocent. De eigen modelserver
+kost geen budget. Een budget van nul is **dicht**, niet onbeperkt: anders kreeg
+een bezoeker zonder pas meer externe AI dan een RTG Pass-lid. Wie een bedrag
+wil aanpassen, verandert één getal in `BUDGETTEN` (`server/ai-budget-beleid.js`,
+of `RTG_AI_BUDGETTEN` als JSON in de omgeving).
 
 **Een IP is geen persoon.** De rem hiernaast sleutelt op IP, en voor een grens
 per minuut is dat prima. Voor een dag- of maandbudget is het op twee manieren

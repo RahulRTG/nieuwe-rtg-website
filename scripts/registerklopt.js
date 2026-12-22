@@ -137,6 +137,34 @@ function volledig(ronde) {
     ['fail', 'cancelled', 'skipped', 'todo'].every(k => tel(k) === 0);
 }
 
+/* DE UITVOER VAN EEN RONDE GAAT NAAR EEN BESTAND EN NIET DOOR EEN PIJP.
+   --test-force-exit stopt de draaier zodra de toetsen klaar zijn, en wat op dat
+   moment nog naar een pijp onderweg is, gaat verloren: Node schrijft op POSIX
+   asynchroon naar een pijp en synchroon naar een bestand. Gemeten op 22
+   december 2026 met node 26.15.0: een kind dat 1 MB schrijft en dan stopt,
+   komt door de pijp van spawnSync met 146 KB aan en in een bestand met alles.
+
+   Dat bleef onzichtbaar zolang het traagste bestand van de ronde achteraan
+   stond. Toen test/ketenlokaal.test.js het traagste werd, wachtte de uitvoer
+   van alle bestanden erna op zijn laatste toets, kwam die in een keer vrij, en
+   viel de staart weg met de samenvatting erbij: status 0, geen "# tests". De
+   poort zei daarop terecht dat een onvolledige uitvoer geen bewijs is, maar
+   bij registers die klopten. Een poort die rood wordt van zijn eigen leiding
+   stuurt de lezer de verkeerde kant op. */
+function draaiVolledig(args, opties = {}) {
+  const map = fs.mkdtempSync(path.join(opties.tmp || os.tmpdir(), 'rtg-registerklopt-'));
+  const paden = ['stdout', 'stderr'].map(n => path.join(map, n));
+  const fds = paden.map(p => fs.openSync(p, 'w'));
+  try {
+    const r = spawnSync(process.execPath, args, { cwd: opties.cwd || WORTEL, stdio: ['ignore', fds[0], fds[1]] });
+    return { status: r.status, signal: r.signal, error: r.error,
+      stdout: fs.readFileSync(paden[0], 'utf8'), stderr: fs.readFileSync(paden[1], 'utf8') };
+  } finally {
+    for (const fd of fds) fs.closeSync(fd);
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+}
+
 const K = { rood: '\x1b[31m', groen: '\x1b[32m', grijs: '\x1b[2m', vet: '\x1b[1m', uit: '\x1b[0m' };
 
 if (require.main === module) {
@@ -170,10 +198,9 @@ if (require.main === module) {
 
   const concurrency = Math.max(2, Math.min(4,
     os.availableParallelism ? os.availableParallelism() : 4));
-  const draai = (lijst) => spawnSync(process.execPath,
+  const draai = (lijst) => draaiVolledig(
     ['--test', '--test-reporter=tap', '--test-concurrency=' + concurrency, '--test-timeout=600000', '--test-force-exit',
-      ...lijst.map(n => path.join('test', n))],
-    { cwd: WORTEL, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      ...lijst.map(n => path.join('test', n))]);
 
   const rondes = [];
   for (const n of alleen) rondes.push(draai([n]));
@@ -223,4 +250,4 @@ if (require.main === module) {
   process.exit(1);
 }
 
-module.exports = { vind, volledig, MERK, MERKEN };
+module.exports = { vind, volledig, draaiVolledig, MERK, MERKEN };

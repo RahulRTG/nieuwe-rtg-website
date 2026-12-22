@@ -52,6 +52,28 @@ test('nul, overgeslagen, geannuleerde of onvolledig gerapporteerde registertests
   assert.equal(poort.volledig({ status: null, signal: 'SIGKILL', stdout: tap }), false);
 });
 
+/* De poort draaide haar rondes door een pijp, met --test-force-exit erbij. Wat
+   bij die stop nog onderweg was, viel weg: status 0 en geen samenvatting, en
+   dus "geen bewijs" bij registers die klopten. Een kind dat veel schrijft en
+   dan meteen stopt, is precies die vorm. */
+test('wat een ronde vlak voor haar stop schrijft, komt volledig aan en laat niets achter', () => {
+  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-registerpijp-'));
+  try {
+    const kind = "process.stdout.write('x'.repeat(1e6) + '\\n# tests 1\\n');" +
+      "process.stderr.write('y'.repeat(3e5)); process.exit(3);";
+    const r = poort.draaiVolledig(['-e', kind], { tmp });
+    assert.equal(r.status, 3);
+    assert.equal(r.stdout.length, 1e6 + 11);
+    assert.ok(r.stdout.endsWith('\n# tests 1\n'));
+    assert.equal(r.stderr.length, 3e5);
+    assert.deepEqual(fs.readdirSync(tmp), [], 'de map van de ronde is opgeruimd');
+    // En de poort zelf gebruikt hem: geen eigen pijp naast deze leiding.
+    const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'registerklopt.js'), 'utf8');
+    assert.match(bron, /const draai = \(lijst\) => draaiVolledig\(/);
+    assert.equal((bron.match(/spawnSync\(/g) || []).length, 1, 'een aanroep van spawnSync, in draaiVolledig');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('het script weigert bij een te dunne afleiding in plaats van groen te melden', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'registerklopt.js'), 'utf8');
   assert.match(bron, /namen\.length < \d+/,

@@ -2140,6 +2140,8 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     'prepublish', 'preprepare', 'prepare', 'postprepare'];
   const REF = '          ref: ${{ github.sha }}\n          persist-credentials: false\n          # Het verval';
   const APT = '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n';
+  const HAAK = Object.assign({}, scripts, { prepare: 'npm run build' });
+  const BLOK = regels => '- run: |\n' + regels.map(r => '          ' + r + '\n').join('');
   for (const [naam, tekst, sc, fout] of [
     ['geen job beproeving', vervang(kop, kop.replace('beproeving:', 'storm:')), scripts, /geen job beproeving/],
     ['twee stormen', vervang(storm, storm + storm.replace('(sqlite-schaal)', '(nog eens)')), scripts, /2 stappen scripts\/beproeving\.js/],
@@ -2235,6 +2237,27 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
        storm en de Slotsuite niet. Een geval per haak, en elk noemt zijn haak. */
     ...NPM_CI_HAKEN.map(h => ['npm ci draait de haak ' + h, bron, Object.assign({}, scripts, { [h]: 'npm run build' }),
       new RegExp('voor de storm staat npm ci.*: de haak ' + h + ' uit package\\.json;')]),
+    /* Naherstel van de slotkeuring, vondst 2: WAARAAN npm ci HERKEND WORDT. De
+       haakcontrole hangt aan de stap `npm ci`, en die stond hier in een vorm:
+       de kale stap, direct voor de storm. Las de laag de kale run-tekst
+       (mutant KH22), alleen de stap direct voor de storm (KH24) of alleen een
+       stap zonder eigen `shell:` (KH25), dan hield ze met een haak in
+       package.json het merk van de rij. Drie vormen erbij, elk met de haak
+       prepare; zonder de haak volgt de laag elk van de drie (hieronder). */
+    ['een haak, en npm ci met shell: bash', vervang(npmci, npmci + '        shell: bash\n'), HAAK, /voor de storm staat npm ci.*: de haak prepare uit package\.json;/],
+    ['een haak, en npm ci in een blok met een commentaarregel', vervang(npmci, npmci.replace('- run: npm ci\n', BLOK(['# installeren', 'npm ci']))), HAAK,
+      /voor de storm staat npm ci.*: de haak prepare uit package\.json;/],
+    ['een haak, en een inrichting tussen npm ci en de storm', vervang(storm, APT + storm), HAAK, /voor de storm staat npm ci.*: de haak prepare uit package\.json;/],
+    /* En PRECIES EEN REGEL, ook als elke regel op de lijst staat (KR4): npm ci
+       twee keer, of de binding en npm ci in een blok. Zo'n blok is niet
+       precies `npm ci`, dus de haakcontrole slaat het over; het weigert op
+       de telling, met of zonder haak. */
+    ...[scripts, HAAK].flatMap(sc => [
+      ['npm ci twee keer in een blok', vervang(npmci, npmci.replace('- run: npm ci\n', BLOK(['npm ci', 'npm ci']))), sc,
+        /voor de storm staat "npm ci\\nnpm ci" \(het run-blok is niet precies `npm ci` of de binding\)/],
+      ['de binding en npm ci in een blok', vervang(binding, binding.replace('run: node scripts/beproeving-ci-bewijs.js --voorbereiden\n',
+        BLOK(['node scripts/beproeving-ci-bewijs.js --voorbereiden', 'npm ci']).slice(2)), vervang(npmci, npmci.replace('      - run: npm ci\n', ''))), sc,
+        /voor de storm staat "Bron, runtime en schone commit binden" \(het run-blok is niet precies `npm ci` of de binding\)/]]),
     /* Slotherstel, tegenkeuring 3, code: EEN LEGE OMGEVING. `env:` zonder
        inhoud is in YAML null. Op npm ci of de binding viel de Slotsuite daar
        bij het laden op met een TypeError (Object.keys van null), en de
@@ -2259,6 +2282,8 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   /* `shell: bash` is de schil die de werkstroom al als standaard zet: op een
      stap voor de storm of als standaard van de job is dat geen eigen schil. */
   assert.deepEqual(grens(vervang(npmci, npmci + '        shell: bash\n')), [job * 60000], 'npm ci met shell: bash is dezelfde stap');
+  assert.deepEqual(grens(vervang(npmci, npmci.replace('- run: npm ci\n', BLOK(['# installeren', 'npm ci'])))), [job * 60000],
+    'een commentaarregel in het blok van npm ci is dezelfde stap');
   assert.deepEqual(grens(vervang(JOBKOP, JOBKOP.replace('    env:\n', '    defaults:\n      run:\n        shell: bash\n    env:\n'))), [job * 60000],
     'bash als standaard van de job is geen eigen schil');
   /* Zonder `npm ci` voor de storm draait geen van die haken in de job, en een

@@ -1,7 +1,7 @@
 'use strict';
 /* De stand van de vertrouwensankers, voor scripts/check.js (regel 54) en voor
    scripts/productie-status.js. Wat een anker NU is, zegt release-trust.js. Dit
-   bestand kijkt naar drie dingen die daar niet te zien zijn.
+   bestand kijkt naar vier dingen die daar niet te zien zijn.
 
    1. HET GAT STAAT ERBIJ. Een rol zonder tweede anker tekent nog met alleen
       Ed25519. Dat mag, maar niet zwijgend.
@@ -11,12 +11,17 @@
       het eerste er nog staat.
    3. ELKE TEKENSTAP KRIJGT BEIDE SECRETS. Staat het tweede BUILD-anker er en mist
       een stap in een workflow het tweede secret, dan stopt de release pas als hij
-      al loopt. Hier valt het bij de pull request op, met de naam van de stap. */
+      al loopt. Hier valt het bij de pull request op, met de naam van de stap.
+   4. IEDERE ONDERTEKENAAR HEEFT EIGEN SLEUTELS. Release-trust.js vergelijkt de drie
+      releaserollen. De meetrunner en het auditanker lezen hun anker zelf, dus dat
+      zij niemands sleutel delen is alleen hier te zien. Een half auditanker is er
+      geen: dat boek kent geen stand met een sleutel. */
 const cp = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const trust = require('../../server/config/release-trust');
 const runnerTrust = require('../../server/config/evidence-runner-trust');
+const auditSleutels = require('../../server/kern/auditboek/sleutels');
 
 const TWEEDE = '.mldsa87.pub';
 const RUNNER = /^evidence-runner-(v[1-9][0-9]{0,3})\.pub$/;
@@ -29,6 +34,15 @@ function handtekeningen(root) {
     const ankers = trust.anchors(root);
     return { rollen:Object.fromEntries(Object.entries(ankers).map(([naam, a]) => [naam, a.algoritme])), gat:trust.gat(ankers) };
   } catch (e) { return { rollen:null, gat:'', fout:e.message }; }
+}
+/* `wie` is een lijst [naam, vingerafdrukken]. */
+function gedeeldeSleutels(wie) {
+  const van = new Map(), klachten = [];
+  for (const [naam, afdrukken] of wie) for (const { algoritme, sha256 } of afdrukken) {
+    if (van.has(sha256)) klachten.push(van.get(sha256) + ' en ' + naam + ' delen een ' + algoritme + '-sleutel; dan kan de een tekenen als de ander');
+    else van.set(sha256, naam);
+  }
+  return klachten;
 }
 
 function nieuwsteRunner(root) {
@@ -69,11 +83,12 @@ function workflowKlachten(root) {
 /* { aanwezig, klachten, meldingen }. Een klacht laat de controle zakken, een
    melding zegt wat er nog openstaat of hier niet te zien is. */
 function stand(root) {
-  const klachten = [], meldingen = [], rollen = Object.values(trust.ROLES);
+  const klachten = [], meldingen = [], wie = [], rollen = Object.values(trust.ROLES);
   const aanwezig = rollen.some(r => staatEr(root, r.publicFile) || staatEr(root, r.hybride.publicFile));
   if (aanwezig) {
     const nu = handtekeningen(root);
     if (nu.fout) klachten.push(nu.fout);
+    else for (const [naam, anker] of Object.entries(trust.anchors(root))) wie.push([naam, anker.vingerafdrukken]);
     if (nu.gat) meldingen.push(nu.gat);
   }
   if (staatEr(root, trust.ROLES.BUILD.hybride.publicFile)) klachten.push(...workflowKlachten(root));
@@ -81,9 +96,18 @@ function stand(root) {
   const runner = nieuwsteRunner(root), ooit = ooitGecommit(root);
   let runnerHybride = true;
   if (runner) {
-    try { runnerHybride = runnerTrust.laad(root, runner).anker.hybride; } catch (e) { klachten.push(e.message); }
+    try {
+      const { anker } = runnerTrust.laad(root, runner);
+      runnerHybride = anker.hybride; wie.push(['de meetrunner ' + runner, anker.vingerafdrukken]);
+    } catch (e) { klachten.push(e.message); }
     if (!runnerHybride) meldingen.push('de externe meetrunner ' + runner + ' tekent nog alleen met Ed25519 (zie deploy/EVIDENCE-RUNNER.md)');
   }
+  if (auditSleutels.BESTANDEN.some(rel => staatEr(root, rel))) {
+    const { publiek, reden } = auditSleutels.laadPubliek({}, root);
+    if (publiek) wie.push(['het auditanker', publiek.sleutels]);
+    else klachten.push('het auditanker vraagt twee publieke sleutels. ' + reden);
+  }
+  klachten.push(...gedeeldeSleutels(wie));
   for (const rel of ooit.paden || []) {
     const eerste = rel.slice(0, -TWEEDE.length) + '.pub';
     if (!staatEr(root, rel) && staatEr(root, eerste))

@@ -102,6 +102,37 @@ test('de meetrunner: een versie met een sleutel wordt genoemd, en is geen weg te
   assert.deepEqual(stand(root).klachten, []);
 });
 
+test('een half auditanker is een klacht; geen auditanker is hier geen fout', t => {
+  const { root, zet, weg } = boom(t), [eerste, tweede] = require('../server/kern/auditboek/sleutels').BESTANDEN;
+  assert.deepEqual(stand(root).klachten, [], 'de productiestart weigert dan al');
+  zet(eerste, pem(ed25519().publicKey));
+  assert.match(stand(root).klachten.join(), /auditanker vraagt twee publieke sleutels\. .*audit-anker\.mldsa87\.pub/);
+  zet(tweede, losAnker());
+  assert.deepEqual(stand(root).klachten, []);
+  weg(eerste);
+  assert.match(stand(root).klachten.join(), /auditanker vraagt twee publieke sleutels\. .*audit-anker\.pub/);
+});
+
+test('de meetrunner en het auditanker delen met niemand een sleutel, in geen van beide stelsels', t => {
+  const { root, keys, zet } = boom(t), lees = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+  tweedeAnkers(root, keys);
+  const audit = require('../server/kern/auditboek/sleutels').BESTANDEN, runner = ['deploy/evidence-runner-v1.pub', 'deploy/evidence-runner-v1.mldsa87.pub'];
+  const eigen = () => { for (const [ed, ml] of [audit, runner]) { zet(ed, pem(ed25519().publicKey)); zet(ml, losAnker()); } };
+  eigen();
+  assert.deepEqual(stand(root).klachten, []);
+  for (const [rel, bron, tekst] of [
+    [audit[0], trust.ROLES.BUILD.publicFile, /^BUILD en het auditanker delen een ed25519-sleutel; dan kan de een tekenen als de ander$/],
+    [audit[1], TWEEDE('PROMOTION'), /^PROMOTION en het auditanker delen een ml-dsa-87-sleutel/],
+    [runner[0], trust.ROLES.EVIDENCE.publicFile, /^EVIDENCE en de meetrunner v1 delen een ed25519-sleutel/],
+    [runner[1], TWEEDE('EVIDENCE'), /^EVIDENCE en de meetrunner v1 delen een ml-dsa-87-sleutel/],
+    [audit[1], runner[1], /^de meetrunner v1 en het auditanker delen een ml-dsa-87-sleutel/]]) {
+    zet(rel, lees(bron));
+    const { klachten } = stand(root);
+    assert.equal(klachten.length, 1, klachten.join()); assert.match(klachten[0], tekst);
+    eigen();
+  }
+});
+
 test('vraagt BUILD twee handtekeningen, dan moet elke tekenstap in de workflows beide secrets krijgen', t => {
   const { root, keys, zet } = boom(t), rol = trust.ROLES.BUILD, map = path.join(BRON, '.github', 'workflows');
   const bestanden = fs.readdirSync(map).filter(n => fs.readFileSync(path.join(map, n), 'utf8').includes(rol.secret));

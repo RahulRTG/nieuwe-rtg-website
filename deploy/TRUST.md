@@ -50,7 +50,8 @@ een vierde zou elke releaseverifier laten breken. Het is een eigen, vast anker:
 
 Er is geen stand met één sleutel: er is nooit een ankersleutel gemaakt, dus er is
 ook geen oud anker dat nog moet meetellen. Beide bestanden horen er te zijn. Zolang
-er een ontbreekt weigert een productiestart op PostgreSQL.
+er een ontbreekt weigert een productiestart op PostgreSQL, en een half auditanker
+laat `npm run check` zakken.
 
 De publieke sleutels horen in de repository (zoals de andere ankers); de private
 in een secrets manager, uitsluitend waar wordt verankerd: bij het proces dat

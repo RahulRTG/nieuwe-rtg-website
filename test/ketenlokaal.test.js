@@ -2167,7 +2167,14 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['een eigen standaardschil van de job, de storm zelf in bash', vervang(JOBKOP, JOBKOP.replace('    env:\n', '    defaults:\n      run:\n' + SCHIL + '    env:\n'),
       vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/],
     ['een eigen standaardschil van de werkstroom, de storm zelf in bash', vervang('defaults:\n  run:\n    shell: bash\n', 'defaults:\n  run:\n' + SCHIL.slice(4),
-      vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/]
+      vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/],
+    /* Slotherstel, tegenkeuring 3, code: PRECIES EEN REGEL. `npm ci && npm run
+       build` op een regel weigert op de vergelijking van die regel met de
+       lijst, niet op de telling. Zonder de telling (mutant SB7), of met alleen
+       de laatste regel (SB7b), aanvaardde de Slotsuite een blok van twee
+       regels: de bouw voor de storm in zijn gewoonste vorm. */
+    ['npm ci en dan een bouw, op twee regels', vervang(npmci, npmci.replace('- run: npm ci\n', '- run: |\n          npm ci\n          npm run build\n')), scripts, /voor de storm/],
+    ['een bouw en dan npm ci, op twee regels', vervang(npmci, npmci.replace('- run: npm ci\n', '- run: |\n          npm run build\n          npm ci\n')), scripts, /voor de storm/]
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
   /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
      dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de

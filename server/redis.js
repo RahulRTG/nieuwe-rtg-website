@@ -19,6 +19,7 @@ const net = require('net');
 const tls = require('tls');
 /* SNI alleen bij een NAAM -- zie de kop van ./lib/sni.js. */
 const { sniVan } = require('./lib/sni');
+const beleid = require('./lib/tls-beleid');
 const { URL } = require('url');
 
 const ONVOLLEDIG = Symbol('onvolledig');
@@ -122,6 +123,7 @@ function createClient(opts) {
   function open() {
     return new Promise((resolve, reject) => {
       const klaar = async () => {
+        beleid.meldKlassiek(host, sock);   // over rediss:; op een kale lijn is er niets te melden
         try {
           if (pass) await stuur(user ? ['AUTH', user, pass] : ['AUTH', pass]);
           if (dbNum) await stuur(['SELECT', dbNum]);
@@ -130,7 +132,7 @@ function createClient(opts) {
           verbondenOoit = true; emit('ready'); planWaak(); resolve();
         } catch (e) { reject(e); }
       };
-      sock = secure ? tls.connect(Object.assign({ host, port }, sniVan(host)), klaar) : net.connect({ host, port }, klaar);
+      sock = secure ? tls.connect({ ...beleid.extern(), host, port, ...sniVan(host) }, klaar) : net.connect({ host, port }, klaar);
       if (sock.setNoDelay) sock.setNoDelay(true);
       sock.on('data', c => { buf = buf.length ? Buffer.concat([buf, c]) : c; verwerk(); });
       sock.on('error', e => { emit('error', e); if (!verbondenOoit) reject(e); });

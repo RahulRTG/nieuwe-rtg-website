@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const https = require('https');
 const http = require('http');
+const beleid = require('../lib/tls-beleid');
 
 /* De mediastore draagt inmiddels ook korte Salon-video's. De productlaag legt
    per soort een strengere grens op (foto 12 MiB, video 60 MiB); deze laag moet
@@ -116,7 +117,8 @@ function maakS3Backend(cfg) {
         Authorization: 'AWS4-HMAC-SHA256 Credential=' + cfg.key + '/' + scope + ', SignedHeaders=' + signedHeaders + ', Signature=' + signature
       };
       if (body) headers['Content-Length'] = body.length;
-      const req = transport.request({ host: ep ? ep.hostname : host, port, method, path: canonUri, headers }, res => {
+      const req = transport.request({ ...beleid.extern(), host: ep ? ep.hostname : host, port, method, path: canonUri, headers }, res => {
+        beleid.meldKlassiek(ep ? ep.hostname : host, res.socket);
         const chunks = [];
         let totaal = 0;
         let afgebroken = false;

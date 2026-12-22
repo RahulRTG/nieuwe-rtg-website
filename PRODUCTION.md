@@ -238,15 +238,26 @@ dan opent een gestolen backup zichzelf. Dat betekent wel dat de backup in zijn
 eentje waardeloos is. Bewaar `RTG_VAULT_KEY` en `RTG_SECRET_KEY` in een
 secrets manager, met een tweede kopie ergens waar je erbij kunt als die
 secrets manager onbereikbaar is. Zonder die sleutels krijg je na een herstel
-wel alle accounts terug, maar geen enkele naam: die blijven versleuteld.
+wel alle accounts terug, maar geen enkele naam: die blijven versleuteld. In de
+Docker-livegang maakt `npm run live:sleutelset` een verzegelde kopie van alles
+wat een nieuwe server nodig heeft; die hoort nooit bij de back-ups te liggen.
 
 In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 
 - een PostgreSQL-dump in custom format en laat `pg_restore --list` hem direct
   valideren;
 - een archief van de laatst atomisch afgeronde app-/mediaback-up;
-- SHA-256-controlesommen over beide artefacten;
+- een kopie van het grootboek van de geldmotor;
+- SHA-256-controlesommen over alle artefacten;
 - retentie van standaard 30 dagen.
+
+In de publieke livegang is elke set daarnaast hybride versleuteld en ondertekend
+(klassiek én post-quantum), controleert elke ronde de kopie op de andere locatie,
+en weigert het herstel alles wat niet onder de vertrouwenskaart van de eigenaar
+valt. Een mislukte of te oude back-up kleurt BAK-02 op het techniekbord rood en
+gaat langs het alarm van RTG Command. De sleutels, de sleutelhouders en de kit
+waarmee een vreemde beheerder zonder RTG kan herstellen, staan in
+`deploy/HERSTELKIT.md`.
 
 De hostbestanden staan standaard in `./backups`. Zet
 `RTG_BACKUP_HOST_DIR=/Volumes/RTG-Backup` (of een andere afzonderlijke schijf)
@@ -310,7 +321,13 @@ om te herstellen -- meestal het langste deel van de keten. Zie `SLO.md`.
 
 **RPO** (hoeveel werk je kwijt bent) volgt uit het back-upritme, niet uit een
 meting: bij een dagelijkse back-up is dat tot 24 uur. Wil je daaronder, dan is
-er vaker back-uppen nodig, of Postgres met point-in-time recovery.
+er vaker back-uppen nodig, of Postgres met point-in-time recovery. In de
+Docker-livegang is dat `RTG_BACKUP_INTERVAL`, en `RTG_BACKUP_RPO_SECONDS` is de
+grens waarboven het alarm gaat.
+
+Voor die livegang is er ook een eigen stopwatch. `npm run live:herstelproef` zet een
+echte set met de echte sleutelhouders terug in een losse database en noteert de duur in
+`.release/herstelproeven.txt`; BAK-02 waarschuwt als de laatste proef te oud is.
 
 ### Laat de log door een PIJP lopen, niet naar een bestand
 

@@ -4416,7 +4416,10 @@ pagina leest dezelfde functie. Een leeg `-wal` telt daarbij als gezond (dat is
 het na een checkpoint), en een bestand dat hier niet bestaat wordt de back-up
 niet verweten -- allebei omdat een meter die vals alarm geeft, genegeerd wordt.
 Het is een aanwezigheidscontrole met tanden en geen herstelproef: of de inhoud
-klopt weet je pas als je hem terugzet.
+klopt weet je pas als je hem terugzet. Voor de versleutelde back-up buiten de
+server is er BAK-02 (`server/backupketenstand.js`): die leest wat de
+back-upcontainer zelf heeft nagerekend en wanneer er voor het laatst echt een set
+is teruggezet. Zie `deploy/HERSTELKIT.md`.
 
 Wat er wel staat is de **meting per capability** (`server/meting-capaciteit.js`).
 Dat was het laatste open punt van deze laag, en het is opgelost door twee dingen

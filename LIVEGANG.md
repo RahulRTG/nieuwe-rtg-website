@@ -45,9 +45,12 @@ De volledige B2B2C-release blijft READY, met de eisen hieronder. Zie
 - Elke upload gaat eerst naar een niet-geserveerde quarantaine en langs de
   ingebouwde scanner én een losse ClamAV-container. Valt ClamAV uit, dan gaan
   uploads dicht terwijl lezen beschikbaar blijft.
-- Dagelijkse gevalideerde back-up buiten de Docker-schijf, AES-256-GCM
-  versleuteld naar een publieke sleutel, plus een tweede write-once-set op een
-  off-site WORM/Object-Lock-doel en een dubbel bevestigd herstelpad.
+- Dagelijkse back-up buiten de Docker-schijf van de database, de bestanden en het
+  grootboek van de geldmotor, plus een tweede write-once-set op een off-site
+  WORM/Object-Lock-doel. Elke set is in twee lagen versleuteld (AES-256-GCM onder
+  RSA, daaroverheen AES-256 onder ML-KEM-1024) en ondertekend met Ed25519 en
+  ML-DSA-87. De server kan zijn eigen back-ups niet openen; dat kunnen alleen de
+  sleutelhouders samen (`deploy/HERSTELKIT.md`).
 
 ## Eenmalig op de Linux-productieserver
 
@@ -61,9 +64,9 @@ cp deploy/live.env.example deploy/live.env
 sudo install -d -o 1000 -g 1000 -m 700 /mnt/tweede-schijf/rtg-backups
 sudo install -d -o 1000 -g 1000 -m 700 /mnt/offsite-worm/rtg
 
-# Schrijf de privésleutel rechtstreeks naar een los/offline medium. Alleen het
-# publieke certificaat blijft op de server. Bewaar ook een tweede offline kopie.
-npm run backup:sleutel -- /media/offline-kluis/rtg-backup-private.pem
+# De back-upsleutels: doe de sleutelceremonie uit deploy/HERSTELKIT.md op een
+# andere machine dan deze, en zet hier neer wat daar bij "Op de server" staat.
+# Zonder ceremonie weigeren live:check, live:golive en live:deploy.
 
 npm run live:init -- \
   --eigenaar=eigenaar@jouwdomein.nl \
@@ -91,8 +94,11 @@ antwoord blijft terecht een blokkade.
 `motor:init` legt de verwachte genesis eerst blijvend vast en initialiseert het
 versleutelde geldvolume daarna exact eenmaal. Start/restart doet dit nooit
 automatisch en blijft bij een verdwenen of afwijkende volume fail-closed.
-Bewaar een versleutelde kopie van deze bestanden en het geldvolume buiten de
-server. Het productiekantoor gebruikt geen gedeelde code of losse TOTP:
+Het geldvolume zit in elke back-up. Deze bestanden met opzet niet: wie een back-up
+heeft, heeft dan ook de sleutels. Zonder deze bestanden is een verloren server niet
+te herstellen, dus maak er direct na de eerste uitrol een verzegelde kopie van op een
+eigen medium: `npm run live:sleutelset -- <lege map>`.
+Het productiekantoor gebruikt geen gedeelde code of losse TOTP:
 medewerkers openen de kantoorrol op naam met hun eigen passkey, en
 `OFFICE_CODE`/`OFFICE_TOTP_SECRET` zijn geen eis meer (B10/B24, 4 okt 2026).
 Verwijder `RTG_OWNER_BOOTSTRAP` zodra het eigenaarsaccount is geclaimd.
@@ -340,18 +346,26 @@ interne fouten die de app nog wel zelf kan waarnemen.
 
 ## Herstel bij een echte ramp
 
-Bekijk eerst de timestamps in `<RTG_BACKUP_HOST_DIR>`. Het volgende commando
-stopt alle schrijvers, controleert SHA-256 en dumpstructuur, herbouwt PostgreSQL,
-zet de bijbehorende bestandsback-up terug en start daarna opnieuw:
+Bekijk eerst de tijdstempels in `<RTG_BACKUP_HOST_DIR>` en sluit de media van genoeg
+sleutelhouders aan, elk in een eigen map onder bijvoorbeeld `/media/houders`. Doe
+eerst de proef: die zet de set terug in een losse database, controleert alles, meet de
+tijd en ruimt op. Er stopt niets.
 
 ```bash
-RTG_BACKUP_PRIVATE_KEY_FILE=/media/offline-kluis/rtg-backup-private.pem \
-  npm run live:restore -- 20260815T030000Z
+export RTG_RESTORE_HOLDERS_HOST_DIR=/media/houders
+npm run live:herstelproef -- 20260815T030000Z
+npm run live:restore -- 20260815T030000Z
 ```
 
-De privésleutel wordt alleen in de eenmalige herstelcontainer gemount. Koppel
-het offline medium na de herstelcontrole weer los. Zonder die sleutel kan ook
-een aanvaller met alle back-upbestanden de inhoud niet ontsleutelen.
+`live:restore` stopt alle schrijvers, controleert de handtekeningen en de inhoud, en
+vervangt pas daarna PostgreSQL, de bestanden en het grootboek. Klopt er iets niet, dan
+wordt er niets vervangen en gaan de diensten weer aan. Wat er stond wordt niet gewist
+maar opzijgezet. De sleutels van de houders zijn alleen in de eenmalige
+herstelcontainer te zien; koppel de media na de herstelcontrole weer los.
+
+Is de server zelf weg, of Docker of GitHub, dan staat de weg in `deploy/HERSTELKIT.md`
+(hoofdstuk 4 en 6). Daar staat ook hoe een oude back-up van voor de sleutelceremonie
+wordt geopend.
 
 Daarna zijn twee handmatige controles verplicht: een bestaand lid kan inloggen
 en diens echte naam is zichtbaar. Alleen dat tweede bewijst dat de apart

@@ -60,7 +60,7 @@ Kolommen: **code** / **extern** / **besluit** = JA/NEE; *bewijs* = wat
 | E3 | objectopslag (S3/MinIO/R2 met creds) | NEE | bucket | `server/media/s3.js` |
 | E4 | SMTP + SPF/DKIM/DMARC, bezorgbewijs | NEE | provider/DNS | `server/smtp*.js`, `eigenpost` |
 | E5 | foutalarm `ERR_WEBHOOK_URL`, log-sink | NEE | ontvanger | `foutmelder.js` zelfproef |
-| E6 | back-up tweede schijf + off-site WORM, offline sleutelmedium | NEE | opslag | `backup.sh`, `controle.js:96-118` |
+| E6 | back-up tweede schijf + off-site WORM, sleutelceremonie met minstens drie houders | NEE | opslag, drie mensen | `backup.sh`, `scripts/lib/backup-hostkeuring.js`, `deploy/HERSTELKIT.md` |
 | E7 | rand-DDoS/CDN, TURN (coturn) | NEE | provider/host | `schild.js`, `/api/ice` |
 | E8 | juridische vrijgave, DPIA-beoordeling, verwerkersovereenkomsten | NEE | jurist/FG | `DPIA.md` (fundament), `server/papieren/` |
 | E9 | betaalprovider (in), webhooks, refunds, settlement, reconciliatie | ná B3 JA | merchant-account + sandboxbewijs | Stripe/Mollie/Adyen-code staat, `webhook.js`, `betaalwaarheid/` |

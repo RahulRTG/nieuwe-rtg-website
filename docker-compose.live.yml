@@ -140,4 +140,4 @@ services:
 
 secrets:
   backup_public_cert:
-    file: ${RTG_BACKUP_PUBLIC_CERT_FILE:?Maak eerst het publieke back-upcertificaat met npm run backup:sleutel}
+    file: ${RTG_BACKUP_PUBLIC_CERT_FILE:?Doe eerst de sleutelceremonie uit deploy/HERSTELKIT.md; die maakt het publieke back-upcertificaat}

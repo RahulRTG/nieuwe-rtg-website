@@ -412,7 +412,7 @@ const { leesEnvBestand } = goliveEnv;
     console.log(' - TLS-terminatie via de gekozen reverse proxy/load balancer moet nog buiten de app worden ingericht.');
   console.log(' - Volumetrische DDoS-bescherming vóór de server is afhankelijk van het risicoprofiel; de app-WAF is de tweede linie.');
   console.log(' - Een onafhankelijke pentest voor de lancering; eigen tests vervangen geen vreemde ogen.');
-  console.log('   (Backups: npm run live:backup; herstel: npm run live:restore -- <timestamp>.)');
+  console.log('   (Back-ups: npm run live:backup; oefenen: npm run live:herstelproef -- <stempel>; sleutels, houders en herstelkit: deploy/HERSTELKIT.md.)');
 
   console.log('');
   if (blokkers) {

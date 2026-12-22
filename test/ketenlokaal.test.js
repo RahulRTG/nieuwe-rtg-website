@@ -2093,6 +2093,8 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   const npmci = '      # actueel NIET_GEMETEN-register op in plaats van het ingecheckte oude.\n      - run: npm ci\n';
   const node = '"GEEN BASIS".\n          fetch-depth: 0\n      - uses: actions/setup-node@';
   const binding = '          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}\n        run: node scripts/beproeving-ci-bewijs.js --voorbereiden\n';
+  const SCHIL = '        shell: bash -e scripts/nep.sh {0}\n';
+  const APT = '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n';
   for (const [naam, tekst, sc, fout] of [
     ['geen job beproeving', vervang(kop, kop.replace('beproeving:', 'storm:')), scripts, /geen job beproeving/],
     ['twee stormen', vervang(storm, storm + storm.replace('(sqlite-schaal)', '(nog eens)')), scripts, /2 stappen scripts\/beproeving\.js/],
@@ -2146,7 +2148,16 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['een andere actie voor de storm', vervang(storm, '      - uses: actions/cache@v4\n        with:\n          path: public/dist\n          key: bouwsel\n' + storm), scripts, /voor de storm/],
     ['de job mag zakken', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: 60\n    continue-on-error: true\n    env:\n      # Alleen wat ELKE stap'), scripts, /job mag zakken/],
     ['een grens die een expressie is', vervang('    timeout-minutes: 60\n    env:\n      # Alleen wat ELKE stap', '    timeout-minutes: ${{ inputs.grens }}\n    env:\n      # Alleen wat ELKE stap'), scripts, /grens/],
-    ['een grens van nul op de storm', vervang(storm, storm + '        timeout-minutes: 0\n'), scripts, /grens/]
+    ['een grens van nul op de storm', vervang(storm, storm + '        timeout-minutes: 0\n'), scripts, /grens/],
+    /* Slotherstel van de maat, tegenkeuring 3, code: DE SCHIL VOOR DE STORM.
+       De kop belooft dat elke stap voor de storm zonder eigen schil is, en geen
+       geval hier had er een. Zonder die regel (mutant SB5), of met de
+       inrichting ervoor (N3), aanvaardde de Slotsuite `npm ci`, de binding of
+       een apt-inrichting onder `shell: bash -e scripts/nep.sh {0}`, en hield ze
+       het merk van de rij, terwijl in de keten dan eerst nep.sh draait. */
+    ['npm ci in een eigen schil', vervang(npmci, npmci + SCHIL), scripts, /voor de storm/],
+    ['de binding in een eigen schil', vervang(binding, binding + SCHIL), scripts, /voor de storm/],
+    ['een inrichting in een eigen schil', vervang(storm, APT + SCHIL + storm), scripts, /voor de storm/]
   ]) assert.throws(() => slot.beproevingVanKeten(tekst, sc), fout, naam);
   /* Wat de laag wel volgt: de inrichting die inrichtingVan leest (een pakket
      dat PROGRAMMA kent, als eis), en de grens van de stap of de job, de
@@ -2159,7 +2170,7 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   assert.deepEqual(grens(vervang(storm, storm + '        timeout-minutes: 500\n')), [job * 60000], 'de job houdt de stap in');
   assert.deepEqual(grens(vervang('    timeout-minutes: ' + job + '\n    env:\n      # Alleen wat ELKE stap', '    env:\n      # Alleen wat ELKE stap')), [360 * 60000],
     'zonder grens de standaard van GitHub');
-  const apt = slot.beproevingVanKeten(vervang(storm, '      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils\n' + storm), scripts);
+  const apt = slot.beproevingVanKeten(vervang(storm, APT + storm), scripts);
   assert.deepEqual(apt.eist, [NODE_EIS, 'programma:xmllint'].sort(), 'een inrichting voor de storm wordt een eis');
 });
 

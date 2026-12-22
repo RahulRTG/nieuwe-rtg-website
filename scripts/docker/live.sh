@@ -560,7 +560,9 @@ case "$opdracht" in
     node scripts/rand.js "$APP_URL"
     ;;
   backup)
-    compose run --rm -e RTG_BACKUP_ONCE=1 backup
+    # Zonder --no-deps vervangt Compose eerst de draaiende database door die van
+    # deze checkout. Een back-up leest wat er draait en verandert dat nooit.
+    compose run --rm --no-deps -e RTG_BACKUP_ONCE=1 backup
     ;;
   rollback)
     # Terugdraaien benoemt een EERDER GOEDGEKEURD DIGEST. Een tag, branch, commit of

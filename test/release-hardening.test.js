@@ -426,3 +426,10 @@ test('mislukt het overzetten, dan gaan precies de oude containers weer aan en wo
   assert.equal(r.plek('compose start'), -1);
   assert.equal(r.gewisseld, false);
 });
+
+test('live:backup leest de database die er draait en vervangt nooit een dienst', () => {
+  const r = draaiLive('backup', { wacht: 78 });
+  assert.equal(r.code, 0, r.fout);
+  assert.equal(r.opdrachten.length, 1, r.opdrachten.join('\n'));
+  assert.match(r.opdrachten[0], / run --rm --no-deps -e RTG_BACKUP_ONCE=1 backup$/);
+});

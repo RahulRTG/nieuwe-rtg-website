@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3643 bestanden en 23982 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3644 bestanden en 23983 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3643 |
-| losse beweringen (`test(...)`) | 23982 |
+| toetsbestanden | 3644 |
+| losse beweringen (`test(...)`) | 23983 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 837 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 4 |
-| niets van beide | 122 |
+| niets van beide | 123 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3114 bestanden, 22964 beweringen.
+3115 bestanden, 22965 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1475,6 +1475,7 @@ toets omvalt.
 | `luisteradres-takken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | WAAR LUISTERT DE SERVER, EN WELKE STAND IS DIT? -- tak voor tak. |
 | `lusproef.test.js` | 4 | gezakt op `===->!==#1` | DE LUSPROEF EN ZIJN REGISTER -- de zesde keten, en sinds 24 september 2026 een bron van bewijs voor APPWERKT. scripts/lusproef.js loopt de ontdeklus van Foundation Connect af (CONNECT.md) tegen een wegwerpserver. |
 | `lussen.test.js` | 27 | gezakt op `===->!==#0` | DE LUSINDEX (scripts/lussen.js + scripts/lib/lusvorm.js). WAT DEZE TOETS WERKELIJK BEWAAKT. |
+| `maandgift.pg.test.js` | 1 | -- | DE MAANDGIFT OP EEN ECHTE POSTGRESQL. Waarom naast test/rtfos-gift-maand.test.js: in PostgreSQL landt werk waarop niet gewacht wordt in een dode kopie zodra de requestcommit sluit. |
 | `machinedekking.test.js` | 10 | gezakt op `expliciete bronmutatie` | DE MACHINEDEKKING (scripts/machinedekking.js). Deze meter beweert iets dat makkelijk stil kan verschuiven: hoeveel van de eigen motoren raakt een handeling. |
 | `magnaat-besluit-herstel.test.js` | 1 | gezakt op `expliciete bronmutatie` | Replay kan een achterlopende projectie herstellen. Ook dat herstel moet vóór het antwoord worden bevestigd, zonder het besluit opnieuw te boeken. |
 | `magnaat-besluit-workers.pg.test.js` | 1 | gezakt op `liegpoort /api/` | Twee echte processen en één PostgreSQL-waarheid. Bewijst dat een economisch besluit met lening over workers en herstart heen één zakelijke handeling blijft, terwijl dezelfde clientsleutel van een andere actor een... |

@@ -6,6 +6,8 @@ bepaald: het gaat om maatschappelijke goederen zoals drinkwater, maandverband en
 voedselpakketten, niet om leuke extra's. RTG verdient er niets aan en levert de
 techniek, die eerlijk verloop moet bewaken. Er komt echte verpakking.*
 
+Voor hulp bij een operatie of andere zorgkosten: zie [De Zorgvraag](zorgvraag.md).
+
 ## 1. Het idee in het kort
 
 Een merk koopt reclameruimte op een verpakking. Met dat geld wordt de inhoud

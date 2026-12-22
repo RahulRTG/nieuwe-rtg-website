@@ -137,7 +137,7 @@ test('de poort is van Rahul: aanmelden en inloggen als gesprek', async () => {
     const p = posities(l.tekst);
     assert.equal(p.length, 2, 'hij vraagt de eerste twee van de drie posities');
     l = (await zeg3('Even denken hoor, ' + woorden[p[0]] + ' en ' + woorden[p[1]] + ' natuurlijk.')).body;
-    assert.match(l.tekst, new RegExp(woorden[p[1]]), 'Rahul herkent en echoot je woord terug');
+    for (const w of woorden) assert.ok(!l.tekst.includes(w), 'Rahul zegt onderweg geen woord terug, ook geen goed woord');
     const ps = posities(l.tekst);
     assert.equal(ps.length, 1, 'nu vraagt hij het laatste woord');
     const in3 = await zeg3(woorden[ps[0]]);

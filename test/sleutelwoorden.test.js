@@ -2,10 +2,11 @@
    wachtwoord. Getoetst op kern-niveau (met een nep-kluis en echte crypto): het
    instellen keurt precies vier verschillende woorden van minstens drie letters;
    de roterende uitdaging vraagt drie van de vier posities, herkent je woorden
-   los in een zin en echoot het tweede terug; verkeerde woorden falen; een
-   onbekend account krijgt tóch een uitdaging die aan het eind gewoon faalt
-   (geen account-enumeratie); en vijf misgelopen pogingen zetten het account op
-   slot.
+   los in een zin en zegt pas na het derde of het klopte; verkeerde woorden
+   falen; een onbekend account krijgt tóch een uitdaging die aan het eind gewoon
+   faalt (geen account-enumeratie); en vijf misgelopen pogingen zetten het
+   account op slot. Wat een aanvaller ermee probeert staat in
+   ./sleutelwoorden-aanval.test.js, het bewaren in ./sleutelwoorden-kluis.test.js.
    Draai los: node --test test/sleutelwoorden.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,11 +16,16 @@ const { maakSleutelwoorden } = require('../server/kern/sleutelwoorden');
    samengevoegd is dit het slot dat in productie ook draait, en een toets die
    hem vervangt zou juist het samengevoegde gedrag niet meer raken. */
 const { maakPinSlot } = require('../server/pinslot');
+/* De echte afleiding van de zegelsleutel, met een eigen geheim: de kluis zelf
+   is in een los toetsproces niet geopend. */
+const { afleidSleutel } = require('../server/accounts/kluis');
+const GEHEIM = crypto.randomBytes(32).toString('hex');
 
 // een nep-kluis + nep-accounts, zodat we de kern los kunnen beproeven
 function opstelling(users) {
   const db = { data: {} };
-  const accounts = { findByLogin: (login) => users[String(login || '').toLowerCase()] || null };
+  const accounts = { findByLogin: (login) => users[String(login || '').toLowerCase()] || null,
+    sleutelVoor: (doel) => afleidSleutel(GEHEIM, doel) };
   const sw = maakSleutelwoorden({ db, save: () => {}, crypto, accounts, slot: maakPinSlot() });
   return sw;
 }
@@ -61,7 +67,7 @@ test('de roterende uitdaging: twee woorden los in een zin, dan het derde', async
   const zin = 'Even denken hoor, ' + woorden[start.posA] + ' en ' + woorden[start.posB] + ' natuurlijk.';
   const open = await sw.swZeg(start.id, zin);
   assert.equal(open.stap, 'sluit', 'na de open-beurt vraagt hij het slot');
-  assert.equal(open.echo, woorden[start.posB], 'hij echoot je tweede woord terug');
+  assert.deepEqual(Object.keys(open).sort(), ['posSluit', 'stap'], 'en verder zegt hij niets: ook niet dat het klopte');
   assert.equal(typeof open.posSluit, 'number');
   assert.ok(![start.posA, start.posB].includes(open.posSluit), 'het slotwoord is een derde positie');
 
@@ -84,7 +90,7 @@ test('verkeerde woorden komen er niet in', async () => {
   // en verkeerde openingswoorden laten zelfs een goed slot niet door
   const s2 = sw.swStart('lisa@x.nl');
   const o2 = await sw.swZeg(s2.id, 'tulp en hyacint');
-  assert.equal(o2.echo, null, 'bij een miskleun in de opening geen echo');
+  assert.deepEqual(Object.keys(o2).sort(), ['posSluit', 'stap'], 'een miskleun in de opening krijgt hetzelfde antwoord');
   const eind = await sw.swZeg(s2.id, woorden[o2.posSluit]);
   assert.equal(eind.status, 401, 'een verkeerde opening blokkeert de hele inlog');
 });
@@ -97,7 +103,7 @@ test('een onbekend account krijgt een lokvink-uitdaging (geen enumeratie)', asyn
   assert.ok(start.id, 'ook een onbekend adres krijgt netjes een uitdaging');
   assert.equal(typeof start.posA, 'number', 'met dezelfde vorm als een echt account');
   const open = await sw.swZeg(start.id, 'wat dan ook en nog iets');
-  assert.equal(open.echo, null, 'er valt niets te herkennen');
+  assert.deepEqual(Object.keys(open).sort(), ['posSluit', 'stap'], 'en ook hier hetzelfde antwoord na de opening');
   const eind = await sw.swZeg(start.id, 'zomaar');
   assert.equal(eind.status, 401, 'de lokvink faalt aan het eind, net als een echte misser');
 });

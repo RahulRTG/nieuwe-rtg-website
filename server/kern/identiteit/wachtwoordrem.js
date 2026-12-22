@@ -93,7 +93,8 @@ const vingerafdruk = waarde => crypto.createHash('sha256').update(String(waarde 
 /* De sleutel van het account; zie EEN ACCOUNT, EEN SLEUTEL in de kop. `lid` is
    wat findByLogin gaf: een account, of null bij een onbekende naam. Alleen dan
    telt de tekst, in kleine letters en zonder witruimte eromheen, want zo zoekt
-   findByLogin ook. */
+   findByLogin ook. De sleutelwoorden gebruiken hem voor een onbekende naam
+   (../sleutelwoorden-uitdaging.js). */
 function accountSleutel(login, lid) {
   if (lid === undefined) throw new Error('wachtwoordrem: geef het account van findByLogin mee (null als er geen is)');
   if (lid && lid.id != null) return vingerafdruk('id:' + lid.id);
@@ -155,4 +156,4 @@ function maakWachtwoordRem({ tooManyTries, noteFailedTry, loginFails }) {
   };
 }
 
-module.exports = { maakWachtwoordRem, VERTRAGING_MS };
+module.exports = { maakWachtwoordRem, accountSleutel, VERTRAGING_MS };

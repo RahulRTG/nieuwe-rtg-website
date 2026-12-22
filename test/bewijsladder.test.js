@@ -1042,6 +1042,13 @@ test('de grens zegt de maat van de eigenaar, met het strengere getal van de mete
   const getal = /hier is alleenKeten (\d+), en als alleen de keten-stap van de Slotsuite telde, was het (\d+) \(`alleenKetenGewoneRonde`; vermeldingen (\d+) en (\d+)\)/.exec(uit.grens);
   assert.ok(getal, 'de grens noemt niet beide getallen');
   assert.deepEqual(getal.slice(1).map(Number), [t.alleenKeten, t.alleenKetenGewoneRonde, t.vermeldingenAlleenKeten, t.vermeldingenAlleenKetenGewoneRonde]);
+  /* En voor de sporten (naherstel 1 van de maat, tegenkeuring, eerlijkheid). */
+  const sport = /Voor de sporten ook: hier staan er (\d+) en zijn er (\d+) een stap weg, en als alleen de keten-stap van de Slotsuite telde, stonden er (\d+) en waren er (\d+) een stap weg \(`staatGewoneRonde` en `stapGewoneRonde`; per sport `standGewoneRonde`\)/.exec(uit.grens);
+  assert.ok(sport, 'de grens noemt de stand van de sporten niet op beide maten');
+  assert.deepEqual(sport.slice(1).map(Number), [t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde]);
+  const alleenVol = uit.sporten.filter(s => s.stand === 'staat' && s.standGewoneRonde !== 'staat').map(s => s.id);
+  assert.ok(uit.grens.includes(alleenVol.length ? 'Alleen door de volledige lokale ronde staan: ' + alleenVol.join(', ') + '.' : 'Geen sport staat alleen door de volledige lokale ronde.'),
+    'de grens noemt niet welke sporten alleen door de volledige ronde staan: ' + alleenVol.join(', '));
   assert.match(uit.grens, /Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee"/);
   for (const weg of [/drie lijnen/i, /\(a\) zoals nu/, /lezing A/, /D4 gaat terug/, /D4 blijft staan/, /tot hij beslist/, /de eigenaar kiest/i, /buiten-de-ronde/,
     /telt hier als keten/, /rondeGrens/, /86 uur/, /Slotsuite draait de (?:herspeelde jobs|jobreplay)/i, /geen besluit van de eigenaar legt vast/])
@@ -1100,6 +1107,8 @@ test('KEURING.md par. 7 noemt een eindkop, en dat is de telling van de meter', (
     [t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde]);
   assert.deepEqual(getal(/`deelsLokaal` (\d+), `deelsLokaalRijen` (\d+), `deelsLokaalRedenen` (\d+), `herleid` (\d+), en de sporten staan (\d+) en stap (\d+)/, 'de rest'),
     [t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid, t.staat, t.stap]);
+  assert.deepEqual(getal(/als alleen de keten-stap van de Slotsuite telde, stonden de sporten (\d+) en stap (\d+)/, 'de sporten op de strengere maat'),
+    [t.staatGewoneRonde, t.stapGewoneRonde]);
   assert.deepEqual(getal(/de ratel `bewijsDeelsLokaalRijen` hoort op (\d+)/, 'de ratel'), [t.deelsLokaalRijen]);
   assert.deepEqual(getal(/(\d+), zonder INVOER \d+, zonder de erfregel \d+ en zonder beide \d+/, 'de prijs'), [t.alleenKeten]);
   assert.deepEqual(getal(/\(strenger (\d+), \d+, \d+ en \d+\)/, 'de strenge prijs'), [t.alleenKetenGewoneRonde]);
@@ -1490,12 +1499,23 @@ test('alleenKetenGewoneRonde is wat alleenKeten zou zijn als alleen de keten-sta
   t.mock.restoreAll();
   assert.deepEqual([na.telling.alleenKeten, na.telling.vermeldingenAlleenKeten], [tel.alleenKetenGewoneRonde, tel.vermeldingenAlleenKetenGewoneRonde]);
   assert.deepEqual([na.telling.alleenKetenGewoneRonde, na.telling.vermeldingenAlleenKetenGewoneRonde], [tel.alleenKetenGewoneRonde, tel.vermeldingenAlleenKetenGewoneRonde]);
+  /* DE SPORTEN OOK (naherstel 1 van de maat, tegenkeuring, eerlijkheid). Per
+     sport `standGewoneRonde` en in de telling staatGewoneRonde en
+     stapGewoneRonde: de stand die de nabootsing geeft. Zonder dit las `staat`
+     in het register als "de Slotsuite bewijst deze sport", ook voor een sport
+     die alleen staat door rijen die alleen onder --alle draaien. */
+  assert.deepEqual(na.sporten.map(s => [s.id, s.stand]), uit.sporten.map(s => [s.id, s.standGewoneRonde]), 'de stand per sport als alleen de keten-stap telde');
+  assert.deepEqual([na.telling.staat, na.telling.stap, na.telling.jaren], [tel.staatGewoneRonde, tel.stapGewoneRonde, tel.jaren]);
+  assert.ok(tel.staatGewoneRonde <= tel.staat, 'strenger staat er nooit meer');
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const metAlle = LAGEN.map(l => l.id !== 'keten' ? l
     : Object.assign({}, l, { stappen: l.stappen.map(s => [s[0], [s[1][0], [...L.VOLLEDIGE_RONDE]].concat(s[1].slice(2))]) }));
-  const vol = L.meet({ lagen: metAlle }).telling;
+  const volUit = L.meet({ lagen: metAlle });
+  const vol = volUit.telling;
   assert.deepEqual([vol.alleenKetenGewoneRonde, vol.vermeldingenAlleenKetenGewoneRonde], [tel.alleenKeten, tel.vermeldingenAlleenKeten]);
   assert.deepEqual([vol.alleenKeten, vol.ketenEigen], [tel.alleenKeten, tel.ketenEigen], 'de keten-laag verandert de maat niet');
+  assert.deepEqual(volUit.sporten.map(s => [s.id, s.standGewoneRonde]), uit.sporten.map(s => [s.id, s.stand]));
+  assert.deepEqual([vol.staatGewoneRonde, vol.stapGewoneRonde], [tel.staat, tel.stap]);
 });
 
 /* HET STRENGERE GETAL LEEST DE KLASSE EN DE WEGGEVALLEN RIJEN VAN DE GEWONE
@@ -1670,6 +1690,9 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
     [92, 19, 10, 29, 20, 10, 30, 36, 52, 61, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
   assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [38, 39], 'het strengere getal: alleen de keten-stap van de Slotsuite');
+  assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [4, 8, 1, 11], 'de sporten op beide maten');
+  assert.deepEqual(m.sporten.filter(s => s.stand !== s.standGewoneRonde).map(s => [s.id, s.stand, s.standGewoneRonde]),
+    [['geraakt', 'staat', 'stap'], ['reis', 'staat', 'stap'], ['grens', 'staat', 'stap']], 'welke sporten alleen door de volledige ronde staan');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat

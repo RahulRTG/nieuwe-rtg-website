@@ -677,7 +677,11 @@ stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29
 (vermeldingen 20, 10 en 30); als alleen de keten-stap van de Slotsuite telde,
 `alleenKeten` 38 (vermeldingen 39). Verder `deelsLokaal` 36,
 `deelsLokaalRijen` 52, `deelsLokaalRedenen` 61, `herleid` 1, en de sporten
-staan 4 en stap 8. Dat `deelsLokaalRijen` van 49 via 50 naar 52 ging, is
+staan 4 en stap 8; als alleen de keten-stap van de Slotsuite telde, stonden
+de sporten 1 en stap 11 (`staatGewoneRonde` en `stapGewoneRonde`, en per
+sport `standGewoneRonde`): geraakt, reis en grens staan alleen door rijen die
+alleen onder `--alle` draaien, dus door de volledige lokale ronde en niet door
+de Slotsuite. Dat `deelsLokaalRijen` van 49 via 50 naar 52 ging, is
 eerlijk: elk mechanisme dat lokaal werd, nam de rij mee die hier nog niet zo
 draait (`ronde.yml:412`, de storm van performance-debt, en de ondiepe
 checkout van `desktop-standard.yml:56` en `:107`, elk soort `checkout`).

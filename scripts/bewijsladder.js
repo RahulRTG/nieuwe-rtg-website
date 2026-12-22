@@ -691,8 +691,9 @@ function ketenPlan(lagen, aanwezig) {
    (`vol`, ketenPlan) die niet in die ronde staat, of elke rij als geen harde
    laag ci-lokaal draait, is hier `niet-lokaal`, soort `buiten-de-ronde`. Wat
    de Slotsuite zelf dekt (`gedekt`), draait zij ook zonder ci-lokaal. Alleen
-   voor telling.alleenKetenGewoneRonde: geen sport, stand of lokaalNiet leest
-   dit plan. */
+   voor het strengere getal (telling.alleenKetenGewoneRonde, en per sport
+   standGewoneRonde met staatGewoneRonde en stapGewoneRonde): de stand, de
+   graad en lokaalNiet van een sport lezen dit plan niet. */
 function gewoneRondePlan(lagen, aanwezig, vol) {
   const ci = require('./ci-lokaal.js');
   const stappen = lagen.filter(l => l.hard).flatMap(l => l.stappen || [])
@@ -815,6 +816,12 @@ function meet(opties) {
      Beide in wieLokaal, zodat het strengere getal dezelfde regel leest. */
   const { hier, andereVorm, herleidingen, alleenHerleid } = wieLokaal(rijen, { keten, lokaal, gelijk, route });
   for (const r of keten.values()) r.lokaal = hier.has(r.doel);
+  /* HET STRENGERE GETAL, uit dezelfde meting: dezelfde doelen, Slotsuite,
+     werkstromen en profiel, met het plan van alleen de keten-stap van de
+     Slotsuite (gewoneRondePlan). Dezelfde regels voor wat hier draait
+     (wieLokaal), voor wat lokaal ontbreekt (lokaalNietVan), voor de stand van
+     een sport (standVan) en voor de klasse (KK.deel, hieronder). */
+  const strikt = wieLokaal(gewoon, { keten, lokaal, gelijk, route });
 
   const gebruikt = new Set();
   const sporten = LADDER.map(sport => {
@@ -836,11 +843,23 @@ function meet(opties) {
       mechanismen.push(m);
     }
     const { stand, waarom } = standVan(mechanismen);
+    /* DE STAND OP DE STRENGERE MAAT staat ernaast (naherstel 1 van de maat,
+       tegenkeuring, eerlijkheid): wat de stand zou zijn als alleen de
+       keten-stap van de Slotsuite telde. Zonder dit las `staat` in het
+       register als "de Slotsuite bewijst deze sport", ook voor een sport die
+       alleen staat door rijen die alleen onder --alle draaien. Alleen
+       zichtbaar: de stand, de graad en elke norm lezen het niet. */
+    const standGewoneRonde = standVan(mechanismen.map(m => {
+      const x = Object.assign({}, m, { lokaal: strikt.hier.has(m.doel) });
+      const niet = lokaalNietVan(m.doel, x.lokaal, gewoon, gelijk, route, werkstromen, merkSluiting);
+      if (niet.length) x.lokaalNiet = niet; else delete x.lokaalNiet;
+      return x;
+    })).stand;
     /* De graad staat NAAST de stand en vervangt hem niet: de stand zegt of dit
        soort bewijs bestaat, de graad hoe hard het is. Twee assen, nooit een
        cijfer. */
     const { graad, graadWaarom } = graadSport(mechanismen);
-    return { id: sport.id, naam: sport.naam, wat: sport.wat, stand, waarom, graad, graadWaarom,
+    return { id: sport.id, naam: sport.naam, wat: sport.wat, stand, standGewoneRonde, waarom, graad, graadWaarom,
       mechanismen: mechanismen.map((m) => Object.assign({}, m, { graad: graadVan(m) })) };
   });
 
@@ -859,11 +878,7 @@ function meet(opties) {
     const k = !m.lokaal && klassen.get(m.doel);
     if (k && k.klasse) m.ketenEigen = k;
   }
-  /* HET STRENGERE GETAL, uit dezelfde meting: dezelfde doelen, Slotsuite,
-     werkstromen en profiel, met het plan van alleen de keten-stap van de
-     Slotsuite (gewoneRondePlan). Dezelfde regels voor wat hier draait
-     (wieLokaal) en voor de klasse (KK.deel). */
-  const strikt = wieLokaal(gewoon, { keten, lokaal, gelijk, route });
+  /* De klasse op de strengere maat (strikt, hierboven). */
   const striktKlassen = KK.deel([...new Set(sporten.flatMap(s => s.mechanismen).map(m => m.doel))].filter(d => !strikt.hier.has(d))
     .map(doel => ({ doel, slotsuite: strikt.andereVorm.has(doel),
       rijen: gewoon.filter(x => x.doel === doel).concat((gewoon.weggevallen || []).filter(x => x.doel === doel)) })),
@@ -915,6 +930,9 @@ function meet(opties) {
        norm: een zichtbaar getal naast alleenKeten. */
     alleenKetenGewoneRonde: new Set(sporten.flatMap(s => s.mechanismen.filter(striktKeten).map(m => m.doel))).size,
     vermeldingenAlleenKetenGewoneRonde: sporten.reduce((n, s) => n + s.mechanismen.filter(striktKeten).length, 0),
+    /* De sporten op die maat (standGewoneRonde per sport). Geen norm. */
+    staatGewoneRonde: sporten.filter(s => s.standGewoneRonde === 'staat').length,
+    stapGewoneRonde: sporten.filter(s => s.standGewoneRonde === 'stap').length,
     zonderTrede: zonderTrede.length,
     /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
        bij het mechanisme). Zelf geen norm: een zichtbaar getal, zodat de
@@ -940,6 +958,7 @@ function meet(opties) {
     herleid: new Set(sporten.flatMap(s => s.mechanismen.filter(m => m.alleenHerleid === true).map(m => m.doel))).size
   };
   const t = telling;
+  const alleenVol = sporten.filter(s => s.stand === 'staat' && s.standGewoneRonde !== 'staat').map(s => s.id);
   return { sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want
        scripts/meetkeuring.js leest ze samen: een uitleg zonder grens leest als
@@ -974,7 +993,11 @@ function meet(opties) {
       'keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle, zoals op main. Daarom staat het strengere getal ernaast, uit ' +
       'dezelfde meting: hier is alleenKeten ' + t.alleenKeten + ', en als alleen de keten-stap van de Slotsuite telde, was het ' +
       t.alleenKetenGewoneRonde + ' (`alleenKetenGewoneRonde`; vermeldingen ' + t.vermeldingenAlleenKeten + ' en ' +
-      t.vermeldingenAlleenKetenGewoneRonde + '). Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee". Hoe lang een ' +
+      t.vermeldingenAlleenKetenGewoneRonde + '). Voor de sporten ook: hier staan er ' + t.staat + ' en zijn er ' + t.stap + ' een stap weg, ' +
+      'en als alleen de keten-stap van de Slotsuite telde, stonden er ' + t.staatGewoneRonde + ' en waren er ' + t.stapGewoneRonde +
+      ' een stap weg (`staatGewoneRonde` en `stapGewoneRonde`; per sport `standGewoneRonde`). ' +
+      (alleenVol.length ? 'Alleen door de volledige lokale ronde staan: ' + alleenVol.join(', ') + '.' : 'Geen sport staat alleen door de volledige lokale ronde.') +
+      ' Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee". Hoe lang een ' +
       'volle ronde duurt, is hier niet gemeten: de proefdraai van 21 december 2026 duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, ' +
       'die ook onder --alle niet meer draait (soort `producent`), en de rest was geen volle ronde (tot-crash, backupcontainerproef en wetwacht ' +
       'zakten binnen twee minuten, en de herspeelde job norm stopte na de norm). Gemeten met mutanten op 21 december 2026, op die maat, ' +
@@ -1119,6 +1142,8 @@ if (require.main === module) {
       ' ' + K.vet + s.naam + K.uit + K.dim + ' -- ' + s.wat + K.uit);
     if (s.graad !== 'bewezen') console.log('         ' + K.dim + s.graadWaarom + K.uit);
     console.log('         ' + K.dim + s.waarom + K.uit);
+    if (s.standGewoneRonde !== s.stand) console.log('         ' + K.geel + 'als alleen de keten-stap van de Slotsuite telde: ' + s.standGewoneRonde +
+      K.uit + K.dim + ' (wat hem draagt, draait alleen in de volledige lokale ronde)' + K.uit);
     for (const m of s.mechanismen)
       console.log('         ' + (m.lokaal ? '  ' : K.geel + '! ' + K.uit) + m.doel.replace(/^scripts\//, '').padEnd(30) +
         K.dim + (m.lokaal && m.keten.length ? ((m.lokaalNiet || []).length ? 'beide, lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)'
@@ -1141,6 +1166,8 @@ if (require.main === module) {
     ' keten-eigen), ' + t.deelsLokaal + ' lokaal maar niet volledig (' +
     t.deelsLokaalRijen + ' stap(pen) alleen in de keten), ' +
     t.herleid + ' lokaal alleen in een herleide vorm, ' + t.zonderTrede + ' zonder sport.');
+  console.log('  ' + K.dim + 'Als alleen de keten-stap van de Slotsuite telde: ' + t.staatGewoneRonde + ' staat, ' + t.stapGewoneRonde +
+    ' een stap weg, en ' + t.alleenKetenGewoneRonde + ' lokaliseerbaar alleen in de keten.' + K.uit);
   console.log('  ' + K.dim + 'Er staat met opzet geen samengesteld oordeel onder deze tabel (KEURING.md par. 5).' + K.uit + '\n');
 
   /* ALLEEN OP EEN SCHONE BOOM (stap 13). --controle houdt dit register nu tegen

@@ -124,7 +124,9 @@
       if (!track) return false;
       schermZender = v.getSenders().find(function (s) { return s.track && s.track.kind === 'video'; });
       if (schermZender) await schermZender.replaceTrack(track);
-      else schermZender = v.addTrack(track, scherm);
+      /* In DEZELFDE stroom als de microfoon: de overkant toont een stroom per
+         keer, dus een eigen schermstroom zou daar het geluid vervangen. */
+      else schermZender = v.addTrack(track, stream || scherm);
       if (o.elLokaal) { try { o.elLokaal.hidden = false; o.elLokaal.srcObject = scherm; } catch (e) {} }
       track.onended = function () { meld('schermgestopt'); };
       if (rol === 'beller') await aanbod();

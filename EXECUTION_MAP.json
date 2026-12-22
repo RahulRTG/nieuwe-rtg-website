@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-22T05:28:06.447Z",
-   "commit": "7c94af9d",
+   "op": "2026-12-22T05:32:45.824Z",
+   "commit": "d54fb124",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2093,7 +2093,6 @@
      "server/kern/luchthaven/index.js",
      "server/kern/luchthaven/royaal.js",
      "server/kern/luchthaven/vluchten.js",
-     "server/kern/maandgift-haak.js",
      "server/kern/machtiging.js",
      "server/kern/magnaat-capabilities-bronnen.js",
      "server/kern/magnaat-capabilities-routes.js",
@@ -2950,10 +2949,6 @@
      "server/kern/rtfos/geld.js",
      "server/kern/rtfos/gemeente.js",
      "server/kern/rtfos/gift-betalen.js",
-     "server/kern/rtfos/gift-incasso.js",
-     "server/kern/rtfos/gift-maand-termijn.js",
-     "server/kern/rtfos/gift-maand-zinnen.js",
-     "server/kern/rtfos/gift-maand.js",
      "server/kern/rtfos/gift-machtiging.js",
      "server/kern/rtfos/gift-periodiek.js",
      "server/kern/rtfos/gift-projecten.js",
@@ -4008,7 +4003,6 @@
      "server/lib/mutatiecontracten-lidabonnement.js",
      "server/lib/mutatiecontracten-living-world.js",
      "server/lib/mutatiecontracten-loop-fabric.js",
-     "server/lib/mutatiecontracten-maandgift.js",
      "server/lib/mutatiecontracten-machinesleutels.js",
      "server/lib/mutatiecontracten-magnaatleven.js",
      "server/lib/mutatiecontracten-makerslus.js",
@@ -4804,7 +4798,6 @@
      "server/routes/rtfos/bescherming.js",
      "server/routes/rtfos/doelgroepen.js",
      "server/routes/rtfos/governance.js",
-     "server/routes/rtfos/incasso.js",
      "server/routes/rtfos/index.js",
      "server/routes/rtfos/netwerk.js",
      "server/routes/rtfos/opvang.js",
@@ -5294,7 +5287,6 @@
      "server/betaal/connect",
      "server/betaal/uitbetaalgate.json",
      "server/config",
-     "server/data",
      "server/db",
      "server/db/tx",
      "server/foundation",
@@ -5556,7 +5548,6 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
-     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -6616,7 +6607,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "e936507712f5a5ec",
+  "ROUTEBRON.json": "4be2195851f6fb28",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6698,10 +6689,10 @@
   }
  },
  "telling": {
-  "capabilities": 5598,
+  "capabilities": 5593,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 75,
+  "zonderHerhaalproef": 70,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -56078,7 +56069,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 158,
+    "regel": 141,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56087,76 +56078,11 @@
    "bereik": "verboden"
   },
   {
-   "pad": "/api/rtfos/gift/incasso/contract/zet",
-   "rol": "",
-   "bronregistratie": {
-    "bestand": "server/routes/rtfos/incasso.js",
-    "regel": 8,
-    "samengesteld": false
-   },
-   "herhaling": "ongemeten",
-   "bewijs": "ONBEPAALD",
-   "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
-  },
-  {
-   "pad": "/api/rtfos/gift/incasso/stand",
-   "rol": "",
-   "bronregistratie": {
-    "bestand": "server/routes/rtfos/incasso.js",
-    "regel": 6,
-    "samengesteld": false
-   },
-   "herhaling": "ongemeten",
-   "bewijs": "ONBEPAALD",
-   "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
-  },
-  {
-   "pad": "/api/rtfos/gift/maand/mijn",
-   "rol": "",
-   "bronregistratie": {
-    "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 94,
-    "samengesteld": false
-   },
-   "herhaling": "ongemeten",
-   "bewijs": "ONBEPAALD",
-   "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
-  },
-  {
-   "pad": "/api/rtfos/gift/maand/stop",
-   "rol": "",
-   "bronregistratie": {
-    "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 102,
-    "samengesteld": false
-   },
-   "herhaling": "ongemeten",
-   "bewijs": "ONBEPAALD",
-   "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
-  },
-  {
-   "pad": "/api/rtfos/gift/maand/zet",
-   "rol": "",
-   "bronregistratie": {
-    "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 98,
-    "samengesteld": false
-   },
-   "herhaling": "ongemeten",
-   "bewijs": "ONBEPAALD",
-   "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
-  },
-  {
    "pad": "/api/rtfos/gift/machtiging/intrek",
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 151,
+    "regel": 134,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56169,7 +56095,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 143,
+    "regel": 126,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -56182,7 +56108,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 147,
+    "regel": 130,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56260,7 +56186,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 134,
+    "regel": 117,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -58006,7 +57932,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 110,
+    "regel": 93,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -58019,7 +57945,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/index.js",
-    "regel": 135,
+    "regel": 133,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58032,7 +57958,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/index.js",
-    "regel": 133,
+    "regel": 131,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -58045,7 +57971,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/index.js",
-    "regel": 137,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -58058,7 +57984,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 114,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -58071,7 +57997,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/ruil.js",
-    "regel": 126,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -58084,7 +58010,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/index.js",
-    "regel": 139,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

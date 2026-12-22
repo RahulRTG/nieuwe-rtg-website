@@ -128,7 +128,7 @@ test('switching worlds reaches their current homes through the visible Edge', { 
       /* Op een ds-wereld (TravelOS) is "Werelden" in de ds-Edge de weg naar
          de werelden; daar kiest het lid verder met dezelfde zichtbare Edge. */
       if (await page.locator('html[data-ds]').count()) {
-        await page.locator('.ds-edge__balk a[href="/apps/wereld.html"]').click();
+        await edgeUit(page); await page.locator('.ds-edge__balk a[href="/apps/wereld.html"]').click();
         await page.waitForURL(srv.base + '/apps/wereld.html');
         await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
       }

@@ -404,7 +404,7 @@ body.rtg-stijl main.cmd-werk,.cmd-werk{min-width:0;min-height:0;width:auto;max-w
      Dezelfde afspraak als aan de bovenkant, en om dezelfde reden: wie de
      uitsparing werkelijk raakt, reserveert hem, en de ander leest de variabele.
      Zonder schil valt hij gewoon terug op env(). */
-  .cmd-balk{
+  :where(html:not([data-ds-edge-gast])) .cmd-balk{
     display:flex;align-items:stretch;
     height:var(--cmd-balk-hoogte);
     padding-bottom:var(--rtg-command-safe-bottom,env(safe-area-inset-bottom,0px));

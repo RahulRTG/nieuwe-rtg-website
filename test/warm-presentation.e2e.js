@@ -147,7 +147,7 @@ test('Connection actions preserve the shared navigation on desktop and mobile',a
         await page.setViewportSize({width,height:1000});
         const action=page.locator('.connection-edge [data-connection-action="discover"]');
         await action.waitFor();
-        assert.equal(await page.locator('.ds-edge__balk:visible').count(),1);
+        assert.equal(await page.locator('.ds-edge__mond:visible,.ds-edge__balk:visible').count(),1);
         assert.equal(await page.locator('.connection-edge').evaluate(e=>getComputedStyle(e).position),'relative');
         const label=await action.innerText();
         await action.click();
@@ -158,7 +158,7 @@ test('Connection actions preserve the shared navigation on desktop and mobile',a
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       }
       await page.evaluate(()=>window.connectionTest.destroy());
-      assert.equal(await page.locator('.ds-edge__balk').isVisible(),true);
+      assert.equal(await page.locator('.ds-edge__mond:visible,.ds-edge__balk:visible').count(),1);
     }
   }finally{await ctx.close();}
 });

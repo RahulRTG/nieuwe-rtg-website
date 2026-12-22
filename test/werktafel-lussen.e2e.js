@@ -131,7 +131,7 @@ test('werktafel op een telefoon: wereld open, erin, terug, Home -- en je blijft 
     await page.waitForFunction(() => document.body.getAttribute('data-rtg-blad-wereld') === 'travel' &&
       document.querySelector('.rtg-v4-world')?.textContent === 'TravelOS', null, { timeout: 20000 });
     assert.equal(await page.evaluate(() => innerWidth), 390, 'het werkblad mag de mobiele viewport niet verbreden');
-    await page.locator('.ds-edge-command').getByRole('button', { name: 'Home', exact: true }).click();
+    await edgeUit(page); await page.locator('.ds-edge-command').getByRole('button', { name: 'Home', exact: true }).click();
     await page.waitForSelector('#rtgCommand .cmd-leeg', { timeout: 20000 });
     assert.equal(new URL(page.url()).pathname, '/apps/app.html', 'Home ging de schil uit');
     await page.waitForFunction(() => document.querySelector('.rtg-v4-world')?.textContent === '', null, { timeout: 10000 });

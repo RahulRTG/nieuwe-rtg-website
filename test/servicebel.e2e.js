@@ -11,6 +11,9 @@
       dove deelnemer uit, en bij een hulplijn weegt dat het zwaarst: wie niet kan
       bellen, houdt anders geen kanaal over waar de rest er wel een bij kreeg.
    4. De medewerker ziet de oproep rinkelen en kan hem aannemen.
+   5. BEELD EN GELUID KOMEN AAN. "Opgenomen" is nog geen verbinding: de cockpit
+      luisterde ooit naar de verkeerde stroom, en toen stond alles hierboven
+      groen terwijl geen enkel gesprek tot stand kwam.
 
    Draait alleen waar Playwright met een passende browser staat; anders
    overgeslagen. Draai: npm run e2e */
@@ -136,5 +139,42 @@ test('de cockpit ziet de oproep rinkelen en neemt op', { skip: geenBrowser(pw) }
     const na = await api(base, '/api/office/service/gesprekken', {}, balie);
     assert.equal(na.gesprekken[0].status, 'bezig', 'de oproep staat niet op bezig');
     assert.ok(na.gesprekken[0].mens, 'er staat geen naam onder het aangenomen gesprek');
+  });
+});
+
+test('een RTG-lid deelt zijn scherm, en de medewerker krijgt beeld en houdt geluid', { skip: geenBrowser(pw) }, async () => {
+  await metLid('rtg', async (page, base, token, balie, ctx) => {
+    const { zaak } = await api(base, '/api/service/open', { titel: 'Kijk even mee', tekst: 'Het lukt niet' }, token);
+    /* Alleen de schermkiezer is nagebootst; de track is echt en rijdt over de
+       echte WebRTC-verbinding. */
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getDisplayMedia = async () => {
+        const doek = document.createElement('canvas'); doek.width = 640; doek.height = 360;
+        const pen = doek.getContext('2d'); let n = 0;
+        setInterval(() => { pen.fillStyle = n++ % 2 ? '#fff' : '#000'; pen.fillRect(0, 0, 640, 360); }, 50);
+        return doek.captureStream(15);
+      };
+    });
+    await page.goto(base + '/apps/service-bel.html?ondersteuning=1&zaak=' + zaak.id, { waitUntil: 'domcontentloaded' });
+    await page.click('#bSupport', { timeout: 20000 });
+    await page.waitForSelector('#bDeel', { timeout: 20000 });
+    assert.equal(await page.locator('#bDeel').isDisabled(), true, 'delen kan al voordat er een medewerker is');
+
+    const kantoor = await ctx.newPage();
+    await kantoor.addInitScript((t) => { try { localStorage.setItem('rtg_office_token', t); } catch (e) {} }, balie);
+    await kantoor.goto(base + '/apps/service.html', { waitUntil: 'domcontentloaded' });
+    await kantoor.click('#tBel', { timeout: 20000 });
+    await kantoor.click('[data-neem]', { timeout: 20000 });
+
+    await page.waitForSelector('#bDeel:not([disabled])', { timeout: 20000 });
+    const sporen = () => kantoor.evaluate(() => {
+      const s = document.querySelector('#bExtern').srcObject;
+      return { beeld: s ? s.getVideoTracks().length : 0, geluid: s ? s.getAudioTracks().length : 0 };
+    });
+    assert.deepEqual(await sporen(), { beeld: 0, geluid: 1 }, 'er is beeld voordat het lid iets deelt, of er is geen geluid');
+
+    await page.click('#bDeel');
+    await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
+    assert.deepEqual(await sporen(), { beeld: 1, geluid: 1 }, 'het gedeelde scherm heeft het geluid van het lid vervangen');
   });
 });

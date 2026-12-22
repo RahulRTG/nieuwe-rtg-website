@@ -631,13 +631,20 @@ Eerdere standen van deze tak legden de keten-laag als lezing of als drie
 lijnen voor; dat is met dit besluit voorbij.
 
 **Wat alleen onder `--alle` draait, draait NIET in de Slotsuite.** Haar
-keten-laag draait `scripts/ci-lokaal.js --eis-schoon` zonder `--alle`, met de
-grens van elke andere stap, zoals op main. Alleen onder `--alle` staan de
-herspeelde jobs (D4) en de gewone rijen van werkstromen die niet op een pull
-request draaien: gepland (ronde.yml, wacht.yml), met de hand (pages.yml) of op
-een releasetag (release-image.yml). Die draaien in de volledige lokale ronde,
-en niet in de Slotsuite. Daarom staat het strengere getal ernaast, uit
-dezelfde meting en zonder normsleutel: `telling.alleenKetenGewoneRonde` en
+keten-laag draait `scripts/ci-lokaal.js` zonder `--alle` en met de grens van
+elke andere stap (90 minuten), zoals op main; meer dekt "zoals op main" niet.
+Verder is de laag strenger dan op main, waar ze kaal `scripts/ci-lokaal.js`
+draaide, zonder eisen, met een ci-lokaal die geen `--eis-schoon` kende: hier
+draait ze met `--eis-schoon`, ze eist wat haar rijen vragen (browser, docker,
+`origin/main`, de node van `.nvmrc` en een schone checkout), en sinds
+22c680545 ook `webkit`. Die laatste eis liet het referentieprofiel groeien,
+en daardoor tellen de twee WebKit-rijen hieronder lokaal. Alleen onder
+`--alle` staan de herspeelde jobs (D4) en de gewone rijen van werkstromen die
+niet op een pull request draaien: gepland (ronde.yml, wacht.yml), met de
+hand (pages.yml) of op een releasetag (release-image.yml). Die draaien in de
+volledige lokale ronde, en niet in de Slotsuite. Daarom staat het strengere
+getal ernaast, uit dezelfde meting en zonder normsleutel:
+`telling.alleenKetenGewoneRonde` en
 `telling.vermeldingenAlleenKetenGewoneRonde` zijn wat `alleenKeten` en zijn
 vermeldingen zouden zijn als alleen de keten-stap van de Slotsuite telde. De
 grens van het register noemt beide getallen uit zijn eigen meting.

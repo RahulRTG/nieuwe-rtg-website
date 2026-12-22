@@ -1038,7 +1038,7 @@ test('de grens zegt de maat van de eigenaar, met het strengere getal van de mete
   assert.ok(uit.grens.includes('`' + L.VOLLEDIGE_RONDE.join(' ') + '` het op het referentieprofiel draait'), 'de grens noemt de opdracht van het besluit');
   assert.match(uit.grens, /zoals de optie het noemde: ongeveer 2,5 uur/);
   assert.match(uit.grens, /zo staat het in D4: de herspeelde jobs tellen als lokaal en draaien nooit in de gewone ronde/);
-  assert.match(uit.grens, /draait NIET in de Slotsuite maar in die volledige lokale ronde: de keten-laag van de Slotsuite draait scripts\/ci-lokaal\.js zonder --alle, zoals op main/);
+  assert.match(uit.grens, /draait NIET in de Slotsuite maar in die volledige lokale ronde: de keten-laag van de Slotsuite draait scripts\/ci-lokaal\.js zonder --alle en met de grens van elke andere stap \(90 minuten\), zoals op main/);
   const getal = /hier is alleenKeten (\d+), en als alleen de keten-stap van de Slotsuite telde, was het (\d+) \(`alleenKetenGewoneRonde`; vermeldingen (\d+) en (\d+)\)/.exec(uit.grens);
   assert.ok(getal, 'de grens noemt niet beide getallen');
   assert.deepEqual(getal.slice(1).map(Number), [t.alleenKeten, t.alleenKetenGewoneRonde, t.vermeldingenAlleenKeten, t.vermeldingenAlleenKetenGewoneRonde]);
@@ -1065,6 +1065,40 @@ test('de grens zegt de maat van de eigenaar, met het strengere getal van de mete
   const meetronde = vol.filter(r => r.doel === 'scripts/meetronde.js');
   assert.ok(meetronde.length && meetronde.every(r => r.stand !== 'draait'), 'de meetronde draait onder --alle niet');
   assert.match(uit.grens, /waarvan 84 de meetronde, die ook onder --alle niet meer draait/);
+});
+
+/* WAT "ZOALS OP MAIN" DEKT (naherstel 2 van de maat, tegenkeuring,
+   eerlijkheid). Bij de keten-laag stond op vier plekken "zoals op main", en
+   KEURING.md las alsof main `--eis-schoon` draait. Op main (10561c4c) draait
+   de laag kaal scripts/ci-lokaal.js, zonder eisen, en die ci-lokaal kent geen
+   --eis-schoon. Wat de eigenaar vastlegde, is alleen: geen --alle en de grens
+   van elke andere stap. Nu zegt elke plek precies dat deel, en erbij dat de
+   laag verder strenger is dan op main: --eis-schoon, de eisen van haar rijen,
+   en webkit, waarmee het referentieprofiel groeide. */
+test('bij de keten-laag dekt "zoals op main" alleen zonder --alle en de gewone grens, en de laag is verder strenger', () => {
+  const fs = require('fs'), path = require('path');
+  const plat = s => s.replace(/\s+/g, ' ');
+  const tekst = fs.readFileSync(path.join(__dirname, '..', 'KEURING.md'), 'utf8');
+  const par7 = plat(tekst.slice(tekst.indexOf('\n## 7. '), tekst.indexOf('\n## 8. ')));
+  const ladder = plat(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'bewijsladder.js'), 'utf8'));
+  const kopRonde = ladder.slice(ladder.indexOf('/* DE MAAT VAN LOKAAL'), ladder.indexOf('const VOLLEDIGE_RONDE'));
+  const slot = plat(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'slotsuite.js'), 'utf8'));
+  const kopLaag = slot.slice(slot.indexOf('/* WAT DE KETEN-LAAG EIST'), slot.indexOf("{ id: 'keten'"));
+  const grens = plat(meet().grens);
+  for (const [naam, x, hash] of [['KEURING.md par. 7', par7, true], ['de kop bij VOLLEDIGE_RONDE', kopRonde], ['de kop bij de keten-laag', kopLaag, true], ['de grens', grens]]) {
+    assert.ok(x.length > 200, naam + ' niet gevonden');
+    assert.match(x, /zonder `?--alle`? en met de grens van elke andere stap \(90 minuten\), zoals op main/i, naam + ': wat "zoals op main" dekt');
+    const verder = x.indexOf('strenger dan op main');
+    assert.ok(verder >= 0, naam + ' zegt niet dat de laag verder strenger is dan op main');
+    for (const w of ['--eis-schoon', 'webkit', 'referentieprofiel'].concat(hash ? ['22c680545'] : []))
+      assert.ok(x.slice(verder, verder + 700).includes(w), naam + ' noemt ' + w + ' niet bij wat strenger is');
+    assert.doesNotMatch(x, /--eis-schoon`? zonder `?--alle`?, met de grens van elke andere stap, zoals op main/, naam + ' leest alsof main --eis-schoon draait');
+    assert.doesNotMatch(x, /zonder --alle, zoals op main/, naam);
+  }
+  /* Wat de tekst over de laag zegt, is wat de laag doet. */
+  const keten = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten');
+  assert.deepEqual(keten.stappen.map(s => s[1][1]), [['scripts/ci-lokaal.js', '--eis-schoon']]);
+  assert.ok(keten.eist.includes('webkit') && L.referentieprofiel(require('../scripts/slotsuite').LAGEN).includes('webkit'), 'de laag eist webkit, en dus het profiel');
 });
 
 test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze kosten', () => {
@@ -1381,7 +1415,8 @@ test('het mechanisme git diff telt lokaal alleen door de herspeelde job norm ond
          ci-lokaal zelf met die vlaggen plant (--json), en geen vlag van de
          Slotsuite verandert dat;
      (b) de keten-stap van de Slotsuite is scripts/ci-lokaal.js ZONDER --alle,
-         met de grens van elke andere stap, zoals op main. */
+         met de grens van elke andere stap, zoals op main (daar zonder
+         --eis-schoon). */
 test('(a) wat de ladder als lokaal telt, is rij voor rij het plan van de volledige lokale ronde op het referentieprofiel', () => {
   const L = require('../scripts/bewijsladder');
   const ci = require('../scripts/ci-lokaal');

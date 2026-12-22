@@ -1166,7 +1166,14 @@ const LAGEN = [
      een profiel waar deze eisen zelf al in zaten, en zag dat niet; nu rekent
      een tweede toets met elke voorziening aanwezig.
 
-     ZONDER --alle, met de grens van elke andere stap, zoals op main. De
+     ZONDER --alle en met de grens van elke andere stap (90 minuten), zoals op
+     main; meer dekt "zoals op main" niet. Verder is de laag strenger dan op
+     main, waar ze kaal scripts/ci-lokaal.js draaide, zonder eisen en met een
+     ci-lokaal die geen --eis-schoon kende: hier --eis-schoon, de eisen
+     hierboven, en sinds 22c680545 webkit. Die eis liet het referentieprofiel
+     van de bewijsladder groeien (scripts/bewijsladder.js referentieprofiel),
+     en daardoor tellen de twee WebKit-rijen daar lokaal (naherstel 2 van de
+     maat, tegenkeuring). De
      eigenaar besliste op 21 december 2026 ('s avonds, via meerkeuze) over de
      maat van lokaal: "Volledige lokale ronde". Een mechanisme telt in de
      bewijsladder als lokaal als scripts/ci-lokaal.js --alle het op het

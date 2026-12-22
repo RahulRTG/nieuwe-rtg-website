@@ -532,7 +532,8 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
 });
 
 /* WAT DE KETEN-LAAG ZELF DRAAIT, EIST HIJ (herstelronde 6). De laag draait
-   scripts/ci-lokaal.js zonder --alle, zoals op main (besluit D4: de jobreplay
+   scripts/ci-lokaal.js zonder --alle en met de gewone grens, zoals op main (en
+   verder strenger, met --eis-schoon en deze eisen; besluit D4: de jobreplay
    nooit in de gewone ronde; eigenaarsbesluit van 21 december 2026: wat alleen
    onder --alle draait, draait in de volledige lokale ronde en niet in de
    Slotsuite), en een rij zonder zijn voorziening blijft daar

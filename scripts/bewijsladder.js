@@ -679,10 +679,15 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen, merkSlui
    draaide (naherstel 1 van de maat, tegenkeuring).
 
    DE SLOTSUITE DRAAIT DIE RONDE NIET. Haar keten-laag draait scripts/ci-lokaal.js
-   zonder --alle en met de grens van elke andere stap, zoals op main
-   (scripts/slotsuite.js KETENSTAP). Wat alleen onder --alle draait, draait dus
-   in de volledige lokale ronde en niet in de Slotsuite; daarom staat het
-   strengere getal ernaast (gewoneRondePlan, telling.alleenKetenGewoneRonde). */
+   zonder --alle en met de grens van elke andere stap (90 minuten), zoals op
+   main (scripts/slotsuite.js KETENSTAP); meer dekt "zoals op main" niet.
+   Verder is de laag strenger dan op main, waar ze kaal scripts/ci-lokaal.js
+   draaide zonder eisen: --eis-schoon, de eisen die haar rijen vragen, en
+   webkit, waarmee het referentieprofiel groeide (referentieprofiel hieronder,
+   naherstel 2 van de maat, tegenkeuring). Wat alleen onder --alle draait,
+   draait dus in de volledige lokale ronde en niet in de Slotsuite; daarom
+   staat het strengere getal ernaast (gewoneRondePlan,
+   telling.alleenKetenGewoneRonde). */
 const VOLLEDIGE_RONDE = Object.freeze(['scripts/ci-lokaal.js', '--eis-schoon', '--alle']);
 const LOKAAL_HIER = ['draait', 'gedekt', 'dubbel'];
 function planBasis(lagen, aanwezig) {
@@ -1006,7 +1011,9 @@ function meet(opties) {
       'Zo telde main het altijd, en zo staat het in D4: de herspeelde jobs tellen als lokaal en ' +
       'draaien nooit in de gewone ronde. Wat alleen onder --alle draait (de herspeelde jobs en de rijen van werkstromen die niet op een pull ' +
       'request draaien: gepland, met de hand of op een releasetag), draait NIET in de Slotsuite maar in die volledige lokale ronde: de ' +
-      'keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle, zoals op main. Daarom staat het strengere getal ernaast, uit ' +
+      'keten-laag van de Slotsuite draait scripts/ci-lokaal.js zonder --alle en met de grens van elke andere stap (90 minuten), zoals op main; ' +
+      'meer dekt "zoals op main" niet: verder is de laag strenger dan op main, met --eis-schoon, met de eisen die haar rijen vragen, en met ' +
+      'webkit, waarmee het referentieprofiel groeide (`profiel`). Daarom staat het strengere getal ernaast, uit ' +
       'dezelfde meting: hier is alleenKeten ' + t.alleenKeten + ', en als alleen de keten-stap van de Slotsuite telde, was het ' +
       t.alleenKetenGewoneRonde + ' (`alleenKetenGewoneRonde`; vermeldingen ' + t.vermeldingenAlleenKeten + ' en ' +
       t.vermeldingenAlleenKetenGewoneRonde + '). Voor de sporten ook: hier staan er ' + t.staat + ' en zijn er ' + t.stap + ' een stap weg, ' +

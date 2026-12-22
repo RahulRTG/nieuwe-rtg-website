@@ -1701,6 +1701,32 @@ test('de kop bij laagMist en de grens van de storm zeggen wat voor rijen onder -
   assert.deepEqual(laag.stappen.map(s => [s[0], s[1][4]]), [['de storm', Number(job['timeout-minutes']) * 60000]], 'de grens van de job, hier op de storm alleen');
 });
 
+/* WAT PAR. 7 OVER DE GESCHIEDENIS VAN DE TAK ZEGT (slotherstel van de maat, 22
+   december 2026; tegenkeuring 3, code en eerlijkheid). Twee dingen stonden
+   alleen in commitberichten of in het besluit. Drie tussencommits staan rood
+   op een eigen toets (d3aa5c0a8 zette de naam van de verwachte commit in de
+   Slotsuite, f8418a36d haalde hem er weer uit): de geschiedenis wordt niet
+   herschreven, dus par. 7 noemt ze, voor wie bisect. En de twee WebKit-rijen
+   tellen lokaal zonder groene lokale run: de eigenaar besloot op 22 december
+   dat de eis blijft en de run volgt. Of de drie commits in deze kloon staan,
+   kijkt de toets niet na: een ondiepe checkout heeft ze niet. */
+test('KEURING.md par. 7 noemt de drie rode tussencommits en het besluit over de WebKit-rijen', () => {
+  const fs = require('fs'), path = require('path');
+  const tekst = fs.readFileSync(path.join(__dirname, '..', 'KEURING.md'), 'utf8');
+  const alineas = tekst.slice(tekst.indexOf('\n## 7. '), tekst.indexOf('\n## 8. ')).split(/\n\s*\n/).map(a => a.replace(/\s+/g, ' '));
+  const rood = alineas.filter(a => /tussencommits van deze tak staan rood/.test(a));
+  assert.equal(rood.length, 1, 'par. 7 noemt de rode tussencommits niet in precies een alinea');
+  for (const c of ['d3aa5c0a8', '0d8e179ad', '559dc4bc8', 'f8418a36d'])
+    assert.ok(rood[0].includes(c), 'de alinea noemt ' + c + ' niet');
+  assert.match(rood[0], /zakt in `test\/beproeving-ci-bewijs\.test\.js` de toets "alleen scripts\/beproeving-ci-bewijs\.js leest RTG_BEPROEVING_EXPECTED_COMMIT"/);
+  assert.match(rood[0], /De geschiedenis is niet herschreven: wie over die drie commits bisect, ziet daar een rode toets/);
+  const webkit = alineas.filter(a => /Op deze tak zijn die twee rijen nooit lokaal gedraaid/.test(a));
+  assert.equal(webkit.length, 1);
+  assert.match(webkit[0], /De eigenaar heeft dat op 22 december 2026 zo besloten \(via meerkeuze, gekozen: "WebKit eisen, telling 19"\): de eis blijft, de twee WebKit-rijen hebben nog geen groene lokale run, en die run volgt op een machine met WebKit/);
+  /* "Telling 19" is de naam van de keuze, geen stand van nu: die staat in de eindkop. De eis zelf staat in de laag. */
+  assert.ok(require('../scripts/slotsuite').LAGEN.find(l => l.id === 'keten').eist.includes('webkit'), 'de eis blijft: de keten-laag eist webkit');
+});
+
 /* HET STRENGERE GETAL LEEST DE KLASSE EN DE WEGGEVALLEN RIJEN VAN DE GEWONE
    RONDE (naherstel 1 van de maat, tegenkeuring, code). Op de echte gegevens
    geven het hele plan en de gewone ronde voor elk doel buiten beide dezelfde

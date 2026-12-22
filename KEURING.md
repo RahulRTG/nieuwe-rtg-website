@@ -709,7 +709,24 @@ weigerden de download (403 van de proxy, zegt het commitbericht van
 lokaal omdat webkit in het referentieprofiel staat (D1: de keten-laag eist
 hem), niet omdat er een groene ronde van is; `scripts/ci-lokaal.js
 --eis-schoon --alle --alleen=kantoordeur.e2e,mobile-content.e2e` geeft daar
-voor beide NIET GEDRAAID met exit 0.
+voor beide NIET GEDRAAID met exit 0. De eigenaar heeft dat op 22 december 2026
+zo besloten (via meerkeuze, gekozen: "WebKit eisen, telling 19"): de eis
+blijft, de twee WebKit-rijen hebben nog geen groene lokale run, en die run
+volgt op een machine met WebKit. Afgewezen: de eis weghalen.
+
+**Drie tussencommits van deze tak staan rood op een eigen toets.** Op
+d3aa5c0a8, 0d8e179ad en 559dc4bc8 zakt in `test/beproeving-ci-bewijs.test.js`
+de toets "alleen scripts/beproeving-ci-bewijs.js leest
+RTG_BEPROEVING_EXPECTED_COMMIT" (10 van 11; op de commit ervoor, 5fe92850f, en
+op f8418a36d 11 van 11). d3aa5c0a8 zette de naam van de verwachte commit
+letterlijk in `scripts/slotsuite.js`, en zijn commitbericht noemt dat
+toetsbestand niet. f8418a36d herstelt het en zegt het: de Slotsuite neemt de
+naam sindsdien uit de export van `scripts/beproeving-ci-bewijs.js`, en een
+toets in dat bestand bewaakt dat alleen die ene regel de export gebruikt. De
+geschiedenis is niet herschreven: wie over die drie commits bisect, ziet daar
+een rode toets die niet van zijn eigen wijziging komt. Een poort per commit is
+er niet; de werkregel is dat bij elke wijziging aan `scripts/slotsuite.js`
+ook dat toetsbestand draait voor het vastleggen.
 
 **De eindkop van deze tak**, uit de meter (`meet().telling`) na die twee
 stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29

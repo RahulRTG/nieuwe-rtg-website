@@ -7,20 +7,20 @@
    ./crypto-scanjs.js en het lezen van shell, YAML en Dockerfiles in
    ./crypto-scantekst.js. Dit bestand loopt de bronnen af en telt op. Wat een
    treffer BETEKENT (welk doel, welke dreiging, welke fase) staat hier met opzet
-   niet: dat is een menselijk oordeel en woont in ./cryptografie-indeling.js. */
+   niet: dat is een oordeel en woont in ./cryptografie-indeling.js. */
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { bundels } = require('../bundel');
 const { stukken } = require('./bron');
 const { KLASSEN, klasseVan, schrijfwijzen, labelVan } = require('./cryptolabels');
-const { scanJs, veldlabel, AANROEPEN } = require('./crypto-scanjs');
-const { scanTekst, constantenVan, ingelezen, SHELLTEKST } = require('./crypto-scantekst');
+const { scanJs, veldlabel, AANROEPEN, NAAR_BUITEN } = require('./crypto-scanjs');
+const { scanTekst, constantenVan, ingelezen, SHELLTEKST, PROGRAMMAS } = require('./crypto-scantekst');
 
 /* Deze vier moeten er zijn. Ontbreekt er een, dan is de scan niet compleet. */
 const WORTELS = ['server', 'scripts', 'motor/src', 'public'];
 /* Wat bij het uitrollen hoort. Bestaat zo'n map niet, dan valt er niets te lezen. */
-const UITROL = ['bin', 'infra', 'deploy', '.github/workflows', '.claude/hooks'];
+const UITROL = ['bin', 'infra', 'deploy', 'storeapps', '.github/workflows', '.claude/hooks'];
 const WORTELBESTAND = /^(?:index\.html|Dockerfile|docker-compose[\w.-]*\.ya?ml|[\w-]+\.(?:sh|command))$/;
 const UITGESLOTEN = new Set(['data', 'node_modules', '.git', 'target', 'dist']);
 /* De inventaris zelf bestaat uit namen van algoritmen. Die labels tellen niet
@@ -32,15 +32,21 @@ const LABELTABELLEN = new Set(['cryptolabels', 'crypto-scanjs', 'crypto-scanteks
 const MAX = 2 * 1024 * 1024;
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
-/* Welke lezer hoort bij dit bestand? null: dit leest de inventaris niet. */
-function leesvorm(bestand) {
+/* Welke lezer hoort bij dit bestand? null: hier staat geen code in. Een programma
+   in een taal die we niet lezen is een gat en geen nul; dat meldt bezoek(). Zonder
+   extensie zegt de eerste regel wat het is. */
+const ANDERE_TAAL = /\.(?:[cm]?tsx?|jsx|py|rb|pl|php|go|c|cc|cpp|java|kt|swift|lua|ps1|bat|conf|cnf)$/i;
+function leesvorm(bestand, eersteRegel) {
   const naam = path.posix.basename(bestand);
-  if (/\.js$/.test(naam)) return 'js';
+  if (/\.[cm]?js$/.test(naam)) return 'js';
   if (/\.rs$/.test(naam)) return 'rust';
   if (/\.html$/.test(naam)) return 'html';
   if (/\.(?:sh|command)$/.test(naam)) return 'shell';
   if (/\.ya?ml$|(?:^|\.)Dockerfile$/.test(naam)) return 'regels';
-  return /\.pub$/.test(naam) ? 'sleutel' : null;
+  if (/\.pub$/.test(naam)) return 'sleutel';
+  if (ANDERE_TAAL.test(naam)) return 'onbekend';
+  const start = naam.includes('.') ? null : /^#!(.*)/.exec(eersteRegel());
+  return !start ? null : /\b(?:ba|da|z|k)?sh\b/.test(start[1]) ? 'shell' : /\bnode\b/.test(start[1]) ? 'js' : 'onbekend';
 }
 
 /* Het voorfilter. Een treffer in JavaScript vraagt altijd een van deze woorden
@@ -56,11 +62,12 @@ const WOORDEN = new RegExp('(?:#|[\'"`][*?:+,/\\s]*)(?:' + [...schrijfwijzen()].
 const VELDEN = new RegExp('\\b(?:' + schrijfwijzen().filter(w => /^[a-z]\w*$/.test(w) && veldlabel(w)).join('|') + ')\\s*:', 'i');
 const NAMEN = new RegExp('\\b(?:' + [...AANROEPEN].join('|') + '|TLSSocket|pushManager|\\w*RTCPeerConnection|' +
   'minVersion|maxVersion|ecdhCurve|sigalgs|ciphers|DEFAULT_(?:M\\w+_VERSION|ECDH_CURVE|CIPHERS)|RTG_TLS\\w*)\\b|\\bcredentials\\s*(?:\\?\\.|\\.|\\[)|' +
-  '[\'"](?:node:)?(?:https|tls|http2)[\'"]|\\balg[\'"]?\\s*:\\s*-|openssl');
-/* In de browser telt een fetch alleen met een uitgeschreven https-adres; elders
-   ook als het adres uit een variabele komt (zie keurTreffers). */
+  '[\'"](?:node:)?(?:https|tls|http2)[\'"]|\\balg[\'"]?\\s*:\\s*-|openssl|[\'"/](?:' + PROGRAMMAS.join('|') + ')[\'"]');
+const BUITEN = new RegExp('\\b(?:' + [...NAAR_BUITEN].join('|') + ')\\b');
+/* In de browser telt een verbinding alleen met een uitgeschreven https-adres;
+   elders ook als het adres uit een variabele komt (zie keurTreffers). */
 const kanTreffen = (tekst, categorie) => NAMEN.test(tekst) || WOORDEN.test(tekst) || VELDEN.test(tekst) || SHELLTEKST.test(tekst) ||
-  (/\bfetch\b/.test(tekst) && (categorie !== 'browser' || /['"`]https:/i.test(tekst)));
+  (BUITEN.test(tekst) && (categorie !== 'browser' || /['"`](?:https|wss):/i.test(tekst)));
 
 function scanRust(bron) {
   // Geen Rust-parser: ook commentaar kan treffen. Altijd als tekstkandidaat
@@ -173,13 +180,17 @@ function inventariseer(root) {
       for (const n of namen) bezoek(path.join(p, n));
       return;
     }
-    const bestand = relatief(p), vorm = leesvorm(bestand);
-    if (!stat.isFile() || !vorm) return;
-    let bytes;
-    try { bytes = lees(p, stat); }
-    catch { problemen.push({ bestand, reden: 'bron_niet_gelezen' }); return; }
+    if (!stat.isFile()) return;
+    const bestand = relatief(p);
+    let bytes, vorm;
+    try {
+      vorm = leesvorm(bestand, () => lees(p, stat).toString('latin1'));
+      if (vorm && vorm !== 'onbekend') bytes = lees(p, stat);
+    } catch { problemen.push({ bestand, reden: 'bron_niet_gelezen' }); return; }
+    if (vorm === 'onbekend') problemen.push({ bestand, reden: 'taal_niet_gelezen' });
+    if (!bytes) return;
     const categorie = bestand.startsWith('scripts/') ? 'gereedschap'
-      : bestand.startsWith('motor/') ? 'native' : bestand.startsWith('public/') ? 'browser'
+      : bestand.startsWith('motor/') ? 'native' : /^(?:public|storeapps)\//.test(bestand) ? 'browser'
         : bestand.startsWith('server/') ? 'server' : 'uitrol';
     const rij = { bestand, categorie, sha256: sha(bytes), bytes: bytes.length, treffers: [] };
     bestanden.push(rij);
@@ -187,7 +198,7 @@ function inventariseer(root) {
     const eigenaar = vorm === 'js' && deelEigenaren.get(path.posix.dirname(bestand));
     if (eigenaar) { rij.ontleedVia = eigenaar; return; }
     const tekst = bytes.toString('utf8');
-    if (vorm === 'shell') { shell.set(path.posix.basename(bestand), { rij, tekst }); return; }
+    if (vorm === 'shell') { shell.set(bestand, { rij, tekst }); return; }
     if ((vorm === 'js' || vorm === 'html') && !kanTreffen(tekst, categorie)) { zonderTrefwoord++; return; }
     ontleed(rij, () => vorm === 'js' ? scanJs(tekst) : vorm === 'html' ? scanHtml(tekst)
       : vorm === 'rust' ? scanRust(tekst) : vorm === 'sleutel' ? scanSleutel(tekst) : scanYaml(tekst));
@@ -202,15 +213,20 @@ function inventariseer(root) {
   for (const n of fs.readdirSync(root).sort()) if (WORTELBESTAND.test(n)) bezoek(path.join(root, n));
 
   /* Shellscripts pas nu: een script dat een ander inleest (`. backup-envelop.sh`)
-     gebruikt diens vaste namen, en die moeten dan allemaal gelezen zijn. */
+     gebruikt diens vaste namen, en die moeten dan allemaal gelezen zijn. Het pad
+     in de bron is dat op de machine, dus zoeken gaat op naam: eerst ernaast. */
   const vast = new Map();
-  for (const [naam, s] of shell) { try { vast.set(naam, { namen: constantenVan(s.tekst), leest: ingelezen(s.tekst) }); } catch { /* ontleed() meldt hem hieronder */ } }
-  for (const [naam, s] of shell) ontleed(s.rij, () => {
-    const constanten = new Map(), gezien = new Set(), rij = [naam];
+  for (const [pad, s] of shell) { try { vast.set(pad, { namen: constantenVan(s.tekst), leest: ingelezen(s.tekst) }); } catch { /* ontleed() meldt hem hieronder */ } }
+  const zoek = (van, naam) => {
+    const naast = path.posix.join(path.posix.dirname(van), naam);
+    return vast.has(naast) ? [naast] : [...vast.keys()].filter(p => path.posix.basename(p) === naam);
+  };
+  for (const [pad, s] of shell) ontleed(s.rij, () => {
+    const constanten = new Map(), gezien = new Set(), rij = [pad];
     while (rij.length) {
-      const v = vast.get(rij.pop());
-      if (!v || gezien.has(v)) continue;
-      gezien.add(v); rij.push(...v.leest);
+      const p = rij.pop(), v = vast.get(p);
+      if (!v || gezien.has(p)) continue;
+      gezien.add(p); rij.push(...v.leest.flatMap(naam => zoek(p, naam)));
       for (const [k, w] of v.namen) constanten.set(k, new Set([...(constanten.get(k) || []), ...w]));
     }
     return scanTekst(s.tekst, { constanten });
@@ -235,10 +251,10 @@ function inventariseer(root) {
     schemaVersion: 2, scope: 'rtg-crypto-bronkandidaten',
     bronScanCompleet: problemen.length === 0, cryptografischeDekkingBewezen: false,
     bronSha256: sha(JSON.stringify(bestanden.map(b => [b.bestand, b.sha256]))),
-    wortels: [...WORTELS, ...UITROL], extensies: ['.js', '.rs', '.html', '.sh', '.command', '.yml', 'Dockerfile', '.pub'], overgeslagen,
+    wortels: [...WORTELS, ...UITROL], extensies: ['.js', '.mjs', '.cjs', '.rs', '.html', '.sh', '.command', '.yml', 'Dockerfile', '.pub'], overgeslagen,
     nietGemeten: ['configuratie buiten deze repository (.env, coturn, DNS)', 'inhoud van sleutels en secrets',
-      'dependencies en OS', 'wat de TLS-runtime werkelijk afspreekt', 'TLS van curl, docker, npm, gh en de browser zelf', 'git dat vanuit JavaScript start',
-      'aliassen over bestandsgrenzen en gegevensstroom', 'toetsen onder test/', 'algoritmen zonder regel in cryptolabels.js',
+      'dependencies en OS', 'wat de TLS-runtime werkelijk afspreekt', 'TLS van curl, docker, npm, gh en de browser zelf', 'programma\'s die crypto-scantekst.js niet kent', 'git dat vanuit JavaScript start',
+      'aliassen over bestandsgrenzen en gegevensstroom', 'toetsen onder test/ en motor/tests', 'mappen buiten de gelezen wortels, zoals ontwerp/', 'algoritmen zonder regel in cryptolabels.js',
       'Rust-semantiek', 'sleutelrotatie', 'bewaartermijnen', 'productiegebruik'],
     grens: 'Kandidaten voor menselijke beoordeling; geen CycloneDX-CBOM of veiligheidsbewijs. Canonieke bundeldelen worden via hun bytegelijke bundel ontleed; alle bronbestanden behouden hun hash. Trefferaantallen zijn geen unieke implementaties.',
     klassen: KLASSEN,

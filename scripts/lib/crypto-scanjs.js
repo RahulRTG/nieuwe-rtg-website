@@ -22,7 +22,7 @@
 const { parse } = require('../ast/parser');
 const { loop } = require('../ast/walk');
 const { labelVan, labelsIn, labelVanCose, klasseVan, dubbelzinnig } = require('./cryptolabels');
-const { scanTekst, scanWoorden, vasteWaarde, SHELLTEKST } = require('./crypto-scantekst');
+const { scanTekst, scanWoorden, vasteWaarde, SHELLTEKST, PROGRAMMAS } = require('./crypto-scantekst');
 
 const AANROEPEN = new Set(['createCipheriv', 'createDecipheriv', 'createHash',
   'createHmac', 'generateKeyPair', 'generateKeyPairSync', 'createSign', 'createVerify',
@@ -31,14 +31,14 @@ const AANROEPEN = new Set(['createCipheriv', 'createDecipheriv', 'createHash',
   'encrypt', 'decrypt', 'digest', 'generateKey', 'importKey', 'exportKey',
   'deriveKey', 'deriveBits', 'wrapKey', 'unwrapKey',
   'createPrivateKey', 'createPublicKey', 'privateEncrypt', 'publicDecrypt',
-  'createDiffieHellman', 'createDiffieHellmanGroup', 'getDiffieHellman', 'X509Certificate',
+  'createDiffieHellman', 'createDiffieHellmanGroup', 'getDiffieHellman', 'X509Certificate', 'generatePrime', 'generatePrimeSync',
   'encapsulateBits', 'decapsulateBits', 'encapsulateKey', 'decapsulateKey', 'hkdf', 'hkdfSync']);
 /* Aanroepen van node:crypto met een asymmetrische sleutel. De waarde is het
    algoritme dat de naam zelf al vastlegt, of null als de sleutel het bepaalt. */
 const NODE_ASYM = new Map([['generateKeyPair', null], ['generateKeyPairSync', null], ['createSign', null],
   ['createVerify', null], ['sign', null], ['verify', null], ['diffieHellman', null], ['createECDH', 'ECDH'],
   ['encapsulate', null], ['decapsulate', null], ['createPrivateKey', null], ['createPublicKey', null],
-  ['X509Certificate', null], ['publicEncrypt', 'RSA'], ['privateDecrypt', 'RSA'], ['privateEncrypt', 'RSA'],
+  ['X509Certificate', null], ['generatePrime', null], ['generatePrimeSync', null], ['publicEncrypt', 'RSA'], ['privateDecrypt', 'RSA'], ['privateEncrypt', 'RSA'],
   ['publicDecrypt', 'RSA'], ['createDiffieHellman', 'DH'], ['createDiffieHellmanGroup', 'DH'], ['getDiffieHellman', 'DH']]);
 /* Idem met een gedeelde sleutel of zonder sleutel. null: het eerste argument
    noemt het algoritme. */
@@ -63,6 +63,8 @@ const TLS_ROL = {
 const TLS_OPTIE = new Set(['minVersion', 'maxVersion', 'ecdhCurve', 'groups', 'sigalgs', 'ciphers',
   'DEFAULT_MIN_VERSION', 'DEFAULT_MAX_VERSION', 'DEFAULT_ECDH_CURVE', 'DEFAULT_CIPHERS']);
 const RTC = /^(?:webkit|moz)?RTCPeerConnection$/;
+/* Deze openen een verbinding naar het adres in hun eerste argument. */
+const NAAR_BUITEN = new Set(['fetch', 'WebSocket', 'EventSource']);
 
 const naamVan = p => !p ? null : p.computed ? tekstVan(p.property) : (p.property || {}).name || null;
 function tekstVan(n) {
@@ -147,16 +149,19 @@ function maakLezer() {
     const naam = (tekstVan(arg) || '').replace(/^node:/, '');
     return naam === 'crypto' ? 'node:crypto' : TLS_MODULE.has(naam) ? naam : null;
   }
-  /* De module en de werkelijke naam achter een aanroep. */
-  function herkomst(callee) {
+  /* De module en de werkelijke naam achter een aanroep. promisify(f) is f. */
+  const inPromise = n => n.type === 'CallExpression' && n.arguments[0] && (n.callee.name || naamVan(n.callee)) === 'promisify' ? n.arguments[0] : null;
+  function herkomst(callee, diep = 0) {
+    const kern = inPromise(callee);
+    if (kern && diep < 6) return herkomst(kern, diep + 1);
     if (callee.type === 'Identifier') {
       for (const p of uitPatroon.get(callee.name) || []) {
         const m = moduleVan(p.van);
         if (m && p.lid) return { module: m, naam: p.lid };
       }
-      for (const b of gebonden(callee.name)) if (b.type === 'MemberExpression') {
-        const m = moduleVan(b.object);
-        if (m) return { module: m, naam: naamVan(b) };
+      for (const b of gebonden(callee.name)) {
+        if (b.type === 'MemberExpression') { const m = moduleVan(b.object); if (m) return { module: m, naam: naamVan(b) }; }
+        else if (inPromise(b) && diep < 6) { const h = herkomst(b, diep + 1); if (h.module) return h; }
       }
       return { module: null, naam: callee.name };
     }
@@ -348,9 +353,9 @@ function leesCall(node, lezer, meld, treffers) {
     const server = plekken.map(p => eigenschap(p, 'isServer')).find(Boolean);
     meld(node.lijn, 'eindpunt', { protocol: server && server.raw === 'true' ? 'TLS-server' : 'TLS-client' });
   }
-  if (h.naam === 'fetch') {
+  if (NAAR_BUITEN.has(h.naam)) {
     const adres = lezer.begin(args[0]);
-    if (adres === null || /^https:/i.test(adres)) meld(node.lijn, 'eindpunt', { protocol: 'TLS-client', doel: adres === null ? 'niet_opgelost' : 'https' });
+    if (adres === null || /^(?:https|wss):/i.test(adres)) meld(node.lijn, 'eindpunt', { protocol: 'TLS-client', doel: adres === null ? 'niet_opgelost' : 'https' });
   }
   if ((naam === 'get' || naam === 'create') && naamVan(c.object) === 'credentials') meld(node.lijn, 'eindpunt', { protocol: 'WebAuthn' });
   if (naam === 'subscribe' && naamVan(c.object) === 'pushManager') meld(node.lijn, 'eindpunt', { protocol: 'Web Push' });
@@ -387,15 +392,18 @@ function afronden(treffers) {
   });
 }
 
-/* spawnSync('openssl', ['req', ...]) en ['run', beeld, 'openssl', 'req', ...]. */
+/* spawnSync('openssl', ['req', ...]) en ['run', beeld, 'openssl', 'req', ...].
+   Een naam als 'age' of 'ssh' telt alleen in een aanroep die iets start. */
 function arrayAlsOpdracht(node, pad, treffers) {
   const ouder = pad[pad.length - 1] || {};
   const woord = n => ({ tekst: tekstVan(n) === null ? '$?' : tekstVan(n), lijn: (n || node).lijn || node.lijn });
-  let woorden = node.elements.map(woord);
-  if (ouder.type === 'CallExpression' && ouder.arguments[1] === node && /(?:^|\/)openssl$/.test(tekstVan(ouder.arguments[0]) || ''))
-    woorden = [woord(ouder.arguments[0]), ...woorden];
-  const op = woorden.findIndex(w => /(?:^|\/)openssl$/.test(w.tekst));
-  if (op >= 0) for (const t of scanWoorden(woorden.slice(op))) treffers.push({ ...t, via: 'argumentenlijst' });
+  let woorden = node.elements.map(woord), van = woorden.findIndex(w => /(?:^|\/)openssl$/.test(w.tekst));
+  if (ouder.type === 'CallExpression' && ouder.arguments[1] === node) {
+    const programma = (tekstVan(ouder.arguments[0]) || '').split('/').pop();
+    const start = /spawn|exec/i.test(ouder.callee.name || naamVan(ouder.callee) || '');
+    if (programma === 'openssl' || (start && PROGRAMMAS.includes(programma))) { woorden = [woord(ouder.arguments[0]), ...woorden]; van = 0; }
+  }
+  if (van >= 0) for (const t of scanWoorden(woorden.slice(van))) treffers.push({ ...t, via: 'argumentenlijst' });
 }
 
-module.exports = { scanJs, veldlabel, AANROEPEN };
+module.exports = { scanJs, veldlabel, AANROEPEN, NAAR_BUITEN };

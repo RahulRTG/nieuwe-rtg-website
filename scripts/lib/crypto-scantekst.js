@@ -43,7 +43,7 @@ function lex(s, lijn0, uit, soepel) {
   const breuk = wat => { if (!soepel) throw new Error('shellregel ' + lijn + ': ' + wat + ' wordt nooit gesloten'); };
   /* Een woord met zelf weer een opdracht erin (sh -c "openssl ...") wordt nog
      een keer gelezen; de buitenste opdracht houdt het als een woord. */
-  const binnen = (tekst, vanaf) => { if (/openssl\s+\w/.test(tekst)) uit.push(...opdrachten(tekst, 'regels', vanaf)); };
+  const binnen = (tekst, vanaf) => { if (OPDRACHT.test(tekst)) uit.push(...opdrachten(tekst, 'regels', vanaf)); };
 
   function accolade() {                                    // ${...}, op '$'
     let diep = 0; const van = i;
@@ -149,13 +149,15 @@ const KORT = { '-aes128': 'AES-128-CBC', '-aes192': 'AES-192-CBC', '-aes256': 'A
    is altijd. Wat hier niet staat (version, rand, list, pkey, x509 zonder -req)
    leest of toont alleen en levert op zichzelf geen treffer op. */
 const ASYMMETRISCH = {
-  genpkey: true, genrsa: true, gendsa: true, ecparam: true, rsautl: true, ca: true,
+  genpkey: true, genrsa: true, gendsa: true, ecparam: true, dhparam: true, rsautl: true, ca: true,
   pkeyutl: ['-encap', '-decap', '-sign', '-verify', '-encrypt', '-decrypt', '-derive'],
   cms: ['-encrypt', '-decrypt', '-sign', '-verify'], smime: ['-encrypt', '-decrypt', '-sign', '-verify'],
   dgst: ['-sign', '-verify'], req: ['-newkey', '-x509', '-new'], x509: ['-req'],
   s_client: true, s_server: true
 };
-const VASTE_SLEUTEL = { genrsa: 'RSA', rsautl: 'RSA', gendsa: 'DSA', ecparam: 'EC' };
+const VASTE_SLEUTEL = { genrsa: 'RSA', rsautl: 'RSA', gendsa: 'DSA', ecparam: 'EC', dhparam: 'DH' };
+/* Vlaggen die een oud algoritme kiezen zonder het te noemen. */
+const OUDE_KEUZE = { passwd: { '-1': 'MD5', '-apr1': 'MD5' }, pkcs12: { '-legacy': '3DES' } };
 
 const los = (woord, constanten) => {
   const m = /^\$\{?([A-Za-z_]\w*)\}?$/.exec(woord);
@@ -192,6 +194,7 @@ function leesOpenssl(args, constanten) {
   const eis = ASYMMETRISCH[deel];
   const bewerking = eis === true ? '' : eis ? eis.find(v => vlaggen.includes(v)) : null;
   if (VASTE_SLEUTEL[deel]) labels.push(VASTE_SLEUTEL[deel]);
+  for (const [vlag, l] of Object.entries(OUDE_KEUZE[deel] || {})) if (vlaggen.includes(vlag)) labels.push(l);
   const asym = eis !== undefined && bewerking !== undefined;
   if (!asym && !labels.length) return null;
   return { opdracht: 'openssl ' + deel + (bewerking ? ' ' + bewerking : ''), asym,
@@ -211,6 +214,35 @@ const vasteWaarde = v => VERSIE.test(v) ? v : /^(?:0|1|true|false|auto|Optional|
    regelen. RTG kiest daar alleen de configuratie van. */
 const PROGRAMMA = [[/^(?:\S*\/)?certbot$/, 'TLS door certbot'], [/^(?:\S*\/)?cloudflared$/, 'TLS door cloudflared'],
   [/^(?:(?:\S*\/)?turnserver|(?:\S*\/)?coturn\/coturn[:@].*|tls-listening-port(?:=.*)?)$/, 'TLS door coturn']];
+/* Andere programma's die zelf een hash nemen, ondertekenen of versleutelen. De
+   waarde is het algoritme dat de naam vastlegt; null als de sleutel of een
+   instelling het kiest, en dan heet het niet opgelost. */
+const EIGEN_CRYPTO = { md5sum: 'MD5', sha1sum: 'SHA-1', 'ssh-keygen': null, gpg: null, gpg2: null,
+  minisign: null, cosign: null, signify: null, codesign: null, age: null, wg: null };
+const OVER_SSH = new Set(['ssh', 'scp', 'sftp', 'rsync']);
+/* Zulke namen (`age`, `ssh`) zijn ook gewone woorden. Ze tellen alleen waar een
+   programma begint: vooraan, of achter een woord dat een ander programma start. */
+const START = /^(?:RUN|CMD|ENTRYPOINT|sudo|exec|command|env|nohup|time|xargs|-exec|-execdir)$/;
+function starts(woorden) {
+  const uit = [];
+  let vooraan = true;
+  woorden.forEach((w, i) => {
+    if (START.test(w.tekst)) { vooraan = true; return; }
+    if (!vooraan || VOORAF.has(w.tekst) || TOEWIJZING.test(w.tekst) || /^(?:-|[\w-]+:)$/.test(w.tekst)) return;
+    if (w.tekst[0] === '-' && w.tekst !== '-v') return;          // xargs -0 md5sum, maar niet command -v gpg
+    vooraan = false;
+    uit.push({ naam: w.tekst.split('/').pop(), lijn: w.lijn, na: woorden.slice(i + 1).map(x => x.tekst) });
+  });
+  return uit;
+}
+function leesProgramma({ naam, lijn, na }, uit) {
+  if (OVER_SSH.has(naam) && (naam !== 'rsync' || na.some(w => /^[^/\s]+:/.test(w)))) uit.push({ lijn, soort: 'eindpunt', protocol: 'SSH' });
+  let label = Object.hasOwn(EIGEN_CRYPTO, naam) ? EIGEN_CRYPTO[naam] : undefined;
+  if (naam === 'shasum' && !na.includes('-a') && !na.includes('--algorithm')) label = 'SHA-1';
+  if (naam === 'ssh-keygen') label = na.includes('-t') ? labelVan(na[na.indexOf('-t') + 1]) : null;
+  if (label) uit.push({ lijn, soort: 'opdracht', opdracht: naam, algoritme: label });
+  else if (label === null) uit.push({ lijn, soort: 'opdracht', opdracht: naam, algoritme: null, sleutel: 'asymmetrisch', opgelost: null });
+}
 /* git dat iets ophaalt. Draait die code daarna, dan hangt haar echtheid aan het
    certificaat of de SSH-sleutel van de andere kant. */
 function gitHaalt(woorden) {
@@ -242,6 +274,8 @@ function scanWoorden(woorden, constanten = new Map()) {
   }
   const git = gitHaalt(woorden);
   if (git) uit.push({ lijn: git.lijn, soort: 'eindpunt', protocol: 'TLS of SSH door git' });
+  if (!ssl) for (const p of starts(woorden)) leesProgramma(p, uit);
+  const genoemd = new Set(uit.map(t => t.algoritme));                   // ssh-keygen -t ed25519 telt een keer
   for (let i = 0; i < (ssl ? op : woorden.length); i++) {
     const w = woorden[i], m = TOEWIJZING.exec(w.tekst.replace(/^--?/, ''));
     const kaal = w.tekst.replace(/:$/, '');
@@ -253,7 +287,7 @@ function scanWoorden(woorden, constanten = new Map()) {
     for (const [re, protocol] of PROGRAMMA)
       if (re.test(w.tekst)) uit.push({ lijn: w.lijn, soort: 'eindpunt', protocol });
     for (const v of los(m ? m[2] : w.tekst, constanten)) for (const l of labelsIn(v))
-      if (!dubbelzinnig(v)) verwijs(w.lijn, l);
+      if (!dubbelzinnig(v) && (ssl || !genoemd.has(l))) verwijs(w.lijn, l);
   }
   return uit;
 }
@@ -264,7 +298,11 @@ function scanTekst(bron, { vorm = 'shell', constanten = new Map(), eersteLijn = 
   return opdrachten(bron, vorm, eersteLijn).flatMap(w => scanWoorden(w, eigen));
 }
 
+/* Een woord met zelf weer een opdracht erin: sh -c "openssl ...". */
+const OPDRACHT = /openssl\s+\w|\b(?:ssh-keygen|gpg2?|minisign)\s+-|\bcosign\s+[a-z]|\b(?:md5sum|sha1sum|shasum)\s|\b(?:ssh|scp|sftp)[ \t][^\n'"`]*@/;
 /* Woorden die een string in JavaScript tot shelltekst of TLS-configuratie maken. */
-const SHELLTEKST = /openssl\s+\w|\bcertbot\b|\bcloudflared\s|tls-listening-port|\bno-tlsv1\b|ssl_protocols|ssl_ecdh_curve/;
+const SHELLTEKST = new RegExp(OPDRACHT.source + '|\\bcertbot\\b|\\bcloudflared\\s|tls-listening-port|\\bno-tlsv1\\b|ssl_protocols|ssl_ecdh_curve');
+/* De programma's die een argumentenlijst in JavaScript kan starten. */
+const PROGRAMMAS = ['openssl', 'shasum', ...Object.keys(EIGEN_CRYPTO), ...OVER_SSH];
 
-module.exports = { scanTekst, scanWoorden, constantenVan, ingelezen, opdrachten, vasteWaarde, SHELLTEKST };
+module.exports = { scanTekst, scanWoorden, constantenVan, ingelezen, opdrachten, vasteWaarde, SHELLTEKST, PROGRAMMAS };

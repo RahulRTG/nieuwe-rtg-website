@@ -17,7 +17,8 @@
    - voorfilter zonder protocolnamen, zonder
      algoritmenamen of zonder veldnamen, en juist
      een dat elk woord in commentaar doorlaat       -> 'het voorfilter laat elke schrijfwijze door'
-   - een parameter telt als vaste sleutel           -> 'het sleuteltype wordt nooit geraden'
+   - een parameter telt als vaste sleutel, of
+     promisify verbergt een aanroep                 -> 'het sleuteltype wordt nooit geraden'
    - een eigen functie `sign` telt als crypto       -> 'alleen een aanroep op crypto is cryptografie'
    - EC en rsa tellen overal                        -> 'EC en rsa tellen alleen op een plek over sleutels'
    - een half herkende lijst telt toch              -> 'een lijst telt als al zijn leden, of als geen'
@@ -25,7 +26,13 @@
      telt mee                                       -> 'een tabel met JOSE-namen als veld telt'
    - git dat ophaalt telt niet, of elke git-opdracht
      telt                                           -> 'git dat iets ophaalt is een eindpunt'
-   - ingelezen scripts of heredocs overgeslagen     -> 'shell: vlaggen, vervolgregels, ...'
+   - ingelezen scripts of heredocs overgeslagen, of
+     een openssl-bewerking zonder type telt niet    -> 'shell: vlaggen, vervolgregels, ...'
+   - -keyopt niet gelezen (de RSA-OAEP-helft)       -> 'de back-upscripts tonen beide helften'
+   - andere programma's tellen niet, of tellen ook
+     als gewoon woord                               -> "andere programma's die tekenen, versleutelen"
+   - scripts met dezelfde naam verdringen elkaar    -> 'twee scripts met dezelfde naam'
+   - een taal die niet gelezen wordt telt als nul   -> 'een programma zonder extensie wordt gelezen'
    - fetch als waarde telt niet                     -> 'een sleuteluitwisseling van TLS, WebRTC, ...'
    - een sleutel zegt niet welk algoritme hij is    -> 'een vastgepinde publieke sleutel'
    - niet opgelost wordt niet geteld                -> 'totalen per klasse' */
@@ -40,7 +47,7 @@ const { spawnSync } = require('node:child_process');
 const { scanJs, scanRust, scanHtml, scanYaml, scanSleutel, kanTreffen, LABELTABELLEN,
   inventariseer } = require('../scripts/lib/crypto-inventaris');
 const { AANROEPEN } = require('../scripts/lib/crypto-scanjs');
-const { scanTekst, constantenVan } = require('../scripts/lib/crypto-scantekst');
+const { scanTekst, constantenVan, PROGRAMMAS } = require('../scripts/lib/crypto-scantekst');
 const labels = require('../scripts/lib/cryptolabels');
 
 const ROOT = path.join(__dirname, '..');
@@ -228,7 +235,10 @@ test('het voorfilter laat elke schrijfwijze, elke aanroep en elk protocol door',
     'reg.pushManager.subscribe(o)', '({ alg: -7 })', "({ 'alg': -257 })", 'e.RTG_TLS_BELEID', "({ ecdhCurve: g })", 'tls.DEFAULT_MIN_VERSION = v',
     "'ECDHE-RSA-AES128-GCM-SHA256'", "'AES128-SHA'", "fetch('https://voorbeeld.invalid')", "x('openssl genrsa 2048')",
     // Een lijst, met een merkteken voor het eerste lid, en de naam in een XML-handtekening.
-    "'?X25519MLKEM768:X25519'", '`*X25519/P-256`', "' : RSA-SHA256'", "'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'"]) {
+    "'?X25519MLKEM768:X25519'", '`*X25519/P-256`', "' : RSA-SHA256'", "'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'",
+    // Verbindingen en programma's zonder een woord over cryptografie.
+    "new WebSocket('wss://voorbeeld.invalid')", "new EventSource(`https://voorbeeld.invalid/${pad}`)",
+    ...PROGRAMMAS.filter(p => p !== 'openssl' && p !== 'rsync').map(p => "spawnSync('" + p + "', ['x'])"), "execSync('ssh-keygen -t rsa -f k')"]) {
     assert.ok(kanTreffen(bron, 'browser'), bron);
     assert.ok(scanJs(bron).length, 'het voorbeeld is zelf een treffer: ' + bron);
   }
@@ -275,12 +285,15 @@ test('het sleuteltype komt uit dezelfde of de makende aanroep en wordt nooit ger
   assert.deepEqual(opgelost("crypto.createSign('RSA-SHA256');"), ['RSA-SHA256']);
   assert.deepEqual(opgelost("crypto.publicEncrypt({ key }, d);"), ['RSA']);
   assert.deepEqual(opgelost("crypto.createECDH('prime256v1');"), ['ECDH']);
+  assert.deepEqual(opgelost("const maak = util.promisify(crypto.generateKeyPair); maak('rsa', o);"), ['RSA']);
+  assert.deepEqual(opgelost("async function f() { const { privateKey } = await promisify(crypto.generateKeyPair)('ed25519'); crypto.sign(null, d, privateKey); }"), ['Ed25519']);
   // Niet te zien, dus niet opgelost: een sleutel van buiten, een parameter, een naam die later iets anders krijgt.
   assert.equal(opgelost("crypto.sign(null, d, sleutel);"), null);
   assert.equal(opgelost("crypto.sign('sha256', d, sleutel);"), null, 'een hash zegt niets over het sleuteltype');
   assert.equal(opgelost("const k = crypto.generateKeyPairSync('ed25519').privateKey; function teken(k) { return crypto.sign(null, d, k); }"), null);
   assert.equal(opgelost("let k = crypto.generateKeyPairSync('ed25519').privateKey; k = lees(); crypto.sign(null, d, k);"), null);
   assert.equal(opgelost("crypto.encapsulate(sleutel);"), null);
+  assert.equal(opgelost("crypto.generatePrimeSync(2048);"), null, 'een priemgetal zegt niet waar het voor is');
   assert.equal(opgelost("crypto.diffieHellman({ privateKey, publicKey });"), null);
 });
 
@@ -313,6 +326,9 @@ test('een sleuteluitwisseling van TLS, WebRTC, WebAuthn en Web Push is zichtbaar
   assert.deepEqual(punten("fetch('https://a.invalid/x')"), ['TLS-client https']);
   assert.deepEqual(punten("fetch('http://127.0.0.1:1')"), []);
   assert.deepEqual(punten("const haal = eigen || globalThis.fetch;"), ['TLS-client niet_opgelost'], 'fetch als waarde belt ook naar buiten');
+  assert.deepEqual(punten("new WebSocket('wss://a.invalid/x')"), ['TLS-client https']);
+  assert.deepEqual(punten("new globalThis.EventSource(`https://a.invalid/${x}`)"), ['TLS-client https']);
+  assert.deepEqual(punten("new EventSource('/api/stroom')"), []);
   assert.deepEqual(punten("const p = new RTCPeerConnection(c);"), ['WebRTC']);
   assert.deepEqual(punten("window.RTCPeerConnection = function () { throw 1; };"), [], 'uitzetten is geen gebruik');
   assert.deepEqual(punten("navigator.credentials.create({ publicKey: o })"), ['WebAuthn']);
@@ -361,6 +377,11 @@ test('shell: vlaggen, vervolgregels, substituties, heredocs en een ingelezen scr
   assert.deepEqual(van('openssl version; openssl rand -hex 32; openssl pkey -in k'), [], 'lezen en tonen is geen bewerking');
   const open = van('openssl genpkey -algorithm "$1" -out k');
   assert.deepEqual(open.map(t => [t.opdracht, t.algoritme, t.opgelost]), [['openssl genpkey', null, null]], 'een onbekende waarde heet niet opgelost');
+  // Elke bewerking met een sleutel telt, ook als nergens staat welk type dat is.
+  for (const b of ['pkeyutl -encap', 'pkeyutl -decap', 'pkeyutl -sign', 'pkeyutl -verify', 'pkeyutl -encrypt', 'pkeyutl -decrypt', 'pkeyutl -derive',
+    'cms -encrypt', 'cms -decrypt', 'cms -sign', 'cms -verify', 'smime -encrypt', 'smime -decrypt', 'smime -sign', 'smime -verify',
+    'dgst -sign', 'dgst -verify', 'req -new', 'req -x509', 'req -newkey', 'x509 -req', 'ca', 'genpkey'])
+    assert.deepEqual(van('openssl ' + b + ' "$SLEUTEL" -out f').map(t => [t.sleutel, t.opgelost]), [['asymmetrisch', null]], b);
   assert.equal(van('a\nb \\\nc\nopenssl genrsa 2048')[0].lijn, 4);
   assert.deepEqual(van('openssl s_client -connect a:443 -groups X25519MLKEM768').map(t => t.protocol).filter(Boolean), ['TLS-client']);
 
@@ -378,6 +399,51 @@ test('een shellscript met een quote die nooit sluit is niet gelezen, en dat staa
   const r = inventariseer(root);
   assert.equal(r.bronScanCompleet, false);
   assert.deepEqual(r.problemen, [{ bestand: 'scripts/stuk.sh', reden: 'niet_ontleed' }]);
+});
+
+test('twee scripts met dezelfde naam worden allebei gelezen, elk met de namen uit het script ernaast', t => {
+  const root = wereld(t);
+  fs.mkdirSync(path.join(root, 'bin'));
+  for (const [map, alg] of [['bin', 'RSA'], ['scripts', 'ML-KEM-1024']]) {
+    fs.writeFileSync(path.join(root, map, 'start.sh'), '. /usr/local/bin/namen.sh\nopenssl genpkey -algorithm "$ALG" -out k\n');
+    fs.writeFileSync(path.join(root, map, 'namen.sh'), 'ALG=' + alg + '\n');
+  }
+  const van = p => namen(inventariseer(root).bronnen.find(b => b.bestand === p).treffers);
+  assert.deepEqual([van('bin/start.sh'), van('scripts/start.sh')], [['RSA'], ['ML-KEM-1024']]);
+});
+
+test('een programma zonder extensie wordt gelezen; een taal die we niet lezen maakt de scan onvolledig', t => {
+  const root = wereld(t), zet = (p, inhoud) => fs.writeFileSync(path.join(root, p), inhoud);
+  zet('scripts/start', '#!/usr/bin/env bash\nopenssl genrsa 2048\n');
+  zet('scripts/los', "#!/usr/bin/env node\nrequire('crypto').createHash('md5');\n");
+  zet('server/oud.cjs', "require('crypto').createHash('sha1');\n");
+  zet('scripts/LEESMIJ', 'openssl genrsa 2048, maar dit is een tekst\n');
+  let r = inventariseer(root);
+  assert.deepEqual(r.problemen, []);
+  assert.deepEqual(r.bronnen.map(b => b.bestand + ' ' + namen(b.treffers)), ['scripts/los MD5', 'scripts/start RSA', 'server/oud.cjs SHA-1']);
+  zet('scripts/teken.py', 'from cryptography.hazmat.primitives.asymmetric import rsa\n');
+  zet('scripts/teken', '#!/usr/bin/perl\nuse Crypt::RSA;\n');
+  zet('server/nieuw.mjs', "import { sign } from 'node:crypto';\nsign(null, d, k);\n");
+  r = inventariseer(root);
+  assert.equal(r.bronScanCompleet, false);
+  assert.deepEqual(r.problemen.map(p => p.bestand + ' ' + p.reden),
+    ['server/nieuw.mjs niet_ontleed', 'scripts/teken taal_niet_gelezen', 'scripts/teken.py taal_niet_gelezen']);
+});
+
+test("andere programma's die tekenen, versleutelen of een oude hash nemen tellen waar ze beginnen", () => {
+  const ziet = (bron, vorm) => scanTekst(bron, { vorm }).map(t => t.algoritme || t.protocol || t.opdracht + ' ' + t.sleutel);
+  for (const [bron, uit] of [['md5sum f', 'MD5'], ['find . -exec md5sum {} +', 'MD5'], ['ls | xargs -0 sha1sum', 'SHA-1'], ['shasum f', 'SHA-1'],
+    ['sudo ssh-keygen -t rsa -b 4096 -f k', 'RSA'], ['ssh-keygen -t ed25519 -f k', 'Ed25519'], ['ssh-keygen -f k', 'ssh-keygen asymmetrisch'],
+    ['gpg --sign f', 'gpg asymmetrisch'], ['X=1 age -r a f', 'age asymmetrisch'], ['sh -c "minisign -S -m f"', 'minisign asymmetrisch'],
+    ['ssh a@b ls', 'SSH'], ['rsync -a k b:', 'SSH'], ['openssl dhparam 2048', 'DH'], ['openssl passwd -1 x', 'MD5'], ['openssl pkcs12 -export -legacy', '3DES']])
+    assert.deepEqual(ziet(bron, 'shell'), [uit], bron);
+  assert.deepEqual(ziet('  - run: gpg --sign f', 'regels'), ['gpg asymmetrisch']);
+  assert.deepEqual(ziet('RUN sha1sum f', 'regels'), ['SHA-1']);
+  // Dezelfde woorden waar geen programma begint, en de vormen die niets ouds of asymmetrisch doen.
+  for (const bron of ['command -v gpg', 'apt-get install -y gpg age', 'echo age ssh', 'echo "draai md5sum f"', 'rsync -a k b', 'shasum -a 256 f', 'openssl passwd -6 x'])
+    assert.deepEqual(ziet(bron, 'shell'), [], bron);
+  assert.deepEqual(namen(scanJs("execSync('ssh-keygen -t rsa -f k'); execFileSync('/usr/bin/md5sum', [pad])")), ['MD5', 'RSA']);
+  assert.deepEqual(scanJs("keur('age', ['jaar', 'maand']); toon('ssh', [1])"), [], 'een veldnaam start geen programma');
 });
 
 test('openssl in een string en in een argumentenlijst van JavaScript telt mee', () => {

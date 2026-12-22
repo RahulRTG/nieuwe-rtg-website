@@ -2214,6 +2214,18 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
       vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/],
     ['een eigen standaardschil van de werkstroom, de storm zelf in bash', vervang('defaults:\n  run:\n    shell: bash\n', 'defaults:\n  run:\n' + SCHIL.slice(4),
       vervang(storm, storm + '        shell: bash\n')), scripts, /voor de storm.*schil/],
+    /* Naherstel van de slotkeuring, vondst 3: GitHub voegt de standaarden per
+       sleutel samen. Een job met `defaults: run: {}` zet geen schil, dus de
+       eigen standaardschil van de werkstroom geldt daar nog. Telde die niet
+       meer zodra de job een defaults-blok heeft (mutant KS13), dan hield de
+       Slotsuite het merk terwijl de binding en npm ci onder nep.sh draaien. */
+    ['een eigen standaardschil van de werkstroom onder een job met defaults zonder schil', vervang('defaults:\n  run:\n    shell: bash\n', 'defaults:\n  run:\n' + SCHIL.slice(4),
+      vervang(JOBKOP, JOBKOP.replace('    env:\n', '    defaults:\n      run: {}\n    env:\n'), vervang(storm, storm + '        shell: bash\n'))), scripts,
+      /voor de storm staat "Bron, runtime en schone commit binden" \(de stap draait in de schil "bash -e scripts\/nep\.sh \{0\}"/],
+    /* En `shell:` zonder waarde is in YAML null: gezet, en geen bash. Las de
+       laag dat als ongezet (KS12), dan ging de stap door zonder dat hier te
+       lezen is welke schil de keten hem dan geeft. */
+    ['npm ci met een lege schil', vervang(npmci, npmci + '        shell:\n'), scripts, /voor de storm staat "npm ci" \(de stap draait in de schil null en niet in bash\)/],
     /* Slotherstel, tegenkeuring 3, code: PRECIES EEN REGEL. `npm ci && npm run
        build` op een regel weigert op de vergelijking van die regel met de
        lijst, niet op de telling. Zonder de telling (mutant SB7), of met alleen
@@ -2230,6 +2242,17 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
     ['main en daarna de commit van de run', vervang(REF, REF.replace('${{ github.sha }}', 'main'),
       vervang(storm, CHECKOUT + '        with:\n          ref: ${{ github.sha }}\n' + storm)), scripts, /voor de storm.*tweede checkout/],
     ['een tweede checkout in een eigen map', vervang(storm, CHECKOUT + '        with:\n          path: tooling\n' + storm), scripts, /voor de storm.*tweede checkout/],
+    /* Naherstel van de slotkeuring, vondst 3: de drie gevallen hierboven zetten
+       de tweede checkout direct voor de storm, met een andere ref dan de
+       eerste. Weigerde de laag alleen de stap direct voor de storm (mutant
+       KC7), of alleen een andere ref (KC4), dan ging een checkout van main in
+       tooling/ voor npm ci door, of dezelfde commit nog eens in tooling/. In
+       de wortel hield de werkplaats (scripts/lib/werkstroom.js) die twee nog
+       tegen; in een eigen map niets. */
+    ['een tweede checkout van main in een eigen map, voor npm ci', vervang(npmci, CHECKOUT + '        with:\n          ref: main\n          path: tooling\n' + npmci), scripts,
+      /voor de storm.*tweede checkout/],
+    ['een tweede checkout van dezelfde commit in een eigen map', vervang(storm, CHECKOUT + '        with:\n          ref: ${{ github.sha }}\n          path: tooling\n' + storm), scripts,
+      /voor de storm.*tweede checkout/],
     /* Slotherstel, tegenkeuring 3, code: DE LEVENSCYCLUS VAN npm ci. De laag
        weigerde een haak van de storm zelf (prebeproeving) en keek niet naar
        wat `npm ci` uit package.json draait. Met `"prepare": "npm run build"`

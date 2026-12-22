@@ -1,13 +1,15 @@
 /* De kluis in hetzelfde proces als het geld, met een echte motor en echte
    bestanden. Gaat de kluis niet open, dan moet het geld doorlopen, moet elke
-   kluisroute zeggen waarom, en mag er geen byte van de kluis veranderen. */
+   kluisroute zeggen waarom, en mag er geen byte van de kluis veranderen. Gaat hij
+   wel open maar komt hij niet op schijf, dan moet dat ook te zien zijn. */
 use rtg_motor::json::{self, Json};
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 const TOKEN: &str = "token-van-deze-toets";
@@ -45,6 +47,23 @@ impl Proef {
             .env("RTG_MOTOR_TOKEN", TOKEN).env_remove("RTG_KLUIS_NEGEER_GEKNOEID");
         c
     }
+    /* Root leest en schrijft door bestandsrechten heen. Draait de toets als root, dan
+       draait de motor als `nobody` en is alles in de proefmap van hem; anders bewijst
+       een toets met rechten niets. */
+    #[cfg(unix)]
+    fn motor_zonder_voorrechten(&self) -> Command {
+        use std::os::unix::{fs::{chown, MetadataExt}, process::CommandExt};
+        let mut c = self.motor();
+        if fs::metadata(&self.map).unwrap().uid() == 0 {
+            let mut alles = vec![self.map.clone()];
+            while let Some(pad) = alles.pop() {
+                chown(&pad, Some(65534), Some(65534)).unwrap();
+                if pad.is_dir() { alles.extend(fs::read_dir(&pad).unwrap().map(|e| e.unwrap().path())); }
+            }
+            c.uid(65534).gid(65534);
+        }
+        c
+    }
     /// De flusher schrijft eerst de datafile en zet dan pas de generatie in de ring.
     fn wacht_op_generatie(&self, n: u32) {
         wacht("de flush van de kluis", || fs::read_to_string(self.pad("secret.key")).unwrap().ends_with(&format!("\ngen {}\n", n)));
@@ -63,13 +82,18 @@ fn wacht(waarop: &str, mut klaar: impl FnMut() -> bool) {
 }
 
 /// Een draaiende motor. Drop stopt hem, dus ook als een toets halverwege zakt.
-struct Motor { kind: Child, adres: String }
+struct Motor { kind: Child, adres: String, log: Arc<Mutex<String>>, lezer: Option<JoinHandle<()>> }
 
 impl Motor {
     fn start(mut opdracht: Command) -> Motor {
         let adres = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
-        let kind = opdracht.env("RTG_MOTOR_ADDR", &adres).stderr(Stdio::piped()).spawn().unwrap();
-        let mut m = Motor { kind, adres };
+        let mut kind = opdracht.env("RTG_MOTOR_ADDR", &adres).stderr(Stdio::piped()).spawn().unwrap();
+        let log = Arc::new(Mutex::new(String::new()));
+        let (uit, naar) = (kind.stderr.take().unwrap(), Arc::clone(&log));
+        let lezer = std::thread::spawn(move || for regel in BufReader::new(uit).lines().map_while(Result::ok) {
+            naar.lock().unwrap().push_str(&(regel + "\n"));
+        });
+        let mut m = Motor { kind, adres, log, lezer: Some(lezer) };
         wacht("een antwoord van de motor", || {
             if let Some(uit) = m.kind.try_wait().unwrap() { panic!("de motor stopte ({}): {}", uit, m.log()) }
             // 403 is een ander proces op deze poort: alleen onze motor kent dit token
@@ -87,10 +111,12 @@ impl Motor {
         Ok((kop.split(' ').nth(1).unwrap().parse().unwrap(), json::parse(inhoud).unwrap()))
     }
     fn vraag(&self, pad: &str, body: &str) -> (u16, Json) { self.verzoek(TOKEN, pad, body).unwrap() }
+    /// Wacht tot dit in het log staat, terwijl de motor draait.
+    fn wacht_op_log(&self, wat: &str) { wacht(wat, || self.log.lock().unwrap().contains(wat)); }
+    /// Het hele log van een motor die gestopt is.
     fn log(&mut self) -> String {
-        let mut log = String::new();
-        self.kind.stderr.take().unwrap().read_to_string(&mut log).unwrap();
-        log
+        self.lezer.take().unwrap().join().unwrap();
+        self.log.lock().unwrap().clone()
     }
     /// Stop hem hard, zoals een crash, en geef zijn log.
     fn stop(mut self) -> String { self.kind.kill().unwrap(); self.kind.wait().unwrap(); self.log() }
@@ -102,8 +128,7 @@ impl Drop for Motor {
 #[cfg(unix)]
 #[test]
 fn kluis_die_niet_open_kan_houdt_het_geld_niet_tegen_en_verliest_niets() {
-    use std::os::unix::fs::{chown, MetadataExt, PermissionsExt};
-    use std::os::unix::process::CommandExt;
+    use std::os::unix::fs::PermissionsExt;
     let p = Proef::nieuw("dicht");
     let (ring, data) = (p.pad("secret.key"), p.pad("kluis.json"));
     let ring_mag = |mode| fs::set_permissions(&ring, fs::Permissions::from_mode(mode)).unwrap();
@@ -116,19 +141,10 @@ fn kluis_die_niet_open_kan_houdt_het_geld_niet_tegen_en_verliest_niets() {
     assert!(!log.contains("KLUIS DICHT") && !log.contains("GEKNOEID"), "{}", log);
     let voor = (fs::read(&ring).unwrap(), fs::read(&data).unwrap());
 
-    /* Het motorproces mag de ring niet meer lezen, maar wel in de map schrijven:
-       precies de stand waarin er vroeger een verse sleutel overheen ging. Root leest
-       door rechten heen; dan draait de motor als `nobody`, anders bewijst dit niets. */
+    // Het motorproces mag de ring niet meer lezen, maar wel in de map schrijven:
+    // precies de stand waarin er vroeger een verse sleutel overheen ging.
     ring_mag(0o000);
-    let mut zonder_leesrecht = p.motor();
-    if fs::metadata(&p.map).unwrap().uid() == 0 {
-        for e in fs::read_dir(&p.map).unwrap().map(|e| e.unwrap().path()).filter(|e| *e != ring) {
-            chown(e, Some(65534), Some(65534)).unwrap();
-        }
-        chown(&p.map, Some(65534), Some(65534)).unwrap();
-        zonder_leesrecht.uid(65534).gid(65534);
-    }
-    let m = Motor::start(zonder_leesrecht);
+    let m = Motor::start(p.motor_zonder_voorrechten());
     assert_eq!(m.vraag("/api/pay/registreer", r#"{"codenaam":"NEVEL"}"#).0, 200);
     let (status, op) = m.vraag("/api/pay/oplaad", r#"{"codenaam":"NEVEL","centen":2500,"idem":"a"}"#);
     assert_eq!((status, op.i64_at("saldo")), (200, Some(2500)), "het geld draait door");
@@ -184,4 +200,73 @@ fn kluis_zonder_manifest_weigert_schrijven_tot_de_operator_hem_vrijgeeft() {
     let m = Motor::start(p.motor());
     assert!(!m.vraag("/api/kluis/status", "{}").1.bool_at("geknoeid"), "daarna kan de vlag er weer af");
     assert_eq!(m.vraag("/api/kluis/onthul", r#"{"key":"SPOOK"}"#).1.str_at("data"), Some("dossier van spook"));
+}
+
+/* Een record krijgt antwoord voordat het op schijf staat. Lukt het schrijven niet, dan
+   moeten de aanroeper, de status en het log dat zeggen, draait het geld door, en komt
+   het vanzelf goed zodra de schijf weer meewerkt. */
+#[cfg(unix)]
+#[test]
+fn storing_bij_het_schrijven_is_te_zien_en_gaat_vanzelf_over() {
+    use std::os::unix::fs::PermissionsExt;
+    let p = Proef::nieuw("storing");
+    let (map, ring, data) = (p.pad("sleutels"), p.pad("sleutels/secret.key"), p.pad("kluis.json"));
+    let map_mag = |mode| fs::set_permissions(&map, fs::Permissions::from_mode(mode)).unwrap();
+    let bewaar = |m: &Motor, key: &str| m.vraag("/api/kluis/bewaar", &format!(r#"{{"key":"{}","data":"dossier"}}"#, key));
+    let schrijf_fout = |m: &Motor| m.vraag("/api/kluis/status", "{}").1.str_at("laatsteSchrijfFout").unwrap_or("").to_string();
+    let motor = || { let mut c = p.motor_zonder_voorrechten(); c.env("RTG_KLUIS_KEY_FILE", &ring); c };
+
+    // de ring op een eigen plek waar de motor hem wel mag lezen maar niet mag bijschrijven
+    fs::create_dir(&map).unwrap();
+    fs::write(&ring, "5a".repeat(32)).unwrap();
+    map_mag(0o500);
+    let m = Motor::start(motor());
+    assert_eq!(schrijf_fout(&m), "", "zolang niemand iets bewaart is er niets mis");
+    for _ in 0..2 {
+        let (status, body) = bewaar(&m, "NEVEL");
+        assert!(status == 400 && body.dump().contains("sleutelring is niet te schrijven"), "{} {}", status, body.dump());
+    }
+    assert!(schrijf_fout(&m).starts_with("sleutelring is niet te schrijven"));
+    assert_eq!(m.vraag("/api/pay/registreer", r#"{"codenaam":"NEVEL"}"#).0, 200, "het geld draait door");
+    m.wacht_op_log("kluis NIET weggeschreven: sleutelring is niet te schrijven");
+    assert!(!data.exists());
+    map_mag(0o700);
+    wacht("een kluis die weer aanneemt", || bewaar(&m, "NEVEL").0 == 200);
+
+    // en dan de datafile: het record is al aangenomen voordat dat mislukt
+    wacht("het eerste record op schijf", || fs::read_to_string(&ring).unwrap().ends_with("\ngen 1\n"));
+    fs::create_dir(p.pad("kluis.json.tmp")).unwrap();
+    assert_eq!(bewaar(&m, "SPOOK").0, 200);
+    m.wacht_op_log("kluis NIET weggeschreven: kluisbestand is niet te schrijven");
+    assert!(schrijf_fout(&m).starts_with("kluisbestand is niet te schrijven"));
+    assert_eq!(bewaar(&m, "MIST").0, 400, "er komt niets bij wat de schijf niet haalt");
+    fs::remove_dir(p.pad("kluis.json.tmp")).unwrap();
+    wacht("het tweede record op schijf", || schrijf_fout(&m).is_empty() && fs::read_to_string(&data).unwrap().contains("SPOOK"));
+    let log = m.stop();
+    assert_eq!(log.matches("kluis NIET weggeschreven").count(), 2, "een regel per storing: {}", log);
+    let m = Motor::start(motor());
+    for key in ["NEVEL", "SPOOK"] {
+        assert_eq!(m.vraag("/api/kluis/onthul", &format!(r#"{{"key":"{}"}}"#, key)).1.str_at("data"), Some("dossier"));
+    }
+}
+
+/* Een harde stop tussen de eerste datafile en het anker. Nagebootst door de ring van voor
+   die flush terug te zetten: dat is wat er dan op schijf staat. Blijft hij zo staan, dan
+   gaat een weggehaalde datafile door voor een eerste start. */
+#[test]
+fn harde_stop_voor_het_anker_verbergt_geen_weggehaalde_datafile() {
+    let p = Proef::nieuw("anker");
+    let geknoeid = |m: &Motor| m.vraag("/api/kluis/status", "{}").1.bool_at("geknoeid");
+    let m = Motor::start(p.motor());
+    let ring = fs::read(p.pad("secret.key")).unwrap();
+    assert_eq!(m.vraag("/api/kluis/bewaar", r#"{"key":"NEVEL","data":"dossier"}"#).0, 200);
+    p.wacht_op_generatie(1);
+    m.stop();
+    fs::write(p.pad("secret.key"), ring).unwrap();
+    let m = Motor::start(p.motor());
+    assert!(!geknoeid(&m), "een datafile die voorloopt is geen terugrol");
+    p.wacht_op_generatie(1);
+    m.stop();
+    fs::remove_file(p.pad("kluis.json")).unwrap();
+    assert!(geknoeid(&Motor::start(p.motor())));
 }

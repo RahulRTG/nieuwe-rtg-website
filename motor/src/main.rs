@@ -128,33 +128,25 @@ fn open_kluis() -> Result<rtg_motor::kluis::Kluis, String> {
 }
 
 /* Write-behind voor de kluis: elke ~500 ms een versleutelde snapshot als er iets
-   veranderde. De klaartekst raakt de schijf nooit. */
+   veranderde. De klaartekst raakt de schijf nooit. Een storing melden we één keer en
+   niet twee keer per seconde; de status toont hem zolang hij duurt. */
 fn start_kluis_flusher(kluis: Arc<std::sync::Mutex<rtg_motor::kluis::Kluis>>) {
+    let mut gemeld = false;
     thread::spawn(move || loop {
         thread::sleep(Duration::from_millis(500));
-        let (pad, tekst) = {
-            let mut k = kluis.lock().unwrap();
-            if !k.vuil {
-                continue;
+        match rtg_motor::kluis::Kluis::flush(&kluis) {
+            Ok(()) => {
+                if gemeld {
+                    eprintln!("[motor] kluis staat weer op schijf.");
+                }
+                gemeld = false;
             }
-            /* Staat de kluis op geknoeid, dan NIET zegelen: een verse
-               momentopname zou een geldig manifest over de gemanipuleerde stand
-               schrijven en zo het bewijs uitwissen. */
-            if !k.mag_schrijven() {
-                k.vuil = false;
-                eprintln!("[motor] kluis GEKNOEID: flush overgeslagen, datafile blijft ongemoeid voor onderzoek.");
-                continue;
+            Err(e) => {
+                if !gemeld {
+                    eprintln!("[motor] kluis NIET weggeschreven: {}. De vorige stand blijft staan en er komt niets nieuws bij; elke halve seconde een nieuwe poging.", e);
+                }
+                gemeld = true;
             }
-            k.vuil = false;
-            // momentopname bumpt de generatie en zegelt een vers manifest mee
-            (k.pad().to_path_buf(), k.momentopname().dump())
-        };
-        let tmp = pad.with_extension("tmp");
-        if fs::write(&tmp, tekst.as_bytes()).is_ok() && fs::rename(&tmp, &pad).is_ok() {
-            // datafile staat -> anker nu de generatie in de keyring (hoogste
-            // waarmerk). Volgorde datafile-eerst voorkomt een valse terugrol-
-            // melding na een crash tussen beide schrijfacties.
-            let _ = kluis.lock().unwrap().anker();
         }
     });
 }
@@ -169,6 +161,7 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
             .set("sleutelversies", Json::Num(k.sleutelversies() as f64))
             .set("integriteit", Json::Str(if k.geknoeid { "GEKNOEID: manifest klopt niet of ontbreekt (record gewist of teruggerold)".into() } else { "ok: manifest sluit (anti-wis + anti-terugrol)".to_string() }))
             .set("geknoeid", Json::Bool(k.geknoeid))
+            .set("laatsteSchrijfFout", k.schrijf_fout.clone().map(Json::Str).unwrap_or(Json::Null))
             .set("sleutelVingerafdruk", Json::Str(k.vingerafdruk().to_string()));
         return Response { status: 200, body: b.dump() };
     }

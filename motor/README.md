@@ -51,7 +51,7 @@ Omgeving:
 | `RTG_MOTOR_MAXCONN`| `1024`                 | plafond gelijktijdige verbindingen|
 | `RTG_MOTOR_DATA`   | `motor-data/state.json`| snapshot-bestand (durability)     |
 | `RTG_MOTOR_TOKEN`  | *(leeg)*               | gedeeld geheim voor de poortwacht (min. 16 tekens) |
-| `RTG_KLUIS_KEY_FILE` | `motor-data/secret.key`| sleutelring van de kluis          |
+| `RTG_KLUIS_KEY_FILE` | `motor-data/secret.key`| sleutelring van de kluis; moet schrijfbaar blijven, want de motor zet er de generatie in en bij een rotatie de nieuwe sleutel |
 | `RTG_KLUIS_DATA`   | `motor-data/kluis.json`| versleutelde records van de kluis |
 | `RTG_KLUIS_NEGEER_GEKNOEID` | *(leeg)*      | `1` = schrijven toestaan ondanks een kluis-manifest dat niet klopt of ontbreekt |
 
@@ -234,6 +234,12 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     twee bestanden niet mee: wie de kluis in gebruik neemt, regelt daar eerst een
     back-up voor. Kopieer ze samen en met de motor stil, want met een flush of een
     rotatie ertussen horen sleutelring en datafile niet meer bij elkaar.
+  - **Wegschrijven:** een 200 op `/api/kluis/bewaar` betekent aangenomen; binnen
+    ongeveer een halve seconde staat het record op schijf, met `fsync` op bestand
+    en map. Lukt dat niet, dan staat de reden één keer in het log en zolang de
+    storing duurt als `laatsteSchrijfFout` in de status, en neemt de kluis niets
+    nieuws aan tot het weer lukt. Wat al was aangenomen blijft klaarstaan; stopt
+    de motor tijdens de storing, dan is dat deel weg.
   - **Sleutel wissen bij afsluiten** (zeroize-on-drop over de hele keyring,
     black_box-beschermd).
   - Verse willekeurige nonce per record (/dev/urandom), sleutel gescheiden van de

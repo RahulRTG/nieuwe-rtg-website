@@ -34,11 +34,14 @@
       zijn: een nieuwe sleutel over een kapotte ring heen maakt elk record
       voorgoed onleesbaar. De motor draait dan door zonder kluis (zie main.rs). */
 use crate::aead;
+use crate::duurzaam::sync_dir;
 use crate::json::Json;
+use crate::snapshotkluis::schrijf_sync;
 use std::collections::HashMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 const NONCE_LEN: usize = 24; // XChaCha20: 24-byte nonce -> geen collision-zorg
 const SLEUTEL_LEN: usize = 32;
@@ -56,6 +59,10 @@ pub struct Kluis {
     generatie: u64,      // monotone teller; leeft ook in het sleutelbestand
     pub geknoeid: bool,  // true = manifest klopt niet of ontbreekt (gewist of teruggerold)
     pub vuil: bool,
+    duurzaam: u64,       // de generatie die zeker in de datafile staat; alleen die mag in de ring
+    in_ring: u64,        // de generatie die nu in de ring op schijf staat
+    ring_beproefd: bool, // dit proces heeft de ring zelf weten te schrijven
+    pub schrijf_fout: Option<String>, // waarom de laatste poging niet op schijf kwam
 }
 
 fn naar_hex(b: &[u8]) -> String {
@@ -123,15 +130,31 @@ fn vingerafdruk(sleutel: &[u8; SLEUTEL_LEN]) -> String {
     naar_hex(&aead::sleutel_afdruk(sleutel))
 }
 
-/* Schrijf de keyring atomair naar schijf: alle sleutels als hex, één per regel,
-   oudste eerst. Temp-bestand + fsync + rename, zodat de keyring nooit half op
-   schijf staat. Rechten 600 (alleen de eigenaar). Dit MOET slagen vóór we
+/* Vervang een bestand in één keer, en zo dat het een stroomuitval overleeft: eerst
+   de inhoud op schijf, dan de naam, dan de map. Zonder de eerste stap staat er na een
+   uitval een leeg bestand onder de goede naam.
+
+   Het tijdelijke bestand is altijd vers en van ons (`create_new`, rechten 600). Wat
+   er al onder die naam staat gaat eerst weg: heeft een ander het klaargezet, dan zou
+   de sleutelring in een bestand komen dat van hem blijft. De naam is de hele
+   bestandsnaam plus .tmp; met `with_extension` delen `kluis.key` en `kluis.json` er
+   een en kan de ring in de datafile belanden. */
+fn vervang(pad: &Path, tekst: &str) -> Result<(), String> {
+    let mut tmp = pad.as_os_str().to_os_string();
+    tmp.push(".tmp");
+    let tmp = PathBuf::from(tmp);
+    if staat_er(&tmp, "tijdelijk bestand")? {
+        fs::remove_file(&tmp).map_err(|e| format!("tijdelijk bestand is niet weg te halen: {}", e))?;
+    }
+    schrijf_sync(&tmp, tekst, true)?;
+    fs::rename(&tmp, pad).and_then(|_| sync_dir(pad)).map_err(|e| e.to_string())
+}
+
+/* Schrijf de keyring naar schijf: alle sleutels als hex, één per regel, oudste
+   eerst. Hij staat er nooit half (zie `vervang`). Dit MOET slagen vóór we
    records hersleutelen, anders zou een crash een blob naar een sleutel laten
    wijzen die de schijf niet kent. */
-fn schrijf_keyring(pad: &Path, sleutels: &[[u8; SLEUTEL_LEN]], generatie: u64) -> io::Result<()> {
-    if let Some(dir) = pad.parent() {
-        let _ = fs::create_dir_all(dir);
-    }
+fn schrijf_keyring(pad: &Path, sleutels: &[[u8; SLEUTEL_LEN]], generatie: u64) -> Result<(), String> {
     let mut tekst = String::with_capacity(sleutels.len() * (SLEUTEL_LEN * 2 + 1) + 16);
     for k in sleutels {
         tekst.push_str(&naar_hex(k));
@@ -140,25 +163,7 @@ fn schrijf_keyring(pad: &Path, sleutels: &[[u8; SLEUTEL_LEN]], generatie: u64) -
     // de generatie is het anti-terugrol-anker: hij leeft NAAST de datafile, zodat
     // een teruggerolde datafile (met een oudere manifest-generatie) opvalt.
     tekst.push_str(&format!("gen {}\n", generatie));
-    let tmp = pad.with_extension("tmp");
-    {
-        use std::io::Write;
-        let mut f = fs::File::create(&tmp)?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let _ = f.set_permissions(fs::Permissions::from_mode(0o600));
-        }
-        f.write_all(tekst.as_bytes())?;
-        f.sync_all()?; // op schijf vóór de rename -> crash-veilig
-    }
-    fs::rename(&tmp, pad)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(pad, fs::Permissions::from_mode(0o600));
-    }
-    Ok(())
+    vervang(pad, &tekst)
 }
 
 /* Staat er iets op dit pad? Bewust niet `Path::exists`: dat zegt ook "nee" als we
@@ -197,7 +202,13 @@ fn laad_of_maak_keyring(pad: &Path, heeft_data: bool) -> Result<(Vec<[u8; SLEUTE
         let mut k = [0u8; SLEUTEL_LEN];
         aead::os_random(&mut k).map_err(|e| format!("geen willekeur voor een sleutel: {}", e))?;
         ring.push(k);
-        schrijf_keyring(pad, &ring, 0).map_err(|e| format!("nieuwe sleutelring is niet te schrijven: {}", e))?;
+        /* Eerst de naam, dan pas de sleutel. Van twee motoren die tegelijk voor het
+           eerst starten krijgt er zo maar één de naam; anders houden ze elk een eigen
+           sleutel, en één daarvan staat nergens op schijf. Lukt het schrijven niet, dan
+           komt de naam weer vrij voor een volgende start. */
+        schrijf_sync(pad, "", true)
+            .and_then(|_| schrijf_keyring(pad, &ring, 0).inspect_err(|_| { let _ = fs::remove_file(pad); }))
+            .map_err(|e| format!("nieuwe sleutelring is niet te schrijven: {}", e))?;
         return Ok((ring, 0));
     }
     let tekst = fs::read_to_string(pad).map_err(|e| format!("sleutelring is niet leesbaar: {}", e))?;
@@ -234,24 +245,34 @@ impl Kluis {
        eerstvolgende flush leeg. Eerst de ring lezen, dan de datafile: de flusher
        schrijft andersom, dus een flush ertussen lijkt nooit op een terugrol. */
     pub fn open(sleutel_pad: &Path, data_pad: &Path) -> Result<Kluis, String> {
-        let heeft_data = staat_er(data_pad, "kluisbestand")?;
-        let (sleutels, keyring_gen) = laad_of_maak_keyring(sleutel_pad, heeft_data)?;
+        /* Het echte, volledige pad. Schrijven vervangt een bestand, en dat moet het
+           bestand zelf zijn en niet de koppeling ernaartoe. Een leeg pad ketst hier af. */
+        let volledig = |pad: &Path, wat: &str| fs::canonicalize(pad).or_else(|_| std::path::absolute(pad))
+            .map_err(|e| format!("pad van {} is niet te gebruiken: {}", wat, e));
+        let sleutel_pad = volledig(sleutel_pad, "de sleutelring")?;
+        let data_pad = volledig(data_pad, "het kluisbestand")?;
+        let heeft_data = staat_er(&data_pad, "kluisbestand")?;
+        let (sleutels, keyring_gen) = laad_of_maak_keyring(&sleutel_pad, heeft_data)?;
         let vaf = vingerafdruk(&sleutels[sleutels.len() - 1]);
         // nu al in `k`: ketst de datafile hieronder af, dan wist Drop de sleutels
         let mut k = Kluis {
             sleutels,
-            sleutel_pad: sleutel_pad.to_path_buf(),
+            sleutel_pad,
             vingerafdruk: vaf,
             store: HashMap::new(),
-            pad: data_pad.to_path_buf(),
+            pad: data_pad,
             generatie: keyring_gen,
             geknoeid: false,
             vuil: false,
+            duurzaam: keyring_gen,
+            in_ring: keyring_gen,
+            ring_beproefd: false,
+            schrijf_fout: None,
         };
         let mut manifest_blob: Option<Vec<u8>> = None;
         let mut leeg = true;
         if heeft_data {
-            let tekst = fs::read_to_string(data_pad).map_err(|e| format!("kluisbestand is niet leesbaar: {}", e))?;
+            let tekst = fs::read_to_string(&k.pad).map_err(|e| format!("kluisbestand is niet leesbaar: {}", e))?;
             let m = match crate::json::parse(&tekst) {
                 Ok(Json::Obj(m)) => m,
                 _ => return Err("kluisbestand is beschadigd: geen geldige JSON".into()),
@@ -276,7 +297,7 @@ impl Kluis {
         // ontbrekend manifest een weggehaald manifest.
         if let Some(blob) = manifest_blob {
             match k.verifieer_manifest(&blob, keyring_gen) {
-                Some(gen) => { k.geknoeid = false; k.generatie = gen.max(keyring_gen); }
+                Some(gen) => { k.generatie = gen; k.duurzaam = gen; }
                 None => { k.geknoeid = true; }
             }
         } else {
@@ -307,12 +328,39 @@ impl Kluis {
        platform niet stilleggen, en `onthul` verandert niets op schijf.
 
        Vrijgeven doet een operator bewust, met RTG_KLUIS_NEGEER_GEKNOEID=1 (dat
-       zet `geknoeid` bij het openen niet). */
-    fn schrijfslot(&self) -> Result<(), String> {
+       zet `geknoeid` bij het openen niet).
+
+       Hetzelfde slot houdt tegen wat toch niet op schijf komt. Een aangenomen record
+       staat eerst alleen in het geheugen, dus na een mislukte schrijfactie nemen we
+       niets meer aan tot het weer lukt. En de ring moet in dit proces één keer
+       geschreven zijn: kan dat niet, dan blijft zijn generatie staan en lijkt een
+       weggehaalde datafile later op een eerste start. */
+    fn schrijfslot(&mut self) -> Result<(), String> {
         if self.geknoeid {
             return Err("Kluis staat op GEKNOEID (manifest klopt niet of ontbreekt): schrijven geweigerd om het bewijs te bewaren. Onderzoek de datafile; zet RTG_KLUIS_NEGEER_GEKNOEID=1 om bewust door te gaan.".into());
         }
-        Ok(())
+        let fout = match &self.schrijf_fout {
+            None if !self.ring_beproefd => self.schrijf_ring().err(),
+            fout => fout.clone(),
+        };
+        match fout {
+            Some(e) => Err(format!("Kluis neemt niets aan zolang hij niet op schijf komt: {}.", e)),
+            None => Ok(()),
+        }
+    }
+
+    /* Zet de sleutels op schijf, met de generatie die zeker in de datafile staat. Dus
+       nooit `generatie` zelf: die loopt al vooruit terwijl de flusher nog schrijft, en
+       een ring die voorloopt leest bij het openen als een teruggerolde datafile. */
+    fn schrijf_ring(&mut self) -> Result<(), String> {
+        let uit = schrijf_keyring(&self.sleutel_pad, &self.sleutels, self.duurzaam)
+            .map_err(|e| format!("sleutelring is niet te schrijven: {}", e));
+        if uit.is_ok() {
+            self.in_ring = self.duurzaam;
+            self.ring_beproefd = true;
+        }
+        self.schrijf_fout = uit.as_ref().err().cloned();
+        uit
     }
 
     /// Mag er naar schijf geschreven worden? De flusher vraagt dit voor hij zegelt.
@@ -385,9 +433,7 @@ impl Kluis {
        versleuteld met de ACTIEVE sleutel en gebonden aan de codenaam (AAD). De
        klaartekst raakt de schijf nooit onversleuteld. */
     pub fn bewaar(&mut self, key: &str, klaartekst: &str) -> Result<(), String> {
-        if let Err(e) = self.schrijfslot() {
-            return Err(e);
-        }
+        self.schrijfslot()?;
         if key.is_empty() {
             return Err("Geen sleutel.".into());
         }
@@ -547,11 +593,43 @@ impl Kluis {
 
     /* Anker de generatie: schrijf de keyring met de huidige generatie als hoogste
        waarmerk. Roep dit ná het wegschrijven van de datafile aan. */
-    pub fn anker(&self) -> io::Result<()> {
-        schrijf_keyring(&self.sleutel_pad, &self.sleutels, self.generatie)
+    pub fn anker(&mut self) -> Result<(), String> {
+        self.duurzaam = self.generatie;
+        self.schrijf_ring()
     }
-    pub fn pad(&self) -> &Path {
-        &self.pad
+
+    /* Eén ronde van de flusher: zet op schijf wat er veranderd is. Eerst de datafile,
+       dan pas het anker, zodat een crash ertussen geen valse terugrol-melding geeft.
+       De datafile schrijven we buiten het slot; lezen wacht dus niet op de schijf.
+
+       Lukt iets niet, dan blijft het staan en probeert de volgende ronde het opnieuw.
+       Dat geldt ook voor een ring die achterloopt: na een harde stop tussen datafile
+       en anker trekt de eerste ronde hem bij. Niet al bij het openen, want een tweede
+       motor die op de bezette poort afketst mag de ring niet aanraken.
+
+       Er is één flusher. Twee tegelijk zouden elkaars tijdelijke bestand pakken. */
+    pub fn flush(kluis: &Mutex<Kluis>) -> Result<(), String> {
+        let mut k = kluis.lock().unwrap();
+        if !k.mag_schrijven() {
+            return Ok(()); // een vers manifest over een gemanipuleerde stand wist het bewijs uit
+        }
+        if k.vuil {
+            let (pad, tekst) = (k.pad.clone(), k.momentopname().dump());
+            k.vuil = false;
+            drop(k);
+            let uit = vervang(&pad, &tekst).map_err(|e| format!("kluisbestand is niet te schrijven: {}", e));
+            k = kluis.lock().unwrap();
+            if uit.is_err() {
+                k.vuil = true;
+                k.schrijf_fout = uit.as_ref().err().cloned();
+                return uit;
+            }
+            return k.anker();
+        }
+        if k.in_ring < k.duurzaam || k.schrijf_fout.is_some() {
+            return k.schrijf_ring();
+        }
+        Ok(())
     }
 }
 
@@ -913,13 +991,21 @@ mod tests {
         (d, kp, dp)
     }
 
-    /// Alles wat er in de map staat, zodat "er is niets geschreven" na te tellen is.
-    fn inhoud(d: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+    /// Alles wat er in de map staat, zodat "er is niets geschreven" na te tellen is. Met het
+    /// inodenummer: een bestand vervangen door dezelfde inhoud is ook schrijven.
+    fn inhoud(d: &Path) -> Vec<(PathBuf, u64, Option<Vec<u8>>)> {
+        #[cfg(unix)]
+        let nummer = |p: &Path| std::os::unix::fs::MetadataExt::ino(&std::fs::symlink_metadata(p).unwrap());
+        #[cfg(not(unix))]
+        let nummer = |_: &Path| 0;
         let mut uit: Vec<_> = std::fs::read_dir(d).unwrap().map(|e| e.unwrap().path())
-            .map(|p| { let b = std::fs::read(&p).ok(); (p, b) }).collect();
+            .map(|p| (p.clone(), nummer(&p), std::fs::read(&p).ok())).collect();
         uit.sort();
         uit
     }
+
+    /// Een kluis zoals main.rs hem draait: achter een slot, met `Kluis::flush` als schrijver.
+    fn in_bedrijf(kp: &Path, dp: &Path) -> Mutex<Kluis> { Mutex::new(Kluis::open(kp, dp).unwrap()) }
 
     /// Openen moet mislukken en op schijf niets veranderen. Geeft de reden terug.
     fn blijft_dicht(d: &Path, kp: &Path, dp: &Path, wat: &str) -> String {
@@ -938,7 +1024,8 @@ mod tests {
         assert_eq!((k.sleutelversies(), k.aantal(), k.generatie), (2, 2, 2));
         assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel", "onder de eerste sleutel");
         assert_eq!(k.onthul("SPOOK").unwrap(), "dossier van spook", "onder de nieuwste sleutel");
-        assert_eq!(inhoud(&d), voor, "alleen openen schrijft niets");
+        Kluis::flush(&in_bedrijf(&kp, &dp)).unwrap();
+        assert_eq!(inhoud(&d), voor, "openen schrijft niets, en een ronde zonder wijziging ook niet");
         k.bewaar("MIST", "kan er gewoon bij").unwrap();
         std::fs::remove_dir_all(&d).ok();
 
@@ -975,7 +1062,7 @@ mod tests {
 
         // een ring die niet op schijf komt, is geen ring: na een herstart is hij weg
         let (d, kp, dp) = leg_neer(None, None);
-        std::fs::create_dir(d.join("secret.tmp")).unwrap();
+        std::fs::create_dir(d.join("secret.key.tmp")).unwrap();
         assert!(blijft_dicht(&d, &kp, &dp, "tijdelijk bestand bezet").starts_with("nieuwe sleutelring is niet te schrijven"));
         std::fs::remove_dir_all(&d).ok();
     }
@@ -1062,6 +1149,8 @@ mod tests {
             assert!(k.geknoeid && !k.mag_schrijven(), "{}: moet opvallen", wat);
             assert!(k.bewaar("NIEUW", "x").is_err(), "{}: schrijven moet geweigerd zijn", wat);
             assert_eq!(k.onthul("NEVEL").is_some(), nevel_leest, "{}: lezen blijft werken", wat);
+            k.vuil = true; // en al stond er iets klaar: de flusher zegelt er niets overheen
+            Kluis::flush(&Mutex::new(k)).unwrap();
             assert_eq!(inhoud(&d), voor, "{}: het bewijs blijft staan", wat);
             std::fs::remove_dir_all(&d).ok();
         }
@@ -1091,6 +1180,204 @@ mod tests {
         let (d, kp, geen_map) = leg_neer(None, Some("een bestand waar een map hoort"));
         let reden = blijft_dicht(&d, &kp, &geen_map.join("kluis.json"), "pad loopt dood");
         assert!(reden.starts_with("kluisbestand is niet te bereiken"), "{}", reden);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een record krijgt antwoord voordat het op schijf staat. Komt de datafile er dan
+       niet, dan mag dat niet stil blijven: het record blijft klaarstaan, er komt niets
+       nieuws bij, en zodra schrijven weer lukt staat het er alsnog. */
+    #[test]
+    fn mislukte_datafile_blijft_klaarstaan_en_houdt_nieuwe_records_tegen() {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let bezet = d.join("kluis.json.tmp");
+        std::fs::create_dir(&bezet).unwrap();
+        let k = in_bedrijf(&kp, &dp);
+        k.lock().unwrap().bewaar("MIST", "een").unwrap();
+        for _ in 0..2 {
+            let fout = Kluis::flush(&k).unwrap_err();
+            assert!(fout.starts_with("kluisbestand is niet te schrijven"), "{}", fout);
+            let mut k = k.lock().unwrap();
+            assert_eq!(k.schrijf_fout.as_ref(), Some(&fout));
+            assert!(k.bewaar("LATER", "x").unwrap_err().contains(&fout));
+            assert_eq!(k.aantal(), 3, "het eerste record staat nog klaar, het tweede is geweigerd");
+        }
+        assert_eq!(std::fs::read_to_string(&dp).unwrap(), OUDE_DATA, "de vorige stand staat er nog");
+        std::fs::remove_dir(&bezet).unwrap();
+        Kluis::flush(&k).unwrap();
+        k.lock().unwrap().bewaar("LATER", "twee").unwrap();
+        Kluis::flush(&k).unwrap();
+        let na = Kluis::open(&kp, &dp).unwrap();
+        assert!(!na.geknoeid);
+        assert_eq!((na.onthul("MIST").as_deref(), na.onthul("LATER").as_deref()), (Some("een"), Some("twee")));
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Kan de motor de ring niet schrijven, dan blijft de generatie daarin staan en is een
+       weggehaalde datafile later niet van een eerste start te onderscheiden. Dat moet
+       blijken voor het eerste record en niet erna. */
+    #[test]
+    fn ring_die_niet_te_schrijven_is_neemt_geen_record_aan() {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let bezet = d.join("secret.key.tmp");
+        std::fs::create_dir(&bezet).unwrap();
+        let voor = inhoud(&d);
+        let k = in_bedrijf(&kp, &dp);
+        for _ in 0..2 {
+            let fout = k.lock().unwrap().bewaar("MIST", "een").unwrap_err();
+            assert!(fout.contains("sleutelring is niet te schrijven"), "{}", fout);
+            assert!(Kluis::flush(&k).is_err(), "de flusher meldt het en blijft het proberen");
+        }
+        {
+            let mut k = k.lock().unwrap();
+            assert!(k.roteer_sleutel().is_err());
+            assert_eq!((k.aantal(), k.sleutelversies()), (2, 2), "niets aangenomen");
+            assert_eq!(k.onthul("NEVEL").unwrap(), "dossier van nevel", "lezen blijft werken");
+        }
+        assert_eq!(inhoud(&d), voor);
+        std::fs::remove_dir(&bezet).unwrap();
+        Kluis::flush(&k).unwrap();
+        k.lock().unwrap().bewaar("MIST", "een").unwrap();
+        Kluis::flush(&k).unwrap();
+        assert!(std::fs::read_to_string(&kp).unwrap().ends_with("\ngen 3\n"));
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een harde stop tussen de eerste datafile en het anker laat de ring op generatie nul
+       achter. Trekt niemand hem bij, dan gaat een weggehaalde datafile daarna door voor
+       een eerste start. */
+    #[test]
+    fn ring_die_achterloopt_wordt_bijgetrokken() {
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.replace("gen 2", "gen 0").as_bytes()), Some(OUDE_DATA));
+        let voor = inhoud(&d);
+        let k = in_bedrijf(&kp, &dp);
+        assert!(!k.lock().unwrap().geknoeid, "een datafile die voorloopt is geen terugrol");
+        assert_eq!(inhoud(&d), voor, "openen zelf schrijft niets");
+        Kluis::flush(&k).unwrap();
+        assert_eq!(std::fs::read_to_string(&kp).unwrap(), OUDE_RING);
+        std::fs::remove_file(&dp).unwrap();
+        assert!(Kluis::open(&kp, &dp).unwrap().geknoeid);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Staat de inhoud op schijf voordat de naam wisselt? De kernel telt per thread hoeveel
+       nog niet weggeschreven data er met een bestand verdwijnt. Halen we het meteen weg en
+       loopt die teller op, dan had een stroomuitval een leeg bestand achtergelaten. Op een
+       tmpfs telt hij nooit: daar bewijst deze toets niets. */
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn weggeschreven_bestand_overleeft_een_stroomuitval() {
+        fn verdwijnt(weg: &Path) -> Option<u64> {
+            let teller = || std::fs::read_to_string("/proc/thread-self/io").ok()?.lines()
+                .find_map(|r| r.strip_prefix("cancelled_write_bytes: ")?.parse::<u64>().ok());
+            let voor = teller()?;
+            std::fs::remove_file(weg).ok()?;
+            Some(teller()? - voor)
+        }
+        let (d, _, dp) = leg_neer(None, Some(OUDE_DATA));
+        if verdwijnt(&dp).unwrap_or(0) == 0 {
+            eprintln!("niet getoetst: {} houdt niet bij wat er nog niet op schijf staat", d.display());
+            return;
+        }
+        super::vervang(&dp, OUDE_DATA).unwrap();
+        assert_eq!(verdwijnt(&dp), Some(0));
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Wie in de map mag schrijven kan het tijdelijke bestand klaarzetten: als eigen bestand
+       dat hij al open heeft, of als koppeling naar elders. De sleutels horen in geen van
+       beide terecht te komen. */
+    #[cfg(unix)]
+    #[test]
+    fn tijdelijk_bestand_van_een_ander_krijgt_de_sleutels_niet() {
+        use std::io::Read;
+        use std::os::unix::fs::PermissionsExt;
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(OUDE_DATA));
+        let elders = d.join("elders");
+        std::fs::write(&elders, "van een ander").unwrap();
+        for koppeling in [false, true] {
+            // de tweede naam is die van de vorige motor
+            let klaargezet = ["secret.key.tmp", "secret.tmp"].map(|naam| {
+                let _ = std::fs::remove_file(d.join(naam));
+                if koppeling { std::os::unix::fs::symlink(&elders, d.join(naam)).unwrap() } else { std::fs::write(d.join(naam), "").unwrap() }
+                std::fs::File::open(d.join(naam)).unwrap()
+            });
+            let k = in_bedrijf(&kp, &dp);
+            k.lock().unwrap().bewaar("MIST", "een").unwrap();
+            Kluis::flush(&k).unwrap();
+            for mut greep in klaargezet {
+                let mut gelezen = String::new();
+                greep.read_to_string(&mut gelezen).unwrap();
+                assert_eq!(gelezen, if koppeling { "van een ander" } else { "" }, "de ring kwam bij een ander terecht");
+            }
+            let ring = std::fs::symlink_metadata(&kp).unwrap();
+            assert!(ring.is_file() && ring.permissions().mode() & 0o777 == 0o600);
+        }
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* `kluis.key` naast `kluis.json` is een gewone keuze. Delen ze een tijdelijk bestand,
+       dan kan een rotatie tijdens een flush de sleutels in de datafile zetten. */
+    #[test]
+    fn ring_en_datafile_delen_geen_tijdelijk_bestand() {
+        let d = tmp();
+        let (kp, dp) = (d.join("kluis.key"), d.join("kluis.json"));
+        let bezet = |naam: &str| std::fs::create_dir(d.join(naam)).unwrap();
+        bezet("kluis.tmp");
+        let k = in_bedrijf(&kp, &dp);
+        k.lock().unwrap().bewaar("NEVEL", "een").unwrap();
+        Kluis::flush(&k).unwrap();
+        bezet("kluis.json.tmp");
+        assert!(super::vervang(&dp, "{}").is_err());
+        super::vervang(&kp, OUDE_RING).unwrap();
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Twee motoren die tegelijk voor het eerst starten: wie opengaat, heeft de sleutel die
+       op schijf staat. */
+    #[test]
+    fn gelijktijdige_eerste_start_houdt_een_sleutel_over() {
+        for _ in 0..25 {
+            let (d, kp, dp) = leg_neer(None, None);
+            let samen = std::sync::Barrier::new(6);
+            let een = || { samen.wait(); Kluis::open(&kp, &dp).ok().map(|k| k.vingerafdruk().to_string()) };
+            let open: Vec<Option<String>> = std::thread::scope(|s| {
+                let alle: Vec<_> = (0..6).map(|_| s.spawn(een)).collect();
+                alle.into_iter().map(|t| t.join().unwrap()).collect()
+            });
+            let op_schijf = Kluis::open(&kp, &dp).unwrap().vingerafdruk().to_string();
+            assert!(open.iter().flatten().count() > 0, "er moet er een gewoon starten");
+            assert!(open.iter().flatten().all(|v| *v == op_schijf), "{:?} naast {}", open, op_schijf);
+            std::fs::remove_dir_all(&d).ok();
+        }
+    }
+
+    /* Een sleutelring op een eigen volume staat er vaak als koppeling. Schrijven moet dan
+       daar gebeuren: anders komt er een los bestand voor in de plaats en mist het volume
+       de volgende sleutel. */
+    #[cfg(unix)]
+    #[test]
+    fn koppeling_naar_de_ring_blijft_een_koppeling() {
+        let (d, kp, dp) = leg_neer(None, Some(OUDE_DATA));
+        let volume = d.join("volume");
+        std::fs::create_dir(&volume).unwrap();
+        std::fs::write(volume.join("secret.key"), OUDE_RING).unwrap();
+        std::os::unix::fs::symlink(volume.join("secret.key"), &kp).unwrap();
+        let k = in_bedrijf(&kp, &dp);
+        k.lock().unwrap().bewaar("MIST", "een").unwrap();
+        Kluis::flush(&k).unwrap();
+        assert!(std::fs::symlink_metadata(&kp).unwrap().file_type().is_symlink());
+        assert!(std::fs::read_to_string(volume.join("secret.key")).unwrap().ends_with("\ngen 3\n"));
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een lege omgevingsvariabele is een leeg pad. Dat leek te werken: elk record werd
+       aangenomen en geen enkel kwam op schijf. */
+    #[test]
+    fn leeg_pad_gaat_niet_open() {
+        let (d, kp, dp) = leg_neer(None, None);
+        for (k, p, wat) in [(kp.as_path(), Path::new(""), "het kluisbestand"), (Path::new(""), dp.as_path(), "de sleutelring")] {
+            assert!(blijft_dicht(&d, k, p, wat).starts_with(&format!("pad van {} is niet te gebruiken", wat)));
+        }
         std::fs::remove_dir_all(&d).ok();
     }
 }

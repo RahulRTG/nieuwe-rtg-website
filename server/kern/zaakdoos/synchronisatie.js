@@ -24,13 +24,13 @@ const { REF_SLEUTELS } = require('./journaal');
 
 module.exports = (ctx) => {
   const { db, save, st, journaal, teller, journaalGeldig,
-    CLOUD, SLEUTEL, GEBRUIKER, WACHTWOORD, actief } = ctx;
+    naarCloud, SLEUTEL, GEBRUIKER, WACHTWOORD, actief } = ctx;
 
   /* ---------- de kloon: een verse kopie van de clouddata ---------- */
   async function haalKloon() {
     if (!actief || st.modus !== 'cloud' || journaal().length) return;
     try {
-      const r = await fetch(CLOUD() + '/api/doos/kloon', { headers: require('./koppen').doosKoppen({}, SLEUTEL), signal: AbortSignal.timeout(60000) });
+      const r = await naarCloud('/api/doos/kloon', { headers: require('./koppen').doosKoppen({}, SLEUTEL), signal: AbortSignal.timeout(60000) });
       if (!r.ok) return;
       const d = await r.json();
       if (!d || typeof d.data !== 'object' || !d.data) return;
@@ -57,7 +57,7 @@ module.exports = (ctx) => {
   /* ---------- naspelen na herstel ---------- */
   async function cloudToken() {
     if (st.cloudTokenCache) return st.cloudTokenCache;
-    const r = await fetch(CLOUD() + '/api/supplier/login', {
+    const r = await naarCloud('/api/supplier/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: GEBRUIKER, password: WACHTWOORD }), signal: AbortSignal.timeout(20000)
     });
@@ -102,7 +102,7 @@ module.exports = (ctx) => {
       }
       let r;
       try {
-        r = await fetch(CLOUD() + e.pad, {
+        r = await naarCloud(e.pad, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
           body: JSON.stringify(herschrijf(e.body, kaart)), signal: AbortSignal.timeout(30000)
         });

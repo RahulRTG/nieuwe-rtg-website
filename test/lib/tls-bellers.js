@@ -3,7 +3,10 @@
    met een eigen hostnaam: zo is te zien wie er wat meldt. EXTERN belt een derde
    partij, INTERN een machine van onszelf. Draait in het kindproces van ./tls-kind.js. */
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
 const S = '../../server/';
 // drie bellers kiezen hun host niet zelf: een vast adres, of alleen het eigen netwerk
 const HOST = { handelsbron: 'www.kvk.nl', kvk: 'api.kvk.nl', spraak: 'spraak.local', opname: 'opname.local' };
@@ -84,8 +87,27 @@ const INTERN = {
   schaduw: { bestand: 'server/kern/pay/schaduw.js', bel: p => { motor('schaduw', p); return lukt(require(S + 'kern/pay/schaduw')().stand(0), r => !r.fout); } },
   geldmotor: { bestand: 'server/kern/motorzekering.js', bel: p => lukt(require(S + 'kern/motorzekering')({ url: web('geldmotor', p),
     koppen: () => ({}), timeoutMs: 4000 }).verstuur('x', {}), r => r.http === 200) },
-  rekenmotor: { bestand: 'server/kern/magnaat-motorklant.js', bel: p => { motor('rekenmotor', p); return require(S + 'kern/magnaat-motorklant')().markt({}); } }
+  rekenmotor: { bestand: 'server/kern/magnaat-motorklant.js', bel: p => { motor('rekenmotor', p); return require(S + 'kern/magnaat-motorklant')().markt({}); } },
+  doos: { bestand: 'server/kern/zaakdoos/index.js', bel: async p => {
+    const doos = maakDoos({ RTG_DOOS_CLOUD: web('doos', p) });
+    await doos.tik();
+    const s = doos.status();
+    if (s.modus !== 'cloud') throw new Error(s.lijnGeweigerd || 'lokaal zonder reden');
+  } }
 };
+/* Een echte doos op een eigen datamap; hij leest zijn instellingen bij het maken.
+   Alleen zijn eigen klok staat stil: de toets geeft de tikken. */
+let mappen = null;
+function maakDoos(env) {
+  if (!mappen) { mappen = []; process.on('exit', () => mappen.forEach(m => { try { fs.rmSync(m, { recursive: true, force: true }); } catch (e) {} })); }
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-doos-'));
+  mappen.push(dataDir);
+  Object.assign(process.env, env);
+  const { setTimeout, setInterval } = globalThis;
+  globalThis.setTimeout = globalThis.setInterval = () => ({ unref() {} });
+  try { return require(S + 'kern/zaakdoos')({ db: { data: {} }, save() {}, dataDir }).doos; }
+  finally { Object.assign(globalThis, { setTimeout, setInterval }); }
+}
 
 async function belAlle(poorten, lijst = EXTERN) {
   const echt = net.Socket.prototype.connect;       // een vast adres staat op poort 443
@@ -102,4 +124,4 @@ async function belAlle(poorten, lijst = EXTERN) {
   return uit;
 }
 
-module.exports = { EXTERN, INTERN, naam, belAlle };
+module.exports = { EXTERN, INTERN, naam, belAlle, maakDoos };

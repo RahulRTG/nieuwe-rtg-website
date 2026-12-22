@@ -41,6 +41,7 @@ De actor komt uit de sessie of de CI-run, nooit uit het verzoek; een sleutel die
 | Retentie | 730 dagen, alleen na strikte verificatie + een nagekeken anker uit de bestemmingen dat ouder is dan de termijn en de regels dekt + checkpoint + retentieregel in één transactie | `auditboek.pg` 14, 15, 16 |
 | Geen geheimen | gesloten catalogus met vormen | `auditboek.pg` 3 |
 | Productie zonder extern anker | start weigert (`config/productie-auditboek.js`), ook als een publieke sleutel ontbreekt of niet te lezen is, of als er een private in de app staat | `auditboek-cli.pg` (productiekeuring), `auditanker-hybride` |
+| Uitrol op een host die niet kan ankeren | `live.sh deploy` vraagt `auditboek.js kan-ankeren` vóór de wissel | `auditanker-hybride` |
 
 ## Falen en herstel
 

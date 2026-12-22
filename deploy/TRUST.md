@@ -59,7 +59,8 @@ in een secrets manager, uitsluitend waar wordt verankerd: bij het proces dat
 (`scripts/artefactketen.js … --auditboek`, `live.sh deploy` en `rollback`). **De app
 mag ze nooit krijgen**: de productiekeuring weigert een app met een van de twee.
 Dit repository maakt ze niet aan en verleent niemand automatisch
-ankerbevoegdheid.
+ankerbevoegdheid. Of een host kan ankeren, zegt `node scripts/auditboek.js
+kan-ankeren`; `live.sh deploy` vraagt dat voordat hij iets wisselt.
 
 Deze sleutels zijn vandaag niet te roteren: alle ankers van een boek worden met
 hetzelfde paar nagekeken. Vervangen maakt de bestaande ankers ongeldig.

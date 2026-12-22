@@ -68,6 +68,7 @@ function maak({ pool, env = process.env, sinks, sleutels } = {}) {
       return { ...regel, ankerNr: anker.ankerNr };
     },
     async anker(opties = {}) { const id = await klaar(); return ankerMod.maakAnker({ pool: p(), sinks: bestemmingen(), sleutels: ondertekenaar(), boekId: id, minSinks: cfg.minSinks, ...opties }); },
+    async kanAnkeren() { return ankerMod.kanAnkeren({ sinks: bestemmingen(), sleutels: ondertekenaar(), minSinks: cfg.minSinks }); },
     async verifieer(opties = {}) {
       await klaar();
       return verifieer({ pool: p(), sinks: bestemmingen(), sleutels: lezer(), minSinks: cfg.minSinks,

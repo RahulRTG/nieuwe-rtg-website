@@ -79,9 +79,24 @@ async function gelijkTrekken(gelezen, publiek, boekId) {
   return alle;
 }
 
-async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSinks = 1, force = false }) {
+function eisMiddelen({ sinks, sleutels, minSinks }) {
   if (!sleutels || !sleutels.prive) throw Object.assign(new Error('Geen ankersleutel: er kan niet worden verankerd.'), { code: 'ANKER_GEEN_SLEUTEL' });
   if (!sinks.length || sinks.length < minSinks) throw Object.assign(new Error('Te weinig ankerbestemmingen (' + sinks.length + ' van minimaal ' + minSinks + ').'), { code: 'ANKER_TE_WEINIG_SINKS' });
+}
+
+/* Zou een anker hier lukken? Voor wie pas NA een handeling verankert en dat dus van
+   tevoren wil weten. Tekent een proefstuk dat geen anker is en leest de bestemmingen;
+   zet niets weg en raakt de database niet aan. */
+async function kanAnkeren({ sinks, sleutels, minSinks = 1 }) {
+  eisMiddelen({ sinks, sleutels, minSinks });
+  teken({ formaat: 'rtg-auditanker-proef' }, sleutels);
+  const bereikbaar = (await leesSinks(sinks)).filter(g => g.lijst).length;
+  if (bereikbaar < minSinks) throw Object.assign(new Error('Van de ankerbestemmingen antwoorden er ' + bereikbaar + ', en ' + minSinks + ' zijn nodig.'), { code: 'ANKER_TE_WEINIG_SINKS' });
+  return { bereikbaar };
+}
+
+async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSinks = 1, force = false }) {
+  eisMiddelen({ sinks, sleutels, minSinks });
   const top = await kop(pool);
   if (!top) return { overgeslagen: 'leeg' };
   const gelezen = await leesSinks(sinks);
@@ -99,4 +114,4 @@ async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSi
   return { ankerNr: v.ankerNr, kop: top, ontvangsten, gelukt };
 }
 
-module.exports = { teken, controleerHandtekening, controleerLijst, ankerHash, maakAnker, leesSinks, gelijkTrekken, kop, FORMAAT };
+module.exports = { teken, controleerHandtekening, controleerLijst, ankerHash, maakAnker, kanAnkeren, leesSinks, gelijkTrekken, kop, FORMAAT };

@@ -1,7 +1,8 @@
 'use strict';
 /* HET AUDITANKER DRAAGT TWEE HANDTEKENINGEN (server/kern/auditboek). Dit deel heeft
-   geen PostgreSQL nodig: het gaat over de ankers, de sleutels en de productiekeuring.
-   De aanvallen op de database staan in test/auditboek.pg.test.js.
+   geen PostgreSQL nodig: het gaat over de ankers, de sleutels, de productiekeuring en
+   de vraag die live.sh voor een wissel stelt. De aanvallen op de database staan in
+   test/auditboek.pg.test.js.
 
    De ankers komen uit test/fixtures/auditanker.json en zijn met Go getekend. Zo
    bewijst dit op ELKE Node dat het nakijken werkt, ook op een die niet kan tekenen. */
@@ -11,7 +12,9 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { controleerLijst, teken, FORMAAT } = require('../server/kern/auditboek/anker');
+const { spawnSync } = require('node:child_process');
+const { controleerLijst, teken, kanAnkeren: probeer, FORMAAT } = require('../server/kern/auditboek/anker');
+const { geheugenSink } = require('../server/kern/auditboek/ankersink');
 const { DOMEIN, laadPubliek, laadSleutels } = require('../server/kern/auditboek/sleutels');
 const { kanoniek } = require('../server/kern/auditboek/regel');
 const { keurAuditboek } = require('../server/config/productie-auditboek');
@@ -20,6 +23,7 @@ const { nieuw, publiekeEnv } = require('./lib/auditanker-sleutels');
 const { KAN_TEKENEN, KAN_CONTROLEREN, isRuntimeWeigering, pem } = require('./lib/hybride-sleutels');
 const VAST = require('./fixtures/auditanker.json');
 
+const BRON = path.join(__dirname, '..');
 const publiek = hybride.sleutelset('ed25519+ml-dsa-87', [VAST.ed25519, VAST.mldsa87]);
 const kijkNa = (ankers, boekId = VAST.boekId) => controleerLijst(ankers, { boekId, publiek });
 const eerste = wijzig => { const a = structuredClone(VAST.ankers); Object.assign(a[0], wijzig(a[0])); return a; };
@@ -132,4 +136,65 @@ test('de productiekeuring leest beide sleutels echt, en weigert elke private sle
     assert.ok(!f[0].includes('PRIVATE KEY'));
   }
   assert.deepEqual(keur({ RTG_AUDIT_ANKER_SIGN_KEY_PQ: 'x' }), [], 'zonder PostgreSQL is er geen boek');
+});
+
+/* ---- voor de wissel vragen of het anker straks lukt ------------------------ */
+function ankerplek(t) {
+  const m = map(t), sl = nieuw(), dirs = ['s1', 's2'].map(d => path.join(m, d));
+  return { m, dirs, env: { PATH: process.env.PATH, ...publiekeEnv(m, sl), ...sl.geheimen, RTG_AUDIT_ANKER_DIRS: dirs.join(','), RTG_AUDIT_ANKER_MIN_SINKS: '2' } };
+}
+const kanAnkeren = env => {
+  const r = spawnSync(process.execPath, [path.join(BRON, 'scripts/auditboek.js'), 'kan-ankeren'], { env, encoding: 'utf8' });
+  return { status: r.status, ...JSON.parse(r.stdout) };
+};
+
+test('kan-ankeren probeert het echt: sleutels, Node en bestemmingen, zonder iets weg te zetten', async t => {
+  const { dirs, env } = ankerplek(t), zonder = (...namen) => Object.fromEntries(Object.entries(env).filter(([n]) => !namen.includes(n)));
+  const goed = kanAnkeren(env);
+  if (KAN_TEKENEN) assert.deepEqual([goed.status, goed.bereikbaar], [0, 2]);
+  else assert.deepEqual([goed.status, goed.fout], [1, 'HYBRIDE_RUNTIME']);
+  assert.equal(kanAnkeren(zonder('RTG_AUDIT_ANKER_SIGN_KEY', 'RTG_AUDIT_ANKER_SIGN_KEY_PQ')).fout, 'ANKER_GEEN_SLEUTEL');
+  const half = kanAnkeren(zonder('RTG_AUDIT_ANKER_SIGN_KEY_PQ'));
+  assert.equal(half.status, 1); assert.match(half.bericht, /RTG_AUDIT_ANKER_SIGN_KEY_PQ ontbreekt/);
+  assert.deepEqual(dirs.map(d => fs.existsSync(d)), [false, false], 'er is niets weggezet');
+  const sl = nieuw(), proef = prive => probeer({ sinks: [geheugenSink()], sleutels: { publiek: sl.publiek, prive } });
+  if (!KAN_TEKENEN) return assert.rejects(proef(sl.prive), isRuntimeWeigering);
+  assert.deepEqual(await proef(sl.prive), { bereikbaar: 1 });
+  await assert.rejects(proef(nieuw().prive), /horen niet bij de vaste publieke sleutels/);
+  fs.writeFileSync(dirs[1], 'geen map');
+  const weg = kanAnkeren(env);
+  assert.deepEqual([weg.status, weg.fout], [1, 'ANKER_TE_WEINIG_SINKS']); assert.match(weg.bericht, /antwoorden er 1, en 2 zijn nodig/);
+});
+
+/* Het echte live.sh als proces. Docker en de andere poorten zeggen hier ja; de vraag
+   aan het auditboek is echt. */
+function uitrol(t, env) {
+  const root = map(t), bin = path.join(root, 'nepbin'), log = path.join(root, 'aanroepen');
+  for (const d of ['scripts/docker', 'deploy', 'nepbin']) fs.mkdirSync(path.join(root, d), { recursive: true });
+  fs.copyFileSync(path.join(BRON, 'scripts/docker/live.sh'), path.join(root, 'scripts/docker/live.sh'));
+  fs.writeFileSync(path.join(root, 'deploy/live.env'), 'RTG_EERSTE_UITROL=BEVESTIGD-ZONDER-ROLLBACK\n');
+  fs.writeFileSync(path.join(root, '.env.productie'), 'APP_URL=https://rtg.example\n');
+  const nep = (naam, tekst) => fs.writeFileSync(path.join(bin, naam), '#!/bin/sh\necho "' + naam + ' $*" >> "' + log + '"\n' + tekst + '\nexit 0\n', { mode: 0o755 });
+  nep('docker', 'case "$*" in *" app:1") echo sha256:app;; *" backup:1") echo sha256:backup;; esac');
+  nep('node', `case "$1" in
+    scripts/auditboek.js) exec "${process.execPath}" "${path.join(BRON, 'scripts/auditboek.js')}" "$2";;
+    scripts/live-vrijgave.js) printf '%s\\n' commit app:1 sha256:app backup:1 sha256:backup pin;;
+  esac`);
+  const r = spawnSync('sh', [path.join(root, 'scripts/docker/live.sh'), 'deploy'], { cwd: root, encoding: 'utf8', env: { ...env, PATH: bin + ':' + process.env.PATH } });
+  return { ...r, aanroepen: fs.readFileSync(log, 'utf8') };
+}
+
+test('live.sh deploy wisselt niets op een host die de uitrol straks niet kan verankeren', t => {
+  const { env } = ankerplek(t), wissel = /^docker compose .* up -d --no-build /m;
+  const { RTG_AUDIT_ANKER_SIGN_KEY: _, ...half } = env;
+  for (const [slecht, reden] of [[half, /RTG_AUDIT_ANKER_SIGN_KEY ontbreekt/], ...(KAN_TEKENEN ? [] : [[env, /gebruik Node 24\.7 of nieuwer/]])]) {
+    const r = uitrol(t, slecht);
+    assert.equal(r.status, 78, r.stdout + r.stderr); assert.match(r.stdout, reden);
+    assert.match(r.stderr, /er is niets gewisseld/); assert.doesNotMatch(r.aanroepen, wissel);
+  }
+  if (!KAN_TEKENEN) return;
+  const goed = uitrol(t, env);
+  assert.equal(goed.status, 0, goed.stdout + goed.stderr);
+  const plek = [/^node scripts\/auditboek\.js kan-ankeren$/m, wissel, /^node scripts\/artefactketen\.js noteer-uitgevoerd .*--auditboek$/m].map(r => goed.aanroepen.search(r));
+  assert.ok(plek[0] > 0 && plek[0] < plek[1] && plek[1] < plek[2], goed.aanroepen);
 });

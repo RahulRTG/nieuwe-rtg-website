@@ -45,6 +45,7 @@ const PROMOTIEPAD = [
     ['rollback-keten', /artefactketen\.js eis-rollback/, 'rollback vraagt de ketenpoort'],
     ['rollback-lokaal-id', /--format='\{\{\.Id\}\} \{\{json \.RepoDigests\}\}' "\$doel_image_id"/, 'rollback controleert het exacte lokale image-id'],
     ['draaiend-bewezen', /artefactketen\.js eis-actief/, 'het draaiende image moet bewezen zijn'],
+    ['uitrol-kan-verankeren', /node scripts\/auditboek\.js kan-ankeren/, 'voor de wissel moet vaststaan dat de uitrol straks te verankeren is'],
     ['uitrol-auditregel', /noteer-uitgevoerd --soort=promotie/, 'de uitrol landt in het auditboek'],
     ['rollback-auditregel', /noteer-uitgevoerd --soort=rollback/, 'de rollback landt in het auditboek'],
     ['promotieboek-zelfde-omgeving', /--pin="[^"]*" --omgeving="\$OMGEVING"/, 'het promotieboek leest de keten voor dezelfde omgeving als de ketenpoort'],

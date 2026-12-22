@@ -5,6 +5,9 @@
 
      init                 schema aanmaken (idempotent) en de eerste regel
      anker                nu een ondertekend anker naar alle bestemmingen
+     kan-ankeren          zou `anker` hier lukken? Sleutels, Node en bestemmingen,
+                          zonder iets weg te zetten of de database te vragen.
+                          live.sh deploy vraagt dit voordat hij wisselt
      verifieer [--strikt] keten + verankering controleren; exit 1 bij elke
                           fatale of onbekende bevinding
      bewaar               verjaarde regels (730 dagen) achter een checkpoint
@@ -38,6 +41,7 @@ async function eenmaal(boek, cmd, vlaggen) {
       return { code: 0, uit: { actie: 'init', boekId: id, eersteRegel: eerste } };
     }
     case 'anker': { const r = await boek.anker({ force: vlaggen.has('--force') }); return { code: 0, uit: { actie: 'anker', ankerNr: r.ankerNr || null, overgeslagen: r.overgeslagen || null, gelukt: r.gelukt || 0 } }; }
+    case 'kan-ankeren': { const r = await boek.kanAnkeren(); return { code: 0, uit: { actie: 'kan-ankeren', bereikbaar: r.bereikbaar } }; }
     case 'verifieer': {
       const u = await boek.verifieer({ strikt: vlaggen.has('--strikt') });
       const code = u.ok ? 0 : (u.fataal ? 1 : 2);

@@ -159,6 +159,13 @@ case "$opdracht" in
     # actieve record in de artefactketen; lukt dat niet, dan gaat hij ook niet live.
     node scripts/promotieboek.js --archiveer --image-id="$kandidaat_id" \
       --backup-id="$kandidaat_backup_id" --pin="$bewijs_pin" --omgeving="$OMGEVING" || exit 65
+    # Na de wissel hoort deze uitrol verankerd in het auditboek te komen (hieronder).
+    # Kan deze host geen anker zetten, dan blijkt dat hier en niet pas als er al
+    # gewisseld is: de sleutels ontbreken, er antwoorden te weinig bestemmingen, of
+    # zijn Node is ouder dan 24.7. Een rollback wacht hier met opzet niet op.
+    node scripts/auditboek.js kan-ankeren || {
+      echo "[live] deze host kan de uitrol straks niet in het auditboek verankeren; er is niets gewisseld" >&2; exit 78;
+    }
     # Image-ID's zijn immutable; een verplaatste lokale tag kan hier niets meer
     # verwisselen tussen controle en `compose up`.
     IMAGE="$kandidaat"

@@ -6129,6 +6129,37 @@ console.log('\n78) de server leest de klok van het lid, niet die van de containe
   }
 }
 
+/* ============================================================================
+   79) CRYPTOGRAFIE DIE VERVANGEN MOET WORDEN, STAAT IN HET REGISTER
+
+   WEERBAARHEID.md par. 6: zonder inventaris is een overstap naar post-kwantum
+   niet te besturen. Er was een telling van woorden, en die zakte nergens op: een
+   nieuwe RSA-sleutel of een nieuw ECDSA-certificaat kwam er stil bij.
+
+   Deze regel leest de bron opnieuw en zakt als een bestand kwantumkwetsbare of
+   verouderde cryptografie gebruikt waar scripts/lib/cryptografie-indeling.js geen
+   doel, dreiging en fase voor noemt, en als CRYPTOGRAFIE.json achterloopt. Ook
+   andersom: een regel voor een gebruik dat er niet meer is, moet weg, want
+   anders komt het er later ongezien weer in.
+
+   Hij keurt geen cryptografie goed. Dat er niets ontbreekt is niet bewezen; wat
+   de scan niet ziet, staat in het register onder `nietGemeten`. */
+console.log('\n79) cryptografie die vervangen moet worden, staat met doel en fase in CRYPTOGRAFIE.json');
+{
+  try {
+    const { keur, NAAM } = require('./cryptografie');
+    const r = keur(ROOT);
+    for (const f of r.fouten) fout(f);
+    if (!r.fouten.length) {
+      const fase = f => r.uitslag.gebruik.filter(g => g.e.fase === f).length;
+      ok(r.uitslag.gebruik.length + ' soorten gebruik in ' + NAAM + ': ' + fase('hybride') + ' hybride, ' + fase('gepland') +
+        ' gepland, ' + fase('gebonden') + ' gebonden, ' + fase('uitgefaseerd') + ' uitgefaseerd');
+    }
+  } catch (e) {
+    fout('het cryptoregister kon niet worden gebouwd (' + e.message + '); dan stelt deze regel niets vast');
+  }
+}
+
 /* HET BEREIK VAN DEZE POORT, en waarom hij het ZELF zegt.
 
    Op 13 september 2026 heb ik twee keer op een dag "de gate is groen" gezegd op

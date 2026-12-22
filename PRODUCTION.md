@@ -156,7 +156,7 @@ logboeken, energie-instellingen): `scripts/mac/LEESMIJ.md`. Weghalen kan met
 | Variabele | Waarom |
 |---|---|
 | `NODE_ENV=production` | Zet demo uit, https-redirect + HSTS aan |
-| `RTG_ENC_KEY` | Versleuteling-at-rest. 64 hex-tekens (`openssl rand -hex 32`). **Zonder dit weigert iedere productiestart; er is geen plaintext-override.** |
+| `RTG_ENC_KEY` | Versleuteling-at-rest. 64 hex-tekens (`openssl rand -hex 32`). **Zonder dit weigert iedere productiestart, en korter dan 32 tekens ook; er is geen plaintext-override.** Vervang een sleutel waar al gegevens onder staan niet: die worden dan onleesbaar, en een opdracht die ze omsleutelt is er nog niet |
 | `RTG_VAULT_KEY` | De sleutel van de identiteitskluis (echte naam, e-mail, telefoon). 64 hex-tekens. **Zonder dit weigert de start.** Staat hij niet in de omgeving, dan maakt de server hem als bestand `vault.key` in de datamap — naast `rtg.db`. Wie die map steelt heeft dan de data én de sleutel, en zijn de codenamen weer namen. Hoort uit een secrets manager te komen |
 | `RTG_SECRET_KEY` | Ondertekent de sessietokens. 64 hex-tekens. **Zonder dit weigert de start**, om dezelfde reden: anders komt `secret.key` naast de database te liggen, en kan wie hem heeft zelf geldige sessies maken |
 | `OFFICE_CODE` | **Niet meer nodig** (4 oktober 2026): in productie opent de gedeelde kantoorcode niets (B10) en koppelen vraagt een eigen passkey (B24). Gezet = genegeerd, met een regel in het opstartlog |

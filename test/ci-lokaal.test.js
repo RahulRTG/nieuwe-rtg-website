@@ -3029,7 +3029,7 @@ async function sterftBinnen(pid, ms) {
   return !leeftNog(pid);
 }
 
-test('een rij laat geen kleinkind achter, ook niet een dat de uitvoer vasthoudt', { skip: process.platform === 'win32' }, async () => {
+test('een rij laat geen kleinkind achter, ook niet een dat de uitvoer vasthoudt', async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rijgroep-'));
   try {
     for (const stdio of ['ignore', 'inherit']) {
@@ -3050,7 +3050,7 @@ test('een rij laat geen kleinkind achter, ook niet een dat de uitvoer vasthoudt'
    procesgroep van de ronde (de grens van een Slotsuite-stap,
    scripts/lib/onderbreekbaar.js): dan ging procesgroep.js mee, en bleef de
    groep van de rij leven (naherstel 1, tegenkeuring P5). */
-test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { skip: process.platform === 'win32' }, async () => {
+test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rijgroep-'));
   const { spawn } = require('node:child_process');
   const pids = [];
@@ -3084,24 +3084,38 @@ test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', { sk
    draai() leest de uitslag die procesgroep.js schrijft. Geen uitslag (het
    programma viel om voor hij hem schreef), of een uitslag met status 0 die
    toch verlopen, onderbroken of fout zegt, is geen geslaagde rij; daar zakte
-   geen toets op. De rij schrijft hier zelf de uitslag op het pad dat zijn
-   ouder kreeg (/proc) en doodt die ouder dan, zodat alleen die uitslag er ligt. */
-test('een rij zonder uitslag, of met status 0 en verlopen, onderbroken of fout, is niet groen', { skip: process.platform !== 'linux' }, () => {
-  const leeg = lokaal.draai({ opdracht: process.execPath + ' -e 1', omgeving: { X: 'a\u0000b' } });
-  assert.equal(leeg.ok, false, 'een omgeving met een NUL: procesgroep.js valt om voor de uitslag');
-  assert.match(leeg.uit, /\[ci-lokaal\] de rij gaf geen uitslag/);
-  const js = "const fs = require('fs'); const a = fs.readFileSync('/proc/' + process.ppid + '/cmdline', 'utf8').split(String.fromCharCode(0));" +
-    " const k = process.argv[1]; fs.writeFileSync(a[4], JSON.stringify({ status: 0, signal: null, [k]: k === 'verlopen' ? true : 'SIGTERM' }));" +
-    " process.kill(process.ppid, 'SIGKILL'); setTimeout(() => {}, 20000);";
-  for (const [k, waarom] of [['verlopen', /de grens van de rij .* is voorbij/], ['onderbroken', /onderbroken met SIGTERM/], ['fout', /\[ci-lokaal\] SIGTERM/]]) {
-    const r = lokaal.draai({ opdracht: process.execPath + " -e \"" + js + "\" " + k, omgeving: {} });
-    assert.equal(r.ok, false, k + ': ' + r.uit);
-    assert.equal(r.code, 'afgebroken', k);
-    assert.match(r.uit, waarom, k);
+   geen toets op. De rij schrijft hier zelf de uitslag en doodt dan zijn ouder,
+   zodat alleen die uitslag er ligt. Het pad vindt hij zonder /proc: de toets
+   geeft draai() een eigen tijdelijke map (TMPDIR), en daarin staat op dat
+   moment precies de ene rijmap van deze rij. Zo draait de toets overal waar
+   een procesgroep bestaat en slaat hij zichzelf nergens over: een toets met
+   een poort op het platform telde mee in zelfpoortendeToetsen (NORM.json). */
+test('een rij zonder uitslag, of met status 0 en verlopen, onderbroken of fout, is niet groen', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-uitslag-'));
+  const oud = process.env.TMPDIR;
+  process.env.TMPDIR = map;
+  try {
+    const leeg = lokaal.draai({ opdracht: process.execPath + ' -e 1', omgeving: { X: 'a\u0000b' } });
+    assert.equal(leeg.ok, false, 'een omgeving met een NUL: procesgroep.js valt om voor de uitslag');
+    assert.match(leeg.uit, /\[ci-lokaal\] de rij gaf geen uitslag/);
+    const js = "const fs = require('fs'), path = require('path'); const k = process.argv[1], map = process.argv[2];" +
+      " const rij = fs.readdirSync(map).filter(n => n.startsWith('rtg-rij-')); if (rij.length !== 1) process.exit(3);" +
+      " fs.writeFileSync(path.join(map, rij[0], 'uitslag.json'), JSON.stringify({ status: 0, signal: null, [k]: k === 'verlopen' ? true : 'SIGTERM' }));" +
+      " process.kill(process.ppid, 'SIGKILL'); setTimeout(() => {}, 20000);";
+    for (const [k, waarom] of [['verlopen', /de grens van de rij .* is voorbij/], ['onderbroken', /onderbroken met SIGTERM/], ['fout', /\[ci-lokaal\] SIGTERM/]]) {
+      const r = lokaal.draai({ opdracht: process.execPath + " -e \"" + js + "\" " + k + ' ' + map, omgeving: {} });
+      assert.equal(r.ok, false, k + ': ' + r.uit);
+      assert.equal(r.code, 'afgebroken', k);
+      assert.match(r.uit, waarom, k);
+    }
+    /* De opzet: een uitslag met alleen status 0 is wel groen. */
+    const goed = lokaal.draai({ opdracht: process.execPath + " -e \"" + js.replace("[k]: k === 'verlopen' ? true : 'SIGTERM'", 'x: 1') + "\" x " + map, omgeving: {} });
+    assert.equal(goed.ok, true, goed.uit);
+    assert.deepEqual(fs.readdirSync(map), [], 'de rijmappen zijn na afloop weg');
+  } finally {
+    if (oud === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = oud;
+    fs.rmSync(map, { recursive: true, force: true });
   }
-  /* De opzet: een uitslag met alleen status 0 is wel groen. */
-  const goed = lokaal.draai({ opdracht: process.execPath + " -e \"" + js.replace("[k]: k === 'verlopen' ? true : 'SIGTERM'", 'x: 1') + "\" x", omgeving: {} });
-  assert.equal(goed.ok, true, goed.uit);
 });
 
 /* DE SUITE SCHRIJFT HET ROUTEJOURNAAL, DE MEETRONDE LEEST HET (proefdraai van

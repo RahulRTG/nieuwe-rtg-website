@@ -98,17 +98,18 @@ function maakS3Backend(cfg) {
     e.mediaNietGevonden = status === 404;
     return e;
   }
-  function verzoek(method, naam, body) {
+  // `vraag` is er alleen bij het opsommen; dan gaat het om de bucket en niet om een object.
+  function verzoek(method, naam, body, vraag = '') {
     if (body && body.length > MAX_OBJECT_BYTES)
       return Promise.reject(new Error('S3-object overschrijdt de maximale mediagrootte.'));
     return new Promise((resolve, reject) => {
       const amzDate = amzNu();
-      const canonUri = objectPad(naam);
+      const canonUri = vraag ? basis + '/' : objectPad(naam);
       const payload = body || Buffer.alloc(0);
       const payloadHash = sha256hex(payload);
       const canonicalHeaders = 'host:' + host + '\nx-amz-content-sha256:' + payloadHash + '\nx-amz-date:' + amzDate + '\n';
       const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
-      const canonicalRequest = [method, canonUri, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
+      const canonicalRequest = [method, canonUri, vraag, canonicalHeaders, signedHeaders, payloadHash].join('\n');
       const signature = sigV4({ secret: cfg.secret, region: cfg.region, service: 's3', amzDate, canonicalRequest });
       const scope = amzDate.slice(0, 8) + '/' + cfg.region + '/s3/aws4_request';
       const headers = {
@@ -116,7 +117,7 @@ function maakS3Backend(cfg) {
         Authorization: 'AWS4-HMAC-SHA256 Credential=' + cfg.key + '/' + scope + ', SignedHeaders=' + signedHeaders + ', Signature=' + signature
       };
       if (body) headers['Content-Length'] = body.length;
-      const req = transport.request({ host: ep ? ep.hostname : host, port, method, path: canonUri, headers }, res => {
+      const req = transport.request({ host: ep ? ep.hostname : host, port, method, path: canonUri + (vraag && '?' + vraag), headers }, res => {
         const chunks = [];
         let totaal = 0;
         let afgebroken = false;
@@ -151,7 +152,8 @@ function maakS3Backend(cfg) {
     async put(naam, enc) { const r = await verzoek('PUT', naam, enc); if (r.status >= 300) throw fout('put', r.status); },
     async get(naam) { const r = await verzoek('GET', naam); if (r.status >= 300) throw fout('get', r.status); return r.body; },
     async del(naam) { const r = await verzoek('DELETE', naam); if (r.status >= 300 && r.status !== 404) throw fout('del', r.status); },
-    async has(naam) { const r = await verzoek('HEAD', naam); if (r.status === 404) return false; if (r.status >= 300) throw fout('head', r.status); return true; }
+    async has(naam) { const r = await verzoek('HEAD', naam); if (r.status === 404) return false; if (r.status >= 300) throw fout('head', r.status); return true; },
+    lijst: () => require('./s3-lijst')(cfg.prefix, async vraag => { const r = await verzoek('GET', null, null, vraag); if (r.status >= 300) throw fout('lijst', r.status); return r.body.toString('utf8'); })
   };
 }
 

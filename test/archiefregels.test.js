@@ -33,6 +33,7 @@
      schrijfRegels die niet terugkijkt naar de naam           toets 8 (net-geopend)
      de vergelijking met het oude bestand weg                 toets 9
      verzegel() ook zonder sleutel                            toets 11
+     een van de drie meldingen "is niet te lezen" weg         toets 12
 
    Draai: node --test test/archiefregels.test.js
    ========================================================================== */
@@ -311,4 +312,23 @@ test('11. zonder RTG_ENC_KEY blijft elke byte zoals hij was', () => {
   const s = script('r.voegToe(' + JSON.stringify(w.bestand) + ', [' + JSON.stringify(nieuw) + ']); process.exit(r.verzegel(' + JSON.stringify(w.map) + '));');
   assert.equal(draai(s, { RTG_ENC_KEY: '' }).status, 0);
   assert.equal(fs.readFileSync(w.bestand, 'utf8'), oud + JSON.stringify(nieuw) + '\n');
+});
+
+test('12. een bestand of map die niet te lezen is, telt niet als een leeg archief', () => {
+  const w = wereld();
+  regels.voegToe(w.bestand, [ticket('A')]);
+  const stuk = path.join(w.map, 'orders-2020-01.jsonl');
+  fs.mkdirSync(stuk);   // ook voor root niet als bestand te lezen
+  const zinnen = [];
+  const { uit, waarde } = gemeld(() => w.refs(z => zinnen.push(z)));
+  assert.deepEqual(waarde, ['A'], 'de andere maanden komen gewoon terug');
+  assert.deepEqual(uit, ['[archief] ' + zinnen[0]]);
+  assert.match(zinnen[0], /orders-2020-01\.jsonl is niet te lezen \(EISDIR\)/);
+
+  fs.rmSync(w.map, { recursive: true });
+  assert.deepEqual(gemeld(() => w.refs()), { uit: [], waarde: [] }, 'nog nooit gearchiveerd is geen storing');
+  fs.writeFileSync(w.map, 'geen map');
+  const lezen = gemeld(() => w.refs()), verzegelen = gemeld(() => regels.verzegel(w.map));
+  assert.match(lezen.uit.join(), /de archiefmap is niet te lezen \(ENOTDIR\)/);
+  assert.match(verzegelen.uit.join(), /archief is niet te lezen: ENOTDIR/);
 });

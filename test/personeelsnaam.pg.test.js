@@ -16,7 +16,8 @@
    5. een rij die onder kluisbeheer vandaan wijzigt, wint;
    6. roteren maakt eerst alleen de sleutel; pas als elke instance hem heeft, gaan de
       waarden om. Tussendoor leest iedereen alles;
-   7. wat buiten productie voor het eerst uit rtg.db naar PostgreSQL gaat, gaat gezegeld.
+   7. wat buiten productie voor het eerst uit rtg.db naar PostgreSQL gaat, gaat gezegeld;
+   8. wat niet kon worden opgeruimd wordt gezegd, en is geen succes.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
      geschreven() zonder herzegel (staff-naam.js)            toets 2, 4, 5, 6
@@ -30,6 +31,8 @@
      de eerste keer naar PostgreSQL zonder herzegel          toets 7
      de werkkopie zonder secure_delete (transactie.js)       toets 2
      niet wachten tot de kopie volgt                         toets 6
+     zonder lock_timeout, of een kopie die achterloopt
+       niet melden                                           toets 8
 
    Draai via `npm run test:pg` (eigen database per bestand). */
 'use strict';
@@ -210,6 +213,30 @@ test('de personeelsnaam tussen app, kopie en PostgreSQL', { skip, timeout: 18000
       assert.match((await inPg())[77], /^RTGV2:/);
       assert.ok((await c.vraag('lijst')).includes(NAALD + ' lokaal'));
       await c.stop();
+    });
+
+    await t.test('8. leest er iemand mee of staat de app stil, dan zegt kluisbeheer dat er nog resten zijn', async () => {
+      await oudeRij(88, NAALD + ' laatkomer');
+      a = app('a');
+      await a.klaar;                               // de kopie heeft de leesbare rij nu ook
+      await a.stop();
+      const lezer = await pg.pool.connect();
+      await lezer.query('BEGIN'); await lezer.query('SELECT 1 FROM supplier_staff LIMIT 1');
+      const los = new Promise(ja => setTimeout(ja, 12000)).then(() => lezer.query('ROLLBACK')).then(() => lezer.release());
+      const bezet = await beheer(a.dir, '--migreer');
+      await los;
+      assert.equal(bezet.status, 1, 'werk dat open staat is geen succes');
+      assert.match(bezet.uit, /NIET opgeruimd: in supplier_staff in PostgreSQL staan nog resten.*lock timeout/, 'het wacht niet eindeloos');
+      assert.match(bezet.uit, /De kopie in rtg\.db loopt nog achter/);
+      assert.notDeepEqual(treffers(a.dir, NAALD), [], 'en dat klopt ook');
+
+      a = app('a');
+      await a.klaar;
+      const af = await beheer(a.dir, '--migreer');
+      assert.equal(af.status, 0, af.uit);
+      assert.deepEqual(treffers(a.dir, NAALD), []);
+      assert.ok((await a.vraag('lijst')).includes(NAALD + ' laatkomer'));
+      await a.stop();
     });
   } finally {
     for (const k of kinderen) k.kill('SIGKILL');

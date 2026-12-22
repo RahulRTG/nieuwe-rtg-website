@@ -11,7 +11,8 @@
    3. een oude, leesbare rij blijft werken en gaat bij zijn eerste schrijfactie de
       kluis in, zonder dat de oude tekst in de vrije ruimte van het bestand blijft;
    4. `npm run kluisbeheer` telt die rijen, zet ze om, en daarna is de oude tekst ook
-      echt weg: SQLite laat hem anders staan;
+      echt weg: SQLite laat hem anders staan. Lukt dat niet, of gaat een naam niet open,
+      dan zegt het dat en is het geen succes;
    5. een nieuwe sleutel neemt de namen mee;
    6. een crash tussen de rij en zijn zegel laat geen medewerker zonder naam achter.
 
@@ -26,6 +27,9 @@
      migreer() slaat supplier_staff over                     toets 4, 4b, 5
      ruimOp() zonder VACUUM                                  toets 4, 4b
      ruimOp() die een bezette WAL verzwijgt                  toets 4b
+     een onleesbare naam overschrijven, of een nette uitgang
+       geven terwijl er een staat                            toets 4c
+     zwijgen over RTG_VAULT_RING bij een nieuwe sleutel      toets 5
      voegToe() zonder savepoint                              toets 6
      ... en met de naam leesbaar in de INSERT                toets 1, 6
    Alleen de naam leesbaar in de INSERT, met savepoint, blijft groen: dan staat de rij
@@ -197,6 +201,22 @@ test('4b. leest een ander proces mee, dan zegt kluisbeheer dat de resten er nog 
   assert.equal(treffers(dir, 'Zilvermeeuw'), 0);
 });
 
+test('4c. een naam die met geen sleutel opengaat blijft staan, en is geen succes', () => {
+  const dir = map('verplaatst');
+  oudeInstallatie(dir);
+  assert.equal(beheer(dir, '--migreer').status, 0);
+  const db = new DatabaseSync(path.join(dir, 'rtg.db'));
+  const lees = id => db.prepare('SELECT name FROM supplier_staff WHERE id = ?').get(id).name;
+  db.prepare('UPDATE supplier_staff SET name = ? WHERE id = 1').run(lees(2));   // de naam van een ander
+  for (const vlaggen of [[], ['--migreer']]) {
+    const r = beheer(dir, ...vlaggen);
+    assert.equal(r.status, 1, r.uit);
+    assert.match(r.stdout, /LET OP: 1 rij\(en\) gaan met GEEN enkele sleutel open/);
+    assert.equal(lees(1), lees(2), 'niet aangeraakt');
+  }
+  db.close();
+});
+
 test('5. een nieuwe sleutel neemt de namen mee, en van de oude waarde blijft niets over', () => {
   const dir = map('rotatie');
   oudeInstallatie(dir);
@@ -216,6 +236,9 @@ test('5. een nieuwe sleutel neemt de namen mee, en van de oude waarde blijft nie
     console.log(JSON.stringify(a.listStaff('OUD').map(s => s.id + ':' + s.name)))`], dir);
   assert.deepEqual(JSON.parse(enkel.stdout), VERWACHT);
   assert.equal(oud.filter(blob => treffers(dir, blob)).length, 0, 'de waarden op de oude sleutel staan niet meer in het bestand');
+  const ring = fs.readFileSync(path.join(dir, 'vault.ring'), 'utf8').trim().split('\n').join(',');
+  assert.match(node(['scripts/kluisbeheer.js', '--roteer'], dir, { RTG_VAULT_RING: ring }).stdout,
+    /LET OP: RTG_VAULT_RING staat in de omgeving en gaat voor dat bestand/, 'anders opent de volgende start de namen niet');
 });
 
 test('6. een crash tussen de rij en zijn zegel laat geen medewerker zonder naam achter', () => {

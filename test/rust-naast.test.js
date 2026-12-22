@@ -18,6 +18,8 @@
      een db.json die bij de start niet wordt overgenomen (db/starten.js)     toets 5
      een personeelsnaam die niet wordt gezegeld (accounts/staff-naam.js)     toets 2
      het SAML-subject zelf als zoekwaarde (sso/identiteiten.js)              toets 2
+     een leesbare kolom, een leesbaar bestand of een tabel die README.md
+       niet noemt                                                            toets 6, 7
 
    Draai: node --test test/rust-naast.test.js
    ========================================================================== */
@@ -28,6 +30,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
 const { startServer, stopNet, stopHard, maakBetaaldRtgTestaccount } = require('./helper');
 const idp = require('./saml-idp');
 
@@ -190,4 +193,52 @@ test('5. de kopie van voor de upgrade is terug te zetten zoals PRODUCTION.md het
   };
   assert.equal((await kast('dag', false)).erna, true, 'de dagback-up kent de bestelling van na de upgrade');
   assert.deepEqual(await kast('voor-de-upgrade', true), { ervoor: true, erna: false }, 'met de kopie staat de kast er weer zoals ervoor');
+});
+
+/* DE LIJST IN README.md, "Wat leesbaar op schijf blijft". Dat er iets leesbaar blijft mag; dat niemand
+   het weet niet, want zo viel het archief buiten de belofte. Zakt een van deze twee op iets nieuws:
+   laat het door een kluis gaan, of zet het in README.md met de reden (en een kolom ook hier). */
+const WORTEL = path.join(__dirname, '..');
+const sectie = fs.readFileSync(path.join(WORTEL, 'README.md'), 'utf8').split('\n### Wat leesbaar op schijf blijft\n')[1].split('\n### ')[0];
+const vormen = [...sectie.matchAll(/`([^`]+)`/g)].map(([, naam]) => new RegExp('^' +
+  naam.split('*').map(deel => deel.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('.*') + (naam.endsWith('/') ? '' : '$')));
+const genoemd = naam => vormen.some(vorm => vorm.test(naam));
+const KOLOMMEN = {
+  users: 'email_hash username password_hash tier codename phone_hash created_at verified',
+  supplier_staff: 'supplier_code pin_hash role created_at func member_tier',
+  sso_koppelingen: 'org naam issuer client_id domeinen created_at soort saml_entity_id saml_sso_url saml_cert',
+  sso_identiteiten: 'org subject laatste_inlog created_at', saml_gebruikt: 'assertie_id org',
+  ingetrokken_tokens: 'hash', intrekking_outbox: 'sleutel soort waarde', schema_versie: 'naam gedraaid_op',
+  tx_ledger: 'soort ref klant zaak status at', kv: 'key', meta: 'k', audit_meta: 'naam', audit_rij: 'naam',
+  economische_boekingen: 'sleutel afdruk aangemaakt'
+};
+
+test('6. wat er wel leesbaar in de datamap staat, staat ook in README.md', () => {
+  const onbekend = new Set(), gezien = new Set();
+  for (const f of alleBestanden(DATA).filter(f => !/-(wal|shm)$/.test(f))) {
+    const naam = path.relative(DATA, f).replace(/^backups\/\d{4}-\d{2}-\d{2}\//, '');
+    if (!f.endsWith('.db')) {
+      const dicht = fs.readFileSync(f, 'latin1').split('\n').every(regel => !regel || regel.startsWith('RTGENC'));
+      if (!dicht) (genoemd(naam) ? gezien : onbekend).add(naam);
+      continue;
+    }
+    const kast = new DatabaseSync(f, { readOnly: true });
+    for (const { tabel, kolom } of kast.prepare(`SELECT t.name AS tabel, k.name AS kolom FROM sqlite_master t, pragma_table_info(t.name) k
+      WHERE t.type = 'table' AND t.name NOT LIKE 'sqlite_%'`).all()) {
+      const { n } = kast.prepare(`SELECT COUNT(*) AS n FROM "${tabel}" WHERE typeof("${kolom}") IN ('text', 'blob') AND "${kolom}" <> ''
+        AND "${kolom}" NOT GLOB 'RTGENC[0-9]:*' AND "${kolom}" NOT GLOB 'RTGV[0-9]:*'`).get();
+      if (n) (genoemd(tabel) && (KOLOMMEN[tabel] || '').split(' ').includes(kolom) ? gezien : onbekend).add(tabel + '.' + kolom);
+    }
+    kast.close();
+  }
+  assert.deepEqual([...onbekend], []);
+  for (const zeker of ['users.codename', 'users.password_hash', 'tx_ledger.klant', 'foundation.key', '.complete'])
+    assert.ok(gezien.has(zeker), zeker + ' staat er echt leesbaar: ' + [...gezien].join(', '));
+});
+
+test('7. en elke tabel die de server kan maken, ook die alleen in PostgreSQL bestaat', () => {
+  const tabellen = new Set(alleBestanden(path.join(WORTEL, 'server')).filter(f => f.endsWith('.js'))
+    .flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/CREATE TABLE IF NOT EXISTS (\w+)\s*\(/g)].map(m => m[1])));
+  assert.ok(tabellen.has('member_dir') && tabellen.has('kv') && tabellen.size > 20, [...tabellen].join(', '));
+  assert.deepEqual([...tabellen].filter(t => !genoemd(t)), []);
 });

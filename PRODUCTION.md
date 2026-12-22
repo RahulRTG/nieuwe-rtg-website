@@ -244,12 +244,12 @@ wel alle accounts terug, maar geen enkele naam: die blijven versleuteld.
 **`RTG_BACKUP_DIR` is geen kopie voor buiten de deur.** De dagmap gaat er bestand
 voor bestand heen, zonder envelop eromheen. Wat door de kluis gaat blijft
 versleuteld; de rest is leesbaar voor wie de schijf heeft, zoals codenamen,
-gebruikersnamen en wachtwoordhashes. RTG ruimt die kopieën ook nooit op. Gebruik hem
-dus alleen op een schijf die zelf versleuteld is (FileVault, LUKS) en ruim zelf op.
-De productiestart zegt dit ook in het log. Voor een kopie buiten de deur is er de
-back-upcontainer hieronder, met de hybride envelop om de hele set. De native route
-(`deploy/NATIVE.md`) draait die container niet en heeft dus nog geen verzegelde
-kopie buiten de deur.
+gebruikersnamen en wachtwoordhashes (README, "Wat leesbaar op schijf blijft"). RTG
+ruimt die kopieën ook nooit op. Gebruik hem dus alleen op een schijf die zelf
+versleuteld is (FileVault, LUKS) en ruim zelf op. De productiestart zegt dit ook in
+het log. Voor een kopie buiten de deur is er de back-upcontainer hieronder, met de
+hybride envelop om de hele set. De native route (`deploy/NATIVE.md`) draait die
+container niet en heeft dus nog geen verzegelde kopie buiten de deur.
 
 In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 
@@ -692,7 +692,7 @@ dev-lekken, registratie/eigenaar/backoffice werken.
       `keurgolive` ontvangt alleen het gehashte bewijs. Na vier uur of na
       restore/drift moet de ronde opnieuw
 - [ ] `.env` ingevuld; `NODE_ENV=production`; `RTG_ENC_KEY` gezet
-- [ ] Versleuteling in rust bewezen op de echte machine: `node --test test/rust.test.js` is groen. Die test zet gegevens via de gewone endpoints in een server en zoekt daarna de hele datamap byte voor byte af; hij vertrouwt niet op de belofte
+- [ ] Versleuteling in rust bewezen op de echte machine: `node --test test/rust.test.js test/rust-naast.test.js` is groen. Die tests zetten gegevens via de gewone endpoints in een server en zoeken daarna de hele datamap byte voor byte af; ze vertrouwen niet op de belofte. Wat met opzet leesbaar blijft staat in README, "Wat leesbaar op schijf blijft"; versleutel daarom ook de schijf zelf
 - [ ] De sleutels (`RTG_ENC_KEY`, `RTG_VAULT_KEY`, `RTG_SECRET_KEY`) staan als omgevingsvariabele, **niet** in de datamap. Zonder deze regel schrijft de server ze als bestand naast de data, en dan opent een gestolen schijf zichzelf
 - [ ] Weet dat de outbox met een sleutel versleuteld is: mislukte verzendingen teruglezen gaat met `npm run outbox` (met dezelfde `RTG_ENC_KEY`)
 - [ ] Weet dat het archief van afgeronde tickets met een sleutel per regel verzegeld is: teruglezen gaat met `npm run archief` (met dezelfde `RTG_ENC_KEY`). Wat er nog van vóór de sleutel leesbaar lag, wordt bij de eerste dagback-up omgezet; wat niet opengaat staat in het log en in de boekhoud-export

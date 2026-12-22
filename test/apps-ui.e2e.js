@@ -581,8 +581,8 @@ test('Leden-app: Rahul begint zelf op het beginscherm en antwoordt daar ook',
     }), true, 'de vraagbalk van Rahul gaat open achter iets anders in plaats van erboven');
     assert.equal(await page.locator('.rtg-adaptive-sheet-mouth').isVisible(),true,
       'de mond van Rahul blijft zichtbaar in het open vraagvlak');
-    assert.equal(await page.locator('.ds-edge--gast .ds-edge__balk').isVisible(),true,
-      'het vraagvlak komt uit de Edge terwijl de compacte bediening bereikbaar blijft');
+    assert.equal(await page.locator('.ds-edge--gast .ds-edge__mond').isVisible(),true,
+      'het vraagvlak komt uit de Edge terwijl de lippen bereikbaar blijven');
 
     // en we zijn de werktafel niet kwijt: hij roepen is geen navigatie
     assert.match(new URL(page.url()).pathname, /\/apps\/app\.html$/,

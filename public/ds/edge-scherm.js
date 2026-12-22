@@ -139,9 +139,10 @@
     /* De balk is vrij om te wijken als hij geen eigen modus of blad draagt. */
     function vrij() { return !(R.gast && R.gast.vast()) && R.edge.huidig() === 'navigatie' && d.getElementById('dsEdgeBlad').hidden; }
     /* Een dialoog geeft de focus terug aan zijn knop in de balk; die blijft dus. */
-    d.addEventListener('pointerdown', function (ev) {
+    function elders(ev) {
       if (stand === 'balk' && !ev.target.closest('.ds-edge, dialog, [role="dialog"]') && vrij()) zet('dicht');
-    }, { passive: true });
+    }
+    ['pointerdown', 'focusin'].forEach(function (n) { d.addEventListener(n, elders, { passive: true }); });
     /* Lezen sluit de balk: alleen wiel of vinger, en nooit terwijl er in de
        Edge gewerkt wordt. */
     var vinger = null;

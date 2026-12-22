@@ -63,7 +63,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       await open(app);
       await page.waitForFunction(() => [...document.querySelectorAll('.daily-photo')].every(i => i.complete && i.naturalWidth));
       assert.equal(await page.locator('#dailyIntro h1').count(), 1);
-      assert.equal(await page.locator('.ds-edge__balk:visible').count(), 1);
+      assert.equal(await page.locator('.ds-edge__mond:visible').count(), 1);
       assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 0);
       const fonts=await page.evaluate(async()=>{const s=getComputedStyle(document.documentElement),out=[];for(const token of ['--ds-letter-display','--ds-letter-tekst']){const faces=await document.fonts.load('400 16px '+s.getPropertyValue(token).trim().split(',')[0],'RTG dagelijkse kamer');out.push(faces.map(f=>f.status));}return out;});assert.ok(fonts.every(f=>f.length&&f.every(s=>s==='loaded')),app+': echte fontfaces');
       assert.equal(await page.locator('.rtg-reality-graph,.rtg-deep-nav,.kantoor-intro').count(), 0);

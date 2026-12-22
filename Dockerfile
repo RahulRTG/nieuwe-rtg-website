@@ -22,7 +22,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # instellingen die een oudere server weigert (zo stuurde 19 transaction_timeout
 # naar 16), en een oudere pg_dump weigert een nieuwere server helemaal. De
 # echte terugzetproef in CI bewaakt de combinatie, niet alleen het kunnen
-# maken van een dump; test/release-hardening.test.js houdt de twee digests gelijk.
+# maken van een dump. test/release-hardening.test.js eist dezelfde tag als in
+# Compose; de digest mag verschillen (een patchrelease).
 FROM postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89 AS backup-runtime
 RUN apk add --no-cache openssl
 COPY scripts/docker/backup.sh /usr/local/bin/rtg-backup

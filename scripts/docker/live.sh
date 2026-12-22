@@ -119,6 +119,20 @@ pg_poort() {
   esac
 }
 
+# De container van een dienst. `compose ps -q` noemt alleen wat draait, terwijl
+# na een onderbroken overgang of een herstart van de host alles stilstaat en
+# juist de gestopte container de terugweg is. Wat nooit gestart is (Created, een
+# rest van een afgebroken wissel) telt niet mee, een eenmalige `run` ook niet.
+dienst_container() {
+  gevonden="$(compose ps -q "$1" 2>/dev/null || true)"
+  if [ -n "$gevonden" ]; then printf '%s\n' "$gevonden"; return 0; fi
+  for gevonden in $(compose ps -aq "$1" 2>/dev/null || true); do
+    if [ "$(docker inspect --format='{{.State.Status}} {{index .Config.Labels "com.docker.compose.oneoff"}}' "$gevonden" 2>/dev/null)" = "exited False" ]; then
+      printf '%s\n' "$gevonden"
+    fi
+  done
+}
+
 opdracht="${1:-}"
 case "$opdracht" in
   check)
@@ -155,11 +169,16 @@ case "$opdracht" in
       echo "[live] er valt niets over te zetten: deze installatie is al overgezet of nieuw; gebruik deploy" >&2
       exit 64
     fi
-    app_id="$(compose ps -q app 2>/dev/null || true)"
+    app_id="$(dienst_container app)"
     vorig=""
-    if [ -n "$app_id" ]; then vorig="$(docker inspect --format='{{.Image}}' "$app_id" 2>/dev/null || true)"; fi
+    if [ -n "$app_id" ]; then
+      vorig="$(docker inspect --format='{{.Image}}' "$app_id" 2>/dev/null || true)"
+      # Een stilstaande app is alleen een terugweg als hij live is geweest. Een
+      # eerste kandidaat die niet klaar werd, staat hier ook gestopt.
+      if [ -z "$(compose ps -q app 2>/dev/null || true)" ] && [ "$vorig" != "$(sed -n '1p' "$STATE" 2>/dev/null)" ]; then vorig=""; fi
+    fi
     vorig_backup=""
-    backup_id="$(compose ps -q backup 2>/dev/null || true)"
+    backup_id="$(dienst_container backup)"
     if [ -n "$backup_id" ]; then vorig_backup="$(docker inspect --format='{{.Image}}' "$backup_id" 2>/dev/null || true)"; fi
     vorige_pin=""
     if [ -n "$vorig" ]; then
@@ -205,8 +224,12 @@ case "$opdracht" in
       # ze waren. Dat moet met docker zelf, want `compose start` eist de wacht
       # van de nieuwe databasedienst en krijgt de oude container daar niet
       # langs (scripts/pgmigratieproef.js, stap 1c).
-      oude_db="$(compose ps -q postgres 2>/dev/null || true)"
-      oude_rest="$(compose ps -q motor app sentinel backup 2>/dev/null || true)"
+      oude_db="$(dienst_container postgres)"
+      if [ -n "$vorig" ]; then
+        oude_rest="$(for dienst in motor app sentinel backup; do dienst_container "$dienst"; done)"
+      else
+        oude_rest="$(compose ps -q motor app sentinel backup 2>/dev/null || true)"
+      fi
       echo "[live] de site ligt stil tot de database is overgezet naar PostgreSQL 19" >&2
       migratie_status=0
       compose stop app motor sentinel backup postgres || migratie_status=$?

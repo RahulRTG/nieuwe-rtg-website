@@ -574,6 +574,27 @@ test('mislukt het stilleggen, dan wordt er niet overgezet en komt de oude site t
   assert.equal(r.plek(' up -d'), -1);
 });
 
+test('na een onderbreking of herstart staat alles stil, en kan de overgang opnieuw met hetzelfde rollbackdoel', () => {
+  const plat = { postgres: 'exited', motor: 'exited', app: 'exited', sentinel: 'exited', backup: 'exited' };
+  const eenmalig = [['runid', 'app', { image: K, eenmalig: 'True', in: 'exited' }], ['nieuwid', 'app', { image: K, in: 'created' }]];
+  const door = draaiLive('pg-migratie', { wacht: 78, stand: plat, extra: eenmalig });
+  assert.equal(door.code, 0, door.fout);
+  opVolgorde(door, 'promotieboek.js --rollback --image-id=' + A + ' --backup-id=' + B, STIL, OVER, WISSEL);
+  const mis = draaiLive('pg-migratie', { wacht: 78, stand: plat, extra: eenmalig, migratie: 65 });
+  assert.equal(mis.code, 1, mis.fout);
+  opVolgorde(mis, DB_TERUG, REST_TERUG);
+  assert.match(mis.fout, /draait weer op PostgreSQL 16/);
+  // Een gewone uitrol daarna (de overgang was al af) houdt zijn terugweg ook.
+  opVolgorde(draaiLive('deploy', { stand: plat }), 'promotieboek.js --rollback --image-id=' + A, WISSEL);
+  // Een gestopte kandidaat die nooit live was, of een container die nooit is gestart, is geen terugweg.
+  for (const [wat, knoppen] of [['nooit live', { stand: plat, live: K }], ['zonder stand', { stand: plat, live: null }], ['nooit gestart', { stand: { ...plat, app: 'created' } }]]) {
+    const r = draaiLive('pg-migratie', { wacht: 78, ...knoppen });
+    assert.equal(r.code, 78, wat + '\n' + r.fout);
+    assert.match(r.fout, /geen rollbackdoel/, wat);
+    nietsGedaan(r, wat);
+  }
+});
+
 test('live:backup leest de database die er draait en vervangt nooit een dienst', () => {
   const r = draaiLive('backup', { wacht: 78 });
   assert.equal(r.code, 0, r.fout);

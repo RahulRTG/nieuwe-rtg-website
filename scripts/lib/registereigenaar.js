@@ -113,6 +113,8 @@ const EIGENAAR = {
     waarom: 'Handgeschreven besluitbestand van de inventaris (AFBOUWPROGRAMMA.md): afgewezen en extern zijn een oordeel en geen markering. scripts/lib/toezegklassen.js leest het en schrijft het niet; test/toezegklassen.test.js houdt elk citaat tegen zijn document.' },
   'ONTWERPSYSTEEM.md': { soort: 'BRON', waarom: 'Handgeschreven eigenaarsbesluit en architectuur van het RTG Design System (19 oktober 2026); scripts/ontwerpsysteem.js en test/ontwerpsysteem.test.js leveren het bewijs.' },
   'TRAVELOS-MIGRATIE.md': { soort: 'BRON', waarom: 'Handgeschreven werkdossier van de TravelOS-migratie (nulmeting, batches, open punten); de browsertoetsen per scherm leveren het bewijs.' },
+  'KOPPELPOORT.md': { soort: 'BRON', waarom: 'Handgeschreven architectuur- en partnerplan voor externe ontwikkelaars (OAuth 2.1 + PKCE, capabilities, 0% commissie); goedgekeurd als bronplan in PR #801.' },
+  'OPEN-PLANNEN.md': { soort: 'BRON', waarom: 'Handgeschreven hoofdindex van nog niet uitgevoerde plannen in de repository; de gelinkte bronbestanden worden bewaakt door test/adressen.test.js.' },
   'TRAVELOS-UITVOERING.md': { soort: 'BRON', waarom: 'Handgeschreven uitvoeringsbijlage bij REIZEN.md en TRAVELCOMMERCE.md met contractgrenzen en open kwalificatiepunten; geen generator schrijft dit document en het vervangt geen uitvoeringsbewijs.' },
   'ONTWERPSTANDAARD-METING.md': { soort: 'BRON', waarom: 'Handgeschreven meetverslag van website tegenover app (#585), op een genoemde commit; verandert geen code.' },
   'TRAVELOS-SPATIAL-VERTICAL-SLICE.md': { soort: 'BRON',

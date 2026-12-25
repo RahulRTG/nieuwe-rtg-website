@@ -7616,7 +7616,7 @@
         "uitkomst": {
           "stand": "draagt",
           "bestand": "server/kern/livinglab/cyclus.js",
-          "citaat": "s.besluit = { soort, door, reden, at: nu() }",
+          "citaat": "s.besluit = { soort, door, actor, reden, at: nu() }",
           "reden": null
         },
         "blokkade": {

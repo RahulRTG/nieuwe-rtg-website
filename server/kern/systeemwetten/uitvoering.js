@@ -8,7 +8,7 @@
       plaats van dubbel te boeken of een dubbele bon aan te maken.
    3. SOFT-COMMIT & COMPENSATIE: een wachtend voorstel kan veilig worden
       ingetrokken (`ingetrokken`, append-only); na uitvoering staat het
-      compensatiepad expliciet vast — nooit stilzwijgend wissen. */
+      compensatiepad expliciet vast -- nooit stilzwijgend wissen. */
 'use strict';
 
 const MAX_SLEUTEL = 120;

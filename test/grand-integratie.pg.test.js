@@ -70,8 +70,8 @@ async function openSSE(url) {
   const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'text/event-stream' } });
   if (!res.ok) { ctrl.abort(); throw new Error('SSE-open faalde: ' + res.status); }
   const events = [];
-  (async () => {
-    const reader = res.body.getReader();
+  const reader = res.body.getReader();
+  const loop = (async () => {
     const dec = new TextDecoder();
     let buf = '';
     try {
@@ -96,7 +96,11 @@ async function openSSE(url) {
   })();
   return {
     events,
-    close: () => { try { ctrl.abort(); } catch (e) {} },
+    close: async () => {
+      try { ctrl.abort(); } catch (e) {}
+      try { await reader.cancel(); } catch (e) {}
+      await loop.catch(() => {});
+    },
     async wachtOp(pred, ms = 8000) {
       const t0 = Date.now();
       while (Date.now() - t0 < ms) {
@@ -375,7 +379,7 @@ test('GRAND: twee instances op gedeelde Postgres + Redis, volledige gelijktijdig
     });
 
   } finally {
-    for (const s of streams) s.close();
+    for (const s of streams) await s.close();
     /* stopNet en niet stop() met 100 ms ernaast: SIGTERM laat de servers hun
        laatste staat wegschrijven, en `exit` is het teken dat ze van hun datamap
        af zijn -- die twee mappen worden hieronder verwijderd. */

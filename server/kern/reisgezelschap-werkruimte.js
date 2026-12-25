@@ -84,6 +84,23 @@ function uitlegVoor(rol, groep, jij, voortgang) {
   return zinnen;
 }
 
+const { frictieVan } = require('./systeemwetten/gezag');
+const { compensatieContract, droogloopBeeld } = require('./systeemwetten/uitvoering');
+
+const VOORSTEL_COMP = compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'compensatie',
+  weg: '/api/reis/gezelschap/voorstel/trek',
+  uitleg: 'Voorstel en instemming blijven omkeerbaar; een groepsbesluit boekt of betaalt niets.' });
+
+function voorstelDroogloop(vingerafdruk, deelnemers) {
+  return Object.assign({ status: 200 }, droogloopBeeld({
+    handeling: 'voorstel.leg',
+    oordeel: { mag: true, vingerafdruk, deelnemers },
+    frictie: frictieVan({ laag: 'voorstel' }),
+    compensatie: VOORSTEL_COMP,
+    uitkomstVoorbeeld: 'open'
+  }));
+}
+
 /* `rauw` komt uit de groepsberekening en bevat alleen wat al gefilterd is:
    per optie `voorIedereen` en per optie de uitkomst van DEZE lezer. */
 function projectie(rol, rauw) {
@@ -102,8 +119,16 @@ function projectie(rol, rauw) {
   return {
     status: 200, ok: true, stand: 'voorlopig', rol, kenmerk, berekendOp: rauw.berekendOp,
     groep, jij, uitleg: uitlegVoor(rol, groep, jij, voortgang),
-    werkruimte: { blokken: BLOKKEN[rol].slice(), handelingen: HANDELINGEN[rol].slice() }
+    werkruimte: {
+      blokken: BLOKKEN[rol].slice(), handelingen: HANDELINGEN[rol].slice(),
+      frictie: frictieVan({ laag: 'voorstel' }),
+      compensatie: rol === 'eigenaar' ? VOORSTEL_COMP : compensatieContract({
+        voorUitvoering: 'intrekbaar', naUitvoering: 'compensatie',
+        weg: '/api/reis/gezelschap/instem/terug',
+        uitleg: VOORSTEL_COMP.uitleg
+      })
+    }
   };
 }
 
-module.exports = { BLOKKEN, HANDELINGEN, projectie, uitlegVoor };
+module.exports = { BLOKKEN, HANDELINGEN, projectie, uitlegVoor, voorstelDroogloop };

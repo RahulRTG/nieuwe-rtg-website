@@ -237,3 +237,77 @@ test('5. RTG Horeca referentie (HTTP): droogloop, idempotentie, soft-commit intr
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('6. RTG Geld: centrale frictie, droogloop zonder mutatie en cryptografisch geketend actielog', () => {
+  const { maakGeldbeleid } = require('../server/kern/geldbeleid');
+  const db = { data: {} };
+  let saves = 0;
+  const { geldbeleid } = maakGeldbeleid({ db, save: () => { saves++; } });
+
+  // Droogloop op regelZet raakt geen opslag en schrijft geen logregel.
+  const droog = geldbeleid.regelVooruitblik('LID-A', { soort: 'minimumbuffer', niveau: 'voorstellen', drempelCenten: 50000 });
+  assert.equal(droog.droogloop, true);
+  assert.equal(droog.verandertWerkelijkheid, false);
+  assert.equal(droog.frictie.frictieNiveau, NIVEAUS.assist);
+  assert.equal(saves, 0);
+  assert.equal(geldbeleid.log('LID-A').length, 0);
+
+  // Echte regelzetting projecteert canonieke frictie + compensatie en verzegelt het actielog.
+  const r1 = geldbeleid.regelZet('LID-A', { soort: 'minimumbuffer', niveau: 'voorstellen', drempelCenten: 50000 });
+  const r2 = geldbeleid.regelZet('LID-A', { soort: 'maanddrempel', niveau: 'klaarzetten', drempelCenten: 150000 });
+  assert.equal(r1.regel.frictie.frictieNiveau, NIVEAUS.assist);
+  assert.equal(r1.regel.compensatie.weg, '/api/geld/beleid/weg');
+  assert.equal(r2.regel.frictie.frictieNiveau, NIVEAUS.assist);
+
+  const keten = geldbeleid.verifieerLog('LID-A');
+  assert.equal(keten.geldig, true);
+  assert.equal(keten.gecontroleerd, 2);
+
+  // Mutatieproef: knoei aan een opgeslagen logregel -> keten breekt direct.
+  db.data.geldbeleid.perLid['LID-A'].log[0].wat = 'Geknoeid';
+  assert.equal(geldbeleid.verifieerLog('LID-A').geldig, false);
+});
+
+test('7. TravelOS: droogloop op voorstel, zegelketen, soft-commit intrekken en canonieke werkruimte-frictie', () => {
+  const crypto = require('node:crypto');
+  const { maakInstemming } = require('../server/kern/reisgezelschap-instemming');
+  const { projectie } = require('../server/kern/reisgezelschap-werkruimte');
+  const db = { data: {} };
+  let saves = 0;
+  const optie = { id: 'opt-1', titel: 'Kyoto voorjaar', prijsPP: 180000, van: '2027-04-10', tot: '2027-04-18', kenmerken: ['rustig'] };
+  const deelnemers = [{ key: 'LID-1', opgave: { maxPP: 200000 } }, { key: 'LID-2', opgave: { maxPP: 220000 } }];
+  const inst = maakInstemming({
+    db, save: () => { saves++; }, klok: { datum: () => new Date('2026-12-25T12:00:00Z') }, crypto,
+    reisVan: (k, r) => (k === 'LID-1' && r === 'R-1' ? { id: r } : null),
+    opgave: { voorDeBerekening: () => deelnemers, deelnameVan: (k) => ({ eigenaar: 'LID-1', key: k }) },
+    optieVan: () => optie,
+    pastBij: () => ({ past: true, redenen: [] })
+  });
+
+  // Droogloop maakt geen versie aan en roept save() niet aan.
+  const droog = inst.legVoor('LID-1', 'R-1', 'opt-1', { droogloop: true });
+  assert.equal(droog.droogloop, true);
+  assert.equal(droog.verandertWerkelijkheid, false);
+  assert.equal(droog.frictie.frictieNiveau, NIVEAUS.assist);
+  assert.equal(saves, 0);
+  assert.equal(inst.beeld('LID-1', 'R-1', 'LID-1').groep, null);
+
+  // Echt voorleggen verzegelt de versie; intrekken (soft-commit) houdt de keten heel.
+  const v1 = inst.legVoor('LID-1', 'R-1', 'opt-1');
+  assert.equal(v1.ok, true);
+  assert.ok(v1.herkomst && v1.herkomst.zegelHash.length === 64);
+  assert.equal(inst.beeld('LID-1', 'R-1', 'LID-1').groep.ketenGeldig, true);
+
+  inst.trekVoorstelIn('LID-1', 'R-1');
+  const naTrek = inst.beeld('LID-1', 'R-1', 'LID-1');
+  assert.equal(naTrek.groep.stand, 'ingetrokken');
+  assert.equal(naTrek.groep.ketenGeldig, true);
+
+  // Werkruimte projecteert canonieke frictie en expliciete compensatieweg per rol.
+  const wrEig = projectie('eigenaar', {
+    vastTeStellen: true, waaromNiet: null, venster: [], opties: [], toetsingen: [], nietGezegd: [],
+    grens: null, voorlegging: naTrek, deelnemers: 2, ingevuld: 2, mijn: {}, berekendOp: '2026-12-25T12:00:00Z'
+  });
+  assert.equal(wrEig.werkruimte.frictie.frictieNiveau, NIVEAUS.assist);
+  assert.equal(wrEig.werkruimte.compensatie.weg, '/api/reis/gezelschap/voorstel/trek');
+});

@@ -15,10 +15,14 @@ const DOMEIN_NAAR_FRICTIE = Object.freeze({
   hand: NIVEAUS.hand,
   mensbevestigt: NIVEAUS.assist,
   voorstel: NIVEAUS.assist,
+  voorstellen: NIVEAUS.assist,
+  klaarzetten: NIVEAUS.assist,
   assist: NIVEAUS.assist,
   mag: NIVEAUS.auto,
   lezen: NIVEAUS.auto,
   klein: NIVEAUS.auto,
+  kijken: NIVEAUS.auto,
+  automatisch: NIVEAUS.auto,
   auto: NIVEAUS.auto
 });
 

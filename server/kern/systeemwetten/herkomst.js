@@ -20,7 +20,7 @@ const GENESIS = '0'.repeat(64);
 const ALGORITME = 'sha256';
 const AFWIKKEL_VELDEN = new Set([
   'herkomst', 'afwikkelingZegel', 'stand', 'bevestigdDoor', 'bevestigdAt',
-  'ingetrokkenDoor', 'ingetrokkenAt', 'ingetrokkenReden', 'uitkomst'
+  'ingetrokken', 'ingetrokkenDoor', 'ingetrokkenAt', 'ingetrokkenReden', 'uitkomst'
 ]);
 
 function canoniek(waarde) {
@@ -50,6 +50,7 @@ function afwikkelInhoud(item) {
     stand: item && item.stand != null ? item.stand : null,
     bevestigdDoor: item && item.bevestigdDoor != null ? item.bevestigdDoor : null,
     bevestigdAt: item && item.bevestigdAt != null ? item.bevestigdAt : null,
+    ingetrokken: item && item.ingetrokken != null ? item.ingetrokken : null,
     ingetrokkenDoor: item && item.ingetrokkenDoor != null ? item.ingetrokkenDoor : null,
     ingetrokkenAt: item && item.ingetrokkenAt != null ? item.ingetrokkenAt : null,
     ingetrokkenReden: item && item.ingetrokkenReden != null ? item.ingetrokkenReden : null,

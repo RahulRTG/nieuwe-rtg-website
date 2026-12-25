@@ -33,6 +33,8 @@
 'use strict';
 
 const MAX_VERSIES = 20;
+const { verzegel, verzegelAfwikkeling, verifieerKeten } = require('./systeemwetten/herkomst');
+const { voorstelDroogloop } = require('./reisgezelschap-werkruimte');
 
 module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, optieVan, pastBij }) => {
   const nu = () => klok.datum().toISOString();
@@ -76,15 +78,17 @@ module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, opti
     }).length;
     const stand = reden ? (v.ingetrokken ? 'ingetrokken' : 'vervallen') : ja === v.deelnemers.length ? 'aangenomen' : 'open';
     const mijn = mijnAntwoord(key, eigenaar, reisId);
+    const keten = verifieerKeten(lijst, { volgorde: 'oudste-eerst' });
     return {
       groep: { versie: v.versie, vingerafdruk: v.vingerafdruk, optie: v.optie, stand, reden,
-        instemmingen: { ja, totaal: v.deelnemers.length }, voorgelegdOp: v.op },
+        instemmingen: { ja, totaal: v.deelnemers.length }, voorgelegdOp: v.op,
+        herkomst: v.herkomst || null, ketenGeldig: keten.geldig },
       jij: { instemming: !reden && mijn && mijn.versie === v.versie && mijn.vingerafdruk === v.vingerafdruk ? (mijn.ja ? 'ja' : 'nee') : null,
         deelnemer: v.deelnemers.includes(key) }
     };
   }
 
-  function legVoor(key, reisId, optieId) {
+  function legVoor(key, reisId, optieId, opties) {
     if (!reisVan(key, reisId)) return { status: 404, error: 'Alleen de reiziger legt een voorstel voor.' };
     const o = optieVan(key, reisId, optieId);
     if (!o) return { status: 404, error: 'Die optie bestaat niet.' };
@@ -93,9 +97,10 @@ module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, opti
     if (!rijen.every(r => pastBij(o, r.opgave).past)) {
       return { status: 409, error: 'Deze optie past niet voor iedereen. Leg een optie voor die dat wel doet, of pas hem aan.' };
     }
+    const vingerafdruk = afdruk(o);
+    if (opties && opties.droogloop === true) return voorstelDroogloop(vingerafdruk, rijen.length);
     const lijst = versies(key, reisId, true);
     const laatste = lijst[lijst.length - 1];
-    const vingerafdruk = afdruk(o);
     // dezelfde optie, onveranderd en nog geldig: geen nieuwe versie (een dubbeltik)
     if (laatste && !laatste.ingetrokken && laatste.optieId === o.id && laatste.vingerafdruk === vingerafdruk &&
       !waaromVervallen(laatste, key, reisId)) return { status: 200, ok: true, versie: laatste.versie, nieuw: false };
@@ -103,14 +108,20 @@ module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, opti
     const v = { versie: (laatste ? laatste.versie : 0) + 1, optieId: o.id, vingerafdruk,
       optie: { titel: o.titel, prijsPP: o.prijsPP, van: o.van, tot: o.tot, kenmerken: (o.kenmerken || []).slice() },
       deelnemers: rijen.map(r => r.key), op: nu() };
+    v.herkomst = verzegel(v, laatste, { domein: 'reizen.voorlegging' });
+    v.afwikkelingZegel = verzegelAfwikkeling(v);
     lijst.push(v); save();
-    return { status: 200, ok: true, versie: v.versie, nieuw: true };
+    return { status: 200, ok: true, versie: v.versie, nieuw: true, herkomst: v.herkomst };
   }
 
   function trekVoorstelIn(key, reisId) {
     if (!reisVan(key, reisId)) return { status: 404, error: 'Alleen de reiziger trekt een voorstel in.' };
     const lijst = versies(key, reisId, false), v = lijst[lijst.length - 1];
-    if (v && !v.ingetrokken) { v.ingetrokken = nu(); save(); }
+    if (v && !v.ingetrokken) {
+      v.ingetrokken = nu();
+      if (v.herkomst) v.afwikkelingZegel = verzegelAfwikkeling(v);
+      save();
+    }
     return { status: 200, ok: true };
   }
 

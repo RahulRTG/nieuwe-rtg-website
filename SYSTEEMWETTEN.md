@@ -48,10 +48,24 @@ RTG Horeca (`server/kern/horeca/rahul-register.js`, `rahul-recht.js`, `server/ro
 
 ---
 
+## 3b. Doorgetrokken naar de lanceerbare kern: RTG Geld & TravelOS
+
+Dezelfde vier modules uit `server/kern/systeemwetten/` draaien zonder kopieën ook op **RTG Geld** en **TravelOS**:
+
+- **RTG Geld (`server/kern/geldbeleid/actielog.js`, `index.js`, `server/routes/geld.js`):**
+  - Elke beleidsregel projecteert zijn centrale frictieniveau uit `kern/frictie` (`frictie`) en expliciet compensatiepad (`compensatie`).
+  - `POST /api/geld/beleid/zet` ondersteunt `{ droogloop: true }` met nul opslagmutaties en nul logregels.
+  - Het append-only actielog (`POST /api/geld/actielog`) is cryptografisch geketend (`herkomst`) en levert geverifieerde `keten` + `ketenGeldig`.
+- **TravelOS (`server/kern/reisgezelschap-instemming.js`, `reisgezelschap-werkruimte.js`, `server/routes/reis-opgave.js`):**
+  - `POST /api/reis/gezelschap/voorstel/leg` ondersteunt `{ droogloop: true }` (toetst alle groepsvoorwaarden met nul opgeslagen versies).
+  - Bevroren voorstelversies zijn cryptografisch geketend (`herkomst` + `afwikkelingZegel` bij intrekken), met `ketenGeldig` in het gedeelde groepsbeeld en canonieke `frictie` + `compensatie` in de werkruimte.
+
+---
+
 ## 4. Reproduceerbare bewijsvoering
 
 Alle claims worden getoetst in:
 - `node --test test/systeemwetten-fundament.test.js`
 - `node --test test/taakbeeld.test.js test/taakbeeld-lezen.test.js test/taakbeeld-model.test.js`
-- `node --test test/horeca-rahul.test.js test/native-intelligentie.test.js test/stuur-plan.test.js test/stuur-gevolg.test.js`
-- `npm run check` en `node scripts/gezag.js`
+- `node --test test/horeca-rahul.test.js test/geldbeleid.test.js test/reisgezelschap-instemming.test.js`
+- `npm run pr:ready:voorbereiding` en `node scripts/gezag.js`

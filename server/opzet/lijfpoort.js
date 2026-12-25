@@ -152,6 +152,7 @@ module.exports = function lijfpoort(deps) {
   /* N38: de zaakdoos-journaalhaak staat nu in ./doosjournaal.js, gemount NA
      jsonGzip() in ./poortwachters.js zodat gecomprimeerde antwoorden >=1024 B
      niet langs de haak lopen. */
+  require('./doosjournaal').bewaar(app, zaakdoos);
 
 };
 module.exports.teDiep = teDiep;

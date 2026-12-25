@@ -248,7 +248,7 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
    zodra de webmaker bestaat. Zolang hij leeg is, verandert er niets. */
 const eigenWeb = {};
 const { rtf, CSP_NONCE, zetScanNet, functies, auditspoor } = require('./opzet/poortwachters')({
-  app, express, db, save, log, accounts, eigenaar, PUBLIC_DIR, PRODUCTION, opslagKlaar, eigenWeb,
+  app, express, db, save, log, accounts, eigenaar, PUBLIC_DIR, PRODUCTION, opslagKlaar, eigenWeb, zaakdoos,
   // hoisted of verderop in dit bestand; lui doorgegeven
   sseToOffice: (ev, data) => sseToOffice(ev, data),
   sessionFor: t => sessionFor(t),

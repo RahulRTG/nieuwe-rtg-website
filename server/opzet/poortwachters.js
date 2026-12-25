@@ -90,13 +90,9 @@ const { scriptbundel, PAD: scriptbundelPad } = require('../middleware/scriptbund
      routers. test/dubbeltikgzip.test.js eist die volgorde met een herhaling op
      een antwoord boven de kilobyte; mist hij er een, dan zegt hij dat hardop
      (zie dubbeltik.js). */
-  /* WELKE WEGEN OM DE DUBBELTIK HEEN GAAN staat in ./geldwegen.js, met het
-     verhaal erbij: de geldwegen hebben een sterkere, duurzame laag
-     (server/lib/idem.js) en twee wegen onder /api/pay verplaatsen geen geld en
-     horen er juist wel langs. Dat is een beleidsregel en geen bedrading, en hij
-     hoort niet tussen het monteren van middleware te staan. */
   const dubbeltik = maakDubbeltik({ log, overslaan: (req) => geldwegen.slaOver(req.path) });
   app.use(dubbeltik.middleware());
+  require('./doosjournaal')({ app, zaakdoos: deps.zaakdoos }); // N38: na jsonGzip()
 
   /* HET API-SPOOR. Staat naast de dubbeltik en om dezelfde reden hier: hij moet
      voor alle routers hangen, zodat er geen route is die er langs kan. Hij

@@ -35,7 +35,7 @@
 const register = require('./rahul-register');
 const { frictieVan } = require('../systeemwetten/gezag');
 const { verzegel, verzegelAfwikkeling, verifieerKeten } = require('../systeemwetten/herkomst');
-const { leesIdemSleutel, vindIdempotent, droogloopBeeld } = require('../systeemwetten/uitvoering');
+const { leesIdemSleutel, idemAfdruk, vindIdempotent, droogloopBeeld } = require('../systeemwetten/uitvoering');
 
 const MAX = 300;              // hoeveel bonnen we per zaak bewaren
 const MAXTEKST = 300;
@@ -109,8 +109,10 @@ module.exports = ({ horeca, save }) => {
   function doe(h, { handeling, door, gegevens, waarom, idempotencyKey, doen }) {
     const oordeel = beoordeel(h, handeling, gegevens);
     const sleutel = leesIdemSleutel({ idempotencyKey });
-    const bestaand = vindIdempotent(h && h.rahulBonnen, sleutel);
-    if (bestaand) return { ok: true, herhaald: true, bon: JSON.parse(JSON.stringify(bestaand)), oordeel };
+    const afdruk = sleutel ? idemAfdruk({ handeling: oordeel.handeling.id, gegevens: gegevens || null }) : null;
+    const hit = vindIdempotent(h && h.rahulBonnen, sleutel, afdruk);
+    if (hit && hit.conflict) return { status: hit.status, error: hit.error };
+    if (hit && hit.bestaand) return { ok: true, herhaald: true, bon: JSON.parse(JSON.stringify(hit.bestaand)), oordeel };
 
     const vorige = Array.isArray(h.rahulBonnen) && h.rahulBonnen.length ? h.rahulBonnen[0] : null;
     const bon = {
@@ -120,7 +122,7 @@ module.exports = ({ horeca, save }) => {
       reden: oordeel.reden, bekend: oordeel.handeling.bekend,
       door: kort(door, 60) || null,
       waarom: kort(waarom, MAXTEKST) || null,
-      idempotencyKey: sleutel,
+      idempotencyKey: sleutel, idemAfdruk: afdruk,
       gegevens: gegevens && typeof gegevens === 'object' ? JSON.parse(JSON.stringify(gegevens)) : null,
       stand: oordeel.laag === 'verboden' ? 'geweigerd' : (oordeel.mag ? 'uitgevoerd' : 'wacht'),
       bevestigdDoor: null, bevestigdAt: null,

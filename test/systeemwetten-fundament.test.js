@@ -194,6 +194,12 @@ test('5. RTG Horeca referentie (HTTP): droogloop, idempotentie, soft-commit intr
     assert.equal(k1.body.bon.stand, 'uitgevoerd');
     assert.equal(k2.body.herhaald, true);
     assert.equal(k2.body.bon.id, k1.body.bon.id, 'herhaalde aanroep geeft exact dezelfde bon terug');
+    const kConflict = await H('/api/supplier/horeca/rahul/doe', {
+      handeling: 'korting.toekennen',
+      idempotencyKey: 'horeca-korting-sw-1',
+      gegevens: { rekeningId: rek.id, centen: 1500, reden: 'ander bedrag op zelfde sleutel' }
+    });
+    assert.equal(kConflict.status, 409, 'zelfde sleutel voor ander bedrag geeft 409 Conflict');
     const rekNa = (await H('/api/supplier/horeca/rekening', { rekeningId: rek.id })).body.rekening;
     assert.equal(rekNa.kortingen.length, 1, 'korting mag ondanks dubbele tik maar een keer geboekt zijn');
 

@@ -84,6 +84,7 @@ module.exports = (kern) => {
           : { let: 'Geen uitvoerder voor deze handeling; alleen vastgelegd.' };
       }
     });
+    if (uit.error) return res.status(uit.status || 400).json({ error: uit.error });
     if (!uit.herhaald) sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
     res.json(uit);
   });

@@ -11,6 +11,8 @@
       compensatiepad expliciet vast -- nooit stilzwijgend wissen. */
 'use strict';
 
+const { canoniek, sha256 } = require('./herkomst');
+
 const MAX_SLEUTEL = 120;
 
 function leesIdemSleutel(invoer, headers) {
@@ -21,9 +23,19 @@ function leesIdemSleutel(invoer, headers) {
   return schoon || null;
 }
 
-function vindIdempotent(lijst, sleutel) {
+function idemAfdruk(kernInvoer) {
+  return sha256(canoniek(kernInvoer == null ? null : kernInvoer)).slice(0, 32);
+}
+
+function vindIdempotent(lijst, sleutel, afdruk) {
   if (!sleutel || !Array.isArray(lijst)) return null;
-  return lijst.find((item) => item && item.idempotencyKey === sleutel) || null;
+  const bestaand = lijst.find((item) => item && item.idempotencyKey === sleutel) || null;
+  if (!bestaand) return null;
+  if (afdruk && bestaand.idemAfdruk && bestaand.idemAfdruk !== afdruk) {
+    return { conflict: true, status: 409,
+      error: 'Deze idempotentiesleutel is eerder gebruikt voor een andere handeling of andere gegevens.' };
+  }
+  return { bestaand };
 }
 
 function compensatieContract({ voorUitvoering, naUitvoering, weg, uitleg } = {}) {
@@ -49,4 +61,4 @@ function droogloopBeeld({ handeling, oordeel, frictie, compensatie, uitkomstVoor
   };
 }
 
-module.exports = { leesIdemSleutel, vindIdempotent, compensatieContract, droogloopBeeld };
+module.exports = { leesIdemSleutel, idemAfdruk, vindIdempotent, compensatieContract, droogloopBeeld };

@@ -1,27 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:04:35.677Z",
-    "commit": "fd0953d7a",
+    "op": "2026-12-25T22:51:16.740Z",
+    "commit": "860dca2c",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 2,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.15.0",
-    "invoer": {
-      "meting": "invoerspoor",
-      "versie": 1,
-      "boomVuil": false,
-      "ongecommitteInvoer": [],
-      "bestanden": [
-        "scripts/idemidentiteit.js",
-        "scripts/lib/stempel.js"
-      ],
-      "bestaat": [],
-      "mappen": [],
-      "omgevingGekopieerd": false,
-      "omgeving": [],
-      "onwaarneembaar": [],
-      "nodeHoofdversie": 26
-    }
+    "node": "v22.23.5"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -35,9 +19,9 @@
   "voegtToe": 25,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
-  "handwerkPlekken": 7,
+  "handwerkPlekken": 10,
   "handwerkVergelijkt": 7,
-  "handwerkGeenVergelijking": 0,
+  "handwerkGeenVergelijking": 3,
   "plekken": [
     {
       "bestand": "server/kern/bank/incasso.js",
@@ -739,6 +723,33 @@
       ],
       "uitspraak": "vergelijkt",
       "regelTekst": "const eerder = idemLees(key, idemKey);"
+    },
+    {
+      "bestand": "server/kern/horeca/rahul-recht.js",
+      "regel": 111,
+      "opzoeker": "leesIdemSleutel",
+      "gevondenAls": "sleutel",
+      "vergeleken": [],
+      "uitspraak": "geenVergelijking",
+      "regelTekst": "const sleutel = leesIdemSleutel({ idempotencyKey });"
+    },
+    {
+      "bestand": "server/kern/horeca/rahul-recht.js",
+      "regel": 112,
+      "opzoeker": "vindIdempotent",
+      "gevondenAls": "bestaand",
+      "vergeleken": [],
+      "uitspraak": "geenVergelijking",
+      "regelTekst": "const bestaand = vindIdempotent(h && h.rahulBonnen, sleutel);"
+    },
+    {
+      "bestand": "server/routes/supplier/horeca/rahul.js",
+      "regel": 77,
+      "opzoeker": "leesIdemSleutel",
+      "gevondenAls": "sleutel",
+      "vergeleken": [],
+      "uitspraak": "geenVergelijking",
+      "regelTekst": "const sleutel = leesIdemSleutel(b, req.headers);"
     }
   ]
 }

@@ -66,8 +66,14 @@ app.post('/api/staff/fluister', supplierAuth, async (req, res) => {
       systeem: require('../../kern/rahul').RAHUL_LEAD +
         'Je helpt ' + werkNaam(req) + ' (personeel, PDA) bij ' + req.supplier.name + ' (' + req.supplier.type + ').'
     });
-    if (lus && lus.tekst) return res.json(metKompas({ antwoord: lus.tekst, gedaan: require('../../kern/stuur/taakbeeld').taakBeeld({ acties: lus.acties }).uitgevoerd.length > 0, stuur: lus.acties,
-      goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring), goedkeuringWereld: 'staff', staving: lus.staving }));
+    if (lus && lus.tekst) {
+      const taak = require('../../kern/stuur/taakbeeld').taakBeeld({ vraag: req.body.q, acties: lus.acties });
+      const { zonderPlan } = require('../../kern/stuur/taakbeeld-vooruitblik');
+      return res.json(metKompas({ antwoord: lus.tekst, gedaan: taak.uitgevoerd.length > 0, taak,
+        stuur: lus.acties.map(zonderPlan),
+        goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring),
+        goedkeuringWereld: 'staff', staving: lus.staving }));
+    }
   }
   if (isAiVrij() && !r.pakte) {
     const handmatig = vrijeTaakKaart({ vraag: req.body.q, wereld: 'staff' });

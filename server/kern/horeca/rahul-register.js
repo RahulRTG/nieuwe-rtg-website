@@ -42,28 +42,49 @@
    niet. */
 'use strict';
 
+const { compensatieContract } = require('../systeemwetten/uitvoering');
+
+const LEZEN_COMP = compensatieContract({ voorUitvoering: 'niet-van-toepassing', naUitvoering: 'alleen-lezen',
+  uitleg: 'Alleen lezen of voorstellen; er wordt niets opgeslagen of gewijzigd.' });
+
 const HANDELINGEN = {
   /* ---- lezen en samenstellen: dit mag ---- */
   'werklijst.samenvatten': { laag: 'mag', wat: 'de werklijst samenvatten',
-    waarom: 'Alleen lezen en herformuleren; er verandert niets aan de zaak.' },
+    waarom: 'Alleen lezen en herformuleren; er verandert niets aan de zaak.', compensatie: LEZEN_COMP },
   'gang.voorstellen': { laag: 'mag', wat: 'een gang voorstellen om vrij te geven',
-    waarom: 'Een voorstel op het scherm; vrijgeven blijft een tik van de zaal.' },
+    waarom: 'Een voorstel op het scherm; vrijgeven blijft een tik van de zaal.', compensatie: LEZEN_COMP },
   'mise.adviseren': { laag: 'mag', wat: 'mise-en-place adviseren',
-    waarom: 'Een advies met de rekensom erbij; de chef beslist.' },
+    waarom: 'Een advies met de rekensom erbij; de chef beslist.', compensatie: LEZEN_COMP },
 
   /* ---- de zes uit de opdracht ---- */
   'allergie.aanpassen': { laag: 'mensbevestigt', wat: 'een allergie op een regel aanpassen',
-    waarom: 'Generatieve AI bepaalt nooit of iets veilig is om te eten. Een mens bevestigt, en bij de pas nog een keer.' },
+    waarom: 'Generatieve AI bepaalt nooit of iets veilig is om te eten. Een mens bevestigt, en bij de pas nog een keer.',
+    compensatie: compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'compensatie',
+      weg: '/api/supplier/horeca/keuken/bevestig',
+      uitleg: 'Vóór bevestiging intrekbaar; daarna stopt de pascontrole de keuken tot een mens aftekent of corrigeert.' }) },
   'betaling.uitvoeren': { laag: 'mensbevestigt', wat: 'een betaling uitvoeren',
-    waarom: 'Geld verlaat het huis nooit vanzelf.' },
+    waarom: 'Geld verlaat het huis nooit vanzelf.',
+    compensatie: compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'geen',
+      weg: '/api/supplier/horeca/teruggave',
+      uitleg: 'Deze bon verplaatst nooit zelf geld; een echte betaling loopt via het betaalscherm en teruggave via de manager.' }) },
   'voorraad.wegboeken': { laag: 'mensbevestigt', wat: 'een voorraadverschil wegboeken',
-    waarom: 'Een verschil dat vanzelf verdwijnt, is een diefstal die niemand ziet.' },
+    waarom: 'Een verschil dat vanzelf verdwijnt, is een diefstal die niemand ziet.',
+    compensatie: compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'compensatie',
+      weg: '/api/supplier/keuken/telling',
+      uitleg: 'Vóór bevestiging intrekbaar; na uitvoering corrigeert een nieuwe telling op naam het saldo append-only.' }) },
   'korting.toekennen': { laag: 'mensbevestigt', wat: 'een korting toekennen',
-    waarom: 'Boven de grens van de zaak bevestigt een mens. Is er geen grens ingesteld, dan geldt dat voor elke korting.' },
+    waarom: 'Boven de grens van de zaak bevestigt een mens. Is er geen grens ingesteld, dan geldt dat voor elke korting.',
+    compensatie: compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'compensatie',
+      weg: '/api/supplier/horeca/rekening/correctie',
+      uitleg: 'Vóór bevestiging intrekbaar; na boeking wordt nooit stil gewist maar gecorrigeerd met grond en reden.' }) },
   'medewerker.beoordelen': { laag: 'verboden', wat: 'een medewerker beoordelen',
-    waarom: 'Er komt geen ranglijst op mensen (HORECA.md, grens 5). Een AI-oordeel over een medewerker is die ranglijst met een regel.' },
+    waarom: 'Er komt geen ranglijst op mensen (HORECA.md, grens 5). Een AI-oordeel over een medewerker is die ranglijst met een regel.',
+    compensatie: compensatieContract({ voorUitvoering: 'niet-van-toepassing', naUitvoering: 'geen',
+      uitleg: 'Verboden handeling; wordt nooit uitgevoerd.' }) },
   'alcohol.negeren': { laag: 'verboden', wat: 'een alcoholbeperking negeren',
-    waarom: 'Er bestaat geen situatie waarin dat legitiem is, dus ook geen voorstel.' }
+    waarom: 'Er bestaat geen situatie waarin dat legitiem is, dus ook geen voorstel.',
+    compensatie: compensatieContract({ voorUitvoering: 'niet-van-toepassing', naUitvoering: 'geen',
+      uitleg: 'Verboden handeling; wordt nooit uitgevoerd.' }) }
 };
 
 const LAGEN = ['mag', 'mensbevestigt', 'verboden'];
@@ -77,7 +98,9 @@ function handeling(id) {
   }
   return { id: sleutel, bekend: false, laag: 'mensbevestigt',
     wat: sleutel || 'een onbenoemde handeling',
-    waarom: 'Deze handeling staat niet in het register. Wat niemand heeft beoordeeld, hoort niet zelfstandig te gebeuren.' };
+    waarom: 'Deze handeling staat niet in het register. Wat niemand heeft beoordeeld, hoort niet zelfstandig te gebeuren.',
+    compensatie: compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'geen',
+      uitleg: 'Onbekende handeling; vóór bevestiging intrekbaar en nooit zelfstandig uitgevoerd.' }) };
 }
 
 // het hele register, leesbaar -- een rechtenmodel dat geheim is, is geen model

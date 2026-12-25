@@ -63,69 +63,65 @@ module.exports = (kern) => {
     res.json({ ok: true, kortingGrensCenten: c });
   });
 
-  /* ---------- Rahul stelt iets voor of voert iets uit ---------- */
+  /* ---------- Rahul stelt iets voor of voert iets uit (met droogloop & idempotentie) ---------- */
   app.post('/api/supplier/horeca/rahul/doe', supplierAuth, (req, res) => {
-    const h = H(req.supplier.code);
     const b = req.body || {};
+    if (b.droogloop === true) {
+      return res.json(recht.vooruitblik(Hlees(req.supplier.code) || {}, {
+        handeling: b.handeling, gegevens: b.gegevens
+      }));
+    }
+    const h = H(req.supplier.code);
+    const idempotencyKey = b.idempotencyKey || b.idempotentieSleutel || req.get('idempotency-key') || null;
     const uit = recht.doe(h, {
       handeling: b.handeling, door: wieVan(req), gegevens: b.gegevens, waarom: b.waarom,
+      idempotencyKey,
       doen: () => {
         const f = UITVOERDERS[String(b.handeling || '').toLowerCase()];
         return f ? f(h, b.gegevens, wieVan(req), req.supplier)
           : { let: 'Geen uitvoerder voor deze handeling; alleen vastgelegd.' };
       }
     });
-    sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
+    if (!uit.herhaald) sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
     res.json(uit);
   });
 
-  /* ---------- een mens bevestigt ----------
-     Bevestigen is manager-werk. Niet omdat een bediening het niet zou snappen,
-     maar omdat de vier handelingen die hier wachten (allergie, betaling,
-     voorraadverschil, korting) allemaal geld of veiligheid raken. */
+  /* ---------- een mens bevestigt of trekt een voorstel in ----------
+     Bevestigen en intrekken zijn manager-werk: geld en veiligheid. */
   app.post('/api/supplier/horeca/rahul/bevestig', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    /* De getter H maakt de doos van een zaak aan zodra iemand ernaar vraagt, ook
-       als er daarna een 404 volgt omdat de bon niet bestaat. Eerst kijken met
-       Hlees dus -- is er niets, dan is er ook geen bon en gaat het verzoek terug
-       zonder spoor. Zie kern/horeca.js bij Hlees; daar staat waarom dat
-       onderscheid bestaat.
-
-       En rechtstreeks lezen, want ook de bonnenlezer van de rechtenlaag
-       schrijft: die zet de bonnenlijst neer als het veld er nog niet is. Op een
-       BESTAANDE zaak geeft Hlees de echte doos terug, dus dan landt die lege
-       lijst er alsnog in -- en dan blijft een 404 alsnog een spoor nalaten.
-       Kijken doet hier dus niets meer dan kijken. */
-    const bonId = String((req.body || {}).bonId || '');
+    const b = req.body || {};
+    const bonId = String(b.bonId || '');
     const h = Hlees(req.supplier.code);
     const bonnen = Array.isArray(h && h.rahulBonnen) ? h.rahulBonnen : [];
-    if (!bonnen.some((b) => String(b.id) === bonId)) {
+    if (!bonnen.some((x) => String(x.id) === bonId)) {
       return res.status(404).json({ error: 'Deze actiebon kennen we niet.' });
     }
-    /* Vanaf hier is `h` aantoonbaar de ECHTE doos van deze zaak -- er zit immers
-       een bon in, en Hlees geeft de doos van H terug zodra die bestaat. Hier
-       stond daarom een tweede aanroep van H; die maakte niets meer aan, maar hij
-       LAS als "maak zo nodig aan" vlak boven een uitgang die alsnog 4xx kan
-       geven, en zo raakt de volgende lezer het onderscheid weer kwijt. */
-    const uit = recht.bevestig(h, (req.body || {}).bonId, wieVan(req), (bon) => {
-      const f = UITVOERDERS[bon.handeling];
-      return f ? f(h, bon.gegevens, wieVan(req), req.supplier)
-        : { let: 'Geen uitvoerder voor deze handeling; alleen vastgelegd.' };
-    });
+    const isIntrek = String(b.actie || '').toLowerCase() === 'intrekken';
+    const uit = isIntrek
+      ? recht.intrek(h, bonId, wieVan(req), b.reden)
+      : recht.bevestig(h, bonId, wieVan(req), (bon) => {
+          const f = UITVOERDERS[bon.handeling];
+          return f ? f(h, bon.gegevens, wieVan(req), req.supplier)
+            : { let: 'Geen uitvoerder voor deze handeling; alleen vastgelegd.' };
+        });
     if (uit.error) return res.status(uit.status || 400).json({ error: uit.error });
-    logActivity(req.supplier.code, req.actor, 'bevestigde een voorstel van Rahul: ' + uit.bon.wat);
+    logActivity(req.supplier.code, req.actor,
+      (isIntrek ? 'trok een voorstel van Rahul in: ' : 'bevestigde een voorstel van Rahul: ') + uit.bon.wat);
     sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
     res.json(uit);
   });
 
-  /* ---------- de bonnen lezen ---------- */
+  /* ---------- de bonnen lezen (inclusief geverifieerde zegelketen) ---------- */
   app.post('/api/supplier/horeca/rahul/bonnen', supplierAuth, (req, res) => {
     const h = H(req.supplier.code);
     const bonnen = recht.bonnen(h, (req.body || {}).hoeveel);
+    const keten = recht.verifieerBonnen(h);
     res.json({ ok: true, aantal: bonnen.length, bonnen,
       wacht: bonnen.filter(b => b.stand === 'wacht').length,
       geweigerd: bonnen.filter(b => b.stand === 'geweigerd').length,
-      let: 'Elke handeling van Rahul staat hier, ook een geweigerde. Bonnen worden ' +
-        'niet gewist: alleen de oudste wijkt als het er te veel worden.' });
+      keten, ketenGeldig: keten.geldig,
+      let: 'Elke handeling van Rahul staat hier, ook een geweigerde of ingetrokken poging. ' +
+        'Bonnen zijn cryptografisch geketend en worden niet gewist.' });
   });
 };

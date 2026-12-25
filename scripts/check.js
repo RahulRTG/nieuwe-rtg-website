@@ -4545,6 +4545,7 @@ console.log('\n55) de dubbeltik staat na elke andere res.json-wikkel');
     'server/middleware/idempotentie.js': "de opt-in idempotentielaag. NAGEKEKEN op 20 augustus 2026: gemount in opzet/poortwachters.js r.114, dus NA de dubbeltik (r.96) -- hij is de buitenste wikkel. Dat is hier juist: hij grijpt alleen in als de client ZELF een idem-sleutel meestuurde, en dan is de herhaling een bewuste retry en geen dubbeltik. Elk ander antwoord gaat ongewijzigd door naar de dubbeltik.",
     'server/staatlog.js': 'meetgereedschap, alleen actief met RTG_STAATLOG. Het wordt vroeg in verzoekketen.js gemount; de later gemounte dubbeltik blijft daardoor de buitenste res.json-wikkel.',
     'server/effectmeter.js': 'meetgereedschap, alleen actief met RTG_STAATLOG (dezelfde vlag als de staatmeter). Hij staat als EERSTE laag van verzoekketen.js -- nog voor het logboek, want de body-lezer parkeert het verzoek en alles daarna moet in zijn async-context vallen. Juist daardoor is hij de BINNENSTE res.json-wikkel en blijft de later gemounte dubbeltik de buitenste.',
+    'server/opzet/doosjournaal.js': 'N38: zaakdoos-journaalhaak, gemount in opzet/poortwachters.js direct na jsonGzip() en VOOR de dubbeltik. Ziet daardoor ook antwoorden >=1024 B ongecomprimeerd, terwijl de dubbeltik de buitenste res.json-wikkel blijft.',
   };
   const nieuw = wikkelaars.filter(w => !BEKEND[w]);
   if (nieuw.length) klachten.push('nieuwe res.json-wikkel(s) buiten de bekende lijst: ' + nieuw.join(', ') +

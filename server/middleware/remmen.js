@@ -125,7 +125,7 @@ function opslagPoort(opslagKlaar) {
    dat van de router, en draait de pauze op een echte server. */
 const INLOG_PADEN = ['/api/login', '/api/auth/login', '/api/auth/register', '/api/auth/forgot',
   '/api/auth/reset', '/api/office/login', '/api/supplier/login', '/api/staff/login', '/api/aanmeld/zeg',
-  '/api/supplier/mijn/login', '/api/supplier/staff/join'];
+  '/api/supplier/mijn/login', '/api/supplier/staff/join', '/api/techniek/inloggen'];
 const INLOG_SET = new Set(INLOG_PADEN);
 const { vastePaden } = require('../web/routeindex');
 function isInlogPad(pad) { return vastePaden(String(pad || '')).some(p => INLOG_SET.has(p)); }

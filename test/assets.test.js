@@ -150,7 +150,9 @@ test('gebruik: 24 uur per ticket per jaar, dubbel boeken kan niet', async () => 
 
 test('een object, een gezelschap per dag; en de piekregel houdt augustus eerlijk', async () => {
   // de dagclaim is poolbreed: wat een ander lid heeft, is vergeven
-  const jaar = new Date().getFullYear() + 1;
+  // kies twee jaar vooruit zodat de vorige toets (n=7..10 rond eind december)
+  // nooit alvast dagen in hetzelfde kalenderjaar als deze proef opeet
+  const jaar = new Date().getFullYear() + 2;
   const dagZ = jaar + '-05-10';
   assert.equal((await api('asset/gebruik', { assetId: villa.id, datum: dagZ }, zakelijk)).status, 200);
   const geclaimd = await api('asset/gebruik', { assetId: villa.id, datum: dagZ }, lid);

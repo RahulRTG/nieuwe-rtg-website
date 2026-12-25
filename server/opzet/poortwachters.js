@@ -90,9 +90,9 @@ const { scriptbundel, PAD: scriptbundelPad } = require('../middleware/scriptbund
      routers. test/dubbeltikgzip.test.js eist die volgorde met een herhaling op
      een antwoord boven de kilobyte; mist hij er een, dan zegt hij dat hardop
      (zie dubbeltik.js). */
+  require('./doosjournaal')({ app, zaakdoos: deps.zaakdoos }); // N38: na jsonGzip(), voor dubbeltik
   const dubbeltik = maakDubbeltik({ log, overslaan: (req) => geldwegen.slaOver(req.path) });
   app.use(dubbeltik.middleware());
-  require('./doosjournaal')({ app, zaakdoos: deps.zaakdoos }); // N38: na jsonGzip()
 
   /* HET API-SPOOR. Staat naast de dubbeltik en om dezelfde reden hier: hij moet
      voor alle routers hangen, zodat er geen route is die er langs kan. Hij

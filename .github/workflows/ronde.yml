@@ -514,29 +514,15 @@ jobs:
             # De ACTUELE meting eerst, ook als hij rood is. BEPROEVING.json is de
             # geaccepteerde basislijn en schuift alleen na een geslaagde ronde;
             # wie alleen die toont, laat een gezakte ronde onzichtbaar blijven.
-            toon_json() {
-              pad="$1"
-              max=400000
-              grootte="$(wc -c < "$pad" | tr -d ' ')"
-              echo '```json'
-              if [ "$grootte" -le "$max" ]; then
-                cat "$pad"
-              else
-                head -c "$max" "$pad"
-                echo ''
-                echo "... (ingekort: ${grootte} bytes, limiet 1024 KB; volledig bestand staat in het artefact beproeving)"
-              fi
-              echo '```'
-            }
             if [ -f .release/beproeving-ci-meting.json ]; then
-              toon_json .release/beproeving-ci-meting.json
+              node -e "const fs=require('fs'),p='.release/beproeving-ci-meting.json',m=400000,b=fs.readFileSync(p);console.log('\`\`\`json\n'+b.subarray(0,m).toString('utf8')+(b.length>m?'\n... (ingekort: '+b.length+' bytes, limiet 1024 KB; volledig bestand staat in het artefact beproeving)':'')+'\n\`\`\`');"
             else
               echo '_Er is geen meting geschreven; zie het artefact voor de uitvoer._'
             fi
             if [ -f .release/beproeving-ci-oordeel.json ]; then
               echo ''
               echo '### Vergelijkbaarheid en prestatielat'
-              toon_json .release/beproeving-ci-oordeel.json
+              node -e "const fs=require('fs'),p='.release/beproeving-ci-oordeel.json',m=400000,b=fs.readFileSync(p);console.log('\`\`\`json\n'+b.subarray(0,m).toString('utf8')+(b.length>m?'\n... (ingekort: '+b.length+' bytes, limiet 1024 KB; volledig bestand staat in het artefact beproeving)':'')+'\n\`\`\`');"
             fi
             echo ''
             echo '> De prestatiecijfers hierboven zijn op een GitHub-runner gemeten.'

@@ -10721,7 +10721,7 @@
   },
   {
    "sleutel": "POST /api/techniek/inloggen",
-   "bestand": "server/routes/techniek/inlog.js:70",
+   "bestand": "server/routes/techniek/inlog.js:74",
    "staat": "eigenControle"
   },
   {

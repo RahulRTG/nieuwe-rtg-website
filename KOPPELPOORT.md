@@ -3,7 +3,7 @@
 > **De App Store is een poort met een *cel* erachter. De Koppelpoort is een poort met een *contract* erachter.**  
 > *RTG bepaalt de infrastructuur. De ontwikkelaar bepaalt de toepassing. Het lid bepaalt de toegang.*
 
-**Status:** ontwerpplan (25 december 2026). Dit document **bouwt niets**, zet niets op een scherm en verklaart niet dat de voorgestelde Koppelpoort-onderdelen al draaien. Het hoort naast [APPSTORE.md](APPSTORE.md) en [DEVELOPERCLOUD.md](DEVELOPERCLOUD.md) als voorstel om eerst te beoordelen en pas nádat `main` groen is voor livegang te implementeren.
+**Status:** ontwerpplan (25 december 2026). Dit document **bouwt niets**, zet niets op een scherm en verklaart niet dat de voorgestelde Koppelpoort-onderdelen al draaien. Het hoort naast [APPSTORE.md](APPSTORE.md), [DEVELOPERCLOUD.md](DEVELOPERCLOUD.md) en het overkoepelende planoverzicht [OPEN-PLANNEN.md](OPEN-PLANNEN.md) als voorstel om eerst te beoordelen en pas nádat `main` groen is voor livegang te implementeren.
 
 ---
 

@@ -71,26 +71,35 @@ async function metHost(root, werk, opties = {}) {
   const oud = process.env[OMGEVING];
   const controller = new AbortController();
   let onderbroken = false;
-  const stop = () => { onderbroken = true; controller.abort(); };
+  const stop = signaal => { onderbroken = typeof signaal === 'string' ? signaal : 'SIGTERM'; controller.abort(); };
   try {
     if (vrij) {
       vrij.eigenaar.start = require('./procinfo').procesStart(process.pid);
       if (!vrij.eigenaar.start) throw new Error('Starttijd van sloteigenaar ontbreekt.');
       fs.writeFileSync(path.join(slot, 'eigenaar.json'), JSON.stringify(vrij.eigenaar), { mode: 0o600 });
     }
-    actief = { slot, id: geerfd?.id || vrij.eigenaar.id, controller, behoud };
+    actief = { slot, id: geerfd?.id || vrij.eigenaar.id, controller, behoud, opruimers: new Set() };
     process.env[OMGEVING] = JSON.stringify({ slot, id: actief.id });
     actief.omgeving = { [OMGEVING]: process.env[OMGEVING] };
     fs.mkdirSync(path.join(slot, 'groepen'), { recursive: true, mode: 0o700 });
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
+    process.on('SIGHUP', stop);
     opties.signaal?.addEventListener('abort', stop, { once: true });
     if (opties.signaal?.aborted) stop();
     const uit = await keten.run(actief, werk);
-    if (onderbroken) throw new Error('Lokale uitvoering onderbroken.');
+    if (onderbroken) throw Object.assign(new Error('Lokale uitvoering onderbroken.'), { exitcode: { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 }[onderbroken] });
     return uit;
+  } catch (e) {
+    if (onderbroken) e.exitcode = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 }[onderbroken];
+    throw e;
   } finally {
     try {
+      await keten.run(actief, async () => {
+        for (const opruimen of [...(actief?.opruimers || [])].reverse()) {
+          try { await opruimen(); } catch (e) { behoud(e.message); }
+        }
+      });
       // Alleen de buitenste eigenaar ruimt ALLE geregistreerde groepen op.
       // Een geneste ingang mag zijn eigen procesgroep nooit opruimen.
       if (vrij) {
@@ -106,9 +115,13 @@ async function metHost(root, werk, opties = {}) {
           (actief?.onzeker || fs.readFileSync(onzeker, 'utf8')));
         vrij();
       }
+    } catch (e) {
+      if (onderbroken) e.exitcode = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 }[onderbroken];
+      throw e;
     } finally {
       process.removeListener('SIGINT', stop);
       process.removeListener('SIGTERM', stop);
+      process.removeListener('SIGHUP', stop);
       opties.signaal?.removeEventListener('abort', stop);
       actief = null;
       if (oud === undefined) delete process.env[OMGEVING]; else process.env[OMGEVING] = oud;
@@ -126,7 +139,26 @@ function behoud(reden) {
 
 async function proces(cmd, args, opties = {}) {
   if (!actief || keten.getStore() !== actief) throw new Error('Een uitvoerende opdracht vereist het hostslot.');
+  if (!opties.opruimen) controleer();
   return require('./voorbereidingsproces').proces(actief, cmd, args, opties);
 }
 
-module.exports = { hostpad, neem, metHost, proces, behoud, OMGEVING };
+function controleer() {
+  if (!actief || keten.getStore() !== actief) throw new Error('Een uitvoerende opdracht vereist het hostslot.');
+  if (actief.controller.signal.aborted) throw new Error('Lokale uitvoering onderbroken.');
+  if (actief.onzeker || fs.existsSync(path.join(actief.slot, 'onzeker.log')))
+    throw new Error('Afloop is niet aantoonbaar; geen vervolgwerk binnen deze lease.');
+}
+function opruiming(werk) {
+  controleer();
+  const context = actief;
+  context.opruimers.add(werk);
+  return () => context.opruimers.delete(werk);
+}
+async function ruimGroep(groep) {
+  if (!actief || keten.getStore() !== actief || path.dirname(groep.pad) !== path.join(actief.slot, 'groepen'))
+    throw new Error('Procesgroep hoort niet bij het actieve hostslot.');
+  try { await require('./voorbereidingsproces').ruimGroep(groep); }
+  catch (e) { behoud(e.message); throw e; }
+}
+module.exports = { hostpad, neem, metHost, proces, behoud, controleer, opruiming, ruimGroep, OMGEVING };

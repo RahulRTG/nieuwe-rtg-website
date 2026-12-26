@@ -310,18 +310,22 @@ function producentFixture(t, kapot = '') {
       t.after(() => { if (oud === undefined) delete process.env[k]; else process.env[k] = oud; });
     }
   }
-  fs.copyFileSync(path.join(__dirname, '../NORM.json'), path.join(f.root, 'NORM.json'));
+  const norm = JSON.parse(fs.readFileSync(path.join(__dirname, '../NORM.json'), 'utf8'));
+  // Deze producentproef bezit expliciet de drie nog niet afgeloste schulden.
+  // De levende prestatienorm kan inmiddels lager zijn.
+  Object.assign(norm.prestatie, kapot === 'afgelost' ? { p99Ms: 144, eventLoopP99Ms: 61 } : { p99Ms: 233, eventLoopP99Ms: 97.9 });
+  fs.writeFileSync(path.join(f.root, 'NORM.json'), JSON.stringify(norm));
   for (const stap of motor.PRODUCENT_STAPPEN) {
     const p = path.join(f.root, stap.script); fs.mkdirSync(path.dirname(p), { recursive: true });
     let bron = 'console.log(' + JSON.stringify(stap.id) + ');';
     if (stap.id === 'normverval') bron = `const fs=require('node:fs');
       const R=require(${JSON.stringify(require.resolve('../scripts/lib/voorbereidingsrapport'))});
       const bytes=fs.readFileSync('NORM.json'), norm=JSON.parse(bytes);
-      const fouten=norm.notities.filter(n=>n?.soort==='schuld'&&['p99Ms','eventLoopP99Ms'].includes(n.sleutel))
+      const fouten=norm.notities.filter(n=>n?.soort==='schuld'&&['p99Ms','eventLoopP99Ms'].includes(n.sleutel)&&norm.prestatie[n.sleutel]>n.van)
         .map(n=>({code:'VERLOPEN_SCHULD',schuld:{notitie:n,richting:'omlaag',nu:norm.prestatie[n.sleutel]}}));
       ${kapot === 'schuld' ? "fouten.push({code:'BRONFOUT',bericht:'onbekend'});" : ''}
       fs.writeFileSync(process.argv.at(-1),JSON.stringify({formaat:'rtg-normverval-v1',normHash:R.hash(bytes),
-        meetdag:new Date().toISOString().slice(0,10),basis:'a'.repeat(40),fouten})); process.exitCode=1;`;
+        meetdag:new Date().toISOString().slice(0,10),basis:'a'.repeat(40),fouten})); process.exitCode=fouten.length?1:0;`;
     if (stap.id === kapot) bron += 'process.exitCode=2;';
     fs.writeFileSync(p, bron);
   }
@@ -331,7 +335,7 @@ function producentFixture(t, kapot = '') {
 test('uitsluitend het complete vaste bronplan kan producentgereed worden; gewone consumenten blijven gesloten', async t => {
   const f = producentFixture(t);
   const uit = await draai(f, { doel: 'prestatiebewijs' });
-  assert.equal(uit.stand, 'PRODUCENT_GEREED');
+  assert.equal(uit.stand, 'PRODUCENT_GEREED', JSON.stringify(uit.stappen.filter(s => s.stand !== 'GESLAAGD')));
   assert.equal(uit.stappen.length, motor.STAPPEN.filter(s => s.fase === 'bron').length);
   assert.equal(uit.stappen.find(s => s.id === 'normverval').exitcode, 1);
   assert.equal(uit.openAfhankelijkheden.length, 3);
@@ -355,4 +359,12 @@ test('andere rode broncontrole of onbekende schuld houdt de producent dicht en b
     assert.equal(uit.stappen.length, motor.PRODUCENT_STAPPEN.length);
     assert.equal(fs.existsSync(path.join(f.map, 'bron-rapport.json')), false);
   }
+});
+
+test('PR794 producentfixture met afgeloste prestatiegrenzen fabriceert geen normschuld', async t => {
+  const f = producentFixture(t, 'afgelost');
+  const uit = await draai(f, { doel: 'prestatiebewijs' });
+  assert.equal(uit.stand, 'PRODUCENT_GEREED', JSON.stringify(uit.stappen));
+  assert.equal(uit.stappen.find(s => s.id === 'normverval').exitcode, 0);
+  assert.deepEqual(uit.openAfhankelijkheden, []);
 });

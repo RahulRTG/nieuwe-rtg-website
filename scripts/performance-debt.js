@@ -88,8 +88,31 @@ function bron(root, env, naStart = false) {
     installatie: hash(bestand(root, 'node_modules/.package-lock.json')),
     node: process.version, platform: [os.platform(), os.release(), os.arch()].join('/'),
     omgeving: R.hash(Object.fromEntries(Object.entries(env).filter(([k]) =>
-      /^(NODE_|RTG_|CI$)/.test(k)).sort(([a], [b]) => a.localeCompare(b)))), workload: workload(env) };
+      /^(NODE_|RTG_|CI$)/.test(k) && k !== require('./lib/voorbereidingsslot').OMGEVING).sort(([a], [b]) => a.localeCompare(b)))), workload: workload(env) };
 }
+/* DE ISOLATIE IS AFGELEID, NIET BEWEERD (20 december 2026). Hier stond vast
+   "Fresh GitHub-hosted runner", ook op een laptop en in de replay van
+   scripts/lib/jobreplay.js. Op welke machine dit draait, ziet het script niet
+   zonder een waarde van de runner te lezen (GITHUB_ACTIONS), en dan neemt het
+   hier een andere tak en speelt de lokale keten de job niet
+   (runnerwaardeVan in scripts/lib/werkstroom.js). Het noemt dus alleen wat het
+   zelf vaststelt: de geschiedenis van de checkout, of de boom schoon is
+   zoals hij binnenkwam, voor prepare de vorige meting weghaalt
+   (stempel.boomStatus, met vlaggen die de git-configuratie niet overrulet),
+   de opslag en welke sleutels leeg zijn, bij naam en nooit met hun waarde.
+   Waar het liep, zegt de run die dit bestand bewaart. */
+const KEYS = ['DATABASE_URL', 'PG_URL', 'SMTP_URL', 'ANTHROPIC_API_KEY'];
+function isolation(root, env) {
+  const { boomStatus, gitOmgeving } = require('./lib/stempel');
+  const tree = boomStatus(root);
+  let shallow = null;
+  try { shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8', env: gitOmgeving() }).trim() === 'true'; } catch (e) { /* onbekend */ }
+  return 'Checkout of the candidate with ' + (shallow === null ? 'unknown history' : shallow ? 'shallow history' : 'full history') + ', ' +
+    (tree === null ? 'tree state unknown' : tree.length ? tree.length + ' uncommitted path(s)' : 'clean') +
+    '; store ' + (env.RTG_STORE || '(unset)') + '; ' + KEYS.map(k => k + (env[k] ? ' set' : ' empty')).join(', ') +
+    '; runner not asserted: this script reads no runner value, the run that keeps this file says where it ran.';
+}
+
 function prepare(root = process.cwd(), env = process.env) {
   const rapport = require('./voorbereidingsbewijs').producentbewijs(root, true, env);
   const identiteit = bron(root, env);
@@ -100,7 +123,7 @@ function prepare(root = process.cwd(), env = process.env) {
   if (fs.existsSync(path.join(out, 'RUN-IDENTITY.json'))) throw new Error('Deze producentpoging bestaat al; inspecteer het bewijs.');
   const manifest = { schema: C.SCHEMA, gestart: new Date().toISOString(), commit: identiteit.commit,
     poging: crypto.randomUUID(), bron: identiteit, voorbereiding: rapport.rapportHash,
-    herkomst: rapport.herkomst, profiling: Boolean(env.RTG_CPU_PROFILE_DIR) };
+    herkomst: rapport.herkomst, profiling: Boolean(env.RTG_CPU_PROFILE_DIR), isolation: isolation(root, env) };
   fs.mkdirSync(out, { recursive: true });
   for (const name of ['BEPROEVING.json', 'LAATSTE_METING.json']) {
     const source = path.join(root, name);

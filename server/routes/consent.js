@@ -5,6 +5,23 @@ module.exports = (kern) => {
   const { app, auth, consentVan, consentIntrek, relatiesVan, gevolgenVan, relatieSluit } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
+  const legacyOntvangst = require('../lib/idem-poort')({ naAutorisatie: {
+    authority: req => req.documentAuthority(),
+    sleutel: req => require('../lib/idem-sleutelbepaling').sleutelVan(req) ||
+      (typeof req.body?.idempotentieSleutel === 'string' ? req.body.idempotentieSleutel :
+        typeof req.body?.idem === 'string' ? req.body.idem : null)
+  } });
+  const sluitOntvangst = async (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    // Drop owns durable receipts; only the existing legacy route uses this window.
+    if (String(req.body?.partij || '').startsWith('drop-lid:')) return next();
+    try {
+      const stand = await relatiesVan(req.session.key, context(req));
+      const relatie = stand?.relaties?.find(r => r.partij === req.body?.partij);
+      if (!stand?.ok || stand.storingen?.length || relatie?.rijen.some(r => r.laag === 'rtg-drop')) return next();
+    } catch (_) { return next(); }
+    return legacyOntvangst(req, res, next);
+  };
   const context = req => ({ authority: req.documentAuthority, sessionBinding: req.documentSessionBinding });
   const run = fn => async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -20,7 +37,7 @@ module.exports = (kern) => {
   app.post('/api/toestemming/relaties', auth, run(req => relatiesVan(req.session.key, context(req))));
   app.post('/api/toestemming/relatie/gevolgen', auth, run(req =>
     gevolgenVan(req.session.key, String((req.body || {}).partij || ''), context(req))));
-  app.post('/api/toestemming/relatie/sluit', auth, run(req => {
+  app.post('/api/toestemming/relatie/sluit', auth, sluitOntvangst, run(req => {
     const body = req.body || {}, ctx = context(req);
     const keys = [req.get('Idempotency-Key'), body.idem, body.idempotentieSleutel].filter(x => x !== undefined);
     const invalid = Object.keys(body).some(k => !['partij', 'idem', 'idempotentieSleutel'].includes(k)) ||

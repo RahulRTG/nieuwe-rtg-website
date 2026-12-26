@@ -205,3 +205,20 @@ relaties worden vóór effecten expliciet geweigerd zolang een duurzame adapter
 ontbreekt; afzonderlijk intrekken blijft mogelijk. De volledige Consent-keten,
 PostgreSQL-herstel, browserherstel en volledige kandidaat-CI blijven open
 kwalificatiepunten. De pilot blijft productiegesloten.
+
+### Bestaande niet-Drop-ontvangst behouden
+
+De brede bypass van de voorliggende caches betekende aanvankelijk ook dat een
+oude niet-Drop-sluitopdracht nieuwe legacy-toestemming kon intrekken. Dat verschil
+met main is hersteld met een expliciete ontvangstinstantie van de bestaande
+idem-poort, uitsluitend na authenticatie op de legacy-sluitroute. Header en beide
+bodyaliases gebruiken het bestaande procesvenster; actor-, route- en bodybinding
+blijven behouden. Autoriteit wordt vóór een cacheantwoord en opnieuw na wachten
+op een lopende opdracht gecontroleerd. De standaardinstances zijn niet gewijzigd.
+
+Drop-partijen en actueel gemengde relaties gaan buiten deze instantie om. Er is
+geen nieuwe generieke consentmotor, duurzame legacyregistratie of herstartgarantie.
+De drie echte HTTP-regressies meten de brontoestemming: A sluiten met K, daarna B
+verlenen, K herhalen, B blijft aan. Een afzonderlijke HTTP-montageproef gebruikt het
+eigen RTG-webframework en gecontroleerde bronwachttijd voor sessie-intrekking;
+zij is geen volledige PWA- of productieproef.

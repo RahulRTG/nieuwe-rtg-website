@@ -134,3 +134,19 @@ test('Drop bulk closure requires one strict command key and rejects changed part
   assert.equal((await api('/api/toestemming/relatie/sluit', { partij }, owner, key)).status, 200);
   assert.equal((await api('/api/toestemming/relatie/sluit', { partij: 'drop-lid:another' }, owner, key)).status, 409);
 });
+
+for (const mode of ['header', 'idem', 'idempotentieSleutel']) {
+  test('legacy relationship replay preserves newly granted permission with ' + mode, async () => {
+    const enable = () => api('/api/mijn/post/zet', { soort: 'aanbiedingen', kanalen: ['email'], bron: 'toets' }, owner);
+    assert.equal((await enable()).status, 200);
+    const key = randomUUID(), body = { partij: 'rtg', ...(mode === 'header' ? {} : { [mode]: key }) };
+    const close = () => api('/api/toestemming/relatie/sluit', body, owner, mode === 'header' ? key : null);
+    assert.equal((await close()).status, 200);
+    assert.equal((await enable()).status, 200);
+    const replay = await close();
+    assert.equal(replay.status, 200);
+    const stand = await api('/api/mijn/post', {}, owner);
+    assert.equal(stand.data.soorten.find(s => s.id === 'aanbiedingen').aan, true);
+    assert.equal(replay.data.herhaald, true);
+  });
+}

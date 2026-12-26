@@ -416,3 +416,22 @@ test('elke nietIdempotent-verklaring draagt een reden', () => {
       sleutel + ' zegt "niet idempotent" zonder reden -- dan is het een ontsnapping en geen verklaring');
   }
 });
+
+test('opt-in post-auth receipt denies cached and in-flight replies after authority revocation', async () => {
+  let active = true, release, entered;
+  const started = new Promise(r => entered = r), wait = new Promise(r => release = r);
+  const poort = maakIdemPoort({ naAutorisatie: { authority: () => active,
+    sleutel: req => req.body.idem } });
+  const req = () => nepReq({ pad: '/api/toestemming/relatie/sluit', body: { partij: 'rtg', idem: 'legacy-command-1' } });
+  let effects = 0;
+  const route = async (req, res) => { effects++; entered(); await wait; res.json({ ok: true }); };
+  const first = doe(poort, req(), route); await started;
+  const second = doe(poort, req(), route);
+  active = false; release(); await first;
+  assert.equal((await second).res.statusCode, 401);
+  assert.equal((await doe(poort, req(), route)).res.statusCode, 401);
+  assert.equal(effects, 1);
+  active = true;
+  assert.equal((await doe(poort, req(), route)).res.verzonden.herhaald, true);
+  assert.equal(effects, 1);
+});

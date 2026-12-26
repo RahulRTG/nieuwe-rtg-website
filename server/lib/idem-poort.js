@@ -30,16 +30,8 @@
    maakt van "al betaald" weer "zojuist betaald" -- erger dan het probleem dat
    hij oplost.
 
-   Er is een poging gedaan om dat te onderscheiden door waar te nemen of de route
-   het veld zelf leest (een getter op het body-veld). Die werkt niet: tussen deze
-   poort en de route lopen lagen die de hele body nalopen, en dan slaat de
-   waarneming altijd aan. Op HTTP-niveau is "de route bezit dit veld" niet te
-   scheiden van "een tussenlaag liep de body na".
-
-   Dus claimt deze laag dat veld niet. `idem` in de body is van de applicatie;
-   de `Idempotency-Key` HEADER is van het HTTP-niveau, is de gangbare standaard,
-   en wordt vandaag door geen enkele route gelezen. Geen header, geen afwijking
-   -- dus geen bestaande client of toets merkt hier iets van.
+   Deze poort neemt body-sleutels alleen over in een expliciet na autorisatie
+   gemonteerde ontvangstinstantie; standaard blijven ze van de applicatie.
 
    DE TWEEDE BRON: DE VERKLAARDE SLEUTEL. Alleen de header bood geen antwoord op
    de 94 routes die de idemproef vond, want die stuurt zijn sleutel in de body.
@@ -107,6 +99,13 @@ function maakIdemPoort(opties) {
   const ttl = (opties && opties.ttl) || TTL_MS;
   const kast = maakKast(opties);
   const vluchten = maakVluchten();
+  // An explicitly mounted post-auth receipt may reuse this transport window.
+  const naAuth = opties && opties.naAutorisatie;
+  const bevoegd = req => {
+    if (!naAuth) return true;
+    try { return naAuth.authority(req) === true; } catch (_) { return false; }
+  };
+  const weiger = res => res.status(401).json({ error: 'Uw sessie is ingetrokken.' });
 
   function opslagsleutel(req, sleutel) {
     return crypto.createHash('sha256')
@@ -117,13 +116,14 @@ function maakIdemPoort(opties) {
   let ontvangstOperatiepad = null; // behoud opstartvolgorde
   function middleware(req, res, next) {
     if (req.method !== 'POST' && req.method !== 'PUT' && req.method !== 'PATCH') return next();
+    if (!bevoegd(req)) return weiger(res);
     if (isEenmalig(req.method, req.path)) return next();
     // De duurzame ontvangst hercontroleert toegang en redactie bij elke retry.
-    if ((ontvangstOperatiepad || (ontvangstOperatiepad = require('./ontvangst-operatiepad')))(req.path)) return next();
+    if (!naAuth && (ontvangstOperatiepad || (ontvangstOperatiepad = require('./ontvangst-operatiepad')))(req.path)) return next();
     /* Twee bronnen, en de header wint. Stuurt een client een eigen sleutel, dan
        is dat een bewuste opdracht met een lang venster; de verklaring is de
        vangnet-vorm met het korte dubbeltikvenster. */
-    const uitKop = sleutelVan(req);
+    const uitKop = naAuth ? naAuth.sleutel(req) : sleutelVan(req);
     const sleutel = uitKop || verklaardeSleutel(req);
     if (!sleutel) return next();
     const vensterMs = uitKop ? ttl : VENSTER_MS;
@@ -144,6 +144,7 @@ function maakIdemPoort(opties) {
         return res.status(409).json({ error: 'Deze idem-sleutel is al gebruikt voor een ander verzoek.' });
       // Wachten op de eerste in plaats van er naast draaien (idem-vlucht.js).
       return bezig.belofte.then(r => {
+        if (!bevoegd(req)) return weiger(res);
         if (!r) return next();
         res.status(r.status).json(herhaal(r.lijf));
       });

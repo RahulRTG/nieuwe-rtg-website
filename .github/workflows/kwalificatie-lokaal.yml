@@ -36,6 +36,8 @@ on:
       - DATALEK.md
       - scripts/kwalificatie.js
       - scripts/release-bewijs.js
+      - scripts/bron-release-bewijs.js
+      - scripts/imageherkomst.js
       - scripts/build.js
       - scripts/bundel.js
       - scripts/afbouw-slot.js
@@ -48,6 +50,14 @@ on:
       - scripts/ast/**
       - scripts/lib/**
       - public/shared/rtg-world-identity.js
+      - server/config/connection-realtime-evidence.js
+      - server/config/evidence-runner-trust.js
+      - server/config/external-machine-evidence.js
+      - server/config/external-release-schema.js
+      - server/config/external-release.js
+      - server/config/release-trust.js
+      - server/kern/bewijsvlak/canon.js
+      - server/lib/canonieke-json.js
       - server/kern/appcatalogus-data.js
       - server/kern/appcatalogus-rijen/**
       - server/kern/appgids.js
@@ -58,6 +68,7 @@ on:
       - server/kern/wereldroutes.js
       - server/kern/wereldroutes/**
       - .github/workflows/release-image.yml
+      - .github/workflows/voorbereiding.yml
       - .github/workflows/kwalificatie-lokaal.yml
   workflow_dispatch:
 permissions:

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-25T22:51:16.740Z",
-    "commit": "860dca2c",
+    "op": "2026-12-26T07:34:42.676Z",
+    "commit": "a13b6c09",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v22.23.5"
   },
@@ -735,12 +735,12 @@
     },
     {
       "bestand": "server/kern/horeca/rahul-recht.js",
-      "regel": 112,
+      "regel": 113,
       "opzoeker": "vindIdempotent",
-      "gevondenAls": "bestaand",
+      "gevondenAls": "hit",
       "vergeleken": [],
       "uitspraak": "geenVergelijking",
-      "regelTekst": "const bestaand = vindIdempotent(h && h.rahulBonnen, sleutel);"
+      "regelTekst": "const hit = vindIdempotent(h && h.rahulBonnen, sleutel, afdruk);"
     },
     {
       "bestand": "server/routes/supplier/horeca/rahul.js",

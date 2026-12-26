@@ -5,7 +5,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { start, draai, REF, ONTVANGST } = require('./lib/factuur-herstelkind');
+const { start, draai, REF, KLANT, ZAAK, ONTVANGST } = require('./lib/factuur-herstelkind');
 function plek(t) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-factuurherstel-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; }
 function betaald(s) {
   assert.equal(s.boekingen[0].paid, true);
@@ -162,4 +162,200 @@ test('Lidfactuur: alleen geslaagde requestcommit start de poging buiten de geslo
   verzoek.voer(goed, () => verzoek.draaiNaCommit(goed)); verzoek.sluit(goed);
   await klaar; assert.equal(oproepen, 1); assert.deepEqual(contexten, [null, null]); assert.deepEqual(bedragen, [12]);
   await verzoek.voer(weg, () => helper(b)); assert.equal(oproepen, 1, 'afgebroken context start geen latere factuur');
+});
+
+
+// De bestaande echte SQLite/Pay-worker blijft eigenaar; alleen de expliciete
+// bronbedragen hieronder verschillen. Er is geen nieuwe betaal- of factuurdouble.
+async function kostelozeBron(d) {
+  const seed = await draai(d, 'seed'), boekingen = seed.na.boekingen;
+  boekingen[0].price = 0; boekingen[0].service.price = 0;
+  await draai(d, 'corrupt', { key: 'boekingen', waarde: boekingen });
+  return draai(d, 'corrupt', { key: 'paySaldi', waarde: { 'lid:ALFA': 0, 'extern:proefbeginstand': 0 } });
+}
+function kosteloos(r) {
+  assert.equal(r.antwoord.ok, true); assert.equal(r.antwoord.factuurVereist, false);
+  assert.equal(r.antwoord.factuurOpen, false); assert.equal(r.antwoord.factuur, null);
+  assert.equal(r.na.boekingen[0].paid, true); assert.equal(r.na.boekingen[0].status, 'aangevraagd');
+  assert.equal(r.na.boekingen[0].betaalClaim.fase, 'betaald');
+  assert.equal(r.na.receipt.lidBevestigd, true);
+  assert.equal(r.na.receipt.betaaldCenten, 0); assert.equal(r.na.receipt.bijgelegdCenten, 0);
+  assert.equal(r.na.receipt.factuur, undefined);
+  assert.deepEqual(r.na.facturen, []); assert.equal(r.na.teller, 0);
+  assert.deepEqual(r.na.saldi, r.voor.saldi); assert.deepEqual(r.na.geld, r.voor.geld);
+  assert.deepEqual(r.na.punten, r.voor.punten);
+  const plan = JSON.parse(r.na.receipt.afhandeling), opdracht = plan.factuurOpdracht;
+  assert.equal(opdracht.kosteloos.bedrag, 0); assert.equal(opdracht.factuur, undefined);
+  assert.equal(opdracht.ref, REF); assert.equal(opdracht.idem, 'boeking:' + REF);
+  assert.equal(opdracht.kosteloos.claim.poging, r.na.boekingen[0].betaalClaim.poging);
+  assert.equal(plan.regels[0].gewicht, 0);
+}
+test('Boekingsfactuur: kosteloze nulontvangst blijft na verse workers afgewikkeld zonder geld of nummer', { timeout: 30000 }, async t => {
+  const d = plek(t); await kostelozeBron(d);
+  const a = await draai(d, 'pay'); kosteloos(a);
+  assert.equal(a.payAanroepen, 1, 'de bestaande Pay-afhandelontvangst wordt eenmaal gebruikt');
+  assert.deepEqual(a.na.geld, []); assert.equal(a.na.saldi['lid:ALFA'], 0);
+  for (let i = 0; i < 2; i++) {
+    const r = await draai(d, 'herstel'); kosteloos(r);
+    assert.equal(r.antwoord.herhaald, true); assert.equal(r.payAanroepen, 0); assert.equal(r.meldingen, 0);
+    assert.deepEqual(r.na, a.na, 'geen factuur, nummer, geld, punten of nieuwe boekingsafhandeling');
+  }
+});
+test('Boekingsfactuur: nulherstel weigert gewijzigde ontvangstbinding zonder effect', { timeout: 60000 }, async t => {
+  for (const gebrek of ['opdracht', 'bedrag', 'klant', 'zaak', 'ref', 'idem', 'claim', 'plan', 'boeking']) {
+    const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
+    if (gebrek === 'boeking') {
+      const boekingen = a.na.boekingen; boekingen[0].price = 1;
+      await draai(d, 'corrupt', { key: 'boekingen', waarde: boekingen });
+    } else {
+      const receipt = a.na.receipt, plan = JSON.parse(receipt.afhandeling), o = plan.factuurOpdracht;
+      if (gebrek === 'opdracht') delete plan.factuurOpdracht;
+      else if (gebrek === 'bedrag') o.kosteloos.bedrag = '0';
+      else if (gebrek === 'claim') o.kosteloos.claim.poging = 'ander';
+      else if (gebrek === 'plan') plan.regels[0].gewicht = 1;
+      else o[gebrek] = 'ander';
+      receipt.afhandeling = JSON.stringify(plan);
+      await draai(d, 'corrupt', { key: 'payIdem', waarde: { [ONTVANGST]: receipt } });
+    }
+    const r = await draai(d, 'herstel');
+    assert.equal(r.antwoord.factuurOpen, true, gebrek); assert.equal(r.antwoord.factuurVereist, undefined, gebrek);
+    assert.equal(r.antwoord.factuurFout, 'FACTUURBEWIJS_CONFLICT', gebrek);
+    assert.deepEqual(r.na, r.voor, gebrek + ': geen herstelmutatie');
+    assert.equal(r.payAanroepen, 0); assert.equal(r.meldingen, 0);
+  }
+});
+test('Boekingsfactuur: ingetrokken gezag en ontbrekend nulbewijs geven geen kosteloze bevestiging', { timeout: 30000 }, async t => {
+  const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
+  const nee = await draai(d, 'herstel', { gezag: false });
+  assert.equal(nee.antwoord.status, 403); assert.deepEqual(nee.na, a.na);
+  assert.equal(nee.payAanroepen, 0); assert.equal(nee.meldingen, 0);
+  await draai(d, 'corrupt', { key: 'payIdem', waarde: {} });
+  const weg = await draai(d, 'herstel');
+  assert.equal(weg.antwoord.status, 409); assert.equal(weg.antwoord.factuurVereist, undefined);
+  assert.deepEqual(weg.na, weg.voor); assert.equal(weg.payAanroepen, 0); assert.equal(weg.meldingen, 0);
+  const boekingen = a.voor.boekingen;
+  boekingen[0].betaalClaim = JSON.parse(a.na.receipt.afhandeling).factuurOpdracht.kosteloos.claim;
+  await draai(d, 'corrupt', { key: 'boekingen', waarde: boekingen });
+  await draai(d, 'corrupt', { key: 'payIdemAfdruk', waarde: {} });
+  const pending = await draai(d, 'herstel');
+  assert.equal(pending.antwoord.status, 503, 'nulprijs maakt een oude claim zonder ontvangst niet vrij');
+  assert.deepEqual(pending.na, pending.voor); assert.equal(pending.payAanroepen, 0); assert.equal(pending.meldingen, 0);
+});
+
+
+test('Boekingsfactuur: bestaande nulontvangst hervat lokale bevestiging zonder nieuwe Pay-aanroep', { timeout: 30000 }, async t => {
+  // Expliciete opgeslagen onderbrekingsstand, geen echte proceskill: de
+  // nulontvangst bestaat, maar haar lokale boekingsbevestiging ontbreekt nog.
+  const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
+  const receipt = structuredClone(a.na.receipt), plan = JSON.parse(receipt.afhandeling), boekingen = a.voor.boekingen;
+  boekingen[0].betaalClaim = plan.factuurOpdracht.kosteloos.claim;
+  delete receipt.lidBevestigd;
+  await draai(d, 'corrupt', { key: 'boekingen', waarde: boekingen });
+  await draai(d, 'corrupt', { key: 'payIdem', waarde: { [ONTVANGST]: receipt } });
+  const r = await draai(d, 'herstel'); kosteloos(r);
+  assert.equal(r.payAanroepen, 0); assert.deepEqual(r.na, a.na, 'de originele ontvangst en plan bepalen de afhandeling');
+  const opnieuw = await draai(d, 'herstel'); assert.deepEqual(opnieuw.na, r.na);
+  assert.equal(opnieuw.payAanroepen, 0); assert.equal(opnieuw.meldingen, 0);
+});
+test('Boekingsfactuur: kosteloze bevestiging maakt ontbrekende factuurcollecties niet aan', { timeout: 30000 }, async t => {
+  const d = plek(t); await kostelozeBron(d);
+  await draai(d, 'corrupt', { key: 'facturen', wis: true });
+  await draai(d, 'corrupt', { key: 'factuurTeller', wis: true });
+  const r = await draai(d, 'pay');
+  assert.equal(r.antwoord.ok, true); assert.equal(r.antwoord.factuurVereist, false);
+  assert.equal(r.antwoord.factuurOpen, false); assert.equal(r.antwoord.factuur, null);
+  assert.equal(r.na.facturen, null); assert.equal(r.na.teller, null);
+  assert.deepEqual(r.na.geld, r.voor.geld); assert.deepEqual(r.na.saldi, r.voor.saldi);
+  const nog = await draai(d, 'herstel'); assert.equal(nog.antwoord.herhaald, true);
+  assert.deepEqual(nog.na, r.na); assert.equal(nog.payAanroepen, 0); assert.equal(nog.meldingen, 0);
+});
+
+test('Boekingsfactuur: nulherstel breekt geweigerd gezag of binding af voor commit en publicatie', { timeout: 30000 }, async t => {
+  // Echte SQLite-nulontvangst en echte herstel-/Pay-lezer. Alleen de wachtende
+  // poort is een protocolfixture: ELK normaal callbackresultaat commit, ook error.
+  // Dit is geen fysieke PostgreSQL-proef of bewijs van gelijktijdige workers.
+  const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
+  for (const geval of ['gezag', 'binding', 'geldig', 'opslagfout']) {
+    let actueel = true, startPoort, hervat;
+    const begonnen = new Promise(resolve => { startPoort = resolve; });
+    const wacht = new Promise(resolve => { hervat = resolve; });
+    const bron = { boekingen: structuredClone(a.na.boekingen), payIdem: { [ONTVANGST]: structuredClone(a.na.receipt) },
+      payIdemAfdruk: { [ONTVANGST]: 'zaakbetaling|ALFA|' + ZAAK + '|0|0' } };
+    let publicatie = structuredClone(bron);
+    const effecten = { commit: 0, publicatie: 0, rollback: 0 };
+    const pay = require('../server/kern/pay/zaakbetaling')({ schoon: x => x, d: () => bron });
+    const helper = require('../server/kern/lidacties/factuur').maakBoekingFactuur(null, {
+      pay, liveCodename: () => 'ALFA',
+      async bewerkCollectie(vorm, werk, opties) {
+        assert.deepEqual(vorm, { boekingen: 'lijst', payIdem: 'kaart', payIdemAfdruk: 'kaart' });
+        assert.equal(opties.duurzaam, true); startPoort(); await wacht;
+        const w = structuredClone(bron);
+        try {
+          const r = werk(w);
+          if (geval === 'opslagfout') throw Error('gecontroleerde opslagfout');
+          effecten.commit++; publicatie = w; effecten.publicatie++;
+          return r;
+        } catch (e) { effecten.rollback++; throw e; }
+      }
+    });
+    const herstel = helper.herstel({ key: KLANT, tier: 'business' }, a.na.boekingen[0], { actueel: () => actueel });
+    await begonnen;
+    if (geval === 'gezag') actueel = false;
+    if (geval === 'binding') bron.boekingen[0].customerKey = 'andere-klant';
+    const voor = structuredClone(bron), gepubliceerd = structuredClone(publicatie);
+    hervat();
+    if (geval === 'opslagfout') await assert.rejects(herstel, /gecontroleerde opslagfout/);
+    else {
+      const r = await herstel;
+      if (geval === 'geldig') assert.equal(r.factuurVereist, false);
+      else { assert.equal(r.status, geval === 'gezag' ? 403 : 409); assert.ok(r.error); }
+    }
+    assert.deepEqual(bron, voor, geval + ': geen bronmutatie');
+    assert.deepEqual(publicatie, gepubliceerd, geval + ': geen gewijzigde publicatie');
+    assert.deepEqual(effecten, geval === 'geldig' ? { commit: 1, publicatie: 1, rollback: 0 }
+      : { commit: 0, publicatie: 0, rollback: 1 }, geval);
+  }
+});
+
+test('Boekingsfactuur: nulontvangst weigert extra lokale effecten voor punten of boekingsmutatie', { timeout: 60000 }, async t => {
+  const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
+  for (const gebrek of ['sparen', 'puntenKorting', 'regieKorting', 'fooi', 'extra', 'claim', 'status',
+    'oorspronkelijke-status', 'plan-korting', 'plan-voordeel', 'plan-fooi']) {
+    // De geldontvangst bestaat, maar de lokale bevestiging ontbreekt. Alleen
+    // het opgeslagen plan wordt gewijzigd; de echte claim blijft de originele.
+    const receipt = structuredClone(a.na.receipt), plan = JSON.parse(receipt.afhandeling);
+    const boekingen = structuredClone(a.voor.boekingen);
+    boekingen[0].betaalClaim = structuredClone(plan.factuurOpdracht.kosteloos.claim);
+    delete receipt.lidBevestigd;
+    const regel = plan.regels[0];
+    if (gebrek === 'sparen') regel.sparen = 10;
+    else if (gebrek === 'extra') regel.na.ongewenstBoekingsveld = 'niet toepassen';
+    else if (gebrek === 'claim') regel.na.betaalClaim.poging = 'andere-poging';
+    else if (gebrek === 'status') regel.na.status = 'afgerond';
+    else if (gebrek === 'oorspronkelijke-status') plan.factuurOpdracht.kosteloos.status = 'bevestigd';
+    else if (gebrek.startsWith('plan-')) plan[gebrek.slice(5)] = 10;
+    else regel.na[gebrek] = 10;
+    receipt.afhandeling = JSON.stringify(plan);
+    await draai(d, 'corrupt', { key: 'boekingen', waarde: boekingen });
+    await draai(d, 'corrupt', { key: 'payIdem', waarde: { [ONTVANGST]: receipt } });
+    const r = await draai(d, 'herstel');
+    assert.equal(r.antwoord.status, 409, gebrek); assert.equal(r.antwoord.code, 'BETAALBEWIJS_CONFLICT', gebrek);
+    assert.equal(r.antwoord.factuurVereist, undefined, gebrek);
+    assert.deepEqual(r.na, r.voor, gebrek + ': geen punten, boekingsmutatie, ontvangstbevestiging of factuur');
+    assert.equal(r.na.boekingen[0].paid, false); assert.equal(r.na.boekingen[0].betaalClaim.fase, 'betaling');
+    assert.equal(r.na.receipt.lidBevestigd, undefined);
+    assert.equal(r.payAanroepen, 0); assert.equal(r.meldingen, 0);
+  }
+});
+
+test('Boekingsfactuur: kosteloze herhaling bewaart een later bevestigde afspraakstatus', { timeout: 30000 }, async t => {
+  const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
+  // Expliciete latere bronstand; deze fixture voert geen zaak-statusroute uit.
+  const boekingen = structuredClone(a.na.boekingen); boekingen[0].status = 'bevestigd';
+  await draai(d, 'corrupt', { key: 'boekingen', waarde: boekingen });
+  const r = await draai(d, 'herstel');
+  assert.equal(r.antwoord.ok, true); assert.equal(r.antwoord.herhaald, true);
+  assert.equal(r.antwoord.factuurVereist, false); assert.equal(r.antwoord.factuurOpen, false);
+  assert.equal(r.na.boekingen[0].status, 'bevestigd'); assert.deepEqual(r.na, r.voor);
+  assert.equal(r.payAanroepen, 0); assert.equal(r.meldingen, 0);
 });

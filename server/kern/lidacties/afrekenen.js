@@ -3,6 +3,7 @@
    Een crash tussen beide commits is herstelbaar zonder opnieuw geld te innen. */
 'use strict';
 const subsidie = require('../commercie/subsidie');
+const kosteloos = require('./kosteloze-boeking');
 const maakPunten = require('../ervaring/leden/punten');
 const vluchten = new WeakMap();
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -81,6 +82,8 @@ module.exports = ctx => {
     const gewichten = plan.regels.map(r => r.gewicht);
     if (gewichten.reduce((n, x) => n + x, 0) !== bewijs.betaaldCenten + bewijs.bijgelegdCenten ||
         cent(plan.korting + plan.voordeel) !== bewijs.bijgelegdCenten) return conflict();
+    if (kosteloos.betreft(a, plan) && (rijen.length !== 1 ||
+        !kosteloos.geldig(plan, a.session, a.codenaam, rijen[0], bewijs, false))) return conflict();
     const zelf = verdeel(bewijs.betaaldCenten, gewichten), bij = verdeel(bewijs.bijgelegdCenten, gewichten);
     // De echte punteneigenaar werkt op de transactionele kopie. Ook een worp
     // tijdens migratie of verdienen publiceert daardoor geen halve toestand.
@@ -117,7 +120,9 @@ module.exports = ctx => {
       ctx.save([a.collectie, 'punten', 'payIdem']);
       return { ...uit, naRequestCommit: true };
     }
-    return bewerkCollectie(descriptor, waarden => pasPlanToe(waarden, a, geld, plan), { duurzaam: true });
+    const werk = waarden => pasPlanToe(waarden, a, geld, plan);
+    return kosteloos.betreft(a, plan) ? kosteloos.metPoort(bewerkCollectie, descriptor, werk)
+      : bewerkCollectie(descriptor, werk, { duurzaam: true });
   }
   async function rekenAf(a) {
     a = { ...a, codenaam: liveCodename(a.session) };

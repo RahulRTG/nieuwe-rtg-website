@@ -538,7 +538,7 @@ test('Agenda: betalen van een dienst buiten vakwerk behoudt het eigen boekingsge
 });
 
 function agendaBetaalFixture() {
-  // Echte lidacties/agenda/afhandelplan/punten. RAM-collectiepoort en Pay zijn
+  // Echte lidacties/agenda/facturatie/afhandelplan/punten. RAM-poort en Pay zijn
   // expliciete doubles; geen opslag-, provider- of multiworkerbewijs.
   const effecten = [], datum = dagNa(100);
   const zaak = { code: 'SERENA', name: 'Agenda-proef', type: 'wellness', settings: { ordersOpen: true },
@@ -548,11 +548,19 @@ function agendaBetaalFixture() {
     customerKey: 'lid:eigen', customerTier: 'rtg', customerCodename: 'EIGEN', service: { ...zaak.services[0] }, price: 85,
     wanneer: datum + ' 09:00', betaalMoment: 'vooraf', status: 'wacht-op-betaling', paid: false,
     at: new Date().toISOString() };
-  const db = { data: { boekingen: [boeking], suppliers: [zaak], punten: {}, payIdem: {}, payIdemAfdruk: {} } };
-  const bewerkCollectie = (typen, werk) => {
+  const db = { data: { boekingen: [boeking], suppliers: [zaak], punten: {}, payIdem: {}, payIdemAfdruk: {},
+    facturen: [], factuurTeller: 0 } };
+  const bewerkCollectie = (typen, werk, opties) => {
+    assert.equal(opties.duurzaam, true);
     const w = Object.fromEntries(Object.keys(typen).map(k => [k, structuredClone(db.data[k])]));
-    const r = werk(w);
-    if (!r.error) Object.assign(db.data, w);
+    const meta = { bestaat: Object.fromEntries(Object.keys(typen).map(k => [k, Object.hasOwn(db.data, k)])) };
+    const r = werk(w, meta);
+    assert.equal(typeof r?.then, 'undefined', 'geen async collectiecallback');
+    if (!r.error) {
+      const nieuw = w.facturen && w.facturen.length > db.data.facturen.length;
+      Object.assign(db.data, w);
+      if (nieuw) effecten.push('factuur');
+    }
     return r;
   };
   const findSupplier = code => db.data.suppliers.find(s => s.code === code);
@@ -569,6 +577,7 @@ function agendaBetaalFixture() {
     db.data.payIdemAfdruk[key] = ['zaakbetaling', a.codenaam, a.supplierCode, a.centen, a.bijlageCenten].join('|');
     return r;
   };
+  const facturatie = require('../server/kern/facturatie').maakFacturatie({ db, save, crypto, findSupplier, bewerkCollectie });
   const bestand = path.resolve(__dirname, '../server/kern/lidacties.js');
   const echtRequire = require('node:module').createRequire(bestand), module = { exports: {} };
   require('node:vm').runInNewContext(fs.readFileSync(bestand, 'utf8'), { module, Date, require(id) {
@@ -576,9 +585,9 @@ function agendaBetaalFixture() {
     if (['./lidacties/bestellen', './lidacties/rekening', './lidacties/ritten'].includes(id)) return () => ({});
     return echtRequire(id);
   } }, { filename: bestand });
-  const acties = module.exports({ db, save, findSupplier, vakwerk, pay, liveCodename: () => 'EIGEN',
+  const acties = module.exports({ db, save, crypto, findSupplier, vakwerk, pay, liveCodename: () => 'EIGEN',
     pasTegoedToe: tel('tegoed'), herstelTegoed: tel('herstel'), ledenvoordeelVoor: tel('voordeel'),
-    zorgContact: tel('contact'), facturatie: { boekMetCodenaam: tel('factuur') },
+    zorgContact: tel('contact'), facturatie,
     notifySupplier: tel('melding'), sseToSupplier: tel('zaak-sync'), sseToOffice: tel('office-sync') });
   const session = { key: boeking.customerKey, tier: 'rtg' };
   return { get boeking() { return db.data.boekingen[0]; }, get zaak() { return db.data.suppliers[0]; },
@@ -625,7 +634,9 @@ test('Agenda: vrije betaalactivatie voert dezelfde effectentellers uit en herhal
   assert.equal((await p.betaal()).ok, true); assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
   assert.deepEqual(p.effecten, ['tegoed', 'voordeel', 'pay', 'factuur', 'contact', 'melding', 'zaak-sync', 'office-sync']);
   const voor = structuredClone(p.db.data), aantal = p.effecten.length;
-  assert.equal((await p.betaal()).status, 409);
+  const herhaald = await p.betaal();
+  assert.equal(herhaald.ok, true); assert.equal(herhaald.herhaald, true);
+  assert.deepEqual(herhaald.factuur, voor.payIdem['zaakbetaling:EIGEN:boeking:AGENDA-EIGEN'].factuur);
   assert.deepEqual(p.db.data, voor); assert.equal(p.effecten.length, aantal);
 });
 
@@ -657,7 +668,7 @@ test('Agenda: ticket huur en charter behouden hun eigen betaalactivatie bij een 
    lopen door hun bestaande routes. Dit bewijst geen externe providerbetaling,
    crashherstel of capaciteit tussen verschillende serverprocessen. */
 let boekRailLidNummer = 0;
-async function boekRailLid() {
+async function boekRailLid(opladen = true) {
   const naam = 'boekrail-' + (++boekRailLidNummer), email = naam + '@toets.example';
   const reg = await api('/api/auth/register', { name: naam, email, phone: '0612345699',
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
@@ -668,6 +679,7 @@ async function boekRailLid() {
   await require('./helper').keurLidGoed(base, token, reg.body.state.user.codename, '1990-01-01');
   const voor = await api('/api/pay/overzicht', {}, token);
   assert.equal(voor.status, 200); assert.equal(voor.body.saldo, 0, 'een eigen verse wallet');
+  if (!opladen) return token;
   const op = await api('/api/pay/oplaad', { centen: 20000, idem: naam + '-oplaad' }, token);
   assert.equal(op.status, 200, JSON.stringify(op.body));
   const na = await api('/api/pay/overzicht', {}, token);
@@ -859,3 +871,47 @@ test('Agenda: overlap telt een exact aansluitende eindtijd en starttijd niet dub
   assert.deepEqual(r.slots.tijden, ['10:00'], '08-10 eindigt bij de start; 12-14 begint bij het einde van 10-12');
   assert.deepEqual(r.aanvraag, { ok: true });
 });
+
+
+test('Agenda: kosteloze dienst werkt via HTTP zonder walletgeld, factuur of dubbele afhandeling', async () => {
+  const token = await boekRailLid(false), zaakToken = await login('ORODOR', '1234');
+  const zet = await api('/api/supplier/settings', { opties: { betaalVooraf: true } }, zaakToken);
+  assert.equal(zet.status, 200);
+  const vraag = await api('/api/booking/request', { supplierCode: 'ORODOR', serviceId: 'j1',
+    date: agendaDatum(), time: '09:15' }, token);
+  assert.equal(vraag.status, 200); assert.equal(vraag.body.boeking.price, 0);
+  const ref = vraag.body.boeking.ref;
+  async function stand() {
+    const [lidPay, zaakPay, facturen, mijn] = await Promise.all([
+      api('/api/pay/overzicht', {}, token), api('/api/supplier/pay/overzicht', {}, zaakToken),
+      api('/api/supplier/facturen/mijn', {}, zaakToken), api('/api/bookings/mine', {}, token)
+    ]);
+    for (const r of [lidPay, zaakPay, facturen, mijn]) assert.equal(r.status, 200);
+    return { saldo: lidPay.body.saldo, geld: lidPay.body.geschiedenis,
+      zaakSaldo: zaakPay.body.saldo, zaakGeld: zaakPay.body.boekingen,
+      facturen: facturen.body.verkocht, boeking: mijn.body.boekingen.find(x => x.ref === ref) };
+  }
+  const voor = await stand(); assert.equal(voor.saldo, 0); assert.equal(voor.boeking.paid, false);
+  const uit = await api('/api/booking/pay', { ref }, token);
+  assert.equal(uit.status, 200, JSON.stringify(uit.body)); assert.equal(uit.body.boeking.paid, true);
+  assert.equal(uit.body.boeking.status, 'aangevraagd'); assert.equal(uit.body.factuurVereist, false);
+  assert.equal(uit.body.factuurOpen, false); assert.equal(uit.body.factuur, null);
+  const na = await stand();
+  for (const k of ['saldo', 'geld', 'zaakSaldo', 'zaakGeld', 'facturen']) assert.deepEqual(na[k], voor[k], k);
+  const nog = await api('/api/booking/pay', { ref }, token);
+  assert.equal(nog.status, 200); assert.equal(nog.body.herhaald, true); assert.equal(nog.body.factuurVereist, false);
+  assert.deepEqual(await stand(), na, 'dezelfde boeking, geen extra uitvoering');
+});
+
+for (const prijs of [undefined, null, '0', false, -1, NaN, Infinity, 0.001])
+  test('Agenda: ongeldige of afgerond lege prijs is geen kosteloze boeking: ' + String(prijs), async () => {
+    const p = agendaBetaalFixture(); p.boeking.price = prijs;
+    const r = await p.betaal();
+    assert.equal(r.status, 400); assert.ok(r.error); assert.equal(r.factuurVereist, undefined);
+    assert.equal(p.boeking.paid, false); assert.equal(p.boeking.betaalClaim.fase, 'betaling');
+    assert.deepEqual(p.effecten, [], 'geen Pay, voordeel, factuur of kennisgeving');
+    assert.deepEqual(p.db.data.payIdem, {}); assert.deepEqual(p.db.data.facturen, []); assert.equal(p.db.data.factuurTeller, 0);
+    const voor = structuredClone(p.db.data);
+    assert.equal((await p.betaal()).status, 503, 'een oude pending claim wordt niet stil vrijgegeven');
+    assert.deepEqual(p.db.data, voor); assert.deepEqual(p.effecten, []);
+  });

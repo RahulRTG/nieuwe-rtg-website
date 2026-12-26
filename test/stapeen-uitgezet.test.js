@@ -285,14 +285,15 @@ test('B. techniek stap een: een uitgezet account telt mee in de rem', async () =
      gratis orakel: elke poging kost niets. Een eigen IP, want de tiende
      poging slaat het brute-force-alarm aan. */
   const email = 'n31-tech@n31-org.test', ip = '198.51.100.31';
-  const remAlarm = (lijst) => lijst.filter(m => m.type === 'brute-force' && m.tekst.includes('(tech)')).length;
+  // N40: /api/techniek/inloggen deelt nu de gedeelde 'auth'-emmer van maakWachtwoordRem
+  const remAlarm = (lijst) => lijst.filter(m => m.type === 'brute-force' && m.tekst.includes('(auth)')).length;
   assert.equal(remAlarm(await bord()), 0, 'voorwaarde: de rem van deze deur sloeg nog niet aan');
   for (let i = 1; i <= 10; i++) {
     const r = await vraag('/api/techniek/inloggen', { login: email, wachtwoord: 'geheim12' }, null, ip);
     assert.equal(r.status, 401, 'poging ' + i);
   }
-  /* De tiende poging zette de rem van deze deur op slot, en dat is een
-     brute-force-alarm op het bord (de tekst noemt de deur, "(tech)"). Dat
+  /* De tiende poging zette de gedeelde wachtwoordrem op slot, en dat is een
+     brute-force-alarm op het bord (de tekst noemt de gedeelde emmer, "(auth)"). Dat
      alarm zet de bron in quarantaine (kern/wacht/afweer.js), dus de elfde
      poging komt niet eens meer bij de deur: 403 van het schild, en niet 401. */
   assert.equal(remAlarm(await bord()), 1, 'de rem sloeg aan: de pogingen op een uitgezet account telden');

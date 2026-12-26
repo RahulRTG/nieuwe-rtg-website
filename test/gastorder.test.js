@@ -684,7 +684,7 @@ function dinerHistorie(data) {
     assert.equal(aan.ok, true);
     return uit.bon.id;
   }
-  return { db, h, rek, deelnemer, bonlaag, betaal, bon, orderlaag, horeca, save, schoon,
+  return { db, h, rek, deelnemer, bonlaag, betaal, betalen, bon, orderlaag, horeca, save, schoon,
     schuif: ms => { klok += ms; }, saves: () => saves };
 }
 
@@ -1258,4 +1258,129 @@ for (const stand of ['legacy', 'onbeslist']) test('Diner: betaald met ' + stand 
   assert.equal(JSON.stringify(w.db.data), voor);
   assert.equal(w.saves(), saves);
   assert.equal(w.db.data.horecaBonnen[bon].saldo, 1000);
+});
+
+/* DIN-REGELCLAIM: een bedrag is geen selectie. Twee regels van 1000 laten
+   dezelfde geselecteerde regel tweemaal betalen zonder de rekeningsom te
+   overschrijden. Daarom blijven zowel de regelontvangst als de resterende
+   andere regel zichtbaar. Dit contract gebruikt één regelId per opdracht;
+   geen tweede rekening, betaalrail of zelfbedachte prijs uit de telefoon. */
+test('Diner-betaalselectie: twee echte gasten kiezen tegelijk dezelfde regel en de andere regel blijft open', async () => {
+  const a = await dinerGast(), b = await dinerGast(true, a.plek);
+  assert.equal(a.rekeningId, b.rekeningId);
+  assert.notEqual(a.lid.codenaam, b.lid.codenaam);
+  assert.notEqual(a.sleutel, b.sleutel);
+  await dinerRegel(a); await dinerRegel(a);
+  const voor = await dinerRekening(a), [regel, andere] = voor.regels;
+  assert.equal(voor.openstaand, 2000);
+  assert.notEqual(regel.id, andere.id);
+  const bonnen = [await dinerBon(a), await dinerBon(b)], gasten = [a, b];
+  const opdrachten = gasten.map((gast, i) => ({ wijze: 'bon', centen: 1000,
+    regelId: regel.id, idem: 'diner-selectie-samen-' + i }));
+  const uit = await Promise.all(gasten.map((gast, i) => dinerPost(gast, 'betaal', opdrachten[i])));
+  assert.deepEqual(uit.map(x => x.status).sort(), [200, 409], 'precies één geselecteerde betaling slaagt');
+  const winnaar = uit.findIndex(x => x.status === 200), tweede = 1 - winnaar;
+  assert.equal(uit[winnaar].body.betaald, 1000);
+  assert.equal(uit[winnaar].body.openstaand, 1000);
+  assert.equal(uit[winnaar].body.gesloten, false);
+
+  // Tijdens een onbesliste debit kan de bestaande herstelpoort weigeren.
+  // Zodra de eerste ontvangst bestaat moet dezelfde selectie definitief dicht
+  // blijven; een toevallig gelijke totale rest is geen tweede betaalrecht.
+  const opnieuw = await dinerPost(gasten[tweede], 'betaal', opdrachten[tweede]);
+  assert.equal(opnieuw.status, 409);
+  assert.equal(opnieuw.body.code, 'selectie-voldaan');
+  assert.equal(opnieuw.body.openstaand, 1000, 'de gast krijgt de actuele rekeningrest');
+  assert.equal(opnieuw.body.betaald, undefined);
+  const herhaald = await dinerPost(gasten[winnaar], 'betaal', opdrachten[winnaar]);
+  assert.equal(herhaald.status, 200);
+  assert.deepEqual(herhaald.body, { ...uit[winnaar].body, herhaald: true });
+  const anders = await dinerPost(gasten[winnaar], 'betaal', {
+    ...opdrachten[winnaar], regelId: andere.id
+  });
+  assert.equal(anders.status, 409, 'de geselecteerde regel hoort bij de intentieinhoud');
+  assert.equal(anders.body.code, 'gast-idem-inhoud');
+
+  const na = await dinerRekening(a);
+  const saldos = await Promise.all(gasten.map((gast, i) => dinerBonbeeld(gast, bonnen[i])));
+  assert.deepEqual(na.betaald.map(x => x.centen), [1000]);
+  assert.equal(na.totalen.betaald + na.openstaand, na.totalen.teBetalen);
+  assert.equal(saldos[winnaar].saldo, 1000); assert.equal(saldos[tweede].saldo, 2000);
+  assert.deepEqual(saldos[winnaar].mutaties.map(x => x.centen), [-1000]);
+  assert.deepEqual(saldos[tweede].mutaties, [], 'de tweede bon is nooit aangesproken');
+
+  const rest = await dinerPost(gasten[tweede], 'betaal', { wijze: 'bon', regelId: andere.id,
+    idem: 'diner-selectie-andere-regel' });
+  assert.equal(rest.status, 200, 'een andere regel blijft zelfstandig betaalbaar');
+  assert.equal(rest.body.betaald, 1000, 'zonder clientbedrag rekent de server de geselecteerde regel');
+  assert.equal(rest.body.openstaand, 0); assert.equal(rest.body.gesloten, true);
+  const eind = await post('/api/supplier/horeca/rekening', { rekeningId: a.rekeningId }, a.plek.zaak);
+  assert.equal(eind.status, 200);
+  assert.deepEqual(eind.body.rekening.betalingen.map(x => [x.regelId, x.centen]),
+    [[regel.id, 1000], [andere.id, 1000]], 'de bestaande ontvangsten dragen hun eigen regel');
+  assert.equal((await dinerBonbeeld(gasten[tweede], bonnen[tweede])).saldo, 1000);
+});
+
+test('Diner-betaalselectie: een regel van een vreemde tafel geeft geen afboeking of tafelgegevens', async () => {
+  const a = await dinerGast(), b = await dinerGast(true);
+  await dinerRegel(a); await dinerRegel(b);
+  const vreemde = await dinerRekening(a), eigen = await dinerRekening(b), bon = await dinerBon(b);
+  const uit = await dinerPost(b, 'betaal', { wijze: 'bon', centen: 1000,
+    regelId: vreemde.regels[0].id, idem: 'diner-selectie-vreemde-tafel' });
+  assert.equal(uit.status, 409);
+  assert.equal(uit.body.code, 'selectie-onbekend');
+  assert.equal(uit.body.betaald, undefined);
+  for (const geheim of [a.rekeningId, a.plek.tafel, a.lid.codenaam, vreemde.regels[0].id])
+    assert.equal(JSON.stringify(uit.body).includes(geheim), false, 'geen informatie over de vreemde tafel');
+  assert.deepEqual(await dinerRekening(b), eigen, 'de eigen rekening is geheel ongewijzigd');
+  assert.deepEqual(await dinerRekening(a), vreemde, 'de andere rekening is geheel ongewijzigd');
+  const saldo = await dinerBonbeeld(b, bon);
+  assert.equal(saldo.saldo, 2000); assert.deepEqual(saldo.mutaties, []);
+});
+
+test('Diner-betaalselectie: gecontroleerde overlap houdt de bon en regelontvangst eenmalig', async () => {
+  const w = dinerHistorie(), bonA = await w.bon();
+  w.rek.regels.push({ id: 'soep', naam: 'Soep', centen: 1000, aantal: 1 });
+  const tweede = { nr: 2, account: 'Gast-B', handle: 'Gast-B', hash: 'sessie-B' };
+  w.rek.deelnemers.push(tweede);
+  const gemaakt = await w.bonlaag.maak({ zaak: 'DINER', centen: 2000, geldigTot: '2026-12-20' });
+  assert.equal(gemaakt.ok, true);
+  const gekoppeld = await w.bonlaag.koppel({ zaak: 'DINER', code: gemaakt.code,
+    rekeningId: w.rek.id, deelnemer: tweede.hash, leeft: () => true });
+  assert.equal(gekoppeld.ok, true);
+  const bonB = gemaakt.bon.id, boekEcht = w.bonlaag.boek;
+  let vrijgeven, begonnen, debits = 0;
+  const wacht = new Promise(resolve => { vrijgeven = resolve; });
+  const bezig = new Promise(resolve => { begonnen = resolve; });
+  w.bonlaag.boek = async vraag => {
+    const uit = await boekEcht(vraag);
+    debits++;
+    if (debits === 1) { begonnen(); await wacht; }
+    return uit;
+  };
+  const opdrachtA = { idem: 'selectie-overlap-A', regelId: 'water', centen: 1000 };
+  const opdrachtB = { wijze: 'bon', idem: 'selectie-overlap-B', regelId: 'water', centen: 1000 };
+  const betaalB = () => w.betalen.betaal('DINER', w.rek, tweede, opdrachtB);
+  const onderweg = w.betaal(opdrachtA);
+  await Promise.race([bezig, onderweg.then(uit => {
+    assert.fail('De eerste betaling bereikte de bonrail niet: ' + JSON.stringify(uit));
+  })]);
+  let tijdens;
+  try { tijdens = await betaalB(); } finally { vrijgeven(); }
+  const eerste = await onderweg;
+  assert.equal(tijdens.status, 409, 'een onbesliste debit blijft aan de bestaande herstelpoort hangen');
+  assert.equal(eerste.ok, true); assert.equal(eerste.betaald, 1000);
+  assert.equal(debits, 1);
+  const tweedePoging = await betaalB();
+  assert.equal(tweedePoging.status, 409);
+  assert.equal(tweedePoging.code, 'selectie-voldaan');
+  assert.equal(tweedePoging.openstaand, 1000);
+  assert.equal(debits, 1, 'ook na de eerste ontvangst geen tweede railaanroep');
+  assert.deepEqual(w.rek.betalingen.map(x => [x.regelId, x.centen]), [['water', 1000]]);
+  assert.equal(w.db.data.horecaBonnen[bonA].saldo, 1000);
+  assert.equal(w.db.data.horecaBonnen[bonB].saldo, 2000);
+  const herladen = dinerHistorie(JSON.parse(JSON.stringify(w.db.data)));
+  const bewijs = await herladen.betaal(opdrachtA);
+  assert.deepEqual(bewijs, JSON.parse(JSON.stringify({ ...eerste, herhaald: true })));
+  assert.equal(herladen.horeca.totaal(herladen.rek).betaald + herladen.horeca.openstaand(herladen.rek), 2000);
 });

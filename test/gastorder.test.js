@@ -1444,7 +1444,7 @@ for (const wijziging of ['prijs', 'korting', 'fooi', 'correctie', 'teruggave']) 
     if (wijziging === 'fooi') w.rek.fooiCenten = 1;
     if (wijziging === 'correctie') {
       const correctie = require('../server/kern/horeca/correctie')({ horeca: w.horeca, schoon: w.schoon });
-      assert.equal(correctie.corrigeerRekeningregel(w.rek, { regelId: 'soep', grond: 'niet-gebracht',
+      assert.equal(correctie.corrigeer(w.rek, { regelId: 'soep', grond: 'niet-gebracht',
         reden: 'Dit gerecht is niet geleverd', door: 'Fixture bediening' }).ok, true);
     }
     if (wijziging === 'teruggave') w.rek.terugbetalingen = [{ betalingId: w.rek.betalingen[0].id,
@@ -1493,7 +1493,7 @@ for (const moment of ['voor-debit', 'na-debit']) for (const verandering of ['toe
       if (verandering === 'prijs') w.rek.regels[1].centen = 1100;
       if (verandering === 'correctie') {
         const correctie = require('../server/kern/horeca/correctie')({ horeca: w.horeca, schoon: w.schoon });
-        assert.equal(correctie.corrigeerRekeningregel(w.rek, { regelId: 'water', grond: 'niet-gebracht',
+        assert.equal(correctie.corrigeer(w.rek, { regelId: 'water', grond: 'niet-gebracht',
           reden: 'De geselecteerde regel is niet geleverd', door: 'Fixture bediening' }).ok, true);
       }
     }

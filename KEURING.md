@@ -551,6 +551,255 @@ job — die kunnen hier per definitie niet draaien en zeggen dat ook
 (`npm run ci:lokaal` meldt ze als NIET GEDRAAID met de reden). De rest kan wél,
 en draait hier alleen niet omdat niemand het vroeg.
 
+**Sinds 21 december 2026 zijn het twee getallen met een som** (eigenaarsbesluit
+D3). Dat "per definitie" hierboven bleek te ruim: een artefact uit een andere
+job van dezelfde run is hier na te bouwen en telt dus als lokaliseerbaar. In
+`BEWIJSLADDER.json` telt `telling.alleenKeten` nu alleen wat hier KAN draaien
+en het nog niet doet (doel nul, ratel `bewijsAlleenKeten`), en
+`telling.ketenEigen` wat van nature alleen in de keten kan (eigen ratel
+`bewijsKetenEigen`, alleen omlaag). Hun som staat ernaast als
+`telling.alleenKetenTotaal` en is het oude getal, zodat de splitsing nooit als
+daling leest. Keten-eigen is een mechanisme alleen als ELKE ketenrij een klasse
+uit een gesloten verzameling bewijst (`scripts/lib/ketenklasse.js`): een geheim
+dat de rij leest en zonder welk het script niet kan wat de rij vraagt (met een
+anker in de code; de droogloop van `takken` kan zonder token in een kleinere
+vorm en is dus lokaliseerbaar), een invoer die de werkstroom als run-id
+declareert en die de hele waarde van de rij is (overal type string, een naam
+op `_run` zonder vlagwoord als `dry` of `skip`, en in de werkstroom de hele
+waarde van een `run-id` of van een omgevingsnaam op `RUN_ID`; `${{
+inputs.ci_run || github.run_id }}` kan de eigen run zijn en telt niet), of een
+macOS-runner zolang het profiel die niet heeft (D8; een ander platform noemde
+de eigenaar niet), ook dan met een anker in de code dat het script zonder
+macOS niet kan wat de rij vraagt (`ZONDER_MACOS`; een eenheidstoets op een
+macOS-runner, zoals `test/native-artifact.test.js`, draait hier in de
+Slotsuite en is dus lokaliseerbaar). Dat anker staat per vorm van de rij, met
+de grond die de code werkelijk draagt: `native-release build` weigert buiten
+macOS, maar `attest` en `verify` vragen zelf geen macOS; zij lezen een
+kandidaat met een manifest van darwin/arm64, en dat maakt alleen build
+(tegenkeuring D3 ronde 2). Of die tweede grond onder D8 valt, is een vraag
+voor de eigenaar. Hij is een lezing van dezelfde soort als de erfregel
+hieronder (de invoer bestaat alleen na een keten-eigen producent), en sinds
+tegenkeuring D3 ronde 3 geldt hij alleen met dezelfde grendel: het pad van de
+kandidaat komt van een build in dezelfde job of van een download van een
+andere run, en in de stappen tot de rij staat niets dat het bestand kan maken.
+De echte `release-native.yml` haalt die grendel niet: in de native-job staan
+`npm ci` en de toetsen voor de build en `bron-release-bewijs` ertussen, en in
+de rollback de controles met `[[ ]]` en `test "$( )"` voor de verify. Dus telt
+`native-release` nu in `alleenKeten` (20 werd 21, `ketenEigen` 11 werd 10):
+bij twijfel dicht. De live productie en de duur van de GitHub-runners staan op
+een kleine restlijst, met per doel een controle die zakt als het bewijs uit de
+code verdwijnt. Wie alleen leest wat zulke mechanismen in zijn job maken, erft
+hun klasse (de triage leest wat de sonde van de productie schrijft, en is dus
+`productie`), en het register noemt de producent; dat is geen zesde klasse.
+Die erfregel is een lezing van D3 door deze tak, geen besluit van de eigenaar
+(tegenkeuring D3 ronde 2): de klasse komt uit de rijen (de rij leest alleen
+wat de productierijen in zijn job maken), maar de rij van de triage draagt
+zelf niets van de productie. Van de erfregel zelf profiteert alleen de
+triage, maar de grond INVOER hierboven is een tweede lezing van dezelfde
+soort: de eigenaar beslist over twee lezingen en niet over een. Wat ze
+kosten, gemeten met mutanten in een kloon (de vorm van INVOER weg,
+`producentVan` geeft null, en beide): voor de grendel op INVOER was
+`alleenKeten` 20, zonder INVOER 21, zonder de erfregel 21 en zonder beide 22,
+boven het doel van 21. Met de grendel is het 21, zonder INVOER 21, zonder de
+erfregel 22 en zonder beide 22: vervalt de erfregel, dan telt ook de triage in
+`alleenKeten` en staat het getal boven het doel. Daarna ging de meetronde
+terug naar de keten: hij leest het routejournaal dat de suite met dekking in
+zijn eigen job schrijft (soort `producent`), en die suite draait hier niet
+voor hem. Toen werd het 22, zonder INVOER 22, zonder de erfregel 23 en
+zonder beide 23: ook met beide lezingen stond `alleenKeten` boven het doel
+van 21. Wat het nu is, staat bij de eindkop hieronder.
+
+**De maat van lokaal is een besluit van de eigenaar** (21 december 2026,
+'s avonds, via meerkeuze). Gekozen: "Volledige lokale ronde (Aanbevolen)". Een
+bewijsmechanisme telt als lokaal als `scripts/ci-lokaal.js --alle` het op het
+referentieprofiel (D1) draait, of als de Slotsuite het dekt: de volledige
+lokale ronde (zoals de optie het noemde: ongeveer 2,5 uur; gemeten is die duur
+niet, zie verderop). Zo telde main het altijd (`plan({ alle: true })`), en zo
+stond het in D4: de herspeelde jobs tellen als lokaal en draaien nooit in de
+gewone ronde. De opdracht staat op één plek, `VOLLEDIGE_RONDE` in
+`scripts/bewijsladder.js`, met `--eis-schoon`: een rij die bij de start op
+deze machine zou draaien en niet liep, en een boom die de ronde zelf vuil
+maakte, laten de ronde zakken. Een rij die de ladder op het referentieprofiel
+telt, maar waarvoor hier een voorziening ontbreekt, staat bij de start niet
+als `draait`: hij blijft NIET GEDRAAID, en de ronde eindigt ONBEWEZEN met exit
+0. De volledige ronde peilt het profiel niet, zoals de keten-laag van de
+Slotsuite dat wel doet (`laagMist`). Een exit 0 van die ronde zegt dus niet
+dat alles wat lokaal telt, ook draaide; het scherm van de ronde noemt wat niet
+draaide ("niet gedraaid: N -- en dat is geen groen").
+Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee".
+Eerdere standen van deze tak legden de keten-laag als lezing of als drie
+lijnen voor; dat is met dit besluit voorbij.
+
+**Wat alleen onder `--alle` draait, draait NIET in de Slotsuite.** Haar
+keten-laag draait `scripts/ci-lokaal.js` zonder `--alle` en met de grens van
+elke andere stap (90 minuten), zoals op main; meer dekt "zoals op main" niet.
+Verder is de laag strenger dan op main, waar ze kaal `scripts/ci-lokaal.js`
+draaide, zonder eisen, met een ci-lokaal die geen `--eis-schoon` kende: hier
+draait ze met `--eis-schoon`, ze eist wat haar rijen vragen (browser, docker,
+`origin/main`, de node van `.nvmrc` en een schone checkout), en sinds
+22c680545 ook `webkit`. Die laatste eis liet het referentieprofiel groeien,
+en daardoor tellen de twee WebKit-rijen hieronder lokaal. Alleen onder
+`--alle` staan de herspeelde jobs (D4) en de gewone rijen van werkstromen die
+niet op een pull request draaien: gepland (ronde.yml, wacht.yml), met de
+hand (pages.yml) of op een releasetag (release-image.yml). Die draaien in de
+volledige lokale ronde, en niet in de Slotsuite. Daarom staat het strengere
+getal ernaast, uit dezelfde meting en zonder normsleutel:
+`telling.alleenKetenGewoneRonde` en
+`telling.vermeldingenAlleenKetenGewoneRonde` zijn wat `alleenKeten` en zijn
+vermeldingen zouden zijn als alleen de keten-stap van de Slotsuite telde. De
+grens van het register noemt beide getallen uit zijn eigen meting.
+
+Gemeten bij dat besluit: `alleenKeten` 22, `ketenEigen` 10,
+`alleenKetenTotaal` 32 (vermeldingen 23, 10 en 33); als alleen de keten-stap
+van de Slotsuite telde, `alleenKeten` 41 (vermeldingen 42). Verder
+`deelsLokaal` 33, `deelsLokaalRijen` 49, `deelsLokaalRedenen` 58, `herleid` 1,
+en de sporten staan 4 en stap 8. De 34 voor `deelsLokaalRijen` die een
+eerdere stand van deze tak noemde, hoorde bij de strengere maat, net als
+staat 1 en stap 11; de ratel `bewijsDeelsLokaalRijen` hoort op de eindmeting
+op de maat van het besluit (de eindkop hieronder). Wat de twee lezingen toen
+kostten, opnieuw gemeten met mutanten in een kloon op deze maat: 22, zonder
+INVOER 22, zonder de erfregel 23 en zonder beide 23, alle vier boven het doel
+van 21 (in het strengere getal 41, 41, 42 en 42). Er moest dus nog minstens
+een mechanisme echt lokaal worden; de twee stappen hieronder deden dat. Het
+commitbericht van die stap (a3e663531) zegt dat zijn getallen gelijk zijn aan
+een losse meting op deze maat (meet-maatA.js, buiten deze repo). Dat klopt
+alleen voor de velden buiten de gewone ronde: die losse meting zet `--alle` in
+de keten-stap, en geeft voor `alleenKetenGewoneRonde` en zijn vermeldingen 22
+en 23, waar de meter 41 en 42 zegt.
+
+Daarna draait de Slotsuite de storm van `ronde.yml#beproeving` in zijn vorm
+(`beproevingVanKeten` in `scripts/slotsuite.js`): dezelfde opdracht met de
+omgeving van de job, op de node van setup-node, zonder bouwsel of motor, en
+met het merk van die rij. Daarmee telt `scripts/beproeving.js` als lokaal, met
+de storm van performance-debt in `lokaalNiet`. De grens van de storm is
+`timeout-minutes` van de stap of de job, de kleinste. De grens van de job is
+daarbij een bovengrens: in de keten dekt hij de hele job, met de checkout,
+setup-node, de binding en `npm ci` erbij, en hier krijgt de storm hem alleen.
+Een storm die er net onder blijft, slaagt hier en kan de keten afbreken.
+Gemeten na die stap:
+`alleenKeten` 21, `ketenEigen` 10, `alleenKetenTotaal` 31 (vermeldingen 22, 10
+en 32), strenger 40 (vermeldingen 41); `deelsLokaal` 34, `deelsLokaalRijen` 50,
+`deelsLokaalRedenen` 59, `herleid` 1, en de sporten staan 4 en stap 8. De twee
+lezingen kostten toen: 21, zonder INVOER 21, zonder de erfregel 22 en zonder
+beide 22 (strenger 40, 40, 41 en 41). Met beide lezingen stond `alleenKeten`
+op het doel van 21, zonder de erfregel erboven. De storm zelf liep in een
+ronde van de Slotsuite op a147bd96f, de stand van voor de rebase: de storm
+stond, in 8m 9s. Op 8b5495a99 zelf is hij niet gedraaid, en het commitbericht
+noemt die run. Tussen de twee veranderden alleen KEURING.md,
+`scripts/lib/ketenklasse.js` en twee toetsen; `scripts/slotsuite.js` en
+`scripts/beproeving.js` zijn dezelfde.
+
+Daarna eist de keten-laag van de Slotsuite ook `webkit`: de mobiele inhoud en
+de kernroutes in WebKit (`desktop-standard.yml:56` en `:107`) draaien op een
+pull request, dus in haar ronde, en zonder webkit meldde `ci-lokaal` ze NIET
+GEDRAAID met exit 0. Op een machine zonder WebKit draait de laag nu niet, en
+is de ronde niet groen. Daarmee tellen `test/kantoordeur.e2e.js` en
+`test/mobile-content.e2e.js` als lokaal, met de ondiepe checkout van hun job
+in `lokaalNiet`. Gemeten na die stap: `alleenKeten` 19, `ketenEigen` 10,
+`alleenKetenTotaal` 29 (vermeldingen 20, 10 en 30), strenger 38 (vermeldingen
+39); `deelsLokaal` 36, `deelsLokaalRijen` 52, `deelsLokaalRedenen` 61,
+`herleid` 1, en de sporten staan 4 en stap 8. De twee lezingen kosten na die
+stap: 19, zonder INVOER 19, zonder de erfregel 20 en zonder beide 20
+(strenger 38, 38, 39 en 39): alle vier onder het doel van 21. Op deze tak zijn
+die twee rijen nooit lokaal gedraaid: de WebKit van playwright 1.66.0
+(webkit-2405) staat niet op de machine waarop deze tak gebouwd is (voor de
+mobiele inhoud ook de Chromium van die versie niet), en de netwerkregels daar
+weigerden de download (403 van de proxy, zegt het commitbericht van
+22c680545). Ze tellen als
+lokaal omdat webkit in het referentieprofiel staat (D1: de keten-laag eist
+hem), niet omdat er een groene ronde van is; `scripts/ci-lokaal.js
+--eis-schoon --alle --alleen=kantoordeur.e2e,mobile-content.e2e` geeft daar
+voor beide NIET GEDRAAID met exit 0. De eigenaar heeft dat op 22 december 2026
+zo besloten (via meerkeuze, gekozen: "WebKit eisen, telling 19"): de eis
+blijft, de twee WebKit-rijen hebben nog geen groene lokale run, en die run
+volgt op een machine met WebKit. Afgewezen: de eis weghalen.
+
+**Drie tussencommits van deze tak staan rood op een eigen toets.** Op
+d3aa5c0a8, 0d8e179ad en 559dc4bc8 zakt in `test/beproeving-ci-bewijs.test.js`
+de toets "alleen scripts/beproeving-ci-bewijs.js leest
+RTG_BEPROEVING_EXPECTED_COMMIT" (10 van 11; op de commit ervoor, 5fe92850f, en
+op f8418a36d 11 van 11). d3aa5c0a8 zette de naam van de verwachte commit
+letterlijk in `scripts/slotsuite.js`, en zijn commitbericht noemt dat
+toetsbestand niet. f8418a36d herstelt het en zegt het: de Slotsuite neemt de
+naam sindsdien uit de export van `scripts/beproeving-ci-bewijs.js`, en een
+toets in dat bestand bewaakt dat alleen die ene regel de export gebruikt. De
+geschiedenis is niet herschreven: wie over die drie commits bisect, ziet daar
+een rode toets die niet van zijn eigen wijziging komt. Een poort per commit is
+er niet; de werkregel is dat bij elke wijziging aan `scripts/slotsuite.js`
+ook dat toetsbestand draait voor het vastleggen.
+
+**De eindkop van deze tak**, uit de meter (`meet().telling`) na die twee
+stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29
+(vermeldingen 20, 10 en 30); als alleen de keten-stap van de Slotsuite telde,
+`alleenKeten` 38 (vermeldingen 39). Verder `deelsLokaal` 36,
+`deelsLokaalRijen` 52, `deelsLokaalRedenen` 61, `herleid` 1, en de sporten
+staan 4 en stap 8; als alleen de keten-stap van de Slotsuite telde, stonden
+de sporten 1 en stap 11 (`staatGewoneRonde` en `stapGewoneRonde`, en per
+sport `standGewoneRonde`): geraakt, reis en grens staan alleen door rijen die
+alleen onder `--alle` draaien, dus door de volledige lokale ronde en niet door
+de Slotsuite. Dat `deelsLokaalRijen` van 49 via 50 naar 52 ging, is
+eerlijk: elk mechanisme dat lokaal werd, nam de rij mee die hier nog niet zo
+draait (`ronde.yml:412`, de storm van performance-debt, en de ondiepe
+checkout van `desktop-standard.yml:56` en `:107`, elk soort `checkout`).
+Daarom: de ratel `bewijsDeelsLokaalRijen` hoort op 52, niet op de 49 van het
+besluit. De twee lezingen kosten hier 19, zonder INVOER 19, zonder de
+erfregel 20 en zonder beide 20 (strenger 38, 38, 39 en 39).
+`test/bewijsladder.test.js` houdt deze alinea bij de meter, zoals de grens.
+
+Hoe lang een volle ronde duurt, is hier niet gemeten. De proefdraai van 21
+december 2026 duurde samen ongeveer 143 minuten, maar daarvan was 84 de
+meetronde, die sinds hij zijn routejournaal uit zijn eigen job leest ook onder
+`--alle` niet meer draait (soort `producent`). De rest, ongeveer 58 minuten, is
+geen volle ronde: tot-crash, backupcontainerproef en wetwacht zakten binnen
+twee minuten, en de herspeelde job norm stopte na de norm, zodat `git diff`
+niet draaide. `test/bewijsladder.test.js` rekent het strengere getal
+onafhankelijk na en zakt als de grens van het register een ander getal noemt
+dan de meter.
+
+Eén lokaliseerbare rij (een artefact uit dezelfde run, een voorziening, een
+checkout) houdt het mechanisme in `alleenKeten`, en een onbeslist besluit telt
+als lokaliseerbaar. De stand en de
+graad van de sporten veranderen er niet door: een keten-eigen mechanisme draait
+hier evenmin.
+
+**De ankers van de restlijst dragen de klasse, en niets anders** (tegenkeuring
+D3 ronde 1). Voor de productie is dat de rij zelf: hij krijgt
+`vars.RTG_LIVE_URL` mee, geeft `"$RTG_LIVE_URL"` door en staat in een job die
+alleen draait als die variabele er is; dat de sonde elke URL aanneemt, bewijst
+niet dat hij de productie meet. Voor de runner is het de bron van de invoer:
+wat `find` in `duurmetingen` aan `.toetsduur` vindt, na de download van de
+artefacten `toetsduur-*` die andere jobs van de run uploaden, en de code die
+die paden tot de meting maakt; een stempel `ci` zegt niets over waar de invoer
+vandaan komt. Sinds tegenkeuring D3 ronde 3 is die `find` de opdracht zoals
+`ci.yml` hem schrijft, en de enige voor de rij in zijn stap die `gevonden` een
+waarde geeft; daarvoor noemt geen stap `duurmetingen` dan die download en een
+`find` die leest, en een geheim, adres of run-id dat dezelfde stap voor de rij
+zet, ontzet of exporteert, maakt de rij lokaliseerbaar. Wat een bestand in
+`duurmetingen` maakt zonder de map te noemen (een script met een vast pad),
+ziet die regel niet. Dat dicht maken haalde ook de echte rijen weg; het is een
+open punt, geen bewijs.
+
+**Een andere vorm in de Slotsuite verandert de aard niet** (tegenkeuring D3
+ronde 2). Draait de Slotsuite een doel hier in een andere vorm dan zijn rij in
+de keten (de sonde tegen `127.0.0.1` in plaats van tegen de live productie),
+dan is dat een ander experiment (`BEWIJSMACHINE.md` par. 6a) en meet het hier
+niet wat de keten meet. Tot deze ronde haalde zo'n vorm het doel toch uit
+`ketenEigen`, maar alleen als een stap van de Slotsuite hem draaide; de
+testlaag van de Slotsuite draait `test/sonde-bewaking.test.js`, dat de sonde
+tegen een lokale RTG-server start, en dat zag de regel niet. Hem doortrekken
+vroeg elke vorm te herkennen waarin een toets een script start, en zette de
+live productie in `alleenKeten`, het getal dat volgens D3 alleen telt wat hier
+KAN draaien; daar ging de sonde dan alleen nog uit als iemand de lokale toets
+weghaalde. D3 noemt een trigger: een rij van de keten die hier draait. Nu laat
+een andere vorm in de Slotsuite een bewezen klasse staan, en zegt het
+mechanisme het in `ketenEigen.andereVorm`; zonder bewezen klasse blijft die
+vorm de reden dat het doel lokaliseerbaar is, zodat de Slotsuite nooit iets
+keten-eigen maakt. Vandaag verandert de telling er niet door: geen keten-eigen
+doel heeft een stap in de Slotsuite. Dit is een keuze die bij de eigenaar
+hoort; de andere lezing (elke vorm hier, ook in de testlaag, houdt een doel in
+`alleenKeten`) zette `alleenKeten` op 22 tot 26, naar gelang welke toetsvormen
+meetellen. `alleenKetenTotaal` verandert er niet door.
+
 **Zes registers dragen geen stempel, en drie staan hier niet eens.** Een bewijs
 zonder stempel hoort bij geen enkele commit; `scripts/lib/stempel.js` bestaat al
 en legt vast waartegen er gemeten is (commit, vuile boom). `NORM.json`,

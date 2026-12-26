@@ -346,6 +346,30 @@ test('met --onvolledig komen ze er allebei, en de ronde zegt zelf dat hij half i
   assert.equal('rondeVolledig' in kennis.gemeten, false);
 });
 
+/* EEN MAP DIE ER NOG NIET IS. De Slotsuite geeft deze meter een nieuwe map in
+   haar ronde, net als de testdraaier en de schermtoetsen hun journaal en
+   duurmeting: wat daar staat, is van deze ronde en van geen andere. De meter
+   maakt die map dus zelf, en een volle ronde legt dan allebei de registers
+   daar vast en niets in de repository. In de keten is de map de wortel, en
+   die is er al. */
+test('een map die er nog niet is, maakt de meter zelf, en een volle ronde legt daar beide registers vast', () => {
+  const map = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vb-uit-')), 'ronde', 'veranderbereik');
+  const wortel = path.join(__dirname, '..');
+  const was = ['VERANDERBEREIK-KENNIS.json', 'VERANDERBEREIK-RONDE.json'].map((n) => fs.readFileSync(path.join(wortel, n), 'utf8'));
+  const r = require('node:child_process').spawnSync(process.execPath,
+    [path.join(wortel, 'scripts', 'veranderbereik.js'), '--lees', journaal(['TOETS ' + ECHTE.route + ' ' + A]),
+      '--ronde', ronde(TOETSEN), '--vastleggen'],
+    { env: { ...process.env, RTG_VERANDERBEREIK_MAP: map }, encoding: 'utf8' });
+
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const vast = JSON.parse(fs.readFileSync(path.join(map, 'VERANDERBEREIK-RONDE.json'), 'utf8'));
+  assert.equal(vast.gemeten.rondeVolledig, true);
+  assert.notEqual(vast.per[A].stand, 'nietInDezeRonde', 'de ronde kent de toetsen die erin staan');
+  assert.ok(fs.existsSync(path.join(map, 'VERANDERBEREIK-KENNIS.json')));
+  assert.deepEqual(['VERANDERBEREIK-KENNIS.json', 'VERANDERBEREIK-RONDE.json'].map((n) => fs.readFileSync(path.join(wortel, n), 'utf8')), was,
+    'de gevolgde registers in de repository bleven zoals ze waren');
+});
+
 /* ---- 9. DE BRONMAPPEN ZIJN BREDER DAN server/ -----------------------------
    De vraag die dit register beantwoordt is *als DIT bestand verandert, welk
    bewijs moet dan opnieuw* -- en die gaat over elk bestand dat kan wijzigen.

@@ -13,6 +13,12 @@ const START = path.join(MAP, 'beproeving-ci-start.json');
 const OORDEEL = path.join(MAP, 'beproeving-ci-oordeel.json');
 const CI_METING = path.join(MAP, 'beproeving-ci-meting.json');
 const SCHEMA = 'rtg-beproeving-ci-bewijs-v1';
+/* De naam van de verwachte commit, voor de Slotsuite (beproevingVanKeten):
+   zij staat hem toe op de stap die --voorbereiden draait, zonder hem zelf te
+   noemen. test/beproeving-ci-bewijs.test.js houdt vast dat alleen dit script
+   hem noemt. De lezingen hieronder noemen hem letterlijk, zodat
+   scripts/lib/werkstroom.js (omgevingsNamen) ze ziet. */
+const VERWACHTE_COMMIT = 'RTG_BEPROEVING_EXPECTED_COMMIT';
 const PRESTATIES = Object.freeze({ p99Ms: 'omlaag', eventLoopP99Ms: 'omlaag' });
 
 function schrijf(pad, waarde) {
@@ -197,5 +203,5 @@ function hoofd() {
 }
 
 if (require.main === module) process.exitCode = hoofd();
-module.exports = { SCHEMA, PRESTATIES, bron, nodeHoofdversie, doelenUitNorm,
+module.exports = { SCHEMA, PRESTATIES, VERWACHTE_COMMIT, bron, nodeHoofdversie, doelenUitNorm,
   vergelijkbaarKalibratie, isVers, beoordeel, voorbereiden, controleren };

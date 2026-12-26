@@ -79,11 +79,11 @@
       if (kies && WEERGAVEN.indexOf(kies) >= 0) w.localStorage.setItem('rtg_ds_weergave', kies);
       else v = w.localStorage.getItem('rtg_ds_weergave');
     } catch (e) {}
-    /* Bij een gast kleurt de keuze alleen de Edge; de rest van dat document
-       heeft nog zijn eigen weergave. */
-    var doel = gast ? d.querySelector('.ds-edge--gast') : d.documentElement;
-    if (doel && WEERGAVEN.indexOf(v) >= 0) doel.setAttribute('data-ds-weergave', v);
-    return (doel && doel.getAttribute('data-ds-weergave')) || 'licht';
+    /* Bij een gast kleurt de keuze de Edge en het beginscherm; de rest van dat
+       document heeft nog zijn eigen weergave. */
+    var goed = WEERGAVEN.indexOf(v) >= 0;
+    if (goed) (gast ? d.querySelectorAll('.ds-edge--gast, .ds-begin') : [d.documentElement]).forEach(function (n) { n.setAttribute('data-ds-weergave', v); });
+    return goed ? v : (!gast && d.documentElement.getAttribute('data-ds-weergave')) || 'licht';
   }
   weergave();
   /* Waar het lid mee bezig was: alleen pad en titel van de schermen in dit

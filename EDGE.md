@@ -1303,8 +1303,9 @@ hun functies zitten in de balk en de drie pagina's.
 - **Acties** opent nog de bestaande actielaag, omdat die een zware handeling
   weegt en zegt waarom iets niet kan (par. 11). Zijn vorm is nog de oude.
 - **Uitloggen** haalt de Edge weg en maakt zijn pagina's leeg.
-- **Licht, Donker en RTG** kleuren hier alleen de Edge, en de DS-schermen die
-  daarna openen; de rest van de app heeft nog zijn eigen weergave.
+- **Licht, Donker en RTG** kleuren hier de Edge, het beginscherm
+  (`public/ds/componenten/begin.css`) en de DS-schermen die daarna openen; de
+  rest van de app heeft nog zijn eigen weergave.
 
-Nog niet over: de poort (inloggen) houdt de oude Edge, en het beginscherm, de
-kop en de overige vlakken van de app hebben nog hun oude vorm.
+Nog niet over: de poort (inloggen) houdt de oude Edge, en de kop en de overige
+vlakken van de app hebben nog hun oude vorm.

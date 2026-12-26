@@ -3,7 +3,7 @@
    zet voor de Edge al die ongelaagde regels opzij, zodat de gelaagde regels
    hieronder en in edge.css en edge-scherm.css gelden. Deze regel geeft zelf
    geen vorm; daarom mag hij buiten de lagen staan (ontwerpsysteem.js). */
-.ds-edge-command:not(#_#_#_), .ds-edge-command:not(#_#_#_) *, .ds-edge-command:not(#_#_#_) *::before, .ds-edge-command:not(#_#_#_) *::after { all: revert-layer; }
+.ds-edge-command:not(#_#_#_), .ds-edge-command:not(#_#_#_) *, .ds-edge-command:not(#_#_#_) *::before, .ds-edge-command:not(#_#_#_) *::after, .ds-edge-command:not(#_#_#_) *::placeholder { all: revert-layer; }
 
 @layer rtg.reset {
   .ds-edge-command, .ds-edge-command *, .ds-edge-command *::before, .ds-edge-command *::after { box-sizing: border-box; }

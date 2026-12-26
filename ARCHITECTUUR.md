@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5704 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5706 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,13 +18,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5704 |
-| servermodules (`server/**/*.js`) | 5260 |
-| routebestanden (`server/routes/**`) | 701 |
-| kernmodules (`server/kern/**`) | 3284 |
+| API-endpoints | 5706 |
+| servermodules (`server/**/*.js`) | 5263 |
+| routebestanden (`server/routes/**`) | 702 |
+| kernmodules (`server/kern/**`) | 3285 |
 | schermen (`public/**/*.html`) | 329 |
 | gedeelde browsermodules (`public/shared/*.js`) | 483 |
-| toetsbestanden (`test/*.test.js`) | 3116 |
+| toetsbestanden (`test/*.test.js`) | 3117 |
 | schermtoetsen (`test/*.e2e.js`) | 528 |
 
 ## 2. De weg van een verzoek
@@ -133,7 +133,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | `auth` | 21 | 6 | 8 | 54 |
 | `member` | 782 | 82 | 15 | 330 |
 | `supplier` | 692 | 145 | 5 | 262 |
-| `office` | 100 | 22 | 3 | 94 |
+| `office` | 102 | 23 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
 | `techniek` | 80 | 20 | 1 | 64 |
@@ -156,9 +156,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1318 |
+| kern-namen die routes aanraken | 1319 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1125 |
+| daarvan door precies één domein | 1126 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

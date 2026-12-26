@@ -72,8 +72,8 @@
    die zijn tijdslimiet haalt, gaat met alles wat hij startte. Elke stap draait
    hier daarom in een eigen procesgroep (scripts/lib/procesgroep.js): bij de
    limiet gaat de hele groep, aan het eind van de job alle groepen van de job.
-   Werd een replay onderbroken (dan loopt zijn finally niet), dan ruimt de
-   volgende replay zijn werkboom en zijn groepen op (ruimOudeReplaysOp). Wat
+   Werd een replay hard onderbroken, dan bewaakt het hostslot de achtergebleven
+   groepen en weigert een volgende replay de werkboom zonder inspectie. Wat
    anders blijft: de runner vindt ook een proces dat zijn groep verliet
    (setsid) via een merk in de omgeving; hier gaat alleen de groep mee. Geen
    herspeelde job start zo'n proces.
@@ -511,78 +511,16 @@ function gitIn(wortel, args) {
   return spawnSync('git', args, { cwd: wortel, encoding: 'utf8', env: require('./stempel').gitOmgeving(), timeout: 120000 });
 }
 
-const PROCESGROEP = path.join(__dirname, 'procesgroep.js');
-/* Een zombie (gedood, nog niet opgeruimd door zijn ouder) leeft niet. */
-const leeft = pid => {
-  try { process.kill(pid, 0); } catch (e) { if (e.code !== 'EPERM') return false; }
-  try { const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return st.slice(st.lastIndexOf(')') + 2, st.lastIndexOf(')') + 3) !== 'Z'; }
-  catch (e) { return true; }
-};
-function groepenVan(map) {
-  try { return fs.readFileSync(path.join(map, 'groepen'), 'utf8').split('\n').map(Number).filter(n => Number.isInteger(n) && n > 1); }
-  catch (e) { return []; }
-}
-
-/* Het eind van de job: elke groep die een stap van DEZE replay startte, gaat
-   weg, zoals de runner na de job opruimt. De groepen zijn net gemaakt; een
-   groepsnummer dat intussen van een ander is, kan alleen een groep zijn die
-   zelf een nieuwe leider kreeg met precies dat nummer. */
-function doodGroepen(map) {
-  for (const g of groepenVan(map)) try { process.kill(-g, 'SIGKILL'); } catch (e) { /* al weg */ }
-}
-
-/* Na een onderbreking: de groepen van een oude replay kunnen intussen een
-   ander nummer dragen dan toen, dus hier gaat alleen een proces weg dat in
-   zo'n groep zit EN zijn werkmap in de map van die replay heeft. Dat kan
-   alleen op Linux (/proc); elders blijft het bij de werkboom. */
-function doodVerweesd(map) {
-  if (!fs.existsSync('/proc/self/stat')) return;
-  const groepen = new Set(groepenVan(map));
-  if (!groepen.size) return;
-  const echt = fs.realpathSync(map);
-  for (const n of fs.readdirSync('/proc')) {
-    if (!/^\d+$/.test(n)) continue;
-    try {
-      const stat = fs.readFileSync('/proc/' + n + '/stat', 'utf8');
-      const pgid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[2]);
-      if (!groepen.has(pgid)) continue;
-      const cwd = fs.readlinkSync('/proc/' + n + '/cwd');
-      if (cwd === echt || cwd.startsWith(echt + path.sep)) process.kill(Number(n), 'SIGKILL');
-    } catch (e) { /* weg, of niet van ons */ }
-  }
-}
-
-/* EEN ONDERBROKEN REPLAY OPRUIMEN. Bij Ctrl-C of SIGTERM loopt de finally van
-   speel() niet: de werkboom blijft in de repo geregistreerd, met een volle
-   checkout (en node_modules) eronder, en wat de job op de achtergrond startte,
-   draait door. Een replay schrijft daarom zijn eigenaar in zijn map, en elke
-   replay ruimt bij de start op wat een replay naliet waarvan de eigenaar niet
-   meer leeft: de werkbomen van de repo die in zo'n map staan, en de mappen
-   rtg-replay-* in de tijdelijke map. Een registratie van een replaywerkboom
-   waarvan de map al weg is, gaat ook weg. Van een replay zonder eigenaar of met
-   een levende eigenaar blijft alles staan. */
+// Achtergebleven replaywerkbomen worden nooit op leeftijd of een dode PID gewist.
+// De hostlease bewaart procesidentiteiten; onzekere resten vragen inspectie.
 function ruimOudeReplaysOp(wortel) {
   const lijst = gitIn(wortel, ['worktree', 'list', '--porcelain']);
-  const bomen = new Map();
-  for (const r of String(lijst.stdout || '').split('\n')) {
-    if (!r.startsWith('worktree ')) continue;
-    const boom = r.slice(9);
-    if (path.basename(boom) === 'werkruimte') bomen.set(path.dirname(boom), boom);
-  }
-  const mappen = new Set(bomen.keys());
-  try { for (const n of fs.readdirSync(os.tmpdir())) if (n.startsWith('rtg-replay-')) mappen.add(path.join(os.tmpdir(), n)); } catch (e) {}
-  for (const map of mappen) {
-    if (bomen.has(map) && !fs.existsSync(map) && /^rtg-replay-/.test(path.basename(map))) {
-      gitIn(wortel, ['worktree', 'remove', '--force', bomen.get(map)]);
-      continue;
-    }
-    let eigenaar = null;
-    try { eigenaar = JSON.parse(fs.readFileSync(path.join(map, 'eigenaar.json'), 'utf8')); } catch (e) { continue; }
-    if (!eigenaar || eigenaar.replay !== true || !Number.isInteger(eigenaar.pid) || leeft(eigenaar.pid)) continue;
-    doodVerweesd(map);
-    if (bomen.has(map)) gitIn(wortel, ['worktree', 'remove', '--force', bomen.get(map)]);
-    fs.rmSync(path.join(map, 'werkruimte'), { recursive: true, force: true });
-    fs.rmSync(path.join(map, 'eigenaar.json'), { force: true });
+  if (lijst.status !== 0) throw new Error('Replaywerkbomen zijn niet betrouwbaar leesbaar.');
+  for (const regel of String(lijst.stdout).split('\n')) {
+    if (!regel.startsWith('worktree ')) continue;
+    const boom = regel.slice(9), map = path.dirname(boom);
+    if (path.basename(boom) === 'werkruimte' && path.basename(map).startsWith('rtg-replay-'))
+      throw new Error('Een eerdere replaywerkboom vereist inspectie: ' + boom);
   }
 }
 
@@ -623,9 +561,18 @@ function versieVan(werkruimte, met) {
    en wat de YAML zet, nooit CI, GITHUB_* of RUNNER_*); `map` is waar de replay
    zijn werkboom, scripts, logs en artefacten neerlegt. De werkboom gaat na
    afloop weg; logs en artefacten blijven in `map`. */
-function speel(model, opties) {
+const slots = require('./voorbereidingsslot');
+const voorbereiding = require('./pr-voorbereiding');
+async function speel(model, opties = {}) {
+  const wortel = opties.wortel || WORTEL;
+  return slots.metHost(wortel, () => speelBinnen(model, opties), { hostslot: opties.hostslot });
+}
+async function speelBinnen(model, opties) {
   const o = opties || {};
   const wortel = o.wortel || WORTEL;
+  const vroeg = await (o.bronpoort || voorbereiding.bronpoort)(wortel);
+  const controleer = () => { slots.controleer(); voorbereiding.zelfde(wortel, vroeg.kandidaat); };
+  const groepen = [];
   const log = o.log || (() => {});
   const omgeving = o.omgeving || (env => require('../ci-lokaal').kindOmgeving({ omgeving: env }));
   const voorziening = o.voorziening || (naam => require('../ci-lokaal').voorzieningStaat(naam, { opdracht: '' }, true, wortel));
@@ -643,6 +590,7 @@ function speel(model, opties) {
   const einde = Date.now() + model.timeoutMs;
   try {
     for (const stap of model.stappen) {
+      controleer();
       const moet = { success: !mislukt && !geannuleerd, always: true, failure: mislukt, cancelled: geannuleerd,
         'niet-geannuleerd': !geannuleerd }[stap.als];
       const t0 = Date.now();
@@ -651,11 +599,12 @@ function speel(model, opties) {
       /* Na de tijdslimiet van de job draait er niets meer, ook always() niet. */
       if (geannuleerd) outcome = 'cancelled';
       else if (moet) {
-        const r = voer(stap, { sha, werkruimte, steps, map, logpad, einde, wortel, omgeving, voorziening, invoer: model.invoer || {},
+        const r = await voer(stap, { groepen, sha, werkruimte, steps, map, logpad, einde, wortel, omgeving, voorziening, invoer: model.invoer || {},
           boomGemaakt: () => { boom = true; } });
         outcome = r.outcome; melding = r.melding || '';
         if (r.geannuleerd) geannuleerd = true;
       }
+      controleer();
       const conclusion = outcome === 'failure' && stap.doorgaan ? 'success' : outcome;
       if (conclusion === 'failure') mislukt = true;
       if (stap.id) steps[stap.id] = { outputs: {}, outcome, conclusion };
@@ -665,16 +614,24 @@ function speel(model, opties) {
       log(uit);
     }
   } finally {
-    doodGroepen(map);
-    if (boom) gitIn(wortel, ['worktree', 'remove', '--force', werkruimte]);
-    fs.rmSync(werkruimte, { recursive: true, force: true });
+    for (const groep of groepen) await slots.ruimGroep(groep);
+    if (boom) {
+      const r = await slots.proces('git', ['worktree', 'remove', '--force', werkruimte],
+        { cwd: wortel, env: require('./stempel').gitOmgeving(), timeout: 30000, opruimen: true });
+      const na = gitIn(wortel, ['worktree', 'list', '--porcelain']);
+      if (r.error || r.signal || r.status !== 0 || na.error || na.status !== 0 ||
+          String(na.stdout).split('\n').includes('worktree ' + werkruimte) || fs.existsSync(werkruimte)) {
+        slots.behoud('Replaywerkboom is niet aantoonbaar verwijderd: ' + werkruimte);
+        throw new Error('Replaywerkboom opruimen niet bewezen.');
+      }
+    } else fs.rmSync(werkruimte, { recursive: true, force: true });
     fs.rmSync(path.join(map, 'eigenaar.json'), { force: true });
   }
   return { reeks: model.reeks, sha, map, stappen: uitkomst, steps,
     conclusie: geannuleerd ? 'cancelled' : mislukt ? 'failure' : 'success' };
 }
 
-function voer(stap, c) {
+async function voer(stap, c) {
   const rest = c.einde - Date.now();
   if (rest <= 0) return { outcome: 'cancelled', geannuleerd: true, melding: 'de tijdslimiet van de job is op' };
   const schrijf = t => fs.appendFileSync(c.logpad, t + '\n');
@@ -682,9 +639,10 @@ function voer(stap, c) {
     if (stap.soort === 'checkout') {
       if (fs.readdirSync(c.werkruimte).length) return { outcome: 'failure', melding: 'de werkruimte is voor de checkout niet leeg' };
       if (stap.diepte === 0) {
-        const r = gitIn(c.wortel, ['worktree', 'add', '--detach', c.werkruimte, c.sha]);
+        c.boomGemaakt();
+        const r = await slots.proces('git', ['worktree', 'add', '--detach', c.werkruimte, c.sha], { cwd: c.wortel, env: require('./stempel').gitOmgeving(), timeout: rest });
         schrijf(String(r.stdout) + String(r.stderr));
-        if (r.status !== 0) return { outcome: 'failure', melding: 'git worktree add zakte' };
+        if (r.error || r.signal || r.status !== 0) return { outcome: 'failure', melding: 'git worktree add zakte' };
         c.boomGemaakt();
         return { outcome: 'success', melding: 'werkboom op ' + c.sha };
       }
@@ -692,9 +650,9 @@ function voer(stap, c) {
          voorouders, geen tags, geen andere tak en geen remote. */
       for (const args of [['init', '--quiet', c.werkruimte], ['-C', c.werkruimte, 'fetch', '--quiet', '--no-tags', '--depth=' + stap.diepte, c.wortel, c.sha],
         ['-C', c.werkruimte, 'checkout', '--quiet', '--detach', c.sha]]) {
-        const r = gitIn(c.wortel, args);
+        const r = await slots.proces('git', args, { cwd: c.wortel, env: require('./stempel').gitOmgeving(), timeout: Math.max(1, c.einde - Date.now()) });
         schrijf('git ' + args.join(' ') + '\n' + String(r.stdout) + String(r.stderr));
-        if (r.status !== 0) return { outcome: 'failure', melding: 'git ' + args[args[0] === '-C' ? 2 : 0] + ' zakte' };
+        if (r.error || r.signal || r.status !== 0) return { outcome: 'failure', melding: 'git ' + args[args[0] === '-C' ? 2 : 0] + ' zakte' };
       }
       const kop = gitIn(c.werkruimte, ['rev-parse', '--verify', 'HEAD^{commit}']);
       if (String(kop.stdout).trim() !== c.sha) return { outcome: 'failure', melding: 'de ondiepe checkout staat niet op ' + c.sha };
@@ -742,25 +700,20 @@ function voer(stap, c) {
     fs.writeFileSync(script, vul(stap.run, w));
     const env = c.omgeving(Object.fromEntries(Object.entries(stap.env).map(([k, v]) => [k, vul(v, w)])));
     const ms = Math.min(rest, stap.timeoutMs || rest);
-    const uitslag = path.join(c.map, 'stappen', stap.index + '.uitslag.json');
     const fd = fs.openSync(c.logpad, 'a');
     let r;
-    /* De stap in een eigen procesgroep (scripts/lib/procesgroep.js), met de
-       omgeving op stdin; de ruime tijd hier is alleen een vangnet voor als dat
-       programma zelf blijft hangen. */
     try {
-      r = spawnSync(process.execPath, [PROCESGROEP, String(ms), path.join(c.map, 'groepen'), uitslag,
-        path.join(c.werkruimte, stap.werkmap), ...stap.shell, script],
-      { input: JSON.stringify(env), env: {}, stdio: ['pipe', fd, fd], timeout: ms + 30000, killSignal: 'SIGKILL' });
+      r = await slots.proces(stap.shell[0], [...stap.shell.slice(1), script], {
+        cwd: path.join(c.werkruimte, stap.werkmap), env, stdio: ['ignore', fd, fd],
+        timeout: ms, bewaarGroep: true
+      });
+      if (r.groep) c.groepen.push(r.groep);
     } finally { fs.closeSync(fd); }
-    let u = null;
-    try { u = JSON.parse(fs.readFileSync(uitslag, 'utf8')); } catch (e) { /* geen uitslag */ }
-    if (!u) return { outcome: 'failure', melding: 'de stap gaf geen uitslag' + (r.error ? ' (' + r.error.message + ')' : '') };
-    if (u.verlopen) return ms === rest
+    if (r.error?.code === 'ETIMEDOUT') return ms === rest
       ? { outcome: 'cancelled', geannuleerd: true, melding: 'de tijdslimiet van de job is op' }
       : { outcome: 'failure', melding: 'de tijdslimiet van de stap is op' };
-    if (u.fout) return { outcome: 'failure', melding: u.fout };
-    return u.status === 0 ? { outcome: 'success' } : { outcome: 'failure', melding: 'exit ' + (u.status === null ? u.signal : u.status) };
+    if (r.error || r.signal) return { outcome: 'failure', melding: r.error?.message || r.signal };
+    return r.status === 0 ? { outcome: 'success' } : { outcome: 'failure', melding: 'exit ' + r.status };
   } catch (e) {
     schrijf(String(e && e.stack || e));
     return { outcome: 'failure', melding: e.message };
@@ -771,7 +724,7 @@ module.exports = { HERLEIDING, NOOIT, NOOIT_RUNNER, atomenIn, indeling, herspeel
   ontleed, reken, paden, alsTekst, standaardInvoer, STANDAARD_MAG };
 
 /* node scripts/lib/jobreplay.js <werkstroom>#<job> -- een job met de hand. */
-if (require.main === module) {
+if (require.main === module) (async () => {
   const [werkstroom, jobId] = String(process.argv[2] || '').split('#');
   const ws = W.werkstromen().find(w => w.bestand === werkstroom);
   if (!ws || !jobId) { console.error('Gebruik: node scripts/lib/jobreplay.js ronde.yml#staging'); process.exit(2); }
@@ -780,8 +733,8 @@ if (require.main === module) {
   if (!model.ja) { console.error('Niet herspeelbaar: ' + model.waarom); process.exit(1); }
   const mist = model.voorzieningen.map(v => [v, require('../ci-lokaal').voorzieningStaat(v, gaten[0] || { opdracht: '' }, true, WORTEL)]).filter(([, s]) => !s.er);
   if (mist.length) { console.error('NIET GEDRAAID: ' + mist.map(([v, s]) => v + ': ' + s.hoe).join('; ')); process.exit(1); }
-  const uit = speel(model, { log: s => console.log('  ' + (s.naam || s.id || s.soort).padEnd(48) + ' ' + s.outcome +
+  const uit = await speel(model, { log: s => console.log('  ' + (s.naam || s.id || s.soort).padEnd(48) + ' ' + s.outcome +
     (s.melding ? ' (' + s.melding + ')' : '') + '  ' + Math.round(s.ms / 1000) + ' s') });
   console.log('\n' + model.reeks + ' op ' + uit.sha + ': ' + uit.conclusie + '\n  logs en artefacten: ' + uit.map);
   process.exitCode = uit.conclusie === 'success' ? 0 : 1;
-}
+})().catch(e => { console.error('[jobreplay] ' + e.message); process.exitCode = e.exitcode || 1; });

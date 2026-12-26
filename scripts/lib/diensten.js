@@ -39,6 +39,7 @@
    docker).
    ========================================================================== */
 const OB = require('./onderbreekbaar');
+const slots = require('./voorbereidingsslot');
 
 const kort = t => String(t || '').trim().split('\n').filter(Boolean).slice(-3).join(' | ').slice(0, 300);
 
@@ -62,8 +63,9 @@ function bezet(poort, o) {
    een onderbreking breekt een pull of een gezondheidswacht meteen af.
    `opruim` mag ook na een onderbreking nog draaien. */
 const dockerVan = docker => async (args, timeout, opruim) => {
-  const r = await OB.draai(docker, args, { timeout: timeout || 120000, maxBuffer: 16 * 1024 * 1024, opruim });
-  return { ok: r.status === 0, uit: r.stdout, fout: r.fout ? r.fout.message : r.stderr };
+  const r = await OB.draai(docker, args, { timeout: timeout || 120000, maxBuffer: 16 * 1024 * 1024, opruim, env: require('./kindomgeving').kindOmgeving({ omgeving: {} }) });
+  if (r.fout || r.signal) slots.behoud('Docker-client onderbroken; afloop van daemonwerk vereist inspectie.');
+  return { ok: r.status === 0 && !r.fout && !r.signal, uit: r.stdout, fout: r.fout ? r.fout.message : r.signal || r.stderr };
 };
 const labelVan = ronde => 'rtg.slotsuite.ronde=' + ronde;
 
@@ -83,7 +85,9 @@ async function ruimOp(dk, label, ids, wachtMs) {
     if (!daar.length) break;
     weg = await dk(['rm', '-f', '-v', ...daar], 60000, true);
   }
-  return { ok: false, fout: 'de containers van deze ronde zijn niet weg (' + label + '): ' + kort(weg.fout || rest.fout || rest.uit) };
+  const fout = 'de containers van deze ronde zijn niet weg (' + label + '): ' + kort(weg.fout || rest.fout || rest.uit);
+  slots.behoud(fout);
+  return { ok: false, fout };
 }
 /* Voor wie onderbroken wordt en het resultaat van start() niet heeft. */
 function opruimen(opties) {
@@ -97,6 +101,7 @@ function opruimen(opties) {
    toetsen; `grens` is hoe lang een pull mag duren. Een naam die docker niet
    kan dragen, gooit meteen; de rest is een belofte. */
 function start(diensten, opties) {
+  slots.controleer();
   const o = opties || {};
   const ronde = String(o.ronde || '');
   if (!/^[A-Za-z0-9][\w.-]*$/.test(ronde)) throw new Error('een ronde voor de diensten heeft een naam nodig die docker kan dragen');

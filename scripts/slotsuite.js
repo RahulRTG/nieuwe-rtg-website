@@ -75,6 +75,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const slots = require('./lib/voorbereidingsslot');
+const voorbereiding = require('./lib/pr-voorbereiding');
 
 const WORTEL = path.join(__dirname, '..');
 /* Het geheugen: het rapport zoals het in de repository staat. De volgende
@@ -1294,27 +1296,9 @@ const LAGEN = [
    proces en schrijft niets. */
 for (const laag of LAGEN) if (laag.stappen) laag.boomwacht = true;
 
-/* DE BOOM NA EEN LAAG (proefdraai van de Slotsuite, 21 december 2026). De
-   Beproeving herschrijft BEPROEVING.json en LAATSTE_METING.json, de :vast-rijen
-   van de keten schrijven registers, en dat bleef na de ronde in de werkboom
-   staan. Dan zakte een volgende laag of ronde die een schone checkout eist op
-   de suite zelf, en keurde de keuring na de Beproeving een boom die de suite
-   veranderde. Nu kijkt een laag met `boomwacht` voor en na zijn stappen naar
-   de boom, met de peiling van schone-checkout (stempel.boomStatus): wat de laag
-   veranderde aan een bestand dat schoon was, gaat naar de map van de ronde
-   (boom/<laag>/<pad>) en daarna terug naar HEAD, of weg als het nieuw was. Wat
-   al vuil was en dat de laag veranderde, is niet terug te zetten: dan zakt de
-   laag, en staat er wat de laag schreef. `o.boom` is er voor de toetsen (een
-   eigen repository); anders is het WORTEL.
-   WAT GIT NIET ZIET, BLIJFT (naherstel 1, tegenkeuring). De peiling is die van
-   git status: een genegeerd bestand dat een laag schrijft, zoals
-   .release/pg-bewijs.json van de PostgreSQL-laag of
-   .release/unit-test-fouten.json van de toetsen, ziet zij niet, en dat blijft
-   staan. De boom is na de ronde dus git-schoon, niet in alles zoals hij was;
-   en een latere laag kan zo'n bestand met opzet lezen. En de wacht weet niet
-   wie schreef: wat iemand anders tijdens de laag in deze werkboom veranderde,
-   gaat ook terug. Het oordeel zegt daarom met "Let op" wat er terugging en
-   waar het staat. */
+/* DE BOOM NA EEN LAAG. Deze wacht detecteert wijzigingen maar herstelt
+   nooit andermans bron. Een veranderde kandidaat stopt de ronde en blijft
+   zichtbaar voor beoordeling. Genegeerde meetuitvoer valt buiten gitstatus. */
 const afdrukVan = p => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex'); } catch (e) { return 'weg'; } };
 function boomStand(wortel) {
   const regels = require('./lib/stempel').boomStatus(wortel);
@@ -1323,22 +1307,15 @@ function boomStand(wortel) {
   for (const r of regels) for (const p of [r.pad, r.oud]) if (p !== undefined) stand.set(p, { xy: r.xy, afdruk: afdrukVan(path.join(wortel, p)) });
   return stand;
 }
+// Bronwijzigingen blijven voor inspectie staan: deze wacht schrijft niets terug.
 function boomTerug(voor, wortel, naar) {
   const na = boomStand(wortel);
-  if (!voor || !na) return { bewaard: [], blijft: ['de stand van de werkboom is hier niet te lezen (git status)'], naar };
-  const bewaard = [], blijft = [];
-  for (const p of [...new Set([...voor.keys(), ...na.keys()])].sort()) {
+  if (!voor || !na) return { bewaard: [], blijft: ['de stand van de werkboom is niet leesbaar'], naar };
+  const blijft = [...new Set([...voor.keys(), ...na.keys()])].filter(p => {
     const v = voor.get(p), n = na.get(p);
-    if (v && n && v.xy === n.xy && v.afdruk === n.afdruk) continue;
-    const abs = path.join(wortel, p);
-    if (n && n.afdruk !== 'weg') { fs.mkdirSync(path.dirname(path.join(naar, p)), { recursive: true }); fs.copyFileSync(abs, path.join(naar, p)); }
-    if (v) { blijft.push(p); continue; }
-    if (n.xy === '??') fs.rmSync(abs, { force: true });
-    else if (n.xy.endsWith('!') || require('child_process').spawnSync('git', ['checkout', '-q', 'HEAD', '--', p],
-      { cwd: wortel, stdio: 'ignore', env: require('./lib/stempel').gitOmgeving() }).status !== 0) { blijft.push(p); continue; }
-    bewaard.push(p);
-  }
-  return { bewaard, blijft, naar };
+    return !v || !n || v.xy !== n.xy || v.afdruk !== n.afdruk;
+  });
+  return { bewaard: [], blijft, naar };
 }
 
 /* WAT EEN LAAG EIST (`eist`), en waarom de Slotsuite dat zelf nakijkt.
@@ -1400,6 +1377,9 @@ function laagMist(laag, peil) {
    van elke andere stap, zoals op main (eigenaarsbesluit van 21 december
    2026). */
 async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
+  return slots.metHost(werkmap || WORTEL, () => draaiBinnen(cmd, args, extraEnv, werkmap, grens, haken));
+}
+async function draaiBinnen(cmd, args, extraEnv, werkmap, grens, haken) {
   /* De haken van npm (kaleAanroep): eerst `npm run <pre>`, dan de stap, en
      alleen na een geslaagde stap `npm run <post>`, zoals npm het doet; zakt er
      een, dan stopt de reeks. Elk in dezelfde map en met dezelfde omgeving, en
@@ -1412,9 +1392,9 @@ async function draai(cmd, args, extraEnv, werkmap, grens, haken) {
     r = await require('./lib/onderbreekbaar').draai(c, a, { cwd: werkmap || WORTEL, timeout: Math.max(1, eind - Date.now()),
       maxBuffer: 256 * 1024 * 1024, env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }), groepNa: true });
     uit += r.uit || ''; ms += r.ms || 0;
-    if (r.status !== 0) break;
+    if (r.status !== 0 || r.signal || r.fout) break;
   }
-  return { ok: r.status === 0, code: r.status, uit, ms };
+  return { ok: r.status === 0 && !r.signal && !r.fout, code: r.status, uit, ms };
 }
 
 /* HET BOUWSEL IS ER NIET VOOR EEN BEEN VAN DE KETEN (herstelronde 4). De laag
@@ -1447,7 +1427,7 @@ const MOTOR = path.join(WORTEL, 'motor', 'target');
    het geminificeerde bouwsel en de service-workers. Verandert die door een
    verse bouw, dan liep het bouwsel achter op de bron -- goed om te weten, want
    de lagen erna zouden dan iets anders hebben getoetst dan de code. */
-function bouwselAfdruk() {
+function bouwselAfdruk(wortel = WORTEL) {
   const crypto = require('crypto');
   const h = crypto.createHash('sha256');
   const pak = dir => {
@@ -1457,14 +1437,14 @@ function bouwselAfdruk() {
       const p = path.join(dir, it.name);
       if (it.isDirectory()) { if (dir.includes('dist')) pak(p); continue; }
       if (!/\.(js|css|webmanifest)$/.test(it.name)) continue;
-      h.update(p.replace(WORTEL, ''));
+      h.update(p.replace(wortel, ''));
       try { h.update(fs.readFileSync(p)); } catch (e) {}
     }
   };
-  pak(path.join(WORTEL, 'public', 'dist'));
-  pak(path.join(WORTEL, 'public', 'apps'));
+  pak(path.join(wortel, 'public', 'dist'));
+  pak(path.join(wortel, 'public', 'apps'));
   for (const sw of ['public/sw.js', 'public/apps/foundation/sw.js'])
-    try { h.update(fs.readFileSync(path.join(WORTEL, sw))); } catch (e) {}
+    try { h.update(fs.readFileSync(path.join(wortel, sw))); } catch (e) {}
   return h.digest('hex');
 }
 
@@ -1654,8 +1634,15 @@ function schrijfRapport(uitslagen, keuring, gg, naar, ronde) {
    komt het bouwsel terug, gaan de containers van de ronde weg op hun label, en
    stopt de ronde met 130, 143 of 129, zonder volgende laag en zonder oordeel.
    Elke stap en elke aanroep van docker is daarvoor asynchroon. */
-async function suite(opties) {
-  const o = opties || {};
+async function suite(opties = {}) {
+  return slots.metHost(opties.boom || WORTEL, () => suiteBinnen(opties), { hostslot: opties.hostslot });
+}
+async function suiteBinnen(opties) {
+  const o = { ...opties };
+  const root = o.boom || WORTEL;
+  const vroeg = await (o.bronpoort || voorbereiding.bronpoort)(root);
+  o.controleer = () => { slots.controleer(); voorbereiding.zelfde(root, vroeg.kandidaat); };
+  o.controleer();
   /* EEN TWEEDE RONDE IN HETZELFDE PROCES BEGINT LEEG (tegenkeuring D3 ronde 1).
      RONDE is er een per proces, want de lagen dragen hun paden al bij het
      laden. Na een gezakte laag bleef de map staan, en dan zag een volgende
@@ -1672,17 +1659,18 @@ async function suite(opties) {
   }
   const OB = require('./lib/onderbreekbaar');
   const lopend = { ronde: null, bouwsel: null };
-  const los = OB.bewaak(async () => {
+  const opruimen = async () => {
     if (lopend.bouwsel) for (const b of lopend.bouwsel) b.terug();
     if (lopend.ronde) {
       const weg = await require('./lib/diensten').stop(Object.assign({}, o.diensten, { ronde: lopend.ronde }));
-      if (!weg.ok) console.error(weg.fout);
+      if (!weg.ok) { slots.behoud(weg.fout); throw new Error(weg.fout); }
+      lopend.ronde = null;
     }
-    rondeWeg(['boom']);
-  });
+  };
+  const los = OB.bewaak(opruimen);
   let code = null;
   try { code = await verloop(o, lopend); return code; } finally {
-    los();
+    try { await opruimen(); } finally { los(); }
     if (code === 0) rondeWeg(BLIJFT);
     else if (code === null && fs.existsSync(RONDE)) console.error('de Slotsuite viel om; de map van de ronde blijft staan: ' + RONDE);
   }
@@ -1702,7 +1690,9 @@ async function verloop(o, lopend) {
   /* De lagen die deze ronde draaiden, gezakt of niet (`volgtUit`). */
   const gedraaid = new Set();
 
+  try {
   for (const laag of o.lagen || LAGEN) {
+    o.controleer();
     const over = ALLEEN && !ALLEEN.includes(laag.id) ? 'niet gevraagd' : SNEL && laag.overslaanBijSnel ? 'overgeslagen (--snel)' : null;
     if (over) { if (laag.hard) overgeslagen.push(laag.naam); uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: over }); continue; }
     kop(laag.naam);
@@ -1722,17 +1712,19 @@ async function verloop(o, lopend) {
 
     if (laag.bouw) {
       gedraaid.add(laag.id);
-      const voor = bouwselAfdruk();
+      const voor = bouwselAfdruk(o.boom || WORTEL);
       process.stdout.write('  ' + 'bundels + hashes'.padEnd(22));
       /* `bouw` als [opdracht, argumenten] is er voor de toetsen: een bouw die zakt. */
       const r = await draai(...(Array.isArray(laag.bouw) ? laag.bouw : [NODE, ['scripts/build.js']]));
       const log = bewaarUitvoer(laag.id, 1, 'bundels en hashes', r.uit);
-      const vers = bouwselAfdruk() === voor;
+      const vers = bouwselAfdruk(o.boom || WORTEL) === voor;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
       if (!r.ok) { gezakt++; zakkers.push(zakVan(laag.naam, 'bundels en hashes', r, log)); console.log(toonZak(zakkers[zakkers.length - 1])); }
-      else if (!vers) console.log('  ' + K.geel + 'let op' + K.uit + '  het bouwsel liep achter op de bron en is nu bijgewerkt; commit het mee.');
-      uitslagen.push({ naam: laag.naam, ok: r.ok, ms: r.ms,
-        toelichting: !r.ok ? 'de bouw zelf zakte' : vers ? 'het bouwsel stond al vers' : 'het bouwsel liep achter en is bijgewerkt' });
+      else if (!vers) { gezakt++; console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  bouwsel veranderde; leg de nieuwe kandidaat vast vóór verder testen.'); }
+      uitslagen.push({ naam: laag.naam, ok: r.ok && vers, ms: r.ms,
+        toelichting: !r.ok ? 'de bouw zelf zakte' : vers ? 'het bouwsel stond al vers' : 'bouwsel gewijzigd; nieuwe kandidaat vereist' });
+      if (!r.ok || !vers) break;
+      o.controleer();
       continue;
     }
 
@@ -1762,7 +1754,7 @@ async function verloop(o, lopend) {
        op via de haak van suite() (`lopend.ronde`). `o.diensten` is er voor de
        toetsen (een nagemaakte docker). */
     let diensten = null;
-    const opruimen = async () => { const weg = await diensten.stop(); diensten = null; lopend.ronde = null; return weg; };
+    const opruimen = async () => { const weg = await diensten.stop(); if (!weg.ok) slots.behoud(weg.fout); diensten = null; lopend.ronde = null; return weg; };
     let laagOk = true, laagMs = 0;
     const toel = [];
     const ketenvorm = (laag.stappen || []).some(st => st[2] && st[2].keten);
@@ -1780,6 +1772,7 @@ async function verloop(o, lopend) {
         if (laag.hard) gezakt++;
         console.log(K.rood + 'GEZAKT' + K.uit + K.dim + '  ' + duur(laagMs) + K.uit + '\n    ' + K.dim + fout + (weg.ok ? '' : '\n    ' + weg.fout) + K.uit);
         uitslagen.push({ naam: laag.naam, ok: false, ms: laagMs, toelichting: 'de diensten: ' + fout + (weg.ok ? '' : '; ' + weg.fout) });
+        if (laag.hard || !weg.ok) break;
         continue;
       }
       console.log(K.groen + 'staat' + K.uit + K.dim + '  ' + duur(laagMs) + '  ' + diensten.regels.join(', ') + K.uit);
@@ -1792,6 +1785,7 @@ async function verloop(o, lopend) {
       if (ketenvorm) { lopend.bouwsel = [bouwsel, motor]; bouwsel.opzij(); motor.opzij(); }
       let nr = 0;
       for (const [naam, [cmd, args, env, werkmap, grens, haken]] of laag.stappen) {
+        o.controleer();
         if (ketenvorm) bouwsel.weg();
         process.stdout.write('  ' + naam.padEnd(22));
         const r = await draai(cmd, args, env, werkmap, grens, haken);
@@ -1803,7 +1797,9 @@ async function verloop(o, lopend) {
           toel.push(naam + ' gezakt');
           zakkers.push(zakVan(laag.naam, naam, r, log));
           console.log(toonZak(zakkers[zakkers.length - 1]));
+          break;
         }
+        o.controleer();
       }
     } finally {
       if (ketenvorm) { try { bouwsel.terug(); } finally { motor.terug(); lopend.bouwsel = null; } }
@@ -1828,6 +1824,13 @@ async function verloop(o, lopend) {
     }
     if (!laagOk && laag.hard) gezakt++;
     uitslagen.push({ naam: laag.naam, ok: laagOk, ms: laagMs, toelichting: [toel.join(', ') || 'alle stappen staan'].concat(boomToel || []).join('; ') });
+    if (!laagOk && laag.hard) break;
+    o.controleer();
+  }
+  o.controleer();
+  } catch (e) {
+    gezakt++; uitslagen.push({ naam: 'Kandidaatcontrole', ok: false, toelichting: e.message });
+    console.error('[slotsuite] ' + e.message);
   }
 
   const vorig = vorigeRonde();
@@ -1859,5 +1862,6 @@ async function verloop(o, lopend) {
   return gezakt + nietGedraaid.length === 0 ? 0 : 1;
 }
 
-if (require.main === module) suite().then(code => process.exit(code));
+if (require.main === module) suite().then(code => { process.exitCode = code; })
+  .catch(e => { console.error('[slotsuite] ' + e.message); process.exitCode = e.exitcode || 1; });
 module.exports = { suite, LAGEN, KETENSTAP, RONDE, draai, laagMist, beproevingVanKeten, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

@@ -21,6 +21,8 @@ const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 const kw = require('./lib/kwalificatie');
+const slots = require('./lib/voorbereidingsslot');
+const voorbereiding = require('./lib/pr-voorbereiding');
 
 const ROOT = path.join(__dirname, '..');
 const ID = /^sha256:[a-f0-9]{64}$/;
@@ -468,6 +470,7 @@ async function speel(route, boom, o) {
       console.log('[kwalificatie lokaal] diensten: ' + o.lopend.regels.join(', '));
     }
     for (const s of route.stappen) {
+      if (o.controleer) o.controleer();
       const rest = einde - nu();
       if (rest <= 0) throw new Error('de grens van de job (' + route.duur / 60000 + ' minuten) is voorbij voor "' + s.opdracht + '"; daar breekt de runner de job af.');
       console.log('\n[kwalificatie lokaal] ' + s.stap + '\n  ' + s.argv.join(' ') +
@@ -475,15 +478,22 @@ async function speel(route, boom, o) {
       const [cmd, ...args] = s.argv[0] === 'node' ? [process.execPath].concat(s.argv.slice(1)) : s.argv;
       const env = kindOmgeving({ omgeving: Object.assign({ PATH: path.dirname(process.execPath) + path.delimiter + (process.env.PATH || '') }, s.env) });
       const r = await draai(cmd, args, { cwd: boom, stdio: 'inherit', env, timeout: rest });
-      if (r.error && r.error.code === 'ETIMEDOUT') throw new Error('"' + s.opdracht + '" haalde de grens van de job (' + route.duur / 60000 + ' minuten) niet.');
-      if (r.error) throw r.error;
+      if (r.error || r.signal) {
+        if (!o.draai) slots.behoud('Onderbroken imagekwalificatie: afloop van Docker-daemonwerk vereist inspectie.');
+        if (r.error?.code === 'ETIMEDOUT') throw new Error('"' + s.opdracht + '" haalde de grens van de job (' + route.duur / 60000 + ' minuten) niet.');
+        throw r.error || new Error('Imagekwalificatie onderbroken.');
+      }
       if (r.status !== 0) throw new Error('"' + s.argv.join(' ') + '" stopte met ' + (r.status === null ? r.signal : r.status) + '.');
+      if (o.controleer) o.controleer();
     }
   } catch (e) { fout = e; }
   if (o.lopend) {
     const weg = await o.lopend.stop();
     o.lopend = null;
-    if (!weg.ok) fout = new Error((fout ? fout.message + ' En: ' : '') + weg.fout);
+    if (!weg.ok) {
+      if (!o.draai) slots.behoud(weg.fout);
+      fout = new Error((fout ? fout.message + ' En: ' : '') + weg.fout);
+    }
   }
   if (fout) throw fout;
 }
@@ -498,7 +508,43 @@ function lokaalMag(f) {
     (f.ondiep !== 'false' ? 'Deze clone is ondiep, en de keten checkt de hele geschiedenis uit; haal hem eerst op (git fetch --unshallow).' : null);
 }
 
+async function ruimLokaalOp(boom, images) {
+  const fouten = [];
+  const env = require('./lib/kindomgeving').kindOmgeving({ omgeving: {} });
+  const draai = async (cmd, args) => {
+    try { return await slots.proces(cmd, args, { env, timeout: 30000, opruimen: true }); }
+    catch (error) { return { status: null, error }; }
+  };
+  const lijst = await draai('git', ['-C', ROOT, 'worktree', 'list', '--porcelain']);
+  if (lijst.error || lijst.status !== 0) fouten.push('werkboomregistratie');
+  else if (String(lijst.stdout).split('\n').includes('worktree ' + boom)) {
+    const weg = await draai('git', ['-C', ROOT, 'worktree', 'remove', '--force', boom]);
+    if (weg.error || weg.status !== 0) fouten.push('tijdelijke werkboom');
+  }
+  const na = await draai('git', ['-C', ROOT, 'worktree', 'list', '--porcelain']);
+  if (na.error || na.status !== 0 || String(na.stdout).split('\n').includes('worktree ' + boom)) fouten.push('werkboomregistratie na opruimen');
+  if (fs.existsSync(boom)) fouten.push('werkboom staat nog op schijf');
+  for (const tag of images) {
+    let r = await draai('docker', ['image', 'inspect', tag]);
+    const ontbreekt = u => !u.error && u.status === 1 && /No such image|No such object/.test(u.stderr);
+    if (ontbreekt(r)) continue;
+    if (r.error || r.status !== 0) { fouten.push(tag); continue; }
+    r = await draai('docker', ['image', 'rm', '-f', tag]);
+    if (r.error || r.status !== 0 || !ontbreekt(await draai('docker', ['image', 'inspect', tag]))) fouten.push(tag);
+  }
+  if (fouten.length) {
+    const reden = 'Opruimen niet bewezen: ' + fouten.join(', ');
+    slots.behoud(reden);
+    throw new Error(reden);
+  }
+}
 async function lokaal(opties) {
+  return slots.metHost(ROOT, () => lokaalBinnen(opties));
+}
+async function lokaalBinnen(opties) {
+  const bron = (await voorbereiding.bronpoort(ROOT)).kandidaat;
+  const controleer = () => { slots.controleer(); voorbereiding.zelfde(ROOT, bron); };
+  controleer();
   const afbouw = !!(opties && opties.afbouw);
   const commit = git(['rev-parse', 'HEAD']);
   const merk = commit.slice(0, 12) + '-' + process.pid;
@@ -506,29 +552,29 @@ async function lokaal(opties) {
     RTG_CANDIDATE_BACKUP_IMAGE: 'rtg-kwalificatie-lokaal:backup-' + merk };
   const route = lokaalRoute(ROOT, waarden, { afbouw });
   const nee = lokaalMag({ status: git(['status', '--porcelain']),
-    info: cp.spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { encoding: 'utf8' }),
+    info: cp.spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { encoding: 'utf8', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) }),
     node: process.versions.node, nodeBestand: fs.readFileSync(path.join(ROOT, route.nodeBestand), 'utf8'),
     ondiep: git(['rev-parse', '--is-shallow-repository']) });
   if (nee) throw new Error(nee);
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-'));
   const boom = path.join(tmp, 'boom');
-  const ronde = { ronde: 'rtg-kwal-' + merk, lopend: null };
+  const ronde = { ronde: 'rtg-kwal-' + merk, lopend: null, controleer };
   /* Ook na een onderbreking (de haak hieronder): de diensten op hun label,
      ook als hun start nog liep, de werkboom en de twee images. */
   let weg = false;
   const opruimen = async () => {
     if (weg) return;
-    weg = true;
     const D = require('./lib/diensten');
     const dienst = route.diensten.length ? await (ronde.lopend ? ronde.lopend.stop() : D.stop({ ronde: ronde.ronde })) : { ok: true };
-    if (!dienst.ok) console.error('[kwalificatie lokaal] ' + dienst.fout);
-    cp.spawnSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', boom]);
-    cp.spawnSync('docker', ['image', 'rm', '-f', waarden.RTG_CANDIDATE_IMAGE, waarden.RTG_CANDIDATE_BACKUP_IMAGE]);
-    fs.rmSync(boom, { recursive: true, force: true });
+    if (!dienst.ok) { slots.behoud(dienst.fout); throw new Error(dienst.fout); }
+    await ruimLokaalOp(boom, [waarden.RTG_CANDIDATE_IMAGE, waarden.RTG_CANDIDATE_BACKUP_IMAGE]);
+    weg = true;
   };
   const los = require('./lib/onderbreekbaar').bewaak(opruimen);
   try {
-    git(['worktree', 'add', '--detach', boom, commit]);
+    controleer();
+    const gemaakt = await slots.proces('git', ['worktree', 'add', '--detach', boom, commit], { cwd: ROOT, env: require('./lib/stempel').gitOmgeving(), timeout: 30000 });
+    if (gemaakt.error || gemaakt.status !== 0) throw gemaakt.error || new Error('Tijdelijke kwalificatiewerkboom kon niet worden gemaakt.');
     await speel(route, boom, ronde);
     const rapport = path.join(tmp, 'rapport');
     fs.mkdirSync(rapport);
@@ -541,8 +587,7 @@ async function lokaal(opties) {
       ' zijn byte voor byte het image ' + voor.imageId + (afbouw ? ', voor en na npm run afbouw:software met de diensten van de job' : '') +
       '.\n  Rapport: ' + rapport + '\n  Niet hier: ' + niet.join('; ') + '.');
   } finally {
-    los();
-    await opruimen();
+    try { await opruimen(); } finally { los(); }
   }
 }
 
@@ -559,8 +604,8 @@ function hoofd() {
   throw new Error('Gebruik --uit-image, --controle --fase=voor|na, --gepubliceerd of --lokaal [--afbouw].');
 }
 
-module.exports = { lokaalPlan, lokaalRoute, lokaalGrens, woorden, eisen, nodeAnders, lokaalMag, speel, uitImage };
+module.exports = { lokaalPlan, lokaalRoute, lokaalGrens, woorden, eisen, nodeAnders, lokaalMag, speel, uitImage, ruimLokaalOp };
 
 if (require.main === module) {
-  Promise.resolve().then(hoofd).catch(e => { console.error('[kwalificatie] ' + e.message); process.exitCode = 1; });
+  Promise.resolve().then(hoofd).catch(e => { console.error('[kwalificatie] ' + e.message); process.exitCode = e.exitcode || 1; });
 }

@@ -16,9 +16,21 @@ const path = require('node:path');
 
 const W = require('../scripts/lib/werkstroom');
 const lokaal = require('../scripts/ci-lokaal');
+async function metFixtureHost(werk) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-test-hostslot-'));
+  const hostslot = path.join(map, 'host.lock');
+  try { return await require('../scripts/lib/voorbereidingsslot').metHost(__dirname, werk, { hostslot }); }
+  finally { if (!fs.existsSync(hostslot)) fs.rmSync(map, { recursive: true, force: true }); }
+}
+const lokaalDraai = (...args) => metFixtureHost(() => lokaal.draai(...args));
+const lokaalVoerUit = (...args) => metFixtureHost(() => lokaal.voerUit(...args));
+const lokaalRonde = (...args) => metFixtureHost(() => lokaal.ronde(...args));
+const slotDraai = (...args) => metFixtureHost(() => require('../scripts/slotsuite').draai(...args));
+
 /* Een codeboom zonder niet-vastgelegd werk, voor toetsen die de stand van deze
    werkboom niet mogen meten (zie 'een lezer na een producent op een vuile
    codeboom'). */
+const bronpoortFixture = async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) });
 const SCHONE_CODEBOOM = () => ({ code: [], anders: [] });
 
 test('artifact dependency starts after download and never leaks into another job', () => {
@@ -566,7 +578,7 @@ test('de Slotsuite geeft haar stappen dezelfde schone omgeving als de lokale ket
   const was = Object.fromEntries(Object.keys(shell).map(n => [n, process.env[n]]));
   try {
     Object.assign(process.env, shell);
-    const r = await slot.draai(process.execPath, ['-e', 'console.log(JSON.stringify(process.env))'], { A11Y_STRICT: '1' });
+    const r = await slotDraai(process.execPath, ['-e', 'console.log(JSON.stringify(process.env))'], { A11Y_STRICT: '1' });
     assert.equal(r.ok, true, r.uit);
     const kind = JSON.parse(r.uit.trim().split('\n').pop());
     for (const n of Object.keys(shell)) assert.equal(kind[n], undefined, n + ' komt uit de shell en niet uit de stap');
@@ -577,12 +589,19 @@ test('de Slotsuite geeft haar stappen dezelfde schone omgeving als de lokale ket
        scherven van ci.yml draaien met --dekking), ook als env hem niet noemt.
        Dan krijgt de poort hem ook, en zo hoort het: het kind schrijft zijn
        dekking weg. kindOmgeving zelf geeft hem niet door. */
-    const poort = lokaal.draai({ opdracht: [process.execPath, '-p', 'JSON.stringify(process.env)'].join(' '), omgeving: { A11Y_STRICT: '1' } });
+    const poort = await lokaalDraai({ opdracht: [process.execPath, '-p', 'JSON.stringify(process.env)'].join(' '), omgeving: { A11Y_STRICT: '1' } });
     assert.equal(poort.ok, true, poort.uit);
-    assert.deepEqual(kind, JSON.parse(poort.uit.trim().split('\n').pop()), 'dezelfde omgeving als een poort van de lokale keten');
+    const poortEnv = JSON.parse(poort.uit.trim().split('\n').pop());
+    const lease = require('../scripts/lib/voorbereidingsslot').OMGEVING;
+    assert.ok(JSON.parse(kind[lease]).id); assert.ok(JSON.parse(poortEnv[lease]).id);
+    delete kind[lease]; delete poortEnv[lease];
+    assert.deepEqual(kind, poortEnv, 'dezelfde inhoudelijke omgeving; elke opdracht heeft haar eigen gevalideerde lease');
     const basis = lokaal.kindOmgeving({ omgeving: { A11Y_STRICT: '1' } });
     assert.equal(Object.hasOwn(basis, 'NODE_V8_COVERAGE'), false, 'kindOmgeving geeft de dekking niet zelf door');
     const vanNode = process.env.NODE_V8_COVERAGE ? { NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE } : {};
+    // macOS voegt dit platformveld zelf toe, ook bij een expliciet gefilterde env.
+    if (process.platform === 'darwin' && kind.__CF_USER_TEXT_ENCODING !== undefined)
+      vanNode.__CF_USER_TEXT_ENCODING = kind.__CF_USER_TEXT_ENCODING;
     assert.deepEqual(kind, Object.assign(basis, vanNode), 'de omgeving is kindOmgeving, op wat Node zelf meegeeft na');
   } finally {
     for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
@@ -798,15 +817,15 @@ test('de echte keten: de norm na de storm wacht op zijn producent, de norm van c
    opdracht. Het script leest zelf GITHUB_SHA, en die zet de runner in elke
    stap. Hier bestaat hij niet, dus het script gooit hier altijd, en toch stond
    de rij op "draait" en telde het Releasebewijs als lokaal. */
-test('een script dat zelf een waarde van de runner leest, draait hier niet: het PostgreSQL-bewijs van de release', () => {
+test('een script dat zelf een waarde van de runner leest, draait hier niet: het PostgreSQL-bewijs van de release', async () => {
   const rijen = lokaal.plan({ alle: true, gedekt: new Set() });
   const pg = rijen.filter(r => r.doel === 'scripts/ci-pg-bewijs.js');
-  assert.deepEqual(pg.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.stand), ['release-image.yml:106 niet-lokaal']);
+  assert.deepEqual(pg.map(r => [r.gat.werkstroom, r.gat.job, r.stand]), [['release-image.yml', 'image', 'niet-lokaal']]);
   assert.deepEqual(pg[0].gat.runnerwaarde, ['GITHUB_SHA']);
   assert.equal(W.oordeel(pg[0].gat).soortReden, 'runnerwaarde');
   assert.match(pg[0].waarom, /GITHUB_SHA/);
   /* De andere handeling zelf: zonder de runnerwaarde gooit het script altijd. */
-  const r = lokaal.draai({ opdracht: 'node scripts/ci-pg-bewijs.js', omgeving: {} });
+  const r = await lokaalDraai({ opdracht: 'node scripts/ci-pg-bewijs.js', omgeving: {} });
   assert.equal(r.ok, false);
   assert.match(r.uit, /volledige kandidaatcommit/);
   const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen)
@@ -995,15 +1014,15 @@ test('matrixbenen: wie per been vraagt, krijgt de benen, ook waar samenvoegen ma
    --bestanden. Geen rij uit een matrixstap is een kale aanroep van het doel. */
 test('matrixbenen: de echte werkstromen draaien elk been, of voegen alleen een verdeling samen', () => {
   const rijen = lokaal.plan({ alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) });
-  const van = (ws, regel) => rijen.filter(r => r.gat.werkstroom === ws && r.gat.regel === regel);
-  assert.deepEqual(van('desktop-standard.yml', 53).map(r => [r.opdracht, r.stand]), [
+  const van = (ws, job, begin) => rijen.filter(r => r.gat.werkstroom === ws && r.gat.job === job && r.opdracht.startsWith(begin));
+  assert.deepEqual(van('desktop-standard.yml', 'all-screens', 'npm run desktop:controle').map(r => [r.opdracht, r.stand]), [
     ['npm run desktop:controle -- --width 1440', 'draait'], ['npm run desktop:controle -- --width 390', 'draait']]);
-  assert.deepEqual(van('ci.yml', 1484).map(r => [r.opdracht, r.stand, r.herleid]),
+  assert.deepEqual(van('ci.yml', 'schermen', 'npm run e2e').map(r => [r.opdracht, r.stand, r.herleid]),
     [['npm run e2e -- --deel=1/1 2>&1', 'draait', true]]);
-  assert.deepEqual(van('ci.yml', 1374).map(r => r.opdracht), [1, 2, 3, 4].map(k =>
+  assert.deepEqual(van('ci.yml', 'a11y', 'node scripts/a11y.js').map(r => r.opdracht), [1, 2, 3, 4].map(k =>
     'node scripts/a11y.js --deel=' + k + '/4 --meting=a11ymeting/deel-' + k + '.json'));
-  assert.ok(van('ci.yml', 1374).every(r => r.omgeving.A11Y_STRICT === '1' && r.stand === 'draait'));
-  assert.deepEqual(van('ci.yml', 539).map(r => r.opdracht),
+  assert.ok(van('ci.yml', 'a11y', 'node scripts/a11y.js').every(r => r.omgeving.A11Y_STRICT === '1' && r.stand === 'draait'));
+  assert.deepEqual(van('ci.yml', 'zware', 'npm run test:deel').map(r => r.opdracht),
     ['npm run test:deel -- --bestanden=ast-grens.test.js --zonder-ijkingen 2>&1']);
   for (const r of rijen.filter(x => x.gat.been || x.gat.samengevoegd))
     assert.notEqual(r.opdracht, 'node ' + r.doel, r.gat.werkstroom + ':' + r.gat.regel + ' is het kale doel geworden');
@@ -1038,21 +1057,21 @@ test('een samengesteld npm-script schrijft wat zijn delen schrijven: de afbouw s
    van een ontwikkelaar. Hier erfde elke poort de shell: een DATABASE_URL
    daarin liet een poort die de keten op SQLite draait hier op PostgreSQL
    draaien. Wat de stap zelf zet, blijft staan, ook als het leeg is. */
-test('de shell van de ontwikkelaar lekt geen opslag of poort in een poort; de stap zelf wel', () => {
+test('de shell van de ontwikkelaar lekt geen opslag of poort in een poort; de stap zelf wel', async () => {
   const namen = ['DATABASE_URL', 'PG_URL', 'REDIS_URL', 'RTG_STORE', 'RTG_DATA_DIR', 'PORT'];
   const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
-  const kind = omgeving => {
-    const r = lokaal.draai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving });
+  const kind = async omgeving => {
+    const r = await lokaalDraai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving });
     assert.equal(r.ok, true, r.uit);
     return JSON.parse(r.uit.trim().split('\n').pop());
   };
   try {
     for (const n of namen) process.env[n] = 'van-de-ontwikkelaar';
-    const kaal = kind({ RTG_PROEF: 'stap' });
+    const kaal = await kind({ RTG_PROEF: 'stap' });
     for (const n of namen) assert.equal(kaal[n], undefined, n + ' komt uit de shell en niet uit de stap');
     assert.equal(kaal.RTG_PROEF, 'stap');
     assert.equal(kaal.PATH, process.env.PATH, 'de rest van de omgeving blijft');
-    const eigen = kind({ DATABASE_URL: 'postgresql://localhost:5432/stap', RTG_STORE: 'sqlite', PG_URL: '' });
+    const eigen = await kind({ DATABASE_URL: 'postgresql://localhost:5432/stap', RTG_STORE: 'sqlite', PG_URL: '' });
     assert.equal(eigen.DATABASE_URL, 'postgresql://localhost:5432/stap');
     assert.equal(eigen.RTG_STORE, 'sqlite');
     assert.equal(eigen.PG_URL, '', 'leeg gezet door de stap is iets anders dan afwezig');
@@ -1076,7 +1095,7 @@ test('de shell van de ontwikkelaar lekt geen opslag of poort in een poort; de st
    Dat is in normverval.js hersteld (test/normverval.test.js). Hier wordt nu de
    HELE uitvoer vergeleken en niet de laatste zes regels, en het plan peilt de
    machine niet: dat de rij hier draait, hangt dan niet af van wat er staat. */
-test('geen haak uit de shell bereikt een poort die hier telt: normverval in de beproeving-job', () => {
+test('geen haak uit de shell bereikt een poort die hier telt: normverval in de beproeving-job', async () => {
   const rij = lokaal.plan({ alle: true, gedekt: new Set(), voorziening: () => ({ er: true }) })
     .find(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving' && r.doel === 'scripts/normverval.js');
   assert.ok(rij, 'de vervalstap van de beproeving-job staat in het plan');
@@ -1090,7 +1109,7 @@ test('geen haak uit de shell bereikt een poort die hier telt: normverval in de b
   };
   const blijft = { RTG_AFBOUW_SLOT_ACTIEF: '1', HTTPS_PROXY: 'http://127.0.0.1:9', NODE_EXTRA_CA_CERTS: '/dev/null' };
   const was = Object.fromEntries([...Object.keys(haken), ...Object.keys(blijft)].map(n => [n, process.env[n]]));
-  const zonder = lokaal.draai(rij);
+  const zonder = await lokaalDraai(rij);
   try {
     Object.assign(process.env, haken, blijft);
     const env = lokaal.kindOmgeving(rij);
@@ -1100,7 +1119,7 @@ test('geen haak uit de shell bereikt een poort die hier telt: normverval in de b
     assert.equal(env.PATH, process.env.PATH);
     /* En de uitslag zelf: met de haken in de shell dezelfde als zonder. Op de
        oude kindOmgeving gaf RTG_VERVAL_VANDAAG hier exit 1. */
-    const met = lokaal.draai(rij);
+    const met = await lokaalDraai(rij);
     assert.equal(met.code, zonder.code, met.uit);
     assert.ok(zonder.uit.length > 1000, 'er is uitvoer om te vergelijken');
     assert.equal(met.uit, zonder.uit);
@@ -1179,7 +1198,7 @@ test('een naam die de code via een alias leest, is ook een haak', () => {
    van de shell via een omweg alsnog binnen. De proxy van npm blijft; een andere
    registry niet, want dat is een andere bron (`npm audit`) en de runner heeft
    de standaard. */
-test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve de proxy', () => {
+test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve de proxy', async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-npmproef-'));
   const namen = ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS', 'npm_config_https_proxy', 'npm_config_registry'];
   const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
@@ -1192,7 +1211,7 @@ test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve de p
     const env = lokaal.kindOmgeving(rij);
     for (const n of ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS', 'npm_config_registry']) assert.equal(env[n], undefined, n);
     assert.equal(env.npm_config_https_proxy, 'http://127.0.0.1:9', 'de proxy van npm is de machine');
-    const r = lokaal.draai(rij);
+    const r = await lokaalDraai(rij);
     assert.equal(r.ok, true, r.uit);
     assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), { opties: null }, 'het script ziet geen NODE_OPTIONS uit de npm-configuratie');
   } finally {
@@ -1252,8 +1271,8 @@ test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten e
     for (const [n, v] of Object.entries(VAST)) assert.equal(env[n], v, n + ' is de vaste configuratie');
     assert.deepEqual(Object.keys(env).filter(n => !(n in process.env) && !(n in rij.omgeving) && !(n in VAST)), []);
     /* De kinderen zelf: de lokale keten en de Slotsuite, en de sms-weg van de server. */
-    const kind = lokaal.draai({ opdracht: "node -e '" + sms + "'", omgeving: { STAP: 'ja', CI: 'uit-de-yaml' } });
-    const slot = await require('../scripts/slotsuite').draai(process.execPath, ['-e', sms], { STAP: 'ja' });
+    const kind = await lokaalDraai({ opdracht: "node -e '" + sms + "'", omgeving: { STAP: 'ja', CI: 'uit-de-yaml' } });
+    const slot = await slotDraai(process.execPath, ['-e', sms], { STAP: 'ja' });
     for (const r of [kind, slot]) {
       assert.equal(r.ok, true, r.uit);
       const uit = JSON.parse(r.uit.trim().split('\n').pop());
@@ -1295,7 +1314,7 @@ test('het token van de keten is een geheim, ook zonder `secrets.`', () => {
    derde tegenkeuring, met de deltapoort in alle drie). In de keten zakt de
    eerste op een ontbrekende module, en draaien de andere twee in een ander
    image of op een ander besturingssysteem. */
-test('een stap in een werkmap, een container of op een ander platform draait hier niet als een stap in de wortel', () => {
+test('een stap in een werkmap, een container of op een ander platform draait hier niet als een stap in de wortel', async () => {
   const basis = '        env:\n          RTG_BASIS: ${{ github.event.pull_request.base.sha }}';
   const map = fixtureMap({ 'wd.yml': ['name: wd', 'on:', '  workflow_dispatch:', 'jobs:',
     '  map:', '    runs-on: ubuntu-latest', '    defaults:', '      run:', '        working-directory: motor',
@@ -1430,7 +1449,7 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
     assert.deepEqual(zonder.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:voorziening', 'wortel:draait'],
       'zonder het gepinde kanaal draait alleen de stap in de wortel');
   } finally { fs.rmSync(twee, { recursive: true, force: true }); }
-  const r = lokaal.draai({ opdracht: "node -e 'console.log(process.cwd())'", omgeving: {}, gat: { werkmap: 'motor' } });
+  const r = await lokaalDraai({ opdracht: "node -e 'console.log(process.cwd())'", omgeving: {}, gat: { werkmap: 'motor' } });
   assert.equal(r.ok, true, r.uit);
   assert.equal(r.uit.trim(), path.join(__dirname, '..', 'motor'));
 });
@@ -1760,7 +1779,7 @@ test('een herleide rij eist origin/main en een schone checkout, en geeft de lege
    het plan dat weet (hij schrijft een bestand dat geen register is). Een latere
    poort die een schone checkout vraagt, kijkt daarom vlak voor hij draait
    opnieuw; die hercontrole stond alleen in ronde() en was niet te toetsen. */
-test('een poort na een poort die de boom vuil maakte, draait niet als hij een schone checkout vraagt', t => {
+test('een poort na een poort die de boom vuil maakte, draait niet als hij een schone checkout vraagt', async t => {
   t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
   const { repo, weg } = wegwerpRepo();
   const map = fixtureMap({ 'reeks.yml': ['on:', '  push:', 'jobs:',
@@ -1776,7 +1795,7 @@ test('een poort na een poort die de boom vuil maakte, draait niet als hij een sc
       const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register, wortel: repo });
       assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand), ['los:draait', 'keur:draait']);
       const gedraaid = [];
-      const uit = lokaal.voerUit(rijen, { wortel: repo, log: () => {}, draai: (rij, wortel) => {
+      const uit = await lokaalVoerUit(rijen, { bronpoort: bronpoortFixture, wortel: repo, log: () => {}, draai: (rij, wortel) => {
         gedraaid.push(rij.gat.job);
         assert.equal(wortel, repo);
         if (vuil) fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
@@ -1792,8 +1811,10 @@ test('een poort na een poort die de boom vuil maakte, draait niet als hij een sc
       assert.equal(uit.gedraaid, 1);
       assert.equal(uit.vuil, 1, 'de ronde telt dat hij zelf de boom vuil maakte (--eis-schoon)');
       const keur = rijen.find(r => r.gat.job === 'keur');
-      assert.equal(keur.stand, 'voorziening');
-      assert.match(keur.waarom, /^deze ronde maakte de boom vuil: .*\(los\.txt\)/);
+      assert.equal(keur.stand, 'niet-gedraaid');
+      assert.match(keur.waarom, /Kandidaat is niet schoon/);
+      assert.equal(uit.boek.ongeldig, true);
+      assert.equal(uit.boek.uitvoering, 'fixture');
       assert.deepEqual(Object.keys(uit.boek.poorten), [rijen[0].sleutel], 'alleen wat draaide, staat in het boek');
     }
   } finally {
@@ -1824,7 +1845,7 @@ test('de exitcode: --eis-schoon laat een ronde zakken die zelf de boom vuil maak
    dat ronde() de vlag ook leest, toetste niemand: zonder die regel verdween de
    handhaving stil, en de laag bleef groen op een boom die hij zelf vuil
    maakte. */
-test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt dan, en anders niet', t => {
+test('ronde() zakt bij gewijzigde kandidaat met en zonder --eis-schoon', async t => {
   t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
   t.mock.method(console, 'log', () => {});
   const { repo, git, weg } = wegwerpRepo();
@@ -1843,7 +1864,7 @@ test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt d
       const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register, wortel: repo });
       assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand), ['los:draait', 'keur:draait']);
       const gedraaid = [];
-      codes[(vlaggen[0] || 'zonder') + (vuil ? ' vuil' : ' schoon')] = lokaal.ronde({
+      codes[(vlaggen[0] || 'zonder') + (vuil ? ' vuil' : ' schoon')] = await lokaalRonde({ bronpoort: bronpoortFixture,
         argv: [process.execPath, 'scripts/ci-lokaal.js'].concat(vlaggen), rijen, extern: [], wortel: repo, register, log: () => {},
         draai: rij => {
           gedraaid.push(rij.gat.job);
@@ -1852,7 +1873,7 @@ test('ronde() leest --eis-schoon: een ronde die zelf de boom vuil maakte, zakt d
         } });
       assert.deepEqual(gedraaid, vuil ? ['los'] : ['los', 'keur'], 'de ronde draaide zoals voerUit dat doet');
     }
-    assert.deepEqual(codes, { 'zonder schoon': 0, 'zonder vuil': 0, '--eis-schoon schoon': 0, '--eis-schoon vuil': 1 });
+    assert.deepEqual(codes, { 'zonder schoon': 0, 'zonder vuil': 1, '--eis-schoon schoon': 0, '--eis-schoon vuil': 1 });
     /* De basis waartegen keur vergelijkt, staat in het register (refStand). */
     const basis = JSON.parse(fs.readFileSync(register, 'utf8')).oordeel.basis;
     assert.deepEqual(basis.map(b => [b.ref, b.sha, typeof b.bijgewerkt]), [['origin/main', git('rev-parse', 'HEAD').trim(), 'string']]);
@@ -1915,9 +1936,9 @@ test('de node van een stap: de laatste setup-node ervoor, en een versiebestand d
    installatie (<prefix>/etc/npmrc) waar een ontwikkelaar een registry of
    ignore-scripts kan zetten. Zonder die regel in VAST zei npm hier de
    globale npmrc van deze node. */
-test('een kind leest de globale npmrc van de installatie niet', () => {
+test('een kind leest de globale npmrc van de installatie niet', async () => {
   const { spawnSync } = require('node:child_process');
-  const r = lokaal.draai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving: {} });
+  const r = await lokaalDraai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving: {} });
   assert.equal(r.ok, true, r.uit);
   const kind = JSON.parse(r.uit.trim().split('\n').pop());
   const npm = spawnSync('npm', ['config', 'get', 'globalconfig'], { cwd: os.tmpdir(), env: kind, encoding: 'utf8', timeout: 60000 });
@@ -2014,7 +2035,7 @@ test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de she
    zes stappen niet. Schone-checkout ziet zo'n bestand niet. De keten heeft
    het op een schone runner nooit, en draait ze daar altijd. Hier draait de
    rij daarom met --opnieuw, en de uitvoer zegt het. */
-test('een rij van pr-ready draait hier met --opnieuw, zoals op een schone runner', () => {
+test('een rij van pr-ready draait hier met --opnieuw, zoals op een schone runner', async () => {
   const rij = lokaal.plan({ alle: true, register: false, voorziening: () => ({ er: true }) })
     .find(r => r.gat.werkstroom === 'ci.yml' && r.gat.opdracht === 'npm run pr:ready:voorbereiding');
   assert.ok(rij, 'de rij staat in het plan');
@@ -2026,7 +2047,7 @@ test('een rij van pr-ready draait hier met --opnieuw, zoals op een schone runner
     ['npm', 'run', 'pr:ready', '--', '--opnieuw'], 'een keer');
   assert.deepEqual(lokaal.argvVan({ doel: 'scripts/check.js', opdracht: 'node scripts/check.js' }), ['node', 'scripts/check.js']);
   /* En draai() start die vorm echt. */
-  const r = lokaal.draai({ doel: 'scripts/pr-ready.js', opdracht: 'node -e console.log(JSON.stringify(process.argv.slice(1))) --', omgeving: {} });
+  const r = await lokaalDraai({ doel: 'scripts/pr-ready.js', opdracht: 'node -e console.log(JSON.stringify(process.argv.slice(1))) --', omgeving: {} });
   assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), ['--opnieuw']);
   assert.match(lokaal.vormTekst(rij), /--opnieuw/);
 });
@@ -2037,16 +2058,16 @@ test('een rij van pr-ready draait hier met --opnieuw, zoals op een schone runner
    tijdzone en de taal van de ontwikkelaar, en een tijdgevoelige toets gaf
    een andere uitslag (test/sparren.test.js zakt onder Pacific/Kiritimati).
    Nu krijgt elk kind de waarden van de runner. Wat de stap zelf zet, wint. */
-test('een kind draait in de tijdzone en de taal van de runner, niet in die van de ontwikkelaar', () => {
+test('een kind draait in de tijdzone en de taal van de runner, niet in die van de ontwikkelaar', async () => {
   const namen = ['TZ', 'LANG', 'LC_ALL', 'LC_TIME'];
   const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
   const lees = 'console.log(JSON.stringify([process.env.TZ,process.env.LANG,process.env.LC_ALL,process.env.LC_TIME,Reflect.construct(Date,[Date.UTC(2026,0,1,23)]).getDate()]))';
   try {
     Object.assign(process.env, { TZ: 'Pacific/Kiritimati', LANG: 'nl_NL.UTF-8', LC_ALL: 'nl_NL.UTF-8', LC_TIME: 'nl_NL.UTF-8' });
-    const r = lokaal.draai({ opdracht: 'node -e ' + lees, omgeving: {} });
+    const r = await lokaalDraai({ opdracht: 'node -e ' + lees, omgeving: {} });
     assert.equal(r.ok, true, r.uit);
     assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), ['Etc/UTC', 'C.UTF-8', null, null, 1], 'de klok en de taal van de runner');
-    const eigen = lokaal.draai({ opdracht: 'node -e ' + lees, omgeving: { TZ: 'Pacific/Kiritimati' } });
+    const eigen = await lokaalDraai({ opdracht: 'node -e ' + lees, omgeving: { TZ: 'Pacific/Kiritimati' } });
     assert.equal(JSON.parse(eigen.uit.trim().split('\n').pop())[4], 2, 'wat de stap zelf zet, wint');
   } finally {
     for (const n of namen) if (was[n] === undefined) delete process.env[n]; else process.env[n] = was[n];
@@ -2063,7 +2084,7 @@ test('een kind draait in de tijdzone en de taal van de runner, niet in die van d
    kind krijgt nu een vaste configuratie: geen globale en geen systeem-config
    voor git, en geen gebruikers- en globale npmrc. De lezing van de boom
    (scripts/lib/stempel.js, gitOmgeving) net zo. */
-test('de configuratie in HOME en /etc gaat niet mee naar een poort of naar de lezing van de boom', () => {
+test('de configuratie in HOME en /etc gaat niet mee naar een poort of naar de lezing van de boom', async () => {
   const { spawnSync } = require('node:child_process');
   const stempel = require('../scripts/lib/stempel');
   const thuis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-thuis-'));
@@ -2085,7 +2106,7 @@ test('de configuratie in HOME en /etc gaat niet mee naar een poort of naar de le
     assert.doesNotMatch(lees(process.env, 'npm', ['run', 'toets']).stdout, /VOORHAAK-DRAAIT/);
 
     /* De omgeving die een poort krijgt (lokaal.draai, via kindOmgeving). */
-    const r = lokaal.draai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving: {} });
+    const r = await lokaalDraai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving: {} });
     assert.equal(r.ok, true, r.uit);
     const kind = JSON.parse(r.uit.trim().split('\n').pop());
     assert.equal(kind.HOME, thuis, 'de thuismap zelf blijft: Playwright en cargo vinden er hun spullen');
@@ -2096,7 +2117,7 @@ test('de configuratie in HOME en /etc gaat niet mee naar een poort of naar de le
     assert.equal(lees(kind, 'npm', ['config', 'get', 'ignore-scripts']).stdout.trim(), 'false');
     assert.match(lees(kind, 'npm', ['run', 'toets']).stdout, /VOORHAAK-DRAAIT[\s\S]*TOETS-DRAAIT/, 'de voorhaak draait, zoals in de keten');
     /* Wat de stap zelf zet, wint: dat staat in de YAML en dus ook in de keten. */
-    const eigen = lokaal.draai({ opdracht: 'node -e console.log(process.env.npm_config_userconfig)', omgeving: { npm_config_userconfig: '/stap/npmrc' } });
+    const eigen = await lokaalDraai({ opdracht: 'node -e console.log(process.env.npm_config_userconfig)', omgeving: { npm_config_userconfig: '/stap/npmrc' } });
     assert.equal(eigen.uit.trim().split('\n').pop(), '/stap/npmrc');
 
     /* De lezing van de boom: dezelfde vaste git-configuratie. */
@@ -2341,7 +2362,7 @@ test('na de kring draait ook de tweeling niet, en ook de lezer na de gedegradeer
 /* Hetzelfde tijdens de ronde: de hercontrole zet een herleide schrijver op
    `voorziening` omdat een eerdere poort de boom vuil maakte. Zijn tweeling in
    een andere werkstroom en de lezer na hem in zijn job draaien dan ook niet. */
-test('na de hercontrole in de ronde draaien de tweeling en de lezer van de gedegradeerde stap ook niet', t => {
+test('na de hercontrole in de ronde draaien de tweeling en de lezer van de gedegradeerde stap ook niet', async t => {
   t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
   const { repo, weg } = wegwerpRepo();
   const herleid = ['        env:', '          RTG_BASIS: ' + BASIS_SHA];
@@ -2360,15 +2381,14 @@ test('na de hercontrole in de ronde draaien de tweeling en de lezer van de gedeg
     const stand = () => rijen.map(r => r.gat.job + ':' + r.naam + ':' + r.stand);
     assert.deepEqual(stand(), ['los:ci-keten:draait', 'keur:activering:draait', 'keur:wekkers:draait', 'tweeling:activering:dubbel']);
     const gedraaid = [];
-    lokaal.voerUit(rijen, { wortel: repo, log: () => {}, draai: rij => {
+    await lokaalVoerUit(rijen, { bronpoort: bronpoortFixture, wortel: repo, log: () => {}, draai: rij => {
       gedraaid.push(rij.gat.job + ':' + rij.naam);
       fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
       return { ok: true, code: 0, uit: '', ms: 1 };
     } });
     assert.deepEqual(gedraaid, ['los:ci-keten']);
-    assert.deepEqual(stand(), ['los:ci-keten:draait', 'keur:activering:voorziening', 'keur:wekkers:voorziening', 'tweeling:activering:voorziening']);
-    assert.match(rijen[2].waarom, /^producent niet in deze reeks: reeks\.yml:\d+ \(activering, voorziening\) schrijft in de keten ACTIVERING\.json/);
-    assert.match(rijen[3].waarom, /^de tweeling reeks\.yml:\d+ draait hier niet: deze ronde maakte de boom vuil/);
+    assert.deepEqual(stand(), ['los:ci-keten:draait', 'keur:activering:niet-gedraaid', 'keur:wekkers:niet-gedraaid', 'tweeling:activering:dubbel']);
+    assert.match(rijen[2].waarom, /Kandidaat is niet schoon/);
   } finally {
     weg();
     fs.rmSync(map, { recursive: true, force: true });
@@ -2422,14 +2442,15 @@ test('de echte keten: de norm van ci.yml leest de ingecheckte registers, ook als
     }
     fs.writeFileSync(register, JSON.stringify({ poorten }));
     const rijen = lokaal.plan({ alle: true, replay: false, register }).filter(r => r.stand === 'draait');
-    const plek = (w, regel) => rijen.findIndex(r => r.gat.werkstroom === w && r.gat.regel === regel);
     const norm = rijen.findIndex(r => r.gat.werkstroom === 'ci.yml' && r.doel === 'scripts/norm.js');
     assert.ok(norm >= 0, 'de norm van ci.yml draait');
     for (const doel of ['scripts/activering.js', 'scripts/wekkers.js', 'scripts/zaakwig.js']) {
       const i = rijen.findIndex(r => r.gat.werkstroom === 'ronde.yml' && r.doel === doel);
       assert.ok(i > norm, doel + ' (plek ' + i + ') hoort na de norm van ci.yml (plek ' + norm + ')');
     }
-    assert.ok(plek('ronde.yml', 502) < plek('ronde.yml', 505), 'binnen de job blijft de YAML-volgorde');
+    const storm = rijen.filter(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving');
+    assert.ok(storm.length > 1);
+    assert.deepEqual(storm.map(r => r.gat.regel), storm.map(r => r.gat.regel).toSorted((a, b) => a - b), 'binnen de job blijft de YAML-volgorde');
     const herspeeld = lokaal.plan({ alle: true, register }).filter(r => r.gat.werkstroom === 'ci.yml' && r.gat.job === 'norm');
     assert.ok(herspeeld.some(r => r.doel === 'scripts/norm.js') && herspeeld.every(r => r.replay && r.replay.reeks === 'ci.yml#norm'),
       'met de replay draait de norm in zijn eigen werkboom, en leest hij daar de ingecheckte registers');
@@ -2493,13 +2514,19 @@ test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de
    van het herleide atoom is vervangen, door de lege waarde. De YAML wordt hier
    zelf gelezen en niet via scripts/lib/werkstroom.js samengevoegd, zodat een
    fout in die samenvoeging hier zichtbaar wordt. */
-test('een herleide rij in de echte keten: zelfde argv, zelfde sleutels, alleen het atoom leeg', () => {
-  const rijen = lokaal.plan({ alle: true, gedekt: new Set() }).filter(r => (r.gat.herleiding || []).length);
-  assert.ok(rijen.some(r => r.gat.werkstroom === 'ci.yml' && r.doel === 'scripts/deltapoort.js'),
-    'de deltapoort van ci.yml hoort herleid te zijn');
+test('een herleide rij in de echte keten: zelfde argv, zelfde sleutels, alleen het atoom leeg', t => {
+  // De deltapoort verhuisde naar de gedeelde P0-bronpoort. De kleine YAML
+  // bewaart haar herleidingscontract; overige echte herleidingen blijven meegetoetst.
+  const map = fixtureMap({ 'herleiding.yml': ['on:', '  push:', 'jobs:', '  bron:', '    steps:',
+    '      - run: node scripts/deltapoort.js --toon', '        env:', '          RTG_BASIS: ' + BASIS_SHA] });
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  assert.ok(require('../scripts/lib/pr-voorbereiding').STAPPEN.some(s => s.fase === 'bron' && s.script === 'scripts/deltapoort.js'));
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set() }).concat(lokaal.plan({ map, alle: true, gedekt: new Set() }))
+    .filter(r => (r.gat.herleiding || []).length);
+  assert.ok(rijen.some(r => r.gat.werkstroom === 'herleiding.yml' && r.doel === 'scripts/deltapoort.js'));
   for (const rij of rijen) {
     const plek = rij.gat.werkstroom + ':' + rij.gat.regel;
-    const doc = W.ontleed(fs.readFileSync(path.join(W.MAP, rij.gat.werkstroom), 'utf8'));
+    const doc = W.ontleed(fs.readFileSync(path.join(rij.gat.werkstroom === 'herleiding.yml' ? map : W.MAP, rij.gat.werkstroom), 'utf8'));
     const job = doc.jobs[rij.gat.job];
     const stap = job.steps.find(s => s.__regel === rij.gat.regel);
     assert.ok(stap && stap.run.includes(rij.opdracht), plek + ': de opdracht staat zo in de YAML');
@@ -2701,8 +2728,10 @@ test('de voorziening browser is de Chromium van de playwright uit de lockfile, e
    schermtoetsen van desktop-standard.yml, en daar levert statischGzip dan het
    verkleinde bouwsel in plaats van de bron. Nu ziet een rij het alleen als zijn
    job eerder bouwt, en wat een rij erin schrijft, blijft niet staan. */
-test('een rij ziet public/dist alleen als zijn job eerder bouwt, en wat een rij erin schrijft blijft niet staan', () => {
-  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bouwsel-wortel-'));
+test('een rij ziet public/dist alleen als zijn job eerder bouwt, en wat een rij erin schrijft blijft niet staan', async () => {
+  const fixture = wegwerpRepo(), wortel = fixture.repo;
+  fs.writeFileSync(path.join(wortel, '.gitignore'), 'public/dist/\n');
+  fixture.git('add', '.gitignore'); fixture.git('commit', '-qm', 'genegeerd bouwsel');
   const map = fixtureMap({ 'bouw.yml': ['on:', '  push:', 'jobs:',
     '  bouwt:', '    steps:', '      - run: node scripts/check.js', '      - run: npm run build', '      - run: node scripts/ci-keten.js',
     '  kaal:', '    steps:', '      - run: node scripts/ast-scan.js'] });
@@ -2716,7 +2745,7 @@ test('een rij ziet public/dist alleen als zijn job eerder bouwt, en wat een rij 
       'bouwt:scripts/build.js:draait:false', 'bouwt:scripts/check.js:draait:false',
       'bouwt:scripts/ci-keten.js:draait:true', 'kaal:scripts/ast-scan.js:draait:false']);
     const zag = {};
-    const uit = lokaal.voerUit(rijen, { wortel, log: () => {}, draai: (rij, w) => {
+    const uit = await lokaalVoerUit(rijen, { bronpoort: bronpoortFixture, wortel, log: () => {}, draai: (rij, w) => {
       assert.equal(w, wortel);
       zag[rij.doel] = inhoud();
       fs.mkdirSync(path.join(dist, 'min'), { recursive: true });
@@ -2728,7 +2757,8 @@ test('een rij ziet public/dist alleen als zijn job eerder bouwt, en wat een rij 
       'alleen de rij na de bouw in zijn eigen job ziet het bouwsel, en geen rij ziet wat een andere schreef');
     assert.equal(inhoud(), 'a.js', 'na de ronde staat het bouwsel van de bouw er weer, en niets anders');
     assert.equal(fs.readFileSync(path.join(dist, 'min', 'a.js'), 'utf8'), 'van de bouw');
-    assert.throws(() => lokaal.voerUit(rijen, { wortel, log: () => {}, draai: () => { throw new Error('stuk'); } }), /stuk/);
+    const stuk = await lokaalVoerUit(rijen, { bronpoort: bronpoortFixture, wortel, log: () => {}, draai: () => { throw new Error('stuk'); } });
+    assert.equal(stuk.gezakt, 1); assert.equal(stuk.boek.fout, 'stuk');
     assert.equal(inhoud(), 'a.js', 'ook als een rij omvalt');
     assert.ok(!fs.readdirSync(os.tmpdir()).some(n => n.startsWith('rtg-bouwsel-') && !n.startsWith('rtg-bouwsel-wortel-') &&
       fs.existsSync(path.join(os.tmpdir(), n, 'dist'))), 'er blijft geen bouwsel opzij staan');
@@ -3095,10 +3125,13 @@ test('een losse rij na setup-node vraagt de node die die actie zet, en draait ni
   /* De echte keten, zoals de tegenkeuring het zag: zonder de node van .nvmrc
      draait geen van die rijen meer. */
   const echt = lokaal.plan({ alle: true, register: false, replay: false, voorziening: n => ({ er: !n.startsWith('node:'), hoe: n + ' ontbreekt' }) });
-  for (const [ws, regel] of [['ci.yml', 639], ['ci.yml', 648], ['ronde.yml', 486], ['ronde.yml', 499], ['ronde.yml', 502], ['ronde.yml', 505], ['ronde.yml', 508], ['ronde.yml', 511]]) {
-    const r = echt.find(x => x.gat.werkstroom === ws && x.gat.regel === regel);
-    assert.ok(r, ws + ':' + regel + ' staat niet in het plan');
-    assert.equal(r.stand, 'voorziening', ws + ':' + regel);
+  const beschikbaar = lokaal.plan({ alle: true, register: false, replay: false, voorziening: () => ({ er: true }) })
+    .filter(r => ['ci.yml', 'ronde.yml'].includes(r.gat.werkstroom) && r.gat.node === nvmrc && r.stand === 'draait');
+  assert.ok(beschikbaar.length >= 8, 'de echte keten heeft meerdere losse rijen op de vastgezette node');
+  for (const rij of beschikbaar) {
+    const r = echt.find(x => x.sleutel === rij.sleutel);
+    assert.ok(r, rij.sleutel + ' staat niet in het plan');
+    assert.equal(r.stand, 'voorziening', rij.sleutel);
     assert.match(r.waarom, new RegExp('node:' + nvmrc.replace(/\./g, '\\.')));
   }
 });
@@ -3132,7 +3165,7 @@ test('een rij laat geen kleinkind achter, ook niet een dat de uitvoer vasthoudt'
     for (const stdio of ['ignore', 'inherit']) {
       const k = kleinkind(map, stdio);
       const t0 = Date.now();
-      const r = lokaal.draai({ opdracht: k.opdracht, omgeving: {} });
+      const r = await lokaalDraai({ opdracht: k.opdracht, omgeving: {} });
       assert.equal(r.ok, true, r.uit);
       assert.ok(Date.now() - t0 < 10000, stdio + ': de rij wacht niet op het kleinkind (' + (Date.now() - t0) + ' ms)');
       const pid = Number(fs.readFileSync(k.pidbestand, 'utf8'));
@@ -3160,7 +3193,7 @@ test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', asyn
       /* De ronde gaat met SIGKILL weg en ruimt zijn eigen rijmap dan niet op:
          TMPDIR zet die map in de map van deze toets, en die gaat hieronder weg. */
       const ronde = spawn(process.execPath, ['-e', 'require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js')) +
-        ').draai(' + JSON.stringify(rij) + ')'], { stdio: 'ignore', detached: true, env: Object.assign({}, process.env, { TMPDIR: map }) });
+        ');require(' + JSON.stringify(require.resolve('../scripts/lib/voorbereidingsslot')) + ').metHost(' + JSON.stringify(map) + ',()=>require(' + JSON.stringify(require.resolve('../scripts/ci-lokaal')) + ').draai(' + JSON.stringify(rij) + '),{hostslot:' + JSON.stringify(path.join(map, 'host-')) + '+' + pids.length + '})'], { stdio: 'ignore', detached: true, env: Object.assign({}, process.env, { TMPDIR: map }) });
       for (const t0 = Date.now(); !fs.existsSync(pidbestand) && Date.now() - t0 < 10000;) await new Promise(r => setTimeout(r, 50));
       await new Promise(r => setTimeout(r, 300));
       const pid = Number(fs.readFileSync(pidbestand, 'utf8'));
@@ -3170,48 +3203,37 @@ test('gaat de ronde weg tijdens een rij, dan gaat de groep van de rij mee', asyn
       if (wijze === 'de ronde') ronde.kill('SIGKILL'); else process.kill(-ronde.pid, 'SIGKILL');
       assert.ok(await sterftBinnen(pid, 3000), wijze + ' met SIGKILL: het kleinkind ' + pid + ' leeft nog');
     }
-    assert.equal(fs.readdirSync(map).filter(n => n.startsWith('rtg-rij-')).length, 2, 'de rijmappen staan in de map van de toets');
+    assert.equal(fs.readdirSync(map).filter(n => n.startsWith('host-')).length, 2, 'SIGKILL laat beide fixtureleases voor inspectie staan');
   } finally {
     for (const pid of pids) try { if (pid) process.kill(pid, 'SIGKILL'); } catch (e) { /* al weg */ }
     fs.rmSync(map, { recursive: true, force: true });
   }
 });
 
-/* EEN RIJ ZONDER GOEDE UITSLAG IS NIET GROEN (naherstel 1, tegenkeuring P5).
-   draai() leest de uitslag die procesgroep.js schrijft. Geen uitslag (het
-   programma viel om voor hij hem schreef), of een uitslag met status 0 die
-   toch verlopen, onderbroken of fout zegt, is geen geslaagde rij; daar zakte
-   geen toets op. De rij schrijft hier zelf de uitslag en doodt dan zijn ouder,
-   zodat alleen die uitslag er ligt. Het pad vindt hij zonder /proc: de toets
-   geeft draai() een eigen tijdelijke map (TMPDIR), en daarin staat op dat
-   moment precies de ene rijmap van deze rij. Zo draait de toets overal waar
-   een procesgroep bestaat en slaat hij zichzelf nergens over: een toets met
-   een poort op het platform telde mee in zelfpoortendeToetsen (NORM.json). */
-test('een rij zonder uitslag, of met status 0 en verlopen, onderbroken of fout, is niet groen', () => {
-  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-uitslag-'));
-  const oud = process.env.TMPDIR;
-  process.env.TMPDIR = map;
-  try {
-    const leeg = lokaal.draai({ opdracht: process.execPath + ' -e 1', omgeving: { X: 'a\u0000b' } });
-    assert.equal(leeg.ok, false, 'een omgeving met een NUL: procesgroep.js valt om voor de uitslag');
-    assert.match(leeg.uit, /\[ci-lokaal\] de rij gaf geen uitslag/);
-    const js = "const fs = require('fs'), path = require('path'); const k = process.argv[1], map = process.argv[2];" +
-      " const rij = fs.readdirSync(map).filter(n => n.startsWith('rtg-rij-')); if (rij.length !== 1) process.exit(3);" +
-      " fs.writeFileSync(path.join(map, rij[0], 'uitslag.json'), JSON.stringify({ status: 0, signal: null, [k]: k === 'verlopen' ? true : 'SIGTERM' }));" +
-      " process.kill(process.ppid, 'SIGKILL'); setTimeout(() => {}, 20000);";
-    for (const [k, waarom] of [['verlopen', /de grens van de rij .* is voorbij/], ['onderbroken', /onderbroken met SIGTERM/], ['fout', /\[ci-lokaal\] SIGTERM/]]) {
-      const r = lokaal.draai({ opdracht: process.execPath + " -e \"" + js + "\" " + k + ' ' + map, omgeving: {} });
-      assert.equal(r.ok, false, k + ': ' + r.uit);
-      assert.equal(r.code, 'afgebroken', k);
-      assert.match(r.uit, waarom, k);
-    }
-    /* De opzet: een uitslag met alleen status 0 is wel groen. */
-    const goed = lokaal.draai({ opdracht: process.execPath + " -e \"" + js.replace("[k]: k === 'verlopen' ? true : 'SIGTERM'", 'x: 1') + "\" x " + map, omgeving: {} });
-    assert.equal(goed.ok, true, goed.uit);
-    assert.deepEqual(fs.readdirSync(map), [], 'de rijmappen zijn na afloop weg');
-  } finally {
-    if (oud === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = oud;
-    fs.rmSync(map, { recursive: true, force: true });
+/* Een resultaat kan alleen groen zijn na een normale, succesvolle procesafloop. */
+test('een rij met een spawnfout, signaal of niet-nul exit is niet groen', async () => {
+  await assert.rejects(lokaalDraai({ opdracht: process.execPath + ' -e 1', omgeving: { X: 'a\u0000b' } }), /null bytes/);
+  for (const js of ['process.exitCode=7', 'process.kill(process.pid,"SIGTERM")']) {
+    const r = await lokaalDraai({ opdracht: process.execPath + " -e '" + js + "'", omgeving: {} });
+    assert.equal(r.ok, false);
+  }
+  assert.equal((await lokaalDraai({ opdracht: process.execPath + ' -e 1', omgeving: {} })).ok, true);
+});
+
+test('PR794 status nul met fout, timeout of signaal blijft afgebroken', async t => {
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-statusnul-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  for (const probleem of [{ error: Object.assign(new Error('tijdslimiet'), { code: 'ETIMEDOUT' }) },
+    { error: new Error('spawnfout') }, { signal: 'SIGTERM' }]) {
+    const stub = t.mock.method(slots, 'proces', async () => ({ status: 0, stdout: '', stderr: '', ...probleem }));
+    try {
+      await slots.metHost(map, async () => {
+        const r = await lokaalDraai({ opdracht: 'node -e 1', omgeving: {} });
+        assert.equal(r.ok, false);
+        assert.equal(r.code, 'afgebroken');
+      }, { hostslot: path.join(map, 'host.lock') });
+    } finally { stub.mock.restore(); }
   }
 });
 
@@ -3313,7 +3335,7 @@ test('een relatief pad uit de omgeving van een stap is ook zijn product, vanaf z
    een preload die alleen de instrumenten vervangt: hij schrijft hun argv op en
    geeft status 0, zodat er niets meet of schrijft. */
 test('de meetronde geeft --journaal in zijn hoofdpad door aan de outputproef en de bewijsmatrix', (t) => {
-  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-meetronde-'));
+  const map = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-meetronde-')));
   t.after(() => fs.rmSync(map, { recursive: true, force: true }));
   const log = path.join(map, 'argv.log'), stub = path.join(map, 'stub.js');
   fs.writeFileSync(stub, ["'use strict';", "const cp = require('child_process'), fs = require('fs');", 'const echt = cp.spawnSync;',

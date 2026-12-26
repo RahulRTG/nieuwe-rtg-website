@@ -63,12 +63,13 @@ const geenRunner = () => ({ er: true });
    toetsen ruimen hun mappen op, ook als een bewering zakt. */
 const mappen = [];
 test.after(() => { for (const m of mappen) fs.rmSync(m, { recursive: true, force: true }); });
-function speel(tekst, repo, extra, opties) {
+async function speel(tekst, repo, extra, opties) {
   const m = model(tekst, opties);
   assert.equal(m.ja, true, 'de fixture hoort herspeelbaar te zijn: ' + m.waarom);
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
   mappen.push(map);
-  return { m, map, uit: JR.speel(m, Object.assign({ wortel: repo, map, voorziening: geenRunner }, extra || {})) };
+  return { m, map, uit: await JR.speel(m, Object.assign({ wortel: repo, map, voorziening: geenRunner, hostslot: path.join(map, 'host.lock'),
+    bronpoort: async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) }) }, extra || {})) };
 }
 const lees = (map, index, rel) => fs.readFileSync(path.join(map, 'artefacten', String(index), rel), 'utf8');
 
@@ -414,7 +415,7 @@ test('env.X in een stap is de env van de job, en een ref moet uitgerekend HEAD z
 
 /* ------------------------------------------------------------------ spelen */
 
-test('het script is het run-blok uit de YAML, met alleen de herleide atomen ingevuld', () => {
+test('het script is het run-blok uit de YAML, met alleen de herleide atomen ingevuld', async () => {
   const { repo, git, weg } = wegwerpRepo();
   const tekst = jobTekst(['      - name: tekst', '        run: |',
     '          echo "${{ inputs.candidate }}" > k.txt',
@@ -422,7 +423,7 @@ test('het script is het run-blok uit de YAML, met alleen de herleide atomen inge
     '          # een commentaar met $CANDIDATE_SHA en ${{ inputs.candidate }}',
     '      - uses: ' + UPLOAD, '        with:', '          name: k-${{ github.run_id }}', '          path: k.txt']);
   try {
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = await speel(tekst, repo);
     const sha = git('rev-parse', 'HEAD');
     const werkruimte = path.join(map, 'werkruimte');
     const yaml = W.ontleed(tekst).jobs.j.steps[1].run;
@@ -440,7 +441,7 @@ test('het script is het run-blok uit de YAML, met alleen de herleide atomen inge
 /* DE EVALUATOR IN DE REPLAY. Het run-blok en de env krijgen de uitkomst: de
    kandidaat is HEAD, de profielmap is leeg (profile staat op false), en een
    checkout van env.K is een checkout van HEAD. */
-test('de replay rekent de expressies uit: HEAD, de standaardwaarde en de env van de job', () => {
+test('de replay rekent de expressies uit: HEAD, de standaardwaarde en de env van de job', async () => {
   const { repo, git, weg } = wegwerpRepo();
   const tekst = invoerTekst({ stappen: ['      - run: |',
     '          printf "%s|%s|%s\\n" "$K" "$P" "${P+gezet}" > v.txt',
@@ -448,7 +449,7 @@ test('de replay rekent de expressies uit: HEAD, de standaardwaarde en de env van
     '          git rev-parse HEAD >> v.txt',
     '      - uses: ' + UPLOAD, '        with:', '          name: v', '          path: v.txt'] });
   try {
-    const { map, uit } = speel(tekst, repo, undefined, MET_STANDAARD);
+    const { map, uit } = await speel(tekst, repo, undefined, MET_STANDAARD);
     const sha = git('rev-parse', 'HEAD');
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
     assert.equal(lees(map, 2, 'v.txt'), sha + '||gezet\nfalse ' + sha + ' x nee\n' + sha + '\n');
@@ -458,7 +459,7 @@ test('de replay rekent de expressies uit: HEAD, de standaardwaarde en de env van
 /* DE UITKOMST KOMT UIT EEN EXITCODE. Een stap die niet liep, is `skipped` en
    nooit `success`; een continue-on-error is `failure` met conclusie `success`;
    en toJSON(steps) bevat alleen wat al aan de beurt was. */
-test('steps.*.outcome en toJSON(steps) komen uit echte exitcodes', () => {
+test('steps.*.outcome en toJSON(steps) komen uit echte exitcodes', async () => {
   const { repo, weg } = wegwerpRepo();
   const tekst = jobTekst([
     '      - id: goed', '        run: exit 0',
@@ -472,7 +473,7 @@ test('steps.*.outcome en toJSON(steps) komen uit echte exitcodes', () => {
     '        run: |', '          printf %s "$STEP_OUTCOMES" > steps.json', '          echo "${{ steps.overgeslagen.outcome }}" > een.txt',
     '      - if: always()', '        uses: ' + UPLOAD, '        with:', '          name: s', '          path: |', '            steps.json', '            een.txt', '            geraakt.txt']);
   try {
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = await speel(tekst, repo);
     const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, [s.outcome, s.conclusion]]));
     assert.deepEqual(per, { goed: ['success', 'success'], zacht: ['failure', 'success'], daarna: ['success', 'success'],
       hard: ['failure', 'failure'], overgeslagen: ['skipped', 'skipped'], bijfalen: ['success', 'success'],
@@ -492,7 +493,7 @@ test('steps.*.outcome en toJSON(steps) komen uit echte exitcodes', () => {
 /* DE WERKBOOM IS HEAD, EN NIETS ANDERS. Niet-vastgelegd werk en een genegeerde
    .release uit deze werkboom doen niet mee; na afloop staan de repo, zijn
    werkbomen en zijn refs er precies zo bij als ervoor. */
-test('de replay draait op HEAD zonder vuil werk en lekt niets naar de repo', () => {
+test('de replay weigert vuile bron en isoleert de schone kandidaat zonder lek naar de repo', async () => {
   const { repo, git, toestand, weg } = wegwerpRepo();
   fs.writeFileSync(path.join(repo, 'a.txt'), 'niet vastgelegd\n');
   fs.writeFileSync(path.join(repo, 'los.txt'), 'ongetrackt\n');
@@ -502,8 +503,11 @@ test('de replay draait op HEAD zonder vuil werk en lekt niets naar de repo', () 
     '          git rev-parse HEAD >> uit.txt', '          mkdir -p .release && echo nieuw > .release/vers.json && echo x > nieuw.txt',
     '      - uses: ' + UPLOAD, '        with:', '          name: u', '          path: uit.txt']);
   try {
+    await assert.rejects(speel(tekst, repo), /Kandidaat is niet schoon/);
+    assert.equal(fs.readFileSync(path.join(repo, 'a.txt'), 'utf8'), 'niet vastgelegd\n');
+    git('checkout', '--', 'a.txt'); fs.rmSync(path.join(repo, 'los.txt'));
     const voor = toestand();
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = await speel(tekst, repo);
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
     const regels = lees(map, 2, 'uit.txt').trim().split('\n');
     assert.equal(regels[0], 'vastgelegd', 'de vastgelegde inhoud, niet het werk in de boom');
@@ -521,7 +525,7 @@ test('de replay draait op HEAD zonder vuil werk en lekt niets naar de repo', () 
    commit op, zonder tags, en met een getal zoveel. Een werkboom van deze repo
    geeft de hele geschiedenis: een script dat die leest, slaagt dan hier en zakt
    in de keten. Alleen fetch-depth 0 is hier een werkboom, met alles erbij. */
-test('een checkout zonder fetch-depth 0 is ondiep, zoals in de keten', () => {
+test('een checkout zonder fetch-depth 0 is ondiep, zoals in de keten', async () => {
   const { repo, git, toestand, weg } = wegwerpRepo();
   fs.writeFileSync(path.join(repo, 'a.txt'), 'tweede\n'); git('commit', '-qam', 'tweede'); git('tag', 'v1');
   fs.writeFileSync(path.join(repo, 'a.txt'), 'derde\n'); git('commit', '-qam', 'derde');
@@ -534,7 +538,7 @@ test('een checkout zonder fetch-depth 0 is ondiep, zoals in de keten', () => {
     const sha = git('rev-parse', 'HEAD');
     for (const [diepte, verwacht] of [[null, ['1', 'true', '0', '0', 'map']], ['1', ['1', 'true', '0', '0', 'map']],
       ['2', ['2', 'true', '0', '0', 'map']], ['0', ['3', 'false', '1', '0', 'bestand']]]) {
-      const { m, map, uit } = speel(jobTekst(stappen, { diepte }), repo);
+      const { m, map, uit } = await speel(jobTekst(stappen, { diepte }), repo);
       assert.equal(m.stappen[0].diepte, diepte === null ? 1 : Number(diepte), 'diepte ' + diepte);
       assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success'], 'diepte ' + diepte);
       const regels = lees(map, 2, 'g.txt').trim().split('\n');
@@ -545,7 +549,7 @@ test('een checkout zonder fetch-depth 0 is ondiep, zoals in de keten', () => {
   } finally { weg(); }
 });
 
-test('een kind krijgt nooit CI, GITHUB_* of RUNNER_*, ook niet uit de shell', () => {
+test('een kind krijgt nooit CI, GITHUB_* of RUNNER_*, ook niet uit de shell', async () => {
   const { repo, git, weg } = wegwerpRepo();
   const shell = { CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_SHA: 'f'.repeat(40), GITHUB_STEP_SUMMARY: '/tmp/x', RUNNER_TEMP: '/tmp', RUNNER_SHA: 'f'.repeat(40) };
   const was = Object.fromEntries(Object.keys(shell).map(n => [n, process.env[n]]));
@@ -553,7 +557,7 @@ test('een kind krijgt nooit CI, GITHUB_* of RUNNER_*, ook niet uit de shell', ()
   const tekst = jobTekst(['      - env:', '          EIGEN: ja', '        run: env > env.txt',
     '      - uses: ' + UPLOAD, '        with:', '          name: e', '          path: env.txt']);
   try {
-    const { map } = speel(tekst, repo);
+    const { map } = await speel(tekst, repo);
     const env = Object.fromEntries(lees(map, 2, 'env.txt').trim().split('\n').map(r => [r.split('=')[0], r.slice(r.indexOf('=') + 1)]));
     for (const n of Object.keys(env)) assert.doesNotMatch(n, /^(?:CI|GITHUB_.*|RUNNER_.*)$/, n);
     assert.equal(env.CANDIDATE_SHA, git('rev-parse', 'HEAD'), 'de kandidaat is HEAD');
@@ -564,7 +568,7 @@ test('een kind krijgt nooit CI, GITHUB_* of RUNNER_*, ook niet uit de shell', ()
   }
 });
 
-test('de shell en de werkmap van de job gelden, en een tijdslimiet annuleert de rest', () => {
+test('de shell en de werkmap van de job gelden, en een tijdslimiet annuleert de rest', async () => {
   const { repo, weg } = wegwerpRepo();
   const tekst = jobTekst(['      - id: standaard', '        run: false | true',
     '      - id: bash', '        shell: bash', '        run: false | true',
@@ -573,7 +577,7 @@ test('de shell en de werkmap van de job gelden, en een tijdslimiet annuleert de 
     '      - id: slaap', '        if: always()', '        run: sleep 30',
     '      - id: daarna', '        if: always()', '        run: "true"'], { job: ['    timeout-minutes: 0.05'] });
   try {
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = await speel(tekst, repo);
     const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, s.outcome]));
     assert.deepEqual(per, { standaard: 'success', bash: 'failure', werkmap: 'success', node: 'success', slaap: 'cancelled', daarna: 'cancelled' });
     assert.ok(uit.stappen.find(s => s.id === 'slaap').ms < 20000, 'de limiet van de job breekt de stap af');
@@ -596,7 +600,7 @@ const leeft = pid => {
 };
 const pidUit = pad => { try { return Number(fs.readFileSync(pad, 'utf8').trim()) || 0; } catch (e) { return 0; } };
 
-test('een stap neemt bij zijn tijdslimiet zijn hele procesgroep mee, en na de job leeft er niets meer van', () => {
+test('een stap neemt bij zijn tijdslimiet zijn hele procesgroep mee, en na de job leeft er niets meer van', async () => {
   const { repo, weg } = wegwerpRepo();
   const pids = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replaypids-'));
   const achter = path.join(pids, 'achter.pid'), wees = path.join(pids, 'wees.pid');
@@ -605,7 +609,7 @@ test('een stap neemt bij zijn tijdslimiet zijn hele procesgroep mee, en na de jo
     '      - id: wees', '        timeout-minutes: 0.05', '        run: |', '          sleep 120 > /dev/null 2>&1 &', '          echo $! > ' + wees, '          sleep 60',
     '      - id: weg', '        if: always()', '        run: |', '          sleep 1', '          s=$(ps -o stat= -p "$(cat ' + wees + ')" || true)', '          case "$s" in ""|Z*) ;; *) exit 1;; esac']);
   try {
-    const { uit } = speel(tekst, repo);
+    const { uit } = await speel(tekst, repo);
     const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, s.outcome]));
     assert.deepEqual(per, { achter: 'success', leeft: 'success', wees: 'failure', weg: 'success' },
       'een achtergrondproces leeft tot het eind van de job; bij de tijdslimiet gaat de hele groep van de stap mee');
@@ -619,20 +623,20 @@ test('een stap neemt bij zijn tijdslimiet zijn hele procesgroep mee, en na de jo
   }
 });
 
-/* DE OUDER VERDWIJNT (herstelronde 5). De replay wacht in spawnSync op
-   scripts/lib/procesgroep.js en kan zelf op een signaal niets meer doen. Gaat
-   hij met SIGKILL weg, dan moet procesgroep.js dat zelf zien (zijn ppid wisselt)
-   en de groep van de stap doden; anders leeft die tot de volgende replay hem
-   opruimt. Hier is een tussenproces de ouder, en dat gaat met SIGKILL. */
+/* De compatibiliteitsingang erft de lease van zijn fixtureouder. Na SIGKILL
+   stopt zijn wachter alleen de bekende groep; de eigen fixturelease blijft
+   voor inspectie staan en raakt het echte hostslot nooit. */
 test('procesgroep.js doodt de groep van de stap als zijn ouder verdwijnt', () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-procesgroep-'));
   const stapPid = path.join(map, 'stap.pid'), pgPid = path.join(map, 'pg.pid');
   const pg = path.join(__dirname, '..', 'scripts', 'lib', 'procesgroep.js');
   const tussen = require('node:child_process').spawn(process.execPath, ['-e',
+    'const s=require(' + JSON.stringify(require.resolve('../scripts/lib/voorbereidingsslot')) + ');s.metHost(' + JSON.stringify(map) + ',async()=>{' +
     'const c = require("child_process").spawn(process.execPath, ' + JSON.stringify([pg, '60000', path.join(map, 'groepen'), path.join(map, 'uitslag'), map,
       'bash', '-c', 'echo $$ > ' + stapPid + '; exec sleep 120']) + ', { stdio: ["pipe", "ignore", "ignore"] });' +
     'c.stdin.end(' + JSON.stringify(JSON.stringify({ PATH: process.env.PATH })) + ');' +
-    'require("fs").writeFileSync(' + JSON.stringify(pgPid) + ', String(c.pid)); setInterval(() => {}, 1000);'], { stdio: 'ignore' });
+    'require("fs").writeFileSync(' + JSON.stringify(pgPid) + ', String(c.pid)); await new Promise(()=>{});' +
+    '},{hostslot:' + JSON.stringify(path.join(map, 'host.lock')) + '}).catch(()=>{process.exitCode=1;});setInterval(()=>{},1000);'], { stdio: 'ignore' });
   try {
     for (let i = 0; i < 100 && !(pidUit(stapPid) && pidUit(pgPid)); i++) execFileSync('sleep', ['0.05']);
     const stap = pidUit(stapPid);
@@ -652,7 +656,7 @@ test('procesgroep.js doodt de groep van de stap als zijn ouder verdwijnt', () =>
    replay ruimt dat op, maar alleen van een replay waarvan de eigenaar niet meer
    leeft, en alleen processen in een groep van die replay met hun werkmap in
    diens map. */
-test('de volgende replay ruimt een onderbroken replay op: zijn werkboom en wat hij liet draaien', () => {
+test('de volgende replay weigert een onderbroken replay zonder werkboom of onbekende groep te verwijderen', async () => {
   const { repo, git, weg } = wegwerpRepo();
   const oud = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
   mappen.push(oud);
@@ -668,16 +672,12 @@ test('de volgende replay ruimt een onderbroken replay op: zijn werkboom en wat h
     achter = require('node:child_process').spawn('sleep', ['120'], { cwd: path.join(oud, 'werkruimte'), detached: true, stdio: 'ignore' });
     achter.unref();
     fs.writeFileSync(path.join(oud, 'groepen'), achter.pid + '\n');
-    const { uit } = speel(jobTekst(['      - run: "true"']), repo);
-    assert.equal(uit.conclusie, 'success');
+    await assert.rejects(speel(jobTekst(['      - run: "true"']), repo), /eerdere replaywerkboom vereist inspectie/);
     const bomen = git('worktree', 'list', '--porcelain');
-    assert.doesNotMatch(bomen, new RegExp(path.basename(oud)), 'de werkboom van de onderbroken replay is uit de repo');
-    assert.equal(fs.existsSync(path.join(oud, 'werkruimte')), false, 'en zijn checkout is weg');
-    assert.match(bomen, new RegExp(path.basename(levend)), 'een replay waarvan de eigenaar nog leeft, blijft staan');
-    if (fs.existsSync('/proc/self/stat')) {
-      for (let i = 0; i < 40 && leeft(achter.pid); i++) execFileSync('sleep', ['0.05']);
-      assert.equal(leeft(achter.pid), false, 'wat de onderbroken replay liet draaien, leeft niet meer');
-    }
+    assert.match(bomen, new RegExp(path.basename(oud)));
+    assert.equal(fs.existsSync(path.join(oud, 'werkruimte')), true);
+    assert.match(bomen, new RegExp(path.basename(levend)));
+    assert.equal(leeft(achter.pid), true, 'geen ongetekende numerieke groepskill');
   } finally {
     if (achter && leeft(achter.pid)) process.kill(achter.pid, 'SIGKILL');
     try { git('worktree', 'remove', '--force', path.join(levend, 'werkruimte')); } catch (e) {}
@@ -685,11 +685,11 @@ test('de volgende replay ruimt een onderbroken replay op: zijn werkboom en wat h
   }
 });
 
-test('een andere nodeversie dan de keten zet, laat de job zakken en de rest overslaan', () => {
+test('een andere nodeversie dan de keten zet, laat de job zakken en de rest overslaan', async () => {
   const { repo, weg } = wegwerpRepo();
   const tekst = jobTekst(['      - uses: ' + SETUP_NODE, '        with:', "          node-version: '1.2.3'", '      - id: na', '        run: "true"']);
   try {
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = await speel(tekst, repo);
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'failure', 'skipped']);
     assert.match(uit.stappen[1].melding, /de keten zet 1\.2\.3/);
   } finally { weg(); }
@@ -701,7 +701,7 @@ test('een andere nodeversie dan de keten zet, laat de job zakken en de rest over
    alleen naar `node --version`: met de goede node en een npm van een andere
    installatie op het PATH van de stappen speelde de replay `npm ci` en `npm
    run` op die npm, en meldde groen. */
-test('setup-node in een replay vraagt ook de npm die bij die node hoort, op het PATH van de stappen', () => {
+test('setup-node in een replay vraagt ook de npm die bij die node hoort, op het PATH van de stappen', async () => {
   const { repo, weg } = wegwerpRepo();
   const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replaynpm-'));
   const eigen = JSON.parse(fs.readFileSync(path.join(path.dirname(path.dirname(fs.realpathSync(process.execPath))),
@@ -711,12 +711,12 @@ test('setup-node in een replay vraagt ook de npm die bij die node hoort, op het 
   const tekst = jobTekst(['      - uses: ' + SETUP_NODE, '        with:', "          node-version-file: '.nvmrc'", '      - id: na', '        run: npm --version']);
   try {
     fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\necho 10.9.9\n', { mode: 0o755 });
-    let { uit } = speel(tekst, repo, { omgeving });
+    let { uit } = await speel(tekst, repo, { omgeving });
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'failure', 'skipped'], 'een andere npm naast de goede node');
     assert.match(uit.stappen[1].melding, /npm 10\.9\.9/);
     assert.ok(uit.stappen[1].melding.includes(eigen), uit.stappen[1].melding);
     fs.writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\necho ' + eigen + '\n', { mode: 0o755 });
-    ({ uit } = speel(tekst, repo, { omgeving }));
+    ({ uit } = await speel(tekst, repo, { omgeving }));
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success'], 'de npm van die node');
   } finally {
     fs.rmSync(bin, { recursive: true, force: true });
@@ -742,12 +742,12 @@ test('upload-artifact laat een verborgen pad weg tenzij include-hidden-files', (
 /* if-no-files-found: error. ronde.yml#appbewijs en #staging uploaden zo hun
    bewijs: vindt de action niets, dan zakt de stap, en daarmee de job. Een
    replay die dan `success` zegt, laat een job slagen die in de keten zakt. */
-test('upload-artifact zonder bestanden zakt alleen met if-no-files-found: error', () => {
+test('upload-artifact zonder bestanden zakt alleen met if-no-files-found: error', async () => {
   const { repo, weg } = wegwerpRepo();
   const upload = wat => ['      - id: ' + (wat || 'standaard'), '        if: always()', '        uses: ' + UPLOAD, '        with:',
     '          name: ' + (wat || 'standaard'), '          path: .release/bestaat-niet.json', ...(wat ? ['          if-no-files-found: ' + wat] : [])];
   try {
-    const { uit } = speel(jobTekst([...upload('error'), ...upload('warn'), ...upload('ignore'), ...upload()]), repo);
+    const { uit } = await speel(jobTekst([...upload('error'), ...upload('warn'), ...upload('ignore'), ...upload()]), repo);
     const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, s.outcome]));
     assert.deepEqual(per, { error: 'failure', warn: 'success', ignore: 'success', standaard: 'success' });
     assert.match(uit.stappen.find(s => s.id === 'error').melding, /geen bestand gevonden/);
@@ -755,10 +755,12 @@ test('upload-artifact zonder bestanden zakt alleen met if-no-files-found: error'
   } finally { weg(); }
 });
 
-test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid', () => {
+test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid', async () => {
   const tekst = jobTekst(['      - run: npm ci', '      - run: node scripts/check.js', '      - run: node scripts/check.js --twee',
     '      - run: node scripts/check.js --drie']);
   const map = fixtureMap(tekst);
+  const f = wegwerpRepo();
+  const basis = { wortel: f.repo, hostslot: path.join(map, 'host.lock'), bronpoort: async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) }) };
   try {
     const rijen = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
     assert.deepEqual(rijen.map(r => r.stand), ['draait', 'draait', 'draait']);
@@ -769,32 +771,32 @@ test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid'
       return { reeks: m.reeks, map: '/nergens', stappen: ['success', ...uit].map((o, i) => [o, i]).filter(([o]) => o)
         .map(([o, i]) => ({ regel: regels[i], outcome: o, ms: 5, soort: 'run' })) };
     };
-    const ronde = (h, boek) => {
+    const ronde = async (h, boek) => {
       const kopie = rijen.map(r => Object.defineProperty(Object.assign({}, r), 'replayModel', { value: r.replayModel }));
-      return { kopie, ...lokaal.voerUit(kopie, { herspeel: h, log: () => {}, boek, draai: () => { throw new Error('nooit los'); } }) };
+      return { kopie, ...await lokaal.voerUit(kopie, { ...basis, herspeel: h, log: () => {}, boek, draai: () => { throw new Error('nooit los'); } }) };
     };
     const boek = { poorten: {} };
-    let r = ronde(uitkomst('success', 'success', 'success', 'failure'), boek);
+    let r = await ronde(uitkomst('success', 'success', 'success', 'failure'), boek);
     assert.deepEqual(speeld, ['f.yml#j'], 'een keer per job');
     assert.deepEqual([r.gedraaid, r.gezakt], [3, 1]);
     assert.deepEqual(Object.values(boek.poorten).map(p => p.uitslag), ['staat', 'staat', 'gezakt']);
     /* Geannuleerd is gezakt (naherstel 1): een job die zijn timeout-minutes
        haalt, is in de keten niet groen, en hier dus ook niet. De rijen zelf
        liepen niet, en heten NIET GEDRAAID. */
-    r = ronde(uitkomst('success', 'success', 'skipped', 'cancelled'), { poorten: {} });
+    r = await ronde(uitkomst('success', 'success', 'skipped', 'cancelled'), { poorten: {} });
     assert.deepEqual([r.gedraaid, r.gezakt], [1, 1], 'een geannuleerde job telt als gezakt');
     assert.deepEqual(r.kopie.map(x => x.stand), ['draait', 'niet-gedraaid', 'niet-gedraaid'], 'overgeslagen en geannuleerd zijn nooit staat');
-    r = ronde(m => Object.assign(uitkomst('success', 'success', 'success')(m), { conclusie: 'cancelled' }), { poorten: {} });
+    r = await ronde(m => Object.assign(uitkomst('success', 'success', 'success')(m), { conclusie: 'cancelled' }), { poorten: {} });
     assert.deepEqual([r.gedraaid, r.gezakt], [2, 1], 'een replay met de conclusie cancelled telt als gezakt, ook als de stappen het niet zeggen');
-    r = ronde(uitkomst('failure', 'skipped', 'skipped', 'skipped'), { poorten: {} });
+    r = await ronde(uitkomst('failure', 'skipped', 'skipped', 'skipped'), { poorten: {} });
     assert.deepEqual([r.gedraaid, r.gezakt], [0, 1], 'npm ci zakt zonder poort, en telt');
     assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
-    r = ronde(uitkomst('success', 'success', 'success', null), { poorten: {} });
+    r = await ronde(uitkomst('success', 'success', 'success', null), { poorten: {} });
     assert.equal(r.kopie[2].stand, 'niet-gedraaid', 'een stap die ontbreekt, liep niet');
-    r = ronde(() => { throw new Error('kapot'); }, { poorten: {} });
+    r = await ronde(() => { throw new Error('kapot'); }, { poorten: {} });
     assert.deepEqual([r.gedraaid, r.gezakt], [0, 1]);
     assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
-  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  } finally { f.weg(); fs.rmSync(map, { recursive: true, force: true }); }
 });
 
 /* DE KETEN-LAAG OP DE TIJDSLIMIET VAN EEN JOB (naherstel 1, tegenkeuring). Een
@@ -805,9 +807,11 @@ test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid'
    het plan niet liep (hier: een stap die in de uitslag ontbreekt). Dat geldt
    voor de volledige lokale ronde, de maat van lokaal: de vlaggen hier zijn die
    van bewijsladder.js VOLLEDIGE_RONDE, en daar staat --eis-schoon in. */
-test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een geplande rij die niet liep', t => {
+test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een geplande rij die niet liep', async t => {
   const tekst = jobTekst(['      - run: npm ci', '      - run: node scripts/check.js', '      - run: node scripts/check.js --twee']);
   const map = fixtureMap(tekst);
+  const f = wegwerpRepo();
+  const basis = { wortel: f.repo, hostslot: path.join(map, 'host.lock'), bronpoort: async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) }) };
   t.mock.method(console, 'log', () => {});
   try {
     const regels = W.ontleed(tekst).jobs.j.steps.map(s => s.__regel);
@@ -824,12 +828,12 @@ test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een gepland
       assert.deepEqual(rijen.map(r => r.stand), ['draait', 'draait']);
       t.mock.method(JR, 'speel', speel);
       try {
-        codes[naam + (vlaggen.length ? ' schoon' : '')] = lokaal.ronde({ argv: [process.execPath, 'scripts/ci-lokaal.js'].concat(vlaggen),
+        codes[naam + (vlaggen.length ? ' schoon' : '')] = await lokaal.ronde({ ...basis, argv: [process.execPath, 'scripts/ci-lokaal.js'].concat(vlaggen),
           rijen, extern: [], register: path.join(map, 'nep.cilokaal'), log: () => {}, draai: () => { throw new Error('nooit los'); } });
       } finally { JR.speel.mock.restore(); }
     }
     assert.deepEqual(codes, { geannuleerd: 1, 'geannuleerd schoon': 1, ontbreekt: 0, 'ontbreekt schoon': 1, goed: 0, 'goed schoon': 0 });
-  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  } finally { f.weg(); fs.rmSync(map, { recursive: true, force: true }); }
 });
 
 /* ------------------------------------------------------------ de echte jobs */
@@ -921,7 +925,7 @@ test('ci.yml: adversarial is herspeelbaar, en de poort leest de uitkomst van de 
    tekst van zijn poort, en scripts/evidence-gate.js zelf; alleen de proeven
    en npm ci zijn exitcodes. Een zakker is failure, en een proef die niet liep
    (na een zakker zonder continue-on-error) is skipped, en nooit groen. */
-test('ci.yml#adversarial: de poort oordeelt in de replay op echte uitkomsten', () => {
+test('ci.yml#adversarial: de poort oordeelt in de replay op echte uitkomsten', async () => {
   const job = ci().doc.jobs.adversarial;
   const i = poortVan(job);
   const poort = job.steps[i];
@@ -941,15 +945,15 @@ test('ci.yml#adversarial: de poort oordeelt in de replay op echte uitkomsten', (
   git('add', '.'); git('commit', '-q', '-m', 'poort');
   const log = uit => { const s = uit.stappen[uit.stappen.length - 1]; return s.log ? fs.readFileSync(s.log, 'utf8') : ''; };
   try {
-    let { uit } = speel(tekst({}), repo);
+    let { uit } = await speel(tekst({}), repo);
     assert.deepEqual(uit.stappen.map(s => s.outcome), Array(uit.stappen.length).fill('success'));
     assert.match(log(uit), /adversarial bewijs: aanval, rollen en horizontale isolatie zijn groen/);
     assert.equal(uit.conclusie, 'success');
-    ({ uit } = speel(tekst({ [proeven[1].id]: 1 }), repo));
+    ({ uit } = await speel(tekst({ [proeven[1].id]: 1 }), repo));
     assert.deepEqual(uit.stappen.slice(2).map(s => [s.outcome, s.conclusion]),
       [['success', 'success'], ['failure', 'success'], ['success', 'success'], ['success', 'success'], ['failure', 'failure']]);
     assert.match(log(uit), new RegExp('niet volledig groen: ' + namen[1] + '=failure\n'));
-    ({ uit } = speel(tekst({ voor: 1 }), repo));
+    ({ uit } = await speel(tekst({ voor: 1 }), repo));
     assert.deepEqual(uit.stappen.slice(1).map(s => s.outcome), ['failure', 'skipped', 'skipped', 'skipped', 'skipped', 'failure']);
     assert.match(log(uit), new RegExp('niet volledig groen: ' + namen.map(n => n + '=skipped').join(', ') + '\n'), 'niet gedraaid is nooit groen');
     assert.equal(uit.conclusie, 'failure');
@@ -991,57 +995,26 @@ test('de bewijsladder: evidence-gate deels lokaal via adversarial, met de rijen 
    standaardwaarde van profile. Komt er een expressie bij, dan zakt dit. Dat
    is het mechanisme, met de standaardwaarde; zonder besluit speelt de lokale
    keten de job niet (de laatste toets hieronder). */
-test('ronde.yml#performance-debt: herspeelbaar met de standaardwaarde, met de env van de job uit de YAML', () => {
-  const job = ronde().doc.jobs['performance-debt'];
+test('ronde.yml#performance-debt weigert lokale replay zonder het bewijs van de voorbereidingsjob', () => {
   const m = echt('performance-debt', MET_STANDAARD);
-  assert.equal(m.ja, true, m.waarom);
-  assert.deepEqual(m.voorzieningen, []);
-  assert.equal(m.timeoutMs, Number(job['timeout-minutes']) * 60000);
-  assert.equal(m.stappen.find(s => s.soort === 'checkout').diepte, 1, 'geen fetch-depth: ondiep, zoals in de keten');
-  for (const s of m.stappen) {
-    assert.deepEqual(s.kandidaat, ['github.sha', 'inputs.candidate'], 'regel ' + s.regel);
-    assert.deepEqual(s.standaard, ['inputs.profile=false'], 'regel ' + s.regel);
-  }
-  const sha = 'c'.repeat(40);
-  const verwacht = Object.fromEntries(Object.entries(Object.assign({}, ronde().doc.env, job.env)).filter(([, v]) => !/\$\{\{/.test(v)));
-  Object.assign(verwacht, { RTG_PERFORMANCE_COMMIT: sha, RTG_PERFORMANCE_WORKFLOW_COMMIT: sha, RTG_CPU_PROFILE_DIR: '' });
-  assert.deepEqual(Object.keys(verwacht).sort(), Object.keys(job.env).sort(), 'precies de namen van de job, en drie expressies');
-  for (const s of m.stappen.filter(x => x.soort === 'run')) {
-    const w = { sha, werkruimte: '/w', steps: {}, invoer: m.invoer, omgeving: s.omgeving };
-    assert.deepEqual(Object.fromEntries(Object.entries(s.env).map(([k, v]) => [k, JR.vul(v, w)])), verwacht, 'regel ' + s.regel);
-  }
+  assert.equal(m.ja, false);
+  assert.match(m.waarom, /needs|andere job|waarde van de runner/);
+  assert.match(JSON.stringify(ronde().doc.jobs['performance-debt'].env), /needs\.voorbereiding\.outputs\.rapport_hash/);
 });
 
-/* EN GESPEELD. De job uit ronde.yml met zijn aanleidingen, invoer, voorwaarde,
-   env, de controle op de identiteiten, de checkout en de printf van
-   WORKFLOW-IDENTITY.json, letterlijk uit de YAML; alleen npm ci, de storm en
-   het oordeel ontbreken (die kosten een half uur en horen bij --alle). */
-test('ronde.yml#performance-debt: de identiteiten en de env in de replay', () => {
+/* Ook alleen de identiteitsshell mag de workflowrevisie niet vervangen door
+   kandidaat-HEAD. Die verschillende herkomst blijft een echte ketenwaarde. */
+test('performance-identiteitsshell weigert een onbekende workflowrevisie', () => {
   const job = ronde().doc.jobs['performance-debt'];
-  const q = v => JSON.stringify(String(v));
-  const blok = r => r.split('\n').map(x => '          ' + x);
-  const velden = o => Object.entries(o).map(([k, v]) => [k, q(v)]);
   const identiteit = job.steps.find(s => typeof s.run === 'string' && /WORKFLOW-IDENTITY\.json/.test(s.run));
-  const invoer = Object.entries(ronde().doc.on.workflow_dispatch.inputs)
-    .flatMap(([k, d]) => ['      ' + k + ':', ...['type', 'default'].filter(x => d[x] !== undefined).map(x => '        ' + x + ': ' + q(d[x]))]);
-  const tekst = ['on:', '  schedule:', "    - cron: '17 3 * * 0'", '  workflow_dispatch:', '    inputs:', ...invoer,
-    'jobs:', '  j:', '    runs-on: ' + job['runs-on'], '    if: ' + job.if, '    env:', ...velden(job.env).map(([k, v]) => '      ' + k + ': ' + v),
-    '    steps:', '      - run: |', ...blok(job.steps[0].run),
-    '      - uses: ' + job.steps[1].uses, '        with:', ...velden(job.steps[1].with).map(([k, v]) => '          ' + k + ': ' + v),
-    '      - run: mkdir -p artifacts/performance-debt', '      - run: |', ...blok(identiteit.run),
-    '      - run: env > artifacts/performance-debt/env.txt',
-    '      - uses: ' + UPLOAD, '        with:', '          name: p', '          path: artifacts/performance-debt/'].join('\n');
-  const { repo, git, weg } = wegwerpRepo();
-  try {
-    const { map, uit } = speel(tekst, repo, undefined, MET_STANDAARD);
-    const sha = git('rev-parse', 'HEAD');
-    assert.deepEqual(uit.stappen.map(s => s.outcome), Array(6).fill('success'), 'de controle op 40 tekens slaagt op HEAD');
-    assert.deepEqual(JSON.parse(lees(map, 5, 'artifacts/performance-debt/WORKFLOW-IDENTITY.json')), { candidateCommit: sha, workflowCommit: sha });
-    const env = Object.fromEntries(lees(map, 5, 'artifacts/performance-debt/env.txt').trim().split('\n').map(r => [r.split('=')[0], r.slice(r.indexOf('=') + 1)]));
-    const verwacht = Object.fromEntries(Object.entries(job.env).map(([k, v]) => [k, /\$\{\{/.test(v) ? sha : v]));
-    verwacht.RTG_CPU_PROFILE_DIR = '';
-    assert.deepEqual(Object.fromEntries(Object.keys(job.env).map(k => [k, env[k]])), verwacht);
-  } finally { weg(); }
+  assert.ok(identiteit);
+  const tekst = jobTekst(['      - run: |', ...identiteit.run.split('\n').map(l => '          ' + l)], {
+    env: Object.entries(job.env).filter(([,v]) => !String(v).includes('needs.'))
+      .map(([k,v]) => '      ' + k + ': ' + JSON.stringify(String(v)))
+  });
+  const m = model(tekst, MET_STANDAARD);
+  assert.equal(m.ja, false);
+  assert.match(m.waarom, /workflow_sha|waarde van de run/);
 });
 
 /* IN HET PLAN EN IN DE BEWIJSLADDER (herstelronde 4). D4 staat de replay
@@ -1068,8 +1041,8 @@ test('een standaardwaarde speelt de replay pas als de eigenaar D4 verbreedt: per
   assert.equal(zonderProfiel.ja, true, 'de kandidaat alleen valt wel onder D4: ' + zonderProfiel.waarom);
   const pdModel = echt('performance-debt');
   assert.equal(pdModel.ja, false);
-  assert.equal(pdModel.soortReden, 'ketenwaarde');
-  assert.match(pdModel.waarom, /^ronde\.yml:\d+ leest inputs\.profile met zijn standaardwaarde/);
+  assert.equal(pdModel.soortReden, 'runnerwaarde');
+  assert.match(pdModel.waarom, /GITHUB_JOB/, 'de producent vereist zijn echte runneridentiteit voordat een standaardwaarde aan bod komt');
 
   const opties = { alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) };
   const hier = r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'performance-debt';

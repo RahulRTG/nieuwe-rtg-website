@@ -47,6 +47,8 @@ const net = require('net');
 const { spawnSync } = require('child_process');
 const W = require('./lib/werkstroom');
 const JR = require('./lib/jobreplay');
+const slots = require('./lib/voorbereidingsslot');
+const voorbereiding = require('./lib/pr-voorbereiding');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, '.cilokaal');
@@ -1016,40 +1018,20 @@ function argvVan(rij) {
    wees op zijn poort staan (PORT 35173 en 4091), en een volgende poort op die
    poort beproefde dan die wees in plaats van HEAD. De runner van de keten
    ruimt aan het eind van een job alles op. Hier draait de rij daarom via
-   scripts/lib/procesgroep.js, net als een herspeelde stap: een eigen groep,
-   de grens op de hele groep, een signaal op de ronde gaat door naar de groep,
-   en verdwijnt de ronde (ook met SIGKILL), dan gaat de groep mee. Na afloop
-   doodt draai() de groep. De uitvoer gaat naar een bestand en niet door een
-   pijp: een kleinkind dat de pijp openhoudt, hield spawnSync anders tot de
-   grens vast. */
-const PROCESGROEP = path.join(__dirname, 'lib', 'procesgroep.js');
+   het hostslot: een geregistreerde groep met gevalideerde startidentiteit.
+   De grens en signalen stoppen de hele groep. Een afzonderlijke wachter
+   bewaakt ouderverlies, ook bij SIGKILL; een onzekere afloop houdt het slot
+   vast voor inspectie. */
 const RIJGRENS = 90 * 60 * 1000;
-function draai(rij, wortel) {
-  const w = argvVan(rij);
-  const t0 = Date.now();
-  const map = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-rij-'));
-  const [log, groepen, uitslag] = ['uit.log', 'groepen', 'uitslag.json'].map(n => path.join(map, n));
-  let u = null, uit = '';
-  try {
-    const fd = fs.openSync(log, 'a');
-    try {
-      spawnSync(process.execPath, [PROCESGROEP, String(RIJGRENS), groepen, uitslag,
-        path.join(wortel || WORTEL, (rij.gat && rij.gat.werkmap) || ''), w[0], ...w.slice(1)],
-      { input: JSON.stringify(kindOmgeving(rij)), env: {}, stdio: ['pipe', fd, fd], timeout: RIJGRENS + 30000, killSignal: 'SIGKILL' });
-    } finally { fs.closeSync(fd); }
-  } finally {
-    let lijst = '';
-    try { lijst = fs.readFileSync(groepen, 'utf8'); } catch (e) { /* geen groep */ }
-    for (const g of lijst.split('\n').map(Number).filter(n => Number.isInteger(n) && n > 1)) try { process.kill(-g, 'SIGKILL'); } catch (e) { /* al weg */ }
-    try { u = JSON.parse(fs.readFileSync(uitslag, 'utf8')); } catch (e) { /* geen uitslag */ }
-    try { uit = fs.readFileSync(log, 'utf8'); } catch (e) { /* geen uitvoer */ }
-    fs.rmSync(map, { recursive: true, force: true });
-  }
-  const goed = !!u && u.status === 0 && !u.verlopen && !u.onderbroken && !u.fout;
-  const waarom = !u ? 'de rij gaf geen uitslag' : u.fout ? u.fout : u.verlopen ? 'de grens van de rij (' + duur(RIJGRENS) + ') is voorbij'
-    : u.onderbroken ? 'onderbroken met ' + u.onderbroken : null;
-  return { ok: goed, code: u && !waarom && u.status !== null ? u.status : 'afgebroken',
-    uit: uit + (waarom ? (uit && !uit.endsWith('\n') ? '\n' : '') + '[ci-lokaal] ' + waarom + '\n' : ''), ms: Date.now() - t0 };
+async function draai(rij, wortel) {
+  const w = argvVan(rij), t0 = Date.now(), root = wortel || WORTEL;
+  return slots.metHost(root, async () => {
+    const r = await slots.proces(w[0], w.slice(1), {
+      cwd: path.join(root, (rij.gat && rij.gat.werkmap) || ''), env: kindOmgeving(rij), timeout: RIJGRENS
+    });
+    return { ok: r.status === 0 && !r.signal && !r.error, code: r.error || r.signal ? 'afgebroken' : r.status,
+      uit: String(r.stdout || '') + String(r.stderr || '') + (r.error ? '\n' + r.error.message : ''), ms: Date.now() - t0 };
+  });
 }
 
 /* DE OPDRACHTREGEL VAN EEN RONDE ALS OPTIES VAN plan(). De bewijsladder tekent
@@ -1147,20 +1129,32 @@ function jobsZonderLokaleVorm() {
 /* DE RIJEN IN VOLGORDE UITVOEREN. Apart van ronde(), zodat een toets hem op een
    wegwerprepo kan draaien met een eigen `draai`: de hercontrole hieronder is
    anders alleen te zien in een echte ronde op deze werkboom. */
-function voerUit(rijen, opties) {
+async function voerUit(rijen, opties = {}) {
+  return slots.metHost(opties.wortel || WORTEL, () => voerBinnen(rijen, opties), { hostslot: opties.hostslot });
+}
+async function voerBinnen(rijen, opties) {
   const o = opties || {};
+  const vroeg = await (o.bronpoort || voorbereiding.bronpoort)(o.wortel || WORTEL);
+  const controleer = () => { slots.controleer(); voorbereiding.zelfde(o.wortel || WORTEL, vroeg.kandidaat); };
   const doe = o.draai || draai;
   const log = o.log || (t => console.log(t));
   const schrijf = o.log || (t => process.stdout.write(t));
   const boek = o.boek || { poorten: {} };
+  boek.kandidaat = vroeg.kandidaat;
+  boek.ronde = require('crypto').randomUUID();
+  boek.uitvoering = o.draai || o.herspeel ? 'fixture' : 'echt';
+  boek.poorten = {};
+  delete boek.fout; delete boek.ongeldig;
   const vast = new Set();
   const replays = new Map();
   let gezakt = 0, gedraaid = 0, vuil = 0;
-  let werkstroom = null;
+  let werkstroom = null, stopReeks = null;
   /* public/dist zoals de job van de rij het ziet (scripts/lib/bouwsel.js). */
   const bouwsel = require('./lib/bouwsel').perRij(path.join(o.wortel || WORTEL, 'public', 'dist'));
   try {
     for (const rij of rijen) {
+      if (gezakt && rij.reeks !== stopReeks) break;
+      controleer();
       if (rij.gat.werkstroom !== werkstroom) {
         werkstroom = rij.gat.werkstroom;
         log('\n' + K.vet + werkstroom + K.uit);
@@ -1174,8 +1168,11 @@ function voerUit(rijen, opties) {
         continue;
       }
       if (rij.reeks) {
-        const r = herspeeld(rij, rijen, replays, Object.assign({}, o, { log }));
+        vast.add(rij);
+        const r = await herspeeld(rij, rijen, replays, Object.assign({}, o, { log, bronpoort: async () => vroeg }));
         gezakt += r.gezakt; gedraaid += r.gedraaid;
+        controleer();
+        if (r.gezakt) stopReeks = rij.reeks;
         continue;
       }
       /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
@@ -1195,16 +1192,26 @@ function voerUit(rijen, opties) {
       schrijf('  ' + rij.naam.padEnd(26));
       vast.add(rij);
       let r;
-      try { bouwsel.voor(rij.bouwVooraf); r = doe(rij, o.wortel); } finally { bouwsel.na(); }
+      try { bouwsel.voor(rij.bouwVooraf); r = await doe(rij, o.wortel); } finally { bouwsel.na(); }
       gedraaid++;
       boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
       log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + vormTekst(rij) + K.uit);
       if (!r.ok) {
         gezakt++;
         log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+        break;
       }
+      controleer();
     }
+  } catch (e) {
+    gezakt++; vuil++; boek.fout = e.message; boek.ongeldig = true;
+    log('[ci-lokaal] ' + e.message);
   } finally { bouwsel.klaar(); }
+  for (const rij of rijen) if (rij.stand === 'draait' && !vast.has(rij)) {
+    rij.stand = 'niet-gedraaid'; rij.waarom = boek.fout || 'gestopt na een gezakte poort';
+  }
+  boek.rijen = rijen.map(r => ({ sleutel: r.sleutel, stand: r.stand, waarom: r.waarom,
+    uitslag: boek.poorten[r.sleutel]?.uitslag || 'niet-gedraaid' }));
   return { gezakt, gedraaid, boek, vuil };
 }
 
@@ -1214,14 +1221,14 @@ function voerUit(rijen, opties) {
    tijdslimiet) is nooit `staat` maar NIET GEDRAAID. Een stap zonder poort die
    zakt (npm ci, de checkout, een controle op de kandidaat), laat de job in de
    keten zakken, en telt hier dus ook als gezakt. */
-function herspeeld(rij, rijen, replays, o) {
+async function herspeeld(rij, rijen, replays, o) {
   const log = o.log;
   let gezakt = 0, gedraaid = 0;
   let uitslag = replays.get(rij.reeks);
   if (!uitslag) {
     log('  ' + K.vet + 'herspeeld' + K.uit + K.dim + '  ' + rij.reeks + ' in een wegwerpwerkboom op HEAD (niet-vastgelegd werk doet niet mee)' + K.uit);
     try {
-      uitslag = (o.herspeel || JR.speel)(rij.replayModel, { wortel: o.wortel, log: s => log(K.dim + '    ' +
+      uitslag = await (o.herspeel || JR.speel)(rij.replayModel, { wortel: o.wortel, bronpoort: o.bronpoort, log: s => log(K.dim + '    ' +
         String(s.naam || s.id || s.soort).padEnd(46) + ' ' + s.outcome + (s.melding ? ' (' + s.melding + ')' : '') + K.uit) });
     } catch (e) { uitslag = { fout: e.message, stappen: [] }; }
     replays.set(rij.reeks, uitslag);
@@ -1264,7 +1271,7 @@ function herspeeld(rij, rijen, replays, o) {
    opdrachtregel. Zo is te toetsen dat --eis-schoon ook echt gelezen wordt: de
    exitcode en de argumenten van de laag waren getoetst, de draad ertussen
    niet. */
-function ronde(opties) {
+async function ronde(opties) {
   const o = opties || {};
   const args = o.argv || process.argv;
   const rijen = o.rijen || plan();
@@ -1295,7 +1302,7 @@ function ronde(opties) {
   const gepland = new Set(rijen.filter(r => r.stand === 'draait'));
   const boek = register(o.register);
   boek.poorten = boek.poorten || {};
-  const { gezakt, gedraaid, vuil } = voerUit(rijen, { boek, wortel: o.wortel, draai: o.draai, log: o.log });
+  const { gezakt, gedraaid, vuil } = await voerUit(rijen, { ...o, boek });
 
   boek.stempel = new Date().toISOString();
   try { fs.writeFileSync(o.register || REGISTER, JSON.stringify(boek, null, 2) + '\n'); } catch (e) {}
@@ -1426,4 +1433,5 @@ function controle() {
 module.exports = { schoneCheckout, voorzieningStaat, npmAnders, vastgelegdeBrowser, gitRef, plan, planOpties, voerUit, draai, argvVan, vormTekst, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
   woorden, argsVan, controle, oordeelVan, eindcode, eisenVan, ronde, refStand, REGISTER };
 
-if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();
+if (require.main === module) Promise.resolve().then(() => CONTROLE ? controle() : ronde())
+  .then(code => { process.exitCode = code; }).catch(e => { console.error('[ci-lokaal] ' + e.message); process.exitCode = e.exitcode || 1; });

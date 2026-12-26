@@ -38,6 +38,31 @@ const WORTEL = path.join(__dirname, '..');
 const NODE_EIS = 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim();
 const kwal = require('../scripts/kwalificatie');
 const WAARDEN = { GITHUB_SHA: 'c'.repeat(40), RTG_CANDIDATE_IMAGE: 'lokaal:app', RTG_CANDIDATE_BACKUP_IMAGE: 'lokaal:backup' };
+async function metFixtureHost(werk) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-test-hostslot-'));
+  const hostslot = path.join(map, 'host.lock');
+  try { return await require('../scripts/lib/voorbereidingsslot').metHost(__dirname, werk, { hostslot }); }
+  finally { if (!fs.existsSync(hostslot)) fs.rmSync(map, { recursive: true, force: true }); }
+}
+const draaiFixture = (...args) => metFixtureHost(() => require('../scripts/slotsuite').draai(...args));
+
+
+// Kleine uitvoerfixtures gebruiken een eigen schone kandidaat en hostslot.
+// De achttien echte broncontroles worden afzonderlijk door de voorbereiding getoetst.
+function kleineBron() {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-keten-protocol-'));
+  const root = path.join(map, 'bron'); fs.mkdirSync(root);
+  const git = (...args) => require('child_process').execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+  git('init', '-q'); git('config', 'user.name', 'fixture'); git('config', 'user.email', 'fixture@rtg.invalid');
+  fs.writeFileSync(path.join(root, 'bron.txt'), 'vast'); git('add', '.'); git('commit', '-qm', 'fixture');
+  return { map, root, weg: () => fs.rmSync(map, { recursive: true, force: true }) };
+}
+async function suiteFixture(slot, opties) {
+  const f = kleineBron();
+  try { return await slot.suite({ boom: f.root, hostslot: path.join(f.map, 'host.lock'),
+    bronpoort: async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) }), ...opties }); }
+  finally { f.weg(); }
+}
 
 test('het lokale kwalificatieplan is de bouw en de voor-controle van release-image.yml, in die volgorde', () => {
   const plan = kwal.lokaalPlan(WORTEL, WAARDEN).map(s => s.argv.join(' '));
@@ -290,11 +315,20 @@ test('de eisen: een vuile werkboom of geen docker-daemon zakt, en er is geen der
   assert.match(kwal.eisen('', null), /docker-daemon/);
 });
 
-test('--lokaal zonder docker-daemon zakt met exitcode 1, en raakt niets aan', () => {
-  const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/kwalificatie.js'), '--lokaal'],
-    { cwd: WORTEL, encoding: 'utf8', env: { ...process.env, DOCKER_HOST: 'unix:///nergens/docker.sock' } });
-  assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stderr, /niet schoon|docker-daemon/);
+test('--lokaal stopt bij de rode bronpoort voor iedere docker-aanroep', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kwal-bronpoort-'));
+  try {
+    const vooraf = path.join(map, 'vooraf.js');
+    fs.writeFileSync(vooraf, `const slots=require(${JSON.stringify(require.resolve('../scripts/lib/voorbereidingsslot'))}),host=slots.metHost;
+      slots.metHost=(root,werk,opties)=>host(root,werk,{...opties,hostslot:${JSON.stringify(path.join(map, 'host.lock'))}});
+      require(${JSON.stringify(require.resolve('../scripts/lib/pr-voorbereiding'))}).bronpoort=async()=>{throw new Error('fixture: rode bronpoort');};
+      const cp=require('child_process'),oud=cp.spawnSync;cp.spawnSync=(cmd,...args)=>{if(cmd==='docker')throw new Error('Docker mocht niet starten');return oud(cmd,...args);};`);
+    const r = spawnSync(process.execPath, ['--require', vooraf, path.join(WORTEL, 'scripts/kwalificatie.js'), '--lokaal'],
+      { cwd: WORTEL, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /fixture: rode bronpoort/);
+    assert.doesNotMatch(r.stderr, /Docker mocht niet starten/);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
 test('toetsroutes --naar schrijft de kaart naar dat pad en niet in de repository', () => {
@@ -465,7 +499,7 @@ test('de Slotsuite: in haar echte volgorde ziet de kwalificatie een schone werkb
       stappen: [[l.id, schrijvers.includes(l.id) ? schrijf : niets]] }));
     const peil = (naam, gat, vers) => /^schone-/.test(naam) ? C.voorzieningStaat(naam, gat, vers, repo) : { er: true };
     assert.deepEqual(slot.laagMist(lagen.find(l => l.id === 'kwalificatie'), peil), [], 'voor de ronde is de boom schoon');
-    assert.equal(await slot.suite({ lagen, peil, rapport: false }), 0, 'de kwalificatie zakte op een werkboom die een eerdere laag vuil maakte');
+    assert.equal(await suiteFixture(slot, { lagen, peil, boom: repo, rapport: false }), 1, 'de eerste schrijvende laag stopt de kandidaat');
     assert.notEqual(git('status', '--porcelain').stdout, '', 'de schrijvers schreven wel');
     const plek = id => slot.LAGEN.findIndex(l => l.id === id);
     for (const id of schrijvers) assert.ok(plek('kwalificatie') < plek(id), 'de kwalificatie staat voor ' + id);
@@ -474,7 +508,7 @@ test('de Slotsuite: in haar echte volgorde ziet de kwalificatie een schone werkb
 });
 
 test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet later', async () => {
-  const r = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
+  const r = await draaiFixture(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
   assert.equal(r.ok, false, 'over de grens is gezakt');
   assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
 });
@@ -491,7 +525,7 @@ test('de Slotsuite: een stap die een proces op de achtergrond achterlaat, is met
   const leeft = pid => { try { return !/^\d+ \(.*\) Z/.test(fs.readFileSync('/proc/' + pid + '/stat', 'utf8')); } catch (e) { return false; } };
   let pid = null;
   try {
-    const stap = require('../scripts/slotsuite').draai('bash', ['-c', 'sleep 30 & echo $! > "$1"; echo klaar', 'stap', pidBestand], {}, map, 20000);
+    const stap = draaiFixture('bash', ['-c', 'sleep 30 & echo $! > "$1"; echo klaar', 'stap', pidBestand], {}, map, 20000);
     const r = await Promise.race([stap, new Promise(k => setTimeout(() => k(null), 5000))]);
     pid = Number(fs.readFileSync(pidBestand, 'utf8'));
     assert.ok(r, 'de stap hangt op het proces op de achtergrond');
@@ -705,9 +739,9 @@ test('de Slotsuite: een harde laag zonder wat hij eist, draait niets, en de rond
     const merk = path.join(map, 'gedraaid');
     const laag = eist => ({ id: 'proef', naam: 'PROEF', hard: true, eist, stappen: [['merk',
       [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
-    assert.equal(await slot.suite({ lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde is niet groen');
+    assert.equal(await suiteFixture(slot, { lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde is niet groen');
     assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
-    assert.equal(await slot.suite({ lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
+    assert.equal(await suiteFixture(slot, { lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
     assert.equal(fs.existsSync(merk), true, 'met de voorziening draait de laag gewoon');
     assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
@@ -728,18 +762,18 @@ test('de Slotsuite: de map van de ronde gaat weg, en blijft alleen na een gezakt
     JSON.stringify(journaal) + ', "x"); process.exit(' + code + ')']]]] });
   const log = console.log;
   try {
-    assert.equal(await slot.suite({ lagen: [laag(0)], rapport }), 0);
+    assert.equal(await suiteFixture(slot, { lagen: [laag(0)], rapport }), 0);
     assert.equal(fs.existsSync(slot.RONDE), false, 'na een ronde die staat, is de map weg');
     assert.doesNotMatch(fs.readFileSync(rapport, 'utf8'), /blijft staan/);
     let uit = '';
     console.log = (...a) => { uit += a.join(' ') + '\n'; };
-    const code = await slot.suite({ lagen: [laag(1)], rapport });
+    const code = await suiteFixture(slot, { lagen: [laag(1)], rapport });
     console.log = log;
     assert.equal(code, 1);
     assert.equal(fs.readFileSync(journaal, 'utf8'), 'x', 'na een gezakte laag blijft de map staan, met wat de laag schreef');
     assert.ok(fs.readFileSync(rapport, 'utf8').includes('`' + slot.RONDE + '`'), 'het rapport zegt waar');
     assert.ok(uit.includes('rondemap      : ' + slot.RONDE), 'het slotoordeel ook: ' + uit);
-    assert.equal(await slot.suite({ lagen: [laag(0)], rapport: false }), 0);
+    assert.equal(await suiteFixture(slot, { lagen: [laag(0)], rapport: false }), 0);
     assert.equal(fs.existsSync(slot.RONDE), false);
   } finally {
     console.log = log;
@@ -782,7 +816,7 @@ test('de Slotsuite: een laag zonder wat hij eist, heet NIET GEDRAAID met de rede
   const laag = (id, extra, js) => Object.assign({ id, naam: id.toUpperCase(), hard: true, stappen: [['stap', [process.execPath, ['-e', js || '']]]] }, extra);
   const nergens = { eist: ['gitref:origin/rtg-bestaat-hier-nergens'] };
   try {
-    let r = await stil(() => slot.suite({ lagen: [laag('goed'), laag('mist', nergens)], rapport }));
+    let r = await stil(() => suiteFixture(slot, { lagen: [laag('goed'), laag('mist', nergens)], rapport }));
     assert.equal(r.code, 1, 'een harde laag die niet draaide, is geen geslaagde laag');
     let { tekst, blok } = lees(slot, rapport);
     assert.match(tekst, /^\| MIST \| NIET GEDRAAID \| - \| ontbreekt: origin\/rtg-bestaat-hier-nergens bestaat hier niet/m);
@@ -797,14 +831,15 @@ test('de Slotsuite: een laag zonder wat hij eist, heet NIET GEDRAAID met de rede
     assert.ok(tekst.includes('De map van deze ronde blijft staan, met wat de lagen daar schreven: `' + slot.RONDE + '`.'), tekst);
     assert.ok(r.uit.includes('rondemap      : ' + slot.RONDE), r.uit);
     /* Naast een gezakte laag: het oordeel noemt ze allebei. */
-    r = await stil(() => slot.suite({ lagen: [laag('zakt', {}, 'process.exit(3)'), laag('mist', nergens)], rapport }));
+    r = await stil(() => suiteFixture(slot, { lagen: [laag('zakt', {}, 'process.exit(3)'), laag('mist', nergens)], rapport }));
     assert.equal(r.code, 1);
     ({ tekst, blok } = lees(slot, rapport));
-    assert.match(tekst, /\*\*GEZAKT\*\* -- 1 laag\(en\) staan niet\. En 1 harde laag draaide niet: MIST\./);
-    assert.deepEqual([blok.gezakt, blok.nietGedraaid], [1, 1]);
-    assert.match(r.uit, /OORDEEL {7}: 1 LAAG\/LAGEN GEZAKT, 1 NIET GEDRAAID/);
+    assert.match(tekst, /\*\*GEZAKT\*\* -- 1 laag\(en\) staan niet\./);
+    assert.deepEqual([blok.gezakt, blok.nietGedraaid], [1, 0]);
+    assert.doesNotMatch(tekst, /^\| MIST \|/m, 'na een harde fout wordt geen volgende laag onderzocht');
+    assert.match(r.uit, /OORDEEL {7}: 1 LAAG\/LAGEN GEZAKT/);
     /* Een zachte laag die niet draaide, maakt de ronde niet rood. */
-    r = await stil(() => slot.suite({ lagen: [laag('goed'), laag('zacht', Object.assign({ hard: false }, nergens))], rapport }));
+    r = await stil(() => suiteFixture(slot, { lagen: [laag('goed'), laag('zacht', Object.assign({ hard: false }, nergens))], rapport }));
     assert.equal(r.code, 0);
     assert.match(lees(slot, rapport).tekst, /^\| ZACHT \| NIET GEDRAAID \|/m);
   } finally {
@@ -828,7 +863,7 @@ test('de Slotsuite: een ronde waarin geen laag draaide, schrijft toch haar rappo
     stappen: [['stap', [process.execPath, ['-e', '']]]] };
   fs.rmSync(slot.RONDE, { recursive: true, force: true });
   try {
-    const r = await stil(() => slot.suite({ lagen: [laag] }));
+    const r = await stil(() => suiteFixture(slot, { lagen: [laag] }));
     assert.equal(r.code, 1, 'een harde laag die niet draaide, is geen geslaagde laag: ' + r.uit);
     assert.match(r.uit, /NIET GEDRAAID {2}de laag eist wat hier ontbreekt/);
     assert.equal(fs.existsSync(rapport), true, 'het rapport staat in de map van de ronde, ook als geen laag die map maakte');
@@ -840,7 +875,7 @@ test('de Slotsuite: een ronde waarin geen laag draaide, schrijft toch haar rappo
     assert.match(r.uit, /OORDEEL {7}: NIET GROEN -- 1 LAAG\/LAGEN NIET GEDRAAID/);
     /* En een eigen pad in een map die er nog niet is: de map van HET RAPPORT, niet die van de ronde. */
     const elders = path.join(map, 'diep', 'dieper', 'RAPPORT.md');
-    assert.equal((await stil(() => slot.suite({ lagen: [laag], rapport: elders }))).code, 1);
+    assert.equal((await stil(() => suiteFixture(slot, { lagen: [laag], rapport: elders }))).code, 1);
     assert.match(lees(slot, elders).tekst, /^\| MIST \| NIET GEDRAAID \|/m);
     assert.equal(fs.existsSync(slot.RONDE), false, 'en dan maakt het rapport de map van de ronde niet');
   } finally {
@@ -869,7 +904,7 @@ test('de Slotsuite: de dekking volgt uit de lagen die haar invoer schrijven, en 
   const laag = (id, extra, js) => Object.assign({ id, naam: id.toUpperCase(), hard: true, stappen: [['stap', [process.execPath, ['-e', js || '']]]] }, extra);
   const dekking = laag('dekking', { volgtUit: ['tests', 'schermen'] }, 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")');
   try {
-    let r = await stil(() => slot.suite({ lagen: [laag('tests', { eist: ['gitref:origin/rtg-bestaat-hier-nergens'] }), laag('schermen'), dekking], rapport }));
+    let r = await stil(() => suiteFixture(slot, { lagen: [laag('tests', { eist: ['gitref:origin/rtg-bestaat-hier-nergens'] }), laag('schermen'), dekking], rapport }));
     assert.equal(r.code, 1);
     assert.equal(fs.existsSync(merk), false, 'de dekking draaide zonder haar invoer');
     const t = lees(slot, rapport).tekst;
@@ -880,17 +915,17 @@ test('de Slotsuite: de dekking volgt uit de lagen die haar invoer schrijven, en 
        starten, heeft niet gedraaid. */
     const nep = nepDocker({});
     try {
-      r = await stil(() => slot.suite({ lagen: [laag('schermen', { diensten: PROEFDIENSTEN() }), dekking], rapport,
+      r = await stil(() => suiteFixture(slot, { lagen: [laag('schermen', { diensten: PROEFDIENSTEN() }), dekking], rapport,
         diensten: { docker: nep.docker, bezet: () => true } }));
     } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
     assert.equal(r.code, 1);
     assert.equal(fs.existsSync(merk), false);
-    assert.match(lees(slot, rapport).tekst, /^\| DEKKING \| NIET GEDRAAID \| - \| volgt uit tests en schermen, en tests en schermen draaiden deze ronde niet \|$/m);
+    assert.doesNotMatch(lees(slot, rapport).tekst, /^\| DEKKING \|/m, 'harde dienstenfout stopt verdere uitvoering');
     /* Een laag die draaide en zakte, heeft wel gedraaid: dan meet de dekking
        wat er is, en zakt ze op haar eigen invoer als die er niet is. */
-    r = await stil(() => slot.suite({ lagen: [laag('tests', {}, 'process.exit(1)'), laag('schermen'), dekking], rapport }));
+    r = await stil(() => suiteFixture(slot, { lagen: [laag('tests', {}, 'process.exit(1)'), laag('schermen'), dekking], rapport }));
     assert.equal(r.code, 1);
-    assert.equal(fs.existsSync(merk), true, 'na een gezakte, maar gedraaide laag draait de dekking');
+    assert.equal(fs.existsSync(merk), false, 'een harde fout stopt ook de afgeleide laag');
   } finally {
     fs.rmSync(map, { recursive: true, force: true });
     fs.rmSync(slot.RONDE, { recursive: true, force: true });
@@ -909,13 +944,12 @@ test('de Slotsuite: de hele uitvoer van elke stap blijft in de map van de ronde,
     ['scherf 1/4', [process.execPath, ['-e', zakker]]],
     ['goed', [process.execPath, ['-e', 'console.log("alles goed"); console.error("op stderr")']]]] }];
   try {
-    const r = await stil(() => slot.suite({ lagen, rapport }));
+    const r = await stil(() => suiteFixture(slot, { lagen, rapport }));
     assert.equal(r.code, 1);
     const log1 = path.join(slot.RONDE, 'uitvoer', 'proef', '01-scherf-1-4.log');
     const log2 = path.join(slot.RONDE, 'uitvoer', 'proef', '02-goed.log');
     assert.equal(fs.readFileSync(log1, 'utf8'), regels.join('\n') + '\n', 'de hele uitvoer van de gezakte stap');
-    assert.match(fs.readFileSync(log2, 'utf8'), /alles goed/);
-    assert.match(fs.readFileSync(log2, 'utf8'), /op stderr/);
+    assert.equal(fs.existsSync(log2), false, 'de stap na een fout draait niet');
     const t = fs.readFileSync(rapport, 'utf8');
     const deel = t.slice(t.indexOf('## Wat zakte'));
     assert.ok(t.includes('## Wat zakte'), t);
@@ -935,7 +969,7 @@ test('de Slotsuite: de hele uitvoer van elke stap blijft in de map van de ronde,
 });
 
 
-test('de Slotsuite laat de werkboom zoals hij was: wat een laag erin schrijft en het rapport landen in de map van de ronde', async () => {
+test('de Slotsuite bewaart gewijzigde bron en stopt zonder haar automatisch terug te zetten', async () => {
   const slot = require('../scripts/slotsuite');
   const C = require('../scripts/ci-lokaal');
   /* Elke laag met stappen bewaakt de boom; de bouw niet, want die schrijft het
@@ -962,33 +996,18 @@ test('de Slotsuite laat de werkboom zoals hij was: wat een laag erin schrijft en
       { id: 'schrijver', naam: 'SCHRIJVER', hard: true, boomwacht: true, stappen: [['schrijf', [process.execPath, ['-e', js]]]] },
       { id: 'schoon', naam: 'SCHOON', hard: true, boomwacht: true, eist: ['schone-checkout'], stappen: [['merk',
         [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] }];
-    const r = await stil(() => slot.suite({ lagen, peil, boom: repo }));
-    assert.equal(r.code, 0, r.uit);
-    assert.equal(git('status', '--porcelain').stdout, '', 'de boom is na de ronde zoals hij was');
-    assert.equal(fs.existsSync(merk), true, 'de laag erna zag een schone checkout');
-    const bewaard = path.join(slot.RONDE, 'boom', 'schrijver');
-    assert.equal(fs.readFileSync(path.join(bewaard, 'LAATSTE_METING.json'), 'utf8'), '{"nieuw":1}\n', 'de meting is niet verloren');
-    assert.equal(fs.readFileSync(path.join(bewaard, 'NIEUW.txt'), 'utf8'), 'n');
-    assert.equal(fs.readFileSync(path.join(repo, 'genegeerd', 'x'), 'utf8'), 'g', 'wat genegeerd is, blijft staan');
-    const eigen = path.join(slot.RONDE, 'RAPPORT-SLOTSUITE.md');
-    const t = fs.readFileSync(eigen, 'utf8');
-    assert.match(t, /^\| SCHRIJVER \| staat \| [^|]+ \| alle stappen staan; schreef in de werkboom en staat weer zoals hij was: LAATSTE_METING\.json, NIEUW\.txt, WEG\.json \(bewaard in `[^`]+`\) \|$/m);
-    assert.equal(fs.readFileSync(geheugen, 'utf8'), voor, 'het rapport in de repository bleef zoals het was');
-    assert.ok(r.uit.includes('rapport       : ' + eigen), r.uit);
-    /* Het oordeel zegt dat er iets is teruggezet, en waar het staat: schreef iemand
-       anders tijdens de ronde in deze werkboom, dan staat dat werk alleen nog daar
-       (naherstel 1, tegenkeuring). */
-    assert.ok(t.includes('**Let op** -- de boomwacht zette terug wat lagen tijdens de ronde in de werkboom schreven: SCHRIJVER (LAATSTE_METING.json, NIEUW.txt, WEG.json).' +
-      ' Schreef iemand anders in die tijd in deze werkboom, dan staat dat werk nu alleen in `' + path.join(slot.RONDE, 'boom') + '`.'), t);
-    assert.ok(r.uit.includes('let op        : de boomwacht zette 3 bestand(en) terug; bewaard in ' + path.join(slot.RONDE, 'boom')), r.uit);
-    assert.deepEqual(fs.readdirSync(slot.RONDE).sort(), ['RAPPORT-SLOTSUITE.md', 'boom'], 'na een groene ronde blijven alleen het rapport en wat de boom terug kreeg');
-    /* Een bestand dat al vuil was en dat de laag verandert, is niet terug te
-       zetten: de laag zakt, en de boom houdt wat de laag schreef. */
-    fs.writeFileSync(path.join(repo, 'LAATSTE_METING.json'), '{"eigen":1}\n');
-    const r2 = await stil(() => slot.suite({ lagen: lagen.slice(0, 1), boom: repo, rapport: false }));
-    assert.equal(r2.code, 1);
-    assert.match(r2.uit, /de laag veranderde wat al vuil was, en dat staat er nog: LAATSTE_METING\.json/);
+    const r = await stil(() => suiteFixture(slot, { lagen, peil, boom: repo }));
+    assert.equal(r.code, 1, r.uit);
+    assert.notEqual(git('status', '--porcelain').stdout, '');
+    assert.equal(fs.existsSync(merk), false, 'de volgende laag draait niet');
     assert.equal(fs.readFileSync(path.join(repo, 'LAATSTE_METING.json'), 'utf8'), '{"nieuw":1}\n');
+    assert.equal(fs.readFileSync(path.join(repo, 'NIEUW.txt'), 'utf8'), 'n');
+    assert.equal(fs.existsSync(path.join(repo, 'WEG.json')), false);
+    assert.equal(fs.readFileSync(path.join(repo, 'genegeerd', 'x'), 'utf8'), 'g');
+    assert.equal(fs.readFileSync(geheugen, 'utf8'), voor);
+    fs.writeFileSync(path.join(repo, 'LAATSTE_METING.json'), '{"eigen":1}\n');
+    await assert.rejects(suiteFixture(slot, { lagen, boom: repo, rapport: false }), /Kandidaat is niet schoon/);
+    assert.equal(fs.readFileSync(path.join(repo, 'LAATSTE_METING.json'), 'utf8'), '{"eigen":1}\n');
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
     fs.rmSync(merk, { force: true });
@@ -1006,7 +1025,7 @@ test('de Slotsuite: een bouw die zakt, staat in Wat zakte met zijn uitvoer', asy
   const rapport = path.join(map, 'RAPPORT.md');
   const lagen = [{ id: 'bouw', naam: 'DE BOUW', hard: true, bouw: [process.execPath, ['-e', 'console.log("de bouwfout"); process.exit(2)']] }];
   try {
-    const r = await stil(() => slot.suite({ lagen, rapport }));
+    const r = await stil(() => suiteFixture(slot, { lagen, rapport }));
     assert.equal(r.code, 1, r.uit);
     const t = fs.readFileSync(rapport, 'utf8');
     const deel = t.slice(t.indexOf('## Wat zakte'));
@@ -1030,10 +1049,11 @@ test('de Slotsuite: een bouw die zakt, staat in Wat zakte met zijn uitvoer', asy
 test('de Slotsuite met --alleen: het oordeel noemt de harde lagen die niet doorlopen zijn', () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-alleen-'));
   const rapport = path.join(map, 'RAPPORT.md');
+  const f = kleineBron();
   const js = 'process.argv.splice(1, process.argv.length, "-", "--alleen=goed");' +
     ' const s = require(' + JSON.stringify(path.join(__dirname, '..', 'scripts', 'slotsuite.js')) + ');' +
     ' const laag = (id, hard) => ({ id, naam: id.toUpperCase(), hard, stappen: [["stap", [process.execPath, ["-e", ""]]]] });' +
-    ' s.suite({ lagen: [laag("goed", true), laag("ander", true), laag("zacht", false)], rapport: ' + JSON.stringify(rapport) + ' })' +
+    ' s.suite({ boom:' + JSON.stringify(f.root) + ',hostslot:' + JSON.stringify(path.join(map, 'host.lock')) + ',bronpoort: async root=>({kandidaat:require(' + JSON.stringify(require.resolve('../scripts/lib/pr-voorbereiding')) + ').kandidaat(root)}), lagen: [laag("goed", true), laag("ander", true), laag("zacht", false)], rapport: ' + JSON.stringify(rapport) + ' })' +
     '.then(c => { require("fs").rmSync(s.RONDE, { recursive: true, force: true }); process.exit(c); });';
   try {
     const r = spawnSync(process.execPath, ['-e', js], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 120000 });
@@ -1042,7 +1062,7 @@ test('de Slotsuite met --alleen: het oordeel noemt de harde lagen die niet doorl
     assert.doesNotMatch(t, /elke laag is doorlopen/);
     assert.ok(t.includes('**STAAT VOOR DE GEVRAAGDE LAGEN** -- 1 harde laag niet doorlopen (--snel of --alleen): ANDER. Dat is geen volle ronde.'), t);
     assert.match(r.stdout.replace(/\x1b\[[0-9;]*m/g, ''), /OORDEEL {7}: STAAT VOOR DE GEVRAAGDE LAGEN -- 1 HARDE LAAG\/LAGEN OVERGESLAGEN/);
-  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  } finally { f.weg(); fs.rmSync(map, { recursive: true, force: true }); }
   /* En de kop zegt het ook (naherstel 2, tegenkeuring): wie alleen de
      exitcode leest, las daar "0 = alles staat" voor een ronde zonder keten,
      kwalificatie of dekking. */
@@ -1062,9 +1082,8 @@ test('de Slotsuite: een laag met boomwacht in een boom die git niet kan lezen, z
   const lagen = [{ id: 'schrijver', naam: 'SCHRIJVER', hard: true, boomwacht: true, stappen: [['schrijf',
     [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(path.join(map, 'x.txt')) + ', "x")']]]] }];
   try {
-    const r = await stil(() => slot.suite({ lagen, boom: map, rapport: false }));
-    assert.equal(r.code, 1, r.uit);
-    assert.match(r.uit, /GEZAKT {2}de laag veranderde wat al vuil was, en dat staat er nog: de stand van de werkboom is hier niet te lezen \(git status\)/);
+    await assert.rejects(suiteFixture(slot, { lagen, boom: map, rapport: false }), /git status|not a git repository/);
+    assert.equal(fs.existsSync(path.join(map, 'x.txt')), false);
   } finally {
     fs.rmSync(map, { recursive: true, force: true });
     fs.rmSync(slot.RONDE, { recursive: true, force: true });
@@ -1091,14 +1110,14 @@ test('de Slotsuite: een tweede ronde in hetzelfde proces ziet niets van de eerst
   try {
     console.log = () => {};
     console.error = () => {};
-    assert.equal(await slot.suite({ lagen: [laag(schrijf)], rapport: false }), 1);
+    assert.equal(await suiteFixture(slot, { lagen: [laag(schrijf)], rapport: false }), 1);
     assert.equal(fs.readFileSync(spoor, 'utf8'), 'x', 'de opzet: na een gezakte laag blijft de map staan');
-    assert.equal(await slot.suite({ lagen: [laag(leeg)], rapport: false }), 0, 'de tweede ronde zag wat de eerste schreef');
+    assert.equal(await suiteFixture(slot, { lagen: [laag(leeg)], rapport: false }), 0, 'de tweede ronde zag wat de eerste schreef');
     /* Een bouwsel dat nog opzij staat, gaat niet weg met de map. */
     const opzij = path.join(slot.RONDE, 'bouwsel', 'van-de-bouw');
     fs.mkdirSync(opzij, { recursive: true });
     fs.writeFileSync(path.join(opzij, 'bundel.js'), 'x');
-    assert.equal(await slot.suite({ lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een bouwsel opzij begint geen ronde');
+    assert.equal(await suiteFixture(slot, { lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een bouwsel opzij begint geen ronde');
     assert.equal(fs.readFileSync(path.join(opzij, 'bundel.js'), 'utf8'), 'x', 'en het bouwsel staat er nog');
     /* Net zo met de map motor/target die opzij staat (tegenkeuring D3 ronde 2,
        mutant SS1): c89f726a beloofde het voor bouwsel en motor, en alleen het
@@ -1107,7 +1126,7 @@ test('de Slotsuite: een tweede ronde in hetzelfde proces ziet niets van de eerst
     const motor = path.join(slot.RONDE, 'motor', 'van-de-bouw');
     fs.mkdirSync(motor, { recursive: true });
     fs.writeFileSync(path.join(motor, 'rtg-motor'), 'x');
-    assert.equal(await slot.suite({ lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een motor opzij begint geen ronde');
+    assert.equal(await suiteFixture(slot, { lagen: [laag('process.exit(0)')], rapport: false }), 1, 'met een motor opzij begint geen ronde');
     assert.equal(fs.readFileSync(path.join(motor, 'rtg-motor'), 'utf8'), 'x', 'en de motor staat er nog');
   } finally {
     console.log = log;
@@ -1168,13 +1187,13 @@ test('de Slotsuite: een stap draait eerst zijn voorhaak en na een geslaagde stap
     const been = (haken, code) => ['been', [process.execPath, ['-e', 'require("fs").appendFileSync("log", "been "); process.exit(' + (code || 0) + ')'],
       {}, map, undefined, haken]];
     const laag = (haken, code) => ({ id: 'proef', naam: 'PROEF', hard: true, stappen: [been(haken, code)] });
-    assert.equal(await slot.suite({ lagen: [laag({ voor: ['prehaak'], na: ['posthaak'] })], rapport: false }), 0);
+    assert.equal(await suiteFixture(slot, { lagen: [laag({ voor: ['prehaak'], na: ['posthaak'] })], rapport: false }), 0);
     assert.equal(fs.readFileSync(log, 'utf8'), 'voor been na ', 'npm draait de haken voor en na het script');
     fs.rmSync(log);
-    assert.equal(await slot.suite({ lagen: [laag({ voor: ['prehaak'], na: ['posthaak'] }, 1)], rapport: false }), 1);
+    assert.equal(await suiteFixture(slot, { lagen: [laag({ voor: ['prehaak'], na: ['posthaak'] }, 1)], rapport: false }), 1);
     assert.equal(fs.readFileSync(log, 'utf8'), 'voor been ', 'na een gezakt script draait npm de nahaak niet');
     fs.rmSync(log);
-    assert.equal(await slot.suite({ lagen: [laag({ voor: ['prezakt'], na: [] })], rapport: false }), 1, 'een gezakte voorhaak laat het been zakken');
+    assert.equal(await suiteFixture(slot, { lagen: [laag({ voor: ['prezakt'], na: [] })], rapport: false }), 1, 'een gezakte voorhaak laat het been zakken');
     assert.equal(fs.existsSync(log), false, 'en het been draait dan niet');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
@@ -1192,7 +1211,7 @@ test('de Slotsuite: een laag met benen van de keten ziet geen motor van een eerd
     const merk = { keten: { werkstroom: 'ci.yml', regel: 1, doel: 'scripts/check.js' } };
     const lagen = [{ id: 'keten', naam: 'KETEN', hard: true, stappen: [['een', ziet('een.json', true), merk], ['twee', ziet('twee.json'), merk]] },
       { id: 'eigen', naam: 'EIGEN', hard: true, stappen: [['drie', ziet('drie.json')]] }];
-    assert.equal(await slot.suite({ lagen, rapport: false, motor, bouwsel: path.join(map, 'dist') }), 0);
+    assert.equal(await suiteFixture(slot, { lagen, rapport: false, motor, bouwsel: path.join(map, 'dist') }), 0);
     const lees = naam => JSON.parse(fs.readFileSync(path.join(map, naam), 'utf8'));
     assert.equal(lees('een.json'), null, 'het eerste been ziet geen motor van voor de ronde');
     assert.equal(lees('twee.json'), 'vers', 'het volgende been ziet wat de haak in deze laag bouwde');
@@ -1228,7 +1247,7 @@ test('de Slotsuite: een been van de keten draait zonder het bouwsel, en daarna s
        terugkomt, en niet pas voor een volgende stap die er niet is. */
     const lagen = [{ id: 'keten', naam: 'KETEN', hard: true, stappen: [['een', ziet('een.json', true), merk], ['twee', ziet('twee.json', true), merk]] },
       { id: 'eigen', naam: 'EIGEN', hard: true, stappen: [['drie', ziet('drie.json')]] }];
-    assert.equal(await slot.suite({ lagen, rapport: false, bouwsel }), 0);
+    assert.equal(await suiteFixture(slot, { lagen, rapport: false, bouwsel }), 0);
     const lees = naam => JSON.parse(fs.readFileSync(path.join(map, naam), 'utf8'));
     assert.equal(lees('een.json'), null, 'het eerste been ziet geen bouwsel');
     assert.equal(lees('twee.json'), null, 'en het tweede ook niet wat het eerste schreef');
@@ -1254,10 +1273,10 @@ test('de Slotsuite: een laag die een verse map eist, zakt als die er al is, en d
     const merk = path.join(map, 'gedraaid');
     const laag = vers => ({ id: 'proef', naam: 'PROEF', hard: true, vers, stappen: [['merk',
       [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
-    assert.equal(await slot.suite({ lagen: [laag([map])], rapport: false }), 1, 'een map die er al is: de ronde zakt');
+    assert.equal(await suiteFixture(slot, { lagen: [laag([map])], rapport: false }), 1, 'een map die er al is: de ronde zakt');
     assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
     assert.match(slot.laagMist(laag([map])).join('\n'), /bestaat al/);
-    assert.equal(await slot.suite({ lagen: [laag([path.join(map, 'nieuw')])], rapport: false }), 0);
+    assert.equal(await suiteFixture(slot, { lagen: [laag([path.join(map, 'nieuw')])], rapport: false }), 0);
     assert.equal(fs.existsSync(merk), true, 'met een verse map draait de laag gewoon');
     assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
@@ -1511,15 +1530,15 @@ test('de Slotsuite: de samenvoeging leest de journalen van de benen, zakt op een
       fs.mkdirSync(path.dirname(env.RTG_SCHERMJOURNAAL), { recursive: true });
       fs.writeFileSync(env.RTG_SCHERMJOURNAAL, regel(i));
     });
-    let r = await slot.draai(bash, bArgs, bEnv, ronde);
+    let r = await draaiFixture(bash, bArgs, bEnv, ronde);
     assert.equal(r.ok, true, r.uit);
     assert.equal(fs.readFileSync(path.join(ronde, '.schermjournaal'), 'utf8'), benen.map((b, i) => regel(i)).join(''),
       'elk been, in zijn volgorde');
     fs.writeFileSync(benen[benen.length - 1][1][2].RTG_SCHERMJOURNAAL, '');
-    r = await slot.draai(bash, bArgs, bEnv, ronde);
+    r = await draaiFixture(bash, bArgs, bEnv, ronde);
     assert.equal(r.ok, false, 'een been dat leeg bleef, laat de samenvoeging zakken, net als in de keten');
     fs.rmSync(path.join(ronde, '.schermjournaal'));
-    r = await slot.draai(node, mArgs, mEnv);
+    r = await draaiFixture(node, mArgs, mEnv);
     assert.equal(r.code, 2, r.uit);
     assert.ok(r.uit.includes(path.join(ronde, '.schermjournaal')), 'het oordeel leest het journaal van de ronde: ' + r.uit);
   } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
@@ -1773,7 +1792,7 @@ test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de met
       const aanraken = laag.stappen.find(s => s[0] === naam.replace(/^toetsen /, 'journaal aanraken '));
       if (aanraken) {
         // Een ijking die geen server start: geen journaal, tot de stap uit ci.yml het aanraakt.
-        const r = await slot.draai(...aanraken[1]);
+        const r = await draaiFixture(...aanraken[1]);
         assert.equal(r.ok, true, r.uit);
         assert.equal(fs.readFileSync(env.RTG_ROUTELOG, 'utf8'), '', naam + ': een leeg journaal, op de plek van de samenvoeging');
       } else {
@@ -1782,20 +1801,20 @@ test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de met
       }
     }
     assert.ok(geschreven.length > 0 && geschreven.length < metJournaal.length, 'benen met en zonder eigen journaal');
-    let r = await slot.draai(...samen[1]);
+    let r = await draaiFixture(...samen[1]);
     assert.equal(r.ok, true, r.uit);
     assert.deepEqual(fs.readFileSync(samengevoegd, 'utf8').split('\n').filter(Boolean).sort(), geschreven.map(x => x.trim()).sort(),
       'elk journaal van de ronde, en niets anders');
     fs.rmSync(metJournaal[0][1][2].RTG_ROUTELOG);
-    r = await slot.draai(...samen[1]);
+    r = await draaiFixture(...samen[1]);
     assert.equal(r.ok, false, 'een been zonder journaal laat de samenvoeging zakken, net als in de keten');
 
     const [dekking, attr] = meters.stappen.map(s => s[1]);
-    r = await slot.draai(...dekking);
+    r = await draaiFixture(...dekking);
     assert.equal(r.code, 2, r.uit);
     assert.ok(r.uit.includes(scherm), 'de dekking leest het schermjournaal van de ronde: ' + r.uit);
     fs.writeFileSync(scherm, 'SCHERM /apps/app.html ' + EEN + ' navigatie\n');
-    r = await slot.draai(...attr);
+    r = await draaiFixture(...attr);
     assert.equal(r.ok, true, r.uit);
     const uit = JSON.parse(fs.readFileSync(attributie, 'utf8'));
     assert.deepEqual(uit.gelezen.journalen, [samengevoegd, scherm], 'de attributie las de journalen van de ronde');
@@ -1981,7 +2000,7 @@ test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde
     });
     fs.writeFileSync(journalen[0], 'TOETS ' + route + ' ' + toetsen[0] + '\n');
     fs.writeFileSync(journalen[1], '');
-    let r = await slot.draai(...stap);
+    let r = await draaiFixture(...stap);
     assert.equal(r.ok, true, r.uit);
     const vast = JSON.parse(fs.readFileSync(path.join(map, 'VERANDERBEREIK-RONDE.json'), 'utf8'));
     assert.equal(vast.gemeten.rondeVolledig, true, 'elk toetsbestand staat in een duurmeting van een been');
@@ -1993,7 +2012,7 @@ test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde
 
     fs.rmSync(map, { recursive: true });
     fs.rmSync(rondes[rondes.length - 1]);
-    r = await slot.draai(...stap);
+    r = await draaiFixture(...stap);
     assert.equal(r.code, 1, 'een been zonder duurmeting laat de stap zakken: ' + r.uit);
     assert.match(r.uit, /GEWEIGERD voor VERANDERBEREIK-RONDE\.json/);
     assert.equal(fs.existsSync(path.join(map, 'VERANDERBEREIK-RONDE.json')), false, 'en een halve ronde legt zich niet vast');
@@ -2106,7 +2125,7 @@ test('de Slotsuite: de beproeving draait de storm in de vorm van ronde.yml#bepro
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/beproeving.js');
   assert.equal(m.lokaal, true, 'de storm draait in de Slotsuite in de vorm van de keten');
   assert.equal(m.andereVorm, undefined);
-  assert.deepEqual(m.lokaalNiet.map(x => [x.rij, x.soortReden]), [['ronde.yml:412', 'checkout']],
+  assert.deepEqual(m.lokaalNiet.map(x => [x.rij, x.soortReden]), W.poortenVan('ronde.yml', tekst).filter(p => p.job === 'performance-debt' && p.doel === 'scripts/beproeving.js').map(p => ['ronde.yml:' + p.regel, 'checkout']),
     'alleen de storm van performance-debt, die een andere commit uitcheckt');
   const hand = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: [['de storm', [process.execPath, ['scripts/beproeving.js']]]] })) });
   assert.equal(hand.telling.alleenKeten, uit.telling.alleenKeten + 1);
@@ -2125,7 +2144,7 @@ test('de beproevingslaag volgt ronde.yml en weigert wat hij niet als de keten ka
   };
   assert.deepEqual(slot.beproevingVanKeten(bron, scripts).stappen.map(s => s[1][1]), [['scripts/beproeving.js']]);
   const storm = '      - name: De Beproeving (sqlite-schaal)\n        run: npm run beproeving 2>&1 | tee beproeving.log\n';
-  const kop = '  beproeving:\n    if: github.event_name';
+  const kop = '  beproeving:\n    needs: voorbereiding\n    if: github.event_name';
   const npmci = '      # actueel NIET_GEMETEN-register op in plaats van het ingecheckte oude.\n      - run: npm ci\n';
   const node = '"GEEN BASIS".\n          fetch-depth: 0\n      - uses: actions/setup-node@';
   const binding = '          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}\n        run: node scripts/beproeving-ci-bewijs.js --voorbereiden\n';
@@ -2485,24 +2504,32 @@ test('de bewijsladder: kwalificatie telt als lokaal, staat als DEELS lokaal en h
      na-controle keurt hier een werkboom na een andere afbouw, en draait in de
      keten niet als die afbouw zakt. Dat staat als eigen rij in lokaalNiet. */
   const na = route.filter(s => !s.anders && s.doel === 'scripts/kwalificatie.js' && s.regel > anders[0].regel);
+  const sluiting = route.filter(s => s.doel === 'scripts/kwalificatie.js' && !s.anders &&
+    require('../scripts/lib/werkstroom').poorten().some(p => p.werkstroom === 'release-image.yml' && p.regel === s.regel && p.runnerSluiting?.length))
+    .filter((s, i, alle) => alle.findIndex(a => a.regel === s.regel) === i); // per YAML-rij één sluitingsreden
   assert.deepEqual(na.map(s => s.opdracht), ['node scripts/kwalificatie.js --controle --fase=na']);
   assert.deepEqual(m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht), kort.map(p => p.werkstroom + ':' + p.regel + ' ' + p.opdracht).concat(
     kwal.lokaalGrens(WORTEL, { afbouw: true }).map(g =>
       require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'release-image.yml' && p.job === 'image' && p.opdracht === g.opdracht)
         .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join()),
     anders.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht),
-    na.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht)));
+    na.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht),
+    sluiting.map(s => 'release-image.yml:' + s.regel + ' ' + s.opdracht)));
+  assert.equal(sluiting.length, 2, 'image-invoer en na-controle lezen hun runnergebonden bewijsketen');
   assert.equal(m.lokaalNiet[0].soortReden, 'andere-vorm');
-  for (const x of m.lokaalNiet.slice(-2)) {
+  for (const x of m.lokaalNiet.filter(x => /coturn\.js \(CI\)/.test(x.waarom))) {
     assert.equal(x.soortReden, 'runnersluiting', x.rij);
     assert.match(x.waarom, /coturn\.js \(CI\)/, x.rij);
   }
-  assert.ok(m.lokaalNiet[m.lokaalNiet.length - 1].waarom.includes('release-image.yml:' + anders[0].regel), 'de na-controle noemt de afbouw waar hij op volgt');
+  assert.ok(m.lokaalNiet.some(x => x.waarom.includes('release-image.yml:' + anders[0].regel)), 'de na-controle noemt de afbouw waar hij op volgt');
   const vorm = new Set(kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).map(s => s.argv.slice(0, 3).join(' ')));
   const rijen = require('../scripts/ci-lokaal').plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   for (const r of rijen.filter(x => x.doel === 'scripts/kwalificatie.js' && x.gat.werkstroom === 'release-image.yml' && x.gat.job === 'image'))
     assert.ok(vorm.has(r.gat.opdracht.split(' ').slice(0, 3).join(' ')) || m.lokaalNiet.some(x => x.opdracht === r.gat.opdracht),
       r.gat.regel + ' ' + r.gat.opdracht + ': niet in het lokale plan en niet in lokaalNiet');
+  assert.equal(m.meetwijze, 'bronplan');
+  assert.equal(m.graad, 'vermoed');
+  assert.equal(ladder.standVan([m]).stand, 'stap', 'bronplan is geen uitvoering');
   const vol = { lokaal: true, keten: ['x.yml'], register: 'X.json', stempel: true };
   assert.equal(ladder.graadVan(vol), 'bewezen');
   assert.equal(ladder.graadVan({ ...vol, lokaalNiet: [{ opdracht: 'x', waarom: 'y' }] }), 'gemeten');
@@ -2549,20 +2576,25 @@ test('de bewijsladder: de lange kwalificatie laat het herstel lokaal tellen, en 
     .findIndex(r => r.trim() === '- run: node scripts/kwalificatie.js --lokaal') + 1;
   assert.ok(kortRegel > 0, 'de korte route staat in kwalificatie-lokaal.yml');
   const naControle = route.find(s => s.opdracht === 'node scripts/kwalificatie.js --controle --fase=na');
+  const publicatie = rijen.find(r => r.gat.werkstroom === 'release-image.yml' && r.opdracht.startsWith('node scripts/kwalificatie.js --gepubliceerd'));
+  const sluiting = route.filter(s => s.doel === 'scripts/kwalificatie.js' && !s.anders &&
+    rijen.some(r => r.gat.werkstroom === 'release-image.yml' && r.gat.regel === s.regel && r.gat.runnerSluiting?.length))
+    .filter((s, i, alle) => alle.findIndex(a => a.regel === s.regel) === i); // per YAML-rij één sluitingsreden
   assert.ok(naControle && naControle.regel > afbouw.regel, 'de na-controle volgt in de route op de afbouw');
   assert.deepEqual(m(uit, 'scripts/kwalificatie.js').lokaalNiet.map(x => [x.rij, x.soortReden]),
-    [['kwalificatie-lokaal.yml:' + kortRegel, 'andere-vorm'], ['release-image.yml:163', 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting'],
-      ['release-image.yml:' + naControle.regel, 'runnersluiting']],
+    [['kwalificatie-lokaal.yml:' + kortRegel, 'andere-vorm'], ['release-image.yml:' + publicatie.gat.regel, 'grens'], ['release-image.yml:' + afbouw.regel, 'runnersluiting'],
+      ['release-image.yml:' + naControle.regel, 'runnersluiting'],
+      ...sluiting.map(s => ['release-image.yml:' + s.regel, 'runnersluiting'])],
     'de korte route van kwalificatie-lokaal.yml (een andere vorm), de publicatie, de afbouw die de route anders speelt, en de na-controle die daarop volgt');
   const kort = ladder.meet({ lagen: kortRoute(LAGEN) });
   assert.equal(m(kort, 'npm run afbouw:software').lokaal, false, 'zonder --afbouw is de afbouw van de keten');
   assert.ok(niet(kort, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel), 'en mist het herstel zijn rij');
   /* De korte route is precies de vorm van kwalificatie-lokaal.yml: die rij is dan gedekt. Ze draait
      daar wel zonder npm ci, dus zonder node_modules, en hier met (herstelronde 5, `jobinrichting`). */
-  assert.deepEqual(niet(kort, 'scripts/kwalificatie.js').length, 3, 'en de kwalificatie ook de na-controle, en de korte route alleen om de inrichting');
-  assert.deepEqual(m(kort, 'scripts/kwalificatie.js').lokaalNiet.filter(x => x.rij.startsWith('kwalificatie-lokaal.yml:')).map(x => x.soortReden), ['jobinrichting'],
+  assert.deepEqual(niet(kort, 'scripts/kwalificatie.js').length, 5, 'de korte route mist na-controle/publicatie en heeft inrichting plus runnerlezingen');
+  assert.deepEqual(m(kort, 'scripts/kwalificatie.js').lokaalNiet.filter(x => x.rij.startsWith('kwalificatie-lokaal.yml:')).map(x => x.soortReden), ['jobinrichting', 'runnersluiting'],
     'geen andere vorm meer');
-  assert.ok(!m(kort, 'scripts/kwalificatie.js').lokaalNiet.some(x => x.soortReden === 'runnersluiting'), 'de korte route speelt de afbouw niet');
+  assert.ok(!m(kort, 'scripts/kwalificatie.js').lokaalNiet.some(x => /coturn\.js \(CI\)/.test(x.waarom)), 'de korte route speelt de afbouw niet; haar eigen runnerlezingen blijven wel zichtbaar');
   /* De lange route laat geen mechanisme meer lokaal tellen dan de korte: de
      afbouw was het enige, en die is nu in beide keten. */
   assert.equal(kort.telling.alleenKeten, uit.telling.alleenKeten);
@@ -2705,7 +2737,7 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
     geladen.add(r.doel + ' ' + plek);
     zet(r.doel, plek + ' ' + r.gat.opdracht);
   }
-  assert.ok(geladen.has('scripts/test-runner.js ci.yml:333'), 'de toetsscherven laden de lezingen van outputshards en evidence');
+  assert.ok([...geladen].some(k => k.startsWith('scripts/test-runner.js ci.yml:')), 'de toetsscherven laden de lezingen van outputshards en evidence');
   /* En een rij die hier in een herspeelde job draait (scripts/lib/jobreplay.js)
      op een kandidaat die hier HEAD is: per doel en per job een keer. */
   const reeksen = new Set();
@@ -2909,7 +2941,7 @@ const PROEFDIENSTEN = gezondheid => [
 test('de diensten: opgehaald, gemaakt zoals de YAML zegt, gezond afgewacht, en daarna weg', async () => {
   const D = require('../scripts/lib/diensten');
   const nep = nepDocker({ inspect: { postgres: ['running starting', 'running starting', 'running healthy'] } });
-  try {
+  try { await require('../scripts/lib/voorbereidingsslot').metHost(nep.map, async () => {
     const r = await D.start(PROEFDIENSTEN(), { docker: nep.docker, ronde: 'rtg-proef-1', bezet: () => false });
     assert.equal(r.ok, true, r.fout);
     const [pg, redis] = nep.staat().gemaakt;
@@ -2929,7 +2961,7 @@ test('de diensten: opgehaald, gemaakt zoals de YAML zegt, gezond afgewacht, en d
     assert.equal(weg.ok, true, weg.fout);
     assert.deepEqual(nep.aanroepen().slice(-2), [['rm', '-f', '-v', pg.id, redis.id], ['ps', '-aq', '--no-trunc', '--filter', 'label=' + label]],
       'weg met hun volumes, en nagegaan dat er niets van deze ronde staat');
-  } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
+  }, { hostslot: path.join(nep.map, 'host.lock') }); } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
 });
 
 test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of een zieke dienst laat de laag zakken', async () => {
@@ -2937,11 +2969,18 @@ test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of ee
   const ronde = { ronde: 'rtg-proef-2' };
   const geval = async (gedrag, opties, gezondheid) => {
     const nep = nepDocker(gedrag);
+    let resultaat;
     try {
+      await require('../scripts/lib/voorbereidingsslot').metHost(nep.map, async () => {
       const r = await D.start(PROEFDIENSTEN(gezondheid), Object.assign({ docker: nep.docker, bezet: () => false }, ronde, opties));
       const voorStop = nep.aanroepen();
       const weg = await r.stop();
-      return { r, voorStop, weg, na: nep.aanroepen().slice(voorStop.length), gemaakt: nep.staat().gemaakt };
+      resultaat = { r, voorStop, weg, na: nep.aanroepen().slice(voorStop.length), gemaakt: nep.staat().gemaakt };
+      }, { hostslot: path.join(nep.map, 'host.lock') }).catch(e => {
+        assert.equal(resultaat?.weg.ok, false); assert.match(e.message, /Afloop is niet aantoonbaar/);
+        assert.ok(fs.existsSync(path.join(nep.map, 'host.lock', 'onzeker.log')));
+      });
+      return resultaat;
     } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
   };
   let g = await geval({}, { bezet: p => p === 6379 });
@@ -2980,7 +3019,9 @@ test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of ee
   assert.match(g.weg.fout, /niet weg \(rtg\.slotsuite\.ronde=rtg-proef-2\)/);
   g = await geval({ blijft: true });
   assert.equal(g.weg.ok, false, 'docker zegt ja, maar de container staat er nog: dat telt niet als opgeruimd');
-  assert.throws(() => D.start(PROEFDIENSTEN(), { ronde: '../x' }), /naam/);
+  await metFixtureHost(async () => {
+    assert.throws(() => D.start(PROEFDIENSTEN(), { ronde: '../x' }), /naam/);
+  });
 });
 
 test('de diensten: een poort is bezet als er op 127.0.0.1 iets luistert, en daarna niet meer', async () => {
@@ -3128,7 +3169,7 @@ test('de PostgreSQL-laag volgt ci.yml en weigert wat hij niet als de keten kan d
     ['een voorwaarde op de stap', vervang('      - name: PostgreSQL-integratietests (elk in een eigen database)\n',
       '      - name: PostgreSQL-integratietests (elk in een eigen database)\n        if: failure()\n'), /voorwaarde/],
     ['de naam van de export ook in de omgeving', vervang(env, env + '          RTG_TOETSBRON: vast\n'), /zelf/],
-    ['een browser in de job', vervang('      - name: Codeafspraken (check.js)\n', '      - run: node scripts/browserinstall.js\n      - name: Codeafspraken (check.js)\n'), /voorziening/],
+    ['een browser in de job', vervang('      - name: PostgreSQL-integratietests (elk in een eigen database)\n', '      - run: node scripts/browserinstall.js\n      - name: PostgreSQL-integratietests (elk in een eigen database)\n'), /voorziening/],
     ['een job zonder diensten', vervang(keuringen, keuringen.replace('services', 'servicez')), /dienst/]
   ]) assert.throws(() => slot.postgresVanKeten(tekst, ronde), fout, naam);
 });
@@ -3146,7 +3187,7 @@ test('de Slotsuite start de diensten van een laag voor zijn stappen, en ruimt ze
       const laag = { id: 'proef', naam: 'PROEF', hard: true, diensten: PROEFDIENSTEN(), stappen: [['stap', [process.execPath, ['-e',
         'const fs = require("fs"); const s = JSON.parse(fs.readFileSync(' + JSON.stringify(nep.staatPad) + ', "utf8"));' +
         'fs.writeFileSync(' + JSON.stringify(merk) + ', JSON.stringify({ gemaakt: s.gemaakt.length, weg: s.weg.length })); process.exit(' + exit + ')']]]] };
-      const code = await slot.suite({ lagen: [laag], rapport: false, diensten: Object.assign({ docker: nep.docker, bezet: () => false }, opties) });
+      const code = await suiteFixture(slot, { lagen: [laag], rapport: false, diensten: Object.assign({ docker: nep.docker, bezet: () => false }, opties) });
       return { code, tijdens: fs.existsSync(merk) ? JSON.parse(fs.readFileSync(merk, 'utf8')) : null, na: nep.staat() };
     } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
   };
@@ -3181,22 +3222,24 @@ test('de Slotsuite start de diensten van een laag voor zijn stappen, en ruimt ze
    laag, de procesgroep van de stap weg, en geen container met het label van
    de ronde. Een kindproces draait suite() met een nagemaakte docker. */
 const ONDERBROKEN = String.raw`
-  const [suitePad, docker, merk, gezond] = process.argv.slice(2);
+  const [suitePad, docker, merk, gezond, bron, hostslot] = process.argv.slice(2);
   const slot = require(suitePad);
   const D = [{ naam: 'postgres', image: 'postgres:16-alpine', env: {}, poorten: [{ host: 5432, container: 5432 }], opties: [], gezondheid: JSON.parse(gezond) }];
   const sh = t => ['bash', ['-c', t]];
   const lagen = [
     { id: 'een', naam: 'EEN', hard: true, diensten: D, stappen: [['lange stap', sh((slot.RONDE ? 'mkdir -p ' + JSON.stringify(slot.RONDE) + ' && echo ' + JSON.stringify(slot.RONDE) + ' > ' + merk + '.ronde; ' : '') + 'echo $$ > ' + merk + '.pid; echo begin >> ' + merk + '; sleep 20; echo eind >> ' + merk)]] },
     { id: 'twee', naam: 'TWEE', hard: true, stappen: [['tweede laag', sh('echo tweede >> ' + merk)]] }];
-  Promise.resolve(slot.suite({ lagen, rapport: false, diensten: { docker, bezet: () => false } })).then(c => process.exit(c));
+  slot.suite({ lagen, rapport: false, boom: bron, hostslot,
+    bronpoort: async root => ({ kandidaat: require(require('path').join(require('path').dirname(suitePad), 'lib/pr-voorbereiding')).kandidaat(root) }),
+    diensten: { docker, bezet: () => false } }).then(c => {process.exitCode=c;},e=>{console.error(e.message);process.exitCode=e.exitcode||1;});
 `;
 async function onderbreek(o) {
-  const nep = nepDocker(o.gedrag || {});
+  const nep = nepDocker(o.gedrag || {}), bron = kleineBron();
   const kind = path.join(nep.map, 'kind.js');
   const merk = path.join(nep.map, 'stap');
   fs.writeFileSync(kind, o.kind || ONDERBROKEN);
   const { spawn } = require('node:child_process');
-  const k = spawn(process.execPath, [kind, path.join(WORTEL, o.script || 'scripts/slotsuite.js'), nep.docker, merk, JSON.stringify(o.gezondheid || RUIM)],
+  const k = spawn(process.execPath, [kind, path.join(WORTEL, o.script || 'scripts/slotsuite.js'), nep.docker, merk, JSON.stringify(o.gezondheid || RUIM), bron.root, path.join(nep.map, 'host.lock')],
     { cwd: WORTEL, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let uit = '';
   k.stdout.on('data', d => { uit += d; }); k.stderr.on('data', d => { uit += d; });
@@ -3206,13 +3249,17 @@ async function onderbreek(o) {
   assert.ok(o.klaar(nep, merk), 'het moment van de onderbreking kwam niet: ' + uit);
   process.kill(o.groep ? -k.pid : k.pid, o.signaal);
   const na = Date.now();
-  const einde = await Promise.race([weg, new Promise(r => setTimeout(() => r(null), 40000))]);
+  let grens;
+  const einde = await Promise.race([weg, new Promise(r => { grens = setTimeout(() => r(null), 40000); })]);
+  clearTimeout(grens);
   if (!einde) try { process.kill(-k.pid, 'SIGKILL'); } catch (e) { /* al weg */ }
   const lees = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
   const uitslag = { einde, ms: Date.now() - na, stap: lees(merk).trim().split('\n').filter(Boolean), pid: Number(lees(merk + '.pid')) || null,
     staat: nep.staat(), aanroepen: nep.aanroepen(), uit, rondeVanStap: lees(merk + '.ronde').trim(),
     ronde: fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('rtg-slotsuite-' + k.pid + '-')) };
-  fs.rmSync(nep.map, { recursive: true, force: true });
+  uitslag.onzeker = fs.existsSync(path.join(nep.map, 'host.lock', 'onzeker.log'));
+  for (const naam of uitslag.ronde) fs.rmSync(path.join(os.tmpdir(), naam), { recursive: true, force: true });
+  fs.rmSync(nep.map, { recursive: true, force: true }); bron.weg();
   return uitslag;
 }
 const leeft = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; } };
@@ -3227,9 +3274,9 @@ test('de Slotsuite: een onderbreking tijdens een stap of de gezondheidswacht sto
     assert.ok(u.pid && !leeft(u.pid), naam + ': de stap leeft niet meer');
     assert.equal(u.staat.gemaakt.length, 1);
     assert.deepEqual(blijft(u.staat), [], naam + ': geen container van de ronde blijft staan');
-    assert.ok(!/ALLES STAAT|SLOTOORDEEL/.test(u.uit), naam + ': geen oordeel na een onderbreking');
+    assert.ok(!/ALLES STAAT/.test(u.uit), naam + ': geen oordeel na een onderbreking');
     assert.ok(u.rondeVanStap.startsWith(path.join(os.tmpdir(), 'rtg-slotsuite-')), naam + ': de stap schreef in de map van de ronde');
-    assert.deepEqual(u.ronde, [], naam + ': de map van de ronde is weg (herstelronde 6)');
+    assert.ok(u.ronde.length > 0, naam + ': het rode uitvoerbewijs blijft staan');
   }
   /* Tijdens de gezondheidswacht: docker noemt de dienst nog `starting`. */
   const TRAAG = { cmd: 'klaar', interval: 1000, timeout: 30000, retries: 3, start: 0 };
@@ -3249,7 +3296,7 @@ test('de Slotsuite: een onderbreking tijdens een stap of de gezondheidswacht sto
    asynchroon. Dit kind doet wat lokaal() om speel() heen doet, met een
    nagemaakte docker en zonder werkboom of images. */
 const KWAL_ONDERBROKEN = String.raw`
-  const [kwalPad, docker, merk, gezond] = process.argv.slice(2);
+  const [kwalPad, docker, merk, gezond, bron, hostslot] = process.argv.slice(2);
   const kwal = require(kwalPad);
   const lib = require('path').join(require('path').dirname(kwalPad), 'lib');
   const OB = require(lib + '/onderbreekbaar'), D = require(lib + '/diensten');
@@ -3257,9 +3304,12 @@ const KWAL_ONDERBROKEN = String.raw`
   const route = { duur: 60000, diensten: [{ naam: 'postgres', image: 'postgres:16-alpine', env: {}, poorten: [{ host: 5432, container: 5432 }], opties: [], gezondheid: JSON.parse(gezond) }],
     stappen: [{ stap: 'lang', opdracht: 'lang', env: {}, argv: ['bash', '-c', 'echo $$ > ' + merk + '.pid; echo begin >> ' + merk + '; sleep 20; echo eind >> ' + merk] },
       { stap: 'daarna', opdracht: 'daarna', env: {}, argv: ['bash', '-c', 'echo tweede >> ' + merk] }] };
+  const slots = require(lib + '/voorbereidingsslot');
+  slots.metHost(bron, async () => {
   OB.bewaak(async () => { await (ronde.lopend ? ronde.lopend.stop() : D.stop({ ronde: ronde.ronde, docker })); });
   ronde.start = (d, o) => D.start(d, Object.assign({}, o, { docker, bezet: () => false }));
-  kwal.speel(route, require('os').tmpdir(), ronde).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });
+  await kwal.speel(route, bron, ronde);
+  }, {hostslot}).then(()=>{process.exitCode=0;},e=>{console.error(e.message);process.exitCode=e.exitcode||1;});
 `;
 test('de lokale kwalificatie: een onderbreking tijdens een stap stopt de route met 143, en ruimt de diensten op', async () => {
   const u = await onderbreek({ kind: KWAL_ONDERBROKEN, script: 'scripts/kwalificatie.js', signaal: 'SIGTERM',
@@ -3270,6 +3320,7 @@ test('de lokale kwalificatie: een onderbreking tijdens een stap stopt de route m
   assert.ok(u.pid && !leeft(u.pid));
   assert.equal(u.staat.gemaakt.length, 1);
   assert.deepEqual(blijft(u.staat), []);
+  assert.equal(u.onzeker, true, 'onderbroken daemonroute blijft onzeker ondanks zichtbare cleanup');
 });
 
 /* WAT DE LOKALE KWALIFICATIE VOORAF EIST, zonder docker of git te toetsen
@@ -3325,4 +3376,61 @@ test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redi
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
   assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/pgtoetsen.js']);
   assert.deepEqual(zonder.profiel, uit.profiel, 'de laag eist docker, en dat stond er al');
+});
+
+// PR794/P0: bronpoort en kandidaatcontrole met eigen kleine repositories.
+function p0Fixture(t) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-p0-suite-'));
+  const repo = path.join(map, 'repo'); fs.mkdirSync(repo);
+  const git = (...args) => require('child_process').execFileSync('git', args, { cwd: repo, stdio: 'pipe' });
+  git('init', '-q'); git('config', 'user.name', 'proef'); git('config', 'user.email', 'proef@rtg.invalid');
+  fs.writeFileSync(path.join(repo, '.gitignore'), 'public/dist/\n');
+  fs.writeFileSync(path.join(repo, 'bron.txt'), 'vast');
+  git('add', '.'); git('-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture');
+  const slot = require('../scripts/slotsuite');
+  t.after(() => { fs.rmSync(map, { recursive: true, force: true }); fs.rmSync(slot.RONDE, { recursive: true, force: true }); });
+  const opties = { boom: repo, hostslot: path.join(map, 'host.lock'), rapport: false,
+    bronpoort: async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) }) };
+  const laag = (id, code) => ({ id, naam: id, hard: true, stappen: [[id, [process.execPath, ['-e', code], {}, repo]]] });
+  return { map, repo, slot, opties, laag };
+}
+test('PR794 Slotsuite begint geen uitvoerstap bij een rode bronpoort', async t => {
+  const f = p0Fixture(t), marker = path.join(f.map, 'niet-starten');
+  await assert.rejects(f.slot.suite({ ...f.opties,
+    bronpoort: async () => { throw new Error('rode bronpoort'); },
+    lagen: [f.laag('mag-niet', `require('fs').writeFileSync(${JSON.stringify(marker)},'fout')`)] }), /rode bronpoort/);
+  assert.equal(fs.existsSync(marker), false);
+});
+test('PR794 bronwijziging blijft staan en stopt de volgende Slotsuite-laag', async t => {
+  const f = p0Fixture(t), marker = path.join(f.map, 'niet-starten');
+  const code = await f.slot.suite({ ...f.opties, lagen: [
+    f.laag('wijzigt', "require('fs').writeFileSync('bron.txt','gewijzigd')"),
+    f.laag('mag-niet', `require('fs').writeFileSync(${JSON.stringify(marker)},'fout')`)
+  ] });
+  assert.equal(code, 1);
+  assert.equal(fs.readFileSync(path.join(f.repo, 'bron.txt'), 'utf8'), 'gewijzigd');
+  assert.equal(fs.existsSync(marker), false);
+});
+test('PR794 veranderd genegeerd bouwsel stopt voor de volgende Slotsuite-laag', async t => {
+  const f = p0Fixture(t), marker = path.join(f.map, 'niet-starten'), dist = path.join(f.repo, 'public/dist');
+  fs.mkdirSync(dist, { recursive: true }); fs.writeFileSync(path.join(dist, 'app.js'), 'oud');
+  const bouw = { id: 'bouw', naam: 'bouw', hard: true, bouw: [process.execPath,
+    ['-e', `require('fs').writeFileSync(${JSON.stringify(path.join(dist, 'app.js'))},'nieuw')`]] };
+  assert.equal(await f.slot.suite({ ...f.opties, lagen: [bouw,
+    f.laag('mag-niet', `require('fs').writeFileSync(${JSON.stringify(marker)},'fout')`)] }), 1);
+  assert.equal(fs.existsSync(marker), false);
+  assert.equal(fs.readFileSync(path.join(dist, 'app.js'), 'utf8'), 'nieuw');
+});
+test('PR794 diensten gebruiken geregistreerde processen en bewijzen cleanup met een fake docker', async t => {
+  const nep = nepDocker({});
+  t.after(() => fs.rmSync(nep.map, { recursive: true, force: true }));
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  await slots.metHost(nep.map, async () => {
+    const r = await require('../scripts/lib/diensten').start(PROEFDIENSTEN(),
+      { docker: nep.docker, ronde: 'rtg-p0-protocol', bezet: () => false });
+    assert.equal(r.ok, true, r.fout);
+    assert.equal((await r.stop()).ok, true);
+    assert.equal(blijft(nep.staat()).length, 0);
+  }, { hostslot: path.join(nep.map, 'host.lock') });
+  assert.equal(fs.existsSync(path.join(nep.map, 'host.lock')), false);
 });

@@ -4558,7 +4558,7 @@
       }
     ],
     "vormen": 150,
-    "velden": 267,
+    "velden": 268,
     "perModel": {
       "genootschap": {
         "velden": 9,
@@ -4680,7 +4680,7 @@
         ]
       },
       "livinglab": {
-        "velden": 79,
+        "velden": 80,
         "modules": [
           "server/kern/livinglab/ai-handmatig.js",
           "server/kern/livinglab/apparatuur.js",

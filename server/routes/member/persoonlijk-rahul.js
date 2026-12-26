@@ -15,10 +15,9 @@
 const { maakLiveTwin } = require('../../ai-live-twin');
 const plafond = require('../../kern/stuur/plafond');
 const { taakBeeld } = require('../../kern/stuur/taakbeeld');
+const { zonderPlan } = require('../../kern/stuur/taakbeeld-vooruitblik');
 const { vrijeLidopdracht } = require('./persoonlijk-rahul-handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
-// het volle plan zit al in `taak`; in `stuur` reist hij niet nog eens mee
-const zonderPlan = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'plan'));
 
 module.exports = (kern) => {
   const { app, auth, liveCodename, pestgrens, bus, noteerBeurt, stuurLus } = kern;

@@ -1,27 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:04:35.677Z",
-    "commit": "fd0953d7a",
+    "op": "2026-12-26T07:53:18.970Z",
+    "commit": "4fe3a5ea",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 1,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.15.0",
-    "invoer": {
-      "meting": "invoerspoor",
-      "versie": 1,
-      "boomVuil": false,
-      "ongecommitteInvoer": [],
-      "bestanden": [
-        "scripts/idemidentiteit.js",
-        "scripts/lib/stempel.js"
-      ],
-      "bestaat": [],
-      "mappen": [],
-      "omgevingGekopieerd": false,
-      "omgeving": [],
-      "onwaarneembaar": [],
-      "nodeHoofdversie": 26
-    }
+    "node": "v22.23.5"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -35,8 +19,8 @@
   "voegtToe": 25,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
-  "handwerkPlekken": 7,
-  "handwerkVergelijkt": 7,
+  "handwerkPlekken": 8,
+  "handwerkVergelijkt": 8,
   "handwerkGeenVergelijking": 0,
   "plekken": [
     {
@@ -739,6 +723,17 @@
       ],
       "uitspraak": "vergelijkt",
       "regelTekst": "const eerder = idemLees(key, idemKey);"
+    },
+    {
+      "bestand": "server/kern/horeca/rahul-recht.js",
+      "regel": 107,
+      "opzoeker": "idemZoek",
+      "gevondenAls": "al",
+      "vergeleken": [
+        "idemAfdruk"
+      ],
+      "uitspraak": "vergelijkt",
+      "regelTekst": "const al = idemZoek(h, sleutel);"
     }
   ]
 }

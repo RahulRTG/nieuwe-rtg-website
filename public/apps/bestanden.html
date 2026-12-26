@@ -47,14 +47,14 @@
      rij onder de kop. -->
 <div class="rtg-duimbalk"><button class="knop vol ds-knop" id="kies" data-rtg-edge-bar data-ds-actie type="button" data-hoofdactie data-i18n="dailyField.upload">Upload</button></div>
 <main class="ds-dag-main">
-<section id="dropPilot" hidden aria-label="RTG Drop-proef">
-  <h2>RTG Drop · synthetische proef</h2>
-  <p>Alleen het vaste proefdocument kan worden aangeboden. De toegang verloopt één uur na voorbereiding. Een bronwijziging sluit de toegang.</p>
-  <div id="dropCreate"><label for="dropRecipient">Codenaam ontvanger</label>
+<section id="dropPilot" hidden aria-label="RTG Drop-proef" data-i18n-aria="dailyField.dropTrialLabel">
+  <h2 data-i18n="dailyField.dropTrial">RTG Drop · synthetische proef</h2>
+  <p data-i18n="dailyField.dropHelp">Alleen het vaste proefdocument kan worden aangeboden. De toegang verloopt één uur na voorbereiding. Een bronwijziging sluit de toegang.</p>
+  <div id="dropCreate"><label for="dropRecipient" data-i18n="dailyField.dropRecipient">Codenaam ontvanger</label>
     <input id="dropRecipient" class="ds-invoer" maxlength="100">
-    <button id="dropPrepare" class="ds-knop" type="button">Geopend proefdocument aanbieden</button>
+    <button id="dropPrepare" class="ds-knop" type="button" data-i18n="dailyField.dropOfferOpen">Geopend proefdocument aanbieden</button>
   </div>
-  <button id="dropRefresh" class="ds-knop" type="button">Ververs status</button>
+  <button id="dropRefresh" class="ds-knop" type="button" data-i18n="dailyField.dropRefresh">Ververs status</button>
   <p id="dropStatus" role="status" aria-live="polite"></p>
   <div id="dropRows"></div><pre id="dropContent" hidden></pre>
 </section>
@@ -95,9 +95,9 @@
     <label for="bkMap" data-i18n="dailyField.inFolder">In map</label>
     <select class="ds-invoer veld ds-dag-breed" id="bkMap"></select>
     <div id="dropPanel" hidden>
-<label for="dropPanelRecipient">RTG Drop · codenaam ontvanger</label>
+<label for="dropPanelRecipient" data-i18n="dailyField.dropPanelRecipient">RTG Drop · codenaam ontvanger</label>
 <input id="dropPanelRecipient" class="ds-invoer" maxlength="100">
-<button id="dropPanelPrepare" class="ds-knop" type="button">Proefdocument aanbieden</button>
+<button id="dropPanelPrepare" class="ds-knop" type="button" data-i18n="dailyField.dropOffer">Proefdocument aanbieden</button>
 </div>
 <div id="bkDeelWrap">
       <label for="bkCode" data-i18n="dailyField.shareFile">Delen op codenaam (kijken en nieuwe versies)</label>

@@ -2,6 +2,15 @@
 (function (w) {
   'use strict';
   var copy = {
+    "dropTrial": ["RTG Drop · synthetische proef", "RTG Drop · synthetic trial"],
+    "dropHelp": ["Alleen het vaste proefdocument kan worden aangeboden. De toegang verloopt één uur na voorbereiding. Een bronwijziging sluit de toegang.", "Only the fixed trial document can be offered. Access expires one hour after preparation. A source change closes access."],
+    "dropRecipient": ["Codenaam ontvanger", "Recipient codename"],
+    "dropOfferOpen": ["Geopend proefdocument aanbieden", "Offer open trial document"],
+    "dropRefresh": ["Ververs status", "Refresh status"],
+    "dropPanelRecipient": ["RTG Drop · codenaam ontvanger", "RTG Drop · recipient codename"],
+    "dropOffer": ["Proefdocument aanbieden", "Offer trial document"],
+    "dropTrialLabel": ["RTG Drop-proef", "RTG Drop trial"],
+
     "livingBrand": ["RTG · LivingOS", "RTG · LivingOS"],
     "notesTasksPage": ["RTG Notities & Taken", "RTG Notes & Tasks"],
     "pulsePage": ["Pulse · RTG", "Pulse · RTG"],

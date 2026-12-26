@@ -124,7 +124,8 @@ node --test --test-concurrency=1 test/document-capability.test.js test/document-
 
 De UI-test vereist de bestaande Playwright-ontwikkelafhankelijkheid plus Chromium.
 Hij gebruikt de echte nieuwe HTML-controls en JavaScript met de echte HTTP-server,
-maar een geïsoleerd paginaomhulsel: geen bewijs van de volledige geïnstalleerde PWA.
+voor Bestanden in een geïsoleerd paginaomhulsel; intrekken verloopt via de echte
+Consent Center-pagina. Geen bewijs van de volledige geïnstalleerde PWA.
 
 De tests omvatten onbekende/andere actoren, aparte bevestigingen, verouderde bron,
 exact synthetische inhoud, sessie-/beleidswisseling, kill switch, onzekere commit,
@@ -151,3 +152,16 @@ De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
 
 Geen automatische merge of deployment. De implementatie verandert geen bestaande
 norm of productiereleasebesluit.
+
+## Herkomst routewaarnemingen bij PR 809
+
+De registerupdate combineert echte route- en schermjournalen uit
+[geslaagde hoofdlijnrun 51923859106](https://github.com/RahulRTG/nieuwe-rtg-website/actions/runs/51923859106)
+(op `bd66e53c83732a64d0ca2acbfde2f2327680eb17`) met de gerichte 79-testsronde
+op broncommit `1ccaed1` van deze PR. De unie observeert 5712 van 5712 routes;
+zij is geen volledige suite-uitvoering op deze kandidaat. DEKKING houdt daarom
+`kwalificatie: NIET_VASTGESTELD`. Er zijn geen waarnemingen afgeleid uit alleen
+routecode of registers. De bronjournalen zijn de artifacts `routejournaal`
+(SHA-256 `5cddca063042577ea8b98e34cf047b4cad6b1f2e0a39ccea82e9ffd55b87fc33`)
+en `schermjournaal`
+(SHA-256 `9c74d5a28d58d2a54657058a199bf12c3da6d8636ff2ebc4842842a825121639`).

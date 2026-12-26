@@ -109,7 +109,7 @@ test('recipient rejection is a real route effect and a pending offer can be stop
   assert.equal((await drop('offer', { intentId: nextId, expectedVersion: 1, confirmationDigest: next.data.intent.confirmationDigest })).status, 410);
 });
 
-for (const mode of ['header', 'idem', 'idempotentieSleutel']) {
+for (const mode of ['header', 'idem', 'idempotentieSleutel', 'idempotencyKey']) {
   test('relationship replay keeps its original scope with ' + mode + ' key', async () => {
     const uploaded = await api('/api/bestanden/upload', { naam: 'replay.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') });
     const file = (await api('/api/bestanden/mijn')).data.items.find(x => x.id === uploaded.data.id);
@@ -135,7 +135,7 @@ test('Drop bulk closure requires one strict command key and rejects changed part
   assert.equal((await api('/api/toestemming/relatie/sluit', { partij: 'drop-lid:another' }, owner, key)).status, 409);
 });
 
-for (const mode of ['header', 'idem', 'idempotentieSleutel']) {
+for (const mode of ['header', 'idem', 'idempotentieSleutel', 'idempotencyKey']) {
   test('legacy relationship replay preserves newly granted permission with ' + mode, async () => {
     const enable = () => api('/api/mijn/post/zet', { soort: 'aanbiedingen', kanalen: ['email'], bron: 'toets' }, owner);
     assert.equal((await enable()).status, 200);
@@ -148,5 +148,19 @@ for (const mode of ['header', 'idem', 'idempotentieSleutel']) {
     const stand = await api('/api/mijn/post', {}, owner);
     assert.equal(stand.data.soorten.find(s => s.id === 'aanbiedingen').aan, true);
     assert.equal(replay.data.herhaald, true);
+  });
+}
+
+for (const mode of ['header', 'idem', 'idempotentieSleutel', 'idempotencyKey']) {
+  test('legacy direct revocation preserves later permission with ' + mode, async () => {
+    const enable = () => api('/api/mijn/post/zet', { soort: 'aanbiedingen', kanalen: ['email'], bron: 'toets' }, owner);
+    assert.equal((await enable()).status, 200);
+    const key = randomUUID(), body = { laag: 'commercieel', id: 'aanbiedingen', ...(mode === 'header' ? {} : { [mode]: key }) };
+    const revoke = () => api('/api/toestemming/intrek', body, owner, mode === 'header' ? key : null);
+    assert.equal((await revoke()).status, 200);
+    assert.equal((await enable()).status, 200);
+    assert.equal((await revoke()).status, 200);
+    const stand = await api('/api/mijn/post', {}, owner);
+    assert.equal(stand.data.soorten.find(s => s.id === 'aanbiedingen').aan, true);
   });
 }

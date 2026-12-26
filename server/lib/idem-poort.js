@@ -126,7 +126,7 @@ function maakIdemPoort(opties) {
     const uitKop = naAuth ? naAuth.sleutel(req) : sleutelVan(req);
     const sleutel = uitKop || verklaardeSleutel(req);
     if (!sleutel) return next();
-    const vensterMs = uitKop ? ttl : VENSTER_MS;
+    const vensterMs = uitKop ? (naAuth && naAuth.vensterMs ? naAuth.vensterMs(req) : ttl) : VENSTER_MS;
 
     const id = opslagsleutel(req, sleutel);
     const afdruk = afdrukVan(req.body);

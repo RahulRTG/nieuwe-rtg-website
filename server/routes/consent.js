@@ -5,15 +5,27 @@ module.exports = (kern) => {
   const { app, auth, consentVan, consentIntrek, relatiesVan, gevolgenVan, relatieSluit } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
+  const sleutelBepaling = require('../lib/idem-sleutelbepaling');
+  const { TTL_MS } = require('../lib/idem-kast');
+  const { STANDAARD_TTL } = require('../lib/dubbeltikkast');
+  function legacySleutel(req) {
+    const kop = sleutelBepaling.sleutelVan(req), b = req.body || {};
+    if (kop) return { sleutel: kop, vensterMs: TTL_MS };
+    const lang = typeof b.idempotentieSleutel === 'string' ? b.idempotentieSleutel :
+      typeof b.idem === 'string' ? b.idem : null;
+    if (lang) return { sleutel: lang, vensterMs: TTL_MS };
+    return { sleutel: require('../lib/dubbeltik').sleutelUit(req), vensterMs: STANDAARD_TTL };
+  }
   const legacyOntvangst = require('../lib/idem-poort')({ naAutorisatie: {
     authority: req => req.documentAuthority(),
-    sleutel: req => require('../lib/idem-sleutelbepaling').sleutelVan(req) ||
-      (typeof req.body?.idempotentieSleutel === 'string' ? req.body.idempotentieSleutel :
-        typeof req.body?.idem === 'string' ? req.body.idem : null)
+    sleutel: req => legacySleutel(req).sleutel,
+    vensterMs: req => legacySleutel(req).vensterMs
   } });
-  const sluitOntvangst = async (req, res, next) => {
+  const mutatieOntvangst = async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
-    // Drop owns durable receipts; only the existing legacy route uses this window.
+    if (req.path.toLowerCase().replace(/\/$/, '') === '/api/toestemming/intrek')
+      return req.body?.laag === 'rtg-drop' ? next() : legacyOntvangst(req, res, next);
+    // Drop owns durable receipts; only legacy mutations use this window.
     if (String(req.body?.partij || '').startsWith('drop-lid:')) return next();
     try {
       const stand = await relatiesVan(req.session.key, context(req));
@@ -33,14 +45,14 @@ module.exports = (kern) => {
     catch (e) { stuur(res, { status: 503, error: 'De toestemmingsbron is niet bereikbaar; de uitkomst is niet bevestigd.' }); }
   };
   app.post('/api/toestemming', auth, run(req => consentVan(req.session.key, context(req))));
-  app.post('/api/toestemming/intrek', auth, run(req => consentIntrek(req.session.key, req.body || {}, context(req))));
+  app.post('/api/toestemming/intrek', auth, mutatieOntvangst, run(req => consentIntrek(req.session.key, req.body || {}, context(req))));
   app.post('/api/toestemming/relaties', auth, run(req => relatiesVan(req.session.key, context(req))));
   app.post('/api/toestemming/relatie/gevolgen', auth, run(req =>
     gevolgenVan(req.session.key, String((req.body || {}).partij || ''), context(req))));
-  app.post('/api/toestemming/relatie/sluit', auth, sluitOntvangst, run(req => {
+  app.post('/api/toestemming/relatie/sluit', auth, mutatieOntvangst, run(req => {
     const body = req.body || {}, ctx = context(req);
-    const keys = [req.get('Idempotency-Key'), body.idem, body.idempotentieSleutel].filter(x => x !== undefined);
-    const invalid = Object.keys(body).some(k => !['partij', 'idem', 'idempotentieSleutel'].includes(k)) ||
+    const keys = [req.get('Idempotency-Key'), body.idem, body.idempotentieSleutel, body.idempotencyKey].filter(x => x !== undefined);
+    const invalid = Object.keys(body).some(k => !['partij', 'idem', 'idempotentieSleutel', 'idempotencyKey'].includes(k)) ||
       keys.some(k => typeof k !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(k)) ||
       new Set(keys).size > 1 || typeof body.partij !== 'string';
     if (invalid) ctx.operationError = { status: 400, error: 'De sluitopdracht bevat ongeldige of tegenstrijdige invoer.' };

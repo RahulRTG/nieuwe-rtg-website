@@ -186,8 +186,8 @@ in en bewaart de uitkomst. Herhalen gebruikt uitsluitend deze selectie, ook na
 procesherstart, een verloren antwoord, verlopen aanbod of uitgeschakelde pilot.
 Nieuwe toestemmingen vragen een nieuwe expliciete opdracht.
 
-De route vereist hiervoor één `Idempotency-Key`, `idem` of
-`idempotentieSleutel` (16–100 letters/cijfers/underscore/koppelteken).
+De route vereist hiervoor één `Idempotency-Key`, `idem`,
+`idempotentieSleutel` of `idempotencyKey` (16–100 letters/cijfers/underscore/koppelteken).
 Tegenstrijdige aliassen en onbekende velden worden geweigerd. Dezelfde sleutel
 met een andere ontvanger geeft 409. Het scherm bewaart de sleutel in
 sessionStorage tot een bevestigde uitkomst. Actuele sessieautoriteit blijft
@@ -211,8 +211,8 @@ kwalificatiepunten. De pilot blijft productiegesloten.
 De brede bypass van de voorliggende caches betekende aanvankelijk ook dat een
 oude niet-Drop-sluitopdracht nieuwe legacy-toestemming kon intrekken. Dat verschil
 met main is hersteld met een expliciete ontvangstinstantie van de bestaande
-idem-poort, uitsluitend na authenticatie op de legacy-sluitroute. Header en beide
-bodyaliases gebruiken het bestaande procesvenster; actor-, route- en bodybinding
+idem-poort, uitsluitend na authenticatie op de legacy-sluitroute. Header en drie
+bodyaliases gebruiken de hieronder vastgelegde procesvensters; actor-, route- en bodybinding
 blijven behouden. Autoriteit wordt vóór een cacheantwoord en opnieuw na wachten
 op een lopende opdracht gecontroleerd. De standaardinstances zijn niet gewijzigd.
 
@@ -222,3 +222,27 @@ De drie echte HTTP-regressies meten de brontoestemming: A sluiten met K, daarna 
 verlenen, K herhalen, B blijft aan. Een afzonderlijke HTTP-montageproef gebruikt het
 eigen RTG-webframework en gecontroleerde bronwachttijd voor sessie-intrekking;
 zij is geen volledige PWA- of productieproef.
+
+
+### Volledige legacy-mutatieroutes en vensters
+
+De vijf omgeleide Consent-routes bestaan uit drie lezers en twee mutaties.
+De lezers blijven actuele bronnen raadplegen. Zowel `/api/toestemming/intrek`
+als `/api/toestemming/relatie/sluit` gebruikt voor legacy-toestemming de bestaande
+post-auth-ontvangstinstantie. `laag=rtg-drop`, Drop-partijen en gemengde relaties
+blijven buiten deze cache en volgen hun bestaande broncontrole/409-pad.
+
+De geconfigureerde vensters zijn gemeten met de oorspronkelijke drie
+transportlagen op main `8d0d3f9f2ed95d793fd85a51a5e6c63d90884d85`:
+`Idempotency-Key`, `idem` en `idempotentieSleutel` blijven 24 uur beschermd;
+`idempotencyKey` heeft 10 minuten. De laatste alias behoudt de oorspronkelijke
+trim- en lengtecontrole van dubbeltik. De beperkte post-auth-instantie gebruikt
+de bestaande termijnconstanten; standaardinstances blijven gelijk.
+
+De klokproef maakte ook een historische beperking zichtbaar: zonder expliciete
+`veeg` blijft de oude dubbeltikkast antwoorden langer vasthouden, omdat haar
+leespad de TTL niet controleert. Dit oude opruimgedrag is niet overgenomen of
+huisbreed gewijzigd. De vergelijking mét en zonder de bestaande veeg is apart
+bewaard. Er is dus geen claim dat alle effectieve cachegedrag buiten de
+geconfigureerde vensters identiek blijft. Na het venster kan een legacy-verzoek
+opnieuw uitvoeren; dit is geen duurzame herstelgarantie.

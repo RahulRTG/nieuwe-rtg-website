@@ -28,6 +28,7 @@
    bestaat.
    ========================================================================== */
 'use strict';
+const { contextGeldig, geweigerd } = require('./consent');
 
 /* Wat er met opzet NIET in deze firewall staat, met de reden per regel. Deze
    lijst gaat mee naar het scherm: een overzicht dat "wie heeft toegang tot mij"
@@ -118,20 +119,28 @@ function maakRelaties({ consentVan, consentIntrek }) {
   /* SLUITEN gaat rij voor rij langs consentIntrek, en dus langs de laag die de
      toestemming beheert. Er wordt hier niets zelf uitgezet.
 
-     Hij gaat DOOR na een mislukking en meldt per rij wat er gebeurde. Stoppen
+     Hij gaat door na een bronfout, maar stopt delegatie bij verloren autoriteit.
+     Voltooide effecten blijven in het partiele resultaat staan. Stoppen
      bij de eerste fout zou een half gesloten relatie achterlaten waarvan
      niemand weet welke helft -- en dat is erger dan een lijst met een rode
      regel erin. */
   function relatieSluit(key, partij, context) {
+    if (!contextGeldig(context)) return geweigerd();
     return volg(relatiesVan(key, context), alles => {
+      if (!contextGeldig(context)) return geweigerd();
       if (!alles || !alles.ok) return alles;
       if ((alles.storingen || []).length) return { status: 503,
         error: 'Niet alle bronnen zijn bereikbaar. Lees eerst opnieuw de actuele gevolgen.' };
       const vooraf = gevolgen(alles, partij);
       if (!vooraf || !vooraf.ok) return vooraf;
       const r = alles.relaties.find(x => x.partij === String(partij || ''));
+      let onderbroken = false;
       const werk = r.rijen.reduce((vorige, rij) => volg(vorige, gedaan => {
         if (!rij.intrekbaar) return [...gedaan, { laag: rij.laag, gelukt: false, reden: 'niet intrekbaar' }];
+        if (onderbroken || !contextGeldig(context)) {
+          onderbroken = true;
+          return [...gedaan, { laag: rij.laag, wat: rij.wat, gelukt: false, reden: geweigerd().error }];
+        }
         let uit;
         try {
           uit = consentIntrek(key, { laag: rij.laag, id: rij.id }, context);
@@ -143,7 +152,8 @@ function maakRelaties({ consentVan, consentIntrek }) {
       }), []);
       return volg(werk, gedaan => {
         const mis = gedaan.filter(g => !g.gelukt);
-        return { ok: true, partij: r.partij, naam: r.naam, gedaan,
+        onderbroken = onderbroken || !contextGeldig(context);
+        return { ok: !onderbroken, ...(onderbroken ? geweigerd() : {}), partij: r.partij, naam: r.naam, gedaan,
           gesloten: gedaan.length - mis.length, mislukt: mis.length, nietGeraakt: vooraf.nietGerekend };
       });
     });

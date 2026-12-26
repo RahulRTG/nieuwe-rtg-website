@@ -19,6 +19,15 @@
    test/consent-dekking.test.js en de route het op de oude plek blijven vinden. */
 const { LAGEN, NIET_GEDEKT } = require('./consent-register');
 
+// Only the existing internal contextless call is exempt. Supplied context fails closed.
+function contextGeldig(context) {
+  if (context === undefined) return true;
+  try { return !!context && typeof context.authority === 'function' && context.authority() === true; }
+  catch (_) { return false; }
+}
+const geweigerd = () => ({ status: 401, error: 'Uw sessie is gewijzigd of ingetrokken.' });
+
+
 module.exports = ({ kern }) => {
   /* De negen lezers staan in ./consent-lezers.js; hier blijft wat er met een
      rij MAG gebeuren. */
@@ -30,6 +39,7 @@ module.exports = ({ kern }) => {
      opzet geen eigen vlaggetje: dan zou dit scherm kunnen zeggen dat iets uit
      staat terwijl de laag zelf het nog toelaat. */
   function consentIntrek(key, body, context) {
+    if (!contextGeldig(context)) return geweigerd();
     const laag = String(body.laag || '');
     const id = String(body.id || '');
     const def = LAGEN.find(l => l.id === laag);
@@ -53,6 +63,7 @@ module.exports = ({ kern }) => {
          weggooien zou meer doen dan er gevraagd is, en het lid raakt dan zijn
          eigen allergenenlijst kwijt. */
       const p = kern.zorgVan(key);
+      if (!contextGeldig(context)) return geweigerd();
       return kern.zorgZet(key, { ...p, delen: false });
     }
     return { status: 500, error: 'Deze laag staat in het register maar heeft geen intrekpad.' };
@@ -63,3 +74,6 @@ module.exports = ({ kern }) => {
 
 module.exports.LAGEN = LAGEN;
 module.exports.NIET_GEDEKT = NIET_GEDEKT;
+
+module.exports.contextGeldig = contextGeldig;
+module.exports.geweigerd = geweigerd;

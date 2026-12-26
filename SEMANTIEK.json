@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1266,
-  "verschillendeNamen": 762,
-  "namenInMeerDomeinen": 138,
-  "woordenMetMeerBetekenissen": 119,
-  "betekenissenTotaal": 454,
+  "catalogi": 1280,
+  "verschillendeNamen": 768,
+  "namenInMeerDomeinen": 140,
+  "woordenMetMeerBetekenissen": 121,
+  "betekenissenTotaal": 463,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
-  "dubbelingen": 36,
+  "dubbelingen": 37,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -106,6 +106,21 @@
         "voorstel",
         "afgewezen",
         "bevestigd"
+      ]
+    },
+    {
+      "naam": "WIJZEN",
+      "betekenissenVanDitWoord": 3,
+      "waar": [
+        "server/kern/horeca/offline.js",
+        "server/routes/supplier/horeca/betalen.js"
+      ],
+      "leden": 8,
+      "voorbeeld": [
+        "contant",
+        "pin",
+        "online",
+        "rekening"
       ]
     },
     {
@@ -2410,6 +2425,118 @@
       ]
     },
     {
+      "naam": "RANG",
+      "domeinen": 9,
+      "betekenissen": 9,
+      "hoogsteOverlap": 0.13,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/bankregie/index.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "partner",
+            "hybride",
+            "eigen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/bedrijfsmaat/projecties.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "guest",
+            "rtg",
+            "lifestyle",
+            "business"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/bevoegdheid/lijst.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "betaalinstelling",
+            "elektronischgeldinstelling",
+            "bank"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/herkomst.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "behandelaar",
+            "apparaat",
+            "zelf",
+            "afgeleid"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/levenslijn/fasen.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "komt",
+            "geweest",
+            "nvt"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/luchthaven/gevolgen.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "zelf",
+            "keuze",
+            "gaat-mee",
+            "nakijken"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/onderneming/regie.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "mens",
+            "na-termijn",
+            "automatisch"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/vonk/halfweg.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "laag",
+            "midden",
+            "hoog"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/wereldkern.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "incident",
+            "aandacht",
+            "actief",
+            "gezond"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "CATEGORIEEN",
       "domeinen": 8,
       "betekenissen": 8,
@@ -2717,106 +2844,6 @@
             "restaurant",
             "discotheek",
             "sportkantine"
-          ]
-        }
-      ]
-    },
-    {
-      "naam": "RANG",
-      "domeinen": 8,
-      "betekenissen": 8,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/bankregie/index.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "partner",
-            "hybride",
-            "eigen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bedrijfsmaat/projecties.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "guest",
-            "rtg",
-            "lifestyle",
-            "business"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bevoegdheid/lijst.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "betaalinstelling",
-            "elektronischgeldinstelling",
-            "bank"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/herkomst.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "behandelaar",
-            "apparaat",
-            "zelf",
-            "afgeleid"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/levenslijn/fasen.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "komt",
-            "geweest",
-            "nvt"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/onderneming/regie.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "mens",
-            "na-termijn",
-            "automatisch"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/vonk/halfweg.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "laag",
-            "midden",
-            "hoog"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/wereldkern.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "incident",
-            "aandacht",
-            "actief",
-            "gezond"
           ]
         }
       ]
@@ -3844,5 +3871,5 @@
       ]
     }
   ],
-  "bestanden": 5257
+  "bestanden": 5325
 }

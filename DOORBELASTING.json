@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-26T07:53:23.257Z",
-    "commit": "4fe3a5ea",
+    "op": "2026-12-26T21:17:11.875Z",
+    "commit": "4a5a5dca2",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 4,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.23.5"
+    "node": "v26.15.0"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,8 +21,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1716,
-    "geldvormen": 224,
+    "vormenTotaal": 1770,
+    "geldvormen": 242,
     "volgbaar": 43,
     "perHerkomstveld": {
       "bron": 23,
@@ -32,7 +32,7 @@
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 181,
+    "nietVolgbaar": 199,
     "volgbareModules": [
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
@@ -111,6 +111,10 @@
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/kern/bestemmingsaanbod.js": {
+        "geldvormen": 4,
+        "volgbaar": 0
+      },
       "server/kern/betaalopdracht": {
         "geldvormen": 2,
         "volgbaar": 2
@@ -176,7 +180,7 @@
         "volgbaar": 0
       },
       "server/kern/gast": {
-        "geldvormen": 4,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/gebouw.js": {
@@ -204,7 +208,7 @@
         "volgbaar": 1
       },
       "server/kern/horeca": {
-        "geldvormen": 7,
+        "geldvormen": 10,
         "volgbaar": 6
       },
       "server/kern/koppel.js": {
@@ -239,6 +243,10 @@
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/kern/luchthaven": {
+        "geldvormen": 2,
+        "volgbaar": 0
+      },
       "server/kern/machtiging.js": {
         "geldvormen": 1,
         "volgbaar": 0
@@ -264,7 +272,7 @@
         "volgbaar": 6
       },
       "server/kern/marketing": {
-        "geldvormen": 1,
+        "geldvormen": 2,
         "volgbaar": 0
       },
       "server/kern/mediaos": {
@@ -272,7 +280,7 @@
         "volgbaar": 0
       },
       "server/kern/mobiliteit": {
-        "geldvormen": 2,
+        "geldvormen": 8,
         "volgbaar": 0
       },
       "server/kern/munten.js": {
@@ -280,7 +288,7 @@
         "volgbaar": 1
       },
       "server/kern/onderneming": {
-        "geldvormen": 3,
+        "geldvormen": 4,
         "volgbaar": 0
       },
       "server/kern/ov": {
@@ -328,6 +336,14 @@
         "volgbaar": 2
       },
       "server/kern/reisbureau.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
+      "server/kern/reisoverzicht.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
+      "server/kern/reispolis.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },

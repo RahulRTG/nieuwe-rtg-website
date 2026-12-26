@@ -74,6 +74,72 @@ test('vijf reizigers: vlucht, vier ritten en twintig kaartjes in een keer, en he
   assert.doesNotMatch(JSON.stringify(w.db.data.mobHeleReizen), /"lat"|"lng"/, 'geen coordinaten in de bewaarde reis');
 });
 
+/* De twee bestaande projecties delen alleen bronverwijzingen; de boeking blijft
+   in het vluchtdomein, de rit of het kaartje. */
+function reisbeeld(w) {
+  const kern = { db: { data: { suppliers: [{ code: 'VERVOER', name: 'De vervoerder' }, { code: 'Naam van kaartvervoerder', name: 'Onverwante zaak' }] } },
+    lucht: { mijnOrders: async () => ({ orders: [...w.orders.values()] }) }, mobiliteitReis: w.ctx,
+    mijnVerblijven: () => [], ervaringLid: { mijnReserveringen: () => [] }, transactiesLid: { boekingenVanKlant: () => [] } };
+  return require('../server/kern/reisoverzicht').maakReisoverzicht({ kern });
+}
+
+test('Reisbron: beide projecties behouden de echte boeking en afzender zonder naamverwisseling', async () => {
+  const w = wereld(); await boek(w);
+  w.db.data.mobOpdrachten[0].vervoerder = 'VERVOER';
+  const k = [...w.kaarten.values()][0]; k.vervoerderNaam = 'Naam van kaartvervoerder';
+  const bron = structuredClone(w.db.data), m = (await w.ctx.heelMijn(S)).reizen[0];
+  for (const d of m.onderdelen) {
+    const bewaard = bron.mobHeleReizen[0].onderdelen.find(x => x.id === d.id);
+    assert.deepEqual(d.bron, { soort: { vlucht: 'vluchtorder', taxi: 'vervoersopdracht', kaartje: 'vervoerbewijs' }[d.soort], id: bewaard.ref, beschikbaar: true });
+  }
+  const r = (await reisbeeld(w).reisoverzicht(S)).reizen[0];
+  assert.equal(r.diensten[0].id, m.orderId, 'vluchtorder blijft de bestaande bron');
+  for (const d of r.diensten.filter(x => x.soort !== 'vlucht')) assert.deepEqual(d.bron, m.onderdelen.find(x => x.id === d.id).bron);
+  assert.equal(r.diensten.find(d => d.soort === 'taxi').wie, 'De vervoerder');
+  const kaart = r.diensten.find(d => d.bron && d.bron.id === k.id);
+  assert.equal(kaart.code, k.vervoerder); assert.equal(kaart.wie, k.vervoerderNaam, 'een naam is geen zaakcode');
+  assert.deepEqual(w.db.data, bron, 'lezen schrijft geen nieuwe bronadministratie');
+  assert.deepEqual((await w.ctx.heelMijn({ key: 'ander' })).reizen, [], 'de andere reiziger krijgt geen bronverwijzingen');
+});
+
+test('Reisbron: na verplaatsen verwijst dezelfde regel naar de nieuwe rit en behoudt hij het kaartje', async () => {
+  const w = wereld(); await boek(w);
+  const voor = (await w.ctx.heelMijn(S)).reizen[0], later = t => new Date(Date.parse(t) + 3600000).toISOString();
+  w.ctx.nieuweVlucht = { ...w.vlucht, vertrekAt: later(w.vlucht.vertrekAt), aankomstAt: later(w.vlucht.aankomstAt) };
+  assert.equal((await w.ctx.heelBijwerken(S, { id: voor.id, akkoord: 0 })).verzet, 4);
+  const na = (await reisbeeld(w).reisoverzicht(S)).reizen[0];
+  for (const d of na.diensten.filter(x => x.soort !== 'vlucht')) {
+    const oud = voor.onderdelen.find(x => x.id === d.id);
+    if (d.soort === 'taxi') {
+      assert.notEqual(d.bron.id, oud.bron.id); assert.equal(w.ctx.opdrachtMet(oud.bron.id).status, 'geannuleerd');
+      assert.equal(w.ctx.opdrachtMet(d.bron.id).status, 'aangevraagd');
+    } else assert.deepEqual(d.bron, oud.bron);
+  }
+  const taxi = na.diensten.find(d => d.soort === 'taxi');
+  w.ctx.opdrachtAnnuleer(taxi.bron.id);
+  const geannuleerd = (await reisbeeld(w).reisoverzicht(S)).reizen[0].diensten.find(d => d.id === taxi.id);
+  assert.deepEqual(geannuleerd.bron, taxi.bron); assert.equal(geannuleerd.signaal, 'let-op');
+});
+
+test('Reisbron: een verdwenen bron houdt de referentie maar geen bevestiging of betaalclaim', async () => {
+  const w = wereld(); await boek(w);
+  const r = w.db.data.mobHeleReizen[0], taxi = r.onderdelen.find(d => d.soort === 'taxi'), kaart = r.onderdelen.find(d => d.soort === 'kaartje');
+  w.db.data.mobOpdrachten = w.db.data.mobOpdrachten.filter(o => o.ref !== taxi.ref); w.kaarten.delete(kaart.ref);
+  const m = (await w.ctx.heelMijn(S)).reizen[0];
+  for (const d of [taxi, kaart]) {
+    const beeld = m.onderdelen.find(x => x.id === d.id);
+    assert.equal(beeld.bron.id, d.ref); assert.equal(beeld.bron.beschikbaar, false); assert.equal(beeld.vast, false);
+  }
+  const over = (await reisbeeld(w).reisoverzicht(S)).reizen[0], kwijt = over.diensten.find(d => d.id === kaart.id);
+  assert.equal(kwijt.betaald, null); assert.equal(over.betalingOnbekend, true);
+  assert.equal(over.betaald, 6000 - kaart.prijs, 'alleen betaalde bedragen uit beschikbare kaartbronnen tellen mee');
+  assert.match(kwijt.betaling, /onbekend/i); assert.equal(kwijt.signaal, 'let-op'); assert.equal(kwijt.code, null);
+  w.orders.clear();
+  const zonderVlucht = (await w.ctx.heelMijn(S)).reizen[0].onderdelen.find(d => d.soort === 'vlucht');
+  assert.equal(zonderVlucht.bron.id, m.orderId); assert.equal(zonderVlucht.bron.beschikbaar, false);
+  assert.equal(zonderVlucht.stand, 'onbekend'); assert.equal(zonderVlucht.vast, false);
+});
+
 test('een overstap op een andere luchthaven: de rit ertussen hoort erbij, moet op tijd zijn en schuift mee', async () => {
   const w = wereld(), T = m => new Date(Date.parse(w.vlucht.vertrekAt) + m * 60000).toISOString(), p = (label, x) => ({ lat: 45 + x, lng: 2, label });
   const over = (land, weg) => [{ plaats: 'Parijs', landt: T(land), vertrekt: T(weg), van: p('CDG', 0), naar: p('Orly', 1) }];

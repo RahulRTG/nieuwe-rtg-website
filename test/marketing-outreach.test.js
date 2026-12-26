@@ -46,8 +46,8 @@ test('2. goedkeuren gaat langs de uitgang, precies met dat concept; een opener k
   const w = wereld([A('a1')]);
   w.o.openers('ZAAK');
   const v = w.balie()[0];
-  await w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Graag, wij koken zaterdag voor acht.' }, 'mgr');
-  const b = await w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const aangepast = await w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', gezienConcept: v.concept, concept: 'Graag, wij koken zaterdag voor acht.' }, 'mgr');
+  const b = await w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: aangepast.voorstel.concept }, 'mgr');
   assert.equal(b.voorstel.uitgevoerd, true);
   assert.deepEqual(w.gestuurd, [['ZAAK', 'a1', 'Graag, wij koken zaterdag voor acht.']]);
   const los = w.m.balie.voorstel('ZAAK', { soort: 'opener', uitgang: 'aanvragen', concept: 'x' }, 'mgr');

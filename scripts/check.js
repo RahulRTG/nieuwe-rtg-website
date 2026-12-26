@@ -3533,6 +3533,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/bedrijf/uitgave.js', 'uitgave-invoer en haar herhaalsleutel moeten in dezelfde bestaande zakelijke bundel duurzaam bevestigd worden'],
     ['server/bedrijf/uitgave-beoordeling.js', 'de onafhankelijke uitgavebeoordeling en haar ontvangst delen dezelfde bestaande duurzame zakelijke bundel'],
     ['server/kern/lidacties/afrekenen.js', 'bevestigt een bestaande Pay-ontvangst samen met betaald onderwerp en punten in de getypeerde werkkopie; herstel mag geen tweede geldbeweging doen'],
+    ['server/kern/lidacties/kosteloze-boeking.js', 'controleert de bestaande nulontvangst en boekingsclaim onder de fysieke collectiepoort; geweigerde controle rolt terug en bevestiging geeft geen factuur, nummer of geldbeweging'],
     ['server/kern/vakwerk/boekingsclaim.js', 'capaciteit en annuleringspoging moeten op de bestaande boekingsrij duurzaam staan vóór de eerste Pay-aanroep; een herstart mag een onzekere geldstap niet opnieuw beginnen'],
     ['test/boeking-betaalclaim-opslag.test.js', 'bereidt tijdelijke SQLite via dezelfde duurzame collectiepoort voor en toetst twee workers, SIGKILL en geweigerde claimcommit; geen nieuwe productaanroeper of PostgreSQL-bewijs'],
     ['test/afhaalcode.test.js', 'bootst de collectiepoort voor de bestaande afhaalcode-betaalketen na; fysieke duurzaamheid wordt in de afzonderlijke crashproeven bewezen'],

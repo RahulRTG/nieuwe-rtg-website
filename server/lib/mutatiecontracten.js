@@ -156,6 +156,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-verseronde').CONTRACTEN,
   require('./mutatiecontracten-verseronde-b').CONTRACTEN,
   require('./mutatiecontracten-ronde6').CONTRACTEN,
+  require('./mutatiecontracten-tarieven').CONTRACTEN,
   require('./mutatiecontracten-finance'));
 
 require('./mutatiecontracten-effectguard');

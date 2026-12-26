@@ -69,6 +69,9 @@ Object.assign(kern, require('./care')({ db, save, crypto, schoon, notify,
    belofte uit de voorwaarden blijft intact). Voor lidacties gemount, want
    de betaal-seams rekenen het voordeel mee. */
 Object.assign(kern, require('../kern/geldregie').maakGeldregie({ db, save }));
+/* Centrale diensttarieven (standaard 0): een bron met auditlog voor aanpasbare
+   dienstbedragen, zonder PARTNER_COMMISSIE aan te raken. */
+kern.dienstTarieven = require('../kern/commercie/tarieven').maakDienstTarieven({ db, save });
 /* Ledenregister (kern/ledenregister.js): het kantooroverzicht van alle leden op
    codenaam, gesplitst per stad/land/alfabet/geslacht en pas, met de omzet per pas
    en de 30%-foundationsplit (20% lokaal, 10% RTF). Na de geldregie gemount, want

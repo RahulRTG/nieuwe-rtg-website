@@ -1,7 +1,7 @@
 /* Offline werk wordt volledig beoordeeld vóór de eerste mutatie. */
 module.exports = kern => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
-  const { H, Hlees, Hopener } = horeca;
+  const { H } = horeca;
   const samenvoegen = require('../../../kern/horeca/samenvoegen')({ horeca, schoon });
   const offline = require('../../../kern/horeca/offline')({ horeca, schoon });
   /* ---------- offline ----------
@@ -34,10 +34,7 @@ module.exports = kern => {
     // Ook de betaalstop staat vóór het openen of wijzigen van een zaakdoos.
     if (bonnen.some(b => b && b.betaald && b.soort !== 'opgenomen') &&
         require('../../../opzet/betaalstop').weigerIndienUit(res)) return;
-    let h;
-    try { h = Hlees(req.supplier.code, true); }
-    catch (_) { return res.status(409).json({ error: 'De horecabron kan niet veilig worden gelezen; controleer de zaak.' }); }
-    const uit = offline.verwerk(h, bonnen, req.actor.name, Hopener(req.supplier.code));
+    const uit = offline.verwerk(req.supplier.code, bonnen, req.actor.name);
     if (uit.error) return res.status(uit.status).json({ error: uit.error });
     if (uit.nieuw) {
       save();

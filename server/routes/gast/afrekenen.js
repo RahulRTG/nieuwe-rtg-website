@@ -54,6 +54,7 @@ module.exports = (kern) => {
       // altijd herlezen; een eventuele accountloze ingang krijgt hier geen
       // nieuwe accountplicht door de regelbetaling.
       try {
+        if (typeof req.gastToegang === 'function' && !req.gastToegang()) return false;
         if (account && (typeof req.lidAuthority !== 'function' || !req.lidAuthority('/api/gast/betaal'))) return false;
         const nu = sessie.herken(sleutel, { betaalbewijs: true });
         return !!nu && nu.zaakcode === zaakcode && nu.rekening === rekening &&

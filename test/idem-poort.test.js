@@ -71,6 +71,49 @@ function doe(poort, req, route) {
   });
 }
 
+test('Diner-accountloos: uitgestelde poort deelt de bestaande kast en laat header en body-idem apart', async () => {
+  const poort = maakIdemPoort();
+  let open = true, keer = 0, controles = 0;
+  const req = body => nepReq({ pad: '/api/gast/bestel', body, sleutel: 'transport', auth: '' });
+  const route = (q, r) => {
+    assert.equal(typeof q.idemNaToegang, 'function');
+    return q.idemNaToegang(() => { controles++; return open; }, () => {
+      keer++;
+      assert.equal(q.body.idem, 'domein', 'de header overschrijft de body-opdracht nooit');
+      r.json({ ok: true, nummer: keer });
+    });
+  };
+  const a = await doe(poort, req({ idem: 'domein', aantal: 1 }), route);
+  const b = await doe(poort, req({ idem: 'domein', aantal: 1 }), route);
+  assert.equal(keer, 1); assert.equal(poort.omvang(), 1, 'dezelfde bestaande kast');
+  assert.equal(b.res.verzonden.nummer, a.res.verzonden.nummer);
+  assert.equal(b.res.verzonden.herhaald, true);
+  assert.equal((await doe(poort, req({ idem: 'domein', aantal: 2 }), route)).res.statusCode, 409);
+  open = false;
+  const ingetrokken = await doe(poort, req({ idem: 'domein', aantal: 1 }), route);
+  assert.equal(ingetrokken.res.statusCode, 403);
+  assert.equal(ingetrokken.res.verzonden.nummer, undefined);
+  assert.equal(keer, 1); assert.equal(controles, 4);
+});
+
+test('Diner-accountloos: ook na vlucht-wacht wordt ingetrokken toegang geweigerd vóór replay of uitvoering', async () => {
+  for (const status of [200, 409]) {
+    const poort = maakIdemPoort();
+    let open = true, keer = 0, vrijgeven;
+    const wacht = new Promise(r => { vrijgeven = r; });
+    const req = () => nepReq({ pad: '/api/gast/band', body: { sleutel: 'eigen-tafel' }, sleutel: 'wacht', auth: '' });
+    const route = (q, r) => q.idemNaToegang(() => open, async () => {
+      keer++; await wacht;
+      r.status(status).json(status === 200 ? { ok: true, saldo: 1000 } : { error: 'geweigerd' });
+    });
+    const eerste = doe(poort, req(), route), tweede = doe(poort, req(), route);
+    open = false; vrijgeven();
+    const [, b] = await Promise.all([eerste, tweede]);
+    assert.equal(b.res.statusCode, 403, 'geen oud succes of nieuwe uitvoering na een geweigerde eerste');
+    assert.equal(b.res.verzonden.saldo, undefined); assert.equal(keer, 1);
+  }
+});
+
 test('zonder sleutel verandert er niets: elk verzoek doet gewoon het werk', async () => {
   const poort = maakIdemPoort();
   let keer = 0;

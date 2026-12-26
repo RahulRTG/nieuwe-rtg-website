@@ -42,6 +42,13 @@ module.exports = (kern) => {
     const uit = Object.assign({}, r, { totalen: totaal(r), openstaand: openstaand(r) });
     // Interne intentiecontext en bewaarde gastantwoorden zijn geen bedieningsbeeld.
     delete uit.gastherhaling;
+    // Projecteer kopieën: de actuele sessie- en QR-binding blijft in de bron.
+    if (Array.isArray(r.deelnemers)) uit.deelnemers = r.deelnemers.map(d => {
+      const gast = { ...d };
+      delete gast.hash;
+      delete gast.plekbewijs;
+      return gast;
+    });
     return uit;
   };
   kern.horecaRekVan = rekVan;

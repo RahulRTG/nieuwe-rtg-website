@@ -38,7 +38,9 @@ module.exports = (kern) => {
       logActivity(req.supplier.code, req.actor, 'trok de QR in voor ' + ingetrokken.plek);
       return res.json(ingetrokken);
     }
-    const uit = sessie.plekToken(req.supplier.code, naam, { soort, vernieuw: !!b.vernieuw, door: req.actor });
+    const uit = sessie.plekToken(req.supplier.code, naam, {
+      soort, vernieuw: !!b.vernieuw, door: req.actor, gastToegang: b.gastToegang
+    });
     if (uit.error) return res.status(uit.status || 400).json({ error: uit.error });
     if (uit.vernieuwd) logActivity(req.supplier.code, req.actor, 'gaf een nieuwe QR uit voor ' + uit.plek);
     res.json({ ok: true, soort: uit.soort, plek: uit.plek, tafel: uit.soort === 'tafel' ? uit.plek : null,

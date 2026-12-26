@@ -31,10 +31,10 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
       let: 'Fooi telt niet mee in de omzet en gaat naar het personeel.' };
   }
 
-  /* ---------- afrekenen ---------- */
   async function betaal(zaakcode, rek, deelnemer, { wijze, centen: bedrag, kamer, idem, apparaat, folioBoek, regelId, toegang }) {
     const gekozen = regelId !== undefined;
-    const bewaking = regelbetaling.bewaak(zaakcode, rek, deelnemer, toegang, gekozen);
+    const diner = deelnemer?.gastToegang === 'diner-tafel' && !deelnemer.account;
+    const bewaking = regelbetaling.bewaak(zaakcode, rek, deelnemer, toegang, gekozen || diner);
     const { toegankelijk, geenToegang } = bewaking;
     if (!toegankelijk()) return geenToegang();
     if (gekozen && regelbetaling.idFout(regelId)) return regelbetaling.idFout(regelId);
@@ -42,8 +42,9 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
     if (!['open', 'betaald'].includes(rek.status)) return gesloten();
 
     const w = String(wijze || '');
-    // Keyloos krijgt een interne intentie: geen replayrecht voor de client,
-    // wel dezelfde bescherming tegen opnieuw boeken na een onbesliste debit.
+    if (diner && w === 'kamer') return { status: 403, code: 'gast-scope',
+      error: 'Accountloos Diner geeft geen recht om op een hotelkamer te boeken.' };
+    // Keyloos blijft een interne intentie tegen dubbele debit, geen replayrecht.
     const opdracht = idem == null || (typeof idem === 'string' && !schoon(idem, 80))
       ? 'gast-intern:' + id(24) : idem;
     const intentie = herhaling.zoek(zaakcode, rek, deelnemer, 'betaal', opdracht,
@@ -51,15 +52,14 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
         kamer: rek.kamer || schoon(kamer, 20) || null, apparaat: apparaat || null,
         ...(gekozen ? { regelId, centen: bedrag == null ? null : bedrag } : {}) });
     if (intentie.fout) return intentie.fout;
-    // Eigen bewijs blijft leesbaar na betaling of uitschakelen van afrekenen;
-    // de zoeklaag bindt actor, tafelsleutel en exacte inhoud.
+    // Eigen bewijs blijft achter de actuele toegang, ook na betaling.
     if (intentie.eerder?.ok === true) return intentie.eerder;
     if (rek.status !== 'open') return gesloten();
     const magHet = beleid.magAfrekenen(zaakcode);
     if (!magHet.mag) return { status: 403, error: magHet.uitleg, code: magHet.code };
     if (!GASTRAILS.includes(w)) return { status: 501, code: 'rail-ontbreekt',
-      error: 'Vanaf je eigen telefoon kun je hier afrekenen met een cadeaubon, tegoed of op je hotelkamer. ' +
-        'Kaart en online lopen nog via de bediening: vraag om de pin.', rails: GASTRAILS };
+      error: 'Deze betaalwijze is hier niet beschikbaar. Vraag de bediening om de pin.',
+      rails: diner ? ['bon', 'tegoed'] : GASTRAILS };
     if (intentie.eerder) return intentie.eerder;
 
     const selectie = gekozen ? regelbetaling.lees(rek, regelId, bedrag) : null;
@@ -79,24 +79,25 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
     if (wil > open) return { status: 400, code: 'meer-dan-open',
       error: 'Dat is meer dan er openstaat (€ ' + (open / 100).toFixed(2) + ').' };
 
-    // Ook IN de bontransactie, na opslagwacht, en daarna vóór ontvangst.
-    // Een andere prijs/correctie wordt niet alsnog een nieuwe betaalopdracht.
+    // Na opslagwacht én vóór ontvangst blijft de oorspronkelijke opdracht gelden.
     const controle = centen => bewaking.controle({ selectie, regelId, bedrag, centen });
 
-    // Leg vóór de asynchrone bonclaim vast dat deze intentie onderweg is.
-    // Onbeslist blijft herstelwerk; een tweede verzoek mag niet nogmaals boeken.
+    // De onbesliste intentie staat vóór de asynchrone bonclaim.
     herhaling.begin(intentie);
     if (intentie.sleutel) save();
     const afronden = uit => { herhaling.leg(intentie, uit); save(); return uit; };
 
-    /* Alleen de via /api/gast/band gekoppelde bon mag betalen. Afboeken loopt
-       atomair via de bonkern. Veranderde grond vraagt bevestigd herstel;
-       een crash tussen debit en ontvangst blijft onbeslist herstelwerk. */
+    // Alleen de gekoppelde bon; veranderde grond vraagt bevestigd herstel.
     let bonUit = null;
     if (w === 'bon' || w === 'tegoed') {
       if (!deelnemer) return afronden({ status: 409, error: 'Koppel eerst je bon aan deze tafel.', code: 'bon-niet-gekoppeld' });
       const bl = horeca.bonlaag;
-      const vind = bl.opSessie(zaakcode, rek.id, deelnemer.hash);
+      const opSessie = bl.opSessie(zaakcode, rek.id, deelnemer.hash);
+      const vind = bron => {
+        const r = opSessie(bron);
+        return diner && r.bon && (r.bon.band || !['cadeaubon', 'tegoed'].includes(r.bon.soort))
+          ? { status: 403, code: 'gast-scope', error: 'Deze bon hoort niet bij accountloos Diner.' } : r;
+      };
       const uit = await bl.boek({ zaak: zaakcode, centen: wil, idem: intentie.railIdem || null,
         bron: 'gast ' + rek.id, vind: bron => controle(wil) || vind(bron) });
       if (uit.error) return afronden({ status: uit.status || 400, error: uit.error, code: uit.code || 'bon' });

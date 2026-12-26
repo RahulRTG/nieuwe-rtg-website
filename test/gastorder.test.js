@@ -1618,11 +1618,17 @@ test('Diner-accountloos: expliciete tafelcode geeft zes eigen gasten toegang zon
   assert.equal(zaakbeeld.body.rekening.deelnemers.length, 6);
   for (const d of zaakbeeld.body.rekening.deelnemers) {
     assert.equal(d.account, null); assert.equal(d.lid, false); assert.equal(d.leeftijdGeverifieerd, false);
+    assert.equal(d.hash, undefined); assert.equal(d.plekbewijs, undefined, 'interne QR-binding blijft bij de bron');
   }
   const besteld = await postKaal('/api/gast/bestel', { sleutel, idem: 'accountloos-eerste-order',
     items: [{ itemId: item.id, aantal: 1, centen: 1 }] });
   assert.equal(besteld.status, 200);
   assert.equal(besteld.body.centen, item.centen);
+  const drank = zicht.body.kaart.find(x => x.alcohol);
+  assert.ok(drank);
+  const alcohol = await postKaal('/api/gast/bestel', { sleutel, idem: 'accountloos-geen-leeftijd',
+    leeftijd: 40, leeftijdGeverifieerd: true, items: [{ itemId: drank.id, aantal: 1 }] });
+  assert.equal(alcohol.status, 409); assert.equal(alcohol.body.code, 'leeftijd');
   for (const gast of gasten) {
     const beeld = await postKaal('/api/gast/rekening', { sleutel: gast.sleutel });
     assert.equal(beeld.status, 200);
@@ -1635,7 +1641,8 @@ test('Diner-accountloos: expliciete tafelcode geeft zes eigen gasten toegang zon
   const ongeldigAccount = await postKaal('/api/gast/rekening', { sleutel }, 'ongeldige-accountsessie');
   assert.equal(ongeldigAccount.status, 401);
   assert.equal(ongeldigAccount.body.rekening, undefined);
-  for (const pad of ['/api/gast/club/tafel', '/api/gast/bezorg/checkout', '/api/pay/overzicht']) {
+  for (const pad of ['/api/gast/club/tafel', '/api/gast/pols', '/api/gast/pols/meld',
+    '/api/gast/bezorg/checkout', '/api/pay/overzicht']) {
     const uit = await postKaal(pad, { sleutel });
     assert.ok([401, 403].includes(uit.status), pad + ' blijft buiten de accountloze tafelcontext');
     assert.equal(uit.body.rekening, undefined);
@@ -1662,4 +1669,171 @@ test('Diner-accountloos: expliciete tafelcode geeft zes eigen gasten toegang zon
   const naIntrek = await postKaal('/api/gast/rekening', { sleutel });
   assert.equal(naIntrek.status, 401, 'intrekken stopt ook de eerder gemaakte anonieme tafelsessie');
   assert.equal(naIntrek.body.rekening, undefined);
+});
+
+const dinerKoppen = (pad, body, headers = {}) => fetch(BASE + '/api/gast/' + pad, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body)
+}).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+
+async function dinerAnoniem(plek = null) {
+  if (!plek) {
+    const tafel = 'Accountloos ' + (++tafelTeller);
+    const qr = await postKaal('/api/supplier/horeca/gast/qr', { tafel, gastToegang: 'diner-tafel' }, ZAAK);
+    assert.equal(qr.status, 200);
+    plek = { tafel, token: qr.body.token, zaak: ZAAK };
+  }
+  const aan = await postKaal('/api/gast/aanschuiven', { token: plek.token });
+  assert.equal(aan.status, 200);
+  return { plek, lid: { token: null }, sleutel: aan.body.sleutel, ik: aan.body.ik,
+    rekeningId: aan.body.rekening.rekeningId };
+}
+
+test('Diner-accountloos: bestaande accountjoins en gesloten verzoeken behouden alle body-herhaalsleutels', async () => {
+  const plek = await opstelling(), lid = await registreerGratis(BASE);
+  assert.ok(lid && lid.token);
+  const headers = { Authorization: 'Bearer ' + lid.token };
+  let rekeningId, laatsteVraag;
+  const gasten = [];
+  for (const veld of ['idem', 'idempotentieSleutel', 'idempotencyKey']) {
+    const body = { token: plek.token, [veld]: 'bestaand-' + veld };
+    const eerste = await dinerKoppen('aanschuiven', body, headers);
+    assert.equal(eerste.status, 200, 'een bestaande accountjoin houdt zijn korte sleutelformaat');
+    const her = await dinerKoppen('aanschuiven', body, headers);
+    assert.equal(her.status, 200); assert.deepEqual(her.body, { ...eerste.body, herhaald: true });
+    rekeningId = eerste.body.rekening.rekeningId; gasten.push(eerste.body.sleutel);
+    const vraag = { sleutel: eerste.body.sleutel, soort: 'bestek', tekst: 'Een servet', [veld]: 'vraag-' + veld };
+    const gevraagd = await dinerKoppen('verzoek', vraag, headers);
+    assert.equal(gevraagd.status, 200);
+    assert.equal((await postKaal('/api/supplier/horeca/verzoeken/zet', {
+      verzoek: gevraagd.body.verzoek.id, stand: 'klaar'
+    }, ZAAK)).status, 200);
+    const weer = await dinerKoppen('verzoek', vraag, headers);
+    assert.equal(weer.status, 200); assert.equal(weer.body.verzoek.id, gevraagd.body.verzoek.id);
+    assert.equal(weer.body.herhaald, true);
+    laatsteVraag = vraag;
+  }
+  assert.equal(new Set(gasten).size, 3, 'verschillende opdrachten krijgen eigen deelnemers');
+  const rekening = await postKaal('/api/supplier/horeca/rekening', { rekeningId }, ZAAK);
+  assert.equal(rekening.body.rekening.deelnemers.length, 3, 'de drie herhalingen hebben geen extra deelnemers gemaakt');
+  const qr = await postKaal('/api/supplier/horeca/gast/qr', { tafel: plek.tafel }, ZAAK);
+  assert.equal(qr.body.lifecycle.useCount, 3);
+  const wachtrij = await postKaal('/api/supplier/horeca/verzoeken', {}, ZAAK);
+  assert.equal(wachtrij.body.verzoeken.some(v => v.rekeningId === rekeningId), false,
+    'body-retry opent geen verzoek nadat de bediening het sloot');
+  assert.equal((await postKaal('/api/logout', {}, lid.token)).status, 200);
+  const ingetrokken = await dinerKoppen('verzoek', laatsteVraag, headers);
+  assert.equal(ingetrokken.status, 401); assert.equal(ingetrokken.body.verzoek, undefined);
+});
+
+test('Diner-accountloos: header-only join, bestelling en afgehandeld verzoek herhalen pas na actuele toegang', async () => {
+  const tafel = 'Header ' + (++tafelTeller), nonce = require('node:crypto').randomUUID();
+  const qr = await postKaal('/api/supplier/horeca/gast/qr', { tafel, gastToegang: 'diner-tafel' }, ZAAK);
+  assert.equal(qr.status, 200);
+  const joinBody = { token: qr.body.token }, joinKop = { 'Idempotency-Key': nonce };
+  const eerste = await dinerKoppen('aanschuiven', joinBody, joinKop);
+  assert.equal(eerste.status, 200);
+  const her = await dinerKoppen('aanschuiven', joinBody, joinKop);
+  assert.deepEqual(her.body, { ...eerste.body, herhaald: true });
+  const zaakbeeld = await postKaal('/api/supplier/horeca/rekening', {
+    rekeningId: eerste.body.rekening.rekeningId
+  }, ZAAK);
+  assert.equal(zaakbeeld.body.rekening.deelnemers.length, 1);
+  const qrNa = await postKaal('/api/supplier/horeca/gast/qr', { tafel }, ZAAK);
+  assert.equal(qrNa.body.lifecycle.useCount, 1);
+  assert.equal((await dinerKoppen('aanschuiven', { ...joinBody, leeftijd: 25 }, joinKop)).status, 409);
+
+  const sleutel = eerste.body.sleutel;
+  const kaart = await dinerKoppen('kaart', { sleutel });
+  const item = kaart.body.kaart.find(x => !x.alcohol && !x.uitverkocht);
+  assert.ok(item);
+  const bestelling = { sleutel, items: [{ itemId: item.id, aantal: 1 }] }, bestelKop = { 'Idempotency-Key': 'bestelling-' + nonce };
+  const bestel = await dinerKoppen('bestel', bestelling, bestelKop);
+  assert.equal(bestel.status, 200);
+  assert.deepEqual((await dinerKoppen('bestel', bestelling, bestelKop)).body, { ...bestel.body, herhaald: true });
+  assert.equal((await dinerKoppen('bestel', { ...bestelling, items: [{ itemId: item.id, aantal: 2 }] }, bestelKop)).status, 409);
+  const rekening = await dinerKoppen('rekening', { sleutel });
+  assert.equal(rekening.body.rekening.regels.length, 1);
+  assert.equal(rekening.body.rekening.openstaand, item.centen);
+
+  const vraag = { sleutel, soort: 'bestek', tekst: 'Een servet' }, vraagKop = { 'Idempotency-Key': 'verzoek-' + nonce };
+  const gevraagd = await dinerKoppen('verzoek', vraag, vraagKop);
+  assert.equal(gevraagd.status, 200);
+  assert.equal((await postKaal('/api/supplier/horeca/verzoeken/zet', {
+    verzoek: gevraagd.body.verzoek.id, stand: 'klaar'
+  }, ZAAK)).status, 200);
+  const weer = await dinerKoppen('verzoek', vraag, vraagKop);
+  assert.equal(weer.status, 200); assert.equal(weer.body.verzoek.id, gevraagd.body.verzoek.id);
+  const wachtrij = await postKaal('/api/supplier/horeca/verzoeken', {}, ZAAK);
+  assert.equal(wachtrij.body.verzoeken.some(v => v.rekeningId === eerste.body.rekening.rekeningId), false,
+    'een headerretry opent geen nieuw verzoek nadat de bediening het vorige sloot');
+
+  assert.equal((await postKaal('/api/supplier/horeca/gast/qr', { tafel, intrek: true }, ZAAK)).status, 200);
+  for (const [pad, body, kop] of [['aanschuiven', joinBody, joinKop], ['bestel', bestelling, bestelKop], ['verzoek', vraag, vraagKop]]) {
+    const uit = await dinerKoppen(pad, body, kop);
+    assert.ok([401, 404].includes(uit.status)); assert.equal(uit.body.sleutel, undefined);
+    assert.equal(uit.body.rekening, undefined); assert.equal(uit.body.verzoek, undefined);
+  }
+});
+
+test('Diner-accountloos: lege, verkeerde en echt ingetrokken Authorization vallen nooit terug op anoniem', async () => {
+  const gast = await dinerAnoniem(), lid = await registreerGratis(BASE);
+  assert.ok(lid && lid.token);
+  assert.equal((await postKaal('/api/logout', {}, lid.token)).status, 200);
+  const voor = await postKaal('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, ZAAK);
+  for (const authorization of ['', 'Basic ongeldige-credential', 'Bearer ' + lid.token]) {
+    for (const [pad, body] of [['tafel', { token: gast.plek.token }],
+      ['aanschuiven', { token: gast.plek.token }], ['rekening', { sleutel: gast.sleutel }]]) {
+      const uit = await dinerKoppen(pad, body, { Authorization: authorization });
+      assert.equal(uit.status, 401, pad + ': aangeboden credential wordt getoetst');
+      assert.equal(uit.body.sleutel, undefined); assert.equal(uit.body.rekening, undefined);
+    }
+  }
+  const na = await postKaal('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, ZAAK);
+  assert.deepEqual(na.body.rekening.deelnemers, voor.body.rekening.deelnemers);
+  assert.equal((await dinerKoppen('rekening', { sleutel: gast.sleutel }, { Cookie: 'rtg_hand=links' })).status, 200,
+    'een voorkeurcookie is geen accountcredential');
+});
+
+test('Diner-accountloos: twee anonieme gasten betalen één geselecteerde regel eenmaal en QR-rotatie sluit betaalreplay', async () => {
+  const a = await dinerAnoniem(), b = await dinerAnoniem(a.plek), gasten = [a, b];
+  assert.equal(a.rekeningId, b.rekeningId); assert.notEqual(a.sleutel, b.sleutel);
+  await dinerRegel(a); await dinerRegel(a);
+  const voor = await dinerRekening(a), regelId = voor.regels[0].id;
+  const bonnen = [await dinerBon(a), await dinerBon(b)];
+  const opdrachten = gasten.map((gast, i) => ({ sleutel: gast.sleutel, wijze: 'bon', regelId,
+    idem: 'anoniem-regel-' + i }));
+  const koppen = gasten.map((_, i) => ({ 'Idempotency-Key': 'anoniem-transport-' + i }));
+  const antwoorden = await Promise.all(gasten.map((_, i) => dinerKoppen('betaal', opdrachten[i], koppen[i])));
+  assert.deepEqual(antwoorden.map(r => r.status).sort(), [200, 409]);
+  const winnaar = antwoorden.findIndex(r => r.status === 200), tweede = 1 - winnaar;
+  const nog = await dinerKoppen('betaal', opdrachten[tweede], koppen[tweede]);
+  assert.equal(nog.status, 409); assert.equal(nog.body.openstaand, 1000);
+  const her = await dinerKoppen('betaal', opdrachten[winnaar], koppen[winnaar]);
+  assert.equal(her.status, 200); assert.equal(her.body.herhaald, true);
+  const rekening = await dinerRekening(a);
+  assert.deepEqual(rekening.betaald.map(x => x.centen), [1000]);
+  assert.equal(rekening.totalen.betaald + rekening.openstaand, rekening.totalen.teBetalen);
+  assert.equal((await dinerBonbeeld(gasten[winnaar], bonnen[winnaar])).saldo, 1000);
+  assert.equal((await dinerBonbeeld(gasten[tweede], bonnen[tweede])).saldo, 2000);
+
+  const band = await postKaal('/api/supplier/horeca/club/band', {
+    nummer: 'accountloos-band-' + tafelTeller, bedrag: 20
+  }, ZAAK);
+  assert.equal(band.status, 200); assert.ok(band.body.band.bonCode);
+  const geenBand = await dinerPost(gasten[tweede], 'band', { bonCode: band.body.band.bonCode });
+  assert.equal(geenBand.status, 403); assert.equal(geenBand.body.saldo, undefined);
+  const rest = await dinerPost(gasten[tweede], 'betaal', { wijze: 'bon', regelId: voor.regels[1].id,
+    idem: 'anoniem-rest' });
+  assert.equal(rest.status, 200, 'weigeren van een band laat de eerder gekoppelde gewone bon intact');
+  assert.equal(rest.body.gesloten, true);
+  assert.equal((await dinerBonbeeld(gasten[tweede], bonnen[tweede])).saldo, 1000);
+  assert.equal((await dinerKoppen('betaal', opdrachten[winnaar], koppen[winnaar])).status, 200,
+    'een betaald-bewijs is bereikbaar zolang de exacte QR geldig is');
+  const rotatie = await postKaal('/api/supplier/horeca/gast/qr', {
+    tafel: a.plek.tafel, vernieuw: true
+  }, ZAAK);
+  assert.equal(rotatie.status, 200);
+  const naRotatie = await dinerKoppen('betaal', opdrachten[winnaar], koppen[winnaar]);
+  assert.equal(naRotatie.status, 401); assert.equal(naRotatie.body.betaald, undefined);
+  assert.equal(naRotatie.body.rekening, undefined); assert.equal(naRotatie.body.bonSaldo, undefined);
 });

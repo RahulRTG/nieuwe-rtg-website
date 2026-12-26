@@ -1,18 +1,9 @@
 /* ============================================================================
    DE IDEM-POORT: dezelfde opdracht twee keer sturen mag nooit twee keer werken.
 
-   WAAROM DIT ER IS. De idemproef stuurt elke schrijfroute drie keer: twee keer
-   met dezelfde sleutel en een keer met een verse. Van de 106 routes die zich
-   lieten beproeven, deden er 94 het bij de herhaling gewoon opnieuw --
-   `/api/concern/nieuw` maakte twee concerns, `/api/agenda/toevoegen` twee
-   afspraken. Dat is geen theoretisch scenario: een dubbeltik op een trage
-   verbinding is precies dit verzoek, twee keer.
-
-   WAAROM HIER EN NIET PER ROUTE. Er zijn 2936 schrijfroutes. Negenennegentig
-   procent daarvan heeft geen eigen reden om anders met een herhaling om te gaan
-   dan de rest, en 94 losse reparaties zijn 94 kansen om het net iets anders te
-   doen. De regel hangt daarom aan EEN plek, net als de progressiegrens in
-   server/kern/spellen/grens.js. Wie route 95 toevoegt, krijgt hem gratis.
+   Eén transportpoort bewaart succesvolle antwoorden en wacht op lopende
+   opdrachten. Diner hervat dezezelfde poort pas na zijn actuele toegangscheck,
+   die ook na wachten opnieuw geldt. De duurzame domeinontvangst blijft leidend.
 
    WAAROM ALLEEN DE HEADER, EN NIET `idem` IN DE BODY. Dit is de belangrijkste
    grens van deze laag, en hij is duur geleerd.
@@ -115,11 +106,23 @@ function maakIdemPoort(opties) {
   }
 
   let ontvangstOperatiepad = null; // behoud opstartvolgorde
-  function middleware(req, res, next) {
+  function middleware(req, res, next, toegang = null) {
     if (req.method !== 'POST' && req.method !== 'PUT' && req.method !== 'PATCH') return next();
     if (isEenmalig(req.method, req.path)) return next();
-    // De duurzame ontvangst hercontroleert toegang en redactie bij elke retry.
-    if ((ontvangstOperatiepad || (ontvangstOperatiepad = require('./ontvangst-operatiepad')))(req.path)) return next();
+    ontvangstOperatiepad ||= require('./ontvangst-operatiepad');
+    if (!toegang && ontvangstOperatiepad(req.path)) {
+      // De gastdeur hervat dezelfde kast/vlucht pas na actuele autorisatie.
+      // De betaalroute behoudt haar eigen duurzame ontvangst.
+      if (ontvangstOperatiepad.naGastToegang(req.path)) req.idemNaToegang = (controle, vervolg) => {
+        if (typeof controle !== 'function') throw new TypeError('Actuele toegangscontrole vereist.');
+        return middleware(req, res, vervolg, controle);
+      };
+      return next();
+    }
+    const mag = () => { try { return !toegang || toegang() === true; } catch (_) { return false; } };
+    const geweigerd = () => res.status(403).json({ code: 'toegang-veranderd',
+      error: 'Je toegang is gewijzigd. Open deze handeling opnieuw.' });
+    if (!mag()) return geweigerd();
     /* Twee bronnen, en de header wint. Stuurt een client een eigen sleutel, dan
        is dat een bewuste opdracht met een lang venster; de verklaring is de
        vangnet-vorm met het korte dubbeltikvenster. */
@@ -144,6 +147,7 @@ function maakIdemPoort(opties) {
         return res.status(409).json({ error: 'Deze idem-sleutel is al gebruikt voor een ander verzoek.' });
       // Wachten op de eerste in plaats van er naast draaien (idem-vlucht.js).
       return bezig.belofte.then(r => {
+        if (!mag()) return geweigerd();
         if (!r) return next();
         res.status(r.status).json(herhaal(r.lijf));
       });
@@ -152,9 +156,7 @@ function maakIdemPoort(opties) {
     const rond = vluchten.open(id, afdruk);
     const echteJson = res.json.bind(res);
 
-    /* Deze poort hangt BINNEN jsonGzip (middleware/compressie.js), die boven
-       1 kB om deze wikkel heen stuurt: een groot antwoord werd voor een
-       browser nooit herhaald (voltooiproef 18-10-2026). Die roept idemZie. */
+    // jsonGzip meldt grote antwoorden via idemZie.
     let gezien = false;
     const zie = (lijf) => {
       if (gezien) return;

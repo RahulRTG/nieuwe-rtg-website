@@ -114,11 +114,11 @@ const PUBLIEK = new Map([
      op. En hij verleent niets: aftekenen (de handeling die de zaak vrijgeeft)
      zit achter officeAuth en staat op een naam. */
   ['/api/aanmelding/bewijs', 'hoort bij de aanvraag zelf; de aanvrager heeft nog geen sessie, en aftekenen zit wel achter het kantoor'],
-  /* De twee gastendeuren. Hier KAN nog geen tafelsleutel zijn: die ontstaat
-     pas bij het aanschuiven, en het bewijs dat iemand aan tafel 12 zit is de
-     QR op die tafel. Het token is dus de credential en geen gemakje -- het is
-     negen bytes willekeur, het staat gehasht in de opslag, en beide routes
-     hebben een rem per ip die bij een misser oploopt. */
+  /* Alleen de expliciet door de manager uitgegeven diner-tafel-QR opent
+     accountloos (opdracht 20 december 2026). Oude plekcodes, kamers en club
+     houden hun accountgrens. Iedere aangeboden Authorization wordt getoetst. */
+  ['/api/gast/tafel', 'de expliciete diner-tafel-QR is de credential: 128 bits, hash-only, verval en intrekking, met rem per ip; overige plekcodes vragen een account'],
+  ['/api/gast/aanschuiven', 'de actuele diner-tafel-QR maakt een tijdelijke eigen deelnemer zonder account; serverbinding aan deze uitgifte blijft bij iedere vervolgactie vereist'],
   ['/api/supplier/staff/join', 'personeel meldt zich aan met een uitnodigingscode'],
   ['/api/werving/kijk', 'wie een wervingslink krijgt heeft nog geen account; toont alleen de bedrijfsnaam en de functie, met een rem per ip'],
   ['/api/rtgid/start', 'de identiteitsstroom begint voordat er een sessie is'],

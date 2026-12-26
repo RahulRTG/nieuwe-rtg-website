@@ -243,3 +243,25 @@ for (const geval of [
     assert.deepEqual(bewaard.body.rekening.betalingen, [], 'verdelen verplaatst geen geld');
   });
 }
+
+test('Diner-betaalselectie: regelbedragen delen korting en fooi centexact zonder gecorrigeerde nulregel', () => {
+  const horeca = require('../server/kern/horeca')({ db: { data: {} }, crypto: require('node:crypto') });
+  const verdeling = require('../server/kern/horeca/verdeling')({ horeca });
+  const rekening = { status: 'open', deelnemers: [{ nr: 1 }, { nr: 2 }, { nr: 3 }],
+    regels: [
+      { id: 'oud', centen: 500, aantal: 1, gecorrigeerd: true },
+      { id: 'a', centen: 333, aantal: 1, gastNr: 1 },
+      { id: 'b', centen: 333, aantal: 1, gastNr: 2 },
+      { id: 'c', centen: 334, aantal: 1, gastNr: 3 }
+    ], kortingen: [{ procent: 10 }], fooiCenten: 101, betalingen: [] };
+  const voor = JSON.stringify(rekening), regels = verdeling.berekenRegels(rekening);
+  assert.deepEqual(regels.delen, [{ regelId: 'a', centen: 334 }, { regelId: 'b', centen: 333 },
+    { regelId: 'c', centen: 334 }]);
+  assert.equal(regels.basis.teBetalen, 1001);
+  assert.equal(regels.delen.reduce((s, d) => s + d.centen, 0), horeca.totaal(rekening).teBetalen);
+  assert.deepEqual(regels.delen.map(d => d.centen),
+    verdeling.bereken(rekening, { wijze: 'product' }).verdeling.delen.map(d => d.centen),
+    'een product per stoel gebruikt precies dezelfde rekensom');
+  assert.equal(regels.basis.regels[0].centen, 0, 'correctie blijft in de basis staan en krijgt geen restcent');
+  assert.equal(JSON.stringify(rekening), voor, 'de regelprojectie schrijft niets');
+});

@@ -14,7 +14,7 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, afrekenlaag, orderlaag, gastAuth, stuur, folioBoek } = kern;
+  const { app, afrekenlaag, orderlaag, gastAuth, stuur, folioBoek, sessie } = kern;
 
   /* ---------- de verdeling ---------- */
   app.post('/api/gast/verdeel', gastAuth, (req, res) => {
@@ -48,10 +48,27 @@ module.exports = (kern) => {
   app.post('/api/gast/betaal', gastAuth, async (req, res) => {
     const { zaakcode, rekening, deelnemer } = req.gast;
     const b = req.body || {};
-    stuur(res, await afrekenlaag.betaal(zaakcode, rekening, deelnemer, {
-      wijze: b.wijze, centen: b.centen, kamer: b.kamer,
+    const sleutel = b.sleutel, account = deelnemer.account;
+    const toegang = () => {
+      // De bestaande accountdeur blijft gelijk. De tafelsessie zelf wordt
+      // altijd herlezen; een eventuele accountloze ingang krijgt hier geen
+      // nieuwe accountplicht door de regelbetaling.
+      try {
+        if (account && (typeof req.lidAuthority !== 'function' || !req.lidAuthority('/api/gast/betaal'))) return false;
+        const nu = sessie.herken(sleutel, { betaalbewijs: true });
+        return !!nu && nu.zaakcode === zaakcode && nu.rekening === rekening &&
+          nu.deelnemer === deelnemer && nu.deelnemer.account === account;
+      } catch (_) { return false; }
+    };
+    const uit = await afrekenlaag.betaal(zaakcode, rekening, deelnemer, {
+      wijze: b.wijze, centen: b.centen, kamer: b.kamer, regelId: b.regelId, toegang,
       // Ook een headersleutel hoort bij de domeinontvangst, niet een antwoordcache.
-      idem: b.idem == null ? req.get('Idempotency-Key') : b.idem, apparaat: b.apparaat, folioBoek }));
+      idem: b.idem == null ? req.get('Idempotency-Key') : b.idem, apparaat: b.apparaat, folioBoek });
+    if (!toegang()) return res.status(403).json({ code: 'gast-toegang-veranderd',
+      error: 'Je tafeltoegang is gewijzigd. Vraag de bediening om deze betaling af te stemmen.' });
+    if (uit.error && Number.isSafeInteger(uit.openstaand))
+      return res.status(uit.status || 409).json({ error: uit.error, code: uit.code, openstaand: uit.openstaand });
+    stuur(res, uit);
   });
 
   /* ---------- het logboek van deze rekening ----------

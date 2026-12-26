@@ -142,3 +142,45 @@ test('all Drop transitions preserve existing document fields, versions and opera
   delete after.dropIntents;
   assert.deepEqual(after, before);
 });
+
+test('durable close resumes only original selection after authority loss; receipt survives TTL and flag shutdown', async () => {
+  const f = fixture();
+  const a = await f.prepare(), b = await f.prepare();
+  const command = { operationId: randomUUID(), recipient: 'bob' };
+  let calls = 0;
+  // Initial auth, reservation auth, effect auth, first row auth; then revoke.
+  const partial = await f.run('close', command, 'alice', () => ++calls <= 4);
+  assert.equal(partial.status, 401); assert.equal(partial.gesloten, 1); assert.equal(partial.resterend, 1);
+  const c = await f.prepare();
+  f.time(48 * 3600000); f.env.RTG_DROP_PILOT = '0';
+  const resumed = await f.run('close', command);
+  assert.equal(resumed.ok, true); assert.equal(resumed.gesloten, 2);
+  assert.deepEqual(new Set(resumed.gedaan.map(r => r.id)), new Set([a.intent.intentId, b.intent.intentId]));
+  assert.equal(f.all()['lid:alice'].dropIntents[c.intent.intentId].revokedAt, undefined);
+  const replay = await f.run('close', command);
+  assert.equal(replay.herhaald, true); assert.deepEqual(replay.gedaan, resumed.gedaan);
+  assert.equal((await f.run('close', command, 'alice', () => false)).status, 401);
+});
+test('durable close rejects unavailable storage, bad input and full receipt capacity before effects', async () => {
+  const command = { operationId: randomUUID(), recipient: 'bob' };
+  assert.equal((await fixture({ store: 'memory' }).run('close', command)).status, 503);
+  const f = fixture(), a = await f.prepare();
+  assert.equal((await f.run('close', { ...command, actor: 'eve' })).status, 400);
+  f.all()['lid:alice'].documentOperations = Object.fromEntries(Array.from({ length: 10000 }, (_, i) => [i, { receipt: 'kept' }]));
+  assert.equal((await f.run('close', command)).status, 503);
+  assert.equal(f.all()['lid:alice'].dropIntents[a.intent.intentId].revokedAt, undefined);
+  assert.equal(Object.keys(f.all()['lid:alice'].documentOperations).length, 10000);
+});
+test('reserved close records a revision conflict permanently and keeps existing document receipts', async () => {
+  const f = fixture(), a = await f.prepare();
+  f.all()['lid:alice'].documentOperations = { existing: { receipt: { commitId: 'original' } } };
+  const command = { operationId: randomUUID(), recipient: 'bob' };
+  let calls = 0;
+  assert.equal((await f.run('close', command, 'alice', () => ++calls <= 2)).status, 401);
+  f.all()['lid:alice'].dropIntents[a.intent.intentId].version++;
+  const done = await f.run('close', command);
+  assert.equal(done.mislukt, 1); assert.equal(done.gedaan[0].code, 'REVISION_CHANGED');
+  assert.equal(f.all()['lid:alice'].dropIntents[a.intent.intentId].revokedAt, undefined);
+  assert.deepEqual(f.all()['lid:alice'].documentOperations.existing, { receipt: { commitId: 'original' } });
+  assert.deepEqual((await f.run('close', command)).gedaan, done.gedaan);
+});

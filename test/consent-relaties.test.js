@@ -216,3 +216,15 @@ test('async source failures block a misleading complete closure; rejected revoca
   const result = await live.relatieSluit('owner', 'party');
   assert.equal(result.gesloten, 0); assert.equal(result.mislukt, 2);
 });
+
+test('contextual mixed Drop relationship refuses before any owner effect', async () => {
+  let effects = 0;
+  const api = require('../server/kern/consent-relaties').maakRelaties({
+    consentVan: () => ({ ok: true, toestemmingen: [
+      { partij: 'drop-lid:bob', laag: 'rtg-drop', intrekbaar: true },
+      { partij: 'drop-lid:bob', laag: 'mandaat', intrekbaar: true }] }),
+    consentIntrek: () => { effects++; }, sluitDrop: () => { effects++; }
+  });
+  const r = await api.relatieSluit('alice', 'drop-lid:bob', { authority: () => true, operationId: 'close-operation-1' });
+  assert.equal(r.status, 409); assert.equal(effects, 0);
+});

@@ -20,6 +20,11 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, keyVanCo
       return C.error(401, 'drop_session', 'Meld u opnieuw aan.');
     if (!bewerkCollectie || !['sqlite', 'postgres'].includes(store))
       return C.error(503, 'drop_storage', 'Duurzame overdracht is hier niet beschikbaar.');
+    if (action === 'close') {
+      try { return await require('./bestanden-drop-sluiten')({ transact: fn => bewerkCollectie('bestanden', fn),
+        key, input: b, authority, now }); }
+      catch (_) { return C.error(503, 'drop_outcome_unknown', 'De uitkomst is niet bevestigd. Herhaal dezelfde opdracht.'); }
+    }
     if (!['list', 'inspect', 'revoke', 'consent'].includes(action) && !enabled()) return unavailable();
     let target;
     try {

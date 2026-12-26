@@ -45,7 +45,7 @@ const BUITEN = [
     reden: 'Dat is een journaal en geen toestemming: het staat op uw inzagekaart. Hier staat alleen wat NU openstaat.' }
 ];
 
-function maakRelaties({ consentVan, consentIntrek }) {
+function maakRelaties({ consentVan, consentIntrek, sluitDrop }) {
   const volg = (waarde, fn) => waarde && typeof waarde.then === 'function' ? waarde.then(fn) : fn(waarde);
 
   /* De relaties, gesorteerd op wat het zwaarst weegt: eerst wie het meest mag.
@@ -131,6 +131,18 @@ function maakRelaties({ consentVan, consentIntrek }) {
       if (!alles || !alles.ok) return alles;
       if ((alles.storingen || []).length) return { status: 503,
         error: 'Niet alle bronnen zijn bereikbaar. Lees eerst opnieuw de actuele gevolgen.' };
+      const relatie = alles.relaties.find(x => x.partij === String(partij || ''));
+      const heeftDrop = String(partij || '').startsWith('drop-lid:') ||
+        relatie?.rijen.some(r => r.laag === 'rtg-drop');
+      if (context && heeftDrop) {
+        if (relatie?.rijen.some(r => r.laag !== 'rtg-drop')) return { status: 409,
+          error: 'Deze gemengde relatie kan nog niet duurzaam samen worden gesloten. Trek toestemmingen afzonderlijk in.' };
+        if (context.operationError) return context.operationError;
+        if (!sluitDrop || !context.operationId) return { status: 428,
+          error: 'Voor deze Drop-sluitopdracht is een vaste opdrachtcode nodig.' };
+        return sluitDrop(key, { operationId: context.operationId,
+          recipient: String(partij).slice('drop-lid:'.length) }, context);
+      }
       const vooraf = gevolgen(alles, partij);
       if (!vooraf || !vooraf.ok) return vooraf;
       const r = alles.relaties.find(x => x.partij === String(partij || ''));

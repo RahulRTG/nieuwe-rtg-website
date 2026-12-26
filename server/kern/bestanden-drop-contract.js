@@ -13,6 +13,7 @@ const error = (status, code, message) => ({ status, code, error: message,
 const missing = () => error(404, 'drop_not_found', 'Deze overdracht is niet beschikbaar.');
 function schema(action, b) {
   const fields = {
+    close: ['operationId', 'recipient'],
     prepare: ['operationId', 'id', 'expectedVersion', 'recipient'],
     offer: ['intentId', 'expectedVersion', 'confirmationDigest'],
     accept: ['intentId', 'expectedVersion', 'confirmationDigest'],
@@ -22,6 +23,8 @@ function schema(action, b) {
   if (!Object.hasOwn(fields, action) || !b || typeof b !== 'object' || Array.isArray(b) ||
       Object.keys(b).some(k => !fields[action].includes(k))) return false;
   if (action === 'list' || action === 'consent') return true;
+  if (action === 'close') return typeof b.operationId === 'string' && OP.test(b.operationId) &&
+    typeof b.recipient === 'string' && b.recipient.length > 0 && b.recipient.length <= 200;
   if (action === 'prepare') return typeof b.operationId === 'string' && OP.test(b.operationId) &&
     typeof b.id === 'string' && b.id.length > 0 && b.id.length <= 100 &&
     typeof b.expectedVersion === 'string' && ID.test(b.expectedVersion) &&

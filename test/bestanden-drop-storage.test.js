@@ -68,3 +68,31 @@ test('accept versus revoke serializes without resurrecting a grant', async t => 
   assert.ok(results[0].ok || results[0].code === 'drop_revoked'); assert.equal(results[1].ok, true);
   assert.equal((await execute(dir, 'recipient', 'read', { intentId: body.intentId })).code, 'drop_revoked');
 });
+
+test('close reservation survives crash and restart: retry cannot select later grants', async t => {
+  const { dir, body } = await fixture(t);
+  const command = { operationId: 'close-operation-001', recipient: 'recipient' };
+  const crash = await run(dir, `let n=0;call('owner','close',${JSON.stringify(command)},async(k,fn)=>{
+    const r=await d.bewerkCollectie(k,fn);if(++n===1)process.kill(process.pid,'SIGKILL');return r;});`);
+  assert.equal(crash.signal, 'SIGKILL');
+  const later = await execute(dir, 'owner', 'prepare', { operationId: 'synthetic-operation-2', id: item.id,
+    expectedVersion: versie(item), recipient: 'recipient' });
+  assert.equal(later.ok, true);
+  const done = await execute(dir, 'owner', 'close', command);
+  assert.equal(done.ok, true); assert.equal(done.gesloten, 1);
+  assert.equal(done.gedaan[0].id, body.intentId);
+  const retry = await execute(dir, 'owner', 'close', command);
+  assert.equal(retry.herhaald, true); assert.equal(retry.snapshotDigest, done.snapshotDigest);
+  assert.deepEqual(retry.gedaan, done.gedaan);
+  assert.equal((await execute(dir, 'owner', 'inspect', { intentId: later.intent.intentId })).intent.status, 'DRAFT');
+  assert.equal((await execute(dir, 'owner', 'close', { ...command, recipient: 'different' })).status, 409);
+});
+test('close survives lost completed response without changing original receipt', async t => {
+  const { dir } = await fixture(t);
+  const command = { operationId: 'close-operation-002', recipient: 'recipient' };
+  const crash = await run(dir, invocation('owner', 'close', command) + `.then(r=>{if(!r.ok)throw Error(JSON.stringify(r));process.kill(process.pid,'SIGKILL')});`);
+  assert.equal(crash.signal, 'SIGKILL');
+  const retry = await execute(dir, 'owner', 'close', command);
+  assert.equal(retry.herhaald, true); assert.equal(retry.gesloten, 1);
+  assert.equal(retry.gedaan[0].afterEpoch, 1);
+});

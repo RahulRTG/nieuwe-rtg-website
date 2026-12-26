@@ -20,6 +20,14 @@ module.exports = (kern) => {
   app.post('/api/toestemming/relaties', auth, run(req => relatiesVan(req.session.key, context(req))));
   app.post('/api/toestemming/relatie/gevolgen', auth, run(req =>
     gevolgenVan(req.session.key, String((req.body || {}).partij || ''), context(req))));
-  app.post('/api/toestemming/relatie/sluit', auth, run(req =>
-    relatieSluit(req.session.key, String((req.body || {}).partij || ''), context(req))));
+  app.post('/api/toestemming/relatie/sluit', auth, run(req => {
+    const body = req.body || {}, ctx = context(req);
+    const keys = [req.get('Idempotency-Key'), body.idem, body.idempotentieSleutel].filter(x => x !== undefined);
+    const invalid = Object.keys(body).some(k => !['partij', 'idem', 'idempotentieSleutel'].includes(k)) ||
+      keys.some(k => typeof k !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(k)) ||
+      new Set(keys).size > 1 || typeof body.partij !== 'string';
+    if (invalid) ctx.operationError = { status: 400, error: 'De sluitopdracht bevat ongeldige of tegenstrijdige invoer.' };
+    else ctx.operationId = keys[0];
+    return relatieSluit(req.session.key, String(body.partij || ''), ctx);
+  }));
 };

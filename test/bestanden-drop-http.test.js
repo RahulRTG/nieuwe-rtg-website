@@ -6,11 +6,17 @@ const { FIXTURE } = require('../server/kern/bestanden-drop-contract');
 let srv, owner, recipient, outsider, code;
 async function api(route, body = {}, token = owner, transportKey = randomUUID()) {
   const res = await fetch(srv.base + route, { method: 'POST', headers: {
-    'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'Idempotency-Key': transportKey
+    'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(transportKey ? { 'Idempotency-Key': transportKey } : {})
   }, body: JSON.stringify(body) });
   return { status: res.status, data: await res.json(), cache: res.headers.get('cache-control') };
 }
-const drop = (action, body, token, idem) => api('/api/bestanden/drop/' + action, body, token, idem);
+const dropRoutes = {
+  prepare: '/api/bestanden/drop/prepare', offer: '/api/bestanden/drop/offer',
+  accept: '/api/bestanden/drop/accept', reject: '/api/bestanden/drop/reject',
+  revoke: '/api/bestanden/drop/revoke', inspect: '/api/bestanden/drop/inspect',
+  read: '/api/bestanden/drop/read', list: '/api/bestanden/drop/list'
+};
+const drop = (action, body, token, idem) => api(dropRoutes[action], body, token, idem);
 test.before(async () => {
   srv = await startServer({ env: { RTG_STORE: 'sqlite', RTG_DROP_PILOT: '1', SMTP_URL: '' } });
   const tokens = [];
@@ -101,4 +107,30 @@ test('recipient rejection is a real route effect and a pending offer can be stop
   const stopped = await api('/api/toestemming/intrek', { laag: 'rtg-drop', id: nextId });
   assert.equal(stopped.data.intent.status, 'REVOKED');
   assert.equal((await drop('offer', { intentId: nextId, expectedVersion: 1, confirmationDigest: next.data.intent.confirmationDigest })).status, 410);
+});
+
+for (const mode of ['header', 'idem', 'idempotentieSleutel']) {
+  test('relationship replay keeps its original scope with ' + mode + ' key', async () => {
+    const uploaded = await api('/api/bestanden/upload', { naam: 'replay.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') });
+    const file = (await api('/api/bestanden/mijn')).data.items.find(x => x.id === uploaded.data.id);
+    const prepare = async () => (await drop('prepare', { id: file.id, operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: code })).data.intent;
+    const first = await prepare();
+    const row = (await api('/api/toestemming')).data.toestemmingen.find(r => r.id === first.intentId);
+    const key = randomUUID(), body = { partij: row.partij, ...(mode === 'header' ? {} : { [mode]: key }) };
+    const close = () => api('/api/toestemming/relatie/sluit', body, owner, mode === 'header' ? key : null);
+    assert.equal((await close()).status, 200);
+    const later = await prepare();
+    assert.equal((await close()).status, 200);
+    assert.equal((await drop('inspect', { intentId: later.intentId })).data.intent.status, 'DRAFT', 'same command must not revoke a future offer');
+    await drop('revoke', { intentId: later.intentId });
+  });
+}
+
+test('Drop bulk closure requires one strict command key and rejects changed party on replay', async () => {
+  const key = randomUUID(), partij = 'drop-lid:recipient';
+  assert.equal((await api('/api/toestemming/relatie/sluit', { partij }, owner, null)).status, 428);
+  assert.equal((await api('/api/toestemming/relatie/sluit', { partij, idem: randomUUID() }, owner, key)).status, 400);
+  assert.equal((await api('/api/toestemming/relatie/sluit', { partij, extra: true }, owner, key)).status, 400);
+  assert.equal((await api('/api/toestemming/relatie/sluit', { partij }, owner, key)).status, 200);
+  assert.equal((await api('/api/toestemming/relatie/sluit', { partij: 'drop-lid:another' }, owner, key)).status, 409);
 });

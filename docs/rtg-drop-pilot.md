@@ -174,3 +174,34 @@ in hetzelfde sessieobject tijdens ontvangeropzoeking en collectiewacht.
 De oorspronkelijke onveilige controle terugplaatsen laat deze proef falen.
 Een afzonderlijke overgangsproef vergelijkt de volledige bestaande bronboard
 zonder `dropIntents`: documentvelden, versies, delen en operatiebonnen blijven gelijk.
+
+## Duurzame Drop-relatiesluiting (reviewherstel)
+
+De HTTP-sluitroute bewaart voor een uitsluitend Drop-relatie een vaste opdracht
+in de bestaande bron `bestanden['lid:'+actor].documentOperations`. De namespace
+`drop-close:` is gescheiden van documentopdrachten. De eerste brontransactie
+reserveert actor, ontvanger, capability/policy en een geordende selectie van
+intent-ID, versie, epoch en intentdigest. Pas een volgende brontransactie trekt
+in en bewaart de uitkomst. Herhalen gebruikt uitsluitend deze selectie, ook na
+procesherstart, een verloren antwoord, verlopen aanbod of uitgeschakelde pilot.
+Nieuwe toestemmingen vragen een nieuwe expliciete opdracht.
+
+De route vereist hiervoor één `Idempotency-Key`, `idem` of
+`idempotentieSleutel` (16–100 letters/cijfers/underscore/koppelteken).
+Tegenstrijdige aliassen en onbekende velden worden geweigerd. Dezelfde sleutel
+met een andere ontvanger geeft 409. Het scherm bewaart de sleutel in
+sessionStorage tot een bevestigde uitkomst. Actuele sessieautoriteit blijft
+verplicht vóór iedere delegatie en iedere herhaalde antwoorduitgifte.
+
+Gedeeltelijke uitvoering bewaart voltooide resultaten en hervat alleen de
+resterende oorspronkelijke selectie. Een gewijzigde intentversie wordt als
+blijvend conflict vastgelegd, niet alsnog ingetrokken. Bestaande documentbonnen
+blijven behouden. De gedeelde capaciteit van 10.000 operatiebewijzen wordt niet
+stil geleegd; ontbreken van duurzame opslag of capaciteit blokkeert vóór effecten.
+
+Dit is geen generiek duurzaam Consent-commando. Uitsluitend niet-Drop-relaties
+behouden hun bestaande eigenaarroute, zonder nieuwe herhaalgarantie. Gemengde
+relaties worden vóór effecten expliciet geweigerd zolang een duurzame adapter
+ontbreekt; afzonderlijk intrekken blijft mogelijk. De volledige Consent-keten,
+PostgreSQL-herstel, browserherstel en volledige kandidaat-CI blijven open
+kwalificatiepunten. De pilot blijft productiegesloten.

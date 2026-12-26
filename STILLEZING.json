@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-20T03:21:40.001Z",
-  "commit": "b0f83d22",
+  "op": "2026-12-26T19:09:41.935Z",
+  "commit": "a85ce8a2f",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 1,
   "instrument": "scripts/stillezing.js",
   "node": "v26.15.0"
  },
@@ -21,12 +21,12 @@
    "anders": 1
   },
   "scripts": {
-   "bewijslezingen": 190,
-   "metVanger": 111,
+   "bewijslezingen": 193,
+   "metVanger": 112,
    "smeltSamen": 1,
    "zegtHet": 18,
    "onderscheidt": 8,
-   "gooit": 61,
+   "gooit": 62,
    "anders": 23
   }
  },
@@ -202,7 +202,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3160,
+    "regel": 3173,
     "leest": [
      "BELOFTE.json"
     ],
@@ -210,7 +210,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3374,
+    "regel": 3387,
     "leest": [
      "APPWERKT.json"
     ],
@@ -218,7 +218,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3487,
+    "regel": 3500,
     "leest": [
      "SLO.json"
     ],
@@ -226,7 +226,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4916,
+    "regel": 4952,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -234,7 +234,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5420,
+    "regel": 5456,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -243,7 +243,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5691,
+    "regel": 5727,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -251,7 +251,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5867,
+    "regel": 5903,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -259,7 +259,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5880,
+    "regel": 5916,
     "leest": [
      "NORM.json"
     ],
@@ -267,7 +267,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6095,
+    "regel": 6131,
     "leest": [
      "APPWERKT.json"
     ],
@@ -283,7 +283,7 @@
    },
    {
     "bestand": "scripts/controls.js",
-    "regel": 275,
+    "regel": 261,
     "leest": [
      "CONTROLS.json"
     ],
@@ -648,6 +648,14 @@
     "regel": 103,
     "leest": [
      "IDEMBESLUIT.json"
+    ],
+    "soort": "gooit"
+   },
+   {
+    "bestand": "scripts/lib/voorbereidingsslot.js",
+    "regel": 50,
+    "leest": [
+     "eigenaar.json"
     ],
     "soort": "gooit"
    },

@@ -3,12 +3,12 @@
  "uitleg": "Welke module heeft welke naam op het contextobject gezet. Drie vormen: het basisobject, een directe toewijzing, en Object.assign met een fabriek -- die laatste gelezen uit het laatste letterlijke return-object van die fabriek.",
  "stempel": {
   "op": "2026-12-26",
-  "commit": "d7c00f2bb"
+  "commit": "957dc4acb"
  },
  "grens": "Er wordt niet geraden. Een samenvoeging die niet te volgen is levert geen naam maar een regel in `onopgelost`, met de reden. Een herkomst die je naar de verkeerde module wijst is erger dan geen herkomst.",
  "gemeten": {
-  "namen": 1129,
-  "vulplekken": 358,
+  "namen": 1137,
+  "vulplekken": 363,
   "basisNamen": 309,
   "namenMetMeerdereHerkomsten": 0,
   "onopgelost": 45
@@ -17,19 +17,19 @@
  "onopgelost": [
   {
    "bestand": "server/opzet/aanbouw2.js",
-   "lijn": 75,
+   "lijn": 79,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
   {
    "bestand": "server/opzet/aanbouw2.js",
-   "lijn": 79,
+   "lijn": 83,
    "vorm": "Object.assign",
    "reden": "server/kern/verzorging.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/aanbouw2.js",
-   "lijn": 87,
+   "lijn": 91,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
@@ -155,19 +155,19 @@
   },
   {
    "bestand": "server/opzet/kernlaag6.js",
-   "lijn": 93,
+   "lijn": 94,
    "vorm": "Object.assign",
    "reden": "uitdrukking van het type MemberExpression is niet te volgen"
   },
   {
    "bestand": "server/opzet/kernlaag6.js",
-   "lijn": 101,
+   "lijn": 102,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
   {
    "bestand": "server/opzet/kernlaag6.js",
-   "lijn": 111,
+   "lijn": 112,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
@@ -233,25 +233,25 @@
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 53,
+   "lijn": 55,
    "vorm": "Object.assign",
    "reden": "server/opzet/servicetoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 64,
+   "lijn": 66,
    "vorm": "Object.assign",
    "reden": "server/opzet/werelduitlegtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 68,
+   "lijn": 70,
    "vorm": "Object.assign",
    "reden": "server/opzet/zorgtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 74,
+   "lijn": 76,
    "vorm": "Object.assign",
    "reden": "server/opzet/thuistoegang.js geeft geen letterlijk object terug"
   },
@@ -1457,6 +1457,16 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
+    }
+   ]
+  },
+  {
+   "naam": "bestemmingsaanbod",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/bestemmingsaanbod.js",
+     "hoe": "fabriek maakBestemmingsaanbod",
+     "via": "server/opzet/kernlaag3w.js"
     }
    ]
   },
@@ -4772,6 +4782,15 @@
    ]
   },
   {
+   "naam": "maandgiftVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag7.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
    "naam": "magBalie",
    "herkomsten": [
     {
@@ -6547,6 +6566,15 @@
    ]
   },
   {
+   "naam": "pasAfgewikkeld",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag7.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
    "naam": "pasgeschiedenis",
    "herkomsten": [
     {
@@ -7146,12 +7174,42 @@
    ]
   },
   {
+   "naam": "reisnummerVan",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/reisoverzicht.js",
+     "hoe": "fabriek maakReisoverzicht",
+     "via": "server/opzet/kernlaag3w.js"
+    }
+   ]
+  },
+  {
    "naam": "reisoplosser",
    "herkomsten": [
     {
      "bestand": "server/kern/reisoplosser.js",
      "hoe": "fabriek maakReisoplosser",
      "via": "server/opzet/kernlaag4b.js"
+    }
+   ]
+  },
+  {
+   "naam": "reisoverzicht",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/reisoverzicht.js",
+     "hoe": "fabriek maakReisoverzicht",
+     "via": "server/opzet/kernlaag3w.js"
+    }
+   ]
+  },
+  {
+   "naam": "reispolis",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/reispolis.js",
+     "hoe": "fabriek maakReispolis",
+     "via": "server/opzet/aanbouw2.js"
     }
    ]
   },
@@ -10040,7 +10098,27 @@
    ]
   },
   {
+   "naam": "verblijfHerstel",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/verblijf.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
    "naam": "verblijfNoShow",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/verblijf.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
+   "naam": "verblijfVrij",
    "herkomsten": [
     {
      "bestand": "server/kern/verblijf.js",

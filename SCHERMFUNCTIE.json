@@ -2,17 +2,17 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-20",
-    "commit": "a1a4de982"
+    "op": "2026-12-26",
+    "commit": "957dc4acb"
   },
   "bronnen": {
     "schermroutes": {
-      "op": "2026-12-20",
-      "commit": "a1a4de982"
+      "op": "2026-12-26",
+      "commit": "957dc4acb"
     },
     "schermgedrag": {
-      "op": "2026-12-20",
-      "commit": "a1a4de982"
+      "op": "2026-12-26",
+      "commit": "957dc4acb"
     }
   },
   "ruis": [
@@ -84,7 +84,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 68
+      "schermen": 69
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -207,10 +207,10 @@
     "server/kern/wereldroutes/work.js"
   ],
   "totaal": {
-    "schermen": 329,
+    "schermen": 330,
     "aliassen": 20,
-    "zonderServer": 51,
-    "zonderInkomend": 3,
+    "zonderServer": 52,
+    "zonderInkomend": 4,
     "overlapParen": 24,
     "titelbotsingen": 1,
     "menuOpAlias": 0
@@ -545,7 +545,7 @@
         "/api/meet"
       ],
       "zonderServer": false,
-      "inkomend": 31,
+      "inkomend": 32,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/attenties.html",
@@ -776,7 +776,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 215,
+      "inkomend": 218,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -1826,7 +1826,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 38,
+      "inkomend": 39,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -2063,6 +2063,7 @@
       "paden": [
         "/api/rtgone/goedkeuring",
         "/api/rtgone/goedkeuring/beslis",
+        "/api/rtgone/goedkeuring/intrek",
         "/api/rtgone/state"
       ],
       "schilPaden": [],
@@ -2430,7 +2431,7 @@
         "/api/reserveringen"
       ],
       "zonderServer": false,
-      "inkomend": 18,
+      "inkomend": 20,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -3146,6 +3147,7 @@
       ],
       "paden": [
         "/api/rtfos/gift/bevestig",
+        "/api/rtfos/gift/maand/",
         "/api/rtfos/gift/machtiging/intrek",
         "/api/rtfos/gift/machtiging/mijn",
         "/api/rtfos/gift/machtiging/teken",
@@ -6742,7 +6744,7 @@
         "/api/verblijf"
       ],
       "zonderServer": false,
-      "inkomend": 17,
+      "inkomend": 18,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/leven.js",
@@ -6788,7 +6790,7 @@
         "/api/rahul"
       ],
       "zonderServer": false,
-      "inkomend": 37,
+      "inkomend": 39,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -7579,12 +7581,38 @@
       ],
       "paden": [
         "/api/supplier/marketing/agent",
+        "/api/supplier/marketing/analyse",
+        "/api/supplier/marketing/analyse/campagnes",
+        "/api/supplier/marketing/analyse/campagnes/maak",
+        "/api/supplier/marketing/analyse/mailkliks",
         "/api/supplier/marketing/balie",
         "/api/supplier/marketing/balie/beslis",
+        "/api/supplier/marketing/beeld",
+        "/api/supplier/marketing/delivery/kickoff",
+        "/api/supplier/marketing/delivery/updates",
         "/api/supplier/marketing/dossier",
         "/api/supplier/marketing/dossier/zet",
         "/api/supplier/marketing/draaiboek",
-        "/api/supplier/marketing/draaiboek/start"
+        "/api/supplier/marketing/draaiboek/start",
+        "/api/supplier/marketing/finance/herinneringen",
+        "/api/supplier/marketing/finance/koppelen",
+        "/api/supplier/marketing/hergebruik",
+        "/api/supplier/marketing/leadmagnet",
+        "/api/supplier/marketing/outreach/openers",
+        "/api/supplier/marketing/pipeline/opvolgen",
+        "/api/supplier/marketing/pipeline/voorbereiding",
+        "/api/supplier/marketing/planning",
+        "/api/supplier/marketing/research/briefs",
+        "/api/supplier/marketing/research/markt",
+        "/api/supplier/marketing/research/publiek",
+        "/api/supplier/marketing/research/trends",
+        "/api/supplier/marketing/salon/reacties",
+        "/api/supplier/marketing/support/antwoorden",
+        "/api/supplier/marketing/support/helpdocs",
+        "/api/supplier/marketing/teampost",
+        "/api/supplier/marketing/teampost/zet",
+        "/api/supplier/marketing/vindbaarheid",
+        "/api/supplier/marketing/vindbaarheid/voorstel"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -8205,11 +8233,14 @@
         "/api/lucht/charters",
         "/api/lucht/cockpit",
         "/api/lucht/draai/taak",
+        "/api/lucht/elders/maak",
         "/api/lucht/lounge",
         "/api/lucht/lounge/in",
         "/api/lucht/lounge/uit",
+        "/api/lucht/orders",
         "/api/lucht/security/zet",
         "/api/lucht/toren/klaring",
+        "/api/lucht/verkoop/zet",
         "/api/lucht/vip/lijst",
         "/api/lucht/vip/maak",
         "/api/lucht/vip/taak",
@@ -8481,7 +8512,7 @@
         "/api/vak"
       ],
       "zonderServer": false,
-      "inkomend": 19,
+      "inkomend": 20,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -8620,7 +8651,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 19,
+      "inkomend": 20,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -8629,12 +8660,12 @@
         "public/apps/rtg.html",
         "public/apps/saloon/acties.js",
         "public/apps/sociaal.html",
+        "public/ds/edge-gast.js",
         "public/ds/edge-modi.js",
         "public/ds/edge.js",
         "public/shared/clipdeler.js",
         "public/shared/clipdeler/clipdeler-01.js",
-        "public/shared/rosapps.js",
-        "public/shared/rtg-adaptive-edge-services.js"
+        "public/shared/rosapps.js"
       ]
     },
     {
@@ -9091,7 +9122,7 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 8,
+      "inkomend": 9,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -9101,6 +9132,7 @@
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/deel2b.js",
         "server/kern/experience/action-network.js",
+        "server/kern/marketing/studio.js",
         "server/kern/wereld/saloon/bronnen.js"
       ]
     },
@@ -9601,7 +9633,7 @@
         "/api/ov"
       ],
       "zonderServer": false,
-      "inkomend": 18,
+      "inkomend": 19,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -10028,7 +10060,7 @@
         "/api/pay"
       ],
       "zonderServer": false,
-      "inkomend": 12,
+      "inkomend": 13,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -10040,9 +10072,9 @@
         "public/apps/theater.html",
         "public/apps/thuis.html",
         "public/apps/vonk.html",
+        "public/ds/edge-nu.js",
         "public/shared/rosapps.js",
-        "server/kern/appgids-data/deel1.js",
-        "server/kern/appgids-data/deel1c.js"
+        "server/kern/appgids-data/deel1.js"
       ]
     },
     {
@@ -10549,7 +10581,7 @@
         "/api/reisbureau"
       ],
       "zonderServer": false,
-      "inkomend": 24,
+      "inkomend": 25,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/app-main/app-main-42.js",
@@ -10561,9 +10593,9 @@
         "public/apps/reizen-wereld.js",
         "public/apps/reizen.html",
         "public/apps/sociaal.html",
+        "public/ds/edge-nu.js",
         "public/shared/command/console.js",
-        "public/shared/experience-intent.js",
-        "public/shared/interface/modules/travel-actions.js"
+        "public/shared/experience-intent.js"
       ]
     },
     {
@@ -10957,13 +10989,14 @@
         "/api/verblijf"
       ],
       "zonderServer": false,
-      "inkomend": 8,
+      "inkomend": 9,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/hotels-momenten.js",
         "public/apps/hotels.html",
         "public/apps/reizen-performance-taxi.js",
         "public/apps/vluchten.html",
+        "public/ds/edge-nu.js",
         "public/shared/travel-os-config.js",
         "server/kern/appgids-data/deel1b.js",
         "server/kern/wereld/koppel.js",
@@ -11229,11 +11262,14 @@
       "schil": [],
       "paden": [
         "/api/rtgone/automatisering/herstel",
+        "/api/rtgone/automatisering/vervalt",
         "/api/rtgone/automatisering/voer",
         "/api/rtgone/automatisering/voorbereid",
         "/api/rtgone/belofte",
         "/api/rtgone/frictie",
+        "/api/rtgone/frictie/sluit",
         "/api/rtgone/intentie",
+        "/api/rtgone/intentie/herzie",
         "/api/rtgone/overdracht",
         "/api/rtgone/project/van-mail",
         "/api/rtgone/rol/geef",
@@ -11569,12 +11605,11 @@
       "schil": [],
       "paden": [
         "/api/office/service/",
-        "/api/stream"
+        "/api/office/stream"
       ],
       "schilPaden": [],
       "domeinen": [
-        "/api/office",
-        "/api/stream"
+        "/api/office"
       ],
       "zonderServer": false,
       "inkomend": 3,
@@ -11610,6 +11645,7 @@
         "/api/salon/promo",
         "/api/site/ai",
         "/api/site/bewaar",
+        "/api/site/cijfers",
         "/api/site/foto",
         "/api/site/fotos",
         "/api/site/haal",
@@ -11618,10 +11654,13 @@
         "/api/site/mijn",
         "/api/site/offline",
         "/api/site/persoonlijk",
+        "/api/site/plan",
         "/api/site/publiceer",
         "/api/site/sjablonen",
         "/api/site/sjabloon",
-        "/api/site/versies"
+        "/api/site/spoor",
+        "/api/site/versies",
+        "/api/site/verwijder"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -12457,7 +12496,7 @@
         "/api/uitgaan"
       ],
       "zonderServer": false,
-      "inkomend": 9,
+      "inkomend": 10,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -12467,6 +12506,7 @@
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/deel1.js",
         "server/kern/appgids-data/deel1c.js",
+        "server/kern/bestemmingsaanbod.js",
         "server/kern/mall/index.js",
         "server/kern/objectlaag/eventwereld.js"
       ]
@@ -12532,7 +12572,7 @@
         "/api/veiligheid"
       ],
       "zonderServer": false,
-      "inkomend": 22,
+      "inkomend": 23,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -12695,17 +12735,42 @@
         "public/apps/schermcontext.js"
       ],
       "paden": [
+        "/api/booking/request",
+        "/api/event/rsvp",
+        "/api/member/reisoverzicht",
+        "/api/member/reispolis",
+        "/api/member/reispolis/koppel",
+        "/api/member/reispolis/vraag",
         "/api/member/vluchten/boek",
         "/api/member/vluchten/bord",
         "/api/member/vluchten/charter",
         "/api/member/vluchten/incheck",
         "/api/member/vluchten/mijn",
+        "/api/member/vluchten/order/maak",
+        "/api/member/vluchten/order/voorstel",
+        "/api/member/vluchten/order/wijzig",
+        "/api/member/vluchten/orders",
         "/api/member/vluchten/pass/intrek",
-        "/api/member/vluchten/pass/roteer"
+        "/api/member/vluchten/pass/roteer",
+        "/api/member/vluchten/reisinfo",
+        "/api/member/vluchten/zoek",
+        "/api/mob/heelreis/aanbod",
+        "/api/mob/heelreis/bijwerken",
+        "/api/mob/heelreis/boek",
+        "/api/mob/heelreis/loslaten",
+        "/api/mob/heelreis/plan",
+        "/api/mob/plekken",
+        "/api/reserveer",
+        "/api/verblijf"
       ],
       "schilPaden": [],
       "domeinen": [
-        "/api/member"
+        "/api/booking",
+        "/api/event",
+        "/api/member",
+        "/api/mob",
+        "/api/reserveer",
+        "/api/verblijf"
       ],
       "zonderServer": false,
       "inkomend": 17,
@@ -12907,7 +12972,9 @@
         "/api/office/atelierweb/fotos",
         "/api/office/atelierweb/haal",
         "/api/office/atelierweb/lijst",
-        "/api/office/atelierweb/salon"
+        "/api/office/atelierweb/salon",
+        "/api/office/atelierweb/verwijder",
+        "/api/office/web/overzicht"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -13393,6 +13460,27 @@
       "inkomendVan": [
         "server/kern/appgids-data/deel3.js"
       ]
+    },
+    {
+      "bestand": "public/ds/edge-voorbeeld.html",
+      "url": "/ds/edge-voorbeeld.html",
+      "titel": "Uw programma · Parijs (voorbeeld)",
+      "h1": "Uw programma",
+      "soort": "scherm",
+      "aliasNaar": null,
+      "wereld": [],
+      "rollen": [],
+      "schrijft": "nee",
+      "schil": [
+        "public/ds/shell.js"
+      ],
+      "paden": [],
+      "schilPaden": [],
+      "domeinen": [],
+      "zonderServer": true,
+      "inkomend": 0,
+      "inIndex": 1,
+      "inkomendVan": []
     },
     {
       "bestand": "public/ds/voorbeeld.html",

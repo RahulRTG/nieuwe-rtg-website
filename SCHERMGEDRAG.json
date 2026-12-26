@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "Wat een scherm in public/ via de API kan veroorzaken: schrijft het, welke rol vraagt het, wat is het bewijs waard, en wat doet een tweede aanroep. Samengesteld uit bestaande metingen -- hier wordt niets nieuws gemeten en niets geraden.",
  "stempel": {
-  "op": "2026-12-20",
-  "commit": "a1a4de982"
+  "op": "2026-12-26",
+  "commit": "957dc4acb"
  },
  "grond": [
   "SCHERMROUTES.json",
@@ -15,22 +15,22 @@
  "grens": "AFGELEID gedrag: wat het scherm via de API kan veroorzaken. NIET wat het scherm zelf doet (localStorage, DOM, een berekening). `schrijft: nee` betekent dus \"verandert niets aan de serverkant\" en niet \"verandert niets\".",
  "samenstelregel": "schrijven: de ZWAARSTE uitkomst wint (een van de tien routes schrijft = dit scherm kan iets veranderen). Bewijs: het ZWAKSTE telt, want een keten is zo sterk als zijn zwakste schakel. Onbekend is in beide gevallen niet de gunstige uitkomst.",
  "gemeten": {
-  "schermen": 522,
-  "metGrond": 444,
-  "zonderGrond": 78,
-  "schrijftJa": 133,
+  "schermen": 536,
+  "metGrond": 449,
+  "zonderGrond": 87,
+  "schrijftJa": 134,
   "schrijftNee": 1,
-  "schrijftOnbekend": 288,
-  "schrijftNietVastTeStellen": 100,
+  "schrijftOnbekend": 292,
+  "schrijftNietVastTeStellen": 109,
   "bewijsVerdeling": {
-   "verzwakt": 369,
-   "ONBEPAALD": 58,
-   "niet vast te stellen": 94,
+   "verzwakt": 373,
+   "ONBEPAALD": 59,
+   "niet vast te stellen": 103,
    "ongemeten": 1
   },
   "bewijsBewezen": 0,
-  "bewijsVerzwakt": 369,
-  "bewijsNietVastTeStellen": 94,
+  "bewijsVerzwakt": 373,
+  "bewijsNietVastTeStellen": 103,
   "onbekendeBewijswaarden": [],
   "zonderRol": 74
  },
@@ -39,12 +39,14 @@
   "public/apps/bestanden/app/01-overzicht.js",
   "public/apps/command/command-01.js",
   "public/apps/creator-prive.js",
+  "public/apps/decision-room-besluit.js",
   "public/apps/defensie/defensie-01.js",
   "public/apps/foundation/beheer-gezinscode.js",
   "public/apps/foundation/beheer.html",
   "public/apps/foundation/contact.html",
   "public/apps/foundation/eigen-gezin.js",
   "public/apps/foundation/geld-later.js",
+  "public/apps/foundation/geven-maand.js",
   "public/apps/foundation/gevoel.js",
   "public/apps/foundation/gezin-rt/gezin-rt-01.js",
   "public/apps/foundation/gezondheid.html",
@@ -74,8 +76,11 @@
   "public/apps/klankwerk/scherm.js",
   "public/apps/klankwerk/zaal.js",
   "public/apps/labpas.js",
+  "public/apps/leverancier-marketing-deel3.js",
+  "public/apps/leverancier-marketing-deel4.js",
   "public/apps/leverancier-rtmail.html",
   "public/apps/livinglab-kern.js",
+  "public/apps/luchthaven-elders.js",
   "public/apps/magnaat-kantoor.html",
   "public/apps/magnaat-leven-stad.js",
   "public/apps/magnaat-leven/01-toegang-en-handelingen.js",
@@ -95,6 +100,10 @@
   "public/apps/salon/gebaren.js",
   "public/apps/schoolpartner/app/app-01.js",
   "public/apps/vertaler/app.js",
+  "public/apps/vluchten-order.js",
+  "public/apps/vluchten-orderkaart.js",
+  "public/apps/vluchten-overzicht.js",
+  "public/apps/vluchten-zoek.js",
   "public/apps/wereld.html",
   "public/apps/werk/bijstand.js",
   "public/apps/werk/praktijk-gast.js",
@@ -375,6 +384,22 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/sitemaker.html",
+   "padenGenoemd": 19,
+   "voorvoegsels": 0,
+   "routesGeraakt": 19,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/shared/interface/world-widget-data.js",
    "padenGenoemd": 19,
    "voorvoegsels": 0,
@@ -585,22 +610,6 @@
    "reden": null
   },
   {
-   "bestand": "public/apps/sitemaker.html",
-   "padenGenoemd": 15,
-   "voorvoegsels": 0,
-   "routesGeraakt": 15,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
-    "beschermd",
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
    "bestand": "public/apps/onderneming.html",
    "padenGenoemd": 14,
    "voorvoegsels": 0,
@@ -683,7 +692,7 @@
   },
   {
    "bestand": "public/apps/rtgone.html",
-   "padenGenoemd": 12,
+   "padenGenoemd": 15,
    "voorvoegsels": 0,
    "routesGeraakt": 12,
    "schrijft": "onbekend",
@@ -1055,6 +1064,22 @@
    "bewijs": "verzwakt",
    "rollen": [
     "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/websitestudio.html",
+   "padenGenoemd": 9,
+   "voorvoegsels": 0,
+   "routesGeraakt": 9,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "office"
    ],
    "herhaling": [
     "beschermd",
@@ -1652,22 +1677,6 @@
    "bewijs": "verzwakt",
    "rollen": [
     "member"
-   ],
-   "herhaling": [
-    "beschermd",
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
-   "bestand": "public/apps/websitestudio.html",
-   "padenGenoemd": 7,
-   "voorvoegsels": 0,
-   "routesGeraakt": 7,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "office"
    ],
    "herhaling": [
     "beschermd",
@@ -3354,6 +3363,21 @@
    "reden": "de routes van dit scherm staan niet in SCHRIJFANALYSE.json, dus over schrijven is hier niets bekend"
   },
   {
+   "bestand": "public/apps/vluchten-gevolgen.js",
+   "padenGenoemd": 5,
+   "voorvoegsels": 0,
+   "routesGeraakt": 4,
+   "schrijft": "ja",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/shared/accountdeur.js",
    "padenGenoemd": 4,
    "voorvoegsels": 0,
@@ -4212,6 +4236,22 @@
    "reden": null
   },
   {
+   "bestand": "public/ds/edge-nu.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 3,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/shared/clipdeler/clipdeler-01.js",
    "padenGenoemd": 2,
    "voorvoegsels": 0,
@@ -4545,7 +4585,7 @@
   },
   {
    "bestand": "public/apps/leverancier-marketing-deel2.js",
-   "padenGenoemd": 2,
+   "padenGenoemd": 11,
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
@@ -5014,6 +5054,21 @@
    "schrijft": "ja",
    "bewijs": "verzwakt",
    "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/ds/edge-gesprek.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
    "herhaling": [
     "ongemeten"
    ],
@@ -5961,6 +6016,21 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/luchthaven-verkoop.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "supplier"
+   ],
+   "herhaling": [
+    "beschermd"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/mall-aanvraag-acties.js",
    "padenGenoemd": 1,
    "voorvoegsels": 1,
@@ -6348,6 +6418,21 @@
    "bewijs": "verzwakt",
    "rollen": [
     "openbaar"
+   ],
+   "herhaling": [
+    "beschermd"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/vluchten-heelreis.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
    ],
    "herhaling": [
     "beschermd"
@@ -6890,6 +6975,17 @@
    "reden": "dit scherm bouwt zijn paden op (sjabloon of optelling); daar hoort geen route bij die statisch te vinden is"
   },
   {
+   "bestand": "public/apps/decision-room-besluit.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
    "bestand": "public/apps/defensie/defensie-01.js",
    "padenGenoemd": 0,
    "voorvoegsels": 1,
@@ -6946,6 +7042,17 @@
   },
   {
    "bestand": "public/apps/foundation/geld-later.js",
+   "padenGenoemd": 0,
+   "voorvoegsels": 1,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "dit scherm bouwt zijn paden op (sjabloon of optelling); daar hoort geen route bij die statisch te vinden is"
+  },
+  {
+   "bestand": "public/apps/foundation/geven-maand.js",
    "padenGenoemd": 0,
    "voorvoegsels": 1,
    "routesGeraakt": 0,
@@ -7275,6 +7382,28 @@
    "reden": "dit scherm bouwt zijn paden op (sjabloon of optelling); daar hoort geen route bij die statisch te vinden is"
   },
   {
+   "bestand": "public/apps/leverancier-marketing-deel3.js",
+   "padenGenoemd": 11,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing-deel4.js",
+   "padenGenoemd": 6,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
    "bestand": "public/apps/leverancier-rtmail.html",
    "padenGenoemd": 0,
    "voorvoegsels": 2,
@@ -7295,6 +7424,17 @@
    "rollen": [],
    "herhaling": [],
    "reden": "dit scherm bouwt zijn paden op (sjabloon of optelling); daar hoort geen route bij die statisch te vinden is"
+  },
+  {
+   "bestand": "public/apps/luchthaven-elders.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
   },
   {
    "bestand": "public/apps/magnaat-kantoor.html",
@@ -7504,6 +7644,50 @@
    "rollen": [],
    "herhaling": [],
    "reden": "dit scherm bouwt zijn paden op (sjabloon of optelling); daar hoort geen route bij die statisch te vinden is"
+  },
+  {
+   "bestand": "public/apps/vluchten-order.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
+   "bestand": "public/apps/vluchten-orderkaart.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
+   "bestand": "public/apps/vluchten-overzicht.js",
+   "padenGenoemd": 6,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
+   "bestand": "public/apps/vluchten-zoek.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
   },
   {
    "bestand": "public/apps/wereld.html",

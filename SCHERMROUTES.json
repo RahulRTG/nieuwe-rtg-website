@@ -2,8 +2,8 @@
  "soort": "index",
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
-  "op": "2026-12-20",
-  "commit": "a1a4de982"
+  "op": "2026-12-26",
+  "commit": "957dc4acb"
  },
  "grens": "Een voorvoegsel uit een sjabloon met een gat is GEEN route en wordt nooit tegen de routelijst gelegd. Exacte paden wel: een exact pad dat niet bestaat, is een dood pad.",
  "gemetenTegen": {
@@ -15,21 +15,218 @@
   "bekendePaden": 5661
  },
  "gemeten": {
-  "schermenMetPad": 522,
+  "schermenMetPad": 536,
   "nietGelezen": 0,
-  "exactePaden": 1918,
-  "verwijzingen": 2250,
-  "voorvoegsels": 94,
+  "exactePaden": 1972,
+  "verwijzingen": 2316,
+  "voorvoegsels": 95,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 48,
+  "doodPadVerwijzingen": 49
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/rtgone/goedkeuring/intrek",
+   "scherm": "public/apps/decision-room-besluit.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/finance/herinneringen",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/finance/koppelen",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/hergebruik",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/pipeline/opvolgen",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/pipeline/voorbereiding",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/support/antwoorden",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid/voorstel",
+   "scherm": "public/apps/leverancier-marketing-deel2.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/campagnes",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/campagnes/maak",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/mailkliks",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/delivery/kickoff",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/delivery/updates",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/outreach/openers",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/research/briefs",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/research/markt",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/support/helpdocs",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/teampost",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/teampost/zet",
+   "scherm": "public/apps/leverancier-marketing-deel3.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/beeld",
+   "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/leadmagnet",
+   "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/planning",
+   "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/research/publiek",
+   "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/research/trends",
+   "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/salon/reacties",
+   "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/lucht/elders/maak",
+   "scherm": "public/apps/luchthaven-elders.js"
+  },
+  {
+   "pad": "/api/lucht/orders",
+   "scherm": "public/apps/luchthaven-verkoop.js"
+  },
+  {
+   "pad": "/api/lucht/verkoop/zet",
+   "scherm": "public/apps/luchthaven-verkoop.js"
+  },
+  {
+   "pad": "/api/rtgone/automatisering/vervalt",
+   "scherm": "public/apps/rtgone.html"
+  },
+  {
+   "pad": "/api/rtgone/frictie/sluit",
+   "scherm": "public/apps/rtgone.html"
+  },
+  {
+   "pad": "/api/rtgone/intentie/herzie",
+   "scherm": "public/apps/rtgone.html"
+  },
+  {
+   "pad": "/api/mob/heelreis/aanbod",
+   "scherm": "public/apps/vluchten-gevolgen.js"
+  },
+  {
+   "pad": "/api/mob/heelreis/boek",
+   "scherm": "public/apps/vluchten-heelreis.js"
+  },
+  {
+   "pad": "/api/mob/heelreis/plan",
+   "scherm": "public/apps/vluchten-heelreis.js"
+  },
+  {
+   "pad": "/api/member/vluchten/order/maak",
+   "scherm": "public/apps/vluchten-order.js"
+  },
+  {
+   "pad": "/api/member/vluchten/orders",
+   "scherm": "public/apps/vluchten-order.js"
+  },
+  {
+   "pad": "/api/member/vluchten/reisinfo",
+   "scherm": "public/apps/vluchten-order.js"
+  },
+  {
+   "pad": "/api/member/vluchten/order/voorstel",
+   "scherm": "public/apps/vluchten-orderkaart.js"
+  },
+  {
+   "pad": "/api/member/vluchten/order/wijzig",
+   "scherm": "public/apps/vluchten-orderkaart.js"
+  },
+  {
+   "pad": "/api/member/reisoverzicht",
+   "scherm": "public/apps/vluchten-overzicht.js"
+  },
+  {
+   "pad": "/api/member/reispolis",
+   "scherm": "public/apps/vluchten-overzicht.js"
+  },
+  {
+   "pad": "/api/member/reispolis/koppel",
+   "scherm": "public/apps/vluchten-overzicht.js"
+  },
+  {
+   "pad": "/api/member/reispolis/vraag",
+   "scherm": "public/apps/vluchten-overzicht.js"
+  },
+  {
+   "pad": "/api/mob/heelreis/bijwerken",
+   "scherm": "public/apps/vluchten-overzicht.js"
+  },
+  {
+   "pad": "/api/mob/heelreis/loslaten",
+   "scherm": "public/apps/vluchten-overzicht.js"
+  },
+  {
+   "pad": "/api/member/vluchten/order/maak",
+   "scherm": "public/apps/vluchten-zoek.js"
+  },
+  {
+   "pad": "/api/member/vluchten/zoek",
+   "scherm": "public/apps/vluchten-zoek.js"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -43,11 +240,11 @@
     "public/apps/podium.html",
     "public/apps/residentie/residentie-03.js",
     "public/apps/service-bel.js",
-    "public/apps/service.html",
     "public/apps/sociaal.html",
     "public/apps/spelen.html",
     "public/apps/stad.js",
     "public/apps/theater.html",
+    "public/ds/edge-gesprek.js",
     "public/shared/clipdeler/clipdeler-02.js",
     "public/shared/metgezel/metgezel-03b.js",
     "public/shared/realtime.js"
@@ -236,6 +433,16 @@
    "aantal": 4
   },
   {
+   "pad": "/api/member/call",
+   "schermen": [
+    "public/apps/app-main/app-main-10.js",
+    "public/apps/app-main/app-main-10a.js",
+    "public/apps/app-main/app-main-11.js",
+    "public/ds/edge-gesprek.js"
+   ],
+   "aantal": 4
+  },
+  {
    "pad": "/api/account/rollen",
    "schermen": [
     "public/apps/app-main/app-main-24a3.js",
@@ -256,11 +463,31 @@
    "aantal": 4
   },
   {
+   "pad": "/api/office/stream",
+   "schermen": [
+    "public/apps/backoffice/backoffice-04.js",
+    "public/apps/kantoren.html",
+    "public/apps/service.html",
+    "public/apps/stadsdoos.html"
+   ],
+   "aantal": 4
+  },
+  {
    "pad": "/api/rtf/leerling/dag",
    "schermen": [
     "public/apps/foundation/leren-groei.js",
     "public/apps/foundation/voorzijde.js",
     "public/shared/interface/world-desktop-home.js",
+    "public/shared/interface/world-widget-data.js"
+   ],
+   "aantal": 4
+  },
+  {
+   "pad": "/api/pay/overzicht",
+   "schermen": [
+    "public/apps/isolatie.js",
+    "public/apps/pay.html",
+    "public/ds/edge-nu.js",
     "public/shared/interface/world-widget-data.js"
    ],
    "aantal": 4
@@ -282,6 +509,26 @@
     "public/apps/scanner/app.js",
     "public/apps/wonen.js",
     "public/shared/interface/personal-image-editor.js"
+   ],
+   "aantal": 4
+  },
+  {
+   "pad": "/api/mob/mijn",
+   "schermen": [
+    "public/apps/ov.html",
+    "public/apps/reizen-performance-taxi.js",
+    "public/apps/rit.js",
+    "public/ds/edge-nu.js"
+   ],
+   "aantal": 4
+  },
+  {
+   "pad": "/api/mob/plekken",
+   "schermen": [
+    "public/apps/ov.html",
+    "public/apps/reizen-performance-taxi.js",
+    "public/apps/rit.js",
+    "public/apps/vluchten-heelreis.js"
    ],
    "aantal": 4
   },
@@ -326,15 +573,6 @@
    "aantal": 4
   },
   {
-   "pad": "/api/member/call",
-   "schermen": [
-    "public/apps/app-main/app-main-10.js",
-    "public/apps/app-main/app-main-10a.js",
-    "public/apps/app-main/app-main-11.js"
-   ],
-   "aantal": 3
-  },
-  {
    "pad": "/api/care/betaal",
    "schermen": [
     "public/apps/app-main/app-main-13.js",
@@ -358,15 +596,6 @@
     "public/apps/app-main/app-main-19.js",
     "public/apps/app-main/app-main-20.js",
     "public/apps/app-main/app-main-43.js"
-   ],
-   "aantal": 3
-  },
-  {
-   "pad": "/api/office/stream",
-   "schermen": [
-    "public/apps/backoffice/backoffice-04.js",
-    "public/apps/kantoren.html",
-    "public/apps/stadsdoos.html"
    ],
    "aantal": 3
   },
@@ -461,15 +690,6 @@
    "aantal": 3
   },
   {
-   "pad": "/api/pay/overzicht",
-   "schermen": [
-    "public/apps/isolatie.js",
-    "public/apps/pay.html",
-    "public/shared/interface/world-widget-data.js"
-   ],
-   "aantal": 3
-  },
-  {
    "pad": "/api/salon/plaats",
    "schermen": [
     "public/apps/isolatie.js",
@@ -497,25 +717,16 @@
    "aantal": 3
   },
   {
+   "pad": "/api/lucht/bord",
+   "schermen": [
+    "public/apps/luchthaven-bord.js",
+    "public/apps/luchthaven-verkoop.js",
+    "public/apps/luchthaven.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/mob/aanbod",
-   "schermen": [
-    "public/apps/ov.html",
-    "public/apps/reizen-performance-taxi.js",
-    "public/apps/rit.js"
-   ],
-   "aantal": 3
-  },
-  {
-   "pad": "/api/mob/mijn",
-   "schermen": [
-    "public/apps/ov.html",
-    "public/apps/reizen-performance-taxi.js",
-    "public/apps/rit.js"
-   ],
-   "aantal": 3
-  },
-  {
-   "pad": "/api/mob/plekken",
    "schermen": [
     "public/apps/ov.html",
     "public/apps/reizen-performance-taxi.js",
@@ -773,6 +984,14 @@
    "schermen": [
     "public/apps/festival/podium.js",
     "public/apps/festival/programma.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/reserveer",
+   "schermen": [
+    "public/apps/foodcourt.html",
+    "public/apps/vluchten-gevolgen.js"
    ],
    "aantal": 2
   },
@@ -1089,6 +1308,14 @@
    "aantal": 2
   },
   {
+   "pad": "/api/verblijf",
+   "schermen": [
+    "public/apps/hotels-voorzijde.js",
+    "public/apps/vluchten-gevolgen.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/verblijf/mijn",
    "schermen": [
     "public/apps/hotels-voorzijde.js",
@@ -1257,18 +1484,18 @@
    "aantal": 2
   },
   {
-   "pad": "/api/lucht/bord",
-   "schermen": [
-    "public/apps/luchthaven-bord.js",
-    "public/apps/luchthaven.js"
-   ],
-   "aantal": 2
-  },
-  {
    "pad": "/api/mall/apps/installeer",
    "schermen": [
     "public/apps/mall-experience.js",
     "public/apps/mall.html"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/booking/request",
+   "schermen": [
+    "public/apps/mall.html",
+    "public/apps/vluchten-gevolgen.js"
    ],
    "aantal": 2
   },
@@ -1481,6 +1708,14 @@
    "aantal": 2
   },
   {
+   "pad": "/api/reisbureau/keten",
+   "schermen": [
+    "public/apps/reisbureau-keten.js",
+    "public/ds/edge-nu.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/auth/register",
    "schermen": [
     "public/apps/reisuitnodiging-client.js",
@@ -1649,6 +1884,14 @@
    "aantal": 2
   },
   {
+   "pad": "/api/event/rsvp",
+   "schermen": [
+    "public/apps/uitgaan.html",
+    "public/apps/vluchten-gevolgen.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/veiligheid/wacht",
    "schermen": [
     "public/apps/veilig/vitaal.js",
@@ -1669,6 +1912,14 @@
    "schermen": [
     "public/apps/veilig/vitaal.js",
     "public/apps/veilig/wacht.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/member/vluchten/order/maak",
+   "schermen": [
+    "public/apps/vluchten-order.js",
+    "public/apps/vluchten-zoek.js"
    ],
    "aantal": 2
   },
@@ -3690,6 +3941,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/rtgone/goedkeuring/intrek",
+   "schermen": [
+    "public/apps/decision-room-besluit.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/rtgone/goedkeuring",
    "schermen": [
     "public/apps/decision-room.js"
@@ -4153,13 +4411,6 @@
   },
   {
    "pad": "/api/foodcourt/tijden",
-   "schermen": [
-    "public/apps/foodcourt.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/reserveer",
    "schermen": [
     "public/apps/foodcourt.html"
    ],
@@ -6483,13 +6734,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/verblijf",
-   "schermen": [
-    "public/apps/hotels-voorzijde.js"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/ik",
    "schermen": [
     "public/apps/ik.html"
@@ -6980,6 +7224,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/supplier/marketing/analyse",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/supplier/marketing/draaiboek",
    "schermen": [
     "public/apps/leverancier-marketing-deel2.js"
@@ -6990,6 +7241,181 @@
    "pad": "/api/supplier/marketing/draaiboek/start",
    "schermen": [
     "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/finance/herinneringen",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/finance/koppelen",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/hergebruik",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/pipeline/opvolgen",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/pipeline/voorbereiding",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/support/antwoorden",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid/voorstel",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel2.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/campagnes",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/campagnes/maak",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/mailkliks",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/delivery/kickoff",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/delivery/updates",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/outreach/openers",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/research/briefs",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/research/markt",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/support/helpdocs",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/teampost",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/teampost/zet",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel3.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/beeld",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel4.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/leadmagnet",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel4.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/planning",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel4.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/research/publiek",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel4.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/research/trends",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel4.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/salon/reacties",
+   "schermen": [
+    "public/apps/leverancier-marketing-deel4.js"
    ],
    "aantal": 1
   },
@@ -7848,6 +8274,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/lucht/elders/maak",
+   "schermen": [
+    "public/apps/luchthaven-elders.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/lucht/bagage",
    "schermen": [
     "public/apps/luchthaven-loket.js"
@@ -7914,6 +8347,20 @@
    "pad": "/api/lucht/vip/taak",
    "schermen": [
     "public/apps/luchthaven-loket.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/lucht/orders",
+   "schermen": [
+    "public/apps/luchthaven-verkoop.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/lucht/verkoop/zet",
+   "schermen": [
+    "public/apps/luchthaven-verkoop.js"
    ],
    "aantal": 1
   },
@@ -8094,13 +8541,6 @@
   },
   {
    "pad": "/api/bieb/ai",
-   "schermen": [
-    "public/apps/mall.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/booking/request",
    "schermen": [
     "public/apps/mall.html"
    ],
@@ -10375,13 +10815,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/reisbureau/keten",
-   "schermen": [
-    "public/apps/reisbureau-keten.js"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/reisbureau/keten/akkoord",
    "schermen": [
     "public/apps/reisbureau-keten.js"
@@ -11264,6 +11697,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/rtgone/automatisering/vervalt",
+   "schermen": [
+    "public/apps/rtgone.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/rtgone/automatisering/voer",
    "schermen": [
     "public/apps/rtgone.html"
@@ -11292,7 +11732,21 @@
    "aantal": 1
   },
   {
+   "pad": "/api/rtgone/frictie/sluit",
+   "schermen": [
+    "public/apps/rtgone.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/rtgone/intentie",
+   "schermen": [
+    "public/apps/rtgone.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/rtgone/intentie/herzie",
    "schermen": [
     "public/apps/rtgone.html"
    ],
@@ -11474,6 +11928,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/site/cijfers",
+   "schermen": [
+    "public/apps/sitemaker.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/site/foto",
    "schermen": [
     "public/apps/sitemaker.html"
@@ -11530,6 +11991,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/site/plan",
+   "schermen": [
+    "public/apps/sitemaker.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/site/publiceer",
    "schermen": [
     "public/apps/sitemaker.html"
@@ -11551,7 +12019,21 @@
    "aantal": 1
   },
   {
+   "pad": "/api/site/spoor",
+   "schermen": [
+    "public/apps/sitemaker.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/site/versies",
+   "schermen": [
+    "public/apps/sitemaker.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/site/verwijder",
    "schermen": [
     "public/apps/sitemaker.html"
    ],
@@ -12615,13 +13097,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/event/rsvp",
-   "schermen": [
-    "public/apps/uitgaan.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/event/rsvp/annuleer",
    "schermen": [
     "public/apps/uitgaan.html"
@@ -12762,6 +13237,27 @@
    "aantal": 1
   },
   {
+   "pad": "/api/mob/heelreis/aanbod",
+   "schermen": [
+    "public/apps/vluchten-gevolgen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mob/heelreis/boek",
+   "schermen": [
+    "public/apps/vluchten-heelreis.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mob/heelreis/plan",
+   "schermen": [
+    "public/apps/vluchten-heelreis.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/member/vluchten/charter",
    "schermen": [
     "public/apps/vluchten-momenten.js"
@@ -12797,6 +13293,76 @@
    "aantal": 1
   },
   {
+   "pad": "/api/member/vluchten/orders",
+   "schermen": [
+    "public/apps/vluchten-order.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/vluchten/reisinfo",
+   "schermen": [
+    "public/apps/vluchten-order.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/vluchten/order/voorstel",
+   "schermen": [
+    "public/apps/vluchten-orderkaart.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/vluchten/order/wijzig",
+   "schermen": [
+    "public/apps/vluchten-orderkaart.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/reisoverzicht",
+   "schermen": [
+    "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/reispolis",
+   "schermen": [
+    "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/reispolis/koppel",
+   "schermen": [
+    "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/reispolis/vraag",
+   "schermen": [
+    "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mob/heelreis/bijwerken",
+   "schermen": [
+    "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mob/heelreis/loslaten",
+   "schermen": [
+    "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/member/vluchten/boek",
    "schermen": [
     "public/apps/vluchten-voorzijde.js"
@@ -12807,6 +13373,13 @@
    "pad": "/api/member/vluchten/bord",
    "schermen": [
     "public/apps/vluchten-voorzijde.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/vluchten/zoek",
+   "schermen": [
+    "public/apps/vluchten-zoek.js"
    ],
    "aantal": 1
   },
@@ -12980,6 +13553,20 @@
   },
   {
    "pad": "/api/office/atelierweb/salon",
+   "schermen": [
+    "public/apps/websitestudio.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/atelierweb/verwijder",
+   "schermen": [
+    "public/apps/websitestudio.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/web/overzicht",
    "schermen": [
     "public/apps/websitestudio.html"
    ],
@@ -14571,6 +15158,13 @@
    ]
   },
   {
+   "bestand": "public/apps/decision-room-besluit.js",
+   "exact": [
+    "/api/rtgone/goedkeuring/intrek"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/decision-room.js",
    "exact": [
     "/api/account/start",
@@ -15065,6 +15659,13 @@
       "/api/rtf/geloof/weg"
      ]
     }
+   ]
+  },
+  {
+   "bestand": "public/apps/foundation/geven-maand.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtfos/gift/maand/"
    ]
   },
   {
@@ -16613,8 +17214,46 @@
   {
    "bestand": "public/apps/leverancier-marketing-deel2.js",
    "exact": [
+    "/api/supplier/marketing/analyse",
     "/api/supplier/marketing/draaiboek",
-    "/api/supplier/marketing/draaiboek/start"
+    "/api/supplier/marketing/draaiboek/start",
+    "/api/supplier/marketing/finance/herinneringen",
+    "/api/supplier/marketing/finance/koppelen",
+    "/api/supplier/marketing/hergebruik",
+    "/api/supplier/marketing/pipeline/opvolgen",
+    "/api/supplier/marketing/pipeline/voorbereiding",
+    "/api/supplier/marketing/support/antwoorden",
+    "/api/supplier/marketing/vindbaarheid",
+    "/api/supplier/marketing/vindbaarheid/voorstel"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing-deel3.js",
+   "exact": [
+    "/api/supplier/marketing/analyse/campagnes",
+    "/api/supplier/marketing/analyse/campagnes/maak",
+    "/api/supplier/marketing/analyse/mailkliks",
+    "/api/supplier/marketing/delivery/kickoff",
+    "/api/supplier/marketing/delivery/updates",
+    "/api/supplier/marketing/outreach/openers",
+    "/api/supplier/marketing/research/briefs",
+    "/api/supplier/marketing/research/markt",
+    "/api/supplier/marketing/support/helpdocs",
+    "/api/supplier/marketing/teampost",
+    "/api/supplier/marketing/teampost/zet"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing-deel4.js",
+   "exact": [
+    "/api/supplier/marketing/beeld",
+    "/api/supplier/marketing/leadmagnet",
+    "/api/supplier/marketing/planning",
+    "/api/supplier/marketing/research/publiek",
+    "/api/supplier/marketing/research/trends",
+    "/api/supplier/marketing/salon/reacties"
    ],
    "voorvoegsels": []
   },
@@ -16905,6 +17544,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/luchthaven-elders.js",
+   "exact": [
+    "/api/lucht/elders/maak"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/luchthaven-loket.js",
    "exact": [
     "/api/lucht/bagage",
@@ -16917,6 +17563,15 @@
     "/api/lucht/vip/lijst",
     "/api/lucht/vip/maak",
     "/api/lucht/vip/taak"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/luchthaven-verkoop.js",
+   "exact": [
+    "/api/lucht/bord",
+    "/api/lucht/orders",
+    "/api/lucht/verkoop/zet"
    ],
    "voorvoegsels": []
   },
@@ -18420,11 +19075,14 @@
    "exact": [
     "/api/account/start",
     "/api/rtgone/automatisering/herstel",
+    "/api/rtgone/automatisering/vervalt",
     "/api/rtgone/automatisering/voer",
     "/api/rtgone/automatisering/voorbereid",
     "/api/rtgone/belofte",
     "/api/rtgone/frictie",
+    "/api/rtgone/frictie/sluit",
     "/api/rtgone/intentie",
+    "/api/rtgone/intentie/herzie",
     "/api/rtgone/overdracht",
     "/api/rtgone/project/van-mail",
     "/api/rtgone/rol/geef",
@@ -18594,7 +19252,7 @@
   {
    "bestand": "public/apps/service.html",
    "exact": [
-    "/api/stream"
+    "/api/office/stream"
    ],
    "voorvoegsels": [
     "/api/office/service/"
@@ -18606,6 +19264,7 @@
     "/api/salon/promo",
     "/api/site/ai",
     "/api/site/bewaar",
+    "/api/site/cijfers",
     "/api/site/foto",
     "/api/site/fotos",
     "/api/site/haal",
@@ -18614,10 +19273,13 @@
     "/api/site/mijn",
     "/api/site/offline",
     "/api/site/persoonlijk",
+    "/api/site/plan",
     "/api/site/publiceer",
     "/api/site/sjablonen",
     "/api/site/sjabloon",
-    "/api/site/versies"
+    "/api/site/spoor",
+    "/api/site/versies",
+    "/api/site/verwijder"
    ],
    "voorvoegsels": []
   },
@@ -19077,6 +19739,26 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/vluchten-gevolgen.js",
+   "exact": [
+    "/api/booking/request",
+    "/api/event/rsvp",
+    "/api/mob/heelreis/aanbod",
+    "/api/reserveer",
+    "/api/verblijf"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/vluchten-heelreis.js",
+   "exact": [
+    "/api/mob/heelreis/boek",
+    "/api/mob/heelreis/plan",
+    "/api/mob/plekken"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/vluchten-momenten.js",
    "exact": [
     "/api/member/vluchten/charter",
@@ -19088,10 +19770,47 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/vluchten-order.js",
+   "exact": [
+    "/api/member/vluchten/order/maak",
+    "/api/member/vluchten/orders",
+    "/api/member/vluchten/reisinfo"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/vluchten-orderkaart.js",
+   "exact": [
+    "/api/member/vluchten/order/voorstel",
+    "/api/member/vluchten/order/wijzig"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/vluchten-overzicht.js",
+   "exact": [
+    "/api/member/reisoverzicht",
+    "/api/member/reispolis",
+    "/api/member/reispolis/koppel",
+    "/api/member/reispolis/vraag",
+    "/api/mob/heelreis/bijwerken",
+    "/api/mob/heelreis/loslaten"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/vluchten-voorzijde.js",
    "exact": [
     "/api/member/vluchten/boek",
     "/api/member/vluchten/bord"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/vluchten-zoek.js",
+   "exact": [
+    "/api/member/vluchten/order/maak",
+    "/api/member/vluchten/zoek"
    ],
    "voorvoegsels": []
   },
@@ -19149,7 +19868,9 @@
     "/api/office/atelierweb/fotos",
     "/api/office/atelierweb/haal",
     "/api/office/atelierweb/lijst",
-    "/api/office/atelierweb/salon"
+    "/api/office/atelierweb/salon",
+    "/api/office/atelierweb/verwijder",
+    "/api/office/web/overzicht"
    ],
    "voorvoegsels": [],
    "verfijndeHelpers": [
@@ -19163,7 +19884,8 @@
       "/api/office/atelierweb/fotos",
       "/api/office/atelierweb/haal",
       "/api/office/atelierweb/lijst",
-      "/api/office/atelierweb/salon"
+      "/api/office/atelierweb/salon",
+      "/api/office/atelierweb/verwijder"
      ]
     }
    ]
@@ -19488,9 +20210,26 @@
    ]
   },
   {
+   "bestand": "public/ds/edge-gesprek.js",
+   "exact": [
+    "/api/member/call",
+    "/api/stream"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/ds/edge-modi.js",
    "exact": [
     "/api/fluister"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/ds/edge-nu.js",
+   "exact": [
+    "/api/mob/mijn",
+    "/api/pay/overzicht",
+    "/api/reisbureau/keten"
    ],
    "voorvoegsels": []
   },

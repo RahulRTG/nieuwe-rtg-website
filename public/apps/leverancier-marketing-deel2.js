@@ -1,7 +1,7 @@
-/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER en
-   DE VINDBAARHEID IN DE RTG-BROWSER (server/kern/marketing/vindbaar.js) en
-   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js) en
+/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER,
+   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js),
    FINANCE (server/kern/marketing/finance.js) en SUPPORT (./support.js).
+   DE VINDBAARHEID staat in leverancier-marketing-vindbaar.js.
 
    De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat
    de balie meestuurt en schrijft niets.
@@ -18,17 +18,6 @@
 
    Deelt $, api, meld en laadBalie met leverancier-marketing.js; dat bestand
    roept toonOchtend en laadDraaiboeken aan. */
-
-/* De uitgangskeuze wordt gedeeld door merkdossier en agentformulier. */
-function vulAgentUitgangen() {
-  const mogelijk = AGENT_UITGANGEN[$('#agentId').value] || [];
-  const kan = mogelijk.filter((u) => dossierUitgangen.includes(u));
-  $('#agentUitgang').innerHTML = kan.length
-    ? kan.map((u) => '<option value="' + esc(u) + '">' + esc(UITGANG[u]) + '</option>').join('')
-    : '<option value="">Zet eerst een passende uitgang aan in het merkdossier</option>';
-  $('#agentSchrijf').disabled = !kan.length;
-}
-
 
 function toonOchtend(o) {
   if (!o) { $('#ochtendTitel').textContent = 'De ochtend is niet te lezen.'; $('#ochtend').innerHTML = ''; return; }
@@ -81,28 +70,6 @@ async function hergebruik(knop) {
       (r.overgeslagen.length ? ' Overgeslagen: ' + r.overgeslagen.map((o) => UITGANG[o.uitgang] || o.uitgang).join(', ') + ' (ligt er al).' : ''));
   } catch (e) { meld(e.message); }
   await laadBalie();
-}
-
-/* ---- vindbaarheid: lezen wat er staat en geteld is; de SEO Writer legt alleen een voorstel op de balie ---- */
-async function laadVindbaar() {
-  const v = await api('/api/supplier/marketing/vindbaarheid', {});
-  $('#vbVoorstel').disabled = !v.site;
-  if (!v.site) { $('#vbStand').textContent = v.uitleg; $('#vbHuidig').innerHTML = ''; $('#vbSuggesties').innerHTML = ''; return; }
-  $('#vbStand').textContent = v.site.adres + '.rtg' + (v.site.online ? '' : ' (nog niet online)') + ': de laatste 30 dagen ' +
-    v.rank.verschenen + ' keer in de zoekresultaten en ' + v.rank.geopend + ' keer geopend, langs welke weg dan ook. Niet gemeten: ' + v.nietGemeten.join(', ') + '.';
-  $('#vbHuidig').innerHTML = v.vindbaar
-    ? '<p class="ds-meta">Beschrijving: ' + esc(v.vindbaar.beschrijving) + '</p><p class="ds-meta">Trefwoorden: ' + esc(v.vindbaar.trefwoorden.join(', ') || 'geen') + '</p>'
-    : '<p class="ds-meta">Er staat nog geen beschrijving en geen trefwoord op uw site.</p>';
-  $('#vbSuggesties').innerHTML = v.suggesties.length
-    ? '<p class="ds-meta">Suggesties uit uw eigen inhoud: ' + v.suggesties.map((g) => esc(g.term) + ' (' + g.bronnen.map(esc).join(', ') + ')').join(', ') + '. Zoekvraag is niet gemeten.</p>' : '';
-}
-async function vindbaarVoorstel() {
-  const k = $('#vbVoorstel'); k.disabled = true;
-  try {
-    await api('/api/supplier/marketing/vindbaarheid/voorstel', {});
-    meld('De SEO Writer legde een voorstel op de balie; er staat nog niets op uw site.');
-    await laadBalie();
-  } catch (e) { meld(e.message); } finally { k.disabled = false; }
 }
 
 /* ---- wat het opleverde: aantallen per goedgekeurd stuk; wat niet te volgen is, zegt dat met woorden ---- */

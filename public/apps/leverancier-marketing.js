@@ -8,9 +8,6 @@ let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (
 
 const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support', postvak: 'Support', tickets: 'Support', teampost: 'Support', offertes: 'Pipeline', kansen: 'Pipeline (zelf versturen)', klussen: 'Delivery', projecten: 'Delivery (zelf versturen)', aanvragen: 'Outreach', salonreacties: 'Salon-reactie' };
 const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' };
-const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'] };
-let dossierVersie = 0;
-let dossierUitgangen = [];
 let gezieneConcepten = new Map();
 
 function meld(t) {
@@ -25,59 +22,9 @@ const api = (pad, body) => fetch(pad, {
   if (!r.ok) { const f = new Error(d.error || 'Er ging iets mis.'); f.treffers = d.treffers; throw f; }
   return d;
 });
-const regels = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
-
-/* ---- merkdossier ---- */
-async function laadDossier() {
-  const d = await api('/api/supplier/marketing/dossier', {});
-  dossierVersie = d.versie;
-  const h = d.dossier;
-  dossierUitgangen = h ? h.uitgangen : [];
-  $('#dossierStand').textContent = h
-    ? 'Versie ' + h.versie + ', vastgelegd door ' + h.door + ' op ' + new Date(h.op).toLocaleDateString(document.documentElement.lang || undefined) + '.'
-    : 'Nog geen merkdossier. Leg het eerst vast: elke opzet wordt erop gebouwd.';
-  $('#dosVorm').value = (h && h.voice.aanspreekvorm) || 'u';
-  $('#dosWel').value = h ? h.voice.welWoorden.join('\n') : '';
-  $('#dosNiet').value = h ? h.voice.nietWoorden.join('\n') : '';
-  $('#dosRegels').value = h ? h.regels.join('\n') : '';
-  $('#dosPubliek').value = h ? h.publiek : '';
-  $('#dosUitgangen').innerHTML = d.keuzes.uitgangen.map((u) =>
-    '<button class="ds-keuze" type="button" data-uitgang="' + esc(u) + '" aria-pressed="' + (dossierUitgangen.includes(u) ? 'true' : 'false') + '">' +
-    esc(UITGANG[u] || u) + '</button>').join('');
-  $('#huisregels').innerHTML = '<p>Huisregels van RTG, die u niet kunt uitzetten:</p>' +
-    d.huisregels.map((r) => '<p>&middot; ' + esc(r.regel) + '</p>').join('');
-  vulAgentUitgangen();
-}
-
-async function bewaarDossier() {
-  const b = $('#dosBewaar'); b.disabled = true;
-  try {
-    await api('/api/supplier/marketing/dossier/zet', {
-      versie: dossierVersie,
-      voice: { aanspreekvorm: $('#dosVorm').value, welWoorden: regels('#dosWel'), nietWoorden: regels('#dosNiet') },
-      regels: regels('#dosRegels'),
-      publiek: $('#dosPubliek').value.trim(),
-      uitgangen: [...document.querySelectorAll('#dosUitgangen [aria-pressed="true"]')].map((k) => k.dataset.uitgang)
-    });
-    meld('Het merkdossier is bewaard.');
-    await laadDossier();
-  } catch (e) { meld(e.message); } finally { b.disabled = false; }
-}
-
-/* ---- agent ---- */
-
-async function laatSchrijven() {
-  const b = $('#agentSchrijf'); b.disabled = true;
-  try {
-    const r = await api('/api/supplier/marketing/agent', {
-      agent: $('#agentId').value, uitgang: $('#agentUitgang').value,
-      onderwerp: $('#agentOnderwerp').value.trim(), kern: $('#agentKern').value.trim(), oproep: $('#agentOproep').value.trim()
-    });
-    meld((r.werkwijze === 'lokaal model' ? 'Het voorstel ligt op de balie. ' : 'De opzet ligt op de balie. ') + (r.uitleg || ''));
-    $('#agentOnderwerp').value = ''; $('#agentKern').value = ''; $('#agentOproep').value = '';
-    await laadBalie();
-  } catch (e) { meld(e.message); } finally { vulAgentUitgangen(); }
-}
+const { laadDossier, bewaarDossier, laatSchrijven, vulAgentUitgangen } =
+  maakMarketingDossier({ $, esc, api, meld, laadBalie, UITGANG });
+const { laadVindbaar, vindbaarVoorstel } = maakMarketingVindbaarheid({ $, esc, api, meld, laadBalie });
 
 /* ---- balie ---- */
 function kaart(v) {

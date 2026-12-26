@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:reispolis', naar: 'domein:reisoverzicht', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'Reispolis gebruikt de pure reisnummerVan-projectie van de bestaande vluchtorder, zodat lid en verzekeraar hetzelfde reisnummer zien. De import opent geen reisgegevens en geeft geen bevoegdheid; eigendom, expliciete toestemming en minimale verzekeraarsprojectie blijven bij reispolis.' },
   { van: 'domein:onderneming', naar: 'domein:facturatie', soort: 'DOMEINRELATIE',
     reden: 'Debiteuren en crediteuren lezen het canonieke openstaande, betwiste en verwachte saldo uit facturatie/afwikkeling. Facturatie blijft eigenaar van ontvangsten en tegenboekingen; Onderneming gebruikt die uitkomst voor ouderdom en kas, zonder een tweede saldoformule of schrijfbevoegdheid. Grootboek-bronnen leest voor historische projecties saldoOpDatum en registratiedag van dezelfde eigenaar; het grootboek boekt geen betaling.' },
   { van: 'domein:appstore', naar: 'domein:uploadquarantaine', soort: 'GEDEELDE_PRIMITIEF',

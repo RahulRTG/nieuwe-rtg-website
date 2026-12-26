@@ -187,6 +187,23 @@ test('over HTTP: van plan tot verplaatsen, met taxi, bus, vlucht en taxi', async
     assert.equal((await goed('/api/mob/heelreis/boek', Object.assign({}, wil, { idem: 'heel-2' }), lid)).id, ok.id);
     const reis = (await goed('/api/mob/heelreis/mijn', {}, lid)).reizen[0];
     assert.deepEqual(reis.onderdelen.map(d => d.soort).filter(x => x !== 'zelf'), ['vlucht', 'taxi', 'kaartje', 'kaartje']);
+    // Deze twee herstelroutes houden dezelfde echte sessie- en eigendomsgrens.
+    const gast = (await goed('/api/login', { tier: 'guest', pasApp: 'rtg' })).token;
+    const tweedeMail = 'hrander' + u + '@x.nl';
+    const ander = (await goed('/api/auth/register', { name: 'Andere reiziger', email: tweedeMail, phone: '07' + u,
+      password: 'geheim123', geboortedatum: '1990-05-05', geslacht: 'v', pasApp: 'rtg' })).token;
+    maakBetaaldRtgTestaccount(TMP, tweedeMail);
+    for (const route of ['/api/mob/heelreis/loslaten', '/api/mob/heelreis/bijwerken']) {
+      assert.equal((await post(route, { id: ok.id })).status, 401, 'geen sessie');
+      assert.equal((await post(route, { id: ok.id }, gast)).status, 403, 'een gast kan geen ledenreis wijzigen');
+      assert.equal((await post(route, { id: ok.id }, ander)).status, 404, 'een andere eigenaar ziet de reis niet');
+    }
+    const gezien = await goed('/api/mob/heelreis/bijwerken', { id: ok.id }, lid);
+    assert.deepEqual(gezien.gevolgen, { regels: [], bijkomend: 0 });
+    assert.equal((await post('/api/mob/heelreis/bijwerken', { id: ok.id, akkoord: 1 }, lid)).status, 409);
+    assert.equal((await goed('/api/mob/heelreis/bijwerken', { id: ok.id, akkoord: 0 }, lid)).verzet, 0);
+    assert.equal((await post('/api/mob/heelreis/loslaten', { id: ok.id }, lid)).status, 409, 'een geboekte reis is geen vastgelopen boeking');
+    assert.deepEqual((await goed('/api/mob/heelreis/mijn', {}, lid)).reizen[0], reis, 'afwijzingen laten de bevestigde reis intact');
     // de zaken van het eiland: alleen wat er echt is
     const stad = { stad: 'Ibiza', van: dag(5), tot: dag(7), personen: 2 };
     const soort = (r, s) => (r.soorten.find(x => x.soort === s) || { items: [] }).items;
@@ -217,4 +234,72 @@ test('over HTTP: van plan tot verplaatsen, met taxi, bus, vlucht en taxi', async
     const slot = await mijn();
     assert.deepEqual(slot.filter(x => ['aangevraagd', 'bevestigd'].includes(x.status)).map(x => x.id), [twee.id]);
     } finally { stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
+});
+
+/* De echte router boven de echte herstelkern, met alleen de buitenste sessie-
+   en gegevenspoort in de hand. Zo zijn een afgebroken opslagantwoord en een
+   ingetrokken toestemming te beproeven zonder productiegegevens te veranderen. */
+function herstelroute(ctx, gegevensStop = () => false) {
+  const routes = new Map();
+  require('../server/routes/mobiliteit/heelreis')({
+    app: { post: (pad, ...handlers) => routes.set(pad, handlers) },
+    auth: (req, res, next) => req.session ? next() : res.status(401).json({ error: 'Geen sessie' }),
+    mobiliteitReis: ctx, gegevensStop
+  }, { stuur: (res, uit) => res.status(uit.status || 200).json(uit) });
+  return (pad, session, body) => new Promise(resolve => {
+    const req = { session, body }, res = { code: 200,
+      status(code) { this.code = code; return this; },
+      json(body) { resolve({ status: this.code, body }); } };
+    const handlers = routes.get(pad); let i = 0;
+    const next = () => handlers[i++](req, res, next); next();
+  });
+}
+
+test('herstelroute laat na onzekere uitkomst alleen de eigenaar eenmaal loslaten', { timeout: 5000 }, async () => {
+  const w = wereld({ kaartjeleg: { nr: 3 }, taxilos: { nr: 1 } });
+  const mis = await boek(w), open = structuredClone(w.open());
+  assert.equal(mis.status, 503);
+  const post = herstelroute(w.ctx, () => { throw new Error('herstel vraagt geen nieuwe gegevens'); });
+  assert.equal((await post('/api/mob/heelreis/loslaten', { key: 'ander', tier: 'rtg' }, { id: mis.id })).status, 404);
+  assert.deepEqual(w.open(), open);
+  const echt = w.ctx.heelLoslaten;
+  w.ctx.heelLoslaten = async () => { throw new Error('private opslagdetails'); };
+  const onzeker = await post('/api/mob/heelreis/loslaten', S, { id: mis.id });
+  assert.equal(onzeker.status, 503);
+  assert.doesNotMatch(JSON.stringify(onzeker), /private opslagdetails/);
+  assert.match(onzeker.body.error, /Mijn reizen/);
+  assert.deepEqual(w.open(), open);
+  w.heel();
+  w.ctx.heelLoslaten = async (...args) => { await echt(...args); throw new Error('antwoord verloren na herstel'); };
+  assert.equal((await post('/api/mob/heelreis/loslaten', S, { id: mis.id })).status, 503);
+  assert.deepEqual(w.open(), LEEG, 'het herstel is uitgevoerd ondanks het verloren antwoord');
+  w.ctx.heelLoslaten = echt;
+  assert.equal((await post('/api/mob/heelreis/loslaten', S, { id: mis.id })).status, 409);
+  assert.deepEqual(w.open(), LEEG, 'geen dubbele terugbetaling bij herhalen');
+});
+
+test('bijwerkroute blijft leesbaar na intrekking maar voert geen nieuw akkoord uit', { timeout: 5000 }, async () => {
+  const w = wereld(); await boek(w);
+  const id = w.db.data.mobHeleReizen[0].id;
+  const later = t => new Date(Date.parse(t) + 86400000).toISOString();
+  w.ctx.nieuweVlucht = { ...w.vlucht, vertrekAt: later(w.vlucht.vertrekAt), aankomstAt: later(w.vlucht.aankomstAt) };
+  const voor = JSON.stringify(w.db.data), poorten = [];
+  let ingetrokken = true;
+  const post = herstelroute(w.ctx, (req, res, soort) => {
+    poorten.push(soort);
+    if (!ingetrokken) return false;
+    res.status(428).json({ error: 'Gegevens opnieuw bevestigen' }); return true;
+  });
+  const beeld = await post('/api/mob/heelreis/bijwerken', S, { id });
+  assert.equal(beeld.status, 200);
+  assert.equal(beeld.body.gevolgen.regels.filter(r => r.soort === 'rit').length, 4);
+  assert.equal(beeld.body.gevolgen.regels.filter(r => r.soort === 'vervoerbewijs').length, 20);
+  assert.deepEqual(poorten, []);
+  assert.equal((await post('/api/mob/heelreis/bijwerken', S, { id, akkoord: 0 })).status, 428);
+  assert.deepEqual(poorten, ['reservering']);
+  assert.equal(JSON.stringify(w.db.data), voor);
+  ingetrokken = false;
+  assert.equal((await post('/api/mob/heelreis/bijwerken', S, { id, akkoord: 0 })).body.verzet, 4);
+  assert.equal((await post('/api/mob/heelreis/bijwerken', S, { id, akkoord: 0 })).body.verzet, 0);
+  assert.equal(w.open().ritten, 4);
 });

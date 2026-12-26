@@ -2244,8 +2244,11 @@ console.log('\n29) de Authorization-kop wordt gelezen om een token te halen, nie
   /* `officeQueryMag`/`officeQueryOpNaam` (routes/office.js) zijn sessionFor en
      verifyToken achter een naam; `sessiestroom.geef` (kern/sessiestroom.js) geeft
      pas een stroomticket nadat de deur van de gevraagde soort het token heeft
-     goedgekeurd -- dezelfde vraag als die deur stelt. */
-  const VERIFIER = /\b(verifyToken|resolveSession|sessionFor|veiligGelijk|verifyActionToken|magAi|scimSleutelOk|apiSleutelOk|magMeten|vanSleutel|officeQueryMag|officeQueryOpNaam|sessiestroom\.geef|accounts\.\w+)\s*\(/;
+     goedgekeurd -- dezelfde vraag als die deur stelt. `kern.auth` is de
+     canonieke ledenpoort uit opzet/lid-auth.js via diensten2 en de domeinnaad;
+     zij controleert resolveSession voordat de callback mag lopen. Dit is
+     naamherkenning, geen zelfstandig bewijs van uitvoerende authenticatie. */
+  const VERIFIER = /\b(verifyToken|resolveSession|sessionFor|veiligGelijk|verifyActionToken|magAi|scimSleutelOk|apiSleutelOk|magMeten|vanSleutel|officeQueryMag|officeQueryOpNaam|sessiestroom\.geef|kern\.auth|accounts\.\w+)\s*\(/;
   const VENSTER = 12;   // regels waarbinnen de verificatie moet volgen
   /* Plekken die de kop bewust lezen zonder te verifieren. Vandaag leeg, en dat
      hoort zo te blijven: wie hier iets toevoegt legt uit waarom betasten hier

@@ -33,6 +33,7 @@
 'use strict';
 
 const MAX_VERSIES = 20;
+const { voorstelDroogloop, verzegelVoorstel, herzegelVoorstel, voorstelBeeld } = require('./reisgezelschap-werkruimte');
 
 module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, optieVan, pastBij }) => {
   const nu = () => klok.datum().toISOString();
@@ -66,25 +67,17 @@ module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, opti
   /* De stand van de laatste versie, voor DEZE lezer. Gedeeld deel en eigen deel
      gescheiden, zoals in de werkruimte. */
   function beeld(eigenaar, reisId, key) {
-    const lijst = versies(eigenaar, reisId, false);
-    const v = lijst[lijst.length - 1];
+    const lijst = versies(eigenaar, reisId, false), v = lijst[lijst.length - 1];
     if (!v) return { groep: null, jij: null };
     const reden = v.ingetrokken ? 'De reiziger trok dit voorstel in.' : waaromVervallen(v, eigenaar, reisId);
     const ja = reden ? 0 : v.deelnemers.filter(k => {
       const a = mijnAntwoord(k, eigenaar, reisId);
       return a && a.versie === v.versie && a.vingerafdruk === v.vingerafdruk && a.ja === true;
     }).length;
-    const stand = reden ? (v.ingetrokken ? 'ingetrokken' : 'vervallen') : ja === v.deelnemers.length ? 'aangenomen' : 'open';
-    const mijn = mijnAntwoord(key, eigenaar, reisId);
-    return {
-      groep: { versie: v.versie, vingerafdruk: v.vingerafdruk, optie: v.optie, stand, reden,
-        instemmingen: { ja, totaal: v.deelnemers.length }, voorgelegdOp: v.op },
-      jij: { instemming: !reden && mijn && mijn.versie === v.versie && mijn.vingerafdruk === v.vingerafdruk ? (mijn.ja ? 'ja' : 'nee') : null,
-        deelnemer: v.deelnemers.includes(key) }
-    };
+    return voorstelBeeld(lijst, v, reden, ja, mijnAntwoord(key, eigenaar, reisId), key);
   }
 
-  function legVoor(key, reisId, optieId) {
+  function legVoor(key, reisId, optieId, opties) {
     if (!reisVan(key, reisId)) return { status: 404, error: 'Alleen de reiziger legt een voorstel voor.' };
     const o = optieVan(key, reisId, optieId);
     if (!o) return { status: 404, error: 'Die optie bestaat niet.' };
@@ -93,24 +86,24 @@ module.exports.maakInstemming = ({ db, save, klok, crypto, reisVan, opgave, opti
     if (!rijen.every(r => pastBij(o, r.opgave).past)) {
       return { status: 409, error: 'Deze optie past niet voor iedereen. Leg een optie voor die dat wel doet, of pas hem aan.' };
     }
-    const lijst = versies(key, reisId, true);
-    const laatste = lijst[lijst.length - 1];
     const vingerafdruk = afdruk(o);
+    if (opties && opties.droogloop === true) return voorstelDroogloop(vingerafdruk, rijen.length);
+    const lijst = versies(key, reisId, true), laatste = lijst[lijst.length - 1];
     // dezelfde optie, onveranderd en nog geldig: geen nieuwe versie (een dubbeltik)
     if (laatste && !laatste.ingetrokken && laatste.optieId === o.id && laatste.vingerafdruk === vingerafdruk &&
       !waaromVervallen(laatste, key, reisId)) return { status: 200, ok: true, versie: laatste.versie, nieuw: false };
     if (lijst.length >= MAX_VERSIES) return { status: 409, error: 'Deze reis heeft al ' + MAX_VERSIES + ' voorstellen gehad.' };
-    const v = { versie: (laatste ? laatste.versie : 0) + 1, optieId: o.id, vingerafdruk,
+    const v = verzegelVoorstel({ versie: (laatste ? laatste.versie : 0) + 1, optieId: o.id, vingerafdruk,
       optie: { titel: o.titel, prijsPP: o.prijsPP, van: o.van, tot: o.tot, kenmerken: (o.kenmerken || []).slice() },
-      deelnemers: rijen.map(r => r.key), op: nu() };
+      deelnemers: rijen.map(r => r.key), op: nu() }, laatste);
     lijst.push(v); save();
-    return { status: 200, ok: true, versie: v.versie, nieuw: true };
+    return { status: 200, ok: true, versie: v.versie, nieuw: true, herkomst: v.herkomst };
   }
 
   function trekVoorstelIn(key, reisId) {
     if (!reisVan(key, reisId)) return { status: 404, error: 'Alleen de reiziger trekt een voorstel in.' };
     const lijst = versies(key, reisId, false), v = lijst[lijst.length - 1];
-    if (v && !v.ingetrokken) { v.ingetrokken = nu(); save(); }
+    if (v && !v.ingetrokken) { v.ingetrokken = nu(); herzegelVoorstel(v); save(); }
     return { status: 200, ok: true };
   }
 

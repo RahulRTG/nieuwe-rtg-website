@@ -112,6 +112,7 @@ const EIGENAAR = {
   'TOEZEGKLASSEN.json': { handmatig: true, lezer: 'scripts/lib/toezegklassen.js',
     waarom: 'Handgeschreven besluitbestand van de inventaris (AFBOUWPROGRAMMA.md): afgewezen en extern zijn een oordeel en geen markering. scripts/lib/toezegklassen.js leest het en schrijft het niet; test/toezegklassen.test.js houdt elk citaat tegen zijn document.' },
   'ONTWERPSYSTEEM.md': { soort: 'BRON', waarom: 'Handgeschreven eigenaarsbesluit en architectuur van het RTG Design System (19 oktober 2026); scripts/ontwerpsysteem.js en test/ontwerpsysteem.test.js leveren het bewijs.' },
+  'SYSTEEMWETTEN.md': { soort: 'BRON', waarom: 'Handgeschreven technische nulmeting en architectuur van het gedeelde systeemwetten-fundament (gezag, frictie, droogloop, idempotentie, zegelketen); test/systeemwetten-fundament.test.js levert het uitvoerbare bewijs.' },
   'TRAVELOS-MIGRATIE.md': { soort: 'BRON', waarom: 'Handgeschreven werkdossier van de TravelOS-migratie (nulmeting, batches, open punten); de browsertoetsen per scherm leveren het bewijs.' },
   'TRAVELOS-UITVOERING.md': { soort: 'BRON', waarom: 'Handgeschreven uitvoeringsbijlage bij REIZEN.md en TRAVELCOMMERCE.md met contractgrenzen en open kwalificatiepunten; geen generator schrijft dit document en het vervangt geen uitvoeringsbewijs.' },
   'ONTWERPSTANDAARD-METING.md': { soort: 'BRON', waarom: 'Handgeschreven meetverslag van website tegenover app (#585), op een genoemde commit; verandert geen code.' },

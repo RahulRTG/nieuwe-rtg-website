@@ -36,8 +36,10 @@ module.exports = (kern, gez) => {
      reiziger legt voor of trekt in; ieder stemt zelf in op de versie en de
      vingerafdruk die hij zag, en kan zijn eigen antwoord terugnemen. */
   const geef = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error, versie: r.versie }) : res.json(r);
-  app.post('/api/reis/gezelschap/voorstel/leg', auth, (req, res) =>
-    geef(res, kern.reisgezelschap.legVoor(req.session.key, String((req.body || {}).reis || ''), String((req.body || {}).optie || ''))));
+  app.post('/api/reis/gezelschap/voorstel/leg', auth, (req, res) => {
+    const b = req.body || {};
+    geef(res, kern.reisgezelschap.legVoor(req.session.key, String(b.reis || ''), String(b.optie || ''), { droogloop: b.droogloop === true }));
+  });
   app.post('/api/reis/gezelschap/voorstel/trek', auth, (req, res) =>
     geef(res, kern.reisgezelschap.trekVoorstelIn(req.session.key, String((req.body || {}).reis || ''))));
   app.post('/api/reis/gezelschap/instem', auth, (req, res) => {

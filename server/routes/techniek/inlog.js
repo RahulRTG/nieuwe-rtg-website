@@ -50,6 +50,10 @@ module.exports = (tctx) => {
   if (!tweefactor || !rem) throw new Error('techniek/inlog: zonder tweefactor en zijn rem kan deze deur de tweede factor niet vragen');
   // zonder deze vraag zou een uitgezet account hier stil weer binnenkomen
   if (typeof accounts.isActief !== 'function') throw new Error('techniek/inlog: zonder accounts.isActief kan deze deur een uitgezet account niet weigeren');
+  const crypto = require('crypto');
+  const { maakWachtwoordRem } = require('../../kern/identiteit/wachtwoordrem');
+  const wachtwoordRem = maakWachtwoordRem({ tooManyTries, noteFailedTry, loginFails });
+  const loginHash = (v) => crypto.createHash('sha256').update(String(v || '').trim().toLowerCase()).digest('hex').slice(0, 12);
   const sessie = (user) => ({ token: accounts.issueToken(user.id, 1), eigenaar: isEigenaar(user), naam: accounts.realNameOf(user) });
 
   /* De tweede stap: bewijs uit stap een plus een code. */
@@ -69,15 +73,15 @@ module.exports = (tctx) => {
 
   app.post('/api/techniek/inloggen', async (req, res) => {
     if (req.body && req.body.bewijs) return tweedeStap(req, res);
-    const login = String(req.body.login || '').toLowerCase().slice(0, 60);
-    const bucket = 'tech:' + req.ip + ':' + login;
-    if (tooManyTries(res, bucket)) return;
+    // N40: witruimte normaliseren, emmer/melding hashen en delen via maakWachtwoordRem
+    const login = String(req.body.login || '').trim().toLowerCase().slice(0, 120);
+    const user = accounts.findByLogin(login);
+    if (wachtwoordRem.dicht(res, req.ip, login, user || null)) return;
     const zelfde = () => res.status(401).json({ error: 'Onjuiste inloggegevens.' });
-    const user = accounts.findByLogin(req.body.login);
     if (!user || !await accounts.verifyPassword(String(req.body.wachtwoord || ''), user.password_hash)) {
-      noteFailedTry(bucket, req.ip);
+      await wachtwoordRem.mis(req.ip, login, user || null);
       if (beveilig) beveilig.meld('tech-login-mislukt', 'waarschuwing',
-        'Mislukte inlogpoging op de technische pagina (login: ' + String(req.body.login || '').slice(0, 40) + ').',
+        'Mislukte inlogpoging op de technische pagina (ref: ' + loginHash(login) + ').',
         { bron: req.ip });
       return zelfde();
     }
@@ -87,7 +91,7 @@ module.exports = (tctx) => {
        op de identiteitssleutel, net als hieronder. Kritiek: iemand heeft het
        juiste wachtwoord van een account dat uit dienst is. */
     if (!accounts.isActief(user)) {
-      noteFailedTry(bucket, req.ip);
+      await wachtwoordRem.mis(req.ip, login, user);
       if (beveilig) beveilig.meld('tech-login-uitgezet', 'kritiek',
         'Account user-' + user.id + ' logde correct in maar staat op non-actief (uit dienst gemeld door de organisatie).',
         { bron: 'user:' + user.id });
@@ -96,7 +100,7 @@ module.exports = (tctx) => {
     if (!magInzien(user)) {
       // telt WEL mee voor de rem: anders is een account zonder rechten een
       // gratis orakel om onbeperkt wachtwoorden op te proberen
-      noteFailedTry(bucket, req.ip);
+      await wachtwoordRem.mis(req.ip, login, user);
       /* De identiteitssleutel, niet de echte naam: die staat in de kluis en
          hoort niet via een melding in de gedeelde database te belanden (en de
          opvraging ging bovendien langs het inzagejournaal heen). Zie de
@@ -106,7 +110,7 @@ module.exports = (tctx) => {
         { bron: 'user:' + user.id });
       return zelfde();
     }
-    loginFails.delete(bucket);
+    wachtwoordRem.gelukt(req.ip, login, user);
     if (tweefactor.standVan(user).aan) {
       return res.json({ tweedeFactorNodig: true, bewijs: accounts.issueActionToken(user.id, 'tech2', 5 * 60 * 1000),
         uitleg: 'Uw wachtwoord klopt. Typ nu de code uit uw authenticator, of een van uw herstelcodes.' });

@@ -375,3 +375,100 @@ test('15. beschadigde ronde, expliciet verkochte koppeling en pakket boven limie
     assert.deepEqual(p.db.data, voor); assert.deepEqual(p.telling, { save: 0, log: 0 });
   }
 });
+
+const proefBetaaldeBon = clientId => ({ clientId, soort: 'verkocht', betaald: true, wijze: 'contant',
+  fooiCenten: 50, regels: [{ naam: 'Water', centen: 300, aantal: 2 }] });
+
+test('Offlinebron: betaalde bon bindt ontvangst en betaling aan de zaak uit de servercontext', () => {
+  const p = offlineProef(proefData()), bon = proefBetaaldeBon('betaald-met-bron');
+  bon.zaak = 'B'; bon.bron = { soort: 'horeca-offline', zaak: 'B', rekeningId: 'b', betalingId: 'vreemd' };
+  const uit = p.sync([bon]);
+  assert.equal(uit.status, 200); assert.equal(uit.body.nieuw, 1);
+  const antwoord = uit.body.bonnen[0], r = p.db.data.horeca.A.rekeningen[antwoord.id];
+  assert.equal(r.betalingen.length, 1); assert.equal(r.offlineOntvangsten.length, 1);
+  const betaling = r.betalingen[0], ontvangst = r.offlineOntvangsten[0];
+  const bron = { soort: 'horeca-offline', id: bon.clientId, zaak: 'A', rekeningId: r.id, betalingId: betaling.id };
+  assert.deepEqual(antwoord.bron, bron); assert.deepEqual(ontvangst.bron, bron);
+  assert.deepEqual(ontvangst.antwoord.bron, bron); assert.deepEqual(betaling.bron, bron);
+  assert.notStrictEqual(ontvangst.bron, betaling.bron);
+  assert.notStrictEqual(ontvangst.bron, ontvangst.antwoord.bron);
+  assert.equal(betaling.centen, 650); assert.equal(antwoord.centen, 650);
+  assert.equal(betaling.offline, true); assert.equal(betaling.wijze, 'contant');
+  assert.equal(r.clientId, bon.clientId); assert.equal(r.status, 'betaald');
+  assert.deepEqual(p.db.data.horeca.B, proefData().horeca.B, 'clientinvoer kiest geen andere zaak');
+});
+
+test('Offlinebron: dubbele ontvangst en herladen bewaren de oorspronkelijke betaling na correctie en teruggave', async () => {
+  const p = offlineProef(proefData()), bon = proefBetaaldeBon('betaald-eenmaal');
+  const eerste = p.sync([bon, bon]);
+  assert.equal(eerste.status, 200); assert.equal(eerste.body.nieuw, 1); assert.equal(eerste.body.dubbel, 1);
+  const antwoord = eerste.body.bonnen[0]; assert.ok(antwoord.bron);
+  const q = offlineProef(kopie(p.db.data)), r = q.db.data.horeca.A.rekeningen[antwoord.id];
+  const origineel = kopie(r.betalingen[0]);
+  const correctie = require('../server/kern/horeca/correctie')({ horeca: q.horeca });
+  const herstel = correctie.corrigeer(r, { regelId: r.regels[0].id, grond: 'vergissing', reden: 'Dubbel aangeslagen', door: 'Zaal' });
+  assert.equal(herstel.ok, true);
+  const teruggave = require('../server/kern/horeca/teruggave')({ horeca: q.horeca, nu: q.horeca.nu, id: q.horeca.id });
+  const terug = await teruggave.uitvoeren(r, { correctieId: r.correcties[0].id, betalingId: origineel.id,
+    reden: 'Contant teruggegeven', door: 'Zaal', zaak: 'A', idem: 'herstel-eenmaal' });
+  assert.equal(terug.ok, true); assert.equal(terug.terugbetaling.stand, 'uitgevoerd');
+  assert.notEqual(q.horeca.totaal(r).teBetalen, antwoord.centen);
+  const voor = kopie(q.db.data), weer = q.sync([bon, bon]);
+  assert.equal(weer.status, 200); assert.equal(weer.body.nieuw, 0); assert.equal(weer.body.dubbel, 2);
+  assert.deepEqual(weer.body.bonnen, [1, 2].map(() => ({ ...antwoord, herhaald: true })));
+  assert.equal(r.offlineOntvangsten.length, 1); assert.deepEqual(r.betalingen, [origineel]);
+  assert.deepEqual(q.db.data, voor); assert.deepEqual(q.telling, { save: 0, log: 0 });
+});
+
+test('Offlinebron: gewijzigde inhoud, gebroken betaalbinding en vreemde zaak weigeren zonder gedeeltelijke opslag', () => {
+  const p = offlineProef(proefData()), bon = proefBetaaldeBon('betaald-vast');
+  const eerste = p.sync([bon]); assert.equal(eerste.status, 200);
+  const antwoord = eerste.body.bonnen[0]; assert.ok(antwoord.bron);
+  for (const verander of [b => { b.regels[0].centen++; }, b => { b.wijze = 'pin'; }]) {
+    const anders = kopie(bon); verander(anders);
+    const voor = kopie(p.db.data), telling = { ...p.telling };
+    assert.equal(p.sync([proefRonde('nog-onopgeslagen'), anders]).status, 409);
+    assert.deepEqual(p.db.data, voor); assert.deepEqual(p.telling, telling);
+  }
+  for (const beschadig of [r => { r.offlineOntvangsten[0].bron.zaak = 'B'; },
+    r => { delete r.offlineOntvangsten[0].bron; },
+    r => { r.offlineOntvangsten[0].antwoord.bron.rekeningId = 'a'; },
+    r => { r.betalingen[0].bron.id = 'ander-clientId'; },
+    r => { r.betalingen[0].centen++; }, r => { r.betalingen[0].wijze = 'pin'; },
+    r => { r.betalingen.push(kopie(r.betalingen[0])); }, r => { r.betalingen = []; }]) {
+    const q = offlineProef(kopie(p.db.data)); beschadig(q.db.data.horeca.A.rekeningen[antwoord.id]);
+    const voor = kopie(q.db.data);
+    assert.equal(q.sync([proefRonde('nog-onopgeslagen'), bon]).status, 409);
+    assert.deepEqual(q.db.data, voor); assert.deepEqual(q.telling, { save: 0, log: 0 });
+  }
+  const vreemd = offlineProef(kopie(p.db.data));
+  vreemd.db.data.horeca.B.rekeningen[antwoord.id] = kopie(vreemd.db.data.horeca.A.rekeningen[antwoord.id]);
+  const voor = kopie(vreemd.db.data);
+  assert.equal(vreemd.sync([bon], 'B').status, 409);
+  assert.deepEqual(vreemd.db.data, voor); assert.deepEqual(vreemd.telling, { save: 0, log: 0 });
+  const ander = p.sync([bon], 'B'); assert.equal(ander.status, 200);
+  assert.equal(ander.body.bonnen[0].bron.zaak, 'B', 'dezelfde clientsleutel mag een eigen ontvangst in een andere zaak hebben');
+  for (const code of ['', null, 42, '__proto__']) {
+    const q = offlineProef(), leeg = kopie(q.db.data);
+    assert.equal(q.sync([bon], code).status, 409);
+    assert.deepEqual(q.db.data, leeg); assert.deepEqual(q.telling, { save: 0, log: 0 });
+  }
+});
+
+test('Offlinebron: historische ontvangst blijft bronloos en een gewone opgenomen ronde krijgt geen betaling', () => {
+  const p = offlineProef(proefData()), bon = proefBetaaldeBon('historisch-betaald');
+  const eerste = p.sync([bon]); assert.equal(eerste.status, 200);
+  const r = p.db.data.horeca.A.rekeningen[eerste.body.bonnen[0].id], ontvangst = r.offlineOntvangsten[0];
+  delete ontvangst.bron; delete ontvangst.antwoord.bron; delete r.betalingen[0].bron;
+  const q = offlineProef(kopie(p.db.data)), voor = kopie(q.db.data), weer = q.sync([bon]);
+  assert.equal(weer.status, 200); assert.equal(weer.body.dubbel, 1);
+  assert.equal(Object.hasOwn(weer.body.bonnen[0], 'bron'), false, 'geen achterafbewijs voor oude ontvangsten');
+  assert.deepEqual(q.db.data, voor); assert.deepEqual(q.telling, { save: 0, log: 0 });
+  const ronde = proefRonde('gewoon-opgenomen'), nieuw = q.sync([ronde]);
+  assert.equal(nieuw.status, 200);
+  const bron = { soort: 'horeca-offline', id: ronde.clientId, zaak: 'A', rekeningId: 'a', betalingId: null };
+  assert.deepEqual(nieuw.body.bonnen[0].bron, bron);
+  assert.deepEqual(q.db.data.horeca.A.rekeningen.a.offlineOntvangsten[0].bron, bron);
+  assert.deepEqual(q.db.data.horeca.A.rekeningen.a.betalingen, []);
+  assert.equal(q.db.data.horeca.A.rekeningen.a.regels[0].stand, 'besteld');
+});

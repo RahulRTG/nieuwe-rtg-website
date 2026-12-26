@@ -165,3 +165,12 @@ routecode of registers. De bronjournalen zijn de artifacts `routejournaal`
 (SHA-256 `5cddca063042577ea8b98e34cf047b4cad6b1f2e0a39ccea82e9ffd55b87fc33`)
 en `schermjournaal`
 (SHA-256 `9c74d5a28d58d2a54657058a199bf12c3da6d8636ff2ebc4842842a825121639`).
+
+De ledenpoort hergebruikt de `lidAuthority`-binding uit de centrale PR 808
+(bron `4276040cfc62890a27728ed3cc86fbf188bcaa9f`). De documentadapter bindt
+het oorspronkelijke routepad. De montageproef `bestanden-drop-auth.test.js`
+verandert sleutel, account-id, accountaanwezigheid, codenaam, pas en boardroom
+in hetzelfde sessieobject tijdens ontvangeropzoeking en collectiewacht.
+De oorspronkelijke onveilige controle terugplaatsen laat deze proef falen.
+Een afzonderlijke overgangsproef vergelijkt de volledige bestaande bronboard
+zonder `dropIntents`: documentvelden, versies, delen en operatiebonnen blijven gelijk.

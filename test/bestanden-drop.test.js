@@ -126,3 +126,19 @@ test('consent projection includes every outgoing offer beyond the UI limit and r
   await f.run('revoke', { intentId: rows[0].id });
   assert.equal((await f.run('consent')).items.length, 104);
 });
+
+test('all Drop transitions preserve existing document fields, versions and operation receipts', async () => {
+  const f = fixture(), board = f.all()['lid:alice'];
+  Object.assign(board.items[0], { documentRevision: 8, versies: [{ ref: 'old', bytes: 42 }],
+    gedeeldMet: ['legacy-member'], titel: 'preserved title', map: 'existing-folder' });
+  board.documentOperations = { previous: { receipt: 'preserved' } };
+  board.customMetadata = { value: 'preserved' };
+  const before = structuredClone(board);
+  const o = await f.offer(), id = { intentId: o.intent.intentId };
+  await f.run('accept', f.confirm(o), 'bob');
+  await f.run('read', id, 'bob');
+  await f.run('revoke', id);
+  const after = structuredClone(f.all()['lid:alice']);
+  delete after.dropIntents;
+  assert.deepEqual(after, before);
+});

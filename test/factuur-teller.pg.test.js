@@ -131,3 +131,77 @@ test('Factuurteller PG: fysieke reeks, ontvangstbinding en rollback', { skip, ti
     });
   } finally { await Promise.allSettled(instanties.map(x => x.sluit())); await iso.close(); }
 });
+
+
+// Expliciete ontvangstfixture met echte PG-opslag. Dit meet de kosteloze
+// herlezing en rollback; geen echte Pay-HTTP- of request-COW-eindketen.
+test('Kosteloze boeking PG: geen factuurbron en geen commit bij geweigerd herstel', { skip, timeout: 60000 }, async t => {
+  const iso = await require('./lib/living-world-pg-database')(url), instanties = [];
+  const kluis = require('../server/kluis'), { merge3 } = require('../server/db/merge');
+  const ref = 'PG-KOSTELOOS', idem = 'boeking:' + ref, key = 'zaakbetaling:ALFA:' + idem;
+  const vorm = { boekingen: 'lijst', payIdem: 'kaart', payIdemAfdruk: 'kaart' };
+  function nieuw() {
+    const pg = require('../server/pg').maakPg({ url: iso.url, merge3, kluis, log: { warn() {} } });
+    instanties.push(pg); const db = { data: {} };
+    const poort = (typen, werk, opties) => pg.bewerkCollectie(typen, db.data, werk, null, opties);
+    const pay = require('../server/kern/pay/zaakbetaling')({ d: () => db.data, schoon: x => String(x || '') });
+    const f = maakFacturatie({ db, save() { assert.fail('geen gewone save'); }, crypto, bewerkCollectie: poort });
+    return { pg, db, poort, herstel: maakHerstel(f, { crypto, pay, liveCodename: () => 'ALFA', bewerkCollectie: poort }) };
+  }
+  const a = nieuw();
+  async function fysiek() { return (await a.pg.pool.query('SELECT key,val,ver,weg FROM kv ORDER BY key')).rows; }
+  const at = '2026-12-20T12:00:00.000Z';
+  const claim = { versie: 1, fase: 'betaling', poging: 'PG-nulpoging', ref, klant: KLANT, tier: session.tier,
+    zaak: ZAAK, codenaam: 'ALFA', idem, wanneer: null, duurMin: 60, bron: 'PG-nulbron' };
+  const oorspronkelijk = { ref, customerKey: KLANT, customerTier: session.tier, customerCodename: 'ALFA',
+    supplierCode: ZAAK, supplierName: 'PG zaak', service: { name: 'Dienst', price: 0 }, price: 0,
+    paid: false, status: 'wacht-op-betaling', betaalClaim: claim };
+  const bron = JSON.stringify([ref, KLANT, ZAAK, 0, false, 'wacht-op-betaling', false, null, null, null,
+    0, 0, 0, oorspronkelijk.wanneer, oorspronkelijk.service, claim]);
+  const na = { paid: true, paidAt: at, puntenKorting: 0, regieKorting: 0, betaaldMet: 'app',
+    status: 'aangevraagd', betaalClaim: { ...claim, fase: 'betaald' } };
+  const boeking = { ...oorspronkelijk, ...na, payBetaaldCenten: 0, payBijgelegdCenten: 0 };
+  const opdracht = a.herstel.opdracht({ session, codenaam: 'ALFA', idem, onderwerpen: [oorspronkelijk] });
+  assert.equal(opdracht.error, undefined);
+  const plan = { versie: 1, klant: KLANT, codenaam: 'ALFA', supplierCode: ZAAK, soort: 'boeking',
+    collectie: 'boekingen', idem, at, fooi: 0, korting: 0, voordeel: 0,
+    regels: [{ ref, bron, na, sparen: 0, reden: 'PG zaak', gewicht: 0 }], factuurOpdracht: opdracht };
+  async function seed() {
+    await a.poort(vorm, w => {
+      w.boekingen = [kopie(boeking)];
+      w.payIdem[key] = { ok: true, betaaldCenten: 0, bijgelegdCenten: 0, bijgeladen: 0, boeking: null, lidBevestigd: true, zaakRef: ref,
+        afhandeling: JSON.stringify(plan) };
+      w.payIdemAfdruk[key] = 'zaakbetaling|ALFA|' + ZAAK + '|0|0';
+    }, { duurzaam: true });
+  }
+  try {
+    await a.pg.schema(); await seed();
+    await t.test('twee nieuwe workers bevestigen nul zonder factuurcollectie of nummer', async () => {
+      for (let i = 0; i < 2; i++) {
+        const r = await nieuw().herstel.herstel(session, kopie(boeking), { actueel: () => true });
+        assert.equal(r.ok, true); assert.equal(r.factuurVereist, false);
+        assert.equal(r.factuurOpen, false); assert.equal(r.factuur, null);
+      }
+      const rows = await fysiek(); assert.deepEqual(rows.map(r => r.key).sort(), Object.keys(vorm).sort());
+      assert.deepEqual(JSON.parse(kluis.ontsleutel(rows.find(r => r.key === 'boekingen').val)), [boeking]);
+    });
+    for (const gebrek of ['gezag', 'binding']) await t.test('weigering ' + gebrek + ' rolt fysieke rijversies en lokale delta terug', async () => {
+      await seed(); const b = nieuw();
+      const goed = await b.herstel.herstel(session, kopie(boeking), { actueel: () => true });
+      assert.equal(goed.ok, true, 'dezelfde bron was vóór de weigering bruikbaar');
+      if (gebrek === 'binding') {
+        await a.poort(vorm, w => {
+          const p = JSON.parse(w.payIdem[key].afhandeling); p.factuurOpdracht.klant = 'k:ANDER';
+          w.payIdem[key].afhandeling = JSON.stringify(p);
+        }, { duurzaam: true });
+      }
+      b.db.data.payIdem['lokale-onbevestigde-delta'] = { proef: true };
+      const ram = kopie(b.db.data), rows = await fysiek(); let controles = 0;
+      const r = await b.herstel.herstel(session, kopie(boeking), { actueel: () => { controles++; return gebrek !== 'gezag'; } });
+      assert.equal(r.status, gebrek === 'gezag' ? 403 : 409); assert.ok(r.error);
+      assert.ok(controles > 0, 'gezag is binnen de fysieke callback gecontroleerd');
+      assert.deepEqual(await fysiek(), rows, 'geen rijversie, ciphertext, grafsteen of lokale delta vastgelegd');
+      assert.deepEqual(b.db.data, ram, 'geen publicatie na geweigerde controle');
+    });
+  } finally { await Promise.allSettled(instanties.map(pg => pg.sluit())); await iso.close(); }
+});

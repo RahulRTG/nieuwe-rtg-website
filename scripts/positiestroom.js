@@ -369,6 +369,7 @@ const STROMEN = [
    -------------------------------------------------------------------------- */
 const G = (soort, reden) => ({ soort, reden });
 const GEEN_STROOM = {
+  'server/kern/mobiliteit/heelreis-stappen.js': 'geeft de punten van een rit door aan opdrachtMaak (stroom rit-vertrekpunt) en bewaart ze zelf niet; de hele reis draagt alleen plaatsnamen (test/heelreis.test.js)',
   'server/kern/command/stadstart.js': G('plaats', 'het middelpunt van een nieuwe stad'),
   'server/kern/gastzorg.js': G('doorgerekend', 'toont de live-positie aan een zaak zolang een toestemming loopt; bewaart niets'),
   'server/kern/ghost.js': G('plaats', 'vestigingen van zaken als knooppunten van een simulatie'),

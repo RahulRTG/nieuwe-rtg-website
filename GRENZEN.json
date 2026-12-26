@@ -1200,8 +1200,10 @@
       "status"
     ],
     "mobiliteit": [
+      "bestemmingsaanbod",
       "mobiliteitKantoor",
       "mobiliteitLid",
+      "mobiliteitReis",
       "mobiliteitRit",
       "mobiliteitZaak",
       "stuur"
@@ -2440,6 +2442,10 @@
       "rid",
       "sociaalNetwerk",
       "werkNetwerk"
+    ],
+    "reispolis": [
+      "reisoverzicht",
+      "reispolis"
     ],
     "zorgwallet": [
       "onboarding",

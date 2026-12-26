@@ -11,7 +11,7 @@ module.exports = ({ ervaring, paspoort, directpay, modebezorg }) => {
     ervaringLid: gastdeur(ervaring, [
       'agendaVoor', 'annuleerItem', 'annuleerReservering', 'betaalSplits', 'favorietenVan',
       'isFavoriet', 'maakSplits', 'mijnReserveringen', 'mijnSplitsen', 'mijnWachtlijst', 'plaatsReview',
-      'puntenVan', 'reserveerTafel', 'reviewsVoor', 'rsvpAnnuleer', 'toggleFavoriet', 'verdienPunten',
+      'puntenVan', 'reserveerTafel', 'reviewsVoor', 'tafelHerstel', 'rsvpAnnuleer', 'toggleFavoriet', 'verdienPunten',
       'verzilverPunten', 'voorkeurVan', 'zetOpWachtlijst', 'zetVoorkeur'
     ]),
     ervaringZaak: gastdeur(ervaring, [

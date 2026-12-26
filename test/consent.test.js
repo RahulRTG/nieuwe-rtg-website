@@ -166,6 +166,7 @@ test('het register en het scherm lopen niet uiteen', () => {
        dat is precies de bedoeling. */
     metierBewijs: { mijnToestemmingen: () => ({ toestemmingen: [
       { code: 'ZAAK-1', zaak: 'Atelier Nord', waarvoor: 'de opdrachtbon', actief: true }] }) },
+    reispolis: { koppelingen: () => ([{ id: 'rp1', code: 'SEGUR', naam: 'Segur Advies', tot: '2026-12-31' }]) },
     commercieelStand: () => ({ soorten: [
       { id: 'reisaanbod', naam: 'Reisaanbod', kanalen: ['e-mail'], aan: true }] })
   } });

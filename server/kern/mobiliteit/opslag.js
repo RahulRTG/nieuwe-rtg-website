@@ -52,6 +52,7 @@ const NIET_GEBOUWD = {
 const REGISTER = {
   mobOpdrachten:        { soort: 'lijst', wat: 'vervoersopdrachten: de kern van dit domein' },
   mobReizen:            { soort: 'lijst', wat: 'reizen van een lid, nieuwste eerst' },
+  mobHeleReizen:        { soort: 'lijst', wat: 'hele reizen: vlucht, ritten en kaartjes als een geheel' },
   mobKaartjes:          { soort: 'lijst', wat: 'kaartjes en abonnementen' },
   mobKaartToegang:      { soort: 'kaart', wat: 'hash-only codes van vervoerbewijzen (./kaarttoegang)' },
   mobPendels:           { soort: 'lijst', wat: 'pendeldiensten van een werkgever' },

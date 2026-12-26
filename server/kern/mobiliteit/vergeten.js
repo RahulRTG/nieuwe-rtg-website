@@ -49,6 +49,7 @@ module.exports = (ctx) => {
     const reizen = opslag.bak('mobReizen');
     const houd = reizen.filter(r => !r || r.key !== key);
     if (houd.length !== reizen.length) opslag.zetBak('mobReizen', houd);
+    opslag.zetBak('mobHeleReizen', opslag.bak('mobHeleReizen').filter(r => !r || r.key !== key));
     const fav = opslag.bak('mobFavorieten');
     const plekken = Array.isArray(fav[key]) ? fav[key].length : 0;
     delete fav[key];

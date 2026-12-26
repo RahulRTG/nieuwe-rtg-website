@@ -994,6 +994,16 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
     ['/api/member/rechterhand/logboek/object/weg', 'idem'],
     ['/api/member/rechterhand/logboek/regel', 'idem: een onderhoudsregel bij eigen bezit'],
     ['/api/member/rechterhand/logboek/regel/weg', 'idem'],
+    ['/api/member/vluchten/orders', 'je eigen vluchtorders opvragen; de papieren zijn bij het maken gevraagd'],
+    ['/api/member/vluchten/zoek', 'een reis zoeken; er gebeurt nog niets en de papieren vragen we bij het boeken'],
+    ['/api/member/vluchten/order/voorstel', 'een wijziging laten voorrekenen; er gebeurt nog niets'],
+    ['/api/member/reisoverzicht', 'je eigen reis bekijken; er gebeurt nog niets'],
+    ['/api/member/reispolis', 'je eigen reisverzekering bekijken; er gebeurt nog niets'],
+    ['/api/member/reispolis/koppel', 'toestemming geven of intrekken voor je eigen verzekeraar; er wordt niets afgesloten'],
+    ['/api/member/reispolis/vraag', 'je eigen verzekeraar iets vragen over een order; de papieren zijn bij het boeken gevraagd'],
+    ['/api/mob/heelreis/plan', 'een hele reis laten voorrekenen; er gebeurt nog niets'],
+    ['/api/mob/heelreis/aanbod', 'het aanbod op de bestemming bekijken; er gebeurt nog niets'],
+    ['/api/mob/heelreis/loslaten', 'een vastgelopen boeking terugdraaien; er komt geen derde bij'],
     ['/api/tickets/aanbod', 'het aanbod bekijken; er gebeurt nog niets'],
     /* De afhaalcode van een eigen bestelling. De bestelling zelf ging AL langs de
        poort (/api/order en /api/bezorg/bestel); tonen en intrekken delen met de

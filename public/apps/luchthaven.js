@@ -3,7 +3,7 @@
    LUCHT, /api/lucht/* met het werktoken. Dit bestand draagt de inlog, de
    cockpit, de werkplekkeuze en security; vluchtleiding, platform en toren
    staan in luchthaven-bord.js, bagage, vip en de lounges in
-   luchthaven-loket.js. */
+   luchthaven-loket.js, de verkoop in luchthaven-verkoop.js. */
 (function (w) {
   'use strict';
   var R = w.RTGWerk, $ = R.$, esc = R.esc, item = R.item, knop = R.knop;
@@ -23,6 +23,7 @@
 
   var ROLLEN = [
     ['vluchtleiding', 'Vluchtleiding', 'het bord: lijnvluchten, privejets en helikopters'],
+    ['verkoop', 'Verkoop', 'stoelen, prijzen en de orders van reizigers'],
     ['platform', 'Platform', 'de draai, per categorie licht of volledig'],
     ['toren', 'Toren', 'klaring op een baan of een helipad'],
     ['bagage', 'Bagagekelder', 'de kofferketen, vermist en gevonden'],
@@ -72,7 +73,7 @@
   function stap(p) { return p.catch(function (e) { meld(e.message); }); }
   var L = { api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
     veld: veld, opties: opties, klik: klik, stap: stap, C: function () { return C; } };
-  var bord = w.RTGLuchtBord(L), loket = w.RTGLuchtLoket(L);
+  var bord = w.RTGLuchtBord(L), loket = Object.assign(w.RTGLuchtLoket(L), w.RTGLuchtVerkoop(L));
   function rolScherm(rol) {
     UIT = null;   // elk scherm meldt hierna zijn eigen register aan
     if (rol === 'security') return schermSecurity();

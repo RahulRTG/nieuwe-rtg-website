@@ -40,6 +40,7 @@ function zaai() {
       { ref: 'R2', reiziger: BRAM, reizigerCodenaam: BCN, betaler: { soort: 'reiziger', key: BRAM },
         van: { ...B, label: 'Kantoor' }, naar: { lat: 51.3, lng: 5.3, label: 'Hotel' }, status: 'aangevraagd', gebeurtenissen: [] }
     ],
+    mobHeleReizen: [{ id: 'hr1', key: WILMA, codenaam: WCN, onderdelen: [] }, { id: 'hr2', key: BRAM, codenaam: BCN, onderdelen: [] }],
     mobReizen: [{ id: 'rs1', key: WILMA, codenaam: WCN, van: { ...W }, etappes: [] }, { id: 'rs2', key: BRAM, codenaam: BCN, van: { ...B }, etappes: [] }],
     mobFavorieten: { [WILMA]: [{ id: 'f1', naam: 'Huis', ...W }], [BRAM]: [{ id: 'f2', naam: 'Werk', ...B }] },
     veilig: {
@@ -129,7 +130,7 @@ test('na de positiewisser staat er geen plek, sleutel of codenaam van Wilma meer
       assert.equal(tekst(v).includes(WCN), false, tak + ': haar codenaam staat er nog in');
   }
   // en Bram: elke plek van hem is er nog
-  for (const tak of ['mobOpdrachten', 'mobReizen', 'mobFavorieten', 'veilig', 'ontmoetDates', 'flitsMeldingen',
+  for (const tak of ['mobOpdrachten', 'mobReizen', 'mobHeleReizen', 'mobFavorieten', 'veilig', 'ontmoetDates', 'flitsMeldingen',
     'plaatsLog', 'plaatsWaarnemingen', 'gemeenteMeldingen', 'horeca', 'modeBezorg'])
     assert.ok(heeftPunt(db.data[tak], B) || tekst(db.data[tak]).includes(BCN) || tekst(db.data[tak]).includes(BRAM),
       tak + ': van Bram is ook iets verdwenen');
@@ -167,7 +168,7 @@ test('MUTATIE: een wisser die ontbreekt, faalt hardop in plaats van de plek te l
 test('de meter leest de tabel, en een rij zonder wisser telt niet', () => {
   const P = require('../scripts/positiestroom');
   const b = P.termijnBronnen();
-  for (const t of ['mobOpdrachten', 'mobReizen', 'mobFavorieten', 'veilig', 'ontmoetDates', 'flitsMeldingen',
+  for (const t of ['mobOpdrachten', 'mobReizen', 'mobHeleReizen', 'mobFavorieten', 'veilig', 'ontmoetDates', 'flitsMeldingen',
     'plaatsLog', 'plaatsWaarnemingen', 'gemeenteMeldingen', 'weefselZaken', 'horeca', 'orders', 'modeBezorg'])
     assert.ok(b.vergeten.has(t), t + ': de vergeetroute wist hem, maar de meter ziet het niet');
   /* De vorm van de herkenning, nagespeeld op een kopie: een rij waarvan de

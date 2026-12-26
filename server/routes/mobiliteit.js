@@ -171,4 +171,5 @@ module.exports = (kern) => {
      bij dezelfde motor maar hebben allebei een grond BUITEN de code: een
      overeenkomst met de vervoerder, en de Nederlandse taxiwet. */
   require('./mobiliteit/vervoerbewijs')(kern, { stuur });
+  require('./mobiliteit/heelreis')(kern, { stuur });
 };

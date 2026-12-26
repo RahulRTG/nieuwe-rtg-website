@@ -41,7 +41,7 @@ module.exports = (kern, hulp) => {
    vluchtleiding, passagiersketen (boeken/inchecken), de draai op
    het platform, de toren (baanklaring), de bagagekelder en security. */
 Object.assign(kern, require('../kern/luchthaven').maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic,
-  visumtaakVan: () => kern.visumtaak }));
+  visumtaakVan: () => kern.visumtaak, kern: () => kern }));
 kern.lucht.seed();
 /* De Brigade RTG Airport (kern/marechaussee.js): de Koninklijke Marechaussee
    op het veld · grensbalie (passagierslijst op codenaam), patrouilles,

@@ -33,6 +33,7 @@ const EIGEN_TAKKEN = [
   'favorieten',         // uw adressen
   'zorgProfielen',      // allergieen en dieet: bijzondere persoonsgegevens
   'memberTaal',         // uw taalkeuze
+  'reispolis',          // uw gekoppelde reisverzekering en wat u voorlegde
   'wallet',             // uw passen, tickets en sleutels
   'punten',             // uw spaarsaldo (zonder account niet meer te besteden)
   'appInstallaties', 'reisInstallaties', 'rijksInstallaties',  // wat u installeerde

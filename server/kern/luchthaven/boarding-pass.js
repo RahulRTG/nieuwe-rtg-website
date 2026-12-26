@@ -38,7 +38,7 @@ module.exports = ({ db, bewerkCollectie, crypto,
   function boekingPubliek(l, b) {
     const v = t.vindVlucht(l, b.vluchtId);
     if (!v) return null;
-    return { id: b.id, status: b.status, stoel: b.stoel, pass: t.publiek(b),
+    return { id: b.id, reiziger: b.reiziger || 1, status: b.status, stoel: b.stoel, pass: t.publiek(b),
       vluchtId: v.id,
       koffers: l.koffers.filter(k => k.boekingId === b.id)
         .map(k => ({ tag: k.tag, status: k.status, band: k.band })) };
@@ -62,6 +62,9 @@ module.exports = ({ db, bewerkCollectie, crypto,
       if (!v || v.soort !== 'vertrek') return { status: 404, error: 'Vlucht niet gevonden.' };
       if (!['gepland', 'inchecken'].includes(v.status))
         return { status: 409, error: 'Deze vlucht is niet meer te boeken (' + v.status + ').' };
+      /* Staat er een prijs en een aantal stoelen op, dan is de order (./orders)
+         de enige weg: anders neemt deze deur plaatsen in buiten de telling om. */
+      if (v.verkoop) return { status: 409, error: 'Deze vlucht boekt u als order, met prijs en aantal reizigers.' };
       if (l.boekingen.some(b => b.key === key && b.vluchtId === v.id && b.status !== 'geannuleerd'))
         return { status: 409, error: 'Je staat al op deze vlucht.' };
       const b = { id: t.nieuwId('bk'), vluchtId: v.id, key,
@@ -171,7 +174,10 @@ module.exports = ({ db, bewerkCollectie, crypto,
 
   function mijnUit(l, key) {
     const boekingen = [];
-    for (const b of l.boekingen.filter(x => x.key === key).slice(0, 20)) {
+    /* Een boeking die bij een wijziging door een nieuwe is vervangen, verdwijnt
+       uit beeld, tenzij er nog koffers op staan: die moet het lid blijven zien. */
+    const zichtbaar = x => x.key === key && (!x.vervangenDoor || l.koffers.some(k => k.boekingId === x.id));
+    for (const b of l.boekingen.filter(zichtbaar).slice(0, 200)) {
       const p = boekingPubliek(l, b);
       if (p) boekingen.push(p);
     }
@@ -185,7 +191,7 @@ module.exports = ({ db, bewerkCollectie, crypto,
   const mijnVeilig = key => metLuchthaven(l => mijnUit(l, key));
   const migreerAlles = () => metLuchthaven((_l, aantal) => ({ gewijzigd: aantal > 0, aantal }));
 
-  return { boek, incheck, roteer, intrekken, controleerEnClaim, loungeIn,
+  return { metLuchthaven, boek, incheck, roteer, intrekken, controleerEnClaim, loungeIn,
     annuleerVlucht, mijn, mijnVeilig, migreerAlles, boekingPubliek,
     nieuwBoekingId: () => t.nieuwId('bk'), toegang: t };
 };

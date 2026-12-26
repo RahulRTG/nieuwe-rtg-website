@@ -23,6 +23,9 @@ module.exports = (ctx) => {
     return Number.isFinite(dag.getTime()) && dag.toISOString().slice(0, 10) === datum;
   };
 
+  // Ook modehuizen en juweliers plannen tijd binnen dezelfde boekingspoort.
+  const heeftAgenda = s => !!(s && (genreVan(s) || ['modehuis', 'juwelier'].includes(s.type)));
+
   function urenVan(s) {
     const u = s.vakUren || {};
     return {
@@ -38,7 +41,7 @@ module.exports = (ctx) => {
   }
   function uren(code) {
     const s = findSupplier(code);
-    if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
+    if (!heeftAgenda(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     return { ok: true, uren: urenVan(s) };
   }
   function urenZet(code, data, opties) {
@@ -48,7 +51,7 @@ module.exports = (ctx) => {
       return agenda.urenZet(code, data);
     });
     const s = findSupplier(code);
-    if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
+    if (!heeftAgenda(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     const nu = urenVan(s);
     const d = data || {};
     const dagen = Array.isArray(d.dagen) && d.dagen.length === 7 ? d.dagen.map(Boolean) : nu.dagen;
@@ -89,7 +92,7 @@ module.exports = (ctx) => {
   }
   function slots(code, serviceId, datum) {
     const s = findSupplier(code);
-    if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
+    if (!heeftAgenda(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     if (!geldigeDatum(datum)) return { status: 400, error: 'Kies een geldige datum.' };
     const dienst = (s.services || []).find(x => x.id === serviceId);
     if (!dienst) return { status: 404, error: 'Deze dienst bestaat niet (meer).' };
@@ -134,7 +137,7 @@ module.exports = (ctx) => {
     const datum = datumVan(b), tijd = tijdVan(b);
     if (!geldigeTijd(tijd) || !geldigeDatum(datum)) return { ok: true }; // vrije offertes bezitten geen vast uur
     const s = findSupplier(b.supplierCode);
-    if (!genreVan(s)) return { ok: true };
+    if (!heeftAgenda(s)) return { ok: true };
     const begin = naarMin(tijd), eind = begin + (b.service?.duurMin || 60);
     const vol = volleTijdvakken(bezetOp(s.code, datum), urenVan(s).capaciteit);
     return vol.some(x => begin < x.eind && eind > x.start)
@@ -148,7 +151,7 @@ module.exports = (ctx) => {
       return { ok: true };
     const s = findSupplier(boeking.supplierCode);
     if (!s) return { status: 404, code: 'zaak-ontbreekt', error: 'Deze zaak bestaat niet (meer).' };
-    if (!genreVan(s)) return { ok: true }; // andere boekingsdomeinen houden hun eigenaar
+    if (!heeftAgenda(s)) return { ok: true }; // andere boekingsdomeinen houden hun eigenaar
     if (s.settings && s.settings.ordersOpen === false)
       return { status: 409, code: 'zaak-gesloten', error: 'Deze zaak neemt op dit moment geen boekingen aan.' };
     const dienst = (s.services || []).find(x => x.id === (boeking.service && boeking.service.id));

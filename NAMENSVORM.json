@@ -1,15 +1,15 @@
 {
   "stempel": {
-    "op": "2026-10-12T13:45:15.071Z",
-    "commit": "c71d31b36",
-    "boomVuil": false,
-    "boomAnders": 3,
+    "op": "2026-12-22T04:34:23.259Z",
+    "commit": "89ca9bba",
+    "boomVuil": true,
+    "boomAnders": 15,
     "instrument": "scripts/namensvorm.js",
-    "node": "v26.10.0"
+    "node": "v22.24.0"
   },
   "uitleg": "Gemeten met scripts/namensvorm.js, op de lezer van scripts/objectmodel.js. De vraag staat in REPRESENTATIE.md par. 0: delen de bestaande manieren waarop iemand namens een ander handelt werkelijk een machine? Twee lijsten (smal = handelen, ruim = handelen plus kennen), zodat de uitslag niet op de lijst drijft.",
   "grens": "De eenheid is het MECHANISME en niet het domein, omdat kern/service/machtiging*.js en kern/command/bijstand*.js elk een mechanisme BINNEN een groter domein zijn. Daardoor zijn de percentages hier NIET uitwisselbaar met CARRIEREVORM.json of STAGEVORM.json, die per domein tellen; alleen de VORM van het antwoord is vergelijkbaar. Verder meet dit bewaarde VORMEN (velden van objectliteralen) en geen werkwoorden, volgorde of uitkomst: een nul zegt dat er geen gedeeld OBJECT is, niet dat er geen gedeeld PROCES is -- die tweede vraag beantwoordt een ketenproef. Een mechanisme zonder opgeslagen vormen (een regelbestand zonder db) valt uit de noemer en staat in `zonderVormen`. De woordenschat telt IDENTIFIERS na aftrek van commentaar en tekenreeksen: `bezet` is een waarschuwing met een adres en geen verbod, en samenstellingen tellen niet mee omdat een samenstelling een andere naam is.",
-  "vastgelegd": "2026-10-12",
+  "vastgelegd": "2026-12-22",
   "gemeten": {
     "smal": {
       "vormen": 10,
@@ -17,12 +17,12 @@
       "zonderVormen": [
         "ai-mandaat"
       ],
-      "velden": 50,
+      "velden": 49,
       "inAlleMechanismen": 0,
       "inMinstensDeHelft": 0,
       "helftDrempel": 3,
-      "veldenMechanismeEigen": 46,
-      "eigenPct": 92,
+      "veldenMechanismeEigen": 45,
+      "eigenPct": 91.8,
       "perMechanisme": [
         {
           "mechanisme": "app-machtiging",
@@ -34,7 +34,7 @@
         },
         {
           "mechanisme": "fiscaal-mandaat",
-          "velden": 8
+          "velden": 7
         },
         {
           "mechanisme": "sepa-machtiging",
@@ -91,12 +91,12 @@
         "ai-mandaat",
         "rtgid-claims"
       ],
-      "velden": 75,
+      "velden": 74,
       "inAlleMechanismen": 0,
       "inMinstensDeHelft": 0,
       "helftDrempel": 5,
-      "veldenMechanismeEigen": 71,
-      "eigenPct": 94.7,
+      "veldenMechanismeEigen": 70,
+      "eigenPct": 94.6,
       "perMechanisme": [
         {
           "mechanisme": "app-machtiging",
@@ -112,7 +112,7 @@
         },
         {
           "mechanisme": "fiscaal-mandaat",
-          "velden": 8
+          "velden": 7
         },
         {
           "mechanisme": "ledenbalie-inzage",
@@ -181,33 +181,10 @@
         "vertegenwoordiging"
       ],
       "inAlleMechanismenOpNaam": [],
-      "inAlleMechanismenOpSynoniem": [
-        "verlopen"
-      ],
-      "gemiddeldOpNaam": 3.1,
-      "gemiddeldOpSynoniem": 4.7,
+      "inAlleMechanismenOpSynoniem": [],
+      "gemiddeldOpNaam": 3,
+      "gemiddeldOpSynoniem": 4.6,
       "perWerkwoord": [
-        {
-          "werkwoord": "verlopen",
-          "wat": "verval is een BEREKENDE toestand en geen veld",
-          "opNaam": 4,
-          "opSynoniem": 7,
-          "waarOpNaam": [
-            "vertegenwoordiging",
-            "ai-mandaat",
-            "fiscaal-mandaat",
-            "app-machtiging"
-          ],
-          "waarOpSynoniem": [
-            "vertegenwoordiging",
-            "bijstand",
-            "servicemachtiging",
-            "ai-mandaat",
-            "fiscaal-mandaat",
-            "sepa-machtiging",
-            "app-machtiging"
-          ]
-        },
         {
           "werkwoord": "intrekken",
           "wat": "terugnemen, waarbij de toekomst stopt en het verleden blijft",
@@ -225,6 +202,25 @@
             "bijstand",
             "servicemachtiging",
             "fiscaal-mandaat",
+            "sepa-machtiging",
+            "app-machtiging"
+          ]
+        },
+        {
+          "werkwoord": "verlopen",
+          "wat": "verval is een BEREKENDE toestand en geen veld",
+          "opNaam": 3,
+          "opSynoniem": 6,
+          "waarOpNaam": [
+            "vertegenwoordiging",
+            "ai-mandaat",
+            "app-machtiging"
+          ],
+          "waarOpSynoniem": [
+            "vertegenwoordiging",
+            "bijstand",
+            "servicemachtiging",
+            "ai-mandaat",
             "sepa-machtiging",
             "app-machtiging"
           ]
@@ -420,7 +416,7 @@
           "mechanisme": "servicemachtiging",
           "wie": "een medewerker in het dossier van een melder",
           "bestanden": 4,
-          "namen": 17,
+          "namen": 18,
           "opNaam": [
             "verlenen",
             "versmallen",
@@ -494,20 +490,19 @@
           "mechanisme": "fiscaal-mandaat",
           "wie": "RTG namens een ondernemer, richting de Belastingdienst",
           "bestanden": 1,
-          "namen": 9,
+          "namen": 8,
           "opNaam": [
             "verlenen",
-            "intrekken",
-            "verlopen"
+            "intrekken"
           ],
           "opSynoniem": [
             "verlenen",
-            "intrekken",
-            "verlopen"
+            "intrekken"
           ],
           "mist": [
             "aanvaarden",
             "versmallen",
+            "verlopen",
             "handelen",
             "spoor"
           ],
@@ -518,9 +513,6 @@
             ],
             "intrekken": [
               "trekIn"
-            ],
-            "verlopen": [
-              "geldt"
             ]
           }
         },
@@ -557,7 +549,7 @@
           "mechanisme": "app-machtiging",
           "wie": "een app van derden namens een lid",
           "bestanden": 5,
-          "namen": 27,
+          "namen": 22,
           "opNaam": [
             "verlenen",
             "intrekken",
@@ -597,22 +589,22 @@
         }
       ]
     },
-    "envelopVelden": 29
+    "envelopVelden": 32
   },
   "woordenschat": [
     {
       "woord": "doel",
-      "bestanden": 317,
-      "domeinen": 161,
-      "samengesteld": 205,
-      "samengesteldDomeinen": 96,
+      "bestanden": 352,
+      "domeinen": 175,
+      "samengesteld": 237,
+      "samengesteldDomeinen": 105,
       "stand": "bezet",
       "waar": [
         "bedrijf",
         "kern/aanmeldgesprek-hulp",
+        "kern/aanmeldingen",
         "kern/afdelingen",
-        "kern/afhaalcode",
-        "kern/afhaalcode-toegang"
+        "kern/afhaalcode"
       ],
       "vormen": [
         "DOELEN",
@@ -625,17 +617,17 @@
     },
     {
       "woord": "contract",
-      "bestanden": 75,
-      "domeinen": 23,
-      "samengesteld": 124,
-      "samengesteldDomeinen": 41,
+      "bestanden": 108,
+      "domeinen": 28,
+      "samengesteld": 178,
+      "samengesteldDomeinen": 49,
       "stand": "bezet",
       "waar": [
         "bedrijf",
         "kern/aanmeldingen",
+        "kern/ai",
         "kern/autoverkoop",
-        "kern/bewijsvlak",
-        "kern/commercie"
+        "kern/bewijsvlak"
       ],
       "vormen": [
         "CONTRACTEN",
@@ -647,11 +639,34 @@
       ]
     },
     {
+      "woord": "capability",
+      "bestanden": 127,
+      "domeinen": 66,
+      "samengesteld": 42,
+      "samengesteldDomeinen": 22,
+      "stand": "bezet",
+      "waar": [
+        "kern/agenda",
+        "kern/baby",
+        "kern/bank",
+        "kern/berichten",
+        "kern/bestanden-delen"
+      ],
+      "vormen": [
+        "B2B_ZAAK_CAPABILITY",
+        "B2C_PASS_CAPABILITY",
+        "CAPABILITY_COVERAGE",
+        "CAPABILITY_GATED",
+        "CAPABILITY_ID",
+        "CAPABILITY_STATES"
+      ]
+    },
+    {
       "woord": "claim",
-      "bestanden": 65,
-      "domeinen": 38,
-      "samengesteld": 68,
-      "samengesteldDomeinen": 34,
+      "bestanden": 68,
+      "domeinen": 39,
+      "samengesteld": 79,
+      "samengesteldDomeinen": 39,
       "stand": "bezet",
       "waar": [
         "bedrijf",
@@ -670,34 +685,11 @@
       ]
     },
     {
-      "woord": "capability",
-      "bestanden": 76,
-      "domeinen": 30,
-      "samengesteld": 30,
-      "samengesteldDomeinen": 19,
-      "stand": "bezet",
-      "waar": [
-        "kern/bestanden-delen",
-        "kern/betaalopdracht",
-        "kern/bewijsvlak",
-        "kern/command",
-        "kern/commercie"
-      ],
-      "vormen": [
-        "CAPABILITY_COVERAGE",
-        "CAPABILITY_GATED",
-        "CAPABILITY_STATES",
-        "CAPABILITY_UNKNOWN",
-        "RTG_CAPABILITY_RUST_BIN",
-        "RTG_CAPABILITY_RUST_CANARY_KEY"
-      ]
-    },
-    {
       "woord": "risico",
-      "bestanden": 57,
-      "domeinen": 25,
-      "samengesteld": 33,
-      "samengesteldDomeinen": 17,
+      "bestanden": 67,
+      "domeinen": 27,
+      "samengesteld": 34,
+      "samengesteldDomeinen": 18,
       "stand": "bezet",
       "waar": [
         "kern/appstore",
@@ -717,10 +709,10 @@
     },
     {
       "woord": "kans",
-      "bestanden": 26,
-      "domeinen": 9,
-      "samengesteld": 42,
-      "samengesteldDomeinen": 19,
+      "bestanden": 30,
+      "domeinen": 10,
+      "samengesteld": 51,
+      "samengesteldDomeinen": 21,
       "stand": "bezet",
       "waar": [
         "bedrijf",
@@ -739,15 +731,38 @@
       ]
     },
     {
+      "woord": "authority",
+      "bestanden": 32,
+      "domeinen": 13,
+      "samengesteld": 47,
+      "samengesteldDomeinen": 14,
+      "stand": "bezet",
+      "waar": [
+        "bedrijf",
+        "kern/bestanden-delen",
+        "kern/bewijsvlak",
+        "kern/document-capability",
+        "kern/document-contracten"
+      ],
+      "vormen": [
+        "AUTHORITY_ELIGIBLE",
+        "AUTHORITY_REVOKED",
+        "AUTHORITY_UNAVAILABLE",
+        "DELEGATED_AUTHORITY",
+        "authorityBases",
+        "authorityBasesPrefix"
+      ]
+    },
+    {
       "woord": "machtiging",
-      "bestanden": 22,
+      "bestanden": 24,
       "domeinen": 9,
-      "samengesteld": 40,
-      "samengesteldDomeinen": 12,
+      "samengesteld": 49,
+      "samengesteldDomeinen": 14,
       "stand": "bezet",
       "waar": [
         "kern/appstore",
-        "kern/envelop",
+        "kern/envelop-identiteit",
         "kern/isolatie",
         "kern/magnaat-kantoorregels",
         "kern/rtfos"
@@ -762,34 +777,11 @@
       ]
     },
     {
-      "woord": "authority",
-      "bestanden": 26,
-      "domeinen": 11,
-      "samengesteld": 32,
-      "samengesteldDomeinen": 11,
-      "stand": "bezet",
-      "waar": [
-        "bedrijf",
-        "kern/bestanden-delen",
-        "kern/bewijsvlak",
-        "kern/document-capability",
-        "kern/document-contracten"
-      ],
-      "vormen": [
-        "AUTHORITY_ELIGIBLE",
-        "AUTHORITY_REVOKED",
-        "AUTHORITY_UNAVAILABLE",
-        "authorityBases",
-        "authorityBasesPrefix",
-        "authorityBasis"
-      ]
-    },
-    {
       "woord": "intent",
-      "bestanden": 23,
+      "bestanden": 30,
       "domeinen": 8,
-      "samengesteld": 31,
-      "samengesteldDomeinen": 13,
+      "samengesteld": 32,
+      "samengesteldDomeinen": 14,
       "stand": "bezet",
       "waar": [
         "kern/connection-edge",
@@ -808,34 +800,34 @@
       ]
     },
     {
-      "woord": "envelop",
-      "bestanden": 31,
-      "domeinen": 15,
-      "samengesteld": 22,
-      "samengesteldDomeinen": 13,
+      "woord": "projectie",
+      "bestanden": 35,
+      "domeinen": 13,
+      "samengesteld": 26,
+      "samengesteldDomeinen": 14,
       "stand": "bezet",
       "waar": [
         "bedrijf",
-        "kern/agentteken",
-        "kern/appstore",
-        "kern/bewijsvlak",
-        "kern/dienstidentiteit"
+        "kern/bedrijfsmaat",
+        "kern/kosten",
+        "kern/magnaat-grootboek",
+        "kern/magnaat-kantoorregels"
       ],
       "vormen": [
-        "ENVELOPKLASSEN",
-        "envelopIdentiteit",
-        "envelopLaag",
-        "envelopWie",
-        "envelope",
-        "envelopeNaar"
+        "PROJECTIE_ID",
+        "PROJECTIE_VERSION",
+        "applicationProjectie",
+        "bindingProjectieKlopt",
+        "capabilityProjectie",
+        "entitlementProjectie"
       ]
     },
     {
       "woord": "purpose",
-      "bestanden": 50,
-      "domeinen": 18,
-      "samengesteld": 3,
-      "samengesteldDomeinen": 3,
+      "bestanden": 52,
+      "domeinen": 19,
+      "samengesteld": 4,
+      "samengesteldDomeinen": 4,
       "stand": "bezet",
       "waar": [
         "bedrijf",
@@ -847,38 +839,16 @@
       "vormen": [
         "PURPOSE_DENIED",
         "economicIntentsVoorPurpose",
-        "intentsVoorPurpose"
-      ]
-    },
-    {
-      "woord": "projectie",
-      "bestanden": 31,
-      "domeinen": 10,
-      "samengesteld": 18,
-      "samengesteldDomeinen": 12,
-      "stand": "bezet",
-      "waar": [
-        "kern/bedrijfsmaat",
-        "kern/kosten",
-        "kern/magnaat-grootboek",
-        "kern/magnaat-kantoorregels",
-        "kern/namens"
-      ],
-      "vormen": [
-        "herstelProjectie",
-        "maakFondsProjecties",
-        "maakProjectie",
-        "maakProjecties",
-        "maakVonkProjecties",
-        "nieuweProjectie"
+        "intentsVoorPurpose",
+        "repurposer"
       ]
     },
     {
       "woord": "gevolg",
-      "bestanden": 13,
-      "domeinen": 10,
-      "samengesteld": 31,
-      "samengesteldDomeinen": 11,
+      "bestanden": 17,
+      "domeinen": 11,
+      "samengesteld": 38,
+      "samengesteldDomeinen": 14,
       "stand": "bezet",
       "waar": [
         "kern/beraad",
@@ -897,10 +867,33 @@
       ]
     },
     {
+      "woord": "envelop",
+      "bestanden": 31,
+      "domeinen": 15,
+      "samengesteld": 23,
+      "samengesteldDomeinen": 14,
+      "stand": "bezet",
+      "waar": [
+        "bedrijf",
+        "kern/agentteken",
+        "kern/appstore",
+        "kern/bewijsvlak",
+        "kern/dienstidentiteit"
+      ],
+      "vormen": [
+        "ENVELOPKLASSEN",
+        "envelopIdentiteit",
+        "envelopLaag",
+        "envelopWie",
+        "envelope",
+        "envelopeNaar"
+      ]
+    },
+    {
       "woord": "deal",
-      "bestanden": 19,
+      "bestanden": 21,
       "domeinen": 12,
-      "samengesteld": 24,
+      "samengesteld": 27,
       "samengesteldDomeinen": 7,
       "stand": "bezet",
       "waar": [
@@ -911,20 +904,20 @@
         "kern/mall"
       ],
       "vormen": [
+        "actieveAutodealers",
         "avDealerInbox",
         "avMijnDeals",
         "bedrijfDeals",
         "dealBeeld",
-        "dealBetaal",
-        "dealHier"
+        "dealBetaal"
       ]
     },
     {
       "woord": "vermogen",
       "bestanden": 23,
       "domeinen": 8,
-      "samengesteld": 19,
-      "samengesteldDomeinen": 7,
+      "samengesteld": 21,
+      "samengesteldDomeinen": 8,
       "stand": "bezet",
       "waar": [
         "kern/bevoegdheid",
@@ -943,9 +936,32 @@
       ]
     },
     {
-      "woord": "zekerheid",
+      "woord": "bevoegdheid",
       "bestanden": 25,
-      "domeinen": 13,
+      "domeinen": 17,
+      "samengesteld": 10,
+      "samengesteldDomeinen": 9,
+      "stand": "bezet",
+      "waar": [
+        "bedrijf",
+        "kern/command",
+        "kern/commercie",
+        "kern/concern",
+        "kern/democratie"
+      ],
+      "vormen": [
+        "behandelbevoegdheid",
+        "bevoegdheidNodig",
+        "bevoegdheidsclaim",
+        "kanBevoegdheidDragen",
+        "maakBevoegdheid",
+        "zoekBevoegdheid"
+      ]
+    },
+    {
+      "woord": "zekerheid",
+      "bestanden": 28,
+      "domeinen": 15,
       "samengesteld": 5,
       "samengesteldDomeinen": 3,
       "stand": "bezet",
@@ -963,38 +979,18 @@
       ]
     },
     {
-      "woord": "bevoegdheid",
-      "bestanden": 22,
-      "domeinen": 15,
-      "samengesteld": 7,
-      "samengesteldDomeinen": 6,
-      "stand": "bezet",
-      "waar": [
-        "kern/command",
-        "kern/commercie",
-        "kern/concern",
-        "kern/democratie",
-        "kern/isolatie"
-      ],
-      "vormen": [
-        "behandelbevoegdheid",
-        "bevoegdheidNodig",
-        "kanBevoegdheidDragen",
-        "maakBevoegdheid",
-        "zoekBevoegdheid"
-      ]
-    },
-    {
       "woord": "settlement",
-      "bestanden": 9,
-      "domeinen": 3,
-      "samengesteld": 17,
-      "samengesteldDomeinen": 5,
+      "bestanden": 11,
+      "domeinen": 5,
+      "samengesteld": 19,
+      "samengesteldDomeinen": 6,
       "stand": "bezet",
       "waar": [
         "kern/economie",
         "kern/fonds",
-        "kern/magnaat-dekkingsmatrix"
+        "kern/magnaat-dekkingsmatrix",
+        "kern/reisbureau-ketenafrekening",
+        "kern/reisbureau-ketencontract"
       ],
       "vormen": [
         "PARTNER_SETTLEMENT",
@@ -1002,15 +998,15 @@
         "SETTLEMENT_PENDING",
         "SETTLEMENT_STATUS",
         "economicSettlementsVoorClaim",
-        "maakSettlement"
+        "maakAbonnementssettlement"
       ]
     },
     {
       "woord": "mandaat",
-      "bestanden": 10,
+      "bestanden": 11,
       "domeinen": 4,
-      "samengesteld": 10,
-      "samengesteldDomeinen": 5,
+      "samengesteld": 12,
+      "samengesteldDomeinen": 6,
       "stand": "bezet",
       "waar": [
         "kern/concern",
@@ -1029,13 +1025,12 @@
     },
     {
       "woord": "principal",
-      "bestanden": 2,
-      "domeinen": 2,
-      "samengesteld": 14,
-      "samengesteldDomeinen": 5,
+      "bestanden": 1,
+      "domeinen": 1,
+      "samengesteld": 18,
+      "samengesteldDomeinen": 7,
       "stand": "bezet",
       "waar": [
-        "kern/experience",
         "kern/fonds"
       ],
       "vormen": [
@@ -1050,7 +1045,7 @@
       "woord": "verplichting",
       "bestanden": 5,
       "domeinen": 3,
-      "samengesteld": 10,
+      "samengesteld": 11,
       "samengesteldDomeinen": 6,
       "stand": "bezet",
       "waar": [
@@ -1063,14 +1058,14 @@
         "bonnenVerplichting",
         "cadeaubonVerplichting",
         "maakVerplichting",
-        "verplichtingBedrag",
-        "verplichtingOp"
+        "ongedekteVerplichtingenMinor",
+        "verplichtingBedrag"
       ]
     },
     {
       "woord": "outbox",
-      "bestanden": 9,
-      "domeinen": 5,
+      "bestanden": 10,
+      "domeinen": 6,
       "samengesteld": 4,
       "samengesteldDomeinen": 3,
       "stand": "bezet",
@@ -1078,8 +1073,8 @@
         "bedrijf",
         "kern/bewijsvlak",
         "kern/intreksignaal",
-        "kern/library",
-        "kern/service"
+        "kern/intreksignaal-gedeeld",
+        "kern/library"
       ],
       "vormen": [
         "herhaalOutbox",
@@ -1090,10 +1085,32 @@
       ]
     },
     {
+      "woord": "reconciliation",
+      "bestanden": 9,
+      "domeinen": 4,
+      "samengesteld": 5,
+      "samengesteldDomeinen": 2,
+      "stand": "bezet",
+      "waar": [
+        "kern/bewijsvlak",
+        "kern/economie",
+        "kern/fonds",
+        "kern/revenue"
+      ],
+      "vormen": [
+        "maakReconciliation",
+        "reconciliationId",
+        "reconciliationRef",
+        "reconciliationTransition",
+        "reconciliationUncertainty",
+        "reconciliations"
+      ]
+    },
+    {
       "woord": "commitment",
       "bestanden": 3,
       "domeinen": 2,
-      "samengesteld": 7,
+      "samengesteld": 8,
       "samengesteldDomeinen": 5,
       "stand": "bezet",
       "waar": [
@@ -1108,11 +1125,30 @@
       ]
     },
     {
+      "woord": "hoedanigheid",
+      "bestanden": 7,
+      "domeinen": 4,
+      "samengesteld": 4,
+      "samengesteldDomeinen": 3,
+      "stand": "bezet",
+      "waar": [
+        "kern/envelop",
+        "kern/reisbureau-ketencontract",
+        "kern/vertegenwoordiging",
+        "kern/zaakregie-context"
+      ],
+      "vormen": [
+        "hoedanigheidVan",
+        "keurHoedanigheid",
+        "maakHoedanigheid"
+      ]
+    },
+    {
       "woord": "intentie",
       "bestanden": 6,
       "domeinen": 4,
-      "samengesteld": 4,
-      "samengesteldDomeinen": 4,
+      "samengesteld": 5,
+      "samengesteldDomeinen": 5,
       "stand": "bezet",
       "waar": [
         "kern/link",
@@ -1125,31 +1161,13 @@
         "intentieMaak",
         "intenties",
         "intentiesActief",
-        "linkIntenties"
-      ]
-    },
-    {
-      "woord": "reconciliation",
-      "bestanden": 6,
-      "domeinen": 3,
-      "samengesteld": 4,
-      "samengesteldDomeinen": 1,
-      "stand": "bezet",
-      "waar": [
-        "kern/bewijsvlak",
-        "kern/economie",
-        "kern/fonds"
-      ],
-      "vormen": [
-        "maakReconciliation",
-        "reconciliationId",
-        "reconciliationTransition",
-        "reconciliations"
+        "intentiesBeantwoord",
+        "intentiesOpen"
       ]
     },
     {
       "woord": "consequence",
-      "bestanden": 6,
+      "bestanden": 7,
       "domeinen": 2,
       "samengesteld": 0,
       "samengesteldDomeinen": 0,
@@ -1161,31 +1179,16 @@
       "vormen": []
     },
     {
-      "woord": "hoedanigheid",
-      "bestanden": 4,
-      "domeinen": 2,
-      "samengesteld": 1,
-      "samengesteldDomeinen": 1,
-      "stand": "bezet",
-      "waar": [
-        "kern/envelop",
-        "kern/vertegenwoordiging"
-      ],
-      "vormen": [
-        "hoedanigheidVan",
-        "keurHoedanigheid"
-      ]
-    },
-    {
       "woord": "mechanism",
-      "bestanden": 2,
-      "domeinen": 2,
+      "bestanden": 3,
+      "domeinen": 3,
       "samengesteld": 2,
       "samengesteldDomeinen": 2,
       "stand": "bezet",
       "waar": [
         "kern/bewijsvlak",
-        "kern/namens"
+        "kern/namens",
+        "kern/zaakregie-context"
       ],
       "vormen": [
         "mechanisme"

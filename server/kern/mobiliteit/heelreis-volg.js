@@ -83,10 +83,13 @@ module.exports = (ctx) => {
   }
 
   /* ---- wat het lid ziet ---- */
-  function deelBeeld(r, d, v) {
+  function deelBeeld(r, d, v, order) {
     const uit = { id: d.id, soort: d.soort, kant: d.kant || null, titel: d.titel, van: d.van || null, naar: d.naar || null, vertrekAt: d.vertrekAt || null, prijs: d.prijs ?? null };
+    // De onderdeel-id is een plek in de reis, niet de boeking bij de eigenaar.
+    const bron = (soort, bestaat) => d.ref ? { soort, id: d.ref, beschikbaar: !!bestaat } : null;
     if (d.soort === 'taxi') {
       const o = opdrachtMet(d.ref);
+      uit.bron = bron('vervoersopdracht', o); uit.code = (o && o.vervoerder) || null;
       uit.stand = !o ? 'onbekend' : o.status === 'geannuleerd' ? 'geannuleerd' : ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) ? 'wacht op een chauffeur' : 'chauffeur bevestigd';
       uit.vast = uit.stand === 'chauffeur bevestigd';
       uit.wie = (o && o.vervoerder) || 'De chauffeur die de rit aanneemt';
@@ -95,8 +98,10 @@ module.exports = (ctx) => {
       uit.terug = 'Annuleren is kosteloos tot ' + a.gratisTotMin + ' minuten nadat een chauffeur aanneemt' + (a.kostenDeel ? ', daarna ' + Math.round(a.kostenDeel * 100) + '% van de prijs.' : '.');
     } else if (d.soort === 'kaartje') {
       const k = kaartMet(d.ref); uit.stand = k ? 'kaartje ' + kaartStand(k).stand.replace(/-/g, ' ') : 'onbekend'; uit.vast = !!k;
-      Object.assign(uit, { wie: (k && k.vervoerderNaam) || d.vervoerder, betaling: 'Betaald uit uw RTG-wallet.', terug: 'De vervoerder beslist of u geld terugkrijgt.' });
+      Object.assign(uit, { bron: bron('vervoerbewijs', k), code: (k && k.vervoerder) || null, betaald: k ? k.prijs : null,
+        wie: (k && k.vervoerderNaam) || d.vervoerder, betaling: k ? 'Betaald uit uw RTG-wallet.' : 'Betaling onbekend: het kaartje is niet beschikbaar.', terug: 'De vervoerder beslist of u geld terugkrijgt.' });
     } else if (d.soort === 'zelf') { uit.stand = d.doe || 'zelf'; uit.vast = true; if (d.doe) uit.betaling = 'U betaalt onderweg.'; }
+    else if (d.soort === 'vlucht') { uit.bron = bron('vluchtorder', order); uit.stand = !order ? 'onbekend' : order.status === 'actief' ? 'staat in RTG' : order.status; uit.vast = !!order && order.status === 'actief'; }
     else { uit.stand = 'staat in RTG'; uit.vast = true; }
     const at = v && d.kant ? nieuweTijd(r, d, v) : null;
     uit.past = !at || at === d.vertrekAt;
@@ -105,7 +110,7 @@ module.exports = (ctx) => {
   function heelBeeld(r, orders) {
     const d = r.onderdelen.find(x => x.soort === 'vlucht'), o = orders.find(x => x.id === d.ref);
     const v = o && o.vlucht && o.status === 'actief' ? lucht().vluchtTijden(o.vlucht.id) : null;
-    const delen = r.onderdelen.map(x => deelBeeld(r, x, v)), actief = r.status === 'geboekt';
+    const delen = r.onderdelen.map(x => deelBeeld(r, x, v, o)), actief = r.status === 'geboekt';
     return { id: r.id, status: r.status, orderId: d.ref || null, vlucht: o && o.vlucht ? { nummer: o.vlucht.nummer, bestemming: o.vlucht.bestemming } : null,
       titel: d.titel, aantal: r.aantal, totaal: r.totaal, onderdelen: delen,
       rond: actief && delen.every(x => x.vast), pastNiet: actief && delen.some(x => !x.past),

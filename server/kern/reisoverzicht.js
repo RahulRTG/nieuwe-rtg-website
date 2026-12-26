@@ -54,7 +54,8 @@ function maakReisoverzicht({ kern }) {
     try { return h ? h.anders(key, x.id) : []; } catch (e) { return []; }
   }
   const vervoerRij = d => ({ soort: d.soort, id: d.id, titel: d.titel + (d.van ? ' · ' + d.van + ' → ' + d.naar : ''), at: d.vertrekAt, stand: d.stand, signaal: !d.vast ? (['geannuleerd', 'onbekend'].includes(d.stand) ? 'let-op' : 'wacht') : !d.past ? 'let-op' : 'vast',
-    wie: d.wie ? zaak(d.wie).name || d.wie : null, bedrag: d.prijs || 0, betaald: d.soort === 'kaartje' ? d.prijs : 0, betaling: d.betaling, terug: d.terug, anders: [] });
+    bron: d.bron || null, code: d.code || null, wie: d.code ? zaak(d.code).name || d.wie : d.wie || null,
+    bedrag: d.prijs || 0, betaald: d.soort === 'kaartje' ? d.betaald ?? null : 0, betaling: d.betaling, terug: d.terug, anders: [] });
 
   async function reisoverzicht(sess) {
     const key = sess.key, orders = (await kern.lucht.mijnOrders(key)).orders.filter(o => o.status !== 'geannuleerd' && o.vlucht);
@@ -76,7 +77,7 @@ function maakReisoverzicht({ kern }) {
         .concat(overstapRijen(o, h, goed));
       const tel = s => diensten.filter(d => d.signaal === s).length, som = v => diensten.reduce((n, d) => n + (d[v] || 0), 0);
       return { reisnummer: reisnummerVan(o.id), orderId: o.id, bestemming: o.vlucht.bestemming, datum: o.vlucht.datum, diensten,
-        tel: { vast: tel('vast'), wacht: tel('wacht'), letOp: tel('let-op') }, bedrag: som('bedrag'), betaald: som('betaald'),
+        tel: { vast: tel('vast'), wacht: tel('wacht'), letOp: tel('let-op') }, bedrag: som('bedrag'), betaald: som('betaald'), betalingOnbekend: diensten.some(d => d.betaald === null),
         heel: h ? { id: h.id, pastNiet: h.pastNiet } : null };
     });
     return { ok: true, reizen, open: heel.filter(r => r.status !== 'geboekt').map(r => ({ id: r.id, titel: r.titel, uitleg: r.uitleg })), stil };

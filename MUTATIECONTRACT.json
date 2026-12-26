@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-22T06:23:47.511Z",
-  "commit": "71a880fd4",
+  "op": "2026-12-26T23:16:31.727Z",
+  "commit": "78bc43e4",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 14,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v22.23.5"
+  "node": "v24.18.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5571,
-  "geclassificeerd": 5571,
+  "totaal": 5579,
+  "geclassificeerd": 5579,
   "perStand": {
-   "BLOCKED_BY_TEST_FIXTURE": 3118,
+   "BLOCKED_BY_TEST_FIXTURE": 3126,
    "NOT_APPLICABLE": 1373,
    "PROTECTED": 809,
    "INTENTIONALLY_NON_IDEMPOTENT": 271
   },
-  "vastgesteldDoorMens": 2509,
+  "vastgesteldDoorMens": 2517,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4630,
+   "AUTHENTICATED": 4638,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 814,
    "(niet af te leiden -- vraagt een verklaring)": 26,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 48
+   "niet gemeten": 56
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -10613,6 +10613,174 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.accept.pilot1",
+   "route": "POST /api/bestanden/drop/accept",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.inspect.pilot1",
+   "route": "POST /api/bestanden/drop/inspect",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.list.pilot1",
+   "route": "POST /api/bestanden/drop/list",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.offer.pilot1",
+   "route": "POST /api/bestanden/drop/offer",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.prepare.pilot1",
+   "route": "POST /api/bestanden/drop/prepare",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.read.pilot1",
+   "route": "POST /api/bestanden/drop/read",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.reject.pilot1",
+   "route": "POST /api/bestanden/drop/reject",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "documents.drop.revoke.pilot1",
+   "route": "POST /api/bestanden/drop/revoke",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

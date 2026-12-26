@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
-    "mutationContracts": 5571,
+    "routes": 5708,
+    "mutationContracts": 5579,
     "screens": 329
   },
   "classifications": [
@@ -4550,6 +4550,7 @@
       "server/lib/idemsleutels-bescherming.js",
       "server/lib/idemsleutels-bundel.js",
       "server/lib/idemsleutels-connection-final.js",
+      "server/lib/idemsleutels-document.js",
       "server/lib/idemsleutels-eigenaar.js",
       "server/lib/idemsleutels-geld.js",
       "server/lib/idemsleutels-kaleronde-b.js",
@@ -24559,13 +24560,14 @@
         "/api/bestanden"
       ],
       "behaviourEvidence": {
-        "routeCount": 21,
-        "mutationRoutes": 21,
-        "declaredMutationSemantics": 4,
-        "sourceFileCount": 2,
+        "routeCount": 29,
+        "mutationRoutes": 29,
+        "declaredMutationSemantics": 12,
+        "sourceFileCount": 3,
         "kernelDependencyCount": 5,
         "screenCount": 8,
         "sourceFiles": [
+          "server/routes/bestanden-drop-routes.js",
           "server/routes/bestanden-pdf.js",
           "server/routes/bestanden.js"
         ],
@@ -24590,6 +24592,7 @@
         ],
         "screensOmitted": 0,
         "signals": [
+          "decision",
           "failure",
           "version",
           "ai"
@@ -24604,8 +24607,12 @@
         "observations": [
           "SOURCE_OWNED_ONLY"
         ],
-        "expectations": [],
-        "decisions": [],
+        "expectations": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "decisions": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "claimsContests": [],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"

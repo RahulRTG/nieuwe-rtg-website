@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-21T07:28:09.227Z",
-  "commit": "bb45999a2",
+  "op": "2026-12-26T23:10:34.660Z",
+  "commit": "1ccaed1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -266,6 +266,7 @@
     "server/config/turn-adres.js",
     "server/config/turn-credential.js",
     "server/config/turn.js",
+    "server/config/werkos-vrijgave.js",
     "server/db/afsluiten.js",
     "server/db/audit-compat.js",
     "server/db/audit-ingang.js",
@@ -793,6 +794,8 @@
     "server/kern/beschikbaar.js",
     "server/kern/beslisgeheugen.js",
     "server/kern/bestanden-delen.js",
+    "server/kern/bestanden-drop-contract.js",
+    "server/kern/bestanden-drop.js",
     "server/kern/bestanden-metadata.js",
     "server/kern/bestanden-opslag.js",
     "server/kern/bestanden-poort.js",
@@ -1212,6 +1215,7 @@
     "server/kern/connection-projection.js",
     "server/kern/connection-state-rendezvous.js",
     "server/kern/connection-state-vonk.js",
+    "server/kern/consent-drop.js",
     "server/kern/consent-lezers.js",
     "server/kern/consent-register-grens.js",
     "server/kern/consent-register.js",
@@ -3956,6 +3960,7 @@
     "server/lib/mutatiecontracten-democratie.js",
     "server/lib/mutatiecontracten-document.js",
     "server/lib/mutatiecontracten-drager.js",
+    "server/lib/mutatiecontracten-drop.js",
     "server/lib/mutatiecontracten-eerste.js",
     "server/lib/mutatiecontracten-effect.js",
     "server/lib/mutatiecontracten-effectguard.js",
@@ -4195,6 +4200,7 @@
     "server/middleware/travel-bearer-productiepoort.js",
     "server/middleware/versieadres.js",
     "server/middleware/voordeur.js",
+    "server/middleware/werkos-productiepoort.js",
     "server/migraties/index.js",
     "server/migraties/lijst.js",
     "server/mollie.js",
@@ -4236,6 +4242,7 @@
     "server/opzet/dienstinterface.js",
     "server/opzet/dienstlezing.js",
     "server/opzet/domeingrens.js",
+    "server/opzet/doosjournaal.js",
     "server/opzet/envelop.js",
     "server/opzet/eventsdiensten.js",
     "server/opzet/gastentoegang.js",
@@ -4446,6 +4453,7 @@
     "server/routes/bankhart.js",
     "server/routes/bedrijf.js",
     "server/routes/bedrijfsmaat.js",
+    "server/routes/bestanden-drop-routes.js",
     "server/routes/bestanden-pdf.js",
     "server/routes/bestanden.js",
     "server/routes/bieb.js",
@@ -5545,7 +5553,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6599,7 +6606,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "vergelekenMet": {
@@ -6615,9 +6622,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5704,
+  "routerRoutes": 5712,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5700,
+  "routerRoutesMetBestand": 5708,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6625,9 +6632,9 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 785,
+  "alleenRouter": 793,
   "alleenBron": 335,
-  "toetsbaarPct": 86.2
+  "toetsbaarPct": 86.1
  },
  "verschillen": [
   {
@@ -7399,6 +7406,14 @@
   "POST /api/bescherming/deur/steden",
   "POST /api/bestanden/actie",
   "POST /api/bestanden/deel",
+  "POST /api/bestanden/drop/accept",
+  "POST /api/bestanden/drop/inspect",
+  "POST /api/bestanden/drop/list",
+  "POST /api/bestanden/drop/offer",
+  "POST /api/bestanden/drop/prepare",
+  "POST /api/bestanden/drop/read",
+  "POST /api/bestanden/drop/reject",
+  "POST /api/bestanden/drop/revoke",
   "POST /api/bestanden/haal",
   "POST /api/bestanden/herstel",
   "POST /api/bestanden/leeg",
@@ -14828,43 +14843,91 @@
   {
    "route": "POST /api/bestanden/actie",
    "bestand": "server/routes/bestanden.js",
-   "regel": 81,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/deel",
    "bestand": "server/routes/bestanden.js",
-   "regel": 66,
+   "regel": 67,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/accept",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 13,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/inspect",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 16,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/list",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 18,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/offer",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 12,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/prepare",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 11,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/read",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 17,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/reject",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 14,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bestanden/drop/revoke",
+   "bestand": "server/routes/bestanden-drop-routes.js",
+   "regel": 15,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/haal",
    "bestand": "server/routes/bestanden.js",
-   "regel": 71,
+   "regel": 72,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/herstel",
    "bestand": "server/routes/bestanden.js",
-   "regel": 93,
+   "regel": 94,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/leeg",
    "bestand": "server/routes/bestanden.js",
-   "regel": 97,
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/map",
    "bestand": "server/routes/bestanden.js",
-   "regel": 37,
+   "regel": 38,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/mijn",
    "bestand": "server/routes/bestanden.js",
-   "regel": 15,
+   "regel": 16,
    "samengesteld": false
   },
   {
@@ -14900,55 +14963,55 @@
   {
    "route": "POST /api/bestanden/updeel",
    "bestand": "server/routes/bestanden.js",
-   "regel": 54,
+   "regel": 55,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/upklaar",
    "bestand": "server/routes/bestanden.js",
-   "regel": 58,
+   "regel": 59,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/upload",
    "bestand": "server/routes/bestanden.js",
-   "regel": 43,
+   "regel": 44,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/upstart",
    "bestand": "server/routes/bestanden.js",
-   "regel": 50,
+   "regel": 51,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/versies",
    "bestand": "server/routes/bestanden.js",
-   "regel": 75,
+   "regel": 76,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/versieterug",
    "bestand": "server/routes/bestanden.js",
-   "regel": 77,
+   "regel": 78,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/weg",
    "bestand": "server/routes/bestanden.js",
-   "regel": 89,
+   "regel": 90,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/wijzig",
    "bestand": "server/routes/bestanden.js",
-   "regel": 62,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/bestanden/wis",
    "bestand": "server/routes/bestanden.js",
-   "regel": 85,
+   "regel": 86,
    "samengesteld": false
   },
   {
@@ -30236,7 +30299,7 @@
   {
    "route": "POST /api/office/state",
    "bestand": "server/routes/office/toegang.js",
-   "regel": 155,
+   "regel": 156,
    "samengesteld": false
   },
   {
@@ -44396,7 +44459,7 @@
   {
    "route": "POST /api/techniek/inloggen",
    "bestand": "server/routes/techniek/inlog.js",
-   "regel": 70,
+   "regel": 74,
    "samengesteld": false
   },
   {
@@ -45074,31 +45137,31 @@
   {
    "route": "POST /api/toestemming",
    "bestand": "server/routes/consent.js",
-   "regel": 8,
+   "regel": 18,
    "samengesteld": false
   },
   {
    "route": "POST /api/toestemming/intrek",
    "bestand": "server/routes/consent.js",
-   "regel": 9,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/toestemming/relatie/gevolgen",
    "bestand": "server/routes/consent.js",
-   "regel": 17,
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/toestemming/relatie/sluit",
    "bestand": "server/routes/consent.js",
-   "regel": 19,
+   "regel": 23,
    "samengesteld": false
   },
   {
    "route": "POST /api/toestemming/relaties",
    "bestand": "server/routes/consent.js",
-   "regel": 16,
+   "regel": 20,
    "samengesteld": false
   },
   {

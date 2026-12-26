@@ -63,7 +63,7 @@ module.exports = (kern) => {
     res.json({ ok: true, kortingGrensCenten: c });
   });
 
-  const { leesIdemSleutel } = require('../../../kern/systeemwetten/uitvoering');
+  const { verzoekSleutel } = require('../../../kern/systeemwetten/uitvoering');
 
   /* ---------- Rahul stelt iets voor of voert iets uit (met droogloop & idempotentie) ---------- */
   app.post('/api/supplier/horeca/rahul/doe', supplierAuth, (req, res) => {
@@ -74,7 +74,7 @@ module.exports = (kern) => {
       }));
     }
     const h = H(req.supplier.code);
-    const sleutel = leesIdemSleutel(b, req.headers);
+    const sleutel = verzoekSleutel(b, req.headers);
     const uit = recht.doe(h, {
       handeling: b.handeling, door: wieVan(req), gegevens: b.gegevens, waarom: b.waarom,
       idempotencyKey: sleutel,

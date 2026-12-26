@@ -35,16 +35,18 @@
 const register = require('./rahul-register');
 const { frictieVan } = require('../systeemwetten/gezag');
 const { verzegel, verzegelAfwikkeling, verifieerKeten } = require('../systeemwetten/herkomst');
-const { leesIdemSleutel, idemAfdruk, vindIdempotent, droogloopBeeld } = require('../systeemwetten/uitvoering');
+const { verzoekSleutel, idemAfdruk, droogloopBeeld } = require('../systeemwetten/uitvoering');
 
 const MAX = 300;              // hoeveel bonnen we per zaak bewaren
 const MAXTEKST = 300;
+const kopie = (x) => JSON.parse(JSON.stringify(x));
 
 function doos(h) {
   if (!Array.isArray(h.rahulBonnen)) h.rahulBonnen = [];
   return h.rahulBonnen;
 }
 const kort = (t, n) => String(t == null ? '' : t).slice(0, n || MAXTEKST);
+const idemZoek = (h, sl) => (sl && Array.isArray(h && h.rahulBonnen) ? h.rahulBonnen.find((b) => b && b.idempotencyKey === sl) : null);
 
 /* De grens waarboven een korting een mens vraagt. GEEN standaardwaarde: zonder
    instelling vraagt ELKE korting een mens. Een drempel verzinnen zou hier een
@@ -59,37 +61,29 @@ function kortingGrensCenten(h) {
 function beoordeel(h, handelingId, gegevens) {
   const hd = register.handeling(handelingId);
   let basis;
-  if (hd.laag === 'verboden') {
-    basis = { mag: false, laag: 'verboden', handeling: hd, reden: hd.waarom };
-  } else if (hd.laag === 'mag') {
-    basis = { mag: true, laag: 'mag', handeling: hd, reden: hd.waarom };
+  if (hd.laag === 'verboden' || hd.laag === 'mag') {
+    basis = { mag: hd.laag === 'mag', laag: hd.laag, handeling: hd, reden: hd.waarom };
   } else if (hd.id === 'korting.toekennen') {
     const grens = kortingGrensCenten(h);
     const centen = Math.round(Number((gegevens || {}).centen));
-    if (grens !== null && Number.isFinite(centen) && centen <= grens) {
-      basis = { mag: true, laag: 'mag', handeling: hd,
-        reden: 'Binnen de kortingsgrens die deze zaak heeft ingesteld (' + (grens / 100).toFixed(2) + ').' };
-    } else {
-      basis = { mag: false, laag: 'mensbevestigt', handeling: hd,
-        reden: grens === null
-          ? 'Deze zaak heeft geen kortingsgrens ingesteld, dus vraagt elke korting een mens.'
-          : 'Boven de kortingsgrens van deze zaak (' + (grens / 100).toFixed(2) + ').' };
-    }
+    const binnen = grens !== null && Number.isFinite(centen) && centen <= grens;
+    basis = {
+      mag: binnen, laag: binnen ? 'mag' : 'mensbevestigt', handeling: hd,
+      reden: binnen ? 'Binnen de kortingsgrens die deze zaak heeft ingesteld (' + (grens / 100).toFixed(2) + ').'
+        : grens === null ? 'Deze zaak heeft geen kortingsgrens ingesteld, dus vraagt elke korting een mens.'
+        : 'Boven de kortingsgrens van deze zaak (' + (grens / 100).toFixed(2) + ').'
+    };
   } else {
     basis = { mag: false, laag: 'mensbevestigt', handeling: hd, reden: hd.waarom };
   }
   return Object.assign(basis, { frictie: frictieVan({ laag: basis.laag }), compensatie: hd.compensatie });
 }
 
-/* Deterministische droogloop: rekent gezag, centrale frictie en compensatiepad
-   door zonder een bon te schrijven of de opslag te raken. */
-function vooruitblik(h, { handeling, gegevens } = {}) {
+/* Deterministische droogloop zonder de opslag te raken. */
+function simuleerVooruitblik(h, { handeling, gegevens } = {}) {
   const oordeel = beoordeel(h || {}, handeling, gegevens);
   return droogloopBeeld({
-    handeling: oordeel.handeling.id,
-    oordeel,
-    frictie: oordeel.frictie,
-    compensatie: oordeel.compensatie,
+    handeling: oordeel.handeling.id, oordeel, frictie: oordeel.frictie, compensatie: oordeel.compensatie,
     uitkomstVoorbeeld: oordeel.laag === 'verboden' ? 'geweigerd' : (oordeel.mag ? 'uitgevoerd' : 'wacht')
   });
 }
@@ -108,11 +102,15 @@ module.exports = ({ horeca, save }) => {
      en de idempotentiesleutel nog niet eerder is verwerkt. */
   function doe(h, { handeling, door, gegevens, waarom, idempotencyKey, doen }) {
     const oordeel = beoordeel(h, handeling, gegevens);
-    const sleutel = leesIdemSleutel({ idempotencyKey });
+    const sleutel = verzoekSleutel({ idempotencyKey });
     const afdruk = sleutel ? idemAfdruk({ handeling: oordeel.handeling.id, gegevens: gegevens || null }) : null;
-    const hit = vindIdempotent(h && h.rahulBonnen, sleutel, afdruk);
-    if (hit && hit.conflict) return { status: hit.status, error: hit.error };
-    if (hit && hit.bestaand) return { ok: true, herhaald: true, bon: JSON.parse(JSON.stringify(hit.bestaand)), oordeel };
+    const al = idemZoek(h, sleutel);
+    if (al) {
+      if (afdruk && al.idemAfdruk && al.idemAfdruk !== afdruk) {
+        return { status: 409, error: 'Deze idempotentiesleutel is eerder gebruikt voor een andere handeling of andere gegevens.' };
+      }
+      return { ok: true, herhaald: true, bon: kopie(al), oordeel };
+    }
 
     const vorige = Array.isArray(h.rahulBonnen) && h.rahulBonnen.length ? h.rahulBonnen[0] : null;
     const bon = {
@@ -120,14 +118,12 @@ module.exports = ({ horeca, save }) => {
       handeling: oordeel.handeling.id, wat: oordeel.handeling.wat,
       laag: oordeel.laag, frictie: oordeel.frictie, compensatie: oordeel.compensatie,
       reden: oordeel.reden, bekend: oordeel.handeling.bekend,
-      door: kort(door, 60) || null,
-      waarom: kort(waarom, MAXTEKST) || null,
+      door: kort(door, 60) || null, waarom: kort(waarom, MAXTEKST) || null,
       idempotencyKey: sleutel, idemAfdruk: afdruk,
-      gegevens: gegevens && typeof gegevens === 'object' ? JSON.parse(JSON.stringify(gegevens)) : null,
+      gegevens: gegevens && typeof gegevens === 'object' ? kopie(gegevens) : null,
       stand: oordeel.laag === 'verboden' ? 'geweigerd' : (oordeel.mag ? 'uitgevoerd' : 'wacht'),
       bevestigdDoor: null, bevestigdAt: null,
-      ingetrokkenDoor: null, ingetrokkenAt: null, ingetrokkenReden: null,
-      uitkomst: null
+      ingetrokkenDoor: null, ingetrokkenAt: null, ingetrokkenReden: null, uitkomst: null
     };
     if (oordeel.mag && typeof doen === 'function') {
       const r = doen();
@@ -145,10 +141,8 @@ module.exports = ({ horeca, save }) => {
   function bevestig(h, bonId, wie, doen) {
     const bon = doos(h).find((b) => b.id === String(bonId || ''));
     if (!bon) return { status: 404, error: 'Deze actiebon kennen we niet.' };
-    if (bon.stand === 'geweigerd')
-      return { status: 409, error: 'Deze handeling is verboden; er valt niets te bevestigen. ' + bon.reden };
-    if (bon.stand !== 'wacht')
-      return { status: 409, error: 'Deze bon is al ' + bon.stand + '.' };
+    if (bon.stand === 'geweigerd') return { status: 409, error: 'Deze handeling is verboden; er valt niets te bevestigen. ' + bon.reden };
+    if (bon.stand !== 'wacht') return { status: 409, error: 'Deze bon is al ' + bon.stand + '.' };
     if (!wie) return { status: 400, error: 'Wie bevestigt dit?' };
     bon.bevestigdDoor = kort(wie, 60);
     bon.bevestigdAt = nu();
@@ -167,8 +161,7 @@ module.exports = ({ horeca, save }) => {
   function intrek(h, bonId, wie, reden) {
     const bon = doos(h).find((b) => b.id === String(bonId || ''));
     if (!bon) return { status: 404, error: 'Deze actiebon kennen we niet.' };
-    if (bon.stand !== 'wacht')
-      return { status: 409, error: 'Alleen een wachtend voorstel kan worden ingetrokken (stand is ' + bon.stand + ').' };
+    if (bon.stand !== 'wacht') return { status: 409, error: 'Alleen een wachtend voorstel kan worden ingetrokken (stand is ' + bon.stand + ').' };
     if (!wie) return { status: 400, error: 'Wie trekt dit voorstel in?' };
     bon.ingetrokkenDoor = kort(wie, 60);
     bon.ingetrokkenAt = nu();
@@ -183,12 +176,10 @@ module.exports = ({ horeca, save }) => {
   // lezen. Kopieen, zodat append-only een eigenschap blijft en geen belofte.
   function bonnen(h, hoeveel) {
     const n = Math.max(1, Math.min(MAX, parseInt(hoeveel, 10) || 50));
-    return doos(h).slice(0, n).map((b) => JSON.parse(JSON.stringify(b)));
+    return doos(h).slice(0, n).map(kopie);
   }
 
-  function verifieerBonnen(h) {
-    return verifieerKeten(Array.isArray(h && h.rahulBonnen) ? h.rahulBonnen : [], { volgorde: 'nieuwste-eerst' });
-  }
+  const verifieerBonnen = (h) => verifieerKeten(Array.isArray(h && h.rahulBonnen) ? h.rahulBonnen : [], { volgorde: 'nieuwste-eerst' });
 
-  return { doe, bevestig, intrek, vooruitblik, bonnen, verifieerBonnen, beoordeel, kortingGrensCenten, MAX };
+  return { doe, bevestig, intrek, vooruitblik: simuleerVooruitblik, bonnen, verifieerBonnen, beoordeel, kortingGrensCenten, MAX };
 };

@@ -23,11 +23,11 @@ const AFWIKKEL_VELDEN = new Set([
   'ingetrokken', 'ingetrokkenDoor', 'ingetrokkenAt', 'ingetrokkenReden', 'uitkomst'
 ]);
 
-function canoniek(waarde) {
+function canoniekeVorm(waarde) {
   if (waarde === null || typeof waarde !== 'object') return JSON.stringify(waarde);
-  if (Array.isArray(waarde)) return '[' + waarde.map(canoniek).join(',') + ']';
+  if (Array.isArray(waarde)) return '[' + waarde.map(canoniekeVorm).join(',') + ']';
   const sleutels = Object.keys(waarde).filter((k) => waarde[k] !== undefined).sort();
-  return '{' + sleutels.map((k) => JSON.stringify(k) + ':' + canoniek(waarde[k])).join(',') + '}';
+  return '{' + sleutels.map((k) => JSON.stringify(k) + ':' + canoniekeVorm(waarde[k])).join(',') + '}';
 }
 
 function sha256(tekst) {
@@ -64,14 +64,14 @@ function verzegel(item, vorige, meta) {
   const vorigeHash = (v && typeof v.zegelHash === 'string' && v.zegelHash.length === 64) ? v.zegelHash : GENESIS;
   const ketenNr = v && Number.isInteger(v.ketenNr) ? v.ketenNr + 1 : 1;
   const domein = String((meta && meta.domein) || 'rtg');
-  const zegelHash = sha256(canoniek({ ketenNr, vorigeHash, domein, inhoud: aanmaakInhoud(item) }));
+  const zegelHash = sha256(canoniekeVorm({ ketenNr, vorigeHash, domein, inhoud: aanmaakInhoud(item) }));
   return { algoritme: ALGORITME, ketenNr, vorigeHash, zegelHash, kort: zegelHash.slice(0, 12), domein };
 }
 
 /* Verzegel de actuele afwikkelingstoestand gebonden aan het aanmaakzegel. */
 function verzegelAfwikkeling(item) {
   if (!item || !item.herkomst || !item.herkomst.zegelHash) return null;
-  const zegelHash = sha256(canoniek(afwikkelInhoud(item)));
+  const zegelHash = sha256(canoniekeVorm(afwikkelInhoud(item)));
   return { algoritme: ALGORITME, zegelHash, kort: zegelHash.slice(0, 12) };
 }
 
@@ -88,7 +88,7 @@ function verifieerKeten(lijst, opties) {
   for (let i = 0; i < metZegel.length; i++) {
     const item = metZegel[i];
     const h = item.herkomst;
-    const verwacht = sha256(canoniek({
+    const verwacht = sha256(canoniekeVorm({
       ketenNr: h.ketenNr, vorigeHash: h.vorigeHash,
       domein: String(h.domein || 'rtg'), inhoud: aanmaakInhoud(item)
     }));
@@ -101,7 +101,7 @@ function verifieerKeten(lijst, opties) {
         reden: 'ketenbreuk bij regel ' + h.ketenNr };
     }
     if (item.afwikkelingZegel) {
-      const verwachtAfw = sha256(canoniek(afwikkelInhoud(item)));
+      const verwachtAfw = sha256(canoniekeVorm(afwikkelInhoud(item)));
       if (item.afwikkelingZegel.zegelHash !== verwachtAfw) {
         return { geldig: false, gecontroleerd: i + 1, zonderZegel,
           reden: 'afwikkeling van regel ' + h.ketenNr + ' wijkt af van zijn zegel' };
@@ -112,4 +112,4 @@ function verifieerKeten(lijst, opties) {
   return { geldig: true, gecontroleerd: metZegel.length, zonderZegel, kopHash: vorigeHash };
 }
 
-module.exports = { GENESIS, ALGORITME, canoniek, sha256, verzegel, verzegelAfwikkeling, verifieerKeten };
+module.exports = { GENESIS, ALGORITME, canoniek: canoniekeVorm, sha256, verzegel, verzegelAfwikkeling, verifieerKeten };

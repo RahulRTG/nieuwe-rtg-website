@@ -24,7 +24,7 @@ const { startServer } = require('./helper');
 const { NIVEAUS } = require('../server/kern/frictie');
 const { frictieVan } = require('../server/kern/systeemwetten/gezag');
 const { verzegel, verzegelAfwikkeling, verifieerKeten } = require('../server/kern/systeemwetten/herkomst');
-const { leesIdemSleutel } = require('../server/kern/systeemwetten/uitvoering');
+const { verzoekSleutel } = require('../server/kern/systeemwetten/uitvoering');
 const { taakBeeld, zonderPlan } = require('../server/kern/stuur/taakbeeld');
 const planStap = require('../server/kern/stuur/lusstap-plan');
 const Tekenaar = require('../public/shared/edge/taakbeeld');
@@ -140,7 +140,7 @@ test('4. pure systeemwet- en vooruitblikmodules hebben structureel geen uitvoeri
       assert.ok(!verboden.test(bron), rel + ' heeft een verboden uitvoeringsweg: ' + verboden);
     }
   }
-  assert.equal(leesIdemSleutel({ idempotencyKey: '  abc-123 \n ' }), 'abc-123');
+  assert.equal(verzoekSleutel({ idempotencyKey: '  abc-123 \n ' }), 'abc-123');
 });
 
 test('5. RTG Horeca referentie (HTTP): droogloop, idempotentie, soft-commit intrekken en geverifieerde zegelketen', async () => {

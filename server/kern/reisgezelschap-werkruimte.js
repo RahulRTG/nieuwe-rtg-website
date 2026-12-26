@@ -85,6 +85,7 @@ function uitlegVoor(rol, groep, jij, voortgang) {
 }
 
 const { frictieVan } = require('./systeemwetten/gezag');
+const { verzegel, verzegelAfwikkeling, verifieerKeten } = require('./systeemwetten/herkomst');
 const { compensatieContract, droogloopBeeld } = require('./systeemwetten/uitvoering');
 
 const VOORSTEL_COMP = compensatieContract({ voorUitvoering: 'intrekbaar', naUitvoering: 'compensatie',
@@ -99,6 +100,28 @@ function voorstelDroogloop(vingerafdruk, deelnemers) {
     compensatie: VOORSTEL_COMP,
     uitkomstVoorbeeld: 'open'
   }));
+}
+
+function verzegelVoorstel(v, laatste) {
+  v.herkomst = verzegel(v, laatste, { domein: 'reizen.voorlegging' });
+  v.afwikkelingZegel = verzegelAfwikkeling(v);
+  return v;
+}
+
+function herzegelVoorstel(v) {
+  if (v && v.herkomst) v.afwikkelingZegel = verzegelAfwikkeling(v);
+}
+
+function voorstelBeeld(lijst, v, reden, ja, mijn, key) {
+  const stand = reden ? (v.ingetrokken ? 'ingetrokken' : 'vervallen') : ja === v.deelnemers.length ? 'aangenomen' : 'open';
+  const keten = verifieerKeten(lijst, { volgorde: 'oudste-eerst' });
+  return {
+    groep: { versie: v.versie, vingerafdruk: v.vingerafdruk, optie: v.optie, stand, reden,
+      instemmingen: { ja, totaal: v.deelnemers.length }, voorgelegdOp: v.op,
+      herkomst: v.herkomst || null, ketenGeldig: keten.geldig },
+    jij: { instemming: !reden && mijn && mijn.versie === v.versie && mijn.vingerafdruk === v.vingerafdruk ? (mijn.ja ? 'ja' : 'nee') : null,
+      deelnemer: v.deelnemers.includes(key) }
+  };
 }
 
 /* `rauw` komt uit de groepsberekening en bevat alleen wat al gefilterd is:
@@ -131,4 +154,4 @@ function projectie(rol, rauw) {
   };
 }
 
-module.exports = { BLOKKEN, HANDELINGEN, projectie, uitlegVoor, voorstelDroogloop };
+module.exports = { BLOKKEN, HANDELINGEN, projectie, uitlegVoor, voorstelDroogloop, verzegelVoorstel, herzegelVoorstel, voorstelBeeld };

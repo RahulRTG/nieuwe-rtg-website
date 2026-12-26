@@ -15,7 +15,7 @@ const { canoniek, sha256 } = require('./herkomst');
 
 const MAX_SLEUTEL = 120;
 
-function leesIdemSleutel(invoer, headers) {
+function verzoekSleutel(invoer, headers) {
   const ruw = (invoer && (invoer.idempotencyKey || invoer.idempotentieSleutel || invoer.idem))
     || (headers && (headers['idempotency-key'] || headers['x-idempotency-key']))
     || '';
@@ -61,4 +61,4 @@ function droogloopBeeld({ handeling, oordeel, frictie, compensatie, uitkomstVoor
   };
 }
 
-module.exports = { leesIdemSleutel, idemAfdruk, vindIdempotent, compensatieContract, droogloopBeeld };
+module.exports = { verzoekSleutel, idemAfdruk, vindIdempotent, compensatieContract, droogloopBeeld };

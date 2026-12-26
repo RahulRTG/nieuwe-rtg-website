@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3667 bestanden en 24385 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3668 bestanden en 24406 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3667 |
-| losse beweringen (`test(...)`) | 24385 |
+| toetsbestanden | 3668 |
+| losse beweringen (`test(...)`) | 24406 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 855 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 16 |
-| niets van beide | 174 |
+| niets van beide | 175 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3140 bestanden, 23368 beweringen.
+3141 bestanden, 23389 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -431,7 +431,7 @@ toets omvalt.
 | `boeking-betaalclaim-opslag.test.js` | 2 | -- | BEWIJS: echte tijdelijke SQLite, collectiepoort, boekingsindex en Vakwerk. IPC stuurt twee lokale processen; Pay wordt alleen op zijn eerste aanroep tegengehouden. |
 | `boeking-betaalclaim.test.js` | 12 | -- | BEWIJS: echte Vakwerk-, lidbetaal-, punten- en annuleereigenaars; expliciete RAM-collectiepoort en Pay-double. Bewijst domeinvolgorde en herstelbinding, geen HTTP, providerfinaliteit, fysieke opslag of... |
 | `boeking-collectie.pg.test.js` | 1 | -- | Echte PostgreSQL, eigen database, twee aparte opslaginstanties/pools met bewust achterlopende caches. Alleen de collectiepoort vóór haar callback: geen HTTP-, achtergrondlane-, poll-, late-publicatie- of crashbewijs. |
-| `boeking-factuurherstel.test.js` | 10 | genoemd | BEWIJS: echte Pay-grootboekbetaling uit gecontroleerd beginsaldo, SQLite, verse processen en SIGKILL rond de factuurcommit. Geen HTTP/provider- of stroomuitvalbewijs. |
+| `boeking-factuurherstel.test.js` | 18 | genoemd | BEWIJS: echte Pay-grootboekbetaling uit gecontroleerd beginsaldo, SQLite, verse processen en SIGKILL rond de factuurcommit. Geen HTTP/provider- of stroomuitvalbewijs. |
 | `boeking-gezag.test.js` | 8 | -- | Actuele callback uit de echte ledenpoort; gecontroleerde sessie-/boardroom- bronnen. Geen echte token-, HTTP-, opslag- of betaalproef. |
 | `boeking-merge.test.js` | 8 | genoemd | Zuivere contractgrenzen van de expliciete SQLite-boekingenmerge. Echte opslag, poll en rollback staan in boeking-opslag.test.js. |
 | `boeking-ontvangst-transport.test.js` | 2 | -- | Echte HTTP, drie transportcaches en bestaande leden-/staffpoort. Sessies en eindhandler zijn gecontroleerde bronnen; dit bewijst geen geld- of opslagstap. |
@@ -843,7 +843,7 @@ toets omvalt.
 | `factuur-creditnota.test.js` | 7 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `factuur-herinnering.test.js` | 7 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `factuur-teller-opslag.test.js` | 9 | -- | BEWIJS: twee echte SQLite-processen delen alleen hun tijdelijke store.db. IPC houdt beide caches aantoonbaar achterlopend vóór schrijven. |
-| `factuur-teller.pg.test.js` | 1 | -- | BEWIJS: echte tijdelijke PostgreSQL-database en fysieke factuurpoort. De betaalontvangst is hier een expliciet ingevoerde fixture met een door de echte eigenaar voorbereide opdracht; geen Pay-/provider-/HTTP-bewijs. |
+| `factuur-teller.pg.test.js` | 2 | -- | BEWIJS: echte tijdelijke PostgreSQL-database en fysieke factuurpoort. De betaalontvangst is hier een expliciet ingevoerde fixture met een door de echte eigenaar voorbereide opdracht; geen Pay-/provider-/HTTP-bewijs. |
 | `factuur.test.js` | 5 | gezakt op `liegpoort /api/` | Facturen downloaden. Zelfgebouwde PDF-schrijver (geen pakketten) + de leden-endpoints om een factuur en een jaaroverzicht op te halen. |
 | `factuurbevroren.test.js` | 4 | gezakt op `===->!==#0` | EEN FACTUUR LEEST NOOIT DE PRIJS VAN VANDAAG. DE FOUT DIE DIT VASTLEGT. |
 | `factuurcorrectie.test.js` | 11 | gezakt op `liegpoort /api/` | DE TERUGWEG VAN /api/pay/saldo -- een betaalde factuur corrigeren. HERSTELBESLUIT.json verklaarde dat pad COMPENSATABLE en zette het bewijs op BLOCKED, met `watErMoetKomen`. |
@@ -1675,7 +1675,7 @@ toets omvalt.
 | `money012.test.js` | 16 | gezakt op `===->!==#0` | MONEY-012 -- geld dat het huis verlaat, eindigt na elke onderbreking in precies EEN verklaarbare waarheid. Vier wetten, en deze toets beproeft ze op de uitgaande kant (de betaalopdracht, server/kern/betaalopdracht/),... |
 | `motor-initialisatie.test.js` | 4 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `motor-vingerafdruk.test.js` | 4 | gezakt op `!==->===#0` | De saldi-vingerafdruk (drift-detector): borgt dat de JS-berekening BYTE-VOOR- BYTE gelijk is aan de Rust-motor (motor/src/pay.rs::vingerafdruk), zodat de schaduw-drift-detector per-rekening-drift vangt die de... |
-| `motorverbinding.test.js` | 7 | gezakt op `===->!==#0` | De gedeelde motorverbinding op het GELDPAD, in de AAN-stand. Waarom dit bestand er is. |
+| `motorverbinding.test.js` | 11 | gezakt op `===->!==#0` | De gedeelde motorverbinding op het GELDPAD, in de AAN-stand. Waarom dit bestand er is. |
 | `motorzekering.test.js` | 6 | gezakt op `!==->===#0` | DE ZEKERING OP HET GELDPAD. server/kern/motorverbinding.js had drie beschermingen niet die server/kern/magnaat-motorklant.js tegen dezelfde motor wel heeft: een foutenteller met afkoelperiode, een grens op... |
 | `move-gevolg-adressen.test.js` | 2 | gezakt op `route-doel-weg#0` | ELK ADRES DAT MOVE OF DE REISWERELD AAN EEN LID GEEFT, BESTAAT. `kern/move/gevolg.js` wees een voorstel naar /apps/vervoer.html, /apps/reserveren.html en /apps/portaal.html, en de reiswereld een partnerboeking naar... |
 | `move-keten.test.js` | 6 | gezakt op `liegpoort /api/` | RTG MOVE, DE VOLLE KETEN -- van twee echte boekingen naar een oordeel. test/move.test.js toetst de rekenkern puur. |
@@ -1925,6 +1925,7 @@ toets omvalt.
 | `pass-cache.test.js` | 2 | gezakt op `false->true#0` | The installed Pass may cache public interface assets, never API data, personal uploads, external resources or HTML masquerading as a script. |
 | `passkeys-eerste.test.js` | 4 | geen module gevonden | HET PASSKEY-SCHERM VOOR WIE ER NOG GEEN HEEFT. WAAROM DIT BESTAAT. |
 | `pay-grootboek.test.js` | 6 | gezakt op `liegpoort /api/` | DE BOEKINGSHISTORIE VAN RTG PAY IN HET TRANSACTIEGROOTBOEK (TAKEN.md 4.39). De crashproef-ronde staat in test/duurzaamheid-kill.test.js: die schiet de server dood, gooit de historie-blob leeg en eist de bevestigde... |
+| `pay-motorbron.test.js` | 6 | -- | Echte, bron/binarygebonden Rust-motor met wegwerpgeld. Geen providerclaim. |
 | `pay-zaakterug-herhaling.test.js` | 12 | -- | De echte Pay-eigenaar en grootboekregels, met gecontroleerde geheugenopslag en waardepoort voor fout/inflight-proeven. Alleen de laatste proef gebruikt echte SQLite en twee verse processen. |
 | `pay.test.js` | 15 | gezakt op `liegpoort /api/` | RTG Pay: de interne betaallaag. Een wallet per lid op een dubbel grootboek, alles EEN knop: opladen via de betaal-naad, Klompjes (de RTG-eigen betaalverzoeken, ook gesplitst) die je met een tik betaalt waarbij de... |
 | `payboeking-bekend.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -2852,7 +2853,7 @@ toets omvalt.
 | `vakschema.e2e.test.js` | 5 | gezakt op `liegpoort /api/` | HET VAKSCHEMA OVER HTTP -- de bedrading, en met opzet niet meer dan dat. test/vakschema.test.js beproeft het GEDRAG op de kern: de poort, de dubbelklik, wie wat terugleest. |
 | `vakschema.test.js` | 12 | gezakt op `===->!==#0` | EEN SCHEMA VAN EEN BEVOEGDE VAKMAN -- RUGDEKKING.md par. 4.4, besluit 4. |
 | `vakwerk-pro.test.js` | 6 | gezakt op `liegpoort /api/` | DE PRO-LAAG VAN EEN VAKZAAK -- 5 endpoints, met een zaak die niet bestond. vak/offerte/weiger, vak/wachtlijst/uitnodig, vak/ritme/stop, vak/uren en vak/onderhoud/herinner stonden als nooit aangeroepen in de... |
-| `vakwerk.test.js` | 31 | gezakt op `liegpoort /api/` | Vakwerk: het slimme dashboard voor de dienstverlenende genres (zzp, chef, wellness). Zelfde aanbod-/boekingsmodel als voorheen, maar met een vandaag-bord, de aanvragen die op bevestiging wachten, het aanbod met... |
+| `vakwerk.test.js` | 33 | gezakt op `liegpoort /api/` | Vakwerk: het slimme dashboard voor de dienstverlenende genres (zzp, chef, wellness). Zelfde aanbod-/boekingsmodel als voorheen, maar met een vandaag-bord, de aanvragen die op bevestiging wachten, het aanbod met... |
 | `vandaag-luxe.test.js` | 11 | gezakt op `===->!==#0` | De vier wereldhomes zijn hun eigen luxe dashboard. De gedeelde laag annoteert uitsluitend de oorspronkelijke main en maakt geen tweede UI. |
 | `vandaag-surface-pilots.test.js` | 5 | geen module gevonden | Subroutes houden het wereldpalet, maar krijgen geen cover of tweede chrome. |
 | `vastgoed-keyless-productie.test.js` | 4 | gezakt op `true->false#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

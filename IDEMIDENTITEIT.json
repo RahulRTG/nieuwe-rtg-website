@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-26T07:34:42.676Z",
-    "commit": "a13b6c09",
+    "op": "2026-12-26T07:53:18.970Z",
+    "commit": "4fe3a5ea",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v22.23.5"
   },
@@ -19,9 +19,9 @@
   "voegtToe": 25,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
-  "handwerkPlekken": 10,
-  "handwerkVergelijkt": 7,
-  "handwerkGeenVergelijking": 3,
+  "handwerkPlekken": 8,
+  "handwerkVergelijkt": 8,
+  "handwerkGeenVergelijking": 0,
   "plekken": [
     {
       "bestand": "server/kern/bank/incasso.js",
@@ -726,30 +726,14 @@
     },
     {
       "bestand": "server/kern/horeca/rahul-recht.js",
-      "regel": 111,
-      "opzoeker": "leesIdemSleutel",
-      "gevondenAls": "sleutel",
-      "vergeleken": [],
-      "uitspraak": "geenVergelijking",
-      "regelTekst": "const sleutel = leesIdemSleutel({ idempotencyKey });"
-    },
-    {
-      "bestand": "server/kern/horeca/rahul-recht.js",
-      "regel": 113,
-      "opzoeker": "vindIdempotent",
-      "gevondenAls": "hit",
-      "vergeleken": [],
-      "uitspraak": "geenVergelijking",
-      "regelTekst": "const hit = vindIdempotent(h && h.rahulBonnen, sleutel, afdruk);"
-    },
-    {
-      "bestand": "server/routes/supplier/horeca/rahul.js",
-      "regel": 77,
-      "opzoeker": "leesIdemSleutel",
-      "gevondenAls": "sleutel",
-      "vergeleken": [],
-      "uitspraak": "geenVergelijking",
-      "regelTekst": "const sleutel = leesIdemSleutel(b, req.headers);"
+      "regel": 107,
+      "opzoeker": "idemZoek",
+      "gevondenAls": "al",
+      "vergeleken": [
+        "idemAfdruk"
+      ],
+      "uitspraak": "vergelijkt",
+      "regelTekst": "const al = idemZoek(h, sleutel);"
     }
   ]
 }

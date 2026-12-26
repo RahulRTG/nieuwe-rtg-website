@@ -141,8 +141,7 @@ test('werktafel op een telefoon: wereld open, erin, terug, Home -- en je blijft 
     // TravelOS-capabilities en bedien er één tot in het oorspronkelijke blad.
     await page.locator('.cmd-leeg button[data-url="/apps/reizen.html"]').click();
     await page.waitForSelector('.ds-command-pane.actief iframe', { timeout: 20000 });
-    await page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true }).click();
-    await page.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
+    await page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="acties"]').click();
     await page.locator('.rtg-adaptive-controls').waitFor({ state: 'visible', timeout: 20000 });
     const acties = page.locator('.rtg-adaptive-controls');
     await acties.locator('[data-cap="reizen.reizen"]').waitFor({ state: 'visible', timeout: 10000 });

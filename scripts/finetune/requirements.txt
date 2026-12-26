@@ -1,0 +1,8 @@
+# Alleen voor scripts/finetune/train_lora.py, op de eigen server met een NVIDIA-GPU.
+# Niet nodig voor RTG zelf. Ondergrenzen, geen vaste versies: kies bij de eerste
+# training de versies die werken en zet ze dan hier vast.
+torch>=2.4
+transformers>=4.51
+peft>=0.13
+datasets>=3.0
+accelerate>=1.0

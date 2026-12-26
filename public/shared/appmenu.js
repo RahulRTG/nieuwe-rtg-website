@@ -158,7 +158,8 @@
          net had geopend. En erger: die ene tegel maakte de lijst niet-leeg,
          waardoor de terugval op de kopjes van de inhoud nooit aan bod kwam en
          apps zonder tabs een menu kregen met alleen zichzelf erin. */
-      if (k === knop || k.closest('.amn-blad,.bdn-scrim')) continue;
+      /* De tabs van de open Edge zijn van de Edge en geen functie van de app. */
+      if (k === knop || k.closest('.amn-blad,.bdn-scrim,.ds-edge')) continue;
       if (k.disabled || k.hidden) continue;
       var l = labelVan(k);
       if (!l || gezien[l.toLowerCase()]) continue;

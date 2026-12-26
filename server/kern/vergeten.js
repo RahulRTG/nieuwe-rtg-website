@@ -75,6 +75,8 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        weg, de pasovergangen verliezen hun codenaam. Waarom die twee verschillen
        staat bij `vergeet` in elk van beide. */
     if (codenaam) { aanwezigheid.vergeet(codenaam); pasgeschiedenis.vergeet(codenaam); }
+    // de maandgift stopt en de naam op de rekening gaat eruit (rtfos/gift-maand.js)
+    if (codenaam) kern.maandgiftVergeet(codenaam);
     /* De gesprekken van de communicatiekern. De regel staat apart (./vergeten/
        gesprekken.js) omdat hij binnen deze functie niet los te toetsen was --
        en precies daardoor stond hij er eerst helemaal niet: de bezem liep groen

@@ -55,6 +55,7 @@
   ],
   "componenten": [
     "edge-command",
+    "edge-scherm",
     "kop",
     "knop",
     "icoon",
@@ -143,6 +144,7 @@
     "--ds-grond",
     "--ds-oppervlak",
     "--ds-oppervlak-sterk",
+    "--ds-oppervlak-zacht",
     "--ds-inkt",
     "--ds-inkt-zacht",
     "--ds-lijnkleur",
@@ -246,6 +248,7 @@
     "public/apps/ovroutes.html": "test/ovroutes-ds.e2e.js",
     "public/apps/ovcontrol.html": "test/ovcontrol-ds.e2e.js",
     "public/apps/reizen.html": "test/reizen-ds.e2e.js",
+    "public/ds/edge-voorbeeld.html": "test/edge-scherm.e2e.js",
     "public/apps/arrival.html": "test/arrival-ds.e2e.js",
     "public/apps/flits.html": "test/flits-ds.e2e.js",
     "public/apps/navigatie.html": "test/navigatie-ds.e2e.js",

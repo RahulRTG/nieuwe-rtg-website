@@ -5,7 +5,7 @@
 const dienst = require('./dienstlezing');
 module.exports = bronnen => {
   const lid = dienst(bronnen.comm, ['bericht', 'concept', 'gesprek', 'gesprekMaak', 'inbox', 'lees', 'levensteken',
-    'magErin', 'nudge', 'reactie', 'tussen', 'typtNu', 'vlag', 'wijzig', 'wis', 'zoek']);
+    'magErin', 'nudge', 'reactie', 'tegenover', 'tussen', 'typtNu', 'vlag', 'wijzig', 'wis', 'zoek']);
   const zaak = Object.freeze({ ...dienst(bronnen.comm, ['bericht', 'gesprek', 'gesprekVan', 'inbox', 'lees',
     'levensteken', 'magErin', 'tussen', 'typtNu', 'zoek']), get LADEN() { return bronnen.comm().LADEN; } });
   const gastLid = dienst(bronnen.commGast, ['berichten', 'bestaand', 'leesGast', 'stuurGast', 'voorLid']);

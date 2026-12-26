@@ -176,7 +176,7 @@
   function start() {
     var b = balk();
     if (b) haak(b);
-    haak(d.querySelector('.ds-edge-command__dock'));
+    haak(d.querySelector('.ds-edge--gast .ds-edge__balk'));
   }
   /* De werktafel wordt opnieuw opgebouwd zodra de stand wisselt, dus haken we
      opnieuw aan zodra de context beweegt -- goedkoop, want haak() slaat een balk

@@ -102,8 +102,16 @@ module.exports = (kern) => {
     // Een herstelbeperking verandert die identiteit niet; alleen de nieuwe
     // modelbeurt valt terug op dezelfde service als account-/betaalnazorg.
     const betaaldeAi = req.session.tier !== 'rtg' || magAi(req.session);
-    await memberSays({ ...req.session.account, tier: req.session.tier }, text, 'app', taal, { betaaldeAi });
+    const mode = req.session.tier === 'rtg' && !betaaldeAi ? 'service' : chatMode(req.session.tier);
+    const lid = { ...req.session.account, tier: req.session.tier };
+    /* stroom: true -> het antwoord verschijnt terwijl het geschreven wordt
+       (regels met JSON, ./chatstroom.js). Zonder de vlag: precies als eerst. */
+    if (req.body.stroom === true) return require('./chatstroom')(res, async (opTekst) => {
+      await memberSays(lid, text, 'app', taal, { betaaldeAi, opTekst });
+      return { ok: true, messages: await trChat(convOf(req.session.account.id), taal), mode };
+    });
+    await memberSays(lid, text, 'app', taal, { betaaldeAi });
     const messages = await trChat(convOf(req.session.account.id), taal);
-    res.json({ ok: true, messages, mode: req.session.tier === 'rtg' && !betaaldeAi ? 'service' : chatMode(req.session.tier) });
+    res.json({ ok: true, messages, mode });
   });
 };

@@ -306,7 +306,8 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
 
   /* En niets van buiten het domein. De requires staan in de ONGESTRIPTE bron,
      want het pad zit in een tekst. */
-  for (const deel of delen.concat('gift-betalen.js', 'gift-machtiging.js')) {
+  for (const deel of delen.concat('gift-betalen.js', 'gift-machtiging.js', 'gift-maand.js',
+    'gift-maand-termijn.js', 'gift-maand-zinnen.js', 'gift-maand-herhaling.js', 'gift-incasso.js')) {
     const ruw = fs.readFileSync(path.join(__dirname, '..', 'server', 'kern', 'rtfos', deel), 'utf8');
     for (const m of ruw.match(/require\((['"])([^'"]+)\1\)/g) || []) {
       const pad = m.replace(/require\(['"]|['"]\)/g, '');
@@ -318,7 +319,8 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
          naam opleveren -- wat SEMANTIEK.json duur noemt. Het is een REGELmodule
          zonder opslag, zonder routes en zonder sessie; de opslag blijft van elk
          domein zelf. */
-      assert.match(pad, /^(\.\/(gift-vormen|gift-voornemen|gift-betalen|gift-periodiek|gift-machtiging|gift-projecten|herkomst)|\.\.\/machtiging)$/,
+      /* ../../iban is de controle op het incassant-ID: een rekenproef, geen opslag. */
+      assert.match(pad, /^(\.\/(gift-vormen|gift-voornemen|gift-betalen|gift-periodiek|gift-machtiging|gift-maand|gift-maand-termijn|gift-maand-zinnen|gift-maand-herhaling|gift-projecten|herkomst)|\.\.\/machtiging|\.\.\/\.\.\/iban)$/,
         deel + ' haalt ' + pad + ' binnen; de giftlaag hoort binnen kern/rtfos te blijven -- de betaallaag komt via de ctx en niet via een require');
     }
   }
@@ -326,13 +328,15 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
   /* EN DE MACHTIGINGSLAAG RAAKT GEEN GELD AAN. Hij mag de woorden gebruiken --
      dat is zijn onderwerp -- maar geen aanroep doen. Een machtiging die zelf
      kan boeken, is precies wat GELD.md verbiedt. */
-  {
-    const code = fs.readFileSync(path.join(__dirname, '..', 'server', 'kern', 'rtfos', 'gift-machtiging.js'), 'utf8')
+  /* De maandgift valt onder dezelfde regel: hij betaalt alleen langs
+     gift-betalen.js (via `bevestigVan`) en roept de betaallaag nergens zelf aan. */
+  for (const deel of ['gift-machtiging.js', 'gift-maand.js', 'gift-maand-termijn.js', 'gift-maand-zinnen.js', 'gift-maand-herhaling.js', 'gift-incasso.js']) {
+    const code = fs.readFileSync(path.join(__dirname, '..', 'server', 'kern', 'rtfos', deel), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ')
       .replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
     for (const weg of ['pay\\.', 'boekAsync', 'grootboek', 'partnerIn', 'metIdem']) {
       assert.ok(!new RegExp(weg).test(code),
-        'gift-machtiging.js roept de betaallaag aan (' + weg + '); een machtiging legt vast wat er is getekend en boekt niets');
+        deel + ' roept de betaallaag aan (' + weg + '); een machtiging legt vast wat er is getekend en boekt niets');
     }
   }
 });

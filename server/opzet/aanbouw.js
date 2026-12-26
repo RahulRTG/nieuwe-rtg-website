@@ -154,6 +154,7 @@ module.exports = function bouwKernAan(kern, grens) {
      geld, hulpvragen, meldingen en de portalen voor partner, gemeente en
      ondernemer (de kern staat al in kernlaag7). */
   require('../routes/rtfos')(grens('rtfos'));
+  require('../routes/rtfos/maandgift')(grens('rtfos'));
 
   /* Deel twee -- identiteit, wonen, vervoer en clubs -- staat in ./aanbouw2.js.
      Gesplitst omdat een bestand van 9,5 kB in de waarschuwingsband van de

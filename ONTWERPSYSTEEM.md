@@ -304,3 +304,12 @@ binnen haar bestaande omvanggrens zonder merkregels te laten vervallen.
 - De centrale DS-componenten `ds-brand-lockup` en `ds-brand-mark` bewaken de presentatie. Gebruik deze twee canonieke logo-assets; dit besluit geeft geen toestemming voor willekeurige andere varianten. De gekozen geschilderde uitvoering `public/images/brand/rtg-ink-artwork.webp` mag daarnaast eenmaal als vrijstaand redactioneel kunstmoment op de homepage staan: volledig in beeld, niet als watermerk, achtergrondpatroon of knop. Herkomst en productieprompt staan bij het asset in `ink-provenance.json`. Het volledige oorspronkelijke naamlogo blijft ongewijzigd.
 - **Terugkerende schildertaal**, aanvullend eigenaarsbesluit 12 november 2026: “Ik wil dat geverfde look, vaker terug komen, maak het lekker chique kleurrijk.” De homepage gebruikt daarnaast `rtg-painted-horizon.webp` bij de opening en afsluiting, en `rtg-painted-colourfield.webp` als zelfstandige kleurspread. Dit zijn redactionele penseelbeelden in de bestaande bordeaux-, goud-, blauw- en groenfamilies, geen nieuwe logo's. Het citaat en het RTG-kunstbeeld hebben afzonderlijke bronvermelding. Tekst, knoppen, prijzen en formulieren blijven op egale leesbare vlakken; navigatie en volledige lockup blijven ongewijzigd. Productieprompts, afmetingen, optimalisatie en hashes staan in hetzelfde `ink-provenance.json`.
 - **Hele www (12 november 2026):** A — Inkt en de LivingOS-kleuren gelden voor alle dertien publieke bronnen in `public/ds/contract.json`: homepage, passen, werelden, techniek, Explore en 404. Alleen `fonts.css` + `ds/rtg-ds.css`, met `html[data-ds]`; geen legacy CSS. Domeinidentiteit en controllers blijven behouden. De bewijsverwijzing is geen geslaagde proef.
+
+## 9. Drie weergaven (22 december 2026)
+
+Licht, Donker en RTG Bordeaux (mockups "Drie modi") staan in
+`public/ds/thema/weergave.css` en verzetten alleen themabare tokens, op
+`data-ds-weergave`. Er is geen kleurwaarde bijgekomen: alles leest bestaande
+primitieven uit `tokens.css`. De keuze staat onderin de open Edge en wordt per
+toestel bewaard (`rtg_ds_weergave`). Zonder keuze blijft een scherm zoals het
+was. `--ds-oppervlak-zacht` is hiervoor themabaar geworden.

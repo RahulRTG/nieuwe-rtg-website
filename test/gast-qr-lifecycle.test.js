@@ -214,6 +214,11 @@ test('Diner-accountloos: HTTP-instap herhaalt dezelfde nonce zonder tweede deeln
   app.use(require('../server/lib/dubbeltik').maakDubbeltik().middleware());
   require('../server/routes/gast')({ app, db: k.db, crypto, save: () => { saves++; },
     schoon: (s, n) => String(s || '').slice(0, n), findSupplier: () => ({ name: 'Diner', menu: [] }),
+    // De volledige router monteert ook bezorgen. Deze proef voert geen
+    // betaling uit; alleen die ongebruikte afhandeling wordt geregistreerd.
+    betaalWaarheid: { registreerAfhandeling: (soort, afhandeling) => {
+      assert.equal(soort, 'horeca-bestelling'); assert.equal(typeof afhandeling, 'function');
+    } },
     tooManyTries: () => false, noteFailedTry() {}, auth: (q, r) => r.status(401).json({ error: 'Geen account.' }) });
   const server = await new Promise(resolve => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));

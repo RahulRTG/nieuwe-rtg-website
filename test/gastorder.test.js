@@ -1584,3 +1584,82 @@ test('Diner-betaalselectie: routehercontrole en foutprojectie geven alleen de hu
     assert.equal(body.bonSaldo, undefined);
   }
 });
+
+/* De uitzondering van 20 december is een expliciet uitgegeven Diner-context.
+   postKaal registreert geen account en stuurt zonder token geen Authorization.
+   De oudere proeven hierboven blijven hun echte accountdeur controleren. */
+test('Diner-accountloos: expliciete tafelcode geeft zes eigen gasten toegang zonder account- of kanaalverruiming', async () => {
+  const tafel = 'Diner zonder account ' + (++tafelTeller);
+  const qr = await postKaal('/api/supplier/horeca/gast/qr', { tafel, gastToegang: 'diner-tafel' }, ZAAK);
+  assert.equal(qr.status, 200);
+  assert.ok(qr.body.token);
+  const zicht = await postKaal('/api/gast/tafel', { token: qr.body.token });
+  assert.equal(zicht.status, 200, 'de expliciete Diner-tafelcode vraagt geen RTG-account');
+  assert.equal(zicht.body.tafel, tafel);
+  assert.equal(qr.body.lifecycle.scope.gastToegang, 'diner-tafel');
+  const item = zicht.body.kaart.find(x => !x.alcohol && !x.uitverkocht);
+  assert.ok(item);
+
+  const gasten = [];
+  for (let i = 0; i < 6; i++) {
+    const aan = await postKaal('/api/gast/aanschuiven', { token: qr.body.token,
+      naam: 'Niet overnemen', codenaam: 'Niet overnemen', account: 'Vreemd account', lid: true,
+      leeftijd: 40, leeftijdGeverifieerd: true });
+    assert.equal(aan.status, 200);
+    assert.match(aan.body.ik.handle, /^Gast \d+$/, 'de server kiest de tijdelijke identiteit');
+    gasten.push(aan.body);
+  }
+  assert.equal(new Set(gasten.map(g => g.sleutel)).size, 6);
+  assert.equal(new Set(gasten.map(g => g.ik.nr)).size, 6);
+  assert.equal(new Set(gasten.map(g => g.rekening.rekeningId)).size, 1);
+  const rekeningId = gasten[0].rekening.rekeningId, sleutel = gasten[0].sleutel;
+  const zaakbeeld = await postKaal('/api/supplier/horeca/rekening', { rekeningId }, ZAAK);
+  assert.equal(zaakbeeld.status, 200);
+  assert.equal(zaakbeeld.body.rekening.deelnemers.length, 6);
+  for (const d of zaakbeeld.body.rekening.deelnemers) {
+    assert.equal(d.account, null); assert.equal(d.lid, false); assert.equal(d.leeftijdGeverifieerd, false);
+  }
+  const besteld = await postKaal('/api/gast/bestel', { sleutel, idem: 'accountloos-eerste-order',
+    items: [{ itemId: item.id, aantal: 1, centen: 1 }] });
+  assert.equal(besteld.status, 200);
+  assert.equal(besteld.body.centen, item.centen);
+  for (const gast of gasten) {
+    const beeld = await postKaal('/api/gast/rekening', { sleutel: gast.sleutel });
+    assert.equal(beeld.status, 200);
+    assert.equal(beeld.body.rekening.rekeningId, rekeningId);
+    assert.equal(beeld.body.rekening.regels.length, 1);
+    assert.equal(beeld.body.rekening.ik.nr, gast.ik.nr);
+  }
+
+  // Een niet-bestaande accountsessie valt nooit terug op de Diner-uitzondering.
+  const ongeldigAccount = await postKaal('/api/gast/rekening', { sleutel }, 'ongeldige-accountsessie');
+  assert.equal(ongeldigAccount.status, 401);
+  assert.equal(ongeldigAccount.body.rekening, undefined);
+  for (const pad of ['/api/gast/club/tafel', '/api/gast/bezorg/checkout', '/api/pay/overzicht']) {
+    const uit = await postKaal(pad, { sleutel });
+    assert.ok([401, 403].includes(uit.status), pad + ' blijft buiten de accountloze tafelcontext');
+    assert.equal(uit.body.rekening, undefined);
+  }
+  const kamer = await postKaal('/api/gast/betaal', { sleutel, wijze: 'kamer', kamer: '308',
+    centen: item.centen, idem: 'accountloos-geen-kamer' });
+  assert.equal(kamer.status, 403, 'een kamernummer in de body geeft geen recht om op een folio te boeken');
+  assert.equal(kamer.body.betaald, undefined);
+
+  // Een account kan nog steeds bewust aanschuiven, maar houdt zijn eigen binding.
+  const lid = await registreerGratis(BASE);
+  assert.ok(lid && lid.token);
+  const gebonden = await postKaal('/api/gast/aanschuiven', { token: qr.body.token }, lid.token);
+  assert.equal(gebonden.status, 200);
+  assert.equal(gebonden.body.ik.handle, lid.codenaam);
+  assert.equal((await postKaal('/api/gast/rekening', { sleutel: gebonden.body.sleutel })).status, 401);
+  assert.equal((await postKaal('/api/gast/rekening', { sleutel: gebonden.body.sleutel }, lid.token)).status, 200);
+
+  const oud = await opstelling();
+  const nepContext = await postKaal('/api/gast/aanschuiven', { token: oud.token, gastToegang: 'diner-tafel' });
+  assert.equal(nepContext.status, 401, 'alleen de uitgegeven scope telt, niet de gastbody');
+  const intrek = await postKaal('/api/supplier/horeca/gast/qr', { tafel, intrek: true, reden: 'Diner afgelopen' }, ZAAK);
+  assert.equal(intrek.status, 200);
+  const naIntrek = await postKaal('/api/gast/rekening', { sleutel });
+  assert.equal(naIntrek.status, 401, 'intrekken stopt ook de eerder gemaakte anonieme tafelsessie');
+  assert.equal(naIntrek.body.rekening, undefined);
+});

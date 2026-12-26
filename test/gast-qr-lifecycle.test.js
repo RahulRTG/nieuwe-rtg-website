@@ -64,6 +64,42 @@ test('legacy plekcodes verliezen bij het laden hun leesbare geheim zonder de sti
   assert.ok(k.saves() >= 2, 'migratie en gebruik worden duurzaam opgeslagen');
 });
 
+test('Diner-accountloos: alleen expliciete uitgifte opent de diner-tafelcontext en oude codes worden niet gepromoveerd', () => {
+  const k = maakKern();
+  const oud = k.plekcode.geefUit('ZAAK', 'Oud', { door: { staffId: 'm1' } });
+  assert.equal(oud.scope.gastToegang, undefined);
+  const voor = JSON.stringify(k.db.data), saves = k.saves();
+  const promotie = k.plekcode.geefUit('ZAAK', 'Oud', { gastToegang: 'diner-tafel', door: { staffId: 'm1' } });
+  assert.equal(promotie.status, 409, 'een bestaande sticker krijgt geen andere toegangsrechten door opnieuw opvragen');
+  assert.equal(JSON.stringify(k.db.data), voor);
+  assert.equal(k.saves(), saves);
+
+  const nieuw = k.plekcode.geefUit('ZAAK', 'Oud', {
+    gastToegang: 'diner-tafel', vernieuw: true, door: { staffId: 'm1' }
+  });
+  assert.match(nieuw.token, /^[a-f0-9]{32}$/);
+  assert.notEqual(nieuw.token, oud.token);
+  assert.equal(nieuw.scope.gastToegang, 'diner-tafel');
+  assert.equal(k.plekcode.vind(oud.token), null);
+  assert.equal(k.plekcode.vind(nieuw.token).gastToegang, 'diner-tafel');
+  const herladen = maakKern(JSON.parse(JSON.stringify(k.db.data.horeca)));
+  assert.equal(herladen.plekcode.vind(nieuw.token).gastToegang, 'diner-tafel',
+    'laden of normaliseren wist de expliciet uitgegeven grens niet');
+});
+
+test('Diner-accountloos: kamer en bestaande clubtafel krijgen geen diner-tafelcredential', () => {
+  const k = maakKern({ ZAAK: { rekeningen: {}, bonnen: {}, instel: {}, wachtrij: [],
+    club: { tafels: { VIP: { tafel: 'VIP', rekeningId: null } } } } });
+  for (const [plek, soort] of [['308', 'kamer'], ['VIP', 'tafel']]) {
+    const voor = JSON.stringify(k.db.data), saves = k.saves();
+    const uit = k.plekcode.geefUit('ZAAK', plek, { soort, gastToegang: 'diner-tafel', door: { staffId: 'm1' } });
+    assert.ok([400, 409].includes(uit.status), plek + ': de Diner-uitzondering opent geen kamer of clubtafel');
+    assert.equal(uit.token, undefined);
+    assert.equal(JSON.stringify(k.db.data), voor, 'geweigerd uitgeven schept geen credential');
+    assert.equal(k.saves(), saves);
+  }
+});
+
 test('de leveranciersdeur trekt in en roteert zonder de oude code te laten herleven', async (t) => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-gast-qr-'));
   const { child, base } = await startServer({ env: { RTG_DATA_DIR: map, SMTP_URL: '' } });

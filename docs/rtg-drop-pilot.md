@@ -1,0 +1,141 @@
+# RTG Drop / RXP: eerste uitvoerbare proef
+
+Status: gebouwd voor een afgesloten synthetische proef, **geen productievrijgave**.
+Bronbasis: online `main` op `8d0d3f9f2ed95d793fd85a51a5e6c63d90884d85`.
+Dit is de eerste implementatiestap uit het Drop/RXP-ontwerp. De volledige twintig
+capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
+
+## Wat deze wijziging doet
+
+Een lid opent in Bestanden het vaste proefdocument, kiest een bestaande codenaam
+en bevestigt een exact, bevroren voorstel. De geadresseerde ziet het aanbod in
+Bestanden, bekijkt dezelfde intentie en accepteert of weigert. Pas na acceptatie
+kan uitsluitend die ontvanger de vaste tekst lezen. Beide partijen kunnen toegang
+stoppen. Een voltooid ontvangstbewijs blijft zichtbaar na intrekking.
+
+De bestaande RTG Link-bevestigingskaart wordt hergebruikt. Een optionele native
+`dialog` gebruikt de bestaande DS-component, houdt toetsenbordfocus binnen de
+modal en laat annuleren zonder domeineffect. De QR-resolver, scanner en capability-
+handshake zijn nog niet aangesloten; dit is geen claim van volledige Link-integratie.
+
+## Eigendom en contract
+
+- `server/kern/bestanden-drop.js` bewaart intents in
+  `bestanden['lid:' + eigenaar].dropIntents`. De bestaande kluis is de eigenaar.
+- Alle beslissingen lopen door `bewerkCollectie('bestanden', ...)`. Ook reads
+  herlezen de autoritatieve stand. Alleen SQLite/PostgreSQL-opslag wordt toegelaten;
+  PostgreSQL is in deze ronde niet uitgevoerd.
+- Geen `gedeeldMet`-grant: de ontvanger krijgt geen toegang tot de bestaande
+  download-, versie- of mutatiepoorten van Bestanden.
+- `rxp/pilot-1`, `documents.drop.synthetic@1`, SHARE/view,
+  MANAGED_REFERENCE en doel `synthetic-pilot` zijn vaste waarden.
+- `operationId` bindt een voorbereiding aan eigenaar en exacte invoer; gewijzigd
+  verzoek met dezelfde sleutel geeft 409. Overgangen gebruiken intent-ID,
+  statusversie en bevestigingsdigest. De transportcaches worden omzeild zodat
+  herhaling altijd actuele sessie, bron en intrekking controleert.
+- De digest gebruikt een vaste geordende tuple met SHA-256, **geen RFC 8785/JCS**.
+  De afzenderbevestiging is aan zijn sessie gebonden; acceptatie en herhaling
+  binden de ontvangerssessie. Sessietokens worden niet opgeslagen in het contract.
+- Het serverbeleid wordt opgeslagen. Een andere beleidsversie blokkeert verdere
+  uitvoering; inspectie en intrekking blijven mogelijk.
+- DRAFT → OFFERED → COMPLETED; REJECTED is een afwijzing. REVOKED, EXPIRED en
+  SOURCE_CHANGED beschrijven actuele beschikbaarheid naast het historische effect.
+  Acceptatie legt grant, monotone epoch en ontvangstbewijs in één transactie vast.
+- Aanbod: 10 minuten vanaf voorbereiding. Toegang: maximaal 60 minuten vanaf
+  voorbereiding. Geen schuivende vervaldatum door acceptatie of retries.
+- `PINNED_UNTIL_SOURCE_CHANGE`: wijziging van de bestaande documentVersion, ook
+  metadata of bestaande deelrechten, sluit deze toegang. Geen stille nieuwere
+  revisie en geen belofte van een blijvend beschikbaar historisch snapshot.
+- Intrekking betreft deze intent, blijft duurzaam staan en heropent nooit door
+  retries. Reeds gelezen of gekopieerde inhoud kan niet worden teruggeroepen.
+  Dit is nog geen domeinoverschrijdende lineage-intrekking.
+
+## Proef uitvoeren
+
+Gebruik een afzonderlijke ontwikkel- of testinstallatie met synthetische accounts:
+
+```sh
+NODE_ENV=development RTG_STORE=sqlite RTG_DROP_PILOT=1 npm run single
+```
+
+De vlag staat standaard uit. Alleen expliciet `NODE_ENV=development` of `test`
+kan de proef openen; ook met vlag 1 blijft `production` gesloten. Bij uitschakelen
+blijven geauthenticeerde list/inspect/revoke bereikbaar, read en nieuwe effecten
+niet. Gewone autorisatie blijft vereist.
+
+Maak een UTF-8-bestand zonder BOM, met exact deze bytes inclusief afsluitende LF:
+
+```sh
+printf 'RTG Drop synthetic pilot\n' > rtg-drop-pilot.txt
+```
+
+Upload dit via de bestaande Bestanden-upload. De server controleert `text/plain`
+en de daadwerkelijke bytes; een bestandsnaam of clientlabel is geen bewijs dat
+inhoud synthetisch is. Open het bestand, vul de codenaam van een tweede
+proefaccount in en kies **Proefdocument aanbieden**. Bevestig op de kaart.
+Open Bestanden met het tweede account, ververs de status en accepteer het aanbod.
+Controleer Lezen, Toegang stoppen en opnieuw lezen/verversen. Annuleren op de
+bevestigingskaart laat hoogstens een DRAFT achter, zonder leesrecht.
+
+De acht POST-routes staan onder `/api/bestanden/drop/`: prepare, offer, accept,
+reject, revoke, inspect, read en list. Gesloten schemas weigeren extra velden;
+actor en sessie komen uit de ledenpoort. Antwoorden dragen `Cache-Control: no-store`.
+Een onzekere opslaguitkomst geeft 503 `drop_outcome_unknown`: inspecteer de status
+of herhaal dezelfde opdracht; maak niet automatisch een nieuwe opdracht.
+
+## Beheersgrenzen
+
+Geen persoonsgegevens in het proefdocument; wel minimale ledenreferenties en
+codenamen in de intentmetadata. Alleen afzonderlijke synthetische accounts gebruiken.
+Maximaal 1.000 intents per bronaccount; daarna weigeren zonder oude intrekkingen
+stil te verwijderen. De lijst toont maximaal de 100 nieuwste met een expliciete
+omitted-telling. Geen automatische retentie/cleanup: definitief beleid en
+accountverwijdering over alle ontvangerreferenties zijn nog een releasevoorwaarde.
+
+Het bestaande Consent Center leest deze nieuwe transactieregels nog niet. Dit
+staat expliciet in `consent-register-grens.js`; intrekken gebeurt in Bestanden.
+Er is nog geen centraal audit/outbox-abonnement, notificatie, onbekende-afzender-
+filter, apart organisatie-/tenantbeleid, back-uprevocation-reconciliatie of
+volledig feature-/releasepolicyprofiel. Geen echte data vrijgeven voordat deze
+poorten zijn aangesloten en beproefd. Het mutatieregister markeert de routes
+`BLOCKED_BY_TEST_FIXTURE`, niet als vrijgegeven.
+
+## Verificatie
+
+Gerichte commando's:
+
+```sh
+node --test --test-concurrency=1 test/bestanden-drop.test.js test/bestanden-drop-storage.test.js test/bestanden-drop-http.test.js
+node --test test/bestanden-drop-ui.e2e.js
+node --test --test-concurrency=1 test/document-capability.test.js test/document-capability-storage.test.js test/linkkaart.test.js test/consent-dekking.test.js test/consent-relaties.test.js test/consent-doel-termijn.test.js
+```
+
+De UI-test vereist de bestaande Playwright-ontwikkelafhankelijkheid plus Chromium.
+Hij gebruikt de echte nieuwe HTML-controls en JavaScript met de echte HTTP-server,
+maar een geïsoleerd paginaomhulsel: geen bewijs van de volledige geïnstalleerde PWA.
+
+De tests omvatten onbekende/andere actoren, aparte bevestigingen, verouderde bron,
+exact synthetische inhoud, sessie-/beleidswisseling, kill switch, onzekere commit,
+procesconcurrentie, crash vóór/na commit en accept-versus-revoke. De sabotageproef
+verwijdert tijdelijk de intrekkingscontrole: de gerichte tests moeten dan falen.
+Geen PostgreSQL-, iOS-, Android-, Firefox-, Safari-, load- of volledige CI-claim.
+De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
+
+## Doorontwikkeling na deze stap
+
+1. Integreer het async bronregister in Consent Center, generieke audit/outbox,
+   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. Sluit Link
+   aan met inspectie zonder effect; behoud precies dezelfde domeincommitpoort.
+2. Kwalificeer PostgreSQL en herstel na backup naast SQLite. Meet echte platformen,
+   taal, toegankelijkheid, afwezige ontvangers en fout-/herstelbediening.
+3. Voeg gecontroleerde echte objectprojecties toe met expliciete classificatie,
+   scope, lineage en duurzame intrekking per bronadapter. Geen generieke store.
+4. Devicecontinuity gebruikt uitsluitend whitelisted checkpoints en zelfstandige
+   doeldevice-authenticatie. Daarna pas begrensde handoff/mandaten via bestaande
+   domeinpoorten en FABRIC/PROOF.
+5. COPY, WebRTC/relay, E2EE en federatie vragen eigen transport-, sleutel-,
+   classificatie- en releasebewijs. De overige capabilityprofielen blijven
+   ontwerpwerk; Care, identity en financiële acties blijven buiten deze proef.
+
+Geen automatische merge of deployment. De implementatie verandert geen bestaande
+norm of productiereleasebesluit.

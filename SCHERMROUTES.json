@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-26",
-  "commit": "957dc4acb"
+  "commit": "63014ac1b"
  },
  "grens": "Een voorvoegsel uit een sjabloon met een gat is GEEN route en wordt nooit tegen de routelijst gelegd. Exacte paden wel: een exact pad dat niet bestaat, is een dood pad.",
  "gemetenTegen": {
@@ -15,7 +15,7 @@
   "bekendePaden": 5661
  },
  "gemeten": {
-  "schermenMetPad": 536,
+  "schermenMetPad": 538,
   "nietGelezen": 0,
   "exactePaden": 1972,
   "verwijzingen": 2316,
@@ -60,14 +60,6 @@
   },
   {
    "pad": "/api/supplier/marketing/support/antwoorden",
-   "scherm": "public/apps/leverancier-marketing-deel2.js"
-  },
-  {
-   "pad": "/api/supplier/marketing/vindbaarheid",
-   "scherm": "public/apps/leverancier-marketing-deel2.js"
-  },
-  {
-   "pad": "/api/supplier/marketing/vindbaarheid/voorstel",
    "scherm": "public/apps/leverancier-marketing-deel2.js"
   },
   {
@@ -137,6 +129,14 @@
   {
    "pad": "/api/supplier/marketing/salon/reacties",
    "scherm": "public/apps/leverancier-marketing-deel4.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid",
+   "scherm": "public/apps/leverancier-marketing-vindbaar.js"
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid/voorstel",
+   "scherm": "public/apps/leverancier-marketing-vindbaar.js"
   },
   {
    "pad": "/api/lucht/elders/maak",
@@ -7287,20 +7287,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/supplier/marketing/vindbaarheid",
-   "schermen": [
-    "public/apps/leverancier-marketing-deel2.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/marketing/vindbaarheid/voorstel",
-   "schermen": [
-    "public/apps/leverancier-marketing-deel2.js"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/supplier/marketing/analyse/campagnes",
    "schermen": [
     "public/apps/leverancier-marketing-deel3.js"
@@ -7422,7 +7408,35 @@
   {
    "pad": "/api/supplier/marketing/agent",
    "schermen": [
-    "public/apps/leverancier-marketing.js"
+    "public/apps/leverancier-marketing-dossier.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/dossier",
+   "schermen": [
+    "public/apps/leverancier-marketing-dossier.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/dossier/zet",
+   "schermen": [
+    "public/apps/leverancier-marketing-dossier.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid",
+   "schermen": [
+    "public/apps/leverancier-marketing-vindbaar.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/marketing/vindbaarheid/voorstel",
+   "schermen": [
+    "public/apps/leverancier-marketing-vindbaar.js"
    ],
    "aantal": 1
   },
@@ -7435,20 +7449,6 @@
   },
   {
    "pad": "/api/supplier/marketing/balie/beslis",
-   "schermen": [
-    "public/apps/leverancier-marketing.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/marketing/dossier",
-   "schermen": [
-    "public/apps/leverancier-marketing.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/marketing/dossier/zet",
    "schermen": [
     "public/apps/leverancier-marketing.js"
    ],
@@ -17222,9 +17222,7 @@
     "/api/supplier/marketing/hergebruik",
     "/api/supplier/marketing/pipeline/opvolgen",
     "/api/supplier/marketing/pipeline/voorbereiding",
-    "/api/supplier/marketing/support/antwoorden",
-    "/api/supplier/marketing/vindbaarheid",
-    "/api/supplier/marketing/vindbaarheid/voorstel"
+    "/api/supplier/marketing/support/antwoorden"
    ],
    "voorvoegsels": []
   },
@@ -17258,13 +17256,27 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/leverancier-marketing.js",
+   "bestand": "public/apps/leverancier-marketing-dossier.js",
    "exact": [
     "/api/supplier/marketing/agent",
-    "/api/supplier/marketing/balie",
-    "/api/supplier/marketing/balie/beslis",
     "/api/supplier/marketing/dossier",
     "/api/supplier/marketing/dossier/zet"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing-vindbaar.js",
+   "exact": [
+    "/api/supplier/marketing/vindbaarheid",
+    "/api/supplier/marketing/vindbaarheid/voorstel"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing.js",
+   "exact": [
+    "/api/supplier/marketing/balie",
+    "/api/supplier/marketing/balie/beslis"
    ],
    "voorvoegsels": []
   },

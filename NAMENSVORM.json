@@ -1,15 +1,15 @@
 {
   "stempel": {
-    "op": "2026-12-22T04:34:23.259Z",
-    "commit": "89ca9bba",
-    "boomVuil": true,
-    "boomAnders": 15,
+    "op": "2026-12-26T20:06:30.355Z",
+    "commit": "63014ac1b",
+    "boomVuil": false,
+    "boomAnders": 8,
     "instrument": "scripts/namensvorm.js",
-    "node": "v22.24.0"
+    "node": "v26.15.0"
   },
   "uitleg": "Gemeten met scripts/namensvorm.js, op de lezer van scripts/objectmodel.js. De vraag staat in REPRESENTATIE.md par. 0: delen de bestaande manieren waarop iemand namens een ander handelt werkelijk een machine? Twee lijsten (smal = handelen, ruim = handelen plus kennen), zodat de uitslag niet op de lijst drijft.",
   "grens": "De eenheid is het MECHANISME en niet het domein, omdat kern/service/machtiging*.js en kern/command/bijstand*.js elk een mechanisme BINNEN een groter domein zijn. Daardoor zijn de percentages hier NIET uitwisselbaar met CARRIEREVORM.json of STAGEVORM.json, die per domein tellen; alleen de VORM van het antwoord is vergelijkbaar. Verder meet dit bewaarde VORMEN (velden van objectliteralen) en geen werkwoorden, volgorde of uitkomst: een nul zegt dat er geen gedeeld OBJECT is, niet dat er geen gedeeld PROCES is -- die tweede vraag beantwoordt een ketenproef. Een mechanisme zonder opgeslagen vormen (een regelbestand zonder db) valt uit de noemer en staat in `zonderVormen`. De woordenschat telt IDENTIFIERS na aftrek van commentaar en tekenreeksen: `bezet` is een waarschuwing met een adres en geen verbod, en samenstellingen tellen niet mee omdat een samenstelling een andere naam is.",
-  "vastgelegd": "2026-12-22",
+  "vastgelegd": "2026-12-26",
   "gemeten": {
     "smal": {
       "vormen": 10,
@@ -594,8 +594,8 @@
   "woordenschat": [
     {
       "woord": "doel",
-      "bestanden": 352,
-      "domeinen": 175,
+      "bestanden": 356,
+      "domeinen": 179,
       "samengesteld": 237,
       "samengesteldDomeinen": 105,
       "stand": "bezet",
@@ -617,10 +617,10 @@
     },
     {
       "woord": "contract",
-      "bestanden": 108,
-      "domeinen": 28,
-      "samengesteld": 178,
-      "samengesteldDomeinen": 49,
+      "bestanden": 112,
+      "domeinen": 32,
+      "samengesteld": 187,
+      "samengesteldDomeinen": 55,
       "stand": "bezet",
       "waar": [
         "bedrijf",
@@ -640,7 +640,7 @@
     },
     {
       "woord": "capability",
-      "bestanden": 127,
+      "bestanden": 128,
       "domeinen": 66,
       "samengesteld": 42,
       "samengesteldDomeinen": 22,
@@ -663,10 +663,10 @@
     },
     {
       "woord": "claim",
-      "bestanden": 68,
-      "domeinen": 39,
-      "samengesteld": 79,
-      "samengesteldDomeinen": 39,
+      "bestanden": 72,
+      "domeinen": 41,
+      "samengesteld": 87,
+      "samengesteldDomeinen": 41,
       "stand": "bezet",
       "waar": [
         "bedrijf",
@@ -688,8 +688,8 @@
       "woord": "risico",
       "bestanden": 67,
       "domeinen": 27,
-      "samengesteld": 34,
-      "samengesteldDomeinen": 18,
+      "samengesteld": 35,
+      "samengesteldDomeinen": 19,
       "stand": "bezet",
       "waar": [
         "kern/appstore",
@@ -734,7 +734,7 @@
       "woord": "authority",
       "bestanden": 32,
       "domeinen": 13,
-      "samengesteld": 47,
+      "samengesteld": 48,
       "samengesteldDomeinen": 14,
       "stand": "bezet",
       "waar": [
@@ -755,9 +755,9 @@
     },
     {
       "woord": "machtiging",
-      "bestanden": 24,
+      "bestanden": 27,
       "domeinen": 9,
-      "samengesteld": 49,
+      "samengesteld": 50,
       "samengesteldDomeinen": 14,
       "stand": "bezet",
       "waar": [
@@ -780,8 +780,8 @@
       "woord": "intent",
       "bestanden": 30,
       "domeinen": 8,
-      "samengesteld": 32,
-      "samengesteldDomeinen": 14,
+      "samengesteld": 36,
+      "samengesteldDomeinen": 17,
       "stand": "bezet",
       "waar": [
         "kern/connection-edge",
@@ -823,6 +823,29 @@
       ]
     },
     {
+      "woord": "gevolg",
+      "bestanden": 18,
+      "domeinen": 11,
+      "samengesteld": 41,
+      "samengesteldDomeinen": 15,
+      "stand": "bezet",
+      "waar": [
+        "kern/beraad",
+        "kern/command",
+        "kern/identiteit",
+        "kern/koppel",
+        "kern/livinglab"
+      ],
+      "vormen": [
+        "GEVOLG_GRADEN",
+        "GEVOLG_STANDEN",
+        "blindVoorGevolg",
+        "gevolgGraad",
+        "gevolgLaag",
+        "gevolgRegister"
+      ]
+    },
+    {
       "woord": "purpose",
       "bestanden": 52,
       "domeinen": 19,
@@ -844,32 +867,9 @@
       ]
     },
     {
-      "woord": "gevolg",
-      "bestanden": 17,
-      "domeinen": 11,
-      "samengesteld": 38,
-      "samengesteldDomeinen": 14,
-      "stand": "bezet",
-      "waar": [
-        "kern/beraad",
-        "kern/command",
-        "kern/identiteit",
-        "kern/koppel",
-        "kern/livinglab"
-      ],
-      "vormen": [
-        "GEVOLG_STANDEN",
-        "blindVoorGevolg",
-        "gevolgLaag",
-        "gevolgRegister",
-        "gevolgVan",
-        "gevolgcontract"
-      ]
-    },
-    {
       "woord": "envelop",
-      "bestanden": 31,
-      "domeinen": 15,
+      "bestanden": 32,
+      "domeinen": 16,
       "samengesteld": 23,
       "samengesteldDomeinen": 14,
       "stand": "bezet",
@@ -939,8 +939,8 @@
       "woord": "bevoegdheid",
       "bestanden": 25,
       "domeinen": 17,
-      "samengesteld": 10,
-      "samengesteldDomeinen": 9,
+      "samengesteld": 11,
+      "samengesteldDomeinen": 10,
       "stand": "bezet",
       "waar": [
         "bedrijf",
@@ -951,19 +951,19 @@
       ],
       "vormen": [
         "behandelbevoegdheid",
+        "bevoegdheidBron",
         "bevoegdheidNodig",
         "bevoegdheidsclaim",
         "kanBevoegdheidDragen",
-        "maakBevoegdheid",
-        "zoekBevoegdheid"
+        "maakBevoegdheid"
       ]
     },
     {
       "woord": "zekerheid",
       "bestanden": 28,
       "domeinen": 15,
-      "samengesteld": 5,
-      "samengesteldDomeinen": 3,
+      "samengesteld": 6,
+      "samengesteldDomeinen": 4,
       "stand": "bezet",
       "waar": [
         "kern/avond",
@@ -975,6 +975,7 @@
       "vormen": [
         "contractzekerheid",
         "onzekerheid",
+        "onzekerheidMs",
         "trefzekerheid"
       ]
     },
@@ -1039,6 +1040,29 @@
         "intentsVoorPrincipal",
         "principalRef",
         "principalVoorSession"
+      ]
+    },
+    {
+      "woord": "intentie",
+      "bestanden": 9,
+      "domeinen": 6,
+      "samengesteld": 8,
+      "samengesteldDomeinen": 8,
+      "stand": "bezet",
+      "waar": [
+        "kern/gast",
+        "kern/link",
+        "kern/mall",
+        "kern/rtgone",
+        "kern/rtgone-afsluiten"
+      ],
+      "vormen": [
+        "gastIntentie",
+        "intentieHerzie",
+        "intentieId",
+        "intentieMaak",
+        "intenties",
+        "intentiesActief"
       ]
     },
     {
@@ -1141,28 +1165,6 @@
         "hoedanigheidVan",
         "keurHoedanigheid",
         "maakHoedanigheid"
-      ]
-    },
-    {
-      "woord": "intentie",
-      "bestanden": 6,
-      "domeinen": 4,
-      "samengesteld": 5,
-      "samengesteldDomeinen": 5,
-      "stand": "bezet",
-      "waar": [
-        "kern/link",
-        "kern/mall",
-        "kern/rtgone",
-        "kern/rtgone-projecten"
-      ],
-      "vormen": [
-        "intentieId",
-        "intentieMaak",
-        "intenties",
-        "intentiesActief",
-        "intentiesBeantwoord",
-        "intentiesOpen"
       ]
     },
     {

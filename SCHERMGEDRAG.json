@@ -3,7 +3,7 @@
  "uitleg": "Wat een scherm in public/ via de API kan veroorzaken: schrijft het, welke rol vraagt het, wat is het bewijs waard, en wat doet een tweede aanroep. Samengesteld uit bestaande metingen -- hier wordt niets nieuws gemeten en niets geraden.",
  "stempel": {
   "op": "2026-12-26",
-  "commit": "957dc4acb"
+  "commit": "63014ac1b"
  },
  "grond": [
   "SCHERMROUTES.json",
@@ -15,24 +15,24 @@
  "grens": "AFGELEID gedrag: wat het scherm via de API kan veroorzaken. NIET wat het scherm zelf doet (localStorage, DOM, een berekening). `schrijft: nee` betekent dus \"verandert niets aan de serverkant\" en niet \"verandert niets\".",
  "samenstelregel": "schrijven: de ZWAARSTE uitkomst wint (een van de tien routes schrijft = dit scherm kan iets veranderen). Bewijs: het ZWAKSTE telt, want een keten is zo sterk als zijn zwakste schakel. Onbekend is in beide gevallen niet de gunstige uitkomst.",
  "gemeten": {
-  "schermen": 536,
-  "metGrond": 449,
-  "zonderGrond": 87,
+  "schermen": 538,
+  "metGrond": 450,
+  "zonderGrond": 88,
   "schrijftJa": 134,
   "schrijftNee": 1,
-  "schrijftOnbekend": 292,
-  "schrijftNietVastTeStellen": 109,
+  "schrijftOnbekend": 293,
+  "schrijftNietVastTeStellen": 110,
   "bewijsVerdeling": {
    "verzwakt": 373,
-   "ONBEPAALD": 59,
-   "niet vast te stellen": 103,
+   "ONBEPAALD": 60,
+   "niet vast te stellen": 104,
    "ongemeten": 1
   },
   "bewijsBewezen": 0,
   "bewijsVerzwakt": 373,
-  "bewijsNietVastTeStellen": 103,
+  "bewijsNietVastTeStellen": 104,
   "onbekendeBewijswaarden": [],
-  "zonderRol": 74
+  "zonderRol": 75
  },
  "zonderUitspraak": [
   "public/apps/backoffice/backoffice-01a.js",
@@ -78,6 +78,7 @@
   "public/apps/labpas.js",
   "public/apps/leverancier-marketing-deel3.js",
   "public/apps/leverancier-marketing-deel4.js",
+  "public/apps/leverancier-marketing-vindbaar.js",
   "public/apps/leverancier-rtmail.html",
   "public/apps/livinglab-kern.js",
   "public/apps/luchthaven-elders.js",
@@ -2492,17 +2493,6 @@
    "reden": null
   },
   {
-   "bestand": "public/apps/leverancier-marketing.js",
-   "padenGenoemd": 5,
-   "voorvoegsels": 0,
-   "routesGeraakt": 5,
-   "schrijft": "onbekend",
-   "bewijs": "ONBEPAALD",
-   "rollen": [],
-   "herhaling": [],
-   "reden": null
-  },
-  {
    "bestand": "public/apps/lifestyle-lus.js",
    "padenGenoemd": 5,
    "voorvoegsels": 0,
@@ -3780,6 +3770,17 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/leverancier-marketing-dossier.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 3,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/library/app/app-01.js",
    "padenGenoemd": 3,
    "voorvoegsels": 0,
@@ -4585,7 +4586,18 @@
   },
   {
    "bestand": "public/apps/leverancier-marketing-deel2.js",
-   "padenGenoemd": 11,
+   "padenGenoemd": 9,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing.js",
+   "padenGenoemd": 2,
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
@@ -7395,6 +7407,17 @@
   {
    "bestand": "public/apps/leverancier-marketing-deel4.js",
    "padenGenoemd": 6,
+   "voorvoegsels": 0,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "geen van de genoemde paden is een bestaande route"
+  },
+  {
+   "bestand": "public/apps/leverancier-marketing-vindbaar.js",
+   "padenGenoemd": 2,
    "voorvoegsels": 0,
    "routesGeraakt": 0,
    "schrijft": "niet vast te stellen",

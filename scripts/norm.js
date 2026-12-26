@@ -200,14 +200,11 @@ const METERS = [
      zijn lokaal en de keten twee kwaliteitswerelden, en dan is een groene lokale
      ronde iets anders dan een groen vinkje.
 
-     ALLEEN OMLAAG, en sinds eigenaarsbesluit D3 (21 december 2026) met doel
-     nul. Het getal telt alleen nog wat hier KAN draaien maar het nog niet doet
-     (telling.alleenKeten, lokaliseerbaar); wat van nature alleen in de keten
-     kan, telt in bewijsKetenEigen hieronder. Daarvoor stonden hier beide in een
-     getal, en dan vroeg de tand het onmogelijke (een geheim, de live productie)
-     en verborg hij wat wel kan. Hun som staat in het register
-     (telling.alleenKetenTotaal), zodat de splitsing niet als daling leest. */
-  { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'bewijsmechanismen die lokaal kunnen draaien en het nog alleen in de keten doen (uit BEWIJSLADDER.json)' },
+     ALLEEN OMLAAG, met behoud van de volledige historische noemer.
+     telling.alleenKeten telt alle niet-lokale mechanismen. De nieuwe velden
+     alleenKetenLokaliseerbaar en ketenEigen verklaren het totaal, maar een
+     andere klasse verlaagt deze meter niet. */
+  { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'alle bewijsmechanismen die uitsluitend in de keten zijn gepland (uit BEWIJSLADDER.json)' },
   /* WAT VAN NATURE ALLEEN IN DE KETEN KAN (BEWIJSLADDER.json,
      telling.ketenEigen; eigenaarsbesluit D3 van 21 december 2026).
 
@@ -220,7 +217,7 @@ const METERS = [
      Een eigen ratel, ALLEEN OMLAAG. Niet omdat zo'n mechanisme weg moet, maar
      omdat er geen bewijs mag BIJKOMEN dat alleen GitHub kan leveren zonder dat
      iemand dat opschrijft. Schuift een mechanisme van alleenKeten hierheen
-     (iemand geeft het een geheim of een macOS-runner), dan daalt die tand en
+     (iemand geeft het een geheim of een macOS-runner), dan blijft die totaaltand gelijk en
      stijgt deze: een versoepeling met een notitie, geen gratis daling. */
   { sleutel: 'bewijsKetenEigen', richting: 'omlaag', wat: 'bewijsmechanismen die van nature alleen in de keten kunnen draaien, met een bewezen klasse (uit BEWIJSLADDER.json)' },
   /* WAT DEELS LOKAAL MIST (BEWIJSLADDER.json, telling.deelsLokaalRijen;

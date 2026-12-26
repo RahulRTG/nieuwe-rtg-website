@@ -1,5 +1,16 @@
 # Keuring — de keten die zichzelf toetst, en de bodem onder versmalling
 
+## Integratievoorbehoud 26 december 2026
+
+De eerdere donorverkenningen hieronder blijven historisch bewijs. In de gezamenlijke
+kandidaat behoudt `bewijsAlleenKeten` zijn volledige noemer en grens **21**.
+De uitsplitsing 19 lokaliseerbaar +10 keteneigen blijft dus totaal29 en rood.
+`bewijsDeelsLokaalRijen` en `bewijsKetenEigen` begrenzen aanvullend; zij wissen
+geen werk uit de oorspronkelijke teller. Een bronplan toont geplande routes.
+Zonder kandidaatgebonden runbewijs blijven uitvoering en uitkomst onbekend,
+ook bij een beschikbaar register of synthetische proef. De daadwerkelijke
+kwalificatie op de gezamenlijke kandidaat blijft vereist.
+
 `LAT.md` gaat over de code, `NORM.md` over de meters, `ONDERHOUD.md` over de
 grond die zonder commit verschuift. Dit document gaat over de machine die dat
 allemaal draait: de keuringsketen zelf.
@@ -728,7 +739,7 @@ een rode toets die niet van zijn eigen wijziging komt. Een poort per commit is
 er niet; de werkregel is dat bij elke wijziging aan `scripts/slotsuite.js`
 ook dat toetsbestand draait voor het vastleggen.
 
-**De eindkop van deze tak**, uit de meter (`meet().telling`) na die twee
+**Historische donorverkenning op8033d8d**, uit de toenmalige meter (`meet().telling`) na die twee
 stappen: `alleenKeten` 19, `ketenEigen` 10, `alleenKetenTotaal` 29
 (vermeldingen 20, 10 en 30); als alleen de keten-stap van de Slotsuite telde,
 `alleenKeten` 38 (vermeldingen 39). Verder `deelsLokaal` 36,
@@ -744,7 +755,9 @@ checkout van `desktop-standard.yml:56` en `:107`, elk soort `checkout`).
 Daarom: de ratel `bewijsDeelsLokaalRijen` hoort op 52, niet op de 49 van het
 besluit. De twee lezingen kosten hier 19, zonder INVOER 19, zonder de
 erfregel 20 en zonder beide 20 (strenger 38, 38, 39 en 39).
-`test/bewijsladder.test.js` houdt deze alinea bij de meter, zoals de grens.
+Deze alinea bewaart de donorverkenning. `test/bewijsladder.test.js` controleert
+de actuele bronplanmeting afzonderlijk; deze historische cijfers zijn geen
+uitvoeringsbewijs voor de gezamenlijke kandidaat.
 
 Hoe lang een volle ronde duurt, is hier niet gemeten. De proefdraai van 21
 december 2026 duurde samen ongeveer 143 minuten, maar daarvan was 84 de

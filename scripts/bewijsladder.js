@@ -24,8 +24,8 @@
                 .github/workflows (scripts/lib/werkstroom.js) en elke stap uit
                 scripts/slotsuite.js. Wat daar draait, draait; wat er niet
                 staat, bestaat voor deze meter niet.
-     GEMETEN    waar hij draait -- keten, lokaal of allebei. Dat is de
-                pariteitsvraag per sport in plaats van per poort.
+     BRONPLAN   waar uitvoering is ingericht -- keten, lokaal of allebei.
+                Dit bewijst geen geslaagde uitvoering op deze kandidaat.
      GEMETEN    wat hij achterlaat: schrijft dit mechanisme een register in de
                 wortel, en draagt dat register een stempel (commit + vuile
                 boom, scripts/lib/stempel.js)? Een bewijs zonder stempel hoort
@@ -78,7 +78,7 @@ const LADDER = [
       /schermfunctie\.js$/,
       /* de instroompoort naast de deltapoort: een nieuwe route komt met een
          toets (ZERO.md par. 7, weer aan sinds 18 oktober 2026) */
-      /nieuweroutes\.js$/] },
+      /nieuweroutes\.js$/, /voorbereidingsbewijs\.js"?$/] },
   { id: 'geraakt', naam: 'Wat kan deze wijziging raken', wat: 'de affected-graaf: welk bewijs moet opnieuw',
     patronen: [/impactbereik\.js$/, /veranderbereik\.js$/, /attributie\.js$/, /toetsroutes\.js$/, /verstrengeling\.js$/, /activering\.js$/,
       /pr-ready\.js$/,
@@ -333,6 +333,8 @@ function nieuwereInvoer(bron, register) {
 const GRADEN = ['onbekend', 'vermoed', 'gemeten', 'bewezen'];
 
 function graadVan(m) {
+  // Een bronplan bevat geen waargenomen uitslag van deze kandidaat.
+  if (m.meetwijze === 'bronplan') return m.lokaal || (m.keten || []).length ? 'vermoed' : 'onbekend';
   /* DRAAIT HIJ UBERHAUPT? Alleen dan weten we niets, en alleen dan is
      `onbekend` waar. Dit stond hier eerst op "geen register", en dat was
      aantoonbaar onjuist: scripts/check.js schrijft geen JSON en geeft wel
@@ -372,10 +374,12 @@ function graadSport(mechanismen) {
 function standVan(mechanismen) {
   const beide = mechanismen.filter(m => m.lokaal && m.keten.length && !(m.lokaalNiet || []).length);
   const gestempeld = beide.filter(m => m.register && m.stempel === true);
-  const metBewijs = gestempeld.filter(m => !(m.verouderdTegen || []).length);
+  const metBewijs = gestempeld.filter(m => m.meetwijze !== 'bronplan' && !(m.verouderdTegen || []).length);
   if (!mechanismen.length) return { stand: 'jaren', waarom: 'geen enkel mechanisme draait hiervoor' };
   if (metBewijs.length) return { stand: 'staat',
     waarom: metBewijs.length + ' mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter' };
+  if (mechanismen.some(m => m.meetwijze === 'bronplan')) return { stand: 'stap',
+    waarom: 'bronplan aanwezig; uitvoering en uitkomst op deze kandidaat niet vastgesteld' };
   /* Deels lokaal draait wel aan beide kanten, maar draagt geen `staat`: dan
      hoort de reden dat te zeggen, en niet "maar aan een kant". */
   const deels = mechanismen.filter(m => m.lokaal && m.keten.length && (m.lokaalNiet || []).length);
@@ -848,7 +852,7 @@ function meet(opties) {
          keten-stap van de Slotsuite telde (strikt, hierboven). Zonder dit
          stond een mechanisme dat alleen onder --alle draait, kaal als
          "beide". Alleen zichtbaar, net als standGewoneRonde. */
-      const m = { doel: r.doel, lokaal: !!r.lokaal, lokaalGewoneRonde: strikt.hier.has(r.doel), keten: [...r.keten].sort(),
+      const m = { meetwijze: 'bronplan', uitvoeringsbewijs: { stand: 'onbekend', bron: null }, doel: r.doel, lokaal: !!r.lokaal, lokaalGewoneRonde: strikt.hier.has(r.doel), keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
       const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route, werkstromen, merkSluiting);
@@ -884,7 +888,7 @@ function meet(opties) {
   /* WAT VAN NATURE ALLEEN IN DE KETEN KAN (eigenaarsbesluit D3, 21 december
      2026, scripts/lib/ketenklasse.js). Een mechanisme dat hier niet draait,
      krijgt `ketenEigen` als zijn rijen een klasse uit de gesloten verzameling
-     bewijzen; anders is het lokaliseerbaar en telt het in alleenKeten. De stand
+     bewijzen; anders is het lokaliseerbaar. Beide blijven in alleenKeten tellen. De stand
      en de graad lezen dat veld niet: een keten-eigen mechanisme draait hier niet,
      en dat blijft het voor zijn sport. Per doel een keer: een doel kan op meer
      sporten staan, en zijn rijen zijn dezelfde. */
@@ -901,7 +905,8 @@ function meet(opties) {
     .map(doel => ({ doel, slotsuite: strikt.andereVorm.has(doel),
       rijen: gewoon.filter(x => x.doel === doel).concat((gewoon.weggevallen || []).filter(x => x.doel === doel)) })),
   { werkstromen, profiel: aanwezig });
-  const striktKeten = m => !strikt.hier.has(m.doel) && !(striktKlassen.get(m.doel) || {}).klasse;
+  const striktKeten = m => !strikt.hier.has(m.doel);
+  const striktLokaliseerbaar = m => striktKeten(m) && !(striktKlassen.get(m.doel) || {}).klasse;
 
   const zonderTrede = [...keten.values()].filter(r => !gebruikt.has(r.doel))
     .map(r => ({ doel: r.doel, keten: [...r.keten].sort(), lokaal: !!r.lokaal }))
@@ -925,27 +930,24 @@ function meet(opties) {
     graadGemeten: sporten.filter(s => s.graad === 'gemeten').length,
     graadVermoed: sporten.filter(s => s.graad === 'vermoed').length,
     graadOnbekend: sporten.filter(s => s.graad === 'onbekend').length,
-    /* Eén doel kan meer sporten dienen: de eerste drie tellen doelen, de
-       laatste drie vermeldingen (een doel per sport waarop het staat).
-       SINDS BESLUIT D3 (21 december 2026) telt alleenKeten alleen wat hier KAN
-       draaien maar het nog niet doet (lokaliseerbaar, doel 0); ketenEigen telt
-       wat van nature alleen in de keten kan, met een klasse die zijn rijen
-       bewijzen. alleenKetenTotaal is hun som, en dat is wat alleenKeten tot
-       dan telde: zo leest de splitsing nooit als een daling. Voor de
-       vermeldingen geldt hetzelfde: vermeldingenAlleenKeten telt sinds D3
-       alleen de lokaliseerbare, en vermeldingenAlleenKetenTotaal is wat dat
-       veld tot dan telde (tegenkeuring D3 ronde 1). */
-    alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).map(m => m.doel))).size,
+    /* De bestaande alleenKeten-velden blijven de volledige noemer tellen.
+       Classificatie verklaart ontbrekende lokale routes, zonder de grens te
+       veranderen. De uitsplitsing is aanvullend; Totaal blijft een alias. */
+    alleenKetenLokaliseerbaar: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).map(m => m.doel))).size,
     ketenEigen: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).map(m => m.doel))).size,
+    alleenKeten: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
     alleenKetenTotaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal).map(m => m.doel))).size,
-    vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).length, 0),
+    vermeldingenAlleenKetenLokaliseerbaar: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && !m.ketenEigen).length, 0),
     vermeldingenKetenEigen: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal && m.ketenEigen).length, 0),
+    vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
     vermeldingenAlleenKetenTotaal: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
     /* WAT alleenKeten ZOU ZIJN ALS ALLEEN DE KETEN-STAP VAN DE SLOTSUITE
        TELDE (eigenaarsbesluit van 21 december 2026). De maat is de volledige
        lokale ronde (VOLLEDIGE_RONDE); wat alleen onder --alle draait, draait
        niet in de Slotsuite, en dit getal zegt hoeveel dat scheelt. Geen
        norm: een zichtbaar getal naast alleenKeten. */
+    alleenKetenGewoneRondeLokaliseerbaar: new Set(sporten.flatMap(s => s.mechanismen.filter(striktLokaliseerbaar).map(m => m.doel))).size,
+    vermeldingenAlleenKetenGewoneRondeLokaliseerbaar: sporten.reduce((n, s) => n + s.mechanismen.filter(striktLokaliseerbaar).length, 0),
     alleenKetenGewoneRonde: new Set(sporten.flatMap(s => s.mechanismen.filter(striktKeten).map(m => m.doel))).size,
     vermeldingenAlleenKetenGewoneRonde: sporten.reduce((n, s) => n + s.mechanismen.filter(striktKeten).length, 0),
     /* De sporten op die maat (standGewoneRonde per sport). Geen norm. */
@@ -977,19 +979,20 @@ function meet(opties) {
   };
   const t = telling;
   const alleenVol = sporten.filter(s => s.stand === 'staat' && s.standGewoneRonde !== 'staat').map(s => s.id);
-  return { sporten, zonderTrede, profiel,
+  return { meetwijze: 'bronplan', lokaleBeschikbaarheid: 'gepland',
+    uitvoeringsbewijs: { stand: 'onbekend', bron: null }, sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want
        scripts/meetkeuring.js leest ze samen: een uitleg zonder grens leest als
        een dekkende garantie, een grens zonder uitleg zegt niet waarover. */
     uitleg: 'Welk bewijsmechanisme op welke sport van de bewijsladder staat, afgeleid uit de '
       + 'keten in .github/workflows en uit de scripts zelf. Per sport de stand (staat, een stap '
-      + 'weg, bestaat niet) en per mechanisme of het lokaal draait, alleen in de keten, of beide.',
+      + 'weg, bestaat niet) en per mechanisme waar uitvoering is gepland: lokaal, in de keten, of beide. Werkelijke uitvoering is niet vastgesteld.',
     /* WAT DEZE UITSLAG NIET AANTOONT, en dat hoort in het REGISTER en niet
        alleen in de kop van dit bestand: zonder die zin leest "6 sporten staan"
        als een dekkende garantie. test/meetkeuring.test.js dwingt het af, en
        betrapte deze meter er meteen op. */
     grens: 'De SPORTEN zijn verklaard en niet gemeten: dat een soort bewijs hier ontbreekt, ' +
-      'zegt deze meter niet. Van de mechanismen erop meet hij dat ze DRAAIEN en waar -- niet ' +
+      'zegt deze meter niet. Van de mechanismen erop leest hij waar uitvoering GEPLAND is. Een stempel of plan bewijst geen geslaagde run op deze kandidaat. Niet vastgesteld is ' +
       'of het bewijs dat ze leveren goed is, en niet of het genoeg is. Wat hier niet draait, telt in twee getallen met een som ' +
       '(eigenaarsbesluit D3): `ketenEigen` telt de mechanismen die van nature alleen in de keten kunnen, en elk draagt in `ketenEigen` een ' +
       'klasse uit een gesloten verzameling met per rij het bewijs (scripts/lib/ketenklasse.js: een geheim dat de rij gebruikt en zonder welk het ' +
@@ -997,7 +1000,7 @@ function meet(opties) {
       'een andere run noemt, macOS zolang D8 niet besloten is en met een anker in de code dat het script zonder macOS niet kan wat de rij vraagt, ' +
       'of dat zijn invoer een kandidaat is die alleen een build op macOS maakt (ZONDER_MACOS, per vorm van de rij), en op een ' +
       'kleine restlijst met de code die het bewijs draagt de live productie en de duur van de GitHub-runners; wie alleen leest wat zulke mechanismen ' +
-      'in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt de rest, ' +
+      'in zijn job maken, erft hun klasse, en `producent` noemt ze); `alleenKeten` telt het volledige totaal, `alleenKetenLokaliseerbaar` de rest, ' +
       'wat hier kan draaien maar het nog niet doet. De erfregel (triage) en de grond INVOER (native-release attest en verify) zijn lezingen ' +
       'van deze tak en geen besluit van de eigenaar; INVOER geldt alleen met de grendel van de erfregel, en de echte release-native.yml ' +
       'haalt die niet, dus telt native-release in alleenKeten. Een download van een andere run telt voor INVOER alleen als elke upload met ' +
@@ -1025,10 +1028,9 @@ function meet(opties) {
       ' Afgewezen: "Alleen wat de Slotsuite draait" en "Slotsuite draait --alle mee". Hoe lang een ' +
       'volle ronde duurt, is hier niet gemeten: de proefdraai van 21 december 2026 duurde samen ongeveer 143 minuten, waarvan 84 de meetronde, ' +
       'die ook onder --alle niet meer draait (soort `producent`), en de rest was geen volle ronde (tot-crash, backupcontainerproef en wetwacht ' +
-      'zakten binnen twee minuten, en de herspeelde job norm stopte na de norm). Gemeten met mutanten op 21 december 2026, op die maat, ' +
-      'sinds de Slotsuite de storm van ronde.yml#beproeving in zijn vorm draait en haar keten-laag webkit eist: alleenKeten is 19, zonder ' +
-      'INVOER 19, zonder de erfregel 20 en zonder beide 20, dus alle vier onder het doel van 21 ' +
-      '(alleenKetenGewoneRonde: 38, zonder INVOER 38, zonder de erfregel 39 en zonder beide 39). ' +
+      'zakten binnen twee minuten, en de herspeelde job norm stopte na de norm). ' +
+      'De donorverkenning splitste 29 doelen in 19 lokaliseerbare en 10 keten-eigen doelen. Dat donortotaal lag boven de bestaande grens21; ' +
+      'de uitsplitsing is geen normverbetering en geen uitgevoerde proef op deze kandidaat. ' +
       'Heeft een doel een rij zonder klasse (een artefact uit dezelfde run, een voorziening, een ' +
       'tweede checkout, een besluit dat nog open staat), dan telt het in alleenKeten. `alleenKetenTotaal` is de som, en de stand en de graad van ' +
       'een sport veranderen er niet door: een keten-eigen mechanisme draait hier niet. Een klasse zegt waarom het hier niet kan, niet dat het ' +
@@ -1068,6 +1070,8 @@ function meet(opties) {
    de volledige lokale ronde, en dat staat erbij: anders leest "beide" als "de
    Slotsuite draait dit" (naherstel 2 van de maat, tegenkeuring, eerlijkheid). */
 function etiketVan(m) {
+  if (m.meetwijze === 'bronplan') return 'gepland: ' +
+    etiketVan({ ...m, meetwijze: undefined }) + '; uitvoering onbekend';
   if (!m.keten.length) return 'alleen lokaal';
   if (!m.lokaal) return m.ketenEigen ? 'alleen de keten, keten-eigen (' + m.ketenEigen.klasse + ')' : 'ALLEEN DE KETEN';
   const vol = m.lokaalGewoneRonde ? '' : ', alleen in de volledige lokale ronde en niet in de Slotsuite';
@@ -1104,7 +1108,7 @@ function registerInhoud(uitslag, stempel) {
    lezen was, `gegroeid` de doelen zonder sport die het register niet kende,
    `profiel` en `telling` wat er staat tegen wat er gemeten is. */
 function controle(uitslag, oud) {
-  if (!oud) return { register: false, gegroeid: [], profiel: null, telling: [] };
+  if (!oud) return { register: false, gegroeid: [], profiel: null, telling: [], semantiek: false };
   const gegroeid = uitslag.zonderTrede.filter(z => !(oud.zonderTrede || []).some(o => o.doel === z.doel));
   const was = (oud.stempel || {}).profiel || null;
   const zelfde = !!was && was.soort === uitslag.profiel.soort &&
@@ -1112,7 +1116,12 @@ function controle(uitslag, oud) {
   const t = oud.telling || {};
   const telling = [...new Set(Object.keys(uitslag.telling).concat(Object.keys(t)))]
     .filter(k => t[k] !== uitslag.telling[k]).map(k => ({ sleutel: k, register: t[k], vers: uitslag.telling[k] }));
-  return { register: true, gegroeid, profiel: zelfde ? null : { register: was, vers: uitslag.profiel }, telling };
+  const betekenis = u => ({ meetwijze: u.meetwijze, lokaleBeschikbaarheid: u.lokaleBeschikbaarheid,
+    uitvoeringsbewijs: u.uitvoeringsbewijs, sporten: (u.sporten || []).map(s => ({ id: s.id, stand: s.stand,
+      standGewoneRonde: s.standGewoneRonde, graad: s.graad, mechanismen: (s.mechanismen || []).map(m => ({
+        doel: m.doel, meetwijze: m.meetwijze, uitvoeringsbewijs: m.uitvoeringsbewijs, graad: m.graad })) })) });
+  const semantiek = JSON.stringify(betekenis(oud)) !== JSON.stringify(betekenis(uitslag));
+  return { register: true, gegroeid, profiel: zelfde ? null : { register: was, vers: uitslag.profiel }, telling, semantiek };
 }
 
 module.exports = { ketenPlan, gewoneRondePlan, VOLLEDIGE_RONDE, LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, profielOordeel, registerInhoud, kwalificatieRoute,
@@ -1156,20 +1165,21 @@ if (require.main === module) {
       toon(c.profiel.vers) + ' gemeten): het getal geldt voor het profiel in het stempel');
     for (const v of c.telling) console.error(naam + ' loopt achter op telling.' + v.sleutel + ' (' + toon(v.register) + ' vastgelegd, ' +
       toon(v.vers) + ' gemeten)');
-    if (c.profiel || c.telling.length) {
+    if (c.semantiek) console.error(naam + ' loopt achter op bronplan- of uitvoeringsbetekenis; een plan is geen uitgevoerde proef');
+    if (c.profiel || c.telling.length || c.semantiek) {
       console.error('draai: npm run bewijsladder:vast op een schone boom, en commit het register.');
       process.exitCode = 1;
     }
     if (process.exitCode) return;
     console.log('De bewijsladder klopt met de keten en met ' + naam + ': ' + uitslag.telling.mechanismen + ' mechanismen op ' +
       uitslag.telling.sporten + ' sporten, ' + uitslag.zonderTrede.length + ' zonder sport, ' + uitslag.telling.alleenKetenTotaal +
-      ' alleen in de keten (' + uitslag.telling.alleenKeten + ' lokaliseerbaar, ' + uitslag.telling.ketenEigen + ' keten-eigen), op het profiel ' +
+      ' alleen in de keten (' + uitslag.telling.alleenKetenLokaliseerbaar + ' lokaliseerbaar, ' + uitslag.telling.ketenEigen + ' keten-eigen), op het profiel ' +
       uitslag.profiel.aanwezig.join(', ') + ' (ongewijzigd).');
     return;
   }
 
   console.log('\n' + K.vet + 'DE BEWIJSLADDER' + K.uit + K.dim +
-    ' -- de sporten zijn verklaard, de mechanismen erop zijn gemeten' + K.uit + '\n');
+    ' -- bronplan van verklaarde sporten en geplande mechanismen; uitvoering onbekend' + K.uit + '\n');
   for (const s of uitslag.sporten) {
     const kleur = s.stand === 'staat' ? K.groen : s.stand === 'jaren' ? K.rood : K.geel;
     /* DE GRAAD STAAT ERNAAST EN NIET ERACHTER. Een sport kan `staat` zijn en
@@ -1198,12 +1208,12 @@ if (require.main === module) {
   }
   const t = uitslag.telling;
   console.log('  ' + t.staat + ' staat, ' + t.stap + ' een stap weg, ' + t.jaren + ' bestaat niet; ' +
-    t.alleenKetenTotaal + ' mechanisme(n) draaien alleen in de keten (' + t.alleenKeten + ' lokaliseerbaar, ' + t.ketenEigen +
+    t.alleenKetenTotaal + ' mechanisme(n) draaien alleen in de keten (' + t.alleenKetenLokaliseerbaar + ' lokaliseerbaar, ' + t.ketenEigen +
     ' keten-eigen), ' + t.deelsLokaal + ' lokaal maar niet volledig (' +
     t.deelsLokaalRijen + ' stap(pen) alleen in de keten), ' +
     t.herleid + ' lokaal alleen in een herleide vorm, ' + t.zonderTrede + ' zonder sport.');
   console.log('  ' + K.dim + 'Als alleen de keten-stap van de Slotsuite telde: ' + t.staatGewoneRonde + ' staat, ' + t.stapGewoneRonde +
-    ' een stap weg, en ' + t.alleenKetenGewoneRonde + ' lokaliseerbaar alleen in de keten.' + K.uit);
+    ' een stap weg, en ' + t.alleenKetenGewoneRonde + ' in totaal alleen in de keten.' + K.uit);
   console.log('  ' + K.dim + 'Er staat met opzet geen samengesteld oordeel onder deze tabel (KEURING.md par. 5).' + K.uit + '\n');
 
   /* ALLEEN OP EEN SCHONE BOOM (stap 13). --controle houdt dit register nu tegen

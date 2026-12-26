@@ -173,6 +173,11 @@ test('een herleide rij telt als lokaal, en het mechanisme noemt de vorm', t => {
     rij('scripts/normverval.js', 'draait', 477, []),
     rij('scripts/attributie.js', 'gedekt', 700, [h])
   ]);
+  // De productiepoort zit inmiddels in pr-ready; deze vormproef krijgt
+  // daarom expliciete workflowrijen en blijft onafhankelijk van die montage.
+  const W = require('../scripts/lib/werkstroom');
+  const poorten = W.poorten();
+  t.mock.method(W, 'poorten', () => poorten.concat({ soort: 'toets', doel: 'scripts/deltapoort.js', werkstroom: 'ci.yml', aanleiding: ['push'] }));
   const uit = meet();
   const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m('scripts/deltapoort.js').lokaal, true);
@@ -571,7 +576,7 @@ const versRegister = uit => JSON.parse(JSON.stringify(ladder.registerInhoud(uit,
 
 test('--controle: een register met een ander getal of een ander profiel loopt achter', () => {
   const uit = meet();
-  assert.deepEqual(ladder.controle(uit, versRegister(uit)), { register: true, gegroeid: [], profiel: null, telling: [] });
+  assert.deepEqual(ladder.controle(uit, versRegister(uit)), { register: true, gegroeid: [], profiel: null, telling: [], semantiek: false });
 
   const lager = versRegister(uit);
   lager.telling.alleenKeten -= 2;
@@ -656,35 +661,20 @@ test('BEWIJSLADDER.json wordt alleen op een schone boom vastgelegd', () => {
   assert.equal(sv.achterVlag, sv.schrijfplekken, 'en alleen achter --vastleggen');
 });
 
-/* De deltapoort is hier lokaal alleen in de herleide vorm, en alleen omdat het
-   profiel origin/main en een schone checkout heeft. Haal een van beide uit wat
-   de Slotsuite eist, en hij is het niet meer: de voorziening ontbreekt, en dan
-   ook de vorm. Vroeger zette deze toets de stand van de machine; die telt niet
-   meer, het profiel wel. */
-const deltapoort = uit => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
-const zonderEis = naam => require('../scripts/slotsuite.js').LAGEN.map(l => l.eist ? { ...l, eist: l.eist.filter(n => n !== naam) } : l);
-
-test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', () => {
-  const uit = meet();
-  const m = deltapoort(uit);
-  assert.ok(m, 'de deltapoort staat op de ladder');
-  assert.equal(m.lokaal, true, 'origin/main en een schone checkout staan in het profiel: de herleide deltapoort hoort lokaal te zijn');
-  assert.ok((m.herleiding || []).length, 'lokaal zonder dat het register de vorm noemt');
-  for (const x of m.herleiding) {
-    assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');
-    assert.match(x.vorm, /^(?:push|workflow_dispatch)(?:\/(?:push|workflow_dispatch))?$/);
-  }
-  assert.equal(m.alleenHerleid, true);
-  assert.ok(uit.telling.herleid >= 1);
-
-  for (const naam of ['gitref:origin/main', 'schone-checkout']) {
-    const ander = meet({ lagen: zonderEis(naam) });
-    assert.ok(!ander.profiel.aanwezig.includes(naam), naam);
-    assert.equal(deltapoort(ander).lokaal, false, naam + ' buiten het profiel: de voorziening ontbreekt, en dan ook de vorm');
-    assert.equal(deltapoort(ander).herleiding, undefined);
-    assert.equal(ander.telling.herleid, 0);
-    assert.ok(ander.telling.alleenKeten > uit.telling.alleenKeten, 'een ander profiel, een ander getal');
-  }
+/* P0 consolideert de deltapoort onder de gedeelde voorbereiding.
+   De ladder telt die wrapper; deze proef bewaakt de binnenliggende bronstap. */
+test('de deltapoort blijft in de gedeelde voorbereiding en wordt niet dubbel als losse CI-poort geteld', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const poorten = W.poorten();
+  assert.ok(poorten.some(p => p.doel === 'scripts/pr-ready.js' && p.opdracht.includes('voorbereiding')));
+  assert.ok(!poorten.some(p => p.doel === 'scripts/deltapoort.js'));
+  const stappen = require('../scripts/lib/pr-voorbereiding').STAPPEN;
+  assert.deepEqual(stappen.filter(s => s.id === 'delta'), [
+    { fase: 'bron', id: 'delta', script: 'scripts/deltapoort.js', args: ['--toon'] }
+  ]);
+  const mechanismen = meet().sporten.flatMap(s => s.mechanismen);
+  assert.ok(mechanismen.some(m => m.doel === 'scripts/pr-ready.js'));
+  assert.ok(!mechanismen.some(m => m.doel === 'scripts/deltapoort.js'));
 });
 
 /* DE CENSUS ZONDER ZIJN PRODUCENT (herstelronde 7). ronde.yml:705 (`npm run
@@ -699,7 +689,7 @@ test('samenhang leest een bestand dat zijn job in de keten eerst maakt, en is da
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/samenhang.js');
   assert.ok(m, 'samenhang staat op de ladder');
   assert.equal(m.lokaal, false);
-  const rij = (m.andereVorm || []).find(x => x.rij === 'ronde.yml:705');
+  const rij = (m.andereVorm || []).find(x => x.opdracht === 'npm run samenhang' && x.rij.startsWith('ronde.yml:'));
   assert.ok(rij, JSON.stringify(m));
   assert.equal(rij.soortReden, 'producent');
   assert.match(rij.waarom, /DEKKING-LCOV\.info/);
@@ -757,7 +747,7 @@ test('wat alleen in de keten draait, wordt geteld en niet verzwegen', () => {
   const nietHier = uit.sporten.flatMap(s => s.mechanismen.filter(m => !m.lokaal));
   const alleenKeten = nietHier.filter(m => !m.ketenEigen).map(m => m.doel);
   const eigen = nietHier.filter(m => m.ketenEigen).map(m => m.doel);
-  assert.equal(uit.telling.vermeldingenAlleenKeten, alleenKeten.length);
+  assert.equal(uit.telling.vermeldingenAlleenKetenLokaliseerbaar, alleenKeten.length);
   /* DE SOM VAN DE VERMELDINGEN (tegenkeuring D3 ronde 1). Het commentaar zei
      dat vermeldingenAlleenKeten alle ruwe vermeldingen bewaart, maar sinds D3
      telt hij alleen de lokaliseerbare. De keten-eigen vermeldingen en hun som
@@ -765,17 +755,19 @@ test('wat alleen in de keten draait, wordt geteld en niet verzwegen', () => {
      getal nooit als een daling. */
   assert.equal(uit.telling.vermeldingenKetenEigen, eigen.length);
   assert.equal(uit.telling.vermeldingenAlleenKetenTotaal, nietHier.length);
-  assert.equal(uit.telling.vermeldingenAlleenKetenTotaal, uit.telling.vermeldingenAlleenKeten + uit.telling.vermeldingenKetenEigen, 'de som klopt niet');
-  assert.equal(uit.telling.alleenKeten, new Set(alleenKeten).size);
+  assert.equal(uit.telling.vermeldingenAlleenKetenTotaal, uit.telling.vermeldingenAlleenKetenLokaliseerbaar + uit.telling.vermeldingenKetenEigen, 'de som klopt niet');
+  assert.equal(uit.telling.alleenKetenLokaliseerbaar, new Set(alleenKeten).size);
   assert.equal(uit.telling.ketenEigen, new Set(eigen).size);
   for (const doel of nietHier.map(m => m.doel)) assert.ok(doel, 'een mechanisme zonder naam telt niet mee');
   /* DE SOM (eigenaarsbesluit D3). alleenKetenTotaal is wat alleenKeten voor de
      splitsing telde, en de splitsing schuift alleen tussen de twee: een doel
      staat op elke sport in hetzelfde getal. */
   assert.equal(uit.telling.alleenKetenTotaal, new Set(nietHier.map(m => m.doel)).size);
-  assert.equal(uit.telling.alleenKetenTotaal, uit.telling.alleenKeten + uit.telling.ketenEigen, 'de som klopt niet');
+  assert.equal(uit.telling.alleenKetenTotaal, uit.telling.alleenKetenLokaliseerbaar + uit.telling.ketenEigen, 'de som klopt niet');
   assert.deepEqual(alleenKeten.filter(d => eigen.includes(d)), [], 'een doel is op de ene sport keten-eigen en op de andere niet');
-  assert.ok(uit.telling.ketenEigen > 0 && uit.telling.alleenKeten > 0, 'de splitsing deelt niets');
+  assert.ok(uit.telling.ketenEigen > 0 && uit.telling.alleenKetenLokaliseerbaar > 0, 'de splitsing deelt niets');
+  assert.equal(uit.telling.alleenKeten, uit.telling.alleenKetenTotaal, 'de bestaande norm leest het hele totaal');
+  assert.equal(uit.telling.vermeldingenAlleenKeten, nietHier.length);
 });
 
 /* DE SPLITSING VERANDERT GEEN SPORT (eigenaarsbesluit D3). Een keten-eigen
@@ -804,13 +796,14 @@ test('de splitsing verandert geen sport: dezelfde stand, graad en mechanismen al
   assert.equal(zonder.telling.alleenKeten, met.telling.alleenKetenTotaal);
   assert.equal(zonder.telling.vermeldingenKetenEigen, 0);
   assert.equal(zonder.telling.vermeldingenAlleenKeten, met.telling.vermeldingenAlleenKetenTotaal);
-  /* Het strengere getal splitst op dezelfde regel (A2): zonder klassen telt het
-     ook de keten-eigen doelen, en dat zijn dezelfde. */
-  assert.equal(zonder.telling.alleenKetenGewoneRonde - met.telling.alleenKetenGewoneRonde, met.telling.ketenEigen,
-    'het strengere getal splitst andere keten-eigen doelen af dan de telling');
-  assert.equal(zonder.telling.vermeldingenAlleenKetenGewoneRonde - met.telling.vermeldingenAlleenKetenGewoneRonde, met.telling.vermeldingenKetenEigen);
-  const { alleenKeten, ketenEigen, vermeldingenAlleenKeten, vermeldingenKetenEigen, alleenKetenGewoneRonde, vermeldingenAlleenKetenGewoneRonde, ...rest } = met.telling;
-  const { alleenKeten: a, ketenEigen: k, vermeldingenAlleenKeten: v, vermeldingenKetenEigen: ve, alleenKetenGewoneRonde: g, vermeldingenAlleenKetenGewoneRonde: vg, ...restZonder } = zonder.telling;
+  assert.equal(zonder.telling.alleenKetenGewoneRonde, met.telling.alleenKetenGewoneRonde,
+    'classificatie verlaagt ook het strengere totaal niet');
+  assert.equal(zonder.telling.vermeldingenAlleenKetenGewoneRonde, met.telling.vermeldingenAlleenKetenGewoneRonde);
+  assert.equal(zonder.telling.alleenKetenGewoneRondeLokaliseerbaar - met.telling.alleenKetenGewoneRondeLokaliseerbaar, met.telling.ketenEigen);
+  const { alleenKetenLokaliseerbaar, ketenEigen, vermeldingenAlleenKetenLokaliseerbaar, vermeldingenKetenEigen,
+    alleenKetenGewoneRondeLokaliseerbaar, vermeldingenAlleenKetenGewoneRondeLokaliseerbaar, ...rest } = met.telling;
+  const { alleenKetenLokaliseerbaar: a, ketenEigen: k, vermeldingenAlleenKetenLokaliseerbaar: v, vermeldingenKetenEigen: ve,
+    alleenKetenGewoneRondeLokaliseerbaar: g, vermeldingenAlleenKetenGewoneRondeLokaliseerbaar: vg, ...restZonder } = zonder.telling;
   assert.deepEqual(rest, restZonder, 'de splitsing raakt een ander getal');
 });
 
@@ -932,7 +925,8 @@ test('een keten-eigen doel met een lokaliseerbare weggevallen tweeling, telt in 
   t.mock.restoreAll();
   assert.equal(van(met).lokaal, false);
   assert.equal(van(met).ketenEigen, undefined, JSON.stringify(van(met).ketenEigen));
-  assert.equal(met.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(met.telling.alleenKetenLokaliseerbaar, uit.telling.alleenKetenLokaliseerbaar + 1);
+  assert.equal(met.telling.alleenKeten, uit.telling.alleenKeten);
   assert.equal(met.telling.ketenEigen, uit.telling.ketenEigen - 1);
   assert.equal(met.telling.alleenKetenTotaal, uit.telling.alleenKetenTotaal);
 });
@@ -990,7 +984,8 @@ test('een keten-eigen doel dat de Slotsuite in een andere vorm draait, blijft ke
   assert.equal(sonde(zelfde).lokaal, true);
   assert.equal(sonde(zelfde).ketenEigen, undefined);
   assert.equal(triage(zelfde).ketenEigen, undefined, 'de triage leest sonde.json van een doel dat hier draait');
-  assert.equal(zelfde.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(zelfde.telling.alleenKetenLokaliseerbaar, uit.telling.alleenKetenLokaliseerbaar + 1);
+  assert.equal(zelfde.telling.alleenKeten, uit.telling.alleenKeten - 1);
   assert.equal(zelfde.telling.ketenEigen, uit.telling.ketenEigen - 2);
 });
 
@@ -1106,12 +1101,10 @@ test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze
   assert.match(uit.grens, /De erfregel \(triage\) en de grond INVOER \(native-release attest en verify\) zijn lezingen van deze tak en geen besluit van de eigenaar/);
   /* Een download van een andere run: de werkstromen van DEZE boom, niet die van die run (naherstel 1, tegenkeuring). */
   assert.match(uit.grens, /in de werkstromen van deze boom van een build op macOS komt; welke versie van de werkstroom die andere run draaide, is lokaal niet na te gaan/);
-  const prijs = /Gemeten met mutanten op [^:]+: alleenKeten is (\d+), zonder INVOER (\d+), zonder de erfregel (\d+) en zonder beide (\d+)/.exec(uit.grens);
-  assert.ok(prijs, 'de grens noemt niet wat de twee lezingen kosten');
-  assert.equal(Number(prijs[1]), uit.telling.alleenKeten, 'de prijs in de grens hoort bij een andere telling: meet hem opnieuw met mutanten');
-  const streng = /\(alleenKetenGewoneRonde: (\d+), zonder INVOER (\d+), zonder de erfregel (\d+) en zonder beide (\d+)\)/.exec(uit.grens);
-  assert.ok(streng, 'de grens noemt niet wat de twee lezingen in het strengere getal kosten');
-  assert.equal(Number(streng[1]), uit.telling.alleenKetenGewoneRonde, 'de strenge prijs hoort bij een andere telling: meet hem opnieuw met mutanten');
+  assert.match(uit.grens, /donortotaal lag boven de bestaande grens21/);
+  assert.match(uit.grens, /geen normverbetering en geen uitgevoerde proef/);
+  assert.equal(uit.telling.alleenKeten, uit.telling.alleenKetenLokaliseerbaar + uit.telling.ketenEigen);
+
 });
 
 /* DE EINDKOP IN KEURING.md PAR. 7 IS DIE VAN DE METER (integratie, 22
@@ -1126,30 +1119,13 @@ test('de grens zegt dat de erfregel en de grond INVOER lezingen zijn, met wat ze
    par. 7 nu ook: precies een alinea noemt de eindkop, met de getallen van de
    meter, de ratel op zijn deelsLokaalRijen en de prijs bij zijn alleenKeten.
    De kop van ketenklasse.js noemt geen prijs van nu, maar wijst naar de grens. */
-test('KEURING.md par. 7 noemt een eindkop, en dat is de telling van de meter', () => {
-  const fs = require('fs'), path = require('path');
-  const t = meet().telling;
-  const tekst = fs.readFileSync(path.join(__dirname, '..', 'KEURING.md'), 'utf8');
-  const van = tekst.indexOf('\n## 7. '), tot = tekst.indexOf('\n## 8. ');
-  assert.ok(van >= 0 && tot > van, 'KEURING.md heeft geen par. 7 voor par. 8');
-  const kop = tekst.slice(van, tot).split(/\n\s*\n/).map(a => a.replace(/\s+/g, ' ')).filter(a => /eindkop van deze tak/.test(a));
-  assert.equal(kop.length, 1, 'par. 7 noemt de eindkop van deze tak niet in precies een alinea');
-  const getal = (re, wat) => { const m = re.exec(kop[0]); assert.ok(m, 'de eindkop noemt ' + wat + ' niet'); return m.slice(1).map(Number); };
-  assert.deepEqual(getal(/`alleenKeten` (\d+), `ketenEigen` (\d+), `alleenKetenTotaal` (\d+) \(vermeldingen (\d+), (\d+) en (\d+)\)/, 'de telling'),
-    [t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal]);
-  assert.deepEqual(getal(/als alleen de keten-stap van de Slotsuite telde, `alleenKeten` (\d+) \(vermeldingen (\d+)\)/, 'het strengere getal'),
-    [t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde]);
-  assert.deepEqual(getal(/`deelsLokaal` (\d+), `deelsLokaalRijen` (\d+), `deelsLokaalRedenen` (\d+), `herleid` (\d+), en de sporten staan (\d+) en stap (\d+)/, 'de rest'),
-    [t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid, t.staat, t.stap]);
-  assert.deepEqual(getal(/als alleen de keten-stap van de Slotsuite telde, stonden de sporten (\d+) en stap (\d+)/, 'de sporten op de strengere maat'),
-    [t.staatGewoneRonde, t.stapGewoneRonde]);
-  assert.deepEqual(getal(/de ratel `bewijsDeelsLokaalRijen` hoort op (\d+)/, 'de ratel'), [t.deelsLokaalRijen]);
-  assert.deepEqual(getal(/(\d+), zonder INVOER \d+, zonder de erfregel \d+ en zonder beide \d+/, 'de prijs'), [t.alleenKeten]);
-  assert.deepEqual(getal(/\(strenger (\d+), \d+, \d+ en \d+\)/, 'de strenge prijs'), [t.alleenKetenGewoneRonde]);
-  const kk = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'lib', 'ketenklasse.js'), 'utf8');
-  const kkKop = kk.slice(0, kk.indexOf('*/')).replace(/\s+/g, ' ');
-  assert.doesNotMatch(kkKop, /Dat is ook de prijs/, 'de kop van ketenklasse.js noemt een prijs als stand van nu');
-  assert.match(kkKop, /De stand van nu staat in de grens van scripts\/bewijsladder\.js/);
+test('KEURING bewaart donorhistorie zonder die als actuele gezamenlijke meting te presenteren', () => {
+  const tekst = require('fs').readFileSync(require('path').join(__dirname, '..', 'KEURING.md'), 'utf8');
+  assert.match(tekst, /eerdere donorverkenningen hieronder blijven historisch bewijs/);
+  assert.match(tekst, /volledige noemer en grens \*\*21\*\*/);
+  assert.match(tekst, /kandidaatgebonden runbewijs blijven uitvoering en uitkomst onbekend/);
+  assert.doesNotMatch(tekst, /(?:Gemeten op de|De) eindkop van deze tak/);
+  assert.match(tekst, /Historische donorverkenning op8033d8d/);
 });
 
 /* ============================================================================
@@ -1579,7 +1555,7 @@ test('de tabel zegt bij elk mechanisme dat alleen in de volledige lokale ronde d
   const ZIN = 'alleen in de volledige lokale ronde en niet in de Slotsuite';
   assert.ok(ms.some(alleenVol), 'herzie deze toets: de Slotsuite draait nu elk lokaal mechanisme');
   for (const m of ms) assert.equal(L.etiketVan(m).includes(ZIN), alleenVol(m), m.doel + ': ' + L.etiketVan(m));
-  assert.ok(L.etiketVan(ms.find(m => m.doel === 'git diff')).startsWith('beide, ' + ZIN), 'git diff, zonder lokaalNiet');
+  assert.ok(L.etiketVan(ms.find(m => m.doel === 'git diff')).startsWith('gepland: beide, ' + ZIN), 'git diff, zonder lokaalNiet');
   /* Elke tak van etiketVan op een fixture (slotherstel, tegenkeuring 3, code,
      mutant BE1). De echte gegevens kennen geen herleid mechanisme dat alleen in
      de volledige ronde draait: de keten-stap draait de deltapoort en het
@@ -1618,23 +1594,31 @@ test('de tabel zegt bij elk mechanisme dat alleen in de volledige lokale ronde d
    hier nooit gedraaid zijn. Hier: het gedrag zelf, en dat par. 7 en de kop
    het zeggen. En "ongeveer 2,5 uur" is het etiket van de keuze en geen
    gemeten duur: overal waar het staat, staat het zo. */
-test('de volledige ronde zakt niet op een voorziening die hier ontbreekt, en par. 7, de kop en de grens zeggen dat', t => {
+test('de volledige ronde zakt niet op een voorziening die hier ontbreekt, en par. 7, de kop en de grens zeggen dat', async t => {
   const fs = require('fs'), path = require('path'), os = require('os');
   const L = require('../scripts/bewijsladder');
   const ci = require('../scripts/ci-lokaal');
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const webkit = L.ketenPlan(LAGEN, L.referentieprofiel(LAGEN))
     .filter(r => ['test/kantoordeur.e2e.js', 'test/mobile-content.e2e.js'].includes(r.doel) && r.stand === 'draait');
-  assert.deepEqual(webkit.map(r => r.gat.werkstroom + ':' + r.gat.regel).sort(), ['desktop-standard.yml:107', 'desktop-standard.yml:56'],
+  assert.deepEqual(webkit.map(r => r.gat.werkstroom + ':' + r.gat.regel).sort(), ['desktop-standard.yml:114', 'desktop-standard.yml:62'],
     'op het referentieprofiel draaien de twee WebKit-rijen');
   /* Een machine zonder webkit: dezelfde rijen, bij de start `voorziening`. */
   const hier = webkit.map(r => Object.assign(Object.create(Object.getPrototypeOf(r)), r, { stand: 'voorziening', waarom: 'webkit ontbreekt hier' }));
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-volle-ronde-'));
+  const repo = path.join(map, 'repo');
+  fs.mkdirSync(repo);
+  const git = args => require('node:child_process').execFileSync('git', args, {
+    cwd: repo, env: require('../scripts/lib/stempel').gitOmgeving(), stdio: 'pipe'
+  });
+  git(['init', '-q']);
+  git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--allow-empty', '-qm', 'fixture']);
+  const bronpoort = async root => ({ kandidaat: require('../scripts/lib/pr-voorbereiding').kandidaat(root) });
   const regels = [];
   let code;
   t.mock.method(console, 'log', (...a) => { regels.push(a.join(' ')); });
   try {
-    code = ci.ronde({ argv: [process.execPath, ...L.VOLLEDIGE_RONDE], rijen: hier, extern: [], register: path.join(map, 'register.json'),
+    code = await ci.ronde({ wortel: repo, bronpoort, argv: [process.execPath, ...L.VOLLEDIGE_RONDE], rijen: hier, extern: [], register: path.join(map, 'register.json'), hostslot: path.join(map, 'host.lock'),
       log: () => {}, draai: () => { throw new Error('in deze ronde draait niets'); } });
   } finally {
     t.mock.restoreAll();
@@ -1847,6 +1831,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
   assert.deepEqual(keten, [
+    'node \"$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js\"',
     'node tooling/scripts/mutationproof.js',
     'npm run afbouw:software',
     'scripts/beproeving-ci-bewijs.js',
@@ -1882,7 +1867,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'test/native-artifact.test.js',
   ]);
   /* De splitsing van D3: welke van hen keten-eigen zijn, en met welke klasse.
-     De rest is lokaliseerbaar en telt in alleenKeten. */
+     Alle mechanismen blijven in alleenKeten; de lokaliseerbare deelverzameling staat apart. */
   assert.deepEqual(Object.fromEntries(m.sporten.flatMap(s => s.mechanismen).filter(x => x.ketenEigen).map(x => [x.doel, x.ketenEigen.klasse]).sort()), {
     'scripts/evidence-base.js': 'geheim',
     'scripts/gewichtdrift.js': 'runner',
@@ -1897,11 +1882,11 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [92, 19, 10, 29, 20, 10, 30, 36, 52, 61, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
-  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [38, 39], 'het strengere getal: alleen de keten-stap van de Slotsuite');
-  assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [4, 8, 1, 11], 'de sporten op beide maten');
+    [85, 30, 10, 30, 31, 10, 31, 36, 55, 64, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [50, 51], 'het strengere getal: alleen de keten-stap van de Slotsuite');
+  assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [0, 12, 0, 12], 'een bronplan is op beide maten geen uitvoeringsbewijs');
   assert.deepEqual(m.sporten.filter(s => s.stand !== s.standGewoneRonde).map(s => [s.id, s.stand, s.standGewoneRonde]),
-    [['geraakt', 'staat', 'stap'], ['reis', 'staat', 'stap'], ['grens', 'staat', 'stap']], 'welke sporten alleen door de volledige ronde staan');
+    [], 'geen bronplan promoveert een sport tot uitgevoerd bewijs');
 });
 
 /* inrichtingMist zocht de stap van de rij op zijn tekst. Een matrixbeen staat
@@ -1964,4 +1949,51 @@ test('een Slotsuite zonder lijst LAGEN laat de meting zakken', () => {
       assert.throws(() => L.meet(), /geen LAGEN/, JSON.stringify(LAGEN));
     }
   } finally { if (was) require.cache[id] = was; else delete require.cache[id]; }
+});
+
+
+test('bronplan met gestempeld register of verzonnen run is geen uitvoeringsbewijs', () => {
+  const m = { meetwijze: 'bronplan', doel: 'scripts/check.js', lokaal: true, keten: ['ci.yml'], register: 'X.json', stempel: true,
+    uitvoeringsbewijs: { stand: 'groen', bron: 'verzonnen' } };
+  assert.equal(L.graadVan(m), 'vermoed');
+  assert.equal(standVan([m]).stand, 'stap');
+  assert.match(standVan([m]).waarom, /bronplan/);
+  assert.match(L.etiketVan(m), /gepland:.*uitvoering onbekend/);
+  const uit = meet();
+  assert.equal(uit.meetwijze, 'bronplan');
+  assert.equal(uit.lokaleBeschikbaarheid, 'gepland');
+  assert.deepEqual(uit.uitvoeringsbewijs, { stand: 'onbekend', bron: null });
+  for (const sport of uit.sporten) for (const mechanisme of sport.mechanismen) {
+    assert.equal(mechanisme.meetwijze, 'bronplan');
+    assert.deepEqual(mechanisme.uitvoeringsbewijs, { stand: 'onbekend', bron: null });
+    assert.ok(['onbekend', 'vermoed'].includes(mechanisme.graad));
+  }
+  assert.equal(uit.telling.graadBewezen, 0);
+  assert.equal(uit.telling.graadGemeten, 0);
+});
+
+test('de bestaande grens21 geldt ook als tien van29 mechanismen keten-eigen zijn', () => {
+  const n = require('../NORM.json');
+  assert.equal(n.meters.bewijsAlleenKeten, 21);
+  assert.ok(19 + 10 > n.meters.bewijsAlleenKeten);
+  assert.equal(n.meters.bewijsKetenEigen, 10);
+  assert.equal(n.meters.bewijsDeelsLokaalRijen, 52);
+});
+
+
+test('registercontrole weigert verzonnen uitvoeringsbewijs en opgewaardeerde graden bij gelijke telling', () => {
+  const uit = meet();
+  for (const wijzig of [
+    r => { r.meetwijze = 'uitvoering'; },
+    r => { r.uitvoeringsbewijs = { stand: 'groen', bron: 'verzonnen' }; },
+    r => { r.sporten[0].stand = 'staat'; },
+    r => { r.sporten[0].graad = 'bewezen'; },
+    r => { r.sporten[0].mechanismen[0].graad = 'bewezen'; },
+    r => { r.sporten[0].mechanismen[0].uitvoeringsbewijs = { stand: 'groen', bron: 'verzonnen' }; }
+  ]) {
+    const r = versRegister(uit); wijzig(r);
+    const c = ladder.controle(uit, r);
+    assert.deepEqual(c.telling, [], 'de telling blijft gelijk in deze aanval');
+    assert.equal(c.semantiek, true, 'de bewijsbetekenis moet desondanks worden afgekeurd');
+  }
 });

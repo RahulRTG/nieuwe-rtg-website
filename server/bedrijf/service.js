@@ -114,5 +114,27 @@ module.exports = (sctx) => {
       buitenNorm: mijn.filter(t => { const s = sla(t); return s.reactieOverschreden || s.oplosOverschreden; }).length };
   }, 'werkruimte');
 
-  return { PRIO, sla, MIN_ANTWOORDEN, TICKETS: T, STORINGEN: S, minuten };
+  /* DE SUPPORT-AFDELING VAN EEN ZAAK (kern/marketing/support.js) leest de open
+     tickets van de werkruimte onder de zaakcode (dezelfde sleutel als
+     kern/onderneming/toegang.js) waarop nog geen mens reageerde, en zet een
+     door de manager goedgekeurd antwoord erbij. Hier en niet in die laag:
+     tickets schrijft alleen Werk OS. Het telt als menselijke reactie -- een
+     mens keurde precies deze tekst goed -- en draagt zijn naam. */
+  const zaakRuimte = (code) => eigenVeld(sctx.W(), String(code || '')) || null;
+  function zaakTickets(code) {
+    const w = zaakRuimte(code);
+    return Object.values((w && w.tickets) || {}).filter((t) => t.status !== 'gesloten' && !t.eersteReactieAt)
+      .map((t) => ({ id: t.id, onderwerp: t.onderwerp, tekst: t.tekst, melder: t.melder, prioriteit: t.prioriteit }));
+  }
+  function zaakReactie(code, id, tekst, door) {
+    const t = eigenVeld(T(zaakRuimte(code) || {}), String(id || ''));
+    if (!t) return { error: 'dit ticket hoort niet (meer) bij de werkruimte van de zaak' };
+    if (t.status === 'gesloten' || t.eersteReactieAt) return { error: 'dit ticket is intussen beantwoord of gesloten; er is niets toegevoegd' };
+    t.reacties.push({ id: rid(3), tekst: schoon(tekst, 4000), automatisch: false, door: schoon(door, 60) || 'de leiding', at: nu() });
+    t.eersteReactieAt = nu();
+    save();
+    return { ok: true, sla: sla(t) };
+  }
+
+  return { PRIO, sla, MIN_ANTWOORDEN, TICKETS: T, STORINGEN: S, minuten, zaakTickets, zaakReactie };
 };

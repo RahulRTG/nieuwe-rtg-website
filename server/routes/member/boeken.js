@@ -11,6 +11,7 @@ module.exports = (kern) => {
   const { app, auth, db, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
   const { boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
   const { isFavoriet } = kern.ervaringLid;
+  const campagnes = require('../../kern/marketing/campagnes')({ db, save: kern.save, crypto });
 
   app.post('/api/booking/request', auth, async (req, res) => {
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
@@ -55,6 +56,8 @@ module.exports = (kern) => {
           (optieAan(zaak, 'betaalVooraf') || !(lftB >= 18)) === vooraf },
       () => zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }));
     if (r.error) return res.status(r.status || 409).json(r);
+    // Tel alleen een door de boekingeigenaar aanvaarde aanvraag.
+    campagnes.campagneTel(s.code, req.body.campagne, 'boeking');
     if (!vooraf) {
       notifySupplier(s.code, { icon: 'agenda', title: 'Nieuwe boeking (betaling achteraf)', body: codename + ': ' + dienst.name + (wanneer ? ' · ' + wanneer : '') + ' · € ' + dienst.price });
       sseToSupplier(s.code, 'sync', { scope: 'orders' });

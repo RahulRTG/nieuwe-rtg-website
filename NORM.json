@@ -28,7 +28,7 @@
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 966,
     "kernBreedsteBestand": 44,
-    "kernBreedte": 1317,
+    "kernBreedte": 1318,
     "kernGedeeld": 193,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
@@ -1744,9 +1744,9 @@
       "soort": "schuld",
       "sleutel": "p99Ms",
       "van": 144,
-      "vervalt": "2026-12-15",
+      "vervalt": "2027-03-15",
       "meter": "p99Ms 144 -> 233, doorvoerPerSec 395 -> 336, eventLoopP99Ms 64,8 -> 97,9 (op de LAATSTE run, niet op deze stand)",
-      "reden": "De tweede samenvoegronde (PR #83): 23 PR-takken bijeen. EERLIJK GEZEGD IS DIT GEEN METING VAN DEZE VERZAMELING. BEPROEVING.json draagt een run van 18 augustus, van voor de veertien nieuwe takken; hij is wel op dezelfde soort (sqlite) als de grondwaarde, dus de vergelijking klopt -- maar hij beschrijft de code van toen. De lat gaat mee met wat er gemeten IS in plaats van te blijven staan op een getal dat niemand heeft nagelopen; de eerstvolgende npm run beproeving over deze stand vervangt hem door een echte. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
+      "reden": "De tweede samenvoegronde (PR #83): 23 PR-takken bijeen. EERLIJK GEZEGD IS DIT GEEN METING VAN DEZE VERZAMELING. BEPROEVING.json draagt een run van 18 augustus, van voor de veertien nieuwe takken; hij is wel op dezelfde soort (sqlite) als de grondwaarde, dus de vergelijking klopt -- maar hij beschrijft de code van toen. De lat gaat mee met wat er gemeten IS in plaats van te blijven staan op een getal dat niemand heeft nagelopen; de eerstvolgende npm run beproeving over deze stand vervangt hem door een echte. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (de meter staat nog op 233). De eigenaar verlengt om de lopende samenvoeging naar main niet op een prestatieschuld te laten wachten; aflossen blijft profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
     },
     {
       "datum": "2026-08-19",
@@ -2561,8 +2561,8 @@
       "soort": "schuld",
       "sleutel": "p99Ms",
       "van": 144,
-      "vervalt": "2026-12-15",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Latentie p99 onder de storm; 24 gebundelde takken meer werk per verzoek. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 144. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
+      "vervalt": "2027-03-15",
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Latentie p99 onder de storm; 24 gebundelde takken meer werk per verzoek. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 144. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (de meter staat nog op 233). De eigenaar verlengt om de lopende samenvoeging naar main niet op een prestatieschuld te laten wachten; aflossen blijft profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
     },
     {
       "datum": "2026-08-27",
@@ -2570,8 +2570,8 @@
       "soort": "schuld",
       "sleutel": "eventLoopP99Ms",
       "van": 64.8,
-      "vervalt": "2026-12-15",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Event-loopvertraging p99 onder de storm, zelfde oorzaak als p99Ms. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 64.8. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: zelfde oorzaak en zelfde sluitweg als p99Ms; de laatste CI-ronde gaf 114,3 ms, dus de schuld groeit eerder dan dat hij krimpt en dat staat hier met opzet bij."
+      "vervalt": "2027-03-15",
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Event-loopvertraging p99 onder de storm, zelfde oorzaak als p99Ms. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 64.8. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: zelfde oorzaak en zelfde sluitweg als p99Ms; de laatste CI-ronde gaf 114,3 ms, dus de schuld groeit eerder dan dat hij krimpt en dat staat hier met opzet bij. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (97,9 tegenover 64,8), zelfde oorzaak en sluitweg als p99Ms. Verlengd om de samenvoeging naar main niet op deze schuld te laten wachten."
     },
     {
       "datum": "2026-08-27",
@@ -3465,9 +3465,9 @@
       "soort": "schuld",
       "sleutel": "gevolgPadenOnbekend",
       "van": 87,
-      "vervalt": "2026-12-15",
+      "vervalt": "2027-03-15",
       "meter": "gevolgPadenOnbekend 87 -> 96",
-      "reden": "De bijgewerkte gevolgtoerekenings-PR voegt routes en gevolgcontracten toe. Na hermeting over de volledige schone boom blijven negen extra bereikbare handelingen zonder gemeten gevolg; tegelijk stijgt het aantal geldige volledige contracten van zes naar acht en geen contractproef zakt.",
+      "reden": "De bijgewerkte gevolgtoerekenings-PR voegt routes en gevolgcontracten toe. Na hermeting over de volledige schone boom blijven negen extra bereikbare handelingen zonder gemeten gevolg; tegelijk stijgt het aantal geldige volledige contracten van zes naar acht en geen contractproef zakt. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (95 tegenover 87). Verlengd om de samenvoeging naar main niet op deze schuld te laten wachten; de sluitweg hierboven blijft gelden.",
       "waarheen": "Voor de negen paden het werkelijke gevolg meten en vastleggen, zodat zij uit de onbekende post verdwijnen."
     },
     {
@@ -4924,6 +4924,15 @@
       "meter": "stilLezingBereik 726 -> 214",
       "reden": "Eigenaarsbesluit van 18 oktober 2026: de lat gaat NIET naar 721, de meter wordt preciezer. Dit is het akkoord van de eigenaar voor deze verlaging van een omhoog-meter. scripts/stillezing.js telt een bewijslezing alleen nog als de registernaam in de ARGUMENTLIJST van de require(/readFileSync(-aanroep staat, letterlijk of via een const die als argument wordt doorgegeven, en niet meer binnen 200 tekens erna. Dat venster telde elke require('path'), require('fs') en require('./lib/stempel') mee waar twee regels lager een registernaam stond; daardoor daalde de meter van 726 naar 720 toen de stempelgrendels (50e9e9d5) een importregel langer maakten, zonder dat er een lezing verdween (zeven stdlib-requires vielen buiten het venster en een stempel-require kwam erin). Met de argumentlijst vallen 506 valse treffers weg (server 93 -> 35, scripts 627 -> 179; bij 720 gemeten). De schuldtellingen van de meter (smeltSamen 5 en 1, 115 vangers) bewegen niet.",
       "waarheen": "test/stillezing.test.js toets 7 (een echte registerlezing telt nog: doorgegeven const, require('../X.json') en path.join(WORTEL, 'X.json'); een stdlib-require vlak boven een registernaam telt niet; met de oude 200-tekenregel zakt de toets) en STILLEZING.json (gemeten op 482de8c6, commit 319e425e)"
+    },
+    {
+      "datum": "2026-12-18",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1317,
+      "meter": "kernBreedte 1317 -> 1318",
+      "reden": "De marketingbalie (MARKETING.md, PR #764) levert een goedgekeurd voorstel namens de zaak af bij RTMAIL en de website. Dat is een nieuwe koppeling en geen verruiming van de meter. Besluit van de eigenaar op 18 december 2026 (optie c): in plaats van supplier de hele schrijfkant van RTMAIL (rtmailSchrijf) en de website-maker (webZaak) te geven -- +2 op kernBreedte en +2 op kernGedeeld -- krijgt supplier een smalle ingang, kern.zaakKanalen (server/opzet/kanalentoegang.js), die alleen een concept in het postvak zet en een kop en tekst aan het concept van de site toevoegt. Niet verzenden, niet publiceren. kernGedeeld blijft 193.",
+      "waarheen": "Geen: een tweede afnemer die namens een zaak een concept in een kanaal wil zetten, hoort dezelfde ingang te gebruiken in plaats van een eigen."
     }
   ],
   "prestatie": {
@@ -4975,7 +4984,7 @@
     "wekkersZonderTrede": "2026-09-02",
     "wekkersOnverklaard": "2026-09-02",
     "meetleerBlind": "2026-10-18",
-    "kernBreedte": "2026-10-23",
+    "kernBreedte": "2026-12-18",
     "kernGedeeld": "2026-10-12",
     "registersUitVuileBoom": "2026-10-18",
     "laatSpoorVerdacht": "2026-10-18",

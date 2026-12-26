@@ -191,6 +191,9 @@ if (!TOKEN) {
 
 let ALLE = [], keuken = '', zoek = '';
 let HUIDIG = null, AANTAL = 2, DATUM = '', TIJD = '', bezig = false, laadVersie = 0;
+// campagnelink van een zaak (server/kern/marketing/campagnes.js); telt alleen bij die zaak
+let CAMPAGNE = null;
+try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGNE = { zaak: q.get('zaak'), code: String(q.get('campagne') || '').slice(0, 20), open: true }; } catch (e) {}
 /* Meenemen (shared/uitvoer.js): de restaurantlijst met de velden die de kaart
    toont. Wie een tafel zoekt, wil die lijst ook naast zich kunnen leggen. */
 if (window.RTGUitvoer) RTGUitvoer.bron(() => ({
@@ -206,6 +209,8 @@ async function laad(){
     (d.keukens||[]).map(k => '<button class="chip'+(keuken===k?' aan':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');
   $('#keukens').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { keuken = b.dataset.k; RTGDinnerIntent.changed(); tekenRestaurants(); }));
   tekenRestaurants();
+  const doel = CAMPAGNE && CAMPAGNE.open && $('#lijst').querySelector('.resto[data-code="' + CSS.escape(CAMPAGNE.zaak) + '"]');
+  if (doel) { CAMPAGNE.open = false; openResto(doel.dataset); }
 }
 function tekenRestaurants(){
   const q = zoek.toLowerCase();
@@ -296,7 +301,7 @@ async function reserveer(){
   if (bezig || !TIJD) return;
   slotVast(true); $('#rStatus').textContent = 'Aanvraag wordt verstuurd. Nog niet bevestigd.';
   try {
-    const d = await api('/api/reserveer',{supplierCode:HUIDIG,datum:DATUM,tijd:TIJD,personen:AANTAL});
+    const d = await api('/api/reserveer',{supplierCode:HUIDIG,datum:DATUM,tijd:TIJD,personen:AANTAL,campagne:CAMPAGNE && CAMPAGNE.zaak === HUIDIG && CAMPAGNE.code ? CAMPAGNE.code : undefined});
     if (!d.reservering || !d.reservering.id) throw new Error('Geen bevestiging ontvangen.');
     ontvangen(d.reservering);
   } catch(e){

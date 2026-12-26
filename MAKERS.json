@@ -1,9 +1,9 @@
 {
   "uitleg": "Gemeten met scripts/makers.js; de vraag en de methode staan in de kop van dat bestand en in CREATE.md par. 3. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist. De envelop is niet hier afgeleid maar overgenomen uit OBJECTMODEL.json.",
-  "vastgelegd": "2026-12-12",
+  "vastgelegd": "2026-12-21",
   "gemeten": {
     "makers": 8,
-    "bestanden": 110,
+    "bestanden": 111,
     "vormen": 23,
     "paren": 28,
     "metGedeeldeKern": 1,
@@ -13,7 +13,7 @@
     {
       "id": "websitemaker",
       "naam": "Website-maker",
-      "bestanden": 20,
+      "bestanden": 21,
       "vormen": 5,
       "talen": 9,
       "opslag": [

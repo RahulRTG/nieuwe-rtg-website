@@ -12,6 +12,12 @@ module.exports = async (extraEnv = {}) => {
     return { status: r.status, body: await r.json() };
   }
   const maakRuimte = async naam => (await api('/api/bedrijf/werkruimte/maak', { naam, idem: crypto.randomUUID() })).body;
+  /* De opbouw hieronder doet asserts terwijl de server al draait. Faalt er
+     een, dan krijgt de toets nooit een object om af te sluiten en blijft de
+     server hangen (de mutatieproef zag dat als een lekkende handle). Daarom
+     stopt de fixture bij een fout in de opbouw zelf de server en gooit hij de
+     fout door. */
+  try {
   const ruimte = await maakRuimte('Ondernemerswerk');
   const beheer = { werkruimte: ruimte.werkruimte, beheerToken: ruimte.beheerToken };
   async function lid(naam, rollen) {
@@ -35,4 +41,9 @@ module.exports = async (extraEnv = {}) => {
     betaaldTestaccount: email => maakBetaaldRtgTestaccount(tmp, email), get base() { return server.base; },
     herstart: async () => { await stopHard(server.child); server = await startServer({ env }); },
     sluit: async () => { await stopHard(server.child); fs.rmSync(tmp, { recursive: true, force: true }); } };
+  } catch (e) {
+    await stopHard(server.child);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    throw e;
+  }
 };

@@ -6,15 +6,12 @@
    aftelklok, geen "nog 2 beschikbaar", geen suggestie die toevallig het duurst
    is. Drie plekken waar dat concreet wordt:
 
-   1. Een prijs die zakte krijgt dezelfde opmaak als een prijs die steeg. Een
-      groen uitroepteken bij het ene en niets bij het andere is aandrang met
-      een kleurtje.
-   2. Bij "wat je lopen hebt" staat GEEN knop om alles af te rekenen. Achter die
-      regels zitten verschillende partijen met eigen bevestigingen; elke regel
+   1. Een prijs die zakte krijgt dezelfde opmaak als een prijs die steeg; een
+      groen uitroepteken alleen bij het ene is aandrang met een kleurtje.
+   2. Bij "wat je lopen hebt" staat GEEN knop om alles af te rekenen: elke regel
       wijst naar het scherm dat hem werkelijk beheert.
-   3. Een onvolledige bundel toont geen prijsvergelijk maar zijn waarschuwing.
-      Doorrekenen zonder onderdeel laat iemand een korting kopen die hij niet
-      krijgt.
+   3. Een onvolledige bundel toont geen prijsvergelijk maar zijn waarschuwing:
+      anders koopt iemand een korting die hij niet krijgt.
 
    Deelt $, esc, euro, meld en api met mijnmall.js, dat eerder wordt geladen. */
 
@@ -110,15 +107,18 @@ async function tekenBestellingen() {
    3.2): alleen wie zich hier aanmeldt, krijgt post van die zaak. De lijst toont
    de zaken waar u iets bestelde en de zaken waarvoor u al aangemeld bent; de
    knop staat altijd uit tot u hem zelf aanzet. */
-/* Een zaak die eenmaal in de lijst stond, blijft staan zolang het scherm open
-   is: na afmelden moet dezelfde knop haar weer kunnen aanzetten. */
+/* Een zaak blijft in de lijst staan zolang het scherm open is. Een aanmeldlink
+   van een zaak (?postvan=) zet haar erbij; de knop blijft uit tot u hem aanzet. */
 const zaakpostGezien = new Map();
+const POSTVAN = new URLSearchParams(location.search).get('postvan');
 async function tekenZaakpost(bestellingen) {
   let mijn;
-  try { mijn = (await api('/api/member/zaakpost', {})).zaken || []; }
+  let ook = null;
+  try { const r = await api('/api/member/zaakpost', POSTVAN ? { ook: POSTVAN } : {}); mijn = r.zaken || []; ook = r.ook; }
   catch (e) { $('#zaakpost').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; return; }
   const aan = new Set(mijn.map((z) => z.zaak));
   const zaken = new Map(zaakpostGezien);
+  if (ook) zaken.set(ook.zaak, ook.naam);
   for (const z of mijn) zaken.set(z.zaak, z.naam || z.zaak);
   for (const r of bestellingen) if (r.aanbiederCode && !zaken.has(r.aanbiederCode)) zaken.set(r.aanbiederCode, r.aanbieder || r.aanbiederCode);
   zaken.forEach((naam, code) => zaakpostGezien.set(code, naam));

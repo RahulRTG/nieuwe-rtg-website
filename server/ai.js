@@ -40,7 +40,11 @@ function maakAI(opts) {
     },
     routes(params) { return ketting.filter(a => typeof a.kan !== 'function' || a.kan(params)).map(a => a.naam); },
     messages: {
-      async create(params) {
+      async create(invoer) {
+        /* `alleenLokaal`: deze aanroep mag de eigen modelserver niet verlaten
+           (bv. een merkdossier van een zaak, kern/marketing/schrijver.js). De
+           vlag gaat er hier af en nooit mee naar een aanbieder. */
+        const { alleenLokaal, ...params } = invoer || {};
         /* DE VERBRUIKSGRENS (kern/kosten/grens.js), vlak voor het geld. Dicht:
            dan geen aanroep, en valt de app terug op de regelgestuurde werkmodus
            die er toch al is voor als er geen model is -- het verschil tussen een
@@ -52,6 +56,10 @@ function maakAI(opts) {
         let laatste = null;
         for (const aanbieder of ketting) {
           if (typeof aanbieder.kan === 'function' && !aanbieder.kan(params)) continue;
+          if (alleenLokaal && !aanbieder.lokaal) {
+            laatste = laatste || Object.assign(new Error('Deze aanroep mag alleen naar de eigen modelserver.'), { code: 'ALLEEN_LOKAAL' });
+            continue;
+          }
           if (grensDicht && !aanbieder.lokaal) {
             laatste = laatste || Object.assign(new Error(grens.uitleg || 'De verbruiksgrens voor deze gebruiker is bereikt.'), { code: 'KOSTENGRENS' });
             continue;

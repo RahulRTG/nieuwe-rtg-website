@@ -95,9 +95,9 @@ niet noodzakelijk in een scherm van WorkOS.
 | agent | stand | waar |
 |---|---|---|
 | Post Analyst | staat, smal | `kern/webmaker-meting.js` telt bezoeken per pagina en dag, bewust zonder bezoekers; Salon-betrokkenheid in `kern/salonviraal.js` |
-| Call Tracker | een stap weg | agenda en reserveringen weten wat er geboekt is; niemand telt het per campagne |
+| Call Tracker | werkt | `kern/marketing/campagnes.js`: boekingen en reserveringen per campagnelink, alleen totalen (par. 6.6a) |
 | Revenue Tracker | staat | `kern/bedrijfsmaat/` voor een zaak; `kern/rtgcampagne.js` + `kern/rtgboek.js` + `kern/aanmeldkanaal.js` voor RTG zelf (kosten en telling per campagne, nooit per lid) |
-| Email Analyst | vraagt een besluit | zie par. 3.3 |
+| Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie (par. 6.6a) |
 | Loop Feeder | staat | `kern/creator-groei.js` (doel → proef → waarneming → evaluatie, append-only) en `kern/loop-fabric/` |
 
 ### 0.8 De bovenlaag van het schema
@@ -435,11 +435,76 @@ pas na een expliciet integratiebesluit.
    stuk wat het opleverde: likes en reacties op De Salon, of aan hoeveel
    aangemelde leden een draaiboekmail werd bezorgd. De balie bewaart daarvoor
    alleen een verwijzing (de Salon-post of het aantal), nooit een ontvanger.
-   De Email Analyst (kliks per mail, besluit 3.3) staat er nog niet: RTMAIL
-   toont geen links, dus er valt niets te tellen. Daarvoor is eerst een knop in
-   de RTMAIL-lezer nodig, en dat is een ingreep in een ander domein. Call
-   Tracker (boekingen per campagne) vraagt een herkomst per boeking, en dat
-   raakt de regel "tellen, niet volgen"; ook die staat er nog niet.*
+   De Email Analyst (kliks per mail, besluit 3.3 en 6.6a) staat er sinds 20
+   december 2026: een zaakmail via de balie of de PR Plus-nieuwsbrief wordt bij
+   verzending geteld; na "Toch openen" in de RTMAIL-lezer meldt de lezer een
+   klik (`server/kern/marketing/kliks.js`). Alleen een bericht in het eigen
+   postvak, van een zaak, met een link die echt in dat bericht staat, telt. De
+   zaak ziet per mail kliks en ontvangers, nooit wie; opens meten we niet. De
+   Call Tracker (besluit 6.6a: campagnecode, alleen totalen) staat er ook: de
+   manager maakt een campagnelink naar de Foodcourt of de Mall met een code
+   erin (`server/kern/marketing/campagnes.js`). Een boeking of reservering via
+   die link bij DEZE zaak verhoogt alleen de teller van de campagne; op de
+   boeking zelf komt niets, dus nergens staat welk lid via welke campagne kwam.
+   Een zaak zonder vakgenre verkoopt en levert in Werk OS; sinds 20 december
+   2026 lezen Pipeline en Delivery daar ook (`server/bedrijf/zaakwerk.js`): een
+   kans die tien dagen in de fase offerte stilstaat krijgt een opvolgconcept, en
+   een lopend project met een klant hooguit eens per week een stand uit de
+   taken die af zijn. Werk OS heeft geen kanaal naar die klant: na goedkeuren
+   staat het concept klaar en verstuurt de ondernemer het zelf.*
+
+   *Stand op 20 december 2026, de rest van het marketingteam:*
+   - *Newsletter: een derde draaiboek, `nieuwsbrief`, naar iedereen die zich
+     bij de zaak aanmeldde (`server/kern/marketing/draaiboeken.js`). De PR
+     Plus-nieuwsbrief volgt dezelfde regel (besluit 6.6a).*
+   - *Escalation: een gastbericht met een spoedwoord (allergie, klacht,
+     annuleren, geld terug...) krijgt in de melding aan de zaak het voorvoegsel
+     "Spoed" met de woorden die hem raakten (`server/routes/member/terplaatse.js`).
+     Een vaste woordenlijst mist formuleringen; dat staat erbij.*
+   - *Scheduler: een voorstel krijgt bij goedkeuren een moment. Een Salon-post
+     met een moment in de toekomst gaat naar de bestaande PR-klok
+     (`server/routes/supplier/prplus.js`) en wordt dan geplaatst; er kwam geen
+     nieuwe klok bij. Mail en website zetten een concept klaar, dus een moment
+     verandert daar niets. De planning toont voorstellen, de PR-klok en het
+     publicatiemoment van de site samen (`server/kern/marketing/studio.js`).*
+   - *Comment & DM Agent: per reactie op een Salon-post van de zaak waarop de
+     zaak nog niet antwoordde, een antwoordconcept op de balie, met spoedvlag.
+     Na goedkeuren staat het antwoord onder de reactie, onder de naam van de
+     zaak, en krijgt het lid een seintje. Directe berichten aan een zaak zijn de
+     gastchat; die beantwoordt Support. DM's tussen leden zijn van de leden.*
+   - *Trend Spotter: hashtags in openbare Salon-posts die de laatste veertien
+     dagen bij meer leden opkwamen dan de veertien dagen ervoor, alleen vanaf
+     drie verschillende leden en als aantal leden.*
+   - *Audience Researcher: klanten, volgers en aanmeldingen in aantallen;
+     onder vijf klanten geen verdeling, omdat een klein getal een mens aanwijst.*
+   - *Graphic Designer: bij een Salon-voorstel een beeld kiezen uit de eigen
+     foto's, het RTG-campagnebeeld en beeld "Uit De Salon" (altijd met naam
+     in de post). Alleen eigen bronnen; RTG maakt geen beeld en haalt niets van
+     buiten.*
+   - *Lead Magnet: een aanmeldtekst voor de site (of De Salon) met een link
+     naar Mijn Mall. Daar staat de zaak dan bij "Post van zaken", met de knop
+     uit; het lid zet hem zelf aan. Geen download in ruil voor een adres.*
+   - *Niet gebouwd: Voiceover (geen lokale tekst-naar-spraak), Lead Scorer en
+     Contact Finding (besluiten 3.2 en 6.6a), en posten op externe platforms
+     (besluit 3.1: concept klaarzetten).*
+
+   *Stand op 20 december 2026, een lokaal model:* Post Writer, Email Writer en
+   Page Updater bouwen eerst hun vaste opzet; is er een eigen modelserver
+   (`LOCAL_AI_URL`), dan herschrijft `server/kern/marketing/schrijver.js` die
+   opzet in de stem van het dossier. Drie regels:
+   - *Alleen lokaal. Een merkdossier is bedrijfsinformatie van een zaak; de
+     aanroep draagt `alleenLokaal` en `server/ai.js` slaat dan elke externe
+     aanbieder over. Geen eigen modelserver, of `RTG_AI_UIT=1`: de opzet blijft.*
+   - *Nakijken voor de balie. De modeltekst vervangt de opzet alleen als hij de
+     vorm heeft (mail met "Onderwerp:", pagina met "# "), geen huisregel of
+     niet-woord raakt die de opzet niet raakte, en GEEN GETAL noemt dat de
+     manager niet gaf: zo kan het model geen prijs, datum of korting bedenken.
+     Namen en feiten zonder cijfers vangt dit niet; daarvoor kijkt de manager
+     op de balie, en dat zegt de uitleg.*
+   - *Het antwoord zegt welke het werd (`werkwijze: 'opzet'` of
+     `'lokaal model'`) en bij een opzet waarom.*
+
+   *De andere afdelingen kregen het lokale model op 20 december; zie par. 6.6b.*
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de
@@ -485,15 +550,40 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Meeting Setting — basis er.** `kern/agenda-pro.js` (uitnodigen op codenaam,
   de ander zegt ja of nee) en `kern/vakwerk/agenda.js` (boekbare tijden).
 
+**Stand op 20 december 2026: Opener Writing is gebouwd, binnen RTG en alleen
+inkomend** (besluit par. 6.6a; `kern/marketing/outreach.js`,
+`POST /api/supplier/marketing/outreach/openers`). De bron is de Mall: vragen die
+leden zelf stelden en die bij vak en werkgebied van de zaak passen
+(`kern/mall/aanvragen.js` `voorZaak`, de vrager op codenaam). Per open vraag
+waarop de zaak nog niet reageerde, een reactieconcept op de balie, zonder prijs
+of datum. Na goedkeuren kijkt de uitgang opnieuw of de vraag nog open staat en
+zet de reactie langs dezelfde `reageer` als de knop in de Mall; het lid kiest.
+**Meeting Setting staat er bewust niet als agent**: de Mall houdt het lid
+anoniem tot het zelf kiest, en de agenda van een lid (`kern/agenda-pro.js`) is
+van het lid. Een afspraak ontstaat na de keuze, in de klusketen, waar Delivery
+het overneemt. Account Sourcing en Contact Finding blijven weg (par. 6.6a).
+
 ### 6.2 Pipeline
-- **Call Prep — ontbreekt**; de grondstof staat er: `kern/klantenboek.js`,
-  de klantnotitie van vakwerk en `/api/onderneming/relaties`.
+- **Call Prep — werkt (20 december 2026).** `kern/marketing/pipeline.js`
+  `belvoorbereiding`: op codenaam wat de zaak zelf van een klant heeft (bezoek
+  uit het klantenboek, offertes, open facturen). Het is een lezing: er wordt
+  niets bewaard, er komt geen score of label bij, en niets uit De Salon of van
+  een andere zaak (par. 3.2). De klantnotitie van vakwerk leest hij bewust niet:
+  die schreef een medewerker voor zichzelf.
 - **Proposal Drafting — werkt, alleen voor vakgenres.** `kern/vakwerk/pro.js`
   met `kern/onderneming/offertebouw.js`: prijs uit de eigen dienstregels, btw
   via de regelsom, geen voorgestelde prijs. Werk OS heeft een eigen pijplijn
   (`server/bedrijf/klant-pijplijn.js`).
-- **Follow-up — basis er.** `kern/onderneming/pijplijn-opvolging.js` wijst
-  offertes aan die te lang liggen, maar verstuurt niets.
+- **Follow-up — werkt (20 december 2026).** De Follow-up Writer
+  (`kern/marketing/pipeline.js` `opvolgen`) legt per offerte die tien dagen of
+  langer bij de klant ligt (de drempel van `kern/onderneming/pijplijn.js`) een
+  kort opvolgconcept op de balie: zonder korting, zonder termijn, met ruimte om
+  nee te zeggen, en in de aanspreekvorm van het merkdossier. Na goedkeuren kijkt
+  de uitgang opnieuw of de offerte nog bij de klant ligt en zet hij een concept
+  in het RTMAIL-postvak van de zaak met de klant als ontvanger; versturen doet
+  een mens. Dezelfde offerte komt pas na veertien dagen terug, en niet zolang er
+  een voorstel wacht. Een opvolging kan niet uit een verzoek komen en wordt niet
+  hergebruikt als marketing.
 - **Demo builds — ontbreekt.**
 - **Contract — werkt.** `server/bedrijf/contract.js` (twee namen bij tekenen,
   opzegtermijn gerekend) en `/api/supplier/contract/*`.
@@ -507,6 +597,15 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Market Notes — basis er.** `kern/onderneming/verkenning.js` (geeft onder
   twee gemeten bronnen bewust geen uitkomst) en de genresignalen van
   `/api/supplier/puls`.
+
+**Stand op 20 december 2026: Market Notes, Competitor Watch en Meeting Briefs
+zijn gebouwd, als lezingen** (`kern/marketing/research.js`). Market Notes en
+Competitor Watch: de kansverkenning van `kern/onderneming/kans.js` voor genre
+en plaats van de zaak (`POST /api/supplier/marketing/research/markt`):
+concurrenten als aantal RTG-zaken, nooit namen; een bron zonder gegevens staat
+er als niet gemeten. Meeting Briefs (`/research/briefs`): per klus die de
+komende zeven dagen is ingepland, de lezing van de Call Prep -- alleen eigen
+gegevens van de zaak, op codenaam, niets bewaard (besluit par. 6.6a).
 
 ### 6.4 Support
 - **Ticket Answering — werkt, door mensen.** `server/bedrijf/service.js`
@@ -549,9 +648,49 @@ Een bekende weigering verandert het baliebesluit niet. Een uitzondering of
 onbevestigde verzenduitkomst meldt onzekerheid en vraagt controle in de chat;
 RAM-invoeging bij een savefout is geen duurzaam verzendbewijs.
 
-Nog open: atomair crashherstel tussen chat en baliebesluit, multiworkerbewijs,
-het teampostvak van RTMAIL, tickets van Werk OS en Help Docs als agent. Er is
-geen tweede ontvangstregister of algemene afdelingstoegang toegevoegd.
+Nog open: atomair crashherstel tussen chat en baliebesluit en multiworkerbewijs.
+De main-uitbreiding voor postvak, tickets en teampost blijft aangesloten, maar
+voorbereiden en verzenden blijven geblokkeerd zolang hun kanaaleigenaar geen
+volledige actuele bronbinding en bevestigde verzenduitkomst levert. Dit is geen
+kwalificatie van deze nieuwe kanalen. Help Docs gebruikt uitsluitend nog
+toegankelijke, daadwerkelijk bezorgde antwoorden; publicatie blijft menselijk.
+Er is geen tweede ontvangstregister of algemene afdelingstoegang toegevoegd.
+
+De aanvullende main-ontwerp- en bronrichting voor deze kanalen:
+
+**Later op 20 december 2026 ook het postvak van de zaak en de Werk OS-tickets.**
+Dezelfde knop legt nu ook een concept op de balie voor elke draad in het
+RTMAIL-postvak van de zaak (`code@partner.rtg`) waarin de afzender het laatste
+woord heeft, uit de laatste dertig dagen, en voor elk open ticket in de
+Werk OS-werkruimte onder de zaakcode waarop nog geen mens reageerde. Elk
+voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
+`gastchat`, `postvak` of `tickets`).
+- *Postvak.* Systeemberichten, automatische berichten (afwezig, bevestiging),
+  eigen zaakpost en post met een gevaarlijke link of een gebroken zegel krijgen
+  geen voorstel. Na goedkeuren gaat het antwoord in dezelfde draad, vanaf het
+  zaakadres, met "-- naam, namens de zaak" eronder: het adres is gedeeld, de
+  hand niet (dezelfde regel als `kern/rtmail-teampost.js`).
+- *Tickets.* Lezen en de reactie zetten doet Werk OS zelf
+  (`server/bedrijf/service.js`, `zaakTickets` en `zaakReactie`); de balie
+  schrijft niet in de werkruimte. De reactie telt als menselijke eerste
+  reactie, want een mens keurde precies die tekst goed, en draagt zijn naam.
+  Prioriteit kritiek of hoog zet een spoedvlag met die prioriteit als reden.
+- *Het teampostvak* (besluit van 20 december, par. 6.6a). Een RTMAIL-team
+  hangt aan de persoon die het oprichtte, niet aan een zaak. Daarom koppelt de
+  manager er zelf een (`kern/marketing/teampost.js`,
+  `routes/supplier/marketing-teampost.js`): alleen een team waarvan hij met zijn
+  eigen ledenaccount eigenaar is. Een manager die alleen met een pincode
+  inlogde, heeft geen eigen teams en kan niets koppelen. Daarna leest Support
+  de wachtende draden van dat team (kanaal `teampost`) en vertrekt een
+  goedgekeurd antwoord vanaf het teamadres. Is het team intussen ontkoppeld,
+  dan stuurt een wachtend voorstel niets.
+- *Help Docs als agent.* Uit wat de zaak de laatste negentig dagen echt
+  beantwoordde, maakt Help Docs een pagina "Veelgestelde vragen" (hooguit acht,
+  elke vraag een keer) als gewoon websitevoorstel op het merkdossier. Pas
+  vanaf twee beantwoorde vragen, en geen tweede zolang er een wacht. De vragen
+  zijn woorden van gasten; het antwoord zegt de manager er namen en persoonlijke
+  details uit te halen voor hij goedkeurt. Op de site komt het als concept;
+  publiceren blijft de knop van de leiding.
 
 ### 6.5 Finance
 - **Payment Matching — basis er, met de hand.** De verkoper zet een factuur
@@ -592,15 +731,92 @@ van het voorstel, geen bewijs van een nieuwe betaling of duurzame bankcommit. Ee
 financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
 niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
 ("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
-op de balie als Finance. Nog niet gebouwd: Month-End Close en Spend Tracking
-als agent.
+op de balie als Finance.
+
+**Sinds 20 december 2026 ook Month-End Close en Spend Tracking**, als regels
+in de marketingochtend (`server/kern/marketing/finance-ochtend.js`), alleen
+lezend: de afsluiting van vorige maand uit `kern/fiscaal/aansluiting.js`
+(bewezen, afwijkend, onder geen controle; "bewezen is dekking, geen
+juistheid"), en wat de zaak zelf nog moet betalen uit
+`kern/onderneming/crediteuren.js`, met wat er deze week vervalt. Een periode
+gaat niet op slot en er wordt niets betaald: dat blijven handelingen van de
+zaak. En de Invoice Chaser slaat een factuur over waarvoor Werk OS in de
+laatste veertien dagen al herinnerde (besluit par. 6.6a).
 
 ### 6.6 Delivery
-- **Kickoff Running — basis er.** `kern/onderneming/klussen.js` volgt een klus
-  van offerte tot factuur; `server/bedrijf/project.js` heeft mijlpalen en
-  taken. Een kickoffstap is er niet.
-- **Weekly Updates — ontbreekt.** Bronnen staan er wel:
-  `server/bedrijf/projectbeeld.js` en `kern/samenwerking-oplevering.js`.
+- **Kickoff Running — werkt (20 december 2026).** De Kickoff Writer
+  (`kern/marketing/delivery.js` `kickoffs`) legt per klus waar een klant ja op
+  zei (`kern/onderneming/klussen.js`, stadium akkoord of ingepland) een bericht
+  op de balie: dank voor het akkoord, de datum als die in de agenda staat, en de
+  vraag of er iets veranderd is. Eén kickoff per klus; een afgewezen kickoff mag
+  opnieuw.
+- **Weekly Updates — werkt (20 december 2026).** Een week na een goedgekeurde
+  kickoff, en daarna hooguit eens per week, een korte stand. Alleen wat de agenda
+  weet: de datum, of dat er nog geen is. Voortgang wordt niet beloofd, want de
+  agenda bewijst die niet. Uitgevoerd werk en facturen laat Delivery aan Finance
+  over. Werk OS-projecten (`server/bedrijf/project.js`) leest hij nog niet.
+- Beide zetten na goedkeuren een concept in het RTMAIL-postvak van de zaak met de
+  klant als ontvanger, nadat de uitgang opnieuw heeft gekeken of de klus nog
+  loopt. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
+  komen en wordt niet hergebruikt als marketing.
+
+### 6.6a De besluiten van de eigenaar (20 december 2026)
+
+De eigenaar vroeg om alles volledig te bouwen en nam daarvoor deze besluiten:
+
+| vraag | besluit |
+|---|---|
+| Email Analyst | bouwen: links in een zaakmail lopen via een RTG-doorverwijzing die per mail telt, nooit wie klikte |
+| Call Tracker | een campagnecode in de link van een goedgekeurd stuk; een boeking daarlangs telt mee, de zaak ziet alleen totalen per campagne |
+| Meeting Briefs | alleen uit de eigen gegevens van de zaak, op codenaam, niets bewaard; niets uit De Salon of van andere zaken |
+| RTMAIL-teampostvak | de manager koppelt een van zijn eigen teams aan de zaak; daarna beantwoordt Support ook dat postvak |
+| Outreach | alleen binnen RTG en inkomend: eigen klanten, eigen volgers en wie een aanvraag deed; geen koude benadering, geen contacten zoeken |
+| PR Plus-nieuwsbrief | gelijktrekken met de draaiboeken: alleen wie zich bij de zaak aanmeldde voor post |
+| Directe factuur-AI | via de balie: eerst een voorstel, geboekt na goedkeuren |
+| Werk OS-betaalherinnering | de Invoice Chaser slaat een factuur over waarvoor Werk OS in de laatste veertien dagen al herinnerde |
+
+Vraag 2 van par. 6.8 besliste de eigenaar op 21 december 2026: **Werk OS
+(`/api/bedrijf`) hoort bij WorkOS in de lanceringskern.** Zie par. 6.8.
+
+*Uitgevoerd:* de directe factuur-AI legt een factuur nu als voorstel van de
+**Invoice Writer** op de balie (`kern/facturatie/plan.js`,
+`POST /api/supplier/marketing/finance/factuur`); geboekt wordt pas na
+goedkeuren, en wat er geboekt wordt is het concept zoals het op de balie stond.
+De **PR Plus-nieuwsbrief** gaat alleen nog naar leden die zich bij de zaak
+aanmeldden, met dezelfde afmeldregel als de draaiboeken; het overzicht telt
+aangemelden, geen volgers. De **Invoice Chaser** slaat facturen over waarop
+Werk OS de laatste veertien dagen al herinnerde.
+
+### 6.6b Het lokale model bij de afdelingen (besluit van 20 december 2026)
+
+De eigenaar besloot dat Finance, Support, Pipeline, Delivery en Outreach hun
+opzet door het eigen lokale model mogen laten herschrijven, onder twee
+voorwaarden: **alleen lokaal en op codenaam**, en van de klant **alleen het
+laatste bericht**. Gebouwd in `server/kern/marketing/proza.js`:
+
+- De afdeling legt eerst haar eigen opzet op de balie, zoals altijd. Daarna
+  herschrijft het model alleen de NIEUWE voorstellen, en alleen proza:
+  herinnering, antwoord, opvolging, kickoff, update en opener. Een afboeking
+  en een factuurvoorstel zijn boekhouding en blijven zoals ze zijn.
+- Het model krijgt de opzet zoals de afdeling hem maakte, dus met codenamen;
+  een echte naam uit de kluis komt er niet in. Van een gastvraag krijgt het
+  alleen de laatste regel: het bericht waarop geantwoord wordt.
+- Elk getal uit de opzet moet blijven staan (een herinnering houdt haar
+  bedrag, nummer en datum), en er komt geen getal bij dat niet in de opzet of
+  dat ene klantbericht stond. Anders houdt het voorstel zijn opzet.
+- De herschreven tekst komt op de balie als aanpassing "door lokaal model":
+  het journaal toont het, de huisregels worden opnieuw getoetst, en de kaart
+  zegt dat de manager namen en feiten nakijkt. Het model keurt niets goed.
+- Zonder model, of met `RTG_AI_UIT=1`, verandert er niets.
+
+**Op 21 december 2026 ook de Comment & DM Agent** (antwoord op een
+Salon-reactie, `kern/marketing/studio.js`), onder dezelfde regels: het model
+ziet de ene reactie waarop de zaak antwoordt, op codenaam en zonder de
+spoedvlag van de balie. Het ziet ook de eigen post van de zaak waaronder die
+reactie staat, op uitdrukkelijk verzoek van de eigenaar ("anders weet hij niet
+hoe hij moet antwoorden"); dat is openbare tekst van de zaak zelf. Andere
+reacties onder de post ziet het niet.
+`test/marketing-proza.test.js` 3b en `test/marketing-lokaalmodel-routes.test.js` 3.
 
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen
 - **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf
@@ -608,16 +824,134 @@ als agent.
   financeagent dient niets in namens een zaak.
 - **Support stuurt niets zelf.** Concept op de balie, een mens verstuurt.
 - **Geen leads van buiten, geen scores.** Outreach blijft binnen het huis.
-- **Eén afwijking van het voorstelmodel**: `/api/supplier/facturen/ai`
-  (`kern/facturatie/loket.js`) boekt een factuur direct uit een tekstopdracht,
-  zonder balie. Alleen de manager kan het, maar het past niet bij "de agent
-  stelt voor".
+- **De afwijking van het voorstelmodel is weg**: `/api/supplier/facturen/ai`
+  boekt niet meer zelf maar verwijst naar de balie (par. 6.6a).
 
 ### 6.8 Wat de eigenaar hier moet beslissen
 1. **Welke afdeling eerst.** Finance heeft de meeste basis (debiteuren,
    afboeken, aansluiting); Support en Pipeline volgen.
-2. **Hoort Werk OS (`/api/bedrijf`) bij "WorkOS" in de lanceringskern?**
-   `CONSOLIDATIE.md` noemt "WorkOS (het kantoor)" maar niet welke routes dat
-   zijn. Ticket Answering, Help Docs, Contract en Spend Tracking wonen daar.
+2. ~~**Hoort Werk OS (`/api/bedrijf`) bij "WorkOS" in de lanceringskern?**~~
+   *Besloten op 21 december 2026: ja.* `CONSOLIDATIE.md` noemt "WorkOS (het
+   kantoor)" zonder routes; de eigenaar rekende Werk OS (projecten, tickets,
+   betaalherinneringen) erbij. Gevolg: Werk OS moet voor de lancering dezelfde
+   productiepoort halen als de rest van de kern.
+   *Stand op 21 december 2026: de poort staat er.* Later die dag besloot de
+   eigenaar: "Ik wil dat alles in productie werkt." Werk OS staat in productie
+   daarom OPEN, en de gatenlijst hieronder wordt nu afgewerkt. Met
+   `RTG_WERKOS_DICHT=1` zet de eigenaar hem dicht; dan zijn
+   `/api/bedrijf`, `/api/werk-gast` en `/api/werk-leverancier` dicht (503,
+   `functie-niet-beschikbaar`) tot `RTG_WERKOS_VRIJGEGEVEN=1` samengaat met een
+   commit-gebonden runtimebewijs en een getekend extern dossier waarin
+   juridische vrijgave, DPIA, een onafhankelijke pentest en een bewezen
+   back-upherstel groen zijn (`server/config/werkos-vrijgave.js`,
+   `server/middleware/werkos-productiepoort.js`). De interne ingangen sluiten
+   met hetzelfde besluit: de afdelingsagents lezen Werk OS dan niet, en de
+   Experience-broker voert geen Werk OS-opdracht uit. Open blijven alleen vier
+   veilige uitgangen: een sleutel intrekken, een uitgavegoedkeuring intrekken,
+   een storing melden en de stand van de eigen betaling van een gast.
+   Wat Werk OS nog moet bewijzen voordat die vrijgave zin heeft (gelezen uit
+   de registers van 11 tot 21 december, nog vers te meten): voor 116 van de
+   155 routes is niet bewezen dat een zaak niet bij andermans gegevens kan,
+   waaronder alle factuurroutes; 8 van de 155 routes hebben een toets met een
+   verkeerde rol; bij 3 routes is het verklaarde recht strenger dan wat de
+   route controleert (`ondernemen/factuur/herinnering/verstuur`, `…/voorbeeld`,
+   `zaakregie`); 3 routes voeren een herhaald verzoek opnieuw uit; 14
+   toetsbestanden zijn nog niet door de mutatieproef gegaan. De volgorde is die
+   van het besluit: eerst de toegang tot andermans gegevens bij de facturen.
+   Zolang die gaten openstaan, is in productie niet bewezen dat een zaak niet
+   bij gegevens van een andere zaak kan.
+   *Afgewerkt, nog op 21 december 2026:*
+   - **De facturen**: een tweede werkruimte van hetzelfde bedrijf (dezelfde
+     verkoper) komt op zes factuurroutes niet bij een factuur van de eerste
+     (`test/werkos-factuur-idor.test.js`).
+   - **De drie rechten-tegenspraken** waren geen gat maar een register dat de
+     diepere poort niet zag: de route-ingang eist alleen een inlog, de
+     controle per object zit in `werkPoort` + `vind` (facturen) en in de
+     eigenaarscontrole van `zaakregie`. Die staan nu als handgelezen poort in
+     `server/kern/handlerpoorten/buiten-routes.js`; Werk OS heeft in
+     MUTATIECONTRACT.json geen tegenspraak meer.
+   - **De drie "dubbel bij herhalen"-routes** (`lid/aanmeld`, `mijn`,
+     `ondernemen`) hebben al een besluit van de eigenaar in IDEMBESLUIT.json
+     (code-maker, code-maker, berekening). Dat was geen gat; de inventaris
+     las het register verkeerd.
+   - **De werkruimtegrens over elke route**
+     (`test/werkos-werkruimtegrens.test.js`): werkruimte B maakt een echt lid
+     met alle rechten en spreekt met haar lid- en haar beheersleutel
+     werkruimte A aan, op elke Werk OS-route die de server kent (161 nu; een
+     nieuwe route doet vanzelf mee). Geen enkel antwoord onder de 400, en
+     nergens iets van A in een antwoord. De tegenproef: met haar eigen
+     sleutels komt A op 143 routes langs de poort, en op precies die routes
+     strandt B met 401/403 bij de poort, niet op een ontbrekend veld. Een
+     poort die elke beheersleutel of een vreemde lidsleutel aanneemt, laat de
+     toets zakken (met de hand nagegaan, plus de mutatieproef op `deuren.js`).
+   - **De zestien routes met een RTG-sessie**
+     (`test/werkos-sessiegrens.test.js`): twee echte RTG-accounts, elk
+     gekoppeld aan een lid van hun eigen werkruimte. Op de negen routes met
+     sessie plus werkruimtesleutel (`bedrijfsprofiel`, `herkomst/open`,
+     `lid/koppel`, `post/*`, `zaakregie`, de twee factuurherinneringen) komt
+     A zelf langs de poort en strandt B met haar sessie en haar eigen
+     sleutels met 403. Waar de route belooft dat de sessie bij het lid hoort
+     (`bedrijfsprofiel`, `post/omzetten`, `zaakregie`), helpt een gestolen
+     lidsleutel van A met de sessie van B ook niet. `mijn` toont A niet aan B
+     en wel aan A. En een gast- of leverancierslink (`werk-gast/*`,
+     `werk-leverancier/*`) waarvan de stukken verwisseld zijn (A's werkruimte
+     met B's id en token, of A's id met B's token) geeft overal 404, terwijl
+     de echte link werkt. Een linkcontrole zonder hashvergelijking laat de
+     toets zakken (met de hand nagegaan, plus de mutatieproef op
+     `praktijk-delen.js`).
+   De eigenaarscontrole BINNEN `zaakregie` is sinds 22 december bewezen
+   (`test/zaakregie-workos-route.test.js`): voor de Servicekant gold dat al,
+   en nu ook voor Bureau. Een lid van dezelfde werkruimte krijgt de
+   Bureauzaak van een ander niet te zien: zonder Lifestyle Pass houdt de
+   productpoort hem tegen, met de pas zegt de route "deze zaak kennen wij
+   niet" zonder de titel te noemen, en zijn eigen Bureauzaak ziet hij wel.
+   Zoekt de route met de hand in alle accounts in plaats van in het eigen
+   account, dan zakt de toets (200 in plaats van 404).
+   Wat nog NIET bewezen is: productie, waar de passkey-sessie
+   het lid draagt in plaats van een sleutel in het verzoek
+   (`test/werkcommand-productie.e2e.js` dekt daar het hoofdscenario).
+   - **De rollengrens** (`test/werkos-rollengrens.test.js`): ROLPROEF.json
+     zet de Werk OS-routes op "niet beproefbaar", omdat de rolcontrole in de
+     route zelf zit; vandaar de 8 van de 155. Deze toets maakt een lid van
+     elke rol en gaat langs elke `/api/bedrijf`-route. Op de 116 routes die
+     een recht vragen wordt een rol zonder dat recht geweigerd, en komt een
+     rol met dat recht erdoor (bij 93 een gewone rol, bij 23 kan alleen
+     directie het). De 21 routes die elk lid mag gebruiken staan vast in de
+     toets; komt er een bij, dan zakt hij tot iemand hem bewust toevoegt.
+     Daarop ziet een lid met de rol "extern" (geen enkel recht) niets van
+     wat de werkruimte bewaart: zoeken, het werkruimtebeeld, het verloop, de
+     samenhang, en het dossier en de geschiedenis van een project dat
+     directie wel ziet. De routes van het beheer-token laten geen enkel lid
+     binnen, ook directie niet. Een `werkPoort` die het recht niet meer
+     controleert, laat de toets zakken (met de hand nagegaan, plus de
+     mutatieproef op `rollen.js`). Niet getoetst: wat een lid MET het recht
+     daarna precies ziet (alleen dat hij langs de deur komt), en
+     `ondernemen/kassaldo` alleen aan de "zonder"-kant, omdat die route
+     daarnaast een persoonlijk RTG-account vraagt.
+   *Mutatieproef, 21 december 2026.* Van de 110 toetsbestanden die Werk OS
+   raken, waren er zes nooit gemeten en twee stonden als "al rood" of "geen
+   module". Nu gemeten: `praktijk-sessie`, `regelpublicatie-herstel`,
+   `werkcontract-tekenen`, `werkregels`, `werkstart-context` en `praktijk.e2e`
+   zakken alle zes op de INHOUD (scherp: de inlogdeuren bleven open). Het
+   eerdere "al rood" van `praktijk.e2e` kwam van een ronde op een gedeelde
+   PostgreSQL; zonder die database is hij groen en zakt hij onder mutatie.
+   `handeling-snapshot` laadt zijn onderwerp in een kindproces en kreeg daarom
+   een eigen module in `scripts/mutatie.js`; ook hij zakt. Twee blijven open:
+   `werkcommand-productie.e2e` is hier niet te meten, omdat hij op de lokale
+   PostgreSQL al zonder mutatie zakt op een opslagfout die ook op `main` lokaal
+   optreedt en in de CI niet (in het register staat hij dus nog ongemeten), en
+   `functies.test` heeft in `server/functies.js` maar één mutatiepositie, die
+   de motor niet kan gebruiken.
+   De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
+   werkruimte en vallen buiten deze poort.
 3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
 4. **De directe factuur-AI**: laten staan, of ook via de balie?
+
+## 7. De demozaak
+
+Wie het marketingscherm in de demostand opent, ziet zonder voorbereiding bij elke afdeling "nog niets". `npm run demo:marketing` vult daarom één demozaak, Sal de Mar (`KIKUNOI`), op een lokale server in Magnaat Test (`RTG_MAGNAAT_TEST=1`, `server/testomgeving.js`) (`scripts/demo-marketing.js`).
+
+- **Alleen via de voordeur.** Het script gebruikt dezelfde API-routes als de app, met de demo-inlog en de demopincode van de manager. Niets schrijft rechtstreeks in de opslag, dus elke stap gaat door dezelfde controles, hetzelfde journaal en dezelfde huisregels.
+- **Wat er komt te staan:** het merkdossier, een aanmelding voor post, een gastvraag met een allergie (spoed), een Salon-bericht met een reactie van een zakelijk lid, een open factuur, een site op het RTG-web, en de voorstellen van Post Writer, Email Writer, Page Updater, Support, Comment & DM, Lead Magnet, het nurture-draaiboek en de SEO Writer. Alles wacht op de balie; het script keurt niets goed.
+- **Wat het niet verzint:** geschiedenis. De factuur is van vandaag en dus niet vervallen; de Invoice Chaser zegt eerlijk dat er niets na te bellen is.
+- **Alleen lokaal en één keer.** Een adres buiten deze machine wordt geweigerd. Heeft de zaak al een merkdossier, dan zet het script niets bij.

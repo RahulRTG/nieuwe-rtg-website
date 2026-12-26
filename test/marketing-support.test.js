@@ -10,6 +10,10 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const maak = require('../server/kern/marketing');
 const support = require('../server/kern/marketing/support');
+const ingang = require('../server/opzet/kanalentoegang-afdelingen');
+const service = require('../server/bedrijf/service');
+const { eigenVeld } = require('../server/kern/util');
+
 const { maakComm } = require('../server/kern/comm');
 const { maakCommGast } = require('../server/kern/comm/gast');
 
@@ -62,7 +66,7 @@ test('1. per open gastchat een antwoordconcept, complete vraag ernaast, niets ve
   assert.notStrictEqual(bewaard.deelnemers, g.deelnemers, 'opgeslagen identiteit is geen levende verwijzing');
   assert.deepEqual(w.comm.gesprek('zaak:ZAAK', g.id, { aantal: 500 }), voor);
   assert.deepEqual(w.effecten.meldingen, []);
-  assert.deepEqual(w.m.support.antwoordVoorstellen('ZAAK'), { ...r, gemaakt: 0, overgeslagen: 1 });
+  assert.deepEqual(w.m.support.antwoordVoorstellen('ZAAK'), { ...r, gemaakt: 0, overgeslagen: 1, perKanaal: { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 } });
 });
 
 test('2. spoedwoorden zijn uitlegbaar, deelwoorden geen vlag en aanspreekvorm blijft behouden', () => {
@@ -314,7 +318,7 @@ test('Support: een verzonden of later afgeschermd gastantwoord wordt geen market
     const voor = w.stand();
     const r = w.m.repurposer.hergebruik('ZAAK', { id: v.id }, 'Marta');
     assert.equal(r.status, 409);
-    assert.match(r.error, /supportvoorstel/);
+    assert.match(r.error, /support/);
     assert.deepEqual(w.stand(), voor);
   }
 });
@@ -389,3 +393,113 @@ for (const wie of ['lid1', 'zaak:ZAAK']) {
     assert.equal(g.meta.oudBinnen, undefined);
   });
 }
+
+const ZAAK = 'zaak@partner.rtg';
+function postvak(berichten) {
+  const gestuurd = [];
+  const bus = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const rt = {
+    postvak: (a) => berichten.filter((m) => bus(m.naar, a)),
+    verzonden: (a) => berichten.filter((m) => bus(m.van, a)),
+    stuur: (m) => { gestuurd.push(m); return { id: 'nieuw' }; }
+  };
+  return { k: ingang({ rtmail: () => rt }), gestuurd };
+}
+const nu = Date.parse('2026-12-20T12:00:00Z');
+const B = (id, van, naar, extra) => ({ id, van, naar, onderwerp: 'Vraag', tekst: 'Tekst ' + id, soort: 'bericht', bron: 'extern',
+  at: '2026-12-19T10:00:00Z', draad: id, links: { gevaarlijk: false }, veiligheid: {}, ...extra });
+
+test('8. het postvak: alleen draden waarin de afzender het laatste woord heeft, geen systeem-, automatische of gevaarlijke post', () => {
+  const { k } = postvak([
+    B('a', 'klant@rtg.rtg', ZAAK),
+    B('b', 'klant2@rtg.rtg', ZAAK), B('b2', ZAAK, 'klant2@rtg.rtg', { draad: 'b', at: '2026-12-19T11:00:00Z' }),
+    B('c', 'rtg@rtg.rtg', ZAAK, { bron: 'systeem' }),
+    B('d', 'x@rtg.rtg', ZAAK, { soort: 'afwezig' }),
+    B('e', 'x@rtg.rtg', ZAAK, { links: { gevaarlijk: true } }),
+    B('f', 'x@rtg.rtg', ZAAK, { veiligheid: { inhoudGeblokkeerd: true } }),
+    B('g', 'x@rtg.rtg', ZAAK, { at: '2026-10-01T10:00:00Z' }),
+    B('h', 'x@rtg.rtg', 'ander@partner.rtg')
+  ]);
+  assert.deepEqual(k.postdraden('ZAAK', nu), [{ key: 'post:a', codenaam: 'klant@rtg.rtg', afdeling: 'Vraag', vraag: 'Tekst a' }]);
+  assert.deepEqual(ingang({ rtmail: () => null }).postdraden('ZAAK', nu), []);
+});
+
+test('9. het postvak: een goedgekeurd antwoord gaat in de draad, vanaf het zaakadres, met de naam eronder', () => {
+  const open = postvak([B('a', 'klant@rtg.rtg', ZAAK, { at: new Date(Date.now() - 3600000).toISOString() })]);
+  assert.deepEqual(open.k.postAntwoord('ZAAK', 'post:a', 'Het bedrag klopt.', 'Marta'), { ok: true });
+  assert.equal(open.gestuurd.length, 1);
+  const m = open.gestuurd[0];
+  assert.deepEqual([m.van, m.naar, m.antwoordOp, m.onderwerp, m.bron], [ZAAK, 'klant@rtg.rtg', 'a', 'Re: Vraag', 'zaak']);
+  assert.equal(m.tekst, 'Het bedrag klopt.\n\n-- Marta, namens de zaak');
+  const al = postvak([B('a', 'klant@rtg.rtg', ZAAK, { at: new Date(Date.now() - 7200000).toISOString() }),
+    B('a2', ZAAK, 'klant@rtg.rtg', { draad: 'a', at: new Date(Date.now() - 3600000).toISOString() })]);
+  assert.match(al.k.postAntwoord('ZAAK', 'post:a', 'x').error, /wacht niet/);
+  assert.deepEqual(al.gestuurd, []);
+});
+
+function werkos(tickets) {
+  const ruimtes = { ZAAK: { tickets } };
+  let bewaard = 0;
+  const app = { post: () => {} };
+  const s = service({ app, save: () => { bewaard++; }, schoon: (v, n) => String(v == null ? '' : v).slice(0, n), nu: () => '2026-12-20T12:00:00.000Z',
+    rid: () => 'r1', werkPoort: () => null, log: () => {}, eigenVeld, W: () => ruimtes, startBron: () => {}, zetWie: () => ({}) });
+  return { s, ruimtes, bewaard: () => bewaard };
+}
+const T = (id, extra) => ({ id, onderwerp: 'Lift', tekst: 'Stuk', melder: 'Rode Vos', prioriteit: 'hoog', status: 'open',
+  reacties: [], eersteReactieAt: null, at: '2026-12-20T11:00:00.000Z', ...extra });
+
+test('10. Werk OS: alleen open tickets zonder menselijke reactie; een reactie zet de klok stil en alleen een keer', () => {
+  const w = werkos({ t1: T('t1'), t2: T('t2', { status: 'gesloten' }), t3: T('t3', { eersteReactieAt: '2026-12-20T11:30:00.000Z' }) });
+  assert.deepEqual(w.s.zaakTickets('ZAAK'), [{ id: 't1', onderwerp: 'Lift', tekst: 'Stuk', melder: 'Rode Vos', prioriteit: 'hoog' }]);
+  assert.deepEqual(w.s.zaakTickets('ANDERE'), []);
+  const r = w.s.zaakReactie('ZAAK', 't1', 'We sturen een monteur.', 'Marta');
+  assert.equal(r.ok, true);
+  assert.equal(r.sla.reactieGehaald, true);
+  const t = w.ruimtes.ZAAK.tickets.t1;
+  assert.deepEqual(t.reacties, [{ id: 'r1', tekst: 'We sturen een monteur.', automatisch: false, door: 'Marta', at: '2026-12-20T12:00:00.000Z' }]);
+  assert.equal(t.eersteReactieAt, '2026-12-20T12:00:00.000Z');
+  assert.equal(w.bewaard(), 1);
+  assert.match(w.s.zaakReactie('ZAAK', 't1', 'nog eens').error, /intussen beantwoord/);
+  assert.match(w.s.zaakReactie('ZAAK', 't2', 'x').error, /intussen beantwoord of gesloten/);
+  assert.match(w.s.zaakReactie('ANDERE', 't1', 'x').error, /hoort niet/);
+  assert.equal(w.bewaard(), 1);
+});
+
+test('11. de ingang geeft tickets door met sleutel en prioriteit, en een reactie gaat via Werk OS', () => {
+  const w = werkos({ t1: T('t1', { tekst: null }) });
+  const k = ingang({ bedrijf: () => w.s });
+  assert.deepEqual(k.tickets('ZAAK'), [{ key: 'ticket:t1', codenaam: 'Rode Vos', afdeling: 'Lift', vraag: 'Lift', prioriteit: 'hoog' }]);
+  assert.equal(k.ticketReactie('ZAAK', 'ticket:t1', 'Komt goed', 'Marta').ok, true);
+  assert.deepEqual(k.tickets('ZAAK'), []);
+  assert.deepEqual(ingang({ bedrijf: () => null }).tickets('ZAAK'), []);
+  assert.match(ingang({ bedrijf: () => null }).ticketReactie('ZAAK', 'ticket:t1', 'x').error, /niet beschikbaar/);
+});
+
+
+test('Support: postvak, tickets en teampost zonder volledige broncontrole blijven dicht', () => {
+  const voorstellen = [];
+  const s = support({ dossier: { huidig: () => null }, balie: { lijst: () => ({ voorstellen }), voorstel: () => { throw new Error('Geen ongebonden voorstel'); } },
+    bronnen: Object.fromEntries(['postvak', 'tickets', 'teampost'].map(k => [k, () => { throw new Error('Geen lezing zonder actuele broncontrole'); }])) });
+  const r = s.antwoordVoorstellen('ZAAK');
+  assert.equal(r.gemaakt, 0); assert.deepEqual(r.geblokkeerdeKanalen, ['postvak', 'tickets', 'teampost']);
+  assert.match(r.bronReden, /actuele broncontrole/);
+  assert.deepEqual(voorstellen, []);
+});
+
+test('Help Docs: alleen toegankelijke bezorgde antwoorden, intrekking voorkomt hergebruik', () => {
+  const w = wereld();
+  const { g: eerste } = w.vraag('Kan ik later inchecken?', 'lid1');
+  let v = w.bereid();
+  assert.equal(w.besluit({ id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }).ok, true);
+  assert.equal(w.m.support.helpDocs('ZAAK').gemaakt, 0);
+  w.vraag('Mag mijn hond mee?', 'lid2'); v = w.bereid();
+  assert.equal(w.besluit({ id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }).ok, true);
+  eerste.deelnemers = ['lid1'];
+  assert.equal(w.m.support.helpDocs('ZAAK').gemaakt, 0, 'ingetrokken vraag telt niet mee');
+  eerste.deelnemers = ['lid1', 'zaak:ZAAK'];
+  const r = w.m.support.helpDocs('ZAAK');
+  assert.equal(r.gemaakt, 1); assert.equal(r.vragen, 2);
+  assert.equal(r.voorstel.status, 'wacht');
+  assert.match(r.letOp, /namen en persoonlijke details/);
+  assert.equal(w.m.support.helpDocs('ZAAK').gemaakt, 0);
+});

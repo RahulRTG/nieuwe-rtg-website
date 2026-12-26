@@ -136,3 +136,37 @@ test('een ingetrokken WorkOS-lidmaatschap sluit de projectie direct', async () =
   assert.equal(na.status, 403);
   assert.doesNotMatch(JSON.stringify(na.body), new RegExp(service.body.zaak.id));
 });
+
+test('een Bureauzaak van een ander blijft onvindbaar, ook met de juiste pas', async () => {
+  /* De Servicekant is hierboven bewezen; de Bureaukant kijkt in de eigen
+     zakenlijst van het account (kern.bureau.cases(account)). B is lid van
+     dezelfde werkruimte en vraagt de zaak van A op. */
+  const vanA = await api('/api/member/bureau/zaak/open', { idem: 'zaak-vreemd-bureau',
+    titel: 'Geheime privétransfer', domein: 'vervoer' }, accountA);
+  assert.equal(vanA.status, 200, JSON.stringify(vanA.body));
+  const vraag = () => api('/api/bedrijf/zaakregie', { werkruimte, lidToken: lidB.token,
+    domain: 'bureau', id: vanA.body.zaak.id }, accountB);
+
+  // Zonder Lifestyle Pass houdt de productpoort B al tegen.
+  const zonderPas = await vraag();
+  assert.equal(zonderPas.status, 403);
+  assert.equal(zonderPas.body.code, 'ZAAKREGIE_PRODUCT_REQUIRED');
+  assert.doesNotMatch(JSON.stringify(zonderPas.body), /Geheime privétransfer/);
+
+  // Met de pas komt B langs die poort, en dan moet de eigenaarscontrole hem stoppen.
+  const office = (await api('/api/office/login', { code: 'RTG-OFFICE' })).body.token;
+  await elevateTier(base, accountB, 'lifestyle', office);
+  const metPas = await vraag();
+  assert.equal(metPas.status, 404, JSON.stringify(metPas.body));
+  assert.equal(metPas.body.code, 'ZAAKREGIE_CASE_NOT_FOUND');
+  assert.doesNotMatch(JSON.stringify(metPas.body), /Geheime privétransfer|Account A/);
+
+  // Tegenproef: zijn eigen Bureauzaak ziet B wel, met dezelfde sessie en hetzelfde lid.
+  const vanB = await api('/api/member/bureau/zaak/open', { idem: 'zaak-eigen-bureau-b',
+    titel: 'Eigen transfer B', domein: 'vervoer' }, accountB);
+  assert.equal(vanB.status, 200, JSON.stringify(vanB.body));
+  const eigen = await api('/api/bedrijf/zaakregie', { werkruimte, lidToken: lidB.token,
+    domain: 'bureau', id: vanB.body.zaak.id }, accountB);
+  assert.equal(eigen.status, 200, JSON.stringify(eigen.body));
+  assert.equal(eigen.body.regiebeeld.source.id, vanB.body.zaak.id);
+});

@@ -7,7 +7,7 @@ const { HANDELINGEN } = require('../../bedrijf/handeling-lijst');
 module.exports = ({ crypto, kern, opslag, contexten, contextVoor, bevoegd }) => {
   const fout = () => ({ error: 'Een actuele zakelijke brokercontext is vereist.', status: 403, code: 'WORK_CONTEXT_REQUIRED' });
   const huidig = () => contexten.huidigeWerkruimte?.();
-  const handler = require('./action-workos')({ crypto, bedrijfVoor: () => kern.bedrijf, werkContext: huidig });
+  const handler = require('./action-workos')({ crypto, bedrijfVoor: () => (require('../../config/werkos-vrijgave').open() ? kern.bedrijf : null), werkContext: huidig });
   function voorReplay(key, ontvangst) {
     if (ontvangst.result.intent !== INTENT) return null;
     const g = huidig(), r = ontvangst.result, bon = r.actiebon;

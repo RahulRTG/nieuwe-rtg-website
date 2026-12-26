@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (e) {}
 
-const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support' };
+const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support', postvak: 'Support', tickets: 'Support', teampost: 'Support', offertes: 'Pipeline', kansen: 'Pipeline (zelf versturen)', klussen: 'Delivery', projecten: 'Delivery (zelf versturen)', aanvragen: 'Outreach', salonreacties: 'Salon-reactie' };
 const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' };
 const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'] };
 let dossierVersie = 0;
@@ -73,7 +73,7 @@ async function laatSchrijven() {
       agent: $('#agentId').value, uitgang: $('#agentUitgang').value,
       onderwerp: $('#agentOnderwerp').value.trim(), kern: $('#agentKern').value.trim(), oproep: $('#agentOproep').value.trim()
     });
-    meld('De opzet ligt op de balie. ' + (r.uitleg || ''));
+    meld((r.werkwijze === 'lokaal model' ? 'Het voorstel ligt op de balie. ' : 'De opzet ligt op de balie. ') + (r.uitleg || ''));
     $('#agentOnderwerp').value = ''; $('#agentKern').value = ''; $('#agentOproep').value = '';
     await laadBalie();
   } catch (e) { meld(e.message); } finally { vulAgentUitgangen(); }
@@ -93,7 +93,7 @@ function kaart(v) {
       ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="' + (v.uitgang === 'gastchat' ? 500 : 4000) + '">' + esc(v.concept) + '</textarea></label>'
       : '<p class="lees">' + esc(v.concept).replace(/\n/g, '<br>') + '</p>') +
     (v.regel && wacht ? '<p class="ds-meta">Draaiboek: goedkeuren verstuurt via RTMAIL aan de aangemelde klanten die op dat moment in de regel vallen.</p>' : '') +
-    gastVraag(v) + treffers + na + hergebruikKnop(v) +
+    gastVraag(v) + offerteRegel(v) + doorModel(v) + plannen(v) + treffers + na + hergebruikKnop(v) +
     (wacht ? '<div class="ds-handelingen">' +
       '<button class="ds-knop ds-knop--primair" type="button" data-actie="goedkeuren" data-ds-actie="Goedkeuren">Goedkeuren</button>' +
       '<button class="ds-knop ds-knop--stil" type="button" data-actie="aanpassen" data-ds-actie="Aanpassing bewaren">Aanpassing bewaren</button>' +
@@ -107,6 +107,7 @@ async function laadBalie() {
   const d = await api('/api/supplier/marketing/balie', {});
   gezieneConcepten = new Map(d.voorstellen.map(v => [v.id, v.concept]));
   toonOchtend(d.ochtend);
+  toonStart(d.start);
   const j = d.journaal;
   $('#balieStand').textContent = d.open + (d.open === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit.' +
     (j ? ' Journaal: ' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + (j.klopt ? ', keten klopt.' : ', KETEN KLOPT NIET.') : '');
@@ -121,6 +122,7 @@ async function beslis(knop) {
   const body = { id: blok.dataset.voorstel, actie };
   if (actie === 'aanpassen' || actie === 'goedkeuren') body.gezienConcept = gezieneConcepten.get(body.id);
   if (actie === 'aanpassen') body.concept = blok.querySelector('.concept').value;
+  planVan(blok, body);
   blok.querySelectorAll('button[data-actie]').forEach(k => { k.disabled = true; });
   try {
     if (actie === 'goedkeuren') {

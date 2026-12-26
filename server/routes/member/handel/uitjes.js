@@ -12,6 +12,7 @@ module.exports = (hctx) => {
     mijnWachtlijst, rsvpAnnuleer, puntenVan, verzilverPunten
   } = kern.ervaringLid;
   const U = kern.reserveringUitzondering;
+  const campagnes = require('../../../kern/marketing/campagnes')({ db: kern.db, save });
 app.post('/api/verblijf', auth, (req, res) => {
   if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
   // een verblijf staat op uw naam bij een derde: de receptie moet u kunnen bereiken
@@ -53,6 +54,8 @@ app.post('/api/reserveer', auth, (req, res) => {
   const zorgR = zorgMee(req.session.key, { zaak: r.reservering.supplierCode,
     reden: 'zorgprofiel meegegeven bij een tafelreservering' });
   if (zorgR) { r.reservering.zorg = zorgR; save(); }
+  // Call Tracker: alleen een totaal per campagne (kern/marketing/campagnes.js)
+  campagnes.campagneTel(r.reservering.supplierCode, req.body.campagne, 'reservering');
   res.json(r);
 });
 app.post('/api/reserveringen/mijn', auth, (req, res) => res.json({ reserveringen: mijnReserveringen(req.session.key) }));

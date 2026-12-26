@@ -44,7 +44,7 @@ const BELPASSEN = ['lifestyle', 'business'];
    oproepen waar allang niemand meer zit. */
 const RINKEL_SECONDEN = 120;
 
-module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToCustomer, sseToOffice }) {
+module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToCustomer, sseToOffice, bewerkCollectie }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/service-gesprek', bezit: { serviceGesprekken: 'lijst' } });
   const G = () => eigen.bak('serviceGesprekken');
   const nu = () => klok.datum().toISOString();
@@ -69,6 +69,21 @@ module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToC
     return Date.parse(g.at) + RINKEL_SECONDEN * 1000 <= klok.nu() ? 'gemist' : 'rinkelt';
   }
   const vind = (id) => G().find(g => g.id === String(id || '')) || null;
+
+  /* DRAAIT RTG OP MEER DAN EEN PROCES, DAN LOOPT DEZE LIJST ACHTER EN HET LIVE
+     KANAAL NIET. Lid en medewerker zitten dan elk op een eigen proces. Wat het
+     ene schrijft, ziet het andere pas even later (op SQLite tot 750 ms), maar een
+     sein over de bus is er meteen. Zo stond een oproep die rinkelde niet in de
+     rij, en gooide het proces van het lid zijn aanbod weg omdat er "nog niemand"
+     had opgenomen: het gesprek kwam dan nooit tot stand.
+
+     Wie over de STAND van een oproep beslist, leest daarom eerst opnieuw uit de
+     gedeelde opslag. Dat is geen wachten op goed geluk: een antwoord of sein gaat
+     pas de deur uit als het daar vastligt. De lege bewerker schrijft niets. Haal
+     een gesprek NA deze aanroep op; wat u al had, is de oude stand. */
+  const ververs = async () => {
+    if (typeof bewerkCollectie === 'function') await bewerkCollectie({ serviceGesprekken: 'lijst' }, () => {});
+  };
   const kort = (g) => ({ id: g.id, zaak: g.zaak, melder: g.melder, video: !!g.video,
     ondersteuning: !!g.ondersteuning,
     status: stand(g), at: g.at, mens: g.mens || null, aangenomenAt: g.aangenomenAt || null,
@@ -78,13 +93,16 @@ module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToC
      ./gesprek-lijn.js. De naad ligt op een echte grens: hierboven staat WIE mag
      bellen en WAT de stand is, daaronder wordt er geschreven en gerinkeld. Dat
      scheelt dit bestand bovendien de omvangsgrens van keuringsregel 13. */
-  const lijn = require('./gesprek-lijn')({ G, vind, stand, kort, magBellen, nu, schoon,
+  const lijn = require('./gesprek-lijn')({ G, vind, ververs, stand, kort, magBellen, nu, schoon,
     zaken, loop, save, crypto, sseToCustomer, sseToOffice });
 
   /* De belrij van het kantoor. Alleen wat er NU rinkelt of loopt; een gemiste
      oproep hoort in de zaak thuis en niet in een rij die iemand nog kan
      aannemen. */
-  const rij = () => G().filter(g => ['rinkelt', 'bezig'].includes(stand(g))).slice(0, 50).map(kort);
+  const rij = async () => {
+    await ververs();
+    return G().filter(g => ['rinkelt', 'bezig'].includes(stand(g))).slice(0, 50).map(kort);
+  };
   const mijne = (melder) => G().filter(g => g.melder === String(melder || '')).slice(0, 20).map(kort);
 
   return { magBellen, bel: lijn.bel, neem: lijn.neem, signaal: lijn.signaal, eind: lijn.eind,

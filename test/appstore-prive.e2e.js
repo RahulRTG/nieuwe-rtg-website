@@ -117,7 +117,14 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await tester.locator('[data-reactie]').fill('Gecontroleerd, dit is duidelijk genoeg.');
     await tester.locator('[data-terug="ja"]').click();
     await tester.waitForFunction(() => document.querySelector('[data-melding]')?.textContent.includes('bevestigd'));
-    await maker.locator('[data-deel="prive-browser"]').click(); await maker.locator('[data-intrek]').click();
+    await maker.locator('[data-deel="prive-browser"]').click();
+    /* Wachten tot de server de intrekking heeft bevestigd. De klik keert eerder
+       terug dan het verzoek, en dan vraagt de regel hieronder soms nog vóór de
+       intrekking om toegang -- en krijgt die terecht. */
+    const [ingetrokken] = await Promise.all([
+      maker.waitForResponse(r => new URL(r.url()).pathname === '/api/appstore/uitgever/toegang/intrekken'),
+      maker.locator('[data-intrek]').click()]);
+    assert.equal(ingetrokken.status(), 200);
     await api('/api/appstore/open', { sleutel: 'prive-browser' }, lid, 404);
     assert.equal((await fetch(srv.base + open.start)).status, 404);
     await tester.locator('#asMijn').click(); await tester.locator('[data-geschiedenis]').click();

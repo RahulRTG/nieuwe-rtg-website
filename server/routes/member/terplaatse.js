@@ -83,7 +83,9 @@ module.exports = (kern) => {
        over berichten. */
     commGast.stuurGast(s.code, req.session.key, dept, text, codename,
       { lang: talen.taalVan(req.body.lang), codename, tier: req.session.tier });
-    notifySupplier(s.code, { icon: 'berichten', title: codename + ' → ' + dept, body: text.slice(0, 90) });
+    /* Escalation (MARKETING.md par. 6.4): een bericht met spoedwoorden krijgt Spoed voorop. */
+    const spoed = require('../../kern/marketing/support').spoedIn(text);
+    notifySupplier(s.code, { icon: 'berichten', title: (spoed.length ? 'Spoed (' + spoed.join(', ') + '): ' : '') + codename + ' → ' + dept, body: text.slice(0, 90) });
     sseToSupplier(s.code, 'sync', { scope: 'gchat' });
     sseToCustomer(req.session.key, 'sync', { scope: 'gchat' });
     const alles = commGast.berichten(s.code, req.session.key, dept);

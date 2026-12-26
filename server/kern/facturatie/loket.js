@@ -1,11 +1,12 @@
 /* Facturatie (deelmodule): het loket: de publieke weergave, vinden en de
    lijsten per zaak en per lid, de inzagecheck, de pdf en de AI-opdrachten
-   in gewone taal. boek en boekMetCodenaam komen via de context binnen
+   in gewone taal. boek komt via de context binnen
    nadat kern/facturatie.js de motor heeft gemount. */
+const PLAN = require('./plan');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
     SOORTEN, nu, scho, rond } = ctx;
-  const { store, nummer, standaardBtw, verwerkRegels, boek, boekMetCodenaam } = ctx;
+  const { store, nummer, standaardBtw, verwerkRegels, boek } = ctx;
   function publiek(f) {
     return {
       id: f.id, nummer: f.nummer, soort: f.soort, datum: f.datum, at: f.at,
@@ -38,35 +39,12 @@ module.exports = (ctx) => {
     const mijn = store().facturen.filter(f => f.koper.key === key).slice(0, limit || 500).map(publiek);
     return { facturen: mijn, telling: store().facturen.filter(f => f.koper.key === key).length, besteed: rond(mijn.reduce((n, f) => n + f.totaal, 0)) };
   }
-  function classificeer(id, key, classificatie) {
-    const f = vind(String(id || ''));
-    if (!f) return { status: 404, error: 'Factuur niet gevonden.' };
-    if (!key || f.koper.key !== key) return { status: 403, error: 'Deze factuur hoort niet bij dit account.' };
-    const keuze = String(classificatie || '').toLowerCase();
-    if (keuze !== 'prive' && keuze !== 'zakelijk') {
-      return { status: 400, error: 'Kies prive of zakelijk.' };
-    }
-    f.classificatie = keuze;
-    save();
-    if (sseToCustomer) sseToCustomer(key, 'sync', { scope: 'facturen' });
-    return { status: 200, ok: true, factuur: publiek(f) };
-  }
   function mag(f, ctx) {
     if (!f) return false;
     if (ctx.supplierCode && (f.verkoper.code === ctx.supplierCode || f.koper.supplierCode === ctx.supplierCode)) return true;
     if (ctx.key && f.koper.key === ctx.key) return true;
     return false;
   }
-  function classificeer(id, key, waarde) {
-    const f = vind(String(id || ''));
-    if (!f || f.koper.key !== key) return { status: 404, error: 'Factuur niet gevonden.' };
-    if (!['prive', 'zakelijk'].includes(String(waarde || '')))
-      return { status: 400, error: 'Kies privé of zakelijk.' };
-    f.classificatie = String(waarde);
-    save();
-    return { status: 200, ok: true, factuur: publiek(f) };
-  }
-
   /* Receipt Vault: alleen de koper classificeert zijn eigen document. Een
      leverancier die dezelfde factuur kan zien mag de persoonlijke indeling
      niet wijzigen; classificatie is metadata van de kluis, geen boekhouding. */
@@ -97,28 +75,17 @@ module.exports = (ctx) => {
   }
 
   /* ---- de AI-factuurtool ---- */
-  function bedragUit(q) {
-    const m = q.match(/(\d+[.,]?\d*)\s*(?:euro|eur|€)/i) || q.match(/(?:€|eur)\s*(\d+[.,]?\d*)/i) || q.match(/\ba\s+(\d+[.,]?\d*)/i);
-    return m ? Number(m[1].replace(',', '.')) : null;
-  }
-  function aantalUit(q) { const m = q.match(/(\d+)\s*(?:x|stuks?|uur|uren|keer|dag(?:en)?)/i); return m ? parseInt(m[1], 10) : 1; }
-  // alles tussen "voor" en de eerste komma is de koper (codenaam of naam)
-  function codenaamUit(orig) { const m = orig.match(/\bvoor\s+([^,]{2,60})(?:,|$)/i); return m ? m[1].trim() : null; }
+  /* De lezers van gewone taal wonen in ./plan.js, gedeeld met de marketingbalie. */
+  const { bedragUit, aantalUit, codenaamUit } = PLAN;
   async function ai(ctx, opdracht, aiAan) {
     opdracht = scho(opdracht, 400);
     if (!opdracht) return { antwoord: 'Vraag iets over uw facturen, of zeg bijv. "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".' };
     const q = opdracht.toLowerCase();
-    // een factuur MAKEN (leverancier)
-    if (ctx.supplierCode && /(maak|stuur|schrijf).*(factuur|rekening)/.test(q)) {
-      const bedrag = bedragUit(opdracht);
-      if (!bedrag) return { antwoord: 'Ik heb een bedrag nodig, bijv. "... a 80 euro".' };
-      const aantal = aantalUit(q);
-      const codenaam = codenaamUit(opdracht);
-      let oms = opdracht.replace(/.*factuur\s+(voor\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)*)?,?\s*/i, '').replace(/\b\d+[.,]?\d*\s*(euro|eur|€)\b/gi, '').replace(/\ba\b/gi, '').replace(/\b\d+\s*(x|stuks?|uur|uren|keer|dagen?)\b/gi, '').trim() || 'Dienst';
-      const stuk = aantal > 1 ? rond(bedrag) : rond(bedrag);
-      const r = await boekMetCodenaam({ soort: 'dienst', verkoperCode: ctx.supplierCode, verkoperNaam: ctx.supplierNaam, regels: [{ omschrijving: oms, aantal, stuk }], methode: 'factuur' }, codenaam, { actueel: ctx.actueel });
-      if (r.error) return { antwoord: r.error };
-      return { antwoord: 'Factuur ' + r.factuur.nummer + ' gemaakt voor ' + r.factuur.koper + ': EUR ' + r.factuur.totaal.toFixed(2) + '. Beide partijen zien hem in de app.', gedaan: true };
+    /* een factuur MAKEN (leverancier): niet meer hier. Sinds het besluit van de
+       eigenaar (MARKETING.md par. 6.6a) legt de Finance-afdeling een plan op de
+       marketingbalie, en pas goedkeuren boekt. */
+    if (ctx.supplierCode && PLAN.isMaak(q)) {
+      return { antwoord: 'Een factuur boek ik niet meer zelf. Ik leg hem als voorstel op de marketingbalie; geboekt wordt hij pas als u hem daar goedkeurt.', naarBalie: true };
     }
     // een VRAAG beantwoorden
     const set = ctx.supplierCode ? voorSupplier(ctx.supplierCode) : voorLid(ctx.key);

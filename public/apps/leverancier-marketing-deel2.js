@@ -69,7 +69,7 @@ async function startDraaiboek() {
 
 
 function hergebruikKnop(v) {
-  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.uitgang === 'gastchat') return '';
+  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte || v.klus || v.aanvraag || v.kans || v.project || v.reactie || ['gastchat', 'postvak', 'tickets', 'teampost'].includes(v.uitgang)) return '';
   return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
 }
 async function hergebruik(knop) {
@@ -128,11 +128,14 @@ function gastVraag(v) {
     '<p class="ds-meta">' + esc(g.gast || 'Gast') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
     '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
 }
+/* Pipeline en Delivery: over welke offerte of klus, en aan welke klant. */
+const offerteRegel = (v) => { const o = v.offerte || v.klus || v.aanvraag || v.kans || v.project || v.reactie;
+  return o ? '<p class="ds-meta">' + (v.klus ? 'Klus' : v.aanvraag ? 'Mall-vraag' : v.kans ? 'Werk OS-kans' : v.project ? 'Werk OS-project' : v.reactie ? 'Salon-reactie' : 'Offerte') + ' van ' + esc(o.klant || '') + (o.omschrijving ? ': ' + esc(o.omschrijving) : '') + '</p>' : ''; };
 async function finance(knop, pad, zin, stand = '#finStand') {
   knop.disabled = true;
   try {
     const r = await api(pad, {});
-    $(stand).textContent = zin(r);
+    $(stand).textContent = zin(r) + modelZin(r.model);
     await laadBalie();
   } catch (e) { $(stand).textContent = e.message; } finally { knop.disabled = false; }
 }
@@ -142,7 +145,19 @@ document.addEventListener('DOMContentLoaded', () => {
 if (!$('#finHerinner')) return;
 $('#supAntwoord').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/support/antwoorden',
   (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Geen nieuwe antwoordconcepten.') +
-    (r.overgeslagen ? ' ' + r.overgeslagen + ' chats overgeslagen; bekijk de bestaande voorstellen en de chat.' : ''), '#supStand'));
+    (r.overgeslagen ? ' ' + r.overgeslagen + ' gesprekken overgeslagen; bekijk de bestaande voorstellen en de chat.' : '') + (r.bronReden ? ' ' + r.bronReden : ''), '#supStand'));
+$('#pipOpvolg').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/pipeline/opvolgen',
+  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen offerte ligt ' + r.drempelDagen + ' dagen of langer zonder opvolging bij een klant.') +
+    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.' : ''), '#pipStand'));
+$('#pipVoorbereid').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const uit = $('#pipVoorbereiding');
+  try {
+    const r = await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: $('#pipKlant').value });
+    uit.innerHTML = '<p class="ds-meta">' + esc(r.klant) + '</p>' + (r.punten.length ? r.punten : ['Nog niets dat u moet weten.']).map((p) => '<p class="lees">' + esc(p) + '</p>').join('') +
+      '<p class="ds-meta">' + esc(r.nietGemeten) + '</p>';
+  } catch (e) { uit.textContent = e.message; }
+});
 $('#finHerinner').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/herinneringen',
   (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe herinneringen: er is geen vervallen factuur zonder recente herinnering.') +
     (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een herinnering wacht of net is goedgekeurd.' : '')));

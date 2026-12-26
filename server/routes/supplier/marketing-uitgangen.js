@@ -79,7 +79,7 @@ module.exports = (kern, deuren, controleerFinance) => {
       const codenamen = (aanroep && Array.isArray(aanroep.ontvangers)) ? aanroep.ontvangers : [];
       if (!codenamen.length) return { error: 'niemand valt op dit moment in deze regel; er is niets verstuurd' };
       const delen = mailDelen(v.concept);
-      const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen });
+      const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen, ref: v.id });
       if (r.error) return { error: r.error };
       if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
       return { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),
@@ -103,10 +103,11 @@ module.exports = (kern, deuren, controleerFinance) => {
 
   /* Finance (MARKETING.md par. 6.5). Dezelfde pure controle loopt voor het
      besluit en direct voor uitvoering. Afboeken blijft van de facturatie. */
-  const facturen = (code, v) => {
+  const facturen = (code, v, aanroep) => {
     const nee = facturen.controleer(code, v);
     if (nee) return nee;
     const f = v.factuur;
+    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept, aanroep && aanroep.actueel);
     if (v.soort === 'afboeking') {
       const r = zaakKanalen.factuurAfboeken(code, f.id);
       return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
@@ -132,5 +133,23 @@ module.exports = (kern, deuren, controleerFinance) => {
     ? zaakKanalen.gastControle(code, v.gastlijn, v.concept)
     : { status: 409, error: 'De actuele gesprekcontrole is niet beschikbaar.' };
 
-  return { salon, rtmail: mail, website, facturen, gastchat, mailDelen, paginaBlokken };
+  /* Deze main-kanalen krijgen pas een uitvoerbare uitgang wanneer hun eigenaar
+     de volledige actuele bron en een bevestigde verzending kan leveren. */
+  const postvak = () => ({ status: 409, error: 'De actuele broncontrole voor het postvak ontbreekt; er is niets verstuurd.' });
+  postvak.controleer = postvak;
+  const tickets = () => ({ status: 409, error: 'De actuele broncontrole voor dit ticket ontbreekt; er is niets verstuurd.' });
+  tickets.controleer = tickets;
+
+  /* Pipeline (par. 6.2) en Delivery (par. 6.6) schrijven een klant over zijn eigen
+     offerte of klus. Eerst opnieuw kijken of die nog loopt; dan een concept in
+     RTMAIL met de klant als ontvanger. Versturen doet een mens daar. */
+  const aanKlant = (nog, wat, v, code) => {
+    if (!nog) return { error: 'deze ' + wat + ' loopt niet meer; er is niets klaargezet' };
+    const r = zaakKanalen.mailConcept(code, { naar: nog.klant, tekst: v.concept, onderwerp: 'Uw ' + wat + (nog.omschrijving ? ': ' + nog.omschrijving : '') });
+    return r.error ? { error: r.error } : { ok: true, afhandeling: 'concept', uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
+  };
+  const offertes = (code, v) => aanKlant(zaakKanalen.offertes(code).find((x) => x.id === (v.offerte || {}).id && x.status === 'aangeboden'), 'offerte', v, code);
+  const klussen = (code, v) => aanKlant(zaakKanalen.klussen(code).find((x) => x.id === (v.klus || {}).id), 'klus', v, code);
+
+  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, klussen, mailDelen, paginaBlokken };
 };

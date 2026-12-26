@@ -67,7 +67,7 @@ async function lidToken(base, email) {
   return reg.token;
 }
 
-async function metLid(fn) {
+async function metLid(fn, contextOpties = {}) {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-menu-'));
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
   let browser;
@@ -75,7 +75,7 @@ async function metLid(fn) {
     const tok = await lidToken(base, 'appmenu' + process.pid + '@x.nl');
     maakBetaaldRtgTestaccount(TMP, 'appmenu' + process.pid + '@x.nl');
     browser = await pw.chromium.launch(browserOpties(pw));
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...contextOpties });
     /* DE INTAKE STAAT HIER BUITEN, EN DAT MOET VIA DE STATUS.
 
        Een vers geregistreerd lid is niet `klaar`, dus opent app-main het
@@ -356,7 +356,20 @@ test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
       assert.deepEqual(dubbeleDeuren, [],
         'deze app-pagina\'s tonen twee eigenaars van dezelfde systeemdeur:\n' + dubbeleDeuren.join('\n'));
       });
-  });
+    /* ZONDER SERVICE WORKER, want deze census opent en sluit ruim 250 pagina's
+       achter elkaar. Sluit Playwright het beginscherm terwijl dat nog laadt, dan
+       kan het tabbladproces waar ook de service worker in woont op 100%
+       processor blijven rondlopen; de lus zit in de browser zelf en niet in
+       JavaScript. Chromium zet de volgende pagina in datzelfde proces, en die
+       antwoordt dan nooit: 60 seconden wachten en een rode census op
+       appcel.html, een pagina die niets mankeert (CI op #795).
+
+       Nagebootst op 22 december 2026 met agenda, beginscherm en appcel achter
+       elkaar: met service worker liep het 29 van de 42 keer vast, zonder 0 van
+       de 10, en in een gewone browser zonder Playwright 0 van de 56. De belofte
+       hier gaat over de systeemdeur en niet over de service worker; die haalt
+       een pagina toch eerst van het netwerk. */
+  }, { serviceWorkers: 'block' });
 });
 
 test('het zichtbare Edge-menu opent en houdt home en instellingen bereikbaar',

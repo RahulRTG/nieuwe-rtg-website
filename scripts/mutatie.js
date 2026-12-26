@@ -585,6 +585,15 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Werk OS-gatenlijst, punt 1: een andere werkruimte probeert facturen te
+  // bereiken. Het onderwerp is de werkruimtegrens in `vind`.
+  ['werkos-factuur-idor.test.js', ['server/bedrijf/ondernemen-factuur.js']],
+  ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
+  ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
+  ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
+  // Laadt zijn onderwerp in een kindproces via een codestring, dus de
+  // heuristiek vindt geen module. Het onderwerp is de handelingscommit.
+  ['handeling-snapshot.test.js', ['server/bedrijf/handeling-commit.js']],
   // Deze HTTP-proef laadt haar scenario via test/lib. Haar onderwerp is het
   // daadwerkelijke sollicitatiebesluit, met echte PostgreSQL voor de nulproef.
   ['sollicitatie-aanname-http.pg.test.js', ['server/routes/supplier/werving/sollicitaties.js']],

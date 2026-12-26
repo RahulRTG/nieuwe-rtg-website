@@ -4,6 +4,9 @@
 const documentOperatie = require('./document-operatiepad');
 const { isReisketenPad } = require('./idemsleutels-reisketen');
 const paden = new Set([
+  // Consent reads and revocation must resolve current source state on every retry.
+  '/api/toestemming', '/api/toestemming/intrek', '/api/toestemming/relaties',
+  '/api/toestemming/relatie/gevolgen', '/api/toestemming/relatie/sluit',
   // De Experience-broker bezit de ontvangst en hercontroleert context/rechten.
   '/api/experience/intent/execute',
   '/api/aanmelding/aanvraag', '/api/member/bureau/zaak/open',

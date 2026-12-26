@@ -5,17 +5,21 @@ module.exports = (kern) => {
   const { app, auth, consentVan, consentIntrek, relatiesVan, gevolgenVan, relatieSluit } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
-  app.post('/api/toestemming', auth, (req, res) => stuur(res, consentVan(req.session.key)));
-  app.post('/api/toestemming/intrek', auth, (req, res) => stuur(res, consentIntrek(req.session.key, req.body || {})));
-
-  /* ---- de firewall: hetzelfde consent, per partij ----
-     Drie routes en drie stappen, met opzet in die volgorde: zien, gevolgen
-     bekijken, en pas dan sluiten. Sluiten zonder de tussenstap kan wel (de
-     route staat los), maar het scherm loopt hem altijd langs -- een handeling
-     die niet terug te draaien is, hoort niet in een tik te gebeuren. */
-  app.post('/api/toestemming/relaties', auth, (req, res) => stuur(res, relatiesVan(req.session.key)));
-  app.post('/api/toestemming/relatie/gevolgen', auth, (req, res) =>
-    stuur(res, gevolgenVan(req.session.key, String((req.body || {}).partij || ''))));
-  app.post('/api/toestemming/relatie/sluit', auth, (req, res) =>
-    stuur(res, relatieSluit(req.session.key, String((req.body || {}).partij || ''))));
+  const context = req => ({ authority: req.documentAuthority, sessionBinding: req.documentSessionBinding });
+  const run = fn => async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const result = await fn(req);
+      if (req.documentAuthority() !== true) return stuur(res, { status: 401, error: 'Uw sessie is ingetrokken.' });
+      stuur(res, result);
+    }
+    catch (e) { stuur(res, { status: 503, error: 'De toestemmingsbron is niet bereikbaar; de uitkomst is niet bevestigd.' }); }
+  };
+  app.post('/api/toestemming', auth, run(req => consentVan(req.session.key, context(req))));
+  app.post('/api/toestemming/intrek', auth, run(req => consentIntrek(req.session.key, req.body || {}, context(req))));
+  app.post('/api/toestemming/relaties', auth, run(req => relatiesVan(req.session.key, context(req))));
+  app.post('/api/toestemming/relatie/gevolgen', auth, run(req =>
+    gevolgenVan(req.session.key, String((req.body || {}).partij || ''), context(req))));
+  app.post('/api/toestemming/relatie/sluit', auth, run(req =>
+    relatieSluit(req.session.key, String((req.body || {}).partij || ''), context(req))));
 };

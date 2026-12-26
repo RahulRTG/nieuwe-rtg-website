@@ -53,3 +53,52 @@ test('real authenticated route chain confirms both people, isolates old file rou
   assert.equal((await drop('accept', accept, recipient)).status, 410);
   assert.equal((await drop('list', {}, 'invalid-token')).status, 401);
 });
+
+test('Consent Center and relationship closure use the source grant and cannot replay a stale cached answer', async () => {
+  const uploaded = await api('/api/bestanden/upload', { naam: 'consent.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') });
+  const file = (await api('/api/bestanden/mijn')).data.items.find(x => x.id === uploaded.data.id);
+  const prepared = await drop('prepare', { id: file.id, operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: code });
+  assert.equal(prepared.status, 200);
+  const id = { intentId: prepared.data.intent.intentId };
+  const body = { ...id, expectedVersion: 1, confirmationDigest: prepared.data.intent.confirmationDigest };
+  const cacheKey = randomUUID();
+  const before = await api('/api/toestemming', {}, owner, cacheKey);
+  assert.equal(before.cache, 'no-store');
+  const row = before.data.toestemmingen.find(r => r.id === id.intentId);
+  assert.equal(row.laag, 'rtg-drop'); assert.equal(row.status, 'DRAFT');
+  assert.match(row.wat, /geen leesrecht/);
+  assert.ok(row.termijn.tot);
+  assert.ok(!before.data.nietGedekt.some(x => x.id === 'drop-sync'));
+  assert.ok(!(await api('/api/toestemming', {}, recipient)).data.toestemmingen.some(r => r.id === id.intentId));
+  assert.equal((await api('/api/toestemming/intrek', { laag: 'rtg-drop', id: id.intentId }, outsider)).status, 404);
+  assert.equal((await drop('offer', body)).status, 200);
+  assert.equal((await drop('accept', { ...body, expectedVersion: 2 }, recipient)).status, 200);
+  const preview = await api('/api/toestemming/relatie/gevolgen', { partij: row.partij });
+  assert.equal(preview.status, 200); assert.ok(preview.data.sluit.some(x => x.laag === 'rtg-drop'));
+  assert.equal((await drop('read', id, recipient)).status, 200, 'preview has no effect');
+  const closed = await api('/api/toestemming/relatie/sluit', { partij: row.partij });
+  assert.equal(closed.status, 200, JSON.stringify(closed));
+  assert.equal(closed.data.mislukt, 0); assert.equal(closed.data.gesloten, 1);
+  assert.equal((await drop('read', id, recipient)).status, 410);
+  const after = await api('/api/toestemming', {}, owner, cacheKey);
+  assert.ok(!after.data.toestemmingen.some(r => r.id === id.intentId));
+  assert.equal((await api('/api/toestemming/intrek', { laag: 'rtg-drop', id: id.intentId })).status, 200);
+  assert.equal((await drop('inspect', id)).data.intent.effectStatus, 'COMPLETED');
+});
+
+test('recipient rejection is a real route effect and a pending offer can be stopped through Consent Center', async () => {
+  const uploaded = await api('/api/bestanden/upload', { naam: 'reject.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') });
+  const file = (await api('/api/bestanden/mijn')).data.items.find(x => x.id === uploaded.data.id);
+  const prepared = await drop('prepare', { id: file.id, operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: code });
+  const id = { intentId: prepared.data.intent.intentId };
+  const body = { ...id, expectedVersion: 1, confirmationDigest: prepared.data.intent.confirmationDigest };
+  await drop('offer', body);
+  assert.equal((await drop('reject', { ...id, expectedVersion: 2 }, recipient)).data.intent.status, 'REJECTED');
+  assert.equal((await drop('accept', { ...body, expectedVersion: 2 }, recipient)).status, 409);
+  assert.equal((await drop('read', id, recipient)).status, 404);
+  const next = await drop('prepare', { id: file.id, operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: code });
+  const nextId = next.data.intent.intentId;
+  const stopped = await api('/api/toestemming/intrek', { laag: 'rtg-drop', id: nextId });
+  assert.equal(stopped.data.intent.status, 'REVOKED');
+  assert.equal((await drop('offer', { intentId: nextId, expectedVersion: 1, confirmationDigest: next.data.intent.confirmationDigest })).status, 410);
+});

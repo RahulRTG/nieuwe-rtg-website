@@ -22,18 +22,20 @@ const { LAGEN, NIET_GEDEKT } = require('./consent-register');
 module.exports = ({ kern }) => {
   /* De negen lezers staan in ./consent-lezers.js; hier blijft wat er met een
      rij MAG gebeuren. */
-  const { consentVan } = require('./consent-lezers')({ kern, LAGEN, NIET_GEDEKT });
+  const { consentVan: leesBestaand } = require('./consent-lezers')({ kern, LAGEN, NIET_GEDEKT });
+  const { consentVan, intrekDrop } = require('./consent-drop')({ kern, leesBestaand, LAGEN });
 
   
   /* Intrekken gaat naar de laag die de toestemming beheert. Er staat hier met
      opzet geen eigen vlaggetje: dan zou dit scherm kunnen zeggen dat iets uit
      staat terwijl de laag zelf het nog toelaat. */
-  function consentIntrek(key, body) {
+  function consentIntrek(key, body, context) {
     const laag = String(body.laag || '');
     const id = String(body.id || '');
     const def = LAGEN.find(l => l.id === laag);
     if (!def) return { status: 404, error: 'Dit soort toestemming kent RTG niet.' };
 
+    if (laag === 'rtg-drop') return intrekDrop(key, id, context);
     if (laag === 'care-intake') return kern.careIntakeStop(key, id);
     if (laag === 'care-vastlegging') return kern.vastleggingStop(key, id);
     if (laag === 'paspoort-inzage') return kern.paspoortLid.paspoortTrekIn(key, id);

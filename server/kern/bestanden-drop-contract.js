@@ -17,11 +17,11 @@ function schema(action, b) {
     offer: ['intentId', 'expectedVersion', 'confirmationDigest'],
     accept: ['intentId', 'expectedVersion', 'confirmationDigest'],
     reject: ['intentId', 'expectedVersion'], revoke: ['intentId'],
-    inspect: ['intentId'], read: ['intentId'], list: []
+    inspect: ['intentId'], read: ['intentId'], list: [], consent: []
   };
   if (!Object.hasOwn(fields, action) || !b || typeof b !== 'object' || Array.isArray(b) ||
       Object.keys(b).some(k => !fields[action].includes(k))) return false;
-  if (action === 'list') return true;
+  if (action === 'list' || action === 'consent') return true;
   if (action === 'prepare') return typeof b.operationId === 'string' && OP.test(b.operationId) &&
     typeof b.id === 'string' && b.id.length > 0 && b.id.length <= 100 &&
     typeof b.expectedVersion === 'string' && ID.test(b.expectedVersion) &&

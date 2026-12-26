@@ -45,13 +45,16 @@ const BUITEN = [
 ];
 
 function maakRelaties({ consentVan, consentIntrek }) {
+  const volg = (waarde, fn) => waarde && typeof waarde.then === 'function' ? waarde.then(fn) : fn(waarde);
 
   /* De relaties, gesorteerd op wat het zwaarst weegt: eerst wie het meest mag.
      Niet alfabetisch -- een lijst waarin de partij met acht toestemmingen
      onderaan staat omdat zijn naam met een W begint, verbergt precies wat een
      mens hier zoekt. */
-  function relatiesVan(key) {
-    const bron = consentVan(key);
+  function relatiesVan(key, context) {
+    return volg(consentVan(key, context), groepeer);
+  }
+  function groepeer(bron) {
     if (!bron || !bron.ok) return bron;
     const perPartij = new Map();
     const losse = [];
@@ -92,8 +95,10 @@ function maakRelaties({ consentVan, consentIntrek }) {
      in dit huis (MIJNRTG.md grens G4). Een voorbeschouwing die "0 conflicten"
      meldt zonder te zeggen waar zij niet heeft gekeken, koopt vertrouwen dat zij
      niet heeft verdiend. */
-  function gevolgenVan(key, partij) {
-    const alles = relatiesVan(key);
+  function gevolgenVan(key, partij, context) {
+    return volg(relatiesVan(key, context), alles => gevolgen(alles, partij));
+  }
+  function gevolgen(alles, partij) {
     if (!alles || !alles.ok) return alles;
     const r = (alles.relaties || []).find(x => x.partij === String(partij || ''));
     if (!r) return { status: 404, error: 'Die relatie kennen wij niet.' };
@@ -117,26 +122,31 @@ function maakRelaties({ consentVan, consentIntrek }) {
      bij de eerste fout zou een half gesloten relatie achterlaten waarvan
      niemand weet welke helft -- en dat is erger dan een lijst met een rode
      regel erin. */
-  function relatieSluit(key, partij) {
-    const vooraf = gevolgenVan(key, partij);
-    if (!vooraf || !vooraf.ok) return vooraf;
-    const alles = relatiesVan(key);
-    const r = alles.relaties.find(x => x.partij === String(partij || ''));
-    const gedaan = [];
-    for (const rij of r.rijen) {
-      if (!rij.intrekbaar) { gedaan.push({ laag: rij.laag, gelukt: false, reden: 'niet intrekbaar' }); continue; }
-      let uit;
-      try { uit = consentIntrek(key, { laag: rij.laag, id: rij.id }); }
-      catch (e) { uit = { error: 'Deze laag gaf een storing.' }; }
-      gedaan.push({ laag: rij.laag, wat: rij.wat,
-        gelukt: !!(uit && !uit.error && uit.status !== 404 && uit.status !== 500),
-        reden: (uit && uit.error) || null });
-    }
-    const mis = gedaan.filter(g => !g.gelukt);
-    return { ok: true, partij: r.partij, naam: r.naam, gedaan,
-      gesloten: gedaan.length - mis.length, mislukt: mis.length,
-      /* Eerlijk over de reikwijdte, ook als alles lukte. */
-      nietGeraakt: vooraf.nietGerekend };
+  function relatieSluit(key, partij, context) {
+    return volg(relatiesVan(key, context), alles => {
+      if (!alles || !alles.ok) return alles;
+      if ((alles.storingen || []).length) return { status: 503,
+        error: 'Niet alle bronnen zijn bereikbaar. Lees eerst opnieuw de actuele gevolgen.' };
+      const vooraf = gevolgen(alles, partij);
+      if (!vooraf || !vooraf.ok) return vooraf;
+      const r = alles.relaties.find(x => x.partij === String(partij || ''));
+      const werk = r.rijen.reduce((vorige, rij) => volg(vorige, gedaan => {
+        if (!rij.intrekbaar) return [...gedaan, { laag: rij.laag, gelukt: false, reden: 'niet intrekbaar' }];
+        let uit;
+        try {
+          uit = consentIntrek(key, { laag: rij.laag, id: rij.id }, context);
+          if (uit && typeof uit.catch === 'function') uit = uit.catch(() => ({ error: 'Deze laag gaf een storing.' }));
+        } catch (e) { uit = { error: 'Deze laag gaf een storing.' }; }
+        return volg(uit, resultaat => [...gedaan, { laag: rij.laag, wat: rij.wat,
+          gelukt: !!(resultaat && !resultaat.error && !(resultaat.status >= 400)),
+          reden: (resultaat && resultaat.error) || null }]);
+      }), []);
+      return volg(werk, gedaan => {
+        const mis = gedaan.filter(g => !g.gelukt);
+        return { ok: true, partij: r.partij, naam: r.naam, gedaan,
+          gesloten: gedaan.length - mis.length, mislukt: mis.length, nietGeraakt: vooraf.nietGerekend };
+      });
+    });
   }
 
   return { relatiesVan, gevolgenVan, relatieSluit, BUITEN };

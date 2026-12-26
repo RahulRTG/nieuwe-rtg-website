@@ -60,7 +60,7 @@ test('3. er is geen derde stand, en dus geen restpost', () => {
       'laag "' + l.id + '" heeft termijn "' + l.termijn + '"; dat hoort ' + SOORTEN.join(' of ') +
       ' te zijn. Een restpost is binnen een jaar de plek waar een nieuwe laag stil in verdwijnt.');
   }
-  /* De verdeling is GEMETEN en niet aangenomen: vier met een datum, zeven
+  /* De verdeling is GEMETEN en niet aangenomen: vijf met een datum (inclusief de begrensde Drop-proef), zeven
      zonder. Dit getal is met opzet hard: het dwingt een mens om bij elke nieuwe
      laag te kiezen welke termijn hij draagt, in plaats van hem stil in een
      restpost te laten vallen.
@@ -70,7 +70,7 @@ test('3. er is geen derde stand, en dus geen restpost', () => {
      gezet (`metier-naam` en `commercieel`) die nog geen termijn hadden. Allebei
      `zolang-het-staat`, allebei met een uitleg -- en dat is een besluit dat
      iemand heeft genomen omdat deze regel hem stelde. */
-  assert.equal(LAGEN.filter(l => l.termijn === 'venster').length, 4);
+  assert.equal(LAGEN.filter(l => l.termijn === 'venster').length, 5);
   assert.equal(LAGEN.filter(l => l.termijn === 'zolang-het-staat').length, 7);
 });
 

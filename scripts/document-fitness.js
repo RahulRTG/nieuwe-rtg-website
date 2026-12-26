@@ -5,12 +5,14 @@ const fs = require('node:fs'), path = require('node:path');
 const { bundels, bundel } = require('./bundel');
 const { parse } = require('./ast/parser'), { loop } = require('./ast/walk');
 const privateImports = {
+  'bestanden-drop': ['server/kern/bestanden.js'],
   'document-capability': ['server/kern/bestanden.js'],
   'bestanden-delen': ['server/kern/bestanden.js'],
   'bestanden-versiecommit': ['server/kern/bestanden-delen.js'],
   'bestanden-metadata': ['server/kern/bestanden.js']
 };
-const collectionWriters = ['server/kern/document-capability.js', 'server/kern/bestanden-versiecommit.js', 'server/kern/bestanden-metadata.js'];
+// Drop owns only bounded synthetic intents in the existing Bestanden transaction.
+const collectionWriters = ['server/kern/bestanden-drop.js', 'server/kern/document-capability.js', 'server/kern/bestanden-versiecommit.js', 'server/kern/bestanden-metadata.js'];
 const collectionReaders = ['server/kern/bestanden.js', 'server/kern/bestanden-opslag.js', 'server/kern/galerij.js'];
 const adapters = ['server/routes/bestanden.js', 'server/kern/bestanden-delen.js'];
 const literal = n => n && n.type === 'Literal' && n.kind === 'string' ? n.raw.slice(1, -1) : null;

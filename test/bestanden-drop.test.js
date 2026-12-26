@@ -113,3 +113,16 @@ test('an old policy cannot continue access; inspection and revocation remain ava
   assert.equal((await f.run('read', id, 'bob')).code, 'drop_policy_changed');
   assert.equal((await f.run('revoke', id)).intent.status, 'REVOKED');
 });
+
+test('consent projection includes every outgoing offer beyond the UI limit and remains available with the flag off', async () => {
+  const f = fixture();
+  for (let i = 0; i < 105; i++) await f.prepare();
+  assert.equal((await f.run('list')).items.length, 100);
+  assert.equal((await f.run('consent')).items.length, 105);
+  assert.equal((await f.run('consent', {}, 'bob')).items.length, 0);
+  f.env.RTG_DROP_PILOT = '0';
+  const rows = (await f.run('consent')).items;
+  assert.equal(rows.length, 105);
+  await f.run('revoke', { intentId: rows[0].id });
+  assert.equal((await f.run('consent')).items.length, 104);
+});

@@ -92,8 +92,20 @@ stil te verwijderen. De lijst toont maximaal de 100 nieuwste met een expliciete
 omitted-telling. Geen automatische retentie/cleanup: definitief beleid en
 accountverwijdering over alle ontvangerreferenties zijn nog een releasevoorwaarde.
 
-Het bestaande Consent Center leest deze nieuwe transactieregels nog niet. Dit
-staat expliciet in `consent-register-grens.js`; intrekken gebeurt in Bestanden.
+Het HTTP Consent Center leest alle eigen open Drop-voorstellen en grants rechtstreeks
+uit de Bestanden-transactie, ook als de pilotvlag uit staat. Het overzicht wordt
+niet afgekapt op de inboxlimiet van honderd. Intrekking per rij en via de bestaande
+relatie-firewall gebruikt dezelfde bronpoort; reeds ontvangen inhoud blijft gezien.
+Bronstoringen worden als onvolledigheid gemeld; relaties sluiten blokkeert zolang
+een bron niet bereikbaar is. Async revocatiefouten tellen als mislukt, niet als succes.
+Relaties sluiten werkt op de gelezen rijen, niet als een permanente blokkade van
+alle toekomstige aanbiedingen aan die partij.
+
+Synchrone interne projecties (zoals de levensgraaf) lezen nog geen Drop-grants;
+`consent-register-grens.js` vermeldt deze grens. De HTTP-projectie verwijdert die
+waarschuwing uitsluitend na een geslaagde actuele bronlezing. Ontvangende partijen
+beheren hun eigen ontvangen overdrachten in Bestanden; Consent Center toont de
+rechten die de broneigenaar heeft aangeboden of verleend.
 Er is nog geen centraal audit/outbox-abonnement, notificatie, onbekende-afzender-
 filter, apart organisatie-/tenantbeleid, back-uprevocation-reconciliatie of
 volledig feature-/releasepolicyprofiel. Geen echte data vrijgeven voordat deze
@@ -105,7 +117,7 @@ poorten zijn aangesloten en beproefd. Het mutatieregister markeert de routes
 Gerichte commando's:
 
 ```sh
-node --test --test-concurrency=1 test/bestanden-drop.test.js test/bestanden-drop-storage.test.js test/bestanden-drop-http.test.js
+node --test --test-concurrency=1 test/bestanden-drop.test.js test/bestanden-drop-storage.test.js test/bestanden-drop-http.test.js test/consent-drop.test.js
 node --test test/bestanden-drop-ui.e2e.js
 node --test --test-concurrency=1 test/document-capability.test.js test/document-capability-storage.test.js test/linkkaart.test.js test/consent-dekking.test.js test/consent-relaties.test.js test/consent-doel-termijn.test.js
 ```
@@ -123,7 +135,7 @@ De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
 
 ## Doorontwikkeling na deze stap
 
-1. Integreer het async bronregister in Consent Center, generieke audit/outbox,
+1. De async bronlezing en intrekking in Consent Center zijn aangesloten. Integreer nu generieke audit/outbox,
    bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. Sluit Link
    aan met inspectie zonder effect; behoud precies dezelfde domeincommitpoort.
 2. Kwalificeer PostgreSQL en herstel na backup naast SQLite. Meet echte platformen,

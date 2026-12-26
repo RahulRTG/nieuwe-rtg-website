@@ -3,13 +3,13 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const { chromium } = require('playwright');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, browserOpties, letOpFouten, laadPlaywright, geenBrowser } = require('./helper');
+const pw = laadPlaywright();
 const { FIXTURE } = require('../server/kern/bestanden-drop-contract');
-test('sender and recipient operate the actual Drop controls; modal cancellation has no effect; revoke clears displayed content', async t => {
+test('sender and recipient operate the actual Drop controls; modal cancellation has no effect; Consent Center revocation clears displayed content', { skip: geenBrowser(pw) }, async t => {
   const srv = await startServer({ env: { RTG_STORE: 'sqlite', RTG_DROP_PILOT: '1', SMTP_URL: '' } });
   t.after(() => stop(srv.child));
-  const browser = await chromium.launch({ headless: true }); t.after(() => browser.close());
+  const browser = await pw.chromium.launch(browserOpties(pw)); t.after(() => browser.close());
   async function api(route, body, token) {
     const r = await fetch(srv.base + route, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body || {}) });
     const data = await r.json(); assert.equal(r.status, 200, JSON.stringify(data)); return data;
@@ -26,7 +26,7 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
   const panel = html.match(/<div id="dropPanel"[\s\S]*?<\/div>/)[0];
   async function surface(token) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    const errors = letOpFouten(page, []);
     await page.route('**/drop-ui-fixture', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="nl"><head><link rel="stylesheet" href="/ds/rtg-ds.css"></head><body><main>' + section + '</main>' + panel + '</body></html>' }));
     await page.goto(srv.base + '/drop-ui-fixture');
     await page.evaluate(({ token, file }) => {
@@ -55,7 +55,14 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
   await receiver.page.getByRole('button', { name: 'Lezen', exact: true }).click();
   await receiver.page.locator('#dropContent').waitFor({ state: 'visible' });
   assert.equal(await receiver.page.locator('#dropContent').textContent(), FIXTURE);
-  await receiver.page.getByRole('button', { name: 'Toegang stoppen', exact: true }).click();
+  const center = sender.page;
+  center.on('dialog', dialog => dialog.accept());
+  await center.goto(srv.base + '/apps/mijn-relaties.html#soort');
+  const revoke = center.locator('[data-intrek^="rtg-drop|"]');
+  await revoke.waitFor({ state: 'visible' });
+  await revoke.click();
+  await revoke.waitFor({ state: 'detached' });
+  await receiver.page.locator('#dropRefresh').click();
   await receiver.page.locator('#dropContent').waitFor({ state: 'hidden' });
   assert.deepEqual(sender.errors.concat(receiver.errors), []);
 });

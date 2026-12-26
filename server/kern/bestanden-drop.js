@@ -20,14 +20,30 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, keyVanCo
       return C.error(401, 'drop_session', 'Meld u opnieuw aan.');
     if (!bewerkCollectie || !['sqlite', 'postgres'].includes(store))
       return C.error(503, 'drop_storage', 'Duurzame overdracht is hier niet beschikbaar.');
-    if (!['list', 'inspect', 'revoke'].includes(action) && !enabled()) return unavailable();
+    if (!['list', 'inspect', 'revoke', 'consent'].includes(action) && !enabled()) return unavailable();
     let target;
     try {
       if (action === 'prepare') { const found = await keyVanCodenaam(b.recipient); target = found && found.key; }
       return await bewerkCollectie('bestanden', all => {
         if (authority() !== true) return C.error(401, 'drop_session', 'Uw sessie is ingetrokken.');
-        if (!['list', 'inspect', 'revoke'].includes(action) && !enabled()) return unavailable();
+        if (!['list', 'inspect', 'revoke', 'consent'].includes(action) && !enabled()) return unavailable();
         const time = now(), iso = () => new Date(time).toISOString();
+        if (action === 'consent') {
+          const board = all['lid:' + key], items = [];
+          for (const r of Object.values((board && board.dropIntents) || {})) {
+            if (r.owner !== key || r.policy !== C.POLICY) continue;
+            const status = C.state(r, time, C.source(all, r));
+            if (!['DRAFT', 'OFFERED', 'COMPLETED'].includes(status)) continue;
+            items.push({ laag: 'rtg-drop', id: r.id, partij: 'drop-lid:' + r.recipient,
+              wie: r.recipientLabel, richting: 'ziet', intrekbaar: true,
+              wat: status === 'COMPLETED' ? 'Mag uw vaste Drop-proefdocument alleen lezen' :
+                status === 'OFFERED' ? 'Open aanbod voor het Drop-proefdocument; nog geen leesrecht' :
+                  'Voorbereid Drop-voorstel; nog niet aangeboden en geen leesrecht',
+              tot: status === 'COMPLETED' ? r.accessExpiresAt : r.offerExpiresAt,
+              status, grantEpoch: r.epoch });
+          }
+          return { ok: true, items };
+        }
         if (action === 'list') {
           const rows = [];
           for (const board of Object.values(all)) for (const r of Object.values(board.dropIntents || {})) {

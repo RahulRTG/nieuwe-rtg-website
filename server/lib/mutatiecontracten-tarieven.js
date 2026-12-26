@@ -20,7 +20,7 @@ const CONTRACTEN = {
       gemeten: 'test/dienst-tarieven.test.js: overzicht() leest via eigen.kijk(), maakt geen collectie aan en roept save() niet aan; route staat achter boardroomAuth.',
       op
     },
-    nagekeken: 'Handler gelezen in server/routes/office/tarieven.js en kern in server/kern/commercie/tarieven.js: uitsluitend lezen, geen save(), geen notify(), geen externe aanroep.',
+    nagekeken: 'Handler gelezen in server/routes/kantoren/tarieven.js en kern in server/kern/commercie/tarieven.js: uitsluitend lezen, geen save(), geen notify(), geen externe aanroep.',
     afgetekend
   },
   'POST /api/office/tarieven/zet': {

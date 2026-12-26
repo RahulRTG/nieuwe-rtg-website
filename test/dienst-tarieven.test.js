@@ -124,15 +124,12 @@ test('RTG Thuis leest thuis.servicekosten_lid_pct live en bevat geen RTG Bank- o
   }
 });
 
-test('boardroom-routes voor tarieven zijn afgeschermd en gekoppeld in routes/office.js', () => {
+test('boardroom-routes voor tarieven zijn afgeschermd en gekoppeld in kantoren/tarieven.js', () => {
   const routes = {};
   const app = { post: (p, ...fns) => { routes[p] = fns; } };
   const boardroomAuth = (req, res, next) => next();
   const { db, save } = maakFakeDb();
-  const dienstTarieven = maakDienstTarieven({ db, save, nu: () => '2026-12-26T10:00:00.000Z' });
-  require('../server/routes/office/tarieven')({
-    kern: { app, boardroomAuth, boardroomWie: () => 'eigenaar', dienstTarieven }
-  });
+  require('../server/routes/kantoren/tarieven')({ app, boardroomAuth, db, save });
   assert.ok(routes['/api/office/tarieven']);
   assert.ok(routes['/api/office/tarieven/zet']);
   assert.equal(routes['/api/office/tarieven'][0], boardroomAuth);
@@ -148,5 +145,5 @@ test('boardroom-routes voor tarieven zijn afgeschermd en gekoppeld in routes/off
   assert.equal(code, 200);
   assert.equal(body.ok, true);
   assert.equal(body.entry.nieuwe, 50);
-  assert.equal(body.entry.door, 'eigenaar');
+  assert.equal(body.entry.door, 'boardroom');
 });

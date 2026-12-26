@@ -63,7 +63,7 @@ require('../kern/tijdzone').zetLandVind(kern.landVind);
    Airbnb, met alle premium functies gratis en de Reiswijzer aan boord. De
    commerciele tak (kern/thuis/zakelijk) draait op dezelfde landtabel als de
    rest van het huis: daar komt de logies-btw vandaan. */
-Object.assign(kern, require('../kern/thuis')({ db, save, crypto, schoon, reiswijzer: kern.reiswijzer, landVind: kern.landVind, findSupplier, LANDEN, dienstTarieven: kern.dienstTarieven }));
+Object.assign(kern, require('../kern/thuis')({ db, save, crypto, schoon, reiswijzer: kern.reiswijzer, landVind: kern.landVind, findSupplier, LANDEN, dienstTarieven: require('../kern/commercie/tarieven').maakDienstTarieven({ db, save }) }));
 /* De werkvloer-laag: de koppellaag (kern/koppel.js) zet een handeling van
    het ene scherm op het andere -- betalen op afstand met een RTG-code,
    aftekenen voor verzending, tekenen voor ontvangst. De tafellijst

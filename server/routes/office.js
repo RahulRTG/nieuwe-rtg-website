@@ -32,7 +32,6 @@ module.exports = (kern) => {
   require('./office/partnerpersoneel')(octx);   // personeelscodes van het partnerkanaal, per medewerker (B14)
   require('./office/ondernemers')(octx);   // de ondernemerskant: regie, rechtsvormwacht, catalogus-wensen
   require('./office/instellingen')(octx);  // gemeente, luchthaven, OV en de andere interne genres aansluiten
-  require('./office/tarieven')(octx);      // centrale diensttarieven (standaard 0) met auditlog
   require('./office/toegang')(octx);
   require('./office/anker')(octx);   // het anker: het ene getal dat naar buiten moet
   require('./office/werk')(octx);

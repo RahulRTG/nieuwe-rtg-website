@@ -95,4 +95,5 @@ const CONTRACTEN = {
   }
 };
 module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN,
-  require('./mutatiecontracten-buiten').CONTRACTEN);
+  require('./mutatiecontracten-buiten').CONTRACTEN,
+  require('./mutatiecontracten-tarieven').CONTRACTEN);

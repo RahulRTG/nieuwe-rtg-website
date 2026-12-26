@@ -142,7 +142,13 @@ test('de sluiting volgt de kinderen van een starter, uit dezelfde bron als de st
   assert.ok(dekking.length > 0);
   for (const g of dekking) assert.match(g.opdracht, /--lees\s/, g.werkstroom + ':' + g.regel + ' start de suite van dekking.js; zet hem in KINDEREN');
   /* Wie een starter alleen met require laadt, start niets. */
-  const keten = W.poorten().find(g => g.werkstroom === 'ci.yml' && g.opdracht === 'npm run ci-keten');
+  // De bronpoort roept ci-keten inmiddels via pr-ready aan. Deze fixture
+  // is uitsluitend de require-zonder-startproef, geen bewering over CI.
+  const [keten] = W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  j:', '    runs-on: ubuntu-latest',
+    '    steps:', '      - run: npm run ci-keten'
+  ].join('\n'));
+  assert.ok(keten, 'de expliciete require-fixture levert één poort');
   assert.ok(RS.sluiting(WORTEL, RS.beginVan(keten, WORTEL)).has('scripts/lib/pr-voorbereiding.js'), 'de opzet: ci-keten laadt de lijst');
   assert.deepEqual([...RS.metKinderen(WORTEL, RS.beginVan(keten, WORTEL))].sort(), [...RS.sluiting(WORTEL, RS.beginVan(keten, WORTEL))].sort());
 

@@ -1,7 +1,8 @@
 'use strict';
 const V = require('./grootboek-vorm');
 const { saldoOpDatum, registratiedag } = require('../facturatie/saldo-op-datum');
-const centen = n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) < 0.00001 && V.bedrag(Math.round(n * 100)) ? Math.round(n * 100) : null;
+// Factuurinvoer blijft strikt: geen tekst of fractiecent, met de grootboeklimiet.
+const factuurNaarCenten = n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) < 0.00001 && V.bedrag(Math.round(n * 100)) ? Math.round(n * 100) : null;
 const nummer = s => typeof s === 'string' ? s.normalize('NFKC').trim().toUpperCase() : '';
 const regel = (rekening, n) => ({ rekening, debetMinor: Math.max(0, n), creditMinor: Math.max(0, -n) });
 function grootboekBronnen({ facturen, werkruimtes, bank, code, entiteitId, tot }) {
@@ -12,7 +13,7 @@ function grootboekBronnen({ facturen, werkruimtes, bank, code, entiteitId, tot }
   for (const f of facturen) {
     const verkoop = f.verkoper?.code === code, inkoop = f.koper?.supplierCode === code;
     if (!verkoop && !inkoop) continue;
-    const bruto = centen(f.totaal), btw = centen(f.btwBedrag), netto = centen(f.subtotaal);
+    const bruto = factuurNaarCenten(f.totaal), btw = factuurNaarCenten(f.btwBedrag), netto = factuurNaarCenten(f.subtotaal);
     const geldig = typeof f.id === 'string' && !!f.id && (!f.valuta || f.valuta === 'EUR') &&
       verkoop !== inkoop && bruto !== null && bruto !== 0 && btw !== null && netto !== null && bruto === netto + btw &&
       (f.documentSoort === 'creditnota' ? bruto < 0 && btw <= 0 && netto <= 0 : bruto > 0 && btw >= 0 && netto >= 0) && V.datum(f.datum);
@@ -78,4 +79,4 @@ function bronControle(gb, bronnen, periode) {
   const selectie = [...alle, ...ontbreekt].filter(s => !V.datum(s.datum) || ((!start || s.datum >= start) && s.datum.slice(0, 7) <= periode));
   return { alle, selectie, open: selectie.filter(s => !['geboekt', 'dubbele-bron'].includes(s.stand)) };
 }
-module.exports = { grootboekBronnen, bronControle, centen, regel };
+module.exports = { grootboekBronnen, bronControle, factuurNaarCenten, regel };

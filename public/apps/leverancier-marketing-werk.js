@@ -10,6 +10,18 @@
    gebeurt als u besluit in ./leverancier-marketing-besluit.js. */
 const WERK = new Map(); // id -> wat u typte of koos, met de versie waar het bij hoort
 
+/* DE VELDEN BUITEN DE KAARTEN BLIJVEN OPEN TERWIJL ER IETS ONDERWEG IS. Wat u dan typt, hoort
+   bij het volgende stuk. Het antwoord komt daarom alleen in een veld waar nog precies staat wat
+   er verstuurd is: het wordt leeg, of krijgt wat de server nu heeft. `true`: dat gold voor elk. */
+function verstuurd(...velden) {
+  const toen = velden.map((s) => $(s).value);
+  return (nu = {}) => velden.filter((s, i) => {
+    if ($(s).value !== toen[i]) return true;
+    $(s).value = nu[s] || '';
+    return false;
+  }).length === 0;
+}
+
 const werkVan = (v) => { const w = WERK.get(v.id); return w && w.versie === versieVan(v) ? w : {}; };
 const tekstVan = (v) => (werkVan(v).concept === undefined ? v.concept : werkVan(v).concept);
 const beeldVan = (v) => (werkVan(v).beeld === undefined ? (v.beeld ? v.beeld.src : '') : werkVan(v).beeld);

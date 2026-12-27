@@ -138,6 +138,8 @@ module.exports = [
     reden: 'kern/salon/gepland.js zet campagnes en posts samen vast via kern/eigenslot.js, met een vaste lijst bakken; de helper kent De Salon niet' },
   /* DE BALIE KEURT WAT DE WEBMAKER AANNEEMT. Een voorstel voor vindbaarheid moet passen in de
      velden van een site; de maat daarvan hoort bij de webmaker en staat daar een keer. */
+  { van: 'domein:marketing', naar: 'domein:postdatum-lezer', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'marketing/woorden.js r.9: de lijst met maandnamen staat op een plek, zodat een dag in een bericht aan een klant dezelfde maanden kent als een datum in een poststuk. De lezer kijkt in geen opslag; marketing leest geen post via deze weg.' },
   { van: 'domein:marketing', naar: 'domein:webmaker-vindbaar', soort: 'DOMEINRELATIE',
     reden: 'kern/marketing/uitgangregels.js leest een vindbaarheidsvoorstel met de regels van kern/webmaker-vindbaar.js, zodat de balie niets goedkeurt wat de site daarna weigert' },
   /* EEN SCHRIJVER BUITEN DE REQUESTCOMMIT, gedeeld door de twee meetbronnen van

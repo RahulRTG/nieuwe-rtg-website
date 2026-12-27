@@ -6795,6 +6795,7 @@
       "server/kern/bestanden-delen.js",
       "server/kern/bestanden-poort.js",
       "server/kern/bestanden-stukken.js",
+      "server/kern/bestanden-vergeten.js",
       "server/kern/bestanden.js",
       "server/kern/bestuursroutes.js",
       "server/kern/betaalopdracht/inzending.js",

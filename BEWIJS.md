@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3961 bestanden en 27098 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3961 bestanden en 27102 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3961 |
-| losse beweringen (`test(...)`) | 27098 |
+| losse beweringen (`test(...)`) | 27102 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 923 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3416 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3414 bestanden, 25997 beweringen.
+3414 bestanden, 26001 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -374,7 +374,7 @@ toets omvalt.
 | `bestanden-drop-close-ui.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop-copy-http.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop-copy.pg.test.js` | 1 | -- | COPY plus existing request audit on an isolated real PostgreSQL database. |
-| `bestanden-drop-copy.test.js` | 9 | -- | COPY is an independent Bestanden object, never a revocable SHARE grant. |
+| `bestanden-drop-copy.test.js` | 10 | -- | COPY is an independent Bestanden object, never a revocable SHARE grant. |
 | `bestanden-drop-http.test.js` | 7 | -- | Echte HTTP-keten voor de synthetische Drop-pilot met sessies en SQLite. Controleert afzonderlijke bevestigingen, ontvangerisolatie, intrekking en replaybegrenzing. |
 | `bestanden-drop-link-auth.test.js` | 1 | -- | The actual Link route borrows the member gate and preserves its live authority. Controlled source wait; no private data and no independent identity resolver. |
 | `bestanden-drop-link-http.test.js` | 1 | -- | Real Link code -> source inspection -> separate Bestanden confirmation. SQLite synthetic pilot only; no production/browser qualification. |
@@ -2360,7 +2360,7 @@ toets omvalt.
 | `reisoplosser.test.js` | 8 | gezakt op `liegpoort /api/` | DE OPLOSSER (kern/reisoplosser.js) -- REIZEN.md fase 5: "Los het op". De gevaarlijkste belofte van deze knop is dat hij dingen REGELT. |
 | `reisoverzicht.test.js` | 19 | -- | HET REISOVERZICHT (kern/reisoverzicht.js): een lijst per reis, met per dienst of hij vaststaat en wat hij kost. Wat hier bewezen wordt: - "alles samen" is wat er werkelijk doorgaat: een nee van een zaak, een... |
 | `reisplan.test.js` | 9 | gezakt op `liegpoort /api/` | De multimodale reisplanner: taxi, OV en lopen naast elkaar, en een geboekte reis waarin ze samen EEN reis zijn. Draai los: node --test test/reisplan.test.js Wat deze toetsen bewaken: 1. |
-| `reispolis.test.js` | 23 | -- | EEN REISNUMMER, EEN OVERZICHT, EN DE VERZEKERAAR DENKT MEE (kern/reisoverzicht.js, kern/reispolis.js). Wat hier bewezen wordt: - elke dienst van een reis staat onder een nummer, met stand en geld; - na een nee van... |
+| `reispolis.test.js` | 24 | -- | EEN REISNUMMER, EEN OVERZICHT, EN DE VERZEKERAAR DENKT MEE (kern/reisoverzicht.js, kern/reispolis.js). Wat hier bewezen wordt: - elke dienst van een reis staat onder een nummer, met stand en geld; - na een nee van... |
 | `reisprogramma.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisteruggave.test.js` | 9 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisuitnodiging.test.js` | 13 | gezakt op `liegpoort /api/` | DE REISUITNODIGING (kern/reisuitnodiging.js): een klaargezette reis en een link. DRIE SCHAKELS: het kantoor zet een reis klaar voor iemand die nog geen lid is, die persoon wordt lid en neemt hem over, en hij nodigt... |
@@ -3113,7 +3113,7 @@ toets omvalt.
 | `vergeten-terugkomst.test.js` | 4 | gezakt op `liegpoort /api/` | WIE ZIJN GEGEVENS LIET VERWIJDEREN KOMT NIET TERUG (AVG art. 17). |
 | `vergeten-zaakboeken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK VAN EEN LID IN HAAR BOEKEN HEEFT, EN WAT DAARVAN BLIJFT (AVG art. 17; server/kern/vergeten/zaakboeken.js). |
 | `vergeten-zaakdossiers-route.test.js` | 11 | gezakt op `liegpoort /api/` | WAT EEN ZAAK ZELF OVER EEN LID BIJHIELD, NA 'VERWIJDER MIJN GEGEVENS' (AVG art. 17), door de echte routes en op de schermen van de zaak: een vaste afspraak, een wachtlijst, het dossier van een modezaak, een... |
-| `vergeten-zaakdossiers.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK ZELF OVER EEN LID BIJHOUDT EN VOOR HEM KLAARHOUDT, PER DOMEIN (AVG art. 17): de vakzaak, de modezaak, het restaurant, de werklijst, de gastenlijst, de verkoopcijfers en het reviewscherm. |
+| `vergeten-zaakdossiers.test.js` | 20 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK ZELF OVER EEN LID BIJHOUDT EN VOOR HEM KLAARHOUDT, PER DOMEIN (AVG art. 17): de vakzaak, de modezaak, het restaurant, de werklijst, de gastenlijst, de verkoopcijfers en het reviewscherm. |
 | `vergeten-zaken-route.test.js` | 12 | gezakt op `liegpoort /api/` | WAT EEN ZAAK EN EEN ANDER LID NOG ZIEN ALS IEMAND ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/zaakboeken.js), door de echte routes. |
 | `vergeten.test.js` | 12 | gezakt op `liegpoort /api/` | VERGETEN -- blijft er na "verwijder mijn gegevens" echt niets achter? Het recht op vergetelheid (AVG art. |
 | `verhalen-aankomst.test.js` | 2 | gezakt op `&&->||#14` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

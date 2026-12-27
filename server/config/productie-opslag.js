@@ -80,6 +80,9 @@ function keurOpslag(env, fouten, waarschuwingen) {
   if (databaseUrl) {
     const transport = pgTransport.keurProductieUrl(databaseUrl, env);
     fouten.push(...transport.fouten);
+    const los = ((transport.info && transport.info.inlog) || []).filter(m => m !== 'scram-sha-256');
+    if (los.length) waarschuwingen.push('DATABASE_URL: require_auth laat ' + los.join(', ') + ' toe. Dan bewijst de database niet dat hij het wachtwoord kent; ' +
+      'haal het weg zodra de rol een SCRAM-wachtwoord heeft.');
   }
   if (!keuze.heeftGrootboek(env, store)) {
     fouten.push('De opslagstand "' + store + '" heeft geen transactie-grootboek: betalingen en boekingen ' +

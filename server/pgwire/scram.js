@@ -7,18 +7,20 @@
    Channel binding (SCRAM-SHA-256-PLUS, tls-server-end-point, RFC 5929): als de
    verbinding TLS is en de server PLUS aanbiedt, binden we de handshake aan het
    servercertificaat. Dat sluit een man-in-the-middle uit die wel het TLS termineert
-   maar het echte certificaat niet heeft. Bij een gewone (niet-TLS) verbinding of een
-   server zonder PLUS valt alles terug op gewoon SCRAM-SHA-256 -- identiek als voorheen. */
+   maar het echte certificaat niet heeft. Biedt de server over TLS geen PLUS aan, dan
+   gaat het zonder binding, maar niet stil: de gs2-vlag y zegt dat wij het konden, en
+   die vlag telt mee in het bewijs. Een server die PLUS wel aanbood, breekt dan af. */
 'use strict';
 const crypto = require('crypto');
 const { cstr, int32 } = require('./protocol');
 
 // Stap 1: client-first. Kies een nonce en bouw het SASLInitialResponse-bericht.
 // cb (optioneel) = { header, data } uit kanaalBinding(): dan SCRAM-SHA-256-PLUS.
-function start(cb) {
+// `gemist`: wij konden binden, maar de server bood het niet aan (vlag y, RFC 5802 par. 6).
+function start(cb, gemist) {
   const nonce = crypto.randomBytes(18).toString('base64');
   const clientFirstBare = 'n=,r=' + nonce;
-  const gs2 = cb ? cb.header : 'n,,';                       // gs2-cbind-flag + authzid
+  const gs2 = cb ? cb.header : gemist ? 'y,,' : 'n,,';                       // gs2-cbind-flag + authzid
   const mech = cb ? 'SCRAM-SHA-256-PLUS' : 'SCRAM-SHA-256';
   const ir = Buffer.from(gs2 + clientFirstBare, 'utf8');
   const body = Buffer.concat([cstr(mech), int32(ir.length), ir]);

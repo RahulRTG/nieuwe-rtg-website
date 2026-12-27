@@ -13,7 +13,11 @@
 
    Welke sleuteluitwisseling de lijn gebruikt, staat ook in de URL: `tlsbeleid`.
    De database hoeft niet van RTG te zijn, dus de standaard is `voorkeur`: hybride
-   voorop, en een klassieke lijn wordt gemeld. `hybride` laat niets anders toe. */
+   voorop, en een klassieke lijn wordt gemeld. `hybride` laat niets anders toe.
+
+   En hoe er wordt ingelogd: `require_auth` en `channel_binding`, met de namen en de
+   betekenis van libpq. Zonder require_auth is dat alleen SCRAM-SHA-256; md5 en een
+   wachtwoord in klare tekst staan nooit aan zonder dat iemand ze heeft genoemd. */
 'use strict';
 
 const fs = require('fs');
@@ -25,6 +29,8 @@ const INTERNE_HOSTS = new Set(['localhost', 'postgres', 'keurpostgres']);
 const GELDIGE_MODI = new Set(['', 'disable', 'require', 'verify-ca', 'verify-full']);
 const TLSBELEID = ['hybride', 'voorkeur', 'klassiek'];
 const VLOEREN = ['TLSv1.3', 'TLSv1.2'];
+const INLOG = ['scram-sha-256', 'md5', 'password', 'none'];
+const KANAALBINDING = ['prefer', 'require', 'disable'];
 
 function hostSchoon(host) {
   let h = String(host || '').trim().toLowerCase();
@@ -45,6 +51,11 @@ function isInterneHost(host) {
   return INTERNE_HOSTS.has(h) || isLoopback(h);
 }
 
+/* Buiten productie mag een server ook niets vragen (trust, peer): zo draait een
+   testdatabase. In productie is een database die iedereen binnenlaat een fout. */
+const inlogKeuze = (inlog, env = process.env) =>
+  inlog || (env.NODE_ENV === 'production' ? ['scram-sha-256'] : ['scram-sha-256', 'none']);
+
 function ontleedUrl(waarde) {
   const u = new URL(String(waarde || ''));
   if (u.protocol !== 'postgres:' && u.protocol !== 'postgresql:')
@@ -64,7 +75,11 @@ function ontleedUrl(waarde) {
   if (!VLOEREN.includes(tlsVloer)) throw new Error('DATABASE_URL: ssl_min_protocol_version="' + tlsVloer + '" kan niet; kies TLSv1.3 of TLSv1.2.');
   if (tlsbeleid === 'hybride' && (tlsVloer !== 'TLSv1.3' || !sslmode || sslmode === 'disable'))
     throw new Error('DATABASE_URL: tlsbeleid=hybride kan alleen over TLS 1.3; zet sslmode=verify-full en laat ssl_min_protocol_version weg.');
-  return { url: u, host: hostSchoon(u.hostname), sslmode, caPad, tlsbeleid, tlsVloer, intern: isInterneHost(u.hostname) };
+  const inlog = String(u.searchParams.get('require_auth') || '').split(',').map(x => x.trim()).filter(Boolean);
+  const kanaalbinding = u.searchParams.get('channel_binding') || 'prefer';
+  for (const m of inlog) if (!INLOG.includes(m)) throw new Error('DATABASE_URL: require_auth="' + m + '" kan deze driver niet; noem wat mag, uit ' + INLOG.join(', ') + '.');
+  if (!KANAALBINDING.includes(kanaalbinding)) throw new Error('DATABASE_URL: channel_binding="' + kanaalbinding + '" bestaat niet; kies prefer, require of disable.');
+  return { url: u, host: hostSchoon(u.hostname), sslmode, caPad, tlsbeleid, tlsVloer, inlog: inlog.length ? inlog : null, kanaalbinding, intern: isInterneHost(u.hostname) };
 }
 
 function certBlokken(pem) {
@@ -155,6 +170,6 @@ function eisProductieTransport(opts, cfg, env) {
 }
 
 module.exports = {
-  INTERNE_HOSTS, hostSchoon, isInterneHost, ontleedUrl,
+  INTERNE_HOSTS, hostSchoon, isInterneHost, ontleedUrl, inlogKeuze,
   keurCaPem, leesCaBestand, keurProductieUrl, eisProductieTransport
 };

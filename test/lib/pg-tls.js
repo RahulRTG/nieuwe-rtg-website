@@ -2,7 +2,8 @@
 /* Minimale echte PostgreSQL-TLS-voordeur: SSLRequest accepteren en na de
    handshake AuthenticationOk + ReadyForQuery teruggeven. Genoeg om te bewijzen
    dat pgwire de keten, de hostnaam en het TLS-beleid volgt, zonder een externe
-   database. `beleid` zijn de TLS-opties van de serverkant. */
+   database. `beleid` zijn de TLS-opties van de serverkant; `gesprek` neemt het na
+   de handdruk over van wie een echte login wil spelen (./pg-inlog.js). */
 const net = require('net');
 const tls = require('tls');
 
@@ -13,7 +14,7 @@ function pgBericht(type, payload) {
   return Buffer.concat([kop, payload]);
 }
 
-async function pgTlsServer(cert, key, beleid) {
+async function pgTlsServer(cert, key, beleid, gesprek) {
   const context = tls.createSecureContext({ cert, key, ...beleid });
   const sockets = new Set();
   const server = net.createServer(socket => {
@@ -29,6 +30,7 @@ async function pgTlsServer(cert, key, beleid) {
         sockets.add(veilig);
         veilig.on('close', () => sockets.delete(veilig));
         veilig.on('error', () => {});
+        if (gesprek) return gesprek(veilig);
         veilig.once('data', () => {
           const authOk = Buffer.alloc(4); authOk.writeInt32BE(0);
           veilig.write(Buffer.concat([pgBericht('R', authOk), pgBericht('Z', Buffer.from('I'))]));
@@ -49,4 +51,4 @@ async function pgTlsServer(cert, key, beleid) {
   };
 }
 
-module.exports = { pgTlsServer };
+module.exports = { pgTlsServer, pgBericht };

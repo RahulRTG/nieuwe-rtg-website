@@ -12,7 +12,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount, wachtOpWaarde } = require('./helper');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 let srv, browser, dataDir, manager, buur, lid;
@@ -229,6 +229,70 @@ test('wijzigde een ander scherm het concept intussen, dan gaat uw tekst er bij h
     assert.equal(await nu(), 'Tekst van vanmiddag.');
     await post('/api/supplier/rtmail/concept/weg', { id: c.id }, manager);
     assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+/* DE KNOP NAAR DE LIJST IS NIET DE ENIGE WEG ERUIT. Met de terugknop van de telefoon, met
+   verversen of met een andere bladzijde was een gewijzigd concept weg, zonder vraag. */
+test('wie de bladzijde verlaat is zijn tekst niet kwijt, en schrijft niet over die van een ander heen', { skip }, async () => {
+  const c = await maak({ onderwerp: 'Uw tafel', tekst: 'Tekst een.' });
+  const nu = async () => (await concepten(manager)).find((x) => x.id === c.id);
+  const staat = (tekst) => wachtOpWaarde(async () => (await nu()).tekst === tekst, { wat: 'het concept "' + tekst + '"' });
+  const { ctx, page, fouten } = await open('/apps/leverancier-marketing.html', 390);
+  /* Wat een bladzijde nog verstuurt terwijl zij weggaat, meldt Playwright niet. Dit lijstje overleeft haar. */
+  await ctx.addInitScript(() => {
+    const echt = window.fetch;
+    window.fetch = function (pad, o) {
+      if (String(pad).endsWith('/concept/bewaar')) sessionStorage.setItem('gestuurd', (sessionStorage.getItem('gestuurd') || '') + o.body + '\n');
+      return echt.apply(this, arguments);
+    };
+  });
+  const gestuurd = async () => (await page.evaluate(() => { const t = sessionStorage.getItem('gestuurd') || ''; sessionStorage.removeItem('gestuurd'); return t; }))
+    .split('\n').filter(Boolean).map((t) => JSON.parse(t).tekst);
+  const weg = () => page.goto(srv.base + '/apps/leverancier-marketing.html');
+  const weer = async () => { await page.goto(srv.base + '/apps/leverancier-rtmail.html#concept-' + c.id, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('#cTxt'); };
+  try {
+    for (const [wat, ga] of [['terug', () => page.goBack()], ['verversen', () => page.reload()], ['een andere bladzijde', weg]]) {
+      await weer();
+      await page.fill('#cTxt', 'Beste gast, geschreven voor ' + wat + '.');
+      await ga();
+      await staat('Beste gast, geschreven voor ' + wat + '.');
+    }
+    assert.equal((await gestuurd()).length, 3, 'elke keer een verzoek');
+
+    /* Een collega schreef er intussen iets in: dat blijft staan. */
+    await weer();
+    await page.fill('#cTxt', 'Mijn versie.');
+    await maak({ id: c.id, tekst: 'De versie van een collega.' });
+    await weg();
+    assert.deepEqual(await gestuurd(), ['Mijn versie.']);
+    await weer();
+    assert.equal(await page.inputValue('#cTxt'), 'De versie van een collega.');
+
+    /* Koos u zelf voor niet bewaren, of wijzigde u niets, dan gaat er bij het weggaan niets mee. */
+    await weg();
+    assert.deepEqual(await gestuurd(), []);
+    await weer();
+    await page.fill('#cTxt', 'Deze wil ik niet.');
+    await page.route('**/rtmail/concept/bewaar', (r) => r.abort());
+    await page.click('#terug');
+    const zonder = page.getByRole('button', { name: 'Terug zonder te bewaren' });
+    await zonder.waitFor();
+    await page.unroute('**/rtmail/concept/bewaar');
+    await gestuurd();
+    await zonder.click();
+    await weg();
+    assert.deepEqual([await gestuurd(), (await nu()).tekst], [[], 'De versie van een collega.']);
+
+    /* Een gepland bericht gaat vanzelf weg op zijn moment, dus een halve tekst komt er niet in. */
+    const plan = new Date(Date.now() + 3600000).toISOString();
+    await maak({ id: c.id, plan });
+    await weer();
+    await page.fill('#cTxt', 'Nog niet af');
+    await weg();
+    assert.deepEqual([await gestuurd(), (await nu()).tekst, (await nu()).plan], [[], 'De versie van een collega.', plan]);
+    await post('/api/supplier/rtmail/concept/weg', { id: c.id }, manager);
+    assert.deepEqual(fouten.filter((f) => !/409|ERR_FAILED/.test(f)), []);
   } finally { await ctx.close(); }
 });
 

@@ -15,7 +15,7 @@ module.exports = (kern) => {
   const mag = require('./salon/mag')(kern);
   const { teLang } = require('./salon/postvorm');
   const klok = require('../../lib/klok');
-  const moment = require('../../kern/marketing/moment');
+  const moment = require('../../kern/marketing/moment'), { momentVoor } = require('../../kern/marketing/uitgangregels');
 
   // Alleen wie zich bij deze zaak aanmeldde krijgt de brief: dezelfde regel
   // als de draaiboeken, en hetzelfde adres (opzet/kanalentoegang.js zaakpost): het
@@ -50,7 +50,8 @@ module.exports = (kern) => {
   /* INPLANNEN VRAAGT WAT PLAATSEN STRAKS OOK VRAAGT (./salon/mag.js), en een te lange tekst
      wordt geweigerd: een post waar niemand meer naar kijkt mag niet later pas stranden, of
      zonder zijn laatste zin op De Salon staan. De foto wordt nu vastgelegd en niet haar plek
-     in de lijst: die schuift op zodra de zaak een andere foto weghaalt.
+     in de lijst: die schuift op zodra de zaak een andere foto weghaalt. En het moment ligt
+     binnen een jaar, net als op de balie: verder weg is een verkeerd jaartal.
      En een gelijk plan is een dubbele klik, geen tweede post: ./prplus-plan.js. */
   app.post('/api/supplier/pr/plan', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
@@ -67,6 +68,8 @@ module.exports = (kern) => {
     const op = Date.parse(req.body.publiceerOp);
     if (Number.isFinite(op) && !moment.heeftZone(req.body.publiceerOp)) return res.status(400).json({ error: moment.ZONDER_ZONE });
     if (!Number.isFinite(op) || op < klok.nu() - 60000) return res.status(400).json({ error: 'Kies een moment in de toekomst.' });
+    const grens = momentVoor('salon', req.body.publiceerOp);
+    if (grens.error) return res.status(grens.status).json({ error: grens.error });
     const pi = soort === 'deal' ? NaN : parseInt(req.body.photoIndex, 10);
     const photo = Number.isInteger(pi) ? (req.supplier.photos || [])[pi] : null;
     if (Number.isInteger(pi) && !photo) return res.status(400).json({ error: 'Deze foto staat niet op uw pagina. Kies een andere.' });
@@ -82,13 +85,18 @@ module.exports = (kern) => {
     res.json({ ok: true, campagne: c });
   });
 
+  /* Weghalen meldt zich net als inplannen: een collega ziet hem meteen verdwijnen, en het
+     logboek noemt het. Anders lijkt hij voor wie het naleest nog te komen. Was de klok net
+     eerder, dan zegt het antwoord dat: hij is dan al voor iedereen te lezen. */
   app.post('/api/supplier/pr/plan/weg', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    const lijst = kijk(req.supplier.code);
-    const i = lijst.findIndex(c => c.id === req.body.id && ['gepland', 'tegengehouden'].includes(c.status));
-    if (i < 0) return res.status(404).json({ error: 'Geplande campagne niet gevonden.' });
+    const code = req.supplier.code, lijst = kijk(code), i = lijst.findIndex(x => x && x.id === req.body.id), c = lijst[i];
+    if (!c) return res.status(404).json({ error: 'Geplande campagne niet gevonden.' });
+    if (c.status === 'geplaatst') return res.status(409).json({ error: (c.soort === 'deal' ? 'Deze aanbieding' : 'Deze post') + ' staat al op De Salon; van de planning halen kan niet meer.' });
     lijst.splice(i, 1);
     save();
+    logActivity(code, req.actor, 'haalde een ' + (c.status === 'gepland' ? 'geplande' : 'niet geplaatste') + ' campagne (' + c.soort + ') voor ' + moment.momentTekst(c.publiceerOp, req.supplier) + ' weg');
+    sseToSupplier(code, 'sync', { scope: 'pr' });
     res.json({ ok: true });
   });
 

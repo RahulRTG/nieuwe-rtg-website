@@ -57,9 +57,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#anaCampagnes').addEventListener('click', (ev) => toonLezing(ev.currentTarget, 'analyse/campagnes', '#anaCampagneUit', campagnes));
   $('#anaCampagne').addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    const leeg = verstuurd('#anaCampagneNaam');
     try {
       const r = await api('/api/supplier/marketing/analyse/campagnes/maak', { naam: $('#anaCampagneNaam').value });
-      $('#anaCampagneNaam').value = '';
+      leeg();
       $('#anaCampagneUit').innerHTML = leesRegel('Zet deze link in uw stuk: ' + location.origin + r.campagne.link) +
         campagnes(await api('/api/supplier/marketing/analyse/campagnes'));
     } catch (e) { $('#anaCampagneUit').innerHTML = leesRegel(zinVan(e.message)); }

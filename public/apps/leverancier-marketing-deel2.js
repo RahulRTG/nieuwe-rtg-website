@@ -14,7 +14,8 @@
    WAT ER OVERGESLAGEN WERD ZEGT DE SERVER (server/kern/marketing/telling.js). Het scherm
    bedacht die reden eerst zelf, en dan klopte hij niet altijd.
 
-   Deelt $, esc, api, deel en UITGANG met leverancier-marketing.js. */
+   Deelt $, esc, api, deel en UITGANG met leverancier-marketing.js, en verstuurd met
+   leverancier-marketing-werk.js. */
 
 function toonOchtend(o) {
   if (!o) { $('#ochtendTitel').textContent = 'De ochtend is niet te lezen.'; $('#ochtend').innerHTML = ''; return; }
@@ -45,11 +46,11 @@ async function laadDraaiboeken() {
   await telDraaiboek();
 }
 async function startDraaiboek() {
-  const b = $('#dbStart'); b.disabled = true;
+  const b = $('#dbStart'), leeg = verstuurd('#dbOnderwerp', '#dbKern'); b.disabled = true;
   try {
     const r = await api('/api/supplier/marketing/draaiboek/start', { ...dbKeuze(), onderwerp: $('#dbOnderwerp').value.trim(), kern: $('#dbKern').value.trim() });
     $('#dbStand').textContent = 'Het draaiboek ligt op de balie; er is nog niets verstuurd. ' + r.tekst;
-    $('#dbOnderwerp').value = ''; $('#dbKern').value = '';
+    leeg();
     await laadBalie();
   } catch (e) { $('#dbStand').textContent = zinVan(e.message); } finally { b.disabled = false; }
 }

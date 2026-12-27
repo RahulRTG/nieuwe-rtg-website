@@ -71,10 +71,11 @@ function kaart(v) {
     (v.herbruik || []).length && knop('stil', 'data-actie="hergebruik"', 'Hergebruik voor ' + rij(v.herbruik.map((u) => (UITGANG[u] || u).split(' (')[0]))),
     v.terug && knop('stil', 'data-actie="terugnemen"', 'Terug naar de wachtrij')
   ].filter(Boolean).join('');
-  return '<div class="ds-sectie ds-sectie--open" role="group" aria-labelledby="' + k + '" data-voorstel="' + esc(v.id) + '">' +
+  /* ds-ondernemen laat een webadres afbreken: als een woord trok het op een telefoon de hele bladzijde mee. */
+  return '<div class="ds-sectie ds-sectie--open ds-ondernemen" role="group" aria-labelledby="' + k + '" data-voorstel="' + esc(v.id) + '">' +
     '<p class="ds-meta" id="' + k + '" tabindex="-1">' + esc(standVan(v)) + ' &middot; ' + esc(UITGANG[v.uitgang] || v.uitgang) +
       (v.bron && v.bron.agent ? ' &middot; ' + esc(v.bron.agent === 'handmatig' ? 'eigen tekst' : v.bron.agent) : '') + (v.formaat ? ' &middot; ' + esc(v.formaat) : '') + '</p>' +
-    zin(UITSLAG.get(v.id)) + zin(v.status === 'afgewezen' ? '' : zinVan(v.uitgangReden || v.uitkomst)) +
+    zin(UITSLAG.get(v.id)) + zin(v.status === 'afgewezen' ? '' : metUwTijd(zinVan(v.uitgangReden || v.uitkomst), (v.gepland || {}).op)) +
     (v.bronDicht ? '' : gastVraag(v) + klantRegel(v)) +
     (open ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" aria-describedby="' + k + 't">' + esc(tekstVan(v)) + '</textarea></label>' +
         '<p class="ds-meta teller" id="' + k + 't">' + esc(teller(v)) + '</p>'

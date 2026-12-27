@@ -169,8 +169,8 @@ function externPoort(url){
   m.querySelector('#mAnn').addEventListener('click',weg);
   m.querySelector('#mOpen').addEventListener('click',()=>{ let u=url; if(/^www\./i.test(u)) u='https://'+u; window.open(u,'_blank','noopener,noreferrer'); weg(); });
 }
-async function api(pad, body){
-  const r=await fetch('/api/supplier/rtmail/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})});
+async function api(pad, body, hoe){
+  const r=await fetch('/api/supplier/rtmail/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{}),...hoe});
   const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Er ging iets mis.'); return d;
 }
 function schakelBalk(){

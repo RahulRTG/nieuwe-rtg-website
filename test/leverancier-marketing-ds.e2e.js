@@ -24,8 +24,8 @@ async function post(pad, body, auth) {
     ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
   return { status: r.status, body: await r.json() };
 }
-async function open(auth, width = 390, voor) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+async function open(auth, width = 390, voor, meer) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'], ...meer });
   await ctx.addInitScript(t => { if (t) localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, auth);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   if (voor) await voor(page);
@@ -440,6 +440,43 @@ test('koos een collega intussen alleen een moment, dan gaat goedkeuren met een o
   } finally { await ctx.close(); }
 });
 
+/* TIEN UUR OP UW TOESTEL IS NIET ALTIJD TIEN UUR IN UW ZAAK. De balie noemt de tijd van de zaak (Ibiza). Wie
+   vanuit Lima tien uur koos, las daarna een andere tijd zonder uitleg. Loopt het gelijk, dan staat er niets bij. */
+test('staat uw toestel in een andere tijdzone dan uw zaak, dan staan beide tijden er', { skip }, async () => {
+  const dag = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), hier = dag.split('-').reverse().map(Number).join('-') + ' om 10:00 uur';
+  for (const [zone, tijd] of [['America/Lima', '\\d+-\\d+-\\d{4} om 1[67]:00 uur \\(tijd van uw zaak; op uw toestel ' + hier + '\\)'], ['Europe/Madrid', hier]]) {
+    const { ctx, page, fouten } = await open(buur, 820, null, { timezoneId: zone }), tekst = 'Een post met een moment uit ' + zone;
+    try {
+      await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled);
+      await eigenTekst(page, 'salon', tekst);
+      const k = kaartMet(page, tekst);
+      await k.locator('.moment').fill(dag + 'T10:00');
+      await k.getByRole('button', { name: 'Goedkeuren' }).click();
+      await uitslag(page, /Ingepland op De Salon voor/);
+      assert.match(await page.locator('#balieUitslag').textContent(), new RegExp('^Goedgekeurd\\. Ingepland op De Salon voor ' + tijd + '\\.$'));
+      assert.match(await k.locator('.lees').first().textContent(), new RegExp('^Ingepland op De Salon voor ' + tijd + '\\.$'));
+      await page.getByRole('button', { name: 'Planning bekijken' }).click();
+      const regel = page.locator('#stUit [data-regel]', { hasText: tekst });
+      await regel.waitFor();
+      assert.match(await regel.textContent(), new RegExp('^' + tijd + ' · De Salon'));
+
+      /* en keurt u hem nog een keer goed, dan staat hij er al; die reden blijft staan als u een ander moment
+         bewaart, dus daar staat alleen van wie de tijd is */
+      await eigenTekst(page, 'salon', tekst);
+      const dubbel = kaartMet(page, tekst).filter({ has: page.locator('.concept') });
+      await dubbel.locator('.moment').fill(dag + 'T10:00');
+      await dubbel.getByRole('button', { name: 'Goedkeuren' }).click();
+      await uitslag(page, /staat al op de planning/);
+      assert.match(await page.locator('#balieUitslag').textContent(), new RegExp('Deze post staat al op de planning voor ' + tijd.split(' \\(')[0] + ' \\(tijd van uw zaak\\)\\. Het voorstel wacht weer op u\\.$'));
+      assert.deepEqual(fouten, []);
+    } finally { await ctx.close(); }
+    for (const v of (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.filter((x) => x.concept === tekst)) {
+      if (v.gepland) assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'terugnemen' }, buur)).status, 200);
+      assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+    }
+  }
+});
+
 test('mag het gekozen beeld intussen niet meer, dan zegt de kaart dat en gaat er niets naar buiten', { skip }, async () => {
   /* Een lijst van daarnet: het eerste beeld is er bij het laden nog, daarna niet meer. */
   let keer = 0;
@@ -601,6 +638,91 @@ test('de gekozen uitgang blijft staan na een fout en na het verversen van het me
   } finally { await ctx.close(); }
 });
 
+/* UW VELDEN BLIJVEN OPEN TERWIJL ER IETS ONDERWEG IS. Wat u dan typt hoort bij het volgende stuk; het
+   antwoord op het vorige maakte het leeg, of zette de oude tekst terug. Het verzoek wacht hier tot er
+   getypt is. */
+test('wat u typt terwijl een verzoek onderweg is, blijft staan', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820);
+  const waarden = (...velden) => page.evaluate((v) => v.map((s) => document.querySelector(s).value), velden);
+  const stuur = async (pad, knop, intussen, stand, zin) => {
+    let door, weg; const vast = new Promise((ok) => { door = ok; }), onderweg = new Promise((ok) => { weg = ok; });
+    await page.route('**/api/supplier/marketing/' + pad, async (r) => { weg(); await vast; await r.continue(); }, { times: 1 });
+    await page.locator(knop).click();
+    await onderweg;
+    for (const [veld, tekst] of Object.entries(intussen)) await (tekst ? page.locator(veld).fill(tekst) : page.locator(veld).click());
+    door();
+    await page.waitForFunction(([k, st, z]) => !document.querySelector(k).disabled && document.querySelector(st).textContent.includes(z), [knop, stand, zin]);
+  };
+  try {
+    await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled);
+    /* uw eigen tekst: het veld waarin u verder typte houdt dat, de andere zijn verstuurd en dus leeg */
+    await page.locator('#agentId').selectOption('zelf');
+    await page.locator('#agentUitgang').selectOption('salon');
+    await page.locator('#agentOnderwerp').fill('Open dag');
+    await page.locator('#agentKern').fill('Eerste post, die is al onderweg.');
+    await stuur('balie/voorstel', '#agentSchrijf', { '#agentKern': 'Tweede post, daar was ik al aan begonnen.' }, '#agentStand', 'Uw tekst ligt op de balie');
+    assert.deepEqual(await waarden('#agentOnderwerp', '#agentKern'), ['', 'Tweede post, daar was ik al aan begonnen.']);
+
+    await page.locator('#dbId').selectOption('nieuwsbrief');
+    await page.locator('#dbOnderwerp').fill('Brief een');
+    await page.locator('#dbKern').fill('De kern van brief een.');
+    await stuur('draaiboek/start', '#dbStart', { '#dbOnderwerp': 'Brief twee', '#dbKern': 'De kern van brief twee.' }, '#dbStand', 'Het draaiboek ligt op de balie');
+    assert.deepEqual(await waarden('#dbOnderwerp', '#dbKern'), ['Brief twee', 'De kern van brief twee.']);
+
+    await page.locator('#anaCampagneNaam').fill('Lente');
+    await stuur('analyse/campagnes/maak', '#anaCampagne [type="submit"]', { '#anaCampagneNaam': 'Zomer' }, '#anaCampagneUit', 'Zet deze link in uw stuk');
+    assert.deepEqual(await waarden('#anaCampagneNaam'), ['Zomer']);
+
+    /* het merkdossier komt terug zoals het bewaard is, maar niet over wat u daarna typte of koos; en dat dat
+       nog niet bewaard is, staat erbij */
+    await page.locator('#dosWel').fill('  rustig  ');
+    await page.locator('#dosPubliek').fill('Vaste gasten.');
+    await stuur('dossier/zet', '#dosBewaar', { '#dosPubliek': 'Vaste gasten en hun vrienden.', '#dosUitgangen [data-uitgang="website"]': null }, '#dosStand', 'Het merkdossier is bewaard.');
+    assert.deepEqual(await waarden('#dosWel', '#dosPubliek'), ['rustig', 'Vaste gasten en hun vrienden.']);
+    assert.equal(await page.locator('#dosUitgangen [data-uitgang="website"]').getAttribute('aria-pressed'), 'false');
+    assert.match(await page.locator('#dosStand').textContent(), /Het merkdossier is bewaard\. .*Wat u daarna nog wijzigde is nog niet bewaard\./);
+    const nu = async () => { const d = (await post('/api/supplier/marketing/dossier', {}, buur)).body.dossier; return [d.publiek, d.uitgangen.includes('website')]; };
+    assert.deepEqual(await nu(), ['Vaste gasten.', true]);
+    const bewaar = async () => {
+      await page.locator('#dosBewaar').click();
+      await page.waitForFunction(() => document.querySelector('#dosStand').textContent === 'Het merkdossier is bewaard. Nieuwe voorstellen worden erop gebouwd.' && !document.querySelector('#dosBewaar').disabled);
+    };
+    await bewaar();
+    assert.deepEqual(await nu(), ['Vaste gasten en hun vrienden.', false], 'en nog een keer bewaren neemt het mee');
+    await page.locator('#dosUitgangen [data-uitgang="website"]').click();
+    await bewaar();
+
+    for (const v of (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.filter((x) => x.status === 'wacht' && /al onderweg|brief een/i.test(x.concept)))
+      assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+/* EEN WEBADRES IS EEN WOORD VAN DE HALVE BLADZIJDE BREED. Zonder afbreken trok een post met een adres
+   de hele bladzijde mee, en liep elke zin op een telefoon rechts het scherm uit. */
+test('een webadres in een post maakt de bladzijde op een telefoon niet breder', { skip }, async () => {
+  const adres = 'https://www.voorbeeldhuis.nl/reserveren/oudjaarsavond-op-het-terras', op = new Date(Date.now() + 9 * 86400000).toISOString();
+  for (const [uitgang, extra] of [['salon', { moment: op }], ['extern', {}]]) {
+    const v = (await post('/api/supplier/marketing/balie/voorstel', { soort: 'post', uitgang, concept: 'Reserveer: ' + adres }, buur)).body.voorstel;
+    assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', ...extra }, buur)).status, 200);
+  }
+  const { ctx, page, fouten } = await open(buur, 360);
+  const teBreed = () => page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main p')].filter((p) => p.scrollWidth > p.clientWidth).map((p) => p.innerText)]);
+  try {
+    await page.locator('#balieOud summary').click();
+    await page.waitForFunction((a) => [...document.querySelectorAll('#balie .tekst')].filter((p) => p.textContent.includes(a)).length === 2, adres);   // ingepland, en klaar om zelf te plaatsen
+    assert.deepEqual(await teBreed(), [0]);
+    await page.getByRole('button', { name: 'Planning bekijken' }).click();
+    await page.locator('#stUit [data-regel]', { hasText: 'Reserveer: ' }).waitFor();
+    assert.deepEqual(await teBreed(), [0], 'ook met de planning open');
+    await page.locator('#anaCampagneNaam').fill('Oudjaarsavond');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Zet deze link in uw stuk: http/.test(document.querySelector('#anaCampagneUit').textContent));
+    assert.deepEqual(await teBreed(), [0], 'ook met een campagnelink');
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
 test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip }, async () => {
   const stuk = ['draaiboek', 'beeld', 'teampost', 'analyse'];
   const { ctx, page, fouten } = await open(buur, 820, async (p) => {
@@ -613,6 +735,39 @@ test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip },
     await eigenTekst(page, 'salon', 'Een post terwijl het beeld niet laadt.');
     assert.match(await kaartMet(page, 'terwijl het beeld').textContent(), /lijst met beelden is nu niet te laden/);
     assert.deepEqual(fouten.filter((f) => !/500/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+/* DE PR-KAMER IS MET KLIKKEN TE BEREIKEN. De planning wees naar "uw kantoor, onder Marketing", en dat
+   kantoor opent alleen uit de personeelskiezer van Magnaat Test. Nu staat er een knop bij de planning,
+   en die werkt ook buiten Magnaat Test. Het Kantoor blijft voor managers: met hetzelfde adres krijgt
+   een medewerker de gewone app. */
+test('vanaf de planning opent een manager de PR-kamer met een klik, en een medewerker niet', { skip }, async () => {
+  const zoalsInHetEcht = (p) => p.route('**/api/health', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...await a.json(), testomgeving: false } }); });
+  for (const voor of [undefined, zoalsInHetEcht]) {
+    const { ctx, page, fouten } = await open(manager, 390, voor);
+    try {
+      for (const keer of [1, 2]) {
+        await page.getByRole('button', { name: 'Planning bekijken' }).click();
+        await page.waitForFunction(() => /De PR-kamer opent u met de knop hieronder/.test(document.querySelector('#stUit').textContent));
+        await page.getByRole('link', { name: 'Open de PR-kamer' }).click();
+        await page.waitForSelector('#prPlusWortel #prPlanGo');
+        // de werkplek sluiten geeft de gewone app terug, ook na een herlading; Marketing staat daar onder Meer
+        await page.click('#stExit');
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('#app.active [data-marketing]', { state: 'attached' });
+        assert.equal(await page.locator('#station.on').count(), 0, 'keer ' + keer);
+        await page.evaluate(() => document.querySelector('[data-marketing]').click());
+        await page.waitForURL('**' + ROUTE);
+      }
+      assert.deepEqual(fouten, []);
+    } finally { await ctx.close(); }
+  }
+  const { ctx, page } = await open(kok);
+  try {
+    await page.goto(srv.base + '/apps/leverancier.html#pr-kamer', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#app.active [data-goto2]', { state: 'attached' });
+    assert.deepEqual([await page.locator('#station.on').count(), await page.locator('#prPlusWortel').count()], [0, 0]);
   } finally { await ctx.close(); }
 });
 

@@ -47,41 +47,46 @@ async function deel(stand, naam, doe) {
 const regels = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
 
 /* ---- merkdossier ---- */
-async function laadDossier() {
+/* Wat er nu ingevuld en aangezet staat; `vul` komt uit ./leverancier-marketing-werk.js. */
+const dosNu = () => ({ vul: verstuurd('#dosVorm', '#dosWel', '#dosVoorbeeld', '#dosNiet', '#dosRegels', '#dosPubliek'),
+  uitgangen: [...document.querySelectorAll('#dosUitgangen [aria-pressed="true"]')].map((k) => k.dataset.uitgang) });
+/* Na het bewaren is `toen` wat er verstuurd werd: wat u daarna nog wijzigde, blijft staan.
+   `true`: alles staat er zoals het bewaard is. */
+async function laadDossier(toen) {
   const d = await api('/api/supplier/marketing/dossier', {});
   dossierVersie = d.versie;
-  const h = d.dossier;
+  const h = d.dossier, nu = dosNu(), van = toen || nu, koos = String(nu.uitgangen) !== String(van.uitgangen);
   dossierUitgangen = h ? h.uitgangen : [];
+  const aan = koos ? nu.uitgangen : dossierUitgangen;
   $('#dossierStand').textContent = h
     ? 'Versie ' + h.versie + ', vastgelegd door ' + h.door + ' op ' + new Date(h.op).toLocaleDateString(document.documentElement.lang || undefined) + '.'
     : 'Nog geen merkdossier. Leg het eerst vast: elke opzet wordt erop gebouwd.';
-  $('#dosVorm').value = (h && h.voice.aanspreekvorm) || 'u';
-  $('#dosWel').value = h ? h.voice.welWoorden.join('\n') : '';
-  $('#dosVoorbeeld').value = h ? (h.voice.voorbeelden || []).join('\n') : '';
-  $('#dosNiet').value = h ? h.voice.nietWoorden.join('\n') : '';
-  $('#dosRegels').value = h ? h.regels.join('\n') : '';
-  $('#dosPubliek').value = h ? h.publiek : '';
+  const bij = van.vul(!h ? { '#dosVorm': 'u' } : { '#dosVorm': h.voice.aanspreekvorm || 'u', '#dosWel': h.voice.welWoorden.join('\n'),
+    '#dosVoorbeeld': (h.voice.voorbeelden || []).join('\n'), '#dosNiet': h.voice.nietWoorden.join('\n'), '#dosRegels': h.regels.join('\n'), '#dosPubliek': h.publiek });
   $('#dosUitgangen').innerHTML = d.keuzes.uitgangen.map((u) =>
-    '<button class="ds-keuze" type="button" data-uitgang="' + esc(u) + '" aria-pressed="' + (dossierUitgangen.includes(u) ? 'true' : 'false') + '">' +
+    '<button class="ds-keuze" type="button" data-uitgang="' + esc(u) + '" aria-pressed="' + (aan.includes(u) ? 'true' : 'false') + '">' +
     esc(UITGANG[u] || u) + '</button>').join('');
   $('#huisregels').innerHTML = '<p>Huisregels van RTG, die u niet kunt uitzetten:</p>' +
     d.huisregels.map((r) => '<p>&middot; ' + esc(r.regel) + '</p>').join('');
   $('#dosBewaar').disabled = false;
   vulAgentUitgangen();
+  return bij && !koos;
 }
 
 async function bewaarDossier() {
-  const b = $('#dosBewaar'); b.disabled = true;
+  const b = $('#dosBewaar'), toen = dosNu(); b.disabled = true;
+  let alles = true;
   try {
     await api('/api/supplier/marketing/dossier/zet', {
       versie: dossierVersie,
       voice: { aanspreekvorm: $('#dosVorm').value, welWoorden: regels('#dosWel'), nietWoorden: regels('#dosNiet'), voorbeelden: regels('#dosVoorbeeld') },
       regels: regels('#dosRegels'),
       publiek: $('#dosPubliek').value.trim(),
-      uitgangen: [...document.querySelectorAll('#dosUitgangen [aria-pressed="true"]')].map((k) => k.dataset.uitgang)
+      uitgangen: toen.uitgangen
     });
     $('#dosStand').textContent = 'Het merkdossier is bewaard. Nieuwe voorstellen worden erop gebouwd.';
-    await deel('#dossierStand', 'Het merkdossier', laadDossier);
+    await deel('#dossierStand', 'Het merkdossier', async () => { alles = await laadDossier(toen); });
+    if (!alles) $('#dosStand').textContent += ' Wat u daarna nog wijzigde is nog niet bewaard.';
     await laadBalie(); // een nieuw woord dat u nooit gebruikt, kan een voorstel raken dat al wacht
   } catch (e) { $('#dosStand').textContent = zinVan(e.message); } finally { b.disabled = false; }
 }
@@ -108,13 +113,14 @@ function eigenTekst(uitgang, onderwerp, tekst, oproep) {
 async function laatSchrijven() {
   const b = $('#agentSchrijf'), wie = $('#agentId').value, uitgang = $('#agentUitgang').value;
   const onderwerp = $('#agentOnderwerp').value.trim(), kern = $('#agentKern').value.trim(), oproep = $('#agentOproep').value.trim();
+  const leeg = verstuurd('#agentOnderwerp', '#agentKern', '#agentOproep');
   b.disabled = true;
   try {
     const r = wie === 'zelf' ? await api('/api/supplier/marketing/balie/voorstel', eigenTekst(uitgang, onderwerp, kern, oproep))
       : await api('/api/supplier/marketing/agent', { agent: wie, uitgang, onderwerp, kern, oproep });
     $('#agentStand').textContent = wie === 'zelf' ? 'Uw tekst ligt op de balie. Er gaat niets naar buiten voordat u hem daar goedkeurt.'
       : (r.werkwijze === 'lokaal model' ? 'Het voorstel ligt op de balie. ' : 'De opzet ligt op de balie. ') + (r.uitleg || '');
-    $('#agentOnderwerp').value = ''; $('#agentKern').value = ''; $('#agentOproep').value = '';
+    leeg();
     await laadBalie();
   } catch (e) { $('#agentStand').textContent = zinVan(e.message); } finally { vulAgentUitgangen(); }
 }

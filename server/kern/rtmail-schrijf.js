@@ -26,7 +26,7 @@ const adresLaag = require('./rtmail-adres');
 const MAX_CONCEPTEN = 200;
 const MAX_ALIASSEN = 5;
 
-module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
+module.exports = ({ db, save, bewerkCollectie, crypto, rtmail, vrij, teamOpAdres }) => {
   const eigenC = require('./eigencollectie')({ db, domein: 'kern/rtmail-schrijf', bezit: { rtmailSchrijf: 'kaart' } });
   const nu = () => new Date().toISOString();
   const rid = () => crypto.randomBytes(6).toString('hex');
@@ -61,7 +61,10 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
   }
 
   /* ---------- concepten ---------- */
-  function bewaar(adres, { id, naar, onderwerp, tekst, antwoordOp, plan } = {}) {
+  /* `was` is wat het scherm het laatst zag. Staat er nu iets anders, dan schreef iemand er
+     intussen in en gaat deze tekst daar niet overheen. Staat er al wat u stuurt, dan is het goed. */
+  const ANDER = { status: 409, error: 'Dit concept is intussen op een andere plek gewijzigd. Uw tekst is niet bewaard. Wilt u hem ervoor in de plaats, druk dan op Bewaren.' };
+  function bewaar(adres, { id, naar, onderwerp, tekst, antwoordOp, plan, was } = {}) {
     const eigen = busVan(adres);
     if (!eigen) return { error: 'Dit postvak is niet te bepalen.' };
     if (id && !kijk().concepten.some(x => x.id === id && x.bus === eigen)) return { error: 'Dit concept bestaat niet in dit postvak.' };
@@ -73,9 +76,12 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
       c = { id: rid(), bus: eigen, van: adres, at: nu() };
       s.concepten.unshift(c);
     }
-    if (naar !== undefined) c.naar = rtmail.normAdres(naar);
-    if (onderwerp !== undefined) c.onderwerp = kap(onderwerp, 160);
-    if (tekst !== undefined) c.tekst = kap(tekst, 8000);
+    const nieuw = {};
+    if (naar !== undefined) nieuw.naar = rtmail.normAdres(naar);
+    if (onderwerp !== undefined) nieuw.onderwerp = kap(onderwerp, 160);
+    if (tekst !== undefined) nieuw.tekst = kap(tekst, 8000);
+    if (id && was && Object.keys(nieuw).some(k => ![was[k] || '', nieuw[k] || ''].includes(c[k] || ''))) return ANDER;
+    Object.assign(c, nieuw);
     if (antwoordOp !== undefined) c.antwoordOp = String(antwoordOp || '') || null;
     if (plan !== undefined) {
       if (!plan) c.plan = null;
@@ -115,21 +121,32 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
     if (!c.naar) return { error: 'Aan wie moet dit bericht?' };
     const inst = vakInst(adres, false);
     const tekst = (c.tekst || '') + (inst.handtekening ? '\n\n-- \n' + inst.handtekening : '');
-    const m = rtmail.stuur({ van: adres, naar: c.naar, onderwerp: c.onderwerp || '',
-      tekst, soort: 'bericht', bron: bron || 'lid', antwoordOp: c.antwoordOp || undefined });
+    const m = rtmail.stuurConcept({ van: adres, naar: c.naar, onderwerp: c.onderwerp || '',
+      tekst, soort: 'bericht', bron: bron || 'lid', antwoordOp: c.antwoordOp || undefined }, c.id);
     if (m.error) return m;
     s.concepten.splice(s.concepten.indexOf(c), 1);
     save();
     return { ok: true, bericht: m };
   }
 
-  /* Wat gepland stond en aan de beurt is, gaat nu de deur uit. Geeft terug wat
-     er verstuurd is, zodat de aanroeper het kan MELDEN -- stilzwijgend
-     verzenden zou betekenen dat niemand ziet dat het gebeurd is. */
-  function losMaken(adres, bron) {
-    const eigen = busVan(adres);
-    const t = nu();
-    const klaar = kijk().concepten.filter(c => c.bus === eigen && c.plan && c.plan <= t);
+  const aanDeBeurt = (adres, t) => { const eigen = busVan(adres); return c => c.bus === eigen && c.plan && c.plan <= t; };
+
+  /* TWEE SCHERMEN OPENEN DE LIJST TEGELIJK, elk op een eigen server. Wie iets ziet dat aan de
+     beurt is, pakt het eerst in een eigen korte transactie; de ander laat het dan liggen en
+     krijgt gewoon zijn lijst. Kwam het versturen er daarna niet van, dan mag het na een minuut
+     opnieuw. Geeft de nummers terug die deze aanroeper mag versturen. */
+  async function pak(adres) {
+    const t = nu(), eerder = new Date(Date.parse(t) - 60e3).toISOString(), rijp = aanDeBeurt(adres, t);
+    const los = c => rijp(c) && !(c.gepakt > eerder);
+    if (!kijk().concepten.some(los)) return [];
+    return bewerkCollectie('rtmailSchrijf', s => (s.concepten || []).filter(los).map(c => { c.gepakt = t; return c.id; }));
+  }
+
+  /* Wat gepland stond en aan de beurt is, gaat nu de deur uit (`mijn`: alleen wat deze aanroeper
+     met `pak` kreeg). Geeft terug wat er verstuurd is, zodat de aanroeper het kan MELDEN --
+     stilzwijgend verzenden zou betekenen dat niemand ziet dat het gebeurd is. */
+  function losMaken(adres, bron, mijn) {
+    const klaar = kijk().concepten.filter(aanDeBeurt(adres, nu())).filter(c => !mijn || mijn.includes(c.id));
     const uit = [];
     for (const c of klaar) {
       const r = verstuur(adres, c.id, bron);
@@ -147,6 +164,6 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
     alleVakken: () => kijk().vakken, teamOpAdres });
   const { instellingen, zetHandtekening, zetAfwezig, zetAlias, afwezigAntwoord, aliasDoel } = inst;
 
-  return { bewaar, concepten, gooiWeg, verstuur, losMaken, vergeet: require('./rtmail-schrijf-vergeten')({ eigenC, busVan }),
+  return { bewaar, concepten, gooiWeg, verstuur, pak, losMaken, vergeet: require('./rtmail-schrijf-vergeten')({ eigenC, busVan }),
     instellingen, zetHandtekening, zetAfwezig, zetAlias, afwezigAntwoord, aliasDoel, aliassenVan: (a) => instellingen(a).aliassen };
 };

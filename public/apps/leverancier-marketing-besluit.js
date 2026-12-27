@@ -94,7 +94,7 @@ const DOE = {
     const n = (await api(BESLIS, { id: v.id, actie: 'goedkeuren', versie: versieVan(b.nu), ...mee })).voorstel;
     WERK.delete(v.id);
     return [n.status === 'wacht' ? 'Niet uitgevoerd. ' + zinVan(n.uitgangReden) + ' Het voorstel wacht weer op u.'
-      : n.uitgevoerd || n.gepland ? 'Goedgekeurd. ' + zinVan(n.uitkomst) : 'Goedgekeurd. Kopieer de tekst en ' + (n.uitgang === 'extern' ? 'plaats' : 'verstuur') + ' hem zelf.', false];
+      : n.uitgevoerd || n.gepland ? 'Goedgekeurd. ' + metUwTijd(zinVan(n.uitkomst), (n.gepland || {}).op) : 'Goedgekeurd. Kopieer de tekst en ' + (n.uitgang === 'extern' ? 'plaats' : 'verstuur') + ' hem zelf.', false];
   },
   async afwijzen(v) {
     await api(BESLIS, { id: v.id, actie: 'afwijzen' });

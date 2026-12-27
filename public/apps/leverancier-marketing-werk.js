@@ -10,6 +10,18 @@
    gebeurt als u besluit in ./leverancier-marketing-besluit.js. */
 const WERK = new Map(); // id -> wat u typte of koos, met de versie waar het bij hoort
 
+/* DE VELDEN BUITEN DE KAARTEN BLIJVEN OPEN TERWIJL ER IETS ONDERWEG IS. Wat u dan typt, hoort
+   bij het volgende stuk. Het antwoord komt daarom alleen in een veld waar nog precies staat wat
+   er verstuurd is: het wordt leeg, of krijgt wat de server nu heeft. `true`: dat gold voor elk. */
+function verstuurd(...velden) {
+  const toen = velden.map((s) => $(s).value);
+  return (nu = {}) => velden.filter((s, i) => {
+    if ($(s).value !== toen[i]) return true;
+    $(s).value = nu[s] || '';
+    return false;
+  }).length === 0;
+}
+
 const werkVan = (v) => { const w = WERK.get(v.id); return w && w.versie === versieVan(v) ? w : {}; };
 const tekstVan = (v) => (werkVan(v).concept === undefined ? v.concept : werkVan(v).concept);
 const beeldVan = (v) => (werkVan(v).beeld === undefined ? (v.beeld ? v.beeld.src : '') : werkVan(v).beeld);
@@ -21,6 +33,13 @@ const restVan = (v) => { const w = WERK.get(v.id), t = !w ? '' : v.status === 'w
    mee: de server weigert het, en u kiest zelf een ander of maakt het veld leeg. Vulden wij dan
    zelf niets in, dan werd wat voor later was stil "meteen". */
 const plaatselijk = (iso) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+/* De server noemt een moment in de tijd van de zaak. Staat uw toestel in een andere tijdzone, dan
+   komt uw eigen tijd erbij: anders leest u een andere tijd dan u koos, zonder uitleg. */
+function metUwTijd(zin, iso) {
+  if (!iso || isNaN(new Date(iso))) return zin;
+  const [dag, tijd] = plaatselijk(iso).split('T'), hier = dag.split('-').reverse().map(Number).join('-') + ' om ' + tijd + ' uur';
+  return zin.includes(hier) ? zin : zin.replace(/\d+-\d+-\d{4} om \d\d:\d\d uur/, '$& (tijd van uw zaak; op uw toestel ' + hier + ')');
+}
 /* Het moment dat u koos. Leeg maken geldt voor het moment dat er toen stond (`van`): koos een
    ander intussen een nieuw moment, dan ziet u dat eerst. */
 const gekozenMoment = (v) => { const w = werkVan(v); return w.moment === '' && v.moment && v.moment !== w.van ? undefined : w.moment; };

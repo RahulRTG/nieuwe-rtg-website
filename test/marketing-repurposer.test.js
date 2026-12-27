@@ -18,6 +18,7 @@ const assert = require('node:assert/strict');
 const maak = require('../server/kern/marketing');
 const H = require('../server/kern/marketing/hergebruik');
 const { GRENZEN } = require('../server/kern/marketing/vorm');
+const huislink = require('../public/shared/huislink');
 
 const DOSSIER = {
   versie: 0,
@@ -133,6 +134,12 @@ test('8. een stuk van één regel wordt de kern, met zijn begin als onderwerp; i
 test('9. inkorten breekt op een woordgrens', () => {
   assert.equal(H.inkortenTot('kort', 10), 'kort');
   assert.equal(H.inkortenTot('een twee drie vier vijf', 12), 'een twee…');
+  /* Tegen een adres aan maakt het beletselteken er gewone tekst of een kapot adres van; daar staat een spatie tussen. */
+  for (const adres of ['/apps/mijnmall.html?postvan=ZAAK', 'https://rtg.nl/apps/mijnmall.html?postvan=ZAAK', 'www.zaak.example', 'post@zaak.example']) {
+    const t = 'Wij horen graag van u, dus meld u aan via ' + adres;
+    assert.equal(H.inkortenTot(t + '. Of bel ons.', t.length + 5), t + ' …');
+    assert.equal(H.inkortenTot(t + ' of bel ons.', t.length + 2), t + ' …', 'en het past');
+  }
 });
 
 /* Een eigen stuk op de balie, goedgekeurd. */
@@ -159,6 +166,11 @@ test('10. wat past blijft heel; wat te lang is stopt na een heel woord, en het a
   }
   assert.deepEqual(r.letOp.map((o) => [o.uitgang, o.formaat]), [['salon', null], ['extern', KORT], ['extern', LANG]]);
   assert.ok(r.letOp.every((o) => /ingekort/.test(o.reden)));
+  /* Valt de knip vlak na een aanmeldlink, dan blijft het op De Salon een link. */
+  const link = '/apps/mijnmall.html?postvan=ZAAK', voor = 'Vanaf vrijdag koken wij met groenten uit de streek. '.repeat(20).slice(0, 540).trim();
+  const kort = stukVoor(m.repurposer.hergebruik('ZAAK', { id: eigenStuk(m, 'website', '# Winter\n' + voor + '\nAanmelden: ' + link + '\nReserveren kan ook gewoon telefonisch.') }, 'mgr'), 'salon');
+  assert.ok(kort.concept.endsWith('Aanmelden: ' + link + ' …') && kort.concept.length <= 600, kort.concept.slice(-60));
+  assert.deepEqual(huislink.alle(kort.concept), [link]);
   /* Past alles, dan valt er niets te melden. */
   assert.deepEqual(m.repurposer.hergebruik('ZAAK', { id: eigenStuk(m, 'website', '# Kort\nEen korte tekst.') }, 'mgr').letOp, []);
 });
@@ -220,6 +232,14 @@ test('14. buiten RTG staat het hele adres bij een link; is dat er niet, dan gaat
   assert.ok(stukVoor(met, 'rtmail').concept.includes('Aanmelden: ' + link), 'binnen RTG blijft het korte adres');
   assert.ok(stukVoor(met, 'salon').concept.endsWith('Aanmelden: ' + link));
   assert.deepEqual(met.letOp, []);
+  /* Ook tussen haakjes of aanhalingstekens: nooit een kort adres naar buiten zonder dat het er staat. */
+  for (const [v, n] of ['()', '""', '‘’']) {
+    const zin = 'Meld u aan ' + v + link + n + ' en hoor het als eerste.', tekst = '# Post\nWij schrijven u een keer per maand.\n' + zin;
+    assert.equal(stukVoor(doe({ APP_URL: 'https://rtg.nl/' }, tekst), 'extern', KORT).concept, 'Post\n\nWij schrijven u een keer per maand.\n' + zin.replace(link, 'https://rtg.nl' + link));
+    const weg = doe({}, tekst);
+    assert.equal(stukVoor(weg, 'extern', KORT).concept, 'Post\n\nWij schrijven u een keer per maand.');
+    assert.deepEqual(weg.letOp.map((o) => /link naar RTG is weggelaten/.test(o.reden)), [true, true]);
+  }
 
   /* Geen adres, of een dat buiten dit huis niets betekent: er wordt geen domein verzonnen. */
   for (const env of [{}, { APP_URL: 'http://localhost:3000' }, { APP_URL: 'http://192.168.1.4:3000' }, { APP_URL: 'https://app.rtg.example' }, { APP_URL: 'geen adres' }, { RTG_DOMAINS: 'member,social' }]) {

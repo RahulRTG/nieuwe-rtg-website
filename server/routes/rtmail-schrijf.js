@@ -24,11 +24,11 @@ module.exports = (kern) => {
     const geen = (res) => res.status(404).json({ error: 'Geen postvak voor deze inlog.' });
     const fout = (res, r) => res.status(400).json(r);
 
-    app.post(p.pad + '/concepten', p.poort, (req, res) => {
+    app.post(p.pad + '/concepten', p.poort, async (req, res) => {
       const a = p.adres(req);
       if (!a) return geen(res);
       // wat gepland stond en aan de beurt is, gaat nu weg -- en wordt gemeld
-      const verstuurd = rtmailSchrijf.losMaken(a, p.bron);
+      const verstuurd = rtmailSchrijf.losMaken(a, p.bron, await rtmailSchrijf.pak(a));
       res.json({ ok: true, concepten: rtmailSchrijf.concepten(a), zojuistVerstuurd: verstuurd.map(m => m.id) });
     });
 
@@ -37,8 +37,8 @@ module.exports = (kern) => {
       if (!a) return geen(res);
       const b = body(req);
       const r = rtmailSchrijf.bewaar(a, { id: b.id, naar: b.naar, onderwerp: b.onderwerp,
-        tekst: b.tekst, antwoordOp: b.antwoordOp, plan: b.plan });
-      if (r.error) return fout(res, r);
+        tekst: b.tekst, antwoordOp: b.antwoordOp, plan: b.plan, was: b.was });
+      if (r.error) return r.status ? res.status(r.status).json({ error: r.error }) : fout(res, r);
       res.json(r);
     });
 

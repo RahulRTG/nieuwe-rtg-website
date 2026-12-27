@@ -6,7 +6,7 @@
      1.   alleen de vormen die het huis zelf maakt, en dat zijn ze ook echt;
      2.   geen ander scherm, geen ander adres, niets erachter geplakt;
      3-4. in een tekst: alle opmaak van een ander blijft tekst, en er gaat geen
-          teken verloren;
+          teken verloren; tussen haakjes of aanhalingstekens is het ook een link;
      5.   voor wie buiten RTG leest staat het hele adres erbij;
      6.   de schermen gebruiken deze module;
      7-8. op een scherm telt alleen het eigen domein ervoor mee, en de link gaat altijd
@@ -50,9 +50,9 @@ test('2. niets anders is een huislink', () => {
 
 test('3. in een tekst: alleen de link wordt een link, de rest blijft precies wat er stond', () => {
   const t = 'Meld u aan: ' + POST + '.\nOf boek (' + CAMPAGNE + ') <b>nu</b>\n' + CAMPAGNE;
-  assert.deepEqual(L.alle(t), [POST, CAMPAGNE], 'direct na een haakje is het geen los woord');
+  assert.deepEqual(L.alle(t), [POST, CAMPAGNE, CAMPAGNE], 'ook tussen haakjes');
   const uit = L.html(t, esc, 'huis');
-  assert.equal((uit.match(/<a /g) || []).length, 2);
+  assert.equal((uit.match(/<a /g) || []).length, 3);
   assert.ok(uit.includes('<a data-huislink class="ds-huislink huis" href="' + esc(POST) + '">' + esc(POST) + '</a>.'));
   assert.ok(uit.includes('&lt;b&gt;nu&lt;/b&gt;'));
   assert.equal(uit.replace(/<a [^>]*>|<\/a>/g, ''), esc(t), 'er gaat niets af en er komt niets bij');
@@ -64,6 +64,18 @@ test('4. twee links achter elkaar, een link als hele tekst, en geen link', () =>
   assert.equal(L.html('Kijk op https://voorbeeld.nl' + POST, esc), 'Kijk op https://voorbeeld.nl' + POST);
   assert.equal(L.html(null, esc), '');
   assert.equal(L.html('<img src=x onerror=alert(1)>', esc), '&lt;img src=x onerror=alert(1)&gt;');
+});
+
+/* Wie "(/apps/...)" las, kon er niet op tikken, en voor Extern bleef het korte adres staan zonder dat iemand het zei. */
+test('4b. tussen haakjes en aanhalingstekens is het ook een link; tegen een ander teken aan niet', () => {
+  for (const [voor, na] of ['()', '[]', '""', "''", '“”', '„”', '‘’', '«»'].map((x) => x.split(''))) {
+    const t = 'Meld u aan ' + voor + POST + na + ' en hoor het als eerste.';
+    assert.deepEqual(L.alle(t), [POST], voor + na);
+    assert.equal(L.voluit(t, 'https://rtg.voorbeeld'), t.replace(POST, 'https://rtg.voorbeeld' + POST), voor + na);
+    assert.equal(L.html(t, esc), esc('Meld u aan ' + voor) + '<a data-huislink class="ds-huislink" href="' + POST + '">' + POST + '</a>' + esc(na + ' en hoor het als eerste.'), voor + na);
+  }
+  /* Een afgekapte link wijst naar een andere zaak: met een beletselteken eraan blijft het tekst. */
+  for (const t of [POST + '…', 'x' + POST, 'https://voorbeeld.nl/' + POST, '=' + POST, ':' + POST, POST + '/', POST + '&x', POST + '#x']) assert.deepEqual(L.alle(t), [], t);
 });
 
 test('5. voor wie buiten RTG leest krijgt elke huislink het hele adres, en verder verandert er niets', () => {

@@ -67,13 +67,15 @@ function ontleedConcept(concept) {
 }
 
 /* Inkorten op een woordgrens (een spatie of een nieuwe regel), met een beletselteken
-   als er iets af ging. */
+   als er iets af ging. Tegen een adres aan maakt dat teken er gewone tekst van
+   (huislink.js) of een adres dat niet bestaat; daar komt een spatie tussen. */
 function inkortenTot(tekst, max) {
   const t = String(tekst || '').trim();
   if (t.length <= max) return t;
   const stuk = t.slice(0, max - 1);
-  const grens = stuk.search(/\s\S*$/);
-  return (grens > max / 2 ? stuk.slice(0, grens) : stuk).replace(/[\s,.;:]+$/, '') + '…';
+  const grens = stuk.search(/\s\S*$/), heel = grens > max / 2;
+  const kort = (heel ? stuk.slice(0, grens) : stuk).replace(/[\s,.;:]+$/, '');
+  return kort + (heel && /[/.@]\S*$/.test(kort) ? ' …' : '…');
 }
 
 /* Het adres waarop iemand buiten RTG dit huis vindt, of ''. */

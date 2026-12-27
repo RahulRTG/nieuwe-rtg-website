@@ -47,6 +47,9 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     assert.equal(r.status, 400, 'lege tekst geweigerd');
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'x', publiceerOp: new Date(Date.now() - 3600000).toISOString() }, sup);
     assert.equal(r.status, 400, 'verleden geweigerd');
+    // een verkeerd jaartal: dezelfde grens als op de balie, anders gaat hij een jaar te laat of nooit
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'x', publiceerOp: new Date(Date.now() + 367 * 86400000).toISOString() }, sup);
+    assert.deepEqual([r.status, r.body.error], [400, 'Kies een geldig moment, binnen een jaar.']);
     r = await api(base, '/api/supplier/pr/plan', { soort: 'deal', tekst: 'x', publiceerOp: new Date(Date.now() + 3600000).toISOString() }, sup);
     assert.equal(r.status, 400, 'deal zonder titel geweigerd');
 
@@ -67,12 +70,16 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
 
     /* HET LOGBOEK NOEMT HET MOMENT IN DE TIJD VAN DE ZAAK (Ibiza), net als de balie. In de
        zomer is vijf over tien 's avonds UTC daar al vijf over twaalf, op de volgende dag. */
-    const jaar = new Date().getUTCFullYear() + 1;
-    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: jaar + '-07-14T22:05:00.000Z' }, sup);
+    const zomer = (j) => j + '-07-14T22:05:00.000Z', dit = new Date().getUTCFullYear(), jaar = Date.parse(zomer(dit)) > Date.now() + 60000 ? dit : dit + 1;
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: zomer(jaar) }, sup);
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    const log = (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity;
-    assert.ok(log.some((x) => x.text === 'plande een campagne (post) voor 15-7-' + jaar + ' om 00:05 uur'), JSON.stringify(log.slice(0, 3)));
+    const logboek = async () => (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity.map((x) => x.text);
+    let log = await logboek();
+    assert.ok(log.includes('plande een campagne (post) voor 15-7-' + jaar + ' om 00:05 uur'), JSON.stringify(log.slice(0, 3)));
+    // en weghalen staat er net zo goed in: anders lijkt hij voor wie het naleest nog te komen
     assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: r.body.campagne.id }, sup)).status, 200);
+    log = await logboek();
+    assert.equal(log[0], 'haalde een geplande campagne (post) voor 15-7-' + jaar + ' om 00:05 uur weg', JSON.stringify(log.slice(0, 3)));
 
     // een plan dat zo meteen rijp is: het overzicht publiceert het vanzelf
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Vanavond een proeverij aan zee.', publiceerOp: new Date(Date.now() + 800).toISOString() }, sup);
@@ -101,6 +108,11 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     assert.equal(c.status, 'geplaatst', 'rijp plan is gepubliceerd');
     assert.ok(c.postId, 'met een echte Salon-post');
     assert.ok(r.body.bereik.some(p => p.tekst.includes('proeverij')), 'en telt mee in het bereik');
+
+    // net te laat om hem tegen te houden: dat is geen "niet gevonden", hij is voor iedereen te lezen
+    r = await api(base, '/api/supplier/pr/plan/weg', { id: c.id }, sup);
+    assert.deepEqual([r.status, r.body.error], [409, 'Deze post staat al op De Salon; van de planning halen kan niet meer.']);
+    assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: 'nooitgepland' }, sup)).status, 404);
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
@@ -323,6 +335,22 @@ test('5. een gelijk plan staat er een keer, ook bij een dubbele klik', async () 
     const b = await plan({ publiceerOp: net });
     assert.equal(b.status, 200, JSON.stringify(b.body));
     assert.equal(b.body.stondAl, undefined); assert.notEqual(b.body.campagne.id, a.id);
+
+    /* DE BALIE ZET IN DEZELFDE PLANNING (salon/voorbalie.js), en vraagt dus hetzelfde. Keurt een
+       manager daar een post goed die de PR-kamer al plande, dan komt hij er niet nog eens bij en
+       zegt de kaart waarom. Een ander moment is gewoon een eigen plan. */
+    const balie = async (pad, body) => { const r = await api(base, '/api/supplier/marketing' + pad, body, sup); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body.voorstel; };
+    await balie('/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['salon'] });
+    await plan({ tekst: 'Zondag brunch.' });
+    const brunch = async () => (await lijst()).filter((c) => c.tekst === 'Zondag brunch.').map((c) => [c.publiceerOp, !!c.balie]);
+    const v = await balie('/balie/voorstel', { soort: 'post', uitgang: 'salon', concept: 'Zondag brunch.' });
+    const keur = (moment) => balie('/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: v.versie, moment });
+    const nee = await keur(op);
+    assert.equal(nee.status, 'wacht', JSON.stringify(nee));
+    assert.match(nee.uitgangReden, /staat al op de planning voor /);
+    assert.deepEqual(await brunch(), [[op, false]], 'hij staat er een keer');
+    assert.equal((await keur(later)).status, 'goedgekeurd');
+    assert.deepEqual((await brunch()).sort(), [[op, false], [later, true]]);
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

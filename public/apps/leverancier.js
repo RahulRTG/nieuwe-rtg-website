@@ -151,7 +151,18 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel);
+    location.replace(location.pathname + '?sector=' + doel + (location.hash === PR_KAMER ? PR_KAMER : ''));
+    return true;
+  }
+
+  /* HET ADRES VAN DE PR-KAMER, voor de knop bij de planning op de marketingbalie. Verder opent
+     het Kantoor alleen uit de personeelskiezer, en die is er buiten Magnaat Test niet. Het blijft
+     voor managers: ieder ander krijgt met dit adres de gewone app. */
+  const PR_KAMER = '#pr-kamer';
+  function prKamer(){
+    if (location.hash !== PR_KAMER || !actor().manager) return false;
+    kantoorSec = 'marketing';
+    enterStation('kantoor');
     return true;
   }
 
@@ -710,6 +721,7 @@
   }
 
   function enterApp(){
+    if (prKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -744,7 +756,7 @@
       if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn) enterStation(stn); else enterApp();
+      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;
@@ -1077,6 +1089,7 @@
     clearInterval(stClockTimer);
     $('#station').classList.remove('on');
     try { localStorage.removeItem('rtg_sup_station'); } catch(e){}
+    if (location.hash === PR_KAMER) history.replaceState(null, '', location.pathname + location.search);
     buildTabs();
     renderAll();
   });
@@ -1526,7 +1539,12 @@
       html += runsheetStrip(st);
     }
 /* de keukenhulp: live advies van het model of de regelcoach */
+    // De PR-kamer (leverancier-pr.js) gaat mee als haar kamer opnieuw wordt opgebouwd: wat iemand
+    // daar typt is nog niet verstuurd, en de cursor blijft waar hij stond.
+    const pr = el.querySelector('#prPlusWortel'), hier = document.activeElement;
     el.innerHTML = html;
+    const plek = pr && el.querySelector('#prPlusWortel');
+    if (plek){ plek.replaceWith(pr); if (pr.contains(hier)) hier.focus({ preventScroll: true }); }
     bindStation(el);
   }
 
@@ -3992,8 +4010,16 @@
     laadTijdKaart(el);
   }
 
-  async function refresh(){
-    try { applyState((await API.call('/supplier/state')).state); renderAll(); }
+  /* `stroom`: er gebeurde iets in de zaak, en niet door een knop hier. In de marketingkamer komen
+     van de zaak zelf alleen de foto's; de rest haalt zij zelf op. Zijn die nog dezelfde, dan
+     blijft de kamer staan met wat iemand er typt en koos, en werkt de PR-kamer haar lijsten bij. */
+  async function refresh(stroom){
+    const fotos = () => stationMode === 'kantoor' && kantoorSec === 'marketing' && JSON.stringify((state && state.photos) || []);
+    const voor = stroom && fotos();
+    try {
+      applyState((await API.call('/supplier/state')).state);
+      if (!voor || voor !== fotos() || !window.RTGZaakPR || !RTGZaakPR.ververs()) renderAll();
+    }
     catch(e){
       // Een geweigerde algemene lezing bereikt renderStation niet. Alleen
       // de geopende reiswerktafel hercontroleert dan zijn eigen sessiepoort.
@@ -9960,7 +9986,7 @@
     source.addEventListener('alarm', e => { const d=JSON.parse(e.data); showAlarm(d); });
     source.addEventListener('rtc', e => { if (window.TeamCall) TeamCall.event(e); });
     source.addEventListener('dm', e => { if (window.CollegaChat) CollegaChat.event(e); });
-    source.addEventListener('sync', e => { refresh(); if (has('retail') && retailData) laadRetail(); if (has('retail') && wvRetail) laadWinkelvloer(); if (has('care') && zbLev) laadZorgbalieLev(); if (has('charter') && charters !== null) laadCharters(); if (paspoortData) laadPaspoort(); if (has('boerderij') && boer) laadBoerderij(); if (has('creator') && cr) laadCreator(); if (sw) laadSamenwerking(); if (fact) laadFacturen(); laadAgendaSup(); });
+    source.addEventListener('sync', e => { refresh(true); if (has('retail') && retailData) laadRetail(); if (has('retail') && wvRetail) laadWinkelvloer(); if (has('care') && zbLev) laadZorgbalieLev(); if (has('charter') && charters !== null) laadCharters(); if (paspoortData) laadPaspoort(); if (has('boerderij') && boer) laadBoerderij(); if (has('creator') && cr) laadCreator(); if (sw) laadSamenwerking(); if (fact) laadFacturen(); laadAgendaSup(); });
     // de keuken praat met de bediening: bon compleet op de pas -> belletje op
     // elk open scherm van de zaak (bedieningspost, kassa, kantoor)
     source.addEventListener('pas', e => {
@@ -9973,7 +9999,7 @@
       const n = JSON.parse(e.data); neemNotifs([n]);
       if ('Notification' in window && Notification.permission==='granted'){ try{ new Notification(n.title,{body:n.body,icon:'icon.svg',tag:n.id}); }catch(_){} }
       toast(n.title + ', ' + n.body);
-      refresh();
+      refresh(true);
     });
   }
 

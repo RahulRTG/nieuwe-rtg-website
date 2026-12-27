@@ -47,6 +47,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel, max }) => {
     ruimte: require('./rtmail-ruimte')({ opslag, max: MAX, nu: () => klokDatum().toISOString() }),
     zegel: veiligheid.zegel, scanLinks, normAdres, zelfdeBus, schoonBron, vertrouwd: (b) => VERTROUWDE_BRONNEN.includes(b), kap, SYSTEEM, klokDatum });
   const stuur = input => bezorg(input);
+  const stuurConcept = (input, nummer) => bezorg(input, save, null, nummer); // houdt het nummer van zijn concept
   const stuurEenmaal = require('./rtmail-eenmaal')({ store, crypto, bezorg: (input, ontvangst) => bezorg(input, save, ontvangst) });
 
   // De rail voor de automatiseringen: het platform stuurt vanuit "rtg@rtmail"
@@ -106,7 +107,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel, max }) => {
     return Object.assign(pub(m), { workflow: m.workflow.slice(-20) });
   }
 
-  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurEenmaal, mailing, systeemStuur, postvak, verzonden, wachtend, ongelezen, lees, zendingVan, workflow,
+  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurConcept, stuurEenmaal, mailing, systeemStuur, postvak, verzonden, wachtend, ongelezen, lees, zendingVan, workflow,
     publiek:pub, herzegel, controleerIntegriteit:veiligheid.controleer,
     zetNaBezorging, zetAdresOplosser, leiding,
     // de adreslaag doorgeven, zodat routes en tests er maar een bron voor hebben

@@ -19,7 +19,7 @@ const EERDER = 'het al eerder is afgehandeld';
 
 module.exports = () => {
   const redenen = new Map();
-  let gemaakt = 0, overgeslagen = 0;
+  let gemaakt = 0, overgeslagen = 0, bijgewerkt = 0, metSpoed = 0;
   const over = (reden) => { overgeslagen++; redenen.set(reden, (redenen.get(reden) || 0) + 1); return false; };
 
   /* `reden` past na "omdat"; leeg is: dit hoort op de balie. `maak` legt het voorstel
@@ -33,15 +33,23 @@ module.exports = () => {
     return true;
   }
 
+  /* Een voorstel dat al wachtte en de nieuwe vraag kreeg (./balie-vraag.js). Het lag er al
+     en telt dus niet als nieuw; de zin zegt het wel, want de tekst is van voor die vraag. */
+  function bij(spoed) {
+    bijgewerkt++;
+    if (spoed) metSpoed++;
+  }
+  const bijZin = () => (bijgewerkt === 1 ? '1 voorstel dat al wachtte kreeg de nieuwe vraag erbij' + (metSpoed ? ', met spoed' : '') + '; lees de tekst na voordat u goedkeurt.'
+    : bijgewerkt + ' voorstellen die al wachtten kregen de nieuwe vraag erbij' + (metSpoed ? ', waarvan ' + metSpoed + ' met spoed' : '') + '; lees de teksten na voordat u goedkeurt.');
+
   function uit() {
-    const t = { gemaakt, overgeslagen };
-    if (!overgeslagen) return t;
     const rij = [...redenen.entries()];
-    t.waarom = overgeslagen + ' overgeslagen' + (rij.length === 1 ? ' omdat ' + rij[0][0]
+    const over = overgeslagen && overgeslagen + ' overgeslagen' + (rij.length === 1 ? ' omdat ' + rij[0][0]
       : ': ' + rij.map(([reden, n]) => n + ' omdat ' + reden).join('; ')) + '.';
-    return t;
+    const waarom = [bijgewerkt && bijZin(), over].filter(Boolean).join(' ');
+    return { gemaakt, overgeslagen, ...(bijgewerkt ? { bijgewerkt } : {}), ...(waarom ? { waarom } : {}) };
   }
 
-  return { leg, uit };
+  return { leg, bij, uit };
 };
 Object.assign(module.exports, { PER_KEER, EERDER });

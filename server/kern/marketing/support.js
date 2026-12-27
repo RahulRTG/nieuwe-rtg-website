@@ -29,12 +29,16 @@
    dat de manager aan de zaak koppelde, zolang de eigenaar van dat team hier
    beheerder is (./teampost.js): kanaal `teampost`.
 
+   SCHRIJFT EEN GAST DOOR terwijl zijn antwoord al op de balie wacht, dan krijgt dat
+   voorstel zijn nieuwe vraag en haar spoed (./balie-vraag.js); er komt geen tweede bij.
+
    Alles komt door `bronnen` (de smalle ingang opzet/kanalentoegang.js):
    alleen wat van deze zaak is, met de codenaam of het adres van de afzender. */
 'use strict';
 const { nu: klokNu } = require('../../lib/klok');
 
 const telling = require('./telling');
+const { andereVraag } = require('./balie-vraag');
 const { GRENZEN } = require('./vorm');
 
 const KOP = '# Veelgestelde vragen\n';
@@ -47,6 +51,12 @@ const SPOED = new RegExp('(?<!\\p{L})(?:' + [
   '(?:ge|ver)wond(?:e|en|ing|ingen)?', 'zieke?', 'kwijt(?:geraakt)?', 'gestolen', 'diefstal'
 ].join('|') + ')(?!\\p{L})', 'gu');
 const spoedIn = (tekst) => [...new Set(String(tekst || '').normalize('NFC').toLowerCase().match(SPOED) || [])].slice(0, 5).map((w) => w.slice(0, 40));
+
+/* Wat er van een gesprek op het voorstel komt: de vraag, welk bericht het laatste was, en haar spoed. */
+function vraagVan(l) {
+  const vraag = l.vraag;
+  return { vraag, laatste: l.laatste, spoed: spoedIn(vraag).concat(['kritiek', 'hoog'].includes(l.prioriteit) ? ['prioriteit ' + l.prioriteit] : []) };
+}
 
 function antwoordOpzet(vorm) {
   const u = vorm !== 'je';
@@ -62,20 +72,21 @@ module.exports = ({ dossier, balie, bronnen }) => {
     const lijnen = [];
     /* De vraag zelf leest de ingang pas als het voorstel er echt komt, dus geen kopie van `l`. */
     for (const kanaal of KANALEN) for (const l of ((b[kanaal] ? b[kanaal](code) : null) || [])) lijnen.push({ l, kanaal });
-    const wacht = new Set((balie.lijst(code).voorstellen || [])
-      .filter((v) => v.gastlijn && v.status === 'wacht').map((v) => v.gastlijn.key));
+    const wacht = new Map((balie.lijst(code).voorstellen || [])
+      .filter((v) => v.gastlijn && v.status === 'wacht').map((v) => [v.gastlijn.key, v]));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
     let spoed = 0;
     const t = telling(), perKanaal = { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 };
     for (const { l, kanaal } of lijnen) {
-      let woorden = [];
-      if (t.leg(wacht.has(l.key) ? 'er al een antwoord op de balie wacht' : balie.isGewist(code, kanaal, l.key) ? telling.EERDER : null, () => {
-        const vraag = l.vraag;
-        woorden = spoedIn(vraag).concat(['kritiek', 'hoog'].includes(l.prioriteit) ? ['prioriteit ' + l.prioriteit] : []);
+      const al = wacht.get(l.key), door = al && kanaal === 'gastchat' ? vraagVan(l) : null;
+      if (door && andereVraag(al, door) && balie.nieuweVraag(code, al.id, door)) { t.bij(door.spoed.length > 0); continue; }
+      let nu = null;
+      if (t.leg(al ? 'er al een antwoord op de balie wacht' : balie.isGewist(code, kanaal, l.key) ? telling.EERDER : null, () => {
+        nu = vraagVan(l);
         return balie.voorstel(code, { soort: 'antwoord', uitgang: kanaal, agent: 'ticket-answering', concept: antwoordOpzet(vorm) }, 'ticket-answering',
-          { gastlijn: l.key, werkruimte: l.werkruimte, gast: l.codenaam, afdeling: l.afdeling, vraag, spoed: woorden });
-      })) { perKanaal[kanaal]++; if (woorden.length) spoed++; }
+          { gastlijn: l.key, werkruimte: l.werkruimte, gast: l.codenaam, afdeling: l.afdeling, ...nu });
+      })) { perKanaal[kanaal]++; if (nu.spoed.length) spoed++; }
     }
     return { ok: true, ...t.uit(), spoed, perKanaal,
       voorbehoud: 'Spoed wordt herkend aan een vaste Nederlandse woordenlijst; een bericht dat dringend is zonder die woorden of in een andere taal, ziet de lijst niet.' };
@@ -118,5 +129,6 @@ module.exports = ({ dossier, balie, bronnen }) => {
   }
   return { antwoordVoorstellen, helpDocs, antwoordOpzet, spoedIn, KANALEN };
 };
-/* Ook zonder fabriek: de gastchat (routes/member/terplaatse.js) escaleert hiermee een spoedbericht. */
-module.exports.spoedIn = spoedIn;
+/* Ook zonder fabriek: de gastchat (routes/member/terplaatse.js) escaleert hiermee een spoedbericht,
+   en de uitgang (routes/supplier/marketing-uitgangen.js) legt de vraag van nu naast het voorstel. */
+Object.assign(module.exports, { spoedIn, vraagVan });

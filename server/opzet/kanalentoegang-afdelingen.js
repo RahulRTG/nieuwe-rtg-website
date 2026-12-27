@@ -26,13 +26,15 @@ module.exports = (bronnen) => ({
   gastchats(code) {
     const cg = bronnen.commGast();
     if (!cg) return [];
-    /* Alle wachtende gesprekken; de berichten zelf worden pas gelezen als iemand de vraag leest. */
+    const vanGast = (key) => {
+      const [, lid, ...dept] = key.replace(/^gast:/, '').split('|');
+      return cg.berichten(code, lid, dept.join('|'), 6, 'zaak').filter((m) => m.from === 'guest').slice(-3);
+    };
+    /* Alle wachtende gesprekken; de berichten zelf worden pas gelezen als iemand de vraag leest.
+       `laatste` is welk bericht het laatste was: een antwoord hoort daarbij (kern/marketing/balie-vraag.js). */
     return cg.voorZaak(code).filter((l) => l.lastFrom === 'guest').map((l) => ({ key: l.key, codenaam: l.codename, afdeling: l.dept,
-      get vraag() {
-        const [, lid, ...dept] = l.key.replace(/^gast:/, '').split('|');
-        return cg.berichten(code, lid, dept.join('|'), 6, 'zaak').filter((m) => m.from === 'guest').slice(-3)
-          .map((m) => String(m.text).replace(/\s*\n\s*/g, ' ')).join('\n').slice(-600);
-      } }));
+      get vraag() { return vanGast(l.key).map((m) => String(m.text).replace(/\s*\n\s*/g, ' ')).join('\n').slice(-600); },
+      get laatste() { return (vanGast(l.key).pop() || {}).id || null; } }));
   },
   gastAntwoord(code, key, tekst, wie) {
     const cg = bronnen.commGast();

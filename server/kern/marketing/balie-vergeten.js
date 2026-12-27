@@ -81,6 +81,8 @@ module.exports = ({ eigen, noteer, nu }) => {
   function wis(code, v, reden) {
     if (v.gastlijn) Object.assign(v.gastlijn, { key: '', gast: WEG, vraag: '', spoed: [] }, v.uitgang === 'gastchat' ? null : { afdeling: '' });
     for (const a of KLANTAFDELINGEN) if (v[a.veld]) Object.assign(v[a.veld], { id: '', klant: WEG, omschrijving: '' });
+    /* Welk bericht of welke vraag het was, wijst ook naar hem terug (./balie-vraag.js). */
+    for (const o of [v.gastlijn, v.aanvraag]) if (o) delete o.laatste;
     Object.assign(v, { concept: OP_VERZOEK, treffers: [] });
     if (v.uitkomst) v.uitkomst = 'uitgevoerd';
     if (v.status !== 'wacht') return;

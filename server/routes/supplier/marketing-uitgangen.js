@@ -26,6 +26,7 @@
 
 const klok = require('../../lib/klok');
 const nogWaar = require('../../kern/marketing/nogwaar');
+const { vraagVan } = require('../../kern/marketing/support');
 const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
 const { mailDelen, paginaBlokken } = require('../../kern/marketing/uitgangregels');
 
@@ -81,9 +82,13 @@ module.exports = (kern) => {
      de klant zijn gegevens laat verwijderen (kern/marketing/balie-vergeten.js).
 
      Support (MARKETING.md par. 6.4): het goedgekeurde antwoord in precies die
-     gastchat, namens de zaak, door de manager. Een chatbericht is hooguit 500
-     tekens; langer wordt geweigerd en niet stil afgeknipt. */
+     gastchat, namens de zaak, door de manager. Schreef de gast intussen iets nieuws,
+     dan gaat het daar niet onder: het voorstel krijgt die vraag (`nieuweVraag`) en wacht
+     weer. Een chatbericht is hooguit 500 tekens; langer wordt geweigerd en niet stil afgeknipt. */
   const gastchat = (code, v, aanroep) => {
+    const lijn = zaakKanalen.gastchats(code).find((l) => l.key === (v.gastlijn || {}).key), nu = lijn && vraagVan(lijn);
+    const anders = nu && nogWaar.gastchat(nu, v);
+    if (anders) return { error: anders, nieuweVraag: nu };
     if (v.concept.length > 500) return { error: 'een chatbericht is hooguit 500 tekens; maak het antwoord korter' };
     const r = zaakKanalen.gastAntwoord(code, (v.gastlijn || {}).key, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'verstuurd in de gastchat' };

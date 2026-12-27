@@ -14,6 +14,19 @@ const tijdzone = require('../tijdzone');
 const { vervallen } = require('./finance');
 const { LOPEND } = require('./delivery');
 const { euro, dag } = require('./woorden');
+const { andereVraag, kaal } = require('./balie-vraag');
+
+/* De reden staat op de kaart en is daar hooguit tweehonderd tekens (./uitkomst.js); een
+   lange vraag wordt dus korter, zichtbaar. Heel staat zij op de kaart eronder. */
+function aangehaald(voor, vraag, na) {
+  const ruimte = 200 - voor.length - na.length - 2, t = kaal(vraag);
+  return voor + '"' + (t.length > ruimte ? t.slice(0, ruimte - 3).trimEnd() + '...' : t) + '"' + na;
+}
+
+/* Een antwoord in een gastchat: de gast vraagt nog hetzelfde. `nu` is de vraag zoals die op
+   een voorstel komt (./support.js vraagVan); de laatste regel is zijn laatste bericht. */
+const gastchat = (nu, v) => (!andereVraag(v, nu) ? null
+  : aangehaald('het laatste bericht in deze chat is nu: ', String(nu.vraag).split('\n').pop(), '; er is niets gestuurd. Lees uw antwoord na'));
 
 /* Een betalingsherinnering: er is nog iets vervallen, het bedrag is hetzelfde, en er
    ging sinds het voorstel geen herinnering van een ander uit. */
@@ -42,4 +55,4 @@ function klus(nog, v) {
   return null;
 }
 
-module.exports = { herinnering, klus };
+module.exports = { herinnering, klus, gastchat };

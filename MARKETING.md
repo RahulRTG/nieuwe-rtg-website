@@ -906,7 +906,10 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   eigen zaakpost en post met een gevaarlijke link of een gebroken zegel krijgen
   geen voorstel. Na goedkeuren gaat het antwoord in dezelfde draad, vanaf het
   zaakadres, met "-- naam, namens de zaak" eronder: het adres is gedeeld, de
-  hand niet (dezelfde regel als `kern/rtmail-teampost.js`).
+  hand niet (dezelfde regel als `kern/rtmail-teampost.js`). Schreef de afzender
+  intussen door in die draad, dan gaat er niets uit en zegt de kaart dat er een
+  nieuwer bericht is; dat krijgt zijn eigen voorstel. Voor een teampostvak geldt
+  hetzelfde.
 - *Tickets.* Lezen en de reactie zetten doet Werk OS zelf
   (`server/bedrijf/service.js`, `zaakTickets` en `zaakReactie`); de balie
   schrijft niet in de werkruimte. De reactie telt als menselijke eerste

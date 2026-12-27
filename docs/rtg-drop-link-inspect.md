@@ -92,3 +92,59 @@ vreemd lid ziet geen aanbod; intrekking en gewijzigde bron sluiten een eerder
 uitgegeven code; flags-uit toont geen uitvoeringsknop; verloren sessie tijdens
 bronlezing geeft geen kaart; acceptatie gebeurt alleen via de bestaande eigenaar.
 Geen wijziging aan generieke Link-, Consent-, idem- of auth-montage in deze slice.
+
+## Aansluitonderzoek: kleinste volgende wijziging
+
+Onderzocht op dezelfde basis, nog niet geïmplementeerd:
+`routes/link.js` → `kern/link/index.js` → `kern/link/oplossen.js` →
+`kern/link/cap-in.js`. De eerste route gebruikt `wieScant`; die retourneert rol en
+bij echte leden een sleutel, maar geen hercontroleerbare authority-functie.
+`onderwerpVan` maakt opnieuw een klein kijkerobject. Een adapter aan capKijk
+toevoegen alleen is dus geen veilige of complete Drop-montage.
+
+De bestaande eis komt uit LINK.md: kijken voert niet uit. RXP voegt actuele
+bronbevoegdheid, ontvangerbinding en voorrang van intrekking toe (I1, I3, I5).
+Link blijft eigenaar van de capabilitylevenscyclus, Bestanden van de overdracht.
+
+### Stap 1 — de bestaande domeincontrole afwachten
+
+Voorgestelde exclusieve schrijfset voor de eerstvolgende kleine patch:
+
+- `server/kern/link/cap-in.js`: `openen` wacht `def.nog(opdracht)` af voordat
+  `capKijk` de kaart levert of `capAanvaard` een claim probeert. Een negatieve
+  uitkomst blijft het bestaande generieke 404-antwoord. Een fout uit de
+  domeincontrole wordt een begrensd 503-antwoord zonder interne foutdetails en
+  zonder claim- of hervatpad. Geen nieuw handelingenregister of nieuwe route.
+- `test/linkcap-async-source.test.js`: afzonderlijke tests met de echte cap-in
+  en een gecontroleerde opslagfixture. Terwijl de controle wacht: geen kaart,
+  claim, uitvoering of bon. Daarna false: dezelfde 404 bij kijken/aanvaarden;
+  fout: 503 zonder effect; true: bestaande volgorde. Bestaande synchrone true en
+  false blijven afzonderlijk getest. Een ongeldige/verlopen code bereikt deze
+  broncontrole niet.
+- Dit document: gemeten resultaat en resterende montagevoorwaarden bijwerken.
+
+Huidig codegedrag: `!def.nog(...)` wacht een Promise niet af. Alleen een async
+functie registreren zou daarom geen bronbesluit afwachten. De bestaande
+`geld.kassa`-definitie levert een synchrone boolean uit `pay.kasStand`; dat pad
+moet bij de wijziging hetzelfde blijven werken. Dit is een bronconstatering,
+geen uitgevoerde regressieproef op deze vervolgstap.
+
+### Stap 2 — pas daarna de echte Drop-montage
+
+De server moet bij de ledenroute de bestaande auth/lidAuthority-binding verkrijgen,
+het oorspronkelijke routepad vastleggen en die context langs de drie bestaande
+Link-functies doorgeven. Geen actor of authority uit requestvelden. De definitieve
+schrijfset hiervoor volgt uit de nieuwe centrale kandidaat; de gezamenlijke
+Consent-, Diner- en auth-correcties mogen niet vanuit deze oudere basis worden
+overschreven.
+
+Voor het tonen van een Drop-kaart gelden achtereenvolgens: geldige servercontext,
+geldige bestaande capability, huidige domeinbron, exacte ontvanger/revisie/digest,
+en opnieuw geldige sessie na de bronlezing. De generieke Link-bevestigingsknop
+mag geen Drop-acceptatie suggereren zolang het afzonderlijke bestaande
+Bestanden-bevestigingspad niet expliciet en getest is aangesloten.
+
+Stap 1 is dus geen activering van Drop via QR. De nieuwe gezamenlijke basis en
+exclusieve schrijfset moeten eerst met de integrator vaststaan. Runtimeproeven
+starten uitsluitend na diens expliciete overdracht van het gedeelde testslot;
+een toevallig vrij slot vervangt die volgorde niet.

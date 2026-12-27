@@ -8,7 +8,8 @@
      - een stuk wordt per uitgang één keer hergebruikt, tenzij dat voorstel
        werd afgewezen;
      - de huisregels gelden voor elk afgeleid concept opnieuw;
-     - wat te lang is wordt ingekort op een heel woord, en het antwoord zegt het.
+     - wat te lang is wordt ingekort op een heel woord, en het antwoord zegt het;
+     - passen niet alle voorstellen op de balie, dan komt er geen een.
    Draai: node --test test/marketing-repurposer.test.js */
 'use strict';
 const test = require('node:test');
@@ -179,4 +180,24 @@ test('12. een lange eerste regel is geen onderwerp maar tekst, en gaat er heel i
   const kop = 'Een kop van een pagina die lang is maar die een uitgang nog wel aanneemt, want er mogen er honderdzestig in staan en dit zijn er net iets minder dan dat.';
   assert.ok(kop.length > 120 && kop.length <= 160, String(kop.length));
   assert.deepEqual(H.ontleedConcept('# ' + kop + '\n\nDe tekst.'), { onderwerp: kop, kern: 'De tekst.' });
+});
+
+test('13. past niet alles op de balie, dan komt er niets op en is het later in een keer te doen', () => {
+  const { m } = wereld();
+  const id = eigenStuk(m, 'website', '# Kop\nTekst.');
+  const open = () => m.balie.lijst('ZAAK').voorstellen.filter((v) => v.status === 'wacht');
+  for (let i = 0; i < GRENZEN.open - 2; i++) assert.equal(m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'extern', concept: 'Stuk ' + i }, 'mgr').ok, true);
+  const r = m.repurposer.hergebruik('ZAAK', { id }, 'mgr');
+  assert.equal(r.status, 409);
+  assert.match(r.error, /^Dit worden 4 voorstellen en op de balie is nog plaats voor 2\. Er is niets gemaakt\./);
+  assert.equal(open().filter((v) => v.afgeleidVan).length, 0, 'geen half werk');
+  open().slice(0, 2).forEach((v) => m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr'));
+  assert.equal(m.repurposer.hergebruik('ZAAK', { id }, 'mgr').voorstellen.length, 4);
+  assert.equal(open().length, GRENZEN.open);
+  /* Vol is vol, ook voor een enkel voorstel. Ligt alles er al, dan is er niets te weigeren. */
+  const mail = open().find((v) => v.afgeleidVan && v.uitgang === 'rtmail');
+  m.balie.beslis('ZAAK', { id: mail.id, actie: 'afwijzen' }, 'mgr');
+  assert.equal(m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'extern', concept: 'De laatste plek' }, 'mgr').ok, true);
+  assert.match(m.repurposer.hergebruik('ZAAK', { id }, 'mgr').error, /^Dit wordt 1 voorstel en op de balie is geen plaats meer\./);
+  assert.deepEqual(m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['extern'] }, 'mgr').voorstellen, []);
 });

@@ -31,7 +31,10 @@
    WAT NIET PAST WORDT INGEKORT, EN DAT STAAT ERBIJ. De maat is die van de uitgang
    en niet een eigen getal: een stuk dat in een mail past, gaat er helemaal in. Is
    het te lang, dan stopt de tekst na een heel woord met een beletselteken, en zegt
-   `letOp` in het antwoord bij welk voorstel dat zo is. */
+   `letOp` in het antwoord bij welk voorstel dat zo is.
+
+   ALLES OF NIETS. Eerst staat vast wat het wordt, dan of dat op de balie past. Past
+   het niet, dan komt er geen een: een uitgang die half gevuld is, geldt als gedaan. */
 'use strict';
 const { LENGTE: PAST, REGEL } = require('./uitgangregels');
 const { GRENZEN } = require('./vorm');
@@ -112,7 +115,7 @@ module.exports = ({ dossier, balie, agents }) => {
 
   function hergebruik(code, body, door) {
     const b = body || {};
-    const rij = balie.lijst(code).voorstellen;
+    const { voorstellen: rij, open } = balie.lijst(code);
     const bron = rij.find((v) => v.id === String(b.id || ''));
     if (!bron) return { error: 'Voorstel niet gevonden.', status: 404 };
     if (bron.status !== 'goedgekeurd') return { error: 'Alleen een goedgekeurd stuk kan worden hergebruikt.', status: 409 };
@@ -134,18 +137,20 @@ module.exports = ({ dossier, balie, agents }) => {
     const vorm = d.voice && d.voice.aanspreekvorm;
 
     const kan = doelenVan(bron, rij, d);
-    const gemaakt = [];
-    const overgeslagen = [];
-    const letOp = [];
-    for (const u of doelen) {
-      if (!kan.includes(u)) { overgeslagen.push({ uitgang: u, reden: 'er ligt al een afgeleid voorstel voor deze uitgang' }); continue; }
-      for (const c of vormenVoor(u, vorm, { onderwerp, kern })) {
-        const r = balie.voorstel(code, { soort: SOORT_VAN[u], uitgang: u, concept: c.tekst, agent: 'Repurposer' }, door, { afgeleidVan: bron.id, formaat: c.formaat });
-        if (r.error) return r;
-        gemaakt.push(r.voorstel);
-        if (c.reden) letOp.push({ uitgang: u, formaat: c.formaat, reden: c.reden });
-      }
+    const overgeslagen = doelen.filter((u) => !kan.includes(u)).map((u) => ({ uitgang: u, reden: 'er ligt al een afgeleid voorstel voor deze uitgang' }));
+    const klaar = doelen.filter((u) => kan.includes(u)).flatMap((u) => vormenVoor(u, vorm, { onderwerp, kern }).map((c) => ({ ...c, uitgang: u })));
+    const n = klaar.length, plek = Math.max(0, GRENZEN.open - open);
+    if (n > plek) {
+      return { error: (n === 1 ? 'Dit wordt 1 voorstel' : 'Dit worden ' + n + ' voorstellen') + ' en op de balie is ' + (plek ? 'nog plaats voor ' + plek : 'geen plaats meer') +
+        '. Er is niets gemaakt. Handel eerst open voorstellen af.', status: 409 };
     }
+    const gemaakt = [];
+    for (const c of klaar) {
+      const r = balie.voorstel(code, { soort: SOORT_VAN[c.uitgang], uitgang: c.uitgang, concept: c.tekst, agent: 'Repurposer' }, door, { afgeleidVan: bron.id, formaat: c.formaat });
+      if (r.error) return r;
+      gemaakt.push(r.voorstel);
+    }
+    const letOp = klaar.filter((c) => c.reden).map(({ uitgang, formaat, reden }) => ({ uitgang, formaat, reden }));
     return {
       ok: true, voorstellen: gemaakt, overgeslagen, letOp, werkwijze: 'opzet',
       uitleg: 'Opgebouwd uit het goedgekeurde stuk, zonder model. Elk voorstel ligt apart op de balie; beeld voor een extern platform levert u zelf.'

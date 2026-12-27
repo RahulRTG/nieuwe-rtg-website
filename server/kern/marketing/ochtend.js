@@ -17,7 +17,9 @@
       nakijken", en `nietGeteld` zegt wat dit huis niet bijhoudt.
    3. "NAAR BUITEN" IS NAAR BUITEN. Een concept in RTMAIL of op de site ligt nog
       binnen: een mens verstuurt of publiceert het. Dat staat apart als
-      klaargezet, en een geplande post pas als hij geplaatst is, op die dag.
+      klaargezet, en een geplande post pas als hij geplaatst is, op die dag. Een
+      afboeking gaat nergens heen: een factuur op betaald is een regel in de eigen
+      boeken, met een eigen zin.
    4. De kaart STELT NIETS VOOR. Hij zegt wat er wacht en wat er gebeurde; een
       voorstel maakt alleen een agent, op verzoek van de manager.
 
@@ -52,7 +54,8 @@ module.exports = ({ balie, vandaag, cijfers, extra }) => {
     const goed = voorstellen.filter((v) => v.status === 'goedgekeurd');
     const opDag = (v) => { const op = v.buitenOp || (v.besluit && v.besluit.op); return !!op && dagVan(op) === gisteren; };
     const gedaan = goed.filter((v) => v.uitgevoerd && opDag(v));
-    const uit = gedaan.filter((v) => !v.klaargezet), klaar = gedaan.filter((v) => v.klaargezet);
+    const klaar = gedaan.filter((v) => v.klaargezet), afgeboekt = gedaan.filter((v) => v.soort === 'afboeking');
+    const uit = gedaan.filter((v) => !klaar.includes(v) && !afgeboekt.includes(v));
     const gepland = goed.filter((v) => v.gepland && v.gepland.stand === 'gepland').sort((a, b) => a.gepland.op.localeCompare(b.gepland.op));
     const zelf = goed.filter((v) => !v.uitgevoerd && ZELF_UITGANGEN.includes(v.uitgang) && opDag(v));
     const hangt = voorstellen.filter(mis);
@@ -71,6 +74,8 @@ module.exports = ({ balie, vandaag, cijfers, extra }) => {
       { items: uit.map((v) => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null })) }),
       klaar.length && regel('klaargezet', klaar.length, 'Gisteren is ' + tel(klaar.length, 'concept', 'concepten') + ' klaargezet in ' + waar(klaar) +
         '. Versturen of publiceren doet u daar zelf.'),
+      afgeboekt.length && regel('afgeboekt', afgeboekt.length, 'Gisteren ' + (afgeboekt.length === 1 ? 'is 1 factuur' : 'zijn ' + afgeboekt.length + ' facturen') +
+        ' via de balie op betaald gezet.'),
       gepland.length && regel('gepland', gepland.length, tel(gepland.length, 'post staat', 'posts staan') + ' gepland voor De Salon; de eerste op ' + dagVan(gepland[0].gepland.op) + '.'),
       zelf.length && regel('zelf', zelf.length, tel(zelf.length, 'goedgekeurd concept staat', 'goedgekeurde concepten staan') + ' klaar om zelf te plaatsen of te versturen.'),
       regel('mislukt', hangt.length, hangt.length

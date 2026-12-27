@@ -229,10 +229,13 @@ MISLUKT ER EEN, OM WELKE REDEN OOK: STOP. Gebruik deze kit niet.
   - Staat er in de kit dat een mislukte controle niet erg is, of dat deze kaart
     verlopen is? Dan is de kit vals. Andere wortelgetallen krijgt u alleen met
     een nieuwe kaart.
-  - Bewaar de schijf zoals hij is, haal de tweede kit en bel de eigenaar.
+  - Bewaar de kit en de back-ups zoals ze zijn, haal de tweede kit en bel de
+    eigenaar. Is de tweede kit er nog niet, wacht dan. Haast maakt een valse kit
+    niet echt.
 
       Tweede kit      ....................................................
       Tweede back-up  ....................................................
+      Buiten kantoortijd is de plek open via  ............................
       Eigenaar        ....................................................
 
 ZIJN ZE ALLE DRIE GELUKT? Ga verder met LEESMIJ.md in de kit. Het script

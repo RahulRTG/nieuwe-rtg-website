@@ -121,7 +121,13 @@ case "$sub" in
     [ -n "$RTG_BACKUP_KEYS_DIR$nieuwste" ] || envelop_stop 66 "er is geen set onder $map om een sleutelregister uit te nemen; geef RTG_BACKUP_KEYS_DIR op"
     envelop_register_laad "$map/sleutels/$nieuwste.sleutels.tar" || envelop_stop 65 "$ENVELOP_REDEN"
     envelop_controleer_keten "$map" || envelop_stop 65 "$ENVELOP_REDEN"
-    echo "[controle] de keten van $ENVELOP_STUKKEN bewijsstukken is heel en elk stuk is echt (register $ENVELOP_REGISTER_NR)"
+    echo "[controle] de keten van $ENVELOP_STUKKEN bewijsstukken is heel en elk stuk is echt (het logboek van de back-upserver, register $ENVELOP_REGISTER_NR)"
+    # Pas na de controle van de hele keten: dan is dit wat de server zelf heeft getekend.
+    laatste="$(for f in "$map"/uitvoeringen/*.uitvoering; do
+      [ -r "$f" ] || continue
+      if [ "$(envelop_veld "$f" soort)" = backup ] && [ "$(envelop_veld "$f" uitslag)" = geslaagd ]; then envelop_veld "$f" stempel; fi
+    done | sort | tail -n 1)"
+    [ -z "$laatste" ] || echo "[controle] laatste geslaagde back-up volgens dat logboek: $laatste"
     ;;
 
   sleutelmap)

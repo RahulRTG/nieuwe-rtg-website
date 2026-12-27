@@ -10,7 +10,8 @@ Wat telt is de vertrouwenskaart op papier. Stap 1 laat zien of de kit echt is.
 Klopt daar iets niet, dan houdt het op.
 
 **Schrijf nu op hoe laat het is**, en vraag de eigenaar wanneer RTG voor het laatst
-werkte. Dan is straks te zeggen hoe lang het herstel duurde en wat er kwijt is.
+werkte. Dan is straks te zeggen hoe lang het herstel duurde en wat er kwijt is. Vergelijk
+zijn antwoord met `date`: een tijdstip dat nog moet komen klopt niet, of de klok niet.
 
 ## Wat u nodig hebt
 
@@ -92,19 +93,22 @@ Is het getal gelijk en staat er overal OK, zet dan achter **elke** opdracht hier
 
 ## Stap 2. Welke back-up neemt u?
 
-Er horen twee schijven te zijn. Doe dit voor allebei; u hebt er geen sleutelhouders
-voor nodig:
+Er horen twee schijven te zijn. Doe dit voor allebei, elk met een eigen lege map achter
+`--uit`; u hebt er geen sleutelhouders voor nodig:
 
 ```sh
-sudo sh herstel-offline.sh keur --wortel "$W" --backup /media/backup --uit /srv/keur
+sudo sh herstel-offline.sh keur --wortel "$W" --backup /media/backup --uit /srv/keur1
+sudo sh herstel-offline.sh keur --wortel "$W" --backup /media/andere-locatie --uit /srv/keur2
 ```
 
 Geef achter `--backup` de bovenste map van de schijf. De twee schijven zijn anders
 ingedeeld, maar het script vindt de back-ups zelf. Het zegt van elke back-up of hij
 echt en heel is, en noemt onderaan de nieuwste goede. **Neem de nieuwste goede van de
-twee schijven samen.** Staat er iets anders dan `goed` voor, dan neemt u hem niet. Zegt
-het script dat de server daarna nog een back-up heeft gemaakt, zoek die dan eerst op de
-andere schijf.
+twee schijven samen.** Staat er iets anders dan `goed` voor, dan neemt u hem niet. Noemt
+het script nog een latere back-up, zoek die dan eerst op de andere schijf.
+
+**Is de tweede schijf er niet?** Zet dan terug wat u hebt; een herstel overschrijft niets.
+Meld de eigenaar dat de andere schijf niet is gekeurd, en keur hem zodra hij er is.
 
 U kunt op zo'n schijf ook `uitvoeringen/` tegenkomen, het ondertekende logboek van de
 back-upserver, en `rtg-backup.stand`, wat die server het laatst over zichzelf zei. Voor
@@ -117,7 +121,7 @@ map met een verwijzing naar elk van die mappen, alleen voor de houders die er zi
 Twee houders op twee sticks:
 
 ```sh
-sudo mkdir -p /root/houders
+sudo mkdir -m 700 /root/houders
 sudo ln -s /media/stick1/rtg-houder /root/houders/1
 sudo ln -s /media/stick2/rtg-houder /root/houders/2
 ```
@@ -179,8 +183,8 @@ toen de back-up werd gemaakt (`rijen-in-back-up`). Die horen gelijk te zijn. Zel
 sudo sh herstel-offline.sh kijk --wortel "$W" --uit /srv/rtg
 ```
 
-U zit nu in de database en kunt er alleen lezen. `\dt+` toont de tabellen,
-`SELECT * FROM <tabel> LIMIT 5;` een paar rijen, en `\q` stopt. Vraag iemand die RTG kent
+U zit nu in de database en kunt er alleen lezen. `\dt+` toont de tabellen, `\d <tabel>`
+de kolommen, `SELECT * FROM <tabel> LIMIT 5;` een paar rijen, en `\q` stopt. Vraag iemand die RTG kent
 naar een recent gegeven dat er hoort te staan.
 
 Echte namen van leden ziet u hier niet. RTG werkt met codenamen; de namen staan
@@ -260,7 +264,8 @@ Bijzondere gevallen:
   bestanden terug, maar niet de namen en niet het grootboek.
 
 **Bent u gestopt?** Meld de eigenaar wat er mislukte en wat er letterlijk op het scherm
-stond, welke back-ups volgens `keur` wel goed zijn, en wat er nodig is om verder te gaan:
+stond, welke back-ups volgens `keur` wel goed zijn (is de kit zelf afgekeurd, dan wacht
+`keur` op de tweede kit), en wat er nodig is om verder te gaan:
 de tweede kit, de andere schijf of een andere sleutelhouder. Laat een afgekeurde kit of
 schijf zoals hij is.
 
@@ -272,7 +277,10 @@ Geef de eigenaar twee dingen:
    gegevens er waren. `totaal-seconden` in het verslag is alleen het gereedschap; de
    mensen, de kaart en de media bij elkaar krijgen duurt bijna altijd langer.
 2. **Het gegevensverlies (RPO).** Van het stempel van de back-up tot het moment waarop
-   RTG voor het laatst werkte. Alles daartussen is weg.
+   RTG voor het laatst werkte. Alles daartussen is weg. Ligt dat moment na nu of voor de
+   stempel, controleer dan de klok en vraag naar iets dat vaststaat, zoals de laatste
+   betaling of mail. Blijft het onduidelijk, meld dan allebei de tijden en zeg dat het
+   verlies niet vaststaat.
 
 Noteer ook waar deze pagina onduidelijk was. Een proef geldt pas als bewijs dat
 iemand anders het kan, als die ander het zonder hulp heeft gedaan.
@@ -302,7 +310,7 @@ anders, dan hebt u een andere versie van deze bijlage nodig.
 |---|---|---|
 | Een back-up | `<stempel>.manifest` met twee handtekeningen, en `<stempel>.sha256` | `postgres/<stempel>.dump.pq`, `app/<stempel>.tar.gz.pq`, `geld/<stempel>.json.pq` |
 | De sleutelset | `sleutelset.manifest` met twee handtekeningen | `sleutelset.pq` |
-| De sleutelmap | `sleutelmap/` in de kit. Kwijt? Elke back-up heeft er een als `sleutels/<stempel>.sleutels.tar`, en de sleutelset als `sleutelmap.tar`. Neem die met het hoogste `volgnummer` dat met de kaart klopt | `pakketten/<ID>/deel-1-2.pq` |
+| De sleutelmap | `sleutelmap/` in de kit. Kwijt? Elke back-up heeft er een als `sleutels/<stempel>.sleutels.tar`, en de sleutelset als `sleutelmap.tar`. Er kan een valse bij zitten: doe stap 1 en 2 hieronder voor elke sleutelmap die u vindt, en neem van de mappen die kloppen die met het hoogste `volgnummer` | `pakketten/<ID>/deel-1-2.pq` |
 
 De tweede locatie heeft een map per back-up, met daarin dezelfde indeling. De map
 `uitvoeringen/` (het ondertekende logboek) en het bestand `rtg-backup.stand` (de laatste
@@ -328,13 +336,16 @@ context en zonder dat het bestand eerst wordt gehasht. Allebei moeten ze kloppen
 
 ### Eerst controleren, dan pas openen
 
-Open niets voordat dit alles klopt, in deze volgorde. Klopt er een niet, stop dan.
+Open niets voordat dit alles klopt, in deze volgorde. Klopt er iets niet, gebruik dan dat
+ene stuk niet: die sleutelmap, die back-up of die sleutelset. Een andere mag u nog wel
+proberen.
 
 1. De ID's van de twee wortelsleutels zijn de twee getallen op de kaart.
 2. Allebei de handtekeningen onder `sleutelregister` kloppen, de kopregel klopt, en
    `volgnummer` is niet lager dan het minimale registernummer op de kaart. Is het lager,
    dan hebt u een oud register, waarin een ingetrokken sleutel nog goed kan lijken.
-3. De kopregel van het manifest klopt en `stempel` is de stempel in de bestandsnaam.
+3. De kopregel van het manifest klopt. Bij een back-up is `stempel` ook de stempel in de
+   bestandsnaam; bij de sleutelset en de kit staat er geen stempel in de naam.
    Anders kan iemand een oude back-up een nieuwe naam geven, of een ander stuk met goede
    handtekeningen voor een manifest laten doorgaan.
 4. De ID's achter `teken-klassiek` en `teken-postquantum` staan in het register, voor
@@ -370,8 +381,8 @@ Een verzegeld bestand `X` bestaat uit `X.kem` en de delen `X.0001`, `X.0002`, en
    sleutel en 16 bytes beginstand van de teller. De rest van het deel gaat daarmee
    open: AES-256-CTR, met een teller van 128 bits.
 3. Nu staat er een CMS-bericht, AuthEnvelopedData (RFC 5083, BER-gecodeerd), met precies
-   een ontvanger. Het certificaat waarnaar die verwijst staat niet op de media en hebt u
-   niet nodig. De inhoudssleutel gaat open met RSA-OAEP (SHA-256, MGF1 met SHA-256), de
+   een ontvanger. Het certificaat waarnaar die verwijst hebt u niet nodig: welke sleutel
+   past, staat in het manifest of in `pakket`. De inhoudssleutel gaat open met RSA-OAEP (SHA-256, MGF1 met SHA-256), de
    inhoud met AES-256-GCM (RFC 5084). Klopt de controlewaarde niet, gooi dan alles weg.
 4. Plak de delen in volgorde aan elkaar.
 
@@ -383,17 +394,19 @@ back-up of de sleutelset, achter `ontvanger-postquantum`; in het register heet d
 `houder=<nummer> <naam> <ID van zijn RSA-sleutel> <ID van zijn ML-KEM-sleutel>`, en per
 groep een verzegeld bestand: `deel=deel-1-2.pq 1 2` gaat open met houder 1 en daarna
 houder 2. Wat de eerste houder opent is een tar met `laag.0001` en `laag.kem`, het
-verzegelde bestand voor de volgende. Zo'n laag is altijd een deel. Na de laatste houder
-zitten er `envelop.prive.pem` (RSA) en `envelop.kem.prive.pem` (ML-KEM-1024) in.
+verzegelde bestand voor de volgende. Zo'n laag is altijd een deel. Na de laatste houder is
+het een tar met `envelop.prive.pem` (RSA) en `envelop.kem.prive.pem` (ML-KEM-1024), allebei
+PKCS#8 zonder wachtzin.
 
-`pakket` is zelf niet ondertekend. Reken na het openen de ID's van de twee privésleutels
+`pakket` heeft de vorm van een ondertekend stuk, met de kopregel `RTG-SLEUTELPAKKET 1`, maar
+is zelf niet ondertekend. Reken na het openen de ID's van de twee privésleutels
 uit: ze moeten gelijk zijn aan `ontvanger-klassiek` en `ontvanger-postquantum` in het
 manifest.
 
 Een houder heeft `houder.prive.pem` (RSA) en `houder.kem.prive.pem` (ML-KEM-1024). Zijn
 nummer vindt u door hun ID's op te zoeken in `pakket`. Het zijn PKCS#8-bestanden,
 versleuteld met zijn wachtzin (PBES2 met scrypt en AES-256-CBC). De wachtzin gaat er als
-UTF-8 in, zonder regeleinde. Een ML-KEM-sleutel heeft de vorm `both` uit RFC 9935: een
+UTF-8 in, zonder regeleinde. Elke ML-KEM-sleutel heeft de vorm `both` uit RFC 9935: een
 SEQUENCE met het zaad (64 bytes) en de uitgeschreven sleutel (3.168 bytes), elk als OCTET
 STRING.
 
@@ -402,19 +415,26 @@ STRING.
 - `postgres/`: een export van `pg_dump -Fc`. Welke versie staat achter `pg-dump`; de
   `pg_restore` van die versie of een nieuwere leest hem. `rijen` is het aantal rijen dat
   er op dat moment in alle tabellen samen stond.
-- `app/`: een tar met gzip. `.complete` hoort erin te zitten; ontbreekt dat bestand, dan
-  was de kopie van de app niet af.
+- `app/`: een tar met gzip. Alle namen erin beginnen met `./`. `./.complete` hoort erin te
+  zitten; ontbreekt dat bestand, dan was de kopie van de app niet af.
 - `sleutelset.pq`: een tar met de geheimen van de server. Welke sleutelset bij een
   back-up hoort ziet u aan `sleutelbestand=<naam> <kenmerk>`: dezelfde regels staan in
   allebei de manifesten. Het kenmerk is niet de SHA-256 van het bestand. Het is de SHA-256
   van de regel `rtg-sleutelbestand-v1 <naam>`, een regeleinde en de inhoud van het bestand.
-  Een `.ring` krijgt zo'n regel per sleutel die erin staat.
+  Een `.ring` heeft een sleutel per regel, als 64 hexadecimale tekens, en krijgt zo'n
+  kenmerk per sleutel: de inhoud is dan die ene regel, met zijn regeleinde. In de tar heet
+  `<naam>` `app/<naam>`.
 - `geld/`: het grootboek van de geldmotor, en dat is zelf ook versleuteld: een
   JSON-bestand. `ciphertext` gaat open met XChaCha20-Poly1305 (24 bytes `nonce`; de
   laatste 16 bytes van `ciphertext` zijn de controlewaarde) en met de sleutel die in
   `server/motor_state_key` achter `keyId` staat, als `<keyId>:<sleutel>`. `nonce`,
   `ciphertext` en de sleutel zijn hexadecimaal geschreven. Als gebonden gegevens gaan
   `formaat`, `keyId` en `genesisId` mee, met een nulbyte ertussen. Wat eruit komt is JSON.
+  Dit geldt voor `formaat` `rtg-motor-money-snapshot-v1`. XChaCha20-Poly1305 staat in
+  draft-irtf-cfrg-xchacha-03: HChaCha20 over de sleutel en de eerste 16 bytes van de nonce
+  geeft een nieuwe sleutel, en daarmee gaat het open met ChaCha20-Poly1305 (RFC 8439), met
+  als nonce 4 nulbytes en de laatste 8 bytes. De sleutelset past bij het grootboek als
+  `motor-sleutel` in zijn manifest gelijk is aan `geld-sleutel` in dat van de back-up.
 
 ### Een back-up zonder manifest
 

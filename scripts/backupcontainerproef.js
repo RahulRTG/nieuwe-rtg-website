@@ -731,7 +731,7 @@ kit_typ() {
     ['proef --backup /media/offsite' + houders('b'), 78, /te weinig sleutelhouders/],
     ['proef --backup /media/schade' + houders('ac'), 65, /NIET GELUKT \(code 65\): .*dump\.pq\.0002 is beschadigd of veranderd[^]*dezelfde back-up van de andere locatie/],
     ['proef --backup /media/offsite' + houders('ac'), 65, /Ed25519 en SLH-DSA moeten beide kloppen/, vals],
-    ['keur --backup /media/schade', 65, new RegExp('AFGEKEURD +' + s1 + ' .*dump\\.pq\\.0002 is beschadigd of veranderd[^]*VERDACHT +' + LATER + '[^]*geen back-up die echt en heel is')],
+    ['keur --backup /media/schade', 65, new RegExp('AFGEKEURD +' + s1 + ' .*dump\\.pq\\.0002 is beschadigd of veranderd[^]*VERDACHT +' + LATER + '[^]*geen back-up die echt en heel is[^]*met een latere stempel staan hier ook back-ups die NIET goed zijn: [^]*' + LATER)],
     // De oude sleutel maakt een nieuwere set zonder handtekening niet echt; zoiets zegt de kit voordat hij hem opent.
     ['proef --backup /media/schade --klassiek /media/offline/private.pem', 65, new RegExp('LET OP: back-up ' + LATER + ' is van na de sleutelceremonie[^]*NIET GELUKT \\(code 65\\): postgres/' + LATER + '\\.dump\\.cms gaat niet open met deze offline privesleutel')],
   ];
@@ -757,7 +757,7 @@ cd /srv/rtg; sha256sum app/secret.key app/vault.key app/vault.ring motor/state.j
   const logboek = path.join(kitmap, 'herstelproeven.txt');
   fs.writeFileSync(logboek, proef.stdout.match(/^\d{8}T\d{6}Z stempel=.* kit=\S+$/m)[0] + '\n');
   assert.deepEqual({ ...laatsteProef(logboek, Date.now()), seconden: 0 }, { dagen: 0, seconden: 0, kit: true });
-  assert.match(proef.stdout, new RegExp('^\\[controle\\] goed +' + s1 + ' [^]*keten van \\d+ bewijsstukken is heel[^]*nieuwste goede back-up op deze schijf: ' + s1 + ' \\(\\d\\d-\\d\\d-\\d{4} \\d\\d:\\d\\d Nederlandse tijd\\)', 'm'));
+  assert.match(proef.stdout, new RegExp('^\\[controle\\] goed +' + s1 + ' [^]*keten van \\d+ bewijsstukken is heel[^]*nieuwste goede back-up op deze schijf: ' + s1 + ' \\(\\d\\d-\\d\\d-\\d{4} \\d\\d:\\d\\d:\\d\\d Nederlandse tijd\\)[^]*logboek op deze schijf ', 'm'));
   assert.match(na(proef), /^\/srv\/keur:\n\n\/srv\/proef:\nherstelverslag\.txt\nRTG-HERSTELVERSLAG 1\n[^]*^netwerk=geen\nstempel=\S+\nwijze=proef\n[^]*^rijen=60001\nrijen-in-back-up=60001\n[^]*^uitslag=GELUKT$/m, 'van keuren blijft niets over en van een proef alleen het verslag');
   // Drie keer gevraagd en niet vaker, met een woord over de tikfout. Wat er is getypt staat nergens.
   assert.equal(echt.stdout.match(/Wachtzin van sleutelhouder (anna|carla): /g)?.join(''), 'Wachtzin van sleutelhouder anna: '.repeat(2) + 'Wachtzin van sleutelhouder carla: ');

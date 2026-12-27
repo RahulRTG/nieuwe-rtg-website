@@ -334,12 +334,22 @@ wisselt. Het image start niet met een OpenSSL die niet is gevalideerd.
   RSA, Ed25519, AES-256-GCM) uit OpenSSL. Dat ze goed zijn samengevoegd is door RTG zelf
   getoetst en door niemand anders. Dat vraagt een externe beoordeling.
 
-  Wel vastgesteld, op 22 december 2026: OpenSSL is niet nodig om erbij te kunnen. Met
-  alleen de bijlage van `LEESMIJ.md` is een lezer geschreven op kyber-py 1.2.0,
-  dilithium-py 1.5.1, slh-dsa 0.2.5 en pycryptodome 4.8.0, zonder OpenSSL in het proces.
-  Die controleerde register en manifest en opende twee back-ups en een sleutelset. Alle
-  twaalf bestanden waren byte voor byte gelijk aan wat het image eruit haalt, en elf
-  gewijzigde of onvolledige varianten gingen niet open. De lezer staat niet in deze
-  repository, want hij zou vijf pakketten van derden meebrengen.
+  Wel vastgesteld: OpenSSL is niet nodig om erbij te kunnen. Op 22 en 27 december 2026
+  zijn twee lezers geschreven op kyber-py, dilithium-py, slh-dsa en pycryptodome, zonder
+  code van OpenSSL te gebruiken (de modules daarvoor stonden in Python uit). De tweede
+  kende alleen `LEESMIJ.md`, de kaart en de media. Hij opende drie back-ups, een
+  sleutelset en het grootboek; alle vijftien bestanden waren byte voor byte gelijk aan wat
+  het image eruit haalt. Een hernoemde oude back-up, een set zonder handtekening en elke
+  wijziging die ertoe deed gingen niet open. De lezers staan niet in deze repository, want
+  ze zouden vijf pakketten van derden meebrengen.
+- **Een mens die het zonder hulp doet.** Op 22 en 27 december 2026 deden telkens vier
+  AI-agenten zonder voorkennis het herstel, met alleen de kit, de kaart en de media. Op 27
+  december zetten drie de juiste back-up terug, een ervan nadat hij een valse kit had
+  afgekeurd; hun exports waren rij voor rij gelijk aan de bron. De vierde kreeg een
+  vervalste kit zonder reserve en stopte terecht, voordat er een wachtzin was getypt.
+  Dat zegt iets over de tekst en niets over mensen onder druk, of over hoe lang het duurt
+  om kaart, kit en houders bij elkaar te krijgen. Laat dat minstens een keer per jaar doen door iemand die RTG niet kent.
+  Bewaar de tweede kit op een plek waar u ook in het weekend bij kunt: in de proef lag hij
+  bij een notaris die dagen dicht was, en dan staat het herstel stil.
 - **Mensen.** Genoeg houders die samenspannen openen elke back-up. Daar is de keuze van de
   houders voor.

@@ -59,7 +59,7 @@ veld() { sed -n "s/^$2=//p" "$1" | sed -n 1p; }
 # Een stempel is UTC, en de eigenaar kijkt op een Nederlandse klok.
 nl_tijd() {
   nt_s="$(date -u -d "$(printf '%s\n' "$1" | sed 's/^\(....\)\(..\)\(..\)T\(..\)\(..\)\(..\)Z$/\1-\2-\3 \4:\5:\6/')" +%s 2>/dev/null)" || return 0
-  TZ='CET-1CEST,M3.5.0,M10.5.0/3' date -d "@$nt_s" '+%d-%m-%Y %H:%M Nederlandse tijd' 2>/dev/null || true
+  TZ='CET-1CEST,M3.5.0,M10.5.0/3' date -d "@$nt_s" '+%d-%m-%Y %H:%M:%S Nederlandse tijd' 2>/dev/null || true
 }
 som() { sha256sum "$1" | cut -d' ' -f1; }
 
@@ -483,6 +483,15 @@ if [ "$opdracht" = keur ] && { [ "$status" -eq 0 ] || [ "$status" -eq 65 ]; }; t
   goede="$(sed -n 's/^\[controle\] goed  *\([0-9]\{8\}T[0-9]\{6\}Z\) .*/\1/p' "$TIJDELIJK/uitvoer" | sort | tail -n 1)"
   if [ -n "$goede" ]; then meld "de nieuwste goede back-up op deze schijf: $goede ($(nl_tijd "$goede")). Keur ook de andere schijf en neem de nieuwste van de twee."
   else meld "op deze schijf staat geen back-up die echt en heel is. Keur de andere schijf."; fi
+  # Een latere set die niet goed is, is pech of geknoei. Het logboek van de server zegt welke het is.
+  later="$(sed -n 's/^\[controle\] \(AFGEKEURD\|VERDACHT\|INGETROKKEN\)  *\([0-9]\{8\}T[0-9]\{6\}Z\) .*/\2/p' "$TIJDELIJK/uitvoer" | sort -u | awk -v g="$goede" '$0 > g' | tr '\n' ' ')"
+  [ -z "$later" ] || meld "LET OP: met een latere stempel staan hier ook back-ups die NIET goed zijn: ${later}Neem die niet. Bewaar deze schijf zoals hij is en meld het de eigenaar; het kan geknoei zijn."
+  getekend="$(sed -n 's/^\[controle\] laatste geslaagde back-up volgens dat logboek: //p' "$TIJDELIJK/uitvoer" | tail -n 1)"
+  if [ -z "$getekend" ]; then :
+  elif [ "$getekend" = "$goede" ]; then meld "volgens het ondertekende logboek op deze schijf heeft de server daarna geen back-up meer gemaakt."
+  elif [ -z "$goede" ] || [ "$(printf '%s\n%s\n' "$getekend" "$goede" | sort | tail -n 1)" = "$getekend" ]; then
+    meld "volgens het ondertekende logboek op deze schijf maakte de server ook nog back-up $getekend ($(nl_tijd "$getekend")). Zoek die op de andere schijf."
+  fi
   exit "$status"
 fi
 if [ "$status" -ne 0 ]; then
@@ -515,6 +524,9 @@ klaar="$(date -u +%s)"
 {
   echo 'RTG-HERSTELVERSLAG 1'
   echo "kit=$(veld "$manifest" kit)"
+  # Twee kits kunnen dezelfde naam dragen. Hiermee is na te gaan welke het was.
+  echo "kit-manifest-sha256=$(som "$manifest")"
+  echo "wortel=$WORTEL"
   echo "gemaakt=$(date -u +%Y%m%dT%H%M%SZ)"
   echo "totaal-seconden=$((klaar - begin))"
   echo "machine=$(uname -s) $(uname -m)"
@@ -531,7 +543,7 @@ meld "GELUKT in $((klaar - begin)) seconden, zonder netwerk en zonder iets van R
 meld "verslag: $UIT/herstelverslag.txt"
 if [ "$opdracht" = herstel ]; then
   meld "teruggezet: $UIT/postgres (PostgreSQL $(cat "$UIT/postgres/PG_VERSION")), $UIT/app en $UIT/motor. Alles daarin is nu onversleuteld."
-  for wat in kijk exporteer; do meld "$wat: sudo sh herstel-offline.sh $wat --wortel $WORTEL${NAGEREKEND:+ --nagerekend $NAGEREKEND} --uit $UIT"; done
+  for wat in kijk exporteer; do meld "$wat: ${SUDO_USER:+sudo }sh herstel-offline.sh $wat --wortel $WORTEL${NAGEREKEND:+ --nagerekend $NAGEREKEND} --uit $UIT"; done
 else
   meld "bestaat de server van RTG nog, geef de beheerder dan deze regel voor .release/herstelproeven.txt; anders kunt u hem overslaan:"
   echo "$(date -u +%Y%m%dT%H%M%SZ) $verslag kit=$(veld "$manifest" kit)"

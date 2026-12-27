@@ -1,0 +1,25 @@
+/* Zaakdoos: actuele verbinding en bedrijfsstatus, zonder decoratieve signalen. */
+@layer rtg.component {
+ .ds-doos .ds-skip { position:absolute; inset-inline-start:1rem; inset-block-start:0; transform:translateY(-200%); padding:1rem; background:var(--ds-oppervlak-sterk); z-index:100; }
+ .ds-doos .ds-skip:focus { transform:none; }
+ .ds-doos h1,.ds-doos h2 { font-family:var(--ds-letter-display); font-weight:400; }
+ .ds-doos h1 { font-size:clamp(2rem,4cqi,3rem); }
+ .ds-doos .wrap { max-inline-size:60rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot); }
+ .ds-doos .kop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-block-end:2.5rem; }
+ .ds-doos .sub { color:var(--ds-inkt-zacht); margin-block-start:.75rem; }
+ .ds-doos .badge { display:flex; gap:.75rem; align-items:center; padding-block:1rem; margin-block-end:1.5rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-doos .stip { inline-size:.5rem; block-size:.5rem; border-radius:var(--ds-radius-cirkel); background:var(--ds-inkt-zacht); flex:none; }
+ .ds-doos .cloud .stip { background:var(--ds-detail-groen); }
+ .ds-doos .lokaal .stip { background:var(--ds-detail-goud); }
+ .ds-doos .uit .stip { background:var(--ds-detail-rood); }
+ .ds-doos .tegels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:2rem; }
+ .ds-doos .tegel { border-block-start:1px solid var(--ds-lijnkleur); padding-block:1rem; }
+ .ds-doos .n { font-family:var(--ds-letter-display); font-size:2rem; font-variant-numeric:tabular-nums; }
+ .ds-doos .l { margin-block-start:.5rem; font-size:.9rem; }
+ .ds-doos .x,.ds-doos .k,.ds-doos .leeg { color:var(--ds-inkt-zacht); }
+ .ds-doos .x { margin-block-start:.4rem; font-size:.8rem; }
+ .ds-doos .sec { margin-block:2.5rem 1rem; }
+ .ds-doos .rij { display:flex; justify-content:space-between; gap:1rem; padding-block:1rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-doos .v { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+ .ds-doos .leeg { padding-block:2rem; }
+}

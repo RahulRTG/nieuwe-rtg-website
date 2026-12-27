@@ -509,3 +509,23 @@ De ontwerpsysteemcontrole telt 107 gemigreerde schermen. De volledige migratie,
 912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
 
 Mobiel en desktop zijn visueel bekeken. De repositorycontrole slaagt.
+
+### Zaakdoos: actuele status met Edge
+
+Het Zaakdoos-scherm gebruikt de centrale DS-root, drie modi, rustige statusaccenten
+en één Edge. Status verversen verwijst naar de bestaande leeshandeling; er is
+geen nieuwe uitvoerings- of herstelbevoegdheid toegevoegd. Een onbereikbaar of
+ongeldig statusantwoord wordt niet langer als 'geen doosmodus' weergegeven.
+Bij onzekerheid verdwijnt het oude statuspaneel en verschijnt een herhaalbare
+melding. Een ontbrekend dagrapport heet 'niet beschikbaar'.
+
+De browserproef controleert de echte host zonder doosmodus en vervolgens
+gecontroleerde statusantwoorden voor online, lokaal, serverfout, heropenen en
+herstel. Dit is bewijs voor de schermlogica, niet voor fysieke hardware,
+netwerkfailover of disaster recovery. De proef controleert bovendien drie modi
+op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve DS-laadketen.
+De ontwerpsysteemcontrole telt 108 gemigreerde schermen. Volledige migratie,
+912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+
+De browserproef slaagt zonder overslagen. Mobiel en desktop zijn visueel
+bekeken. De definitieve repositorycontrole slaagt.

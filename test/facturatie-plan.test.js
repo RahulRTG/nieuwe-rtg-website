@@ -272,3 +272,18 @@ test('17. wat altijd al goed gelezen werd, blijft goed: hier mag geen opdracht v
   }
   assert.equal(P.uitOpdracht('Maak een factuur van 240 euro voor Gouden Vos, 3 kamers schilderen').plan.stuk, 240);
 });
+
+/* De balie leest een kaart bij elke opening opnieuw. Gemeten in rekentijd van dit proces, zodat een drukke machine niets uitmaakt. */
+test('18. een geplakte lap tekst op een kaart kost geen seconde', () => {
+  const kaart = P.tekst({ koper: 'Gouden Vos', omschrijving: 'consult', aantal: 3, stuk: 80 });
+  for (const stuk of ['80 euro zonder ', 'btw en ', '€ ', '1', '1,', 'a', ' ']) {
+    const lap = stuk.repeat(4000).slice(0, 3800);
+    const ms = Math.min(...[1, 2, 3].map(() => {
+      const t = process.cpuUsage();
+      P.uitTekst(kaart + '\n' + lap + '.');
+      const na = process.cpuUsage(t);
+      return (na.user + na.system) / 1000;
+    }));
+    assert.ok(ms < 150, JSON.stringify(stuk) + ' kostte ' + ms.toFixed(0) + ' ms');
+  }
+});

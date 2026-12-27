@@ -22,20 +22,23 @@ const W = '(?<!\\p{L})', E = '(?!\\p{L})';
 const PROCENT = '\\d+(?:[.,]\\d+)?\\s*(?:%|procent' + E + ')';
 const BTW = W + '(?:btw|b\\.t\\.w\\.?)' + E;
 const BEDRAG = '(?:€\\s*\\d|\\d[\\d.,]*\\s*(?:€|euro?' + E + '|,-))';
+/* Eerst kijken of `wat` er staat, en dan pas terug naar het bedrag. Andersom zoekt hij bij elke letter de hele tekst
+   ervoor af, en kost een geplakte lap tekst op een kaart een seconde. Daarom begint WERK ook bij het begin van een woord. */
+const achter = (bedrag, wat) => '(?=' + wat + ')' + bedrag + wat;
 const ACHTER_BEDRAG = '(?<=(?:' + BEDRAG + '|(?<![\\p{L}\\d])[aà@]\\s*\\d)[\\d.,-]*\\s*\\(?)';
 
 /* Btw als werk: "btw-aangifte", "btw kwartaal", en met het werk ervoor "uitleg over btw". */
 const BIJ_WERK = '[-\\s](?:aangiften?|nummers?|nr|id|advies|administratie|boekhouding|controle|correcties?|kwartaal|suppletie|teruggaaf|teruggave|regels?|regeling|cursus|training|verwerking|vragen)' + E;
-const WERK = '\\p{L}*(?:aangiften?|administratie|advies|boekhouding|controle|correcties?|cursus|suppletie|teruggaaf|teruggave|training|uitleg|verwerken|verwerking)\\s+(?:(?:van|over|de)\\s+)*';
+const WERK = W + '\\p{L}*(?:aangiften?|administratie|advies|boekhouding|controle|correcties?|cursus|suppletie|teruggaaf|teruggave|training|uitleg|verwerken|verwerking)\\s+(?:(?:van|over|de)\\s+)*';
 /* De btw zit er niet in: wat er dan achter en voor het woord staat. */
 const ERACHTER = '(?:(?:\\s+\\p{L}+){0,2}?[-\\s]+(?:niet|nog|vrij|verlegd|apart|extra|erbij|ex|excl(?:usief)?)' + E + ')';
 const ERVOOR = '(?:\\+|' + W + '(?:plus|min(?:us)?|zonder|geen|niet|buiten|ex(?:cl(?:usief)?)?|e\\.x\\.|incl(?:usief)?|(?:prijs|bedrag)\\s+voor|(?:vrij|vrijgesteld)\\s+van|(?:vermeerder(?:en|d)|verhoogd)\\s+met)' + E + '\\.?)[-\\s]*(?:de\\s+)?(?:' + PROCENT + '\\s*)?';
 
 /* "inclusief btw-aangifte" gaat over het werk; vlak achter het bedrag gaat "inclusief btw" altijd over de prijs. */
 const MET_BTW = W + 'incl(?:usief)?' + E + '\\.?\\s*(?:de\\s+)?(?:' + PROCENT + '\\s*(?:en\\s+)?)*' + BTW, STAART = '(?:\\s*\\(?' + PROCENT + '\\)?)?';
-const INCLUSIEF = new RegExp(ACHTER_BEDRAG + MET_BTW + STAART +
+const INCLUSIEF = new RegExp(achter(ACHTER_BEDRAG, MET_BTW) + STAART +
   '|(?<!' + W + '(?:niet|geen|zonder)\\s)' + MET_BTW + '(?!' + BIJ_WERK + ')' + STAART +
-  '|(?:' + PROCENT + '\\s*)?' + BTW + '\\s+(?:is\\s+)?(?:al\\s+)?(?:inbegrepen' + E + '|inclusief' + E + '(?=\\s*(?:$|[,;.)]|' + BEDRAG + ')))', 'giu');
+  '|(?:(?<!\\d)' + PROCENT + '\\s*)?' + BTW + '\\s+(?:is\\s+)?(?:al\\s+)?(?:inbegrepen' + E + '|inclusief' + E + '(?=\\s*(?:$|[,;.)]|' + BEDRAG + ')))', 'giu');
 const ONDERWERP = new RegExp('(?:' + BTW + BIJ_WERK + '|' + WERK + BTW + ')(?!' + ERACHTER + ')', 'giu');
 
 const LOS = W + '(?:excl(?:usief)?|netto)' + E + '\\.?';
@@ -48,10 +51,10 @@ const OVER_BTW = [
 ].map((bron) => new RegExp(bron, 'iu'));
 /* Het losse woord achter een bedrag: "80 euro en btw", "a 80 btw". */
 const NA_BEDRAG = '(?<=(?:' + BEDRAG + '|(?<![\\p{L}\\d])[aà@]\\s*\\d).*)';
-const LOS_WOORD = new RegExp(NA_BEDRAG + BTW, 'iu');
+const LOS_WOORD = new RegExp(achter(NA_BEDRAG, BTW), 'iu');
 /* Dezelfde zinnen met een ander woord. Alleen achter het bedrag: "aangifte belasting" is werk, en een vat bier een vat. */
 const TAX = '(?:omzet)?belasting' + E, PLUS = '(?:\\+|' + W + '(?:plus|zonder|ex(?:cl(?:usief|uding)?)?)' + E + '\\.?)\\s*(?:de\\s+)?';
-OVER_BTW.push(new RegExp(NA_BEDRAG + '(?:' + PLUS + '(?:' + TAX + '|vat(?=\\s*(?:$|[,;.)])))|' + W + '(?:' + TAX + ERACHTER + '|vat\\s+(?:excluded|exempt|extra|not)' + E + '))', 'iu'));
+OVER_BTW.push(new RegExp(achter(NA_BEDRAG, '(?:' + PLUS + '(?:' + TAX + '|vat(?=\\s*(?:$|[,;.)])))|' + W + '(?:' + TAX + ERACHTER + '|vat\\s+(?:excluded|exempt|extra|not)' + E + '))'), 'iu'));
 
 /* Even lang gevuld, zodat een plek in de gevulde tekst dezelfde plek in de echte is. */
 const vulop = (t, re, teken) => t.replace(re, (m) => teken.repeat(m.length));

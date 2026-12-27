@@ -92,8 +92,18 @@ test('PostgreSQL: de start maakt elke oude stem los van de mens, en die vindt zi
     assert.equal((await goed('/api/beraad/lees', { beraad }, b.token)).beraad.rondes[0].mijnStem, 'tegen');
     await goed('/api/beraad/stem', { beraad, keuze: 'voor' }, b.token);
     await goed('/api/beraad/sluit', { beraad }, a.token);
-    const u = (await lees('beraad')).lijst[0].rondes[0].uitslag;
+    const dicht = (await lees('beraad')).lijst[0].rondes[0], u = dicht.uitslag;
     assert.deepEqual([u.voor, u.tegen, u.uitgebracht], [2, 0, 2]);
+    assert.deepEqual([dicht.stemmen, dicht.stemmers], [{}, {}], 'na het sluiten staat er geen merkteken meer');
+
+    // een ronde die de vorige versie sloot, raakt de hare kwijt bij de volgende start
+    await stop(srv.child); srv = null;
+    const later = await lees('beraad');
+    Object.assign(later.lijst[0].rondes[0], { stemmen: { ['a'.repeat(32)]: 'voor', ['b'.repeat(32)]: 'voor' }, stemmers: { [a.key]: true, [b.key]: true } });
+    await schrijf('beraad', later);
+    srv = await startServer({ env });
+    const weer = (await lees('beraad')).lijst[0].rondes[0];
+    assert.deepEqual([weer.stemmen, weer.stemmers, weer.uitslag], [{}, {}, u]);
   } finally {
     if (srv) await stop(srv.child);
     await pool.end(); await eigen.close();

@@ -160,7 +160,7 @@ test('6. een individuele stem ziet alleen wie hem uitbracht', () => {
   w.beraad.sluit(w.sess('a'), w.id, {});
   const voorC = JSON.stringify(w.beraad.lees(w.sess('c'), w.id));
   assert.ok(!voorC.includes('"stemmen":'), 'geen stemmenkaart in het antwoord');
-  assert.equal(ronde(w, 'c').mijnStem, 'voor');
+  assert.equal(ronde(w, 'c').mijnStem, null, 'na het sluiten is ook de eigen stem weg');
 });
 
 test('7. inbreng verdwijnt nooit; intrekken is een markering die alleen de schrijver zet', () => {

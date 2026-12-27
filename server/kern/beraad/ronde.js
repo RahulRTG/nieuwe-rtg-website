@@ -7,15 +7,15 @@
    hashketen (lib/keten.js) en verandert pas daarna het veld. De tijdlijn wordt
    nooit ingekort.
 
-   DRIE DINGEN DIE HIER VASTLIGGEN:
+   VIER DINGEN DIE HIER VASTLIGGEN:
    1. DE UITSLAG WORDT EEN KEER UITGEREKEND, bij het sluiten, en daarna nooit
       meer (stadsweefsel/besluitvorming.js): wie hem bij elke weergave opnieuw
       telt, laat het register meebewegen met wie er later vertrok.
    2. EEN EINDSTAND VERANDERT NOOIT. Heropenen maakt een nieuwe ronde; de oude
       blijft staan met haar uitslag, haar eindstand en haar terugkoppeling.
-   3. EEN STEM STAAT NIET IN DE TIJDLIJN. De keten zegt DAT er gestemd is en op
-      welke dag, niet wie of wat (./tijdlijn.js). De stem ligt los van de
-      mens in ./stembus.js.
+   3. EEN STEM STAAT NIET IN DE TIJDLIJN: die zegt DAT er gestemd is en op welke
+      dag (./tijdlijn.js). De stem ligt los van de mens in ./stembus.js.
+   4. NA HET SLUITEN IS DE STEMBUS LEEG; de uitslag blijft.
 
    Deze module controleert de STAND en muteert; wie iets mag (lid, opener,
    beheerder) toetst ./index.js, want daarvoor is het genootschap nodig. Ze legt
@@ -132,12 +132,13 @@ function maakSchrijver({ nu, stembus }) {
 
   function zetEind(b, r, eind) {
     noteer(b, { wat: 'eindstand', ronde: r.nr, stand: eind.stand, door: eind.door });
-    stembus.ordenStembus(r);
+    const ontvangers = ontvangersVan(r);
+    Object.assign(r, stembus.leeg());
     r.eindstand = eind;
     r.stand = 'besloten';
     r.terugkoppeling = {};
-    for (const k of ontvangersVan(r)) r.terugkoppeling[k] = 'klaargezet';
-    return { ok: true, ontvangers: Object.keys(r.terugkoppeling) };
+    for (const k of ontvangers) r.terugkoppeling[k] = 'klaargezet';
+    return { ok: true, ontvangers };
   }
 
   /* Sluiten: hier, en alleen hier, wordt geteld. */

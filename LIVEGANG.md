@@ -354,6 +354,11 @@ laat een lid nog eens stemmen en telt dan beide. De schoolpeilingen tonen daar a
 de rollback binnenkomt; gestart met de nieuwe versie klopt de telling weer, ook van de
 beraden die dan nog lopen. Een beraad dat intussen gesloten is, houdt zijn uitslag.
 
+Bij het sluiten van een beraad gaan de merktekens en de lijst met stemmers weg. Sloot de vorige
+versie na een rollback een beraad, dan ruimt de nieuwe versie die bij haar eerstvolgende start op.
+Back-ups van tijdens de stemming houden ze tot ze verlopen. Wie meedeed, blijft wel zichtbaar in
+de opslag: aan die leden wordt de uitkomst teruggekoppeld.
+
 De GitHub-workflow `Publieke live-sonde` meet elke vijf minuten van buitenaf.
 Zet daarvoor repository variable `RTG_LIVE_URL` op het volledige HTTPS-adres en
 zet GitHub Actions-foutmeldingen aan. `ERR_WEBHOOK_URL` blijft aanbevolen voor

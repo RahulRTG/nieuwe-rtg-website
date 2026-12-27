@@ -1,14 +1,16 @@
 /* ============================================================================
    WAT EEN LID VAN EEN BERAAD ZIET -- en vooral wat niet (besluit 4, par. 9.1).
 
-   De opslag houdt de stem en de stemmer uit elkaar (./stembus.js), maar de server
-   kan ze nog bij elkaar rekenen: anders kan een lid zijn stem niet wijzigen.
+   De opslag houdt de stem en de stemmer uit elkaar (./stembus.js), maar zolang er
+   gestemd wordt kan de server ze nog bij elkaar rekenen: anders kan een lid zijn
+   stem niet wijzigen. Na het sluiten is de bus leeg en kan dat ook niet meer.
    Deze weergave is daarom de GRENS, en ze valt aan de bron van het antwoord,
    niet op het scherm: wat hier niet uitkomt, krijgt geen lijst, geen export en
    geen model.
 
    VIER REGELS:
-   1. Een individuele stem ziet alleen wie hem uitbracht (`mijnStem`). Er is
+   1. Een individuele stem ziet alleen wie hem uitbracht (`mijnStem`), en alleen
+      zolang de stemming loopt; na het sluiten is hij er ook voor hem niet meer. Er is
       geen veld dat zegt wie er gestemd heeft, ook niet zonder de keuze erbij.
    2. Tijdens het stemmen geen telling, ook niet het aantal uitgebrachte stemmen.
       Wie de stand voor en na een nieuwe stem ziet, kent die stem (differentie).
@@ -23,10 +25,11 @@
 
 const S = require('./standen');
 
+const GEWIST = ' Wie wat stemde, ziet niemand. Bij het sluiten wissen we ook wat je zelf stemde.';
 const ZICHTBAARHEID = Object.freeze({
   gewoon: 'Na het sluiten zie je hoeveel stemmen er voor, tegen en blanco waren -- bij minder dan ' +
-    S.MIN_STEMMERS + ' stemmen alleen de uitkomst. Wie wat stemde, ziet niemand.',
-  gevoelig: 'Dit beraad is gevoelig: na het sluiten zie je alleen de uitkomst, nooit aantallen. Wie wat stemde, ziet niemand.'
+    S.MIN_STEMMERS + ' stemmen alleen de uitkomst.' + GEWIST,
+  gevoelig: 'Dit beraad is gevoelig: na het sluiten zie je alleen de uitkomst, nooit aantallen.' + GEWIST
 });
 
 /* De regels waarvan de inhoud voor elk lid toch al te lezen is. Een stem en een

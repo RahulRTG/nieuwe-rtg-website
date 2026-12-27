@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T03:58:52.664Z",
-    "commit": "40f5d34d3",
+    "op": "2026-12-27T09:21:24.818Z",
+    "commit": "ed52aef1e",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 0,
     "instrument": "scripts/plaatsvorm.js",
-    "node": "v26.15.0",
+    "node": "v22.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
@@ -480,9 +480,19 @@
         "server/kern/beschermzaak/voordeur.js",
         "server/kern/beschikbaar.js",
         "server/kern/beslisgeheugen.js",
+        "server/kern/bestanden-bytes.js",
         "server/kern/bestanden-delen.js",
         "server/kern/bestanden-drop-contract.js",
+        "server/kern/bestanden-drop-copy.js",
+        "server/kern/bestanden-drop-effect.js",
+        "server/kern/bestanden-drop-lijst.js",
+        "server/kern/bestanden-drop-link-inspect.js",
+        "server/kern/bestanden-drop-link.js",
+        "server/kern/bestanden-drop-opslag.js",
+        "server/kern/bestanden-drop-request.js",
+        "server/kern/bestanden-drop-retry.js",
         "server/kern/bestanden-drop-sluiten.js",
+        "server/kern/bestanden-drop-voorstel.js",
         "server/kern/bestanden-drop.js",
         "server/kern/bestanden-metadata.js",
         "server/kern/bestanden-opslag.js",
@@ -1909,6 +1919,7 @@
         "server/kern/mall/aanbodzaken.js",
         "server/kern/mall/aanvraag-acties.js",
         "server/kern/mall/aanvraagbeeld.js",
+        "server/kern/mall/aanvraagpoort.js",
         "server/kern/mall/aanvragen.js",
         "server/kern/mall/bestellingen.js",
         "server/kern/mall/bewaard.js",
@@ -2862,6 +2873,7 @@
         "server/kern/sociaal/pin-tombstone.js",
         "server/kern/sociaal/pin.js",
         "server/kern/sociaal/snaps.js",
+        "server/kern/sociaal/toelating.js",
         "server/kern/sociaal/vrienden.js",
         "server/kern/sociaal/vrienden/contact.js",
         "server/kern/sociaal/vrienden/kindcontacten.js",
@@ -3210,6 +3222,10 @@
         "server/kern/vakwerk/boekingsclaim.js",
         "server/kern/vakwerk/genres.js",
         "server/kern/vakwerk/index.js",
+        "server/kern/vakwerk/offerte-aanvraag.js",
+        "server/kern/vakwerk/offerte-agenda.js",
+        "server/kern/vakwerk/offertebeeld.js",
+        "server/kern/vakwerk/offertepoort.js",
         "server/kern/vakwerk/pro.js",
         "server/kern/vakwerk/pro2.js",
         "server/kern/vakwerk/pro3.js",
@@ -3369,6 +3385,7 @@
         "server/kern/webdomein.js",
         "server/kern/webmaker-ai.js",
         "server/kern/webmaker-blader.js",
+        "server/kern/webmaker-capaciteit.js",
         "server/kern/webmaker-fotos.js",
         "server/kern/webmaker-meting.js",
         "server/kern/webmaker-ontwerp.js",
@@ -3384,6 +3401,7 @@
         "server/kern/webmerk.js",
         "server/kern/webplatform-live.js",
         "server/kern/webplatform-ontwerpen.js",
+        "server/kern/webplatform-recepten.js",
         "server/kern/webplatform-taal.js",
         "server/kern/webplatform.js",
         "server/kern/welzijn-steun-gezag.js",
@@ -3438,6 +3456,11 @@
         "server/kern/winkelcatalogus.js",
         "server/kern/woningonderhoud.js",
         "server/kern/workspace-audit.js",
+        "server/kern/workspace-continuity-contract.js",
+        "server/kern/workspace-continuity-link.js",
+        "server/kern/workspace-continuity-retry.js",
+        "server/kern/workspace-continuity-schema.js",
+        "server/kern/workspace-continuity-service.js",
         "server/kern/workspace-platform.js",
         "server/kern/workspace-rechten.js",
         "server/kern/workspace-voorkeur.js",
@@ -4555,9 +4578,11 @@
         }
       ],
       "omgevingGekopieerd": false,
-      "omgeving": [],
+      "omgeving": [
+        "SANDBOX_NODE_STARTUP"
+      ],
       "onwaarneembaar": [],
-      "nodeHoofdversie": 26
+      "nodeHoofdversie": 22
     }
   },
   "uitleg": "Wat verstaat RTG onder een plaats? Elke objectvorm die een plaats draagt, per domein, over drie assen: de vorm (gedeelde velden), de woordenschat (hoeveel manieren om een punt te schrijven) en de aspecten (etiket, zichtbaarheid, toestand, bewijs, termijn naast de plek). Gemeten met de lezer van scripts/objectmodel.js.",
@@ -4718,7 +4743,7 @@
       "aspecten": [
         {
           "aspect": "etiket",
-          "vormen": 43,
+          "vormen": 44,
           "domeinen": 20
         },
         {
@@ -4743,8 +4768,8 @@
         }
       ],
       "kaal": {
-        "vormen": 29,
-        "pct": 31.9,
+        "vormen": 28,
+        "pct": 30.8,
         "voorbeelden": [
           "server/kern/agenda-pro.js",
           "server/kern/connection-profile-media.js",
@@ -5163,7 +5188,9 @@
           "punt": [
             "plek"
           ],
-          "aspecten": []
+          "aspecten": [
+            "etiket"
+          ]
         },
         {
           "module": "server/kern/mall/bewaard.js",

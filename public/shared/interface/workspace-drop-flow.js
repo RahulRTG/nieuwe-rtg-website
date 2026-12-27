@@ -23,9 +23,11 @@
     function notify() { if (typeof o.onChange === 'function') o.onChange(view()); }
     async function request(url, body, turn) {
       if (!valid() || turn !== generation) throw error('continuity_session_changed');
+      var headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session };
+      if ([routes.prepare, routes.offer, routes.accept, routes.revoke].includes(url))
+        headers['Idempotency-Key'] = body.operationId || body.intentId;
       var response = await w.fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session,
-          'Idempotency-Key': body.operationId || body.intentId || w.crypto.randomUUID() }, body: JSON.stringify(body) });
+        headers: headers, body: JSON.stringify(body) });
       var data = await response.json();
       if (!valid() || turn !== generation) throw error('continuity_session_changed');
       if (!response.ok) throw error(data.code || 'continuity_unavailable');

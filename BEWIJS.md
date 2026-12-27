@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3758 bestanden en 25274 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3759 bestanden en 25278 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3758 |
-| losse beweringen (`test(...)`) | 25274 |
+| toetsbestanden | 3759 |
+| losse beweringen (`test(...)`) | 25278 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 871 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 23 |
-| niets van beide | 258 |
+| niets van beide | 259 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3220 bestanden, 24235 beweringen.
+3221 bestanden, 24239 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3197,7 +3197,8 @@ toets omvalt.
 | `workspace-continuity-contract.test.js` | 18 | genoemd | Contract-kernel tests with explicit authority doubles. No HTTP, durable transaction, device identity, Link wiring or release claim. |
 | `workspace-continuity-http.test.js` | 11 | -- | Real server, account login, session registry and SQLite owner. No fake member authority; these tests do not qualify PostgreSQL or the browser experience. |
 | `workspace-continuity-link.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `workspace-continuity-service.test.js` | 6 | -- | Real SQLite/account authority and fault injection at the service boundary. Session selection uses a registry double; full member auth is tested by HTTP. |
+| `workspace-continuity-retry-http.test.js` | 1 | -- | Real HTTP/account owner, including a process restart. Synthetic local pilot; this does not qualify shared PostgreSQL authorization or deployed browsers. |
+| `workspace-continuity-service.test.js` | 9 | -- | Real SQLite/account authority and fault injection at the service boundary. Session selection uses a registry double; full member auth is tested by HTTP. |
 | `workspace-continuity-storage.pg.test.js` | 1 | -- | Real PostgreSQL account participant and request commit. The contract's actor selection is a fixture: this does not qualify shared-session authorization. |
 | `workspace-continuity.test.js` | 15 | gezakt op `browser-export-weg#0` | WERKRUIMTEHERSTEL: lokale compositie hoort bij de oorspronkelijke sessie. Een accountwissel, logout of destroy sluit late antwoorden en uitgestelde opslag; een nieuwere gebruikerskeuze overleeft een ouder antwoord. |
 | `workspace-contract.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

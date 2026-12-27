@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T07:33:03.643Z",
-  "commit": "6770f9b8c7",
+  "op": "2026-12-27T07:48:55.181Z",
+  "commit": "5e6d1209d2",
   "boomVuil": false,
-  "boomAnders": 213,
+  "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -3794,6 +3794,7 @@
     "server/kern/workspace-audit.js",
     "server/kern/workspace-continuity-contract.js",
     "server/kern/workspace-continuity-link.js",
+    "server/kern/workspace-continuity-retry.js",
     "server/kern/workspace-continuity-schema.js",
     "server/kern/workspace-continuity-service.js",
     "server/kern/workspace-platform.js",

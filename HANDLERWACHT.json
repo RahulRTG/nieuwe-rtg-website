@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T17:13:01.804Z",
-  "commit": "41946e4620",
+  "op": "2026-12-27T20:05:01.890Z",
+  "commit": "a68e31e03c",
   "boomVuil": false,
-  "boomAnders": 12,
+  "boomAnders": 9,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.23.5",
   "invoer": {
@@ -4343,6 +4343,7 @@
     "server/opzet/assetsduurzaam.js",
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
+    "server/opzet/backup-kopie.js",
     "server/opzet/backup-lijst.js",
     "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",

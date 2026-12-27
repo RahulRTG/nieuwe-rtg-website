@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T17:12:52.529Z",
-    "commit": "41946e4620",
+    "op": "2026-12-27T20:04:52.040Z",
+    "commit": "a68e31e03c",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
     "node": "v22.23.5"
   },
@@ -15,7 +15,7 @@
   "primitiefVanaf": 3,
   "knopen": 1243,
   "randen": 3037,
-  "randenBinnenKnoop": 5350,
+  "randenBinnenKnoop": 5351,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 955,
@@ -60953,7 +60953,7 @@
       "naar": "motor:lib",
       "soort": "ORKESTRATIE",
       "grond": "bron is server/opzet: een ophanglijst, geen module (scripts/check.js noemt kernlaag*.js zo)",
-      "gewicht": 42,
+      "gewicht": 43,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

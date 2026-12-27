@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3761 bestanden en 25083 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3762 bestanden en 25094 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3761 |
-| losse beweringen (`test(...)`) | 25083 |
+| toetsbestanden | 3762 |
+| losse beweringen (`test(...)`) | 25094 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 855 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3438 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 196 |
-| alleen in de kop *genoemd*, nog niet gemeten | 4 |
+| alleen in de kop *genoemd*, nog niet gemeten | 5 |
 | niets van beide | 123 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3225 bestanden, 24016 beweringen.
+3226 bestanden, 24027 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -270,6 +270,7 @@ toets omvalt.
 | `b2b2c-tenantgrens.test.js` | 6 | gezakt op `liegpoort /api/` | DE B2B2C-TENANTGRENS, OVER DE ECHTE SERVER. Twee organisaties hebben ieder een tenant, werkruimte, beheerder en RTG- account. |
 | `baby.test.js` | 5 | gezakt op `liegpoort /api/` | Integratietests voor het babyboekje (RTF Mini): het dagboek met foto's via de mediastore, de rechten (gast erbuiten, weghalen alleen door schrijver of beheerder), de gezinsnamen en de AI-gezinsmomenten met... |
 | `backup-hostkeuring.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | SLEUTELS OP DE VERKEERDE PLEK ZIJN GEEN SLEUTELS MEER. De hybride envelop leunt op drie scheidingen: de back-upserver kan zijn eigen back-ups niet openen, geen enkele beheerder kan het alleen, en wie controleert... |
+| `backup-ritme.test.js` | 8 | genoemd | HOOGUIT VIER UUR KWIJT (besluit van de eigenaar, 27 december 2026). De app legt elke drie kwartier een kopie klaar en de sidecar maakt er elke drie uur een versleutelde set van. |
 | `backup-sqlite-snapshot.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `backupketen.test.js` | 18 | gezakt op `===->!==#0` | TWEE TALEN, EEN BACK-UPKETEN. De sidecar en het herstel zijn sh, de app is Node en de motor is Rust. |
 | `backupketenstand.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | EEN MISLUKTE BACK-UP DIE NIEMAND ZIET, IS DE DUURSTE SOORT. De sidecar (scripts/docker/backup.sh) maakt de versleutelde set buiten deze server en schrijft na elke ronde zijn stand weg. |
@@ -2681,7 +2682,7 @@ toets omvalt.
 | `stapeen-uitgezet.test.js` | 6 | gezakt op `liegpoort /api/` | STAP EEN GEEFT EEN UITGEZET ACCOUNT NIETS -- regressie voor N31 uit de V1-audit (RTG-V1-RELEASE-READINESS-AUDIT.md, ronde 5). DE FOUT: twee inlogdeuren keken in stap een niet naar `actief`. |
 | `startpagina.test.js` | 16 | gezakt op `===->!==#0` | De losse GitHub Pages-voordeur: merk, routes en dagdeelbeelden. Deze pagina draait niet via de productieserver: index.html in de repositoryroot wordt rechtstreeks door GitHub Pages bediend. |
 | `staving.test.js` | 11 | gezakt op `===->!==#0` | DE STAVING -- staat wat Rahul zegt ook in wat hij heeft opgezocht? server/kern/stuur/staving.js legt het antwoord van de registerblik naast de uitkomsten van de gereedschappen uit DIE beurt. |
-| `stemgeheim-opslag.test.js` | 22 | gezakt op `voorwaarde-omkeren#0` | HET STEMGEHEIM IN DE OPSLAG: wat een lezer van de database aan elkaar kan leggen, zonder een enkele naam. Drie dingen verraden een stem ook als de keuze er niet bij staat: de sleutel ernaast, het tijdstip, en de plek... |
+| `stemgeheim-opslag.test.js` | 25 | gezakt op `voorwaarde-omkeren#0` | HET STEMGEHEIM IN DE OPSLAG: wat een lezer van de database aan elkaar kan leggen, zonder een enkele naam. Drie dingen verraden een stem ook als de keuze er niet bij staat: de sleutel ernaast, het tijdstip, en de plek... |
 | `stemgeheim-spoor.test.js` | 6 | gezakt op `liegpoort /api/` | HET STEMGEHEIM IN DE SPOREN (audit by-pattern-c2): waar het huis zegt dat niemand ziet wie wat stemde, of dat een melding anoniem kan, mogen de sporen dat niet alsnog vertellen. Er draait een echte server en er wordt... |
 | `stemgeheim.pg.test.js` | 1 | gezakt op `liegpoort /api/` | HET STEMGEHEIM OP EEN ECHTE POSTGRESQL, want daar draait productie op en daar gaat de overgang anders: elke verzameling door haar eigen transactie, na elkaar en voordat het verkeer begint. Wat er al stond, moet dan... |
 | `stempel-takken.test.js` | 16 | gezakt op `voorwaarde-omkeren#0` | HET STEMPEL, TAK VOOR TAK. test/stempel.test.js en test/schoneboom.test.js houden de hoofdlijn vast: wat als code telt en dat de poort vooraf bestaat. |

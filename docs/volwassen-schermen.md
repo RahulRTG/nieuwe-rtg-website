@@ -488,3 +488,24 @@ De ontwerpsysteemcontrole telt 106 schermen zonder schendingen. De volledige
 migratie, 912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
 
 De definitieve repositorycontrole voor deze stap slaagt.
+
+### Vervolg: Maison
+
+Maison gebruikt de gedeelde DS-root, drie kleurmodi en één contextuele Edge.
+Personeelscontact, huishoudelijke taak en logboeknotitie bewaren gebruiken
+de bestaande domeinroutes. Sectiekeuze, taaktoewijzing, datum, afronden,
+heropenen en verwijderen blijven bij de huidige eigenaar. Het vinkje blijft
+visueel klein met het centrale ruime aanraakvlak. Namen in taakmetadata worden
+als tekst weergegeven. Er zijn geen nieuwe personeels- of communicatiebevoegdheden.
+
+Zes gerichte browser- en domeintests slagen. De browserketen bewaart alle drie
+onderdelen via Edge, herlaadt, controleert de servergegevens, heropent een taak
+en verwijdert alleen die taak. Personeelscontact en logboek blijven behouden.
+Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve stijl- en
+scriptketen zijn gecontroleerd. De huismeesterfunctie krijgt hiermee geen
+kwalificatie voor modelkwaliteit of zelfstandige uitvoering.
+
+De ontwerpsysteemcontrole telt 107 gemigreerde schermen. De volledige migratie,
+912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+
+Mobiel en desktop zijn visueel bekeken. De repositorycontrole slaagt.

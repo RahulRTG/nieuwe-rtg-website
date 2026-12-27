@@ -1,0 +1,20 @@
+/* Huisbeheer: bestaande contact-, taak- en logboekregisters. */
+@layer rtg.component {
+ .ds-maison__kop { max-inline-size:50rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot) 0; }
+ .ds-maison .kaart { padding-block:1.75rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-maison .rij > * { flex:1; min-inline-size:8rem; }
+ .ds-maison .rij input { inline-size:100%; min-inline-size:0; }
+ .ds-maison input::placeholder { color:var(--ds-inkt-zacht); opacity:1; }
+ .ds-maison select { padding:.8rem 1rem; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); font:inherit; }
+ .ds-maison .item { display:flex; align-items:center; gap:.75rem; padding-block:1rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-maison .b { flex:1; min-inline-size:0; overflow-wrap:anywhere; line-height:1.6; }
+ .ds-maison small,.ds-maison .leeg,.ds-maison__antwoord,.ds-maison__aantal { color:var(--ds-inkt-zacht); font-size:.85rem; line-height:1.7; }
+ .ds-maison__antwoord,.ds-maison__log { margin-block-start:1rem; }
+ .ds-maison .item.klaar .b b { text-decoration:line-through; color:var(--ds-inkt-zacht); }
+ .ds-maison input.vink { inline-size:var(--ds-doel); block-size:var(--ds-doel); flex:none; appearance:none; display:grid; place-content:center; background:transparent; border:0; padding:0; }
+ .ds-maison input.vink::before { content:""; inline-size:1.2rem; block-size:1.2rem; border:1px solid var(--ds-lijnkleur); display:grid; place-content:center; font-size:1rem; line-height:1; }
+ .ds-maison input.vink:checked::before { content:"✓"; color:var(--ds-inkt); border-color:var(--ds-detail-groen); }
+ .ds-maison .weg { min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); padding:.5rem; background:transparent; color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); font:inherit; cursor:pointer; }
+ .ds-maison .weg:hover { border-color:var(--ds-detail-goud); }
+ @media (max-width:30rem) { .ds-maison .rij { flex-direction:column; align-items:stretch; } .ds-maison .rij > * { flex:auto; inline-size:100%; } }
+}

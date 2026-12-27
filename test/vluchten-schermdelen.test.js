@@ -9,6 +9,8 @@
    - wie al op de bestemming is zoekt vanaf vandaag, en nooit tot na zijn terugreis;
    - een geannuleerde boeking heeft geen incheckknop, ook niet als er een koffer op staat;
    - wat u meeneemt is de lijst die u ziet, ook als een ouder antwoord later binnenkomt;
+   - viel het antwoord op een aanvraag weg, dan vraagt nog eens tikken geen tweede aan;
+   - wat op uw akkoord wacht of al is ingevuld, blijft staan als er elders iets klaar is;
    - "laagste voor u" staat er alleen als we van elke vlucht alle kosten kennen.
    test/vluchten-ds.e2e.js bewijst de schermen zelf in een echte browser. */
 const test = require('node:test');
@@ -100,6 +102,25 @@ test('op uw bestemming: naar de luchthaven van RTG staat er de stad waar u verbl
   const h = deel('vluchten-heelreis.js', 'RTGHeelReis', { $: () => ({ append() {} }), kies: label => '[' + label + ']', verbinding: { verblijf: () => ({ nachten: 3 }) } }, { document, RTGReisOverzicht: () => ({ toon: async () => {} }) });
   const order = (bestemming, stad, terug) => ({ id: bestemming, status: 'actief', terug, vlucht: { bestemming, stad } }); await h.onderMijn([order('RTG Airport', 'Ibiza', {}), order('Porto', 'Porto', null), order('Rome', undefined, null), order('RTG Airport', 'Ibiza', null)]);
   assert.deepEqual([...vakken[0].innerHTML.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]), ['Dagen in Ibiza', 'Dagen in Porto', 'Dagen in Rome']);
+});
+
+test('viel het antwoord op een aanvraag weg, dan gaat dezelfde sleutel nog eens mee; na een ja of een nee een nieuwe', async () => {
+  let k = 0, uit; const gezien = [], weg = Object.assign(new Error('Er kwam geen antwoord.'), { onbekend: true }), nee = new Error('Vol.');
+  const g = deel('vluchten-gevolgen.js', 'RTGVluchtGevolgen', { api: async (...wat) => { gezien.push(wat); if (uit) throw uit; return { ok: true }; } }, { RTGIdem: naam => naam + '-' + (++k) });
+  const vraag = async (hoe, van = '2027-01-10') => { uit = hoe; await g.vraagAnders({ soort: 'verblijf', personen: 2 }, { keuze: 'A:r', van, tot: '2027-01-12' }).then(() => assert.ok(!hoe), e => assert.equal(e, hoe)); return gezien.at(-1)[1].idem; };
+  const een = await vraag(weg); assert.deepEqual(JSON.parse(JSON.stringify(gezien[0])), ['/api/verblijf', { idem: een, supplierCode: 'A', roomId: 'r', aankomst: '2027-01-10', vertrek: '2027-01-12', personen: 2 }]);
+  assert.deepEqual([await vraag(weg), await vraag(weg, '2027-01-11') === een, await vraag(null)], [een, false, een], 'dezelfde vraag houdt zijn sleutel, een andere heeft een eigen');
+  const twee = await vraag(nee), drie = await vraag(null); assert.equal(new Set([een, twee, drie, await vraag(null)]).size, 4, 'er is geantwoord: de volgende vraag is een nieuwe');
+});
+
+test('er is elders iets klaar: het tabblad ververst, maar niet over een voorstel of een ingevulde aanvraag heen', () => {
+  let schermen, geladen = 0; const knoppen = [], veld = {}, body = { dataset: { vluchtTab: 'mijn' } }, leeg = () => ({}), document = { documentElement: { lang: 'nl' }, body, querySelectorAll: wat => { assert.equal(wat, '[data-or-ja],[data-heel-ja],[data-pol-stuur]'); return knoppen; } };
+  deel('vluchten-order.js', 'RTGVluchtOrder', { $: id => veld[id] || null, herlaad: () => { geladen++; } }, { document, RTGVerbinding: leeg, RTGVluchtGevolgen: leeg, RTGReisZoek: leeg, RTGHeelReis: leeg, RTGOrderKaart: c => { schermen = c; return {}; } });
+  const ververst = (tab = 'mijn') => { const was = geladen; schermen.ververs(tab); return geladen > was; };
+  assert.deepEqual([ververst(), ververst('bord')], [true, false], 'alleen het tabblad waar u staat');
+  knoppen.push({ disabled: true }); assert.equal(ververst(), true, 'de knop waarop u net tikte telt niet mee'); knoppen.push({ disabled: false }); assert.equal(ververst(), false, 'een voorstel wacht op uw akkoord'); knoppen.length = 0;
+  veld['#chVraag'] = { disabled: false }; veld['#chBest'] = { value: '' }; assert.equal(ververst(), true, 'een lege aanvraag'); veld['#chBest'].value = 'Formentera'; assert.equal(ververst(), false, 'een ingevulde aanvraag');
+  veld['#chVraag'].disabled = true; assert.equal(ververst(), true, 'die is net verstuurd');
 });
 
 test('Mijn reizen: inchecken kan alleen op een boeking die nog staat', async () => {

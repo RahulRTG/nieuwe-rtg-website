@@ -7,12 +7,13 @@
 
 const { maakSleutel } = require('../../db/economische-identiteit');
 const { bevestigdeBoeking } = require('./betaalbewijs');
+const geduldig = require('./geduld');
 
 module.exports = (ctx) => {
   const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
   const idemVan = (r, d) => 'hr:' + r.id + ':' + d.id;
-  const order = (session, r, d, meer) => lucht().orderMaak(session, codenaamVan(session.key),
-    Object.assign({ id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, kenmerk: d.kenmerk, bron: d.bron, idem: idemVan(r, d) }, meer));
+  const order = geduldig((session, r, d, meer) => lucht().orderMaak(session, codenaamVan(session.key),
+    Object.assign({ id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, kenmerk: d.kenmerk, bron: d.bron, idem: idemVan(r, d) }, meer)));
   /* Wat er vastligt: waar het staat, en wat het daar kost. Het bedrag uit het plan
      maakt plaats voor dat van de rit of het kaartje zelf. */
   const vast = (soort, ref, prijs) => ({ ok: true, vast: Object.assign({ ref, bron: soort + ':' + ref }, prijs == null ? {} : { prijs }) });
@@ -40,15 +41,19 @@ module.exports = (ctx) => {
     },
     async taxi(session, r, d, punten) { return ritMaak(session, r, d, punten, d.vertrekAt); },
     async kaartje(session, r, d) {
-      const uit = await kaartKoop(session, { vervoerder: d.vervoerder, lijnId: d.lijnId, van: d.halteVan, naar: d.halteNaar,
+      const koop = () => kaartKoop(session, { vervoerder: d.vervoerder, lijnId: d.lijnId, van: d.halteVan, naar: d.halteNaar,
         product: 'enkel', idem: idemVan(r, d) }, { vanaf: d.vertrekAt, prijs: d.prijs, stil: true });
+      let uit = await koop();
+      /* "Nog niet bevestigd" is geen nee. Ging de opslag dicht tijdens het betalen (./geduld),
+         dan maakt dezelfde aankoop het af: die kijkt eerst wat er al betaald is. */
+      for (let nog = 2; nog && uit.status === 503; nog--) uit = await koop();
       return uit.error ? uit : vast('kaartje', uit.kaartje.id, uit.kaartje.prijs);
     }
   };
 
   const onbevestigd = () => ({ status: 503, error: 'De terugbetaling is niet bevestigd; rond dezelfde reis opnieuw af.' });
   const LAAT_LOS = {
-    async vlucht(session, r, d) {
+    vlucht: geduldig(async (session, r, d) => {
       const w = { soort: 'annuleer', idem: 'terug:' + idemVan(r, d) };
       const v = await lucht().orderVoorstel(session, d.ref, w);
       /* Is de order er niet of al geannuleerd, dan is hij los. Kan annuleren hier niet
@@ -56,7 +61,7 @@ module.exports = (ctx) => {
       if (v.error) return v.status === 404 || /^Deze order is geannuleerd/.test(v.error) ? { ok: true } : v.status === 409 ? { ok: true, blijft: v.error } : v;
       return lucht().orderWijzig(session, d.ref, Object.assign(w, { versie: v.voorstel.versie, verschil: v.voorstel.verschil, kenmerk: v.voorstel.kenmerk,
         bijkomend: v.voorstel.gevolgen.bijkomend }));
-    },
+    }),
     /* EEN RIT DIE ER NIET IS, IS ER NOOIT GEKOMEN. Op PostgreSQL ligt een rit pas vast
        samen met `geboekt` (./heelreis, rondAf). Viel de server ervoor om, dan bestaat hij
        nergens: er komt geen chauffeur en er is niets betaald. */

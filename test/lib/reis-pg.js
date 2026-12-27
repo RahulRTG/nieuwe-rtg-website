@@ -1,5 +1,5 @@
 /* EEN SERVER OP EEN EIGEN, LEGE POSTGRESQL, voor de proeven onder de reis
-   (test/reis-opslag.pg.test.js en test/reis-antwoord.pg.test.js).
+   (test/reis-opslag.pg.test.js, test/reis-antwoord.pg.test.js en test/reis-tegelijk.pg.test.js).
 
    De server draait zoals in productie. Wat er misgaat komt van buitenaf, met een trigger
    in de database: een schrijfactie die wacht tot wij klaar zijn (`houdOp`), een server die
@@ -49,11 +49,14 @@ module.exports = async bron => {
     return { token, key: 'user-' + rows[0].id, codenaam: reg.state.user.codename };
   }
 
-  /* Zolang `werk` loopt doet elke schrijfactie waarvoor `als` geldt eerst `doe`. */
+  /* Zolang `werk` loopt doet elke schrijfactie waarvoor `als` geldt eerst `doe`. Elk heeft
+     een eigen naam, dus een schrijfactie kan wachten terwijl een andere wordt geweigerd. */
+  let breuken = 0;
   async function met(als, doe, werk) {
-    await pool.query(`CREATE FUNCTION reis_breuk() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF (${als}) THEN ${doe} END IF; RETURN NEW; END $$`);
-    await pool.query('CREATE TRIGGER reis_breuk BEFORE INSERT OR UPDATE ON kv FOR EACH ROW EXECUTE FUNCTION reis_breuk()');
-    try { return await werk(); } finally { await pool.query('DROP TRIGGER reis_breuk ON kv'); await pool.query('DROP FUNCTION reis_breuk()'); }
+    const naam = 'reis_breuk_' + (++breuken);
+    await pool.query(`CREATE FUNCTION ${naam}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF (${als}) THEN ${doe} END IF; RETURN NEW; END $$`);
+    await pool.query(`CREATE TRIGGER ${naam} BEFORE INSERT OR UPDATE ON kv FOR EACH ROW EXECUTE FUNCTION ${naam}()`);
+    try { return await werk(); } finally { await pool.query(`DROP TRIGGER ${naam} ON kv`); await pool.query(`DROP FUNCTION ${naam}()`); }
   }
   /* pg_locks toont de sloten van alle databases op deze PostgreSQL; de onze telt. */
   const WACHT = "SELECT count(*)::int AS n FROM pg_locks WHERE locktype='advisory' AND classid=4711 AND objid=1 AND NOT granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database())";

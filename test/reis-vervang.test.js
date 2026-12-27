@@ -5,6 +5,7 @@
      dezelfde plaats dat open is, te zien is en plaats heeft;
    - tot welke prijs, en wat er nooit vanzelf gaat (geld, een verlopen dag);
    - wat er staat na een ja, na een nee, na een dubbele tik en na "terug";
+   - dat twee gelijke vragen op hetzelfde moment niet samen in de opslag komen;
    - wat een ander huis over het lid te weten krijgt: de notitie niet.
    Draai los: node --test test/reis-vervang.test.js */
 'use strict';
@@ -175,6 +176,17 @@ test('een andere tafel vragen: een aanvraag tegelijk, en een dubbele tik doet ni
   assert.deepEqual(w.vraag('weg', 'T1', 11), { status: 404, error: 'Reservering niet gevonden.' }); assert.deepEqual(w.vraag(ander, 'T7', 11), { status: 409, error: 'Deze tafel is intussen niet meer vrij.', staat: true });
   const los = tafels(), mijn = los.eet('T1', 10); los.op(los.eet('T2', 11, { personen: 1 })).customerKey = 'ander'; assert.equal(los.vraag(mijn, 'T1', 11).herhaald, undefined, 'een gewone tafel van een ander lid is niet onze aanvraag'); assert.deepEqual(los.staat(), ['T1 aangevraagd', 'T1 bevestigd', 'T2 bevestigd']);
   w.zetVol(true); assert.deepEqual(w.vraag(ander, 'T2', 12), { status: 409, error: 'Vol.', staat: true }); w.zetVol(false); w.op(ander).status = 'geannuleerd'; assert.deepEqual(w.vraag(ander, 'T2', 12), { status: 409, error: 'Deze reservering is al geannuleerd.' });
+});
+test('twee gelijke vragen op hetzelfde moment: de opslag weigert de tweede; vragen om iets anders gaan wel samen', () => {
+  const { voegVeilig } = require('../server/pg/verzoekmerge'), kopie = x => structuredClone(x);
+  for (const [w, naam, eerst, vraag] of [[hotels(), 'verblijven', (w, i) => w.slaap('A', ['r1', 'r2'][i], 10, 12), (w, id, i) => w.vraag(id, ['A:r1', 'A:r2'][i], 13, 15)],
+    [tafels(), 'reserveringen', (w, i) => w.eet(['T1', 'T2'][i], 10), (w, id, i) => w.vraag(id, ['T1', 'T2'][i], 11)]]) {
+    const ids = [0, 1].map(i => eerst(w, i)), basis = kopie(w.db.data[naam]); let n = 0;
+    /* Elk verzoek begint met wat er lag, en ziet de ander niet. Een vers nummer hoort bij een verse aanvraag. */
+    const los = i => { const rij = w.db.data[naam]; rij.splice(0, rij.length, ...kopie(basis)); assert.ok(vraag(w, ids[i], i).ok); const na = kopie(rij), nieuw = na.find(x => x.vervangt === ids[i]), was = nieuw.id; nieuw.id = 'vers' + (++n); for (const x of na) if (x.vervangVraag === was) x.vervangVraag = nieuw.id; return na; };
+    assert.throws(() => voegVeilig(basis, los(0), los(0), naam), { code: 'PG_REQUEST_CONFLICT' }, naam);
+    assert.deepEqual(voegVeilig(basis, los(0), los(1), naam).filter(x => x.vervangt).map(x => x.vervangt).sort(), ids.slice().sort(), naam);
+  }
 });
 test('neemt het lid de andere tijd aan die de zaak voorstelt, dan vervalt de oude tafel; zegt het nee, dan staat die er nog', () => {
   for (const [antwoord, staat] of [[true, ['T1 bevestigd']], [false, ['T1 bevestigd']]]) {

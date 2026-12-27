@@ -5,14 +5,15 @@
    terwijl er al van alles is gebeurd. Wat hier bewezen wordt:
    1. HET SCHERM VRAAGT HET ZELF NOG EENS (de echte public/apps/vluchten-net.js), en daarna
       is alles precies een keer gebeurd. Elk pad dat daar wordt herhaald, komt hier langs.
-   2. VALT DE SERVER OM, dan maakt de volgende tik af wat er nog lag.
+   2. VALT DE SERVER OM, dan maakt de volgende tik af wat er nog lag. VALT ALLEEN DE
+      VERBINDING WEG, dan maakt de server het zelf af.
    3. EEN BERICHT BIJ IETS DAT AL VASTLIGT, KOMT AAN: ook als de bak van het lid vol is en
       hij hem net leest, en ook als wie het veroorzaakte zelf een weigering krijgt.
    Draai los: DATABASE_URL=postgres://... node --test test/reis-antwoord.pg.test.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const reisPg = require('./lib/reis-pg'), { dag, ANTWOORD } = reisPg;
+const reisPg = require('./lib/reis-pg'), { dag, ANTWOORD } = reisPg, { wachtOpWaarde } = require('./helper');
 const bron = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!bron, 'een mislukt antwoord op PostgreSQL vereist een echte database');
 
@@ -31,7 +32,7 @@ test('ligt de wijziging vast en mislukt het antwoord, dan telt alles een keer en
     const ops = await zaak('LUCHT'), kantoor = await w.kantoor();
     for (const id of ['partner_contracts', 'public_transport_ticketing']) await goed('/api/office/mob/module/zet', { id, aan: true }, kantoor);
     await goed('/api/office/mob/overeenkomst', { vervoerder: 'TRANSIT', van: '2020-01-01', tot: '2099-12-31', producten: ['enkel'], lijnen: ['L1'], getekendDoor: 'J. Directeur' }, kantoor);
-    const vlucht = async (nummer, d, tijd, prijs = 12900) => { const id = (await goed('/api/lucht/vlucht/maak', { nummer, soort: 'vertrek', bestemming: 'Porto', datum: dag(d), tijd }, ops)).vlucht.id; await goed('/api/lucht/verkoop/zet', { id, stoelen: 10, prijs, aankomst: PORTO }, ops); return id; };
+    const vlucht = async (nummer, d, tijd, prijs = 12900, bestemming = 'Porto', aankomst = PORTO) => { const id = (await goed('/api/lucht/vlucht/maak', { nummer, soort: 'vertrek', bestemming, datum: dag(d), tijd }, ops)).vlucht.id; await goed('/api/lucht/verkoop/zet', { id, stoelen: 10, prijs, aankomst }, ops); return id; };
     f.a = await vlucht('RA1', 5, '15:00'); f.b = await vlucht('RA2', 6, '15:00'); f.heen = await vlucht('RA3', 9, '08:00');
     f.terug = (await goed('/api/lucht/vlucht/maak', { nummer: 'RA4', soort: 'aankomst', bestemming: 'RTG Airport', datum: dag(9), tijd: '19:00' }, ops)).vlucht.id;
     await goed('/api/lucht/verkoop/zet', { id: f.terug, stoelen: 10, prijs: 9900, vertrek: Object.assign({ plaats: 'Porto' }, PORTO) }, ops);
@@ -47,19 +48,20 @@ test('ligt de wijziging vast en mislukt het antwoord, dan telt alles een keer en
     const geld = async () => { const b = await bak('payBoekingen') || []; return ['ovkaart', 'ovteruggave'].map(soort => som(b.filter(x => x.soort === soort).map(x => x.centen))); };
     const berichten = async titel => (await goed('/api/notifications', {}, token)).notifications.filter(n => n.title === titel).length;
     const akkoord = async (wens, idem) => { const v = (await goed('/api/member/vluchten/order/voorstel', wens, token)).voorstel; return Object.assign({ versie: v.versie, verschil: v.verschil, kenmerk: v.kenmerk, bijkomend: v.gevolgen.bijkomend, vervang: [], idem }, wens); };
-    const plan = async (vluchtId, ov) => { const p = await goed('/api/mob/heelreis/plan', { vluchtId, aantal: 2, van: VAN, naar: NAAR }, token), taxi = o => o.etappes.every(e => e.wijze === 'taxi');
+    const plan = async (vluchtId, ov, naar = NAAR) => { const p = await goed('/api/mob/heelreis/plan', { vluchtId, aantal: 2, van: VAN, naar }, token), taxi = o => o.etappes.every(e => e.wijze === 'taxi');
       const voor = p.voor.opties.find(o => (ov ? o.id === 'ov-TRANSIT-L1' : taxi(o))), na = p.na.opties.find(taxi); assert.ok(voor && na, 'het vervoer is te boeken');
-      return { voor, na, lijf: { vluchtId, aantal: 2, van: VAN, naar: NAAR, voor: voor.id, na: na.id, totaal: 2 * p.vlucht.prijs + voor.prijs + na.prijs, kenmerk: p.vlucht.kenmerk } }; };
+      return { voor, na, lijf: { vluchtId, aantal: 2, van: VAN, naar, voor: voor.id, na: na.id, totaal: 2 * p.vlucht.prijs + voor.prijs + na.prijs, kenmerk: p.vlucht.kenmerk } }; };
 
     const reis = async () => (await bak('mobHeleReizen') || []).filter(x => x.status === 'geboekt');
     await t.test('een hele reis: geboekt, verplaatst, bijgewerkt en geannuleerd, elke keer met een mislukt antwoord', async () => {
       const p = await plan(f.a, true), r = await mis('/api/mob/heelreis/boek', Object.assign({ idem: 'reis-1' }, p.lijf)); assert.equal(r.herhaald, true); assert.deepEqual((await reis()).map(x => x.id), [r.id], 'een reis');
       assert.deepEqual([await geld(), (await ritten()).length, (await bak('mobKaartjes')).length], [[p.voor.prijs, 0], 1, 2], 'een keer betaald, een rit en twee kaartjes');
-      const oid = (await reis())[0].onderdelen.find(d => d.soort === 'vlucht').ref, [rit] = await ritten();
+      /* De rit blijft even lang voor de vlucht. In uren is dat niet altijd een dag later: de klok kan er net tussen verzet worden. */
+      const aanloop = async () => (await reis())[0].vertrekAt - Date.parse((await ritten())[0].vertrekWens), oid = (await reis())[0].onderdelen.find(d => d.soort === 'vlucht').ref, [rit] = await ritten(), was = await aanloop();
 
       const na = await mis('/api/member/vluchten/order/wijzig', await akkoord({ id: oid, soort: 'verplaats', vluchtId: f.b }, 'wissel-1')); assert.deepEqual([na.herhaald, na.vervoer], [true, { verzet: 1, mislukt: [] }], 'de rit gaat bij de herhaling mee');
       let o = await order(oid); assert.deepEqual([o.heen, o.versie, o.historie.filter(h => /^Verplaatst naar/.test(h.wat)).length], [f.b, 2, 1]);
-      const tweede = await ritten(); assert.equal(tweede.length, 1, 'een rit en niet twee'); assert.equal(Date.parse(tweede[0].vertrekWens) - Date.parse(rit.vertrekWens), 86400000);
+      const tweede = await ritten(); assert.equal(tweede.length, 1, 'een rit en niet twee'); assert.deepEqual([await aanloop(), ...[rit, tweede[0]].map(x => x.vertrekWens.slice(0, 10))], [was, dag(5), dag(6)]);
 
       await goed('/api/lucht/vlucht/vertraag', { id: f.b, minuten: 60, reden: 'mist' }, ops);
       const kijk = await scherm('/api/mob/heelreis/bijwerken', { id: r.id }); assert.deepEqual(zei, [200]);
@@ -86,6 +88,22 @@ test('ligt de wijziging vast en mislukt het antwoord, dan telt alles een keer en
       await mis('/api/member/vluchten/charter', { soort: 'helikopter', bestemming: 'Formentera', tijd: '15:00', idem: 'heli-1' }); assert.equal((await bak('luchthaven')).charters.length, 1, 'een aanvraag');
     });
     assert.deepEqual([...gedaan].sort(), [...HERHAALT].sort(), 'alles wat het scherm zelf herhaalt, is hier langsgekomen');
+
+    await t.test('de verbinding valt weg terwijl een hele reis wordt geboekt: de server maakt hem af, en de volgende tik vindt hem', async () => {
+      const eerst = await geld(), kaartjes = (await bak('mobKaartjes')).length, p = await plan(f.a, true), lijf = Object.assign({ idem: 'reis-4' }, p.lijf), stop = new AbortController();
+      const tik = () => w.vraag('/api/mob/heelreis/boek', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(lijf), signal: stop.signal }).then(r => r.status, () => 'weg');
+      /* Halverwege, bij de eerste betaling, haakt het scherm af; daarna pas gaat de server verder. */
+      assert.equal(await w.houdOp("NEW.key='payBoekingen'", tik, async () => { stop.abort(); for (let i = 0; i < 5; i++) await w.vraag('/api/ready'); }), 'weg');
+      const [r] = await wachtOpWaarde(async () => { const alle = await reis(); return alle.length && alle; }, { ms: 15000, wat: 'de reis die de server alleen afmaakt' }), nog = await goed('/api/mob/heelreis/boek', lijf, token);
+      assert.deepEqual([nog.herhaald, nog.id, (await reis()).length, await geld(), (await ritten()).length, (await bak('mobKaartjes')).length], [true, r.id, 1, [eerst[0] + p.voor.prijs, eerst[1]], 1, kaartjes + 2]);
+      await goed('/api/member/vluchten/order/wijzig', await akkoord({ id: r.onderdelen.find(d => d.soort === 'vlucht').ref, soort: 'annuleer' }, 'weg-4'), token); assert.equal((await ritten()).length, 0);
+    });
+
+    await t.test('een hele reis naar een land met een visum, en het antwoord mislukt: de taak staat er, een keer', async () => {
+      const MUMBAI = { label: 'Luchthaven Mumbai', lat: 19.09, lng: 72.87, minuten: 600 }, id = await vlucht('RA5', 60, '10:00', 50000, 'Mumbai, India', MUMBAI), taken = async () => Object.values(await bak('agendas') || {}).flat().filter(x => /^reis:/.test(x.bron || '')).map(x => x.titel);
+      assert.deepEqual(await taken(), []); await mis('/api/mob/heelreis/boek', Object.assign({ idem: 'reis-5' }, (await plan(id, false, { lat: 19.1, lng: 72.9, label: 'Hotel in Mumbai' })).lijf)); assert.deepEqual((await taken()).map(x => /visum/i.test(x)), [true], JSON.stringify(await taken()));
+      const [r] = await reis(); await goed('/api/member/vluchten/order/wijzig', await akkoord({ id: r.onderdelen.find(d => d.soort === 'vlucht').ref, soort: 'annuleer' }, 'weg-5'), token);
+    });
 
     await t.test('de server valt om terwijl hij het lid over de vertraging bericht: dezelfde tik telt niet dubbel, en het bericht komt', async () => {
       const LAAT = 'U landt te laat voor uw terugreis', tik = async () => post('/api/lucht/vlucht/vertraag', { id: f.heen, minuten: 600, reden: 'mist', idem: 'tik-1' }, await zaak('LUCHT')), staat = async () => (await bak('luchthaven')).vluchten.find(x => x.id === f.heen).vertraging.minuten;

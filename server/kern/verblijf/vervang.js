@@ -47,6 +47,9 @@ module.exports = (ctx, { boek, annuleer }) => {
       notitie: supplierCode === oud.supplierCode ? oud.notitie : '' }, oud.id);
     if (uit.error) return uit;
     Object.assign(uit.verblijf, { vervangt: oud.id, vervangMax: max, vervangGeweigerd: geweigerd });
+    /* Komen er twee gelijke vragen tegelijk (een scherm dat zelf herhaalt), dan zetten ze hier
+       elk een ander nummer. Dat weigert de opslag, en de volgende poging vindt de eerste. */
+    oud.vervangVraag = uit.verblijf.id;
     save();
     return { ok: true, titel: o.titel, id: uit.verblijf.id };
   }

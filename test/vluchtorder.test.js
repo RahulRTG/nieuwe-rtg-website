@@ -415,6 +415,9 @@ test('valt de agenda even om, dan zet een tweede tik de visumtaak alsnog, en hoo
   const w = wereld({ notify: melding(key => berichten.push(key)) }, { bijBoeking: async (key, b) => { mag(); taken.push([key, b.ref]); return {}; }, bijAnnulering: async (key, ref) => { mag(); weg.push(ref); } }), a = await w.vlucht('RT1', 5, '10:00', 5, 10000);
   const een = await maak(w, 'x', a, 1, 10000, 'zelfde-tik'); assert.deepEqual([een.ok, taken], [true, []], 'de order staat er'); stuk = false;
   assert.equal((await maak(w, 'x', a, 1, 10000, 'zelfde-tik')).herhaald, true); assert.deepEqual([taken, w.bezet(a.id)], [[['x', een.order.reizigers[0].boekingId]], 1]);
+  /* een hele reis vraagt na een weggevallen antwoord alleen of de order er is; ook dan komt de taak er */
+  taken.length = 0; const zoek = idem => w.lucht.orderMaak(S('x'), 'C x', { id: a.id, aantal: 1, prijs: 10000, idem, zoek: true }); assert.equal((await zoek('zelfde-tik')).order.id, een.order.id);
+  assert.deepEqual([taken, (await zoek('andere-tik')).status, w.bezet(a.id)], [[['x', een.order.reizigers[0].boekingId]], 404, 1], 'en wat er niet is, komt er ook niet');
   /* en bij een wijziging: de oude taak gaat eraf en de nieuwe erbij, ook als dat pas bij de tweede tik lukt */
   const b = await w.vlucht('RT2', 6, '10:00', 5, 10000), eerst = een.order.reizigers[0].boekingId; stuk = true; const wens = { soort: 'verplaats', vluchtId: b.id }, p = (await w.lucht.orderVoorstel(S('x'), een.order.id, wens)).voorstel, tik = () => w.lucht.orderWijzig(S('x'), een.order.id, { ...wens, versie: p.versie, verschil: p.verschil, kenmerk: p.kenmerk, idem: 'zelfde-wijziging' });
   const om = await tik(), nieuw = om.order.reizigers[0].boekingId; assert.deepEqual([om.ok, om.herhaald, taken.length, weg], [true, undefined, 1, []]); stuk = false;

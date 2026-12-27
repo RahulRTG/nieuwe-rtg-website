@@ -47,8 +47,8 @@ function wereld() {
   const o = { id: 'or_1234567890ab', versie: 1, status: 'actief', totaal: 10000, vlucht: { id: 'v1', bestemming: 'Porto', datum: dag(5) }, alternatieven: [{ id: 'v2', datum: dag(6), tijd: '10:00' }], historie: [] };
   const kern = { lucht: { mijnOrders: async key => ({ orders: key === 'lid' ? [o] : [] }), orderVoorstel: async () => (w.nu.dicht ? { status: 409, error: 'Vol.' } : { ok: true, voorstel: { verschil: w.nu.verschil, gevolgen: { bijkomend: w.nu.bijkomend, stil: w.nu.stil, regels: [{ soort: 'verblijf', titel: 'Hotel Geheim', uitkomst: 'keuze', vervang: { totaal: w.nu.kamer, was: 8000 } }] } } }) },
     reisoverzicht: async () => { if (w.tijdens) await w.tijdens(); return { stil: w.over.stil, reizen: w.over.reis ? [Object.assign({ orderId: o.id }, w.over.reis)] : [] }; }, mijnVerblijven: () => w.verblijven };
-  let n = 0;
-  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie: async (naam, werk) => werk(db.data[naam] || (db.data[naam] = {})), crypto: { randomBytes: () => ({ toString: () => 'x' + (++n) }) }, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async c => (c === 'Zwaluw' ? { key: 'lid' } : null), notify: melding((key, m) => w.lid.push(m.body)), notifySupplier: melding((code, m) => w.zaak.push(code + ': ' + m.title)) });
+  let n = 0; const kan = () => { if (w.stil) throw new Error('de opslag is weg'); };   // `w.stil`: er komt geen bericht door
+  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie: async (naam, werk) => werk(db.data[naam] || (db.data[naam] = {})), crypto: { randomBytes: () => ({ toString: () => 'x' + (++n) }) }, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async c => (c === 'Zwaluw' ? { key: 'lid' } : null), notify: melding((key, m) => w.lid.push(m.body), kan), notifySupplier: melding((code, m) => w.zaak.push(code + ': ' + m.title), kan) });
   const S = { key: 'lid' }, vraag = b => p.vraag(S, Object.assign({ orderId: o.id }, b));
   const koppel = async (code, van = 0, tot = 30) => { const r = await p.nodigUit(code, { codenaam: 'Zwaluw', van: dag(van), tot: dag(tot) }); assert.ok(r.ok, r.error); await p.koppel('lid', { id: r.polis.id, ja: true }); return r.polis; };
   const stuur = async () => { const k = await vraag(), r = await vraag({ akkoord: true, versie: k.versie, controle: k.controle }); assert.ok(r.ok, r.error); return r.vraag; };
@@ -161,6 +161,12 @@ test('verandert de prijs, dan noemt RTG geen bedrag meer en is het een nieuwe vr
   /* wat nu niet te lezen of niet te kiezen is, zegt niets over de prijs */
   const drie = await w.stuur(); w.nu.stil = ['vervoer', 'reizen en verblijven']; w.nu.bijkomend = 0; assert.ok((await p.antwoord('A', { id: drie.id, ...ja })).ok);
   w.nu.stil = []; w.nu.verschil = 100; const vier = await w.stuur(); w.nu.dicht = true; assert.ok((await p.antwoord('A', { id: vier.id, ...ja })).ok);
+});
+
+test('komt er geen bericht door, dan gaat het koppelen, vragen en antwoorden gewoon door en staat het bij allebei', async () => {
+  const w = wereld(); w.stil = true; await w.koppel('A'); const v = await w.stuur();
+  assert.deepEqual((await w.p.overzicht('A')).vragen.map(x => x.id), [v.id]); assert.equal((await w.p.antwoord('A', { id: v.id, dekt: { vlucht: true }, max: 2500, rechtstreeks: false, toelichting: 'Extra kosten.' })).ok, true);
+  assert.equal((await w.p.mijn('lid')).vragen[0].stand, 'antwoord'); assert.deepEqual([w.lid, w.zaak], [[], []]);
 });
 
 test('de nieuwste vraag telt, ook als twee servers hun lijsten andersom samenvoegen', async () => {

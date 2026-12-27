@@ -58,9 +58,10 @@ w.RTGOrderKaart = function (c) {
       const idem = w.RTGIdem('orderwijziging'), ja = vak.querySelector('[data-or-ja]');
       vak.querySelector('[data-or-nee]').addEventListener('click', herlaad);
       ja.addEventListener('click', async () => {
-        ja.disabled = true;
-        try { meld(GEVOLG.verslag(await api('/api/member/vluchten/order/wijzig', Object.assign({ versie: p.versie, verschil: p.verschil, kenmerk: p.kenmerk, bijkomend: p.gevolgen.bijkomend, vervang: GEVOLG.keuzes(vak, p.gevolgen), idem }, wens)), wens)); } catch (x) { meld(x.message); }
-        ververs('mijn');
+        ja.disabled = true; let tekst;
+        try { tekst = GEVOLG.verslag(await api('/api/member/vluchten/order/wijzig', Object.assign({ versie: p.versie, verschil: p.verschil, kenmerk: p.kenmerk, bijkomend: p.gevolgen.bijkomend, vervang: GEVOLG.keuzes(vak, p.gevolgen), idem }, wens)), wens); } catch (x) { tekst = x.message; }
+        /* Het voorstel is voorbij, ook als het tabblad nog niet ververst. */
+        meld(tekst); vak.innerHTML = kaart('<p class="ds-detail__status">' + esc(tekst) + '</p>'); ververs('mijn');
       });
       /* Eerst het voorstel, dan de knop: ook wie het laat voorlezen hoort wat er verandert. */
       const kop = vak.querySelector('.ds-kaart__titel'); kop.tabIndex = -1; kop.focus();

@@ -82,7 +82,7 @@ module.exports = (ctx) => {
       l.orders.unshift(o);
       return { ok: true, o };
     });
-    if (uit.error || d.zoek) return uit;
+    if (uit.error) return uit;
     try { await agenda(sess.key, null, uit.order); } catch (e) { /* de order staat er; de visumtaak volgt bij een herhaling of een wijziging */ }
     return uit;
   }

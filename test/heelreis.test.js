@@ -8,7 +8,10 @@
    - een leeg, half of tegenstrijdig antwoord is geen bewijs: niet dat iets er
      ligt, niet dat er niets ligt en niet dat het geld terug is;
    - elk onderdeel dat het lid ziet, wijst naar de boeking bij zijn eigenaar;
-   - dezelfde tik boekt een keer, ook tegelijk;
+   - dezelfde tik boekt een keer, ook tegelijk, en maakt af wat er met een weggevallen
+     antwoord verloren ging;
+   - weet de kaartverkoop niet of een kaartje betaald is, dan vraagt de reis dezelfde
+     aankoop nog eens, en houdt na drie keer op;
    - een andere vlucht neemt de ritten mee, na akkoord en met hun kosten, en
      terug naar de eerste vlucht geeft nieuwe ritten en geen geannuleerde;
    - gaat er iemand niet mee, dan gaat de wagen weg die over is, en meer niet;
@@ -55,7 +58,7 @@ function wereld(breuk = {}, bewaard = null) {
   const orders = new Map(bewaard?.orders), betalingen = new Map(bewaard?.betalingen), terugboekingen = new Map(bewaard?.terugboekingen), boekingen = bewaard?.boekingen || [];
   const kaarten = { get: id => db.data.mobKaartjes.find(k => k.id === id), has: id => !!kaarten.get(id), set: (id, k) => { kaarten.delete(id); db.data.mobKaartjes.push(k); },
     delete: id => { db.data.mobKaartjes = db.data.mobKaartjes.filter(k => k.id !== id); }, values: () => db.data.mobKaartjes.values(), get size() { return db.data.mobKaartjes.length; } };
-  const tel = { stap: 0, geld: 0, koop: 0, bewaar: 0 };
+  const tel = { stap: 0, geld: 0, koop: 0, bewaar: 0, duurzaam: [] };
   let vast = structuredClone(db.data), dood = false;
   const leef = () => { if (dood) throw new Error('uitval'); };
   const telt = soort => { tel[soort]++; if (breuk.sterf && breuk.sterf[0] === soort && --breuk.sterf[1] === 0) { dood = true; leef(); } };
@@ -88,7 +91,7 @@ function wereld(breuk = {}, bewaard = null) {
   const ctx = { klok: () => klokt, nu: () => new Date(klokt).toISOString(), id: p => p + (++teller), schoon: (v, n) => String(v == null ? '' : v).slice(0, n), crypto: require('node:crypto'),
     save() { tel.bewaar++; }, notify: meldingstub((key, m) => berichten.push(m.body)), codenaamVan: () => 'Zwaluw', hierAlsNaam: p => p, lucht: () => lucht, magVerkopen: () => ({ mag: true }), pay,
     opslag: { bak: n => db.data[n], lees: n => db.data[n] }, kaartStand: k => ({ stand: k.terugbetaald && k.terugbetaald.volledig ? 'terugbetaald' : 'geldig' }), kaartMet: id => kaarten.get(id) || null,
-    async bewerkCollectie(vorm, werk) { await null; leef(); const d = {}, namen = Object.keys(vorm); for (const k of namen) d[k] = structuredClone((breuk.pg ? vast : db.data)[k]);
+    async bewerkCollectie(vorm, werk, opties) { await null; leef(); const d = {}, namen = Object.keys(vorm); if (opties?.duurzaam) tel.duurzaam.push(namen.join('+')); for (const k of namen) d[k] = structuredClone((breuk.pg ? vast : db.data)[k]);
       const uit = werk(d); for (const k of namen) { db.data[k] = d[k]; vast[k] = structuredClone(d[k]); } telt('stap'); return uit; },
     reisPlan: (s, b) => ({ ok: true, van: plek('Thuis', 0), naar: plek('Veld', 1), afgevallen: [], opties: breuk.voet ? [{ id: 'voet', naam: 'Te voet en met de bus', totaal: { minuten: 30 },
       etappes: [{ wijze: 'lopen', minuten: 10, van: plek('Thuis', 0), naar: plek('a', 1) }, Object.assign(ov(1), { kaartTeKoop: false, kaartReden: 'geen afspraak' })] }] : [{ id: 'mix', naam: 'Mix', totaal: { minuten: 60 },
@@ -104,7 +107,8 @@ function wereld(breuk = {}, bewaard = null) {
       if (kaarten.has(id)) return { ok: true, kaartje: kaarten.get(id) };
       const f = breek('kaartje', 'leg'); if (f) return f;
       if (!await ctx.bewerkCollectie(VORM, d => !dicht(d) && (d.mobKaartAankopen[id] = { versie: 1 }))) return { status: 409, error: 'Deze aankoop ging niet door.' };
-      betalingen.set(koop.sleutel, rij(ctx.kaartBeweging('Zwaluw', b.vervoerder, 300, koop), 'koop-' + (betalingen.size + 1))); boekingen.push(300); telt('geld');
+      if (!betalingen.has(koop.sleutel)) { betalingen.set(koop.sleutel, rij(ctx.kaartBeweging('Zwaluw', b.vervoerder, 300, koop), 'koop-' + (betalingen.size + 1))); boekingen.push(300); telt('geld'); }
+      if (breuk.onzeker && breuk.onzeker.nr === betalingen.size && breuk.onzeker.keer-- > 0) return { status: 503, error: 'De aankoop is nog niet bevestigd.' };
       if (breuk.naBetalen === betalingen.size) throw new Error('uitval na betalen'); if (breuk.tijdensBetalen) await breuk.tijdensBetalen(id);
       const k = { id, prijs: 300, vervoerder: b.vervoerder, codenaam: 'Zwaluw' };
       return await ctx.bewerkCollectie(VORM, d => !dicht(d) && (delete d.mobKaartAankopen[id], d.mobKaartjes.push(k))) ? { ok: true, kaartje: k } : { status: 503, error: 'De aankoop is nog niet bevestigd.' }; } };
@@ -180,6 +184,31 @@ test('heel of niets: welk onderdeel ook weigert of omvalt, er blijft niets staan
     assert.equal((await w.ctx.heelMijn(S)).reizen.length, 0);
   }
   for (const nr of [1, 7]) { const w = wereld({ naBetalen: nr }); await boek(w); assert.deepEqual(w.open(), LEEG, 'betaald en toen omgevallen: geld terug'); }
+});
+
+test('betaald, en de kaartverkoop weet het even niet: dezelfde aankoop nog eens, en een keer betaald', async () => {
+  for (const nr of [1, 7, 20]) for (const keer of [1, 2]) {
+    const w = wereld({ pg: true, onzeker: { nr, keer } }), r = await boek(w); assert.equal(r.ok, true, r.error); w.herstart();
+    assert.deepEqual([w.open(), w.kaarten.size, w.tel.koop, w.tel.geld], [{ orders: 1, ritten: 4, saldo: 6000 }, 20, 20 + keer, 20], nr + ': ' + keer);
+  }
+  /* blijft het zo, dan houdt het na drie keer op en gaat alles los */
+  const w = wereld({ pg: true, onzeker: { nr: 3, keer: 99 } }), r = await boek(w); assert.equal(r.status, 409); assert.match(r.error, /Alles is teruggedraaid/);
+  assert.deepEqual([w.tel.koop, w.betalingen.size, w.open()], [2 + 3, 3, LEEG]);
+});
+
+test('staat de reis vast en lukt alleen het bericht niet, dan is hij gewoon geboekt', async () => {
+  const w = wereld(); w.ctx.notify.vast = async () => { throw new Error('de opslag is weg'); };
+  const r = await boek(w); assert.deepEqual([r.ok, r.status, w.berichten], [true, undefined, []]); assert.deepEqual(w.open(), { orders: 1, ritten: 4, saldo: 6000 }); assert.equal(w.db.data.mobHeleReizen[0].status, 'geboekt');
+});
+
+test('viel het antwoord weg, dan kijkt dezelfde tik nog eens bij de vlucht (daar hangt de visumtaak aan) en boekt hij niets', async () => {
+  const w = wereld(), gezien = [], lucht = w.ctx.lucht(), echt = lucht.orderMaak; let stuk = false;
+  lucht.orderMaak = (s, c, d) => { gezien.push([!!d.zoek, d.idem]); if (stuk) throw new Error('uitval'); return echt(s, c, d); };
+  const { id } = await boek(w), [eerst] = gezien; assert.equal(eerst[0], false);
+  for (stuk of [false, true]) { assert.deepEqual(await boek(w), { ok: true, herhaald: true, id }, 'ook als dat kijken niet lukt'); assert.deepEqual(gezien.pop(), [true, eerst[1]]); }
+  assert.deepEqual([gezien.length, w.open()], [1, { orders: 1, ritten: 4, saldo: 6000 }]);
+  /* een andere reis op dezelfde sleutel is een nee, en dan kijken we nergens */
+  assert.equal((await boek(w, { aantal: 1, totaal: 1 })).status, 409); assert.equal(gezien.length, 1);
 });
 
 test('loslaten dat niet lukt heet "herstel", en is later zonder dubbel werk af te ronden', async () => {
@@ -264,6 +293,7 @@ test('laat het lid de reis los terwijl hij nog wordt geboekt, dan stopt het boek
 test('ging de boeking niet door, dan geldt een terugbetaald kaartje ook na een herstart niet meer', async () => {
   const w = wereld({ pg: true, kaartjeleg: { nr: 3 } }); assert.equal((await boek(w)).status, 409);
   w.herstart(); assert.deepEqual([...w.kaarten.values()].map(k => (k.terugbetaald || {}).volledig), [true, true], 'het antwoord was een fout, en toch ligt dit vast'); assert.deepEqual(w.open(), LEEG);
+  assert.deepEqual(w.tel.duurzaam, ['mobKaartAankopen+mobKaartjes', 'mobKaartjes', 'mobKaartjes'], 'de gestaakte aankoop en de twee teruggaven vragen de opslag om bewijs dat het er staat');
 });
 
 test('een dag later: de ritten gaan mee, met hun kosten, en een kaartje blijft staan', async () => {
@@ -280,12 +310,14 @@ test('een dag later: de ritten gaan mee, met hun kosten, en een kaartje blijft s
   w.ctx.nieuweVlucht = v;
   assert.equal((await w.ctx.heelMijn(S)).reizen[0].pastNiet, true);
   const id = w.db.data.mobHeleReizen[0].id;
-  assert.equal((await w.ctx.heelBijwerken(S, { id, akkoord: 0 })).status, 409, 'andere kosten dan het lid zag');
+  const anders = await w.ctx.heelBijwerken(S, { id, akkoord: 0 }); assert.deepEqual([anders.status, /kosten zijn intussen veranderd/.test(anders.error)], [409, true], 'andere kosten dan het lid zag');
   assert.equal((await w.ctx.heelBijwerken(S, { id, akkoord: 750 })).verzet, 4);
+  const KLAAR = { status: 409, error: 'Er valt niets meer bij te werken. Kijk bij Mijn reizen hoe uw vervoer nu staat.' }; assert.deepEqual(await w.ctx.heelBijwerken(S, { id, akkoord: 750 }), KLAAR, 'nog eens dezelfde tik: het is al gebeurd');
   assert.equal(w.open().ritten, 4, 'vier nieuwe, vier oude los');
   assert.ok(w.db.data.mobOpdrachten.some(o => o.status === 'aangevraagd' && o.vertrek === later(oud)));
   assert.equal((await w.ctx.heelVolg(S, order, v)).verzet, 0, 'nog een keer doet niets');
   await w.ctx.heelVolg(S, order, null); assert.equal(w.open().ritten, 0, 'de vlucht vervalt: de ritten ook');
+  for (const akkoord of [undefined, 750]) assert.deepEqual(await w.ctx.heelBijwerken(S, { id, akkoord }), KLAAR, 'ook als de hele reis intussen weg is');
 });
 
 test('kan de vlucht niet meer los, dan gaat de rest los en leest het lid waarom; en nog eens geeft hetzelfde', async () => {
@@ -296,6 +328,9 @@ test('kan de vlucht niet meer los, dan gaat de rest los en leest het lid waarom;
   /* de server viel om, het lid checkte in en rondt daarna pas af */
   const q = wereld(); await boek(q); const hang = q.db.data.mobHeleReizen[0]; hang.status = 'bezig'; q.vooruit(121000); q.dicht(waarom);
   assert.deepEqual(await q.ctx.heelLoslaten(S, hang.id), { ok: true, id: hang.id, blijft: zin }); assert.deepEqual(q.open(), { orders: 1, ritten: 0, saldo: 0 }); assert.equal(q.db.data.mobHeleReizen[0].status, 'mislukt');
+  /* is de order er helemaal niet meer, dan valt er niets los te laten */
+  const g = wereld(); await boek(g); const leeg = g.db.data.mobHeleReizen[0]; leeg.status = 'bezig'; g.vooruit(121000); g.ctx.lucht().orderVoorstel = async () => ({ status: 404, error: 'Order niet gevonden.' });
+  assert.deepEqual(await g.ctx.heelLoslaten(S, leeg.id), { ok: true, id: leeg.id }); assert.equal(g.db.data.mobHeleReizen[0].status, 'mislukt');
   /* weten we niet of de vlucht los is, dan is het geen reden maar een storing */
   const s = wereld(); await boek(s); s.db.data.mobHeleReizen[0].status = 'bezig'; s.vooruit(121000); s.ctx.lucht().orderVoorstel = async () => ({ status: 503, error: 'even niet' });
   const nee = await s.ctx.heelLoslaten(S, s.db.data.mobHeleReizen[0].id); assert.equal(nee.status, 503); assert.equal(Object.hasOwn(nee, 'blijft'), false); assert.equal(s.db.data.mobHeleReizen[0].status, 'herstel');
@@ -762,6 +797,13 @@ test('Reisboekingsuitkomst: weigering na een verloren ontvangst bewijst geen afw
   const q = w.herladen();
   assert.equal((await q.ctx.heelLoslaten(S, uit.id)).ok, true);
   assert.equal(q.kaarten.size, 1); assert.equal(q.terugboekingen.size, 1); assert.deepEqual(q.open(), LEEG);
+});
+
+test('Reisboekingsuitkomst: "niets gevonden" telt alleen als het er zonder voorbehoud staat', async () => {
+  for (const half of [{ niets: 'misschien' }, { niets: 1 }, { ok: true }]) {
+    const w = wereld(); verlies(w, () => { throw new Error('antwoord kwijt na betalen'); }, ['legVast']); verlies(w, () => half, ['zoek']);
+    const uit = await boek(w); assert.deepEqual([uit.status, w.db.data.mobHeleReizen[0].status, w.open().saldo], [503, 'herstel', 300], JSON.stringify(half));
+  }
 });
 
 for (const [naam, antwoord] of onzekereReisantwoorden.filter(([n]) => ['leeg', 'zonder bewijs', 'tegenstrijdig'].includes(n)))

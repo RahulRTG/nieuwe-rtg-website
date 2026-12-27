@@ -105,6 +105,45 @@ test('writeHead en flushHeaders blijven dicht tot COMMIT en publiceren pas daarn
   } finally { grens.stop(); await s.stop(); }
 });
 
+test('haakt de client af, dan loopt het verzoek door en ligt zijn werk gewoon vast; alleen een open stroom eindigt', async () => {
+  state.setRuweData({ bewijs: [] });
+  let commits = 0, effect = 0;
+  const motor = {
+    async commitVerzoek(data, wijzigingen) {
+      commits++; for (const w of wijzigingen) data[w.sleutel] = JSON.parse(w.waardeJson); return { geschreven: wijzigingen.length };
+    },
+    pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => state.getRuweData(), openstaandeWijzigingen: () => []
+  };
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor, slot: fn => fn(), basisKlaar: () => true });
+  grens.gestart();
+  const app = web(); app.use(grens.middleware()); app.use(web.json());
+  const belofte = () => { let ja; const p = new Promise(r => { ja = r; }); return { p, ja }; };
+  let binnen, weg, uit;
+  /* De client hangt op zodra hij binnen is; pas als dat hier aankwam, gaat de route verder. */
+  const opgehangen = res => new Promise(r => res.on('close', () => setImmediate(r)));
+  app.post('/api/werk', async (req, res) => {
+    const dicht = opgehangen(res); binnen.ja(); await dicht;
+    const ctx = context.huidige(), eigen = context.noteerSave();
+    state.db.data.bewijs.push({ id: 'na-het-ophangen' }); const hoort = context.haakNaCommit(() => { effect++; weg.ja(); });
+    uit = { open: ctx.open, eigen }; res.status(req.body.nee ? 409 : 200).json({ ok: !req.body.nee }); if (req.body.nee || !hoort) setImmediate(weg.ja);
+  });
+  app.get('/api/stroom', async (_req, res) => {
+    const ctx = context.huidige(), dicht = opgehangen(res); res.write('data: 1\n\n'); await dicht; uit = { open: ctx.open }; weg.ja();
+  });
+  const s = await luister(app);
+  const hangOp = async (method, pad, body) => {
+    binnen = belofte(); weg = belofte(); const req = http.request(s.basis + pad, { method, headers: { 'content-type': 'application/json' } }, () => binnen.ja());
+    req.on('error', () => {}); req.end(body); await binnen.p; req.destroy(); await weg.p;
+  };
+  try {
+    await hangOp('POST', '/api/werk', '{}');
+    assert.deepEqual([uit, commits, effect, state.getRuweData().bewijs], [{ open: true, eigen: true }, 1, 1, [{ id: 'na-het-ophangen' }]], 'het verzoek legde zijn werk zelf vast');
+    assert.equal(grens.klaar(), true, 'en de schrijfpoort bleef open voor iedereen');
+    await hangOp('POST', '/api/werk', '{"nee":true}'); assert.deepEqual([commits, effect, state.getRuweData().bewijs.length], [1, 1, 1], 'een weigering legt ook dan niets vast');
+    await hangOp('GET', '/api/stroom'); assert.deepEqual(uit, { open: false }, 'een stroom heeft geen eind meer voor zich');
+  } finally { grens.stop(); await s.stop(); }
+});
+
 test('een muterende 302 commit duurzaam; een redirect vertrekt pas daarna', async () => {
   state.setRuweData({ bewijs: [] });
   let commits = 0, effect = 0;

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T12:15:46.679Z",
-  "commit": "eb69b11bf",
+  "op": "2026-12-27T12:26:57.751Z",
+  "commit": "307fca408",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -4526,6 +4526,7 @@
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
     "server/opzet/thuistoegang.js",
+    "server/opzet/toegangsmigratie-bronnen.js",
     "server/opzet/toegangsmigraties.js",
     "server/opzet/transactietoegang.js",
     "server/opzet/trust-bewijs.js",

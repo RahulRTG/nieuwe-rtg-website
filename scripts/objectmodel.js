@@ -25,8 +25,8 @@
    1. Per kernmodule worden de VORMEN gezocht die hij wegschrijft: een
       object-literaal met een `id` en ten minste vier velden. Dat is precies
       genoeg om een bewaard ding te zijn en te precies om een optiezak te vangen.
-      Commentaar en tekenreeksen gaan er eerst uit (dezelfde wringer als
-      scripts/grenzen.js), anders telt een veldnaam in een uitleg mee.
+      De bestaande AST-parser onderscheidt directe velden van geneste waarden,
+      commentaar en tekenreeksen; veldnamen in uitleg tellen niet mee.
 
    2. DE ENVELOP GAAT ERAF, EN DAT IS DE HELE KUNST. Bijna elke bewaarde rij in
       dit huis draagt `id`, `at`, `naam`, `status`, `door`. Twee vormen die
@@ -53,6 +53,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { parse } = require('./ast/parser');
+const { loop } = require('./ast/walk');
 
 const WORTEL = path.join(__dirname, '..');
 const BRONNEN = ['server/kern', 'server/bedrijf', 'server/school', 'server/papieren'];
@@ -121,18 +123,20 @@ function domeinVan(pad) {
   return d.length > 1 ? 'kern/' + d[1] : 'kern/' + d[0];
 }
 
-/* De vormen in een bron. Alleen literalen ZONDER geneste accolades: een vorm met
-   een sub-object erin wordt zo niet half gelezen, hij wordt niet gelezen. Dat is
-   de goede kant om fout te zitten -- een gemiste vorm verzwakt een conclusie
-   over gedeeldheid, een half gelezen vorm vervuilt hem. */
+/* Alleen expliciete directe velden (naam: waarde), zoals voorheen. Geneste
+   waarden verbergen hun buitenvorm niet en leveren daar geen extra velden aan.
+   De bestaande AST onderscheidt ook objecten van destructuring en blokken.
+   Een parsefout blijft een fout; geen lege meting of terugval naar de oude zeef. */
 function vormenVan(bron) {
-  const s = wring(bron);
   const uit = [];
-  for (const m of s.matchAll(/\{([^{}]{20,1600})\}/g)) {
-    const velden = [...m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g)].map(x => x[1]);
+  loop(parse(bron), n => {
+    if (n.type !== 'ObjectExpression') return;
+    const velden = n.properties.filter(p => p.type === 'Property' && p.kind === 'init' &&
+      !p.computed && !p.method && !p.shorthand && p.key.type === 'Identifier' &&
+      /^[A-Za-z_$][\w$]*$/.test(p.key.name)).map(p => p.key.name);
     const uniek = [...new Set(velden)];
     if (uniek.length >= MIN_VELDEN && uniek.includes('id')) uit.push(uniek);
-  }
+  });
   return uit;
 }
 

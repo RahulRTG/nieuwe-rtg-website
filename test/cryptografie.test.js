@@ -75,6 +75,8 @@ function kopieer(dir, paden) {
     recursive: true, filter: bron => { const n = path.basename(bron); return !NIET.has(n) && (!/\.[a-z0-9]+$/i.test(n) || BRON.test(n)); }
   });
   fs.copyFileSync(path.join(ROOT, NAAM), path.join(dir, NAAM));
+  // de proeven waar de indeling naar verwijst horen te bestaan; test/ gaat verder niet mee
+  for (const { bewijs } of INDELING) if (bewijs) zet(dir, bewijs, lees(ROOT, bewijs));
 }
 
 /* ------------------------------------------ de echte regel, op een echt huis */

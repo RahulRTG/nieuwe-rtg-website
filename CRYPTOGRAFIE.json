@@ -38,42 +38,48 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 48,
+      "bestanden": 43,
       "regels": {
+        "DH": 1,
         "EC": 22,
-        "ECDH": 3,
+        "ECDH": 4,
         "ECDSA": 18,
         "ECDSA-SHA256": 3,
         "ECDSA-SHA384": 2,
         "ECDSA-SHA512": 1,
-        "ES256": 6,
-        "Ed25519": 56,
-        "EdDSA": 1,
+        "ES256": 5,
+        "Ed25519": 55,
         "OKP": 1,
-        "P-256": 18,
-        "RS256": 4,
+        "P-256": 20,
+        "P-384": 1,
+        "RS256": 3,
         "RSA": 20,
         "RSA-OAEP": 1,
         "RSA-PSS": 1,
         "RSA-SHA256": 5,
         "RSA-SHA384": 2,
         "RSA-SHA512": 2,
-        "TLS 1.2 met (EC)DHE": 4
+        "TLS 1.2 met (EC)DHE": 3,
+        "X25519": 1
       }
     },
     "post-kwantum": {
       "betekenis": "asymmetrisch volgens FIPS 203, 204 of 205",
-      "bestanden": 3,
+      "bestanden": 6,
       "regels": {
-        "ML-DSA-87": 6,
+        "ML-DSA-87": 11,
         "ML-KEM-1024": 13,
         "SLH-DSA-SHA2-256s": 5
       }
     },
     "hybride": {
       "betekenis": "een klassieke en een post-kwantumhelft in een schema; beide moeten breken",
-      "bestanden": 0,
-      "regels": {}
+      "bestanden": 1,
+      "regels": {
+        "SecP256r1MLKEM768": 1,
+        "SecP384r1MLKEM1024": 1,
+        "X25519MLKEM768": 1
+      }
     },
     "symmetrisch": {
       "betekenis": "gedeelde sleutel, ook MAC en sleutelafleiding",
@@ -100,9 +106,9 @@
     },
     "verouderd": {
       "betekenis": "ook zonder kwantumcomputer niet meer geschikt voor nieuwe beveiliging",
-      "bestanden": 14,
+      "bestanden": 15,
       "regels": {
-        "MD5": 3,
+        "MD5": 5,
         "RSA-MD5": 1,
         "RSA-SHA1": 1,
         "SHA-1": 11
@@ -111,14 +117,15 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 74,
+    "bestanden": 51,
     "regels": {
+      "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 55,
-      "TLS-server": 6,
+      "TLS-client": 25,
+      "TLS-server": 5,
       "Web Push": 2,
       "WebAuthn": 9,
       "WebRTC": 17
@@ -126,9 +133,9 @@
   },
   "nietOpgelost": {
     "betekenis": "een aanroep met een asymmetrische sleutel waarvan het type niet in de bron staat",
-    "bestanden": 31,
+    "bestanden": 29,
     "regels": {
-      "asymmetrisch, type niet opgelost": 74
+      "asymmetrisch, type niet opgelost": 72
     }
   },
   "dreigingen": {
@@ -142,31 +149,30 @@
       "betekenis": "naast de klassieke helft staat een post-kwantumhelft, en beide zijn verplicht",
       "gebruik": [
         "backup-envelop",
-        "backup-handtekening"
+        "backup-handtekening",
+        "hybride-handtekening"
       ]
     },
     "gepland": {
       "betekenis": "klassiek of verouderd, of een hybride die klassiek ook nog toelaat; `actie` zegt wat er moet gebeuren",
       "gebruik": [
         "ankerblok",
-        "auditanker",
         "backup-klassiek",
-        "beheerscripts",
         "cloudflare-tunnel",
         "code-ophalen",
         "database-en-redis",
         "database-md5",
-        "eigen-verbindingen",
+        "eigen-client",
+        "eigenaar-claim",
         "interne-ca",
-        "interne-diensten",
         "kenmerk-met-sha1",
         "leveranciers",
-        "meetpartij",
         "modelmanifest",
+        "noodserver",
         "post-ontvangen",
         "post-versturen",
-        "regelbronnen",
         "releaseketen",
+        "tls-beleid",
         "tls-meting",
         "tls-voordeur",
         "toestelsleutel",
@@ -237,21 +243,6 @@
       }
     },
     {
-      "id": "auditanker",
-      "doel": "Het anker van het auditboek: de handtekening waaraan je later ziet dat het boek niet is herschreven.",
-      "dreiging": [
-        "VERVALSING"
-      ],
-      "fase": "gepland",
-      "actie": "Hybride maken voor de eerste sleutel bestaat. deploy/audit-anker.pub is er nog niet, dus er is niets over te zetten.",
-      "bestanden": {
-        "server/kern/auditboek/anker.js": {
-          "Ed25519": 2,
-          "asymmetrisch, type niet opgelost": 4
-        }
-      }
-    },
-    {
       "id": "backup-envelop",
       "doel": "De versleutelde back-up. De RSA-omslag zit in een ML-KEM-1024-omslag, met de bedoeling dat wie een kopie wil lezen beide moet breken.",
       "dreiging": [
@@ -307,7 +298,7 @@
           "asymmetrisch, type niet opgelost": 8
         },
         "scripts/docker/backup-sleutel.sh": {
-          "Ed25519": 4,
+          "Ed25519": 5,
           "asymmetrisch, type niet opgelost": 2
         },
         "scripts/docker/backup.sh": {
@@ -355,37 +346,11 @@
         "scripts/docker/controle.js": {
           "asymmetrisch, type niet opgelost": 1
         },
+        "scripts/docker/herstel-offline.sh": {
+          "asymmetrisch, type niet opgelost": 1
+        },
         "scripts/docker/herstel.sh": {
           "asymmetrisch, type niet opgelost": 2
-        }
-      }
-    },
-    {
-      "id": "beheerscripts",
-      "doel": "Gereedschap dat met een token naar GitHub, Cloudflare of Hetzner belt, of een openbaar bestand ophaalt.",
-      "dreiging": [
-        "HNDL"
-      ],
-      "fase": "gepland",
-      "actie": "Een token na gebruik intrekken en zo smal mogelijk uitgeven. De groep volgt de standaard van de Node-versie waarmee het script draait.",
-      "bestanden": {
-        "scripts/evidence-base.js": {
-          "TLS-client": 1
-        },
-        "scripts/gewichtvoorstel.js": {
-          "TLS-client": 1
-        },
-        "scripts/grondwacht.js": {
-          "TLS-client": 1
-        },
-        "scripts/navigatie-nederland.js": {
-          "TLS-client": 1
-        },
-        "scripts/turn/dns.js": {
-          "TLS-client": 1
-        },
-        "scripts/turn/vps.js": {
-          "TLS-client": 1
         }
       }
     },
@@ -427,7 +392,7 @@
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "TLS 1.3 als ondergrens en de groep instelbaar maken. Eisen kan pas als de databaseserver een hybride groep kent; tot dan op dezelfde host of een eigen netwerk houden.",
+      "actie": "Voor PostgreSQL `tlsbeleid=hybride` in DATABASE_URL zetten zodra de databaseserver een hybride groep kent; de meegeleverde postgres:16 kan het niet en hoort op het interne netwerk te blijven. Redis kiest hybride als de server het kan; eisen kan daar nog niet.",
       "bestanden": {
         "server/pgwire/tls-verbinding.js": {
           "TLS-client": 1
@@ -465,15 +430,18 @@
     },
     {
       "id": "database-md5",
-      "doel": "De PostgreSQL-client antwoordt als een server om md5-aanmelding vraagt. Een opgenomen antwoord is offline te raden, ook zonder kwantumcomputer.",
+      "doel": "De md5-aanmelding van PostgreSQL. Een opgenomen antwoord is offline te raden, ook zonder kwantumcomputer.",
       "dreiging": [
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "Weigeren, tenzij de verbinding het uitdrukkelijk toestaat; SCRAM-SHA-256 is de gewone weg. In productie gaat een host van buiten alleen over gecontroleerde TLS (server/pgwire/transport.js), dus dit speelt op de eigen machine en het Compose-netwerk. Vraagt een server het wachtwoord zelf, dan stuurt de client dat ook: neem het in hetzelfde besluit mee.",
+      "actie": "De client weigert md5 tenzij require_auth in de verbinding hem noemt, voor een rol die nog een oud wachtwoord heeft. Weghalen zodra geen enkele installatie dat meer nodig heeft.",
       "bestanden": {
         "server/pgwire/client-auth.js": {
-          "MD5": 2
+          "MD5": 3
+        },
+        "server/pgwire/transport.js": {
+          "MD5": 1
         }
       }
     },
@@ -498,38 +466,31 @@
       }
     },
     {
-      "id": "eigen-verbindingen",
-      "doel": "Verbindingen waar RTG aan beide kanten zit: zaakdoos naar cloud, noodserver naar hoofdserver, ankers naar hun bewaarplek. Er gaan sessies, sleutels, zaakgegevens en opdrachten overheen.",
+      "id": "eigen-client",
+      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor en de sonde; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
       "dreiging": [
         "HNDL",
         "VERVALSING"
       ],
       "fase": "gepland",
-      "actie": "Hier kan de hybride groep een eis zijn, want beide kanten zijn van RTG. Daarvoor https afdwingen en een eigen client gebruiken; fetch kan geen groep eisen en niet zeggen welke er is afgesproken. Een opdracht aan de zaakdoos hoort daarnaast zelf getekend te zijn.",
+      "actie": "Houd RTG_TLS_INTERN_VOORKEUR leeg: elke host daarin mag terugvallen. Een opdracht aan de zaakdoos en een regeltabel van RTG zelf horen daarnaast getekend te zijn, zodat hun echtheid niet aan het certificaat hangt.",
       "bestanden": {
-        "server/kern/auditboek/ankersink.js": {
-          "TLS-client": 1
-        },
-        "server/kern/zaakdoos/beheer.js": {
-          "TLS-client": 2
-        },
-        "server/kern/zaakdoos/index.js": {
-          "TLS-client": 1
-        },
-        "server/kern/zaakdoos/netwerk.js": {
-          "TLS-client": 5
-        },
-        "server/kern/zaakdoos/proxy.js": {
-          "TLS-client": 1
-        },
-        "server/kern/zaakdoos/synchronisatie.js": {
+        "server/lib/haal.js": {
           "TLS-client": 3
-        },
-        "server/lib/ankerpost.js": {
+        }
+      }
+    },
+    {
+      "id": "eigenaar-claim",
+      "doel": "De eerste aanmelding van de eigenaar, tegen de server op dezelfde machine.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "Binnen een host is dit geen lek. Draait het ooit tegen een andere host, dan hoort het de eigen client met `intern` te gebruiken.",
+      "bestanden": {
+        "scripts/eigenaar-claim.js": {
           "TLS-client": 1
-        },
-        "server/nood.js": {
-          "TLS-client": 2
         }
       }
     },
@@ -550,6 +511,27 @@
       }
     },
     {
+      "id": "hybride-handtekening",
+      "doel": "De ene plek waar Ed25519 en ML-DSA-87 samen onder een stuk staan. Het auditanker tekent alleen zo; de releaserollen doen het zodra hun tweede anker er is.",
+      "dreiging": [
+        "VERVALSING"
+      ],
+      "fase": "hybride",
+      "actie": "De samenstelling laten beoordelen door een onafhankelijke cryptograaf. De sleutels van het auditanker maakt de eigenaar (deploy/TRUST.md); tot dan weigert productie op PostgreSQL te starten.",
+      "bestanden": {
+        "server/lib/hybride-handtekening.js": {
+          "Ed25519": 2,
+          "asymmetrisch, type niet opgelost": 6
+        }
+      },
+      "naast": {
+        "server/lib/hybride-handtekening.js": {
+          "ML-DSA-87": 2
+        }
+      },
+      "bewijs": "test/hybride-handtekening.test.js"
+    },
+    {
       "id": "inloggen-via-provider",
       "doel": "Inloggen met het account van de eigen organisatie. RTG controleert de handtekening van de identiteitsprovider (OpenID Connect en SAML).",
       "dreiging": [
@@ -567,6 +549,7 @@
         "server/sso/jwt.js": {
           "EC": 1,
           "ES256": 1,
+          "P-256": 1,
           "RS256": 1,
           "RSA": 1,
           "asymmetrisch, type niet opgelost": 2
@@ -612,38 +595,6 @@
       }
     },
     {
-      "id": "interne-diensten",
-      "doel": "Aanroepen naar eigen diensten op dezelfde host of in een eigen netwerk: de Rust-motoren, het lokale spraakmodel, de sonde en de eerste aanmelding van de eigenaar.",
-      "dreiging": [
-        "HNDL"
-      ],
-      "fase": "gepland",
-      "actie": "Binnen een host is dit geen lek. Verhuist een dienst naar een andere host, dan geldt wat bij eigen-verbindingen staat.",
-      "bestanden": {
-        "scripts/eigenaar-claim.js": {
-          "TLS-client": 1
-        },
-        "server/kern/command/sonde.js": {
-          "TLS-client": 1
-        },
-        "server/kern/magnaat-motorklant.js": {
-          "TLS-client": 1
-        },
-        "server/kern/motorzekering.js": {
-          "TLS-client": 1
-        },
-        "server/kern/pay/schaduw.js": {
-          "TLS-client": 2
-        },
-        "server/kern/spraaktekst-opname.js": {
-          "TLS-client": 1
-        },
-        "server/kern/spraaktekst.js": {
-          "TLS-client": 1
-        }
-      }
-    },
-    {
       "id": "kenmerk-met-sha1",
       "doel": "ETags, namen van brokken op schijf, een afdruk in de meetkop X-RTG-Staat en in het rondeverslag, en het sleutelkenmerk in een certificaat. Een botsing geeft een verkeerde cache of naam en nooit toegang.",
       "dreiging": [
@@ -677,23 +628,17 @@
     },
     {
       "id": "leveranciers",
-      "doel": "Verbindingen naar diensten van anderen: betalen, KVK, adressen, taalmodellen, de identiteitsprovider, objectopslag, schoolkoppelingen, storingsmeldingen en de pushdienst.",
+      "doel": "Verbindingen naar diensten van anderen met een eigen client: betalen, adressen, taalmodellen, objectopslag, schoolkoppelingen, storingsmeldingen, de identiteitsprovider en de pushdienst.",
       "dreiging": [
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "Hybride vooraan zetten en per dienst vastleggen wat er is afgesproken; de dienst bepaalt of hij het kan. Wat jaren geheim moet blijven, hoort niet naar een dienst die het niet kan.",
+      "actie": "Hybride staat voorop en een klassieke lijn komt per host in het log; de dienst bepaalt of hij het kan. Wat jaren geheim moet blijven, hoort niet naar een dienst die het niet kan.",
       "bestanden": {
-        "server/kern/kvkvoorcontrole.js": {
-          "TLS-client": 1
-        },
         "server/lib/http.js": {
           "TLS-client": 2
         },
         "server/media/s3.js": {
-          "TLS-client": 1
-        },
-        "server/routes/member/partneraanmelding-aanvraag.js": {
           "TLS-client": 1
         },
         "server/school/webhook.js": {
@@ -707,25 +652,6 @@
         },
         "server/webpush.js": {
           "TLS-client": 1
-        }
-      }
-    },
-    {
-      "id": "meetpartij",
-      "doel": "Metingen van een externe meetpartij die in het releasebewijs meetellen.",
-      "dreiging": [
-        "VERVALSING"
-      ],
-      "fase": "gepland",
-      "actie": "Ook de meetpartij moet hybride tekenen. Er is nog geen sleutel vastgelegd, dus de eerste versie kan het meteen zijn.",
-      "bestanden": {
-        "scripts/lib/extern-meter.js": {
-          "Ed25519": 1,
-          "asymmetrisch, type niet opgelost": 1
-        },
-        "server/config/evidence-runner-trust.js": {
-          "Ed25519": 1,
-          "asymmetrisch, type niet opgelost": 2
         }
       }
     },
@@ -747,6 +673,20 @@
         },
         "scripts/toestel-artefact.js": {
           "asymmetrisch, type niet opgelost": 1
+        }
+      }
+    },
+    {
+      "id": "noodserver",
+      "doel": "De noodserver die verkeer naar de hoofdserver doorgeeft: beide kanten zijn van RTG.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "De lijn is alleen hybride, tenzij de host in RTG_TLS_INTERN_VOORKEUR staat. Die uitzondering leeg houden.",
+      "bestanden": {
+        "server/nood.js": {
+          "TLS-client": 2
         }
       }
     },
@@ -786,11 +726,6 @@
           "P-256": 2,
           "RSA": 2,
           "asymmetrisch, type niet opgelost": 1
-        },
-        "server/webauthn/index.js": {
-          "ES256": 1,
-          "EdDSA": 1,
-          "RS256": 1
         }
       }
     },
@@ -801,7 +736,7 @@
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "Hetzelfde beleid als de voordeur, met hybride als voorkeur; nu nemen beide de suitelijst van Node over. Op poort 25 nooit eisen: een server die het niet kan, levert dan niet of onversleuteld af. De mailpoort (server/kern/mailpoort.js) krijgt haar geheim in een kop mee; een handtekening per bericht laat van een opgenomen sessie niets bruikbaars over.",
+      "actie": "Beide volgen het TLS-beleid, met hybride als voorkeur. Op poort 25 nooit eisen: een server die het niet kan, levert dan niet of onversleuteld af. De mailpoort (server/kern/mailpoort.js) krijgt haar geheim in een kop mee; een handtekening per bericht laat van een opgenomen sessie niets bruikbaars over.",
       "bestanden": {
         "server/imap-server.js": {
           "TLS-server": 1
@@ -818,7 +753,7 @@
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "TLS bij de smarthost verplicht maken en de oude suites eruit. De ontvangende server beslist mee, en MTA-STS en DANE ontbreken. Daarom geen geheimen of identiteitsgegevens in de tekst van een mail.",
+      "actie": "TLS bij de smarthost is in productie verplicht, met hybride voorop. De ontvangende server beslist mee, en MTA-STS en DANE ontbreken nog. Daarom geen geheimen of identiteitsgegevens in de tekst van een mail.",
       "bestanden": {
         "infra/aws-ses/template.yaml": {
           "TLS-client": 1
@@ -865,32 +800,6 @@
       }
     },
     {
-      "id": "regelbronnen",
-      "doel": "Openbare regeltabellen (belasting, handel, rechtsvormen, loon) van een ingesteld adres. Ze zijn niet geheim, maar een vervalste tabel rekent verkeerd.",
-      "dreiging": [
-        "VERVALSING"
-      ],
-      "fase": "gepland",
-      "actie": "https afdwingen. Geeft RTG een bron zelf uit, dan het bestand ondertekenen in plaats van op het certificaat te vertrouwen.",
-      "bestanden": {
-        "server/kern/fiscaal/bronnen/index.js": {
-          "TLS-client": 1
-        },
-        "server/kern/fiscaal/regelwacht.js": {
-          "TLS-client": 1
-        },
-        "server/kern/handelsregelwacht.js": {
-          "TLS-client": 1
-        },
-        "server/kern/onderneming/rechtsvormwacht.js": {
-          "TLS-client": 1
-        },
-        "server/kern/payroll/bijwerken.js": {
-          "TLS-client": 1
-        }
-      }
-    },
-    {
       "id": "relay-inlog",
       "doel": "De tijdelijke inlog voor de TURN-relay en de echtheid van STUN-berichten (HMAC-SHA1), en de sleutel van de proefclient (MD5).",
       "dreiging": [
@@ -913,12 +822,12 @@
     },
     {
       "id": "releaseketen",
-      "doel": "De drie vaste sleutels waarmee een build, een bewijsstuk en een promotie worden getekend. Wie ze namaakt, brengt eigen code als RTG-release naar buiten.",
+      "doel": "De drie vaste sleutels waarmee een build, een bewijsstuk en een promotie worden getekend, en die van de externe meetpartij. Wie ze namaakt, brengt eigen code als RTG-release naar buiten.",
       "dreiging": [
         "VERVALSING"
       ],
       "fase": "gepland",
-      "actie": "Een post-kwantumhandtekening naast Ed25519, beide verplicht, na een sleutelceremonie van de eigenaar. De vorm van de handtekening (86 tekens) ligt op meerdere plekken vast en moet in een keer mee. Node 22 maakt zo'n handtekening niet, dus de ondergrens van Node voor het tekenen gaat mee omhoog.",
+      "actie": "De code is klaar, de sleutels niet: geen rol heeft een tweede anker, dus alle drie tekenen nog met Ed25519 alleen. De eigenaar maakt per rol een ML-DSA-87-paar en commit de publieke helften samen, voor de eerste uitrol (deploy/TRUST.md). Vanaf dan telt Ed25519 alleen niet meer en is er geen weg terug.",
       "bestanden": {
         "deploy/evidence-sleutel.pub": {
           "Ed25519": 1
@@ -930,25 +839,18 @@
           "Ed25519": 1
         },
         "scripts/imageherkomst.js": {
-          "Ed25519": 4,
-          "asymmetrisch, type niet opgelost": 2
+          "Ed25519": 2
         },
         "scripts/lib/artefactketen-zelfproef.js": {
-          "Ed25519": 1
-        },
-        "scripts/lib/productie-promotie.js": {
-          "Ed25519": 1,
+          "Ed25519": 2,
           "asymmetrisch, type niet opgelost": 1
         },
-        "server/config/external-machine-evidence.js": {
-          "Ed25519": 1
-        },
-        "server/config/external-release.js": {
+        "scripts/lib/extern-meter.js": {
           "Ed25519": 1,
           "asymmetrisch, type niet opgelost": 1
         },
         "server/config/release-trust.js": {
-          "Ed25519": 4,
+          "Ed25519": 7,
           "asymmetrisch, type niet opgelost": 6
         }
       }
@@ -972,14 +874,37 @@
       ]
     },
     {
-      "id": "tls-meting",
-      "doel": "De proeven die de eigen voordeur van buiten meten.",
+      "id": "tls-beleid",
+      "doel": "Het beleid dat bepaalt welke sleuteluitwisseling elke eigen deur en elke eigen client spreekt: X25519MLKEM768 en zijn zusters voorop, met de klassieke krommen erachter voor wie het niet anders kan.",
       "dreiging": [
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "Ook de afgesproken groep meten, met een handdruk die alleen de hybride groep aanbiedt, en dat in het releasebewijs zetten. Niet in de gezondheidscontrole van de container: dan wordt een beleidsfout een storing.",
+      "actie": "RTG_TLS_BELEID=eis op de voordeur zodra bijna elke bezoeker hybride kan; dat is een besluit van de eigenaar, want oudere toestellen komen er dan niet meer in. De klassieke lijst en RTG_TLS_MIN=1.2 vervallen daarna. Lijnen tussen eigen diensten staan nu al op alleen hybride.",
       "bestanden": {
+        "server/lib/tls-beleid.js": {
+          "DH": 1,
+          "ECDH": 1,
+          "P-256": 1,
+          "P-384": 1,
+          "TLS (rol niet opgelost)": 1,
+          "TLS 1.2 met (EC)DHE": 3,
+          "X25519": 1
+        }
+      }
+    },
+    {
+      "id": "tls-meting",
+      "doel": "De proeven die de eigen voordeur van buiten meten, ook met een handdruk die alleen hybride groepen aanbiedt.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "De proef tegen het echte domein draaien na elke wijziging aan tunnel, CDN of proxy: daar geldt het beleid van de code niet. Niet in de gezondheidscontrole van de container: dan wordt een beleidsfout een storing.",
+      "bestanden": {
+        "scripts/lib/hybride-handdruk.js": {
+          "TLS-client": 1
+        },
         "scripts/lib/publieke-tls-proef.js": {
           "TLS-client": 1
         },
@@ -998,13 +923,15 @@
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "Een beleid voor alle luisteraars: TLS 1.3, een hybride groep vooraan en een stand die een klassieke handdruk weigert. Eerst tellen wie nog op TLS 1.2 binnenkomt. Nu is de hybride groep alleen een standaardwaarde van OpenSSL en legt niemand vast wat er is afgesproken. server/lib/http2.js en server/trio.js hebben geen eigen suitelijst en nemen die van Node over.",
+      "actie": "Alle drie volgen server/lib/tls-beleid.js: TLS 1.3 als vloer en hybride voor elke client die het kan. Een server ziet in Node niet wat er is afgesproken; wie wil weten hoeveel bezoekers nog klassiek binnenkomen, meet dat aan de rand.",
       "bestanden": {
         "server/lib/http2.js": {
-          "TLS-server": 1
+          "TLS (rol niet opgelost)": 1
+        },
+        "server/lib/tls-beleid.js": {
+          "TLS (rol niet opgelost)": 1
         },
         "server/lib/tls.js": {
-          "TLS 1.2 met (EC)DHE": 4,
           "TLS-server": 2
         },
         "server/trio.js": {
@@ -1019,7 +946,7 @@
         "HNDL"
       ],
       "fase": "uitgefaseerd",
-      "actie": "Geen op de voordeur: de suitelijst van server/lib/tls.js laat dit niet toe en hoort het niet terug te krijgen voor een oude client. Een luisteraar zonder eigen lijst laat het met een RSA-certificaat nog wel toe; dat staat bij tls-voordeur en post-ontvangen.",
+      "actie": "Geen: geen enkele suitelijst in server/lib/tls-beleid.js laat dit toe, en hij hoort het niet terug te krijgen voor een oude client.",
       "magNietTerugkomen": [
         "TLS 1.2 met RSA-sleuteltransport"
       ],
@@ -1203,5 +1130,38 @@
     }
   ],
   "zonderIndeling": [],
-  "opvallend": []
+  "opvallend": [
+    {
+      "id": "tls-beleid",
+      "bestand": "server/lib/tls-beleid.js",
+      "gevonden": [
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024",
+        "X25519MLKEM768"
+      ]
+    },
+    {
+      "id": "tls-voordeur",
+      "bestand": "server/lib/tls-beleid.js",
+      "gevonden": [
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024",
+        "X25519MLKEM768"
+      ]
+    },
+    {
+      "id": "releaseketen",
+      "bestand": "scripts/lib/artefactketen-zelfproef.js",
+      "gevonden": [
+        "ML-DSA-87"
+      ]
+    },
+    {
+      "id": "releaseketen",
+      "bestand": "server/config/release-trust.js",
+      "gevonden": [
+        "ML-DSA-87"
+      ]
+    }
+  ]
 }

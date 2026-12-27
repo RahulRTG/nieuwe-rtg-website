@@ -60,6 +60,8 @@ Voor alle drie geldt:
 - "App stil" is op **elke** server: `systemctl stop rtg` of
   `docker compose stop app`.
 - Een nieuwe sleutel maak je met `openssl rand -hex 32`.
+- Maak na elke wissel een nieuwe sleutelset (`npm run live:sleutelset`). De vorige
+  kent de nieuwe sleutel niet, dus een back-up van vanaf nu gaat er niet mee open.
 
 Weet je niet welke gelekt is, doe dan `RTG_SECRET_KEY` eerst: daar kan een ander
 zich mee aanmelden. De andere twee openen alleen gegevens die hij al heeft.

@@ -23,6 +23,7 @@
 const { PRODUCTEN } = require('./geldigheid');
 
 const { maakSleutel } = require('../../db/economische-identiteit');
+const { bevestigdeBoeking } = require('./betaalbewijs');
 
 module.exports = (ctx) => {
   const { db, save, crypto, id, schoon, nu, codenaamVan, haversine, pay,
@@ -99,18 +100,32 @@ module.exports = (ctx) => {
       ? { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(al, true) }
       : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere aankoop.' };
     const rek = 'lid:' + codenaam;
-    const tekort = prijs - pay.saldoVan(rek);
-    if (tekort > 0) {
-      const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
-        idem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : undefined });
-      if (l.error) return { status: l.status || 402, error: l.error };
-    }
     // id voor de boeking (hierboven), sleutel eraan: zie ./abonnement.js
-    const b = await pay.boekAsync({ van: rek, naar: 'partner:' + zaak.code, centen: prijs, soort: 'ovkaart',
+    const beweging = { van: rek, naar: 'partner:' + zaak.code, centen: prijs, soort: 'ovkaart',
       oms: p.naam + ' · ' + lijn.naam + (van ? ' · ' + van.naam + ' - ' + naar.naam : ''), ref: aankoopId,
       economischeSleutel: maakSleutel('pay-handeling', body.idem
-        ? ['ovkaart', codenaam, schoon(body.idem, 60)] : ['ovkaart', aankoopId]) });
-    if (b.error) return { status: b.status || 400, error: b.error };
+        ? ['ovkaart', codenaam, schoon(body.idem, 60)] : ['ovkaart', aankoopId]) };
+    const onbevestigd = () => ({ status: 503, error: 'De betaling is niet bevestigd. Hervat dezelfde aankoop.' });
+    const geweigerd = r => r?.error && r.ok !== true && !r.boeking;
+    let b;
+    try {
+      // Pay herkent een eerdere boeking vóór de saldotoets. Eerst opladen zou
+      // na een verloren ontvangst een tweede financiële handeling starten.
+      b = await pay.boekAsync(beweging);
+      if (b?.status === 402 && geweigerd(b)) {
+        const tekort = prijs - pay.saldoVan(rek);
+        if (tekort > 0) {
+          const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
+            idem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : undefined });
+          if (geweigerd(l)) return { status: l.status || 402, error: l.error };
+          if (l?.ok !== true || l.error) return onbevestigd();
+        }
+        b = await pay.boekAsync(beweging);
+      }
+    } catch (_) { return onbevestigd(); }
+    if (geweigerd(b)) return { status: b.status || 400, error: b.error };
+    const bewijs = bevestigdeBoeking(b, beweging);
+    if (!bewijs) return onbevestigd();
     // een gelijktijdige herhaling kan tijdens het boeken al zijn afgerond
     const intussen = body.idem ? kaartMet(aankoopId) : null;
     if (intussen) return { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(intussen, true) };
@@ -125,7 +140,7 @@ module.exports = (ctx) => {
       geldigVan: start.toISOString(),
       geldigTot: new Date(start.getTime() + p.urenGeldig * 3600 * 1000).toISOString(),
       overeenkomst: mag.overeenkomst ? mag.overeenkomst.id : null,
-      validaties: [], terugbetaald: null, gekocht: nu()
+      validaties: [], terugbetaald: null, gekocht: nu(), boekingRef: bewijs.id, betaaldAt: bewijs.at
     };
     opslag.bak('mobKaartjes').push(k);
     save();

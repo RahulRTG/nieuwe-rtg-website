@@ -114,7 +114,9 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, schrijfB
         if (r.status !== (sender ? 'DRAFT' : 'OFFERED')) return C.error(409, 'drop_state', 'Deze stap is hier niet meer mogelijk.');
         let copied;
         if (action === 'accept' && C.copy(r)) {
-          copied = require('./bestanden-drop-copy')({ all, r, item, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, iso });
+          copied = require('./bestanden-drop-copy')({ all, r, item, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, iso,
+            check: () => authority() !== true ? C.error(401, 'drop_session', 'Uw sessie is ingetrokken.') : !copyEnabled() ? copyUnavailable() :
+              Date.parse(r.offerExpiresAt) <= now() ? C.error(410, 'drop_expired', 'Dit aanbod is verlopen.') : null });
           if (copied.error) return copied;
         }
         r.version += 1;

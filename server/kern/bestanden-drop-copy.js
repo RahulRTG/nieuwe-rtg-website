@@ -3,7 +3,7 @@
 'use strict';
 const C = require('./bestanden-drop-contract');
 const { versie } = require('./document-contracten');
-module.exports = ({ all, r, item, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, iso }) => {
+module.exports = ({ all, r, item, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, iso, check }) => {
   const board = all['lid:' + r.recipient] || { mappen: [], items: [] };
   if (!Array.isArray(board.items)) return C.error(503, 'drop_copy_storage', 'De ontvangende kluis is niet beschikbaar.');
   const bytes = leesBytes(item.ref);
@@ -17,6 +17,8 @@ module.exports = ({ all, r, item, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, is
   // No metadata is modified before the durable byte writer returns. On a later
   // uncertain commit the blob must remain: the transaction may already own it.
   const ref = schrijfBytes(bytes), at = iso();
+  const denied = check();
+  if (denied) return denied; // Slow byte persistence must not outlive session/flag authority.
   const copied = { id, naam: 'RTG Drop-proefdocument.txt', map: null, mime: 'text/plain', bytes: bytes.length,
     ref, versies: [], gedeeldMet: [], ster: false, weg: false, wegOp: null, op: at, gewijzigd: at };
   board.items.push(copied); all['lid:' + r.recipient] = board;

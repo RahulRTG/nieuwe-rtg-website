@@ -116,3 +116,16 @@ test('pending COPY stops on changed source, expiry, content or loss of feature a
   f = fixture({ bewerkCollectie: async (name, fn) => { f.env.RTG_DROP_COPY_PILOT = '0'; return fn({}); } });
   assert.equal((await f.run('prepare', f.input())).code, 'drop_copy_disabled');
 });
+
+test('authority loss, flag loss or expiry during byte persistence cannot publish a copy or receipt', async () => {
+  for (const reason of ['session', 'flag', 'expiry']) {
+    let valid = true, f;
+    f = fixture({ schrijfBytes: () => { if (reason === 'session') valid = false; else if (reason === 'flag') f.env.RTG_DROP_COPY_PILOT = '0'; else f.advance(); return 'prepared'; } });
+    const o = await f.offer();
+    const r = await f.run('accept', f.confirm(o), 'bob', () => valid);
+    assert.equal(r.code, reason === 'session' ? 'drop_session' : reason === 'flag' ? 'drop_copy_disabled' : 'drop_expired');
+    assert.equal(f.all()['lid:bob'], undefined);
+    const stored = f.all()['lid:alice'].dropIntents[o.intent.intentId];
+    assert.equal(stored.status, 'OFFERED'); assert.equal(stored.receipt, undefined);
+  }
+});

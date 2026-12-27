@@ -66,10 +66,15 @@ Dit staat los van de doorgeefreis en is een oefenversie. Er is geen echte verzek
 
 1. De verzekeraar nodigt een lid uit op codenaam. Het lid zegt zelf ja en kan altijd ontkoppelen.
 2. Moet de reis anders, dan ziet het lid eerst precies wat er naar de verzekeraar gaat: data, bedragen
-   per soort en of de vlucht is geschrapt. Namen van hotels of zaken gaan niet mee.
+   per soort, wat RTG niet weet en of de vlucht is geschrapt. Namen van hotels of zaken gaan niet mee.
 3. Een medewerker van de verzekeraar zegt wat gedekt is, tot welk bedrag, en of hij rechtstreeks
    betaalt. Afwijzen kan alleen met een reden.
-4. Het lid ziet per vlucht wat het zelf betaalt, en welke vlucht dan het goedkoopst is.
+4. Het lid ziet per vlucht wat het zelf betaalt. Kent RTG van elke vlucht alle kosten, dan staat er ook
+   bij welke het goedkoopst is. Verandert een prijs, dan geldt het antwoord niet meer en kan het lid het
+   opnieuw vragen.
+5. Daarna ziet de verzekeraar welke van die vluchten het lid koos, wat die extra kostte op het moment
+   van het akkoord, en dat de reis is veranderd of geannuleerd. Ook dat leest het lid vooraf. Zegt een
+   hotel later alsnog nee, dan verandert dat bedrag nog niet.
 
 | Vraag | Antwoord nu |
 |---|---|
@@ -80,7 +85,7 @@ Dit staat los van de doorgeefreis en is een oefenversie. Er is geen echte verzek
 | Kan de verzekeraar rechtstreeks betalen? | Alleen als toezegging; er gaat nog geen geld over |
 
 De waarde van de reis is wat de boekingen kosten, niet wat een claim zou zijn. De code staat in
-`server/kern/reispolis.js`; de proef in `test/reispolis.test.js`.
+`server/kern/reispolis*.js`; de proef in `test/reispolis.test.js`.
 
 ### 2. Zorg: Het herstelhotel
 

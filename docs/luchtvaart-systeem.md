@@ -148,22 +148,24 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 ## 6. Hoe ver is RTG nu?
 
 **Er staat een werkende oefenversie, geen systeem dat een airline kan gebruiken.** De code staat in
-`server/kern/luchthaven/`; de proeven in `test/vluchtorder.test.js`, `test/reis-overstap.test.js` en `test/vluchtorder.pg.test.js`.
+`server/kern/luchthaven/`; de proeven in `test/vluchtorder*.test.js`, `test/reis-*.test.js`, `test/heelreis*.test.js`,
+`test/reisinfo.test.js` en `test/reisoverzicht.test.js`.
 
 | Werkt nu | Bewezen met |
 |---|---|
 | Een vlucht verkopen met een aantal stoelen en een prijs | Geen stoel dubbel bij 2.000 orders tegelijk; ook niet met twee servers op één PostgreSQL-database (60 orders) |
 | Eén order voor 1 tot 9 reizigers | Een order lukt helemaal of helemaal niet |
-| Andere vlucht, reiziger afmelden, annuleren | Eerst een voorstel, dan akkoord; is de prijs intussen anders, dan gebeurt er niets |
+| Andere vlucht, reiziger afmelden, annuleren | Eerst een voorstel, dan akkoord; is een prijs, tijd of voorwaarde intussen anders, dan gebeurt er niets |
 | Geschrapte vlucht: omboeken zonder meerprijs | Ook als de nieuwe vlucht duurder is |
 | De hele reis in één keer: vervoer, vlucht, vervoer | Lukt één onderdeel niet, dan wordt alles teruggedraaid, ook een kaartje dat net betaald was |
+| Valt de server uit tijdens het boeken, dan raakt er geen geld kwijt | Op een echte PostgreSQL-database is de server op vier plekken hard gestopt. Er is niets dubbel betaald, en laat het lid de reis los, dan is elke cent terug |
 | Alle gevolgen van een andere vlucht in één overzicht | Hotel, tafel, taxi, activiteit, eigen agenda en een gekoppelde reisverzekering |
 | Eén reisnummer en één overzicht per reis | Per dienst: vast of niet, wie levert, wat u betaalt en wat u terugkrijgt |
 | De verzekeraar antwoordt tijdens de verstoring | Een mens bij de verzekeraar beslist; het lid ziet vooraf wat er wordt gestuurd |
 | Zelf een ander hotel of een andere tafel zoeken | De oude boeking blijft tot de nieuwe is bevestigd; na een nee vraagt RTG de volgende |
 | Regelen op de bestemming: slapen, eten, clubs, vip-shopping, wellness, activiteiten, huurauto | Alleen wat op die dagen echt vrij is; geen aanbod betekent geen regel |
 | Retour en tot zeven overstappen per richting, in één order | Geen stoel dubbel en geen halve order: 300 kopers tegelijk op drie vluchten, en 40 met twee servers op één database |
-| Kiezen uit goedkoopst, snelst, comfortabelst en betrouwbaarst | Een route die meer dan drie keer zo lang duurt als de snelste wordt niet aanbevolen |
+| Kiezen uit goedkoopst, snelst, comfortabelst en betrouwbaarst | Een route die meer dan drie keer zo lang duurt als de snelste van die dag wordt niet aanbevolen |
 | Zes reisvragen met zekerheid, bron en tijd | Een bord dat achterloopt wordt "weten we nog niet" |
 
 | Er ontbreekt nog | Waarom dat telt |
@@ -175,6 +177,7 @@ cijfers gebruikt om zelf te verkopen. Daarom:
 | Een externe vluchtbron en tickets van elders | De reisinformatie gaat nu alleen over de eigen oefenluchthaven |
 | Een eigen, afgesloten omgeving per airline | Nu is er één luchthaven, geen airline als klant |
 | De rest annuleren als de reis al begonnen is | Wie onderweg strandt, kan omboeken. Geld terug voor de vluchten die nog komen regelt hij nu zelf met de vervoerder |
+| Verder reizen na meer dan een etmaal wachten | RTG zoekt een volgende verbinding tot 24 uur na de landing. Gaat er pas later iets, dan staat er geen keuze en helpt de vervoerder |
 | Papieren voor een overstap | De indicatie geldt voor een verblijf. Of een land een apart transitvisum vraagt, weet RTG niet |
 | De hele reis met terugreis | Vervoer van deur tot deur kan nu alleen bij een enkele reis vanaf RTG Airport |
 | Voorwaarden per tarief | RTG kent per vlucht één percentage voor geld terug; vult de verkoper niets in, dan staat er "nog niet bekend" |
@@ -192,12 +195,26 @@ cijfers gebruikt om zelf te verkopen. Daarom:
    Waar vooraf betaald moet worden, gaat het verder in de app die daarbij hoort.
 3. **Verschuiven.** Gaat de vlucht een dag later, dan staat per onderdeel wat er gebeurt. Een kamer
    of tafel die niet duurder is, staat al aan. Kost hij meer, dan zet het lid hem zelf aan.
+   - RTG rekent in nachten: wie om twee uur 's nachts landt, heeft de kamer van de avond ervoor nodig.
+   - Ligt de terugreis vast, dan schuift alleen het begin van het verblijf. Zo ontstaat er geen nacht
+     zonder bed en ook geen nacht te veel.
+   - Schuift het lid terug naar de eerste vlucht, dan trekt RTG de aanvraag in en blijft de eerste
+     boeking staan.
+   - Gaat er iemand niet mee, dan annuleert RTG de taxi die over is en noemt het de kaartjes die over
+     zijn. Kosten staan er altijd vóór het akkoord.
+   - Boekte het lid de extra nachten al zelf, dan vraagt RTG er niets bij. Mist er nog een nacht, dan
+     vraagt het alleen die.
+   - Verschuift de reis nog eens terwijl er al een aanvraag loopt, dan vervangt RTG die aanvraag door
+     een nieuwe. De kosten tellen dan één keer.
 4. **Doorzoeken.** Zegt een hotel nee, dan vraagt RTG het volgende in dezelfde plaats, nooit duurder
    dan wat het lid goedkeurde. Lukt niets, dan blijft de oude boeking staan en krijgt het lid bericht.
 
 5. **Overzien.** Alles van een reis staat onder één reisnummer. Per dienst staat er of het vastligt,
    wie verantwoordelijk is, wat er betaald is en wat annuleren kost. Zegt een hotel of restaurant nee,
    dan staan er andere mogelijkheden bij. Kan RTG iets niet lezen, dan zegt het overzicht dat.
+   - "Alles samen" is wat echt doorgaat. Een nee telt niet mee, en van een kamer en haar vervanger
+     telt er één. Kent RTG een prijs niet, dan staat er van hoeveel onderdelen de prijs ontbreekt.
+   - Schoof de reis op en bleef een hotel staan, dan blijft het in de lijst, met wat er niet past.
 6. **De verzekeraar vragen.** Heeft het lid zijn reisverzekering gekoppeld, dan kan het een andere
    vlucht voorleggen vóór het akkoord geeft (zie `docs/verzekeraars.md`, paragraaf 3, idee 1).
 
@@ -208,6 +225,13 @@ Wat dit niet doet:
 - **Een aanvraag is geen bevestiging.** Een taxi is zeker als een chauffeur hem aanneemt, een kamer
   als het hotel ja zegt.
 - **Kaartjes voor bus en trein gaan niet mee** als de vlucht verschuift. Dat beslist de vervoerder.
+- **Een andere tijd van een restaurant** staat bij de reis als "de zaak stelt deze tijd voor". Een knop
+  om daarop te antwoorden is er nog niet. Past die tafel na een
+  nieuwe wijziging niet meer, dan trekt RTG de aanvraag kosteloos in.
+- **Een rit waarvan de chauffeur al onderweg is, verzet RTG niet.** Dat staat erbij, met wat het lid
+  zelf kan doen. Hetzelfde geldt als de nieuwe tijd al voorbij is of de vlucht ergens anders landt.
+- **Na een uitval rondt RTG een reis niet vanzelf af.** Bij Mijn reizen staat dan "Niet afgerond". Tikt het
+  lid op Afronden, dan laat RTG alles los wat er al lag en gaat het geld terug.
 - **Eén reis verkopen kan juridisch een pakketreis zijn.** Dan is de verkoper verantwoordelijk voor
   het geheel en gelden er regels voor garantie. Laat dit nakijken voordat er echt geld loopt.
 
@@ -219,17 +243,19 @@ De code: `server/kern/mobiliteit/heelreis*.js`, `server/kern/luchthaven/` (`verb
 
 | Wat | Hoe het nu werkt |
 |---|---|
-| Minimale overstaptijd | 60 minuten als de overstap beschermd is, 120 als u zelf overstapt, 180 als u naar een andere luchthaven of een ander station moet. Vraagt de vervoerder meer, dan geldt dat. Dit zijn aannames van RTG |
-| Beschermd of zelfstandig | Beschermd is dezelfde airline, of airlines met een overstapafspraak. Dan is omboeken gratis. Zelfstandig betekent dat de reiziger een gemiste vlucht zelf betaalt, en dat staat er vóór het boeken |
-| Bagage | Gaat meestal door bij een beschermde overstap; anders ophalen en opnieuw inleveren |
+| Minimale overstaptijd | 60 minuten als de overstap beschermd is, 120 als u zelf overstapt, 180 als u naar een andere luchthaven of een ander station moet. Vraagt de vervoerder meer, dan geldt dat. Dit zijn aannames van RTG. Twee luchthavens binnen anderhalve kilometer tellen als dezelfde plek, twee stations binnen 200 meter |
+| Beschermd of zelfstandig | Beschermd is dezelfde airline, of airlines met een overstapafspraak. Dan is omboeken gratis. Zelfstandig betekent dat de reiziger een gemiste vlucht zelf betaalt, en dat staat er vóór het boeken. Is die vlucht nog niet weg en geeft de vervoerder er geld voor terug, dan telt dat mee |
+| Heen en terug | Staan ze los van elkaar, dan staat dat er voordat de reiziger de terugreis kiest, en ook als hij een van de twee wijzigt. Landt de heenreis te laat, dan heet de terugreis "niet meer te halen" en staat er een andere bij: gratis bij dezelfde airline of afspraak, anders betaalt de reiziger zelf. Schrapt de vervoerder de heenreis en past er geen andere bij de terugreis, dan kiest de reiziger eerst een latere terugreis |
+| Bagage | Gaat meestal door bij een beschermde overstap; anders ophalen en opnieuw inleveren. Bij een trein, bus of boot neemt de reiziger hem zelf mee |
 | Papieren per tussenland | De indicatie van de Reiswijzer, alleen voor een Nederlands paspoort |
 | Andere luchthaven | Staat bij de overstap. Wie een enkele reis vanaf RTG Airport als hele reis boekt, kan de rit ertussen meeboeken als er aanbod is. Met een terugreis erbij, bij los boeken en op de terugweg regelt de reiziger dit zelf |
 | Een nacht wachten | Een knop laat zien welke hotels en restaurants daar vrij zijn |
-| Gemiste aansluiting | RTG geeft bericht en zoekt verder vanaf waar de reiziger dan is. Hij kiest zelf en geeft akkoord |
+| Gemiste aansluiting | RTG geeft bericht en zoekt verder vanaf waar de reiziger dan is. Hij kiest zelf en geeft akkoord. Dat kan tot een etmaal na de gemiste vlucht. Past de reis later toch weer, dan krijgt hij dat ook te horen |
 | Verzekering | De reiziger kan de nieuwe route aan zijn verzekeraar voorleggen; een mens daar beslist |
-| Een deel annuleren | Per vlucht staat wat terugkomt, wat niet, en wat nog niet bekend is. Een goedkope voorwaarde reist mee als de reiziger omboekt |
+| Annuleren | Al vóór het boeken staat er wat de reiziger dan terugkrijgt, per vlucht als dat verschilt. Bij omboeken houdt elke betaalde euro de strengste voorwaarde van de oude en de nieuwe vlucht, en het geld blijft bij zijn eigen vlucht. Krijgt hij daardoor straks minder terug, of betaalt hij bij, dan staat in het voorstel wat annuleren daarna oplevert. Werd een reis goedkoper en betaalt hij later weer bij, dan heet dat bedrag "niet bekend", want RTG weet niet wat hij eerder echt terugkreeg. Schrapt de vervoerder een vlucht, dan telt alles wat daarvoor betaald is mee |
 | Trein, bus en boot | Kunnen een stuk van de reis zijn. Taxi's horen bij de rit van deur tot deur |
-| Tijd en geld | Tijden staan in de tijd ter plaatse. Kent RTG de tijdzone niet, dan is het Nederlandse tijd en staat dat erbij. Een eigen munt staat naast de prijs in euro |
+| Tijd en geld | Tijden staan in de tijd ter plaatse. Kent RTG de tijdzone niet, dan staat er "NL-tijd" achter: de Nederlandse tijd. Een eigen munt staat naast de prijs in euro |
+| Hoeveel er te zien is | Zoeken toont 24 routes. Wat RTG aanraadt en wat rechtstreeks gaat valt nooit weg, dus het kunnen er meer zijn. Bij omboeken staan de vijf dichtstbijzijnde vluchten en van elke andere dag één, samen hoogstens twaalf |
 
 Alles komt uit wat vervoerders bij RTG zelf te koop zetten. Is er geen aanbod, dan is er geen route.
 

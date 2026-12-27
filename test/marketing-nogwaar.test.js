@@ -200,6 +200,16 @@ test('6. een bericht over een klus: verzet, af, of intussen ingepland', () => {
   for (const nog of [null, { stadium: 'uitgevoerd', wanneer: '2027-01-08' }]) assert.match(nogWaar.klus(nog, v('2027-01-08', op)), /loopt niet meer/);
 });
 
+test('6b. verzet de zaak de klus na het aanpassen nog een keer, dan gaat ook die dag de deur niet uit', () => {
+  const v = (wanneer, concept) => ({ klus: { id: 'k', wanneer }, concept }), staat = (wanneer) => ({ stadium: wanneer ? 'ingepland' : 'akkoord', wanneer });
+  assert.equal(nogWaar.klus(staat('2027-01-22'), v('2027-01-08', 'We zien elkaar op 15-1-2027.')), 'de klus staat intussen in de agenda op 22-1-2027; zet die dag in het bericht');
+  assert.equal(nogWaar.klus(staat(null), v('2027-01-08', 'We zien elkaar op 15-1-2027.')), 'de klus staat niet meer in de agenda; haal de dag uit het bericht');
+  assert.equal(nogWaar.klus(staat(null), v('2027-01-08', 'We maken een nieuwe afspraak.')), null);
+  /* 5-1-2027 staat letterlijk in 15-1-2027, en dat is een andere dag. */
+  assert.match(String(nogWaar.klus(staat('2027-01-05'), v('2027-01-08', 'We zien elkaar op 15-1-2027.'))), /intussen in de agenda op 5-1-2027/);
+  assert.equal(nogWaar.klus(staat('2027-01-15'), v('2027-01-05', 'We zien elkaar op 15-1-2027.')), null);
+});
+
 test('7. de telling: gemaakt, en per reden hoeveel er bleef liggen', () => {
   const t = telling();
   assert.deepEqual(t.uit(), { gemaakt: 0, overgeslagen: 0 }, 'zonder overslaan geen reden');

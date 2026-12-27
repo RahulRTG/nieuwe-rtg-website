@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T06:02:01.034Z",
-  "commit": "3beb682a69",
+  "op": "2026-12-27T06:16:20.635Z",
+  "commit": "d44856746e",
   "boomVuil": false,
   "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
@@ -3793,6 +3793,7 @@
     "server/kern/woningonderhoud.js",
     "server/kern/workspace-audit.js",
     "server/kern/workspace-continuity-contract.js",
+    "server/kern/workspace-continuity-link.js",
     "server/kern/workspace-continuity-schema.js",
     "server/kern/workspace-continuity-service.js",
     "server/kern/workspace-platform.js",
@@ -4219,6 +4220,7 @@
     "server/lib/volgendid.js",
     "server/lib/voordeuren.js",
     "server/lib/voorlezen-regels.js",
+    "server/lib/workspace-continuity-link-context.js",
     "server/lib/x509-pakket.js",
     "server/lib/x509.js",
     "server/lib/zegel.js",
@@ -10091,13 +10093,13 @@
   },
   {
    "sleutel": "POST /api/link/koppelingen",
-   "bestand": "server/routes/link.js:57",
+   "bestand": "server/routes/link.js:58",
    "staat": "bewaakt",
    "wacht": "wieScant"
   },
   {
    "sleutel": "POST /api/link/los",
-   "bestand": "server/routes/link.js:33",
+   "bestand": "server/routes/link.js:34",
    "staat": "bewaakt",
    "wacht": "wieScant"
   },

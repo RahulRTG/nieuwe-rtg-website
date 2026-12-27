@@ -88,7 +88,7 @@
       "blastRadius": {
         "sourceOwners": 15,
         "kernelModules": 209,
-        "mutationContracts": 69,
+        "mutationContracts": 76,
         "routes": 72,
         "screens": 23,
         "dataSchema": "geen runtimewijziging",

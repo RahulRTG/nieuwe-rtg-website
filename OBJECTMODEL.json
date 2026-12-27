@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3534,
-    "vormen": 2345,
+    "bestanden": 3535,
+    "vormen": 2346,
     "velden": 3101,
-    "modules": 1245,
-    "domeinen": 385,
+    "modules": 1246,
+    "domeinen": 386,
     "envelopDrempel": 24,
     "envelop": 34,
-    "veldenDomeineigen": 2053,
-    "veldenGedeeldVanafVier": 341,
-    "gelijkendeVormparen": 86
+    "veldenDomeineigen": 2052,
+    "veldenGedeeldVanafVier": 343,
+    "gelijkendeVormparen": 87
   },
   "envelop": [
     "aantal",
@@ -532,6 +532,22 @@
     }
   ],
   "paren": [
+    {
+      "gelijkenis": 1,
+      "a": "server/kern/bestanden-drop-link.js",
+      "b": "server/kern/workspace-continuity-link.js",
+      "domeinA": "kern/bestanden-drop-link",
+      "domeinB": "kern/workspace-continuity-link",
+      "gedeeld": [
+        "aanvaarder",
+        "alleenInspectie",
+        "beschrijf",
+        "doe",
+        "eenmalig",
+        "ttlMs",
+        "uitgever"
+      ]
+    },
     {
       "gelijkenis": 1,
       "a": "server/kern/command/runbookcatalogus.js",
@@ -1106,23 +1122,6 @@
         "icon",
         "kritiek",
         "updatedAt"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/magnaat-werkroutefabriek.js",
-      "b": "server/kern/magnaatwereld/werkprocesdata.js",
-      "domeinA": "kern/magnaat-werkroutefabriek",
-      "domeinB": "kern/magnaatwereld",
-      "gedeeld": [
-        "afdeling",
-        "afdelingNaam",
-        "briefing",
-        "codeFamilies",
-        "rol",
-        "spelvorm",
-        "stappen",
-        "veiligheidsniveau"
       ]
     }
   ]

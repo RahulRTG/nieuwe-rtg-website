@@ -40,6 +40,16 @@ Geen browser-, PostgreSQL- of volledige CI-claim.
 De eerste statische ronde vond zes achterlopende afdrukken: ARCHITECTUUR,
 BEWIJS, OBJECTMODEL, HANDLERWACHT, COMMERCE en FUNCTIES
 (`rtg-drop-continuity-link-static-first.log`).
+De vijftien bestaande registerstappen zijn daarna uitgevoerd op broncommit
+`d44856746e` (`rtg-drop-continuity-link-registers.log`).
+
+De online CI op de vorige head `e67db34ccf` (run 52066761602) strandde in de
+deltapoort: de bronzoeker herkende de zeven routes niet in de HTTP-test omdat
+die prefix en actie samenvoegde. De overige achttien voorbereidende stappen,
+waaronder de huisregels, slaagden; de volledige tests werden overgeslagen.
+De daadwerkelijke HTTP-test gebruikt nu een gesloten map van volledige
+routepaden, en slaagt opnieuw 8/8 (`rtg-drop-continuity-link-http-literal.log`).
+Er zijn geen losse bewijscommentaren of versoepelde normen toegevoegd.
 
 ### CONTINUITY via de echte leden-HTTP-poort (27 december 2026)
 

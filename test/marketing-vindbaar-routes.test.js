@@ -104,6 +104,8 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
 
 test('4. herhaalde vrije namen, medicatie en adresdelen worden geen API-suggesties', async () => {
   const termen = ['jan de vries', 'sertraline', 'dorpsstraat 42'];
+  const wel = await api('/api/browser/zoek', { q: WOORD }, lid);
+  assert.ok(wel.body.sites.some((s) => s.adres === 'kikunoi-vindbaar'), 'dezelfde zoekbalk vindt wel wat er staat');
   const voor = (await api('/api/supplier/marketing/vindbaarheid', {}, manager)).body;
   for (const q of termen) for (let i = 0; i < 4; i++) {
     const r = await api('/api/browser/zoek', { q }, lid);

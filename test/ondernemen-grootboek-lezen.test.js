@@ -204,6 +204,8 @@ test('een aansluitend grootboek verbindt factuur, ontvangst en bankbron zonder m
     bank: o.kern.bank.entiteitBoekhoudAfschrift({ entiteitId: 'E1', van: '2026-01-01', tot: '2026-12-16' })
   });
   voeg(gb, { soort: 'opening', datum: '2026-01-01', regels: [], nulsaldo: true });
+  const onaf = await o.lees();
+  assert.ok(onaf.body.controle.open.length >= 1, 'zonder de boekingen staan dezelfde bronnen nog open');
   for (const s of bronnen) voeg(gb, { soort: 'boeking', datum: s.datum,
     bron: { id: s.id, bronVersie: s.bronVersie }, regels: s.soort === 'factuur' ? s.regels : [
       { rekening: '1000', debetMinor: 12100, creditMinor: 0 }, { rekening: '1100', debetMinor: 0, creditMinor: 12100 }
@@ -228,6 +230,8 @@ test('opening begrenst de historie; bestaande externe afschriftopgaven blijven l
   voeg(gb, { soort: 'opening', datum: '2026-01-01', regels: [
     { rekening: '1010', debetMinor: 100, creditMinor: 0 }, { rekening: '2000', debetMinor: 0, creditMinor: 100 }
   ] });
+  const vooraf = await omgeving(d).lees();
+  assert.ok(vooraf.body.controle.open.length >= 1, 'voor het afsluiten is er nog iets open');
   voeg(gb, { soort: 'afsluiten', periode: '2026-01', controle: { bronVersie: 'bewaarde-bronversie' },
     opgaven: [{ rekening: '1010', beginMinor: 100, eindMinor: 100, referentie: 'Afschrift-2026-01' }] });
   const o = omgeving(d); assert.equal((await o.lees({ periode: '2025-12' })).statusCode, 400);

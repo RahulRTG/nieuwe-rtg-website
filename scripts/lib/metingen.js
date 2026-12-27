@@ -36,6 +36,9 @@
 const GEEN_METING = new Set([
   'package.json', 'package-lock.json',
   'NORM.json',              // de ratel zelf; die wordt door normverval.js bewaakt
+  /* SECURITYOS.json is een inventaris van apps en open scopevragen, geen getal dat
+     beter of slechter wordt; scripts/securityos.js --controle eist dat hij klopt. */
+  'SECURITYOS.json',
   /* 9PLUS-BASELINE.json is een bestuurlijk programma- en risicodossier. De
      domeinscores zijn expliciet IN UITVOERING en worden niet als lineaire
      kwaliteitsmeter gebruikt; de afzonderlijke CI- en bewijsratels houden de

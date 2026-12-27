@@ -99,9 +99,9 @@ function maakMobiliteit(state) {
   Object.assign(ctx, require('./reis')(ctx));
   // de hele reis: de vlucht erbij, alles in een keer, en het vervoer dat volgt
   Object.assign(ctx, { lucht: state.lucht, bewerkCollectie, klok: () => huisklok.nu(), hierAlsNaam: require('./hiernaam')(ctx).hierAlsNaam });
-  for (const deel of ['plan', 'stappen']) Object.assign(ctx, require('./heelreis-' + deel)(ctx));
+  Object.assign(ctx, require('./heelreis-plan')(ctx)); Object.assign(ctx, require('./heelreis-stappen')(ctx));
   Object.assign(ctx, require('./heelreis')(ctx));
-  for (const deel of ['volg', 'beeld']) Object.assign(ctx, require('./heelreis-' + deel)(ctx));
+  Object.assign(ctx, require('./heelreis-volg')(ctx)); Object.assign(ctx, require('./heelreis-beeld')(ctx));
   // de zakelijke laag: het beleid eerst, want de rittenmotor toetst eraan
   Object.assign(ctx, require('./reisbeleid')(ctx));
   // de toets staat apart (10 KB-lat); hij leunt op beleidVan/werktBij hierboven

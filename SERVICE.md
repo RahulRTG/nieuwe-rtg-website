@@ -784,7 +784,7 @@ Hetzelfde patroon zit in `boardroomLijst()`
 (`server/kern/kantoor/boardroom.js:22`).
 *Voorstel:* lees via `kijk` en leg de lijst alleen in `bel()` aan via `bak`; laat
 `magBoardroom` (r. 37) ook via `kijk` lezen. Toets het op een lege database in een
-nieuwe `test/servicegesprek.pg.test.js`.
+nieuwe PostgreSQL-toets voor het servicegesprek.
 
 **Hoort erbij.** `test/appmenu.e2e.js:359-372` schrijft een vastloper toe aan de
 browser. Dat klopt niet: de lus zat in onze eigen app (`laadPaspoortInbox`) en is

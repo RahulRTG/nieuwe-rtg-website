@@ -805,7 +805,9 @@
       },
       "bewaaktDoor": [
         "scripts/check.js",
-        "scripts/pgtoetsen.js",
+        "scripts/pgtoetsen.js"
+      ],
+      "draagt": [
         "scripts/lib/pg-toetslijst.js"
       ]
     },

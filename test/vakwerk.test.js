@@ -463,6 +463,7 @@ async function agendaVoorafUitkomst(proef, antwoorden) {
 
 test('Agenda: voorafbetaling weigert de tweede klant nadat de eerste hetzelfde laatste tijdvak activeert', async () => {
   const proef = await agendaVoorafTwee();
+  assert.deepEqual((await agendaSlots(proef.datum, proef.tokens[1])).body.tijden, ['09:00'], 'voor de betaling is het uur nog vrij');
   const eerste = await api('/api/booking/pay', { ref: proef.boekingen[0].ref }, proef.tokens[0]);
   assert.equal(eerste.status, 200);
   assert.equal(eerste.body.boeking.ref, proef.boekingen[0].ref);
@@ -483,6 +484,7 @@ test('Agenda: gelijktijdige voorafbetalingen activeren hoogstens één klant op 
 test('Agenda: achterafbetaling telt de eigen actieve aanvraag niet opnieuw als capaciteitsclaim', async () => {
   const datum = agendaDatum();
   await agendaUren({ tot: '10:00' });
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00'], 'voor de aanvraag is het uur vrij');
   const vraag = await agendaVraag(datum, '09:00');
   assert.equal(vraag.status, 200);
   const ref = vraag.body.boeking.ref;
@@ -513,6 +515,8 @@ for (const grens of ['gesloten zaak', 'geblokkeerde dag']) {
 
 test('Agenda: voorafbetaling van een klus zonder uur claimt geen gesloten dagcapaciteit', async () => {
   const datum = agendaDatum();
+  await agendaUren({ tot: '10:00' });
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00'], 'open heeft deze dag wel een uur');
   await agendaUren({ dagen: [false, false, false, false, false, false, false] });
   const zet = await api('/api/supplier/settings', { opties: { betaalVooraf: true } }, tok.SERENA);
   assert.equal(zet.status, 200);

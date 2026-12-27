@@ -83,6 +83,16 @@ test('schreef een ander hem er intussen weer in, dan botst het en neemt de tweed
     [{ id: 1, key: WILMA.key, tel: null }, { id: 2, key: 'user-8' }]);
 });
 
+/* In opgeslagen tekst staat een regeleinde als twee tekens, en de n telde als letter voor de naam. */
+test('ook een naam die op een nieuwe regel begint, wordt gezien', () => {
+  const voor = [{ id: 1, tekst: 'aan ' + WILMA.codenaam }], ons = [{ id: 1, tekst: 'aan ' + WEG }];
+  for (const begin of ['Dag,\n', 'Dag,\r\n', 'naam:\t', '\u0001', 'over "', 'map\\', '']) {
+    botst(() => wis(voor, ons, [...voor, { id: 2, tekst: begin + WILMA.codenaam + ', dat kan.' }]));
+  }
+  const ander = { id: 2, tekst: 'Dag,\nZ' + WILMA.codenaam + ' en ' + WILMA.codenaam + '9' };
+  assert.deepEqual(wis(voor, ons, [...voor, ander]), [...ons, ander], 'wie er alleen op lijkt niet, ook niet na een regeleinde');
+});
+
 test('een lijst met `id` gaat zoals hij ging, ook als de wissing hem anders legt', () => {
   const [a, b, c] = [{ id: 1 }, { id: 2 }, { id: 3 }];
   assert.deepEqual(wis([a, b], [b, a], [a, b, c]).map((x) => x.id).sort(), [1, 2, 3]);

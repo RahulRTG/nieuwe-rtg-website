@@ -478,7 +478,7 @@ test('13. een geclaimde aanbieding blijft een aantal; de code is daarna niet mee
 
 /* ---------- hele sleutels ---------- */
 test('14. de techniek van het betalen: user-70 en "Amberen Vos 1A2B" houden hun regel', () => {
-  const ring = { ['tik|' + W + '|1']: { ok: true }, ['tik|' + B + '|1']: { ok: true, naam: NB }, b2: { aan: NW }, b3: { aan: NB }, b4: null };
+  const ring = { ['tik|' + W + '|1']: { ok: true }, ['tik|' + B + '|1']: { ok: true, naam: NB }, b2: { aan: NW }, b3: { aan: NB }, b4: null, b5: { melding: 'Betaald aan:\n' + NW } };
   const { db, wis } = laag({ betaalIdem: { ...ring, _keys: Object.keys(ring) },
     betaalWaarheid: { a: { actor: 'lid:' + W, bedrag: 5, context: { key: W, userId: 7, idem: 'pot|' + W + '|x', pot: 'p' } }, b: { actor: 'lid:' + B, context: { key: B, idem: 'pot|' + B + '|x' } }, c: { actor: 'zaak:ZAAK' }, d: null } });
   const bram = kopie(db.data.betaalWaarheid.b);

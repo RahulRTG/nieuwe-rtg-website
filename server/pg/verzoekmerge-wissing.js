@@ -88,7 +88,7 @@ function voegWissingSamen(basis, ons, hun, sleutel, wie) {
   const uit = voegVeilig(basis, ons, hun, sleutel, { lijst: lijstNaWissing, telde: getalAnders });
   if (uit === ons) return uit;
   const naam = heelnaam(wie.codenaam), key = new RegExp(String(wie.key).replace(/[^\w]/g, '\\$&') + '(?!\\d)');
-  const noemt = (waarde) => { const t = json(waarde) || ''; return key.test(t) || naam.noemt(t); };
+  const noemt = (waarde) => key.test(json(waarde) || '') || naam.noemtIn(waarde);
   return noemt(uit) && !noemt(ons) ? conflict(sleutel) : uit;
 }
 

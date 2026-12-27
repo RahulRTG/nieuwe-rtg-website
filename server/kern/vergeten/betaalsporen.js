@@ -22,8 +22,8 @@ module.exports = ({ db }) => {
     if (!ring || typeof ring !== 'object') return;
     for (const k of Object.keys(ring)) {
       if (k === '_keys') continue;
-      const regel = k + '\n' + JSON.stringify(ring[k] == null ? null : ring[k]);
-      if (sleutel.noemt(regel) || naam.noemt(regel)) delete ring[k];
+      const regel = [k, ring[k]];
+      if (sleutel.noemtIn(regel) || naam.noemtIn(regel)) delete ring[k];
     }
     if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter((k) => Object.hasOwn(ring, k));
   }

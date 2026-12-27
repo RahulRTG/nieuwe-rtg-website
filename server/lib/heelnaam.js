@@ -14,12 +14,17 @@
    kleine letters is wat er volgt pas een staart als er een cijfer in zit: "deed" en "cafe"
    passen ook in vier tekens van 0 tot f, en "Amberen Vos deed navraag" gaat over Amberen Vos.
 
+   IN EEN HELE WAARDE ZOEKEN gaat met `noemtIn`, nooit met noemt(JSON.stringify(x)). Daar staat
+   een regeleinde als twee tekens, een schuine streep en een n, en die n telt als letter voor de
+   naam: wie op een nieuwe regel begon, werd tot 27 december 2026 niet gevonden.
+
    Hier staan ook de twee teksten die een ander daarna leest: WEG waar een naam stond, en
    OP_VERZOEK waar woorden stonden. */
 'use strict';
 
 const HEEFT_STAART = /[ ·][0-9A-F]{4}$/;
 const VOOR = '(?<![\\p{L}\\p{N}])', NA = '(?![\\p{L}\\p{N}])';
+const UITGESCHREVEN = /\\(?:u[0-9a-f]{4}|[^u])/g; // zo schrijft JSON een regeleinde, een tab, een aanhalingsteken
 const GEEN_STAART = '(?! (?:· )?(?:[0-9A-F]{4}|(?=[0-9A-Fa-f]{0,3}[0-9])[0-9A-Fa-f]{4})' + NA + ')';
 /* Een teken van de naam, in beide schrijfwijzen. Niet met de vlag `i`: die zou ook voor de
    staart gelden. */
@@ -28,16 +33,17 @@ function teken(t) {
   return k !== g && k.length === 1 && g.length === 1 ? '[' + k + g + ']' : t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/* `noemt(tekst)`: staat de naam er als hele naam in? `zonder(tekst, inPlaats)`: dezelfde
-   tekst met iets anders op die plek. Zonder naam is het antwoord nee, en blijft een tekst
-   zoals hij is. */
+/* `noemt(tekst)`: staat de naam er als hele naam in? `noemtIn(waarde)`: staat hij ergens in deze
+   waarde, in welke tekst of sleutel dan ook? `zonder(tekst, inPlaats)`: dezelfde tekst met iets
+   anders op die plek. Zonder naam is het antwoord nee, en blijft een tekst zoals hij is. */
 module.exports = function heelnaam(naam) {
   const n = String(naam == null ? '' : naam).trim();
-  if (!n) return { noemt: () => false, zonder: (tekst) => tekst };
+  if (!n) return { noemt: () => false, noemtIn: () => false, zonder: (tekst) => tekst };
   const patroon = VOOR + [...n].map(teken).join('') + NA + (HEEFT_STAART.test(n) ? '' : GEEN_STAART);
   const een = new RegExp(patroon, 'u'), alle = new RegExp(patroon, 'gu');
   return {
     noemt: (tekst) => typeof tekst === 'string' && een.test(tekst),
+    noemtIn: (waarde) => een.test((JSON.stringify(waarde) || '').replace(UITGESCHREVEN, ' ')),
     zonder: (tekst, inPlaats) => (typeof tekst === 'string' ? tekst.replace(alle, () => inPlaats) : tekst)
   };
 };

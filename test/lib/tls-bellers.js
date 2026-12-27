@@ -94,7 +94,7 @@ const INTERN = {
   geldmotor: { bestand: 'server/kern/motorzekering.js', bel: p => lukt(require(S + 'kern/motorzekering')({ url: web('geldmotor', p),
     koppen: () => ({}), timeoutMs: 4000 }).verstuur('x', {}), r => r.http === 200) },
   rekenmotor: { bestand: 'server/kern/magnaat-motorklant.js', bel: p => { motor('rekenmotor', p); return require(S + 'kern/magnaat-motorklant')().markt({}); } },
-  doos: { bestand: 'server/kern/zaakdoos/index.js', bel: async p => {
+  doos: { bestand: 'server/kern/zaakdoos/cloudlijn.js', bel: async p => {
     const doos = maakDoos({ RTG_DOOS_CLOUD: web('doos', p) });
     await doos.tik();
     const s = doos.status();

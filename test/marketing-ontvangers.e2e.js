@@ -170,9 +170,14 @@ test('PR Plus: wat u typt blijft staan als er in de zaak iets gebeurt, en de lij
       const echt = await route.fetch(), d = await echt.json();
       await route.fulfill({ response: echt, json: { ...d, nieuwsbrief: { ...d.nieuwsbrief, magWeer: false } } });
     });
+    // bleef de planning gelijk, dan staat ook de vraag van "Haal weg" er nog, met de focus op haar knop
+    await rijVan(page, 'Een post die nog niet af is.').getByRole('button', { name: 'Haal weg' }).click();
+    await page.evaluate(() => RTGZaakPR.ververs());
+    await page.getByText('De volgende brief kan 7 dagen na de vorige.').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.innerText), 'Laat staan');
+    await page.keyboard.press('Enter');
     await collega('Nog een post van een collega.');
     await rijVan(page, 'Nog een post van een collega.').waitFor();
-    await page.getByText('De volgende brief kan 7 dagen na de vorige.').waitFor();
     assert.equal(await page.locator('#prNbTekst').isVisible(), true);
     assert.deepEqual(await staat('prNbOnd'), ['Nieuws van het huis']);
     assert.deepEqual(fouten, []);

@@ -86,7 +86,8 @@
     if (data.error){ w.innerHTML = '<div class="tkc s-1fuhja7"><h3>PR</h3><div class="tkc-who">' + esc(data.error) + '</div></div>'; return; }
     if (!w.querySelector('[data-prdeel]')) w.innerHTML = '<div class="tkc" style="grid-column:1/-1;">' + deel('plan') + planner.vorm() + '</div>' +
       '<div class="tkc">' + deel('brief') + vormBrief() + '</div>' + deel('bereik');
-    const zet = (naam, html) => { w.querySelector('[data-prdeel="' + naam + '"]').innerHTML = html; };
+    /* Een lijst die gelijk bleef, blijft staan: ook een vraag die openstaat, met de focus op haar knop. */
+    const zet = (naam, html) => { const d = w.querySelector('[data-prdeel="' + naam + '"]'); if (d.getekend !== html) d.innerHTML = d.getekend = html; };
     zet('plan', planner.lijst()); zet('brief', kopBrief()); zet('bereik', kaartBereik());
     /* Kan er deze week geen brief meer, dan gaat het formulier weg; met een brief erin blijft het staan. */
     const vorm = w.querySelector('#prNbVorm');

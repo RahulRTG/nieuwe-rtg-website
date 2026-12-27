@@ -1,3 +1,7 @@
+/* RTG Link wacht op de asynchrone broncontrole voordat een kaart of claim ontstaat.
+   Weigering en bronuitval veroorzaken geen uitvoering, hervatting of ontvangstbon.
+   De echte cap-in draait met gecontroleerde opslag- en domeinstubs; geen HTTP- of
+   PostgreSQL-kwalificatie. De lussen leveren 17 runtimegevallen uit 6 testaanroepen. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const maakDeur = require('../server/kern/link/cap-in');

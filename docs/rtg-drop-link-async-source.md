@@ -64,7 +64,20 @@ De echte montage vereist nog een servergebonden actuele sessiecontext door de
 bestaande Link-keten, exacte ontvanger/revisie/digestcontrole, releasebeleid en
 expliciete aansluiting op de afzonderlijke Bestanden-bevestiging.
 
-Deze wijziging raakt uitsluitend `server/kern/link/cap-in.js`, de nieuwe
-regressietest en dit document. Geen wijziging in auth, Consent, Diner, routes,
-transport, registers, CI of deployments. De oorspronkelijke synthetische
-Drop-beperking blijft gelden.
+De productiecorrectie raakt uitsluitend `server/kern/link/cap-in.js`. De nieuwe
+regressietest, dit document en de afgeleide inventarissen horen erbij. Auth,
+Consent, Diner, routes, transport en CI zijn niet gewijzigd. De oorspronkelijke
+synthetische Drop-beperking blijft gelden.
+
+## GitHub-controle en afgeleide inventarissen
+
+GitHub-run `52034757612` op PR #810 stopte bij `huisregels`: `ARCHITECTUUR.md`,
+`BEWIJS.md` en `FUNCTIES.md` telden het nieuwe testbestand nog niet mee. De
+zeventien voorafgaande preflightstappen slaagden; de stappen vanaf `registers`
+zijn niet uitgevoerd. Dit is geen geslaagde volledige CI-ronde.
+
+De drie bestanden zijn opnieuw gegenereerd met `scripts/kaart.js`,
+`scripts/bewijs.js` en `scripts/functielijst.js`. Het bewijsregister telt statische
+`test(...)`-aanroepen: zes in dit bestand. De lussen leveren zeventien gevallen
+tijdens uitvoering. De beschrijving in de testkop maakt dat onderscheid zichtbaar.
+De regeneratie registreert geen nieuwe runtime-uitslagen of productiegeschiktheid.

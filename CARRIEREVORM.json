@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T01:51:54.641Z",
-    "commit": "67757658e",
+    "op": "2026-12-27T02:31:23.865Z",
+    "commit": "80a2f87b2",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 7,
     "instrument": "scripts/carrierevorm.js",
     "node": "v26.15.0",
     "invoer": {
@@ -2025,6 +2025,7 @@
         "server/kern/mobiliteit/appbruglijst.js",
         "server/kern/mobiliteit/assets.js",
         "server/kern/mobiliteit/bestuurder.js",
+        "server/kern/mobiliteit/betaalbewijs.js",
         "server/kern/mobiliteit/cdt-export.js",
         "server/kern/mobiliteit/cdt-regime.js",
         "server/kern/mobiliteit/cdt-tijden.js",

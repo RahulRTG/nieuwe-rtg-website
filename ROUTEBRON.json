@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-27T01:52:25.294Z",
-  "commit": "67757658e",
+  "op": "2026-12-27T02:31:51.709Z",
+  "commit": "80a2f87b2",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2365,6 +2365,7 @@
     "server/kern/mobiliteit/appbruglijst.js",
     "server/kern/mobiliteit/assets.js",
     "server/kern/mobiliteit/bestuurder.js",
+    "server/kern/mobiliteit/betaalbewijs.js",
     "server/kern/mobiliteit/cdt-export.js",
     "server/kern/mobiliteit/cdt-regime.js",
     "server/kern/mobiliteit/cdt-tijden.js",

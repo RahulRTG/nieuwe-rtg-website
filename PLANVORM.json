@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T01:52:07.770Z",
-    "commit": "67757658e",
+    "op": "2026-12-27T02:31:38.251Z",
+    "commit": "80a2f87b2",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 12,
     "instrument": "scripts/planvorm.js",
     "node": "v26.15.0",
     "invoer": {
@@ -2025,6 +2025,7 @@
         "server/kern/mobiliteit/appbruglijst.js",
         "server/kern/mobiliteit/assets.js",
         "server/kern/mobiliteit/bestuurder.js",
+        "server/kern/mobiliteit/betaalbewijs.js",
         "server/kern/mobiliteit/cdt-export.js",
         "server/kern/mobiliteit/cdt-regime.js",
         "server/kern/mobiliteit/cdt-tijden.js",
@@ -4684,8 +4685,8 @@
           },
           {
             "domein": "taxi",
-            "bestanden": 51,
-            "symbolen": 262,
+            "bestanden": 52,
+            "symbolen": 263,
             "stations": [
               "vraag",
               "resource",
@@ -4722,7 +4723,7 @@
         ],
         "domeinenLeeg": [],
         "vormen": 171,
-        "velden": 357,
+        "velden": 359,
         "perDomein": {
           "horeca": {
             "velden": 7,
@@ -4760,7 +4761,7 @@
             ]
           },
           "taxi": {
-            "velden": 125,
+            "velden": 127,
             "modules": [
               "server/kern/mobiliteit/abonnement.js",
               "server/kern/mobiliteit/assets.js",
@@ -4853,7 +4854,7 @@
               "taxi"
             ],
             "gedeeld": 8,
-            "overlap": 0.047,
+            "overlap": 0.046,
             "velden": [
               "betaald",
               "capaciteit",
@@ -4923,7 +4924,7 @@
               "ov"
             ],
             "gedeeld": 5,
-            "overlap": 0.034,
+            "overlap": 0.033,
             "velden": [
               "km",
               "lat",

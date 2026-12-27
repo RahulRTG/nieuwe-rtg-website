@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T01:52:25.294Z",
-   "commit": "67757658e",
+   "op": "2026-12-27T02:31:51.709Z",
+   "commit": "80a2f87b2",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2367,6 +2367,7 @@
      "server/kern/mobiliteit/appbruglijst.js",
      "server/kern/mobiliteit/assets.js",
      "server/kern/mobiliteit/bestuurder.js",
+     "server/kern/mobiliteit/betaalbewijs.js",
      "server/kern/mobiliteit/cdt-export.js",
      "server/kern/mobiliteit/cdt-regime.js",
      "server/kern/mobiliteit/cdt-tijden.js",
@@ -6710,7 +6711,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "68ac62d5f7677d6c",
+  "ROUTEBRON.json": "69fb44444399ab0f",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",

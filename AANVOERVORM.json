@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T01:51:56.930Z",
-    "commit": "67757658e",
+    "op": "2026-12-27T02:31:26.151Z",
+    "commit": "80a2f87b2",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 8,
     "instrument": "scripts/aanvoervorm.js",
     "node": "v26.15.0",
     "invoer": {
@@ -2025,6 +2025,7 @@
         "server/kern/mobiliteit/appbruglijst.js",
         "server/kern/mobiliteit/assets.js",
         "server/kern/mobiliteit/bestuurder.js",
+        "server/kern/mobiliteit/betaalbewijs.js",
         "server/kern/mobiliteit/cdt-export.js",
         "server/kern/mobiliteit/cdt-regime.js",
         "server/kern/mobiliteit/cdt-tijden.js",
@@ -4573,7 +4574,7 @@
     ],
     "terreinenLeeg": [],
     "vormen": 248,
-    "velden": 403,
+    "velden": 405,
     "perTerrein": {
       "werk": {
         "velden": 39,
@@ -4660,7 +4661,7 @@
         ]
       },
       "vervoer": {
-        "velden": 125,
+        "velden": 127,
         "modules": [
           "server/kern/mobiliteit/abonnement.js",
           "server/kern/mobiliteit/assets.js",
@@ -4745,7 +4746,7 @@
       "plaats",
       "sinds"
     ],
-    "inEenTerreinPct": 88.8,
+    "inEenTerreinPct": 88.9,
     "paren": [
       {
         "paar": [
@@ -4845,7 +4846,7 @@
           "vervoer"
         ],
         "gedeeld": 3,
-        "overlap": 0.019,
+        "overlap": 0.018,
         "velden": [
           "loc",
           "plaats",

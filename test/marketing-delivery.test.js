@@ -133,3 +133,29 @@ test('7. kickoffs en updates samen: hooguit twintig per keer, en wat bleef ligge
   assert.deepEqual([r.gemaakt, r.overgeslagen], [20, 3]);
   assert.match(r.waarom, /^3 overgeslagen omdat er hooguit 20 per keer bij komen/);
 });
+
+test('8. wie alles afwijst en nog eens klikt, krijgt eerst wat nog niet aan de beurt was; klussen en projecten samen', () => {
+  const kick = wereld({ klussen: Array.from({ length: 23 }, (_, i) => K('k' + i, 'akkoord')) });
+  const wachtend = (balie) => balie().filter((v) => v.status === 'wacht').map((v) => (v.klus || v.project).id);
+  const wijsAf = (m, balie) => { for (const v of balie()) if (v.status === 'wacht') m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr'); };
+  kick.m.delivery.kickoffs('ZAAK');
+  const eerste = wachtend(kick.balie);
+  wijsAf(kick.m, kick.balie);
+  kick.m.delivery.kickoffs('ZAAK');
+  const tweede = wachtend(kick.balie);
+  assert.deepEqual([eerste.length, tweede.length, new Set([...eerste, ...tweede]).size], [20, 20, 23]);
+
+  /* Updates: achttien klussen gaan voor vijf projecten. Drie projecten blijven liggen en horen daarna vooraan. */
+  const klussen = Array.from({ length: 18 }, (_, i) => K('k' + i, 'akkoord')), projecten = Array.from({ length: 5 }, (_, i) => ({ id: 'W1:p' + i, werkruimte: 'W1', klant: 'Rode Vos', naam: 'Uitrol ' + i }));
+  const m = maak({ db: { data: {} }, save: () => {}, meelezers: () => ['W1'], uitgangen: { klussen: () => ({ ok: true, uitkomst: 'klaargezet' }) }, delivery: { klussen: () => klussen, projecten: () => projecten } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['website'] }, 'mgr');
+  const balie = () => m.balie.lijst('ZAAK').voorstellen, later = Date.now() + 8 * DAG;
+  m.delivery.kickoffs('ZAAK');
+  for (const v of balie()) m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  m.delivery.updates('ZAAK', later);
+  assert.deepEqual(wachtend(balie).filter((id) => id.startsWith('W1')).sort(), ['W1:p0', 'W1:p1']);
+  wijsAf(m, balie);
+  m.delivery.updates('ZAAK', later);
+  assert.deepEqual(wachtend(balie).reverse().slice(0, 3), ['W1:p2', 'W1:p3', 'W1:p4'], 'zij gaan voor op de klussen die al zijn afgewezen');
+  assert.equal(wachtend(balie).length, 20);
+});

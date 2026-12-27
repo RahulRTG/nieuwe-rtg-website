@@ -4,10 +4,13 @@
 
    Outreach blijft binnen RTG en inkomend: de Opener Writer reageert alleen op
    Mall-vragen die leden zelf stelden. De uitgang kijkt bij goedkeuren opnieuw
-   of de aanvraag nog open staat en de zaak nog niet reageerde. Research leest
-   alleen: marktcijfers als aantallen, en briefs uit de eigen gegevens. */
+   of de aanvraag nog open staat, de zaak nog niet reageerde en het lid nog hetzelfde
+   vraagt; zo niet, dan krijgt het voorstel de nieuwe vraag en wacht het weer
+   (kern/marketing/balie-vraag.js). Research leest alleen: marktcijfers als aantallen,
+   en briefs uit de eigen gegevens. */
 'use strict';
 const tijdzone = require('../../kern/tijdzone');
+const nogWaar = require('../../kern/marketing/nogwaar');
 
 module.exports = (kern, marketing, uitgangen) => {
   const { managerOnly } = kern;
@@ -19,6 +22,9 @@ module.exports = (kern, marketing, uitgangen) => {
       zone: (c) => tijdzone.zaakZoneOfHuis(kern.findSupplier(c)) } });
 
   uitgangen.aanvragen = async (code, v) => {
+    const nog = zk().aanvragen(code).find((a) => a.id === (v.aanvraag || {}).id && a.status === 'open' && !a.eigen), nu = nog && outreach.vraagVan(code, nog);
+    const anders = nu && nogWaar.aanvraag(nu, v, nog);
+    if (anders) return { error: anders, nieuweVraag: nu };
     if (v.concept.length > outreach.MAX_TEKST) return { error: 'een reactie in de Mall is hooguit ' + outreach.MAX_TEKST + ' tekens; maak hem korter' };
     const r = await zk().aanvraagReageer(code, (v.aanvraag || {}).id, v.concept);
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als reactie bij de aanvraag gezet; het lid kiest zelf' };

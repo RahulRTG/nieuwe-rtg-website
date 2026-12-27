@@ -18,6 +18,8 @@
    voorstel is per besluit een concept dat de ondernemer zelf plaatst (MARKETING.md
    par. 3.1).
 
+   DE VRAAG ONDER EEN ANTWOORD kan veranderen terwijl het wacht: ./balie-vraag.js.
+
    De huisregels (./vorm.js toets) en de maat van de uitgang (./uitgangregels.js)
    houden goedkeuren tegen. Opslaan als voorstel mag wel, met de treffers erbij:
    anders kan een agent een fout niet tonen en kan de ondernemer hem niet
@@ -97,10 +99,10 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, 
     v.treffers = [...V.toets(concept, d, v.soort), ...R.past(v)];
     if (intern) v.bron.werkwijze = scho(intern.werkwijze, 20) || 'opzet';
     if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null, ...(intern.bedrag ? { bedrag: Number(intern.bedrag) } : {}) };
-    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), vraag: scho(intern.vraag, 600), spoed: (intern.spoed || []).slice(0, 5) };
+    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), ...vraag.gastvraag(intern) };
     if (V.WERKOS_UITGANGEN.includes(v.uitgang)) v.werkruimte = scho(intern.werkruimte, 20) || null;
     /* Waarop een reactie antwoordt staat er heel bij; van een offerte of klus volstaat de titel. */
-    if (klant) v[klant.veld] = { id: String(intern[klant.veld]), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, ['reactie', 'aanvraag'].includes(klant.veld) ? 400 : 80), ...(intern.wanneer ? { wanneer: scho(intern.wanneer, 10) } : {}) };
+    if (klant) v[klant.veld] = { id: String(intern[klant.veld]), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, ['reactie', 'aanvraag'].includes(klant.veld) ? 400 : 80), ...(intern.wanneer ? { wanneer: scho(intern.wanneer, 10) } : {}), ...vraag.laatste(intern) };
     if (intern && intern.regel) v.regel = intern.regel;
     if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     if (intern && intern.formaat) v.formaat = scho(intern.formaat, 60);
@@ -111,7 +113,8 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, 
     return { ok: true, voorstel: v };
   }
 
-  const { beslis, treffersVan } = besluit({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers });
+  const vraag = require('./balie-vraag')({ eigen, save, scho, noteer, treffers: (code, v) => treffersVan(code, v) });
+  const { beslis, treffersVan } = besluit({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers, zetVraag: vraag.zetVraag });
 
-  return { lijst, overzicht, voorstel, beslis, ...require('./balie-vergeten')({ eigen, noteer, nu: () => datum().toISOString() }) };
+  return { lijst, overzicht, voorstel, beslis, nieuweVraag: vraag.nieuweVraag, ...require('./balie-vergeten')({ eigen, noteer, nu: () => datum().toISOString() }) };
 };

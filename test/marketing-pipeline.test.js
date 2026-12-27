@@ -120,3 +120,18 @@ test('6. de ingang leest alleen offertes van deze zaak met een klant, en rekent 
   assert.equal(uit[0].omschrijving.length, 80);
   assert.deepEqual(ingang({ db: () => null }).offertes('ZAAK', NU), []);
 });
+
+test('7. wie alles afwijst en nog eens klikt, krijgt eerst wat nog niet aan de beurt was: offertes en Werk OS-kansen samen', () => {
+  const offertes = Array.from({ length: 15 }, (_, i) => O('o' + i, 12)), kansen = Array.from({ length: 9 }, (_, i) => ({ id: 'W1:k' + i, werkruimte: 'W1', klant: 'Rode Vos', titel: 'Kassa ' + i, dagen: 20 }));
+  const m = maak({ db: { data: {} }, save: () => {}, meelezers: () => ['W1'], pipeline: { offertes: () => offertes, kansen: () => kansen } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['website'] }, 'mgr');
+  const wacht = () => m.balie.lijst('ZAAK').voorstellen.filter((v) => v.status === 'wacht');
+  const druk = () => {
+    const r = m.pipeline.opvolgen('ZAAK', NU), ids = wacht().map((v) => (v.offerte || v.kans).id).reverse();
+    for (const v of wacht()) m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr');
+    return { r, ids };
+  };
+  const een = druk(), twee = druk();
+  assert.deepEqual([een.r.gemaakt, een.r.overgeslagen, twee.r.gemaakt], [20, 4, 20]);
+  assert.deepEqual(twee.ids.slice(0, 5), ['W1:k5', 'W1:k6', 'W1:k7', 'W1:k8', 'o0'], 'de kansen die bleven liggen gaan voor op de offertes die al zijn afgewezen');
+});

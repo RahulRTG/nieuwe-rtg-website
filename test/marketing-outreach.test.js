@@ -33,7 +33,9 @@ test('1. een opener per open aanvraag zonder eigen reactie; geen tweede; niets g
   assert.equal(v.soort, 'opener');
   assert.equal(v.uitgang, 'aanvragen');
   assert.equal(v.bron.agent, 'opener-writer');
-  assert.deepEqual(v.aanvraag, { id: 'a1', klant: 'Stille Reiger', omschrijving: 'Diner voor acht op zaterdag' });
+  const { laatste, ...rest } = v.aanvraag;
+  assert.deepEqual(rest, { id: 'a1', klant: 'Stille Reiger', omschrijving: 'Diner voor acht op zaterdag' });
+  assert.match(laatste, /^[0-9a-f]{16}$/, 'en een merk van de vraag, om te zien of zij nog dezelfde is');
   assert.equal(v.concept, 'Dank voor uw vraag: "Diner voor acht op zaterdag". Daar kunnen wij u mee helpen in Ibiza. ' +
     'Als u voor ons kiest, nemen we contact op om het samen door te nemen. U kiest zelf welke reactie past.');
   assert.ok(!/€|\d+[.,]\d{2}/.test(v.concept), 'geen prijs');
@@ -102,4 +104,105 @@ test('5. Meeting Briefs rekenen met de dag bij de zaak: avond hier is al morgen 
   assert.deepEqual(wie(() => 'Asia/Tokyo'), ['Vandaag', 'Week']);
   assert.deepEqual(wie(() => 'Europe/Amsterdam'), ['Gisteren', 'Vandaag']);
   assert.deepEqual(wie(undefined), ['Gisteren', 'Vandaag'], 'zonder zone de dag van het huis');
+});
+
+/* Tot 27 december 2026 onthield een voorstel niet welke vraag het lid stelde. Vroeg hij
+   eerst om een massage en paste hij dat aan naar permanente make-up, dan stond daaronder
+   "Dank voor uw vraag: massage". Hier de echte knop en de echte uitgang (server/routes/
+   supplier/marketing-buiten.js), op een nagemaakte Mall die onder het voorstel verandert. */
+const MASSAGE = { wat: 'Massage voor twee op zaterdag', plek: 'Ibiza', at: '2026-01-01T10:00:00.000Z' };
+const ANDERS = { wat: 'Permanente make-up, liefst vandaag nog', plek: 'Palma', wanneer: '2027-01-05', at: '2099-01-01T10:00:00.000Z' };
+function mall(...lijst) {
+  const db = { data: { suppliers: [{ code: 'ZAAK' }] } }, geplaatst = [], uitgangen = {}, save = () => {};
+  const m = maak({ db, save, uitgangen });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten.', uitgangen: ['website'] }, 'mgr');
+  const deur = require('../server/routes/supplier/marketing-buiten')({ db, save, managerOnly: () => true, findSupplier: () => null,
+    zaakKanalen: { aanvragen: () => lijst, aanvraagReageer: async (code, id, tekst) => { geplaatst.push([id, tekst]); return { ok: true }; } } }, m, uitgangen);
+  const v = () => m.balie.lijst('ZAAK').voorstellen[0];
+  return { lijst, geplaatst, db, m, v, knop: () => new Promise((klaar) => deur.openers({ supplier: { code: 'ZAAK' } }, { json: klaar, status: () => ({ json: klaar }) })),
+    pasAan: (velden) => Object.assign(lijst[0], velden), beslis: async (actie, versie, concept) => m.balie.beslis('ZAAK', { id: v().id, actie, versie, concept }, 'mgr') };
+}
+
+test('6. paste het lid zijn Mall-vraag aan, dan komt de goedgekeurde reactie er niet onder: het voorstel wacht, met de nieuwe vraag', async () => {
+  const w = mall(A('a1', MASSAGE));
+  await w.knop();
+  assert.match(w.v().concept, /^Dank voor uw vraag: "Massage voor twee op zaterdag"\. .* mee helpen in Ibiza\./);
+  w.pasAan(ANDERS);
+  const nee = await w.beslis('goedkeuren', 1);
+  assert.deepEqual([nee.ok, w.v().status, w.geplaatst], [true, 'wacht', []]);
+  assert.equal(w.v().uitgangReden, 'de vraag in de Mall is nu: "Permanente make-up, liefst vandaag nog", in Palma, op 5-1-2027; er is niets geplaatst. Lees uw reactie na');
+  assert.equal(w.v().aanvraag.omschrijving, ANDERS.wat);
+  assert.match(w.v().concept, /^Dank voor uw vraag: "Permanente make-up, liefst vandaag nog"\. .* mee helpen in Palma\./, 'een opzet die niemand aanraakte haalt de nieuwe vraag aan');
+  assert.equal((await w.beslis('goedkeuren', 1)).status, 409, 'een dubbele klik');
+  assert.equal((await w.beslis('goedkeuren', 2)).voorstel.uitgevoerd, true);
+  assert.equal(w.geplaatst.length, 1);
+  assert.match(w.geplaatst[0][1], /Permanente make-up/);
+});
+
+test('7. de knop zet de nieuwe vraag op een wachtende reactie, en laat de tekst van de manager staan', async () => {
+  const w = mall(A('a1', MASSAGE));
+  await w.knop();
+  await w.beslis('aanpassen', 1, 'Zaterdag om 14.00 uur hebben wij plek voor twee.');
+  assert.equal((await w.knop()).overgeslagen, 1, 'tegenproef: dezelfde vraag, dan verandert er niets');
+  w.pasAan(ANDERS);
+  const r = await w.knop();
+  assert.deepEqual([r.gemaakt, r.overgeslagen, r.bijgewerkt], [0, 0, 1]);
+  assert.equal(r.waarom, '1 voorstel dat al wachtte kreeg de nieuwe vraag erbij; lees de tekst na voordat u goedkeurt.');
+  assert.deepEqual([w.v().aanvraag.omschrijving, w.v().concept, w.v().versie], [ANDERS.wat, 'Zaterdag om 14.00 uur hebben wij plek voor twee.', 3]);
+  assert.match(w.v().uitgangReden, /^de vraag is veranderd sinds dit voorstel er ligt; lees de tekst na/);
+  assert.equal((await w.knop()).overgeslagen, 1);
+});
+
+test('8. ook een andere plaats, dag of prijs is een andere vraag; opnieuw openstellen niet', async () => {
+  for (const [wat, velden, weg] of [['plaats', { plek: 'Palma' }, /, in Palma; er/], ['dag', { wanneer: '2027-01-05' }, /, in Ibiza, op 5-1-2027; er/],
+    ['prijs', { budget: 80 }, /, budget € 80,00; er/], ['alleen heropend', { at: '2099-01-01T10:00:00.000Z' }, null]]) {
+    const w = mall(A('a1', MASSAGE));
+    await w.knop();
+    w.pasAan(velden);
+    await w.beslis('goedkeuren', 1);
+    assert.equal(w.geplaatst.length, weg ? 0 : 1, wat);
+    if (weg) assert.match(w.v().uitgangReden, weg, wat);
+  }
+  const lang = mall(A('a1', MASSAGE));
+  await lang.knop();
+  lang.pasAan({ wat: 'Een diner met '.repeat(21), plek: 'Sant Miquel de Balansat', wanneer: '2027-01-05', budget: 1250 });
+  await lang.beslis('goedkeuren', 1);
+  assert.match(lang.v().uitgangReden, /\.\.\.", in Sant Miquel de Balansat, op 5-1-2027, budget € 1\.250,00; er is niets geplaatst\. Lees uw reactie na$/);
+  assert.ok(lang.v().uitgangReden.length <= 200);
+});
+
+test('9. een voorstel van voor die tijd kent geen merk: dan telt of de vraag na het voorstel nog is gewijzigd', async () => {
+  for (const [at, gaat] of [['2026-01-01T10:00:00.000Z', true], ['2099-01-01T10:00:00.000Z', false]]) {
+    const w = mall(A('a1', MASSAGE));
+    await w.knop();
+    delete w.db.data.marketingbalie.ZAAK[0].aanvraag.laatste;
+    w.pasAan({ at, ...(gaat ? {} : { plek: 'Palma' }) });
+    await w.beslis('goedkeuren', 1);
+    assert.equal(w.geplaatst.length, gaat ? 1 : 0, at);
+    if (!gaat) assert.equal((await w.beslis('goedkeuren', w.v().versie)).voorstel.uitgevoerd, true, 'daarna kent het zijn merk en gaat het gewoon');
+  }
+});
+
+test('10. na afwijzen en vergeten staat er geen woord en geen merk van het lid meer', async () => {
+  const w = mall(A('a1', MASSAGE));
+  await w.knop();
+  w.pasAan(ANDERS);
+  await w.beslis('goedkeuren', 1);
+  await w.beslis('afwijzen');
+  assert.equal(w.m.balie.vergeet({ codenaam: 'Stille Reiger', key: 'user-1', isVan: (wie) => wie === 'Stille Reiger' }), 1);
+  assert.deepEqual(w.v().aanvraag, { id: '', klant: '(verwijderd)', omschrijving: '' });
+  assert.equal(/make-up|Massage|Palma/.test(JSON.stringify(w.db.data.marketingbalie)), false);
+});
+
+test('11. wie de openers afwijst en nog eens klikt, krijgt eerst de vragen die nog niet aan de beurt waren', async () => {
+  const w = mall(...Array.from({ length: 22 }, (_, i) => A('a' + i, { wat: 'Vraag nummer ' + i })));
+  const druk = async () => {
+    await w.knop();
+    const wacht = w.m.balie.lijst('ZAAK').voorstellen.filter((v) => v.status === 'wacht');
+    for (const v of wacht) await w.m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr');
+    return wacht.map((v) => v.aanvraag.id).reverse();
+  };
+  assert.equal((await druk()).length, 20);
+  w.lijst[4].wat = 'Een heel andere vraag';
+  assert.deepEqual((await druk()).slice(0, 4), ['a4', 'a20', 'a21', 'a0'], 'een aangepaste vraag telt als nieuw');
 });

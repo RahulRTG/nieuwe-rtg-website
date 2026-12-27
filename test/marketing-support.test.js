@@ -106,8 +106,9 @@ function chats(berichten) {
 }
 
 test('5. de ingang leest alleen chats waarin de gast het laatste woord heeft, zonder de lidsleutel in de vraag', () => {
-  const { k } = chats([{ from: 'guest', text: 'Hallo' }, { from: 'partner', text: 'Dag' }, { from: 'guest', text: 'Kan ik later inchecken?' }]);
-  assert.deepEqual(k.gastchats('ZAAK'), [{ key: 'gast:ZAAK|lid1|Receptie', codenaam: 'Stille Reiger', afdeling: 'Receptie', vraag: 'Hallo\nKan ik later inchecken?' }]);
+  const { k } = chats([{ id: 'm1', from: 'guest', text: 'Hallo' }, { id: 'm2', from: 'partner', text: 'Dag' }, { id: 'm3', from: 'guest', text: 'Kan ik later inchecken?' }]);
+  assert.deepEqual(k.gastchats('ZAAK'), [{ key: 'gast:ZAAK|lid1|Receptie', codenaam: 'Stille Reiger', afdeling: 'Receptie', vraag: 'Hallo\nKan ik later inchecken?', laatste: 'm3' }],
+    'en welk bericht van de gast het laatste was');
   assert.deepEqual(ingang({ commGast: () => null }).gastchats('ZAAK'), []);
 });
 
@@ -416,4 +417,117 @@ test('18. Help Docs: wat niet in een pagina past wordt geteld en genoemd, en elk
   assert.equal(t.split('Vraag: ').length - 1, 6);
   assert.equal(t.split('Zeker. Einde').length - 1, 6, 'geen antwoord zonder zijn einde');
   assert.match(r.letOp, / 2 vragen pasten er niet meer bij\.$/);
+});
+
+/* Tot 27 december 2026 onthield een voorstel niet op welk bericht het antwoordde. "Ja, dat is
+   prima" op de vraag om een tafel ging na een tweede bericht over een notenallergie alsnog de
+   deur uit, en stond dan onder DIE vraag. Hier de echte ingang en de echte uitgang, op een
+   nagemaakt gesprek dat onder het voorstel verandert (server/kern/marketing/balie-vraag.js). */
+const TAFEL = 'Kan ik morgen om 19.00 uur komen eten?', NOTEN = 'Mijn zoon heeft een zware notenallergie. Kan hij het hele menu eten?', JA = 'Ja, dat is prima. Tot dan.';
+function gesprek(...teksten) {
+  const berichten = teksten.map((text, i) => ({ id: 'm' + (i + 1), from: 'guest', text }));
+  const c = chats(berichten), db = { data: { suppliers: [{ code: 'ZAAK' }] } };
+  const m = maak({ db, save: () => {}, uitgangen: require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen: c.k }), support: { gastchat: (code) => c.k.gastchats(code) } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten.', uitgangen: ['website'] }, 'mgr');
+  const v = () => m.balie.lijst('ZAAK').voorstellen[0];
+  return { berichten, db, m, v, verstuurd: () => c.gestuurd.map((x) => x[3]), knop: () => m.support.antwoordVoorstellen('ZAAK'),
+    schrijf: (text) => berichten.push({ id: 'm' + (berichten.length + 1), from: 'guest', text }),
+    beslis: (actie, versie, concept) => m.balie.beslis('ZAAK', { id: v().id, actie, versie, concept }, 'mgr') };
+}
+
+test('19. schreef de gast intussen door, dan gaat het goedgekeurde antwoord niet onder zijn nieuwe vraag: het voorstel wacht, met die vraag erbij', () => {
+  const g = gesprek(TAFEL);
+  g.knop();
+  g.beslis('aanpassen', 1, JA);
+  g.schrijf(NOTEN);
+  const nee = g.beslis('goedkeuren', 2);
+  assert.deepEqual(g.verstuurd(), [], 'er is niets gestuurd');
+  assert.equal(nee.ok, true, 'geen fout, anders draait PostgreSQL het voorstel terug');
+  const v = g.v();
+  assert.deepEqual([v.status, v.uitgevoerd, v.poging.nr], ['wacht', false, 1]);
+  assert.equal(v.uitgangReden, 'het laatste bericht in deze chat is nu: "' + NOTEN + '"; er is niets gestuurd. Lees uw antwoord na');
+  assert.deepEqual([v.gastlijn.vraag, v.gastlijn.spoed], [TAFEL + '\n' + NOTEN, ['notenallergie']], 'de kaart toont de nieuwe vraag, met spoed');
+  assert.deepEqual([v.concept, v.versie], [JA, 3], 'de tekst blijft van de manager, op een nieuwe versie');
+  /* Een dubbele klik draagt nog de oude versie. */
+  assert.equal(g.beslis('goedkeuren', 2).status, 409);
+  assert.deepEqual(g.verstuurd(), []);
+  g.beslis('aanpassen', 3, 'Welkom morgen. Wij koken voor uw zoon zonder noten.');
+  assert.equal(g.beslis('goedkeuren', 4).voorstel.uitgevoerd, true);
+  assert.deepEqual(g.verstuurd(), ['Welkom morgen. Wij koken voor uw zoon zonder noten.']);
+  assert.deepEqual(g.db.data.marketingjournaal.ZAAK.map((r) => r.stap).filter(Boolean).reverse(),
+    ['voorstel', 'aangepast', 'niet-uitgevoerd', 'nieuwe vraag', 'aangepast', 'goedgekeurd'], 'elke stap staat in het journaal');
+  assert.equal(g.m.balie.lijst('ZAAK').journaal.klopt, true);
+});
+
+test('20. de knop geeft een wachtend voorstel de nieuwe vraag en de spoedvlag, en zegt dat; de tekst van de manager blijft', () => {
+  const g = gesprek(TAFEL);
+  assert.equal(g.knop().gemaakt, 1);
+  g.beslis('aanpassen', 1, JA);
+  assert.deepEqual([g.knop().overgeslagen, g.v().versie], [1, 2], 'tegenproef: zonder nieuw bericht verandert er niets');
+  g.schrijf(NOTEN);
+  const r = g.knop();
+  assert.deepEqual([r.gemaakt, r.overgeslagen, r.bijgewerkt, r.spoed], [0, 0, 1, 0]);
+  assert.equal(r.waarom, '1 voorstel dat al wachtte kreeg de nieuwe vraag erbij, met spoed; lees de tekst na voordat u goedkeurt.');
+  const v = g.v();
+  assert.deepEqual([v.gastlijn.vraag, v.gastlijn.spoed, v.concept, v.versie, v.status], [TAFEL + '\n' + NOTEN, ['notenallergie'], JA, 3, 'wacht']);
+  assert.equal(v.uitgangReden, 'de vraag is veranderd sinds dit voorstel er ligt; lees de tekst na voordat u goedkeurt', 'dat staat ook op de kaart');
+  assert.equal(v.poging, undefined, 'er is niets geprobeerd');
+  assert.equal(g.beslis('goedkeuren', 2).status, 409, 'een kaart van voor de knop keurt niets meer goed');
+  assert.equal(g.knop().bijgewerkt, undefined, 'een tweede druk verandert niets meer');
+  assert.equal(g.v().versie, 3);
+  g.beslis('aanpassen', 3, 'Wij koken zonder noten.');
+  assert.equal(g.v().uitgangReden, undefined, 'wie de tekst daarna bewaart, heeft hem gelezen');
+  assert.equal(g.beslis('goedkeuren', 4).voorstel.uitgevoerd, true);
+});
+
+test('21. een voorstel van voor die tijd kent zijn laatste bericht niet: dan beslissen de woorden', () => {
+  for (const nieuw of [false, true]) {
+    const g = gesprek(TAFEL);
+    g.knop();
+    delete g.db.data.marketingbalie.ZAAK[0].gastlijn.laatste;
+    if (nieuw) g.schrijf(NOTEN);
+    assert.equal(g.beslis('goedkeuren', 1).voorstel.uitgevoerd, !nieuw, nieuw ? 'een andere vraag' : 'nog dezelfde vraag');
+    assert.equal(g.verstuurd().length, nieuw ? 0 : 1);
+  }
+});
+
+test('22. ook een gewijzigd, ingetrokken of herhaald bericht is een andere vraag', () => {
+  for (const [wat, doe] of [
+    ['gewijzigd', (g) => { g.berichten[1].text = 'Kan ik morgen met acht mensen komen?'; }],
+    ['ingetrokken', (g) => g.berichten.pop()],
+    ['herhaald, terwijl er al drie gelijke stonden', (g) => { for (const b of g.berichten) b.text = 'Hallo?'; g.berichten.push({ id: 'm3', from: 'guest', text: 'Hallo?' }); g.knop(); g.berichten.push({ id: 'm4', from: 'guest', text: 'Hallo?' }); }]
+  ]) {
+    const g = gesprek('Hallo', TAFEL);
+    g.knop();
+    doe(g);
+    assert.equal(g.beslis('goedkeuren', g.v().versie).voorstel.status, 'wacht', wat);
+    assert.deepEqual(g.verstuurd(), [], wat);
+  }
+});
+
+test('23. een lange vraag past in de reden, en na afwijzen en vergeten staat er geen woord van de gast meer', () => {
+  const g = gesprek(TAFEL);
+  g.knop();
+  g.schrijf('Mijn dochter is allergisch voor schaaldieren. ' + 'Kunt u daar in de keuken rekening mee houden? '.repeat(8));
+  g.beslis('goedkeuren', 1);
+  assert.match(g.v().uitgangReden, /nu: "Mijn dochter is allergisch voor schaaldieren\. .*\.\.\."; er is niets gestuurd\. Lees uw antwoord na$/);
+  assert.ok(g.v().uitgangReden.length <= 200, 'de zin wordt niet afgekapt');
+  g.beslis('afwijzen');
+  assert.equal(g.m.balie.vergeet({ codenaam: 'Stille Reiger', key: 'lid1', isVan: (wie) => wie === 'Stille Reiger' }), 1);
+  assert.equal(/dochter|schaaldier|allerg|m2/.test(JSON.stringify(g.db.data.marketingbalie)), false, JSON.stringify(g.db.data.marketingbalie));
+  assert.deepEqual(g.v().gastlijn, { key: '', gast: '(verwijderd)', afdeling: 'Receptie', vraag: '', spoed: [] });
+});
+
+test('24. wie de antwoorden afwijst en nog eens klikt, krijgt eerst wie nog niet aan de beurt was, en een nieuwe vraag telt als nieuw', () => {
+  const lijnen = Array.from({ length: 23 }, (_, i) => L('g' + i, 'Vraag ' + i + '?')), post = [{ key: 'post:m1', codenaam: 'x@rtg.rtg', afdeling: 'Vraag', vraag: 'Klopt dit bedrag?' }];
+  const w = wereld({ lijnen, post });
+  const druk = () => {
+    w.m.support.antwoordVoorstellen('ZAAK');
+    const ids = w.balie().filter((v) => v.status === 'wacht').map((v) => v.gastlijn.key).reverse();
+    for (const v of w.balie()) if (v.status === 'wacht') w.m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr');
+    return ids;
+  };
+  assert.deepEqual(druk(), lijnen.slice(0, 20).map((l) => l.key));
+  lijnen[7] = L('g7', 'Vraag 7?\nEn mijn dochter is allergisch voor noten.');
+  assert.deepEqual(druk().slice(0, 6), ['g7', 'g20', 'g21', 'g22', 'post:m1', 'g0'], 'over alle kanalen heen, met de gast die intussen iets anders vroeg op zijn eigen plaats');
 });

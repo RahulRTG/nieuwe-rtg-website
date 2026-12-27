@@ -30,7 +30,7 @@ const MISLUKT = 'Er ging iets mis bij het uitvoeren. Kijk eerst na of het al is 
 const nee = (error, status = 400, meer) => ({ error, status, ...meer });
 const nu = () => datum().toISOString();
 
-module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers }) => {
+module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers, zetVraag }) => {
   const treffersVan = (code, v, beeld) => [...V.toets(v.concept, dossier.huidig(code), v.soort), ...R.past(v, beeld)];
   const versie = (v) => v.versie || 1;
   const rijVan = (code) => eigen.kijk('marketingbalie')[code] || [];
@@ -81,6 +81,8 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
     v.moment = m.moment;
     v.treffers = treffersVan(code, v);
     v.aangepast = { door: wie, op: nu() };
+    /* Een reden zonder poging vroeg om de tekst na te lezen (./balie-vraag.js); dat is nu gedaan. */
+    if (!v.poging) delete v.uitgangReden;
     if (ctx && ctx.model) v.bron.werkwijze = 'lokaal model';
     noteer(code, v, 'aangepast', wie);
     save();
@@ -90,6 +92,8 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
   function afwijzen(code, v, wie) {
     v.status = 'afgewezen';
     v.besluit = { door: wie, op: nu() };
+    /* Waarom een poging niet lukte, haalt soms de woorden van de klant aan. Dat blijft niet staan. */
+    delete v.uitgangReden;
     noteer(code, v, 'afgewezen', wie);
     save();
     return { ok: true, voorstel: bron(code, rijVan(code)).zicht(v) };
@@ -115,6 +119,7 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
       bezig.delete(sleutel);
       if (x.ok) U.gelukt(n, x, scho); else U.nietGelukt(n, x.error, wie, nu(), scho);
       noteer(code, n, x.ok ? 'goedgekeurd' : 'niet-uitgevoerd', wie);
+      if (x.nieuweVraag) zetVraag(code, n, x.nieuweVraag);
       save();
       return { ok: true, voorstel: stand(code)(n) };
     };

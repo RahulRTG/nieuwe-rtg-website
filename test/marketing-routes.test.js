@@ -299,6 +299,33 @@ test('11. Support met een echte gastchat: gast vraagt, agent stelt voor, manager
   assert.equal(typeof weer.body.gemaakt, 'number');
 });
 
+test('11b. schrijft de gast door na het voorstel, dan komt het goedgekeurde antwoord niet onder zijn nieuwe vraag', async () => {
+  const lid = (await api('/api/login', { tier: 'rtg', pasApp: 'rtg' })).body.token;
+  const chat = { supplierCode: 'KIKUNOI', dept: 'Team' }, ja = 'Ja, dat is prima. Tot dan.';
+  const schrijf = (text) => api('/api/partner/chat/send', { ...chat, text }, lid);
+  const antwoorden = async () => (await api('/api/partner/chat/history', chat, lid)).body.messages.filter((m) => m.text === ja).length;
+  const kaart = async (id) => (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((x) => (id ? x.id === id : x.uitgang === 'gastchat' && x.status === 'wacht' && /19\.00 uur/.test(x.gastlijn.vraag)));
+  const keur = async (id, versie) => (await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren', versie }, manager));
+  await schrijf('Kan ik morgen om 19.00 uur komen eten?');
+  await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  const v = await kaart();
+  await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: ja }, manager);
+  await schrijf('Mijn zoon heeft een zware notenallergie. Kan hij het hele menu eten?');
+  const nee = await keur(v.id, 2);
+  assert.deepEqual([nee.status, nee.body.voorstel.status, await antwoorden()], [200, 'wacht', 0]);
+  const na = await kaart(v.id);
+  assert.match(na.uitgangReden, /is nu: "Mijn zoon heeft een zware notenallergie\. Kan hij het hele menu eten\?"; er is niets gestuurd/);
+  assert.deepEqual([na.concept, na.versie], [ja, 3]);
+  assert.ok(na.gastlijn.spoed.includes('notenallergie'), 'de spoedvlag staat er nu ook');
+  assert.equal((await keur(v.id, 2)).status, 409, 'een dubbele klik keurt de oude kaart goed, en die is er niet meer');
+  await schrijf('Bent u er nog?');
+  const r = (await api('/api/supplier/marketing/support/antwoorden', {}, manager)).body;
+  assert.ok(r.bijgewerkt >= 1, JSON.stringify(r));
+  assert.match(r.waarom, /al wachtte kreeg|al wachtten kregen/);
+  assert.match((await kaart(v.id)).gastlijn.vraag, /Bent u er nog\?$/);
+  assert.deepEqual([(await keur(v.id, 4)).body.voorstel.uitgevoerd, await antwoorden()], [true, 1], 'wie de nieuwe vraag heeft gelezen, keurt gewoon goed');
+});
+
 test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor, manager keurt goed, antwoord in de draad', async () => {
   const rooster = (await api('/api/supplier/roster', { code: 'HOSHI' })).body;
   const hm = rooster.staff.find((x) => x.role === 'manager');
@@ -495,4 +522,25 @@ test('17. Outreach op een echte Mall-aanvraag, en Research die alleen leest', as
   assert.equal(br.status, 200);
   assert.ok(Array.isArray(br.body.briefs));
   assert.equal(JSON.stringify((await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length), voor, 'research legt niets op de balie');
+});
+
+test('17b. past het lid zijn Mall-vraag aan na het voorstel, dan komt de goedgekeurde reactie daar niet onder', async () => {
+  const lid = (await api('/api/login', { tier: 'business', pasApp: 'business' })).body.token, u = Date.now().toString(36);
+  const eerst = 'Diner voor twee ' + u, dan = 'Een kookles voor acht ' + u;
+  const a = (await api('/api/mall/aanvraag', { wat: eerst, verdieping: 'eten', plek: 'Ibiza' }, lid)).body.aanvraag;
+  assert.ok(a, 'de vraag staat in de Mall');
+  const kaart = async () => (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((x) => x.aanvraag && x.aanvraag.id === a.id);
+  const mijn = async () => (await api('/api/mall/aanvragen/mijn', {}, lid)).body.aanvragen.find((x) => x.id === a.id);
+  const keur = (versie) => kaart().then((v) => api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie }, manager));
+  await api('/api/supplier/marketing/outreach/openers', {}, manager);
+  assert.match((await kaart()).concept, new RegExp('"' + eerst + '"'));
+  const w = await api('/api/mall/aanvraag/wijzig', { id: a.id, versie: a.versie, wat: dan, verdieping: 'eten', plek: 'Ibiza' }, lid);
+  assert.equal(w.status, 200, JSON.stringify(w.body));
+  const nee = await keur(1), v = await kaart();
+  assert.deepEqual([nee.status, v.status, (await mijn()).aantalReacties], [200, 'wacht', 0]);
+  assert.match(v.uitgangReden, new RegExp('^de vraag in de Mall is nu: "' + dan + '", in Ibiza; er is niets geplaatst'));
+  assert.deepEqual([v.aanvraag.omschrijving, v.versie], [dan, 2]);
+  assert.equal((await keur(1)).status, 409);
+  assert.equal((await keur(2)).body.voorstel.uitgevoerd, true);
+  assert.match((await mijn()).reacties[0].tekst, new RegExp('^Dank voor uw vraag: "' + dan + '"'));
 });

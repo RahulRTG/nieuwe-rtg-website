@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T23:24:40.623Z",
-  "commit": "2fb7f91e9",
+  "op": "2026-12-27T23:52:14.612Z",
+  "commit": "337d0cdc9",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -1867,6 +1867,7 @@
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
+    "server/kern/kassa/bonregels.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/ketenchat.js",
     "server/kern/keuken.js",
@@ -5870,7 +5871,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6766,12 +6766,6 @@
     },
     {
      "pad": "server/opzet"
-    },
-    {
-     "pad": "server/opzet/data"
-    },
-    {
-     "pad": "server/opzet/data/theater"
     },
     {
      "pad": "server/papieren"

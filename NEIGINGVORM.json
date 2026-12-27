@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T23:24:54.034Z",
-    "commit": "2fb7f91e9",
+    "op": "2026-12-27T23:52:27.813Z",
+    "commit": "337d0cdc9",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -5507,6 +5507,7 @@
         "server/kern/kantoorwereld.js",
         "server/kern/kantoorwissen.js",
         "server/kern/kappen.js",
+        "server/kern/kassa/bonregels.js",
         "server/kern/kassa/herhaling.js",
         "server/kern/ketenchat.js",
         "server/kern/keuken.js",
@@ -13669,6 +13670,9 @@
           "pad": ".release/pr-voorbereiding"
         },
         {
+          "pad": ".release/pr-voorbereiding/1e37e871-1461-49f2-a3cc-682466c262cd"
+        },
+        {
           "pad": ".release/pr-voorbereiding/363f3f00-90c8-4a74-877e-164a9df66560"
         },
         {
@@ -15110,12 +15114,6 @@
         },
         {
           "pad": "server/opzet"
-        },
-        {
-          "pad": "server/opzet/data"
-        },
-        {
-          "pad": "server/opzet/data/theater"
         },
         {
           "pad": "server/papieren"

@@ -35,33 +35,13 @@ const trust = require('../server/config/release-trust');
 const { tweedeAnkers, geheimen } = require('./release-trust-fixture');
 const { maakGetekendeVrijgave } = require('./foundation-vrijgave-fixture');
 const { KAN_TEKENEN, KAN_CONTROLEREN, tweedePaar } = require('./lib/hybride-sleutels');
+const { zetBoom } = require('./lib/scriptboom');
 const VAST = require('./fixtures/hybride-handtekening.json');
 
 const BRON = path.join(__dirname, '..');
 const STARTPUNTEN = ['scripts/imageherkomst.js', 'scripts/kwalificatie.js', 'scripts/bron-release-bewijs.js',
   'scripts/release-bewijs.js', 'scripts/lib/productie-vrijgave.js', 'scripts/external-release-teken.js', 'scripts/productie-status.js'];
 const DATA = ['package.json', 'package-lock.json', 'motor/Cargo.lock', '.nvmrc'];
-
-/* Alleen wat de stappen werkelijk laden, gevolgd over hun eigen require's
-   (ook de luie binnen een functie), zodat de boom klein blijft en een module
-   die er ontbreekt de repetitie laat zakken in plaats van stil te ontbreken. */
-function sluiting() {
-  const gezien = new Set();
-  const rij = STARTPUNTEN.map(r => path.join(BRON, r));
-  while (rij.length) {
-    const bestand = rij.pop();
-    if (gezien.has(bestand)) continue;
-    gezien.add(bestand);
-    const tekst = fs.readFileSync(bestand, 'utf8');
-    for (const m of tekst.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
-      const basis = path.resolve(path.dirname(bestand), m[1]);
-      const kandidaat = [basis, basis + '.js', basis + '.json', path.join(basis, 'index.js')]
-        .find(p => fs.existsSync(p) && fs.statSync(p).isFile());
-      if (kandidaat) rij.push(kandidaat);
-    }
-  }
-  return [...gezien].map(p => path.relative(BRON, p));
-}
 
 function pem(key, soort) { return key.export({ type: soort, format: 'pem' }).toString(); }
 
@@ -80,11 +60,7 @@ function run(root, args, env = {}) {
 function opstelling(t, hybride = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-signing-repetitie-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const rel of [...sluiting(), ...DATA]) {
-    const doel = path.join(root, rel);
-    fs.mkdirSync(path.dirname(doel), { recursive: true });
-    fs.copyFileSync(path.join(BRON, rel), doel);
-  }
+  zetBoom(root, STARTPUNTEN, DATA);
   fs.writeFileSync(path.join(root, '.gitignore'), '.release/\n/rtg-motor\n/rtg-sentinel\npublic/dist/\n');
   // drie verschillende rollen, zoals de bootstrap ze vraagt; alleen de publieke helften gaan in de boom
   const rollen = {};
@@ -138,6 +114,14 @@ for (const hybride of [false, true]) test('generale repetitie' + (hybride ? ' me
   const status = run(root, ['scripts/productie-status.js']);
   assert.match(status.stdout, /^PRODUCTION_STATUS=/, status.stderr);
   assert.equal(/LET OP: nog alleen Ed25519, zonder ML-DSA-87-anker: BUILD, EVIDENCE, PROMOTION/.test(status.stdout), !hybride, status.stdout);
+  assert.match(status.stdout, /LET OP: .*de externe meetrunner v1 tekent nog alleen met Ed25519/);
+  // Een beschadigd tweede anker staat met naam op het scherm, en niet alleen in het JSON-rapport.
+  if (hybride) {
+    const bestand = path.join(root, trust.ROLES.PROMOTION.hybride.publicFile), goed = fs.readFileSync(bestand);
+    fs.writeFileSync(bestand, '');
+    assert.match(run(root, ['scripts/productie-status.js']).stderr, /^✗ .*ML-DSA-87-vertrouwensanker is ongeldig: promotie-sleutel\.mldsa87\.pub/m);
+    fs.writeFileSync(bestand, goed);
+  }
 
   // "Bevries CI-uitvoering en exacte Git-bron" (de suites zelf draaien hier niet)
   fs.mkdirSync(path.join(root, '.release'), { recursive: true });

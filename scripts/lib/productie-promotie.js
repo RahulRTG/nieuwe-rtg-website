@@ -132,7 +132,7 @@ function controleer(root, commit) {
     sigTekst = leesRegulier(path.join(root, REL.handtekening), trust.MAX_HANDTEKENING).toString('ascii').trim();
     key = trust.anchors(root).PROMOTION;
     document = JSON.parse(documentBytes.toString('utf8'));
-  } catch (e) { throw new Error('Ondertekende productiepromotie of vaste promotiesleutel ontbreekt.'); }
+  } catch (e) { throw new Error('Ondertekende productiepromotie of vaste promotiesleutel ontbreekt. ' + e.message); }
   if (!trust.verify('PROMOTION', documentBytes, sigTekst, key))
     throw new Error('Productiepromotie heeft geen geldige release-authority-handtekening' +
       trust.beoordeel('PROMOTION', documentBytes, sigTekst, key).uitleg + '.');

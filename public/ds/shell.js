@@ -91,6 +91,8 @@
   laadScript('/shared/edge/actiestaat.js');
   laadScript('/shared/edge/blikveld-hoofdactie.js');
   laadScript('/shared/edge/blikveld.js');
+  laadScript('/ds/edge-presentatie.js');
+  laadScript('/ds/weergave.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-context.js');
   laadScript('/ds/edge-modi.js');

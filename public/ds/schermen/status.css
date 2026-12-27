@@ -10,5 +10,6 @@
   @container ds (min-width: 48rem) {
     .ds-status__beeld { max-inline-size: 48rem; max-block-size: 24rem; }
   }
+  .ds-status:not(:has(.ds-status__beeld)) { align-content: center; padding-block-start: var(--ds-ruimte-12); }
   .ds-status--binnen { min-block-size: 0; padding: var(--ds-ruimte-12) var(--ds-ruimte-4); }
 }

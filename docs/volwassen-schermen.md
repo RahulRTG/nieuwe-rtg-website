@@ -186,3 +186,48 @@ De eigenaar corrigeert de resterende rand rond de lippen. De ingeklapte materiaa
 De geopende capsule en het paneel hebben een ondoorzichtige donkere materiaalondergrond, zodat achterliggende tekst niet doorschemert. Het paneel krijgt eigen donkere oppervlaktetokens; actieve links erven geen licht paginavlak meer. De native WebKit tap-highlight is alleen binnen Edge uitgezet en vervangen door de bestaande lokale drukstaat. Dialogfocus start op de titel, de sluitknop houdt bij toetsenbordbediening een fijne zichtbare focuslijn.
 
 Acht browserproeven geslaagd; donkere aanraakstaten in drie thema's, titel- en toetsenbordfocus, verdwijnen van het compacte materiaal en bestaande interacties. Mobiele screenshots ook in Playwright WebKit gecontroleerd; geen fysieke iPhone-test. Ontwerpsysteemcontrole zonder schendingen. Privépreview bijgewerkt, geen productie-uitrol.
+
+
+## Referenties doorvertalen naar de applicatiecode — 27 december 2026
+
+De elf nieuwe referentiebeelden vormen één samenhangende richting. Ze zijn geen
+bewijs van aanwezige voorraad, afspraken, betalingen of verstuurde berichten.
+De bestaande zeven schermtypen blijven de eigenaar van de vorm; de bestaande
+appcontrollers blijven eigenaar van inhoud en uitvoering.
+
+| Referentie | Gedeelde code | Edge-inhoud |
+| --- | --- | --- |
+| Agenda, drie modi | `componenten/dagkalender.css`, `thema/weergave.css` | Afspraak, datum en bestaande agenda-acties |
+| Gesprek | `schermen/gesprek.css` | Invoer via de gesprekseigenaar; concept behouden |
+| Omgeving / canvas | `schermen/canvas.css` | Selectie en beschikbare objectacties |
+| Status | `schermen/status.css` | Alleen door de eigenaar aangeboden herstel- of vervolgactie |
+| Detail, drie modi | `schermen/detail.css` | Acties van het werkelijk geopende object |
+| Tablet / desktop | `schermen/collectie.css`, bestaande wereldwerkruimte | Acties van het actieve werkblad, via framecontract |
+| Cover / wereldhuizen | `schermen/cover.css` | Wereld binnengaan en bestaande persoonlijke beeldkeuze |
+| Collectie | `schermen/collectie.css`, `componenten/chip.css` | Filters, selectie en beschikbare vervolgacties |
+| Taak | `schermen/taak.css`, `componenten/knop.css` | Bestaande formulieractie; geen tweede uitvoering |
+| Documenten | `componenten/daginhoud.css` | Upload, mappen en geselecteerd document via bestaande eigenaar |
+| Berichten, RTmail, Mall | Nog legacy-hosts | Volledige DS-migratie en domeinregressie blijven open |
+
+De echte DS-shell laadt nu dezelfde vrijstaande Edge op alle aangesloten
+hosts. Iconen hebben toegankelijke namen en tooltips, geen onderschriften.
+Na scrollen klapt navigatie in tot de lippen met 5% dekking, zonder capsule,
+rand of achtergrond. Aanraken opent de bestaande balk. Een open actieblad,
+toetsenbordfocus, Rahul-invoer of object-/berichtmodus wordt niet automatisch
+weggeklapt. Verminderde beweging en systeemcontrast blijven ondersteund.
+
+Het Edge-menu biedt Licht, Donker en RTG Bordeaux. De keuze wordt als lokale
+weergavevoorkeur bewaard en bij navigatie/herladen teruggezet. Dit slaat geen
+persoonlijke context of autorisatie op. Wereldidentiteit en broninhoud blijven
+bestaan. Foto's zijn geen voorwaarde om een scherm te vullen.
+
+Dekking: de DS-controle telt 89 gemigreerde documenten. Deze wijziging betekent
+niet dat alle RTG-applicaties al volledig zijn gemigreerd. Met name de drie
+legacy-hosts hierboven hebben nog eigen inline- en gedeelde oude stijlregels;
+die mogen niet met een extra override-laag als voltooid worden aangemerkt.
+
+Validatie van deze wijziging: `test/ds-schermen-edge.e2e.js` controleert de echte
+Agenda-, Documenten- en Reizen-hosts op 390, 820 en 1440 pixels in alle drie
+modi, themabehoud bij herladen, iconennamen, inklappen en behoud van invoer.
+Dit zijn gastschermen en UI-contracten; geen bewijs van ingelogde domeinmutaties.
+De bestaande atelierproeven blijven afzonderlijk voorbeeldinhoud testen.

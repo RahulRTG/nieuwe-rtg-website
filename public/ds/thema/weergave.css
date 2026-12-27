@@ -2,7 +2,12 @@
    Zonder attribuut blijft de wereld eigenaar van haar palet. */
 @layer rtg.thema {
   [data-ds-weergave="licht"] {
-    --ds-grond: var(--ds-p-wit);
+    --ds-grond: var(--ds-p-ivoor-licht);
+    --ds-inkt: var(--ds-p-zwart);
+    --ds-inkt-zacht: var(--ds-p-grijs);
+    --ds-lijnkleur: var(--ds-p-lijn);
+    --ds-accent-inkt: var(--ds-p-wit);
+    --ds-focus: var(--ds-p-bordeaux);
     --ds-oppervlak: var(--ds-p-wit);
     --ds-oppervlak-sterk: var(--ds-p-wit);
     --ds-oppervlak-zacht: var(--ds-p-ivoor-licht);

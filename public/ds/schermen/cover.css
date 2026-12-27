@@ -11,7 +11,7 @@
     padding: 72px var(--ds-goot) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));
     overflow: hidden;
     isolation: isolate;
-    text-align: center;
+    text-align: start;
     color: var(--ds-cover-inkt);
   }
   .ds-cover__beeld { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--ds-beeld-positie); }

@@ -44,14 +44,16 @@
 
   function knop(naam, label, icoon, extra) {
     var b = el('button', 'ds-edge__knop' + (extra ? ' ' + extra : ''), { type: 'button', 'data-ds-edge': naam });
-    b.innerHTML = icoon + '<span></span>';
+    b.innerHTML = (icoon || '') + '<span' + (icoon ? ' class="ds-verborgen"' : '') + '></span>';
     b.querySelector('span').textContent = label;
+    b.setAttribute('title', label);
     return b;
   }
   function linkKnop(href, label, icoon) {
     var a = el('a', 'ds-edge__knop', { href: href });
-    a.innerHTML = icoon + '<span></span>';
+    a.innerHTML = icoon + '<span class="ds-verborgen"></span>';
     a.querySelector('span').textContent = label;
+    a.setAttribute('title', label);
     return a;
   }
   function rahulKnop() {
@@ -151,6 +153,7 @@
       if (!blad.hidden) sluitBlad();
       else if (vorige.length) api.terug();
     });
+    if (R.edgePresentatie) R.edgePresentatie(edge, balk, blad);
     zet(MODI.navigatie ? 'navigatie' : null);
   }
   function zet(naam, opties) {

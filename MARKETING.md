@@ -198,8 +198,12 @@ een goedkeuring ook voor een tekst die een collega net had veranderd. Nu:
   tabblad Concepten (`public/apps/leverancier-rtmail-concepten.js`) en wijst de
   kaart op de balie naar precies dat ene concept. Versturen bewaart eerst wat er
   op het scherm staat, en teruggaan naar de lijst doet dat ook als er iets is
-  gewijzigd. Lukt dat niet, of schreef een ander scherm intussen in hetzelfde
-  concept, dan blijft het open met de reden. Een herinnering heeft de klant al
+  gewijzigd. Lukt dat niet, of schreef een ander scherm intussen in hetzelfde concept,
+  dan blijft het open met de reden. De terugknop van de telefoon, verversen of een
+  andere bladzijde nemen de tekst ook mee, behalve bij een gepland bericht: dat blijft
+  zoals het stond. Een concept gaat een keer de deur uit, ook als twee schermen het
+  tegelijk versturen (`server/kern/rtmail-schrijf.js`,
+  `test/rtmail-concept.pg.test.js`). Een herinnering heeft de klant al
   als ontvanger als RTG zeker weet wie dat is: een lid of een zaak op de factuur.
   Bij een getypte naam kiest u zelf.
 - *Een weigering is geen besluit.* Lukt de uitgang niet, dan wacht het voorstel
@@ -667,9 +671,9 @@ pas na een expliciet integratiebesluit.
    De zaak ziet de stand van gisteravond, en onder de vijf geen getal (par. 3.3).
    Zo'n link en de aanmeldlink zijn sinds 22 december 2026 klikbaar in RTMAIL, op
    De Salon en op een site in de RTG-browser (`public/shared/huislink.js`):
-   precies die twee vormen, ook met het eigen domein ervoor zoals het scherm van
-   de zaak de link toont. Elke andere link in tekst van een ander blijft tekst, ook
-   met een domein dat erop lijkt.
+   precies die twee vormen, ook met het eigen domein ervoor zoals het scherm van de zaak
+   de link toont, en ook tussen haakjes of aanhalingstekens. Elke andere link in tekst
+   van een ander blijft tekst, ook met een domein dat erop lijkt.
    Een zaak zonder vakgenre verkoopt en levert in Werk OS; sinds 20 december
    2026 lezen Pipeline en Delivery daar ook (`server/bedrijf/zaakwerk.js`): een
    kans die tien dagen in de fase offerte stilstaat krijgt een opvolgconcept, en
@@ -689,11 +693,14 @@ pas na een expliciet integratiebesluit.
    - *Scheduler: een Salon-post kan bij goedkeuren een moment krijgen en gaat dan
      naar de bestaande PR-klok (`server/routes/supplier/prplus-klok.js`); er kwam
      geen nieuwe klok bij. Bij de andere uitgangen kan het niet: tot 22 december
-     2026 kon men daar een moment kiezen dat niets deed. De planning toont
-     voorstellen, de PR-klok en het publicatiemoment van de site samen, in de tijd
-     van de zaak (`server/kern/marketing/planning.js`). Bij elke post op de klok
-     staat waar hij terug te nemen is: op de balie als hij daar vandaan komt, en
-     anders in de PR-kamer.*
+     2026 kon men daar een moment kiezen dat niets deed. De planning toont voorstellen,
+     de PR-klok en het publicatiemoment van de site samen, in de tijd van de zaak
+     (`server/kern/marketing/planning.js`); staat het toestel van de manager in een
+     andere tijdzone, dan zet de balie de tijd van dat toestel erbij. Bij elke post op
+     de klok staat waar hij terug te nemen is: op de balie als hij daar vandaan komt, en
+     anders in de PR-kamer. Onder de planning staat een knop die de PR-kamer opent
+     (`leverancier.html#pr-kamer`, alleen voor managers); het Kantoor opent verder
+     alleen uit de personeelskiezer van Magnaat Test.*
      *Op het moment zelf vraagt de klok alles opnieuw: mag deze zaak op De Salon,
      staat de Salon voor haar aan, is haar profiel compleet, en is het beeld er
      nog en nog toegestaan. Zo niet, dan gaat de post niet naar buiten en blijft
@@ -710,12 +717,19 @@ pas na een expliciet integratiebesluit.
      hij blijft staan met de reden, en de manager kiest een nieuw moment of haalt
      hem weg. "Vanavond livemuziek" van eergisteren komt zo niet meer op De Salon.*
      *Het scherm stuurt een gekozen moment met tijdzone, en de server weigert er een
-     zonder (`server/kern/marketing/moment.js`): de PR-kamer plande tot 27 december
-     2026 op de klok van de server, dus een uur naast wat de manager koos. Het logboek
-     van de zaak noemt het moment in de tijd van de zaak. Hetzelfde plan staat er een
+     zonder (`server/kern/marketing/moment.js`): de PR-kamer plande tot 27 december 2026
+     op de klok van de server, dus een uur naast wat de manager koos. Verder dan een
+     jaar vooruit plannen kan op de balie en in de PR-kamer niet: dat is een verkeerd
+     jaartal. Het logboek van de zaak noemt het moment in de tijd van de zaak. Hetzelfde
+     plan staat er een
      keer, ook na een dubbele klik of met twee servers
-     (`server/routes/supplier/prplus-plan.js`). Een tegengehouden post kan in de
-     PR-kamer opnieuw; het formulier zegt dan dat het zijn nieuwe versie is, en alleen
+     (`server/routes/supplier/prplus-plan.js`). Keurt de balie een post goed die de
+     PR-kamer al voor dat moment plande, dan blijft het voorstel wachten en zegt de
+     kaart dat (`server/routes/supplier/salon/voorbalie.js`). Weghalen uit de planning
+     staat in het logboek en verdwijnt meteen bij collega's; was de klok eerder, dan
+     zegt het antwoord dat de post al op De Salon staat. Een tegengehouden post kan in
+     de PR-kamer opnieuw; het formulier zegt dan dat het zijn nieuwe versie is, en
+     alleen
      dan gaat de oude uit de lijst. De geplande posts hebben een eigenaar
      (`server/kern/salon/planning.js`).*
    - *Comment & DM Agent: per reactie op een Salon-post van de zaak waarop de

@@ -44,7 +44,7 @@ test('twee servers, een concept: het gaat een keer weg, met de hand en gepland',
   /* Wat er werkelijk vaststaat, los van het geheugen van de servers. */
   const bezorgd = async (onderwerp) => JSON.parse(kluis.ontsleutel((await pool.query("SELECT val FROM kv WHERE key = 'rtmail'")).rows[0].val))
     .berichten.filter((m) => m.onderwerp === onderwerp).length;
-  const wachtend = async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")).rows[0].n);
+  const wachtend = async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks l JOIN pg_database d ON d.oid = l.database WHERE d.datname = current_database() AND l.locktype = 'advisory' AND NOT l.granted")).rows[0].n);
   const slot = await pool.connect();
   const samen = async (eerst, dan) => {
     await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");

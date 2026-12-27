@@ -116,3 +116,23 @@ Dat journaal is een ongewijzigde serverwaarneming uit deze ene ronde.
 overige routes of voor een volledige actuele CI-ronde. De zes genoemde
 registerfouten blijven dus open totdat hun eigen bewijs is aangevuld of de
 onderliggende oorzaak is opgelost. De Drop-scanner is nog niet aangesloten.
+
+## Herafleiding van drie registers
+
+Op broncommit `e55ab4b4e6` zijn de bestaande generators voor gasttoegang, makers
+en Experience opnieuw uitgevoerd, alle met exitcode 0. De volledige broninvoer
+van die generators was aanwezig; de codestand was schoon. De aanpassingen zijn:
+
+- `GASTSPLITSING.json`: 138 gastcontroles, waaronder 33 expliciete
+  onderscheidingen tussen bezoeker en account. De vervallen vermelding en
+  verschoven regelnummers volgen de huidige `lid-auth.js` en Bestanden-route.
+- `MAKERS.json`: 36 vormen in dezelfde 111 bestanden van acht makers, met
+  dezelfde drempel 0,6 en hetzelfde ene paar met gedeelde kern.
+- `EXPERIENCEWERKT.json`: alleen de bronvingerafdruk verandert. Status,
+  bewijsdekking en kwalificatie blijven ongewijzigd.
+
+De gerichte testopdracht voor deze drie registers kon in deze ronde niet
+starten doordat het lokale voorbereidingsslot bezet bleef. Exitcode 0 van de
+generators is geen geslaagde registertestsuite. De nieuwe GitHub-ronde moet de
+registervergelijkingen nog bevestigen. De financiële herkomstnorm en volledige
+routedekking zijn met deze herafleiding niet opgelost.

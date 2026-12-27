@@ -55,6 +55,7 @@ function snoei(lijst, max, blok) {
 }
 
 const { padVorm, bestemmingVorm } = require('./journaalvorm');
+const burger = require('../lib/burgerpad');
 
 function maakDoorgeefjournaal({ db, save, nu, bestand }) {
   const klok = nu || (() => new Date().toISOString());
@@ -108,9 +109,15 @@ function maakDoorgeefjournaal({ db, save, nu, bestand }) {
     if (spoelt.unref) spoelt.unref();
   }
 
+  /* Waar het huis geheim of anoniem belooft, staat hier alleen de dag, net als in
+     de twee ketens (../lib/burgerpad.js). Deze regel noemt nooit wie het was, maar
+     met de milliseconde ernaast is dat op te zoeken: elk lid heeft een `laatst` in
+     de kostenmeter, en zijn volgende handeling staat op sleutel in de keten. */
+  const tijdVoor = (wat) => (burger.isBurgerpad(wat) ? burger.dagVan(klok()) : klok());
+
   function schrijf(r) {
     const regel = {
-      t: klok(),
+      t: tijdVoor(r.wat),
       richting: r.richting === 'uit' ? 'uit' : 'in',
       wat: String(r.wat || '').slice(0, 120),
       wie: String(r.wie || '').slice(0, 60) || null,

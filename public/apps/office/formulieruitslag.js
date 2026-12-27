@@ -4,7 +4,8 @@
 
    De weergave volgt de wijze van het formulier: op codenaam staan de namen
    bij de open antwoorden en onderaan de lijst van wie invulde; anoniem
-   toont bewust geen enkele naam.
+   toont bewust geen enkele naam. Wie anoniem invulde, blijft dat ook als het
+   formulier daarna op codenaam gaat.
 
    Levert window.RTGOfficeFormulierUitslag. */
 (function () {
@@ -27,7 +28,8 @@
       };
       wrap.innerHTML = '<div class="fkop"><b>' + u.aantal + (u.aantal === 1 ? ' inzending' : ' inzendingen') + '</b>' +
         '<span class="fstil">' + (u.wijze === 'anoniem'
-          ? 'Anoniem: u ziet geen namen bij de antwoorden.' : 'Op codenaam.') +
+          ? 'Anoniem: u ziet geen namen bij de antwoorden.' : 'Op codenaam.' +
+          (u.anoniem ? ' Anoniem ingestuurd en dus zonder naam: ' + u.anoniem + '.' : '')) +
           (u.dicht ? ' Gesloten: er komen geen antwoorden meer bij.' : '') + '</span>' +
         '<button class="knop" id="fTerugBouw" type="button">Terug naar de vragen</button></div>' +
         u.vragen.map(function (v, i) {

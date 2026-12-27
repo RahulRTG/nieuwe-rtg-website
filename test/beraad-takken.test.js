@@ -9,6 +9,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { merk } = require('./lib/merk-proef');
 
 const TELEFOON = 'Bel me op 0612345678 als het doorgaat.';
 
@@ -20,7 +21,7 @@ function wereld({ vasteKlok = false } = {}) {
   const notify = () => {};
   const genootschap = require('../server/kern/genootschap')({ db, save() {}, codenaamVan, keyVanCodenaam: null, notify });
   let klok = Date.parse('2026-10-11T10:00:00Z');
-  const beraad = require('../server/kern/beraad')({ db, save, codenaamVan, notify, genootschap, nu: () => vasteKlok ? klok : klok++ });
+  const beraad = require('../server/kern/beraad')({ db, save, codenaamVan, notify, genootschap, merk, nu: () => vasteKlok ? klok : klok++ });
   const gr = genootschap.richtOp({ key: 'a' }, { naam: 'De Takkenkring', soort: 'openbaar' }).groep;
   for (const k of ['b', 'c', 'd']) genootschap.tredBinnen({ key: k }, gr.id);
   const drager = { soort: 'genootschap', id: gr.id };

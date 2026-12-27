@@ -28,12 +28,13 @@ module.exports = function maakInlog({ swStart, swZeg, ord, schoon, gesprekken })
     if (r && r.error) { g.stap = 'login-naam'; return { entree: true, tekst: r.error } }
     g.sw = { id: r.id };
     g.stap = 'sw-open';
-    return { entree: true, tekst: 'Goed, we doen het met je sleutelwoorden: verweef je ' + ord(r.posA) + ' en je ' + ord(r.posB) + ' sleutelwoord losjes in een zin. (Toch het wachtwoord? Zeg "wachtwoord".)' };
+    return { entree: true, tekst: 'Goed, we doen het met je sleutelwoorden: verweef je ' + ord(r.posA) + ' en je ' + ord(r.posB) + ' sleutelwoord losjes in een korte zin. (Toch het wachtwoord? Zeg "wachtwoord".)' };
   }
 
   // de login-/sw-/vergeten-stappen; geeft null terug voor elke andere stap,
-  // zodat de motor kan doorschakelen naar het aanmeld-pad.
-  async function inlogStap(g, tekst, id) {
+  // zodat de motor kan doorschakelen naar het aanmeld-pad. `noteer` gaat
+  // ongezien mee naar de uitdaging: het inlogspoor van de route.
+  async function inlogStap(g, tekst, id, noteer) {
     switch (g.stap) {
       case 'login-naam': {
         if (/\bvergeten\b/i.test(tekst)) {
@@ -48,15 +49,19 @@ module.exports = function maakInlog({ swStart, swZeg, ord, schoon, gesprekken })
       case 'sw-open': {
         if (/\bwachtwoord\b/i.test(tekst)) { g.stap = 'login-af'; g.sw = null; return { entree: true, tekst: 'Ook goed. Typ je wachtwoord hieronder; het gaat rechtstreeks de kluis in, niet door dit gesprek.', login: g.login || null }; }
         if (/\bopnieuw\b/i.test(tekst)) { g.stap = 'doel'; g.login = null; g.sw = null; return { tekst: 'Prima, we beginnen opnieuw. Inloggen, aanmelden, of wil je uitleg?' }; }
-        const r = await swZeg((g.sw || {}).id || '', tekst);
+        const r = await swZeg((g.sw || {}).id || '', tekst, noteer);
+        if (r.nogmaals) return { entree: true, tekst: r.error };
         if (r.error) { g.stap = 'login-naam'; g.sw = null; return { tekst: r.error + ' Met welk e-mailadres of welke gebruikersnaam ken ik je? (Of zeg "wachtwoord".)' }; }
         g.stap = 'sw-sluit';
-        const echo = r.echo ? ' Ik hoor je "' + r.echo + '" terug.' : '';
-        return { entree: true, tekst: 'Dank je.' + echo + ' Sluit nu af met je ' + ord(r.posSluit) + ' sleutelwoord.' };
+        /* Een vaste zin, of de twee woorden nu klopten of niet. Hier zei Rahul het
+           tweede woord terug als ze klopten, en dat was precies wat een gokker
+           wilde horen (zie de kop van ./sleutelwoorden-uitdaging.js). */
+        return { entree: true, tekst: 'Dank je. Sluit nu af met je ' + ord(r.posSluit) + ' sleutelwoord, dan zeg ik of het klopt.' };
       }
       case 'sw-sluit': {
         if (/\bwachtwoord\b/i.test(tekst)) { g.stap = 'login-af'; g.sw = null; return { entree: true, tekst: 'Ook goed. Typ je wachtwoord hieronder.', login: g.login || null }; }
-        const r = await swZeg((g.sw || {}).id || '', tekst);
+        const r = await swZeg((g.sw || {}).id || '', tekst, noteer);
+        if (r.nogmaals) return { entree: true, tekst: r.error };
         g.sw = null;
         if (r.ok) { gesprekken.delete(id); return { inlog: { userId: r.userId }, tekst: 'Daar ben je weer: welkom terug in het huis.' }; }
         g.stap = 'login-naam';

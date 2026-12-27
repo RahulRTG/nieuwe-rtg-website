@@ -144,7 +144,8 @@ Object.assign(kern, require('../kern/wbw').maakWbw({
 /* Sleutelwoorden (kern/sleutelwoorden.js): inloggen door een gesprek met
    Rahul en vier onthouden woorden, drie per keer (roterend, scrypt, met een
    slot). Moet VOOR het aanmeldgesprek staan, want dat gebruikt swStart/swZeg. */
-Object.assign(kern, require('../kern/sleutelwoorden').maakSleutelwoorden({ db, save, crypto, accounts, slot: pinSlot }));
+Object.assign(kern, require('../kern/sleutelwoorden').maakSleutelwoorden({ db, save, crypto, accounts, slot: pinSlot,
+  bewerkCollectie: hulp.bewerkCollectie, veeg: require('../db/sqlite').veegSqlite }));
 Object.assign(kern, require('../kern/aanmeldgesprek').maakAanmeldgesprek({ db, schoon, leeftijdVan, swStart: kern.swStart, swZeg: kern.swZeg }));
 /* De algemene pin (kern/algpin.js): een pincode van het lid die de
    privacygevoelige apps op het OS beschermt en waarmee de werk-apps openen

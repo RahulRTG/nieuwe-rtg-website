@@ -244,7 +244,9 @@ beraad = { id, drager: { soort: 'genootschap'|'verbond', id }, vraag, door, at,
     bezwaren:  [...],                              // verdwijnen nooit
     openPunten:[{ id, vraag, door }],
     voorstel:  { versie, tekst, door, at, hulp: 'rahul'|null } | null,
-    voorstelBevroren, quorum, stemmen: { [key]: 'voor'|'tegen'|'onthouding' },
+    voorstelBevroren, quorum,
+    stemmen:  { [merkteken]: 'voor'|'tegen'|'onthouding' },   // geen ledensleutel bij een keuze
+    stemmers: { [key]: true },                     // wie stemde, los van wat (kern/beraad/stembus.js)
     uitslag /* eenmaal berekend bij sluiten */,
     eindstand: { stand: 'aangenomen'|'verworpen'|'geen-besluit'|'ingetrokken', toelichting, door, at },
     evalueerOp, bijeenkomstId,

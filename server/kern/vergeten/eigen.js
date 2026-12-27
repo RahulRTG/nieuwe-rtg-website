@@ -137,6 +137,10 @@ module.exports = ({ db, lidBoardLogWis }) => {
       const mijn = 'lid:' + Number(m[1]);
       db.data.vakbewijzen = db.data.vakbewijzen.filter(v => v && v.sleutel !== mijn);
     }
+    /* EN DE SLEUTELWOORDEN, met hetzelfde gat: die staan op het kale account-id.
+       Wat er ligt is gezegeld, maar het blijven afdrukken van woorden uit het
+       hoofd van iemand die hier niet meer is. */
+    if (m && db.data.sleutelwoorden) delete db.data.sleutelwoorden[m[1]];
   }
 
   return { wisEigen, EIGEN_TAKKEN };

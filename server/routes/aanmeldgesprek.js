@@ -15,13 +15,15 @@ const { NL2EN } = require('../translate/woordenboek');
 const { legInlogVast } = require('../kern/identiteit/inlogherkomst');
 
 module.exports = (kern) => {
-  const { app, intakeStart, intakeZeg, accounts, stateFor, tweefactor } = kern;
+  const { app, intakeStart, intakeZeg, accounts, stateFor, tweefactor, logInlog } = kern;
   /* Zonder inlogpoort kan dit gesprek de tweede factor niet vragen, en dan zou
      het stil terugvallen op een sessie op alleen de sleutelwoorden. Liever niet
      starten dan zo openstaan (zelfde regel als ./techniek/inlog.js). */
   if (!tweefactor || typeof tweefactor.inlogPoort !== 'function') {
     throw new Error('aanmeldgesprek: zonder tweefactor.inlogPoort kan dit gesprek de tweede factor niet vragen');
   }
+  // en zonder inlogspoor zou een gok op de sleutelwoorden nergens te zien zijn (N24)
+  if (typeof logInlog !== 'function') throw new Error('aanmeldgesprek: zonder logInlog laat deze inlog geen spoor na');
 
   // klein slot per IP: hooguit 40 berichten per minuut (een mens haalt dat niet)
   const tempo = new Map();
@@ -72,14 +74,25 @@ module.exports = (kern) => {
   app.post('/api/aanmeld/zeg', async (req, res) => {
     if (teSnel(req.ip)) return res.status(429).json({ error: 'Rustig aan; probeer het over een minuut opnieuw.' });
     const lang = (req.body || {}).lang;
-    const r = await intakeZeg(String((req.body || {}).id || ''), (req.body || {}).tekst);
+    /* HET INLOGSPOOR (N24 van de V1-audit). Elke poging met sleutelwoorden staat
+       erin, zoals bij /api/auth/login: het account-id (niets bij een onbekende naam),
+       het adres en de tijd. Nooit een woord, nooit de ingetikte naam. De opening
+       krijgt een eigen regel ('sleutelwoorden-opening', altijd niet gelukt), en die
+       zegt niet of ze klopte; de afloop staat in de regel erna. Een opening zonder
+       vervolg is iemand die ophing. Waarom elke opening schrijft en niet alleen een
+       foute: ../kern/sleutelwoorden-uitdaging.js, bij swZeg. */
+    const spoor = (ok, wie, deel) => logInlog(deel === 'opening' ? 'sleutelwoorden-opening' : 'sleutelwoorden', ok, wie, req);
+    const r = await intakeZeg(String((req.body || {}).id || ''), (req.body || {}).tekst, (deel, lid) => spoor(false, lid, deel));
     if (r.error) return res.status(r.status || 400).json({ error: await naarTaal(r.error, lang) });
     // de sleutelwoorden-inlog is server-side geverifieerd; hier munten we de
     // echte sessie (dezelfde token als /api/auth/login zou geven). Het
     // wachtwoord-pad blijft bij de client, die roept /auth/login zelf aan.
     if (r.inlog && accounts && stateFor) {
       const user = accounts.getUserById(r.inlog.userId);
-      if (!user) return res.status(401).json({ error: await naarTaal('Inloggen lukte net niet; probeer het opnieuw.', lang) });
+      if (!user) {
+        spoor(false, r.inlog.userId);
+        return res.status(401).json({ error: await naarTaal('Inloggen lukte net niet; probeer het opnieuw.', lang) });
+      }
       /* DEZELFDE POORTEN ALS /api/auth/login (N3 van de V1-audit). Hier werd na
          de sleutelwoorden meteen een sessie van dertig dagen gemunt, zonder
          tweede factor en zonder te kijken of het account nog actief is. Met de
@@ -91,6 +104,7 @@ module.exports = (kern) => {
          verzoek draagt geen pasApp, en zonder pasApp laat pasAppOk elke pas door.
          Hij houdt een lid in de app van zijn eigen pas en is geen slot. */
       if (!accounts.isActief(user)) {
+        spoor(false, user.id);
         return res.status(403).json({ error: await naarTaal('Dit account is door uw organisatie op non-actief gezet. Neem contact op met uw beheerder.', lang) });
       }
       /* Staat de tweede factor aan, dan komt hier het antwoord van de inlogpoort
@@ -113,9 +127,11 @@ module.exports = (kern) => {
          zakt zodra deze alinea niet meer klopt. */
       const tweedeStap = tweefactor.inlogPoort(user);
       if (tweedeStap) {
+        spoor(true, user.id);
         const zin = await naarTaal('Je sleutelwoorden kloppen. Typ nu de code uit je authenticator, of een van je herstelcodes.', lang);
         return res.json({ ...tweedeStap, tekst: zin, uitleg: zin });
       }
+      spoor(true, user.id);
       const token = accounts.issueToken(user.id);
       const sess = { tier: user.tier, key: 'user-' + user.id, account: user };
       /* MIJN RTG blok 1. Dit pad logt in met SLEUTELWOORDEN (zie de sw-stappen in

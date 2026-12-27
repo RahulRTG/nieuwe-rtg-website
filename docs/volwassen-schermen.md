@@ -385,3 +385,21 @@ De server bevestigt dat het vakcontact behouden blijft. Drie kleurmodi op 390,
 820 en 1440 pixels, RTL, één Edge en uitsluitend DS/fontstijlen zijn gecontroleerd.
 De zes gerichte browser- en domeintests slagen. Mobiel en desktop zijn visueel
 bekeken. Dit is lokale validatie, geen externe levering of productiekwalificatie.
+
+### Vervolg: Memo en de bestandenkluis
+
+Memo gebruikt de DS-root met rustige opnametijd, drie kleurmodi en één Edge.
+Edge leest de actuele knoptekst: Neem op vóór de opname, Stop en bewaar tijdens
+de opname. De bestaande mediapoort en kluisroutes blijven eigenaar van toegang
+en opslag. De bestandenkluis is ook vanuit Edge bereikbaar. De audiobron wordt
+alleen aan een gecontroleerd HTMLMediaElement toegewezen.
+
+De browserproeven hernoemen een memo en lezen hem na herladen terug, controleren
+de transcript-samenvatting en verwijderen via de bestaande documentcapability.
+Een tweede proef neemt via Edge op en bewaart bij vertraagd mapopzoeken; na
+herladen blijft precies één bestand in de memomap staan. Een geweigerde
+microfoon maakt geen tweede bestand. Microfoon en recorder zijn in deze proef
+vervangen door testdubbelgangers; fysieke opname en afspelen zijn niet bewezen.
+De kluisserver en opslag zijn echt. Vijf gerichte browser- en domeintests slagen.
+Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en uitsluitend DS/fontstijlen
+zijn gecontroleerd; mobiel en desktop zijn visueel bekeken. Geen productiekwalificatie.

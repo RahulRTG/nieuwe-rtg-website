@@ -107,6 +107,11 @@
     fr.readAsDataURL(blob);
   }
 
+  function speel(audio, bron) {
+    if (!(audio instanceof HTMLMediaElement)) return;
+    audio.src = bron; audio.play();
+  }
+
   /* ---- de lijst ---- */
   function rij(it) {
     var wanneer = new Date(it.op).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -115,11 +120,11 @@
       '<span class="stil">' + wanneer + ' · ' + Math.max(1, Math.round(it.bytes / 1024)) + ' kB' +
       (TX[it.id] ? ' · met transcript' : '') + '</span></div>' +
       '<audio controls preload="none" data-audio="' + esc(it.id) + '"></audio>' +
-      '<div class="rij h-mt45">' +
+      '<div class="rij ds-memo__acties">' +
       '<button class="knop" data-vat="' + esc(it.id) + '" type="button">Samenvatting</button>' +
       '<button class="knop" data-naam="' + esc(it.id) + '" type="button">Hernoem</button>' +
       '<button class="knop" data-weg="' + esc(it.id) + '" type="button">Weg</button></div>' +
-      '<div class="stil vat s-1k53wf4" data-uit="' + esc(it.id) + '"></div></div>';
+      '<div class="stil vat ds-memo__tekst" data-uit="' + esc(it.id) + '"></div></div>';
   }
   /* Meenemen (shared/uitvoer.js): de audio zit in je kluis, maar de LIJST is
      ook van jou -- welke memo's er zijn, wanneer je ze insprak, hoe groot ze
@@ -136,8 +141,7 @@
           TX[it.id] ? 'ja' : 'nee'];
       }) };
   });
-  /* De lijst filtert op de map, dus ook zij wacht. Met `mapId === null` zou ze
-     juist de losse bestanden UIT de wortel tonen alsof het memo's waren. */
+  /* Ook de lijst wacht op de map, zodat losse bestanden geen memo worden. */
   function laad() {
     return zoekMap().then(toonLijst).catch(function (e) { meld(e.message); });
   }
@@ -154,7 +158,7 @@
           if (el.src) return;
           api('/api/bestanden/haal', { id: el.dataset.audio }).then(function (r2) {
             if (r2.body.error) return meld(r2.body.error);
-            el.src = r2.body.dataUrl; el.play();
+            speel(el, r2.body.dataUrl);
           });
         }, { once: true });
       });

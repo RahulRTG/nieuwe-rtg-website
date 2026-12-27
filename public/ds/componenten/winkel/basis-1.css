@@ -1,0 +1,73 @@
+/* Bestaande domeinstructuur; kleuren en richting uit het gedeelde DS. */
+@layer rtg.component {
+.ds-winkel{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);-webkit-font-smoothing:antialiased;padding-block-end:3rem}
+.ds-winkel h1,.ds-winkel h2,.ds-winkel h3{font-family:var(--ds-letter-display);font-weight:400;letter-spacing:-.01em}
+.ds-winkel a{color:inherit}
+.ds-winkel .terug{background:transparent;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer}
+.ds-winkel main{padding:1.1rem;max-inline-size:80rem;margin:0 auto}
+.ds-winkel .etage{margin-block-start:1.8rem}
+.ds-winkel .etage-kop{display:flex;align-items:baseline;gap:.6rem;border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:.5rem;margin-block-end:1rem}
+.ds-winkel .etage-kop h2{font-size:1.15rem}
+.ds-winkel .etage-kop .n{font-size:.72rem;color:var(--ds-inkt-zacht);letter-spacing:.1em;text-transform:uppercase}
+.ds-winkel .boutieks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:.9rem}
+.ds-winkel .boutiek{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem;cursor:pointer;transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:.35rem;text-align:start}
+.ds-winkel .boutiek:hover{border-color:var(--ds-metaal);transform:translateY(-2px)}
+.ds-winkel .boutiek h3{font-size:1.05rem}
+.ds-winkel a.boutiek{text-decoration:none;color:inherit}
+.ds-winkel .boutiek .stad{font-size:.7rem;color:var(--ds-inkt-zacht);letter-spacing:.08em;text-transform:uppercase}
+.ds-winkel .boutiek .stad .stad-glyf{inline-size:.95em;block-size:.95em;vertical-align:-.12em;margin-inline-end:.3em}
+.ds-winkel .etage-kop h2 .kop-glyf{inline-size:1em;block-size:1em;vertical-align:-.14em;margin-inline-end:.4em}
+.ds-winkel .boutiek .tag{font-size:.82rem;color:var(--ds-inkt-zacht);line-height:1.5;margin-block-start:.15rem}
+.ds-winkel .boutiek .meta{font-size:.76rem;color:var(--ds-inkt-zacht);margin-block-start:.35rem}
+.ds-winkel .leeg{color:var(--ds-inkt-zacht);font-size:.9rem;padding:2rem 0;text-align:center}
+.ds-winkel .dp-sub{font-family:var(--ds-letter-display);font-size:1.02rem;margin:1rem 0 .55rem}
+.ds-winkel .dp-sub .n{font-family:var(--ds-letter-tekst);font-size:.7rem;color:var(--ds-inkt-zacht);letter-spacing:.08em;text-transform:uppercase}
+.ds-winkel .gids{margin-block-start:2.4rem}
+.ds-winkel .genres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:.7rem}
+.ds-winkel .genre{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.85rem .95rem;display:flex;gap:.7rem;align-items:flex-start;text-decoration:none;color:var(--ds-inkt);transition:border-color .2s,transform .2s}
+.ds-winkel .genre:hover{border-color:var(--ds-metaal);transform:translateY(-2px)}
+.ds-winkel .genre .gi{font-size:1.3rem;line-height:1;color:var(--ds-metaal)}
+.ds-winkel .genre .gi .rtg-glyf{inline-size:1.35rem;block-size:1.35rem;display:block}
+.ds-winkel .genre b{font-family:var(--ds-letter-display);font-weight:400;font-size:1rem;display:block}
+.ds-winkel .genre .gn{font-size:.7rem;color:var(--ds-inkt-zacht);letter-spacing:.08em;text-transform:uppercase}
+.ds-winkel .genre .gl{font-size:.8rem;color:var(--ds-inkt-zacht);line-height:1.45;display:block;margin-block-start:.25rem}
+.ds-winkel .genre .ga{font-size:.72rem;color:var(--ds-metaal);display:block;margin-block-start:.3rem}
+.ds-winkel .blad{padding-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));position:fixed;inset:0;z-index:8950;background:var(--ds-grond);overflow-y:auto;display:none}
+.ds-winkel .blad.open{display:block}
+.ds-winkel .blad-kop{position:sticky;inset-block-start:0;background:linear-gradient(180deg,var(--ds-grond),color-mix(in srgb,var(--ds-grond) 90%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-block-end:1px solid var(--ds-lijnkleur);display:flex;align-items:center;gap:.8rem}
+.ds-winkel .art{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:.9rem;padding:1.1rem;max-inline-size:80rem;margin:0 auto}
+.ds-winkel .kaart{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.3rem}
+.ds-winkel .kaart .cat{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-winkel .kaart h3{font-size:1rem}
+.ds-winkel .kaart .mat{font-size:.78rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .kaart .oms{font-size:.82rem;color:var(--ds-inkt-zacht);line-height:1.5}
+.ds-winkel .kaart .prijs{font-size:.95rem;margin-block-start:.2rem}
+.ds-winkel .kaart .opties{font-size:.74rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-block-start:.4rem}
+.ds-winkel .knop{background:var(--ds-accent);color:var(--ds-accent-inkt);border:none;border-radius:0;padding:.45rem .8rem;font:inherit;font-weight:600;font-size:.8rem;cursor:pointer}
+.ds-winkel .knop.stil{background:transparent;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);font-weight:400}
+.ds-winkel .knop.aan{background:var(--ds-metaal);color:var(--ds-inkt);border-color:var(--ds-metaal)}
+.ds-winkel .movenoot{font-size:.8rem;line-height:1.45;margin:0 0 .5rem;border-inline-start:2px solid var(--ds-lijnkleur);padding-inline-start:.6rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .movenoot[data-u="KRAP"]{border-inline-start-color:var(--ds-detail-goud)}
+.ds-winkel .movenoot[data-u="ONHAALBAAR"]{border-inline-start-color:var(--ds-detail-rood)}
+.ds-winkel .movenoot[data-u="RUIM"]{border-inline-start-color:var(--ds-detail-groen)}
+.ds-winkel .movenoot b{color:var(--ds-inkt)}
+.ds-winkel .melding{position:fixed;inset-inline-start:50%;inset-block-end:1.2rem;transform:translateX(-50%);background:var(--ds-inkt);border:1px solid var(--ds-metaal);color:var(--ds-inkt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-inline-size:90%;z-index:30}
+.ds-winkel .inlog{max-inline-size:420px;margin:4rem auto;text-align:center;padding:0 1.2rem}
+.ds-winkel .inlog a{color:var(--ds-metaal);border-block-end:1px solid var(--ds-metaal)}
+.ds-winkel .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:1.6rem 0 .5rem}
+.ds-winkel .vind{margin:.4rem 0 0}
+.ds-winkel .vind .zoekrij{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ds-winkel .vind input.zoek{flex:1;min-inline-size:12rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:1rem;padding:.75rem .9rem}
+.ds-winkel .vind input.zoek:focus{outline:none;border-color:var(--ds-metaal)}
+.ds-winkel .plekrij{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-block-start:.6rem;font-size:.8rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .plekrij select{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.82rem;padding:.4rem .6rem}
+.ds-winkel .verdiepingen{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.55rem;margin-block-start:1rem}
+.ds-winkel .vd{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.7rem .8rem;text-align:start;color:var(--ds-inkt);font:inherit;cursor:pointer;transition:border-color .2s,transform .2s}
+.ds-winkel .vd:hover{border-color:var(--ds-metaal);transform:translateY(-2px)}
+.ds-winkel .vd.aan{border-color:var(--ds-metaal)}
+.ds-winkel .vd b{font-family:var(--ds-letter-display);font-weight:400;font-size:.98rem;display:block}
+.ds-winkel .vd span{font-size:.7rem;color:var(--ds-inkt-zacht);letter-spacing:.08em;text-transform:uppercase}
+.ds-winkel .treffers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:.8rem}
+.ds-winkel .tref{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.3rem}
+}

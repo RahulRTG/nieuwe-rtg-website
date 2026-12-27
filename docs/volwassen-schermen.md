@@ -207,7 +207,9 @@ appcontrollers blijven eigenaar van inhoud en uitvoering.
 | Collectie | `schermen/collectie.css`, `componenten/chip.css` | Filters, selectie en beschikbare vervolgacties |
 | Taak | `schermen/taak.css`, `componenten/knop.css` | Bestaande formulieractie; geen tweede uitvoering |
 | Documenten | `componenten/daginhoud.css` | Upload, mappen en geselecteerd document via bestaande eigenaar |
-| Berichten, RTmail, Mall | Nog legacy-hosts | Volledige DS-migratie en domeinregressie blijven open |
+| Berichten | `componenten/communicatie.css` | Nieuw gesprek, bellen, porren en antwoordhulp van de gesprekseigenaar |
+| RTmail | `componenten/postvak.css` | Alle post, nieuw bericht en bestaande concepten |
+| Mall | `componenten/winkel.css` | Selectie bekijken, vergelijken en bewaren indien beschikbaar |
 
 De echte DS-shell laadt nu dezelfde vrijstaande Edge op alle aangesloten
 hosts. Iconen hebben toegankelijke namen en tooltips, geen onderschriften.
@@ -221,13 +223,37 @@ weergavevoorkeur bewaard en bij navigatie/herladen teruggezet. Dit slaat geen
 persoonlijke context of autorisatie op. Wereldidentiteit en broninhoud blijven
 bestaan. Foto's zijn geen voorwaarde om een scherm te vullen.
 
-Dekking: de DS-controle telt 89 gemigreerde documenten. Deze wijziging betekent
-niet dat alle RTG-applicaties al volledig zijn gemigreerd. Met name de drie
-legacy-hosts hierboven hebben nog eigen inline- en gedeelde oude stijlregels;
-die mogen niet met een extra override-laag als voltooid worden aangemerkt.
+Dekking: de DS-controle telt nu 92 gemigreerde documenten. Ook de echte
+Berichten-, RTmail- en Mall-hosts laden uitsluitend DS en de lokale fonts.
+Hun inline stijlen en oude gedeelde vormlagen zijn vervangen; hun bestaande
+controllers en domeinroutes blijven eigenaar. Dit is geen kwalificatie van alle RTG-applicaties.
 
 Validatie van deze wijziging: `test/ds-schermen-edge.e2e.js` controleert de echte
 Agenda-, Documenten- en Reizen-hosts op 390, 820 en 1440 pixels in alle drie
 modi, themabehoud bij herladen, iconennamen, inklappen en behoud van invoer.
 Dit zijn gastschermen en UI-contracten; geen bewijs van ingelogde domeinmutaties.
 De bestaande atelierproeven blijven afzonderlijk voorbeeldinhoud testen.
+
+
+### Vervolg: Berichten, RTmail en Mall
+
+De drie resterende voorbeeldapps zijn in hun werkelijke HTML-host gemigreerd.
+De componenten gebruiken dezelfde kleuren, typografie, focus- en doelmaten.
+Overbodige sociale en winkelpresentatielagen zijn verwijderd. Berichten houdt
+zijn twee panelen, RTmail zijn aandacht/gesprek/werk en volledige postvak,
+Mall zijn actuele bronprojectie en volledige catalogus. Aanbieders en selectie
+staan in horizontale, met toetsenbord bereikbare rijen. Generieke productfoto's
+worden niet als werkelijk aanbod gepresenteerd.
+
+De browserproef `test/ds-appkamers.e2e.js` controleert drie thema's op 390,
+820 en 1440 pixels, RTL, één Edge en afwezigheid van oude stijlbladen. Daarnaast
+bewaart en heropent zij een echt mailconcept via Edge zonder verzendaanroep,
+en selecteert, vergelijkt en doorzoekt zij werkelijk lokaal Mall-aanbod.
+De bestaande Comm-, communicatiebediening- en postvakproeven bewaken onder
+meer expliciet verzenden, conceptbehoud, dubbele submit, ingebedde audio/video,
+archiveren, zoeken en sterren. Media wordt in de bedieningstest lokaal
+nagebootst; daarmee is geen gesprek tussen twee echte apparaten bewezen.
+
+Bij de migratie zijn een dubbele postvakweergave na het verplaatsen door de
+wereldwerkruimte en overlap van Edge met de conceptenlijst hersteld.
+Deze controles zijn lokale ontwikkelvalidatie, geen productiekwalificatie.

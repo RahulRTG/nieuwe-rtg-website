@@ -1,0 +1,80 @@
+/* Bestaande domeinstructuur; kleuren en richting uit het gedeelde DS. */
+@layer rtg.component {
+.ds-communicatie{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);line-height:1.5}
+.ds-communicatie .comm{display:grid;grid-template-columns:minmax(0,1fr);block-size:calc(100dvh - 9rem - var(--ds-edge-hoogte))}
+@media (min-width:900px){
+.ds-communicatie .comm{grid-template-columns:22rem minmax(0,1fr)}
+}
+.ds-communicatie .lijst,.ds-communicatie .draad{min-inline-size:0}
+.ds-communicatie .lijst{display:flex;flex-direction:column;min-block-size:0;border-inline-end:1px solid var(--ds-lijnkleur)}
+.ds-communicatie .lijst-kop{padding:calc(env(safe-area-inset-top,0px) + .9rem) 3.2rem .6rem 1rem;flex-shrink:0}
+.ds-communicatie .lijst-kop h1{font-family:var(--ds-letter-display);font-weight:400;font-size:2.5rem;letter-spacing:-.01em;margin-block:var(--ds-ruimte-3)}
+.ds-communicatie .zoekrij{display:flex;gap:.5rem;margin-block-start:.7rem}
+.ds-communicatie .zoekrij input{flex:1;min-inline-size:0;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.5rem .9rem;color:var(--ds-inkt);font:inherit;font-size:.85rem;outline:none}
+.ds-communicatie .zoekrij input:focus{border-color:var(--ds-metaal)}
+.ds-communicatie .laden{display:flex;gap:.1rem;padding:0 1rem;overflow-x:auto;flex-shrink:0;border-block-end:1px solid var(--ds-lijnkleur);scrollbar-width:none}
+.ds-communicatie .laden::-webkit-scrollbar{display:none}
+.ds-communicatie .laden button{flex:none;background:none;border:0;border-block-end:1px solid transparent;margin-block-end:-1px;padding:.55rem .7rem .6rem;font:inherit;font-size:var(--ds-maat-klein);font-weight:400;color:var(--ds-inkt-zacht);white-space:nowrap;cursor:pointer}
+.ds-communicatie .laden button[aria-current="true"]{color:var(--ds-inkt);border-block-end-color:var(--ds-metaal)}
+.ds-communicatie .gesprekken{flex:1;min-block-size:0;overflow-y:auto;padding:.4rem 0 1rem}
+.ds-communicatie .gsp{display:flex;gap:.7rem;align-items:flex-start;inline-size:100%;text-align:start;background:none;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:.75rem 1rem;color:inherit;font:inherit;cursor:pointer}
+.ds-communicatie .gsp:hover{background:var(--ds-detail-goud-vlak)}
+.ds-communicatie .gsp[aria-current="true"]{background:var(--ds-detail-goud-vlak)}
+.ds-communicatie .gsp .rond{inline-size:2.4rem;block-size:2.4rem;border-radius:var(--ds-radius-cirkel);flex-shrink:0;position:relative;background:linear-gradient(150deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak));border:1px solid var(--ds-lijnkleur);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--ds-metaal)}
+.ds-communicatie .gsp .stip{position:absolute;inset-inline-end:-1px;inset-block-end:-1px;inline-size:.62rem;block-size:.62rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-groen);border:2px solid var(--ds-grond)}
+.ds-communicatie .gsp .mid{min-inline-size:0;flex:1}
+.ds-communicatie .gsp .mid b{display:block;font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-communicatie .gsp .mid span{display:block;font-size:.78rem;color:var(--ds-inkt-zacht);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-communicatie .gsp .rechts{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}
+.ds-communicatie .gsp time{font-size:.66rem;color:var(--ds-inkt-zacht);font-variant-numeric:tabular-nums}
+.ds-communicatie .telbol{min-inline-size:1.15rem;block-size:1.15rem;padding:0 .3rem;border-radius:0;background:var(--ds-detail-rood);color:var(--ds-accent-inkt);font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ds-communicatie .merkje{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-communicatie .leeg{padding:2.5rem 1.2rem;text-align:center;color:var(--ds-inkt-zacht);font-size:.85rem;line-height:1.6}
+.ds-communicatie .draad{display:flex;flex-direction:column;min-block-size:0;block-size:calc(100dvh - 9rem - var(--ds-edge-hoogte))}
+.ds-communicatie[data-pane="lijst"] .draad{display:none}
+@media (min-width:900px){
+.ds-communicatie[data-pane="lijst"] .draad{display:flex}
+}
+@media (max-width:899px){
+.ds-communicatie[data-pane="draad"] .lijst{display:none}
+}
+.ds-communicatie .draad-kop{display:flex;align-items:center;gap:.7rem;flex-shrink:0;padding:calc(env(safe-area-inset-top,0px) + .8rem) 3.2rem .8rem 1rem;border-block-end:1px solid var(--ds-lijnkleur)}
+@media (min-width:900px){
+.ds-communicatie .draad-kop{padding-inline-end:3.6rem}
+}
+.ds-communicatie .draad-kop .terug{background:none;border:0;color:var(--ds-inkt);font-size:1.2rem;cursor:pointer;padding:.1rem .3rem}
+@media (min-width:900px){
+.ds-communicatie .draad-kop .terug{display:none}
+}
+.ds-communicatie .draad-kop .wie{min-inline-size:0;flex:1}
+.ds-communicatie .draad-kop .wie b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-communicatie .draad-kop .wie span{display:block;font-size:.72rem;color:var(--ds-inkt-zacht)}
+.ds-communicatie .kopknop{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;inline-size:44px;block-size:44px;display:flex;align-items:center;justify-content:center;color:var(--ds-inkt);cursor:pointer;flex-shrink:0}
+.ds-communicatie .kopknop:hover{border-color:var(--ds-metaal);color:var(--ds-metaal)}
+.ds-communicatie .kopknop svg{inline-size:1.05rem;block-size:1.05rem;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ds-communicatie .bubbels{flex:1;min-block-size:0;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.45rem}
+.ds-communicatie .bub{max-inline-size:min(34rem,82%);padding:.5rem .8rem;border-radius:0;font-size:.88rem;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;position:relative}
+.ds-communicatie .bub.van-ander{align-self:flex-start;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud)}
+.ds-communicatie .bub.van-mij{align-self:flex-end;background:color-mix(in srgb, var(--ds-metaal) 20%, transparent);border:1px solid color-mix(in srgb, var(--ds-metaal) 40%, transparent);border-radius:var(--ds-radius-inhoud)}
+.ds-communicatie .bub.is-weg{opacity:.55;font-style:italic}
+.ds-communicatie .bub .citaat{display:block;border-inline-start:2px solid var(--ds-metaal);padding:.15rem .5rem;margin:0 0 .35rem;font-size:.78rem;color:var(--ds-inkt-zacht);white-space:normal;overflow:hidden;text-overflow:ellipsis;max-block-size:2.8em}
+.ds-communicatie .bub .onder{display:flex;align-items:center;gap:.4rem;margin-block-start:.25rem;font-size:.62rem;color:var(--ds-inkt-zacht)}
+.ds-communicatie .bub .reacties{display:flex;gap:.25rem;margin-block-start:.3rem;flex-wrap:wrap}
+.ds-communicatie .bub .reacties button{background:var(--ds-detail-goud-vlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.05rem .38rem;font:inherit;font-size:.7rem;color:inherit;cursor:pointer}
+.ds-communicatie .bub .reacties button.mijne{border-color:var(--ds-metaal)}
+.ds-communicatie .bub .acties{display:flex;gap:.5rem;margin-block-start:.3rem;opacity:0;transition:opacity .12s ease}
+.ds-communicatie .bub:hover .acties,.ds-communicatie .bub:focus-within .acties{opacity:1}
+@media (pointer:coarse){
+.ds-communicatie .bub .acties{opacity:1}
+}
+.ds-communicatie .bub .acties button{background:none;border:0;color:var(--ds-inkt-zacht);font:inherit;font-size:.66rem;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.ds-communicatie .bub .acties button:hover{color:var(--ds-metaal)}
+.ds-communicatie .dagscheiding{align-self:center;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:.6rem 0 .2rem}
+.ds-communicatie .typtregel{align-self:flex-start;font-size:.75rem;color:var(--ds-inkt-zacht);font-style:italic;padding:.2rem .3rem}
+.ds-communicatie .invoer{flex-shrink:0;border-block-start:1px solid var(--ds-lijnkleur);padding:.6rem 1rem
+    calc(env(safe-area-inset-bottom,0px) + .7rem)}
+.ds-communicatie .antwoordop{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--ds-inkt-zacht);padding:.3rem .1rem .45rem}
+.ds-communicatie .antwoordop[hidden]{display:none}
+.ds-communicatie .antwoordop b{color:var(--ds-metaal);font-weight:600}
+.ds-communicatie .antwoordop button{margin-inline-start:auto;background:none;border:0;color:var(--ds-inkt-zacht);cursor:pointer;font-size:.9rem}
+}

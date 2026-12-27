@@ -43,7 +43,7 @@
   });
   async function primary() {
     var item = state.current, action = item && item.action; if (!item || !action) return;
-    if ((action.type === 'OPEN' || action.type === 'NAVIGATE') && action.href) { w.location.href = action.href; return; }
+    if ((action.type === 'OPEN' || action.type === 'NAVIGATE') && action.href) { w.location.assign(action.href); return; }
     if (action.type === 'INSTALL') {
       els.primary.disabled = true; els.primary.textContent = 'Wordt toegevoegd…';
       try {
@@ -90,7 +90,7 @@
        maakte de universele Edge op deze route een tweede, bredere navigatie.
        De bestaande echte Mall-knoppen worden al door de centrale actielade
        gevonden; de zichtbare Edge blijft daarom overal hetzelfde object. */
-    if (w.RTGAdaptiveEdge) { els.edge.hidden = true; return; }
+    if (w.RTGDs || w.RTGAdaptiveEdge) { els.edge.hidden = true; return; }
     els.edge.classList.add('is-fallback');
   }
   function bind() {

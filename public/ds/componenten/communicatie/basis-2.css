@@ -1,0 +1,28 @@
+/* Bestaande domeinstructuur; kleuren en richting uit het gedeelde DS. */
+@layer rtg.component {
+.ds-communicatie .invoerrij{display:flex;align-items:flex-end;gap:.5rem}
+.ds-communicatie .invoerrij textarea{flex:1;min-inline-size:0;resize:none;max-block-size:8rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.55rem .9rem;color:var(--ds-inkt);font:inherit;font-size:.88rem;line-height:1.45;outline:none}
+.ds-communicatie .invoerrij textarea:focus{border-color:var(--ds-metaal)}
+.ds-communicatie .stuurknop{flex-shrink:0;inline-size:2.3rem;block-size:2.3rem;border-radius:var(--ds-radius-cirkel);border:0;background:var(--ds-metaal);color:var(--ds-accent-inkt);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ds-communicatie .stuurknop svg{inline-size:1.1rem;block-size:1.1rem;stroke:var(--ds-accent-inkt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ds-communicatie .stuurknop:disabled{opacity:.45;cursor:default}
+.ds-communicatie .hulprij{display:flex;gap:.4rem;flex-wrap:wrap;padding:.5rem .1rem 0}
+.ds-communicatie .hulprij button{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.2rem .6rem;font:inherit;font-size:.7rem;color:var(--ds-inkt-zacht);cursor:pointer}
+.ds-communicatie .hulprij button:hover{border-color:var(--ds-metaal);color:var(--ds-inkt)}
+.ds-communicatie .wetregel{font-size:.62rem;color:var(--ds-inkt-zacht);text-align:center;padding-block-start:.45rem}
+.ds-communicatie .blad-waas{position:fixed;inset:0;background:var(--ds-glas);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.ds-communicatie .blad-waas.open{display:flex}
+.ds-communicatie .blad{inline-size:min(28rem,100%);max-block-size:80vh;overflow-y:auto;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem 1.1rem calc(env(safe-area-inset-bottom,0px) + 1.1rem)}
+@media (min-width:640px){
+.ds-communicatie .blad-waas{align-items:center}
+.ds-communicatie .blad{border-radius:0}
+}
+.ds-communicatie .blad h2{font-family:var(--ds-letter-display);font-weight:400;font-size:1.15rem;margin-block-end:.2rem}
+.ds-communicatie .blad p.uit{color:var(--ds-inkt-zacht);font-size:.78rem;line-height:1.55;margin-block-end:.8rem}
+.ds-communicatie .blad .contact{display:flex;align-items:center;gap:.6rem;inline-size:100%;background:none;border:0;border-block-start:1px solid var(--ds-lijnkleur);padding:.7rem .1rem;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.ds-communicatie .blad .contact:hover{color:var(--ds-metaal)}
+.ds-communicatie .blad pre{white-space:pre-wrap;font:inherit;font-size:.85rem;line-height:1.6;color:var(--ds-inkt)}
+.ds-communicatie .blad .sluit{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.4rem .9rem;font:inherit;font-size:.78rem;color:var(--ds-inkt);cursor:pointer;margin-block-start:.9rem}
+.ds-communicatie .s-1ntrtu0{inline-size:1.9rem;block-size:1.9rem}
+.ds-communicatie .s-26tkt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:12rem}
+}

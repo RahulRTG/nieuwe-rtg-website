@@ -33,7 +33,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -105,8 +105,8 @@ test('AI-vrije antwoordkaart behoudt het eigen bericht tot expliciet versturen',
         await page.goto(base + '/apps/comm.html?gesprek=' + encodeURIComponent(id));
         const tekst = 'Mijn eigen antwoord blijft behouden zonder AI.';
         await page.locator('#veld').fill(tekst);
-        await page.locator('.rtg-adaptive-surface [aria-label="Bediening openen"]').click();
-        await page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Stel een antwoord op', exact: true }).click();
+        await edgeActies(page);
+        await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Stel een antwoord op', exact: true }).click();
         await page.locator('#bladWaas.open').waitFor();
         assert.match(await page.locator('#blad').textContent(), /Handmatige antwoordkaart/);
         await page.keyboard.press('Escape');

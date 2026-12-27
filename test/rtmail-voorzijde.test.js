@@ -9,24 +9,26 @@ const html = lees('public/apps/rtmail.html');
 const gedrag = lees('public/apps/rtmail-voorzijde.js');
 const gesprek = lees('public/apps/rtmail-voorzijde-gesprek.js');
 const werk = lees('public/apps/rtmail-voorzijde-werk.js');
-const css = lees('public/shared/rtg-mail-2026.css');
+const css = ['basis-1.css', 'basis-2.css', 'werkruimte.css'].map(p => lees('public/ds/componenten/postvak/' + p)).join('\n');
 
 test('RTMail opent met Aandacht, Gesprek en Naar werk in de WorkOS-stijl', () => {
-  assert.match(html, /class="rtg-stijl rtg-work-flow rtm-voorzijde-actief"/);
+  assert.match(html, /class="ds-scherm ds-postvak rtg-stijl rtg-work-flow rtm-voorzijde-actief"/);
   for (const paneel of ['aandacht', 'gesprek', 'werk']) {
     assert.match(html, new RegExp('data-rtm-paneel="' + paneel + '"'));
   }
   assert.match(html, /<h1 class="rtm-titel">Uw post,<br>persoonlijk\.<\/h1>/);
   assert.match(html, /Uw berichten en gesprekken staan hier bij elkaar\./);
   assert.match(html, /Van gesprek naar resultaat, zonder opnieuw te beginnen\./);
-  assert.equal((html.match(/\/shared\/rtg-mail-2026\.css/g) || []).length, 1);
+  assert.equal((html.match(/\/shared\/rtg-mail-2026\.css/g) || []).length, 0);
+  assert.equal((html.match(/\/ds\/rtg-ds\.css/g) || []).length, 1);
   assert.equal((html.match(/\/apps\/rtmail-voorzijde\.js/g) || []).length, 1);
   assert.equal((html.match(/\/apps\/rtmail-voorzijde-werk\.js/g) || []).length, 1);
   assert.equal((html.match(/\/apps\/rtmail-voorzijde-gesprek\.js/g) || []).length, 1);
-  for (const kleur of ['--mail-nacht:#181511', '--mail-goud:#d7b886', '--mail-teal:#7d9f98', '--mail-wijn:#7a1830']) {
+  for (const kleur of ['--ds-grond', '--ds-inkt', '--ds-detail-rood', '--ds-detail-goud-vlak']) {
     assert.ok(css.includes(kleur), kleur);
   }
-  assert.match(css, /\.rtm-nav\{position:fixed/);
+  assert.doesNotMatch(css, /\.rtm-nav[^{}]*\{[^}]*position:\s*fixed/);
+
 });
 
 test('de rustige voorzijde gebruikt alleen echte RTMail-bronnen', () => {

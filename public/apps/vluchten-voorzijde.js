@@ -12,8 +12,7 @@ function datum(d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return esc(d); ret
 const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 const icoon = p => '<svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 function meld(t) { const m = $('#melding'); m.textContent = t; m.classList.add('toon'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('toon'), 2800); }
-const api = (pad, body, herkans) => fetch(pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify(body || {}) })
-  .then(async r => { const d = await r.json().catch(() => ({})); const p = herkans ? null : (window.RTGGegevensPoort && window.RTGGegevensPoort.vang(d, r.status, () => api(pad, body, true), api)); if (p) return p; if (!r.ok) { throw new Error(d.error || 'Er ging iets mis.'); } return d; });
+const api = window.RTGVluchtNet({ token: TOKEN });
 const START_VIEW = new URLSearchParams(location.search).get('view');
 let TAB = ['mijn', 'charter'].includes(START_VIEW) ? START_VIEW : 'bord';
 let BORD = null;   // wat er binnenkwam; waaruit dit scherm tekent

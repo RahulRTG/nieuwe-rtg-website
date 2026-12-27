@@ -60,11 +60,8 @@
         zetUit('vluchten', ['datum', 'nummer', 'soort', 'categorie', 'bestemming', 'tijd', 'gate', 'status'],
           r.vluchten.map(function (v) { return [v.datum, v.nummer, v.soort, v.categorie, v.bestemming, v.tijd, v.gate, v.geannuleerd ? 'geannuleerd' : v.status]; }));
         klik('#vlLijst', '[data-stap]', function (b) { stap(api('/api/lucht/vlucht/status', { id: b.dataset.stap, status: b.dataset.naar }).then(function () { meld('Bijgewerkt.'); laadVluchten(); })); });
-        klik('#vlLijst', '[data-ver]', function (b) {
-          var m = w.prompt('Hoeveel minuten vertraging? Met een min ervoor gaat er af.', '30'); if (!m) return;
-          var reden = w.prompt('Reden (komt op het bord):', 'late aankomst toestel'); if (reden === null) return;
-          stap(api('/api/lucht/vlucht/vertraag', { id: b.dataset.ver, minuten: m, reden: reden }).then(L.gedaan('Vertraging op het bord.')).then(laadVluchten));
-        });
+        var vertraag = L.vertraging({ lijst: r.vluchten, vraag: 'Hoeveel minuten vertraging? Met een min ervoor gaat er af.', reden: 'Reden (komt op het bord):', voorbeeld: 'late aankomst toestel', klaar: 'Vertraging op het bord.', laad: laadVluchten });
+        klik('#vlLijst', '[data-ver]', function (b) { vertraag(b.dataset.ver); });
         klik('#vlLijst', '[data-gate]', function (b) {
           var g = w.prompt('Nieuwe gate (' + L.C().gates.join(', ') + '):', L.C().gates[0]); if (!g) return;
           stap(api('/api/lucht/vlucht/gate', { id: b.dataset.gate, gate: g }).then(function () { meld('Gate gewijzigd.'); laadVluchten(); }));

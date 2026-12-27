@@ -20,7 +20,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, volgVerzoeken, wachtOpRust } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, volgVerzoeken, wachtOpRust, wachtOpWaarde } = require('./helper');
 const { alleenDs, edgeLabels, edgeActies, geenOverloop, beeld, houdVast } = require('./lib/ds-toets');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
@@ -174,6 +174,29 @@ test('wat u intypt blijft staan: bij een andere begindag, en bij de volgende vlu
   /* en bij dezelfde vlucht: een nieuwe prijs die u typt terwijl de vorige wordt opgeslagen */
   const nog = await houdVast(page, '/api/lucht/verkoop/zet'); await page.locator('#vkZet').click(); const traag = await nog.volgende(); await page.locator('#vkPrijs').fill('139,00'); await traag.continue(); await page.waitForFunction(() => /In de verkoop\./.test(document.body.textContent)); await rust();
   assert.deepEqual(await vorm(), [ids[1], '139,00', '120'], 'dezelfde vlucht'); nog.los(); assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('kwam het antwoord op een vertraging niet door, dan telt dezelfde tik een keer; staat er iets nieuws, dan is het een nieuwe', { skip }, async () => {
+  const dag = new Date(Date.now() + 17 * 86400000).toISOString().slice(0, 10), nr = 'Q' + String(Date.now()).slice(-3), sleutels = [];
+  const vlucht = (await post('/api/lucht/vlucht/maak', { nummer: nr, bestemming: 'Bergen', datum: dag, tijd: '10:00' }, baas)).vlucht.id, erbij = async () => ((await post('/api/lucht/bord', { vanaf: dag }, baas)).vluchten.find(v => v.id === vlucht).vertraging || { minuten: 0 }).minuten;
+  const el = (await post('/api/lucht/elders/maak', { wijze: 'trein', nummer: nr + 'T', bestemming: 'Voss', datum: dag, tijd: '14:00', stoelen: 200, prijs: 2500, airline: 'Fjordspoor', terugDeel: 0, vertrek: { plaats: 'Bergen', label: 'Bergen stasjon', lat: 60.39, lng: 5.33 }, aankomst: { label: 'Voss stasjon', lat: 60.63, lng: 6.41, minuten: 75 } }, baas)).vluchtId;
+  const { ctx, page, fouten } = await open(390, 844); await cockpit(page); await page.locator('[data-rol="vluchtleiding"]').click(); await page.locator('#vlVanaf').fill(dag); await page.locator('#vlVanaf').dispatchEvent('change');
+  const rij = page.locator('#vlLijst .ds-lijst__rij').filter({ hasText: nr }), met = m => page.waitForFunction(([n, w]) => [...document.querySelectorAll('#vlLijst .ds-lijst__rij')].some(r => r.textContent.includes(n) && r.textContent.includes(w)), [nr, m]); await met('10:00');
+  page.on('dialog', d => d.accept(/minuten/.test(d.message()) ? '30' : 'mist'));
+  let stuk = '', gelezen = 0; await page.route('**/api/lucht/vlucht/vertraag', async r => { sleutels.push(r.request().postDataJSON().idem); if (!stuk) return r.continue(); assert.equal((await r.fetch()).status(), 200); return r.abort(); });
+  await page.route('**/api/lucht/bord', r => { gelezen++; return stuk === 'alles' ? r.abort() : r.continue(); });
+  /* Doorgegeven en door een collega weer teruggezet: daarna is dezelfde vertraging een nieuwe. */
+  await rij.locator('[data-ver]').click(); await met('+30 min'); await post('/api/lucht/vlucht/vertraag', { id: vlucht, minuten: -30, reden: 'mist weg' }, baas); await page.locator('#vlVanaf').dispatchEvent('change');
+  await page.waitForFunction(n => ![...document.querySelectorAll('#vlLijst .ds-lijst__rij')].some(r => r.textContent.includes(n) && /\+30/.test(r.textContent)), nr); await wachtOpRust(page, '#vlLijst', { rondes: 2 }); gelezen = 0; stuk = 'alles';
+  /* Het antwoord valt weg nadat het vastligt, en ook het bord opnieuw lezen lukt niet. */
+  await rij.locator('[data-ver]').click(); await wachtOpWaarde(() => gelezen, { ms: 20000, wat: 'het bord opnieuw lezen' }); await wachtOpRust(page, '#vlLijst', { rondes: 2 }); assert.doesNotMatch(await rij.textContent(), /\+30/, 'het scherm weet van niets');
+  stuk = ''; await rij.locator('[data-ver]').click(); await met('+30 min'); assert.equal(await erbij(), 30, 'twee keer getikt, een keer geteld'); assert.ok(sleutels[1]); assert.equal(sleutels[2], sleutels[1]); assert.notEqual(sleutels[1], sleutels[0]);
+  /* Nu lukt het lezen wel: de vertraging staat er al, en wie dan nog eens tikt geeft een nieuwe door. */
+  stuk = 'antwoord'; await rij.locator('[data-ver]').click(); await met('+60 min'); stuk = ''; await rij.locator('[data-ver]').click(); await met('+90 min'); assert.equal(await erbij(), 90); assert.equal(new Set(sleutels).size, 4, 'vier vertragingen, vier sleutels');
+  /* en een aansluiting elders loopt langs dezelfde weg */
+  await page.locator('#terug').click(); await cockpit(page); await page.locator('[data-rol="verkoop"]').click(); const trein = page.locator('[data-el-ver="' + el + '"]'); stuk = 'antwoord'; await trein.click();
+  await page.waitForFunction(n => [...document.querySelectorAll('#vkLijst .ds-lijst__rij')].some(r => r.textContent.includes(n) && r.textContent.includes('+30 min')), nr + 'T'); assert.equal(new Set(sleutels).size, 5);
+  assert.deepEqual(fouten, []); await ctx.close();
 });
 
 test('ingebed draagt de ouder de navigatie: geen kop, geen Edge, geen operatienavigatie', { skip }, async () => {

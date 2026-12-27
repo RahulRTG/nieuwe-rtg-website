@@ -67,10 +67,14 @@ module.exports = ({ kern, schoon, keyVanCodenaam, meldLid, DELEN, id, nu, isDag,
   async function antwoord(code, b, wie) {
     const r = vindVraag(code, String(b.id || ''));
     if (!r || r.v.stand === 'ingetrokken') return { status: 404, error: 'Vraag niet gevonden.' };
+    const dekt = Object.fromEntries(DELEN.map(d => [d, !!(b.dekt && b.dekt[d] === true)])), iets = DELEN.some(d => dekt[d]);
+    const max = Number(b.max), toelichting = schoon(b.toelichting, 240), rechtstreeks = iets && b.rechtstreeks === true;
+    /* Lag zijn antwoord al vast en kwam alleen het bericht daarvan niet door, dan stuurt de
+       medewerker hetzelfde nog eens. Dat is geen tweede antwoord; iets anders sturen kan niet. */
+    const inhoud = a => JSON.stringify([DELEN.map(d => a.dekt[d]), a.max, a.rechtstreeks, a.toelichting]);
+    if (r.v.antwoord && inhoud(r.v.antwoord) === inhoud({ dekt, max: iets ? max : 0, rechtstreeks, toelichting })) return { ok: true, herhaald: true };
     const dicht = { status: 409, error: 'Deze vraag is al beantwoord of niet meer actueel.' };
     if (standVan(r.v, (await kern.lucht.mijnOrders(r.key, true)).orders.find(o => o.id === r.v.orderId)) !== 'open') return dicht;
-    const dekt = Object.fromEntries(DELEN.map(d => [d, !!(b.dekt && b.dekt[d] === true)])), iets = DELEN.some(d => dekt[d]);
-    const max = Number(b.max), toelichting = schoon(b.toelichting, 240);
     if (iets && (!Number.isInteger(max) || max < 1 || max > MAX_BEDRAG)) return { status: 400, error: 'Geef het hoogste bedrag dat u vergoedt.' };
     if (!toelichting) return { status: 400, error: iets ? 'Leg kort uit wat gedekt is; het lid leest dit.' : 'Afwijzen kan alleen met een reden; het lid leest die.' };
     const oud = await veranderd(r.key, r.v);
@@ -78,7 +82,7 @@ module.exports = ({ kern, schoon, keyVanCodenaam, meldLid, DELEN, id, nu, isDag,
       const v = d.vragen.find(x => x.id === r.v.id && x.code === code);
       if (!v || v.stand !== 'open') return dicht;   // een collega was net eerder, of het lid heeft losgekoppeld
       if (oud) { v.stand = 'vervallen'; return { ok: true }; }
-      v.antwoord = { dekt, max: iets ? max : 0, rechtstreeks: iets && b.rechtstreeks === true, toelichting, door: schoon(wie, 60) || 'medewerker', at: nu() };
+      v.antwoord = { dekt, max: iets ? max : 0, rechtstreeks, toelichting, door: schoon(wie, 60) || 'medewerker', at: nu() };
       v.stand = 'antwoord';
       return { ok: true };
     });

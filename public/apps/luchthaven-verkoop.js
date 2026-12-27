@@ -75,11 +75,8 @@
           var el = v.soort === 'elders' ? '<button class="ds-knop ds-knop--stil" type="button" data-el-ver="' + esc(v.id) + '">Vertraging</button><button class="ds-knop ds-knop--stil" type="button" data-el-ann="' + esc(v.id) + '">Annuleer</button>' : '';
           return item({ aandacht: !!v.vertraging, kop: esc(v.nummer + ' · ' + (v.van || '?') + ' → ' + v.naar), meta: L.dag(v.datum) + ' ' + esc(v.tijd) + ' · ' + euro(v.prijs) + (v.vertraging ? ' · +' + v.vertraging + ' min' : ''), acties: el, stand: v.bezet + ' van ' + v.stoelen + ' vergeven' });
         }).join('') : R.leegRegel('Er staat nog geen vlucht in de verkoop.');
-        L.klik('#vkLijst', '[data-el-ver]', function (b) {
-          var m = w.prompt('Hoeveel minuten later vertrekt hij? Geef dit alleen door als hij nog niet weg is. Met een min ervoor gaat er af.', '30'); if (!m) return;
-          var reden = w.prompt('Reden:', ''); if (reden === null) return;
-          stap(api('/api/lucht/vlucht/vertraag', { id: b.dataset.elVer, minuten: m, reden: reden }).then(L.gedaan('Vertraging doorgegeven.')).then(laad));
-        });
+        var vertraag = L.vertraging({ lijst: r.verkoop, vraag: 'Hoeveel minuten later vertrekt hij? Geef dit alleen door als hij nog niet weg is. Met een min ervoor gaat er af.', reden: 'Reden:', voorbeeld: '', klaar: 'Vertraging doorgegeven.', laad: laad });
+        L.klik('#vkLijst', '[data-el-ver]', function (b) { vertraag(b.dataset.elVer); });
         L.klik('#vkLijst', '[data-el-ann]', function (b) {
           var v = r.verkoop.find(function (x) { return x.id === b.dataset.elAnn; });
           if (!w.confirm(v.nummer + ' naar ' + v.naar + ' op ' + L.dag(v.datum) + ' om ' + v.tijd + ' annuleren? Reizigers krijgen bericht.')) return;

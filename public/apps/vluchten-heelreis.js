@@ -4,7 +4,7 @@
    daarna, van losse vervoerders, met een totaal en een knop. Wat vastligt en
    wat nog wacht op een ander (een chauffeur) staat per onderdeel. */
 w.RTGHeelReis = function (c) {
-  const { $, esc, api, meld, datum, euro, knop, kaart, kies, verbinding, gevolgen, naarMijn, herlaad, blijf, scherm } = c;
+  const { $, esc, api, meld, datum, euro, knop, kaart, kies, verbinding, gevolgen, geboekt, herlaad, blijf, scherm } = c;
   const klok = at => new Intl.DateTimeFormat(document.documentElement.lang || 'nl', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(new Date(at)) + ' (NL-tijd)';
   const OVERZICHT = w.RTGReisOverzicht(c);
   let PLEK = [];
@@ -48,7 +48,7 @@ w.RTGHeelReis = function (c) {
     document.querySelectorAll('[data-hr]').forEach(x => x.addEventListener('change', tel)); tel();
     $('#hrBoek').addEventListener('click', async e => {
       e.target.disabled = true; const k = keus(), veld = $('#hrBetaal');
-      try { await api('/api/mob/heelreis/boek', Object.assign({}, wens, k, { nu: undefined, onderweg: undefined, kenmerk: p.vlucht.kenmerk, idem: idem + '-' + [KANT.map(x => k[x]).join('.'), k.totaal, $('#hrVan').value, $('#hrNaar').value].join('.') })); meld('Uw hele reis staat in RTG.'); naarMijn(); }
+      try { await api('/api/mob/heelreis/boek', Object.assign({}, wens, k, { nu: undefined, onderweg: undefined, kenmerk: p.vlucht.kenmerk, idem: idem + '-' + [KANT.map(x => k[x]).join('.'), k.totaal, $('#hrVan').value, $('#hrNaar').value].join('.') })); geboekt(e.target, 'Uw hele reis staat in RTG.'); }
       catch (x) { e.target.disabled = false; veld.textContent = x.message; meld((veld.isConnected ? '' : p.vlucht.nummer + ': ') + x.message); }
     });
   }

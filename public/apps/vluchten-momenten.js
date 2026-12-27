@@ -1,8 +1,8 @@
 (function (w) {
 'use strict';
-/* Mijn reizen en Persoonlijk vliegen, op het RTG Design System: Detail (de
-   instapkaart) en Taak (een charter aanvragen). De instapcode is tabgebonden: de server geeft haar een keer uit, dit tabblad
-   bewaart haar in sessionStorage, en Mijn reizen geeft haar nooit terug. */
+/* Mijn reizen (de instapkaart) en Persoonlijk vliegen (een charter aanvragen). De
+   instapcode hoort bij dit tabblad: de server geeft haar een keer uit, sessionStorage
+   bewaart haar, en Mijn reizen geeft haar nooit terug. */
 w.RTGVluchtMomenten = function (c) {
   const { $, esc, api, meld, datum, leeg, icoon, vandaag, ORDER } = c;
   let MIJN = null;
@@ -47,20 +47,23 @@ w.RTGVluchtMomenten = function (c) {
       (hier.length ? '<div class="ds-collectie__raster">' + hier.map(b => b.status === 'ingecheckt' ? instapkaart(b) : boeking(b)).join('') + '</div>'
         : d.boekingen.length ? '<p class="ds-meta">U checkt in bij de vervoerder.</p>' : '<div class="ds-status ds-status--binnen"><h2 class="ds-status__titel">Nog geen reizen.</h2><p class="ds-status__tekst">Kies eerst een vlucht, of vraag persoonlijk vervoer aan.</p><button class="ds-knop ds-knop--primair ds-status__actie" type="button" data-naar="bord">Vluchten</button></div>');
     ORDER.onderMijn(d.boekingen);
-    document.querySelectorAll('[data-in]').forEach(b => b.addEventListener('click', async () => {
-      const kof = document.querySelector('[data-kof="' + b.dataset.in + '"]');
-      try { const r = await api('/api/member/vluchten/incheck', { id: b.dataset.in, koffers: kof ? kof.value : 0 });
-        bewaarPass(b.dataset.in, r.pass.code); meld('Ingecheckt; de boarding-passcode is eenmalig uitgegeven.'); ORDER.ververs('mijn'); } catch (e) { meld(e.message); }
+    /* `werk` zegt wat er is bewaard; daarna ververst de lijst. */
+    const tik = (sel, werk) => document.querySelectorAll(sel).forEach(b => b.addEventListener('click', async () => {
+      try { const t = await werk(b.dataset); if (t) { meld(t); ORDER.ververs('mijn'); } } catch (e) { meld(e.message); }
     }));
-    document.querySelectorAll('[data-roteer]').forEach(b => b.addEventListener('click', async () => {
-      try { const r = await api('/api/member/vluchten/pass/roteer', { id: b.dataset.roteer, rotatie: Number(b.dataset.rotatie) });
-        bewaarPass(b.dataset.roteer, r.pass.code); meld('Nieuwe boarding-passcode eenmalig uitgegeven.'); ORDER.ververs('mijn'); } catch (e) { meld(e.message); }
-    }));
-    document.querySelectorAll('[data-intrek]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Deze boarding-passcode direct intrekken?')) return;
-      try { await api('/api/member/vluchten/pass/intrek', { id: b.dataset.intrek, rotatie: Number(b.dataset.rotatie) });
-        vergeetPass(b.dataset.intrek); meld('Boarding-passcode ingetrokken.'); ORDER.ververs('mijn'); } catch (e) { meld(e.message); }
-    }));
+    tik('[data-in]', async x => {
+      const kof = document.querySelector('[data-kof="' + x.in + '"]'), r = await api('/api/member/vluchten/incheck', { id: x.in, koffers: kof ? kof.value : 0 });
+      bewaarPass(x.in, r.pass.code); return 'Ingecheckt; de boarding-passcode is eenmalig uitgegeven.';
+    });
+    tik('[data-roteer]', async x => {
+      const r = await api('/api/member/vluchten/pass/roteer', { id: x.roteer, rotatie: Number(x.rotatie) });
+      bewaarPass(x.roteer, r.pass.code); return 'Nieuwe boarding-passcode eenmalig uitgegeven.';
+    });
+    tik('[data-intrek]', async x => {
+      if (!confirm('Deze boarding-passcode direct intrekken?')) return '';
+      await api('/api/member/vluchten/pass/intrek', { id: x.intrek, rotatie: Number(x.rotatie) });
+      vergeetPass(x.intrek); return 'Boarding-passcode ingetrokken.';
+    });
   }
   const veld = (label, invoer, teken) => '<label class="ds-veld">' + icoon(teken) + '<span><span class="ds-veld__label">' + label + '</span>' + invoer + '</span><span></span></label>';
   async function laadCharter() {
@@ -76,10 +79,12 @@ w.RTGVluchtMomenten = function (c) {
       '<button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" type="button" id="chVraag" data-ds-actie="Vraag persoonlijk aan">Vraag persoonlijk aan</button><p class="ds-meta">Geen automatische belofte. Eerst persoonlijke bevestiging door Operations.</p>' +
       (aanvragen.length ? '<h3 class="ds-kaart__titel">Uw aanvragen</h3><ul class="ds-lijst">' + aanvragen.map(x => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + esc(x.code) + ' · ' + esc(x.bestemming) + '</span><span class="ds-lijst__tekst">' + esc(x.soort) + ' · ' + datum(x.datum) + ' ' + esc(x.tijd) + '</span></span><span class="ds-lijst__tijd">' + esc(x.status) + (x.vlucht ? ' · ' + esc(x.vlucht) : '') + '</span></li>').join('') + '</ul>' : '') + '</section>';
     $('#chDatum').value = vandaag();
-    $('#chVraag').addEventListener('click', async () => {
-      const soort = document.querySelector('[name="chSoort"]:checked').value;
-      try { const r = await api('/api/member/vluchten/charter', { soort, bestemming: $('#chBest').value, datum: $('#chDatum').value, tijd: $('#chTijd').value, idem: RTGIdem('charter') });
-        meld('Aangevraagd (' + r.charter.code + '); Operations bevestigt persoonlijk.'); ORDER.ververs('charter'); } catch (e) { meld(e.message); }
+    let idem, was;   // nog eens hetzelfde sturen is dezelfde aanvraag
+    $('#chVraag').addEventListener('click', async e => {
+      const wens = { soort: document.querySelector('[name="chSoort"]:checked').value, bestemming: $('#chBest').value, datum: $('#chDatum').value, tijd: $('#chTijd').value }, nu = JSON.stringify(wens); e.target.disabled = true;
+      try { if (nu !== was) { idem = RTGIdem('charter'); was = nu; }
+        const r = await api('/api/member/vluchten/charter', Object.assign({ idem }, wens));
+        meld('Aangevraagd (' + r.charter.code + '); Operations bevestigt persoonlijk.'); ORDER.ververs('charter'); } catch (x) { meld(x.message); e.target.disabled = false; }
     });
   }
   return { laadMijn, laadCharter, mijn: () => MIJN };

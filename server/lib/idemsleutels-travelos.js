@@ -61,7 +61,7 @@ const SLEUTELS = {
   'POST /api/member/reispolis/koppel': { nietIdempotent: true, waarom: 'zet een stand (gekoppeld of niet); de handler is daar zelf idempotent op' },
   'POST /api/member/reispolis/vraag': { nietIdempotent: true, waarom: 'zonder akkoord leest hij alleen; met akkoord geeft een tweede tik dezelfde lopende vraag terug' },
   'POST /api/supplier/reispolis/uitnodigen': { nietIdempotent: true, waarom: 'een lopende polis of uitnodiging voor dit lid in dezelfde dagen geeft 409; er komt geen tweede bij' },
-  'POST /api/supplier/reispolis/antwoord': { nietIdempotent: true, waarom: 'een beantwoorde vraag geeft 409; een antwoord wordt nooit overschreven' },
+  'POST /api/supplier/reispolis/antwoord': { nietIdempotent: true, waarom: 'hetzelfde antwoord nog eens verandert niets en een ander antwoord geeft 409; een antwoord wordt nooit overschreven' },
   /* Stoelen en prijs VERVANGEN een stand; terug naar een eerdere prijs binnen
      het venster is een echte derde stap en geen herhaling. */
   'POST /api/lucht/verkoop/zet': { nietIdempotent: true,

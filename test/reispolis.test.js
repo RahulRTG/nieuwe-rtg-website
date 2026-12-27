@@ -62,7 +62,7 @@ function wereld() {
 const ja = { dekt: { vlucht: true }, max: 2000, toelichting: 'De vlucht is gedekt.' };
 
 test('de verzekeraar ziet niets zonder ja, en een andere verzekeraar nooit', async () => {
-  const { p, o, db, vraag, regel, kies } = wereld();
+  const w = wereld(), { p, o, db, vraag, regel, kies } = w;
   assert.equal((await p.nodigUit('A', { codenaam: 'Niemand', van: dag(0), tot: dag(30) })).status, 404);
   assert.equal((await p.nodigUit('A', { codenaam: 'Zwaluw', van: dag(9), tot: dag(3) })).status, 400);
   const pol = (await p.nodigUit('A', { codenaam: 'Zwaluw', van: dag(0), tot: dag(30) })).polis;
@@ -85,7 +85,11 @@ test('de verzekeraar ziet niets zonder ja, en een andere verzekeraar nooit', asy
   assert.equal((await p.overzicht('B')).vragen.length, 0); assert.equal((await p.antwoord('B', { id: een.vraag.id, ...ja })).status, 404);
   assert.equal((await p.antwoord('A', { id: een.vraag.id, dekt: {} })).status, 400, 'geen nee zonder reden');
   assert.equal((await p.antwoord('A', { id: een.vraag.id, dekt: { vlucht: true }, toelichting: 'x' })).status, 400, 'geen ja zonder bedrag');
-  assert.equal((await p.antwoord('A', { id: een.vraag.id, ...ja })).ok, true); assert.equal((await p.antwoord('A', { id: een.vraag.id, ...ja })).status, 409);
+  assert.equal((await p.antwoord('A', { id: een.vraag.id, ...ja })).ok, true);
+  /* Hetzelfde nog eens sturen is geen tweede antwoord: niets verandert en het lid krijgt geen tweede bericht. Iets anders sturen kan niet meer. */
+  const na = JSON.stringify([db.data, w.lid]); assert.deepEqual(await p.antwoord('A', { id: een.vraag.id, ...ja }), { ok: true, herhaald: true });
+  for (const anders of [{ max: ja.max + 1 }, { rechtstreeks: !ja.rechtstreeks }, { toelichting: 'Iets anders.' }, { dekt: { rit: true } }]) assert.equal((await p.antwoord('A', { id: een.vraag.id, ...ja, ...anders })).status, 409, JSON.stringify(anders));
+  assert.equal(JSON.stringify([db.data, w.lid]), na);
   const nu = { orderId: o.id, versie: 1, vluchtId: 'v2', datum: dag(5), verschil: 2500, rit: 500, kamers: [1000] };
   assert.deepEqual(p.voorReis('lid', nu).uitkomst, { totaal: 4000, verblijf: 1000, onbekend: [], rechtstreeks: false, toelichting: 'De vlucht is gedekt.', vergoed: 2000, zelf: 2000 });
   assert.match(regel().uitleg, /Extra kosten € 40,00\. De verzekeraar zegt € 20,00 toe; u betaalt zelf € 20,00\./);

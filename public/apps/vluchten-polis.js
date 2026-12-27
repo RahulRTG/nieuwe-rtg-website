@@ -6,7 +6,7 @@
    blijft alleen die staan, met de kosten die u echt maakte. Dit scherm rekent
    niets; wat gedekt is zegt de verzekeraar. */
 w.RTGReisPolis = function (c) {
-  const { esc, api, meld, datum, euro, knop, kaart, herlaad } = c;
+  const { esc, api, meld, datum, euro, knop, kaart, ververs } = c;
   const tekst = t => '<span class="ds-lijst__tekst">' + t + '</span>';
   const KOSTEN = { vlucht: 'vlucht', rit: 'vervoer', verblijf: 'verblijf' }, DELEN = Object.keys(KOSTEN);
   const bedragen = van => DELEN.filter(k => van[k]).map(k => KOSTEN[k] + ' ' + euro(van[k])).join(', ');
@@ -36,10 +36,10 @@ w.RTGReisPolis = function (c) {
 
   async function legVoor(uit, orderId) {
     let r; try { r = await api('/api/member/reispolis/vraag', { orderId }); } catch (e) { meld(e.message); return; }
-    if (r.vraag) { meld('Er is niets veranderd sinds uw vraag.'); herlaad(); return; }
+    if (r.vraag) { meld('Er is niets veranderd sinds uw vraag.'); ververs('mijn'); return; }
     uit.innerHTML = '<p class="ds-kaart__titel">Dit sturen we naar ' + esc(r.verzekeraar) + '</p><p class="ds-meta">' + esc(r.deelt) + '</p><p class="ds-meta">' + waarde(r) + ' Reden: ' + REDEN[r.reden] + '.</p>' + lijst(r.opties) + (r.vorige ? '<p class="ds-meta">Stuurt u dit, dan vervalt uw vorige vraag, ook als daar al een antwoord op is.</p>' : '') + knop('Akkoord, vraag het', 'data-pol-stuur', 'primair');
     uit.querySelector('[data-pol-stuur]').addEventListener('click', async e => { e.target.disabled = true;
-      try { await api('/api/member/reispolis/vraag', { orderId, akkoord: true, versie: r.versie, controle: r.controle }); meld('Uw vraag is verstuurd.'); herlaad(); } catch (x) { meld(x.message); e.target.disabled = false; } });
+      try { await api('/api/member/reispolis/vraag', { orderId, akkoord: true, versie: r.versie, controle: r.controle }); meld('Uw vraag is verstuurd.'); ververs('mijn'); } catch (x) { meld(x.message); e.target.disabled = false; } });
   }
   /* Per reis wat nog geldt, en anders de laatste vraag die verviel. */
   function hang(vak, reizen, p) {
@@ -49,7 +49,7 @@ w.RTGReisPolis = function (c) {
       uit.innerHTML = (geldig.length ? geldig : alle.slice(0, 1)).map(vraag).join('') + (gekoppeld(x.datum) ? knop(loopt ? 'Is er iets veranderd? Vraag het opnieuw' : 'Andere vlucht nodig? Vraag wat gedekt is', 'data-pol-vraag') : '') + '<div data-pol-lijst></div>';
       const b = uit.querySelector('[data-pol-vraag]'); if (b) b.addEventListener('click', () => legVoor(uit.querySelector('[data-pol-lijst]'), x.orderId)); });
     vak.querySelectorAll('[data-pol-ja],[data-pol-nee]').forEach(b => b.addEventListener('click', async () => { const ja = !!b.dataset.polJa;
-      try { await api('/api/member/reispolis/koppel', { id: b.dataset.polJa || b.dataset.polNee, ja }); meld(ja ? 'Uw reisverzekering is gekoppeld.' : 'Uw reisverzekering is niet gekoppeld.'); herlaad(); } catch (e) { meld(e.message); } }));
+      try { await api('/api/member/reispolis/koppel', { id: b.dataset.polJa || b.dataset.polNee, ja }); meld(ja ? 'Uw reisverzekering is gekoppeld.' : 'Uw reisverzekering is niet gekoppeld.'); ververs('mijn'); } catch (e) { meld(e.message); } }));
   }
   return { kaarten, hang };
 };

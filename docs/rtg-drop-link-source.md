@@ -49,6 +49,29 @@ De drie voorafgaande registersuites uit PR #810 zijn op hun eigen basiscommit
 ook uitgevoerd: 34 geslaagd, 0 gefaald, 0 overgeslagen. Dat is afzonderlijk bewijs
 en geen volledige CI-uitslag voor deze nieuwe bronwijziging.
 
+## Herstel van de broninventarissen
+
+De [GitHub-run op e7c4cc9638](https://github.com/RahulRTG/nieuwe-rtg-website/actions/runs/52042830537)
+stopte bij twee huisregels: OBJECTMODEL en COMMERCE telden de nieuwe adapter
+nog niet mee. De bestaande meetprogramma's hebben de registers bijgewerkt:
+3521 naar 3522 bestanden; COMMERCE telt 839 naar 840 bronmodules als domeinen.
+De koopbare vormen, vergelijkingsdrempels en normen zijn niet gewijzigd.
+
+Op 27 december 2026 zijn onder het voorbereidingsslot met Node 26.15.0
+`test/objectmodel.test.js` en `test/commerce.test.js` uitgevoerd: 23 geslaagd,
+0 gefaald, 0 overgeslagen. Daarna slaagde `node scripts/check.js` volledig.
+Logs buiten de checkout: `rtg-drop-source-register-tests.log` en
+`rtg-drop-source-house-check.log`. Dit betreft inventarisconsistentie en
+statische huisregels; de eerder gemeten 39 gedragstoetsen zijn niet opnieuw
+uitgevoerd omdat de uitvoerbare code ongewijzigd bleef.
+
+De [afzonderlijke basisrun op 593b1309d9](https://github.com/RahulRTG/nieuwe-rtg-website/actions/runs/52042252044)
+haalde 795 van 798 registertests. Open blijven: 251 niet-volgbare geldvormen
+bij een maximum van 182, 39 ongedekte routes van 5752 en de daardoor
+achterhaalde kantoorweergave. Dit is bewijs op de basiscommit, geen volledige
+CI-uitslag voor PR #811. Het gerichte Drop-routejournaal vervangt de volledige
+routedekkingsmeting niet.
+
 ## Nog nodig voor de scanner
 
 De adapter is niet geregistreerd in Link en er is geen nieuwe HTTP-route.

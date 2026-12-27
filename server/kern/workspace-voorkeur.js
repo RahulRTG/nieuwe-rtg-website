@@ -42,15 +42,32 @@ function lees(md, scope) {
   if (!key) return { status: 400, error: 'Onbekende werkruimte.' };
   const opgeslagen = md && md.interface && (key === 'default' ? md.interface.workspace :
     md.interface.worldWorkspaces && md.interface.worldWorkspaces[key]);
+  const revision = opgeslagen && opgeslagen.revision;
+  if (revision !== undefined && (!Number.isSafeInteger(revision) || revision < 0))
+    return { status: 503, error: 'De werkruimterevisie is niet betrouwbaar leesbaar.' };
   const w = normaliseerWorkspace(opgeslagen || {}, opgeslagen && opgeslagen.updatedAt);
-  return w.error ? normaliseerWorkspace({}, null) : w;
+  return { ...(w.error ? normaliseerWorkspace({}, null) : w), revision: revision === undefined ? 0 : revision };
 }
 
-function zet(md, invoer, op, scope) {
+function zet(md, invoer, op, scope, expectedRevision) {
   const key = scopeNaam(scope);
   if (!key) return { status: 400, error: 'Onbekende werkruimte.' };
+  const huidig = lees(md, scope);
+  if (huidig.error) return huidig;
+  // Bestaande clients mogen nog zonder revisie schrijven. Ook hun wijzigingen
+  // verhogen de teller, zodat een conditionele schrijver ze niet kan missen.
+  // RXP zal een revisie moeten eisen; deze voorkeurroute is geen Drop-grant.
+  if (expectedRevision !== undefined) {
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0)
+      return { status: 400, error: 'expectedRevision moet een niet-negatief veilig geheel getal zijn.' };
+    if (expectedRevision !== huidig.revision) return { status: 409, code: 'WORKSPACE_CHANGED',
+      error: 'Deze werkruimte is intussen gewijzigd.', currentWorkspace: huidig };
+  }
+  if (huidig.revision === Number.MAX_SAFE_INTEGER)
+    return { status: 503, error: 'De werkruimterevisie kan niet worden verhoogd.' };
   const w = normaliseerWorkspace(invoer, op || klok.datum().toISOString());
   if (w.error) return w;
+  w.revision = huidig.revision + 1;
   if (!md.interface || typeof md.interface !== 'object' || Array.isArray(md.interface)) md.interface = {};
   if (key === 'default') md.interface.workspace = w;
   else {

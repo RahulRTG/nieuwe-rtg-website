@@ -144,10 +144,12 @@ module.exports = (kern) => {
   app.post('/api/ik/workspace/zet', auth, (req, res) => {
     const id = uid(req);
     if (id == null) return res.status(403).json({ error: 'Alleen voor leden met een eigen account.' });
-    const md = accounts.getMemberState(id) || {};
-    const r = workspace.zet(md, req.body && req.body.workspace, klok.datum().toISOString(), req.body && req.body.scope);
-    if (r.error) return uit(res, r);
-    accounts.saveMemberState(id, md);
+    const body = req.body || {};
+    const r = accounts.wijzigMemberState(id, md => {
+      const waarde = workspace.zet(md, body.workspace, klok.datum().toISOString(), body.scope, body.expectedRevision);
+      return { bewaar: !waarde.error, waarde };
+    });
+    if (r.error) return res.status(r.status || 400).json(r);
     res.json({ ok: true, workspace: r });
   });
 

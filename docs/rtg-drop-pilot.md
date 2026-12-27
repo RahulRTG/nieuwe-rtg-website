@@ -7,6 +7,45 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-voorwaarde: conditionele werkruimteopslag (27 december 2026)
+
+Op basis `17883c475a30f6caf9a90572a30d100e172f7adc` is de bestaande eigenaar
+van werkruimtecompositie onderzocht. `/api/ik/workspace` bewaart uitsluitend
+modulevolgorde, zichtbaarheid, actieve module en dichtheid in het eigen account.
+De Travel-hervatfunctie bewaart juist tab-/sessiegebonden velden in RTGIntent;
+dat is geen servercheckpoint en geen bestaande cross-device-overdracht.
+
+De bestaande werkruimteroute geeft nu een serverafgeleide monotone `revision`
+terug. `/api/ik/workspace/zet` accepteert `expectedRevision` en controleert die
+binnen `accounts.wijzigMemberState`, dezelfde accountschrijfgrens als bestaande
+conditionele voorkeuren. Bij conflict volgt 409 `WORKSPACE_CHANGED` met de
+actuele eigen compositie; de toestand blijft ongewijzigd. Een clientrevisie in
+de compositie zelf wordt genegeerd. Ongeldige, onleesbare en uitgeputte tellers
+worden geweigerd. Revisies zijn gescheiden per werkruimtescope.
+
+Bestaande clients mogen voor compatibiliteit nog zonder `expectedRevision`
+schrijven; ook die writes verhogen de teller. Dit is dus **nog geen volledige
+bescherming van alle bestaande clients**, en geen RXP CONTINUITY-capability.
+De toekomstige checkpointadapter moet de revisie verplicht binden, beide
+bevestigingen en zelfstandig ingelogde doelsessie controleren. Clientbediening
+voor vergelijken/herstellen, checkpointwhitelist, doelbinding, verval en
+duurzame intrekking zijn nog te bouwen. Er worden geen tokens geëxporteerd.
+
+Gericht bewijs: `rtg-drop-continuity-baseline.log` slaagt 11/11 vóór wijziging.
+De eerste CAS-ronde (`rtg-drop-continuity-cas.log`) slaagt 14/15: de test verwachtte
+ten onrechte 409 bij een exacte herhaling van het succesvolle verzoek. De
+bestaande idempotencypoort retourneert terecht het eerdere 200-antwoord. Na
+correctie toetst de ronde expliciet diezelfde uitkomst én ongewijzigde revisie:
+`rtg-drop-continuity-cas-verified.log` slaagt 15/15 zonder skips. Daarin krijgen
+twee concurrerende HTTP-writes één winnaar en één conflict; verouderde writes,
+ongeldige revisies, scope-isolatie en bestaande sessiegrenzen worden getoetst.
+Dit is SQLite-HTTP-/unitbewijs, geen PostgreSQL-, multi-process-, fysieke
+meertoestel- of volledige PWA-kwalificatie.
+De statische ronde (`rtg-drop-continuity-static.log`) meldt uitsluitend een
+achterlopend BEWIJS.md. Dat register is opnieuw gegenereerd; de gerichte
+`scripts/bewijs.js --controle` slaagt (`rtg-drop-continuity-bewijs-verified.log`).
+Geen volledige nieuwe CI- of browserronde voor deze bronwijziging geclaimd.
+
 ### REQUEST: verzoek en antwoord afzonderlijk (27 december 2026)
 
 Op basis `bdefd2cee205e3e9edead0eba814251f50c7dd4e` is REQUEST toegevoegd

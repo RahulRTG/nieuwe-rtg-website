@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3756 bestanden en 25270 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3758 bestanden en 25274 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3756 |
-| losse beweringen (`test(...)`) | 25270 |
+| toetsbestanden | 3758 |
+| losse beweringen (`test(...)`) | 25274 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 871 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 23 |
-| niets van beide | 256 |
+| niets van beide | 258 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3218 bestanden, 24231 beweringen.
+3220 bestanden, 24235 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -101,6 +101,7 @@ toets omvalt.
 | `accounts-kanaal-weerbaar.test.js` | 5 | gezakt op `optie-uit#0` | DE HERSTELKANALEN EN DE PUBLIEKE ALIAS IN DE IDENTITEITSKLUIS (server/accounts/users.js, server/accounts/publiekmail.js). Het e-mailadres is inlogsleutel en herstelkanaal tegelijk; het telefoonnummer is een... |
 | `accounts-os.test.js` | 8 | gezakt op `===->!==` | De accountkluis (public/shared/accounts-os.js): meerdere accounts per toestel, snel wisselen (één actief) en "echt tegelijk" (per-venster account). Pure logica, dus we injecteren nep-opslag en draaien het gewoon in node. |
 | `accounts-productie-hardclose.test.js` | 6 | gezakt op `return-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `accounts-readbinding.test.js` | 3 | -- | The existing account commit validates a read without publishing a write. PostgreSQL locks/rollback are covered by workspace-continuity-storage.pg. |
 | `accounts-requestcommit.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | ACCOUNTS EN COLLECTIES IN EEN POSTGRESQL-TRANSACTIE -- tegen een echte PostgreSQL. test/accounts-transactie.test.js beproeft de orkestratie met een nagemaakte client. |
 | `accounts-transactie.test.js` | 12 | gezakt op `expliciete bronmutatie` | ACCOUNTMUTATIES IN PRODUCTIE: EEN WERKKOPIE DIE IN DE REQUESTCOMMIT LANDT. Tot 27 september 2026 gaf elke accountmutatie in productie 503 (PG_ACCOUNTS_ATOMAIR_ONTBREEKT): registreren, wachtwoord herstellen, een pas... |
 | `accounts.test.js` | 10 | gezakt op `return-weg` | Unit-tests voor de accountlaag: pseudonimisering (identiteitskluis), wachtwoord-hashing en sessietokens. Geen externe libraries: Node's eigen testrunner (node --test) en een tijdelijke datamap via RTG_DATA_DIR, zodat... |
@@ -3197,6 +3198,7 @@ toets omvalt.
 | `workspace-continuity-http.test.js` | 11 | -- | Real server, account login, session registry and SQLite owner. No fake member authority; these tests do not qualify PostgreSQL or the browser experience. |
 | `workspace-continuity-link.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `workspace-continuity-service.test.js` | 6 | -- | Real SQLite/account authority and fault injection at the service boundary. Session selection uses a registry double; full member auth is tested by HTTP. |
+| `workspace-continuity-storage.pg.test.js` | 1 | -- | Real PostgreSQL account participant and request commit. The contract's actor selection is a fixture: this does not qualify shared-session authorization. |
 | `workspace-continuity.test.js` | 15 | gezakt op `browser-export-weg#0` | WERKRUIMTEHERSTEL: lokale compositie hoort bij de oorspronkelijke sessie. Een accountwissel, logout of destroy sluit late antwoorden en uitgestelde opslag; een nieuwere gebruikerskeuze overleeft een ouder antwoord. |
 | `workspace-contract.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `workspace-coordination.test.js` | 5 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

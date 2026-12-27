@@ -49,6 +49,27 @@ leesverklaringen (`rtg-drop-workspace-readbinding-unit.log`). Rondes overlappen
 en tellen niet op tot volledige kandidaatkwalificatie. Node 26.15.0 en echte
 lokale PostgreSQL 16.16; alleen synthetische gegevens.
 
+De afrondende ronde op bron `6770f9b8c7` slaagt 111/111 gerichte tests,
+alle statische huisregels en de deltapoort tegen de gestapelde PR-basis
+(`rtg-drop-workspace-readbinding-verification.log`). De strikte PG-inventaris
+vond eerst vier bestaande tests buiten de runner (7/8 geslaagd). Alle vier
+slagen in echte geïsoleerde PostgreSQL-databases: 39/39 zonder skips
+(`rtg-drop-existing-pg-inventory-gaps.log`). Boeking-collectie,
+boeking-synchronisatie, factuur-teller en lidbetaling-crash staan nu in de
+bestaande toetslijst. De afsluitende inventaris slaagt 8/8
+(`rtg-drop-workspace-pg-suite-inventory-final.log`). Dit herstelt suitebereik;
+het introduceert geen financiële Drop-capability of productievrijgave.
+Na de runneraanpassing slagen opnieuw de statische huisregels en deltapoort
+(`rtg-drop-workspace-pg-list-static.log`, `rtg-drop-workspace-pg-list-delta.log`).
+
+De online CI op eerdere head `45fc5e144462c23698f0c46255e3392c5bef6054`
+(run 52074895608, mergecandidate `e8c554e945a252d2ca5de2b2006bc06f81c17c55`)
+slaagt voor 18 voorbereidende broncontroles en 807/810 registertests.
+De drie fouten zijn financiële herkomst (251 tegenover 182), 48 ontbrekende
+routebewijzen en de afhankelijke kantoorweergave. De vervolgtests zijn
+niet uitgevoerd. Slotsuite-run 52074895486 slaagt afzonderlijk; dit vervangt
+de gesloten volledige kandidaatpoort niet.
+
 ### CONTINUITY in de volledige app en actuele moduleprojectie
 
 De vervolgproef op basis `6546c08fc7` opent echte app.html-pagina's in twee

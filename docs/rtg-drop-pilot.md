@@ -76,6 +76,23 @@ het bestand is nu 10171 bytes, zonder uitzondering op de limiet. De build
 slaagt met dezelfde appstempel `efa4e6cb` en vernieuwde workerhash
 `rtg-app-30839b3a` (`rtg-drop-workspace-panel-shell-build.log`).
 
+De eindronde slaagt: 113/113 gerichte tests zonder overslaan, alle statische
+huisregels en de deltapoort tegen `593b1309d90de98c9eaaf257f04fcd5d9c2d9e7f`
+(`rtg-drop-workspace-panel-verification-final.log`). De twaalf testbestanden
+zijn edge-offline, second-screen-personal, handelingsklasse, gastsplitsing,
+handlerwacht, scriptbundel, website-source-hash, experience-coverage,
+domeingrens, linkkaart, workspace-contract en deelindex. Dit is geen volledige
+kandidaat-CI. HANDELINGSKLASSE telt nu de 5648 bestaande POST-paden; 283
+risicoclassificaties en 56 bewezen terugwegen blijven ongewijzigd.
+
+Betekenisgrens: beide sessies behoren tot hetzelfde account en behouden de
+bestaande accounttoegang tot de opgeslagen werkruimte. Ook de gewone
+synchronisatie en beschikbaarheidslezing gebruiken die bestaande bron.
+Drop schermt die accountkopie niet af achter een nieuw toestemmingssysteem;
+het bindt en bevestigt deze specifieke overdracht en lokale toepassing.
+Beheer na een volledige pagina-herlaad, volledige app-/scannerbediening en
+opslag-/PWA-kwalificatie blijven vervolgstappen.
+
 De remote preflight op basis `1637ff5034` (run 52069946782, mergecandidate
 `906027ca5f1ee50d5305bcd70d12d72f0295d3a1`) slaagt voor de 18
 broncontroles en faalt op vier registertoetsen: financiële herkomst,

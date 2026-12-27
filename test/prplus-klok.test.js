@@ -209,3 +209,33 @@ test('een server die niet leidt plaatst niets in zijn ronde', async () => {
   await w.klok.ronde();
   assert.equal(w.opSalon('Een').length, 1);
 });
+
+/* TE LAAT IS NIET HETZELFDE BERICHT. "Vanavond livemuziek" van drie dagen terug zegt iets dat
+   niet klopt. Zo'n post kan alleen blijven liggen als de server stilstond of niet mocht
+   plaatsen; de eerste ronde daarna is dus precies waar het misging. */
+test('een post die meer dan zes uur te laat aan de beurt komt gaat niet meer weg; minder laat wel', async () => {
+  const oud = plan('Van voor deze regel', { publiceerOp: min(-5 * 1440), photoIndex: 0, door: 'Mateo' });
+  const w = wereld({ campagnes: { ZAAK: [oud, plan('Vanavond livemuziek', { publiceerOp: min(-361) }), plan('Vandaag open', { publiceerOp: min(-359) }), plan('Nu', { publiceerOp: min(0) })] } });
+  await w.klok.ronde();
+  for (const tekst of ['Van voor deze regel', 'Vanavond livemuziek']) {
+    assert.equal(w.van(tekst).status, 'tegengehouden', tekst);
+    assert.equal(w.van(tekst).reden, 'het gekozen moment was al meer dan zes uur voorbij; kies een nieuw moment als de post nog klopt');
+  }
+  assert.deepEqual([w.van('Vandaag open').status, w.van('Nu').status], ['geplaatst', 'geplaatst']);
+  assert.deepEqual(w.db.data.posts.map((p) => p.text).sort(), ['Nu', 'Vandaag open']);
+  assert.deepEqual(w.db.data.notifications['user-1'].map((n) => n.body).sort(), ['Nu', 'Vandaag open'], 'volgers horen niets over wat er niet is');
+  const bel = w.db.data.supplierNotifications.ZAAK;
+  assert.deepEqual(bel.map((n) => n.body.slice(0, 22)).sort(), ['"Van voor deze regel":', '"Vanavond livemuziek":'], 'de leiding hoort het, een keer per post');
+  await w.klok.ronde();
+  assert.equal(w.db.data.supplierNotifications.ZAAK.length, 2);
+});
+
+test('mag de zaak niet publiceren, dan staat die reden er, ook bij een post die te laat is', async () => {
+  const w = wereld({ campagnes: { ZAAK: [plan('Oud en uit', { publiceerOp: min(-1440) }), plan('Dank, (verwijderd)', { publiceerOp: min(-1440) })] } });
+  await w.klok.publiceerRijp(['ZAAK']);
+  assert.match(w.van('Dank, (verwijderd)').reden, /er stond een naam in/, 'opnieuw met dezelfde tekst helpt daar niet');
+  Object.assign(w.van('Oud en uit'), { status: 'gepland' });
+  w.zaak.uit = ['salon'];
+  await w.klok.publiceerRijp(['ZAAK']);
+  assert.match(w.van('Oud en uit').reden, /Salon-marketing staat uit/);
+});

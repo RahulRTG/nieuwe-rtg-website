@@ -12,7 +12,8 @@
      12.  een geslaagd besluit is een eindpunt;
      13-14. een aanpassing gaat heel mee of niet, met het moment erbij;
      15-16. wat het scherm toont geldt nu: de geraakte regels, waarheen een stuk nog
-          kan en of het terug kan.
+          kan en of het terug kan;
+     17.  een geplande post die later ging, zegt dat.
    Draai: node --test test/marketing-besluit.test.js */
 'use strict';
 const test = require('node:test');
@@ -271,4 +272,23 @@ test('16. het overzicht zegt waarheen een stuk nog kan, en of het terug kan naar
   m.repurposer.hergebruik('ZAAK', { id: uit.id }, 'mgr');
   assert.deepEqual(van(uit.id), [[], true], 'overal ligt al een afgeleid voorstel');
   assert.deepEqual(m.balie.overzicht('ZAAK').zelf, ['extern', 'kansen', 'projecten']);
+});
+
+/* DE BALIE ZEGT HOE LAAT HIJ GING. De klok haalt een post in als de server stilstond; "zoals
+   gepland" staat er alleen als het zo is. */
+test('17. een post die later ging dan gepland heet niet "zoals gepland"', () => {
+  let geplaatstOp = null;
+  const op = new Date(Date.now() + 86400000).toISOString(), na = (minuten) => new Date(Date.parse(op) + minuten * 60000).toISOString();
+  const salon = Object.assign((code, v) => ({ ok: true, gepland: v.moment, uitkomst: 'ingepland' }), { stand: () => ({ op, stand: 'geplaatst', id: 77, geplaatstOp }) });
+  const { leg, beslis, nu } = wereld({ salon });
+  const v = leg('salon', 'Vanavond livemuziek.', op);
+  beslis(v.id, 'goedkeuren');
+  for (const [minuten, zin] of [[0, ', zoals gepland'], [9.99, ', zoals gepland'], [10, ', 10 minuten later dan gepland'], [119, ', 119 minuten later dan gepland'],
+    [185, ', 3 uur later dan gepland'], [3 * 1440, ', 3 dagen later dan gepland']]) {
+    geplaatstOp = na(minuten);
+    const x = nu(v.id);
+    assert.deepEqual([x.uitkomst, x.uitgevoerd, x.buitenOp, x.verwijzing.id], ['geplaatst op De Salon' + zin, true, geplaatstOp, '77'], minuten + ' minuten');
+  }
+  geplaatstOp = null;
+  assert.equal(nu(v.id).uitkomst, 'geplaatst op De Salon', 'staat er niet wanneer, dan beweren wij niets');
 });

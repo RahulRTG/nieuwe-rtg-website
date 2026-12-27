@@ -7,7 +7,7 @@
    Draai los: node --test test/prplus.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, stopNet, kantoorAlsPersoon, maakBetaaldRtgTestaccount, wachtOpWaarde } = require('./helper');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 
 function verseDataDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pr-')); }
@@ -228,6 +228,53 @@ test('3. wat gepland stond gaat niet de deur uit als RTG de zaak stilzet of zij 
     assert.ok(!(await bereik()).includes('Morgen een nieuwe kaart.'));
   } finally {
     stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
+/* DE SERVER STOND STIL. Drie posten van de balie waren in die tijd aan de beurt; de eerste
+   ronde na de herstart komt ze tegen, zonder dat iemand het overzicht opent. De stilstand is
+   nagemaakt door hun moment terug te zetten terwijl de server uit is. */
+test('4. na een stilstand gaat een post van dagen terug niet meer weg, en een latere zegt dat hij later ging', async () => {
+  const TMP = verseDataDir(), bestand = path.join(TMP, 'db.json');
+  const start = (ms) => startServer({ env: { SMTP_URL: '', RTG_STORE: 'json', RTG_DATA_DIR: TMP, RTG_PRKLOK_MS: ms } });
+  let srv = await start('600000');
+  try {
+    let sup = await manager(srv.base);
+    const goed = async (pad, body) => { const r = await api(srv.base, '/api/supplier/' + pad, body, sup); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(r.body)); return r.body; };
+    await goed('marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['salon'] });
+    const terug = { 'Vanavond livemuziek vanaf acht uur.': 3 * 1440, 'Vandaag verse vis.': 45, 'De luiken staan open.': 1 };
+    for (const concept of Object.keys(terug)) {
+      const v = (await goed('marketing/balie/voorstel', { soort: 'post', uitgang: 'salon', concept })).voorstel;
+      await goed('marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', moment: new Date(Date.now() + 3600000).toISOString() });
+    }
+    await stopNet(srv.child);
+    const d = JSON.parse(fs.readFileSync(bestand, 'utf8'));
+    assert.equal(d.campagnes.KIKUNOI.length, 3);
+    for (const c of d.campagnes.KIKUNOI) c.publiceerOp = new Date(Date.now() - terug[c.tekst] * 60000).toISOString();
+    fs.writeFileSync(bestand, JSON.stringify(d));
+
+    srv = await start('200');
+    const stand = () => JSON.parse(fs.readFileSync(bestand, 'utf8')).campagnes.KIKUNOI;
+    await wachtOpWaarde(() => stand().every((c) => c.status !== 'gepland'), { ms: 20000, wat: 'de eerste ronde na de herstart' });
+    sup = await manager(srv.base);
+    const op = Object.fromEntries((await goed('marketing/balie', {})).voorstellen.map((v) => [v.concept, v]));
+    const muziek = op['Vanavond livemuziek vanaf acht uur.'], vis = op['Vandaag verse vis.'];
+    assert.deepEqual([muziek.uitgevoerd, muziek.uitgangReden, muziek.terug],
+      [false, 'niet geplaatst: het gekozen moment was al meer dan zes uur voorbij; kies een nieuw moment als de post nog klopt', true]);
+    assert.match(vis.uitkomst, /^geplaatst op De Salon, 4[5-9] minuten later dan gepland$/);
+    assert.equal(op['De luiken staan open.'].uitkomst, 'geplaatst op De Salon, zoals gepland');
+    const over = await goed('pr/overzicht', {});
+    assert.deepEqual(over.bereik.map((p) => p.tekst).filter((t) => t in terug).sort(), ['De luiken staan open.', 'Vandaag verse vis.']);
+    const bel = JSON.parse(fs.readFileSync(bestand, 'utf8')).supplierNotifications.KIKUNOI.filter((n) => /livemuziek/.test(n.body));
+    assert.equal(bel.length, 1, 'de managers horen het in de bel');
+
+    /* Terug naar de balie en een nieuw moment: dan staat hij weer gewoon op de planning. */
+    const weer = (await goed('marketing/balie/beslis', { id: muziek.id, actie: 'terugnemen' })).voorstel;
+    const na = (await goed('marketing/balie/beslis', { id: weer.id, actie: 'goedkeuren', versie: weer.versie, moment: new Date(Date.now() + 86400000).toISOString() })).voorstel;
+    assert.equal(na.gepland.stand, 'gepland');
+  } finally {
+    stop(srv.child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });

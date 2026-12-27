@@ -14,6 +14,7 @@ const tijdzone = require('../tijdzone');
 const { vervallen, waarAfboeken } = require('./finance');
 const { LOPEND } = require('./delivery');
 const { euro, dag } = require('./woorden');
+const { naarCenten } = require('../geld/eenheid');
 const { andereVraag, kaal } = require('./balie-vraag');
 
 /* De reden staat op de kaart en is daar hooguit tweehonderd tekens (./uitkomst.js); een
@@ -34,9 +35,18 @@ const aanvraag = (nu, v, nog) => (!andereVraag(v, nu) ? null
   : aangehaald('de vraag in de Mall is nu: ', nu.omschrijving, (nog.plek ? ', in ' + nog.plek : '') + (nog.wanneer ? ', op ' + dag(nog.wanneer) : '') +
     (nog.budget ? ', budget ' + euro(nog.budget) : '') + '; er is niets geplaatst. Lees uw reactie na'));
 
+/* Elk bedrag dat een tekst noemt, in centen: "€ 1.250,00", "€ 200", "EUR 200", "200 euro",
+   "200,00" en "200,-". Een getal zonder euro of centen telt niet: dat is een dag, een aantal
+   of een stuk van het factuurnummer. */
+const BEDRAG = /(?:€|\beuro?)\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{2})(?!\d))?|(?<![\d.,-])(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2})(?!\d)|,-|(?=\s*euro?\b))/gi;
+const bedragenIn = (tekst) => [...String(tekst || '').matchAll(BEDRAG)]
+  .map((m) => naarCenten((m[1] || m[3]).replace(/\./g, '') + '.' + (m[2] || m[4] || '00'))).filter((c) => c !== null);
+
 /* Een betalingsherinnering: er is nog iets vervallen, de koper meldde niet dat hij heeft
-   voldaan, het bedrag is hetzelfde, en er ging sinds het voorstel geen herinnering van een
-   ander uit. */
+   voldaan, er ging sinds het voorstel geen herinnering van een ander uit, en Werk OS wil de
+   betaalafspraak niet eerst opnieuw beoordeeld zien. En het bedrag: is dat sinds het voorstel
+   veranderd, dan moet het bedrag van NU in de tekst staan. Een voorstel van voor 22 december
+   2026 onthield geen bedrag; noemt zijn tekst er een, dan moet dat het bedrag van nu zijn. */
 function herinnering(nog, v, nu) {
   const f = v.factuur || {}, naam = 'factuur ' + (f.nummer || '');
   const rijp = vervallen(nog, tijdzone.datumIn(nu));
@@ -47,8 +57,11 @@ function herinnering(nog, v, nu) {
   if (nog.laatsteHerinnering && nog.laatsteHerinnering >= tijdzone.datumIn(new Date(v.op))) {
     return 'voor ' + naam + ' ging op ' + dag(nog.laatsteHerinnering) + ' al een herinnering uit via Werk OS; er is niets klaargezet';
   }
-  if (f.bedrag && euro(f.bedrag) !== euro(rijp.bedrag) && v.concept.includes(euro(f.bedrag))) {
-    return 'van ' + naam + ' staat nu ' + euro(rijp.bedrag) + ' vervallen open en niet ' + euro(f.bedrag) + '; pas het bedrag in het bericht aan';
+  if (nog.beoordelen) return 'de betaalafspraak over ' + naam + ' moet eerst opnieuw worden beoordeeld in Werk OS; er is niets klaargezet';
+  const open = naarCenten(rijp.bedrag), toen = f.bedrag ? naarCenten(f.bedrag) : null, genoemd = bedragenIn(v.concept);
+  if ((toen === null ? genoemd.length > 0 : toen !== open) && !genoemd.includes(open)) {
+    return 'van ' + naam + ' staat nu ' + euro(rijp.bedrag) + ' vervallen open en ' +
+      (genoemd.includes(toen) ? 'niet ' + euro(f.bedrag) : 'dat staat niet in het bericht') + '; pas het bedrag in het bericht aan';
   }
   return null;
 }

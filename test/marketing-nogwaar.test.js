@@ -147,6 +147,47 @@ test('5b. meldt de koper dat hij heeft voldaan terwijl het voorstel wacht, dan g
   assert.match(lang, /bij Facturen op betaald$/, 'ook met een lang nummer past de hele zin op de kaart: ' + lang.length);
 });
 
+/* Tot 27 december 2026 keek de uitgang alleen of het EERSTE bedrag nog in de tekst stond. Had
+   de manager het aangepast, dan ging elk bedrag daarna de deur uit. */
+test('5c. betaalt de klant na het aanpassen nog een deel, dan gaat ook dat bedrag de deur niet uit', () => {
+  const factuur = boek('9', { totaal: 300 });
+  const { r, klaargezet, m, v } = herinnerd(factuur, (f) => f.doe('ontvangst', 10000));
+  assert.match(r.voorstel.uitgangReden, /staat nu € 200,00 vervallen open en niet € 300,00; pas het bedrag in het bericht aan$/);
+  const keur = (concept) => {
+    const na = m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', versie: v.versie, concept }, 'mgr');
+    return m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: na.voorstel.versie }, 'mgr').voorstel;
+  };
+  factuur.doe('ontvangst', 10000);
+  const twee = keur(v.concept.replace('€ 300,00', '€ 200,00'));
+  assert.equal(twee.uitgangReden, 'van factuur F-9 staat nu € 100,00 vervallen open en dat staat niet in het bericht; pas het bedrag in het bericht aan');
+  assert.deepEqual([twee.status, klaargezet], ['wacht', []]);
+  assert.equal(keur('Goedendag, er staat nog een bedrag open van factuur F-9.').status, 'wacht', 'ook zonder bedrag: de manager leest eerst wat er nu open staat');
+  assert.equal(keur('Goedendag, van factuur F-9 staat nog 100 euro open.').uitgevoerd, true);
+  assert.equal(klaargezet.length, 1);
+});
+
+test('5d. het bedrag mag op elke gewone manier in het bericht staan; een dag of een factuurnummer is geen bedrag', () => {
+  const nog = (bedrag) => ({ posten: [{ bedrag, vervaldatum: '2026-12-01' }] }), op = '2026-12-20T10:00:00Z', nu = new Date('2026-12-22T10:00:00Z');
+  const reden = (concept, nuOpen, toen = 300) => nogWaar.herinnering(nog(nuOpen), { op, concept, factuur: { id: 'f', nummer: 'RTG-2026-000100', ...(toen ? { bedrag: toen } : {}) } }, nu);
+  for (const t of ['€ 100,00', '€100', '€ 100,-', '100,00 euro', '100 euro', 'EUR 100', '100,-', '€\u00a0100,00', 'van de € 300,00 nog € 100,00']) assert.equal(reden('Open: ' + t + '.', 100), null, t);
+  for (const t of ['€ 1.250,50', '€ 1250,50', '1.250,50', 'EUR 1250,50']) assert.equal(reden('Open: ' + t + '.', 1250.5), null, t);
+  for (const t of ['€ 1.100,00', '€ 100,50', '100 dagen', 'RTG-2026-000100', '€ 1000', '1-12-2026']) assert.match(String(reden('Open: ' + t + '.', 100)), /^van factuur RTG-2026-000100 staat nu € 100,00 vervallen open en dat staat niet in het bericht/, t);
+  assert.equal(reden('Betaalt u in twee keer € 150,00?', 300), null, 'is er niets veranderd, dan is de tekst van de manager');
+  /* Een voorstel van voor 22 december 2026 onthield geen bedrag; dan beslist wat er in de tekst staat. */
+  assert.match(reden('Open: € 300,00, voor 1-12-2026.', 100, null), /vervallen open en dat staat niet in het bericht/);
+  assert.equal(reden('Open: € 100,00.', 100, null), null);
+  assert.equal(reden('Zou u factuur RTG-2026-000100 van 1-12-2026 willen betalen?', 100, null), null, 'zonder bedrag in de tekst valt er niets te vergelijken');
+});
+
+test('5e. moet de betaalafspraak eerst opnieuw worden beoordeeld, dan gaat er geen herinnering uit', () => {
+  const later = [{ datum: '2027-01-15', bedragMinor: 6000 }, { datum: '2027-02-15', bedragMinor: 6000 }];
+  const { r, klaargezet } = herinnerd(boek('10'), (f) => { f.spreek(later); f.doe('betwisting', 5000); f.doe('betwisting', 0); });
+  assert.equal(r.voorstel.uitgangReden, 'de betaalafspraak over factuur F-10 moet eerst opnieuw worden beoordeeld in Werk OS; er is niets klaargezet');
+  assert.deepEqual([r.voorstel.status, klaargezet], ['wacht', []]);
+  /* Tegenproef: een afspraak die gewoon loopt heeft nog niets vervallen. */
+  assert.match(herinnerd(boek('11'), (f) => f.spreek(later)).r.voorstel.uitgangReden, /niets meer vervallen/);
+});
+
 test('6. een bericht over een klus: verzet, af, of intussen ingepland', () => {
   const v = (wanneer, concept) => ({ klus: { id: 'k', wanneer }, concept });
   const op = 'In onze agenda staat de klus op 8-1-2027.', zonder = 'We nemen contact met u op om een datum af te spreken.';

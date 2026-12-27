@@ -243,7 +243,8 @@ test('mislukt de transactie van de luchthaven, dan faalt de wissing en bestaat h
   let weg = 0, gestopt = 0;
   const kern = Object.assign(kernVoor(db, orders), { accounts: { deleteUser() { weg++; } }, sessions: new Map(), forgetSession() { weg++; } });
   Object.assign(db.data, { cvs: { [WILMA]: { kop: 'zeilen' } }, live: {}, posts: [], notifications: {} });
-  const { wisLid } = require(path.join(S, 'vergeten'))(kern, { luchtVergeetLid: async () => { throw new Error('transactie mislukt'); }, herstelStop: () => { gestopt++; } });
+  const { wisLid } = require(path.join(S, 'vergeten'))(kern, { luchtVergeetLid: async () => { throw new Error('transactie mislukt'); }, herstelStop: () => { gestopt++; },
+    rest: { begin() {}, leg() { return null; }, async maakAf() {} } });
   await assert.rejects(wisLid({ key: WILMA, codename: WCN, account: { id: 901 } }), /transactie mislukt/);
   assert.equal(weg, 0, 'het account en de sessies zijn er nog'); assert.equal(gestopt, 0, 'en wat RTG voor haar vroeg loopt door');
   assert.ok(db.data.cvs[WILMA], 'en aan de rest is niet begonnen');

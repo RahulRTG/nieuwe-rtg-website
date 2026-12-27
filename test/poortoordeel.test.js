@@ -93,7 +93,7 @@ test('de echte uitgave-betaalroute is herkenbaar zonder een publieke uitzonderin
   assert.equal(uit.length, 1);
   assert.equal(uit[0].soort, 'binnen');
   assert.equal(uit[0].gezien, false);
-  const zonderAanroep = bron.replace('await metUitgavePoort(req,', 'await stap(req,');
+  const zonderAanroep = bron.replaceAll('werkPoort(req,', 'stap(req,');
   assert.notEqual(zonderAanroep, bron, 'de aanroep in de echte route is verwijderd');
   assert.equal(beoordeelBron(zonderAanroep, poorten)[0].soort, 'gat',
     'een helperdefinitie elders in het bestand bewijst geen aanroep in de route');

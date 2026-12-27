@@ -341,9 +341,10 @@ besliste de eigenaar twee dingen:
   dat zich zelf aanmeldde voor post van die zaak, in Mijn Mall onder "Post van
   zaken". Kopen is geen aanmelding en volgen op De Salon ook niet. Afmelden kan
   daar altijd, en elke mail zegt dat.
-  Een persoonlijk account met eigen codenaam kan zijn toestemming lezen en
-  wijzigen, ook met de gratis Community-laag of na verlies van een betaalde
-  pas. Een bezoeker zonder account kan dit niet; de body kan nooit een andere
+  Een persoonlijk account met eigen codenaam kan zijn toestemming altijd lezen en
+  intrekken, ook met de gratis Community-laag of na verlies van een betaalde
+  pas. Zich aanmelden kan alleen met een pas: met gratis accounts zou een zaak
+  de drempel van vijf rond een klant kunnen vullen (par. 3.2). Een bezoeker zonder account kan dit niet; de body kan nooit een andere
   codenaam als eigenaar kiezen.
 - **Op verzoek van de manager.** Er is geen planner. De manager start een
   draaiboek en er komt één voorstel op de balie. Pas bij goedkeuren wordt de

@@ -69,7 +69,7 @@ for (const [naam, begin] of legeBronnen) test('Webmaker: ' + naam + ' blijft bij
     w => assert.equal(w.web.vindbaar.van('onbekend'), null),
     w => assert.deepEqual(w.web.vindbaar.verschenen('onbekend'), []),
     w => assert.deepEqual(w.zaakKanalen.vindbaarheid('A'), { site: null }),
-    w => assert.deepEqual(w.zaakKanalen.dagcijfers('A', '2026-12-19'), { binnen: 0, omzet: 0, site: null }),
+    w => assert.deepEqual(w.zaakKanalen.dagcijfers('A', '2026-12-19'), { binnen: 0, mall: 0, berichten: 0, omzet: 0, site: null }),
     w => assert.equal(w.marketing.vindbaar.lees('A').site, null),
     w => assert.match(w.marketing.ochtend.lees('A').regels.find(r => r.id === 'bereik').tekst, /nog geen website/)
   ];
@@ -115,7 +115,7 @@ test('Webmaker: eigen rijen en echte marketingprojecties blijven puur zonder fot
     assert.ok(ander.suggesties.some(s => s.term === 'keramiek'));
     assert.equal(JSON.stringify(ander).includes('zeilen'), false);
     assert.equal(JSON.stringify([eigen, ander]).includes('sertraline'), false, 'oude vrije termen worden niet geprojecteerd');
-    assert.deepEqual(w.zaakKanalen.dagcijfers('A', '2026-12-19'), { binnen: 0, omzet: 0, site: { online: true, geopend: 3, verschenen: 4 } });
+    assert.deepEqual(w.zaakKanalen.dagcijfers('A', '2026-12-19'), { binnen: 0, mall: 0, berichten: 0, omzet: 0, site: { online: true, geopend: 3, verschenen: 4 } });
     assert.equal(w.web.webOverzicht().sites, 2);
   });
   assert.equal(Object.hasOwn(w.db.data.ledenSites, 'fotos'), false);

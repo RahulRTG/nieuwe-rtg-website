@@ -6,9 +6,10 @@ const B = require('./grootboek-bronnen'), P = require('./grootboek-periode');
 module.exports = opties => {
   const { db, band, bankAfschrift, nu = () => new Date() } = opties;
   function grootboekBeeld(o, entiteitId, b = {}) {
-    if (!o?.supplierCode || !entiteitId) return V.fout('Verbind eerst de onderneming, entiteit en zaak.', 409);
+    if (!o || !entiteitId) return V.fout('Verbind eerst de onderneming, entiteit en zaak.', 409);
     // de zaak kan intussen bij een ander horen (./zaakband.js); dan geen boeken
-    if (band && !band.zaakVan(o)) return band.weigering(o);
+    const zaak = band.zaakVan(o);
+    if (!zaak) return band.weigering(o);
     const gb = V.boek(o, entiteitId);
     if (gb.entiteitId !== entiteitId) return V.fout('Dit grootboek hoort bij een andere entiteit.', 409);
     if (!V.journaalControle(gb)) return V.fout('Het bewaarde journaal is ongeldig; een betrouwbare periodecontrole is niet mogelijk.', 409);
@@ -33,7 +34,7 @@ module.exports = opties => {
             (typeof w.uitgaven !== 'object' || Array.isArray(w.uitgaven)))))
       return V.fout('De factuur- of werkruimtebron heeft geen geldige vorm.', 409);
     const bronnen = B.grootboekBronnen({ facturen, werkruimtes: Object.values(ruimtes),
-      bank: bronBank, code: o.supplierCode, entiteitId, tot: einde });
+      bank: bronBank, code: zaak.code, entiteitId, tot: einde });
     const afsluiting = gb.journaal.findLast(r => r.soort === 'afsluiten' && r.periode === periode);
     const controle = P.periodeControle(gb, bronnen, bank, periode, afsluiting?.opgaven);
     const bron = B.bronControle(gb, bronnen, periode);

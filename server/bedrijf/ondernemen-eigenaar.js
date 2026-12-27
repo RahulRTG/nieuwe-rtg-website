@@ -9,13 +9,13 @@ module.exports = ({ db, kern }) => ({ verkoper(g) {
     return { error: 'De verbinding tussen werkruimte, entiteit en zaak ontbreekt.', status: 409 };
   const e = g.w.entiteitId && kern.concernWerk.entiteitVind(g.w.entiteitId);
   const o = e?.onderneming && kern.ondernemingVind(e.onderneming);
-  const s = o?.supplierCode && kern.findSupplier(o.supplierCode);
-  if (!e || !o || !s || e.id !== g.w.entiteitId || o.id !== e.onderneming ||
-      s.code !== o.supplierCode || e.eigenaar !== o.eigenaar ||
-      data.ondernemingen.filter(x => x?.id === o.id).length !== 1 ||
-      data.suppliers.filter(x => x?.code === s.code).length !== 1)
-    return { error: 'De verbinding tussen werkruimte, entiteit en zaak is niet eenduidig.', status: 409 };
+  const NIET_EENDUIDIG = { error: 'De verbinding tussen werkruimte, entiteit en zaak is niet eenduidig.', status: 409 };
+  if (!e || !o || e.id !== g.w.entiteitId || o.id !== e.onderneming || e.eigenaar !== o.eigenaar ||
+      data.ondernemingen.filter(x => x?.id === o.id).length !== 1) return NIET_EENDUIDIG;
   if (!g.l.rtgKey || g.l.rtgKey !== e.eigenaar)
     return { error: 'Alleen de persoonlijke eigenaar kan dit grootboek lezen.', status: 403, recht: 'entiteit.eigenaar' };
+  // of de zaak NU nog bij hem hoort, zegt de onderneming (kern/onderneming/zaakband.js); zo niet, dan legt het grootboek uit waarom
+  const s = kern.ondernemingZaak(o);
+  if (s && data.suppliers.filter(x => x?.code === s.code).length !== 1) return NIET_EENDUIDIG;
   return { entiteitId: e.id, onderneming: o };
 } });

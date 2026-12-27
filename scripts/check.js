@@ -2066,10 +2066,7 @@ console.log('\n28) elke API-route heeft een poort (of staat met reden op de publ
      betekenissen, in de veiligheidslaag. */
   // praktijkMutatie bewaakt via werkPoort binnen de duurzame commit; actuele
   // rechten en herhaling worden via echte HTTP bewezen in praktijk-http.test.js.
-  // metUitgavePoort in bedrijf/entiteitbetaling.js voert de callback pas uit
-  // na werkPoort of de accountgebonden productiecommit in experience-commit.js.
-  // Alleen de specifieke aanroep met req telt, niet een algemene helper stap.
-  const POORT_BINNEN = /\b(profiel|schoolProfiel|rtfSociaal|eisAccount|resolveSession|verifyToken|sessionFor|magInzien|isEigenaar|boardroomWie|magBoardroom|doosSleutelOk|magMeten|metPartner|samenSess|kantoorSess|werkPoort|praktijkMutatie|beheerVan|lidVan|viaBeheerOfDirectie|gezinVan|sessieVan|familieVan|gezinSessie|schoolVan|personeelVan|klasVan|docentCheck|lesVan|beheerderVan|magKlus|marktVolwassen|rtfSpeler|sessie)\s*\(|\bpoort\s*\(\s*req|\bmetUitgavePoort\s*\(\s*req\s*,/;
+  const POORT_BINNEN = /\b(profiel|schoolProfiel|rtfSociaal|eisAccount|resolveSession|verifyToken|sessionFor|magInzien|isEigenaar|boardroomWie|magBoardroom|doosSleutelOk|magMeten|metPartner|samenSess|kantoorSess|werkPoort|praktijkMutatie|beheerVan|lidVan|viaBeheerOfDirectie|gezinVan|sessieVan|familieVan|gezinSessie|schoolVan|personeelVan|klasVan|docentCheck|lesVan|beheerderVan|magKlus|marktVolwassen|rtfSpeler|sessie)\s*\(|\bpoort\s*\(\s*req/;
 
   /* PUBLIEK MET REDEN woont in ./lib/publiek.js, en daar alleen: keuringsregel
      28, scripts/handlerwacht.js en het mutatiecontractregister stellen dezelfde

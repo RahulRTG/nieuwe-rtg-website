@@ -26,7 +26,8 @@ function omgeving(d = data(), productie = true) {
   const save = () => assert.fail('Een grootboeklezing schrijft geen domeinbron');
   const schoon = (s, n) => String(s || '').slice(0, n);
   const findSupplier = code => db.data.suppliers.find(s => s.code === code);
-  const deps = { db, save, crypto, schoon, findSupplier, ordersVanZaak: () => [], boekingenVanZaak: () => [],
+  // user-1 staat in het personeelsregister als beheerder van S1 (kern/onderneming/zaakband.js)
+  const deps = { db, save, crypto, schoon, findSupplier, beheertZaak: (code, key) => code === 'S1' && key === 'user-1', ordersVanZaak: () => [], boekingenVanZaak: () => [],
     betaalOpdrachten: { registreerTeruggang() {} } };
   const kern = { ...require('../server/kern/bank')(deps),
     ...require('../server/kern/onderneming')({ ...deps, bankAfschrift: b => kern.bank.entiteitBoekhoudAfschrift(b) }),
@@ -99,11 +100,15 @@ test('geldrecht, rolvenster, intern lidmaatschap en persoonlijke eigenaar zijn e
 test('verkeerde, verdwenen en dubbelzinnige ketenschakels geven geen gegevens prijs', async () => {
   for (const verander of [d => { d.werkruimtes.A.entiteitId = 'E2'; },
     d => { d.concern.entiteiten.E1.eigenaar = 'user-2'; },
-    d => { d.ondernemingen[0].supplierCode = 'S2'; },
     d => { d.ondernemingen.push({ ...d.ondernemingen[0] }); },
     d => { delete d.concern; }, d => { delete d.ondernemingen; }]) {
     const d = data(); verander(d); const r = await omgeving(bevries(d)).lees();
     assert.equal(r.statusCode, 409); assert.equal(r.body.bronnen, undefined);
+  }
+  // een zaak waar hij geen beheerder (meer) van is, en een zaak die weg is: geweigerd, met uitleg en zonder boeken
+  for (const verander of [d => { d.ondernemingen[0].supplierCode = 'S2'; }, d => { d.suppliers = []; }]) {
+    const d = data(); verander(d); const r = await omgeving(bevries(d)).lees();
+    assert.equal(r.statusCode, 403); assert.match(r.body.error, /beheerder/); assert.equal(r.body.bronnen, undefined);
   }
   const d = data(); d.facturen.push(factuur(), factuur({ id: 'GEHEIM', verkoper: { code: 'S2' } }));
   const r = await omgeving(bevries(d)).lees({ ondernemingId: 'O2', entiteitId: 'E2', code: 'S2' });

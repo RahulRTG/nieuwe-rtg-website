@@ -152,7 +152,7 @@ test('5. RTG Eten: haar adres, haar allergie en alles wat zij schreef zijn van d
   assert.match(ophalen.regels[0].bevestigingUitleg, /ook zijn allergie. Vraag het hem na, of wijs het gerecht af/);
 
   const tafel = rek(na, wilma, 'tafel'), eerst = rek(voor, wilma, 'tafel');
-  assert.deepEqual(tafel.deelnemers.map((d) => [d.handle, d.account, !!d.hash]), [[bram.codenaam, bram.codenaam, true], ['Gast 2', null, false]]);
+  assert.deepEqual(tafel.deelnemers.map((d) => [d.handle, d.account, 'hash' in d]), [[bram.codenaam, bram.codenaam, false], ['Gast 2', null, false]], 'de sleutel van een stoel toont het scherm van niemand');
   assert.deepEqual([tafel.deelnemers[0], tafel.regels[0]], [eerst.deelnemers[0], eerst.regels[0]], 'de stoel en het gerecht van Bram zijn onveranderd');
   assert.deepEqual([tafel.regels[1].door, tafel.regels[1].notitie, tafel.regels[1].allergie], ['gast', null, '(op verzoek verwijderd)']);
 

@@ -13,7 +13,7 @@ function fixture(werkelijkePoort = false) {
     suppliers: [{ code: 'S', name: 'Eigen zaak', land: 'NL' }], facturen: []
   } };
   const cache = structuredClone(opslag.data), routes = new Map(), verversingen = [];
-  let binnen = false, wachten = async () => {}, bronwacht = async () => {}, sessieOpen = true, opslagFout = false;
+  let binnen = false, wachten = async () => {}, bronwacht = async () => {}, sessieOpen = true, opslagFout = false, beheerder = true;
   const save = () => assert.equal(context.noteerSave(), true, 'geen losse save buiten de eigen collectiecommit');
   const db = { get data() { assert.equal(binnen, false, 'geen cachelezing in collectiecommit'); return cache; },
     async verversVerzoekCollectie(k) {
@@ -21,10 +21,11 @@ function fixture(werkelijkePoort = false) {
     } };
   const concern = require('../server/kern/concern/opslag')({ db });
   const kas = require('../server/kern/onderneming/kas')({ save });
-  const deb = require('../server/kern/onderneming/debiteuren')({ db });
-  const cred = require('../server/kern/onderneming/crediteuren')({ db });
-  const bel = require('../server/kern/onderneming/belasting')({ db });
-  const kern = { accounts: { isActief: a => a?.actief === 1 },
+  const zaakVan = o => db.data.suppliers.find(s => s.code === o.supplierCode) || null;
+  const deb = require('../server/kern/onderneming/debiteuren')({ db, zaakVan });
+  const cred = require('../server/kern/onderneming/crediteuren')({ db, zaakVan });
+  const bel = require('../server/kern/onderneming/belasting')({ db, zaakVan });
+  const kern = { accounts: { isActief: a => a?.actief === 1, getUserById: () => ({ actief: 1 }), staffByMember: (code, id) => (beheerder && code === 'S' && id === 42 ? { role: 'manager' } : null) },
     concernWerk: { metBetaalBeleid: concern.onder, entiteitVind: id => concern.leesTak('entiteiten')[id] },
     ondernemingVind: id => db.data.ondernemingen.find(o => o.id === id),
     findSupplier: code => db.data.suppliers.find(s => s.code === code),
@@ -75,7 +76,7 @@ function fixture(werkelijkePoort = false) {
     async roep(req, pad = 'kassaldo') {
       const res = antwoord(); await routes.get('/api/bedrijf/ondernemen/' + pad)(req, res); return res;
     }, wacht(fn) { wachten = fn; }, bronwacht(fn) { bronwacht = fn; },
-    sluitSessie() { sessieOpen = false; }, foutBijBewaren() { opslagFout = true; } };
+    sluitSessie() { sessieOpen = false; }, geenBeheerder() { beheerder = false; }, foutBijBewaren() { opslagFout = true; } };
 }
 function grendel() {
   let vrij, wachtend;
@@ -92,7 +93,8 @@ for (const [naam, verander, status] of [
   ['eigendom overgedragen', h => { h.opslag.data.concern.entiteiten.E.eigenaar = 'user-99';
     h.opslag.data.ondernemingen[0].eigenaar = 'user-99'; }, 403],
   ['onderneming verwijderd', h => { h.opslag.data.ondernemingen = []; }, 409],
-  ['zaak verwijderd', h => { h.opslag.data.suppliers = []; }, 409],
+  ['zaak verwijderd', h => { h.opslag.data.suppliers = []; }, 403],
+  ['geen beheerder van de zaak meer', h => h.geenBeheerder(), 403],
   ['dubbele ondernemingsbron', h => { h.opslag.data.ondernemingen.push({ ...h.opslag.data.ondernemingen[0] }); }, 409],
   ['sessie ingetrokken', h => h.sluitSessie(), 401],
   ['account gedeactiveerd', (_h, req) => { req.session.account.actief = 0; }, 401],

@@ -63,7 +63,7 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
   const id = gen.body.design.id;
   assert.equal((await api('/api/supplier/site/publiceer', { id, adres: 'kikunoi-vindbaar' }, manager)).status, 200);
 
-  /* het woord staat nog nergens: niets gevonden, en het zoekwoord wordt geteld */
+  /* het woord staat nog nergens: niets gevonden, en de vrije zoektekst wordt nergens bewaard */
   for (let i = 0; i < 3; i++) {
     const z = await api('/api/browser/zoek', { q: WOORD }, lid);
     assert.equal(z.status, 200);
@@ -98,4 +98,21 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
   assert.ok(l.rank.verschenen >= 1, 'de verschijning is geteld');
   assert.match(l.vindbaar.beschrijving, new RegExp(WOORD));
   assert.equal(JSON.stringify(l).includes('zoeker-een'), false, 'geen zoeker in de cijfers');
+});
+
+test('4. herhaalde vrije namen, medicatie en adresdelen worden geen API-suggesties', async () => {
+  const termen = ['jan de vries', 'sertraline', 'dorpsstraat 42'];
+  const wel = await api('/api/browser/zoek', { q: WOORD }, lid);
+  assert.ok(wel.body.sites.some((s) => s.adres === 'kikunoi-vindbaar'), 'dezelfde zoekbalk vindt wel wat er staat');
+  const voor = (await api('/api/supplier/marketing/vindbaarheid', {}, manager)).body;
+  for (const q of termen) for (let i = 0; i < 4; i++) {
+    const r = await api('/api/browser/zoek', { q }, lid);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.sites, []);
+  }
+  const na = (await api('/api/supplier/marketing/vindbaarheid', {}, manager)).body;
+  assert.deepEqual(na.suggesties, voor.suggesties, 'zoekopdrachten wijzigen de eigen inhoudssuggesties niet');
+  for (const q of termen) assert.equal(JSON.stringify(na).includes(q), false);
+  assert.ok(na.suggesties.every(s => s.bronnen.length && !('aantal' in s)));
+  assert.ok(na.nietGemeten.includes('marktbrede zoekvraag'));
 });

@@ -124,6 +124,21 @@ function uitAntwoorden(idem, wie) {
   }
 }
 
+/* De rekening onthoudt zelf ook haar gastopdrachten (./gastherhaling.js), met hetzelfde beeld.
+   Zijn eigen voltooide opdracht gaat weg: hij herhaalt haar niet meer. Een opdracht waarvan niet
+   vaststaat of zij landde, blijft zonder hem staan, want zij houdt de rekening bij de bediening. */
+function uitHerhaling(herhaling, wie) {
+  const intenties = (herhaling && herhaling.intenties) || {};
+  for (const k of Object.keys(intenties)) {
+    const i = intenties[k];
+    if (!i) continue;
+    if (i.context && wie.naam.noemt(i.context.actor)) {
+      if (i.stand === 'voltooid') delete intenties[k];
+      else Object.assign(i, { context: { ...i.context, actor: 'gast', sessie: null, idem: null }, inhoudHash: null, uit: null });
+    } else if (i.uit && i.uit.rekening) gastEruit(i.uit.rekening, wie);
+  }
+}
+
 function uitGasten(gasten, naam) {
   let weg = 0;
   for (const k of Object.keys(gasten || {})) {
@@ -146,6 +161,7 @@ module.exports = (eigen) => function vergeetGast(codenaam) {
       else if (naam.noemt(v.tekst)) v.tekst = naam.zonder(v.tekst, WEG);
     }
     for (const r of alle) {
+      uitHerhaling(r.gastherhaling, wie);
       const zijn = uitRekening(r, wie, alle);
       if (zijn) { uit.rekeningen++; for (const id of zijn) regels.add(id); }
     }

@@ -26,7 +26,13 @@ const ENC = 'b'.repeat(64);
    leesbaar met de sleutel van de server; de toets heeft die. */
 function opslagnaam(link) {
   const raw = Buffer.from(link.slice('/media/t/'.length), 'base64url');
-  const d = crypto.createDecipheriv('aes-256-gcm', crypto.createHash('sha256').update('rtg-media-link-v1\0').update(ENC).digest(), raw.subarray(0, 12));
+  /* De doelsleutel `media-link` van deze wegwerpmap (server/media/montage.js), uit een eigen proces. */
+  const uit = require('node:child_process').spawnSync(process.execPath, ['-e',
+    "const a = require('./server/accounts'); a.init(); process.stdout.write('SLEUTEL=' + Buffer.from(a.sleutelVoor('media-link')).toString('hex') + '=');"],
+  { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, NODE_ENV: 'test', RTG_DATA_DIR: TMP, RTG_ENC_KEY: ENC, SMTP_URL: '' } });
+  const doel = (/SLEUTEL=([0-9a-f]+)=/.exec(uit.stdout) || [])[1];
+  assert.ok(doel, uit.stderr);
+  const d = crypto.createDecipheriv('aes-256-gcm', crypto.createHash('sha256').update('rtg-media-link-v1\0').update(Buffer.from(doel, 'hex')).digest(), raw.subarray(0, 12));
   d.setAAD(Buffer.from('rtg-media-link-v1')); d.setAuthTag(raw.subarray(12, 28));
   return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8')).n;
 }

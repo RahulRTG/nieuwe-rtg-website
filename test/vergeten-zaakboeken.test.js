@@ -40,12 +40,18 @@ const ZAAK = { code: 'ZAAK', name: 'Proefzaak', type: 'beauty', city: 'Ibiza', m
 const ANDER = { code: 'ANDER', name: 'Andere zaak', type: 'beauty', city: 'Ibiza', mall: {} };
 function mall() {
   const db = { data: {} };
-  const api = require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek, bijeen: async (werk) => werk(), save() {} }).mallAanvragen;
-  const plaats = async (key, naam, wat) => (await api.plaats(key, naam, { wat, plek: 'Ibiza', verdieping: 'beauty', wanneer: '2027-03-04', budget: 80, sleutel: wat })).aanvraag;
-  const reageer = async (a, zaak = ZAAK) => (await api.reageer(zaak, a.id, { versie: a.versie, tekst: 'Dat kan: ' + a.wat, prijs: 90 })).aanvraag;
-  const kies = async (key, a) => (await api.kies(key, a.id, 'ZAAK', { versie: a.versie })).aanvraag;
-  const doe = async (a, actie, tekst) => (await api.zaakActie(ZAAK, a.id, actie, { versie: a.versie, tekst })).aanvraag;
-  return { db, api, plaats, reageer, kies, doe };
+  /* De Mall schrijft door de collectiepoort en vraagt daar opnieuw of het nog mag (kern/mall/aanvraagpoort.js). */
+  const bewerkCollectie = (vorm, werk) => {
+    const w = { mallAanvragen: db.data.mallAanvragen || [], vakOffertes: db.data.vakOffertes || [], suppliers: [ZAAK, ANDER] };
+    const uit = werk(w); db.data.mallAanvragen = w.mallAanvragen; return uit;
+  };
+  const mag = { actueel: () => true };
+  const api = require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek, bewerkCollectie, save() {} }).mallAanvragen;
+  const plaats = async (key, naam, wat) => (await api.plaats(key, naam, { wat, plek: 'Ibiza', verdieping: 'beauty', wanneer: '2027-03-04', budget: 80, sleutel: wat }, mag)).aanvraag;
+  const reageer = async (a, zaak = ZAAK) => (await api.reageer(zaak, a.id, { versie: a.versie, tekst: 'Dat kan: ' + a.wat, prijs: 90 }, undefined, mag)).aanvraag;
+  const kies = async (key, a) => (await api.kies(key, a.id, 'ZAAK', { versie: a.versie }, undefined, mag)).aanvraag;
+  const doe = async (a, actie, tekst) => (await api.zaakActie(ZAAK, a.id, actie, { versie: a.versie, tekst }, undefined, mag)).aanvraag;
+  return { db, api, mag, plaats, reageer, kies, doe };
 }
 
 test('2. de Mall: een eigen vraag gaat weg, ook als er al een zaak gekozen was', async () => {
@@ -54,14 +60,14 @@ test('2. de Mall: een eigen vraag gaat weg, ook als er al een zaak gekozen was',
   const beantwoord = await m.reageer(await m.plaats(WILMA, W, 'Iets tegen eczeem'));
   const gegund = await m.kies(WILMA, await m.reageer(await m.plaats(WILMA, W, 'Een massage voor twee')));
   const gestopt = await m.doe(await m.kies(WILMA, await m.reageer(await m.plaats(WILMA, W, 'Een behandeling thuis'))), 'aanvaard');
-  await m.api.sluit(WILMA, gestopt.id, { versie: gestopt.versie });
+  assert.equal((await m.api.sluit(WILMA, gestopt.id, { versie: gestopt.versie }, undefined, m.mag)).error, undefined);
   const vanBram = await m.kies(BRAM, await m.reageer(await m.plaats(BRAM, B, 'Een afspraak op maandag')));
   const bewaard = kopie(m.db.data.mallAanvragen.find((a) => a.id === vanBram.id));
 
   assert.equal(m.api.vergeet(WILMA), 4);
-  assert.deepEqual(m.db.data.mallAanvragen, [bewaard], 'alleen de vraag van Bram staat er nog, onaangeroerd (user-7 is niet user-70)');
+  assert.deepEqual(kopie(m.db.data.mallAanvragen), [bewaard], 'alleen de vraag van Bram staat er nog, onaangeroerd (user-7 is niet user-70)');
   for (const a of [open, beantwoord, gegund, gestopt])
-    assert.equal((await m.api.reageer(ZAAK, a.id, { versie: a.versie, tekst: 'Dat kan.', prijs: 1 })).status, 404);
+    assert.equal((await m.api.reageer(ZAAK, a.id, { versie: a.versie, tekst: 'Dat kan.', prijs: 1 }, undefined, m.mag)).status, 404);
   assert.equal(m.api.vergeet(WILMA), 0, 'een tweede keer vindt niets meer');
   for (const niets of [null, undefined, '']) assert.equal(m.api.vergeet(niets), 0);
   assert.equal(m.db.data.mallAanvragen.length, 1);
@@ -73,7 +79,7 @@ test('3. de Mall: een klus die een zaak aannam of afrondde blijft, zonder persoo
   const klaar = await m.doe(await m.doe(await m.kies(WILMA, await m.reageer(await m.reageer(await m.plaats(WILMA, W, 'Een pruik na mijn kuur')), ANDER)), 'aanvaard'), 'afronden', 'Afgesproken met ' + W);
   // afgerond en daarna door het lid heropend: de zaak heeft die klus nog steeds gedaan
   const weer = await m.doe(await m.doe(await m.kies(WILMA, await m.reageer(await m.plaats(WILMA, W, 'Een kleur voor mijn trouwdag'))), 'aanvaard'), 'afronden', 'Tot dan');
-  await m.api.lidActie(WILMA, weer.id, 'heropen', { versie: weer.versie });
+  assert.equal((await m.api.lidActie(WILMA, weer.id, 'heropen', { versie: weer.versie }, undefined, m.mag)).error, undefined);
 
   assert.equal(m.api.vergeet(WILMA), 3);
   assert.equal(m.db.data.mallAanvragen.length, 3);
@@ -93,7 +99,7 @@ test('3. de Mall: een klus die een zaak aannam of afrondde blijft, zonder persoo
     assert.equal(a.van, WEG, 'een zaak is niet ineens de eigenaar, ook niet als de sleutel leeg is');
     assert.deepEqual([a.acties, a.resultaat, a.eigenaar !== undefined], [[], null, true]);
     for (const actie of ['reageer', 'aanvaard', 'afronden', 'teruggeven'])
-      assert.equal((await m.api.zaakActie(ZAAK, a.id, actie, { versie: a.versie, tekst: 'Toch nog even' })).status, 409, actie);
+      assert.equal((await m.api.zaakActie(ZAAK, a.id, actie, { versie: a.versie, tekst: 'Toch nog even' }, undefined, m.mag)).status, 409, actie);
   }
   assert.deepEqual(m.api.voorZaak(ANDER).aanvragen.map((a) => a.id), [klaar.id], 'wie er alleen op reageerde ziet zijn eigen bedrag nog');
   assert.deepEqual(m.api.mijn(WILMA).aanvragen, []);
@@ -289,7 +295,7 @@ function boeken(data) {
     sseToSupplier: niets, sseToOffice: niets, sseToCustomer: niets, ticketsVoorSlot: () => [], id: () => 'x', nu: () => new Date().toISOString(), payVan: () => null });
   return { db, save, crypto, rtmail: { normAdres: (a) => adres.ontleed(a).adres }, accounts: { sleutelVoor: (doel) => 'geheim|' + doel }, ervaringLid: { uitjesVergeet: uitjes.uitjesVergeet },
     mall: { mallAanvragen: require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek, bijeen: async (werk) => werk(), save }).mallAanvragen },
-    vakwerk: { offertesVergeet: offertes({ eigen, boekingenVanZaak }), reviewsVergeet: vakReviews({ db }), afsprakenVergeet: afspraken(eigen), herinnerdVergeet: herinneringen(eigen) } };
+    vakwerk: { offertesVergeet: offertes({ eigen, boekingenVanZaak }), reviewsVergeet: vakReviews({ db }), afsprakenVergeet: afspraken(eigen, eigen), herinnerdVergeet: herinneringen(eigen) } };
 }
 const LIJSTEN = ['mallAanvragen', 'reviews', 'vakOffertes', 'vakReviews', 'vakRitmes', 'vakWachtlijst', 'stylingVoorstellen', 'wachtlijsten'];
 const spoorVan = (key, naam) => ({

@@ -31,7 +31,9 @@ Voorbereiden legt een DRAFT vast bij de accountwerkruimte; afzonderlijke
 bronbevestiging maakt OFFERED, afzonderlijke doelbevestiging ACCEPTED.
 Inspectie verstrekt geen checkpoint aan het doel. Alleen de exacte doelsessie
 mag na acceptatie het checkpoint lezen, onder actuele vlag-/autorisatie-/
-bronrevisiecontrole. De bon zegt `CHECKPOINT_AVAILABLE` en
+bronrevisiecontrole. Geautoriseerde statuslezing houdt de bon beschikbaar na
+verval, intrekking of uitschakelen, zonder checkpointinhoud te leveren.
+De bon zegt `CHECKPOINT_AVAILABLE` en
 `appliedOnDevice: false`: geen voltooide apparaatuitvoering geclaimd.
 De vaste pilotgeldigheid is vijf minuten; maximaal honderd intents blijven
 bewaard, inclusief intrekkingen en bonnen, zonder stille evictie. Retentiebeleid
@@ -52,7 +54,11 @@ Na aanscherping van vlag/verval aan de effectgrens slagen 13/13 kernproeven
 (`rtg-drop-continuity-contract-boundary.log`). De eerste statische ronde meldt
 vijf achterlopende registers: ARCHITECTUUR, BEWIJS, OBJECTMODEL, COMMERCE en
 FUNCTIES (`rtg-drop-continuity-contract-static.log`). Heropbouw volgt op de
-vastgelegde bron; dit is geen geslaagde volledige CI.
+vastgelegde bron; dit is geen geslaagde volledige CI. De vijftien registerstappen
+op `e02373904d` slagen (`rtg-drop-continuity-contract-registers.log`). Daarna
+zijn statuslezing en de toestand/bon-consistentie aangescherpt; alle vijftien
+kernproeven slagen (`rtg-drop-continuity-contract-status.log`). Deze rondes
+overlappen en worden niet opgeteld.
 
 Open: concrete aansluiting op bestaande sessie-/accountintrekking en duurzame
 accounttransactie met audit, HTTP-/Link-inspectie, afzonderlijke UI-bevestigingen,

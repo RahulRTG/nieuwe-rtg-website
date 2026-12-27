@@ -13,14 +13,14 @@ module.exports = function createContinuity({ authorize, enabled, now = klok.nu,
       return fail(401, 'continuity_session_required');
     const fields = action === 'prepare' ? ['operationId', 'targetSession', 'expectedRevision'] :
       ['offer', 'accept'].includes(action) ? ['intentId', 'expectedVersion', 'confirmationDigest'] : ['intentId'];
-    if (!['prepare', 'offer', 'accept', 'inspect', 'read', 'revoke'].includes(action) || !shape(b, fields))
+    if (!['prepare', 'offer', 'accept', 'inspect', 'read', 'status', 'revoke'].includes(action) || !shape(b, fields))
       return fail(400, 'continuity_invalid_input');
     if (action !== 'prepare' && (typeof b.intentId !== 'string' || !ID.test(b.intentId))) return fail(400, 'continuity_invalid_input');
     if (['offer', 'accept'].includes(action) && (!revision(b.expectedVersion) ||
       typeof b.confirmationDigest !== 'string' || !ID.test(b.confirmationDigest)))
       return fail(400, 'continuity_invalid_confirmation');
     try {
-      if (action !== 'revoke' && (typeof enabled !== 'function' || enabled() !== true)) return fail(403, 'continuity_disabled');
+      if (!['status', 'revoke'].includes(action) && (typeof enabled !== 'function' || enabled() !== true)) return fail(403, 'continuity_disabled');
       if (typeof authorize !== 'function' || authorize(c, action, null) !== true) return fail(403, 'continuity_denied');
       const currentTime = now();
       if (!Number.isSafeInteger(currentTime) || currentTime < 0) return fail(503, 'continuity_clock_unavailable');
@@ -62,6 +62,11 @@ module.exports = function createContinuity({ authorize, enabled, now = klok.nu,
       if (!r || r.owner !== c.key || ![r.sourceSession, r.targetSession].includes(c.sid)) return missing();
       if (r.id !== b.intentId || !valid(r, c.key)) return fail(503, 'continuity_state_unavailable');
       if (r.state === 'DRAFT' && c.sid !== r.sourceSession) return missing();
+      if (action === 'status') {
+        if (authorize(c, action, clone(r)) !== true) return fail(403, 'continuity_denied');
+        return { ok: true, ...view(r, c.sid), effectStatus: r.state,
+          status: r.state !== 'REVOKED' && Date.parse(r.expiresAt) <= currentTime ? 'EXPIRED' : r.state };
+      }
       if (action === 'revoke') {
         if (authorize(c, action, clone(r)) !== true) return fail(403, 'continuity_denied');
         if (r.state !== 'REVOKED') { r.state = 'REVOKED'; r.epoch += 1; r.version += 1; }

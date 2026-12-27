@@ -40,6 +40,8 @@ function valid(row, key) {
         const stateValid = row.state === 'REVOKED' ? row.epoch === 1 && [2, 3, 4].includes(row.version) :
           Object.hasOwn(state, row.state) && row.version === state[row.state] && row.epoch === 0;
         const receipt = row.receipt;
+        const receiptExpected = row.state === 'ACCEPTED' || (row.state === 'REVOKED' && row.version === 4);
+        if (!!receipt !== receiptExpected) return false;
         const receiptValid = receipt ? receipt.capability === 'workspace.continuity.accept' &&
           receipt.intentId === row.id && receipt.confirmationDigest === row.digest && receipt.epoch === 0 &&
           receipt.effect === 'CHECKPOINT_AVAILABLE' && receipt.appliedOnDevice === false &&

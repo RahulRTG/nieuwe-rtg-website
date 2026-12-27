@@ -173,3 +173,27 @@ test('deadline en vlag gelden ook na autorisatie bij bevestigen en lezen', () =>
     assert.equal(r.checkpoint, undefined); assert.deepEqual(f.md, before);
   }
 });
+
+test('geautoriseerde status houdt de bon beschikbaar na verval en uitschakelen zonder payload', () => {
+  const f = fixture(), draft = f.prepare(), accepted = f.accept(f.offer(draft));
+  const ref = { intentId: draft.intentId };
+  f.control.enabled = false; f.control.time += create.TTL;
+  const status = f.run('status', ref, receiver);
+  assert.equal(status.status, 'EXPIRED'); assert.equal(status.effectStatus, 'ACCEPTED');
+  assert.deepEqual(status.receipt, accepted.receipt); assert.equal(status.checkpoint, undefined);
+  assert.equal(f.run('read', ref, receiver).code, 'continuity_disabled');
+  f.run('revoke', ref);
+  const revoked = f.run('status', ref);
+  assert.equal(revoked.status, 'REVOKED'); assert.deepEqual(revoked.receipt, accepted.receipt);
+  f.control.authorize = () => false;
+  assert.equal(f.run('status', ref).status, 403);
+});
+
+test('een bon op een nog onbevestigde intent maakt geen geldige toestand', () => {
+  const f = fixture(), draft = f.prepare();
+  const record = f.md.interface.continuityIntents[draft.intentId];
+  record.receipt = { capability: 'workspace.continuity.accept', intentId: record.id,
+    confirmationDigest: record.digest, epoch: 0, acceptedAt: new Date(f.control.time).toISOString(),
+    effect: 'CHECKPOINT_AVAILABLE', appliedOnDevice: false };
+  assert.equal(f.run('status', { intentId: record.id }).status, 503);
+});

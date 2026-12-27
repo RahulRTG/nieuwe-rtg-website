@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T05:21:38.441Z",
-  "commit": "ff7780bbaa",
+  "op": "2026-12-27T05:35:26.115Z",
+  "commit": "e02373904d",
   "boomVuil": false,
-  "boomAnders": 213,
+  "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -3791,6 +3791,8 @@
     "server/kern/winkelcatalogus.js",
     "server/kern/woningonderhoud.js",
     "server/kern/workspace-audit.js",
+    "server/kern/workspace-continuity-contract.js",
+    "server/kern/workspace-continuity-schema.js",
     "server/kern/workspace-platform.js",
     "server/kern/workspace-rechten.js",
     "server/kern/workspace-voorkeur.js",

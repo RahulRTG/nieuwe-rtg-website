@@ -147,6 +147,16 @@ const vreemd = (poort, w, pid) => new Error('op poort ' + poort + ' antwoordt ee
   (w.pid ? ' (pid ' + w.pid + ')' : '') + ' dan de eigen (pid ' + pid + '): een achtergebleven of vreemde server ' +
   'zou dan beproefd worden in plaats van deze boom');
 
+/* DE MAPPEN VAN EEN BEPROEVING DIE ZELF EEN SERVERLOG EN EEN GC-DUMP BIJHOUDT.
+   Die twee staan NAAST de datamap en nooit erin: de server weigert een datamap
+   waar al iets in staat terwijl store.db ontbreekt (server/db/sqlite-bron.js),
+   en het log gaat open voor hij start. De datamap zelf legt de server aan. Wie
+   de map vraagt, ruimt `wortel` op. */
+function proefmap(naam) {
+  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-' + naam + '-'));
+  return { wortel, datamap: path.join(wortel, 'data'), log: path.join(wortel, 'server.log'), gc: path.join(wortel, 'gc.json') };
+}
+
 /* De servers die nog niet zijn opgeruimd, en de ENE exit-haak die ze bij het
    afsluiten alsnog opruimt. Een instrument dat halverwege afbreekt hoort geen
    server en geen datamap achter te laten; daarvoor is een haak genoeg. */
@@ -245,4 +255,4 @@ async function start(opties) {
   return { basis, poort, datamap, kind, klaar, dood: false };
 }
 
-module.exports = { gereedschapsomgeving, start, vrijePoort, wachtTotOp, eigenServer, WORTEL };
+module.exports = { gereedschapsomgeving, proefmap, start, vrijePoort, wachtTotOp, eigenServer, WORTEL };

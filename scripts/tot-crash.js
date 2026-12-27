@@ -38,26 +38,24 @@
    Draai: node scripts/tot-crash.js   (env: TOTCRASH_RONDES, TOTCRASH_RONDE_MS,
    TOTCRASH_WERKERS, TOTCRASH_MAX_WERKERS, TOTCRASH_SEED, TOTCRASH_PORT). */
 'use strict';
-const { start: wegwerp } = require('./lib/wegwerpserver');
-const fs = require('fs'), os = require('os'), path = require('path');
+const { start: wegwerp, proefmap } = require('./lib/wegwerpserver');
+const fs = require('fs'), path = require('path');
 const http = require('http');
 const { beoordeelRonde } = require('./lib/verzadiging');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.TOTCRASH_PORT || 4091);
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-totcrash-'));
+const { wortel: PROEFMAP, datamap: TMP, log: SRVLOG, gc: GC_OUT } = proefmap('totcrash');
 const RONDES = Number(process.env.TOTCRASH_RONDES || 14);
 const RONDE_MS = Number(process.env.TOTCRASH_RONDE_MS || 9000);
 const BASIS = Number(process.env.TOTCRASH_WERKERS || 8);
 const MAX_WERKERS = Number(process.env.TOTCRASH_MAX_WERKERS || 1500);
-const SRVLOG = path.join(TMP, 'server.log');
 /* De ondergrond wordt NIET geraden maar afgeleid uit dezelfde schakelaar die
    de server gebruikt, precies zoals scripts/beproeving.js dat doet. */
 const DB = process.env.DATABASE_URL || process.env.PG_URL || '';
 const MODUS = DB ? 'postgres' : 'sqlite';
 /* Zonder wachtwoord: dit gaat naar een log dat mensen delen. */
 const DBNAAM = DB ? (String(DB).split('/').pop() || '').split('?')[0] : null;
-const GC_OUT = path.join(TMP, 'gc.json');
 
 let RNG = (Number(process.env.TOTCRASH_SEED) || 987654321) >>> 0;
 function rng() { RNG |= 0; RNG = (RNG + 0x6D2B79F5) | 0; let t = Math.imul(RNG ^ (RNG >>> 15), 1 | RNG); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -349,7 +347,7 @@ if (require.main !== module) { module.exports = {}; return; }
   // TOTCRASH_KEEPLOG=1 bewaart het serverlog (met de stacktraces van elke 5xx)
   // zodat je de kandidaat-bugs kunt naspeuren; anders ruimen we netjes op.
   if (process.env.TOTCRASH_KEEPLOG === '1') rij('serverlog bewaard', SRVLOG);
-  else { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} }
+  else { try { fs.rmSync(PROEFMAP, { recursive: true, force: true }); } catch (e) {} }
 
   if (breuk) {
     console.log('\n\x1b[1;31m[tot-crash] GEBROKEN in ronde ' + (breuk.ronde + 1) + ': ' + breuk.wat + '\x1b[0m');

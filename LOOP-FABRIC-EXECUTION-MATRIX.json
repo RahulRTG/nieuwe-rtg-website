@@ -142,7 +142,7 @@
       "blastRadius": {
         "sourceOwners": 5,
         "kernelModules": 199,
-        "mutationContracts": 321,
+        "mutationContracts": 322,
         "routes": 321,
         "screens": 8,
         "dataSchema": "eerst flowmanifest; geen runtime-opslag",
@@ -204,7 +204,7 @@
       "blastRadius": {
         "sourceOwners": 13,
         "kernelModules": 210,
-        "mutationContracts": 1094,
+        "mutationContracts": 1095,
         "routes": 1115,
         "screens": 30,
         "dataSchema": "versioned source targets en duurzame events waar zij ontbreken",

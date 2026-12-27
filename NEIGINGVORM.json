@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T01:54:19.509Z",
-    "commit": "940380464",
+    "op": "2026-12-27T02:33:47.619Z",
+    "commit": "bee7131d9",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -5945,6 +5945,7 @@
         "server/kern/mobiliteit/appbruglijst.js",
         "server/kern/mobiliteit/assets.js",
         "server/kern/mobiliteit/bestuurder.js",
+        "server/kern/mobiliteit/betaalbewijs.js",
         "server/kern/mobiliteit/cdt-export.js",
         "server/kern/mobiliteit/cdt-regime.js",
         "server/kern/mobiliteit/cdt-tijden.js",
@@ -11255,6 +11256,7 @@
         "test/overname.test.js",
         "test/ovhalte.test.js",
         "test/ovincheckcode.test.js",
+        "test/ovkaart-betalingsbewijs.test.js",
         "test/ovkaart.test.js",
         "test/ovroutes-ds.e2e.js",
         "test/padgrens.test.js",
@@ -13169,6 +13171,9 @@
         },
         {
           "pad": ".release/pr-voorbereiding/94e5d57a-3c20-4e89-adcf-ff516d2a5d60"
+        },
+        {
+          "pad": ".release/pr-voorbereiding/94ebbff6-732f-4c60-ad2b-f5b8d2d42995"
         },
         {
           "pad": ".release/pr-voorbereiding/96f619c6-34a9-47c2-ab44-5a68a7d801b4"

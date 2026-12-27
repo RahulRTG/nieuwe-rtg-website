@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3755 bestanden en 25268 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3756 bestanden en 25270 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3755 |
-| losse beweringen (`test(...)`) | 25268 |
+| toetsbestanden | 3756 |
+| losse beweringen (`test(...)`) | 25270 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 871 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 23 |
-| niets van beide | 255 |
+| niets van beide | 256 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3218 bestanden, 24230 beweringen.
+3218 bestanden, 24231 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3197,7 +3197,7 @@ toets omvalt.
 | `workspace-continuity-http.test.js` | 11 | -- | Real server, account login, session registry and SQLite owner. No fake member authority; these tests do not qualify PostgreSQL or the browser experience. |
 | `workspace-continuity-link.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `workspace-continuity-service.test.js` | 6 | -- | Real SQLite/account authority and fault injection at the service boundary. Session selection uses a registry double; full member auth is tested by HTTP. |
-| `workspace-continuity.test.js` | 14 | gezakt op `browser-export-weg#0` | WERKRUIMTEHERSTEL: lokale compositie hoort bij de oorspronkelijke sessie. Een accountwissel, logout of destroy sluit late antwoorden en uitgestelde opslag; een nieuwere gebruikerskeuze overleeft een ouder antwoord. |
+| `workspace-continuity.test.js` | 15 | gezakt op `browser-export-weg#0` | WERKRUIMTEHERSTEL: lokale compositie hoort bij de oorspronkelijke sessie. Een accountwissel, logout of destroy sluit late antwoorden en uitgestelde opslag; een nieuwere gebruikerskeuze overleeft een ouder antwoord. |
 | `workspace-contract.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `workspace-coordination.test.js` | 5 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `workspace-drop-flow.test.js` | 13 | -- | The actual browser controller with controlled transport and local snapshots. These tests cover client ordering, freshness and cancellation, not server authorization, DOM accessibility or physical-device application. |
@@ -3262,7 +3262,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-537 bestanden, 1038 beweringen.
+538 bestanden, 1039 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3778,6 +3778,7 @@ toets omvalt.
 | `werkvloer-modelvrij.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE WINKEL VAN DE RTFOUNDATION (/apps/foundation/winkel.html) IN EEN ECHTE BROWSER. kern/rtfos/winkel.js draagt vier grendels en test/rtfos-gift-ruil-routes.test.js beproeft ze over de draad: geen voorraad geen... |
 | `wonen-ds.e2e.js` | 4 | gezakt op `liegpoort /api/` | Voorbereide regressie van de drie Wonen-schermen. Nog niet uitgevoerd. |
+| `workspace-continuity-app.e2e.js` | 1 | -- | Complete app entry, real scanner manual input and two signed-in contexts. Synthetic SQLite pilot; no camera, installed PWA or physical-device claim. |
 | `workspace-continuity.e2e.js` | 1 | -- | Two independently authenticated browser contexts exercise the real composer, continuity controller and account HTTP owner. The module runtime/host is a small fixture; transfer actions use the mounted confirmation panel. |
 | `workspace-rechten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Het Second Screen in een echte browser: het toont een module pas als de SERVER de permissie gaf (kern/workspace-rechten.js), en niets daarvoor. Drie rondes met hetzelfde lid. |
 | `workspace-travel-accessibility.e2e.js` | 1 | gezakt op `liegpoort /api/` | Gerichte toegankelijkheidsproef voor de TravelOS Spatial-taak. Deze proef vervangt geen handmatige schermlezerkeuring. |

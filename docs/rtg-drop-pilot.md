@@ -46,6 +46,12 @@ blijven ongekwalificeerd. De eerdere afgewezen verkenningen staan in
 rtg-drop-fullapp-transfer-diagnostic.log, rtg-drop-fullapp-transfer-label.log
 en rtg-drop-fullapp-transfer-apply.log; zij worden niet als geslaagd geteld.
 
+De afrondende ronde op bron `865750a6d4` haalt 113/113 gerichte tests,
+alle statische huisregels en de deltapoort tegen de gestapelde PR-basis
+(`rtg-drop-workspace-fullapp-verification.log`). Registers zijn opnieuw
+uit de bestaande bronnen afgeleid. Geen volledige kandidaat-CI of
+productievrijgave; de genoemde rondes overlappen en worden niet opgeteld.
+
 ### CONTINUITY-herstel na herladen (27 december 2026)
 
 Vanaf basis `84f80f328b38d9c47af211bc54c1757e8af83cff` kan een eigen

@@ -223,7 +223,7 @@ weergavevoorkeur bewaard en bij navigatie/herladen teruggezet. Dit slaat geen
 persoonlijke context of autorisatie op. Wereldidentiteit en broninhoud blijven
 bestaan. Foto's zijn geen voorwaarde om een scherm te vullen.
 
-Dekking: de DS-controle telt nu 93 gemigreerde documenten. Ook de echte
+Dekking: de DS-controle telt nu 94 gemigreerde documenten. Ook de echte
 Berichten-, RTmail- en Mall-hosts laden uitsluitend DS en de lokale fonts.
 Hun inline stijlen en oude gedeelde vormlagen zijn vervangen; hun bestaande
 controllers en domeinroutes blijven eigenaar. Dit is geen kwalificatie van alle RTG-applicaties.
@@ -273,3 +273,22 @@ bezitten. Het formulier krijgt expliciete toegankelijke veldnamen. De browserpro
 controleert de echte host op drie breedtes en in drie modi, bewaart een lijst
 via Edge, leest haar na herladen terug en controleert de acties na tabwisseling.
 Dit is lokale ontwikkelvalidatie; de open release- en kwalificatiepunten blijven gelden.
+
+
+### Vervolg: aanbod, mand en retouren
+
+Het ledenscherm Commerce gebruikt dezelfde DS-root en Edge. De oude inline CSS
+is verwijderd. Aanbod en handelingen staan voorop; de volledige meting van de
+beschikbare mogelijkheden blijft bereikbaar onder een uitklapbare samenvatting.
+De lege mand krijgt een leesbare status met een duidelijke terugweg naar aanbod.
+
+Edge biedt toegang tot mand en retouren en gebruikt de bestaande wisbediening.
+Leegmaken is pas beschikbaar na een geladen, niet-lege mand. De browserketen
+gebruikt twee echte lokale verkopers, controleert de gescheiden afrekeningen,
+bereidt een retour voor zonder uitvoering en maakt de mand via Edge leeg.
+De server bevestigt daarna de lege mand. De bestaande afhandeling van vertraagde
+verkopersantwoorden en geweigerde retourstappen blijft beproefd.
+
+De schermmatrix omvat Commerce in drie thema's op mobiel, tablet en desktop,
+inclusief RTL en één Edge. Geen echte betaling, externe levering, volledige
+platformmigratie of productiekwalificatie wordt hiermee geclaimd.

@@ -1,0 +1,42 @@
+@layer rtg.component {
+.ds-handelsruimte .afrek{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem;margin-block-end:.8rem;}
+.ds-handelsruimte .afrek .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:.5rem;margin-block-end:.6rem;}
+.ds-handelsruimte .afrek .top h3{font-size:1.05rem;}
+.ds-handelsruimte .afrek .bedrag{font-family:var(--ds-letter-display);font-size:1.3rem;}
+.ds-handelsruimte .afrek .regel{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem;padding:.25rem 0;}
+.ds-handelsruimte .afrek .regel .l{color:var(--ds-inkt-zacht);}
+.ds-handelsruimte .afrek .btwr{font-size:.76rem;color:var(--ds-inkt-zacht);margin-block-start:.5rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.5rem;}
+.ds-handelsruimte .blok{color:var(--ds-accent);font-size:.82rem;margin-block-start:.4rem;}
+.ds-handelsruimte .deur{font-size:.8rem;color:var(--ds-inkt-zacht);margin-block-start:.55rem;}
+.ds-handelsruimte .stap{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.5rem;}
+.ds-handelsruimte .stap span{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-inkt-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.15rem .5rem;}
+.ds-handelsruimte .stap span.nu{border-color:var(--ds-detail-goud);color:var(--ds-detail-goud);}
+.ds-handelsruimte .klaar{border:1px dashed var(--ds-detail-goud);border-radius:0;padding:.6rem .8rem;margin-block-start:.6rem;font-size:.84rem;color:var(--ds-inkt-zacht);}
+.ds-handelsruimte .klaar b{color:var(--ds-inkt);}
+.ds-handelsruimte .deur a{color:var(--ds-detail-goud);text-decoration:none;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-handelsruimte .ga{font:inherit;font-size:.8rem;background:transparent;color:var(--ds-detail-goud);border:1px solid var(--ds-detail-goud);border-radius:0;padding:.3rem .9rem;cursor:pointer;margin-inline-end:.35rem;}
+.ds-handelsruimte .ga:hover:not(:disabled){background:var(--ds-detail-goud);color:var(--ds-grond);}
+.ds-handelsruimte .ga:focus-visible{outline:2px solid var(--ds-inkt);outline-offset:2px;}
+.ds-handelsruimte .ga:disabled{opacity:.45;cursor:not-allowed;border-color:var(--ds-lijnkleur);color:var(--ds-inkt-zacht);}
+.ds-handelsruimte .gaf{display:block;font-size:.74rem;color:var(--ds-inkt-zacht);margin-block-start:.1rem;}
+.ds-handelsruimte .vraag{display:flex;gap:.7rem;flex-wrap:wrap;margin-block-start:.6rem;padding-block-start:.55rem;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-handelsruimte .vraag label{display:flex;flex-direction:column;gap:.2rem;font-size:.74rem;color:var(--ds-inkt-zacht);}
+.ds-handelsruimte .vraag select, .ds-handelsruimte .vraag input{font:inherit;font-size:.84rem;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.3rem .5rem;}
+.ds-handelsruimte .vraag input{inline-size:5.5rem;}
+.ds-handelsruimte .vraag select:focus-visible, .ds-handelsruimte .vraag input:focus-visible{outline:2px solid var(--ds-detail-goud);outline-offset:1px;}
+.ds-handelsruimte .samen{border:1px dashed var(--ds-lijnkleur);border-radius:0;padding:.9rem 1rem;color:var(--ds-inkt-zacht);font-size:.86rem;line-height:1.6;}
+.ds-handelsruimte .samen b{color:var(--ds-inkt);font-weight:600;}
+.ds-handelsruimte .leeg{color:var(--ds-inkt-zacht);font-size:.9rem;padding:1.5rem 0;}
+.ds-handelsruimte .stuk{border:1px solid var(--ds-accent);border-radius:0;padding:.7rem .9rem;color:var(--ds-accent);font-size:.84rem;margin-block-end:1rem;}
+.ds-handelsruimte .z-onder{margin-block-end:1rem;}
+.ds-handelsruimte .z-rechts{margin-inline-start:auto;}
+.ds-handelsruimte .meter .n .van{font-size:.8rem;color:var(--ds-inkt-zacht);}
+.ds-handelsruimte h3.kop-lijst{font-size:.95rem;margin:.4rem 0 .7rem;}
+.ds-handelsruimte h3.kop-lijst.verder{margin-block-start:1.6rem;}
+.ds-handelsruimte h3.kop-lijst .n{color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst);font-size:.72rem;}
+.ds-handelsruimte .z-boven{margin-block-start:.8rem;}
+.ds-handelsruimte .acties input.ref{min-inline-size:13rem;}
+.ds-handelsruimte .acties input.bedrag{inline-size:8rem;}
+.ds-handelsruimte .retourvorm input.breed{inline-size:100%;margin-block-start:.4rem;}
+.ds-handelsruimte #melding{position:fixed;inset-inline-start:50%;transform:translateX(-50%);inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));background:var(--ds-oppervlak-sterk);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);padding:var(--ds-ruimte-4);max-inline-size:90%;opacity:0;pointer-events:none;z-index:9600;}
+}

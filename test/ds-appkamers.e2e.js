@@ -10,7 +10,7 @@ test.before(async () => {
   browser = await pw.chromium.launch(browserOpties(pw));
 });
 test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
-for (const route of ['/apps/comm.html', '/apps/rtmail.html', '/apps/mall.html', '/apps/mijnmall.html']) {
+for (const route of ['/apps/comm.html', '/apps/rtmail.html', '/apps/mall.html', '/apps/mijnmall.html', '/apps/commerce.html']) {
   test(route + ' gebruikt één DS en Edge in drie modi op mobiel, tablet en desktop', { skip }, async () => {
     const page = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' });
     const errors = letOpFouten(page, []);

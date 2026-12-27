@@ -6,10 +6,8 @@
    `sslmode=require` versleutelt zonder de server te authenticeren en is daarom
    in productie geen veilige stand.
 
-   Plaintext blijft uitsluitend mogelijk op de twee vaste Compose-servicenamen
-   uit deze repository en op de lokale machine. Dit is bewust geen env-
-   allowlist: een omgevingsvariabele waarmee elke willekeurige host "intern"
-   kan worden genoemd zou dezelfde poort weer openen.
+   Plaintext blijft uitsluitend mogelijk op de vaste Compose-servicenamen uit
+   deze repository en op de lokale machine (../lib/interne-host.js).
 
    Welke sleuteluitwisseling de lijn gebruikt, staat ook in de URL: `tlsbeleid`.
    De database hoeft niet van RTG te zijn, dus de standaard is `voorkeur`: hybride
@@ -22,34 +20,17 @@
 
 const fs = require('fs');
 const path = require('path');
-const net = require('net');
 const crypto = require('crypto');
+const hosts = require('../lib/interne-host');
 
-const INTERNE_HOSTS = new Set(['localhost', 'postgres', 'keurpostgres']);
 const GELDIGE_MODI = new Set(['', 'disable', 'require', 'verify-ca', 'verify-full']);
 const TLSBELEID = ['hybride', 'voorkeur', 'klassiek'];
 const VLOEREN = ['TLSv1.3', 'TLSv1.2'];
 const INLOG = ['scram-sha-256', 'md5', 'password', 'none'];
 const KANAALBINDING = ['prefer', 'require', 'disable'];
 
-function hostSchoon(host) {
-  let h = String(host || '').trim().toLowerCase();
-  if (h.startsWith('[') && h.endsWith(']')) h = h.slice(1, -1);
-  return h.replace(/\.$/, '');
-}
-
-function isLoopback(host) {
-  const h = hostSchoon(host);
-  if (h === '::1') return true;
-  if (net.isIP(h) !== 4) return false;
-  const eerste = Number(h.split('.')[0]);
-  return eerste === 127;
-}
-
-function isInterneHost(host) {
-  const h = hostSchoon(host);
-  return INTERNE_HOSTS.has(h) || isLoopback(h);
-}
+const { hostSchoon } = hosts;
+const isInterneHost = host => hosts.isInterneHost(host, 'postgres');
 
 /* Buiten productie mag een server ook niets vragen (trust, peer): zo draait een
    testdatabase. In productie is een database die iedereen binnenlaat een fout. */
@@ -170,6 +151,6 @@ function eisProductieTransport(opts, cfg, env) {
 }
 
 module.exports = {
-  INTERNE_HOSTS, hostSchoon, isInterneHost, ontleedUrl, inlogKeuze,
+  hostSchoon, isInterneHost, ontleedUrl, inlogKeuze,
   keurCaPem, leesCaBestand, keurProductieUrl, eisProductieTransport
 };

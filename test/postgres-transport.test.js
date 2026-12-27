@@ -66,7 +66,7 @@ test('config: plaintext is alleen lokaal of op de vaste Compose-hosts toegestaan
   for (const host of ['localhost', '127.0.0.1', 'postgres', 'keurpostgres']) {
     assert.deepEqual(keur(url(host)).fouten, [], host + ' hoort binnen de gesloten interne policy');
   }
-  for (const host of ['db', 'postgres.internal', '10.0.0.8', '192.168.1.8']) {
+  for (const host of ['db', 'redis', 'postgres.internal', '10.0.0.8', '192.168.1.8']) {
     assert.ok(keur(url(host)).fouten.some(f => /externe PostgreSQL-host/i.test(f)), host + ' mag niet stil intern heten');
   }
 });

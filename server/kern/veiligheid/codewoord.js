@@ -25,7 +25,15 @@
    mag midden in een normale mededeling staan. Dat kan met een afdruk door
    over de woorden te schuiven in vensters van precies zoveel woorden als de
    zin lang is. */
+/* VAN WELKE SLEUTEL DE AFDRUK IS. Na een andere RTG_SECRET_KEY slaat de zin geen alarm
+   meer en zei het scherm nog "ingesteld". Met dit merk vraagt het om een nieuwe. */
+const keurmerk = kluis => {
+  const merk = () => kluis.sign('codewoord-merk').slice(0, 16);
+  return { merk, vervallen: c => c.merk != null && c.merk !== merk() };
+};
+
 module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
+  const { merk, vervallen } = keurmerk(kluis);
   const nu = () => new Date().toISOString();
   const MIN_WOORDEN = 3;
   const MAX_WOORDEN_BERICHT = 120;   // langere berichten kappen we af; geen rekenwerk verspillen
@@ -49,12 +57,6 @@ module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
       .update(kluis.sign(deelWoorden.join(' ')) + '|' + deelWoorden.join(' '))
       .digest('hex');
   }
-
-  /* VAN WELKE SERVERSLEUTEL DE AFDRUK IS. Vervangt iemand RTG_SECRET_KEY, dan klopt geen
-     afdruk meer: de zin slaat geen alarm en het scherm bleef zeggen dat hij was ingesteld.
-     Met dit merk vraagt het scherm om een nieuwe. */
-  const merk = () => kluis.sign('codewoord-merk').slice(0, 16);
-  const vervallen = c => c.merk != null && c.merk !== merk();
 
   const gelijk = (a, b) => {
     const A = Buffer.from(String(a), 'utf8'), B = Buffer.from(String(b), 'utf8');
@@ -186,3 +188,4 @@ module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
 
   return { codewoordZetten, codewoordStand, codewoordSchakel, codewoordWissen, codewoordCheck, codewoordProef };
 };
+module.exports.keurmerk = keurmerk;

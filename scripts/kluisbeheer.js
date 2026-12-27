@@ -56,6 +56,8 @@ let ringBij = null;   // het pad van vault.ring, zodra de nieuwe sleutel erin st
    niets, en een rotatie daarmee zet twee vreemde sleutels in de ring van de app. */
 function eisSleutel(gedeeld) {
   const map = process.env.RTG_DATA_DIR || path.join(__dirname, '..', 'server', 'data');
+  const vreemd = require('./lib/datamap-eigenaar')(map);
+  if (vreemd) throw new Error(vreemd);
   const er = naam => fs.existsSync(path.join(map, naam));
   if (!process.env.RTG_VAULT_KEY && !er('vault.key') && (gedeeld || er('rtg.db')))
     throw new Error('RTG_VAULT_KEY staat niet in deze omgeving en er is geen vault.key in ' + map + '. Draai dit met dezelfde omgeving als de app.');

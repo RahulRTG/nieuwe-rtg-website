@@ -11,8 +11,9 @@
    - wat een app intussen schrijft, blijft staan.
 
    MUTATIES die zijn gedraaid (LAT.md regel 2) en die elk een toets laten zakken: zonder
-   sleutel doorgaan, met een vreemde sleutel doorgaan, het geheimenbestand niet lezen,
-   zwijgen over RTG_VAULT_RING, de oude waarde uit de UPDATE.
+   sleutel doorgaan, met een vreemde sleutel doorgaan, de eigenaar van de datamap niet
+   controleren, het geheimenbestand niet lezen, zwijgen over RTG_VAULT_RING, de oude
+   waarde uit de UPDATE.
 
    Draai los: node --test test/kluisbeheer.test.js */
 'use strict';
@@ -49,7 +50,7 @@ const kolommen = map => {
   try { return db.prepare('SELECT * FROM users ORDER BY id').all(); } finally { db.close(); }
 };
 
-test('zonder de sleutel van de app, of met een vreemde, verandert er niets en komt er geen sleutel bij', t => {
+test('zonder de sleutel of de gebruiker van de app verandert er niets en komt er geen sleutel bij', t => {
   const map = metLid(t), voor = kolommen(map), lijst = fs.readdirSync(map).sort();
   for (const args of [[], ['--migreer'], ['--roteer']]) {
     const r = beheer(map, { RTG_VAULT_KEY: '' }, ...args);
@@ -57,6 +58,14 @@ test('zonder de sleutel van de app, of met een vreemde, verandert er niets en ko
     assert.match(r.tekst, /RTG_VAULT_KEY staat niet in deze omgeving en er is geen vault\.key/);
     assert.deepEqual(fs.readdirSync(map).sort(), lijst, args + ': er is een bestand bijgekomen');
   }
+  // als root over de datamap van de app kan zij haar eigen database daarna niet meer lezen
+  const root = process.getuid() === 0;
+  if (root) fs.chownSync(map, 1000, 1000);
+  const ander = beheer(map, root ? {} : { RTG_DATA_DIR: '/usr' }, '--roteer');
+  if (root) fs.chownSync(map, 0, 0);
+  assert.equal(ander.status, 1); assert.match(ander.tekst, /is van gebruiker \d+ en dit draait als \d+/);
+  assert.deepEqual(fs.readdirSync(map).sort(), lijst);
+
   const vreemd = { RTG_VAULT_KEY: crypto.randomBytes(32).toString('hex') };
   for (const args of [['--migreer'], ['--roteer']]) {
     const r = beheer(map, vreemd, ...args);

@@ -61,11 +61,8 @@ function vooraf() {
   if (args.some(a => a !== '--hersleutel')) throw new Stop('Onbekende optie: ' + args.join(' ') + '. Alleen --hersleutel bestaat; zonder optie wordt er geteld.');
   if (!hersleutel) return;
   if (!kluis.AAN) throw new Stop('RTG_ENC_KEY staat niet in deze omgeving. Draai dit met dezelfde omgeving als de app.');
-  /* Een bestand dat hier opnieuw wordt neergezet krijgt de gebruiker van dit proces.
-     Als root over de datamap van de app kan zij haar eigen gegevens niet meer lezen. */
-  const eigenaar = fs.existsSync(DATA_DIR) && process.getuid ? fs.statSync(DATA_DIR).uid : null;
-  if (eigenaar !== null && eigenaar !== process.getuid())
-    throw new Stop('De datamap ' + DATA_DIR + ' is van gebruiker ' + eigenaar + ' en dit draait als ' + process.getuid() + '. Draai het als die gebruiker.');
+  const vreemd = require('./lib/datamap-eigenaar')(DATA_DIR);
+  if (vreemd) throw new Stop(vreemd);
 }
 
 // Hooguit eens per twee seconden, zodat een lange ronde laat zien dat hij loopt.

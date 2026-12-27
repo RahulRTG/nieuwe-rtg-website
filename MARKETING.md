@@ -198,9 +198,10 @@ een goedkeuring ook voor een tekst die een collega net had veranderd. Nu:
   tabblad Concepten (`public/apps/leverancier-rtmail-concepten.js`) en wijst de
   kaart op de balie naar precies dat ene concept. Versturen bewaart eerst wat er
   op het scherm staat, en teruggaan naar de lijst doet dat ook als er iets is
-  gewijzigd; lukt dat niet, dan blijft het concept open met de reden. Een
-  herinnering heeft de klant al als ontvanger als RTG zeker weet wie dat is: een
-  lid of een zaak op de factuur. Bij een getypte naam kiest u zelf.
+  gewijzigd. Lukt dat niet, of schreef een ander scherm intussen in hetzelfde
+  concept, dan blijft het open met de reden. Een herinnering heeft de klant al
+  als ontvanger als RTG zeker weet wie dat is: een lid of een zaak op de factuur.
+  Bij een getypte naam kiest u zelf.
 - *Een weigering is geen besluit.* Lukt de uitgang niet, dan wacht het voorstel
   weer, met de reden, en kan het opnieuw. Een besluit dat lukte is een eindpunt.
   Zolang een uitgang bezig is, neemt niemand er een tweede besluit bij.

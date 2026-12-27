@@ -53,7 +53,10 @@ module.exports = (ctx) => {
     // Open koopvoorwaarden mogen na vergeten geen kaart meer uitgeven.
     // Pay behoudt zijn eigen betaalbron; we reconstrueren deze aankoop niet.
     const aankopen = opslag.bak('mobKaartAankopen');
-    for (const [id, a] of Object.entries(aankopen)) if (a?.kaart?.key === key) delete aankopen[id];
+    for (const [id, a] of Object.entries(aankopen))
+      if (a?.kaart?.key === key) aankopen[id] = { vergeten: true };
+    // Alleen de gebruikte aankoop-id blijft bezet: een wachtende koper kan
+    // gewiste voorwaarden niet onder dezelfde identiteit opnieuw reserveren.
     const fav = opslag.bak('mobFavorieten');
     const plekken = Array.isArray(fav[key]) ? fav[key].length : 0;
     delete fav[key];

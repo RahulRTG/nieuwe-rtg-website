@@ -13,10 +13,10 @@ const halte = h => h ? h.id : null;
 
 module.exports = ({ bewerkCollectie, pay }) => async invoer => {
   // Losse waarden vóór iedere await, ook wanneer de aanroeper later wijzigt.
-  const nieuw = kopie(invoer), { kaart, beweging, vanaf } = nieuw;
+  const nieuw = { versie: 1, ...kopie(invoer) }, { kaart, beweging, vanaf } = nieuw;
   const past = k => k && ['key', 'vervoerder', 'lijnId', 'product'].every(v => k[v] === kaart[v]) &&
     halte(k.van) === halte(kaart.van) && halte(k.naar) === halte(kaart.naar) && (!vanaf || k.geldigVan === vanaf);
-  const koopGeldig = a => a && a.kaart?.id === kaart.id && a.kaart.codenaam === kaart.codenaam &&
+  const koopGeldig = a => a && a.versie === 1 && a.kaart?.id === kaart.id && a.kaart.codenaam === kaart.codenaam &&
     Number.isSafeInteger(a.kaart.prijs) && a.kaart.prijs > 0 &&
     ['geldigVan', 'geldigTot'].every(v => typeof a.kaart[v] === 'string' &&
       Number.isFinite(Date.parse(a.kaart[v])) && new Date(a.kaart[v]).toISOString() === a.kaart[v]) &&
@@ -27,20 +27,22 @@ module.exports = ({ bewerkCollectie, pay }) => async invoer => {
   const lees = data => {
     const k = data.mobKaartjes.find(k => k.id === kaart.id);
     if (k) return past(k) ? { ok: true, herhaald: true, kaart: kopie(k) } : conflict();
+    if (!Object.hasOwn(data.mobKaartAankopen, kaart.id)) return null;
     const a = data.mobKaartAankopen[kaart.id];
-    if (!a) return null;
+    if (!a || a.vergeten || a.versie !== 1) return onzeker();
     if (!past(a.kaart)) return conflict();
     return koopGeldig(a) ? { aankoop: kopie(a) } : onzeker();
   };
   const transactie = (werk, duurzaam = false) => bewerkCollectie(CONTRACT, werk, { duurzaam });
   try {
-    let r = await transactie(lees);
+    let r = await transactie(lees), magNieuw = false;
     if (r?.error) return r;
     if (!r) {
       // Een oude betaling zonder koopbron bewijst nooit het oorspronkelijke
       // traject of tijdvak. Ook een onbereikbare lookup laat geen nieuwe koop toe.
       const oud = await pay.boekBekend(beweging);
-      if (!afwezig(oud)) {
+      magNieuw = Boolean(afwezig(oud));
+      if (!magNieuw) {
         // Een gelijktijdige koper kan de bron inmiddels hebben vastgelegd.
         r = await transactie(lees);
         if (!r) return onzeker();
@@ -50,6 +52,7 @@ module.exports = ({ bewerkCollectie, pay }) => async invoer => {
     r = await transactie(data => {
       const al = lees(data);
       if (al) return al;
+      if (!magNieuw) return onzeker();
       data.mobKaartAankopen[kaart.id] = nieuw;
       return { aankoop: kopie(nieuw) };
     }, true);

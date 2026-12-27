@@ -47,7 +47,6 @@ module.exports = (ctx) => {
      kaartje voor een later tijdvak, en de overeenkomst moet DAN gelden. */
   async function kaartKoop(session, body = {}, intern = {}) {
     const start = intern.vanaf ? new Date(Date.parse(intern.vanaf) - 15 * 60000) : new Date();
-    ensureKaartjes();
     const product = schoon(body.product, 20);
     const p = PRODUCTEN[product];
     if (!p) return { status: 400, error: 'Kies een product: ' + Object.keys(PRODUCTEN).join(', ') };

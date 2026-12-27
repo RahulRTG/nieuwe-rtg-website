@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-27T12:53:15.959Z",
-    "commit": "03cac005b73b9d42871ab1033861a26b1cd628c5",
+    "op": "2026-12-27T18:04:14.069Z",
+    "commit": "ca4c7947a8a84d8886e93f303a3bd9966c442fad",
     "broncommit": null,
-    "routesToen": 5761
+    "routesToen": 5763
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 3,
+    "aantalBestanden": 4,
     "bestanden": [
       {
         "pad": "routejournaal.oud",
@@ -25,6 +25,11 @@
         "pad": "jscript",
         "bytes": 380,
         "sha256": "64a6f9db6287270d28ea85152653a2195b37b989ba03bd98132a42e094655ba6"
+      },
+      {
+        "pad": "journaal.twee",
+        "bytes": 76922,
+        "sha256": "15a0a92e4099e88e7f9d46960b471312cd324b073e47de3948fcd19256b8b5a9"
       }
     ],
     "suiteStatus": null
@@ -384,6 +389,7 @@
     "POST /api/bedrijf/werkruimte/entiteit",
     "POST /api/bedrijf/werkruimte/maak",
     "POST /api/bedrijf/werkruimte/tekenwijze",
+    "POST /api/bedrijf/werkruimte/zaakafdelingen",
     "POST /api/bedrijf/zaakregie",
     "POST /api/bedrijf/zoek",
     "POST /api/beraad/heropen",
@@ -672,6 +678,7 @@
     "POST /api/concern/entiteit/onderneming",
     "POST /api/concern/entiteit/registratie",
     "POST /api/concern/entiteit/verwijder",
+    "POST /api/concern/entiteit/werkruimte/los",
     "POST /api/concern/entiteiten",
     "POST /api/concern/feit/beeindig",
     "POST /api/concern/feit/duid",

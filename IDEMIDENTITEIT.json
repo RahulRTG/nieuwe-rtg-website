@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-26T21:17:15.642Z",
-    "commit": "4a5a5dca2",
+    "op": "2026-12-27T18:04:26.787Z",
+    "commit": "ca4c7947a",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 4,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v26.15.0"
   },
@@ -87,7 +87,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 68,
+      "regel": 72,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -108,7 +108,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 86,
+      "regel": 90,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [

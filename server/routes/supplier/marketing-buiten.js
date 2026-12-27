@@ -16,9 +16,9 @@ module.exports = (kern, marketing, uitgangen) => {
   const research = require('../../kern/marketing/research')({ pipeline: marketing.pipeline,
     bron: { markt: (c) => zk().markt(c), klussen: (c, nu) => zk().klussen(c, nu) } });
 
-  uitgangen.aanvragen = async (code, v) => {
+  uitgangen.aanvragen = async (code, v, aanroep) => {
     if (v.concept.length > outreach.MAX_TEKST) return { error: 'een reactie in de Mall is hooguit ' + outreach.MAX_TEKST + ' tekens; maak hem korter' };
-    const r = await zk().aanvraagReageer(code, (v.aanvraag || {}).id, v.concept);
+    const r = await zk().aanvraagReageer(code, (v.aanvraag || {}).id, v.concept, aanroep && aanroep.actueel);
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als reactie bij de aanvraag van ' + ((v.aanvraag && v.aanvraag.klant) || 'het lid') + ' gezet; het lid kiest zelf' };
   };
 

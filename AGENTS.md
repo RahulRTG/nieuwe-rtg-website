@@ -10,7 +10,7 @@ Website + ledenportaal + app (PWA) voor Rahul Travel Group (RTG) — een members
 
 ## Documenten
 
-Samenvattingen en agentwerkregels staan in `DOCUMENTENKAART.md`, dat niet vanzelf laadt. Lees alleen het document van je onderwerp, niet alles.
+Samenvattingen en agentwerkregels (lees die verplicht) staan in `DOCUMENTENKAART.md`, dat niet vanzelf laadt. Lees alleen het document van je onderwerp.
 
 - `PLATFORM.md` bevat de super-app-regel
 - `SCHERMEIGENAAR.json` zegt per zichtbare functie wie de eigenaar is
@@ -171,8 +171,6 @@ De eerdere **statische versie** (losse HTML-bestanden in de root + Vercel `api/c
 - Bij CSS-zoek-vervang: daarna clamp()/calc()-waarden en brace-balans controleren (eerder misgegaan)
 
 ## Workflow-voorkeur
-
-Lees verplicht de werkafspraken onder **Gericht en overdraagbaar werken** in `DOCUMENTENKAART.md`.
 
 Bij twijfel over een designkeuze: klein en omkeerbaar voorstellen, niet meteen hele bestanden herschrijven. Laat zien wat er verandert voordat je doorpakt naar de volgende pagina.
 

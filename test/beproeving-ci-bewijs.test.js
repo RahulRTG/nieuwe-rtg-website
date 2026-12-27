@@ -184,13 +184,17 @@ test('de export VERWACHTE_COMMIT dient alleen de toegestane lijst van de Slotsui
     }
   };
   for (const rel of ['scripts', 'server']) loop(rel);
-  assert.deepEqual(gebruik, [['scripts/slotsuite.js',
+  /* De prestatieproducent gebruikt het hele beoordelingscontract, maar niet deze export. */
+  const producent = ['scripts/performance-debt.js', "const C = require('./beproeving-ci-bewijs');"];
+  assert.doesNotMatch(fs.readFileSync(path.join(wortel, producent[0]), 'utf8'), /VERWACHTE_COMMIT/);
+  assert.deepEqual(gebruik, [producent, ['scripts/slotsuite.js',
     "const VOOR_DE_STORM = new Map([['npm ci', []], ['node scripts/beproeving-ci-bewijs.js --voorbereiden', [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);"]]);
   /* Elke vermelding van het script: het patroon van de bewijsladder (een
      regex, geen pad), de opdracht van de binding in de kop en in de lijst van
      de Slotsuite, en de ene require. */
   assert.deepEqual(vermeldingen.map(v => v.join(' :: ')).sort(), [
     'scripts/bewijsladder.js :: /beproeving-ci-bewijs\\.js$/]',
+    "scripts/performance-debt.js :: require('./beproeving-ci-bewijs');",
     "scripts/slotsuite.js :: [require('./beproeving-ci-bewijs').VERWACHTE_COMMIT]]]);",
     'scripts/slotsuite.js :: scripts/beproeving-ci-bewijs.js',
     'scripts/slotsuite.js :: scripts/beproeving-ci-bewijs.js']);

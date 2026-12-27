@@ -52,7 +52,11 @@ test('de workflow accepteert uitsluitend compleet bronbewijs op haar verwachte p
 
 function producentRapport(t, runner = false) {
   const R = require('../scripts/lib/voorbereidingsrapport');
-  const root = omgeving(t), normBytes = fs.readFileSync(path.join(__dirname, '../NORM.json'));
+  /* De echte norm heeft deze drie schulden inmiddels ingelost. De fixture zet de
+     twee waarden terug op de stand waarin ze openstonden: daar gaat dit bewijs over. */
+  const root = omgeving(t), fixtureNorm = JSON.parse(fs.readFileSync(path.join(__dirname, '../NORM.json')));
+  Object.assign(fixtureNorm.prestatie, { p99Ms: 233, eventLoopP99Ms: 97.9 });
+  const normBytes = Buffer.from(JSON.stringify(fixtureNorm, null, 2));
   fs.writeFileSync(path.join(root, 'NORM.json'), normBytes);
   if (runner) {
     fs.appendFileSync(path.join(root, '.gitignore'), 'node_modules/\n');

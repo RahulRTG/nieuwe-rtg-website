@@ -262,7 +262,7 @@ test('evaluate leest het startmanifest, de eigen meetbytes en de echte procesafl
    artifacts/, en dat is geen vuil van de checkout. De fixture is daarom als
    deze repo: BEPROEVING.json en LAATSTE_METING.json gevolgd, artifacts/ niet
    genegeerd. */
-test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', () => {
+test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', t => {
   const { prepare } = require('../scripts/performance-debt');
   const { execFileSync } = require('node:child_process');
   const W = require('../scripts/lib/werkstroom');
@@ -271,15 +271,21 @@ test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', (
   const repo = fs.mkdtempSync(path.join(TMP, 'repo-'));
   git(repo, 'init', '-q'); git(repo, 'config', 'user.email', 'proef@rtg.invalid'); git(repo, 'config', 'user.name', 'proef');
   for (const naam of ['NORM.json', 'BEPROEVING.json', 'LAATSTE_METING.json']) fs.writeFileSync(path.join(repo, naam), '{}\n');
-  git(repo, 'add', '.'); git(repo, 'commit', '-q', '-m', 'basis');
+  fs.mkdirSync(path.join(repo, 'node_modules')); fs.writeFileSync(path.join(repo, 'node_modules/.package-lock.json'), '{}\n');
+  git(repo, 'add', '-f', '.'); git(repo, 'commit', '-q', '-m', 'basis');
   /* Na elke prepare terug naar de commit, alleen in deze wegwerprepo's. */
   const terug = root => { git(root, 'reset', '-q', '--hard'); git(root, 'clean', '-qfdx'); };
   const kopie = path.join(TMP, 'ondiep');
   git(TMP, 'clone', '-q', '--depth=1', 'file://' + repo, kopie);
   const env = extra => Object.assign({ RTG_PERFORMANCE_COMMIT: git(repo, 'rev-parse', 'HEAD'), RTG_STORE: 'sqlite',
-    DATABASE_URL: '', PG_URL: '', SMTP_URL: '', ANTHROPIC_API_KEY: '' }, extra);
+    RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1', DATABASE_URL: '', PG_URL: '', SMTP_URL: '', ANTHROPIC_API_KEY: '' }, extra);
+  /* Het bewijs van de voorbereiding heeft een eigen toets (voorbereidingsbewijs);
+     hier gaat het alleen om wat prepare over de checkout opschrijft. */
+  const V = require('../scripts/voorbereidingsbewijs'), echt = V.producentbewijs, werkstroom = 'b'.repeat(40);
+  V.producentbewijs = () => ({ rapportHash: 'c'.repeat(64), herkomst: { workflowCommit: werkstroom } });
+  t.after(() => { V.producentbewijs = echt; });
   const isolatie = (root, extra) => {
-    const m = prepare(root, env(extra));
+    const m = prepare(root, env({ RTG_PERFORMANCE_WORKFLOW_COMMIT: werkstroom, ...extra }));
     const opgeslagen = JSON.parse(fs.readFileSync(path.join(root, 'artifacts', 'performance-debt', 'RUN-IDENTITY.json'), 'utf8'));
     assert.equal(opgeslagen.isolation, m.isolation);
     assert.equal(fs.existsSync(path.join(root, 'BEPROEVING.json')), false, 'prepare haalde de vorige meting weg');
@@ -294,12 +300,18 @@ test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', (
     assert.match(vol, /DATABASE_URL empty, PG_URL empty, SMTP_URL empty, ANTHROPIC_API_KEY empty/);
     assert.match(isolatie(kopie, extra), /shallow history, clean/, 'een ondiepe checkout zoals de keten hem maakt');
   }
+  /* Een andere opslag, een gevulde sleutel of een vuile boom wordt geen notitie
+     meer maar een weigering, zonder uitvoermap en zonder de sleutel te noemen. */
+  const weigert = (extra, patroon) => assert.throws(() => isolatie(repo, extra), e => {
+    assert.match(e.message, patroon);
+    assert.doesNotMatch(e.message, /sk-geheim/, 'een sleutel staat er nooit met zijn waarde');
+    assert.equal(fs.existsSync(path.join(repo, 'artifacts')), false);
+    return true;
+  });
+  weigert({ RTG_STORE: 'postgres' }, /werklast: RTG_STORE/);
+  weigert({ ANTHROPIC_API_KEY: 'sk-geheim' }, /werklast: ANTHROPIC_API_KEY/);
   fs.writeFileSync(path.join(repo, 'los.txt'), 'niet vastgelegd\n');
-  const vuil = isolatie(repo, { ANTHROPIC_API_KEY: 'sk-geheim', RTG_STORE: 'postgres' });
-  assert.match(vuil, /1 uncommitted path/);
-  assert.match(vuil, /store postgres/);
-  assert.match(vuil, /ANTHROPIC_API_KEY set/);
-  assert.doesNotMatch(vuil, /sk-geheim/, 'een sleutel staat er bij naam, nooit met zijn waarde');
+  weigert({}, /wijzigingen buiten de benoemde meetuitvoer/);
   /* En de afleiding leest geen waarde van de runner: de rijen van het script in
      ronde.yml houden runnerwaarde leeg. */
   const rijen = W.poorten().filter(g => g.doel === 'scripts/performance-debt.js' && g.soort === 'toets');

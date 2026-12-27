@@ -27,7 +27,7 @@ function inspecteer() {
   assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').at(-1));
 }
 test.before(async () => {
-  const seed = spawnSync(process.execPath, ['-e', "const a=require('./server/accounts');a.init();" +
+  const seed = spawnSync(process.execPath, ['-e', "require('./server/db').load();const a=require('./server/accounts');a.init();" +
     "for(const email of ['abonnement-http@example.test','voorstel-http@example.test']){" +
     "const u=a.createUserSync({email,realName:'Synthetisch lid',password:'proefwachtwoord123',tier:'guest'});" +
     "a.saveMemberState(u.id,{geboren:'1990-01-01',invoices:[]});}a.checkpoint();"],

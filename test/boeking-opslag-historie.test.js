@@ -122,7 +122,7 @@ if (process.argv[2] === KIND) {
     return JSON.parse(uit.trim().split('\n').at(-1));
   }
   for (const [vorm, naam] of [['vol', 'exact vol geladen venster'], ['bekend', 'ruimte achter een bekende eerste ledgerpagina']]) {
-    test('Boekinghistorie: verse worker herstelt oudere actieve afspraak bij ' + naam, { timeout: 30000 }, t => {
+    test('Boekinghistorie: verse worker weigert een gat in de oudere actieve afspraken bij ' + naam, { timeout: 30000 }, t => {
       const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-boeking-historie-'));
       t.after(() => fs.rmSync(map, { recursive: true, force: true }));
       const datum = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
@@ -131,13 +131,22 @@ if (process.argv[2] === KIND) {
       assert.equal(fs.existsSync(path.join(map, 'grootboek.db')), true);
       assert.equal(gemaakt.geladenRefs.includes(ACTIEF), false);
       assert.equal(gemaakt.geladenRefs.length, vorm === 'vol' ? 2 : 1);
-      const vers = draai('lees', vorm, datum, map);
-      assert.deepEqual(vers.oud, gemaakt.oud, 'een ander proces leest dezelfde historische ledgerafspraak');
-      assert.deepEqual(vers.meldingen, []); assert.deepEqual(gemaakt.meldingen, []);
-      assert.deepEqual(vers.na.ander, { refs: [ANDER], tijden: [] }, 'de andere zaak houdt uitsluitend haar eigen afspraak');
-      assert.deepEqual(vers.na.eigen.volgendeDag, ['09:00'], 'de oude afspraak blokkeert geen andere datum');
-      assert.deepEqual(vers.na.eigen, { opRef: vers.oud, viaZaak: vers.oud, tijden: [], volgendeDag: ['09:00'] },
-        'ledgeraanwezigheid alleen houdt de afspraak niet operationeel vindbaar; topup: ' + JSON.stringify(vers.verslag.boekingen));
+      /* Een actieve afspraak die alleen nog in het grootboek staat, is een
+         onverklaard gat (server/db/tx/boekingenbron.js). Een verse worker vult
+         dat niet stil aan en begint er ook niet omheen: hij weigert te starten
+         met de reden, en laat beide bronnen byte voor byte staan. */
+      const lees = () => {
+        const { DatabaseSync } = require('node:sqlite'), uit = {};
+        for (const [bestand, sql] of [['store.db', "SELECT val,ver,deleted FROM kv WHERE key='boekingen'"], ['grootboek.db', 'SELECT * FROM tx_ledger ORDER BY 1,2']]) {
+          const db = new DatabaseSync(path.join(map, bestand), { readOnly: true });
+          try { uit[bestand] = db.prepare(sql).all().map(r => ({ ...r })); } finally { db.close(); }
+        }
+        return uit;
+      };
+      const voor = lees();
+      assert.equal(voor['grootboek.db'].length, 3, 'de oudere afspraak staat er nog');
+      assert.throws(() => draai('lees', vorm, datum, map), e => /ledgerref ontbreekt onverklaard in KV/.test(String(e.stderr)));
+      assert.deepEqual(lees(), voor, 'de weigering verandert geen van beide bronnen');
     });
   }
 }

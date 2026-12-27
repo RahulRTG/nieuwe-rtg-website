@@ -90,6 +90,7 @@ function fixture() {
   hoofd.ownerDocument = document;
   Object.values(knoppen).forEach(el => { el.ownerDocument = document; el._root = true; });
   let id = 0, antwoord = () => Promise.resolve({ ok: true, via: 'werklijst' });
+  window.RTGWebReceptLink = require('../../public/shared/webrecept-link'); // laadt browser.html ook
   const ctx = { window, document, $: document.querySelector,
     api: (url, body) => { verzoeken.push({ url, body }); return antwoord(url, body); },
     RTGId: voor => voor + '-' + (++id), meld: tekst => meldingen.push(tekst),

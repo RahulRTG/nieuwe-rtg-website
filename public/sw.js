@@ -1,6 +1,6 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-0bd6a17e';
+const CACHE = 'rtg-app-fe43a8c6';
 const SHELL = [
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
   '/shared/edge/communication.js',

@@ -134,11 +134,12 @@ module.exports = (kern) => {
   /* De Dynamic Workspace volgt een account tussen apparaten. Alleen de
      compositie gaat mee; iedere module blijft eigenaar van haar inhoud. */
   app.post('/api/ik/workspace', auth, (req, res) => {
+    res.set('Cache-Control', 'no-store');
     const id = uid(req);
     if (id == null) return res.status(403).json({ error: 'Alleen voor leden met een eigen account.' });
     const r = workspace.lees(accounts.getMemberState(id) || {}, req.body && req.body.scope);
     if (r.error) return uit(res, r);
-    res.json({ ok: true, workspace: r });
+    res.json({ ok: true, workspace: r, continuity: { enabled: require('../kern/workspace-continuity-service').enabled() } });
   });
 
   app.post('/api/ik/workspace/zet', auth, (req, res) => {

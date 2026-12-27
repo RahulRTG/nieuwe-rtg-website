@@ -57,3 +57,5 @@ module.exports = ({ accounts, sessieregister }) => {
   }
   return { execute };
 };
+
+module.exports.enabled = enabled;

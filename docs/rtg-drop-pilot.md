@@ -7,6 +7,66 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-bediening in de werkruimte (27 december 2026)
+
+Vanaf basis `1637ff5034c75e4c574e2ee236d9f61108133fd6` laadt de app de
+CONTINUITY-client en het zichtbare paneel in de bestaande composer. De
+bestaande accountpoort meldt serverafgeleid of de lokale pilot openstaat;
+ontbrekend of false houdt de overdrachtsknop verborgen. Uitvoering herleest
+die beschikbaarheid. Bestaande status en intrekking blijven bedienbaar
+wanneer uitvoering sluit. De sessiekeuze leest uitsluitend de eigen bestaande
+sessieregistratie en noemt een sessie expliciet een inlog, geen fysiek device.
+
+De bron bekijkt de opgeslagen accountcompositie en bevestigt het aanbod
+voordat een Link-code wordt getoond. De ontvangende inlog inspecteert de
+code, bevestigt ontvangst, bekijkt daarna de aangeboden en lokale indeling
+en kiest afzonderlijk voor toepassing. De bestaande scanner krijgt uitsluitend
+`continuity.inspectie`; dit opent hetzelfde paneel zonder acceptatie of
+checkpointread. Algemene capabilityacceptatie blijft gesloten.
+
+Sluiten bewaart de actieve referentie voor status en intrekking, maar wist
+het bekeken checkpoint en de code. Een bronconcept kan via dezelfde
+operationId opnieuw worden bekeken. Verbergen van de pagina invalideert
+late preview-antwoorden; sessiewisseling verwijdert het paneel. Codes en
+checkpoints krijgen geen extra browseropslag. Intrekking draait de reeds
+lokaal toegepaste indeling niet terug. De serverbon blijft uitdrukkelijk
+`CHECKPOINT_AVAILABLE / appliedOnDevice:false`.
+
+De bestaande conflictkeuze is zonder nieuw opslaggedrag naar
+`workspace-recovery.js` verplaatst. De eerste paneelronde haalde 22/24:
+het vervolg stond op het verkeerde kaartniveau en een bestaande knopstijl
+overstemde het hidden-attribuut. Beide fouten zijn hersteld; een verborgen
+wrapper voorkomt ook focusbare verborgen knoppen. De herhaling haalde
+24/24. De uitgebreidere lifecycle-/Link-/werkruimtecontractronde haalt
+51/51 zonder overslaan (`rtg-drop-workspace-panel-lifecycle.log`).
+
+De echte Chromium-proef bedient nu de paneelknoppen in twee zelfstandig
+ingelogde contexten via echte HTTP en SQLite. Zij controleert ook opnieuw
+bekijken na sluiten, intrekking vóór toepassing, een serverweigering van
+beschikbaarheid, status bij gesloten uitvoering en opruimen bij sessiewissel.
+De modulehost/runtime blijft een kleine fixture. Dit is geen volledige
+app-/scannerbediening, geïnstalleerde PWA of fysieke meertoestelkwalificatie.
+De mobiele preview is op 390 px gecontroleerd op horizontale overloop.
+
+Build `6b1d19d6` slaagt met 977 serveerbare scripts, na opname van de
+bestaande appafbeelding (`rtg-drop-workspace-panel-build.log`). De gebouwde
+browserproef slaagt 1/1 en vergelijkt alle acht uitgeserveerde controllers
+byte-voor-byte met de minificatie. Taalbewijs slaagt 27/27; volledige
+114-taalvrijgave blijft false (`rtg-drop-workspace-panel-built-language.log`).
+Een aanvullende echte HTTP-ronde slaagt 10/10 en controleert zowel de
+open als gesloten beschikbaarheidsmelding en no-store op de accountpoort
+(`rtg-drop-workspace-panel-availability.log`). Rondes overlappen en worden
+niet opgeteld.
+
+De remote preflight op basis `1637ff5034` (run 52069946782, mergecandidate
+`906027ca5f1ee50d5305bcd70d12d72f0295d3a1`) slaagt voor de 18
+broncontroles en faalt op vier registertoetsen: financiële herkomst,
+HANDELINGSKLASSE, daadwerkelijke routedekking en de kantoorprojectie daarvan.
+EXECUTION_MAP en MUTATIESEMANTIEK zijn daar hersteld. De actuele routekaart
+maakt nu 46 ontbrekende routebewijzen zichtbaar, inclusief de zeven
+CONTINUITY-routes; de oudere telling 39 was geen afsluiting. De volledige
+vervolgtests zijn overgeslagen. Dit kwalificeert de nieuwe paneelbron niet.
+
 ### CONTINUITY-clientflow en lokale ontvangst (27 december 2026)
 
 Vanaf basis `8cf6960690913304c273c00674debce8eb7a7fd6` scheiden drie

@@ -93,6 +93,11 @@ const CATALOGUS = [
     wegen: { 'lid:levend': '/api/bestanden/drop/inspect' }
   },
   {
+    id: 'continuity.inspectie', type: 'capability', tekst: 'Open in Werkruimte',
+    methode: 'POST', vervolgVereist: 'continuity.inspectie',
+    wegen: { 'lid:levend': '/api/ik/workspace/continuity/inspect' }
+  },
+  {
     id: 'capability.aanvaarden',
     type: 'capability',
     /* "Bevestigen" en niets erbij, sinds het bedoelingsscherm er is. Er stond

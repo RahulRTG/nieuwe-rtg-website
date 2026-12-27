@@ -34,8 +34,8 @@ module.exports = () => {
     async inspect(reference, viewer) {
       const r = await current(reference, viewer, 'recipient');
       if (r.ok !== true) return r;
-      // The browser continuation is not released yet: no executable Link intent.
-      return { ok: true, kaart: { handeling: 'workspace.inspectie', wat: 'Werkruimte voortzetten',
+      // The continuation opens inspection only; target confirmation remains separate.
+      return { ok: true, vervolg: 'continuity.inspectie', kaart: { handeling: 'workspace.inspectie', wat: 'Werkruimte voortzetten',
         waarom: 'Inspectie geeft geen toegang tot de indeling en past niets toe.', gegevens: [],
         velden: [{ naam: 'Bronrevisie', waarde: String(r.revision) }, { naam: 'Geldig tot', waarde: r.expiresAt }],
         continuity: { intentId: reference.intentId, expectedVersion: reference.expectedVersion,

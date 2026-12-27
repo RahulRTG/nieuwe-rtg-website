@@ -140,3 +140,28 @@ test('een gewijzigde intentbetekenis kan niet via status worden overgenomen', as
   await assert.rejects(p, /response_changed/);
   assert.equal(f.client.current().intent.object.revision, 3);
 });
+
+
+test('verbergen tijdens een checkpointread laat een late preview niet herleven', async () => {
+  const f = fixture();
+  await answer(f, f.client.inspect(ref), base);
+  await answer(f, f.client.accept(), accepted);
+  const pending = f.client.preview(); await tick(); f.client.conceal();
+  f.requests.at(-1).answer({ ...accepted, checkpoint: cp });
+  await assert.rejects(pending, /session_changed/);
+  assert.equal(f.client.current().checkpoint, null);
+  assert.equal(f.client.current().stage, 'ACCEPTED');
+  await assert.rejects(f.client.apply(), /preview_required/);
+  assert.equal(f.applied.length, 0);
+});
+
+
+test('bron kan na verbergen hetzelfde concept opnieuw bekijken voor bevestiging', async () => {
+  const f = fixture(), draft = { ...base, role: 'sender', status: 'DRAFT', version: 1, checkpoint: cp };
+  await answer(f, f.client.prepare(base.targetSession, 3), draft);
+  const original = JSON.parse(f.requests[0].opts.body);
+  f.client.conceal(); assert.equal(f.client.current().checkpoint, null);
+  await answer(f, f.client.review(), draft);
+  assert.deepEqual(JSON.parse(f.requests.at(-1).opts.body), original);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.client.current().checkpoint)), cp);
+});

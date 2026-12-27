@@ -44,6 +44,9 @@ async function fixture() {
 
 test('beide echte sessies bevestigen; inspectie verleent niets en de bon claimt geen device-effect', async () => {
   const f = await fixture(), ref = { intentId: f.draft.intentId };
+  const availability = await api('/api/ik/workspace', {}, f.sender);
+  assert.deepEqual(availability.body.continuity, { enabled: true });
+  assert.equal(availability.headers.get('cache-control'), 'no-store');
   assert.equal((await api(routes.inspect, ref, f.recipient)).status, 404);
   assert.equal((await api(routes.accept, confirm(f.draft), f.recipient)).status, 404);
   const offered = await ok(routes.offer, confirm(f.draft), f.sender);
@@ -137,7 +140,7 @@ test('Link inspecteert alleen het actuele aanbod voor de exacte doelsessie', asy
   const inspected = await scan(f.recipient);
   assert.equal(inspected.status, 200, JSON.stringify(inspected.body));
   assert.equal(inspected.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(inspected.body.intenties, [], 'geen vrijgegeven browservervolg of generieke acceptatieknop');
+  assert.deepEqual(inspected.body.intenties.map(x => x.id), ['continuity.inspectie'], 'alleen inspectie, geen generieke acceptatieknop');
   assert.deepEqual(inspected.body.onderwerp.continuity, reference);
   for (const hidden of ['checkpoint', 'sourceReference', 'revocationHash', 'sourceSession', 'targetSession', 'receipt'])
     assert.equal(JSON.stringify(inspected.body).includes('"' + hidden + '"'), false, hidden);
@@ -192,4 +195,21 @@ test('de echte clientcontroller doorloopt Link en account-HTTP zonder automatisc
   await assert.rejects(target.flow.apply(), /continuity_revoked/);
   assert.equal(target.applied.length, 1); assert.equal(target.flow.current().checkpoint, null);
   assert.equal((await ok(routes.status, ref, f.recipient)).status, 'REVOKED');
+});
+
+
+test('de bestaande werkruimtepoort meldt een gesloten pilot zonder overdrachtsknop te beloven', async t => {
+  const closed = await h.startServer({ env: { SMTP_URL: '', RTG_STORE: 'sqlite', RTG_DROP_CONTINUITY_PILOT: '0' } });
+  t.after(() => h.stopNet(closed.child, 10000));
+  async function post(route, body, token = '') {
+    return fetch(closed.base + route, { method: 'POST', headers: { 'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+  }
+  const registration = await post('/api/auth/register', { name: 'Gesloten pilot', email: 'closed-pilot@example.test',
+    password: 'continuity-test-123', phone: '0612456789', geboortedatum: '1990-01-01', tier: 'rtg' });
+  assert.equal(registration.status, 200); const { token } = await registration.json();
+  const result = await post('/api/ik/workspace', {}, token);
+  assert.equal(result.status, 200); assert.equal(result.headers.get('cache-control'), 'no-store');
+  assert.deepEqual((await result.json()).continuity, { enabled: false });
+  assert.equal((await post('/api/ik/workspace/continuity/prepare', {}, token)).status, 403);
 });

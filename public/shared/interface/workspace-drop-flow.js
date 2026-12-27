@@ -13,8 +13,8 @@
   function error(code) { return new Error(code); }
   w.RTGWorkspaceDropFlow = function (options) {
     var o = options || {}, session = token(), dead = false, busy = false, generation = 0;
-    var pending = null, intent = null, preview = null, baseline = null, stage = 'EMPTY', failure = null;
-    function clear() { pending = intent = preview = baseline = null; stage = 'EMPTY'; }
+    var prepared = null, pending = null, intent = null, preview = null, baseline = null, stage = 'EMPTY', failure = null;
+    function clear() { prepared = pending = intent = preview = baseline = null; stage = 'EMPTY'; }
     function valid() {
       if (!dead && session && token() === session) return true;
       dead = true; clear(); return false;
@@ -79,7 +79,14 @@
         if (!pending) pending = { operationId: w.crypto.randomUUID(), targetSession: targetSession, expectedRevision: expectedRevision };
         var r = await request(routes.prepare, pending, turn);
         if (r.role !== 'sender' || r.status !== 'DRAFT' || !checkpoint(r.checkpoint, r)) throw error('continuity_response_changed');
-        adopt(r); preview = copy(r.checkpoint); pending = null; return view();
+        adopt(r); preview = copy(r.checkpoint); prepared = copy(pending); pending = null; return view();
+      }); },
+      review: function () { return run(async function (turn) {
+        need('sender', 'DRAFT');
+        if (!prepared) throw error('continuity_preview_required');
+        var r = await request(routes.prepare, prepared, turn);
+        if (r.role !== 'sender' || r.status !== 'DRAFT' || !checkpoint(r.checkpoint, r)) throw error('continuity_response_changed');
+        adopt(r, reference()); preview = copy(r.checkpoint); return view();
       }); },
       offer: function () { return run(async function (turn) {
         need('sender', 'DRAFT'); var ref = reference();
@@ -129,6 +136,7 @@
       revoke: function () { return run(async function (turn) {
         var ref = reference(); adopt(await request(routes.revoke, { intentId: ref.intentId }, turn), ref); return view();
       }); },
+      conceal: function () { generation += 1; preview = baseline = null; if (intent) stage = intent.status; notify(); },
       close: function () { generation += 1; clear(); failure = null; notify(); },
       destroy: function () { generation += 1; dead = true; clear(); notify(); }
     };

@@ -11,34 +11,12 @@
     templateHelp.textContent = 'Een indeling ordent alleen functies waarvoor u al toegang heeft.'; templateSection.appendChild(templateHelp);
     var templateList = document.createElement('div'); templateList.className = 'rtg-ss-template-list'; templateSection.appendChild(templateList);
     o.editor.insertBefore(templateSection, o.editorList);
-    var recovery = document.createElement('section'); recovery.hidden = true;
-    var message = document.createElement('p'); message.setAttribute('role', 'status'); recovery.appendChild(message);
-    var comparison = document.createElement('p'); recovery.appendChild(comparison);
-    function choice(label, action) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-      b.onclick = action; recovery.appendChild(b); return b;
-    }
-    o.list.tabIndex = -1;
-    var localChoice = choice('Mijn indeling gebruiken', function () { if (continuity.resolve('local')) o.list.focus(); });
-    var serverChoice = choice('Serverindeling gebruiken', function () { if (continuity.resolve('server')) o.list.focus(); });
-    var retry = choice('Opnieuw synchroniseren', function () { continuity.sync(runtime.ids()); });
-    var host = o.list.parentNode || o.bank; host.insertBefore(recovery, host.firstChild);
-    function describe(x) {
-      function name(id) { var m = runtime.manifests().find(function (r) { return r.id === id; }); return m ? m.title : id; }
-      return 'Volgorde: ' + x.order.map(name).join(', ') + '. Verborgen: ' + (x.hidden.map(name).join(', ') || 'geen') +
-        '. Actief: ' + (name(x.active) || 'geen') + '. Dichtheid: ' + (x.density === 'compact' ? 'compact' : 'ruim') + '.';
-    }
+    var host = o.list.parentNode || o.bank;
+    var recovery = w.RTGWorkspaceRecovery({ host: host, list: o.list, runtime: runtime,
+      continuity: function () { return continuity; } });
     continuity = w.RTGWorkspaceContinuity({ onChange: function (x) {
       if (!x) return; layout = x; draw(state, editing); if (o.onChange) o.onChange(x);
-    }, onConflict: function (x) {
-      recovery.hidden = !x; localChoice.hidden = serverChoice.hidden = !x; retry.hidden = true;
-      message.textContent = x ? 'Uw werkruimte is elders gewijzigd. Kies welke indeling u wilt gebruiken.' : '';
-      comparison.textContent = x ? 'Dit apparaat: ' + describe(x.local) + ' Server: ' + describe(x.server) : '';
-    }, onSyncError: function (failed) {
-      recovery.hidden = !failed; localChoice.hidden = serverChoice.hidden = true; retry.hidden = !failed;
-      message.textContent = failed ? 'Synchronisatie niet bevestigd. Uw lokale indeling blijft bewaard.' : '';
-      comparison.textContent = '';
-    } });
+    }, onConflict: recovery.conflict, onSyncError: recovery.syncError });
     layout = continuity.load(runtime.ids());
     if (!layout.updatedAt) runtime.manifests().forEach(function (m) {
       if (m.defaultHidden && layout.hidden.indexOf(m.id) < 0) layout.hidden.push(m.id);
@@ -131,15 +109,18 @@
         return { ok: false, errors: ['werkruimtetemplates niet beschikbaar'] };
       return verwerkt(runtime.blueprints.applyTemplate(id));
     }
+    var receiver = w.RTGWorkspaceDropReceiver ? w.RTGWorkspaceDropReceiver({ runtime: runtime, store: continuity }) : null;
+    var dropPanel = receiver && w.RTGWorkspaceDropPanel ? w.RTGWorkspaceDropPanel({ host: host, receiver: receiver,
+      runtime: runtime, show: function () { if (o.root.__rtgSecondScreen) o.root.__rtgSecondScreen.setState('workspace'); } }) : null;
     return {
-      drop: w.RTGWorkspaceDropReceiver ? w.RTGWorkspaceDropReceiver({ runtime: runtime, store: continuity }) : null,
+      drop: receiver,
       draw: draw, save: save, move: move, hide: hide,
       setDensity: function (x) { layout.density = x === 'compact' ? 'compact' : 'comfortable'; save(); draw(state, editing); },
       setActive: function (id, bewaren) { layout.active = id || null; if (id) runtime.setActive(id); if (bewaren) save(); return layout.active; },
       active: function () { return layout.active || runtime.active(); }, activeOrFirst: activeOrFirst,
       applyBlueprint: blueprint, applyTemplate: template,
       sync: function () { if (syncBegonnen) return Promise.resolve(layout); syncBegonnen = true; return continuity.sync(runtime.ids()); },
-      destroy: function () { continuity.destroy(); if (recovery.parentNode) recovery.parentNode.removeChild(recovery); }
+      destroy: function () { continuity.destroy(); recovery.destroy(); if (dropPanel) dropPanel.destroy(); }
     };
   };
 })(window);

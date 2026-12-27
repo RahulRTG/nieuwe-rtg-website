@@ -56,12 +56,12 @@ const TERMIJN = re(W + '(?:binnen|na|over)\\s+(?:(?:de|een|max\\.?|maximaal|hoog
 const TIJD = '(?:\\d{1,2}u\\d{2}(?!\\d)|\\d{1,2}(?:[.:]\\d{2})?\\s*u(?:ur)?' + E + ')';
 const MAAND = '(?:jan(?:uari)?|feb(?:ruari)?|maart|mrt|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:t(?:ember)?)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)' + E;
 const MOMENT = re('\\d{1,4}[-/]\\d{1,2}[-/]\\d{1,4}|\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}|(?:\\d{1,2}\\s+|' + W + ')' + MAAND + '(?:\\.?\\s+\\d{4})?' +
-  '|' + W + '(?:van|tussen)\\s+(?:' + TIJD + '|\\d{1,2}(?:[.:]\\d{2})?)\\s*(?:tot|en|t\\/m|-|–)\\s*' + TIJD +
+  '|' + W + '(?:van|tussen)\\s+(?:' + TIJD + '|\\d{1,2}(?:[.:]\\d{2})?)\\s*(?:tot|en|t\\/m|-|\u2013)\\s*' + TIJD +
   '|(?<!\\d\\s?)' + W + '(?:om|vanaf|tot)\\s+' + TIJD + '|\\d{1,2}:\\d{2}(?:\\s*u(?:ur)?' + E + ')?');
 
 /* ---- aantallen ---- */
 const GETAL = '[\\d½¼¾]+(?:[.,:/][\\d½¼¾]+)*';
-const AANTAL = re('(?<![\\p{L}\\d.,])(' + GETAL + '(?:(?:\\s*(?:-|–|tot|of|a|à)\\s*|\\s)' + GETAL + ')*)\\s*(' + EENHEID + ')');
+const AANTAL = re('(?<![\\p{L}\\d.,])(' + GETAL + '(?:(?:\\s*(?:-|\u2013|tot|of|a|à)\\s*|\\s)' + GETAL + ')*)\\s*(' + EENHEID + ')');
 const IN_WOORDEN = re(W + '(?:twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|\\p{L}+tien|\\p{L}*(?:twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig|honderd|duizend)|half|halve|anderhal(?:f|ve)|paar|enkele)\\s*' + EENHEID + '|' + W + 'kwartier(?:en)?' + E, 'iu');
 /* Een getal zonder eenheid dat er een kan zijn: "3 nachten a 90 euro" is drie keer, "3 gangen diner a 45
    euro" een keer. Vooraan een zinsdeel, of vlak voor de prijs ("schilderwerk 40 m2 a 25 euro"). */

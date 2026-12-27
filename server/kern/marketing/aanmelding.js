@@ -45,7 +45,7 @@ module.exports = ({ db, save }) => {
     if (eerder(rij.aan ? rij.op : rij.af)) return !!rij.aan;
     return rij.voor === undefined ? eerder(rij.op) : rij.voor;
   }
-  const vandaag = () => tijdzone.datumIn(datum());
+  const dezeDag = () => tijdzone.datumIn(datum());
 
   /* Zet de aanmelding van een lid voor een zaak aan of uit. */
   function zet(zaakCode, codenaam, aan) {
@@ -60,7 +60,7 @@ module.exports = ({ db, save }) => {
     if (aan && huidig && huidig.aan) return { ok: true, aan: true, sinds: huidig.op };
     const alles = eigen.bak('zaakpost');
     const per = (alles[z] = alles[z] || {});
-    const voor = !!huidig && gisteravondAan(huidig, vandaag());
+    const voor = !!huidig && gisteravondAan(huidig, dezeDag());
     per[c] = aan ? { aan: true, op: nu(), af: null, voor } : { ...per[c], aan: false, af: nu(), voor };
     const jr = eigen.bak('zaakpostjournaal');
     keten.noteerIn((jr[c] = jr[c] || []), { zaak: z, aan: !!aan, op: aan ? per[c].op : per[c].af }, MAX_JOURNAAL);
@@ -93,7 +93,7 @@ module.exports = ({ db, save }) => {
      meteen weer terugzette; de post zelf volgt `aangemeld`. Ook hier geldt: alleen het
      aantal gaat naar een scherm. */
   function stand(zaakCode) {
-    const per = eigen.kijk('zaakpost')[schoon(zaakCode)] || {}, dag = vandaag();
+    const per = eigen.kijk('zaakpost')[schoon(zaakCode)] || {}, dag = dezeDag();
     return Object.keys(per).filter((c) => per[c] && gisteravondAan(per[c], dag)).sort();
   }
 

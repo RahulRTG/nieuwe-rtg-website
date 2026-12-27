@@ -108,6 +108,7 @@ test('8. een betaaltermijn, een datum en een tijd zijn geen aantal', () => {
     ['reparatie, klaar over 2 dagen, 90 euro', '1 x 90.00 reparatie, klaar over 2 dagen'],
     ['consult op 3 januari om 14.30 uur a 80 euro', '1 x 80.00 consult op 3 januari om 14.30 uur'],
     ['consult 3-1-2027 van 9 tot 12 uur a 240 euro', '1 x 240.00 consult 3-1-2027 van 9 tot 12 uur'],
+    ['consult van 14.00 \u2013 15.00 uur a 80 euro', '1 x 80.00 consult van 14.00 \u2013 15.00 uur'],
     ['2 uur consult a 80 euro op 12 december', '2 x 80.00 consult op 12 december'],
     ['consult januari 2027, 3 uur a 80 euro', '3 x 80.00 consult januari 2027'], ['kamer 1, 3 uur consult a 80 euro', '3 x 80.00 kamer 1, consult']
   ]) assert.equal(lezing(opdracht(zin)), uit, zin);
@@ -116,7 +117,7 @@ test('8. een betaaltermijn, een datum en een tijd zijn geen aantal', () => {
 test('9. wat op twee manieren te lezen is gaat terug, met hoe het wel moet', () => {
   const hoe = /"3 uur consult a 80 euro".*"consult 240 euro"/;
   for (const zin of ['3 uur consult voor 240 euro totaal', '2 uur en 3 materialen, totaal 300 euro', '2 uur consult € 1200', '3 uur consult, 240 euro', 'advies a 500 euro, 30 dagen',
-    '2 uur montage en 3 materialen a 80 euro', '2 dagen a 8 uur a 80 euro', '3 dagen consult a 80 euro per uur', '80 euro per uur consult', '2-3 uur consult a 80 euro', '2 tot 3 uur consult a 80 euro',
+    '2 uur montage en 3 materialen a 80 euro', '2 dagen a 8 uur a 80 euro', '3 dagen consult a 80 euro per uur', '80 euro per uur consult', '2-3 uur consult a 80 euro', '2\u20133 uur consult a 80 euro', '2 tot 3 uur consult a 80 euro',
     '1,500 stuks flyers a 0,10 euro', '1 000 stuks flyers a 0,10 euro', '9.30 uur consult a 80 euro', '2½ uur consult a 80 euro', '3 uur 30 consult a 80 euro', '10 x 15 cm foto a 5 euro',
     'anderhalf uur consult a 80 euro', 'drie uur consult a 80 euro', '0 uur consult a 80 euro', '2u15 consult a 80 euro', 'drank a 5 euro x 3', 'diner 45 euro per persoon', 'over 3 dagen a 500 euro', '2 x per week schoonmaak a 80 euro']) assert.match(String(opdracht(zin).error), hoe, zin + ' -> ' + lezing(opdracht(zin)));
   assert.match(P.uitOpdracht('maak een factuur van 240 euro voor Gouden Vos, 3 uur tuinwerk').error, hoe);

@@ -142,8 +142,9 @@ De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
 
 ## Doorontwikkeling na deze stap
 
-1. De async bronlezing en intrekking in Consent Center zijn aangesloten. Integreer nu generieke audit/outbox,
-   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. De Link-inspectie
+1. Async bronlezing, intrekking in Consent Center en de bestaande PostgreSQL-auditkoppeling
+   zijn aangesloten en gericht beproefd. Werk outbox/notificatie, bron-/ontvangerbeleid,
+   releaseflags, retentie en accountverwijdering uit. De Link-inspectie
    is gemonteerd; verdere adapters behouden dezelfde domeincommitpoort.
 2. Kwalificeer PostgreSQL en herstel na backup naast SQLite. Meet echte platformen,
    taal, toegankelijkheid, afwezige ontvangers en fout-/herstelbediening.
@@ -346,3 +347,7 @@ Dit is een enkele echte HTTP-instance met synthetische accounts, geen bewijs
 voor een volledige HTTP-cluster, E2EE, fysieke browsermatrix, backupherstel,
 tenantfederatie of productie. Outbox/notificatie en de overige beleids- en
 levenscycluspoorten blijven open.
+
+Na toevoeging van deze HTTP-proef zijn de bestaande broninventarissen opnieuw
+gegenereerd en de statische huisregels geslaagd (`rtg-drop-house-audit.log`).
+De eerder genoemde brede CI- en eigenaarsbevindingen blijven afzonderlijk open.

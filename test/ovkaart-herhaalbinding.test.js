@@ -28,6 +28,11 @@ function wereld(staat = { kaarten: [], boekingen: {}, volgnummer: 0 }) {
     pay: {
       saldoVan: () => 100000,
       laadOp: async () => { effecten.laden++; return { ok: true }; },
+      async boekBekend(b) {
+        const rij = staat.boekingen[b.economischeSleutel];
+        return rij ? { ok: true, boeking: kopie(rij) }
+          : { status: 404, code: 'PAY_BOEKING_ONBEKEND', onbekend: true, error: 'Afwezig.' };
+      },
       async boekAsync(b) {
         effecten.boeken++;
         let rij = staat.boekingen[b.economischeSleutel];
@@ -43,6 +48,7 @@ function wereld(staat = { kaarten: [], boekingen: {}, volgnummer: 0 }) {
       }
     }
   };
+  ctx.bewerkCollectie = require('./lib/ovkaart-opslag')(staat, () => effecten.bewaren++);
   return { ...kaartModule(ctx), staat, effecten, gelezen, wacht,
     pauzeer: () => { pauze = true; }, prijs: v => { tarief = v; }, herladen: () => wereld(kopie(staat)) };
 }
@@ -83,6 +89,7 @@ for (const [naam, wijzig] of [
   const w = wereld(); w.pauzeer();
   const eerste = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
   const tweede = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
+  await new Promise(setImmediate);
   assert.equal(w.wacht.length, 2);
   w.wacht[0](); assert.equal((await eerste).ok, true);
   wijzig(w.staat.kaarten[0]);
@@ -100,9 +107,10 @@ for (const [naam, wijziging, intern] of [
   const w = wereld(); w.pauzeer();
   const eerste = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
   const tweede = w.kaartKoop(sessie, { ...aanvraag, ...wijziging }, intern);
-  assert.equal(w.wacht.length, 2);
+  await new Promise(setImmediate);
+  assert.equal(w.wacht.length, 1, 'afwijkende koop wordt vóór Pay geweigerd');
+  conflict(await tweede);
   w.wacht[0](); assert.equal((await eerste).ok, true);
-  w.wacht[1](); conflict(await tweede);
   assert.equal(w.staat.kaarten.length, 1);
   assert.equal(Object.keys(w.staat.boekingen).length, 1);
   assert.equal(w.effecten.bewaren, 1); assert.equal(w.effecten.melden, 1);
@@ -112,6 +120,7 @@ test('OV-herhaalbinding: dezelfde gelijktijdige opdracht geeft een kaart en een 
   const w = wereld(); w.pauzeer();
   const eerste = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
   const tweede = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
+  await new Promise(setImmediate);
   assert.equal(w.wacht.length, 2);
   w.wacht[0](); const a = await eerste;
   w.wacht[1](); const b = await tweede;

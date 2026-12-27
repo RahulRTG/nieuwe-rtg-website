@@ -56,6 +56,7 @@ function wereld({ staat, antwoord = x => x, laden = x => x } = {}) {
       }
     }
   };
+  ctx.bewerkCollectie = require('./lib/ovkaart-opslag')(staat, () => oproepen.push({ soort: 'bewaren' }));
   return { ...kaartModule(ctx), staat, oproepen, meldingen, ctx };
 }
 
@@ -115,11 +116,12 @@ test('OV-betaalbewijs: alleen bevestigde saldoweigering laadt bij en herhaalt de
   const w = wereld(); w.staat.saldo = 0;
   const r = await w.kaartKoop(session, aanvraag);
   assert.equal(r.ok, true);
-  assert.deepEqual(w.oproepen.slice(0, 4).map(x => x.soort), ['boeken', 'lezen', 'laden', 'boeken']);
+  assert.deepEqual(w.oproepen.slice(0, 5).map(x => x.soort), ['lezen', 'boeken', 'lezen', 'laden', 'boeken']);
   assert.deepEqual(w.oproepen[0].beweging, w.oproepen[1].beweging);
-  assert.deepEqual(w.oproepen[0].beweging, w.oproepen[3].beweging);
-  assert.equal(w.oproepen[2].centen, 1000);
-  assert.equal(w.oproepen[2].idem, 'kaartlaad:aankoop-1');
+  assert.deepEqual(w.oproepen[0].beweging, w.oproepen[2].beweging);
+  assert.deepEqual(w.oproepen[0].beweging, w.oproepen[4].beweging);
+  assert.equal(w.oproepen[3].centen, 1000);
+  assert.equal(w.oproepen[3].idem, 'kaartlaad:aankoop-1');
   assert.equal(w.staat.saldo, 750);
   assert.equal(Object.keys(w.staat.boekingen).length, 1);
 });
@@ -168,7 +170,7 @@ test('OV-betaalbewijs: echte Pay-guard geeft bij onbereikbare motor geen toestem
     waardePoort: () => ({ status: 402, error: 'Onvoldoende saldo.' })
   }));
   geenKaart(w, await w.kaartKoop(session, aanvraag));
-  assert.equal(gelezen, 2);
+  assert.equal(gelezen, 1, 'onbekende koopbron stopt al vóór de betaalopdracht');
   assert.equal(w.oproepen.filter(x => x.soort === 'laden').length, 0);
 });
 

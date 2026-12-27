@@ -47,6 +47,9 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     assert.equal(r.status, 400, 'lege tekst geweigerd');
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'x', publiceerOp: new Date(Date.now() - 3600000).toISOString() }, sup);
     assert.equal(r.status, 400, 'verleden geweigerd');
+    // een verkeerd jaartal: dezelfde grens als op de balie, anders gaat hij een jaar te laat of nooit
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'x', publiceerOp: new Date(Date.now() + 367 * 86400000).toISOString() }, sup);
+    assert.deepEqual([r.status, r.body.error], [400, 'Kies een geldig moment, binnen een jaar.']);
     r = await api(base, '/api/supplier/pr/plan', { soort: 'deal', tekst: 'x', publiceerOp: new Date(Date.now() + 3600000).toISOString() }, sup);
     assert.equal(r.status, 400, 'deal zonder titel geweigerd');
 
@@ -67,8 +70,8 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
 
     /* HET LOGBOEK NOEMT HET MOMENT IN DE TIJD VAN DE ZAAK (Ibiza), net als de balie. In de
        zomer is vijf over tien 's avonds UTC daar al vijf over twaalf, op de volgende dag. */
-    const jaar = new Date().getUTCFullYear() + 1;
-    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: jaar + '-07-14T22:05:00.000Z' }, sup);
+    const zomer = (j) => j + '-07-14T22:05:00.000Z', dit = new Date().getUTCFullYear(), jaar = Date.parse(zomer(dit)) > Date.now() + 60000 ? dit : dit + 1;
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: zomer(jaar) }, sup);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     const logboek = async () => (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity.map((x) => x.text);
     let log = await logboek();

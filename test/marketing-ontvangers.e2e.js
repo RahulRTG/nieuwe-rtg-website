@@ -242,7 +242,17 @@ test('PR Plus: een tegengehouden post kan opnieuw; die van de balie gaat daar te
 test('PR Plus: wie tien uur kiest krijgt tien uur, waar de server ook staat', { skip }, async () => {
   const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html', { timezoneId: 'America/Lima' });
   try {
+    // 15 juni van dit jaar en van het volgende; het moment zelf doet er hier niet toe
+    const jaar = new Date().getFullYear();
+    await page.route('**/api/supplier/pr/overzicht', async (route) => {
+      const echt = await route.fetch(), d = await echt.json();
+      const feest = (j) => ({ id: 'feest' + j, soort: 'post', tekst: 'Zomerfeest ' + (j - jaar), status: 'gepland', publiceerOp: j + '-06-15T15:00:00.000Z' });
+      await route.fulfill({ response: echt, json: { ...d, campagnes: [...d.campagnes, feest(jaar), feest(jaar + 1)] } });
+    });
     await kamer(page);
+    await rijVan(page, 'Zomerfeest 0').waitFor();
+    assert.match(await rijVan(page, 'Zomerfeest 0').innerText(), /gaat live 15 jun, 10:00/);
+    assert.match(await rijVan(page, 'Zomerfeest 1').innerText(), new RegExp('gaat live 15 jun ' + (jaar + 1) + ', 10:00'), 'een ander jaar staat erbij');
     await page.waitForSelector('#prPlanGo');
     const dag = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
     await page.fill('#prTekst', 'Om tien uur gaan de luiken open.');

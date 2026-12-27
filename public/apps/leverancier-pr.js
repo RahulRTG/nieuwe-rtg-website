@@ -14,7 +14,9 @@
   let ctx = null, data = null, bezig = null, nog = false;
   const T = (k, nl) => (ctx && ctx.T) ? ctx.T(k, nl) : nl;
   const esc = s => (ctx && ctx.esc) ? ctx.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const wanneer = iso => { try { return new Date(iso).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch(e){ return iso; } };
+  // is het niet dit jaar, dan staat het jaar erbij: 30 december van volgend jaar zag er net zo uit
+  const wanneer = iso => { const d = new Date(iso), ditJaar = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', year: ditJaar ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' }); };
   const zeg = t => { if (ctx.toast) ctx.toast(t); };
   const planner = window.RTGPrPlanner({ T, esc, wanneer, zeg, doe, formulier, campagnes: () => (data && data.campagnes) || [] });
 

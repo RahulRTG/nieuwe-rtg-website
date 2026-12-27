@@ -116,8 +116,12 @@ function maakRelaties({ consentVan, consentIntrek }) {
      Hij gaat DOOR na een mislukking en meldt per rij wat er gebeurde. Stoppen
      bij de eerste fout zou een half gesloten relatie achterlaten waarvan
      niemand weet welke helft -- en dat is erger dan een lijst met een rode
-     regel erin. */
-  function relatieSluit(key, partij) {
+     regel erin.
+
+     HIJ WACHT OP ELKE LAAG. Een laag die in een collectietransactie schrijft
+     (de reisverzekeraar) is pas dicht als die transactie vaststaat; zonder het
+     wachten stond er "gelukt" bij iets dat nog mis kon gaan. */
+  async function relatieSluit(key, partij) {
     const vooraf = gevolgenVan(key, partij);
     if (!vooraf || !vooraf.ok) return vooraf;
     const alles = relatiesVan(key);
@@ -126,7 +130,7 @@ function maakRelaties({ consentVan, consentIntrek }) {
     for (const rij of r.rijen) {
       if (!rij.intrekbaar) { gedaan.push({ laag: rij.laag, gelukt: false, reden: 'niet intrekbaar' }); continue; }
       let uit;
-      try { uit = consentIntrek(key, { laag: rij.laag, id: rij.id }); }
+      try { uit = await consentIntrek(key, { laag: rij.laag, id: rij.id }); }
       catch (e) { uit = { error: 'Deze laag gaf een storing.' }; }
       gedaan.push({ laag: rij.laag, wat: rij.wat,
         gelukt: !!(uit && !uit.error && uit.status !== 404 && uit.status !== 500),

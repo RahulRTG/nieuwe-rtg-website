@@ -210,6 +210,32 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
      hieronder groen staan zonder iets te hebben geveegd. */
   assert.ok(geland.length >= 6, 'te weinig sporen geland (' + geland.length + '): ' + geland.join(', '));
 
+  /* EN VLIEGEN. De vergeetroute kende de luchthaven niet, en deze wandeling vloog
+     nergens heen: haar sleutel en codenaam bleven dus staan op elke order, elke
+     boeking en elk charter, en de bezem zweeg. Alle drie nu, met wat er vanzelf bij
+     komt: het paspoort dat een vlucht vraagt, een visumtaak in haar agenda (daarom
+     New York), en een instapkaart met een koffer op haar codenaam. Hier telt elke
+     stap; een vlucht die niet landt, zegt niets over vergeten. */
+  const goed = async (pad, lijf, tok) => {
+    const r = await post(pad, lijf, tok), uit = await r.json();
+    assert.equal(r.status, 200, pad + ' landt: ' + JSON.stringify(uit).slice(0, 200));
+    return uit;
+  };
+  const chef = (await goed('/api/supplier/roster', { code: 'LUCHT' })).staff.find(m => m.role === 'manager');
+  const ops = (await goed('/api/supplier/login', { code: 'LUCHT', staffId: chef.id, pin: '1234' })).token;
+  const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  await goed('/api/onboarding/paspoort', { nummer: 'NXWILMA77', vervaldatum: '2099-01-01', nationaliteit: 'Nederlandse', geboortedatum: '1988-05-05' }, token);
+  const vlucht = (await goed('/api/lucht/vlucht/maak', { nummer: 'RT931', soort: 'vertrek', bestemming: 'New York', datum: dag(20), tijd: '11:00' }, ops)).vlucht;
+  await goed('/api/lucht/verkoop/zet', { id: vlucht.id, stoelen: 5, prijs: 45000 }, ops);
+  const { kenmerk } = (await goed('/api/member/vluchten/bord', {}, token)).vluchten.find(x => x.id === vlucht.id).verkoop;
+  await goed('/api/member/vluchten/order/maak', { id: vlucht.id, aantal: 2, prijs: 45000, kenmerk, idem: 'wilma-vliegt' }, token);
+  const los = (await goed('/api/lucht/vlucht/maak', { nummer: 'RT932', soort: 'vertrek', bestemming: 'Nice', datum: dag(30), tijd: '09:00' }, ops)).vlucht;
+  await goed('/api/member/vluchten/boek', { id: los.id }, token);
+  const aanvraag = await goed('/api/member/vluchten/charter', { soort: 'helikopter', bestemming: 'Mallorca', datum: dag(0), tijd: '23:30', idem: 'wilma-chartert' }, token);
+  const charter = (await goed('/api/lucht/charters', {}, ops)).charters.find(c => c.code === aanvraag.charter.code);
+  const beslist = await goed('/api/lucht/charter/beslis', { id: charter.id, akkoord: true }, ops);
+  await goed('/api/member/vluchten/incheck', { id: beslist.boeking.id, koffers: 1 }, token);
+
   /* DE CADEAUKAART IS VAN HAAR, en dat hoort ze ook te ZIEN. Dit staat hier en
      niet in een eigen bestand omdat de kaart hierboven net gekocht is: een
      toets die zijn eigen aanleiding maakt, meet de keten en niet de vorm.

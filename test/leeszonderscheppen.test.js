@@ -1277,3 +1277,39 @@ test('labfonds: mijn bijdragen lezen legt geen fonds aan', () => {
   assert.deepEqual(k.labfonds.mijnBijdragen('lid-1'), []);
   geenMeubilair(db, 'labFonds', 'mijn bijdragen lezen');
 });
+
+/* ------------------------------------------ reis: vervoer, invoer, kamers */
+test('reis: het overzicht en een voorstel lezen op een lege opslag legt geen lijst aan', async () => {
+  /* Op PostgreSQL is een leesverzoek dat een lege lijst aanlegt een 500, en na
+     vijf daarvan gaat /api/member voor iedereen dicht. */
+  const db = { data: { suppliers: [] } }, session = { key: 'lid-1', tier: 'rtg' }, stil = () => {}, crypto = require('node:crypto');
+  const opslag = require('../server/kern/mobiliteit/opslag')({ db }), huis = { code: 'A', name: 'Huis A', type: 'hotel', city: 'Porto', rooms: [{ id: 'r', name: 'Kamer', price: 100, available: true }] };
+  const ctx = { opslag, klok: () => Date.now(), lucht: () => ({ mijnOrders: async () => ({ orders: [] }), vluchtTijden: () => null }), opdrachtMet: () => null, kaartMet: () => null };
+  Object.assign(ctx, require('../server/kern/mobiliteit/heelreis-volg')(ctx)); Object.assign(ctx, require('../server/kern/mobiliteit/heelreis-beeld')(ctx));
+  assert.deepEqual(ctx.heelGevolg('lid-1', 'or1', null, 1), { regels: [], bijkomend: 0 }); assert.deepEqual(await ctx.heelMijn(session), { ok: true, reizen: [] });
+  geenMeubilair(db, 'mobHeleReizen', 'het vervoer bij een vlucht opzoeken');
+  const { invoer } = require('../server/kern/invoer').maakInvoer({ db, save: stil, crypto });
+  assert.deepEqual([invoer.mijn('lid-1'), invoer.mijnRegels('lid-1')], [[], []]); geenMeubilair(db, 'reisInvoer', 'uw eigen onderdelen opvragen');
+  const v = require('../server/kern/verblijf')({ db, save: stil, crypto, schoon: x => String(x || ''), findSupplier: c => (c === 'A' ? huis : null), notify: stil, notifySupplier: stil, sseToSupplier: stil, sseToCustomer: stil });
+  const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  assert.deepEqual([v.mijnVerblijven('lid-1'), v.verblijfHerstel.eerder('lid-1', 'x'), v.verblijfVrij('A', 'r', dag(3), dag(5))], [[], null, true]);
+  assert.equal(v.verblijfAnnuleer('lid-1', 'x').status, 404); assert.deepEqual(v.receptie(huis).aanvragen, []);
+  geenMeubilair(db, 'verblijven', 'uw kamers opvragen');
+  /* TEGENPROEF: het schrijfpad blijft heel, en lezen vindt daarna wat er staat. */
+  const b = v.verblijfBoek(session, 'Zwaluw', { supplierCode: 'A', roomId: 'r', aankomst: dag(3), vertrek: dag(5) }); assert.equal(b.ok, true);
+  assert.equal(db.data.verblijven[0].id, b.verblijf.id); assert.equal(v.mijnVerblijven('lid-1').length, 1);
+  opslag.bak('mobHeleReizen').push({ id: 'h1' }); assert.equal(opslag.kijk('mobHeleReizen')[0].id, 'h1'); assert.equal(opslag.kijk('mobHeleReizen'), db.data.mobHeleReizen);
+  db.data.mobHeleReizen = { stuk: true }; assert.throws(() => opslag.kijk('mobHeleReizen'), /hoort een lijst te zijn/); assert.throws(() => opslag.kijk('bestaatNiet'), /staat niet in het register/); assert.deepEqual(opslag.kijk('mobFavorieten'), {});
+});
+
+test('reis: uw plekken en een open dag opvragen legt geen lijst aan', () => {
+  const db = { data: { suppliers: [] } }, opslag = require('../server/kern/mobiliteit/opslag')({ db }), session = { key: 'lid-1', tier: 'rtg' };
+  const p = require('../server/kern/mobiliteit/plekken')({ db, opslag, schoon: (x, n) => String(x == null ? '' : x).trim().slice(0, n), haversine: () => 0, id: x => x + '1', save: () => {} });
+  assert.deepEqual([p.favLijst(session).favorieten, p.plekLijst(null, session).plekken], [[], []]); assert.equal(p.plekBepaal({ favoriet: 'fv1' }, session).error, 'Onbekende favoriete plek.');
+  geenMeubilair(db, 'mobFavorieten', 'uw bewaarde plekken opvragen');
+  const D = require('../server/kern/activiteitendicht'), zaak = { activiteiten: [{ id: 'a' }] };
+  assert.equal(D.dichtOp(zaak, '2027-03-10', 'a'), null); assert.deepEqual(Object.keys(zaak), ['activiteiten'], 'kijken of een dag dicht is schrijft niets bij de zaak');
+  /* TEGENPROEF: bewaren en sluiten schrijven nog, en lezen vindt het daarna. */
+  assert.equal(p.favZet(session, { naam: 'Werk', plek: { lat: 1, lng: 2 } }).ok, true); assert.deepEqual(p.favLijst(session).favorieten.map(f => f.naam), ['Werk']);
+  assert.equal(D.sluit(zaak, { datum: '2027-03-10', activiteitId: 'a' }).ok, true); assert.equal(D.dichtOp(zaak, '2027-03-10', 'a').datum, '2027-03-10');
+});

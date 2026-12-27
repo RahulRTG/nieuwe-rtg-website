@@ -7,7 +7,10 @@
 
    WAT NIET VOORAF TE KOOP IS, zit niet in het totaal. Een lijn zonder
    kaartverkoop wordt "u checkt zelf in" met een geschatte prijs ernaast; hem
-   meetellen zou beloven dat alles geregeld is. */
+   meetellen zou beloven dat alles geregeld is.
+
+   ELK BEDRAG ZEGT WAAR HET VANDAAN KOMT: een etappe het tarief of de lijn waar
+   ./reisplan mee rekende, een optie de som van zijn etappes. */
 'use strict';
 
 const TIJD = { voorVlucht: 120, speling: 15, naLanding: 45, wissel: 60 };   // minuten
@@ -26,22 +29,22 @@ module.exports = (ctx) => {
     const start = kant === 'voor'
       ? Date.parse(vlucht.vertrekAt) - (TIJD.voorVlucht + TIJD.speling + o.totaal.minuten) * MIN
       : Date.parse(wissel ? wissel.landt : vlucht.aankomstAt) + TIJD.naLanding * MIN;
-    let t = start, prijs = 0, onderweg = 0;
+    let t = start, som = 0, onderweg = 0;
     const etappes = o.etappes.map((e, i) => {
       const at = t; t += e.minuten * MIN;
       const uit = { id: kant + '-' + i, kant, anker: wissel ? wissel.landt : undefined, wissel: wissel ? merk(wissel) : undefined, landing: kant === 'na' ? vlucht.aankomst.label : undefined, wijze: e.wijze, vertrekAt: iso(at), minuten: e.minuten,
-        van: naam(e.van), naar: naam(e.naar), punten: { van: e.van, naar: e.naar } };
-      if (e.wijze === 'taxi') { uit.aantal = Math.ceil(n / PER_WAGEN); uit.perStuk = e.prijs; prijs += e.prijs * uit.aantal; }
+        van: naam(e.van), naar: naam(e.naar), bron: e.bron || null, punten: { van: e.van, naar: e.naar } };
+      if (e.wijze === 'taxi') { uit.aantal = Math.ceil(n / PER_WAGEN); uit.perStuk = e.prijs; som += e.prijs * uit.aantal; }
       if (e.wijze === 'ov') {
         const mag = e.kaartTeKoop ? magVerkopen(e.vervoerder, e.lijnId, 'enkel', iso(at).slice(0, 10)) : { mag: false, reden: e.kaartReden };
         Object.assign(uit, { lijn: e.lijnNaam, soort: e.soort, vervoerder: e.vervoerder, vervoerderNaam: e.vervoerderNaam,
           lijnId: e.lijnId, aantal: n, perStuk: e.prijs, vooraf: mag.mag, reden: mag.mag ? null : mag.reden });
-        if (mag.mag) prijs += e.prijs * n; else onderweg += e.prijs * n;
+        if (mag.mag) som += e.prijs * n; else onderweg += e.prijs * n;
       }
       return uit;
     });
     if (wissel && t + TIJD.wissel * MIN > Date.parse(wissel.vertrekt)) return null;   // dan haalt u de volgende niet
-    return { id: o.id, naam: o.naam, minuten: o.totaal.minuten, vertrekAt: iso(start), aankomstAt: iso(t), prijs, onderweg, etappes };
+    return { id: o.id, naam: o.naam, minuten: o.totaal.minuten, vertrekAt: iso(start), aankomstAt: iso(t), prijs: som, bron: 'som:etappes', onderweg, etappes };
   }
 
   function kantVan(session, kant, van, naar, vlucht, n) {
@@ -94,4 +97,4 @@ module.exports = (ctx) => {
   }
   return { heelPlan, heelKeuze, HEEL_TIJD: TIJD };
 };
-Object.assign(module.exports, { TIJD, merk });
+Object.assign(module.exports, { TIJD, merk, PER_WAGEN });

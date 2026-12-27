@@ -3,6 +3,7 @@
    en komst-meldingen. Verbatim afgesplitst uit kern/ervaring.js. */
 const beleid = require('../reservering/beleid');
 const capaciteit = require('../reservering/capaciteit');
+const { zaakbeeld } = require('../reservering/zaakbeeld');
 
 module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, zijnVrienden, ticketsVoorSlot, optieAan,
@@ -20,8 +21,9 @@ module.exports = (ctx) => {
 
   function beslisReservering(supplier, rid, action, authority) {
     const uit = besluit(supplier, rid, action, authority);
-    if (uit && uit.ok) naBesluit(uit.reservering);   // een vervangende tafel: ./tafel-vervang
-    return uit;
+    if (!uit || !uit.ok) return uit;
+    naBesluit(uit.reservering);   // een vervangende tafel: ./tafel-vervang
+    return { ...uit, reservering: zaakbeeld(uit.reservering) };   // het antwoord gaat naar de zaak
   }
 
   /* Lazy sweep: reserveringen waarvan de 24u-bedenktijd voorbij is worden
@@ -105,9 +107,9 @@ module.exports = (ctx) => {
   function annuleerReservering(key, rid) {
     const r = (db.data.reserveringen || []).find(x => x.id === rid && x.customerKey === key);
     if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
-    if (!['aangevraagd', 'bevestigd'].includes(r.status)) return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
+    if (!['aangevraagd', 'tegenvoorstel', 'bevestigd'].includes(r.status)) return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
     // per-direct oversloeg de bedenktijd: annuleren kost de kleine straf (de rest gratis)
-    const boeteCenten = beleid.annuleerBoeteCenten(r);
+    const boeteCenten = r.status === 'tegenvoorstel' ? 0 : beleid.annuleerBoeteCenten(r);   // een andere tijd niet aannemen is gratis
     r.status = 'geannuleerd';
     if (boeteCenten) r.annuleerBoeteCenten = boeteCenten;
     save();

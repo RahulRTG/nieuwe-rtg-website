@@ -6,7 +6,7 @@ module.exports = (kern) => {
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
   app.post('/api/toestemming', auth, (req, res) => stuur(res, consentVan(req.session.key)));
-  app.post('/api/toestemming/intrek', auth, (req, res) => stuur(res, consentIntrek(req.session.key, req.body || {})));
+  app.post('/api/toestemming/intrek', auth, async (req, res) => stuur(res, await consentIntrek(req.session.key, req.body || {})));
 
   /* ---- de firewall: hetzelfde consent, per partij ----
      Drie routes en drie stappen, met opzet in die volgorde: zien, gevolgen
@@ -16,6 +16,6 @@ module.exports = (kern) => {
   app.post('/api/toestemming/relaties', auth, (req, res) => stuur(res, relatiesVan(req.session.key)));
   app.post('/api/toestemming/relatie/gevolgen', auth, (req, res) =>
     stuur(res, gevolgenVan(req.session.key, String((req.body || {}).partij || ''))));
-  app.post('/api/toestemming/relatie/sluit', auth, (req, res) =>
-    stuur(res, relatieSluit(req.session.key, String((req.body || {}).partij || ''))));
+  app.post('/api/toestemming/relatie/sluit', auth, async (req, res) =>
+    stuur(res, await relatieSluit(req.session.key, String((req.body || {}).partij || ''))));
 };

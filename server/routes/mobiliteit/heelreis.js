@@ -19,7 +19,7 @@ module.exports = (kern, { stuur }) => {
     catch (e) { res.status(503).json({ error: 'Dit lukte nu niet. Kijk bij Mijn reizen wat er vastligt.' }); }
   };
   // de punten van het plan zijn voor de server; het scherm toont namen
-  const zonderPunten = plan => JSON.parse(JSON.stringify(plan, (k, v) => (k === 'punten' || k === 'aankomst' ? undefined : v)));
+  const zonderPunten = plan => JSON.parse(JSON.stringify(plan, (k, v) => (['punten', 'aankomst', 'lat', 'lng'].includes(k) ? undefined : v)));
 
   app.post('/api/mob/heelreis/plan', auth, (req, res) => {
     if (!geenGast(req, res)) veilig(res, () => zonderPunten(reis.heelPlan(req.session, req.body || {})));

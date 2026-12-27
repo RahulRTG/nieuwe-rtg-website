@@ -3,7 +3,7 @@
    gedeelde context een keer bij het opstarten vanuit kern/verblijf.js. */
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
-    id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt } = ctx;
+    id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt } = ctx;
   /* `vervangt` komt nooit van de client: het eigen oude verblijf telt dan niet
      als bezet (./vervang.js). */
   function boek(sess, codenaam, body, vervangt) {
@@ -32,8 +32,8 @@ module.exports = (ctx) => {
       notitie: schoon(body.notitie, 140) || '',
       status: 'aangevraagd', at: nu()
     };
-    lijst().unshift(v);
-    if (lijst().length > 50000) lijst().length = 50000;
+    const alle = bak(); alle.unshift(v);
+    if (alle.length > 50000) alle.length = 50000;
     save();
     notifySupplier(s.code, { icon: 'hotel', title: 'Nieuwe verblijfsaanvraag', body: codenaam + ': ' + kamer.name + ', ' + aankomst + ' tot ' + vertrek + ' (' + nachten + ' nacht(en), ' + personen + 'p)' });
     sseToSupplier(s.code, 'sync', { scope: 'receptie' });

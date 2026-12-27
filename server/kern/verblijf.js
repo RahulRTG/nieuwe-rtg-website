@@ -23,7 +23,8 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   const vandaag = (s) => require('./tijdzone').datumIn(null, require('./tijdzone').zaakZoneOfHuis(s));
   const isDatum = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''));
   const eigen = require('./eigencollectie')({ db, domein: 'kern/verblijf', bezit: { verblijven: 'lijst' } });
-  const lijst = () => eigen.bak('verblijven');
+  /* Opzoeken maakt niets aan; alleen boeken legt de lijst aan (eigencollectie.js). */
+  const lijst = () => eigen.kijk('verblijven'), bak = () => eigen.bak('verblijven');
   const nachtenTussen = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 
   const ACTIEF = ['aangevraagd', 'bevestigd', 'ingecheckt'];
@@ -37,7 +38,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   /* De gast- en receptielaag draaien als submodules op een gedeelde
      context, een keer opgebouwd bij het opstarten. */
   const ctx = { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
-    id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt };
+    id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt };
   const { boek, mijnVerblijven, annuleer } = require('./verblijf/gast')(ctx);
   /* Verschuift de reis, dan zoekt RTG zelf een andere kamer (./verblijf/vervang). */
   const { verblijfHerstel, verblijfVrij, naBesluit } = require('./verblijf/vervang')(ctx, { boek, annuleer });

@@ -23,6 +23,7 @@
 const crypto = require('crypto');
 const { vingerafdruk: pinVingerafdruk } = require('../sociaal/pin-tombstone');
 const klok = require('../../lib/klok');
+const { agendaLidSleutel } = require('../agenda');
 
 /* Elke naam hier is een tak die ALLEEN over dit lid gaat. Als lijst en niet als
    losse regels: zo is in een oogopslag te zien wat er meegaat, en is er een
@@ -75,6 +76,15 @@ module.exports = ({ db, lidBoardLogWis }) => {
        sleutel maar een laag dieper (db.data.vonk.profielen), dus de lijst
        hierboven raakte hem niet en bleef de plek van een vergeten lid staan. */
     if (db.data.vonk && db.data.vonk.profielen) delete db.data.vonk.profielen[key];
+    /* HET INTAKEPROFIEL, ook een laag dieper. Wie een vlucht bestelt, legt hier zijn
+       paspoort neer: nummer, nationaliteit en geboortedatum. Wat iemand TEKENDE
+       blijft staan: dat is het bewijs onder een overeenkomst en een
+       betaalmachtiging, en of dat weg mag vraagt een besluit met een termijn. */
+    const intake = (db.data.onboarding || {}).profielen || {}, p = intake[key];
+    if (p && Object.keys(p.ondertekend || {}).length) { p.velden = {}; delete p.paspoort; } else delete intake[key];
+    /* DE EIGEN AGENDA, onder 'lid:<sleutel>'. Een visumtaak erin draagt het nummer
+       van de boeking (kern/visumtaak.js) en zou haar weer aan het lid knopen. */
+    if (db.data.agendas) delete db.data.agendas[agendaLidSleutel(key)];
     /* DE IDEMPOTENTIESLEUTELS VAN BETALEN. betaalIdem is geen tak op de sleutel
        van het lid maar een ring van antwoorden op een idem-sleutel, en in zo'n
        bewaard antwoord staat de codenaam. Een `delete tak[key]` raakt hem dus
@@ -91,6 +101,17 @@ module.exports = ({ db, lidBoardLogWis }) => {
         if (inhoud.includes(key) || (codenaam && inhoud.includes(codenaam))) delete ring[k];
       }
       if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter(k => k in ring);
+    }
+    /* DE RING VAN RTG PAY, en alleen de eigen OPLADINGEN: daar staat de codenaam in
+       de sleutel met de herhaalsleutel van het lid erachter, bij een kaartje uit
+       een hele reis dus het id van die reis. De rest blijft. Een terugbetaling
+       staat ook op zijn codenaam, maar die herhaalt de ZAAK, en zonder haar
+       sleutel landt dat geld dubbel. */
+    const laad = codenaam ? 'oplaad:' + codenaam + ':' : null;
+    for (const r of laad ? [db.data.payIdem, db.data.payIdemAfdruk] : []) {
+      if (!r || typeof r !== 'object') continue;
+      for (const k of Object.keys(r)) if (k.startsWith(laad)) delete r[k];
+      if (Array.isArray(r._keys)) r._keys = r._keys.filter(k => k in r);
     }
     /* DE BETAALWAARHEID (MONEY-012) houdt, net als paySaldi en payBoekingen,
        zijn CODENAAM: het is het bewijs dat er geld binnenkwam, met dezelfde

@@ -12,7 +12,8 @@
 
    Drie vormen:
      zaak     het eigen zaakrecord uit `suppliers`, alleen de velden in ZAAK_VELDEN
-     rijen    een lijst; alleen rijen met supplierCode === de zaak van de sleutel
+     rijen    een lijst; alleen rijen met supplierCode === de zaak van de sleutel,
+              en met een `beeld` alleen de velden die de zaak ervan mag zien
      perZaak  een kaart op zaakcode; alleen de sleutel van deze zaak
      geheel   gedeelde naslag zonder zaak- of persoonsgegevens
 
@@ -20,6 +21,7 @@
    collecties uit deze lijst over -- twee kanten van dezelfde lijst. */
 'use strict';
 
+const { zaakbeeld } = require('../reservering/zaakbeeld');
 const FORMAAT = 'rtg-zaakdoos-kloon-v1';
 
 /* Wat de zaakstaat (kern/leverancier/state.js) van de zaak zelf leest, plus
@@ -33,7 +35,7 @@ const KLOON = Object.freeze({
   suppliers: { vorm: 'zaak', waarom: 'de zaak zelf: menu, tafels, kamers en instellingen, zodat de schermen lokaal doordraaien' },
   supplierTypes: { vorm: 'geheel', waarom: 'het genreregister (label, caps); naslag zonder zaak- of persoonsgegevens, en de zaakstaat leest het' },
   orders: { vorm: 'rijen', waarom: 'de lopende bestellingen van deze zaak: de keuken en de bar werken ermee door' },
-  reserveringen: { vorm: 'rijen', waarom: 'de tafelreserveringen van deze zaak voor de bediening' },
+  reserveringen: { vorm: 'rijen', beeld: zaakbeeld, waarom: 'de tafelreserveringen van deze zaak voor de bediening, met de velden van haar eigen bord' },
   boekingen: { vorm: 'rijen', waarom: 'de boekingen van deze zaak (kamers, diensten) voor de balie' },
   posSales: { vorm: 'perZaak', waarom: 'de kassadag van deze zaak: de kassa telt lokaal door' },
   tickets: { vorm: 'perZaak', waarom: 'de open serviceverzoeken van deze zaak' },
@@ -61,7 +63,7 @@ function kloonVoorZaak(data, zaak) {
     const bron = data[naam];
     if (regel.vorm === 'zaak') uit[naam] = [zaakRecord(s)];
     else if (regel.vorm === 'geheel') uit[naam] = bron == null ? {} : bron;
-    else if (regel.vorm === 'rijen') uit[naam] = (Array.isArray(bron) ? bron : []).filter(r => r && r.supplierCode === z);
+    else if (regel.vorm === 'rijen') uit[naam] = (Array.isArray(bron) ? bron : []).filter(r => r && r.supplierCode === z).map(regel.beeld || (r => r));
     else if (regel.vorm === 'perZaak') uit[naam] = bron && typeof bron === 'object' && Object.prototype.hasOwnProperty.call(bron, z)
       ? { [z]: bron[z] } : {};
   }

@@ -1,0 +1,77 @@
+/* DE HELE REIS (deelmodule): wat het lid ervan ziet. Per onderdeel of het vast
+   ligt, wat het kost, en of het nog bij de vlucht past.
+
+   ALLES WORDT GELEZEN WAAR HET WOONT. De vlucht, de rit en het kaartje kunnen na
+   het boeken veranderen; daarom komen stand en bedrag uit de order, de opdracht en
+   het kaartje zelf, en niet uit de bewaarde reis. Een geannuleerde rit kost wat het
+   annuleren kostte, en van een kaartje gaat af wat er is terugbetaald.
+
+   EEN TOTAAL STAAT HIER NIET: dat maakt het reisoverzicht, over alles wat bij de
+   reis hoort. */
+'use strict';
+
+const { merk } = require('./heelreis-plan');
+const { wissel, RIT, VERZETBAAR, VOORBIJ } = require('./heelreis-besluit');
+
+module.exports = (ctx) => {
+  const { opdrachtMet, kaartMet, kaartStand, lucht, opslag, heelOordeel, heelMensen } = ctx;
+
+  function rit(uit, d) {
+    const o = opdrachtMet(d.ref), a = (o && o.annulering) || { gratisTotMin: 5, kostenDeel: 0 };
+    Object.assign(uit, (o && RIT[o.status]) || { stand: 'onbekend', signaal: 'let-op' });
+    if (o) { uit.prijs = o.status === 'geannuleerd' ? o.annuleerKosten || 0 : o.prijs; uit.betaald = o.status === 'afgerekend' ? o.prijs : 0; }
+    uit.wie = (o && o.vervoerder) || 'De chauffeur die de rit aanneemt';
+    uit.betaling = 'U betaalt na de rit.';
+    uit.terug = 'Annuleren is kosteloos tot ' + a.gratisTotMin + ' minuten nadat een chauffeur aanneemt' + (a.kostenDeel ? ', daarna ' + Math.round(a.kostenDeel * 100) + '% van de prijs.' : '.');
+    return o;
+  }
+  function kaartje(uit, d) {
+    const k = kaartMet(d.ref), stand = k ? kaartStand(k).stand : null, terug = (k && k.terugbetaald && k.terugbetaald.centen) || 0;
+    Object.assign(uit, { stand: k ? 'kaartje ' + stand.replace(/-/g, ' ') : 'onbekend', signaal: k && !['terugbetaald', 'verlopen'].includes(stand) ? 'vast' : 'let-op',
+      wie: (k && k.vervoerderNaam) || d.vervoerder, betaling: 'Betaald uit uw RTG-wallet.', terug: 'De vervoerder beslist of u geld terugkrijgt.' });
+    if (k) uit.prijs = uit.betaald = k.prijs - terug;
+  }
+  /* `v` is de vlucht zoals hij nu is; `oordeel` zegt wat er met een onderdeel moet. */
+  function deelBeeld(d, v, order, oordeel, was) {
+    const uit = { id: d.id, soort: d.soort, kant: d.kant || null, titel: d.titel, van: d.van || null, naar: d.naar || null, vertrekAt: d.vertrekAt || null, prijs: d.prijs ?? null, betaald: 0, bron: d.bron || null };
+    let o = null;
+    if (d.soort === 'taxi') o = rit(uit, d);
+    else if (d.soort === 'kaartje') kaartje(uit, d);
+    else if (d.soort === 'zelf') Object.assign(uit, { stand: d.doe || 'zelf', signaal: 'vast' }, d.doe ? { betaling: 'U betaalt onderweg.' } : {});
+    else Object.assign(uit, { stand: 'staat in RTG', signaal: 'vast' }, order && order.vlucht ? { titel: order.vlucht.nummer + ' naar ' + order.vlucht.bestemming, prijs: order.totaal ?? null } : {});
+    uit.vast = uit.signaal === 'vast';
+    const b = v && d.kant && !(o && VOORBIJ.includes(o.status)) ? oordeel(d) : null, gaat = !b || b.doe === 'blijft';
+    /* Lopen of zelf inchecken schuift vanzelf mee; daar hoeft niemand iets voor te doen. */
+    if (d.soort === 'zelf' && b && b.doe === 'schuif') Object.assign(uit, { vertrekAt: b.at, past: true });
+    else Object.assign(uit, { past: gaat, uitleg: gaat ? null : b.uitleg || 'Dit staat nog op de oude tijd.' });
+    /* Alleen wat RTG zelf kan verzetten of annuleren, vraagt om een akkoord. */
+    uit.bijwerken = !uit.past && !!o && VERZETBAAR.includes(o.status) && ['schuif', 'weg'].includes(b.doe);
+    const w = v && String(d.kant || '').startsWith('over') ? wissel(d, v, was(d)) : null;
+    uit.wissel = w ? merk(w) : d.wissel || null;
+    return uit;
+  }
+  function heelBeeld(r, orders) {
+    const d = r.onderdelen.find(x => x.soort === 'vlucht'), o = orders.find(x => x.id === d.ref), actief = r.status === 'geboekt';
+    const v = o && o.vlucht && o.status === 'actief' ? lucht().vluchtTijden(o.vlucht.id) : null;
+    const was = x => lucht().vluchtTijden(x.bijVlucht || r.vluchtId), oordeel = heelOordeel(r, v, heelMensen(o) || r.aantal);
+    const delen = r.onderdelen.filter(x => !(actief && x.stand === 'los')).map(x => deelBeeld(x, v, o, oordeel, was));
+    /* Verviel een overstap en is hij nu terug, dan hoort het kaartje van toen niet meer
+       bij de reis, maar het lid heeft het nog. */
+    const nog = x => { const k = kaartMet(x.ref), w = v && String(x.kant).startsWith('over') && wissel(x, v, was(x)); return k && w && !['terugbetaald', 'verlopen'].includes(kaartStand(k).stand) ? merk(w) : null; };
+    const kaartjesNog = r.onderdelen.filter(x => x.soort === 'kaartje' && x.stand === 'los').map(nog).filter(Boolean);
+    return { id: r.id, status: r.status, orderId: d.ref || null, kaartjesNog, vlucht: o && o.vlucht ? { nummer: o.vlucht.nummer, bestemming: o.vlucht.bestemming } : null,
+      titel: d.titel, aantal: heelMensen(o) || r.aantal, onderdelen: delen,
+      rond: actief && delen.every(x => x.vast && x.past), pastNiet: actief && delen.some(x => x.bijwerken),
+      uitleg: r.status === 'herstel' || r.status === 'bezig' ? 'Deze boeking is niet afgerond. Rond hem af, dan laten we los wat er al lag.'
+        : delen.some(x => x.signaal === 'wacht') ? 'Nog niet alles is bevestigd. Een rit is pas zeker als een chauffeur hem aanneemt.' : '' };
+  }
+  /* Een reis hoort bij zijn order: staat die in de lijst, dan de reis ook. Een
+     boeking die bleef hangen staat er altijd, want die moet het lid nog afronden. */
+  async function heelMijn(session) {
+    const orders = (await lucht().mijnOrders(session.key, true)).orders;
+    const ref = r => r.onderdelen.find(d => d.soort === 'vlucht').ref;
+    return { ok: true, reizen: opslag.kijk('mobHeleReizen').filter(r => r.key === session.key && (['bezig', 'herstel'].includes(r.status) ||
+      (r.status === 'geboekt' && orders.some(o => o.id === ref(r))))).map(r => heelBeeld(r, orders)) };
+  }
+  return { heelMijn };
+};

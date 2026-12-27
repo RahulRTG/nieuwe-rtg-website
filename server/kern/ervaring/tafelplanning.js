@@ -3,6 +3,7 @@
    (aangekomen, no-show, vertrokken) en zet een walk-in met een tik aan een vrije
    tafel; de tafelstatussen lopen automatisch mee. Draait op dezelfde context als
    kern/ervaring/tafels.js, plus de gedeelde rijpMaak-sweep. */
+const { zaakbeeld } = require('../reservering/zaakbeeld');
 module.exports = (ctx, { rijpMaak }) => {
   const { db, save, notify, sseToCustomer, sseToSupplier, id, nu, vandaag, tafeldekVan, trustPlane } = ctx;
 
@@ -29,7 +30,7 @@ module.exports = (ctx, { rijpMaak }) => {
     });
     return {
       ok: true, datum,
-      reserveringen: dag,
+      reserveringen: dag.map(zaakbeeld),
       tafels,
       verwachtePersonen: verwacht.reduce((n, r) => n + (r.personen || 0), 0),
       openAanvragen: dag.filter(r => r.status === 'aangevraagd').length,
@@ -57,7 +58,7 @@ module.exports = (ctx, { rijpMaak }) => {
       sseToCustomer(r.customerKey, 'sync', { scope: 'reserveringen' });
     }
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
-    return { ok: true, reservering: r, gedekt: !!(dek && dek.gedekt) };
+    return { ok: true, reservering: zaakbeeld(r), gedekt: !!(dek && dek.gedekt) };
   }
 
   function reserveringKomst(supplier, rid, actie) {
@@ -107,7 +108,7 @@ module.exports = (ctx, { rijpMaak }) => {
       value: { status: r.status }, evidence: { status: r.status, supplierRef: supplier.code },
       policy: { id: 'hospitality-policy', version: 1, decision: 'SHADOW' } });
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
-    return { ok: true, reservering: r };
+    return { ok: true, reservering: zaakbeeld(r) };
   }
 
   function walkIn(supplier, tafelNaam, personenIn, actorName) {
@@ -127,7 +128,7 @@ module.exports = (ctx, { rijpMaak }) => {
     db.data.reserveringen = db.data.reserveringen.slice(0, 20000);
     save();
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
-    return { ok: true, reservering: r };
+    return { ok: true, reservering: zaakbeeld(r) };
   }
 
   return { tafelplanning, reserveringTafel, reserveringKomst, walkIn };

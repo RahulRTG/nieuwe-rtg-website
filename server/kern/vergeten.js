@@ -73,10 +73,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     const lopend = [], oud = await oudeTransacties(key);
     rest.begin(key, codenaam);
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
-       wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing.
-       Wachten hoort erbij: op PostgreSQL wist de luchthaven in een eigen
-       transactie, en mislukt die, dan bestaat het account nog en kan het lid het
-       opnieuw vragen. */
+       wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing. */
     await Promise.all(Object.values(positie.wisPosities(key, codenaam, lopend)));
     /* Vroeg RTG een andere tafel of kamer aan omdat zijn reis verschoof, en wacht die nog op
        een ja, dan gaat die aanvraag eraf: voor wie er niet meer is zoekt RTG niet door. */
@@ -84,7 +81,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     wisZaakboeken(key, codenaam, lopend); // met dezelfde eis (./vergeten/zaakboeken.js)
     // bestellingen, tafels, kamers; grootboek en archief volgen na het vastleggen
     const vragen = wisBestellingen(key, codenaam, { oud, lopend });
-    const teWissen = new Set([{ soort: 'transacties', wat: key }]);
+    const teWissen = new Set([{ soort: 'transacties', wat: key }, { soort: 'luchthaven', wat: key }]);
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
        zijn spullen, zijn geheugen, zijn eigen Salon-posts. De lijst met takken
        staat in ./vergeten/eigen.js; daar is de LIJST het onderwerp, en hier zou

@@ -22,7 +22,7 @@ test('ontbrekende, genormaliseerde en ongeldige tijdstippen leveren geen histori
     onbekend(factuur({ afwikkelingBasis: { ontvangenMinor: 10000, at } }));
     onbekend(factuur({ afwikkelingen: [ontvangst({ datum: undefined, at })] }));
   }
-  onbekend(factuur({ betaald: true, betaaldAt: '2025-12-31T23:59:59Z' }));
+  onbekend(factuur({ betaald: true, betaaldAt: '2025-12-31T22:59:59Z' }));
   onbekend(factuur({ afwikkelingen: [ontvangst({ datum: '2026-02-30' })] }));
   onbekend(factuur({ afwikkelingen: [ontvangst({ datum: null })] }));
 });
@@ -40,7 +40,7 @@ test('factuurdatum, peildag, valuta, bedragen en historievorm worden niet stilzw
 test('ontvangst, credit, terugbetaling en latere herstelopgaven blijven per dag te volgen', () => {
   const f = factuur({ afwikkelingen: [
     ontvangst({ bedragMinor: 10000 }),
-    { id: 'c1', soort: 'creditnota', bedragMinor: 2500, at: '2026-01-31T23:59:59.999Z' },
+    { id: 'c1', soort: 'creditnota', bedragMinor: 2500, at: '2026-01-31T22:59:59.999Z' },
     { id: 't1', soort: 'terugbetaling', bedragMinor: 2500, datum: '2026-02-01', at: '2026-02-01T10:00:00Z' },
     { id: 'h1', soort: 'terugbetaling-herstel', correctieVan: 't1', bedragMinor: 2500, at: '2026-02-02T10:00:00Z' },
     { id: 'h2', soort: 'herstel', correctieVan: 'o1', bedragMinor: 10000, at: '2026-02-03T10:00:00Z' }
@@ -60,13 +60,14 @@ test('huidige opgaven mogen een oudere ontvangstdatum noemen; een herstel wordt 
   onbekend({ ...f, afwikkelingen: [f.afwikkelingen[0], { ...f.afwikkelingen[1], datum: '2026-01-31' }] });
 });
 
-test('UTC-maandgrenzen en bestaande beginstand tellen eenmaal', () => {
+test('de dag is die van het huis, net als de factuurdatum; een bestaande beginstand telt eenmaal', () => {
   const f = factuur({ betaald: true, afwikkelingBasis: { ontvangenMinor: 10000, at: '2026-02-01T00:30:00+01:00' },
     afwikkelingen: [{ id: 'c1', soort: 'creditnota', bedragMinor: 2500, at: '2026-01-31T23:30:00-01:00' }] });
-  bekend(f, '2026-01-30', 10000);
-  bekend(f, '2026-01-31', 0);
+  bekend(f, '2026-01-31', 10000);   // half een 's nachts in Nederland is al 1 februari, ook als UTC nog januari zegt
   bekend(f, '2026-02-01', -2500);
   for (const basis of [null, {}, { ontvangenMinor: -1 }, { ontvangenMinor: '10000' }]) onbekend(factuur({ afwikkelingBasis: basis }));
+  // een bon van 00:30 Nederlandse tijd, meteen betaald: UTC noemt de dag ervoor en vond hem dus onbekend
+  bekend(factuur({ datum: '2026-07-10', betaald: true, betaaldAt: '2026-07-09T22:30:00Z' }), '2026-07-10', 0);
 });
 
 test('beschadigde of onbekende geldhistorie blijft onbekend, ook na de gevraagde periode', () => {

@@ -22,8 +22,8 @@
    is ook geen lid meer dat hem kan tonen.
 
    Een transactie door de eigen schrijfweg (`metLuchthaven`), zodat een tweede
-   server er niet tussen schrijft. Op PostgreSQL is het antwoord een belofte; de
-   vergeetroute wacht erop. */
+   server er niet tussen schrijft. Zij draait niet mee terug als de wissing botst, dus
+   zij komt pas na het vastleggen (../vergeten/rest.js), en opnieuw als het niet lukte. */
 'use strict';
 
 const WEG = '(verwijderd)';

@@ -3,7 +3,7 @@
 
    Een offerte is van twee kanten. De klus beschreef het lid ("de badkamer aanpassen voor
    mijn rolstoel"); de prijs en de stand zijn de administratie van de zaak. Dus gaan zijn
-   naam en alle vrije tekst eruit: zijn omschrijving, zijn gewenste dag, de teksten van de
+   naam en alle vrije tekst eruit: zijn omschrijving, zijn gewenste dag, zijn budget, de teksten van de
    regels en de toelichting van de zaak, want die herhalen de klus. De bedragen, de btw, de
    aantallen, de stand en de koppeling met de boeking blijven. Van een regel uit het eigen
    aanbod zegt `dienstId` nog steeds welke dienst het was.
@@ -46,7 +46,7 @@ const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, 
   let geraakt = 0;
   for (const o of eigen.kijk('vakOffertes')) {
     if (!o || (!(key && o.customerKey === key) && !(codenaam && !o.customerKey && o.customerCodename === codenaam))) continue;
-    Object.assign(o, { customerKey: null, customerTier: null, customerCodename: null, omschrijving: OP_VERZOEK, wens: null, toelichting: null });
+    Object.assign(o, { customerKey: null, customerTier: null, customerCodename: null, omschrijving: OP_VERZOEK, wens: null, budget: null, toelichting: null });
     if (Array.isArray(o.regels)) o.regels = o.regels.map((r) => ({ ...r, omschrijving: OP_VERZOEK }));
     if (OPEN.includes(o.status)) Object.assign(o, { status: 'ingetrokken', gewist: true });
     const b = o.boekingRef && (boekingenVanZaak(o.supplierCode) || []).find((x) => x && x.ref === o.boekingRef);

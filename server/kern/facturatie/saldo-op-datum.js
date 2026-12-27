@@ -1,12 +1,14 @@
 'use strict';
 // Historische lezing van canonieke factuuropgaven; geen opslag of afwikkelwriter.
+const { datumIn } = require('../tijdzone');
 const minor = n => Math.round(n * 100);
 const kalenderdag = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+// De dag van het huis en niet die van UTC: `f.datum` is ook de Nederlandse dag.
 function registratiedag(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(s) ||
       !kalenderdag(s.slice(0, 10)) || s.slice(11, 13) > '23' || !Number.isFinite(Date.parse(s))) return null;
-  const dag = new Date(s).toISOString().slice(0, 10);
+  const dag = datumIn(new Date(s));
   return kalenderdag(dag) ? dag : null;
 }
 // Kalenderstand uit de huidige opgaven, geen bewijs van wat toen bekend was.

@@ -5,8 +5,10 @@
 const kopie = x => JSON.parse(JSON.stringify(x));
 const fout = (error, status = 409) => ({ status, error });
 const gesloten = b => b.betaalClaim && ['betaling', 'terugbetaling'].includes(b.betaalClaim.fase);
+/* Zonder de naam van de dienst: bij een offerte zijn dat de woorden van het lid, en een wissing
+   (../vergeten/zaakrij.js) haalt die eruit. Een lopende terugbetaling moet daarna nog af kunnen. */
 const bron = b => JSON.stringify([b.ref, b.customerKey || b.customerTier, b.customerTier,
-  b.customerCodename, b.supplierCode, b.price, b.wanneer, b.service, b.kind || null,
+  b.customerCodename, b.supplierCode, b.price, b.wanneer, b.service && { ...b.service, name: undefined }, b.kind || null,
   b.status, !!b.paid, !!b.refunded, b.paidAt || null, b.payBetaaldCenten ?? null,
   b.payBijgelegdCenten ?? null, b.datum || null, b.tijd || null]);
 

@@ -381,3 +381,31 @@ test('16. een lege rij tussen de Mall-vragen houdt het verwijderen niet tegen', 
   assert.equal(mallAanvragen.vergeet(WILMA), 1);
   assert.deepEqual(db.data.mallAanvragen, [null, rij('b', BRAM)]);
 });
+
+/* ---------- bedragen, passen en een lopende terugbetaling ---------- */
+test('17. zijn budget en zijn pas gaan van de offerte en de Mall-klus, ook als de zaak de klus houdt', () => {
+  const db = { data: { vakOffertes: [{ id: 'OF-1', supplierCode: 'AYAKA', customerKey: WILMA, customerTier: 'business', customerCodename: W, omschrijving: 'x', budget: 1234, prijs: 900, status: 'akkoord' }],
+    mallAanvragen: [{ id: 'a', versie: 1, key: WILMA, tier: 'business', codename: W, wat: 'x', budget: 1234, status: 'afgerond', reacties: [], verloop: [] }] } };
+  require(path.join(S, 'kern', 'vakwerk', 'vergeten')).offertes({ eigen: { kijk: (n) => db.data[n] }, boekingenVanZaak: () => [] })(WILMA, W);
+  const { mallAanvragen } = require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek: require(path.join(S, 'kern', 'mall', 'plek'))({}), bijeen: async (werk) => werk(), save() {} });
+  mallAanvragen.vergeet(WILMA);
+  assert.deepEqual([db.data.vakOffertes[0].budget, db.data.vakOffertes[0].customerTier, db.data.vakOffertes[0].prijs], [null, null, 900], 'de prijs is van de zaak');
+  assert.deepEqual([db.data.mallAanvragen[0].budget, db.data.mallAanvragen[0].tier], [null, null]);
+  assert.equal(JSON.stringify(db.data).includes('1234'), false);
+});
+test('18. een terugbetaling die al liep, is na het wissen van de omschrijving nog af te ronden', async () => {
+  const boeking = { ref: 'B1', supplierCode: 'AYAKA', customerKey: WILMA, customerTier: 'rtg', customerCodename: W, price: 50, status: 'bevestigd', paid: true, service: { id: 'offerte-1', name: 'Offerte: de badkamer', price: 50 } };
+  const waarden = { boekingen: [boeking], suppliers: [] };
+  const claim = require(path.join(S, 'kern', 'vakwerk', 'boekingsclaim'))({ crypto, bewerkCollectie: (vorm, doe) => doe(waarden) });
+  const mag = { actueel: () => true }, sessie = { key: WILMA };
+  const start = claim.annuleerClaim(sessie, 'B1', mag);
+  assert.equal(start.ok, true, JSON.stringify(start));
+  require(path.join(S, 'kern', 'vergeten', 'zaakrij')).KAAL.boekingen(boeking);
+  assert.equal(boeking.service.name, 'Offerte');
+  const af = { poging: boeking.betaalClaim.poging, na: { status: 'terugbetaald' } };
+  boeking.price = 60;
+  assert.match(claim.annuleerClaim(sessie, 'B1', mag, af).error, /veranderd/, 'een ander bedrag houdt hem nog steeds tegen');
+  boeking.price = 50;
+  assert.equal(claim.annuleerClaim(sessie, 'B1', mag, af).ok, true);
+  assert.equal(boeking.status, 'terugbetaald');
+});

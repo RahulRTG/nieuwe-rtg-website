@@ -100,6 +100,17 @@ test('de verzekeraar ziet niets zonder ja, en een andere verzekeraar nooit', asy
   assert.equal((await p.koppel('lid', { id: pol.id, ja: true })).status, 409);
 });
 
+test('een lid dat intussen zijn account verwijderde, krijgt geen uitnodiging meer op zijn sleutel', async () => {
+  const db = { data: { suppliers: [] } };
+  const kern = { accounts: { getUserById: id => (id === 8 ? { id } : null) } };
+  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie: async (naam, werk) => werk(db.data[naam] || (db.data[naam] = {})), crypto: { randomBytes: () => ({ toString: () => 'x' }) },
+    schoon: String, keyVanCodenaam: async c => ({ key: c === 'Weg' ? 'user-7' : 'user-8' }), notify: melding(() => {}), notifySupplier: melding(() => {}) });
+  const nodig = codenaam => p.nodigUit('A', { codenaam, van: dag(0), tot: dag(3) });
+  assert.equal((await nodig('Weg')).status, 404);
+  assert.equal(JSON.stringify(db.data).includes('"polissen":[{'), false, 'er staat niets op zijn sleutel');
+  assert.equal((await nodig('Hier')).ok, true);
+});
+
 test('losgekoppeld terwijl de vraag nog rekent: er gaat niets naar de verzekeraar', async () => {
   const w = wereld(), { p, db, vraag } = w, pol = await w.koppel('A');
   const kijk = await vraag(), voor = JSON.stringify(db.data.reispolis.lid.vragen);

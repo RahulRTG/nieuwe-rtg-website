@@ -130,3 +130,12 @@ test('authority loss, flag loss or expiry during byte persistence cannot publish
     assert.equal(stored.status, 'OFFERED'); assert.equal(stored.receipt, undefined);
   }
 });
+test('wie zijn gegevens laat wissen, staat ook niet meer in een overdracht op het bord van een ander', async () => {
+  const f = fixture(); await f.offer();
+  const alle = f.all(), intents = alle['lid:alice'].dropIntents;
+  intents.anders = { ...Object.values(intents)[0], id: 'anders', recipient: 'eve', recipientLabel: 'eve' };
+  const { bestandenVergeet } = require('../server/kern/bestanden-vergeten')({ borden: () => alle, bestandenMap: '', codenaamVan: k => k });
+  bestandenVergeet('bob', new Set());
+  assert.deepEqual(Object.keys(alle['lid:alice'].dropIntents), ['anders'], 'die van een ander blijft');
+  assert.equal(JSON.stringify(alle).includes('bob'), false);
+});

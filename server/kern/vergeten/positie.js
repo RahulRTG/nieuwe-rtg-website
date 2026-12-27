@@ -77,7 +77,10 @@ module.exports = (kern, privacy = {}) => {
 
   const WISSERS = {
     wisMobiliteit: ({ key }) => eis(kern.mobiliteitPrivacy?.mobVergeetLid, 'mobiliteitPrivacy.mobVergeetLid')(key),
-    wisLuchthaven: ({ key }) => eis(privacy.luchtVergeetLid, 'lucht.luchtVergeetLid')(key),
+    /* De luchthaven wist in een eigen transactie en draait niet mee terug als deze wissing botst.
+       Hier dus alleen de eis dat zij het kan; het wissen zelf is een opdracht voor na het
+       vastleggen (../vergeten.js, ./rest.js). */
+    wisLuchthaven: () => { eis(privacy.luchtVergeetLid, 'lucht.luchtVergeetLid'); return { naHetVastleggen: true }; },
     wisVeilig: ({ key }) => eis(kern.veiligheidLid?.veiligVergeet, 'veiligheidLid.veiligVergeet')(key),
     wisOntmoeten: ({ key }) => eis(kern.ontmoetVergeetLid, 'ontmoetVergeetLid')(key),
     wisFlits: ({ key, codenaam }) => eis(kern.flitsVergeet, 'flitsVergeet')(key, codenaam),
@@ -103,8 +106,8 @@ module.exports = (kern, privacy = {}) => {
     if (typeof WISSERS[fn] !== 'function') throw new Error('vergeten/positie: ' + tak + ' wijst naar ' + fn + ', en die bestaat niet');
 
   /* Elke wisser een keer, ook als hij meer collecties dekt. Het antwoord zegt
-     per wisser wat er gebeurde, voor wie het wil nalopen. Een domein dat in een
-     eigen transactie wist (de luchthaven, op PostgreSQL) geeft een belofte. In `lopend` komt wat
+     per wisser wat er gebeurde, voor wie het wil nalopen. Een domein mag een
+     belofte geven. In `lopend` komt wat
      een zaak nog moet navragen (./bestellingen.js). */
   function wisPosities(key, codenaam, lopend) {
     const uit = {};

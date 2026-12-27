@@ -43,6 +43,7 @@ module.exports = ({ kern, schoon, keyVanCodenaam, meldLid, DELEN, id, nu, isDag,
     if (!lid || !lid.key) return { status: 404, error: 'Geen lid gevonden met die codenaam.' };
     const p = { id: id('rp'), code, codenaam, van: b.van, tot: b.tot, status: 'uitgenodigd', door: schoon(wie, 60) || 'medewerker', at: nu() };
     const r = await inEenStap(lid.key, d => {
+      if (require('./lidweg')(kern.accounts)(lid.key)) return { status: 404, error: 'Geen lid gevonden met die codenaam.' };
       if (d.polissen.some(x => x.code === code && ['uitgenodigd', 'gekoppeld'].includes(x.status) && x.van <= p.tot && p.van <= x.tot)) return { status: 409, error: 'Voor dit lid loopt in deze dagen al een polis of uitnodiging.' };
       /* Een volle lijst maakt plaats door wat voorbij is; nooit door een koppeling,
          want die moet het lid zelf kunnen intrekken. */

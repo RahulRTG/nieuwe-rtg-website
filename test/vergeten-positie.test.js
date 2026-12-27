@@ -139,8 +139,13 @@ function privacyVoor(db) {
   const boardingPass = require(path.join(S, 'luchthaven', 'boarding-pass'))({ db, bewerkCollectie, crypto });
   return require(path.join(S, 'luchthaven', 'vergeten'))({ boardingPass });
 }
-const wis = (db, orders) => Promise.all(Object.values(
-  require(path.join(S, 'vergeten', 'positie'))(kernVoor(db, orders), privacyVoor(db)).wisPosities(WILMA, WCN)));
+/* De positiewisser, en daarna de luchthaven: die is een opdracht voor na het vastleggen. */
+async function wis(db, orders) {
+  const privacy = privacyVoor(db), voor = JSON.stringify(db.data.luchthaven);
+  await Promise.all(Object.values(require(path.join(S, 'vergeten', 'positie'))(kernVoor(db, orders), privacy).wisPosities(WILMA, WCN)));
+  assert.equal(JSON.stringify(db.data.luchthaven), voor, 'voor het vastleggen blijft de luchthaven ongemoeid');
+  await privacy.luchtVergeetLid(WILMA);
+}
 
 const tekst = v => JSON.stringify(v);
 const heeftPunt = (v, p) => tekst(v).includes(String(p.lat)) || tekst(v).includes(String(p.lng));
@@ -235,19 +240,25 @@ test('MUTATIE: een wisser die ontbreekt, faalt hardop in plaats van de plek te l
   assert.throws(() => positie(kern, privacyVoor(db)).wisPosities(WILMA, WCN), /veiligheidLid\.veiligVergeet ontbreekt/);
 });
 
-/* Op PostgreSQL wist de luchthaven in een eigen transactie en is haar antwoord een
-   belofte. Wacht de route daar niet op, dan is het account al weg als die
-   transactie mislukt, en kan het lid het niet nog eens vragen. */
-test('mislukt de transactie van de luchthaven, dan faalt de wissing en bestaat het account nog', async () => {
+/* De luchthaven wist in een eigen transactie. Gebeurde dat vóór het vastleggen en botste de wissing
+   daarna, dan bestond het lid nog en waren zijn vluchten al van niemand. */
+test('de luchthaven komt pas na het vastleggen; mislukt dat, dan is er geen vlucht losgemaakt', async () => {
   const { db, orders } = zaai();
-  let weg = 0, gestopt = 0;
-  const kern = Object.assign(kernVoor(db, orders), { accounts: { deleteUser() { weg++; } }, sessions: new Map(), forgetSession() { weg++; } });
-  Object.assign(db.data, { cvs: { [WILMA]: { kop: 'zeilen' } }, live: {}, posts: [], notifications: {} });
-  const { wisLid } = require(path.join(S, 'vergeten'))(kern, { luchtVergeetLid: async () => { throw new Error('transactie mislukt'); }, herstelStop: () => { gestopt++; },
-    oudeTransacties: async () => ({}), rest: { begin() {}, leg() { return null; }, async maakAf() {} } });
-  await assert.rejects(wisLid({ key: WILMA, codename: WCN, account: { id: 901 } }), /transactie mislukt/);
-  assert.equal(weg, 0, 'het account en de sessies zijn er nog'); assert.equal(gestopt, 0, 'en wat RTG voor haar vroeg loopt door');
-  assert.ok(db.data.cvs[WILMA], 'en aan de rest is niet begonnen');
+  const volgorde = []; let gelegd = null;
+  const kern = Object.assign(kernVoor(db, orders), { accounts: { deleteUser() {} }, sessions: new Map(), forgetSession() {} });
+  Object.assign(db.data, { cvs: {}, live: {}, posts: [], notifications: {} });
+  const rest = require(path.join(S, 'vergeten', 'rest'))({ db, inSlot: async (werk) => werk({ vergeetRest: db.data.vergeetRest }),
+    weg: { luchthaven: async (key) => { volgorde.push('luchthaven ' + key); throw new Error('nog niet'); } } });
+  const opdracht = rest.leg(new Set([{ soort: 'luchthaven', wat: WILMA }]));
+  gelegd = JSON.parse(JSON.stringify(db.data.vergeetRest));
+  assert.deepEqual(volgorde, [], 'leggen wist niets');
+  const oud = console.error; console.error = () => {};
+  try { await rest.maakAf(opdracht); } finally { console.error = oud; }
+  assert.deepEqual(volgorde, ['luchthaven ' + WILMA]);
+  assert.deepEqual(db.data.vergeetRest, gelegd, 'lukte het niet, dan blijft de opdracht staan voor de bewaarveger');
+  const bron = fs.readFileSync(path.join(S, 'vergeten.js'), 'utf8');
+  assert.match(bron, /\{ soort: 'luchthaven', wat: key \}/, 'de wissing zelf legt die opdracht');
+  assert.equal(typeof require(path.join(S, 'vergeten', 'positie'))(kern, privacyVoor(db)).wisPosities(WILMA, WCN).wisLuchthaven.then, 'undefined');
 });
 
 test('de meter leest de tabel, en een rij zonder wisser telt niet', () => {

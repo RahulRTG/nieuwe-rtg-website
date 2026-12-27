@@ -1,5 +1,6 @@
 /* Koud mobiel openen gebruikt de bestaande camera, DS Edge en native editor. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -43,7 +44,7 @@ test('Wonen en Studio openen hun beeldeditor koud mobiel via DS Acties', { skip:
         await page.waitForFunction(() => document.body.classList.contains('ds-wereldwerkruimte') &&
           document.body.dataset.rtgDesktopState === 'ready' && !!window.RTGDesktopHome?.current);
         const actions = page.locator('[data-ds-edge="acties"]'), editor = page.locator('dialog.pi-editor');
-        await actions.waitFor();
+        await actions.waitFor({ state: 'attached' });
         assert.equal(await page.locator('.ds-edge').count(), 1);
         assert.equal(await page.locator('.wd-home main').isVisible(), true);
         assert.equal(await page.locator('.wp-atmosphere').isVisible(), false);
@@ -56,7 +57,7 @@ test('Wonen en Studio openen hun beeldeditor koud mobiel via DS Acties', { skip:
         await beeld(page, route + '-390');
 
         for (let ronde = 0; ronde < 2; ronde++) {
-          await actions.click();
+          await edgeUit(page); await actions.click();
           const entrance = page.locator('#dsEdgeBlad').getByRole('button', { name: 'Beelden aanpassen', exact: true });
           assert.equal(await entrance.count(), 1, route + ': één beeldactie');
           await entrance.click();
@@ -97,7 +98,7 @@ test('Wonen en Studio openen hun beeldeditor koud mobiel via DS Acties', { skip:
         document.body.dataset.rtgDesktopState === 'ready' && !!window.RTGDesktopHome?.current);
       const sourceAction = page.locator('.wp-atmosphere > .pi-change[data-rtg-edge-bar]');
       assert.equal(await sourceAction.isVisible(), false, 'de bedekte bronactie wordt niet als tweede knop gepresenteerd');
-      await page.locator('[data-ds-edge="acties"]').click();
+      await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
       const entrance = page.locator('#dsEdgeBlad').getByRole('button', { name: 'Beelden aanpassen', exact: true });
       assert.equal(await entrance.count(), 1, 'de contextuele Edge presenteert exact één beeldactie');
       await entrance.click();

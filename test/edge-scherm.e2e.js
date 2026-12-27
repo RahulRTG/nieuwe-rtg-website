@@ -34,22 +34,42 @@ async function open() {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + ROUTE, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
+  await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
   return { ctx, page, fouten };
 }
 
 test('drie standen: de lippen klappen uit, Escape klapt in', { skip }, async () => {
   const { ctx, page, fouten } = await open();
   assert.equal(await page.locator('.ds-edge').count(), 1, 'precies een Edge');
-  assert.equal(await page.locator('.ds-edge__balk [data-ds-edge="menu"]').isVisible(), true, 'een scherm begint met zichtbare navigatie');
+  assert.equal(await page.locator('.ds-edge__balk').isVisible(), false, 'een scherm rust op de lippen, zonder balk');
+  assert.equal(await page.locator('.ds-edge__mond').isVisible(), true);
+  assert.deepEqual(await page.evaluate(() => { const e = document.querySelector('.ds-edge'), m = e.querySelector('.ds-edge__mond'), k = n => getComputedStyle(n); return [getComputedStyle(e, '::before').content, k(e).backgroundColor, k(m).backgroundColor, k(m).borderTopWidth, k(m).boxShadow]; }),
+    ['none', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', '0px', 'none'], 'er staat iets achter of om de lippen');
+  await page.click('.ds-edge__mond');
+  assert.equal(await page.locator('.ds-edge__balk [data-ds-edge="menu"]').isVisible(), true, 'een tik toont de balk');
+  /* Een druk op Escape is een stap: eerst het blad, dan de balk. */
+  await page.click('.ds-edge__balk [data-ds-edge="menu"]');
+  await page.keyboard.press('Escape');
+  assert.equal(await stand(page), 'balk');
+  await page.keyboard.press('Escape');
+  assert.equal(await stand(page), 'dicht');
+  await page.click('.ds-edge__mond');
+  await page.evaluate(() => document.activeElement.blur());
   await page.mouse.move(200, 300);
   await page.mouse.wheel(0, 40);
   await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
-  assert.equal(await page.locator('.ds-edge__balk').isVisible(), false, 'lezen laat alleen de lippen staan');
+  /* Tijdens het scrollen wijken de lippen, daarna staan ze er weer. De
+     dekking wordt in de pagina gelezen, want het venster is kort. */
+  await page.evaluate(() => {
+    window.__dekking = 1;
+    const mond = document.querySelector('.ds-edge__mond'), kijk = () => { window.__dekking = Math.min(window.__dekking, +getComputedStyle(mond).opacity); requestAnimationFrame(kijk); };
+    kijk();
+  });
+  await page.mouse.wheel(0, 120);
+  await page.waitForFunction(() => window.__dekking <= 0.06);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.ds-edge__mond')).opacity === '1');
   await page.mouse.wheel(0, -20);
-  await page.waitForSelector('.ds-edge[data-ds-edge-stand="balk"]');
-  await page.mouse.wheel(0, 40);
-  await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
+  assert.equal(await stand(page), 'dicht', 'lezen brengt de balk niet uit zichzelf terug');
   assert.equal(await page.getAttribute('.ds-edge__mond', 'data-ds-edge-nodig'), '2', 'de lippen tellen wat het deel in beeld nog nodig heeft');
   await page.click('.ds-edge__mond');
   assert.equal(await stand(page), 'balk');
@@ -60,9 +80,8 @@ test('drie standen: de lippen klappen uit, Escape klapt in', { skip }, async () 
   assert.equal(await page.getAttribute('#dsEdgeTabapp', 'aria-selected'), 'true', 'open begint op Hele app');
   await page.waitForSelector('#dsEdgePaginaapp .ds-edge__rij');
   await page.keyboard.press('Escape');
-  assert.equal(await stand(page), 'balk');
-  await page.keyboard.press('Escape');
-  assert.equal(await stand(page), 'balk', 'Escape laat de navigatie staan');
+  assert.equal(await stand(page), 'dicht', 'Escape uit het paneel gaat terug naar de lippen');
+  assert.equal(await page.evaluate(() => document.activeElement.classList.contains('ds-edge__mond')), true, 'met de focus op de lippen');
   assert.deepEqual(fouten, []);
   await ctx.close();
 });

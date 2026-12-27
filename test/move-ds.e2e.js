@@ -14,6 +14,7 @@
         dir="rtl" zonder overloop.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,7 +48,7 @@ async function open(token, breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/move.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   /* Een enkele komende vlucht heeft wel een Continue Key, maar nog geen
      overgang en dus terecht geen naadkaart. Wacht op een van de drie echte
      schermuitkomsten in plaats van alleen op de twee uitersten. */
@@ -111,7 +112,7 @@ test('de echte weging wordt een oordeel, en de Edge brengt het lid naar de volge
   await beeld(page, '390');
   await page.locator('[data-naad]').first().evaluate(e => e.scrollIntoView());
   await beeld(page, '390-overgang');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   await page.locator('#dsEdgeBlad button', { hasText: label }).click();
   await page.waitForURL(/navigatie\.html/);
   const naar = String(new URL(page.url()).searchParams.get('naar') || '').split(',').map(Number);
@@ -127,7 +128,7 @@ test('een charter begint bij de luchthaven en de Edge draagt precies die plek ov
   assert.match(label, /airport|luchthaven/i, 'de verderknop noemt de luchthaven');
   assert.doesNotMatch(label, /parijs|bourget/i, 'niet de bestemming');
   const plek = (await post('/api/move/volgende', {}, vlieger)).volgende.plek;
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   await page.locator('#dsEdgeBlad button', { hasText: label }).click();
   await page.waitForURL(/navigatie\.html/);
   assert.equal(new URL(page.url()).searchParams.get('naar'), plek.lat + ',' + plek.lng);

@@ -129,7 +129,15 @@
 
   /* Alleen een scroll van de mens verandert de Edge (HERITAGE.md par. 6); een
      scroll van de software laat hem staan. */
-  var mens = -1e6, gevolgd = new w.WeakSet();
+  var mens = -1e6, gevolgd = new w.WeakSet(), leesklok = 0;
+  /* Zolang de mens scrolt, wijken de lippen; staat het stil, dan zijn ze er weer. */
+  function leest() {
+    var e = d.querySelector('.ds-edge');
+    if (!e) return;
+    e.setAttribute('data-ds-edge-leest', '1');
+    w.clearTimeout(leesklok);
+    leesklok = w.setTimeout(function () { leesklok = 0; e.removeAttribute('data-ds-edge-leest'); }, 350);
+  }
   function volg(doc) {
     if (gevolgd.has(doc)) return;
     gevolgd.add(doc);
@@ -137,7 +145,11 @@
     ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(function (n) {
       doc.addEventListener(n, function () { mens = w.performance.now(); }, { passive: true, capture: true });
     });
-    venster.addEventListener('scroll', function () { if (w.performance.now() - mens < 1500) plan(); }, { passive: true, capture: true });
+    venster.addEventListener('scroll', function () {
+      var vers = w.performance.now() - mens < 1500;
+      if (vers || leesklok) leest();
+      if (vers) plan();
+    }, { passive: true, capture: true });
     venster.addEventListener('resize', plan, { passive: true });
     doc.addEventListener('input', plan, true);
     doc.addEventListener('change', plan, true);

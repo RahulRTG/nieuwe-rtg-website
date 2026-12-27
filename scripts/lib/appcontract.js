@@ -125,7 +125,7 @@ const CONTRACT = {
       // Deze rij wordt als RTG-lid gemeten: de bestaande app neemt de sessiepas
       // aan en opent Command boven de oude shell. Meet de zichtbare hoofdtaak,
       // niet de bewust bedekte host of de statische HTML-titel/inlogdeur.
-      { bestemming: '/apps/app.html', inhoud: '#rtgCommand[data-stand="open"] .cmd-leeg .cmd-belofte', titel: 'RTG Pass' },
+      { bestemming: '/apps/app.html', inhoud: '#rtgCommand[data-stand="open"] .cmd-leeg .ds-begin__groet', titel: 'RTG Pass' },
       { bestemming: '/apps/juridisch/voorwaarden.html', inhoud: 'main h1', titel: 'Algemene voorwaarden, Rahul Travel Group' },
       { bestemming: '/apps/juridisch/privacy.html', inhoud: 'main h1', titel: 'Privacybeleid, Rahul Travel Group' },
       { bestemming: '/apps/juridisch/partnervoorwaarden.html', inhoud: 'main h1', titel: 'Partnervoorwaarden, Rahul Travel Group' }

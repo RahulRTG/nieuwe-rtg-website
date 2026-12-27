@@ -4,6 +4,7 @@
    stijlbundel uitgepakt), of de ds-poort van de basis klopt, en of er iets
    horizontaal overloopt. Elke toets eist zelf wat zijn scherm belooft. */
 'use strict';
+const { edgeUit } = require('./edge-uit');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -131,7 +132,7 @@ async function edgeLabels(page) {
 
 /* De handelingen die de Edge onder Acties toont (data-ds-actie van het scherm). */
 async function edgeActies(page) {
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   const tekst = await page.locator('#dsEdgeBlad').textContent();
   await page.keyboard.press('Escape');
   return tekst;

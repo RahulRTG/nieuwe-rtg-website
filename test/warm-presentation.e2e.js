@@ -1,4 +1,5 @@
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, letOpFouten, edgeBediening } = require('./helper');
 const { gezinAanAccount } = require('./gezinaccount');
@@ -62,7 +63,7 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
        320/390/430, en geen overloop. Het eigen hoofdbeeld (travel/hoofd) en
        zijn editor bewijst test/reizen-ds.e2e.js. */
     await page.setViewportSize({width:1440,height:1040});await page.goto(srv.base+'/apps/reizen.html',{waitUntil:'domcontentloaded'});
-    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');await page.evaluate(()=>document.fonts.ready);
+    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });await page.evaluate(()=>document.fonts.ready);
     const travelLead=()=>page.evaluate(()=>[...document.querySelectorAll('.ds-cover .ds-cover__beeld')].some(el=>{
       const r=el.getBoundingClientRect(),s=getComputedStyle(el);
       return r.width>120&&r.height>120&&s.display!=='none'&&s.visibility!=='hidden'&&(el.tagName==='IMG'?!!el.currentSrc&&el.complete&&el.naturalWidth>0:!!el.querySelector('image'));
@@ -134,7 +135,7 @@ test('Connection actions preserve the shared navigation on desktop and mobile',a
   try {
     for(const product of ['vonk','rendezvous']) {
       await page.goto(srv.base+'/apps/notities.html');
-      await page.waitForSelector('.ds-edge__balk');
+      await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
       await page.addStyleTag({url:srv.base+'/shared/connection-edge.css'});
       for(const file of ['connection-edge-core','connection-edge-input','connection-edge'])await page.addScriptTag({url:srv.base+'/shared/'+file+'.js'});
       await page.evaluate(async product=>{
@@ -146,18 +147,18 @@ test('Connection actions preserve the shared navigation on desktop and mobile',a
         await page.setViewportSize({width,height:1000});
         const action=page.locator('.connection-edge [data-connection-action="discover"]');
         await action.waitFor();
-        assert.equal(await page.locator('.ds-edge__balk:visible').count(),1);
+        assert.equal(await page.locator('.ds-edge__mond:visible,.ds-edge__balk:visible').count(),1);
         assert.equal(await page.locator('.connection-edge').evaluate(e=>getComputedStyle(e).position),'relative');
         const label=await action.innerText();
         await action.click();
-        await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
+        await edgeUit(page); await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
         const projected=page.locator('#dsEdgeBlad').getByRole('button',{name:label,exact:true});
         await projected.click();
         assert.equal(await page.evaluate(()=>window.connectionCalls),width===1440?2:4);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       }
       await page.evaluate(()=>window.connectionTest.destroy());
-      assert.equal(await page.locator('.ds-edge__balk').isVisible(),true);
+      assert.equal(await page.locator('.ds-edge__mond:visible,.ds-edge__balk:visible').count(),1);
     }
   }finally{await ctx.close();}
 });

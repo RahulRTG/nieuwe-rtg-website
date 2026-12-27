@@ -140,7 +140,7 @@ body[data-rtg-skin="heritage"][data-rtg-layout="standard"] .rtg-interface-second
  --rtg-ss-text:var(--rtg-world-ink)!important;--rtg-ss-muted:var(--rtg-world-muted)!important;--rtg-ss-gold:var(--rtg-world-metal)!important;--rtg-ss-wine:var(--rtg-world-metal)!important;
 }
 body[data-rtg-skin="heritage"][data-rtg-layout="standard"] .rtg-interface-second-screen :is(.rtg-ss-shell,.rtg-ss-header){background:var(--rtg-world-card)!important}
-body[data-rtg-skin="heritage"][data-rtg-layout="standard"] .rtg-interface-second-screen :is(.rtg-module-state,.rtg-ss-avatar){background:var(--rtg-world-card-strong)!important;color:var(--rtg-world-ink)!important}
+body[data-rtg-skin="heritage"][data-rtg-layout="standard"] .rtg-interface-second-screen .rtg-ss-avatar{background:var(--rtg-world-card-strong)!important;color:var(--rtg-world-ink)!important}
 body[data-rtg-skin="heritage"][data-rtg-layout="standard"] .rtg-interface-second-screen .rtg-module-state[data-tone="ok"]{color:var(--rtg-status-ok,#96d7b3)!important}
 body[data-rtg-skin="heritage"][data-rtg-layout="standard"] .rtg-interface-second-screen .rtg-module-state[data-tone="warning"]{color:var(--rtg-status-warn,#efcf89)!important}
 body[data-rtg-skin="heritage"][data-rtg-layout="standard"].rtg-media-experience{--media-gold:var(--rtg-world-metal)!important;--media-line:var(--rtg-world-line)!important}

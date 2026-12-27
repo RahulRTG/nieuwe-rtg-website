@@ -1227,13 +1227,20 @@ alle schermen, en de Edge opent met Hele app). Schermen met de oudere Edge
 (`shared/rtg-adaptive-edge.js`, waaronder `/apps/app.html`) krijgen hem bij hun
 eigen migratie; tot dan verandert daar niets.
 
-- **Drie standen, een Edge.** Een scherm begint als balk, zodat Home en Menu
-  meteen zichtbaar zijn. Omlaag lezen laat alleen de lippen staan (met een
-  teller van wat nog nodig is), omhoog brengt de balk terug. De lippen klappen
-  het paneel uit; Escape sluit het. Alleen wiel of vinger telt: een scroll van
-  de software laat de Edge staan (`HERITAGE.md` par. 6).
+- **Drie standen, een Edge.** Een scherm rust op de lippen (eigenaarsbesluit van
+  22 december 2026: de zwarte balk was te zwaar), met een teller van wat nog
+  nodig is. Een tik toont Home, Werelden, Acties en Menu, nog een tik klapt het
+  paneel uit. Een keuze, een tik ernaast, lezen of Escape brengt de lippen terug;
+  alleen wiel of vinger telt als lezen (`HERITAGE.md` par. 6). De prijs is een
+  tik extra naar Home en Menu, bewust gekozen.
+- **Lezen gaat voor.** Tijdens het scrollen zijn de lippen 95% doorzichtig; staat
+  het scherm stil, dan zijn ze er weer. Ze blijven al die tijd aan te tikken.
+- **Geen eigen vlak.** In rust staat er niets achter of om de lippen. Uitgeklapt
+  staat de Edge op een strook in de kleur van het scherm,
+  met een dunne lijn, en volgt dus Licht, Donker en RTG Bordeaux. Een oproep, een
+  object, een lopende rit of een betaling blijft ook in rust zichtbaar.
 - **De vaste knoppen blijven vast.** De slimme stap is een eigen knop boven de
-  balk: de `data-hoofdactie` van het deel in beeld, en alleen zolang die knop
+  uitgeklapte balk: de `data-hoofdactie` van het deel in beeld, en alleen zolang die knop
   zelf buiten beeld staat.
 - **Het paneel volgt de scroll.** Een scherm verdeelt zich in delen met
   `data-ds-edge-context` en `data-ds-edge-nodig`; zonder die aanwijzing zijn het
@@ -1304,8 +1311,11 @@ hun functies zitten in de balk en de drie pagina's.
   weegt en zegt waarom iets niet kan (par. 11). Zijn vorm is nog de oude.
 - **Uitloggen** haalt de Edge weg en maakt zijn pagina's leeg.
 - **Licht, Donker en RTG** kleuren hier de Edge, het beginscherm
-  (`public/ds/componenten/begin.css`) en de DS-schermen die daarna openen; de
-  rest van de app heeft nog zijn eigen weergave.
+  (`public/ds/componenten/begin.css`), de bovenbalk en Uw ruimte
+  (`componenten/uwruimte.css`) en de DS-schermen die daarna openen; de rest van
+  de app heeft nog zijn eigen weergave. De bovenbalk is gedeeld met alle oude
+  schermen en leest zijn kleur daarom uit variabelen met de oude waarde als
+  terugval: daar verandert niets.
 
-Nog niet over: de poort (inloggen) houdt de oude Edge, en de kop en de overige
-vlakken van de app hebben nog hun oude vorm.
+Nog niet over: de poort (inloggen) houdt de oude Edge, en de overige vlakken van
+de app hebben nog hun oude vorm.

@@ -297,8 +297,8 @@ html body.rtg-daily[data-rtg-editorial-v4="true"][data-rtg-adaptive-ready="true"
 html body.rtg-daily[data-rtg-editorial-v4="true"]>header.rtg-v4-header>.rtg-v4-brand{display:block!important}
 html body.rtg-daily[data-rtg-editorial-v4="true"]>header.rtg-v4-header>.rtg-v4-header-actions{display:flex!important}
 html body[data-rtg-editorial-v4="true"]:has(.rtg-v4-section-masthead) .ios-groot{display:none!important}
-html body[data-rtg-editorial-v4="true"]:not([data-rtg-v4-kind="cover"]):not([data-rtg-v4-kind="canvas"])>header.rtg-v4-header{z-index:9100!important;border-bottom:1px solid rgba(52,42,32,.12)!important;background:rgba(248,244,237,.96)!important;color:#17130f!important;box-shadow:none!important}
-html body[data-rtg-editorial-v4="true"]:not([data-rtg-v4-kind="cover"]):not([data-rtg-v4-kind="canvas"])>header.rtg-v4-header :is(.rtg-v4-brand,.rtg-v4-icon,.rtg-v4-header-actions>a,.rtg-v4-header-actions>button){color:#17130f!important;opacity:1!important}
+html body[data-rtg-editorial-v4="true"]:not([data-rtg-v4-kind="cover"]):not([data-rtg-v4-kind="canvas"])>header.rtg-v4-header{z-index:9100!important;border-bottom:1px solid var(--rtg-kop-lijn,rgba(52,42,32,.12))!important;background:var(--rtg-kop-grond,rgba(248,244,237,.96))!important;color:var(--rtg-kop-inkt,#17130f)!important;box-shadow:none!important}
+html body[data-rtg-editorial-v4="true"]:not([data-rtg-v4-kind="cover"]):not([data-rtg-v4-kind="canvas"])>header.rtg-v4-header :is(.rtg-v4-brand,.rtg-v4-icon,.rtg-v4-header-actions>a,.rtg-v4-header-actions>button){color:var(--rtg-kop-inkt,#17130f)!important;opacity:1!important}
 html body.rtg-edge-host[data-rtg-editorial-v4="true"][data-rtg-v4-kind="cover"]{padding-top:0!important}
 html body[data-rtg-v4-kind="cover"]>header.rtg-v4-header{z-index:9100!important;border:0!important;background:transparent!important;color:#fffaf2!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body[data-rtg-v4-kind="cover"]>header.rtg-v4-header .rtg-v4-brand{color:#e2c38e!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}

@@ -654,11 +654,14 @@ async function voerIngangAdapterUit(page, meet) {
   await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
     null, { timeout: 12000 });
   /* De leden-app draagt na het inloggen de Edge van het Design System als gast
-     (EDGE.md par. 15.2): lippen, dan de vaste vraag. Elders de oude mond. */
-  const lippen = page.locator('.ds-edge--gast [data-ds-edge="rahul"]');
+     (EDGE.md par. 15.2): lippen, strook, dan de vaste vraag. Elders de oude mond. */
+  const rust = page.locator('.ds-edge--gast .ds-edge__mond');
+  const lippen = page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="rahul"]');
   const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
-  await lippen.or(mond).first().waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('.ds-edge--gast .ds-edge__mond:visible, .rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first().waitFor({ timeout: 10000 });
   const gast = await page.locator('html[data-ds-edge-gast]').count();
+  /* In rust staan alleen de lippen er; een tik erop toont de strook. */
+  if (gast) await rust.click();
   if (gast) await lippen.waitFor({ state: 'visible', timeout: 10000 });
   await (gast ? lippen : mond).click();
   const vraag = gast ? page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true })

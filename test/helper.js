@@ -2,6 +2,7 @@
    poort en wacht robuust tot hij gezond is. Zo botsen parallelle of snel
    opeenvolgende tests niet meer op dezelfde poort (de oude oorzaak van
    sporadische "fetch failed"), en kan de suite weer met concurrency draaien. */
+const { edgeUit } = require('./lib/edge-uit');
 const { randomUUID } = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const net = require('node:net');
@@ -1770,10 +1771,10 @@ async function edgeActies(page) {
      dezelfde gebruikershandeling: Acties openen en de zichtbare bediening
      lezen. Zo blijft de helper één contract, zonder een legacy-Edge terug op
      een gemigreerd scherm te eisen. */
-  if (await page.locator('html[data-ds] .ds-edge__balk [data-ds-edge="acties"]').isVisible() &&
+  if (await page.locator('html[data-ds] .ds-edge__balk [data-ds-edge="acties"]').count() &&
       !await page.locator('body[data-rtg-adaptive-ready="true"]').count()) {
     const blad = page.locator('#dsEdgeBlad:not([hidden])');
-    if (!await blad.isVisible()) await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
+    if (!await blad.isVisible()) { await edgeUit(page); await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click(); }
     await blad.waitFor({ state: 'visible' });
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     return blad.innerText();
@@ -1785,7 +1786,7 @@ async function edgeActies(page) {
     /* De leden-app draagt de DS-Edge als gast (EDGE.md par. 15.2); Acties opent
        daar deze zelfde laag. */
     const gast = page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="acties"]');
-    if (await gast.isVisible()) await gast.click();
+    if (await gast.count()) { await edgeUit(page); await gast.click(); }
     else {
     const mounted = page.locator('.rtg-adaptive-surface [data-rtg-adaptive-action="ai"]');
     if (await mounted.isVisible()) await mounted.click();
@@ -1846,7 +1847,7 @@ async function edgeRahul(page) {
      vraag aan Rahul staat vast in het paneel. Enter zonder vraag opent dezelfde
      Rahul-modus in de balk. */
   if (await page.locator('html:is([data-ds], [data-ds-edge-gast]) .ds-edge__scherm').count()) {
-    if (await page.getAttribute('.ds-edge', 'data-ds-edge-stand') !== 'open') await page.click('.ds-edge [data-ds-edge="rahul"]');
+    if (await page.getAttribute('.ds-edge', 'data-ds-edge-stand') !== 'open') { await edgeUit(page); await page.click('.ds-edge [data-ds-edge="rahul"]'); }
     await page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true }).press('Enter');
     return;
   }
@@ -1871,9 +1872,9 @@ async function edgeRahul(page) {
 /* De uitgeklapte Edge van de leden-app, op Hele app, met het zoekveld gevuld. */
 async function edgeZoek(page, query) {
   const lippen = page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="rahul"]');
-  await lippen.waitFor({ state: 'visible' });
+  await lippen.waitFor({ state: 'attached' });
   const scherm = page.locator('.ds-edge--gast .ds-edge__scherm');
-  if (!await scherm.isVisible()) await lippen.click();
+  if (!await scherm.isVisible()) { await edgeUit(page); await lippen.click(); }
   const veld = scherm.getByRole('searchbox', { name: 'Zoek een functie', exact: true });
   await veld.waitFor({ state: 'visible' });
   await veld.fill(query);
@@ -1923,9 +1924,10 @@ async function bankDeur(page, naam, opties) {
      vervangen. Een kort zichtbare gesloten root is nog geen bedienbare deur. */
   await page.waitForSelector('#rtgCommand[data-stand="open"]', { state: 'visible', timeout: 10000 });
   const command = page.locator('.ds-edge--gast .ds-edge__balk');
-  if (await command.isVisible()) {
+  if (await command.count()) {
     if (naam === 'Rahul') await edgeRahul(page);
     else if (naam === 'Instellingen') {
+      await edgeUit(page);
       await command.locator('[data-ds-edge="menu"]').click();
       await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Instellingen', exact: true }).click();
     }

@@ -1,7 +1,6 @@
 /* De Edge als tweede scherm (EDGE.md par. 15). Drie standen op dezelfde
    Edge: dicht (alleen de lippen), balk (de bestaande modi) en open (het
-   paneel). Het paneel volgt de weergave van het scherm; de balk houdt zijn
-   glas. Alleen vorm: wat erin staat leest /ds/edge-context.js van het
+   paneel). Ze volgen alle drie de weergave van het scherm. Alleen vorm: wat erin staat leest /ds/edge-context.js van het
    scherm, en het scherm blijft eigenaar van elke handeling. */
 @layer rtg.component {
   .ds-edge__mond {
@@ -15,8 +14,16 @@
     background: transparent;
     cursor: pointer;
   }
-  .ds-edge__mond svg { inline-size: 54px; block-size: 27px; }
-  .ds-edge__mond img { inline-size: 64px; block-size: auto; }
+  .ds-edge__mond svg { inline-size: 36px; block-size: 18px; }
+  .ds-edge :is(.ds-edge__mond, .ds-edge__knop--rahul) img { inline-size: 36px; block-size: auto; filter: brightness(var(--ds-lippen-glans)); }
+  /* Tijdens het scrollen zijn de lippen 95% doorzichtig (eigenaarsbesluit). Ze
+     blijven aan te tikken, en wie ze met het toetsenbord vasthoudt ziet ze. */
+  /* Omhoog vegen op de lippen opent de handelingen (adaptief/diepte.js). Zonder
+     deze regels sleept de browser het plaatje weg of scrolt hij de pagina. */
+  .ds-edge__mond { touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ds-edge__mond > * { pointer-events: none; }
+  .ds-edge__mond { transition: opacity var(--ds-duur-kort) ease; }
+  .ds-edge[data-ds-edge-leest] .ds-edge__mond:not(:focus-visible) { opacity: .05; }
   .ds-edge__mond:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
   .ds-edge__mond[data-ds-edge-nodig]::after {
     content: attr(data-ds-edge-nodig);
@@ -33,11 +40,17 @@
   }
   /* Voor een scherm zonder schermtype dat zelf al ruimte onderaan vrijhoudt. */
   .ds-edge-ruimte { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8)); }
-  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__mond { display: block; }
-  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__balk,
-  .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__blad,
+  /* In rust staan alleen de lippen er: geen balk, vlak of verloop erachter
+     (eigenaarsbesluit 22 december 2026). Een oproep, een object of een geopend blad heeft eigen bediening;
+     die blijft staan, ook als de stand dicht is. */
+  .ds-edge[data-ds-edge-stand="dicht"] { pointer-events: none; }
+  .ds-edge[data-ds-edge-stand="dicht"] > * { pointer-events: auto; }
+  .ds-edge[data-ds-edge-stand="dicht"]:has(.ds-edge__balk[data-ds-modus="navigatie"]):has(.ds-edge__blad[hidden]) .ds-edge__mond { display: grid; place-items: center; }
+  .ds-edge[data-ds-edge-stand="dicht"]:has(.ds-edge__balk[data-ds-modus="navigatie"]):has(.ds-edge__blad[hidden])::before { content: none; }
+  .ds-edge[data-ds-edge-stand="open"]::before { content: none; }
+  .ds-edge[data-ds-edge-stand="dicht"]:has(.ds-edge__balk[data-ds-modus="navigatie"]):has(.ds-edge__blad[hidden]) .ds-edge__balk,
   .ds-edge[data-ds-edge-stand="dicht"] .ds-edge__verder,
-  .ds-edge:not([data-ds-edge-stand="balk"]) .ds-edge__nu,
+  .ds-edge[data-ds-edge-stand="open"] .ds-edge__nu,
   .ds-edge:has(.ds-edge__verder:not([hidden])) .ds-edge__nu,
   .ds-edge:has(.ds-edge__blad:not([hidden])) .ds-edge__nu,
   .ds-edge:has(.ds-edge__balk:not([data-ds-modus="navigatie"])) .ds-edge__nu,
@@ -53,15 +66,15 @@
     min-block-size: var(--ds-doel);
     margin: 0 auto var(--ds-ruimte-2);
     padding-inline: var(--ds-ruimte-6);
-    border: 1px solid var(--ds-glasrand);
-    border-radius: var(--ds-radius-capsule);
+    border: 1px solid var(--ds-accent);
+    border-radius: var(--ds-radius-knop);
     background: var(--ds-accent);
     color: var(--ds-accent-inkt);
     box-shadow: var(--ds-schaduw-systeem);
     font: 500 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
     cursor: pointer;
   }
-  /* Nu voor u: onderweg, goedkeuren of betalen, met hetzelfde glas als de balk. */
+  /* Nu voor u: onderweg, goedkeuren of betalen, op dezelfde grond als de balk. */
   .ds-edge__nu {
     display: flex;
     align-items: center;
@@ -71,10 +84,10 @@
     min-block-size: var(--ds-doel);
     margin-block-end: var(--ds-ruimte-2);
     padding-inline: var(--ds-ruimte-6);
-    border: 1px solid var(--ds-glasrand);
-    border-radius: var(--ds-radius-capsule);
-    background: var(--ds-glas);
-    color: var(--ds-cover-inkt);
+    border: 1px solid var(--ds-lijnkleur);
+    border-radius: var(--ds-radius-knop);
+    background: var(--ds-grond);
+    color: var(--ds-inkt);
     box-shadow: var(--ds-schaduw-systeem);
     font: 400 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
     text-align: start;
@@ -92,8 +105,8 @@
     flex: none;
     min-block-size: var(--ds-doel);
     padding-inline: var(--ds-ruimte-4);
-    border: 1px solid var(--ds-glasrand);
-    border-radius: var(--ds-radius-capsule);
+    border: 1px solid var(--ds-lijnkleur);
+    border-radius: var(--ds-radius-knop);
     background: transparent;
     color: inherit;
     font: 500 var(--ds-maat-klein) / 1.2 var(--ds-letter-tekst);
@@ -115,15 +128,8 @@
   }
   .ds-edge[data-ds-edge-stand="open"] .ds-edge__balk {
     flex: none;
-    background: transparent;
-    border: 0;
     border-block-start: 1px solid var(--ds-lijnkleur);
-    border-radius: 0;
-    box-shadow: none;
-    backdrop-filter: none;
   }
-  .ds-edge[data-ds-edge-stand="open"] .ds-edge__knop:hover,
-  .ds-edge[data-ds-edge-stand="open"] .ds-edge__knop[aria-expanded="true"] { color: var(--ds-accent); }
   .ds-edge[data-ds-edge-stand="open"] .ds-edge__blad { margin: var(--ds-ruimte-3); }
 
   .ds-edge__scherm { display: flex; flex-direction: column; min-block-size: 0; flex: 1 1 auto; }

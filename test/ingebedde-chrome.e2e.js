@@ -88,7 +88,7 @@ const SCHERMEN = [
 /* De operatieschermen op het Design System: wat in een kader weg hoort, en
    wat zonder kader zichtbaar hoort te staan (de besturingsproef). */
 const DS_OPERATIE = ['/apps/luchthaven.html', '/apps/ovcontrol.html', '/apps/ovdienst.html', '/apps/ovroutes.html'];
-const DS_CHROME = ['.ds-kop', '.ds-edge__balk', '[data-ds-opsnav]'];
+const DS_CHROME = ['.ds-kop', '.ds-edge__mond', '[data-ds-opsnav]'];
 
 /* Een gastheer die zelf niets doet. app.html leek logisch en is het niet: die
    pagina leidt zelf door, en dan verdwijnt de uitvoeringscontext onder de

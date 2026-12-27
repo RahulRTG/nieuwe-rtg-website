@@ -360,8 +360,9 @@ deze routes met een 403 weigeren; alleen het scherm gooide het weg.
 
 Draait RTG op meer dan één proces (`RTG_SPREIDING`), dan weet het proces van het
 lid pas even later wat er op dat van de medewerker gebeurde, terwijl een sein er
-meteen is. Wie over de stand van een oproep beslist, leest hem daarom eerst
-opnieuw uit de gedeelde opslag (`ververs` in `kern/service/gesprek.js`).
+meteen is. Opnemen, ophangen, de belrij en een sein vóór het opnemen lezen de
+stand daarom eerst opnieuw uit de gedeelde opslag (`ververs` in
+`kern/service/gesprek.js`). Opbellen doet dat nog niet; zie par. 13j.
 
 ### De schermen, en de meeleesbaan
 
@@ -701,6 +702,103 @@ RTG biedt geen opnamepad en stoppen sluit de track. Een ander account kan de
 sessie niet aan de zaak hangen. De betaalde beldienst blijft apart; schriftelijke
 menselijke hulp en zaakgebonden meekijken zijn geen premiumgrendel.
 
+## 13j. Bellen en meekijken betrouwbaar: zes punten, nog te bouwen
+
+Uitgezocht op 27 december 2026 op commit `f4e149bf0`; de regelnummers horen bij
+die stand. **Er is nog geen code voor geschreven, en de voorstellen hieronder
+zijn niet geprobeerd.** De eigenaar koos de zes punten als één pull request en
+beslist zelf over het samenvoegen. Een punt is af als er een gedragstoets bij
+hoort die op deze commit zakt en daarna slaagt.
+
+**1. Een gesprek komt altijd tot stand.** Nu stuurt de beller op `accept` meteen
+een aanbod (`public/shared/servicebel.js:149`), en `verbinding()` (r. 78) neemt
+alleen sporen mee die er dan al zijn. Geeft het lid pas daarna toestemming voor
+de microfoon, of weigert het, dan blijft zijn scherm op "Het rinkelt bij RTG."
+staan en kan het niets delen. Een medewerker zonder microfoon stuurt helemaal
+geen `accept` (`start()`, r. 98). En het lid laat rinkelen voordat zijn eigen
+stroom openstaat (`public/apps/service-bel.js:126`).
+*Voorstel:* laat de verbinding nooit op de microfoon wachten. Leg vooraf een
+vaste plek voor geluid aan (`addTransceiver('audio', { direction: 'sendrecv' })`)
+en zet de microfoon er later in met `replaceTrack`, zonder nieuwe
+onderhandeling. De opnemer zet zijn richting op `sendrecv` vóór `createAnswer`.
+Het lid opent eerst de stroom, laat dan rinkelen en vraagt daarna de microfoon.
+
+**2. Ophangen beëindigt het gesprek echt.** Nu zet `media()`
+(`servicebel.js:63`) de microfoon na het wachten klaar zonder te kijken of er
+intussen is opgehangen; `stop()` (r. 183) keert dan meteen terug. Op de
+belknoppen zit geen slot (`service-bel.js:151-168`), dus een dubbelklik opent
+twee microfoons. Stopt het lid met delen, dan hoort de medewerker dat niet
+(`servicebel.js:131`) en houdt hij het laatste beeld.
+*Voorstel:* kijk na elke wachtstap of het gesprek nog loopt en stop late sporen
+meteen, zet sloten op de knoppen, en haal bij stoppen met delen het spoor weg met
+een nieuw aanbod. Ook het einde van de toegang van een medewerker hoort een
+lopend gesprek te beëindigen. De haak daarvoor is `sluitKantoorVan`
+(`server/kern/kantoor/intrekking.js:53`), laat gebonden vanuit
+`server/opzet/kernlaag7-eigenaar.js:34`, vóór de stromen dichtgaan.
+
+**3. De server blijft vlot bij duizenden bewaarde gesprekken.** Nu loopt
+`ververs()` (`server/kern/service/gesprek.js:84`) via `bewerkCollectie`, en die
+leest telkens de hele lijst in. Bij 5000 gesprekken kost dat op SQLite 89 ms per
+keer; de bestaande versiecontrole (`pollSqlite`, `server/db/sqlite.js:159`) kost
+zonder nieuws 0,02 ms.
+*Voorstel:* laat `db.verversVerzoekCollectie` ook op SQLite werken
+(`server/db/verzoekbron.js:5`, aangesloten in `server/db/index.js:140`) en zet
+`ververs()` daarop. Haal een gesprek na het verversen altijd opnieuw op. Laat ook
+`bel()` (`server/kern/service/gesprek-lijn.js:25`) eerst verversen, sorteer
+`rij()` en `mijne()` op `at`, en haal bij een volle lijst (r. 60) het oudste
+afgelopen gesprek weg in plaats van het laatste uit de lijst. Let op:
+`test/werksleutels.test.js:164` eist de regel in `index.js` letterlijk, en dat
+bestand is al 10208 van de 10240 bytes van keuringsregel 13. De uitleg boven
+`ververs()`, het signaalcontract (`server/lib/mutatiecontracten-service-bel.js`)
+en de kop van `test/servicegesprek.test.js` beloven tot dan te veel.
+
+**4. Medewerkers zien elke oproep.** Nu gaat `belLuister()`
+(`public/apps/service.html:529`) pas lopen op het blad Bellen, en telt een rinkel
+op elk ander blad niet mee (r. 540). `wachtrij()` (r. 187) wisselt van blad vóór
+het antwoord er is, een laat antwoord in `belrij()` (r. 546) overschrijft een
+nieuwer, en een afgelopen gesprek schrijft zijn stand in de kaart van het
+volgende (r. 615).
+*Voorstel:* luister vanaf `start()` (r. 657) en zet op elk blad een voorleesbare
+oproepbalk met Opnemen, buiten `#main`. Haal de rij opnieuw op als de stroom
+herverbindt, want de kantoorstroom speelt niets na, en geef elk verzoek een
+volgnummer. `test/servicebel.e2e.js` rekent op twee plekken op het oude gedrag
+(r. 88-99 en r. 262-282) en moet mee. Er ontbreekt nog een toets dat twee
+vensters van dezelfde medewerker hun gesprekken gescheiden houden.
+
+**5. Eerlijke meldingen voor het lid.** Nu verloopt een oproep na twee minuten op
+de server (`gesprek.js:45`), maar het ledenscherm zegt daar niets over. Hangt het
+lid daarna op, dan schrijft `eind()` (`gesprek-lijn.js:151`) "beeindigd" in plaats
+van "gemist" en blijft het bericht aan het lid uit. Dat een toestel geen scherm
+kan delen, blijkt pas na een druk op de knop (`servicebel.js:117`). En een
+getypte regel staat als verzonden in de meeleesbaan, ook als hij niet aankwam
+(`public/shared/meelezen.js:165`).
+*Voorstel:* controleer na twee minuten de stand op de server, zeg dat er niet is
+opgenomen, zet de microfoon uit en laat opnieuw bellen toe. Schrijf ook een
+verlopen oproep als gemist, met het bericht. Zeg vooraf of scherm delen kan, en
+toon een niet aangekomen regel als niet aangekomen.
+
+**6. Bellen werkt op een nieuwe PostgreSQL-database.** Nu legt `G()`
+(`gesprek.js:49`) de lijst aan bij elke lezing. PostgreSQL weigert een wijziging
+zonder `save()`, dus zolang er nog nooit is gebeld geven de belschermen een 500.
+Hetzelfde patroon zit in `boardroomLijst()`
+(`server/kern/kantoor/boardroom.js:22`).
+*Voorstel:* lees via `kijk` en leg de lijst alleen in `bel()` aan via `bak`; laat
+`magBoardroom` (r. 37) ook via `kijk` lezen. Toets het op een lege database in een
+nieuwe `test/servicegesprek.pg.test.js`.
+
+**Hoort erbij.** `test/appmenu.e2e.js:359-372` schrijft een vastloper toe aan de
+browser. Dat klopt niet: de lus zat in onze eigen app (`laadPaspoortInbox`) en is
+hersteld in #808. Haal die uitleg en `serviceWorkers: 'block'` weg en draai de
+census mét service worker.
+
+**Hoort er niet bij.** Een gesprek hervatten na herladen, het beeld van het lid
+bij videobellen, en betere bediening met schermlezer en toetsenbord. Los gevonden
+en nog van niemand: de eerste kantooruitnodiging op een nieuwe
+PostgreSQL-database geeft een 503 (`server/kern/kantoor/uitnodiging.js:38`).
+
+**Eerstvolgende stap:** punt 3 en 6 op de server, met eerst de zakkende toetsen;
+daarna de belmotor (1 en 2) en als laatste de twee schermen (4 en 5).
+
 ## 14. Wat er staat, en wat er niet staat
 
 **Staat** (gemeten, met toetsen die zijn zien zakken):
@@ -741,6 +839,9 @@ menselijke hulp en zaakgebonden meekijken zijn geen premiumgrendel.
 
 **Staat niet**, met de reden en niet als lege functie:
 
+- **bellen en meekijken dat onder alle omstandigheden klopt**: de weg staat en is
+  getoetst, maar zes punten zijn nog open, waaronder een microfoon die later komt
+  en een oproep die niemand aanneemt (par. 13j).
 - **kanalen**: telefoon, terugbellen en API staan in `klassen.js` met
   `gebouwd: false` en een reden (mail staat er sinds par. 13c niet meer bij). Een
   zaak uit zo'n kanaal is dezelfde zaak; alleen het transport ontbreekt, en wie er

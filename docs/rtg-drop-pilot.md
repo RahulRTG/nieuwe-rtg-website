@@ -41,6 +41,11 @@ Rondes overlappen; geen volledige CI- of end-to-end-CONTINUITY-claim.
 De eerste statische ronde (`rtg-drop-continuity-storage-static.log`) meldt
 drie achterlopende afdrukken: ARCHITECTUUR, BEWIJS en FUNCTIES. Dit resultaat
 blijft staan naast de vervolgcontrole na hergeneratie.
+Na hergeneratie op `971d5300bb` slaagt de statische vervolgcontrole
+(`rtg-drop-continuity-storage-static-final.log`). Daarnaast slagen 46/46
+accounttransactie-, domeingrens- en FUNCTIES-afdruktests
+(`rtg-drop-continuity-storage-boundaries.log`). Dit zijn gerichte controles,
+geen volledige remote kandidaatkwalificatie.
 
 ### CONTINUITY-contractkern (27 december 2026)
 

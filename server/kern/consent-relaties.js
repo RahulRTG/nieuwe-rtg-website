@@ -53,9 +53,9 @@ function maakRelaties({ consentVan, consentIntrek, sluitDrop }) {
      onderaan staat omdat zijn naam met een W begint, verbergt precies wat een
      mens hier zoekt. */
   function relatiesVan(key, context) {
-    return volg(consentVan(key, context), groepeer);
+    return volg(consentVan(key, context), groepeerConsentRelaties);
   }
-  function groepeer(bron) {
+  function groepeerConsentRelaties(bron) {
     if (!bron || !bron.ok) return bron;
     const perPartij = new Map();
     const losse = [];

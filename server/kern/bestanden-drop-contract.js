@@ -34,7 +34,7 @@ function schema(action, b) {
   if (['offer', 'accept'].includes(action) && (typeof b.confirmationDigest !== 'string' || !ID.test(b.confirmationDigest))) return false;
   return true;
 }
-function digest(r) {
+function dropIntentDigest(r) {
   // Fixed ordered tuple, deliberately NOT advertised as RFC 8785/JCS.
   return hash(['rxp/pilot-1', POLICY, r.id, r.owner, r.recipient, r.objectId,
     r.objectVersion, 'SHARE', ['view'], 'synthetic-pilot', 'MANAGED_REFERENCE',
@@ -64,4 +64,4 @@ function view(alle, r, key, now) {
     forwarding: false, grantEpoch: r.epoch, receipt: r.receipt || null,
     consequence: 'Alleen lezen. Een bronwijziging sluit deze toegang. Reeds gelezen of gekopieerde inhoud is niet terug te halen.' };
 }
-module.exports = { FIXTURE, POLICY, hash, error, missing, schema, digest, source, state, view };
+module.exports = { FIXTURE, POLICY, hash, error, missing, schema, digest: dropIntentDigest, source, state, view };

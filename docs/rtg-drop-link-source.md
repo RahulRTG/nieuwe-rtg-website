@@ -113,6 +113,22 @@ HTTP-herhaling met body- en headersleutel, vijf sessie/boardroomwijzigingen tijd
 bronwacht en zeven inspectiecontractproeven. Log: `rtg-drop-link-scanner-browser.log`.
 Deze ronde overlapt de eerdere proeven; de aantallen worden niet opgeteld.
 
+De definitieve bouwronde op 27 december 2026 gebruikt Node 26.15.0 en de
+projectversie Playwright 1.66.1, met expliciet aangewezen reeds geinstalleerde
+Chromium 160.0.8195.19 (cache 1259). De door Playwright verwachte browser 1260
+was niet aanwezig; dit is dus geen bewijs voor die gepinde browserdistributie.
+
+De regressie- en inventarisronde haalde 125/125 tests zonder overslaan, inclusief
+de echte HTTP-keten, scanner/Bestanden-browserketen en de drie transportcaches.
+Na herbouw van appstempel, serviceworker-cache en het daadwerkelijk vastgelegde
+websitebeeld haalde de taalronde 27/27 en de laatste register/browserronde 32/32.
+De statische huisregels slaagden. Logs buiten de checkout:
+`rtg-drop-link-verification.log`, `rtg-drop-link-language-final.log`,
+`rtg-drop-link-register-final.log` en `rtg-drop-link-house-final.log`.
+De rondes overlappen; hun aantallen vormen geen totaal. Volledige taalvrijgave
+blijft false. De huisregels melden 912 vervallen APPWERKT-bewijzen; een nieuwe
+volledige appmeting en releasekwalificatie zijn nog vereist.
+
 Alle gegevens blijven synthetisch. COPY, transport, E2EE, PostgreSQL-, volledige
 browser- en tenantkwalificatie blijven werk uit de volgende fasen. De volledige
 twintig capabilityprofielen en vijf ontwikkelfasen zijn niet afgerond. Geen

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T00:33:14.929Z",
-  "commit": "8a62181e4",
+  "op": "2026-12-27T02:45:48.190Z",
+  "commit": "30d8cb8e2f",
   "boomVuil": false,
-  "boomAnders": 15,
+  "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -806,6 +806,8 @@
     "server/kern/beslisgeheugen.js",
     "server/kern/bestanden-delen.js",
     "server/kern/bestanden-drop-contract.js",
+    "server/kern/bestanden-drop-link-inspect.js",
+    "server/kern/bestanden-drop-link.js",
     "server/kern/bestanden-drop-sluiten.js",
     "server/kern/bestanden-drop.js",
     "server/kern/bestanden-metadata.js",
@@ -5382,7 +5384,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5734,9 +5735,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
     },
     {
      "pad": "server/db"
@@ -10078,13 +10076,13 @@
   },
   {
    "sleutel": "POST /api/link/koppelingen",
-   "bestand": "server/routes/link.js:46",
+   "bestand": "server/routes/link.js:57",
    "staat": "bewaakt",
    "wacht": "wieScant"
   },
   {
    "sleutel": "POST /api/link/los",
-   "bestand": "server/routes/link.js:29",
+   "bestand": "server/routes/link.js:33",
    "staat": "bewaakt",
    "wacht": "wieScant"
   },

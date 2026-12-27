@@ -14,7 +14,7 @@
           c.order.some(function (id) { return !ids.includes(id); }) ||
           c.hidden.some(function (id) { return pinned.includes(id); }) ||
           pinned.some(function (id, index) { return c.order[index] !== id; })) return false;
-        return o.store.applyCheckpoint(cp, expected) === true;
+        return o.store.applyCheckpoint(cp, expected, ids) === true;
       }
     };
   };

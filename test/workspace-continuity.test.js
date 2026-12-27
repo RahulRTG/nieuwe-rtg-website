@@ -219,3 +219,25 @@ test('ontvangst weigert een lopende opslag, lokale wijziging of verloren moduleb
     'een afgehandelde timer mag ontvangst niet blijvend blokkeren');
   ids = ['work']; assert.equal(receiver.apply(cp, JSON.stringify(receiver.snapshot())), false);
 });
+
+
+test('ontvangst gebruikt actuele runtimebevoegdheid na een beperkte eerste synchronisatie', async () => {
+  const x = setup(), store = x.make();
+  const first = store.sync(['work']); await tick(); x.requests.at(-1).answer(layout('work')); await first;
+  assert.deepEqual(clone(store.current().order), ['work']);
+  let available = ['work'];
+  const receiver = x.window.RTGWorkspaceDropReceiver({ store, runtime: {
+    ids: () => available, manifests: () => [{ id: 'work', pinned: true }, { id: 'travel' }]
+  } });
+  const cp = { schemaVersion: 1, routeId: 'workspace.default', sourceRevision: 1,
+    composition: { order: ['work', 'travel'], hidden: [], active: 'travel', density: 'compact' } };
+  const before = JSON.stringify(receiver.snapshot());
+  assert.equal(receiver.apply(cp, before), false, 'een nog niet vrijgegeven module blijft gesloten');
+  available = ['work', 'travel'];
+  assert.equal(receiver.apply(cp, before), true, 'actueel vrijgegeven modules worden niet door de oude projectie afgewezen');
+  assert.deepEqual(clone(store.current().order), ['work', 'travel']);
+  assert.equal(store.current().active, 'travel');
+  x.runTimers(); await tick(); assert.equal(x.requests.length, 1, 'ontvangst maakt geen bronmutatie');
+  available = ['work'];
+  assert.equal(receiver.apply(cp, JSON.stringify(receiver.snapshot())), false, 'latere intrekking wint nog steeds');
+});

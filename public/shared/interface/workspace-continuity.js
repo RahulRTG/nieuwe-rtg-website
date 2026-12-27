@@ -164,16 +164,18 @@
       return bezig;
     }
     function changed() { if (!geldig() && typeof o.onChange === 'function') o.onChange(schoon(null, alle)); }
-    function applyCheckpoint(cp, expected) {
+    function applyCheckpoint(cp, expected, available) {
       var schema = w.RTGWorkspaceDropSchema;
       if (!geldig() || writing || bezig || timer || conflict || !gesynchroniseerd || !schema ||
         JSON.stringify(huidig) !== expected || !cp || !Number.isSafeInteger(cp.sourceRevision) || cp.sourceRevision < 0 ||
         !schema.checkpoint(cp, { object: { revision: cp.sourceRevision } })) return false;
-      var next = schoon(Object.assign({}, cp.composition, { revision: cp.sourceRevision }), alle);
+      // The receiver supplies the current policy-filtered runtime inventory.
+      var permitted = ids(available || alle);
+      var next = schoon(Object.assign({}, cp.composition, { revision: cp.sourceRevision }), permitted);
       if (['order', 'hidden', 'active', 'density'].some(function (key) {
         return JSON.stringify(next[key]) !== JSON.stringify(cp.composition[key]);
       })) return false;
-      revision += 1; onlyLocal = true; huidig = next; huidig.updatedAt = new Date().toISOString();
+      alle = permitted; revision += 1; onlyLocal = true; huidig = next; huidig.updatedAt = new Date().toISOString();
       lokaalSchrijf(huidig, owner); meld(huidig); return true;
     }
     if (w.addEventListener) w.addEventListener('storage', changed);

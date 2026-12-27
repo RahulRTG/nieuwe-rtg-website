@@ -7,6 +7,45 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY in de volledige app en actuele moduleprojectie
+
+De vervolgproef op basis `6546c08fc7` opent echte app.html-pagina's in twee
+zelfstandig ingelogde Chromium-contexten, met de echte module-runtime en
+scannerbediening via handmatige code-invoer. Er worden geen app-HTML,
+API-antwoorden of modulehosts vervangen. De eerste verkenning stopte op een
+testaanname: de zichtbare knop Pas mijn ruimte aan heeft de bestaande
+aria-label Aanpassen. De proef gebruikt nu die toegankelijke naam.
+
+De volgende verkenning bereikte inspectie, acceptatie en preview, maar
+weigerde lokale toepassing. De daadwerkelijke runtime had na het actuele
+rechtenantwoord tien modules; de eerste lokale accountprojectie kende nog
+zes. De ontvangstadapter geeft nu de actuele, door runtimebeleid gefilterde
+modulelijst mee aan de bestaande lokale opslagpoort. Die controleert nog
+steeds sessie, pending writes, conflict, bevestigde lokale snapshot,
+checkpointschema en exacte compositie. De adapter weigert nog steeds
+ontbrekende modules en veranderingen aan vaste modules. Pas na geslaagde
+controle neemt de lokale eigenaar de nieuwe lijst over; er is geen
+accountwrite of verruiming van domeintoegang.
+
+De regressieproef demonstreert geweigerde ontvangst vóór modulevrijgave,
+geslaagde ontvangst na actuele vrijgave en opnieuw weigering bij verlies van
+bevoegdheid. De gerichte controller-/opslag-/browserronde slaagt 29/29
+(`rtg-drop-workspace-live-modules.log`). De echte volledige app-keten en de
+kleine mobiele conflict-/herstelproef slagen daarna samen 2/2 op de gebouwde
+app (`rtg-drop-workspace-fullapp-build.log`). De app-keten controleert geen
+checkpointread of acceptatie door scannerinspectie, beide bevestigingen,
+afzonderlijke lokale toepassing, ongewijzigde accountrevisie, intrekking en
+actueel herstel na herladen. Er zijn geen JavaScript-fouten waargenomen.
+
+Build `dc3db6b3` bevat 977 scripts, worker `rtg-app-6a914168`. Taalbewijs
+slaagt 27/27 (`rtg-drop-workspace-fullapp-language.log`), volledige
+114-taalvrijgave blijft false. Dit is desktop Chromium met synthetische
+SQLite-pilotdata. Service workers zijn in deze proef geblokkeerd; camera,
+geïnstalleerde PWA, fysieke apparaten, andere browsers en gedeelde opslag
+blijven ongekwalificeerd. De eerdere afgewezen verkenningen staan in
+rtg-drop-fullapp-transfer-diagnostic.log, rtg-drop-fullapp-transfer-label.log
+en rtg-drop-fullapp-transfer-apply.log; zij worden niet als geslaagd geteld.
+
 ### CONTINUITY-herstel na herladen (27 december 2026)
 
 Vanaf basis `84f80f328b38d9c47af211bc54c1757e8af83cff` kan een eigen

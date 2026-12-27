@@ -147,8 +147,8 @@ const ZAAK = 'zaak@partner.rtg';
 function postvak(berichten) {
   const gestuurd = [];
   const bus = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
-  const { wachtend } = require('../server/kern/rtmail-postvak')({ normAdres: (a) => String(a || '').toLowerCase(), store: () => ({ berichten }), zelfdeBus: bus, pub: (m) => ({ ...m }), save: () => {} });
-  const rt = { wachtend, stuur: (m) => { gestuurd.push(m); return { id: 'nieuw' }; } };
+  const lezer = require('../server/kern/rtmail-postvak')({ normAdres: (a) => String(a || '').toLowerCase(), store: () => ({ berichten }), zelfdeBus: bus, pub: (m) => ({ ...m }), save: () => {} });
+  const rt = { wachtend: lezer.wachtend, postvak: lezer.postvak, stuur: (m) => { gestuurd.push(m); return { id: 'nieuw' }; } };
   return { k: ingang({ rtmail: () => rt }), gestuurd };
 }
 const nu = Date.parse('2026-12-20T12:00:00Z');
@@ -181,6 +181,18 @@ test('9. het postvak: een goedgekeurd antwoord gaat in de draad, vanaf het zaaka
     B('a2', ZAAK, 'klant@rtg.rtg', { draad: 'a', at: new Date(Date.now() - 3600000).toISOString() })]);
   assert.match(al.k.postAntwoord('ZAAK', 'post:a', 'x').error, /wacht niet/);
   assert.deepEqual(al.gestuurd, []);
+});
+
+test('9b. schreef de afzender intussen door in de draad, dan gaat er niets uit, en staat er niet dat de draad klaar is', () => {
+  const uur = (n) => new Date(Date.now() - n * 3600000).toISOString();
+  const na = (extra) => {
+    const w = postvak([B('a2', 'klant@rtg.rtg', ZAAK, { draad: 'a', at: uur(1), ...extra }), B('x', 'ander@rtg.rtg', ZAAK, { at: uur(2) }), B('a', 'klant@rtg.rtg', ZAAK, { at: uur(3) })]);
+    const { error } = w.k.postAntwoord('ZAAK', 'post:a', 'Ja, dat is prima.', 'Marta');
+    assert.deepEqual(w.gestuurd, [], 'er gaat niets uit');
+    return error;
+  };
+  assert.equal(na(), 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen');
+  assert.equal(na({ links: { gevaarlijk: true } }), 'deze draad wacht niet (meer) op de zaak; er is niets gestuurd', 'op gevaarlijke post komt geen voorstel, dus daar stuurt de zin niet heen');
 });
 
 /* Een hele keten van werkruimte naar zaak (test/lib/werkruimteketen.js). Welke

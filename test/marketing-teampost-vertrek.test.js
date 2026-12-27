@@ -185,3 +185,18 @@ test('5. de vraag zelf: alleen een actieve beheerder met een open account telt, 
   assert.deepEqual(zk.teamAntwoord('KIKUNOI', 't1', key, 'Ja.', 'Marta'), { ok: true });
   assert.deepEqual(gestuurd.map((m) => [m.van, m.naar, m.tekst]), [[team.adres, mail.van, 'Ja.\n\n-- Marta, namens Tess Advies']]);
 });
+
+test('6. schreef de afzender intussen door in de draad, dan staat dat er, zonder zijn woorden: de zin blijft staan als het team weg is', () => {
+  const team = { id: 't1', naam: 'Tess Advies', adres: 'tessadvies@rtmail', eigenaar: 'user-7', afgehandeld: {} };
+  const mail = (id, tekst) => ({ id, draad: 'm1', van: 'gast@rtmail', naar: team.adres, onderwerp: 'Tafel', tekst, at: new Date().toISOString(), soort: 'persoonlijk' });
+  const een = mail('m1', 'Is er plek?'), twee = mail('m2', 'GEHEIM: er komt een kind met een notenallergie mee.'), gestuurd = [];
+  const zk = require('../server/opzet/kanalentoegang-post')({
+    accounts: () => ({ staffByMember: () => ({ role: 'manager' }), getUserById: () => ({ id: 7, actief: 1 }), isActief: () => true }),
+    rtmailTeam: () => ({ teamMet: () => team }),
+    rtmail: () => ({ wachtend: () => [twee], postvak: () => [twee, een], stuur: (m) => { gestuurd.push(m); return m; } }) });
+  const antwoord = () => zk.teamAntwoord('KIKUNOI', 't1', 'team:t1:m1', 'Ja.', 'Marta').error;
+  assert.equal(antwoord(), 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen');
+  team.afgehandeld = { m2: true };
+  assert.equal(antwoord(), 'deze draad wacht niet (meer) op het team; er is niets gestuurd', 'het team handelde het zelf al af');
+  assert.deepEqual(gestuurd, []);
+});

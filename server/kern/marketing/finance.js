@@ -1,9 +1,9 @@
 /* ============================================================================
    DE FINANCE-AFDELING VAN EEN ZAAK (MARKETING.md par. 6.5).
 
-   Twee agents, op dezelfde balie als marketing: het schema heeft voor alle
+   Drie agents, op dezelfde balie als marketing: het schema heeft voor alle
    afdelingen een "Needs your yes", en de ondernemer kijkt zo op een plek.
-   Beide maken alleen een VOORSTEL; goedkeuren doet
+   Alle drie maken alleen een VOORSTEL; goedkeuren doet
    de manager, en de uitgang `facturen` (routes/supplier/marketing-uitgangen.js)
    voert uit.
 
@@ -17,16 +17,8 @@
    doet een mens daar. Dezelfde factuur krijgt pas na veertien dagen weer een
    voorstel, en niet zolang er een op de balie wacht.
 
-   PAYMENT MATCHER. Een binnengekomen boeking op de RTG-rekening van de zaak
-   naast de open facturen. Alleen een EENDUIDIGE koppeling wordt een voorstel:
-   het factuurnummer staat in de omschrijving en het bedrag klopt op de cent,
-   of het bedrag klopt en er is precies een open factuur en precies een
-   boeking met dat bedrag. Al het andere telt als "niet eenduidig" en blijft
-   handwerk: een gok die een factuur op betaald zet, laat een klant ten
-   onrechte buiten de herinneringen vallen. Goedkeuren zet de factuur op
-   betaald via de bestaande afboeking, die terug te draaien is. Een factuur met een
-   deelbetaling, betaalafspraak of herinnering weigert die afboeking; de Matcher legt
-   er dan geen voorstel voor neer maar telt hem in `inWerkOS`.
+   PAYMENT MATCHER. Legt een binnengekomen betaling naast de open facturen; hoe, en
+   wanneer niet, staat in ./finance-koppelen.js. INVOICE WRITER staat onderaan.
 
    De gegevens komen door `bron` (de smalle ingang opzet/kanalentoegang.js):
    open facturen op codenaam en inkomende boekingen. Dit bestand leest geen
@@ -35,10 +27,9 @@
 const { nu: klokNu } = require('../../lib/klok');
 const tijdzone = require('../tijdzone');
 const PLAN = require('../facturatie/plan');
-const telling = require('./telling'), { PER_KEER } = telling;
+const telling = require('./telling');
 const { naarCenten, naarEuro, somCenten } = require('../geld/eenheid');
 const { euro, dag } = require('./woorden');
-const { WEG } = require('./vorm');
 
 const HERHAAL_DAGEN = 14;
 const DAG = 86400000;
@@ -70,12 +61,11 @@ function herinneringTekst(f, vorm, rijp) {
 
 module.exports = ({ dossier, balie, bron }) => {
   const stand = (code) => (bron ? bron(code) : null) || { open: [], inkomend: [] };
-  const vanFinance = (code, soort) => (balie.lijst(code).voorstellen || []).filter((v) => v.soort === soort && v.factuur);
 
   function herinneringen(code, nuMs) {
     const nu = Number.isFinite(nuMs) ? nuMs : klokNu();
     const vandaag = tijdzone.datumIn(new Date(nu));
-    const alles = vanFinance(code, 'herinnering');
+    const alles = (balie.lijst(code).voorstellen || []).filter((v) => v.soort === 'herinnering' && v.factuur);
     const recent = (id) => alles.some((v) => v.status !== 'afgewezen' && v.factuur.id === id &&
       (v.status === 'wacht' || nu - Date.parse((v.besluit && v.besluit.op) || v.op) < HERHAAL_DAGEN * DAG));
     const d = dossier.huidig(code);
@@ -100,42 +90,6 @@ module.exports = ({ dossier, balie, bron }) => {
     return { ok: true, ...t.uit(), werkos };
   }
 
-  /* Een betaling hoort bij het bedrag dat nog open staat, of bij een termijn daarvan. */
-  const past = (f, c) => naarCenten(f.totaal) === c || (!!f.historie && (f.posten || []).some((p) => naarCenten(p.bedrag) === c));
-
-  function koppelen(code) {
-    const s = stand(code);
-    const bezet = vanFinance(code, 'afboeking').filter((v) => v.status !== 'afgewezen');
-    const open = s.open.filter((f) => !bezet.some((v) => v.factuur.id === f.id));
-    const vrij = s.inkomend.filter((b) => !bezet.some((v) => v.factuur.boeking === b.id));
-    let gemaakt = 0, nietEenduidig = 0, inWerkOS = 0, rest = 0;
-    for (const b of vrij) {
-      const zelfde = open.filter((f) => past(f, b.centen));
-      const oms = String(b.oms || '').toLowerCase();
-      const opNummer = zelfde.filter((f) => f.nummer && oms.includes(String(f.nummer).toLowerCase()));
-      let f = null, grond = null;
-      if (opNummer.length === 1) { f = opNummer[0]; grond = 'het factuurnummer staat in de omschrijving en het bedrag klopt'; }
-      else if (!opNummer.length && zelfde.length === 1 && vrij.filter((x) => x.centen === b.centen).length === 1) {
-        f = zelfde[0]; grond = 'alleen het bedrag klopt; kijk de omschrijving na';
-      }
-      if (!f) { if (zelfde.length) nietEenduidig++; continue; }
-      if (f.historie) { inWerkOS++; continue; }
-      if (gemaakt >= PER_KEER) { rest++; continue; }
-      const concept = 'Betaling van ' + euro(naarEuro(b.centen)) + ' op ' + dag(b.at ? tijdzone.datumIn(new Date(b.at)) : '') +
-        (b.oms ? ' ("' + String(b.oms).slice(0, 80) + '")' : '') + ' hoort waarschijnlijk bij factuur ' + f.nummer +
-        (f.klant && f.klant !== WEG ? ' (' + f.klant + ')' : '') + '. Grond: ' + grond + '. Goedkeuren zet de factuur op betaald; terugdraaien kan bij Facturen.';
-      const r = balie.voorstel(code, { soort: 'afboeking', uitgang: 'facturen', agent: 'payment-matcher', concept },
-        'payment-matcher', { factuur: f.id, nummer: f.nummer, boeking: b.id });
-      if (r.ok) { gemaakt++; open.splice(open.indexOf(f), 1); }
-    }
-    const waarom = [
-      nietEenduidig && nietEenduidig + (nietEenduidig === 1 ? ' betaling past' : ' betalingen passen') + ' niet eenduidig: meer facturen of meer betalingen hebben hetzelfde bedrag. Koppel ze zelf bij Facturen.',
-      inWerkOS && inWerkOS + (inWerkOS === 1 ? ' betaling hoort' : ' betalingen horen') + ' bij een factuur met een afspraak of een deelbetaling; die handelt u af in Werk OS.',
-      rest && rest + (rest === 1 ? ' betaling volgt' : ' betalingen volgen') + ' als u deze voorstellen heeft behandeld en nog eens klikt.'
-    ].filter(Boolean).join(' ');
-    return { ok: true, gemaakt, nietEenduidig, ...(inWerkOS ? { inWerkOS } : {}), ...(rest ? { rest } : {}), ...(waarom ? { waarom } : {}) };
-  }
-
   /* INVOICE WRITER (besluit par. 6.6a). De factuur-AI boekt niet meer zelf:
      hij leest de opdracht van de manager als plan (../facturatie/plan.js) en
      legt dat op de balie. Goedkeuren boekt precies de regels die er dan staan. */
@@ -147,6 +101,6 @@ module.exports = ({ dossier, balie, bron }) => {
     return r.error ? r : { ok: true, voorstel: r.voorstel, antwoord: 'Het factuurvoorstel voor ' + p.plan.koper + ' staat op de marketingbalie. Geboekt wordt hij pas als u hem daar goedkeurt.' };
   }
 
-  return { herinneringen, koppelen, herinneringTekst, factuurVoorstel };
+  return { herinneringen, koppelen: require('./finance-koppelen')({ balie, stand }), herinneringTekst, factuurVoorstel };
 };
 module.exports.vervallen = vervallen;

@@ -4,7 +4,7 @@
    instapkaart) en Taak (een charter aanvragen). De instapcode is tabgebonden: de server geeft haar een keer uit, dit tabblad
    bewaart haar in sessionStorage, en Mijn reizen geeft haar nooit terug. */
 w.RTGVluchtMomenten = function (c) {
-  const { $, esc, api, meld, datum, leeg, herlaad, na } = c;
+  const { $, esc, api, meld, datum, leeg, icoon, vandaag, ORDER } = c;
   let MIJN = null;
   const passSleutel = id => 'rtg_airport_boarding_pass_session_' + String(id || '');
   function bewaarPass(id, code) { try { sessionStorage.setItem(passSleutel(id), String(code || '')); } catch (e) {} }
@@ -27,56 +27,59 @@ w.RTGVluchtMomenten = function (c) {
       '</div></article>';
   }
   function boeking(b) {
-    const v = b.vlucht, kan = v.status === 'inchecken';
+    const v = b.vlucht, uit = v.geannuleerd || b.status === 'geannuleerd', kan = !uit && v.status === 'inchecken';
     return '<article class="ds-kaart"><div class="ds-kaart__inhoud"><p class="ds-label">' + esc(v.nummer) + wie(b) + '</p><h3 class="ds-kaart__titel">' + esc(v.tijd) + ' · ' + esc(v.bestemming) + '</h3>' +
-      '<p class="ds-meta">' + datum(v.datum) + ' · boeking ' + esc(b.id) + '</p><p class="ds-detail__status">' + esc(v.geannuleerd ? 'geannuleerd' : v.status) + '</p>' +
-      (kan ? '<label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true">' + ICOON.koffer + '</svg><span><span class="ds-veld__label">Bagage</span><select class="ds-veld__invoer" data-kof="' + esc(b.id) + '"><option value="0">Geen koffer</option><option value="1">1 koffer</option><option value="2">2 koffers</option><option value="3">3 koffers</option></select></span><span></span></label>' +
+      '<p class="ds-meta">' + datum(v.datum) + ' · boeking ' + esc(b.id) + '</p><p class="ds-detail__status">' + esc(uit ? 'geannuleerd' : v.status) + '</p>' +
+      (kan ? veld('Bagage', '<select class="ds-veld__invoer" data-kof="' + esc(b.id) + '"><option value="0">Geen koffer</option><option value="1">1 koffer</option><option value="2">2 koffers</option><option value="3">3 koffers</option></select>', ICOON.koffer) +
         '<div><button class="ds-knop ds-knop--primair" type="button" data-in="' + esc(b.id) + '" data-ds-actie="Inchecken">Inchecken</button></div>'
-        : v.geannuleerd ? '' : '<p class="ds-meta">Inchecken kan zodra het open staat.</p>') + '</div></article>';
+        : !uit && v.status === 'gepland' ? '<p class="ds-meta">Inchecken kan zodra het open staat.</p>' : '') + '</div></article>';
+  }
+  /* Haalt mijn vluchten op; null als het niet lukt of als er intussen iets anders openstaat. */
+  async function haal() {
+    const hier = ORDER.wacht(); let d; try { d = await api('/api/member/vluchten/mijn'); } catch (e) { if (hier()) $('#inhoud').innerHTML = leeg(esc(e.message)); return null; }
+    if (!hier()) return null; MIJN = d; return d;   // wat u meeneemt, is wat u ziet
   }
   async function laadMijn() {
-    let d; try { d = await api('/api/member/vluchten/mijn'); } catch (e) { $('#inhoud').innerHTML = leeg(esc(e.message)); return; }
-    MIJN = d;
-    const hier = d.boekingen.filter(b => b.vlucht.soort === 'vertrek' || b.koffers.length), pas = hier.some(b => b.status === 'ingecheckt');
+    const d = await haal(); if (!d) return;
+    const n = new Set(d.boekingen.map(b => b.vlucht.id)).size, hier = d.boekingen.filter(b => b.vlucht.soort === 'vertrek' || b.koffers.length), pas = hier.some(b => b.status === 'ingecheckt');
     document.body.dataset.dsSchermtype = pas ? 'detail' : 'collectie';
-    $('#inhoud').innerHTML = '<div class="ds-schermkop"><div><p class="ds-label">Mijn reizen</p><h2 class="ds-kaart__titel">Klaar om in te stappen.</h2></div><span class="ds-meta">' + d.boekingen.length + (d.boekingen.length === 1 ? ' vlucht' : ' vluchten') + '</span></div>' +
+    $('#inhoud').innerHTML = '<div class="ds-schermkop"><div><p class="ds-label">Mijn reizen</p><h2 class="ds-kaart__titel">Klaar om in te stappen.</h2></div><span class="ds-meta">' + n + (n === 1 ? ' vlucht' : ' vluchten') + '</span></div>' +
       (hier.length ? '<div class="ds-collectie__raster">' + hier.map(b => b.status === 'ingecheckt' ? instapkaart(b) : boeking(b)).join('') + '</div>'
         : d.boekingen.length ? '<p class="ds-meta">U checkt in bij de vervoerder.</p>' : '<div class="ds-status ds-status--binnen"><h2 class="ds-status__titel">Nog geen reizen.</h2><p class="ds-status__tekst">Kies eerst een vlucht, of vraag persoonlijk vervoer aan.</p><button class="ds-knop ds-knop--primair ds-status__actie" type="button" data-naar="bord">Vluchten</button></div>');
-    na(d.boekingen);
+    ORDER.onderMijn(d.boekingen);
     document.querySelectorAll('[data-in]').forEach(b => b.addEventListener('click', async () => {
       const kof = document.querySelector('[data-kof="' + b.dataset.in + '"]');
       try { const r = await api('/api/member/vluchten/incheck', { id: b.dataset.in, koffers: kof ? kof.value : 0 });
-        bewaarPass(b.dataset.in, r.pass.code); meld('Ingecheckt; de boarding-passcode is eenmalig uitgegeven.'); laadMijn(); } catch (e) { meld(e.message); }
+        bewaarPass(b.dataset.in, r.pass.code); meld('Ingecheckt; de boarding-passcode is eenmalig uitgegeven.'); ORDER.ververs('mijn'); } catch (e) { meld(e.message); }
     }));
     document.querySelectorAll('[data-roteer]').forEach(b => b.addEventListener('click', async () => {
       try { const r = await api('/api/member/vluchten/pass/roteer', { id: b.dataset.roteer, rotatie: Number(b.dataset.rotatie) });
-        bewaarPass(b.dataset.roteer, r.pass.code); meld('Nieuwe boarding-passcode eenmalig uitgegeven.'); laadMijn(); } catch (e) { meld(e.message); }
+        bewaarPass(b.dataset.roteer, r.pass.code); meld('Nieuwe boarding-passcode eenmalig uitgegeven.'); ORDER.ververs('mijn'); } catch (e) { meld(e.message); }
     }));
     document.querySelectorAll('[data-intrek]').forEach(b => b.addEventListener('click', async () => {
       if (!confirm('Deze boarding-passcode direct intrekken?')) return;
       try { await api('/api/member/vluchten/pass/intrek', { id: b.dataset.intrek, rotatie: Number(b.dataset.rotatie) });
-        vergeetPass(b.dataset.intrek); meld('Boarding-passcode ingetrokken.'); laadMijn(); } catch (e) { meld(e.message); }
+        vergeetPass(b.dataset.intrek); meld('Boarding-passcode ingetrokken.'); ORDER.ververs('mijn'); } catch (e) { meld(e.message); }
     }));
   }
-  const veld = (label, invoer, icoon) => '<label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true">' + icoon + '</svg><span><span class="ds-veld__label">' + label + '</span>' + invoer + '</span><span></span></label>';
+  const veld = (label, invoer, teken) => '<label class="ds-veld">' + icoon(teken) + '<span><span class="ds-veld__label">' + label + '</span>' + invoer + '</span><span></span></label>';
   async function laadCharter() {
-    let d; try { d = await api('/api/member/vluchten/mijn'); } catch (e) { $('#inhoud').innerHTML = leeg(esc(e.message)); return; }
-    MIJN = d;
+    const d = await haal(); if (!d) return;
     const aanvragen = d.charters || [];
     $('#inhoud').innerHTML = '<section class="ds-taak">' +
       '<div class="ds-kaart ds-kaart--beeld"><img class="ds-kaart__beeld" src="/campagne/jet.jpg" alt=""><div class="ds-kaart__inhoud"><p class="ds-kaart__titel">Privéjet of helikopter</p><p class="ds-kaart__sub">Operations bevestigt persoonlijk.</p></div></div>' +
       '<p class="ds-label">Uw aanvraag</p><div class="ds-velden" role="radiogroup" aria-label="Soort vlucht">' +
-      '<label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l18-6-6 12-2-5z"/></svg><span class="ds-veld__label">Privéjet</span><input type="radio" name="chSoort" value="privejet" checked></label>' +
-      '<label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M12 6v4M6 10h10a3 3 0 0 1 0 6H8zM8 19h10"/></svg><span class="ds-veld__label">Helikopter</span><input type="radio" name="chSoort" value="helikopter"></label></div>' +
+      '<label class="ds-veld">' + icoon('<path d="M3 14l18-6-6 12-2-5z"/>') + '<span class="ds-veld__label">Privéjet</span><input type="radio" name="chSoort" value="privejet" checked></label>' +
+      '<label class="ds-veld">' + icoon('<path d="M4 6h16M12 6v4M6 10h10a3 3 0 0 1 0 6H8zM8 19h10"/>') + '<span class="ds-veld__label">Helikopter</span><input type="radio" name="chSoort" value="helikopter"></label></div>' +
       '<div class="ds-velden">' + veld('Bestemming', '<input class="ds-veld__invoer" id="chBest" placeholder="Waar wilt u heen?" maxlength="60">', '<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>') +
       veld('Datum', '<input class="ds-veld__invoer" id="chDatum" type="date">', ICOON.tijd) + veld('Tijd', '<input class="ds-veld__invoer" id="chTijd" type="time" value="12:00">', ICOON.tijd) + '</div>' +
       '<button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" type="button" id="chVraag" data-ds-actie="Vraag persoonlijk aan">Vraag persoonlijk aan</button><p class="ds-meta">Geen automatische belofte. Eerst persoonlijke bevestiging door Operations.</p>' +
       (aanvragen.length ? '<h3 class="ds-kaart__titel">Uw aanvragen</h3><ul class="ds-lijst">' + aanvragen.map(x => '<li class="ds-lijst__rij"><span></span><span><span class="ds-lijst__titel">' + esc(x.code) + ' · ' + esc(x.bestemming) + '</span><span class="ds-lijst__tekst">' + esc(x.soort) + ' · ' + datum(x.datum) + ' ' + esc(x.tijd) + '</span></span><span class="ds-lijst__tijd">' + esc(x.status) + (x.vlucht ? ' · ' + esc(x.vlucht) : '') + '</span></li>').join('') + '</ul>' : '') + '</section>';
-    $('#chDatum').value = new Date().toISOString().slice(0, 10);
+    $('#chDatum').value = vandaag();
     $('#chVraag').addEventListener('click', async () => {
       const soort = document.querySelector('[name="chSoort"]:checked').value;
       try { const r = await api('/api/member/vluchten/charter', { soort, bestemming: $('#chBest').value, datum: $('#chDatum').value, tijd: $('#chTijd').value, idem: RTGIdem('charter') });
-        meld('Aangevraagd (' + r.charter.code + '); Operations bevestigt persoonlijk.'); herlaad(); } catch (e) { meld(e.message); }
+        meld('Aangevraagd (' + r.charter.code + '); Operations bevestigt persoonlijk.'); ORDER.ververs('charter'); } catch (e) { meld(e.message); }
     });
   }
   return { laadMijn, laadCharter, mijn: () => MIJN };

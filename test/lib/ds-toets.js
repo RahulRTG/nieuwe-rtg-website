@@ -7,6 +7,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { wachtOpWaarde } = require('../helper');
 const { decodeer, PAD } = require('../../server/middleware/stijlbundel-rij');
 const scriptRij = require('../../server/middleware/scriptbundel-rij');
 
@@ -150,6 +151,17 @@ async function beeld(page, naam) {
   await page.screenshot({ path: path.join(map, naam + '.png'), fullPage: !!process.env.RTG_DS_HEEL });
 }
 
+/* Een antwoord vasthouden tot de toets het doorlaat. Zo staat vast welk antwoord het
+   laatst komt, ook op een trage machine; een vertraging op de klok bewijst dat niet.
+   `volgende()` geeft het oudste verzoek dat nog wacht: laat het door met continue(),
+   of geef zelf een antwoord met fulfill(). Na `los()` gaan nieuwe verzoeken gewoon
+   door; wat al vastgehouden werd, blijft wachten tot de toets het doorlaat. */
+async function houdVast(page, pad) {
+  const wacht = []; let open = false;
+  await page.route('**' + pad, route => (open ? route.continue() : void wacht.push(route)));
+  return { volgende: async () => { await wachtOpWaarde(() => wacht.length, { ms: 20000, wat: 'een verzoek aan ' + pad }); return wacht.shift(); }, los: () => { open = true; } };
+}
+
 /* Native dialogen mogen browserchrome bereiken, nooit de achterliggende app.
    Dezelfde grens als de bestaande sneltoetsproef, inclusief terugkeer. */
 async function nativeModalTab(page, dialoog) {
@@ -169,4 +181,4 @@ async function nativeModalTab(page, dialoog) {
   } finally { await vorige.dispose(); }
 }
 
-module.exports = { scriptsVan, bladen, alleenDs, edgeLabels, edgeActies, geenOverloop, beeld, nativeModalTab };
+module.exports = { scriptsVan, bladen, alleenDs, edgeLabels, edgeActies, geenOverloop, beeld, houdVast, nativeModalTab };

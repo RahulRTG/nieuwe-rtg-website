@@ -37,6 +37,25 @@ test('de back-up kent precies het formaat dat de motor voor zijn geldstand schri
     'verandert het formaat van de motor, dan weigert elke back-up het grootboek tot deze regel mee verandert');
 });
 
+/* Het pakket van de opdracht en dat van de bibliotheek kunnen uit elkaar lopen. Wie
+   dan de opdracht op zijn woord gelooft, ondertekent een versie die niet rekende. */
+test('de versie die telt is die van de OpenSSL-bibliotheek', () => {
+  const bin = fs.mkdtempSync(path.join(TMP, 'bin-'));
+  const poort = (stand, regel) => {
+    fs.writeFileSync(path.join(bin, 'openssl'), `#!/bin/sh
+case "$1" in version) echo '${regel}' ;; list) echo 'ML-KEM-1024 ML-DSA-87 SLH-DSA-SHA2-256s' ;; esac
+`, { mode: 0o755 });
+    return sh('PATH="$1:$PATH"; envelop_openssl_poort "$2"; echo "$ENVELOP_OPENSSL"', bin, stand);
+  };
+  const versie = (cli, lib) => `OpenSSL ${cli} 1 Dec 2026 (Library: OpenSSL ${lib} 1 Dec 2026)`;
+  assert.deepEqual(regels(poort('strikt', versie('3.5.10', '3.5.7'))), ['3.5.7']);
+  const oud = poort('strikt', versie('3.5.10', '3.3.2'));
+  assert.equal(oud.status, 69);
+  assert.match(oud.stderr, /OpenSSL 3\.3\.2 is niet gevalideerd/);
+  assert.deepEqual(regels(poort('soepel', versie('3.6.1', '3.6.1'))), ['3.6.1'], 'herstel strandt niet op een nieuwere versie');
+  assert.equal(poort('soepel', 'LibreSSL 4.2.0').status, 69, 'wat zijn bibliotheek niet noemt, is geen OpenSSL');
+});
+
 test('de velden van een geldstand komen uit de staart, hoe groot het grootboek ook is', () => {
   const stand = { ciphertext: randomBytes(200000).toString('hex'), formaat: 'rtg-motor-money-snapshot-v1',
     genesisId: 'g-' + 'a1'.repeat(16), keyId: 'k-0123456789abcdef', nonce: randomBytes(24).toString('hex') };
@@ -78,6 +97,44 @@ test('sleutelbestanden: een ring mag groeien, maar geen sleutel kwijtraken', t =
   if (process.getuid() === 0) return t.diagnostic('als root is elk bestand leesbaar; de weigering is hier niet te proeven');
   fs.chmodSync(path.join(dir, 'vault.key'), 0);
   assert.notEqual(sh('envelop_sleutelbestanden "$1"', dir).status, 0, 'een onleesbare sleutel maakt de ronde niet stil goed');
+});
+
+/* Wie herstelt moet weten of er een schijf kapot is of een bestand weg. "Er klopt iets
+   niet" stuurt hem de verkeerde kant op. */
+test('een kapot of verdwenen bestand wordt met naam genoemd', () => {
+  const dir = fs.mkdtempSync(path.join(TMP, 'set-')), delen = ['postgres/een deel.0001', 'postgres/een deel.0002'];
+  const zet = (naam, inhoud) => fs.writeFileSync(path.join(dir, naam), inhoud);
+  fs.mkdirSync(path.join(dir, 'postgres'));
+  delen.forEach(d => zet(d, d));
+  zet('lijst', delen.map(d => createHash('sha256').update(d).digest('hex') + '  ' + d + '\n').join(''));
+  const klopt = () => regels(sh('ENVELOP_WERK="$2"; if envelop_som_klopt "$1" lijst; then echo goed; else echo "$ENVELOP_REDEN"; fi', dir, TMP));
+  assert.deepEqual(klopt(), ['goed']);
+  zet(delen[1], 'iets anders');
+  assert.deepEqual(klopt(), [delen[1] + ' is beschadigd of veranderd; de controlesom klopt niet']);
+  fs.rmSync(path.join(dir, delen[1]));
+  assert.deepEqual(klopt(), [delen[1] + ' ontbreekt']);
+});
+
+/* Wie bij de opslag kan, kan er een nieuwere set neerzetten. Een handtekening kan hij
+   niet maken; dat er geen is, moet dan opvallen. */
+test('een set zonder handtekening is verdacht zodra hij van na de sleutelceremonie is', () => {
+  const register = path.join(TMP, 'sleutelregister'), eerste = '20261222T142148Z';
+  const regel = (id, stand, van, tot) => `sleutel=teken-klassiek ED25519 ${id.repeat(64)} ${stand} ${van} ${tot} server`;
+  // De nieuwste sleutel staat voorop: het gaat om de vroegste, niet om de eerste regel.
+  fs.writeFileSync(register, ['RTG-SLEUTELREGISTER 1', 'volgnummer=3', regel('b', 'actief', '20270301T000000Z', '-'),
+    regel('a', 'uitgefaseerd', eerste, '20270301T000000Z'), ''].join('\n'));
+  const verdacht = (stempel, map = register) => regels(sh('ENVELOP_REGISTER="$2"; if envelop_ongetekend_verdacht "$1"; then echo "ja $ENVELOP_CEREMONIE"; else echo nee; fi', stempel, map))[0];
+  assert.equal(verdacht('20261222T142147Z'), 'nee');
+  assert.equal(verdacht(eerste), 'ja ' + eerste);
+  assert.equal(verdacht('20270115T000000Z'), 'ja ' + eerste);
+  assert.equal(verdacht('20270115T000000Z', ''), 'nee', 'zonder register valt er niets te zeggen');
+});
+
+test('de rijen van alle tabellen samen, ook als een tabel een vreemde naam heeft', () => {
+  const f = path.join(TMP, 'rijen'), som = inhoud => { fs.writeFileSync(f, inhoud); return regels(sh('envelop_rijen_som "$1"', f)); };
+  assert.deepEqual(som('public.bewijs|1\npublic.met | en 7 spaties|60000\n'), ['60001']);
+  assert.deepEqual(som('public.groot|2147483647\npublic.nog groter|9007100000000000\n'), ['9007102147483647']);
+  assert.deepEqual(som(''), ['0']);
 });
 
 test('een herstel laat staan wat bewust niet in de back-up zit, en niets anders', () => {

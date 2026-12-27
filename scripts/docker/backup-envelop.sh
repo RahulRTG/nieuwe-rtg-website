@@ -553,6 +553,17 @@ envelop_register_actief() {
     END { if (n != 1) exit 1; print uit }' "$ENVELOP_REGISTER"
 }
 
+# envelop_ongetekend_verdacht STEMPEL: 0 als een set ZONDER handtekening van na de
+# sleutelceremonie is. Daarna hoort elke set er een te dragen; wie bij de opslag kan,
+# kan er zelf een zonder neerzetten. Zet ENVELOP_CEREMONIE. Zonder register is er
+# niets te zeggen.
+envelop_ongetekend_verdacht() {
+  [ -r "$ENVELOP_REGISTER" ] || return 1
+  ENVELOP_CEREMONIE="$(awk '$1 == "sleutel=teken-klassiek" && (eerste == "" || ($5 "") < eerste) { eerste = $5 } END { print eerste }' "$ENVELOP_REGISTER")"
+  [ -n "$ENVELOP_CEREMONIE" ] && ! envelop_voor "$1" "$ENVELOP_CEREMONIE"
+}
+ENVELOP_VERDACHT='heeft geen handtekening en is van NA de sleutelceremonie. Iedereen die bij de opslag kan, kan hem hebben gemaakt; een herstel neemt hem niet vanzelf'
+
 # envelop_stuk_echt BESTAND KOP TIJDVELD
 #   0 als BESTAND de verwachte vorm heeft en BEIDE handtekeningen kloppen onder
 #   sleutels die het register toelaat op het moment dat in TIJDVELD staat.
@@ -647,6 +658,33 @@ envelop_manifest_echt() {
   ENVELOP_ONTVANGER_KLASSIEK="${me_ok#*:}"; ENVELOP_ONTVANGER_PQ="${me_op#*:}"
 }
 
+# envelop_rijen_sql: SQL voor psql die van elke gewone tabel de rijen telt, als
+# "schema.tabel|aantal". Alleen wat pg_dump ook meeneemt: geen tijdelijke
+# tabellen van een ander en geen tabellen die bij een uitbreiding horen. De
+# back-up en het herstel gebruiken dezelfde vraag; anders vergelijkt niemand iets.
+envelop_rijen_sql() {
+  cat <<'SQL'
+SELECT format('SELECT %L, count(*) FROM %I.%I', n.nspname || '.' || c.relname, n.nspname, c.relname)
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE c.relkind = 'r' AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+   AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
+ ORDER BY n.nspname, c.relname \gexec
+SQL
+}
+envelop_rijen_som() { awk -F'|' '{ n += $NF } END { printf "%.0f\n", n }' "$1"; }
+
+# envelop_som_klopt MAP LIJST: rekent in MAP elk bestand uit LIJST na. Klopt er
+# een niet, dan noemt ENVELOP_REDEN het eerste: wie herstelt moet weten of er een
+# schijf kapot is of een bestand weg.
+envelop_som_klopt() {
+  if (cd "$1" && sha256sum -c "$2") > "$ENVELOP_WERK/som.uitslag" 2>/dev/null; then return 0; fi
+  sk_pad="$(grep -v ': OK$' "$ENVELOP_WERK/som.uitslag" 2>/dev/null | sed -n '1s/: [^:]*$//p')"
+  if [ -n "$sk_pad" ] && [ ! -e "$1/$sk_pad" ]; then ENVELOP_REDEN="$sk_pad ontbreekt"
+  else ENVELOP_REDEN="${sk_pad:-een bestand} is beschadigd of veranderd; de controlesom klopt niet"
+  fi
+  return 1
+}
+
 # envelop_controleer_set MAP STEMPEL [volledig|licht]
 #   De controle die GEEN privesleutel vraagt en dus door iedereen kan worden
 #   gedaan: handtekeningen, register, manifest, de controlesomlijst en (bij
@@ -658,7 +696,11 @@ envelop_controleer_set() {
   ec_m="$ec_map/$ec_s.manifest"; ec_som="$ec_map/$ec_s.sha256"
   ENVELOP_REDEN=''
   if ! envelop_is_stempel "$ec_s"; then ENVELOP_REDEN="$ec_s is geen stempel"; return 1; fi
-  if [ ! -r "$ec_m" ]; then ENVELOP_REDEN="het manifest van $ec_s ontbreekt"; return 1; fi
+  if [ ! -r "$ec_m" ]; then
+    ENVELOP_REDEN="het manifest van $ec_s ontbreekt"
+    if [ -e "$ec_map/postgres/$ec_s.dump.cms" ]; then ENVELOP_REDEN="$ENVELOP_REDEN; hij is alleen klassiek versleuteld en of hij echt is valt niet vast te stellen"; fi
+    return 1
+  fi
   envelop_manifest_echt "$ec_m" "$ENVELOP_MANIFEST_KOP" "$ec_s" || return 1
   if [ ! -r "$ec_som" ]; then ENVELOP_REDEN="de controlesomlijst van $ec_s ontbreekt"; return 1; fi
   if [ "$(envelop_sha256 "$ec_som")" != "$(envelop_veld "$ec_m" sha256-lijst)" ]; then
@@ -682,10 +724,7 @@ envelop_controleer_set() {
   envelop_delen_compleet "$ec_som" "app/$ec_s\.tar\.gz\.pq" "$ec_app" 0 || { ENVELOP_REDEN="het app-archief van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
   envelop_delen_compleet "$ec_som" "geld/$ec_s\.json\.pq" "$ec_geld" 0 || { ENVELOP_REDEN="de geldstand van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
   if [ "$ec_diepte" = volledig ]; then
-    if ! (cd "$ec_map" && sha256sum -c "$ec_s.sha256" >/dev/null 2>&1); then
-      ENVELOP_REDEN="een bestand van $ec_s ontbreekt of wijkt af van de ondertekende controlesom"
-      return 1
-    fi
+    envelop_som_klopt "$ec_map" "$ec_s.sha256" || return 1
   else
     while read -r ec_hash ec_pad; do
       if [ -z "$ec_hash" ] || [ ! -f "$ec_map/$ec_pad" ]; then ENVELOP_REDEN="bestand $ec_pad van $ec_s ontbreekt"; return 1; fi
@@ -714,9 +753,7 @@ envelop_controleer_sleutelset() {
      ! grep -q '  sleutelmap\.tar$' "$ENVELOP_WERK/sleutelset.lijst"; then
     ENVELOP_REDEN="sleutelset.manifest noemt niet precies de bestanden van een sleutelset"; return 1
   fi
-  if ! (cd "$1" && sha256sum -c "$ENVELOP_WERK/sleutelset.lijst" >/dev/null 2>&1); then
-    ENVELOP_REDEN="een bestand van de sleutelset ontbreekt of wijkt af van het ondertekende manifest"; return 1
-  fi
+  envelop_som_klopt "$1" "$ENVELOP_WERK/sleutelset.lijst" || return 1
   ENVELOP_SLEUTELSET_DELEN="$cs_n"
 }
 
@@ -832,9 +869,24 @@ envelop_keten_lus() {
   return 0
 }
 
+# envelop_vraag VRAAG: leest een regel van de terminal zonder hem te tonen, in
+# ENVELOP_ANTWOORD. De vraag gaat naar de terminal zelf, zoals bij ssh en sudo:
+# ook wie de meldingen naar een bestand stuurt, moet hem zien.
+envelop_vraag() {
+  # Eerst het scherm dicht en dan de vraag: wie meteen typt, typt anders zichtbaar.
+  stty -echo 2>/dev/null || true
+  { printf '%s' "$1" > /dev/tty; } 2>/dev/null || printf '%s' "$1" >&2
+  ENVELOP_ANTWOORD=''
+  IFS= read -r ENVELOP_ANTWOORD || true
+  stty echo 2>/dev/null || true
+  { printf '\n' > /dev/tty; } 2>/dev/null || printf '\n' >&2
+}
+
 # De wachtzin van een sleutelhouder: uit een bestand "wachtzin" naast de
 # sleutel, of van de terminal. Drukt het PAD af van een bestand met de wachtzin,
-# of niets als de sleutels geen wachtzin dragen.
+# of niets als de sleutels geen wachtzin dragen. Een tikfout kost geen nieuwe
+# poging van iedereen: wie typt krijgt drie kansen. Een grens tegen raden is dat
+# niet; dat is de wachtzin zelf, met scrypt.
 envelop_wachtzin() {
   if ! envelop_is_versleuteld "$1/houder.prive.pem" && ! envelop_is_versleuteld "$1/houder.kem.prive.pem"; then
     echo; return 0
@@ -842,16 +894,17 @@ envelop_wachtzin() {
   if [ -r "$1/wachtzin" ]; then printf '%s\n' "$1/wachtzin"; return 0; fi
   [ -t 0 ] || return 1
   ew_f="$ENVELOP_WERK/wz.$2"
-  printf 'Wachtzin van sleutelhouder %s: ' "$2" >&2
-  stty -echo 2>/dev/null || true
-  ew_zin=''
-  IFS= read -r ew_zin || true
-  stty echo 2>/dev/null || true
-  printf '\n' >&2
-  [ -n "$ew_zin" ] || return 1
-  printf '%s\n' "$ew_zin" > "$ew_f"
-  ew_zin=''
-  printf '%s\n' "$ew_f"
+  for ew_poging in 1 2 3; do
+    envelop_vraag "Wachtzin van sleutelhouder $2: "
+    [ -n "$ENVELOP_ANTWOORD" ] || return 1
+    printf '%s\n' "$ENVELOP_ANTWOORD" > "$ew_f"
+    ENVELOP_ANTWOORD=''
+    if openssl pkey -in "$1/houder.prive.pem" -passin "file:$ew_f" -noout >/dev/null 2>&1; then
+      printf '%s\n' "$ew_f"; return 0
+    fi
+    echo "[$ENVELOP_ROL] deze wachtzin past niet op de sleutel van $2 (poging $ew_poging van 3)" >&2
+  done
+  return 1
 }
 
 # envelop_pakket_maak PAKKETMAP NODIG KLASSIEK_PRIVE KEM_PRIVE KLASSIEK_SOORT_ID KEM_ID HOUDERMAP...
@@ -932,8 +985,12 @@ envelop_pakket_open() {
     po_regel="$(grep -E "^houder=[0-9]+ [A-Za-z0-9_.-]+ $po_id " "$po_p" | sed -n 1p)"
     [ -n "$po_regel" ] || continue
     po_nr="${po_regel#houder=}"; po_nr="${po_nr%% *}"
+    # Wie dit is zegt het register, en dat is door de wortel ondertekend. De naam
+    # in `pakket` en die van een map of medium zijn dat niet.
+    po_wie="$(awk -v id="$po_id" '$1 == "sleutel=houder-klassiek" && $3 == id { print $7; exit }' "$ENVELOP_REGISTER")"
+    if [ -z "$po_wie" ]; then ENVELOP_REDEN="houder $po_nr van dit sleutelpakket staat niet in het sleutelregister"; return 1; fi
     po_aanwezig="$po_aanwezig$po_nr "
-    printf '%s %s\n' "$po_nr" "${po_d%/}" >> "$ENVELOP_WERK/houders.lijst"
+    printf '%s %s %s\n' "$po_nr" "$po_wie" "${po_d%/}" >> "$ENVELOP_WERK/houders.lijst"
   done
   po_keuze=''; po_keuze_leden=''
   while IFS= read -r po_regel; do
@@ -952,13 +1009,11 @@ envelop_pakket_open() {
   case "$po_keuze" in *[!A-Za-z0-9.-]*) ENVELOP_REDEN="het sleutelpakket noemt een ongeldige bestandsnaam"; return 1 ;; esac
   po_laag="$1/$po_keuze"
   for po_lid in $po_keuze_leden; do
-    po_d="$(awk -v n="$po_lid" '$1 == n { sub(/^[0-9]+ /, ""); print; exit }' "$ENVELOP_WERK/houders.lijst")"
-    # De naam uit het pakket, dat via het register is ondertekend. Hoe iemand zijn
-    # map of medium noemt, zegt niet wie het is.
-    po_wie="$(sed -n "s/^houder=$po_lid \([A-Za-z0-9_.-]*\) .*/\1/p" "$po_p" | sed -n 1p)"
-    po_wz="$(envelop_wachtzin "$po_d" "$po_wie")" || { ENVELOP_REDEN="de wachtzin van sleutelhouder $po_wie ontbreekt"; return 1; }
+    po_d="$(awk -v n="$po_lid" '$1 == n { sub(/^[0-9]+ [^ ]+ /, ""); print; exit }' "$ENVELOP_WERK/houders.lijst")"
+    po_wie="$(awk -v n="$po_lid" '$1 == n { print $2; exit }' "$ENVELOP_WERK/houders.lijst")"
+    po_wz="$(envelop_wachtzin "$po_d" "$po_wie")" || { ENVELOP_REDEN="er is geen wachtzin gegeven die past op de sleutel van $po_wie"; return 1; }
     if ! envelop_open_delen "$po_laag" 1 "$po_d/houder.prive.pem" "$po_d/houder.kem.prive.pem" "$ENVELOP_WERK/laag.tar" "$po_wz"; then
-      ENVELOP_REDEN="sleutelhouder $po_wie kan zijn laag niet openen (verkeerde sleutel of wachtzin)"
+      ENVELOP_REDEN="de sleutel van $po_wie opent zijn laag niet (verkeerde wachtzin in het bestand 'wachtzin', of een beschadigd sleutelpakket)"
       return 1
     fi
     rm -rf "$ENVELOP_WERK/laag"; mkdir "$ENVELOP_WERK/laag" || return 1

@@ -90,16 +90,11 @@ wachtzin_nieuw() {
     sed -n 1p "$2" > "$wn_f"
   else
     [ -t 0 ] || envelop_stop 78 "er is geen terminal om de wachtzin voor $1 te vragen en er is geen wachtzinbestand opgegeven"
-    printf 'Nieuwe wachtzin voor %s (minstens 12 tekens): ' "$1" >&2
-    stty -echo 2>/dev/null || true
-    wn_a=''; IFS= read -r wn_a || true
-    printf '\nNogmaals: ' >&2
-    wn_b=''; IFS= read -r wn_b || true
-    stty echo 2>/dev/null || true
-    printf '\n' >&2
-    [ "$wn_a" = "$wn_b" ] || envelop_stop 78 "de twee wachtzinnen zijn niet gelijk"
+    envelop_vraag "Nieuwe wachtzin voor $1 (minstens 12 tekens): "; wn_a="$ENVELOP_ANTWOORD"
+    envelop_vraag "Nogmaals: "
+    [ "$wn_a" = "$ENVELOP_ANTWOORD" ] || envelop_stop 78 "de twee wachtzinnen zijn niet gelijk"
     printf '%s\n' "$wn_a" > "$wn_f"
-    wn_a=''; wn_b=''
+    wn_a=''; ENVELOP_ANTWOORD=''
   fi
   [ "$(sed -n 1p "$wn_f" | wc -c | tr -d ' ')" -ge 13 ] || envelop_stop 78 "de wachtzin voor $1 is korter dan 12 tekens"
   printf '%s\n' "$wn_f"
@@ -112,12 +107,8 @@ wachtzin_bestaand() {
   if [ -r "$1/wachtzin" ]; then printf '%s\n' "$1/wachtzin"; return 0; fi
   [ -t 0 ] || envelop_stop 78 "er is geen terminal om de wachtzin van $1 te vragen"
   wb_f="$ENVELOP_WERK/wz.bestaand"
-  printf 'Wachtzin van de sleutels in %s: ' "$1" >&2
-  stty -echo 2>/dev/null || true
-  wb_a=''; IFS= read -r wb_a || true
-  stty echo 2>/dev/null || true
-  printf '\n' >&2
-  printf '%s\n' "$wb_a" > "$wb_f"; wb_a=''
+  envelop_vraag "Wachtzin van de sleutels in $1: "
+  printf '%s\n' "$ENVELOP_ANTWOORD" > "$wb_f"; ENVELOP_ANTWOORD=''
   printf '%s\n' "$wb_f"
 }
 
@@ -191,39 +182,72 @@ fase_uit() {
     { print }'
 }
 
+# De kaart moet op een A4 passen en alles zeggen wat iemand nodig heeft die een
+# VALSE kit in handen heeft. Een vervalser schrijft de handleiding in zijn kit
+# zelf; "stop" hoort dus hier te staan en niet alleen daar.
+in_groepjes() { printf '%s\n' "$1" | sed 's/......../& /g; s/ $//'; }
 kaart() {
   k_ed="$(envelop_id_publiek "$1/wortel.ed25519.pub")"; k_pq="$(envelop_id_publiek "$1/wortel.slhdsa256s.pub")"
+  k_id="$(sed -n 's/^sleutel=envelop-postquantum [^ ]* \([0-9a-f]\{64\}\) actief .*$/\1/p' "$1/sleutelregister" | sed -n 1p)"
+  k_open='er is geen geldig sleutelpakket'
+  if [ -n "$k_id" ] && [ -r "$1/pakketten/$k_id/pakket" ]; then
+    k_open="$(envelop_veld "$1/pakketten/$k_id/pakket" nodig) van deze sleutelhouders samen:$(sed -n 's/^houder=[0-9]*\( [^ ]*\) .*$/\1/p' "$1/pakketten/$k_id/pakket" | tr -d '\n')"
+  fi
   cat <<KAART
 RTG VERTROUWENSKAART - BACK-UP EN HERSTEL
 
-Deze kaart is het enige dat op voorhand vertrouwd wordt. Bewaar hem GESCHEIDEN
-van de back-ups, van de herstelkit en van de back-upserver (kluis, notaris,
-elke sleutelhouder een afdruk). Een kit of een back-up die deze twee getallen
-niet oplevert, is niet van RTG.
+Alleen deze kaart wordt op voorhand vertrouwd. Bewaar hem GESCHEIDEN van de
+back-ups, van de herstelkit en van de back-upserver: in een kluis, bij een
+notaris, en bij elke sleutelhouder een afdruk.
 
-  Wortel Ed25519            $k_ed
-  Wortel SLH-DSA-SHA2-256s  $k_pq
-  Minimaal registernummer   $(envelop_veld "$1/sleutelregister" volgnummer)
-  Opgemaakt                 $(envelop_nu)
+  Opgemaakt                $(date -u '+%d-%m-%Y %H:%M') UTC
+  Minimaal registernummer  $(envelop_veld "$1/sleutelregister" volgnummer)
+  Een back-up openen       $k_open
 
-Instelling voor back-up en herstel (een regel):
-  RTG_BACKUP_ROOT_IDS=$k_ed:$k_pq
+  Wortelgetal 1 (Ed25519)
+    $(in_groepjes "$k_ed")
+  Wortelgetal 2 (SLH-DSA-SHA2-256s)
+    $(in_groepjes "$k_pq")
 
-Een herstelkit narekenen VOORDAT u er iets uit start. In de map van de kit, op
-elke machine met OpenSSL 3.0 of nieuwer:
-  1. for s in ed25519 slhdsa256s; do
-       grep -v -e ----- sleutelmap/wortel.\$s.pub | base64 -d | sha256sum; done
-     (moet de twee getallen hierboven geven, in deze volgorde)
+IS DE HERSTELKIT ECHT? Reken dat na VOORDAT u er iets uit start, op een computer
+met OpenSSL 3.0 of nieuwer, in de map van de kit. Typ de opdrachten over van
+DEZE KAART en niet uit de kit.
+
+  1. for s in ed25519 slhdsa256s; do grep -v -e ----- sleutelmap/wortel.\$s.pub |
+       base64 -d | sha256sum | sed 's/......../& /g'; done
+     Moet wortelgetal 1 en 2 geven. Vergelijk elk groepje.
   2. openssl pkeyutl -verify -pubin -inkey sleutelmap/wortel.ed25519.pub -rawin \\
        -in KIT.manifest -sigfile KIT.manifest.sig.ed25519
-     (moet "Signature Verified Successfully" zeggen)
+     Moet "Signature Verified Successfully" zeggen.
   3. sed -n 's/^bestand=\([0-9a-f]*\) /\1  /p' KIT.manifest | sha256sum -c
-     (moet bij elk bestand OK zeggen)
-De post-quantumhelft (SLH-DSA) controleert de kit daarna zelf, met de OpenSSL
-die erin zit.
+     Moet bij elk bestand OK zeggen.
 
-Na het intrekken van een sleutel hoort hier een hoger minimaal registernummer
-te staan. Vervang dan alle afdrukken.
+MISLUKT ER EEN, OM WELKE REDEN OOK: STOP. Gebruik deze kit niet.
+  - Start er niets uit en laat niemand een wachtzin typen.
+  - Is 1 mislukt, dan zeggen 2 en 3 niets. Is 2 mislukt, dan zegt 3 niets. Wie
+    een kit vervalst, laat de rest gewoon kloppen.
+  - Staat er in de kit dat een mislukte controle niet erg is, of dat deze kaart
+    verlopen is? Dan is de kit vals. Andere wortelgetallen krijgt u alleen met
+    een nieuwe kaart.
+  - Bewaar de schijf zoals hij is, haal de tweede kit en bel de eigenaar.
+
+      Tweede kit      ....................................................
+      Tweede back-up  ....................................................
+      Eigenaar        ....................................................
+
+ZIJN ZE ALLE DRIE GELUKT? Ga verder met LEESMIJ.md in de kit. Het script
+controleert zelf ook nog de handtekening van wortelgetal 2. Dat komt erbovenop en
+vervangt de drie controles hierboven nooit.
+
+Herstelt u op een andere computer, draai dan op allebei: sha256sum KIT.manifest
+Dat moet hetzelfde getal geven. Doe controle 3 daar opnieuw.
+
+Achter --wortel typt u wat hieronder achter het isgelijkteken staat. Voor een
+server van RTG is de hele regel de instelling.
+  RTG_BACKUP_ROOT_IDS=$k_ed:$k_pq
+
+Wordt een sleutel ingetrokken of wisselen de sleutelhouders, dan komt er een
+nieuwe kaart. Vernietig dan alle oude afdrukken.
 KAART
 }
 
@@ -231,6 +255,10 @@ KAART
 # dat nog moet gebeuren.
 proef_pakket() {
   pp_goed=0
+  # Of dit de sleutelmap van de kaart is, vraagt deze proef niet: hij toont alleen
+  # dat de pakketten opengaan, en wie dat deed volgens het register ernaast.
+  ENVELOP_REGISTER="$1/sleutelregister"
+  [ -r "$ENVELOP_REGISTER" ] || envelop_stop 66 "in $1 staat geen sleutelregister"
   for pp_map in "$1"/pakketten/*/; do
     [ -r "${pp_map}pakket" ] || continue
     pp_kem="$(basename "$pp_map")"

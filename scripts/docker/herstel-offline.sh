@@ -7,6 +7,10 @@
 #       Rekent de kit na tegen de vertrouwenskaart. Verandert niets en vraagt
 #       geen beheerdersrechten; wel OpenSSL 3.0 of nieuwer op deze machine.
 #
+#   sudo sh herstel-offline.sh keur --wortel ID:ID --backup MAP --uit MAP
+#       Zegt welke back-ups op een schijf echt en heel zijn. Vraagt geen
+#       sleutelhouders en opent niets.
+#
 #   sudo sh herstel-offline.sh proef [STEMPEL] --wortel ID:ID --backup MAP --houders MAP --uit MAP
 #       Zet een back-up echt terug, meet hoe lang dat duurt en gooit het
 #       resultaat weer weg. Alleen het verslag blijft over.
@@ -16,8 +20,12 @@
 #       (een gewone datamap van PostgreSQL), app/ en motor/.
 #
 #   sudo sh herstel-offline.sh kijk --wortel ID:ID --uit MAP
-#       Opent de teruggezette database met psql, of voert uit wat er op de
-#       standaardinvoer binnenkomt.
+#       Opent de teruggezette database met psql, alleen-lezen, of voert uit wat
+#       er op de standaardinvoer binnenkomt.
+#
+#   sudo sh herstel-offline.sh exporteer --wortel ID:ID --uit MAP
+#       Maakt van de teruggezette database een exportbestand (rtg.dump in de map
+#       van --uit), leest het terug en telt na of alle rijen erin zitten.
 #
 #   sudo sh herstel-offline.sh geheimen --wortel ID:ID --sleutelset MAP --houders MAP --uit MAP
 #       Pakt de instellingen en geheimen van de server uit. Alleen nodig om RTG
@@ -48,6 +56,11 @@ stop() { s_code="$1"; shift; echo "[herstelkit] $*" >&2; exit "$s_code"; }
 # Bij "kijk" is de uitvoer die van de database, zodat hij naar een bestand kan.
 meld() { if [ "${opdracht:-}" = kijk ]; then echo "[herstelkit] $*" >&2; else echo "[herstelkit] $*"; fi; }
 veld() { sed -n "s/^$2=//p" "$1" | sed -n 1p; }
+# Een stempel is UTC, en de eigenaar kijkt op een Nederlandse klok.
+nl_tijd() {
+  nt_s="$(date -u -d "$(printf '%s\n' "$1" | sed 's/^\(....\)\(..\)\(..\)T\(..\)\(..\)\(..\)Z$/\1-\2-\3 \4:\5:\6/')" +%s 2>/dev/null)" || return 0
+  TZ='CET-1CEST,M3.5.0,M10.5.0/3' date -d "@$nt_s" '+%d-%m-%Y %H:%M Nederlandse tijd' 2>/dev/null || true
+}
 som() { sha256sum "$1" | cut -d' ' -f1; }
 
 # ---------------------------------------------------------------------------
@@ -93,7 +106,7 @@ if [ "${1:-}" = __ruimte ]; then
   if [ -n "$HK_SLEUTELSET" ]; then koppel "$HK_SLEUTELSET" /sleutelset ro; fi
   if [ -n "$HK_SLEUTELMAP" ]; then koppel "$HK_SLEUTELMAP" /sleutelmap ro; fi
   if [ -n "$HK_KLASSIEK" ]; then cat "$HK_KLASSIEK" > "$HK_RUIMTE/run/klassiek.pem"; fi
-  if [ "$HK_OPDRACHT" != geheimen ]; then koppel "$HK_UIT/postgres" /var/lib/postgresql/data; fi
+  case "$HK_OPDRACHT" in keur|geheimen) ;; *) koppel "$HK_UIT/postgres" /var/lib/postgresql/data ;; esac
   case "$HK_OPDRACHT" in proef|herstel)
     koppel "$HK_UIT/app" /app-data
     koppel "$HK_UIT/motor" /motor-data ;;
@@ -104,26 +117,53 @@ if [ "${1:-}" = __ruimte ]; then
     /bin/sh /kit/herstel-offline.sh __binnen
 fi
 
-# Het nieuwste sleutelregister wint: dat van de back-up, van de sleutelset, van
-# de kit, of een dat er apart bij is gegeven. Het nieuwste kent de intrekkingen
-# en de sleutelhouders van nu, en de oude sleutels blijven erin staan. Het nummer
-# kiest hier alleen WELK register; of het echt is stelt het herstel zelf vast.
+# Het nieuwste ECHTE sleutelregister telt: dat van de back-up, van de sleutelset,
+# van de kit, of een dat er apart bij is gegeven. Het nieuwste kent de
+# intrekkingen en de sleutelhouders van nu, en de oude sleutels blijven erin
+# staan. Een register dat de wortel niet heeft ondertekend doet niet mee, welk
+# nummer er ook op staat: anders maakt een kapot bestand elke back-up onbruikbaar.
 kies_register() {
-  hoogste=-1; keuze=''
-  for bron in /kit/sleutelmap /sleutelmap "/backups/sleutels/$HK_STEMPEL.sleutels.tar" /sleutelset/sleutelmap.tar; do
+  for bron in /kit/sleutelmap /sleutelmap /sleutelset/sleutelmap.tar /backups/sleutels/"$HK_STEMPEL"*.sleutels.tar /backups/*/sleutels/*.sleutels.tar; do
     if [ -r "$bron/sleutelregister" ]; then nummer="$(veld "$bron/sleutelregister" volgnummer)"
     elif [ -f "$bron" ]; then nummer="$(tar -xOf "$bron" sleutelregister 2>/dev/null | sed -n 's/^volgnummer=//p' | sed -n 1p)"
     else continue; fi
     case "$nummer" in ''|*[!0-9]*|??????????*) continue ;; esac
-    if [ "$nummer" -gt "$hoogste" ]; then hoogste="$nummer"; keuze="$bron"; fi
-  done
-  if [ -f "$keuze" ]; then
-    (ENVELOP_ROL=herstelkit; . /usr/local/bin/rtg-backup-envelop; envelop_sleutelmap_uit_tar "$keuze" /run/sleutelregister) ||
-      stop 65 "het sleutelregister bij ${keuze#/} bevat iets dat er niet in hoort"
-    keuze=/run/sleutelregister
-  fi
-  RTG_BACKUP_KEYS_DIR="$keuze"
+    printf '%s %s\n' "$nummer" "$bron"
+  done | sort -rn > /run/registers
+  (
+    ENVELOP_ROL=herstelkit; . /usr/local/bin/rtg-backup-envelop; envelop_werkmap soepel
+    trap envelop_ruim_op EXIT
+    while read -r nummer bron; do
+      if [ -f "$bron" ]; then
+        rm -rf /run/sleutelregister
+        envelop_sleutelmap_uit_tar "$bron" /run/sleutelregister 2>/dev/null || continue
+        bron=/run/sleutelregister
+      fi
+      if envelop_register_vertrouwd "$bron" "$HK_WORTEL" "$HK_REGISTER"; then printf '%s\n' "$bron" > /run/register-keuze; exit 0; fi
+    done < /run/registers
+    envelop_stop 65 "er is geen sleutelregister dat de wortel van uw kaart heeft ondertekend en dat minstens nummer $HK_REGISTER heeft. Is de kaart nieuwer dan de kit, geef dan de nieuwste sleutelmap mee met --sleutelmap."
+  ) || exit $?
+  RTG_BACKUP_KEYS_DIR="$(cat /run/register-keuze)"
   export RTG_BACKUP_KEYS_DIR
+}
+
+# Het aantal rijen van elke gewone tabel in database $1: "schema.tabel|aantal".
+rijen_van() { (. /usr/local/bin/rtg-backup-envelop; envelop_rijen_sql) | psql -X -q -At -v ON_ERROR_STOP=1 -d "$1"; }
+
+# Een export die niemand heeft teruggelezen kan leeg zijn, en dat blijkt pas als
+# de herstelmachine al is gewist. Daarom gaat hij hier een tweede database in.
+exporteer() {
+  dropdb --if-exists rtg_exporttoets 2>/dev/null || true
+  mkdir -p /uit/.werk
+  pg_dump -Fc -f /uit/.werk/rtg.dump rtg || stop 70 "pg_dump kan de database niet uitschrijven"
+  createdb rtg_exporttoets
+  pg_restore --exit-on-error --no-owner --no-privileges -d rtg_exporttoets /uit/.werk/rtg.dump || stop 70 "het exportbestand is niet terug te lezen"
+  rijen_van rtg > /tmp/rijen.database || stop 70 "de rijen van de database zijn niet te tellen"
+  rijen_van rtg_exporttoets > /tmp/rijen.export || stop 70 "de rijen van de export zijn niet te tellen"
+  cmp -s /tmp/rijen.database /tmp/rijen.export || stop 70 "in het exportbestand zitten niet dezelfde aantallen rijen als in de database"
+  meld "rijen per tabel, in de database en in de export gelijk:"
+  sed 's/^\(.*\)|\([0-9]*\)$/[herstelkit]   \1: \2/' /tmp/rijen.database
+  meld "uitbreidingen die een andere PostgreSQL ook moet hebben: $(psql -X -At -d rtg -c "SELECT coalesce(string_agg(extname, ', ' ORDER BY extname), 'geen') FROM pg_extension WHERE extname <> 'plpgsql'")"
 }
 
 if [ "${1:-}" = __binnen ]; then
@@ -137,6 +177,14 @@ if [ "${1:-}" = __binnen ]; then
   # draaide. Het minimale registernummer geldt voor het register dat straks telt.
   RTG_BACKUP_REGISTER_MIN=0 rtg-backup-controle kit /kit >&2
   kies_register
+
+  if [ "$HK_OPDRACHT" = keur ]; then
+    k_code=0
+    rtg-backup-controle sets /backups || k_code=$?
+    # Het logboek van de server: er kan geen stuk uit zijn gehaald of veranderd.
+    if ls /backups/uitvoeringen/*.uitvoering >/dev/null 2>&1; then rtg-backup-controle keten /backups || k_code=$?; fi
+    exit "$k_code"
+  fi
 
   if [ "$HK_OPDRACHT" = geheimen ]; then
     mkdir /uit/geheimen
@@ -155,10 +203,18 @@ if [ "${1:-}" = __binnen ]; then
   trap database_uit EXIT
   trap 'exit 143' HUP INT TERM
 
+  if [ "$HK_OPDRACHT" = exporteer ]; then
+    trap 'dropdb --if-exists rtg_exporttoets 2>/dev/null || true; database_uit' EXIT
+    database_aan
+    exporteer
+    exit 0
+  fi
   if [ "$HK_OPDRACHT" = kijk ]; then
     database_aan
+    # Wie alleen komt kijken, kan met een tikfout niets veranderen.
+    PGOPTIONS='-c default_transaction_read_only=on'; export PGOPTIONS
     if [ -t 0 ]; then
-      meld "u kijkt in de teruggezette database; \\dt toont de tabellen, \\q stopt"
+      meld "u kijkt in de teruggezette database, alleen-lezen; \\dt+ toont de tabellen, \\q stopt"
       psql -X -d rtg || true
     else
       psql -X -d rtg -At -v ON_ERROR_STOP=1
@@ -206,7 +262,7 @@ fi
 # HIER BEGINT HET VOOR WIE HET AANROEPT.
 opdracht="${1:-}"
 case "$opdracht" in
-  controleer|proef|herstel|kijk|geheimen) shift ;;
+  controleer|keur|proef|herstel|kijk|exporteer|geheimen) shift ;;
   *) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 64 ;;
 esac
 WORTEL=''; REGISTER=0; BACKUP=''; HOUDERS=''; SLEUTELSET=''; SLEUTELMAP=''; KLASSIEK=''; UIT=''; NAGEREKEND=''; STEMPEL=''; ZONDER_SLEUTELSET=0
@@ -276,7 +332,8 @@ if [ "$opdracht" = controleer ]; then
     meld "een back-up gaat open met $(veld "$pakket" nodig) van deze sleutelhouders: $(sed -n 's/^houder=[0-9]* \([^ ]*\) .*/\1/p' "$pakket" | tr '\n' ' ')"
   done | sort -u
   meld "de post-quantumhandtekening (SLH-DSA) controleren 'proef' en 'herstel' vanzelf, met de OpenSSL uit de kit"
-  meld "voor een machine zonder OpenSSL: --nagerekend $(som "$manifest")"
+  meld "herstelt u op een andere machine, dan hoort daar achter elke opdracht: --nagerekend $(som "$manifest")"
+  meld "dat getal is de uitkomst van 'sha256sum KIT.manifest'; het moet op beide machines hetzelfde zijn"
   exit 0
 fi
 
@@ -293,19 +350,27 @@ absoluut() {
   [ -d "$2" ] && ls "$2" >/dev/null 2>&1 || stop 66 "$1: $2 is geen leesbare map"
   (CDPATH='' cd -- "$2" && pwd -P)
 }
-case "$UIT" in
-  '') stop 78 "geef --uit op: een lege map op een schijf met genoeg ruimte" ;;
-  *[!A-Za-z0-9/._-]*) stop 78 "--uit mag alleen letters, cijfers, / . _ en - bevatten" ;;
-esac
-[ "$opdracht" = kijk ] || mkdir -p "$UIT"
-UIT="$(absoluut --uit "$UIT")"
+# Zowel de naam die u typt als de plek waar die echt naar wijst.
+uit_naam() {
+  case "$UIT" in
+    '') stop 78 "geef --uit op: een lege map op een schijf met genoeg ruimte" ;;
+    *[!A-Za-z0-9/._-]*) stop 78 "--uit mag alleen letters, cijfers, / . _ en - bevatten, en dit is $UIT" ;;
+  esac
+}
+uit_naam
+# "kijk" en "exporteer" werken op wat "herstel" heeft achtergelaten.
+case "$opdracht" in kijk|exporteer) na_herstel=1 ;; *) na_herstel=0; mkdir -p "$UIT" ;; esac
+UIT="$(absoluut --uit "$UIT")"; uit_naam
 oudere=''
-if [ "$opdracht" = kijk ]; then
+if [ "$na_herstel" = 1 ]; then
   [ -f "$UIT/postgres/PG_VERSION" ] || stop 66 "$UIT bevat geen teruggezette database; doe eerst 'herstel'"
+  [ "$opdracht" = kijk ] || [ ! -e "$UIT/rtg.dump" ] || stop 73 "$UIT/rtg.dump bestaat al; verplaats dat bestand eerst"
   BACKUP=''; HOUDERS=''; SLEUTELSET=''; SLEUTELMAP=''; KLASSIEK=''
 else
   [ -z "$(ls -A "$UIT")" ] || stop 73 "$UIT is niet leeg; geef een lege map"
-  if [ -n "$KLASSIEK" ]; then
+  if [ "$opdracht" = keur ]; then
+    HOUDERS=''; SLEUTELSET=''; KLASSIEK=''
+  elif [ -n "$KLASSIEK" ]; then
     [ "$opdracht" != geheimen ] && [ -f "$KLASSIEK" ] && [ -r "$KLASSIEK" ] ||
       stop 66 "--klassiek: $KLASSIEK is geen leesbaar bestand, of past niet bij '$opdracht'"
     HOUDERS=''; SLEUTELSET=''
@@ -328,17 +393,33 @@ fi
 if [ -n "$BACKUP" ]; then
   # De map van de server heeft de manifesten bovenin, een off-site kopie heeft
   # een map per back-up. Een klassieke back-up heeft alleen een controlesomlijst.
-  if [ -n "$KLASSIEK" ]; then soort=sha256; else soort=manifest; fi
+  if [ -n "$KLASSIEK" ] || [ "$opdracht" = keur ]; then soort=sha256; else soort=manifest; fi
   (cd "$BACKUP" && find . -maxdepth 2 -name "*.$soort") |
     sed -n "s|^\./\(.*/\)\{0,1\}\([0-9]\{8\}T[0-9]\{6\}Z\)\.$soort\$|\2 \1|p" | sort -r > "$TIJDELIJK/sets"
   [ -s "$TIJDELIJK/sets" ] || stop 66 "in $BACKUP staat geen back-up (een bestand dat eindigt op .$soort)"
-  [ -n "$STEMPEL" ] || STEMPEL="$(sed -n '1s/ .*//p' "$TIJDELIJK/sets")"
-  grep -q "^$STEMPEL " "$TIJDELIJK/sets" ||
-    stop 66 "back-up $STEMPEL staat niet in $BACKUP. Wel: $(cut -d' ' -f1 "$TIJDELIJK/sets" | sort -ru | head -n 10 | tr '\n' ' ')"
-  submap="$(sed -n "s/^$STEMPEL //p" "$TIJDELIJK/sets" | sed -n 1p)"
-  [ -z "$submap" ] || BACKUP="$BACKUP/${submap%/}"
-  oudere="$(cut -d' ' -f1 "$TIJDELIJK/sets" | sort -ru | awk -v s="$STEMPEL" '($0 "") < (s "")' | head -n 5 | tr '\n' ' ')"
-  meld "back-up $STEMPEL uit $BACKUP"
+  nieuwste="$(sed -n '1s/ .*//p' "$TIJDELIJK/sets")"
+  # Wat de server zelf voor het laatst goed noemde. Dit briefje is niet
+  # ondertekend; het is een reden om verder te zoeken en geen bewijs.
+  gemeld="$(sed -n 's/^laatste-geslaagd=\([0-9]\{8\}T[0-9]\{6\}Z\)$/\1/p' "$BACKUP/rtg-backup.stand" 2>/dev/null | sed -n 1p)"
+  if [ -n "$gemeld" ] && [ "$(printf '%s\n%s\n' "$gemeld" "$nieuwste" | sort | tail -n 1)" != "$nieuwste" ]; then
+    meld "LET OP: de server maakte na $nieuwste nog een back-up, $gemeld, en die staat niet op deze schijf. Zoek hem op de andere locatie."
+  fi
+  if [ "$opdracht" = keur ]; then STEMPEL=''
+  else
+    [ -n "$STEMPEL" ] || STEMPEL="$nieuwste"
+    grep -q "^$STEMPEL " "$TIJDELIJK/sets" ||
+      stop 66 "back-up $STEMPEL staat niet in $BACKUP. Wel: $(cut -d' ' -f1 "$TIJDELIJK/sets" | sort -ru | head -n 10 | tr '\n' ' ')"
+    submap="$(sed -n "s/^$STEMPEL //p" "$TIJDELIJK/sets" | sed -n 1p)"
+    [ -z "$submap" ] || BACKUP="$BACKUP/${submap%/}"
+    oudere="$(cut -d' ' -f1 "$TIJDELIJK/sets" | sort -ru | awk -v s="$STEMPEL" '($0 "") < (s "")' | head -n 5 | tr '\n' ' ')"
+    meld "back-up $STEMPEL ($(nl_tijd "$STEMPEL")) uit $BACKUP"
+    # Na de ceremonie draagt elke back-up een handtekening. Een nieuwere zonder kan
+    # iedereen erbij hebben gezet die bij de schijf kon.
+    ceremonie="$(sed -n 's/^sleutel=teken-klassiek [^ ]* [^ ]* [^ ]* \([0-9TZ]*\) .*$/\1/p' "$KIT/sleutelmap/sleutelregister" | sort | sed -n 1p)"
+    if [ -n "$KLASSIEK" ] && [ "$(printf '%s\n%s\n' "$ceremonie" "$STEMPEL" | sort | tail -n 1)" = "$STEMPEL" ]; then
+      meld "LET OP: back-up $STEMPEL is van na de sleutelceremonie ($(nl_tijd "$ceremonie")) en heeft geen handtekening. Iedereen die bij deze schijf kon, kan hem hebben gemaakt. Neem liever een back-up met een manifest; 'keur' wijst ze aan."
+    fi
+  fi
 fi
 
 # 3. UITPAKKEN EN DRAAIEN.
@@ -351,9 +432,11 @@ opruimen() {
     echo "[herstelkit] er is nog iets gekoppeld onder $UIT; er wordt niets opgeruimd" >&2
   else
     rm -rf -- "$RUIMTE" "$UIT/.werk"
-    if [ "$opdracht" != kijk ] && [ "$gelukt" != 1 ]; then rm -rf -- "$UIT/postgres" "$UIT/app" "$UIT/motor"; fi
+    if [ "$na_herstel" = 0 ] && [ "$gelukt" != 1 ]; then rm -rf -- "$UIT/postgres" "$UIT/app" "$UIT/motor"; fi
   fi
   rm -rf -- "$TIJDELIJK"
+  # Afgebroken bij een wachtzin: laat geen scherm achter dat niets meer toont.
+  if [ -t 0 ]; then stty echo 2>/dev/null || true; fi
 }
 trap opruimen EXIT
 # Dit wordt binnen de ruimte de wortelmap, en daar draait PostgreSQL niet als
@@ -371,25 +454,60 @@ if [ "$opdracht" = kijk ]; then
   status=0; unshare -m -n -i -p -f sh "$KIT/herstel-offline.sh" __ruimte || status=$?
   exit "$status"
 fi
-# Wat er gezegd wordt gaat naar het scherm EN naar het verslag, met de naam die
-# de map op deze machine heeft. De uitslag gaat langs een eigen bestand: achter
-# een pijp telt alleen die van het laatste programma.
+# Regel voor regel naar het scherm, meteen: een groot herstel duurt lang, en wie
+# niets ziet gaat iets anders proberen. Met de naam die de map op DEZE machine
+# heeft, en zonder de regels die voor een server van RTG zijn bedoeld.
+toon() {
+  while IFS= read -r t_regel; do
+    case "$t_regel" in
+      '[herstel] compleet: '*|'[herstel] het grootboek is teruggezet: '*) continue ;;
+      *' /uit/'*) t_regel="$(printf '%s\n' "$t_regel" | sed "s| /uit/| $UIT/|g")" ;;
+    esac
+    printf '%s\n' "$t_regel"
+  done
+}
+# De uitslag gaat langs een eigen bestand: achter een pijp telt alleen die van
+# het laatste programma. Beide uitvoerstromen gaan samen, anders staat de reden
+# van een fout niet waar iemand hem zoekt.
 {
-  s=0; unshare -m -n -i -p -f sh "$KIT/herstel-offline.sh" __ruimte || s=$?
+  s=0; unshare -m -n -i -p -f sh "$KIT/herstel-offline.sh" __ruimte 2>&1 || s=$?
   echo "$s" > "$TIJDELIJK/status"
-} | sed "s|/uit/|$UIT/|g" | tee "$TIJDELIJK/uitvoer"
+} | toon | tee "$TIJDELIJK/uitvoer"
 status="$(cat "$TIJDELIJK/status" 2>/dev/null || echo 70)"
 verslag="$(sed -n 's/^\[herstel\] verslag: //p' "$TIJDELIJK/uitvoer" | tail -n 1)"
-[ "$status" -ne 0 ] || [ -n "$verslag" ] || [ "$opdracht" = geheimen ] || status=70
+case "$opdracht" in proef|herstel) [ "$status" -ne 0 ] || [ -n "$verslag" ] || status=70 ;; esac
+
+if [ "$opdracht" = keur ] && { [ "$status" -eq 0 ] || [ "$status" -eq 65 ]; }; then
+  goede="$(sed -n 's/^\[controle\] goed  *\([0-9]\{8\}T[0-9]\{6\}Z\) .*/\1/p' "$TIJDELIJK/uitvoer" | sort | tail -n 1)"
+  if [ -n "$goede" ]; then meld "de nieuwste goede back-up op deze schijf: $goede ($(nl_tijd "$goede")). Keur ook de andere schijf en neem de nieuwste van de twee."
+  else meld "op deze schijf staat geen back-up die echt en heel is. Keur de andere schijf."; fi
+  exit "$status"
+fi
 if [ "$status" -ne 0 ]; then
-  echo "[herstelkit] NIET GELUKT (code $status); in $UIT blijft niets achter en de back-up is niet veranderd." >&2
-  case "$status:$oudere" in
-    65:?*|66:?*) echo "[herstelkit] ligt het aan deze back-up zelf, probeer dan een oudere: $oudere" >&2 ;;
+  reden="$(grep -v 'waarschuwing: ' "$TIJDELIJK/uitvoer" | sed -n 's/^\[[a-z]*\] //p' | tail -n 1)"
+  # Een code die niet van ons is, komt van een programma dat zelf omviel. De laatste regel van
+  # onze scripts gaat dan over iets dat nog goed ging.
+  case "$status" in 6[4-9]|7[0-8]) ;; *) reden="een programma stopte onverwacht met code $status; zijn melding staat hierboven"; status=70 ;; esac
+  echo "[herstelkit] NIET GELUKT (code $status): $reden" >&2
+  if [ "$na_herstel" = 1 ]; then echo "[herstelkit] de teruggezette gegevens in $UIT zijn er nog" >&2
+  else echo "[herstelkit] in $UIT blijft niets achter en de back-up is niet veranderd" >&2; fi
+  case "$opdracht:$status" in proef:65|herstel:65|proef:66|herstel:66)
+    echo "[herstelkit] ligt het aan deze back-up, probeer dan eerst dezelfde back-up van de andere locatie: zelfde opdracht, met de bovenste map van die schijf achter --backup" >&2
+    [ -z "$oudere" ] || echo "[herstelkit] pas als die ook niet goed is een oudere, en dan is alles van daarna kwijt: $oudere" >&2 ;;
   esac
   exit "$status"
 fi
 
-if [ "$opdracht" = geheimen ]; then exit 0; fi
+if [ "$opdracht" = geheimen ]; then
+  meld "de geheimen staan in $UIT/geheimen; wis die map zodra alles op zijn plek staat"
+  exit 0
+fi
+if [ "$opdracht" = exporteer ]; then
+  mv "$UIT/.werk/rtg.dump" "$UIT/rtg.dump"
+  meld "klaar: $UIT/rtg.dump ($(wc -c < "$UIT/rtg.dump" | tr -d ' ') bytes, sha256 $(som "$UIT/rtg.dump"))"
+  meld "dit bestand is NIET versleuteld. Inlezen in een andere PostgreSQL: createdb rtg && pg_restore --no-owner --exit-on-error -d rtg rtg.dump"
+  exit 0
+fi
 
 klaar="$(date -u +%s)"
 {
@@ -398,16 +516,21 @@ klaar="$(date -u +%s)"
   echo "gemaakt=$(date -u +%Y%m%dT%H%M%SZ)"
   echo "totaal-seconden=$((klaar - begin))"
   echo "machine=$(uname -s) $(uname -m)"
+  echo "back-up-uit=$BACKUP"
   echo "netwerk=geen"
   printf '%s\n' "$verslag" | tr ' ' '\n'
+  echo "stempel-nederlandse-tijd=$(nl_tijd "$STEMPEL")"
+  # Voor wie RTG weer start: hier moeten RTG_MOTOR_EXPECT_GENESIS en motor_state_key bij horen.
+  [ -n "$KLASSIEK" ] || sed -n '/^geld-genesis=/p; /^geld-sleutel=/p' "$BACKUP/$STEMPEL.manifest"
+  echo "uitslag=GELUKT"
 } > "$UIT/herstelverslag.txt"
 if [ "$opdracht" = herstel ]; then gelukt=1; fi
 meld "GELUKT in $((klaar - begin)) seconden, zonder netwerk en zonder iets van RTG behalve deze kit"
 meld "verslag: $UIT/herstelverslag.txt"
 if [ "$opdracht" = herstel ]; then
-  meld "teruggezet: $UIT/postgres (PostgreSQL $(cat "$UIT/postgres/PG_VERSION")), $UIT/app en $UIT/motor"
-  meld "bekijken: sudo sh herstel-offline.sh kijk --wortel $WORTEL --uit $UIT"
+  meld "teruggezet: $UIT/postgres (PostgreSQL $(cat "$UIT/postgres/PG_VERSION")), $UIT/app en $UIT/motor. Alles daarin is nu onversleuteld."
+  for wat in kijk exporteer; do meld "$wat: sudo sh herstel-offline.sh $wat --wortel $WORTEL${NAGEREKEND:+ --nagerekend $NAGEREKEND} --uit $UIT"; done
 else
-  meld "regel voor het logboek van de server (.release/herstelproeven.txt):"
+  meld "bestaat de server van RTG nog, geef de beheerder dan deze regel voor .release/herstelproeven.txt; anders kunt u hem overslaan:"
   echo "$(date -u +%Y%m%dT%H%M%SZ) $verslag kit=$(veld "$manifest" kit)"
 fi

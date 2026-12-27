@@ -75,7 +75,9 @@ sleutel proef-pakket uit/sleutelmap houders
 Daarna:
 
 1. Druk `uit/VERTROUWENSKAART.txt` af, voor de eigenaar en voor elke houder.
-   Vergelijk op elke afdruk de twee getallen met het scherm.
+   Vergelijk op elke afdruk de twee getallen met het scherm. Vul er met de hand in waar
+   de tweede kit en de tweede back-up liggen en hoe u te bereiken bent. Wie een vervalste
+   kit in handen krijgt, heeft dat op dat moment nodig en mag het niet uit de kit halen.
 2. Kopieer `uit/wortel/`, `uit/sleutelmap/` en `uit/backup_public_cert.pem` naar het
    tweede exemplaar van het wortelmedium.
 3. Breng `uit/sleutelmap/`, `uit/teken/` en `uit/backup_public_cert.pem` naar de
@@ -115,7 +117,17 @@ ongeluk op de server is beland.
 Elke ronde van de back-up controleert zichzelf: de handtekeningen en controlesommen
 van alle sets, de kopie op de andere locatie, en de keten van bewijsstukken. Een
 mislukte of afwijkende ronde kleurt BAK-02 op het techniekbord rood en gaat via het
-alarm van RTG Command naar buiten.
+alarm van RTG Command naar buiten. De laatste ronde staat in `rtg-backup.stand` naast de
+back-ups, en elke ronde in `uitvoeringen/`: een ondertekend stuk dat naar het vorige
+verwijst, zodat er niet stil een uit te halen is. Zo leest u de meldingen:
+
+| De ronde meldt | Dat betekent | Wat u doet |
+|---|---|---|
+| `AFGEKEURD`, met een bestand erbij | dat bestand is beschadigd, weg of veranderd | haal het van de andere locatie; gebeurt het vaker, vervang dan de schijf |
+| `heeft geen handtekening en is van NA de sleutelceremonie` | iemand zette een back-up neer die de server niet heeft ondertekend, of er is met opzet een klassieke gemaakt | zoek uit wie dat was; weet niemand het, behandel het dan als een inbraak |
+| `INGETROKKEN` | de back-up hoort bij een ingetrokken ondertekensleutel | niets; een herstel weigert hem |
+| `off-site-wisproef=wissen-lukte` | de server kan op de tweede locatie wissen, en wie op de server inbreekt dus ook | zet bij die opslag een bewaarslot aan |
+| `sleutelset=verouderd` of `sleutelset=ontbreekt` | een nieuwe server kan een deel van de gegevens straks niet lezen | maak een nieuwe sleutelset |
 
 Iedereen kan de sets zelf nalopen, met alleen publiek materiaal en zonder iets te
 kunnen openen:
@@ -151,6 +163,22 @@ back-up, de sleutelset of een open privesleutel.
   image-ID. Een kit leest alle oudere back-ups, ook de klassieke, maar geen back-up
   uit een nieuwere PostgreSQL. Bewaar elke kit zolang er back-ups uit zijn tijd zijn;
   een oude kit is de terugval als een nieuwe niet blijkt te werken.
+- **Keuren kan altijd.** `sudo sh herstel-offline.sh keur` zegt van elke back-up op een
+  schijf of hij echt en heel is. Daar is geen sleutelhouder voor nodig.
+- **Naar een andere PostgreSQL.** `exporteer` maakt na een herstel een gewoon
+  exportbestand. Dat bestand is pas klaar als het is teruggelezen en elke tabel evenveel
+  rijen heeft als de database.
+- **De kit past niet bij de kaart?** Gebruik hem niet. In elke back-up zit een eigen kopie
+  van de sleutelmap, en die zegt wie er gelijk heeft. In de map van de back-ups:
+
+  ```sh
+  for s in ed25519 slhdsa256s; do tar -xOf sleutels/<stempel>.sleutels.tar wortel.$s.pub |
+    grep -v -e ----- | base64 -d | sha256sum; done
+  ```
+
+  Zijn het de getallen van de kaart, dan is de kit vals. Zijn het die van de kit, dan is
+  de kaart van een oudere ceremonie of zijn de kit en de back-up allebei vals. Alleen een
+  ander exemplaar van de kaart geeft dan uitsluitsel.
 - **De proef door een onbekende.** Geef iemand die RTG niet kent alleen de kit, de
   kaart, een back-up, de sleutelset en de houders. Geen uitleg erbij. Wat niet lukt
   of onduidelijk is, is een fout in de handleiding en niet in die persoon.
@@ -171,7 +199,9 @@ docker save "$APP_IMAGE" "$IMAGE" -o rtg-images.tar
 
 Alle opdrachten draaien op het wortelmedium (`cd /media/wortel`), maken een nieuwe map
 en laten de oude staan. Zet daarna de nieuwe `sleutelmap/` op de server, met wat er
-verder nieuw is, en maak een nieuwe kit.
+verder nieuw is, en maak een nieuwe kit. In de nieuwe map staat ook een nieuwe
+vertrouwenskaart. De kaart noemt de houders en het minimale registernummer: verandert er
+een van die twee, vervang dan alle afdrukken.
 
 **Een houder vertrekt of verliest zijn medium.** De overige houders openen elk pakket
 en het wordt verzegeld naar de nieuwe groep:
@@ -210,7 +240,7 @@ sleutel trek-in <het hele sleutel-ID> uit5 uit4/sleutelmap uit/wortel
 
 Alle sets onder die sleutel worden dan geweigerd, ook die van voor de diefstal: wie de
 sleutel had, kon er elke datum op zetten. Het minimale registernummer gaat omhoog.
-**Vervang alle vertrouwenskaarten** en pas `RTG_BACKUP_REGISTER_MIN` aan; zonder dat
+Vervang alle vertrouwenskaarten en pas `RTG_BACKUP_REGISTER_MIN` aan; zonder dat
 nummer telt een oud register, waarin de gestolen sleutel nog meedoet.
 
 **De wortel zelf is weg of gestolen.** Er is dan geen intrekking mogelijk, want de wortel
@@ -277,8 +307,14 @@ voor kopieen op een plek waar niets te wissen is.
 
 ## 8. Een nieuw back-upimage
 
-Een beveiligingsupdate van Alpine, OpenSSL of PostgreSQL komt binnen als een nieuwe
-digest in de `Dockerfile`. CI bouwt het image en draait de volledige herstelproef erop
+Een update van PostgreSQL of Alpine komt binnen als een nieuwe digest in de
+`Dockerfile`; Dependabot stelt die wekelijks voor. OpenSSL wordt bij elke bouw vers
+opgehaald, de bibliotheek mee. Daar is dus geen nieuwe digest voor nodig, wel een nieuwe
+release. De sidecar heeft geen internet en werkt zichzelf nooit bij: BAK-02 waarschuwt
+zodra het draaiende image ouder is dan 45 dagen. Een ernstig lek in OpenSSL wacht daar
+niet op; breng dan meteen een release uit.
+
+CI bouwt het image en draait de volledige herstelproef erop
 (`scripts/backupcontainerproef.js`). `live:golive` controleert herkomst en digest, en
 `live:deploy` laat het nieuwe image eerst met de echte sleutels keuren voordat er iets
 wisselt. Het image start niet met een OpenSSL die niet is gevalideerd.
@@ -295,5 +331,13 @@ wisselt. Het image start niet met een OpenSSL die niet is gevalideerd.
 - **De cryptografie als geheel.** De algoritmen zijn standaarden (ML-KEM, ML-DSA, SLH-DSA,
   RSA, Ed25519, AES-256-GCM) uit OpenSSL. Dat ze goed zijn samengevoegd is door RTG zelf
   getoetst en door niemand anders. Dat vraagt een externe beoordeling.
+
+  Wel vastgesteld, op 22 december 2026: OpenSSL is niet nodig om erbij te kunnen. Met
+  alleen de bijlage van `LEESMIJ.md` is een lezer geschreven op kyber-py 1.2.0,
+  dilithium-py 1.5.1, slh-dsa 0.2.5 en pycryptodome 4.8.0, zonder OpenSSL in het proces.
+  Die controleerde register en manifest en opende twee back-ups en een sleutelset. Alle
+  twaalf bestanden waren byte voor byte gelijk aan wat het image eruit haalt, en elf
+  gewijzigde of onvolledige varianten gingen niet open. De lezer staat niet in deze
+  repository, want hij zou vijf pakketten van derden meebrengen.
 - **Mensen.** Genoeg houders die samenspannen openen elke back-up. Daar is de keuze van de
   houders voor.

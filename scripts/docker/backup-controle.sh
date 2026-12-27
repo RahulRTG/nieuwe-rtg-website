@@ -5,7 +5,8 @@
 # kopie in handen krijgt. Ontsleutelen kan hiermee niet.
 #
 #   zelftest             de envelop werkt met deze OpenSSL (ook bij de bouw van het image)
-#   sets [MAP]           elke set onder MAP (standaard /backups)
+#   sets [MAP]           elke set onder MAP (standaard /backups); ook een off-site
+#                        plek, waar elke set een eigen map heeft
 #   set STEMPEL [MAP]    een set; MAP mag ook een off-site setmap zijn
 #   keten [MAP]          de keten van ondertekende bewijsstukken onder MAP/uitvoeringen
 #   sleutelmap [MAP]     het sleutelregister tegen de wortel-ID's, met een overzicht
@@ -80,22 +81,36 @@ case "$sub" in
 
   sets)
     voorbereiden
-    map="${1:-/backups}"; goed=0; fout=0; oud=0; ingetrokken=0
-    for s in $(stempels_in "$map"); do
-      if [ -r "$map/$s.manifest" ]; then
-        rc=0; keur_set "$map" "$s" || rc=$?
-        case "$rc" in 0) goed=$((goed + 1)) ;; 2) ingetrokken=$((ingetrokken + 1)) ;; *) fout=$((fout + 1)) ;; esac
-      elif [ -r "$map/$s.sha256" ]; then
-        oud=$((oud + 1))
-        echo "[controle] zonder handtekening  $s  (set van voor de hybride envelop; alleen de controlesom is na te gaan)"
-        if ! (cd "$map" && sha256sum -c "$s.sha256" >/dev/null 2>&1); then
-          fout=$((fout + 1)); echo "[controle] AFGEKEURD  $s  een bestand ontbreekt of wijkt af van de controlesom" >&2
-        fi
+    basis="${1:-/backups}"; goed=0; fout=0; oud=0; ingetrokken=0
+    echt_register=''; true > "$ENVELOP_WERK/ongetekend"
+    for map in "$basis" "$basis"/[0-9]*T[0-9]*Z; do
+      [ -d "$map" ] || continue
+      if [ "$map" != "$basis" ] && [ ! -e "$map/.complete" ]; then
+        echo "[controle] NIET AF    $(basename "$map")  deze kopie is nooit afgemaakt"; continue
       fi
+      for s in $(stempels_in "$map"); do
+        if [ -r "$map/$s.manifest" ]; then
+          rc=0; keur_set "$map" "$s" || rc=$?
+          case "$rc" in 0) goed=$((goed + 1)) ;; 2) ingetrokken=$((ingetrokken + 1)) ;; *) fout=$((fout + 1)) ;; esac
+          if [ "$rc" -eq 0 ]; then cat "$ENVELOP_REGISTER" > "$ENVELOP_WERK/echt-register"; echt_register="$ENVELOP_WERK/echt-register"; fi
+        elif [ -r "$map/$s.sha256" ]; then
+          oud=$((oud + 1)); printf '%s\n' "$s" >> "$ENVELOP_WERK/ongetekend"
+          envelop_som_klopt "$map" "$s.sha256" || { fout=$((fout + 1)); echo "[controle] AFGEKEURD  $s  $ENVELOP_REDEN" >&2; }
+        fi
+      done
+    done
+    # Pas aan het eind: wanneer de ceremonie was, zegt het register van een echte
+    # set, of anders de sleutelmap die is meegegeven.
+    if [ -z "$echt_register" ] && [ -n "$RTG_BACKUP_KEYS_DIR" ] &&
+       envelop_register_vertrouwd "$RTG_BACKUP_KEYS_DIR" "$RTG_BACKUP_ROOT_IDS" "$RTG_BACKUP_REGISTER_MIN"; then echt_register="$ENVELOP_REGISTER"; fi
+    ENVELOP_REGISTER="$echt_register"
+    for s in $(sort -u "$ENVELOP_WERK/ongetekend"); do
+      if envelop_ongetekend_verdacht "$s"; then echo "[controle] VERDACHT   $s  hij $ENVELOP_VERDACHT" >&2
+      else echo "[controle] zonder handtekening  $s  (van voor de hybride envelop; alleen de controlesom is na te gaan)"; fi
     done
     echo "[controle] $goed goed, $oud zonder handtekening, $ingetrokken onder een ingetrokken sleutel, $fout afgekeurd"
     [ "$fout" -eq 0 ] || exit 65
-    [ $((goed + oud + ingetrokken)) -gt 0 ] || envelop_stop 66 "er is geen enkele set gevonden onder $map"
+    [ $((goed + oud + ingetrokken)) -gt 0 ] || envelop_stop 66 "er is geen enkele set gevonden onder $basis"
     ;;
 
   keten)
@@ -147,8 +162,7 @@ case "$sub" in
     sed -n 's/^bestand=\([0-9a-f]\{64\}\) \(.*\)$/\1  \2/p' "$m" > "$ENVELOP_WERK/kit.lijst"
     [ -s "$ENVELOP_WERK/kit.lijst" ] || envelop_stop 65 "KIT.manifest noemt geen bestanden"
     if grep -Eq '  (/|.*\.\.)' "$ENVELOP_WERK/kit.lijst"; then envelop_stop 65 "KIT.manifest noemt een pad buiten de kit"; fi
-    (cd "$kit" && sha256sum -c "$ENVELOP_WERK/kit.lijst" >/dev/null 2>&1) ||
-      envelop_stop 65 "een bestand van de kit ontbreekt of wijkt af van het ondertekende manifest; gebruik deze kit niet"
+    envelop_som_klopt "$kit" "$ENVELOP_WERK/kit.lijst" || envelop_stop 65 "$ENVELOP_REDEN; gebruik deze kit niet"
     # Wat niet in het manifest staat, is door niemand ondertekend.
     sed 's/^[0-9a-f]\{64\}  //' "$ENVELOP_WERK/kit.lijst" > "$ENVELOP_WERK/kit.namen"
     printf '%s\n' KIT.manifest KIT.manifest.sig.ed25519 KIT.manifest.sig.slhdsa256s >> "$ENVELOP_WERK/kit.namen"

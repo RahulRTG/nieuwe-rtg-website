@@ -94,6 +94,9 @@ case "$RTG_RESTORE_SLEUTELS" in controleer|behoud) ;; *) echo "[herstel] RTG_RES
 case "$RTG_BACKUP_REGISTER_MIN" in ''|*[!0-9]*) echo "[herstel] RTG_BACKUP_REGISTER_MIN moet een geheel getal zijn" >&2; exit 78 ;; esac
 [ -r "$PGPASSWORD_FILE" ] || { echo "[herstel] databasegeheim ontbreekt" >&2; exit 78; }
 begin="$(date -u +%s)"
+# "database bestaat niet, overgeslagen" is hier geen nieuws, en het leest als een fout.
+PGOPTIONS="${PGOPTIONS:-} -c client_min_messages=warning"
+export PGOPTIONS
 
 dump="/backups/postgres/$RTG_RESTORE_STAMP.dump"
 app="/backups/app/$RTG_RESTORE_STAMP.tar.gz"
@@ -155,8 +158,18 @@ trap 'exit 143' HUP INT TERM
 
 # open_envelop UITMAP WAT: de twee privesleutels bij de ontvangers van het laatst
 # gekeurde manifest, van de sleutelhouders samen of uit de opgegeven bestanden.
-# Zet klassiek_prive, pq_prive en wz.
+klassiek_dicht() { echo "[herstel] ${1#/backups/} gaat niet open met deze offline privesleutel: het is de verkeerde sleutel, of het bestand is geen echte back-up" >&2; exit 65; }
+# Zet klassiek_prive, pq_prive en wz. Liggen die er al van de vorige keer, dan
+# hoeven de houders niet nog eens te typen.
+klassiek_prive=''; pq_prive=''; wz=''
 open_envelop() {
+  if [ -s "$klassiek_prive" ] && [ -s "$pq_prive" ] &&
+     [ "$(envelop_id_prive "$klassiek_prive" "$wz" 2>/dev/null || true)" = "$ENVELOP_ONTVANGER_KLASSIEK" ] &&
+     [ "$(envelop_id_prive "$pq_prive" "$wz" 2>/dev/null || true)" = "$ENVELOP_ONTVANGER_PQ" ]; then return 0; fi
+  if [ -n "$klassiek_prive" ] && [ -n "$RTG_RESTORE_HOLDERS_DIR" ]; then
+    envelop_meld "$2 is met andere sleutels verzegeld; de houders zijn daarvoor nog een keer nodig"
+    envelop_wis "$klassiek_prive" "$pq_prive"
+  fi
   if [ -n "$RTG_RESTORE_HOLDERS_DIR" ]; then
     [ -d "$RTG_RESTORE_HOLDERS_DIR" ] || envelop_stop 78 "RTG_RESTORE_HOLDERS_DIR is geen map"
     pakket="$ENVELOP_SLEUTELMAP/pakketten/$ENVELOP_ONTVANGER_PQ"
@@ -223,7 +236,6 @@ beslis_sleutels() {
     open_envelop "$ENVELOP_WERK/sleutels" "de sleutelset"
     envelop_sleutelset_uitpakken "$RTG_RESTORE_SLEUTELSET_DIR" "$klassiek_prive" "$pq_prive" "$wz" "$ENVELOP_WERK/sleutelset" ||
       envelop_stop 65 "$ENVELOP_REDEN"
-    envelop_wis "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
     envelop_sleutelbestanden "$ENVELOP_WERK/sleutelset/app" > "$ENVELOP_WERK/sleutels.set" || envelop_stop 65 "$ENVELOP_REDEN"
     [ -z "$(envelop_regels_missen "$ENVELOP_WERK/sleutels.missen" "$ENVELOP_WERK/sleutels.set")" ] ||
       envelop_stop 78 "ook in de sleutelset zitten niet de sleutels waarmee set $RTG_RESTORE_STAMP is gemaakt ($sleutel_namen); gebruik een sleutelset uit dezelfde tijd"
@@ -271,7 +283,7 @@ if [ "$soort" = hybride ]; then
   [ "$vrij_kb" -gt $((nodig_kb + nodig_kb / 4 + 65536)) ] ||
     envelop_stop 73 "de werkmap $stage heeft $((vrij_kb / 1024)) MiB vrij en deze set vraagt ongeveer $(((nodig_kb + nodig_kb / 4 + 65536) / 1024)) MiB; wijs met RTG_RESTORE_WORK_DIR een map met genoeg ruimte aan (de klaartekst staat daar dan tijdelijk)"
   if ! envelop_is_tmpfs "${RTG_RESTORE_WORK_DIR:-/tmp}"; then
-    envelop_waarschuw "de werkmap ${RTG_RESTORE_WORK_DIR:-/tmp} is geen werkgeheugen; de ontsleutelde set staat tijdelijk op die schijf en wordt na afloop verwijderd"
+    envelop_meld "de ontsleutelde set staat tijdens dit herstel in ${RTG_RESTORE_WORK_DIR:-/tmp} op schijf en niet in werkgeheugen; na afloop is hij daar weg"
   fi
 
   ontsleuteld_dump="$stage/database.dump"
@@ -291,10 +303,10 @@ if [ "$soort" = hybride ]; then
       envelop_stop 65 "de geldstand van $RTG_RESTORE_STAMP gaat niet open; er is niets aangeraakt"
     geld="$stage/geld.json"
   fi
-  # De privesleutels van de envelop hebben hun werk gedaan.
-  envelop_wis "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
   beslis_geld
   beslis_sleutels
+  # De privesleutels van de envelop hebben hun werk gedaan.
+  envelop_wis "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
 else
   if [ "$soort" = klassiek ]; then
     echo "[herstel] waarschuwing: set $RTG_RESTORE_STAMP is alleen klassiek versleuteld en niet ondertekend; herstel op uitdrukkelijk verzoek" >&2
@@ -304,27 +316,27 @@ else
   [ -r "$dump.cms" ] && dump="$dump.cms"
   [ -r "$app.cms" ] && app="$app.cms"
   [ -r "$dump" ] || { echo "[herstel] PostgreSQL-dump ontbreekt: $dump" >&2; exit 66; }
-  (cd /backups && sha256sum -c "$(basename "$som")")
+  (cd /backups && sha256sum -c "$(basename "$som")") || { echo "[herstel] de controlesommen van set $RTG_RESTORE_STAMP kloppen niet" >&2; exit 65; }
   mkdir -p "$stage"
   if [ "${dump##*.}" = "cms" ]; then
     command -v openssl >/dev/null 2>&1 || { echo "[herstel] OpenSSL ontbreekt" >&2; exit 69; }
     [ -r "$RTG_BACKUP_PRIVATE_KEY_FILE" ] || { echo "[herstel] offline back-upprivesleutel ontbreekt" >&2; exit 78; }
     ontsleuteld_dump="$stage/database.dump"
-    openssl cms -decrypt -binary -inform DER -in "$dump" -inkey "$RTG_BACKUP_PRIVATE_KEY_FILE" -out "$ontsleuteld_dump"
+    openssl cms -decrypt -binary -inform DER -in "$dump" -inkey "$RTG_BACKUP_PRIVATE_KEY_FILE" -out "$ontsleuteld_dump" || klassiek_dicht "$dump"
     dump="$ontsleuteld_dump"
     if [ -r "$app" ]; then
       ontsleuteld_app="$stage/app.tar.gz"
-      openssl cms -decrypt -binary -inform DER -in "$app" -inkey "$RTG_BACKUP_PRIVATE_KEY_FILE" -out "$ontsleuteld_app"
+      openssl cms -decrypt -binary -inform DER -in "$app" -inkey "$RTG_BACKUP_PRIVATE_KEY_FILE" -out "$ontsleuteld_app" || klassiek_dicht "$app"
       app="$ontsleuteld_app"
     fi
   fi
 fi
 
-pg_restore --list "$dump" >/dev/null
+pg_restore --list "$dump" >/dev/null || { echo "[herstel] deze pg_restore kan de databasedump niet lezen; komt hij van een nieuwere PostgreSQL?" >&2; exit 69; }
 uitpak="$stage/app-data"
 mkdir -p "$uitpak"
 if [ -r "$app" ]; then
-  tar -tzf "$app" >/dev/null
+  tar -tzf "$app" >/dev/null || { echo "[herstel] het app-archief is niet te lezen" >&2; exit 65; }
   tar -tzf "$app" | while IFS= read -r naam; do
     case "$naam" in /*|../*|*/../*|*/..) echo "[herstel] onveilig pad in app-archief: $naam" >&2; exit 65 ;; esac
   done
@@ -350,7 +362,7 @@ fi
 
 PGPASSWORD="$(tr -d '\r\n' < "$PGPASSWORD_FILE")"
 export PGHOST PGUSER PGDATABASE PGPASSWORD
-pg_isready -d postgres >/dev/null
+pg_isready -d postgres >/dev/null || { echo "[herstel] de database is niet te bereiken (host $PGHOST)" >&2; exit 70; }
 
 # Controleer de echte doelserver vóór dropdb. Een nieuwere client kan een
 # geldige dump lezen en toch SQL uitsturen die de oude server niet kent.
@@ -396,6 +408,22 @@ createdb "$nieuwe_db"
 pg_restore --exit-on-error --no-owner --no-privileges --dbname="$nieuwe_db" "$dump"
 tabellen="$(psql --no-psqlrc --tuples-only --no-align --dbname="$nieuwe_db" \
   --command="SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema')")"
+# Een dump kan heel zijn en toch leeg: alle tabellen, geen rijen.
+# Het manifest zegt hoeveel rijen er waren toen de back-up werd gemaakt.
+envelop_rijen_sql | psql --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 --dbname="$nieuwe_db" > "$stage/rijen" ||
+  envelop_stop 70 "de rijen in de teruggezette database zijn niet te tellen"
+rijen="$(envelop_rijen_som "$stage/rijen")"
+rijen_toen=''
+if [ "$RTG_RESTORE_ENVELOP" = hybride ]; then rijen_toen="$(envelop_veld "/backups/$RTG_RESTORE_STAMP.manifest" rijen)"; fi
+if [ -z "$rijen_toen" ]; then rijen_toen=onbekend
+elif [ "$rijen" = "$rijen_toen" ]; then envelop_meld "$rijen rijen in $tabellen tabellen, precies zoveel als toen de back-up werd gemaakt"
+else
+  # Een proef zakt hierop. Een echt herstel gaat door: deze set is echt en heel,
+  # en iets beters is er op dat moment niet. Maar niet in stilte.
+  rijen_zin="er zijn $rijen rijen teruggezet en toen de back-up werd gemaakt waren het er $rijen_toen"
+  [ "$RTG_RESTORE_MODE" = herstel ] || envelop_stop 65 "$rijen_zin"
+  envelop_waarschuw "LET OP: $rijen_zin. Laat iemand die RTG kent nagaan wat er mist."
+fi
 database_bytes="$(envelop_bytes "$dump")"
 app_bytes=0
 if [ -r "$app" ]; then app_bytes="$(envelop_bytes "$app")"; fi
@@ -486,7 +514,7 @@ fi
 
 # Een regel die een mens kan lezen en een script kan uitlezen: dit is de
 # gemeten hersteltijd (RTO) van deze set op deze machine.
-echo "[herstel] verslag: stempel=$RTG_RESTORE_STAMP wijze=$RTG_RESTORE_MODE envelop=$soort duur-seconden=$(($(date -u +%s) - begin)) database-bytes=$database_bytes app-bytes=$app_bytes tabellen=$tabellen geld=$geld_verslag sleutelbestanden=$sleutel_verslag sleutelhouders=$houders"
+echo "[herstel] verslag: stempel=$RTG_RESTORE_STAMP wijze=$RTG_RESTORE_MODE envelop=$soort duur-seconden=$(($(date -u +%s) - begin)) database-bytes=$database_bytes app-bytes=$app_bytes tabellen=$tabellen rijen=$rijen rijen-in-back-up=$rijen_toen geld=$geld_verslag sleutelbestanden=$sleutel_verslag sleutelhouders=$houders"
 if [ "$RTG_RESTORE_MODE" = proef ]; then
   echo "[herstel] proef geslaagd: $RTG_RESTORE_STAMP is terug te zetten; er is niets overschreven"
 else

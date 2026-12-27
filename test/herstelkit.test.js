@@ -16,7 +16,7 @@
    2. wat er na de handtekening bijkomt, weggaat of verandert, valt op;
    3. de kitmaker neemt nooit een privesleutel mee en laat geen halve kit achter;
    4. de handleiding in de kit klopt: haar opdrachten draaien hier zoals ze er
-      staan, en de kaart noemt dezelfde;
+      staan, en de kaart noemt dezelfde; de bijlage beschrijft het echte formaat;
    5. wat niet kan, wordt gezegd voordat er iets is uitgepakt.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
@@ -30,6 +30,9 @@
      -> "3. de kitmaker" ZAKT (RAAK)
    - op de kaart in backup-sleutel.sh een van de drie controles veranderd
      -> "4. de handleiding in de kit" ZAKT (RAAK)
+   - in backup-envelop.sh ENVELOP_ITER op 20000 gezet, of -md sha256 op sha512; de
+     kop van een manifest of de naam van een veld veranderd
+     -> "4b. de bijlage beschrijft de envelop" ZAKT (RAAK)
    - in herstel-offline.sh de vraag of er houdersmappen zijn weggehaald
      -> "5. wat niet kan" ZAKT (RAAK)
 
@@ -165,7 +168,7 @@ test('4. de handleiding in de kit klopt, en de kaart noemt dezelfde controles', 
   assert.match(stap1, /^cd \/media\/kit /);
   const r = spawnSync('sh', ['-e', '-c', stap1.replace(/^cd \/media\/kit .*$/m, 'cd "$1"'), 'sh', kit], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.stdout.match(/^[0-9a-f]{64}(?= {2}-$)/gm), w.ids, 'de getallen van de kit, in de volgorde van de kaart');
+  assert.deepEqual(r.stdout.match(/^(?:[0-9a-f]{8} ){8}(?= {2}-$)/gm).map(s => s.replace(/ /g, '')), w.ids, 'de wortelgetallen van de kit, in de volgorde van de kaart');
   assert.match(r.stdout, /Signature Verified Successfully/);
   assert.match(r.stdout, /^omgeving\.tar\.gz: OK$/m);
   assert.doesNotMatch(r.stdout, /FAILED/);
@@ -176,13 +179,47 @@ test('4. de handleiding in de kit klopt, en de kaart noemt dezelfde controles', 
   const controles = plat(stap1.replace(/^(#|cd ).*$/gm, ';;')).split(';;').map(s => s.trim()).filter(Boolean);
   assert.equal(controles.length, 3);
   for (const c of controles) assert.ok(kaart.includes(c), 'staat niet zo op de kaart: ' + c);
+  // Wie een kit vervalst schrijft ook de handleiding. Wat iemand met een valse kit moet weten, staat daarom op de kaart.
+  for (const zin of ['MISLUKT ER EEN, OM WELKE REDEN OOK: STOP.', 'laat niemand een wachtzin typen', 'Is 1 mislukt, dan zeggen 2 en 3 niets.',
+    'dat een mislukte controle niet erg is, of dat deze kaart verlopen is? Dan is de kit vals.', 'haal de tweede kit', 'vervangt de drie controles hierboven nooit',
+    'op allebei: sha256sum KIT.manifest']) assert.ok(kaart.includes(zin), 'ontbreekt op de kaart: ' + zin);
 
   // Elke fout die het script geeft staat in de tabel, en elke optie in de tekst bestaat.
   const codes = s => [...new Set(s)].sort();
   assert.deepEqual(codes([...HANDLEIDING.matchAll(/^\| (\d\d) \|/gm)].map(m => m[1])), codes([...OFFLINE.matchAll(/\bstop (\d\d) /g), ...OFFLINE.matchAll(/exit (64)\b/g)].map(m => m[1])));
   const kent = codes([...OFFLINE.matchAll(/^ {4}(--[a-z-]+)\)/gm)].map(m => m[1]));
-  for (const optie of codes(HANDLEIDING.match(/--(?!nagerekend\b)[a-z]+[a-z-]*/g).filter(o => o !== '--'))) assert.ok(kent.includes(optie), optie + ' bestaat niet');
+  const eigen = HANDLEIDING.replace(/^.*\bpg_restore .*$/gm, ''); // de opties van pg_restore zijn niet van ons
+  for (const optie of codes(eigen.match(/--[a-z]+[a-z-]*/g))) assert.ok(kent.includes(optie), optie + ' bestaat niet');
   for (const optie of kent) assert.ok(OFFLINE.slice(0, OFFLINE.indexOf('set -eu')).includes(optie), optie + ' ontbreekt in de uitleg bovenin het script');
+});
+
+/* De bijlage is er voor de dag dat deze scripts niet meer draaien. Dan is er niemand
+   om te vragen, dus een getal dat hier niet meer klopt kost de back-up. */
+test('4b. de bijlage beschrijft de envelop zoals de scripts hem maken', () => {
+  const envelop = tekst('scripts/docker/backup-envelop.sh'), bijlage = HANDLEIDING.split('## Bijlage: het formaat')[1];
+  assert.ok(bijlage, 'de handleiding heeft de bijlage');
+  const vast = naam => envelop.match(new RegExp('^' + naam + "='?([^'\\n]+)'?$", 'm'))[1];
+  for (const [wat, stuk] of Object.entries({
+    kem: vast('ENVELOP_KEM') + '-ciphertext', rondes: Number(vast('ENVELOP_ITER')).toLocaleString('nl-NL') + ' rondes',
+    grootboek: 'XChaCha20-Poly1305', salt: '`Salted__`' })) assert.ok(bijlage.replace(/\s+/g, ' ').includes(stuk), wat + ': ' + stuk);
+  for (const [, alg, ext] of envelop.matchAll(/ENVELOP_PQ_ALG='([^']+)'; ENVELOP_PQ_EXT='([^']+)'/g))
+    assert.ok(bijlage.includes('`.sig.' + ext + '`: ' + alg + ' ('), alg);
+  // Een kopregel zegt wat iets is; zonder zo'n controle gaat het ene ondertekende stuk voor het andere door.
+  for (const stuk of ['REGISTER', 'KIT', 'MANIFEST', 'SLEUTELSET']) assert.ok(bijlage.includes('| `' + vast('ENVELOP_' + stuk + '_KOP') + '` |'), stuk);
+  assert.ok(bijlage.includes('`envelop=' + vast('ENVELOP_SUITE') + '`'));
+  // Elk veld dat een lezer nodig heeft wordt ook echt zo geschreven, en elke stand die het script kent staat uitgelegd.
+  const maker = tekst('scripts/docker/backup.sh');
+  for (const veld of ['teken-klassiek', 'teken-postquantum', 'ontvanger-klassiek', 'ontvanger-postquantum', 'sha256-lijst', 'database-delen', 'app-delen', 'geld-delen', 'delen', 'rijen', 'pg-dump', 'stempel'])
+    assert.ok(bijlage.includes('`' + veld + '`') && new RegExp("(?:'|\\\\n)" + veld + '=(?:ML-DSA-87:)?%s').test(maker), 'veld ' + veld);
+  assert.deepEqual([...new Set([...envelop.matchAll(/f\[4\] [!=]= "([a-z]+)"/g)].map(m => m[1]))].sort(), [...bijlage.matchAll(/^- `([a-z]+)`: /gm)].map(m => m[1]).filter(s => !s.includes('/')).sort());
+  assert.match(tekst('scripts/docker/backup-sleutel.sh'), /printf 'sleutel=teken-klassiek %s %s actief %s - backupserver-%s\\n'/);
+  assert.ok(bijlage.includes('`sleutel=<taak> <algoritme> <ID> <stand> <van> <tot> <naam>`'));
+  assert.equal(envelop.split("printf 'rtg-sleutelbestand-v1 %s\\n").length - 1, 2, 'het kenmerk van een sleutelbestand en dat van een regel uit een ring');
+  assert.ok(bijlage.includes('`rtg-sleutelbestand-v1 <naam>`'));
+  // De twee lagen, zoals ze in het script staan. Verandert een vlag, dan verandert het formaat en dus deze tekst.
+  assert.match(envelop, /openssl enc -aes-256-ctr -pbkdf2 -iter "\$ENVELOP_ITER" -md sha256 -salt/);
+  assert.match(envelop, /openssl cms -encrypt -binary -stream -aes-256-gcm [^\n]*-outform DER \\\n\s+-recip "\$ev_cert" -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256 -keyopt rsa_mgf1_md:sha256/);
+  assert.match(tekst('motor/src/snapshotkluis.rs'), /format!\("\{\}\\0\{\}\\0\{\}", FORMAAT, id, genesis\)/);
 });
 
 test('5. wat niet kan, wordt gezegd voordat er iets is uitgepakt', LINUX, t => {

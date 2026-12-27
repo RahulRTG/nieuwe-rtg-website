@@ -382,7 +382,26 @@ som_bytes() {
   printf '%s\n' "$sb_totaal"
 }
 
-toets_dump() { pg_restore --list "$1" >/dev/null 2>&1; }
+# Kwam er niets, dan ligt het aan de database en niet aan de envelop. Het alarm
+# hoort de echte reden te noemen.
+toets_dump() {
+  true > "$ENVELOP_WERK/dump.begonnen"
+  pg_restore --list "$1" >/dev/null 2>&1 || { true > "$ENVELOP_WERK/dump.inhoud"; return 1; }
+}
+
+# De dump, en het aantal rijen op PRECIES hetzelfde moment. psql houdt een
+# momentopname open, telt daarin en start pg_dump met diezelfde momentopname; wat
+# er intussen wordt geschreven telt in geen van beide. Het getal komt in het
+# ondertekende manifest, zodat een herstel jaren later iets heeft om zich aan te
+# meten dat niet uit datzelfde herstel komt. Of pg_dump slaagde staat in bron.rc.
+bron_dump() {
+  {
+    printf '%s\n' 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;' \
+      'SELECT pg_export_snapshot() AS momentopname \gset' '\setenv ENVELOP_MOMENTOPNAME :momentopname' "\\o $ENVELOP_WERK/rijen"
+    envelop_rijen_sql
+    printf '%s\n' '\o' "\\! pg_dump --snapshot=\"\$ENVELOP_MOMENTOPNAME\" --format=custom --compress=6 --no-owner --no-privileges; echo \$? > $ENVELOP_WERK/bron.rc" 'COMMIT;'
+  } | psql --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1
+}
 
 # De laatste dagback-up die de app heeft afgerond, in $app_bron. Leeg betekent
 # "nog geen gemaakt". Is het volume of de map niet te lezen, dan is dat iets heel
@@ -418,6 +437,15 @@ va_ingetrokken() {
   echo "[backup] INGETROKKEN $1: $ENVELOP_REDEN; deze set wordt bij herstel geweigerd" >&2
 }
 
+# Een set van voor de hybride envelop draagt geen handtekening. Hij telt apart,
+# zodat niemand hem voor een gecontroleerde set aanziet. Is hij van NA de
+# ceremonie, dan staat dat er elke ronde bij. Rood wordt de ronde er niet van, om
+# dezelfde reden als hierboven.
+va_ongetekend() {
+  VA_OUD=$((VA_OUD + 1))
+  if envelop_ongetekend_verdacht "$2"; then envelop_waarschuw "$1 $2 $ENVELOP_VERDACHT"; fi
+}
+
 verifieer_alles() {
   VA_GOED=0; VA_AFGEKEURD=0; VA_OUD=0; VA_INGETROKKEN=0; VA_REDEN=''
   for va_s in $(stempels); do
@@ -428,11 +456,9 @@ verifieer_alles() {
       else VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="set $va_s: $ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
       fi
     elif [ -r "/backups/$va_s.sha256" ]; then
-      # Een set van voor de hybride envelop draagt geen handtekening. Hij telt
-      # apart, zodat niemand hem voor een gecontroleerde set aanziet.
-      VA_OUD=$((VA_OUD + 1))
-      if ! (cd /backups && sha256sum -c "$va_s.sha256" >/dev/null 2>&1); then
-        VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="oude set $va_s: een bestand ontbreekt of wijkt af"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
+      va_ongetekend set "$va_s"
+      if ! envelop_som_klopt /backups "$va_s.sha256"; then
+        VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="oude set $va_s: $ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
       fi
     fi
   done
@@ -455,9 +481,9 @@ verifieer_alles() {
         else VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="off-site set $va_s: $ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
         fi
       else
-        VA_OUD=$((VA_OUD + 1))
-        if [ "$va_wijze" != licht ] && ! (cd "$va_map" && sha256sum -c "$va_s.sha256" >/dev/null 2>&1); then
-          VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="oude off-site set $va_s: een bestand ontbreekt of wijkt af"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
+        va_ongetekend 'off-site set' "$va_s"
+        if [ "$va_wijze" != licht ] && ! envelop_som_klopt "${va_map%/}" "$va_s.sha256"; then
+          VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="oude off-site set $va_s: $ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
         fi
       fi
     done
@@ -555,14 +581,17 @@ ronde_hybride() {
   # voordat er iets wordt verzegeld.
   pg_basis="/backups/postgres/${stempel}.dump.pq"
   ENVELOP_TOETS_EERSTE=toets_dump
-  {
-    rh_rc=0
-    pg_dump --format=custom --compress=6 --no-owner --no-privileges || rh_rc=$?
-    printf '%s\n' "$rh_rc" > "$ENVELOP_WERK/bron.rc"
-  } | envelop_verzegel_stroom "$pg_basis" "$RTG_BACKUP_PUBLIC_CERT_FILE" "$KEM_PUB" "$RTG_BACKUP_CHUNK_MB" ||
-    envelop_stop 70 "de databasedump is niet te verzegelen (past de inhoudsopgave niet in een deel van $RTG_BACKUP_CHUNK_MB MiB, verhoog dan RTG_BACKUP_CHUNK_MB)"
+  rm -f "$ENVELOP_WERK/bron.rc" "$ENVELOP_WERK/rijen" "$ENVELOP_WERK/dump.begonnen" "$ENVELOP_WERK/dump.inhoud"
+  if ! bron_dump | envelop_verzegel_stroom "$pg_basis" "$RTG_BACKUP_PUBLIC_CERT_FILE" "$KEM_PUB" "$RTG_BACKUP_CHUNK_MB"; then
+    # Elke oorzaak vraagt iets anders van wie dit leest. Zonder bron.rc is psql niet tot pg_dump gekomen.
+    [ -e "$ENVELOP_WERK/bron.rc" ] || envelop_stop 70 "de database is niet te lezen (host $PGHOST); er is geen back-up gemaakt"
+    [ ! -e "$ENVELOP_WERK/dump.inhoud" ] || envelop_stop 70 "de inhoudsopgave van de databasedump past niet in een deel van $RTG_BACKUP_CHUNK_MB MiB; verhoog RTG_BACKUP_CHUNK_MB"
+    [ -e "$ENVELOP_WERK/dump.begonnen" ] || envelop_stop 70 "pg_dump gaf niets terug (host $PGHOST); er is geen back-up gemaakt"
+    envelop_stop 70 "de databasedump is niet te verzegelen; de melding hierboven zegt waarom (is de back-upschijf vol?)"
+  fi
   [ "$(cat "$ENVELOP_WERK/bron.rc" 2>/dev/null)" = 0 ] || envelop_stop 70 "pg_dump is mislukt; er wordt geen halve dump bewaard"
   rh_db="$(cat "$ENVELOP_WERK/delen")"
+  rh_rijen="$(envelop_rijen_som "$ENVELOP_WERK/rijen")"
 
   rh_app=0
   app_basis="/backups/app/${stempel}.tar.gz.pq"
@@ -642,6 +671,7 @@ ronde_hybride() {
     printf 'geld-delen=%s\ngeld-genesis=%s\ngeld-sleutel=%s\n' "$rh_geld" "$rh_genesis" "$rh_gsleutel"
     printf 'deel-mb=%s\n' "$RTG_BACKUP_CHUNK_MB"
     printf 'pg-dump=%s\n' "$(envelop_tekst "$(pg_dump --version)")"
+    printf 'rijen=%s\n' "$rh_rijen"
     cat "$ENVELOP_WERK/sleutels.nu"
     printf 'sha256-lijst=%s\n' "$(envelop_sha256 "$rh_som")"
   } > "$rh_m"

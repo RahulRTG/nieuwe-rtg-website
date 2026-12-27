@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-27",
-  "commit": "b952d6dd44",
+  "commit": "e0ed788f4f",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -159,6 +159,7 @@
     "public/apps/bestanden/app/02-upload-bediening.js",
     "public/apps/bestanden/context.js",
     "public/apps/bestanden/drop-bevestiging.js",
+    "public/apps/bestanden/drop-voorbereiding.js",
     "public/apps/bestanden/drop.js",
     "public/apps/bestanden/gebaren.js",
     "public/apps/bestanden/paneel.js",
@@ -8954,10 +8955,10 @@
   "bekendePaden": 5730
  },
  "gemeten": {
-  "schermenMetPad": 540,
+  "schermenMetPad": 541,
   "nietGelezen": 0,
   "exactePaden": 1972,
-  "verwijzingen": 2317,
+  "verwijzingen": 2318,
   "voorvoegsels": 96,
   "basisPaden": 3,
   "doodPad": 0,
@@ -9027,6 +9028,21 @@
    "aantal": 10
   },
   {
+   "pad": "/api/bestanden/mijn",
+   "schermen": [
+    "public/apps/bestanden/drop-voorbereiding.js",
+    "public/apps/boeken/app.js",
+    "public/apps/memo/app.js",
+    "public/apps/reizen-beeld-editor.js",
+    "public/apps/reizen-samen-delen.js",
+    "public/apps/wonen.js",
+    "public/shared/interface/personal-image-editor.js",
+    "public/shared/interface/world-widget-data.js",
+    "public/shared/kluismap.js"
+   ],
+   "aantal": 9
+  },
+  {
    "pad": "/api/supplier/login",
    "schermen": [
     "public/apps/belastingkantoor.html",
@@ -9051,20 +9067,6 @@
     "public/apps/rijksloket.html",
     "public/apps/sportclub.html",
     "public/apps/werkvloer.js"
-   ],
-   "aantal": 8
-  },
-  {
-   "pad": "/api/bestanden/mijn",
-   "schermen": [
-    "public/apps/boeken/app.js",
-    "public/apps/memo/app.js",
-    "public/apps/reizen-beeld-editor.js",
-    "public/apps/reizen-samen-delen.js",
-    "public/apps/wonen.js",
-    "public/shared/interface/personal-image-editor.js",
-    "public/shared/interface/world-widget-data.js",
-    "public/shared/kluismap.js"
    ],
    "aantal": 8
   },
@@ -23584,6 +23586,13 @@
    "voorvoegsels": [
     "/api/bestanden/drop/"
    ]
+  },
+  {
+   "bestand": "public/apps/bestanden/drop-voorbereiding.js",
+   "exact": [
+    "/api/bestanden/mijn"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/bestanden/drop.js",

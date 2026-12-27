@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3529,
-    "vormen": 2343,
+    "bestanden": 3531,
+    "vormen": 2344,
     "velden": 3097,
-    "modules": 1243,
-    "domeinen": 383,
-    "envelopDrempel": 23,
-    "envelop": 35,
+    "modules": 1244,
+    "domeinen": 384,
+    "envelopDrempel": 24,
+    "envelop": 34,
     "veldenDomeineigen": 2053,
-    "veldenGedeeldVanafVier": 340,
+    "veldenGedeeldVanafVier": 341,
     "gelijkendeVormparen": 86
   },
   "envelop": [
@@ -23,7 +23,6 @@
     "datum",
     "doel",
     "door",
-    "eigenaar",
     "gemaakt",
     "id",
     "label",
@@ -51,6 +50,18 @@
     "wie"
   ],
   "gedeeld": [
+    {
+      "veld": "eigenaar",
+      "domeinen": 23,
+      "waar": [
+        "bedrijf",
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/command",
+        "kern/creator-groei",
+        "kern/festival"
+      ]
+    },
     {
       "veld": "versie",
       "domeinen": 22,
@@ -517,18 +528,6 @@
         "kern/invoer-onderdelen",
         "kern/luchthaven",
         "kern/reisaanbod"
-      ]
-    },
-    {
-      "veld": "herkomst",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bedrijfsmaat",
-        "kern/bureau",
-        "kern/cadeaukaart",
-        "kern/carriereledger",
-        "kern/connect"
       ]
     }
   ],

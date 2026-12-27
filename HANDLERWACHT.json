@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T04:16:38.444Z",
-  "commit": "b952d6dd44",
+  "op": "2026-12-27T04:50:39.954Z",
+  "commit": "e0ed788f4f",
   "boomVuil": false,
-  "boomAnders": 211,
+  "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -808,10 +808,12 @@
     "server/kern/bestanden-delen.js",
     "server/kern/bestanden-drop-contract.js",
     "server/kern/bestanden-drop-copy.js",
+    "server/kern/bestanden-drop-effect.js",
     "server/kern/bestanden-drop-lijst.js",
     "server/kern/bestanden-drop-link-inspect.js",
     "server/kern/bestanden-drop-link.js",
     "server/kern/bestanden-drop-opslag.js",
+    "server/kern/bestanden-drop-request.js",
     "server/kern/bestanden-drop-sluiten.js",
     "server/kern/bestanden-drop-voorstel.js",
     "server/kern/bestanden-drop.js",

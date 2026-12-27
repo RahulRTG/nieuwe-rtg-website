@@ -53,12 +53,17 @@ Uitgevoerd bewijs, uitsluitend synthetisch en zonder productieclaim:
   achterlopende afgeleide bestanden: ARCHITECTUUR.md, BEWIJS.md, OBJECTMODEL.json,
   COMMERCE.json en FUNCTIES.md. Heropbouw volgt op de vastgelegde broncommit;
   deze eerste ronde wordt niet als geslaagd gepresenteerd.
+- Broncommit `e0ed788f4f`: de vijftien registerstappen zijn geslaagd
+  (`rtg-drop-request-registers.log`). Daarna slagen de statische huisregels en
+  125/125 gerichte register-/modulegrens-/websiteproeven, zonder overslaan
+  (`rtg-drop-request-register-verification.log`). Geen nieuwe build- of remote
+  kandidaatkwalificatie uit deze registerronde afleiden.
 
 Rondes overlappen; aantallen niet optellen. Node 26.15.0 en de bestaande Chromium
 160.0.8195.19-distributie, geen fysiek toestel of geïnstalleerde PWA. De lokale
 schijf was tijdelijk niet schrijfbaar; die mislukte starts leveren geen bewijs.
 De REQUEST-specifieke PostgreSQL/crash-/auditkwalificatie, bijgewerkte build en
-bronregisters en volledige remote kandidaatkwalificatie blijven open.
+volledige remote kandidaatkwalificatie blijven open.
 HANDOFF, DELEGATE, CONTINUITY, transport/E2EE, federatie en de volledige twintig
 capabilityprofielen zijn hiermee niet afgebouwd.
 

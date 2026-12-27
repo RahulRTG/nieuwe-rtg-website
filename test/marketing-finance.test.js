@@ -6,6 +6,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const maak = require('../server/kern/marketing');
 const finance = require('../server/kern/marketing/finance');
 const V = require('../server/kern/marketing/vorm');
@@ -220,4 +221,96 @@ test('13. meldde de koper dat hij heeft voldaan, dan krijgt hij geen herinnering
   assert.deepEqual([r.gemaakt, r.overgeslagen], [1, 2]);
   assert.equal(r.waarom, '2 overgeslagen: 1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en zet de factuur dan bij Facturen op betaald); ' +
     '1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en leg de betaling dan vast in Werk OS).', 'een factuur met een herinnering uit Werk OS handelt u ook daar af');
+});
+
+/* De Payment Matcher met de echte facturatie, de echte ingang en de echte uitgang:
+   boeken, betalen, "Toch niet betaald" en opnieuw koppelen. */
+function kassa() {
+  const db = { data: { facturen: [], suppliers: [{ code: 'ZAAK', name: 'De Zaak' }], bankRekeningen: { A: { iban: 'A', codenaam: 'zaak:ZAAK' } }, bankBoekingen: [] } };
+  const boeken = require('../server/kern/facturatie').maakFacturatie({ db, save: () => {}, crypto, findSupplier: (code) => ({ code, name: code }), inBundel: () => true, factuur: require('../server/kern/factuur') });
+  const bron = require('../server/opzet/kanalentoegang-finance')({ db: () => db, facturatie: () => boeken });
+  const zaakKanalen = { ...bron, financeStand: (code) => bron.financeStand(code, NU) };
+  const m = maak({ db, save: () => {}, uitgangen: require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen }), finance: zaakKanalen.financeStand });
+  const factuur = (datum, stuk = 100) => {
+    const f = boeken.vind(boeken.boekInBundel({ soort: 'dienst', verkoperCode: 'ZAAK', koper: { naam: 'Gouden Vos', codenaam: 'Gouden Vos' }, methode: 'factuur',
+      regels: [{ omschrijving: 'Abonnement', aantal: 1, stuk, btw: 21 }] }).uit.factuur.id);
+    return Object.assign(f, { datum, vervaldatum: '2026-12-31' });
+  };
+  const betaling = (id, at, oms = '', centen = 10000) => db.data.bankBoekingen.push({ id, van: 'X', naar: 'A', centen, oms, at });
+  const wacht = () => m.balie.lijst('ZAAK').voorstellen.filter((v) => v.status === 'wacht').map((v) => v.factuur.boeking + ' op ' + v.factuur.nummer);
+  const beslis = (actie) => m.balie.beslis('ZAAK', { id: m.balie.lijst('ZAAK').voorstellen.find((v) => v.status === 'wacht').id, actie }, 'mgr');
+  return { factuur, betaling, wacht, beslis, koppel: () => m.finance.koppelen('ZAAK'), zet: (f, betaald) => assert.equal(boeken.factuurBetaald(f.id, 'ZAAK', betaald).ok, true) };
+}
+
+test('14. een betaling van voor de factuurdatum hoort niet op het bedrag alleen bij die factuur', () => {
+  /* Een abonnement van honderd euro. De novemberfactuur is met de hand op betaald gezet;
+     dat haar betaling al ergens bij hoort, staat dus nergens. */
+  const w = kassa();
+  w.zet(w.factuur('2026-11-01'), true);
+  w.betaling('B-nov', '2026-11-17T10:00:00Z', 'abonnement');
+  const dec = w.factuur('2026-12-15');
+  const r = w.koppel();
+  assert.deepEqual([r.gemaakt, r.nietEenduidig, w.wacht()], [0, 1, []]);
+  assert.equal(r.waarom, '1 betaling heeft het bedrag van een open factuur, maar is van voor de factuurdatum. Is het een vooruitbetaling, zet de factuur dan zelf op betaald bij Facturen.');
+
+  /* Met het nummer erbij is het wel een vooruitbetaling. */
+  w.betaling('B-voor', '2026-12-10T10:00:00Z', 'voor ' + dec.nummer);
+  assert.deepEqual([w.koppel().gemaakt, w.wacht()], [1, ['B-voor op ' + dec.nummer]]);
+
+  /* Op de dag zelf en daarna telt het bedrag gewoon, met de dag van hier: 23.30 uur UTC is al morgen. */
+  for (const [at, gaat] of [['2026-12-15T08:00:00Z', 1], ['2026-12-14T23:30:00Z', 1], ['2026-12-14T22:30:00Z', 0], ['2026-12-19T10:00:00Z', 1]]) {
+    const x = kassa();
+    x.factuur('2026-12-15');
+    x.betaling('B', at);
+    assert.equal(x.koppel().gemaakt, gaat, at);
+  }
+
+  /* Een oude en een nieuwe betaling met hetzelfde bedrag: dat blijft een keuze voor de zaak. */
+  const y = kassa();
+  y.factuur('2026-12-15');
+  y.betaling('B-oud', '2026-11-17T10:00:00Z');
+  y.betaling('B-nieuw', '2026-12-18T10:00:00Z');
+  const beide = y.koppel();
+  assert.deepEqual([beide.gemaakt, beide.nietEenduidig], [0, 2]);
+  assert.match(beide.waarom, /^2 betalingen passen niet eenduidig/);
+});
+
+test('15. na "Toch niet betaald" vindt de Matcher de echte betaling, en komt de verkeerde koppeling niet terug', () => {
+  const w = kassa(), f = w.factuur('2026-12-01');
+  w.betaling('B-fout', '2026-12-05T10:00:00Z', 'gordijnen');
+  assert.deepEqual([w.koppel().gemaakt, w.wacht()], [1, ['B-fout op ' + f.nummer]]);
+  assert.equal(w.beslis('goedkeuren').voorstel.uitgevoerd, true);
+  assert.equal(f.betaald, true);
+  assert.deepEqual(w.koppel(), { ok: true, gemaakt: 0, nietEenduidig: 0 }, 'zolang de factuur betaald is, hoort die betaling daarbij');
+
+  w.zet(f, false);
+  const terug = w.koppel();
+  assert.deepEqual([terug.gemaakt, w.wacht()], [0, []], 'over dit paar is al besloten');
+  assert.equal(terug.waarom, '1 betaling is overgeslagen: die koppeling is al eens afgewezen of teruggedraaid. Klopt het toch, zet de factuur dan zelf op betaald bij Facturen.');
+
+  w.betaling('B-echt', '2026-12-18T10:00:00Z', 'factuur ' + f.nummer);
+  assert.deepEqual([w.koppel().gemaakt, w.wacht()], [1, ['B-echt op ' + f.nummer]]);
+  assert.equal(w.beslis('goedkeuren').voorstel.uitgevoerd, true);
+  assert.equal(f.betaald, true);
+
+  /* De verkeerde betaling is weer vrij: zij hoort bij de factuur van die gordijnen. */
+  const gordijnen = w.factuur('2026-12-03');
+  assert.deepEqual([w.koppel().gemaakt, w.wacht()], [1, ['B-fout op ' + gordijnen.nummer]]);
+});
+
+test('16. een afgewezen koppeling komt niet terug, ook niet als de echte betaling geen nummer noemt', () => {
+  const w = kassa(), f = w.factuur('2026-12-01');
+  w.betaling('B-fout', '2026-12-05T10:00:00Z');
+  w.koppel();
+  w.beslis('afwijzen');
+  assert.deepEqual([w.koppel().gemaakt, w.koppel().gemaakt, w.wacht()], [0, 0, []]);
+  w.betaling('B-echt', '2026-12-18T10:00:00Z');
+  const r = w.koppel();
+  assert.deepEqual([r.gemaakt, r.nietEenduidig, w.wacht()], [1, 0, ['B-echt op ' + f.nummer]], 'wat is afgewezen telt niet meer mee als tweede betaling');
+  assert.equal(w.koppel().gemaakt, 0, 'een dubbele klik legt er geen tweede bij');
+
+  /* Neemt de balie het voorstel niet aan, dan staat er waarom, en niet dat er niets te koppelen viel. */
+  const vol = wereld({ open: [F('a', 'F-1', 50, '2026-12-01')], inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms: 'F-1' }] });
+  for (let i = 0; i < V.GRENZEN.open; i++) assert.equal(vol.m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'website', concept: 'Hallo.' }, 'mgr').ok, true);
+  assert.deepEqual(vol.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 0, waarom: 'De balie is vol: handel eerst open voorstellen af.' });
 });

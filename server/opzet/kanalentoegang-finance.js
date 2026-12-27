@@ -36,6 +36,7 @@ function openFactuur(f, z) {
     // het postvak van de klant: alleen van een lid of een zaak die RTG zelf bij de factuur zette, nooit van een getypte naam
     adres: k.supplierCode || (k.key ? k.codenaam : null) || null,
     totaal: naarEuro(somCenten(alle.map((p) => naarCenten(p.totaal)))), origineel: f.totaal, posten,
+    datum: f.datum || null,
     vervaldatum: posten.map((p) => p.vervaldatum).filter(Boolean).sort()[0] || null,
     beoordelen: alle.some((p) => p.regelingStand === 'herbeoordelen'),
     historie: [f.afwikkelingen, f.betaalregelingen, f.herinneringen].some((h) => h && h.length),

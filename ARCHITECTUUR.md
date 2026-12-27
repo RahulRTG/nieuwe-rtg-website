@@ -19,7 +19,7 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5761 |
-| servermodules (`server/**/*.js`) | 5444 |
+| servermodules (`server/**/*.js`) | 5445 |
 | routebestanden (`server/routes/**`) | 710 |
 | kernmodules (`server/kern/**`) | 3414 |
 | schermen (`public/**/*.html`) | 330 |
@@ -52,6 +52,7 @@ Aangeroepen lagen, in volgorde:
 web
 db
 toegangsmigraties
+toegangsmigratie-bronnen
 translate
 accounts
 eigenaar
@@ -111,7 +112,6 @@ kernlaag6
 kernlaag6b
 kernlaag7
 kernlaag7b
-stemgeheim-overgang
 start
 afsluiters
 backup

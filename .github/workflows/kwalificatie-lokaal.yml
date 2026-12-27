@@ -58,6 +58,7 @@ on:
       - server/config/release-trust.js
       - server/kern/bewijsvlak/canon.js
       - server/lib/canonieke-json.js
+      - server/lib/hybride-handtekening.js
       - server/kern/appcatalogus-data.js
       - server/kern/appcatalogus-rijen/**
       - server/kern/appgids.js

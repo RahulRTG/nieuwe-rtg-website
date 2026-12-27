@@ -34,6 +34,12 @@ function wereld({ staat, antwoord = x => x, laden = x => x } = {}) {
         }
         return uit;
       },
+      async boekBekend(b) {
+        oproepen.push({ soort: 'lezen', beweging: kopie(b) });
+        const rij = staat.boekingen[b.economischeSleutel];
+        return rij ? { ok: true, boeking: kopie(rij), herhaald: true }
+          : { status: 404, code: 'PAY_BOEKING_ONBEKEND', onbekend: true, error: 'Boeking afwezig.' };
+      },
       async boekAsync(b) {
         oproepen.push({ soort: 'boeken', beweging: kopie(b) });
         let rij = staat.boekingen[b.economischeSleutel];
@@ -109,10 +115,11 @@ test('OV-betaalbewijs: alleen bevestigde saldoweigering laadt bij en herhaalt de
   const w = wereld(); w.staat.saldo = 0;
   const r = await w.kaartKoop(session, aanvraag);
   assert.equal(r.ok, true);
-  assert.deepEqual(w.oproepen.slice(0, 3).map(x => x.soort), ['boeken', 'laden', 'boeken']);
-  assert.deepEqual(w.oproepen[0].beweging, w.oproepen[2].beweging);
-  assert.equal(w.oproepen[1].centen, 1000);
-  assert.equal(w.oproepen[1].idem, 'kaartlaad:aankoop-1');
+  assert.deepEqual(w.oproepen.slice(0, 4).map(x => x.soort), ['boeken', 'lezen', 'laden', 'boeken']);
+  assert.deepEqual(w.oproepen[0].beweging, w.oproepen[1].beweging);
+  assert.deepEqual(w.oproepen[0].beweging, w.oproepen[3].beweging);
+  assert.equal(w.oproepen[2].centen, 1000);
+  assert.equal(w.oproepen[2].idem, 'kaartlaad:aankoop-1');
   assert.equal(w.staat.saldo, 750);
   assert.equal(Object.keys(w.staat.boekingen).length, 1);
 });
@@ -148,3 +155,38 @@ test('OV-betaalbewijs: bestaande historische kaart krijgt geen achterafbewijs', 
   assert.equal(Object.hasOwn(al.kaartje, 'betaaldAt'), false);
   assert.equal(herstart.oproepen.length, 0);
 });
+
+test('OV-betaalbewijs: echte Pay-guard geeft bij onbereikbare motor geen toestemming tot opladen', async () => {
+  const w = wereld(); w.staat.saldo = 0;
+  let gelezen = 0;
+  // De debit bestaat bij de motor, maar zowel de impliciete lookup in de
+  // echte Pay-guard als de expliciete leesdeur kunnen hem nu niet ophalen.
+  const motor = { async boekBekend() { gelezen++; return { status: 503, error: 'Motor onbereikbaar.' }; },
+    async boekGuard() { assert.fail('Geen nieuwe motorboeking bij ontoereikend spiegelsaldo'); } };
+  Object.assign(w.ctx.pay, require('../server/kern/pay/boeking')({
+    geldModus: 'motor', motorklant: motor,
+    waardePoort: () => ({ status: 402, error: 'Onvoldoende saldo.' })
+  }));
+  geenKaart(w, await w.kaartKoop(session, aanvraag));
+  assert.equal(gelezen, 2);
+  assert.equal(w.oproepen.filter(x => x.soort === 'laden').length, 0);
+});
+
+test('OV-betaalbewijs: gevonden eerdere debit na saldoweigering geeft kaart zonder opladen', async () => {
+  const w = wereld({ antwoord: () => ({ status: 402, error: 'Spiegelsaldo te laag.' }) });
+  const r = await w.kaartKoop(session, aanvraag);
+  assert.equal(r.ok, true);
+  assert.equal(w.staat.saldo, 0);
+  assert.equal(w.oproepen.filter(x => x.soort === 'laden').length, 0);
+  assert.equal(w.oproepen.filter(x => x.soort === 'boeken').length, 1);
+  assert.equal(r.kaartje.boekingRef, Object.values(w.staat.boekingen)[0].id);
+});
+
+for (const uit of [undefined, {}, { status: 404, error: 'Niet gevonden.' },
+  { status: 404, code: 'PAY_BOEKING_ONBEKEND', onbekend: true, ok: true, error: 'Tegenstrijdig.' }])
+  test('OV-betaalbewijs: onzekere afwezigheid ' + JSON.stringify(uit) + ' start geen oplading', async () => {
+    const w = wereld(); w.staat.saldo = 0;
+    w.ctx.pay.boekBekend = async () => uit;
+    geenKaart(w, await w.kaartKoop(session, aanvraag));
+    assert.equal(w.oproepen.filter(x => x.soort === 'laden').length, 0);
+  });

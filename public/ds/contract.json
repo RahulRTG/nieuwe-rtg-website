@@ -331,6 +331,7 @@
     "public/apps/rtmail.html": "test/ds-appkamers.e2e.js",
     "public/apps/mall.html": "test/ds-appkamers.e2e.js",
     "public/apps/mijnmall.html": "test/ds-appkamers.e2e.js",
-    "public/apps/commerce.html": "test/ds-appkamers.e2e.js"
+    "public/apps/commerce.html": "test/ds-appkamers.e2e.js",
+    "public/apps/leverancier-commerce.html": "test/commerce-scherm.e2e.js"
   }
 }

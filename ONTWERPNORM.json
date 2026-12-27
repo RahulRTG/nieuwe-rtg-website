@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 212,
-    "important": 7460
+    "schermenMetStijlblok": 211,
+    "important": 7455
   },
   "uitzonderingen": [],
   "bladen": {
@@ -1577,12 +1577,6 @@
       "bytes": 1174,
       "important": 0,
       "hex": 10
-    },
-    "public/apps/leverancier-commerce.html": {
-      "blokken": 1,
-      "bytes": 4648,
-      "important": 5,
-      "hex": 4
     },
     "public/apps/leverancier-rtmail.html": {
       "blokken": 2,

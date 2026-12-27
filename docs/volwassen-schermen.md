@@ -223,7 +223,7 @@ weergavevoorkeur bewaard en bij navigatie/herladen teruggezet. Dit slaat geen
 persoonlijke context of autorisatie op. Wereldidentiteit en broninhoud blijven
 bestaan. Foto's zijn geen voorwaarde om een scherm te vullen.
 
-Dekking: de DS-controle telt nu 94 gemigreerde documenten. Ook de echte
+Dekking: de DS-controle telt nu 95 gemigreerde documenten. Ook de echte
 Berichten-, RTmail- en Mall-hosts laden uitsluitend DS en de lokale fonts.
 Hun inline stijlen en oude gedeelde vormlagen zijn vervangen; hun bestaande
 controllers en domeinroutes blijven eigenaar. Dit is geen kwalificatie van alle RTG-applicaties.
@@ -292,3 +292,20 @@ verkopersantwoorden en geweigerde retourstappen blijft beproefd.
 De schermmatrix omvat Commerce in drie thema's op mobiel, tablet en desktop,
 inclusief RTL en één Edge. Geen echte betaling, externe levering, volledige
 platformmigratie of productiekwalificatie wordt hiermee geclaimd.
+
+
+### Vervolg: ondernemersbeheer van verkoopwegen en retouren
+
+De leveranciershost gebruikt DS voor alle drie de weergavemodi en één Edge.
+Edge laat een verkoopweg voorbereiden en als concept aanmaken via de bestaande
+leverancierssessie. Publiceren, retourbesluiten en uitbetalen behouden hun eigen
+bediening en domeincontroles. Retourvelden zijn toegankelijk benoemd. Technische
+uitleg over los beheerde instellingen is vervangen door compacte ondernemerstaal.
+
+De echte lokale browserketen maakt via Edge een concept aan, leest het na
+herladen terug en behandelt een aangevraagde retour via aanvaarden, beoordelen
+en afhandelen. Een gedeeltelijke vergoeding van 500 cent staat daarna klaar;
+de betaalroute is niet aangeroepen en de server meldt geen uitvoering. Dezelfde
+host is gemeten op 390, 820 en 1440 pixels in drie modi en RTL, met één Edge en
+zonder legacy-stijlbladen. Bewegingsreductie maakt de visuele themameting stabiel.
+Dit bewijst geen echte uitbetaling of volledige productiekwalificatie.

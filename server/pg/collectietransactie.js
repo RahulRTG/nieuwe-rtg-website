@@ -143,8 +143,11 @@ module.exports = (ctx, schrijver) => {
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
     } catch (e) {
+      const afwijzing = require('../db/collectie-afwijzing');
+      afwijzing.markeer(e, false);
       let terug = false;
       try { await client.query('ROLLBACK'); terug = true; } catch (x) {}
+      afwijzing.markeer(e, terug && !commitVerstuurd);
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
       if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;

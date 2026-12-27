@@ -12,7 +12,7 @@ function wereld(t, store) {
       cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 15000,
       env: { ...process.env, RTG_STORE: store, RTG_DATA_DIR: map, RTG_SAVE_MS: '3600000',
         RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1', RTG_ENC_KEY: '', DATABASE_URL: '', PG_URL: '', REDIS_URL: '',
-        RTG_VERRAAD: mode === 'weiger-uitgifte' ? 'schrijf-faalt' : '', NODE_ENV: 'test' }
+        RTG_VERRAAD: mode === 'weiger-uitgifte' && store === 'sqlite' ? 'schrijf-faalt' : '', NODE_ENV: 'test' }
     });
     if (mode.startsWith('crash-')) { assert.equal(r.signal, 'SIGKILL', r.stderr); return; }
     assert.equal(r.status, 0, r.stderr); assert.equal(r.signal, null);

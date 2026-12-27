@@ -134,7 +134,9 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
     geschreven = !!contract.vergelijk || standen.some(s => s.jsonNa !== s.jsonVoor);
     }
   } catch (e) {
-    try { kv.exec('ROLLBACK'); } catch (x) {}
+    const afwijzing = require('./collectie-afwijzing');
+    afwijzing.markeer(e, false);
+    try { kv.exec('ROLLBACK'); afwijzing.markeer(e, !commitVerstuurd); } catch (x) {}
     throw e;
   }
   if (snel) { snelpad.publiceer(snel, { db, toegepast, laatsteJson, voorcheck }); return antwoord; }

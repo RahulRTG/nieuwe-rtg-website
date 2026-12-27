@@ -322,3 +322,16 @@ test('SQLite fysiek paar: geweigerd callbackwerk verschijnt niet via gewone save
   assert.equal(kind.status, 0, kind.stderr);
   assert.deepEqual(JSON.parse(kind.stdout.trim().split(/\r?\n/).at(-1)), sqBegin);
 });
+
+test('SQLite: expliciete afwijzing bewaart geen mutatie, versie of cache', t => {
+  const f = fixture(); t.after(f.close);
+  f.bewerk(contract, s => create(s));
+  const rows = f.rows(), data = JSON.stringify(f.db.data), versies = [...f.toegepast];
+  const afwijzing = require('../server/db/collectie-afwijzing');
+  assert.throws(() => f.bewerk(contract, s => {
+    create(s, 'ongewenst'); afwijzing.weiger({ status: 409, error: 'Afgewezen.' });
+  }), e => afwijzing.uitkomst(e)?.status === 409);
+  assert.deepEqual(f.rows(), rows); assert.equal(JSON.stringify(f.db.data), data);
+  assert.deepEqual([...f.toegepast], versies);
+  assert.deepEqual(f.bewerk(contract, s => create(s, 'volgende')), { id: 'volgende' });
+});

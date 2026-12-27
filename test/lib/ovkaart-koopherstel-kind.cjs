@@ -32,7 +32,15 @@ const ctx = { ...d, crypto, opslag: require('../../server/kern/mobiliteit/opslag
           ...Object.fromEntries(['van', 'naar', 'centen', 'soort', 'ref'].map(v => [v, b[v]])) };
       }, { duurzaam: true });
       if (mode === 'crash-na-pay') process.kill(process.pid, 'SIGKILL');
-      if (mode === 'weiger-uitgifte') require('../../server/lib/verraadfase').zetVerkeerAan();
+      if (mode === 'weiger-uitgifte') {
+        if (process.env.RTG_STORE === 'json') {
+          const fs = require('node:fs'), rename = fs.renameSync, bestand = require('../../server/db/opslag').DB_FILE;
+          fs.renameSync = function (van, naar) {
+            if (naar === bestand) throw Error('Proef: fysieke uitgiftewrite geweigerd');
+            return rename.apply(this, arguments);
+          };
+        } else require('../../server/lib/verraadfase').zetVerkeerAan();
+      }
       return { ok: true, boeking: rij };
     }
   }

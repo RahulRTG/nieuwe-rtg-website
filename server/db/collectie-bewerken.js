@@ -41,8 +41,15 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
       const waarde = JSON.parse(JSON.stringify(oud == null ? contract.leeg(k) : oud));
       waarden[k] = waarde; standen.push({ k, bestaat, oud, voor: JSON.stringify(waarde) });
     }
-    const resultaat = contract.getypeerd
-      ? werk(waarden, contract.context(standen.map(s => [s.k, s.bestaat]))) : werk(waarden[sleutel]);
+    let resultaat;
+    try {
+      resultaat = contract.getypeerd
+        ? werk(waarden, contract.context(standen.map(s => [s.k, s.bestaat]))) : werk(waarden[sleutel]);
+    } catch (e) {
+      // Alleen werkkopieën zijn geraakt; geen publicatie of schrijver bereikt.
+      require('./collectie-afwijzing').markeer(e, true);
+      throw e;
+    }
     if (resultaat && typeof resultaat.then === 'function')
       throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
     contract.controleerMap(waarden);

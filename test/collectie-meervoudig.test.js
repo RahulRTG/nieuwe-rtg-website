@@ -422,3 +422,37 @@ test('fysieke vergelijking: publieke PG-montage houdt alleen de bewezen vergelij
     }
   } finally { state.setRuweData(vorige); }
 });
+
+test('expliciete PG-afwijzing: alleen deze bevestigde rollback houdt de schrijfpoort open', async () => {
+  const state = require('../server/db/state'), vorige = state.getRuweData();
+  const afwijzing = require('../server/db/collectie-afwijzing');
+  let eerder;
+  try {
+    for (const grens of ['normaal', 'rollback', 'nagebootst', 'hergebruikt']) {
+      const f = paarProtocol(['rollback', 'hergebruikt'].includes(grens) ? 'rollback' : undefined), fouten = [];
+      state.setRuweData(f.data);
+      let gezond = true;
+      const db = { writable: true }, postgres = require('../server/db/postgres-poorten')({
+        store: 'postgres', db, motor: () => f.pg, klaar: () => gezond,
+        slot: async fn => fn(), onFout: e => { gezond = false; fouten.push(e); }
+      });
+      const bewerk = maak({ store: 'postgres', db, postgres });
+      const e = await bewerk(paarType, s => {
+        s.ontvangst.k.stand = 99;
+        if (grens === 'nagebootst') throw Object.assign(Error('nagemaakt'), { bevestigd: true, status: 409 });
+        if (grens === 'hergebruikt') { assert.equal(afwijzing.afgewezen(eerder), true); throw eerder; }
+        afwijzing.weiger({ status: 409, error: 'Andere aankoop.' });
+      }, { duurzaam: true }).then(() => assert.fail('weigering verwacht'), e => e);
+      assert.equal(f.calls.includes('COMMIT'), false); assert.ok(f.calls.includes('ROLLBACK'));
+      assert.equal(f.calls.filter(s => s.startsWith('INSERT')).length, 0);
+      assert.deepEqual(f.data, {}); for (const m of Object.values(f.maps)) assert.equal(m.size, 0);
+      if (grens === 'normaal') {
+        eerder = e; assert.deepEqual(afwijzing.uitkomst(e), { status: 409, error: 'Andere aankoop.' });
+        assert.equal(gezond, true); assert.deepEqual(fouten, []);
+        f.los(); assert.equal(await bewerk(paarType, () => 'verder'), 'verder');
+      } else {
+        assert.equal(afwijzing.uitkomst(e), null); assert.equal(gezond, false); assert.deepEqual(fouten, [e]);
+      }
+    }
+  } finally { state.setRuweData(vorige); }
+});

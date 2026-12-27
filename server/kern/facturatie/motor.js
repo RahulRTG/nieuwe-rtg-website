@@ -4,6 +4,7 @@
    codenaam). Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/facturatie.js. */
 const tijdzone = require('../tijdzone');
+const { aantalVan } = require('../regelsom');
 
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, keyVanCodenaam, notifySupplier, sseToSupplier, factuur, anthropic, schoon,
@@ -133,6 +134,9 @@ module.exports = (ctx) => {
      crashproef zag het als een dood op het meldmoment ZONDER factuur
      (na-commit-voor-bericht, 18 oktober 2026): het bericht kwam voor de commit. */
   async function boekVast(data, codenaam) {
+    /* Een getypt aantal dat er geen is, wordt niet stil 1 (kern/regelsom.js). */
+    if ((data.regels || []).some((r) => aantalVan(r.aantal) === null))
+      return { status: 400, error: 'Geen geldig aantal om te factureren. Geef een getal boven nul, bijvoorbeeld 1 of 0.5.' };
     await koperBij(data, codenaam);
     if (!ctx.vastleggen) return boek(data);
     let seinen = null;

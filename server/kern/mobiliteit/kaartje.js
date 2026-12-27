@@ -22,12 +22,12 @@
 
 const { PRODUCTEN } = require('./geldigheid');
 
-const { maakSleutel } = require('../../db/economische-identiteit');
-
 module.exports = (ctx) => {
-  const { crypto, id, schoon, nu, codenaamVan, haversine,
+  const { schoon, nu, codenaamVan, haversine,
     findSupplier, ovPrijsVan, modAan, magVerkopen, notify, opslag } = ctx;
   const koop = require('./kaartkoop')(ctx);
+  // hoe een aankoop heet, en hoe zij dichtgaat na een uitval: ./kaartherstel
+  const { aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug } = require('./kaartherstel')(ctx);
 
   function ensureKaartjes() {
     opslag.bak('mobKaartjes');
@@ -44,7 +44,9 @@ module.exports = (ctx) => {
   /* Een kaartje kopen. `session` is het lid; betalen gaat uit de wallet met
      autolaad, precies zoals het uitchecken in RTG OV. */
   /* `intern` komt nooit van de client: een hele reis (./heelreis) koopt een
-     kaartje voor een later tijdvak, en de overeenkomst moet DAN gelden. */
+     kaartje voor een later tijdvak, en de overeenkomst moet DAN gelden. Het lid
+     keurde daar een prijs goed; is die nu anders, dan gaat er niets af. En die reis
+     meldt zichzelf, in een keer (`stil`): anders kreeg het lid een bericht per kaartje. */
   async function kaartKoop(session, body = {}, intern = {}) {
     const start = intern.vanaf ? new Date(Date.parse(intern.vanaf) - 15 * 60000) : new Date();
     const product = schoon(body.product, 20);
@@ -86,18 +88,12 @@ module.exports = (ctx) => {
 
     // betalen met autolaad, dezelfde weg als elke andere RTG-betaling
     const codenaam = codenaamVan(session.key);
-    /* MET EEN IDEM VOLGT HET ID UIT DE SLEUTEL. De idem-poort is na een crash
-       leeg; met een vers id weigerde de geldlaag de herhaling ("sleutel hoort
-       bij een andere boeking"), en viel de crash tussen boeking en kaartje, dan
-       was er betaald zonder kaartje (scripts/lib/voltooi/ov.js). */
-    const aankoopId = body.idem ? 'kt' + crypto.createHash('sha256')
-      .update(codenaam + '\u0000' + schoon(body.idem, 60)).digest('hex').slice(0, 16) : id('kt');
-    const rek = 'lid:' + codenaam;
-    // id voor de boeking (hierboven), sleutel eraan: zie ./abonnement.js
-    const beweging = { van: rek, naar: 'partner:' + zaak.code, centen: prijs, soort: 'ovkaart',
-      oms: p.naam + ' · ' + lijn.naam + (van ? ' · ' + van.naam + ' - ' + naar.naam : ''), ref: aankoopId,
-      economischeSleutel: maakSleutel('pay-handeling', body.idem
-        ? ['ovkaart', codenaam, schoon(body.idem, 60)] : ['ovkaart', aankoopId]) };
+    // id voor de boeking, sleutel eraan: zie ./abonnement.js
+    const aankoop = aankoopVan(codenaam, body.idem), aankoopId = aankoop.id;
+    if (intern.prijs != null && intern.prijs !== prijs && !kaartMet(aankoopId))
+      return { status: 409, error: 'De prijs van dit kaartje is intussen veranderd.' };
+    const beweging = Object.assign(kaartBeweging(codenaam, zaak.code, prijs, aankoop),
+      { oms: p.naam + ' · ' + lijn.naam + (van ? ' · ' + van.naam + ' - ' + naar.naam : '') });
     const k = {
       id: aankoopId,
       key: session.key, codenaam,
@@ -123,11 +119,11 @@ module.exports = (ctx) => {
       return { ok: true };
     });
     if (uit.error) return uit;
-    if (!uit.herhaald) notify(uit.kaart.key, { icon: 'ticket', title: 'RTG OV',
+    if (!uit.herhaald && !intern.stil) notify(uit.kaart.key, { icon: 'ticket', title: 'RTG OV',
       body: p.naam + ' voor ' + uit.kaart.lijnNaam + ' staat in uw app.', scope: 'ov' });
     // via ctx: ./kaartje-beeld wordt NA deze module gemount (late binding)
     return { ok: true, ...(uit.herhaald ? { herhaald: true } : {}), kaartje: ctx.kaartBeeld(uit.kaart, true) };
   }
 
-  return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop };
+  return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug };
 };

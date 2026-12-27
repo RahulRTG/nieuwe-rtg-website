@@ -11,107 +11,116 @@
      klopt      geen gevolg; het staat er wel, want "niet genoemd" leest als
                 "vergeten"
    Een bron die niet te lezen was staat in `stil`: dan is de lijst niet compleet
-   en zegt hij dat. Aanvragen loopt langs het domein zelf (`herstelVan`). */
+   en zegt hij dat. Wat een onderdeel overkomt staat in ./gevolgen-weeg (heen) en
+   ./gevolgen-terug; aanvragen loopt langs het domein zelf (`herstelVan`).
+
+   LOOPT ER AL EEN AANVRAAG voor een andere kamer of tafel, dan hoort die bij de
+   vlucht van nu en staat zij in de lijst, en niet de boeking die zij vervangt.
+   Past die eerdere boeking weer, dan trekt RTG de aanvraag in: anders zegt een
+   zaak later ja op de verkeerde dag, en vervalt de goede. */
 'use strict';
 
-const tz = require('../tijdzone');
 const V = require('./verbinding');
 const B = require('./verbinding-beeld');
-const { weegTerug, N } = require('./gevolgen-terug');
-const MIN = 60000, DAG = 86400000, VOORAF_MS = 2 * 60 * MIN, NA_DAGEN = 14;
-const iso = ms => new Date(ms).toISOString();
-
-/* Oud en nieuw komen binnen als tijden (./verbinding-beeld). Voor een verblijf
-   telt de dag van landen; kennen we die niet, dan de dag van vertrek. */
-const landt = v => v.landt || v.datum;
-const nachten = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAG);
-
-/* Puur: een onderdeel, de oude en de nieuwe vlucht (null = de reis vervalt). */
-function weeg(x, oud, nieuw) {
-  if (!nieuw) return { uitkomst: 'zelf', uitleg: 'Dit blijft staan. Annuleer het apart als u niet gaat.' };
-  if (x.soort === 'verblijf') {
-    const van = landt(oud), naar = landt(nieuw);
-    if (x.tot && x.tot <= naar) return { uitkomst: 'zelf', uitleg: 'Dit verblijf is voorbij voordat u aankomt.' };
-    if (x.van >= van && x.van < naar) return { uitkomst: 'zelf', uitleg: 'U komt ' + N(nachten(x.van, naar)) + ' later aan. Vraag het hotel de kamer vast te houden.' };
-    if (naar < van && x.van > naar) return { uitkomst: 'zelf', uitleg: 'U bent er ' + N(nachten(naar, x.van)) + ' eerder. Voor die tijd heeft u hier nog geen kamer.' };
-    return { uitkomst: 'klopt', uitleg: 'Geen gevolg.' };
-  }
-  const o = Date.parse(oud.vertrekAt), n = Date.parse(nieuw.vertrekAt), land = nieuw.aankomstAt ? Date.parse(nieuw.aankomstAt) : null;
-  if (!x.tijd) {
-    const [a, b] = [oud.datum, nieuw.datum].sort();
-    return x.van >= a && x.van <= b ? { uitkomst: 'nakijken', uitleg: 'Hier staat geen tijd bij. Kijk of het nog past.' } : { uitkomst: 'klopt', uitleg: 'Geen gevolg.' };
-  }
-  const [u, m] = x.tijd.split(':').map(Number), at = tz.moment(x.van, u * 60 + m).getTime();
-  if (at >= n - VOORAF_MS && at < (land || n)) return { uitkomst: 'zelf', uitleg: 'Dit valt tijdens uw nieuwe vlucht of vlak ervoor.' };
-  if (n > o && at >= o && at < n) return { uitkomst: 'zelf', uitleg: 'Op dit moment bent u nog niet vertrokken.' };
-  if (n < o && at >= n && at < o) return { uitkomst: 'zelf', uitleg: 'Op dit moment bent u al op reis.' };
-  if (!land && at >= n && x.van === nieuw.datum) return { uitkomst: 'nakijken', uitleg: 'We weten niet hoe laat u landt. Kijk of u dit haalt.' };
-  return { uitkomst: 'klopt', uitleg: 'Geen gevolg.' };
-}
+const { weeg, weegOverstap, schuif, haalbaar, sluitAan, moment, landt, slaapt, plus } = require('./gevolgen-weeg');
+const { weegTerug } = require('./gevolgen-terug');
+const NA_DAGEN = 14;
 const RANG = { zelf: 0, keuze: 1, 'gaat-mee': 2, nakijken: 3, klopt: 4 };
-const dagen = (a, b) => nachten(landt(a), landt(b));
 
 module.exports = (ctx) => {
-  const { L, lagenVan, vervoerVan, herstelVan, polisVan } = ctx;
-  const geld = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
-  /* Wat zegt de verzekeraar over deze wijziging? Alleen zijn eigen antwoord. */
-  function verzekering(key, orderId, versie, oud, nieuw) {
-    const rij = { soort: 'verzekering', titel: 'Uw reisverzekering', van: null, tijd: null, link: null, uitkomst: 'nakijken' };
-    let p = null, kapot = false; try { p = polisVan().voorReis(key, orderId, versie, nieuw && nieuw.id, oud.datum); } catch (e) { kapot = true; }
-    if (!p) return Object.assign(rij, { uitleg: kapot ? 'We konden uw reisverzekering nu niet lezen. Vraag het uw verzekeraar.'
-      : 'RTG kent uw reisverzekering niet. Vraag uw verzekeraar of de wijziging gedekt is.' });
-    Object.assign(rij, { titel: 'Reisverzekering bij ' + p.verzekeraar, polis: { stand: p.stand } });
-    const u = p.uitkomst;
-    if (!u) return Object.assign(rij, { uitleg: p.stand === 'open' ? 'Uw vraag ligt bij de verzekeraar. Wacht liever op het antwoord voordat u akkoord geeft.'
-      : p.stand === 'antwoord' || !nieuw ? 'Over deze keuze heeft uw verzekeraar niets gezegd. Bel hem om het te vragen.' : 'U kunt vooraf vragen wat er gedekt is.' });
-    return Object.assign(rij, { uitkomst: 'klopt', uitleg: 'Extra kosten ' + geld(u.totaal) + '. De verzekeraar zegt ' + geld(u.vergoed) + ' toe; u betaalt zelf ' + geld(u.zelf) + '.' +
-      (u.vergoed && u.rechtstreeks ? ' Hij wil de zaken rechtstreeks betalen.' : '') });
-  }
+  const { L, lagenVan, vervoerVan, herstelVan } = ctx, verzekering = require('./gevolgen-polis')(ctx);
   const vluchtTijden = id => { const vb = V.verbinding(L(), id); return vb ? B.tijden(vb) : null; };
 
   /* Kan RTG het zelf oplossen? Dan staat de beste vervanger er al bij. Hij gaat
-     vanzelf mee als hij niet duurder is; kost hij meer, dan kiest het lid. */
-  function metVervanger(key, x, rij, oud, nieuw) {
-    if (rij.uitkomst !== 'zelf' || !nieuw || landt(nieuw) === landt(oud)) return rij;
-    let o = null; const n = dagen(oud, nieuw);
-    try { const h = herstelVan(x.soort); o = h && h.opties(key, x.kenmerk, n).find(p => weeg(Object.assign({}, x, { van: p.van, tot: p.tot }), oud, nieuw).uitkomst !== 'zelf'); } catch (e) { o = null; }
+     vanzelf mee als hij niet duurder is; kost hij meer, dan kiest het lid. Een kamer
+     die al voor een ander deel van het gezelschap klaarstaat (`vergeven`), telt niet.
+     In de eerste ronde (`eigen`) krijgt alleen wie zijn eigen kamer kan houden er een. */
+  function metVervanger(key, x, w, weging, vast, voor, vergeven, eigen) {
+    /* Een kamer bij een overstap die er al niet meer was: daar vraagt RTG niets voor aan. */
+    const oudeStop = x.soort === 'verblijf' && w.nieuw && weegOverstap(x, Object.assign({}, w.oud, { overnacht: w.ging }), w.nieuw);
+    if (oudeStop) return { uitkomst: oudeStop.uitkomst, uitleg: oudeStop.uitleg };
+    const { wens, ...rij } = weging(x, w.oud, w.nieuw, vast, voor), h = w.nieuw && herstelVan(x.soort);
+    if (!h) return rij;
+    const naar = o => ({ soort: x.soort, kenmerk: x.kenmerk, keuze: o.keuze, titel: o.titel, van: o.van, tot: o.tot || null, tijd: o.tijd || null, totaal: o.totaal, was: o.was });
+    const doel = wens || (x.soort === 'verblijf' || w.terug ? null : schuif(x, w.oud, w.nieuw));
+    /* Een tafel waar u dan niet kunt zijn, is geen vervanger. */
+    const haalt = o => (x.soort === 'verblijf' ? !vergeven.some(g => g.keuze === o.keuze && g.van < o.tot && o.van < g.tot) : haalbaar(x, moment({ van: o.van, tijd: o.tijd, zone: x.zone }), w.nieuw, w.retour));
+    let eerder = null, o = null;
+    try {
+      eerder = doel && h.eerder(key, x.kenmerk);
+      if (eerder && haalt(eerder) && eerder.van === doel.van && (eerder.tot || null) === doel.tot) return Object.assign(rij, { uitkomst: 'gaat-mee', vervang: naar(eerder), uitleg: 'Uw eerdere boeking past weer. RTG trekt deze aanvraag in.' });
+      /* Past de vervanger bij de nieuwe reis op zichzelf, op zijn eigen dag en tijd? */
+      if (rij.uitkomst === 'zelf' && wens) o = h.opties(key, x.kenmerk, wens.van, wens.tot).find(p => haalt(p) && weging(Object.assign({}, x, { van: p.van, tot: p.tot, tijd: p.tijd || x.tijd }), w.nieuw, w.nieuw, vast).uitkomst !== 'zelf');
+    } catch (e) { o = null; }
     if (!o) return rij;
-    return Object.assign(rij, { uitkomst: o.totaal > o.was ? 'keuze' : 'gaat-mee', vervang: { soort: x.soort, kenmerk: x.kenmerk, keuze: o.keuze, titel: o.titel, van: o.van, tot: o.tot || null, tijd: o.tijd || null, totaal: o.totaal, was: o.was },
-      uitleg: 'RTG vraagt dit voor u aan. Uw oude boeking blijft staan tot de nieuwe is bevestigd.' });
+    if (x.soort === 'verblijf') { if (eigen && o.rang) return null; vergeven.push(o); }
+    return Object.assign(rij, { uitkomst: o.totaal > o.was ? 'keuze' : 'gaat-mee', vervang: naar(o), uitleg: 'RTG vraagt dit voor u aan. Uw oude boeking blijft staan tot de nieuwe is bevestigd.' });
   }
 
-  /* `boekingen` zijn de eigen vluchtboekingen van deze order; die staan ook in
-     de bronnen en horen niet als gevolg van zichzelf terug te komen. */
-  function gevolgen(key, orderId, boekingen, oud, nieuw, versie, terug) {
-    const stil = [], regels = [];
-    const eigen = new Set(boekingen), datums = [oud.datum, (nieuw || oud).datum].sort(), weging = terug ? weegTerug : weeg;
-    const totEn = iso(Date.parse(datums[1]) + NA_DAGEN * DAG).slice(0, 10);
+  const rij = (x, wat) => Object.assign({ soort: x.soort, titel: x.titel, van: x.van, tot: x.tot || null, tijd: x.tijd || null, link: x.link }, wat);
+  /* Alles wat het lid in de dagen van deze reis heeft staan, uit alle bronnen. */
+  function rondom(key, w) {
+    const { boekingen, oud, nieuw, terug, retour } = w, eigen = new Set(boekingen), alle = [], stil = [];
+    /* Tot het eind van de reis; zonder terugreis weten we dat niet en kijken we
+       veertien dagen vooruit. Een kamer telt ook als hij de dag ervoor eindigt. */
+    const vanAf = [oud, nieuw || oud].map(v => v.datum).sort()[0], eind = [oud, nieuw || oud, retour || oud].map(landt).sort()[2];
+    const totEn = terug || retour ? eind : plus(eind, NA_DAGEN), telt = x => x.van && x.van <= totEn && (x.tot || x.van) >= (x.soort === 'verblijf' ? plus(vanAf, -1) : vanAf);
     for (const [naam, lees] of Object.entries(lagenVan(key))) {
       let rijen; try { rijen = lees(); } catch (e) { stil.push(naam); continue; }
       if (rijen.onvolledig) stil.push(naam);
-      for (const x of rijen) if (!eigen.has(x.kenmerk) && x.van && x.van <= totEn && (x.tot || x.van) >= datums[0]) {
-        const h = herstelVan(x.soort);
-        if (h && h.verborgen(x.kenmerk)) continue;
-        const rij = Object.assign({ soort: x.soort, titel: x.titel, van: x.van, tijd: x.tijd || null, link: x.link }, weging(x, oud, nieuw));
-        regels.push(terug ? rij : metVervanger(key, x, rij, oud, nieuw));
-      }
+      alle.push(...rijen.filter(x => !eigen.has(x.kenmerk)));
     }
-    let vervoer = { regels: [], bijkomend: 0 };
-    if (!terug) try { vervoer = vervoerVan().heelGevolg(key, orderId, nieuw); } catch (e) { stil.push('vervoer'); }
-    if (!nieuw || nieuw.datum !== oud.datum) regels.push(verzekering(key, orderId, versie, oud, nieuw));
-    return { regels: regels.concat(vervoer.regels).sort((a, b) => RANG[a.uitkomst] - RANG[b.uitkomst]), bijkomend: vervoer.bijkomend, stil };
+    /* Vervalt de reis, dan staan de aanvraag en de oude boeking er allebei. */
+    const loopt = x => { try { return !!nieuw && herstelVan(x.soort).vervangen(x.kenmerk); } catch (e) { return false; } };
+    const staat = alle.filter(x => !loopt(x));
+    return { kamers: staat.filter(x => x.soort === 'verblijf'), stil, inReis: staat.filter(telt) };
+  }
+
+  /* `w` is de wijziging: { orderId, versie, boekingen, aantal, oud, nieuw, terug,
+     retour, verschil, reisdag, ging }. `oud` en `nieuw` zijn de tijden van de richting die
+     verandert (`terug`: de terugreis), `retour` die van de terugreis die blijft.
+     `boekingen` zijn haar eigen vluchtboekingen; die staan ook in de bronnen en
+     horen niet als gevolg van zichzelf terug te komen. */
+  function gevolgen(key, w) {
+    const { oud, nieuw, terug, retour } = w, { kamers, inReis, stil } = rondom(key, w), regels = [], weging = terug ? weegTerug : weeg;
+    const al = sluitAan(kamers, terug ? (x, y) => y.van === x.tot : (x, y) => y.tot === x.van), vergeven = [];
+    /* Begint uw volgende kamer op de dag dat deze eindigt, dan ligt dat eind vast. En is
+       deze al voorbij voordat u aankomt, dan vraagt RTG er geen naast een latere kamer
+       die u dan heeft of die zelf meeschuift. */
+    const naar = slaapt(nieuw || oud), eerst = [slaapt(oud), naar].sort()[1], erna = (x, y) => y !== x && (y.van === x.tot || (x.tot <= naar && y.van > x.tot && y.van <= eerst)), wat = new Map();
+    for (const eigen of [true, false]) for (const x of inReis.filter(x => !wat.get(x))) {
+      const vast = terug ? al.has(x) : !!retour || kamers.some(y => erna(x, y));
+      wat.set(x, metVervanger(key, x, w, weging, vast, al.has(x), vergeven, eigen));
+    }
+    regels.push(...inReis.map(x => rij(x, wat.get(x))));
+    const vervoer = terug ? { regels: [], bijkomend: 0, stil: [] } : vervoerGevolg(key, w);
+    /* Wat dit nu kost; wat niet te lezen was, is onbekend (null) en geen nul. */
+    const nu = { rit: vervoer.stil.length ? null : vervoer.bijkomend, kamers: stil.includes('reizen en verblijven') ? null : regels.filter(x => x.soort === 'verblijf' && x.vervang).map(x => x.vervang.totaal - x.vervang.was) };
+    if (!nieuw || nieuw.id !== oud.id) regels.push(verzekering(key, w, nu));
+    return { regels: regels.concat(vervoer.regels).sort((a, b) => RANG[a.uitkomst] - RANG[b.uitkomst]), bijkomend: vervoer.bijkomend, stil: stil.concat(vervoer.stil) };
+  }
+  /* Gaat er iemand minder mee, dan verschuift er niets. Er kan wel een taxi of een
+     kaartje te veel zijn; dat regelt het vervoer. Een kamer of tafel voor het oude
+     aantal wijzigt RTG niet zelf, maar het lid moet hem hier wel zien staan. */
+  function minder(key, w) {
+    const { inReis, stil } = rondom(key, w), vervoer = vervoerGevolg(key, w);
+    const regels = inReis.filter(x => !['agenda', 'vlucht'].includes(x.soort) && !(x.personen <= w.aantal))
+      .map(x => rij(x, { uitkomst: 'nakijken', uitleg: x.personen ? 'Dit staat voor ' + x.personen + ' personen. Pas het aan als dat niet meer klopt.' : 'Er gaat iemand minder mee. Pas dit aan als het aantal niet meer klopt.' }));
+    return { regels: vervoer.regels.concat(regels), bijkomend: vervoer.bijkomend, stil: stil.concat(vervoer.stil) };
+  }
+  function vervoerGevolg(key, w) {
+    try { return Object.assign({ stil: [] }, vervoerVan().heelGevolg(key, w.orderId, w.nieuw, w.aantal)); } catch (e) { return { regels: [], bijkomend: 0, stil: ['vervoer'] }; }
   }
   /* Na het akkoord: de gekozen vervangers aanvragen. Elk apart: lukt er een niet,
-     dan staat de oude boeking er nog en krijgt het lid dat per regel te lezen. */
-  function vervang(sess, keuzes, n) {
-    const uit = { gevraagd: [], mislukt: [] };
+     dan leest het lid dat per regel, en of zijn oude boeking er nog staat. */
+  function vervang(sess, keuzes) {
+    const uit = { gevraagd: [], hersteld: [], mislukt: [] }, tekst = v => String(v || '');
     for (const w of (Array.isArray(keuzes) ? keuzes : []).slice(0, 12)) {
-      let r; try { const h = herstelVan(w && w.soort); r = h ? h.vraag(sess, { kenmerk: String(w.kenmerk || ''), keuze: String(w.keuze || ''), totaal: w.totaal, dagen: n }) : { error: 'Dit kan RTG niet vervangen.' }; }
-      catch (e) { r = { error: 'Aanvragen lukte nu niet.' }; }
-      if (r.error) uit.mislukt.push(r.error + ' Uw oude boeking staat er nog.'); else uit.gevraagd.push(r.titel);
+      let r; try { const h = herstelVan(w && w.soort); r = h ? h.vraag(sess, { kenmerk: tekst(w.kenmerk), keuze: tekst(w.keuze), van: tekst(w.van), tot: tekst(w.tot), totaal: w.totaal }) : { error: 'Dit kan RTG niet vervangen.' }; }
+      catch (e) { r = { error: 'Aanvragen lukte nu niet. Kijk na of uw boeking er nog staat.' }; }
+      if (r.error) uit.mislukt.push(r.error + (r.staat ? ' Uw oude boeking staat er nog.' : '')); else (r.terug ? uit.hersteld : uit.gevraagd).push(r.titel);
     }
     return uit;
   }
-  return { gevolgen, vervang, vluchtTijden };
+  return { gevolgen, minder, vervang, vluchtTijden };
 };
-Object.assign(module.exports, { weeg, dagen });

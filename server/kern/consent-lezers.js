@@ -125,7 +125,7 @@ module.exports = ({ kern, LAGEN, NIET_GEDEKT }) => {
     }
 
     for (const p of pak('Reisverzekering', kern.reispolis && (() => kern.reispolis.koppelingen(key))) || []) uit.push({ laag: 'reispolis', id: p.id, wie: p.naam, partij: sleutel(p.code),
-      wat: 'De reisdata en bedragen die u zelf voorlegt', tot: dagVan(p.tot), richting: 'ziet', intrekbaar: true });
+      wat: 'De reisdata en bedragen die u zelf voorlegt, welke van die vluchten u kiest, en dat uw reis is veranderd of geannuleerd', tot: dagVan(p.tot), richting: 'ziet', intrekbaar: true });
 
     /* De naamvrijgave uit Metier: de zaak krijgt geen KOPIE van uw naam maar het
        recht hem live uit de kluis te lezen. Daarom staat `wat` er zo: intrekken

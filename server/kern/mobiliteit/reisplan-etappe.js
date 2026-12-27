@@ -9,7 +9,7 @@ const LOOP_MAX_M = 1200;          // verder dan dit stuurt niemand je te voet
 
 module.exports = (ctx) => {
   const { haversine, etaMinutes, modAan, ovPrijsVan,
-    co2Van, betrouwbaarheidVan, wachttijdVan, comfortVan, magVerkopen, STANDAARD_TARIEF } = ctx;
+    co2Van, betrouwbaarheidVan, wachttijdVan, comfortVan, magVerkopen, STANDAARD_TARIEF, prijsUit } = ctx;
 
   const rond = (n, d = 1) => Math.round(n * Math.pow(10, d)) / Math.pow(10, d);
 
@@ -30,15 +30,14 @@ module.exports = (ctx) => {
       co2: co2Van('lopen', m / 1000) };
   }
 
-  // een taxi-etappe; de prijs volgt hetzelfde tarief als een gewone rit
+  /* Een taxi-etappe. Dezelfde som als de rit zelf (prijsUit, over kilometers op
+     een decimaal, zoals ./opdracht ze vastlegt): op dit bedrag zegt het lid ja.
+     Hier werd over onafgeronde kilometers gerekend, en dan scheelde de rit die
+     er daarna lag een paar cent met wat er was goedgekeurd. */
   function taxiEtappe(van, naar) {
-    const m = afst(van, naar);
-    const km = m / 1000;
-    const minuten = etaMinutes(m, 'driving') || 1;
-    const t = STANDAARD_TARIEF;
-    const prijs = Math.max(t.minimum || 0, Math.round(t.basis + t.perKm * km + t.perMin * minuten));
-    return { wijze: 'taxi', van, naar, km: rond(km, 1), minuten, prijs,
-      co2: co2Van('taxi', km) };
+    const m = afst(van, naar), km = rond(m / 1000, 1), minuten = etaMinutes(m, 'driving') || 1;
+    return { wijze: 'taxi', van, naar, km, minuten, prijs: prijsUit(STANDAARD_TARIEF, km, minuten), bron: 'tarief:standaard',
+      co2: co2Van('taxi', m / 1000) };
   }
 
   /* Het voor- of natransport: lopen als het kort is, anders een taxi. De grens
@@ -68,7 +67,7 @@ module.exports = (ctx) => {
       naar: { id: b.id, naam: b.naam, lat: b.lat, lng: b.lng },
       km: rond(km, 1), minuten: (etaMinutes(m, wijze === 'veerboot' ? 'sailing' : 'driving') || 1) + wacht.minuten,
       wachtMin: wacht.minuten, wachtLive: wacht.live, wachtUitleg: wacht.uitleg,
-      prijs: ovPrijsVan(lijn, km), co2: co2Van(wijze, km),
+      prijs: ovPrijsVan(lijn, km), bron: 'ovlijn:' + zaak.code + '/' + lijn.id, co2: co2Van(wijze, km),
       betrouwbaarheid: betrouwbaarheidVan(zaak.code, lijn.id),
       // is hier ook echt een kaartje voor te koop, of alleen in te checken?
       kaartTeKoop: kaart.mag, kaartReden: kaart.mag ? null : kaart.reden };

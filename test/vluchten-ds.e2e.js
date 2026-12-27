@@ -12,7 +12,10 @@
      3. persoonlijk vliegen is een aanvraag: Operations bevestigt persoonlijk,
         dus de charter staat er niet als bevestigd;
      4. op 390, 820 en 1440 px loopt niets horizontaal over, en in het
-        Arabisch staat dir="rtl" zonder overloop.
+        Arabisch staat dir="rtl" zonder overloop;
+     5. een antwoord dat te laat komt, komt nooit over de laatste keuze van het
+        lid heen. De toets houdt het antwoord zelf vast (houdVast), dus de
+        volgorde staat vast en hangt niet van de klok af.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
 const { edgeUit } = require('./lib/edge-uit');
@@ -21,7 +24,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount, volgVerzoeken, wachtOpRust } = require('./helper');
+const { houdVast } = require('./lib/ds-toets');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
@@ -39,12 +43,15 @@ async function open(breedte, hoogte, taal = 'nl', pad = '') {
     localStorage.setItem('rtg_member_token', t); }, [token, taal]);
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
+  await volgVerzoeken(page);
   await page.goto(srv.base + '/apps/vluchten.html' + pad, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#inhoud .ds-kaart, #inhoud .ds-status');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, fouten };
 }
+/* Stil: er loopt geen verzoek meer en het scherm verandert niet meer. */
+const rust = page => wachtOpRust(page, '#inhoud', { rondes: 2 });
 async function beeld(page, naam) {
   if (!BEELDEN) return;
   fs.mkdirSync(BEELDEN, { recursive: true });
@@ -186,7 +193,12 @@ test('een retour met overstap zoeken, kiezen op een aanbeveling en in een keer b
   assert.match(await page.locator('#rzUit').textContent(), /Goedkoopst/); assert.match(await page.locator('#rzUit').textContent(), /Snelst/);
   const goedkoop = page.locator('[data-route]').filter({ hasText: 'Goedkoopst' }); await goedkoop.locator('summary').click();
   assert.match(await goedkoop.textContent(), /Overstap in Parijs.*Beschermd.*koffer gaat meestal door/); await goedkoop.scrollIntoViewIfNeeded(); await beeld(page, '390-routes');
-  await goedkoop.locator('[data-rz-kies]').click(); await page.locator('[data-route] [data-rz-kies]').first().click(); await page.waitForSelector('[data-geheel]');
+  await goedkoop.locator('[data-rz-kies]').click(); await page.waitForSelector('[data-rz-kant="terug"]');
+  // de terugreis is opnieuw gezocht bij deze heenreis, en terug naar de heenreis kan altijd
+  assert.equal(await page.locator('[data-rz-enkel]').count(), 1); await page.locator('[data-rz-heen]').click(); await page.waitForSelector('[data-rz-kant="heen"]');
+  await page.locator('[data-route]').filter({ hasText: 'Goedkoopst' }).locator('[data-rz-kies]').click(); await page.waitForSelector('[data-rz-kant="terug"]');
+  await page.locator('[data-route] [data-rz-kies]').first().click(); await page.waitForSelector('[data-geheel]');
+  assert.equal(await page.locator('#rzHeel').count(), 0, 'de hele reis kan nog niet met een terugreis erbij');
   assert.match(await page.locator('[data-geheel]').textContent(), /560,00/); await beeld(page, '390-geheel');
   await page.locator('#rzBoek').click(); const vak = page.locator('[data-order]').filter({ hasText: 'Oslo en terug' }); await vak.waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'geen zijwaarts schuiven'); await vak.scrollIntoViewIfNeeded(); await beeld(page, '390-retour');
@@ -212,11 +224,12 @@ test('de hele reis in een keer, regelen op de bestemming, en een dag later met e
   await post('/api/supplier/reispolis/uitnodigen', { codenaam, van: over(0), tot: over(60) }, segur);
   const { ctx, page, fouten } = await open(390, 844);
   await page.locator('[data-boek="' + ids[0] + '"]').evaluate(b => b.click());
+  await page.locator('#orAantal').selectOption('2');
   await page.locator('#orHeel').click();
   await page.waitForSelector('[data-heelreis]');
+  assert.equal(await page.locator('#hrAantal').inputValue(), '2', 'wie met zijn tweeen koos, begint hier niet opnieuw met een');
   await page.locator('#hrVan').selectOption({ label: 'Sal de Mar' });
   await page.locator('#hrNaar').selectOption({ label: 'Aguamarina Ibiza' });
-  await page.locator('#hrAantal').selectOption('2');
   await page.locator('#hrPlan').click();
   await page.waitForSelector('#hrBoek');
   await page.locator('[data-hr="voor"]').selectOption('taxi'); await page.locator('[data-hr="na"]').selectOption('taxi');
@@ -230,18 +243,19 @@ test('de hele reis in een keer, regelen op de bestemming, en een dag later met e
   await page.waitForSelector('[data-aanbod]');
   const tekst = await page.locator('[data-aanbod]').textContent();
   assert.match(tekst, /Nacht aan zee/); assert.match(tekst, /Garden kamer/); assert.match(tekst, /Vip-shopping.*Stylingafspraak/, 'de winkel biedt het zelf aan'); assert.doesNotMatch(tekst, /Sunset Session(?!s)|Cabine/, 'geen voorbeeldavond en geen spa-cabine als slaapkamer');
-  await page.getByLabel('Nacht aan zee', { exact: true }).check(); await page.getByLabel('Garden kamer', { exact: true }).check();
+  await page.getByLabel(/^Nacht aan zee bij /).check(); await page.getByLabel(/^Garden kamer bij /).check();
   await page.locator('[data-ab-ja]').click();
   await page.waitForFunction(() => /gastenlijst/.test(document.querySelector('[data-aanbod]').textContent) && /Aangevraagd/.test(document.querySelector('[data-aanbod]').textContent));
   await page.locator('[data-aanbod]').scrollIntoViewIfNeeded(); await beeld(page, '390-aanbod');
   const vak = page.locator('[data-order]').filter({ hasText: 'RT991' });
   // de verzekeraar: koppelen, eerst zien wat er weggaat, dan pas sturen
+  assert.match(await page.locator('[data-polissen]').textContent(), /Hij ziet wat u hem zelf voorlegt\. Daarna ziet hij ook welke van die vluchten u kiest, en dat uw reis is veranderd of geannuleerd\./);
   await page.locator('[data-pol-ja]').click();
   const reis = page.locator('[data-reis]').filter({ hasText: 'RT991' });
   await reis.locator('[data-pol-vraag]').click();
   await page.waitForSelector('[data-pol-stuur]');
   const mee = await reis.locator('[data-pol-lijst]').textContent();
-  assert.match(mee, /Dit sturen we naar Segur Advies/); assert.doesNotMatch(mee, /Garden kamer/);
+  assert.match(mee, /Dit sturen we naar Segur Advies/); assert.doesNotMatch(mee, /Garden kamer/); assert.match(mee, /welke van deze vluchten u kiest/);
   assert.match(await reis.textContent(), /Reisnummer RTG-R-[0-9A-F]{10}.*wacht op bevestiging.*Garden kamer/s);
   await reis.scrollIntoViewIfNeeded(); await beeld(page, '390-reisoverzicht');
   await page.locator('[data-pol-stuur]').scrollIntoViewIfNeeded(); await beeld(page, '390-polisvraag');
@@ -252,28 +266,183 @@ test('de hele reis in een keer, regelen op de bestemming, en een dag later met e
   await zaak.addInitScript(k => { localStorage.setItem('rtg_sup_token', k); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, segur);
   const balie = await zaak.newPage(), balieFouten = letOpFouten(balie, []);
   await balie.goto(srv.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
-  await balie.waitForSelector('[data-rpv]', { state: 'attached' });
-  if (!(await balie.locator('[data-rpv]').isVisible())) await balie.locator('[data-tab="polis"]').first().evaluate(b => b.click());
-  await balie.locator('[data-rpv]').scrollIntoViewIfNeeded(); await beeld(balie, '1280-verzekeraar');
-  for (const d of ['vlucht', 'rit', 'verblijf']) await balie.locator('[data-rpd="' + d + '"]').check();
-  await balie.locator('[data-rpm]').fill('200'); await balie.locator('[data-rpt]').fill('Extra kosten tot 200 euro.');
-  await balie.locator('[data-rpja]').click();
-  await balie.waitForFunction(() => /beantwoord/.test(document.querySelector('[data-rpv]').textContent));
+  await balie.waitForSelector('[data-rpv^="pv_"]', { state: 'attached' });   // de vraag van het lid; het koppelvak heeft een eigen naam
+  if (!(await balie.locator('[data-rpv^="pv_"]').isVisible())) await balie.locator('[data-tab="polis"]').first().evaluate(b => b.click());
+  await balie.locator('[data-rpv^="pv_"]').scrollIntoViewIfNeeded(); await beeld(balie, '1280-verzekeraar');
+  const zeg = async () => { for (const d of ['vlucht', 'rit', 'verblijf']) await balie.locator('[data-rpd="' + d + '"]').check();
+    await balie.locator('[data-rpm]').fill('60'); await balie.locator('[data-rpt]').fill('Extra kosten tot 60 euro.'); await balie.locator('[data-rpja]').click(); };
+  // de airline verhoogt de prijs: het antwoord gaat niet door, en het lid vraagt het opnieuw
+  await post('/api/lucht/verkoop/zet', { id: ids[1], stoelen: 6, prijs: 14900 }, lucht);
+  await zeg(); await balie.waitForFunction(() => /niet meer actueel: de reis of de prijs is veranderd/.test(document.querySelector('[data-rpv^="pv_"]').textContent));
+  await reis.getByRole('button', { name: 'Is er iets veranderd? Vraag het opnieuw' }).click(); await page.waitForSelector('[data-pol-stuur]');
+  assert.match(await reis.locator('[data-pol-lijst]').textContent(), /Extra kosten €.100,00 \(vlucht €.100,00\).*komen uit de verkoop van de vlucht, de annuleervoorwaarden van de ritten en de kamerprijzen/s);
+  await page.locator('[data-pol-stuur]').click(); await page.waitForFunction(() => /Uw vraag ligt bij de verzekeraar.*Extra kosten €.100,00/s.test(document.body.textContent) && !document.querySelector('[data-pol-stuur]'));
+  await balie.reload({ waitUntil: 'domcontentloaded' }); await balie.waitForSelector('[data-rpja]', { state: 'attached' });
+  if (!(await balie.locator('[data-rpja]').isVisible())) await balie.locator('[data-tab="polis"]').first().evaluate(b => b.click());
+  await zeg(); await balie.waitForFunction(() => /beantwoord/.test(document.querySelector('[data-rpv^="pv_"]').textContent));
   assert.deepEqual(balieFouten, []); await zaak.close();
   await vak.locator('[data-or-naar]').selectOption(ids[1]);
   await vak.locator('[data-or-wens="verplaats"]').click();
   await page.waitForSelector('[data-gevolg="gaat-mee"]');
   const g = await page.locator('[data-gevolg="gaat-mee"]').textContent();
   assert.match(g, /Garden kamer/); assert.match(g, /Taxi/);
-  assert.match(await page.locator('body').textContent(), /De verzekeraar zegt € [0-9,]+ toe; u betaalt zelf/);
+  assert.match(await page.locator('[data-gevolg="nakijken"]').textContent(), /De verzekeraar zegt € 60,00 toe; u betaalt zelf € 40,00\..*De verzekeraar schrijft: Extra kosten tot 60 euro\./, 'wat het lid zelf betaalt staat bij nakijken');
   await page.locator('[data-gevolg="gaat-mee"]').scrollIntoViewIfNeeded(); await beeld(page, '390-gevolgen');
   await page.locator('[data-or-ja]').click();
   await page.waitForFunction(() => /Aangevraagd/.test(document.querySelector('#melding').textContent));
   const kamers = (await post('/api/verblijf/mijn')).verblijven.filter(v => v.status === 'aangevraagd');
   assert.deepEqual(kamers.map(v => v.aankomst).sort(), [over(12), over(13)], 'de oude blijft tot de nieuwe bevestigd is');
+  // beide partijen zien wat het lid koos, en de zaak ziet geen sleutel van RTG
+  await page.waitForFunction(() => /U koos een voorgelegde vlucht.*Gekozen · Heen · RT992.*Vergoed €.60,00 · u betaalt zelf €.40,00/s.test(document.body.textContent));
+  await page.locator('[data-polis-uit]').filter({ hasText: 'Gekozen' }).scrollIntoViewIfNeeded(); await beeld(page, '390-polisgekozen');
+  const kant = await post('/api/supplier/reispolis', {}, segur); assert.deepEqual([kant.kpi.opgelost, kant.kpi.toegezegd, JSON.stringify(kant).includes(ids[1])], [1, 6000, false]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'geen zijwaarts schuiven');
   assert.deepEqual(fouten, []);
   await ctx.close();
+});
+
+test('snel wisselen, een laat antwoord en een reiziger minder: het scherm blijft kloppen', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const v = (await post('/api/lucht/vlucht/maak', { nummer: 'RT995', bestemming: 'Bergen', datum: over(15), tijd: '09:00' }, lucht)).vlucht;
+  await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 6, prijs: 7000 }, lucht);
+  const { kenmerk } = (await post('/api/member/vluchten/bord', {})).vluchten.find(x => x.id === v.id).verkoop;
+  await post('/api/member/vluchten/order/maak', { id: v.id, aantal: 3, prijs: 7000, kenmerk, idem: 'wissel-1' });
+  const { ctx, page, fouten } = await open(390, 844), orders = await houdVast(page, '/api/member/vluchten/orders'), overzicht = await houdVast(page, '/api/member/reisoverzicht');
+  const naar = t => page.locator('[data-t="' + t + '"]').click(), bord = async () => { await naar('bord'); await page.waitForSelector('#rzStart'); };
+  const leeg = async wat => { await rust(page); assert.equal(await page.locator('[data-order], [data-reis], [data-best]').count(), 0, wat); };
+  /* van Mijn reizen meteen terug naar het bord: daar komt niets van Mijn reizen bij, ook niet als alleen het overzicht nog onderweg was */
+  await naar('mijn'); let laat = await orders.volgende(); await bord(); await laat.continue(); await leeg('geen orders op het bord');
+  await naar('mijn'); await (await orders.volgende()).continue(); laat = await overzicht.volgende(); await bord(); await laat.continue(); await leeg('geen reizen op het bord');
+  /* twee keer op Mijn reizen: elke order een keer, ook als het eerste antwoord het laatst komt */
+  await naar('mijn'); laat = await orders.volgende(); await naar('mijn'); await (await orders.volgende()).continue(); await (await overzicht.volgende()).continue(); await laat.continue(); await rust(page);
+  const kaart = page.locator('[data-order]').filter({ hasText: 'RT995' }); await kaart.waitFor(); await page.waitForSelector('[data-reis]'); assert.equal(await kaart.count(), 1);
+  const dubbel = () => page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map(x => x.id); return ids.filter((x, i) => ids.indexOf(x) !== i); }); assert.deepEqual(await dubbel(), []);
+  /* de knoppen werken al terwijl het overzicht nog laadt */
+  await bord(); await naar('mijn'); await (await orders.volgende()).continue(); await kaart.waitFor(); laat = await overzicht.volgende();
+  assert.equal(await page.locator('[data-reis]').count(), 0, 'het overzicht is er nog niet'); await kaart.locator('[data-or-nr]').selectOption('2'); await kaart.locator('[data-or-wens="reiziger-weg"]').click();
+  await page.waitForSelector('[data-or-ja]'); orders.los(); overzicht.los(); await page.locator('[data-or-ja]').click(); await page.waitForFunction(() => /De reiziger is afgemeld\./.test(document.querySelector('#melding').textContent));
+  await laat.continue(); await rust(page); assert.equal(await page.locator('[data-reis]').filter({ hasText: 'RT995' }).count(), 1, 'het late overzicht komt er niet nog eens bij');
+  assert.equal((await post('/api/member/vluchten/mijn')).boekingen.filter(b => b.vlucht.nummer === 'RT995').length, 2, 'wie is afgemeld, heeft ook geen instapkaart meer');
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('kiest u snel iets anders, dan telt uw laatste keuze; bij een losse terugreis en een onbekende tijdzone staat het erbij', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), E = { stoelen: 9, terugDeel: 50 }, haven = m => ({ label: 'Malmo Sturup', lat: 45, lng: 5, minuten: 90, ...m });
+  const bord = async (b, z) => { const v = (await post('/api/lucht/vlucht/maak', b, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { ...E, ...z, id: v.id }, lucht); return v.id; };
+  const terug = (nummer, tijd, airline, prijs) => bord({ nummer, soort: 'aankomst', bestemming: 'RTG Airport', datum: over(34), tijd }, { prijs, airline, vertrek: haven({ plaats: 'Malmo' }) });
+  await bord({ nummer: 'KO1', bestemming: 'Malmo', datum: over(30), tijd: '08:00' }, { prijs: 9000, airline: 'Demo Lucht', aankomst: haven() }); await bord({ nummer: 'KO2', bestemming: 'Malmo', datum: over(30), tijd: '15:00' }, { prijs: 25000, airline: 'Demo Lucht', aankomst: haven() });
+  await terug('KO4', '18:00', 'Demo Lucht', 11000); const los = await terug('KO5', '20:00', 'Andere Demo', 12000);
+  const { ctx, page, fouten } = await open(390, 844); await page.locator('#rzStart').click(); await page.waitForSelector('#rzZoek');
+  await page.locator('#rzNaar').selectOption('Malmo'); await page.locator('#rzHeen').fill(over(30)); await page.locator('#rzTerug').fill(over(34)); await page.locator('#rzZoek').click(); await page.waitForSelector('[data-route]');
+  /* het antwoord op de eerste keuze komt het laatst: dat komt niet meer over de tweede heen */
+  const zoek = await houdVast(page, '/api/member/vluchten/zoek');
+  const kies = async nr => { const b = page.locator('[data-rz-kies][aria-label*="' + nr + '"]'); if (!(await b.isVisible())) await page.locator('#rzUit details > summary.ds-kaart__titel').click(); await b.click(); };
+  const heen = async () => (await page.locator('#rzUit').textContent()).match(/Uw heenreis: [^€]*€\s?([\d,]+)/)[1];
+  await kies('KO1'); const laat = await zoek.volgende(); await kies('KO2'); await (await zoek.volgende()).continue(); await page.waitForSelector('[data-rz-kant="terug"]'); assert.equal(await heen(), '250,00');
+  await laat.continue(); await rust(page); assert.equal(await heen(), '250,00', 'het late antwoord hoort bij een keuze die u niet meer heeft'); zoek.los();
+  /* bij elke route staat of hij bij de heenreis hoort */
+  const route = nr => page.locator('[data-route]').filter({ has: page.locator('[data-rz-kies][aria-label*="' + nr + '"]') }), LOS = /Hoort niet bij uw heenreis\. Mist u deze terugreis doordat u te laat landt, dan betaalt u zelf een nieuwe\./;
+  assert.match(await route('KO5').textContent(), LOS); assert.doesNotMatch(await route('KO4').textContent(), LOS); assert.match(await route('KO4').textContent(), /\(NL-tijd\)/); await beeld(page, '390-losse-terugreis');
+  await kies('KO4'); await page.waitForSelector('[data-geheel]'); assert.doesNotMatch(await page.locator('[data-geheel]').textContent(), /betaalt u zelf een nieuwe/); await page.locator('#rzBoek').click();
+  const vak = page.locator('[data-order]').filter({ hasText: 'Malmo en terug' }); await vak.waitFor(); assert.match(await vak.textContent(), /15:00 · 1 reiziger/, 'van RTG Airport kennen we de tijd wel');
+  /* een andere terugreis: eerst leest u wat er verandert, en dat hij los is */
+  await vak.locator('[data-or-naar="terug"]').selectOption(los); await vak.locator('[data-or-wens="verplaats"][data-richting="terug"]').click(); await page.waitForSelector('[data-or-ja]');
+  const voorstel = page.locator('[data-order]').filter({ hasText: 'Voorstel' }); assert.match(await voorstel.textContent(), /KO5 op [^.]* om 18:30 \(NL-tijd\)/); assert.match(await voorstel.textContent(), /Uw heenreis en deze terugreis horen niet bij elkaar/); assert.match(await voorstel.textContent(), /krijgt u voor deze terugreis volgens de voorwaarden zeker €\s?60,00 terug; nu is dat €\s?55,00\./, 'het bedrag gaat alleen over de terugreis');
+  assert.equal(await page.evaluate(() => document.activeElement.classList.contains('ds-kaart__titel') && !!document.activeElement.closest('[data-order]')), true, 'het lezen begint bij het voorstel en niet bij de knop'); await voorstel.scrollIntoViewIfNeeded(); await beeld(page, '390-voorstel-los');
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('een plan voor de hele reis dat nog laadt, hoort niet meer bij een ander aantal reizigers of een andere reis', { skip }, async () => {
+  const dag = new Date(Date.now() + 33 * 86400000).toISOString().slice(0, 10), id = (await post('/api/lucht/vlucht/maak', { nummer: 'PI1', bestemming: 'Ibiza', datum: dag, tijd: '13:00' }, lucht)).vlucht.id;
+  await post('/api/lucht/verkoop/zet', { id, stoelen: 9, prijs: 9900, aankomst: { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 } }, lucht);
+  const { ctx, page, fouten } = await open(390, 844), heel = async () => { await page.locator('#rzStart').click(); await page.waitForSelector('#rzZoek'); await page.locator('#rzNaar').selectOption('Ibiza'); await page.locator('#rzHeen').fill(dag); await page.locator('#rzZoek').click(); await page.locator('[data-rz-kies][aria-label*="PI1"]').click(); await page.locator('#rzHeel').click(); await page.waitForSelector('[data-heelreis]'); };
+  await heel(); await page.locator('#hrVan').selectOption({ label: 'Sal de Mar' }); await page.locator('#hrNaar').selectOption({ label: 'Aguamarina Ibiza' });
+  const plan = await houdVast(page, '/api/mob/heelreis/plan'), boek = await houdVast(page, '/api/mob/heelreis/boek'), vraag = async () => { await page.locator('#hrPlan').click(); return plan.volgende(); };
+  let laat = await vraag(); await page.locator('#hrAantal').selectOption('3'); await laat.continue(); await rust(page);
+  assert.equal(await page.locator('#hrBoek').count(), 0, 'geen plan voor een reiziger onder drie reizigers'); await (await vraag()).continue(); await page.waitForSelector('#hrBoek'); assert.match(await page.locator('#hrUit').textContent(), /3 × €\s?99,00/, 'drie keer de vlucht');
+  /* een boeking die mislukt terwijl er al een ander plan staat: die fout hoort niet onder het nieuwe plan */
+  await page.locator('#hrBoek').click(); laat = await boek.volgende(); await page.locator('#hrTerug').click(); await heel(); await page.locator('#hrVan').selectOption({ label: 'Sal de Mar' }); await (await vraag()).continue(); await page.waitForSelector('#hrBoek');
+  await laat.fulfill({ status: 409, json: { error: 'Op die vlucht is geen plaats meer voor iedereen.' } }); await page.waitForFunction(() => /geen plaats meer/.test(document.querySelector('#melding').textContent)); await rust(page);
+  assert.match(await page.locator('#hrBetaal').textContent(), /oefenversie/); assert.doesNotMatch(await page.locator('#hrBetaal').textContent(), /geen plaats meer/, 'de uitleg over betalen van het nieuwe plan blijft staan');
+  /* weggaan terwijl het laadt: geen fout, en niets over het nieuwe scherm heen */
+  laat = await vraag(); await page.locator('[data-t="mijn"]').click(); await laat.continue(); await rust(page); assert.equal(await page.locator('[data-heelreis]').count(), 0);
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('een laat antwoord komt nooit over uw laatste keuze heen: voorstel, reisvraag, bord en aanbod', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [];
+  for (const [nummer, n] of [['LA1', 17], ['LA2', 18]]) { ids.push((await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Trondheim', datum: over(n), tijd: '09:00' }, lucht)).vlucht.id); await post('/api/lucht/verkoop/zet', { id: ids.at(-1), stoelen: 9, prijs: 7000 }, lucht); }
+  const { kenmerk } = (await post('/api/member/vluchten/bord', {})).vluchten.find(x => x.id === ids[0]).verkoop; await post('/api/member/vluchten/order/maak', { id: ids[0], aantal: 2, prijs: 7000, kenmerk, idem: 'laat-1' });
+  const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=mijn'), kaart = page.locator('[data-order]').filter({ hasText: 'LA1' }), wens = s => kaart.locator('[data-or-wens="' + s + '"]').click();
+  const voorstel = await houdVast(page, '/api/member/vluchten/order/voorstel'), info = await houdVast(page, '/api/member/vluchten/reisinfo');
+  const staat = async wat => { await rust(page); assert.deepEqual(await page.locator('[data-order]:has([data-or-ja]) .ds-kaart__titel').first().textContent(), 'De hele order annuleren', wat); };
+  /* eerst een andere vlucht bekijken, daarna toch annuleren: u gaat akkoord met wat er staat */
+  await kaart.waitFor(); await wens('verplaats'); let laat = await voorstel.volgende(); await wens('annuleer'); await (await voorstel.volgende()).continue(); await page.waitForSelector('[data-or-ja]'); await laat.continue(); await staat('het voorstel van uw laatste keuze');
+  /* eerst een reisvraag openen, daarna annuleren */
+  await page.locator('[data-or-nee]').click(); await kaart.waitFor(); await page.locator('[data-info]').filter({ hasText: 'LA1' }).click(); laat = await info.volgende(); await wens('annuleer'); await (await voorstel.volgende()).continue(); await page.waitForSelector('[data-or-ja]');
+  await laat.continue(); await staat('de reisvraag komt er niet overheen'); assert.equal(await page.locator('[data-reisinfo]').count(), 0); voorstel.los(); info.los();
+  /* wat u op de bestemming aanvinkte, hoort bij de lijst waarin het stond */
+  const tafel = (code, titel) => ({ soort: 'tafel', code, titel, zaak: 'Zaak ' + code, datum: over(17), tijden: ['19:00'], regel: 'vraag', prijs: 0, link: '' }), lijsten = [[tafel('EEN', 'Tafel een'), tafel('TWEE', 'Tafel twee')], [tafel('DRIE', 'Tafel drie'), tafel('VIER', 'Tafel vier')]], gevraagd = [];
+  await page.route('**/api/mob/heelreis/aanbod', r => r.fulfill({ json: { soorten: [{ label: 'Tafels', items: lijsten.shift() }], stil: [] } })); const reserveer = await houdVast(page, '/api/reserveer');
+  await page.locator('[data-or-nee]').click(); await rust(page); const best = page.locator('[data-best]').filter({ hasText: 'Trondheim' }), door = async () => { const r = await reserveer.volgende(); gevraagd.push(r.request().postDataJSON().supplierCode); return r; };
+  await best.locator('[data-best-ja]').click(); await page.getByLabel('Tafel een bij Zaak EEN').check(); await page.getByLabel('Tafel twee bij Zaak TWEE').check(); await page.locator('[data-ab-ja]').click(); laat = await door();
+  await best.locator('[data-best-ja]').click(); await page.getByLabel('Tafel drie bij Zaak DRIE').waitFor(); await laat.fulfill({ json: { ok: true } }); await (await door()).fulfill({ status: 409, json: { error: 'Er is geen plaats.' } });
+  await page.waitForFunction(() => /Zaak EEN: Aangevraagd.*Zaak TWEE: Niet gelukt: Er is geen plaats\./.test(document.querySelector('#melding').textContent)); await rust(page);
+  assert.deepEqual(gevraagd, ['EEN', 'TWEE'], 'precies wat u aanvinkte'); assert.deepEqual(await page.locator('[data-abs]').allTextContents(), ['', ''], 'de nieuwe lijst zegt niets over de oude');
+  /* het bord ververst terwijl u al een vlucht koos en reizigers invult */
+  await page.locator('[data-t="bord"]').click(); await page.waitForSelector('#rzStart'); const bord = await houdVast(page, '/api/member/vluchten/bord'); await page.locator('[data-t="bord"]').click(); laat = await bord.volgende();
+  await page.locator('[data-boek="' + ids[1] + '"]').evaluate(b => b.click()); await page.locator('#orAantal').selectOption('3'); await laat.continue(); await rust(page); assert.match(await page.locator('#orTotaal').textContent(), /210,00/, 'uw keuze en uw aantal blijven staan');
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('wordt er iets bewaard, dan blijft staan wat u intussen opende; en een scherm dat nog laadt laat niets ouds staan om op te tikken', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [], BORD = '/api/member/vluchten/bord';
+  for (const [nummer, n] of [['WB1', 23], ['WB2', 24]]) { ids.push((await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Alesund', datum: over(n), tijd: '09:00' }, lucht)).vlucht.id); await post('/api/lucht/verkoop/zet', { id: ids.at(-1), stoelen: 9, prijs: 7000 }, lucht); }
+  const { kenmerk } = (await post(BORD, {})).vluchten.find(x => x.id === ids[0]).verkoop; await post('/api/member/vluchten/order/maak', { id: ids[0], aantal: 1, prijs: 7000, kenmerk, idem: 'open-1' });
+  const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=mijn'), kaart = page.locator('[data-order]').filter({ hasText: 'WB1' }), tab = t => page.locator('[data-t="' + t + '"]').click(), meld = re => page.waitForFunction(x => new RegExp(x).test(document.querySelector('#melding').textContent), re);
+  const kies = async () => { await page.waitForSelector('[data-boek="' + ids[1] + '"]', { state: 'attached' }); await page.locator('[data-boek="' + ids[1] + '"]').evaluate(b => b.click()); await page.locator('#orAantal').selectOption('3'); }, staat = async wat => { await rust(page); assert.match(await page.locator('#orTotaal').textContent(), /210,00/, wat); };
+  /* een reisvraag die traag is, en daarna "Kijk wat er is": dat laatste blijft staan */
+  await kaart.waitFor(); await page.route('**/api/mob/heelreis/aanbod', r => r.fulfill({ json: { soorten: [{ label: 'Tafels', items: [{ soort: 'tafel', code: 'EEN', titel: 'Tafel een', zaak: 'Zaak EEN', datum: over(23), tijden: ['19:00'], regel: 'vraag', prijs: 0, link: '' }] }], stil: [], personen: 1 } })); const info = await houdVast(page, '/api/member/vluchten/reisinfo');
+  await page.locator('[data-info]').filter({ hasText: 'WB1' }).click(); let laat = await info.volgende(); const best = page.locator('[data-best]').filter({ hasText: 'Alesund' }); await best.locator('[data-best-ja]').click(); await best.locator('[data-aanbod]').waitFor();
+  await laat.continue(); await rust(page); assert.deepEqual([await page.locator('[data-reisinfo]').count(), await best.locator('[data-aanbod]').count()], [0, 1]); info.los();
+  /* een akkoord dat nog loopt, en intussen een andere vlucht gekozen */
+  const wijzig = await houdVast(page, '/api/member/vluchten/order/wijzig'); await kaart.locator('[data-or-wens="annuleer"]').click(); await page.locator('[data-or-ja]').click(); laat = await wijzig.volgende();
+  await tab('bord'); await kies(); await laat.continue(); await meld('Uw order is geannuleerd'); await staat('uw keuze blijft staan als het akkoord binnenkomt'); wijzig.los();
+  /* hetzelfde bij een aanvraag voor persoonlijk vliegen */
+  const charter = await houdVast(page, '/api/member/vluchten/charter'); await tab('charter'); await page.locator('#chBest').fill('Texel'); await page.locator('#chVraag').click(); laat = await charter.volgende();
+  await tab('bord'); await kies(); await laat.continue(); await meld('Aangevraagd'); await staat('en bij een aanvraag'); charter.los();
+  /* twee keer op Terug: alleen het laatste antwoord telt, en wat u daarna kiest blijft staan */
+  const bord = await houdVast(page, BORD); for (let i = 0; i < 2; i++) await page.locator('#orTerug').click(); const [een, twee] = [await bord.volgende(), await bord.volgende()];
+  const [eerste] = await Promise.all([page.waitForResponse(r => r.url().endsWith(BORD)), een.continue()]); await eerste.finished(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  assert.equal(await page.locator('#rzStart').count(), 0, 'nog geen bord dat zo weer wordt vervangen'); await twee.continue(); await kies(); await staat('na het laatste antwoord'); bord.los();
+  /* een ander tabblad dat laadt: het oude bord is weg, dus er valt niets op te tikken */
+  const mijn = await houdVast(page, '/api/member/vluchten/mijn'); await tab('bord'); await page.waitForSelector('#rzStart'); await tab('mijn'); laat = await mijn.volgende();
+  assert.deepEqual([await page.locator('#rzStart').count(), (await page.locator('#inhoud').textContent()).trim()], [0, 'Laden…']); await laat.continue(); await kaart.waitFor(); mijn.los();
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('op Terug getikt en dan toch nog op het formulier dat er nog stond: het bord blijft staan, en er valt niets om', { skip }, async () => {
+  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), haven = { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 }, E = { stoelen: 9, airline: 'Demo Lucht' };
+  const maak = async (b, z) => { const { id } = (await post('/api/lucht/vlucht/maak', b, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { ...E, ...z, id }, lucht); };
+  await maak({ nummer: 'TT1', bestemming: 'Ibiza', datum: over(40), tijd: '13:00' }, { prijs: 9900, aankomst: haven }); await maak({ nummer: 'TT2', soort: 'aankomst', bestemming: 'RTG Airport', datum: over(43), tijd: '18:00' }, { prijs: 9900, vertrek: { ...haven, plaats: 'Ibiza' } });
+  const { ctx, page, fouten } = await open(390, 844), kies = page.locator('[data-rz-kies][aria-label*="TT1"]');
+  const vul = async terug => { await page.locator('#rzStart').click(); await page.waitForSelector('#rzZoek'); await page.locator('#rzNaar').selectOption('Ibiza'); await page.locator('#rzHeen').fill(over(40)); if (terug) await page.locator('#rzTerug').fill(over(43)); };
+  /* eerst komt het bord binnen, daarna pas het antwoord op de laatste tik: daar is dan geen formulier meer voor */
+  const toch = async (weg, tik, pad) => { const bord = await houdVast(page, '/api/member/vluchten/bord'), vraag = await houdVast(page, pad); await page.locator(weg).click(); const b = await bord.volgende(); await tik.click(); const laat = await vraag.volgende();
+    await b.continue(); await page.waitForSelector('#rzStart'); await laat.continue(); await rust(page); assert.deepEqual([await page.locator('#vliegNaar').count(), fouten], [1, []], weg + ' en daarna ' + pad); bord.los(); vraag.los(); };
+  await vul(); await toch('#rzWeg', page.locator('#rzZoek'), '/api/member/vluchten/zoek');
+  await vul(true); await page.locator('#rzZoek').click(); await kies.waitFor(); await toch('#rzWeg', kies, '/api/member/vluchten/zoek');
+  await vul(); await page.locator('#rzZoek').click(); await kies.click(); await page.locator('#rzHeel').click(); await page.waitForSelector('[data-heelreis]'); await toch('#hrTerug', page.locator('#hrPlan'), '/api/mob/heelreis/plan');
+  await ctx.close();
+});
+
+test('het bord zegt hoeveel er later nog komt, en telt een vlucht maar een keer', { skip }, async () => {
+  const { ctx, page, fouten } = await open(390, 844);
+  await page.route('**/api/member/vluchten/bord', async r => { const uit = await r.fetch(), d = await uit.json(); d.meer = 12; await r.fulfill({ response: uit, json: d }); });
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('#vluchtAantal');
+  assert.match(await page.locator('#vluchtAantal').textContent(), /^\d+ op het bord en 12 later$/); assert.match(await page.locator('#inhoud').textContent(), /Later weg\? Dat vindt u met Zoek een reis\./);
+  const kaarten = page.locator('[data-boek]'), namen = await kaarten.evaluateAll(x => x.map(b => b.getAttribute('aria-label'))); assert.ok(namen.length > 1); assert.equal(new Set(namen).size, namen.length, 'elke knop zegt welke vlucht: ' + namen);
+  assert.deepEqual(fouten, []); await ctx.close();
 });
 
 test('persoonlijk vliegen is een aanvraag die Operations bevestigt', { skip }, async () => {

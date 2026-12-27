@@ -69,10 +69,17 @@
   function veld(label, invoer) { return '<label class="ds-veldlabel">' + label + invoer + '</label>'; }
   function opties(lijst) { return lijst.map(function (o) { return '<option' + (o[1] ? ' value="' + o[0] + '"' : '') + '>' + (o[1] || o[0]) + '</option>'; }).join(''); }
 
+  /* De dag van een vlucht, in de taal van het scherm. */
+  function dag(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Intl.DateTimeFormat(document.documentElement.lang || 'nl', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00')) : esc(d); }
+  /* Een plek getypt als "breedte, lengte". Een lege helft is geen nul maar een
+     ontbrekend getal; de server weigert dat dan. */
+  function punt(t) { var x = String(t || '').split(',').map(function (s) { return s.trim() === '' ? NaN : Number(s); }); return x.length === 2 && !isNaN(x[0]) && !isNaN(x[1]) ? x : null; }
   function klik(waar, sel, doe) { $(waar).querySelectorAll(sel).forEach(function (b) { b.addEventListener('click', function () { doe(b); }); }); }
   function stap(p) { return p.catch(function (e) { meld(e.message); }); }
-  var L = { api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
-    veld: veld, opties: opties, klik: klik, stap: stap, C: function () { return C; } };
+  /* Een vlucht wijzigde, maar het bericht aan de reizigers lukte niet: dan staat dat erbij. */
+  function gedaan(tekst) { return function (r) { meld(tekst + (r && r.gemeld === false ? ' Reizigers kregen geen bericht; zij zien het wel bij Mijn reizen.' : '')); }; }
+  var L = { gedaan: gedaan, api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
+    veld: veld, opties: opties, dag: dag, punt: punt, klik: klik, stap: stap, C: function () { return C; } };
   var bord = w.RTGLuchtBord(L), loket = Object.assign(w.RTGLuchtLoket(L), w.RTGLuchtVerkoop(L));
   function rolScherm(rol) {
     UIT = null;   // elk scherm meldt hierna zijn eigen register aan

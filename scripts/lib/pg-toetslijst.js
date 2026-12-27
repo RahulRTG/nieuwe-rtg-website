@@ -19,6 +19,7 @@ const TOETSEN = Object.freeze([
   'test/contactpin-live.pg.test.js',
   'test/boarding-pass.pg.test.js',
   'test/vluchtorder.pg.test.js',
+  'test/reis-opslag.pg.test.js',
   'test/rtf-samen-credential.pg.test.js',
   'test/rtgid-credential.pg.test.js',
   'test/salon-claimcode.pg.test.js',

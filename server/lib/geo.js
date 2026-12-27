@@ -23,4 +23,16 @@ function etaMinutes(meters, mode) {
   return Math.max(1, Math.round((meters / 1000) / kmh * 60));
 }
 
-module.exports = { toRad, haversine, etaMinutes };
+/* Is dit dezelfde luchthaven of hetzelfde station? Twee verkopers schrijven een
+   plek anders ("Parijs CDG", "Charles de Gaulle"). Een luchthaven is groot: liggen
+   hun punten binnen anderhalve kilometer, dan is het een plek, hoe zij hem ook
+   noemen. Twee verschillende stations of havens liggen soms vlak bij elkaar (Gare du
+   Nord en Gare de l'Est: 530 meter); gaat het er aan beide kanten om een, dan is
+   de maat 200 meter. */
+const DICHTBIJ_M = 1500, STATION_M = 200;
+function zelfdePlek(a, b, station = !!(a && b && a.station && b.station)) {
+  const m = haversine(a, b);
+  return m != null && m <= (station ? STATION_M : DICHTBIJ_M);
+}
+
+module.exports = { toRad, haversine, etaMinutes, zelfdePlek };

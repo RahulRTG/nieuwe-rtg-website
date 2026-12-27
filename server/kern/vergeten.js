@@ -39,7 +39,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
   // de sporen naast het lid: sessiecontext, DemocratieOS en de open sessies
   const sporen = require('./vergeten/sporen')({ kern, sessions, forgetSession });
   // de positie van dit lid in de domeinen met een eigen deur
-  const positie = require('./vergeten/positie')(kern);
+  const positie = require('./vergeten/positie')(kern, aanvraagPrivacy);
   const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...aanvraagPrivacy });
   const { wisGesprekkenVan: wisGesprekken, wisSollicitatiechats } = require('./vergeten/gesprekken');
   const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis });
@@ -63,8 +63,14 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
       try { codenaam = liveCodename(sessie) || null; } catch (e) { codenaam = null; }
     }
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
-       wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing. */
-    positie.wisPosities(key, codenaam);
+       wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing.
+       Wachten hoort erbij: op PostgreSQL wist de luchthaven in een eigen
+       transactie, en mislukt die, dan bestaat het account nog en kan het lid het
+       opnieuw vragen. */
+    await Promise.all(Object.values(positie.wisPosities(key, codenaam)));
+    /* Vroeg RTG een andere tafel of kamer aan omdat zijn reis verschoof, en wacht die nog op
+       een ja, dan gaat die aanvraag eraf: voor wie er niet meer is zoekt RTG niet door. */
+    if (aanvraagPrivacy.herstelStop) aanvraagPrivacy.herstelStop(key);
     const teWissen = new Set();
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
        zijn spullen, zijn geheugen, zijn eigen Salon-posts. De lijst met takken

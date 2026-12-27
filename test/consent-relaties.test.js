@@ -88,37 +88,49 @@ test('4. de onvolledigheid van de bron reist mee', () => {
 /* ---------------------------------------------------------------------------
    5. DEZE LAAG TREKT ZELF NIETS IN.
    ------------------------------------------------------------------------- */
-test('5. sluiten loopt rij voor rij langs consentIntrek', () => {
+test('5. sluiten loopt rij voor rij langs consentIntrek', async () => {
   const { f, geintrokken } = opzet([
     rij({ laag: 'a', id: '1', partij: 'zaak7' }),
     rij({ laag: 'b', id: '2', partij: 'zaak7' })
   ]);
-  const uit = f.relatieSluit('user-1', 'zaak7');
+  const uit = await f.relatieSluit('user-1', 'zaak7');
   assert.equal(uit.gesloten, 2);
   assert.deepEqual(geintrokken, [{ laag: 'a', id: '1' }, { laag: 'b', id: '2' }]);
 });
 
-test('5b. een mislukte rij stopt de rest NIET, en wordt gemeld', () => {
+test('5b. een mislukte rij stopt de rest NIET, en wordt gemeld', async () => {
   const { f } = opzet([
     rij({ laag: 'a', id: '1', partij: 'zaak7' }),
     rij({ laag: 'b', id: '2', partij: 'zaak7' }),
     rij({ laag: 'c', id: '3', partij: 'zaak7' })
   ], (b) => (b.laag === 'b' ? { error: 'die laag ligt eruit' } : { ok: true }));
-  const uit = f.relatieSluit('user-1', 'zaak7');
+  const uit = await f.relatieSluit('user-1', 'zaak7');
   assert.equal(uit.gesloten, 2);
   assert.equal(uit.mislukt, 1);
   assert.equal(uit.gedaan.length, 3, 'stoppen bij de eerste fout laat een half gesloten relatie achter');
   assert.match(uit.gedaan.find(g => g.laag === 'b').reden, /eruit/);
 });
 
-test('5c. een storing in een laag laat de rest gewoon doorlopen', () => {
+test('5c. een storing in een laag laat de rest gewoon doorlopen', async () => {
   const { f } = opzet([
     rij({ laag: 'a', id: '1', partij: 'zaak7' }),
     rij({ laag: 'b', id: '2', partij: 'zaak7' })
   ], (b) => { if (b.laag === 'a') throw new Error('stuk'); return { ok: true }; });
-  const uit = f.relatieSluit('user-1', 'zaak7');
+  const uit = await f.relatieSluit('user-1', 'zaak7');
   assert.equal(uit.gesloten, 1);
   assert.equal(uit.mislukt, 1);
+});
+
+test('5d. een laag die nog bezig is telt pas als zij klaar is', async () => {
+  /* De reisverzekeraar schrijft in een transactie en geeft dus een belofte.
+     Zonder het wachten telt een belofte als "gelukt", ook als zij daarna faalt. */
+  const { f } = opzet([
+    rij({ laag: 'a', id: '1', partij: 'zaak7' }),
+    rij({ laag: 'b', id: '2', partij: 'zaak7' }),
+    rij({ laag: 'c', id: '3', partij: 'zaak7' })
+  ], async (b) => { await null; if (b.laag === 'a') throw new Error('stuk'); return b.laag === 'b' ? { status: 409, error: 'al dicht' } : { ok: true }; });
+  const uit = await f.relatieSluit('user-1', 'zaak7');
+  assert.deepEqual(uit.gedaan.map(g => [g.laag, g.gelukt]), [['a', false], ['b', false], ['c', true]]);
 });
 
 /* ---------------------------------------------------------------------------
@@ -150,10 +162,10 @@ test('6c. wat niet intrekbaar is, staat bij "blijft" en niet bij "sluit"', () =>
   assert.ok(g.blijft[0].reden);
 });
 
-test('6d. een onbekende partij geeft 404 en geen lege belofte', () => {
+test('6d. een onbekende partij geeft 404 en geen lege belofte', async () => {
   const { f } = opzet([rij({ partij: 'zaak7' })]);
   assert.equal(f.gevolgenVan('user-1', 'bestaat-niet').status, 404);
-  assert.equal(f.relatieSluit('user-1', 'bestaat-niet').status, 404);
+  assert.equal((await f.relatieSluit('user-1', 'bestaat-niet')).status, 404);
 });
 
 /* ---------------------------------------------------------------------------

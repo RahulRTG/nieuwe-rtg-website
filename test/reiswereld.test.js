@@ -39,7 +39,7 @@ test('de drie domeinen komen samen in een tijdlijn, op datum', () => {
   const w = wereldMet({
     mijnVerblijven: () => [{ id: 'v1', roomName: 'Suite', aankomst: morgen(20), vertrek: morgen(24), status: 'bevestigd' }],
     reisbureau: { mijn: () => [{ ref: 'R1', titel: 'Toscane', bestemming: 'Florence', vertrek: morgen(10), status: 'aangevraagd' }] },
-    lucht: { mijn: () => ({ boekingen: [{ code: 'B1', status: 'geboekt', vlucht: { nummer: 'RT101', bestemming: 'Nice', datum: morgen(3) } }], charters: [] }) }
+    lucht: { mijn: () => ({ boekingen: [{ code: 'B1', status: 'geboekt', vlucht: { soort: 'vertrek', nummer: 'RT101', bestemming: 'Nice', datum: morgen(3) } }], charters: [] }) }
   });
   const r = w.komend('k');
   assert.deepEqual(r.komend.map(x => x.soort), ['vlucht', 'reis', 'verblijf'],
@@ -86,7 +86,7 @@ test('een bron die stilvalt neemt de andere niet mee, en verzwijgt zichzelf niet
   const w = wereldMet({
     mijnVerblijven: () => [{ id: 'v1', roomName: 'Suite', aankomst: morgen(20), vertrek: morgen(24), status: 'bevestigd' }],
     reisbureau: { mijn: () => { throw new Error('reisbureau ligt plat'); } },
-    lucht: { mijn: () => ({ boekingen: [{ code: 'B1', status: 'geboekt', vlucht: { nummer: 'RT101', bestemming: 'Nice', datum: morgen(3) } }], charters: [] }) }
+    lucht: { mijn: () => ({ boekingen: [{ code: 'B1', status: 'geboekt', vlucht: { soort: 'vertrek', nummer: 'RT101', bestemming: 'Nice', datum: morgen(3) } }], charters: [] }) }
   });
   const r = w.komend('k');
   assert.deepEqual(r.komend.map(x => x.soort), ['vlucht', 'verblijf'],
@@ -212,7 +212,7 @@ test('het uur reist mee waar het bestaat, en wordt nergens verzonnen', () => {
   const w = wereldMet({
     mijnVerblijven: () => [{ id: 'v1', roomName: 'Suite', aankomst: morgen(2), vertrek: morgen(4), status: 'bevestigd' }],
     lucht: { mijn: () => ({
-      boekingen: [{ code: 'B1', status: 'geboekt', vlucht: { nummer: 'RT101', bestemming: 'Nice', datum: morgen(1), tijd: '17:30' } }],
+      boekingen: [{ code: 'B1', status: 'geboekt', vlucht: { soort: 'vertrek', nummer: 'RT101', bestemming: 'Nice', datum: morgen(1), tijd: '17:30' } }],
       charters: [{ code: 'C1', soort: 'jet', bestemming: 'Ibiza', datum: morgen(1), tijd: '09:05', status: 'bevestigd' }]
     }) }
   });

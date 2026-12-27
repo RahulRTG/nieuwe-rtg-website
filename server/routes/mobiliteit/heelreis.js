@@ -9,17 +9,17 @@
 module.exports = (kern, { stuur }) => {
   const { app, auth, gegevensStop } = kern;
   const reis = kern.mobiliteitReis;
+  // de weigering staat bij de toets, zoals in routes/mobiliteit.js: zo leest de gastmeter haar tekst
   const geenGast = (req, res) => {
-    if (req.session.tier !== 'guest') return false;
-    res.status(403).json({ error: 'Een hele reis boeken is voor leden.' });
-    return true;
+    if (req.session.tier === 'guest') { res.status(403).json({ error: 'Een hele reis boeken is voor leden.' }); return true; }
+    return false;
   };
   const veilig = async (res, werk) => {
     try { stuur(res, await werk()); }
     catch (e) { res.status(503).json({ error: 'Dit lukte nu niet. Kijk bij Mijn reizen wat er vastligt.' }); }
   };
   // de punten van het plan zijn voor de server; het scherm toont namen
-  const zonderPunten = plan => JSON.parse(JSON.stringify(plan, (k, v) => (k === 'punten' || k === 'aankomst' ? undefined : v)));
+  const zonderPunten = plan => JSON.parse(JSON.stringify(plan, (k, v) => (['punten', 'aankomst', 'lat', 'lng'].includes(k) ? undefined : v)));
 
   app.post('/api/mob/heelreis/plan', auth, (req, res) => {
     if (!geenGast(req, res)) veilig(res, () => zonderPunten(reis.heelPlan(req.session, req.body || {})));

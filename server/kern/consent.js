@@ -37,7 +37,8 @@ module.exports = ({ kern }) => {
   
   /* Intrekken gaat naar de laag die de toestemming beheert. Er staat hier met
      opzet geen eigen vlaggetje: dan zou dit scherm kunnen zeggen dat iets uit
-     staat terwijl de laag zelf het nog toelaat. */
+     staat terwijl de laag zelf het nog toelaat. Het antwoord is dat van de laag:
+     schrijft zij in een transactie, dan is het een belofte en wacht de route. */
   function consentIntrek(key, body, context) {
     if (!contextGeldig(context)) return geweigerd();
     const laag = String(body.laag || '');

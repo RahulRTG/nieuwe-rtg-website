@@ -55,7 +55,9 @@ module.exports = {
           'doorsnede hier wél afdwingt is dat de aanroeper MOET opgeven wat de gever zelf mag: wie ' +
           'zwijgt krijgt een verklaarde weigering in plaats van een mandaat.' },
       intrekken: { stand: 'voert', waar: 'trekIn()' },
-      verlopen: { stand: 'voert', waar: 'geldt() rekent per datum' },
+      verlopen: { stand: 'voert', waar: 'geldt() rekent per datum (./mandaat-geldigheid.js)',
+        opmerking: 'de meter mist dit: `geldt` is afgesplitst naar mandaat-geldigheid.js en de meter ' +
+          'leest voor dit mechanisme alleen mandaat.js. De regel zelf is niet veranderd.' },
       handelen: { stand: 'voert', waar: 'de gateway vraagt het mandaat VOOR de zending wordt opgemaakt',
         opmerking: 'de meter mist dit: het werkwoord heet hier `geldt` en wordt door de aanroeper ' +
           'gebruikt, niet door deze module uitgevoerd.' },

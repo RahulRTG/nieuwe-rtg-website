@@ -7,71 +7,70 @@
 
    HET WERK STAAT OPGESCHREVEN VOOR HET BEGINT. De reis bestaat eerst met de
    stand `bezig` en al zijn onderdelen; daarna krijgt elk onderdeel zijn stand
-   zodra het vastligt. Valt de server halverwege uit, dan staat er precies wat er
-   nog los moet, en `heelHerstel` maakt dat af. Lukt loslaten niet, dan heet de
-   reis `herstel` en niet "mislukt": er staat dan nog iets open.
+   zodra het er is. Valt de server halverwege uit, dan staat er precies wat er
+   nog los moet, en `heelLoslaten` (./heelreis-los) maakt dat af. Lukt loslaten niet,
+   dan heet de reis `herstel` en niet "mislukt": er staat dan nog iets open.
+
+   DE LAATSTE STAP IS EEN VASTLEGGING (rondAf). De order, het geld en het kaartje
+   liggen meteen vast, een rit op PostgreSQL pas aan het eind van het verzoek.
+   Daarom gaan de ritten samen met `geboekt` de opslag in: alles staat er, of de
+   reis heet niet geboekt en alles gaat weer los.
 
    GEBOEKT IS NIET HETZELFDE ALS BEVESTIGD. Een rit is een aanvraag tot een
    chauffeur hem aanneemt; het beeld (./heelreis-beeld) zegt dat per onderdeel. */
 'use strict';
 
-const BEZIG_MS = 2 * 60 * 1000;
-const bevestigd = uit => uit?.ok === true && !uit.error;
-const vastgelegd = uit => bevestigd(uit) && typeof uit.ref === 'string' && !!uit.ref.trim();
-// Alleen een directe, inhoudelijke weigering vóór een onzekere uitkomst.
-const geweigerd = uit => uit?.error && uit.ok !== true && !uit.ref &&
-  Number.isInteger(uit.status) && uit.status >= 400 && uit.status < 500 && ![408, 429].includes(uit.status);
+const { PER_WAGEN } = require('./heelreis-plan');
 
 module.exports = (ctx) => {
-  const { bewerkCollectie, heelPlan, heelKeuze, heelStap, id, nu, klok, notify, schoon, codenaamVan } = ctx;
+  const { bewerkCollectie, heelPlan, heelKeuze, heelStap, id, nu, klok, notify, schoon, codenaamVan, opslag, save, opdrachtMet, kaartMet } = ctx;
   const inzet = werk => bewerkCollectie({ mobHeleReizen: 'lijst' }, data => werk(data.mobHeleReizen));
   const zet = (rid, werk) => inzet(lijst => { const r = lijst.find(x => x.id === rid); if (r) werk(r); return r ? structuredClone(r) : null; });
   const zetDeel = (rid, did, velden) => zet(rid, r => Object.assign(r.onderdelen.find(d => d.id === did), velden));
+  /* Een wijziging die met het antwoord mee vastligt, samen met de ritten die
+     hetzelfde verzoek maakt of annuleert (./heelreis-volg). Los vastleggen zou na
+     een uitval een reis geven die naar een rit wijst die er nooit kwam. */
+  function meeZet(rid, werk) {
+    const r = opslag.bak('mobHeleReizen').find(x => x.id === rid);
+    if (r) { werk(r); save(); }
+  }
+  const { terug, rest, vastgelegd, heelLoslaten } = require('./heelreis-los')({ heelStap, klok, zet, zetDeel });
+  /* Alleen een reis die nog `bezig` is en waarvan alles er is, wordt `geboekt`. Liet het
+     lid hem intussen los, dan is hij dat niet meer. */
+  async function rondAf(r) {
+    const refs = soort => r.onderdelen.filter(d => d.soort === soort).map(d => d.ref);
+    const ritten = refs('taxi').map(ref => JSON.parse(JSON.stringify(opdrachtMet(ref) || null)));
+    if (ritten.includes(null) || refs('kaartje').some(ref => !kaartMet(ref))) return false;
+    return bewerkCollectie({ mobHeleReizen: 'lijst', mobOpdrachten: 'lijst' }, data => {
+      const mijn = data.mobHeleReizen.find(x => x.id === r.id);
+      if (!mijn || mijn.status !== 'bezig') return false;
+      for (const o of ritten) if (!data.mobOpdrachten.some(x => x.ref === o.ref)) data.mobOpdrachten.unshift(o);
+      mijn.status = 'geboekt';
+      return true;
+    });
+  }
 
-  /* Van een gekozen plan naar losse onderdelen, in de volgorde van vastleggen. */
+  /* Van een gekozen plan naar losse onderdelen, in de volgorde van vastleggen.
+     Elk bedrag draagt zijn `bron`. Eerst is dat waar het plan mee rekende: de
+     verkoop van de vlucht, het tarief of de lijn. Zodra een onderdeel vastligt,
+     wijst hij naar de order, de rit of het kaartje zelf (./heelreis-stappen).
+     Beide komen van de server en nooit uit het verzoek. */
   function onderdelenVan(plan, delen) {
-    const uit = [{ id: 'vlucht', soort: 'vlucht', stand: 'open', perStuk: plan.vlucht.prijs, titel: plan.vlucht.nummer + ' naar ' + plan.vlucht.bestemming }];
+    const uit = [{ id: 'vlucht', soort: 'vlucht', stand: 'open', perStuk: plan.vlucht.prijs, bron: plan.vlucht.bron, kenmerk: plan.vlucht.kenmerk, titel: plan.vlucht.nummer + ' naar ' + plan.vlucht.bestemming }];
     const punten = {}, kaartjes = [], zelf = [];
-    for (const e of delen.flatMap(o => o.etappes)) {
-      const basis = { kant: e.kant, anker: e.anker || null, van: e.van, naar: e.naar, vertrekAt: e.vertrekAt, minuten: e.minuten };
+    for (const o of delen) for (const e of o.etappes) {
+      const basis = { kant: e.kant, anker: e.anker || null, wissel: e.wissel || null, landing: e.landing || null, van: e.van, naar: e.naar, vertrekAt: e.vertrekAt, minuten: e.minuten };
       if (e.wijze === 'taxi') for (let i = 1; i <= e.aantal; i++) {
-        const d = Object.assign({ id: e.id + '-t' + i, soort: 'taxi', stand: 'open', titel: 'Taxi', prijs: e.perStuk,
-          reizigers: Math.min(4, plan.aantal - (i - 1) * 4) }, basis);
+        const d = Object.assign({ id: e.id + '-t' + i, soort: 'taxi', stand: 'open', titel: 'Taxi', prijs: e.perStuk, bron: e.bron,
+          reizigers: Math.min(PER_WAGEN, plan.aantal - (i - 1) * PER_WAGEN) }, basis);
         punten[d.id] = e.punten; uit.push(d);
       } else if (e.wijze === 'ov' && e.vooraf) for (let i = 1; i <= e.aantal; i++)
         kaartjes.push(Object.assign({ id: e.id + '-k' + i, soort: 'kaartje', stand: 'open', titel: e.lijn, vervoerder: e.vervoerder,
-          lijnId: e.lijnId, halteVan: e.punten.van.id, halteNaar: e.punten.naar.id, prijs: e.perStuk }, basis));
+          lijnId: e.lijnId, halteVan: e.punten.van.id, halteNaar: e.punten.naar.id, prijs: e.perStuk, bron: e.bron }, basis));
       else zelf.push(Object.assign({ id: e.id, soort: 'zelf', stand: 'zelf', titel: e.wijze === 'ov' ? e.lijn : 'Lopen',
-        prijs: e.wijze === 'ov' ? e.perStuk * e.aantal : 0, doe: e.wijze === 'ov' ? 'Check zelf in; u betaalt onderweg.' : '' }, basis));
+        prijs: e.wijze === 'ov' ? e.perStuk * e.aantal : 0, bron: e.bron, doe: e.wijze === 'ov' ? 'Check zelf in; u betaalt onderweg.' : '' }, basis));
     }
     return { onderdelen: uit.concat(kaartjes, zelf), punten };
-  }
-
-  /* Alles loslaten wat vastligt, achterstevoren. Een onderdeel dat op `bezig`
-     bleef staan (een uitval) wordt eerst herhaald: dan weten we of het er is. */
-  async function terug(session, r, punten) {
-    let open = 0;
-    for (const d of r.onderdelen.slice().reverse()) {
-      if (!['klaar', 'bezig', 'vast'].includes(d.stand)) continue;
-      if (d.stand === 'bezig') {
-        const p = punten && punten[d.id];
-        const alleenZoeken = d.soort === 'taxi' && !p;
-        let uit;
-        try { uit = alleenZoeken ? heelStap.zoekRit(r, d) : await heelStap.legVast(session, r, d, p); } catch (_) { uit = null; }
-        if (alleenZoeken && bevestigd(uit) && uit.afwezig === true && !d.ref) {
-          await zetDeel(r.id, d.id, { stand: 'los' }); continue;
-        }
-        // Een latere weigering of verloren ontvangst bewijst niet dat de
-        // oorspronkelijke poging niets heeft vastgelegd. Dezelfde opdracht blijft open.
-        if (!vastgelegd(uit)) { open++; continue; }
-        d.ref = uit.ref;
-      }
-      let uit;
-      try { uit = await heelStap.laatLos(session, r, d); } catch (e) { uit = { error: 'loslaten lukte niet' }; }
-      if (!bevestigd(uit)) open++;
-      await zetDeel(r.id, d.id, { ref: d.ref, stand: bevestigd(uit) ? 'los' : 'vast' });
-    }
-    return zet(r.id, x => { x.status = open ? 'herstel' : 'mislukt'; });
   }
 
   async function heelBoek(session, body = {}) {
@@ -90,40 +89,39 @@ module.exports = (ctx) => {
     if (plan.error) return plan;
     const keuze = heelKeuze(plan, body);
     if (keuze.error) return keuze;
+    /* Dezelfde prijs maar andere tijden of voorwaarden is ook een andere vlucht. */
+    if (body.kenmerk !== plan.vlucht.kenmerk) return { status: 409, error: 'De tijden of voorwaarden van deze vlucht zijn intussen veranderd. Er is niets geboekt; bekijk de reis opnieuw.' };
     if (Number(body.totaal) !== keuze.totaal) return { status: 409, error: 'De prijs is intussen veranderd. Er is niets geboekt; bekijk de reis opnieuw.' };
 
     const { onderdelen, punten } = onderdelenVan(plan, keuze.delen);
     const v = plan.vlucht;
     const nieuw = { id: id('hr'), key: session.key, codenaam: codenaamVan(session.key), idem, afdruk, status: 'bezig', sinds: klok(), gemaakt: nu(),
-      vluchtId: v.id, aantal: plan.aantal, totaal: keuze.totaal, vertrekAt: v.vertrekAt, aankomstAt: v.aankomstAt || null, onderdelen };
+      vluchtId: v.id, aantal: plan.aantal, totaal: keuze.totaal, bron: 'som:onderdelen', vertrekAt: v.vertrekAt, aankomstAt: v.aankomstAt || null, onderdelen };
     const geclaimd = await inzet(lijst => { const r = eerder(lijst); if (r) return structuredClone(r); lijst.unshift(nieuw); return null; });
     if (geclaimd) return antwoord(geclaimd);
 
+    /* Een onderdeel dat er niet kwam blijft `bezig`. Zei de eigenaar nee, of viel zijn
+       antwoord weg? `terug` vraagt hem of er toch iets ligt, en raadt niet. */
+    let stand = nieuw;
+    const mis = async (wat, titel) => {
+      const r = await terug(session, stand);
+      return { status: r && r.status === 'mislukt' ? 409 : 503, id: nieuw.id, onderdeel: titel || null, error: wat + (r && r.status === 'mislukt'
+        ? ' ' + (rest(r) || 'Alles is teruggedraaid; er is niets geboekt.') : ' Nog niet alles is teruggedraaid. Kijk bij Mijn reizen en kies Afronden.') };
+    };
     for (const d of onderdelen.filter(x => x.soort !== 'zelf')) {
-      await zetDeel(nieuw.id, d.id, { stand: 'bezig' });
+      const begin = await zet(nieuw.id, r => { if (r.status === 'bezig') r.onderdelen.find(x => x.id === d.id).stand = 'bezig'; });
+      if (!begin || begin.status !== 'bezig') return mis('Deze boeking is intussen losgelaten.');
+      stand = begin;
       let uit;
       try { uit = await heelStap.legVast(session, nieuw, d, punten[d.id]); } catch (e) { uit = null; }
-      if (vastgelegd(uit)) { await zetDeel(nieuw.id, d.id, { stand: 'klaar', ref: uit.ref }); continue; }
-      // Een onzekere uitkomst blijft bezig totdat dezelfde eigenaar bewijs geeft.
-      if (geweigerd(uit)) await zetDeel(nieuw.id, d.id, { stand: 'los' });
-      const r = await terug(session, await zet(nieuw.id, () => {}), punten);
-      return { status: r.status === 'herstel' ? 503 : 409, id: nieuw.id, onderdeel: d.titel,
-        error: d.titel + ' lukte niet' + (uit?.error ? ': ' + uit.error : '.') + (r.status === 'herstel'
-          ? ' Nog niet alles is teruggedraaid. Kijk bij Mijn reizen en kies Afronden.' : ' Alles is teruggedraaid; er is niets geboekt.') };
+      if (!vastgelegd(uit)) return mis(d.titel + ' lukte niet' + (uit && uit.error ? ': ' + uit.error : '.'), d.titel);
+      stand = await zetDeel(nieuw.id, d.id, Object.assign({ stand: 'klaar' }, uit.vast)) || stand;
     }
-    await zet(nieuw.id, r => { r.status = 'geboekt'; });
-    notify(session.key, { icon: 'vluchten', title: 'RTG Reizen', body: 'Uw hele reis naar ' + v.bestemming + ' ligt vast in RTG.', scope: 'mobiliteit' });
+    if (!await rondAf(stand)) return mis('De reis kon niet worden vastgelegd.');
+    /* De reis staat vast. Lukt het bericht niet, dan is hij nog steeds geboekt. */
+    try { await notify.vast([[session.key, { icon: 'vluchten', title: 'RTG Reizen', body: 'Uw hele reis naar ' + v.bestemming + ' staat in RTG.' + (onderdelen.some(d => d.soort === 'taxi') ? ' Uw ritten wachten nog op een chauffeur.' : ''), scope: 'mobiliteit' }]]); } catch (e) { /* bij Mijn reizen staat hij gewoon */ }
     return { ok: true, id: nieuw.id };
   }
 
-  /* Een boeking die bleef hangen alsnog netjes loslaten. */
-  async function heelLoslaten(session, rid) {
-    const r = await zet(rid, () => {});
-    if (!r || r.key !== session.key) return { status: 404, error: 'Reis niet gevonden.' };
-    if (r.status === 'bezig' && klok() - r.sinds < BEZIG_MS) return { status: 409, error: 'Deze reis wordt nog geboekt. Probeer het over twee minuten opnieuw.' };
-    if (!['bezig', 'herstel'].includes(r.status)) return { status: 409, error: 'Bij deze reis valt niets los te laten.' };
-    const na = await terug(session, r, null);
-    return na.status === 'herstel' ? { status: 503, error: 'Nog niet alles is teruggedraaid. Probeer het later opnieuw.' } : { ok: true, id: rid };
-  }
-  return { heelBoek, heelLoslaten, heelZet: zet, heelZetDeel: zetDeel, heelInzet: inzet };
+  return { heelBoek, heelLoslaten, heelMeeZet: meeZet };
 };

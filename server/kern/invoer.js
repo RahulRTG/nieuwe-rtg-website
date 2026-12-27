@@ -110,7 +110,7 @@ module.exports.maakInvoer = ({ db, save, bewerkCollectie, crypto, bestandenUploa
      met de onderdelen daarna gebeurt. Ze delen dezelfde bak, en die wordt
      doorgegeven in plaats van overgetikt. */
   const { mijn, weg, mijnRegels, neemOver } = require('./invoer-onderdelen')({
-    bak, save, bewerkCollectie, crypto, nu, schoon });
+    bak, kijk: () => eigen.kijk('reisInvoer'), save, bewerkCollectie, crypto, nu, schoon });
 
   return { invoer: { lees, leesVoor, bevestig, mijn, weg, mijnRegels, neemOver, SOORTEN } };
 };

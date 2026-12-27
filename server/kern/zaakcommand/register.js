@@ -30,6 +30,7 @@
 'use strict';
 
 const { maakRegister, s, eerste } = require('../command/register');
+const { zaakbeeld } = require('../reservering/zaakbeeld');
 
 /* De helpers voor de drie koppelvormen. Ze staan hier los omdat elke soort er
    precies een van gebruikt, en omdat je aan de naam moet kunnen zien hoe een
@@ -85,8 +86,10 @@ function soortenVoor(code, zaakVan) {
       sub: r => [s(r.status), eerste(r, 'kind'), s(r.customerCodename)].filter(Boolean).join(' · '),
       bedrag: r => Number(r.price || 0) },
 
+    /* Een dossier drukt elk veld van een rij af, dus deze soort levert het beeld van
+       de zaak en niet de rij zelf. Schrijven kan hier dus niet: dat is een kopie. */
     { type: 'reservering', label: 'Reservering', meervoud: 'reserveringen', domein: 'boeken',
-      collectie: 'reserveringen', sleutel: 'id', lees: veldVan('reserveringen', code),
+      collectie: 'reserveringen', sleutel: 'id', lees: (db) => veldVan('reserveringen', code)(db).map(zaakbeeld),
       zoek: ['id', 'status', 'naam', 'tijd'],
       titel: r => 'Reservering ' + eerste(r, 'id'),
       sub: r => [s(r.status), s(r.tijd), r.personen ? s(r.personen) + ' pers.' : ''].filter(Boolean).join(' · ') },

@@ -15,7 +15,7 @@ module.exports = ({ LANDEN }) => {
   const REGIOS = ['europa', 'amerika', 'azie', 'afrika', 'oceanie'].map(n => require('./reis/' + n));
 
   const VISUM_LABEL = {
-    geen: 'Geen visum nodig -- vrij verblijf',
+    geen: 'Geen visum nodig, vrij verblijf',
     vrij: 'Visumvrij',
     toestemming: 'Elektronische reistoestemming vooraf aanvragen',
     aankomst: 'Visum bij aankomst',

@@ -17,6 +17,8 @@ function wereld(kaarten = [{ id: 'kaart-1', key: session.key, codenaam: 'code-a'
   const ctx = { KAART_PRODUCTEN: PRODUCTEN, abonnementStand: () => aboStand,
     kaartMet: id => kaarten.find(k => k.id === id), kaartenVan: key => kaarten.filter(k => k.key === key),
     ensureKaartjes() {}, kaartLegacyRuim() {}, schoon: x => String(x || ''), nu: () => iso,
+    /* de collectietransactie: een kopie erin, en bewaard is wat eruit komt */
+    opslag: { lees: () => ({}) }, bewerkCollectie: async (soort, werk) => { const data = { mobKaartjes: structuredClone(kaarten), mobKaartAankopen: {} }, uit = werk(data); kaarten.splice(0, kaarten.length, ...data.mobKaartjes); effecten.bewaren++; return uit; },
     save: () => effecten.bewaren++, logActivity: () => effecten.log++,
     pay: { async boekAsync(b) {
       effecten.boekingen++;
@@ -31,7 +33,7 @@ function wereld(kaarten = [{ id: 'kaart-1', key: session.key, codenaam: 'code-a'
     }
   };
   Object.assign(ctx, geldigheid(ctx));
-  for (const naam of ['heelreis-stappen', 'kaartje-beeld', 'kaartje-gebruik'])
+  for (const naam of ['kaartherstel', 'heelreis-stappen', 'kaartje-beeld', 'kaartje-gebruik'])
     Object.assign(ctx, require('../server/kern/mobiliteit/' + naam)(ctx));
   return { ctx, kaarten, effecten,
     herladen: () => wereld(JSON.parse(JSON.stringify(kaarten)), at) };
@@ -39,8 +41,9 @@ function wereld(kaarten = [{ id: 'kaart-1', key: session.key, codenaam: 'code-a'
 
 for (const [at, verwacht] of [[iso, '2026-12-27 09:05'], [Date.parse(iso), '2026-12-27 09:05'], [0, '1970-01-01 00:00']])
   test('OV-refundtijd: bevestigde tijd ' + JSON.stringify(at) + ' blijft leesbaar na herladen', async () => {
-    const w = wereld(undefined, at), k = w.kaarten[0];
-    assert.equal((await w.ctx.heelStap.laatLos(session, {}, { soort: 'kaartje', ref: k.id })).ok, true);
+    const w = wereld(undefined, at);
+    assert.equal((await w.ctx.heelStap.laatLos(session, { codenaam: 'code-a' }, { soort: 'kaartje', ref: 'kaart-1', vervoerder: 'OV-A', prijs: 250 })).ok, true);
+    const k = w.kaarten[0];
     assert.equal(w.effecten.boekingen, 1);
     assert.equal(k.terugbetaald.at, at);
     assert.equal(k.terugbetaald.boekingRef, 'pay-refund-1');

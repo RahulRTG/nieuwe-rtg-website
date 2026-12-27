@@ -110,6 +110,19 @@ module.exports = function maakOpslag({ db }) {
     return db.data[naam];
   }
 
+  /* LEZEN ZONDER SCHEPPEN, dezelfde regel als in kern/eigencollectie.js: wie
+     alleen opzoekt legt niets aan. Op PostgreSQL is een lege lijst uit een
+     leesverzoek een wijziging zonder opslag, en die weigert de poort. */
+  function lees(naam) {
+    eis(naam);
+    if (!Object.hasOwn(db.data, naam)) return REGISTER[naam].soort === 'lijst' ? [] : {};
+    if (!klopt(naam, db.data[naam])) {
+      throw new Error('mobiliteit/opslag: "' + naam + '" hoort een ' + REGISTER[naam].soort +
+        ' te zijn; weigeren om iets anders als leeg te lezen.');
+    }
+    return db.data[naam];
+  }
+
   /* EEN COLLECTIE VERVANGEN, voor de plekken die echt een nieuwe lijst maken
      (kappen op een maximum, een rij opnieuw opbouwen). Weigert een verkeerde
      vorm: dat is precies het gat waarlangs zo'n zetter een contract laat lekken. */
@@ -143,7 +156,7 @@ module.exports = function maakOpslag({ db }) {
     live: () => db.data.live || {}
   };
 
-  return { bak, kijk, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
+  return { bak, kijk, lees, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

@@ -31,18 +31,47 @@ const WCN = 'Wilma Wegduiker', BCN = 'Bram Bewaard';
 const W = { lat: 52.111, lng: 4.111 }, B = { lat: 51.222, lng: 5.222 };
 const nu = () => new Date().toISOString();
 
+/* Een vlucht met drie stoelen: twee van Wilma, een van Bram. Zij staat ook los op
+   een andere vlucht en op een bevestigd charter; hij heeft een open aanvraag. */
+const lidHash = key => crypto.createHash('sha256').update('rtg-airport-pass-lid-v1|' + key).digest('hex');
+function luchthaven() {
+  const vlucht = (id, extra) => ({ id, nummer: id.toUpperCase(), soort: 'vertrek', bestemming: 'Porto', datum: '2099-01-01', tijd: '15:00', status: 'inchecken', ...extra });
+  const pas = (key, extra) => ({ code_hash: 'c'.repeat(64), onderwerp: { soort: 'boarding-pass', lid_hash: lidHash(key) }, rotatie: 1, ...extra });
+  const boeking = (id, vluchtId, key, codenaam, extra) => ({ id, vluchtId, key, codenaam, status: 'geboekt', stoel: null, koffers: 0,
+    pass_id: null, toegang: null, pass_historie: [], pass_claims: [], at: nu(), ...extra });
+  const order = (id, key, codenaam, reis, ids) => ({ id, key, codenaam, versie: 2, status: 'actief', heen: 'vl1', terug: null, idem: 'hr:' + reis + ':vlucht', start: 'vl1|' + ids.length,
+    reizigers: ids.map((b, i) => ({ nr: i + 1, heen: { boekingen: [b], prijzen: [12900] }, terug: null })), at: nu(),
+    historie: [{ wat: 'Order gemaakt op VL1', at: nu(), wordt: 12900 * ids.length, idem: 'hr:' + reis + ':vlucht' }, { wat: 'Verplaatst naar VL1', at: nu(), idem: 'scherm-' + reis }] });
+  return {
+    vluchten: [vlucht('vl1', { verkoop: { stoelen: 3, prijs: 12900 } }), vlucht('vl2'), vlucht('vl3', { categorie: 'helikopter' })],
+    orders: [order('or1', WILMA, WCN, 'hr1', ['bk1', 'bk2']), order('or2', BRAM, BCN, 'hr2', ['bk3'])],
+    boekingen: [
+      boeking('bk1', 'vl1', WILMA, WCN, { orderId: 'or1', reiziger: 1, status: 'ingecheckt', stoel: '1A', koffers: 1, pass_id: 'bp1', toegang: pas(WILMA),
+        pass_historie: [pas(WILMA, { rotatie: 0, ingetrokken_door: lidHash(WILMA) })] }),
+      boeking('bk2', 'vl1', WILMA, WCN + ' · reiziger 2', { orderId: 'or1', reiziger: 2 }),
+      boeking('bk3', 'vl1', BRAM, BCN, { orderId: 'or2', reiziger: 1, status: 'ingecheckt', stoel: '1B', koffers: 1, pass_id: 'bp3', toegang: pas(BRAM) }),
+      boeking('bk4', 'vl2', WILMA, WCN), boeking('bk5', 'vl3', WILMA, WCN)],
+    koffers: [{ tag: 'RTG-W', vluchtId: 'vl1', boekingId: 'bk1', codenaam: WCN, status: 'ingecheckt' }, { tag: 'RTG-B', vluchtId: 'vl1', boekingId: 'bk3', codenaam: BCN, status: 'ingecheckt' }],
+    lounge: [{ id: 'lg1', lounge: 'salon', boekingId: 'bk1', codenaam: WCN, in: nu(), uit: null }, { id: 'lg2', lounge: 'salon', boekingId: 'bk3', codenaam: BCN, in: nu(), uit: null }],
+    charters: [{ id: 'ch1', code: 'CH-W', soort: 'helikopter', bestemming: 'Mallorca', key: WILMA, codenaam: WCN, status: 'bevestigd', vluchtId: 'vl3', idem: 'charter-wilma' },
+      { id: 'ch2', code: 'CH-B', soort: 'privejet', bestemming: 'Nice', key: BRAM, codenaam: BCN, status: 'aangevraagd', vluchtId: null, idem: 'charter-bram' }],
+    security: [], vips: []
+  };
+}
+
 function zaai() {
   const data = {
     mobOpdrachten: [
       { ref: 'R1', reiziger: WILMA, reizigerCodenaam: WCN, betaler: { soort: 'reiziger', key: WILMA }, notitie: 'bel aan bij Wilma',
         van: { ...W, label: 'Thuis' }, naar: { lat: 52.3, lng: 4.9, label: 'Station' }, positie: { ...W, at: nu() },
-        status: 'onderweg', km: 4, prijs: 12, gebeurtenissen: [{ soort: 'trip.location_updated', ...W, at: nu() }] },
+        status: 'onderweg', km: 4, prijs: 12, gebeurtenissen: [{ soort: 'trip.location_updated', ...W, at: nu() }], heelReis: 'hr1:voor-0:t1' },
       { ref: 'R2', reiziger: BRAM, reizigerCodenaam: BCN, betaler: { soort: 'reiziger', key: BRAM },
-        van: { ...B, label: 'Kantoor' }, naar: { lat: 51.3, lng: 5.3, label: 'Hotel' }, status: 'aangevraagd', gebeurtenissen: [] }
+        van: { ...B, label: 'Kantoor' }, naar: { lat: 51.3, lng: 5.3, label: 'Hotel' }, status: 'aangevraagd', gebeurtenissen: [], heelReis: 'hr2:voor-0:t1' }
     ],
     mobHeleReizen: [{ id: 'hr1', key: WILMA, codenaam: WCN, onderdelen: [] }, { id: 'hr2', key: BRAM, codenaam: BCN, onderdelen: [] }],
     mobReizen: [{ id: 'rs1', key: WILMA, codenaam: WCN, van: { ...W }, etappes: [] }, { id: 'rs2', key: BRAM, codenaam: BCN, van: { ...B }, etappes: [] }],
     mobFavorieten: { [WILMA]: [{ id: 'f1', naam: 'Huis', ...W }], [BRAM]: [{ id: 'f2', naam: 'Werk', ...B }] },
+    luchthaven: luchthaven(),
     veilig: {
       plek: { [WILMA]: { lat: W.lat, lon: W.lng, at: nu() }, [BRAM]: { lat: B.lat, lon: B.lng, at: nu() } },
       vensters: { [WILMA]: { tot: Date.now() + 60000, spoor: [{ lat: W.lat, lon: W.lng }] } },
@@ -103,13 +132,22 @@ function kernVoor(db, orders) {
   };
 }
 
+/* De luchthaven staat niet op de kern van een ledenroute; opzet/routes.js geeft haar
+   vergeetfunctie los mee. Hier dezelfde, met haar echte schrijfweg eronder. */
+function privacyVoor(db) {
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'memory', db: Object.assign(db, { writable: true }), save() {} });
+  const boardingPass = require(path.join(S, 'luchthaven', 'boarding-pass'))({ db, bewerkCollectie, crypto });
+  return require(path.join(S, 'luchthaven', 'vergeten'))({ boardingPass });
+}
+const wis = (db, orders) => Promise.all(Object.values(
+  require(path.join(S, 'vergeten', 'positie'))(kernVoor(db, orders), privacyVoor(db)).wisPosities(WILMA, WCN)));
+
 const tekst = v => JSON.stringify(v);
 const heeftPunt = (v, p) => tekst(v).includes(String(p.lat)) || tekst(v).includes(String(p.lng));
 
-test('na de positiewisser staat er geen plek, sleutel of codenaam van Wilma meer -- en alles van Bram nog wel', () => {
+test('na de positiewisser staat er geen plek, sleutel of codenaam van Wilma meer -- en alles van Bram nog wel', async () => {
   const { db, orders } = zaai();
-  const kern = kernVoor(db, orders);
-  require(path.join(S, 'vergeten', 'positie'))(kern).wisPosities(WILMA, WCN);
+  await wis(db, orders);
 
   /* Bij een melding openbare ruimte is de plek die van het PROBLEEM en blijft
      hij (NAVIGATIE.md N21); daar moet de weg naar Wilma weg zijn, niet de plek. */
@@ -130,16 +168,16 @@ test('na de positiewisser staat er geen plek, sleutel of codenaam van Wilma meer
       assert.equal(tekst(v).includes(WCN), false, tak + ': haar codenaam staat er nog in');
   }
   // en Bram: elke plek van hem is er nog
-  for (const tak of ['mobOpdrachten', 'mobReizen', 'mobHeleReizen', 'mobFavorieten', 'veilig', 'ontmoetDates', 'flitsMeldingen',
+  for (const tak of ['mobOpdrachten', 'mobReizen', 'mobHeleReizen', 'mobFavorieten', 'luchthaven', 'veilig', 'ontmoetDates', 'flitsMeldingen',
     'plaatsLog', 'plaatsWaarnemingen', 'gemeenteMeldingen', 'horeca', 'modeBezorg'])
     assert.ok(heeftPunt(db.data[tak], B) || tekst(db.data[tak]).includes(BCN) || tekst(db.data[tak]).includes(BRAM),
       tak + ': van Bram is ook iets verdwenen');
   assert.ok(heeftPunt(orders, B), 'de bestelling van Bram houdt zijn punt');
 });
 
-test('een gedeeld dossier blijft staan, alleen zonder Wilma', () => {
+test('een gedeeld dossier blijft staan, alleen zonder Wilma', async () => {
   const { db, orders } = zaai();
-  require(path.join(S, 'vergeten', 'positie'))(kernVoor(db, orders)).wisPosities(WILMA, WCN);
+  await wis(db, orders);
   const rit = db.data.mobOpdrachten.find(o => o.ref === 'R1');
   assert.ok(rit, 'de rit is de administratie van de vervoerder en blijft');
   assert.equal(rit.van.label, 'Thuis', 'het label op de factuur blijft');
@@ -158,17 +196,63 @@ test('een gedeeld dossier blijft staan, alleen zonder Wilma', () => {
   assert.equal(db.data.horeca.ZAAK1.rekeningen.r2.bezorg.adres, 'Bramweg 2');
 });
 
+test('een vluchtorder blijft voor de vervoerder staan, zonder Wilma en met dezelfde stoelen', async () => {
+  const { db, orders } = zaai();
+  const R = require(path.join(S, 'luchthaven', 'order-regels'));
+  const vrij = l => l.vluchten.map(v => [R.bezet(l, v.id), R.vrij(l, v)]);
+  const voor = JSON.parse(tekst(db.data.luchthaven));
+  await wis(db, orders);
+  const l = db.data.luchthaven, van = (rij, id) => rij.find(x => x.id === id);
+  assert.deepEqual(vrij(l), vrij(voor), 'geen stoel komt vrij en geen stoel raakt dubbel verkocht');
+  const o = van(l.orders, 'or1');
+  assert.equal(o.status, 'actief', 'een order die nog moet vliegen blijft staan; RTG annuleert niet ongevraagd');
+  assert.deepEqual(o.reizigers, van(voor.orders, 'or1').reizigers, 'met zijn boekingen en prijzen');
+  assert.deepEqual(o.historie.map(h => h.wat), ['Order gemaakt op VL1', 'Verplaatst naar VL1'], 'en wat er wijzigde');
+  assert.equal(tekst(l.orders.concat(l.charters).filter(x => x.key === null)).includes('"idem"'), false, 'zonder de herhaalsleutels, ook in de historie');
+  // de weg terug: een afdruk van een oplopend nummer rekent men zo uit
+  assert.equal(tekst(l).includes(lidHash(WILMA)), false, 'haar instapkaart draagt nog een afdruk van haar sleutel');
+  const b = van(l.boekingen, 'bk1');
+  assert.deepEqual([b.status, b.stoel, b.koffers, b.toegang], ['ingecheckt', '1A', 1, null], 'stoel en koffer blijven, de instapkaart niet');
+  assert.equal(l.koffers.find(k => k.tag === 'RTG-W').codenaam, '(verwijderd)', 'haar koffer blijft vindbaar op het label');
+  assert.equal(van(l.charters, 'ch1').bestemming, 'Mallorca', 'het charter blijft voor operations');
+  for (const naam of ['orders', 'boekingen', 'charters', 'lounge'])
+    assert.deepEqual(l[naam].filter(x => tekst(x).includes(BCN)), voor[naam].filter(x => tekst(x).includes(BCN)), naam + ': van Bram verandert niets');
+  assert.deepEqual(l.koffers[1], voor.koffers[1]);
+});
+
+test('het nummer van haar hele reis staat nergens meer, dus de rit is niet terug te voeren', async () => {
+  const { db, orders } = zaai();
+  await wis(db, orders);
+  for (const [tak, v] of Object.entries(db.data)) assert.equal(tekst(v).includes('hr1'), false, tak + ': draagt nog het nummer van haar hele reis');
+  assert.equal(db.data.mobOpdrachten.find(o => o.ref === 'R2').heelReis, 'hr2:voor-0:t1', 'de rit van Bram houdt zijn merk');
+});
+
 test('MUTATIE: een wisser die ontbreekt, faalt hardop in plaats van de plek te laten staan', () => {
   const { db, orders } = zaai();
-  const kern = kernVoor(db, orders);
+  const kern = kernVoor(db, orders), positie = require(path.join(S, 'vergeten', 'positie'));
+  assert.throws(() => positie(kern).wisPosities(WILMA, WCN), /lucht\.luchtVergeetLid ontbreekt/);
   delete kern.veiligheidLid;
-  assert.throws(() => require(path.join(S, 'vergeten', 'positie'))(kern).wisPosities(WILMA, WCN), /veiligheidLid\.veiligVergeet ontbreekt/);
+  assert.throws(() => positie(kern, privacyVoor(db)).wisPosities(WILMA, WCN), /veiligheidLid\.veiligVergeet ontbreekt/);
+});
+
+/* Op PostgreSQL wist de luchthaven in een eigen transactie en is haar antwoord een
+   belofte. Wacht de route daar niet op, dan is het account al weg als die
+   transactie mislukt, en kan het lid het niet nog eens vragen. */
+test('mislukt de transactie van de luchthaven, dan faalt de wissing en bestaat het account nog', async () => {
+  const { db, orders } = zaai();
+  let weg = 0, gestopt = 0;
+  const kern = Object.assign(kernVoor(db, orders), { accounts: { deleteUser() { weg++; } }, sessions: new Map(), forgetSession() { weg++; } });
+  Object.assign(db.data, { cvs: { [WILMA]: { kop: 'zeilen' } }, live: {}, posts: [], notifications: {} });
+  const { wisLid } = require(path.join(S, 'vergeten'))(kern, { luchtVergeetLid: async () => { throw new Error('transactie mislukt'); }, herstelStop: () => { gestopt++; } });
+  await assert.rejects(wisLid({ key: WILMA, codename: WCN, account: { id: 901 } }), /transactie mislukt/);
+  assert.equal(weg, 0, 'het account en de sessies zijn er nog'); assert.equal(gestopt, 0, 'en wat RTG voor haar vroeg loopt door');
+  assert.ok(db.data.cvs[WILMA], 'en aan de rest is niet begonnen');
 });
 
 test('de meter leest de tabel, en een rij zonder wisser telt niet', () => {
   const P = require('../scripts/positiestroom');
   const b = P.termijnBronnen();
-  for (const t of ['mobOpdrachten', 'mobReizen', 'mobHeleReizen', 'mobFavorieten', 'veilig', 'ontmoetDates', 'flitsMeldingen',
+  for (const t of ['mobOpdrachten', 'mobReizen', 'mobHeleReizen', 'mobFavorieten', 'luchthaven', 'veilig', 'ontmoetDates', 'flitsMeldingen',
     'plaatsLog', 'plaatsWaarnemingen', 'gemeenteMeldingen', 'weefselZaken', 'horeca', 'orders', 'modeBezorg'])
     assert.ok(b.vergeten.has(t), t + ': de vergeetroute wist hem, maar de meter ziet het niet');
   /* De vorm van de herkenning, nagespeeld op een kopie: een rij waarvan de

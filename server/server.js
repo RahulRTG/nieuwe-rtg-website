@@ -70,7 +70,7 @@ const { AI_TONE, maakAi } = require('./kern/ai');
 const { SHIFT_NAMES, maakPersoneel } = require('./kern/personeel');
 const { HK_STATUSES, POS_METHODS, DOOR_RELOCK_MS, TABLE_STATUSES, ZAAK_OPTIES, maakLeverancier } = require('./kern/leverancier');
 const { maakLid } = require('./kern/lid');
-const { MELDING_SCOPES, maakErvaring } = require('./kern/ervaring');
+const { maakErvaring } = require('./kern/ervaring');
 const { RETAIL_MATEN, RETAIL_SEIZOENEN, maakRetail } = require('./kern/retail');
 const { maakGroothandel } = require('./kern/groothandel');
 const { maakModebezorg } = require('./kern/modebezorg');
@@ -1473,7 +1473,7 @@ const kern = {
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,
-      zetVoorkeur, MELDING_SCOPES
+      zetVoorkeur
     },
     paspoort: {
       paspoortStatus, paspoortVraag, paspoortBeslis, paspoortTrekIn, paspoortBekijk, paspoortIncident,

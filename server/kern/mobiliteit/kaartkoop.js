@@ -7,6 +7,8 @@ const CONTRACT = { mobKaartAankopen: 'kaart', mobKaartjes: 'lijst' };
 const kopie = x => JSON.parse(JSON.stringify(x));
 const conflict = () => ({ status: 409, error: 'Deze herhaalsleutel hoort bij een andere aankoop.' });
 const onzeker = () => ({ status: 503, error: 'De aankoop is nog niet bevestigd. Hervat dezelfde aankoop.' });
+// Een gestaakte aankoop (./kaartherstel) krijgt geen kaartje meer; haar geld gaat terug.
+const gestaakt = () => ({ status: 409, error: 'Deze aankoop ging niet door. Begin een nieuwe aankoop.' });
 const geweigerd = r => r?.error && r.ok !== true && !r.boeking;
 const afwezig = r => r?.status === 404 && r.code === 'PAY_BOEKING_ONBEKEND' && r.onbekend === true && geweigerd(r);
 const halte = h => h ? h.id : null;
@@ -31,6 +33,7 @@ module.exports = ({ bewerkCollectie, pay }) => async (invoer, magBetalen) => {
     if (k) return past(k) ? { ok: true, herhaald: true, kaart: kopie(k) } : conflict();
     if (!Object.hasOwn(data.mobKaartAankopen, kaart.id)) return null;
     const a = data.mobKaartAankopen[kaart.id];
+    if (a?.gestaakt === true) return gestaakt();
     if (!a || a.vergeten || a.versie !== 1) return onzeker();
     if (!past(a.kaart)) return conflict();
     return koopGeldig(a) ? { aankoop: kopie(a) } : onzeker();
@@ -106,6 +109,8 @@ module.exports = ({ bewerkCollectie, pay }) => async (invoer, magBetalen) => {
     if (!bewijs) return onzeker();
     return await transactie(data => {
       const al = lees(data);
+      // Er is betaald: "ging niet door" zou hier zeggen dat er niets is gebeurd.
+      if (data.mobKaartAankopen[kaart.id]?.gestaakt === true) return onzeker();
       if (al?.error || al?.kaart) return al;
       // Intrekking, vergeten of beschadiging tijdens Pay is geen toestemming
       // om vanuit een oude proceskopie de koop opnieuw aan te maken.

@@ -105,12 +105,16 @@ test('op uw bestemming: naar de luchthaven van RTG staat er de stad waar u verbl
 });
 
 test('viel het antwoord op een aanvraag weg, dan gaat dezelfde sleutel nog eens mee; na een ja of een nee een nieuwe', async () => {
-  let k = 0, uit; const gezien = [], weg = Object.assign(new Error('Er kwam geen antwoord.'), { onbekend: true }), nee = new Error('Vol.');
-  const g = deel('vluchten-gevolgen.js', 'RTGVluchtGevolgen', { api: async (...wat) => { gezien.push(wat); if (uit) throw uit; return { ok: true }; } }, { RTGIdem: naam => naam + '-' + (++k) });
-  const vraag = async (hoe, van = '2027-01-10') => { uit = hoe; await g.vraagAnders({ soort: 'verblijf', personen: 2 }, { keuze: 'A:r', van, tot: '2027-01-12' }).then(() => assert.ok(!hoe), e => assert.equal(e, hoe)); return gezien.at(-1)[1].idem; };
+  let k = 0, uit, al = false, zegt; const gezien = [], weg = Object.assign(new Error('Er kwam geen antwoord.'), { onbekend: true }), nee = new Error('Vol.');
+  const g = deel('vluchten-gevolgen.js', 'RTGVluchtGevolgen', { api: async (...wat) => { gezien.push(wat); if (uit) throw uit; return al ? { ok: true, herhaald: true } : { ok: true }; } }, { RTGIdem: naam => naam + '-' + (++k) });
+  const vraag = async (hoe, van = '2027-01-10') => { uit = hoe; await g.vraagAnders({ soort: 'verblijf', personen: 2 }, { keuze: 'A:r', van, tot: '2027-01-12' }).then(t => { zegt = t; assert.ok(!hoe); }, e => { zegt = e.message; assert.equal(e, hoe); }); return gezien.at(-1)[1].idem; };
   const een = await vraag(weg); assert.deepEqual(JSON.parse(JSON.stringify(gezien[0])), ['/api/verblijf', { idem: een, supplierCode: 'A', roomId: 'r', aankomst: '2027-01-10', vertrek: '2027-01-12', personen: 2 }]);
   assert.deepEqual([await vraag(weg), await vraag(weg, '2027-01-11') === een, await vraag(null)], [een, false, een], 'dezelfde vraag houdt zijn sleutel, een andere heeft een eigen');
-  const twee = await vraag(nee), drie = await vraag(null); assert.equal(new Set([een, twee, drie, await vraag(null)]).size, 4, 'er is geantwoord: de volgende vraag is een nieuwe');
+  assert.equal(zegt, 'Aangevraagd; de zaak bevestigt.');
+  const twee = await vraag(nee), hoorde = zegt, drie = await vraag(null); assert.equal(new Set([een, twee, drie, await vraag(null)]).size, 4, 'er is geantwoord: de volgende vraag is een nieuwe'); assert.equal(hoorde, 'Vol.');
+  /* het antwoord op de tweede tik is dat van de eerste: de zaak kan intussen nee gezegd hebben, dus staat er niet dat het nu is aangevraagd */
+  const vier = await vraag(weg); assert.equal(zegt, 'Er kwam geen antwoord. Misschien is het toch gelukt: kijk eerst bij Mijn reizen voordat u iets anders aanvraagt.');
+  al = true; assert.equal(await vraag(null), vier); assert.equal(zegt, 'Deze aanvraag deed u al. Kijk bij Mijn reizen hoe het ervoor staat.'); al = false; assert.notEqual(await vraag(null), vier, 'daarna is het weer een nieuwe aanvraag'); assert.equal(zegt, 'Aangevraagd; de zaak bevestigt.');
 });
 
 test('er is elders iets klaar: het tabblad ververst, maar niet over een voorstel of een ingevulde aanvraag heen', () => {

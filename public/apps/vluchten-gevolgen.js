@@ -42,11 +42,15 @@ w.RTGVluchtGevolgen = function (c) {
   };
   VRAAG.wellness = VRAAG.shopping;
   /* Viel het antwoord weg, dan ligt de aanvraag er misschien al. Tikt u nog eens, dan gaat
-     dezelfde sleutel mee en geeft de server het eerste antwoord, en geen tweede aanvraag. */
+     dezelfde sleutel mee en geeft de server het eerste antwoord, en geen tweede aanvraag.
+     Dat antwoord is van toen: de zaak kan intussen nee gezegd hebben. Dan staat er dus niet
+     dat het nu is aangevraagd. Wie het daarna nog eens vraagt, doet een nieuwe aanvraag. */
   const open = {};
-  async function stuur(v) {
+  async function stuur(v, klaar = 'Aangevraagd; de zaak bevestigt.') {
     const wat = JSON.stringify(v), idem = open[wat] = open[wat] || w.RTGIdem('aanvraag');
-    try { const r = await api(v[0], Object.assign({ idem }, v[1])); delete open[wat]; return r; } catch (e) { if (!e.onbekend) delete open[wat]; throw e; }
+    try { const r = await api(v[0], Object.assign({ idem }, v[1])); delete open[wat]; return r.herhaald ? 'Deze aanvraag deed u al. Kijk bij Mijn reizen hoe het ervoor staat.' : klaar; } catch (e) {
+      if (e.onbekend) e.message = 'Er kwam geen antwoord. Misschien is het toch gelukt: kijk eerst bij Mijn reizen voordat u iets anders aanvraagt.'; else delete open[wat];
+      throw e; }
   }
   async function aanbod(vak, reis) {
     const mijn = vak.beurt = (vak.beurt || 0) + 1; blijf();   // vraagt u het nog eens, dan telt het laatste
@@ -67,7 +71,7 @@ w.RTGVluchtGevolgen = function (c) {
       ja.disabled = true; const klaar = [];
       for (const b of lijst.querySelectorAll('[data-ab]:checked:not(:disabled)')) {
         const i = b.dataset.ab, x = items[i], t = lijst.querySelector('[data-abt="' + i + '"]'), v = VRAAG[x.soort](x, t ? t.value : x.tijden[0], r.personen);
-        let tekst; try { await stuur(v); tekst = x.soort === 'club' ? 'U staat op de gastenlijst.' : 'Aangevraagd; de zaak bevestigt.'; b.disabled = true; } catch (e) { tekst = (e.onbekend ? '' : 'Niet gelukt: ') + e.message; }
+        let tekst; try { tekst = await stuur(v, x.soort === 'club' ? 'U staat op de gastenlijst.' : undefined); b.disabled = true; } catch (e) { tekst = (e.onbekend ? '' : 'Niet gelukt: ') + e.message; }
         lijst.querySelector('[data-abs="' + i + '"]').textContent = tekst; klaar.push(x.zaak + ': ' + tekst);
       }
       if (!lijst.isConnected && klaar.length) meld(klaar.join(' '));   // er staat al een nieuwe lijst

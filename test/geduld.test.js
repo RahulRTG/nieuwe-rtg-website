@@ -2,7 +2,9 @@
    - is de opslag even dicht, dan doet dezelfde stap het daarna alsnog, met dezelfde vraag;
    - elke andere fout komt meteen door, en een antwoord dat nee zegt ook;
    - blijft hij weg, dan wacht alles bij elkaar drie seconden, en daarna niemand meer;
-   - een volgende storing krijgt weer geduld, ook als de vorige nooit goed eindigde.
+   - een volgende storing krijgt weer geduld, ook als de vorige nooit goed eindigde;
+   - lukt er een stap, dan is de storing voorbij: tien korte storingen vlak na elkaar zijn
+     er tien, en niet een lange.
    De klok is hier van de proef. Op een echte database: test/reis-tegelijk.pg.test.js.
    Draai los: node --test test/geduld.test.js */
 'use strict';
@@ -41,4 +43,9 @@ test('een volgende storing krijgt weer geduld, en twee stappen om elkaar heen wa
   const w = wereld(t); await assert.rejects(w.stap(999).doe()); w.vooruit(1001);
   assert.equal(await w.stap(3).doe(), 'klaar', 'de vorige storing eindigde nooit, en toch is er weer geduld'); w.vooruit(1001);
   const begin = w.tijd(), binnen = w.stap(999); await assert.rejects(w.geduldig(binnen.doe)(), { code: 'PG_ONGEZOND' }); assert.equal(w.tijd() - begin, 3000);
+});
+
+test('tien korte storingen vlak na elkaar worden allemaal uitgewacht, want ertussen lukte er een stap', async t => {
+  const w = wereld(t), begin = w.tijd(); for (let i = 0; i < 10; i++) { assert.equal(await w.stap(4).doe(), 'klaar', 'storing ' + (i + 1)); w.vooruit(200); }
+  assert.equal(w.tijd() - begin, 10 * (400 + 200));
 });

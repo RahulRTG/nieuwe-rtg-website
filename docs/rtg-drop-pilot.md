@@ -519,3 +519,18 @@ overslaan (`rtg-drop-admission-unit-final.log`, `rtg-drop-admission-http.log`).
 HTTP-fixtures leggen via de bestaande sociale routes een wederzijds akkoord
 vast; de COPY-proef controleert eerst dat een onbekende afzender wordt geweigerd.
 PostgreSQL- en browserhermeting van deze wijziging zijn nog niet afgerond.
+
+
+Op bron `55d1d987fd` slaagde de gecombineerde PostgreSQL-/SQLite-/browserronde
+22/22 zonder overslaan (`rtg-drop-admission-pg-browser.log`). De echte
+HTTP-auditproeven lezen de sociale bron via de nieuwe transactiepoort. De
+geïsoleerde proces-/crashproeven injecteren expliciet een toegelaten contact en
+bewijzen de Bestanden-duurzaamheid, niet sociale clusterisolatie. De Chromium-
+proeven bedienen beide profielen na wederzijdse sociale acceptatie.
+
+De eerste statische ronde na bronhergeneratie vond één registratieprobleem:
+`bestanden-drop-admission.test.js` gebruikte de expliciete duurzame optie zonder
+vermelding in de bestaande toegestane-aanroepenlijst. Die exacte test is nu met
+reden geregistreerd; de productpoort stond al op de lijst. Het mislukte resultaat
+blijft in `rtg-drop-admission-verification.log`; de daaropvolgende registertests
+waren in die ronde nog niet uitgevoerd.

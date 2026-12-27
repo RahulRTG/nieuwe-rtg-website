@@ -1,3 +1,5 @@
+/* New Drop effects require current social admission; contact alone never grants object access.
+   Isolated policy/transaction-port tests; real HTTP coverage lives in the COPY fixtures. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');

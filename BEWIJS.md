@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3742 bestanden en 25178 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3743 bestanden en 25182 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3742 |
-| losse beweringen (`test(...)`) | 25178 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 870 |
+| toetsbestanden | 3743 |
+| losse beweringen (`test(...)`) | 25182 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 871 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 22 |
-| niets van beide | 243 |
+| niets van beide | 244 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3207 bestanden, 24142 beweringen.
+3208 bestanden, 24146 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -360,6 +360,7 @@ toets omvalt.
 | `besluit.test.js` | 11 | gezakt op `!==->===#0` | DE BESLISVRAAG: een vraag, een antwoord, een vorm. Dit huis stelt "mag dit gebeuren" op tientallen plekken en beantwoordt hem elke keer anders. |
 | `bestand-binding.test.js` | 6 | gezakt op `+->-#1` | Opgeslagen bestanden zijn aan hun NAAM gebonden (server/kluis.js). De versleuteling beschermde al de inhoud van een bestand, maar zei niets over welk bestand het was. |
 | `bestanden-bytes.test.js` | 7 | -- | Bestanden must finish its byte and directory flush before publishing metadata. Real temporary files plus controlled syscall failures; not a host power-loss test. |
+| `bestanden-drop-admission.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop-audit.pg.test.js` | 1 | -- | Real HTTP -> member authority -> Bestanden -> PostgreSQL request audit. A failed audit write must roll back a Drop grant/revocation in the same commit. |
 | `bestanden-drop-auth.test.js` | 1 | -- | Real member middleware and Drop route/core; only session/collection I/O is controlled. |
 | `bestanden-drop-close-ui.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

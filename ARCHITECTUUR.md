@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5752 |
-| servermodules (`server/**/*.js`) | 5359 |
+| servermodules (`server/**/*.js`) | 5362 |
 | routebestanden (`server/routes/**`) | 709 |
-| kernmodules (`server/kern/**`) | 3358 |
+| kernmodules (`server/kern/**`) | 3361 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 482 |
-| toetsbestanden (`test/*.test.js`) | 3207 |
+| toetsbestanden (`test/*.test.js`) | 3208 |
 | schermtoetsen (`test/*.e2e.js`) | 535 |
 
 ## 2. De weg van een verzoek

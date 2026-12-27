@@ -8,13 +8,8 @@
 module.exports = (kern) => {
   const { app, db, save, supplierAuth, managerOnly, schoon, logActivity, sseToSupplier, crypto, rtmail } = kern;
 
-  const bak = code => {
-    if (!db.data.campagnes) db.data.campagnes = {};
-    if (!db.data.campagnes[code]) db.data.campagnes[code] = [];
-    return db.data.campagnes[code];
-  };
-  /* KIJKEN ZONDER SCHEPPEN. `bak()` zet het vak van een zaak neer; dat hoort alleen op
-     de weg die er een campagne aan TOEVOEGT. Op elke andere weg geeft dit de echte lijst
+  /* KIJKEN ZONDER SCHEPPEN. Het vak van een zaak ontstaat alleen op de weg die er een
+     campagne aan TOEVOEGT (./prplus-plan.js). Op elke andere weg geeft dit de echte lijst
      (een splice landt in de opslag) of een lege die nergens aan vastzit: wie een campagne
      weghaalt die er niet staat krijgt een 404, en dan blijft er ook niets achter.
      Met PostgreSQL is dit het verschil tussen werken en niet werken: een verzoek dat iets
@@ -23,6 +18,7 @@ module.exports = (kern) => {
   const kijk = code => (db.data.campagnes && Array.isArray(db.data.campagnes[code])) ? db.data.campagnes[code] : [];
 
   const { publiceerRijp } = require('./prplus-klok')(kern, kijk);
+  const zetOpPlanning = require('./prplus-plan')(kern);
   const mag = require('./salon/mag')(kern);
   const { teLang } = require('./salon/postvorm');
   const klok = require('../../lib/klok');
@@ -62,10 +58,8 @@ module.exports = (kern) => {
      wordt geweigerd: een post waar niemand meer naar kijkt mag niet later pas stranden, of
      zonder zijn laatste zin op De Salon staan. De foto wordt nu vastgelegd en niet haar plek
      in de lijst: die schuift op zodra de zaak een andere foto weghaalt.
-     En een gelijk plan is een dubbele klik, geen tweede post. Alleen wat op de planning staat
-     telt: wat is tegengehouden gaat nergens heen, en mag dus wel opnieuw. */
-  const isGelijk = (a, b) => ['soort', 'tekst', 'titel', 'geldigTot', 'photo', 'publiceerOp'].every(v => (a[v] || null) === (b[v] || null));
-  app.post('/api/supplier/pr/plan', supplierAuth, (req, res) => {
+     En een gelijk plan is een dubbele klik, geen tweede post: ./prplus-plan.js. */
+  app.post('/api/supplier/pr/plan', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
     const nee = mag(req.supplier);
@@ -87,11 +81,9 @@ module.exports = (kern) => {
       geldigTot: /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.geldigTot || '')) ? req.body.geldigTot : null,
       photo: photo || null,
       publiceerOp: new Date(op).toISOString(), status: 'gepland', door: req.actor.name, at: new Date().toISOString() };
-    const opPlanning = kijk(code).filter(x => x.status === 'gepland'), dubbel = opPlanning.find(x => isGelijk(x, c));
-    if (dubbel) return res.json({ ok: true, campagne: dubbel, stondAl: true });
-    if (opPlanning.length >= 20) return res.status(409).json({ error: 'Maximaal 20 geplande campagnes tegelijk.' });
-    bak(code).push(c);
-    save();
+    const r = await zetOpPlanning(code, c);
+    if (r.error) return res.status(409).json({ error: r.error });
+    if (r.stondAl) return res.json({ ok: true, ...r });
     logActivity(code, req.actor, 'plande een campagne (' + soort + ') voor ' + moment.momentTekst(c.publiceerOp, req.supplier));
     sseToSupplier(code, 'sync', { scope: 'pr' });
     res.json({ ok: true, campagne: c });

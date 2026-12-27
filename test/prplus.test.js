@@ -288,14 +288,16 @@ test('5. een gelijk plan staat er een keer, ook bij een dubbele klik', async () 
   try {
     const sup = await manager(base), op = new Date(Date.now() + 86400000).toISOString();
     const plan = (meer) => api(base, '/api/supplier/pr/plan', { tekst: 'Vrijdag live muziek.', publiceerOp: op, ...meer }, sup);
-    const lijst = async () => (await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes;
+    // met PostgreSQL delen de toetsen van dit bestand een database: wat al geplaatst is, is niet van deze toets
+    const lijst = async () => (await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes.filter((c) => c.status !== 'geplaatst');
+    const gelogd = async () => (await api(base, '/api/supplier/activity', { aantal: 100 }, sup)).body.activity.filter((x) => /plande een campagne/.test(x.text)).length;
+    const eerder = await gelogd();
     const [een, twee] = await Promise.all([plan(), plan({ tekst: '  Vrijdag live muziek. ' })]);
     assert.deepEqual([een.status, twee.status], [200, 200], JSON.stringify([een.body, twee.body]));
     assert.equal(een.body.campagne.id, twee.body.campagne.id, 'beide antwoorden wijzen dezelfde post aan');
     assert.deepEqual([een.body.stondAl, twee.body.stondAl].filter(Boolean), [true], 'en een van de twee zegt dat hij er al stond');
-    assert.equal((await lijst()).length, 1);
-    const log = (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity.filter((x) => /plande een campagne/.test(x.text));
-    assert.equal(log.length, 1, 'ook het logboek noemt hem een keer');
+    assert.deepEqual((await lijst()).map((c) => c.id), [een.body.campagne.id]);
+    assert.equal(await gelogd() - eerder, 1, 'ook het logboek noemt hem een keer');
 
     /* Een andere tekst, een ander moment, een aanbieding, of een aanbieding met een andere titel. */
     const later = new Date(Date.parse(op) + 60000).toISOString();

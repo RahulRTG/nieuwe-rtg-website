@@ -77,7 +77,7 @@ const INDELING = [
   /* ------------------------------------------------------ TLS: luisteraars */
   { id: 'tls-beleid', fase: 'gepland', dreiging: ['HNDL'],
     doel: 'Het beleid dat bepaalt welke sleuteluitwisseling elke eigen deur en elke eigen client spreekt: X25519MLKEM768 en zijn zusters voorop, met de klassieke krommen erachter voor wie het niet anders kan.',
-    paden: ['server/lib/tls-beleid'],
+    paden: ['server/lib/tls-beleid', 'server/lib/tls-uitkomst'],
     dekt: ['TLS (rol niet opgelost)', 'X25519', 'P-256', 'P-384', 'ECDH', 'DH', 'TLS 1.2 met (EC)DHE'],
     actie: 'RTG_TLS_BELEID=eis op de voordeur zodra bijna elke bezoeker hybride kan; dat is een besluit van de eigenaar, want oudere toestellen komen er dan niet meer in. De klassieke lijst en RTG_TLS_MIN=1.2 vervallen daarna. Lijnen tussen eigen diensten staan nu al op alleen hybride.' },
   { id: 'tls-voordeur', fase: 'gepland', dreiging: ['HNDL'],

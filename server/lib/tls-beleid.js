@@ -156,35 +156,8 @@ function intern(host, env = process.env) {
   return Object.assign(uit, { ecdhCurve: clientGroepen('eis') });
 }
 
-/* Wat er is afgesproken, gelezen aan de CLIENTkant (een server ziet het niet).
-   Node 24 en nieuwer noemt de groep; Node 22 geeft bij een hybride groep een
-   leeg antwoord. Leeg is dus `null` (niet te zeggen) en telt nergens als bewijs. */
-function uitkomst(socket) {
-  const vraag = naam => (socket && socket[naam] && socket[naam]()) || null;   // een gewone socket heeft ze niet
-  const protocol = vraag('getProtocol'), k = vraag('getEphemeralKeyInfo') || {};
-  const klassiek = protocol !== 'TLSv1.3' || k.type === 'ECDH' || k.type === 'DH';
-  return { protocol, groep: k.name || null, hybride: protocol && klassiek ? false : (HYBRIDE.includes(k.name) ? true : null) };
-}
-
-/* Terugvallen naar een derde mag, stil terugvallen niet: een regel per host. */
-const klassiekGemeld = new Set();
-function meldKlassiek(host, socket) {
-  const u = uitkomst(socket);
-  if (u.hybride === false && !klassiekGemeld.has(host) && klassiekGemeld.size < 500) {
-    klassiekGemeld.add(host);
-    console.warn('[tls] ' + host + ' koos ' + u.protocol + ' met een klassieke sleuteluitwisseling (' + (u.groep || 'onbekend') +
-      '); wat nu op die lijn wordt opgenomen, is later te openen.');
-  }
-  return u;
-}
-
-/* Een weigering omdat de overkant geen hybride groep of geen TLS 1.3 kent. Node
-   geeft daar per laag een andere code voor (EPROTO via https, ERR_SSL_... via
-   tls), dus code en tekst tellen allebei mee. */
-function weigertHybride(e) {
-  return /handshake[ _]failure|protocol[ _]version|unsupported[ _]protocol|no[ _]suitable[ _]key[ _]share/i
-    .test(String((e && e.code) || '') + ' ' + String((e && e.message) || ''));
-}
+// Wat een lijn werd, de melding bij een klassieke en de weigering: ./tls-uitkomst.js.
+const { uitkomst, meldKlassiek, weigertHybride } = require('./tls-uitkomst')(HYBRIDE);
 
 module.exports = { HYBRIDE, STANDEN, keur, kanHybride, runtime, serverGroepen, clientGroepen,
   inkomend, inkomendMail, extern, intern, uitkomst, meldKlassiek, weigertHybride };

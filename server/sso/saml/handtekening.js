@@ -68,8 +68,7 @@ function gelijk(a, b) {
 }
 
 /* Van een certificaat (PEM of kale base64) naar een publieke sleutel. Een te korte
-   RSA-sleutel valt hier al af: bij het instellen met een 400, en bij een
-   koppeling die er al stond met de reden in het logboek. */
+   RSA-sleutel valt af: bij het instellen (400) en bij elke inlog (logboek). */
 function sleutelUit(certificaat) {
   const ruw = String(certificaat || '').trim();
   if (!ruw) throw new Error('deze koppeling heeft geen ondertekencertificaat; dan valt er niets te controleren');
@@ -82,7 +81,7 @@ function sleutelUit(certificaat) {
     '. Vraag de provider om een nieuw certificaat en zet dat bij de koppeling');
   return sleutel;
 }
-/* Voor het overzicht van de beheerder: waarom dit certificaat niemand binnenlaat. */
+/* Voor de beheerder: waarom dit certificaat niemand toelaat. */
 function certificaatBezwaar(certificaat) {
   try { sleutelUit(certificaat); return null; } catch (e) { return e.message; }
 }

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3762 bestanden en 25286 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3764 bestanden en 25291 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3762 |
-| losse beweringen (`test(...)`) | 25286 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 872 |
+| toetsbestanden | 3764 |
+| losse beweringen (`test(...)`) | 25291 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 873 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 24 |
-| niets van beide | 261 |
+| niets van beide | 263 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3224 bestanden, 24247 beweringen.
+3226 bestanden, 24252 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3109,6 +3109,8 @@ toets omvalt.
 | `wereldwortels.test.js` | 8 | gezakt op `===->!==#0` | De kleine wortels: negen dingen die elk hun eigen domein openen. Geen ketens maar een oproep per stuk -- daarom een module en geen negen werelden. |
 | `werk-bij-inloggen.test.js` | 1 | gezakt op `liegpoort /api/` | Een account voor alles: je logt in op je RTG-account en je werk-app staat er meteen. Geen tweede inlog, geen pincode, geen rol kiezen. |
 | `werk-lezen-zonder-scheppen.test.js` | 6 | gezakt op `expliciete bronmutatie` | Werkelijke handlers en goedkeuringsberekening, geen HTTP-montageclaim. Alleen de toegangsgrens en infrastructuur zijn in deze proef vervangen. |
+| `werk-overdracht-account.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `werk-overdracht-account.test.js` | 3 | -- | Route-boundary tests: the real WorkOS HTTP chain is qualified separately. |
 | `werk-overdracht-bevestiging.pg.test.js` | 1 | -- | Existing WorkOS HTTP owner and PostgreSQL request commit. The fixture uses development member tokens: this proves persistence, not RTG account login. |
 | `werk-overdracht-bevestiging.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werk-overdracht-http.test.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3125,7 +3127,7 @@ toets omvalt.
 | `werkcontext-crash.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontext-duurzaam.test.js` | 2 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontext-productie.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `werkcontext-quotum.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `werkcontext-quotum.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontract-concern-bron.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontract-concern-http.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontract-employment.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

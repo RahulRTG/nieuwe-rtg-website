@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T08:28:54.219Z",
-  "commit": "46eaa1cc95",
+  "op": "2026-12-27T08:49:26.898Z",
+  "commit": "86e642466b",
   "boomVuil": false,
-  "boomAnders": 215,
+  "boomAnders": 213,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -7559,13 +7559,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/overdracht/beeld",
-   "bestand": "server/bedrijf/overdracht-routes.js:13",
+   "bestand": "server/bedrijf/overdracht-routes.js:28",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/overdracht/wijzig",
-   "bestand": "server/bedrijf/overdracht-routes.js:17",
+   "bestand": "server/bedrijf/overdracht-routes.js:32",
    "staat": "bewaakt",
    "wacht": "poort"
   },

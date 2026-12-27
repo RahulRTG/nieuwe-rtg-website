@@ -26,7 +26,7 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
    SHA256(UTF8('rtg-motor-bron-v1\n' + per bestand: pad + NUL + SHA256(bytes) + LF)).
    Geen build/meetregister: root bindt deze afdruk vóór/na zijn geslaagde build
    en de SHA256 van de resulterende binary in de bestaande meetbijlage. */
-function motorBronAfdruk() {
+function motorBronBestanden() {
   const bestanden = ['motor/Cargo.toml', 'motor/Cargo.lock'];
   function loop(rel) {
     for (const naam of fs.readdirSync(path.join(ROOT, rel))) {
@@ -37,7 +37,10 @@ function motorBronAfdruk() {
     }
   }
   loop('motor/src');
-  return sha('rtg-motor-bron-v1\n' + bestanden.sort().map(p => p + '\0' + sha(fs.readFileSync(path.join(ROOT, p))) + '\n').join(''));
+  return bestanden.sort();
+}
+function motorBronAfdruk() {
+  return sha('rtg-motor-bron-v1\n' + motorBronBestanden().map(p => p + '\0' + sha(fs.readFileSync(path.join(ROOT, p))) + '\n').join(''));
 }
 function bouwBinding(opties) {
   if (!opties.bronProef) return null;
@@ -148,4 +151,4 @@ async function startEchteMotor(opties = {}) {
   };
 }
 
-module.exports = { startEchteMotor, MOTOR_BIN: BIN, motorBronAfdruk };
+module.exports = { startEchteMotor, MOTOR_BIN: BIN, motorBronAfdruk, motorBronBestanden };

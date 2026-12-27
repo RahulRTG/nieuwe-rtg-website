@@ -76,13 +76,7 @@ function wisGesprekkenVan(db, key, codenaam) {
          Dat dit lang groen bleef, kwam doordat tussen() de twee sleutels
          alfabetisch zet -- in de toets stond de blijver toevallig vooraan. */
       if (g.door === key) g.door = null;
-      /* En in `meta`: de sleutel waarop een lijn met een zaak (of een paar leden)
-         wordt teruggevonden draagt hun sleutels, met de codenaam ernaast. Het
-         gesprek krijgt een eigen naam; opzoeken op dit lid kan toch niet meer. */
-      if (g.meta && String(g.meta.sleutel || '').split(/[|:]/).includes(key)) {
-        g.meta.sleutel = 'vergeten:' + g.id;
-        if (g.meta.codename) g.meta.codename = '(verwijderd)';
-      }
+      // wat `meta` over hem zegt doet persoonUitGesprek hieronder
       const voor = (berichten[g.id] || []).length;
       berichten[g.id] = (berichten[g.id] || []).filter((m) => m.van !== key);
       berichtenWeg += voor - berichten[g.id].length;

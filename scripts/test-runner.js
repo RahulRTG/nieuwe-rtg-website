@@ -156,7 +156,7 @@ const duurpad = process.env.RTG_TOETSDUUR || path.join(WORTEL, '.toetsduur');
 /* De herkomst van de meting; een plek, en die is scripts/lib/meetbron.js. */
 const BRON = require('./lib/meetbron').bron();
 
-const env = { ...process.env, RTG_ROUTELOG: journaal, RTG_AFBOUW_SLOT_ACTIEF: '1',
+const env = { ...process.env, ...require('./lib/motorbewijs').motorBewijs(WORTEL, process.env), RTG_ROUTELOG: journaal, RTG_AFBOUW_SLOT_ACTIEF: '1',
   NODE_OPTIONS: nodeOpties, RTG_TOETSDUUR: duurpad, RTG_TOETSBRON: BRON };
 const pgSuite = require('./lib/suite-pg');
 /* De incrementele bewijsronde (scripts/evidence.js) geeft een SELECTIE mee, maar

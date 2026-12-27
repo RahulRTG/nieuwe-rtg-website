@@ -1453,3 +1453,14 @@ herstart, auditrollback en bewuste teruggave
 (rtg-drop-handoff-confirmation-pg-final.log). De mislukte eerste ronde blijft in
 rtg-drop-handoff-confirmation-pg.log. De nieuwe proef staat in de reguliere
 PostgreSQL-inventaris.
+
+
+Op bron 4845fc1823 slaagt de gebouwde vervolgmeting 29/29 zonder overslaan:
+19 kern-/HTTP-proeven, twee echte WorkOS-browserketens op 390 en 1440 pixels
+en acht PG-runnerinventarisproeven. Beide uitgeserveerde overdrachtcontrollers
+zijn byte-voor-byte met de minificatie vergeleken; de browserrequest bevat de
+digest uit het getoonde formulier (rtg-drop-handoff-build.log). Het bestaande
+websitebeeld van Organisatie en zijn bronbinding zijn opnieuw opgebouwd.
+Build a079b6ff, 977 scripts, worker rtg-app-de6de345. Dit bewijst de bestaande
+WorkOS-bediening met ontwikkel-lidtokens, geen volledige Drop-HANDOFF-keten,
+productie-accountlogin, camera of geïnstalleerde PWA.

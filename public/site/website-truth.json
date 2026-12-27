@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "1acd8034cd6424e637566d375818116e9edff37c0d6bc6096a05845fa4a6e91a",
+  "sourceHash": "719ad165f2d9b879cb4399a1a6788a3d2f35134e1349b8e303f7abd47762abf8",
   "platform": [
     {
       "id": "organisatie",
@@ -30,7 +30,7 @@
         "Kies een module en zie de lijst plus wat aandacht vraagt; koppel eenmalig uw RTG-account voor agenda, postvak en kluis"
       ],
       "note": "Wat u niet mag zien, staat er niet als lege doos; en wat nergens wordt gemeten, staat er met de reden erbij.",
-      "sourceHash": "8c066dcfde1a7892d8f6b2041ad940131f545e36c22037d3d08b861bf351ffc0"
+      "sourceHash": "408e3ef11e9c458418923c09732a54d607d83e17c4350d632aa1a26bd3e7c7ee"
     },
     {
       "id": "partner",

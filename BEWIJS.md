@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3661 bestanden en 24090 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3662 bestanden en 24091 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3661 |
-| losse beweringen (`test(...)`) | 24090 |
+| toetsbestanden | 3662 |
+| losse beweringen (`test(...)`) | 24091 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 849 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 4 |
-| niets van beide | 140 |
+| niets van beide | 141 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-532 bestanden, 1035 beweringen.
+533 bestanden, 1036 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3377,6 +3377,7 @@ toets omvalt.
 | `leven.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor het werkblad RTG Leven ("Mijn leven" in LivingOS). Vier dingen worden hier tegen een echte server en een echte browser bewaakt: het levens-command-center dat LEVEN.md par. |
 | `levenspas.e2e.js` | 1 | gezakt op `liegpoort /api/` | De levenspas aan de GEZINSKANT (/apps/foundation/mijnbanden.html), in een echte browser. Twee dingen bewaakt deze toets, en ze bestaan allebei alleen op dit niveau. |
 | `leverancier-marketing-ds.e2e.js` | 3 | gezakt op `liegpoort /api/` | Het marketingscherm van een zaak (MARKETING.md par. 4), door een echte browser tegen een echte server; geen API-stubs. |
+| `leverancier-rtmail-ds.e2e.js` | 1 | -- | Zakelijk postvak: echte lokale server, geen externe mail of API-stubs. |
 | `leverancier-service-ds.e2e.js` | 5 | gezakt op `liegpoort /api/` | Twee echte leveranciersflows op dezelfde DS-schil; geen API-stubs. |
 | `library-studio-reader.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `liegend-scherm.e2e.js` | 1 | gezakt op `&&->||#0` | DE SCHERMEN TERWIJL DE BACKEND LIEGT. WAAROM DIT BESTAND ER IS, en het is een gat dat te meten viel. |

@@ -309,3 +309,18 @@ de betaalroute is niet aangeroepen en de server meldt geen uitvoering. Dezelfde
 host is gemeten op 390, 820 en 1440 pixels in drie modi en RTL, met één Edge en
 zonder legacy-stijlbladen. Bewegingsreductie maakt de visuele themameting stabiel.
 Dit bewijst geen echte uitbetaling of volledige productiekwalificatie.
+
+### Vervolg: zakelijk RTmail-postvak
+
+Het postvak van de zaak gebruikt de DS-root, drie kleurmodi en één Edge.
+Berichtlijsten hebben dunne scheidingen en rustige typografie. Opstellen en
+antwoorden worden vanuit de actuele schermbediening aan Edge aangeboden;
+versturen blijft een expliciete handeling in het formulier. De bestaande
+leverancierssessie, afzendercontrole en blokkade op onvertrouwde links blijven
+bij de bestaande postvakcontroller. Formuliervelden hebben gekoppelde labels.
+
+De browserproef gebruikt een geïsoleerde lokale server: via Edge voorbereiden,
+expliciet intern versturen, precies één verzonden bericht teruglezen na herladen
+en werkmail voorbereiden. De host past op 390, 820 en 1440 pixels in licht,
+donker en bordeaux en in RTL. Alleen DS- en fontstijlen zijn actief.
+Dit is geen bewijs van externe e-mailbezorging of productiekwalificatie.

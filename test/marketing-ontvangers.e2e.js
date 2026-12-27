@@ -390,7 +390,10 @@ test('PR Plus: was een ander eerder, dan zegt de kamer dat en klopt haar lijst w
 
 /* DE ECHTE KANTOORKAMER OP EEN TELEFOON, met de stijl van dat scherm zelf. */
 test('PR Plus op 360 breed: elke knop past, en weghalen vraagt het een keer na', { skip }, async () => {
-  await tegengehouden('Een post die op zijn moment niet mocht en een lange regel tekst heeft.');
+  /* een webadres is een woord van de halve bladzijde breed; het staat hier op elke plek waar een post kan staan */
+  const adres = 'Reserveer op https://www.voorbeeldhuis.nl/reserveren/oudjaarsavond-op-het-terras';
+  for (const dagen of [-20 / 86400, 9]) { await post('/api/supplier/pr/plan', { tekst: adres, publiceerOp: new Date(Date.now() + dagen * 86400000).toISOString() }, manager); await planning(); }
+  await tegengehouden('Een post die op zijn moment niet mocht en een lange regel tekst heeft.', adres);
   const { ctx, page, fouten } = await open('/apps/leverancier.html', { viewport: { width: 360, height: 800 },
     storageState: { cookies: [], origins: [{ origin: srv.base, localStorage: [{ name: 'rtg_sup_station', value: 'kantoor' }, { name: 'rtg_lang', value: 'nl' }] }] } });
   try {
@@ -407,6 +410,11 @@ test('PR Plus op 360 breed: elke knop past, en weghalen vraagt het een keer na',
           a.getBoundingClientRect().top < b.getBoundingClientRect().bottom && b.getBoundingClientRect().top < a.getBoundingClientRect().bottom)) };
     }, wortel);
     const heel = { teSmal: [], buiten: [], overElkaar: false };
+    /* en wat er in een rij staat, loopt de kaart niet uit */
+    const eruit = () => page.evaluate(() => [...document.querySelectorAll('#prPlusWortel .st-row > *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > e.closest('.tkc').getBoundingClientRect().right).map((e) => e.innerText));
+    const metAdres = await page.locator('#prPlusWortel .st-row', { hasText: 'Reserveer op' }).count();
+    assert.equal(metAdres, 4, 'meetlat: gepland, niet geplaatst, geplaatst en bij het bereik');
+    assert.deepEqual(await eruit(), []);
     const eerst = await maten('#prPlusWortel .tkc:first-child button');
     assert.ok(eerst.knoppen >= 3, 'meetlat: Opnieuw, weg en Plan in');
     assert.deepEqual({ ...eerst, knoppen: 0 }, { ...heel, knoppen: 0 });
@@ -424,6 +432,10 @@ test('PR Plus op 360 breed: elke knop past, en weghalen vraagt het een keer na',
     await rij.getByRole('button', { name: 'Plan opnieuw' }).click();
     assert.match(await page.locator('#prVervangt').innerText(), /nieuwe versie van/);
     assert.deepEqual({ ...(await maten('#prPlusWortel .tkc:first-child button')), knoppen: 0 }, { ...heel, knoppen: 0 });
+
+    await rijVan(page, 'Reserveer op').getByRole('button', { name: 'Plan opnieuw' }).click();
+    assert.match(await page.locator('#prVervangt').innerText(), /nieuwe versie van .Reserveer op/);
+    assert.deepEqual(await eruit(), [], 'ook niet in de zin bij het formulier');
 
     await weg.click();
     await page.getByRole('button', { name: 'Ja, haal weg' }).click();

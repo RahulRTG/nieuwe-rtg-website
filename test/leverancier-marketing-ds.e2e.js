@@ -661,6 +661,31 @@ test('wat u typt terwijl een verzoek onderweg is, blijft staan', { skip }, async
   } finally { await ctx.close(); }
 });
 
+/* EEN WEBADRES IS EEN WOORD VAN DE HALVE BLADZIJDE BREED. Zonder afbreken trok een post met een adres
+   de hele bladzijde mee, en liep elke zin op een telefoon rechts het scherm uit. */
+test('een webadres in een post maakt de bladzijde op een telefoon niet breder', { skip }, async () => {
+  const adres = 'https://www.voorbeeldhuis.nl/reserveren/oudjaarsavond-op-het-terras', op = new Date(Date.now() + 9 * 86400000).toISOString();
+  for (const [uitgang, extra] of [['salon', { moment: op }], ['extern', {}]]) {
+    const v = (await post('/api/supplier/marketing/balie/voorstel', { soort: 'post', uitgang, concept: 'Reserveer: ' + adres }, buur)).body.voorstel;
+    assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', ...extra }, buur)).status, 200);
+  }
+  const { ctx, page, fouten } = await open(buur, 360);
+  const teBreed = () => page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main p')].filter((p) => p.scrollWidth > p.clientWidth).map((p) => p.innerText)]);
+  try {
+    await page.locator('#balieOud summary').click();
+    await page.waitForFunction((a) => [...document.querySelectorAll('#balie .tekst')].filter((p) => p.textContent.includes(a)).length === 2, adres);   // ingepland, en klaar om zelf te plaatsen
+    assert.deepEqual(await teBreed(), [0]);
+    await page.getByRole('button', { name: 'Planning bekijken' }).click();
+    await page.locator('#stUit [data-regel]', { hasText: 'Reserveer: ' }).waitFor();
+    assert.deepEqual(await teBreed(), [0], 'ook met de planning open');
+    await page.locator('#anaCampagneNaam').fill('Oudjaarsavond');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Zet deze link in uw stuk: http/.test(document.querySelector('#anaCampagneUit').textContent));
+    assert.deepEqual(await teBreed(), [0], 'ook met een campagnelink');
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
 test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip }, async () => {
   const stuk = ['draaiboek', 'beeld', 'teampost', 'analyse'];
   const { ctx, page, fouten } = await open(buur, 820, async (p) => {

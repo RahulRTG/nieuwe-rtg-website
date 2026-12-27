@@ -65,7 +65,7 @@
     const rijen = data.bereik || [];
     return '<div class="tkc"><h3>' + T('pr2.bereik', 'Bereik per bericht') + '</h3>' +
       '<div class="tkc-who">' + T('pr2.bereik.s', 'Wat uw laatste berichten losmaakten op De Salon.') + '</div>' +
-      (rijen.length ? rijen.map(p => '<div class="st-row"><span>' + esc(p.tekst) +
+      (rijen.length ? rijen.map(p => '<div class="st-row"><span class="ds-ondernemen">' + esc(p.tekst) +
         '<span class="sub">' + wanneer(p.at) + ' · ' + p.soort + '</span></span>' +
         '<span class="sub" style="text-align:right;font-variant-numeric:tabular-nums;">♥ ' + p.likes + ' · ' + p.reacties + ' ' + T('mk.reacties', 'Reacties').toLowerCase() +
         (p.claims != null ? '<br>' + p.claims + ' ' + T('mk.claims', 'geclaimd') : '') +

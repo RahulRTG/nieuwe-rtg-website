@@ -21,16 +21,19 @@
     const kort = t => esc(String(t || '').slice(0, 70));
     const knop = (soort, c, tekst, meer) => '<button class="obtn' + (/^(weg|ja)$/.test(soort) ? ' warn' : '') + '" type="button" data-pr' + soort + '="' + esc(c.id) + '"' + (meer || '') + '>' + tekst + '</button>';
 
+    /* Wat de zaak zelf typte, breekt af waar het moet (ds-ondernemen): een webadres is een lang
+       woord, en duwde op een telefoon de knoppen van het scherm. */
+    const span = (html, id) => '<span class="ds-ondernemen"' + (id ? ' id="' + id + '"' : '') + '>' + html + '</span>';
     /* Tekst met knoppen ernaast; op een telefoon komen de knoppen eronder. */
-    const regel = (tekst, knoppen) => '<div class="st-row h-wrap">' + tekst + '<span class="acts">' + knoppen + '</span></div>';
+    const regel = (tekst, knoppen, id) => '<div class="st-row h-wrap">' + span(tekst, id) + '<span class="acts">' + knoppen + '</span></div>';
 
     function rij(c, kop, onder, weer){
-      return '<div class="st-row"><span>' + kop + '<span class="sub">' + onder + '</span></span><span class="acts">' +
+      return '<div class="st-row">' + span(kop + '<span class="sub">' + onder + '</span>') + '<span class="acts">' +
         (weer ? knop('weer', c, T('pr2.weer.k', 'Opnieuw'), ' aria-label="' + T('pr2.weer', 'Plan opnieuw') + '"') : '') +
         knop('weg', c, '✕', ' aria-label="' + T('pr2.weg', 'Haal weg') + '"') + '</span></div>' +
-        '<div data-prvraag="' + esc(c.id) + '" hidden>' + regel('<span id="prv-' + esc(c.id) + '">' + T('pr2.zeker', 'Weghalen?') + ' ' +
-        (c.balie ? T('pr2.zeker.b', 'De tekst staat nog op de marketingbalie.') : T('pr2.zeker.s', 'De tekst komt niet terug.')) + '</span>',
-        knop('ja', c, T('pr2.ja', 'Ja, haal weg')) + knop('nee', c, T('pr2.nee', 'Laat staan'), ' aria-describedby="prv-' + esc(c.id) + '"')) + '</div>';
+        '<div data-prvraag="' + esc(c.id) + '" hidden>' + regel(T('pr2.zeker', 'Weghalen?') + ' ' +
+        (c.balie ? T('pr2.zeker.b', 'De tekst staat nog op de marketingbalie.') : T('pr2.zeker.s', 'De tekst komt niet terug.')),
+        knop('ja', c, T('pr2.ja', 'Ja, haal weg')) + knop('nee', c, T('pr2.nee', 'Laat staan'), ' aria-describedby="prv-' + esc(c.id) + '"'), 'prv-' + esc(c.id)) + '</div>';
     }
 
     function lijst(){
@@ -41,7 +44,7 @@
         met('tegengehouden').map(c => rij(c, kort(c.tekst), T('pr2.tegen', 'niet geplaatst') + ': ' + esc(c.reden) +
           (c.balie ? ' · ' + T('pr2.balie', 'neem hem terug op de marketingbalie') : ''), !c.balie && !c.photo)).join('') +
         gepland.map(c => rij(c, (c.soort === 'deal' ? '<b>' + esc(c.titel) + '</b> · ' : '') + kort(c.tekst), T('pr2.gaat', 'gaat live') + ' ' + wanneer(c.publiceerOp))).join('') +
-        met('geplaatst').slice(-5).reverse().map(c => '<div class="st-row"><span style="opacity:0.65;">✓ ' + kort(c.soort === 'deal' ? c.titel : c.tekst) +
+        met('geplaatst').slice(-5).reverse().map(c => '<div class="st-row"><span class="ds-ondernemen" style="opacity:0.65;">✓ ' + kort(c.soort === 'deal' ? c.titel : c.tekst) +
           '<span class="sub">' + T('pr2.live', 'live sinds') + ' ' + wanneer(c.geplaatstOp) + '</span></span></div>').join('');
     }
     function vorm(){
@@ -59,8 +62,8 @@
     function versieVan(c){
       vervangt = c ? c.id : null;
       const plek = veld('prVervangt');
-      if (plek) plek.innerHTML = !c ? '' : regel('<span>' + T('pr2.versie', 'Dit is de nieuwe versie van') + ' &ldquo;' + kort(c.titel || c.tekst).replace(/\.$/, '') + '&rdquo;. ' +
-        T('pr2.versie.s', 'Plant u hem in, dan gaat de oude uit de lijst.') + '</span>', knop('los', c, T('pr2.los', 'Laat de oude staan')));
+      if (plek) plek.innerHTML = !c ? '' : regel(T('pr2.versie', 'Dit is de nieuwe versie van') + ' &ldquo;' + kort(c.titel || c.tekst).replace(/\.$/, '') + '&rdquo;. ' +
+        T('pr2.versie.s', 'Plant u hem in, dan gaat de oude uit de lijst.'), knop('los', c, T('pr2.los', 'Laat de oude staan')));
     }
     function weer(id){
       const c = campagnes().find(x => x.id === id);

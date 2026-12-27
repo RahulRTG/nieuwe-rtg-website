@@ -336,6 +336,7 @@
     "public/apps/leverancier-rtmail.html": "test/leverancier-rtmail-ds.e2e.js",
     "public/apps/concierge.html": "test/conciergelusscherm.e2e.js",
     "public/apps/attenties.html": "test/aandacht-ds.e2e.js",
-    "public/apps/table.html": "test/table-ds.e2e.js"
+    "public/apps/table.html": "test/table-ds.e2e.js",
+    "public/apps/garderobe.html": "test/garderobe-ds.e2e.js"
   }
 }

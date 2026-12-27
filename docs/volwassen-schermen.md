@@ -371,3 +371,17 @@ server bevestigt dat het menu behouden blijft. Drie kleurmodi op 390, 820 en
 1440 pixels, RTL, één Edge en uitsluitend DS/fontstijlen zijn gecontroleerd.
 De bestaande domeintests blijven groen. Geen externe reservering, verzending
 of productiekwalificatie wordt hiermee geclaimd.
+
+### Vervolg: Garderobe en vakcontacten
+
+Garderobe gebruikt de DS-root, drie kleurmodi en één Edge. Kledingstukken en
+vakcontacten worden via de bestaande ledenroutes bewaard. Edge biedt de twee
+bewaaracties; invoervelden en verwijderknoppen hebben toegankelijke namen.
+Het adresboek benoemt expliciet dat toevoegen geen bericht of opdracht verstuurt.
+
+De lokale browserketen bewaart een kledingstuk via Edge en een vakcontact via
+het formulier, leest beide na herladen terug en verwijdert alleen het kledingstuk.
+De server bevestigt dat het vakcontact behouden blijft. Drie kleurmodi op 390,
+820 en 1440 pixels, RTL, één Edge en uitsluitend DS/fontstijlen zijn gecontroleerd.
+De zes gerichte browser- en domeintests slagen. Mobiel en desktop zijn visueel
+bekeken. Dit is lokale validatie, geen externe levering of productiekwalificatie.

@@ -76,11 +76,10 @@
   /* Dezelfde tekst als losse knopen in `el`, voor een scherm dat de inhoud van een ander
      nooit als HTML schrijft (public/apps/browser.html). */
   function vul(el, tekst) {
-    var doc = el.ownerDocument;
     el.textContent = '';
     stukken(tekst).forEach(function (s) {
-      if (!s.pad) { el.appendChild(doc.createTextNode(s.tekst)); return; }
-      var a = doc.createElement('a');
+      if (!s.pad) { el.appendChild(document.createTextNode(s.tekst)); return; }
+      var a = document.createElement('a');
       a.className = 'ds-huislink'; a.href = s.pad; a.textContent = s.tekst;
       a.setAttribute('data-huislink', '');
       el.appendChild(a);

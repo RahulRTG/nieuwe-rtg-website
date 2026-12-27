@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T14:35:00.978Z",
-    "commit": "d81cfddc4e",
+    "op": "2026-12-27T14:55:43.019Z",
+    "commit": "a99792aa03",
     "boomVuil": false,
     "boomAnders": 2,
     "instrument": "scripts/gastsplitsing.js",
@@ -705,12 +705,12 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:706",
+      "plek": "server/server.js:704",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:732",
+      "plek": "server/server.js:730",
       "soort": "vertakt",
       "zegt": null
     }

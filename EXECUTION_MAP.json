@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T14:36:56.849Z",
-   "commit": "d81cfddc4e",
+   "op": "2026-12-27T14:57:30.287Z",
+   "commit": "a99792aa03",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6724,7 +6724,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "ad8022b922aec98b",
+  "ROUTEBRON.json": "56188e1cdb62ce44",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -70957,7 +70957,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 106,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70970,7 +70970,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 33,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -70983,7 +70983,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 56,
+    "regel": 60,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70996,7 +70996,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 91,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

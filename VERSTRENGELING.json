@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T14:35:01.586Z",
-    "commit": "d81cfddc4e",
+    "op": "2026-12-27T14:55:43.665Z",
+    "commit": "a99792aa03",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/verstrengeling.js",
@@ -68298,20 +68298,20 @@
     },
     {
       "van": "ingang:supplier",
-      "naar": "domein:dienstidentiteit",
+      "naar": "domein:salon",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
-      "gewicht": 1,
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
     },
     {
       "van": "ingang:supplier",
-      "naar": "domein:salon",
+      "naar": "domein:dienstidentiteit",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
-      "gewicht": 2,
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T02:53:56.827Z",
-    "commit": "f129c9cd2",
+    "op": "2026-12-27T03:13:11.351Z",
+    "commit": "c4f0a26a2",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -11257,6 +11257,7 @@
         "test/ovhalte.test.js",
         "test/ovincheckcode.test.js",
         "test/ovkaart-betalingsbewijs.test.js",
+        "test/ovkaart-herhaalbinding.test.js",
         "test/ovkaart-status.test.js",
         "test/ovkaart.test.js",
         "test/ovroutes-ds.e2e.js",
@@ -13243,6 +13244,9 @@
           "pad": ".release/pr-voorbereiding/f3c62977-0b00-479c-bb7e-05aed59bfe0b"
         },
         {
+          "pad": ".release/pr-voorbereiding/f3ffd4c1-0f13-420d-b4c0-9c5f46dbf536"
+        },
+        {
           "pad": ".release/pr-voorbereiding/f90a9d6b-d8a7-499b-bb76-072923a9dad2"
         },
         {
@@ -14939,7 +14943,7 @@
       },
       {
         "naam": "projectie",
-        "plekken": 860,
+        "plekken": 862,
         "domeinen": 317,
         "alsVeld": 54,
         "vrij": false,

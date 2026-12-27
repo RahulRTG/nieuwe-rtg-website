@@ -118,9 +118,9 @@ test('de reis op PostgreSQL: lezen maakt niets aan, een vertraging blijft staan,
         const [r] = await mijn(); assert.ok(r && r.status !== 'geboekt', 'het lid ziet dat er iets openstaat'); assert.equal((await boek('tik: ' + naam)).status, 409, 'dezelfde tik boekt niets bij');
         assert.deepEqual(await goed('/api/mob/heelreis/loslaten', { id: r.id }, lid), { ok: true, id: r.id });
         const slot = await geld(); assert.equal(tel(slot.terug), tel(slot.betaald), 'elke cent is terug'); assert.deepEqual(slot.betaald, tussen.betaald, 'en opruimen kocht niets opnieuw');
-        assert.deepEqual([await mijn(), (await bak('mobKaartjes') || []).length, (await bak('mobOpdrachten') || []).filter(o => o.heelReis && o.status !== 'geannuleerd').length], [[], 0, 0]);
+        assert.deepEqual([await mijn(), (await bak('mobKaartjes') || []).filter(k => !(k.terugbetaald && k.terugbetaald.volledig)).length, (await bak('mobOpdrachten') || []).filter(o => o.heelReis && o.status !== 'geannuleerd').length], [[], 0, 0], 'geen reis, geen kaartje dat nog geldt, geen rit');
         assert.ok((await bak('luchthaven')).orders.every(o => o.status === 'geannuleerd'), 'de plaatsen op de vlucht zijn weer vrij');
-        assert.equal((await post('/api/mob/heelreis/loslaten', { id: r.id }, lid)).status, 409);
+        assert.deepEqual(await goed('/api/mob/heelreis/loslaten', { id: r.id }, lid), { ok: true, id: r.id, herhaald: true }, 'viel het antwoord weg, dan mag het nog eens'); assert.deepEqual(await geld(), slot);
       });
 
     const heel = async () => { const [r] = (await bak('mobHeleReizen')).filter(x => x.status === 'geboekt'), k = await bak('mobKaartjes') || [], o = await bak('mobOpdrachten') || [];

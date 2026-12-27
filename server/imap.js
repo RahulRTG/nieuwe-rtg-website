@@ -26,8 +26,9 @@
    WAT DIT WEL EN NIET IS. Dit is een LEESLAAG met vlaggen: SELECT, FETCH,
    SEARCH, STORE en EXPUNGE-loos verplaatsen. Wat er NIET in zit: APPEND (een
    client die post in het postvak schrijft) en IDLE (wachten op nieuwe post).
-   Die twee staan in TAKEN, want een half beloofde IMAP is erger dan geen: een client die APPEND probeert en een fout krijgt, denkt
-   dat zijn concept verloren is.
+   Die twee staan in TAKEN, want een half beloofde IMAP is erger dan geen: een
+   client die APPEND probeert en een fout krijgt, denkt dat zijn concept
+   verloren is.
 
    DE INLOG. Een gewoon wachtwoord werkt hier NIET, en dat is met opzet: een
    mailclient bewaart zijn wachtwoord op schijf, en het RTG-wachtwoord opent

@@ -156,9 +156,9 @@ logboeken, energie-instellingen): `scripts/mac/LEESMIJ.md`. Weghalen kan met
 | Variabele | Waarom |
 |---|---|
 | `NODE_ENV=production` | Zet demo uit, https-redirect + HSTS aan |
-| `RTG_ENC_KEY` | Versleuteling-at-rest. 64 hex-tekens (`openssl rand -hex 32`). **Zonder dit weigert iedere productiestart; er is geen plaintext-override.** |
-| `RTG_VAULT_KEY` | De sleutel van de identiteitskluis (echte naam, e-mail, telefoon). 64 hex-tekens. **Zonder dit weigert de start.** Staat hij niet in de omgeving, dan maakt de server hem als bestand `vault.key` in de datamap — naast `rtg.db`. Wie die map steelt heeft dan de data én de sleutel, en zijn de codenamen weer namen. Hoort uit een secrets manager te komen |
-| `RTG_SECRET_KEY` | Ondertekent de sessietokens. 64 hex-tekens. **Zonder dit weigert de start**, om dezelfde reden: anders komt `secret.key` naast de database te liggen, en kan wie hem heeft zelf geldige sessies maken |
+| `RTG_ENC_KEY` | Versleuteling-at-rest. 64 hex-tekens (`openssl rand -hex 32`). **Zonder dit weigert iedere productiestart; er is geen plaintext-override.** Vervangen kan alleen met de oude sleutel in `RTG_ENC_RING`, en overzetten gaat met `npm run opslagsleutel`: zie `DATALEK.md`, stap 1 |
+| `RTG_VAULT_KEY` | De sleutel van de identiteitskluis (echte naam, e-mail, telefoon). 64 hex-tekens. **Zonder dit weigert de start.** Staat hij niet in de omgeving, dan maakt de server hem als bestand `vault.key` in de datamap — naast `rtg.db`. Wie die map steelt heeft dan de data én de sleutel, en zijn de codenamen weer namen. Hoort uit een secrets manager te komen. **Vervang deze waarde nooit**: inloggen op e-mail en telefoon hangt eraan. Een nieuwe sleutel komt ernaast met `npm run kluisbeheer -- --roteer` |
+| `RTG_SECRET_KEY` | Ondertekent de sessietokens. 64 hex-tekens. **Zonder dit weigert de start**, om dezelfde reden: anders komt `secret.key` naast de database te liggen, en kan wie hem heeft zelf geldige sessies maken. Na een andere sleutel moet `npm run sessiesleutel -- --afronden` draaien, anders staan nieuwe aanvragen dicht en lopen kantoorsessies door: zie `DATALEK.md`, stap 1 |
 | `OFFICE_CODE` | **Niet meer nodig** (4 oktober 2026): in productie opent de gedeelde kantoorcode niets (B10) en koppelen vraagt een eigen passkey (B24). Gezet = genegeerd, met een regel in het opstartlog |
 | `DATABASE_URL` | PostgreSQL voor gedeelde, multi-instance data. De app kan lokaal op SQLite proefdraaien, maar **go-live weigert zonder PostgreSQL** |
 | `APP_URL` | Vast publiek HTTPS-adres voor herstel-, uitnodigings- en bevestigingslinks. **Zonder dit weigert productie; de Host-kop is nooit een veilige bron.** |
@@ -235,10 +235,14 @@ transactie over alle databases, PostgreSQL en bestandsopslag.
 **De sleutels zitten NIET in de backup, en dat hoort zo.** `vault.key` en
 `secret.key` staan er bewust buiten: zou de sleutel in dezelfde backup zitten,
 dan opent een gestolen backup zichzelf. Dat betekent wel dat de backup in zijn
-eentje waardeloos is. Bewaar `RTG_VAULT_KEY` en `RTG_SECRET_KEY` in een
+eentje waardeloos is. Bewaar `RTG_ENC_KEY`, `RTG_VAULT_KEY` (met de kluisring
+`vault.ring`, als er ooit geroteerd is) en `RTG_SECRET_KEY` in een
 secrets manager, met een tweede kopie ergens waar je erbij kunt als die
 secrets manager onbereikbaar is. Zonder die sleutels krijg je na een herstel
 wel alle accounts terug, maar geen enkele naam: die blijven versleuteld.
+**Bewaar ook elke vervangen sleutel, offline.** Een back-up houdt de sleutel van
+zijn dag. Een back-up van voor een wissel zet je terug met de oude opslagsleutel
+in `RTG_ENC_RING`.
 
 In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 
@@ -262,7 +266,8 @@ nieuwe SQLite-snapshot over een oude database met achtergebleven `-wal`- of
 systemctl stop rtg                      # of: docker compose down
 install -d -m 700 <lege-herstelmap>
 cp -a <datamap>/backups/<datum>/. <lege-herstelmap>/
-export RTG_VAULT_KEY=...  RTG_SECRET_KEY=...   # uit de secrets manager
+export RTG_ENC_KEY=...  RTG_VAULT_KEY=...  RTG_SECRET_KEY=...   # uit de secrets manager
+# Back-up van voor een sleutelwissel: ook RTG_ENC_RING en RTG_VAULT_RING.
 # Configureer RTG_DATA_DIR=<lege-herstelmap> in de gestopte service.
 systemctl start rtg
 ```
@@ -537,6 +542,7 @@ achter de poortwachter, met Postgres en Redis overal aan.**
    `RTG_VAULT_KEY`, `RTG_SECRET_KEY` (en `RTG_ENC_KEY`) op alle instances
    gelijk zijn, anders kan de ene instance de versleutelde naam/e-mail van de
    andere niet lezen en kloppen e-mail-login-hash en sessietokens niet (zie §4).
+   Dat geldt ook voor `RTG_ENC_RING`, `RTG_VAULT_RING` en `RTG_BEARER_RING`.
    **Ook de mediastore moet gedeeld zijn:** zet `RTG_MEDIA_BACKEND=s3` met
    `RTG_MEDIA_S3_*` (AWS S3, Cloudflare R2, MinIO, Backblaze). Salon-foto's en
    snaps staan dan als losse, versleutelde objecten in gedeelde objectopslag i.p.v.

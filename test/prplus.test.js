@@ -65,6 +65,15 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     r = await api(base, '/api/supplier/pr/plan/weg', { id: verWeg }, sup);
     assert.equal(r.status, 200, 'gepland plan weggehaald');
 
+    /* HET LOGBOEK NOEMT HET MOMENT IN DE TIJD VAN DE ZAAK (Ibiza), net als de balie. In de
+       zomer is vijf over tien 's avonds UTC daar al vijf over twaalf, op de volgende dag. */
+    const jaar = new Date().getUTCFullYear() + 1;
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: jaar + '-07-14T22:05:00.000Z' }, sup);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const log = (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity;
+    assert.ok(log.some((x) => x.text === 'plande een campagne (post) voor 15-7-' + jaar + ' om 00:05 uur'), JSON.stringify(log.slice(0, 3)));
+    assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: r.body.campagne.id }, sup)).status, 200);
+
     // een plan dat zo meteen rijp is: het overzicht publiceert het vanzelf
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Vanavond een proeverij aan zee.', publiceerOp: new Date(Date.now() + 800).toISOString() }, sup);
     assert.equal(r.status, 200);

@@ -88,7 +88,7 @@ module.exports = (kern) => {
       publiceerOp: new Date(op).toISOString(), status: 'gepland', door: req.actor.name, at: new Date().toISOString() };
     bak(code).push(c);
     save();
-    logActivity(code, req.actor, 'plande een campagne (' + soort + ') voor ' + c.publiceerOp.slice(0, 16).replace('T', ' '));
+    logActivity(code, req.actor, 'plande een campagne (' + soort + ') voor ' + moment.momentTekst(c.publiceerOp, req.supplier));
     sseToSupplier(code, 'sync', { scope: 'pr' });
     res.json({ ok: true, campagne: c });
   });

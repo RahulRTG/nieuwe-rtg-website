@@ -120,6 +120,9 @@ test('3. Scheduler en Graphic Designer: later naar de PR-klok, met beeld', async
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.match(ok.body.voorstel.uitkomst, /^ingepland op De Salon voor \d+-\d+-\d{4} om \d\d:\d\d uur$/, 'in de tijd van de zaak, niet in UTC');
   assert.equal(ok.body.voorstel.uitgevoerd, false, 'gepland is nog niet naar buiten');
+  const zelfde = ok.body.voorstel.uitkomst.replace('ingepland op De Salon voor ', 'plande via de marketingbalie een Salon-post voor ');
+  const log = (await api('/api/supplier/activity', { aantal: 20 }, manager)).body.activity;
+  assert.ok(log.some((x) => x.text === zelfde), 'het logboek noemt hetzelfde moment als de balie: ' + JSON.stringify(log.slice(0, 2)));
   assert.deepEqual(ok.body.voorstel.gepland, { op: later, stand: 'gepland' });
   const pr = (await api('/api/supplier/pr/overzicht', {}, manager)).body.campagnes;
   const gepland = pr.find((c) => c.balie === v.body.voorstel.id);

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T09:22:03.757Z",
-    "commit": "20f831db9",
+    "op": "2026-12-27T19:50:40.400Z",
+    "commit": "88efc4123",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 0,
     "instrument": "scripts/bewijsladder.js",
-    "node": "v22.24.0",
+    "node": "v26.15.1",
     "profiel": {
       "soort": "referentie",
       "aanwezig": [
@@ -13,7 +13,7 @@
         "cargo",
         "docker",
         "gitref:origin/main",
-        "node:26.15.0",
+        "node:26.15.1",
         "programma:espeak-ng",
         "programma:redis-server",
         "programma:turnserver",
@@ -910,7 +910,7 @@
             "push",
             "workflow_dispatch"
           ],
-          "register": "HOST-CONFIG.json",
+          "register": ".attestation.json",
           "stempel": null,
           "grond": "schrijft",
           "graad": "vermoed"
@@ -2486,7 +2486,7 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "kwalificatie-lokaal.yml:101",
+              "rij": "kwalificatie-lokaal.yml:102",
               "stap": "(zonder naam)",
               "opdracht": "node scripts/kwalificatie.js --lokaal",
               "soortReden": "andere-vorm",

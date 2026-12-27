@@ -45,11 +45,9 @@ async function morgen() {
   await zaakIn();
   for (const l of leden) l.token = (await goed('/api/auth/login', { login: l.email, password: WACHTWOORD, pasApp: 'rtg' })).token;
 }
+const bestel = async (l) => (await goed('/api/order', { supplierCode: 'KIKUNOI', items: [{ id: gerecht.id, qty: 1 }] }, l.token)).order;
 async function koop(l, n) {
-  for (let i = 0; i < n; i++) {
-    const o = (await goed('/api/order', { supplierCode: 'KIKUNOI', items: [{ id: gerecht.id, qty: 1 }] }, l.token)).order;
-    await goed('/api/order/pay', { ref: o.ref }, l.token);
-  }
+  for (let i = 0; i < n; i++) await goed('/api/order/pay', { ref: (await bestel(l)).ref }, l.token);
 }
 const tel = () => goed('/api/supplier/marketing/draaiboek', NURTURE, manager);
 const bonnen = async () => { const r = await goed('/api/supplier/state', {}, manager); return (r.state || r).orders; };
@@ -72,6 +70,8 @@ test.before(async () => {
     await koop(l, i < 7 ? 1 : 2);
     if (i !== 1 && i < 10) await goed('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, l.token);
   }
+  // Anna en Bea zetten er ook een klaar die zij niet betaalden: de zaak ziet die niet
+  for (const l of leden.slice(0, 2)) l.onbetaald = (await bestel(l)).ref;
   await goed('/api/supplier/marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, manager);
   await morgen();
 });
@@ -87,7 +87,19 @@ test('1. een aangemelde klant bestelt en de zaak ziet haar bon: het aantal versp
   assert.equal((await bonnen()).length, eerder + 2, 'terwijl de zaak allebei de bonnen meteen ziet');
 });
 
-test('2. ook de mail van vandaag gaat naar wie gisteren in de regel viel, en het aantal is hetzelfde', async () => {
+/* Annuleert zij vandaag de bestelling van gisteren die zij nooit betaalde, dan leest de zaak
+   dat met haar codenaam. Telde die bon vanaf dat moment ineens mee, dan viel Anna uit de regel
+   en Bea niet, en zei het aantal wie van de twee zich aanmeldde. */
+test('2. wie een nooit betaalde bestelling van gisteren annuleert, laat het aantal ook staan', async () => {
+  const voor = await tel();
+  assert.deepEqual([voor.aantal, voor.aangemeld], [6, 9]);
+  for (const l of leden.slice(0, 2)) {
+    assert.equal((await goed('/api/annuleer', { soort: 'order', ref: l.onbetaald }, l.token)).terugbetaald, 0);
+    assert.deepEqual(await tel(), voor);
+  }
+});
+
+test('3. ook de mail van vandaag gaat naar wie gisteren in de regel viel, en het aantal is hetzelfde', async () => {
   await koop(leden[2], 1); // nu zijn er nog maar vier die een keer kochten: met de stand van nu ging het aantal dicht
   const s = await goed('/api/supplier/marketing/draaiboek/start', { ...NURTURE, onderwerp: 'Tot snel', kern: 'De kaart staat klaar.' }, manager);
   assert.deepEqual([s.aantal, s.tekst], [6, zin(6, 9)]);
@@ -97,7 +109,7 @@ test('2. ook de mail van vandaag gaat naar wie gisteren in de regel viel, en het
   assert.deepEqual([await post(leden[0]), await post(leden[1])], [1, 0]);
 });
 
-test('3. een dag later telt hun tweede bon mee: er zijn er nog vier die een keer kochten, dus geen aantal meer', async () => {
+test('4. een dag later telt hun tweede bon mee: er zijn er nog vier die een keer kochten, dus geen aantal meer', async () => {
   await morgen();
   assert.deepEqual((({ aantal, tekst }) => [aantal, tekst])(await tel()), [null,
     'Wij noemen geen aantal, want er vallen te weinig klanten binnen de regel van dit draaiboek, of juist erbuiten. ' +
@@ -115,7 +127,7 @@ function klanten(orders, boekingen, dag) {
   return Object.fromEntries(rij.map((k) => [k.codenaam, [k.aantal, k.laatste, !!k.gast]]));
 }
 
-test('4. de bon zoals de zaak hem aan het eind van de dag kende', () => {
+test('5. de bon zoals de zaak hem aan het eind van de dag kende', () => {
   const orders = [
     bon('Middag', '2026-12-21T11:00:00Z'),
     bon('Vandaag', '2026-12-22T09:00:00Z'),
@@ -132,7 +144,7 @@ test('4. de bon zoals de zaak hem aan het eind van de dag kende', () => {
   assert.equal(orders[4].paidAt, '2026-12-22T08:00:00Z', 'de bon zelf blijft zoals hij was');
 });
 
-test('5. wie is een klant, en wie van hen kan zich aanmelden', () => {
+test('6. wie is een klant, en wie van hen kan zich aanmelden', () => {
   const wacht = { status: 'wacht-op-betaling', paid: false, paidAt: null };
   assert.deepEqual(klanten([
     bon('Lid', '2026-12-01T11:00:00Z'), bon('Gast', '2026-12-01T11:00:00Z', { customerTier: 'guest' }),
@@ -143,7 +155,25 @@ test('5. wie is een klant, en wie van hen kan zich aanmelden', () => {
   { Lid: [1, '2026-12-01', false], Gast: [1, '2026-12-01', true], Later: [2, '2026-12-05', false], Onbekend: [1, '2026-12-01', true] });
 });
 
-test('6. wat niemand zegt blijft dicht: geen opslag is geen leeg klantenboek, en een mailing zonder merk toont geen aantal', () => {
+/* Vooraf betalen: de bon komt met de betaling bij de zaak binnen. Of hij ooit betaald is, zegt
+   zijn stand van nu niet: een geannuleerde boeking staat weer op onbetaald (kern/ervaring/
+   leden/annuleren.js), en een nooit betaalde bestelling heet na annuleren "geweigerd". */
+test('7. vooraf betalen telt alleen als er ooit betaald is, hoe de bon nu ook staat', () => {
+  const toen = '2026-12-10T11:00:00Z', nooit = { paid: false, paidAt: null };
+  const wie = (meer, later) => klanten([bon('Order', toen, meer), bon('Order', toen, later)], [bon('Boeking', toen, meer), bon('Boeking', toen, later)], DAG);
+  for (const status of ['wacht-op-betaling', 'geweigerd', 'geannuleerd', 'nieuw']) {
+    assert.deepEqual(wie({ ...nooit, status }, { ...nooit, status, geannuleerdDoor: 'lid' }), {}, status);
+  }
+  // betaald en daarna geannuleerd: de zaak heeft hem gezien, dus er verandert niets aan het verleden
+  const terug = { status: 'terugbetaald', refunded: true, refundedAt: '2026-12-22T09:00:00Z' };
+  assert.deepEqual(wie(terug, { ...terug, status: 'geweigerd', paid: false }), { Order: [2, '2026-12-10', false], Boeking: [2, '2026-12-10', false] });
+  // een oude bon zonder betaalmoment of zonder betaaldatum telt zoals hij telde
+  assert.deepEqual(wie({ ...nooit, betaalMoment: undefined, status: 'afgerond' }, { paidAt: undefined }), { Order: [2, '2026-12-10', false], Boeking: [2, '2026-12-10', false] });
+  // achteraf betalen: de zaak zag hem meteen, ook als hij nooit betaald is
+  assert.deepEqual(wie({ ...nooit, betaalMoment: 'achteraf' }, { ...nooit, betaalMoment: 'achteraf', status: 'geweigerd' }), { Order: [2, '2026-12-10', false], Boeking: [2, '2026-12-10', false] });
+});
+
+test('8. wat niemand zegt blijft dicht: geen opslag is geen leeg klantenboek, en een mailing zonder merk toont geen aantal', () => {
   assert.equal(kanalen({ db: () => null }).zaakKanalen.klanten('ZAAK', DAG), null);
   const brieven = [];
   const ingang = kanalen({ db: () => null, rtmail: () => ({ mailing: (b) => { brieven.push(b.aantalDicht); return { ok: true, zending: 'z1', bezorgd: 7 }; } }) }).zaakKanalen;

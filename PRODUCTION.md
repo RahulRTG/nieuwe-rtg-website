@@ -246,9 +246,11 @@ hij dat hij de voordeur niet kent; dat is dus geen meting van de rand.
 
 ### Backup en herstel (oefen dit, geloof het niet)
 
-De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
+De server maakt elke drie kwartier een backup in `<datamap>/backups/<datum>/`, en met
 `RTG_BACKUP_DIR` ook een kopie op een tweede schijf (zie de waarschuwing
-hieronder). Meegekopieerd worden
+hieronder). Er is een map per dag. De eerste ronde van een dag kopieert alles, de rondes
+daarna alleen wat er aan uploads en media veranderde. De vorige versie van de dag blijft
+twee uur opzij staan (`.weg-…`), zodat de back-upcontainer rustig kan inpakken. Meegekopieerd worden
 `db.json`, `rtg.db`, `store.db`, `grootboek.db` en de overige bestanden uit
 `server/opzet/backup-lijst.js`. SQLite maakt per database een zelfstandige
 snapshot via zijn online backup-API, met een integriteitscontrole. Er staat
@@ -294,7 +296,8 @@ In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 - een archief van de laatst atomisch afgeronde app-/mediaback-up;
 - een kopie van het grootboek van de geldmotor;
 - SHA-256-controlesommen over alle artefacten;
-- retentie van standaard 30 dagen.
+- elke drie uur een nieuwe set, 30 dagen bewaard: van de laatste twee dagen alle sets,
+  van elke dag daarvoor de laatste die heel en volledig is.
 
 In de publieke livegang is elke set daarnaast hybride versleuteld en ondertekend
 (klassiek én post-quantum), controleert elke ronde de kopie op de andere locatie,
@@ -379,10 +382,16 @@ op. En de echte tijd tot dienstverlening begint bij het OPMERKEN en het besluit
 om te herstellen -- meestal het langste deel van de keten. Zie `SLO.md`.
 
 **RPO** (hoeveel werk je kwijt bent) volgt uit het back-upritme, niet uit een
-meting: bij een dagelijkse back-up is dat tot 24 uur. Wil je daaronder, dan is
-er vaker back-uppen nodig, of Postgres met point-in-time recovery. In de
-Docker-livegang is dat `RTG_BACKUP_INTERVAL`, en `RTG_BACKUP_RPO_SECONDS` is de
-grens waarboven het alarm gaat.
+meting. Afgesproken is hooguit vier uur. In de Docker-livegang loopt de back-up elke
+drie uur (`RTG_BACKUP_INTERVAL=10800`) en neemt hij een kopie van de app mee die hooguit
+drie kwartier oud is. `RTG_BACKUP_RPO_SECONDS` is de grens waarboven het alarm gaat; leeg
+is dat het interval plus een uur. Wil je onder de vier uur, dan is er Postgres met
+point-in-time recovery nodig.
+
+Staat in een bestaande `deploy/live.env` nog `RTG_BACKUP_INTERVAL=86400`, zet daar dan
+10800. Een uitrol verandert die regel niet; BAK-02 meldt het zolang hij er staat. Reken op
+de tweede locatie op acht sets per dag: daar ruimt RTG niets op, dus kies bij die opslag
+zelf hoe lang ze blijven.
 
 Voor die livegang is er ook een eigen stopwatch. `npm run live:herstelproef` zet een
 echte set met de echte sleutelhouders terug in een losse database en noteert de duur in

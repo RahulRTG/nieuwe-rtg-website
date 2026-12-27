@@ -4,7 +4,7 @@ const verzoek = require('../server/db/verzoekcontext');
 function omgeving() {
   const routes = new Map(), u = { id: 'u1', iban: 'NL91ABNA0417164300', waardeCenten: 12000, omschrijving: 'Drukwerk', begunstigde: 'Drukker', door: { lidId: 'indiener' }, goedkeuringen: [{ id: 'k1', lidId: 'betaler', recht: 'geld.goedkeuren' }] };
   const g = { w: { code: 'W', entiteitId: 'E', uitgaven: { u1: u } }, l: { id: 'betaler', naam: 'Betaler' }, rechten: ['geld', 'werkruimte', 'geld.goedkeuren'] };
-  const ruimtes = { W: g.w };
+  const ruimtes = { W: g.w }; g.w.leden = { betaler: g.l };
   let vrij, calls = 0, vragen = 0, opgeslagen = null, gesloten = false, wijze = { wijze: 'entiteit' };
   let bank = new Promise(resolve => { vrij = resolve; });
   const entiteitBetaal = async () => { calls++; return bank; };

@@ -255,7 +255,7 @@ async function hoofd() {
   schrijfAtoom(ENV_PAD, werkEnvTekstBij(oudTekst, wijzigingen));
   console.log('\n.env.productie is atomair bijgewerkt met rechten 600.');
   console.log(compose
-    ? 'Controleer binnen het Compose-netwerk: docker compose --env-file .env.productie run --rm app npm run golive'
+    ? 'Controleer binnen het Compose-netwerk: docker compose --env-file .env.productie run --rm app node scripts/golive.js'
     : 'Controleer nu: npm run golive');
   if (compose) console.log('Vóór de eerste start: voer EENMALIG npm run motor:init uit. Een restart initialiseert nooit vanzelf.');
   console.log('Rond ook het papierwerk af via de eigenaarspagina; de go-live-keuring blokkeert zolang dat openstaat.');

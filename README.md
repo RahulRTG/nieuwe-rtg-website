@@ -4988,7 +4988,7 @@ datamap, de database of een back-up zonder envelop in handen krijgt, leest nog d
 | `member_dir`, `suppliers_big` en `auditboek*`, alleen in PostgreSQL | accountnummer met codenaam en pas; naam, soort en stad van een zaak; welke handeling, wanneer en door welk accountnummer | zoeken op codenaam loopt in de database, en de keten van het auditboek moet ook buiten de app na te rekenen zijn |
 | `papieren.json` | het papierwerk van RTG, met de bellijst voor een datalek | `npm run papierwerk`, de Docker-controle en de go-livekandidaat lezen het zonder server, en tijdens een datalek is de database misschien niet te vertrouwen. Rechten 0600 |
 | `theater/` | de video's die een maker door RTG laat bewaren | de speler leest er stukken uit. Ze gaan niet mee in de dagback-up |
-| `vrijgave-stand.json`, `vertaalkast/`, `appstore/` en `.complete` | welke functies aanstaan, door welk accountnummer en waarom; vertaalde schermteksten; de bestanden van apps van derden; welke dagback-up af is | hier staan geen gegevens van leden in |
+| `vrijgave-stand.json`, `vertaalkast/`, `appstore/` en `.complete` | welke functies aanstaan, door welk accountnummer en waarom; vertaalde schermteksten; de bestanden van apps van derden; welke dagback-up af is, ook in de vorige versie van een dag (`backups/.weg-…`, twee uur bewaard) | hier staan geen gegevens van leden in |
 | `*.key`, `vault.ring` en `tls/` | de eigen sleutels van losse onderdelen en het TLS-certificaat | de server heeft ze bij de start nodig. Ze gaan niet mee in de dagback-up, en de drie hoofdsleutels moeten in productie uit de omgeving komen |
 
 Een upload staat daarnaast kort leesbaar in `quarantaine/`, zolang de virusscan

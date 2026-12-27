@@ -114,8 +114,10 @@ ongeluk op de server is beland.
 | Na elke wissel van appsleutels, sleutelhouders of envelopsleutels | een nieuwe sleutelset | als hierboven; na een wissel van een appsleutel meldt het techniekbord dat de set verouderd is, na een wissel van houders of envelopsleutels niet |
 | Na elke wijziging van de sleutelmap, een nieuw back-upimage of een nieuwe PostgreSQL | een nieuwe herstelkit | hoofdstuk 4 |
 
-Elke ronde van de back-up controleert zichzelf: de handtekeningen en controlesommen
-van alle sets, de kopie op de andere locatie, en de keten van bewijsstukken. Een
+De back-up loopt elke drie uur en controleert zichzelf: elke ronde de handtekeningen van
+alle sets en elke byte van de nieuwste, en de eerste ronde van de dag elke byte van alle
+sets hier, van de sets op de andere locatie die hier ook nog staan of de laatste van
+hun dag zijn, en de keten van bewijsstukken. Een
 mislukte of afwijkende ronde kleurt BAK-02 op het techniekbord rood en gaat via het
 alarm van RTG Command naar buiten. De laatste ronde staat in `rtg-backup.stand` naast de
 back-ups, en elke ronde in `uitvoeringen/`: een ondertekend stuk dat naar het vorige

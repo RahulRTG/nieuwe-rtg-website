@@ -83,6 +83,9 @@ function sqliteInit() {
     // in WAL/schema omzetten. Er is nog steeds één KV-verbinding.
     beslotenMap(DATA_DIR); besloten(bron.bestand);
     require('../lib/sqlite-gelijktijdigheid')(kvdb);
+    // Wat gewist wordt (een stem na het sluiten, een vergeten lid) blijft anders in
+    // vrijgekomen pagina's leesbaar. Gemeten op 8 MB per save: geen verschil in tijd.
+    kvdb.exec('PRAGMA secure_delete=ON');
     kvdb.exec('PRAGMA journal_size_limit=' + Number(process.env.RTG_SQLITE_WAL_MAX || 8 * 1024 * 1024));
     kvdb.exec('PRAGMA cache_size=-16384');
     return beeld;

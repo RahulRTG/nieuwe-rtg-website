@@ -183,14 +183,15 @@ eigen gaten verzwijgt, erger is dan geen SLO-document.
 
 | Leden | RTO (schijf weg -> lid ingelogd) | RPO |
 |---|---|---|
-| 25.000 | 7,7 s | tot 24 uur |
-| 250.000 | 8,9 s | tot 24 uur |
+| 25.000 | 7,7 s | tot 45 minuten |
+| 250.000 | 8,9 s | tot 45 minuten |
 
 Gemeten op 2 augustus 2026 met `scripts/hersteltijd.js`; zie `PRODUCTION.md` voor
 de voorbehouden (lokale schijf, en de tijd tot het BESLUIT om te herstellen zit
 er niet in -- dat is meestal het langste deel).
 
-Die tabel gaat over de dagback-up op de eigen schijf. De versleutelde back-up van de
+De RPO is geen meting maar volgt uit het ritme: de app maakt elke drie kwartier een
+kopie. Die tabel gaat over de kopie op de eigen schijf. De versleutelde back-up van de
 livegang heeft een eigen meting: `npm run live:herstelproef` zet een echte set terug
 en noteert de duur. BAK-02 op het techniekbord laat de laatste uitslag zien. Een cijfer
 staat hier pas als die proef op de productieserver is gedraaid.
@@ -214,12 +215,13 @@ metingen van 25 ms kan een korte hapering vallen. De uitslag heet daarom "geen
 onderbreking gemeten", en dat onderscheid staat ook in de meetmodule zelf
 (`scripts/lib/chaosmeet.js`, met een toets erop).
 
-De RPO van 24 uur is de zwakste schakel in dit document. Hij volgt uit het
-dagelijkse back-upritme, en hij is niet met code op te lossen: er moet vaker
-een back-up gemaakt worden, of de opslag moet naar Postgres met point-in-time
-recovery. Dat is een keuze met kosten, en dus een besluit van de directie. Wat wordt
-afgesproken hoort in `RTG_BACKUP_RPO_SECONDS` (`deploy/live.env`): is de laatste
-geslaagde back-up ouder, dan gaat het alarm.
+Is de hele server weg, dan gaat er hooguit vier uur werk verloren (besluit van de
+eigenaar, 27 december 2026). De versleutelde back-up loopt elke drie uur en neemt een
+kopie van de app mee die hooguit drie kwartier oud is. Is de laatste geslaagde back-up
+ouder dan vier uur, of zijn de bestanden van de app daarin dat, dan gaat het alarm
+(BAK-02). Dit geldt voor een tweede locatie die elke set meteen krijgt. Minder dan
+vier uur vraagt een database die doorlopend meeloopt; dat is een apart project met
+eigen kosten.
 
 ## Wat wij bij een storing doen
 

@@ -484,8 +484,9 @@ services:
       PGUSER: rtg
       PGDATABASE: rtg
       PGPASSWORD_FILE: /run/secrets/postgres_password
-      RTG_BACKUP_INTERVAL: ${RTG_BACKUP_INTERVAL:-86400}
-      # Het afgesproken maximale gegevensverlies in seconden (RPO). Leeg = het
+      RTG_BACKUP_INTERVAL: ${RTG_BACKUP_INTERVAL:-10800}
+      # Elke drie uur een set, want er mag hooguit vier uur werk verloren gaan.
+      # Dat maximale gegevensverlies in seconden (RPO) staat hieronder. Leeg = het
       # interval plus een uur. Is de laatste goede set ouder, dan is dat rood.
       RTG_BACKUP_RPO_SECONDS: ${RTG_BACKUP_RPO_SECONDS:-}
       RTG_BACKUP_RETENTION_DAYS: ${RTG_BACKUP_RETENTION_DAYS:-30}

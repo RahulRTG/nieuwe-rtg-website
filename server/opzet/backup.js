@@ -1,14 +1,18 @@
 /* ============================================================================
-   DE DAGELIJKSE BACK-UP.
+   DE BACK-UP VAN DE APP.
 
    Stond in server/server.js. Dit is geen bedrading maar een taak op zichzelf --
    de enige plek waar dit huis besluit WAT er bij een herstart terug moet komen
    -- en dat hoort niet verstopt tussen de opstartregels van een bestand van
    tweehonderd kilobyte.
 
-   Draait bij de start en daarna elke vierentwintig uur; het cluster roept hem
+   Draait bij de start en daarna elke drie kwartier (RITME_MS). Bij een ramp mag
+   hooguit vier uur werk verloren gaan (besluit van de eigenaar, 27 december 2026):
+   de versleutelde back-up buiten deze server loopt elke drie uur en neemt de
+   laatste kopie van hier mee. Drie uur en drie kwartier is samen minder dan vier.
+   Er blijft een map per dag; elke ronde vervangt die van vandaag. Het cluster roept hem
    ook aan direct na een overname (zie de cluster-route in server.js), want een
-   server die net het roer heeft gekregen hoort niet een dag te wachten.
+   server die net het roer heeft gekregen hoort niet te wachten.
 
    WAT ERIN HOORT staat in ./backup-lijst.js, op EEN plek. Die
    opsomming stond ooit twee keer letterlijk in backupData -- een keer voor de
@@ -27,6 +31,8 @@ const { STORE } = require('../db/opslag');
 const archiefregels = require('../archiefregels');
 const sqliteSnapshot = require('./backup-sqlite');
 
+const RITME_MS = 45 * 60 * 1000;
+
 // De naam die ../kern/zelfzorg/upgraden.js aan zijn kopie geeft, met de dag erin.
 const UPGRADEKOPIE = /^pre-upgrade-v\d+-(\d{4}-\d{2}-\d{2})T.*\.json$/;
 
@@ -35,64 +41,16 @@ module.exports = function maakBackup(deps) {
 
   const BACKUP_DIR = path.join(DATA_DIR, 'backups');
   // De lijsten staan in ./backup-lijst.js; server/backupstand.js leest ze ook.
-  const { BACKUP_BESTANDEN, BACKUP_MAPPEN, bronVan } = require('./backup-lijst');
+  const { BACKUP_BESTANDEN, BACKUP_MAPPEN, INHOUD_MAPPEN, bronVan } = require('./backup-lijst');
   /* In de vloot is elke groep leider, en met PostgreSQL delen ze een datamap. Dan
      zet alleen de groep om die er ook in archiveert (./kernlaag7b.js). */
   const groep = process.env.RTG_DOMAINS;
   const zetOm = STORE !== 'postgres' || !groep || /\boffice\b/.test(groep);
 
-  /* Een map kopieren, plat en zonder verrassingen: alleen gewone bestanden, een
-     niveau diep per submap. Het archief is een map met maandbestanden, geen boom
-     van symlinks, dus dit is genoeg -- en het weigert netjes wat het niet kent
-     in plaats van er iets van te maken. */
-  function bronType(bron, type, optioneel = false) {
-    let st;
-    try { st = fs.lstatSync(bron); }
-    catch (e) { if (optioneel && e.code === 'ENOENT') return false; throw e; }
-    if (st.isSymbolicLink() || !(type === 'map' ? st.isDirectory() : st.isFile())) {
-      throw new Error('back-upbron is geen reguliere ' + type);
-    }
-    return true;
-  }
-  function kopieerMap(van, naar, optioneel = false) {
-    if (!bronType(van, 'map', optioneel)) return 0;
-    const namen = fs.readdirSync(van, { withFileTypes: true });
-    fs.mkdirSync(naar, { recursive: true, mode: 0o700 });
-    let aantal = 0;
-    for (const d of namen) {
-      const bron = path.join(van, d.name), doel = path.join(naar, d.name);
-      if (d.isDirectory()) aantal += kopieerMap(bron, doel);
-      else if (d.isFile()) {
-        bronType(bron, 'bestand');
-        fs.copyFileSync(bron, doel);
-        try { fs.chmodSync(doel, 0o600); } catch (e) {}
-        aantal++;
-      } else throw new Error('back-upbron bevat een niet-regulier item');
-    }
-    return aantal;
-  }
+  const { bronType, kopieerMap, kopieerInhoud, herstelWissel, vervangAtomisch, ruimVervangen } = require('./backup-kopie')({ fs, path });
 
-  /* Een dagmap wordt pas zichtbaar als alles erin staat. Vroeger schreef de
-     server rechtstreeks naar backups/2026-08-14; een sidecar of beheerder kon
-     die map midden in het kopiëren pakken en hield dan een keurige maar halve
-     back-up over. De .complete-marker en de rename maken "bestaat" nu gelijk
-     aan "afgerond". */
-  function vervangAtomisch(tijdelijk, doel) {
-    const oud = doel + '.vorige';
-    // Herstel eerst een onderbroken wissel van een vorige procescrash.
-    if (!fs.existsSync(doel) && fs.existsSync(oud)) fs.renameSync(oud, doel);
-    fs.rmSync(oud, { recursive: true, force: true });
-    if (fs.existsSync(doel)) fs.renameSync(doel, oud);
-    try {
-      fs.renameSync(tijdelijk, doel);
-      fs.rmSync(oud, { recursive: true, force: true });
-    } catch (e) {
-      if (!fs.existsSync(doel) && fs.existsSync(oud)) fs.renameSync(oud, doel);
-      throw e;
-    }
-  }
-
-  async function vulDagmap(dir, day) {
+  async function vulDagmap(dir, day, eerder) {
+    const begin = klok.datum().toISOString();
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     let aantal = 0;
     const sqliteSnapshots = [];
@@ -109,21 +67,33 @@ module.exports = function maakBackup(deps) {
         aantal++;
       }
     }
-    for (const m of BACKUP_MAPPEN) aantal += kopieerMap(path.join(DATA_DIR, m), path.join(dir, m), true);
+    for (const m of BACKUP_MAPPEN) {
+      const van = path.join(DATA_DIR, m), naar = path.join(dir, m);
+      aantal += INHOUD_MAPPEN.has(m) ? await kopieerInhoud(van, naar, path.join(eerder, m), true) : kopieerMap(van, naar, true);
+    }
     if (!aantal) throw new Error('geen enkel databestand gevonden; lege back-up wordt geweigerd');
-    fs.writeFileSync(path.join(dir, '.complete'), JSON.stringify({ dag: day, klaar: klok.datum().toISOString(), bestanden: aantal, sqliteSnapshots }) + '\n', { mode: 0o600 });
+    fs.writeFileSync(path.join(dir, '.complete'), JSON.stringify({ dag: day, begin, klaar: klok.datum().toISOString(), bestanden: aantal, sqliteSnapshots }) + '\n', { mode: 0o600 });
   }
 
-  function kopieerVoltooideDag(bron, basis, day) {
+  /* De tweede schijf. Uit de afgeronde dag, dus de bron verandert niet meer. */
+  async function kopieerVoltooideDag(bron, basis, day) {
     fs.mkdirSync(basis, { recursive: true, mode: 0o700 });
     const tijdelijk = path.join(basis, '.' + day + '-' + process.pid + '-' + klok.nu());
     const doel = path.join(basis, day);
     fs.rmSync(tijdelijk, { recursive: true, force: true });
     try {
-      kopieerMap(bron, tijdelijk);
+      herstelWissel(doel);
+      ruimVervangen(basis);
+      fs.mkdirSync(tijdelijk, { recursive: true, mode: 0o700 });
+      for (const d of fs.readdirSync(bron, { withFileTypes: true })) {
+        const van = path.join(bron, d.name), naar = path.join(tijdelijk, d.name);
+        if (d.isDirectory()) await kopieerInhoud(van, naar, path.join(doel, d.name));
+        else { bronType(van, 'bestand'); fs.copyFileSync(van, naar); try { fs.chmodSync(naar, 0o600); } catch (e) {} }
+      }
       if (!fs.existsSync(path.join(tijdelijk, '.complete')))
         throw new Error('bronback-up heeft geen .complete-marker');
       vervangAtomisch(tijdelijk, doel);
+      ruimVervangen(basis);
     } catch (e) {
       fs.rmSync(tijdelijk, { recursive: true, force: true });
       throw e;
@@ -158,9 +128,12 @@ module.exports = function maakBackup(deps) {
       const dir = path.join(BACKUP_DIR, day);
       fs.rmSync(tijdelijk, { recursive: true, force: true });
       try {
-        await vulDagmap(tijdelijk, day);
+        herstelWissel(dir);
+        ruimVervangen(BACKUP_DIR); // ook vooraf: op een volle schijf komt deze ronde niet verder
+        await vulDagmap(tijdelijk, day, dir);
         if (!db.leider) throw new Error('leiderschap verloren tijdens de back-up');
         vervangAtomisch(tijdelijk, dir);
+        ruimVervangen(BACKUP_DIR);
       } catch (e) {
         fs.rmSync(tijdelijk, { recursive: true, force: true });
         throw e;
@@ -195,7 +168,7 @@ module.exports = function maakBackup(deps) {
         const offBasis = path.resolve(process.env.RTG_BACKUP_DIR);
         if (offBasis === path.resolve(BACKUP_DIR))
           throw new Error('RTG_BACKUP_DIR wijst naar de lokale backupmap; een tweede kopie moet elders staan');
-        kopieerVoltooideDag(dir, offBasis, day);
+        await kopieerVoltooideDag(dir, offBasis, day);
       }
       return true;
     } catch (e) { console.warn('[backup] mislukt:', e.message); return false; }
@@ -203,3 +176,4 @@ module.exports = function maakBackup(deps) {
 
   return { backupData, BACKUP_DIR, BACKUP_BESTANDEN, BACKUP_MAPPEN };
 };
+module.exports.RITME_MS = RITME_MS;

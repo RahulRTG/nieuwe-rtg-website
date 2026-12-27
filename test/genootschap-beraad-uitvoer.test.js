@@ -81,7 +81,7 @@ for (const [naam, aantal, gevoelig, reden] of [
   assert.deepEqual(uit.uitslag, bron.uitslag);
   assert.equal(uit.eindstand.stand, 'aangenomen');
   assert.equal(uit.voorstel.tekst, 'We zingen op zaterdag 4 juli.');
-  assert.equal(uit.mijnStem, 'tegen');
+  assert.equal(uit.mijnStem, null, 'de eigen stem is bij het sluiten gewist');
   if (reden) {
     assert.equal(uit.uitslag.reden, reden);
     assert.equal('uitgebracht' in uit.uitslag, false);

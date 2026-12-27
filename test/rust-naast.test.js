@@ -229,7 +229,7 @@ const KOLOMMEN = {
 test('6. wat er wel leesbaar in de datamap staat, staat ook in README.md', () => {
   const onbekend = new Set(), gezien = new Set();
   for (const f of alleBestanden(DATA).filter(f => !/-(wal|shm)$/.test(f))) {
-    const naam = path.relative(DATA, f).replace(/^backups\/\d{4}-\d{2}-\d{2}\//, '');
+    const naam = path.relative(DATA, f).replace(/^backups\/(?:\.weg-\d+-)?\d{4}-\d{2}-\d{2}\//, '');
     if (!f.endsWith('.db')) {
       const dicht = fs.readFileSync(f, 'latin1').split('\n').every(regel => !regel || regel.startsWith('RTGENC'));
       if (!dicht) (genoemd(naam) ? gezien : onbekend).add(naam);

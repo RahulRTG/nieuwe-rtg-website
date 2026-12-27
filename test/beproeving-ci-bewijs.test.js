@@ -93,7 +93,7 @@ test('de workflow publiceert uitsluitend het runartefact en bewaart meting plus 
   assert.match(yml, /if-no-files-found:\s*error/);
   assert.match(yml, /node-version-file:\s*'\.nvmrc'/);
   assert.match(yml, /ref:\s*\$\{\{ github\.sha \}\}/);
-  assert.equal(fs.readFileSync(path.join(__dirname, '..', '.nvmrc'), 'utf8').trim(), '26.15.0');
+  assert.equal(fs.readFileSync(path.join(__dirname, '..', '.nvmrc'), 'utf8').trim(), '26.15.1');
 });
 
 /* DE VERWACHTE COMMIT HOORT BIJ DE TWEE STAPPEN DIE HEM LEZEN, en nergens anders.

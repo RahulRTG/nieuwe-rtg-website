@@ -126,6 +126,7 @@ const CHECKS_BASIS = [
         if (!b.er) return { status: 'waarschuwing', detail: b.reden.charAt(0).toUpperCase() + b.reden.slice(1) + '.' };
         const kop = `Laatste back-up: ${b.dag} (${b.ouderdom} dag(en) geleden). ${b.bewaard} bewaard.`;
         if (b.ouderdom > 1) return { status: 'waarschuwing', detail: kop };
+        if (b.leeftijdMs !== null && !b.vers) return { status: 'waarschuwing', detail: kop + ' De laatste ronde is ' + Math.floor(b.leeftijdMs / 3600000) + ' uur oud; afgesproken is hooguit 4 uur gegevensverlies.' };
         if (!b.compleet) return { status: 'waarschuwing', detail: kop + ' NIET COMPLEET: ' + b.reden + '.' };
         return { status: 'ok', detail: kop + ' Nagekeken: ' + b.reden + '.' };
       } catch (e) { return { status: 'waarschuwing', detail: 'Kon back-ups niet lezen.' }; }

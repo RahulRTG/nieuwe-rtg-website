@@ -142,7 +142,7 @@ function maakSchrijver({ nu, stembus }) {
 
   function zetEind(b, r, eind) {
     noteer(b, { wat: 'eindstand', ronde: r.nr, stand: eind.stand, door: eind.door });
-    stembus.sorteer(r);
+    stembus.ordenStembus(r);
     r.eindstand = eind;
     r.stand = 'besloten';
     r.terugkoppeling = {};

@@ -19,7 +19,7 @@ const hashVeld = h => typeof h === 'string' && HEX.test(h);
 /* Het boek hoort bij EEN sleutel, afgeleid van RTG_SECRET_KEY. Buiten de fabriek, want
    scripts/sessiesleutel.js stelt na een andere sleutel dezelfde vraag en legt dan een
    leeg boek neer. De app doet dat nooit zelf. */
-function zegelVan(accounts) {
+function kluiszegelVan(accounts) {
   const key = accounts && accounts.sleutelVoor && accounts.sleutelVoor('aanmelding-ontvangst-v1');
   if (!Buffer.isBuffer(key) || key.length < 32) return null;
   const hash = (doel, data) => crypto.createHmac('sha256', key)
@@ -32,7 +32,7 @@ const geldigBoek = (boek, z) => velden(boek, ['schema', 'keyId', 'ontvangsten'])
 const leegBoek = z => ({ schema: 1, keyId: z.keyId, ontvangsten: {} });
 
 module.exports = ({ eigen, accounts, bewerkCollectie, normaliseer, maakAanvraag }) => {
-  const zegel = () => zegelVan(accounts);
+  const zegel = () => kluiszegelVan(accounts);
   const geredigeerd = r => velden(r, ['geredigeerd']) && r.geredigeerd === true;
   function geldigBewijs(r) {
     const o = r && r.ontvangst;
@@ -104,4 +104,4 @@ module.exports = ({ eigen, accounts, bewerkCollectie, normaliseer, maakAanvraag 
   }
   return { aanvraagBedoeling, controleerOntvangstRedactie, redigeerOntvangsten };
 };
-Object.assign(module.exports, { zegelVan, geldigBoek, leegBoek });
+Object.assign(module.exports, { kluiszegelVan, geldigBoek, leegBoek });

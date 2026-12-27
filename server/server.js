@@ -1652,7 +1652,7 @@ require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop 
    WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen met een mens eraan weg vóór verkeer; lokaal synchroon of niet starten. */
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
-const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ db, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });
+const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ verzamelingen: () => db.data, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });
 if (STORE !== 'postgres' && db.writable) migreerLokaleToegang();
 
 /* DE TWEE SLOTEN OP PUBLIEK VERKOPEN, aan de commerce-laag gegeven als LEZERS.

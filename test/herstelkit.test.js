@@ -49,8 +49,6 @@ const ROOT = path.join(__dirname, '..');
 const tekst = pad => fs.readFileSync(path.join(ROOT, pad), 'utf8');
 const HANDLEIDING = tekst('scripts/docker/herstelkit-leesmij.md'), OFFLINE = tekst('scripts/docker/herstel-offline.sh');
 const BEELD = 'sha256:' + 'd'.repeat(64);
-// De kit is er alleen voor Linux, en dat zegt hij zelf ook.
-const LINUX = { skip: process.platform !== 'linux' && 'de herstelkit draait alleen op Linux' };
 
 function werkplaats(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herstelkit-')));
@@ -70,6 +68,9 @@ if (a[0] === 'run' && a.at(-1).includes('uname -m')) console.log(require('os').m
 if (a[0] === 'cp') { const n = a[1].split('/').pop(); fs.copyFileSync(${JSON.stringify(path.join(ROOT, 'scripts/docker') + '/')} + (BRON[n] || n), a[2]); }
 if (a[0] === 'export') process.stdout.write('een bestandssysteem');
 `, { mode: 0o755 });
+  /* De kit wil een Linux-machine. Wat hier getoetst wordt gebeurt voor het uitpakken en
+     is overal hetzelfde, dus elke ontwikkelmachine mag het nadoen. */
+  fs.writeFileSync(path.join(root, 'bin/uname'), '#!/bin/sh\n[ "$1" = -s ] && { echo Linux; exit; }\nPATH=/usr/bin:/bin exec uname "$@"\n', { mode: 0o755 });
   const PATH = path.join(root, 'bin') + ':' + process.env.PATH;
   const maak = (naam, { kaart = ids.join(':'), uit = path.join(root, naam), env = {} } = {}) => {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/herstelkit.js'), '--image=rtg-backup:test', '--sleutelmap=' + sleutelmap, '--wortel=' + kaart, '--uit=' + uit],
@@ -90,7 +91,7 @@ const weigert = (r, code, patroon, wat = '') => {
   assert.match(r.stderr, patroon, wat);
 };
 
-test('1. zonder de wortel van de kaart is een kit niets waard', LINUX, t => {
+test('1. zonder de wortel van de kaart is een kit niets waard', t => {
   const w = werkplaats(t), gemaakt = w.maak('kit'), kit = gemaakt.uit;
   assert.equal(gemaakt.status, 0, gemaakt.stderr);
   assert.match(gemaakt.stdout, /HIJ IS NOG NIET ONDERTEKEND/);
@@ -109,7 +110,7 @@ test('1. zonder de wortel van de kaart is een kit niets waard', LINUX, t => {
   weigert(w.controleer(kit, w.ids.join(':'), '--nagerekend', '0'.repeat(64)), 65, /niet het bestand dat op de andere machine is nagerekend/);
 });
 
-test('2. wat er na de handtekening verandert, valt op', LINUX, t => {
+test('2. wat er na de handtekening verandert, valt op', t => {
   const w = werkplaats(t), kit = w.teken(w.maak('kit').uit);
   const manifest = m => fs.readFileSync(path.join(m, 'KIT.manifest'), 'utf8');
   const GEVALLEN = {
@@ -162,7 +163,7 @@ test('3. de kitmaker neemt geen privesleutel mee en laat geen halve kit achter',
   assert.deepEqual(fs.readdirSync(w.root).sort(), ['bin', 'ceremonie', 'goed'], 'van een mislukte kit blijft niets over');
 });
 
-test('4. de handleiding in de kit klopt, en de kaart noemt dezelfde controles', LINUX, t => {
+test('4. de handleiding in de kit klopt, en de kaart noemt dezelfde controles', t => {
   const w = werkplaats(t), kit = w.teken(w.maak('kit').uit);
   const stap1 = HANDLEIDING.match(/^## Stap 1[^]*?^```sh\n([^]*?)^```$/m)[1];
   assert.match(stap1, /^cd \/media\/kit /);
@@ -253,7 +254,7 @@ test('4c. wat de app zelf versleutelt gaat open zoals de bijlage zegt', () => {
     assert.ok(HANDLEIDING.includes(stuk), stuk);
 });
 
-test('5. wat niet kan, wordt gezegd voordat er iets is uitgepakt', LINUX, t => {
+test('5. wat niet kan, wordt gezegd voordat er iets is uitgepakt', t => {
   const w = werkplaats(t), kit = w.teken(w.maak('kit').uit), p = (...n) => path.join(w.root, ...n);
   fs.writeFileSync(p('bin/id'), '#!/bin/sh\necho "${NEP_ID:-0}"\n', { mode: 0o755 });
   for (const m of ['back-up/20261222T000000Z', 'houders/een', 'vol', 'leeg']) fs.mkdirSync(p(m), { recursive: true });

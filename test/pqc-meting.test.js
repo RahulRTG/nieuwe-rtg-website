@@ -14,8 +14,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const beleid = require('../server/lib/tls-beleid');
 
-test('de meting zet een echte klassieke naast een echte hybride handdruk', { skip: !beleid.kanHybride() && beleid.runtime() + ' kent geen hybride groep' }, () => {
+test('de meting zet een echte klassieke naast een echte hybride handdruk', () => {
   const r = spawnSync(process.execPath, ['scripts/pqc-meting.js', '--rondes=1'], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 60000 });
+  if (!beleid.kanHybride()) return assert.equal(r.status, 1, 'zonder hybride groep valt er niets te vergelijken, dus geen getal');
   assert.equal(r.status, 0, r.stderr);
   const rij = kant => { const m = r.stdout.match(new RegExp('^\\| ' + kant + ' \\|(.*)\\|$', 'm')); assert.ok(m, r.stdout); return m[1].split('|').map(v => Number(v.trim().replace(/\./g, '').replace(',', '.'))); };
   const oud = rij('klassiek'), nieuw = rij('hybride');

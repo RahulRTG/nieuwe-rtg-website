@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5700,
-    "mutationContracts": 5571,
+    "routes": 5707,
+    "mutationContracts": 5578,
     "screens": 329
   },
   "classifications": [
@@ -8711,15 +8711,17 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 475,
-        "mutationRoutes": 474,
-        "declaredMutationSemantics": 196,
-        "sourceFileCount": 44,
+        "routeCount": 482,
+        "mutationRoutes": 481,
+        "declaredMutationSemantics": 203,
+        "sourceFileCount": 46,
         "kernelDependencyCount": 203,
         "screenCount": 27,
         "sourceFiles": [
           "server/routes/borden.js",
           "server/routes/democratie/index.js",
+          "server/routes/edge-eap.js",
+          "server/routes/edge-plan.js",
           "server/routes/huis.js",
           "server/routes/leren.js",
           "server/routes/luchthaven.js",
@@ -8731,11 +8733,9 @@
           "server/routes/member/berichten.js",
           "server/routes/member/berichtenapp.js",
           "server/routes/member/boardroom.js",
-          "server/routes/member/bureau-lus.js",
-          "server/routes/member/bureau.js",
-          "server/routes/member/lifestyle.js"
+          "server/routes/member/bureau-lus.js"
         ],
-        "sourceFilesOmitted": 28,
+        "sourceFilesOmitted": 30,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -19334,13 +19334,15 @@
         "/api/staff/doe"
       ],
       "behaviourEvidence": {
-        "routeCount": 9,
-        "mutationRoutes": 9,
-        "declaredMutationSemantics": 2,
-        "sourceFileCount": 1,
+        "routeCount": 16,
+        "mutationRoutes": 16,
+        "declaredMutationSemantics": 9,
+        "sourceFileCount": 3,
         "kernelDependencyCount": 10,
         "screenCount": 3,
         "sourceFiles": [
+          "server/routes/edge-eap.js",
+          "server/routes/edge-plan.js",
           "server/routes/stuur.js"
         ],
         "sourceFilesOmitted": 0,

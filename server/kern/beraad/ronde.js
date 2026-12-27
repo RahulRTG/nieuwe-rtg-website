@@ -9,12 +9,12 @@
 
    VIER DINGEN DIE HIER VASTLIGGEN:
    1. DE UITSLAG WORDT EEN KEER UITGEREKEND, bij het sluiten, en daarna nooit
-      meer (stadsweefsel/besluitvorming.js): wie hem bij elke weergave opnieuw
-      telt, laat het register meebewegen met wie er later vertrok.
+      meer (stadsweefsel/besluitvorming.js): wie hem steeds opnieuw telt, laat
+      het register meebewegen met wie er later vertrok.
    2. EEN EINDSTAND VERANDERT NOOIT. Heropenen maakt een nieuwe ronde; de oude
       blijft staan met haar uitslag, haar eindstand en haar terugkoppeling.
-   3. EEN STEM STAAT NIET IN DE TIJDLIJN: die zegt DAT er gestemd is en op welke
-      dag (./tijdlijn.js). De stem ligt los van de mens in ./stembus.js.
+   3. EEN STEM STAAT NIET IN DE TIJDLIJN: die zegt DAT er gestemd is, en de dag.
+      De stem ligt los van de mens in ./stembus.js.
    4. NA HET SLUITEN IS DE STEMBUS LEEG; de uitslag blijft.
 
    Deze module controleert de STAND en muteert; wie iets mag (lid, opener,

@@ -102,7 +102,12 @@ test('3. de vorige versie blijft twee uur staan voor wie hem net inpakt, en daar
   w.later(45 * 60000); await w.ronde();
   assert.equal(vorige().length, 1);
   assert.equal(fs.readFileSync(path.join(w.dir, 'backups', vorige()[0], 'db.json'), 'utf8'), '{"a":1}');
-  w.later(3 * UUR * 1000); await w.ronde();
+  // BAK-01 telt vanaf het begin van de ronde, en niet of de dag van vandaag is.
+  const { lees } = require('../server/backupstand');
+  assert.equal(lees(w.dir).vers, true);
+  w.later(4 * UUR * 1000 + 1000);
+  assert.deepEqual([lees(w.dir).ouderdom, lees(w.dir).vers], [0, false]);
+  await w.ronde();
   assert.equal(vorige().length, 1, 'alleen de zojuist vervangen versie staat er nog');
   assert.equal(fs.readFileSync(path.join(w.dir, 'backups', vorige()[0], 'db.json'), 'utf8'), '{"a":2}');
 

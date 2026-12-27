@@ -4,6 +4,9 @@
    servers; de toets kijkt wie er doorkomt en wie het meldt. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { EXTERN, naam } = require('./lib/tls-bellers');
 const { overkant } = require('./lib/tls-overkant');
 const { NOEMT_GROEP } = require('./lib/handdruk');
@@ -64,21 +67,43 @@ test('de eigenaarsclaim belt de eigen voordeur ook onder het beleid', async () =
   assert.notEqual(await claim({ ...ec, maxVersion: 'TLSv1.2', ciphers: 'ECDHE-ECDSA-AES256-SHA384' }), 200, 'maar niet zonder AEAD');
 });
 
-test('post naar een smarthost op het open internet gaat nooit in platte tekst weg', async () => {
-  const draai = async (extra) => {
+test('post naar een smarthost gaat niet in platte tekst over een net, en in productie nergens heen dan de eigen machine', async () => {
+  const draai = async (extra, env) => {
     const o = await overkant(ec, extra);
     try {
       return (await inKind(async poort => {
         const stuur = host => require('./server/smtp').createTransport('smtp://' + host + ':' + poort, { timeout: 1500 })
           .sendMail({ from: 'a@b.nl', to: 'c@d.nl', subject: 'x', text: 'x' }).then(r => 'weg ' + JSON.stringify(r.tls), e => e.message);
-        return [await stuur('relay.toetsbedrijf.nl'), await stuur('127.0.0.1')];
-      }, o.poorten.smtp)).uit;
+        return [await stuur('relay.toetsbedrijf.nl'), await stuur('127.0.0.1'), await stuur('relay.local'), await stuur('u:p@relay.local')];
+      }, o.poorten.smtp, env)).uit;
     } finally { await o.sluit(); }
   };
-  const [buiten, eigen] = await draai({ plat: true });
+  const [buiten, eigen, net] = await draai({ plat: true });
   assert.match(buiten, /relay\.toetsbedrijf\.nl biedt geen TLS aan/);
   assert.equal(eigen, 'weg null', 'naar een relay op deze machine mag het wel');
+  assert.equal(net, 'weg null', 'en buiten productie naar een mailvanger op het eigen netwerk');
+  const echt = await draai({ plat: true }, { NODE_ENV: 'production' });
+  for (const i of [0, 2, 3]) assert.match(echt[i], /biedt geen TLS aan; naar een andere machine gaat geen post in platte tekst/, 'met en zonder inlog');
+  assert.equal(echt[1], 'weg null', 'een relay op deze machine blijft mogen');
+  assert.match((await draai({}, { NODE_ENV: 'production' }))[0], /^weg \{"protocol":"TLSv1\.3"/, 'met STARTTLS gaat het gewoon weg');
   // en een mailserver die na de handdruk zwijgt kost een bericht, niet het proces
   const [stil] = await draai({ zwijgt: true });
   assert.match(stil, /tijd verstreken/);
+});
+
+test('een bericht dat daarop stukloopt, blijft staan in de outbox', async () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-outbox-'));
+  const o = await overkant(ec, { plat: true });
+  try {
+    const { uit, regels } = await inKind(async map => {
+      const fs = require('node:fs'), uitbak = map + '/outbox';
+      require('./server/mail').send('lid@voorbeeld.nl', 'Herstel', 'de link');
+      for (let i = 0; i < 200 && !fs.existsSync(uitbak); i++) await new Promise(r => setTimeout(r, 20));
+      await new Promise(r => setTimeout(r, 50));
+      return fs.readdirSync(uitbak).map(f => fs.readFileSync(uitbak + '/' + f, 'utf8'));
+    }, map, { NODE_ENV: 'production', RTG_DATA_DIR: map, SMTP_URL: 'smtp://relay.toetsbedrijf.nl:' + o.poorten.smtp });
+    assert.equal(uit.length, 1);
+    assert.match(uit[0], /Subject: Herstel\n\nde link/);
+    assert.ok(regels.some(r => /verzenden mislukt, naar outbox:.*biedt geen TLS aan/.test(r)), regels.join('\n'));
+  } finally { await o.sluit(); fs.rmSync(map, { recursive: true, force: true }); }
 });

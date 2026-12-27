@@ -9,6 +9,7 @@ const tls = require('tls');
 const { sniVan } = require('./lib/sni');
 const beleid = require('./lib/tls-beleid');
 const { adresSoort } = require('./config/adressoort');
+const { isLoopback } = require('./lib/luisteradres');
 const os = require('os');
 const crypto = require('crypto');
 const ssrf = require('./kern/ssrf');
@@ -155,10 +156,12 @@ function verstuur(cfg, bericht) {
     }
 
     /* Een smarthost zonder STARTTLS kreeg een bericht zonder inlog gewoon in platte
-       tekst. Naar een relay op deze machine of het eigen netwerk mag dat; over het
-       open internet niet, want wie het aanbod onderweg weghaalt leest dan mee. */
-    if (!versleuteld && adresSoort(cfg.host) === 'openbaar')
-      throw new Error('SMTP: ' + cfg.host + ' biedt geen TLS aan; over het open internet gaat geen post in platte tekst');
+       tekst, ook als iemand onderweg het aanbod had weggehaald. In die post staan
+       herstellinks. In productie mag het alleen nog naar een relay op deze machine;
+       daarbuiten ook naar het eigen netwerk (een mailvanger). */
+    const plat = process.env.NODE_ENV === 'production' ? isLoopback(cfg.host) : adresSoort(cfg.host) !== 'openbaar';
+    if (!versleuteld && !plat)
+      throw new Error('SMTP: ' + cfg.host + ' biedt geen TLS aan; naar een andere machine gaat geen post in platte tekst');
     const lijn = versleuteld ? beleid.meldKlassiek(cfg.host, socket) : null;
 
     if (cfg.user) {

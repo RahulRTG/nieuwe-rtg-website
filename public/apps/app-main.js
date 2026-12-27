@@ -9515,7 +9515,8 @@ var RTG_BOUW = '3842171b';
     if (s.wat === 'verrekend') return ' · ' + T('fact.verrekend','verrekend met een creditnota');
     if (s.wat === 'terug') return ' · ' + met(T('fact.terug.u','u krijgt nog {bedrag} terug'), s.bedrag) + (tot ? ', ' + T('fact.terug.tot','uiterlijk') + ' ' + tot : '');
     return ' · ' + (s.deels ? met(T('fact.opendeel','nog {bedrag} open'), s.bedrag) : T('fact.open','open')) +
-      (s.termijn ? ', ' + met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn) + ' ' + tot : tot ? ', ' + T('fact.uiterlijk','te betalen uiterlijk') + ' ' + tot : '');
+      (s.termijn ? ', ' + met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn) + ' ' + tot : tot ? ', ' + T('fact.uiterlijk','te betalen uiterlijk') + ' ' + tot : '') +
+      (s.voldaanGemeld ? ' · ' + T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af').replace('{dag}', esc(s.voldaanGemeld)) : '');
   }
   /* De Vooruit-kaart: uw termijnen, voor elke pas. Afgesplitst van 53.js toen
      dat over de 10 kB ging; de snede loopt langs een echte grens -- 53 gaat over

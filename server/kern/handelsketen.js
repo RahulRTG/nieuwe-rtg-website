@@ -26,7 +26,8 @@
    De veertien oude aanvraagcollecties draaien er nog naast; die migreren is een
    eigen stap per stuk (zie TAKEN.md). En "betaald" is een vaststelling door de
    koper: de factuur staat in het grootboek, maar er wordt hier geen geld
-   verplaatst. Zie PLATFORM.md. */
+   verplaatst. Die factuur blijft openstaan tot de leverancier hem afboekt; de
+   melding van de koper staat er wel op. Zie PLATFORM.md. */
 
 'use strict';
 
@@ -128,7 +129,7 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     return { handel: publiek(h, s) };
   }
 
-  /* ---------- de leverancier: plannen, leveren, factureren ---------- */
+  /* ---------- de leverancier: plannen en leveren ---------- */
   function plannen(s, id, body) {
     const { h, fout } = mag(s, id, 'plannen');
     if (fout) return fout;
@@ -153,49 +154,10 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     return { handel: publiek(h, s) };
   }
 
-  function factureren(s, id, body) {
-    const { h, fout } = mag(s, id, 'factureren');
-    if (fout) return fout;
-    /* De prijs uit de gunning is de afspraak. Een factuur die daarvan afwijkt is
-       geen detail maar een andere afspraak, dus die weigeren we hier -- anders
-       is "gegund voor 240" een schatting geworden en niemand die het merkt. */
-    const bedrag = getal(body.bedrag, 1000000);
-    if (Math.abs(bedrag - h.gegundAan.prijs) > 0.005)
-      return { status: 409, error: 'Het gegunde bedrag is \u20ac ' + h.gegundAan.prijs.toFixed(2) +
-        '. Wijkt de factuur af, dan hoort daar een nieuwe afspraak bij.' };
-
-    /* De factuur gaat de CENTRALE facturatielaag in en krijgt daar zijn nummer.
-       Eerst deed deze keten dat zelf, met een eigen reeks -- en dan bestaan er
-       twee soorten facturen in huis die geen van beide de andere kennen
-       (LAT-regel 4). Nu staat een handelsfactuur gewoon in het factuuroverzicht
-       van beide zaken, met de aanvraagreferentie eraan. */
-    const geboekt = facturatie && typeof facturatie.boek === 'function'
-      ? facturatie.boek({
-        soort: 'dienst', verkoperCode: s.code, verkoperNaam: s.name,
-        koper: { supplierCode: h.koper.code, naam: h.koper.naam },
-        totaal: bedrag, omschrijving: h.titel, ref: h.ref
-      })
-      : null;
-    if (geboekt && geboekt.error) return { status: 409, error: geboekt.error };
-    const f = geboekt && geboekt.factuur;
-    if (!f || !f.nummer) return { status: 500, error: 'De factuur kon niet worden geboekt.' };
-    h.factuur = { nummer: f.nummer, id: f.id || null, bedrag, at: nu() };
-    h.status = 'gefactureerd';
-    meld(h, h.koper.code, 'Factuur ontvangen', s.name + ': € ' + bedrag.toFixed(2) + ' (' + h.factuur.nummer + ')');
-    save();
-    return { handel: publiek(h, s) };
-  }
-
-  /* ---------- de koper: betalen ---------- */
-  function betalen(s, id) {
-    const { h, fout } = mag(s, id, 'betalen');
-    if (fout) return fout;
-    h.betaaldAt = nu();
-    h.status = 'betaald';
-    meld(h, h.gegundAan.code, 'Factuur voldaan', h.koper.naam + ' heeft ' + h.factuur.nummer + ' voldaan.');
-    save();
-    return { handel: publiek(h, s) };
-  }
+  /* Factureren (de leverancier) en betalen (de koper) hangen aan de centrale factuur
+     en staan samen in een eigen bestand. */
+  const { factureren, betalen } = require('./handelsketen/factuur')({
+    facturatie, mag, meld, save, getal, nu, publiek });
 
   const mijn = (s) => overzicht(lees(), db.data.supplierTypes || {}, s);
 

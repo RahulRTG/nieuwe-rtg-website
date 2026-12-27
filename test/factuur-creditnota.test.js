@@ -170,3 +170,25 @@ test('zaak, lid en pdf geven dezelfde stand: open, deels open, betaald, geld ter
   const nota = nooit.db.data.facturen.find(x => x.documentSoort === 'creditnota');
   assert.equal(nooit.k.publiek(nota).stand, null, 'een creditnota is zelf geen vordering');
 });
+/* De koper meldt dat hij voldaan heeft (kern/facturatie/koperopgave.js). Dat is zijn opgave en geen
+   betaling: de factuur draagt het moment en blijft openstaan tot de verkoper hem afboekt. */
+test('de koper meldt voldaan: de factuur draagt het moment, blijft open, en alleen de verkoper boekt af', () => {
+  const a = wereld(), gemeld = () => a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand.voldaanGemeld;
+  assert.equal(gemeld(), null);
+  for (const [id, code] of [['bestaat-niet', 'K'], [a.f.id, 'S'], [a.f.id, ''], [a.f.id, undefined]]) assert.equal(a.k.koperMeldtVoldaan(id, code), false, id + ' ' + code);
+  assert.equal(a.f.koperVoldaanOp, undefined, 'een ander dan de koper meldt niets');
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), true);
+  const op = a.f.koperVoldaanOp;
+  assert.equal(new Date(op).toISOString(), op, 'een volledige tijd');
+  assert.equal(a.f.betaald, false); assert.equal(a.f.betaaldAt, null);
+  assert.equal(gemeld(), require('../server/kern/tijdzone').datumVan(op), 'het scherm krijgt de dag');
+  assert.equal(a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand.wat, 'open');
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), false, 'nog een keer melden verandert niets');
+  assert.equal(a.f.koperVoldaanOp, op);
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', true).ok, true, 'de gewone afboeking kan gewoon');
+  assert.equal(gemeld(), undefined, 'afgeboekt: de melding heeft zijn werk gedaan');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true);
+  assert.equal(gemeld(), require('../server/kern/tijdzone').datumVan(op), 'weer open: de koper meldde het nog steeds');
+  const c = wereld(); c.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 100 }] });
+  assert.equal(c.k.koperMeldtVoldaan(c.db.data.facturen.find(x => x.documentSoort === 'creditnota').id, 'K'), false, 'een creditnota wordt niet voldaan');
+});

@@ -6,7 +6,8 @@
    zonder dat iemand betaalde, en krijgt de klant geld terug, dan is het onwaar:
    die las hier dan "te betalen uiterlijk". `betaald` zelf blijft wat het was.
 
-     open        er staat nog een bedrag open, met tot wanneer
+     open        er staat nog een bedrag open, met tot wanneer. Meldde de koper dat hij
+                 voldaan heeft (./koperopgave.js), dan staat die dag erbij
      betaald     er staat niets meer open
      terug       de verkoper moet de klant nog geld terugbetalen
      verrekend   een creditnota dekt het hele bedrag
@@ -14,6 +15,7 @@
    `null` is geen uitspraak: een creditnota is zelf geen vordering, en een factuur
    van voor de betaalstand zegt niet of hij betaald is. */
 'use strict';
+const tijdzone = require('../tijdzone');
 const { saldo } = require('./afwikkeling');
 const { beeld } = require('./betaalregeling-beeld');
 
@@ -25,7 +27,8 @@ function openstaand(f, s) {
   const termijn = afspraak.stand === 'actief' ? afspraak.termijnen.find((t) => t.resterendMinor > 0) : null;
   return { wat: 'open', bedrag: s.openMinor / 100, deels: s.openMinor !== s.totaalMinor,
     termijn: termijn ? termijn.resterendMinor / 100 : null,
-    uiterlijk: termijn ? termijn.datum : f.vervaldatum || null };
+    uiterlijk: termijn ? termijn.datum : f.vervaldatum || null,
+    voldaanGemeld: tijdzone.datumVan(f.koperVoldaanOp) };
 }
 
 function factuurstand(f) {

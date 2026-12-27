@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T07:49:59.515Z",
-  "commit": "37e390de52",
+  "op": "2026-12-27T08:13:29.644Z",
+  "commit": "4ca29f62db",
   "boomVuil": false,
-  "boomAnders": 210,
+  "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -815,6 +815,7 @@
     "server/kern/bestanden-drop-link.js",
     "server/kern/bestanden-drop-opslag.js",
     "server/kern/bestanden-drop-request.js",
+    "server/kern/bestanden-drop-retry.js",
     "server/kern/bestanden-drop-sluiten.js",
     "server/kern/bestanden-drop-voorstel.js",
     "server/kern/bestanden-drop.js",
@@ -4200,6 +4201,7 @@
     "server/lib/mutatiecontracten-zwaar.js",
     "server/lib/mutatiecontracten.js",
     "server/lib/ontvangst-operatiepad.js",
+    "server/lib/overdracht-verzoek.js",
     "server/lib/padvorm.js",
     "server/lib/reisketen-antwoord.js",
     "server/lib/releaseidentiteit.js",

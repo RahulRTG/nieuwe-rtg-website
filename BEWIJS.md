@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3759 bestanden en 25278 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3760 bestanden en 25282 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3759 |
-| losse beweringen (`test(...)`) | 25278 |
+| toetsbestanden | 3760 |
+| losse beweringen (`test(...)`) | 25282 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 871 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 23 |
-| niets van beide | 259 |
+| niets van beide | 260 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3221 bestanden, 24239 beweringen.
+3222 bestanden, 24243 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -375,6 +375,7 @@ toets omvalt.
 | `bestanden-drop-request-http.test.js` | 1 | -- | Real SQLite HTTP proof; the same scenario also runs against PostgreSQL. |
 | `bestanden-drop-request.pg.test.js` | 1 | -- | Real PostgreSQL fault injection at the existing request-audit boundary. No alternate Drop store or artificial successful commit is used. |
 | `bestanden-drop-request.test.js` | 8 | -- | REQUEST acceptance acknowledges a request, never content; replies are separate owner contracts and a closed request cannot authorize a pending response. |
+| `bestanden-drop-retry.test.js` | 4 | -- | Owner-kernel proof with a transactional store/byte fixture; the HTTP and PG suites separately qualify the real adapters. No transport response cache. |
 | `bestanden-drop-storage.pg.test.js` | 9 | -- | Real PostgreSQL collection commits, separate processes and stale workers. Uses a fresh, uniquely named database; never resets the supplied database. |
 | `bestanden-drop-storage.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop.test.js` | 13 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

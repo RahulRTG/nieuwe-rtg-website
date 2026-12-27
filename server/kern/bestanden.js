@@ -115,8 +115,9 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   /* ---- de lijst: het hele bord in een keer, plus de Office-spiegel ---- */
   function lijst(key, opties) {
     const alleenLezen = opties && opties.alleenLezen === true;
-    const alle = alleenLezen ? (db.data.bestanden || {}) : borden();
-    const b = alleenLezen ? (alle['lid:' + key] || { mappen: [], items: [] }) : bord(key);
+    // Viewing an empty vault must not create metadata outside a write transaction.
+    const alle = db.data.bestanden || {};
+    const b = alle['lid:' + key] || { mappen: [], items: [] };
     if (!alleenLezen) veegPrullenbak(b);
     const eigen = b.items.map(it => toon(it, true));
     const code = codenaamVan(key);
@@ -161,7 +162,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   const stukken = require('./bestanden-stukken').maakStukken(basis, upload, delen.bestandenVersieNieuw);
   // vergetelheid (AVG art. 17) raakt ook de bytes; zie ./bestanden-vergeten.js
   const vergeten = require('./bestanden-vergeten')({ borden, wisItem, codenaamVan });
-  const drop = require('./bestanden-drop')({ bewerkCollectie, store, leesBytes, keyVanCodenaam, codenaamVan });
+  const drop = require('./bestanden-drop')({ bewerkCollectie, store, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, keyVanCodenaam, codenaamVan });
   return Object.assign({ drop, bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
     bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
 }

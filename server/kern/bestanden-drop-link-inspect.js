@@ -1,7 +1,8 @@
-/* Link inspection adapter for the synthetic SHARE pilot.
+/* Link inspection adapter for the synthetic SHARE/COPY pilot.
    A reference grants nothing; the existing Bestanden owner supplies the view. */
 'use strict';
-const { POLICY, schema, error, missing } = require('./bestanden-drop-contract');
+const C = require('./bestanden-drop-contract');
+const { schema, error, missing } = C;
 module.exports = ({ drop }) => async function inspectDropLink(reference, context) {
   const key = context?.key, binding = context?.sessionBinding, authority = context?.authority;
   const valid = () => {
@@ -31,11 +32,11 @@ module.exports = ({ drop }) => async function inspectDropLink(reference, context
   const intent = result.intent;
   if (result.ok !== true || result.enabled !== true || !intent || intent.intentId !== intentId || intent.version !== expectedVersion ||
       intent.confirmationDigest !== confirmationDigest || intent.role !== 'recipient' ||
-      intent.status !== 'OFFERED' || intent.policy !== POLICY || intent.protocol !== 'rxp/pilot-1') return missing();
+      intent.status !== 'OFFERED' || !C.supported(intent) || intent.protocol !== 'rxp/pilot-1') return missing();
   // Whitelist the card. No payload, actor labels, source ID, receipt or grant.
   return { status: 200, ok: true, card: {
-    title: 'RTG Drop-proefdocument', verb: 'SHARE', scope: 'view', purpose: 'synthetic-pilot',
-    transport: 'MANAGED_REFERENCE', intentId, expectedVersion, confirmationDigest,
+    title: 'RTG Drop-proefdocument', verb: C.copy(intent) ? 'COPY' : 'SHARE', scope: C.copy(intent) ? 'copy' : 'view', purpose: 'synthetic-pilot',
+    transport: C.copy(intent) ? 'MANAGED_COPY' : 'MANAGED_REFERENCE', intentId, expectedVersion, confirmationDigest,
     consequence: 'Inspecteren geeft geen toegang. Accepteren vereist een afzonderlijke bevestiging bij de bron.'
   } };
 };

@@ -20,7 +20,7 @@ module.exports = ({ drop }) => {
       if (r.error && r.status >= 500) return r;
       const i = r.intent;
       if (r.ok !== true || r.enabled !== true || !i || i.role !== 'sender' || i.status !== 'OFFERED' ||
-          i.policy !== C.POLICY || i.intentId !== reference.intentId || i.version !== reference.expectedVersion ||
+          !C.supported(i) || i.intentId !== reference.intentId || i.version !== reference.expectedVersion ||
           i.confirmationDigest !== reference.confirmationDigest) return C.missing();
       return reference;
     },
@@ -31,7 +31,7 @@ module.exports = ({ drop }) => {
       if (r.ok !== true) return r;
       return { ok: true, vervolg: 'drop.inspectie', kaart: {
         handeling: 'bestanden.inspectie', wat: r.card.title, waarom: r.card.consequence,
-        gegevens: [], velden: [{ naam: 'Recht', waarde: 'Alleen lezen na afzonderlijke bevestiging' }],
+        gegevens: [], velden: [{ naam: 'Recht', waarde: r.card.verb === 'COPY' ? 'Zelfstandige, niet-intrekbare kopie na afzonderlijke bevestiging' : 'Alleen lezen na afzonderlijke bevestiging' }],
         drop: { intentId: r.card.intentId, expectedVersion: r.card.expectedVersion, confirmationDigest: r.card.confirmationDigest }
       } };
     },

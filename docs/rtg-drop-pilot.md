@@ -388,3 +388,51 @@ inventaris-/contracttests slaagden, zonder overslaan
 (`rtg-drop-byte-house-final.log`); de modulegrenstoets haalde 2/2
 (`rtg-drop-byte-boundaries.log`). De 912 vervallen APPWERKT-bewijzen blijven
 als open hermeting gemeld.
+
+## COPY: geteste serverketen, bediening nog open
+
+De bestaande Bestanden-poort ondersteunt nu naast de ongewijzigde SHARE-default
+het expliciete `verb: COPY` bij voorbereiding. Daarvoor moet naast de bestaande
+synthetische pilot ook `RTG_DROP_COPY_PILOT=1` staan. De server vereist bovendien
+de eigen byteadapter en quota. Dit is uitsluitend een test-/ontwikkelprofiel;
+productie blijft dicht. Activeer dit profiel nog niet als gebruikersfunctie:
+de COPY-keuze, aangepaste bevestigingskaart en browserkwalificatie volgen nog.
+
+COPY bindt een afzonderlijk beleid `documents.drop.synthetic-copy@1`, doel,
+ontvanger, exacte bronrevisie, verval en kopiebetekenis aan de bevestigingsdigest.
+Het blijft uitsluitend het vaste synthetische tekstbestand. Het transportprofiel
+heet `MANAGED_COPY`: dit is een serverkopie binnen Bestanden, geen P2P of E2EE.
+Oude SHARE-intents behouden hun oorspronkelijke fingerprint en digest.
+
+Pas bij acceptatie na het aanbod ontstaan nieuwe bytes en een zelfstandig
+Bestanden-item bij de ontvanger. De ontvangende quota worden onder hetzelfde
+collectieslot getoetst, inclusief bestaande versies en prullenbak. Beide
+Bestanden-borden, de ontvangstbon en het bestaande requestauditspoor committen
+atomair. De bon verwijst naar de ontvangen objectrevisie; retry maakt geen tweede
+object. Een voorafgaande bytefout publiceert geen item. Een onbesliste database-
+uitkomst bewaart mogelijk gerefereerde bytes; opruiming van ongerefereerde blobs
+na definitieve rollback blijft een afzonderlijke open retentietaak.
+
+Een voltooide kopie heeft geen blijvende bron-grant en is niet intrekbaar.
+Bronverwijdering of aanbiedingsverval wist haar niet; lezen loopt vervolgens
+door de gewone poort van de ontvangende eigenaar. Intrekken geeft een expliciete
+weigering om terugroepen te claimen. Consent Center kan lopende kopievoorstellen
+sluiten maar telt afgeleverde kopieën niet als intrekbare toegang. Een oude
+sluitopdracht raakt geen later voorstel. Link inspecteert alleen; dezelfde code
+kan niet via algemene capabilityacceptatie kopiëren.
+
+De eerste zeven COPY-unitproeven faalden op de ontbrekende functie. Na bouw
+slaagden de nieuwe en bestaande domeinproeven. De SQLite-HTTP/Link/modulegrens-
+ronde haalde 15/15. De eerste PostgreSQL-ronde haalde 10/11: een lege kluis lezen
+maakte onbedoeld een nieuw bord zonder opslagcommit (`PG_SAVE_ONTBREEKT`). De
+bestaande lijstfunctie leest een lege kluis nu zonder haar aan te leggen.
+Daarna slaagde de PostgreSQL-ronde 11/11, inclusief geweigerde audit, rollback
+van beide borden, herstel en gelijktijdige acceptatie. De bredere laatste ronde
+haalde 75/75, 0 overgeslagen: COPY/SHARE, Bestanden, bytes, SQLite-processen,
+HTTP, sessie-/Link-authenticatie en Consent. Logs buiten de checkout:
+`rtg-drop-copy-red.log`, `rtg-drop-copy-unit.log`, `rtg-drop-copy-http.log`,
+`rtg-drop-copy-pg.log`, `rtg-drop-copy-pg-fixed.log` en
+`rtg-drop-copy-final-regression.log`. Aantallen overlappen en worden niet opgeteld.
+
+Nog geen COPY-browserbewijs, fysieke crash-/herstelproef, multi-instance
+uitvoeringskwalificatie, algemene bestandsexport of afgeronde RXP-fase.

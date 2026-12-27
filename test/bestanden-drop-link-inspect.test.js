@@ -169,3 +169,15 @@ test('source policy and session are checked after waiting at the domain transact
     assert.deepEqual(f.all(), before);
   }
 });
+
+test('COPY inspection keeps its distinct meaning and rejects a mixed policy and verb', async () => {
+  const response = source();
+  response.intent.policy = require('../server/kern/bestanden-drop-contract').COPY_POLICY;
+  response.intent.verb = 'COPY';
+  const inspect = make({ drop: { execute: async () => response } });
+  const r = await inspect(reference(), context());
+  assert.equal(r.card.verb, 'COPY'); assert.equal(r.card.scope, 'copy'); assert.equal(r.card.transport, 'MANAGED_COPY');
+  assert.equal(r.card.payload, undefined);
+  response.intent.verb = 'SHARE'; assert.equal((await inspect(reference(), context())).status, 404);
+  response.intent.policy = POLICY; response.intent.verb = 'COPY'; assert.equal((await inspect(reference(), context())).status, 404);
+});

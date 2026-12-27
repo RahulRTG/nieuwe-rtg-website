@@ -5,6 +5,8 @@ const fs = require('node:fs'), path = require('node:path');
 const { bundels, bundel } = require('./bundel');
 const { parse } = require('./ast/parser'), { loop } = require('./ast/walk');
 const privateImports = {
+  'bestanden-drop-copy': ['server/kern/bestanden-drop.js'],
+  'bestanden-drop-voorstel': ['server/kern/bestanden-drop.js'],
   'bestanden-bytes': ['server/kern/bestanden.js'],
   'bestanden-drop-sluiten': ['server/kern/bestanden-drop.js'],
   'bestanden-drop': ['server/kern/bestanden.js'],

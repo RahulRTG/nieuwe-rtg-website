@@ -5,6 +5,10 @@ const { createHash } = require('node:crypto');
 const { versie } = require('./document-contracten');
 const FIXTURE = 'RTG Drop synthetic pilot\n';
 const POLICY = 'documents.drop.synthetic@1';
+const COPY_POLICY = 'documents.drop.synthetic-copy@1';
+const copy = r => r.verb === 'COPY' && r.policy === COPY_POLICY;
+const supported = r => copy(r) || (r.policy === POLICY && (r.verb === undefined || r.verb === 'SHARE'));
+const revocable = r => !(copy(r) && r.status === 'COMPLETED');
 const ID = /^[a-f0-9]{64}$/;
 const OP = /^[a-zA-Z0-9_-]{16,100}$/;
 const hash = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -14,7 +18,7 @@ const missing = () => error(404, 'drop_not_found', 'Deze overdracht is niet besc
 function schema(action, b) {
   const fields = {
     close: ['operationId', 'recipient'],
-    prepare: ['operationId', 'id', 'expectedVersion', 'recipient'],
+    prepare: ['operationId', 'id', 'expectedVersion', 'recipient', 'verb'],
     offer: ['intentId', 'expectedVersion', 'confirmationDigest'],
     accept: ['intentId', 'expectedVersion', 'confirmationDigest'],
     reject: ['intentId', 'expectedVersion'], revoke: ['intentId'],
@@ -26,6 +30,7 @@ function schema(action, b) {
   if (action === 'close') return typeof b.operationId === 'string' && OP.test(b.operationId) &&
     typeof b.recipient === 'string' && b.recipient.length > 0 && b.recipient.length <= 200;
   if (action === 'prepare') return typeof b.operationId === 'string' && OP.test(b.operationId) &&
+    (b.verb === undefined || b.verb === 'SHARE' || b.verb === 'COPY') &&
     typeof b.id === 'string' && b.id.length > 0 && b.id.length <= 100 &&
     typeof b.expectedVersion === 'string' && ID.test(b.expectedVersion) &&
     typeof b.recipient === 'string' && b.recipient.length > 0 && b.recipient.length <= 100;
@@ -36,9 +41,9 @@ function schema(action, b) {
 }
 function dropIntentDigest(r) {
   // Fixed ordered tuple, deliberately NOT advertised as RFC 8785/JCS.
-  return hash(['rxp/pilot-1', POLICY, r.id, r.owner, r.recipient, r.objectId,
-    r.objectVersion, 'SHARE', ['view'], 'synthetic-pilot', 'MANAGED_REFERENCE',
-    r.offerExpiresAt, r.accessExpiresAt, false, 'PINNED_UNTIL_SOURCE_CHANGE']);
+  return hash(['rxp/pilot-1', r.policy, r.id, r.owner, r.recipient, r.objectId,
+    r.objectVersion, copy(r) ? 'COPY' : 'SHARE', [copy(r) ? 'copy' : 'view'], 'synthetic-pilot', copy(r) ? 'MANAGED_COPY' : 'MANAGED_REFERENCE',
+    r.offerExpiresAt, r.accessExpiresAt, copy(r), copy(r) ? 'COPIED_SNAPSHOT' : 'PINNED_UNTIL_SOURCE_CHANGE']);
 }
 function source(alle, r) {
   const board = alle['lid:' + r.owner];
@@ -47,6 +52,7 @@ function source(alle, r) {
 }
 function state(r, now, available) {
   if (r.revokedAt) return 'REVOKED';
+  if (copy(r) && r.status === 'COMPLETED') return 'COMPLETED';
   if (r.status === 'REJECTED') return 'REJECTED';
   if (Date.parse(r.status === 'COMPLETED' ? r.accessExpiresAt : r.offerExpiresAt) <= now) return 'EXPIRED';
   if (!available) return 'SOURCE_CHANGED';
@@ -59,9 +65,11 @@ function view(alle, r, key, now) {
     role: r.owner === key ? 'sender' : 'recipient',
     sender: r.senderLabel, recipient: r.recipientLabel,
     object: { label: 'RTG Drop-proefdocument', revision: r.objectVersion },
-    scope: 'view', purpose: 'synthetic-pilot', transport: 'MANAGED_REFERENCE',
+    verb: copy(r) ? 'COPY' : 'SHARE', scope: copy(r) ? 'copy' : 'view', purpose: 'synthetic-pilot',
+    transport: copy(r) ? 'MANAGED_COPY' : 'MANAGED_REFERENCE', revocable: revocable(r),
     offerExpiresAt: r.offerExpiresAt, accessExpiresAt: r.accessExpiresAt,
-    forwarding: false, grantEpoch: r.epoch, receipt: r.receipt || null,
-    consequence: 'Alleen lezen. Een bronwijziging sluit deze toegang. Reeds gelezen of gekopieerde inhoud is niet terug te halen.' };
+    forwarding: copy(r), grantEpoch: r.epoch, receipt: r.receipt || null,
+    consequence: copy(r) ? 'De ontvanger krijgt een zelfstandig bestand in Bestanden. De afzender kan die kopie niet intrekken, wissen of verder delen verhinderen.' :
+      'Alleen lezen. Een bronwijziging sluit deze toegang. Reeds gelezen of gekopieerde inhoud is niet terug te halen.' };
 }
-module.exports = { FIXTURE, POLICY, hash, error, missing, schema, digest: dropIntentDigest, source, state, view };
+module.exports = { FIXTURE, POLICY, COPY_POLICY, copy, supported, revocable, hash, error, missing, schema, digest: dropIntentDigest, source, state, view };

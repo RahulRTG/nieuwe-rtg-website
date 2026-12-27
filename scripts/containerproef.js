@@ -21,11 +21,18 @@
    minuten op elke PR, en dat is niet waar dit gat zit. Het gat zit in de
    laatste fase: draait DEZE Node de CMD die er DAADWERKELIJK in staat. Omdat
    dit huis nul runtime-dependencies heeft, is de server zonder node_modules te
-   starten -- dus draaien we de echte server met de echte CMD in de echte
-   Node-image, met de map eronder gemonteerd. Dat is een halve minuut.
+   starten -- dus draaien we de echte server met de echte CMD in de kale basis
+   (`app-basis`) waar het runtime-image op staat, met de map eronder gemonteerd.
+   Dat is een halve minuut.
 
-   Wat dit dus WEL en NIET dekt. Wel: de Node-versie, de startvlag, de
-   opstartketen en /api/health. Niet: de Rust-fase, de COPY-regels en de
+   DE KALE BASIS WORDT WEL GEBOUWD, en dat duurt een paar tellen. Daar haalt de
+   Dockerfile alles uit wat de server niet nodig heeft. Te veel weghalen merk je
+   pas als de server of een draaiboek het mist, dus proeft stap 2 ook het
+   gereedschap dat live.sh, uitrol.js, herstel.sh en imageherkomst.js in het
+   image aanroepen, en dat npm er echt uit is.
+
+   Wat dit dus WEL en NIET dekt. Wel: de Node-versie, de kale basis, de startvlag,
+   de opstartketen en /api/health. Niet: de Rust-fase, de COPY-regels en de
    rechten van de gebruiker `node` -- die blijven voor de release-bouw.
 
    GEEN GROEN ZONDER METING. Zonder draaiende docker-daemon zakt deze proef, hij
@@ -43,6 +50,7 @@ const WORTEL = path.join(__dirname, '..');
 const DOCKERFILE = path.join(WORTEL, 'Dockerfile');
 const POORT = Number(process.env.CONTAINERPROEF_POORT || 3999);
 const NAAM = 'rtg-containerproef-' + process.pid;
+const BASIS = 'app-basis';
 
 function klaar(code, bericht) {
   console.log(bericht);
@@ -59,6 +67,7 @@ function leesDockerfile() {
   if (!froms.length) throw new Error('geen "FROM node:<tag>" in de Dockerfile gevonden');
   const cmdRegel = bron.match(/^CMD\s+(\[[^\]]*\])/m);
   if (!cmdRegel) throw new Error('geen CMD-array in de Dockerfile gevonden');
+  if (!new RegExp('^FROM ' + BASIS + '(?: AS \\S+)?$', 'm').test(bron)) throw new Error('de runtime staat niet op ' + BASIS);
   return { tag: froms[froms.length - 1], cmd: JSON.parse(cmdRegel[1]) };
 }
 
@@ -84,8 +93,8 @@ async function gezond(url, seconden) {
 
 (async () => {
   const { tag, cmd } = leesDockerfile();
-  const image = 'node:' + tag;
-  console.log('  Dockerfile zegt: ' + image + '  ·  CMD ' + cmd.join(' ') + '\n');
+  const image = NAAM + ':basis';
+  console.log('  Dockerfile zegt: node:' + tag + '  ·  CMD ' + cmd.join(' ') + '\n');
 
   if (docker(['info']).status !== 0) {
     if (process.env.CONTAINERPROEF_SOFT === '1')
@@ -95,6 +104,17 @@ async function gezond(url, seconden) {
              '  waar LAT.md regel 9 voor waarschuwt. Lokaal overslaan mag met\n' +
              '  CONTAINERPROEF_SOFT=1; in CI hoort die vlag niet te staan.');
   }
+
+  const bouw = docker(['build', '--target', BASIS, '--tag', image, WORTEL]);
+  if (bouw.status !== 0) klaar(1, '  DE KALE BASIS BOUWT NIET:\n' + String(bouw.stderr || bouw.error || '').trim().split('\n').slice(-25).join('\n'));
+  process.on('exit', () => docker(['image', 'rm', '-f', image]));
+  const gereedschap = docker(['run', '--rm', '--network', 'none', image, 'sh', '-c',
+    'set -eu; t=$(mktemp); cat /etc/debian_version > "$t"; sha256sum "$t" >/dev/null; rm -rf -- "$t"; dpkg-query -W libc6 >/dev/null; ' +
+    'for b in npm npx corepack apt-get perl tar mount su login; do if command -v "$b"; then exit 9; fi; done; ' +
+    '[ ! -e /usr/local/lib/node_modules ]']);
+  if (gereedschap.status !== 0) klaar(1, '  DE KALE BASIS KLOPT NIET: gereedschap ontbreekt, of er zit iets in wat eruit hoort: ' +
+    ((gereedschap.stdout || '') + (gereedschap.stderr || '')).trim());
+  console.log('  ✓ de kale basis heeft het gereedschap van de draaiboeken, en geen npm of pakketbeheer');
 
   /* ---------- 2. de startvlag apart, want die geeft de scherpste melding ----------
      Zonder deze stap zou een verdwenen vlag zich melden als "de container kwam

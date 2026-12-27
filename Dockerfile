@@ -59,21 +59,63 @@ RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel /usr/local/b
 # vandaar dat --experimental-sqlite uit de hele boom is); de ondergrens staat
 # in package.json (engines) en wordt afgedwongen in server/server.js, vóór
 # het eerste require.
-FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS node-basis
 
-# Alleen productie-afhankelijkheden; de dev-tools (terser, axe) horen niet in de
-# runtime-image. npm ci is reproduceerbaar op basis van de lockfile.
+# DE KALE BASIS: wat de server zelf nodig heeft, en verder niets. Van de tachtig
+# HIGH-meldingen op de Node-basis zat bijna alles in gereedschap dat hier nooit
+# draait: npm met zijn pakketten, apt, perl, tar, mount en login. Wat er niet in
+# zit, hoeft niemand te beoordelen en kan een inbreker niet gebruiken.
+# De lijst zegt wat BLIJFT: komt er in een volgende basis een pakket bij, dan gaat
+# het vanzelf weg. Is een pakket van de lijst er niet meer, dan mislukt de bouw.
+#   coreutils      sha256sum, cat en rm: live.sh, uitrol.js en herstel.sh roepen ze aan
+#   dpkg           de stuklijst leest hiermee wat er in het image zit (imageherkomst.js)
+#   dash           de RUN-regels hieronder
+#   de lib-namen   wat node, coreutils en dpkg inladen
+# Niets in dit image mag als een ander draaien, dus de setuid-bits gaan er ook af.
+FROM node-basis AS app-kaal
+RUN set -eu; \
+    houden='base-files base-passwd coreutils dash debianutils dpkg gcc-14-base libacl1 libatomic1 libattr1 libc6 libcap2 libgcc-s1 libgmp10 libmd0 libpcre2-8-0 libselinux1 libssl3t64 libstdc++6 libzstd1 openssl-provider-legacy tzdata zlib1g '; \
+    weg=''; \
+    for p in $(dpkg-query -W -f='${Package}\n'); do \
+      case " $houden" in *" $p "*) ;; *) weg="$weg $p" ;; esac; \
+    done; \
+    rm -rf /usr/local/lib/node_modules /usr/local/include/node \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/docker-entrypoint.sh; \
+    find / -xdev -perm /6000 -type f -exec chmod a-s {} +; \
+    for p in $weg; do \
+      rm -f "/var/lib/dpkg/info/$p".prerm "/var/lib/dpkg/info/$p".postrm \
+        "/var/lib/dpkg/info/$p":*.prerm "/var/lib/dpkg/info/$p":*.postrm; \
+    done; \
+    dpkg --purge --force-all $weg > /tmp/weg.log 2>&1 || { cat /tmp/weg.log; exit 1; }; \
+    over="$(dpkg-query -W -f='${Package} ')"; \
+    [ "$over" = "$houden" ] || { echo "de kale basis bevat iets anders dan afgesproken: $over"; exit 1; }; \
+    rm -rf /tmp/* /var/cache/* /var/log/* /var/lib/apt
+
+# Vanaf een leeg image, zodat de weggehaalde bestanden ook niet meer in een
+# onderliggende laag staan.
+FROM scratch AS app-basis
+COPY --from=app-kaal / /
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# npm draait alleen hier, en deze trap levert niets af. Het project heeft GEEN
+# afhankelijkheden (ook de minifier is eigen code), dus dit installeert niets.
+# We doen het toch: npm ci faalt als de lockfile en package.json uit elkaar
+# lopen, en dat is precies de bewaking die we willen.
+FROM node-basis AS lockcontrole
+WORKDIR /slot
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+
+FROM app-basis AS app-runtime
+
 ENV NODE_ENV=production
 # Threadpool voor scrypt (wachtwoord-hashing): server.js zet hem standaard op
 # het aantal CPU-kernen van de host. Alleen expliciet zetten als je wilt afwijken:
 #   docker run -e UV_THREADPOOL_SIZE=8 ...
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-# Het project heeft GEEN afhankelijkheden (ook de minifier is eigen code), dus
-# dit installeert niets. We doen het toch: npm ci faalt als de lockfile en
-# package.json uit elkaar lopen, en dat is precies de bewaking die we willen.
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+# Uit de lockcontrole, zodat de bouw daar niet omheen kan.
+COPY --from=lockcontrole /slot/package.json /slot/package-lock.json ./
 
 # Alleen expliciete, door het inhoudsbewijs gekende bron. `COPY . .` nam ook
 # ontwerpbestanden, lokale artefacten en ongehashte rootregisters mee; dan kon
@@ -93,8 +135,8 @@ COPY --from=motor-builder /tmp/rtg-sentinel /app/rtg-sentinel
 
 # Frontend-build: minify de serveerbare JS naar public/dist/min en stempel de
 # service-worker caches. Alles met eigen scripts, dus niets om achteraf te
-# snoeien.
-RUN npm run build
+# snoeien. Rechtstreeks met node: npm zit niet in dit image.
+RUN node scripts/build.js
 
 # Inhoudsbewijs in het image: na uitrol kan exact worden gecontroleerd welke
 # Node-bron, frontend-build en Rust-binary deze container draagt.

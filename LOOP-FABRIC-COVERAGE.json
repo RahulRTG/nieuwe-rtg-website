@@ -28049,7 +28049,7 @@
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
-        "screenCount": 1,
+        "screenCount": 2,
         "sourceFiles": [
           "server/routes/link.js"
         ],
@@ -28059,6 +28059,7 @@
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
+          "public/apps/bestanden.html",
           "public/apps/pay.html"
         ],
         "screensOmitted": 0,

@@ -10,8 +10,10 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 Een lid opent in Bestanden het vaste proefdocument, kiest een bestaande codenaam
 en bevestigt een exact, bevroren voorstel. De geadresseerde ziet het aanbod in
 Bestanden, bekijkt dezelfde intentie en accepteert of weigert. Pas na acceptatie
-kan uitsluitend die ontvanger de vaste tekst lezen. Beide partijen kunnen toegang
-stoppen. Een voltooid ontvangstbewijs blijft zichtbaar na intrekking.
+kan uitsluitend die ontvanger de vaste tekst lezen. Bij SHARE kunnen beide
+partijen toegang stoppen; een voltooid ontvangstbewijs blijft zichtbaar. De
+afzonderlijke COPY-pilot maakt na beide bevestigingen een zelfstandig bestand
+bij de ontvanger. Die ontvangen kopie is niet intrekbaar.
 
 De bestaande RTG Link-bevestigingskaart wordt hergebruikt. Een optionele native
 `dialog` gebruikt de bestaande DS-component, houdt toetsenbordfocus binnen de
@@ -29,7 +31,7 @@ van het uitgevoerde bewijs staan in `docs/rtg-drop-link-source.md`.
   Ook reads herlezen de autoritatieve stand. Alleen SQLite/PostgreSQL-opslag wordt
   toegelaten. De gerichte PostgreSQL-opslag- en HTTP/auditproeven staan hieronder; dit is nog geen
   volledige PostgreSQL-HTTP- of productiekwalificatie.
-- Geen `gedeeldMet`-grant: de ontvanger krijgt geen toegang tot de bestaande
+- SHARE maakt geen `gedeeldMet`-grant: de ontvanger krijgt geen toegang tot de bestaande
   download-, versie- of mutatiepoorten van Bestanden.
 - `rxp/pilot-1`, `documents.drop.synthetic@1`, SHARE/view,
   MANAGED_REFERENCE en doel `synthetic-pilot` zijn vaste waarden.
@@ -389,7 +391,7 @@ inventaris-/contracttests slaagden, zonder overslaan
 (`rtg-drop-byte-boundaries.log`). De 912 vervallen APPWERKT-bewijzen blijven
 als open hermeting gemeld.
 
-## COPY: geteste serverketen, bediening nog open
+## COPY: geteste serverketen en latere browserbediening
 
 De bestaande Bestanden-poort ondersteunt nu naast de ongewijzigde SHARE-default
 het expliciete `verb: COPY` bij voorbereiding. Daarvoor moet naast de bestaande
@@ -473,3 +475,19 @@ Bestanden-diagnose slaagde 1/1; deze herhaling verklaart de eerdere afbreking
 niet. De laatste volledige geselecteerde ronde is afzonderlijk bewijs.
 Dit is één mobiele Chromium-opstelling met synthetische gegevens, geen fysieke
 camera-, geïnstalleerde PWA-, browsermatrix- of volledige taalvrijgave.
+
+
+COPY-bediening is vastgelegd in `158f6d03d7`; de daaropvolgende build en twee
+opnieuw opgenomen websitebeelden in `3f74bab04e`. De eerste build weigerde
+achterlopende appbeelden; na echte opname slaagde de build
+(`rtg-drop-copy-ui-build.log`, `rtg-drop-copy-ui-websitebeelden.log`,
+`rtg-drop-copy-ui-build-final.log`). De laatste ronde op gebouwde bestanden en
+vernieuwde registers haalde 127/127 zonder overslaan, naast geslaagde statische
+huisregels (`rtg-drop-copy-ui-verification.log`). Deze ronde overlapt eerder
+bewijs en wordt daar niet bij opgeteld.
+
+Remote CI op `24772acdf9`, run 52052033776, faalde op financiële herkomst,
+39 ontbrekende routebewijzen, achterhaalde kantoorweergave en drie verouderde
+bronregisters. De Loop Fabric-coverage/execution en stillezing-adressen zijn
+nu uit de bron hergegenereerd en gericht getoetst. De overige brede bevindingen
+blijven open; een volgende kandidaat vereist eigen remote beoordeling.

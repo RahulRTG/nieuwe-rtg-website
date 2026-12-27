@@ -649,8 +649,6 @@ jobs:
         run: node scripts/normverval.js
         env:
           RTG_BASIS: ${{ github.event.pull_request.base.sha }}
-      - name: Eigen AST-scan (statische analyse, geen dependency)
-        run: npm run ast-scan
       # HET CI-CONTRACT: de keten toetst zichzelf. Vier regels, alle vier uit
       # een vondst van 31 augustus 2026 -- elke Action op een SHA, elke checkout
       # zonder achtergelaten credential, elke runtime gedeclareerd in plaats van
@@ -1167,6 +1165,14 @@ jobs:
         run: npm run build
       - name: Build is idempotent (geen ongecommitte wijziging aan de bron)
         run: git diff --exit-code -- public server scripts
+      # DE AST-SCAN STAAT HIER EN NIET BIJ DE KEURINGEN (27 december 2026). Daar
+      # deelde hij twintig minuten met 85 PostgreSQL-bestanden, en op een trage
+      # runner bleven er elf seconden over (run 52148893804: 1189 van 1200 s,
+      # waarvan 118 s deze scan). Hij heeft geen database nodig en deze job
+      # gebruikt twee van zijn dertig minuten. De eindpoort eist beide jobs, dus
+      # er is geen keuring minder.
+      - name: Eigen AST-scan (statische analyse, geen dependency)
+        run: npm run ast-scan
 
   security:
     name: Kwetsbare dependencies (npm audit)

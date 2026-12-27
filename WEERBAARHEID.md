@@ -343,7 +343,7 @@ De prijs staat erbij waar hij gemeten is; waar hij niet gemeten is, staat dat er
 | **P2** | `scripts/overleving.js` → `OVERLEVING.json` | de lat uit par. 4 wordt pas echt als hij kan zakken | middel |
 | **P2** | Workload-identiteit voor diensten en agents | één gelekte omgevingsvariabele = maanden toegang | groot |
 | **P2** | Lokvermogens + intrekking van de tokenfamilie | detectie die AI-agents juist wél raakt | middel |
-| **P3** | `CRYPTOGRAFIE.json` (inventaris) en crypto-agility | zonder inventaris is PQC-migratie onbestuurbaar | de inventaris is gebouwd en laat de keuring zakken op een onbekend gebruik; van de overstap zelf is alleen de back-up gedaan, zie hieronder |
+| **P3** | `CRYPTOGRAFIE.json` (inventaris) en crypto-agility | zonder inventaris is PQC-migratie onbestuurbaar | de inventaris is gebouwd en laat de keuring zakken op een onbekend gebruik; van de overstap zijn de back-up, de eigen TLS-lijnen en het auditanker gedaan; de rest staat op volgorde hieronder |
 | **P3** | Productie accepteert alleen artefacten met een kloppende keten | SBOM en handtekening staan al; de acceptatiekant niet | klein |
 | **Extern** | Onafhankelijke pentest vóór livegang van geld en identiteit | `scripts/aanval.js` zegt het zelf: *je zoekt niet naar de aanname die je niet weet dat je hebt* | inkoop |
 
@@ -395,10 +395,9 @@ maken is één opdracht, `npm run cryptografie`; de totalen per klasse geeft
 **De staart is nagekeken: één bevinding.** SHA-1 en MD5 beveiligen op drie
 plekken echt iets. Twee daarvan liggen vast in een protocol van buiten en steunen
 op een geheim: de codes van een authenticator-app (TOTP) en de inlog op de
-belrelay (TURN). De derde is de bevinding: de PostgreSQL-client meldt zich met
-MD5 aan zodra een server daarom vraagt. Naar een host van buiten eist productie
-gecontroleerde TLS, maar op de eigen machine en het Compose-netwerk mag het
-onversleuteld. Dit staat als `gepland` in het register. De rest zijn
+belrelay (TURN). De derde was de bevinding: de PostgreSQL-client meldde zich met
+MD5 aan zodra een server daarom vroeg. Sinds 27 december 2026 kiest de client zelf,
+en in productie is dat alleen SCRAM-SHA-256. De rest zijn
 cachesleutels en andere kenmerken zonder beveiligingsdoel, de nummers van git, en
 twee namen in een tabel die op SHA-256 uitkomt. Een SAML-antwoord met een
 SHA-1-handtekening wordt geweigerd, en de indeling houdt vast dat dat zo blijft.
@@ -410,10 +409,31 @@ gegevensklasse, rotatie en eigenaar van de sleutel niet. Een vondst is een plek
 in de bron en geen bewijs dat die code draait, en `cryptografischeDekkingBewezen`
 blijft daarom `false`. Buiten beeld blijven de bibliotheken onder Node en Rust,
 wat TLS onderweg echt afspreekt, en sleutels die buiten de repository zijn
-gemaakt; het register noemt ze onder `nietGemeten`. En een inventaris is geen
-overstap: alleen de envelop en de handtekening van de back-up staan op `hybride`.
-Wat `gepland` heet is nog klassiek, of leunt op wat de OpenSSL van de runtime uit
-zichzelf voorstelt; in `actie` staat wat er moet gebeuren.
+gemaakt; het register noemt ze onder `nietGemeten`.
+
+**De volgorde van de overstap.** Per gebruik staat de stap in het register; dit is
+de volgorde, en hij staat alleen hier. Voorop gaat wat vandaag al schade doet:
+verkeer en kopieën die iemand nu opslaat om later te openen. Een handtekening is pas
+in gevaar als er zo'n machine is, maar een publieke sleutel die jaren vastligt, moet
+eerder om.
+
+| | Stap | Toestand op 27 december 2026 | Wie |
+|---|---|---|---|
+| 1 | De back-up buiten de deur | gebouwd: RSA met ML-KEM-1024 eromheen, het manifest met twee handtekeningen | eigenaar: de sleutelceremonie; zonder weigert de uitrol |
+| 2 | Lijnen tussen eigen diensten | gebouwd: hybride of geen verbinding, op een lijst met uitzonderingen na | eigenaar: die lijst leeg houden |
+| 3 | De voordeur en lijnen naar anderen | gebouwd: hybride voor wie het kan, een klassieke lijn naar buiten komt in het log | eigenaar: na de uitrol de publieke proef draaien, ook door tunnel en proxy heen |
+| 4 | Het auditanker | gebouwd: alleen met twee handtekeningen | eigenaar: twee sleutelparen en twee bewaarplekken |
+| 5 | Releases, bewijsstukken en promoties | de code staat klaar, de tweede sleutel per rol ontbreekt | eigenaar: `deploy/TRUST.md`, vóór de eerste uitrol |
+| 6 | Sleutels vervangen zonder gegevens te verliezen | gebouwd voor opslag, kluis en sessies | beheer: `DATALEK.md` stap 1 een keer oefenen |
+| 7 | Het oudere ankerblok, het modelmanifest, de RTG Zegel | gepland: nog Ed25519 alleen | bouwen; voor de Zegel eerst besluiten, want de handtekening past niet in een leesbare QR |
+| 8 | De database en Redis | wacht op een databaseserver met OpenSSL 3.5; tot dan op het interne netwerk | mee met de volgende hoofdversie van PostgreSQL |
+| 9 | Passkeys, certificaten, bellen, pushmeldingen, inloggen via een provider | gebonden aan een protocol van buiten | volgen; RTG kan dit niet alleen |
+
+Bij elke stap hoort dezelfde grens: de samenstelling van de twee helften is door geen
+onafhankelijke cryptograaf beoordeeld, en geen proef hier bewijst dat iets bestand is
+tegen een machine die nog niet bestaat. Wat er wel is, zijn proeven dat de zwakke
+helft alleen niet genoeg is en dat er geen stille weg terug bestaat. Wat het kost
+staat in `PRESTATIES.md`.
 
 ## 7. Wat er bewust niet komt
 

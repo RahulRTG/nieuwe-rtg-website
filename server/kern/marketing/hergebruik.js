@@ -26,9 +26,15 @@
 
    EEN STUK WORDT ÉÉN KEER HERGEBRUIKT PER UITGANG. Staat er al een afgeleid
    voorstel voor die uitgang dat niet is afgewezen, dan komt er geen tweede;
-   het antwoord zegt welke uitgangen zijn overgeslagen en waarom. */
+   het antwoord zegt welke uitgangen zijn overgeslagen en waarom.
+
+   WAT NIET PAST WORDT INGEKORT, EN DAT STAAT ERBIJ. De maat is die van de uitgang
+   en niet een eigen getal: een stuk dat in een mail past, gaat er helemaal in. Is
+   het te lang, dan stopt de tekst na een heel woord met een beletselteken, en zegt
+   `letOp` in het antwoord bij welk voorstel dat zo is. */
 'use strict';
-const { LENGTE: PAST } = require('./uitgangregels');
+const { LENGTE: PAST, REGEL } = require('./uitgangregels');
+const { GRENZEN } = require('./vorm');
 const { isVragenpagina } = require('./balie-bron');
 
 const HERBRUIKBAAR = Object.freeze(['post', 'mail', 'pagina', 'aanbieding']);
@@ -49,11 +55,9 @@ const EXTERN_FORMATEN = Object.freeze([
   Object.freeze({ id: 'bijschrift', naam: 'lang bijschrift', max: 2200 })
 ]);
 
-const LENGTE = { onderwerp: 120, kern: 1500 };
-
 /* Haalt onderwerp en kern uit een concept in een van de drie opzetten van
    ./agents.js (post, mail, pagina). Een groet- of slotregel van een mail
-   valt weg; wat overblijft is de boodschap zelf. */
+   valt weg; wat overblijft is de boodschap zelf, helemaal. */
 const GROETEN = ['hoi,', 'beste gast,', 'tot snel,', 'met vriendelijke groet,'];
 function ontleedConcept(concept) {
   const regels = String(concept || '').split('\n');
@@ -69,26 +73,43 @@ function ontleedConcept(concept) {
     if (t === '--') break;
     rest.push(r);
   }
-  let kern = rest.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const samen = (r) => r.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  let kern = samen(rest);
   /* Een stuk van één regel ("Nieuw wintermenu: zeven gangen") is zelf de kern;
-     het onderwerp is dan wat vóór de eerste dubbele punt of punt staat. */
-  if (!kern && onderwerp) {
-    kern = onderwerp;
-    onderwerp = inkortenTot(onderwerp.split(/[:.!?]/)[0], 60);
+     het onderwerp is dan wat vóór de eerste dubbele punt of punt staat. Een eerste
+     regel die geen uitgang als onderwerp of kop aanneemt, is ook tekst: een post van
+     een alinea heeft geen kop. */
+  if (onderwerp && (!kern || onderwerp.length > REGEL)) {
+    kern = samen([onderwerp, ...rest]);
+    onderwerp = inkortenTot(onderwerp.split(/[:.!?]/).find((x) => x.trim()) || onderwerp, 60);
   }
-  return { onderwerp: onderwerp.slice(0, LENGTE.onderwerp), kern: kern.slice(0, LENGTE.kern) };
+  return { onderwerp, kern };
 }
 
-/* Inkorten op een woordgrens, met een beletselteken als er iets af ging. */
+/* Inkorten op een woordgrens (een spatie of een nieuwe regel), met een beletselteken
+   als er iets af ging. */
 function inkortenTot(tekst, max) {
   const t = String(tekst || '').trim();
   if (t.length <= max) return t;
   const stuk = t.slice(0, max - 1);
-  const grens = stuk.lastIndexOf(' ');
+  const grens = stuk.search(/\s\S*$/);
   return (grens > max / 2 ? stuk.slice(0, grens) : stuk).replace(/[\s,.;:]+$/, '') + '…';
 }
+const INGEKORT = 'ingekort, want het stuk is langer dan daar past';
 
 module.exports = ({ dossier, balie, agents }) => {
+  /* Wat het stuk in een uitgang wordt: per voorstel de tekst, hoe het heet, en wat de
+     manager moet weten voordat hij goedkeurt. Van een mail blijven groet en slot staan. */
+  function vormenVoor(u, vorm, { onderwerp, kern }) {
+    if (u === 'extern') {
+      const heel = onderwerp + '\n\n' + kern;
+      return EXTERN_FORMATEN.map((f) => ({ formaat: f.naam + ', tot ' + f.max + ' tekens', tekst: inkortenTot(heel, f.max), reden: heel.length > f.max ? INGEKORT : '' }));
+    }
+    const opzet = (k) => agents.opzet(AGENT_VAN[u], vorm, { onderwerp, kern: k, oproep: '' });
+    const ruimte = (PAST[u] || GRENZEN.concept) - opzet('').length;
+    return [{ formaat: null, tekst: opzet(inkortenTot(kern, ruimte)), reden: kern.length > ruimte ? INGEKORT : '' }];
+  }
+
   function hergebruik(code, body, door) {
     const b = body || {};
     const rij = balie.lijst(code).voorstellen;
@@ -115,19 +136,18 @@ module.exports = ({ dossier, balie, agents }) => {
     const kan = doelenVan(bron, rij, d);
     const gemaakt = [];
     const overgeslagen = [];
+    const letOp = [];
     for (const u of doelen) {
       if (!kan.includes(u)) { overgeslagen.push({ uitgang: u, reden: 'er ligt al een afgeleid voorstel voor deze uitgang' }); continue; }
-      const concepten = u === 'extern'
-        ? EXTERN_FORMATEN.map((f) => ({ formaat: f.naam + ', tot ' + f.max + ' tekens', tekst: inkortenTot(onderwerp + '\n\n' + kern, f.max) }))
-        : [{ formaat: null, tekst: inkortenTot(agents.opzet(AGENT_VAN[u], vorm, { onderwerp, kern, oproep: '' }), PAST[u] || Infinity) }];
-      for (const c of concepten) {
+      for (const c of vormenVoor(u, vorm, { onderwerp, kern })) {
         const r = balie.voorstel(code, { soort: SOORT_VAN[u], uitgang: u, concept: c.tekst, agent: 'Repurposer' }, door, { afgeleidVan: bron.id, formaat: c.formaat });
         if (r.error) return r;
         gemaakt.push(r.voorstel);
+        if (c.reden) letOp.push({ uitgang: u, formaat: c.formaat, reden: c.reden });
       }
     }
     return {
-      ok: true, voorstellen: gemaakt, overgeslagen, werkwijze: 'opzet',
+      ok: true, voorstellen: gemaakt, overgeslagen, letOp, werkwijze: 'opzet',
       uitleg: 'Opgebouwd uit het goedgekeurde stuk, zonder model. Elk voorstel ligt apart op de balie; beeld voor een extern platform levert u zelf.'
     };
   }

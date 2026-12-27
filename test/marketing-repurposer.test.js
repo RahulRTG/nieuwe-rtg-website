@@ -7,13 +7,15 @@
      - extern krijgt twee varianten binnen hun lengte, zonder koppeling;
      - een stuk wordt per uitgang één keer hergebruikt, tenzij dat voorstel
        werd afgewezen;
-     - de huisregels gelden voor elk afgeleid concept opnieuw.
+     - de huisregels gelden voor elk afgeleid concept opnieuw;
+     - wat te lang is wordt ingekort op een heel woord, en het antwoord zegt het.
    Draai: node --test test/marketing-repurposer.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/marketing');
 const H = require('../server/kern/marketing/hergebruik');
+const { GRENZEN } = require('../server/kern/marketing/vorm');
 
 const DOSSIER = {
   versie: 0,
@@ -125,4 +127,56 @@ test('8. een stuk van één regel wordt de kern, met zijn begin als onderwerp', 
 test('9. inkorten breekt op een woordgrens', () => {
   assert.equal(H.inkortenTot('kort', 10), 'kort');
   assert.equal(H.inkortenTot('een twee drie vier vijf', 12), 'een twee…');
+});
+
+/* Een eigen stuk op de balie, goedgekeurd. */
+function eigenStuk(m, uitgang, concept) {
+  const soort = { website: 'pagina', salon: 'post', rtmail: 'mail', extern: 'post' }[uitgang];
+  const r = m.balie.voorstel('ZAAK', { soort, uitgang, concept }, 'mgr');
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr').ok, true);
+  return r.voorstel.id;
+}
+const KORT = 'kort bericht, tot 280 tekens', LANG = 'lang bijschrift, tot 2200 tekens';
+const stukVoor = (r, uitgang, formaat) => r.voorstellen.find((v) => v.uitgang === uitgang && (v.formaat || '').startsWith(formaat || ''));
+
+test('10. wat past blijft heel; wat te lang is stopt na een heel woord, en het antwoord zegt het', () => {
+  const { m } = wereld();
+  const bron = '# Onze keuken\n' + 'Wij koken met producten van boeren uit de omgeving en veranderen de kaart elke maand. '.repeat(30) + '\nReserveren kan tot uiterlijk vrijdag.';
+  const r = m.repurposer.hergebruik('ZAAK', { id: eigenStuk(m, 'website', bron) }, 'mgr');
+  /* Een mail draagt dit stuk helemaal: ook de laatste zin, en dan pas de groet. */
+  assert.match(stukVoor(r, 'rtmail').concept, /elke maand\. \nReserveren kan tot uiterlijk vrijdag\.\n\nMet vriendelijke groet,$/);
+  for (const [v, max] of [[stukVoor(r, 'salon'), 600], [stukVoor(r, 'extern', KORT), 280], [stukVoor(r, 'extern', LANG), 2200]]) {
+    assert.ok(v.concept.length <= max && v.concept.length > max - 40, v.uitgang + ' gebruikt de ruimte van zijn uitgang: ' + v.concept.length + ' van ' + max);
+    assert.ok(v.concept.endsWith('…'), 'er staat dat er iets af is');
+    assert.ok(bron.split(/\s+/).map((w) => w.replace(/[.,]$/, '')).includes(v.concept.slice(0, -1).split(/\s+/).pop()), 'geen half woord: ' + v.concept.slice(-30));
+  }
+  assert.deepEqual(r.letOp.map((o) => [o.uitgang, o.formaat]), [['salon', null], ['extern', KORT], ['extern', LANG]]);
+  assert.ok(r.letOp.every((o) => /ingekort/.test(o.reden)));
+  /* Past alles, dan valt er niets te melden. */
+  assert.deepEqual(m.repurposer.hergebruik('ZAAK', { id: eigenStuk(m, 'website', '# Kort\nEen korte tekst.') }, 'mgr').letOp, []);
+});
+
+test('11. een mail op de volle maat houdt haar groet en haar slot', () => {
+  const { m } = wereld();
+  const id = eigenStuk(m, 'website', ('# Onze keuken\n' + 'Elke dag een ander gerecht op tafel. '.repeat(120)).slice(0, GRENZEN.concept).trim());
+  const r = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['rtmail'] }, 'mgr');
+  const mail = r.voorstellen[0].concept;
+  assert.ok(mail.length <= GRENZEN.concept && mail.length > GRENZEN.concept - 40, String(mail.length));
+  assert.match(mail, /^Onderwerp: Onze keuken\n\nBeste gast,\n\n[\s\S]*…\n\nMet vriendelijke groet,$/);
+  assert.deepEqual(r.letOp.map((o) => o.uitgang), ['rtmail']);
+});
+
+test('12. een lange eerste regel is geen onderwerp maar tekst, en gaat er heel in', () => {
+  const zin = 'Wilt u horen wat er bij Het Restaurant aan de Oude Gracht van de Familie van der Berg en Zonen nieuw is? Meld u aan voor onze post, dan hoort u het als eerste. U kunt zich altijd weer afmelden.';
+  assert.ok(zin.length > 160);
+  const uit = H.ontleedConcept(zin + '\n\nTot ziens aan tafel.');
+  assert.equal(uit.kern, zin + '\n\nTot ziens aan tafel.');
+  assert.match(uit.onderwerp, /^Wilt u horen wat er bij Het Restaurant.*…$/);
+  assert.ok(uit.onderwerp.length <= 60);
+  assert.match(H.ontleedConcept('... ' + zin).onderwerp, /^Wilt u horen/, 'leestekens vooraan zijn geen onderwerp');
+  /* Wat een onderwerp of een kop mag zijn, blijft er een: 160 tekens (./uitgangregels.js). */
+  const kop = 'Een kop van een pagina die lang is maar die een uitgang nog wel aanneemt, want er mogen er honderdzestig in staan en dit zijn er net iets minder dan dat.';
+  assert.ok(kop.length > 120 && kop.length <= 160, String(kop.length));
+  assert.deepEqual(H.ontleedConcept('# ' + kop + '\n\nDe tekst.'), { onderwerp: kop, kern: 'De tekst.' });
 });

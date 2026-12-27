@@ -12,30 +12,24 @@
     "bijOmzetting": "elke lezer die naar de opdrachtwereld gaat, moet zo'n rit afvangen -- zichtbaar, met de reden erbij, en nooit door hem stil uit de lijst te laten vallen."
   },
   "telling": {
-    "bestanden": 24,
+    "bestanden": 23,
     "treffers": 41,
-    "schrijver": 3,
+    "schrijver": 2,
     "stand": 7,
     "historie": 10,
     "geenLezer": 4,
     "onbekend": 0,
     "kanNu": 7,
     "wachtOpBesluit": 0,
-    "daarna": 13
+    "daarna": 12
   },
   "perSoort": {
     "schrijver": [
       {
         "bestand": "server/kern/lidacties/ritten.js",
-        "treffers": 3,
+        "treffers": 4,
         "wat": "maakt de rit (unshift), geeft bestaande referenties door aan de pure botsingscontrole en zoekt hem terug om te betalen",
         "naOmzetting": "de opdracht eerst, de rit-rij als afgeleide; ook historische betaalde referenties blijven nodig om een dubbele object- en betaalidentiteit uit te sluiten"
-      },
-      {
-        "bestand": "server/kern/vergeten/anoniem.js",
-        "treffers": 1,
-        "wat": "geeft de ritten van een lid aan vergeten/zaken.js, dat zijn zorgprofiel en notitie eruit haalt; maakt er geen",
-        "naOmzetting": "blijft schrijven zolang de rit zelf nog vrije tekst draagt; de opdracht wist kern/mobiliteit/vergeten.js"
       },
       {
         "bestand": "server/routes/member/kopen/tickets.js",

@@ -3,7 +3,7 @@
   "vastgelegd": "2026-12-27",
   "gemeten": {
     "makers": 8,
-    "bestanden": 113,
+    "bestanden": 115,
     "vormen": 37,
     "paren": 28,
     "metGedeeldeKern": 1,
@@ -13,7 +13,7 @@
     {
       "id": "websitemaker",
       "naam": "Website-maker",
-      "bestanden": 23,
+      "bestanden": 24,
       "vormen": 7,
       "talen": 10,
       "opslag": [
@@ -107,7 +107,7 @@
     {
       "id": "clips",
       "naam": "Clips-studio",
-      "bestanden": 5,
+      "bestanden": 6,
       "vormen": 1,
       "talen": 2,
       "opslag": [],

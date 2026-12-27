@@ -161,3 +161,31 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
 
   return { anonimiseer, controleerRedactie };
 };
+
+/* DE BAKKEN VAN DE ZAAK, voor ./zaken.js en ./zaakbel.js. Zij beslissen wat er uit
+   een rij gaat; waar die rijen liggen staat hier, bij de rest van het spoor in
+   andermans werk. Zo komt er voor het vergeten geen losse doorgang bij. */
+module.exports.zaakbakken = (db) => {
+  const bel = () => db.data.supplierNotifications || {};
+  return {
+    ritten: key => (db.data.rides || []).filter(r => r.customerKey === key),
+    tafels: () => db.data.reserveringen || [],
+    belcodes: () => Object.keys(bel()),
+    belregels: code => bel()[code] || [],
+    // meekijken op de kaart was zijn eigen toestemming (routes/member/voertuigen)
+    stopMeekijken(ref) {
+      for (const tak of ['huurLocaties', 'charterLocaties']) if (db.data[tak]) delete db.data[tak][ref];
+    },
+    // zijn vraag om aandacht (routes/member/terplaatse.js) gaat weg; geeft terug bij welke zaak en waarom
+    neemAandacht(key) {
+      const uit = [];
+      for (const [code, rijen] of Object.entries(db.data.aandacht || {})) {
+        const zijn = rijen.filter(a => a.key === key);
+        if (!zijn.length) continue;
+        db.data.aandacht[code] = rijen.filter(a => a.key !== key);
+        uit.push({ code, redenen: zijn.map(a => a.reden) });
+      }
+      return uit;
+    }
+  };
+};

@@ -10,14 +10,14 @@
 
 const voorRegex = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-module.exports = (kern) => {
-  const regels = (code, codenaam) => !codenaam ? [] : ((kern.db.data.supplierNotifications || {})[code] || [])
+module.exports = (kern, bakken) => {
+  const regels = (code, codenaam) => !codenaam ? [] : bakken.belregels(code)
     .filter(n => n && (String(n.title) + ' ' + String(n.body)).includes(codenaam));
 
   /* Alleen een heel stuk tussen de scheidingstekens: een notitie "2" mag geen
      datum in dezelfde regel stukmaken. De offertebel kapt op negentig tekens
      (kern/vakwerk/pro.js), dus dat begin telt ook. */
-  function zonder(code, codenaam, teksten) {
+  function zonderTekst(code, codenaam, teksten) {
     const zoek = teksten.filter(Boolean).flatMap(t => [t, t.slice(0, 90)]).map(voorRegex);
     if (!zoek.length) return;
     const stuk = new RegExp('( · allergie: | · |: )(' + zoek.join('|') + ')(?= · |$)', 'g');
@@ -26,7 +26,7 @@ module.exports = (kern) => {
 
   // een gastchat (routes/member/terplaatse.js): codenaam in de titel, het bericht eronder
   function zonderChat(codenaam) {
-    for (const code of Object.keys(kern.db.data.supplierNotifications || {}))
+    for (const code of bakken.belcodes())
       for (const n of regels(code, codenaam)) if (String(n.title).includes(codenaam + ' → ')) n.body = 'Bericht verwijderd';
   }
 
@@ -38,5 +38,5 @@ module.exports = (kern) => {
     }
   }
 
-  return { zonder, zonderChat, vraagOpnieuw };
+  return { zonderTekst, zonderChat, vraagOpnieuw };
 };

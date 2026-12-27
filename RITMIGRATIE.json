@@ -32,9 +32,9 @@
         "naOmzetting": "de opdracht eerst, de rit-rij als afgeleide; ook historische betaalde referenties blijven nodig om een dubbele object- en betaalidentiteit uit te sluiten"
       },
       {
-        "bestand": "server/kern/vergeten/zaken.js",
+        "bestand": "server/kern/vergeten/anoniem.js",
         "treffers": 1,
-        "wat": "haalt bij het vergeten van een lid zijn zorgprofiel en notitie uit de rit; maakt er geen",
+        "wat": "geeft de ritten van een lid aan vergeten/zaken.js, dat zijn zorgprofiel en notitie eruit haalt; maakt er geen",
         "naOmzetting": "blijft schrijven zolang de rit zelf nog vrije tekst draagt; de opdracht wist kern/mobiliteit/vergeten.js"
       },
       {

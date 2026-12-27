@@ -20,8 +20,7 @@
       wij nog kunnen openen.
    5. DE POSITIE IN EEN DOMEIN MET EEN EIGEN DEUR (positie.js). Een rit, een
       SOS, een bezorgpunt: het domein wist, deze route vraagt het.
-   6. WAT HIJ BIJ EEN ZAAK BESTELDE OF BOEKTE (zaken.js). Het zorgprofiel en de
-      vrije tekst gaan eruit; de zaak houdt haar administratie.
+   6. WAT HIJ BIJ EEN ZAAK BOEKTE (zaken.js).
    En als laatste het account zelf, met de identiteitsmap (account.js).
 
    test/vergeten.test.js en test/vergeten-gezelschap.test.js vegen na afloop door

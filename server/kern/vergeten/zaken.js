@@ -23,8 +23,8 @@
 const { WEG, loopt, samenMet, zonderNaam, kaal, KAAL } = require('./zaakrij');
 
 module.exports = (kern) => {
-  const { db } = kern;
-  const bel = require('./zaakbel')(kern);
+  const bakken = require('./anoniem').zaakbakken(kern.db);
+  const bel = require('./zaakbel')(kern, bakken);
   const eis = (fn, naam) => {
     if (typeof fn !== 'function') throw new Error('vergeten/zaken: ' + naam + ' ontbreekt in de kern; ' +
       'zonder die functie blijven gegevens van dit lid staan');
@@ -48,7 +48,7 @@ module.exports = (kern) => {
     const meld = (rij, stond, wat, terugval) => {
       if (stond && loopt(rij, terugval)) vragen.push({ code: rij.supplierCode, wat, datum: rij.datum || null, tafel: rij.tafel || null });
     };
-    const veeg = (rij, naam, weg, wat, terugval) => { bel.zonder(rij.supplierCode, naam, weg); meld(rij, weg.length > 0, wat, terugval); };
+    const veeg = (rij, naam, weg, wat, terugval) => { bel.zonderTekst(rij.supplierCode, naam, weg); meld(rij, weg.length > 0, wat, terugval); };
     const met = (nu, naam) => { const kent = new Set(nu.map(r => r.ref)); return [...nu, ...(oud[naam] || []).filter(r => !kent.has(r.ref))]; };
 
     // de offertes voor de boekingen: die dragen een korter stuk van dezelfde tekst
@@ -57,21 +57,20 @@ module.exports = (kern) => {
     for (const o of alle.orders) veeg(o, o.customerCodename, KAAL.orders(o), 'bestelling ' + o.ref, o.at);
     for (const b of alle.boekingen) {
       veeg(b, b.customerCodename, KAAL.boekingen(b), 'boeking ' + b.ref);
-      // meekijken op de kaart was zijn eigen toestemming (routes/member/voertuigen)
-      for (const tak of ['huurLocaties', 'charterLocaties']) if (db.data[tak]) delete db.data[tak][b.ref];
+      bakken.stopMeekijken(b.ref);
     }
-    for (const r of db.data.rides || []) if (r.customerKey === key) veeg(r, r.customerCodename, kaal(r, ['note']), 'rit ' + r.ref, r.at);
+    for (const r of bakken.ritten(key)) veeg(r, r.customerCodename, kaal(r, ['note']), 'rit ' + r.ref, r.at);
     ritmes(key);
 
     const standen = new Map(), stoelen = new Set([codenaam]), betaald = new Set();
-    for (const r of db.data.reserveringen || []) {
+    for (const r of bakken.tafels()) {
       const samen = samenMet(r.customerCodename, codenaam);
       if (r.customerKey !== key && !samen) continue;
       if (r.customerKey === key) {
         standen.set(r.id, r.status); (samen ? betaald : stoelen).add(r.customerCodename);
         // op twee namen staat er geen notitie van dit lid maar die van de date
         const zorg = !!r.zorg, weg = kaal(r, samen ? [] : ['notitie']);
-        bel.zonder(r.supplierCode, r.customerCodename, weg);
+        bel.zonderTekst(r.supplierCode, r.customerCodename, weg);
         // bij een aankomst schrijft de motor de zone in de notitie; de wensen zelf meldt horeca hieronder
         meld(r, r.arrivalId ? zorg : weg.length > 0, 'de tafel van ' + r.datum + ' om ' + r.tijd);
         r.customerKey = null;
@@ -88,13 +87,7 @@ module.exports = (kern) => {
     for (const t of tafellijst(stoelen, anders))   // alleen als deze tafel op die dag nog niet genoemd is
       if (!vragen.some(v => v.code === t.supplierCode && v.datum === t.datum && String(v.tafel) === String(t.tafel))) meld(t, t.stond, 'tafel ' + t.tafel + ' op de tafellijst');
 
-    // zijn vraag om aandacht (routes/member/terplaatse.js)
-    for (const [code, rijen] of Object.entries(db.data.aandacht || {})) {
-      const zijn = rijen.filter(a => a.key === key);
-      if (!zijn.length) continue;
-      bel.zonder(code, codenaam, zijn.map(a => a.reden));
-      db.data.aandacht[code] = rijen.filter(a => a.key !== key);
-    }
+    for (const { code, redenen } of bakken.neemAandacht(key)) bel.zonderTekst(code, codenaam, redenen);
     bel.zonderChat(codenaam);
     return { vragen, ...alle };
   }

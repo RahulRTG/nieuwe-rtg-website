@@ -143,12 +143,6 @@ module.exports = (ctx) => {
     return 1;
   }
 
-  // vergeten (kern/vergeten/zaken.js): zonder dit plant de motor door voor een lid dat er niet meer is
-  function ritmesVergeet(key) {
-    for (const [tak, lees] of [['vakRitmes', ritmesLees], ['vakWachtlijst', wachtLees]])
-      if (lees().some(x => x.customerKey === key)) eigen.zetBak(tak, lees().filter(x => x.customerKey !== key));
-  }
-
-  return { ritmesVergeet, ritmeTick, ritmeStart, ritmesVanLid, ritmesVanZaak, ritmeStop,
+  return { ritmesVergeet: require('./ritmesvergeten')(eigen), ritmeTick, ritmeStart, ritmesVanLid, ritmesVanZaak, ritmeStop,
     wachtZet, wachtVanZaak, wachtUitnodig, wachtVrij };
 };

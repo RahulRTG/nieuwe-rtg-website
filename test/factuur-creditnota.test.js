@@ -207,3 +207,23 @@ test('de verkoper weerspreekt de melding, ook op een open factuur en ook als Wer
   assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true, 'de melding weerspreken boekt niets, dus dat kan hier');
   assert.deepEqual([stand().bedrag, stand().voldaanGemeld, a.f.afwikkelingen.length], [81, null, 1]);
 });
+/* De datum en de vervaldag kwamen van de UTC-klok en het nummer van de klok hier (tot 27 december 2026): een factuur
+   van nieuwjaarsnacht heette RTG-2027-000001 en droeg 31 december 2026, en 1 april viel in het kwartaal ervoor. */
+test('net na middernacht dragen nummer, datum, vervaldag en creditnota dezelfde dag, en de btw telt in dat kwartaal', (t) => {
+  for (const [moment, dag, vervalt, jaar, kwartaal] of [
+    ['2026-12-31T23:30:00.000Z', '2027-01-01', '2027-01-15', '2027', { van: '2027-01-01', tot: '2027-03-31' }],
+    ['2027-03-31T22:30:00.000Z', '2027-04-01', '2027-04-15', '2027', { van: '2027-04-01', tot: '2027-06-30' }],
+    ['2027-10-30T22:30:00.000Z', '2027-10-31', '2027-11-14', '2027', { van: '2027-10-01', tot: '2027-12-31' }],
+    ['2026-12-31T22:59:00.000Z', '2026-12-31', '2027-01-14', '2026', { van: '2026-10-01', tot: '2026-12-31' }],
+    ['2027-01-04T11:00:00.000Z', '2027-01-04', '2027-01-18', '2027', { van: '2027-01-01', tot: '2027-03-31' }]]) {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse(moment) });
+    try {
+      const a = wereld();
+      assert.deepEqual([a.f.nummer, a.f.datum, a.f.vervaldatum, a.f.at], ['RTG-' + jaar + '-000001', dag, vervalt, moment], moment);
+      const telling = require('../server/kern/fiscaal/btwtelling').maakBtwTelling({ db: a.db });
+      assert.equal(telling.telFacturen('S', kwartaal).verkoopAantal, 1, moment + ': in het kwartaal van die dag');
+      const c = a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 100 }] }).factuur;
+      assert.deepEqual([c.nummer, c.datum, c.at], ['RTG-' + jaar + '-000002', dag, moment], moment + ': de creditnota ook');
+    } finally { t.mock.timers.reset(); }
+  }
+});

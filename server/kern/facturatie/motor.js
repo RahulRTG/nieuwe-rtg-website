@@ -20,10 +20,12 @@ module.exports = (ctx) => {
     if (typeof db.data.factuurTeller !== 'number') db.data.factuurTeller = 0;
     return db.data;
   }
-  function nummer() {
+  /* Nummer, datum en vervaldag gaan over een en hetzelfde moment, op de kalender van hier: een factuur van
+     1 januari 00.30 uur hoort bij het nieuwe jaar en bij het nieuwe btw-kwartaal. */
+  function nummer(at) {
     const s = store();
     s.factuurTeller += 1;
-    return 'RTG-' + tijdzone.jaarIn() + '-' + String(s.factuurTeller).padStart(6, '0');
+    return 'RTG-' + tijdzone.jaarIn(at) + '-' + String(s.factuurTeller).padStart(6, '0');
   }
   /* Het btw-tarief per factuur en per regel woont in ./btw.js (de fiscale laag). */
   const { standaardBtw, verwerkRegels } = require('./btw')({ db, scho });
@@ -57,10 +59,10 @@ module.exports = (ctx) => {
     if (s.facturen.length >= 100000 && s.facturen.slice(99999).some(f =>
       f.documentSoort === 'creditnota' || f.afwikkelingen?.length || f.betaalregelingen?.length || f.herinneringen?.length))
       return { uit: { status: 429, error: 'Het bewaarlimiet raakt een afwikkelings- of creditketen. Archiveer gecontroleerd voordat u verder factureert.' } };
-    const koper = data.koper || {};
+    const koper = data.koper || {}, at = nu();
     const f = {
       id: 'f' + crypto.randomBytes(5).toString('hex'),
-      nummer: nummer(),
+      nummer: nummer(at),
       soort: SOORTEN.includes(data.soort) ? data.soort : 'verkoop',
       verkoper: { code: data.verkoperCode || null, naam: scho(data.verkoperNaam || (verkoper && verkoper.name), 80) || 'RTG-partner' },
       koper: {
@@ -72,7 +74,7 @@ module.exports = (ctx) => {
       regels: v.regels, subtotaal: v.subtotaal, btwBedrag: v.btwBedrag, totaal: v.totaal,
       methode: scho(data.methode, 20) || null, ref: scho(data.ref, 60) || null,
       classificatie: data.classificatie === 'zakelijk' ? 'zakelijk' : 'prive',
-      at: nu(), datum: nu().slice(0, 10)
+      at, datum: tijdzone.datumIn(at)
     };
     /* DE BETAALSTATUS. Facturen droegen die niet, dus gold elke factuur
        impliciet als afgedaan en bestond er geen debiteurenlijst.
@@ -91,8 +93,8 @@ module.exports = (ctx) => {
     const termijn = Number(data.betaaltermijn);
     f.betaaltermijn = Number.isFinite(termijn) && termijn > 0 && termijn <= 365 ? Math.round(termijn) : 14;
     f.betaald = data.betaald !== undefined ? !!data.betaald : !!f.methode && f.methode !== 'factuur';
-    f.betaaldAt = f.betaald ? nu() : null;
-    f.vervaldatum = new Date(Date.parse(f.at) + f.betaaltermijn * 86400000).toISOString().slice(0, 10);
+    f.betaaldAt = f.betaald ? at : null;
+    f.vervaldatum = tijdzone.plusDagen(f.datum, f.betaaltermijn);
     s.facturen.unshift(f);
     /* Een slice van de bewaakte lijst draagt de kinderproxies mee terug in
        de opslagarray. Onder de grens is die kopie overbodig en maakt zij elke

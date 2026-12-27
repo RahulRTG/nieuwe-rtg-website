@@ -13,7 +13,9 @@
      RTG_AUDIT_ANKER_URLS          komma-gescheiden https-sinks
      RTG_AUDIT_ANKER_TOKEN         bearer voor de https-sinks
      RTG_AUDIT_ANKER_SIGN_KEY      private Ed25519-sleutel (alleen waar wordt verankerd)
-     RTG_AUDIT_ANKER_PUBLIC_KEY_FILE   publieke sleutel (anders deploy/audit-anker.pub)
+     RTG_AUDIT_ANKER_SIGN_KEY_PQ   private ML-DSA-87-sleutel (idem; Node 24.7 of nieuwer)
+     RTG_AUDIT_ANKER_PUBLIC_KEY_FILE      publieke Ed25519-sleutel (anders deploy/audit-anker.pub)
+     RTG_AUDIT_ANKER_PUBLIC_KEY_FILE_PQ   publieke ML-DSA-87-sleutel (anders deploy/audit-anker.mldsa87.pub)
      RTG_AUDIT_ANKER_MIN_SINKS     minimaal aantal bestemmingen (productie: 2, anders 1)
      RTG_AUDIT_ANKER_MAX_LEEFTIJD_MS   hoe oud het laatste anker mag zijn (6 uur)
    ========================================================================== */
@@ -21,9 +23,12 @@
 const schema = require('./schema');
 const schrijver = require('./schrijver');
 const ankerMod = require('./anker');
+const { laadPubliek, laadSleutels } = require('./sleutels');
 const { verifieer } = require('./verifieer');
 const { snoei, BEWAARDAGEN } = require('./bewaring');
 const { sinksUitOmgeving } = require('./ankersink');
+
+const NIET_BEREIKBAAR = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH']);
 
 function boekInstellingen(env = process.env) {
   const prod = env.NODE_ENV === 'production';
@@ -47,7 +52,8 @@ function maak({ pool, env = process.env, sinks, sleutels } = {}) {
     return eigenPool;
   };
   const bestemmingen = () => sinks || sinksUitOmgeving(env);
-  const sleutelpaar = () => sleutels || ankerMod.laadSleutels(env);
+  const ondertekenaar = () => sleutels || laadSleutels(env);
+  const lezer = () => sleutels || laadPubliek(env);
   let boekId = null;
   const klaar = async () => { if (!boekId) boekId = (await schema.init(p())).boekId; return boekId; };
 
@@ -59,17 +65,25 @@ function maak({ pool, env = process.env, sinks, sleutels } = {}) {
     async noteerEnAnker(inv, opties = {}) {
       const id = await klaar().catch(e => { throw schrijver.nietVastgelegd(e); });
       const regel = await schrijver.noteer(p(), inv, opties);
-      const anker = await ankerMod.maakAnker({ pool: p(), sinks: bestemmingen(), sleutels: sleutelpaar(), boekId: id,
+      const anker = await ankerMod.maakAnker({ pool: p(), sinks: bestemmingen(), sleutels: ondertekenaar(), boekId: id,
         nu: opties.nu, minSinks: cfg.minSinks, force: true });
       return { ...regel, ankerNr: anker.ankerNr };
     },
-    async anker(opties = {}) { const id = await klaar(); return ankerMod.maakAnker({ pool: p(), sinks: bestemmingen(), sleutels: sleutelpaar(), boekId: id, minSinks: cfg.minSinks, ...opties }); },
+    async anker(opties = {}) { const id = await klaar(); return ankerMod.maakAnker({ pool: p(), sinks: bestemmingen(), sleutels: ondertekenaar(), boekId: id, minSinks: cfg.minSinks, ...opties }); },
+    /* Voor een uitrol draait de database soms nog niet; compose start haar pas bij de
+       wissel. Alleen dan mag het boek onbekend blijven, en dat staat in de uitslag. */
+    async kanAnkeren() {
+      let id = null, boek = 'nagekeken';
+      try { id = await schema.leesBoekId(p()); }
+      catch (e) { if (!NIET_BEREIKBAAR.has(e.code)) throw e; boek = 'niet nagekeken: ' + e.code; }
+      return { ...await ankerMod.kanAnkeren({ sinks: bestemmingen(), sleutels: ondertekenaar(), boekId: id, minSinks: cfg.minSinks }), boek };
+    },
     async verifieer(opties = {}) {
       await klaar();
-      return verifieer({ pool: p(), sinks: bestemmingen(), sleutels: sleutelpaar(), minSinks: cfg.minSinks,
+      return verifieer({ pool: p(), sinks: bestemmingen(), sleutels: lezer(), minSinks: cfg.minSinks,
         maxAnkerLeeftijdMs: cfg.maxAnkerLeeftijdMs, ...opties });
     },
-    async snoei(opties = {}) { await klaar(); return snoei({ pool: p(), sinks: bestemmingen(), sleutels: sleutelpaar(), minSinks: cfg.minSinks, ...opties }); },
+    async snoei(opties = {}) { await klaar(); return snoei({ pool: p(), sinks: bestemmingen(), sleutels: lezer(), minSinks: cfg.minSinks, ...opties }); },
     async sluit() { if (eigenPool) { const x = eigenPool; eigenPool = null; boekId = null; await x.end(); } }
   };
 }

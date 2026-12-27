@@ -7,7 +7,6 @@
    andere *-pg-toetsen -- CI draait hem met een postgres-service. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -25,9 +24,11 @@ const schema = require('../server/kern/auditboek/schema');
 const { maak } = require('../server/kern/auditboek');
 const { geheugenSink, mapSink } = require('../server/kern/auditboek/ankersink');
 const anker = require('../server/kern/auditboek/anker');
+const { laadPubliek, laadSleutels } = require('../server/kern/auditboek/sleutels');
 const { hashRegel } = require('../server/kern/auditboek/regel');
+const { nieuw: sleutel, publiekeEnv } = require('./lib/auditanker-sleutels');
+const { KAN_TEKENEN, isRuntimeWeigering } = require('./lib/hybride-sleutels');
 
-const sleutel = () => { const k = crypto.generateKeyPairSync('ed25519'); return { prive: k.privateKey, publiek: k.publicKey }; };
 const ACTOR = { soort: 'lid', ref: 'amberen-vos' };
 const ev = (extra = {}) => ({ type: 'kritiek.toegestaan', uitkomst: 'toegestaan', actor: ACTOR,
   context: { methode: 'POST', pad: '/api/pay/overboeking' }, ...extra });
@@ -58,12 +59,22 @@ test.before(async () => {
 test.after(async () => { await pool.end(); await aanvaller.end(); await db.close(); });
 test.beforeEach(async () => { await leeg(); });
 
+/* Een anker zetten vraagt ML-DSA-87. Kan deze Node dat niet tekenen, dan bewijst zo'n
+   toets dat er GEEN anker ontstaat, en ook geen anker met een halve handtekening. */
+const metAnker = (naam, fn) => test(naam, KAN_TEKENEN ? fn : async () => {
+  const { b, sinks } = boek();
+  await vul(b, 1);
+  await assert.rejects(anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 }), isRuntimeWeigering);
+  assert.deepEqual(sinks.map(s => s.opslag.size), [0, 0]);
+  assert.equal((await pool.query('SELECT count(*) AS n FROM auditboek_anker')).rows[0].n, '0');
+});
+
 test('1. init is idempotent en de boek-id blijft gelijk', async () => {
   const a = await schema.init(pool), b = await schema.init(pool);
   assert.equal(a.boekId, b.boekId);
 });
 
-test('2. regels vormen een keten met volledige SHA-256, en een verse verankering verifieert', async () => {
+metAnker('2. regels vormen een keten met volledige SHA-256, en een verse verankering verifieert', async () => {
   const { b, sinks } = boek();
   await vul(b, 5);
   const r = await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: (await b.klaar()), minSinks: 2 });
@@ -94,7 +105,7 @@ test('3. de catalogus weigert onbekende types, vrije tekst, geheimen, e-mailadre
   assert.equal(Number((await pool.query('SELECT count(*) AS n FROM auditboek')).rows[0].n), 0);
 });
 
-test('4. een wijziging, verwijdering of truncate door de applicatie wordt door de database zelf geweigerd', async () => {
+metAnker('4. een wijziging, verwijdering of truncate door de applicatie wordt door de database zelf geweigerd', async () => {
   const { b, sinks } = boek();
   await vul(b, 3);
   await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 });
@@ -106,7 +117,7 @@ test('4. een wijziging, verwijdering of truncate door de applicatie wordt door d
   assert.equal(Number((await pool.query('SELECT count(*) AS n FROM auditboek')).rows[0].n), 3);
 });
 
-test('5. NEGATIEF: een beheerder die triggers uitzet en een regel herschrijft EN de keten opnieuw uitrekent, wordt door het anker betrapt', async () => {
+metAnker('5. NEGATIEF: een beheerder die triggers uitzet en een regel herschrijft EN de keten opnieuw uitrekent, wordt door het anker betrapt', async () => {
   const { b, sinks } = boek();
   await vul(b, 6);
   await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 });
@@ -126,7 +137,7 @@ test('5. NEGATIEF: een beheerder die triggers uitzet en een regel herschrijft EN
   assert.equal(u.bevindingen.filter(x => x.code === 'ketenGebroken').length, 0, 'bewijs dat de LOKALE controle het niet zag');
 });
 
-test('6. NEGATIEF: de nieuwste regels afknippen (kopafknipping) valt op tegen het anker', async () => {
+metAnker('6. NEGATIEF: de nieuwste regels afknippen (kopafknipping) valt op tegen het anker', async () => {
   const { b, sinks } = boek();
   await vul(b, 8);
   await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 });
@@ -137,7 +148,7 @@ test('6. NEGATIEF: de nieuwste regels afknippen (kopafknipping) valt op tegen he
   assert.equal(u.ok, false); assert.ok(codes(u).includes('ingekort'), JSON.stringify(codes(u)));
 });
 
-test('7. NEGATIEF: een regel uit het midden verwijderen, of alleen een kolom bijstellen, breekt de lokale controle', async () => {
+metAnker('7. NEGATIEF: een regel uit het midden verwijderen, of alleen een kolom bijstellen, breekt de lokale controle', async () => {
   const { b, sinks } = boek();
   await vul(b, 6);
   await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 });
@@ -151,20 +162,20 @@ test('7. NEGATIEF: een regel uit het midden verwijderen, of alleen een kolom bij
   await aanvaller.query('ALTER TABLE auditboek ENABLE TRIGGER USER');
 });
 
-test('8. NEGATIEF: een vervalst anker (andere sleutel) in een sink wordt als ongeldig gezien', async () => {
+metAnker('8. NEGATIEF: een vervalst anker (andere sleutel) in een sink wordt als ongeldig gezien', async () => {
   const { b, sinks } = boek();
   await vul(b, 3);
   const id = await b.klaar();
   await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });
   const vals = sleutel();
   const echt = sinks[0].opslag.get(1);
-  const nep = anker.teken({ ...JSON.parse(echt), kop: { nr: 3, hash: 'f'.repeat(64) } }, vals.prive);
+  const nep = anker.teken({ ...JSON.parse(echt), kop: { nr: 3, hash: 'f'.repeat(64) } }, vals);
   sinks[0].opslag.set(1, require('../server/kern/auditboek/regel').kanoniek(nep));
   const u = await b.verifieer({ strikt: true });
   assert.equal(u.ok, false); assert.ok(codes(u).includes('ankerOngeldig'));
 });
 
-test('9. NEGATIEF: ankers uit een sink gooien: achterstand (strikt: fataal), en het volgende anker trekt de sink weer gelijk', async () => {
+metAnker('9. NEGATIEF: ankers uit een sink gooien: achterstand (strikt: fataal), en het volgende anker trekt de sink weer gelijk', async () => {
   const { b, sinks } = boek();
   const id = await b.klaar();
   await vul(b, 2); await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });
@@ -179,7 +190,7 @@ test('9. NEGATIEF: ankers uit een sink gooien: achterstand (strikt: fataal), en 
   assert.equal((await b.verifieer({ strikt: true })).ok, true);
 });
 
-test('10. NEGATIEF: alle sinks raken hun nieuwste anker kwijt maar de database houdt zijn ankerrecord: ankerVerdwenen', async () => {
+metAnker('10. NEGATIEF: alle sinks raken hun nieuwste anker kwijt maar de database houdt zijn ankerrecord: ankerVerdwenen', async () => {
   const { b, sinks } = boek();
   const id = await b.klaar();
   await vul(b, 2); await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });
@@ -189,7 +200,7 @@ test('10. NEGATIEF: alle sinks raken hun nieuwste anker kwijt maar de database h
   assert.equal(u.ok, false); assert.ok(codes(u).includes('ankerVerdwenen'), JSON.stringify(codes(u)));
 });
 
-test('11. FAILURE MODE: een sink valt uit -> verificatie is `niet vast te stellen` (niet in orde), schrijven blijft werken, minSinks bewaakt het anker, herstel loopt vanzelf', async () => {
+metAnker('11. FAILURE MODE: een sink valt uit -> verificatie is `niet vast te stellen` (niet in orde), schrijven blijft werken, minSinks bewaakt het anker, herstel loopt vanzelf', async () => {
   const { b, sinks } = boek();
   const id = await b.klaar();
   await vul(b, 2); await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });
@@ -198,6 +209,7 @@ test('11. FAILURE MODE: een sink valt uit -> verificatie is `niet vast te stelle
   let u = await b.verifieer({ strikt: true });
   assert.equal(u.ok, false); assert.equal(u.uitslag, 'niet-vast-te-stellen');
   await assert.rejects(anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 }), e => e.code === 'ANKER_NIET_WEGGEZET');
+  assert.equal(sinks[0].opslag.size, 1, 'ook de bestemming die er wel is krijgt dan niets');
   await b.noteerEnAnker; // bestaat als voordeur
   const deels = await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 1, force: true });
   assert.equal(deels.gelukt, 1, 'met minSinks 1 mag het, en de uitslag zegt dat er maar een ontving');
@@ -213,7 +225,7 @@ test('12. FAILURE MODE: PostgreSQL onbereikbaar -> geen regel, een duidelijke fo
   await dood.sluit();
 });
 
-test('13. releasestap: noteerEnAnker legt de regel vast EN verankert hem in een write-once map; zonder sleutel of sink faalt hij', async () => {
+metAnker('13. releasestap: noteerEnAnker legt de regel vast EN verankert hem in een write-once map; zonder sleutel of sink faalt hij', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-anker-'));
   try {
     const sinks = [mapSink(path.join(dir, 'een')), mapSink(path.join(dir, 'twee'))];
@@ -226,7 +238,7 @@ test('13. releasestap: noteerEnAnker legt de regel vast EN verankert hem in een 
     assert.equal((fs.statSync(bestand).mode & 0o222), 0, 'het ankerbestand is alleen-lezen');
     assert.equal((await b.verifieer({ strikt: true })).ok, true);
     // write-once: een tweede, andere inhoud op hetzelfde volgnummer wordt geweigerd
-    await assert.rejects(sinks[0].append({ ankerNr: 1, formaat: 'rtg-auditanker-v1', anders: true }), e => e.code === 'ANKER_BOTSING');
+    await assert.rejects(sinks[0].append({ ankerNr: 1, formaat: 'rtg-auditanker-v2', anders: true }), e => e.code === 'ANKER_BOTSING');
     const zonderSleutel = maak({ pool, sinks, sleutels: { prive: null, publiek: sl.publiek }, env: { NODE_ENV: 'test' } });
     await assert.rejects(zonderSleutel.noteerEnAnker(ev()), e => e.code === 'ANKER_GEEN_SLEUTEL');
     const teWeinig = maak({ pool, sinks: [sinks[0]], sleutels: sl, env: { NODE_ENV: 'test', RTG_AUDIT_ANKER_MIN_SINKS: '2' } });
@@ -234,7 +246,7 @@ test('13. releasestap: noteerEnAnker legt de regel vast EN verankert hem in een 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('14. BEWARING: verjaarde regels gaan weg achter een checkpoint, de keten blijft kloppen en het boek schrijft door', async () => {
+metAnker('14. BEWARING: verjaarde regels gaan weg achter een checkpoint, de keten blijft kloppen en het boek schrijft door', async () => {
   const { b, sinks } = boek();
   const id = await b.klaar();
   const nu = Date.now(), oud = nu - 800 * DAG;
@@ -256,7 +268,7 @@ test('14. BEWARING: verjaarde regels gaan weg achter een checkpoint, de keten bl
   assert.equal((await b.snoei({ nu })).verwijderd, 0, 'tweede keer: niets verjaard');
 });
 
-test('15. NEGATIEF: bewaring weigert zonder oud anker, en weigert op een boek dat niet strikt verifieert', async () => {
+metAnker('15. NEGATIEF: bewaring weigert zonder oud anker, en weigert op een boek dat niet strikt verifieert', async () => {
   const { b, sinks } = boek();
   const id = await b.klaar();
   const nu = Date.now();
@@ -264,11 +276,18 @@ test('15. NEGATIEF: bewaring weigert zonder oud anker, en weigert op een boek da
   await vul(b, 2);
   await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });                  // anker is VERS, dekt de oude regels niet bewijsbaar
   await assert.rejects(b.snoei({ nu }), e => e.code === 'BEWARING_GEWEIGERD' && /ouder is dan de termijn/.test(e.message));
+  /* De ankerrij in de database is niet getekend. Wie daar de tijd van verzet, maakt
+     het anker in de sinks niet ouder. */
+  await aanvaller.query('ALTER TABLE auditboek_anker DISABLE TRIGGER USER');
+  await aanvaller.query("UPDATE auditboek_anker SET tijd = now() - interval '800 days'");
+  await aanvaller.query('ALTER TABLE auditboek_anker ENABLE TRIGGER USER');
+  await assert.rejects(b.snoei({ nu }), e => e.code === 'BEWARING_GEWEIGERD' && /ouder is dan de termijn/.test(e.message));
+  assert.equal((await pool.query('SELECT count(*) AS n FROM auditboek')).rows[0].n, '6', 'er is niets verwijderd');
   sinks[0].kapot = true;
   await assert.rejects(b.snoei({ nu }), e => e.code === 'BEWARING_GEWEIGERD' && /verifieert niet/.test(e.message));
 });
 
-test('16. NEGATIEF: een beheerder die zelf jonge regels "verjaart" (vlag + checkpoint + retentieregel) wordt betrapt: retentieTeVroeg; zonder retentieregel: retentieZonderSpoor', async () => {
+metAnker('16. NEGATIEF: een beheerder die zelf jonge regels "verjaart" (vlag + checkpoint + retentieregel) wordt betrapt: retentieTeVroeg; zonder retentieregel: retentieZonderSpoor', async () => {
   const { b, sinks } = boek();
   const id = await b.klaar();
   await vul(b, 6); await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });
@@ -287,19 +306,21 @@ test('16. NEGATIEF: een beheerder die zelf jonge regels "verjaart" (vlag + check
   await aanvaller.query('ALTER TABLE auditboek ENABLE TRIGGER USER');
 });
 
-test('17. de sleutellader weigert een private sleutel die niet bij de vaste publieke hoort, en een verifieerder heeft geen private sleutel nodig', () => {
+test('17. de sleutellader weigert een private sleutel die niet bij de vaste publieke hoort, en een verifieerder leest geen private sleutel', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-sl-'));
   try {
-    const een = crypto.generateKeyPairSync('ed25519'), twee = crypto.generateKeyPairSync('ed25519');
-    const pub = path.join(dir, 'audit-anker.pub');
-    fs.writeFileSync(pub, een.publicKey.export({ type: 'spki', format: 'pem' }));
-    const prive = k => k.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
-    assert.throws(() => anker.laadSleutels({ RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub, RTG_AUDIT_ANKER_SIGN_KEY: prive(twee) }), /hoort niet bij/);
-    const goed = anker.laadSleutels({ RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub, RTG_AUDIT_ANKER_SIGN_KEY: prive(een) });
-    assert.ok(goed.prive && goed.publiek);
-    const alleenLezer = anker.laadSleutels({ RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub });
-    assert.equal(alleenLezer.prive, null); assert.ok(alleenLezer.publiek);
-    assert.throws(() => anker.laadSleutels({ RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: path.join(dir, 'weg.pub'), RTG_AUDIT_ANKER_SIGN_KEY: prive(een) }), /publieke ankersleutel ontbreekt/);
+    const een = sleutel(), twee = sleutel(), env = publiekeEnv(dir, een);
+    if (!KAN_TEKENEN) assert.throws(() => laadSleutels({ ...env, ...een.geheimen }), isRuntimeWeigering);
+    else {
+      const goed = laadSleutels({ ...env, ...een.geheimen });
+      assert.equal(goed.prive.length, 2); assert.equal(goed.publiek.sha256, een.publiek.sha256);
+      for (const naam of Object.keys(een.geheimen))
+        assert.throws(() => laadSleutels({ ...env, ...een.geheimen, [naam]: twee.geheimen[naam] }), new RegExp(naam + ' hoort niet bij'));
+    }
+    assert.equal(laadSleutels(env).prive, null);
+    assert.deepEqual(Object.keys(laadPubliek({ ...env, ...een.geheimen })), ['publiek', 'reden'], 'nakijken raakt de private sleutels niet aan');
+    assert.throws(() => laadSleutels({ ...env, RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: path.join(dir, 'weg.pub'), ...een.geheimen }),
+      e => e.code === 'HYBRIDE_SLEUTEL' && /publieke ankersleutel ontbreekt.*weg\.pub/.test(e.message), 'met deze code zegt ook de dienst welk bestand het is');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -309,6 +330,101 @@ test('18. een boek zonder enig anker is NIET in orde (onbekend), ook al klopt de
   const u = await b.verifieer({ strikt: true });
   assert.equal(u.ok, false); assert.ok(codes(u).includes('geenAnker'));
   assert.equal(codes(u).includes('ketenGebroken'), false);
+});
+
+metAnker('19. veel verankeraars tegelijk krijgen elk een eigen nummer, en de bestemmingen blijven gelijk', async () => {
+  const { b, sinks } = boek();
+  const id = await b.klaar();
+  await vul(b, 2);
+  const uit = await Promise.all(Array.from({ length: 12 }, () => anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2, force: true })));
+  assert.deepEqual(uit.map(r => r.ankerNr).sort((x, y) => x - y), Array.from({ length: 12 }, (_, i) => i + 1));
+  assert.deepEqual([...sinks[0].opslag], [...sinks[1].opslag]);
+  assert.equal((await b.verifieer({ strikt: true })).ok, true);
+});
+
+metAnker('20. valt de databaseverbinding weg tijdens het lezen, dan is het slot weg en gaat er niets meer uit', async () => {
+  const { b, sinks } = boek();
+  await vul(b, 1);
+  const list = sinks[0].list;
+  sinks[0].list = async () => {
+    await aanvaller.query("SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' AND objid = $1", [schema.ANKERSLOT]);
+    return list();
+  };
+  await assert.rejects(anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 }));
+  assert.deepEqual(sinks.map(s => s.opslag.size), [0, 0]);
+  sinks[0].list = list;
+  assert.equal((await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 })).ankerNr, 1, 'daarna gaat het gewoon');
+});
+
+metAnker('21. bestemmingen die om de beurt weg zijn, krijgen nooit elk een eigen anker met hetzelfde nummer', async () => {
+  const { b, sinks } = boek();
+  const id = await b.klaar(), zet = () => anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2 });
+  await vul(b, 1); await zet();
+  for (const weg of [1, 0]) {
+    sinks[weg].kapot = true; await vul(b, 1);
+    await assert.rejects(zet(), e => e.code === 'ANKER_NIET_WEGGEZET' && /van de bestemmingen antwoorden er 1/.test(e.message));
+    sinks[weg].kapot = false;
+  }
+  assert.equal((await zet()).ankerNr, 2);
+  assert.equal((await b.verifieer({ strikt: true })).ok, true);
+});
+
+metAnker('22. verankeren kijkt niet de hele geschiedenis na, en geeft toch niets door wat niet klopt', async t => {
+  const { b, sinks } = boek();
+  const id = await b.klaar(), zet = () => anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2, force: true });
+  await vul(b, 1);
+  const crypto = require('node:crypto'), echt = crypto.verify;
+  t.after(() => { crypto.verify = echt; });
+  const aantal = async () => { let n = 0; crypto.verify = (...a) => { n++; return echt(...a); }; await zet(); crypto.verify = echt; return n; };
+  await zet();
+  const kort = await aantal();
+  for (let i = 0; i < 8; i++) await zet();
+  assert.equal(await aantal(), kort, 'even veel handtekeningen nagekeken bij 2 als bij 10 ankers');
+  // Een kapotte oude handtekening gaat niet naar een bestemming waar ze nooit meer weg te krijgen is.
+  const { kanoniek } = require('../server/kern/auditboek/regel'), goed = sinks[0].opslag.get(3), v = JSON.parse(goed);
+  sinks[0].opslag.set(3, kanoniek({ ...v, handtekening: JSON.parse(sinks[0].opslag.get(4)).handtekening }));
+  sinks[1].opslag.delete(3);
+  await zet();
+  assert.equal(sinks[1].opslag.has(3), false);
+  assert.ok(codes(await b.verifieer({ strikt: true })).includes('ankerOngeldig'), 'het nakijken ziet haar wel');
+  sinks[0].opslag.set(3, goed); await zet();
+  assert.equal((await b.verifieer({ strikt: true })).ok, true);
+  // Ankers van een ander sleutelpaar gaan niet mee naar de andere bestemming.
+  const vreemd = [geheugenSink('c'), geheugenSink('d')], ander = sleutel();
+  await vreemd[0].append(anker.teken({ formaat: anker.FORMAAT, boekId: id, ankerNr: 1, vorigeAnkerHash: null, kop: { nr: 1, hash: 'a' }, tijd: new Date().toISOString() }, ander));
+  await assert.rejects(anker.maakAnker({ pool, sinks: vreemd, sleutels: sl, boekId: id, minSinks: 2 }), e => e.code === 'ANKER_NIET_WEGGEZET');
+  assert.deepEqual(anker.controleerLijst(await vreemd[1].list(), { boekId: id, publiek: sl.publiek }), []);
+});
+
+metAnker('23. zonder publieke sleutels is het boek niet in orde, ook al staat er een geldig anker', async () => {
+  const { b, sinks } = boek();
+  await vul(b, 1);
+  await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 });
+  const { b: lezer } = boek({ sinks, sleutels: { publiek: null, reden: 'audit-anker.mldsa87.pub ontbreekt' } });
+  const u = await lezer.verifieer({ strikt: true });
+  assert.equal(u.ok, false);
+  assert.match(u.bevindingen.find(x => x.code === 'ankerOngeldig').tekst, /geen publieke ankersleutel\. audit-anker\.mldsa87\.pub ontbreekt/);
+});
+
+metAnker('24. kan-ankeren legt de bestemmingen naast het boek in de database', async () => {
+  const { b, sinks } = boek();
+  await vul(b, 1);
+  await anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 });
+  assert.deepEqual(await b.kanAnkeren(), { bereikbaar: 2, volgende: 2, boek: 'nagekeken' });
+  // Dezelfde bestemmingen, dezelfde sleutels, een nieuwe database.
+  await leeg();
+  const nieuw = boek({ sinks }).b;
+  await assert.rejects(nieuw.kanAnkeren(), e => e.code === 'ANKER_NIET_WEGGEZET', 'de database kent nog geen boek');
+  await vul(nieuw, 1);
+  await assert.rejects(nieuw.kanAnkeren(), e => e.code === 'ANKER_NIET_WEGGEZET');
+  await assert.rejects(nieuw.anker(), e => e.code === 'ANKER_NIET_WEGGEZET', 'en zo is het ook');
+});
+
+test('25. kan-ankeren maakt niets aan: zonder tabellen is er nog geen boek', async t => {
+  const kaal = await maakDb(BRON), p = new Pool({ connectionString: kaal.url, max: 1 });
+  t.after(async () => { await p.end(); await kaal.close(); });
+  assert.equal(await schema.leesBoekId(p), '');
+  assert.equal((await p.query("SELECT to_regclass('auditboek_meta') AS t")).rows[0].t, null);
 });
 
 test('AUDITBOEK.md noemt elk gebeurtenistype van de gesloten lijst (document en code lopen niet uiteen)', () => {

@@ -139,8 +139,9 @@ bleef.
       robots.txt, security.txt
 - [x] HTTPS-redirect en HSTS zodra `NODE_ENV=production`
 - [x] Dagelijkse back-ups, netjes afsluiten bij herstart. In de livegangroute
-      versleuteld (AES-256-GCM), gevalideerd, buiten de Docker-schijf én met een
-      tweede write-once-kopie off-site — zie punt 6 en `LIVEGANG.md`
+      hybride versleuteld (klassiek én post-quantum), ondertekend, gecontroleerd,
+      buiten de Docker-schijf én met een tweede write-once-kopie off-site — zie
+      punt 6 en `LIVEGANG.md`
 - [x] Onveilige productieconfiguratie blokkeert de start (exitcode 1) in plaats
       van alleen te waarschuwen: ontbrekende `RTG_ENC_KEY`, kluissleutels uit de
       omgeving, demo-betaalprovider, webhook zonder secret. `server/config/productie.js`
@@ -162,7 +163,7 @@ bleef.
    bereikbare poorten 80/443 TCP plus 3478 UDP.
 
    Een reverse proxy is **niet meer nodig**: met `RTG_TLS=1` en `RTG_ACME=1`
-   regelt de app zelf HTTP/2, TLS 1.2/1.3, Let's Encrypt en de vernieuwing. Zet
+   regelt de app zelf HTTP/2, TLS 1.3, Let's Encrypt en de vernieuwing. Zet
    je er tóch Caddy/Nginx voor, geef dan `X-Forwarded-Proto` door, want de app
    leunt op `trust proxy`.
 
@@ -227,11 +228,12 @@ bleef.
      één server tegelijk. Bescherming tegen kapotte hardware komt pas met
      meerdere machines.
 
-   Back-ups: de livegangroute maakt dagelijks een gevalideerde, met AES-256-GCM
-   versleutelde back-up buiten de Docker-schijf, plus een tweede write-once-set
-   op een off-site WORM/Object-Lock-doel. Bewaar de privésleutel offline en
-   test het herstelpad — een back-up die je nooit hebt teruggezet is geen
-   back-up.
+   Back-ups: de livegangroute maakt dagelijks een versleutelde en ondertekende
+   back-up buiten de Docker-schijf, plus een tweede write-once-set op een
+   off-site WORM/Object-Lock-doel. Openen kunnen alleen de sleutelhouders
+   samen. Kies er minstens drie, doe met hen de sleutelceremonie en test het
+   herstelpad (`deploy/HERSTELKIT.md`) — een back-up die je nooit hebt
+   teruggezet is geen back-up.
 7. **Juridisch nalopen (voor livegang door een advocaat laten toetsen):**
    - De drie documenten: privacybeleid, algemene voorwaarden en partnervoorwaarden
      (gebundeld in de juridische ROS-app: `/apps/juridisch/privacy.html`,
@@ -283,7 +285,9 @@ bleef.
    een ANDER datacenter dan de hoofdservers (bijv. hoofdservers bij hoster A,
    noodserver bij hoster B), met `RTG_HOOFD_URL` naar de hoofdingang. Publiceer
    het noodadres (bijv. nood.rahultravelgroup.example) op een plek die leden
-   kennen, of regel DNS-failover naar het noodadres.
+   kennen, of regel DNS-failover naar het noodadres. Open bij het inrichten
+   `/nood/health`: `hoofd` moet `true` zijn. Staat er een `reden`, dan gaat er op
+   de dag dat u hem nodig heeft ook niets door.
 9. **Extern security-audit / pentest** voor de eerste echte klantdata.
 10. **App stores (optioneel):** de PWA's werken al op het beginscherm; native
    verpakking (Capacitor) kan later zonder herbouw.

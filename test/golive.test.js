@@ -67,6 +67,18 @@ test('een onveilige productiestart wordt geweigerd (fail-fast, echt proces)', as
   assert.match(r.stderr + r.stdout, /RTG_OWNER_EMAIL/, 'en zegt precies waarom');
 });
 
+/* Alles is hier goed op een sleutel na. Wat er weigert is dus die ene grens; de
+   toets hieronder start dezelfde omgeving met de volle lengte en komt wel op. */
+test('een sleutel van 31 tekens houdt een verder veilige productiestart tegen (echt proces)', () => {
+  for (const naam of ['RTG_ENC_KEY', 'RTG_CLUSTER_KEY']) {
+    const r = spawnSync(process.execPath, [SERVER], { env: { ...PROD_ENV, [naam]: 'k'.repeat(31) }, timeout: 20000, encoding: 'utf8' });
+    assert.equal(r.status, 1, naam + ' van 31 tekens hoort de start te weigeren');
+    assert.match(r.stderr + r.stdout, new RegExp(naam + ' is te kort[^"]*minstens 32'));
+    assert.match(r.stderr + r.stdout, /\b1 configuratiefout\(en\)/, 'en dat is de enige reden');
+    assert.ok(!(r.stderr + r.stdout).includes('k'.repeat(31)), 'de sleutel zelf staat niet in de melding');
+  }
+});
+
 test('de veilige productiestart komt op en gedraagt zich als productie', async () => {
   child = spawn(process.execPath, [SERVER], { env: PROD_ENV, stdio: ['ignore', 'ignore', 'inherit'] });
   let op = false;
@@ -202,6 +214,15 @@ test('de go-live-keuring keurt af zonder geheimen, en met alle geheimen blijft h
   assert.match(goed.stdout, /B2B2C-identiteit: accountmutaties zijn gedeeld en transactioneel duurzaam/);
   assert.match(goed.stdout, /open plek\(ken\)/, 'de blokkade telt de open plekken in de AVG-documenten');
   assert.match(goed.stdout, /vragen staan nog open/, 'en wijst naar de vragen die Rahul nog moet stellen');
+});
+
+/* Een harde configuratiefout breekt de start op elke installatie; de keuring sloeg
+   die bak over en zei dan "geen blokkerende fouten". */
+test('de go-live-keuring keurt ook af op een configuratie waar de server hard op weigert', () => {
+  const uit = spawnSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'golive.js')], {
+    env: { ...PROD_ENV, TURN_URL: 'turns:127.0.0.1:9', RTG_TLS_BELEID: 'streng' }, timeout: 20000, encoding: 'utf8' });
+  assert.match(uit.stdout, /RTG_TLS_BELEID="streng" bestaat niet/);
+  assert.doesNotMatch(uit.stdout, /Configuratie: geen blokkerende fouten/);
 });
 
 test('EN DE ANDERE KANT OP: het expliciete kandidaatbestand is ingevuld en de AVG-poort laat los', () => {

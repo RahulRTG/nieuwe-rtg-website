@@ -4098,11 +4098,11 @@ console.log('\n50) een geheim wordt tijd-veilig vergeleken, en een credential ko
     .replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 
   /* A) Math.random op een regel die een geheim maakt.
-     Bewust NAUW: 'code' en 'id' staan er niet bij. Een leverancierscode of een
-     gespreks-id is geen credential, en een regel die ook die aanwijst wordt
-     binnen een week weggeklikt -- dat is precies hoe scripts/samenhang.js zijn
-     eerste maatstaf verloor (849 valse gevallen). Liever een smalle regel die
-     altijd klopt dan een brede die niemand meer gelooft. */
+     Bewust NAUW: 'code' en 'id' staan er niet bij. Een leverancierscode is geen
+     credential, en een regel die ook die aanwijst wordt binnen een week weggeklikt
+     -- zo verloor scripts/samenhang.js zijn eerste maatstaf (849 valse gevallen).
+     Liever smal en waar. Het nummer van het gesprek aan de poort is wel een sleutel
+     en glipt hier doorheen; dat bewaakt test/aanmeldgesprek-nummer.test.js. */
   const CREDENTIAL = /\b(pin|pincode|otp|token|secret|geheim|sleutel|wachtwoord|password|salt|nonce|apikey|herstelcode|verificatiecode|resetcode)\b/i;
   /* B) een handtekening die met == of != wordt vergeleken. `handtekening(` staat
      er NIET in: dat is Nederlands proza ("er ontbreken 2 handtekening(en)") en
@@ -4513,9 +4513,13 @@ console.log('\n53) elk scherm is vanaf de bank te bereiken');
 
    WAT HIJ NIET KAN. Of de handtekening ooit gezet is, weet dit bestand niet:
    dat hangt aan een secret in GitHub. Wel kan hij eisen dat de publieke sleutel,
-   als hij er staat, een echte Ed25519-sleutel is -- een verminkte plak tekst in
+   als hij er staat, een echte sleutel is -- een verminkte plak tekst in
    deploy/release-sleutel.pub zou anders pas opvallen op het moment dat iemand
-   een release probeert te verifieren. */
+   een release probeert te verifieren.
+
+   DE STAND VAN DE ANKERS (scripts/lib/ankerstand.js) hoort er ook bij: welke rol
+   nog met alleen Ed25519 tekent, of een tweede anker is weggehaald, en of elke
+   tekenstap in de workflows beide secrets krijgt zodra BUILD er twee vraagt. */
 console.log('\n54) de release-workflow publiceert niets zonder stuklijst en herkomst');
 {
   const wfPad = path.join(ROOT, '.github/workflows/release-image.yml');
@@ -4538,16 +4542,12 @@ console.log('\n54) de release-workflow publiceert niets zonder stuklijst en herk
     if (!/upload-artifact/.test(wf) || !/sbom\.json/.test(wf)) klachten.push('de stuklijst wordt niet bewaard: zonder upload blijft er na de run niets van over');
     /* Een sleutel die er WEL staat maar geen sleutel is, is erger dan geen
        sleutel: hij ziet eruit als een vertrouwensanker. */
-    const trust = require('../server/config/release-trust');
-    const ankerAanwezig = Object.values(trust.ROLES).some(rol => fs.existsSync(path.join(ROOT, rol.publicFile)));
-    if (ankerAanwezig) {
-      try {
-        trust.anchors(ROOT);
-      } catch (e) { klachten.push(e.message); }
-    }
+    const ankers = require('./lib/ankerstand').stand(ROOT);
+    klachten.push(...ankers.klachten);
     if (klachten.length) klachten.forEach(fout);
     else ok('de workflow maakt de stuklijst na de push, bindt hem aan het digest, controleert en bewaart hem' +
-      (ankerAanwezig ? ', met drie verschillende Ed25519-vertrouwensankers' : ' (trust-bootstrap ontbreekt: imagepublicatie en promotie blijven geblokkeerd)'));
+      (ankers.aanwezig ? ', met drie verschillende vertrouwensankers' : ' (trust-bootstrap ontbreekt: imagepublicatie en promotie blijven geblokkeerd)'));
+    for (const melding of ankers.meldingen) console.log('  ! ' + melding);
   }
 }
 
@@ -6183,6 +6183,37 @@ console.log('\n78) de server leest de klok van het lid, niet die van de containe
       ' zodat de winst blijft staan');
   } else {
     ok(n + ' keer "vandaag" nog als UTC-datum (ratel, alleen omlaag)');
+  }
+}
+
+/* ============================================================================
+   79) CRYPTOGRAFIE DIE VERVANGEN MOET WORDEN, STAAT IN HET REGISTER
+
+   WEERBAARHEID.md par. 6: zonder inventaris is een overstap naar post-kwantum
+   niet te besturen. Er was een telling van woorden, en die zakte nergens op: een
+   nieuwe RSA-sleutel of een nieuw ECDSA-certificaat kwam er stil bij.
+
+   Deze regel leest de bron opnieuw en zakt als een bestand kwantumkwetsbare of
+   verouderde cryptografie gebruikt waar scripts/lib/cryptografie-indeling.js geen
+   doel, dreiging en fase voor noemt, en als CRYPTOGRAFIE.json achterloopt. Ook
+   andersom: een regel voor een gebruik dat er niet meer is, moet weg, want
+   anders komt het er later ongezien weer in.
+
+   Hij keurt geen cryptografie goed. Dat er niets ontbreekt is niet bewezen; wat
+   de scan niet ziet, staat in het register onder `nietGemeten`. */
+console.log('\n79) cryptografie die vervangen moet worden, staat met doel en fase in CRYPTOGRAFIE.json');
+{
+  try {
+    const { keur, NAAM } = require('./cryptografie');
+    const r = keur(ROOT);
+    for (const f of r.fouten) fout(f);
+    if (!r.fouten.length) {
+      const fase = f => r.uitslag.gebruik.filter(g => g.e.fase === f).length;
+      ok(r.uitslag.gebruik.length + ' soorten gebruik in ' + NAAM + ': ' + fase('hybride') + ' hybride, ' + fase('gepland') +
+        ' gepland, ' + fase('gebonden') + ' gebonden, ' + fase('uitgefaseerd') + ' uitgefaseerd');
+    }
+  } catch (e) {
+    fout('het cryptoregister kon niet worden gebouwd (' + e.message + '); dan stelt deze regel niets vast');
   }
 }
 

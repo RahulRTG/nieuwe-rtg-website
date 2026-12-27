@@ -444,6 +444,12 @@ const REGISTER = {
      Een achterlopend manifest zakt dus werkelijk en is geen los rapport. */
   'TRUST_EVIDENCE_PLANE.json': { eigenRatel: 'scripts/trust-evidence-plane.js' },
 
+  /* Het cryptoregister heeft geen getal dat omhoog of omlaag moet: een nieuw
+     gebruik van RSA is met een doordachte regel in de indeling in orde en
+     zonder regel niet. `npm run cryptografie:controle` en keuringsregel 79
+     zakken op dat laatste, en op een register dat niet bij de bron hoort. */
+  'CRYPTOGRAFIE.json': { eigenRatel: 'scripts/cryptografie.js' },
+
   /* De landdekking heeft twee tanden die de TEGENOVERGESTELDE kant op staan, en
      dat is met opzet: `landenVolledig` mag alleen omhoog en `landenZonderEnige`
      alleen omlaag. Met een tand zou het getal te verbeteren zijn door een land

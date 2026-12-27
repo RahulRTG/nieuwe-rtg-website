@@ -1,7 +1,6 @@
-/* Opslag, deel "postgres": de write-behind koppeling met PostgreSQL. Deze module beheert de flush-pacing, de
-   koppeling bij het opstarten (gidsen + tx-grootboek klaarzetten, gedeelde data
-   ophalen, live meeluisteren via LISTEN/NOTIFY met een poll als vangnet) en de
-   gezondheidschecks. */
+/* Opslag, deel "postgres": de write-behind koppeling met PostgreSQL: flush-pacing,
+   het opstarten (gidsen, tx-grootboek, gedeelde data, LISTEN/NOTIFY met een poll
+   als vangnet) en de gezondheidschecks. */
 const kluis = require('../kluis');
 const state = require('./state');
 const { merge3 } = require('./merge');
@@ -129,7 +128,10 @@ async function voerStartPostgres(voorGereed, generatie) {
       if (state.getRuweData().__schema == null) state.getRuweData().__schema = 1;
       schrijfLokaleSnapshotStil();
       const ext = state.getExternCb(); if (ext) ext();
-    } else if (db.writable) await opstartPg.flush(state.getRuweData(), true);
+    } else if (db.writable) {
+      opslag.leesLokaleSnapshot({ streng: true }); // sleutel kwijt? dan niet zaaien
+      await opstartPg.flush(state.getRuweData(), true);
+    }
     controleer(); await tx.vensterTopUp(pgLog); controleer();
     pgBasisKlaar = true;
     /* Migraties schrijven transactioneel; verkeer blijft nog dicht. */

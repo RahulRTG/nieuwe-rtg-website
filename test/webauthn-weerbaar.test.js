@@ -17,7 +17,9 @@
       niet bij de attestatie hoort of met een ander attestatieformaat dan
       'none' legt niets vast;
    6. een login met een rpIdHash voor een andere host faalt, ook met een
-      geldige handtekening.
+      geldige handtekening;
+   7. een passkey met een RSA-sleutel onder de 2048 bits komt er niet bij, en een
+      die er al stond laat niemand binnen en zegt waarom.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - in verifyAuthenticationResponse `if (!authData.up)` vervangen door
@@ -149,4 +151,36 @@ test('4. login BS zonder BE geweigerd; BE+BS geeft multiDevice en de nieuwe tell
   assert.throws(() => aan(login(a, UP | BS), cred), /backup-vlaggen/);
   const ok = aan(login(a, UP | BE | BS), cred);
   assert.deepEqual(ok.authenticationInfo, { newCounter: 5, credentialDeviceType: 'multiDevice', credentialBackedUp: true });
+});
+
+/* Een passkey die er al stond toen de ondergrens kwam, faalt niet stil: het lid
+   leest wat er mis is en wat het kan doen. Hij komt er ook echt niet mee binnen,
+   langs geen van de drie ceremonies. */
+test('7. een opgeslagen passkey met een te korte RSA-sleutel: dicht, met de reden, op alle drie de ceremonies', async () => {
+  const { maakWebauthn } = require('../server/kern/webauthn');
+  const { PIN_ACTIES } = require('../server/kern/webauthn-acties');
+  const user = { id: 'u1', codename: 'Proef' };
+  for (const [bits, mag] of [[1024, false], [2048, true]]) {
+    const a = maakAuthenticator(RP, { rsa: bits }), id = b64u(a.credId);
+    const db = { data: { webauthn: { u1: [{ id, publicKey: b64u(a.cose), counter: 0, transports: [], naam: 'Oud' }] } } };
+    const kern = maakWebauthn({ db, save() {}, schoon: String, accounts: { getUserById: () => user, findByLogin: () => user } });
+    let teller = 0;
+    const teken = o => a.loginAntwoord(o.opties.challenge, ORIGIN, ++teller);
+    const actie = PIN_ACTIES[0];
+    const start = { login: await kern.webauthnLoginOpties('', RP), stapop: await kern.webauthnStapOpOpties(user, RP, 'proefhandeling'),
+      actie: await kern.webauthnActieOpties(user, actie, 'binding', RP) };
+    const uit = {
+      login: await kern.webauthnLoginMaak('', start.login.ceremonie, teken(start.login), ORIGIN, RP),
+      stapop: await kern.webauthnStapOpMaak(user, start.stapop.ceremonie, teken(start.stapop), ORIGIN, RP, 'proefhandeling'),
+      actie: await kern.webauthnActieMaak(user, actie, 'binding', start.actie.ceremonie, teken(start.actie), ORIGIN, RP) };
+    for (const [wat, r] of Object.entries(uit)) {
+      if (mag) { assert.equal(r.ok, true, wat + ' met ' + bits + ' bits: ' + JSON.stringify(r)); continue; }
+      assert.equal(r.status, 401, wat + ': ' + JSON.stringify(r));
+      assert.match(r.error, /RSA-sleutel van 1024 bits.*Voeg een nieuwe passkey toe/, wat + ' zegt wat er moet gebeuren');
+      assert.equal(r.user, undefined);
+    }
+  }
+  // en een nieuwe komt er niet meer bij, met dezelfde reden voor wie hem toevoegt
+  assert.throws(() => reg(maakAuthenticator(RP, { rsa: 1024 }).registratieAntwoord(CH, ORIGIN)), /RSA-sleutel van 1024 bits/);
+  assert.equal(reg(maakAuthenticator(RP, { rsa: 2048 }).registratieAntwoord(CH, ORIGIN)).verified, true);
 });

@@ -22,10 +22,36 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # andere transaction_timeout, dat PostgreSQL 16 weigert. De echte terugzetproef
 # in CI bewaakt de combinatie, niet alleen het kunnen maken van een dump.
 FROM postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685 AS backup-runtime
-RUN apk add --no-cache openssl
+# De basis staat op zijn digest en verandert dus nooit. Zonder `apk upgrade` nam een
+# herbouw na een beveiligingsmelding daarom de oude pakketten gewoon weer mee.
+# gosu (en su-exec, dat ernaar wijst) is voor het startscript van een databaseserver.
+# Hier gebruikt niets dat script, Alpine werkt gosu niet bij en de
+# kwetsbaarheidsscan zou er elke keer op zakken.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache openssl \
+ && rm /usr/local/bin/gosu /usr/local/bin/su-exec
 COPY scripts/docker/backup.sh /usr/local/bin/rtg-backup
 COPY scripts/docker/herstel.sh /usr/local/bin/rtg-herstel
-RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel
+COPY scripts/docker/backup-envelop.sh /usr/local/bin/rtg-backup-envelop
+COPY scripts/docker/backup-controle.sh /usr/local/bin/rtg-backup-controle
+COPY scripts/docker/backup-sleutel.sh /usr/local/bin/rtg-backup-sleutel
+# Wat scripts/herstelkit.js naast het bestandssysteem van dit image in een
+# herstelkit legt. Het zit in het image, zodat kit en gereedschap altijd bij
+# elkaar horen en samen door de releaseproef zijn gegaan.
+COPY scripts/docker/herstel-offline.sh /usr/local/share/rtg-herstelkit/herstel-offline.sh
+COPY scripts/docker/herstelkit-leesmij.md /usr/local/share/rtg-herstelkit/LEESMIJ.md
+# De zelftest maakt en opent een hybride envelop met precies de OpenSSL die dit
+# image kreeg. Levert Alpine ooit een andere reeks dan de gevalideerde, of kan
+# die ML-KEM of ML-DSA niet, dan mislukt de BOUW en niet de back-up van morgen.
+# /stand is het kleine volume waarop de sidecar zijn stand aan de app laat zien.
+# /app-data en /motor-data zijn hier van uid 1000, zodat Docker dat overneemt op
+# een vers volume: op een lege server is het herstel de eerste die ze ziet, en
+# het draait niet als root.
+RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel /usr/local/bin/rtg-backup-envelop \
+      /usr/local/bin/rtg-backup-controle /usr/local/bin/rtg-backup-sleutel \
+ && mkdir -m 1777 /stand \
+ && install -d -m 0700 -o 1000 -g 1000 /app-data /motor-data \
+ && /bin/sh /usr/local/bin/rtg-backup-controle zelftest
 
 # RTG / RTFoundation productie-image.
 # Node 26: dezelfde major als CI draait, zodat de GELEVERDE runtime ook de

@@ -40,8 +40,12 @@
    sleutel had. De controle leest deploy/release-sleutel.pub -- wie een vals
    herkomstdocument maakt, moet dus ook een commit in deze repository krijgen.
 
+   EEN OF TWEE HANDTEKENINGEN beslist datzelfde anker, en niet het document. Ligt
+   er naast release-sleutel.pub ook release-sleutel.mldsa87.pub, dan telt alleen
+   een handtekening van beide sleutels (server/config/release-trust.js).
+
    Bootstrap echte identiteiten uitsluitend volgens deploy/TRUST.md. Draai:
-     node scripts/imageherkomst.js --sleutelcontrole
+     node scripts/imageherkomst.js --sleutelcontrole [--rol=EVIDENCE|PROMOTION]
      node scripts/imageherkomst.js --sbom --image=ghcr.io/org/app:v1 --uit=.release/sbom.json
      node scripts/imageherkomst.js --binden --image=ghcr.io/org/app:v1 --digest=sha256:... \
           --sbom=.release/sbom.json --uit=.release/herkomst.json
@@ -261,26 +265,24 @@ function teken(document, priveSleutel) {
   return trust.sign('BUILD', bytes, priveSleutel);
 }
 
-function controleerHandtekening(document, handtekening, publiekPem) {
+function getekendeBytes(document) {
   const zonder = { ...document };
   delete zonder.handtekening;
-  const bytes = Buffer.from(canoniek(zonder), 'utf8');
-  try {
-    const sleutel = crypto.createPublicKey(publiekPem);
-    if (sleutel.asymmetricKeyType !== 'ed25519' ||
-        !/^[A-Za-z0-9+/]{86}==$/.test(String(handtekening || ''))) return false;
-    const sig = Buffer.from(handtekening, 'base64');
-    return sig.length === 64 && trust.verify('BUILD', bytes, handtekening, sleutel);
-  } catch (e) { return false; }
+  return Buffer.from(canoniek(zonder), 'utf8');
+}
+/* `anker` is het BUILD-anker uit trust.anchors(); een losse publieke PEM mag ook
+   en is altijd klassiek Ed25519. */
+function controleerHandtekening(document, handtekening, anker) {
+  return trust.verify('BUILD', getekendeBytes(document), handtekening, anker);
 }
 
 /* ---------------------------------------------------------------------------
    HET HERKOMSTDOCUMENT.
    ------------------------------------------------------------------------- */
-function maakHerkomst({ image, digest, sbomBytes, sbomComponenten, bewijs, bron, bouw, uitvoering, kwalificatie: kw, gemaakt }) {
+function maakHerkomst({ image, digest, sbomBytes, sbomComponenten, bewijs, bron, bouw, uitvoering, kwalificatie: kw, gemaakt, anker }) {
   return {
     formaat: 'rtg-herkomst-v2',
-    ondertekenDomein: trust.ROLES.BUILD.domain,
+    ondertekenDomein: anker ? anker.domein : trust.ROLES.BUILD.domain,
     gemaakt,
     image: { verwijzing: image || null, digest: digest || null },
     sbom: { sha256: sha256(sbomBytes), componenten: sbomComponenten, formaat: 'CycloneDX-1.5' },
@@ -292,19 +294,23 @@ function maakHerkomst({ image, digest, sbomBytes, sbomComponenten, bewijs, bron,
   };
 }
 
-function controleerHerkomst({ document, sbomBytes, publiekPem, draait }) {
-  const klachten = [];
-  if (!document || document.formaat !== 'rtg-herkomst-v2' || document.ondertekenDomein !== trust.ROLES.BUILD.domain)
-    return { ok: false, klachten: ['Onbekend formaat of verkeerd signature-domein voor buildherkomst.'] };
+/* Geef `anker` (trust.anchors().BUILD) mee; `publiekPem` is een losse Ed25519-
+   sleutel. Het anker beslist welk domein en welk algoritme er moeten staan. */
+function controleerHerkomst({ document, sbomBytes, anker, publiekPem, draait }) {
+  const klachten = [], sleutel = anker || publiekPem;
+  const { domein, algoritme } = anker || { domein: trust.ROLES.BUILD.domain, algoritme: 'ed25519' };
+  if (!document || document.formaat !== 'rtg-herkomst-v2' || document.ondertekenDomein !== domein)
+    return { ok: false, klachten: ['Onbekend formaat of verkeerd signature-domein voor buildherkomst (vereist: ' + domein + ').'] };
 
   if (!document.handtekening || !document.handtekening.waarde) {
     klachten.push('Er staat geen handtekening onder dit document.');
-  } else if (document.handtekening.algoritme !== 'ed25519') {
-    klachten.push('Het herkomstdocument gebruikt niet de verplichte Ed25519-handtekening.');
-  } else if (!publiekPem) {
+  } else if (document.handtekening.algoritme !== algoritme) {
+    klachten.push('Het herkomstdocument gebruikt niet de verplichte ondertekening ' + algoritme + '.');
+  } else if (!sleutel) {
     klachten.push('Er is geen vastgelegde publieke sleutel (deploy/release-sleutel.pub); een handtekening zonder bekende sleutel bewijst niets.');
-  } else if (!controleerHandtekening(document, document.handtekening.waarde, publiekPem)) {
-    klachten.push('De handtekening klopt niet bij deploy/release-sleutel.pub -- of het document is gewijzigd, of het is met een andere sleutel getekend.');
+  } else {
+    const uitslag = trust.beoordeel('BUILD', getekendeBytes(document), document.handtekening.waarde, sleutel);
+    if (!uitslag.ok) klachten.push('De handtekening klopt niet bij deploy/release-sleutel.pub -- of het document is gewijzigd, of het is met een andere sleutel getekend' + uitslag.uitleg + '.');
   }
 
   if (sbomBytes) {
@@ -329,9 +335,9 @@ function controleerHerkomst({ document, sbomBytes, publiekPem, draait }) {
 /* De productiekandidaat gebruikt de strenge vorm: een geldige handtekening
    alleen is niet genoeg. Het document moet exact de gevraagde CI-build,
    registrydigest, schone commit, volledige image-SBOM en release-inhoud binden. */
-function controleerKandidaatHerkomst({ document, sbomBytes, publiekPem, draait,
+function controleerKandidaatHerkomst({ document, sbomBytes, anker, publiekPem, draait,
   commit, image, bewijsInhoudSha256, uitvoering, imageId, rol }) {
-  const basis = controleerHerkomst({ document, sbomBytes, publiekPem, draait });
+  const basis = controleerHerkomst({ document, sbomBytes, anker, publiekPem, draait });
   const klachten = [...basis.klachten];
   let sbom = null;
   try { sbom = JSON.parse(Buffer.from(sbomBytes || '').toString('utf8')); }
@@ -435,9 +441,17 @@ function doeNieuweSleutel() {
   throw new Error('Maak echte signingkeys rechtstreeks in de bevoegde secret store; private keys worden nooit naar terminal of bestanden uitgevoerd. Zie deploy/TRUST.md.');
 }
 
+/* authorizedPrivate() weigert ook als deze Node een van de helften niet kan
+   tekenen: dat hoort hier om te vallen en niet pas na de bouw. De vingerafdrukken
+   zijn publiek; de houder legt ze naast zijn ceremonieverslag. De houder van een
+   andere rol kijkt zijn eigen paar na met --rol=EVIDENCE of --rol=PROMOTION. */
 function doeSleutelcontrole() {
-  trust.authorizedPrivate(WORTEL, 'BUILD');
-  console.log('Build-ondertekening gereed: drie gescheiden publieke rollen en passende build-private-key.');
+  const rol = argument('rol') || 'BUILD';
+  trust.authorizedPrivate(WORTEL, rol);
+  const ankers = trust.anchors(WORTEL), gat = trust.gat(ankers);
+  console.log('Ondertekening voor ' + rol + ' gereed: drie gescheiden publieke rollen, en de private kant hoort bij dit anker.');
+  for (const v of ankers[rol].vingerafdrukken) console.log('  ' + rol + ' ' + v.algoritme + ' sha256 ' + v.sha256);
+  if (gat) console.log('LET OP: ' + gat + '.');
 }
 
 function doeSbom() {
@@ -490,8 +504,9 @@ function doeBinden() {
   }
   if (!digest) throw new Error('Zonder --digest (of een lokaal image met een RepoDigest) valt er niets te binden.');
 
+  const anker = trust.anchors(WORTEL).BUILD;
   const document = maakHerkomst({
-    image, digest,
+    image, digest, anker,
     sbomBytes,
     sbomComponenten: (sbom.components || []).length,
     bewijs: leesJson(argument('bewijs') || '.release/release-bewijs.json'),
@@ -509,8 +524,8 @@ function doeBinden() {
 
   const prive = trust.authorizedPrivate(WORTEL, 'BUILD');
   document.handtekening = {
-    algoritme: 'ed25519',
-    publiekeSleutelSha256: sha256(crypto.createPublicKey(prive).export({ type: 'spki', format: 'der' })),
+    algoritme: anker.algoritme,
+    publiekeSleutelSha256: anker.vingerafdrukken.map(v => v.sha256).join('+'),
     waarde: teken(document, prive)
   };
 
@@ -537,14 +552,14 @@ function doeControle() {
   let sbomBytes = null;
   try { sbomBytes = fs.readFileSync(path.resolve(WORTEL, sbomPad)); } catch (e) { /* zonder stuklijst toetsen we alleen de handtekening */ }
 
-  const publiekPem = trust.anchors(WORTEL).BUILD.bytes;
+  const anker = trust.anchors(WORTEL).BUILD;
   const streng = process.argv.includes('--eis-kandidaat');
   const r = streng
-    ? controleerKandidaatHerkomst({ document, sbomBytes, publiekPem,
+    ? controleerKandidaatHerkomst({ document, sbomBytes, anker,
       draait:argument('draait'), commit:argument('commit'), image:argument('image'),
       bewijsInhoudSha256:argument('bewijs-inhoud'), uitvoering:uitvoeringHashes(),
       imageId:argument('image-id'), rol:argument('rol') || 'app' })
-    : controleerHerkomst({ document, sbomBytes, publiekPem, draait: argument('draait') });
+    : controleerHerkomst({ document, sbomBytes, anker, draait: argument('draait') });
 
   if (!sbomBytes) console.log('LET OP: de stuklijst zelf is niet meegelezen (' + sbomPad + ' ontbreekt); alleen de handtekening is getoetst.');
   if (!r.ok) {

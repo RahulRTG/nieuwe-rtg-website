@@ -67,7 +67,7 @@ module.exports = ({ kern, partnerSessie, register, controle, internationaal, kvk
 
       const voorcontrole = registratie.landCode === 'NL'
         ? await kvk.voorcontrole({ apiKey: process.env.KVK_API_KEY,
-          kvkNummer: registratie.kvkNummer, vestigingsnummer: registratie.vestigingsnummer, company, fetchFn: global.fetch })
+          kvkNummer: registratie.kvkNummer, vestigingsnummer: registratie.vestigingsnummer, company })
         : { status: 'handmatig', reden: 'Controle in het officiële register van het vestigingsland is verplicht.' };
       if (voorcontrole.status === 'niet_gevonden') return res.status(422).json({ error: 'Dit KVK-nummer is niet als actieve inschrijving gevonden.' });
       if (voorcontrole.status === 'gevonden' && (!voorcontrole.actief || !voorcontrole.naamMatch || !voorcontrole.vestigingMatch))

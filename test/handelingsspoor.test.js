@@ -15,9 +15,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
+const crypto = require('node:crypto');
 const { EventEmitter } = require('events');
 const maakSpoor = require('../server/lib/handelingsspoor');
 const keten = require('../server/lib/keten');
+const SLEUTEL = crypto.randomBytes(32);   // op een echte server: accounts.sleutelVoor
 
 test('auditregels blijven request-lokaal: lezen bevriest geen gedeelde PG-proxy', () => {
   const context = require('../server/db/verzoekcontext');
@@ -43,7 +45,7 @@ test('auditregels blijven request-lokaal: lezen bevriest geen gedeelde PG-proxy'
 function maak(opts) {
   const db = { data: {} };
   let saves = 0;
-  const spoor = maakSpoor(Object.assign({ db, save: () => { saves++; } }, opts || {}));
+  const spoor = maakSpoor(Object.assign({ db, save: () => { saves++; }, sleutel: () => SLEUTEL }, opts || {}));
   return { spoor, db, saves: () => saves, rij: () => db.data.handelingLog || [] };
 }
 
@@ -102,8 +104,58 @@ test('DE BODY KOMT ER NOOIT IN -- alleen een afdruk', () => {
     assert.ok(!alles.includes(waarde),
       'de waarde "' + waarde + '" hoort NIET in het handelingsspoor te staan');
   }
-  assert.ok(o.rij()[0].afdruk, 'wel een afdruk, zodat twee gelijke handelingen herkenbaar zijn');
-  assert.ok(o.rij()[0].afdruk.length <= 16, 'en die afdruk is een hash en geen inhoud');
+  assert.match(o.rij()[0].afdruk, /^v2:[0-9a-f]{32}$/, 'wel een afdruk, zodat twee gelijke handelingen herkenbaar zijn');
+});
+
+/* De afdruk was een SHA-256 zonder sleutel. Wie het spoor had, rekende een gok
+   na, en bij een inlog is die gok een wachtwoord. De proef op een echte server
+   staat in test/handelingsspoor-gokproef.test.js. */
+test('een inlog, een pincode en een wachtwoordveld laten een regel na ZONDER afdruk', () => {
+  const o = maak();
+  const lijven = [['/api/auth/login', { login: 'user@example.test', password: 'geheim123' }],
+    ['/api/auth/login/', { login: 'user@example.test', password: 'geheim123' }],
+    ['/api/pin/check', { pin: '4821' }], ['/api/kantoor/gesprek/zeg', { tekst: '123456' }],
+    ['/api/concern/nieuw', { naam: 'RTG', diep: [{ Wachtwoord: 'geheim123' }] }]];
+  for (const [pad, body] of lijven) doe(o.spoor, nepReq({ pad, body }), (q, r) => r.status(200).json({ ok: true }));
+  assert.deepEqual(o.rij().map(r => r.pad), lijven.map(l => l[0]).reverse(), 'de regels zelf blijven');
+  assert.deepEqual(o.rij().map(r => r.afdruk), lijven.map(() => ''));
+  assert.ok(o.rij().every(r => r.wie === 'user-42' && r.hash), 'met wie en geketend');
+});
+
+test('zonder sleutel schrijft het spoor geen afdruk, en nooit de kale hash', () => {
+  for (const sleutel of [undefined, () => null]) {
+    const o = maak({ sleutel });
+    doe(o.spoor, nepReq({ body: { naam: 'A' } }), (q, r) => r.status(200).json({ ok: true }));
+    assert.equal(o.rij().length, 1);
+    assert.equal(o.rij()[0].afdruk, '');
+  }
+});
+
+test('beeld: geen afdruk naar buiten, en van een oude regel ook geen hash waaraan te gokken valt', () => {
+  const o = maak();
+  const oud = crypto.createHash('sha256').update(JSON.stringify({ password: 'geheim123' })).digest('hex').slice(0, 16);
+  o.spoor.noteer({ wie: 'user-42', methode: 'POST', pad: '/api/auth/password', status: 200, afdruk: oud });
+  const bewaard = JSON.stringify(o.rij()[0]);
+
+  /* Staat de oude regel bovenaan, dan is de top van de keten zijn hash. */
+  const eerst = o.spoor.beeld();
+  assert.equal(eerst.keten.top, null);
+  assert.equal(eerst.keten.ok, true, 'de rest van de ketenstand blijft');
+  assert.ok(o.spoor.lijst().keten.top, 'binnen het proces staat hij er wel');
+
+  doe(o.spoor, nepReq({ body: { naam: 'A' } }), (q, r) => r.status(200).json({ ok: true }));
+  const { totaal, regels, keten: stand } = o.spoor.beeld({ over: 'user-42', max: 10 });
+  assert.equal(totaal, 2);
+  const naBuiten = JSON.stringify({ regels, stand });
+  assert.ok(!naBuiten.includes(oud), 'de oude afdruk');
+  assert.ok(!naBuiten.includes(o.rij()[1].hash), 'de hash van de oude regel, ook niet als `vorige` van de nieuwe');
+  assert.ok(!naBuiten.includes(o.rij()[0].afdruk), 'de nieuwe afdruk');
+  assert.ok(regels.every(r => !('afdruk' in r) && !('vorige' in r)));
+  assert.equal(regels[0].hash, o.rij()[0].hash, 'de hash van een nieuwe regel gaat mee');
+  assert.equal(stand.top, o.rij()[0].hash, 'en de top is dan weer de nieuwste regel');
+  assert.equal('hash' in regels[1], false);
+  assert.equal(regels[1].pad, '/api/auth/password', 'de oude regel zelf blijft zichtbaar');
+  assert.equal(JSON.stringify(o.rij()[1]), bewaard, 'en is in de opslag niet veranderd');
 });
 
 test('dezelfde handeling geeft dezelfde afdruk, een andere niet', () => {

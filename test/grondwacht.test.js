@@ -286,6 +286,31 @@ test('triage: de publieke vrijgaveproef duidt certificaat- en routefouten afzond
   assert.equal(triage.laagVanTlsBewijs({ foutcode: 'RTG_TLS_HOSTNAME' }), 'tls');
   assert.equal(triage.laagVanTlsBewijs({ foutcode: 'RTG_TLS_READY' }), 'deels');
   assert.equal(triage.laagVanTlsBewijs({ foutcode: 'RTG_TLS_APP_URL' }), 'onbekend');
+  assert.equal(triage.laagVanTlsBewijs({ foutcode: 'RTG_TLS_KWANTUM' }), 'tls');
+  assert.equal(triage.laagVanTlsBewijs({ foutcode: 'RTG_TLS_KWANTUM_ONMEETBAAR' }), 'tls');
+});
+
+/* Een rand zonder hybride sleuteluitwisseling kan weken zo staan: de verbinding
+   komt rond en niemand merkt iets. Juist daarom mag die melding nooit voor een
+   echte storing gaan staan, en mag zij niemand naar het certificaat sturen. */
+test('triage: een klassieke rand is een TLS-bevinding, maar gaat nooit voor een storing', () => {
+  const klassiek = { geslaagd: false, foutcode: 'RTG_TLS_KWANTUM',
+    fout: 'app.example.com kan geen hybride sleuteluitwisseling: een handdruk met alleen hybride groepen wordt geweigerd.' };
+  const goed = [{ pad: '/', status: 200 }, { pad: '/api/gezond', status: 200 }];
+
+  const alleen = triage.duid(triage.voegBewijzenSamen(goed, klassiek));
+  assert.equal(alleen.laag, 'tls');
+  assert.equal(alleen.terugrollen, false);
+  assert.match(alleen.waarom, /geen hybride sleuteluitwisseling/);
+  assert.doesNotMatch(alleen.waarom + alleen.doen, /verlopen|vervaldatum/, 'het certificaat is hier niet stuk');
+
+  const geld = triage.duid(triage.voegBewijzenSamen(goed.concat({ reis: 'grootboek', status: 500, gelukt: false }), klassiek));
+  assert.equal(geld.laag, 'geld', 'een grootboek dat niet sluit gaat voor');
+  assert.match(geld.waarom, /Los daarvan: .*hybride sleuteluitwisseling/, 'en de bevinding blijft staan');
+
+  const plat = triage.duid(triage.voegBewijzenSamen([{ pad: '/', status: 500 }, { pad: '/api/gezond', status: 502 }], klassiek));
+  assert.equal(plat.laag, 'app');
+  assert.equal(plat.terugrollen, true, 'een app die plat ligt blijft een reden om terug te rollen');
 });
 
 test('triage-CLI schrijft bewijs als alleen de rode vrijgaveproef leesbaar is', () => {

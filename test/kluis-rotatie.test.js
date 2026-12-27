@@ -17,6 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kluisrotatie-'));
 process.env.RTG_DATA_DIR = TMP;
@@ -108,6 +109,30 @@ test('een half afgemaakte rotatie blijft leesbaar en is af te maken', async () =
   assert.ok(uit.rijen >= 1);
   assert.equal(onderhoud.stand(S.db).oudeSleutel, 0, 'nu is de rotatie rond');
   assert.equal(accounts.realNameOf(rij(u.id)), 'Eva Elzinga');
+});
+
+/* De app houdt zijn ring in het geheugen. Draait hij door terwijl het commando de
+   sleutel wisselt, dan leest hij elk dossier als leeg, en zijn eerste schrijfactie
+   maakte dat lege dossier het enige (gemeten: geboortedatum, boekingen en gesprek weg). */
+test('een app die doordraait tijdens de rotatie overschrijft geen dossier dat hij niet kan openen', async () => {
+  const u = await maakLid('Hanna Hoekstra'), dossier = { geboren: '1990-01-31', boekingen: ['Kyoto'] };
+  accounts.saveMemberState(u.id, dossier);
+  const kind = (...argv) => spawnSync(process.execPath, argv, { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, RTG_DATA_DIR: TMP } });
+  const uit = kind('scripts/kluisbeheer.js', '--roteer');
+  assert.equal(uit.status, 0, uit.stdout + uit.stderr);
+
+  const voor = rij(u.id);
+  assert.equal(accounts.getMemberState(u.id), null, 'dit proces kent de nieuwe sleutel niet');
+  const dicht = { code: 'DOSSIER_ONLEESBAAR', status: 503 };
+  assert.throws(() => accounts.saveMemberState(u.id, { taal: 'nl' }), dicht);
+  assert.throws(() => accounts.wijzigMemberState(u.id, md => { md.taal = 'nl'; return { bewaar: true }; }), dicht);
+  assert.throws(() => accounts.wijzigVerificatie(u.id, { status: 'verified', memberState: { taal: 'nl' } }), dicht);
+  assert.deepEqual(rij(u.id), voor, 'de rij is byte voor byte dezelfde, ook de verificatiestand');
+
+  accounts.init();                                  // de herstart: dezelfde datamap, nu met de nieuwe ring
+  assert.deepEqual(accounts.getMemberState(u.id), dossier);
+  accounts.saveMemberState(u.id, { ...dossier, taal: 'nl' });
+  assert.equal(accounts.getMemberState(u.id).taal, 'nl');
 });
 
 test('de binding blijft over rotaties heen gelden', async () => {

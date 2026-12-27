@@ -11,7 +11,7 @@
 
    Los: node --test test/imageherkomst-takken.test.js */
 'use strict';
-const { test } = require('node:test');
+const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -19,8 +19,16 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const H = require('../scripts/imageherkomst');
+const { zetBoom } = require('./lib/scriptboom');
+const { trustFixture } = require('./release-trust-fixture');
 
-const SCRIPT = path.join(__dirname, '..', 'scripts', 'imageherkomst.js');
+/* Het script draait in een eigen boom met eigen ankers. In de repository zelf zou de
+   uitslag afhangen van de ankers die er vandaag liggen. */
+const BOOM = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-imageherkomst-boom-'));
+after(() => fs.rmSync(BOOM, { recursive: true, force: true }));
+zetBoom(BOOM, ['scripts/imageherkomst.js'], ['package.json', 'package-lock.json', 'motor/Cargo.lock']);
+trustFixture(BOOM);
+const SCRIPT = path.join(BOOM, 'scripts', 'imageherkomst.js');
 const HEX = c => c.repeat(64);
 
 function metMap(doe) {

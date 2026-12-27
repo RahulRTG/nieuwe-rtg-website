@@ -19,6 +19,8 @@ const net = require('net');
 const tls = require('tls');
 /* SNI alleen bij een NAAM -- zie de kop van ./lib/sni.js. */
 const { sniVan } = require('./lib/sni');
+const beleid = require('./lib/tls-beleid');
+const { isInterneHost } = require('./lib/interne-host');
 const { URL } = require('url');
 
 const ONVOLLEDIG = Symbol('onvolledig');
@@ -62,8 +64,21 @@ function ontleed(buf, pos) {
   }
 }
 
+/* Over deze lijn gaan het wachtwoord, meldingen, intrekkingen en de tellers tegen het
+   raden van een PIN; wie erbij kan, leest ze en kan ze vervalsen. In productie hoort
+   er naar een andere machine dus TLS en een wachtwoord bij. Geeft de fout, of null.
+   Het adres zelf staat er niet in: daar kan het wachtwoord in zitten. */
+function keurProductieUrl(url) {
+  let u; try { u = new URL(url); } catch (e) { return 'REDIS_URL is geen geldig adres.'; }
+  if (isInterneHost(u.hostname, 'redis')) return null;
+  if (u.protocol !== 'rediss:') return 'REDIS_URL gaat onversleuteld naar ' + u.hostname + '; naar een andere machine hoort rediss://.';
+  return u.password ? null : 'REDIS_URL heeft geen wachtwoord voor ' + u.hostname + '; dan kan iedereen op dat netwerk intrekkingen en meldingen vervalsen.';
+}
+
 function createClient(opts) {
   opts = opts || {};
+  const fout = opts.url && process.env.NODE_ENV === 'production' && keurProductieUrl(opts.url);
+  if (fout) throw new Error('redis: ' + fout);
   const u = new URL(opts.url || 'redis://127.0.0.1:6379');
   const secure = u.protocol === 'rediss:';
   const host = u.hostname || '127.0.0.1';
@@ -122,6 +137,7 @@ function createClient(opts) {
   function open() {
     return new Promise((resolve, reject) => {
       const klaar = async () => {
+        beleid.meldKlassiek(host, sock);   // over rediss:; op een kale lijn is er niets te melden
         try {
           if (pass) await stuur(user ? ['AUTH', user, pass] : ['AUTH', pass]);
           if (dbNum) await stuur(['SELECT', dbNum]);
@@ -130,7 +146,7 @@ function createClient(opts) {
           verbondenOoit = true; emit('ready'); planWaak(); resolve();
         } catch (e) { reject(e); }
       };
-      sock = secure ? tls.connect(Object.assign({ host, port }, sniVan(host)), klaar) : net.connect({ host, port }, klaar);
+      sock = secure ? tls.connect({ ...beleid.extern(), host, port, ...sniVan(host) }, klaar) : net.connect({ host, port }, klaar);
       if (sock.setNoDelay) sock.setNoDelay(true);
       sock.on('data', c => { buf = buf.length ? Buffer.concat([buf, c]) : c; verwerk(); });
       sock.on('error', e => { emit('error', e); if (!verbondenOoit) reject(e); });
@@ -178,4 +194,4 @@ function createClient(opts) {
   };
 }
 
-module.exports = { createClient, _codeer: codeer, _ontleed: ontleed, ONVOLLEDIG };
+module.exports = { createClient, keurProductieUrl, _codeer: codeer, _ontleed: ontleed, ONVOLLEDIG };

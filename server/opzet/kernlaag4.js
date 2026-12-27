@@ -25,7 +25,9 @@ kern.connectionBlocking = require('../kern/connection-blocking')({ db, save });
 Object.assign(kern, require('../kern/rendezvous')({ db, save, crypto, anthropic, notify, accounts, leeftijdVan,
   connectionBlocking: kern.connectionBlocking,
   partnerSuppliers: () => db.data.suppliers || [], partnerBookings: () => db.data.reserveringen || [],
-  media, sseToCustomer: hulp.sseToCustomer, connectionMediaTicketSecret: process.env.RTG_ENC_KEY,
+  media, sseToCustomer: hulp.sseToCustomer,
+  // een doelsleutel en nooit RTG_ENC_KEY: een ticket gaat naar de browser (zie media/montage.js)
+  connectionMediaTicketSecret: accounts.sleutelVoor('connection-media-ticket'),
   /* codenaamVan en niet liveCodename: zie de kop van kern/rendezvous.js. Laat
      gebonden, want de sociale laag wordt later samengesteld. */
   codenaamVan: (k) => kern.codenaamVan(k),

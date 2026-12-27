@@ -142,13 +142,14 @@ bovengrens voor de kwaliteit.
    terug, maar niemand start hem elke minuut. Dat is een cron op een machine die
    niet van ons is, en dus een inrichtingsbesluit en geen code in deze repo.
 2. **Een kanaal dat iemand wakker maakt.** Er is nu wél een alarm
-   (`server/kern/command/alarm.js`, werkplek **Alarm** in RTG Command): negen
+   (`server/kern/command/alarm.js`, werkplek **Alarm** in RTG Command): twaalf
    controles op de lagen die er al zijn, met de drempels in `SLO.json`. Hij
    piept bij het ontstaan en bij het oplossen -- niet elke ronde, want een
    melding die steeds terugkomt leert mensen om hem weg te klikken. Wat er
-   ontbreekt is de UITGANG: hij schrijft in het journaal en seint naar het
-   kantoorbord, maar er gaat geen mail en geen telefoonmelding uit. Dat is een
-   kanaalbesluit met punt 4 eraan vast.
+   ontbreekt is een UITGANG die iemand wekt: hij schrijft in het journaal, seint
+   naar het kantoorbord en doet een webhook-post als `ERR_WEBHOOK_URL` is gezet,
+   maar er gaat geen mail en geen telefoonmelding uit. Dat is een kanaalbesluit
+   met punt 4 eraan vast.
 3. **Een gemeten basislijn.** De streefwaarden hierboven zijn verstandig gekozen,
    niet gemeten. Ze horen na een maand echt verkeer bijgesteld te worden naar wat
    het systeem werkelijk doet -- omhoog als het makkelijk gehaald wordt, en
@@ -189,6 +190,11 @@ Gemeten op 2 augustus 2026 met `scripts/hersteltijd.js`; zie `PRODUCTION.md` voo
 de voorbehouden (lokale schijf, en de tijd tot het BESLUIT om te herstellen zit
 er niet in -- dat is meestal het langste deel).
 
+Die tabel gaat over de dagback-up op de eigen schijf. De versleutelde back-up van de
+livegang heeft een eigen meting: `npm run live:herstelproef` zet een echte set terug
+en noteert de duur. BAK-02 op het techniekbord laat de laatste uitslag zien. Een cijfer
+staat hier pas als die proef op de productieserver is gedraaid.
+
 ### Failover: gemeten
 
 | Proef | Uitkomst |
@@ -211,7 +217,9 @@ onderbreking gemeten", en dat onderscheid staat ook in de meetmodule zelf
 De RPO van 24 uur is de zwakste schakel in dit document. Hij volgt uit het
 dagelijkse back-upritme, en hij is niet met code op te lossen: er moet vaker
 een back-up gemaakt worden, of de opslag moet naar Postgres met point-in-time
-recovery. Dat is een keuze met kosten, en dus een besluit van de directie.
+recovery. Dat is een keuze met kosten, en dus een besluit van de directie. Wat wordt
+afgesproken hoort in `RTG_BACKUP_RPO_SECONDS` (`deploy/live.env`): is de laatste
+geslaagde back-up ouder, dan gaat het alarm.
 
 ## Wat wij bij een storing doen
 

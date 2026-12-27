@@ -3,10 +3,7 @@
    facturen, geboortedatum), de identiteitsverificatie, de twee lijsten die het
    kantoor eruit leest, en de AVG-vergetelheid.
 
-   Afgesplitst uit ./users.js, dat daarmee onder de 10 KB van keuringsregel 13
-   komt. Zelfde patroon als ./tokens.js: dit deel krijgt getUserById mee en
-   ./users.js exporteert de functies gewoon door, dus aanroepers blijven
-   require('./users') (of accounts.js) gebruiken en merken niets.
+   ./users.js exporteert deze functies door; aanroepers merken de knip niet.
 
    De kluiskolom member_state gaat via ./gebonden de database in: versleuteld EN
    gebonden aan de rij, zodat een dossier niet naar een ander lid te verplaatsen
@@ -43,14 +40,18 @@ function maakDossier(getUserById) {
   }
   /* Het ledendossier gaat versleuteld de kolom in. Dat is geen luxe: hier staan
      de gesprekken met Rahul, de boekingen, de facturen en de geboortedatum, en
-     ze staan in DEZELFDE rij als de identiteit. Bleef dit platte tekst, dan zou
-     wie de accountdatabase in handen krijgt het hele dossier kunnen lezen, terwijl
-     de naam ernaast wel versleuteld is. Dat maakt het codenaam-ontwerp waardeloos.
+     ze staan in DEZELFDE rij als de identiteit: als platte tekst maakte dat het
+     codenaam-ontwerp waardeloos.
      De Postgres-spiegel kopieert de kolom ongewijzigd en erft de bescherming. */
   function saveMemberState(userId, obj) {
     return bewaarMemberState(userId, obj);
   }
   function bewaarMemberState(userId, obj, vergunning) {
+    // Wat geen sleutel opent, las de aanroeper als leeg. Bewaren zou dat lege dossier het enige maken.
+    const er = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
+    if (er?.member_state != null && gebonden.lees('member_state', er) == null)
+      throw Object.assign(new Error('Het ledendossier gaat met geen sleutel open en is niet overschreven.'),
+        { code: 'DOSSIER_ONLEESBAAR', status: 503 });
     const vorige = getMemberState(userId, { streng: true });
     if (vergunning !== CONTINUITY && !require('node:util').isDeepStrictEqual(
       vorige?.interface?.continuityIntents, obj?.interface?.continuityIntents))

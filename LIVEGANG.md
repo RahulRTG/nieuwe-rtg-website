@@ -2,7 +2,7 @@
 
 Dit is de enige ondersteunde productieroute voor RTG. Een release wordt in CI
 op exact één schone commit getest, als unieke kandidaat gepubliceerd en aan
-zijn registrydigest, SBOM en Ed25519-herkomst gebonden. De productiehost keurt
+zijn registrydigest, SBOM en ondertekende herkomst gebonden. De productiehost keurt
 precies dat image in een geïsoleerde omgeving. Pas na `PRODUCTION_STATUS=READY`
 en een afzonderlijk ondertekend promotiebesluit mag datzelfde immutable image
 de actieve release vervangen.
@@ -38,16 +38,20 @@ De volledige B2B2C-release blijft READY, met de eisen hieronder. Zie
 - `RTG_BETALEN_UIT=1`: een beperkte release zonder geld houdt alle
   betaalproviders, demo-betalingen, webhooks, refunds, uitbetalingen en
   muntbetalingen fail-closed. Deze stand kan niet de B2B2C-READY-stempel krijgen.
-- `RTG_TLS=1` + `RTG_ACME=1`: RTG regelt zelf HTTP/2, TLS 1.2/1.3,
-  Let's Encrypt, vernieuwing en HTTP-naar-HTTPS. Geen Caddy/certbot nodig.
+- `RTG_TLS=1` + `RTG_ACME=1`: RTG regelt zelf HTTP/2, TLS 1.3 met een
+  hybride sleuteluitwisseling voor elke client die dat kan, Let's Encrypt,
+  vernieuwing en HTTP-naar-HTTPS. Geen Caddy/certbot nodig.
 - PostgreSQL + Redis + versleutelde identiteitskluis; geheimen staan niet in
   `docker inspect` en niet op het datavolume.
 - Elke upload gaat eerst naar een niet-geserveerde quarantaine en langs de
   ingebouwde scanner én een losse ClamAV-container. Valt ClamAV uit, dan gaan
   uploads dicht terwijl lezen beschikbaar blijft.
-- Dagelijkse gevalideerde back-up buiten de Docker-schijf, AES-256-GCM
-  versleuteld naar een publieke sleutel, plus een tweede write-once-set op een
-  off-site WORM/Object-Lock-doel en een dubbel bevestigd herstelpad.
+- Dagelijkse back-up buiten de Docker-schijf van de database, de bestanden en het
+  grootboek van de geldmotor, plus een tweede write-once-set op een off-site
+  WORM/Object-Lock-doel. Elke set is in twee lagen versleuteld (AES-256-GCM onder
+  RSA, daaroverheen AES-256 onder ML-KEM-1024) en ondertekend met Ed25519 en
+  ML-DSA-87. De server kan zijn eigen back-ups niet openen; dat kunnen alleen de
+  sleutelhouders samen (`deploy/HERSTELKIT.md`).
 
 ## Eenmalig op de Linux-productieserver
 
@@ -61,9 +65,9 @@ cp deploy/live.env.example deploy/live.env
 sudo install -d -o 1000 -g 1000 -m 700 /mnt/tweede-schijf/rtg-backups
 sudo install -d -o 1000 -g 1000 -m 700 /mnt/offsite-worm/rtg
 
-# Schrijf de privésleutel rechtstreeks naar een los/offline medium. Alleen het
-# publieke certificaat blijft op de server. Bewaar ook een tweede offline kopie.
-npm run backup:sleutel -- /media/offline-kluis/rtg-backup-private.pem
+# De back-upsleutels: doe de sleutelceremonie uit deploy/HERSTELKIT.md op een
+# andere machine dan deze, en zet hier neer wat daar bij "Op de server" staat.
+# Zonder ceremonie weigeren live:check, live:golive en live:deploy.
 
 npm run live:init -- \
   --eigenaar=eigenaar@jouwdomein.nl \
@@ -91,8 +95,11 @@ antwoord blijft terecht een blokkade.
 `motor:init` legt de verwachte genesis eerst blijvend vast en initialiseert het
 versleutelde geldvolume daarna exact eenmaal. Start/restart doet dit nooit
 automatisch en blijft bij een verdwenen of afwijkende volume fail-closed.
-Bewaar een versleutelde kopie van deze bestanden en het geldvolume buiten de
-server. Het productiekantoor gebruikt geen gedeelde code of losse TOTP:
+Het geldvolume zit in elke back-up. Deze bestanden met opzet niet: wie een back-up
+heeft, heeft dan ook de sleutels. Zonder deze bestanden is een verloren server niet
+te herstellen, dus maak er direct na de eerste uitrol een verzegelde kopie van op een
+eigen medium: `npm run live:sleutelset -- <lege map>`.
+Het productiekantoor gebruikt geen gedeelde code of losse TOTP:
 medewerkers openen de kantoorrol op naam met hun eigen passkey, en
 `OFFICE_CODE`/`OFFICE_TOTP_SECRET` zijn geen eis meer (B10/B24, 4 okt 2026).
 Verwijder `RTG_OWNER_BOOTSTRAP` zodra het eigenaarsaccount is geclaimd.
@@ -170,7 +177,7 @@ npm run live:golive
 npm run live:owner
 npm run live:golive          # nu volledig groen, zonder bootstrapdeur
 npm run productie:status       # moet exact PRODUCTION_STATUS=READY melden
-npm run promotie:teken         # aparte Ed25519-promotiesleutel + besluitreferentie
+npm run promotie:teken         # aparte promotiesleutel(s) + besluitreferentie
 npm run promotie:controle
 npm run live:deploy            # gebruikt alleen bewezen digestrefs; bouwt niets
 npm run live:probe
@@ -182,6 +189,11 @@ externe dossiers (`RTG:EXTERNAL-EVIDENCE:v1`) en `RTG_PROMOTION_SIGN_KEY` het
 menselijke promotiebesluit (`RTG:PROMOTION:v1`). De publieke ankers staan in
 `deploy/release-sleutel.pub`, `deploy/evidence-sleutel.pub` en
 `deploy/promotie-sleutel.pub`; ze moeten alle drie bestaan en verschillend zijn.
+Heeft een rol daarnaast een ML-DSA-87-anker (`deploy/<rol>-sleutel.mldsa87.pub`), dan
+tekent zij met twee sleutels onder het v2-domein, dus ook met `RTG_<ROL>_SIGN_KEY_PQ`.
+Dat vraagt Node 24.7 of nieuwer op de machine van de ondertekenaar, en het dossier
+noemt dan `RTG:EXTERNAL-EVIDENCE:v2`. `npm run productie:status` zegt per rol waarmee
+zij tekent.
 Private keys horen uitsluitend in de bijbehorende secret store, nooit in de
 appomgeving, Git, terminaluitvoer of bewijsbundles. De buildjob krijgt alleen
 de build-private-key. Zie [trust-bootstrap en migratie](deploy/TRUST.md).
@@ -204,10 +216,11 @@ npm run extern:bewijs -- beeldscan
 npm run extern:bewijs -- realtime       # aanvullend TURN-bewijs, geen dossiercontrole
 ```
 
-De runner moet Ed25519-ondertekende `rtg-external-measurement-v2`-JSON
+De runner moet ondertekende `rtg-external-measurement-v2`-JSON
 teruggeven met exact de aangevraagde `control`, releasecommit en unieke
 `correlationId`. `v1` wijst uitsluitend naar het gecommitte
-`deploy/evidence-runner-v1.pub`; een los sleutelpad uit de runtime wordt
+`deploy/evidence-runner-v1.pub` en, met een tweede sleutel, naar
+`deploy/evidence-runner-v1.mldsa87.pub`; een los sleutelpad uit de runtime wordt
 geweigerd. De oorspronkelijke runnerhandtekening wordt bij dossiercontrole
 opnieuw tegen dat anker geverifieerd, onafhankelijk van de evidence-signer.
 Het script weigert onbekende velden en bewaart uitsluitend
@@ -227,13 +240,15 @@ De proeven en hun echte grens:
   releasebewijs gebruikte `RTG_EVIDENCE_RECOVERY_EMAIL`; de runner controleert
   inbox, herstellink, doelorigin, SPF, DKIM en DMARC. Het adres komt niet in het
   verslag.
-- `beeldscan`: draait Trivy of Grype op exact `RTG_CANDIDATE_IMAGE` als
-  `...@sha256:<digest>`, leest de commit uit `/app/release-bewijs.json` in dat
-  image, verifieert dezelfde digest tegen de BUILD-getekende
-  `.release/herkomst.json` en eist een databank jonger dan 72 uur en nul
-  HIGH/CRITICAL-bevindingen. Het externe dossier herverifieert die
-  buildhandtekening; de evidence-signer kan geen scan aan een ander image
-  hangen.
+- `beeldscan`: draait Trivy of Grype op exact de twee kandidaten,
+  `RTG_CANDIDATE_IMAGE` en `RTG_CANDIDATE_BACKUP_IMAGE`, allebei als
+  `...@sha256:<digest>`. Hij leest de commit uit `/app/release-bewijs.json` in
+  het appimage, verifieert de digests tegen de BUILD-getekende
+  `.release/herkomst.json` en `.release/herkomst-backup.json` en eist een
+  databank jonger dan 72 uur en nul HIGH/CRITICAL-bevindingen in elk van beide.
+  Het externe dossier herverifieert die buildhandtekeningen, de rol van elk
+  image en de telling; de evidence-signer kan geen scan aan een ander image
+  hangen en het back-upimage niet weglaten.
   Kies desgewenst met `RTG_IMAGE_SCANNER=trivy` of `grype`.
 - `realtime`: eist twee werkelijk verschillende netwerk-AS'en, relay-candidates
   aan beide kanten, een relay-only selected pair en minstens 64 KiB in beide
@@ -340,18 +355,26 @@ interne fouten die de app nog wel zelf kan waarnemen.
 
 ## Herstel bij een echte ramp
 
-Bekijk eerst de timestamps in `<RTG_BACKUP_HOST_DIR>`. Het volgende commando
-stopt alle schrijvers, controleert SHA-256 en dumpstructuur, herbouwt PostgreSQL,
-zet de bijbehorende bestandsback-up terug en start daarna opnieuw:
+Bekijk eerst de tijdstempels in `<RTG_BACKUP_HOST_DIR>` en sluit de media van genoeg
+sleutelhouders aan, elk in een eigen map onder bijvoorbeeld `/media/houders`. Doe
+eerst de proef: die zet de set terug in een losse database, controleert alles, meet de
+tijd en ruimt op. Er stopt niets.
 
 ```bash
-RTG_BACKUP_PRIVATE_KEY_FILE=/media/offline-kluis/rtg-backup-private.pem \
-  npm run live:restore -- 20260815T030000Z
+export RTG_RESTORE_HOLDERS_HOST_DIR=/media/houders
+npm run live:herstelproef -- 20260815T030000Z
+npm run live:restore -- 20260815T030000Z
 ```
 
-De privésleutel wordt alleen in de eenmalige herstelcontainer gemount. Koppel
-het offline medium na de herstelcontrole weer los. Zonder die sleutel kan ook
-een aanvaller met alle back-upbestanden de inhoud niet ontsleutelen.
+`live:restore` stopt alle schrijvers, controleert de handtekeningen en de inhoud, en
+vervangt pas daarna PostgreSQL, de bestanden en het grootboek. Klopt er iets niet, dan
+wordt er niets vervangen en gaan de diensten weer aan. Wat er stond wordt niet gewist
+maar opzijgezet. De sleutels van de houders zijn alleen in de eenmalige
+herstelcontainer te zien; koppel de media na de herstelcontrole weer los.
+
+Is de server zelf weg, of Docker of GitHub, dan staat de weg in `deploy/HERSTELKIT.md`
+(hoofdstuk 4 en 6). Daar staat ook hoe een oude back-up van voor de sleutelceremonie
+wordt geopend.
 
 Daarna zijn twee handmatige controles verplicht: een bestaand lid kan inloggen
 en diens echte naam is zichtbaar. Alleen dat tweede bewijst dat de apart

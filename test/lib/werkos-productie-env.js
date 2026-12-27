@@ -2,8 +2,8 @@
 // Configuration-only fixture; no real media, mail delivery or audit anchoring.
 const fs = require('node:fs'), path = require('node:path');
 module.exports = (tmp, url, APP) => {
-    const pub = path.join(tmp, 'anker.pub');
-    fs.writeFileSync(pub, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+    // Twee publieke helften: Ed25519 en ML-DSA-87. De private gaan nergens heen.
+    const ankerPub = require('./auditanker-sleutels').publiekeEnv(tmp);
     const ankers = ['anker-a', 'anker-b'].map(n => path.join(tmp, n));
     ankers.forEach(p => fs.mkdirSync(p));
     const env = {
@@ -17,7 +17,7 @@ module.exports = (tmp, url, APP) => {
       OFFICE_CODE: 'GEHEIME-CODE-123', OFFICE_TOTP_SECRET: 'JBSWY3DPEHPK3PXP',
       RTG_MEDIA_BACKEND: 's3', RTG_MEDIA_S3_ENDPOINT: 'https://media.voorbeeld.test',
       RTG_MEDIA_S3_BUCKET: 'rtg-test', RTG_MEDIA_S3_KEY: 'test-key', RTG_MEDIA_S3_SECRET: 'test-secret',
-      RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub, RTG_AUDIT_ANKER_DIRS: ankers.join(','),
+      ...ankerPub, RTG_AUDIT_ANKER_DIRS: ankers.join(','),
       RTG_ISOLATIE_AFDWINGEN: '1', RTG_BETALEN_UIT: '1', RTG_AI_UIT: '1', RTG_HERSTEL_SMS_UIT_BEWUST: '1'
     };
     return env;

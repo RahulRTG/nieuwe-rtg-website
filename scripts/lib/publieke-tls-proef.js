@@ -10,7 +10,15 @@
    die Node meelevert plus de trustankers van het besturingssysteem. Extra
    proces-CA's worden bewust niet meegenomen. `trustAnchors` is alleen een
    injectienaald voor de volledig lokale unitproef en wordt niet door de CLI
-   aangeboden. */
+   aangeboden.
+
+   De volledige proef meet ook de sleuteluitwisseling. Daarvoor is een gewone
+   verbinding niet genoeg: er gaat een tweede handdruk overheen die alleen hybride
+   groepen aanbiedt (./hybride-handdruk.js). Komt die niet rond, dan zakt de proef
+   op RTG_TLS_KWANTUM; kan deze Node het zelf niet, dan op
+   RTG_TLS_KWANTUM_ONMEETBAAR. Dit is de enige plek die iets zegt over een rand die
+   niet van ons is (tunnel, CDN, eigen proxy): daar telt het beleid van de app niet.
+   Het certificaat zelf blijft klassiek; de proef zegt niets anders. */
 'use strict';
 
 const fs = require('node:fs');
@@ -18,8 +26,10 @@ const http = require('node:http');
 const https = require('node:https');
 const net = require('node:net');
 const tls = require('node:tls');
+const beleid = require('../../server/lib/tls-beleid');
+const { keurHybride } = require('./hybride-handdruk');
 
-const FORMAAT = 'rtg-publieke-tls-proef-v1';
+const FORMAAT = 'rtg-publieke-tls-proef-v2';
 const MIN_CERT_DAGEN = 14;
 const MIN_HSTS_SECONDEN = 31536000;
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -110,12 +120,17 @@ function keurCertificaat(tlsInfo, hostname, nu, minimumDagen) {
   const grens = Number.isFinite(minimumDagen) ? minimumDagen : MIN_CERT_DAGEN;
   if (resterendMs < grens * 86400000)
     throw new PubliekeTlsFout('Het certificaat is minder dan ' + grens + ' dagen geldig.', 'RTG_TLS_GELDIGHEID');
+  // TLS 1.2 kent geen hybride groepen en telt daarom niet meer als vrijgavebewijs.
   const protocol = String(tlsInfo.protocol || '');
-  if (!/^TLSv1\.[23]$/.test(protocol))
-    throw new PubliekeTlsFout('Alleen TLS 1.2 of TLS 1.3 is toegestaan; ontvangen: ' + (protocol || 'onbekend') + '.', 'RTG_TLS_PROTOCOL');
+  if (protocol !== 'TLSv1.3')
+    throw new PubliekeTlsFout('Alleen TLS 1.3 is toegestaan; ontvangen: ' + (protocol || 'onbekend') + '.', 'RTG_TLS_PROTOCOL');
   return {
     authorized: true,
     protocol,
+    suite: tlsInfo.suite || null,
+    groep: tlsInfo.groep || null,
+    hybride: tlsInfo.hybride === undefined ? null : tlsInfo.hybride,
+    adres: tlsInfo.adres || null,
     validFrom: new Date(geldigVanaf).toISOString(),
     validTo: new Date(geldigTot).toISOString(),
     daysRemaining: Math.floor(resterendMs / 86400000),
@@ -145,28 +160,36 @@ function leesAntwoord(res, resolve, reject, tlsInfo) {
   res.on('error', reject);
 }
 
+/* Waar de TLS-proeven aankloppen: TCP mag naar loopback, de naam blijft APP_URL. */
+const tlsDoel = (appUrl, opties) => ({
+  host: opties.connectHost || appUrl.hostname,
+  port: poortGetal(opties.httpsPort, 443),
+  servername: appUrl.hostname,
+  ca: opties.trustAnchors || publiekeTrustankers()
+});
+
+/* Een gewone client: hybride voorop, klassiek erachter, en TLS 1.2 mag nog mee
+   omdat een rand die niets beters kan dan een leesbare reden krijgt in plaats van
+   een kale "handshake failure". Los van de omgeving: een RTG_TLS_BELEID op de
+   machine die meet, mag de meting niet veranderen. */
 function httpsVraag(appUrl, pad, opties) {
-  const connectHost = opties.connectHost || appUrl.hostname;
-  const port = poortGetal(opties.httpsPort, 443);
-  const ca = opties.trustAnchors || publiekeTrustankers();
   return new Promise((resolve, reject) => {
     const req = https.request({
-      host: connectHost,
-      port,
+      ...beleid.extern({}),
+      ...tlsDoel(appUrl, opties),
       path: pad,
       method: 'GET',
       agent: false,
-      servername: appUrl.hostname,
       rejectUnauthorized: true,
-      minVersion: 'TLSv1.2',
-      ca,
-      headers: { host: appUrl.host, 'user-agent': 'rtg-publieke-tls-proef/1', connection: 'close' }
+      headers: { host: appUrl.host, 'user-agent': 'rtg-publieke-tls-proef/2', connection: 'close' }
     }, res => {
       const socket = res.socket;
       const info = {
+        ...beleid.uitkomst(socket),
         authorized: socket.authorized === true,
         authorizationError: socket.authorizationError || '',
-        protocol: socket.getProtocol && socket.getProtocol(),
+        suite: socket.getCipher ? socket.getCipher().name : null,
+        adres: socket.remoteAddress,
         cert: socket.getPeerCertificate ? socket.getPeerCertificate(true) : null
       };
       leesAntwoord(res, resolve, reject, info);
@@ -187,7 +210,7 @@ function httpVraag(appUrl, pad, opties) {
       path: pad,
       method: 'GET',
       agent: false,
-      headers: { host: appUrl.hostname, 'user-agent': 'rtg-publieke-tls-proef/1', connection: 'close' }
+      headers: { host: appUrl.hostname, 'user-agent': 'rtg-publieke-tls-proef/2', connection: 'close' }
     }, res => leesAntwoord(res, resolve, reject));
     req.setTimeout(opties.timeoutMs, () => req.destroy(new PubliekeTlsFout('HTTP-redirectproef liep in een timeout.', 'RTG_TLS_TIMEOUT')));
     req.on('error', reject);
@@ -223,6 +246,7 @@ async function voerPubliekeTlsProef(invoer) {
     ready: { status: ready.status, hsts: readyHsts }
   };
   if (opties.readinessOnly) return bewijs;
+  bewijs.hybrideHanddruk = await keurHybride({ ...tlsDoel(appUrl, opties), timeoutMs: opties.timeoutMs }, tlsBewijs);
 
   const hoofdpagina = await vraagHttps(appUrl, '/', opties);
   if (hoofdpagina.status !== 200)
@@ -264,9 +288,12 @@ function valideerPubliekeTlsBewijs(bewijs, verwacht) {
   const gemaakt = Date.parse(bewijs.at || '');
   if (!Number.isFinite(gemaakt) || gemaakt > nu + 5 * 60 * 1000 || nu - gemaakt > verwacht.maxLeeftijdMs)
     throw new PubliekeTlsFout('TLS-bewijs is verlopen of komt uit de toekomst.', 'RTG_TLS_BEWIJS_VERSHEID');
-  if (!bewijs.tls || bewijs.tls.authorized !== true || !/^TLSv1\.[23]$/.test(String(bewijs.tls.protocol || '')) ||
-      !bewijs.tls.fingerprint256)
+  if (!bewijs.tls || bewijs.tls.authorized !== true || bewijs.tls.protocol !== 'TLSv1.3' || !bewijs.tls.fingerprint256)
     throw new PubliekeTlsFout('TLS-bewijs mist een vertrouwde actuele TLS-peer.', 'RTG_TLS_BEWIJS_PEER');
+  const h = bewijs.hybrideHanddruk || {}, aanbod = Array.isArray(h.aangeboden) ? h.aangeboden : [];
+  if (h.protocol !== 'TLSv1.3' || !aanbod.length || !aanbod.every(g => beleid.HYBRIDE.includes(g)) ||
+      (h.groep && !aanbod.includes(h.groep)) || bewijs.tls.hybride === false)
+    throw new PubliekeTlsFout('TLS-bewijs mist een geslaagde handdruk met alleen hybride groepen.', 'RTG_TLS_BEWIJS_KWANTUM');
   const hostFout = tls.checkServerIdentity(appUrl.hostname,
     { subjectaltname: String(bewijs.tls.subjectAltName || ''), subject: {} });
   if (hostFout)

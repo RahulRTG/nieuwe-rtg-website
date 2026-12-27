@@ -22,7 +22,8 @@
         ' · vervalt ' + ssoDatum(g.vervalt) + (g.dagenOver != null ? ' (' + g.dagenOver + ' dagen)' : '') +
         (g.gemigreerd ? ' · uit de oude opslag overgezet' : '') + (g.afgekapt ? ' · afgekapt op 90 dagen' : '')) : null,
       ok ? null : el('div',{class:'muted',style:{color:'#F4B8C6'}}, 'Inloggen staat dicht: ' + (g.reden || 'onbekend')),
-      g.overlap ? el('div',{class:'muted'}, 'Het vorige geheim (' + g.overlap.vingerafdruk + ') werkt nog tot ' + ssoDatum(g.overlap.tot) + '.') : null
+      g.overlap ? el('div',{class:'muted'}, 'Het vorige geheim (' + g.overlap.vingerafdruk + ') werkt nog tot ' + ssoDatum(g.overlap.tot) + '.') : null,
+      k.samlBezwaar ? el('div',{class:'muted',style:{color:'#F4B8C6'}}, 'Via SAML komt niemand binnen: ' + k.samlBezwaar + '.') : null
     ];
     var veld = el('input',{class:'veld',type:'password',autocomplete:'new-password','aria-label':'Nieuw clientgeheim voor '+k.org,
       placeholder:'Nieuw clientgeheim',style:{margin:'0',maxWidth:'16rem'}});

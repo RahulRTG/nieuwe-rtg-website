@@ -18,7 +18,14 @@ const { normaliseer } = require('./pin-formaat');
 module.exports = ({ crypto }) => {
   const url = process.env.REDIS_URL;
   const verplicht = process.env.RTG_PIN_ENTERPRISE === '1';
-  const hmacSleutel = process.env.RTG_CLUSTER_KEY || process.env.RTG_SECRET_KEY || 'rtg-pin-local-development';
+  /* Zonder een van beide sleutels blijft een woord uit deze broncode over, en dan
+     rekent iedereen met de broncode een Redis-sleutel terug naar een lid of een
+     adres. Lokaal mag dat. In productie weigert de deur: de productiekeuring eist
+     RTG_SECRET_KEY al, en dit is het tweede slot. */
+  const sleutel = process.env.RTG_CLUSTER_KEY || process.env.RTG_SECRET_KEY;
+  if (!sleutel && process.env.NODE_ENV === 'production')
+    throw new Error('De gedeelde PIN-rem heeft geen sleutel. Zet RTG_CLUSTER_KEY of RTG_SECRET_KEY in de omgeving.');
+  const hmacSleutel = sleutel || 'rtg-pin-local-development';
   let client = null, verbinding = null;
   const script = "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]); end; return n";
   const hash = waarde => crypto.createHmac('sha256', hmacSleutel).update(String(waarde || '')).digest('hex').slice(0, 32);

@@ -2,10 +2,9 @@
    HET ANKER -- de kop van het auditboek, getekend en naar buiten gebracht.
 
    Een anker zegt: "op dit tijdstip stond de kop van boek X op regel N met hash H,
-   en dit is het K-de anker". Het is getekend met een Ed25519-sleutel die NIET in
-   de database staat (RTG_AUDIT_ANKER_SIGN_KEY; de publieke helft staat vast in
-   deploy/audit-anker.pub of RTG_AUDIT_ANKER_PUBLIC_KEY_FILE), en elk anker draagt
-   de hash van zijn voorganger. Daarmee zijn drie aanvallen zichtbaar:
+   en dit is het K-de anker". Het is getekend met twee sleutels die NIET in de
+   database staan (Ed25519 en ML-DSA-87, zie ./sleutels.js), en elk anker draagt de
+   hash van zijn voorganger. Daarmee zijn drie aanvallen zichtbaar:
 
      kop afknippen     de database heeft minder regels dan een anker vastlegde;
      herschrijven      de regel op het ankerpunt heeft een andere hash;
@@ -13,62 +12,41 @@
                        dan de andere (twee sinks vergelijken elkaar).
 
    Een aanvaller met ALLEEN de database kan dit niet herstellen: hij heeft de
-   sleutel niet en kan de sinks niet overschrijven. Een aanvaller met database,
-   sleutel EN alle sinks wel -- dat is de grens van dit ontwerp en ze staat in
-   AUDITBOEK.md, niet in een voetnoot.
+   sleutels niet en kan de sinks niet overschrijven. Een aanvaller met database,
+   beide sleutels EN alle sinks wel -- dat is de grens van dit ontwerp en ze staat
+   in AUDITBOEK.md, niet in een voetnoot.
    ========================================================================== */
 'use strict';
 const crypto = require('crypto');
-const path = require('path');
-const trust = require('../../config/release-trust');
+const hybride = require('../../lib/hybride-handtekening');
 const { kanoniek } = require('./regel');
+const { DOMEIN } = require('./sleutels');
+const { ANKERSLOT } = require('./schema');
 
-const DOMEIN = 'RTG:AUDIT-ANKER:v1\0';
-const FORMAAT = 'rtg-auditanker-v1';
-const hex = b => crypto.createHash('sha256').update(b).digest('hex');
-const zonderSig = v => { const z = { ...v }; delete z.handtekening; return z; };
-const ankerHash = v => hex(DOMEIN + kanoniek(zonderSig(v)));
+const FORMAAT = 'rtg-auditanker-v2';
+const inhoud = v => { const z = { ...v }; delete z.handtekening; return kanoniek(z); };
+const ankerHash = v => crypto.createHash('sha256').update(DOMEIN + '\0' + inhoud(v)).digest('hex');
 
-function teken(v, prive) {
-  if (!prive || prive.asymmetricKeyType !== 'ed25519') throw new Error('Ankersleutel moet een private Ed25519-sleutel zijn.');
-  return { ...v, handtekening: crypto.sign(null, Buffer.from(DOMEIN + kanoniek(zonderSig(v))), prive).toString('base64') };
+/* `sleutels` komt uit laadSleutels(). Kan deze Node ML-DSA-87 niet tekenen of niet
+   nakijken, dan gooien deze twee (hybride.isRuntimeFout): dat is geen "nee". */
+function teken(v, { publiek, prive }) {
+  return { ...v, handtekening: hybride.teken({ domein: DOMEIN, set: publiek, prive }, inhoud(v)) };
 }
-function controleerHandtekening(v, publiek) {
-  try {
-    if (!v || !/^[A-Za-z0-9+/]{86}==$/.test(String(v.handtekening || ''))) return false;
-    return crypto.verify(null, Buffer.from(DOMEIN + kanoniek(zonderSig(v))), publiek, Buffer.from(v.handtekening, 'base64'));
-  } catch (e) { return false; }
-}
-
-/* Sleutels uit de omgeving. De PRIVATE sleutel is optioneel (een verifieerder
-   heeft hem niet nodig en hoort hem niet te hebben); de publieke is verplicht
-   om iets te kunnen controleren. Hoort de private niet bij de vaste publieke,
-   dan weigert dit -- een sleutel die het anker niet kan verifieren is waardeloos. */
-function laadSleutels(env = process.env, root = path.join(__dirname, '..', '..', '..')) {
-  const bestand = env.RTG_AUDIT_ANKER_PUBLIC_KEY_FILE || path.join(root, 'deploy', 'audit-anker.pub');
-  let publiek = null, prive = null;
-  try { publiek = trust.readPublic(bestand).key; } catch (e) { publiek = null; }
-  const ruw = String(env.RTG_AUDIT_ANKER_SIGN_KEY || '');
-  if (ruw) {
-    try {
-      prive = crypto.createPrivateKey(ruw.includes('BEGIN') ? ruw : { key: Buffer.from(ruw, 'base64'), format: 'der', type: 'pkcs8' });
-      if (prive.asymmetricKeyType !== 'ed25519') throw new Error();
-    } catch (e) { throw new Error('RTG_AUDIT_ANKER_SIGN_KEY is geen geldige private Ed25519-sleutel.'); }
-    if (!publiek) throw new Error('De publieke ankersleutel ontbreekt (deploy/audit-anker.pub): een handtekening zonder bekende sleutel bewijst niets.');
-    if (!crypto.createPublicKey(prive).export({ type: 'spki', format: 'der' }).equals(publiek.export({ type: 'spki', format: 'der' })))
-      throw new Error('RTG_AUDIT_ANKER_SIGN_KEY hoort niet bij de vaste publieke ankersleutel.');
-  }
-  return { publiek, prive, vingerafdruk: publiek ? hex(publiek.export({ type: 'spki', format: 'der' })) : null };
-}
+const controleerHandtekening = (v, publiek) => hybride.verifieer({ domein: DOMEIN, set: publiek }, inhoud(v), v.handtekening);
 
 /* De lijst van één sink nalopen: handtekening, boek-id, volgnummers vanaf 1
-   zonder gat, en de ketenhash. Geeft de klachten terug; leeg = in orde. */
-function controleerLijst(lijst, { boekId, publiek }) {
+   zonder gat, en de ketenhash. Geeft de klachten terug; leeg = in orde. Een anker
+   van een ander formaat, ook het oude v1, telt niet mee.
+
+   `alleenKop`: van de handtekeningen alleen de laatste. Die staat onder de hash van
+   zijn voorganger, en zo verder terug, dus daarmee ligt de inhoud van de hele lijst
+   vast. Genoeg om op voort te bouwen; het nakijken (./verifieer.js) wil ze allemaal. */
+function controleerLijst(lijst, { boekId, publiek, alleenKop = false }) {
   const k = [];
   let vorige = null, verwacht = 1;
   for (const v of lijst) {
     if (!v || v.formaat !== FORMAAT) { k.push('anker met onbekend formaat'); continue; }
-    if (!publiek || !controleerHandtekening(v, publiek)) { k.push('anker ' + v.ankerNr + ': handtekening klopt niet'); }
+    if ((!alleenKop || v === lijst[lijst.length - 1]) && !controleerHandtekening(v, publiek)) { k.push('anker ' + v.ankerNr + ': handtekening klopt niet'); }
     if (v.boekId !== boekId) k.push('anker ' + v.ankerNr + ' hoort bij een ander boek');
     if (v.ankerNr !== verwacht) k.push('ankerketen heeft een gat: verwacht ' + verwacht + ', gevonden ' + v.ankerNr);
     if ((v.vorigeAnkerHash || null) !== vorige) k.push('anker ' + v.ankerNr + ' wijst niet naar zijn voorganger');
@@ -91,39 +69,90 @@ async function leesSinks(sinks) {
   return uit;
 }
 
-/* Elke sink krijgt wat hij mist van de anderen, op volgorde. Dat is het herstel
-   na een storing: een sink die even weg was, loopt niet voor altijd achter. */
-async function gelijkTrekken(gelezen, publiek, boekId) {
+/* De ankers waar het volgende op voortbouwt, uit alle lijsten die kloppen. */
+function verenig(gelezen, publiek, boekId) {
   const goed = new Map();
-  for (const g of gelezen) if (g.lijst && !controleerLijst(g.lijst, { boekId, publiek }).length)
+  for (const g of gelezen) if (g.lijst && !controleerLijst(g.lijst, { boekId, publiek, alleenKop: true }).length)
     for (const v of g.lijst) goed.set(v.ankerNr, v);
-  const alle = [...goed.values()].sort((a, b) => a.ankerNr - b.ankerNr);
+  return [...goed.values()].sort((a, b) => a.ankerNr - b.ankerNr);
+}
+
+/* Elke sink krijgt wat hij mist van de anderen, op volgorde. Dat is het herstel
+   na een storing: een sink die even weg was, loopt niet voor altijd achter. Wat hier
+   wordt weggezet is niet meer te wijzigen, dus zijn handtekening wordt eerst nagekeken. */
+async function gelijkTrekken(gelezen, publiek, alle) {
   for (const g of gelezen) {
     if (!g.lijst) continue;
     const heeft = new Set(g.lijst.map(v => v.ankerNr));
-    for (const v of alle) if (!heeft.has(v.ankerNr)) { try { await g.sink.append(v); } catch (e) { g.fout = e.message; } }
+    for (const v of alle) if (!heeft.has(v.ankerNr) && controleerHandtekening(v, publiek)) { try { await g.sink.append(v); } catch (e) { g.fout = e.message; } }
   }
-  return alle;
 }
 
-async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSinks = 1, force = false }) {
-  if (!sleutels || !sleutels.prive) throw Object.assign(new Error('Geen ankersleutel: er kan niet worden verankerd.'), { code: 'ANKER_GEEN_SLEUTEL' });
-  if (!sinks.length || sinks.length < minSinks) throw Object.assign(new Error('Te weinig ankerbestemmingen (' + sinks.length + ' van minimaal ' + minSinks + ').'), { code: 'ANKER_TE_WEINIG_SINKS' });
-  const top = await kop(pool);
+const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
+function eisMiddelen({ sinks, sleutels, minSinks = 1 }) {
+  if (!sleutels || !sleutels.prive) throw fout('ANKER_GEEN_SLEUTEL', 'Geen ankersleutel: er kan niet worden verankerd.');
+  if (!sinks.length || sinks.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Te weinig ankerbestemmingen (' + sinks.length + ' van minimaal ' + minSinks + ').');
+}
+
+/* Zou een anker hier lukken? Voor wie pas NA een handeling verankert en dat dus van
+   tevoren wil weten. Tekent een proefstuk dat geen anker is, leest de bestemmingen en
+   zoekt net als maakAnker() het volgende nummer op; zet niets weg. Is dat nummer al bezet,
+   dan staan daar ankers van een ander boek of sleutelpaar, of die niet kloppen. Zonder
+   `boekId` (de database draait nog niet) telt het boek dat de eerste bestemming noemt. Of
+   een https-dienst iets aanneemt, is zonder iets te sturen niet te zien. */
+async function kanAnkeren({ sinks, sleutels, boekId = null, minSinks = 1 }) {
+  eisMiddelen({ sinks, sleutels, minSinks });
+  teken({ formaat: 'rtg-auditanker-proef' }, sleutels);
+  const gelezen = (await leesSinks(sinks)).filter(g => g.lijst);
+  if (gelezen.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Van de ankerbestemmingen antwoorden er ' + gelezen.length + ', en ' + minSinks + ' zijn nodig.');
+  const eerste = gelezen.flatMap(g => g.lijst)[0];
+  const alle = verenig(gelezen, sleutels.publiek, boekId === null ? eerste && eerste.boekId : boekId);
+  const nummer = alle.length ? alle[alle.length - 1].ankerNr + 1 : 1;
+  const vrij = gelezen.filter(g => !g.lijst.some(v => v.ankerNr === nummer) && (!g.sink.schrijfbaar || g.sink.schrijfbaar())).length;
+  if (vrij < minSinks) throw fout('ANKER_NIET_WEGGEZET', 'Anker ' + nummer + ' is bij ' + vrij + ' bestemmingen weg te zetten, en ' + minSinks + ' zijn nodig: niet schrijfbaar, of er staan ankers van een ander boek of sleutelpaar.');
+  return { bereikbaar: gelezen.length, volgende: nummer };
+}
+
+/* Het volgende nummer kiezen en het wegzetten is een handeling. Twee tegelijk zouden
+   hetzelfde nummer kiezen, en dan houdt de ene bestemming het ene anker 5 en de andere
+   het andere: niet te herstellen, want ze zijn write-once. Daarom gebeurt alles onder een
+   slot in de database van het boek, dat bij een gebroken verbinding vanzelf vrijkomt. */
+async function maakAnker({ pool, ...rest }) {
+  eisMiddelen(rest);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock($1)', [ANKERSLOT]);
+    const uit = await onderSlot(client, rest);
+    await client.query('COMMIT');
+    return uit;
+  } catch (e) { try { await client.query('ROLLBACK'); } catch (x) {} throw e; }
+  finally { client.release(); }
+}
+
+async function onderSlot(client, { sinks, sleutels, boekId, nu = Date.now(), minSinks = 1, force = false }) {
+  const top = await kop(client);
   if (!top) return { overgeslagen: 'leeg' };
   const gelezen = await leesSinks(sinks);
-  const alle = await gelijkTrekken(gelezen, sleutels.publiek, boekId);
+  /* Eerst lezen, dan pas schrijven, bij genoeg bestemmingen. Anders krijgt vandaag de een
+     en morgen de ander een eigen anker met hetzelfde nummer, als ze om de beurt weg zijn. */
+  const bereikbaar = gelezen.filter(g => g.lijst).length;
+  if (bereikbaar < minSinks) throw fout('ANKER_NIET_WEGGEZET', 'Er is niets verankerd: van de bestemmingen antwoorden er ' + bereikbaar + ', en ' + minSinks + ' zijn nodig.');
+  const alle = verenig(gelezen, sleutels.publiek, boekId);
+  await gelijkTrekken(gelezen, sleutels.publiek, alle);
   const laatste = alle[alle.length - 1] || null;
   if (laatste && laatste.kop.nr === top.nr && !force) return { overgeslagen: 'ongewijzigd', ankerNr: laatste.ankerNr };
   const v = teken({ formaat: FORMAAT, boekId, ankerNr: laatste ? laatste.ankerNr + 1 : 1, vorigeAnkerHash: laatste ? ankerHash(laatste) : null,
-    kop: top, tijd: new Date(nu).toISOString() }, sleutels.prive);
+    kop: top, tijd: new Date(nu).toISOString() }, sleutels);
+  // Leeft de verbinding nog? Zo niet, dan is het slot weg en mag er niets meer uit.
+  await client.query('SELECT 1');
   const uitslag = await Promise.allSettled(sinks.map(s => s.append(v)));
   const ontvangsten = uitslag.map((u, i) => ({ sink: sinks[i].naam, ok: u.status === 'fulfilled', ontvangst: u.status === 'fulfilled' ? u.value : String(u.reason && u.reason.message || u.reason) }));
   const gelukt = ontvangsten.filter(o => o.ok).length;
-  if (gelukt < minSinks) throw Object.assign(new Error('Anker ' + v.ankerNr + ' is niet weggezet: ' + gelukt + ' van minimaal ' + minSinks + ' bestemmingen namen het aan.'), { code: 'ANKER_NIET_WEGGEZET', ontvangsten });
-  await pool.query('INSERT INTO auditboek_anker(anker_nr, nr, hash, tijd, verklaring, ontvangsten) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
+  if (gelukt < minSinks) throw Object.assign(fout('ANKER_NIET_WEGGEZET', 'Anker ' + v.ankerNr + ' is niet weggezet: ' + gelukt + ' van minimaal ' + minSinks + ' bestemmingen namen het aan.'), { ontvangsten });
+  await client.query('INSERT INTO auditboek_anker(anker_nr, nr, hash, tijd, verklaring, ontvangsten) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
     [v.ankerNr, top.nr, top.hash, v.tijd, kanoniek(v), JSON.stringify(ontvangsten)]);
   return { ankerNr: v.ankerNr, kop: top, ontvangsten, gelukt };
 }
 
-module.exports = { teken, controleerHandtekening, controleerLijst, ankerHash, laadSleutels, maakAnker, leesSinks, gelijkTrekken, kop, FORMAAT, DOMEIN };
+module.exports = { teken, controleerHandtekening, controleerLijst, ankerHash, maakAnker, kanAnkeren, leesSinks, gelijkTrekken, kop, FORMAAT };

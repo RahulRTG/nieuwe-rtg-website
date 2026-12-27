@@ -12,7 +12,10 @@ const release = require('../scripts/release-bewijs');
 const kw = require('../scripts/lib/kwalificatie');
 const APP = 'sha256:' + 'a'.repeat(64), BACKUP = 'sha256:' + 'b'.repeat(64), COMMIT = 'c'.repeat(40);
 const SHELL = ['public/apps/app-main.js', 'public/apps/app-main/app-main-01.js', 'public/apps/app.html', 'public/apps/werkruimte.html'];
-function fixture(t, { wrongCommit = false, missing = false } = {}) {
+const BACKUPSCRIPT = { 'rtg-backup': 'scripts/docker/backup.sh', 'rtg-herstel': 'scripts/docker/herstel.sh',
+  'rtg-backup-envelop': 'scripts/docker/backup-envelop.sh', 'rtg-backup-controle': 'scripts/docker/backup-controle.sh',
+  'rtg-backup-sleutel': 'scripts/docker/backup-sleutel.sh' };
+function fixture(t, { wrongCommit = false, missing = false, afwijkend = '' } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-image-overdracht-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const root = path.join(tmp, 'werk'), image = path.join(tmp, 'image');
@@ -20,7 +23,7 @@ function fixture(t, { wrongCommit = false, missing = false } = {}) {
   const files = { 'package.json': '{"name":"fixture","version":"1"}', 'package-lock.json': '{}',
     'server/app.js': 'server-bron', 'public/dist/app.js': 'minified', 'public/sw.js': 'worker',
     'public/apps/foundation/sw.js': 'foundation-worker', 'rtg-motor': 'motor', 'rtg-sentinel': 'sentinel',
-    'scripts/docker/backup.sh': 'backup', 'scripts/docker/herstel.sh': 'herstel', '.dockerignore': '' };
+    ...Object.fromEntries(Object.values(BACKUPSCRIPT).map(rel => [rel, 'inhoud van ' + rel])), '.dockerignore': '' };
   for (const [rel, value] of Object.entries(files)) { write(root, rel, value); write(image, rel, value); }
   for (const rel of SHELL) { write(root, rel, 'bron:' + rel); write(image, rel, 'gebouwd:' + rel); }
   const manifest = release.maakManifest(image);
@@ -41,7 +44,8 @@ function fixture(t, { wrongCommit = false, missing = false } = {}) {
     if (args[0] === 'rm') return result('');
     assert.equal(args[0], 'cp');
     if (args[2] === '-') {
-      const bytes = Buffer.from(args[1].endsWith('rtg-backup') ? 'backup' : 'herstel');
+      const binnen = args[1].split('/').pop();
+      const bytes = Buffer.from('inhoud van ' + BACKUPSCRIPT[binnen] + (binnen === afwijkend ? ' (anders)' : ''));
       const tar = Buffer.alloc(1024); tar.write(bytes.length.toString(8).padStart(11, '0'), 124); bytes.copy(tar, 512);
       return result(tar);
     }
@@ -75,6 +79,16 @@ test('lokale shellwijziging stopt vóór enige werkboomvervanging', t => {
   const f = fixture(t); fs.appendFileSync(path.join(f.root, SHELL[3]), 'lokaal');
   assert.throws(f.run, /lokale wijziging/i);
   assert.equal(fs.readFileSync(path.join(f.root, SHELL[0]), 'utf8'), 'bron:' + SHELL[0]);
+});
+test('elk script in het back-upimage wordt byte voor byte met de werkboom vergeleken', t => {
+  for (const [binnen, rel] of Object.entries(BACKUPSCRIPT)) {
+    const f = fixture(t, { afwijkend: binnen });
+    assert.throws(f.run, e => e.message.includes('is niet byte voor byte ' + rel), binnen);
+  }
+  // En de lijst is die van de Dockerfile: een zesde script komt er niet ongezien bij.
+  const docker = fs.readFileSync(path.join(__dirname, '../Dockerfile'), 'utf8');
+  const inImage = [...docker.matchAll(/^COPY (scripts\/docker\/\S+\.sh) \/usr\/local\/bin\/(\S+)$/gm)].map(m => [m[2], m[1]]);
+  assert.deepEqual(Object.fromEntries(inImage), BACKUPSCRIPT);
 });
 test('andere imagecommit of ontbrekend shellbestand levert geen kwalificatie', t => {
   for (const options of [{ wrongCommit: true }, { missing: true }]) {

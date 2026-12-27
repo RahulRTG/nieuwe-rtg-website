@@ -55,7 +55,7 @@ die zeven jaar moet blijven.
 | **Grondslag** | Uitvoering van de overeenkomst (art. 6 lid 1 b) |
 | **Categorieën personen** | Leden (RTG, Lifestyle, Business), gasten |
 | **Gegevens** | Naam, e-mailadres, telefoonnummer (versleuteld in de kluis); codenaam, pastype, wachtwoordhash (scrypt), sessietokens |
-| **Waar** | `server/accounts/` -- `rtg.db`, kolommen `enc_name`, `enc_email`, `enc_phone` |
+| **Waar** | `server/accounts/` -- `rtg.db`, tabel `users`, kolommen `enc_name`, `enc_email`, `enc_phone`; de naam van wie voor een zaak werkt in `supplier_staff.name`, op dezelfde manier versleuteld |
 | **Ontvangers** | Niemand buiten RTG |
 | **Bewaartermijn** | Zolang het account bestaat; verwijderen op verzoek via `/api/privacy/delete` |
 | **Beveiliging** | Versleuteling at rest, sleutel uit een secrets manager (verplicht in productie), inzagejournaal bij elke ontsleuteling |
@@ -144,11 +144,11 @@ die zeven jaar moet blijven.
 |---|---|
 | **Doel** | Kunnen navertellen wat er is gebeurd: bij een incident, bij een klacht, en bij de vraag van een betrokkene "wat is er onder mijn account gedaan" |
 | **Grondslag** | Gerechtvaardigd belang: beveiliging en verantwoording (art. 6 lid 1 f) -- dezelfde als punt 8, maar **breder van bereik**, en dat verschil hoort een jurist te wegen |
-| **Gegevens** | Tijdstip, de **pseudonieme sleutel** (`user-42`), methode, pad, statuscode, en een **hash van de aanvraag**. Geen namen, geen e-mailadressen, en **nooit de inhoud van de aanvraag zelf** -- een auditlog dat de inhoud bewaart is een tweede onversleutelde kopie van alles wat er ooit is ingevuld, op een plek die juist lang bewaard blijft |
-| **Wat het WEL zegt** | Dát er iets is gedaan, door welke sleutel, wanneer, en of twee handelingen hetzelfde verzoek waren |
-| **Wat het NIET zegt** | Wat erin stond. De hash is onomkeerbaar |
-| **Ontvangers** | RTG-backoffice. De betrokkene ziet zijn **eigen** regels in de AVG-export |
-| **Bewaartermijn** | 1 jaar, gelijk aan het beveiligingslogboek. Vastgelegd in `server/bewaarbeleid.js` (tak `handelingLog`), zodat de bewaarwacht hem telt -- een termijn die alleen hier staat, bestaat op papier en nergens anders |
+| **Gegevens** | Tijdstip, de **pseudonieme sleutel** (`user-42`), methode, pad, statuscode, en een **afdruk van de aanvraag**: een HMAC onder een sleutel die niet in de database staat. Van een inlog, registratie, herstel, pincode, passkey of tweede stap wordt **geen afdruk** bewaard (`server/lib/geheimpaden.js`). Geen namen, geen e-mailadressen, en **nooit de inhoud van de aanvraag zelf** -- een auditlog dat de inhoud bewaart is een tweede onversleutelde kopie van alles wat er ooit is ingevuld, op een plek die juist lang bewaard blijft |
+| **Wat het WEL zegt** | Dát er iets is gedaan, door welke sleutel, wanneer, en (voor wie de sleutel heeft) of twee handelingen hetzelfde verzoek waren |
+| **Wat het NIET zegt** | Wat erin stond. Dat geldt voor de regels **vanaf 22 december 2026**. Oudere regels dragen een SHA-256 zonder sleutel, ook van inloggen: wie die regels in handen heeft, kan een geraden wachtwoord of pincode eraan toetsen. Hier stond dat de hash onomkeerbaar is, en dat klopt niet voor een aanvraag die te raden is. De oude regels blijven staan omdat herschrijven de keten breekt; behandel ze, en elke back-up waar ze in zitten, als wachtwoordgegevens tot ze zijn opgeruimd |
+| **Ontvangers** | RTG-backoffice. De betrokkene ziet zijn **eigen** regels in de AVG-export. De afdruk zit in geen van beide |
+| **Bewaartermijn** | 1 jaar, gelijk aan het beveiligingslogboek. Vastgelegd in `server/bewaarbeleid.js` (tak `handelingLog`), zodat de bewaarwacht hem telt -- een termijn die alleen hier staat, bestaat op papier en nergens anders. De wacht telt en wist niet: opruimen doet een mens op het techniekbord. In PostgreSQL geldt daarnaast een ring van 50.000 regels (`AUDITOPSLAG.md`) |
 | **Bij vergetelheid** | Het spoor blijft, de sleutel blijft. Dat is een keuze: een auditspoor dat verdwijnt zodra de betrokkene erom vraagt is geen auditspoor meer. Ná wissing verwijst de sleutel naar een account dat niet meer bestaat en is de kluis leeg, dus de regel is dan onherleidbaar. **Laat juist deze afweging toetsen** -- het is de spanning tussen art. 17 (vergetelheid) en het gerechtvaardigd belang hierboven |
 | **Beveiliging** | Elke regel draagt de hash van zijn voorganger (`server/lib/keten.js`), dus wijzigen of verwijderen midden in het spoor breekt aantoonbaar. Wat dat niet tegenhoudt: het wegknippen van de nieuwste regels -- daarvoor is een extern anker nodig, en dat is nog niet in bedrijf |
 

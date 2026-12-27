@@ -25,6 +25,20 @@ module.exports = ({ verbinding, saveSqlite }) => {
     return vouwWalSqlite();
   }
 
+  /* WAT UIT EEN RIJ GEHAALD IS, STAAT NOG IN HET BESTAND: SQLite geeft de oude
+     cel vrij en wist hem niet, dus de waarde blijft leesbaar tot er iets
+     overheen komt. Voor een geheim dat bij de start uit de opslag gaat, is dat
+     niet weg genoeg. VACUUM schrijft het bestand opnieuw zonder die ruimte. Dat
+     kost een keer de omvang van de database aan schrijfwerk, dus de aanroeper
+     vraagt dit alleen als er echt iets verdween (kern/sleutelwoorden-kluis.js).
+     false = niet gelukt (een ander proces heeft het bestand vast, of de schijf is
+     vol); een opslag die niet op SQLite staat, heeft hier niets te vegen. */
+  function veegSqlite() {
+    if (!verbinding()) return true;
+    try { verbinding().exec('VACUUM'); } catch (e) { return false; }
+    return vouwWalSqlite();
+  }
+
   function afrondSqlite() {
     if (!verbinding()) return;
     try { saveSqlite(true); }
@@ -32,5 +46,5 @@ module.exports = ({ verbinding, saveSqlite }) => {
     vouwWalSqlite();
   }
 
-  return { checkpointSqlite, vouwWalSqlite, bevestigWalSqlite, afrondSqlite };
+  return { checkpointSqlite, vouwWalSqlite, bevestigWalSqlite, veegSqlite, afrondSqlite };
 };

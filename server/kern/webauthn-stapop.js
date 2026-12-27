@@ -90,7 +90,7 @@ module.exports = (ctx) => {
         expectedOrigin: origin, expectedRPID: hostnaam,
         credential: { id: cred.id, publicKey: vanB64(cred.publicKey), counter: cred.counter || 0, transports: cred.transports },
         requireUserVerification: true });
-    } catch (e) { return { status: 401, error: 'De passkey kon niet worden geverifieerd.' }; }
+    } catch (e) { return { status: 401, error: e.vervang || 'De passkey kon niet worden geverifieerd.' }; }
     if (!uit.verified) return { status: 401, error: 'De passkey kon niet worden geverifieerd.' };
     if (bewaar) {
       // De domeintransactie herleest de credentialrij onder haar slot. Alleen

@@ -31,11 +31,9 @@ test('config: onveilige productie geeft blokkerende fouten', () => {
 
 test('config: veilige productie is foutloos', () => {
   /* Sinds het auditboek hoort bij PostgreSQL-productie een extern anker: twee
-     bestemmingen en een publieke ankersleutel (server/config/productie-auditboek.js).
-     De sleutel wordt hier gemaakt; alleen de aanwezigheid van een PEM wordt gekeurd. */
+     bestemmingen en twee publieke ankersleutels (server/config/productie-auditboek.js).
+     De sleutels worden hier gemaakt; de keuring leest ze echt. */
   const map = require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'rtg-prod-'));
-  const pubBestand = require('node:path').join(map, 'audit-anker.pub');
-  require('node:fs').writeFileSync(pubBestand, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
   const r = config.valideer({ NODE_ENV: 'production', RTG_ENC_KEY: 'a'.repeat(64),
     APP_URL: 'https://x', DATABASE_URL: 'postgresql://postgres/rtg', RTG_VAULT_KEY: 'v'.repeat(64), RTG_SECRET_KEY: 's'.repeat(64),
     /* STRIPE_WEBHOOK_SECRET hoort hier sinds de poortwacht-ronde bij: een
@@ -49,7 +47,7 @@ test('config: veilige productie is foutloos', () => {
        op ERR_WEBHOOK_URL. Een "veilige productie" die SENTRY_DSN zet en
        ERR_WEBHOOK_URL niet, heeft in werkelijkheid GEEN externe alarmering --
        en deze toets zei dat dat foutloos was. */
-    REDIS_URL: 'r', RTG_ANKERPOST_URL: 'https://anker.voorbeeld.test/', RTG_ANKERPOST_SLEUTEL: 'anker-sleutel', ERR_WEBHOOK_URL: 'https://haak.voorbeeld.test/rtg', SMTP_URL: 'm',
+    REDIS_URL: 'redis://redis:6379', RTG_ANKERPOST_URL: 'https://anker.voorbeeld.test/', RTG_ANKERPOST_SLEUTEL: 'anker-sleutel', ERR_WEBHOOK_URL: 'https://haak.voorbeeld.test/rtg', SMTP_URL: 'm',
     MAIL_PROVIDER_DKIM: '1', OPENAI_API_KEY: 'test-ai-key',
     STRIPE_SECRET_KEY: 'sk_live_k', STRIPE_WEBHOOK_SECRET: 'whsec_k',
     RTG_MOTOR_GELD: 'motor', RTG_MOTOR_GELD_URL: 'http://motor:3100',
@@ -63,7 +61,7 @@ test('config: veilige productie is foutloos', () => {
     TURN_URL: 'turns:turn.rahultravelgroup.com:5349', TURN_SECRET: 'T9!relay-A7#tijdelijk-B4$geheim-C8%2026',
     RTG_HERSTEL_SMS_UIT_BEWUST: '1', STRIPE_UITGAAND_UIT_BEWUST: '1',
     RTG_ISOLATIE_AFDWINGEN: '1',
-    RTG_AUDIT_ANKER_DIRS: '/srv/anker-a,/srv/anker-b', RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pubBestand,
+    RTG_AUDIT_ANKER_DIRS: '/srv/anker-a,/srv/anker-b', ...require('./lib/auditanker-sleutels').publiekeEnv(map),
     RTG_OWNER_EMAIL: 'eigenaar@echtdomein.nl' });
   assert.equal(r.fouten.length, 0, JSON.stringify(r.fouten));
   assert.equal(r.waarschuwingen.length, 0, 'geen enkele waarschuwing: ' + JSON.stringify(r.waarschuwingen));
@@ -207,6 +205,23 @@ test('config: plaintext-override kan de productiesleutel niet omzeilen', () => {
   const r = config.valideer({ NODE_ENV: 'production', RTG_ALLOW_PLAINTEXT: '1', RTG_ENC_KEY: '' });
   assert.ok(r.fouten.some(f => /RTG_ENC_KEY ontbreekt/.test(f)),
     'ook een expliciete override mag onversleutelde productie niet openen');
+});
+
+/* De kopie op RTG_BACKUP_DIR verlaat de machine zonder envelop. Dat mag, maar wie hem
+   aanzet hoort dat te lezen, met de weg erbij die wel verzegelt. Daarom ook de echte
+   start: een melding die alleen valideer() kent, ziet geen beheerder. */
+test('config: een tweede back-upkopie zonder envelop staat in het startlog', () => {
+  const over = regel => /^RTG_BACKUP_DIR/.test(regel);
+  assert.ok(!config.valideer({ NODE_ENV: 'production' }).waarschuwingen.some(over), 'zonder tweede kopie valt er niets te melden');
+  const r = config.valideer({ NODE_ENV: 'production', RTG_BACKUP_DIR: '/mnt/backup/rtg' });
+  assert.match(r.waarschuwingen.find(over) || '', /geen envelop.*back-upcontainer.*hybride envelop/);
+  assert.ok(!r.fouten.some(over), 'op een schijf die zelf versleuteld is mag het, dus geen blokkade');
+
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-tweede-kopie-'));
+  const start = spawnSync(process.execPath, ['server/server.js'], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 60000,
+    env: { PATH: process.env.PATH, HOME: map, NODE_ENV: 'production', RTG_DATA_DIR: map, RTG_BACKUP_DIR: path.join(map, 'tweede') } });
+  fs.rmSync(map, { recursive: true, force: true });
+  assert.match(start.stdout + start.stderr, /\[config\] RTG_BACKUP_DIR: .*geen envelop/);
 });
 
 test('config: productie vereist een vast adres voor gevoelige links', () => {

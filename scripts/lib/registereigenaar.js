@@ -109,6 +109,8 @@ const EIGENAAR = {
     waarom: 'npm run contextdoorgifte schrijft het (met de ratel onder `ratel`); test/contextdoorgifte-server.test.js houdt een deelronde ertegen.' },
   'TRUST_EVIDENCE_PLANE.json': { schrijver: 'scripts/trust-evidence-plane.js',
     waarom: 'npm run trust:manifest schrijft het; keuringsregel 74 (scripts/check.js) eist dat het bij de uitvoerbare kern hoort.' },
+  'CRYPTOGRAFIE.json': { schrijver: 'scripts/cryptografie.js',
+    waarom: 'npm run cryptografie schrijft het uit de bron en scripts/lib/cryptografie-indeling.js; keuringsregel 79 (scripts/check.js) eist dat het gelijkloopt en dat elk gebruik een regel in die indeling heeft.' },
   'TOEZEGKLASSEN.json': { handmatig: true, lezer: 'scripts/lib/toezegklassen.js',
     waarom: 'Handgeschreven besluitbestand van de inventaris (AFBOUWPROGRAMMA.md): afgewezen en extern zijn een oordeel en geen markering. scripts/lib/toezegklassen.js leest het en schrijft het niet; test/toezegklassen.test.js houdt elk citaat tegen zijn document.' },
   'ONTWERPSYSTEEM.md': { soort: 'BRON', waarom: 'Handgeschreven eigenaarsbesluit en architectuur van het RTG Design System (19 oktober 2026); scripts/ontwerpsysteem.js en test/ontwerpsysteem.test.js leveren het bewijs.' },

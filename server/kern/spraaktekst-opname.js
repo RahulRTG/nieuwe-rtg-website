@@ -32,7 +32,7 @@ module.exports = ({ beschikbaar }) => async function transcribeerOpname(bytes,
   form.append('timestamp_granularities[]', 'segment');
   let antwoord;
   try {
-    antwoord = await (fetchImpl || fetch)(basis + '/v1/audio/transcriptions', { method: 'POST', body: form });
+    antwoord = await (fetchImpl || require('../lib/haal').extern)(basis + '/v1/audio/transcriptions', { method: 'POST', body: form });
   } catch (err) {
     return { status: 502, error: 'De lokale modelserver antwoordde niet (' + (err && err.message) + ').' };
   }

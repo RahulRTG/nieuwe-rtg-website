@@ -23,7 +23,7 @@
 const { keur } = require('./regelwacht-keuring');
 
 module.exports = ({ db, save, LANDEN, peiljaar, fetchImpl, nu, bronnen }) => {
-  const haal = fetchImpl || ((...a) => fetch(...a));
+  const haal = fetchImpl || require('../../lib/haal').extern;
   const { jaargangen } = require('./jaargangen').maakJaargangen({ db, save, LANDEN, peiljaar, nu });
 
   const staat = () => (db.data.fiscaalRegels = db.data.fiscaalRegels || { versie: null, bron: null, at: null, wijzigingen: {} });

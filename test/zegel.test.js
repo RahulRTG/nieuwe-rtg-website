@@ -1,14 +1,17 @@
 /* RTG Zegel (server/lib/zegel.js): bewijs zonder tonen, offline verifieerbaar.
    Getoetst: selectieve onthulling (ruwe persoonsgegevens komen er nooit in),
    offline verificatie met alleen de publieke sleutel, afwijzing van geknoei en
-   van een verlopen zegel, en onkoppelbare paarsgewijze pseudoniemen.
+   van een verlopen zegel, onkoppelbare paarsgewijze pseudoniemen, en dat iets
+   anders dat met dezelfde sleutel is getekend geen Zegel is.
    Draai los: node --test test/zegel.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { maakZegel, controleer } = require('../server/lib/zegel');
+const crypto = require('crypto');
+const { maakZegel, controleer, canoniekBericht } = require('../server/lib/zegel');
+const balie = require('../public/shared/zegelcheck');
 
 function verseMap() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-zegel-')); }
 
@@ -86,4 +89,51 @@ test('6. sleutels blijven stabiel tussen herstarts (uit de datamap geladen)', ()
   const b = maakZegel({ dataDir: map }); // "herstart": zelfde map
   assert.equal(b.publiekeSleutel(), pub1, 'zelfde publieke sleutel na herstart');
   assert.equal(b.controleer(token).geldig, true, 'een eerder zegel blijft geldig na herstart');
+});
+
+/* De twee controles naast elkaar: de server (node:crypto) en de balie
+   (WebCrypto in de browser). Ze moeten over elk token hetzelfde zeggen. */
+async function beide(token, pub, nu) {
+  const a = controleer(token, pub, nu), b = await balie.verifieer(token, pub, nu);
+  assert.deepEqual([a.geldig, a.reden], [b.geldig, b.reden], 'balie en server zeggen hetzelfde over ' + Buffer.from(token.split('.')[0], 'base64url'));
+  return a;
+}
+
+test('7. een servicebewijs is met dezelfde sleutel getekend en is toch geen Zegel', async () => {
+  const z = maakZegel({ dataDir: verseMap() }), pub = z.publiekeSleutel();
+  const { signature, ...verklaring } = z.tekenBericht('rtg.service.workos', { receiptId: 'r1' });
+  const bytes = Buffer.from(canoniekBericht(verklaring));
+  assert.equal(crypto.verify(null, bytes, crypto.createPublicKey({ key: Buffer.from(pub, 'base64url'), format: 'der', type: 'spki' }),
+    Buffer.from(signature, 'base64url')), true, 'opzet: de handtekening klopt, onder de zegelsleutel');
+  const token = bytes.toString('base64url') + '.' + signature;
+  assert.deepEqual(await beide(token, pub), { geldig: false, reden: 'vorm' });
+  assert.deepEqual(await beide(token, pub, 4102444800), { geldig: false, reden: 'vorm' }, 'ook in 2100 niet');
+});
+
+test('8. elk veld telt: geldig getekend, maar niet de vorm van een Zegel', async () => {
+  const map = verseMap(), z = maakZegel({ dataDir: map }), pub = z.publiekeSleutel();
+  const priv = crypto.createPrivateKey(fs.readFileSync(path.join(map, 'zegel.key')));
+  const teken = (inhoud) => { const b = Buffer.from(JSON.stringify(inhoud)); return b.toString('base64url') + '.' + crypto.sign(null, b, priv).toString('base64url'); };
+  const nu = Math.floor(Date.now() / 1000), dag = 86400;
+  const goed = { v: 1, sub: z.pseudoniem('FALCON', 'KIKUNOI'), aud: 'KIKUNOI', claims: { lid: true }, iat: nu, exp: nu + 300 };
+  assert.equal((await beide(teken(goed), pub)).geldig, true, 'opzet: ongewijzigd is hij geldig');
+  assert.equal((await beide(teken({ ...goed, exp: nu + dag }), pub)).geldig, true, 'een dag mag');
+
+  const fout = { 'andere versie': { v: 2 }, 'versie als tekst': { v: '1' }, 'geen versie': { v: undefined },
+    'geen onderwerp': { sub: undefined }, 'een codenaam als onderwerp': { sub: 'FALCON' }, 'onderwerp is geen tekst': { sub: ['pw_0123456789abcdef'] },
+    'geen feiten': { claims: undefined }, 'feiten als tekst': { claims: 'leeftijd18' },
+    'geen begin': { iat: undefined }, 'begin als tekst': { iat: String(nu) },
+    'geen einde': { exp: undefined }, 'einde nul': { exp: 0 }, 'einde als tekst': { exp: String(nu + 300) }, 'einde leeg': { exp: null },
+    'einde voor het begin': { iat: nu + 600 }, 'langer dan een dag': { exp: nu + dag + 1 }, 'tien jaar': { exp: nu + 3650 * dag } };
+  for (const [wat, anders] of Object.entries(fout))
+    assert.deepEqual(await beide(teken({ ...goed, ...anders }), pub), { geldig: false, reden: 'vorm' }, wat);
+  for (const kaal of [null, 1, 'pw_', [], {}]) assert.deepEqual(await beide(teken(kaal), pub), { geldig: false, reden: 'vorm' }, JSON.stringify(kaal));
+});
+
+test('9. alles wat het huis zelf uitgeeft past in die vorm, ook aan de randen van de duur', async () => {
+  const z = maakZegel({ dataDir: verseMap() }), pub = z.publiekeSleutel();
+  // 1.001 minuut geeft een einde met cijfers achter de komma; ook dat gaf de route altijd al uit
+  for (const geldigMin of [undefined, 0.2, 1, 1.001, 5.3, 60, 1440, 99999, '7', NaN])
+    for (const partner of ['KIKUNOI', null])
+      assert.equal((await beide(z.zegel({ codenaam: 'FALCON', partner, claims: {}, geldigMin }), pub)).geldig, true, geldigMin + ' / ' + partner);
 });

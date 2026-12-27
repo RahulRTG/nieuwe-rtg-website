@@ -20,7 +20,9 @@
    5. --uitvoeren zonder RTG_BEARER_RING weigert met 65 en schrijft niets;
       de proef noemt de kid; er staat nooit sleutelmateriaal in de uitvoer;
    6. de lijst bevat nooit code_hash, contracthash of een andere zegelwaarde,
-      ook niet als de collectie op code_hash is geindexeerd.
+      ook niet als de collectie op code_hash is geindexeerd;
+   7. wat het rapport gemigreerd noemt staat op schijf, in elke collectie, en in de
+      container komen de sleutels uit het gemounte bestand.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - in herzegel() `t.ingetrokken_at ||` weggehaald
@@ -35,6 +37,9 @@
      -> "3. dode records" en "5." ZAKKEN: de controle gaf exit 0 (RAAK)
    - in migreer() de bewerker op een kopie laten werken
      -> "2. uitval halverwege" en "5." ZAKKEN: niets werd geschreven (RAAK)
+   - in main() niet wachten op de uitgestelde schrijfactie, of het
+     geheimenbestand niet lezen
+     -> "7. op schijf" ZAKT (RAAK)
 
    Alle gegevens zijn synthetisch en staan in een mkdtemp-map; sleutels maakt
    deze toets zelf in het geheugen.
@@ -206,4 +211,18 @@ test('6. de lijst bevat nooit een code_hash of zegelwaarde', () => {
   const tekst = JSON.stringify(r);
   for (const s of g) assert.ok(!tekst.includes(s), 'geen geheim in het rapport');
   assert.ok(!/code_hash|contracthash/.test(tekst));
+});
+
+test('7. op schijf: elke collectie uit het rapport, met de sleutels van de container', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herseal-'));
+  try {
+    const namen = ['een', 'twee', 'drie'], bestand = path.join(map, 'db.json'), geheimen = path.join(map, 'geheimen.env');
+    fs.writeFileSync(bestand, JSON.stringify(Object.fromEntries(namen.map(n => [n, [oud()]]))));
+    fs.writeFileSync(geheimen, 'RTG_BEARER_RING=k1:' + SLEUTEL.toString('hex') + '\n');
+    const r = draai(map, { RTG_ENV_FILE: geheimen }, '--uitvoeren', '--bevestig=HERZEGEL-BEARERCODE-V2');
+    assert.equal(r.code, 0, r.uit);
+    assert.deepEqual(namen.map(n => r.rapport.collecties[n].gemigreerd), [1, 1, 1]);
+    const na = JSON.parse(fs.readFileSync(bestand, 'utf8'));
+    assert.deepEqual(namen.map(n => laag.reden(na[n][0], verwacht)), [null, null, null], 'het rapport noemde ze gemigreerd');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });

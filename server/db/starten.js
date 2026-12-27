@@ -52,7 +52,7 @@ module.exports = ({ save }) => {
       db.data = geheugen.laadGeheugen();
       if (!db.data) {
         // migratiepad: een bestaande db.json neemt zijn data mee de GEHEUGEN-opslag in
-        const oud = leesLokaleSnapshot();
+        const oud = leesLokaleSnapshot({ streng: true });
         if (oud) console.log('[db] bestaande db.json overgenomen in de GEHEUGEN-opslag.');
         db.data = oud || seed();
         save();

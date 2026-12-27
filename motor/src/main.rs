@@ -100,46 +100,59 @@ fn gids_pad() -> PathBuf {
     PathBuf::from(env("RTG_MOTOR_GIDS", "motor-data/gids.bin"))
 }
 
-fn open_kluis() -> rtg_motor::kluis::Kluis {
+/* Open de kluis. Lukt dat niet, dan blijft hij dicht en draait de motor door: het
+   geld in dit proces hangt niet aan de kluis. Er komt nooit stil een lege kluis
+   voor in de plaats; elke kluisroute antwoordt 503 met de reden (zie main) en het
+   log zegt wat er te doen is. */
+fn open_kluis() -> Result<rtg_motor::kluis::Kluis, String> {
     let sleutel = PathBuf::from(env("RTG_KLUIS_KEY_FILE", "motor-data/secret.key"));
     let data = PathBuf::from(env("RTG_KLUIS_DATA", "motor-data/kluis.json"));
     if let Some(dir) = data.parent() {
         let _ = fs::create_dir_all(dir);
     }
-    rtg_motor::kluis::Kluis::open(&sleutel, &data).unwrap_or_else(|e| {
-        eprintln!("[motor] kluis kon niet openen: {}", e);
-        std::process::exit(1);
-    })
+    let k = rtg_motor::kluis::Kluis::open(&sleutel, &data).inspect_err(|e| {
+        eprintln!("[motor] KLUIS DICHT: {}.", e);
+        eprintln!("[motor] De geldroutes draaien door; /api/kluis/* antwoordt 503. Er is niets overschreven.");
+        if fs::symlink_metadata(&data).is_err() {
+            eprintln!("[motor] Er is geen {} te vinden. Kijk eerst of pad, volume en rechten kloppen.", data.display());
+            eprintln!("[motor] Is er nog nooit iets in de kluis bewaard, zet {} dan opzij en start opnieuw.", sleutel.display());
+            return;
+        }
+        eprintln!("[motor] Herstel de rechten, of zet {} en {} samen terug uit een back-up, en start opnieuw.",
+            sleutel.display(), data.display());
+        eprintln!("[motor] Haal zelf geen regel of bestand weg: een record vindt zijn sleutel op de plaats in de ring.");
+    })?;
+    eprintln!("[motor] kluis actief: XChaCha20-Poly1305, sleutel-vingerafdruk {}", k.vingerafdruk());
+    if k.geknoeid {
+        eprintln!("[motor] kluis GEKNOEID: {}. Lezen mag, schrijven en wissen is geweigerd.", k.afwijking);
+        eprintln!("[motor] Kijk eerst of {} en {} bij elkaar horen, en zet anders de juiste terug uit een back-up.",
+            sleutel.display(), data.display());
+        eprintln!("[motor] Is de stand verklaard, maak dan een kopie van beide bestanden en start met RTG_KLUIS_NEGEER_GEKNOEID=1 tot de eerste schrijfactie een vers manifest heeft gezet.");
+        eprintln!("[motor] Een record dat niet opengaat blijft ook dan staan, en houdt de kluis op GEKNOEID tot het gewist is.");
+    }
+    Ok(k)
 }
 
 /* Write-behind voor de kluis: elke ~500 ms een versleutelde snapshot als er iets
-   veranderde. De klaartekst raakt de schijf nooit. */
+   veranderde. De klaartekst raakt de schijf nooit. Een storing melden we één keer en
+   niet twee keer per seconde; de status toont hem zolang hij duurt. */
 fn start_kluis_flusher(kluis: Arc<std::sync::Mutex<rtg_motor::kluis::Kluis>>) {
+    let mut gemeld = false;
     thread::spawn(move || loop {
         thread::sleep(Duration::from_millis(500));
-        let (pad, tekst) = {
-            let mut k = kluis.lock().unwrap();
-            if !k.vuil {
-                continue;
+        match rtg_motor::kluis::Kluis::flush(&kluis) {
+            Ok(()) => {
+                if gemeld {
+                    eprintln!("[motor] kluis staat weer op schijf.");
+                }
+                gemeld = false;
             }
-            /* Staat de kluis op geknoeid, dan NIET zegelen: een verse
-               momentopname zou een geldig manifest over de gemanipuleerde stand
-               schrijven en zo het bewijs uitwissen. */
-            if !k.mag_schrijven() {
-                k.vuil = false;
-                eprintln!("[motor] kluis GEKNOEID: flush overgeslagen, datafile blijft ongemoeid voor onderzoek.");
-                continue;
+            Err(e) => {
+                if !gemeld {
+                    eprintln!("[motor] kluis NIET weggeschreven: {}. De vorige stand blijft staan en er komt niets nieuws bij; elke halve seconde een nieuwe poging.", e);
+                }
+                gemeld = true;
             }
-            k.vuil = false;
-            // momentopname bumpt de generatie en zegelt een vers manifest mee
-            (k.pad().to_path_buf(), k.momentopname().dump())
-        };
-        let tmp = pad.with_extension("tmp");
-        if fs::write(&tmp, tekst.as_bytes()).is_ok() && fs::rename(&tmp, &pad).is_ok() {
-            // datafile staat -> anker nu de generatie in de keyring (hoogste
-            // waarmerk). Volgorde datafile-eerst voorkomt een valse terugrol-
-            // melding na een crash tussen beide schrijfacties.
-            let _ = kluis.lock().unwrap().anker();
         }
     });
 }
@@ -152,8 +165,14 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
             .set("records", Json::Num(k.aantal() as f64))
             .set("crypto", Json::Str("XChaCha20-Poly1305 (24-byte nonce), codenaam-gebonden (AAD), lengte-verhuld, versleuteld op schijf".into()))
             .set("sleutelversies", Json::Num(k.sleutelversies() as f64))
-            .set("integriteit", Json::Str(if k.geknoeid { "GEKNOEID: manifest klopt niet (record gewist of teruggerold)".into() } else { "ok: manifest sluit (anti-wis + anti-terugrol)".to_string() }))
+            .set("integriteit", Json::Str(match (k.geknoeid, k.noodgreep) {
+                (true, _) => format!("GEKNOEID: {}", k.afwijking),
+                (_, true) => format!("vrijgegeven met RTG_KLUIS_NEGEER_GEKNOEID=1; bij het openen: {}", k.afwijking),
+                _ => "ok: manifest sluit (anti-wis + anti-terugrol)".into(),
+            }))
             .set("geknoeid", Json::Bool(k.geknoeid))
+            .set("noodgreep", Json::Bool(k.noodgreep))
+            .set("laatsteSchrijfFout", k.schrijf_fout.clone().map(Json::Str).unwrap_or(Json::Null))
             .set("sleutelVingerafdruk", Json::Str(k.vingerafdruk().to_string()));
         return Response { status: 200, body: b.dump() };
     }
@@ -168,7 +187,8 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
     match req.path.as_str() {
         // bewaar de echte gegevens (versleuteld). `data` mag JSON-tekst zijn.
         "/api/kluis/bewaar" => {
-            let data = body.str_at("data").unwrap_or("");
+            // geen lege tekst ervan maken: dan is het vorige dossier weg
+            let Some(data) = body.str_at("data") else { return fout(400, "Geef 'data' als tekst.") };
             let mut k = kluis.lock().unwrap();
             match k.bewaar(key, data) {
                 Ok(()) => {
@@ -188,14 +208,22 @@ fn kluis_route(kluis: &std::sync::Mutex<rtg_motor::kluis::Kluis>, req: &Request)
                     b.set("ok", Json::Bool(true)).set("data", Json::Str(d));
                     Response { status: 200, body: b.dump() }
                 }
-                None => fout(404, "Niets gevonden of niet te ontsleutelen."),
+                None => match k.waarom_niet(key) {
+                    Some(reden) => fout(503, &reden),
+                    None => fout(404, "Niets gevonden."),
+                },
             }
         }
         "/api/kluis/wis" => {
             let mut k = kluis.lock().unwrap();
-            let mut b = Json::obj();
-            b.set("ok", Json::Bool(true)).set("gewist", Json::Bool(k.wis(key)));
-            Response { status: 200, body: b.dump() }
+            match k.wis(key) {
+                Ok(weg) => {
+                    let mut b = Json::obj();
+                    b.set("ok", Json::Bool(true)).set("gewist", Json::Bool(weg));
+                    Response { status: 200, body: b.dump() }
+                }
+                Err(e) => fout(400, &e),
+            }
         }
         // roteer de kluissleutel: verse sleutel, alle records hersleuteld.
         // Crash-veilig via de keyring (nieuwe sleutel eerst duurzaam op schijf).
@@ -518,12 +546,11 @@ fn main() {
     }
 
     // kluis: identiteitskluis met onze eigen ChaCha20-Poly1305 (zero-dep)
-    let router_kluis = {
-        let k = Arc::new(std::sync::Mutex::new(open_kluis()));
-        eprintln!("[motor] kluis actief: XChaCha20-Poly1305, sleutel-vingerafdruk {}", k.lock().unwrap().vingerafdruk());
+    let router_kluis = open_kluis().map(|k| {
+        let k = Arc::new(std::sync::Mutex::new(k));
         start_kluis_flusher(Arc::clone(&k));
         k
-    };
+    });
 
     // De Ontsmetter: malware-scanner (zero-dep, byte-scan in een enkele pass)
     let router_av = Arc::new(std::sync::Mutex::new(AvStand::default()));
@@ -550,7 +577,10 @@ fn main() {
             return gids_route(&router_gids, req);
         }
         if req.path.starts_with("/api/kluis/") {
-            return kluis_route(&router_kluis, req);
+            return match &router_kluis {
+                Ok(k) => kluis_route(k, req),
+                Err(reden) => fout(503, &format!("De kluis is dicht: {}.", reden)),
+            };
         }
         if req.path.starts_with("/api/av/") {
             return av_route(&router_av, req);

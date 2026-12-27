@@ -30,7 +30,7 @@ const foutisolatie = require('../lib/foutisolatie');
 module.exports = function verzoekketen(deps) {
   const { app, express, log, logboek, db, save, betaal, betaalWaarheid, muntbetaal, opslagKlaar,
     zaakdoos, PRODUCTION, beveiligVan, muntenVan, settleFactuurVan, opdrachtenVan,
-    postgresVerzoekMiddleware } = deps;
+    postgresVerzoekMiddleware, sleutelVoor } = deps;
 
   /* ---------- foutisolatie per verzoek ----------
      De wikkel zelf staat in lib/foutisolatie.js, en daar alleen. Hij stond hier
@@ -156,7 +156,7 @@ module.exports = function verzoekketen(deps) {
   const lieg = require('./liegpoort')({ app, log });
 
   require('./lijfpoort')({ app, express, db, save, log, betaal, betaalWaarheid, muntbetaal,
-    opslagKlaar, zaakdoos, muntenVan, settleFactuurVan, opdrachtenVan });
+    opslagKlaar, zaakdoos, muntenVan, settleFactuurVan, opdrachtenVan, sleutelVoor });
   /* NA de lijfpoort, want die leest de body -- en dat lezen breekt de
      handelingscontext van stap 3 (en het verzoekframe). Zonder deze regel is
      begroting.js blind voor elke POST met een body; zie hervat() in ./handeling.js. */

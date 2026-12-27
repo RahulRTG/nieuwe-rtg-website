@@ -30,7 +30,9 @@
         append-only staan; de gewone ankersleutel kan dit niet autoriseren.
 
    Draai: RTG_ANKER_MAP=/pad/naar/worm PORT=8443 node scripts/ankerontvanger.js
-   (achter TLS; de ankerpost weigert http zonder RTG_ANKERPOST_ONVEILIG=1).
+   (achter TLS; de ankerpost weigert http zonder RTG_ANKERPOST_ONVEILIG=1, en
+   over https belt hij alleen met TLS 1.3 en een hybride groep. Wat ervoor staat
+   moet dus X25519MLKEM768 kennen: OpenSSL 3.5 of nieuwer).
    ========================================================================== */
 'use strict';
 
@@ -44,6 +46,12 @@ const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex');
 /* Gelijk aan TEKENDOEL in server/lib/ankerherzegel.js; dit script draait op een
    andere machine en neemt daarom geen code van het huis over. */
 const HERZEGEL_DOEL = 'rtg-herzegeling-v1\n';
+
+/* Een gewone vergelijking stopt bij het eerste verschil, en dan zegt de antwoordtijd
+   tot waar een poging klopt. Van beide kanten eerst een SHA-256: altijd 32 bytes, dus
+   ook de lengte van de sleutel blijft binnen. */
+const hash = v => crypto.createHash('sha256').update(String(v)).digest();
+const zelfde = (a, b) => crypto.timingSafeEqual(hash(a), hash(b));
 
 function kanoniek(v) {
   if (Array.isArray(v)) return '[' + v.map(kanoniek).join(',') + ']';
@@ -143,7 +151,7 @@ function maakOntvanger({ map, sleutel, publiek, herstelPubliek } = {}) {
 
   const server = http.createServer((req, res) => {
     const stuur = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
-    if (sleutel && req.headers.authorization !== 'Bearer ' + sleutel) return stuur(401, { error: 'sleutel ontbreekt of klopt niet' });
+    if (sleutel && !zelfde(req.headers.authorization || '', 'Bearer ' + sleutel)) return stuur(401, { error: 'sleutel ontbreekt of klopt niet' });
     const pad = new URL(req.url, 'http://x').pathname.replace(/\/+$/, '');
     if (req.method === 'GET' && pad.endsWith('/anker/laatste')) {
       const l = laatste();

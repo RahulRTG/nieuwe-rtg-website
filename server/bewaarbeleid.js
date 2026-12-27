@@ -69,7 +69,7 @@ const BELEID = [
     vorm: 'lijst', datum: 'at', waarom: 'een incident moet na te vertellen zijn, en een betrokkene moet ' +
       'kunnen navragen wat er onder zijn sleutel is gedaan. Een jaar, net als het beveiligingslogboek: ' +
       'lang genoeg om iets te reconstrueren, kort genoeg om geen permanent dossier te worden. Het spoor ' +
-      'bewaart de body NIET, alleen een hash ervan' },
+      'bewaart de body NIET, alleen een afdruk onder een sleutel, en van een inlog of pincode ook die niet' },
 
   /* DE OPERATIONELE TAKKEN staan in ./bewaarbeleid-operationeel.js.
 

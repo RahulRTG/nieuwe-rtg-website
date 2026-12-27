@@ -171,7 +171,7 @@ function beoordeel(invoer) {
     pin(externControle.dossierSha256) && pin(externControle.handtekeningSha256) &&
     pin(externControle.sleutelSha256) && vereisteExtern.every(naam => externeNamen.has(naam));
   eis(externGepind,
-    'Extern vrijgavedossier mist een geldige Ed25519-handtekening of gemounte bewijsbytes' +
+    'Extern vrijgavedossier mist een geldige handtekening onder het EVIDENCE-anker (Ed25519, en ML-DSA-87 zodra dat anker er staat) of gemounte bewijsbytes' +
       (externControle && externControle.reden ? ' (' + externControle.reden + ')' : '') + '.');
   if (externGepind)
     eis(String(externControle.commit || '') === String(commit || ''),

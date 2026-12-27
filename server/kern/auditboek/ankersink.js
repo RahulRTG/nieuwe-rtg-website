@@ -11,7 +11,10 @@
                is: een tweede schrijfpoging voor hetzelfde volgnummer faalt,
                tenzij de bytes identiek zijn.
      httpSink  een HTTPS-dienst met POST (toevoegen) en GET (alles teruglezen),
-               bedoeld voor een transparantielogboek of object-lock-opslag.
+               bedoeld voor een transparantielogboek of object-lock-opslag. De
+               lijn draagt een vast token, dus: een hybride sleuteluitwisseling of
+               geen verbinding (RTG_TLS_INTERN_VOORKEUR noemt een sink die dat nog
+               niet kan).
 
    WAT DEZE LAAG NIET KAN. Ze kan niet vaststellen dat een map echt ver van de
    database ligt of dat de dienst echt niets kan overschrijven. Dat is een
@@ -24,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { kanoniek } = require('./regel');
+const { intern } = require('../../lib/haal');
 
 const BESTAND = /^anker-(\d{12})\.json$/;
 const naam = nr => 'anker-' + String(nr).padStart(12, '0') + '.json';
@@ -46,6 +50,14 @@ function mapSink(dir) {
       try { const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) { /* map-fsync is best-effort */ }
       return naam(v.ankerNr);
     },
+    /* Zou append() hier een bestand kunnen maken? append() maakt de map zelf aan, dus een
+       map die er nog niet is telt zoals de eerste map erboven die er wel is. */
+    schrijfbaar() {
+      for (let d = path.resolve(dir); ; d = path.dirname(d)) {
+        try { fs.accessSync(d, fs.constants.W_OK | fs.constants.X_OK); return true; }
+        catch (e) { if (e.code !== 'ENOENT') return false; }
+      }
+    },
     async list() {
       let namen;
       try { namen = fs.readdirSync(dir); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
@@ -64,7 +76,7 @@ function httpSink(url, { token, timeoutMs = 5000 } = {}) {
   const kop = { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
   const vraag = async (opties) => {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), timeoutMs);
-    try { return await fetch(url, { ...opties, headers: kop, signal: ac.signal }); } finally { clearTimeout(t); }
+    try { return await intern(url, { ...opties, headers: kop, signal: ac.signal }); } finally { clearTimeout(t); }
   };
   return {
     soort: 'http', naam: 'http:' + new URL(url).host,

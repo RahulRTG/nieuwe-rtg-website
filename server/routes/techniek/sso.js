@@ -18,8 +18,10 @@ const sso = require('../../sso');
 const koppelingen = require('../../sso/koppelingen');
 const oidc = require('../../sso/oidc');
 const jwks = require('../../sso/jwks');
+const jwt = require('../../sso/jwt');
 const scim = require('../../scim');
 const saml = require('../../sso/saml');
+const { certificaatBezwaar } = require('../../sso/saml/handtekening');
 const { log } = require('../../log');
 
 const { veiligeFout } = require('../../kern/util');
@@ -41,7 +43,10 @@ module.exports = (tctx) => {
        het bruikbaar is (met de reden als het dat niet is). Nooit de tekst. */
     const lijst = koppelingen.lijst().map(k => {
       const geheim = koppelingen.geheimStand(k.org);
+      // een certificaat dat hier niet door de keuring komt, laat ook niemand binnen
+      const s = saml.samlVan(k.org);
       return { ...k, geheimGezet: !!(geheim && geheim.gezet), geheim,
+        samlBezwaar: s ? certificaatBezwaar(s.samlCert) : null,
         identiteiten: sso.identiteitenVan(k.org).length };
     });
     res.json({ koppelingen: lijst });
@@ -153,10 +158,13 @@ module.exports = (tctx) => {
       oidc.leegOntdek(k.issuer);
       const doc = await oidc.ontdek(k.issuer);
       const bos = await jwks.maakBos().bos(doc.jwks_uri);
+      const geweigerd = jwt.bezwarenTegen(bos);
       res.json({
         ok: true, issuer: doc.issuer,
         inlogAdres: doc.authorization_endpoint, tokenAdres: doc.token_endpoint,
-        sleutels: bos.keys.length,
+        sleutels: bos.keys.length, geweigerdeSleutels: geweigerd,
+        ...(geweigerd.length ? { let_op: 'Wat deze provider met ' + (geweigerd.length === 1 ? 'de geweigerde sleutel' : 'de geweigerde sleutels') +
+          ' tekent, laat hier niemand binnen. Vraag de provider om een nieuwe ondertekensleutel.' } : {}),
         algoritmen: (doc.id_token_signing_alg_values_supported || []).filter(a => a === 'RS256' || a === 'ES256')
       });
     } catch (e) {

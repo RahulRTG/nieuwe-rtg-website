@@ -46,6 +46,7 @@ async function startAcme(opties) {
   const { server, domains, email, dataDir } = opties;
   const dagenVoor = opties.dagenVoor || 30;
   const log = opties.log || (() => {});
+  const meldFout = opties.meldFout || (e => log(e.message));
   const winkel = maakUitdagingWinkel();
   const vraag = (opties.maakVraag || (() => require('./http').vraag))(winkel);
   const client = maakAcme({ accountKey: laadAccountSleutel(dataDir), winkel, staging: opties.staging, vraag, directoryUrl: opties.directoryUrl });
@@ -64,10 +65,15 @@ async function startAcme(opties) {
   });
   await new Promise((r) => httpServer.listen(opties.http01Poort != null ? opties.http01Poort : 80, r));
 
+  /* EERST LADEN, DAN PAS BEWAREN, EN DE UITSLAG TELT. Een paar dat niet laadt hoort
+     niet op schijf te staan als "nog ruim geldig": dan haalt niemand meer een nieuw.
+     En een deur die op het oude certificaat blijft staan is geen vernieuwing, dus
+     dat gaat naar meldFout en niet naar het gewone log. */
+  const laadLive = (cert, key) => !server || !server.herlaadCert || server.herlaadCert(cert, key);
   async function verversNu() {
     const c = await client.verkrijgCertificaat({ domains, email });
+    if (!laadLive(c.certPem, c.keyPem)) throw new Error('het opgehaalde certificaat laadt niet (' + server.herlaadFout + ')');
     bewaarCert(dataDir, c.certPem, c.keyPem);
-    if (server && server.herlaadCert) server.herlaadCert(c.certPem, c.keyPem);
     return c;
   }
 
@@ -79,8 +85,8 @@ async function startAcme(opties) {
   let status;
   try {
     const bestaand = laadCert(dataDir);
-    if (bestaand && x509.certInfo(bestaand.cert).validTo.getTime() - Date.now() > dagenVoor * 86400000) {
-      if (server && server.herlaadCert) server.herlaadCert(bestaand.cert, bestaand.key);
+    if (bestaand && x509.certInfo(bestaand.cert).validTo.getTime() - Date.now() > dagenVoor * 86400000 &&
+        laadLive(bestaand.cert, bestaand.key)) {
       status = 'hergebruikt';
       log('[tls] bestaand certificaat hergebruikt (geldig tot ' + x509.certInfo(bestaand.cert).validTo.toISOString() + ')');
     } else {
@@ -90,10 +96,10 @@ async function startAcme(opties) {
     }
   } catch (e) {
     status = 'mislukt';
-    log('[tls] ACME-uitgifte mislukt; app blijft op het self-signed cert: ' + e.message);
+    meldFout(new Error('[tls] ACME mislukt; de deur houdt het vorige certificaat: ' + e.message));
   }
 
-  const planner = planVernieuwing({ server, dagenVoor, log, huidigCert: () => { const b = laadCert(dataDir); return b && b.cert; }, verkrijg: verversNu });
+  const planner = planVernieuwing({ dagenVoor, log, meldFout, huidigCert: () => { const b = laadCert(dataDir); return b && b.cert; }, verkrijg: verversNu });
   return { httpServer, planner, status, verversNu, stop: () => { try { httpServer.close(); } catch (e) {} try { planner.stop(); } catch (e) {} } };
 }
 

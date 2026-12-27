@@ -22,10 +22,15 @@
    De omleiding volgen we NIET. Een 302 naar een intern adres is precies hoe je
    de controle hierboven omzeilt; een IdP die zijn discovery achter een omleiding
    zet, moet het echte adres in de koppeling zetten.
+
+   Beide aanroepen bellen met hetzelfde profiel uit ../lib/tls-beleid.js: over
+   deze lijn gaan het client-geheim en de tokens, dus hybride waar de provider
+   dat kan, en een regel in het log waar hij het niet kan.
    ========================================================================== */
 'use strict';
 const https = require('https');
 const { URL } = require('url');
+const beleid = require('../lib/tls-beleid');
 
 const MAX_BYTES = 512 * 1024;
 const TIJDSLIMIET_MS = 8000;
@@ -49,7 +54,8 @@ function keurUrl(adres) {
 function haalJson(adres) {
   const u = keurUrl(adres);
   return new Promise((klaar, mis) => {
-    const verzoek = https.get(u, { timeout: TIJDSLIMIET_MS, headers: { accept: 'application/json' } }, (res) => {
+    const verzoek = https.get(u, { ...beleid.extern(), timeout: TIJDSLIMIET_MS, headers: { accept: 'application/json' } }, (res) => {
+      beleid.meldKlassiek(u.hostname, res.socket);
       /* Een omleiding volgen we bewust niet (zie de kop). */
       if (res.statusCode >= 300 && res.statusCode < 400) {
         res.resume();
@@ -90,7 +96,8 @@ function postForm(adres, velden, opties) {
   };
   if (o.basic) headers.authorization = 'Basic ' + Buffer.from(o.basic).toString('base64');
   return new Promise((klaar, mis) => {
-    const verzoek = https.request(u, { method: 'POST', timeout: TIJDSLIMIET_MS, headers }, (res) => {
+    const verzoek = https.request(u, { ...beleid.extern(), method: 'POST', timeout: TIJDSLIMIET_MS, headers }, (res) => {
+      beleid.meldKlassiek(u.hostname, res.socket);
       let lengte = 0; const stukken = [];
       res.on('data', (d) => {
         lengte += d.length;

@@ -120,14 +120,21 @@ module.exports = function maakIntreklijst(strikt) {
 
      De vervaldatum komt van de aanroeper en niet uit de sid: een sid draagt geen
      tijd. Wie hem niet weet, geeft de maximale levensduur van een token op; het
-     ergste gevolg is dan dat een regel iets langer blijft liggen dan nodig. */
+     ergste gevolg is dan dat een regel iets langer blijft liggen dan nodig.
+
+     DE VINGER VAN EEN SID HANGT NIET AAN RTG_SECRET_KEY. Een lid-token valt met een
+     nieuwe sleutel vanzelf af, maar een kantoor- of zaaksessie is een record en leeft
+     door: stond de sleutel in de vinger, dan ging een gesloten sessie na de wissel weer
+     open. Een sid is geen geheim (de outbox draagt hem kaal), dus een gewone hash
+     volstaat. Rijen van voor deze vorm verlopen binnen dertig dagen en tellen tot dan. */
+  const vingerVanSid = sid => intrekSignaal.vingerVanToken('sessie:' + sid);
   async function trekInSessie(sid, verlooptOp) {
     if (typeof sid !== 'string' || !/^[A-Za-z0-9_-]{12}$/.test(sid)) return false;
     const exp = Number(verlooptOp) || 0;
     if (!exp || exp < klok.nu()) return true; // al verlopen: niets te onthouden
     try {
       await intrekSignaal.bereid({ sleutel: 'sessie:' + sid, soort: 'sessie', waarde: sid, verloopt: exp });
-      schrijfIntrekking('sessie', sid, kluis.sign('sessie:' + sid), exp);
+      schrijfIntrekking('sessie', sid, vingerVanSid(sid), exp);
       intrekSignaal.meldSessie(sid, exp);
       await intrekSignaal.wachtDuurzaam();
       return true;
@@ -137,8 +144,8 @@ module.exports = function maakIntreklijst(strikt) {
     if (typeof sid !== 'string' || !/^[A-Za-z0-9_-]{12}$/.test(sid)) return false;
     if (intrekSignaal.sessieIngetrokken(sid)) return true;
     try {
-      const r = S.zin('SELECT verloopt FROM ingetrokken_tokens WHERE hash = ?')
-        .get(kluis.sign('sessie:' + sid));
+      const r = S.zin('SELECT MAX(verloopt) AS verloopt FROM ingetrokken_tokens WHERE hash IN (?, ?)')
+        .get(vingerVanSid(sid), kluis.sign('sessie:' + sid));
       return !!r && Number(r.verloopt) >= klok.nu();
     } catch (e) { e.code = e.code || 'INTREKOPSLAG_ONZEKER'; throw e; }
   }

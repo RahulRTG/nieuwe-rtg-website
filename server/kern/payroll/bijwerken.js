@@ -157,13 +157,10 @@ function maakBijwerken({ regelpakket, opslag, save, nu, log, dekking, fetchImpl 
    keuring als bij het registreren, en een bron van voor die regel wordt alsnog
    geweigerd voordat er iets wordt aangeroepen (RTG-V1-RELEASE C5). */
 function urlBron({ naam, url, fetchImpl }) {
-  const haalOp = fetchImpl || (typeof fetch === 'function' ? fetch : null);
+  const haalOp = fetchImpl || require('../../lib/haal').extern;
   return {
     naam: naam || url, soort: 'url', url,
-    async haal() {
-      if (!haalOp) throw new Error('geen fetch beschikbaar in deze omgeving');
-      return haalBron(url, haalOp);
-    }
+    async haal() { return haalBron(url, haalOp); }
   };
 }
 

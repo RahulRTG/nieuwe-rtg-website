@@ -6,12 +6,14 @@
      EXTERN   is de geschiedenis nog even LANG en even ECHT als de ankers zeggen.
 
    Elke bevinding heeft een ernst. `fataal` is manipulatie of een tegenspraak;
-   `onbekend` is "ik kan het niet vaststellen" (een sink die niet antwoordt) en
-   telt als NIET in orde: een controle die niet kon draaien is niet geslaagd.
+   `onbekend` is "ik kan het niet vaststellen" (een sink die niet antwoordt, een
+   Node die ML-DSA-87 niet kan nakijken) en telt als NIET in orde: een controle die
+   niet kon draaien is niet geslaagd.
    `waarschuwing` is achterstand. `strikt` (de releasemodus) maakt de achterstand
    van een sink of een verouderd anker ook fataal.
    ========================================================================== */
 'use strict';
+const { isRuntimeFout } = require('../../lib/hybride-handtekening');
 const { controleerRegel } = require('./regel');
 const { controleerLijst, ankerHash, leesSinks } = require('./anker');
 
@@ -34,7 +36,9 @@ async function verifieer({ pool, sinks = [], sleutels, minSinks = 1, nu = Date.n
   let bereikbaar = 0;
   for (const g of gelezen) {
     if (!g.lijst) { meld('sinkOnbereikbaar', 'onbekend', g.sink.naam + ' antwoordt niet: ' + g.fout); continue; }
-    const kl = sleutels && sleutels.publiek ? controleerLijst(g.lijst, { boekId, publiek: sleutels.publiek }) : ['geen publieke ankersleutel'];
+    let kl;
+    try { kl = sleutels && sleutels.publiek ? controleerLijst(g.lijst, { boekId, publiek: sleutels.publiek }) : ['geen publieke ankersleutel. ' + (sleutels && sleutels.reden || '')]; }
+    catch (e) { if (!isRuntimeFout(e)) throw e; meld('ankerNietNaTeKijken', 'onbekend', g.sink.naam + ': ' + e.message); continue; }
     if (kl.length) { for (const k of kl.slice(0, 3)) meld('ankerOngeldig', 'fataal', g.sink.naam + ': ' + k); continue; }
     bereikbaar++;
     for (const v of g.lijst) {
@@ -116,7 +120,8 @@ async function verifieer({ pool, sinks = [], sleutels, minSinks = 1, nu = Date.n
         meld('retentieTeVroeg', 'fataal', 'regel ' + c.nr + ' bestond volgens anker ' + eerstDekkend.ankerNr + ' nog geen ' + bewaarDagen + ' dagen toen hij werd verwijderd');
     }
   }
-  return eindUitslag(b, { regels: aantal, kopNr, ankers: ankers.length, laatsteAnkerNr: laatste ? laatste.ankerNr : 0, regelsNaLaatsteAnker: na, bestemmingen: sinks.length, bereikbaar });
+  // `ankers`: de nagekeken ankers uit de sinks, voor wie erop verder bouwt (./bewaring.js).
+  return { ankers, ...eindUitslag(b, { regels: aantal, kopNr, ankers: ankers.length, laatsteAnkerNr: laatste ? laatste.ankerNr : 0, regelsNaLaatsteAnker: na, bestemmingen: sinks.length, bereikbaar }) };
 }
 
 function eindUitslag(b, stats) {

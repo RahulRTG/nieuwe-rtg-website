@@ -84,9 +84,10 @@ const { leesEnvBestand } = goliveEnv;
   if (env.RTG_PRIVATE_BETA === '1')
     blokkeer('RTG_PRIVATE_BETA=1 staat nog aan: deze stand is alleen voor localhost en mag nooit als publieke livegang worden goedgekeurd.');
   const r = config.valideer(env);
-  for (const f of r.fouten) blokkeer(f);
+  const foutieveConfig = r.hardeFouten.concat(r.fouten);   // op allebei weigert de server te starten
+  for (const f of foutieveConfig) blokkeer(f);
   for (const w of r.waarschuwingen) waarschuw(w);
-  if (!r.fouten.length) goed('Configuratie: geen blokkerende fouten.');
+  if (!foutieveConfig.length) goed('Configuratie: geen blokkerende fouten.');
   /* HET RELAIS ECHT BEPROEVEN, niet alleen de variabelen. Publieke voice/video
      vereist TURN (productie-communicatie.js); een geldige TURN_URL en een sterk
      TURN_SECRET bewijzen alleen dat de configuratie er netjes uitziet. Deze
@@ -409,10 +410,12 @@ const { leesEnvBestand } = goliveEnv;
   if (env.RTG_TLS === '1' && env.RTG_ACME === '1')
     console.log(' - Native TLS/ACME staat klaar; DNS moet naar deze server wijzen en poort 80/443 moet publiek bereikbaar zijn.');
   else
-    console.log(' - TLS-terminatie via de gekozen reverse proxy/load balancer moet nog buiten de app worden ingericht.');
+    console.log(' - TLS-terminatie via de gekozen reverse proxy/load balancer moet nog buiten de app worden ingericht. ' +
+      'RTG_TLS_BELEID telt daar niet: ook die rand moet TLS 1.3 met X25519MLKEM768 geven.');
+  console.log(' - Wat een bezoeker echt krijgt, zegt alleen de publieke TLS-proef na de uitrol (npm run live:probe).');
   console.log(' - Volumetrische DDoS-bescherming vóór de server is afhankelijk van het risicoprofiel; de app-WAF is de tweede linie.');
   console.log(' - Een onafhankelijke pentest voor de lancering; eigen tests vervangen geen vreemde ogen.');
-  console.log('   (Backups: npm run live:backup; herstel: npm run live:restore -- <timestamp>.)');
+  console.log('   (Back-ups: npm run live:backup; oefenen: npm run live:herstelproef -- <stempel>; sleutels, houders en herstelkit: deploy/HERSTELKIT.md.)');
 
   console.log('');
   if (blokkers) {

@@ -48,6 +48,9 @@ function valideer(env) {
   /* Ook buiten productie: een RTG_REGISTRATIE_DICHT die geen 0 of 1 is, telt als
      dicht (fail-closed) en hoort dan in het opstartlog te staan. */
   require('./config/registratie').keur(env, waarschuwingen);
+  /* Ook buiten productie: een onbekend TLS-beleid mag nergens stil de standaard
+     worden, en een versoepeling hoort altijd in het opstartlog. */
+  require('./config/tls').keurTls(env, { fouten, waarschuwingen, hardeFouten });
 
   return { fouten, waarschuwingen, hardeFouten, productie: prod };
 }

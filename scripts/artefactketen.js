@@ -38,9 +38,10 @@ async function main(cmd) {
   const env = process.env;
   switch (cmd) {
     case 'zelfproef': {
-      const u = require('./lib/artefactketen-zelfproef').proef();
+      const u = require('./lib/artefactketen-zelfproef').alle();
       if (!u.ok) throw Object.assign(new Error('De ketenverificateur weigert niet wat hij moet weigeren: ' + u.faal.join('; ')), { code: 'ZELFPROEF' });
-      return 'zelfproef: de verificateur accepteert de eerlijke keten en weigert alle aanvallen';
+      return 'zelfproef: de verificateur accepteert de eerlijke keten en weigert alle aanvallen (' + u.geprobeerd.join('; ') + ')' +
+        (u.hybride ? '' : ' -- NIET geprobeerd met ML-DSA-87: deze Node (' + process.version + ') tekent dat niet');
     }
     case 'gebouwd': {
       const v = { commit: eis('commit'), run: eis('run'), digest: eis('digest'), backupDigest: eis('backup-digest'),

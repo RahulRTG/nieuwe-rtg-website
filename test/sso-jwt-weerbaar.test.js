@@ -17,7 +17,9 @@
       sleutel die zelf een ander alg noemt, of een onleesbare sleutel: weigeren;
    5. ES256 wordt echt geverifieerd (IEEE-P1363-handtekening), ook zonder eisen;
    6. een token met nbf in de toekomst (voorbij de klokspeling) of zonder sub
-      laat niemand binnen.
+      laat niemand binnen;
+   7. een geldige handtekening onder een zwakke sleutel van de provider laat
+      niemand binnen: RS256 vraagt 2048 bits, ES256 vraagt P-256.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - `if (jwk.kty !== spec.kty)` vervangen door `if (false)` -> "4." ZAKT
@@ -103,4 +105,32 @@ test('6. nbf in de toekomst en een ontbrekende sub laten niemand binnen', () => 
   assert.equal(jwt.verifieer(teken(claims({ nbf: sec() + 30 })), JWKS, {}).sub, 'u1', 'binnen de klokspeling mag het');
   assert.equal(jwt.verifieer(teken(claims({ nbf: sec() - 10 })), JWKS, {}).sub, 'u1');
   assert.throws(() => jwt.verifieer(teken(claims({ sub: '' })), JWKS, {}), /geen onderwerp/);
+});
+
+test('7. een geldige handtekening onder een te zwakke sleutel van de provider', () => {
+  const metPaar = (paar, alg, jwkExtra) => {
+    const stuk = b64({ alg, kid: 'z' }) + '.' + b64(claims());
+    const opties = alg === 'ES256' ? { dsaEncoding: 'ieee-p1363' } : {};
+    const sig = crypto.sign('sha256', Buffer.from(stuk), { key: paar.privateKey, ...opties });
+    assert.equal(crypto.verify('sha256', Buffer.from(stuk), { key: paar.publicKey, ...opties }, sig), true, 'opzet: node zelf vindt hem geldig');
+    return [stuk + '.' + sig.toString('base64url'), { keys: [Object.assign(paar.publicKey.export({ format: 'jwk' }), { kid: 'z' }, jwkExtra)] }];
+  };
+  const rsaVan = bits => crypto.generateKeyPairSync('rsa', { modulusLength: bits });
+  const ecOp = namedCurve => crypto.generateKeyPairSync('ec', { namedCurve });
+  for (const bits of [512, 1024, 2047])
+    assert.throws(() => jwt.verifieer(...metPaar(rsaVan(bits), 'RS256'), {}), new RegExp('RSA-sleutel van ' + bits + ' bits.*nieuwe ondertekensleutel'));
+  for (const curve of ['secp384r1', 'secp521r1', 'secp256k1'])
+    assert.throws(() => jwt.verifieer(...metPaar(ecOp(curve), 'ES256'), {}), new RegExp('curve ' + curve + ', en ES256 hoort bij P-256'));
+  assert.equal(jwt.verifieer(...metPaar(rsaVan(2048), 'RS256'), {}).sub, 'u1');
+  assert.equal(jwt.verifieer(...metPaar(rsaVan(3072), 'RS256'), {}).sub, 'u1');
+  assert.equal(jwt.verifieer(...metPaar(ecOp('prime256v1'), 'ES256'), {}).sub, 'u1');
+
+  // wat de proef van de beheerder vooraf laat zien: alleen de sleutels die hier zouden weigeren
+  const jwk = (paar, extra) => Object.assign(paar.publicKey.export({ format: 'jwk' }), extra);
+  const bezwaren = jwt.bezwarenTegen({ keys: [RSA, EC, null, jwk(rsaVan(1024), { kid: 'kort' }), jwk(ecOp('secp384r1'), { kid: 'p384' }),
+    jwk(ecOp('secp384r1'), { kid: 'es384', alg: 'ES384' }), jwk(rsaVan(1024), { kid: 'enc', use: 'enc' }), { kty: 'RSA', kid: 'kapot' }] });
+  assert.deepEqual(bezwaren.map(b => b.kid), ['kort', 'p384', 'kapot']);
+  assert.match(bezwaren[0].waarom, /1024 bits/);
+  assert.match(bezwaren[2].waarom, /niet te lezen/);
+  assert.deepEqual(jwt.bezwarenTegen(JWKS), []);
 });

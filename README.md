@@ -110,11 +110,15 @@ Dat script haalt de sleutel uit de sleutelhanger van de Mac (Keychain) en geeft
 hem aan de server mee. Hij komt nooit in een bestand, nooit in de git-map en
 nooit in beeld.
 
-De sleutel opbergen of vervangen (hij vraagt hem, dus je typt hem niet in beeld):
+De sleutel opbergen (hij vraagt hem, dus je typt hem niet in beeld):
 
 ```bash
 security add-generic-password -a rtg -s RTG_ENC_KEY -U -w
 ```
+
+Een sleutel **vervangen** is meer dan een andere waarde opbergen: zonder de oude
+sleutel in `RTG_ENC_RING` start de server niet meer op zijn eigen gegevens. De
+stappen per sleutel staan in `DATALEK.md`, stap 1.
 
 **Waarom dit er zo staat.** De sleutel zat een tijd lang nergens anders dan in
 het geheugen van het draaiende proces. Wie dat proces stopte, gooide de sleutel
@@ -1300,6 +1304,13 @@ Vallen de hoofdservers of hun datacenter uit, dan blijven alle pagina's op het
 noodadres gewoon laden; de API antwoordt dan met een nette uitleg en de apps
 tonen hun demoweergave tot de hoofdservers terug zijn. Eigen status:
 `GET /nood/health`.
+
+De lijn naar de hoofdingang is TLS 1.3 met een hybride sleuteluitwisseling, of
+hij is er niet. Kan wat er voor de hoofdingang staat dat nog niet, dan gaat er
+geen API-verkeer door en zegt `/nood/health` waarom; `RTG_TLS_INTERN_VOORKEUR` is
+de uitgesproken uitzondering. Onversleuteld gaat hij alleen naar deze machine
+zelf. De noodserver luistert op http: zet er TLS voor. Toets:
+`test/nood.test.js`.
 
 Alle apps zijn ook op desktop te openen: de telefoon-apps (leden-app,
 partner-apps, PDA) tonen op een breed scherm een gecentreerd toestelkader, de
@@ -4430,7 +4441,10 @@ pagina leest dezelfde functie. Een leeg `-wal` telt daarbij als gezond (dat is
 het na een checkpoint), en een bestand dat hier niet bestaat wordt de back-up
 niet verweten -- allebei omdat een meter die vals alarm geeft, genegeerd wordt.
 Het is een aanwezigheidscontrole met tanden en geen herstelproef: of de inhoud
-klopt weet je pas als je hem terugzet.
+klopt weet je pas als je hem terugzet. Voor de versleutelde back-up buiten de
+server is er BAK-02 (`server/backupketenstand.js`): die leest wat de
+back-upcontainer zelf heeft nagerekend en wanneer er voor het laatst echt een set
+is teruggezet. Zie `deploy/HERSTELKIT.md`.
 
 Wat er wel staat is de **meting per capability** (`server/meting-capaciteit.js`).
 Dat was het laatste open punt van deze laag, en het is opgelost door twee dingen
@@ -4919,7 +4933,7 @@ en wordt bij het opstarten teruggezet, dus een herstart draait hem niet terug.
 ## Privacy & security
 
 - **Pseudonimisering by design:** klanten staan in alle operationele systemen op hun codenaam; echte namen liggen in een gescheiden kluis en worden pas bij ticketing/check-in gekoppeld.
-- **Versleuteling in rust:** met `RTG_ENC_KEY` gaat alles wat op schijf komt door `server/kluis.js` (AES-256-GCM, per waarde een eigen nonce, authenticated): de database (JSON, SQLite en de Postgres-waarden), het transactiegrootboek, de geheugen-brokken, de identiteitsbewijzen en de mail-outbox. Naam, e-mail en telefoon liggen daarnaast altijd in de identiteitskluis (`RTG_VAULT_KEY`), net als het ledendossier (`users.member_state`: gesprekken, boekingen, geboortedatum) — dat zit in dezelfde rij als de identiteit, dus dat platte tekst laten zou het codenaam-ontwerp uithollen. Bestaande platte velden blijven leesbaar en migreren bij de eerstvolgende schrijfactie (markering `RTGV1:`). Beloftes zijn hier goedkoop, dus `test/rust.test.js` doet het omgekeerde: die zet herkenbare gegevens via de gewone endpoints in een echte server en zoekt daarna de HELE datamap byte voor byte af. Zo vond die test twee lekken die er echt in zaten. De outbox is met een sleutel niet meer met de hand te lezen; daarvoor is `npm run outbox`.
+- **Versleuteling in rust:** met `RTG_ENC_KEY` gaat de inhoud van wat RTG bewaart door `server/kluis.js` (AES-256-GCM, per waarde een eigen nonce, authenticated): de waarden in de database (JSON, SQLite en PostgreSQL), de tickets in het transactiegrootboek, het archief van afgeronde tickets en afgekapte lijsten, de kopie van vóór een upgrade, het journaal, de geheugen-brokken, de identiteitsbewijzen en andere geüploade bestanden, en de mail-outbox. Naam, e-mail en telefoon liggen daarnaast altijd in de identiteitskluis (`RTG_VAULT_KEY`), net als de naam van wie voor een zaak werkt en het ledendossier (`users.member_state`: gesprekken, boekingen, geboortedatum) — dat zit in dezelfde rij als de identiteit, dus dat platte tekst laten zou het codenaam-ontwerp uithollen. In het werkverslag van een zaak staat de naam van een medewerker ook, en die gaat met de rest van de database door `RTG_ENC_KEY`. Bestaande platte velden blijven leesbaar en migreren bij de eerstvolgende schrijfactie (markering `RTGV2:`), of in één keer met `npm run kluisbeheer -- --migreer`. **Niet alles op schijf is versleuteld:** zie [Wat leesbaar op schijf blijft](#wat-leesbaar-op-schijf-blijft). Beloftes zijn hier goedkoop, dus `test/rust.test.js` doet het omgekeerde: die zet herkenbare gegevens via de gewone endpoints in een echte server en zoekt daarna de HELE datamap byte voor byte af. Zo vond die test twee lekken die er echt in zaten. `test/rust-naast.test.js` doet hetzelfde voor wat naast de database ligt, want daar stonden het archief en de upgradekopie nog leesbaar. De outbox en het archief zijn met een sleutel niet meer met de hand te lezen; daarvoor zijn `npm run outbox` en `npm run archief`. De opslagsleutel is te vervangen: oude sleutels blijven leesbaar via `RTG_ENC_RING`, `npm run opslagsleutel` telt wat er nog onder ligt en zet het over.
 - **Tokens gehasht op schijf:** in `db.json` staat alleen de sha256-hash van elk sessietoken. Wie de database in handen krijgt, kan daarmee niet inloggen. Sessies verlopen na 30 dagen zonder gebruik.
 - **Rate-limiting:** wachtwoorden, backoffice-code en personeels-PIN's zijn beschermd tegen raden (tien pogingen, dan vijf minuten wachten; PIN's: vijf pogingen, een minuut, per persoon).
 - **De ledeninlog remt op drie emmers, niet op één** (`server/routes/auth/inlog.js`): per IP+account (10, dan vijf minuten slot), per bron (50) en per doel-account (25). Die derde was er niet, en dat was een gat met een naam: een emmer op IP+account remt tien gokken van één adres en verder niets, dus veertig adressen op hetzelfde account waren veertig verse emmers. Gemeten voor de reparatie: veertig gokken, nul remmen, en het echte wachtwoord werkte daarna nog. De doel-emmer geeft bewust **geen slot maar een vertraging** van twee seconden per mislukte poging — een slot zou een vreemde de macht geven om een lid uit zijn eigen account te houden door vijfentwintig gokken te verbranden. Wie het wachtwoord weet komt tijdens een aanval dus zonder vertraging binnen. Het doel wordt gehasht voordat het een emmernaam wordt, zodat een e-mailadres nooit in het geheugen van de rem of in een beveiligingsmelding belandt. De passkey-kant deed dit al zo (`routes/auth/webauthn.js`); de wachtwoordkant liep achter. Bewaakt door `test/inlogrem.test.js`.
@@ -4942,6 +4956,31 @@ en wordt bij het opstarten teruggezet, dus een herstart draait hem niet terug.
 - **AVG-rechten in de app:** elk lid kan onderin het meldingenpaneel zijn volledige dossier downloaden (inzagerecht, JSON) en zijn gegevens definitief laten wissen (vergetelheid): cv, chats, likes, live-locatie en account inclusief geupload document; sollicitaties bij bedrijven worden geanonimiseerd en alle sessies uitgelogd.
 - **Wachtwoorden en PIN's** worden gehasht met scrypt; identiteitsdocumenten staan buiten de webroot en zijn alleen voor de backoffice toegankelijk.
 - **Juridisch:** [privacybeleid](public/apps/juridisch/privacy.html), [algemene voorwaarden](public/apps/juridisch/voorwaarden.html) en [partnervoorwaarden](public/apps/juridisch/partnervoorwaarden.html) staan gebundeld in de juridische ROS-app (`/apps/juridisch.html`) en kloppen met wat de techniek doet.
+
+### Wat leesbaar op schijf blijft
+
+Ook met alle sleutels gezet is niet alles versleuteld. Wie zonder die sleutels de
+datamap, de database of een back-up zonder envelop in handen krijgt, leest nog dit:
+
+| Waar | Wat er leesbaar staat | Waarom |
+|---|---|---|
+| `users` in `rtg.db` en PostgreSQL | codenaam, gebruikersnaam, pas, standen, datums en de bestandsnaam van het identiteitsbewijs; van het wachtwoord een scrypt-hash, van e-mail en telefoon een hash met sleutel | de inlog zoekt en vergelijkt hierop. Een lid kiest zijn gebruikersnaam zelf, dus daar kan een echte naam in staan |
+| `supplier_staff`, idem | zaak, rol, functie, het accountnummer van een gekoppeld lid en een scrypt-hash van de pincode | de inlog en het rooster zoeken hierop; de naam zelf is verzegeld |
+| `sso_*`, `saml_*` en `scim_*` in `rtg.db` | de provider van een klant met zijn publieke certificaat, groepsnamen, en welk accountnummer wanneer binnenkwam | de koppeling zoekt hierop. Het clientgeheim is verzegeld; het subject en de SCIM-sleutel staan er alleen als hash |
+| `ingetrokken_tokens`, `intrekking_outbox` en `schema_versie` in `rtg.db` | hashes en accountnummers van ingetrokken sessies; welke migraties zijn gedraaid | of een sessie is ingetrokken wordt bij elk verzoek opgezocht |
+| `tx_ledger` in `grootboek.db` en PostgreSQL | van elk ticket de soort, de referentie, het accountnummer, de zaak, de status, het bedrag en het tijdstip | filters en tellingen lopen in de database; het ticket zelf is verzegeld |
+| `kv`, `meta`, `audit_*` en `economische_boekingen` in `store.db` en PostgreSQL, `ontvangsten` en `rem` in `storingen.db` | namen van collecties, volgnummers, versies, tijdstippen en vingerafdrukken | daarop vindt de opslag een waarde terug; de waarde zelf is verzegeld |
+| `member_dir`, `suppliers_big` en `auditboek*`, alleen in PostgreSQL | accountnummer met codenaam en pas; naam, soort en stad van een zaak; welke handeling, wanneer en door welk accountnummer | zoeken op codenaam loopt in de database, en de keten van het auditboek moet ook buiten de app na te rekenen zijn |
+| `papieren.json` | het papierwerk van RTG, met de bellijst voor een datalek | `npm run papierwerk`, de Docker-controle en de go-livekandidaat lezen het zonder server, en tijdens een datalek is de database misschien niet te vertrouwen. Rechten 0600 |
+| `theater/` | de video's die een maker door RTG laat bewaren | de speler leest er stukken uit. Ze gaan niet mee in de dagback-up |
+| `vrijgave-stand.json`, `vertaalkast/`, `appstore/` en `.complete` | welke functies aanstaan, door welk accountnummer en waarom; vertaalde schermteksten; de bestanden van apps van derden; welke dagback-up af is | hier staan geen gegevens van leden in |
+| `*.key`, `vault.ring` en `tls/` | de eigen sleutels van losse onderdelen en het TLS-certificaat | de server heeft ze bij de start nodig. Ze gaan niet mee in de dagback-up, en de drie hoofdsleutels moeten in productie uit de omgeving komen |
+
+Een upload staat daarnaast kort leesbaar in `quarantaine/`, zolang de virusscan
+duurt. Versleutel daarom ook de schijf zelf (FileVault, LUKS): op een gestolen
+schijf dekt dat deze lijst, en ook wat er nog in vrijgekomen ruimte staat. Toets 6
+en 7 van `test/rust-naast.test.js` leggen de lijst naast een echte datamap en naast
+elke tabel die de server kan maken, en zakken op wat hier niet staat.
 
 ### De veiligheidsrondes: van beloftes naar bewijs
 
@@ -5061,9 +5100,9 @@ De toestand van een bericht hangt **per bus** en niet op het bericht. Dat is gee
 
 **AI-hulp bij een gesprek** (`kern/rtmail-ai.js`): samenvatten, actiepunten herkennen en uitleggen waarom iets op phishing lijkt. Eén regel vormt dat hele bestand: **elke bewering draagt de herkomst mee** -- elk punt, elk actiepunt en elke risicomelding noemt het bericht-id waar het vandaan komt, en op het scherm springt u er met een klik naartoe. Een samenvatting zonder verwijzing is een tweede versie van de waarheid. Risico komt als *redenen*, niet als cijfer: "risico 7,4" zegt een lezer niets, "dit bericht vraagt om een wachtwoord" wel. De laag leest en vat samen; antwoorden, betalen en opbergen blijven handelingen van een mens langs de gewone poorten, en er is geen taalmodel voor nodig -- een hulp die alleen bestaat als er een sleutel in de omgeving staat, is geen hulp.
 
-**Een externe mailclient** kan erbij via IMAP (`server/imap.js` voor het gesprek, `server/imap-server.js` voor de verbinding). Dat is een **adapter en geen tweede mailbox**: de waarheid blijft in RTMAIL, en wie in Thunderbird een ster zet, zet hem in zijn postvak. INBOX/Archive/Trash/Sent vertalen naar de mappen, `\Seen` en `\Flagged` naar gelezen en favoriet; etiketten en sluimeren bestaan in IMAP niet en dat staat opgeschreven in plaats van weggemoffeld. Inloggen gaat **nooit** met het RTG-wachtwoord maar met een **apparaatsleutel** (`kern/mailsleutel.js`): één postvak, één keer te zien, los in te trekken en meteen dood. De poort staat uit tenzij `IMAP_POORT` is gezet -- een mailpoort die vanzelf openstaat, is een deur die niemand heeft besloten open te zetten. `APPEND` en `IDLE` zitten er nog niet in, en `APPEND` weigert duidelijk in plaats van stil te mislukken: een client die denkt dat zijn concept is opgeslagen, verliest werk.
+**Een externe mailclient** kan erbij via IMAP (`server/imap.js` voor het gesprek, `server/imap-server.js` voor de verbinding). Dat is een **adapter en geen tweede mailbox**: de waarheid blijft in RTMAIL, en wie in Thunderbird een ster zet, zet hem in zijn postvak. INBOX/Archive/Trash/Sent vertalen naar de mappen, `\Seen` en `\Flagged` naar gelezen en favoriet; etiketten en sluimeren bestaan in IMAP niet en dat staat opgeschreven in plaats van weggemoffeld. Inloggen gaat **nooit** met het RTG-wachtwoord maar met een **apparaatsleutel** (`kern/mailsleutel.js`): één postvak, één keer te zien, los in te trekken en meteen dood. De poort staat uit tenzij `IMAP_POORT` is gezet -- een mailpoort die vanzelf openstaat, is een deur die niemand heeft besloten open te zetten. Met `IMAP_KEY` en `IMAP_CERT` spreekt hij TLS onder hetzelfde beleid als de voordeur (`server/lib/tls-beleid.js`: TLS 1.3, hybride zodra de mailclient het kan); een mailclient die alleen TLS 1.2 kent komt er dus niet in, tenzij `RTG_TLS_MIN=1.2`. Zonder die twee praat hij plat, en dat staat in het log; inloggen kan dan alleen vanaf deze machine zelf (`LOGINDISABLED`), en in productie start de app niet als `IMAP_HOST` zonder sleutel naar buiten wijst. `APPEND` en `IDLE` zitten er nog niet in, en `APPEND` weigert duidelijk in plaats van stil te mislukken: een client die denkt dat zijn concept is opgeslagen, verliest werk.
 
-**Post van buiten komt nu ook echt binnen.** Tot voor kort kon dit huis post *versturen* (`server/smtp.js` naar een smarthost, `server/smtp-direct.js` rechtstreeks met DKIM) en kon een client *meelezen* -- maar er nam niets post **aan**. Alles van buiten moest door de HTTP-buitenpoort `/api/mail/binnen`, dus in de praktijk kwam er niets binnen tenzij iemand er met de hand een relay voor zette. Er luistert nu een echte SMTP-ontvanger: `server/smtp-in.js` (het gesprek), `server/smtp-in-data.js` (de DATA-fase) en `server/smtp-in-server.js` (de verbinding), aan te zetten met `MAIL_IN_POORT` -- uit tenzij gezet, net als IMAP. `MAIL_IN_KEY`/`MAIL_IN_CERT` maken STARTTLS mogelijk; zonder die twee gaat alles plat over de lijn en dat staat in het log bij het starten.
+**Post van buiten komt nu ook echt binnen.** Tot voor kort kon dit huis post *versturen* (`server/smtp.js` naar een smarthost, `server/smtp-direct.js` rechtstreeks met DKIM) en kon een client *meelezen* -- maar er nam niets post **aan**. Alles van buiten moest door de HTTP-buitenpoort `/api/mail/binnen`, dus in de praktijk kwam er niets binnen tenzij iemand er met de hand een relay voor zette. Er luistert nu een echte SMTP-ontvanger: `server/smtp-in.js` (het gesprek), `server/smtp-in-data.js` (de DATA-fase) en `server/smtp-in-server.js` (de verbinding), aan te zetten met `MAIL_IN_POORT` -- uit tenzij gezet, net als IMAP. `MAIL_IN_KEY`/`MAIL_IN_CERT` maken STARTTLS mogelijk, en anders het certificaat van de site (`RTG_TLS_KEY`/`RTG_TLS_CERT`); zonder allebei gaat alles plat over de lijn en dat staat in het log bij het starten. Hier mag TLS 1.2 wel, en ook onder `RTG_TLS_BELEID=eis` een klassieke sleuteluitwisseling: een afzender die ons niet verstaat, levert anders onversleuteld af.
 
 De regel die er het meest toe doet staat bij `RCPT TO`: **geen bekend postvak, geen post** -- en het antwoord (550) komt vóór er een byte inhoud is aangenomen. Een ontvanger die eerst aanneemt en daarna weigert, stuurt een foutbericht naar een afzender die meestal vervalst is (backscatter); een die doorstuurt voor vreemden is binnen een dag een spamrelay. Er is dan ook geen `AUTH`: dit is de deur naar binnen, niet naar buiten. `VRFY` doet geen uitspraak over wie hier woont -- dit huis draait op codenamen, en dat is de oudste adressen-oogstmachine die er is. De keten daarachter (ontleden, DKIM/SPF/DMARC stempelen, het origineel bewaren, bezorgen in de onbetrouwde baan, de bijlagen langs de scanner) staat op **één** plek, `kern/mailaanname.js`, en wordt door beide deuren gebruikt.
 
@@ -5098,7 +5137,7 @@ gratis laag krijgt geen catalogus-wens, wel zijn eigen bedrijf).
 
 E-mail (verificatie, wachtwoord-herstel, sollicitatie- en partner-besluiten) is af, en de verzendlaag is helemaal van onszelf -- er zit geen pakket meer onder. `server/mail.js` kent drie standen, in deze volgorde:
 
-1. **`SMTP_URL`** (+ optioneel `MAIL_FROM`): afleveren bij een ingehuurde smarthost via de eigen SMTP-client `server/smtp.js` (EHLO, STARTTLS, AUTH, MAIL/RCPT/DATA, MIME met base64 en dot-stuffing; credentials gaan nooit over een onversleutelde verbinding).
+1. **`SMTP_URL`** (+ optioneel `MAIL_FROM`): afleveren bij een ingehuurde smarthost via de eigen SMTP-client `server/smtp.js` (EHLO, STARTTLS, AUTH, MAIL/RCPT/DATA, MIME met base64 en dot-stuffing; credentials gaan nooit over een onversleutelde verbinding, en in productie gaat naar een andere machine het hele bericht niet zonder TLS).
 2. **`MAIL_DIRECT=1`**: **eigen post** -- `server/smtp-direct.js` zoekt zelf het MX-record van de ontvanger op, verbindt op poort 25, pakt STARTTLS als die er is en levert af; `server/dkim.js` ondertekent het bericht (relaxed/relaxed, RSA-SHA256 uit `node:crypto`) met `DKIM_PRIVATE_KEY`, `DKIM_SELECTOR` en `MAIL_DOMEIN`. Een mislukte bezorging valt terug op de outbox, waarbij **tijdelijk (4xx)** en **permanent (5xx)** apart gemeld worden -- bij het eerste heeft opnieuw proberen zin, bij het tweede niet.
 3. **niets gezet**: berichten gaan naar `server/data/outbox/` en alle links werken gewoon.
 
@@ -5596,7 +5635,7 @@ De vijfde stand is `beschermd` (`server/kern/beschermstand.js` + `-lijst.js`, aa
 
 **Drie fail-fasts bij het laden**, niet bij het eerste incident: elke categorie staat in precies één emmer, elke uitzondering bestaat nog, en elke uitzondering zit in een categorie die werkelijk bevriest. Een nieuwe categorie laat de server dus niet starten in plaats van stilzwijgend te blijven schrijven.
 
-**Deze stand zet geen enkele schakelaar om.** Opheffen is daardoor geen herstelactie met een eigen risico maar het wegnemen van een vlag -- en om dezelfde reden vraagt hij geen bevestigingszin: een drempel opwerpen voor de veilige keuze duwt mensen naar de onveilige. Bij het omzetten wordt het bewijs **vastgezet**: de hashketen van het journaal wordt nagelopen en de uitslag komt als zegel in het audit. Wat daarna aan de historie verandert, breekt daartegen. **Sleutels roteren gebeurt niet**, en dat staat in het antwoord van de server als `nietAfgedwongen` mét de reden: er is geen rotatiemechanisme voor `secret.key`/`vault.key`, en roteren betekent alles opnieuw versleutelen -- een migratie, geen noodhandeling. Handhaving hangt aan één aanroep in `middleware/functieschakelaars.js`; er komt geen tweede poort naast de schakelkast. Getoetst in `test/beschermstand.test.js` (zes toetsen, vier mutaties).
+**Deze stand zet geen enkele schakelaar om.** Opheffen is daardoor geen herstelactie met een eigen risico maar het wegnemen van een vlag -- en om dezelfde reden vraagt hij geen bevestigingszin: een drempel opwerpen voor de veilige keuze duwt mensen naar de onveilige. Bij het omzetten wordt het bewijs **vastgezet**: de hashketen van het journaal wordt nagelopen en de uitslag komt als zegel in het audit. Wat daarna aan de historie verandert, breekt daartegen. **Sleutels roteren gebeurt niet**, en dat staat in het antwoord van de server als `nietAfgedwongen` mét de reden: dat zijn commando's met de app stil en een mens die de oude sleutel bewaart (`DATALEK.md`, stap 1), geen schakelaar. Handhaving hangt aan één aanroep in `middleware/functieschakelaars.js`; er komt geen tweede poort naast de schakelkast. Getoetst in `test/beschermstand.test.js` (zes toetsen, vier mutaties).
 
 ### Het vlootbeeld: alle organisaties, tot waar de uitnodiging begint
 

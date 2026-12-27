@@ -5,12 +5,21 @@
 
      init                 schema aanmaken (idempotent) en de eerste regel
      anker                nu een ondertekend anker naar alle bestemmingen
+     kan-ankeren          zou `anker` hier lukken? Sleutels, Node, bestemmingen en de
+                          ankers die daar al staan, zonder iets weg te zetten. Draait
+                          de database nog niet, dan zegt `boek` dat het boek niet is
+                          nagekeken; de rest wel.
+                          live.sh deploy vraagt dit voordat hij wisselt
      verifieer [--strikt] keten + verankering controleren; exit 1 bij elke
                           fatale of onbekende bevinding
      bewaar               verjaarde regels (730 dagen) achter een checkpoint
      dienst               herhaal anker + verifieer elke RTG_AUDIT_DIENST_MS
-                          (standaard 15 min); de dienst is de ENIGE plek met de
-                          private ankersleutel (RTG_AUDIT_ANKER_SIGN_KEY)
+                          (standaard 15 min)
+
+   Ankeren vraagt de twee private ankersleutels (RTG_AUDIT_ANKER_SIGN_KEY en
+   RTG_AUDIT_ANKER_SIGN_KEY_PQ) en Node 24.7 of nieuwer. Die sleutels staan alleen
+   bij deze dienst en op de host die een releasestap vastlegt, en nooit bij de app.
+   Nakijken kan zonder.
 
    Exitcodes: 0 in orde; 1 fout of niet in orde; 2 niet vast te stellen (een sink
    of de database was niet bereikbaar). "Niet vast te stellen" is nooit groen.
@@ -20,6 +29,10 @@ const boekMod = require('../server/kern/auditboek');
 
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 const uit = o => console.log(JSON.stringify(o));
+/* De dienst drukt van een fout alleen de code af. Uitzondering: ligt het aan de
+   sleutels of aan de Node, dan moet er staan wat er nodig is. Die zinnen staan vast
+   in lib/hybride-handtekening.js en dragen geen sleutelmateriaal. */
+const uitleg = e => /^HYBRIDE_/.test(e.code || '') ? { bericht: e.message } : {};
 
 async function eenmaal(boek, cmd, vlaggen) {
   switch (cmd) {
@@ -30,6 +43,7 @@ async function eenmaal(boek, cmd, vlaggen) {
       return { code: 0, uit: { actie: 'init', boekId: id, eersteRegel: eerste } };
     }
     case 'anker': { const r = await boek.anker({ force: vlaggen.has('--force') }); return { code: 0, uit: { actie: 'anker', ankerNr: r.ankerNr || null, overgeslagen: r.overgeslagen || null, gelukt: r.gelukt || 0 } }; }
+    case 'kan-ankeren': { const r = await boek.kanAnkeren(); return { code: 0, uit: { actie: 'kan-ankeren', ...r } }; }
     case 'verifieer': {
       const u = await boek.verifieer({ strikt: vlaggen.has('--strikt') });
       const code = u.ok ? 0 : (u.fataal ? 1 : 2);
@@ -53,7 +67,7 @@ async function main() {
       for (;;) {
         for (const stap of ['anker', 'verifieer']) {
           try { const r = await eenmaal(boek, stap, new Set(['--strikt'])); uit({ tijd: new Date().toISOString(), ...r.uit, exit: r.code }); }
-          catch (e) { uit({ tijd: new Date().toISOString(), actie: stap, fout: e.code || 'FOUT', exit: 1 }); }
+          catch (e) { uit({ tijd: new Date().toISOString(), actie: stap, fout: e.code || 'FOUT', ...uitleg(e), exit: 1 }); }
         }
         await wacht(ms);
       }

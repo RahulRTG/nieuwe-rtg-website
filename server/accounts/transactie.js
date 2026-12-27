@@ -131,7 +131,8 @@ function begin() {
   const db = new DatabaseSync(S.DB_FILE);
   let tx;
   try {
-    db.exec('PRAGMA busy_timeout=0; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE');
+    // secure_delete: per verbinding, dus ook hier (zie ./index.js)
+    db.exec('PRAGMA busy_timeout=0; PRAGMA secure_delete=ON; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE');
     tx = { ctx, db, afgerond: false, toegepast: false, lezingen: new Map(),
       volgers: [maakVolgers(db, 'users', 'rtg_users'),
         maakVolgers(db, 'supplier_staff', 'rtg_staff')] };

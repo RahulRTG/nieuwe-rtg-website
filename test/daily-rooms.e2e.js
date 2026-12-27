@@ -17,6 +17,8 @@ async function post(base, route, body, token) {
 async function language(page, code, name) {
   const huidige=(await page.locator('html').getAttribute('lang')).toUpperCase();
   if (await page.locator('html[data-ds]').count()) {
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    if(await page.locator('.ds-edge__ontvouw').isVisible())await page.locator('.ds-edge__ontvouw').click();
     await page.locator('[data-ds-edge="menu"]').click();
     await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button',{name:/^(Instellingen|Settings)$/}).click();
   } else {

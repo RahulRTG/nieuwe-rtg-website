@@ -23,7 +23,10 @@
     }
     if (!verzamel()) { if (knop) { knop.remove(); knop = null; } return; }   // niets te halen, geen knop
     if (knop && knop.isConnected) {
-      if (gastKnop && gastKnop.isConnected) { if(knop.parentNode!==gastKnop)gastKnop.appendChild(knop); return; }
+      if (gastKnop && gastKnop.isConnected) {
+        if (!stroomHost || stroomHost.parentNode !== gastKnop || knop.parentNode !== stroomHost) plaats(knop);
+        return;
+      }
       if (knop.offsetParent !== null || ++pogingen > 5) return;
     }
     if (!knop) {

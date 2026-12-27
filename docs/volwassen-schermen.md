@@ -529,3 +529,34 @@ De ontwerpsysteemcontrole telt 108 gemigreerde schermen. Volledige migratie,
 
 De browserproef slaagt zonder overslagen. Mobiel en desktop zijn visueel
 bekeken. De definitieve repositorycontrole slaagt.
+
+### Nieuws: redactionele leesruimte en artikelcontext
+
+RTG Nieuws gebruikt de centrale DS-root, de drie modi en één Edge. Rubrieken
+hebben een benoemde actieve toestand; artikeltitels zijn echte knoppen die met
+het toetsenbord openen. De leesruimte behoudt auteur, datum, tekst en de
+herkomst van Rahuls antwoord. Edge biedt op het artikel 'Alle artikelen' en
+'Vraag over dit artikel', via de bestaande domeinroutes. Vertraagde antwoorden
+op een verlaten artikel worden niet in een nieuw geopend artikel weergegeven.
+
+De browserketen leest daadwerkelijk gepubliceerd redactiewerk, filtert een
+rubriek, opent met Enter en vraagt via Edge een lokale samenvatting. Een
+gecontroleerd vertraagd antwoord toetst de scheiding tussen artikelcontexten.
+De bestaande redactietests blijven de publicatiegrenzen controleren. Drie modi,
+390/820/1440 pixels, RTL, één Edge en de transitieve DS-laadketen worden gemeten.
+Op mobiel is extra scrollruimte gereserveerd boven de vaste acties, met een
+bereikbaarheidscontrole voor de bronvermelding. Modelkwaliteit en productie
+worden hiermee niet gekwalificeerd.
+
+De gedeelde Uitvoer-owner behoudt bij herplaatsing nu zijn DS-container, ook
+wanneer de werkruimte verandert. Voorheen kon de knop rechtstreeks uit die
+container worden verplaatst. De dagelijkse-apps-proef opent een ingeklapte
+Edge vóór de taalwissel, net zoals een gebruiker dat doet. De exportproeven
+controleren dialoog, focusherstel, exportbytes en de bundelbron. De verplichte
+websitebeelden zijn opnieuw uit de echte app vastgelegd waar hun bron wijzigde.
+De ontwerpsysteemcontrole telt 109 gemigreerde schermen; volledige migratie,
+912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+
+Alle 14 gerichte tests slagen zonder overslagen. Mobiel en desktop zijn
+visueel bekeken.
+De definitieve repositorycontrole slaagt.

@@ -345,6 +345,7 @@
     "public/apps/cellier.html": "test/cellier-ds.e2e.js",
     "public/apps/vertaler.html": "test/vertaler.e2e.js",
     "public/apps/maison.html": "test/maison-ds.e2e.js",
-    "public/apps/doos.html": "test/doos-ds.e2e.js"
+    "public/apps/doos.html": "test/doos-ds.e2e.js",
+    "public/apps/nieuws.html": "test/nieuws-ds.e2e.js"
   }
 }

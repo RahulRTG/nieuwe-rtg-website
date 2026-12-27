@@ -97,7 +97,7 @@ niet noodzakelijk in een scherm van WorkOS.
 | Post Analyst | staat, smal | `kern/webmaker-meting.js` telt bezoeken per pagina en dag, bewust zonder bezoekers; Salon-betrokkenheid in `kern/salonviraal.js` |
 | Call Tracker | werkt | `kern/marketing/campagnes.js`: boekingen en reserveringen per campagnelink, alleen totalen en de stand van gisteravond (par. 3.3 en 6.6a) |
 | Revenue Tracker | staat | `kern/bedrijfsmaat/` voor een zaak; `kern/rtgcampagne.js` + `kern/rtgboek.js` + `kern/aanmeldkanaal.js` voor RTG zelf (kosten en telling per campagne, nooit per lid) |
-| Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie (par. 6.6a) |
+| Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie, en de stand van gisteravond (par. 3.3 en 6.6a) |
 | Loop Feeder | staat | `kern/creator-groei.js` (doel → proef → waarneming → evaluatie, append-only) en `kern/loop-fabric/` |
 
 ### 0.8 De bovenlaag van het schema
@@ -255,8 +255,9 @@ bestellingen is betaald.
 
 "Naar buiten" is ook echt buiten (22 december 2026): een concept in RTMAIL of op
 de site ligt nog binnen en heet klaargezet, en een geplande post telt pas op de
-dag dat hij geplaatst is. Wat dit huis niet bijhoudt, zoals het bereik op De
-Salon per dag, staat er als niet geteld.
+dag dat hij geplaatst is. Een factuur die via de balie op betaald is gezet, gaat
+nergens heen en heeft een eigen regel (27 december 2026). Wat dit huis niet
+bijhoudt, zoals het bereik op De Salon per dag, staat er als niet geteld.
 
 ---
 
@@ -321,6 +322,17 @@ besliste de eigenaar twee dingen:
 Dezelfde regel geldt sinds 20 december voor de PR Plus-nieuwsbrief
 (`server/routes/supplier/prplus.js`): die mailde de volgers van een zaak op De
 Salon, en mailt nu alleen wie zich aanmeldde (par. 6.6a).
+
+**Een nieuwsbrief, twee wegen, dezelfde lezers (27 december 2026).** De PR-kamer en
+het draaiboek Nieuwsbrief delen hun rem en hun maat
+(`server/kern/marketing/nieuwsbrief.js`): hoogstens een nieuwsbrief per zeven dagen,
+langs welke weg ook, en hooguit vijfduizend leden in een keer. Eerst gold de rem
+alleen in de PR-kamer, en stopte de balie zonder het te zeggen bij duizend. De balie
+vraagt de rem bij het klaarzetten en nog eens bij het goedkeuren; ging er intussen
+een brief weg, dan wacht het voorstel met de reden. Win-back en nurture gaan naar
+hooguit duizend klanten in een keer (`server/kern/marketing/draaiboekregels.js`).
+Zijn er meer aangemeld dan er passen, dan zeggen de telling en de uitkomst hoeveel
+klanten de mail niet krijgen, en van een tot en met vier alleen "minder dan 5".
 
 **Wat er met een aanmelding gebeurt als iemand weggaat (22 december 2026).**
 Aanmelden vraagt een pas, afmelden niet. Wie zijn pas opzegt houdt zijn account
@@ -445,7 +457,11 @@ rekenen de draaiboeken met de aankopen tot en met gisteren
 (`server/opzet/kanalentoegang-klanten.js`) en tonen de schermen de aanmeldingen van
 gisteravond (`stand` in `server/kern/marketing/aanmelding.js`). De mail zelf gaat naar
 wie op dat moment aangemeld is: wie zich vandaag afmeldde krijgt niets, wie zich
-vandaag aanmeldde wel. De uitkomst noemt het echte aantal brieven.
+vandaag aanmeldde wel. De uitkomst noemt het echte aantal brieven. Zet iemand zijn
+aanmelding op een dag uit en weer aan, hoe vaak ook, dan verandert het getal niet
+(27 december 2026): een aanmelding bewaart of het lid aan het begin van de dag van
+zijn laatste wijziging aangemeld was. Het lid leest dat in de uitvoer van zijn eigen
+gegevens als `wasAlAan`.
 
 **Een mailing is een handeling (22 december 2026).** De nieuwsbrief en de
 draaiboekmail liepen de hele postopslag bij elke ontvanger opnieuw door. Bij
@@ -470,7 +486,7 @@ regel:
   uit haar eigen klantenboek wie er binnen een regel valt en wie erbuiten. Kocht
   alleen Anna vaker dan een keer, dan zegt het aantal bij Nurture, naast het totaal,
   of zij zich aanmeldde. Daarom telt `aantalDicht`
-  (`server/kern/marketing/draaiboeken.js`) in het klantenboek, aangemeld of niet,
+  (`server/kern/marketing/draaiboekregels.js`) in het klantenboek, aangemeld of niet,
   hoeveel klanten er aan elke kant zitten, en hoeveel van hen ooit met een pas
   kochten: zonder pas kan niemand zich aanmelden, en vijf gratis accounts rond Anna
   verbergen haar dus niet. Zijn dat er aan een kant 1 tot en met 4, dan staat er geen
@@ -478,11 +494,22 @@ regel:
   de regel vallen, of juist erbuiten. Dat wordt bij het versturen vastgesteld en
   reist met de mailing mee, zodat ook de uitkomst, de analyse, de kliks en de
   verzonden map het aantal niet noemen. Een spoedbon van het eigen team, een kaartje
-  aan de deur en een bestelling die nooit betaald is, zijn daarbij geen klant. De
-  nieuwsbrief laat niemand weg; haar aantal is het totaal.
+  aan de deur en een bestelling of boeking die vooraf betaald moest worden en dat nooit
+  werd, zijn daarbij geen klant. Dat hangt aan OOIT betaald en niet aan de stand van nu:
+  wie zo'n bestelling later annuleert, laat het aantal staan (27 december 2026). De
+  regel van de nieuwsbrief sluit niemand uit; haar aantal is het totaal.
 - *De Call Tracker.* De zaak ziet elke boeking binnenkomen. Een teller die op dat
   moment verspringt, zegt wie er via de campagne kwam. Hij toont daarom de stand van
   gisteravond, en van 0 tot en met 4 altijd "nog geen 5".
+- *De kliks per mail (27 december 2026).* Klikt een lid in de mail van de zaak op de
+  campagnelink en reserveert het een minuut later, dan ziet de zaak die reservering
+  meteen. Sprong er op dat moment een klik bij, dan wist zij dat dit lid haar mail
+  kreeg en zich dus aanmeldde. De Email Analyst volgt daarom dezelfde regel als de Call
+  Tracker, per mail en per link, ook in de volgorde van de links. Van een link staat er
+  alleen dat hij de vijf haalde en nooit het aantal: naast het totaal zegt dat het
+  aantal van de andere link. Bij een mail van voor die dag weet niemand of haar getal
+  van gisteren is; daar staat hooguit "5 of meer kliks", tot de dag na de eerstvolgende
+  klik of mailing van die zaak.
 
 **Wat dit niet dekt:**
 
@@ -490,7 +517,8 @@ regel:
   in die van 90, dan is het verschil een mens.
 - *De ochtend erna.* Kwam er gisteren maar een klant, dan zegt de stand van vandaag
   iets over die ene. En kwamen de boekingen van een dag allemaal via de campagne, of
-  geen van alle, dan zegt de teller het van iedereen die toen boekte.
+  geen van alle, dan zegt de teller het van iedereen die toen boekte. Voor de kliks
+  geldt hetzelfde: een dag met een klik en een reservering zegt iets over dat lid.
 - *Iedereen of niemand.* Meldde van een groep van vijf of meer iedereen zich aan, of
   juist niemand, dan zegt het aantal dat ook.
 - *Het echte aantal brieven.* Wijkt dat af van de stand van gisteren, dan meldde zich
@@ -573,7 +601,8 @@ pas na een expliciet integratiebesluit.
    aantal en nooit wie. Bij goedkeuren gaat de mail via RTMAIL naar wie er DAN
    in valt, met een afmeldregel erbij. De aanmelding zelf
    (`server/kern/marketing/aanmelding.js`) bewaart per zaak en per codenaam
-   alleen aan of uit en wanneer.*
+   alleen aan of uit, wanneer, en of het lid aan het begin van die dag al
+   aangemeld was.*
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
    ook als concept voor externe platforms (par. 3.1).
    *Stand op 20 december 2026: de Repurposer staat
@@ -627,7 +656,8 @@ pas na een expliciet integratiebesluit.
    verzending geteld; na "Toch openen" in de RTMAIL-lezer meldt de lezer een
    klik (`server/kern/marketing/kliks.js`). Alleen een bericht in het eigen
    postvak, van een zaak, met een link die echt in dat bericht staat, telt. De
-   zaak ziet per mail kliks en ontvangers, nooit wie; opens meten we niet. De
+   zaak ziet per mail kliks en ontvangers, nooit wie: de stand van gisteravond, en
+   onder de vijf geen getal (par. 3.3). Opens meten we niet. De
    Call Tracker (besluit 6.6a: campagnecode, alleen totalen) staat er ook: de
    manager maakt een campagnelink naar de Foodcourt of de Mall met een code
    erin (`server/kern/marketing/campagnes.js`). Een boeking of reservering via
@@ -649,7 +679,8 @@ pas na een expliciet integratiebesluit.
    *Stand op 20 december 2026, de rest van het marketingteam:*
    - *Newsletter: een derde draaiboek, `nieuwsbrief`, naar iedereen die zich
      bij de zaak aanmeldde (`server/kern/marketing/draaiboeken.js`). De PR
-     Plus-nieuwsbrief volgt dezelfde regel (besluit 6.6a).*
+     Plus-nieuwsbrief volgt dezelfde regel (besluit 6.6a), en deelt haar rem van
+     zeven dagen en haar maat (par. 3.2).*
    - *Escalation: een gastbericht met een spoedwoord (allergie, klacht,
      annuleren, geld terug...) krijgt in de melding aan de zaak het voorvoegsel
      "Spoed" met de woorden die hem raakten (`server/routes/member/terplaatse.js`).
@@ -659,7 +690,9 @@ pas na een expliciet integratiebesluit.
      geen nieuwe klok bij. Bij de andere uitgangen kan het niet: tot 22 december
      2026 kon men daar een moment kiezen dat niets deed. De planning toont
      voorstellen, de PR-klok en het publicatiemoment van de site samen, in de tijd
-     van de zaak (`server/kern/marketing/studio.js`).*
+     van de zaak (`server/kern/marketing/planning.js`). Bij elke post op de klok
+     staat waar hij terug te nemen is: op de balie als hij daar vandaan komt, en
+     anders in de PR-kamer.*
      *Op het moment zelf vraagt de klok alles opnieuw: mag deze zaak op De Salon,
      staat de Salon voor haar aan, is haar profiel compleet, en is het beeld er
      nog en nog toegestaan. Zo niet, dan gaat de post niet naar buiten en blijft
@@ -670,6 +703,20 @@ pas na een expliciet integratiebesluit.
      plaatsen (`server/kern/salon/gepland.js`, `test/prplus-klok.pg.test.js`). Een
      nieuwsbrief aan niemand wordt geweigerd en kost de zaak geen week wachten; bij
      een geschorste zaak kan niemand zich aanmelden, wel afmelden.*
+     *Een post die te laat aan de beurt komt, bijvoorbeeld na een stilstand van de
+     server, gaat tot zes uur na zijn moment alsnog; is het tien minuten of meer,
+     dan zegt de balie hoeveel later hij ging. Daarna gaat hij niet meer vanzelf:
+     hij blijft staan met de reden, en de manager kiest een nieuw moment of haalt
+     hem weg. "Vanavond livemuziek" van eergisteren komt zo niet meer op De Salon.*
+     *Het scherm stuurt een gekozen moment met tijdzone, en de server weigert er een
+     zonder (`server/kern/marketing/moment.js`): de PR-kamer plande tot 27 december
+     2026 op de klok van de server, dus een uur naast wat de manager koos. Het logboek
+     van de zaak noemt het moment in de tijd van de zaak. Hetzelfde plan staat er een
+     keer, ook na een dubbele klik of met twee servers
+     (`server/routes/supplier/prplus-plan.js`). Een tegengehouden post kan in de
+     PR-kamer opnieuw; het formulier zegt dan dat het zijn nieuwe versie is, en alleen
+     dan gaat de oude uit de lijst. De geplande posts hebben een eigenaar
+     (`server/kern/salon/planning.js`).*
    - *Comment & DM Agent: per reactie op een Salon-post van de zaak waarop de
      zaak nog niet antwoordde, een antwoordconcept op de balie, met spoedvlag.
      Na goedkeuren staat het antwoord onder de reactie, onder de naam van de
@@ -679,7 +726,8 @@ pas na een expliciet integratiebesluit.
      dagen bij meer leden opkwamen dan de veertien dagen ervoor, alleen vanaf
      drie verschillende leden en als aantal leden.*
    - *Audience Researcher: klanten, volgers en aanmeldingen in aantallen;
-     onder vijf klanten geen verdeling, omdat een klein getal een mens aanwijst.*
+     onder vijf klanten geen verdeling, en bij een tot en met vier aanmeldingen
+     geen aantal, omdat een klein getal een mens aanwijst.*
    - *Graphic Designer (`server/kern/marketing/beeld.js`): bij een Salon-voorstel
      een beeld kiezen uit de eigen foto's, het RTG-campagnebeeld en beeld dat een
      andere zaak voor iedereen op De Salon zette (altijd met haar naam in de
@@ -920,7 +968,11 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   bestaat niet. *Sinds 22 december 2026 staat dat ook op zijn facturenscherm*
   (`public/apps/leverancier/leverancier-34b.js`): bij een factuur op rekening
   staat of hij open is en tot wanneer, met de knop "Betaald" of "Toch niet
-  betaald". Drie zinnen op de balie stuurden de manager daar al heen, en er was
+  betaald". Sinds 27 december 2026 zegt hij ook dat de klant nog geld terugkrijgt, of
+  dat een creditnota het hele bedrag dekt: tot dan las een klant met geld tegoed "te
+  betalen uiterlijk". De stand wordt op een plek uit het saldo gerekend
+  (`server/kern/facturatie/stand.js`), en de zaak, het lid en de PDF lezen dezelfde.
+  Drie zinnen op de balie stuurden de manager daar al heen, en er was
   alleen een PDF-knop. Houdt Werk OS er een deelbetaling, afspraak of herinnering
   op bij, dan zegt het scherm dat in plaats van een knop die geweigerd wordt.
 - **Invoice Chasing — basis er.** `kern/onderneming/debiteuren.js` geeft een
@@ -1022,25 +1074,38 @@ Vraag 2 van par. 6.8 besliste de eigenaar op 21 december 2026: **Werk OS
 **Invoice Writer** op de balie (`kern/facturatie/plan.js`,
 `POST /api/supplier/marketing/finance/factuur`); geboekt wordt pas na
 goedkeuren, en wat er geboekt wordt is het concept zoals het op de balie stond.
-Twee dingen klopten daar niet, en zijn op 22 december 2026 hersteld:
+Drie dingen klopten daar niet, en zijn op 22 en 27 december 2026 hersteld:
 
 - *De prijs is inclusief btw, en dat staat er ook.* De kaart zei "Totaal zonder
   btw" terwijl dit huis een stukprijs inclusief rekent (`kern/regelsom.js`). Wie
   240 euro zonder btw goedkeurde, stuurde dus een factuur van 240 euro inclusief.
-  Een opdracht of een ouder voorstel dat over een prijs zonder btw praat, wordt nu
-  teruggegeven met die reden. "1.200 euro" is twaalfhonderd; wat op twee manieren
-  te lezen is ("1 200 euro") wordt niet geraden.
+  Een opdracht, een ouder voorstel of een omschrijving op de balie die over een prijs
+  zonder btw praat, wordt teruggegeven met die reden, hoe het er ook staat: "excl. 21%
+  btw", "100 euro netto" of "btw komt er nog bij" (`kern/facturatie/zonderbtw.js`,
+  27 december 2026). "1.200 euro" is twaalfhonderd; wat op twee manieren te lezen is
+  ("1 200 euro") wordt niet geraden.
+- *Een aantal wordt net zo streng gelezen als een bedrag (27 december 2026).* Elk getal
+  voor "dagen" of "uur" was een aantal: 500 euro met een betaaltermijn van 30 dagen werd
+  een voorstel van 15.000 euro, en van "2,5 uur" bleef de 5 over. Nu telt een aantal
+  alleen als de prijs per stuk is ("3 uur consult a 80 euro", "3 x 80 euro"); anderhalf
+  uur wordt een regel met de prijs van dat anderhalve uur. Wat op twee manieren te lezen
+  is, gaat terug met een zin die zegt hoe het wel moet, en een termijn, datum of tijd
+  blijft in de omschrijving staan (`kern/facturatie/opdracht.js` en `getallen.js`).
 - *Op rekening is nog niet betaald.* De factuurmotor zag de betaalwijze `factuur`
   als bewijs van betaling, dus elke factuur die een zaak zelf maakte stond meteen
   op betaald en kwam nooit op de debiteurenlijst of bij de Invoice Chaser. Hij
   staat nu open met een uiterste datum, en de klant hoort die datum in zijn RTMAIL,
   op de PDF en bij zijn facturen. Wat voor die dag al op betaald stond, is niet
-  veranderd; de manager kan het op het facturenscherm zelf weer openzetten.
+  veranderd; de manager kan het op het facturenscherm zelf weer openzetten. Meldt een
+  andere zaak in de handelsketen dat zij een inkoopfactuur voldaan heeft, dan staat die
+  dag op de factuur bij beide zaken; op betaald zet alleen de verkoper haar
+  (`kern/facturatie/koperopgave.js`, 27 december 2026).
 
 De hele weg, van opdracht tot aangekomen herinnering, staat in
 `test/marketing-factuurketen.test.js`; het scherm in `test/leverancier-facturen.e2e.js`.
 De **PR Plus-nieuwsbrief** gaat alleen nog naar leden die zich bij de zaak
-aanmeldden, met dezelfde afmeldregel als de draaiboeken; het overzicht telt
+aanmeldden, met dezelfde afmeldregel als de draaiboeken en met een rem en een
+maat die zij met het draaiboek Nieuwsbrief deelt (par. 3.2); het overzicht telt
 aangemelden, geen volgers. De **Invoice Chaser** slaat facturen over waarop
 Werk OS de laatste veertien dagen al herinnerde.
 
@@ -1297,7 +1362,9 @@ reacties onder de post ziet het niet.
    entiteit uit een lijst en zet hij "Zaak laten meelezen" aan. De keuzelijsten
    daar beginnen bij wat er nu geldt: ze begonnen altijd bij de eerste keuze, en
    een klik zonder te kiezen zette de betaalwijze dan terug op extern en het
-   meelezen op uit. Losmaken is een eigen knop; een leeg veld is dat niet meer.
+   meelezen op uit. Losmaken is een eigen knop; een leeg veld is dat niet meer. Wie
+   dezelfde entiteit nog eens koppelt, leest dat er niets is gewijzigd en hoe het
+   meelezen nu staat (`server/bedrijf/entiteitbeeld.js`).
    `test/werkuitgaven.e2e.js` legt de hele keten in een echte browser.
    *Lek gevonden en gedicht, 22 december 2026: de brug onderneming-werkruimte.*
    Buiten `/api/bedrijf` om bestond een tweede weg naar een werkruimte:

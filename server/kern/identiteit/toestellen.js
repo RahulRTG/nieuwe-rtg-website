@@ -172,7 +172,7 @@ function maakToestellen({ db, save }) {
   }
 
   const ruim = (lidKey, behoud) => grens.ruimActief(bak(), lidKey, behoud);
-  const wisLid = (k) => grens.wisLid(eigen.kijk('toestelregister'), eigen.kijk('toesteluitdaging'), k);
+  const wisLid = (k) => grens.wisToestellen(eigen.kijk('toestelregister'), eigen.kijk('toesteluitdaging'), k);
 
   return { uitdaging, bind, noem, trekIn, naamVan, publiekeSleutelVan, lijst, wisLid, idVan, UITDAGING_MS, MAX_PER_LID };
 }

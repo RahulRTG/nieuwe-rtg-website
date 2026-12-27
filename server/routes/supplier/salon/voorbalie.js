@@ -25,7 +25,7 @@ module.exports = (kern, { teLang }) => {
     const nee = teLang(tekst);
     if (nee) return nee;
     if (geplandVan(supplier.code).filter((c) => c.status === 'gepland').length >= MAX_GEPLAND) return { error: 'er staan al ' + MAX_GEPLAND + ' Salon-posts gepland' };
-    planning.voegToe(supplier.code, { id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
+    planning.zetErbij(supplier.code, { id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
       titel: null, geldigTot: null, photo: photo || null, photoVan: photoVan || null, publiceerOp: op, status: 'gepland',
       door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null });
     save();

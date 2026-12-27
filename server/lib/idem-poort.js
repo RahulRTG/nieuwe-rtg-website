@@ -129,7 +129,7 @@ function maakIdemPoort(opties) {
     const vensterMs = uitKop ? (naAuth && naAuth.vensterMs ? naAuth.vensterMs(req) : ttl) : VENSTER_MS;
 
     const id = opslagsleutel(req, sleutel);
-    const afdruk = afdrukVan(req.body);
+    const afdruk = naAuth && naAuth.afdruk ? naAuth.afdruk(req) : afdrukVan(req.body);
 
     const eerder = kast.haal(id);
     if (eerder) {

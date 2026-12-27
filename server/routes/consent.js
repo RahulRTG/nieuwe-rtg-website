@@ -6,30 +6,34 @@ module.exports = (kern) => {
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
   const sleutelBepaling = require('../lib/idem-sleutelbepaling');
-  const { TTL_MS } = require('../lib/idem-kast');
+  const { TTL_MS, afdrukVan } = require('../lib/idem-kast');
   const { STANDAARD_TTL } = require('../lib/dubbeltikkast');
   function legacySleutel(req) {
     const kop = sleutelBepaling.sleutelVan(req), b = req.body || {};
     if (kop) return { sleutel: kop, vensterMs: TTL_MS };
     const lang = typeof b.idempotentieSleutel === 'string' ? b.idempotentieSleutel :
       typeof b.idem === 'string' ? b.idem : null;
-    if (lang) return { sleutel: lang, vensterMs: TTL_MS };
+    if (lang) return { sleutel: lang.trim(), vensterMs: TTL_MS };
     return { sleutel: require('../lib/dubbeltik').sleutelUit(req), vensterMs: STANDAARD_TTL };
   }
   const legacyOntvangst = require('../lib/idem-poort')({ naAutorisatie: {
     authority: req => req.documentAuthority(),
     sleutel: req => legacySleutel(req).sleutel,
-    vensterMs: req => legacySleutel(req).vensterMs
+    vensterMs: req => legacySleutel(req).vensterMs,
+    afdruk: req => {
+      const { idempotencyKey, ...inhoud } = req.body || {};
+      return afdrukVan(inhoud);
+    }
   } });
   const mutatieOntvangst = async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     if (req.path.toLowerCase().replace(/\/$/, '') === '/api/toestemming/intrek')
-      return req.body?.laag === 'rtg-drop' ? next() : legacyOntvangst(req, res, next);
+      return String(req.body?.laag || '') === 'rtg-drop' ? next() : legacyOntvangst(req, res, next);
     // Drop owns durable receipts; only legacy mutations use this window.
     if (String(req.body?.partij || '').startsWith('drop-lid:')) return next();
     try {
       const stand = await relatiesVan(req.session.key, context(req));
-      const relatie = stand?.relaties?.find(r => r.partij === req.body?.partij);
+      const relatie = stand?.relaties?.find(r => r.partij === String(req.body?.partij || ''));
       if (!stand?.ok || stand.storingen?.length || relatie?.rijen.some(r => r.laag === 'rtg-drop')) return next();
     } catch (_) { return next(); }
     return legacyOntvangst(req, res, next);

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:32:57.741Z",
-    "commit": "8a62181e4",
+    "op": "2026-12-27T01:17:36.950Z",
+    "commit": "ee3c8278a",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 9,
     "instrument": "scripts/planvorm.js",
     "node": "v26.15.0",
     "invoer": {
@@ -4685,7 +4685,7 @@
           {
             "domein": "taxi",
             "bestanden": 51,
-            "symbolen": 261,
+            "symbolen": 262,
             "stations": [
               "vraag",
               "resource",

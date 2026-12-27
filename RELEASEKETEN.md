@@ -68,7 +68,7 @@ op `main`. Bewijs: `test/release-workflow-bewijs.test.js`,
 4. **Native artefacten.** `eisKetenbesluit` geldt voor het OCI-pad; het native pad (`rtg-native-promotie-v1`) gaat er niet doorheen.
 5. **Het venster vóór de eerste keten.** Een draaiend image dat nooit door de keten ging, wordt door `live.sh deploy` niet overschreven (exit 65). De eerste adoptie vereist dus een bewuste handeling van de eigenaar; er is geen bypass ingebouwd.
 6. **Release-gate zelf.** `npm run release:gate` duurt langer dan 100 s in `Codecredentialregister`; een afgebroken run is niet "rood", maar ook niet groen. RELEASEKANDIDAAT.md noemt daarnaast de afbouwslot-blokkade (A1).
-7. **Uitgevoerd-regels staan ná de wissel.** `live.sh` schrijft `promotie.uitgevoerd` / `rollback.uitgevoerd` ná een geslaagde wissel; faalt het boek dan, dan eindigt het script met exit 70 maar wordt de wissel niet teruggedraaid. De regel `aangevraagd` (vóór de handeling, verankerd) is de fail-closed kant.
+7. **Uitgevoerd-regels staan ná de wissel.** `live.sh` schrijft `promotie.uitgevoerd` / `rollback.uitgevoerd` ná een geslaagde wissel; faalt het boek dan, dan eindigt het script met exit 70 maar wordt de wissel niet teruggedraaid. Of de host überhaupt kan ankeren (sleutels, Node 24.7 of nieuwer, bestemmingen) vraagt `deploy` wel vooraf, met `auditboek.js kan-ankeren`; een rollback wacht daar niet op. De regel `aangevraagd` (vóór de handeling, verankerd) is de fail-closed kant.
 
 ## Grens
 

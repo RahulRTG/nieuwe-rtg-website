@@ -44,18 +44,16 @@ function kandidaatHerkomst({ root = ROOT, document, publicKey, imageDigest, comm
     try { document = JSON.parse(bytes.toString('utf8')); }
     catch (e) { throw new Error('de getekende kandidaatherkomst is onleesbaar'); }
   }
-  let ankerBytes;
-  if (publicKey) ankerBytes = Buffer.from(publicKey);
-  else ankerBytes = releaseTrust.anchors(root).BUILD.bytes;
+  const anker = publicKey ? null : releaseTrust.anchors(root).BUILD;
   const controle = imageHerkomst.controleerHerkomst({ document,
-    publiekPem:ankerBytes, draait:imageDigest });
+    anker, publiekPem:publicKey, draait:imageDigest });
   if (!controle.ok) throw new Error('de getekende kandidaatherkomst faalt: ' + controle.klachten.join('; '));
   if (!document.bron || document.bron.commit !== commit || document.bron.werkboomSchoon !== true ||
       !document.releasebewijs || !release ||
       document.releasebewijs.inhoudSha256 !== release.inhoudSha256)
     throw new Error('de getekende kandidaatherkomst hoort niet bij deze commit en runtime-inhoud');
   return { canonicalSha256:sha256(Buffer.from(canon(document))),
-    buildKeySha256:sha256(ankerBytes), document };
+    buildKeySha256:anker ? anker.sha256 : sha256(Buffer.from(publicKey)), document };
 }
 
 function run(cmd, args, opties) {

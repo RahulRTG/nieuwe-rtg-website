@@ -7,10 +7,10 @@ const extern = require('../server/config/external-release');
 const releaseBewijs = require('../scripts/release-bewijs');
 const trust = require('../server/config/release-trust');
 const runnerTrust = require('../server/config/evidence-runner-trust');
-const meter = require('../scripts/lib/extern-meter');
+const { tekenMeting } = require('./lib/proefrunner');
 const imageHerkomst = require('../scripts/imageherkomst');
 const { canon } = require('../server/kern/bewijsvlak/canon');
-const { trustFixture } = require('./release-trust-fixture');
+const { trustFixture, tweedeAnkers, geheimen } = require('./release-trust-fixture');
 
 const COMMIT = 'a'.repeat(40);
 const HASH = 'b'.repeat(64);
@@ -69,31 +69,28 @@ function machineBewijs(naam, commit, status = 'PASS', sleutels = {}) {
       requestSha256, measurementId:'meter-'+naam,
       startedAt:'2026-09-04T12:00:00.000Z', finishedAt:'2026-09-04T12:00:01.000Z',
       observations:money[naam] || (naam === 'connectionRealtime' ? realtime : {}) };
-    meting.signature = crypto.sign(null, meter.signaturePayload(meting),
-      sleutels.runner.privateKey).toString('base64');
-    const runnerPem = sleutels.runner.publicKey.export({ type:'spki', format:'pem' });
+    meting.signature = tekenMeting(meting, { ed:sleutels.runner, ml:sleutels.runner.ml });
     rapport.requestSha256 = requestSha256;
-    rapport.gegevens = { runnerTrustVersion:'v1', runnerKeySha256:extern.sha256(runnerPem),
+    rapport.gegevens = { runnerTrustVersion:'v1', runnerKeySha256:sleutels.runnerSha256,
       responseSha256:crypto.createHash('sha256').update(canon(meting)).digest('hex'),
       externalMeasurement:meting };
   }
   if (naam === 'imageVulnerabilityScan') {
     const digest = 'sha256:' + 'd'.repeat(64);
-    const document = imageHerkomst.maakHerkomst({ image:'registry.example/rtg:candidate', digest,
+    const document = imageHerkomst.maakHerkomst({ anker:sleutels.buildAnker, image:'registry.example/rtg:candidate', digest,
       sbomBytes:Buffer.from('{"components":[]}'), sbomComponenten:0,
       bewijs:{ inhoudSha256:'e'.repeat(64), bestandAantal:1 },
       bron:{ commit, werkboomSchoon:true }, gemaakt:'2026-09-04T12:00:00.000Z' });
-    document.handtekening = { algoritme:'ed25519',
-      waarde:imageHerkomst.teken(document, sleutels.build.privateKey) };
-    const buildPem = sleutels.build.publicKey.export({ type:'spki', format:'pem' });
+    document.handtekening = { algoritme:sleutels.buildAnker.algoritme,
+      waarde:imageHerkomst.teken(document, sleutels.build) };
     rapport.gegevens = { imageDigest:digest, release:{ inhoudSha256:'e'.repeat(64), bestandAantal:1 },
       candidateProvenance:{ canonicalSha256:extern.sha256(Buffer.from(canon(document))),
-        buildKeySha256:extern.sha256(buildPem), document } };
+        buildKeySha256:sleutels.buildAnker.sha256, document } };
   }
   return Buffer.from(JSON.stringify(rapport) + '\n');
 }
 
-function groenDossier(commit = COMMIT, hashes = {}) {
+function groenDossier(commit = COMMIT, hashes = {}, ondertekenDomein = trust.ROLES.EVIDENCE.domain) {
   const bewijs = naam => ({ bestand:naam + '.bewijs', sha256:hashes[naam] || HASH });
   const controles = {};
   for (const naam of extern.ALLE_CONTROLES) {
@@ -103,12 +100,16 @@ function groenDossier(commit = COMMIT, hashes = {}) {
   controles.foundationMinderjarigen = { ...controles.foundationMinderjarigen,
     vrijgave:'OPEN', leeftijdscontrole:'PASS', moderatie:'PASS' };
   return {
-    formaat:extern.FORMAAT, ondertekenDomein:trust.ROLES.EVIDENCE.domain, geslaagd:true, commit,
+    formaat:extern.FORMAAT, ondertekenDomein, geslaagd:true, commit,
     goedgekeurdDoor:'Onafhankelijke beoordelaar', goedgekeurdAt:'2026-09-04T12:00:00.000Z',
     controles
   };
 }
 
+/* opties.hybride: de releaserollen die hier een tweede anker krijgen. Zo'n rol
+   tekent dan met beide sleutels, en op een Node die dat niet kan gooit dit.
+   opties.ongetekend: het dossier ligt klaar, maar niemand heeft getekend.
+   opties.runnerKeys.ml: ook de externe meetrunner tekent met twee sleutels. */
 function maakGetekendeVrijgave(root, opties = {}) {
   const commit = opties.commit || COMMIT;
   const releaseMap = path.join(root, '.release');
@@ -119,11 +120,15 @@ function maakGetekendeVrijgave(root, opties = {}) {
   const sleutels = opties.sleutels || crypto.generateKeyPairSync('ed25519');
   const trustKeys = trustFixture(root, { EVIDENCE:sleutels,
     ...(opties.buildKeys ? { BUILD:opties.buildKeys } : {}) });
-  const runnerKeys = opties.runnerKeys || crypto.generateKeyPairSync('ed25519');
+  if (opties.hybride) tweedeAnkers(root, trustKeys, opties.hybride);
+  const ankers = trust.anchors(root), stel = rol => ankers[rol].hybride
+    ? trust.authorizedPrivate(root, rol, geheimen(trustKeys, rol)) : trustKeys[rol].privateKey;
+  const build = stel('BUILD'), runnerKeys = opties.runnerKeys || crypto.generateKeyPairSync('ed25519');
   sleutels.runner = runnerKeys;
-  fs.writeFileSync(path.join(root, runnerTrust.relatiefPad('v1')),
-    runnerKeys.publicKey.export({ type:'spki', format:'pem' }));
-  const dossier = groenDossier(commit);
+  const runnerPad = path.join(root, runnerTrust.relatiefPad('v1'));
+  fs.writeFileSync(runnerPad, runnerKeys.publicKey.export({ type:'spki', format:'pem' }));
+  if (runnerKeys.ml) fs.writeFileSync(runnerPad.replace(/pub$/, 'mldsa87.pub'), runnerKeys.ml.publicKey.export({ type:'spki', format:'pem' }));
+  const dossier = groenDossier(commit, {}, ankers.EVIDENCE.domein);
   if (opties.moneyDisabled)
     for (const naam of extern.GELD_CONTROLES) dossier.controles[naam].status = 'OUT_OF_SCOPE';
   if (opties.wijzigDossier) opties.wijzigDossier(dossier);
@@ -132,7 +137,7 @@ function maakGetekendeVrijgave(root, opties = {}) {
     const status = dossier.controles[controle].status;
     const bytes = extern.MACHINE_CONTROLES.includes(controle)
       ? machineBewijs(controle, commit, status,
-        { runner:runnerKeys, build:trustKeys.BUILD })
+        { runner:runnerKeys, runnerSha256:runnerTrust.laad(root, 'v1').sha256, build, buildAnker:ankers.BUILD })
       : Buffer.from('extern bewijs voor ' + naam + '\n');
     fs.writeFileSync(path.join(bewijsMap, naam + '.bewijs'), bytes);
     hashes[naam] = extern.sha256(bytes);
@@ -140,9 +145,8 @@ function maakGetekendeVrijgave(root, opties = {}) {
   }
   const dossierBytes = Buffer.from(JSON.stringify(dossier, null, 2) + '\n');
   fs.writeFileSync(path.join(releaseMap, 'external-release.json'), dossierBytes);
-  const tekenSleutel = opties.tekenSleutel || sleutels.privateKey;
-  fs.writeFileSync(path.join(releaseMap, 'external-release.sig'),
-    trust.sign('EVIDENCE', dossierBytes, tekenSleutel) + '\n');
+  if (!opties.ongetekend) fs.writeFileSync(path.join(releaseMap, 'external-release.sig'),
+    trust.sign('EVIDENCE', dossierBytes, opties.tekenSleutel || stel('EVIDENCE')) + '\n');
   if (opties.runtimeBewijs !== false) maakRuntimeBewijs(root, opties.runtimeCommit || commit);
   return { dossier, dossierBytes, bewijsMap, sleutels, trustKeys, runnerKeys };
 }

@@ -197,16 +197,15 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
        latere go-live-proeven moeten deze S3- en alarmuitgangen werkelijk
        aanraken voordat een release READY kan worden. */
     /* Het auditboek eist in PostgreSQL-productie twee externe ankerbestemmingen en
-       een publieke ankersleutel (server/config/productie-auditboek.js): ook dat
+       twee publieke ankersleutels (server/config/productie-auditboek.js): ook dat
        zijn uitgangen die de eigenaar levert, dus de fixture geeft er testdoelen aan.
-       De sleutel is een wegwerpexemplaar; alleen het bestaan van een PEM wordt gekeurd. */
-    const ankerPub = path.join(tmp, 'audit-anker.pub');
-    fs.writeFileSync(ankerPub, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+       De sleutels zijn wegwerpexemplaren; de keuring leest ze echt. */
+    const ankerPub = require('./lib/auditanker-sleutels').publiekeEnv(tmp);
     fs.appendFileSync(envPad, [
       'RTG_ANKERPOST_URL=https://anker.voorbeeld.test/',
       'ERR_WEBHOOK_URL=https://alarm.example.test/rtg',
       'RTG_AUDIT_ANKER_DIRS=/srv/anker-a,/srv/anker-b',
-      'RTG_AUDIT_ANKER_PUBLIC_KEY_FILE=' + ankerPub,
+      ...Object.entries(ankerPub).map(([naam, pad]) => naam + '=' + pad),
       'RTG_MEDIA_BACKEND=s3',
       'RTG_MEDIA_S3_BUCKET=rtg-productie-media',
       'RTG_MEDIA_S3_KEY=fixture-access-key',

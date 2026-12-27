@@ -73,9 +73,11 @@ De beveiliging wordt in de CI en de testsuite continu bewaakt:
   unhandledRejection laat de suite falen.
 - **Stuklijst en herkomst** (`scripts/imageherkomst.js`): elke gepubliceerde
   release krijgt een SBOM (CycloneDX 1.5) uit het image zelf, met een
-  Ed25519-handtekening die de stuklijst, het image-digest en de bron aan elkaar
-  bindt. Onderzoekers die willen weten wat er in een draaiende versie zit,
-  kunnen die opvragen; controleren kan met `npm run imageherkomst:controle`.
+  handtekening die de stuklijst, het image-digest en de bron aan elkaar bindt:
+  Ed25519, en ML-DSA-87 erbij zodra de bouwrol dat tweede anker heeft
+  (`deploy/TRUST.md`; vandaag nog niet). Onderzoekers die willen weten wat er in
+  een draaiende versie zit, kunnen die opvragen; controleren kan met
+  `npm run imageherkomst:controle`.
   Wat het niet is: Sigstore. Er is geen transparantielogboek en geen derde
   partij die meekijkt.
 

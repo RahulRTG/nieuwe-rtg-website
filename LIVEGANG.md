@@ -2,7 +2,7 @@
 
 Dit is de enige ondersteunde productieroute voor RTG. Een release wordt in CI
 op exact één schone commit getest, als unieke kandidaat gepubliceerd en aan
-zijn registrydigest, SBOM en Ed25519-herkomst gebonden. De productiehost keurt
+zijn registrydigest, SBOM en ondertekende herkomst gebonden. De productiehost keurt
 precies dat image in een geïsoleerde omgeving. Pas na `PRODUCTION_STATUS=READY`
 en een afzonderlijk ondertekend promotiebesluit mag datzelfde immutable image
 de actieve release vervangen.
@@ -176,7 +176,7 @@ npm run live:golive
 npm run live:owner
 npm run live:golive          # nu volledig groen, zonder bootstrapdeur
 npm run productie:status       # moet exact PRODUCTION_STATUS=READY melden
-npm run promotie:teken         # aparte Ed25519-promotiesleutel + besluitreferentie
+npm run promotie:teken         # aparte promotiesleutel(s) + besluitreferentie
 npm run promotie:controle
 npm run live:deploy            # gebruikt alleen bewezen digestrefs; bouwt niets
 npm run live:probe
@@ -188,6 +188,11 @@ externe dossiers (`RTG:EXTERNAL-EVIDENCE:v1`) en `RTG_PROMOTION_SIGN_KEY` het
 menselijke promotiebesluit (`RTG:PROMOTION:v1`). De publieke ankers staan in
 `deploy/release-sleutel.pub`, `deploy/evidence-sleutel.pub` en
 `deploy/promotie-sleutel.pub`; ze moeten alle drie bestaan en verschillend zijn.
+Heeft een rol daarnaast een ML-DSA-87-anker (`deploy/<rol>-sleutel.mldsa87.pub`), dan
+tekent zij met twee sleutels onder het v2-domein, dus ook met `RTG_<ROL>_SIGN_KEY_PQ`.
+Dat vraagt Node 24.7 of nieuwer op de machine van de ondertekenaar, en het dossier
+noemt dan `RTG:EXTERNAL-EVIDENCE:v2`. `npm run productie:status` zegt per rol waarmee
+zij tekent.
 Private keys horen uitsluitend in de bijbehorende secret store, nooit in de
 appomgeving, Git, terminaluitvoer of bewijsbundles. De buildjob krijgt alleen
 de build-private-key. Zie [trust-bootstrap en migratie](deploy/TRUST.md).
@@ -210,10 +215,11 @@ npm run extern:bewijs -- beeldscan
 npm run extern:bewijs -- realtime       # aanvullend TURN-bewijs, geen dossiercontrole
 ```
 
-De runner moet Ed25519-ondertekende `rtg-external-measurement-v2`-JSON
+De runner moet ondertekende `rtg-external-measurement-v2`-JSON
 teruggeven met exact de aangevraagde `control`, releasecommit en unieke
 `correlationId`. `v1` wijst uitsluitend naar het gecommitte
-`deploy/evidence-runner-v1.pub`; een los sleutelpad uit de runtime wordt
+`deploy/evidence-runner-v1.pub` en, met een tweede sleutel, naar
+`deploy/evidence-runner-v1.mldsa87.pub`; een los sleutelpad uit de runtime wordt
 geweigerd. De oorspronkelijke runnerhandtekening wordt bij dossiercontrole
 opnieuw tegen dat anker geverifieerd, onafhankelijk van de evidence-signer.
 Het script weigert onbekende velden en bewaart uitsluitend

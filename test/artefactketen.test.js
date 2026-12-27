@@ -173,7 +173,7 @@ const NEP_BRON = fs.readFileSync(path.join(__dirname, 'lib', 'nep-docker.js'), '
 const REPO = path.join(__dirname, '..');
 function cliWortel(t) {
   const w = wortel(t);
-  for (const f of ['scripts/artefactketen.js', 'scripts/lib/artefactketen.js', 'scripts/lib/artefacttest.js', 'server/config/release-trust.js', 'test/artefact-image.test.js']) {
+  for (const f of ['scripts/artefactketen.js', 'scripts/lib/artefactketen.js', 'scripts/lib/artefacttest.js', 'server/config/release-trust.js', 'server/lib/hybride-handtekening.js', 'test/artefact-image.test.js']) {
     fs.mkdirSync(path.dirname(path.join(w.root, f)), { recursive: true });
     fs.copyFileSync(path.join(REPO, f), path.join(w.root, f));
   }

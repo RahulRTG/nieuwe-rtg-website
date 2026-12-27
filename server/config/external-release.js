@@ -10,6 +10,10 @@ const { FORMAAT, MAX_DOSSIER_BYTES, MAX_BEWIJS_BYTES, ALLE_CONTROLES,
   fout, netteTekst, geldigMoment, veiligeBestandsnaam, controleerStructuur } = require('./external-release-schema');
 
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+/* Waarom een handtekening niet telt. Een Node die ML-DSA-87 niet kan nakijken heeft
+   geen valse handtekening gezien, maar goedgekeurd heeft hij evenmin iets. */
+const NIET_NA_TE_KIJKEN = 'runtime-kan-ml-dsa-87-niet-nakijken:node-24.7-of-nieuwer';
+const TELT_NIET = Object.freeze({ HYBRIDE_RUNTIME:NIET_NA_TE_KIJKEN, ALLEEN_ED25519:'handtekening-mist-ml-dsa-87' });
 
 function leesRegulier(bestand, maximum) {
   const vlaggen = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0);
@@ -36,24 +40,17 @@ function controleerBestanden({ dossierPad, handtekeningPad, bewijsRoot, sleutelP
     let dossier;
     try { dossier = JSON.parse(dossierBytes.toString('utf8')); }
     catch (e) { return fout('dossier-onleesbaar'); }
-    const structuur = controleerStructuur(dossier, releaseCommit, vereisteControles,
-      { eisFoundationOpen });
-    if (!structuur.ok) return structuur;
-
     if (!trustRoot || path.resolve(sleutelPad) !== path.resolve(trustRoot, trust.ROLES.EVIDENCE.publicFile))
       return fout('verkeerd-evidence-vertrouwensanker');
     let ankers;
     try { ankers = trust.anchors(trustRoot); } catch (e) { return fout('vertrouwensanker-ontbreekt'); }
-    const sleutelBytes = ankers.EVIDENCE.bytes;
-    let sleutel;
-    try { sleutel = crypto.createPublicKey(sleutelBytes); }
-    catch (e) { return fout('vertrouwenssleutel-ongeldig'); }
-    if (sleutel.asymmetricKeyType !== 'ed25519') return fout('vertrouwenssleutel-niet-ed25519');
-    const handtekeningTekst = leesRegulier(handtekeningPad, 1024).toString('ascii').trim();
-    if (!/^[A-Za-z0-9+/]{86}==$/.test(handtekeningTekst)) return fout('handtekening-ongeldig');
-    const handtekening = Buffer.from(handtekeningTekst, 'base64');
-    if (handtekening.length !== 64 || !trust.verify('EVIDENCE', dossierBytes, handtekeningTekst, sleutel))
-      return fout('handtekening-klopt-niet');
+    const anker = ankers.EVIDENCE;
+    const structuur = controleerStructuur(dossier, releaseCommit, vereisteControles,
+      { eisFoundationOpen, domein:anker.domein });
+    if (!structuur.ok) return structuur;
+    const handtekeningTekst = leesRegulier(handtekeningPad, trust.MAX_HANDTEKENING).toString('ascii').trim();
+    const getekend = trust.beoordeel('EVIDENCE', dossierBytes, handtekeningTekst, anker);
+    if (!getekend.ok) return fout(TELT_NIET[getekend.code] || 'handtekening-klopt-niet');
 
     const bewijsMapStat = fs.lstatSync(bewijsRoot);
     if (!bewijsMapStat.isDirectory() || bewijsMapStat.isSymbolicLink())
@@ -74,11 +71,12 @@ function controleerBestanden({ dossierPad, handtekeningPad, bewijsRoot, sleutelP
     const foundation = dossier.controles && dossier.controles.foundationMinderjarigen;
     return { ok:true, reden:'ondertekend-bewijs-geldig', commit:structuur.commit,
       dossierSha256:sha256(dossierBytes), handtekeningSha256:sha256(Buffer.from(handtekeningTekst, 'ascii')),
-      sleutelSha256:sha256(sleutelBytes), bewijsBestanden:bestanden, moneyMode,
+      sleutelSha256:anker.sha256, bewijsBestanden:bestanden, moneyMode,
       foundation:foundation ? { vrijgave:foundation.vrijgave,
         leeftijdscontrole:foundation.leeftijdscontrole, moderatie:foundation.moderatie } : null };
   } catch (e) {
     if (e && ['ENOENT', 'ENOTDIR'].includes(e.code)) return fout('bewijsbestand-ontbreekt');
+    if (trust.isRuntimeFout(e)) return fout(NIET_NA_TE_KIJKEN);
     if (e && /^(?:machine-|runner-|image-|rail-|geldketen-|lokaal-)/.test(String(e.message || '')))
       return fout(e.message);
     return fout('bewijsbestand-onbruikbaar');

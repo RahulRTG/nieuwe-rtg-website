@@ -49,6 +49,12 @@ controleert de geïnstalleerde bytes opnieuw. Herhaald stagen mag alleen als de
 bestaande directory nog exact klopt. Stage wijzigt geen launchd-service of
 actieve releaseverwijzing. Runtimegegevens en secrets horen buiten het pakket.
 
+Heeft de BUILD-rol een tweede anker ([TRUST.md](TRUST.md)), dan leest `attest`
+twee secrets en vragen `verify` en `stage` beide handtekeningen. Een vorig
+pakket dat nog met alleen Ed25519 getekend is, is dan geen rollbackdoel meer
+totdat de bouwrol precies die bytes met `attest` opnieuw tekent. Dat is een
+uitdrukkelijke handeling; het pakket zelf verandert er niet van.
+
 ## Productievoorwaarden blijven gelden
 
 Een succesvolle BUILD-signature is geen EVIDENCE-attestatie of PROMOTION.

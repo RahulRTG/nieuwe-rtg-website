@@ -15,4 +15,4 @@ function bevestigdeBoeking(antwoord, beweging) {
     ? bewijs : null;
 }
 
-module.exports = { bevestigdeBoeking };
+module.exports = { bevestigdeBoeking, boekingstijdGeldig };

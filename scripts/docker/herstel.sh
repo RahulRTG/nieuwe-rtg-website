@@ -21,6 +21,12 @@
 # voor die wissel laat de bestaande gegevens intact. Code 74 is de enige die
 # iets anders zegt: de wissel was begonnen en is niet afgemaakt.
 #
+# WAT HET HERSTEL VERVANGT WORDT NIET GEWIST. Een gekeurde set kan nog steeds de
+# verkeerde zijn, en dan is de stand van net ervoor het enige dat er is. De oude
+# database blijft staan als <naam>_voor_herstel_<tijd> en elk vervangen bestand als
+# voor-herstel-<tijd>.<naam>. Dat kost ruimte en het zijn persoonsgegevens; de
+# laatste regels noemen daarom de grootte en de opdracht die ze opruimt.
+#
 # HET GROOTBOEK van de motor (RTG_BACKUP_MOTOR_DIR) wordt nooit gewist en nooit
 # stil vervangen. RTG_RESTORE_GELD zegt wat er mag:
 #   auto      staat er nog geen grootboek, dan komt dat van de set er. Staat er
@@ -33,7 +39,10 @@
 # horen; ontbreekt er een, dan komt hij uit de sleutelset
 # (RTG_RESTORE_SLEUTELSET_DIR) of stopt het herstel: gegevens terugzetten die
 # daarna niemand kan lezen is geen herstel. Met RTG_RESTORE_SLEUTELS=behoud gaat
-# het toch door met de sleutels die er liggen.
+# het toch door met de sleutels die er liggen. De sleutels uit env.productie
+# (RTG_RESTORE_ENV_FILE) worden met de laatste sleutelset vergeleken; dat geeft een
+# waarschuwing en geen weigering, want dat bestand is na het herstel nog te
+# verbeteren zonder dat er iets verloren gaat.
 set -eu
 umask 077
 
@@ -57,6 +66,8 @@ umask 077
 : "${RTG_RESTORE_GELD:=auto}"
 : "${RTG_RESTORE_SLEUTELS:=controleer}"
 : "${RTG_RESTORE_SLEUTELSET_DIR:=}"
+: "${RTG_RESTORE_ENV_FILE:=}"
+: "${RTG_RESTORE_COMPOSE:=}"
 
 ENVELOP_ROL=herstel
 HIER="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
@@ -252,7 +263,67 @@ beslis_sleutels() {
   envelop_stop 78 "deze sleutelbestanden ontbreken in de datamap of zijn andere dan bij de set: $sleutel_namen. Zonder die sleutels is de teruggezette inhoud niet te lezen; er is niets aangeraakt. Geef de sleutelset op (RTG_RESTORE_SLEUTELSET_DIR), of kies uitdrukkelijk RTG_RESTORE_SLEUTELS=behoud"
 }
 
+# Een sleutelset (zijn manifest) of het bewijsstuk ervan tegen de set houden die wordt
+# teruggezet: de laatste van ervoor telt, en anders de eerste van erna.
+weeg_sleutelset() {
+  ws_s="$(envelop_veld "$1" stempel)" || return 0
+  envelop_is_stempel "$ws_s" || return 0
+  if envelop_voor "$RTG_RESTORE_STAMP" "$ws_s"; then
+    if [ -z "$bo_na" ] || envelop_voor "$ws_s" "$bo_na"; then bo_na="$ws_s"; bo_na_stuk="$1"; fi
+  elif [ -z "$bo_voor" ] || envelop_voor "$bo_voor" "$ws_s"; then bo_voor="$ws_s"; bo_voor_stuk="$1"; fi
+}
+
+# Heeft env.productie de sleutels van toen deze set is gemaakt? Het manifest van de set
+# weet dat niet: de sidecar kent die sleutels met opzet niet. Wel vast ligt het in
+# een sleutelset en in het ondertekende bewijsstuk daarvan. Een sleutelset van NA de
+# set bewijst niets over een sleutel die ertussen is gewisseld, en is dus nooit
+# 'gelijk'. Zet omgeving_verslag.
+beslis_omgeving() {
+  omgeving_verslag=niet-vergeleken; bo_voor=''; bo_na=''
+  if [ -z "$RTG_RESTORE_ENV_FILE" ] || [ ! -r "$RTG_RESTORE_ENV_FILE" ]; then bo_zin='env.productie is hier niet te lezen'
+  else
+    # Een opgegeven sleutelset kan een ander register hebben geladen.
+    envelop_register_laad "/backups/sleutels/$RTG_RESTORE_STAMP.sleutels.tar" || true
+    for bo_f in /backups/uitvoeringen/*-sleutelset.uitvoering; do
+      if [ -r "$bo_f" ] && envelop_eigen_kopie "$bo_f"; then
+        bo_f="$ENVELOP_KOPIE/$(basename "$bo_f")"
+        if envelop_stuk_echt "$bo_f" "$ENVELOP_UITVOERING_KOP" stempel && [ "$(envelop_veld "$bo_f" uitslag)" = geslaagd ]; then weeg_sleutelset "$bo_f"; fi
+      fi
+    done
+    if [ -n "$RTG_RESTORE_SLEUTELSET_DIR" ] && envelop_controleer_sleutelset "$RTG_RESTORE_SLEUTELSET_DIR"; then weeg_sleutelset "$ENVELOP_SLEUTELSET_MANIFEST"; fi
+    bo_zin='er is geen echte sleutelset of bewijsstuk daarvan gevonden'
+    if [ -n "$bo_voor$bo_na" ]; then
+      if [ -n "$bo_voor" ]; then bo_stempel="$bo_voor"; bo_van="$bo_voor_stuk"; else bo_stempel="$bo_na"; bo_van="$bo_na_stuk"; fi
+      bo_zin="de sleutelset van $bo_stempel legt de sleutels uit env.productie niet of niet allemaal vast"
+      grep '^omgevingssleutel=' "$bo_van" > "$ENVELOP_WERK/omgeving.nodig" || true
+      if [ -s "$ENVELOP_WERK/omgeving.nodig" ] && ! grep -q 'te-kort$' "$ENVELOP_WERK/omgeving.nodig"; then
+        if ! envelop_omgevingssleutels "$RTG_RESTORE_ENV_FILE" > "$ENVELOP_WERK/omgeving.nu"; then bo_zin='de controlegetallen van env.productie zijn niet te berekenen'
+        elif [ -n "$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu")" ]; then omgeving_verslag=afwijkend
+        elif [ -n "$bo_voor" ]; then omgeving_verslag=gelijk
+        else bo_zin="er is alleen een sleutelset van NA deze back-up ($bo_stempel). Die sleutels staan er allemaal in, maar een sleutel die ervoor is gewisseld ziet deze vergelijking niet"; fi
+      fi
+    fi
+  fi
+  case "$omgeving_verslag" in
+    gelijk) envelop_meld "env.productie bevat alle sleutels die in de sleutelset van $bo_stempel zitten, de laatste van voor deze back-up. Een sleutel die tussen die twee is gewisseld, ziet deze vergelijking niet." ;;
+    afwijkend)
+      bo_mist="$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu" | sed 's/^omgevingssleutel=\([A-Z_]*\) .*/\1/' | sort -u)"
+      bo_erna=''; if [ -z "$bo_voor" ]; then bo_erna=' Die sleutelset is van NA deze back-up: de sleutel kan ook van later zijn, en een die ervoor is gewisseld ziet deze vergelijking niet.'; fi
+      bo_namen="$(printf '%s\n' "$bo_mist" | grep -vx RTG_SECRET | tr '\n' ' ')" || true
+      if [ -n "$bo_namen" ]; then
+        envelop_waarschuw "LET OP: env.productie mist een sleutel die wel in de sleutelset van $bo_stempel zit: ${bo_namen}(de waarde van _KEY of een uit _RING). Wat daarmee is versleuteld gaat na dit herstel niet open. Haal de oude waarde uit die sleutelset en zet hem in de ring (deploy/HERSTELKIT.md).$bo_erna"
+      fi
+      # Voor deze sleutel bestaat geen ring (scripts/sessiesleutel.js).
+      if [ "$bo_namen" != "$(printf '%s\n' "$bo_mist" | tr '\n' ' ')" ]; then
+        envelop_waarschuw "LET OP: RTG_SECRET_KEY in env.productie is een andere dan in de sleutelset van $bo_stempel. Voor deze sleutel is er geen ring. Zet de oude waarde terug in RTG_SECRET_KEY, of houd de nieuwe (altijd als de oude gelekt kan zijn) en draai na het herstel, met de app stil, 'npm run sessiesleutel -- --afronden' met de oude waarde in RTG_SECRET_KEY_OUD (DATALEK.md).$bo_erna"
+      fi ;;
+    *) envelop_waarschuw "de sleutels in env.productie zijn NIET vergeleken: $bo_zin. Of ze bij deze set horen, blijkt pas als de app start en een echte naam toont." ;;
+  esac
+}
+
 houders='-'
+omgeving_verslag='-'
+rijen_toen=''
 geld_doe=laat; geld_verslag='-'; sleutel_namen=''; sleutel_verslag='-'
 geld="/backups/geld/$RTG_RESTORE_STAMP.json"
 # Eerst ALLES valideren en uitpakken; pas daarna raakt dit script de database
@@ -271,40 +342,45 @@ if [ "$soort" = hybride ]; then
     envelop_stop 65 "set $RTG_RESTORE_STAMP is afgekeurd: $ENVELOP_REDEN"
   envelop_meld "set $RTG_RESTORE_STAMP is echt en ongeschonden (register $ENVELOP_REGISTER_NR, handtekeningen $ENVELOP_ED_ALG + ML-DSA-87, elke byte gecontroleerd)"
 
-  sed -n '/^sleutelbestand=/p' "/backups/$RTG_RESTORE_STAMP.manifest" > "$ENVELOP_WERK/sleutels.nodig"
+  sed -n '/^sleutelbestand=/p' "$ENVELOP_MANIFEST" > "$ENVELOP_WERK/sleutels.nodig"
+  rijen_toen="$(envelop_veld "$ENVELOP_MANIFEST" rijen)" || rijen_toen=''
   open_envelop "$ENVELOP_WERK/sleutels" "set $RTG_RESTORE_STAMP"
 
-  # De ontsleutelde bestanden zijn zo groot als de set zelf. Past dat niet in
-  # de werkmap, dan stopt het hier, voor er iets is aangeraakt.
-  mkdir -p "$stage"
-  nodig_kb="$(find /backups/postgres /backups/app /backups/geld -maxdepth 1 -type f -name "$RTG_RESTORE_STAMP.*.pq.*" -exec du -k {} + 2>/dev/null | awk '{ n += $1 } END { print int(n) }')"
+  # De ontsleutelde bestanden zijn zo groot als de set zelf, het app-archief staat
+  # er ook nog uitgepakt naast, en van het deel dat opengaat liggen er even twee
+  # kopieen. Past dat niet in de werkmap, dan stopt het hier, voor er iets is
+  # aangeraakt.
+  mkdir -p "$stage" || envelop_stop 73 "de werkmap ${RTG_RESTORE_WORK_DIR:-/tmp} is voor uid $(id -u) niet te beschrijven"
+  nodig_kb="$(find /backups/postgres /backups/app /backups/geld -maxdepth 1 -type f -name "$RTG_RESTORE_STAMP.*.pq.*" -exec du -k {} + 2>/dev/null |
+    awk '{ n += $1; if ($2 ~ /^\/backups\/app\//) n += $1; if ($1 > g) g = $1 } END { print int(n + 2 * g) }')"
   vrij_kb="$(df -k "$stage" | awk 'NR == 2 { print int($4) }')"
   case "$nodig_kb:$vrij_kb" in *[!0-9:]*|:*|*:) nodig_kb=0; vrij_kb=1 ;; esac
   [ "$vrij_kb" -gt $((nodig_kb + nodig_kb / 4 + 65536)) ] ||
-    envelop_stop 73 "de werkmap $stage heeft $((vrij_kb / 1024)) MiB vrij en deze set vraagt ongeveer $(((nodig_kb + nodig_kb / 4 + 65536) / 1024)) MiB; wijs met RTG_RESTORE_WORK_DIR een map met genoeg ruimte aan (de klaartekst staat daar dan tijdelijk)"
+    envelop_stop 73 "de werkmap $stage heeft $((vrij_kb / 1024)) MiB vrij en deze set vraagt ongeveer $(((nodig_kb + nodig_kb / 4 + 65536) / 1024)) MiB; er is niets aangeraakt. Wijs een map met genoeg ruimte aan die van uid $(id -u) is: met RTG_RESTORE_WORK_HOST_DIR voor npm run live:restore, met RTG_RESTORE_WORK_DIR zonder Docker (de klaartekst staat daar dan tijdelijk)"
   if ! envelop_is_tmpfs "${RTG_RESTORE_WORK_DIR:-/tmp}"; then
     envelop_meld "de ontsleutelde set staat tijdens dit herstel in ${RTG_RESTORE_WORK_DIR:-/tmp} op schijf en niet in werkgeheugen; na afloop is hij daar weg"
   fi
 
   ontsleuteld_dump="$stage/database.dump"
-  envelop_open_delen "$dump.pq" "$ENVELOP_DB_DELEN" "$klassiek_prive" "$pq_prive" "$ontsleuteld_dump" "$wz" ||
-    envelop_stop 65 "de databasedump van $RTG_RESTORE_STAMP gaat niet open; er is niets aangeraakt"
+  envelop_open_delen "$dump.pq" "$ENVELOP_DB_DELEN" "$klassiek_prive" "$pq_prive" "$ontsleuteld_dump" "$wz" "$ENVELOP_LIJST" "postgres/$RTG_RESTORE_STAMP.dump.pq" ||
+    envelop_stop 65 "de databasedump van $RTG_RESTORE_STAMP gaat niet open${ENVELOP_REDEN:+ ($ENVELOP_REDEN)}; er is niets aangeraakt"
   dump="$ontsleuteld_dump"
   if [ "$ENVELOP_APP_DELEN" -gt 0 ]; then
     ontsleuteld_app="$stage/app.tar.gz"
-    envelop_open_delen "$app.pq" "$ENVELOP_APP_DELEN" "$klassiek_prive" "$pq_prive" "$ontsleuteld_app" "$wz" ||
-      envelop_stop 65 "het app-archief van $RTG_RESTORE_STAMP gaat niet open; er is niets aangeraakt"
+    envelop_open_delen "$app.pq" "$ENVELOP_APP_DELEN" "$klassiek_prive" "$pq_prive" "$ontsleuteld_app" "$wz" "$ENVELOP_LIJST" "app/$RTG_RESTORE_STAMP.tar.gz.pq" ||
+      envelop_stop 65 "het app-archief van $RTG_RESTORE_STAMP gaat niet open${ENVELOP_REDEN:+ ($ENVELOP_REDEN)}; er is niets aangeraakt"
     app="$ontsleuteld_app"
   else
     app="$stage/geen-app-archief"
   fi
   if [ "$ENVELOP_GELD_DELEN" -gt 0 ]; then
-    envelop_open_delen "$geld.pq" "$ENVELOP_GELD_DELEN" "$klassiek_prive" "$pq_prive" "$stage/geld.json" "$wz" ||
-      envelop_stop 65 "de geldstand van $RTG_RESTORE_STAMP gaat niet open; er is niets aangeraakt"
+    envelop_open_delen "$geld.pq" "$ENVELOP_GELD_DELEN" "$klassiek_prive" "$pq_prive" "$stage/geld.json" "$wz" "$ENVELOP_LIJST" "geld/$RTG_RESTORE_STAMP.json.pq" ||
+      envelop_stop 65 "de geldstand van $RTG_RESTORE_STAMP gaat niet open${ENVELOP_REDEN:+ ($ENVELOP_REDEN)}; er is niets aangeraakt"
     geld="$stage/geld.json"
   fi
   beslis_geld
   beslis_sleutels
+  beslis_omgeving
   # De privesleutels van de envelop hebben hun werk gedaan.
   envelop_wis "$ENVELOP_WERK/sleutels/envelop.prive.pem" "$ENVELOP_WERK/sleutels/envelop.kem.prive.pem"
 else
@@ -313,6 +389,8 @@ else
   else
     echo "[herstel] waarschuwing: set $RTG_RESTORE_STAMP is niet versleuteld en niet ondertekend; herstel op uitdrukkelijk verzoek" >&2
   fi
+  omgeving_verslag=niet-vergeleken
+  envelop_waarschuw "bij een set zonder manifest worden de sleutels van nu NIET vergeleken; of ze erbij horen, blijkt pas als de app start en een echte naam toont"
   [ -r "$dump.cms" ] && dump="$dump.cms"
   [ -r "$app.cms" ] && app="$app.cms"
   [ -r "$dump" ] || { echo "[herstel] PostgreSQL-dump ontbreekt: $dump" >&2; exit 66; }
@@ -388,11 +466,56 @@ blijft_staan() {
   return 1
 }
 
+# Onder deze naam staat de bestaande database alleen TIJDENS de wissel; zo vindt
+# een volgende poging hem terug. Daarna krijgt hij een eigen naam met de tijd.
 oude_db="${PGDATABASE}_voor_herstel"
 db_bestaat() {
   [ "$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres --command="SELECT count(*) FROM pg_database WHERE datname = '$1'")" = 1 ]
 }
 hernoem_db() { psql --no-psqlrc --quiet --dbname=postgres --set=ON_ERROR_STOP=1 --command="ALTER DATABASE \"$1\" RENAME TO \"$2\"" >/dev/null; }
+# Nooit een naam die er al is: ook wat een eerder herstel opzij zette blijft staan.
+bewaar_oude_db() {
+  bo_naam="${oude_db}_$(printf '%s' "$nu" | tr 'T' '_' | tr -d 'Z')"; bo_n=1
+  while db_bestaat "$bo_naam$([ "$bo_n" -eq 1 ] || echo "_$bo_n")"; do bo_n=$((bo_n + 1)); done
+  hernoem_db "$oude_db" "$bo_naam$([ "$bo_n" -eq 1 ] || echo "_$bo_n")"
+}
+
+# Wat dit en eerdere herstellen opzij hebben gezet, hoe groot het is en waarmee het
+# weg kan. Sleutels en het grootboek staan met opzet niet in de opruimopdracht: die
+# zijn niet opnieuw te maken.
+meld_opzij() {
+  mo_dbs="$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres \
+    --command="SELECT datname || ' ' || pg_database_size(datname) / 1048576 FROM pg_database WHERE left(datname, length('$oude_db')) = '$oude_db' ORDER BY 1")"
+  true > "$stage/opzij"
+  for pad in /app-data/voor-herstel-*; do
+    if [ ! -e "$pad" ] && [ ! -L "$pad" ]; then continue; fi
+    case "$pad" in *.key|*.ring) ;; *) printf '%s\n' "$pad" >> "$stage/opzij" ;; esac
+  done
+  [ -n "$mo_dbs" ] || [ -s "$stage/opzij" ] || return 0
+  envelop_meld "wat dit herstel verving is NIET gewist en staat ernaast, met wat eerdere herstellen achterlieten:"
+  printf '%s\n' "$mo_dbs" | while read -r mo_naam mo_mb; do [ -z "$mo_naam" ] || envelop_meld "  database $mo_naam ($mo_mb MiB)"; done
+  if [ -s "$stage/opzij" ]; then
+    mo_kb=0
+    while IFS= read -r pad; do
+      mo_kb=$((mo_kb + $(du -sk "$pad" | awk '{ print int($1); exit }')))
+      envelop_meld "  bestand ${pad#/app-data/}"
+    done < "$stage/opzij"
+    envelop_meld "  de bestanden samen: $((mo_kb / 1024)) MiB; op die schijf is nog $(df -k /app-data | awk 'NR == 2 { print int($4 / 1024) }') MiB vrij"
+  fi
+  envelop_meld "LET OP: dit zijn volledige persoonsgegevens. Ruim ze op zodra het herstel is goedgekeurd, en niet eerder:"
+  # live.sh geeft zijn eigen compose-opdracht mee; daarbuiten gelden de kale opdrachten.
+  mo_db='dropdb'; mo_rm='rm -rf --'; mo_map=/app-data
+  if [ -n "$RTG_RESTORE_COMPOSE" ]; then
+    mo_db="$RTG_RESTORE_COMPOSE exec postgres dropdb --username=$PGUSER"
+    mo_rm="$RTG_RESTORE_COMPOSE exec app rm -rf --"; mo_map=/app/server/data
+  fi
+  printf '%s\n' "$mo_dbs" | while read -r mo_naam mo_mb; do [ -z "$mo_naam" ] || envelop_meld "  $mo_db $mo_naam"; done
+  if [ -s "$stage/opzij" ]; then
+    # Tussen aanhalingstekens: een bestandsnaam mag de opdracht niet veranderen.
+    envelop_meld "  $mo_rm$(sed "s|^/app-data||; s/'/'\\\\''/g; s|.*| '$mo_map&'|" "$stage/opzij" | tr -d '\n')"
+  fi
+}
+
 if [ "$RTG_RESTORE_MODE" = proef ]; then
   nieuwe_db="${PGDATABASE}_herstelproef"
   echo "[herstel] controles geslaagd; herstelproef van $RTG_RESTORE_STAMP in de aparte database $nieuwe_db (de echte database blijft onaangeroerd)"
@@ -413,8 +536,6 @@ tabellen="$(psql --no-psqlrc --tuples-only --no-align --dbname="$nieuwe_db" \
 envelop_rijen_sql | psql --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 --dbname="$nieuwe_db" > "$stage/rijen" ||
   envelop_stop 70 "de rijen in de teruggezette database zijn niet te tellen"
 rijen="$(envelop_rijen_som "$stage/rijen")"
-rijen_toen=''
-if [ "$RTG_RESTORE_ENVELOP" = hybride ]; then rijen_toen="$(envelop_veld "/backups/$RTG_RESTORE_STAMP.manifest" rijen)"; fi
 if [ -z "$rijen_toen" ]; then rijen_toen=onbekend
 elif [ "$rijen" = "$rijen_toen" ]; then envelop_meld "$rijen rijen in $tabellen tabellen, precies zoveel als toen de back-up werd gemaakt"
 else
@@ -451,7 +572,9 @@ else
     cp "$geld" "$geld_nieuw"
     sync
   fi
-  dropdb --if-exists --force "$oude_db"
+  # Beide databases zijn er: een eerdere wissel is op het laatst afgebroken. Die
+  # oude stand is het origineel en blijft dus ook staan.
+  if db_bestaat "$oude_db"; then bewaar_oude_db; fi
 
   # De wissel. Vanaf hier is de set leidend; afbreken geeft code 74.
   wissel=1
@@ -468,24 +591,21 @@ else
     exit 70
   fi
   if [ -d "$app_nieuw" ]; then
-    # Alleen wat de set zelf vervangt wordt gewist, met de nevenbestanden van
-    # SQLite erbij: een oude -wal naast een teruggezette database is schade.
-    # Wat bewust niet in de back-up zit blijft staan. Hier stond "alles behalve
-    # de map backups", en dan wist een herstel ook de sleutels en de filmpjes
-    # van leden: juist datgene wat in geen enkele set zit en niet terugkomt.
-    # De rest hoort niet bij deze set en gaat opzij, zodat de app er niet mee
-    # verdergaat en er toch niets verdwijnt.
+    # Wat de set vervangt gaat opzij, met de nevenbestanden van SQLite erbij: een
+    # oude -wal naast een teruggezette database is schade. Wat bewust niet in de
+    # back-up zit blijft staan. Hier stond "alles behalve de map backups", en dan
+    # wist een herstel ook de sleutels en de filmpjes van leden: juist datgene wat
+    # in geen enkele set zit en niet terugkomt.
+    # De rest hoort niet bij deze set en gaat ook opzij, zodat de app er niet mee
+    # verdergaat en er toch niets verdwijnt. Die wordt apart genoemd: daarvan is
+    # er geen andere versie.
     for pad in /app-data/* /app-data/.[!.]*; do
       if [ ! -e "$pad" ] && [ ! -L "$pad" ]; then continue; fi
       naam="${pad#/app-data/}"
       if blijft_staan "$naam"; then continue; fi
       hoofd="${naam%-wal}"; hoofd="${hoofd%-shm}"; hoofd="${hoofd%-journal}"
-      if [ -e "$app_nieuw/$naam" ] || [ -e "$app_nieuw/$hoofd" ]; then
-        rm -rf -- "$pad"
-      else
-        mv -- "$pad" "/app-data/voor-herstel-$nu.$naam"
-        opzij="$opzij $naam"
-      fi
+      if [ ! -e "$app_nieuw/$naam" ] && [ ! -e "$app_nieuw/$hoofd" ]; then opzij="$opzij $naam"; fi
+      mv -- "$pad" "/app-data/voor-herstel-$nu.$naam"
     done
     if [ -n "$opzij" ]; then
       echo "[herstel] dit stond in de datamap en zit niet in de set; het is opzij gezet als voor-herstel-$nu.<naam> en niet gewist:$opzij"
@@ -509,17 +629,20 @@ else
     mv -- "$geld_nieuw" "$RTG_BACKUP_MOTOR_DIR/state.json"
   fi
   wissel=0
-  dropdb --if-exists --force "$oude_db" || envelop_waarschuw "de database van voor het herstel staat er nog als $oude_db; verwijder hem met dropdb"
+  if db_bestaat "$oude_db"; then
+    bewaar_oude_db || envelop_waarschuw "de database van voor het herstel houdt de naam $oude_db"
+  fi
 fi
 
 # Een regel die een mens kan lezen en een script kan uitlezen: dit is de
 # gemeten hersteltijd (RTO) van deze set op deze machine.
-echo "[herstel] verslag: stempel=$RTG_RESTORE_STAMP wijze=$RTG_RESTORE_MODE envelop=$soort duur-seconden=$(($(date -u +%s) - begin)) database-bytes=$database_bytes app-bytes=$app_bytes tabellen=$tabellen rijen=$rijen rijen-in-back-up=$rijen_toen geld=$geld_verslag sleutelbestanden=$sleutel_verslag sleutelhouders=$houders"
+echo "[herstel] verslag: stempel=$RTG_RESTORE_STAMP wijze=$RTG_RESTORE_MODE envelop=$soort duur-seconden=$(($(date -u +%s) - begin)) database-bytes=$database_bytes app-bytes=$app_bytes tabellen=$tabellen rijen=$rijen rijen-in-back-up=$rijen_toen geld=$geld_verslag sleutelbestanden=$sleutel_verslag omgevingssleutels=$omgeving_verslag sleutelhouders=$houders"
 if [ "$RTG_RESTORE_MODE" = proef ]; then
   echo "[herstel] proef geslaagd: $RTG_RESTORE_STAMP is terug te zetten; er is niets overschreven"
 else
   if [ "$geld_doe" != laat ]; then
     echo "[herstel] het grootboek is teruggezet: genesis $ENVELOP_GELD_GENESIS, verzegeld met sleutel $ENVELOP_GELD_SLEUTEL. RTG_MOTOR_EXPECT_GENESIS en motor_state_key moeten daarbij horen, anders start de motor niet."
   fi
+  meld_opzij || envelop_waarschuw "wat dit herstel opzij zette is niet op te sommen; zoek naar $oude_db en voor-herstel-$nu"
   echo "[herstel] compleet: $RTG_RESTORE_STAMP; start de app en controleer /api/ready, inloggen en een echte naam"
 fi

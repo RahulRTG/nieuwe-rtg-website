@@ -114,6 +114,7 @@ schrijf_stand() {
   fi
   ss_sleutelset="$(sed -n 1p "$ENVELOP_WERK/sleutelset.stand" 2>/dev/null || true)"
   [ -n "$ss_sleutelset" ] || ss_sleutelset='- -'
+  ss_omgeving="$(sed -n 1p "$ENVELOP_WERK/sleutelset.omgeving" 2>/dev/null || true)"
   {
     printf '%s\n' "$ENVELOP_STAND_KOP"
     printf 'bijgewerkt=%s\n' "$(envelop_nu)"
@@ -124,6 +125,9 @@ schrijf_stand() {
     printf 'interval=%s\n' "$RTG_BACKUP_INTERVAL"
     printf 'grens=%s\n' "$RTG_BACKUP_RPO_SECONDS"
     printf 'sleutelset=%s\nsleutelset-stempel=%s\n' "${ss_sleutelset% *}" "${ss_sleutelset#* }"
+    # De sidecar kent de sleutels uit env.productie niet en vergelijkt ze dus ook
+    # niet. Dat doet de app, met deze controlegetallen; "-" is: niet vastgelegd.
+    printf 'sleutelset-omgeving=%s\n' "${ss_omgeving:--}"
     printf 'pakketten-van=%s\n' "$(date -u -r "$PAKKETREGISTER" +%Y%m%dT%H%M%SZ 2>/dev/null || echo onbekend)"
     printf 'reden=%s\n' "$ss_tekst"
   } > "$RTG_BACKUP_STATUS_FILE.nieuw" 2>/dev/null &&
@@ -261,7 +265,9 @@ slot_nemen() {
     sleep 5
   done
 }
-slot_los() { exec 9>&- 2>/dev/null || true; }
+# De accolades horen erbij. Een omleiding bij een kale exec blijft staan, en dan
+# is de sidecar na de eerste ronde al zijn waarschuwingen kwijt.
+slot_los() { { exec 9>&-; } 2>/dev/null || true; }
 
 stempels() {
   { ls /backups 2>/dev/null; ls /backups/postgres 2>/dev/null; ls /backups/app 2>/dev/null; ls /backups/geld 2>/dev/null; ls /backups/sleutels 2>/dev/null; } |
@@ -553,7 +559,8 @@ manifest_kop() {
 
 # Dekt de laatst gemaakte sleutelset de sleutels van NU? Vergeleken wordt met het
 # ondertekende bewijsstuk daarvan: elk sleutelbestand van de app en de sleutel
-# waarmee de motor zijn geldstand op dit moment verzegelt.
+# waarmee de motor zijn geldstand op dit moment verzegelt. De sleutels uit
+# env.productie vergelijkt de app (zie schrijf_stand).
 # sleutelset_stand MOTORSLEUTEL -> "<gedekt|verouderd|ontbreekt> <stempel|->"
 sleutelset_stand() {
   st_stuk=''
@@ -561,6 +568,7 @@ sleutelset_stand() {
     if [ -r "$st_f" ] && [ "$(envelop_veld "$st_f" uitslag)" = geslaagd ]; then st_stuk="$st_f"; fi
   done
   if [ -z "$st_stuk" ]; then echo 'ontbreekt -'; return 0; fi
+  envelop_omgeving_veld "$st_stuk" > "$ENVELOP_WERK/sleutelset.omgeving"
   cp "$ENVELOP_WERK/sleutels.nu" "$ENVELOP_WERK/sleutels.eis"
   if [ "$1" != '-' ]; then printf 'motor-sleutel=%s\n' "$1" >> "$ENVELOP_WERK/sleutels.eis"; fi
   if [ -z "$(envelop_regels_missen "$ENVELOP_WERK/sleutels.eis" "$st_stuk")" ]; then st_uit=gedekt; else st_uit=verouderd; fi
@@ -757,6 +765,12 @@ maak_sleutelset() {
   if [ -r "$ms_werk/server/motor_state_key" ]; then
     sed -n 's/^\([A-Za-z0-9._-]\{1,40\}\):[0-9A-Fa-f]\{64\}$/motor-sleutel=\1/p' "$ms_werk/server/motor_state_key" >> "$ENVELOP_WERK/set.dekking"
   fi
+  if [ -r "$ms_werk/server/env.productie" ]; then
+    envelop_omgevingssleutels "$ms_werk/server/env.productie" >> "$ENVELOP_WERK/set.dekking" ||
+      envelop_stop 70 "de controlegetallen van de sleutels in env.productie zijn niet te berekenen"
+  else
+    envelop_waarschuw "env.productie zit niet in deze sleutelset; de opslagsleutel en de kluissleutel dan ook niet"
+  fi
   # Een sleutelset die de geldstand van nu niet opent, is niet compleet.
   if [ -n "$RTG_BACKUP_MOTOR_DIR" ] && [ -r "$RTG_BACKUP_MOTOR_DIR/state.json" ]; then
     ms_k="$(envelop_geld_veld "$RTG_BACKUP_MOTOR_DIR/state.json" keyId)"
@@ -875,7 +889,7 @@ while :; do
     sleep 1
     stempel_nu="$(envelop_nu)"
   done
-  rm -f "$ENVELOP_WERK/reden" "$ENVELOP_WERK/sleutelset.stand"
+  rm -f "$ENVELOP_WERK/reden" "$ENVELOP_WERK/sleutelset.stand" "$ENVELOP_WERK/sleutelset.omgeving"
   # De ronde draait in een subshell met een eigen set -e: een fout breekt de
   # ronde af, niet de sidecar. Zo kan de mislukking worden vastgelegd en
   # gemeld, en volgt er een nieuwe poging.
@@ -895,8 +909,14 @@ while :; do
       echo "[backup] MISLUKT: $ronde_reden" >&2
       ruim_resten
       if [ "$RTG_BACKUP_ENVELOP" = hybride ]; then
-        # Ook een mislukking krijgt een ondertekend bewijsstuk in de keten.
-        envelop_uitvoering /backups backup "$stempel_nu" mislukt "$ronde_reden" "$ED_PRIVE" "$PQ_PRIVE" "$ED_ID" "$PQ_ID" ||
+        # Ook een mislukking krijgt een ondertekend bewijsstuk in de keten. De
+        # sleutels kunnen sinds de start van de sidecar zijn vervangen; daarom
+        # worden ze hier opnieuw gelezen. Passen ze niet bij elkaar, dan komt er
+        # geen stuk: een verkeerd stuk zou de keten blijvend breken.
+        (
+          laad_sleutels
+          envelop_uitvoering /backups backup "$stempel_nu" mislukt "$ronde_reden" "$ED_PRIVE" "$PQ_PRIVE" "$ED_ID" "$PQ_ID"
+        ) ||
           envelop_waarschuw "de mislukking is niet als bewijsstuk vast te leggen"
         kopieer_bewijs_offsite || true
       fi

@@ -22,6 +22,7 @@
    (kern/command/alarm-aanvullend.js), dat bij rood ook naar buiten meldt. */
 const fs = require('fs');
 const klok = require('./lib/klok');
+const { controlegetallen } = require('./lib/sleutelbestand');
 
 const KOP = 'RTG-BACKUP-STAND 1';
 const REGEL = /^([a-z0-9-]+)=([A-Za-z0-9 .,:_+()/@-]*)$/;
@@ -71,9 +72,24 @@ function laatsteProef(pad, nu) {
     kit: / kit=\d{8}T\d{6}Z-[0-9a-f]{12}$/m.test(tekst) };
 }
 
+/* Dekt de laatste sleutelset ook de sleutels uit env.productie? De sidecar kent
+   die niet; deze app wel, dus hier wordt vergeleken (alleen controlegetallen).
+   Een set van voor deze controle heeft er geen, en is dan niet gedekt maar
+   niet vergeleken. -> een zin, of '' als alles gedekt is. */
+function omgevingDekking(veld, env) {
+  const NIEUW = ' Maak een nieuwe sleutelset (npm run live:sleutelset).';
+  if (!veld || veld === '-') return 'Of de sleutelset de sleutels uit env.productie van nu dekt, is NIET vergeleken: hij legt ze niet vast.' + NIEUW;
+  const gedekt = new Set(veld.split(','));
+  const nu = controlegetallen(env);
+  const namen = lijst => [...new Set(lijst.map(s => s.naam))].join(', ');
+  const mist = nu.filter(s => s.getal && !gedekt.has(s.soort + ':' + s.getal)), kort = nu.filter(s => !s.getal);
+  if (mist.length) return 'De sleutelset is verouderd: hij kent de waarde van nu niet van ' + namen(mist) + '. Een back-up van nu gaat er niet mee open.' + NIEUW;
+  return kort.length ? 'Niet vergeleken met de sleutelset, want korter dan 32 tekens: ' + namen(kort) + '.' : '';
+}
+
 /* -> { status, detail } voor het techniekbord (BAK-02). */
 function oordeel({ pad = process.env.RTG_BACKUP_STAND_FILE, proefPad = process.env.RTG_HERSTELPROEF_FILE,
-  productie = process.env.NODE_ENV === 'production', nu = klok.nu(), draaitMs = process.uptime() * 1000 } = {}) {
+  productie = process.env.NODE_ENV === 'production', nu = klok.nu(), draaitMs = process.uptime() * 1000, env = process.env } = {}) {
   const onbekend = detail => ({ status: 'waarschuwing', detail });
   if (!pad) {
     return productie
@@ -118,6 +134,9 @@ function oordeel({ pad = process.env.RTG_BACKUP_STAND_FILE, proefPad = process.e
     let_op.push(v.sleutelset === 'verouderd'
       ? 'De sleutelset dekt de sleutels van nu niet meer; maak een nieuwe (npm run live:sleutelset).'
       : 'Er is geen sleutelset; zonder is een nieuwe server niet te herstellen (npm run live:sleutelset).');
+  } else if (v.envelop === 'hybride') {
+    const zin = omgevingDekking(v['sleutelset-omgeving'], env);
+    if (zin) let_op.push(zin);
   }
   /* De sidecar heeft geen internet en werkt zichzelf dus nooit bij. Een patch van
      OpenSSL komt er alleen in met een nieuwe release, en zonder dit signaal vraagt

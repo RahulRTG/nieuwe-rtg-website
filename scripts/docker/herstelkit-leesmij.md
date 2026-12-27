@@ -423,7 +423,9 @@ STRING.
   van de regel `rtg-sleutelbestand-v1 <naam>`, een regeleinde en de inhoud van het bestand.
   Een `.ring` heeft een sleutel per regel, als 64 hexadecimale tekens, en krijgt zo'n
   kenmerk per sleutel: de inhoud is dan die ene regel, met zijn regeleinde. In de tar heet
-  `<naam>` `app/<naam>`.
+  `<naam>` `app/<naam>`. Alleen de sleutelset heeft ook regels `omgevingssleutel=<soort>
+  <kenmerk>`, voor de sleutels uit `server/env.productie`. Het kenmerk is de HMAC-SHA-256 van
+  de tekst `rtg-omgevingssleutel-v1 <soort>` en een byte 01, met die sleutel als sleutel.
 - `geld/`: het grootboek van de geldmotor, en dat is zelf ook versleuteld: een
   JSON-bestand. `ciphertext` gaat open met XChaCha20-Poly1305 (24 bytes `nonce`; de
   laatste 16 bytes van `ciphertext` zijn de controlewaarde) en met de sleutel die in
@@ -447,12 +449,14 @@ bytes nonce, 16 bytes controlewaarde en dan de versleutelde inhoud.
 | `RTGENC1:` en base64 | gegevens van de app, in de database | `RTG_ENC_KEY` uit `server/env.productie` | geen |
 | `RTGENC1`, dan de bytes zelf | een bestand of een kopie in `app/` | als hierboven | geen |
 | `RTGENC2`, dan de bytes zelf | een bestand in `app/` dat aan zijn naam vastzit | als hierboven | `rtg-bestand-v2\|<bestandsnaam>` |
-| `RTGV2:` en base64 | een naam, mailadres of telefoonnummer | `app/vault.key` of een regel uit `app/vault.ring` | `rtg-kluis-v2\|<tabel>\|<kolom>\|<id van de rij>` |
+| `RTGV2:` en base64 | een naam, mailadres of telefoonnummer | `RTG_VAULT_KEY` uit `server/env.productie`, of een sleutel uit `RTG_VAULT_RING` daar of uit `app/vault.ring`. Alleen als `RTG_VAULT_KEY` daar ontbreekt: `app/vault.key` | `rtg-kluis-v2\|<tabel>\|<kolom>\|<id van de rij>` |
 | `RTGV1:` en base64, of alleen base64 in een kolom die met `enc_` begint | hetzelfde, uit een oudere versie | als hierboven | geen |
 
-`RTG_ENC_KEY` is 64 hexadecimale tekens. Staat er iets anders, dan is de sleutel de SHA-256
-van die tekst. `RTG_ENC_RING` bevat oudere sleutels in dezelfde vorm, met komma's ertussen,
-en `vault.ring` een per regel. `vault.key` is de 32 bytes zelf. Welke sleutel past staat er
+`RTG_ENC_KEY` en `RTG_VAULT_KEY` zijn 64 hexadecimale tekens. Staat er iets anders, dan is
+de sleutel de SHA-256 van die tekst. `RTG_ENC_RING` bevat oudere sleutels in dezelfde vorm,
+met komma's ertussen. `RTG_VAULT_RING` bevat sleutels van precies 64 hexadecimale tekens, met
+komma's ertussen; andere tekst neemt de app daar niet aan. In `vault.ring` staan zulke
+sleutels een per regel. `vault.key` is de 32 bytes zelf. Welke sleutel past staat er
 niet bij: probeer ze allemaal, want een verkeerde geeft een foute controlewaarde.
 
 Wie dit doet, legt namen en codenamen naast elkaar. RTG houdt die met opzet gescheiden. Doe

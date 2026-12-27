@@ -119,7 +119,9 @@ function keurBackupsleutels(live, { root, opslag = [], platform = process.platfo
     for (const p of pakketten) {
       const nodig = Number(veld(p, 'nodig')), aantal = Number(veld(p, 'aantal'));
       if (!(nodig >= 2)) fouten.push('Een sleutelpakket gaat open met een enkele houder. Dan kan een persoon alleen elke back-up lezen; doe de ceremonie met minstens 2 houders samen.');
-      else if (nodig === aantal) waarschuwingen.push('Een sleutelpakket vraagt alle ' + aantal + ' houders. Valt er een weg, dan is geen enkele back-up meer te openen; neem een houder extra.');
+      const ids = [...p.matchAll(/^houder=\d+ \S+ (\S+) (\S+)$/gm)].flatMap(h => [h[1], h[2]]);
+      if (new Set(ids).size !== ids.length) fouten.push('In een sleutelpakket staat dezelfde houdersleutel meer dan eens. Die persoon telt dan dubbel en opent elke back-up met minder mensen dan afgesproken; verzegel het opnieuw met een eigen sleutelpaar per houder (herverpak).');
+      if (nodig >= 2 && nodig === aantal) waarschuwingen.push('Een sleutelpakket vraagt alle ' + aantal + ' houders. Valt er een weg, dan is geen enkele back-up meer te openen; neem een houder extra.');
     }
   }
 

@@ -112,6 +112,10 @@ services:
       RTG_RESTORE_HOLDERS_DIR: ${RTG_RESTORE_HOLDERS_HOST_DIR:+/run/rtg-houders}
       RTG_RESTORE_SLEUTELSET_DIR: ${RTG_RESTORE_SLEUTELSET_HOST_DIR:+/run/rtg-sleutelset}
       RTG_BACKUP_KEYS_DIR: ${RTG_BACKUP_KEYS_HOST_DIR:+/run/rtg-sleutelmap}
+      # Leeg is /tmp hieronder. Past de geopende set daar niet in, wijs dan een map op de host aan.
+      RTG_RESTORE_WORK_DIR: ${RTG_RESTORE_WORK_HOST_DIR:+/werk}
+      RTG_RESTORE_ENV_FILE: ${RTG_RESTORE_ENV_HOST_FILE:+/run/rtg-env.productie}
+      RTG_RESTORE_COMPOSE: ${RTG_RESTORE_COMPOSE:-}
       RTG_BACKUP_ROOT_IDS: ${RTG_BACKUP_ROOT_IDS:-}
       RTG_BACKUP_REGISTER_MIN: ${RTG_BACKUP_REGISTER_MIN:-0}
       RTG_BACKUP_MOTOR_DIR: /motor-data
@@ -130,6 +134,9 @@ services:
       - ${RTG_RESTORE_HOLDERS_HOST_DIR:-/dev/null}:/run/rtg-houders:ro
       - ${RTG_RESTORE_SLEUTELSET_HOST_DIR:-/dev/null}:/run/rtg-sleutelset:ro
       - ${RTG_BACKUP_KEYS_HOST_DIR:-/dev/null}:/run/rtg-sleutelmap:ro
+      - ${RTG_RESTORE_WORK_HOST_DIR:-/dev/null}:/werk
+      # Alleen om de sleutels van nu met de laatste sleutelset te vergelijken.
+      - ${RTG_RESTORE_ENV_HOST_FILE:-/dev/null}:/run/rtg-env.productie:ro
       # Alleen bij een expliciet herstel wordt het offline medium ingeplugd en
       # via RTG_BACKUP_PRIVATE_KEY_FILE aangewezen. Normale containers zien hem nooit.
       - ${RTG_BACKUP_PRIVATE_KEY_FILE:-/dev/null}:/run/secrets/backup_private_key:ro

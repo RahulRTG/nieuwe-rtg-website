@@ -279,6 +279,11 @@ proef_pakket() {
   [ "$pp_goed" -ge 1 ] || envelop_stop 66 "er is geen sleutelpakket gevonden in $1/pakketten"
 }
 
+pakket_mislukt() {
+  [ -z "$ENVELOP_REDEN" ] || envelop_stop 78 "$ENVELOP_REDEN. Begin opnieuw in een nieuwe uitvoermap"
+  envelop_stop 70 "het sleutelpakket is niet te maken (zijn de houdermappen compleet: naam, houder.cert.pem, houder.kem.pub?)"
+}
+
 # nieuwe_envelop SLEUTELMAP UITMAP NODIG HOUDERMAP...: maakt het envelop-paar,
 # verzegelt het naar de houders, wist het en zet de registerregels in
 # $ENVELOP_WERK/regels.envelop.
@@ -303,7 +308,7 @@ nieuwe_envelop() {
   ne_rsa="$(envelop_id_cert "$ne_uit/backup_public_cert.pem")"
   ne_kem="$(publiceer_sleutel "$ENVELOP_WERK/envelop/kem.pub" "$ne_map")"
   envelop_pakket_maak "$ne_map/pakketten/$ne_kem" "$ne_nodig" "$ENVELOP_WERK/envelop/rsa.pem" "$ENVELOP_WERK/envelop/kem.pem" \
-    "$ne_soort:$ne_rsa" "$ne_kem" "$@" || envelop_stop 70 "het sleutelpakket is niet te maken (zijn de houdermappen compleet: naam, houder.cert.pem, houder.kem.pub?)"
+    "$ne_soort:$ne_rsa" "$ne_kem" "$@" || pakket_mislukt
   envelop_wis "$ENVELOP_WERK/envelop/rsa.pem" "$ENVELOP_WERK/envelop/kem.pem"
   {
     printf 'sleutel=envelop-klassiek %s %s actief %s - envelop-%s\n' "$ne_soort" "$ne_rsa" "$ne_nu" "$ne_nu"
@@ -455,7 +460,7 @@ case "$sub" in
       klassiek="$(envelop_veld "${map}pakket" envelop-klassiek)"
       rm -rf "$uit/sleutelmap/pakketten/$kem"
       envelop_pakket_maak "$uit/sleutelmap/pakketten/$kem" "$nodig" "$ENVELOP_WERK/oud/envelop.prive.pem" "$ENVELOP_WERK/oud/envelop.kem.prive.pem" \
-        "$klassiek" "$kem" "$@" || envelop_stop 70 "pakket $kem is niet opnieuw te verzegelen"
+        "$klassiek" "$kem" "$@" || pakket_mislukt
       envelop_wis "$ENVELOP_WERK/oud/envelop.prive.pem" "$ENVELOP_WERK/oud/envelop.kem.prive.pem"
     done
     register_regels "$uit/sleutelmap" | grep -v '^pakket=' | fase_uit houder-klassiek "$nu" | fase_uit houder-postquantum "$nu" > "$ENVELOP_WERK/regels.oud"

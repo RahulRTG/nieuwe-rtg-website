@@ -48,7 +48,7 @@
         "ECDSA-SHA384": 2,
         "ECDSA-SHA512": 1,
         "ES256": 5,
-        "Ed25519": 60,
+        "Ed25519": 61,
         "OKP": 1,
         "P-256": 20,
         "P-384": 1,
@@ -295,7 +295,7 @@
           "Ed25519": 1
         },
         "scripts/docker/backup-envelop.sh": {
-          "Ed25519": 6,
+          "Ed25519": 7,
           "asymmetrisch, type niet opgelost": 8
         },
         "scripts/docker/backup-sleutel.sh": {

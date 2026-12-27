@@ -98,8 +98,10 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier } = deelLeden;
   const { careAgenda, careAfronden, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, boekBehandelingActie } = deelZaak;
 
+  const careVergeet = require('./care/vergeten')({ C, aanbiederVan, healthVault });
+
   return {
-    careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
+    careVergeet, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
     careIntakeDeel, careIntakeStop, boekBehandelingActie,
     careAgenda, careAfronden, aanbiedersVanSupplier,
     carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn,

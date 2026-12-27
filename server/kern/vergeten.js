@@ -20,7 +20,7 @@
       wij nog kunnen openen.
    5. DE POSITIE IN EEN DOMEIN MET EEN EIGEN DEUR (positie.js). Een rit, een
       SOS, een bezorgpunt: het domein wist, deze route vraagt het.
-   6. WAT ZAKEN VAN DIT LID HEBBEN (zaken.js en zaakboeken.js). Zijn aanmelding
+   6. WAT ZAKEN VAN DIT LID HEBBEN (zaken, zaakboeken, bestellingen). Zijn aanmelding
       voor hun post, zijn vraag in de Mall, zijn beoordeling, zijn offerte: het
       domein beslist wat van hem is en wat van de zaak.
    En als laatste het account zelf, met de identiteitsmap (account.js).
@@ -31,7 +31,7 @@
 module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
   const { db, save, bijeen, accounts, sessions, forgetSession,
     broadcastSync, gidsWeg, liveCodename, media, bestanden } = kern;
-  const { rest, ...redactie } = aanvraagPrivacy;
+  const { rest, oudeTransacties, ...redactie } = aanvraagPrivacy;
   /* Het lidboard staat onder een eigen naam op de kern; alleen het wissen van
      het logboek is hier nodig. */
   const { lidBoardLogWis } = kern.lidboard || {};
@@ -49,6 +49,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
   const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis, kern });
   const { wisBijZaken } = require('./vergeten/zaken')({ db, save });
   const { wisZaakboeken } = require('./vergeten/zaakboeken')(kern);
+  const { wisBestellingen, vraagOpnieuw } = require('./vergeten/bestellingen')(kern);
   const aanwezigheid = require('./aanwezigheid');
   const pasgeschiedenis = require('./pasgeschiedenis');
 
@@ -68,18 +69,23 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     if (!codenaam && typeof liveCodename === 'function') {
       try { codenaam = liveCodename(sessie) || null; } catch (e) { codenaam = null; }
     }
+    // lezen voor de eerste veeg: hapert het grootboek, dan is er nog niets gewist
+    const lopend = [], oud = await oudeTransacties(key);
     rest.begin(key, codenaam);
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
        wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing.
        Wachten hoort erbij: op PostgreSQL wist de luchthaven in een eigen
        transactie, en mislukt die, dan bestaat het account nog en kan het lid het
        opnieuw vragen. */
-    await Promise.all(Object.values(positie.wisPosities(key, codenaam)));
+    await Promise.all(Object.values(positie.wisPosities(key, codenaam, lopend)));
     /* Vroeg RTG een andere tafel of kamer aan omdat zijn reis verschoof, en wacht die nog op
        een ja, dan gaat die aanvraag eraf: voor wie er niet meer is zoekt RTG niet door. */
     if (aanvraagPrivacy.herstelStop) aanvraagPrivacy.herstelStop(key);
-    wisZaakboeken(key, codenaam); // met dezelfde eis (./vergeten/zaakboeken.js)
-    const teWissen = new Set();
+    wisZaakboeken(key, codenaam, lopend); // met dezelfde eis (./vergeten/zaakboeken.js)
+    /* Zijn bestellingen, tafels en kamers. De zaak hoort waar zij allergieën opnieuw moet vragen;
+       wat in het grootboek en het archief staat volgt na het vastleggen. */
+    const vragen = wisBestellingen(key, codenaam, { oud, lopend });
+    const teWissen = new Set([{ soort: 'transacties', wat: key }]);
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
        zijn spullen, zijn geheugen, zijn eigen Salon-posts. De lijst met takken
        staat in ./vergeten/eigen.js; daar is de LIJST het onderwerp, en hier zou
@@ -104,6 +110,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        ./vergeten/anoniem.js. */
     const cn = (function () { try { return liveCodename && liveCodename(sessie); } catch (e) { return null; } })();
     anoniem.anonimiseer(key, cn, sessie);
+    vraagOpnieuw(vragen); // na het schoonmaken van de bel
     /* De snaps en verhalen, de eigen sites, en de kluis. Alle drie dragen bytes
        buiten db.data; het waarom staat bij elk van hen in ./vergeten/bytes.js. */
     bytes.wisSnapsEnVerhalen(key, teWissen);

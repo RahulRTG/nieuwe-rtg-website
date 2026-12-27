@@ -42,7 +42,7 @@ const doorgang = require('../vergeten/doorgang');
 const OFFERTENAAM = /^Offerte: /;
 const OPEN = ['aangevraagd', 'aangeboden'];
 
-const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, codenaam) {
+const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, codenaam, lopend = []) {
   let geraakt = 0;
   for (const o of eigen.kijk('vakOffertes')) {
     if (!o || (!(key && o.customerKey === key) && !(codenaam && !o.customerKey && o.customerCodename === codenaam))) continue;
@@ -51,6 +51,8 @@ const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, 
     if (OPEN.includes(o.status)) Object.assign(o, { status: 'ingetrokken', gewist: true });
     const b = o.boekingRef && (boekingenVanZaak(o.supplierCode) || []).find((x) => x && x.ref === o.boekingRef);
     if (b && b.service && OFFERTENAAM.test(b.service.name)) b.service = { ...b.service, name: 'Offerte' };
+    // akkoord en nog niet uitgevoerd: de zaak hoort dat zij de klus opnieuw moet navragen (kern/vergeten/bestellingen.js)
+    if (o.status === 'akkoord') lopend.push({ supplierCode: o.supplierCode, status: (b && b.status) || o.status, datum: null, wanneer: b && b.wanneer, wat: 'offerte ' + o.id });
     geraakt++;
   }
   return geraakt;

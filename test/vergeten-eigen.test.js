@@ -548,7 +548,7 @@ const MET_REDEN = {
   'de sleutel is hier van een film, een medewerker of het kantoor': ['drmSleutels', 'balieZetels', 'boardroomToegang', 'kantoorHuis', 'kantoorKoppelwegen',
     'kantoorUitnodigingen', 'theaterKijkplicht', 'werkbeleid', 'werkplekMensen', 'werkplekTaken', 'werkplekToegang'],
   'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes'],
-  'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['boekingen', 'reisAanvragen', 'reserveringen', 'rides', 'verblijven'],
+  'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['reisAanvragen'],
   'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['assetGebruik', 'assetTerugkoop', 'assetTickets', 'betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',
     'reisUitkeringen', 'rijkAanslagen', 'rijkBerichten', 'rijkBezwaren', 'rijkKvk', 'rijkRijbewijzen', 'rijkSubsidies', 'rijkToeslagen', 'rijkUitkeringen', 'rijkVoertuigen', 'waterAanslagen', 'waterMeldingen'],
   'een keten van bewijs, waar een regel niet uit kan': ['experiencePlatform', 'livingWorld'],

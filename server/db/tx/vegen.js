@@ -6,7 +6,7 @@
 const { COLLECTIES, NAMEN, sleutelVan, behoudInVenster } = require('./collecties');
 const { veegplan } = require('./rij');
 module.exports = ({ db, actief, bindRonde, venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP }) => {
-  let taak = null;
+  let taak = null, stil = null;
   /* De veegronde: (1) backfill wat het grootboek nog niet kent (na een boot met
      een bestaande kv), (2) de hete kop opnieuw (statuswissels), (3) de staart
      voorbij het venster veilig wegschrijven en dan pas uit het RAM halen.
@@ -48,12 +48,21 @@ module.exports = ({ db, actief, bindRonde, venster, txBekend, txLedgerBulk, TX_K
   }
   function txVeegNu() {
     if (taak) return taak;
+    if (stil) return Promise.resolve(); // een wissing herschrijft rijen; de volgende ronde veegt weer
     if (!actief() || !db.writable) return Promise.resolve();
     const lopend = voer().catch(e => { console.warn('[tx] veegronde mislukt:', e.message); })
       .finally(() => { if (taak === lopend) taak = null; });
     taak = lopend;
     return taak;
   }
+  /* Werk dat rijen leest en teruggeschreven wil hebben zonder dat er een veegronde tussendoor
+     komt (../../opzet/vergeetrest.js). Een timerronde slaat dan over. */
+  txVeegNu.zonderVeeg = async (werk) => {
+    while (taak || stil) await (taak || stil);
+    const lopend = Promise.resolve().then(werk);
+    stil = lopend.catch(() => {}).finally(() => { stil = null; });
+    return lopend;
+  };
   // De start wacht alleen op deze eigen ronde, geen algemeen platformslot.
   txVeegNu.wacht = () => taak || Promise.resolve();
   return txVeegNu;

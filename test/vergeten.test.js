@@ -427,13 +427,11 @@ const NOG_OPEN = new Map([
   /* HET RTMAIL-POSTVAK ZELF. Een verstuurd bericht ligt in twee postvakken, het hare en dat
      van wie het kreeg. Wat daarmee gebeurt is een apart besluit van de eigenaar. */
   ['rtmail', ['RTMAIL-adres', 'POSTVAKPROEF']],
-  /* Een bestelling, een reservering en een boeking houden haar sleutel, haar codenaam en
-     haar opmerking erbij. Bij een bestelling en een boeking is die sleutel de index van de
-     transactielaag; het punt staat open in server/kern/vergeten/positie.js. Zolang sleutel
-     en codenaam daar naast elkaar staan, is het grootboek hierboven nog aan haar sleutel te
-     koppelen. */
-  ['orders', ['sleutel', 'codenaam', 'LATEXPROEF']],
-  ['reserveringen', ['sleutel', 'codenaam', 'RAAMPROEF', 'GEBARENTOLKPROEF']],
+  /* Een bestelling en een boeking houden haar sleutel en haar codenaam: die sleutel is de index
+     van de transactielaag; het punt staat open in server/kern/vergeten/positie.js. Haar eigen
+     woorden gaan er wel uit (server/kern/vergeten/bestellingen.js). Zolang sleutel en codenaam
+     daar naast elkaar staan, is het grootboek hierboven nog aan haar sleutel te koppelen. */
+  ['orders', ['sleutel', 'codenaam']],
   ['boekingen', ['sleutel', 'codenaam']],
   // het logboek van de medewerkers van een zaak: "beantwoordde ... van <codenaam>"
   ['supplierActivity', ['codenaam']],

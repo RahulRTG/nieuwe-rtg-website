@@ -45,5 +45,15 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   ctx.naBesluit = naBesluit;
   const { beslis, checkIn, checkOut, noShow, gastDeur, kamerplanning, receptie } = require('./verblijf/receptie')(ctx);
 
-  return { verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
+  /* Vergeten (./vergeten/bestellingen.js): de persoon eruit, het verblijf blijft bij het
+     huis. Geeft terug bij welke kamers er een zorgprofiel of notitie stond. */
+  function verblijfVergeet(key) {
+    return (key ? lijst().filter(x => x.customerKey === key) : []).map(v => {
+      const stond = !!(v.zorg || v.notitie);
+      v.customerKey = null; v.codenaam = '(verwijderd)'; v.notitie = ''; delete v.zorg;
+      return { supplierCode: v.supplierCode, ref: v.ref, aankomst: v.aankomst, vertrek: v.vertrek, status: v.status, stond };
+    });
+  }
+
+  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
 };

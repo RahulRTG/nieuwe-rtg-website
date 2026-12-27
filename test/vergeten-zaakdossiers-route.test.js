@@ -180,7 +180,10 @@ test('7. de bel en de werklijst: de regels blijven tellen, zonder een woord van 
     assert.match(regels(na, woord)[0].at, /T00:00:00/, 'zonder het tijdstip waarop zij schreef');
   }
   for (const woord of ['GEBARENTOLKBUUR', 'INFUUSBUUR', 'AANVALBUUR']) assert.deepEqual(regels(na, woord), regels(voor, woord));
-  assert.equal(na.bel.length, voor.bel.length, 'er is geen melding bij gekomen');
+  // wat erbij kwam vraagt de zaak iets opnieuw te vragen, zonder te zeggen van wie of wat
+  const nieuw = na.bel.filter((n) => !voor.bel.some((v) => v.id === n.id));
+  assert.ok(nieuw.length && nieuw.every((n) => n.title === 'Vraag allergieën en wensen opnieuw'), JSON.stringify(nieuw.map((n) => n.title)));
+  assert.deepEqual(teLezen(wilma, nieuw), []);
 });
 
 test('8. haar hulpvraag is weg, die van Bram niet', () => {

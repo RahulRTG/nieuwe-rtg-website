@@ -159,6 +159,7 @@ module.exports = { checkpointGrootboek,
   TX_SOORT, COLLECTIES,
   tijdstipVan,   // doorgegeven uit ./rij om hem te kunnen toetsen
   wire, actief: txLedgerActief, zet: txLedgerZet,
+  ...require('./herschrijf')({ startstatus, txLedgerBulk, TX_SOORT, lees }), txZonderVeeg: txVeegNu.zonderVeeg,
   txLedgerActief, txLedgerVanKlant, txLedgerVanZaak, txLedgerTel, txLedgerAantal, txVeegNu,
   initLedger, initLedgerSqlite, afrondLedger, vensterTopUp, resetLedgerStart,
   ledgerStartKlaar: startstatus.klaar, ledgerStartGeneratie: startstatus.generatie, controleerLedgerStart: startstatus.controleer

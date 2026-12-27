@@ -141,10 +141,10 @@ module.exports = (kern) => {
      wie de bonnen niet raakt (de avondplanner, een unittoets), reikt er ook niet
      naar -- en de domeingrens telt alleen wat er werkelijk wordt gelezen. */
   // VERGETEN (AVG art. 17): de rekening blijft, de gast gaat eruit (./horeca/vergeten.js)
-  const vergeetGast = require('./horeca/vergeten')(eigen);
+  const vergeetGast = require('./horeca/vergeten')(eigen), vergeetAankomsten = require('./horeca/aankomstvergeten')(eigen);
 
   return { KANALEN, REGELSTANDEN, H, Hlees, Hopener, nu, id, centen: heleCenten, heleCenten, uitEuro, regelSom, kortingCenten, teruggegeven, waarde,
-    totaal, openstaand, controleerSom, happyKorting, vergeetGast,
+    totaal, openstaand, controleerSom, happyKorting, vergeetGast, vergeetAankomsten,
     get bonlaag() { return kern.horecaBonlaag || null; },
     // De smalle terugbetaalweg van de horecateruggave (opzet/kernlaag5f.js), op dezelfde manier.
     get terugbetaling() { return kern.horecaTerugbetaling || null; } };

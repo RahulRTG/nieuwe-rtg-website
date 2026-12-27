@@ -35,8 +35,8 @@
    POSITIEwisser. Een bestelling (orders) houdt na deze stap haar klantsleutel
    en het adres als tekst; het punt is weg. Die sleutel is de index van de
    transactielaag, en die herschrijven vraagt een besluit over server/db/tx.
-   Een boeking, een taxirit en een reservering houden sleutel, codenaam en opmerking, en
-   het zorgprofiel als het lid dat meegaf.
+   Een boeking en een taxirit houden om dezelfde reden sleutel en codenaam. De opmerkingen en
+   het zorgprofiel gaan er wel uit, en een reservering verliest ook haar naam (./bestellingen.js).
 
    EEN HORECAREKENING HOUDT ALLEEN DE CODENAAM, als `gastId`: een online
    betaling die pas later wordt bevestigd zoekt haar rekening daarop. Het hele
@@ -87,7 +87,7 @@ module.exports = (kern, privacy = {}) => {
     wisWeefsel: ({ codenaam }) =>
       eis(kern.weefsel && kern.weefsel.weefselVergeetMelder, 'weefsel.weefselVergeetMelder')(codenaam),
     // de horecakern hangt niet aan de tas maar wordt per route gemaakt (kern/horeca.js)
-    wisHoreca: ({ codenaam }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam),
+    wisHoreca: ({ codenaam, lopend }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam, lopend),
     /* De bestellingen lopen door de transactielaag (server/db/tx); dat is hun
        deur. Een bestelling is de administratie van de zaak en blijft, met het
        adres als tekst; het punt gaat weg, zoals bij afronden (NAVIGATIE.md N20). */
@@ -104,10 +104,11 @@ module.exports = (kern, privacy = {}) => {
 
   /* Elke wisser een keer, ook als hij meer collecties dekt. Het antwoord zegt
      per wisser wat er gebeurde, voor wie het wil nalopen. Een domein dat in een
-     eigen transactie wist (de luchthaven, op PostgreSQL) geeft een belofte. */
-  function wisPosities(key, codenaam) {
+     eigen transactie wist (de luchthaven, op PostgreSQL) geeft een belofte. In `lopend` komt wat
+     een zaak nog moet navragen (./bestellingen.js). */
+  function wisPosities(key, codenaam, lopend) {
     const uit = {};
-    for (const fn of new Set(POSITIE_TAKKEN.map(t => t[1]))) uit[fn] = WISSERS[fn]({ key, codenaam });
+    for (const fn of new Set(POSITIE_TAKKEN.map(t => t[1]))) uit[fn] = WISSERS[fn]({ key, codenaam, lopend });
     return uit;
   }
 

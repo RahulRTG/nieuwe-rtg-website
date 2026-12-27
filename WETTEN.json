@@ -509,8 +509,8 @@
       "sabotage": {
         "wat": "laat de leeslaag zelf een rol wegschrijven -- dan is het een derde model en geen leeslaag",
         "bestand": "server/kern/onderneming/toegang.js",
-        "zoek": "module.exports.toegangOpvolging = toegangOpvolging;",
-        "zet": "module.exports.zetRol = (wie, rol) => { save({ wie, rol }); return { ok: true }; };\nmodule.exports.toegangOpvolging = toegangOpvolging;",
+        "zoek": "module.exports.REDEN_NODIG = REDEN_NODIG;",
+        "zet": "module.exports.zetRol = (wie, rol) => { save({ wie, rol }); return { ok: true }; };\nmodule.exports.REDEN_NODIG = REDEN_NODIG;",
         "wachters": [
           "test:test/onderneming-toegang.test.js"
         ]

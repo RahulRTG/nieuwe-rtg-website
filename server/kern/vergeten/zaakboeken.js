@@ -26,16 +26,14 @@
    De rekening en het gastprofiel van een restaurant gaan bij ./positie.js, omdat het
    bezorgadres daar al ging. De bel van de zaak gaat in ./anoniem.js, samen met de
    sollicitaties: daar staat bij wie welke naam hoort. De twee soorten meldingen zonder naam
-   gaan mee met de werklijst. De bestellingen, reserveringen en boekingen zelf houden hun
-   klantsleutel; dat punt staat open in ./positie.js.
+   gaan mee met de werklijst. De bestellingen, reserveringen en boekingen zelf: ./bestellingen.js.
 
    OPEN, en hier opgeschreven zodat het niet als gedaan leest. Op deze plekken bij een zaak kan
    hij nog staan. Geen domein wist ze, en de wandeling van de bezem komt er niet:
 
-     tafelWensen          allergenen en wensen per stoel (kern/tafelwensen.js)
      prijsmeldingen       wat hij goedkoper zag, met zijn bewijs (kern/commercie/prijsmelding.js)
      commerceRetouren     wat hij terugstuurt en waarom (kern/commerce/retour.js)
-     horeca               een clublijst, een aankomst, een hotelrekening (kern/horeca/vergeten.js)
+     horeca               een clublijst, een hotelrekening (kern/horeca/vergeten.js)
 
    EEN DOMEIN ZONDER ZIJN VERGEETFUNCTIE IS EEN FOUT EN GEEN OVERSLAG, met dezelfde reden als
    in ./positie.js: anders blijft precies staan wat deze lijst belooft te wissen. De kern wordt
@@ -53,7 +51,8 @@ module.exports = (kern) => {
     return fn;
   };
 
-  function wisZaakboeken(key, codenaam) {
+  // in `lopend` komt wat een zaak nog moet navragen (./bestellingen.js)
+  function wisZaakboeken(key, codenaam, lopend) {
     const { db, save, crypto, rtmail } = kern;
     // eerst alles opvragen: ontbreekt er een, dan is hier nog niets gewist
     const mall = eis(kern.mall?.mallAanvragen?.vergeet, 'mall.mallAanvragen.vergeet');
@@ -70,7 +69,7 @@ module.exports = (kern) => {
     return {
       mallAanvragen: mall(key),
       reviews: beoordelingen.vergeet(db, key, codenaam),
-      vakOffertes: offertes(key, codenaam),
+      vakOffertes: offertes(key, codenaam, lopend),
       vakReviews: vakReviews(codenaam),
       vakAfspraken: vakAfspraken(key, codenaam),
       vakHerinnerd: vakHerinnerd(codenaam),

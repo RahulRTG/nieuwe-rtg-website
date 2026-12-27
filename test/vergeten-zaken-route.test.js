@@ -239,7 +239,9 @@ test('7. de bel: elke melding over haar is een neutrale regel, zonder haar woord
       assert.equal(is.at, was.at.slice(0, 10) + 'T00:00:00.000Z', 'het moment wees nog naar de reservering ernaast');
     }
     assert.deepEqual(teLezen(wilma, na[bel]), []);
-    assert.equal(JSON.stringify(na[bel]).split('19:15').length, bel === 'bel' ? 2 : 1, 'alleen de reservering van Bram noemt zijn tijd nog');
+    // de vraag om een allergie opnieuw na te gaan noemt de tafel wel: de zaak moet weten welke
+    const gewoon = na[bel].filter((n) => n.title !== 'Vraag allergieën en wensen opnieuw');
+    assert.equal(JSON.stringify(gewoon).split('19:15').length, bel === 'bel' ? 2 : 1, 'alleen de reservering van Bram noemt zijn tijd nog');
     const vanBram = (lijst) => lijst.filter((n) => JSON.stringify(n).includes(bram.codenaam));
     assert.deepEqual(vanBram(na[bel]).filter((n) => vanBram(voor[bel]).some((x) => x.id === n.id)), vanBram(voor[bel]), 'die van Bram blijven zoals ze waren');
   }

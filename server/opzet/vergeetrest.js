@@ -1,5 +1,6 @@
 /* DE REST VAN EEN WISSING AANSLUITEN (kern/vergeten/rest.js): hoe een paspoortscan, een
-   kluisbestand, een foto, een film, een account en een regel in de ledengids echt verdwijnen.
+   kluisbestand, een foto, een film, een account en een regel in de ledengids echt verdwijnen, en hoe
+   zijn woorden uit het grootboek en het archief gaan (./vergeettransacties.js).
 
    Twee vragen erom: de route die een lid wist (./routes.js) en de bewaarveger die afmaakt wat
    bleef liggen (./start.js).
@@ -32,6 +33,7 @@ module.exports = function vergeetRest(kern) {
       media: (ref) => media.wis(ref),
       kluis: (naam) => uit(bestanden.bestandenMap, naam),
       theater: (naam) => uit(require('../kern/theater/map')(), naam),
-      gids: (key) => ledenGidsWeg(key)
+      gids: (key) => ledenGidsWeg(key),
+      transacties: (key) => require('./vergeettransacties')(kern).wis(key)
     } });
 };

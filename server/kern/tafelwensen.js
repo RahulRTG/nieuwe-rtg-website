@@ -160,5 +160,5 @@ module.exports = ({ db, save, crypto, schoon }) => {
       notitie: t.notitie || null };
   }
 
-  return { tafelwensen: { ALLERGENEN, WENSEN, tafelZet, tafelLijst, tafelWeg, keukenbord, bedieningskaart } };
+  return { tafelwensen: { gastVergeet: require('./tafelwensen/vergeten')(eigen), ALLERGENEN, WENSEN, tafelZet, tafelLijst, tafelWeg, keukenbord, bedieningskaart } };
 };

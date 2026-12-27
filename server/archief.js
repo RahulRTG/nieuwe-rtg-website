@@ -109,5 +109,36 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
     for (const f of bestanden) yield* regels.lees(path.join(MAP, f), meld);
   }
 
-  return { archiveerNu, stat, leesAlles, MAP, dagen, zetDagen };
+  /* De rijen van een klant op hun plek herschrijven (opzet/vergeettransacties.js); de
+     regels van anderen gaan er letterlijk zo weer in. `pas(rij)` wijzigt en zegt of
+     dat zo was. Eerst een nieuw bestand, dan de wissel; groeide het oude intussen
+     (een ander proces archiveerde), dan opnieuw. Een fout gaat door naar de
+     aanroeper: die moet weten dat het niet lukte. */
+  function herschrijf(naam, klant, pas) {
+    if (!klant || !fs.existsSync(MAP)) return 0;
+    const spoor = '"customerKey":' + JSON.stringify(klant);
+    let n = 0;
+    for (const f of fs.readdirSync(MAP).filter(x => x.startsWith(naam + '-') && x.endsWith('.jsonl'))) {
+      const pad = path.join(MAP, f);
+      for (;;) {
+        const was = fs.readFileSync(pad);
+        let hier = 0;
+        const regels = was.includes(spoor) ? was.toString('utf8').split('\n').map(regel => {
+          if (!regel.includes(spoor)) return regel;
+          let rij; try { rij = JSON.parse(regel); } catch (e) { return regel; }
+          if (rij.customerKey !== klant || !pas(rij)) return regel;
+          hier++; return JSON.stringify(rij);
+        }) : [];
+        if (!hier) break;
+        const fd = fs.openSync(pad + '.nieuw', 'w', 0o600);
+        try { fs.writeSync(fd, regels.join('\n')); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+        if (fs.statSync(pad).size !== was.length) continue;
+        fs.renameSync(pad + '.nieuw', pad);
+        n += hier; break;
+      }
+    }
+    return n;
+  }
+
+  return { herschrijf, archiveerNu, stat, leesAlles, MAP, dagen, zetDagen };
 };

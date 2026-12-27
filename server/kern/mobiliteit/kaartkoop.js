@@ -10,8 +10,9 @@ const onzeker = () => ({ status: 503, error: 'De aankoop is nog niet bevestigd. 
 const geweigerd = r => r?.error && r.ok !== true && !r.boeking;
 const afwezig = r => r?.status === 404 && r.code === 'PAY_BOEKING_ONBEKEND' && r.onbekend === true && geweigerd(r);
 const halte = h => h ? h.id : null;
+const WEIGERING = Symbol('koopweigering');
 
-module.exports = ({ bewerkCollectie, pay }) => async invoer => {
+module.exports = ({ bewerkCollectie, pay }) => async (invoer, magBetalen) => {
   // Losse waarden vóór iedere await, ook wanneer de aanroeper later wijzigt.
   const nieuw = { versie: 1, ...kopie(invoer) }, { kaart, beweging, vanaf } = nieuw;
   const past = k => k && ['key', 'vervoerder', 'lijnId', 'product'].every(v => k[v] === kaart[v]) &&
@@ -33,7 +34,12 @@ module.exports = ({ bewerkCollectie, pay }) => async invoer => {
     if (!past(a.kaart)) return conflict();
     return koopGeldig(a) ? { aankoop: kopie(a) } : onzeker();
   };
-  const transactie = (werk, duurzaam = false) => bewerkCollectie(CONTRACT, werk, { duurzaam });
+  const transactie = (werk, duurzaam = false) => bewerkCollectie(CONTRACT, data => {
+    const r = werk(data);
+    // Een weigering is geen commit, ook niet van elders gewijzigde RAM-kaarten.
+    if (r?.error) throw { [WEIGERING]: r };
+    return r;
+  }, { duurzaam });
   try {
     let r = await transactie(lees), magNieuw = false;
     if (r?.error) return r;
@@ -58,12 +64,26 @@ module.exports = ({ bewerkCollectie, pay }) => async invoer => {
     }, true);
     if (r.error || r.kaart) return r;
     const aankoop = r.aankoop, b = aankoop.beweging;
-    let antwoord = await pay.boekAsync(b);
+    const voorBetalen = () => transactie(data => {
+      const al = lees(data);
+      if (al?.error) return al;
+      if (!al?.aankoop || JSON.stringify(al.aankoop) !== JSON.stringify(aankoop)) return onzeker();
+      return typeof magBetalen === 'function' ? magBetalen(kopie(aankoop.kaart)) : onzeker();
+    });
+    // Een koopbron bewijst voorwaarden, geen toestemming voor een nieuwe
+    // afschrijving. Betaald herstel blijft mogelijk als nieuwe betalingen uitstaan.
+    let antwoord = await pay.boekBekend(b);
+    if (!bevestigdeBoeking(antwoord, b)) {
+      if (!afwezig(antwoord)) return onzeker();
+      await voorBetalen();
+      antwoord = await pay.boekAsync(b);
+    }
     if (antwoord?.status === 402 && geweigerd(antwoord)) {
       const bekend = await pay.boekBekend(b);
       if (bevestigdeBoeking(bekend, b)) antwoord = bekend;
       else {
         if (!afwezig(bekend)) return onzeker();
+        await voorBetalen();
         const tekort = b.centen - pay.saldoVan(b.van);
         if (tekort > 0) {
           const l = await pay.laadOp({ codenaam: aankoop.kaart.codenaam,
@@ -71,6 +91,7 @@ module.exports = ({ bewerkCollectie, pay }) => async invoer => {
           if (geweigerd(l)) return { status: l.status || 402, error: l.error };
           if (l?.ok !== true || l.error) return onzeker();
         }
+        await voorBetalen();
         antwoord = await pay.boekAsync(b);
       }
     }
@@ -88,5 +109,5 @@ module.exports = ({ bewerkCollectie, pay }) => async invoer => {
       delete data.mobKaartAankopen[kaart.id];
       return { ok: true, kaart: kopie(k) };
     }, true);
-  } catch (_) { return onzeker(); }
+  } catch (e) { return e?.[WEIGERING] || onzeker(); }
 };

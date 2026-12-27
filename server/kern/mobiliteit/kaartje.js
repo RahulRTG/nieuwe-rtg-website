@@ -111,7 +111,17 @@ module.exports = (ctx) => {
       validaties: [], terugbetaald: null, gekocht: nu()
     };
     const uit = await koop({ kaart: k, beweging, vanaf: intern.vanaf ? start.toISOString() : null,
-      laadIdem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : null });
+      laadIdem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : null }, oorspronkelijk => {
+      // Alleen voor nog te betalen werk. Een bevestigde oude betaling krijgt
+      // juist haar oorspronkelijke voorwaarden terug, nooit een nieuw tijdvak.
+      const nuMag = magVerkopen(zaak.code, lijn.id, product, oorspronkelijk.geldigVan.slice(0, 10));
+      if (Date.parse(oorspronkelijk.geldigTot) <= Date.now() ||
+          oorspronkelijk.prijs !== Math.round(ovPrijsVan(lijn, km) * p.factor) + (p.toeslag || 0) ||
+          !modAan('public_transport_ticketing', waar).aan || !nuMag.mag ||
+          oorspronkelijk.overeenkomst !== (nuMag.overeenkomst?.id || null))
+        return { status: 409, error: 'Deze onbetaalde aankoop is niet meer beschikbaar. Begin een nieuwe aankoop.' };
+      return { ok: true };
+    });
     if (uit.error) return uit;
     if (!uit.herhaald) notify(uit.kaart.key, { icon: 'ticket', title: 'RTG OV',
       body: p.naam + ' voor ' + uit.kaart.lijnNaam + ' staat in uw app.', scope: 'ov' });

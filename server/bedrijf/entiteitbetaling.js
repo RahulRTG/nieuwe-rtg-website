@@ -122,7 +122,7 @@ module.exports = (sctx) => {
     const r = k.bezwaar ? await vraagUitkomst(invoer) : await kern.entiteitBetaal(invoer);
     if (!r || r.error) return k.bezwaar ? { status: 409, body: { error: await nietBetaald(vers(g), b.id, r) } } : mislukt(vers(g), b.id, r);
     let body;
-    await kern.bijeen(() => { const na = vers(g); body = betaald({ ...na, l: na.l || g.l }, b, r, k.bezwaar); }, { duurzaam: true });
+    await kern.bijeen(() => { body = betaald(vers(g), b, r, k.bezwaar); }, { duurzaam: true });
     return { status: 200, body };
   }
 

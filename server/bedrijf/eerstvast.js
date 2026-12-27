@@ -18,7 +18,9 @@
    - hij is synchroon, en wijzigt pas als er niets meer kan misgaan;
    - hij wijzigt alleen deze werkruimte.
    De objecten van voor de aanroep zijn daarna oud, en na elke andere await ook:
-   `vers(g)` zoekt ze opnieuw op. */
+   `vers(g)` zoekt ze opnieuw op, op ELKE opslag: ook op SQLite en JSON kan een ander
+   de werkruimtes intussen hebben vervangen. Wie zelf uit het ledenboek verdween, houdt
+   daarbij zijn naam van toen; zo landt wat er al gebeurd was nog op zijn naam. */
 'use strict';
 const verzoek = require('../db/verzoekcontext');
 
@@ -42,7 +44,7 @@ module.exports = (sctx) => {
     if (fout) throw fout;
     return uit;
   }
-  const vers = (g) => (laat() ? zoek(sctx.werkruimtesKijk(), g) : g);
+  const vers = (g) => { const na = zoek(sctx.werkruimtesKijk(), g); return { ...na, l: na.l || g.l }; };
 
   return { vast, vers, laat };
 };

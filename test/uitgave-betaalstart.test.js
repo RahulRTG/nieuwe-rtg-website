@@ -4,19 +4,20 @@ const verzoek = require('../server/db/verzoekcontext');
 function omgeving() {
   const routes = new Map(), u = { id: 'u1', iban: 'NL91ABNA0417164300', waardeCenten: 12000, omschrijving: 'Drukwerk', begunstigde: 'Drukker', door: { lidId: 'indiener' }, goedkeuringen: [{ id: 'k1', lidId: 'betaler', recht: 'geld.goedkeuren' }] };
   const g = { w: { code: 'W', entiteitId: 'E', uitgaven: { u1: u } }, l: { id: 'betaler', naam: 'Betaler' }, rechten: ['geld', 'werkruimte', 'geld.goedkeuren'] };
+  const ruimtes = { W: g.w };
   let vrij, calls = 0, vragen = 0, opgeslagen = null, gesloten = false, wijze = { wijze: 'entiteit' };
   let bank = new Promise(resolve => { vrij = resolve; });
   const entiteitBetaal = async () => { calls++; return bank; };
   const s = { app: { post: (pad, fn) => routes.set(pad, fn) }, crypto, dag: () => '2026-12-16', nu: () => '2026-12-16T12:00:00Z',
     schoon: s => s, log: () => {}, eigenVeld: (b, k) => Object.hasOwn(b, k) ? b[k] : null,
     werkPoort: (_req, res) => { if (!gesloten) return g; res.status(403).json({ error: 'Geen geldrecht', recht: 'geld' }); return null; },
-    regelStand: () => ({ mag: true, ontbreekt: [] }), betaalwijze: () => wijze,
+    regelStand: () => ({ mag: true, ontbreekt: [] }), betaalwijze: () => wijze, werkruimtesKijk: () => ruimtes,
     save: () => { opgeslagen = structuredClone(u); }, praktijk: { wijzig: (_g, _soort, _b, doe) => doe() },
     kern: { bijeen: async (fn, o) => { assert.equal(o.duurzaam, true); return fn(); }, entiteitBetaal } };
   require('../server/bedrijf/entiteitbetaling')(s); require('../server/bedrijf/uitgave-beoordeling')(s, () => ({}));
   async function roep(pad, b = { id: 'u1' }, req = { body: b }) { let status = 200, body; const res = { set() {}, status(n) { status = n; return this; }, json(b) { body = b; return this; } };
     await routes.get('/api/bedrijf/' + pad)(req, res); return { status, body }; }
-  return { roep, u, g, vrij: r => vrij(r), calls: () => calls, vragen: () => vragen, opgeslagen: () => opgeslagen, sluit: () => { gesloten = true; },
+  return { roep, u, g, ruimtes, vrij: r => vrij(r), calls: () => calls, vragen: () => vragen, opgeslagen: () => opgeslagen, sluit: () => { gesloten = true; },
     /* Een volgende aanroep van de bank wacht op haar eigen antwoord. */
     opnieuw: () => { bank = new Promise(resolve => { vrij = resolve; }); },
     /* De eigenaar van de entiteit is weg (bedrijf/entiteitkoppeling.js). */
@@ -77,6 +78,20 @@ test('een duidelijke nee van de bank laat de betaalstart alleen vallen als er ge
   x.opnieuw(); const daarna = x.roep('uitgave/betaal'); await tik();
   x.vrij({ error: 'Onvoldoende saldo', status: 402 });
   assert.equal((await daarna).status, 402); assert.ok(x.u.betaalGestart, 'de vorige poging kan nog zijn uitgevoerd');
+});
+/* Ook zonder PostgreSQL kan een ander de werkruimtes vervangen terwijl de bank bezig is
+   (db/sqlite-poll.js, db/collectie-bewerken.js). Wat de bank deed hoort dan op de stand
+   van nu, niet op een object dat niemand meer leest. */
+test('wordt de werkruimte vervangen terwijl de bank bezig is, dan landt haar antwoord op de nieuwe', async () => {
+  for (const [antwoord, status, klopt] of [
+    [{ ok: true, boeking: { id: 'bank-1' } }, 200, (u) => u.betaald?.kenmerk === 'bank-1'],
+    [{ error: 'Onvoldoende saldo', status: 402 }, 402, (u) => !u.betaalGestart]]) {
+    const x = omgeving(), druk = x.roep('uitgave/betaal'); await tik();
+    x.ruimtes.W = structuredClone(x.ruimtes.W);
+    assert.ok(x.ruimtes.W.uitgaven.u1.betaalGestart, 'de start was al vastgelegd');
+    x.vrij(antwoord);
+    assert.equal((await druk).status, status); assert.ok(klopt(x.ruimtes.W.uitgaven.u1), String(status));
+  }
 });
 /* akkoord telt alleen als eigen veld van de invoer bij het intrekken van een
    goedkeuring (bedrijf/uitgave-beoordeling.js). Een akkoord die ERBIJ hangt

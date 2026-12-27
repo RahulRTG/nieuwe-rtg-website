@@ -99,15 +99,14 @@ async function opVolgorde(pool, stappen) {
   } finally { slot.release(); }
 }
 const productie = (map) => {
-  const sleutel = path.join(map, 'anker.pub'), ankers = ['a', 'b'].map((n) => path.join(map, 'anker-' + n));
-  fs.writeFileSync(sleutel, crypto.generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+  const ankers = ['a', 'b'].map((n) => path.join(map, 'anker-' + n));
   for (const a of ankers) fs.mkdirSync(a);
   const env = { NODE_ENV: 'production', RTG_DEMO: '0', STUN_PUBLIC_HOST: 'stun.rahultravelgroup.com', STUN_URL: 'stun:stun.rahultravelgroup.com:3478',
     TURN_URL: 'turns:turn.rahultravelgroup.com:5349', TURN_SECRET: 'T9!relay-A7#tijdelijk-B4$geheim-C8%2026', APP_URL: 'https://rtg.voorbeeld.test/',
     SMTP_URL: 'smtp://rtg:test@mail.voorbeeld.test:587', RTG_ANKERPOST_URL: 'https://anker.voorbeeld.test/', ERR_WEBHOOK_URL: 'https://alarm.voorbeeld.test/rtg',
     RTG_ENC_KEY: process.env.RTG_ENC_KEY, RTG_VAULT_KEY: 'v'.repeat(64), RTG_SECRET_KEY: 's'.repeat(64), RTG_OWNER_EMAIL: 'eigenaar@echtdomein.nl',
     OFFICE_CODE: 'GEHEIME-CODE-123', OFFICE_TOTP_SECRET: 'JBSWY3DPEHPK3PXP', RTG_MEDIA_BACKEND: 's3', RTG_MEDIA_S3_ENDPOINT: 'https://media.voorbeeld.test',
-    RTG_MEDIA_S3_BUCKET: 'rtg-test', RTG_MEDIA_S3_KEY: 'test-key', RTG_MEDIA_S3_SECRET: 'test-secret', RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: sleutel,
+    RTG_MEDIA_S3_BUCKET: 'rtg-test', RTG_MEDIA_S3_KEY: 'test-key', RTG_MEDIA_S3_SECRET: 'test-secret', ...require('./lib/auditanker-sleutels').publiekeEnv(map),
     RTG_AUDIT_ANKER_DIRS: ankers.join(','), RTG_ISOLATIE_AFDWINGEN: '1', RTG_BETALEN_UIT: '1', RTG_HERSTEL_SMS_UIT_BEWUST: '1' };
   const keuring = require('../server/config').valideer({ ...process.env, DATABASE_URL: BRON, RTG_DATA_DIR: map, RTG_AI_UIT: '1', ...env });
   assert.deepEqual(keuring.fouten, [], 'productieconfiguratie');

@@ -41,6 +41,7 @@ module.exports = function maakMeldingen(deps) {
       }
     }
   });
+  const bezorg = require('./meldingbezorger')({ bus, nextSseId, sendPush, sendPushToUser });
 /* DE PASSEN ZIJN DE ENIGE BROADCAST-DOELEN. Een lid-SLEUTEL ('user-<id>') is in
    productie nooit een van deze waarden; een persoonlijke melding die per ongeluk
    een pas als bestemming kreeg, mag daarom nooit als tier-broadcast de deur uit.
@@ -161,23 +162,6 @@ function maak(dest, note, opties) {
   if (broadcast) n.broadcast = true;   // alleen zetten als het er is: geen `broadcast: undefined` in de vorm
   return { dest, n, broadcast };
 }
-function bezorg({ dest, n, broadcast }) {
-  if (broadcast) {
-    // bewuste broadcast naar alle leden van een pas
-    bus.publish('sse', { doel: 'tier', match: [dest], event: 'notify', data: n,
-      envelop: { classificatie: 'intern' } });
-    sendPush(dest, n);
-  } else {
-    /* PERSOONLIJK: naar precies één sessiesleutel (in demo valt die samen met de
-       pas). Zelfde weg als sseToCustomer: doel 'key', met een buffer-id. */
-    bus.publish('sse', { doel: 'key', match: dest, event: 'notify', data: n,
-      id: nextSseId ? nextSseId() : undefined, envelop: { classificatie: 'persoonsgegeven' } });
-    try { sendPush(dest, n); } catch (e) { /* push mag een melding niet tegenhouden */ }
-    const m = /^user-(.+)$/.exec(dest);
-    if (m) { try { sendPushToUser(m[1], n); } catch (e) {} }
-  }
-}
-
 /* Beveiligingsmeldingen (inbraakdetectie) voor het technische bord. Een kritieke
    melding gaat meteen naar de eigenaar: web-push op zijn telefoon en een e-mail. */
 function eigenaarAccount() {

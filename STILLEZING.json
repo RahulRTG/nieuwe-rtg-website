@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-27T08:48:35.486Z",
-  "commit": "e82469375",
+  "op": "2026-12-27T09:40:03.285Z",
+  "commit": "1628fb9d3",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 4,
   "instrument": "scripts/stillezing.js",
-  "node": "v26.15.0"
+  "node": "v22.24.0"
  },
  "gemeten": {
   "server": {
@@ -217,7 +217,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4958,
+    "regel": 4962,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -225,7 +225,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5462,
+    "regel": 5466,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -234,7 +234,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5733,
+    "regel": 5737,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -242,7 +242,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5909,
+    "regel": 5913,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -250,7 +250,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5922,
+    "regel": 5926,
     "leest": [
      "NORM.json"
     ],
@@ -258,7 +258,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6137,
+    "regel": 6141,
     "leest": [
      "APPWERKT.json"
     ],
@@ -927,7 +927,7 @@
    },
    {
     "bestand": "scripts/slotsuite.js",
-    "regel": 1831,
+    "regel": 1872,
     "leest": [
      "toetsduur"
     ],

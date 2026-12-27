@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5748,
+    "routes": 5757,
     "mutationContracts": 5628,
     "screens": 330
   },
@@ -28360,13 +28360,14 @@
         "/api/ik"
       ],
       "behaviourEvidence": {
-        "routeCount": 14,
+        "routeCount": 23,
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
-        "sourceFileCount": 4,
+        "sourceFileCount": 5,
         "kernelDependencyCount": 188,
         "screenCount": 4,
         "sourceFiles": [
+          "server/routes/ik-workspace-continuity.js",
           "server/routes/ik-workspace-rechten.js",
           "server/routes/ik.js",
           "server/routes/member.js",

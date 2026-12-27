@@ -2626,7 +2626,10 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   assert.deepEqual(ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(LAGEN),
     voorziening: n => profiel.has(n) ? { er: true } : { er: false, hoe: n + ' buiten het profiel' } }).map(r => r.sleutel + ' ' + r.gat.regel),
   rijen.map(r => r.sleutel + ' ' + r.gat.regel), 'de rijen van het hele plan');
-  const merk = new Set(LAGEN.flatMap(l => (l.stappen || []).filter(s => s[2]).map(s => s[2].keten)
+  /* Een tweede werkstroom met letterlijk dezelfde benen staat in `ook` (#293,
+     de canary van wacht.yml); test/wachtcanary.test.js bewaakt die gelijkheid. */
+  const merkenVanStap = s => s[2] && s[2].keten ? [s[2].keten, ...(s[2].ook || [])] : [];
+  const merk = new Set(LAGEN.flatMap(l => (l.stappen || []).filter(s => s[2]).flatMap(merkenVanStap)
     .map(k => k.werkstroom + ':' + k.regel + ' ' + k.doel)));
   /* En de rijen die de lange route van de kwalificatie in dezelfde vorm speelt
      (het herstel en de afbouw): die volgen uit de argumenten van haar laag,
@@ -2720,8 +2723,8 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      rij die alleen in de vorm van een laag draait, laadt wat de benen van die
      laag laden (het merk draagt hun lezingen). */
   const merkLezing = new Map();
-  for (const l of LAGEN) for (const st of l.stappen || []) if (st[2] && st[2].keten) {
-    const k = st[2].keten, sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;
+  for (const l of LAGEN) for (const st of l.stappen || []) for (const k of merkenVanStap(st)) {
+    const sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;
     merkLezing.set(sleutel, (merkLezing.get(sleutel) || []).concat(k.sluiting || []));
   }
   const geladen = new Set();

@@ -67,7 +67,9 @@ function maakDossier(getUserById) {
     const db = requestDb || S.db;
     if (eigenTransactie) db.exec('BEGIN IMMEDIATE');
     try {
-      const huidig = getMemberState(userId) || {};
+      // Onleesbaar is geen leeg dossier: ook intrekkingen en bonnen wonen hier.
+      // Alleen een werkelijk ontbrekende member_state mag worden opgebouwd.
+      const huidig = getMemberState(userId, { streng: true }) || {};
       const besluit = werk(huidig) || {};
       if (besluit.bewaar) saveMemberState(userId, huidig);
       if (eigenTransactie) db.exec('COMMIT');

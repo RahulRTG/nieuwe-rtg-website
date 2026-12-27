@@ -7,6 +7,41 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### Accountopslag en sessiereferentie voor CONTINUITY (27 december 2026)
+
+Vanaf bronbasis `73d02c8a14882179686f9aeac2143eb32bc23a1f` leest
+`accounts.wijzigMemberState` de bestaande accountstaat strikt. Onleesbare
+inhoud of een niet-object wordt geweigerd voordat de callback begint; de
+oorspronkelijke opslag blijft behouden. Alleen een ontbrekende member_state
+wordt als leeg object opgebouwd. Dit voorkomt dat een voorkeurswijziging
+intrekkingen of ontvangstbewijzen vervangt bij een leesfout.
+
+De bestaande accounteigenaar kan daarnaast uit een geverifieerd sessietoken
+een interne sessiereferentie maken. Die bevat account, sessie, uitgifte/verval
+en de bestaande intrekkingssleutels, geen bearer token. De referentie is geen
+credential en mag niet uit clientinvoer als gezag worden overgenomen.
+Controle leest opnieuw accountstatus, sessiegrens, token- en sessieintrekking.
+Een geconfigureerde PostgreSQL-bron wordt via de bestaande intrekkingsoutbox
+opnieuw geraadpleegd; onzekere opslag of Redis-leiding levert geen geldig
+oordeel. Er is geen nieuwe tabel, identiteitsroute of cryptografische suite.
+
+Deze functies zijn nog niet aangesloten op de CONTINUITY-HTTP-/Link-keten.
+De adapter moet de referentie binnen vertrouwde accountopslag binden en naast
+de actuele ledenpoort bij de uitvoeringsgrens controleren. Een eerder geldig
+asynchroon oordeel mag daarbij geen blijvende bevoegdheid worden.
+
+Bewijs: `rtg-drop-continuity-storage-strict.log` 26/26, vervolgens
+`rtg-drop-continuity-session-reference.log` 47/47. De afsluitende gerichte ronde
+`rtg-drop-continuity-storage-session-final.log` slaagt 88/88 zonder skips:
+werkelijke SQLite-accountopslag, sessiereferenties, bestaande intrekking/token-
+regressies, contractkern, workspace-HTTP en twee bestaande gebruikers van
+conditionele accountmutaties. De gerichte gedeelde-bronproef gebruikt een
+outbox-double en is geen nieuwe PostgreSQL-runtime- of clusterkwalificatie.
+Rondes overlappen; geen volledige CI- of end-to-end-CONTINUITY-claim.
+De eerste statische ronde (`rtg-drop-continuity-storage-static.log`) meldt
+drie achterlopende afdrukken: ARCHITECTUUR, BEWIJS en FUNCTIES. Dit resultaat
+blijft staan naast de vervolgcontrole na hergeneratie.
+
 ### CONTINUITY-contractkern (27 december 2026)
 
 Op basis `55707c7276ef4814e5866b2955a6d7439ebb51ef` is de contractkern

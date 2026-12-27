@@ -149,9 +149,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const veld = ['concept', 'moment', 'beeld'].find((n) => ev.target.classList.contains(n)), blok = ev.target.closest('[data-voorstel]');
     const v = veld && blok && BALIE.get(blok.dataset.voorstel);
     if (!v) return;
-    const w = werkVan(v), zin = blok.querySelector('.keuzezin');
-    WERK.set(v.id, { ...w, oud: restVan(v), versie: versieVan(v), [veld]: ev.target.value, van: veld === 'moment' ? v.moment : w.van, bleef: (w.bleef || []).filter((k) => k !== veld) });
+    onthoudWerk(v, veld, ev.target.value);
     blok.querySelector('.teller').textContent = teller(v);
+    const zin = blok.querySelector('.keuzezin');
     if (zin) zin.textContent = keuzeZin(v);
     if (veld === 'beeld') blok.querySelector('.ds-veldbeeld').outerHTML = voorbeeld(ev.target.value);
   });

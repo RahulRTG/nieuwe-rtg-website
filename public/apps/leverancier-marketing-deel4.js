@@ -50,55 +50,6 @@ function modelZin(m) {
 }
 
 /* ---- bij een voorstel op de balie (./leverancier-marketing-balie.js) ---- */
-/* Zolang een besluit loopt ligt de kaart stil, ook de velden: wat u dan nog zou typen, hoort
-   bij een tekst die net wordt bewaard en zou verdwijnen. Ververst de lijst intussen, dan blijft
-   die kaart stil (tekenBalie in ./leverancier-marketing-besluit.js). */
-const BEZIG = new Set(), blokVan = (id) => document.querySelector('#balie [data-voorstel="' + id + '"]');
-function bezig(id, ja) {
-  const blok = blokVan(id);
-  if (!blok) return;
-  blok.setAttribute('aria-busy', ja ? 'true' : 'false');
-  blok.querySelectorAll('button, textarea, select, input').forEach((k) => { k.disabled = ja; });
-}
-/* De lijst kan verversen terwijl u op een kaart typt: het model legt zijn teksten een voor
-   een neer, en een afdeling die klaar is haalt de lijst op. Uw cursor blijft dan staan. */
-function waarUTypt() {
-  const hier = document.activeElement, blok = hier && hier.closest('#balie [data-voorstel]');
-  const veld = blok && ['concept', 'moment', 'beeld'].find((n) => hier.classList.contains(n));
-  const van = veld === 'concept' && [hier.selectionStart, hier.selectionEnd];
-  return () => {
-    const nu = veld && blokVan(blok.dataset.voorstel), k = nu && nu.querySelector('.' + veld);
-    if (!k) return;
-    k.focus({ preventScroll: true });
-    if (van) k.setSelectionRange(...van);
-  };
-}
-/* Er is een nieuwe versie van een kaart waarop u bezig was. Herschreef het MODEL hem, dan gaat
-   wat u typte of koos voor: het blijft in het veld staan, en de tekst van het model staat
-   eronder. Paste een MENS hem aan, dan hoort wat u typte bij de oude tekst (restVan in
-   ./leverancier-marketing-balie.js). Uw moment en uw beeld horen bij geen tekst: die blijven
-   staan. Vielen ze stil weg, dan stond wat voor later was meteen op De Salon. */
-function uwWerkBlijft(v) {
-  const w = WERK.get(v.id), n = versieVan(v);
-  if (!w || v.status !== 'wacht' || w.versie === n) return;
-  if (w.versie === n - 1 && v.aangepast && v.aangepast.door === 'lokaal model') {
-    WERK.set(v.id, { ...w, versie: n, naast: w.concept !== undefined });
-    return;
-  }
-  const bleef = ['moment', 'beeld'].filter((k) => w[k] !== undefined);
-  WERK.set(v.id, { versie: n, oud: w.concept || w.oud, van: w.van, bleef, ...Object.fromEntries(bleef.map((k) => [k, w[k]])) });
-}
-/* Wat u over het moment en het beeld moet weten voordat u goedkeurt; het staat onder die velden. */
-function keuzeZin(v) {
-  const w = werkVan(v), anderMoment = w.moment !== undefined && gekozenMoment(v) === undefined;
-  const bleef = (w.bleef || []).filter((k) => k !== 'moment' || !anderMoment);
-  return [
-    bleef.length && 'Uw keuze voor ' + rij(bleef.map((k) => 'het ' + k)) + ' is blijven staan bij de nieuwe tekst.',
-    bleef.includes('moment') && !w.moment && 'Het moment is leeg: goedkeuren plaatst meteen.',
-    anderMoment && 'Intussen is er een ander moment gekozen; dat staat nu in het veld.',
-    bleef.includes('beeld') && w.beeld && BEELDEN && !BEELDEN.some((b) => b.src === w.beeld) && 'Dat beeld mag niet meer; kies een ander.'
-  ].filter(Boolean).join(' ');
-}
 /* Wie schreef het: bewaard bij het voorstel, dus ook morgen nog te zien. Een afboeking en
    een factuur zijn boekhouding; daar schrijft nooit een model aan mee. */
 function herkomst(v) {

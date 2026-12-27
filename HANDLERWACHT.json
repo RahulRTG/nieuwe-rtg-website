@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T12:26:57.751Z",
-  "commit": "307fca408",
+  "op": "2026-12-27T12:39:55.986Z",
+  "commit": "53350b823",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -2420,6 +2420,7 @@
     "server/kern/mobiliteit/cdt.js",
     "server/kern/mobiliteit/dispatch-acties.js",
     "server/kern/mobiliteit/dispatch.js",
+    "server/kern/mobiliteit/geduld.js",
     "server/kern/mobiliteit/geldigheid.js",
     "server/kern/mobiliteit/heelreis-beeld.js",
     "server/kern/mobiliteit/heelreis-besluit.js",

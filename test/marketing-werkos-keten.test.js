@@ -377,6 +377,39 @@ test('5. aan, uit, aan, uit binnen een paar tellen: het laatste woord telt, en h
   } finally { await f.sluit(); }
 });
 
+test('5b. dezelfde entiteit nog eens koppelen verandert niets, en het antwoord zegt hoe het meelezen nu staat', { timeout: 240000 }, async () => {
+  /* De keuzelijst begint bij de entiteit die er al aan hangt. Wie dan op de knop drukte, las
+     "leest hierdoor niet mee" terwijl het meelezen aan stond en aan bleef. */
+  const w = await wereld(), { f } = w;
+  try {
+    const v = await verkoper(f);
+    const koppel = (entiteitId) => w.goed('/api/bedrijf/werkruimte/entiteit', { ...w.eigen, entiteitId });
+    const regels = async () => (await w.goed('/api/bedrijf/journaal', { ...w.eigen, wat: 'entiteit-gekoppeld', reden: 'Nakijken.' })).regels.length;
+    const nogEens = async (stand, woorden) => {
+      const voor = await w.stand();
+      assert.equal(voor.stand, stand);
+      const r = await koppel(v.entiteit);
+      assert.deepEqual([r.ok, r.entiteitId, r.ongewijzigd], [true, v.entiteit, true], stand);
+      assert.equal(r.let, 'Er is niets gewijzigd. Deze werkruimte hangt aan uw entiteit Testbedrijf BV. Meelezen door uw zaak ' + woorden + '. ' + voor.uitleg);
+      assert.deepEqual(await w.stand(), voor, stand + ': de stand is dezelfde gebleven');
+    };
+    assert.equal(await regels(), 1);
+    await nogEens('uit', 'staat uit');
+    await w.goed('/api/bedrijf/werkruimte/zaakafdelingen', { ...w.eigen, stand: 'aan' });
+    await nogEens('aan', 'staat aan');
+    for (const rollen of [['hr'], ['directie']]) await w.goed('/api/bedrijf/lid/rollen', { ...f.beheer, lidId: f.eigenaar.id, rollen });
+    await nogEens('vervallen', 'is vervallen');
+    assert.equal(await regels(), 1, 'wat niet gebeurde, staat ook niet in het journaal');
+
+    /* Een andere entiteit is wel een nieuwe koppeling, en daar leest de zaak echt niet mee. */
+    const tweede = (await w.goed('/api/concern/entiteit/nieuw', { naam: 'Tweede BV', land: 'NL', rechtsvorm: 'bv' }, v.token)).entiteit.id;
+    const om = await koppel(tweede);
+    assert.equal(om.ongewijzigd, undefined);
+    assert.match(om.let, /^Gekoppeld\. .*leest hierdoor niet mee; dat zet u apart aan\. Wat bij de vorige entiteit was gekozen/);
+    assert.deepEqual([(await w.stand()).stand, await regels()], ['uit', 2]);
+  } finally { await f.sluit(); }
+});
+
 test('6. wat langs een andere weg in de werkruimte komt, klopt ook: de werkbalk, de mail en een tijdelijke rol', { timeout: 240000 }, async () => {
   const w = await wereld(), { f } = w;
   try {

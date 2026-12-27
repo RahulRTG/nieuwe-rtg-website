@@ -5,23 +5,30 @@
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
     renderFacturen();
   }
-  /* Open of betaald, en alleen bij een factuur OP REKENING. Een verkoop met een
-     betaalwijze (pin, vooraf, via de notaris) zegt die betaalwijze en verder niets; een
-     factuur van voor de betaalstand draagt niets, en dan staat er ook niets. Alleen de
-     verkoper weet of het geld binnen is, dus alleen bij een verstuurde factuur staat een
-     knop. Houdt Werk OS er een deelbetaling, afspraak of herinnering op bij, dan weigert
-     de gewone afboeking, en staat dat er in plaats van een knop die niets doet. */
-  const opRekening = f => typeof f.betaald === 'boolean' && f.documentSoort !== 'creditnota' && (!f.betaald || !f.methode || f.methode === 'factuur');
-  function factStand(f){
-    if (!opRekening(f)) return '';
-    if (f.betaald) return ' · '+T('fact.betaald','betaald');
-    return ' · '+T('fact.open','open')+(f.vervaldatum?', '+T('fact.uiterlijk','te betalen uiterlijk')+' '+esc(f.vervaldatum):'');
+  /* De stand komt van de server (server/kern/facturatie/stand.js): lid, zaak en pdf zeggen
+     hetzelfde. Is er direct afgerekend (pin, vooraf, via de notaris), dan staat die betaalwijze
+     er en verder niets; een factuur van voor de betaalstand draagt niets, en dan staat er ook
+     niets. `kant` 'in' is een factuur die deze zaak zelf kreeg. */
+  function factStand(f, kant){
+    const s = f.stand; if (!s || s.direct) return '';
+    const met = (zin, bedrag) => zin.replace('{bedrag}', eur(bedrag)), tot = s.uiterlijk ? esc(s.uiterlijk) : '';
+    if (s.wat === 'betaald') return ' · '+T('fact.betaald','betaald');
+    if (s.wat === 'verrekend') return ' · '+T('fact.verrekend','verrekend met een creditnota');
+    if (s.wat === 'terug') return ' · '+met(kant === 'in' ? T('fact.terug.u','u krijgt nog {bedrag} terug') : T('fact.terug.klant','de klant krijgt nog {bedrag} terug'), s.bedrag)+
+      (tot?', '+T('fact.terug.tot','uiterlijk')+' '+tot:'');
+    return ' · '+(s.deels ? met(T('fact.opendeel','nog {bedrag} open'), s.bedrag) : T('fact.open','open'))+
+      (s.termijn ? ', '+met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn)+' '+tot : tot ? ', '+T('fact.uiterlijk','te betalen uiterlijk')+' '+tot : '')+
+      (s.voldaanGemeld ? ' · '+(kant === 'in' ? T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af') : T('fact.gemeld.koper','de koper meldt voldaan op {dag}')).replace('{dag}', esc(s.voldaanGemeld)) : '');
   }
+  /* Alleen de verkoper weet of het geld binnen is, dus alleen bij een verstuurde factuur staat
+     een knop. Houdt Werk OS er een deelbetaling, afspraak of herinnering op bij, dan weigert
+     de gewone afboeking, en staat dat er in plaats van een knop die niets doet. */
   function factBetaalKnop(f, kant){
-    if (kant === 'in' || !actor().manager || !opRekening(f)) return '';
+    if (kant === 'in' || !actor().manager || !f.stand || f.stand.direct || f.stand.wat === 'verrekend') return '';
     if (f.historie) return ' <span class="ds">'+T('fact.werkos','De betaling hiervan houdt u bij in Werk OS.')+'</span>';
-    return ' <button class="obtn" data-factbetaald="'+f.id+'" data-naar="'+(f.betaald?'0':'1')+'">'+
-      (f.betaald ? T('fact.tochniet','Toch niet betaald') : T('fact.isbetaald','Betaald'))+'</button>';
+    const af = f.stand.wat === 'betaald';
+    return ' <button class="obtn" data-factbetaald="'+f.id+'" data-naar="'+(af?'0':'1')+'">'+
+      (af ? T('fact.tochniet','Toch niet betaald') : T('fact.isbetaald','Betaald'))+'</button>';
   }
   function factBetaalWire(el){
     el.querySelectorAll('[data-factbetaald]').forEach(b => b.addEventListener('click', async () => {
@@ -36,7 +43,7 @@
   }
   function factRij(f, kant){
     return '<div class="mitem"><div class="r1"><span class="nm">'+esc(f.nummer)+' · '+esc(kant==='in'?f.verkoper:f.koper)+'</span><span class="pr">'+geld(f.totaal)+'</span></div>'+
-      '<div class="ds">'+esc(f.datum)+' · '+T('fact.soort.'+f.soort, f.soort)+' · '+T('fact.btw','btw')+' '+geld(f.btwBedrag)+(f.methode?' · '+esc(f.methode):'')+factStand(f)+'</div>'+
+      '<div class="ds">'+esc(f.datum)+' · '+T('fact.soort.'+f.soort, f.soort)+' · '+T('fact.btw','btw')+' '+geld(f.btwBedrag)+(f.methode?' · '+esc(f.methode):'')+factStand(f, kant)+'</div>'+
       '<div class="h-mt35"><button class="obtn" data-factpdf="'+f.id+'" data-nr="'+escAttr(f.nummer)+'">PDF</button>'+factBetaalKnop(f, kant)+'</div></div>';
   }
   function renderFacturen(){

@@ -2,8 +2,9 @@
    3.2 en 3.3), tegen een echte server en via ELKE postroute die een zaak heeft:
    verzonden, mappen, gesprekken, zoeken, een los bericht en de export, voor de
    manager en voor een medewerker. En onder de vijf ontvangers ook het aantal niet.
-   Een scherm toont de stand van gisteren; de mail gaat naar wie nu aangemeld is.
-   De regel zelf staat in test/rtmail-massa.test.js.
+   Een scherm toont de stand van gisteren; de mail gaat naar wie nu aangemeld is. Ook de
+   kliks: de laatste toets draait daarom dezelfde gegevens een dag later (RTG_KLOK).
+   De regel zelf staat in test/rtmail-massa.test.js en test/marketing-kliks.test.js.
    Draai: node --test test/marketing-ontvangers-routes.test.js */
 'use strict';
 const test = require('node:test');
@@ -27,7 +28,10 @@ async function api(pad, body, token) {
 const goed = async (pad, body, token) => { const r = await api(pad, body, token); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(r.body).slice(0, 300)); return r.body; };
 const inbox = async (l, soort) => (await goed('/api/member/rtmail/inbox', {}, l.token)).berichten.filter((m) => m.soort === soort);
 
-const start = async () => { ({ child, base: BASE } = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_DATA_DIR: TMP, RTG_STORE: 'json', SMTP_URL: '' } })); };
+const start = async (extra) => { ({ child, base: BASE } = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_DATA_DIR: TMP, RTG_STORE: 'json', SMTP_URL: '', ...extra } })); };
+const lidIn = async (l) => { l.token = (await goed('/api/auth/login', { login: l.email, password: 'geheim12345', pasApp: 'rtg' })).token; };
+const zaakIn = async (rol, pin) => { const { staff } = await goed('/api/supplier/roster', { code: 'KIKUNOI' });
+  return (await goed('/api/supplier/login', { code: 'KIKUNOI', staffId: staff.find(rol).id, pin })).token; };
 test.before(async () => {
   await start();
   for (let i = 0; i < 5; i++) {
@@ -41,11 +45,9 @@ test.before(async () => {
   await stopNet(child); // de eerste drie meldden zich gisteren aan
   dagenLater(TMP);
   await start();
-  for (const l of leden) l.token = (await goed('/api/auth/login', { login: l.email, password: 'geheim12345', pasApp: 'rtg' })).token;
-  const roster = await goed('/api/supplier/roster', { code: 'KIKUNOI' });
-  const wie = (rol, pin) => goed('/api/supplier/login', { code: 'KIKUNOI', staffId: roster.staff.find(rol).id, pin }).then((r) => r.token);
-  manager = await wie((x) => x.role === 'manager', '1234');
-  kok = await wie((x) => x.role !== 'manager', '5678');
+  for (const l of leden) await lidIn(l);
+  manager = await zaakIn((x) => x.role === 'manager', '1234');
+  kok = await zaakIn((x) => x.role !== 'manager', '5678');
   await goed('/api/supplier/marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, manager);
 });
 test.after(async () => { if (child) await stop(child); fs.rmSync(TMP, { recursive: true, force: true }); });
@@ -128,7 +130,7 @@ test('2. vanaf vijf een exact aantal, en via geen enkele postroute een ontvanger
     assert.notEqual(d.status, 200, JSON.stringify(d.body).slice(0, 200));
   }
   const k = (await goed('/api/supplier/marketing/analyse/mailkliks', {}, manager)).mails.find((x) => x.ref === m.voorstel.id);
-  assert.deepEqual([k.ontvangers, k.kliks, k.perLink], [5, 2, [{ url: 'https://kikunoi.example/kaart', kliks: 2 }]]);
+  assert.deepEqual([k.ontvangers, k.kliks, k.perLink, k.tekst], [5, null, [], 'nog geen 5 kliks bij 5 ontvangers'], 'de kliks van net staan er niet');
   const e = await goed('/api/supplier/rtmail/export', { reden: 'Jaarstukken van de zaak' }, manager);
   assert.deepEqual(noemtEenLid(e), [], 'de export noemt geen ontvanger');
   const inExport = e.berichten.filter((x) => x.onderwerp === 'Grote kring');
@@ -160,7 +162,7 @@ test('4. de PR Plus-nieuwsbrief volgt dezelfde regel, ook in het activiteitenlog
   const o = (await goed('/api/supplier/pr/overzicht', {}, manager)).nieuwsbrief;
   assert.equal(o.laatste.tekst, '5 keer bezorgd');
   const k = (await goed('/api/supplier/marketing/analyse/mailkliks', {}, manager)).mails.find((x) => x.ref.startsWith('nieuwsbrief:'));
-  assert.equal(k.tekst, '0 kliks bij 5 ontvangers');
+  assert.equal(k.tekst, 'nog geen 5 kliks bij 5 ontvangers');
   const log = await logboek();
   assert.equal(log.length, 1, 'een regel, niet een per ontvanger');
   assert.match(JSON.stringify(log[0]), /verstuurde een nieuwsbrief aan 5 aangemelde leden/);
@@ -181,4 +183,37 @@ test('5. een nieuwsbrief aan minder dan vijf: nergens een getal, ook niet in het
   assert.equal(log.length, 1);
   assert.match(JSON.stringify(log[0]), /verstuurde een nieuwsbrief aan minder dan 5 aangemelde leden/);
   assert.deepEqual(noemtEenLid([r, o, log]), []);
+});
+
+/* Een lid klikt op de campagnelink in de mail en reserveert meteen. De zaak ziet die
+   reservering met codenaam binnenkomen. Sprong er op dat moment een klik bij, dan wist zij
+   dat dit lid haar mail kreeg en zich dus aanmeldde. */
+test('6. een klik op de campagnelink vlak voor een reservering verspringt nergens; een dag later staat er wat er gisteravond stond', async () => {
+  const M = '/api/supplier/marketing/analyse/', KAART = 'https://kikunoi.example/kaart', lid = leden[2];
+  const { campagne } = await goed(M + 'campagnes/maak', { naam: 'Kerst' }, manager);
+  const m = await mailing('Kerstdiner', 'Reserveer op ' + campagne.link + ' of lees eerst ' + KAART);
+  const klik = async (l, url) => { const b = (await inbox(l, 'zaakpost')).find((x) => x.onderwerp === 'Kerstdiner');
+    assert.equal((await goed('/api/member/rtmail/klik', { bericht: b.id, url }, l.token)).geteld, true); };
+  const lees = async () => [await goed(M + 'mailkliks', {}, manager), await goed(M + 'campagnes', {}, manager)];
+  const kliks = ([k]) => { const x = k.mails.find((y) => y.ref === m.voorstel.id); return [x.kliks, x.tekst, x.perLink]; };
+
+  const voor = await lees();
+  assert.deepEqual(kliks(voor), [null, 'nog geen 5 kliks bij 5 ontvangers', []]);
+  await klik(lid, campagne.link);
+  const d = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+  await goed('/api/reserveer', { supplierCode: 'KIKUNOI', datum: d, tijd: '19:00', personen: 2, campagne: campagne.code }, lid.token);
+  const codenaam = (await goed('/api/state', {}, lid.token)).state.user.codename;
+  assert.ok(JSON.stringify(await goed('/api/supplier/state', {}, manager)).includes(codenaam), 'de reservering ziet de zaak meteen, met codenaam');
+  assert.deepEqual(await lees(), voor, 'en daarnaast verspringt er niets');
+  for (const l of leden) await klik(l, KAART);
+  assert.deepEqual(await lees(), voor, 'ook niet als de vijf vandaag wordt gehaald');
+
+  await stopNet(child);
+  await start({ RTG_KLOK: '+1d' });
+  manager = await zaakIn((x) => x.role === 'manager', '1234');
+  const morgen = await lees();
+  assert.deepEqual(kliks(morgen), [6, '6 kliks bij 5 ontvangers', [{ url: KAART }]], 'de campagnelink haalde de vijf niet');
+  await lidIn(leden[3]);
+  await klik(leden[3], campagne.link);
+  assert.deepEqual(await lees(), morgen);
 });

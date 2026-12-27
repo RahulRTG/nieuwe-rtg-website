@@ -161,3 +161,33 @@ test('9. de kop belooft niet meer dan hij nakeek: gemeten is "wat wij nakijken",
   assert.match(stuk.kop, /3 regels zijn nog niet na te kijken/);
   for (const id of ['bereik', 'aanvragen', 'omzet']) assert.match(regel(stuk, id).tekst, /nu niet te lezen\.$/, id);
 });
+
+/* Een factuur op betaald zetten gaat nergens heen: het is een regel in de eigen boeken.
+   Tot 27 december 2026 stond er "Gisteren ging er 1 stuk naar buiten: uw facturen." */
+test('10. een factuur die op betaald is gezet, is niet naar buiten gegaan en krijgt zijn eigen regel', () => {
+  const w = wereld({ salon: () => ({ ok: true, uitkomst: 'geplaatst op De Salon' }),
+    facturen: (code, v) => (v.factuur.id === 'dicht' ? { error: 'factuur F-dicht staat niet meer open; er is niets gedaan' }
+      : { ok: true, uitkomst: 'factuur ' + v.factuur.nummer + ' staat op betaald; terugdraaien kan bij Facturen' }) });
+  const goed = (voorstel, intern) => {
+    const r = w.balie.voorstel('ZAAK', voorstel, 'manager', intern);
+    assert.ok(r.ok, r.error);
+    w.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'manager', {});
+  };
+  const afboeking = (id) => goed({ soort: 'afboeking', uitgang: 'facturen', concept: 'Factuur F-' + id + ' op betaald zetten?' }, { factuur: id, nummer: 'F-' + id });
+
+  assert.equal(regel(w.ochtend.lees('ZAAK'), 'afgeboekt'), undefined, 'niets afgeboekt, dan ook geen regel');
+  afboeking('1');
+  let o = w.ochtend.lees('ZAAK');
+  assert.deepEqual([regel(o, 'gisteren').aantal, regel(o, 'gisteren').tekst, regel(o, 'gisteren').items],
+    [0, 'Gisteren ging er niets via de balie naar buiten.', []]);
+  assert.deepEqual([regel(o, 'afgeboekt').aantal, regel(o, 'afgeboekt').tekst], [1, 'Gisteren is 1 factuur via de balie op betaald gezet.']);
+
+  afboeking('2');
+  afboeking('dicht');
+  goed({ soort: 'post', uitgang: 'salon', concept: 'Een post' });
+  o = w.ochtend.lees('ZAAK');
+  assert.equal(regel(o, 'gisteren').tekst, 'Gisteren ging er 1 stuk naar buiten: De Salon.');
+  assert.equal(regel(o, 'afgeboekt').tekst, 'Gisteren zijn 2 facturen via de balie op betaald gezet.', 'de geweigerde afboeking telt niet mee');
+  assert.equal(regel(o, 'mislukt').aantal, 1);
+  assert.equal(regel(maakOchtend({ balie: w.balie }).lees('ZAAK'), 'afgeboekt'), undefined, 'wat vandaag is afgeboekt, is niet van gisteren');
+});

@@ -230,7 +230,7 @@ test('de eigenaar legt de keten van werkruimte naar zaak op de schermen, en een 
     await werk();
     assert.equal(await kaart('Zaak laten meelezen').locator('select').inputValue(), 'aan');
     await druk('Zaak laten meelezen', new RegExp('De afdelingen van zaak ' + code));
-    await druk('Koppel aan entiteit', /^Gekoppeld/);
+    await druk('Koppel aan entiteit', new RegExp('^Er is niets gewijzigd\\. .* Proefbedrijf BV\\. Meelezen door uw zaak staat aan\\. De afdelingen van zaak ' + code));
     const na = await stand();
     assert.deepEqual([na.zaakLeest.stand, na.zaakLeest.zaak, na.entiteit.naam], ['aan', code, 'Proefbedrijf BV']);
 

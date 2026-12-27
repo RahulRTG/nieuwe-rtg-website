@@ -148,7 +148,8 @@ test('2. de nieuwsbrief laat niemand weg: daar is het aantal het totaal, en dat 
   assert.deepEqual([n.tel.aantal, n.tel.aangemeld], [6, 6]);
   assert.equal(n.start.tekst, 'Stand van gisteren: 6 aangemelde klanten in deze regel; 6 aangemeld in totaal.');
   assert.equal(n.balie.uitkomst, 'verstuurd via RTMAIL aan 6 aangemelde klanten');
-  assert.deepEqual([n.analyse.bezorgd, n.kliks.ontvangers, n.kliks.kliks], [6, 6, 2]);
+  assert.deepEqual([n.analyse.bezorgd, n.kliks.ontvangers, n.kliks.kliks, n.kliks.tekst], [6, 6, null, 'nog geen 5 kliks bij 6 ontvangers'],
+    'van de kliks alleen de stand van gisteravond (test/marketing-kliks.test.js)');
   assert.deepEqual(n.verzonden, [{ aantal: 6, tekst: '6 aangemelde klanten' }]);
   // en de mailings van daarnet blijven dicht
   const rijen = (await goed('/api/supplier/rtmail/verzonden', {}, manager)).berichten.filter((m) => /Anna$/.test(m.onderwerp));

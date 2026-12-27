@@ -5,9 +5,11 @@
 
    1. WIE IS EEN KLANT. Een spoedbon van het eigen team (routes/supplier/orders/
       keukenlijn.js) en een kaartje dat aan de deur zonder pas is verkocht
-      (tickets-verkoop.js) zijn dat niet. Een bestelling of boeking die nog op betaling
-      wacht ook niet: de zaak heeft haar nooit gezien. Telden die mee, dan leek een groep
-      klanten groter dan hij is, en noemde een draaiboek een aantal dat een mens aanwijst.
+      (tickets-verkoop.js) zijn dat niet. Wie vooraf moest betalen en dat nooit deed ook
+      niet: die bestelling of boeking heeft de zaak nooit gezien. Telden die mee, dan leek
+      een groep klanten groter dan hij is, en noemde een draaiboek een aantal dat een mens
+      aanwijst. OOIT betaald, en niet de stand van nu: annuleert iemand haar vandaag, dan
+      wacht zij niet meer op betaling, en dan sprong het aantal van gisteren alsnog.
    2. WIE KAN ZICH AANMELDEN. Dat vraagt een pas (routes/member/zaakpost.js). Kocht iemand
       hier alleen met een gratis account, dan draagt zijn regel `gast`. Zegt een bon niet
       met welke pas er gekocht is, dan is dat ook zo.
@@ -18,7 +20,10 @@
 const db = require('../db');
 const tijdzone = require('../kern/tijdzone');
 
-const isKlant = (b) => !!b && !b.intern && b.customerCodename !== 'Deurverkoop' && b.status !== 'wacht-op-betaling';
+/* Na terugbetalen staat `paid` bij een boeking weer uit; de betaaldatum en `refunded` blijven. */
+const ooitBetaald = (b) => !!(b.paidAt || b.paid || b.refunded);
+const isKlant = (b) => !!b && !b.intern && b.customerCodename !== 'Deurverkoop' && b.status !== 'wacht-op-betaling' &&
+  (b.betaalMoment !== 'vooraf' || ooitBetaald(b));
 const metPas = (b) => !!b.customerTier && b.customerTier !== 'guest';
 
 /* De bon zoals de zaak hem aan het eind van `dag` kende, of niets als hij er voor haar nog

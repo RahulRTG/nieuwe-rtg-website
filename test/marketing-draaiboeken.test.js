@@ -205,6 +205,43 @@ test('3d-3. het aantal is de stand van gisteren; de mail volgt de toestemming va
   assert.deepEqual(w.m.aanmelding.stand('ZAAK'), ['Oud']);
 });
 
+/* Aan de balie van de zaak de knop uit en meteen weer aan: gisteravond was dit lid gewoon
+   aangemeld. Zakte het aantal op dat moment, dan wist de zaak om wie het ging. */
+test('3d-4. uit en weer aan op een dag, hoe vaak ook, verandert de stand van gisteren niet', () => {
+  const { db, m, aan } = wereld([]);
+  for (const c of [...lezers(5), 'Vast']) aan(c, 30);
+  const wissel = (c, standen, erin) => {
+    for (const st of standen) {
+      assert.equal(m.aanmelding.zet('ZAAK', c, st).aan, st);
+      assert.equal(m.aanmelding.stand('ZAAK').includes(c), erin, c + ' ' + st);
+      assert.equal(m.aanmelding.aangemeld('ZAAK').includes(c), st, 'de post volgt de toestemming van nu');
+    }
+  };
+  const voor = m.draaiboeken.tel('ZAAK', { draaiboek: 'nurture' });
+  wissel('Vast', [false, true, false, true], true);
+  assert.deepEqual(m.draaiboeken.tel('ZAAK', { draaiboek: 'nurture' }), voor);
+  wissel('Verse', [true, false, true], false); // vandaag voor het eerst
+  // gisteren of eerder afgemeld: die stond er gisteravond niet in, wat hij vandaag ook doet
+  aan('Weg', 9); m.aanmelding.zet('ZAAK', 'Weg', false);
+  db.data.zaakpost.ZAAK.Weg.af = tijdzone.plusDagen(vandaag, -1) + 'T12:00:00.000Z';
+  wissel('Weg', [true, false, true, false], false);
+  // een rij van voor deze regel, zonder `voor`
+  db.data.zaakpost.ZAAK.Oud = { aan: true, op: '2026-12-01T12:00:00.000Z', af: null };
+  wissel('Oud', [false, true], true);
+
+  // het lid leest in zijn eigen gegevens alles wat hier over hem staat, dit ook
+  const inzage = (c) => m.aanmelding.inzageVan(c).aanmeldingen.map((a) => [a.zaak, a.aan, a.wasAlAan]);
+  assert.deepEqual([inzage('Vast'), inzage('Verse'), inzage('Lezer0')], [[['ZAAK', true, true]], [['ZAAK', true, false]], [['ZAAK', true, false]]]);
+
+  /* Een dag later telt hoe het vandaag eindigde: een rij die vandaag niet meer wijzigde, is wat zij is. */
+  const eerder = (t) => t && new Date(Date.parse(t) - 25 * 3600000).toISOString();
+  for (const rij of Object.values(db.data.zaakpost.ZAAK)) Object.assign(rij, { op: eerder(rij.op), af: eerder(rij.af) });
+  assert.deepEqual(m.aanmelding.stand('ZAAK'), [...lezers(5), 'Oud', 'Vast', 'Verse'].sort());
+  assert.deepEqual(m.aanmelding.stand('ZAAK'), m.aanmelding.aangemeld('ZAAK'));
+  wissel('Verse', [false, true, false], true);
+  wissel('Weg', [true, false], false);
+});
+
 test('3e. vallen er genoeg klanten aan beide kanten, dan staat het aantal er gewoon', () => {
   const { m, aan, db } = wereld([...groep('Vast', 5, 4, vandaag), ...groep('Een', 5, 1, vandaag)]);
   const nurture = { draaiboek: 'nurture' };

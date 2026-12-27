@@ -3,6 +3,7 @@
    in gewone taal. boek komt via de context binnen
    nadat kern/facturatie.js de motor heeft gemount. */
 const PLAN = require('./plan');
+const { factuurstand } = require('./stand');
 const { zin } = require('../fiscaal/zekerheid');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
@@ -20,9 +21,12 @@ module.exports = (ctx) => {
          veroorzaakte; bij zaak-aan-zaak is dat precies wat je moet kunnen. */
       ref: f.ref || null,
       regels: f.regels, subtotaal: f.subtotaal, btwBedrag: f.btwBedrag, totaal: f.totaal, methode: f.methode,
-      /* Betaald of nog open, en tot wanneer. Een factuur van voor de betaalstand draagt
-         geen veld: dan `null`, en geen uitspraak. `historie`: Werk OS houdt er een
-         deelbetaling, afspraak of herinnering op bij; de gewone afboeking weigert dan. */
+      /* Wat een scherm erover zegt: open, betaald, geld terug of verrekend, uit het saldo
+         (./stand.js). `betaald` en `vervaldatum` blijven voor wie ze al las. Een factuur van
+         voor de betaalstand draagt geen veld: dan `null`, en geen uitspraak. `historie`: Werk
+         OS houdt er een deelbetaling, afspraak of herinnering op bij; de gewone afboeking
+         weigert dan. */
+      stand: factuurstand(f),
       betaald: typeof f.betaald === 'boolean' ? f.betaald : null, vervaldatum: f.vervaldatum || null,
       historie: [f.afwikkelingen, f.betaalregelingen, f.herinneringen].some((h) => h && h.length),
       // Oude facturen krijgen bij het lezen veilig de persoonlijke standaard;
@@ -104,8 +108,6 @@ module.exports = (ctx) => {
   }
 
   /* ---- de AI-factuurtool ---- */
-  /* De lezers van gewone taal wonen in ./plan.js, gedeeld met de marketingbalie. */
-  const { bedragUit, aantalUit, codenaamUit } = PLAN;
   async function ai(ctx, opdracht, aiAan) {
     opdracht = scho(opdracht, 400);
     if (!opdracht) return { antwoord: 'Vraag iets over uw facturen, of zeg bijv. "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".' };
@@ -137,5 +139,5 @@ module.exports = (ctx) => {
     if (ctx.supplierCode) return { antwoord: 'U heeft ' + set.stats.verkocht + ' facturen verstuurd (omzet EUR ' + set.stats.omzet.toFixed(2) + ', btw EUR ' + set.stats.btwAfdracht.toFixed(2) + '). Zeg "maak een factuur voor ..." om er een te maken.' };
     return { antwoord: 'U heeft ' + set.telling + ' facturen ontvangen, samen EUR ' + set.besteed.toFixed(2) + '. Tik een factuur aan om de PDF te downloaden.' };
   }
-  return { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, bedragUit, aantalUit, codenaamUit, ai };
+  return { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, ai };
 };

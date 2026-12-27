@@ -5,16 +5,17 @@
    Facturen"), en hier stond alleen een PDF-knop. Vastgelegd in een echte browser: een eigen
    factuur staat open met een uiterste datum, "Betaald" en "Toch niet betaald" doen het ook
    op de server, een kassaverkoop krijgt geen knop, een factuur die Werk OS bijhoudt zegt
-   dat, en een medewerker zonder leiding ziet de stand maar geen knop.
+   dat, en een medewerker zonder leiding ziet de stand maar geen knop. Na een creditnota lezen
+   de zaak en het lid (Mijn facturen, public/apps/app-main/app-main-53a.js) dezelfde stand.
    Draai: node --test test/leverancier-facturen.e2e.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, stopNet, letOpFouten, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount, pasAppAdres } = require('./helper');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
-let srv, browser, dataDir, manager, balie;
+let srv, browser, dataDir, env, manager, balie;
 
 async function post(pad, body, token) {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
@@ -25,19 +26,23 @@ async function post(pad, body, token) {
 test.before(async () => {
   if (skip) return;
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-facturen-scherm-'));
-  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_DATA_DIR: dataDir } });
+  env = { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_DATA_DIR: dataDir, RTG_STORE: 'json' };
+  srv = await startServer({ env });
   browser = await pw.chromium.launch(browserOpties(pw));
+  await inloggen();
+});
+async function inloggen() {
   const rooster = (await post('/api/supplier/roster', { code: 'KIKUNOI' })).staff;
   const inlog = async (s, pin) => (await post('/api/supplier/login', { code: 'KIKUNOI', staffId: s.id, pin })).token;
   manager = await inlog(rooster.find((s) => s.role === 'manager'), '1234');
   balie = await inlog(rooster.find((s) => s.role !== 'manager'), '5678');
-});
+}
 test.after(async () => {
   try { if (browser) await browser.close(); }
   finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
 
-async function open(token, width) {
+async function open(token, width, kaart) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, token);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
@@ -52,7 +57,7 @@ async function open(token, width) {
     return false;
   }, null, { timeout: 30000, polling: 700 });
   // de kaart kan ingeklapt zijn (public/shared/focus.js); een tik op de kop opent hem
-  if (!await page.locator('#factWrap .mitem').first().isVisible()) await page.locator('#factWrap .tt-h', { hasText: 'Verstuurde facturen' }).click();
+  if (!await page.locator('#factWrap .mitem').first().isVisible()) await page.locator('#factWrap .tt-h', { hasText: kaart || 'Verstuurde facturen' }).click();
   return { ctx, page, fouten };
 }
 const maak = async (omschrijving, extra) => (await post('/api/supplier/facturen/maak', { koperNaam: 'Klant', omschrijving, aantal: 1, bedrag: 121, ...extra }, manager)).factuur;
@@ -93,4 +98,111 @@ test('een medewerker ziet de stand en geen knop; het scherm zegt dat een prijs i
   assert.equal(await b.page.locator('[data-factbetaald]').count(), 0);
   assert.deepEqual(b.fouten, []);
   await b.ctx.close();
+});
+
+/* Een creditnota boekt een zaak in Werk OS, achter een project en financiele rechten. Hier gaat het
+   om wat er daarna op de twee schermen staat: de echte facturatiekern schrijft in de opslag, terwijl
+   de server stilstaat. */
+async function inDeOpslag(doe) {
+  await stopNet(srv.child);
+  const pad = path.join(dataDir, 'db.json'), data = JSON.parse(fs.readFileSync(pad, 'utf8'));
+  const kern = require('../server/kern/facturatie').maakFacturatie({ db: { data }, save() {}, crypto: require('crypto'),
+    findSupplier: (code) => data.suppliers.find((s) => s.code === code), inBundel: () => true });
+  const klus = (id, extra) => ({ factuurId: id, verkoperCode: 'KIKUNOI', actor: 'proef', reden: 'Afgesproken correctie', ...extra });
+  doe({
+    crediteer(id, terugbetaalDatum) {
+      const b = klus(id, { creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum });
+      const r = kern.crediteerInBundel({ ...b, akkoord: true, bronVersie: kern.creditnotaVoorbeeld(b).bronVersie });
+      assert.equal(r.ok, true, JSON.stringify(r));
+    },
+    ontvang(id, bedragMinor) {
+      const r = kern.afwikkelInBundel(klus(id, { versie: 0, soort: 'ontvangst', bedragMinor, referentie: 'BANK-1', datum: '2026-01-01' }));
+      assert.equal(r.ok, true, JSON.stringify(r));
+    }
+  });
+  fs.writeFileSync(pad, JSON.stringify(data));
+  srv = await startServer({ env });
+}
+
+test('de zaak en het lid lezen dezelfde stand: open, deels open, betaald, geld terug en verrekend', { skip }, async () => {
+  const lid = { login: 'koperproef@example.test', password: 'geheim12345', pasApp: 'rtg' };
+  await post('/api/auth/register', { name: 'Koper Proef', email: lid.login, phone: '0612345798', password: lid.password, geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(dataDir, lid.login);
+  const token = async () => (await post('/api/auth/login', lid)).token;
+  const codenaam = (await post('/api/state', {}, await token())).state.user.codename;
+  const f = {};
+  for (const naam of ['open', 'deels', 'betaald', 'terug', 'verrekend']) f[naam] = await maak('Stand ' + naam, { codenaam });
+  f.pin = await maak('Stand pin', { codenaam, methode: 'pin' });
+  for (const naam of ['betaald', 'terug']) await post('/api/supplier/facturen/betaald', { id: f[naam].id, betaald: true }, manager);
+  await inDeOpslag((k) => { k.crediteer(f.terug.id, '2027-02-01'); k.crediteer(f.verrekend.id); k.ontvang(f.deels.id, 4000); });
+  await inloggen();
+
+  const zinnen = (wie) => ({ open: '· open, te betalen uiterlijk ' + f.open.vervaldatum, deels: '· nog € 81,00 open, te betalen uiterlijk ' + f.deels.vervaldatum,
+    betaald: '· betaald', terug: '· ' + wie + ' nog € 121,00 terug, uiterlijk 2027-02-01', verrekend: '· verrekend met een creditnota' });
+  const nakijken = async (rij, wie, waar) => {
+    for (const [naam, zin] of Object.entries(zinnen(wie))) {
+      const tekst = (await rij(f[naam].nummer).innerText()).replace(/\u00a0/g, ' ');
+      assert.ok(tekst.includes(zin), waar + ', ' + naam + ': ' + tekst);
+      if (!['open', 'deels'].includes(naam)) assert.doesNotMatch(tekst, /te betalen uiterlijk/, waar + ', ' + naam);
+    }
+    assert.doesNotMatch(await rij(f.pin.nummer).innerText(), /betaald|open/, waar + ': met pin afgerekend zegt verder niets');
+  };
+
+  const zaak = await open(manager, 1280);
+  // het nummer staat vooraan in de regel; een creditnota noemt hem nergens op dit scherm
+  const zaakRij = (nr) => zaak.page.locator('#factWrap .mitem', { hasText: nr });
+  await zaakRij(f.terug.nummer).waitFor();
+  await nakijken(zaakRij, 'de klant krijgt', 'zaak');
+  assert.match(await zaakRij(f.deels.nummer).innerText(), /De betaling hiervan houdt u bij in Werk OS\./);
+  for (const naam of ['deels', 'terug', 'verrekend']) assert.equal(await zaakRij(f[naam].nummer).locator('[data-factbetaald]').count(), 0, naam + ' krijgt geen knop die niets doet');
+  assert.deepEqual(zaak.fouten, []);
+  await zaak.ctx.close();
+
+  const sessie = await token(), ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, sessie);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  /* `load`, de bovenrand en de poort weghalen: zie test/vooruitscherm.e2e.js, dat dezelfde weg naar
+     Mijn backoffice loopt en opschrijft waarom. */
+  await page.goto(await pasAppAdres(srv.base, sessie), { waitUntil: 'load' });
+  await page.waitForSelector('#gate', { state: 'hidden', timeout: 30000 });
+  await page.waitForFunction(() => !!window.RTGCommand && !!window.RTGRanden, null, { timeout: 30000 });
+  await page.evaluate(() => { const g = document.getElementById('onbGate'); if (g) g.remove(); });
+  await page.mouse.move(200, 5); await page.mouse.down();
+  await page.mouse.move(200, 40, { steps: 5 }); await page.mouse.move(200, 90, { steps: 5 }); await page.mouse.up();
+  await page.waitForSelector('#osCcBo', { timeout: 30000 });
+  await page.click('#osCcBo');
+  const lidRij = (nr) => page.locator('#boFacturenCard .zak-kaart > div', { hasText: nr });
+  await lidRij(f.terug.nummer).waitFor({ timeout: 30000 });
+  await nakijken(lidRij, 'u krijgt', 'lid');
+  assert.deepEqual(fouten, []);
+  await ctx.close();
+});
+
+test('inkoop bij een andere zaak: de koper meldt voldaan, beide schermen zeggen dat, en de verkoper boekt af', { skip }, async () => {
+  const was = (await post('/api/supplier/roster', { code: 'LAVANDA' })).staff.find((s) => s.role === 'manager');
+  const wasserij = (await post('/api/supplier/login', { code: 'LAVANDA', staffId: was.id, pin: '1234' })).token;
+  const { id } = (await post('/api/supplier/handel/bestellen', { leverancierCode: 'LAVANDA', titel: 'Servetten', regels: [{ wat: 'servetten', aantal: 500, eenheid: 'stuk' }], prijs: 150 }, manager)).handel;
+  await post('/api/supplier/handel/leveren', { id, bewijs: 'Marta' }, wasserij);
+  const { nummer } = (await post('/api/supplier/handel/factureren', { id, bedrag: 150 }, wasserij)).handel.factuur;
+  await post('/api/supplier/handel/betalen', { id }, manager);
+
+  const koper = await open(manager, 390, 'Ontvangen facturen');
+  const bijKoper = koper.page.locator('#factWrap .mitem', { hasText: nummer });
+  await bijKoper.waitFor();
+  assert.match(await bijKoper.innerText(), /open, te betalen uiterlijk [\d-]+ · door u als voldaan gemeld op \d{4}-\d{2}-\d{2}, de verkoper boekt hem nog af/);
+  assert.equal(await bijKoper.locator('[data-factbetaald]').count(), 0, 'de koper boekt zijn eigen factuur niet af');
+  assert.ok(await koper.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'niets steekt buiten beeld');
+  assert.deepEqual(koper.fouten, []);
+  await koper.ctx.close();
+
+  const verkoper = await open(wasserij, 390);
+  const bijVerkoper = verkoper.page.locator('#factWrap .mitem', { hasText: nummer });
+  await bijVerkoper.waitFor();
+  assert.match(await bijVerkoper.innerText(), /open, te betalen uiterlijk [\d-]+ · de koper meldt voldaan op \d{4}-\d{2}-\d{2}/);
+  await bijVerkoper.getByRole('button', { name: 'Betaald', exact: true }).click();
+  await bijVerkoper.getByRole('button', { name: 'Toch niet betaald' }).waitFor();
+  assert.match(await bijVerkoper.innerText(), / · betaald/);
+  assert.doesNotMatch(await bijVerkoper.innerText(), /meldt voldaan/, 'afgeboekt: de melding is niet meer nodig');
+  assert.deepEqual(verkoper.fouten, []);
+  await verkoper.ctx.close();
 });

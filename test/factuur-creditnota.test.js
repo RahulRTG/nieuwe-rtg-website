@@ -111,3 +111,84 @@ test('een akkoord die ERBIJ hangt aan Object.prototype boekt geen creditnota', (
     assert.equal(a.db.data.facturen.length, 2);
   }
 });
+/* DE STAND VAN EEN FACTUUR (kern/facturatie/stand.js) komt uit het saldo en niet uit `betaald`. Dat
+   veld is na een volledige creditnota waar zonder dat iemand betaalde, en onwaar zodra de klant geld
+   terugkrijgt: die las dan "te betalen uiterlijk". De zaak, het lid en de pdf lezen dezelfde stand. */
+test('zaak, lid en pdf geven dezelfde stand: open, deels open, betaald, geld terug en verrekend', () => {
+  const { transactieFactuur } = require('../server/kern/factuur');
+  const heel = { creditregels: [{ bronRegel: 0, bedragMinor: 12100 }] };
+  const maak = (betaald, methode = 'factuur') => {
+    const a = wereld(undefined, betaald);
+    a.f.koper.key = 'lid'; a.f.methode = methode; a.f.vervaldatum = '2027-01-10';
+    const uit = l => l.find(x => x.id === a.f.id).stand;
+    a.stand = () => { const s = uit(a.k.voorSupplier('S').verkocht);
+      assert.deepEqual([uit(a.k.voorSupplier('K').gekocht), uit(a.k.voorLid('lid').facturen)], [s, s], 'koper en verkoper krijgen dezelfde stand');
+      return s; };
+    a.pdf = () => [...transactieFactuur(a.f).toString('latin1').matchAll(/\(((?:Te betalen|Nog open|Op rekening|Betaling|Betaald|Koper krijgt|uiterlijk|Verrekend)[^)]*)\)/g)].map(m => m[1]);
+    return a;
+  };
+  const open = maak(false);
+  assert.deepEqual([open.stand().wat, open.stand().bedrag, open.stand().deels, open.stand().uiterlijk], ['open', 121, false, '2027-01-10']);
+  assert.deepEqual(open.pdf(), ['Te betalen uiterlijk 2027-01-10']);
+  open.opgave({ soort: 'ontvangst', bedragMinor: 4000 });
+  assert.deepEqual([open.stand().wat, open.stand().bedrag, open.stand().deels], ['open', 81, true]);
+  assert.deepEqual(open.pdf(), ['Nog open: EUR 81,00', 'Te betalen uiterlijk 2027-01-10']);
+
+  const betaald = maak(true);
+  assert.deepEqual(betaald.stand(), { wat: 'betaald', direct: false });
+  assert.deepEqual(betaald.pdf(), ['Op rekening, betaald'], 'de pdf van een betaalde factuur vraagt niet nog eens om geld');
+  assert.equal(betaald.credit({ ...heel, terugbetaalDatum: '2027-02-01' }).ok, true);
+  assert.equal(betaald.f.betaald, false, '`betaald` blijft wat het was: andere lezers rekenen erop');
+  assert.deepEqual(betaald.stand(), { wat: 'terug', bedrag: 121, uiterlijk: '2027-02-01' });
+  assert.deepEqual(betaald.pdf(), ['Koper krijgt EUR 121,00 terug', 'uiterlijk 2027-02-01']);
+  betaald.opgave({ soort: 'terugbetaling', bedragMinor: 12100 });
+  assert.deepEqual(betaald.stand(), { wat: 'verrekend' }, 'het geld is terug, dus er is niets betaald');
+
+  const nooit = maak(false);
+  assert.equal(nooit.credit(heel).ok, true);
+  assert.equal(nooit.f.betaald, true);
+  assert.deepEqual(nooit.stand(), { wat: 'verrekend' }, 'nooit betaald en helemaal gecrediteerd is niet "betaald"');
+  assert.deepEqual(nooit.pdf(), ['Verrekend met een creditnota']);
+
+  const deel = maak(true);
+  deel.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 2100 }], terugbetaalDatum: '2027-02-01' });
+  assert.deepEqual([deel.stand().wat, deel.stand().bedrag], ['terug', 21]);
+  deel.opgave({ soort: 'terugbetaling', bedragMinor: 2100 });
+  assert.deepEqual(deel.stand(), { wat: 'betaald', direct: false }, 'wat er na de creditnota over is, is betaald');
+
+  const pin = maak(true, 'pin');
+  assert.deepEqual(pin.stand(), { wat: 'betaald', direct: true }, 'de betaalwijze zegt het al');
+  assert.deepEqual(pin.pdf(), ['Betaling: pin']);
+  pin.credit({ ...heel, terugbetaalDatum: '2027-02-01' });
+  assert.equal(pin.stand().wat, 'terug');
+
+  const zonder = maak(false, null);
+  assert.deepEqual(zonder.pdf(), ['Te betalen uiterlijk 2027-01-10'], 'ook een factuur zonder betaalwijze zegt tot wanneer');
+  const oud = maak(false); delete oud.f.betaald; delete oud.f.vervaldatum;
+  assert.equal(oud.stand(), null, 'over een factuur van voor de betaalstand geen uitspraak');
+  assert.deepEqual(oud.pdf(), ['Betaling: factuur']);
+  const nota = nooit.db.data.facturen.find(x => x.documentSoort === 'creditnota');
+  assert.equal(nooit.k.publiek(nota).stand, null, 'een creditnota is zelf geen vordering');
+});
+/* De koper meldt dat hij voldaan heeft (kern/facturatie/koperopgave.js). Dat is zijn opgave en geen
+   betaling: de factuur draagt het moment en blijft openstaan tot de verkoper hem afboekt. */
+test('de koper meldt voldaan: de factuur draagt het moment, blijft open, en alleen de verkoper boekt af', () => {
+  const a = wereld(), gemeld = () => a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand.voldaanGemeld;
+  assert.equal(gemeld(), null);
+  for (const [id, code] of [['bestaat-niet', 'K'], [a.f.id, 'S'], [a.f.id, ''], [a.f.id, undefined]]) assert.equal(a.k.koperMeldtVoldaan(id, code), false, id + ' ' + code);
+  assert.equal(a.f.koperVoldaanOp, undefined, 'een ander dan de koper meldt niets');
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), true);
+  const op = a.f.koperVoldaanOp;
+  assert.equal(new Date(op).toISOString(), op, 'een volledige tijd');
+  assert.equal(a.f.betaald, false); assert.equal(a.f.betaaldAt, null);
+  assert.equal(gemeld(), require('../server/kern/tijdzone').datumVan(op), 'het scherm krijgt de dag');
+  assert.equal(a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand.wat, 'open');
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), false, 'nog een keer melden verandert niets');
+  assert.equal(a.f.koperVoldaanOp, op);
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', true).ok, true, 'de gewone afboeking kan gewoon');
+  assert.equal(gemeld(), undefined, 'afgeboekt: de melding heeft zijn werk gedaan');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true);
+  assert.equal(gemeld(), require('../server/kern/tijdzone').datumVan(op), 'weer open: de koper meldde het nog steeds');
+  const c = wereld(); c.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 100 }] });
+  assert.equal(c.k.koperMeldtVoldaan(c.db.data.facturen.find(x => x.documentSoort === 'creditnota').id, 'K'), false, 'een creditnota wordt niet voldaan');
+});

@@ -9479,7 +9479,7 @@ var RTG_BOUW = '3842171b';
     const inp = 'style="background:var(--bg);border:1px solid var(--line);border-radius:0;padding:0.45rem 0.55rem;color:var(--txt);font-family:inherit;font-size:0.76rem;"';
     let h = '<div class="zak-kaart"><b class="s-paonzv">' + T('fact.mijn','Mijn facturen') + (o.telling?' <span class="s-12itpbj">('+o.telling+')</span>':'') + '</b>';
     h += items.length
-      ? '<div style="font-size:0.72rem;color:var(--muted);margin:0.3rem 0 0.4rem;">'+T('fact.besteed','Samen besteed')+': '+eur(o.besteed||0)+'</div>' + items.slice(0,30).map(f => '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.78rem;margin-top:0.4rem;"><span>'+esc(f.verkoper)+'<span class="s-1w7kwnq"> · '+esc(f.datum)+' · '+esc(f.nummer)+(f.betaald===false&&f.vervaldatum?' · '+T('fact.uiterlijk','te betalen uiterlijk')+' '+esc(f.vervaldatum):'')+'</span></span><span class="s-19g2g0z"><b>'+eur(f.totaal)+'</b> <button class="fact-pdf s-1fsatoi" data-fpdf="'+f.id+'" data-nr="'+esc(f.nummer)+'">PDF</button></span></div>').join('')
+      ? '<div style="font-size:0.72rem;color:var(--muted);margin:0.3rem 0 0.4rem;">'+T('fact.besteed','Samen besteed')+': '+eur(o.besteed||0)+'</div>' + items.slice(0,30).map(f => '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.78rem;margin-top:0.4rem;"><span>'+esc(f.verkoper)+'<span class="s-1w7kwnq"> · '+esc(f.datum)+' · '+esc(f.nummer)+factStandLid(f)+'</span></span><span class="s-19g2g0z"><b>'+eur(f.totaal)+'</b> <button class="fact-pdf s-1fsatoi" data-fpdf="'+f.id+'" data-nr="'+esc(f.nummer)+'">PDF</button></span></div>').join('')
       : '<div class="fineprint h-mt40">'+T('fact.geenlid','U heeft nog geen facturen. Bij een aankoop op uw codenaam verschijnt hier automatisch de factuur.')+'</div>';
     h += '<div class="s-1dljalm"><div id="factLidAiOut"></div><div style="display:flex;gap:0.35rem;margin-top:0.35rem;"><input class="h-flex1" id="factLidAiIn" placeholder="'+T('fact.lidph','Vraag over uw facturen...')+'" '+inp+'><button id="factLidAiGo" class="s-1kq2jw2">'+T('fact.vraag','Vraag')+'</button></div></div>';
     h += '</div>';
@@ -9502,6 +9502,22 @@ var RTG_BOUW = '3842171b';
    AL dicht is. scripts/kruisscan.js ziet dit niet -- die zoekt kale verwijzingen
    naar top-level namen van een zuster, en deze namen stonden helemaal niet op
    top-level. */
+  /* ---------- de stand van een factuur, achter elke regel van Mijn facturen ----------
+     De server rekent hem uit (server/kern/facturatie/stand.js), en de zaak en de pdf zeggen
+     hetzelfde: nog te betalen, betaald, u krijgt geld terug, of verrekend met een creditnota.
+     Wie direct afrekende (pin, vooraf) leest er niets bij, en een factuur van voor de
+     betaalstand ook niet. */
+  function factStandLid(f){
+    const s = f.stand; if (!s || s.direct) return '';
+    const met = (zin, n) => zin.replace('{bedrag}', '€ ' + Number(n).toLocaleString(lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const tot = s.uiterlijk ? esc(s.uiterlijk) : '';
+    if (s.wat === 'betaald') return ' · ' + T('fact.betaald','betaald');
+    if (s.wat === 'verrekend') return ' · ' + T('fact.verrekend','verrekend met een creditnota');
+    if (s.wat === 'terug') return ' · ' + met(T('fact.terug.u','u krijgt nog {bedrag} terug'), s.bedrag) + (tot ? ', ' + T('fact.terug.tot','uiterlijk') + ' ' + tot : '');
+    return ' · ' + (s.deels ? met(T('fact.opendeel','nog {bedrag} open'), s.bedrag) : T('fact.open','open')) +
+      (s.termijn ? ', ' + met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn) + ' ' + tot : tot ? ', ' + T('fact.uiterlijk','te betalen uiterlijk') + ' ' + tot : '') +
+      (s.voldaanGemeld ? ' · ' + T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af').replace('{dag}', esc(s.voldaanGemeld)) : '');
+  }
   /* De Vooruit-kaart: uw termijnen, voor elke pas. Afgesplitst van 53.js toen
      dat over de 10 kB ging; de snede loopt langs een echte grens -- 53 gaat over
      de AGENDA (wat u zelf plant), dit over wat er VANZELF op u afkomt.

@@ -59,6 +59,12 @@ op `e02373904d` slagen (`rtg-drop-continuity-contract-registers.log`). Daarna
 zijn statuslezing en de toestand/bon-consistentie aangescherpt; alle vijftien
 kernproeven slagen (`rtg-drop-continuity-contract-status.log`). Deze rondes
 overlappen en worden niet opgeteld.
+De registerheropbouw op `40db94a2f3` slaagt opnieuw; daarna slagen alle
+statische huisregels (`rtg-drop-continuity-contract-static-final.log`) en
+72/72 gerichte objectmodel-/commerce-/functieregister-, domeingrens- en
+contractkerntests (`rtg-drop-continuity-contract-register-tests.log`).
+Vijftien van die 72 toetsen betreffen de contractkern; het geheel is geen
+end-to-end-CONTINUITY- of volledige CI-kwalificatie.
 
 Open: concrete aansluiting op bestaande sessie-/accountintrekking en duurzame
 accounttransactie met audit, HTTP-/Link-inspectie, afzonderlijke UI-bevestigingen,

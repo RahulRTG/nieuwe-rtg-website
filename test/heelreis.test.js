@@ -269,6 +269,28 @@ for (const [naam, antwoord] of onzekereReisantwoorden.filter(([n]) => ['leeg', '
     assert.deepEqual(q.open(), LEEG);
   });
 
+for (const bekend of [false, true]) test('Reisboekingsuitkomst: taxi-opzoeking met bekende verwijzing ' + bekend, async () => {
+  const w = wereld(); await boek(w);
+  const r = w.db.data.mobHeleReizen[0], d = r.onderdelen.find(x => x.soort === 'taxi');
+  const bron = structuredClone(w.ctx.opdrachtMet(d.ref));
+  r.status = 'herstel'; d.stand = 'bezig';
+  w.db.data.mobOpdrachten = w.db.data.mobOpdrachten.filter(o => o.ref !== d.ref);
+  if (!bekend) delete d.ref;
+  const uit = await w.ctx.heelLoslaten(S, r.id);
+  const na = w.db.data.mobHeleReizen[0], deel = na.onderdelen.find(x => x.id === d.id);
+  assert.equal(na.status, bekend ? 'herstel' : 'mislukt');
+  assert.equal(deel.stand, bekend ? 'bezig' : 'los');
+  assert.equal(w.db.data.mobOpdrachten.length, 3, 'opzoeken maakt geen vervangende taxi');
+  assert.equal(w.terugboekingen.size, 20); assert.deepEqual(w.open(), LEEG);
+  if (bekend) {
+    assert.equal(uit.status, 503); assert.equal(deel.ref, bron.ref);
+    const q = w.herladen(); q.db.data.mobOpdrachten.push(bron);
+    assert.equal((await q.ctx.heelLoslaten(S, r.id)).ok, true);
+    assert.equal(q.db.data.mobOpdrachten.length, 4); assert.equal(q.terugboekingen.size, 20);
+    assert.deepEqual(q.open(), LEEG);
+  } else assert.equal(uit.ok, true);
+});
+
 test('vijf reizigers: vlucht, vier ritten en twintig kaartjes in een keer, en het totaal klopt', async () => {
   const w = wereld(), r = await boek(w);
   assert.equal(r.ok, true, r.error);

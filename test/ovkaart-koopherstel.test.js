@@ -163,3 +163,31 @@ test('OV-koopherstel: herstart een dag later verlengt een direct gekocht kaartje
   const h = w.herstart(), r = await h.kaartKoop(sessie, aanvraag);
   assert.equal(r.ok, true, r.error); assert.equal(r.kaartje.geldigVan, '2026-12-27T10:00:00.000Z');
 });
+
+for (const wijziging of ['verlopen', 'prijs']) test('OV-koopherstel: onbetaalde koopbron met gewijzigde ' + wijziging + ' begint geen betaling', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-27T10:00:00.000Z') });
+  const w = wereld(); w.ctx.pay.boekAsync = async () => { throw Error('Gestopt vóór betalen'); };
+  geenKaart(w, await w.kaartKoop(sessie, aanvraag));
+  assert.equal(Object.keys(w.schijf.boekingen).length, 0);
+  if (wijziging === 'verlopen') t.mock.timers.tick(86400000);
+  const h = w.herstart(); if (wijziging === 'prijs') h.prijs(900);
+  const r = await h.kaartKoop(sessie, aanvraag);
+  assert.equal(r.status, 409); assert.equal(h.effecten.boeken, 0); assert.equal(h.effecten.laden, 0);
+  assert.equal(h.schijf.data.mobKaartjes.length, 0); assert.equal(Object.keys(h.schijf.boekingen).length, 0);
+});
+
+test('OV-koopherstel: bevestigd herstel werkt wanneer nieuwe betalingen uitstaan', async () => {
+  const w = wereld(); w.verlies(); geenKaart(w, await koop(w));
+  const h = w.herstart(); let boekPogingen = 0;
+  h.ctx.pay.boekAsync = async () => { boekPogingen++; return { status: 503, error: 'Nieuwe betalingen staan uit.' }; };
+  const r = await koop(h);
+  assert.equal(r.ok, true, r.error); assert.equal(boekPogingen, 0);
+  assert.equal(Object.keys(h.schijf.boekingen).length, 1); assert.equal(h.schijf.data.mobKaartjes.length, 1);
+});
+
+test('OV-koopherstel: onzekere lookup van bestaande koopbron start geen betaalopdracht', async () => {
+  const w = wereld(); w.ctx.pay.boekAsync = async () => { throw Error('Gestopt vóór betalen'); };
+  geenKaart(w, await koop(w));
+  const h = w.herstart(); h.ctx.pay.boekBekend = async () => ({ status: 503, error: 'Uitkomst onbekend.' });
+  geenKaart(h, await koop(h)); assert.equal(h.effecten.boeken, 0); assert.equal(h.effecten.laden, 0);
+});

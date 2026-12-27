@@ -127,5 +127,17 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  return { offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek };
+  /* Vergeten (kern/vergeten/zaken.js): de persoon en zijn omschrijving eruit. Een
+     aanvraag die nog liep stopt; een klus waar akkoord op is blijft bij de zaak.
+     Geeft de rijen terug zoals ze WAREN. */
+  function offertesVergeet(key) {
+    return lees().filter(o => key && o.customerKey === key).map(o => {
+      if (['aangevraagd', 'aangeboden'].includes(o.status)) o.status = 'ingetrokken';
+      const was = { ...o };
+      o.customerKey = null; o.customerCodename = '(verwijderd)'; o.omschrijving = '(verwijderd)';
+      return was;
+    });
+  }
+
+  return { offertesVergeet, offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek };
 };

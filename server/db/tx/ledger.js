@@ -86,6 +86,17 @@ async function txLedgerVanZaak(naam, zaak, limit, offset) {
   try { return lees(await achter.vanSleutel(TX_SOORT[naam], 'zaak', zaak, Math.min(200, limit || 25), Math.max(0, offset || 0))); }
   catch (e) { return []; }
 }
+/* Voor wie een rij wil HERSCHRIJVEN (kern/vergeten/zaken.js): alle rijen van een
+   klant, en ze terugschrijven. Anders dan de lezers hierboven slikken deze geen
+   fout. Doe het binnen txZonderVeeg(), anders zet een veegronde een oude stand terug. */
+async function txLedgerAlles(naam, klant) {
+  const alles = [];
+  for (let blad = null; achter && klant && (!blad || blad.length === 200);) {
+    blad = await achter.vanSleutel(TX_SOORT[naam], 'klant', klant, 200, alles.length);
+    alles.push(...blad);
+  }
+  return lees(alles);
+}
 async function txLedgerTel(naam, klant) {
   if (!achter) return 0;
   try { return await achter.tel(TX_SOORT[naam], klant != null ? klant : null); }
@@ -144,6 +155,6 @@ module.exports = { checkpointGrootboek,
   TX_SOORT, COLLECTIES,
   tijdstipVan,   // doorgegeven uit ./rij om hem te kunnen toetsen
   wire, actief: txLedgerActief, zet: txLedgerZet,
-  txLedgerActief, txLedgerVanKlant, txLedgerVanZaak, txLedgerTel, txLedgerAantal, txVeegNu,
+  txLedgerActief, txLedgerVanKlant, txLedgerAlles, txLedgerSchrijf: txLedgerBulk, txZonderVeeg: txVeegNu.zonderVeeg, txLedgerVanZaak, txLedgerTel, txLedgerAantal, txVeegNu,
   initLedger, initLedgerSqlite, afrondLedger, vensterTopUp
 };

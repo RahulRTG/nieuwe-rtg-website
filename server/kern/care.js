@@ -98,8 +98,20 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier } = deelLeden;
   const { careAgenda, careAfronden, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, boekBehandelingActie } = deelZaak;
 
+  /* Vergeten (./vergeten/zaken.js): zijn toestemmingen en wachtplekken weg, en de
+     medische context uit zijn afspraken. De afspraak zelf blijft bij de aanbieder. */
+  function careVergeet(key) {
+    for (const tak of ['careIntake', 'careVastlegging', 'careWachtlijst'])
+      if (C.kijk(tak).some(x => x.key === key)) C.zetBak(tak, C.kijk(tak).filter(x => x.key !== key));
+    return C.kijk('careBoekingen').filter(b => b.key === key).map(b => {
+      const stond = !!(b.zorg || b.intake);
+      b.zorg = null; b.intake = null;
+      return { supplierCode: (aanbiederVan(b.aanbiederId) || {}).supplierCode, ref: b.ref, datum: b.datum, status: b.status, stond };
+    }).filter(b => b.supplierCode);
+  }
+
   return {
-    careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
+    careVergeet, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
     careIntakeDeel, careIntakeStop, boekBehandelingActie,
     careAgenda, careAfronden, aanbiedersVanSupplier,
     carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn,

@@ -23,6 +23,8 @@ module.exports = function koppelRoutetoegang(kern) {
     boekingenVoegToe: kern.boekingenVoegToe,
     txLedgerActief: kern.txLedgerActief,
     txLedgerVanKlant: kern.txLedgerVanKlant,
+    txLedgerAlles: kern.txLedgerAlles, txLedgerSchrijf: kern.txLedgerSchrijf, txZonderVeeg: kern.txZonderVeeg,
+    archiefHerschrijf: kern.archief && kern.archief.herschrijf,
     txLedgerTel: kern.txLedgerTel,
     ordersVanZaak: kern.ordersVanZaak
   }));

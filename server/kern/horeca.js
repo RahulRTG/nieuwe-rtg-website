@@ -144,7 +144,9 @@ module.exports = (kern) => {
     return { rekeningen: n };
   }
 
-  return { KANALEN, REGELSTANDEN, H, Hlees, Hopener, nu, id, centen: heleCenten, heleCenten, uitEuro, regelSom, kortingCenten, teruggegeven, waarde,
+  const { vergeetGast } = require('./horeca/vergeten')({ dozen: () => eigen.kijk('horeca') });
+
+  return { vergeetGast, KANALEN, REGELSTANDEN, H, Hlees, Hopener, nu, id, centen: heleCenten, heleCenten, uitEuro, regelSom, kortingCenten, teruggegeven, waarde,
     totaal, openstaand, controleerSom, happyKorting, vergeetBezorgpunten,
     get bonlaag() { return kern.horecaBonlaag || null; },
     // De smalle terugbetaalweg van de horecateruggave (opzet/kernlaag5f.js), op dezelfde manier.

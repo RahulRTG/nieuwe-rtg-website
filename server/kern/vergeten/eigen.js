@@ -67,6 +67,10 @@ module.exports = ({ db, lidBoardLogWis }) => {
       noteerPostBeelden(key, teWissen);
       db.data.posts = db.data.posts.filter(p => p.authorKey !== key);
     }
+    // wanneer welke zaak zijn zorgprofiel las (kern/gastzorg.js), op sleutel|zaak
+    for (const k of Object.keys(db.data.zorgInzageStil || {})) if (k.startsWith(key + '|')) delete db.data.zorgInzageStil[k];
+    // de zaken die live mochten meekijken: zijn eigen toestemming, dus die gaat mee
+    if (Array.isArray(db.data.locatieDelen)) db.data.locatieDelen = db.data.locatieDelen.filter(d => !d || d.key !== key);
     // meldingen weg (bij demo-profielen is dit de gedeelde demo-bel)
     if (db.data.notifications[key]) db.data.notifications[key] = [];
     for (const tak of EIGEN_TAKKEN) { if (db.data[tak]) delete db.data[tak][key]; }

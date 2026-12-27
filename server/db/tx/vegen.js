@@ -12,7 +12,7 @@ module.exports = ({ db, actief, venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP 
      voorbij het venster veilig wegschrijven en dan pas uit het RAM halen.
      Gepaced (TX_KAP per ronde) zodat een grote achterstand nooit de event-loop
      blokkeert maar in rustige stappen wegloopt. */
-  return async function txVeegNu() {
+  async function txVeegNu() {
     if (!actief() || txVeegBezig || !db.writable) return;
     txVeegBezig = true;
     try {
@@ -35,5 +35,13 @@ module.exports = ({ db, actief, venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP 
       }
     } catch (e) { console.warn('[tx] veegronde mislukt:', e.message); }
     finally { txVeegBezig = false; }
-  };
+  }
+  /* Werk dat rijen leest en teruggeschreven wil hebben zonder dat er een veegronde
+     tussendoor komt. Een timerronde slaat dan gewoon over. */
+  async function txZonderVeeg(werk) {
+    while (txVeegBezig) await new Promise(klaar => setTimeout(klaar, 5));
+    txVeegBezig = true;
+    try { return await werk(); } finally { txVeegBezig = false; }
+  }
+  return Object.assign(txVeegNu, { zonderVeeg: txZonderVeeg });
 };

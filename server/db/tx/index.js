@@ -134,6 +134,7 @@ module.exports = {
   ...namen,
   txStaartNa, txVerwijder,
   txLedgerActief: ledger.txLedgerActief, txLedgerVanKlant: ledger.txLedgerVanKlant,
+  txLedgerAlles: ledger.txLedgerAlles, txLedgerSchrijf: ledger.txLedgerSchrijf, txZonderVeeg: ledger.txZonderVeeg,
   txLedgerVanZaak: ledger.txLedgerVanZaak, txLedgerTel: ledger.txLedgerTel,
   txLedgerAantal: ledger.txLedgerAantal, txVeegNu: ledger.txVeegNu,
   checkpointGrootboek: ledger.checkpointGrootboek

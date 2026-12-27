@@ -20,6 +20,8 @@
       wij nog kunnen openen.
    5. DE POSITIE IN EEN DOMEIN MET EEN EIGEN DEUR (positie.js). Een rit, een
       SOS, een bezorgpunt: het domein wist, deze route vraagt het.
+   6. WAT HIJ BIJ EEN ZAAK BESTELDE OF BOEKTE (zaken.js). Het zorgprofiel en de
+      vrije tekst gaan eruit; de zaak houdt haar administratie.
    En als laatste het account zelf, met de identiteitsmap (account.js).
 
    test/vergeten.test.js en test/vergeten-gezelschap.test.js vegen na afloop door
@@ -40,6 +42,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
   const sporen = require('./vergeten/sporen')({ kern, sessions, forgetSession });
   // de positie van dit lid in de domeinen met een eigen deur
   const positie = require('./vergeten/positie')(kern);
+  const zaken = require('./vergeten/zaken')(kern);
   const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...aanvraagPrivacy });
   const { wisGesprekkenVan: wisGesprekken, wisSollicitatiechats } = require('./vergeten/gesprekken');
   const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis });
@@ -65,6 +68,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
        wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing. */
     positie.wisPosities(key, codenaam);
+    await zaken.wisAlles(key, codenaam, wis => bijeen(() => { wis(); save(); }, { duurzaam: true }));
     const teWissen = new Set();
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
        zijn spullen, zijn geheugen, zijn eigen Salon-posts. De lijst met takken

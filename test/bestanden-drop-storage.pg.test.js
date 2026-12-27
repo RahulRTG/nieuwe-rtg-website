@@ -19,7 +19,7 @@ const d=maakPg({url:process.env.DATABASE_URL,merge3:require('./server/db/merge')
  kluis:require('./server/kluis'),log:{warn(){}}});
 const data={};const tx=(k,fn,opts)=>d.bewerkCollectie(k,data,fn,undefined,opts);
 const C=require('./server/kern/bestanden-drop-contract');
-const make=(transact=tx)=>require('./server/kern/bestanden-drop')({bewerkCollectie:transact,store:'postgres',
+const make=(transact=tx)=>require('./server/kern/bestanden-drop')({bewerkCollectie:(name,fn,opts)=>transact(name,all=>fn(all,()=>true),opts),store:'postgres',
  leesBytes:()=>Buffer.from(C.FIXTURE),keyVanCodenaam:()=>({key:'recipient'}),env:{RTG_DROP_PILOT:'1',NODE_ENV:'test'}});
 const call=(key,action,b,transact)=>make(transact).execute(key,action,b,()=>true,key+'-session');
 (async()=>{try{`;

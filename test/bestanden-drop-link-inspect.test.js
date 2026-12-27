@@ -101,7 +101,7 @@ async function domainFixture() {
     leesBytes: () => Buffer.from(FIXTURE), keyVanCodenaam: async () => ({ key: 'recipient' }),
     bewerkCollectie: async (name, fn) => {
       assert.equal(name, 'bestanden'); await beforeTransaction();
-      const next = structuredClone(all), result = fn(next); all = next; return result;
+      const next = structuredClone(all), result = fn(next, () => true); all = next; return result;
     } });
   const run = (action, body, who = 'sender') => drop.execute(who, action, body, () => true, who + '-session');
   const prepared = await run('prepare', { operationId: randomUUID(), id: item.id,

@@ -26,6 +26,11 @@ module.exports = async function copyHttp(t, env, beforeAccept) {
       dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') }, owner);
     assert.equal(upload.status, 200, JSON.stringify(upload));
     const file = (await api('/api/bestanden/mijn', {}, owner)).data.items.find(x => x.id === upload.data.id);
+    const unknown = await api('/api/bestanden/drop/prepare', { verb: 'COPY', id: file.id,
+      operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: codename }, owner);
+    assert.equal(unknown.status, 404, 'unknown senders cannot prepare an unsolicited copy');
+    assert.equal((await api('/api/bestanden/drop/list', {}, recipient)).data.items.length, 0);
+    await require('./drop-connected-members')(srv.base, owner, recipient);
     const prepared = await api('/api/bestanden/drop/prepare', { verb: 'COPY', id: file.id,
       operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: codename }, owner);
     assert.equal(prepared.status, 200, JSON.stringify(prepared));

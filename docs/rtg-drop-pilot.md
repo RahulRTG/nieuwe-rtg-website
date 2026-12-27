@@ -491,3 +491,31 @@ Remote CI op `24772acdf9`, run 52052033776, faalde op financiële herkomst,
 bronregisters. De Loop Fabric-coverage/execution en stillezing-adressen zijn
 nu uit de bron hergegenereerd en gericht getoetst. De overige brede bevindingen
 blijven open; een volgende kandidaat vereist eigen remote beoordeling.
+
+
+### Toelating van nieuwe aanbiedingen via de sociale eigenaar
+
+Nieuwe voorbereiding, aanbod en acceptatie vereisen nu een actuele geaccepteerde
+verbinding, zonder open voogdgoedkeuring, sociale blokkade of Connection-blokkade.
+De bestaande sociale eigenaar levert dezelfde actief-/blokkaderegels; Drop
+onderhoudt geen eigen contactenlijst. Bestanden leest `connections`, `blocks`
+en `connectionBlocks` samen met zijn eigen collectie in één getypeerde duurzame
+transactie. Ontbrekend of niet exact waar betekent weigeren. De contactcollecties
+worden hierbij niet gewijzigd. Onbekende afzenders kunnen geen voorstel plaatsen;
+ontoelaatbare lopende aanbiedingen worden niet in de ontvangende inbox of via
+Link-inspectie getoond.
+
+Dit is toelating voor nieuwe effecten, geen automatische grant uit een
+vriendschap. Afzonderlijke bevestigingen blijven vereist. Bestaande voltooide
+SHARE-grants behouden hun eigen expliciete intrekkingspad; een ontvangen COPY
+blijft zelfstandig bestaan. Intrekking, Consent en bestaande domeinreads vragen
+geen beschikbare contactbron. Automatische cascade van een sociale blokkade naar
+alle reeds verleende domeinrechten is hiermee niet geïmplementeerd.
+
+De eerste twee gerichte proeven faalden op ontbrekende toelating
+(`rtg-drop-admission-red.log`). Na implementatie slaagden 49/49 gerichte
+domein-/auth-/Link-proeven en 20/20 echte HTTP-/modulegrensproeven, zonder
+overslaan (`rtg-drop-admission-unit-final.log`, `rtg-drop-admission-http.log`).
+HTTP-fixtures leggen via de bestaande sociale routes een wederzijds akkoord
+vast; de COPY-proef controleert eerst dat een onbekende afzender wordt geweigerd.
+PostgreSQL- en browserhermeting van deze wijziging zijn nog niet afgerond.

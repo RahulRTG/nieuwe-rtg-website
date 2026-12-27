@@ -37,6 +37,7 @@ test('Drop acceptance and revocation commit with the existing HTTP audit or neit
     assert.equal(r.status, 200, JSON.stringify(r)); tokens.push(r.data.token);
   }
   const [owner, recipient] = tokens;
+  await require('./lib/drop-connected-members')(srv.base, owner, recipient);
   const codename = (await api('/api/state', {}, recipient)).data.state.user.codename;
   const upload = await api('/api/bestanden/upload', { naam: 'synthetic.txt',
     dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') }, owner);

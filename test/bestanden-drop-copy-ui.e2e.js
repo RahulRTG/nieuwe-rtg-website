@@ -20,6 +20,7 @@ test('COPY UI distinguishes an independent file, confirms both people and opens 
     email: 'copyui' + n + '@example.test', phone: '061246900' + n, password: 'drop-copy-ui-123',
     geboortedatum: '1990-01-01', tier: 'rtg' })).token);
   const [owner, recipient] = tokens;
+  await require('./lib/drop-connected-members')(srv.base, owner, recipient);
   const code = (await api('/api/state', {}, recipient)).state.user.codename;
   const upload = await api('/api/bestanden/upload', { naam: 'synthetic.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') }, owner);
   async function surface(token) {

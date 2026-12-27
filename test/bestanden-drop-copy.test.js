@@ -16,7 +16,7 @@ function fixture(extra = {}) {
     keyVanCodenaam: async code => ['alice', 'bob', 'eve'].includes(code) ? { key: code } : null,
     bewerkCollectie: async (name, fn, options) => {
       assert.equal(name, 'bestanden'); assert.equal(options.duurzaam, true);
-      const next = structuredClone(all); const r = fn(next); all = next;
+      const next = structuredClone(all); const r = fn(next, () => true); all = next;
       if (fail) { fail = false; throw Error('committed but response lost'); } return r;
     }, ...extra });
   const run = (action, b = {}, key = 'alice', authority = () => true, session = key + '-session') => api.execute(key, action, b, authority, session);

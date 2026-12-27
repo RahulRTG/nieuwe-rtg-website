@@ -6,7 +6,7 @@ const { versie } = require('../server/kern/document-contracten');
 const item = { id: 'synthetic', ref: 'fixed', mime: 'text/plain', gedeeldMet: [], weg: false };
 const setup = `const d=require('./server/db');d.load();
 const C=require('./server/kern/bestanden-drop-contract');
-const make=(tx=d.bewerkCollectie)=>require('./server/kern/bestanden-drop')({bewerkCollectie:tx,store:'sqlite',
+const make=(tx=d.bewerkCollectie)=>require('./server/kern/bestanden-drop')({bewerkCollectie:(name,fn,opts)=>tx(name,all=>fn(all,()=>true),opts),store:'sqlite',
  leesBytes:()=>Buffer.from(C.FIXTURE),keyVanCodenaam:()=> ({key:'recipient'}),env:{RTG_DROP_PILOT:'1',NODE_ENV:'test'}});
 const call=(key,action,b,tx)=>make(tx).execute(key,action,b,()=>true,key+'-session');
 `;

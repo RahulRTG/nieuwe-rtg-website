@@ -2,7 +2,7 @@
    operation, including reads and revocation, crosses its transaction boundary. */
 'use strict';
 const C = require('./bestanden-drop-contract');
-module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, keyVanCodenaam,
+module.exports = function maakDrop({ bewerkCollectie, toelatingTransactie, store, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, keyVanCodenaam,
   codenaamVan = key => key, env = process.env, now = Date.now }) {
   const enabled = () => ['test', 'development'].includes(env.NODE_ENV) && env.RTG_DROP_PILOT === '1';
   const copyEnabled = () => enabled() && env.RTG_DROP_COPY_PILOT === '1' && typeof schrijfBytes === 'function' &&
@@ -34,41 +34,24 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, schrijfB
     let target;
     try {
       if (action === 'prepare') { const found = await keyVanCodenaam(b.recipient); target = found && found.key; }
-      return await transact(all => {
+      const run = toelatingTransactie && ['prepare', 'offer', 'accept', 'list', 'inspect'].includes(action)
+        ? fn => toelatingTransactie('bestanden', fn, { duurzaam: true }) : transact;
+      return await run((all, admit = () => false) => {
         if (authority() !== true) return C.error(401, 'drop_session', 'Uw sessie is ingetrokken.');
         if (!['list', 'inspect', 'revoke', 'consent'].includes(action) && !enabled()) return unavailable();
         const time = now(), iso = () => new Date(time).toISOString();
         if (action === 'prepare' && b.verb === 'COPY' && !copyEnabled()) return copyUnavailable();
-        if (action === 'consent') {
-          const board = all['lid:' + key], items = [];
-          for (const r of Object.values((board && board.dropIntents) || {})) {
-            if (r.owner !== key || !C.supported(r) || !C.revocable(r)) continue;
-            const status = C.state(r, time, C.source(all, r));
-            if (!['DRAFT', 'OFFERED', 'COMPLETED'].includes(status)) continue;
-            items.push({ laag: 'rtg-drop', id: r.id, partij: 'drop-lid:' + r.recipient,
-              wie: r.recipientLabel, richting: 'ziet', intrekbaar: true,
-              wat: C.copy(r) ? 'Open kopievoorstel; na acceptatie is de ontvangen kopie niet intrekbaar' : status === 'COMPLETED' ? 'Mag uw vaste Drop-proefdocument alleen lezen' :
-                status === 'OFFERED' ? 'Open aanbod voor het Drop-proefdocument; nog geen leesrecht' :
-                  'Voorbereid Drop-voorstel; nog niet aangeboden en geen leesrecht',
-              tot: status === 'COMPLETED' ? r.accessExpiresAt : r.offerExpiresAt,
-              status, grantEpoch: r.epoch });
-          }
-          return { ok: true, items };
-        }
-        if (action === 'list') {
-          const rows = [];
-          for (const board of Object.values(all)) for (const r of Object.values(board.dropIntents || {})) {
-            if (r.owner === key || (r.recipient === key && r.status !== 'DRAFT')) rows.push(C.view(all, r, key, time));
-          }
-          rows.sort((a, b) => b.offerExpiresAt.localeCompare(a.offerExpiresAt));
-          return { ok: true, enabled: enabled(), copyEnabled: copyEnabled(), items: rows.slice(0, 100), omitted: Math.max(0, rows.length - 100) };
-        }
+        if (action === 'consent' || action === 'list') return require('./bestanden-drop-lijst')({ action, all, key, time, admit, enabled, copyEnabled });
+        if (action === 'prepare' && admit(key, target) !== true) return C.missing();
         if (action === 'prepare') return require('./bestanden-drop-voorstel')({ all, key, b, target, sessionBinding, time, iso, leesBytes, codenaamVan });
         const r = find(all, b.intentId);
         if (!r || (r.owner !== key && r.recipient !== key) || (r.status === 'DRAFT' && r.owner !== key)) return C.missing();
         const output = () => ({ ok: true, intent: C.view(all, r, key, time) });
         // Beheer blijft bereikbaar; een Link-kaart vereist daarnaast een open pilot.
-        if (action === 'inspect') return { ...output(), enabled: C.copy(r) ? copyEnabled() : enabled() };
+        if (action === 'inspect') {
+          const admitted = r.status !== 'OFFERED' || admit(r.owner, r.recipient) === true;
+          return !admitted && key === r.recipient ? C.missing() : { ...output(), enabled: admitted && (C.copy(r) ? copyEnabled() : enabled()) };
+        }
         if (action === 'revoke') {
           if (!C.revocable(r)) return C.error(409, 'drop_copy_irreversible', 'De ontvangen kopie is niet intrekbaar.');
           // Revocation is monotone and available while the feature is disabled.
@@ -112,6 +95,7 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, schrijfB
         if (Date.parse(r.offerExpiresAt) <= time) return C.error(410, 'drop_expired', 'Dit aanbod is verlopen.');
         if (b.expectedVersion !== r.version) return C.error(409, 'drop_version', 'Deze overdracht is veranderd; lees de actuele status.');
         if (r.status !== (sender ? 'DRAFT' : 'OFFERED')) return C.error(409, 'drop_state', 'Deze stap is hier niet meer mogelijk.');
+        if (action !== 'reject' && admit(r.owner, r.recipient) !== true) return C.missing();
         let copied;
         if (action === 'accept' && C.copy(r)) {
           copied = require('./bestanden-drop-copy')({ all, r, item, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, iso,

@@ -22,6 +22,7 @@ test('Link exposes only the addressed live offer and never accepts a Drop grant'
     assert.equal(r.status, 200); tokens.push(r.data.token);
   }
   const [owner, recipient, outsider] = tokens;
+  await require('./lib/drop-connected-members')(srv.base, owner, recipient);
   const codename = (await api('/api/state', {}, recipient)).data.state.user.codename;
   const uploaded = await api('/api/bestanden/upload', { naam: 'synthetic.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') }, owner);
   const file = (await api('/api/bestanden/mijn', {}, owner)).data.items.find(x => x.id === uploaded.data.id);

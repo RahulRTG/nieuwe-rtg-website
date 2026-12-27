@@ -29,6 +29,7 @@ test.before(async () => {
     assert.equal(r.status, 200); tokens.push(r.data.token);
   }
   [owner, recipient, outsider] = tokens;
+  await require('./lib/drop-connected-members')(srv.base, owner, recipient);
   code = (await api('/api/state', {}, recipient)).data.state.user.codename;
   assert.ok(code);
 });

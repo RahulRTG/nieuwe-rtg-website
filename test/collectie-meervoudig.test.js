@@ -522,6 +522,8 @@ test('PG-afwijzing: gelijktijdig hergebruik deelt geen bevestigingsstatus', asyn
 });
 
 test('PG-afwijzing: oud resultaat uit callback wordt geen commit en sluit de foutpoort', async () => {
+  const state = require('../server/db/state'), vorige = state.getRuweData();
+  try {
   const afwijzing = require('../server/db/collectie-afwijzing');
   const eerste = paarProtocol();
   const oud = await eerste.pg.bewerkCollectie(paarType, eerste.data, () => afwijzing.weiger({ status: 409 }));
@@ -529,7 +531,9 @@ test('PG-afwijzing: oud resultaat uit callback wordt geen commit en sluit de fou
     store: 'postgres', db: { writable: true }, motor: () => f.pg, klaar: () => true,
     slot: async fn => fn(), onFout: e => fouten.push(e)
   });
+  state.setRuweData(f.data);
   await assert.rejects(pg.bewerkCollectiePostgres(paarType, s => { s.ontvangst.k.stand = 99; return oud; }), /geen eerdere afwijzingsuitkomst/);
   assert.equal(fouten.length, 1); assert.equal(f.calls.includes('COMMIT'), false);
   assert.equal(f.calls.filter(s => s.startsWith('INSERT')).length, 0); assert.ok(f.calls.includes('ROLLBACK'));
+  } finally { state.setRuweData(vorige); }
 });

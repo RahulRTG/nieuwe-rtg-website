@@ -145,6 +145,10 @@ daarheen over.
    npm run kluisbeheer -- --roteer
    ```
 
+   Weigert hij omdat er een rij niet opengaat, zoek dan eerst uit of er een sleutel
+   ontbreekt. Is de rij echt beschadigd, dan gaat het met `--laat-onleesbaar` erbij
+   toch door. Die waarde blijft staan zoals hij is, en de oude sleutels blijven in de ring.
+
 2. Doe wat het commando daarna opsomt: een kopie van `vault.ring` bij de andere
    sleutels, en dezelfde ring op elke andere server. Staat `RTG_VAULT_RING` in de
    secrets manager, dan moet de nieuwe ring dáárin, want die gaat voor het

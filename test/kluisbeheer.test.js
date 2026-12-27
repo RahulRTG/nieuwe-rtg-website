@@ -161,6 +161,13 @@ test('--roteer weigert zolang er een rij niet opengaat; --migreer laat die rij m
   assert.ok(!fs.existsSync(path.join(map, 'vault.ring')));
   assert.match(beheer(map, {}, '--migreer').tekst, /na: +2 rijen/);
   assert.deepEqual(kolommen(map), voor);
+
+  // uitgezocht en echt stuk: dan gaat al het andere om, en blijft die ene waarde byte voor byte staan
+  const toch = beheer(map, {}, '--roteer', '--laat-onleesbaar');
+  assert.match(toch.tekst, /2 rij\(en\) herzegeld, 3 kolom/);
+  const plat = rijen => rijen.flatMap(r => Object.values(r).filter(v => String(v).startsWith('RTGV'))), eerst = new Set(plat(voor));
+  assert.equal(plat(kolommen(map)).filter(v => eerst.has(v)).length, 1);
+  assert.equal(fs.readFileSync(path.join(map, 'vault.ring'), 'utf8').trim().split('\n').length, 2, 'de oude sleutel blijft in de ring');
 });
 
 test('wat een app schrijft tussen het lezen en het herzegelen blijft staan', t => {

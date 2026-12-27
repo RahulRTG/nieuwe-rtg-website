@@ -756,7 +756,7 @@ case "$opdracht" in
     esac
     for optie in "$@"; do
       case "$beheer_script $optie" in
-        "kluisbeheer --migreer"|"kluisbeheer --roteer"|"opslagsleutel --hersleutel"|"sessiesleutel --afronden") ;;
+        "kluisbeheer --migreer"|"kluisbeheer --roteer"|"kluisbeheer --laat-onleesbaar"|"opslagsleutel --hersleutel"|"sessiesleutel --afronden") ;;
         "bearercode-herseal --uitvoeren"|"bearercode-herseal --roteer"|"bearercode-herseal --controleer") ;;
         "bearercode-herseal --bevestig=HERZEGEL-BEARERCODE-V2") ;;
         *) echo "[live] onbekende optie voor $beheer_script; er is niets gedraaid. Zet een sleutel nooit op de opdrachtregel." >&2; exit 64 ;;

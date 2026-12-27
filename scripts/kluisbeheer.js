@@ -19,6 +19,7 @@
      npm run kluisbeheer               stand opnemen (verandert niets)
      npm run kluisbeheer -- --migreer  herzegel alles wat nog werk nodig heeft
      npm run kluisbeheer -- --roteer   verse sleutel erbij en alles hersleutelen
+       met --laat-onleesbaar erbij ook als er een rij blijvend beschadigd is; die blijft staan
 
    Veilig om vaker te draaien: rijen die al klaar zijn worden overgeslagen, en een
    rij die niet opengaat blijft met opzet staan (migreren mag nooit gegevens
@@ -54,6 +55,7 @@ const ringbestand = require('../server/accounts/ringbestand');
 
 const migreren = process.argv.includes('--migreer');
 const roteren = process.argv.includes('--roteer');
+const laatOnleesbaar = process.argv.includes('--laat-onleesbaar');
 let ringBij = null;   // het pad van vault.ring, zodra de nieuwe sleutel erin staat
 let accounts, S, onderhoud, sso, inPg;
 
@@ -180,8 +182,11 @@ async function hoofd(pg) {
   // een enkele rij die niet opengaat is een signaal, geen enkele die opengaat is de verkeerde sleutel
   if (voor.onleesbaar && !voor.gebonden && !voor.ongebonden)
     throw new Error('geen enkele rij gaat open. Dit is niet de sleutel (of niet de ring) van deze gegevens; er is niets veranderd.');
-  if (roteren && waarschuwOnleesbaar(voor))
-    throw new Error('er komt geen nieuwe sleutel bij zolang er onleesbare rijen zijn; er is niets veranderd.');
+  /* Een beschadigde rij mag het vervangen van een gelekte sleutel niet voorgoed tegenhouden.
+     De oude sleutels blijven in de ring, dus wat nu niet opengaat raakt niets extra kwijt. */
+  if (roteren && waarschuwOnleesbaar(voor) && !laatOnleesbaar)
+    throw new Error('er komt geen nieuwe sleutel bij zolang er onleesbare rijen zijn; er is niets veranderd. ' +
+      'Is uitgezocht dat ze echt beschadigd zijn, en is het geen ontbrekende sleutel, zet er dan --laat-onleesbaar bij.');
 
   let uitslag;
   if (roteren) {

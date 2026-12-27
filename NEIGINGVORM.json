@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T18:13:41.667Z",
-    "commit": "de294fd3d",
+    "op": "2026-12-27T18:43:00.552Z",
+    "commit": "74aa1548c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -20,8 +20,10 @@
         ".ontwerp/foundationos/Main.dc.html",
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
-        ".release/pr-voorbereiding/bron-rapport.json",
-        ".release/pr-voorbereiding/rapport.json",
+        ".release/afbouw-afloop.json",
+        ".release/afbouw-slot/eigenaar.json",
+        ".release/golive-bewijs.json",
+        ".release/productie-status.json",
         ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",
@@ -433,6 +435,7 @@
         "ZAAKWIG.json",
         "ZERO.md",
         "artifacts/edge-quiet-presence/README.md",
+        "artifacts/experience/reisketen-prestatie.json",
         "artifacts/praktijk/fout-1440.html",
         "artifacts/praktijk/fout-390.html",
         "deploy/AUDIT-SQLITE.md",
@@ -13651,10 +13654,7 @@
           "pad": ".release"
         },
         {
-          "pad": ".release/pr-voorbereiding"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/9ec5707a-4a07-42f0-ab61-6bd50afc86ef"
+          "pad": ".release/afbouw-slot"
         },
         {
           "pad": "artifacts"
@@ -13663,13 +13663,22 @@
           "pad": "artifacts/edge-quiet-presence"
         },
         {
+          "pad": "artifacts/experience"
+        },
+        {
           "pad": "artifacts/heritage-final"
+        },
+        {
+          "pad": "artifacts/mobile-content"
         },
         {
           "pad": "artifacts/praktijk"
         },
         {
           "pad": "artifacts/rtg-edge-screenshots"
+        },
+        {
+          "pad": "artifacts/world-palette"
         },
         {
           "pad": "bin"
@@ -15034,6 +15043,12 @@
           "pad": "server/opzet"
         },
         {
+          "pad": "server/opzet/data"
+        },
+        {
+          "pad": "server/opzet/data/theater"
+        },
+        {
           "pad": "server/papieren"
         },
         {
@@ -15275,7 +15290,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2731,
+        "plekken": 2732,
         "domeinen": 448,
         "alsVeld": 331,
         "vrij": false,
@@ -15320,7 +15335,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1696,
+        "plekken": 1697,
         "domeinen": 395,
         "alsVeld": 304,
         "vrij": false,
@@ -15335,17 +15350,17 @@
       },
       {
         "naam": "verval",
-        "plekken": 1445,
-        "domeinen": 374,
+        "plekken": 1443,
+        "domeinen": 373,
         "alsVeld": 242,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md"
+          "ACADEMY.md",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
@@ -15365,8 +15380,8 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 862,
-        "domeinen": 298,
+        "plekken": 863,
+        "domeinen": 299,
         "alsVeld": 44,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15380,23 +15395,23 @@
       },
       {
         "naam": "signaal",
-        "plekken": 682,
-        "domeinen": 262,
+        "plekken": 680,
+        "domeinen": 261,
         "alsVeld": 54,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACTIVERING.json"
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "intent",
-        "plekken": 679,
-        "domeinen": 202,
+        "plekken": 680,
+        "domeinen": 203,
         "alsVeld": 125,
         "vrij": false,
         "voorbeeldDomeinen": [

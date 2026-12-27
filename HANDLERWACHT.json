@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T18:13:27.384Z",
-  "commit": "de294fd3d",
+  "op": "2026-12-27T18:42:46.612Z",
+  "commit": "74aa1548c",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -5604,6 +5604,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5868,6 +5869,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -5956,6 +5958,24 @@
     },
     {
      "pad": "server/config"
+    },
+    {
+     "pad": "server/data"
+    },
+    {
+     "pad": "server/data/backups"
+    },
+    {
+     "pad": "server/data/backups/2026-12-27"
+    },
+    {
+     "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/quarantaine"
+    },
+    {
+     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -6724,6 +6744,12 @@
     },
     {
      "pad": "server/opzet"
+    },
+    {
+     "pad": "server/opzet/data"
+    },
+    {
+     "pad": "server/opzet/data/theater"
     },
     {
      "pad": "server/papieren"

@@ -5,7 +5,7 @@
    breuk waar opzet/domeingrens.js over gaat. Bij de samenvoeging van de
    Life-tak eerst weggevallen; vier zorgtoetsen wezen hem meteen aan. */
 module.exports = (ctx) => {
-  const { db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak } = ctx;
+  const { db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, demoAanbod, persoonseis, healthVault } = ctx;
   return require('../kern/care')({ db, save, crypto, schoon, notify, zorgVoor, zorgMee,
-    metingVanBehandelaar, betaalZaak });
+    metingVanBehandelaar, betaalZaak, demoAanbod, persoonseis, healthVault });
 };

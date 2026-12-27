@@ -70,7 +70,7 @@ function beoordeel(invoer) {
     /* APPWERKT-versheid (BETROUWBAARHEID.md par. 4i): een release mag geen 8/8
        erven waarvan een bewijs sinds de meting is vervallen. */
     for (const naam of ['Bron- en securityregels', 'Accountschrijfgrens', 'Servicebevoegdheden', 'Codecredentialregister', 'Mutatiecontracten',
-      'APPWERKT-versheid', 'Dependency-audit', 'Backup en herstel', 'Releasebewijs terugverifiëren'])
+      'Zorggrenzen', 'APPWERKT-versheid', 'Dependency-audit', 'Backup en herstel', 'Releasebewijs terugverifiëren'])
       eis(namen.has(naam), 'Releasepoort mist groen bewijs: ' + naam + '.');
   }
 

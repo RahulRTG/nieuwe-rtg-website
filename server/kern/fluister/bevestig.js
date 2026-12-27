@@ -5,7 +5,7 @@
    ./betalen. Elke handler krijgt {q,p,klaar,key,codenaam,sess} en geeft een
    klaar(...)-antwoord of null (dan probeert de orkestrator de volgende). */
 module.exports = (ctx) => {
-  const { db, save, reserveerTafel, annuleerReservering, zorgVoor, zorgMee, pay, nu, eur, datumInZin, voerUit } = ctx;
+  const { db, save, reserveerTafel, annuleerReservering, zorgMee, pay, nu, eur, datumInZin, voerUit } = ctx;
   const poort = require('./gegevens')(ctx);
 
   // "ja": het openstaande voorstel uitvoeren
@@ -50,7 +50,7 @@ module.exports = (ctx) => {
 
   // "plan mijn dag": een echt dagprogramma uit het echte aanbod, met
   // voor elk onderdeel de zin waarmee ik het meteen regel
-  async function planDag({ q, p, klaar, key }) {
+  async function planDag({ q, p, klaar }) {
     if (!/plan (mijn|de|m.n) dag|dagplan(ning)?\b/i.test(q)) return null;
     const alle = db.data.suppliers || [];
     const resto = alle.filter(x => x.type === 'restaurant');
@@ -65,10 +65,10 @@ module.exports = (ctx) => {
     if (act) regels.push(((act.tijden || [])[0] || '16:00') + ' ' + act.name + ' bij ' + actZaak.name + ' (' + eur(Math.round((act.prijs || 0) * 100)) + ' p.p., zeg: "boek 2 tickets voor ' + act.name + ' morgen")');
     if (resto[0]) regels.push('20:00 diner bij ' + resto[0].name + ' (zeg: "reserveer bij ' + resto[0].name + ' morgen om 20:00")');
     if (avond && topper(avond)) regels.push('23:00 ' + avond.name + ' (' + topper(avond).name + ', ' + eur(Math.round((topper(avond).price || 0) * 100)) + ')');
-    const zorgNu = zorgVoor && zorgVoor(key);
+    // Het algemene dagplan leest geen gezondheidsprofiel. Het antwoord gaat
+    // via klaar ook naar gespreksgeheugen en de volgende modelaanroep.
     return klaar('Mijn voorstel voor uw dag: ' + regels.join(' | ') + '.' +
       (p.weetjes.length ? ' Ik hield rekening met uw weetjes.' : '') +
-      (zorgNu && (zorgNu.allergenen || []).length ? ' Uw allergenen (' + zorgNu.allergenen.join(', ') + ') reizen overal automatisch mee.' : '') +
       ' Zeg het maar en ik regel elk onderdeel, van de tickets tot de taxi.');
   }
 

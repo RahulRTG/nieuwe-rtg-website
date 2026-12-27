@@ -108,12 +108,12 @@
     el.innerHTML = '<div class="card s-1jm0yoj">'+
       '<div class="s-e1dreu">'+T('care.intakes','Gedeelde medische context')+'</div>'+
       list.map(i => '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:0.5rem;">'+
-        '<div class="s-2txdhg">'+esc(i.aanbiederNaam)+'<div class="soft-sm">'+T('care.tot','tot')+' '+i.vervaltOp+'</div></div>'+
-        '<button class="bz-btn" data-care-intakestop="'+esc(i.id)+'">'+T('care.stopdelen','Stop delen')+'</button></div>').join('')+
+        '<div class="s-2txdhg">'+esc(i.aanbiederNaam)+'<div class="soft-sm">'+(i.stopOnbevestigd ? T('care.stoponbevestigd','Lokaal geblokkeerd. Opslag van intrekking nog niet bevestigd.') : T('care.tot','tot')+' '+i.vervaltOp)+'</div></div>'+
+        '<button class="bz-btn" data-care-intakestop="'+esc(i.id)+'">'+(i.stopOnbevestigd ? T('care.stopopnieuw','Intrekking opnieuw proberen') : T('care.stopdelen','Stop delen'))+'</button></div>').join('')+
       '</div>';
     el.querySelectorAll('[data-care-intakestop]').forEach(x => x.addEventListener('click', async () => {
-      try { await API.call('/api/care/intake/stop', { id: x.dataset.careIntakestop }); toast(T('care.stoptoast','Deling gestopt. Weg is weg.')); laadCare(); }
-      catch(e){ toast(e.message); }
+      try { await API.call('/api/care/intake/stop', { id: x.dataset.careIntakestop }); toast(T('care.stopbevestigd','Intrekking bevestigd.')); laadCare(); }
+      catch(e){ toast(e.message); laadCare(); }
     }));
   }
   function renderCareAanbod(){

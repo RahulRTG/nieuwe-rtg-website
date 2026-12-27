@@ -11,6 +11,7 @@
    oplopend id en worden kort bewaard per ontvanger. Verbreekt een verbinding
    even, dan stuurt EventSource bij herstel zijn laatste id mee (Last-Event-ID)
    en spelen we de gemiste events opnieuw af. */
+const meldingsprojectie = require('../lib/meldingsprojectie');
 const SSE_BUFFER_TTL = 2 * 60 * 1000; // twee minuten terugspelen is ruim genoeg
 const isolatieRealtime = require('../middleware/isolatiepoort-realtime');
 
@@ -30,7 +31,7 @@ function maakSse({ bus }) {
     const nu = Date.now();
     let lijst = sseBuffer.get(key);
     if (!lijst) { lijst = []; sseBuffer.set(key, lijst); }
-    lijst.push({ id, event, data, at: nu });
+    lijst.push({ id, event, data: meldingsprojectie.event(event, data), at: nu });
     // opschonen: hooguit 50 per ontvanger en niets ouder dan de TTL
     const vers = lijst.filter(e => nu - e.at < SSE_BUFFER_TTL);
     sseBuffer.set(key, vers.slice(-50));
@@ -48,7 +49,7 @@ function maakSse({ bus }) {
        isolatiepoort geregistreerd en lopen ongewijzigd door. */
     if (!isolatieRealtime.magSchrijven(res)) return false;
     const idRegel = id != null ? 'id: ' + id + '\n' : '';
-    res.write(idRegel + 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n');
+    res.write(idRegel + 'event: ' + event + '\ndata: ' + JSON.stringify(meldingsprojectie.event(event, data)) + '\n\n');
     return true;
   }
 

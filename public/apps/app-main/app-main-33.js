@@ -35,14 +35,19 @@
   let fluisterSyncAt = 0;
   async function renderFluister(){
     const el = $('#fluisterWrap'); if (!el) return;
-    if (!API.live){ el.innerHTML = ''; return; }
+    if (!fluisterWisHerstel) fluisterWisHerstel = maakFluisterWisHerstel(API);
+    const herstel = fluisterWisHerstel, eigenaar = herstel.binding();
+    if (!API.live){ herstel.reset(); el.innerHTML = ''; return; }
     // de inklap-laag deelt (alleen) de gebruikstellers, zodat Rahul leert
     if (window.FocusUI && Date.now() - fluisterSyncAt > 60000){
       fluisterSyncAt = Date.now();
       API.call('/api/fluister/focus', { scores: FocusUI.scores() }).catch(() => {});
     }
     let prof;
-    try { prof = await API.call('/api/fluister/profiel'); } catch(e){ el.innerHTML = ''; return; }
+    try { prof = await API.call('/api/fluister/profiel'); } catch(e){
+      if (herstel.actueel(eigenaar)) { el.innerHTML = fluisterHerstelHtml(herstel.stand()); bindFluisterHerstel(el, herstel, eigenaar); }
+      return;
+    }
     // de voorspeller: RTG leert uw ritme en zet de beste verwachting klaar
     let vw = null;
     try { vw = await API.call('/api/voorspel'); } catch(e){}
@@ -54,7 +59,9 @@
     // op terug te komen
     let sparLijst = [];
     try { sparLijst = ((await API.call('/api/spar/lijst', {})).spar) || []; } catch(e){}
+    if (!herstel.actueel(eigenaar)) return;
     el.innerHTML =
+      fluisterHerstelHtml(herstel.stand()) +
       (v
         ? '<div class="live-start s-j0vkha">' +
             '<div class="lh">' + T('vs.h','Rahul verwacht') + '</div>' +
@@ -91,8 +98,13 @@
         sparBlokHtml(sparLijst) +
       '</div>';
     el.querySelectorAll('.js-flweg').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/api/fluister/vergeet', { wat: Number(b.dataset.i) }); renderFluister(); } catch(e){ toast(e.message); }
+      if (!herstel.actueel(eigenaar) || herstel.stand().wacht || b.disabled) return;
+      b.disabled = true;
+      try { await API.call('/api/fluister/vergeet', { wat: Number(b.dataset.i), wisVersie: prof.wisVersie }); if (herstel.actueel(eigenaar)) renderFluister(); }
+      catch(e){ if (herstel.actueel(eigenaar)) { if (herstel.vang(e, eigenaar)) await verversFluisterHerstel(herstel, eigenaar); else toast(e.message); } }
+      finally { b.disabled = false; }
     }));
+    bindFluisterHerstel(el, herstel, eigenaar);
     el.querySelectorAll('.js-vsdoe').forEach(b => b.addEventListener('click', () => {
       const tegel = document.querySelector('.os-app[data-tab="ai"]'); if (tegel) tegel.click();
       // `ask` bestond nooit; RTGVraag is de echte helper (app-main-27.js)

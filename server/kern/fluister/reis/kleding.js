@@ -3,7 +3,7 @@
    eerst uw "ja") en voorspelt wat er nog nodig is rond wat al geboekt staat.
    Verbatim afgesplitst uit reis.js; de gedeelde helpers komen via ctx binnen. */
 module.exports = (ctx) => {
-  const { db, zorgVoor, eur, retailLegApart, retailKlantProfiel, zaken, open } = ctx;
+  const { db, eur, retailLegApart, retailKlantProfiel, zaken, open } = ctx;
 
   /* ---- kleding: "koop een linnen overhemd (maat M)": Rahul zoekt in de
      modecatalogus, pakt uw maat uit het klantprofiel en legt het stuk voor
@@ -53,9 +53,9 @@ module.exports = (ctx) => {
         tips.push('een dinerreservering tijdens uw verblijf ("reserveer een tafel morgen om 20:00")');
     } else tips.push('uw volgende reis in een keer ("plan mijn weekend met 4 vrienden")');
     if (!mijnBoek.some(b => b.soort !== 'rit')) tips.push('iets te doen ("boek 2 tickets voor de eerste activiteit die je vindt")');
-    const zorgNu = zorgVoor && zorgVoor(key);
+    // Algemene reistips lezen geen gezondheidsprofiel: dit antwoord wordt
+    // ook gespreksgeheugen en kan bij een volgende modelvraag meegaan.
     return 'Wat ik voor u zou klaarzetten: ' + tips.join('; ') + '.' +
-      (zorgNu && (zorgNu.allergenen || []).length ? ' Met uw allergenen houd ik overal rekening.' : '') +
       ' Zeg een van de zinnen en ik regel het, met een voorstel vooraf zodra er geld mee gemoeid is.';
   }
 

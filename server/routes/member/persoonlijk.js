@@ -47,9 +47,9 @@ app.post('/api/fluister/onthoud', auth, (req, res) => {
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json(r);
 });
-app.post('/api/fluister/vergeet', auth, (req, res) => {
-  const r = fluisterVergeet(req.session.key, req.body.wat);
-  if (r.error) return res.status(r.status).json({ error: r.error });
+app.post('/api/fluister/vergeet', auth, async (req, res) => {
+  const r = await fluisterVergeet(req.session.key, req.body.wat, req.body.wisVersie, req.body.wisOntvangst);
+  if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
   res.json(r);
 });
 // de inklap-laag deelt (alleen) tellers van schermgebruik, zodat Fluister leert

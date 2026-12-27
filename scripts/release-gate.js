@@ -37,6 +37,13 @@ const stappen = [
      groen kon worden terwijl het lid rechten bevestigde die nergens werden
      afgedwongen. */
   ['Servicebevoegdheden', process.execPath, ['scripts/servicecaps.js', '--controle']],
+  // Zorgvereisten sluiten aan op de bestaande releasepoort. Een groene
+  // totaalsuite kan ontbrekend of rood bewijs van deze grens niet vervangen.
+  ['Zorggrenzen', process.execPath, ['--test',
+    'test/care-quality-boundaries.test.js', 'test/care-consent-http.test.js',
+    'test/care-bevoegdheid.test.js', 'test/care-casusgrens.test.js', 'test/care-vault.test.js', 'test/care-vault-intrekking.test.js', 'test/care-vault-herstelgrens.test.js', 'test/care-aanbodgrens.test.js',
+    'test/carebetaal.test.js', 'test/carepakket.test.js',
+    'test/vergeten-account-grens.test.js', 'test/sw-private-response.test.js']],
   /* Een nieuwe bearer-/deelcode-route mag niet buiten de inventaris om stil
      groen worden. Deze poort scant de actuele serverbron, eist classificatie
      en blijft rood zolang een echte credential nog `remaining` is. */
@@ -53,7 +60,7 @@ const stappen = [
      meetronde; een release mag die stand niet erven. */
   ['APPWERKT-versheid', process.execPath, ['scripts/appwerkt-vers.js', '--controle']],
   ['Dependency-audit', 'npm', ['audit', '--audit-level=high']],
-  ['Backup en herstel', process.execPath, ['--test', 'test/herstelproef.test.js', 'test/backupvolledig.test.js']],
+  ['Backup en herstel', process.execPath, ['--test', 'test/herstelproef.test.js', 'test/backupvolledig.test.js', 'test/backup-brongrens.test.js']],
   ['Releasebewijs maken', process.execPath, ['scripts/release-bewijs.js']],
   ['Releasebewijs terugverifiëren', process.execPath, ['scripts/release-bewijs.js', '--controle']]
 ];

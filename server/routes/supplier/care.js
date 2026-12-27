@@ -8,13 +8,13 @@ module.exports = (kern) => {
     careNietVerschenen, careGemist, sseToSupplier } = kern;
 
   app.post('/api/supplier/care/agenda', supplierAuth, (req, res) => {
-    const r = careAgenda(req.supplier.code, req.body.datum);
+    const r = careAgenda(req.supplier.code, req.body.datum, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
 
   app.post('/api/supplier/care/afronden', supplierAuth, (req, res) => {
-    const r = careAfronden(req.supplier.code, req.body.ref);
+    const r = careAfronden(req.supplier.code, req.body.ref, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     sseToSupplier(req.supplier.code, 'sync', { scope: 'care' });
     res.json(r);
@@ -28,19 +28,19 @@ module.exports = (kern) => {
      dat een lid meeneemt naar een andere zaak. Het lid krijgt geen berisping
      maar het aanbod om zijn herinnering eerder te zetten. */
   app.post('/api/supplier/care/nietverschenen', supplierAuth, (req, res) => {
-    const r = careNietVerschenen(req.supplier.code, req.body || {});
+    const r = careNietVerschenen(req.supplier.code, req.body || {}, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     sseToSupplier(req.supplier.code, 'sync', { scope: 'care' });
     res.json(r);
   });
   app.post('/api/supplier/care/gemist', supplierAuth, (req, res) => {
-    const r = careGemist(req.supplier.code);
+    const r = careGemist(req.supplier.code, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
 
   app.post('/api/supplier/care/vastleggen', supplierAuth, (req, res) => {
-    const r = careVastleg(req.supplier.code, req.body || {});
+    const r = careVastleg(req.supplier.code, req.body || {}, undefined, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

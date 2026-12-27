@@ -1,17 +1,17 @@
 {
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
-  "vastgelegd": "2026-12-21",
+  "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3450,
-    "vormen": 1718,
-    "velden": 2374,
-    "modules": 1009,
+    "bestanden": 3461,
+    "vormen": 1720,
+    "velden": 2377,
+    "modules": 1010,
     "domeinen": 343,
     "envelopDrempel": 21,
     "envelop": 31,
-    "veldenDomeineigen": 1643,
+    "veldenDomeineigen": 1644,
     "veldenGedeeldVanafVier": 240,
-    "gelijkendeVormparen": 65
+    "gelijkendeVormparen": 66
   },
   "envelop": [
     "aantal",
@@ -72,6 +72,18 @@
       ]
     },
     {
+      "veld": "wie",
+      "domeinen": 19,
+      "waar": [
+        "bedrijf",
+        "kern/care",
+        "kern/comm",
+        "kern/commerce",
+        "kern/consent-lezers",
+        "kern/factuurcorrectie-gronden"
+      ]
+    },
+    {
       "veld": "sinds",
       "domeinen": 18,
       "waar": [
@@ -81,18 +93,6 @@
         "kern/command",
         "kern/commercie",
         "kern/ledenbalie-inzage"
-      ]
-    },
-    {
-      "veld": "wie",
-      "domeinen": 18,
-      "waar": [
-        "bedrijf",
-        "kern/comm",
-        "kern/commerce",
-        "kern/consent-lezers",
-        "kern/factuurcorrectie-gronden",
-        "kern/horeca"
       ]
     },
     {
@@ -543,6 +543,20 @@
         "past",
         "terugDraaibaar",
         "veld"
+      ]
+    },
+    {
+      "gelijkenis": 1,
+      "a": "server/kern/care/consentprojectie.js",
+      "b": "server/kern/consent-lezers.js",
+      "domeinA": "kern/care",
+      "domeinB": "kern/consent-lezers",
+      "gedeeld": [
+        "intrekbaar",
+        "laag",
+        "partij",
+        "richting",
+        "wie"
       ]
     },
     {
@@ -1082,19 +1096,6 @@
       "gelijkenis": 0.8,
       "a": "server/kern/library/journal.js",
       "b": "server/bedrijf/loop-source-change.js",
-      "domeinA": "kern/library",
-      "domeinB": "bedrijf",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/bedrijf/loop-source-lifecycle.js",
       "domeinA": "kern/library",
       "domeinB": "bedrijf",
       "gedeeld": [

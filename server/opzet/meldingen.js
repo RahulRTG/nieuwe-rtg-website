@@ -14,6 +14,7 @@
    ========================================================================== */
 'use strict';
 const verraad = require('../lib/verraad');
+const meldingsprojectie = require('./meldingsprojectie');
 
 module.exports = function maakMeldingen(deps) {
   const {
@@ -71,6 +72,7 @@ function notify(dest, note) {
    als aparte functie: een broadcast is een BESLUIT, geen bijwerking van een
    verkeerd meegegeven bestemming. */
 notify.broadcast = (tier, note) => meld(tier, note, save, { broadcast: true });
+notify.wisFluister = require('./meldingenwissen')({ db, DEMO, gedeeldePassen: BROADCAST_TIERS });
 /* Alleen voor callers die hun domeinmutatie al zelf hebben bewaard. De gewone
    ingang behoudt de brede save, zodat bestaande impliciete writes niet vervallen. */
 notify.alleenMelding = (dest, note) => meld(dest, note,
@@ -100,7 +102,7 @@ function meld(dest, note, bewaar, opties) {
      test/notify-vorm.test.js houdt ook de bron schoon. */
   if (!note || typeof note !== 'object' || Array.isArray(note))
     throw new TypeError('notify() verwacht een melding als object ({ title, body }), geen ' + (Array.isArray(note) ? 'lijst' : typeof note) + '.');
-  const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...note };
+  const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...meldingsprojectie(note) };
   dest = (dest == null) ? dest : String(dest);
   if (!dest) return n;   // geen bestemming: niets om te bewaren of te bezorgen
   // meldingsvoorkeuren (kern/ervaring.js): een uitgezette scope wordt niet
@@ -120,6 +122,8 @@ function meld(dest, note, bewaar, opties) {
      de bedoelde persoon en geen gedeelde bak, dus die weg blijft open. */
   if (naarTier && !broadcast && !DEMO) return n;
 
+  // Zorgmeldingen zijn uitsluitend persoonlijk, nooit een pas-broadcast.
+  if (broadcast && n.scope === 'care') return n;
   if (broadcast) n.broadcast = true;   // alleen zetten als het er is: geen `broadcast: undefined` in de vorm
   db.data.notifications[dest] = (db.data.notifications[dest] || []);
   db.data.notifications[dest].unshift(n);

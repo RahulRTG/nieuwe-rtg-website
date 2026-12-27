@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: zichtbare selectie levert haar versie aan de API; fout=false
+ok 1 - zichtbare selectie levert haar versie aan de API; fout=false
+  ---
+  duration_ms: 3.266417
+  type: 'test'
+  ...
+# Subtest: zichtbare selectie levert haar versie aan de API; fout=true
+ok 2 - zichtbare selectie levert haar versie aan de API; fout=true
+  ---
+  duration_ms: 0.473209
+  type: 'test'
+  ...
+# Subtest: ontvangst blijft afgeschermd; geen automatische oproep
+ok 3 - ontvangst blijft afgeschermd; geen automatische oproep
+  ---
+  duration_ms: 1.0665
+  type: 'test'
+  ...
+# Subtest: expliciet bevestigen herhaalt geen wisopdracht
+ok 4 - expliciet bevestigen herhaalt geen wisopdracht
+  ---
+  duration_ms: 0.637667
+  type: 'test'
+  ...
+# Subtest: dubbel klikken en sluiten tijdens verzoek leveren geen tweede oproep
+ok 5 - dubbel klikken en sluiten tijdens verzoek leveren geen tweede oproep
+  ---
+  duration_ms: 0.304375
+  type: 'test'
+  ...
+# Subtest: netwerkfout bewaart ontvangst voor uitsluitend expliciete herhaling
+ok 6 - netwerkfout bewaart ontvangst voor uitsluitend expliciete herhaling
+  ---
+  duration_ms: 0.961125
+  type: 'test'
+  ...
+# Subtest: vervallen ontvangst wordt niet automatisch vervangen of opnieuw gewist
+ok 7 - vervallen ontvangst wordt niet automatisch vervangen of opnieuw gewist
+  ---
+  duration_ms: 0.343625
+  type: 'test'
+  ...
+# Subtest: sessiegrens verwerpt ontvangst: token
+ok 8 - sessiegrens verwerpt ontvangst: token
+  ---
+  duration_ms: 0.270292
+  type: 'test'
+  ...
+# Subtest: sessiegrens verwerpt ontvangst: generatie
+ok 9 - sessiegrens verwerpt ontvangst: generatie
+  ---
+  duration_ms: 0.383167
+  type: 'test'
+  ...
+# Subtest: sessiegrens verwerpt ontvangst: offline
+ok 10 - sessiegrens verwerpt ontvangst: offline
+  ---
+  duration_ms: 1.167208
+  type: 'test'
+  ...
+# Subtest: laat oud antwoord mag nieuwe sessie niet bevestigen
+ok 11 - laat oud antwoord mag nieuwe sessie niet bevestigen
+  ---
+  duration_ms: 0.311875
+  type: 'test'
+  ...
+# Subtest: onvolledig succesantwoord is geen opslagbevestiging
+ok 12 - onvolledig succesantwoord is geen opslagbevestiging
+  ---
+  duration_ms: 0.323834
+  type: 'test'
+  ...
+# Subtest: onbruikbare of ontbrekende ontvangst biedt geen herstelactie
+ok 13 - onbruikbare of ontbrekende ontvangst biedt geen herstelactie
+  ---
+  duration_ms: 0.302334
+  type: 'test'
+  ...
+# Subtest: voltooide melding wordt bij sessiewisseling verwijderd
+ok 14 - voltooide melding wordt bij sessiewisseling verwijderd
+  ---
+  duration_ms: 0.243333
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86.497042

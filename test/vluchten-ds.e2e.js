@@ -466,18 +466,21 @@ test('valt het antwoord weg terwijl het al vastligt, dan vraagt het scherm het z
   assert.deepEqual(fouten, []); await ctx.close();
 });
 
-test('viel het antwoord op een aanvraag op uw bestemming weg, dan staat er niet dat het mislukte, en vraagt nog eens tikken geen tweede aan', { skip }, async () => {
+test('viel het antwoord op een aanvraag op uw bestemming weg, dan staat er niet dat het mislukte; nog eens tikken vraagt geen tweede aan en zegt niet dat hij nu is aangevraagd', { skip }, async () => {
   const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), v = (await post('/api/lucht/vlucht/maak', { nummer: 'AV1', bestemming: 'Ibiza', datum: dag(46), tijd: '11:00' }, lucht)).vlucht;
   await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 9, prijs: 9900, aankomst: { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 } }, lucht); const { kenmerk } = (await post('/api/member/vluchten/bord')).vluchten.find(x => x.id === v.id).verkoop, { id } = (await post('/api/member/vluchten/order/maak', { id: v.id, aantal: 2, prijs: 9900, kenmerk, idem: 'av-1' })).order;
   const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=mijn'), best = page.locator('[data-best="' + id + '"]'), lijst = best.locator('[data-aanbod]'), stand = async () => (await lijst.locator('[data-abs]').allTextContents()).filter(Boolean), ja = lijst.locator('[data-ab-ja]');
   await best.locator('[data-best-ja]').click(); await lijst.waitFor(); await lijst.getByLabel(/^Garden kamer bij /).check(); await lijst.getByLabel(/^Tafel voor 2 bij Sal de Mar/).first().check();
   /* De zaken krijgen de aanvraag, maar van de kamer komt het antwoord niet aan; de tafel is net weg. */
-  const kamer = [], tafel = []; await page.route('**/api/verblijf', async r => { kamer.push(r.request().postDataJSON().idem); if (kamer.length > 1) return r.continue(); assert.equal((await r.fetch()).status(), 200); return r.abort(); });
+  const kamer = [], tafel = [], nu = async () => (await post('/api/verblijf/mijn')).verblijven.filter(x => x.aankomst === dag(46)); await page.route('**/api/verblijf', async r => { kamer.push(r.request().postDataJSON().idem); if (kamer.length > 1) return r.continue(); assert.equal((await r.fetch()).status(), 200); return r.abort(); });
   await page.route('**/api/reserveer', r => { tafel.push(r.request().postDataJSON().idem); return tafel.length > 1 ? r.continue() : r.fulfill({ status: 409, json: { error: 'Er is geen plaats.' } }); });
   const tik = async () => { await ja.click(); await page.waitForFunction(x => !document.querySelector('[data-best="' + x + '"] [data-ab-ja]').disabled, id); return stand(); };
-  assert.deepEqual((await tik()).sort(), ['Er kwam geen antwoord. Controleer uw verbinding.', 'Niet gelukt: Er is geen plaats.'], 'we weten het niet, of het is echt een nee');
-  assert.deepEqual(await tik(), Array(2).fill('Aangevraagd; de zaak bevestigt.')); assert.deepEqual([kamer.length, new Set(kamer).size, tafel.length, new Set(tafel).size], [2, 1, 2, 2], 'dezelfde kamer houdt zijn sleutel; na een nee is het een nieuwe vraag');
-  assert.deepEqual((await post('/api/verblijf/mijn')).verblijven.filter(x => x.aankomst === dag(46)).map(x => x.status), ['aangevraagd'], 'een kamer');
+  assert.deepEqual((await tik()).sort(), ['Er kwam geen antwoord. Misschien is het toch gelukt: kijk eerst bij Mijn reizen voordat u iets anders aanvraagt.', 'Niet gelukt: Er is geen plaats.'], 'we weten het niet, of het is echt een nee');
+  /* De kamer loopt intussen niet meer. Nog eens tikken zegt dan niet dat hij is aangevraagd. */
+  const [eerste, ...rest] = await nu(); assert.deepEqual([eerste.status, rest], ['aangevraagd', []]); await post('/api/verblijf/annuleer', { id: eerste.id });
+  assert.deepEqual((await tik()).sort(), ['Aangevraagd; de zaak bevestigt.', 'Deze aanvraag deed u al. Kijk bij Mijn reizen hoe het ervoor staat.']); assert.deepEqual([kamer.length, new Set(kamer).size, tafel.length, new Set(tafel).size], [2, 1, 2, 2], 'dezelfde kamer houdt zijn sleutel; na een nee is het een nieuwe vraag');
+  assert.deepEqual((await nu()).map(x => x.status), ['geannuleerd'], 'geen tweede kamer');
+  await best.locator('[data-best-ja]').click(); await lijst.locator('[data-ab]:checked').first().waitFor({ state: 'detached' }); await lijst.getByLabel(/^Garden kamer bij /).check(); assert.deepEqual(await tik(), ['Aangevraagd; de zaak bevestigt.']); assert.deepEqual((await nu()).map(x => x.status).sort(), ['aangevraagd', 'geannuleerd'], 'wie hem opnieuw vraagt, krijgt een nieuwe aanvraag');
   assert.deepEqual(fouten, []); await ctx.close();
 });
 
@@ -516,6 +519,7 @@ test('vervoer dat bleef staan werkt u bij en een boeking die bleef hangen rondt 
   assert.deepEqual(await laat('/api/mob/heelreis/bijwerken', () => porto.locator('[data-heel-bij]').click(), porto.locator('[data-heel-ja]'), { ok: true, verzet: 1, mislukt: [] }, 'Uw vervoer is bijgewerkt.'), { id: 'hr1', akkoord: 1521 });
   const niets = async () => {}; await laat('/api/mob/heelreis/loslaten', niets, ibiza.locator('[data-heel-los]'), { ok: true, id: 'hr2', blijft }, blijft);
   await laat('/api/verblijf', niets, bergen.locator('[data-anders]'), { ok: true }, 'Aangevraagd; de zaak bevestigt.');
+  await laat('/api/verblijf', niets, bergen.locator('[data-anders]'), { ok: true, herhaald: true }, 'Deze aanvraag deed u al. Kijk bij Mijn reizen hoe het ervoor staat.');
   await laat('/api/member/reispolis/koppel', niets, page.locator('[data-pol-ja="p2"]'), { ok: true }, 'Uw reisverzekering is gekoppeld.');
   await laat('/api/member/reispolis/vraag', () => bergen.locator('[data-pol-vraag]').click(), bergen.locator('[data-pol-stuur]'), { ok: true }, 'Uw vraag is verstuurd.');
   await laat('/api/member/reispolis/vraag', niets, bergen.locator('[data-pol-vraag]'), { ok: true, vraag: { stand: 'open' } }, 'Er is niets veranderd sinds uw vraag.');

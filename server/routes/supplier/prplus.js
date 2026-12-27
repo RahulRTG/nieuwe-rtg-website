@@ -82,13 +82,17 @@ module.exports = (kern) => {
     res.json({ ok: true, campagne: c });
   });
 
+  /* Weghalen meldt zich net als inplannen: een collega ziet hem meteen verdwijnen, en het
+     logboek noemt het. Anders lijkt hij voor wie het naleest nog te komen. */
   app.post('/api/supplier/pr/plan/weg', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    const lijst = kijk(req.supplier.code);
+    const code = req.supplier.code, lijst = kijk(code);
     const i = lijst.findIndex(c => c.id === req.body.id && ['gepland', 'tegengehouden'].includes(c.status));
     if (i < 0) return res.status(404).json({ error: 'Geplande campagne niet gevonden.' });
-    lijst.splice(i, 1);
+    const [c] = lijst.splice(i, 1);
     save();
+    logActivity(code, req.actor, 'haalde een ' + (c.status === 'gepland' ? 'geplande' : 'niet geplaatste') + ' campagne (' + c.soort + ') voor ' + moment.momentTekst(c.publiceerOp, req.supplier) + ' weg');
+    sseToSupplier(code, 'sync', { scope: 'pr' });
     res.json({ ok: true });
   });
 

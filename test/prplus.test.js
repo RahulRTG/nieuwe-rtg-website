@@ -70,9 +70,13 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     const jaar = new Date().getUTCFullYear() + 1;
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: jaar + '-07-14T22:05:00.000Z' }, sup);
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    const log = (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity;
-    assert.ok(log.some((x) => x.text === 'plande een campagne (post) voor 15-7-' + jaar + ' om 00:05 uur'), JSON.stringify(log.slice(0, 3)));
+    const logboek = async () => (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity.map((x) => x.text);
+    let log = await logboek();
+    assert.ok(log.includes('plande een campagne (post) voor 15-7-' + jaar + ' om 00:05 uur'), JSON.stringify(log.slice(0, 3)));
+    // en weghalen staat er net zo goed in: anders lijkt hij voor wie het naleest nog te komen
     assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: r.body.campagne.id }, sup)).status, 200);
+    log = await logboek();
+    assert.equal(log[0], 'haalde een geplande campagne (post) voor 15-7-' + jaar + ' om 00:05 uur weg', JSON.stringify(log.slice(0, 3)));
 
     // een plan dat zo meteen rijp is: het overzicht publiceert het vanzelf
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Vanavond een proeverij aan zee.', publiceerOp: new Date(Date.now() + 800).toISOString() }, sup);

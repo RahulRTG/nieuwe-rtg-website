@@ -138,17 +138,20 @@ test('PR Plus: wat u typt blijft staan als er in de zaak iets gebeurt, en de lij
   try {
     const typ = async (velden) => { for (const [id, t] of Object.entries(velden)) await page.fill('#' + id, t); };
     const staat = (...ids) => page.evaluate((x) => x.map((id) => document.getElementById(id).value), ids);
-    const collega = (tekst) => post('/api/supplier/pr/plan', { tekst, publiceerOp: new Date(Date.now() + 9 * 86400000).toISOString() }, manager);
+    const collega = async (tekst) => (await post('/api/supplier/pr/plan', { tekst, publiceerOp: new Date(Date.now() + 9 * 86400000).toISOString() }, manager)).campagne;
     await typ({ kSpText: 'Vanavond live muziek.', prNbOnd: 'Nieuws van het huis', prTitel: 'Lunch', prTekst: 'Een post die nog niet af is.', prNbTekst: 'Een brief waar ik al een kwartier aan schrijf.' });
     await page.selectOption('#prSoort', 'deal');
 
     // een collega plant iets: de lijst toont het, en u typt gewoon door waar u was
     await page.evaluate(() => { const f = document.getElementById('prNbTekst'); f.focus(); f.setSelectionRange(9, 9); });
-    await collega('Post van een collega.');
+    const vanCollega = await collega('Post van een collega.');
     await rijVan(page, 'Post van een collega.').waitFor();
     await page.keyboard.type('lange ');
     assert.deepEqual(await staat('kSpText', 'prNbOnd', 'prNbTekst', 'prSoort', 'prTitel', 'prTekst'),
       ['Vanavond live muziek.', 'Nieuws van het huis', 'Een brieflange  waar ik al een kwartier aan schrijf.', 'deal', 'Lunch', 'Een post die nog niet af is.']);
+    // en haalt de collega hem weer weg, dan blijft hij hier niet staan met "gaat live"
+    await post('/api/supplier/pr/plan/weg', { id: vanCollega.id }, manager);
+    await rijVan(page, 'Post van een collega.').waitFor({ state: 'detached' });
 
     // een foto erbij: dan wordt de hele kamer opnieuw opgebouwd, en ook dan
     await post('/api/supplier/photo/add', { image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' }, manager);

@@ -103,8 +103,10 @@ const DOE = {
   },
   async hergebruik(v) {
     const r = await api('/api/supplier/marketing/hergebruik', { id: v.id }), n = r.voorstellen.length;
+    const waar = (o) => ' ' + (UITGANG[o.uitgang] || o.uitgang).split(' (')[0] + (o.formaat ? ', ' + o.formaat.split(',')[0] : '');
     return [n + (n === 1 ? ' nieuw voorstel ligt' : ' nieuwe voorstellen liggen') + ' op de balie; er is nog niets verstuurd.' +
-      r.overgeslagen.map((o) => ' ' + (UITGANG[o.uitgang] || o.uitgang) + ' overgeslagen: ' + zinVan(o.reden)).join(''), false];
+      r.overgeslagen.map((o) => waar(o) + ' overgeslagen: ' + zinVan(o.reden)).join('') +
+      (r.letOp || []).map((o) => waar(o) + ': ' + zinVan(o.reden)).join(''), false];
   }
 };
 function beslis(blok, actie) {

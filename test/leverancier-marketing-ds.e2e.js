@@ -328,6 +328,34 @@ test('de balie: wat u ziet is wat u goedkeurt, en wat niet lukt blijft wachten',
   } finally { await ctx.close(); }
 });
 
+test('hergebruik: het scherm zegt wat er bij welk voorstel af ging', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820);
+  const balie = async () => (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen;
+  try {
+    await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled && /wacht/.test(document.querySelector('#balieStand').textContent));
+    await eigenTekst(page, 'salon', 'Wij koken met wat het land geeft. '.repeat(10) + '\nAanmelden: /apps/mijnmall.html?postvan=HOSHI', 'Nieuws uit de keuken');
+    const bron = (await balie()).find((v) => /^Nieuws uit de keuken/.test(v.concept)), kaart = page.locator('[data-voorstel="' + bron.id + '"]');
+    await kaart.getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /Geplaatst op De Salon/);
+    await kaart.getByRole('button', { name: 'Hergebruik voor Website, RTMAIL en Extern' }).click();
+    await uitslag(page, /4 nieuwe voorstellen liggen op de balie/);
+    const zin = await page.locator('#balieUitslag').textContent();
+    /* Deze installatie heeft geen openbaar adres, dus bij Extern is de regel met de link weg. */
+    assert.match(zin, /Extern, kort bericht: Ingekort, want het stuk is langer dan daar past; de link naar RTG is weggelaten, want het openbare adres van RTG is hier niet bekend\./);
+    assert.match(zin, /Extern, lang bijschrift: De link naar RTG is weggelaten/);
+    assert.doesNotMatch(zin, /Website|RTMAIL/, 'daar ging niets af');
+    /* En het staat op de kaart zelf, ook na een nieuw bezoek. */
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#balie [data-voorstel]');
+    assert.equal(await page.locator('#balie > [data-voorstel]').filter({ hasText: 'zonder de link naar RTG' }).count(), 2);
+    for (const v of (await balie()).filter((x) => x.afgeleidVan === bron.id)) {
+      assert.equal(/\/apps\//.test(v.concept), v.uitgang !== 'extern', v.uitgang);
+      assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+    }
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
 test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip }, async () => {
   const stuk = ['draaiboek', 'beeld', 'teampost', 'analyse'];
   const { ctx, page, fouten } = await open(buur, 820, async (p) => {

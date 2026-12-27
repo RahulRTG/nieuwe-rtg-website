@@ -22,8 +22,9 @@
    ledenpoort, zodat een domeininspectie de actuele bevoegdheid kan herlezen. */
 module.exports = (kern) => {
   const { app, express, auth, geenGast, liveCodename, supplierAuth, resolveSession, sessionFor,
-          linkLos, linkKoppelingen, linkWieId, linkCapMaak, linkCapAanvaard, linkCapTrek } = kern;
+          linkLos, linkKoppelingen, linkWieId, linkCapMaak, linkCapAanvaard, linkCapTrek, workspaceContinuityInspect } = kern;
   const wieScant = require('../kern/link/wie')({ sessionFor, resolveSession });
+  const continuityContext = req => require('../lib/workspace-continuity-link-context')(req, workspaceContinuityInspect);
 
   const documentContext = req => ({ key: req.session.key, sessionBinding: req.documentSessionBinding,
     authority: () => req.lidAuthority('/api/bestanden/drop/inspect') });
@@ -44,7 +45,7 @@ module.exports = (kern) => {
     if (wie.soort !== 'lid') return resolve(wie);
     return auth(req, res, () => resolve({ ...wie,
       key: req.session.account ? req.session.key : wie.key,
-      documentContext: documentContext(req) }));
+      documentContext: documentContext(req), continuityContext: continuityContext(req) }));
   });
 
   /* MIJN KOPPELINGEN (LINK.md par. 4, stap 6). Alleen van jezelf: er gaat geen
@@ -81,7 +82,7 @@ module.exports = (kern) => {
      twee namen voor hetzelfde ding over twee apps is hoe de volgende die dit
      leest het weer fout doet. */
   const alsLid = (req) => ({ soort: 'lid', key: req.session.key,
-    codenaam: liveCodename(req.session), sessie: req.session, documentContext: documentContext(req) });
+    codenaam: liveCodename(req.session), sessie: req.session, documentContext: documentContext(req), continuityContext: continuityContext(req) });
 
   // een code maken die een handeling draagt (welke, zegt het register)
   app.post('/api/link/cap/maak', auth, async (req, res) => {

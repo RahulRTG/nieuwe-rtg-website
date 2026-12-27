@@ -110,7 +110,7 @@ async function los(scanner, tekst) {
   if (rem.deurDicht())
     return { status: 429, error: 'Het oplossen van codes ligt even stil. Probeer het zo opnieuw.' };
 
-  const uit = await onderwerpVan(g, wie, mij, scanner && scanner.code, scanner && scanner.documentContext);
+  const uit = await onderwerpVan(g, wie, mij, scanner && scanner.code, scanner && scanner.documentContext, scanner && scanner.continuityContext);
   if (uit.error) return uit;
   return { status: 200, type: g.type, wat: (TYPES[g.type] || {}).wat, vorm: g.vorm,
     onderwerp: uit.onderwerp,

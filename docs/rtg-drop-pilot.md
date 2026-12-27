@@ -7,6 +7,40 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-inspectie via RTG Link (27 december 2026)
+
+Vanaf basis `e67db34ccf017ddf6aa1bd3516dcbd72178a1f61` registreert de
+accounteigenaar `workspace.inspectie` in de bestaande Link-laag. Alleen de
+afzendersessie kan bij een actueel OFFERED-aanbod met exacte versie en digest
+een code van twee minuten uitgeven. Alleen de geadresseerde tweede sessie van
+hetzelfde account krijgt een minimale inspectiekaart. De kaart bevat geen
+checkpoint, sessiereferentie, sessie-ID, receipt of token. Iedere scan leest
+opnieuw via de bestaande accountservice. De route leent alleen een gebonden
+inspectiefunctie; Link krijgt geen algemene accountopdracht of bearer-token.
+
+Scannen verandert geen overdrachtsstaat. Algemene capabilityacceptatie weigert
+de code. Acceptatie, intrekking en uitloggen van de bron sluiten oude codes,
+ook bij hergebruik van dezelfde HTTP-herhaalsleutel. De scan heeft nog geen
+vrijgegeven browservervolgknop; de afzonderlijke accountbevestiging en toepassing
+in de werkruimte-UI zijn de volgende stap. Sessies bewijzen geen fysieke devices.
+De bestaande lokale pilotbeperking blijft gelden.
+
+De eerste ronde eindigde 8/11: de resolver gaf de nieuwe servercontext nog niet
+door, en de unitfixture miste de bestaande Express-headerlezer
+(`rtg-drop-continuity-link-first.log`). Na herstel slaagden de nieuwe ketens;
+de gecombineerde ronde eindigde 34/35 doordat de bestaande bronvormcontrole de
+aanvaarder-lijst op een eigen regel verwacht (`rtg-drop-continuity-link-final.log`).
+Die opdracht noemde ook het niet-bestaande `test/grenzen.test.js`; dat bestand
+is niet uitgevoerd en levert geen bewijs. Na bronvormherstel en expliciete
+selectie van `test/domeingrens.test.js` slagen 63/63 tests zonder overslaan
+(`rtg-drop-continuity-link-verified.log`): bestaande Link- en domeingrenzen,
+Bestanden-Link, acht echte CONTINUITY-HTTP-ketens en twee adapter/contextproeven.
+Geen browser-, PostgreSQL- of volledige CI-claim.
+
+De eerste statische ronde vond zes achterlopende afdrukken: ARCHITECTUUR,
+BEWIJS, OBJECTMODEL, HANDLERWACHT, COMMERCE en FUNCTIES
+(`rtg-drop-continuity-link-static-first.log`).
+
 ### CONTINUITY via de echte leden-HTTP-poort (27 december 2026)
 
 Vanaf `f9883db0b3187421b7a3d55287e740a20f6d922f` sluit
@@ -17,8 +51,8 @@ sessiereferentie en accounttransactie. De zeven POST-routes onder
 `RTG_DROP_CONTINUITY_PILOT=1`, test/development en lokale accountopslag.
 Productie en geconfigureerde PostgreSQL-uitvoering blijven gesloten tot hun
 eigen kwalificatie. Geautoriseerde status en intrekking blijven bereikbaar
-bij een uitgeschakelde uitvoervlag. Er is nog geen Link-adapter of Drop-UI
-voor dit profiel, en geen apparaatuitvoering of volledige PWA-keten bewezen.
+bij een uitgeschakelde uitvoervlag. De latere Link-adapter staat hierboven;
+de Drop-UI, apparaatuitvoering en volledige PWA-keten zijn nog niet bewezen.
 
 De server leidt account en bronsessie af uit het echte token. Het bestaande
 sessieregister selecteert uitsluitend een andere sessie van hetzelfde account;

@@ -745,7 +745,8 @@
       "linkLos",
       "linkWieId",
       "resolveSession",
-      "sessionFor"
+      "sessionFor",
+      "workspaceContinuityInspect"
     ],
     "livinglab": [
       "GEEN_ACCOUNT",

@@ -111,3 +111,46 @@ test('een oude transportretry krijgt na intrekking geen gecachet checkpoint of a
   assert.equal(read.status, 410); assert.equal(read.body.checkpoint, undefined);
   assert.equal((await api(prefix + 'accept', confirm(offered), f.recipient, acceptKey)).status, 410);
 });
+
+test('Link inspecteert alleen het actuele aanbod voor de exacte doelsessie', async () => {
+  const f = await fixture(), reference = { ...confirm(f.draft), expectedVersion: 2 };
+  const make = token => api('/api/link/cap/maak', { handeling: 'workspace.inspectie', ...reference }, token);
+  assert.equal((await make(f.sender)).status, 404, 'een draft is geen scanbaar aanbod');
+  const offered = await ok(prefix + 'offer', confirm(f.draft), f.sender);
+  assert.equal((await make(f.recipient)).status, 404);
+  const issued = await make(f.sender);
+  assert.equal(issued.status, 200, JSON.stringify(issued.body));
+  const code = issued.body.token, retry = randomUUID();
+  assert.ok(code.startsWith('RTG1.'));
+  const scan = token => api('/api/link/los', { tekst: code }, token, retry);
+  const third = (await ok('/api/auth/login', { email: f.email, password: f.password })).token;
+  assert.equal((await scan(third)).status, 404);
+  assert.equal((await scan(f.sender)).status, 404);
+  const inspected = await scan(f.recipient);
+  assert.equal(inspected.status, 200, JSON.stringify(inspected.body));
+  assert.equal(inspected.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(inspected.body.intenties, [], 'geen vrijgegeven browservervolg of generieke acceptatieknop');
+  assert.deepEqual(inspected.body.onderwerp.continuity, reference);
+  for (const hidden of ['checkpoint', 'sourceReference', 'revocationHash', 'sourceSession', 'targetSession', 'receipt'])
+    assert.equal(JSON.stringify(inspected.body).includes('"' + hidden + '"'), false, hidden);
+  assert.equal(JSON.stringify(inspected.body).includes(f.sender), false);
+  assert.equal((await api('/api/link/cap/aanvaard', { capcode: code }, f.recipient)).status, 403);
+  const status = await ok(prefix + 'status', { intentId: offered.intentId }, f.recipient);
+  assert.equal(status.status, 'OFFERED'); assert.equal(status.receipt, null);
+  assert.equal((await api(prefix + 'read', { intentId: offered.intentId }, f.recipient)).status, 409);
+  await ok(prefix + 'accept', confirm(offered), f.recipient);
+  assert.equal((await scan(f.recipient)).status, 404, 'dezelfde retry leest opnieuw bij de bron');
+});
+
+test('oude Link-code blijft gesloten na intrekking of uitloggen van de bron', async () => {
+  for (const close of ['revoke', 'logout']) {
+    const f = await fixture(), offered = await ok(prefix + 'offer', confirm(f.draft), f.sender);
+    const issued = await ok('/api/link/cap/maak', { handeling: 'workspace.inspectie', ...confirm(offered) }, f.sender);
+    const retry = randomUUID(), scan = () => api('/api/link/los', { tekst: issued.token }, f.recipient, retry);
+    assert.equal((await scan()).status, 200);
+    if (close === 'revoke') await ok(prefix + 'revoke', { intentId: offered.intentId }, f.sender);
+    else await ok('/api/logout', {}, f.sender);
+    assert.equal((await scan()).status, 404);
+    assert.equal((await ok(prefix + 'status', { intentId: offered.intentId }, f.recipient)).receipt, null);
+  }
+});

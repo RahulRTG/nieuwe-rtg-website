@@ -21,7 +21,7 @@ module.exports = ({ dozen }) => {
     return leeg(r, ['allergie', 'notitie']);
   }
 
-  function vergeetGast(handle, reserveringIds) {
+  function vergeetGast(handle, standen) {
     const uit = [];
     if (!handle) return uit;
     for (const [code, doos] of Object.entries(dozen())) {
@@ -55,14 +55,17 @@ module.exports = ({ dozen }) => {
       for (const v of (doos && doos.verzoeken) || []) if (v && v.door === handle) { v.tekst = null; v.door = 'Gast'; }
       /* De aankomst naast een tafel (routes/supplier/horeca/invisible-arrival.js).
          Voor de beloften over zijn wensen komt er een terug: opnieuw vragen. Zonder
-         open belofte zou niemand de aankomst nog kunnen afronden. */
+         open belofte zou niemand de aankomst nog kunnen afronden. De stand komt van
+         de RESERVERING (`standen`, per id): de aankomst zelf loopt daar niet in mee,
+         en een afgezegde tafel mag niet weer opengaan. */
       for (const a of Object.values((doos && doos.arrivals) || {})) {
-        if (!a || !reserveringIds.has(a.reserveringId)) continue;
+        if (!a || !standen.has(a.reserveringId)) continue;
         const beloften = a.beloften || [], stond = beloften.some(b => WENSEN.includes(b.id));
         a.wensen = { toegankelijk: false, allergie: false, gelegenheid: null, zone: (a.wensen || {}).zone || null };
-        if (stond) a.beloften = beloften.filter(b => !WENSEN.includes(b.id))
-          .concat({ id: 'wensen', label: 'Wensen opnieuw vragen', status: 'wacht-op-mens', bewijs: null });
-        uit.push({ supplierCode: code, wat: 'de aankomst van ' + a.datum + ' om ' + a.tijd, datum: a.datum, status: a.status, stond });
+        const stand = standen.get(a.reserveringId);
+        if (stond) a.beloften = beloften.filter(b => !WENSEN.includes(b.id));
+        if (stond && ['aangevraagd', 'bevestigd'].includes(stand)) a.beloften.push({ id: 'wensen', label: 'Wensen opnieuw vragen', status: 'wacht-op-mens', bewijs: null });
+        uit.push({ supplierCode: code, wat: 'de aankomst van ' + a.datum + ' om ' + a.tijd, datum: a.datum, status: stand, stond });
       }
     }
     return uit;

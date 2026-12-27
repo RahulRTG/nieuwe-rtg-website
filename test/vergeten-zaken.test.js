@@ -330,6 +330,26 @@ test('horeca: betaald maar nog niet gekookt telt als lopend, en zijn eigen woord
   assert.deepEqual(Z.arrivals.x.beloften.map(b => [b.id, b.status]), [['tafel', 'persoonlijk-bevestigd'], ['wensen', 'wacht-op-mens']], 'de zaak kan de aankomst nog afronden');
 });
 
+test('een afgezegde aankomst gaat niet weer open', () => {
+  for (const [status, open, bericht] of [['geannuleerd', 0, 0], ['aangekomen', 0, 1], ['bevestigd', 1, 1]]) {
+    const a = { reserveringId: 'r', datum: dag(1), tijd: '19:00', status: 'bevestigd', beloften: [{ id: 'tafel', status: 'persoonlijk-bevestigd' }, { id: 'allergie', status: 'persoonlijk-bevestigd' }] };
+    const vragen = wis(nepKern({ horeca: { Z: { arrivals: { a } } }, reserveringen: [{ id: 'r', arrivalId: 'a', customerKey: 'user-1', customerCodename: 'C', supplierCode: 'Z', datum: dag(1), tijd: '19:00', status }] }), 'user-1', 'C');
+    assert.deepEqual([a.beloften.filter(b => /wacht/.test(b.status)).length, vragen.length], [open, bericht], status);
+    assert.ok(!a.beloften.some(b => b.id === 'allergie'));
+  }
+});
+
+test('twee tafels op een dag worden allebei gemeld, en een stoel zonder naam blijft', () => {
+  const gast = (naam, allergenen) => ({ naam, allergenen, wensen: [], notitie: '' });
+  const data = { reserveringen: [{ id: 'r', customerKey: 'user-1', customerCodename: 'C', supplierCode: 'Z', datum: dag(1), tijd: '12:00', tafel: '2', status: 'bevestigd', notitie: 'raam' },
+    { id: 's', customerKey: 'user-1', customerCodename: null, supplierCode: 'Z', datum: dag(1), tijd: '15:00', status: 'bevestigd' }],
+    tafelWensen: { Z: [{ tafel: '2', wanneer: dag(1), gasten: [gast('C', ['noten'])] }, { tafel: '9', wanneer: dag(1), gasten: [gast('C', ['noten']), gast(null, ['vis'])] }] } };
+  const kern = nepKern(data);
+  Object.assign(kern, require('../server/kern/tafelwensen')(Object.assign({ save() {}, schoon: String }, kern)));
+  assert.deepEqual(wis(kern, 'user-1', 'C').map(v => v.wat), ['de tafel van ' + dag(1) + ' om 12:00', 'tafel 9 op de tafellijst']);
+  assert.deepEqual(data.tafelWensen.Z[1].gasten.map(g => g.allergenen), [['vis']]);
+});
+
 test('de bel: alleen het hele stuk tekst gaat eruit, een datum blijft heel', () => {
   const bel = ['Wilma: 2027-01-01 20:00, 2p · 2 · in bedenktijd', 'Wilma: 2026-12-31 19:00, 4p · 2 kinderstoelen', 'Bram: 2 · 2'].map(body => ({ title: 't', body }));
   const kern = nepKern({ supplierNotifications: { X: bel }, reserveringen: [{ customerKey: 'user-1', customerCodename: 'Wilma', supplierCode: 'X', status: 'geannuleerd', notitie: '2' }] });
@@ -352,7 +372,8 @@ test('grootboek en archief gaan mee, met bericht als het nog loopt; een storing 
   fs.mkdirSync(archief.MAP, { recursive: true });
   const f = path.join(archief.MAP, 'orders-2001-09.jsonl'), ander = JSON.stringify(order(1, 'user-10'));
   fs.writeFileSync(f, JSON.stringify(order(1, 'user-1')) + '\n' + ander + '\n{halve regel');
-  fs.writeFileSync(path.join(archief.MAP, 'boekingen-afgekapt.jsonl'), JSON.stringify({ ref: 'B-2', customerKey: 'user-1', note: 'n' }) + '\n');
+  fs.writeFileSync(path.join(archief.MAP, 'boekingen-afgekapt.jsonl'), JSON.stringify({ ref: 'B-2', customerKey: 'user-1', note: 'n' }) + '\n'
+    + JSON.stringify({ ref: 'B-3', customerKey: 'user-1', sos: [{ bericht: 'Noodsignaal', lat: 52.1, lng: 4.3 }] }) + '\n');
 
   const gebeld = [], ram = { ...order(2, 'user-1'), status: 'bezorgd', paid: true };   // in het werkgeheugen al verder dan in het grootboek
   const kern = nepKern({}, { notifySupplier: (code, n) => gebeld.push(n.body) });
@@ -374,7 +395,9 @@ test('grootboek en archief gaan mee, met bericht als het nog loopt; een storing 
   const [een, twee, half] = fs.readFileSync(f, 'utf8').split('\n');
   assert.deepEqual([JSON.parse(een).allergyNote, JSON.parse(een).zorg, JSON.parse(een).total], ['', undefined, 5]);
   assert.deepEqual([twee, half], [ander, '{halve regel'], 'andermans regels staan er letterlijk nog');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(archief.MAP, 'boekingen-afgekapt.jsonl'), 'utf8')).note, '');
+  const afgekapt = fs.readFileSync(path.join(archief.MAP, 'boekingen-afgekapt.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x));
+  assert.equal(afgekapt[0].note, '');
+  assert.deepEqual(afgekapt[1].sos, [{ bericht: 'Noodsignaal' }]);
   fs.rmSync(map, { recursive: true, force: true });
 });
 

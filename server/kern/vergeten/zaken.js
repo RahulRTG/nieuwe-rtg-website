@@ -44,9 +44,9 @@ module.exports = (kern) => {
     const horeca = eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast');
     if (!key) return { vragen: [], orders: [], boekingen: [] };
 
-    const vragen = [];   // { code, wat, datum }: hier stond nog iets dat de zaak nodig had
+    const vragen = [];   // { code, wat, datum, tafel }: hier stond nog iets dat de zaak nodig had
     const meld = (rij, stond, wat, terugval) => {
-      if (stond && loopt(rij, terugval)) vragen.push({ code: rij.supplierCode, wat, datum: rij.datum || null });
+      if (stond && loopt(rij, terugval)) vragen.push({ code: rij.supplierCode, wat, datum: rij.datum || null, tafel: rij.tafel || null });
     };
     const veeg = (rij, naam, weg, wat, terugval) => { bel.zonder(rij.supplierCode, naam, weg); meld(rij, weg.length > 0, wat, terugval); };
     const met = (nu, naam) => { const kent = new Set(nu.map(r => r.ref)); return [...nu, ...(oud[naam] || []).filter(r => !kent.has(r.ref))]; };
@@ -63,12 +63,12 @@ module.exports = (kern) => {
     for (const r of db.data.rides || []) if (r.customerKey === key) veeg(r, r.customerCodename, kaal(r, ['note']), 'rit ' + r.ref, r.at);
     ritmes(key);
 
-    const ids = new Set(), stoelen = new Set([codenaam]), betaald = new Set();
+    const standen = new Map(), stoelen = new Set([codenaam]), betaald = new Set();
     for (const r of db.data.reserveringen || []) {
       const samen = samenMet(r.customerCodename, codenaam);
       if (r.customerKey !== key && !samen) continue;
       if (r.customerKey === key) {
-        ids.add(r.id); (samen ? betaald : stoelen).add(r.customerCodename);
+        standen.set(r.id, r.status); (samen ? betaald : stoelen).add(r.customerCodename);
         // op twee namen staat er geen notitie van dit lid maar die van de date
         const zorg = !!r.zorg, weg = kaal(r, samen ? [] : ['notitie']);
         bel.zonder(r.supplierCode, r.customerCodename, weg);
@@ -79,13 +79,14 @@ module.exports = (kern) => {
       r.customerCodename = samen ? zonderNaam(r.customerCodename, codenaam) : WEG;
     }
     for (const v of verblijven(key)) meld(v, v.stond, 'het verblijf ' + (v.ref || 'vanaf ' + v.aankomst));
-    for (const x of horeca(codenaam, ids)) meld(x, x.stond, x.wat);
+    for (const x of horeca(codenaam, standen)) meld(x, x.stond, x.wat);
     for (const c of care(key)) meld(c, c.stond, 'de afspraak ' + c.ref);
+    stoelen.delete(null); stoelen.delete(undefined);   // een stoel zonder naam is niet van hem
     /* Een stoel op twee namen blijft staan. Wat erop staat kwam uit het profiel van
        wie boekte (kern/tafeldek.js), dus dat gaat alleen weg als dit lid dat was. */
     const anders = naam => samenMet(naam, codenaam) ? { naam: zonderNaam(naam, codenaam), leeg: betaald.has(naam) } : null;
-    for (const t of tafellijst(stoelen, anders))   // alleen als de tafel van die dag nog niet genoemd is
-      if (!vragen.some(v => v.code === t.supplierCode && v.datum === t.datum)) meld(t, t.stond, 'tafel ' + t.tafel + ' op de tafellijst');
+    for (const t of tafellijst(stoelen, anders))   // alleen als deze tafel op die dag nog niet genoemd is
+      if (!vragen.some(v => v.code === t.supplierCode && v.datum === t.datum && String(v.tafel) === String(t.tafel))) meld(t, t.stond, 'tafel ' + t.tafel + ' op de tafellijst');
 
     // zijn vraag om aandacht (routes/member/terplaatse.js)
     for (const [code, rijen] of Object.entries(db.data.aandacht || {})) {
@@ -114,7 +115,7 @@ module.exports = (kern) => {
       await bundel(() => { na = wisZaken(key, codenaam, oud); bel.vraagOpnieuw(na.vragen); });
       for (const naam of Object.keys(KAAL)) {
         await schrijf(naam, na[naam]);
-        archief(naam, key, rij => KAAL[naam](rij).length > 0);
+        archief(naam, key, rij => { const was = JSON.stringify(rij); KAAL[naam](rij); return JSON.stringify(rij) !== was; });
       }
     });
   }

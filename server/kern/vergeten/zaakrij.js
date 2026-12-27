@@ -11,7 +11,7 @@ const WEG = '(verwijderd)';
 /* Alleen wat ECHT klaar is staat hier: een status die wij niet kennen telt als
    lopend. Een bericht te veel is minder erg dan een allergie die stil wegvalt.
    'aangekomen' staat er dus niet bij: die gast zit aan tafel en moet nog eten. */
-const KLAAR = new Set(['geserveerd', 'opgehaald', 'bezorgd', 'afgerond', 'voltooid', 'uitgecheckt', 'ingeleverd',
+const KLAAR = new Set(['geserveerd', 'opgehaald', 'bezorgd', 'afgerond', 'voltooid', 'uitgecheckt', 'ingeleverd', 'gearriveerd',
   'geweigerd', 'afgewezen', 'ingetrokken', 'terugbetaald', 'geannuleerd', 'no-show', 'wacht-op-betaling']);
 /* En wat al geweest is, vraagt niemand meer op: een oude tafel blijft vaak op
    'bevestigd' staan. Twee dagen speling, zodat geen enkele tijdzone nog vandaag

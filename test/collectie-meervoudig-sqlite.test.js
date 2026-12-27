@@ -335,3 +335,20 @@ test('SQLite: expliciete afwijzing bewaart geen mutatie, versie of cache', t => 
   assert.deepEqual([...f.toegepast], versies);
   assert.deepEqual(f.bewerk(contract, s => create(s, 'volgende')), { id: 'volgende' });
 });
+
+for (const grens of ['BEGIN IMMEDIATE', 'COMMIT', 'ROLLBACK'])
+  test('SQLite: oude afwijzing is geen bevestiging bij ' + grens, t => {
+    const f = fixture(); t.after(f.close);
+    const afwijzing = require('../server/db/collectie-afwijzing'); let oud;
+    assert.throws(() => f.bewerk(contract, () => afwijzing.weiger({ status: 409 })), e => {
+      oud = e; return afwijzing.afgewezen(e);
+    });
+    const exec = f.kv.exec.bind(f.kv);
+    f.kv.exec = sql => { if (sql === grens) throw oud; return exec(sql); };
+    try {
+      assert.throws(() => f.bewerk(contract, s => {
+        create(s); if (grens === 'ROLLBACK') throw oud;
+      }), e => e === oud);
+      assert.equal(afwijzing.uitkomst(oud), null);
+    } finally { f.kv.exec = exec; try { exec('ROLLBACK'); } catch (_) {} }
+  });

@@ -34,6 +34,7 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
     if (duurzaam && (store !== 'json' || typeof saveDuurzaam !== 'function'))
       throw new Error('Deze collectiepoort ondersteunt nog geen expliciete duurzame commit voor deze opslag.');
     if (!db.writable) throw new Error('De opslag is niet schrijfbaar.');
+    return require('./collectie-afwijzing').poging(stap => {
     const waarden = Object.create(null), standen = [];
     for (const k of contract.sleutels) {
       const bestaat = Object.hasOwn(db.data, k), oud = db.data[k];
@@ -43,11 +44,11 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
     }
     let resultaat;
     try {
-      resultaat = contract.getypeerd
-        ? werk(waarden, contract.context(standen.map(s => [s.k, s.bestaat]))) : werk(waarden[sleutel]);
+      resultaat = stap.bewerk(() => contract.getypeerd
+        ? werk(waarden, contract.context(standen.map(s => [s.k, s.bestaat]))) : werk(waarden[sleutel]));
     } catch (e) {
       // Alleen werkkopieën zijn geraakt; geen publicatie of schrijver bereikt.
-      require('./collectie-afwijzing').markeer(e, true);
+      stap.terug(e);
       throw e;
     }
     if (resultaat && typeof resultaat.then === 'function')
@@ -77,4 +78,5 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
       throw e;
     }
     return resultaat;
+    });
   }, { alleenVerversen: ALLEEN_VERVERSEN });

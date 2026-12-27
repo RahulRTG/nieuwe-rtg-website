@@ -20,3 +20,14 @@ test('collectieafwijzing: foutvelden en nog niet teruggedraaide weigering zijn g
   }
   assert.throws(() => afwijzing.weiger({ status: 409 }), e => !afwijzing.afgewezen(e));
 });
+
+test('collectieafwijzing: oude bevestiging uit JSON-schrijver is geen nieuwe domeinweigering', () => {
+  let oud;
+  const db = { writable: true, data: {} };
+  const bewerk = maak({ db, store: 'json', save() { throw oud; }, saveDuurzaam() { throw oud; } });
+  assert.throws(() => bewerk({ werk: 'lijst' }, () => afwijzing.weiger({ status: 409 })), e => {
+    oud = e; return afwijzing.afgewezen(e);
+  });
+  assert.throws(() => bewerk({ werk: 'lijst' }, s => { s.werk.push('nieuw'); }, { duurzaam: true }), e => e === oud);
+  assert.equal(afwijzing.uitkomst(oud), null); assert.deepEqual(db.data, {});
+});

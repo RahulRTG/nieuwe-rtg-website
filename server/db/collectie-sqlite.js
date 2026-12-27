@@ -16,6 +16,7 @@ const snelpad = require('./collectie-snelpad');
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
+  return require('./collectie-afwijzing').poging(stap => {
   const contract = contractVan(sleutel, werk, opties);
   if (contract.vergelijk) { contract.vergelijk.poort('sqlite'); opties = contract.opties; }
   if (!db.writable) throw new Error('De SQLite-opslag is niet schrijfbaar.');
@@ -115,8 +116,8 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
         publicatieBasisJson: liveJson == null ? JSON.stringify(liveVoor) : liveJson, versieNa: null });
     }
     const stand = contract.vergelijk?.toets(waarden);
-    antwoord = contract.getypeerd
-      ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.gevonden && !s.grafsteen]), stand)) : werk(waarden[contract.sleutels[0]]);
+    antwoord = stap.bewerk(() => contract.getypeerd
+      ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.gevonden && !s.grafsteen]), stand)) : werk(waarden[contract.sleutels[0]]));
     if (antwoord && typeof antwoord.then === 'function')
       throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
     contract.controleerMap(waarden);
@@ -134,9 +135,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
     geschreven = !!contract.vergelijk || standen.some(s => s.jsonNa !== s.jsonVoor);
     }
   } catch (e) {
-    const afwijzing = require('./collectie-afwijzing');
-    afwijzing.markeer(e, false);
-    try { kv.exec('ROLLBACK'); afwijzing.markeer(e, !commitVerstuurd); } catch (x) {}
+    try { kv.exec('ROLLBACK'); if (!commitVerstuurd) stap.terug(e); } catch (x) {}
     throw e;
   }
   if (snel) { snelpad.publiceer(snel, { db, toegepast, laatsteJson, voorcheck }); return antwoord; }
@@ -164,4 +163,5 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   }
   return antwoord;
   }
+  });
 };

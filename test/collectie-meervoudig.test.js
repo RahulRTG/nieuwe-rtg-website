@@ -284,20 +284,21 @@ test('fysieke vergelijking: open PG-request weigert aan beide bestaande ingangen
 
 // Alleen protocolbewijs: deze pool levert bekende rijen en een COMMIT-barrière;
 // de SQLite- en .pg.test.js-bestanden meten de echte fysieke opslag afzonderlijk.
-function paarProtocol(fout) {
+function paarProtocol(fout, opnieuw) {
   const calls = [], data = {}, maps = Object.fromEntries(['toegepast', 'laatsteJson', 'laatsteGrootte', 'laatsteLengte', 'laatsteCheck'].map(k => [k, new Map()]));
   let los, begonnen, versie = 10;
   const wacht = new Promise(r => { begonnen = r; }), door = new Promise(r => { los = r; });
   const client = { release() {}, async query(sql, args) {
     calls.push(sql);
+    if ((fout === 'begin-oud' && sql === 'BEGIN') || (fout === 'select-oud' && sql.startsWith('SELECT val'))) throw opnieuw;
     if (sql.startsWith('SELECT current_setting')) return { rows: [{ commit: 'on', fsync: 'on', pages: 'on' }] };
     if (sql.startsWith('SELECT val')) return { rows: [{ val: JSON.stringify(paarBegin[args[0]]), ver: fout === 'bron' ? 0 : 1, weg: false }] };
     if (sql.includes('nextval')) return { rows: [{ v: ++versie }] };
-    if (sql === 'COMMIT') { begonnen(); await door; if (fout === 'commit') throw Error('protocol: COMMIT-antwoord verloren'); }
+    if (sql === 'COMMIT') { begonnen(); await door; if (fout === 'commit') throw Error('protocol: COMMIT-antwoord verloren'); if (fout === 'commit-oud') throw opnieuw; }
     if (sql === 'ROLLBACK' && fout === 'rollback') throw Error('protocol: ROLLBACK niet bevestigd');
     return { rows: [] };
   } };
-  const pg = require('../server/pg/collectietransactie')({ pool: { connect: async () => client }, uitStore: x => x, naarStore: x => x, ...maps });
+  const pg = require('../server/pg/collectietransactie')({ pool: { connect: async () => { if (fout === 'connect-oud') throw opnieuw; return client; } }, uitStore: x => x, naarStore: x => x, ...maps });
   return { pg, data, maps, calls, wacht, los };
 }
 
@@ -456,3 +457,27 @@ test('expliciete PG-afwijzing: alleen deze bevestigde rollback houdt de schrijfp
     }
   } finally { state.setRuweData(vorige); }
 });
+
+for (const grens of ['connect-oud', 'begin-oud', 'select-oud', 'commit-oud', 'publicatie-oud'])
+  test('PG-afwijzing: hergebruik bij ' + grens + ' is een opslagfout', async () => {
+    const state = require('../server/db/state'), vorige = state.getRuweData();
+    const afwijzing = require('../server/db/collectie-afwijzing');
+    let oud;
+    try {
+      const eerste = paarProtocol();
+      await assert.rejects(eerste.pg.bewerkCollectie(paarType, eerste.data, () => afwijzing.weiger({ status: 409 })), e => {
+        oud = e; return afwijzing.afgewezen(e);
+      });
+      const f = paarProtocol(grens, oud), fouten = [];
+      if (grens === 'publicatie-oud') f.maps.laatsteCheck.set = () => { throw oud; };
+      state.setRuweData(f.data);
+      const postgres = require('../server/db/postgres-poorten')({
+        store: 'postgres', db: { writable: true }, motor: () => f.pg, klaar: () => fouten.length === 0,
+        slot: async fn => fn(), onFout: e => fouten.push(e)
+      });
+      f.los();
+      await assert.rejects(postgres.bewerkCollectiePostgres(paarType, s => { s.ontvangst.k.stand = 2; }), e => e === oud);
+      assert.deepEqual(fouten, [oud]); assert.equal(afwijzing.uitkomst(oud), null);
+      assert.equal(f.calls.includes('COMMIT'), ['commit-oud', 'publicatie-oud'].includes(grens));
+    } finally { state.setRuweData(vorige); }
+  });

@@ -42,6 +42,7 @@ module.exports = (ctx, schrijver) => {
      gaat het spoor mee: een bewerker die niets wijzigde, heeft niets
      vastgelegd waar een regel bij hoort. */
   async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties, deelnemers = []) {
+    return require('../db/collectie-afwijzing').poging(async stap => {
     const contract = contractVan(sleutel, werk, opties), sleutels = contract.sleutels;
     if (contract.vergelijk) { contract.vergelijk.poort('postgres'); opties = contract.opties; }
     const duurzaam = opties && opties.duurzaam === true;
@@ -109,8 +110,8 @@ module.exports = (ctx, schrijver) => {
       }
       const stand = contract.vergelijk?.toets(waarden);
       bewerkt = true;
-      resultaat = contract.getypeerd
-        ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]), stand)) : werk(waarden[sleutels[0]]);
+      resultaat = stap.bewerk(() => contract.getypeerd
+        ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]), stand)) : werk(waarden[sleutels[0]]));
       if (resultaat && typeof resultaat.then === 'function')
         throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
       contract.controleerMap(waarden);
@@ -143,11 +144,9 @@ module.exports = (ctx, schrijver) => {
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
     } catch (e) {
-      const afwijzing = require('../db/collectie-afwijzing');
-      afwijzing.markeer(e, false);
       let terug = false;
       try { await client.query('ROLLBACK'); terug = true; } catch (x) {}
-      afwijzing.markeer(e, terug && !commitVerstuurd);
+      if (terug && !commitVerstuurd) stap.terug(e);
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
       if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;
@@ -167,6 +166,7 @@ module.exports = (ctx, schrijver) => {
       throw e;
     }
     return resultaat;
+    });
   }
 
   return { bewerkCollectie };

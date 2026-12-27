@@ -115,13 +115,8 @@ module.exports = (ctx) => {
       kostenplaats: body.kostenplaats, wanneer: body.vertrek });
     if (zk.error) return zk;
 
-    /* `id` is dezelfde als `ref`. Alleen rijen met een `id` kan de opslag samenvoegen als
-       twee mensen op hetzelfde moment een andere rit wijzigen (db/merge.js); zonder krijgt
-       een van de twee "laad opnieuw". Ritten van voor dit veld krijgen hem hier alsnog. */
-    const ref = 'RTG-M-' + ctx.crypto.randomBytes(3).toString('hex').toUpperCase(), alle = opslag.bak('mobOpdrachten');
-    for (const x of alle) if (!x.id) x.id = x.ref;
     const o = {
-      id: ref, ref,
+      ref: 'RTG-M-' + ctx.crypto.randomBytes(3).toString('hex').toUpperCase(),
       ritsoort, module: modId, categorie, boeking,
       van, naar, stops,
       vertrekWens: schoon(body.vertrek, 25) || null,        // ISO, of leeg = zo snel mogelijk
@@ -150,7 +145,7 @@ module.exports = (ctx) => {
       gebeurtenissen: [{ soort: 'ride.requested', at: nu(), door: actor.soort || 'lid' }],
       stad: waar.stad
     };
-    alle.unshift(o);
+    opslag.bak('mobOpdrachten').unshift(o);
     save();
     return { ok: true, opdracht: opdrachtBeeld(o) };
   }

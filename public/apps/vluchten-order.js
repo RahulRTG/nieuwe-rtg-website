@@ -24,8 +24,11 @@ w.RTGVluchtOrder = function (c) {
   };
   /* Een scherm over het tabblad heen: boeken, zoeken of de reisvragen. */
   const scherm = (soort, html) => { open = true; document.body.dataset.dsSchermtype = soort; $('#inhoud').innerHTML = html; };
-  /* Is er iets bewaard, dan ververst zijn tabblad. Staat er iets anders open, dan blijft dat staan. */
-  const ververs = tab => { if (!open && document.body.dataset.vluchtTab === tab) herlaad(); };
+  /* Is er iets bewaard, dan ververst zijn tabblad. Staat er iets anders open, dan blijft dat
+     staan: een scherm eroverheen, een voorstel dat op uw akkoord wacht of een ingevulde
+     aanvraag. De knop waarop u net tikte staat uit en telt niet mee. */
+  const bezig = () => [...document.querySelectorAll('[data-or-ja],[data-heel-ja],[data-pol-stuur]')].some(b => !b.disabled) || !!($('#chVraag') && !$('#chVraag').disabled && $('#chBest').value);
+  const ververs = tab => { if (!open && !bezig() && document.body.dataset.vluchtTab === tab) herlaad(); };
   /* Er is iets geboekt. Kijkt u nog naar dat scherm, dan gaat u naar Mijn reizen; bent u al
      ergens anders, dan blijft u daar. */
   const geboekt = (getikt, tekst) => { meld(tekst); if (getikt.isConnected) naarMijn(); else ververs('mijn'); };

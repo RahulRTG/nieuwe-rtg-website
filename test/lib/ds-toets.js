@@ -158,7 +158,7 @@ async function beeld(page, naam) {
    door; wat al vastgehouden werd, blijft wachten tot de toets het doorlaat. */
 async function houdVast(page, pad) {
   const wacht = []; let open = false;
-  await page.route('**' + pad, route => (open ? route.continue() : void wacht.push(route)));
+  await page.route('**' + pad, route => (open ? route.fallback() : void wacht.push(route)));   // losgelaten: wat de toets verder afsprak geldt weer
   return { volgende: async () => { await wachtOpWaarde(() => wacht.length, { ms: 20000, wat: 'een verzoek aan ' + pad }); return wacht.shift(); }, los: () => { open = true; } };
 }
 

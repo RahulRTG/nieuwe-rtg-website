@@ -5,7 +5,11 @@
 
    EERST STUREN, DAN PAS NOTEREN DAT HIJ HET WEET. Andersom staat er na een storing dat
    hij het hoorde terwijl er niets kwam. Lukt het sturen niet, dan blijft het open en
-   probeert de volgende tik van de vluchtleiding het opnieuw. */
+   probeert de volgende tik van de vluchtleiding het opnieuw.
+
+   OM DE BEURT. Tussen lezen en noteren zit het sturen. Lopen er twee vluchten tegelijk uit,
+   dan lezen ze anders allebei dat hij nog niets weet, en krijgt hij alles dubbel. Dat geldt
+   per server; draaien er meer, dan kan een bericht nog twee keer komen. */
 'use strict';
 
 const R = require('./order-regels');
@@ -31,7 +35,16 @@ function nieuws(l, o) {
   return { zeg: weer && !Object.keys(gemeld).length ? ['goed'] : zeg, gemeld };
 }
 
-module.exports = ({ metOrders, meldLeden }) => async vluchtId => {
+module.exports = ({ metOrders, meldLeden }) => {
+  let rij = Promise.resolve();
+  return vluchtId => {
+    const mijn = rij.then(() => bericht({ metOrders, meldLeden }, vluchtId));
+    rij = mijn.catch(() => {});
+    return mijn;
+  };
+};
+
+async function bericht({ metOrders, meldLeden }, vluchtId) {
   const raakt = o => o.status === 'actief' && R.RICHTINGEN.some(r => V.ids(o[r]).includes(vluchtId));
   let verteld = [];
   /* Tijdens het sturen kan er weer iets veranderd zijn. Daarom kijkt elke ronde opnieuw;
@@ -50,4 +63,4 @@ module.exports = ({ metOrders, meldLeden }) => async vluchtId => {
     await meldLeden(lijst.flatMap(x => x.zeg.map(s => [x.key, TITEL[s], tekst(s)])));
     verteld = lijst;
   }
-};
+}

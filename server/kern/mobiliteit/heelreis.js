@@ -83,7 +83,12 @@ module.exports = (ctx) => {
         : r.status === 'bezig' ? { status: 409, error: 'Deze reis wordt al geboekt. Kijk zo bij Mijn reizen.' }
           : { status: 409, error: 'Deze boeking ging niet door. Bekijk de reis opnieuw.' };
     const al = await inzet(lijst => { const r = eerder(lijst); return r ? structuredClone(r) : null; });
-    if (al) return antwoord(al);
+    if (al) {
+      const uit = antwoord(al);
+      /* Een visumtaak gaat pas met het antwoord de opslag in. Viel dat weg, dan komt hij nu alsnog. */
+      if (uit.ok) try { await heelStap.zoek(session, al, al.onderdelen.find(d => d.soort === 'vlucht')); } catch (e) { /* de reis staat er */ }
+      return uit;
+    }
 
     const plan = heelPlan(session, body);
     if (plan.error) return plan;

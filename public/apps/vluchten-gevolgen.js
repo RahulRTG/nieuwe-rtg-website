@@ -41,6 +41,13 @@ w.RTGVluchtGevolgen = function (c) {
     verblijf: (x, t, n) => ['/api/verblijf', { supplierCode: x.code, roomId: x.id, aankomst: x.datum, vertrek: x.tot, personen: n }]
   };
   VRAAG.wellness = VRAAG.shopping;
+  /* Viel het antwoord weg, dan ligt de aanvraag er misschien al. Tikt u nog eens, dan gaat
+     dezelfde sleutel mee en geeft de server het eerste antwoord, en geen tweede aanvraag. */
+  const open = {};
+  async function stuur(v) {
+    const wat = JSON.stringify(v), idem = open[wat] = open[wat] || w.RTGIdem('aanvraag');
+    try { const r = await api(v[0], Object.assign({ idem }, v[1])); delete open[wat]; return r; } catch (e) { if (!e.onbekend) delete open[wat]; throw e; }
+  }
   async function aanbod(vak, reis) {
     const mijn = vak.beurt = (vak.beurt || 0) + 1; blijf();   // vraagt u het nog eens, dan telt het laatste
     let r; try { r = await api('/api/mob/heelreis/aanbod', reis); } catch (x) { meld(x.message); return; }
@@ -60,7 +67,7 @@ w.RTGVluchtGevolgen = function (c) {
       ja.disabled = true; const klaar = [];
       for (const b of lijst.querySelectorAll('[data-ab]:checked:not(:disabled)')) {
         const i = b.dataset.ab, x = items[i], t = lijst.querySelector('[data-abt="' + i + '"]'), v = VRAAG[x.soort](x, t ? t.value : x.tijden[0], r.personen);
-        let tekst; try { await api(v[0], v[1]); tekst = x.soort === 'club' ? 'U staat op de gastenlijst.' : 'Aangevraagd; de zaak bevestigt.'; b.disabled = true; } catch (e) { tekst = 'Niet gelukt: ' + e.message; }
+        let tekst; try { await stuur(v); tekst = x.soort === 'club' ? 'U staat op de gastenlijst.' : 'Aangevraagd; de zaak bevestigt.'; b.disabled = true; } catch (e) { tekst = (e.onbekend ? '' : 'Niet gelukt: ') + e.message; }
         lijst.querySelector('[data-abs="' + i + '"]').textContent = tekst; klaar.push(x.zaak + ': ' + tekst);
       }
       if (!lijst.isConnected && klaar.length) meld(klaar.join(' '));   // er staat al een nieuwe lijst
@@ -68,7 +75,7 @@ w.RTGVluchtGevolgen = function (c) {
     });
   }
   /* Na een nee van een zaak: iets anders op dezelfde dagen, langs dezelfde weg. */
-  const vraagAnders = (d, o) => { const [code, id] = o.keuze.split(':'), v = VRAAG[d.soort]({ code, id, datum: o.van, tot: o.tot }, o.tijd, d.personen); return api(v[0], v[1]); };
+  const vraagAnders = (d, o) => { const [code, id] = o.keuze.split(':'), v = VRAAG[d.soort]({ code, id, datum: o.van, tot: o.tot }, o.tijd, d.personen); return stuur(v); };
   return { html, keuzes, verslag, aanbod, vraagAnders };
 };
 })(window);

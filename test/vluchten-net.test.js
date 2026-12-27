@@ -2,7 +2,8 @@
 /* Valt een antwoord weg, dan vraagt het scherm Vluchten het zelf nog eens. De echte
    helper draait hier tegen een nagemaakte verbinding. Wat hier bewezen wordt:
    - boeken, wijzigen en aanvragen gaan met precies hetzelfde verzoek opnieuw, en
-     hooguit twee keer; daarna staat er dat we het niet weten;
+     hooguit twee keer; daarna staat er dat we het niet weten, en het scherm hoort dat
+     ook (`onbekend`), zodat het nooit "mislukt" zegt;
    - een weigering is een antwoord, en die herhalen we nooit;
    - alles zonder sleutel gaat een keer weg, behalve als de opslag zelf zegt dat hij
      niets vastlegde;
@@ -43,7 +44,7 @@ test('hapert het antwoord op een boeking of wijziging, dan gaat precies hetzelfd
 
 test('blijft het haperen, dan houdt het na drie keer op en zeggen we dat we het niet weten', async () => {
   for (const [naam, a] of Object.entries(hapert)) {
-    const n = net([a, a, a]); await assert.rejects(n.api(MET_SLEUTEL[0], { idem: 'k1' }), e => /kwam niet goed door\. Kijk eerst of het gelukt is/.test(e.message), naam);
+    const n = net([a, a, a]); await assert.rejects(n.api(MET_SLEUTEL[0], { idem: 'k1' }), e => /kwam niet goed door\. Kijk eerst of het gelukt is/.test(e.message) && e.onbekend === true, naam);
     assert.equal(n.vragen.length, 3, naam); assert.deepEqual(n.pauzes, a.status === 503 ? [2000, 2000] : [500, 2000]);
   }
 });
@@ -51,7 +52,7 @@ test('blijft het haperen, dan houdt het na drie keer op en zeggen we dat we het 
 test('een weigering is een antwoord: die komt een keer, en letterlijk', async () => {
   for (const status of [400, 403, 404, 409, 500, 503]) for (const pad of [...MET_SLEUTEL, ...KIJKT_ZELF]) {
     const n = net([{ status, lijf: { error: 'Op die vlucht is geen plaats meer.' } }]);
-    await assert.rejects(n.api(pad, { idem: 'k1' }), e => e.message === 'Op die vlucht is geen plaats meer.'); assert.equal(n.vragen.length, 1, status + ' ' + pad);
+    await assert.rejects(n.api(pad, { idem: 'k1' }), e => e.message === 'Op die vlucht is geen plaats meer.' && !e.onbekend); assert.equal(n.vragen.length, 1, status + ' ' + pad);
   }
 });
 
@@ -65,8 +66,8 @@ test('zonder sleutel gaat een vraag een keer weg; loslaten en bijwerken alleen n
       assert.equal(z.vragen.length, opslag ? 2 : 1, zelf + ': ' + naam);
     }
   }
-  for (const a of [weg, { status: 200 }]) await assert.rejects(net([a]).api(pad), e => e.message === 'Er kwam geen antwoord. Controleer uw verbinding.');
-  await assert.rejects(net([{ status: 502 }]).api(pad), e => e.message === 'Er ging iets mis.');
+  for (const a of [weg, { status: 200 }]) await assert.rejects(net([a]).api(pad), e => e.message === 'Er kwam geen antwoord. Controleer uw verbinding.' && e.onbekend === true);
+  await assert.rejects(net([{ status: 502 }]).api(pad), e => e.message === 'Er ging iets mis.' && !e.onbekend);
 });
 
 test('een fout van onszelf blijft die fout, en de vraag om een gegeven komt ook na een herhaling', async () => {

@@ -15,7 +15,9 @@
         Arabisch staat dir="rtl" zonder overloop;
      5. een antwoord dat te laat komt, komt nooit over de laatste keuze van het
         lid heen. De toets houdt het antwoord zelf vast (houdVast), dus de
-        volgorde staat vast en hangt niet van de klok af.
+        volgorde staat vast en hangt niet van de klok af;
+     6. weet het scherm niet of iets gelukt is, dan zegt het dat, en maakt nog
+        eens tikken nergens twee van.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
 const test = require('node:test');
@@ -463,6 +465,36 @@ test('valt het antwoord weg terwijl het al vastligt, dan vraagt het scherm het z
   assert.deepEqual(fouten, []); await ctx.close();
 });
 
+test('viel het antwoord op een aanvraag op uw bestemming weg, dan staat er niet dat het mislukte, en vraagt nog eens tikken geen tweede aan', { skip }, async () => {
+  const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), v = (await post('/api/lucht/vlucht/maak', { nummer: 'AV1', bestemming: 'Ibiza', datum: dag(46), tijd: '11:00' }, lucht)).vlucht;
+  await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 9, prijs: 9900, aankomst: { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 } }, lucht); const { kenmerk } = (await post('/api/member/vluchten/bord')).vluchten.find(x => x.id === v.id).verkoop, { id } = (await post('/api/member/vluchten/order/maak', { id: v.id, aantal: 2, prijs: 9900, kenmerk, idem: 'av-1' })).order;
+  const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=mijn'), best = page.locator('[data-best="' + id + '"]'), lijst = best.locator('[data-aanbod]'), stand = async () => (await lijst.locator('[data-abs]').allTextContents()).filter(Boolean), ja = lijst.locator('[data-ab-ja]');
+  await best.locator('[data-best-ja]').click(); await lijst.waitFor(); await lijst.getByLabel(/^Garden kamer bij /).check(); await lijst.getByLabel(/^Tafel voor 2 bij Sal de Mar/).first().check();
+  /* De zaken krijgen de aanvraag, maar van de kamer komt het antwoord niet aan; de tafel is net weg. */
+  const kamer = [], tafel = []; await page.route('**/api/verblijf', async r => { kamer.push(r.request().postDataJSON().idem); if (kamer.length > 1) return r.continue(); assert.equal((await r.fetch()).status(), 200); return r.abort(); });
+  await page.route('**/api/reserveer', r => { tafel.push(r.request().postDataJSON().idem); return tafel.length > 1 ? r.continue() : r.fulfill({ status: 409, json: { error: 'Er is geen plaats.' } }); });
+  const tik = async () => { await ja.click(); await page.waitForFunction(x => !document.querySelector('[data-best="' + x + '"] [data-ab-ja]').disabled, id); return stand(); };
+  assert.deepEqual((await tik()).sort(), ['Er kwam geen antwoord. Controleer uw verbinding.', 'Niet gelukt: Er is geen plaats.'], 'we weten het niet, of het is echt een nee');
+  assert.deepEqual(await tik(), Array(2).fill('Aangevraagd; de zaak bevestigt.')); assert.deepEqual([kamer.length, new Set(kamer).size, tafel.length, new Set(tafel).size], [2, 1, 2, 2], 'dezelfde kamer houdt zijn sleutel; na een nee is het een nieuwe vraag');
+  assert.deepEqual((await post('/api/verblijf/mijn')).verblijven.filter(x => x.aankomst === dag(46)).map(x => x.status), ['aangevraagd'], 'een kamer');
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
+test('er is iets klaar terwijl een ander voorstel op uw akkoord wacht of u een nieuwe aanvraag invult: dat blijft staan', { skip }, async () => {
+  const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), { ctx, page, fouten } = await open(390, 844), tab = x => page.locator('[data-t="' + x + '"]').click(), zegt = x => page.waitForFunction(y => document.querySelector('#melding').textContent.includes(y), x);
+  for (const [nummer, n] of [['KL1', 47], ['KL2', 48]]) { const { id } = (await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Bodo', datum: dag(n), tijd: '09:00' }, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { id, stoelen: 9, prijs: 7000 }, lucht);
+    const { kenmerk } = (await post('/api/member/vluchten/bord')).vluchten.find(x => x.id === id).verkoop; await post('/api/member/vluchten/order/maak', { id, aantal: 2, prijs: 7000, kenmerk, idem: 'kl-' + n }); }
+  await tab('mijn'); const kaart = nummer => page.locator('[data-order]').filter({ hasText: nummer }), alle = page.locator('[data-order]'); await kaart('KL1').waitFor(); await rust(page); const plek = await alle.evaluateAll(x => x.findIndex(k => /KL1/.test(k.textContent))), eerste = alle.nth(plek);
+  const wijzig = await houdVast(page, '/api/member/vluchten/order/wijzig'); await eerste.locator('[data-or-wens="reiziger-weg"]').click(); await eerste.locator('[data-or-ja]').click(); const laat = await wijzig.volgende();
+  await kaart('KL2').locator('[data-or-wens="annuleer"]').click(); const open2 = page.locator('[data-order]:has([data-or-ja]:not([disabled]))'); await open2.waitFor(); await laat.continue(); await zegt('De reiziger is afgemeld.'); await rust(page);
+  assert.equal(await open2.locator('.ds-kaart__titel').first().textContent(), 'De hele order annuleren', 'uw voorstel staat er nog'); assert.deepEqual([(await eerste.textContent()).trim(), await page.locator('[data-or-ja]').count()], ['De reiziger is afgemeld.', 1], 'en het eerste is voorbij'); wijzig.los();
+  await open2.locator('[data-or-nee]').click(); await kaart('KL1').waitFor(); assert.match(await kaart('KL1').textContent(), /1 reiziger ·/, 'daarna klopt alles weer');
+  /* een aanvraag loopt nog; u ging even weg en vult de volgende al in */
+  const charter = await houdVast(page, '/api/member/vluchten/charter'); await tab('charter'); await page.locator('#chBest').fill('Texel'); await page.locator('#chVraag').click(); const straks = await charter.volgende();
+  await tab('bord'); await page.waitForSelector('#rzStart'); await tab('charter'); await page.waitForSelector('#chVraag'); await page.locator('#chBest').fill('Schiermonnikoog'); await straks.continue(); await zegt('Aangevraagd ('); await rust(page); assert.equal(await page.locator('#chBest').inputValue(), 'Schiermonnikoog'); charter.los();
+  assert.deepEqual(fouten, []); await ctx.close();
+});
+
 test('vervoer dat bleef staan werkt u bij en een boeking die bleef hangen rondt u af; een laat antwoord laat staan wat u intussen opende', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844), zegt = t => page.waitForFunction(x => document.querySelector('#melding').textContent.includes(x), t), tab = t => page.locator('[data-t="' + t + '"]').click(), dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
   await post('/api/lucht/verkoop/zet', { id: (await post('/api/lucht/vlucht/maak', { nummer: 'VL1', bestemming: 'Porto', datum: dag(44), tijd: '09:00' }, lucht)).vlucht.id, stoelen: 9, prijs: 7000 }, lucht);   // anders valt er niets te zoeken
@@ -486,6 +518,10 @@ test('vervoer dat bleef staan werkt u bij en een boeking die bleef hangen rondt 
   await laat('/api/member/reispolis/koppel', niets, page.locator('[data-pol-ja="p2"]'), { ok: true }, 'Uw reisverzekering is gekoppeld.');
   await laat('/api/member/reispolis/vraag', () => bergen.locator('[data-pol-vraag]').click(), bergen.locator('[data-pol-stuur]'), { ok: true }, 'Uw vraag is verstuurd.');
   await laat('/api/member/reispolis/vraag', niets, bergen.locator('[data-pol-vraag]'), { ok: true, vraag: { stand: 'open' } }, 'Er is niets veranderd sinds uw vraag.');
+  /* Komt er geen antwoord, dan leest u dat, en daarna hoe het nu staat: het scherm haalt het opnieuw op. */
+  const kwijt = async (pad, eerst, tik) => { await tab('mijn'); await porto.waitFor(); await rust(page); await eerst(); await tik.waitFor(); const vast = await houdVast(page, pad); await tik.click(); const r = await vast.volgende(); await Promise.all([page.waitForResponse(x => x.url().endsWith('/api/member/reisoverzicht')), r.abort()]); await zegt('Er kwam geen antwoord.'); await rust(page); vast.los(); };
+  await kwijt('/api/mob/heelreis/bijwerken', () => porto.locator('[data-heel-bij]').click(), porto.locator('[data-heel-ja]')); assert.deepEqual([await page.locator('[data-heel-ja]').count(), await porto.locator('[data-heel-bij]').count()], [0, 1], 'het oude voorstel is weg');
+  await kwijt('/api/verblijf', niets, bergen.locator('[data-anders]')); assert.equal(await bergen.locator('[data-anders]').isEnabled(), true);
   assert.deepEqual(fouten, []); await ctx.close();
 });
 

@@ -11,7 +11,8 @@
    - stelde de zaak een andere tijd voor, dan loopt die aanvraag nog: RTG trekt hem in
      als de eerste tafel weer past, en een laat ja boekt dan geen tweede;
    - koos het lid een rechtstreekse vlucht, dan blijft de kamer bij de oude overstap in
-     beeld, en vraagt RTG er bij een volgende wijziging geen nieuwe voor aan;
+     beeld, en vraagt RTG er bij een volgende wijziging geen nieuwe voor aan; hetzelfde
+     geldt als het lid zijn terugreis annuleert;
    - zegt een huis nee op een aanvraag die al is ingehaald, dan komt er geen kamer bij.
    Draai los: node --test test/reis-tweede-wijziging.test.js */
 'use strict';
@@ -113,6 +114,14 @@ test('van een route met een nacht ertussen naar rechtstreeks: de kamer daar blij
   await w.doe(id, { vluchtId: via2 }); assert.deepEqual((await zie())[0], ['Kamer', 10, 'vast', null]); assert.deepEqual(w.staat(), ['r 10-11 bevestigd', 'r 11-14 bevestigd']);
   /* de kamer hoort weer bij de reis, dus nu schuift hij wel mee */
   assert.deepEqual((await w.kamers(id, { vluchtId: via3 })).find(r => r[1] === '10-11').slice(2), ['gaat-mee', 'Huis L, Kamer 12-13']);
+});
+
+test('de terugreis met een nacht ertussen geannuleerd: de kamer daar blijft in beeld', async () => {
+  const w = wereld(), heen = await w.weg(10), een = w.goed(await w.kern.lucht.eldersMaak('t', { nummer: 'E1', bestemming: 'Lyon', datum: dag(14), tijd: '18:00', stoelen: 50, prijs: 10000, vertrek: plek('Porto', { plaats: 'Porto' }), aankomst: plek('Lyon', { minuten: 120 }) })).vluchtId;
+  const twee = w.goed(w.kern.lucht.vluchtMaak('t', { nummer: 'T1', soort: 'aankomst', bestemming: 'RTG Airport', datum: dag(15), tijd: '12:00' })).vlucht.id; w.goed(await w.kern.lucht.verkoopZet('t', twee, { stoelen: 50, prijs: 10000, vertrek: plek('Lyon', { plaats: 'Lyon', minuten: 120 }) }));
+  const id = await w.boek(heen, een + '+' + twee); w.slaap('A', 10, 14); w.slaap('L', 14, 15);
+  const zie = async () => (await w.overzicht()).diensten.filter(d => ['verblijf', 'overstap'].includes(d.soort)).map(d => [d.titel, nr(d.datum), d.signaal, d.uitleg]); assert.deepEqual(await zie(), [['Kamer', 10, 'vast', null], ['Kamer', 14, 'vast', null]]);
+  await w.doe(id, { soort: 'terug-weg' }, () => false); assert.deepEqual(await zie(), [['Kamer', 10, 'vast', null], ['Kamer', 14, 'let-op', 'Uw reis gaat hier niet meer langs.']], 'annuleert het lid hem niet, dan leest het dat hier nog');
 });
 
 test('een huis zegt nee op een aanvraag die al is ingehaald: er komt geen kamer naast de nieuwe', async () => {

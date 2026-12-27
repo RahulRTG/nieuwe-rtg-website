@@ -121,16 +121,19 @@ module.exports = (ctx) => {
 
   /* De knop "Vervoer bijwerken": de airline verschoof de vlucht, dus loopt het
      vervoer achter. Of het lid annuleerde zijn vlucht en zijn ritten staan er nog.
-     Eerst zien, dan pas doen: `akkoord` draagt de kosten. */
+     Eerst zien, dan pas doen: `akkoord` draagt de kosten. Viel het antwoord weg en tikt
+     hij nog eens, dan is het al gebeurd; dat leest hij, en niet dat zijn kosten veranderden. */
+  const gedaan = () => ({ status: 409, error: 'Er valt niets meer bij te werken. Kijk bij Mijn reizen hoe uw vervoer nu staat.' });
   async function heelBijwerken(session, body = {}) {
-    const r = alle().find(x => x.id === body.id && x.key === session.key && x.status === 'geboekt');
+    const r = alle().find(x => x.id === body.id && x.key === session.key && ['geboekt', 'geannuleerd'].includes(x.status));
     if (!r) return { status: 404, error: 'Reis niet gevonden.' };
+    if (r.status === 'geannuleerd') return gedaan();
     const order = (await lucht().mijnOrders(session.key, true)).orders.find(o => o.id === r.onderdelen.find(d => d.soort === 'vlucht').ref);
     if (!order) return { status: 404, error: 'De order van deze reis is niet meer te vinden.' };
     if (!['actief', 'geannuleerd'].includes(order.status)) return { status: 409, error: 'Kies eerst bij uw order een andere vlucht.' };
     const v = order.status === 'actief' ? lucht().vluchtTijden(order.vlucht.id) : null, n = mensen(order), g = heelGevolg(session.key, order.id, v, n);
     if (body.akkoord === undefined) return { ok: true, gevolgen: g };
-    if (Number(body.akkoord) !== g.bijkomend) return { status: 409, error: 'De kosten zijn intussen veranderd. Er is niets gewijzigd; bekijk het opnieuw.' };
+    if (Number(body.akkoord) !== g.bijkomend) return g.regels.some(x => x.uitkomst === 'gaat-mee') ? { status: 409, error: 'De kosten zijn intussen veranderd. Er is niets gewijzigd; bekijk het opnieuw.' } : gedaan();
     return Object.assign({ ok: true }, await heelVolg(session, order.id, v, n));
   }
   return { heelGevolg, heelVolg, heelBijwerken, heelOordeel, heelMensen: mensen };

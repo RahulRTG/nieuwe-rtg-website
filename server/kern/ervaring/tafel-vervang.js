@@ -52,6 +52,7 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
       notitie: o.keuze === oud.supplierCode ? oud.notitie : '' });
     if (uit.error) return uit;
     Object.assign(uit.reservering, { vervangt: oud.id, vervangGeweigerd: geweigerd });
+    oud.vervangVraag = uit.reservering.id;   // twee gelijke vragen tegelijk botsen hierop, net als bij een kamer
     save();
     return { ok: true, titel: o.titel, id: uit.reservering.id };
   }

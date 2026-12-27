@@ -28,14 +28,15 @@ w.RTGReisOverzicht = function (c) {
       (r.stil.length ? '<p class="ds-meta">Dit konden we nu niet lezen: ' + esc(r.stil.join(', ')) + '. De lijst is dus niet compleet.</p>' : '') + POLIS.kaarten(p);
     POLIS.hang(vak, r.reizen, p);
     vak.querySelectorAll('[data-anders]').forEach(b => b.addEventListener('click', async () => { const [i, j, k] = b.dataset.anders.split('.').map(Number), d = r.reizen[i].diensten[j]; b.disabled = true;
-      try { await gevolgen.vraagAnders(d, d.anders[k]); meld('Aangevraagd; de zaak bevestigt.'); ververs('mijn'); } catch (e) { meld(e.message); b.disabled = false; } }));
+      try { await gevolgen.vraagAnders(d, d.anders[k]); meld('Aangevraagd; de zaak bevestigt.'); ververs('mijn'); } catch (e) { meld(e.message); b.disabled = false; if (e.onbekend) ververs('mijn'); } }));
     vak.querySelectorAll('[data-heel]').forEach(x => {
       const id = x.dataset.heel, af = x.querySelector('[data-heel-los]'), werk = x.querySelector('[data-heel-bij]');
       if (af) af.addEventListener('click', async () => { af.disabled = true; try { const a = await api('/api/mob/heelreis/loslaten', { id }); meld(a.blijft || 'Alles is losgelaten.'); ververs('mijn'); } catch (e) { meld(e.message); af.disabled = false; } });
       if (werk) werk.addEventListener('click', async () => {
         let g; try { g = (await api('/api/mob/heelreis/bijwerken', { id })).gevolgen; } catch (e) { meld(e.message); return; }
         const uit = x.querySelector('[data-heel-uit]'); uit.innerHTML = gevolgen.html(Object.assign({ stil: [] }, g)) + knop('Akkoord, werk bij', 'data-heel-ja', 'primair');
-        uit.querySelector('[data-heel-ja]').addEventListener('click', async ev => { ev.target.disabled = true; try { const a = await api('/api/mob/heelreis/bijwerken', { id, akkoord: g.bijkomend }); meld(a.mislukt.length ? 'Niet gelukt: ' + a.mislukt.join(' ') : 'Uw vervoer is bijgewerkt.'); ververs('mijn'); } catch (e) { meld(e.message); ev.target.disabled = false; } });
+        uit.querySelector('[data-heel-ja]').addEventListener('click', async ev => { ev.target.disabled = true; let zegt; try { const a = await api('/api/mob/heelreis/bijwerken', { id, akkoord: g.bijkomend }); zegt = a.mislukt.length ? 'Niet gelukt: ' + a.mislukt.join(' ') : 'Uw vervoer is bijgewerkt.'; } catch (e) { zegt = e.message; }
+          meld(zegt); uit.innerHTML = ''; ververs('mijn'); });   // dit voorstel is voorbij, hoe het ook afliep
       });
     });
   }

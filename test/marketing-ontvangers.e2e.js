@@ -374,7 +374,8 @@ test('PR Plus: twee keer op Plan in is een verzoek, en na een weigering kan het 
    (test/prplus.test.js). Dan hoort de lijst mee te gaan; er stond nog "gaat live" bij een post
    die al weg was. Deze kamer staat los en hoort het dus niet van de stroom. */
 test('PR Plus: was een ander eerder, dan zegt de kamer dat en klopt haar lijst weer', { skip }, async () => {
-  const c = (await post('/api/supplier/pr/plan', { tekst: 'Deze haalt een collega weg.', publiceerOp: new Date(Date.now() + 9 * 86400000).toISOString() }, manager)).campagne;
+  const over9 = new Date(Date.now() + 9 * 86400000).toISOString(), c = (await post('/api/supplier/pr/plan', { tekst: 'Deze haalt een collega weg.', publiceerOp: over9 }, manager)).campagne;
+  await post('/api/supplier/pr/plan', { tekst: 'En deze blijft.', publiceerOp: over9 }, manager);
   const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html');
   try {
     await kamer(page);
@@ -384,7 +385,24 @@ test('PR Plus: was een ander eerder, dan zegt de kamer dat en klopt haar lijst w
     await page.getByRole('button', { name: 'Ja, haal weg' }).click();
     await rij.waitFor({ state: 'detached' });
     assert.deepEqual(await page.evaluate(() => window.MELDINGEN), ['Geplande campagne niet gevonden.']);
-    assert.deepEqual(fouten.filter((f) => !/404/.test(f)), []);
+
+    /* en kwam er geen antwoord, dan staat dat er een keer, niet als "Failed to fetch"; uw tekst en de lijst blijven */
+    const rijen = await page.locator('#prPlusWortel .st-row').count();
+    await page.route('**/api/supplier/pr/**', (r) => r.abort('connectionreset'));
+    await page.fill('#prTekst', 'Een post zonder verbinding.');
+    await page.fill('#prOp', straks(5));
+    await page.click('#prPlanGo');
+    await page.waitForFunction(() => window.MELDINGEN.length > 1 && !document.getElementById('prPlanGo').disabled);
+    assert.deepEqual(await page.evaluate(() => window.MELDINGEN.slice(1)),
+      ['Er kwam geen antwoord van RTG. Controleer uw verbinding en kijk of het toch gelukt is voordat u het opnieuw doet.']);
+    assert.deepEqual([await page.inputValue('#prTekst'), await page.locator('#prPlusWortel .st-row').count()], ['Een post zonder verbinding.', rijen]);
+    // de vraag staat er nog, met de focus op dezelfde knop: nog een keer drukken is genoeg
+    await rijVan(page, 'En deze blijft.').getByRole('button', { name: 'Haal weg' }).click();
+    await page.getByRole('button', { name: 'Ja, haal weg' }).click();
+    await page.waitForFunction(() => window.MELDINGEN.length > 2 && document.activeElement.innerText === 'Ja, haal weg' && !document.activeElement.disabled);
+    await page.evaluate(() => { document.getElementById('prPlusWortel').remove(); const n = document.createElement('div'); n.innerHTML = '<div id="prPlusWortel"></div>'; document.body.append(n); RTGZaakPR.bind(n); });
+    await page.waitForFunction(() => /Er kwam geen antwoord van RTG\. Controleer uw verbinding\.$/.test(document.getElementById('prPlusWortel').innerText));
+    assert.deepEqual(fouten.filter((f) => !/404|ERR_CONNECTION_RESET/.test(f)), []);
   } finally { await ctx.close(); }
 });
 

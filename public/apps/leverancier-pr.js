@@ -18,21 +18,25 @@
   const wanneer = iso => { const d = new Date(iso), ditJaar = d.getFullYear() === new Date().getFullYear();
     return d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', year: ditJaar ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' }); };
   const zeg = t => { if (ctx.toast) ctx.toast(t); };
+  /* Een weggevallen verbinding meldt de browser als TypeError, met een Engelse zin. */
+  const reden = (e, meer) => e instanceof TypeError ? T('pr2.stil', 'Er kwam geen antwoord van RTG. Controleer uw verbinding') + (meer || '') + '.' : e.message;
   const planner = window.RTGPrPlanner({ T, esc, wanneer, zeg, doe, formulier, campagnes: () => (data && data.campagnes) || [] });
 
   /* Komt er onder het laden nog een vraag, dan laadt hij daarna nog eens: wat onderweg is, kan
      van voor de wijziging zijn. Een antwoord is voor de kamer die het vroeg: wie intussen als
-     een andere zaak inlogde, krijgt het niet. Lukt laden niet, dan blijft staan wat er stond. */
+     een andere zaak inlogde, krijgt het niet. Lukt laden niet, dan blijft staan wat er stond,
+     en staat er waarom; na een weigering (`stil`) niet, want die zin staat er al. */
   const wortel = () => document.getElementById('prPlusWortel');
-  function laad(){
+  function laad(stil){
     nog = true;
     return bezig = bezig || (async () => {
       try {
         while (nog){
           nog = false;
-          const kamer = wortel(), d = await ctx.api('/supplier/pr/overzicht', {}).catch(e => ({ error: e.message }));
+          const kamer = wortel(), d = await ctx.api('/supplier/pr/overzicht', {}).catch(e => ({ error: reden(e) }));
           if (kamer !== wortel()) continue;
-          if (d.error && data && !data.error) zeg(d.error); else data = d;
+          if (d.error && data && !data.error){ if (!stil) zeg(d.error); continue; }
+          data = d;
           teken();
         }
       } finally { bezig = null; }
@@ -96,8 +100,9 @@
   async function doe(pad, body, gelukt, knop){
     if (knop) knop.disabled = true;
     try {
-      const goed = await ctx.api(pad, body).then(d => { if (gelukt) zeg(gelukt(d)); return true; }, e => { zeg(e.message); return false; });
-      await laad();
+      const goed = await ctx.api(pad, body).then(d => { if (gelukt) zeg(gelukt(d)); return true; },
+        e => { zeg(reden(e, T('pr2.stil.s', ' en kijk of het toch gelukt is voordat u het opnieuw doet'))); return false; });
+      await laad(!goed);
       return goed;
     } finally {
       if (knop){ knop.disabled = false; if ([knop, document.body].includes(document.activeElement)) knop.focus(); }

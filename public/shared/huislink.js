@@ -27,6 +27,12 @@
     return uit;
   }
 
+  /* Dezelfde tekst voor wie hem buiten RTG leest: elke huislink met het hele adres. `basis`
+     is een herkomst zonder schuine streep erachter. */
+  function voluit(tekst, basis) {
+    return String(tekst == null ? '' : tekst).replace(IN_TEKST, function (heel, voor, link) { return voor + basis + link; });
+  }
+
   /* Tekst naar HTML. `maakVeilig` (de esc van het scherm) maakt elk stuk veilig, ook de
      link zelf; alleen een huislink wordt een <a>, met de stijl van
      public/ds/componenten/huislink.css. `klasse` is een linkstijl van dat scherm erbij. */
@@ -42,7 +48,7 @@
     return uit + maakVeilig(bron.slice(van));
   }
 
-  var api = { is: is, alle: alle, html: html };
+  var api = { is: is, alle: alle, voluit: voluit, html: html };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RTGHuislink = api;
 })(typeof self !== 'undefined' ? self : this);

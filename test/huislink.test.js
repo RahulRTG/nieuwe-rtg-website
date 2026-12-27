@@ -7,7 +7,8 @@
      2.   geen ander scherm, geen ander adres, niets erachter geplakt;
      3-4. in een tekst: alle opmaak van een ander blijft tekst, en er gaat geen
           teken verloren;
-     5-6. de schermen gebruiken deze module, en de server telt een klik erop.
+     5.   voor wie buiten RTG leest staat het hele adres erbij;
+     6.   de schermen gebruiken deze module.
    Draai: node --test test/huislink.test.js */
 'use strict';
 const test = require('node:test');
@@ -62,7 +63,13 @@ test('4. twee links achter elkaar, een link als hele tekst, en geen link', () =>
   assert.equal(L.html('<img src=x onerror=alert(1)>', esc), '&lt;img src=x onerror=alert(1)&gt;');
 });
 
-test('5. de drie schermen laden de module en gebruiken hem', () => {
+test('5. voor wie buiten RTG leest krijgt elke huislink het hele adres, en verder verandert er niets', () => {
+  const t = 'Meld u aan: ' + POST + '.\nOf boek: ' + CAMPAGNE + '\nZie ook https://voorbeeld.nl' + POST + ' en /apps/app.html';
+  assert.equal(L.voluit(t, 'https://rtg.voorbeeld'), 'Meld u aan: https://rtg.voorbeeld' + POST + '.\nOf boek: https://rtg.voorbeeld' + CAMPAGNE + '\nZie ook https://voorbeeld.nl' + POST + ' en /apps/app.html');
+  assert.equal(L.voluit(null, 'https://rtg.voorbeeld'), '');
+});
+
+test('6. de drie schermen laden de module en gebruiken hem', () => {
   for (const p of ['public/apps/browser.html', 'public/apps/salon.html', 'public/apps/rtmail.html']) {
     const s = bron(p);
     assert.match(s, /<script src="\/shared\/huislink\.js(\?[^"]*)?"/, p + ' laadt de module');

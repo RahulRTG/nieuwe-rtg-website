@@ -28,16 +28,15 @@
    voorstel voor die uitgang dat niet is afgewezen, dan komt er geen tweede;
    het antwoord zegt welke uitgangen zijn overgeslagen en waarom.
 
-   WAT NIET PAST WORDT INGEKORT, EN DAT STAAT ERBIJ. De maat is die van de uitgang
-   en niet een eigen getal: een stuk dat in een mail past, gaat er helemaal in. Is
-   het te lang, dan stopt de tekst na een heel woord met een beletselteken, en zegt
-   `letOp` in het antwoord bij welk voorstel dat zo is.
+   WAT HET IN EEN ANDERE UITGANG WORDT staat in ./hergebruik-vorm.js: de opzet, de maat
+   en het adres bij een link. Ging er iets af, dan zegt `letOp` in het antwoord bij welk
+   voorstel, en wat.
 
    ALLES OF NIETS. Eerst staat vast wat het wordt, dan of dat op de balie past. Past
    het niet, dan komt er geen een: een uitgang die half gevuld is, geldt als gedaan. */
 'use strict';
-const { LENGTE: PAST, REGEL } = require('./uitgangregels');
 const { GRENZEN } = require('./vorm');
+const vormen = require('./hergebruik-vorm');
 const { isVragenpagina } = require('./balie-bron');
 
 const HERBRUIKBAAR = Object.freeze(['post', 'mail', 'pagina', 'aanbieding']);
@@ -51,67 +50,10 @@ function doelenVan(v, rij, d) {
 }
 /* Welke soort voorstel bij welke uitgang hoort. */
 const SOORT_VAN = Object.freeze({ salon: 'post', website: 'pagina', rtmail: 'mail', extern: 'post' });
-const AGENT_VAN = Object.freeze({ salon: 'post', website: 'pagina', rtmail: 'mail', extern: 'post' });
 
-const EXTERN_FORMATEN = Object.freeze([
-  Object.freeze({ id: 'kort', naam: 'kort bericht', max: 280 }),
-  Object.freeze({ id: 'bijschrift', naam: 'lang bijschrift', max: 2200 })
-]);
-
-/* Haalt onderwerp en kern uit een concept in een van de drie opzetten van
-   ./agents.js (post, mail, pagina). Een groet- of slotregel van een mail
-   valt weg; wat overblijft is de boodschap zelf, helemaal. */
-const GROETEN = ['hoi,', 'beste gast,', 'tot snel,', 'met vriendelijke groet,'];
-function ontleedConcept(concept) {
-  const regels = String(concept || '').split('\n');
-  let onderwerp = '';
-  const rest = [];
-  for (const r of regels) {
-    const t = r.trim();
-    if (!onderwerp && t) {
-      onderwerp = t.replace(/^onderwerp:\s*/i, '').replace(/^#\s*/, '');
-      continue;
-    }
-    if (GROETEN.includes(t.toLowerCase())) continue;
-    if (t === '--') break;
-    rest.push(r);
-  }
-  const samen = (r) => r.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  let kern = samen(rest);
-  /* Een stuk van één regel ("Nieuw wintermenu: zeven gangen") is zelf de kern;
-     het onderwerp is dan wat vóór de eerste dubbele punt of punt staat. Een eerste
-     regel die geen uitgang als onderwerp of kop aanneemt, is ook tekst: een post van
-     een alinea heeft geen kop. */
-  if (onderwerp && (!kern || onderwerp.length > REGEL)) {
-    kern = samen([onderwerp, ...rest]);
-    onderwerp = inkortenTot(onderwerp.split(/[:.!?]/).find((x) => x.trim()) || onderwerp, 60);
-  }
-  return { onderwerp, kern };
-}
-
-/* Inkorten op een woordgrens (een spatie of een nieuwe regel), met een beletselteken
-   als er iets af ging. */
-function inkortenTot(tekst, max) {
-  const t = String(tekst || '').trim();
-  if (t.length <= max) return t;
-  const stuk = t.slice(0, max - 1);
-  const grens = stuk.search(/\s\S*$/);
-  return (grens > max / 2 ? stuk.slice(0, grens) : stuk).replace(/[\s,.;:]+$/, '') + '…';
-}
-const INGEKORT = 'ingekort, want het stuk is langer dan daar past';
-
-module.exports = ({ dossier, balie, agents }) => {
-  /* Wat het stuk in een uitgang wordt: per voorstel de tekst, hoe het heet, en wat de
-     manager moet weten voordat hij goedkeurt. Van een mail blijven groet en slot staan. */
-  function vormenVoor(u, vorm, { onderwerp, kern }) {
-    if (u === 'extern') {
-      const heel = onderwerp + '\n\n' + kern;
-      return EXTERN_FORMATEN.map((f) => ({ formaat: f.naam + ', tot ' + f.max + ' tekens', tekst: inkortenTot(heel, f.max), reden: heel.length > f.max ? INGEKORT : '' }));
-    }
-    const opzet = (k) => agents.opzet(AGENT_VAN[u], vorm, { onderwerp, kern: k, oproep: '' });
-    const ruimte = (PAST[u] || GRENZEN.concept) - opzet('').length;
-    return [{ formaat: null, tekst: opzet(inkortenTot(kern, ruimte)), reden: kern.length > ruimte ? INGEKORT : '' }];
-  }
+/* `env` geeft een toets mee; anders zijn het de instellingen van deze installatie. */
+module.exports = ({ dossier, balie, agents, env }) => {
+  const vormenVoor = vormen({ agents, env });
 
   function hergebruik(code, body, door) {
     const b = body || {};
@@ -132,13 +74,17 @@ module.exports = ({ dossier, balie, agents }) => {
     const doelen = d.uitgangen.filter((u) => u !== bron.uitgang && (!gevraagd || gevraagd.includes(u)));
     if (!doelen.length) return { error: 'Er is geen andere uitgang in het merkdossier om dit stuk naartoe te brengen.', status: 400 };
 
-    const { onderwerp, kern } = ontleedConcept(bron.concept);
-    if (!onderwerp || !kern) return { error: 'Dit stuk heeft geen onderwerp en kern die te hergebruiken zijn.', status: 400 };
-    const vorm = d.voice && d.voice.aanspreekvorm;
+    const stuk = vormen.ontleedConcept(bron.concept);
+    if (!stuk.onderwerp || !stuk.kern) return { error: 'Dit stuk heeft geen onderwerp en kern die te hergebruiken zijn.', status: 400 };
 
     const kan = doelenVan(bron, rij, d);
-    const overgeslagen = doelen.filter((u) => !kan.includes(u)).map((u) => ({ uitgang: u, reden: 'er ligt al een afgeleid voorstel voor deze uitgang' }));
-    const klaar = doelen.filter((u) => kan.includes(u)).flatMap((u) => vormenVoor(u, vorm, { onderwerp, kern }).map((c) => ({ ...c, uitgang: u })));
+    const klaar = [];
+    const overgeslagen = [];
+    for (const u of doelen) {
+      const nieuw = kan.includes(u) ? vormenVoor(u, d.voice && d.voice.aanspreekvorm, stuk) : null;
+      if (nieuw && nieuw.length) klaar.push(...nieuw);
+      else overgeslagen.push({ uitgang: u, reden: nieuw ? 'zonder de link naar RTG blijft er geen tekst over' : 'er ligt al een afgeleid voorstel voor deze uitgang' });
+    }
     const n = klaar.length, plek = Math.max(0, GRENZEN.open - open);
     if (n > plek) {
       return { error: (n === 1 ? 'Dit wordt 1 voorstel' : 'Dit worden ' + n + ' voorstellen') + ' en op de balie is ' + (plek ? 'nog plaats voor ' + plek : 'geen plaats meer') +
@@ -157,8 +103,8 @@ module.exports = ({ dossier, balie, agents }) => {
     };
   }
 
-  return { hergebruik, EXTERN_FORMATEN };
+  return { hergebruik, EXTERN_FORMATEN: vormen.EXTERN_FORMATEN };
 };
-module.exports.ontleedConcept = ontleedConcept;
-module.exports.inkortenTot = inkortenTot;
+module.exports.ontleedConcept = vormen.ontleedConcept;
+module.exports.inkortenTot = vormen.inkortenTot;
 module.exports.doelenVan = doelenVan;

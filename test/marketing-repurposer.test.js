@@ -9,7 +9,8 @@
        werd afgewezen;
      - de huisregels gelden voor elk afgeleid concept opnieuw;
      - wat te lang is wordt ingekort op een heel woord, en het antwoord zegt het;
-     - passen niet alle voorstellen op de balie, dan komt er geen een.
+     - passen niet alle voorstellen op de balie, dan komt er geen een;
+     - buiten RTG staat het hele adres bij een link, of de link staat er niet.
    Draai: node --test test/marketing-repurposer.test.js */
 'use strict';
 const test = require('node:test');
@@ -119,10 +120,14 @@ test('7. een mail wordt een post zonder groet en slot', async () => {
   assert.equal(post.concept, 'Uitnodiging\n\nProef de nieuwe kaart.\n\nReserveer aan de bar.');
 });
 
-test('8. een stuk van één regel wordt de kern, met zijn begin als onderwerp', () => {
-  assert.deepEqual(H.ontleedConcept('Nieuw wintermenu: zeven gangen rond de winterbiet.'),
-    { onderwerp: 'Nieuw wintermenu', kern: 'Nieuw wintermenu: zeven gangen rond de winterbiet.' });
-  assert.deepEqual(H.ontleedConcept(''), { onderwerp: '', kern: '' });
+test('8. een stuk van één regel wordt de kern, met zijn begin als onderwerp; in een post staat dat begin er niet twee keer', () => {
+  const zin = 'Nieuw wintermenu: zeven gangen rond de winterbiet.';
+  assert.deepEqual(H.ontleedConcept(zin), { onderwerp: 'Nieuw wintermenu', kern: zin, kop: false });
+  assert.deepEqual(H.ontleedConcept(''), { onderwerp: '', kern: '', kop: false });
+  const { m } = wereld();
+  const r = m.repurposer.hergebruik('ZAAK', { id: eigenStuk(m, 'salon', zin) }, 'mgr');
+  assert.deepEqual(r.voorstellen.map((v) => v.concept).sort(),
+    [zin, zin, '# Nieuw wintermenu\n\n' + zin, 'Onderwerp: Nieuw wintermenu\n\nBeste gast,\n\n' + zin + '\n\nMet vriendelijke groet,'].sort());
 });
 
 test('9. inkorten breekt op een woordgrens', () => {
@@ -179,7 +184,7 @@ test('12. een lange eerste regel is geen onderwerp maar tekst, en gaat er heel i
   /* Wat een onderwerp of een kop mag zijn, blijft er een: 160 tekens (./uitgangregels.js). */
   const kop = 'Een kop van een pagina die lang is maar die een uitgang nog wel aanneemt, want er mogen er honderdzestig in staan en dit zijn er net iets minder dan dat.';
   assert.ok(kop.length > 120 && kop.length <= 160, String(kop.length));
-  assert.deepEqual(H.ontleedConcept('# ' + kop + '\n\nDe tekst.'), { onderwerp: kop, kern: 'De tekst.' });
+  assert.deepEqual(H.ontleedConcept('# ' + kop + '\n\nDe tekst.'), { onderwerp: kop, kern: 'De tekst.', kop: true });
 });
 
 test('13. past niet alles op de balie, dan komt er niets op en is het later in een keer te doen', () => {
@@ -200,4 +205,37 @@ test('13. past niet alles op de balie, dan komt er niets op en is het later in e
   assert.equal(m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'extern', concept: 'De laatste plek' }, 'mgr').ok, true);
   assert.match(m.repurposer.hergebruik('ZAAK', { id }, 'mgr').error, /^Dit wordt 1 voorstel en op de balie is geen plaats meer\./);
   assert.deepEqual(m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['extern'] }, 'mgr').voorstellen, []);
+});
+
+test('14. buiten RTG staat het hele adres bij een link; is dat er niet, dan gaat de regel eruit en staat dat op de kaart', () => {
+  const { m } = wereld();
+  const link = '/apps/mijnmall.html?postvan=ZAAK', stuk = '# Post van ons huis\nMeld u aan voor onze post.\nAanmelden: ' + link;
+  const doe = (env, tekst) => H({ dossier: m.dossier, balie: m.balie, agents: m.agents, env }).hergebruik('ZAAK', { id: eigenStuk(m, 'website', tekst || stuk) }, 'mgr');
+
+  const met = doe({ APP_URL: 'https://rtg.nl/' });
+  for (const f of [KORT, LANG]) {
+    assert.equal(stukVoor(met, 'extern', f).concept, 'Post van ons huis\n\nMeld u aan voor onze post.\nAanmelden: https://rtg.nl' + link);
+    assert.equal(stukVoor(met, 'extern', f).formaat, f);
+  }
+  assert.ok(stukVoor(met, 'rtmail').concept.includes('Aanmelden: ' + link), 'binnen RTG blijft het korte adres');
+  assert.ok(stukVoor(met, 'salon').concept.endsWith('Aanmelden: ' + link));
+  assert.deepEqual(met.letOp, []);
+
+  /* Geen adres, of een dat buiten dit huis niets betekent: er wordt geen domein verzonnen. */
+  for (const env of [{}, { APP_URL: 'http://localhost:3000' }, { APP_URL: 'http://192.168.1.4:3000' }, { APP_URL: 'https://app.rtg.example' }, { APP_URL: 'geen adres' }, { RTG_DOMAINS: 'member,social' }]) {
+    const zonder = doe(env);
+    for (const f of [KORT, LANG]) {
+      const v = stukVoor(zonder, 'extern', f);
+      assert.equal(v.concept, 'Post van ons huis\n\nMeld u aan voor onze post.', JSON.stringify(env));
+      assert.equal(v.formaat, f + ', zonder de link naar RTG', 'de kaart zegt het');
+    }
+    assert.deepEqual(zonder.letOp.map((o) => o.uitgang), ['extern', 'extern']);
+    assert.ok(zonder.letOp.every((o) => /link naar RTG is weggelaten/.test(o.reden)));
+    assert.ok(stukVoor(zonder, 'rtmail').concept.includes('Aanmelden: ' + link), 'binnen RTG verandert er niets');
+  }
+
+  /* Was de link alles wat er stond, dan is er voor Extern niets te maken. */
+  const leeg = doe({}, link);
+  assert.deepEqual(leeg.voorstellen.filter((v) => v.uitgang === 'extern'), []);
+  assert.match(leeg.overgeslagen.find((o) => o.uitgang === 'extern').reden, /zonder de link naar RTG blijft er geen tekst over/);
 });

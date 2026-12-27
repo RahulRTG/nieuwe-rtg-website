@@ -30,6 +30,17 @@ test('ontvangsten verminderen de oudste termijn, credits de laatste en voltooiin
   assert.equal(f.opgave({ bedragMinor: 5000 }).ok, true);
   d = f.k.betaalregeling(f.f); assert.equal(d.stand, 'afgewikkeld'); assert.equal(d.resterendMinor, 0);
 });
+/* Met een betaalafspraak geldt de oude vervaldatum niet meer: lid, zaak en pdf noemen de eerstvolgende
+   termijn (kern/facturatie/stand.js). */
+test('de stand van een factuur in termijnen noemt de eerstvolgende termijn, en zonder geldige afspraak de vervaldatum', () => {
+  const { factuurstand } = require('../server/kern/facturatie/stand');
+  const f = fixture(), kort = () => { const s = factuurstand(f.f); return [s.wat, s.bedrag, s.termijn, s.uiterlijk]; };
+  assert.deepEqual(kort(), ['open', 120, null, '2026-12-15']);
+  f.boek(); assert.deepEqual(kort(), ['open', 120, 60, '2026-12-20']);
+  f.opgave({ bedragMinor: 7000 }); assert.deepEqual(kort(), ['open', 50, 50, '2027-01-20']);
+  f.opgave({ soort: 'betwisting', bedragMinor: 1000 });
+  assert.deepEqual(kort(), ['open', 50, null, '2026-12-15'], 'een afspraak die herbeoordeeld moet worden, telt niet');
+});
 test('een geschil blijft apart; alleen onbetwiste bedragen verschijnen als termijnen in debiteuren en kas', () => {
   const f = fixture(); f.opgave({ soort: 'betwisting', bedragMinor: 4000 });
   assert.equal(f.boek().status, 409);

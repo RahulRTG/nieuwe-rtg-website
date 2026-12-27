@@ -10,6 +10,7 @@
    zijn van de tekstcodering van de viewer. Alles blijft ASCII en dus robuust. */
 
 const csvcel = require('../lib/csvcel');
+const { factuurstand } = require('./facturatie/stand');
 
 const RTG = {
   naam: 'Rahul Travel Group',
@@ -79,6 +80,19 @@ function transactieFactuur(f) {
     paginas.push(transactiePagina(f, alle.slice(i, i + 8), i / 8 + 1, Math.max(1, Math.ceil(alle.length / 8))));
   return pdf({ paginas });
 }
+/* Wat er over de betaling in de kop staat. De pdf wordt bij elke download opnieuw gemaakt en
+   leest dus dezelfde stand als de schermen (./facturatie/stand.js). Beide partijen krijgen dit
+   stuk: het zegt "koper" en niet "u". Is er direct afgerekend, dan staat er de betaalwijze. */
+function betaalregels(f) {
+  const s = factuurstand(f);
+  if (!s || s.direct) return f.methode ? ['Betaling: ' + f.methode] : [];
+  if (s.wat === 'verrekend') return ['Verrekend met een creditnota'];
+  if (s.wat === 'betaald') return [f.methode ? 'Op rekening, betaald' : 'Betaald'];
+  const tot = s.uiterlijk ? 'uiterlijk ' + s.uiterlijk : '';
+  if (s.wat === 'terug') return ['Koper krijgt ' + euroTekst(s.bedrag) + ' terug', tot].filter(Boolean);
+  if (s.termijn) return ['Nog open: ' + euroTekst(s.bedrag), euroTekst(s.termijn) + ' ' + tot];
+  return [s.deels || !tot ? 'Nog open: ' + euroTekst(s.bedrag) : '', tot ? 'Te betalen ' + tot : ''].filter(Boolean);
+}
 function transactiePagina(f, posten, pagina, aantalPaginas) {
   const regels = [];
   const lijnen = [];
@@ -89,8 +103,7 @@ function transactiePagina(f, posten, pagina, aantalPaginas) {
   R(400, 64, 'Factuurnummer', 9, 'F1');
   R(400, 78, f.nummer || '-', 12, 'F2');
   R(400, 96, 'Datum: ' + (f.datum || '-'), 9, 'F1');
-  /* Op factuur is geen betaalwijze die al geweest is: dan staat er tot wanneer. */
-  if (f.methode) R(400, 110, f.methode === 'factuur' && f.vervaldatum ? 'Te betalen uiterlijk ' + f.vervaldatum : 'Betaling: ' + f.methode, 9, 'F1');
+  betaalregels(f).forEach((tekst, i) => R(400, 110 + i * 12, tekst, 9, 'F1'));
   lijnen.push({ x1: 56, y1: 128, x2: 539, y2: 128, w: 0.8 });
   R(56, 150, 'Van (verkoper)', 9, 'F1');
   R(56, 164, f.verkoper.naam || '-', 12, 'F2');

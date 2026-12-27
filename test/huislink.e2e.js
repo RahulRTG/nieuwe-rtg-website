@@ -7,7 +7,9 @@
      - de tik meldt niemand aan; de knop in Mijn Mall staat dan nog uit;
      - de lezer meldt een klik in een mail met het bericht en de link, en niets over wie
        klikte (het tellen zelf staat in test/marketing-draaiboeken-routes.test.js);
-     - een adres buiten RTG en opmaak van een ander blijven gewoon tekst.
+     - een adres buiten RTG en opmaak van een ander blijven gewoon tekst;
+     - de campagnelink zoals het scherm van de zaak hem toont, met het domein ervoor, werkt
+       op dezelfde drie plekken en heet in RTMAIL geen link naar buiten.
    Draai: node --test test/huislink.e2e.js */
 'use strict';
 const test = require('node:test');
@@ -110,3 +112,65 @@ for (const breedte of [390, 1280]) {
     } finally { await ctx.close(); }
   });
 }
+
+/* De link die de manager kopieert: van zijn scherm, niet nagebouwd. */
+async function linkVanHetScherm() {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript((t) => { localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, zaak);
+  try {
+    const page = await ctx.newPage();
+    await page.goto(srv.base + '/apps/leverancier-marketing.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('#anaCampagneNaam').fill('Winteravond');
+    await page.getByRole('button', { name: 'Campagnelink maken' }).click();
+    const zin = await page.waitForFunction(() => (/Zet deze link in uw stuk: (\S+)/.exec(document.querySelector('#anaCampagneUit p') ? document.querySelector('#anaCampagneUit p').textContent : '') || [])[1]);
+    return await zin.jsonValue();
+  } finally { await ctx.close(); }
+}
+test('de campagnelink die het scherm van de zaak toont, is in een post, een mail en op haar site een link binnen RTG', { skip }, async () => {
+  const link = await linkVanHetScherm(), kort = link.slice(srv.base.length);
+  assert.match(link, /^http:\/\/127\.0\.0\.1:\d+\/apps\/(mall|foodcourt)\.html\?zaak=KIKUNOI&campagne=[a-z0-9]{8}$/);
+  const tekst = 'Boek uw winteravond: ' + link + '. Of zie ' + BUITEN;
+  const naar = (await post('/api/state', {}, lid)).body.state.user.codename;
+  assert.equal((await post('/api/supplier/rtmail/stuur', { naar, onderwerp: 'Een winteravond', tekst }, zaak)).status, 200);
+  assert.equal((await post('/api/supplier/salon/post', { text: tekst }, zaak)).status, 200);
+  const mk = (await post('/api/supplier/site/bewaar', { design: { titel: 'Winteravond', blokken: [{ type: 'tekst', tekst }, { type: 'knop', tekst: 'Boeken', href: link }] } }, zaak)).body;
+  assert.equal((await post('/api/supplier/site/publiceer', { id: mk.id || (mk.design || {}).id, adres: 'winteravond' }, zaak)).status, 200);
+
+  /* Een link in het huis, met de tekst die er stond; een tik opent hem meteen. */
+  const open1 = async (page, vak) => {
+    const a = vak.locator('a[data-huislink]');
+    await a.first().waitFor();
+    assert.equal(await a.count(), 1);
+    assert.equal(await a.textContent(), link);
+    assert.equal(await a.getAttribute('href'), kort, 'de bestemming heeft geen domein');
+    await a.click();
+    await page.waitForURL((u) => u.pathname + u.search === kort);
+    assert.equal(page.context().pages().length, 1, 'geen nieuw tabblad');
+  };
+  let t = await open(390, '/apps/salon.html');
+  try { await open1(t.page, t.page.locator('[data-post] .tekst', { hasText: 'Boek uw winteravond' }).first()); assert.deepEqual(t.fouten, []); }
+  finally { await t.ctx.close(); }
+
+  t = await open(390, '/apps/browser.html?adres=winteravond');
+  try {
+    await t.page.locator('.b-knoprij').first().waitFor();
+    assert.equal(await t.page.locator('a.b-knop', { hasText: 'Boeken' }).getAttribute('href'), kort, 'ook op een knop');
+    await open1(t.page, t.page.locator('.b-tekst').first());
+    assert.deepEqual(t.fouten, []);
+  } finally { await t.ctx.close(); }
+
+  t = await open(390, '/apps/rtmail.html');
+  try {
+    await edgeActies(t.page);
+    await t.page.locator('.rtg-adaptive-controls').getByRole('button', { name: /Alle post$/i }).click();
+    await t.page.locator('.rij', { hasText: 'Een winteravond' }).first().click();
+    const vak = t.page.locator('*:has(> a[data-huislink])').first();
+    await vak.waitFor();
+    assert.deepEqual(await vak.locator('a[data-ext]').evaluateAll((n) => n.map((a) => a.dataset.ext)), [BUITEN], 'alleen het adres buiten RTG vraagt een bevestiging');
+    const gemeld = t.page.waitForRequest((q) => q.url().endsWith('/api/member/rtmail/klik'));
+    await open1(t.page, vak);
+    assert.equal((await gemeld).postDataJSON().url, link, 'zoals hij in de mail staat, want zo zoekt de server hem op');
+    assert.equal(await t.page.locator('.modal').count(), 0);
+    assert.deepEqual(t.fouten, []);
+  } finally { await t.ctx.close(); }
+});

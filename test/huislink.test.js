@@ -8,13 +8,16 @@
      3-4. in een tekst: alle opmaak van een ander blijft tekst, en er gaat geen
           teken verloren;
      5.   voor wie buiten RTG leest staat het hele adres erbij;
-     6.   de schermen gebruiken deze module.
+     6.   de schermen gebruiken deze module;
+     7-8. op een scherm telt alleen het eigen domein ervoor mee, en de link gaat altijd
+          naar het korte adres; een domein dat erop lijkt blijft tekst.
    Draai: node --test test/huislink.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const L = require('../public/shared/huislink');
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,6 +76,53 @@ test('6. de drie schermen laden de module en gebruiken hem', () => {
   for (const p of ['public/apps/browser.html', 'public/apps/salon.html', 'public/apps/rtmail.html']) {
     const s = bron(p);
     assert.match(s, /<script src="\/shared\/huislink\.js(\?[^"]*)?"/, p + ' laadt de module');
-    assert.match(s, /RTGHuislink\.(html|is|alle)\(/, p + ' gebruikt hem');
+    assert.match(s, /RTGHuislink\.(html|pad)\(/, p + ' gebruikt hem');
+  }
+});
+
+/* Dezelfde module zoals een scherm haar laadt: met het adres van die pagina. */
+function opScherm(origin) {
+  const self = { location: { origin } };
+  vm.runInNewContext(bron('public/shared/huislink.js'), { self });
+  return self.RTGHuislink;
+}
+const HIER = 'https://app.rtg.example';
+
+test('7. op een scherm is een link met het eigen domein ervoor ook een huislink, naar het korte adres', () => {
+  const S = opScherm(HIER);
+  for (const link of [POST, CAMPAGNE]) {
+    assert.equal(S.is(link), true);
+    assert.equal(S.is(HIER + link), true, link);
+    assert.equal(S.pad(HIER + link), link);
+    assert.equal(S.pad(link), link);
+    assert.deepEqual(Array.from(S.alle('Zie ' + HIER + link + ', of ' + link)), [link, link]);
+    assert.equal(S.html('Zie ' + HIER + link + '.', esc, 'huis'), 'Zie <a data-huislink class="ds-huislink huis" href="' + esc(link) + '">' + esc(HIER + link) + '</a>.', 'de tekst blijft wat er stond');
+  }
+  /* Wat er tussen de links staat, mag een scherm zelf nog bekijken; de link niet. */
+  const stukken = [];
+  S.html('Eerst ' + HIER + POST + ' en dan.', esc, '', (t) => { stukken.push(t); return esc(t); });
+  assert.deepEqual(stukken, ['Eerst ', ' en dan.']);
+  /* Op de server is er geen pagina, dus geen eigen domein. */
+  assert.equal(L.is(HIER + POST), false);
+  assert.equal(L.pad(POST), POST);
+  assert.equal(L.pad(HIER + POST), '');
+});
+
+test('8. een ander domein telt nooit, ook niet een dat erop lijkt', () => {
+  const S = opScherm(HIER);
+  for (const voor of ['http://app.rtg.example', '//app.rtg.example', 'app.rtg.example', 'https://app.rtg.example:8443', 'https://app.rtg.example.elders.nl', 'https://app.rtg.example@elders.nl', 'https://elders.nl@app.rtg.example',
+    'https://appxrtg.example', 'https://x.app.rtg.example', 'https://xapp.rtg.example', 'https://rtg.example', 'https://elders.nl/' + HIER, 'https://elders.nl', HIER + '/', HIER + HIER, HIER.toUpperCase(), HIER + '\\', 'javascript:' + HIER]) {
+    for (const link of [POST, CAMPAGNE]) {
+      assert.equal(S.is(voor + link), false, voor);
+      assert.equal(S.pad(voor + link), '', voor);
+      assert.deepEqual(Array.from(S.alle('Zie ' + voor + link)), [], voor);
+      assert.equal(S.html('Zie ' + voor + link, esc), esc('Zie ' + voor + link), voor);
+    }
+  }
+  for (const v of [HIER, HIER + '/', HIER + '/apps/app.html', HIER + POST + '&terug=//elders.nl', HIER + POST + '#x', ' ' + HIER + POST]) assert.equal(S.is(v), false, v);
+  /* Een pagina zonder echte herkomst (een bestand, een afgesloten kader) heeft geen eigen domein. */
+  for (const origin of ['null', '', undefined]) {
+    assert.equal(opScherm(origin).is(POST), true);
+    for (const voor of ['null', 'undefined', HIER]) assert.equal(opScherm(origin).is(voor + POST), false, origin + ' en ' + voor);
   }
 });

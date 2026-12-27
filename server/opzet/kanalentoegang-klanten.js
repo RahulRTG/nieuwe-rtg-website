@@ -22,8 +22,11 @@ const tijdzone = require('../kern/tijdzone');
 
 /* Na terugbetalen staat `paid` bij een boeking weer uit; de betaaldatum en `refunded` blijven. */
 const ooitBetaald = (b) => !!(b.paidAt || b.paid || b.refunded);
-const isKlant = (b) => !!b && !b.intern && b.customerCodename !== 'Deurverkoop' && b.status !== 'wacht-op-betaling' &&
-  (b.betaalMoment !== 'vooraf' || ooitBetaald(b));
+/* WANNEER DE ZAAK EEN BON KREEG, of `null` als dat nooit gebeurde. Wie achteraf betaalt, staat er meteen; wie vooraf of
+   aan de deur betaalt, komt pas met zijn betaling binnen. De marketingochtend telt hiermee (./kanalentoegang.js). */
+const kreegOp = (b) => (b.status === 'wacht-op-betaling' ? null : !['vooraf', 'deur'].includes(b.betaalMoment) ? b.at
+  : ooitBetaald(b) ? b.paidAt || b.at : null);
+const isKlant = (b) => !!b && !b.intern && b.customerCodename !== 'Deurverkoop' && kreegOp(b) !== null;
 const metPas = (b) => !!b.customerTier && b.customerTier !== 'guest';
 
 /* De bon zoals de zaak hem aan het eind van `dag` kende, of niets als hij er voor haar nog
@@ -31,7 +34,7 @@ const metPas = (b) => !!b.customerTier && b.customerTier !== 'guest';
    staat er al, en dan verandert zijn betaling van vandaag nog niets. */
 function opDag(b, dag) {
   const later = (t) => !!t && tijdzone.datumIn(new Date(t)) > dag;
-  if (later(b.at) || (b.betaalMoment === 'vooraf' && later(b.paidAt))) return null;
+  if (later(b.at) || later(kreegOp(b))) return null;
   return { ...b, paidAt: later(b.paidAt) ? null : b.paidAt, finishedAt: later(b.finishedAt) ? null : b.finishedAt };
 }
 
@@ -47,3 +50,4 @@ module.exports = (bronnen) => function klanten(code, dag) {
   return boek.klantenboek(z).map((k) => ({ codenaam: k.codenaam, aantal: k.aantal, laatste: k.laatste,
     ...(leden.has(k.codenaam) ? {} : { gast: true }) }));
 };
+module.exports.kreegOp = kreegOp;

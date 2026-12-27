@@ -185,6 +185,28 @@ test('8. vooraf betalen telt alleen als er ooit betaald is, hoe de bon nu ook st
   assert.deepEqual(wie({ ...nooit, betaalMoment: 'achteraf' }, { ...nooit, betaalMoment: 'achteraf', status: 'geweigerd' }), { Order: [2, '2026-12-10', false], Boeking: [2, '2026-12-10', false] });
 });
 
+/* "Gisteren kwam binnen" in de marketingochtend (par. 0.7) telde elke rij van die dag, ook de bestelling van iemand die
+   voor het betalen afhaakte. Die heeft de zaak nooit gekregen (tot 27 december 2026). */
+test('8b. gisteren kwam binnen: wat de zaak die dag echt kreeg, ook als er pas na middernacht vooraf betaald is', () => {
+  const nooit = { paid: false, paidAt: null };
+  const op = (orders, boekingen) => {
+    dbLaag.ordersVanZaak = () => orders; dbLaag.boekingenVanZaak = () => boekingen || [];
+    const { binnen, omzet } = kanalen({ db: () => ({ data: {} }), webmaker: () => null }).zaakKanalen.dagcijfers('ZAAK', DAG);
+    return [binnen, omzet];
+  };
+  const toen = '2026-12-21T11:00:00Z';
+  for (const status of ['wacht-op-betaling', 'geweigerd', 'geannuleerd']) {
+    assert.deepEqual(op([bon('Afgehaakt', toen, { ...nooit, status })], [bon('Afgehaakt', toen, { ...nooit, status })]), [0, 0], status);
+  }
+  assert.deepEqual(op([bon('Nacht', '2026-12-21T22:50:00Z', { paidAt: '2026-12-21T23:10:00Z' })]), [0, 0], 'betaald na middernacht: die telt morgen');
+  assert.deepEqual(op([bon('Nacht', '2026-12-20T22:50:00Z', { paidAt: '2026-12-20T23:10:00Z' })]), [1, 10], 'en die van een nacht eerder telt nu, met zijn geld');
+  assert.deepEqual(op([bon('naloop · Kok', toen, { intern: true, total: 0, betaalMoment: undefined })]), [0, 0], 'een spoedbon van het eigen team');
+  // wat bleef: achteraf betalen telt meteen, een geannuleerde betaalde boeking kwam wel binnen, en een kaartje aan de deur ook
+  assert.deepEqual(op([bon('Achteraf', toen, { ...nooit, betaalMoment: 'achteraf' }), bon('Oud', toen, { betaalMoment: undefined, paidAt: undefined })],
+    [bon('Terug', toen, { ...nooit, paidAt: toen, refunded: true, status: 'geweigerd' }), bon('Deurverkoop', toen, { betaalMoment: 'deur', paidAt: undefined, total: undefined, price: 25 })]), [4, 35]);
+  assert.deepEqual(op([], [bon('Deurverkoop', toen, { ...nooit, betaalMoment: 'deur', status: 'geweigerd' })]), [0, 0], 'aan de deur, en de betaling lukte niet');
+});
+
 test('9. wat niemand zegt blijft dicht: geen opslag is geen leeg klantenboek, en een mailing zonder merk toont geen aantal', () => {
   assert.equal(kanalen({ db: () => null }).zaakKanalen.klanten('ZAAK', DAG), null);
   const brieven = [];

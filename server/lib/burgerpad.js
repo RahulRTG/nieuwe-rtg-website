@@ -29,6 +29,8 @@
    - Het zijn vaste paden. Ze gaan door vastePaden() uit ../web/routeindex.js:
      de router brengt /api/beraad/stem/ bij dezelfde handler, en een letterlijke
      vergelijking schreef daar gewoon de sleutel op.
+   - Het doorgeefjournaal (kern/doorgeefjournaal.js) noemt nooit wie, en krijgt
+     hier alleen de dag: met de milliseconde was hij in de andere sporen te vinden.
    - Niemand stemt hierdoor twee keer. Een dubbele stem wordt geweigerd op de
      stand van het domein zelf en nooit op een spoor.
 

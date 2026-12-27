@@ -4,10 +4,11 @@
 
    Er draait een echte server en er wordt echt gestemd, geantwoord en gemeld.
    Daarna gaat de server uit en lezen wij wat er op SCHIJF staat: de twee
-   ketens die elke schrijfhandeling vastleggen. Wat daar niet in hoort: een
-   sleutel, een tijd die nauwer is dan de dag, een verzoek-id, en een afdruk van
-   het lichaam. Een stem heeft drie mogelijke inhouden, dus zo'n afdruk is na te
-   rekenen; dat doet deze toets ook, met de lichamen die hij zelf verstuurde.
+   ketens die elke schrijfhandeling vastleggen, en het doorgeefjournaal ernaast.
+   Wat daar niet in hoort: een sleutel, een tijd die nauwer is dan de dag, een
+   verzoek-id, en een afdruk van het lichaam. Een stem heeft drie mogelijke
+   inhouden, dus zo'n afdruk is na te rekenen; dat doet deze toets ook, met de
+   lichamen die hij zelf verstuurde.
 
    De laatste toets wist beide sporen helemaal, zet de opslag terug in de vorm van
    voor de reparatie en start opnieuw: wie al stemde of antwoordde, kan het dan
@@ -186,6 +187,16 @@ test('wat geen belofte draagt, blijft herleidbaar, en beide ketens kloppen', () 
     assert.equal(isBurgerpad(pad), false, String(pad));
   for (const pad of BELOOFD.keys()) for (const vorm of [pad, pad + '/', pad + '?x=1'])
     assert.equal(isBurgerpad(vorm), true, vorm);
+});
+
+test('het doorgeefjournaal op schijf kent van een beloofd pad ook alleen de dag', () => {
+  /* Er staat geen mens in, maar wel een regel per verzoek. Met de milliseconde
+     erbij hoeft een lezer alleen te zoeken wie er op dat moment nog meer deed. */
+  const regels = fs.readFileSync(path.join(TMP, 'journaal', 'huidig.log'), 'utf8').trim().split('\n').map(r => JSON.parse(r));
+  const onder = regels.filter(r => isBurgerpad(r.wat));
+  assert.equal(onder.filter(r => r.status === 200).length, verstuurd.length, 'elke handeling onder een belofte staat er wel in');
+  for (const r of onder) { assert.match(r.t, DAG, 'meer dan de dag: ' + JSON.stringify(r)); assert.equal(r.wie, null); }
+  assert.ok(regels.some(r => r.wat === '/api/beraad/lees' && !DAG.test(r.t)), 'de rest houdt zijn tijd');
 });
 
 test('het spoor van tevoren (opzet/kritiekspoor.js) kent geen van deze paden', () => {

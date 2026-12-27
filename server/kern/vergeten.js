@@ -20,6 +20,9 @@
       wij nog kunnen openen.
    5. DE POSITIE IN EEN DOMEIN MET EEN EIGEN DEUR (positie.js). Een rit, een
       SOS, een bezorgpunt: het domein wist, deze route vraagt het.
+   6. WAT ZAKEN VAN DIT LID HEBBEN (zaken.js en zaakboeken.js). Zijn aanmelding
+      voor hun post, zijn vraag in de Mall, zijn beoordeling, zijn offerte: het
+      domein beslist wat van hem is en wat van de zaak.
    En als laatste het account zelf, met de identiteitsmap (account.js).
 
    test/vergeten.test.js en test/vergeten-gezelschap.test.js vegen na afloop door
@@ -42,7 +45,9 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
   const positie = require('./vergeten/positie')(kern);
   const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...aanvraagPrivacy });
   const { wisGesprekkenVan: wisGesprekken, wisSollicitatiechats } = require('./vergeten/gesprekken');
-  const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis });
+  const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis, kern });
+  const { wisBijZaken } = require('./vergeten/zaken')({ db, save });
+  const { wisZaakboeken } = require('./vergeten/zaakboeken')(kern);
   const aanwezigheid = require('./aanwezigheid');
   const pasgeschiedenis = require('./pasgeschiedenis');
 
@@ -65,6 +70,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
        wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing. */
     positie.wisPosities(key, codenaam);
+    wisZaakboeken(key, codenaam); // met dezelfde eis (./vergeten/zaakboeken.js)
     const teWissen = new Set();
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
        zijn spullen, zijn geheugen, zijn eigen Salon-posts. De lijst met takken
@@ -75,20 +81,17 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        weg, de pasovergangen verliezen hun codenaam. Waarom die twee verschillen
        staat bij `vergeet` in elk van beide. */
     if (codenaam) { aanwezigheid.vergeet(codenaam); pasgeschiedenis.vergeet(codenaam); }
-    /* De gesprekken van de communicatiekern. De regel staat apart (./vergeten/
-       gesprekken.js) omdat hij binnen deze functie niet los te toetsen was --
-       en precies daardoor stond hij er eerst helemaal niet: de bezem liep groen
-       over een database waar de berichten van het verwijderde lid nog in
-       stonden. Zie de kop daar voor welke lezing van art. 17 hij volgt. */
-    wisGesprekken(db, key);
+    wisBijZaken(key, codenaam); // aanmeldingen en marketingbalie (./vergeten/zaken.js)
+    /* De gesprekken van de communicatiekern. De regel staat apart omdat hij
+       binnen deze functie niet los te toetsen was; de kop van ./vergeten/
+       gesprekken.js zegt welke lezing van art. 17 hij volgt. */
+    wisGesprekken(db, key, codenaam);
     /* En de schakel van een sollicitatie: het record dat zegt wie er
        solliciteerde. Zie de opmerking bij wisSollicitatiechats(). */
     wisSollicitatiechats(db, key);
-    /* En dan de tweede soort: alles waar het spoor van dit lid in het werk van
-       een ANDER zit -- reacties onder andermans post, sollicitaties, DM's, het
-       aanmeldingsdossier, cadeaukaarten, de bel van de zaak. Daar gaat de
-       persoon eruit en blijft de rest staan. Het oordeel per geval staat bij
-       dat geval in ./vergeten/anoniem.js. */
+    /* En dan de tweede soort: het spoor van dit lid in het werk van een ANDER.
+       De persoon gaat eruit en de rest blijft; het oordeel per geval staat in
+       ./vergeten/anoniem.js. */
     const cn = (function () { try { return liveCodename && liveCodename(sessie); } catch (e) { return null; } })();
     anoniem.anonimiseer(key, cn, sessie);
     /* De snaps en verhalen, de eigen sites, en de kluis. Alle drie dragen bytes

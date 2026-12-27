@@ -1,88 +1,46 @@
 /* Supplier-submodule "prplus": de volle PR-kamer van elke zaak --
-   campagneplanner (Salon-posts en aanbiedingen vooruit plannen; een stille
-   minuutklok publiceert wat rijp is, en elk overzicht publiceert ook lazy),
+   campagneplanner (Salon-posts en aanbiedingen vooruit plannen; ./prplus-klok.js
+   plaatst wat rijp is, elke minuut en bij elk overzicht),
    nieuwsbrief via RTMAIL alleen aan leden die zich bij deze zaak aanmeldden
    voor post (MARKETING.md par. 6.6a: volgen is geen toestemming; op codenaam,
    hoogstens 1 per 7 dagen, met de vaste afmeldregel), en bereik per post uit de bestaande
    Salon-data (geen nieuwe tracking, geen surveillance). */
 module.exports = (kern) => {
-  const { app, db, save, supplierAuth, managerOnly, findSupplier, schoon, logActivity, sseToSupplier, broadcastSync, salonNaarVolgers, crypto, rtmail } = kern;
-  const { salon } = kern.salonZaak;
+  const { app, db, save, supplierAuth, managerOnly, schoon, logActivity, sseToSupplier, crypto, rtmail } = kern;
 
   const bak = code => {
     if (!db.data.campagnes) db.data.campagnes = {};
     if (!db.data.campagnes[code]) db.data.campagnes[code] = [];
     return db.data.campagnes[code];
   };
-  /* KIJKEN ZONDER SCHEPPEN, en dat onderscheid is hier geen netheid.
-
-     `bak()` zet het vak van een zaak neer die er nog geen had. Op de weg die
-     werkelijk een campagne TOEVOEGT hoort dat ook zo; op elke andere weg is het
-     verkeerd. Wie een geplande campagne weghaalt die er niet staat krijgt een
-     404, en dan hoort er niets achter te blijven -- anders zeggen de statuscode
-     en de database twee verschillende dingen over hetzelfde verzoek.
-
-     Bestaat het vak wel, dan geeft dit de ECHTE lijst terug en geen kopie: een
-     splice erop landt gewoon in de opslag. Bestaat het niet, dan krijg je een
-     lege lijst die nergens aan vastzit, en loopt elke zoektocht dood op een
-     nette 404. */
+  /* KIJKEN ZONDER SCHEPPEN. `bak()` zet het vak van een zaak neer; dat hoort alleen op
+     de weg die er een campagne aan TOEVOEGT. Op elke andere weg geeft dit de echte lijst
+     (een splice landt in de opslag) of een lege die nergens aan vastzit: wie een campagne
+     weghaalt die er niet staat krijgt een 404, en dan blijft er ook niets achter.
+     Met PostgreSQL is dit het verschil tussen werken en niet werken: een verzoek dat iets
+     neerzet zonder het op te slaan wordt daar geweigerd (500), en zo was het overzicht
+     dicht voor elke zaak zonder campagne. */
   const kijk = code => (db.data.campagnes && Array.isArray(db.data.campagnes[code])) ? db.data.campagnes[code] : [];
 
-  function publiceer(s, c) {
-    const post = {
-      id: Date.now() + Math.floor(Math.random() * 999),
-      author: s.name, tier: 'partner', partner: true, partnerCode: s.code,
-      place: s.city, visual: null,
-      photo: c.photo || (Number.isInteger(c.photoIndex) && s.photos && s.photos[c.photoIndex]) || null,
-      text: c.tekst, lang: 'nl', at: new Date().toISOString(),
-      baseLikes: 0, likedBy: {}, comments: []
-    };
-    if (c.soort === 'deal') { post.deal = { titel: c.titel, geldigTot: c.geldigTot || null, claims: [] }; post.photo = null; }
-    db.data.posts.unshift(post);
-    salon.kap();
-    c.status = 'geplaatst'; c.geplaatstOp = new Date().toISOString(); c.postId = post.id;
-    salonNaarVolgers(s, c.soort === 'deal' ? c.titel : c.tekst);
-    broadcastSync(['rtg', 'lifestyle', 'business'], 'salon');
-  }
-
-  function publiceerRijp(code) {
-    const s = findSupplier(code);
-    if (!s) return 0;
-    let n = 0;
-    for (const c of bak(code)) if (c.status === 'gepland' && Date.parse(c.publiceerOp) <= Date.now()) { publiceer(s, c); n++; }
-    if (n) save();
-    return n;
-  }
-
-  // de stille minuutklok: ook zonder dat iemand het kantoor opent gaat de
-  // geplande campagne live (unref: houdt het proces niet wakker)
-  const klok = setInterval(() => {
-    try { require('../../kern/dienstidentiteit').alsDienst('prplus', () => { for (const code of Object.keys(db.data.campagnes || {})) publiceerRijp(code); }); } catch (e) {}
-  }, 60000);
-  if (klok.unref) klok.unref();
+  const { publiceerRijp } = require('./prplus-klok')(kern, kijk);
+  const mag = require('./salon/mag')(kern);
+  const { teLang } = require('./salon/postvorm');
 
   // Alleen wie zich bij deze zaak aanmeldde krijgt de brief: dezelfde regel
-  // als de draaiboeken. Het adres loopt via de codenaam uit de ledengids --
-  // de echte naam blijft in de kluis.
+  // als de draaiboeken, en hetzelfde adres (opzet/kanalentoegang.js zaakpost): het
+  // komt van de codenaam zelf. Eerst liep dit langs db.data.memberDir, en die is
+  // met PostgreSQL leeg (kern/gids.js): in productie kreeg niemand de brief.
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
   const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
+  const klein = require('../../kern/kleinaantal');
   // de Email Analyst telt kliks per brief, nooit wie klikte (kern/marketing/kliks.js)
   const kliks = require('../../kern/marketing/kliks')({ db, save });
-  function aangemeldeAdressen(code) {
-    const wie = new Set(aanmelding.aangemeld(code));
-    const uit = [];
-    for (const [key, lid] of Object.entries(db.data.memberDir || {})) {
-      if (!lid || !wie.has(lid.codename)) continue;
-      const rollen = (db.data.accountRollen || {})[key] || [];
-      uit.push(rtmail.adresVoor(rtmail.soortVoor({ tier: lid.tier, rollen }), lid.codename));
-    }
-    return uit;
-  }
+  const aangemeldeAdressen = (code) => aanmelding.aangemeld(code).map((c) => rtmail.normAdres(c)).filter(Boolean);
 
-  app.post('/api/supplier/pr/overzicht', supplierAuth, (req, res) => {
+  app.post('/api/supplier/pr/overzicht', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
-    publiceerRijp(code);
+    await publiceerRijp([code]);
     const bereik = db.data.posts.filter(p => p.partnerCode === code).slice(0, 12).map(p => ({
       id: p.id, at: p.at, tekst: String(p.text || '').slice(0, 90),
       likes: (p.baseLikes || 0) + Object.keys(p.likedBy || {}).length,
@@ -92,26 +50,38 @@ module.exports = (kern) => {
       stemmen: p.poll ? p.poll.opties.reduce((a, o) => a + o.stemmen.length, 0) : undefined
     }));
     const nb = (db.data.nieuwsbrieven || {})[code] || null;
-    res.json({ ok: true, campagnes: bak(code), bereik,
-      nieuwsbrief: { laatste: nb, volgers: aanmelding.aangemeld(req.supplier.code).length,
+    const wie = aanmelding.stand(code); // een aantal, van gisteren, nooit namen (kern/kleinaantal.js)
+    res.json({ ok: true, campagnes: kijk(code), bereik,
+      nieuwsbrief: { laatste: nb && { ...nb, verstuurd: klein.getal(nb.verstuurd), tekst: klein.woorden(nb.verstuurd, 'keer bezorgd') },
+        volgers: klein.getal(wie.length), tekst: klein.woorden(wie.length, 'aangemeld') + ' (stand van gisteren)',
         magWeer: !nb || Date.parse(nb.at) < Date.now() - 7 * 86400000 } });
   });
 
+  /* INPLANNEN VRAAGT WAT PLAATSEN STRAKS OOK VRAAGT (./salon/mag.js), en een te lange tekst
+     wordt geweigerd: een post waar niemand meer naar kijkt mag niet later pas stranden, of
+     zonder zijn laatste zin op De Salon staan. De foto wordt nu vastgelegd en niet haar plek
+     in de lijst: die schuift op zodra de zaak een andere foto weghaalt. */
   app.post('/api/supplier/pr/plan', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
+    const nee = mag(req.supplier);
+    if (nee) return res.status(nee.status).json({ error: nee.error });
     if (kijk(code).filter(c => c.status === 'gepland').length >= 20) return res.status(409).json({ error: 'Maximaal 20 geplande campagnes tegelijk.' });
     const soort = req.body.soort === 'deal' ? 'deal' : 'post';
+    const lang = soort === 'deal' ? teLang(req.body.titel, 'titel') || teLang(req.body.tekst, 'aanbieding') : teLang(req.body.tekst);
+    if (lang) return res.status(lang.status).json({ error: lang.error });
     const tekst = schoon(req.body.tekst, 600);
-    const titel = schoon(req.body.titel, 80);
+    const titel = soort === 'deal' ? schoon(req.body.titel, 80) : '';
     if (!tekst) return res.status(400).json({ error: 'Schrijf eerst een tekst.' });
     if (soort === 'deal' && !titel) return res.status(400).json({ error: 'Geef de aanbieding een titel.' });
     const op = Date.parse(req.body.publiceerOp);
     if (!Number.isFinite(op) || op < Date.now() - 60000) return res.status(400).json({ error: 'Kies een moment in de toekomst.' });
-    const pi = parseInt(req.body.photoIndex, 10);
+    const pi = soort === 'deal' ? NaN : parseInt(req.body.photoIndex, 10);
+    const photo = Number.isInteger(pi) ? (req.supplier.photos || [])[pi] : null;
+    if (Number.isInteger(pi) && !photo) return res.status(400).json({ error: 'Deze foto staat niet op uw pagina. Kies een andere.' });
     const c = { id: crypto.randomBytes(4).toString('hex'), soort, tekst, titel: titel || null,
       geldigTot: /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.geldigTot || '')) ? req.body.geldigTot : null,
-      photoIndex: Number.isInteger(pi) ? pi : null,
+      photo: photo || null,
       publiceerOp: new Date(op).toISOString(), status: 'gepland', door: req.actor.name, at: new Date().toISOString() };
     bak(code).push(c);
     save();
@@ -123,37 +93,44 @@ module.exports = (kern) => {
   app.post('/api/supplier/pr/plan/weg', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     const lijst = kijk(req.supplier.code);
-    const i = lijst.findIndex(c => c.id === req.body.id && c.status === 'gepland');
+    const i = lijst.findIndex(c => c.id === req.body.id && ['gepland', 'tegengehouden'].includes(c.status));
     if (i < 0) return res.status(404).json({ error: 'Geplande campagne niet gevonden.' });
     lijst.splice(i, 1);
     save();
     res.json({ ok: true });
   });
 
+  /* DE BRIEF GAAT HEEL WEG OF NIET. Te lang is een weigering en geen brief zonder einde. En
+     staat er niemand op de lijst, dan is er niets verstuurd: dan gaat ook de rem van zeven
+     dagen niet lopen. Die rem hield tot 22 december 2026 een zaak een week tegen na een
+     brief die niemand kreeg. */
+  const BRIEF = { onderwerp: 120, tekst: 4000, adressen: 5000 };
   app.post('/api/supplier/pr/nieuwsbrief', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
-    if (!db.data.nieuwsbrieven) db.data.nieuwsbrieven = {};
-    const vorige = db.data.nieuwsbrieven[code];
+    const vorige = (db.data.nieuwsbrieven || {})[code];
     if (vorige && Date.parse(vorige.at) > Date.now() - 7 * 86400000)
       return res.status(429).json({ error: 'Hoogstens 1 nieuwsbrief per 7 dagen: zo blijft de brief welkom.' });
-    const onderwerp = schoon(req.body.onderwerp, 120);
-    const tekst = String(req.body.tekst || '').trim().slice(0, 4000);
+    const heel = { onderwerp: String(req.body.onderwerp || '').trim(), tekst: String(req.body.tekst || '').trim() };
+    for (const deel of ['onderwerp', 'tekst']) if (heel[deel].length > BRIEF[deel])
+      return res.status(400).json({ error: (deel === 'tekst' ? 'Een brief' : 'Een onderwerp') + ' is hooguit ' + BRIEF[deel] + ' tekens; dit zijn er ' + heel[deel].length + '. Kort hem in.' });
+    const onderwerp = schoon(heel.onderwerp, BRIEF.onderwerp), tekst = heel.tekst;
     if (!onderwerp || !tekst) return res.status(400).json({ error: 'Geef de brief een onderwerp en een tekst.' });
     const van = rtmail.adresVoor('zaak', code);
     const adressen = aangemeldeAdressen(code);
+    if (!adressen.length) return res.status(409).json({ error: 'Er is nog niemand aangemeld voor post van uw zaak. De brief is niet verstuurd; u kunt hem versturen zodra er aanmeldingen zijn.' });
     const brief = tekst + '\n\n-- \n' + AFMELDREGEL;
-    const ids = [];
-    for (const naar of adressen.slice(0, 5000)) {
-      const m = naar ? rtmail.stuur({ van, naar, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }) : null;
-      if (m && !m.error) ids.push(m.id);
-    }
-    const verstuurd = ids.length;
-    kliks.telMail(code, 'nieuwsbrief:' + new Date().toISOString(), ids, onderwerp);
-    db.data.nieuwsbrieven[code] = { onderwerp, at: new Date().toISOString(), verstuurd, door: req.actor.name };
+    /* De brief gaat naar iedereen of naar niemand (kern/rtmail-bezorg.js). */
+    const r = rtmail.mailing({ van, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }, adressen.slice(0, BRIEF.adressen));
+    if (r.error) return res.status(409).json({ error: r.error });
+    const verstuurd = r.bezorgd;
+    kliks.telMail(code, 'nieuwsbrief:' + new Date().toISOString(), r, onderwerp);
+    if (!db.data.nieuwsbrieven) db.data.nieuwsbrieven = {};
+    db.data.nieuwsbrieven[code] = { onderwerp, at: new Date().toISOString(), verstuurd: klein.getal(verstuurd), door: req.actor.name };
     save();
-    logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + verstuurd + ' aangemelde(n)');
-    res.json({ ok: true, verstuurd, volgers: adressen.length });
+    const tekstAantal = klein.woorden(verstuurd, 'aangemelde leden') + (adressen.length > BRIEF.adressen ? ' (meer kan niet in een brief)' : '');
+    logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + tekstAantal);
+    res.json({ ok: true, verstuurd: klein.getal(verstuurd), volgers: klein.getal(adressen.length), tekst: tekstAantal });
   });
 
 };

@@ -3,6 +3,7 @@
 module.exports = ({ kern, zaakVan, horeca, bezorglaag, beleid, schoon }) => {
   const { app, auth } = kern;
   const etenCapaciteit = require('../../kern/eten/capaciteit');
+  const { vanZaak: reviewsVanZaak } = require('../../kern/ervaring/beoordelingen');
   app.post('/api/gast/bezorg/kaart', auth, (req, res) => {
     const s = zaakVan(req, res); if (!s) return;
     const kaart = kern.gastKaartVanZaak(s.code);
@@ -16,7 +17,7 @@ module.exports = ({ kern, zaakVan, horeca, bezorglaag, beleid, schoon }) => {
     };
     const fotos = (Array.isArray(s.photos) ? s.photos : []).slice(0, 6);
     if (s.salon && s.salon.foto && !fotos.includes(s.salon.foto) && fotos.length < 6) fotos.push(s.salon.foto);
-    const recent = (kern.db.data.reviews || []).filter(r => r.supplierCode === s.code).slice(0, 5)
+    const recent = reviewsVanZaak(kern.db, s.code).slice(0, 5)
       .map(r => ({ codenaam: schoon(r.codename, 40), score: Math.max(1, Math.min(5, Number(r.score) || 1)),
         tekst: schoon(r.tekst, 300), at: r.at,
         reactie: r.reactie ? { tekst: schoon(r.reactie.tekst, 400), at: r.reactie.at } : null }));

@@ -19,8 +19,9 @@
    Delivery en de Kickoff Writer het over. */
 'use strict';
 
-const PER_KEER = 20;
-const MAX_TEKST = 400;
+const telling = require('./telling');
+const { EERDER } = telling;
+const MAX_TEKST = require('./uitgangregels').LENGTE.aanvragen;
 
 function openerTekst(a, vorm) {
   const u = vorm !== 'je';
@@ -37,16 +38,14 @@ module.exports = ({ dossier, balie, bron }) => {
       .filter((v) => v.aanvraag && v.status === 'wacht').map((v) => v.aanvraag.id));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0;
+    const t = telling();
     for (const a of aanvragen(code)) {
       if (a.status !== 'open' || a.eigen) continue;
-      if (wacht.has(a.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const r = balie.voorstel(code, { soort: 'opener', uitgang: 'aanvragen', agent: 'opener-writer',
-        concept: openerTekst(a, vorm).slice(0, MAX_TEKST) }, 'opener-writer',
-        { aanvraag: a.id, klant: a.van, omschrijving: a.wat });
-      if (r.ok) gemaakt++; else overgeslagen++;
+      t.leg(wacht.has(a.id) ? 'er al een reactie op de balie wacht' : balie.isGewist(code, 'aanvragen', a.id) ? EERDER : null,
+        () => balie.voorstel(code, { soort: 'opener', uitgang: 'aanvragen', agent: 'opener-writer', concept: openerTekst(a, vorm) }, 'opener-writer',
+          { aanvraag: a.id, klant: a.van, omschrijving: a.wat }));
     }
-    return { ok: true, gemaakt, overgeslagen,
+    return { ok: true, ...t.uit(),
       grens: 'Alleen vragen die leden zelf in de Mall stelden en die bij uw vak en werkgebied passen. Niemand wordt koud benaderd.' };
   }
   return { openers, openerTekst, MAX_TEKST };

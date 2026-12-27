@@ -5,6 +5,8 @@ module.exports = (ctx) => {
     orderMetRef, boekingMetRef, id, nu, rond, trustPlane } = ctx;
 
   const { observe, metricTimer, finish } = require('../trust-meting')(trustPlane);
+  // een gewiste beoordeling telt mee en staat op geen lijst (../beoordelingen.js)
+  const { vanZaak } = require('../beoordelingen');
 
   /* ---- 3. reviews ----
      Een review kan pas na een geslaagde afronding, een per dienst. Het
@@ -60,7 +62,7 @@ module.exports = (ctx) => {
   }
   function reviewsVoor(code) {
     const c = String(code || '').trim().toUpperCase();
-    const recent = (db.data.reviews || []).filter(r => r.supplierCode === c).slice(0, 20)
+    const recent = vanZaak(db, c).slice(0, 20)
       .map(r => ({ codename: r.codename, score: r.score, tekst: r.tekst, at: r.at, reactie: r.reactie || null }));
     return { rating: ratingVan(c), reviews: recent };
   }
@@ -68,7 +70,7 @@ module.exports = (ctx) => {
   /* de zaak reageert op een review: een keer, zichtbaar voor iedereen die de
      reviews bekijkt, en de gast krijgt er een nette melding van */
   function reviewReageer(s, reviewId, tekst) {
-    const r = (db.data.reviews || []).find(x => x.id === reviewId && x.supplierCode === s.code);
+    const r = vanZaak(db, s.code).find(x => x.id === reviewId);
     if (!r) return { status: 404, error: 'Review niet gevonden.' };
     tekst = String(tekst || '').replace(/[<>]/g, '').trim().slice(0, 400);
     if (!tekst) return { status: 400, error: 'Schrijf eerst een reactie.' };

@@ -15,6 +15,7 @@ const { maakBtwTelling, periodeVak, vorigeBtwPeriode } = require('./fiscaal/btwt
 module.exports = ({ rtmail, db, nu }) => {
   const klok = () => (nu ? nu() : new Date().toISOString()).slice(0, 10);
   const telling = db ? maakBtwTelling({ db }) : null;
+  const lees = (dag) => String(dag).slice(0, 10).split('-').map(Number).reverse().join('-'); // 2027-01-05 wordt 5-1-2027
   // Een nieuw lid krijgt meteen een welkom in zijn eigen RTMAIL-postvak. Geeft
   // het bezorgde bericht terug (of null als er geen bruikbaar adres is).
   function welkomLid({ codename, wereld } = {}) {
@@ -44,7 +45,9 @@ module.exports = ({ rtmail, db, nu }) => {
   // postvak van beide kanten -- de verkoper (zaak) en de koper (lid op codenaam,
   // of een andere zaak). De factuur zelf staat al in de facturen-app; RTMAIL is
   // het seintje. Bedragen worden in hele euro's afgerond in het onderwerp.
-  function factuurGeboekt({ verkoperCode, verkoperNaam, koperCodenaam, koperZaakCode, nummer, totaal } = {}) {
+  // `openTot` is de vervaldatum van een factuur die nog open staat: dan staat er
+  // tot wanneer, en niet dat het de klant vrij staat. Er kan een herinnering komen.
+  function factuurGeboekt({ verkoperCode, verkoperNaam, koperCodenaam, koperZaakCode, nummer, totaal, openTot } = {}) {
     const nr = nummer ? ('#' + String(nummer).slice(0, 40)) : 'een factuur';
     const bedrag = (totaal != null && isFinite(totaal)) ? ' (EUR ' + Number(totaal).toFixed(2) + ')' : '';
     const uit = [];
@@ -54,7 +57,8 @@ module.exports = ({ rtmail, db, nu }) => {
     const koper = koperCodenaam || koperZaakCode;
     if (koper) uit.push(rtmail.systeemStuur(rtmail.normAdres(koper),
       'Nieuwe factuur ' + nr, 'Er is een nieuwe factuur ' + nr + bedrag + ' van ' + (verkoperNaam ? String(verkoperNaam).slice(0, 60) : 'een RTG-partner') +
-      '. Je vindt hem in de facturen-app. Betalen doe je zelf, wanneer het jou uitkomt.', 'factuur'));
+      '. Je vindt hem in de facturen-app. ' + (openTot ? 'Te betalen uiterlijk ' + lees(openTot) + '; RTG schrijft niets af, betalen doe je zelf.'
+        : 'Betalen doe je zelf, wanneer het jou uitkomt.'), 'factuur'));
     return uit.filter(Boolean);
   }
 

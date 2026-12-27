@@ -42,11 +42,17 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
     if (!s.vakken || typeof s.vakken !== 'object') s.vakken = {};
     return s;
   }
+  /* Kijken schept niets: een leeg postvak openen of een onbekend concept zoeken laat geen
+     bak achter. Op PostgreSQL is zo'n ongevraagde bak een geweigerd antwoord (./eigencollectie.js). */
+  function kijk() {
+    const s = eigenC.kijk('rtmailSchrijf');
+    return { concepten: Array.isArray(s.concepten) ? s.concepten : [], vakken: s.vakken && typeof s.vakken === 'object' ? s.vakken : {} };
+  }
   // de instellingen van EEN postvak; leeg is de standaard, niet een fout
   function vakInst(adres, maken) {
     const k = busVan(adres);
     if (!k) return null;
-    const s = S();
+    const s = maken ? S() : kijk();
     if (!s.vakken[k]) {
       if (!maken) return { handtekening: '', afwezig: null, aliassen: [] };
       s.vakken[k] = { handtekening: '', afwezig: null, aliassen: [], beantwoord: {} };
@@ -56,11 +62,11 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
 
   /* ---------- concepten ---------- */
   function bewaar(adres, { id, naar, onderwerp, tekst, antwoordOp, plan } = {}) {
-    const s = S();
     const eigen = busVan(adres);
     if (!eigen) return { error: 'Dit postvak is niet te bepalen.' };
+    if (id && !kijk().concepten.some(x => x.id === id && x.bus === eigen)) return { error: 'Dit concept bestaat niet in dit postvak.' };
+    const s = S();
     let c = id ? s.concepten.find(x => x.id === id && x.bus === eigen) : null;
-    if (id && !c) return { error: 'Dit concept bestaat niet in dit postvak.' };
     if (!c) {
       if (s.concepten.filter(x => x.bus === eigen).length >= MAX_CONCEPTEN)
         return { error: 'U heeft ' + MAX_CONCEPTEN + ' concepten open staan; ruim er eerst een op.' };
@@ -88,10 +94,10 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
     tekst: c.tekst || '', antwoordOp: c.antwoordOp || null, plan: c.plan || null,
     at: c.at, gewijzigd: c.gewijzigd || c.at });
 
-  const concepten = (adres) => S().concepten.filter(c => c.bus === busVan(adres)).map(publiekConcept);
+  const concepten = (adres) => kijk().concepten.filter(c => c.bus === busVan(adres)).map(publiekConcept);
 
   function gooiWeg(adres, id) {
-    const s = S();
+    const s = kijk();
     const i = s.concepten.findIndex(c => c.id === id && c.bus === busVan(adres));
     if (i < 0) return { error: 'Dit concept bestaat niet in dit postvak.' };
     s.concepten.splice(i, 1);
@@ -103,7 +109,7 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
      zodat een bericht uit de app en een bericht uit een gepland concept
      dezelfde ondertekening dragen. */
   function verstuur(adres, id, bron) {
-    const s = S();
+    const s = kijk();
     const c = s.concepten.find(x => x.id === id && x.bus === busVan(adres));
     if (!c) return { error: 'Dit concept bestaat niet in dit postvak.' };
     if (!c.naar) return { error: 'Aan wie moet dit bericht?' };
@@ -123,7 +129,7 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
   function losMaken(adres, bron) {
     const eigen = busVan(adres);
     const t = nu();
-    const klaar = S().concepten.filter(c => c.bus === eigen && c.plan && c.plan <= t);
+    const klaar = kijk().concepten.filter(c => c.bus === eigen && c.plan && c.plan <= t);
     const uit = [];
     for (const c of klaar) {
       const r = verstuur(adres, c.id, bron);
@@ -138,9 +144,9 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
      zich gedraagt. De gedeelde hulpjes gaan mee naar binnen, zodat er geen
      tweede versie van busVan of vakInst ontstaat (LAT.md regel 4). */
   const inst = require('./rtmail-inst')({ save, rtmail, vrij, nu, busVan, vakInst, kap,
-    alleVakken: () => S().vakken, teamOpAdres });
+    alleVakken: () => kijk().vakken, teamOpAdres });
   const { instellingen, zetHandtekening, zetAfwezig, zetAlias, afwezigAntwoord, aliasDoel } = inst;
 
-  return { bewaar, concepten, gooiWeg, verstuur, losMaken,
+  return { bewaar, concepten, gooiWeg, verstuur, losMaken, vergeet: require('./rtmail-schrijf-vergeten')({ eigenC, busVan }),
     instellingen, zetHandtekening, zetAfwezig, zetAlias, afwezigAntwoord, aliasDoel, aliassenVan: (a) => instellingen(a).aliassen };
 };

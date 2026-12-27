@@ -34,8 +34,9 @@ test('versie, verkoper, datums, herhaalde bankreferentie en legacy-afboeking zij
 test('debiteur en crediteur lezen hetzelfde restbedrag; betwist deel is geen verwachte kasontvangst', () => {
   const { f, doe } = fixture(); doe(); doe({ soort: 'betwisting', bedragMinor: 3000 });
   const db = { data: { facturen: [f], suppliers: [{ code: 'S' }, { code: 'K' }] } }, t = Date.parse('2026-12-12T12:00:00Z');
-  const deb = require('../server/kern/onderneming/debiteuren')({ db }).debiteuren({ supplierCode: 'S' }, t);
-  const cred = require('../server/kern/onderneming/crediteuren')({ db }).crediteuren({ supplierCode: 'K' }, t);
+  const zaakVan = o => db.data.suppliers.find(s => s.code === o.supplierCode);   // de zaak van een beheerder, zoals kern/onderneming/zaakband.js hem geeft
+  const deb = require('../server/kern/onderneming/debiteuren')({ db, zaakVan }).debiteuren({ supplierCode: 'S' }, t);
+  const cred = require('../server/kern/onderneming/crediteuren')({ db, zaakVan }).crediteuren({ supplierCode: 'K' }, t);
   assert.equal(deb.bedrag, 80); assert.equal(cred.bedrag, 80);
   const kas = require('../server/kern/onderneming/kas')({ save() {} }).kas13Weken({}, deb, { alle: [] }, null, t);
   assert.equal(kas.weken[1].inkomend, 50); assert.equal(kas.betwist, 30);

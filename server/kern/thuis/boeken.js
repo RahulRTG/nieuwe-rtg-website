@@ -4,6 +4,7 @@
    en check-uit met een geplande uitbetaling. Nooit de belofte dat een
    betaling al verwerkt is. Krijgt de gedeelde ctx. */
 const herhaal = require('./herhaal');
+const annuleren = require('./annuleren');
 module.exports = (ctx) => {
   const { save, crypto, schoon, huizen, boekingen, TYPES, ANNULERING, geldigeDatum,
     nachten, vrij, nu, reiswijzer, ratingVan, gastScore, superhost, hostNaam } = ctx;
@@ -132,23 +133,14 @@ module.exports = (ctx) => {
     return { ok: true, boeking: gastZicht(b) };
   }
 
-  // annuleren volgens het beleid van het huis; terugPct is registratief
+  // annuleren volgens het beleid van het huis (./annuleren.js)
   function annuleer(codenaam, ref) {
     const b = boekingen().find(x => x.ref === String(ref || ''));
     if (!b || b.gast !== codenaam) return { status: 404, error: 'Deze boeking is er niet.' };
-    if (!['aangevraagd', 'bevestigd'].includes(b.status)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
-    const h = huizen()[b.huisId];
-    const dagenVooraf = Math.floor((new Date(b.van) - Date.now()) / 86400000);
-    const beleid = h ? h.annulering : 'flex';
-    let terugPct = 0;
-    if (b.status === 'aangevraagd') terugPct = 100;
-    else if (beleid === 'flex') terugPct = dagenVooraf >= 1 ? 100 : 50;
-    else if (beleid === 'gemiddeld') terugPct = dagenVooraf >= 5 ? 100 : 50;
-    else terugPct = dagenVooraf >= 7 ? 50 : 0;
-    b.status = 'geannuleerd';
-    b.terugPct = terugPct;
+    if (!annuleren.nogOpen(b)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
+    const beleid = annuleren.laatVervallen(b, huizen()[b.huisId]);
     save();
-    return { ok: true, ref: b.ref, terugPct, beleid: ANNULERING[beleid] };
+    return { ok: true, ref: b.ref, terugPct: b.terugPct, beleid: ANNULERING[beleid] };
   }
 
   function checkin(codenaam, ref) {

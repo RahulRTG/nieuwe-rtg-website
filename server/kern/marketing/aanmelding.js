@@ -21,12 +21,14 @@
    Het journaal is van het lid; een zaak leest het niet. Een herhaling die niets
    verandert, schrijft ook geen regel.
 
-   Dit bestand bezit `zaakpost` en `zaakpostjournaal`; lezen schept niets. */
+   Dit bestand bezit `zaakpost` en `zaakpostjournaal`; lezen schept niets.
+   Bij "verwijder mijn gegevens" gaan beide weg (`vergeet`). */
 'use strict';
 
 const MAX_PER_LID = 500;
 const MAX_JOURNAAL = 2000;
 const keten = require('../../lib/keten');
+const tijdzone = require('../tijdzone');
 
 module.exports = ({ db, save }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/aanmelding', bezit: { zaakpost: 'kaart', zaakpostjournaal: 'kaart' } });
@@ -66,10 +68,21 @@ module.exports = ({ db, save }) => {
   }
 
   /* De codenamen die NU aangemeld zijn voor deze zaak. Alleen voor de uitgang
-     bij het verzenden en voor de telling; nooit naar een scherm van de zaak. */
+     bij het verzenden; nooit naar een scherm van de zaak. */
   function aangemeld(zaakCode) {
     const per = eigen.kijk('zaakpost')[schoon(zaakCode)] || {};
     return Object.keys(per).filter((c) => per[c] && per[c].aan).sort();
+  }
+
+  /* HOEVEEL HET ER ZIJN, voor een scherm van de zaak: de stand aan het eind van
+     GISTEREN (MARKETING.md par. 3.3). Het totaal van nu verspringt als iemand zich
+     in de zaak aanmeldt, en dan weet zij wie dat was. Wie zich vandaag aanmeldde
+     staat er dus nog niet in, en wie zich vandaag afmeldde nog wel; de post zelf
+     volgt `aangemeld`. Ook hier geldt: alleen het aantal gaat naar een scherm. */
+  function stand(zaakCode) {
+    const per = eigen.kijk('zaakpost')[schoon(zaakCode)] || {}, vandaag = tijdzone.datumIn(datum());
+    const eerder = (t) => !t || tijdzone.datumIn(new Date(t)) < vandaag;
+    return Object.keys(per).filter((c) => per[c] && eerder(per[c].op) && (per[c].aan || !eerder(per[c].af))).sort();
   }
 
   /* De stand van het toestemmingsjournaal van een lid: hoeveel regels en of de keten klopt. */
@@ -79,5 +92,38 @@ module.exports = ({ db, save }) => {
     return { regels: rij.length, klopt: !!(v && v.ok) };
   }
 
-  return { zet, aanmeldingenVan, aangemeld, journaalVan };
+  /* RECHT OP INZAGE (AVG art. 15): alles wat hier over dit lid staat, voor de
+     uitvoer van zijn gegevens (kern/identiteit/gegevensuitvoer.js). Ook een zaak
+     waar hij zich weer voor afmeldde, met beide data. Het journaal gaat mee met
+     zijn hashes, zodat hij de keten zelf kan narekenen. */
+  function inzageVan(codenaam) {
+    const c = schoon(codenaam), per = eigen.kijk('zaakpost'), boek = eigen.kijk('zaakpostjournaal');
+    const journaal = c && Object.hasOwn(boek, c) ? [...boek[c]] : [];
+    return {
+      aanmeldingen: Object.keys(per).filter((z) => c && Object.hasOwn(per[z] || {}, c)).sort()
+        .map((zaak) => ({ zaak, aan: !!per[zaak][c].aan, op: per[zaak][c].op || null, af: per[zaak][c].af || null })),
+      journaal, journaalKeten: { top: keten.top(journaal), ...keten.verifieer(journaal) }
+    };
+  }
+
+  /* RECHT OP VERGETELHEID (AVG art. 17). De aanmeldingen gaan weg EN het
+     journaal: het bewijs van toestemming is van het lid en heeft zonder lid geen
+     doel. Bleef het staan, dan telde een zaak een verwijderd lid mee, en kreeg
+     een later lid dat dezelfde codenaam trekt aanmeldingen die het nooit gaf.
+     Geen save(): kern/vergeten.js legt een wissing in een keer vast. */
+  function vergeet(codenaam) {
+    const c = schoon(codenaam);
+    if (!c) return 0;
+    let weg = 0;
+    for (const zaak of Object.keys(eigen.kijk('zaakpost'))) {
+      const per = eigen.bak('zaakpost')[zaak];
+      if (!per || !Object.hasOwn(per, c)) continue;
+      delete per[c]; weg++;
+      if (!Object.keys(per).length) delete eigen.bak('zaakpost')[zaak];
+    }
+    if (Object.hasOwn(eigen.kijk('zaakpostjournaal'), c)) { delete eigen.bak('zaakpostjournaal')[c]; weg++; }
+    return weg;
+  }
+
+  return { zet, aanmeldingenVan, aangemeld, stand, journaalVan, inzageVan, vergeet };
 };

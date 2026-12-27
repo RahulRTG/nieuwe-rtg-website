@@ -122,6 +122,7 @@ test('3. de uitvoer gaat er weer in, en levert dezelfde catalogus op', async () 
   assert.equal(in1.status, 200);
   assert.notEqual(in1.body.werkruimte, ruimte, 'een NIEUWE werkruimte, nooit over de bestaande heen');
   assert.ok(in1.body.beheerToken && in1.body.beheerToken !== beheer, 'met een eigen beheer-token');
+  assert.deepEqual(in1.body.nietTeruggezet, [], 'er hing niets aan, dus er is niets opnieuw te kiezen');
 
   // en nu de echte proef: de herstelde werkruimte opnieuw exporteren
   const opnieuw = await api('/api/tenant/export',

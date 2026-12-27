@@ -29,7 +29,7 @@ test('een lege uitgavenlijst creëert geen financiële administratie', () => {
   const w = bewaak(origineel, pogingen);
   require('../server/bedrijf/uitgave')({ app: { post: (pad, fn) => routes.set(pad, fn) },
     werkPoort: () => ({ w }), startBron() {},
-    betaalwijze: () => ({ wijze: 'extern' }), tekenwijze: () => ({ wijze: 'versmallen' }),
+    betaalwijze: () => ({ wijze: 'extern' }), tekenwijze: () => ({ wijze: 'versmallen' }), zaakLeest: () => ({ stand: 'uit' }), entiteitKeuze: () => null,
     save: () => { throw Error('Lezen vraagt opslag'); } });
   let antwoord;
   routes.get('/api/bedrijf/uitgaven')({ body: {} }, { json: b => { antwoord = b; } });

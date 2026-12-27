@@ -41,8 +41,10 @@ function maakEconomie({ db, save, klok }) {
     if (!db.data.economie || typeof db.data.economie !== 'object') db.data.economie = {};
     return db.data.economie;
   }
+  /* Lezen maakt niets aan (kern/eigenvak.js). */
+  const kijkD = () => (db.data.economie && typeof db.data.economie === 'object' ? db.data.economie : {});
 
-  const ctx = { db, save, nu, d };
+  const ctx = { db, save, nu, d, kijkD };
   const rel = require('./relaties')(ctx);
   ctx.relatieVoor = rel.relatieVoor;
   /* VOOR de firewall: die vraagt in welke wereld een drager woont, en dat is

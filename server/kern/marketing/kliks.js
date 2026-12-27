@@ -3,28 +3,33 @@
    Besluit van de eigenaar: kliks tellen per MAIL, nooit wie klikte; opens
    worden niet gemeten (een opens-pixel is volgen). Een mail die de zaak via de
    balie of de PR Plus-nieuwsbrief verstuurde, wordt hier bij verzending
-   geregistreerd met de ids van de afgeleverde berichten. Klikt een lid in de
-   RTMAIL-lezer op een link in zo'n bericht, dan meldt de lezer dat met een POST
-   (een GET die schrijft is in dit huis een fout); hier gaat de teller van die
-   mail en die link een omhoog. Het bericht-id wijst naar de mail, niet naar een
-   persoon, en er wordt niets over de klikker bewaard.
+   geregistreerd met het nummer van haar mailing en het aantal brieven
+   (../rtmail-bezorg.js), niet met een lijst van brieven: hoeveel ontvangers er
+   ook waren, elke klik telt. Klikt een lid in de RTMAIL-lezer op een link in
+   zo'n bericht, dan meldt de lezer dat met een POST (een GET die schrijft is in
+   dit huis een fout); hier gaat de teller van die mail en die link een omhoog.
+   Het nummer wijst naar de mail, niet naar een persoon, en er wordt niets over
+   de klikker bewaard. Mail van voor 22 december 2026 staat er nog per bericht in.
 
    Wat dit NIET meet, staat erbij: wie klikte, hoe vaak dezelfde persoon klikte,
    en of iemand de mail las zonder te klikken. Een lid dat vaak klikt, telt vaak. */
 'use strict';
 
-const MAX_MAILS = 200, MAX_BERICHTEN = 1000, MAX_LINKS = 40;
+const klein = require('../kleinaantal');
+const MAX_MAILS = 200, MAX_LINKS = 40;
 
 module.exports = ({ db, save }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/kliks',
     bezit: { marketingkliks: 'kaart', marketingklikindex: 'kaart' } });
-  function telMail(code, ref, berichtIds, titel) {
-    const z = String(code || ''), r = String(ref || '');
-    const ids = (Array.isArray(berichtIds) ? berichtIds : []).map(String).filter(Boolean).slice(0, MAX_BERICHTEN);
-    if (!z || !r || !ids.length) return { ok: true, geregistreerd: 0 };
+  /* `mailing` is de uitslag van rtmail.mailing: { zending, bezorgd }.
+     `aantalDicht`: van deze mailing mag de zaak het aantal niet weten (./draaiboeken.js). */
+  function telMail(code, ref, mailing, titel, aantalDicht) {
+    const z = String(code || ''), r = String(ref || ''), { zending, bezorgd } = mailing || {};
+    if (!z || !r || !zending || !(bezorgd > 0)) return { ok: true, geregistreerd: 0 };
     const alles = eigen.bak('marketingkliks');
     const per = (alles[z] = alles[z] || {});
-    per[r] = { titel: String(titel || '').slice(0, 160), op: new Date().toISOString(), ontvangers: ids.length, kliks: 0, perLink: {} };
+    per[r] = { titel: String(titel || '').slice(0, 160), op: new Date().toISOString(), ontvangers: bezorgd, kliks: 0, perLink: {},
+      ...(aantalDicht ? { aantalDicht: true } : {}) };
     const keys = Object.keys(per);
     const index = eigen.bak('marketingklikindex');
     if (keys.length > MAX_MAILS) {
@@ -32,12 +37,12 @@ module.exports = ({ db, save }) => {
       for (const k of weg) delete per[k];
       for (const [id, w] of Object.entries(index)) if (w.zaak === z && weg.has(w.ref)) delete index[id];
     }
-    for (const id of ids) index[id] = { zaak: z, ref: r };
+    index[zending] = { zaak: z, ref: r };
     save();
-    return { ok: true, geregistreerd: ids.length };
+    return { ok: true, geregistreerd: bezorgd };
   }
-  function klik(berichtId, url) {
-    const w = eigen.kijk('marketingklikindex')[String(berichtId || '')];
+  function klik(berichtId, url, zending) {
+    const w = eigen.kijk('marketingklikindex')[String(zending || berichtId || '')];
     if (!w) return { ok: true, geteld: false };
     const per = eigen.bak('marketingkliks')[w.zaak] || {};
     const m = per[w.ref];
@@ -50,11 +55,20 @@ module.exports = ({ db, save }) => {
   }
   function perMail(code) {
     const per = eigen.kijk('marketingkliks')[String(code || '')] || {};
-    const mails = Object.entries(per).map(([ref, m]) => ({ ref, titel: m.titel, op: m.op, ontvangers: m.ontvangers, kliks: m.kliks,
-      perLink: Object.entries(m.perLink).map(([url, n]) => ({ url, kliks: n })).sort((a, b) => b.kliks - a.kliks) }))
+    /* Onder de vijf ontvangers ook geen kliks: een klik bij een mail aan een
+       iemand zegt wie er klikte (../kleinaantal.js). Is het aantal zelf dicht, dan
+       altijd: kliks die er soms wel en soms niet staan, zeggen anders of het er vijf waren. */
+    const mails = Object.entries(per).map(([ref, m]) => {
+      const dicht = m.aantalDicht || klein.klein(m.ontvangers), kliks = m.kliks + (m.kliks === 1 ? ' klik' : ' kliks');
+      return { ref, titel: m.titel, op: m.op, ontvangers: m.aantalDicht ? null : klein.getal(m.ontvangers), kliks: dicht ? null : m.kliks,
+        tekst: m.aantalDicht ? 'kliks blijven dicht: ' + klein.TE_WEINIG
+          : (dicht ? 'kliks blijven dicht' : kliks) + ' bij ' + klein.woorden(m.ontvangers, 'ontvangers'),
+        perLink: dicht ? [] : Object.entries(m.perLink).map(([url, n]) => ({ url, kliks: n })).sort((a, b) => b.kliks - a.kliks) };
+    })
       .sort((a, b) => String(b.op).localeCompare(String(a.op)));
     return { ok: true, mails,
-      nietGemeten: 'Wie klikte, hoe vaak dezelfde persoon klikte, en of een mail gelezen werd zonder klik: dat meten we niet.' };
+      nietGemeten: 'Wie klikte, hoe vaak dezelfde persoon klikte, en of een mail gelezen werd zonder klik: dat meten we niet. ' +
+        'Bij minder dan ' + klein.MIN + ' ontvangers, of een draaiboek met maar een paar klanten binnen of juist buiten de regel, tonen we ook geen kliks.' };
   }
   return { telMail, klik, perMail };
 };

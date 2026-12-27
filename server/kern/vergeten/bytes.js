@@ -26,7 +26,7 @@ module.exports = function maakBytes({ db, media, bestanden }) {
      db.data.posts worden gefilterd; daarna is de link weg. */
   function noteerPostBeelden(key, uit) {
     for (const p of db.data.posts || []) {
-      if (p.authorKey !== key) continue;
+      if (!p || p.authorKey !== key) continue;
       noteer(p.photo, uit);
       noteer(p.visual, uit);
       for (const m of p.media || []) noteer(m && m.src, uit);
@@ -87,10 +87,14 @@ module.exports = function maakBytes({ db, media, bestanden }) {
   }
 
   /* En dan de bytes zelf. Bewust per bestand foutbestendig: een enkel mislukt
-     bestand (S3 even onbereikbaar) mag de rest niet tegenhouden. */
+     bestand (S3 even onbereikbaar) mag de rest niet tegenhouden. Een domein met
+     een eigen map (kern/theater/vergeten.js) geeft in plaats van een verwijzing
+     de functie mee die het bestand weghaalt. */
   async function wisMedia(uit) {
-    if (!media || typeof media.verwijder !== 'function') return;
-    for (const ref of uit) { try { await media.verwijder(ref); } catch (e) {} }
+    const kan = !!media && typeof media.verwijder === 'function';
+    for (const ref of uit) {
+      try { if (typeof ref === 'function') await ref(); else if (kan) await media.verwijder(ref); } catch (e) {}
+    }
   }
 
   return { noteerPostBeelden, wisSnapsEnVerhalen, wisSites, wisKluis, wisMedia };

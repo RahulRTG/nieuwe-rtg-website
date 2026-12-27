@@ -35,14 +35,10 @@ const MAX_CENTEN = 100000000;   // een miljoen euro: grens op het doel
 const euro = (centen) => (Number(centen) / 100).toFixed(2).replace('.', ',') + ' euro';
 
 module.exports = (ctx) => {
-  const { d, save, nu, meter, overzicht } = ctx;
+  const { save, nu, meter, overzicht } = ctx;
 
-  function bak() {
-    const k = d();
-    if (!k.grenzen || typeof k.grenzen !== 'object') k.grenzen = {};
-    return k.grenzen;
-  }
-  const rij = (drager) => bak()[String(drager || '')] || null;
+  const { kijk, bak } = require('../eigenvak')(ctx, 'grenzen');
+  const rij = (drager) => kijk()[String(drager || '')] || null;
 
   const bedrag = (x) => {
     if (x == null || x === '') return null;

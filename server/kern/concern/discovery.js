@@ -16,7 +16,7 @@
 const RV = require('../onderneming/rechtsvorm');
 
 module.exports = (ctx) => {
-  const { schoon, entiteitVind, entiteitBeeld, ondernemingVind, findSupplier } = ctx;
+  const { schoon, entiteitVind, entiteitBeeld, ondernemingVind, ondernemingZaak } = ctx;
 
   /* ---- DISCOVERY: uit wat RTG al weet ----
 
@@ -26,13 +26,15 @@ module.exports = (ctx) => {
 
      LEEST ALLEEN WAT VAN DEZE AANVRAGER IS. De onderneming en de zaken komen
      uit zijn eigen bezit; er wordt niets over andermans bedrijf voorgesteld,
-     ook niet als de namen op elkaar lijken. */
+     ook niet als de namen op elkaar lijken. Een zaak telt daarom alleen mee
+     zolang hij er beheerder is (../onderneming/zaakband.js); een entiteit naar
+     de zaak van zijn oude werkgever is geen voorstel dat klaar hoort te staan. */
   function discovery(eigenaar, ondernemingId) {
     const o = ondernemingVind ? ondernemingVind(String(ondernemingId || '')) : null;
     if (!o || o.eigenaar !== eigenaar) {
       return { status: 404, error: 'Deze onderneming staat niet op uw naam.' };
     }
-    const zaak = o.supplierCode ? findSupplier(o.supplierCode) : null;
+    const zaak = typeof ondernemingZaak === 'function' ? ondernemingZaak(o) : null;
     const i = o.intake || { idee: {} };
 
     const voorstel = {
@@ -72,7 +74,8 @@ module.exports = (ctx) => {
       rechtsvorm: b.rechtsvorm !== undefined ? b.rechtsvorm : d.voorstel.rechtsvorm, wie: eigenaar });
     if (!r.ok) return r;
     const e = entiteitVind(r.entiteit.id);
-    const gedaan = { entiteit: e.id, vestigingen: 0, registratie: false };
+    const gedaan = { entiteit: e.id, vestigingen: 0, zaken: 0, registratie: false };
+    const nietGelukt = [];
 
     if (d.voorstel.registratie) {
       const reg = ctx.entiteitRegistratie(e, { nummer: d.voorstel.registratie, bronSoort: 'mens', wie: eigenaar });
@@ -83,14 +86,18 @@ module.exports = (ctx) => {
       if (!nv.ok) continue;
       gedaan.vestigingen++;
       /* De zaak wordt HIER aangewezen zonder extra bewijsvraag, en dat mag: de
-         onderneming is al van deze aanvrager (dat is hierboven gecontroleerd) en
-         de zaak hangt al aan die onderneming. Het bewijs is dus al geleverd,
-         een niveau lager. */
-      if (v.unit) ctx.vestigingUnit(ctx.vestigingVind(nv.vestiging.id), v.unit, () => true);
+         onderneming is van deze aanvrager en hij is NU beheerder van de zaak die
+         eraan hangt. Allebei zijn hierboven, in dit zelfde verzoek, nagevraagd. */
+      if (!v.unit) continue;
+      const u = ctx.vestigingUnit(ctx.vestigingVind(nv.vestiging.id), v.unit, () => true);
+      if (u.ok) gedaan.zaken++;
+      else nietGelukt.push('Uw zaak hangt nog niet aan de vestiging ' + v.naam + '. ' + u.error + ' ' + (u.uitleg || ''));
     }
-    ctx.entiteitOnderneming(e, ondernemingId, () => true);
-    return { ok: true, gedaan, entiteit: entiteitBeeld(e),
-      uitleg: 'Uw bestaande bedrijf staat nu als entiteit. Alles is overgenomen met bron "ingevuld"; een uittreksel overschrijft dat later met de registerbron.' };
+    const o = ctx.entiteitOnderneming(e, ondernemingId, () => true);
+    if (!o.ok) nietGelukt.push('Uw onderneming is nog niet aan deze entiteit gekoppeld. ' + o.error);
+    return { ok: true, gedaan, nietGelukt, entiteit: entiteitBeeld(e),
+      uitleg: 'Uw bestaande bedrijf staat nu als entiteit. ' + (nietGelukt.length ? nietGelukt.join(' ') + ' De rest is overgenomen'
+        : 'Alles is overgenomen') + ' met bron "ingevuld"; een uittreksel overschrijft dat later met de registerbron.' };
   }
 
   return { concernDiscovery: discovery, concernDiscoveryNeem: discoveryNeem };

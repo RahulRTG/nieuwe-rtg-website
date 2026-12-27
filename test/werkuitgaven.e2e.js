@@ -10,6 +10,11 @@
    weigering van de grendel ("u diende deze uitgave in") hoort de mens te lezen,
    niet een algemene fout. Die zinnen zijn het halve product.
 
+   De tweede toets legt de keten van werkruimte naar zaak op de SCHERMEN: Concern
+   (entiteit, onderneming, zaak) en daarna Werk OS (entiteit kiezen, de zaak laten
+   meelezen). De routes daarvoor bestonden al een tijd, maar geen scherm riep ze
+   aan; toetsen langs de routes (test/marketing-werkos-keten.test.js) zagen dat niet.
+
    Draait alleen waar een browser is.
    ========================================================================== */
 const test = require('node:test');
@@ -138,5 +143,106 @@ test('een uitgave gaat op het scherm van indienen via een ander naar betaald', {
     if (browser) await browser.close();
     child.kill();
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
+test('de eigenaar legt de keten van werkruimte naar zaak op de schermen, en een klik zonder keuze zet niets terug', { skip: geenBrowser(pw) }, async () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-werkketen-'));
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: map, DEMO_SUPPLIER: 'KIKUNOI' } });
+  let browser;
+  try {
+    const goed = async (pad, body, token) => {
+      const r = await fetch(base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
+      const uit = await r.json(); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(uit).slice(0, 300)); return uit;
+    };
+    /* Opzet langs de routes: een ondernemer die beheerder is van een bestaande zaak, met een
+       onderneming en een werkruimte. In productie hangt zijn lidmaatschap vanzelf aan zijn account. */
+    const login = 'keten-' + Date.now() + '@example.test', password = 'Test-werkgever-123!';
+    const lid = (await goed('/api/auth/register', { name: 'Ondernemer', email: login, password, phone: '0612345678', geboortedatum: '1985-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+    const zaak = (await goed('/api/supplier/login', { username: 'rahul', password: 'Imran' })).token;
+    const uitnodiging = await goed('/api/supplier/staff/invite', { name: 'Ondernemer', role: 'manager', func: 'Directie' }, zaak);
+    const code = (await goed('/api/supplier/staff/join', { bedrijf: uitnodiging.bedrijf, kassacode: uitnodiging.invite.kassacode, login, password })).code;
+    await goed('/api/onderneming/nieuw', { naam: 'Mijn Proefbedrijf' }, lid);
+    const w = await goed('/api/bedrijf/werkruimte/maak', { naam: 'Proefwerkruimte', land: 'NL' });
+    const a = await goed('/api/bedrijf/lid/aanmeld', { werkruimte: w.werkruimte, naam: 'Ondernemer' });
+    const beheer = { werkruimte: w.werkruimte, beheerToken: w.beheerToken, lidId: a.lidId };
+    await goed('/api/bedrijf/lid/besluit', { ...beheer, akkoord: true });
+    await goed('/api/bedrijf/lid/rollen', { ...beheer, rollen: ['directie'] });
+    const sessie = { werkruimte: w.werkruimte, lidToken: a.lidToken };
+    await goed('/api/bedrijf/lid/koppel', sessie, lid);
+
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const page = await (await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } })).newPage();
+    const fouten = []; letOpFouten(page, fouten);
+    await page.goto(base + '/apps/concern.html', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(([t, s]) => { localStorage.setItem('rtg_cookieinfo_v1', '1'); localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_werk_sessie', JSON.stringify(s)); }, [lid, sessie]);
+    await page.goto(base + '/apps/concern.html', { waitUntil: 'domcontentloaded' });
+
+    /* ---- Concern: de entiteit, haar onderneming en haar zaak ---- */
+    await page.fill('#nNaam', 'Proefbedrijf BV');
+    await page.click('#nKnop');
+    await wachtOpTekst(page, /onderneming en zaak/i, { in: '#hoofd' });
+    const keten = page.locator('[data-keten]');
+    await keten.locator('[data-keten-knop]').click();
+    await wachtOpTekst(page, /Kies eerst een onderneming/, { in: '#melding' });
+    await keten.locator('[data-keten-keuze]').selectOption({ label: 'Mijn Proefbedrijf' });
+    await keten.locator('[data-keten-knop="onderneming"]').click();
+    await wachtOpTekst(page, /Onderneming Mijn Proefbedrijf bij deze entiteit zetten/, { in: '[data-keten]' });
+    await keten.locator('[data-keten-nee]').click();
+    assert.equal((await goed('/api/concern/entiteiten', {}, lid)).entiteiten[0].onderneming, null, 'annuleren legt niets vast');
+    await keten.locator('[data-keten-knop="onderneming"]').click();
+    await keten.locator('[data-keten-ja]').click();
+    await wachtOpTekst(page, /nog geen zaak/, { in: '[data-keten]' });
+    await keten.locator('[data-keten-keuze]').selectOption(code);
+    await keten.locator('[data-keten-knop="zaak"]').click();
+    await wachtOpTekst(page, /aan deze onderneming koppelen/, { in: '[data-keten]' });
+    await keten.locator('[data-keten-ja]').click();
+    await wachtOpTekst(page, new RegExp('zaak ' + code), { in: '[data-keten]' });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'niets steekt op een telefoon buiten beeld');
+
+    /* ---- Werk OS: de entiteit kiezen en de zaak laten meelezen ---- */
+    const werk = async () => {
+      await page.goto(base + '/apps/werk.html', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.RTGWerkModules && window.RTGWerkModules.MODULES.uitgaven && !document.getElementById('inhoud').hidden, null, { timeout: 15000 });
+      await page.evaluate(() => { document.getElementById('tabModules').click(); const k = document.getElementById('mKeuze'); k.value = 'uitgaven'; k.dispatchEvent(new Event('change')); });
+      await wachtOpTekst(page, /Zaak leest mee/, { in: '#mExtra' });
+    };
+    const kaart = (naam) => page.locator('#mActie .kaart').filter({ has: page.locator('.kop', { hasText: naam }) });
+    const druk = async (naam, verwacht) => {
+      await page.evaluate(() => { document.getElementById('melding').textContent = ''; });
+      await kaart(naam).locator('[data-doe]').click();
+      await wachtOpTekst(page, verwacht, { in: '#melding' });
+      await wachtOpTekst(page, /Zaak leest mee/, { in: '#mExtra' });
+    };
+    const stand = async () => (await goed('/api/bedrijf/uitgaven', sessie));
+    await werk();
+    await wachtOpTekst(page, /Niet gekoppeld\. Kies hieronder uw entiteit/, { in: '#mExtra' });
+    await druk('Zaak laten meelezen', /Geen zaak leest mee/);
+    await druk('Koppel aan entiteit', /Kies aan welke entiteit/);
+    await kaart('Koppel aan entiteit').locator('select').selectOption({ label: 'Proefbedrijf BV' });
+    await druk('Koppel aan entiteit', /^Gekoppeld/);
+    await wachtOpTekst(page, /hangt aan uw entiteit Proefbedrijf BV/, { in: '#mExtra' });
+    assert.equal((await stand()).zaakLeest.stand, 'uit', 'koppelen alleen laat nog niemand meelezen');
+    await kaart('Zaak laten meelezen').locator('select').selectOption('aan');
+    await druk('Zaak laten meelezen', new RegExp('De afdelingen van zaak ' + code));
+
+    /* ---- een klik zonder te kiezen verandert niets: de lijst begint bij wat er nu geldt ---- */
+    await werk();
+    assert.equal(await kaart('Zaak laten meelezen').locator('select').inputValue(), 'aan');
+    await druk('Zaak laten meelezen', new RegExp('De afdelingen van zaak ' + code));
+    await druk('Koppel aan entiteit', /^Gekoppeld/);
+    const na = await stand();
+    assert.deepEqual([na.zaakLeest.stand, na.zaakLeest.zaak, na.entiteit.naam], ['aan', code, 'Proefbedrijf BV']);
+
+    /* ---- en losmaken is een eigen knop, die ook het meelezen stopt ---- */
+    await druk('Maak los van de entiteit', /^Losgekoppeld/);
+    const los = await stand();
+    assert.deepEqual([los.zaakLeest.stand, los.entiteit.gekoppeld], ['uit', false]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'niets steekt op een telefoon buiten beeld');
+    assert.deepEqual(fouten, [], 'geen scriptfouten: ' + fouten.join(' | '));
+  } finally {
+    if (browser) await browser.close();
+    child.kill();
+    try { fs.rmSync(map, { recursive: true, force: true }); } catch (e) {}
   }
 });

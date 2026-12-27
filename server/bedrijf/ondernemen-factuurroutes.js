@@ -16,7 +16,9 @@ module.exports = sctx => {
     return g;
   }
   app.post('/api/bedrijf/ondernemen/factuur/voorbeeld', (req, res) => {
-    const g = poort(req, res); if (g) stuur(res, req.body?.documentSoort === 'bankafstemming' ? bank.voorbeeld(g, req.body) : factuur.voorbereiding(g, req.body || {}));
+    const g = poort(req, res); if (!g) return;
+    const s = factuur.schrijver(g); if (s.error) return stuur(res, s); // geen voorbeeld van wat daarna niet mag
+    stuur(res, req.body?.documentSoort === 'bankafstemming' ? bank.voorbeeld(g, req.body) : factuur.voorbereiding(g, req.body || {}));
   });
   app.post('/api/bedrijf/ondernemen/factuur/boek', async (req, res) => {
     let r;
@@ -26,7 +28,7 @@ module.exports = sctx => {
       const g = poort(req, res, true); if (!g) return;
       const b = (Object.hasOwn(req, 'body') && req.body) || {};
       // Ook vóór het herhalen van een ontvangst wordt de verkopersbinding herlezen.
-      const v = factuur.verkoper(g); if (v.error) { r = v; return; }
+      const v = factuur.schrijver(g); if (v.error) { r = v; return; }
       const p = V.project(g.w, b.projectId), x = V.details(g.w, p);
       if (x?.factuurRef) { const bestaand = factuur.vind(g, b); if (bestaand.error) { r = bestaand; return; } }
       r = praktijk.wijzig(g, b.documentSoort === 'creditnota' ? 'creditnota' : 'factuur', b, () => factuur.boek(g, b));
@@ -56,6 +58,7 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const g = poort(req, res, true); if (!g) return;
+      const s = factuur.schrijver(g); if (s.error) { r = s; return; }
       const b = (Object.hasOwn(req, 'body') && req.body) || {}, gevonden = factuur.vind(g, b);
       if (gevonden.error) { r = gevonden; return; }
       const f = gevonden.factuur;

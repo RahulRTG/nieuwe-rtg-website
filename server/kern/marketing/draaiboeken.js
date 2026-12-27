@@ -15,12 +15,24 @@
       goedkeuring verstuurt. Daarom staan deze draaiboeken hier en niet in
       kern/automatisering.js: die draaiboeken versturen zonder mens ertussen.
    3. DE ZAAK ZIET EEN AANTAL, NOOIT NAMEN. Een telling vooraf en een telling
-      in de uitkomst; de codenamen gaan alleen naar RTMAIL.
+      in de uitkomst; de codenamen gaan alleen naar RTMAIL. Onder de vijf staat
+      er "minder dan 5" (../kleinaantal.js): een klein getal wijst een mens aan.
+      Vallen er maar een paar klanten binnen de regel of juist erbuiten, dan staat
+      er helemaal geen aantal: zie `aantalDicht` hieronder.
+   4. DE STAND VAN GISTEREN. De zaak ziet elke bon met codenaam binnenkomen. Telde de
+      regel met de aankopen van nu, dan versprong het aantal bij Nurture op het moment
+      dat Anna haar tweede bon kreeg, en zei het of zij zich aanmeldde. Een regel kijkt
+      daarom naar de aankopen tot en met gisteren, ook bij het versturen: anders zegt het
+      verschil tussen de telling vooraf en het aantal in de uitkomst het alsnog. De
+      toestemming telt wel van nu: wie zich net afmeldde, krijgt niets.
 
    De afmeldregel zet de uitgang onder elke mail bij het verzenden (zie
    AFMELDREGEL); hij staat niet in het concept, zodat aanpassen op de balie hem
    niet kan weghalen. */
 'use strict';
+const klein = require('../kleinaantal');
+const tijdzone = require('../tijdzone');
+const klok = require('../../lib/klok');
 
 const DAGEN = Object.freeze([60, 90, 180]);
 
@@ -41,9 +53,36 @@ const DRAAIBOEKEN = Object.freeze({
   nieuwsbrief: Object.freeze({
     naam: 'Nieuwsbrief',
     uitleg: 'Alle leden die zich aanmeldden voor post van deze zaak.',
+    iedereen: true,
     valt: () => true
   })
 });
+
+const vandaagHuis = () => tijdzone.datumIn(klok.datum());
+const gisterenHuis = () => tijdzone.plusDagen(vandaagHuis(), -1);
+/* k: een klant uit het klantenboek, of null voor een lid dat hier nooit kocht. */
+const valtIn = (regel, k, dag) => DRAAIBOEKEN[regel.draaiboek].valt(k, regel.dagen ? tijdzone.plusDagen(dag, -regel.dagen) : null);
+
+/* MAG DE ZAAK WETEN HOEVEEL AANGEMELDEN ER IN DEZE REGEL VALLEN? Zij kent haar
+   klanten uit haar eigen klantenboek en weet dus zelf wie er binnen de regel valt en
+   wie erbuiten. Zit er in een van die groepen maar een handvol, dan zegt het aantal --
+   ook nul, ook "minder dan 5", en ook naast het totaal -- of die ene zich aanmeldde.
+   Daarom telt hier het HELE klantenboek en niet wie zich aanmeldde: of het aantal
+   dicht is, verklapt dan zelf ook niets. De nieuwsbrief laat niemand weg; haar aantal
+   is het totaal en maakt geen onderscheid. Niet na te gaan is dicht.
+
+   VIJF DIE ZICH KUNNEN AANMELDEN. Dat vraagt een pas, en wie met een gratis account
+   kocht (`gast`, opzet/kanalentoegang-klanten.js) heeft die niet. Vijf gasten en Anna
+   zijn zes klanten, maar het getal gaat dan alleen over Anna. De groep zelf moet ook
+   vijf zijn: een gast kan na zijn laatste bon een pas hebben genomen. */
+function aantalDicht(regel, klanten, dag) {
+  const id = String((regel && regel.draaiboek) || '');
+  if (!Object.hasOwn(DRAAIBOEKEN, id) || !Array.isArray(klanten)) return true;
+  if (DRAAIBOEKEN[id].iedereen) return false;
+  const d = dag || vandaagHuis();
+  const teKlein = (groep) => klein.klein(groep.length) || klein.klein(groep.filter((k) => !k.gast).length);
+  return [true, false].some((binnen) => teKlein(klanten.filter((k) => valtIn(regel, k, d) === binnen)));
+}
 
 const AFMELDREGEL = 'U krijgt dit bericht omdat u zich aanmeldde voor post van deze zaak. ' +
   'Afmelden kan altijd in Mijn Mall, onder Post van zaken.';
@@ -52,9 +91,8 @@ const MAX_ONTVANGERS = 1000;
 
 module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
-  const tijdzone = require('../tijdzone');
-  const klok = require('../../lib/klok');
-  const dag = vandaag || (() => tijdzone.datumIn(klok.datum()));
+  const { teLang } = require('./uitgangregels');
+  const dag = vandaag || vandaagHuis;
 
   /* Een regel uit invoer: alleen wat in de vaste lijsten staat. */
   function draaiboekRegel(b) {
@@ -68,21 +106,34 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
     return { regel: { draaiboek: id } };
   }
 
-  /* Wie valt NU in de regel. De codenamen verlaten deze module alleen naar de
-     uitgang (via de balie); elk scherm krijgt `tel`. */
+  const boekVan = (code) => (klanten ? klanten(code, tijdzone.plusDagen(dag(), -1)) : null);
+  function vallen(regel, aangemeld, klantenboek) {
+    const d = dag(), boek = new Map((klantenboek || []).map((k) => [k.codenaam, k]));
+    return aangemeld.filter((c) => valtIn(regel, boek.get(c) || null, d)).slice(0, MAX_ONTVANGERS);
+  }
+
+  /* Wie krijgt de mail: wie NU aangemeld is en met de aankopen tot en met gisteren in
+     de regel valt. De codenamen verlaten deze module alleen naar de uitgang (via de
+     balie); elk scherm krijgt een telling. */
   function ontvangers(code, regel) {
     const r = draaiboekRegel(regel || {});
-    if (r.error) return [];
-    const db = DRAAIBOEKEN[r.regel.draaiboek];
-    const grens = r.regel.dagen ? tijdzone.plusDagen(dag(), -r.regel.dagen) : null;
-    const boek = new Map((klanten ? (klanten(code) || []) : []).map((k) => [k.codenaam, k]));
-    return aanmelding.aangemeld(code).filter((c) => db.valt(boek.get(c) || null, grens)).slice(0, MAX_ONTVANGERS);
+    return r.error ? [] : vallen(r.regel, aanmelding.aangemeld(code), boekVan(code));
+  }
+
+  /* Wat een scherm van de zaak over deze regel mag weten, in cijfers en in een zin. */
+  function telling(code, regel) {
+    const aangemeld = aanmelding.stand(code), klantenboek = boekVan(code), van = aangemeld.length;
+    const n = vallen(regel, aangemeld, klantenboek).length, dicht = aantalDicht(regel, klantenboek, dag());
+    const totaal = klein.woorden(van, 'aangemeld') + ' in totaal.';
+    return { aantal: dicht ? null : klein.getal(n), aangemeld: klein.getal(van),
+      tekst: !van ? 'Er was gisteren nog niemand aangemeld voor post van uw zaak.'
+        : dicht ? 'Wij noemen geen aantal, want ' + klein.TE_WEINIG + '. De mail gaat naar wie zich aanmeldde en in de regel valt. Stand van gisteren: ' + totaal
+          : 'Stand van gisteren: ' + klein.woorden(n, 'aangemelde klanten') + ' in deze regel; ' + totaal };
   }
 
   function tel(code, body) {
     const r = draaiboekRegel(body);
-    if (r.error) return r;
-    return { ok: true, regel: r.regel, aantal: ontvangers(code, r.regel).length, aangemeld: aanmelding.aangemeld(code).length };
+    return r.error ? r : { ok: true, regel: r.regel, ...telling(code, r.regel) };
   }
 
   /* Een draaiboek starten: een voorstel op de balie, met de regel erop. */
@@ -93,6 +144,8 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!d.uitgangen.includes('rtmail')) return { error: 'Zet RTMAIL eerst aan als uitgang in het merkdossier.', status: 400 };
+    const lang = teLang(b.onderwerp, 120, 'Het onderwerp') || teLang(b.kern, 1500, 'De kern van de boodschap');
+    if (lang) return lang;
     const onderwerp = scho(b.onderwerp, 120);
     const kern = scho(b.kern, 1500);
     if (!onderwerp || !kern) return { error: 'Geef het draaiboek een onderwerp en de kern van de boodschap.', status: 400 };
@@ -100,13 +153,14 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
     const concept = ['Onderwerp: ' + onderwerp, '', groet[0], '', kern, '', groet[1]].join('\n');
     const v = balie.voorstel(code, { soort: 'mail', uitgang: 'rtmail', concept, agent: 'Draaiboek ' + DRAAIBOEKEN[r.regel.draaiboek].naam }, door, { regel: r.regel });
     if (v.error) return v;
-    return { ...v, aantal: ontvangers(code, r.regel).length };
+    const { aantal, tekst } = telling(code, r.regel);
+    return { ...v, aantal, tekst };
   }
 
   function lijst(code) {
     return {
       ok: true,
-      aangemeld: aanmelding.aangemeld(code).length,
+      aangemeld: klein.getal(aanmelding.stand(code).length),
       dagen: DAGEN,
       draaiboeken: Object.entries(DRAAIBOEKEN).map(([id, x]) => ({ id, naam: x.naam, uitleg: x.uitleg }))
     };
@@ -116,5 +170,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
 };
 
 module.exports.AFMELDREGEL = AFMELDREGEL;
+module.exports.aantalDicht = aantalDicht;
+module.exports.gisteren = gisterenHuis;
 module.exports.DRAAIBOEKEN = DRAAIBOEKEN;
 module.exports.DAGEN = DAGEN;

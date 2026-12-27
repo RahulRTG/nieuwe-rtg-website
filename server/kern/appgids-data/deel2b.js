@@ -61,7 +61,7 @@ module.exports = {
     ['Schrijf, redigeer en plan artikelen', 'Beheer rubrieken en beeld', 'Publiceer na eindredactie'],
     'Check je feiten twee keer; snelheid wint nooit van kloppen.'),
   '/apps/leverancier-rtmail.html': G('RTMAIL voor uw zaak: het postvak op uw zaakcode, waar de draaiboeken (sollicitatie, inkoop, factuur, overheid) hun seintjes bezorgen.',
-    ['Lees ontvangen en verzonden post op codenaam', 'Stuur zelf een bericht naar een andere zaak of groothandel', 'Alles op codenamen; echte namen blijven in de kluis'],
+    ['Lees ontvangen en verzonden post op codenaam', 'Verstuur bij Concepten wat u op de marketingbalie goedkeurde, of stuur zelf een bericht naar een andere zaak', 'Alles op codenamen; echte namen blijven in de kluis'],
     'Kijk hier na een drukke dag even langs; de seintjes staan gebundeld klaar zonder dat u een externe mailbox hoeft te openen.'),
   '/apps/leverancier-marketing.html': G('Marketing voor uw zaak: het merkdossier, de agents die voorstellen schrijven en de balie waar u elk voorstel goedkeurt.',
     ['Leg uw stem, uw regels en uw uitgangen vast in het merkdossier', 'Laat een agent een post, mail of pagina-opzet schrijven',

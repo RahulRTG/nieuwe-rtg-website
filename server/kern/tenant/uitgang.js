@@ -35,7 +35,7 @@ const { datum: klokDatum } = require('../../lib/klok');
 const crypto = require('crypto');
 
 const VERSIE = 1;
-const { GEHEIM, KOPVELDEN, zonderGeheim, reisverklaring, herstelInhoud } = require('./uitgang-grens');
+const { GEHEIM, KOPVELDEN, nietTeruggezet, zonderGeheim, reisverklaring, herstelInhoud } = require('./uitgang-grens');
 
 /* Canonieke JSON: sleutels op volgorde, zodat dezelfde inhoud op elke machine
    dezelfde tekst en dus dezelfde checksum geeft. JSON.stringify houdt de
@@ -133,9 +133,10 @@ module.exports = ({ db, save, crypto: crypt, register, merkVan }) => {
     const beheerToken = PRODUCTIE ? null : sleutels.geefBeheer(w);
     W[code] = w;
     save();
-    const antwoord = { ok: true, werkruimte: code, catalogus: c.catalogus,
+    const antwoord = { ok: true, werkruimte: code, catalogus: c.catalogus, nietTeruggezet: nietTeruggezet(c.catalogus),
       let: 'De leden zijn hersteld ZONDER sleutel: toegang teruggeven is een besluit en geen bijwerking van een herstel. ' +
         'De moederwerkruimte reist niet mee -- die verwijst naar een code die hier niet hoeft te bestaan. ' +
+        'Ook de koppeling met een entiteit, de betaalwijze, de tekenwijze en de keuze dat een zaak meeleest legt een mens opnieuw. ' +
         'Deze gedeeltelijke werkruimte-invoer activeert geen reiscontracten, leveranciersacceptaties of betaalbewijzen.' };
     if (!PRODUCTIE) antwoord.beheerToken = beheerToken;
     return antwoord;

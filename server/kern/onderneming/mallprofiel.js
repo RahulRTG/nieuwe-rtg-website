@@ -88,7 +88,7 @@ const ONDERDELEN = [
     gevuld: s => ((s.salon && s.salon.bio) || '').trim().length >= 15, waaruit: 'salon' }
 ];
 
-module.exports = ({ db }) => {
+module.exports = ({ db, zaakVan }) => {
 
   /* Het profiel van een zaak: welke onderdelen horen erbij, en welke zijn
      gevuld. Null als de zaak er niet is -- niet een leeg profiel, want dat
@@ -117,10 +117,7 @@ module.exports = ({ db }) => {
 
   /* Het profiel via de onderneming, zodat de route en het dagbeeld dezelfde
      ingang gebruiken als de rest van dit OS. */
-  function ondernemingMallProfiel(o) {
-    const s = o && o.supplierCode ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) : null;
-    return mallProfiel(s);
-  }
+  const ondernemingMallProfiel = (o) => mallProfiel(zaakVan(o));
 
   return { MALL_ONDERDELEN: ONDERDELEN.map(o => o.id), mallProfiel, ondernemingMallProfiel };
 };

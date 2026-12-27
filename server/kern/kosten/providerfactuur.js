@@ -33,13 +33,9 @@ const MAX_CENTEN = 1000000000;   // 10 miljoen euro op een factuur: grens op het
 const MAX_FACTUREN = 5000;
 
 module.exports = (ctx) => {
-  const { d, save, nu, periodeVan } = ctx;
+  const { save, nu, periodeVan } = ctx;
 
-  function bak() {
-    const k = d();
-    if (!Array.isArray(k.leveranciersfacturen)) k.leveranciersfacturen = [];
-    return k.leveranciersfacturen;
-  }
+  const { kijk, bak } = require('../eigenvak')(ctx, 'leveranciersfacturen', true);
 
   const zicht = (f) => ({ id: f.id, leverancier: f.leverancier, nummer: f.nummer, periode: f.periode,
     centen: f.centen, omschrijving: f.omschrijving || null, ingevoerdOp: f.ingevoerdOp, door: f.door,
@@ -49,11 +45,11 @@ module.exports = (ctx) => {
 
   const facturen = (periode) => {
     const p = periode ? periodeVan(periode) : null;
-    return bak().filter(f => !p || f.periode === p).map(zicht)
+    return kijk().filter(f => !p || f.periode === p).map(zicht)
       .sort((a, b) => String(b.periode).localeCompare(String(a.periode)) || a.leverancier.localeCompare(b.leverancier));
   };
   const factuurVan = (id) => {
-    const f = bak().find(x => x.id === String(id || ''));
+    const f = kijk().find(x => x.id === String(id || ''));
     return f ? zicht(f) : null;
   };
 

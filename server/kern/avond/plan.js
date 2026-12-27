@@ -163,5 +163,12 @@ module.exports = ({ db, save, crypto, schoon }) => {
     .sort((x, y) => String(y.at).localeCompare(String(x.at)))
     .slice(0, limiet).map(beeld);
 
-  return { SOORTEN, STATEN, min, klok, maakStap, tijdlijn, budget, maak, vanId, beeld, koppel, mijne };
+  /* Voor "verwijder mijn gegevens" (../vergeten/eigenladen.js): zijn plannen, met wie er
+     meeging. De boeking achter een stap is van haar eigen domein en gaat daar. */
+  function vergeet(key) {
+    const alle = eigen.kijk('avonden');
+    for (const id of Object.keys(alle)) if (alle[id] && alle[id].key === key) delete alle[id];
+  }
+
+  return { SOORTEN, STATEN, min, klok, maakStap, tijdlijn, budget, maak, vanId, beeld, koppel, mijne, vergeet };
 };

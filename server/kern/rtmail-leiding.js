@@ -80,7 +80,11 @@ module.exports = ({ ruw, heeft, save, crypto, klokDatum, normAdres, zelfdeBus, z
     return msg;
   }
 
-  const van = (adres) => { migreer(); const a = normAdres(adres); return plek().filter(m => zelfdeBus(m.naar, a)); };
+  /* Lezen legt de leidingsplek niet aan. Hier stond plek(), en die maakt hem:
+     de inbox van elke manager was op PostgreSQL een geweigerd verzoek (een 500)
+     zolang er nog geen beperkte post was. */
+  const gelezenPlek = () => { migreer(); return heeft() && Array.isArray(ruw().leiding) ? ruw().leiding : []; };
+  const van = (adres) => { const a = normAdres(adres); return gelezenPlek().filter(m => zelfdeBus(m.naar, a)); };
   const post = (adres, { limit = 60 } = {}) => van(adres).slice(0, Math.max(1, Math.min(200, limit))).map(pub);
   const ongelezen = (adres) => van(adres).filter(m => !m.gelezen).length;
   function lees(adres, id) {

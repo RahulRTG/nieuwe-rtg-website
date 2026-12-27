@@ -20,7 +20,7 @@
     const plekken = [];
     for (const v of (vestigingen || [])) {
       if (!v.open) continue;
-      for (const u of (v.units || [])) if (!u.weg) plekken.push({ v, u });
+      for (const u of (v.units || [])) if (!u.weg && !u.vervallen) plekken.push({ v, u });
     }
     if (!plekken.length) return '';
     const rijen = plekken.map(({ v, u }) =>

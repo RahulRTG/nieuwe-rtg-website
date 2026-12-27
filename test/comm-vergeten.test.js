@@ -146,6 +146,59 @@ test('een sollicitatiechat draagt na vergetelheid geen sleutel en geen naam meer
     'de sollicitatie van een ander lid is meegewist');
 });
 
+/* EN WAT HET GESPREK ZELF OVER HEM ZEGT. De deelnemerslijst en de berichten waren al
+   schoon, maar de lijn droeg in `meta` nog zijn codenaam en zijn pas, en haar sleutel is
+   uit de zijne gebouwd. De bezem van test/vergeten.test.js zag dat niet: zijn wandeling
+   opende geen gastlijn met een zaak. */
+test('een gastlijn zegt na vergetelheid niet meer met wie zij was, en de zaak houdt haar antwoord zonder de naam', () => {
+  const { maakCommGast } = require('../server/kern/comm/gast');
+  const db = { data: {} }, naam = 'Gouden Panter 4350', ander = 'Gouden Panter 4351';
+  const comm = maakComm({ db, save() {}, crypto, codenaamVan: (k) => k });
+  const gast = maakCommGast({ db, save() {}, comm });
+  for (const [key, codename] of [['user-7', naam], ['user-70', ander]]) {
+    gast.stuurGast('AB12', key, 'Team', 'Is er plek voor een kinderwagen?', codename, { codename, tier: 'rtg' });
+    gast.stuurZaak('AB12', key, 'Team', 'Dag ' + codename + ', dat kan. Net als bij ' + ander + '.', 'Marta');
+  }
+  const [lijn, lijnAnder] = db.data.commGesprekken, voor = JSON.stringify([lijnAnder, db.data.commBerichten[lijnAnder.id]]);
+  assert.equal(lijn.meta.codename, naam, 'de opzet klopt niet: de lijn draagt geen codenaam');
+
+  wisGesprekkenVan(db, 'user-7', naam);
+
+  assert.deepEqual([lijn.meta.codename, lijn.meta.tier, lijn.meta.sleutel, lijn.meta.zaak], [null, null, null, 'AB12']);
+  assert.deepEqual(db.data.commBerichten[lijn.id].map((m) => m.tekst), ['Dag (verwijderd), dat kan. Net als bij ' + ander + '.'],
+    'het antwoord van de zaak blijft, met alleen zijn naam eruit');
+  assert.equal(new RegExp('user-7\\b|' + naam).test(JSON.stringify(db.data)), false);
+  assert.equal(JSON.stringify([lijnAnder, db.data.commBerichten[lijnAnder.id]]), voor, 'de lijn van een ander is niet geraakt');
+
+  // de oude sleutel, van een scherm dat nog openstaat, opent niets en legt ook niets aan
+  assert.equal(gast.bestaand('AB12', 'user-7', 'Team'), null);
+  assert.deepEqual(gast.berichten('AB12', 'user-7', 'Team', 10, 'zaak'), []);
+  assert.deepEqual(gast.voorZaak('AB12').map((l) => l.codename), [ander]);
+  assert.equal(db.data.commGesprekken.length, 2);
+});
+
+test('een duim onder andermans bericht gaat mee, en die van een ander blijft', () => {
+  const { db, comm, samen } = opzet();
+  const m = comm.berichtenVan(samen.id).find((b) => b.van === 'blijft');
+  comm.reactie('weg', samen.id, m.id, 'ja'); comm.reactie('blijft', samen.id, m.id, 'ja'); comm.reactie('weg', samen.id, m.id, 'top');
+  wisGesprekkenVan(db, 'weg');
+  assert.deepEqual(db.data.commBerichten[samen.id].find((b) => b.id === m.id).reacties, { ja: ['blijft'] });
+  assert.ok(!JSON.stringify(db.data).includes('"weg"'), 'zijn sleutel staat nog onder een bericht van een ander');
+});
+
+test('het gesprek bij een sollicitatie draagt geen echte naam meer', () => {
+  const { maakCommWerk } = require('../server/kern/comm/werk');
+  const db = { data: { applyChats: { 'app-1': { id: 'app-1', supplierCode: 'KIKUNOI', func: 'Bediening', bedrijf: 'Sal de Mar',
+    applicant: { kind: 'rtg', key: 'weg', naam: 'Wilma Wegduiker' } } } } };
+  const comm = maakComm({ db, save() {}, crypto, codenaamVan: (k) => k });
+  maakCommWerk({ db, save() {}, comm }).stuur('app-1', 'sollicitant', 'Wilma Wegduiker', 'Ik wil graag komen werken.');
+  assert.equal(db.data.commGesprekken[0].meta.metWie, 'Wilma Wegduiker', 'de opzet klopt niet: het gesprek draagt geen naam');
+  wisGesprekkenVan(db, 'weg');
+  wisSollicitatiechats(db, 'weg');
+  assert.equal(JSON.stringify(db.data).includes('Wilma'), false, 'de echte naam staat nog bij het gesprek');
+  assert.equal(db.data.commGesprekken[0].meta.func, 'Bediening', 'de zaak houdt haar administratie: het vak blijft');
+});
+
 test('een database zonder gesprekken laat niets omvallen', () => {
   for (const db of [null, {}, { data: null }, { data: {} }, { data: { commGesprekken: 'geen lijst' } }]) {
     assert.doesNotThrow(() => wisGesprekkenVan(db, 'weg'));

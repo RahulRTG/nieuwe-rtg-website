@@ -19,7 +19,7 @@ module.exports = ({ dossier, balie, aanmelding }) => {
   function stand(code) {
     const d = dossier.huidig(code);
     const rij = balie.lijst(code).voorstellen || [];
-    const aangemeld = aanmelding ? aanmelding.aangemeld(code).length : 0;
+    const aangemeld = aanmelding ? aanmelding.stand(code).length : 0; // van gisteren, zoals elk aantal dat de zaak ziet
     const stappen = [
       { id: 'dossier', naar: 'dossierSectie', klaar: !!d,
         titel: 'Leg vast hoe uw zaak klinkt',

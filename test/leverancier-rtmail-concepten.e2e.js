@@ -1,0 +1,136 @@
+/* Van goedgekeurd naar verstuurd (MARKETING.md par. 4 en 6.5): een mail die de manager
+   op de marketingbalie goedkeurt, wordt een concept in het postvak van de zaak. Tot
+   22 december 2026 was dat concept op geen enkel scherm te zien.
+
+   Wat hier vast moet staan, in een echte browser tegen een echte server: de kaart op de
+   balie wijst naar precies dat concept, wat er in het formulier staat is wat er aankomt,
+   een dubbele klik verstuurt een keer, weggooien vraagt het na, en een concept dat er niet
+   meer is wordt zo genoemd. Een andere zaak ziet er niets van.
+   Draai: node --test test/leverancier-rtmail-concepten.e2e.js */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), os = require('os'), path = require('path');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount } = require('./helper');
+
+const pw = laadPlaywright(), skip = geenBrowser(pw);
+let srv, browser, dataDir, manager, buur, lid;
+
+async function post(pad, body, token) {
+  const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: JSON.stringify(body || {}) });
+  const uit = await r.json();
+  assert.equal(r.status, 200, pad + ' ' + JSON.stringify(uit).slice(0, 200));
+  return uit;
+}
+const inlog = async (code) => {
+  const man = (await post('/api/supplier/roster', { code })).staff.find((s) => s.role === 'manager');
+  return (await post('/api/supplier/login', { code, staffId: man.id, pin: '1234' })).token;
+};
+const concepten = async (token) => (await post('/api/supplier/rtmail/concepten', {}, token)).concepten;
+
+test.before(async () => {
+  if (skip) return;
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rtmail-concepten-'));
+  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_DATA_DIR: dataDir } });
+  browser = await pw.chromium.launch(browserOpties(pw));
+  manager = await inlog('KIKUNOI'); buur = await inlog('HOSHI');
+  const r = await post('/api/auth/register', { name: 'Concept Klant', email: 'conceptklant@example.test', phone: '0612345781',
+    password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(dataDir, 'conceptklant@example.test');
+  lid = { token: r.token, naam: (await post('/api/member/rtmail/adres', {}, r.token)).adres.split('@')[0] };
+  await post('/api/supplier/marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, manager);
+});
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+async function open(pad, width) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript((t) => { localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, manager);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
+  return { ctx, page, fouten };
+}
+const past = async (page) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'niets steekt buiten beeld');
+const voorstel = (concept) => post('/api/supplier/marketing/balie/voorstel', { agent: 'handmatig', soort: 'mail', uitgang: 'rtmail', concept }, manager);
+
+for (const width of [390, 1280]) {
+  test('een goedgekeurde mail is vanaf de balie te vinden, aan te passen en te versturen (' + width + ')', { skip }, async () => {
+    const onderwerp = 'De winterkaart ' + width;
+    const { voorstel: v } = await voorstel('Onderwerp: ' + onderwerp + '\n\nWij schenken u graag een glas in.');
+    const { ctx, page, fouten } = await open('/apps/leverancier-marketing.html', width);
+    try {
+      const kaart = page.locator('[data-voorstel="' + v.id + '"]');
+      await kaart.getByRole('button', { name: 'Goedkeuren' }).click();
+      await kaart.getByRole('link', { name: 'Open het concept' }).click();
+      await page.waitForSelector('#cTxt');
+      assert.match(page.url(), /\/apps\/leverancier-rtmail\.html$/, 'het nummer blijft niet in de adresbalk staan');
+      assert.equal(await page.inputValue('#cOnd'), onderwerp);
+      assert.equal(await page.inputValue('#cTxt'), 'Wij schenken u graag een glas in.', 'het concept is de goedgekeurde tekst');
+      await past(page);
+
+      await page.click('#cVerstuur');
+      await page.waitForFunction(() => /Vul een ontvanger/.test(document.querySelector('#cFout').textContent));
+      assert.equal((await concepten(manager)).filter((c) => c.onderwerp === onderwerp).length, 1, 'zonder ontvanger gaat er niets weg');
+
+      /* wat er staat is wat er aankomt, ook als het net veranderde en nooit apart is bewaard */
+      await page.fill('#cNaar', lid.naam);
+      await page.fill('#cTxt', 'Wij schenken u graag twee glazen in.');
+      await page.evaluate(() => { const k = document.querySelector('#cVerstuur'); k.click(); k.click(); });
+      await page.waitForFunction(() => document.querySelector('#tabUit.aan'));
+      await page.locator('#main .rij', { hasText: onderwerp }).waitFor();
+      const binnen = (await post('/api/member/rtmail/inbox', {}, lid.token)).berichten.filter((m) => m.onderwerp === onderwerp);
+      assert.deepEqual(binnen.map((m) => m.tekst), ['Wij schenken u graag twee glazen in.'], 'een keer, met de tekst van het scherm');
+      assert.equal((await concepten(manager)).filter((c) => c.onderwerp === onderwerp).length, 0);
+
+      /* de kaart op de balie wijst nu naar iets dat weg is, en het scherm zegt dat */
+      await page.goto(srv.base + '/apps/leverancier-rtmail.html#concept-' + v.id.slice(0, 6), { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => /staat er niet meer: het is verstuurd of weggegooid/.test(document.querySelector('#main').textContent));
+      await past(page);
+      assert.deepEqual(fouten.filter((f) => !/40[049]/.test(f)), []);
+    } finally { await ctx.close(); }
+  });
+}
+
+test('een concept bewaren, weggooien na een vraag, en het getal op het tabblad', { skip }, async () => {
+  const { voorstel: v } = await voorstel('Onderwerp: Proeverij\n\nKomt u proeven?');
+  await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: v.versie }, manager);
+  const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html', 390);
+  try {
+    await page.waitForFunction(() => /^Concepten \(1\)$/.test(document.querySelector('#tabCon').textContent));
+    await page.click('#tabCon');
+    const rij = page.locator('#main .rij', { hasText: 'Proeverij' });
+    assert.match(await rij.innerText(), /Nog geen ontvanger · Komt u proeven\?/);
+    await rij.click();
+    await page.fill('#cOnd', 'Proeverij op vrijdag');
+    await page.click('#cBewaar');
+    await page.waitForFunction(() => document.querySelector('#cStand').textContent === 'Bewaard.');
+    assert.deepEqual((await concepten(manager)).map((c) => [c.onderwerp, c.tekst, c.naar]), [['Proeverij op vrijdag', 'Komt u proeven?', '']]);
+
+    await page.click('#cWeg');
+    assert.equal(await page.locator('#cVerstuur').isVisible(), false, 'tijdens de vraag is er niets anders te kiezen');
+    await page.click('#cNee');
+    assert.equal((await concepten(manager)).length, 1, 'houden doet niets');
+    await page.click('#cWeg');
+    await page.click('#cJa');
+    await page.waitForFunction(() => /Het concept is weggegooid\.[\s\S]*Er staat niets klaar/.test(document.querySelector('#main').textContent));
+    assert.equal(await page.locator('#tabCon').textContent(), 'Concepten');
+    assert.deepEqual(await concepten(manager), []);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('een andere zaak ziet het concept niet en kan er niets mee', { skip }, async () => {
+  const { voorstel: v } = await voorstel('Onderwerp: Alleen van ons\n\nDit is van Kikunoi.');
+  const na = (await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: v.versie }, manager)).voorstel;
+  assert.equal(na.verwijzing.soort, 'concept');
+  assert.deepEqual(await concepten(buur), []);
+  for (const pad of ['concept/bewaar', 'concept/verstuur', 'concept/weg']) {
+    const r = await fetch(srv.base + '/api/supplier/rtmail/' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + buur },
+      body: JSON.stringify({ id: na.verwijzing.id, naar: 'hoshi', tekst: 'gekaapt' }) });
+    assert.equal(r.status, 400, pad);
+  }
+  assert.deepEqual((await concepten(manager)).map((c) => [c.id, c.tekst, c.naar]), [[na.verwijzing.id, 'Dit is van Kikunoi.', '']]);
+});

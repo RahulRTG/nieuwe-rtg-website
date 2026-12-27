@@ -38,6 +38,7 @@ function stubKern(opties) {
        dat de eerste-klant-lijst de bestaande poort LEEST. */
     ondernemerpoort: require('../server/opzet/salonregel')({ data: { posts: [] } }).ondernemerpoort,
     findSupplier: (code) => zaken.find(z => z.code === code) || null,
+    beheertZaak: () => true,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     ordersVanZaak: (code) => (zaken.find(z => z.code === code) || {}).orders || [],
     boekingenVanZaak: (code) => (zaken.find(z => z.code === code) || {}).boekingen || []
   });
@@ -120,6 +121,21 @@ test('de score beweegt met de concurrentie, en leeg is niet het beste', () => {
   // en de curve-eis: nul concurrenten is NIET de topscore
   assert.ok(KANS.concurrentiePunten(0).punten < KANS.concurrentiePunten(2).punten,
     'een markt waar niemand zit is vaker geen markt dan een gat');
+});
+
+test('een zaak die er al staat telt zichzelf niet als concurrent, een starter ziet alle zaken', () => {
+  const suppliers = [
+    { code: 'Z1', type: 'zzp', city: 'Haarlem', name: 'Een' },
+    { code: 'Z2', type: 'zzp', city: ' haarlem ', name: 'Twee' },
+    { code: 'Z3', type: 'zzp', city: 'Leiden', name: 'Drie' }
+  ];
+  const kans = KANS({ db: { data: { suppliers } }, ordersVanZaak: () => [], boekingenVanZaak: () => [] });
+  const bron = (...a) => kans.kansVerkenning(...a).bronnen.find((b) => b.id === 'concurrentie');
+  assert.deepEqual([bron('zzp', 'Haarlem').waarde, bron('zzp', 'Haarlem').eenheid], [2, 'zaken in deze plaats']);
+  assert.deepEqual([bron('zzp', 'Haarlem', 'Z1').waarde, bron('zzp', 'Haarlem', 'Z1').eenheid], [1, 'andere zaken in deze plaats']);
+  const alleen = bron('zzp', 'Leiden', 'Z3');
+  assert.equal(alleen.waarde, 0);
+  assert.equal(alleen.uitleg, 'Geen andere zaak in deze plaats doet dit binnen RTG.');
 });
 
 test('elke bron draagt zijn eigen waarde en uitleg mee', () => {

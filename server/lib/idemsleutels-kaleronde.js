@@ -45,10 +45,10 @@ const SLEUTELS = {
   /* TWEE MET EEN ADDERTJE, en dat hoort erbij te staan. `klant/zet` en
      `repo/zet` heten `zet` maar doen `const id = req.body.klantId || rid(5)`:
      MET een id werken ze bij, ZONDER id maken ze er elke keer een nieuwe. De
-     verklaring geldt dus vooral die tweede vorm -- en dat is precies de vorm
-     waarin een dubbeltik een dubbele klant oplevert. */
-  'POST /api/bedrijf/klant/zet': { zelfdeVerzoek: true },              // klantId of, zonder id, de naam
-  'POST /api/bedrijf/repo/zet': { zelfdeVerzoek: true },               // repoId of, zonder id, de naam
+     verklaring geldt alleen die tweede vorm: daar maakt een dubbeltik een dubbele
+     klant. Met een id voeren ze altijd uit (`nietMet`, ./idem-sleutelbepaling.js). */
+  'POST /api/bedrijf/klant/zet': { zelfdeVerzoek: true, nietMet: 'klantId' },
+  'POST /api/bedrijf/repo/zet': { zelfdeVerzoek: true, nietMet: 'repoId' },
 
   /* ---- tweede ronde twee: dezelfde kale ronde, de rest van de 116 ----
 

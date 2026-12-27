@@ -57,7 +57,11 @@ function foutAntwoord(req, res, echtEnd, herstel, ctx, err) {
   if (gebroken) return echtEnd(JSON.stringify({ error: 'Er is niets uitgevoerd: het auditspoor (' +
     (err.journaal || 'onbekend') + ') is gebroken, en zonder sluitend spoor wordt geen handeling vastgelegd. ' +
     'Het beheer is gealarmeerd.', reden: 'auditspoor-gebroken', journaal: err.journaal || null }));
-  const tekst = res.statusCode === 409
+  /* Heeft het verzoek eerst iets in een eigen commit vastgelegd en daarna de buitenwereld
+     gebeld, dan is "probeer nogmaals" het halve verhaal: er loopt al iets. De route zet
+     daar zelf een zin voor klaar (bedrijf/entiteitbetaling.js). */
+  const eigen = req && typeof req.bijOpslagfout === 'string' && req.bijOpslagfout;
+  const tekst = eigen ? eigen : res.statusCode === 409
     ? 'Deze gegevens zijn intussen gewijzigd; laad opnieuw en probeer nogmaals.'
     : res.statusCode === 500
       ? 'Deze handeling wijzigde gegevens zonder de verplichte opslagbevestiging.'

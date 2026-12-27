@@ -2,7 +2,9 @@
    1 tot 5 sterren met een kort woord; het gemiddelde staat bij de zaak op het
    Dienstenplein. Een beoordeling hoort altijd bij een echte, eigen, afgeronde
    boeking (een per klus) en draait op codenaam -- geen anonieme regen van
-   sterren, geen echte namen. */
+   sterren, geen echte namen. Laat de schrijver zijn gegevens verwijderen, dan
+   telt zijn cijfer nog mee en staat zijn beoordeling niet meer in de lijst
+   (./vergeten.js). */
 module.exports = (ctx) => {
   const { db, save, findSupplier, isVak, scho, notifySupplier, boekingenVanZaak } = ctx;
   const nu = () => new Date().toISOString();
@@ -52,8 +54,8 @@ module.exports = (ctx) => {
   }
 
   const reviewsVanZaak = code => ({ score: scoreVan(code),
-    recent: lijst().filter(r => r.supplierCode === code).slice(0, 6)
+    recent: lijst().filter(r => r.supplierCode === code && !r.gewist).slice(0, 6)
       .map(r => ({ klant: r.codenaam, dienst: r.dienst, sterren: r.sterren, tekst: r.tekst, datum: r.at.slice(0, 10) })) });
 
-  return { scoreVan, reviewGeef, reviewsOpen, reviewsVanZaak };
+  return { scoreVan, reviewGeef, reviewsOpen, reviewsVanZaak, reviewsVergeet: require('./vergeten').beoordelingen({ db }) };
 };

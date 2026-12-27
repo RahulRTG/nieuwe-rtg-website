@@ -35,8 +35,9 @@ test('1. een kickoff per lopende klus; uitgevoerd werk en klussen zonder klant n
   assert.deepEqual(a.klus, { id: 'a', klant: 'Stille Reiger', omschrijving: 'Dakgoot a' });
   assert.match(a.concept, /We nemen contact met u op om een datum af te spreken\./);
   assert.match(b.concept, /In onze agenda staat de klus op 8-1-2027\./);
+  assert.equal(b.klus.wanneer, '2027-01-08', 'de dag waarop het bericht rust, voor de controle bij het klaarzetten');
   assert.deepEqual(w.uitgevoerd, []);
-  assert.deepEqual(w.m.delivery.kickoffs('ZAAK'), { ok: true, gemaakt: 0, overgeslagen: 2 }, 'niet twee keer voor dezelfde klus');
+  assert.deepEqual(w.m.delivery.kickoffs('ZAAK'), { ok: true, gemaakt: 0, overgeslagen: 2, waarom: '2 overgeslagen omdat er al een bericht over op de balie wacht.' }, 'niet twee keer voor dezelfde klus');
 });
 
 test('2. na goedkeuren is de kickoff klaar; een afgewezen kickoff mag opnieuw', () => {
@@ -49,16 +50,32 @@ test('2. na goedkeuren is de kickoff klaar; een afgewezen kickoff mag opnieuw', 
   assert.deepEqual(w.m.delivery.kickoffs('ZAAK'), { ok: true, gemaakt: 1, overgeslagen: 0 }, 'a is klaar, b mag opnieuw');
 });
 
+test('2b. liet de klant zijn gegevens wissen, dan komt er voor zijn klus of project niets meer op de balie', () => {
+  const gedaan = () => ({ ok: true, uitkomst: 'klaargezet' });
+  const m = maak({ db: { data: {} }, save: () => {}, meelezers: () => ['W1'], uitgangen: { klussen: gedaan, projecten: gedaan },
+    delivery: { klussen: () => [K('a', 'akkoord'), K('b', 'akkoord', null, 'Rode Vos')], projecten: () => [{ id: 'W1:p1', werkruimte: 'W1', klant: 'Stille Reiger', naam: 'Uitrol' }] } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['website'] }, 'mgr');
+  const balie = () => m.balie.lijst('ZAAK').voorstellen, later = Date.now() + 8 * DAG;
+  m.delivery.kickoffs('ZAAK'); m.delivery.updates('ZAAK');
+  for (const v of balie()) m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  assert.equal(m.balie.vergeet({ codenaam: 'Stille Reiger', key: 'user-1', isVan: (wie) => wie === 'Stille Reiger' }), 2);
+  const voor = balie().length;
+  m.delivery.kickoffs('ZAAK', later); m.delivery.updates('ZAAK', later);
+  const nieuw = balie().slice(0, balie().length - voor);
+  assert.deepEqual(nieuw.map((v) => [v.soort, v.klus && v.klus.klant]), [['update', 'Rode Vos']], 'alleen de klus van de ander loopt door');
+  assert.equal(JSON.stringify(balie()).includes('Stille Reiger'), false);
+});
+
 test('3. een update pas een week na de goedgekeurde kickoff, en daarna hooguit eens per week', () => {
   const w = wereld({ vorm: 'je', klussen: [K('a', 'ingepland', '2027-02-01'), K('b', 'akkoord')] });
   assert.deepEqual(w.m.delivery.updates('ZAAK'), { ok: true, gemaakt: 0, overgeslagen: 0 }, 'zonder kickoff geen update');
   w.m.delivery.kickoffs('ZAAK');
   keur(w, w.balie().find((v) => v.klus.id === 'a'));
-  assert.deepEqual(w.m.delivery.updates('ZAAK'), { ok: true, gemaakt: 0, overgeslagen: 1 }, 'nog geen week');
+  assert.deepEqual(w.m.delivery.updates('ZAAK'), { ok: true, gemaakt: 0, overgeslagen: 1, waarom: '1 overgeslagen omdat de laatste stand minder dan een week oud is.' }, 'nog geen week');
   const later = Date.now() + 8 * DAG;
   assert.deepEqual(w.m.delivery.updates('ZAAK', later), { ok: true, gemaakt: 1, overgeslagen: 0 });
   const u = w.balie().find((v) => v.soort === 'update');
-  assert.deepEqual(u.klus, { id: 'a', klant: 'Stille Reiger', omschrijving: 'Dakgoot a' });
+  assert.deepEqual(u.klus, { id: 'a', klant: 'Stille Reiger', omschrijving: 'Dakgoot a', wanneer: '2027-02-01' });
   assert.match(u.concept, /^Hoi,\n\nEen korte stand van je klus \(Dakgoot a\)\.\nHij staat in onze agenda op 1-2-2027\./);
   assert.equal(w.m.delivery.updates('ZAAK', later).overgeslagen, 1, 'er wacht er al een');
   keur(w, u);
@@ -91,7 +108,7 @@ test('5. alleen de Delivery-afdeling maakt een kickoff of update, en die wordt n
   keur(w, v);
   const h = w.m.repurposer.hergebruik('ZAAK', { id: v.id, uitgangen: ['salon'] }, 'mgr');
   assert.equal(h.status, 409);
-  assert.match(h.error, /delivery- of outreachvoorstel/);
+  assert.match(h.error, /Alleen een post, een mail of een stuk van de site/);
 });
 
 test('6. de ingang leest de lopende klussen van de zaak via de klusketen, op codenaam', () => {
@@ -105,4 +122,14 @@ test('6. de ingang leest de lopende klussen van de zaak via de klusketen, op cod
   const uit = k.klussen('ZAAK', Date.parse('2026-12-20T10:00:00Z'));
   assert.deepEqual(uit.map((x) => [x.id, x.klant, x.stadium, x.wanneer]), [['o1', 'Stille Reiger', 'ingepland', '2027-01-08']]);
   assert.deepEqual(ingang({ db: () => null }).klussen('ZAAK'), []);
+  /* Het scherm toont er 25; de afdeling krijgt ze allemaal, anders lijkt de 26e afgelopen. */
+  db.data.vakOffertes = Array.from({ length: 30 }, (_, i) => ({ id: 'n' + i, supplierCode: 'ZAAK', customerCodename: 'Klant ' + i, omschrijving: 'Klus', status: 'akkoord', boekingRef: 'N-' + i, at: '2026-12-01T00:00:00Z' }));
+  assert.equal(k.klussen('ZAAK', Date.parse('2026-12-20T10:00:00Z')).length, 30);
+});
+
+test('7. kickoffs en updates samen: hooguit twintig per keer, en wat bleef liggen staat erbij', () => {
+  const w = wereld({ klussen: Array.from({ length: 23 }, (_, i) => K('k' + i, 'akkoord')) });
+  const r = w.m.delivery.kickoffs('ZAAK');
+  assert.deepEqual([r.gemaakt, r.overgeslagen], [20, 3]);
+  assert.match(r.waarom, /^3 overgeslagen omdat er hooguit 20 per keer bij komen/);
 });

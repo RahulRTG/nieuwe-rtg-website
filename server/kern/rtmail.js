@@ -4,9 +4,9 @@
 const adresLaag = require('./rtmail-adres');
 const { datum: klokDatum } = require('../lib/klok');
 
-module.exports = ({ db, save, crypto, integriteitSleutel }) => {
+module.exports = ({ db, save, crypto, integriteitSleutel, max }) => {
   const SYSTEEM = 'rtg@rtmail';
-  const MAX = 20000; // ruwe bovengrens op het totaal, zodat het geheugen begrensd blijft
+  const MAX = max || 20000; // bovengrens voor het hele huis, zodat het geheugen begrensd blijft
   // De bronnen die het vertrouwen bepalen. Alleen deze drie zijn vertrouwd;
   // alles daarbuiten valt terug op 'extern' en is dus geblokkeerd.
   const VERTROUWDE_BRONNEN = ['systeem', 'lid', 'zaak', 'school'];
@@ -41,67 +41,11 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
   const ruw = opslag.ruw;
   function store() { leiding.migreer(); return ruw(); }
 
-  // De geverifieerde serverroute zet `bron`; de client bepaalt dit vertrouwen niet.
-  function bezorg({ van, naar, onderwerp, tekst, soort, bron, antwoordOp } = {}, bewaar = save, ontvangst) {
-    const opgegeven = normAdres(naar);
-    if (!opgegeven) return { error: 'Geen geldig ontvang-adres.' };
-    // alias -> postvak (rtmail-inst.js aliasDoel)
-    let naarA = opgegeven, viaAlias = null, doel = null;
-    try { doel = adresOplosser ? normAdres(adresOplosser(opgegeven) || '') : ''; } catch (e) { console.warn('[rtmail] alias', e.message); }
-    if (doel && !zelfdeBus(doel, opgegeven)) { naarA = doel; viaAlias = opgegeven; }
-    const vanA = normAdres(van) || SYSTEEM;
-    const b = schoonBron(bron, vanA);
-    const tekstK = kap(tekst, 8000);
-    const links = scanLinks(tekstK);
-    const msg = {
-      id: crypto.randomBytes(6).toString('hex'),
-      van: vanA,
-      naar: naarA,
-      onderwerp: kap(onderwerp, 160) || '(geen onderwerp)',
-      tekst: tekstK,
-      soort: kap(soort, 24) || 'bericht',
-      bron: b,
-      vertrouwd: VERTROUWDE_BRONNEN.includes(b),
-      links, // { externeLinks:[], aantal, gevaarlijk }
-      bijlagen: [], // RTMAIL draagt nooit een te openen bijlage -- bewust altijd leeg
-      at: klokDatum().toISOString(),
-      gelezen: false
-    };
-    if (viaAlias) msg.viaAlias = viaAlias;
-    const s = store();
-    /* De DRAAD (het gesprek). Een antwoord erft de draad van het bericht waarop
-       het antwoordt; een nieuw bericht begint zijn eigen draad met zijn eigen
-       id. Bewust GEEN groepering op onderwerp: "Re: vraag" van twee losse
-       klanten zou dan in een gesprek belanden, en in een gedeeld postvak zie je
-       zo andermans post. Liever een draad te veel dan een verkeerde. */
-    if (antwoordOp) {
-      const ouder = s.berichten.find(x => x.id === antwoordOp);
-      if (ouder) { msg.draad = ouder.draad || ouder.id; msg.antwoordOp = ouder.id; }
-    }
-    if (!msg.draad) msg.draad = msg.id;
-    veiligheid.zegel(msg);
-    s.berichten.unshift(msg);
-    if (s.berichten.length > MAX) s.berichten.length = MAX;
-    if (ontvangst) ontvangst(msg);
-    bewaar();
-    /* NA DE BEZORGING. De regels van een postvak en het afwezigheidsbericht
-       horen te draaien voor ELKE bezorging, niet alleen voor post die
-       toevallig via de app binnenkomt -- een automatisering, de werkmail-poort
-       en een antwoord komen alle drie hier langs. De haak wordt door
-       opzet/diensten2.js gezet zodra kern/rtmail-regels.js bestaat; blijft hij
-       leeg, dan gedraagt RTMAIL zich precies als voorheen.
-       Een fout in een regel mag de BEZORGING nooit ongedaan maken: het bericht
-       is dan al bezorgd, en dat is de belangrijkste helft. */
-    if (naBezorging) {
-      try { naBezorging(msg); } catch (e) { console.warn('[rtmail] regel mislukt na bezorging:', e && e.message); }
-    }
-    return msg;
-  }
-
-  let naBezorging = null;
-  const zetNaBezorging = (fn) => { naBezorging = typeof fn === 'function' ? fn : null; };
-  let adresOplosser = null;
-  const zetAdresOplosser = (fn) => { adresOplosser = typeof fn === 'function' ? fn : null; };
+  /* Het bezorgen zelf, los of als mailing: ./rtmail-bezorg.js. Wat er gebeurt als de
+     opslag vol is: ./rtmail-ruimte.js. */
+  const { bezorg, mailing, zetNaBezorging, zetAdresOplosser } = require('./rtmail-bezorg')({ crypto, store, save,
+    ruimte: require('./rtmail-ruimte')({ opslag, max: MAX, nu: () => klokDatum().toISOString() }),
+    zegel: veiligheid.zegel, scanLinks, normAdres, zelfdeBus, schoonBron, vertrouwd: (b) => VERTROUWDE_BRONNEN.includes(b), kap, SYSTEEM, klokDatum });
   const stuur = input => bezorg(input);
   const stuurEenmaal = require('./rtmail-eenmaal')({ store, crypto, bezorg: (input, ontvangst) => bezorg(input, save, ontvangst) });
 
@@ -142,14 +86,14 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
 
   function herzegel(m, bewaar) { veiligheid.zegel(m); if (bewaar) save(); return m; }
 
-  const { postvak, verzonden, ongelezen, lees } = require("./rtmail-postvak")({ normAdres, store, zelfdeBus, pub, save });
+  const { postvak, verzonden, wachtend, ongelezen, lees, zendingVan } = require("./rtmail-postvak")({ normAdres, store: opslag.kijk, zelfdeBus, pub, save });
 
   /* Een actie uit RTMAIL blijft aan het bronbericht vastzitten. Zo kan de
      werkstroom later aantonen waar een agenda-item of project vandaan kwam,
      zonder dat RTMAIL zelf geld of toegang aanraakt. */
   function workflow(adres, id, stap) {
     const a = normAdres(adres);
-    const m = store().berichten.find(x => x.id === id && zelfdeBus(x.naar, a));
+    const m = opslag.kijk().berichten.find(x => x.id === id && zelfdeBus(x.naar, a));
     if (!m) return { error: 'Dit bericht staat niet in dit postvak.' };
     const s = stap || {};
     if (!Array.isArray(m.workflow)) m.workflow = [];
@@ -162,7 +106,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
     return Object.assign(pub(m), { workflow: m.workflow.slice(-20) });
   }
 
-  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurEenmaal, systeemStuur, postvak, verzonden, ongelezen, lees, workflow,
+  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurEenmaal, mailing, systeemStuur, postvak, verzonden, wachtend, ongelezen, lees, zendingVan, workflow,
     publiek:pub, herzegel, controleerIntegriteit:veiligheid.controleer,
     zetNaBezorging, zetAdresOplosser, leiding,
     // de adreslaag doorgeven, zodat routes en tests er maar een bron voor hebben

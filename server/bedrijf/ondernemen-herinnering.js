@@ -15,6 +15,7 @@ module.exports = (sctx, factuur, poort) => {
     return { g, van };
   }
   function invoer(g, van, b) {
+    const s = factuur.schrijver(g); if (s.error) return s;
     const d = factuur.vind(g, b); if (d.error) return d;
     const p = V.project(g.w, b.projectId), x = V.details(g.w, p), klant = V.pak(g.w.klanten, x.klantId);
     if (!klant) return V.fout('De oorspronkelijke klantbron is niet meer beschikbaar.', 409);

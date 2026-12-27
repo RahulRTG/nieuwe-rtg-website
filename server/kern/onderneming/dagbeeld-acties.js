@@ -25,7 +25,7 @@ const TOEGANG = require('./toegang');
 
 module.exports = ({ boekingenVanZaak, intakeOntbreekt }) => {
 
-  function acties(o, feiten, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn) {
+  function acties(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn) {
     const uit = [];
     const zet = (id, kop, waarom, waarheen) => uit.push({ id, kop, waarom, waarheen });
 
@@ -67,8 +67,8 @@ module.exports = ({ boekingenVanZaak, intakeOntbreekt }) => {
       zet('inschrijven', 'Schrijf uw onderneming in',
         'Uw plan ligt er. De inschrijving maakt de onderneming officieel.', 'oprichting');
     }
-    // 7. de zaak aanvragen of koppelen
-    if (o.kvk && !o.supplierCode) {
+    // 7. de zaak aanvragen
+    if (o.kvk && !beeld.zaak && !beeld.zaakVervallen) {
       zet(o.aanmeldingId ? 'aanvraag-loopt' : 'vraag-zaak-aan',
         o.aanmeldingId ? 'Uw aanvraag ligt bij RTG' : 'Vraag uw zaak aan',
         o.aanmeldingId
@@ -180,9 +180,9 @@ module.exports = ({ boekingenVanZaak, intakeOntbreekt }) => {
         m.label + ': ' + m.wat, 'mall');
     }
     // 22. wat er ligt
-    const alGenoemd = !!(rel && rel.opvolging.some(v => v.id === 'aanvragen'));
-    if (o.supplierCode && !alGenoemd) {
-      const wacht = (boekingenVanZaak(o.supplierCode) || []).filter(b => b && b.status === 'aangevraagd').length;
+    const alGenoemd = rel && rel.opvolging.some(v => v.id === 'aanvragen');
+    if (beeld.zaak && !alGenoemd) {
+      const wacht = (boekingenVanZaak(beeld.zaak.code) || []).filter(b => b && b.status === 'aangevraagd').length;
       if (wacht) {
         zet('aanvragen', wacht + ' aanvra' + (wacht === 1 ? 'ag wacht' : 'gen wachten') + ' op antwoord',
           'Een aanvraag die blijft liggen, wordt een klant die ergens anders koopt.', 'zaak');

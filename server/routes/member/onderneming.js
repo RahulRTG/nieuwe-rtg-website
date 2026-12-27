@@ -12,8 +12,10 @@
    Alle handelingen lopen via `mijn()`: de onderneming moet bestaan EN van de
    ingelogde eigenaar zijn. Dat is een eigendomscontrole op het doel en niet op
    de aanvrager (lat-regel 7); een id uit het lichaam is nooit een bewijs. */
+const KETEN = require('../../bedrijf/zaakketen');
+
 module.exports = (kern) => {
-  const { accounts, app, auth, ONDERNEMING_RECHTSVORMEN, ondernemingRechtsvormenVanLand,
+  const { accounts, app, auth, findSupplier, ONDERNEMING_RECHTSVORMEN, ondernemingRechtsvormenVanLand,
     ondernemingRechtsvormLanden, ondernemingVind, ondernemingVanEigenaar,
     ondernemingBeeld, ondernemingNieuw, ondernemingRechtsvorm, ondernemingKoppel,
     ondernemingIngeschreven, ondernemingDagbeeld,
@@ -62,9 +64,14 @@ module.exports = (kern) => {
       rechtsvormen: Object.entries(ONDERNEMING_RECHTSVORMEN).map(([id, r]) => kort(id, r)) });
   });
 
-  // Alles wat op mijn naam staat. Meerdere mag: dat is een groep in wording.
+  /* Alles wat op mijn naam staat. Meerdere mag: dat is een groep in wording. Met daarbij de zaken
+     die ik NU beheer, zodat een scherm ze laat aanwijzen in plaats van om een zaakcode te vragen:
+     dezelfde toets als bij het koppelen zelf (beheertZaak hieronder). */
   app.post('/api/onderneming/mijn', auth, (req, res) => {
-    res.json({ ok: true, ondernemingen: ondernemingVanEigenaar(req.session.key).map(ondernemingBeeld) });
+    const acc = req.session.account, mag = beheertZaak(req);
+    const zaken = (acc ? accounts.staffPositions(acc.id) : []).filter(r => mag(r.supplier_code))
+      .map(r => findSupplier(r.supplier_code)).filter(Boolean).map(s => ({ code: s.code, naam: s.name }));
+    res.json({ ok: true, ondernemingen: ondernemingVanEigenaar(req.session.key).map(ondernemingBeeld), zaken });
   });
 
   app.post('/api/onderneming/nieuw', auth, (req, res) => {
@@ -91,13 +98,10 @@ module.exports = (kern) => {
      bewijs nodig is (zie kern/onderneming/levensloop.js); deze route weet WIE
      er klopt. Een lid dat als actieve beheerder in het personeelsregister van
      die zaak staat, mag koppelen -- verder niemand. Zonder identiteitskluis
-     (in een toets) is er geen bewijs, en dan wint de aanvraagweg of niets. */
-  const beheertZaak = (req) => (code) => {
-    const acc = req.session && req.session.account;
-    if (!acc || acc.id == null || !accounts || !accounts.staffByMember) return false;
-    const rij = accounts.staffByMember(code, acc.id);
-    return !!(rij && rij.role === 'manager');
-  };
+     (in een toets) is er geen bewijs, en dan wint de aanvraagweg of niets.
+     De kern stelt dezelfde vraag daarna bij elke lezing opnieuw
+     (kern/onderneming/zaakband.js). */
+  const beheertZaak = (req) => (code) => KETEN.beheertZaak(accounts, code, req.session.key);
 
   app.post('/api/onderneming/koppel', auth, (req, res) => {
     const o = mijn(req);

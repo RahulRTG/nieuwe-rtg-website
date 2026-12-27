@@ -1,6 +1,7 @@
 /* De rest van het marketingteam (server/kern/marketing/studio.js), zonder server:
-   Scheduler, Comment & DM, Trend Spotter, Audience Researcher, Graphic Designer
-   en Lead Magnet. Draai: node --test test/marketing-studio.test.js */
+   Scheduler, Comment & DM, Trend Spotter, Audience Researcher en Lead Magnet.
+   De Graphic Designer staat in test/marketing-beeld.test.js.
+   Draai: node --test test/marketing-studio.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -59,6 +60,12 @@ test('Comment & DM: een concept per reactie zonder antwoord van de zaak, met spo
   assert.equal(tweede.gelegd[0].intern.reactie.startsWith('7:h'), true);
 });
 
+test('Comment & DM antwoordt niet op iemand die zijn gegevens liet verwijderen', () => {
+  const { s, gelegd } = maak({ bron: { zaakPosts: () => [{ id: 7, partnerCode: 'Z', comments: [{ id: 1, who: '(verwijderd)', text: 'Mooi!' }, { id: 2, who: 'Lid-B', text: 'Ook mooi!' }] }] } });
+  assert.equal(s.reactieVoorstellen('Z').gemaakt, 1);
+  assert.deepEqual(gelegd.map((v) => v.intern.reactie), ['7:2'], 'anders stond er "Dank voor uw reactie, (verwijderd)"');
+});
+
 test('een reactie zonder id houdt dezelfde sleutel; een andere tekst niet', () => {
   assert.equal(reactieSleutel({ who: 'A', text: 'x' }), reactieSleutel({ who: 'A', text: 'x' }));
   assert.notEqual(reactieSleutel({ who: 'A', text: 'x' }), reactieSleutel({ who: 'A', text: 'y' }));
@@ -84,29 +91,14 @@ test('Audience Researcher: aantallen, en onder vijf klanten geen verdeling', () 
   const weinig = maak({ bron: { klanten: () => [klant(1, 1), klant(2, 2)], volgers: () => 9, aangemeld: () => ['a'] } }).s.publiekLezing('Z', NU);
   assert.equal(weinig.klanten, 2);
   assert.equal(weinig.volgers, 9);
-  assert.equal(weinig.aangemeld, 1);
+  assert.equal(weinig.aangemeld, null, 'een klein getal wijst een mens aan');
+  assert.equal(weinig.aangemeldTekst, 'minder dan 5 aangemeld voor post (stand van gisteren)');
   assert.equal(weinig.verdeling, null);
-  const genoeg = maak({ bron: { klanten: () => [klant(1, 1), klant(1, 200), klant(3, 10), klant(6, 5), klant(2, 120)] } }).s.publiekLezing('Z', NU);
+  const genoeg = maak({ bron: { klanten: () => [klant(1, 1), klant(1, 200), klant(3, 10), klant(6, 5), klant(2, 120)],
+    aangemeld: () => ['a', 'b', 'c', 'd', 'e'] } }).s.publiekLezing('Z', NU);
+  assert.deepEqual([genoeg.aangemeld, genoeg.aangemeldTekst], [5, '5 aangemeld voor post (stand van gisteren)']);
   assert.deepEqual(genoeg.verdeling, { eenmalig: 2, terugkerend: 2, vast: 1, actief90: 3 });
   assert.equal(JSON.stringify(genoeg).includes('K1'), false, 'geen codenamen in de uitkomst');
-});
-
-test('Graphic Designer: eigen foto\'s en Salon-beeld met naam, niets van buiten', () => {
-  const db = { data: { posts: [
-    { partner: true, author: 'Bakker', photo: '/media/brood.jpg' },
-    { featured: true, author: 'Lid', photo: '/media/lid.jpg' },
-    { featured: true, promoMag: true, author: 'Lid2', photo: '/media/lid2.jpg' },
-    { partner: true, author: 'Vreemd', photo: 'https://elders.example/x.jpg' }
-  ] } };
-  const r = maak({ bron: { fotos: () => ['/media/eigen.jpg'], db: () => db } }).s.beeldKeuze('Z');
-  assert.deepEqual(r.beelden.slice(0, 3), [
-    { src: '/media/eigen.jpg', naam: null, bron: 'eigen' },
-    { src: '/media/brood.jpg', naam: 'Bakker', bron: 'salon' },
-    { src: '/media/lid2.jpg', naam: 'Lid2', bron: 'salon' }
-  ]);
-  assert.ok(r.beelden.every((b) => /^\/(media|campagne)\//.test(b.src)));
-  assert.ok(r.beelden.every((b) => b.bron !== 'salon' || b.naam), 'Salon-beeld heeft altijd een naam');
-  assert.ok(r.beelden.some((b) => b.bron === 'campagne' && b.naam === null), 'het eigen campagnebeeld draagt geen Salon-naam');
 });
 
 test('Lead Magnet: een aanmeldlink op de site, de Salon als er geen site is, anders een fout', () => {

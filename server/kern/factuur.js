@@ -89,7 +89,8 @@ function transactiePagina(f, posten, pagina, aantalPaginas) {
   R(400, 64, 'Factuurnummer', 9, 'F1');
   R(400, 78, f.nummer || '-', 12, 'F2');
   R(400, 96, 'Datum: ' + (f.datum || '-'), 9, 'F1');
-  if (f.methode) R(400, 110, 'Betaling: ' + f.methode, 9, 'F1');
+  /* Op factuur is geen betaalwijze die al geweest is: dan staat er tot wanneer. */
+  if (f.methode) R(400, 110, f.methode === 'factuur' && f.vervaldatum ? 'Te betalen uiterlijk ' + f.vervaldatum : 'Betaling: ' + f.methode, 9, 'F1');
   lijnen.push({ x1: 56, y1: 128, x2: 539, y2: 128, w: 0.8 });
   R(56, 150, 'Van (verkoper)', 9, 'F1');
   R(56, 164, f.verkoper.naam || '-', 12, 'F2');

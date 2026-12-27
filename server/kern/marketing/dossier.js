@@ -28,6 +28,14 @@ module.exports = ({ db, save, schoon, journaal }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/dossier', bezit: { merkdossiers: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
+  /* Wat niet past wordt gezegd en niet weggelaten: een elfde voorbeeldzin die stil
+     verdwijnt, mist de ondernemer pas als zijn agents anders klinken dan hij dacht. */
+  function teVeel(v, max, lengte, wat) {
+    const rij = (Array.isArray(v) ? v : []).map((x) => String(x == null ? '' : x).trim()).filter(Boolean);
+    if (rij.length > max) return 'Hooguit ' + max + ' ' + wat + '; dit zijn er ' + rij.length + '.';
+    const lang = rij.find((x) => x.length > lengte);
+    return lang ? 'Een van de ' + wat + ' is langer dan ' + lengte + ' tekens: "' + lang.slice(0, 40) + '...".' : null;
+  }
   const lijst = (v, max, lengte) => (Array.isArray(v) ? v : [])
     .map((x) => scho(x, lengte)).filter(Boolean).slice(0, max);
 
@@ -66,6 +74,11 @@ module.exports = ({ db, save, schoon, journaal }) => {
     const uitgangen = [...new Set((Array.isArray(b.uitgangen) ? b.uitgangen : []).filter((u) => V.MERK_UITGANGEN.includes(u)))];
     if (!uitgangen.length) return { error: 'Kies minstens een uitgang.', status: 400 };
     const G = V.GRENZEN;
+    const n = String(b.publiek == null ? '' : b.publiek).trim().length;
+    const fout = teVeel(vb.welWoorden, G.woorden, G.woord, 'woorden die bij u passen') || teVeel(vb.nietWoorden, G.woorden, G.woord, 'woorden die u nooit gebruikt') ||
+      teVeel(vb.voorbeelden, G.voorbeelden, G.voorbeeld, 'voorbeeldzinnen') || teVeel(b.regels, G.regels, G.regel, 'eigen regels') ||
+      (n > G.publiek ? 'Voor wie u schrijft is hooguit ' + G.publiek + ' tekens; dit zijn er ' + n + '.' : null);
+    if (fout) return { error: fout + ' Er is niets bewaard.', status: 400 };
     const nieuw = {
       versie: versie + 1,
       op: datum().toISOString(),

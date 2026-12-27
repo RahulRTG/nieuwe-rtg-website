@@ -38,10 +38,7 @@ const KRAP_VANAF = 0.75;
 
 const pct = (deel, geheel) => (geheel > 0 ? Math.round((deel / geheel) * 100) : null);
 
-module.exports = ({ db, boekingenVanZaak }) => {
-
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
+module.exports = ({ db, zaakVan, boekingenVanZaak }) => {
 
   /* De openingstijden zoals kern/vakwerk/agenda.js ze leest. Dezelfde
      standaardwaarden, want een andere aanname hier zou een andere agenda

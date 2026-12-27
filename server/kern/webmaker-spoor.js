@@ -10,7 +10,7 @@
    activiteitenlijst van de zaak); bij een lid is er niemand anders, dus daar
    blijft de naam leeg. Er staat nooit inhoud in: wat er veranderde staat in de
    versiegeschiedenis, hier staat alleen dat het gebeurde. */
-module.exports = ({ store, save, scho }) => {
+module.exports = ({ store, kijk, save, scho }) => {
   const MAX = 40;
 
   function pot() {
@@ -28,7 +28,7 @@ module.exports = ({ store, save, scho }) => {
     // bewaren doet de aanroeper: die weet of er nog meer in dezelfde stap verandert
   }
 
-  function lees(id) { return (pot()[id] || []).slice(); }
+  function lees(id) { return ((kijk().spoor || {})[id] || []).slice(); }
   /* WISSEN LEGT GEEN BAK AAN. Hier stond `const p = pot(); delete p[id];`, en
      pot() maakt de bak als hij er niet is -- dus het verwijderen van een site
      zonder spoor liet een lege `spoor: {}` achter. Precies het omgekeerde
@@ -36,7 +36,7 @@ module.exports = ({ store, save, scho }) => {
      niets achter"), en de herstelproef zag het: /api/site/bewaar ->
      /api/site/verwijder stond daardoor op compensatie in plaats van exact. */
   function wis(id) {
-    const p = store().spoor;
+    const p = kijk().spoor;
     if (!p || typeof p !== 'object' || !Object.prototype.hasOwnProperty.call(p, id)) return;
     delete p[id];
     save();

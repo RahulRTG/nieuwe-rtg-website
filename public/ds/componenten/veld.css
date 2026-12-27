@@ -43,6 +43,8 @@
   .ds-invoer--tekst { min-block-size: 6rem; padding-block: var(--ds-ruimte-3); border-radius: var(--ds-radius-inhoud); resize: vertical; }
   /* Een label met zijn invoer eronder; de groep legt ze in een raster. */
   .ds-veldlabel { display: grid; gap: var(--ds-ruimte-1); font-size: var(--ds-maat-meta); font-weight: 500; color: var(--ds-inkt-zacht); }
+  /* Het gekozen beeld onder zijn keuze: genoeg om te zien welk het is. */
+  .ds-veldbeeld { display: block; inline-size: min(100%, 12rem); block-size: auto; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); }
   .ds-veldgroep { display: grid; gap: var(--ds-ruimte-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
   .ds-keuze {
     display: grid;

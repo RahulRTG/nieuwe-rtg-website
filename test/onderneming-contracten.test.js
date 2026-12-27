@@ -41,6 +41,12 @@ function contract(over) {
   }, over || {});
 }
 
+/* Een lid van een werkruimte zoals bedrijf/werkruimte.js het aanmaakt. */
+function lidVan(rtgKey, over) {
+  return Object.assign({ id: 'L' + Math.random().toString(16).slice(2, 6), naam: 'Directie', status: 'actief',
+    rtgKey, rollen: [{ id: 'directie', van: null, tot: null }] }, over || {});
+}
+
 function stubKern(contracten, werkruimteCode) {
   const zaak = { code: 'GLAS', name: 'Glas', type: 'zzp', city: 'Haarlem', staff: [{ id: 1 }], online: true,
     salon: { bio: 'Wij wassen ramen bij bedrijven in Haarlem.', foto: 'f.jpg' },
@@ -48,7 +54,11 @@ function stubKern(contracten, werkruimteCode) {
     boekingen: [], orders: [] };
   const wr = {};
   if (werkruimteCode !== null) {
+    /* De eigenaar van de proefonderneming (LID1) is hier directielid met een
+       gekoppeld RTG-account. Zonder dat lid weigert de brug -- en dat is sinds
+       22 december 2026 de regel, zie de toetsen onder "van wie is de werkruimte". */
     wr[werkruimteCode || 'WAB12'] = { code: werkruimteCode || 'WAB12', naam: 'Glas BV',
+      leden: { L1: lidVan('LID1') },
       contracten: Object.fromEntries((contracten || []).map(c => [c.id, c])) };
   }
   const data = { ondernemingen: [], suppliers: [zaak], posts: [], vakOffertes: [], facturen: [],
@@ -60,6 +70,7 @@ function stubKern(contracten, werkruimteCode) {
     schoon: (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : ''),
     ondernemerpoort: require('../server/opzet/salonregel')({ data }).ondernemerpoort,
     findSupplier: (code) => (code === 'GLAS' ? zaak : null),
+    beheertZaak: MIJN_ZAAK,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     ordersVanZaak: () => [], boekingenVanZaak: () => zaak.boekingen,
     aanmeldingen: { aanvraag: () => ({ ok: true, aanmelding: { id: 'x' } }), een: () => ({ status: 404 }) }
   });
@@ -123,6 +134,130 @@ test('een werkruimte die verdwijnt geeft een eigen melding', () => {
   const c = K.ondernemingContracten(o, VANDAAG);
   assert.equal(c.stand, 'werkruimte-weg');
   assert.equal(c.aantal, null, 'ook hier: niet weten is geen nul');
+});
+
+/* ---------------- van wie is de werkruimte ---------------- */
+
+/* DE PROEF VAN 22 DECEMBER 2026, als toets. Een code volstond: wie een
+   bestaande werkruimtecode stuurde, kreeg de koppeling en las de contracten van
+   een vreemde organisatie. Deze toetsen leggen vast wie de brug over mag, en dat
+   een weigering niets prijsgeeft -- ook niet of de code bestaat. */
+const GEHEIM = { titel: 'GEHEIM-CONTRACT-ZETA', wederpartij: 'Vertrouwelijke Wederpartij NV' };
+const lekt = (x) => /GEHEIM-CONTRACT-ZETA|Vertrouwelijke Wederpartij/.test(JSON.stringify(x));
+
+test('een werkruimte van een ander is niet te koppelen, en de weigering is geen orakel', () => {
+  const K = stubKern([contract(GEHEIM)]);
+  K._db.data.werkruimtes.WAB12.leden = { L1: lidVan('IEMAND-ANDERS') };   // LID1 hoort er niet bij
+  const o = ond(K);
+
+  const vreemd = K.ondernemingWerkruimte(o, 'WAB12');
+  const nergens = K.ondernemingWerkruimte(o, 'WZZZZ');
+  assert.equal(vreemd.status, 404, 'een bestaande code van een ander wordt geweigerd');
+  assert.deepEqual(vreemd, nergens, 'bestaat-niet en niet-van-u geven hetzelfde antwoord: anders is raden lonend');
+  assert.equal(o.werkruimte, undefined, 'er is niets gekoppeld');
+  assert.equal(lekt(vreemd), false);
+
+  const c = K.ondernemingContracten(o, VANDAAG);
+  assert.equal(c.stand, 'geen-werkruimte');
+  assert.equal(lekt(c), false, 'en er is niets te lezen');
+});
+
+test('alleen een actief lid met het contractrecht mag de brug over', () => {
+  const gevallen = [
+    ['geen leden', undefined],
+    ['een lid zonder gekoppeld RTG-account', { L1: lidVan(null) }],
+    ['een lid dat is uitgeschreven', { L1: lidVan('LID1', { status: 'uit' }) }],
+    ['een lid dat nog op toelating wacht', { L1: lidVan('LID1', { status: 'wacht' }) }],
+    ['een rol zonder het contractrecht', { L1: lidVan('LID1', { rollen: [{ id: 'medewerker', van: null, tot: null }] }) }],
+    ['een rol waarvan het venster dicht is', { L1: lidVan('LID1', { rollen: [{ id: 'jurist', van: null, tot: dag(-1) }] }) }],
+    ['een rol die pas morgen ingaat', { L1: lidVan('LID1', { rollen: [{ id: 'directie', van: dag(1), tot: null }] }) }],
+    ['een lid zonder rollen', { L1: lidVan('LID1', { rollen: [] }) }]
+  ];
+  for (const [wat, leden] of gevallen) {
+    const K = stubKern([contract(GEHEIM)]);
+    K._db.data.werkruimtes.WAB12.leden = leden;
+    const o = ond(K);
+    const r = K.ondernemingWerkruimte(o, 'WAB12', VANDAAG);
+    assert.equal(r.status, 404, wat + ': koppelen hoort geweigerd te worden');
+    assert.equal(o.werkruimte, undefined, wat + ': er is niets gekoppeld');
+  }
+  // de tegenproef: directie en jurist mogen wel, ook met een venster dat vandaag open staat
+  for (const rollen of [[{ id: 'directie', van: null, tot: null }], [{ id: 'jurist', van: dag(-5), tot: dag(5) }]]) {
+    const K = stubKern([contract(GEHEIM)]);
+    K._db.data.werkruimtes.WAB12.leden = { L1: lidVan('LID1', { rollen }) };
+    const o = ond(K);
+    assert.equal(K.ondernemingWerkruimte(o, 'WAB12', VANDAAG).ok, true, rollen[0].id + ' mag koppelen');
+    assert.equal(lekt(K.ondernemingContracten(o, VANDAAG)), true, 'en leest dan zijn eigen contracten');
+  }
+});
+
+test('het recht wordt bij elke lezing opnieuw gewogen: een oude koppeling leest niets meer', () => {
+  const K = stubKern([contract(Object.assign({ eindigt: dag(20), opzegtermijnDagen: 30 }, GEHEIM))], 'WAB12');
+  const o = ond(K, 'WAB12');
+  assert.equal(K.ondernemingContracten(o, VANDAAG).stand, 'gekoppeld', 'uitgangspunt: gekoppeld en leesbaar');
+
+  // het lid gaat uit dienst; de koppeling blijft als aantekening staan
+  K._db.data.werkruimtes.WAB12.leden.L1.status = 'uit';
+  const c = K.ondernemingContracten(o, VANDAAG);
+  assert.equal(c.stand, 'geen-toegang');
+  assert.equal(c.aantal, null, 'niet weten is geen nul');
+  assert.deepEqual(c.contracten, []);
+  assert.equal(lekt(c), false, 'niets uit de werkruimte gaat mee in de weigering');
+  assert.match(c.uitleg, /directie of jurist/);
+  assert.deepEqual(CON.contractenOpvolging(c), [], 'en het dagbeeld beweert niets over contracten die wij niet mogen zien');
+  assert.equal(o.werkruimte, 'WAB12', 'lezen schrijft niet: de koppeling is niet stil gewist');
+
+  // een koppeling die er al stond van voor de regel (een code volstond) is hiermee ook dicht
+  const K2 = stubKern([contract(GEHEIM)]);
+  K2._db.data.werkruimtes.WAB12.leden = { L1: lidVan('IEMAND-ANDERS') };
+  const o2 = ond(K2);
+  o2.werkruimte = 'WAB12';
+  const c2 = K2.ondernemingContracten(o2, VANDAAG);
+  assert.equal(c2.stand, 'geen-toegang');
+  assert.equal(lekt(c2), false);
+});
+
+test('een gesloten werkruimte zwijgt: in bewaring, vernietigd, of als Werk OS dicht staat', () => {
+  /* Dan kan ook een medewerker met de juiste rol er niet meer bij. De brug mag nooit
+     ruimer zijn dan de poort waar hij omheen loopt. */
+  const geheim = () => [contract(Object.assign({ eindigt: dag(20), opzegtermijnDagen: 30 }, GEHEIM))];
+  const dicht = (c, wat) => {
+    assert.equal(c.stand, 'geen-toegang', wat);
+    assert.equal(c.aantal, null, wat);
+    assert.deepEqual(c.contracten, [], wat);
+    assert.equal(lekt(c), false, wat + ': niets uit de contracten');
+  };
+  const tenant = (stand) => ({ T1: { org: 'T1', werkruimtes: ['WAB12'], actief: true, levensloop: { stand } } });
+  for (const stand of ['bewaring', 'vernietigd']) {
+    const K = stubKern(geheim(), 'WAB12'), o = ond(K, 'WAB12');
+    K._db.data.tenants = tenant('actief');
+    assert.equal(lekt(K.ondernemingContracten(o, VANDAAG)), true, 'tegenproef: met een lopende organisatie leest hij ze');
+    K._db.data.tenants = tenant(stand);
+    dicht(K.ondernemingContracten(o, VANDAAG), 'de organisatie staat op ' + stand);
+    assert.equal(K.ondernemingWerkruimte(ond(K), 'WAB12', VANDAAG).status, 404, 'en opnieuw koppelen kan ook niet');
+  }
+  /* RTG_WERKOS_DICHT telt alleen in productie en staat vast per processtart; een verse
+     module leest de omgeving opnieuw. */
+  const K = stubKern(geheim(), 'WAB12'), o = ond(K, 'WAB12');
+  const { NODE_ENV, RTG_WERKOS_DICHT } = process.env;
+  const vers = ['../server/config/werkos-vrijgave', '../server/bedrijf/zaakketen', '../server/kern/onderneming/contracten'];
+  const vergeet = () => { for (const m of vers) delete require.cache[require.resolve(m)]; };
+  const zet = (naam, v) => { if (v === undefined) delete process.env[naam]; else process.env[naam] = v; };
+  const lees = () => { vergeet(); return require('../server/kern/onderneming/contracten')({ db: K._db }).contracten(o, VANDAAG); };
+  try {
+    process.env.NODE_ENV = 'production'; delete process.env.RTG_WERKOS_DICHT;
+    assert.equal(lekt(lees()), true, 'tegenproef: in productie zonder het slot leest hij ze');
+    process.env.RTG_WERKOS_DICHT = '1';
+    dicht(lees(), 'Werk OS dicht');
+  } finally { zet('NODE_ENV', NODE_ENV); zet('RTG_WERKOS_DICHT', RTG_WERKOS_DICHT); vergeet(); }
+});
+
+test('loskoppelen mag altijd, ook als het recht weg is', () => {
+  const K = stubKern([contract()], 'WAB12');
+  const o = ond(K, 'WAB12');
+  K._db.data.werkruimtes.WAB12.leden = {};
+  assert.equal(K.ondernemingWerkruimte(o, '').ok, true);
+  assert.equal(o.werkruimte, undefined);
 });
 
 /* ---------------- de klok ---------------- */

@@ -39,7 +39,9 @@ function maakAangifte({ opslag, save, nu, crypto, run: runLaag }) {
   const tijd = nu || (() => new Date().toISOString());
 
   const bak = () => opslag.bak('payrollAangiftes');
-  const vind = (id) => bak().find(a => a.id === id) || null;
+  // zoeken en teruglezen scheppen geen lege lijst (op PostgreSQL een 500)
+  const kijk = () => opslag.lees('payrollAangiftes');
+  const vind = (id) => kijk().find(a => a.id === id) || null;
 
   /* ---------- opmaken ---------- */
   /* Uit EEN definitieve run. Meerdere runs over dezelfde periode (een zaak met
@@ -52,7 +54,7 @@ function maakAangifte({ opslag, save, nu, crypto, run: runLaag }) {
       return { status: 409, error: 'Een loonaangifte komt alleen uit een definitieve loonrun.' };
     if (!door) return { status: 400, error: 'Noteer wie deze aangifte opmaakt.' };
 
-    const bestaand = bak().find(a => a.runId === run.id && a.stand !== 'vervallen');
+    const bestaand = kijk().find(a => a.runId === run.id && a.stand !== 'vervallen');
     if (bestaand) return { ok: true, ongewijzigd: true, aangifte: bestaand };
 
     const rijen = nominatief(run);
@@ -73,7 +75,7 @@ function maakAangifte({ opslag, save, nu, crypto, run: runLaag }) {
        correctie een tweede aangifte over dezelfde periode, en dan telt de
        Belastingdienst hem er gewoon bovenop. */
     const oorspronkelijk = run.correctieVan
-      ? (bak().find(a => a.runId === run.correctieVan) || null) : null;
+      ? (kijk().find(a => a.runId === run.correctieVan) || null) : null;
 
     const a = {
       id: 'aan_' + crypto.randomBytes(5).toString('hex'),
@@ -114,7 +116,7 @@ function maakAangifte({ opslag, save, nu, crypto, run: runLaag }) {
   }
 
   /* ---------- teruglezen ---------- */
-  const vanZaak = (code, periode) => bak()
+  const vanZaak = (code, periode) => kijk()
     .filter(a => a.code === String(code || '').toUpperCase() && (!periode || a.periode === periode))
     .map(a => ({ id: a.id, runId: a.runId, periode: a.periode, soort: a.soort, stand: a.stand,
       corrigeert: a.corrigeert, teBetalenCenten: a.teBetalenCenten, totalen: a.totalen,

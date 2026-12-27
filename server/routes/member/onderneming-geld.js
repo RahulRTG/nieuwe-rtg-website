@@ -20,11 +20,12 @@ module.exports = (kern, mijn, stuur, nietGevonden) => {
     res.json({ ok: true, relaties: ondernemingRelaties(o) });
   });
 
+  /* Schrijft in het klantenboek van de ZAAK. Of de aanvrager daar nu bij mag,
+     zegt de kern (kern/onderneming/zaakband.js). */
   app.post('/api/onderneming/relaties/notitie', auth, (req, res) => {
     const o = mijn(req);
     if (!o) return stuur(res, nietGevonden);
-    if (!o.supplierCode) return stuur(res, { status: 409, error: 'Er is nog geen zaak gekoppeld.' });
-    stuur(res, ondernemingKlantNotitie(o.supplierCode, req.body || {}));
+    stuur(res, ondernemingKlantNotitie(o, req.body || {}));
   });
 
   /* Wat er nog openstaat, in ouderdomsgroepen. Alleen facturen die als

@@ -47,17 +47,19 @@ module.exports = ({ db, ordersVanZaak, boekingenVanZaak }) => {
   const zaken = () => (Array.isArray(db.data.suppliers) ? db.data.suppliers : []);
   const gelijk = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
-  /* ---- bron 1: hoeveel doen dit al, hier ---- */
-  function bronConcurrentie(branche, plaats) {
+  /* ---- bron 1: hoeveel doen dit al, hier ---- (`zelf`: een zaak die er al staat
+     en zichzelf dus niet als concurrent telt) */
+  function bronConcurrentie(branche, plaats, zelf) {
     const alle = zaken();
     // zonder enige zaak in het systeem valt er niets te tellen -- dat is een
     // ontbrekende bron en geen antwoord van nul
     if (!alle.length) return { id: 'concurrentie', label: 'Concurrentie', gemeten: false,
       reden: 'Er staan nog geen zaken in dit systeem om mee te vergelijken.' };
-    const n = alle.filter(s => s.type === branche && gelijk(s.city, plaats)).length;
+    const n = alle.filter(s => s.type === branche && gelijk(s.city, plaats) && (!zelf || s.code !== zelf)).length;
     const p = concurrentiePunten(n);
     return { id: 'concurrentie', label: 'Concurrentie', gemeten: true, waarde: n,
-      eenheid: 'zaken in deze plaats', punten: p.punten, max: MAX_PUNTEN, uitleg: p.uitleg };
+      eenheid: (zelf ? 'andere ' : '') + 'zaken in deze plaats', punten: p.punten, max: MAX_PUNTEN,
+      uitleg: zelf && !n ? 'Geen andere zaak in deze plaats doet dit binnen RTG.' : p.uitleg };
   }
 
   /* ---- bron 2: wordt hier daadwerkelijk gekocht ----
@@ -125,9 +127,9 @@ module.exports = ({ db, ordersVanZaak, boekingenVanZaak }) => {
   }
 
   /* ---- de score ---- */
-  function kansVerkenning(branche, plaats) {
+  function kansVerkenning(branche, plaats, zelf) {
     if (!branche) return { status: 400, error: 'Voor welke branche wilt u de kans verkennen?' };
-    const bronnen = [bronConcurrentie(branche, plaats), bronVraag(branche),
+    const bronnen = [bronConcurrentie(branche, plaats, zelf), bronVraag(branche),
       bronPersoneel(branche), bronRuimte(plaats)];
 
     /* De rekenwijze staat in ./meter.js, gedeeld met de gezondheidsscore van

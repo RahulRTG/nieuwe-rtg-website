@@ -24,7 +24,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { vestigingVanUnit, employmentNieuw, employmentVanPersoon } = ctx;
+  const { vestigingVanUnit, vestigingVind, vestigingVervallen, employmentNieuw, employmentVanPersoon } = ctx;
   const { dienstverbandBronVoorAanname, herstel } = require('./aanname-herstel')(ctx);
 
   function dienstverbandUitAanname({ zaak, persoon, rol, aanname } = {}) {
@@ -98,8 +98,13 @@ module.exports = (ctx) => {
      een personeelsnummer dat er niet in staat, wordt overgeslagen met de reden.
 
      Personeel zonder eigen account valt erbuiten en wordt apart geteld: een
-     dienstverband hangt aan een ledensleutel, en die wordt niet geraden. */
+     dienstverband hangt aan een ledensleutel, en die wordt niet geraden.
+
+     `personeel` is een vraag: het register gaat pas open als vaststaat dat de zaak
+     hier nu nog bij hoort (./vestigingzaak.js). Anders volgt een reden, geen namen. */
   function dienstverbandInhaal({ zaak, vestiging, personeel, keuze } = {}) {
+    const uitleg = vestiging ? vestigingVervallen(vestigingVind(vestiging), zaak) : null;
+    if (uitleg) return { status: 403, error: uitleg.kort, uitleg: uitleg.hoe };
     const v = vestigingVanUnit(zaak);
     /* Hangt de zaak op een ANDERE vestiging dan die van de aanvrager, dan is
        het antwoord hetzelfde als "bestaat niet": het verschil zou verklappen
@@ -109,7 +114,7 @@ module.exports = (ctx) => {
       hoe: 'Koppel de zaak eerst aan een vestiging (/api/concern/vestiging/zaak).' };
     const voorstel = [];
     let alBinnen = 0, zonderAccount = 0;
-    for (const p of (personeel || [])) {
+    for (const p of (typeof personeel === 'function' ? personeel() : personeel) || []) {
       if (p.memberId == null) { zonderAccount++; continue; }
       const persoon = 'user-' + p.memberId;
       if (employmentVanPersoon(persoon, false).some(e => e.entiteit === v.entiteit)) { alBinnen++; continue; }

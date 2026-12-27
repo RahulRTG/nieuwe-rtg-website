@@ -399,7 +399,7 @@ const {
   speelOpnieuw, sseBuffer, sseClients, sseSend, sseToCustomer, toRad, webpush, werkmail
   , scanNet, wacht
 } = require('./opzet/diensten')({
-  DATA_DIR, DEMO, PERSONAS, accounts, crypto, db, eigenaar, findSupplier, i18n,
+  DATA_DIR, DEMO, PERSONAS, accounts, bewerkCollectie, crypto, db, eigenaar, findSupplier, i18n,
   ledenGidsAantal, ledenGidsActief, ledenGidsExact, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsWeg, ledenGidsZet,
   ledenGidsZoek, ledenPrijs, maakLive, mail, onExternalChange,
   ordersVanKlant, rtf, save, schild, schoon, sessionFor, sessions, herbouwSessions, sseToOffice, sseToSupplier,
@@ -921,7 +921,7 @@ const {
   tafelplanning, reserveringTafel, reserveringKomst, walkIn,
   annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
-  betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer,
+  betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
   puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan, zetVoorkeur
 } = maakErvaring({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
@@ -1485,7 +1485,7 @@ const kern = {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
       reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
-      mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, puntenVan,
+      mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,
       zetVoorkeur, MELDING_SCOPES
     },
@@ -1605,7 +1605,7 @@ const hulp = {
   functieStand: () => (db.data && db.data.techniek && db.data.techniek.functies) || {},
   geborenVan, haversine, idGeverifieerd, keyVanCodenaam, klantProfiel, klokVan, ledenAantal,
   ledenPrijs, leeftijdVan, legApart, liveCodename, log, logActivity, loginFails, maakOntmoeting,
-  mail, media, noteFailedTry, notify, notifySupplier, onboarding, openVacatures, optieAan,
+  mail, media, noteFailedTry, notify, notifySupplier, onboarding, ondernemerpoort, openVacatures, optieAan,
   /* Tegoed toepassen en herstellen reizen als paar: bij een mislukte of
      herhaalde betaling moet het al verrekende tegoed terug. */
   ordersVanKlant, ordersVanZaak, pasTegoedToe, herstelTegoed, path, pickupCode, afhaalcode, pinSlot, pushLive, rememberSession,

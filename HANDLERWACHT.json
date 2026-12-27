@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-16T19:35:54.256Z",
-  "commit": "abe1e300",
+  "op": "2026-12-22T05:54:56.726Z",
+  "commit": "19dad0b5c",
   "boomVuil": false,
-  "boomAnders": 25,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v24.18.0",
+  "node": "v22.23.5",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -195,7 +195,9 @@
     "server/bedrijf/waarom.js",
     "server/bedrijf/werkruimte.js",
     "server/bedrijf/wieis.js",
+    "server/bedrijf/zaakketen.js",
     "server/bedrijf/zaakregie.js",
+    "server/bedrijf/zaakwerk.js",
     "server/betaal-connect.js",
     "server/betaal-regie.js",
     "server/betaal-sandbox.js",
@@ -231,6 +233,7 @@
     "server/bewaarbeleid-plaats.js",
     "server/bewaarbeleid-vervoer.js",
     "server/bewaarbeleid.js",
+    "server/bewaarjournaal.js",
     "server/bewaartermijnen.js",
     "server/bewaarveger.js",
     "server/bewaarwacht.js",
@@ -267,20 +270,27 @@
     "server/config/turn-adres.js",
     "server/config/turn-credential.js",
     "server/config/turn.js",
+    "server/config/werkos-vrijgave.js",
     "server/db/afsluiten.js",
     "server/db/audit-compat.js",
+    "server/db/audit-ingang.js",
     "server/db/audit-poort.js",
     "server/db/audit-projectie.js",
     "server/db/audit-publicatie.js",
     "server/db/audit-sqlite.js",
     "server/db/audit-stage.js",
+    "server/db/audit-stukken.js",
+    "server/db/audit-vallen.js",
     "server/db/audit-vorm.js",
     "server/db/bijeen.js",
     "server/db/botsing.js",
+    "server/db/bundelbereik.js",
     "server/db/collectie-bewerken.js",
     "server/db/collectie-contract.js",
     "server/db/collectie-postgres.js",
     "server/db/collectie-publicatie.js",
+    "server/db/collectie-snelpad-bewijs.js",
+    "server/db/collectie-snelpad.js",
     "server/db/collectie-sqlite.js",
     "server/db/deelnemers.js",
     "server/db/duurzaam.js",
@@ -299,6 +309,7 @@
     "server/db/ledengids.js",
     "server/db/leveranciers-projectie.js",
     "server/db/merge.js",
+    "server/db/mutatietracker-slag.js",
     "server/db/mutatietracker.js",
     "server/db/opslag-slot.js",
     "server/db/opslag.js",
@@ -310,6 +321,7 @@
     "server/db/redis.js",
     "server/db/resync.js",
     "server/db/snapshot.js",
+    "server/db/sqlite-barriere.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
     "server/db/sqlite-persistentie.js",
@@ -327,6 +339,7 @@
     "server/db/tx/pgachter.js",
     "server/db/tx/rij.js",
     "server/db/tx/sqliteachter.js",
+    "server/db/tx/staart.js",
     "server/db/tx/topup.js",
     "server/db/tx/vegen.js",
     "server/db/verzoekbron.js",
@@ -1137,6 +1150,7 @@
     "server/kern/commercie/voorstel.js",
     "server/kern/commercie/voorstel/weging.js",
     "server/kern/commercie/zaakabonnement.js",
+    "server/kern/concern/aanname-herstel.js",
     "server/kern/concern/aanname.js",
     "server/kern/concern/bedrijfsprofiel.js",
     "server/kern/concern/bron.js",
@@ -1354,6 +1368,7 @@
     "server/kern/facturatie/herinnering.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
+    "server/kern/facturatie/plan.js",
     "server/kern/facturatie/posten.js",
     "server/kern/factuur.js",
     "server/kern/factuur/pdf.js",
@@ -1530,6 +1545,8 @@
     "server/kern/genrehulp.js",
     "server/kern/geschikt.js",
     "server/kern/gewoonten.js",
+    "server/kern/ghost-ritme.js",
+    "server/kern/ghost-uitloop.js",
     "server/kern/ghost.js",
     "server/kern/gids.js",
     "server/kern/groothandel.js",
@@ -2227,6 +2244,33 @@
     "server/kern/marechaussee-ai.js",
     "server/kern/marechaussee.js",
     "server/kern/marina.js",
+    "server/kern/marketing/aanmelding.js",
+    "server/kern/marketing/agents.js",
+    "server/kern/marketing/analyse.js",
+    "server/kern/marketing/balie.js",
+    "server/kern/marketing/campagnes.js",
+    "server/kern/marketing/delivery.js",
+    "server/kern/marketing/dossier.js",
+    "server/kern/marketing/draaiboeken.js",
+    "server/kern/marketing/finance-ochtend.js",
+    "server/kern/marketing/finance.js",
+    "server/kern/marketing/hergebruik.js",
+    "server/kern/marketing/index.js",
+    "server/kern/marketing/journaal.js",
+    "server/kern/marketing/kliks.js",
+    "server/kern/marketing/ochtend.js",
+    "server/kern/marketing/outreach.js",
+    "server/kern/marketing/pipeline.js",
+    "server/kern/marketing/proza.js",
+    "server/kern/marketing/research.js",
+    "server/kern/marketing/schrijver.js",
+    "server/kern/marketing/start.js",
+    "server/kern/marketing/studio.js",
+    "server/kern/marketing/support.js",
+    "server/kern/marketing/teampost.js",
+    "server/kern/marketing/uitkomst.js",
+    "server/kern/marketing/vindbaar.js",
+    "server/kern/marketing/vorm.js",
     "server/kern/markt.js",
     "server/kern/markt/handel.js",
     "server/kern/markt/handel/chat.js",
@@ -2495,6 +2539,7 @@
     "server/kern/onderneming/simulatie.js",
     "server/kern/onderneming/stress-toetsen.js",
     "server/kern/onderneming/stress.js",
+    "server/kern/onderneming/toegang-opvolging.js",
     "server/kern/onderneming/toegang.js",
     "server/kern/onderneming/verkenning.js",
     "server/kern/onderneming/voorraad.js",
@@ -3071,6 +3116,7 @@
     "server/kern/service/teams.js",
     "server/kern/service/zaak-melder.js",
     "server/kern/service/zaak.js",
+    "server/kern/service/zaaknummer.js",
     "server/kern/servicekosten.js",
     "server/kern/ses-ontvangst.js",
     "server/kern/sessies.js",
@@ -3605,6 +3651,7 @@
     "server/kern/webmaker-spoor.js",
     "server/kern/webmaker-team.js",
     "server/kern/webmaker-versies.js",
+    "server/kern/webmaker-vindbaar.js",
     "server/kern/webmaker.js",
     "server/kern/webmerk.js",
     "server/kern/webplatform-live.js",
@@ -3717,6 +3764,7 @@
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
+    "server/lib/beurt.js",
     "server/lib/browser-grepen.js",
     "server/lib/browser-inpage.js",
     "server/lib/browser-locator.js",
@@ -3742,6 +3790,7 @@
     "server/lib/experience-canon.js",
     "server/lib/foutisolatie.js",
     "server/lib/geo.js",
+    "server/lib/handelingselectie.js",
     "server/lib/handelingsspoor.js",
     "server/lib/handelingwie.js",
     "server/lib/http.js",
@@ -3794,6 +3843,7 @@
     "server/lib/idemsleutels-loop-fabric.js",
     "server/lib/idemsleutels-magnaatleven.js",
     "server/lib/idemsleutels-mall-living.js",
+    "server/lib/idemsleutels-marketing.js",
     "server/lib/idemsleutels-media.js",
     "server/lib/idemsleutels-move.js",
     "server/lib/idemsleutels-neiging.js",
@@ -3856,6 +3906,7 @@
     "server/lib/immutable-json.js",
     "server/lib/jws.js",
     "server/lib/keten-anker.js",
+    "server/lib/keten-stukken.js",
     "server/lib/keten-verifieer.js",
     "server/lib/keten.js",
     "server/lib/klok.js",
@@ -3888,6 +3939,7 @@
     "server/lib/mutatiecontracten-beschermzaak-deur.js",
     "server/lib/mutatiecontracten-beschermzaak-op.js",
     "server/lib/mutatiecontracten-beschermzaak.js",
+    "server/lib/mutatiecontracten-buiten.js",
     "server/lib/mutatiecontracten-cadeaukaart.js",
     "server/lib/mutatiecontracten-carriereledger.js",
     "server/lib/mutatiecontracten-civilis-opvang.js",
@@ -3915,6 +3967,7 @@
     "server/lib/mutatiecontracten-effectguard.js",
     "server/lib/mutatiecontracten-effectmeter.js",
     "server/lib/mutatiecontracten-eigengezin.js",
+    "server/lib/mutatiecontracten-finance.js",
     "server/lib/mutatiecontracten-geld-b.js",
     "server/lib/mutatiecontracten-geld-lees.js",
     "server/lib/mutatiecontracten-geld-tegenboeking.js",
@@ -3958,6 +4011,7 @@
     "server/lib/mutatiecontracten-makerslus.js",
     "server/lib/mutatiecontracten-mall-aanvraag.js",
     "server/lib/mutatiecontracten-mall-living.js",
+    "server/lib/mutatiecontracten-marketing.js",
     "server/lib/mutatiecontracten-move.js",
     "server/lib/mutatiecontracten-muziekfeed.js",
     "server/lib/mutatiecontracten-naargast.js",
@@ -3994,6 +4048,7 @@
     "server/lib/mutatiecontracten-reisteruggave.js",
     "server/lib/mutatiecontracten-restdeuren.js",
     "server/lib/mutatiecontracten-ritontvangst.js",
+    "server/lib/mutatiecontracten-ronde6.js",
     "server/lib/mutatiecontracten-rtf-onboarding.js",
     "server/lib/mutatiecontracten-rtflabfonds.js",
     "server/lib/mutatiecontracten-rtfsamen.js",
@@ -4026,12 +4081,16 @@
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
+    "server/lib/mutatiecontracten-verseronde-b.js",
+    "server/lib/mutatiecontracten-verseronde.js",
     "server/lib/mutatiecontracten-vertegenwoordiging.js",
     "server/lib/mutatiecontracten-voorstelintrek.js",
     "server/lib/mutatiecontracten-vracht.js",
     "server/lib/mutatiecontracten-vrijgave.js",
     "server/lib/mutatiecontracten-vrijheid.js",
     "server/lib/mutatiecontracten-wachtrij.js",
+    "server/lib/mutatiecontracten-webdaden.js",
+    "server/lib/mutatiecontracten-weblezen.js",
     "server/lib/mutatiecontracten-werkbetaling.js",
     "server/lib/mutatiecontracten-werkruimterechten.js",
     "server/lib/mutatiecontracten-werksleutels.js",
@@ -4049,6 +4108,7 @@
     "server/lib/sleutelbestand.js",
     "server/lib/sni.js",
     "server/lib/sqlite-gelijktijdigheid.js",
+    "server/lib/stukgeheugen.js",
     "server/lib/tls-acme.js",
     "server/lib/tls.js",
     "server/lib/ui-bronnen.js",
@@ -4094,7 +4154,9 @@
     "server/media/toegang.js",
     "server/meetpoort.js",
     "server/meting-capaciteit.js",
+    "server/meting-lijf.js",
     "server/meting-lus.js",
+    "server/meting-stukken.js",
     "server/meting-tekst.js",
     "server/meting-tenant.js",
     "server/meting.js",
@@ -4139,6 +4201,7 @@
     "server/middleware/travel-bearer-productiepoort.js",
     "server/middleware/versieadres.js",
     "server/middleware/voordeur.js",
+    "server/middleware/werkos-productiepoort.js",
     "server/migraties/index.js",
     "server/migraties/lijst.js",
     "server/mollie.js",
@@ -4155,6 +4218,7 @@
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
     "server/opzet/backup-lijst.js",
+    "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",
     "server/opzet/bank.js",
     "server/opzet/begroting-inventaris.js",
@@ -4192,6 +4256,11 @@
     "server/opzet/inzagespoor.js",
     "server/opzet/kaartpayout.js",
     "server/opzet/kaartwebhooks.js",
+    "server/opzet/kanalentoegang-afdelingen.js",
+    "server/opzet/kanalentoegang-buiten.js",
+    "server/opzet/kanalentoegang-kliks.js",
+    "server/opzet/kanalentoegang-post.js",
+    "server/opzet/kanalentoegang.js",
     "server/opzet/kantoordeur.js",
     "server/opzet/kern-geldbeleid.js",
     "server/opzet/kern-geldketen.js",
@@ -4653,6 +4722,7 @@
     "server/routes/member/werk/talent.js",
     "server/routes/member/winkel-bieb.js",
     "server/routes/member/winkel.js",
+    "server/routes/member/zaakpost.js",
     "server/routes/member/zakelijk.js",
     "server/routes/memo.js",
     "server/routes/meting.js",
@@ -4900,6 +4970,11 @@
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
     "server/routes/supplier/keuken.js",
+    "server/routes/supplier/marketing-buiten.js",
+    "server/routes/supplier/marketing-studio.js",
+    "server/routes/supplier/marketing-teampost.js",
+    "server/routes/supplier/marketing-uitgangen.js",
+    "server/routes/supplier/marketing.js",
     "server/routes/supplier/menukaart.js",
     "server/routes/supplier/modebezorg.js",
     "server/routes/supplier/moedertaal.js",
@@ -4958,7 +5033,9 @@
     "server/routes/supplier/werving/sollrem.js",
     "server/routes/supplier/werving/talentmatch.js",
     "server/routes/supplier/werving/uitnodiging-afnemers.js",
+    "server/routes/supplier/werving/uitnodiging-beheer.js",
     "server/routes/supplier/werving/uitnodiging-claim.js",
+    "server/routes/supplier/werving/uitnodiging-claimopslag.js",
     "server/routes/supplier/werving/uitnodiging-na.js",
     "server/routes/supplier/werving/uitnodiging-uitgifte.js",
     "server/routes/supplier/werving/uitnodiging.js",
@@ -5369,6 +5446,7 @@
     "server/kern/magnaat-leven",
     "server/kern/magnaatwereld",
     "server/kern/mall",
+    "server/kern/marketing",
     "server/kern/markt",
     "server/kern/markt/handel",
     "server/kern/mediaos",
@@ -5473,6 +5551,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -5564,6 +5643,69 @@
     },
     {
      "pad": "server/data"
+    },
+    {
+     "pad": "server/data/backups"
+    },
+    {
+     "pad": "server/data/backups/2026-12-16"
+    },
+    {
+     "pad": "server/data/backups/2026-12-18"
+    },
+    {
+     "pad": "server/data/backups/2026-12-18/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-18/outbox"
+    },
+    {
+     "pad": "server/data/backups/2026-12-19"
+    },
+    {
+     "pad": "server/data/backups/2026-12-19/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-19/outbox"
+    },
+    {
+     "pad": "server/data/backups/2026-12-20"
+    },
+    {
+     "pad": "server/data/backups/2026-12-20/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-20/outbox"
+    },
+    {
+     "pad": "server/data/backups/2026-12-21"
+    },
+    {
+     "pad": "server/data/backups/2026-12-21/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-21/outbox"
+    },
+    {
+     "pad": "server/data/backups/2026-12-22"
+    },
+    {
+     "pad": "server/data/backups/2026-12-22/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-22/outbox"
+    },
+    {
+     "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/outbox"
+    },
+    {
+     "pad": "server/data/quarantaine"
+    },
+    {
+     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -6025,6 +6167,9 @@
      "pad": "server/kern/mall"
     },
     {
+     "pad": "server/kern/marketing"
+    },
+    {
      "pad": "server/kern/markt"
     },
     {
@@ -6322,6 +6467,12 @@
      "pad": "server/opzet"
     },
     {
+     "pad": "server/opzet/data"
+    },
+    {
+     "pad": "server/opzet/data/theater"
+    },
+    {
      "pad": "server/papieren"
     },
     {
@@ -6525,7 +6676,7 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 22
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
@@ -7587,19 +7738,19 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ticket/maak",
-   "bestand": "server/bedrijf/service.js:61",
+   "bestand": "server/bedrijf/service.js:62",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/ticket/reageer",
-   "bestand": "server/bedrijf/service.js:81",
+   "bestand": "server/bedrijf/service.js:82",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/ticket/sluit",
-   "bestand": "server/bedrijf/service.js:95",
+   "bestand": "server/bedrijf/service.js:96",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

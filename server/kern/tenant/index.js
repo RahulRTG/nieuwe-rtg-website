@@ -18,7 +18,7 @@
 const merkkern = require('./merkkern');
 const { ROLLEN } = require('../../bedrijf/rollen-register');
 
-module.exports = ({ db, save, schoon, findSupplier, bedrijf }) => {
+module.exports = ({ db, save, schoon, findSupplier, bedrijf, wisKopieen }) => {
   /* Het contract staat VOOR het register: dat laatste vraagt hem of er nog een
      werkruimte bij mag, en de contractlaag leest de tenants rechtstreeks uit de
      opslag. Zo hangt de grens aan de handeling en niet aan een route, en toch
@@ -106,7 +106,7 @@ module.exports = ({ db, save, schoon, findSupplier, bedrijf }) => {
      wordt met dezelfde catalogus gerekend als een uitvoer, want anders bewijst
      het iets over een andere telling dan de klant ooit heeft meegekregen. */
   const uitgang = require('./uitgang')({ db, save, crypto: null, register, merkVan });
-  const levensloop = require('./levensloop')({ db, save, schoon, register, uitgang });
+  const levensloop = require('./levensloop')({ db, save, schoon, register, uitgang, wisKopieen });
 
   /* De herstelproef: exporteren, teruglezen in een tijdelijke werkruimte, de
      catalogus per soort vergelijken, en die tijdelijke werkruimte weer weg.

@@ -67,6 +67,17 @@ test('een klantbeeld verwijst naar de producten, en rangschikt geen klanten', as
   assert.equal(raar.status, 400);
 });
 
+test('een klant heen en terug hernoemen wordt drie keer uitgevoerd; twee keer tikken op nieuw maakt er een', async () => {
+  const twee = await Promise.all([1, 2].map(() => api('/klant/zet', { ...VK, naam: 'Dubbeltik BV' })));
+  assert.equal(twee[0].body.klant.id, twee[1].body.klant.id, 'dezelfde nieuwe klant');
+  const klantId = twee[0].body.klant.id;
+  for (const naam of ['Beta', 'Gamma', 'Beta']) {
+    const r = await api('/klant/zet', { ...VK, klantId, naam });
+    assert.deepEqual([r.status, r.body.herhaald, r.body.klant.naam], [200, undefined, naam]);
+    assert.equal((await api('/klant', { ...VK, klantId })).body.klant.naam, naam, 'en zo heet de klant daarna ook');
+  }
+});
+
 test('een verloren kans vraagt een reden, een gewonnen kans een bedrag', async () => {
   const k = (await api('/api/bedrijf/klant', VK)).body.klanten[0];
   const a = (await api('/api/bedrijf/kans/maak', Object.assign({ klantId: k.id, titel: 'Horeca OS voor drie zaken',

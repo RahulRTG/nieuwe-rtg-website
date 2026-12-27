@@ -24,5 +24,5 @@ module.exports = async (f, v) => {
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body;
   };
-  return { rekening, ontvangst };
+  return { rekening, ontvangst, prive: prive.body.rekening };
 };

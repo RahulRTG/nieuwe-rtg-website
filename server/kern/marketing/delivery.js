@@ -18,17 +18,19 @@
 
    Na goedkeuren staat het bericht als concept in het RTMAIL-postvak van de zaak
    met de klant als ontvanger; versturen doet een mens. De gegevens komen door
-   `bron` (de smalle ingang opzet/kanalentoegang.js). */
+   `bron` (de smalle ingang opzet/kanalentoegang.js).
+
+   Tussen voorstellen en goedkeuren kan een klus zijn afgerond of verzet. Het
+   voorstel onthoudt daarom de dag uit de agenda, en bij het klaarzetten wordt die
+   naast de dag van nu gelegd (./nogwaar.js). */
 'use strict';
+const { nu: klokNu } = require('../../lib/klok');
+const telling = require('./telling');
+const { EERDER } = telling;
+const { dag: datum } = require('./woorden');
 
 const WEEK = 7 * 86400000;
-const PER_KEER = 20;
 const LOPEND = ['akkoord', 'ingepland'];
-
-const datum = (iso) => {
-  const [j, m, d] = String(iso || '').split('-');
-  return d ? Number(d) + '-' + Number(m) + '-' + j : '';
-};
 
 function kickoffTekst(k, vorm) {
   const u = vorm !== 'je';
@@ -81,62 +83,60 @@ module.exports = ({ dossier, balie, bron }) => {
     .filter((k) => k && k.klant && LOPEND.includes(k.stadium));
   const tijd = (v) => Date.parse((v.besluit && v.besluit.op) || v.op);
 
-  function leg(code, nu, soort, kies, tekst) {
+  function leg(code, nu, soort, kies, tekst, t) {
     const eerder = (balie.lijst(code).voorstellen || []).filter((v) => v.klus && v.status !== 'afgewezen');
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0;
     for (const k of klussen(code, nu)) {
-      const van = eerder.filter((v) => v.klus.id === k.id);
-      const stand = kies(van, nu);
+      const stand = kies(eerder.filter((v) => v.klus.id === k.id), nu);
       if (stand === 'niet') continue;
-      if (stand === 'later' || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const r = balie.voorstel(code, { soort, uitgang: 'klussen', agent: soort + '-writer', concept: tekst(k, vorm) },
-        soort + '-writer', { klus: k.id, klant: k.klant, omschrijving: k.omschrijving });
-      if (r.ok) gemaakt++; else overgeslagen++;
+      t.leg(stand || (balie.isGewist(code, 'klussen', k.id) ? EERDER : null), () => balie.voorstel(code, { soort, uitgang: 'klussen', agent: soort + '-writer', concept: tekst(k, vorm) },
+        soort + '-writer', { klus: k.id, klant: k.klant, omschrijving: k.omschrijving, wanneer: k.wanneer }));
     }
-    return { ok: true, gemaakt, overgeslagen };
+    return { ok: true, ...t.uit() };
   }
 
-  /* Een kickoff per klus: klaar als hij is goedgekeurd, overgeslagen zolang er een wacht. */
-  const kickoffs = (code, nuMs) => leg(code, Number.isFinite(nuMs) ? nuMs : Date.now(), 'kickoff', (van) => {
+  const WACHT = 'er al een bericht over op de balie wacht';
+  const VERS = 'de laatste stand minder dan een week oud is';
+  /* `kies` zegt 'niet' (hier hoort geen bericht), een reden om over te slaan, of niets.
+     Een kickoff per klus: klaar als hij is goedgekeurd, overgeslagen zolang er een wacht. */
+  const kickoffs = (code, nuMs) => leg(code, Number.isFinite(nuMs) ? nuMs : klokNu(), 'kickoff', (van) => {
     const kick = van.filter((v) => v.soort === 'kickoff');
-    return kick.some((v) => v.status === 'goedgekeurd') ? 'niet' : kick.length ? 'later' : 'ja';
-  }, kickoffTekst);
+    return kick.some((v) => v.status === 'goedgekeurd') ? 'niet' : kick.length ? WACHT : null;
+  }, kickoffTekst, telling());
 
   /* Een update pas een week na de goedgekeurde kickoff, en daarna hooguit eens per week. */
-  const klusUpdates = (code, nuMs) => leg(code, Number.isFinite(nuMs) ? nuMs : Date.now(), 'update', (van, nu) => {
+  const klusUpdates = (code, nuMs, t) => leg(code, Number.isFinite(nuMs) ? nuMs : klokNu(), 'update', (van, nu) => {
     const kick = van.find((v) => v.soort === 'kickoff' && v.status === 'goedgekeurd');
     if (!kick) return 'niet';
     const upd = van.filter((v) => v.soort === 'update');
-    if (upd.some((v) => v.status === 'wacht')) return 'later';
-    const laatst = Math.max(tijd(kick), ...upd.map(tijd));
-    return nu - laatst >= WEEK ? 'ja' : 'later';
-  }, updateTekst);
+    if (upd.some((v) => v.status === 'wacht')) return WACHT;
+    return nu - Math.max(tijd(kick), ...upd.map(tijd)) >= WEEK ? null : VERS;
+  }, updateTekst, t || telling());
 
   /* Een Werk OS-project met een klant: hooguit eens per week een stand, nooit
      zolang er een wacht. Na goedkeuren staat hij klaar; versturen doet de ondernemer. */
-  function projectUpdates(code, nuMs) {
-    const nu = Number.isFinite(nuMs) ? nuMs : Date.now();
+  function projectUpdates(code, nuMs, samen) {
+    const nu = Number.isFinite(nuMs) ? nuMs : klokNu(), t = samen || telling();
     const eerder = (balie.lijst(code).voorstellen || []).filter((v) => v.project && v.status !== 'afgewezen');
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0;
     for (const p of ((typeof b.projecten === 'function' ? b.projecten(code) : null) || []).filter((x) => x && x.klant)) {
       const van = eerder.filter((v) => v.project.id === p.id);
-      if (van.some((v) => v.status === 'wacht') || van.some((v) => nu - tijd(v) < WEEK) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const r = balie.voorstel(code, { soort: 'update', uitgang: 'projecten', agent: 'update-writer', concept: projectTekst(p, vorm) },
-        'update-writer', { project: p.id, klant: p.klant, omschrijving: p.naam });
-      if (r.ok) gemaakt++; else overgeslagen++;
+      t.leg(van.some((v) => v.status === 'wacht') ? WACHT : van.some((v) => nu - tijd(v) < WEEK) ? VERS : balie.isGewist(code, 'projecten', p.id) ? EERDER : null,
+        () => balie.voorstel(code, { soort: 'update', uitgang: 'projecten', agent: 'update-writer', concept: projectTekst(p, vorm) },
+          'update-writer', { project: p.id, werkruimte: p.werkruimte, klant: p.klant, omschrijving: p.naam }));
     }
-    return { ok: true, gemaakt, overgeslagen };
+    return { ok: true, ...t.uit() };
   }
 
   /* De knop Updates voorstellen neemt klussen en Werk OS-projecten samen. */
   function updates(code, nuMs) {
-    const k = klusUpdates(code, nuMs), p = projectUpdates(code, nuMs);
-    return { ok: true, gemaakt: k.gemaakt + p.gemaakt, overgeslagen: k.overgeslagen + p.overgeslagen };
+    const t = telling();
+    klusUpdates(code, nuMs, t);
+    return projectUpdates(code, nuMs, t);
   }
 
   return { kickoffs, updates, projectUpdates, kickoffTekst, updateTekst, projectTekst };
 };
+module.exports.LOPEND = LOPEND;

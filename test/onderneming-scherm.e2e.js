@@ -28,10 +28,11 @@ async function post(base, pad, body, token) {
   return (await fetch(base + pad, { method: 'POST', headers, body: JSON.stringify(body || {}) })).json();
 }
 
-/* Zet een ingelogd lid neer, open het scherm, geef de pagina terug. */
-async function open(opts) {
+/* Zet een ingelogd lid neer, open het scherm, geef de pagina terug. `env` is
+   omgeving voor de server, bijvoorbeeld welke demozaak er een inlog heeft. */
+async function open(env) {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ond-e2e-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ...env } });
   const reg = await post(base, '/api/auth/register', {
     name: 'Aisha', email: 'aisha.scherm@example.com', phone: '0612345678',
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg'
@@ -206,6 +207,53 @@ test('een afgeraden plan wordt niet stilzwijgend vastgelegd', { skip }, async ()
     const ond = (await post(t.base, '/api/onderneming/mijn', {}, t.token)).ondernemingen[0];
     assert.equal(ond.fase, 'idee', 'weigeren betekent weigeren: de fase is niet verschoven');
     assert.equal(ond.feiten.plan, false, 'en er is geen plan vastgelegd');
+    assert.deepEqual(t.fouten, []);
+  } finally { await t.op(); }
+});
+
+/* Wie als beheerder van een zaak is weggehaald, ziet haar cijfers niet meer
+   (kern/onderneming/zaakband.js). Een scherm dat dan leeg blijft of om een
+   nieuwe zaak vraagt, laat hem raden wat er is gebeurd. */
+test('een oud-beheerder leest waarom de cijfers van de zaak weg zijn, en kan iets nieuws beginnen', { skip }, async () => {
+  const t = await open({ DEMO_SUPPLIER: 'KIKUNOI' });
+  const hoofd = () => t.page.textContent('#hoofd');
+  try {
+    const zaak = (await post(t.base, '/api/supplier/login', { username: 'rahul', password: 'Imran' })).token;
+    const uit = await post(t.base, '/api/supplier/staff/invite', { name: 'Aisha', role: 'manager', func: 'Directie' }, zaak);
+    const erbij = await post(t.base, '/api/supplier/staff/join', { bedrijf: uit.bedrijf, kassacode: uit.invite.kassacode,
+      login: 'aisha.scherm@example.com', password: 'geheim123' });
+    assert.equal(erbij.code, 'KIKUNOI', JSON.stringify(erbij));
+    const o = (await post(t.base, '/api/onderneming/nieuw', { naam: 'Mijn restaurant' }, t.token)).onderneming;
+    assert.ok((await post(t.base, '/api/onderneming/koppel', { id: o.id, code: 'KIKUNOI' }, t.token)).ok);
+
+    // als beheerder: gekoppeld, met cijfers en zonder uitleg
+    await t.page.reload({ waitUntil: 'domcontentloaded' });
+    await t.page.waitForSelector('.cijfer', { timeout: 15000 });
+    assert.ok((await hoofd()).includes('Gekoppeld: KIKUNOI'));
+    assert.equal(await t.page.$('#andereKnop'), null);
+
+    // weggehaald: geen cijfer, wel het waarom en de weg terug
+    const rij = (await post(t.base, '/api/supplier/roster', { code: 'KIKUNOI' })).staff.find(x => x.name === 'Aisha');
+    assert.ok((await post(t.base, '/api/supplier/staff/remove', { staffId: rij.id }, zaak)).ok);
+    await t.page.reload({ waitUntil: 'domcontentloaded' });
+    await t.page.waitForSelector('#andereKnop', { timeout: 15000 });
+    const na = await hoofd();
+    assert.ok(na.includes('niet (meer) als beheerder bij') && na.includes('opnieuw als beheerder uit te nodigen'), 'het scherm zegt waarom en wat hij kan doen');
+    assert.ok(na.includes('blijven van u'), 'en wat van hem blijft');
+    assert.ok(!na.includes('KIKUNOI'), 'zonder de code van de zaak');
+    assert.equal(await t.page.$$eval('.cijfer', els => els.length), 0, 'er staat geen cijfer van de zaak meer');
+    assert.equal(await t.page.$('#aanvKnop'), null, 'en geen aanvraag die de server toch weigert');
+
+    // iets nieuws beginnen, met een weg terug
+    await t.page.click('#andereKnop');
+    await t.page.waitForSelector('#nieuwKnop', { timeout: 15000 });
+    await t.page.click('#nieuwTerug');
+    await t.page.waitForSelector('#andereKnop', { timeout: 15000 });
+    await t.page.click('#andereKnop');
+    await t.page.fill('#nieuwNaam', 'Mijn tweede begin');
+    await t.page.click('#nieuwKnop');
+    await t.page.waitForSelector('#aanvKnop', { timeout: 15000 });
+    assert.equal(await t.page.$$eval('#kiezer option', els => els.length), 2, 'zijn oude onderneming blijft in de kiezer staan');
     assert.deepEqual(t.fouten, []);
   } finally { await t.op(); }
 });

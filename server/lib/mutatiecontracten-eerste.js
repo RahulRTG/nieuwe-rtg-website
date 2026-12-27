@@ -1,4 +1,4 @@
-/* De eerste zestien domeinbestanden van ./mutatiecontracten.js, in dezelfde
+/* De eerste achttien domeinbestanden van ./mutatiecontracten.js, in dezelfde
    volgorde. Geknipt omdat dat bestand over de 10 kB van keuringsregel 13 ging;
    de vorm en de regels staan daar in de kop. */
 'use strict';
@@ -21,6 +21,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-connection').CONTRACTEN,
   require('./mutatiecontracten-beleidsmotor').CONTRACTEN,
   require('./mutatiecontracten-werkbetaling').CONTRACTEN,
+  require('./mutatiecontracten-entiteitkoppeling').CONTRACTEN,
   require('./mutatiecontracten-vertegenwoordiging').CONTRACTEN,
   require('./mutatiecontracten-staffgemoed').CONTRACTEN,
   require('./mutatiecontracten-zaakkant').CONTRACTEN,

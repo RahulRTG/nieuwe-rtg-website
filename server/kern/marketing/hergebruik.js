@@ -5,7 +5,14 @@
    merkdossier: een Salon-post wordt een pagina-update en een RTMAIL-concept,
    een mail wordt een post, enzovoort. Voor `extern` komen er twee varianten om
    zelf te plaatsen, een korte (tot 280 tekens) en een lang bijschrift (tot 2200
-   tekens). Er is geen koppeling met een extern platform (besluit 3.1).
+   tekens). Welke van de twee staat bij het voorstel en niet in de tekst: wie hem
+   kopieert, krijgt alleen wat er geplaatst wordt. Er is geen koppeling met een
+   extern platform (besluit 3.1).
+
+   ALLEEN MARKETING IS TE HERGEBRUIKEN (`HERBRUIKBAAR`): een post, een mail, een
+   pagina of een aanbieding. Een factuur, een antwoord aan een gast of de
+   trefwoorden van de site zijn dat niet, ook niet als een nieuwe afdeling ze
+   straks anders noemt.
 
    NIETS GAAT HIER DE DEUR UIT. De Repurposer legt alleen voorstellen op de
    balie; elk ervan keurt de manager apart goed, past aan of wijst af. De
@@ -21,7 +28,18 @@
    voorstel voor die uitgang dat niet is afgewezen, dan komt er geen tweede;
    het antwoord zegt welke uitgangen zijn overgeslagen en waarom. */
 'use strict';
+const { LENGTE: PAST } = require('./uitgangregels');
+const { isVragenpagina } = require('./balie-bron');
 
+const HERBRUIKBAAR = Object.freeze(['post', 'mail', 'pagina', 'aanbieding']);
+const magHergebruikt = (v) => v.status === 'goedgekeurd' && !v.afgeleidVan && HERBRUIKBAAR.includes(v.soort) && !isVragenpagina(v);
+/* Waarheen dit stuk NU nog kan: de uitgangen uit het merkdossier, zonder zijn eigen en
+   zonder die waar al een afgeleid voorstel voor ligt. Leeg is: geen knop op het scherm. */
+function doelenVan(v, rij, d) {
+  if (!d || !magHergebruikt(v)) return [];
+  const al = new Set(rij.filter((x) => x.afgeleidVan === v.id && x.status !== 'afgewezen').map((x) => x.uitgang));
+  return d.uitgangen.filter((u) => u !== v.uitgang && !al.has(u));
+}
 /* Welke soort voorstel bij welke uitgang hoort. */
 const SOORT_VAN = Object.freeze({ salon: 'post', website: 'pagina', rtmail: 'mail', extern: 'post' });
 const AGENT_VAN = Object.freeze({ salon: 'post', website: 'pagina', rtmail: 'mail', extern: 'post' });
@@ -79,8 +97,10 @@ module.exports = ({ dossier, balie, agents }) => {
     if (bron.status !== 'goedgekeurd') return { error: 'Alleen een goedgekeurd stuk kan worden hergebruikt.', status: 409 };
     /* Een afgeleid stuk opnieuw hergebruiken zou het origineel terug naar zijn eigen uitgang brengen. */
     if (bron.afgeleidVan) return { error: 'Dit stuk is zelf al afgeleid; hergebruik het origineel.', status: 409 };
-    /* Een herinnering of afboeking gaat over een factuur van een klant, niet over het merk. */
-    if (bron.factuur || bron.gastlijn || bron.offerte || bron.klus || bron.aanvraag || bron.kans || bron.project || bron.reactie) return { error: 'Een finance-, support-, pipeline-, delivery- of outreachvoorstel wordt niet hergebruikt als marketing.', status: 409 };
+    /* Veelgestelde vragen zijn woorden van gasten (./support.js); die gaan niet ook nog naar een post of een mail. */
+    if (isVragenpagina(bron)) return { error: 'Deze pagina is gemaakt uit vragen van gasten en wordt niet hergebruikt als marketing.', status: 409 };
+    /* Een herinnering gaat over een factuur van een klant en trefwoorden zijn geen verhaal; dat is geen marketing. */
+    if (!magHergebruikt(bron)) return { error: 'Alleen een post, een mail of een stuk van de site wordt hergebruikt als marketing.', status: 409 };
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
 
@@ -92,16 +112,16 @@ module.exports = ({ dossier, balie, agents }) => {
     if (!onderwerp || !kern) return { error: 'Dit stuk heeft geen onderwerp en kern die te hergebruiken zijn.', status: 400 };
     const vorm = d.voice && d.voice.aanspreekvorm;
 
-    const al = new Set(rij.filter((v) => v.afgeleidVan === bron.id && v.status !== 'afgewezen').map((v) => v.uitgang));
+    const kan = doelenVan(bron, rij, d);
     const gemaakt = [];
     const overgeslagen = [];
     for (const u of doelen) {
-      if (al.has(u)) { overgeslagen.push({ uitgang: u, reden: 'er ligt al een afgeleid voorstel voor deze uitgang' }); continue; }
+      if (!kan.includes(u)) { overgeslagen.push({ uitgang: u, reden: 'er ligt al een afgeleid voorstel voor deze uitgang' }); continue; }
       const concepten = u === 'extern'
-        ? EXTERN_FORMATEN.map((f) => ({ formaat: f.id, tekst: 'Formaat: ' + f.naam + ' (tot ' + f.max + ' tekens)\n\n' + inkortenTot(onderwerp + '\n\n' + kern, f.max) }))
-        : [{ formaat: null, tekst: agents.opzet(AGENT_VAN[u], vorm, { onderwerp, kern, oproep: '' }) }];
+        ? EXTERN_FORMATEN.map((f) => ({ formaat: f.naam + ', tot ' + f.max + ' tekens', tekst: inkortenTot(onderwerp + '\n\n' + kern, f.max) }))
+        : [{ formaat: null, tekst: inkortenTot(agents.opzet(AGENT_VAN[u], vorm, { onderwerp, kern, oproep: '' }), PAST[u] || Infinity) }];
       for (const c of concepten) {
-        const r = balie.voorstel(code, { soort: SOORT_VAN[u], uitgang: u, concept: c.tekst, agent: 'Repurposer' }, door, { afgeleidVan: bron.id });
+        const r = balie.voorstel(code, { soort: SOORT_VAN[u], uitgang: u, concept: c.tekst, agent: 'Repurposer' }, door, { afgeleidVan: bron.id, formaat: c.formaat });
         if (r.error) return r;
         gemaakt.push(r.voorstel);
       }
@@ -116,3 +136,4 @@ module.exports = ({ dossier, balie, agents }) => {
 };
 module.exports.ontleedConcept = ontleedConcept;
 module.exports.inkortenTot = inkortenTot;
+module.exports.doelenVan = doelenVan;

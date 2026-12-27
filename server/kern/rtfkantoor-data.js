@@ -6,6 +6,7 @@
    grote (sport)clubs) en het Onderzoekslab. Alles leest defensief. */
 module.exports = (ctx) => {
   const { d, lijst, tel, recent } = ctx;
+  const { leesbaar } = require('./ervaring/beoordelingen');
   const F = () => d().foundation || {};
   const clubs = () => lijst(d().rtfClubs);
   const lab = () => lijst(d().labProjecten);
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
         ['Reviews platform', tel(d().reviews)]
       ],
       lijsten: () => [
-        { titel: 'Wat de buitenwereld ziet', items: lijst(d().reviews).slice(0, 6).map(r => (r.rating ? r.rating + '* ' : '') + String(r.text || r.tekst || '').slice(0, 60)) }
+        { titel: 'Wat de buitenwereld ziet', items: lijst(d().reviews).filter(leesbaar).slice(0, 6).map(r => (r.rating ? r.rating + '* ' : '') + String(r.text || r.tekst || '').slice(0, 60)) }
       ] },
     hr: { naam: 'Mensen & vrijwilligers', icoon: 'vrienden', missie: 'Het RTF-team en de vrijwilligers vinden, houden en laten groeien.',
       kpis: () => [

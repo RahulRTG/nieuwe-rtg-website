@@ -7,6 +7,7 @@
    of de aanvraag nog open staat en de zaak nog niet reageerde. Research leest
    alleen: marktcijfers als aantallen, en briefs uit de eigen gegevens. */
 'use strict';
+const tijdzone = require('../../kern/tijdzone');
 
 module.exports = (kern, marketing, uitgangen) => {
   const { managerOnly } = kern;
@@ -14,12 +15,13 @@ module.exports = (kern, marketing, uitgangen) => {
   const outreach = require('../../kern/marketing/outreach')({ dossier: marketing.dossier, balie: marketing.balie,
     bron: { aanvragen: (c) => zk().aanvragen(c) } });
   const research = require('../../kern/marketing/research')({ pipeline: marketing.pipeline,
-    bron: { markt: (c) => zk().markt(c), klussen: (c, nu) => zk().klussen(c, nu) } });
+    bron: { markt: (c) => zk().markt(c), klussen: (c, nu) => zk().klussen(c, nu),
+      zone: (c) => tijdzone.zaakZoneOfHuis(kern.findSupplier(c)) } });
 
   uitgangen.aanvragen = async (code, v) => {
     if (v.concept.length > outreach.MAX_TEKST) return { error: 'een reactie in de Mall is hooguit ' + outreach.MAX_TEKST + ' tekens; maak hem korter' };
     const r = await zk().aanvraagReageer(code, (v.aanvraag || {}).id, v.concept);
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als reactie bij de aanvraag van ' + ((v.aanvraag && v.aanvraag.klant) || 'het lid') + ' gezet; het lid kiest zelf' };
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als reactie bij de aanvraag gezet; het lid kiest zelf' };
   };
 
   /* De Call Tracker (kern/marketing/campagnes.js): een campagnelink wijst naar

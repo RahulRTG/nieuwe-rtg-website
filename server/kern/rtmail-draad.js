@@ -18,12 +18,13 @@
    verder in het gesprek zit. Verzwijgen dat er meer is, zou net zo misleidend
    zijn als het tonen ervan. */
 const adresLaag = require('./rtmail-adres');
+const MASSA = require('./rtmail-massa');
 
 module.exports = ({ db, save, rtmail, vak }) => {
   const opslag = require('./rtmail-opslag')({ db, save });
-  const store = opslag.postvak; // beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
+  const store = opslag.kijk; // lezen: schept niets, en beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
   const draadVan = (m) => m.draad || m.id;
-  const mijn = (m, adres) => adresLaag.zelfdeBus(m.naar, adres) || adresLaag.zelfdeBus(m.van, adres);
+  const mijn = vak.mijn; // een regel op een plek, ook voor massapost (./rtmail-massa.js)
 
   /* Een heel gesprek, oudste eerst -- want een gesprek lees je van boven naar
      beneden, ook al staat het postvak nieuwste eerst. */
@@ -35,7 +36,7 @@ module.exports = ({ db, save, rtmail, vak }) => {
     const d = draadVan(start);
     const nu = new Date().toISOString();
     const inDraad = alle.filter(m => draadVan(m) === d);
-    const zichtbaar = inDraad.filter(m => mijn(m, adres))
+    const zichtbaar = inDraad.filter(m => mijn(m, adres) || MASSA.beantwoordDoorOntvanger(m, adres, inDraad))
       .sort((a, b) => String(a.at).localeCompare(String(b.at)));
     return {
       ok: true, draad: d,

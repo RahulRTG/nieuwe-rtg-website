@@ -70,7 +70,7 @@ test('1c. de loonrun: wie op codenaam is aangenomen, is geen loon zonder dienstv
     db: { data: {} }, save: () => {}, crypto,
     schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n),
     findSupplier: (c) => (String(c || '').toUpperCase() === 'BRISA' ? { code: 'BRISA', name: 'Cafe Brisa' } : null),
-    vandaag: () => '2026-09-23',
+    beheertZaak: () => true, vandaag: () => '2026-09-23',
     codenaamVan: (k) => ({ 'user-7': 'Stille Reiger' })[k] || k
   });
   const e = K.entiteitVind(K.entiteitNieuw('user-1', { naam: 'Brisa BV', land: 'NL' }).entiteit.id);

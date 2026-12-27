@@ -14,18 +14,20 @@ const support = require('../server/kern/marketing/support');
 const ingang = require('../server/opzet/kanalentoegang-afdelingen');
 const service = require('../server/bedrijf/service');
 const { eigenVeld } = require('../server/kern/util');
+const K = require('./lib/werkruimteketen');
 
 const L = (key, vraag) => ({ key, codenaam: 'Stille Reiger', afdeling: 'Receptie', vraag });
 
-function wereld({ lijnen = [], vorm = 'u', post = [], tickets = [] } = {}) {
+/* `leestMee`: de werkruimtes die nu voor de zaak meelezen (server/kern/marketing/balie-bron.js). */
+function wereld({ lijnen = [], vorm = 'u', post = [], tickets = [], leestMee = ['W1A2B3'] } = {}) {
   const db = { data: { suppliers: [{ code: 'ZAAK' }] } };
   const gestuurd = [];
   const uit = (k) => (code, v) => { gestuurd.push([k, code, v.gastlijn.key, v.concept]); return { ok: true, uitkomst: 'verstuurd' }; };
-  const uitgangen = { gastchat: uit('gastchat'), postvak: uit('postvak'), tickets: uit('tickets') };
+  const uitgangen = { gastchat: uit('gastchat'), postvak: uit('postvak'), tickets: uit('tickets'), website: () => ({ ok: true, uitkomst: 'op het concept van de site' }) };
   const van = (rij) => (code) => (code === 'ZAAK' ? rij : []);
-  const m = maak({ db, save: () => {}, uitgangen, support: { gastchat: van(lijnen), postvak: van(post), tickets: van(tickets) } });
+  const m = maak({ db, save: () => {}, uitgangen, meelezers: () => leestMee, support: { gastchat: van(lijnen), postvak: van(post), tickets: van(tickets) } });
   m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: vorm }, publiek: 'Gasten.', uitgangen: ['website'] }, 'mgr');
-  return { m, gestuurd, balie: () => m.balie.lijst('ZAAK').voorstellen };
+  return { m, db, gestuurd, leestMee, balie: () => m.balie.lijst('ZAAK').voorstellen };
 }
 
 test('1. per open gastchat een antwoordconcept, de vraag ernaast, en niets verstuurd', () => {
@@ -33,7 +35,7 @@ test('1. per open gastchat een antwoordconcept, de vraag ernaast, en niets verst
   const r = w.m.support.antwoordVoorstellen('ZAAK');
   assert.equal(r.gemaakt, 1);
   assert.equal(r.spoed, 0);
-  assert.match(r.voorbehoud, /vaste woordenlijst/);
+  assert.match(r.voorbehoud, /vaste Nederlandse woordenlijst/);
   const v = w.balie()[0];
   assert.equal(v.soort, 'antwoord');
   assert.equal(v.uitgang, 'gastchat');
@@ -42,6 +44,7 @@ test('1. per open gastchat een antwoordconcept, de vraag ernaast, en niets verst
   assert.deepEqual(v.gastlijn, { key: 'gast:ZAAK|lid1|Receptie', gast: 'Stille Reiger', afdeling: 'Receptie', vraag: 'Kan ik later inchecken?', spoed: [] });
   assert.deepEqual(w.gestuurd, []);
   assert.deepEqual(w.m.support.antwoordVoorstellen('ZAAK'), { ...r, gemaakt: 0, overgeslagen: 1,
+    waarom: '1 overgeslagen omdat er al een antwoord op de balie wacht.',
     perKanaal: { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 } }, 'niet twee keer voor dezelfde chat');
 });
 
@@ -56,15 +59,29 @@ test('2. spoedwoorden worden gevlagd met naam; een woord binnen een woord niet',
   assert.deepEqual(support({}).spoedIn('Geld terug graag'), ['geld terug']);
 });
 
+test('2a. spoed: samenstellingen, meervouden en vervoegingen, met het woord zoals de gast het schreef', () => {
+  const { spoedIn } = support({});
+  for (const [zin, verwacht] of [
+    ['Mijn zoon heeft een notenallergie', ['notenallergie']], ['Allergieën: gluten en ei', ['allergieën']],
+    ['Ik heb klachten over het geluid', ['klachten']], ['Een geluidsklacht', ['geluidsklacht']],
+    ['De tafel is geannuleerd', ['geannuleerd']], ['Annuleer maar', ['annuleer']], ['Kan dit worden terugbetaald?', ['terugbetaald']],
+    ['Ik voel me ziek', ['ziek']], ['Mijn jas is kwijtgeraakt', ['kwijtgeraakt']], ['SPOED!', ['spoed']],
+    /* Wat er op lijkt maar geen spoed is. */
+    ['Is er livemuziek?', []], ['Een spoedig antwoord graag', []], ['Een ziekenhuis dichtbij?', []], ['Wij bewonderen het uitzicht', []],
+    ['Waar staan de annuleringsvoorwaarden?', []], ['', []]
+  ]) assert.deepEqual(spoedIn(zin), verwacht, zin);
+  assert.deepEqual(spoedIn('Allergisch, echt ALLERGISCH'), ['allergisch'], 'een woord een keer');
+});
+
 test('3. de woorden van de gast worden niet getoetst; het antwoord wel; goedkeuren stuurt het antwoord', () => {
   const w = wereld({ lijnen: [L('gast:ZAAK|lid1|Receptie', 'Is dit de laatste kans?')] });
   w.m.support.antwoordVoorstellen('ZAAK');
   const v = w.balie()[0];
   assert.deepEqual(v.treffers, [], 'de vraag staat buiten het concept');
   w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Ja, laatste kans!' }, 'mgr');
-  assert.equal(w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr').status, 422);
-  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Later inchecken kan tot 22.00 uur.' }, 'mgr');
-  assert.equal(w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr').voorstel.uitgevoerd, true);
+  assert.equal(w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: 2 }, 'mgr').status, 422);
+  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', versie: 2, concept: 'Later inchecken kan tot 22.00 uur.' }, 'mgr');
+  assert.equal(w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: 3 }, 'mgr').voorstel.uitgevoerd, true);
   assert.deepEqual(w.gestuurd, [['gastchat', 'ZAAK', 'gast:ZAAK|lid1|Receptie', 'Later inchecken kan tot 22.00 uur.']]);
 });
 
@@ -109,8 +126,8 @@ test('6. de ingang stuurt alleen in een chat van deze zaak waarin nog niet is ge
 test('7. drie kanalen: elk voorstel gaat terug langs zijn kanaal, een ticket met hoge prioriteit krijgt spoed', () => {
   const w = wereld({ lijnen: [L('gast:ZAAK|lid1|Receptie', 'Hallo')],
     post: [{ key: 'post:m1', codenaam: 'stille.reiger@rtg.rtg', afdeling: 'Vraag over mijn factuur', vraag: 'Klopt dit bedrag?' }],
-    tickets: [{ key: 'ticket:t1', codenaam: 'Rode Vos', afdeling: 'Lift stuk', vraag: 'De lift doet het niet', prioriteit: 'hoog' },
-      { key: 'ticket:t2', codenaam: 'een melder', afdeling: 'Wifi', vraag: 'Traag', prioriteit: 'normaal' }] });
+    tickets: [{ key: 'ticket:t1', werkruimte: 'W1A2B3', codenaam: 'Rode Vos', afdeling: 'Lift stuk', vraag: 'De lift doet het niet', prioriteit: 'hoog' },
+      { key: 'ticket:t2', werkruimte: 'W1A2B3', codenaam: 'een melder', afdeling: 'Wifi', vraag: 'Traag', prioriteit: 'normaal' }] });
   const r = w.m.support.antwoordVoorstellen('ZAAK');
   assert.deepEqual(r.perKanaal, { gastchat: 1, postvak: 1, tickets: 2, teampost: 0 });
   assert.equal(r.spoed, 1);
@@ -129,11 +146,8 @@ const ZAAK = 'zaak@partner.rtg';
 function postvak(berichten) {
   const gestuurd = [];
   const bus = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
-  const rt = {
-    postvak: (a) => berichten.filter((m) => bus(m.naar, a)),
-    verzonden: (a) => berichten.filter((m) => bus(m.van, a)),
-    stuur: (m) => { gestuurd.push(m); return { id: 'nieuw' }; }
-  };
+  const { wachtend } = require('../server/kern/rtmail-postvak')({ normAdres: (a) => String(a || '').toLowerCase(), store: () => ({ berichten }), zelfdeBus: bus, pub: (m) => ({ ...m }), save: () => {} });
+  const rt = { wachtend, stuur: (m) => { gestuurd.push(m); return { id: 'nieuw' }; } };
   return { k: ingang({ rtmail: () => rt }), gestuurd };
 }
 const nu = Date.parse('2026-12-20T12:00:00Z');
@@ -168,12 +182,15 @@ test('9. het postvak: een goedgekeurd antwoord gaat in de draad, vanaf het zaaka
   assert.deepEqual(al.gestuurd, []);
 });
 
-function werkos(tickets) {
-  const ruimtes = { ZAAK: { tickets } };
+/* Een hele keten van werkruimte naar zaak (test/lib/werkruimteketen.js). Welke
+   schakel er kan breken, en dat er dan niets meer gelezen of geschreven wordt,
+   staat in test/zaakketen.test.js. */
+function werkos(tickets, extra, keten) {
+  const ruimtes = Object.assign({ W1A2B3: K.ruimte('W1A2B3', { tickets }) }, extra || {});
   let bewaard = 0;
   const app = { post: () => {} };
-  const s = service({ app, save: () => { bewaard++; }, schoon: (v, n) => String(v == null ? '' : v).slice(0, n), nu: () => '2026-12-20T12:00:00.000Z',
-    rid: () => 'r1', werkPoort: () => null, log: () => {}, eigenVeld, W: () => ruimtes, startBron: () => {}, zetWie: () => ({}) });
+  const s = service({ app, kern: keten || K.kern(), db: { data: { tenants: {} } }, save: () => { bewaard++; }, schoon: (v, n) => String(v == null ? '' : v).slice(0, n), nu: () => '2026-12-20T12:00:00.000Z',
+    rid: () => 'r1', werkPoort: () => null, log: () => {}, eigenVeld, W: () => ruimtes, werkruimtesKijk: () => ruimtes, startBron: () => {}, zetWie: () => ({}) });
   return { s, ruimtes, bewaard: () => bewaard };
 }
 const T = (id, extra) => ({ id, onderwerp: 'Lift', tekst: 'Stuk', melder: 'Rode Vos', prioriteit: 'hoog', status: 'open',
@@ -181,26 +198,83 @@ const T = (id, extra) => ({ id, onderwerp: 'Lift', tekst: 'Stuk', melder: 'Rode 
 
 test('10. Werk OS: alleen open tickets zonder menselijke reactie; een reactie zet de klok stil en alleen een keer', () => {
   const w = werkos({ t1: T('t1'), t2: T('t2', { status: 'gesloten' }), t3: T('t3', { eersteReactieAt: '2026-12-20T11:30:00.000Z' }) });
-  assert.deepEqual(w.s.zaakTickets('ZAAK'), [{ id: 't1', onderwerp: 'Lift', tekst: 'Stuk', melder: 'Rode Vos', prioriteit: 'hoog' }]);
+  assert.deepEqual(w.s.zaakTickets('ZAAK'), [{ id: 'W1A2B3:t1', werkruimte: 'W1A2B3', onderwerp: 'Lift', tekst: 'Stuk', melder: 'Rode Vos', prioriteit: 'hoog', at: '2026-12-20T11:00:00.000Z' }]);
   assert.deepEqual(w.s.zaakTickets('ANDERE'), []);
-  const r = w.s.zaakReactie('ZAAK', 't1', 'We sturen een monteur.', 'Marta');
+  assert.match(w.s.zaakReactie('ZAAK', 't1', 'zonder werkruimte in de sleutel').error, /hoort niet/, 'een kaal nummer is geen sleutel');
+  assert.equal(w.bewaard(), 0);
+  const r = w.s.zaakReactie('ZAAK', 'W1A2B3:t1', 'We sturen een monteur.', 'Marta');
   assert.equal(r.ok, true);
   assert.equal(r.sla.reactieGehaald, true);
-  const t = w.ruimtes.ZAAK.tickets.t1;
+  const t = w.ruimtes.W1A2B3.tickets.t1;
   assert.deepEqual(t.reacties, [{ id: 'r1', tekst: 'We sturen een monteur.', automatisch: false, door: 'Marta', at: '2026-12-20T12:00:00.000Z' }]);
   assert.equal(t.eersteReactieAt, '2026-12-20T12:00:00.000Z');
   assert.equal(w.bewaard(), 1);
-  assert.match(w.s.zaakReactie('ZAAK', 't1', 'nog eens').error, /intussen beantwoord/);
-  assert.match(w.s.zaakReactie('ZAAK', 't2', 'x').error, /intussen beantwoord of gesloten/);
-  assert.match(w.s.zaakReactie('ANDERE', 't1', 'x').error, /hoort niet/);
+  assert.match(w.s.zaakReactie('ZAAK', 'W1A2B3:t1', 'nog eens').error, /intussen beantwoord/);
+  assert.match(w.s.zaakReactie('ZAAK', 'W1A2B3:t2', 'x').error, /intussen beantwoord of gesloten/);
+  assert.match(w.s.zaakReactie('ANDERE', 'W1A2B3:t1', 'x').error, /hoort niet/);
+  assert.equal(w.bewaard(), 1);
+});
+
+test('10a. het dringendste ticket eerst en daarbinnen het oudste; een prioriteit zonder norm telt als normaal en breekt niets', () => {
+  /* De afdeling maakt per keer een vast aantal antwoorden. Staat kritiek achteraan, dan
+     wacht juist die klant op de volgende klik. En een ticket van voor de controle op de
+     prioriteit kan elk woord dragen; dat liet het hele ticketscherm omvallen. */
+  const op = (uur) => '2026-12-20T' + uur + ':00:00.000Z';
+  const w = werkos({ oud: T('oud', { prioriteit: 'normaal', at: op('07') }), raar: T('raar', { prioriteit: 'URGENT!', at: op('08') }),
+    laag: T('laag', { prioriteit: 'laag', at: op('06') }), hoog: T('hoog', { at: op('09') }),
+    kritiek2: T('kritiek2', { prioriteit: 'kritiek', at: op('11') }), kritiek1: T('kritiek1', { prioriteit: 'kritiek', at: op('10') }) });
+  assert.deepEqual(w.s.zaakTickets('ZAAK').map((t) => [t.id.split(':')[1], t.prioriteit]),
+    [['kritiek1', 'kritiek'], ['kritiek2', 'kritiek'], ['hoog', 'hoog'], ['oud', 'normaal'], ['raar', 'normaal'], ['laag', 'laag']]);
+  const normaal = w.s.zaakReactie('ZAAK', 'W1A2B3:oud', 'Komt goed.', 'Marta').sla, raar = w.s.zaakReactie('ZAAK', 'W1A2B3:raar', 'Komt goed.', 'Marta').sla;
+  assert.ok(normaal.reactieNorm > 0);
+  assert.deepEqual([raar.reactieNorm, raar.oplosNorm], [normaal.reactieNorm, normaal.oplosNorm], 'de klok loopt met de norm van normaal');
+});
+
+test('10b. welke werkruimte: niet de naamgenoot onder de zaakcode, niet die van een ander, wel elke eigen werkruimte', () => {
+  // 1. Wat de code tot 22 december 2026 zocht: een werkruimte die heet zoals de zaak, zonder keten.
+  const naamgenoot = werkos({}, { ZAAK: { code: 'ZAAK', tickets: { g1: T('g1', { onderwerp: 'GEHEIM' }) } } }, K.kern({ entiteiten: {}, ondernemingen: {} }));
+  assert.deepEqual(naamgenoot.s.zaakTickets('ZAAK'), [], 'geen keten: de zaak leest niets, ook niet van haar naamgenoot');
+  assert.match(naamgenoot.s.zaakReactie('ZAAK', 'ZAAK:g1', 'x').error, /hoort niet/);
+  assert.match(naamgenoot.s.zaakReactie('ZAAK', 'g1', 'x').error, /hoort niet/);
+  assert.equal(naamgenoot.bewaard(), 0);
+  assert.deepEqual(naamgenoot.ruimtes.ZAAK.tickets.g1.reacties, [], 'en schrijft er niets in');
+
+  // 2. Twee eigen werkruimtes en een van een andere zaak, alle drie met een ticket t1.
+  const kern = K.kern({ entiteiten: { E1: K.entiteit('E1'), E2: K.entiteit('E2', { eigenaar: 'user-8', onderneming: 'O2' }) },
+    ondernemingen: { O1: K.onderneming('O1'), O2: K.onderneming('O2', { eigenaar: 'user-8', supplierCode: 'ANDERE' }) },
+    staf: { ZAAK: { 7: { role: 'manager' } }, ANDERE: { 8: { role: 'manager' } } } });
+  const w = werkos({ t1: T('t1') }, {
+    W9F9F9: K.ruimte('W9F9F9', { tickets: { t1: T('t1', { onderwerp: 'Tweede vestiging' }) } }),
+    WBEEFD: K.ruimte('WBEEFD', { entiteitId: 'E2', leden: { L1: K.lid('L1', { rtgKey: 'user-8' }) }, zaakLeest: K.keuze({ zaak: 'ANDERE', entiteit: 'E2' }),
+      tickets: { t1: T('t1', { onderwerp: 'GEHEIM' }) } })
+  }, kern);
+  assert.deepEqual(w.s.zaakTickets('ZAAK').map((t) => [t.id, t.onderwerp]), [['W1A2B3:t1', 'Lift'], ['W9F9F9:t1', 'Tweede vestiging']]);
+  assert.deepEqual(w.s.zaakTickets('ANDERE').map((t) => t.id), ['WBEEFD:t1']);
+
+  // 3. Een sleutel uit het lichaam is geen bewijs: ZAAK kan niet in de werkruimte van ANDERE schrijven.
+  assert.match(w.s.zaakReactie('ZAAK', 'WBEEFD:t1', 'Wij lezen mee.', 'Marta').error, /hoort niet/);
+  assert.deepEqual(w.ruimtes.WBEEFD.tickets.t1.reacties, []);
+  assert.equal(w.ruimtes.WBEEFD.tickets.t1.eersteReactieAt, null, 'de klok van de ander staat niet stil');
+  assert.equal(w.bewaard(), 0);
+
+  // 4. Het antwoord gaat naar het ticket in de GENOEMDE werkruimte, niet naar het gelijke nummer ernaast.
+  assert.equal(w.s.zaakReactie('ZAAK', 'W9F9F9:t1', 'Komt in orde.', 'Marta').ok, true);
+  assert.equal(w.ruimtes.W9F9F9.tickets.t1.reacties.length, 1);
+  assert.deepEqual(w.ruimtes.W1A2B3.tickets.t1.reacties, []);
+  assert.deepEqual(w.s.zaakTickets('ZAAK').map((t) => t.id), ['W1A2B3:t1']);
+
+  // 5. Rare sleutels vallen niet en raken niets.
+  for (const raar of ['', ':', 'W1A2B3:', ':t1', 'W1A2B3', '__proto__:t1', 'constructor:prototype', null, undefined, 'W1A2B3:__proto__'])
+    assert.match(w.s.zaakReactie('ZAAK', raar, 'x').error, /hoort niet/, String(raar));
   assert.equal(w.bewaard(), 1);
 });
 
 test('11. de ingang geeft tickets door met sleutel en prioriteit, en een reactie gaat via Werk OS', () => {
   const w = werkos({ t1: T('t1', { tekst: null }) });
   const k = ingang({ bedrijf: () => w.s });
-  assert.deepEqual(k.tickets('ZAAK'), [{ key: 'ticket:t1', codenaam: 'Rode Vos', afdeling: 'Lift', vraag: 'Lift', prioriteit: 'hoog' }]);
-  assert.equal(k.ticketReactie('ZAAK', 'ticket:t1', 'Komt goed', 'Marta').ok, true);
+  assert.deepEqual(k.tickets('ZAAK'), [{ key: 'ticket:W1A2B3:t1', werkruimte: 'W1A2B3', codenaam: 'Rode Vos', afdeling: 'Lift', vraag: 'Lift', prioriteit: 'hoog' }]);
+  assert.match(k.ticketReactie('ZAAK', 'ticket:t1', 'x', 'Marta').error, /hoort niet/, 'de sleutel van voor 22 december wijst geen werkruimte aan');
+  assert.equal(k.ticketReactie('ZAAK', 'ticket:W1A2B3:t1', 'Komt goed', 'Marta').ok, true);
   assert.deepEqual(k.tickets('ZAAK'), []);
   assert.deepEqual(ingang({ bedrijf: () => null }).tickets('ZAAK'), []);
   assert.match(ingang({ bedrijf: () => null }).ticketReactie('ZAAK', 'ticket:t1', 'x').error, /niet beschikbaar/);
@@ -211,10 +285,10 @@ test('12. Help Docs: pas vanaf twee beantwoorde vragen een FAQ-pagina op de bali
   w.m.support.antwoordVoorstellen('ZAAK');
   const [a, b, c] = w.balie();
   w.m.balie.beslis('ZAAK', { id: a.id, actie: 'aanpassen', concept: 'Ja, tot middernacht.' }, 'mgr');
-  w.m.balie.beslis('ZAAK', { id: a.id, actie: 'goedkeuren' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: a.id, actie: 'goedkeuren', versie: 2 }, 'mgr');
   assert.equal(w.m.support.helpDocs('ZAAK').gemaakt, 0, 'een vraag is te weinig');
   w.m.balie.beslis('ZAAK', { id: b.id, actie: 'aanpassen', concept: 'Honden zijn welkom.' }, 'mgr');
-  w.m.balie.beslis('ZAAK', { id: b.id, actie: 'goedkeuren' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: b.id, actie: 'goedkeuren', versie: 2 }, 'mgr');
   w.m.balie.beslis('ZAAK', { id: c.id, actie: 'goedkeuren' }, 'mgr');
   const r = w.m.support.helpDocs('ZAAK');
   assert.equal(r.gemaakt, 1);
@@ -223,8 +297,123 @@ test('12. Help Docs: pas vanaf twee beantwoorde vragen een FAQ-pagina op de bali
   assert.equal(r.voorstel.uitgang, 'website');
   assert.equal(r.voorstel.soort, 'pagina');
   assert.equal(r.voorstel.status, 'wacht');
-  assert.match(r.voorstel.concept, /^# Veelgestelde vragen\nVraag: Kan ik later inchecken\?\nAntwoord: /);
+  /* De volgorde staat in toets 13; hier zijn de drie in dezelfde milliseconde goedgekeurd. */
+  assert.match(r.voorstel.concept, /^# Veelgestelde vragen\nVraag: /);
+  assert.match(r.voorstel.concept, /Vraag: Kan ik later inchecken\?\nAntwoord: /);
   assert.match(r.voorstel.concept, /Vraag: Mag mijn hond mee\?\nAntwoord: Honden zijn welkom\./);
   assert.match(w.m.support.helpDocs('ZAAK').reden, /wacht al/);
   assert.equal(w.m.support.helpDocs('ZAAK', Date.now() + 91 * 86400000).gemaakt, 0);
+});
+
+test('13. Help Docs neemt de acht laatst beantwoorde vragen, geteld vanaf de goedkeuring', () => {
+  const vragen = Array.from({ length: 10 }, (x, i) => L('g' + i, 'Vraag nummer ' + i + '?'));
+  const w = wereld({ lijnen: vragen });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  for (const v of w.balie()) w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const nu = Date.parse('2026-12-20T12:00:00Z'), dag = (n) => new Date(nu - n * 86400000).toISOString();
+  /* Vraag 0 kwam het langst geleden binnen, maar is gisteren beantwoord. Vraag 9 is
+     net binnen en al 91 dagen geleden beantwoord (dat kan niet echt; het zegt alleen
+     dat er naar de goedkeuring wordt gekeken en niet naar de binnenkomst). */
+  w.db.data.marketingbalie.ZAAK.forEach((v, i) => {
+    v.op = dag(i === 0 ? 200 : 1); v.besluit.op = dag(i === 9 ? 91 : i + 1);
+  });
+  const r = w.m.support.helpDocs('ZAAK', nu);
+  assert.equal(r.vragen, 8);
+  assert.deepEqual([...r.voorstel.concept.matchAll(/Vraag nummer (\d)/g)].map((m) => Number(m[1])), [0, 1, 2, 3, 4, 5, 6, 7],
+    'de laatst beantwoorde eerst; nummer 8 past er niet meer bij en 9 is te oud');
+});
+
+test('14. een beantwoord ticket uit een werkruimte die niet meer meeleest, komt niet op de pagina met veelgestelde vragen', () => {
+  const w = wereld({ lijnen: [L('a', 'Kan ik later inchecken?')],
+    tickets: [1, 2].map((n) => ({ key: 'ticket:W1A2B3:t' + n, werkruimte: 'W1A2B3', codenaam: 'Rode Vos', afdeling: 'Lift', vraag: 'Geheime vraag ' + n, prioriteit: 'hoog' })) });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  for (const v of w.balie()) w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  w.leestMee.length = 0;   // de werkruimte zet het meelezen uit
+  const dicht = w.balie().filter((v) => v.uitgang === 'tickets');
+  assert.equal(dicht.length, 2);
+  for (const v of dicht) assert.deepEqual([v.bronDicht, v.gastlijn.gast, v.gastlijn.afdeling, v.gastlijn.vraag, v.gastlijn.spoed], [true, '', '', '', []]);
+  const r = w.m.support.helpDocs('ZAAK');
+  assert.equal(r.gemaakt, 0, 'er blijft een vraag over: ' + JSON.stringify(r));
+  assert.equal(JSON.stringify(w.balie()).includes('Geheime vraag'), false);
+  w.leestMee.push('W1A2B3');
+  assert.equal(w.m.support.helpDocs('ZAAK').vragen, 3, 'tegenproef: zolang zij meeleest, tellen de tickets mee');
+});
+
+test('15. een pagina die er al lag gaat dicht als een van haar tickets dichtgaat, en weer open als het ticket opengaat', () => {
+  const ticket = { key: 'ticket:W1A2B3:t1', werkruimte: 'W1A2B3', codenaam: 'Rode Vos', afdeling: 'Lift', vraag: 'Geheime vraag 1', prioriteit: 'hoog' };
+  const w = wereld({ lijnen: [L('a', 'Kan ik later inchecken?')], tickets: [ticket] });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  for (const v of w.balie()) w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const { voorstel: p } = w.m.support.helpDocs('ZAAK'), nu = () => w.balie().find((v) => v.id === p.id);
+  assert.equal(p.uitVoorstellen.length, 2, 'de pagina weet uit welke voorstellen haar vragen komen');
+  assert.match(nu().concept, /Geheime vraag 1/);
+  w.leestMee.length = 0;
+  assert.deepEqual([nu().bronDicht, JSON.stringify(w.balie()).includes('Geheime vraag')], [true, false]);
+  for (const actie of ['goedkeuren', 'aanpassen']) assert.equal(w.m.balie.beslis('ZAAK', { id: p.id, actie, concept: 'Toch.' }, 'mgr').status, 409, actie);
+  w.leestMee.push('W1A2B3');
+  assert.match(nu().concept, /Geheime vraag 1/, 'er was niets gewist');
+
+  /* Bestaat een van haar bronnen niet meer, dan is niet te zeggen van wie de zin was. */
+  const bron = w.db.data.marketingbalie.ZAAK.shift();
+  assert.equal(nu().bronDicht, true);
+  w.db.data.marketingbalie.ZAAK.unshift(bron);
+  assert.equal(w.m.balie.beslis('ZAAK', { id: p.id, actie: 'afwijzen' }, 'mgr').ok, true);
+});
+
+test('16. een pagina met vragen van gasten wordt geen post en geen mail', () => {
+  const w = wereld({ lijnen: [L('a', 'Kan ik later inchecken?'), L('b', 'Mag mijn hond mee?')] });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  for (const v of w.balie()) w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const { voorstel: p } = w.m.support.helpDocs('ZAAK');
+  w.m.balie.beslis('ZAAK', { id: p.id, actie: 'goedkeuren' }, 'mgr');
+  const nog = () => w.m.repurposer.hergebruik('ZAAK', { id: p.id, uitgangen: ['salon'] }, 'mgr');
+  assert.equal(nog().status, 409);
+  assert.match(nog().error, /uit vragen van gasten/);
+  delete w.db.data.marketingbalie.ZAAK.at(-1).uitVoorstellen;
+  assert.match(nog().error, /uit vragen van gasten/, 'ook niet als zij haar bronnen niet noemt');
+});
+
+/* Tot 22 december 2026 noemde een pagina haar bronnen niet. Vertrok daarna de eigenaar
+   van het teampostvak, dan stond de vraag van zijn klant er nog leesbaar in, en kon de
+   zaak haar nog goedkeuren. */
+test('16b. een pagina van voor die tijd noemt haar bronnen niet: zij is verborgen, gaat alleen nog weg, en houdt een nieuwe niet tegen', () => {
+  const w = wereld({ lijnen: [L('a', 'Kan ik later inchecken?'), L('b', 'Mag mijn hond mee?')] });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  for (const v of w.balie()) w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const { voorstel: p } = w.m.support.helpDocs('ZAAK'), nu = () => w.balie().find((v) => v.id === p.id);
+  assert.match(nu().concept, /Mag mijn hond mee/, 'tegenproef: met haar bronnen erop staat zij er gewoon');
+  delete w.db.data.marketingbalie.ZAAK.find((v) => v.id === p.id).uitVoorstellen;
+  assert.equal(nu().bronDicht, true);
+  assert.match(nu().concept, /voordat RTG bijhield uit welke vragen zij komt.*maak de pagina opnieuw/);
+  assert.doesNotMatch(nu().concept, /hond|inchecken/);
+  for (const actie of ['goedkeuren', 'aanpassen']) assert.equal(w.m.balie.beslis('ZAAK', { id: p.id, actie, concept: 'Toch.' }, 'mgr').status, 409, actie);
+  const nieuw = w.m.support.helpDocs('ZAAK');
+  assert.deepEqual([nieuw.gemaakt, nieuw.vragen], [1, 2], 'opnieuw maken kan meteen');
+  assert.equal(w.m.support.helpDocs('ZAAK').gemaakt, 0, 'en dan geen derde');
+  assert.equal(w.m.balie.beslis('ZAAK', { id: p.id, actie: 'afwijzen' }, 'mgr').ok, true);
+});
+
+test('17. wat gewist is, legt Support niet opnieuw op de balie, langs elk kanaal', () => {
+  const T1 = { key: 'ticket:W1A2B3:t1', werkruimte: 'W1A2B3', codenaam: 'Rode Vos', afdeling: 'Lift', vraag: 'De lift staat stil', prioriteit: 'hoog' };
+  const w = wereld({ post: [L('post:m1', 'Mag mijn hond mee?'), { ...L('post:m2', 'Is er parkeerplek?'), codenaam: 'Rode Vos' }], tickets: [T1] });
+  assert.equal(w.m.support.antwoordVoorstellen('ZAAK').gemaakt, 3);
+  assert.equal(w.m.balie.vergeet({ codenaam: 'Rode Vos', key: 'user-1', isVan: (wie) => wie === 'Rode Vos' }), 2);
+  const r = w.m.support.antwoordVoorstellen('ZAAK');
+  assert.deepEqual([r.gemaakt, r.overgeslagen], [0, 3], 'de ene wacht nog, de twee andere zijn gewist');
+  assert.equal(JSON.stringify(w.balie()).includes('Rode Vos'), false);
+});
+
+test('18. Help Docs: wat niet in een pagina past wordt geteld en genoemd, en elke vraag staat er heel', () => {
+  const w = wereld({ lijnen: Array.from({ length: 8 }, (x, i) => L('g' + i, 'Vraag nummer ' + i + ' over ' + 'de kamer '.repeat(12) + '?')) });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  for (const v of w.balie()) {
+    w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Antwoord. ' + 'Zeker. '.repeat(60) + 'Einde' }, 'mgr');
+    w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: 2 }, 'mgr');
+  }
+  const r = w.m.support.helpDocs('ZAAK'), t = r.voorstel.concept;
+  assert.ok(t.length <= 4000, t.length + ' tekens');
+  assert.equal(r.vragen, 6);
+  assert.equal(t.split('Vraag: ').length - 1, 6);
+  assert.equal(t.split('Zeker. Einde').length - 1, 6, 'geen antwoord zonder zijn einde');
+  assert.match(r.letOp, / 2 vragen pasten er niet meer bij\.$/);
 });

@@ -161,6 +161,7 @@ function stubKern(zaken) {
        dat de eerste-klant-lijst de bestaande poort LEEST. */
     ondernemerpoort: require('../server/opzet/salonregel')({ data: { posts: [] } }).ondernemerpoort,
     findSupplier: (code) => zaken.find(z => z.code === code) || null,
+    beheertZaak: MIJN_ZAAK,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     ordersVanZaak: () => [],
     boekingenVanZaak: (code) => (zaken.find(z => z.code === code) || {}).boekingen || []
   });

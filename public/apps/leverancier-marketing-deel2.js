@@ -1,23 +1,20 @@
-/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER en
-   DE VINDBAARHEID IN DE RTG-BROWSER (server/kern/marketing/vindbaar.js) en
-   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js) en
-   FINANCE (server/kern/marketing/finance.js) en SUPPORT (./support.js).
+/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE VINDBAARHEID IN DE
+   RTG-BROWSER (server/kern/marketing/vindbaar.js), WAT HET OPLEVERDE (de Post Analyst,
+   ./analyse.js) en DE KNOPPEN VAN DE AFDELINGEN (Finance, Support, Pipeline, Delivery,
+   Outreach en de Comment & DM-agent).
 
-   De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat
-   de balie meestuurt en schrijft niets.
+   De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat de balie
+   meestuurt en schrijft niets.
 
-   De draaiboeken voor nurture en win-back (server/kern/marketing/draaiboeken.js,
-   MARKETING.md par. 3.2).
+   Een draaiboek (server/kern/marketing/draaiboeken.js, MARKETING.md par. 3.2) is een
+   regel en geen lijst: de zaak ziet hier hoeveel aangemelde klanten er nu in vallen,
+   nooit wie. Starten legt een voorstel op de balie; pas goedkeuren daar verstuurt, aan
+   wie er DAN in valt.
 
-   Een draaiboek is een regel en geen lijst: de zaak ziet hier hoeveel
-   aangemelde klanten er nu in vallen, nooit wie. Starten legt een voorstel op
-   de balie; pas goedkeuren daar verstuurt, aan wie er DAN in valt.
+   WAT ER OVERGESLAGEN WERD ZEGT DE SERVER (server/kern/marketing/telling.js). Het scherm
+   bedacht die reden eerst zelf, en dan klopte hij niet altijd.
 
-   De Repurposer (server/kern/marketing/hergebruik.js) maakt van een
-   goedgekeurd stuk voorstellen voor de andere uitgangen; hij verstuurt niets.
-
-   Deelt $, api, meld en laadBalie met leverancier-marketing.js; dat bestand
-   roept toonOchtend en laadDraaiboeken aan. */
+   Deelt $, esc, api, deel en UITGANG met leverancier-marketing.js. */
 
 function toonOchtend(o) {
   if (!o) { $('#ochtendTitel').textContent = 'De ochtend is niet te lezen.'; $('#ochtend').innerHTML = ''; return; }
@@ -26,9 +23,10 @@ function toonOchtend(o) {
     '<p class="ds-meta" data-regel="' + esc(r.id) + '">' +
       (r.aandacht ? 'Aandacht: ' : r.graad !== 'gemeten' ? 'Niet na te kijken: ' : '') + esc(r.tekst) +
       (r.items || []).filter((i) => i.reden).map((i) => ' (' + esc(UITGANG[i.uitgang] || i.uitgang) + ': ' + esc(i.reden) + ')').join('') +
-    '</p>').join('');
+    '</p>').join('') + ((o.nietGeteld || []).length ? '<p class="ds-meta">Niet geteld: ' + o.nietGeteld.map(esc).join('; ') + '.</p>' : '');
 }
 
+/* ---- draaiboeken ---- */
 function dbKeuze() {
   const b = { draaiboek: $('#dbId').value };
   if (b.draaiboek === 'winback') b.dagen = Number($('#dbDagen').value);
@@ -38,8 +36,8 @@ async function telDraaiboek() {
   $('#dbDagenVeld').hidden = $('#dbId').value !== 'winback';
   try {
     const t = await api('/api/supplier/marketing/draaiboek', dbKeuze());
-    $('#dbTelling').textContent = t.aantal + ' van de ' + t.aangemeld + (t.aangemeld === 1 ? ' aangemelde klant valt' : ' aangemelde klanten vallen') + ' nu in deze regel.';
-  } catch (e) { $('#dbTelling').textContent = e.message; }
+    $('#dbTelling').textContent = t.tekst; // onder de vijf staat er geen getal (server/kern/kleinaantal.js)
+  } catch (e) { $('#dbTelling').textContent = zinVan(e.message); }
 }
 async function laadDraaiboeken() {
   const d = await api('/api/supplier/marketing/draaiboek', {});
@@ -50,26 +48,10 @@ async function startDraaiboek() {
   const b = $('#dbStart'); b.disabled = true;
   try {
     const r = await api('/api/supplier/marketing/draaiboek/start', { ...dbKeuze(), onderwerp: $('#dbOnderwerp').value.trim(), kern: $('#dbKern').value.trim() });
-    meld('Het draaiboek ligt op de balie; er is nog niets verstuurd. Nu ' + r.aantal + (r.aantal === 1 ? ' ontvanger.' : ' ontvangers.'));
+    $('#dbStand').textContent = 'Het draaiboek ligt op de balie; er is nog niets verstuurd. ' + r.tekst;
     $('#dbOnderwerp').value = ''; $('#dbKern').value = '';
     await laadBalie();
-  } catch (e) { meld(e.message); } finally { b.disabled = false; }
-}
-
-
-function hergebruikKnop(v) {
-  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte || v.klus || v.aanvraag || v.kans || v.project) return '';
-  return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
-}
-async function hergebruik(knop) {
-  knop.disabled = true;
-  try {
-    const r = await api('/api/supplier/marketing/hergebruik', { id: knop.closest('[data-voorstel]').dataset.voorstel });
-    const n = r.voorstellen.length;
-    meld(n + (n === 1 ? ' nieuw voorstel ligt' : ' nieuwe voorstellen liggen') + ' op de balie; er is nog niets verstuurd.' +
-      (r.overgeslagen.length ? ' Overgeslagen: ' + r.overgeslagen.map((o) => UITGANG[o.uitgang] || o.uitgang).join(', ') + ' (ligt er al).' : ''));
-  } catch (e) { meld(e.message); }
-  await laadBalie();
+  } catch (e) { $('#dbStand').textContent = zinVan(e.message); } finally { b.disabled = false; }
 }
 
 /* ---- vindbaarheid: lezen wat er staat en geteld is; de SEO Writer legt alleen een voorstel op de balie ---- */
@@ -89,9 +71,9 @@ async function vindbaarVoorstel() {
   const k = $('#vbVoorstel'); k.disabled = true;
   try {
     await api('/api/supplier/marketing/vindbaarheid/voorstel', {});
-    meld('De SEO Writer legde een voorstel op de balie; er staat nog niets op uw site.');
+    $('#vbUit').textContent = 'De SEO Writer legde een voorstel op de balie; er staat nog niets op uw site.';
     await laadBalie();
-  } catch (e) { meld(e.message); } finally { k.disabled = false; }
+  } catch (e) { $('#vbUit').textContent = zinVan(e.message); } finally { k.disabled = false; }
 }
 
 /* ---- wat het opleverde: aantallen per goedgekeurd stuk; wat niet te volgen is, zegt dat met woorden ---- */
@@ -104,51 +86,54 @@ async function laadAnalyse() {
     '<p class="ds-meta">Niet gemeten: ' + a.nietGemeten.map(esc).join('; ') + '.</p>';
 }
 
-/* De Finance-afdeling (server/kern/marketing/finance.js, MARKETING.md par. 6.5).
-   Een knop laat een agent voorstellen op de balie leggen; uitvoeren gebeurt pas
-   bij goedkeuren daar. */
-/* Support: de vraag (gastchat, postvak of ticket) en de spoedvlag bij het antwoordconcept. */
-function gastVraag(v) {
-  const g = v.gastlijn;
-  if (!g) return '';
-  return (g.spoed && g.spoed.length ? '<p class="ds-meta">Spoed: ' + g.spoed.map(esc).join(', ') + '</p>' : '') +
-    '<p class="ds-meta">' + esc(g.gast || 'Afzender') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
-    '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
-}
-/* Pipeline en Delivery: over welke offerte of klus, en aan welke klant. */
-const offerteRegel = (v) => { const o = v.offerte || v.klus || v.aanvraag || v.kans || v.project || v.reactie;
-  return o ? '<p class="ds-meta">' + (v.klus ? 'Klus' : v.aanvraag ? 'Mall-vraag' : v.kans ? 'Werk OS-kans' : v.project ? 'Werk OS-project' : v.reactie ? 'Salon-reactie' : 'Offerte') + ' van ' + esc(o.klant || '') + (o.omschrijving ? ': ' + esc(o.omschrijving) : '') + '</p>' : ''; };
-async function finance(knop, pad, zin, stand = '#finStand') {
+/* ---- de afdelingen: een knop laat een agent voorstellen op de balie leggen; uitvoeren gebeurt pas bij goedkeuren daar ---- */
+async function laat(knop, pad, stand, zin) {
   knop.disabled = true;
+  /* Een eigen model denkt seconden na over elke tekst (server/kern/marketing/proza.js). De
+     voorstellen staan dan al vast: u ziet ze meteen, en ook als het antwoord uitblijft. */
+  let tekst = '';
+  const klok = setTimeout(() => {
+    $(stand).textContent = 'Nog bezig. Wat er al ligt staat op de balie, en u kunt daar gewoon verder.';
+    laadBalie();
+  }, 1500);
   try {
-    const r = await api(pad, {});
-    $(stand).textContent = zin(r) + modelZin(r.model);
-    await laadBalie();
-  } catch (e) { $(stand).textContent = e.message; } finally { knop.disabled = false; }
+    const r = await api('/api/supplier/marketing/' + pad, {});
+    tekst = zin(r) + (r.waarom ? ' ' + r.waarom : '') + modelZin(r.model);
+  } catch (e) { tekst = zinVan(e.message); }
+  clearTimeout(klok);
+  $(stand).textContent = tekst;
+  await laadBalie();
+  knop.disabled = false;
 }
-const voorstellen = (n) => n + (n === 1 ? ' voorstel' : ' voorstellen');
-/* Dit deel laadt vóór het hoofdscript; $ en api bestaan pas na DOMContentLoaded. */
+/* Knop, deur, waar de uitkomst komt te staan, en wat er staat als er niets te doen was. */
+const AFDELING = [
+  ['#finHerinner', 'finance/herinneringen', '#finStand', 'Er is geen vervallen factuur die nu een herinnering nodig heeft.'],
+  ['#finKoppel', 'finance/koppelen', '#finStand', 'Er is geen betaling die nu eenduidig bij een open factuur past.'],
+  ['#supAntwoord', 'support/antwoorden', '#supStand', 'Er wacht niemand op een antwoord dat nog niet op de balie ligt.'],
+  ['#pipOpvolg', 'pipeline/opvolgen', '#pipStand', (r) => 'Er ligt geen offerte ' + r.drempelDagen + ' dagen of langer bij een klant die nu een opvolging nodig heeft.'],
+  ['#delKickoff', 'delivery/kickoff', '#delStand', 'Er is geen lopende klus die nu een kickoff nodig heeft.'],
+  ['#delUpdate', 'delivery/updates', '#delStand', 'Er is geen klus aan een update toe.'],
+  ['#outOpener', 'outreach/openers', '#outStand', 'Er is geen open vraag in de Mall die nu een reactie nodig heeft.'],
+  ['#stReacties', 'salon/reacties', '#stStand', 'Er is geen reactie die nu een antwoord nodig heeft.']
+];
+const oogst = (leeg) => (r) => (!r.gemaakt ? (typeof leeg === 'function' ? leeg(r) : leeg)
+  : r.gemaakt + (r.gemaakt === 1 ? ' voorstel' : ' voorstellen') + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed' : '') + '.');
+
+/* De scripts laden voor DOMContentLoaded; $ en api bestaan pas als ook het hoofdscript er is. */
 document.addEventListener('DOMContentLoaded', () => {
-if (!$('#finHerinner')) return;
-$('#supAntwoord').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/support/antwoorden',
-  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Niemand wacht op een antwoord.') +
-    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een antwoord wacht.' : ''), '#supStand'));
-$('#pipOpvolg').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/pipeline/opvolgen',
-  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen offerte ligt ' + r.drempelDagen + ' dagen of langer zonder opvolging bij een klant.') +
-    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.' : ''), '#pipStand'));
-$('#pipVoorbereid').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const uit = $('#pipVoorbereiding');
-  try {
-    const r = await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: $('#pipKlant').value });
-    uit.innerHTML = '<p class="ds-meta">' + esc(r.klant) + '</p>' + (r.punten.length ? r.punten : ['Nog niets dat u moet weten.']).map((p) => '<p class="lees">' + esc(p) + '</p>').join('') +
-      '<p class="ds-meta">' + esc(r.nietGemeten) + '</p>';
-  } catch (e) { uit.textContent = e.message; }
-});
-$('#finHerinner').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/herinneringen',
-  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe herinneringen: er is geen vervallen factuur zonder recente herinnering.') +
-    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een herinnering wacht of net is goedgekeurd.' : '')));
-$('#finKoppel').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/koppelen',
-  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe koppelingen.') +
-    (r.nietEenduidig ? ' ' + r.nietEenduidig + ' betaling' + (r.nietEenduidig === 1 ? ' past' : 'en passen') + ' bij meer dan een factuur; die koppelt u zelf bij Facturen.' : '')));
+  if (!$('#finHerinner')) return;
+  for (const [knop, pad, stand, leeg] of AFDELING) $(knop).addEventListener('click', (ev) => laat(ev.currentTarget, pad, stand, oogst(leeg)));
+  $('#dbId').addEventListener('change', telDraaiboek);
+  $('#dbDagen').addEventListener('change', telDraaiboek);
+  $('#dbStart').addEventListener('click', startDraaiboek);
+  $('#vbVoorstel').addEventListener('click', vindbaarVoorstel);
+  $('#pipVoorbereid').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const uit = $('#pipVoorbereiding');
+    try {
+      const r = await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: $('#pipKlant').value });
+      uit.innerHTML = '<p class="ds-meta">' + esc(r.klant) + '</p>' + (r.punten.length ? r.punten : ['Nog niets dat u moet weten.']).map((p) => '<p class="lees">' + esc(p) + '</p>').join('') +
+        '<p class="ds-meta">' + esc(r.nietGemeten) + '</p>';
+    } catch (e) { uit.textContent = zinVan(e.message); }
+  });
 });

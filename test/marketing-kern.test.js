@@ -5,7 +5,9 @@
      - de huisregels staan vast en houden goedkeuren tegen;
      - een voorstel verandert NIETS buiten de balie (MARKETING.md par. 4, de
        proef die dit eerlijk houdt);
-     - een besluit is een eindpunt, en een niet-aangesloten uitgang zegt dat.
+     - een geslaagd besluit is een eindpunt, en een uitgang die weigert of niet is
+       aangesloten zet het voorstel met de reden terug op de balie.
+   Hoe versies, momenten en terugnemen werken staat in marketing-besluit.test.js.
    Draai: node --test test/marketing-kern.test.js */
 'use strict';
 const test = require('node:test');
@@ -89,15 +91,15 @@ test('7. een voorstel verandert niets buiten de balie en zijn journaal', () => {
 });
 
 test('8. de huisregels houden goedkeuren tegen; aanpassen haalt de treffer weg', () => {
-  const { m } = wereld();
+  const { m } = wereld({ website: () => ({ ok: true }) });
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const v = m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'website', concept: 'Laatste kans: alleen vandaag!' }).voorstel;
   assert.deepEqual(v.treffers.map((t) => t.id), ['geen-urgentie']);
   const r = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
   assert.equal(r.status, 422);
   assert.equal(m.balie.lijst('ZAAK').voorstellen[0].status, 'wacht');
-  m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Een rustige avond bij ons.' }, 'mgr');
-  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr').ok, true);
+  const na = m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Een rustige avond bij ons.' }, 'mgr').voorstel;
+  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: na.versie }, 'mgr').voorstel.status, 'goedgekeurd');
 });
 
 test('9. woorden die de zaak zelf niet gebruikt, houden goedkeuren ook tegen', () => {
@@ -121,7 +123,7 @@ test('11. een besluit is een eindpunt', () => {
   assert.equal(m.balie.beslis('ZAAK', { id: 'bestaat-niet', actie: 'afwijzen' }).status, 404);
 });
 
-test('12. een niet-aangesloten uitgang zegt dat hij niets uitvoerde', () => {
+test('12. een niet-aangesloten uitgang zegt dat, en het voorstel wacht weer; extern is van de ondernemer', () => {
   const { m } = wereld();
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const w = m.balie.voorstel('ZAAK', { soort: 'pagina', uitgang: 'website', concept: 'Over ons.' }).voorstel;
@@ -129,8 +131,10 @@ test('12. een niet-aangesloten uitgang zegt dat hij niets uitvoerde', () => {
   const rw = m.balie.beslis('ZAAK', { id: w.id, actie: 'goedkeuren' }).voorstel;
   const re = m.balie.beslis('ZAAK', { id: e.id, actie: 'goedkeuren' }).voorstel;
   assert.equal(rw.uitgevoerd, false);
+  assert.equal(rw.status, 'wacht');
   assert.match(rw.uitgangReden, /niet aangesloten/);
   assert.equal(re.uitgevoerd, false);
+  assert.equal(re.status, 'goedgekeurd');
   assert.match(re.uitgangReden, /zelf te plaatsen/);
 });
 
@@ -191,11 +195,11 @@ test('16. een agent blijft bij zijn uitgang en heeft onderwerp, kern en dossier 
 
 test('17. elke stap staat in een geketend journaal, en een stille wijziging breekt het', () => {
   const keten = require('../server/lib/keten');
-  const { db, m } = wereld();
+  const { db, m } = wereld({ rtmail: () => ({ ok: true }) });
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een rustige avond.' }, 'mgr').voorstel;
   m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Een stille avond.' }, 'mgr');
-  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: 2 }, 'mgr');
   const rij = db.data.marketingjournaal.ZAAK;
   assert.deepEqual(rij.map((r) => r.stap || r.soort), ['goedgekeurd', 'aangepast', 'voorstel', 'dossier']);
   assert.equal(rij[0].concept, rij[1].concept, 'goedgekeurd draagt de afdruk van het aangepaste concept');
@@ -212,4 +216,44 @@ test('17. elke stap staat in een geketend journaal, en een stille wijziging bree
   w.m.balie.beslis('ZAAK', { id: a.id, actie: 'afwijzen' }, 'mgr');
   assert.equal(w.db.data.marketingjournaal.ZAAK[0].stap, 'afgewezen');
   assert.equal(w.m.balie.lijst('ANDERE').journaal.regels, 0);
+});
+
+test('18. wat u een agent meegeeft is te lang of gaat heel mee, en wat hij schreef zegt hoe het ontstond', async () => {
+  const { db, m } = wereld();
+  m.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const vraag = (b) => m.agents.schrijf('ZAAK', { agent: 'pagina', onderwerp: 'O', kern: 'K', ...b }, 'mgr');
+  for (const [veld, max, wat] of [['onderwerp', 120, 'Het onderwerp'], ['kern', 1500, 'De kern van de boodschap'], ['oproep', 200, 'De oproep']]) {
+    const r = await vraag({ [veld]: 'a'.repeat(max + 1) });
+    assert.deepEqual([r.status, r.error], [400, wat + ' is hooguit ' + max + ' tekens; dit zijn er ' + (max + 1) + '. Er is niets bewaard.']);
+  }
+  assert.equal('marketingbalie' in db.data, false);
+  const heel = await vraag({ kern: 'a'.repeat(1500) });
+  assert.equal(heel.voorstel.concept, '# O\n\n' + 'a'.repeat(1500));
+  assert.equal(heel.voorstel.bron.werkwijze, 'opzet');
+  const zelf = m.balie.voorstel('ZAAK', { soort: 'pagina', uitgang: 'website', concept: '# O', werkwijze: 'lokaal model' }, 'mgr').voorstel;
+  assert.equal(zelf.bron.werkwijze, undefined, 'eigen tekst: geen agent en geen model, ook niet als het verzoek dat zegt');
+});
+
+test('19. een te lang merkdossier wordt geweigerd met het getal, en verandert niets', () => {
+  const { m } = wereld();
+  m.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const zet = (b) => m.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, ...b }, 'mgr');
+  const voice = (v) => ({ voice: { aanspreekvorm: 'u', ...v } });
+  const rij = (n, w) => Array.from({ length: n }, (x, i) => (w || 'woord') + i);
+  for (const [body, zin] of [
+    [voice({ voorbeelden: rij(11) }), /^Hooguit 10 voorbeeldzinnen; dit zijn er 11\. Er is niets bewaard\.$/],
+    [voice({ nietWoorden: rij(31) }), /^Hooguit 30 woorden die u nooit gebruikt; dit zijn er 31\./],
+    [voice({ welWoorden: ['kort', 'b'.repeat(41)] }), /^Een van de woorden die bij u passen is langer dan 40 tekens: "b{40}\.\.\."\./],
+    [{ regels: rij(21) }, /^Hooguit 20 eigen regels; dit zijn er 21\./],
+    [{ regels: ['c'.repeat(201)] }, /^Een van de eigen regels is langer dan 200 tekens/],
+    [{ publiek: 'd'.repeat(1001) }, /^Voor wie u schrijft is hooguit 1000 tekens; dit zijn er 1001\./]
+  ]) {
+    const r = zet(body);
+    assert.equal(r.status, 400);
+    assert.match(r.error, zin);
+  }
+  assert.equal(m.dossier.lees('ZAAK').versie, 1);
+  const past = zet({ regels: rij(20), publiek: 'd'.repeat(1000), ...voice({ voorbeelden: rij(10), nietWoorden: [...rij(30), ' ', ''] }) });
+  assert.equal(past.versie, 2, 'precies op de grens past; een lege regel telt niet mee');
+  assert.deepEqual([past.dossier.regels.length, past.dossier.voice.voorbeelden.length, past.dossier.voice.nietWoorden.length], [20, 10, 30]);
 });

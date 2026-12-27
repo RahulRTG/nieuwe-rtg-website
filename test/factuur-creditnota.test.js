@@ -37,8 +37,9 @@ test('credit na deelontvangst wordt uitgaande terugbetaling; herstel behoudt de 
   const r = a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum: datum });
   assert.equal(r.afwikkeling.openMinor, 0); assert.equal(r.afwikkeling.terugTeBetalenMinor, 4000); assert.equal(a.f.betaald, false);
   a.db.data.suppliers = [{ code: 'S' }, { code: 'K' }];
-  const deb = require('../server/kern/onderneming/debiteuren')({ db: a.db });
-  const cred = require('../server/kern/onderneming/crediteuren')({ db: a.db });
+  const zaakVan = o => a.db.data.suppliers.find(s => s.code === o.supplierCode);   // de zaak van een beheerder, zoals kern/onderneming/zaakband.js hem geeft
+  const deb = require('../server/kern/onderneming/debiteuren')({ db: a.db, zaakVan });
+  const cred = require('../server/kern/onderneming/crediteuren')({ db: a.db, zaakVan });
   assert.equal(deb.debiteuren({ supplierCode: 'S' }).bedrag, 0);
   assert.equal(cred.crediteuren({ supplierCode: 'S' }).bedrag, 40);
   assert.equal(deb.debiteuren({ supplierCode: 'K' }).bedrag, 40);

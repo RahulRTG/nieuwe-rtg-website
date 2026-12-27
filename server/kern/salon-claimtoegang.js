@@ -67,6 +67,8 @@ module.exports = ({ crypto, nu }) => {
   function stand(p, c) {
     if (!c) return null;
     if (c.status === 'legacy-gesloten') return 'legacy-gesloten';
+    // van iemand die zijn gegevens liet verwijderen (./salon/vergeten.js): alleen nog een telling
+    if (c.gewist) return c.verzilvering ? 'verzilverd' : 'ingetrokken';
     if (!onderwerpKlopt(p, c)) return 'ongeldig';
     const reden = bearer.reden(c.toegang, { doel: DOEL, scope: SCOPE });
     if (c.verzilvering || reden === 'opgebruikt') return 'verzilverd';

@@ -219,6 +219,14 @@ hij legt buiten de kluis om een verband tussen een werkruimtelid en een
 RTG-account. De personeelsnamen gaan wél mee -- dat is de eigen administratie
 van de werkgever.
 
+**Vier besluiten gaan mee naar buiten en komen niet vanzelf terug**
+(22 december 2026, `KOPPELVELDEN` in `kern/tenant/uitgang-grens.js`): aan welke
+entiteit de werkruimte hangt, waarvandaan zij betaalt (met wie dat koos en
+wanneer), hoe er wordt getekend, en of een zaak meeleest.
+De klant ziet in zijn uitvoer wat er gold. Bij het inlezen legt een mens ze
+opnieuw, want anders besliste een bestand over andermans contracten en geld. Het
+antwoord noemt ze bij naam in `nietTeruggezet`.
+
 **Het recept reist mee, en dat is het eigenlijke bewijs.** Een checksum die
 alleen de producent kan narekenen bewijst de ontvanger niets; wij zouden even
 goed kunnen liegen over de uitkomst. In de uitvoer staat daarom hoe je hem
@@ -278,6 +286,11 @@ een werkend mechanisme.
   levert een bewijs met aantallen en checksums en **zonder persoonsgegevens** --
   een vernietigingsbewijs met namen erin is een kopie van precies dat wat
   vernietigd moest worden.
+- **Ook de kopieën bij een zaak gaan mee** (22 december 2026). Leest een zaak
+  mee, dan staan er voorstellen op haar marketingbalie met tekst uit de
+  werkruimte. Die worden eerst gewist (`kern/marketing/balie-wissen.js`); lukt
+  dat niet, dan is er nog niets vernietigd. Het bewijs telt ze in
+  `kopieenBijZaken`.
 - Uit `bewaring` en `vernietigd` komt niemand terug. Dat zijn eindstanden.
 
 **Federatieve reisgrens (lokale afbouw, 11 november 2026):** bovenstaande

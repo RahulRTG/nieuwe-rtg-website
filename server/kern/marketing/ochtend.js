@@ -4,116 +4,92 @@
    manager van een zaak, in dezelfde vorm als de ochtendkaart van het personeel
    (kern/ochtendkaart.js): een kop en regels met een graad.
 
-   DRIE REGELS DIE NIET MOGEN SNEUVELEN.
+   VIER REGELS DIE NIET MOGEN SNEUVELEN.
 
    1. Deze module BEZIT NIETS EN SCHRIJFT NIETS. Elke regel komt uit de balie en
       het journaal (./balie.js, ./journaal.js), en sinds de Analytics Loop
       (MARKETING.md par. 0.7) uit de dagcijfers die de routelaag aanreikt
-      (`cijfers`, uit de smalle ingang opzet/kanalentoegang.js). Er is geen
-      eigen collectie en geen save; lezen schept niets.
-   2. "Alles loopt" staat er alleen als ELKE regel GEMETEN is en geen enkele
-      aandacht vraagt. Wat nog niet op de ochtend is aangesloten (de tellingen
-      van site en Salon, nieuwe aanvragen, de omzet uit bedrijfsmaat) staat er
-      als `onbekend` met die reden -- nooit als een nul, want een nul is een
-      meting en dit is er geen. Zolang er zo'n regel is, zegt de kop wat hij
-      niet kon nakijken.
-   3. De kaart STELT NIETS VOOR. Hij zegt wat er wacht en wat er gebeurde; een
+      (./ochtend-cijfers.js). Er is geen eigen collectie en geen save; lezen
+      schept niets.
+   2. DE KOP BELOOFT NIET MEER DAN HIJ NAKEEK. Wat niet te lezen is staat er als
+      `onbekend` met de reden, nooit als een nul; zolang er zo'n regel is zegt de
+      kop dat. Is alles gemeten en vraagt niets aandacht, dan loopt "alles wat wij
+      nakijken", en `nietGeteld` zegt wat dit huis niet bijhoudt.
+   3. "NAAR BUITEN" IS NAAR BUITEN. Een concept in RTMAIL of op de site ligt nog
+      binnen: een mens verstuurt of publiceert het. Dat staat apart als
+      klaargezet, en een geplande post pas als hij geplaatst is, op die dag.
+   4. De kaart STELT NIETS VOOR. Hij zegt wat er wacht en wat er gebeurde; een
       voorstel maakt alleen een agent, op verzoek van de manager.
 
-   "Gisteren" is de kalenderdag in de huiszone (kern/tijdzone.js), dezelfde
-   klok als de ochtendkaart van het personeel. Een goedgekeurd voorstel naar
-   `extern` is geen mislukking: RTG koppelt geen extern platform (par. 3.1), dus
-   dat staat apart als "klaar om zelf te plaatsen". */
+   "Gisteren" is de kalenderdag in de huiszone (kern/tijdzone.js), dezelfde klok
+   als de ochtendkaart van het personeel. Een goedgekeurd voorstel naar `extern` is
+   geen mislukking: RTG koppelt geen extern platform (par. 3.1), dus dat staat apart
+   als "klaar om zelf te plaatsen". */
 'use strict';
 
 const tijdzone = require('../tijdzone');
 const klok = require('../../lib/klok');
-
-const NAAM = { salon: 'De Salon', website: 'de website', rtmail: 'RTMAIL', extern: 'extern', kansen: 'Werk OS', projecten: 'Werk OS' };
 const { ZELF_UITGANGEN } = require('./vorm');
+const { cijferRegels, NIET_AANGESLOTEN, NIET_GETELD } = require('./ochtend-cijfers');
 
-/* Wat de ochtend uit het schema nog meer belooft. Zonder aangereikte cijfers
-   staan deze regels er als `onbekend`; met cijfers worden ze gemeten. */
-const NIET_AANGESLOTEN = Object.freeze([
-  { id: 'bereik', wat: 'Tellingen van site en Salon', reden: 'nog niet op de marketingochtend aangesloten' },
-  { id: 'aanvragen', wat: 'Nieuwe aanvragen en boekingen', reden: 'nog niet op de marketingochtend aangesloten' },
-  { id: 'omzet', wat: 'Omzet uit bedrijfsmaat', reden: 'nog niet op de marketingochtend aangesloten' }
-]);
-
-const euro = (n) => '€ ' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace('.', ',');
-
-/* De drie regels uit de dagcijfers van gisteren. De Salon telt geen bereik per
-   dag; dat staat erbij in plaats van als nul. */
-function cijferRegels(c) {
-  const s = c.site;
-  return [
-    s
-      ? { id: 'bereik', graad: 'gemeten', aandacht: false, aantal: s.geopend,
-        tekst: 'Gisteren werd uw site ' + s.geopend + ' keer geopend en stond hij ' + s.verschenen + ' keer in de zoekresultaten van de RTG-browser' +
-          (s.online ? '' : ' (hij staat niet online)') + '. Bereik op De Salon wordt niet per dag geteld.' }
-      : { id: 'bereik', graad: 'gemeten', aandacht: false, aantal: 0,
-        tekst: 'Uw zaak heeft nog geen website op het RTG-web; er is geen sitebereik te tellen. Bereik op De Salon wordt niet per dag geteld.' },
-    { id: 'aanvragen', graad: 'gemeten', aandacht: false, aantal: c.binnen,
-      tekst: c.binnen ? 'Gisteren kwamen er ' + c.binnen + ' boekingen en bestellingen binnen.' : 'Gisteren kwam er geen boeking of bestelling binnen.' },
-    { id: 'omzet', graad: 'gemeten', aandacht: false, bedrag: c.omzet,
-      tekst: 'Gisteren is er ' + euro(c.omzet) + ' betaald, zonder wat werd terugbetaald.' }
-  ];
-}
+const NAAM = { salon: 'De Salon', website: 'de website', rtmail: 'RTMAIL', extern: 'extern', facturen: 'uw facturen', gastchat: 'de gastchat', postvak: 'uw postvak',
+  teampost: 'het teampostvak', tickets: 'Werk OS', kansen: 'Werk OS', projecten: 'Werk OS', offertes: 'RTMAIL', klussen: 'RTMAIL', aanvragen: 'de Mall', salonreacties: 'De Salon' };
+const waar = (rij) => [...new Set(rij.map((v) => NAAM[v.uitgang] || v.uitgang))].join(', ');
+const tel = (n, een, meer) => n + ' ' + (n === 1 ? een : meer);
 
 module.exports = ({ balie, vandaag, cijfers, extra }) => {
   const dagVan = (t) => tijdzone.datumIn(t instanceof Date ? t : new Date(t));
   const nu = vandaag || (() => dagVan(klok.datum()));
 
+  /* Wat er mis ging: een poging die de uitgang weigerde (die wacht weer op de balie),
+     een geplande post die de klok tegenhield of die weg is, en een oud voorstel dat
+     bleef steken. Los van de dag: het vraagt aandacht zolang het er staat. */
+  const mis = (v) => (v.status === 'wacht' && !!v.poging) || (v.status === 'goedgekeurd' && !v.uitgevoerd &&
+    (v.gepland ? v.gepland.stand !== 'gepland' : !ZELF_UITGANGEN.includes(v.uitgang)));
+
+  function balieRegels(voorstellen, gisteren) {
+    const wacht = voorstellen.filter((v) => v.status === 'wacht' && !v.poging);
+    const goed = voorstellen.filter((v) => v.status === 'goedgekeurd');
+    const opDag = (v) => { const op = v.buitenOp || (v.besluit && v.besluit.op); return !!op && dagVan(op) === gisteren; };
+    const gedaan = goed.filter((v) => v.uitgevoerd && opDag(v));
+    const uit = gedaan.filter((v) => !v.klaargezet), klaar = gedaan.filter((v) => v.klaargezet);
+    const gepland = goed.filter((v) => v.gepland && v.gepland.stand === 'gepland').sort((a, b) => a.gepland.op.localeCompare(b.gepland.op));
+    const zelf = goed.filter((v) => !v.uitgevoerd && ZELF_UITGANGEN.includes(v.uitgang) && opDag(v));
+    const hangt = voorstellen.filter(mis);
+    const afgewezen = voorstellen.filter((v) => v.status === 'afgewezen' && opDag(v));
+
+    /* oudste eerst: de lijst van de balie staat nieuwste-eerst */
+    const oudste = wacht.length ? wacht[wacht.length - 1] : null;
+    const regel = (id, aantal, tekst, meer) => ({ id, graad: 'gemeten', aandacht: false, aantal, tekst, ...meer });
+    return [
+      regel('wacht', wacht.length, wacht.length
+        ? tel(wacht.length, 'voorstel wacht', 'voorstellen wachten') + ' op uw besluit; het oudste sinds ' + dagVan(oudste.op) + '.'
+        : 'Er wacht niets op uw besluit.', { aandacht: wacht.length > 0 }),
+      regel('gisteren', uit.length, uit.length
+        ? 'Gisteren ging er ' + tel(uit.length, 'stuk', 'stukken') + ' naar buiten: ' + waar(uit) + '.'
+        : 'Gisteren ging er niets via de balie naar buiten.',
+      { items: uit.map((v) => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null })) }),
+      klaar.length && regel('klaargezet', klaar.length, 'Gisteren is ' + tel(klaar.length, 'concept', 'concepten') + ' klaargezet in ' + waar(klaar) +
+        '. Versturen of publiceren doet u daar zelf.'),
+      gepland.length && regel('gepland', gepland.length, tel(gepland.length, 'post staat', 'posts staan') + ' gepland voor De Salon; de eerste op ' + dagVan(gepland[0].gepland.op) + '.'),
+      zelf.length && regel('zelf', zelf.length, tel(zelf.length, 'goedgekeurd concept staat', 'goedgekeurde concepten staan') + ' klaar om zelf te plaatsen of te versturen.'),
+      regel('mislukt', hangt.length, hangt.length
+        ? tel(hangt.length, 'goedgekeurd stuk kwam', 'goedgekeurde stukken kwamen') + ' niet aan. Op de balie ziet u waarom, en kunt u het opnieuw proberen.'
+        : 'Er is geen goedgekeurd stuk blijven hangen.',
+      { aandacht: hangt.length > 0, items: hangt.map((v) => ({ id: v.id, uitgang: v.uitgang, reden: v.uitgangReden || null })) }),
+      afgewezen.length && regel('afgewezen', afgewezen.length, 'Gisteren afgewezen: ' + afgewezen.length + '.')
+    ].filter(Boolean);
+  }
+
   function lees(code) {
     const l = balie.lijst(code);
     const dag = nu();
     const gisteren = tijdzone.plusDagen(dag, -1);
-    const voorstellen = l.voorstellen || [];
-    const wacht = voorstellen.filter((v) => v.status === 'wacht');
-    const besloten = voorstellen.filter((v) => v.besluit && v.besluit.op && dagVan(v.besluit.op) === gisteren);
-    const goed = besloten.filter((v) => v.status === 'goedgekeurd');
-    const uit = goed.filter((v) => v.uitgevoerd);
-    const zelf = goed.filter((v) => !v.uitgevoerd && ZELF_UITGANGEN.includes(v.uitgang));
-    const mis = goed.filter((v) => !v.uitgevoerd && !ZELF_UITGANGEN.includes(v.uitgang));
-    const afgewezen = besloten.filter((v) => v.status === 'afgewezen');
-
-    const regels = [];
-    /* oudste eerst: de lijst van de balie staat nieuwste-eerst */
-    const oudste = wacht.length ? wacht[wacht.length - 1] : null;
-    regels.push({
-      id: 'wacht', graad: 'gemeten', aandacht: wacht.length > 0, aantal: wacht.length,
-      tekst: wacht.length
-        ? wacht.length + (wacht.length === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit; het oudste sinds ' + dagVan(oudste.op) + '.'
-        : 'Er wacht niets op uw besluit.'
-    });
-    regels.push({
-      id: 'gisteren', graad: 'gemeten', aandacht: false, aantal: uit.length,
-      tekst: uit.length
-        ? 'Gisteren ging naar buiten: ' + uit.map((v) => NAAM[v.uitgang] || v.uitgang).join(', ') + '.'
-        : 'Gisteren ging er niets via de balie naar buiten.',
-      items: uit.map((v) => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null }))
-    });
-    if (zelf.length) {
-      regels.push({
-        id: 'zelf', graad: 'gemeten', aandacht: false, aantal: zelf.length,
-        tekst: zelf.length + (zelf.length === 1 ? ' goedgekeurd concept staat' : ' goedgekeurde concepten staan') + ' klaar om zelf te plaatsen of te versturen.'
-      });
-    }
-    regels.push({
-      id: 'mislukt', graad: 'gemeten', aandacht: mis.length > 0, aantal: mis.length,
-      tekst: mis.length
-        ? mis.length + (mis.length === 1 ? ' goedgekeurd voorstel kwam' : ' goedgekeurde voorstellen kwamen') + ' gisteren niet aan.'
-        : 'Gisteren bleef er geen goedgekeurd voorstel hangen.',
-      items: mis.map((v) => ({ id: v.id, uitgang: v.uitgang, reden: v.uitgangReden || null }))
-    });
-    if (afgewezen.length) {
-      regels.push({ id: 'afgewezen', graad: 'gemeten', aandacht: false, aantal: afgewezen.length,
-        tekst: 'Gisteren afgewezen: ' + afgewezen.length + '.' });
-    }
+    const regels = balieRegels(l.voorstellen || [], gisteren);
     const j = l.journaal;
     regels.push(j
       ? { id: 'journaal', graad: 'gemeten', aandacht: !j.klopt,
-        tekst: j.klopt ? 'Het journaal is heel (' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + ').' : 'Het journaal klopt niet: de keten is gebroken.' }
+        tekst: j.klopt ? 'Het journaal is heel (' + tel(j.regels, 'stap', 'stappen') + ').' : 'Het journaal klopt niet: de keten is gebroken.' }
       : { id: 'journaal', graad: 'onbekend', aandacht: false, tekst: 'Het journaal is niet te lezen.' });
     /* Een cijferbron die faalt, zegt dat; ze valt niet stil terug op "niet aangesloten". */
     let c = null, reden = null;
@@ -130,9 +106,9 @@ module.exports = ({ balie, vandaag, cijfers, extra }) => {
     const kop = aandacht.length
       ? (aandacht.length === 1 ? 'Een punt vraagt uw aandacht.' : aandacht.length + ' punten vragen uw aandacht.')
       : onbekend.length
-        ? 'Op de balie loopt alles; ' + onbekend.length + (onbekend.length === 1 ? ' regel is' : ' regels zijn') + ' nog niet na te kijken.'
-        : 'Alles loopt.';
-    return { ok: true, dag, gisteren, kop, alles: !aandacht.length && !onbekend.length, regels };
+        ? 'Op de balie loopt alles; ' + tel(onbekend.length, 'regel is', 'regels zijn') + ' nog niet na te kijken.'
+        : 'Alles wat wij nakijken, loopt.';
+    return { ok: true, dag, gisteren, kop, alles: !aandacht.length && !onbekend.length, regels, nietGeteld: NIET_GETELD };
   }
 
   return { lees, NIET_AANGESLOTEN };

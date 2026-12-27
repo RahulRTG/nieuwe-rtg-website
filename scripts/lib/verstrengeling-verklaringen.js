@@ -73,6 +73,12 @@ module.exports = [
      kenmerk staan). test/vergeten.test.js veegt de hele database na. */
   { van: 'domein:vergeten', naar: 'domein:pasgeschiedenis', soort: 'BELEID',
     reden: 'bij een verwijdering haalt kern/vergeten.js de codenaam van de pasovergangen; de regel woont in kern/pasgeschiedenis.js `vergeet`' },
+  /* EN HET RAAKT WAT EEN ZAAK VAN IEMAND HEEFT. De aanmelding voor zaakpost en
+     de voorstellen op de marketingbalie dragen de codenaam van een klant. Wat er
+     weg moet weet de eigenaar (kern/marketing/aanmelding.js en balie-vergeten.js,
+     elk met een `vergeet`); kern/vergeten/zaken.js roept ze alleen aan. */
+  { van: 'domein:vergeten', naar: 'domein:marketing', soort: 'BELEID',
+    reden: 'bij een verwijdering wist kern/vergeten/zaken.js de aanmeldingen voor zaakpost en haalt het de persoon van de marketingbalie; de regels wonen in kern/marketing' },
   /* EEN SCHRIJVER BUITEN DE REQUESTCOMMIT, gedeeld door de twee meetbronnen van
      25 september 2026. Beide schrijven vanuit gewone verzoeken in een gedeelde
      collectie en botsten in PostgreSQL met twee instanties (409 op registratie,

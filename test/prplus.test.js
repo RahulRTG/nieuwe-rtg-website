@@ -1,11 +1,13 @@
 /* PR-plus (server): de volle PR-kamer van elke zaak. Getoetst: de
    campagneplanner (inplannen, valideren, weghalen, en het rijpe plan dat
    bij het overzicht vanzelf op De Salon verschijnt), de nieuwsbrief met de
-   7-dagenrem, en de rolgrens (alleen management).
+   7-dagenrem, de rolgrens (alleen management), en wat er gebeurt als RTG de
+   zaak stilzet of de zaak haar Salon-marketing uitzet terwijl er nog iets
+   gepland staat. De regels van de klok zelf staan in test/prplus-klok.test.js.
    Draai los: node --test test/prplus.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = require('./helper');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 
 function verseDataDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pr-')); }
@@ -15,6 +17,21 @@ async function api(base, pad, body, token) {
   return { status: r.status, body: await r.json() };
 }
 const slaap = ms => new Promise(r => setTimeout(r, ms));
+async function manager(base) {
+  const roster = (await api(base, '/api/supplier/roster', { code: 'KIKUNOI' })).body;
+  return (await api(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: roster.staff.find(x => x.role === 'manager').id, pin: '1234' })).body.token;
+}
+async function lid(base, tmp, email) {
+  const r = await api(base, '/api/auth/register', { name: 'Trouwe Lezer', email, phone: '0612345680', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  assert.ok(r.body.token, JSON.stringify(r.body));
+  maakBetaaldRtgTestaccount(tmp, email);   // aanmelden voor post vraagt een pas
+  return r.body.token;
+}
+/* Wachten tot iets waar is, en niet gokken hoe lang dat duurt. */
+async function tot(wat, vraag) {
+  const eind = Date.now() + 20000;
+  for (;;) { const r = await vraag(); if (r) return r; if (Date.now() >= eind) throw new Error('binnen 20 s niet gebeurd: ' + wat); await slaap(60); }
+}
 
 test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren', async () => {
   const TMP = verseDataDir();
@@ -83,12 +100,31 @@ test('2. nieuwsbrief met 7-dagenrem, en de rolgrens voor de hele kamer', async (
     const supM = (await api(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: mgr.id, pin: '1234' })).body.token;
     const supW = (await api(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: med.id, pin: '5678' })).body.token;
 
-    // zonder onderwerp geen brief; met onderwerp een nette verzending (0 volgers mag)
+    // zonder onderwerp geen brief, en een te lange wordt niet stil afgeknipt
     let r = await api(base, '/api/supplier/pr/nieuwsbrief', { onderwerp: '', tekst: 'x' }, supM);
     assert.equal(r.status, 400);
+    r = await api(base, '/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws', tekst: 'a'.repeat(4001) }, supM);
+    assert.equal(r.status, 400); assert.match(r.body.error, /4000 tekens; dit zijn er 4001/);
+    r = await api(base, '/api/supplier/pr/nieuwsbrief', { onderwerp: 'b'.repeat(121), tekst: 'x' }, supM);
+    assert.equal(r.status, 400); assert.match(r.body.error, /120 tekens; dit zijn er 121/);
+
+    /* AAN NIEMAND IS GEEN BRIEF. Er staat niemand op de lijst: dat wordt gezegd, en de rem van
+       zeven dagen gaat niet lopen. Voor 22 december 2026 zat een zaak daarna een week vast. */
     r = await api(base, '/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws van het huis', tekst: 'De herfstkaart staat online.' }, supM);
-    assert.equal(r.status, 200);
-    assert.ok(r.body.verstuurd >= 0, 'verzonden teller aanwezig');
+    assert.equal(r.status, 409); assert.match(r.body.error, /nog niemand aangemeld/);
+    r = await api(base, '/api/supplier/pr/overzicht', {}, supM);
+    assert.deepEqual([r.body.nieuwsbrief.magWeer, r.body.nieuwsbrief.laatste], [true, null]);
+
+    // staat er wel iemand op de lijst, dan gaat hij weg, heel
+    const lezer = await lid(base, TMP, 'pr-lezer@example.test');
+    assert.equal((await api(base, '/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lezer)).status, 200);
+    const lang = 'De herfstkaart staat online. ' + 'c'.repeat(3960) + ' Tot snel.';
+    r = await api(base, '/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws van het huis', tekst: lang }, supM);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.verstuurd, null, 'onder de vijf ziet een zaak geen aantal');
+    assert.match(r.body.tekst, /minder dan 5 aangemelde leden/);
+    const post = await api(base, '/api/member/rtmail/inbox', {}, lezer);
+    assert.ok(JSON.stringify(post.body).includes('Nieuws van het huis'), 'de brief ligt in het postvak');
     // de rem: een tweede brief binnen 7 dagen wordt geweigerd
     r = await api(base, '/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nog een keer', tekst: 'Te snel.' }, supM);
     assert.equal(r.status, 429, 'de 7-dagenrem staat erop');
@@ -112,6 +148,67 @@ test('2. nieuwsbrief met 7-dagenrem, en de rolgrens voor de hele kamer', async (
         pad + ' hoort de medewerker op de POORT te weigeren (401/403), niet met ' + r.status +
         ' -- een 429 komt van de zevendagenrem en bewijst niets over de rol');
     }
+  } finally {
+    stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
+/* INGEPLAND, EN DAN VERANDERT ER IETS. De klok loopt hier elke 200 ms, zonder dat iemand
+   het overzicht opent. */
+test('3. wat gepland stond gaat niet de deur uit als RTG de zaak stilzet of zij haar Salon uitzet', async () => {
+  const TMP = verseDataDir();
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_STORE: 'json', RTG_DATA_DIR: TMP, RTG_PRKLOK_MS: '200' } });
+  try {
+    let sup = await manager(base);
+    const kantoor = await kantoorAlsPersoon(base);
+    assert.ok(kantoor, 'kantoor binnen');
+    const over = (ms) => new Date(Date.now() + ms).toISOString();
+    const plan = async (body) => api(base, '/api/supplier/pr/plan', { publiceerOp: over(3000), ...body }, sup);
+    const campagne = async (tekst) => (await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes.find(x => x.tekst === tekst);
+    const bereik = async () => (await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.bereik.map(p => p.tekst);
+
+    // te lang wordt gezegd en niet afgeknipt; er staat dan ook niets gepland
+    for (const [body, zin] of [[{ tekst: 'd'.repeat(601) }, /600 tekens; dit zijn er 601/], [{ soort: 'deal', titel: 'Amuse', tekst: 'd'.repeat(401) }, /400 tekens; dit zijn er 401/],
+      [{ soort: 'deal', titel: 'e'.repeat(81), tekst: 'x' }, /80 tekens; dit zijn er 81/], [{ tekst: 'Met een foto die er niet is', photoIndex: 99 }, /Deze foto staat niet op uw pagina/]]) {
+      const r = await plan(body);
+      assert.equal(r.status, 400, JSON.stringify(r.body)); assert.match(r.body.error, zin);
+    }
+    assert.deepEqual((await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes, []);
+
+    // DE SALON UIT IN DE BOARDROOM: wat er stond blijft staan met de reden, en erbij plannen kan niet
+    assert.equal((await plan({ tekst: 'Vanavond livemuziek.' })).status, 200);
+    let r = await api(base, '/api/supplier/zaak/functie', { id: 'salon', aan: false }, sup);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    let c = await tot('de klok komt langs', async () => { const x = await campagne('Vanavond livemuziek.'); return x.status !== 'gepland' && x; });
+    assert.equal(c.status, 'tegengehouden'); assert.match(c.reden, /Salon-marketing staat uit/);
+    r = await plan({ tekst: 'Toch nog een.' });
+    assert.equal(r.status, 409); assert.match(r.body.error, /Salon-marketing staat uit/);
+    assert.equal((await api(base, '/api/supplier/zaak/functie', { id: 'salon', aan: true }, sup)).status, 200);
+    assert.ok(!(await bereik()).includes('Vanavond livemuziek.'), 'en hij komt niet alsnog vanzelf');
+    assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: c.id }, sup)).status, 200, 'de manager haalt hem weg');
+
+    // DOOR RTG GESCHORST: niets op De Salon, en niemand kan zich nog aanmelden voor haar post
+    const lezer = await lid(base, TMP, 'pr-schorsing@example.test');
+    assert.equal((await api(base, '/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lezer)).status, 200);
+    assert.equal((await api(base, '/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: false }, lezer)).status, 200);
+    assert.equal((await plan({ tekst: 'Morgen een nieuwe kaart.' })).status, 200);
+    r = await api(base, '/api/office/partner/status', { code: 'KIKUNOI', status: 'geschorst', reden: 'toets' }, kantoor);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    r = await api(base, '/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lezer);
+    assert.equal(r.status, 409); assert.match(r.body.error, /niet actief op RTG/);
+    assert.equal((await api(base, '/api/member/zaakpost', { ook: 'KIKUNOI' }, lezer)).body.ook, null, 'haar aanmeldlink biedt niets meer aan');
+    assert.equal((await api(base, '/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: false }, lezer)).status, 200, 'afmelden kan altijd');
+    // een geschorste zaak kan zelf niet meer kijken; dat de klok geweest is staat in de opslag
+    await tot('de klok komt ook bij een geschorste zaak langs', () => {
+      try { return JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8')).campagnes.KIKUNOI.some((x) => x.tekst === 'Morgen een nieuwe kaart.' && x.status !== 'gepland'); }
+      catch (e) { return false; }
+    });
+    assert.equal((await api(base, '/api/office/partner/status', { code: 'KIKUNOI', status: 'actief' }, kantoor)).status, 200);
+    sup = await manager(base);
+    c = await campagne('Morgen een nieuwe kaart.');
+    assert.equal(c.status, 'tegengehouden'); assert.match(c.reden, /door RTG stilgezet/);
+    assert.ok(!(await bereik()).includes('Morgen een nieuwe kaart.'));
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

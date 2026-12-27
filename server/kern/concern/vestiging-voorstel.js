@@ -1,19 +1,26 @@
 /* Koppeltoets en voorstel voor een zaak bij een vestiging.
    Alleen de bestaande schrijver wijzigt de koppeling na het beoordeelde voorstel. */
 'use strict';
-module.exports = ({ findSupplier, bak, bedrijfsprofiel, db }) => {
+module.exports = ({ findSupplier, plek, entiteitVind, bedrijfsprofiel, db }) => {
+  const eigenaarVan = (v) => (entiteitVind(v.entiteit) || {}).eigenaar;
+  const profiel = (v) => bedrijfsprofiel({ db, findSupplier: plek.bron(v) }, v);
+
+  /* Eerst het bewijs, dan pas of de plek vrij is: wie geen beheerder is, hoort altijd
+     hetzelfde, of de zaak nu ergens aan hangt of niet. */
   function koppelFout(v, code, magKoppelen) {
     if (v.gesloten) return { status: 409, error: 'Een gesloten vestiging kan geen nieuwe activiteit opnemen.' };
     const s = findSupplier(code);
     if (!s) return { status: 404, error: 'Deze zaak bestaat niet.' };
-    const bezet = Object.values(bak()).find(x => x.id !== v.id && (x.units || []).includes(s.code));
-    if (bezet) {
-      return { status: 409, error: 'Deze zaak hoort al bij een andere vestiging.',
-        uitleg: 'Een zaak draait op één plek. Verplaatsen doet u door hem hier los te maken en daar aan te wijzen.' };
-    }
     if (typeof magKoppelen !== 'function' || magKoppelen(s.code) !== true) {
       return { status: 403, error: 'Deze zaak is niet van u.',
-        uitleg: 'Aanwijzen kan met een zaak waar u als beheerder in het personeelsregister staat, of die uit uw eigen aanvraag is voortgekomen.' };
+        uitleg: 'Aanwijzen kan met een zaak waar u nu als beheerder in het personeelsregister staat.' };
+    }
+    const bezet = plek.vanUnit(s.code, v.id);
+    if (bezet) {
+      return { status: 409, error: 'Deze zaak hoort al bij een andere vestiging.',
+        uitleg: 'Een zaak draait op één plek. ' + (eigenaarVan(bezet) === eigenaarVan(v)
+          ? 'Verplaatsen doet u door haar daar los te maken en hier aan te wijzen.'
+          : 'Een andere beheerder koppelde haar aan een vestiging van zijn of haar eigen bedrijf, en kan die koppeling daar losmaken.') };
     }
     return null;
   }
@@ -22,7 +29,7 @@ module.exports = ({ findSupplier, bak, bedrijfsprofiel, db }) => {
   function vestigingZaakVoorstel(v, b, magKoppelen) {
     if (!b || !['koppelen', 'losmaken'].includes(b.actie))
       return { status: 400, error: 'Kies koppelen of losmaken.' };
-    const huidig = bedrijfsprofiel({ db, findSupplier }, v);
+    const huidig = profiel(v);
     if (!b.profielVersie) return { status: 428, error: 'Lees eerst het actuele vestigingsprofiel.' };
     if (b.profielVersie !== huidig.versie)
       return { status: 409, error: 'De vestiging is gewijzigd. Beoordeel een nieuw voorstel.' };
@@ -35,7 +42,7 @@ module.exports = ({ findSupplier, bak, bedrijfsprofiel, db }) => {
     }
     const units = b.actie === 'koppelen' ? [...new Set([...(v.units || []), code])]
       : (v.units || []).filter(c => c !== code);
-    const voorstel = bedrijfsprofiel({ db, findSupplier }, { ...v, units });
+    const voorstel = profiel({ ...v, units });
     const verschil = {
       activiteitenToegevoegd: voorstel.activiteiten.filter(a => !huidig.activiteiten.some(h => h.id === a.id)),
       activiteitenVerwijderd: huidig.activiteiten.filter(a => !voorstel.activiteiten.some(n => n.id === a.id)),

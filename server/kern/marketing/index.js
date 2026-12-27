@@ -18,14 +18,18 @@ const keten = require('../../lib/keten');
 const { isAiVrij } = require('../../lib/ai-vrij');
 const { toets } = require('./vorm');
 
-module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron, delivery: deliveryBron, financeOchtend }) => {
-  const journaal = require('./journaal')({ db, keten });
+module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron, delivery: deliveryBron, financeOchtend, meelezers, balieSlot }) => {
+  /* Waar de balie en haar journaal staan: in de opslag, of even in een eigen handeling. */
+  const plek = require('./balie-plek')({ db, save, slot: balieSlot });
+  const journaal = require('./journaal')({ db: plek.db, keten });
   const dossier = require('./dossier')({ db, save, schoon, journaal });
   const aanmelding = require('./aanmelding')({ db, save });
   /* De balie vraagt de ontvangers pas bij goedkeuren; de draaiboeken staan daarom
      na de balie en worden hier laat gebonden. */
   let draaiboeken = null;
-  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal,
+  /* Welk teampostvak er NU bij de zaak hoort (./teampost.js): de balie verbergt wat uit een ander komt. */
+  const teampost = require('./teampost')({ db, save, teamNu: supportBron && supportBron.teamNu });
+  const balie = require('./balie')({ db: plek.db, save: plek.save, schoon, dossier, uitgangen, journaal, meelezers, gekoppeldTeam: teampost.team,
     ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
   /* Een lokaal model mag de opzet van de agents herschrijven (./schrijver.js). */
   const schrijver = require('./schrijver')({ model, toets, aiVrij: () => isAiVrij() });
@@ -42,9 +46,8 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   const finance = require('./finance')({ dossier, balie, bron: financeBron });
   /* De Support-afdeling (MARKETING.md par. 6.4): antwoorden op gastchats,
      het zaakpostvak en Werk OS-tickets. */
-  const teampost = require('./teampost')({ db, save });
   const support = require('./support')({ dossier, balie, bronnen: supportBron && Object.assign({}, supportBron,
-    { teampost: (c) => { const k = teampost.koppeling(c); return k && supportBron.team ? supportBron.team(k.teamId) : []; } }) });
+    { teampost: (c) => { const id = teampost.team(c); return id && supportBron.team ? supportBron.team(c, id) : []; } }) });
   /* De Pipeline-afdeling (MARKETING.md par. 6.2): offertes opvolgen, gesprek voorbereiden. */
   const pipeline = require('./pipeline')({ dossier, balie, bron: pipelineBron });
   /* De Delivery-afdeling (MARKETING.md par. 6.6): kickoff en wekelijkse stand van een klus. */
@@ -52,7 +55,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   /* De startgids (./start.js): vier stappen, gelezen uit wat er al staat. */
   const start = require('./start')({ dossier, balie, aanmelding });
   /* Het lokale model bij de afdelingen (./proza.js): na hun eigen opzet, alleen proza. */
-  const proza = require('./proza')({ balie, dossier, schrijver, actief: () => !!model && !isAiVrij() });
+  const proza = require('./proza')({ balie, dossier, schrijver, actief: () => !!model && !isAiVrij(), inSlot: plek.inSlot });
   const metModel = (afd, ...namen) => Object.assign({}, afd, ...namen.map((n) => ({ [n]: proza.na(afd[n]) })));
   return { start, dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance: metModel(finance, 'herinneringen'), support: metModel(support, 'antwoordVoorstellen'), teampost, pipeline: metModel(pipeline, 'opvolgen'), delivery: metModel(delivery, 'kickoffs', 'updates'), metModel: proza.na };
 };

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-22T00:00:13.721Z",
-    "commit": "af0f12694",
+    "op": "2026-12-22T05:54:18.155Z",
+    "commit": "e968fd72a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13226,6 +13226,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "marketing-werkos-keten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/zaakketen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "marketing-werkos.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -15437,7 +15445,7 @@
       "staat": "gezakt",
       "module": "server/kern/onderneming/index.js",
       "operator": "===->!==#0",
-      "gezakt": 11,
+      "gezakt": 16,
       "geprobeerd": 1
     },
     "onderneming-verkenning.test.js": {
@@ -15455,6 +15463,13 @@
       "operator": "===->!==#0",
       "gezakt": 12,
       "geprobeerd": 1
+    },
+    "onderneming-werkruimtebrug.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "onderneming-werving.test.js": {
       "soort": "puur",

@@ -65,8 +65,8 @@ const CONTRACTEN = {
     'trendLezing() telt hashtags in openbare Salon-posts per aantal leden. Geen save(), geen namen in de uitkomst.'),
   'POST /api/supplier/marketing/research/publiek': lees('research.publiek', 'test/marketing-studio.test.js Audience Researcher, test/marketing-studio-routes.test.js 4',
     'publiekLezing() telt klantenboek, volgers en aanmeldingen van de zaak uit het token. Geen save(), geen codenamen in de uitkomst.'),
-  'POST /api/supplier/marketing/beeld': lees('beeld', 'test/marketing-studio.test.js Graphic Designer, test/marketing-studio-routes.test.js 3',
-    'beeldKeuze() leest de eigen foto\'s van de zaak en salonPromoFotos(). Geen save().'),
+  'POST /api/supplier/marketing/beeld': lees('beeld', 'test/marketing-beeld.test.js, test/marketing-studio-routes.test.js 3',
+    'kern/marketing/beeld.js keuze() leest de foto\'s van de zaak en de openbare Salon-posts van zaken. Geen save().'),
   'POST /api/supplier/marketing/salon/reacties': {
     mutatieId: 'supplier.marketing.salon.reacties', herkomst: 'mens',
     semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',

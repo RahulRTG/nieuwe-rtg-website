@@ -14,10 +14,11 @@
    dan een menselijk antwoord, door de manager gegeven. Heeft iemand intussen
    zelf geantwoord, dan stuurt de uitgang niets (routes/supplier/marketing-uitgangen.js).
 
-   URGENT FLAGGING. Een vaste, uitlegbare woordenlijst (allergie, klacht,
-   annuleren, ...) zet `spoed` op het voorstel, met de woorden die het raakten.
-   Het is een vlag voor de manager en geen oordeel: een woordenlijst mist
-   formuleringen, en dat staat erbij.
+   URGENT FLAGGING. Een vaste, uitlegbare lijst van stammen (allergie, klacht,
+   annuleren, ...) zet `spoed` op het voorstel, met de woorden zoals de gast ze
+   schreef: ook "notenallergie", "allergieën" en "klachten". Het is een vlag voor de
+   manager en geen oordeel: een lijst mist formuleringen en andere talen, en dat
+   staat erbij.
 
    DRIE KANALEN, een regel. Sinds 20 december 2026 niet alleen de gastchat
    maar ook het postvak van de zaak (een draad waarin de afzender het laatste
@@ -25,17 +26,27 @@
    mens reageerde. Elk voorstel gaat terug langs het kanaal waar de vraag
    binnenkwam (`uitgang`); een ticket met prioriteit kritiek of hoog krijgt
    ook een spoedvlag, met die prioriteit als reden. En een RTMAIL-teampostvak
-   dat de manager aan de zaak koppelde (./teampost.js): kanaal `teampost`.
+   dat de manager aan de zaak koppelde, zolang de eigenaar van dat team hier
+   beheerder is (./teampost.js): kanaal `teampost`.
 
    Alles komt door `bronnen` (de smalle ingang opzet/kanalentoegang.js):
    alleen wat van deze zaak is, met de codenaam of het adres van de afzender. */
 'use strict';
+const { nu: klokNu } = require('../../lib/klok');
 
-const PER_KEER = 20;
-const SPOEDWOORDEN = Object.freeze(['allergie', 'allergisch', 'klacht', 'ontevreden', 'annuleren', 'annulering',
-  'geld terug', 'terugbetaling', 'spoed', 'dringend', 'noodgeval', 'gewond', 'ziek', 'kwijt', 'gestolen']);
+const telling = require('./telling');
+const { GRENZEN } = require('./vorm');
 
-const spoedIn = (tekst) => SPOEDWOORDEN.filter((w) => new RegExp('(^|[^\\p{L}])' + w + '([^\\p{L}]|$)', 'u').test(String(tekst || '').toLowerCase()));
+const KOP = '# Veelgestelde vragen\n';
+
+/* Elke regel is een heel woord. Alleen bij allergie en klacht mag er iets voor staan
+   (een notenallergie, een geluidsklacht); bij ziek niet, want muziek is niet ziek. */
+const SPOED = new RegExp('(?<!\\p{L})(?:' + [
+  '\\p{L}*allerg\\p{L}*', '\\p{L}*klacht(?:en)?', 'ontevreden', 'annuler(?:en|ing|ingen)', '(?:ge)?annuleer[dt]?e?',
+  'geld terug', 'terugbeta(?:al|ald|alde|len|ling|lingen)', 'spoed(?:geval|gevallen)?', 'dringende?', 'noodgeval(?:len)?',
+  '(?:ge|ver)wond(?:e|en|ing|ingen)?', 'zieke?', 'kwijt(?:geraakt)?', 'gestolen', 'diefstal'
+].join('|') + ')(?!\\p{L})', 'gu');
+const spoedIn = (tekst) => [...new Set(String(tekst || '').normalize('NFC').toLowerCase().match(SPOED) || [])].slice(0, 5).map((w) => w.slice(0, 40));
 
 function antwoordOpzet(vorm) {
   const u = vorm !== 'je';
@@ -49,49 +60,63 @@ module.exports = ({ dossier, balie, bronnen }) => {
   function antwoordVoorstellen(code) {
     const b = bronnen || {};
     const lijnen = [];
-    for (const k of KANALEN) for (const l of ((b[k] ? b[k](code) : null) || [])) lijnen.push({ ...l, kanaal: k });
+    /* De vraag zelf leest de ingang pas als het voorstel er echt komt, dus geen kopie van `l`. */
+    for (const kanaal of KANALEN) for (const l of ((b[kanaal] ? b[kanaal](code) : null) || [])) lijnen.push({ l, kanaal });
     const wacht = new Set((balie.lijst(code).voorstellen || [])
       .filter((v) => v.gastlijn && v.status === 'wacht').map((v) => v.gastlijn.key));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0, spoed = 0;
-    const perKanaal = { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 };
-    for (const l of lijnen) {
-      if (wacht.has(l.key) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const woorden = spoedIn(l.vraag).concat(['kritiek', 'hoog'].includes(l.prioriteit) ? ['prioriteit ' + l.prioriteit] : []);
-      const r = balie.voorstel(code, { soort: 'antwoord', uitgang: l.kanaal, agent: 'ticket-answering',
-        concept: antwoordOpzet(vorm) }, 'ticket-answering',
-        { gastlijn: l.key, gast: l.codenaam, afdeling: l.afdeling, vraag: l.vraag, spoed: woorden });
-      if (r.ok) { gemaakt++; perKanaal[l.kanaal]++; if (woorden.length) spoed++; } else overgeslagen++;
+    let spoed = 0;
+    const t = telling(), perKanaal = { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 };
+    for (const { l, kanaal } of lijnen) {
+      let woorden = [];
+      if (t.leg(wacht.has(l.key) ? 'er al een antwoord op de balie wacht' : balie.isGewist(code, kanaal, l.key) ? telling.EERDER : null, () => {
+        const vraag = l.vraag;
+        woorden = spoedIn(vraag).concat(['kritiek', 'hoog'].includes(l.prioriteit) ? ['prioriteit ' + l.prioriteit] : []);
+        return balie.voorstel(code, { soort: 'antwoord', uitgang: kanaal, agent: 'ticket-answering', concept: antwoordOpzet(vorm) }, 'ticket-answering',
+          { gastlijn: l.key, werkruimte: l.werkruimte, gast: l.codenaam, afdeling: l.afdeling, vraag, spoed: woorden });
+      })) { perKanaal[kanaal]++; if (woorden.length) spoed++; }
     }
-    return { ok: true, gemaakt, overgeslagen, spoed, perKanaal,
-      voorbehoud: 'Spoed wordt herkend aan een vaste woordenlijst; een bericht dat dringend is zonder die woorden, ziet de lijst niet.' };
+    return { ok: true, ...t.uit(), spoed, perKanaal,
+      voorbehoud: 'Spoed wordt herkend aan een vaste Nederlandse woordenlijst; een bericht dat dringend is zonder die woorden of in een andere taal, ziet de lijst niet.' };
   }
   /* HELP DOCS. Uit wat de zaak de laatste negentig dagen echt beantwoordde
      (goedgekeurd en verstuurd), een pagina "Veelgestelde vragen" als voorstel
      voor de website -- een gewoon marketingvoorstel, dus op het merkdossier en
      alleen als de website daar aanstaat. Hooguit acht vragen, de nieuwste eerst,
-     een vraag maar een keer. De vragen zijn woorden van gasten: de manager haalt
-     er namen en persoonlijke details uit voor hij goedkeurt (`letOp`). */
+     een vraag maar een keer; de volgorde en de negentig dagen gaan over de
+     goedkeuring, want toen antwoordde de zaak. Een ticket uit een werkruimte die
+     niet meer meeleest heeft hier geen vraag meer (./balie-bron.js).
+     De vragen zijn woorden van gasten: de manager haalt er namen en persoonlijke
+     details uit voor hij goedkeurt (`letOp`). De pagina onthoudt uit welke
+     voorstellen ze komen: gaat er een weg of dicht, dan gaat de pagina mee. */
   function helpDocs(code, nuMs) {
-    const nu = Number.isFinite(nuMs) ? nuMs : Date.now();
+    const nu = Number.isFinite(nuMs) ? nuMs : klokNu();
     const lijst = balie.lijst(code).voorstellen || [];
-    if (lijst.some((v) => v.bron && v.bron.agent === 'help-docs' && v.status === 'wacht')) return { ok: true, gemaakt: 0, reden: 'er wacht al een pagina met veelgestelde vragen' };
-    const gezien = new Set(), paren = [];
-    for (const v of lijst.slice().reverse()) {
-      if (v.soort !== 'antwoord' || v.status !== 'goedgekeurd' || !v.uitgevoerd || !v.gastlijn || nu - Date.parse(v.op) > 90 * 86400000) continue;
+    /* Een pagina die verborgen is, kan niemand meer goedkeuren en houdt dus niets tegen. */
+    if (lijst.some((v) => v.bron && v.bron.agent === 'help-docs' && v.status === 'wacht' && !v.bronDicht)) return { ok: true, gemaakt: 0, reden: 'er wacht al een pagina met veelgestelde vragen' };
+    const gezien = new Set(), paren = [], uitVoorstellen = [];
+    let ruimte = GRENZEN.concept - KOP.length, pastNiet = 0;
+    const beantwoord = lijst.filter((v) => v.soort === 'antwoord' && v.status === 'goedgekeurd' && v.uitgevoerd && v.gastlijn &&
+      nu - Date.parse(v.besluit.op) <= 90 * 86400000).sort((x, y) => Date.parse(y.besluit.op) - Date.parse(x.besluit.op));
+    for (const v of beantwoord) {
       const vraag = String(v.gastlijn.vraag || '').replace(/\s+/g, ' ').trim().slice(0, 200);
       if (!vraag || gezien.has(vraag.toLowerCase()) || paren.length >= 8) continue;
       gezien.add(vraag.toLowerCase());
-      paren.push('Vraag: ' + vraag + '\nAntwoord: ' + String(v.concept).replace(/\s+/g, ' ').trim());
+      const paar = 'Vraag: ' + vraag + '\nAntwoord: ' + String(v.concept).replace(/\s+/g, ' ').trim();
+      if (paar.length + 2 > ruimte) { pastNiet++; continue; }
+      ruimte -= paar.length + 2;
+      paren.push(paar);
+      uitVoorstellen.push(v.id);
     }
     if (paren.length < 2) return { ok: true, gemaakt: 0, reden: 'er zijn nog geen twee beantwoorde vragen uit de laatste negentig dagen' };
     const r = balie.voorstel(code, { soort: 'pagina', uitgang: 'website', agent: 'help-docs',
-      concept: '# Veelgestelde vragen\n' + paren.join('\n\n') }, 'help-docs');
+      concept: KOP + paren.join('\n\n') }, 'help-docs', { werkwijze: 'opzet', uitVoorstellen });
     return r.ok ? { ok: true, gemaakt: 1, vragen: paren.length, voorstel: r.voorstel,
-      letOp: 'Dit zijn woorden van gasten. Haal er namen en persoonlijke details uit voordat u goedkeurt.' } : r;
+      letOp: 'Dit zijn woorden van gasten. Haal er namen en persoonlijke details uit voordat u goedkeurt.' +
+        (pastNiet ? ' ' + pastNiet + (pastNiet === 1 ? ' vraag paste' : ' vragen pasten') + ' er niet meer bij.' : '') } : r;
   }
-  return { antwoordVoorstellen, helpDocs, antwoordOpzet, spoedIn, SPOEDWOORDEN, KANALEN };
+  return { antwoordVoorstellen, helpDocs, antwoordOpzet, spoedIn, KANALEN };
 };
 /* Ook zonder fabriek: de gastchat (routes/member/terplaatse.js) escaleert hiermee een spoedbericht. */
 module.exports.spoedIn = spoedIn;

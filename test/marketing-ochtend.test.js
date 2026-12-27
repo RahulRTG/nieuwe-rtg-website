@@ -104,3 +104,60 @@ test('6. een gebroken journaal vraagt aandacht', () => {
   assert.equal(r.aandacht, true);
   assert.match(r.tekst, /klopt niet/);
 });
+
+/* Elk stuk staat op EEN regel: wat geweigerd werd, wat klaarstaat, wat gepland is en
+   wat de klok plaatste of tegenhield. De salon-uitgang speelt hier de PR-klok na. */
+test('7. naar buiten, klaargezet, gepland en tegengehouden staan elk op hun eigen regel', () => {
+  const stand = {};
+  const salon = () => ({ ok: true, gepland: { op: '2027-01-02T09:00:00.000Z' }, uitkomst: 'gepland' });
+  salon.stand = (code, v) => stand[v.concept] || null;
+  const w = wereld({ salon, rtmail: () => ({ ok: true, klaargezet: true, uitkomst: 'concept in RTMAIL' }), website: () => ({ error: 'vol' }) });
+  const goed = (uitgang, concept, extra) => {
+    const id = w.balie.voorstel('ZAAK', { soort: uitgang === 'rtmail' ? 'mail' : 'post', uitgang, concept }, 'manager').voorstel.id;
+    w.balie.beslis('ZAAK', { id, actie: 'goedkeuren', ...extra }, 'manager', {});
+    return id;
+  };
+  const straks = new Date(klok.nu() + 3 * 86400000).toISOString();
+  stand.Gepland = { stand: 'gepland', op: straks };
+  stand.Tegen = { stand: 'tegengehouden', op: straks, reden: 'uw Salon staat uit' };
+  stand.Geplaatst = { stand: 'geplaatst', op: straks, geplaatstOp: klok.datum().toISOString(), id: 7 };
+  for (const c of ['Gepland', 'Tegen', 'Geplaatst']) goed('salon', c, { moment: straks });
+  goed('rtmail', 'Onderwerp: Hallo\n\nEen mail.');
+  goed('website', '# Kop\n\nTekst');
+
+  const o = w.ochtend.lees('ZAAK');
+  assert.equal(regel(o, 'gisteren').aantal, 1, 'alleen de post die de klok plaatste is naar buiten');
+  assert.match(regel(o, 'gisteren').items[0].uitkomst, /zoals gepland/);
+  assert.match(regel(o, 'klaargezet').tekst, /^Gisteren is 1 concept klaargezet in RTMAIL\. Versturen of publiceren doet u daar zelf\.$/);
+  assert.equal(regel(o, 'gepland').aantal, 1);
+  assert.ok(regel(o, 'gepland').tekst.endsWith('de eerste op ' + tijdzone.datumIn(new Date(straks)) + '.'));
+  assert.deepEqual(regel(o, 'mislukt').items.map((i) => i.reden).sort(), ['niet geplaatst: uw Salon staat uit', 'vol']);
+  assert.equal(regel(o, 'wacht').aantal, 0, 'een geweigerd stuk telt niet nog eens als wachtend');
+});
+
+const CIJFERS = { site: { geopend: 3, verschenen: 9, online: true }, binnen: 1, mall: 2, berichten: 1, omzet: 12.5 };
+const metCijfers = (cijfers) => maakOchtend({ balie: wereld().balie, vandaag: morgen, cijfers }).lees('ZAAK');
+
+test('8. wat er binnenkwam: vier manieren, elk met zijn eigen woord, en niets is ook een antwoord', () => {
+  const gevraagd = [];
+  const o = metCijfers((code, dag) => { gevraagd.push([code, dag]); return CIJFERS; });
+  assert.deepEqual(gevraagd, [['ZAAK', tijdzone.datumIn(klok.datum())]], 'de cijfers van gisteren, een keer');
+  assert.equal(regel(o, 'aanvragen').aantal, 4);
+  assert.equal(regel(o, 'aanvragen').tekst, 'Gisteren kwam binnen: 1 boeking of bestelling, 2 vragen in de Mall en 1 bericht via uw website.');
+  assert.equal(regel(o, 'omzet').tekst, 'Gisteren is er € 12,50 betaald aan boekingen en bestellingen, zonder wat werd terugbetaald.');
+  const niets = metCijfers(() => ({ site: null, binnen: 0, mall: 0, berichten: 0, omzet: 0 }));
+  assert.equal(regel(niets, 'aanvragen').aantal, 0);
+  assert.match(regel(niets, 'aanvragen').tekst, /^Gisteren kwam er niets binnen/);
+  assert.match(regel(niets, 'bereik').tekst, /nog geen website/);
+});
+
+test('9. de kop belooft niet meer dan hij nakeek: gemeten is "wat wij nakijken", een bron die stuk is blijft onbekend', () => {
+  const o = metCijfers(() => CIJFERS);
+  assert.equal(o.alles, true);
+  assert.equal(o.kop, 'Alles wat wij nakijken, loopt.');
+  assert.match(o.nietGeteld.join(' '), /bereik op De Salon/, 'en wat dit huis niet telt staat erbij');
+  const stuk = metCijfers(() => { throw new Error('opslag weg'); });
+  assert.equal(stuk.alles, false);
+  assert.match(stuk.kop, /3 regels zijn nog niet na te kijken/);
+  for (const id of ['bereik', 'aanvragen', 'omzet']) assert.match(regel(stuk, id).tekst, /nu niet te lezen\.$/, id);
+});

@@ -1,53 +1,31 @@
-/* De rest van het marketingteam op het scherm (server/kern/marketing/studio.js,
-   MARKETING.md par. 1.2 en 6.6a). Per voorstel dat wacht een moment (de
-   Scheduler) en voor De Salon een beeld (de Graphic Designer); daaronder de
-   planning, de Comment & DM-agent, de Trend Spotter, de Audience Researcher en
-   de Lead Magnet. Lezen bewaart niets; voorstellen gaan op de balie.
-   `finance`, `voorstellen` en `laadBalie` komen uit de andere delen. */
-let BEELDEN = [];
-const tijdVan = (iso) => String(iso || '').slice(0, 16).replace('T', ' ');
-function plannen(v) {
-  if (v.status !== 'wacht') return v.moment ? '<p class="ds-meta">Moment: ' + esc(tijdVan(v.moment)) + ' (UTC)</p>' : '';
-  const nu = v.beeld ? v.beeld.src : '';
-  const beeld = v.uitgang === 'salon'
-    ? '<label class="ds-veldlabel">Beeld<select class="ds-invoer beeld"><option value="">Geen beeld</option>' +
-      BEELDEN.map((b) => '<option value="' + esc(b.src) + '" data-naam="' + esc(b.naam || '') + '"' + (b.src === nu ? ' selected' : '') + '>' +
-        esc(b.naam ? 'Uit De Salon · ' + b.naam : b.bron === 'campagne' ? 'RTG-campagnebeeld' : 'Eigen foto') + ' (' + esc(b.src.split('/').pop()) + ')</option>').join('') + '</select></label>' : '';
-  return '<label class="ds-veldlabel">Moment (leeg is nu)<input class="ds-invoer moment" type="datetime-local"></label>' + beeld;
+/* Het marketingscherm, deel vier: DE PLANNING, DE TRENDS, HET PUBLIEK EN DE AANMELDTEKST
+   (server/kern/marketing/studio.js, MARKETING.md par. 1.2 en 6.6a), HET BEELD waaruit de
+   balie kiest, DE STARTGIDS, en wat er bij een voorstel staat over de klant en over wie
+   het schreef. Lezen bewaart niets; voorstellen gaan op de balie. */
+
+/* Het beeld dat deze zaak nu mag gebruiken (server/kern/marketing/beeld.js). Lukt het laden
+   niet, dan blijft BEELDEN leeg (null): gekozen beeld blijft staan en de kaart zegt het. */
+async function laadBeelden() {
+  try { BEELDEN = (await api('/api/supplier/marketing/beeld', {})).beelden || []; } catch (e) { BEELDEN = null; }
 }
-function planVan(blok, body) {
-  const m = blok.querySelector('.moment');
-  if (m && m.value && body.actie === 'goedkeuren') body.moment = new Date(m.value).toISOString();
-  const b = blok.querySelector('.beeld');
-  if (b) { const o = b.selectedOptions[0]; body.beeld = b.value ? { src: b.value, naam: (o && o.dataset.naam) || null } : null; }
-}
-function lijstHtml(rijen, leeg) {
-  return rijen.length ? rijen.map((r) => '<p class="lees" data-regel>' + r + '</p>').join('') : '<p class="ds-meta">' + esc(leeg) + '</p>';
-}
-async function lees(knop, pad, teken) {
-  knop.disabled = true;
-  try { $('#stUit').innerHTML = teken(await api(pad, {})); }
-  catch (e) { $('#stUit').textContent = e.message; } finally { knop.disabled = false; }
-}
-const planning = (r) => lijstHtml(r.items.map((i) => esc(tijdVan(i.wanneer)) + ' &middot; ' + esc(UITGANG[i.kanaal] || i.kanaal) +
-  ' &middot; ' + esc(i.wat) + ' <span class="ds-meta">(' + esc(i.stand) + ')</span>'), 'Er staat niets gepland.') + '<p class="ds-meta">' + esc(r.grens) + '</p>';
+
+const lijstHtml = (rijen, leeg) => (rijen.length ? rijen.map((r) => '<p class="lees" data-regel>' + r + '</p>').join('') : '<p class="ds-meta">' + esc(leeg) + '</p>');
+/* De tijd staat er zoals de zaak hem kent: de server zet hem in haar eigen tijdzone. */
+const planning = (r) => lijstHtml(r.items.map((i) => esc(i.tijd) + ' &middot; ' + esc(UITGANG[i.kanaal] || i.kanaal) +
+  ' &middot; ' + esc(i.wat) + ' <span class="ds-meta">(' + esc(i.stand) + ')</span>'), 'Er staat niets gepland.') + leesRegel(r.grens);
 const trends = (r) => lijstHtml(r.trends.map((t) => esc(t.tag) + ': ' + t.leden + ' leden (de ' + r.venster + ' dagen ervoor: ' + t.vorige + ')'),
-  'Geen hashtag die opkomt.') + '<p class="ds-meta">' + esc(r.grens) + '</p>';
-const publiek = (r) => '<p>' + r.klanten + ' klanten, ' + r.volgers + ' volgers op De Salon, ' + r.aangemeld + ' aangemeld voor post.</p>' +
+  'Geen hashtag die opkomt.') + leesRegel(r.grens);
+const publiek = (r) => '<p>' + r.klanten + ' klanten, ' + r.volgers + ' volgers op De Salon, ' + esc(r.aangemeldTekst) + '.</p>' +
   (r.verdeling ? lijstHtml(['Eenmalig: ' + r.verdeling.eenmalig, 'Terugkerend (2 tot 4 keer): ' + r.verdeling.terugkerend,
-    'Vast (5 keer of vaker): ' + r.verdeling.vast, 'Actief in de laatste 90 dagen: ' + r.verdeling.actief90], '') : '') +
-  '<p class="ds-meta">' + esc(r.grens) + '</p>';
+    'Vast (5 keer of vaker): ' + r.verdeling.vast, 'Actief in de laatste 90 dagen: ' + r.verdeling.actief90], '') : '') + leesRegel(r.grens);
+
 document.addEventListener('DOMContentLoaded', () => {
   if (!$('#stPlanning')) return;
-  if (TOKEN) api('/api/supplier/marketing/beeld', {}).then((r) => { BEELDEN = r.beelden || []; }).catch(() => {});
-  $('#stPlanning').addEventListener('click', (ev) => lees(ev.currentTarget, '/api/supplier/marketing/planning', planning));
-  $('#stTrends').addEventListener('click', (ev) => lees(ev.currentTarget, '/api/supplier/marketing/research/trends', trends));
-  $('#stPubliek').addEventListener('click', (ev) => lees(ev.currentTarget, '/api/supplier/marketing/research/publiek', publiek));
-  $('#stReacties').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/salon/reacties',
-    (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed' : '') + '.' : 'Geen reactie zonder antwoord.') +
-      (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een antwoord wacht.' : ''), '#stStand'));
-  $('#stLead').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/leadmagnet',
-    () => 'Een aanmeldtekst ligt op de balie. Een lid meldt zich via de link zelf aan.', '#stStand'));
+  $('#stPlanning').addEventListener('click', (ev) => toonLezing(ev.currentTarget, 'planning', '#stUit', planning));
+  $('#stTrends').addEventListener('click', (ev) => toonLezing(ev.currentTarget, 'research/trends', '#stUit', trends));
+  $('#stPubliek').addEventListener('click', (ev) => toonLezing(ev.currentTarget, 'research/publiek', '#stUit', publiek));
+  $('#stLead').addEventListener('click', (ev) => laat(ev.currentTarget, 'leadmagnet', '#stStand',
+    () => 'Een aanmeldtekst ligt op de balie. Een lid meldt zich via de link zelf aan.'));
 });
 
 /* Zo begint u (server/kern/marketing/start.js): vier stappen, alleen zolang er een openstaat.
@@ -65,9 +43,64 @@ function toonStart(st) {
 
 /* Het lokale model bij de afdelingen (server/kern/marketing/proza.js): wat het herschreef en waarom de rest bleef. */
 function modelZin(m) {
-  if (!m || !(m.herschreven + m.opzet)) return '';
-  return ' Het lokale model herschreef er ' + m.herschreven + '; kijk namen en feiten na voordat u goedkeurt.' +
-    (m.opzet ? ' ' + m.opzet + ' hielden de opzet: ' + m.redenen.join(' ') : '');
+  if (!m) return '';
+  return (m.herschreven ? ' Het lokale model herschreef er ' + m.herschreven + '; kijk namen en feiten na voordat u goedkeurt.' : '') +
+    (m.gelaten ? ' ' + m.gelaten + (m.gelaten === 1 ? ' was' : ' waren') + ' intussen al aangepast of behandeld; daar bleef het model van af.' : '') +
+    (m.opzet ? ' ' + m.opzet + (m.opzet === 1 ? ' hield' : ' hielden') + ' de opzet: ' + m.redenen.join(' ') : '');
 }
-const doorModel = (v) => (v.aangepast && v.aangepast.door === 'lokaal model'
-  ? '<p class="ds-meta">Herschreven door het lokale model, op de opzet van de afdeling. Kijk namen en feiten na.</p>' : '');
+
+/* ---- bij een voorstel op de balie (./leverancier-marketing-balie.js) ---- */
+/* Zolang een besluit loopt ligt de kaart stil, ook de velden: wat u dan nog zou typen, hoort
+   bij een tekst die net wordt bewaard en zou verdwijnen. Ververst de lijst intussen, dan blijft
+   die kaart stil (tekenBalie in ./leverancier-marketing-besluit.js). */
+const BEZIG = new Set(), blokVan = (id) => document.querySelector('#balie [data-voorstel="' + id + '"]');
+function bezig(id, ja) {
+  const blok = blokVan(id);
+  if (!blok) return;
+  blok.setAttribute('aria-busy', ja ? 'true' : 'false');
+  blok.querySelectorAll('button, textarea, select, input').forEach((k) => { k.disabled = ja; });
+}
+/* De lijst kan verversen terwijl u op een kaart typt: het model legt zijn teksten een voor
+   een neer, en een afdeling die klaar is haalt de lijst op. Uw cursor blijft dan staan. */
+function waarUTypt() {
+  const hier = document.activeElement, blok = hier && hier.closest('#balie [data-voorstel]');
+  const veld = blok && ['concept', 'moment', 'beeld'].find((n) => hier.classList.contains(n));
+  const van = veld === 'concept' && [hier.selectionStart, hier.selectionEnd];
+  return () => {
+    const nu = veld && blokVan(blok.dataset.voorstel), k = nu && nu.querySelector('.' + veld);
+    if (!k) return;
+    k.focus({ preventScroll: true });
+    if (van) k.setSelectionRange(...van);
+  };
+}
+/* Herschreef het model een kaart waarop u al bezig was, dan gaat wat u typte of koos voor: het
+   blijft in het veld staan, en de tekst van het model staat eronder. Paste een MENS de tekst
+   aan, dan is het andersom (restVan in ./leverancier-marketing-balie.js). */
+function uwTekstGaatVoor(v) {
+  const w = WERK.get(v.id), n = versieVan(v);
+  if (w && v.status === 'wacht' && w.versie === n - 1 && v.aangepast && v.aangepast.door === 'lokaal model') {
+    WERK.set(v.id, { ...w, versie: n, naast: w.concept !== undefined });
+  }
+}
+/* Wie schreef het: bewaard bij het voorstel, dus ook morgen nog te zien. Een afboeking en
+   een factuur zijn boekhouding; daar schrijft nooit een model aan mee. */
+function herkomst(v) {
+  const w = v.bron && v.bron.werkwijze, a = v.aangepast && v.aangepast.door;
+  const t = (w === 'lokaal model' ? 'Geschreven door het lokale model, op de opzet van de agent. Kijk namen en feiten na.'
+    : w === 'opzet' && !v.factuur ? 'Een vaste opzet; er schreef geen model mee.' : '') + (a && a !== 'lokaal model' ? ' Aangepast door ' + a + '.' : '');
+  return leesRegel(t.trim());
+}
+/* Support: de vraag (gastchat, postvak of ticket) en de spoedvlag bij het antwoordconcept. */
+function gastVraag(v) {
+  const g = v.gastlijn;
+  if (!g) return '';
+  return (g.spoed && g.spoed.length ? leesRegel('Spoed: ' + g.spoed.join(', ')) : '') +
+    leesRegel((g.gast || 'Afzender') + (g.afdeling ? ' · ' + g.afdeling : '') + ' schreef:') +
+    '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
+}
+/* Pipeline, Delivery, Outreach en de Salon-reactie: waarover het gaat, en van wie. */
+const BIJ = { offerte: 'Offerte', klus: 'Klus', aanvraag: 'Mall-vraag', kans: 'Werk OS-kans', project: 'Werk OS-project', reactie: 'Salon-reactie' };
+function klantRegel(v) {
+  const veld = Object.keys(BIJ).find((k) => v[k]), o = veld && v[veld];
+  return o ? leesRegel(BIJ[veld] + ' van ' + (o.klant || '') + (o.omschrijving ? ': ' + o.omschrijving : '')) : '';
+}

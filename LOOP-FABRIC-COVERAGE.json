@@ -2167,7 +2167,6 @@
       "server/kern/onderneming/regie.js",
       "server/kern/onderneming/relaties.js",
       "server/kern/onderneming/scoringskans.js",
-      "server/kern/onderneming/toegang.js",
       "server/kern/onderneming/werving.js",
       "server/kern/onderwijs-bewijs.js",
       "server/kern/onderwijs-geheugen.js",

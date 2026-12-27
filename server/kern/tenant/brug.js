@@ -42,6 +42,7 @@ const { datum: klokDatum } = require('../../lib/klok');
 
 const crypto = require('crypto');
 const { ROLLEN } = require('../../bedrijf/rollen-register');
+const { sinds } = require('../../bedrijf/rollen-beleid');
 // sessies komen uit bedrijf/sleutels.js (op aanvraag, via bootstrap/mijn); sluiten = epoch omhoog
 const { sluit } = require('../../bedrijf/sleutels');
 const { schrijf: schrijfJournaal } = require('./journaal');
@@ -121,7 +122,10 @@ module.exports = ({ db, save, register }) => {
         journaal(w, 'idp-lid-hersteld', l.id, 'Groepslidmaatschap opnieuw vastgesteld.');
       }
 
-      const nieuw = handmatig(l).concat(gewenst.map(id => ({ id, van: null, tot: null, bron: 'idp', at: nu() })));
+      /* Dezelfde groep bij een volgende inlog is dezelfde rol: haar begin blijft staan
+         (bedrijf/rollen-beleid.js `sinds`). Viel de groep tussendoor weg, dan is de rol
+         hierboven ingetrokken en begint zij nu opnieuw. */
+      const nieuw = handmatig(l).concat(gewenst.map(id => ({ id, van: null, tot: null, bron: 'idp', at: sinds(l, { id }, nu(), dag()) })));
       const was = (l.rollen || []).map(r => r.id + ':' + (r.bron || 'mens')).sort().join(',');
       const wordt = nieuw.map(r => r.id + ':' + (r.bron || 'mens')).sort().join(',');
       if (was !== wordt) {

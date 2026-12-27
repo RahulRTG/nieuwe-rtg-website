@@ -645,6 +645,55 @@ rechtspersoon), en een volledige KYC voor een rechtspersoon (UBO-verificatie teg
 een register) -- het minimum hier is wat de graaf weet, en de UBO in de graaf is
 een opgave en geen bewijs.
 
+*De eigenaar van de entiteit staat er NU nog voor in* (22 december 2026). Tot die
+dag keek alleen het koppelen naar hem. Ging hij uit dienst, dan koos wie bleef voor
+"betalen vanaf de entiteit" en betaalde van ZIJN rekening; en verwijderde hij de
+entiteit, dan gingen de betalingen door en kwam hij er zelf niet meer bij. Nu:
+
+- bij het kiezen en bij elke betaling vraagt `bedrijf/entiteitkoppeling.js` of de
+  entiteit bestaat en of haar eigenaar in deze werkruimte precies een actief lid is
+  met het recht `werkruimte` (`entiteitAchter` in `bedrijf/zaakketen.js`, dezelfde
+  vraag waar het meelezen van de zaak op rust). Zo niet, dan valt de werkruimte
+  terug op `extern`, met de reden erbij;
+- alleen hij kiest `entiteit`, en alleen hij leest er het IBAN; van de keuze af mag
+  ieder die de betaalwijze mag zetten;
+- zijn keuze geldt zolang hij BLEEF. Gaat hij uit dienst of raakt hij het recht
+  `werkruimte` kwijt, en haalt een ander hem later terug, dan kiest hij opnieuw;
+  anders zette die ander zijn keuze weer aan. De werkruimte onthoudt daarvoor wie
+  koos en wanneer (`betaalKeuze`), en `keuzeGeldt` in `bedrijf/rollen-beleid.js`
+  vergelijkt dat met sinds wanneer hij hier zonder onderbreking werkt. Dezelfde rol
+  nog eens bewaren, of weer inloggen via de identiteitsprovider van de klant, is geen
+  onderbreking. Voor het meelezen van de zaak geldt dezelfde regel, ook voor zijn plek
+  in het team van die zaak. Een keuze van voor 22 december zegt niet wie haar maakte,
+  en wordt dus eenmaal opnieuw gemaakt;
+- losmaken kan hij ook van buiten, in RTG Concern
+  (`/api/concern/entiteit/werkruimte/los`), want na zijn vertrek komt hij de
+  werkruimte niet meer in. Het journaal daar meldt het. De betaalwijze, de tekenwijze
+  en het meelezen waren zijn keuzes bij deze entiteit, en gaan mee weg; wie daarna een
+  andere entiteit koppelt, begint zonder;
+- een entiteit met een rekening of een gekoppelde werkruimte gaat niet weg; het
+  antwoord zegt wat er eerst moet gebeuren (`kern/concern/buiten.js`);
+- een betaling die al liep wordt niet half en niet dubbel. Dat zij begon staat vast
+  VOORDAT de bank de opdracht krijgt, ook op PostgreSQL, waar de rest van een verzoek
+  pas na het antwoord wordt vastgelegd (`bedrijf/eerstvast.js`). Stopt de server, of
+  wijzigt een ander intussen de rekening, dan biedt een nieuwe druk dezelfde opdracht
+  aan met dezelfde sleutel. Mag er intussen niet meer van deze rekening worden betaald,
+  dan vraagt die druk de bank alleen wat ervan werd (`entiteitBetaal.uitkomst`) en boekt
+  niets; zolang dat niet vaststaat noteert niemand haar buiten RTG
+  (`bedrijf/entiteitbetaling.js`).
+
+  *Wat dit niet oplost.* Op PostgreSQL staat de BOEKING pas vast na het antwoord van de
+  bank. Botst die commit, dan heeft de bank de opdracht en loopt het saldo bij RTG achter
+  tot iemand opnieuw drukt. Dat geldt voor elke opdracht naar buiten, ook uit RTG Bank en
+  Pay. Er gaat vandaag geen echt geld naar buiten; dat een opdracht pas na haar
+  vastlegging naar de bank gaat, is een voorwaarde voor het openen van die rail
+  (`betaal/uitbetaalgate.json`).
+
+`test/entiteitbetaling-vertrek.test.js` en `test/entiteitbetaling-gestart.test.js`
+houden het vast met het saldo als bewijs, `test/entiteitbetaling.pg.test.js` op echte
+PostgreSQL met een bank die op bevel wacht, `test/werkrol-sinds.test.js` de rekenregel
+van "zolang hij bleef", en `test/entiteitbetaling-scherm.e2e.js` het scherm.
+
 *Samen tekenen: het bedrijf kiest* (besluit van de eigenaar, 24 september 2026).
 Een gekoppelde werkruimte heeft een tekenwijze (`bedrijf/samentekenen.js`), en
 alle drie de standen bestaan:
@@ -661,13 +710,58 @@ Wat het bestuur mist, komt in `ontbreekt` van de regelpoort, dus "betaald
 noteren" weigert vanzelf tot het rond is. Staat er voor een bedrag niemand
 bevoegd in de graaf, dan zegt de stand dat in plaats van eeuwig te wachten. De
 tekenwijze kiest de eigenaar van de gekoppelde entiteit -- wie zelf moet
-goedkeuren, zet het regime niet losser. **En de meting vond een gat dat daar
+goedkeuren, zet het regime niet losser. Een vertrek doet dat ook niet: koos hij
+`bestuur` en is hij weg, dan blijft dat staan en zeggen de tekenwijze en de koppeling
+dat alleen hij de werkruimte kan losmaken (`wieMaaktLos` in
+`bedrijf/entiteitkoppeling.js`). **En de meting vond een gat dat daar
 bij hoort**: loskoppelen (een leeg `entiteitId`) gebeurde vóór de
 eigenaarscontrole, dus elk lid met het recht `werkruimte` kon de concerngraaf
 en daarmee elke tekenlimiet ontlopen. Loskoppelen is nu ook van de eigenaar.
 `test/samentekenen.test.js`, met negen mutaties die alle negen zakken; een
 tiende (twee gezamenlijk bevoegden onder `bestuur`) overleefde eerst en kreeg
 een eigen bewering.
+
+*De zaak leest mee: een eigen keuze* (22 december 2026). Tot die dag zochten de
+afdelingen van een zaak "de werkruimte onder de zaakcode", en die bestaat niet
+(MARKETING.md par. 6.8). Een eerste versie van het herstel gebruikte daarvoor
+dezelfde koppeling met de entiteit, en die is daar niet voor gegeven; zij is
+nooit live gegaan. Lezen is daarom een aparte bevoegdheid
+(`bedrijf/zaakafdelingen.js`, `bedrijf/zaakketen.js`). **Aanzetten** kan alleen
+het lid dat zelf eigenaar is van de entiteit, het recht `werkruimte` heeft en
+beheerder van de zaak is; het beheer-token kan het niet, want dat heeft geen
+gezicht. **Uitzetten** kan iedereen met het recht `werkruimte`: het zijn de
+gegevens van de werkruimte. En de bevoegdheid wordt **bij elke lezing** opnieuw
+gewogen, zodat een vertrek, een verlopen rol, een andere entiteit of een
+gesloten werkruimte vanzelf een einde maakt aan het meelezen.
+`test/zaakketen.test.js` en `test/marketing-werkos-keten.test.js`, die laatste
+langs de echte routes.
+
+*De onderneming leest haar zaak zolang de eigenaar er beheerder is* (22 december
+2026). Een beheerder mag zijn eigen onderneming aan de zaak koppelen, en die
+koppeling bleef gelden nadat hij als beheerder was weggehaald. Zijn zaaklogin was
+dicht, maar via zijn ledenaccount las hij nog de debiteuren, de kas en de klanten,
+en kon hij een notitie, een kassaldo en een factuur in naam van de zaak zetten.
+Nu geldt hier dezelfde regel als hierboven: de koppeling is een aantekening van
+toen, en bij elke lezing en elke handeling wordt gevraagd of hij NU beheerder is,
+met een open account. Die vraag staat op één plek (`kern/onderneming/zaakband.js`)
+en gaat langs dezelfde functie als het meelezen. Ontbreekt zij, dan is het
+antwoord nee. Een vervallen koppeling geeft ook geen voorrang: wie nu beheerder is,
+koppelt de zaak aan zijn eigen onderneming. En wie geen beheerder is, hoort bij het
+koppelen altijd hetzelfde, of er nu al een onderneming aan de zaak hangt of niet;
+alleen wie de zaak ooit zelf aanvroeg, hoort dat een ander haar koppelde.
+`test/onderneming-zaakband.test.js` en `test/onderneming-oudbeheerder.test.js`,
+die laatste langs de echte routes.
+
+*En een vestiging in RTG Concern ook* (22 december 2026). Dezelfde persoon kon de zaak
+aan een vestiging van zijn eigen bedrijf hangen, en hield haar daar nadat hij weg was:
+hij las de namen van het team, kon die mensen bij zijn eigen BV in dienst verklaren, en
+wie de zaak daarna aannam kwam er vanzelf bij. Nu telt een koppeling alleen mee zolang
+de eigenaar van de entiteit er beheerder is (`kern/concern/vestigingzaak.js`), met
+dezelfde vraag als hierboven. Het personeelsregister van een zaak gaat pas open nadat
+dat vaststaat. Dienstverbanden die er al waren blijven staan: dat is een feit over een
+mens en een werkgever, en eindigt niet doordat die werkgever ergens beheerder af is.
+`test/concern-vestigingzaak.test.js` en `test/concern-oudbeheerder.test.js`, die
+laatste langs de echte routes.
 
 ### 5f. Fase 6: lezen is niet exporteren
 

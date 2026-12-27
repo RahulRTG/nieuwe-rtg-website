@@ -22,10 +22,14 @@
    De gegevens komen door `bron` (de smalle ingang opzet/kanalentoegang.js).
    Dit bestand leest geen collectie zelf. */
 'use strict';
+const { nu: klokNu } = require('../../lib/klok');
 const { STIL_DAGEN } = require('../onderneming/pijplijn');
 
+const telling = require('./telling');
+const { EERDER } = telling;
+
 const HERHAAL_DAGEN = 14;
-const PER_KEER = 20;
+const AL = 'er al een opvolging wacht of net is goedgekeurd';
 const DAG = 86400000;
 
 function opvolgTekst(o, vorm) {
@@ -46,31 +50,27 @@ module.exports = ({ dossier, balie, bron }) => {
   const lijst = (fn, ...a) => (typeof fn === 'function' ? fn(...a) : null) || [];
 
   function opvolgen(code, nuMs) {
-    const nu = Number.isFinite(nuMs) ? nuMs : Date.now();
+    const nu = Number.isFinite(nuMs) ? nuMs : klokNu();
     const eerder = (balie.lijst(code).voorstellen || []).filter((v) => (v.offerte || v.kans) && v.status !== 'afgewezen');
     const recent = (id) => eerder.some((v) => (v.offerte || v.kans).id === id &&
       (v.status === 'wacht' || nu - Date.parse((v.besluit && v.besluit.op) || v.op) < HERHAAL_DAGEN * DAG));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0;
+    const t = telling();
     for (const o of lijst(b.offertes, code, nu)) {
       if (o.status !== 'aangeboden' || !(o.dagen >= STIL_DAGEN)) continue;
-      if (recent(o.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const r = balie.voorstel(code, { soort: 'opvolging', uitgang: 'offertes', agent: 'follow-up-writer',
-        concept: opvolgTekst(o, vorm) }, 'follow-up-writer', { offerte: o.id, klant: o.klant, omschrijving: o.omschrijving });
-      if (r.ok) gemaakt++; else overgeslagen++;
+      t.leg(recent(o.id) ? AL : balie.isGewist(code, 'offertes', o.id) ? EERDER : null, () => balie.voorstel(code, { soort: 'opvolging', uitgang: 'offertes', agent: 'follow-up-writer',
+        concept: opvolgTekst(o, vorm) }, 'follow-up-writer', { offerte: o.id, klant: o.klant, omschrijving: o.omschrijving }));
     }
     /* Een zaak zonder vakgenre verkoopt in Werk OS: een kans die in de fase
        offerte stilstaat, krijgt hetzelfde concept. Daar is geen kanaal naar de
        klant; na goedkeuren staat het klaar en stuurt de ondernemer het zelf. */
     for (const k of lijst(b.kansen, code, nu)) {
       if (!(k.dagen >= STIL_DAGEN)) continue;
-      if (recent(k.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const r = balie.voorstel(code, { soort: 'opvolging', uitgang: 'kansen', agent: 'follow-up-writer',
-        concept: opvolgTekst({ omschrijving: k.titel }, vorm) }, 'follow-up-writer', { kans: k.id, klant: k.klant, omschrijving: k.titel });
-      if (r.ok) gemaakt++; else overgeslagen++;
+      t.leg(recent(k.id) ? AL : balie.isGewist(code, 'kansen', k.id) ? EERDER : null, () => balie.voorstel(code, { soort: 'opvolging', uitgang: 'kansen', agent: 'follow-up-writer',
+        concept: opvolgTekst({ omschrijving: k.titel }, vorm) }, 'follow-up-writer', { kans: k.id, werkruimte: k.werkruimte, klant: k.klant, omschrijving: k.titel }));
     }
-    return { ok: true, gemaakt, overgeslagen, drempelDagen: STIL_DAGEN };
+    return { ok: true, ...t.uit(), drempelDagen: STIL_DAGEN };
   }
 
   function belvoorbereiding(code, klant, nuMs) {

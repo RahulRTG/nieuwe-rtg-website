@@ -11,6 +11,7 @@
 module.exports = (kern) => {
   const { app, db, save, crypto, supplierAuth, managerOnly, notifySupplier, sseToSupplier, schoon, anthropic } = kern;
   const { reviewReageer } = kern.ervaringZaak;
+  const { vanZaak: reviewsVanZaak } = require('../../kern/ervaring/beoordelingen');
 
   // ---- 1. reviews & reputatie ----
   app.post('/api/supplier/review/reageer', supplierAuth, (req, res) => {
@@ -22,7 +23,7 @@ module.exports = (kern) => {
   // het AI-concept: warm bij lof, oplossingsgericht bij kritiek; de zaak
   // past het altijd zelf aan voor het de deur uit gaat
   app.post('/api/supplier/review/concept', supplierAuth, async (req, res) => {
-    const r = (db.data.reviews || []).find(x => x.id === String(req.body.id || '') && x.supplierCode === req.supplier.code);
+    const r = reviewsVanZaak(db, req.supplier.code).find(x => x.id === String(req.body.id || ''));
     if (!r) return res.status(404).json({ error: 'Review niet gevonden.' });
     let concept;
     if (r.score >= 4) {

@@ -38,7 +38,7 @@ test('1. alleen offertes die tien dagen of langer bij de klant liggen; niets uit
   assert.equal(v.bron.agent, 'follow-up-writer');
   assert.deepEqual(v.offerte, { id: 'a', klant: 'Stille Reiger', omschrijving: 'Badkamer a' });
   assert.deepEqual(w.uitgevoerd, []);
-  assert.deepEqual(w.m.pipeline.opvolgen('ZAAK', NU), { ...r, gemaakt: 0, overgeslagen: 1 }, 'niet twee keer voor dezelfde offerte');
+  assert.deepEqual(w.m.pipeline.opvolgen('ZAAK', NU), { ...r, gemaakt: 0, overgeslagen: 1, waarom: '1 overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.' }, 'niet twee keer voor dezelfde offerte');
 });
 
 test('2. goedkeuren voert uit; daarna pas na veertien dagen weer een voorstel; afgewezen telt niet', () => {
@@ -48,9 +48,22 @@ test('2. goedkeuren voert uit; daarna pas na veertien dagen weer een voorstel; a
   assert.equal(w.m.balie.beslis('ZAAK', { id: va.id, actie: 'goedkeuren' }, 'mgr').voorstel.uitgevoerd, true);
   assert.deepEqual(w.uitgevoerd.map((x) => x[1]), ['a']);
   w.m.balie.beslis('ZAAK', { id: vb.id, actie: 'afwijzen' }, 'mgr');
-  assert.deepEqual(w.m.pipeline.opvolgen('ZAAK', Date.now() + 13 * 86400000), { ok: true, gemaakt: 1, overgeslagen: 1, drempelDagen: 10 },
+  assert.deepEqual(w.m.pipeline.opvolgen('ZAAK', Date.now() + 13 * 86400000), { ok: true, gemaakt: 1, overgeslagen: 1, waarom: '1 overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.', drempelDagen: 10 },
     'a is net opgevolgd, b werd afgewezen en mag weer');
   assert.equal(w.m.pipeline.opvolgen('ZAAK', Date.now() + 15 * 86400000).overgeslagen, 1, 'b wacht nu op de balie');
+});
+
+test('2b. liet de klant zijn gegevens wissen, dan komt zijn offerte of kans niet terug op de balie', () => {
+  /* De offerte zelf kan er dan nog liggen: die is van een ander domein. */
+  const db = { data: {} };
+  const kansen = [{ id: 'W1:k1', werkruimte: 'W1', klant: 'Stille Reiger', titel: 'Kassa', dagen: 20 }];
+  const m = maak({ db, save: () => {}, meelezers: () => ['W1'], pipeline: { offertes: () => [O('a', 12), O('b', 12, 'aangeboden', 'Rode Vos')], kansen: () => kansen } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['website'] }, 'mgr');
+  assert.equal(m.pipeline.opvolgen('ZAAK', NU).gemaakt, 3);
+  assert.equal(m.balie.vergeet({ codenaam: 'Stille Reiger', key: 'user-1', isVan: (wie) => wie === 'Stille Reiger' }), 2);
+  assert.deepEqual(m.pipeline.opvolgen('ZAAK', NU), { ok: true, gemaakt: 0, overgeslagen: 3, drempelDagen: 10,
+    waarom: '3 overgeslagen: 2 omdat het al eerder is afgehandeld; 1 omdat er al een opvolging wacht of net is goedgekeurd.' }, 'de zaak leest niet dat er iemand wegging');
+  assert.equal(JSON.stringify(m.balie.lijst('ZAAK')).includes('Stille Reiger'), false);
 });
 
 test('3. het concept is zonder druk, in de aanspreekvorm van de zaak, en haalt de huisregels', () => {

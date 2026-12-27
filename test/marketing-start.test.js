@@ -16,7 +16,7 @@ function wereld() {
   const start = maakStart({
     dossier: { huidig: (c) => { z.gevraagd.push(c); return c === 'ZAAK' ? z.dossier : null; } },
     balie: { lijst: (c) => ({ ok: true, voorstellen: c === 'ZAAK' ? z.voorstellen : [] }) },
-    aanmelding: { aangemeld: (c) => (c === 'ZAAK' ? z.aangemeld : []) }
+    aanmelding: { stand: (c) => (c === 'ZAAK' ? z.aangemeld : []) }
   });
   return { z, start };
 }

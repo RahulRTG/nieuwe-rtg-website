@@ -127,5 +127,6 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  return { offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek };
+  return { offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek,
+    offertesVergeet: require('./vergeten').offertes({ eigen, boekingenVanZaak: ctx.boekingenVanZaak }) };
 };

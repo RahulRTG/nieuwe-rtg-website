@@ -3,6 +3,7 @@
    in gewone taal. boek komt via de context binnen
    nadat kern/facturatie.js de motor heeft gemount. */
 const PLAN = require('./plan');
+const { zin } = require('../fiscaal/zekerheid');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
     SOORTEN, nu, scho, rond } = ctx;
@@ -19,6 +20,11 @@ module.exports = (ctx) => {
          veroorzaakte; bij zaak-aan-zaak is dat precies wat je moet kunnen. */
       ref: f.ref || null,
       regels: f.regels, subtotaal: f.subtotaal, btwBedrag: f.btwBedrag, totaal: f.totaal, methode: f.methode,
+      /* Betaald of nog open, en tot wanneer. Een factuur van voor de betaalstand draagt
+         geen veld: dan `null`, en geen uitspraak. `historie`: Werk OS houdt er een
+         deelbetaling, afspraak of herinnering op bij; de gewone afboeking weigert dan. */
+      betaald: typeof f.betaald === 'boolean' ? f.betaald : null, vervaldatum: f.vervaldatum || null,
+      historie: [f.afwikkelingen, f.betaalregelingen, f.herinneringen].some((h) => h && h.length),
       // Oude facturen krijgen bij het lezen veilig de persoonlijke standaard;
       // zo is de Receipt Vault ook na een upgrade volledig classificeerbaar.
       classificatie: f.classificatie === 'zakelijk' ? 'zakelijk' : 'prive'
@@ -110,7 +116,10 @@ module.exports = (ctx) => {
     if (ctx.supplierCode && PLAN.isMaak(q)) {
       return { antwoord: 'Een factuur boek ik niet meer zelf. Ik leg hem als voorstel op de marketingbalie; geboekt wordt hij pas als u hem daar goedkeurt.', naarBalie: true };
     }
-    // een VRAAG beantwoorden
+    /* Een VRAAG beantwoorden. In de opdracht staan omzet, btw of uitgaven, en wat
+       de vrager er zelf bij tikt. Die gaan alleen naar het eigen lokale model,
+       nooit naar buiten (`alleenLokaal`, server/ai.js); is dat er niet, dan
+       antwoordt de telling hieronder. */
     const set = ctx.supplierCode ? voorSupplier(ctx.supplierCode) : voorLid(ctx.key);
     if (aiAan && anthropic) {
       try {
@@ -118,10 +127,11 @@ module.exports = (ctx) => {
           ? 'Verkocht: ' + set.stats.verkocht + ' facturen, omzet EUR ' + set.stats.omzet + ', btw EUR ' + set.stats.btwAfdracht + '.'
           : 'Ontvangen: ' + set.telling + ' facturen, samen EUR ' + set.besteed + '.';
         const { RAHUL_LEAD } = require('../rahul');
-        const sys = RAHUL_LEAD + 'je bent de facturen-assistent op RTG. Antwoord kort en concreet in het Nederlands. Situatie: ' + kort;
-        const r = await anthropic.messages.create({ model: 'claude-sonnet-5', max_tokens: 300, system: sys, messages: [{ role: 'user', content: opdracht }] });
+        const sys = RAHUL_LEAD + 'je bent de facturen-assistent op RTG. Antwoord kort en concreet in het Nederlands, zonder eigen voorbehoud. Situatie: ' + kort;
+        const r = await anthropic.messages.create({ alleenLokaal: true, model: 'claude-sonnet-5', max_tokens: 300, system: sys, messages: [{ role: 'user', content: opdracht }] });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
-        if (t) return { antwoord: t };
+        /* Een AI-antwoord over de boekhouding van een zaak sluit af met de zin van zijn klasse. */
+        if (t) return { antwoord: ctx.supplierCode ? t + ' ' + zin('boekhouding.advies') : t };
       } catch (e) { /* val terug */ }
     }
     if (ctx.supplierCode) return { antwoord: 'U heeft ' + set.stats.verkocht + ' facturen verstuurd (omzet EUR ' + set.stats.omzet.toFixed(2) + ', btw EUR ' + set.stats.btwAfdracht.toFixed(2) + '). Zeg "maak een factuur voor ..." om er een te maken.' };

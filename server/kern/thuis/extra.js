@@ -26,9 +26,11 @@ module.exports = (ctx) => {
     return { ok: true, richting, sterren };
   }
 
+  /* Van een gast die zijn gegevens liet verwijderen telt het cijfer mee en is er niets te
+     lezen (./vergeten.js). */
   function huisReviews(huisId) {
     return { ok: true, rating: ratingVan(huisId),
-      reviews: reviews().filter(r => r.huisId === huisId && r.richting === 'gast').slice(0, 30)
+      reviews: reviews().filter(r => r.huisId === huisId && r.richting === 'gast' && !r.gewist).slice(0, 30)
         .map(r => ({ door: r.gast, sterren: r.sterren, tekst: r.tekst, at: r.at })) };
   }
 

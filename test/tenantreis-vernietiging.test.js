@@ -3,14 +3,14 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const maakUitgang = require('../server/kern/tenant/uitgang');
 const maakLevensloop = require('../server/kern/tenant/levensloop');
-function huis(reisAanvragen) {
+function huis(reisAanvragen, wisKopieen) {
   const t = { org: 'O-A', werkruimtes: ['WA'], zaken: ['B-A'], levensloop: {
     stand: 'bewaring', sinds: '2020-01-01', bewaarTot: '2020-02-01', legalHold: false, log: [] } };
   const db = { data: { werkruimtes: { WA: { code: 'WA', naam: 'Bron', leden: {} } }, tenants: { 'O-A': t }, reisAanvragen } };
   let saves = 0; const save = () => saves++;
   const register = { haal: () => t, vanWerkruimte: () => t };
   const uitgang = maakUitgang({ db, save, register });
-  const leven = maakLevensloop({ db, save, register, uitgang, schoon: x => String(x || '') });
+  const leven = maakLevensloop({ db, save, register, uitgang, wisKopieen, schoon: x => String(x || '') });
   return { db, t, leven, uitgang, saves: () => saves };
 }
 test('eigen verkoop-, offerte- en leveringshistorie blokkeert vernietiging zonder data of stand te wijzigen', () => {
@@ -43,4 +43,21 @@ test('andermans reis, klassieke reis en inert archief veranderen het bestaande v
   const r = h.leven.vernietig('O-A', { door: 'bevoegde-testactor' });
   assert.equal(r.ok, true); assert.equal(h.t.levensloop.stand, 'vernietigd');
   assert.equal(h.db.data.werkruimtes.WA, undefined); assert.deepEqual(h.db.data.reisAanvragen, reizenVoor);
+});
+test('eerst de kopieen bij de zaken, dan pas de werkruimte: faalt het wissen, dan is er nog niets vernietigd', () => {
+  /* Andersom zou de werkruimte weg zijn terwijl de vragen van haar klanten nog op de balie
+     van een zaak staan, met een bewijs van vernietiging dat dat niet vertelt. */
+  let zagRuimte = null;
+  const stuk = huis([], () => { zagRuimte = !!stuk.db.data.werkruimtes.WA; throw new Error('de opslag van de balie weigert'); });
+  const voor = structuredClone(stuk.db.data);
+  assert.throws(() => stuk.leven.vernietig('O-A', { door: 'bevoegde-testactor' }), /de opslag van de balie weigert/);
+  assert.equal(zagRuimte, true, 'het wissen begint terwijl de werkruimte er nog is');
+  assert.deepEqual(stuk.db.data, voor, 'de werkruimte bestaat nog en de stand is nog bewaring');
+  assert.equal(stuk.t.levensloop.stand, 'bewaring'); assert.equal(stuk.saves(), 0);
+
+  const codes = [], heel = huis([], (c) => { codes.push(...c); return 3; });
+  const r = heel.leven.vernietig('O-A', { door: 'bevoegde-testactor' });
+  assert.equal(r.ok, true); assert.deepEqual(codes, ['WA']);
+  assert.equal(r.bewijs.kopieenBijZaken, 3, 'en het bewijs telt ze mee');
+  assert.equal(heel.db.data.werkruimtes.WA, undefined);
 });

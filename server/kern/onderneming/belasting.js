@@ -43,11 +43,9 @@ const { zzpBerekening } = require('../fiscaal');
 
 const rond = (n) => Math.round(n * 100) / 100;
 
-module.exports = ({ db }) => {
+module.exports = ({ db, zaakVan }) => {
 
   const alle = () => (Array.isArray(db.data.facturen) ? db.data.facturen : []);
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
 
   const inJaar = (f, jaar) => String(f.datum || f.at || '').slice(0, 4) === String(jaar);
 

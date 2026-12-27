@@ -1,0 +1,6 @@
+/* Een adres in RTG midden in de tekst van een ander (shared/huislink.js): de kleur van
+   de tekst zelf, met een streep, zodat hij op elke ondergrond leesbaar blijft. Los
+   bestand, want ook een scherm zonder het hele ontwerpsysteem (De Salon) laadt het. */
+@layer rtg.component {
+  .ds-huislink { color: inherit; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+}

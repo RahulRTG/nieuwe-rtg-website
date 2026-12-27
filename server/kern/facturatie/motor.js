@@ -76,7 +76,8 @@ module.exports = (ctx) => {
        De stand wordt NIET geraden waar hij gezegd kan worden: `data.betaald`
        telt, en anders geldt de aanwezigheid van een betaalmethode als bewijs
        -- die wordt alleen gezet als er echt is afgerekend (een bon, een rit).
-       Zonder allebei staat de factuur open, met een vervaldatum.
+       Zonder allebei staat de factuur open, met een vervaldatum. `factuur` is
+       geen methode maar het tegendeel (de klant betaalt later) en bewijst niets.
 
        Let op wat hier NIET gebeurt: bestaande facturen krijgen geen veld en
        tellen elders als betaald (zie kern/onderneming/debiteuren.js). Zou de
@@ -85,7 +86,7 @@ module.exports = (ctx) => {
        daarna niet meer gelezen wordt. */
     const termijn = Number(data.betaaltermijn);
     f.betaaltermijn = Number.isFinite(termijn) && termijn > 0 && termijn <= 365 ? Math.round(termijn) : 14;
-    f.betaald = data.betaald !== undefined ? !!data.betaald : !!f.methode;
+    f.betaald = data.betaald !== undefined ? !!data.betaald : !!f.methode && f.methode !== 'factuur';
     f.betaaldAt = f.betaald ? nu() : null;
     f.vervaldatum = new Date(Date.parse(f.at) + f.betaaltermijn * 86400000).toISOString().slice(0, 10);
     s.facturen.unshift(f);
@@ -109,7 +110,8 @@ module.exports = (ctx) => {
     // facturen-draaiboek: een RTMAIL-seintje naar beide kanten (over de rail)
     try {
       if (ctx.automatisering) ctx.automatisering.factuurGeboekt({ verkoperCode: f.verkoper.code, verkoperNaam: f.verkoper.naam,
-        koperCodenaam: f.koper.codenaam, koperZaakCode: f.koper.supplierCode, nummer: f.nummer, totaal: f.totaal });
+        koperCodenaam: f.koper.codenaam, koperZaakCode: f.koper.supplierCode, nummer: f.nummer, totaal: f.totaal,
+        openTot: f.betaald ? null : f.vervaldatum });
     } catch (e) {}
   }
 

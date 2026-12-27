@@ -3,8 +3,12 @@
 
    Wat hier vast moet staan: een manager kan zonder de API het merkdossier
    vastleggen, een agent laten schrijven en een voorstel goedkeuren, en pas dan
-   staat er iets op De Salon. Een medewerker zonder managerrecht ziet de uitleg
-   van de server en geen formulier. Het scherm draagt alleen het ontwerpsysteem. */
+   staat er iets op De Salon. Hij keurt goed wat hij ZIET: te lange tekst, een
+   verkeerd woord, een half moment of een tekst die een collega net veranderde gaan
+   niet de deur uit, en wat hij typte blijft staan. Een uitkomst staat op de kaart en
+   verdwijnt niet vanzelf. Een deel dat niet laadt, neemt de rest niet mee. Een
+   medewerker zonder managerrecht ziet de uitleg van de server en geen formulier. Het
+   scherm draagt alleen het ontwerpsysteem. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -13,17 +17,18 @@ const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFout
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const ROUTE = '/apps/leverancier-marketing.html';
-let srv, browser, manager, kok, dataDir;
+let srv, browser, manager, kok, buur, dataDir;
 
 async function post(pad, body, auth) {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
     ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
   return { status: r.status, body: await r.json() };
 }
-async function open(auth, width = 390) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+async function open(auth, width = 390, voor) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
   await ctx.addInitScript(t => { if (t) localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, auth);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  if (voor) await voor(page);
   await page.goto(srv.base + ROUTE, { waitUntil: 'domcontentloaded' });
   return { ctx, page, fouten };
 }
@@ -52,7 +57,12 @@ test.before(async () => {
   const mw = roster.staff.find(s => s.role !== 'manager');
   manager = (await post('/api/supplier/login', { code: 'KIKUNOI', staffId: man.id, pin: '1234' })).body.token;
   kok = (await post('/api/supplier/login', { code: 'KIKUNOI', staffId: mw.id, pin: '5678' })).body.token;
-  assert.ok(manager && kok);
+  const buren = (await post('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find(s => s.role === 'manager');
+  buur = (await post('/api/supplier/login', { code: 'HOSHI', staffId: buren.id, pin: '1234' })).body.token;
+  assert.ok(manager && kok && buur);
+  const dossier = await post('/api/supplier/marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u', nietWoorden: ['goedkoop'] }, regels: [],
+    publiek: 'Gasten.', uitgangen: ['salon', 'website', 'rtmail', 'extern'] }, buur);
+  assert.equal(dossier.status, 200);
 });
 test.after(async () => {
   try { if (browser) await browser.close(); }
@@ -65,12 +75,12 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /Nog geen merkdossier/.test(document.querySelector('#dossierStand').textContent));
     await alleenOntwerpsysteem(page);
     /* de ochtend staat bovenaan; bereik, boekingen en omzet zijn gemeten en zeggen wat ze niet tellen */
-    await page.waitForFunction(() => /Alles loopt/.test(document.querySelector('#ochtendTitel').textContent));
-    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /betaald, zonder wat werd terugbetaald/);
-    assert.match(await page.locator('[data-regel="bereik"]').textContent(), /De Salon wordt niet per dag geteld/);
+    await page.waitForFunction(() => /loopt/.test(document.querySelector('#ochtendTitel').textContent));
+    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /betaald aan boekingen en bestellingen, zonder wat werd terugbetaald/);
+    assert.match(await page.locator('[data-regel="bereik"]').textContent(), /nog geen website op het RTG-web/);
     assert.doesNotMatch(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
     /* het draaiboek telt, en noemt geen namen: nog niemand meldde zich aan */
-    await page.waitForFunction(() => /van de 0 aangemelde klanten/.test(document.querySelector('#dbTelling').textContent));
+    await page.waitForFunction(() => /nog niemand aangemeld/.test(document.querySelector('#dbTelling').textContent));
     /* vindbaarheid: deze zaak heeft nog geen site, dus de SEO Writer staat uit en het scherm zegt waarom */
     await page.waitForFunction(() => /nog geen website/.test(document.querySelector('#vbStand').textContent));
     assert.equal(await page.locator('#vbVoorstel').isDisabled(), true);
@@ -103,13 +113,15 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     const concept = page.locator('[data-voorstel] textarea.concept').first();
     await concept.fill('Nieuw wintermenu, en goedkoop ook.');
     await page.getByRole('button', { name: 'Goedkeuren' }).click();
-    await page.waitForFunction(() => /tegen een regel/.test(document.querySelector('#melding').textContent));
+    await page.waitForFunction(() => /tegen een regel/.test(document.querySelector('#balieUitslag').textContent));
+    assert.match(await page.locator('#balie').textContent(), /Raakt een regel: Woorden die deze zaak niet gebruikt\. \(.goedkoop.\)/);
+    assert.equal(await page.locator('[data-voorstel] textarea.concept').first().inputValue(), 'Nieuw wintermenu, en goedkoop ook.', 'de getypte tekst is bewaard');
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), voor.posts || 0);
 
     await page.locator('[data-voorstel] textarea.concept').first().fill('Nieuw wintermenu: zeven gangen rond de winterbiet.');
     await page.getByRole('button', { name: 'Goedkeuren' }).click();
     await page.waitForFunction(() => /Goedgekeurd/.test(document.querySelector('#balie').textContent));
-    assert.match(await page.locator('#balie').textContent(), /geplaatst op De Salon/);
+    assert.match(await page.locator('#balie').textContent(), /Geplaatst op De Salon\./);
     /* dossier, voorstel en besluit zijn gedaan; nu wijst de gids naar de aanmeldingen */
     await page.waitForFunction(() => /3 van de 4 stappen gedaan/.test(document.querySelector('#startStand').textContent));
     assert.equal(await page.getByRole('link', { name: 'Naar deze stap' }).getAttribute('href'), '#studioSectie');
@@ -121,23 +133,24 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /0 likes, 0 reacties op De Salon/.test(document.querySelector('#analyse').textContent));
 
     /* de Repurposer maakt er twee externe varianten van, en verstuurt niets */
-    await page.getByRole('button', { name: 'Hergebruik voor andere uitgangen' }).click();
-    await page.waitForFunction(() => /2 nieuwe voorstellen liggen op de balie/.test(document.querySelector('#melding').textContent));
-    assert.match(await page.locator('#balieStand').textContent(), /2 voorstellen wachten/);
-    assert.match(await page.locator('#balie').textContent(), /Formaat: kort bericht \(tot 280 tekens\)/);
+    await page.getByRole('button', { name: 'Hergebruik voor Extern' }).click();
+    await page.waitForFunction(() => /2 nieuwe voorstellen liggen op de balie/.test(document.querySelector('#balieUitslag').textContent));
+    await page.waitForFunction(() => /2 voorstellen wachten/.test(document.querySelector('#balieStand').textContent));   // de lijst ververst na de melding
+    assert.match(await page.locator('#balie').textContent(), /kort bericht, tot 280 tekens/);
+    assert.equal(await page.getByRole('button', { name: 'Hergebruik voor' }).count(), 0, 'overal ligt al een afgeleid voorstel, dus geen knop');
 
     /* Finance: beide agents antwoorden in woorden en voeren niets uit */
     await page.getByRole('button', { name: 'Herinneringen voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie\.|Geen nieuwe herinneringen/.test(document.querySelector('#finStand').textContent));
+    await page.waitForFunction(() => /op de balie\.|geen vervallen factuur/.test(document.querySelector('#finStand').textContent));
     await page.getByRole('button', { name: 'Betalingen koppelen' }).click();
-    await page.waitForFunction(() => /op de balie\.|Geen nieuwe koppelingen/.test(document.querySelector('#finStand').textContent));
+    await page.waitForFunction(() => /op de balie\.|geen betaling die nu eenduidig/.test(document.querySelector('#finStand').textContent));
     const fin = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'facturen');
     assert.ok(fin.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'finance voert niets uit zonder goedkeuring');
     if (fin.length) assert.match(await page.locator('#balie').textContent(), /Finance/);
 
     /* Support: de agent antwoordt in woorden en verstuurt niets */
     await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
+    await page.waitForFunction(() => /op de balie|wacht niemand op een antwoord/.test(document.querySelector('#supStand').textContent));
     const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
     assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
     await page.getByRole('button', { name: 'Veelgestelde vragen voorstellen' }).click();
@@ -148,19 +161,19 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
 
     /* Pipeline: opvolgen antwoordt in woorden en zet niets klaar; de voorbereiding zegt wat er niet is */
     await page.getByRole('button', { name: 'Offertes opvolgen' }).click();
-    await page.waitForFunction(() => /op de balie\.|Geen offerte ligt 10 dagen/.test(document.querySelector('#pipStand').textContent));
+    await page.waitForFunction(() => /op de balie\.|geen offerte 10 dagen/.test(document.querySelector('#pipStand').textContent));
     const pip = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'offertes');
     assert.ok(pip.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'pipeline zet niets klaar zonder goedkeuring');
     /* Delivery: beide agents antwoorden in woorden en zetten niets klaar */
     await page.getByRole('button', { name: 'Kickoffs voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie\.|Geen lopende klus zonder kickoff/.test(document.querySelector('#delStand').textContent));
+    await page.waitForFunction(() => /op de balie\.|geen lopende klus/.test(document.querySelector('#delStand').textContent));
     await page.getByRole('button', { name: 'Updates voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie\.|Geen klus is aan een update toe/.test(document.querySelector('#delStand').textContent));
+    await page.waitForFunction(() => /op de balie\.|geen klus aan een update toe/.test(document.querySelector('#delStand').textContent));
     const del = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'klussen');
     assert.ok(del.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'delivery zet niets klaar zonder goedkeuring');
     /* Outreach: reacties op Mall-vragen komen op de balie, niets gezet; Research leest */
     await page.getByRole('button', { name: 'Reacties voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie\.|Geen open vraag in de Mall/.test(document.querySelector('#outStand').textContent));
+    await page.waitForFunction(() => /op de balie\.|geen open vraag in de Mall/.test(document.querySelector('#outStand').textContent));
     const out = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'aanvragen');
     assert.ok(out.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'outreach reageert niet zonder goedkeuring');
     await page.getByRole('button', { name: 'Markt bekijken' }).click();
@@ -170,20 +183,20 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     // Email Analyst: kliks per mail, met de zin over wat niet gemeten wordt
     await page.getByRole('button', { name: 'Kliks per mail' }).click();
     await page.waitForFunction(() => /Wie klikte/.test(document.querySelector('#anaKliksUit').textContent));
-    // Call Tracker: een campagnelink maken; de lijst zegt wat niet gemeten wordt
+    // Call Tracker: een campagnelink maken; de lijst zegt van welk moment ze is, waarom er geen getal staat en wat niet gemeten wordt
     await page.locator('#anaCampagneNaam').fill('Wintermenu');
     await page.getByRole('button', { name: 'Campagnelink maken' }).click();
     await page.waitForFunction(() => /Zet deze link in uw stuk: .*campagne=/.test(document.querySelector('#anaCampagneUit').textContent));
-    assert.match(await page.locator('#anaCampagneUit').textContent(), /Wintermenu: 0 boeking\(en\), 0 reservering\(en\).*Wie boekte/);
+    assert.match(await page.locator('#anaCampagneUit').textContent(), /Wintermenu: nog geen 5 boekingen, nog geen 5 reserveringen.*Dit is de stand van gisteravond\. Onder de 5 noemen wij geen aantal.*Wie boekte/);
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));
     // de rest van het team: planning, reacties, trends, publiek en de aanmeldtekst
     const st = (re) => page.waitForFunction((r) => new RegExp(r).test(document.querySelector('#stUit').textContent + document.querySelector('#stStand').textContent), re.source);
     await page.getByRole('button', { name: 'Planning bekijken' }).click();
-    await st(/Een voorstel krijgt een moment bij het goedkeuren/);
+    await st(/Een moment kiest u bij het goedkeuren/);
     await page.getByRole('button', { name: 'Salon-reacties beantwoorden' }).click();
-    await st(/op de balie|Geen reactie zonder antwoord/);
+    await st(/op de balie|geen reactie die nu een antwoord/);
     await page.getByRole('button', { name: 'Trends op De Salon' }).click();
     await st(/Geen namen en geen posts/);
     await page.getByRole('button', { name: 'Uw publiek' }).click();
@@ -195,6 +208,138 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     assert.equal(lead.status, 'wacht', 'de aanmeldtekst gaat niet zonder goedkeuring naar buiten');
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+/* Een kaart op de balie, op de tekst van de server (wat u typt staat alleen in het veld). */
+const kaartMet = (page, tekst) => page.locator('[data-voorstel]').filter({ hasText: tekst });
+const uitslag = (page, re) => page.waitForFunction((r) => new RegExp(r).test(document.querySelector('#balieUitslag').textContent), re.source, { timeout: 10000 });
+async function eigenTekst(page, uitgang, tekst, onderwerp) {
+  await page.locator('#agentId').selectOption('zelf');
+  await page.locator('#agentUitgang').selectOption(uitgang);
+  await page.locator('#agentOnderwerp').fill(onderwerp || '');
+  await page.locator('#agentKern').fill(tekst);
+  await page.locator('#agentSchrijf').click();
+  await page.waitForFunction(() => document.querySelector('#agentKern').value === '');
+}
+const morgen = () => { const d = new Date(Date.now() + 86400000); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 11) + '09:30'; };
+
+test('de balie: wat u ziet is wat u goedkeurt, en wat niet lukt blijft wachten', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820);
+  const balie = async () => (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen;
+  try {
+    await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled && /0 voorstellen/.test(document.querySelector('#balieStand').textContent));
+
+    /* 1. te lang: het staat er met het getal bij, en gaat niet de deur uit */
+    await eigenTekst(page, 'salon', 'A'.repeat(605));
+    const lang = page.locator('[data-voorstel="' + (await balie())[0].id + '"]'), terras = lang;
+    assert.match(await lang.textContent(), /eigen tekst/);
+    assert.match(await lang.locator('.teller').textContent(), /605 van hooguit 600 tekens: 5 te veel/);
+    assert.match(await lang.textContent(), /Past niet: Een Salon-post is hooguit 600 tekens; dit zijn er 605/);
+    await lang.getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /Zo past dit niet/);
+    assert.equal((await balie())[0].status, 'wacht');
+
+    /* 2. twee kaarten: wat u op de ene typt, blijft staan als u over de andere besluit */
+    await eigenTekst(page, 'extern', 'Een bericht om zelf te plaatsen.');
+    await terras.locator('.concept').fill('Morgen openen wij het terras.');
+    assert.match(await terras.locator('.teller').textContent(), /29 van hooguit 600/);
+    await kaartMet(page, 'zelf te plaatsen').getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /Kopieer de tekst en plaats hem zelf/);
+    assert.equal(await terras.locator('.concept').inputValue(), 'Morgen openen wij het terras.');
+    assert.match(await terras.textContent(), /Uw wijziging is nog niet bewaard/);
+    assert.equal((await balie()).find((v) => v.uitgang === 'salon').versie, 1, 'nog niet bewaard: alleen op het scherm');
+
+    /* 3. kopieren wat u zelf plaatst; de focus ligt op de kaart waarover u besloot */
+    const zelf = kaartMet(page, 'zelf te plaatsen');
+    assert.match(await zelf.textContent(), /Klaar om zelf te plaatsen/);
+    assert.equal(await page.evaluate(() => document.activeElement.closest('[data-voorstel]') && document.activeElement.textContent.includes('Klaar om zelf')), true);
+    await zelf.getByRole('button', { name: 'Kopieer de tekst' }).click();
+    await page.waitForFunction(() => /gekopieerd/.test(document.querySelector('#melding').textContent));
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'Een bericht om zelf te plaatsen.');
+
+    /* 4. beeld kiezen toont het beeld; een half moment is geen "meteen" */
+    const keuzes = await terras.locator('.beeld option').evaluateAll((o) => o.map((x) => x.value).filter(Boolean));
+    assert.ok(keuzes.length, 'er is beeld om uit te kiezen');
+    await terras.locator('.beeld').selectOption(keuzes[keuzes.length - 1]);
+    assert.equal(await terras.locator('.ds-veldbeeld').isVisible(), true);
+    await terras.locator('.moment').pressSequentially('12');
+    await terras.getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /moment was niet compleet/);
+    assert.equal((await balie()).find((v) => v.uitgang === 'salon').status, 'wacht');
+
+    /* 5. inplannen: tekst, beeld en moment gaan mee, en er staat nog niets op De Salon */
+    await terras.locator('.moment').fill(morgen());
+    await terras.getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /Goedgekeurd/);
+    assert.match(await terras.textContent(), /Ingepland/);
+    let v = (await balie()).find((x) => x.uitgang === 'salon');
+    assert.equal(v.concept, 'Morgen openen wij het terras.');
+    assert.equal(v.beeld.src, keuzes[keuzes.length - 1]);
+    assert.equal(v.gepland.stand, 'gepland');
+    assert.equal(new Date(v.gepland.op).getTime(), new Date(morgen()).getTime());
+    await page.getByRole('button', { name: 'Planning bekijken' }).click();
+    await page.waitForFunction(() => /Morgen openen wij het terras/.test(document.querySelector('#stUit').textContent));
+    assert.doesNotMatch(await page.locator('#stUit').textContent(), /UTC/);
+
+    /* 6. terugnemen haalt hem van de planning; het moment en het beeld staan er nog */
+    await terras.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    assert.equal(await terras.locator('.moment').inputValue(), morgen());
+    assert.equal(await terras.locator('.beeld').inputValue(), keuzes[keuzes.length - 1]);
+    assert.equal((await post('/api/supplier/pr/overzicht', {}, buur)).body.campagnes.filter((c) => c.status === 'gepland').length, 0);
+
+    /* 7. een collega was sneller: niets gebeurt, en wat u typte staat er nog bij */
+    v = (await balie()).find((x) => x.uitgang === 'salon');
+    await terras.locator('.concept').fill('Mijn eigen versie van het terras.');
+    assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', versie: v.versie, concept: 'De versie van een collega.' }, buur)).status, 200);
+    await terras.getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /intussen gewijzigd/);
+    assert.equal(await terras.locator('.concept').inputValue(), 'De versie van een collega.');
+    assert.match(await terras.textContent(), /niet bewaard: Mijn eigen versie van het terras\./);
+    await terras.getByRole('button', { name: 'Afwijzen' }).click();
+    await uitslag(page, /Afgewezen/);
+
+    /* 8. een uitgang die weigert: het voorstel wacht weer, met de reden */
+    await eigenTekst(page, 'website', 'Wij zijn open in het weekend.', 'Openingstijden');
+    await kaartMet(page, 'Openingstijden').getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /Niet uitgevoerd\. .*wacht weer op u/);
+    assert.match(await kaartMet(page, 'Openingstijden').textContent(), /de vorige poging lukte niet/);
+
+    /* 9. een draaiboek zonder ontvangers verstuurt niets en zegt dat */
+    await page.locator('#dbId').selectOption('nieuwsbrief');
+    await page.locator('#dbOnderwerp').fill('Nieuws van het huis');
+    await page.locator('#dbKern').fill('Wij koken deze maand met biet.');
+    await page.locator('#dbStart').click();
+    await page.waitForFunction(() => /nog niets verstuurd/.test(document.querySelector('#dbStand').textContent));
+    await kaartMet(page, 'Nieuws van het huis').getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /op dit moment niemand om deze mail aan te sturen; er is niets verstuurd/);
+
+    /* 10. na een nieuw bezoek staat wat wacht bovenaan en de rest ingeklapt */
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#balieOud summary');
+    assert.match(await page.locator('#balieOud summary').textContent(), /Afgehandeld \(2\)/);
+    assert.equal(await page.locator('#balie > [data-voorstel]').count(), 2);
+    await page.locator('#balieOud summary').click();
+    await page.waitForFunction(() => document.querySelectorAll('#balieOud [data-voorstel]').length === 2);
+    assert.match(await page.locator('#balieOud').textContent(), /Afgewezen[\s\S]*Klaar om zelf te plaatsen|Klaar om zelf te plaatsen[\s\S]*Afgewezen/);
+    await alleenOntwerpsysteem(page);
+    assert.deepEqual(fouten.filter((f) => !/409|422/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip }, async () => {
+  const stuk = ['draaiboek', 'beeld', 'teampost', 'analyse'];
+  const { ctx, page, fouten } = await open(buur, 820, async (p) => {
+    for (const pad of stuk) await p.route('**/api/supplier/marketing/' + pad, (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"Even niet"}' }));
+  });
+  try {
+    await page.waitForFunction(() => /voorstel(len)? wacht/.test(document.querySelector('#balieStand').textContent));
+    await page.waitForFunction(() => ['#dbTelling', '#supTeamStand', '#analyse'].every((s) => /niet te laden\. Even niet\./.test(document.querySelector(s).textContent)));
+    assert.equal(await page.locator('#dosBewaar').isDisabled(), false);
+    await eigenTekst(page, 'salon', 'Een post terwijl het beeld niet laadt.');
+    assert.match(await kaartMet(page, 'terwijl het beeld').textContent(), /lijst met beelden is nu niet te laden/);
+    assert.deepEqual(fouten.filter((f) => !/500/.test(f)), []);
   } finally { await ctx.close(); }
 });
 

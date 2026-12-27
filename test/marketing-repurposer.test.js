@@ -30,9 +30,9 @@ function wereld() {
   return { db, m, gedaan };
 }
 
-async function goedgekeurdePost(m, kern) {
-  const r = await m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'salon', onderwerp: 'Het najaarsmenu', kern: kern || 'Vanaf vrijdag serveren wij wild uit de streek.' }, 'mgr');
-  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+async function goedgekeurdePost(m, kern, uitgang = 'salon') {
+  const r = await m.agents.schrijf('ZAAK', { agent: uitgang === 'salon' ? 'post' : 'pagina', uitgang, onderwerp: 'Het najaarsmenu', kern: kern || 'Vanaf vrijdag serveren wij wild uit de streek.' }, 'mgr');
+  assert.equal(m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr').ok, true);
   return r.voorstel.id;
 }
 
@@ -66,15 +66,16 @@ test('2. een goedgekeurde post wordt voorstellen voor de andere uitgangen, en er
 
 test('3. extern krijgt een kort bericht en een lang bijschrift, elk binnen zijn lengte', async () => {
   const { m } = wereld();
+  /* Uit een pagina: een post op De Salon draagt hoogstens 600 tekens. */
   const lang = Array.from({ length: 60 }, (_, i) => 'Zin ' + i + ' over het menu.').join(' ');
-  const id = await goedgekeurdePost(m, lang);
+  const id = await goedgekeurdePost(m, lang, 'website');
   const ext = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['extern'] }, 'mgr').voorstellen;
   assert.equal(ext.length, 2);
   for (const f of H({ dossier: null, balie: null, agents: null }).EXTERN_FORMATEN) {
-    const v = ext.find((x) => x.concept.startsWith('Formaat: ' + f.naam));
+    const v = ext.find((x) => x.formaat === f.naam + ', tot ' + f.max + ' tekens');
     assert.ok(v, f.naam);
-    const tekst = v.concept.split('\n\n').slice(1).join('\n\n');
-    assert.ok(tekst.length <= f.max, f.naam + ' is ' + tekst.length + ' tekens');
+    assert.ok(v.concept.length <= f.max, f.naam + ' is ' + v.concept.length + ' tekens');
+    assert.doesNotMatch(v.concept, /Formaat/, 'wie hem kopieert, krijgt alleen wat er geplaatst wordt');
   }
   assert.ok(ext[0].concept.endsWith('…'), 'een ingekorte tekst zegt dat er iets af ging');
 });

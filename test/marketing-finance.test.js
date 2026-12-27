@@ -32,10 +32,10 @@ test('1. Invoice Chaser: alleen vervallen facturen, in de aanspreekvorm van de z
   assert.equal(v.soort, 'herinnering');
   assert.equal(v.uitgang, 'facturen');
   assert.equal(v.status, 'wacht');
-  assert.deepEqual(v.factuur, { id: 'a', nummer: 'F-1', boeking: null });
+  assert.deepEqual(v.factuur, { id: 'a', nummer: 'F-1', boeking: null, bedrag: 120 });
   assert.equal(v.bron.agent, 'invoice-chaser');
   assert.match(v.concept, /^Hoi,/);
-  assert.match(v.concept, /factuur F-1 nog open: € 120,00, te betalen uiterlijk 2026-12-01/);
+  assert.match(v.concept, /factuur F-1 nog open: € 120,00, te betalen uiterlijk 1-12-2026\./);
   assert.match(v.concept, /onderweg; dan kan je dit bericht/);
   assert.deepEqual(v.treffers, []);
   assert.deepEqual(uitgevoerd, []);
@@ -44,7 +44,8 @@ test('1. Invoice Chaser: alleen vervallen facturen, in de aanspreekvorm van de z
 test('2. dezelfde factuur krijgt geen tweede herinnering zolang er een wacht of hij net is goedgekeurd', () => {
   const w = wereld({ open: [F('a', 'F-1', 120, '2026-12-01')] });
   w.m.finance.herinneringen('ZAAK', NU);
-  assert.deepEqual(w.m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 0, overgeslagen: 1, werkos: 0 });
+  assert.deepEqual(w.m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 0, overgeslagen: 1,
+    waarom: '1 overgeslagen omdat er al een herinnering wacht of net is goedgekeurd.', werkos: 0 });
   const id = w.balie()[0].id;
   assert.equal(w.m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'mgr').voorstel.uitgevoerd, true);
   assert.deepEqual(w.uitgevoerd, [['ZAAK', 'herinnering', 'a']]);
@@ -60,7 +61,7 @@ test('3. een herinnering met boete, incassokosten of rente gaat niet langs de ba
   assert.match(v.concept, /^Goedendag,/, 'zonder dossier de u-vorm');
   const aangepast = m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: v.concept + '\nAnders volgen incassokosten en wettelijke rente.' }, 'mgr');
   assert.deepEqual(aangepast.voorstel.treffers.map((t) => t.id), ['geen-kosten']);
-  const nee = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const nee = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: aangepast.voorstel.versie }, 'mgr');
   assert.equal(nee.status, 422);
   assert.deepEqual(V.toets('Geen boete bij annuleren.', null, 'post'), [], 'de regel geldt alleen voor herinneringen');
   assert.deepEqual(V.toets('Er volgt een boete.', null, 'herinnering').map((t) => t.id), ['geen-kosten']);
@@ -84,7 +85,7 @@ test('5. Payment Matcher: kenmerk en bedrag, of alleen het bedrag als dat eendui
   assert.deepEqual(m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 2, nietEenduidig: 0 });
   const [twee, een] = balie();
   assert.deepEqual(een.factuur, { id: 'a', nummer: 'F-1', boeking: 'B1' });
-  assert.match(een.concept, /Betaling van € 120,00 op 2026-12-18 \("betaling f-1"\) hoort waarschijnlijk bij factuur F-1 \(Stille Reiger\)/);
+  assert.match(een.concept, /Betaling van € 120,00 op 18-12-2026 \("betaling f-1"\) hoort waarschijnlijk bij factuur F-1 \(Stille Reiger\)/);
   assert.match(een.concept, /Grond: het factuurnummer staat in de omschrijving en het bedrag klopt/);
   assert.deepEqual(twee.factuur, { id: 'c', nummer: 'F-3', boeking: 'B2' });
   assert.match(twee.concept, /Grond: alleen het bedrag klopt; kijk de omschrijving na/);
@@ -98,10 +99,11 @@ test('5. Payment Matcher: kenmerk en bedrag, of alleen het bedrag als dat eendui
 test('6. twee facturen of twee boekingen met hetzelfde bedrag: geen gok', () => {
   const twee = wereld({ open: [F('a', 'F-1', 50, '2026-12-01'), F('b', 'F-2', 50, '2026-12-01')],
     inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms: '' }] });
-  assert.deepEqual(twee.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 1 });
+  const zin = (n) => n + (n === 1 ? ' betaling past' : ' betalingen passen') + ' niet eenduidig: meer facturen of meer betalingen hebben hetzelfde bedrag. Koppel ze zelf bij Facturen.';
+  assert.deepEqual(twee.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 1, waarom: zin(1) });
   const dubbel = wereld({ open: [F('a', 'F-1', 50, '2026-12-01')],
     inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms: '' }, { id: 'B2', at: '2026-12-19T09:00:00Z', centen: 5000, oms: '' }] });
-  assert.deepEqual(dubbel.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 2 });
+  assert.deepEqual(dubbel.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 2, waarom: zin(2) });
   const kenmerk = wereld({ open: [F('a', 'F-1', 50, '2026-12-01'), F('b', 'F-2', 50, '2026-12-01')],
     inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms: 'F-2' }, { id: 'B2', at: '2026-12-19T09:00:00Z', centen: 4999, oms: 'F-1' }] });
   assert.deepEqual(kenmerk.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 1, nietEenduidig: 0 }, 'het kenmerk beslist; een cent verschil niet');
@@ -124,7 +126,7 @@ test('8. een goedgekeurde herinnering wordt niet hergebruikt als marketing', () 
   w.m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'mgr');
   const r = w.m.repurposer.hergebruik('ZAAK', { id }, 'mgr');
   assert.equal(r.status, 409);
-  assert.match(r.error, /finance-, support-, pipeline-, delivery- of outreachvoorstel/);
+  assert.match(r.error, /Alleen een post, een mail of een stuk van de site/);
   assert.equal(w.balie().length, 1);
 });
 
@@ -132,7 +134,8 @@ test('9. een factuur die Werk OS in de laatste veertien dagen herinnerde, krijgt
   const vers = { ...F('a', 'F-1', 120, '2026-11-01'), laatsteHerinnering: '2026-12-15' };
   const oud = { ...F('b', 'F-2', 60, '2026-11-01'), laatsteHerinnering: '2026-11-20' };
   const { m, balie } = wereld({ open: [vers, oud] });
-  assert.deepEqual(m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 1, overgeslagen: 1, werkos: 1 });
+  assert.deepEqual(m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 1, overgeslagen: 1,
+    waarom: '1 overgeslagen omdat Werk OS er de laatste veertien dagen al aan herinnerde.', werkos: 1 });
   assert.deepEqual(balie().map((v) => v.factuur.id), ['b']);
 });
 
@@ -151,15 +154,38 @@ test('10. Invoice Writer: een opdracht wordt een factuurvoorstel; goedkeuren wac
   assert.equal(r.voorstel.soort, 'factuur');
   assert.equal(r.voorstel.bron.agent, 'invoice-writer');
   assert.deepEqual(geboekt, [], 'een voorstel boekt niets');
-  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', concept: r.voorstel.concept.replace('Aantal: 3', 'Aantal: 2') }, 'mgr');
-  const ok = await m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+  const na = m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', concept: r.voorstel.concept.replace('Aantal: 3', 'Aantal: 2') }, 'mgr').voorstel;
+  assert.match(na.concept, /\nTotaal inclusief btw: 160,00$/, 'het totaal rekent mee met de aanpassing');
+  const ok = await m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', versie: na.versie }, 'mgr');
   assert.equal(ok.voorstel.uitgevoerd, true);
   assert.equal(ok.voorstel.uitkomst, 'factuur F-9 geboekt');
   assert.match(geboekt[0][1], /Aantal: 2/, 'geboekt wordt wat er na de aanpassing staat');
   faal = true;
   const tweede = m.finance.factuurVoorstel('ZAAK', 'maak een factuur voor Gouden Vos, 1 keer consult a 80 euro');
   const nee = await m.balie.beslis('ZAAK', { id: tweede.voorstel.id, actie: 'goedkeuren' }, 'mgr');
-  assert.equal(nee.voorstel.uitgevoerd, false);
-  assert.equal(nee.voorstel.uitgangReden, 'de kluis antwoordt niet');
+  assert.equal(nee.status, 500, 'een uitgang die stukgaat is een fout van de server, geen besluit');
+  assert.match(nee.error, /Kijk eerst na of het al is aangekomen/);
+  assert.equal(nee.error.includes('kluis'), false, 'de foutmelding van binnen gaat niet naar het scherm');
+  assert.deepEqual([nee.voorstel.status, nee.voorstel.uitgevoerd, nee.voorstel.poging.nr], ['wacht', false, 1]);
+  faal = false;
+  assert.equal((await m.balie.beslis('ZAAK', { id: tweede.voorstel.id, actie: 'goedkeuren' }, 'mgr')).voorstel.uitgevoerd, true, 'opnieuw proberen kan');
   assert.equal(m.balie.voorstel('ZAAK', { soort: 'factuur', uitgang: 'facturen', concept: 'Factuur voor: X' }, 'mgr').status, 400, 'niet uit een verzoek');
+});
+
+test('11. ging het na het boeken mis, dan vindt een tweede goedkeuring dezelfde factuur en maakt hij geen tweede', async () => {
+  const data = { suppliers: [{ code: 'ZAAK', name: 'De Zaak' }, { code: 'BUUR', name: 'De Buur' }], facturen: [] };
+  const boekVast = async (f) => {
+    const factuur = { id: 'f' + data.facturen.length, nummer: 'N' + (data.facturen.length + 1), koper: f.koper.naam, totaal: 25, vervaldatum: '2027-01-05', verkoper: { code: f.verkoperCode }, ref: f.ref };
+    data.facturen.push(factuur);
+    return { factuur };
+  };
+  const ingang = require('../server/opzet/kanalentoegang-finance')({ db: () => ({ data }), facturatie: () => ({ boekVast }) });
+  const plan = require('../server/kern/facturatie/plan').tekst({ koper: 'Stille Reiger', omschrijving: 'Onderhoud', aantal: 1, stuk: 25 });
+  const een = await ingang.factuurBoeken('ZAAK', plan, 'mv-1');
+  assert.equal(een.uitkomst, 'factuur N1 geboekt: EUR 25.00 inclusief btw, te betalen uiterlijk 5-1-2027');
+  assert.equal(data.facturen[0].ref, 'balie:mv-1', 'de factuur draagt het voorstel als herkomst');
+  assert.deepEqual(await ingang.factuurBoeken('ZAAK', plan, 'mv-1'), { ok: true, uitkomst: 'factuur N1 was al geboekt; er is geen tweede gemaakt' });
+  assert.equal(data.facturen.length, 1);
+  assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-2')).uitkomst, /^factuur N2 geboekt/, 'een ander voorstel is een andere factuur');
+  assert.match((await ingang.factuurBoeken('BUUR', plan, 'mv-1')).uitkomst, /^factuur N3 geboekt/, 'en het voorstel van een andere zaak telt niet');
 });

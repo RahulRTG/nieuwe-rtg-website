@@ -151,3 +151,15 @@ test('11. op de kaart is "1.000" duizend en niet een, en een bedrag met een spat
   for (const a of ['1,000', '1 000', '1e3', '2,5', '0', '20000']) assert.match(kaart(a, '0,10'), /aantal is geen heel getal van 1 tot en met 10\.000/, a);
   assert.match(kaart('1', '80 50'), /niet te lezen/, 'geen 8050');
 });
+
+test('12. de staart van een codenaam is geen prijs, ook niet als hij met A en een cijfer begint', () => {
+  const koper = (naam) => { const r = P.uitOpdracht('maak een factuur voor ' + naam + ', 3 uur consult a 80 euro'); return r.plan ? r.plan.koper : r.error; };
+  for (let i = 0; i < 4096; i++) {
+    const naam = 'Gouden Ibis A' + i.toString(16).toUpperCase().padStart(3, '0');
+    assert.equal(koper(naam), naam);
+    assert.equal(koper(naam.toLowerCase()), naam.toLowerCase());
+  }
+  for (const naam of ['Gouden Ibis · A9C3', 'Studio A1', 'Garage A12']) assert.equal(koper(naam), naam);
+  /* Een vergeten komma blijft een vergeten komma: de rest van de zin wordt niet de naam. */
+  for (const zin of ['Gouden Vos 3 uur consult a 80', 'Gouden Vos consult a80', 'Gouden Ibis A1B2 consult a 80', 'Gouden Vos consult 80 euro']) assert.match(koper(zin), /komma achter de naam/, zin);
+});

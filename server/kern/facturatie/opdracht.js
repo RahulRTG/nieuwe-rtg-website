@@ -35,6 +35,10 @@ function koperIn(o) {
   return null;
 }
 
+/* Staat er een prijs in de naam, dan mist de komma: "voor Gouden Vos 3 uur consult a 80, ...". Een "A" is
+   geen "a", en de staart van een codenaam is geen prijs, ook niet in kleine letters: "gouden ibis a1b2". */
+const prijsInNaam = (naam) => /€|\d\s?euro?(?!\p{L})/iu.test(naam) || /\s(?![0-9a-f]{4}$)[aà]\s?\d/u.test(naam);
+
 function leesOpdracht(opdracht) {
   const o = String(opdracht || '').slice(0, 400).replace(/\s+/g, ' ');
   const geenBedrag = terug('Ik lees geen bedrag. Schrijf het zo: "... a 80 euro" of "... a 1.200,50 euro".');
@@ -43,7 +47,7 @@ function leesOpdracht(opdracht) {
   const btw = zonderBtw(k ? o.slice(0, k.van) + ', ' + o.slice(k.tot) : o);
   if (btw) return terug('Ik lees "' + btw + '". Een prijs op een factuur van RTG is inclusief btw. Noem de prijs met de btw erin en laat die woorden weg.');
   if (!k) return terug('Voor wie is de factuur? Zeg bijv. "maak een factuur voor Gouden Vos, ...".');
-  if (/€|\d\s?euro?(?!\p{L})|\sa\s?\d/iu.test(k.naam)) return terug('Zet een komma achter de naam: "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".');
+  if (prijsInNaam(k.naam)) return terug('Zet een komma achter de naam: "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".');
 
   /* De opdracht zonder "maak een factuur" en zonder de naam. Alleen woorden gaan eraf, nooit een getal. */
   const zin = o.slice(0, k.van).replace(/^[^\d€]*?(?<!\p{L})(?:factuur|rekening)(?!\p{L})\s*:?/iu, '') + ', ' +

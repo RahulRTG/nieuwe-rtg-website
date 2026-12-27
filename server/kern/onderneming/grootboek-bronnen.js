@@ -34,12 +34,12 @@ function grootboekBronnen({ facturen, werkruimtes, bank, code, entiteitId, tot }
     if (w.entiteitId !== entiteitId) continue;
     for (const uitgave of Object.values(w.uitgaven || {})) {
       const u = uitgave || {};
-      const datum = registratiedag(u.at);
+      const datum = registratiedag(u.at, 'UTC');
       const bron = { werkruimte: w.code, id: u.id, datum, bedragMinor: u.waardeCenten, factuur: u.factuur || null,
         omschrijving: u.omschrijving, begunstigde: u.begunstigde, contractId: u.contractId || null };
       const geldig = typeof u.id === 'string' && !!u.id && V.datum(datum) && V.bedrag(u.waardeCenten) && u.waardeCenten > 0;
       const onbetaald = u.betaald === undefined || u.betaald === null || u.betaald === false;
-      const betaaldag = registratiedag(u.betaald?.at);
+      const betaaldag = registratiedag(u.betaald?.at, 'UTC');
       const bekend = geldig && (onbetaald || (!!betaaldag && betaaldag >= datum));
       voeg('uitgave', 'u:' + w.code + ':' + u.id, bron, { datum, naam: u.omschrijving, nummer: u.factuur || null,
         geldig, bedragMinor: u.waardeCenten, werkruimte: w.code,

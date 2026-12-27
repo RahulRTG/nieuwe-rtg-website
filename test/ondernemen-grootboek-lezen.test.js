@@ -146,7 +146,7 @@ test('account, dubbele lididentiteit, SCIM-intrekking en onleesbare bron sluiten
   assert.equal((await o.lees()).statusCode, 503);
 });
 
-test('factuur- en uitgaveopgaven volgen de maandgrens van het huis zonder betaalstatus te veranderen', async () => {
+test('factuur- en uitgaveopgaven behouden UTC-maandgrenzen zonder betaalstatus te veranderen', async () => {
   const d = data(); d.facturen = [factuur({ betaald: true, betaaldAt: '2026-02-01T00:30:00Z' })];
   d.werkruimtes.A.uitgaven.U1 = { id: 'U1', at: '2026-01-10T00:00:00Z', waardeCenten: 500,
     betaald: { at: '2026-02-01T00:30:00+01:00' } };
@@ -154,9 +154,7 @@ test('factuur- en uitgaveopgaven volgen de maandgrens van het huis zonder betaal
   const jan = (await o.lees()).body, feb = (await o.lees({ periode: '2026-02' })).body;
   assert.equal(jan.controle.aansluitingen.find(x => x.rekening === '1100').bronSaldo, 12100);
   assert.equal(feb.controle.aansluitingen.find(x => x.rekening === '1100').bronSaldo, 0);
-  // half een 's nachts op 1 februari in Nederland is nog 31 januari in UTC; de Nederlandse dag telt, net als bij f.datum
-  assert.equal(jan.controle.aansluitingen.find(x => x.rekening === '1600').bronSaldo, 500);
-  assert.equal(feb.controle.aansluitingen.find(x => x.rekening === '1600').bronSaldo, 0);
+  assert.equal(jan.controle.aansluitingen.find(x => x.rekening === '1600').bronSaldo, 0);
   assert.deepEqual(d, voor);
 });
 

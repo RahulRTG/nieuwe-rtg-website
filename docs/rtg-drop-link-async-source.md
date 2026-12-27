@@ -1,0 +1,70 @@
+# Link wacht op het actuele bronbesluit
+
+Status: kleine geïmplementeerde Link-correctie met gerichte tests; geen activering
+van Drop via scanner, geen volledige CI- of productievrijgave.
+
+## Basis en gewijzigde grens
+
+Basis: `267d6f855c87838b766af520284bb1beb11aec55`, gepubliceerd in PR 808.
+Vervolgtak: `codex/rtg-link-async-source-20261227`.
+
+De bestaande domeincontrole `def.nog(opdracht)` in `server/kern/link/cap-in.js`
+bepaalt of een capability nog naar een geldig domeinobject verwijst. Voorheen
+werd die functie synchroon beoordeeld. Een Promise was daardoor onmiddellijk
+waarachtig, ook als het latere bronbesluit negatief was. Kijken kon al een kaart
+leveren; aanvaarden kon al claimen en uitvoeren.
+
+`openen` wacht nu op het bronbesluit vóór kaartweergave of claim. Een negatieve
+uitkomst geeft het bestaande generieke 404-antwoord. Een synchrone fout of
+Promise-reject geeft een begrensd 503-antwoord zonder interne foutdetails. Die
+bronfout bevat bewust geen codeverwijzing: hij mag niet via het bestaande
+hervatpad alsnog een claim starten. Er wordt geen nieuwe autorisatie of opslag
+gebouwd. De bestaande synchrone booleancontrole blijft ondersteund.
+
+Link blijft eigenaar van de capabilitylevenscyclus; het domein blijft eigenaar
+van het bronbesluit en de uitvoering. De bestaande handeling zonder `nog` en het
+bestaande hervatpad na een verlopen token zijn niet gewijzigd. Deze correctie
+maakt geen nieuwe garantie dat een eerder bronbesluit atomair blijft gelden tot
+het uiteindelijke domeineffect; daarvoor blijft de domeinpoort verantwoordelijk.
+
+## Uitgevoerde proeven
+
+Node 26.15.0, beide rondes onder het bestaande hostslot:
+
+- Rode uitgangsmeting op ongewijzigde basisbron: twee geselecteerde tests falen
+  met `ERR_ASSERTION`: kijken en aanvaarden antwoorden voordat de wachtende
+  negatieve broncontrole is afgerond. Selectie: `awaits .* source false`.
+- Nieuwe regressiesuite: 17 geslaagd, 0 gefaald, 0 overgeslagen. Controleert
+  wachten vóór kaart/claim, async true/false/reject, synchrone true/false/fout,
+  ongeldige tokens, ontbrekende optionele bronhook en het bestaande hervatpad.
+- Bestaande `test/linkcap-credential.test.js`: 7 geslaagd, 0 gefaald,
+  0 overgeslagen. Gebruikt de bestaande capabilityimplementatie, ondertekenaar
+  en eenproces-collectieweg; omvat gelijktijdige aanvaarders, herstel na weigering,
+  claimherstel, intrekking en verval.
+
+De nieuwe tests gebruiken de echte `cap-in` met gecontroleerde bron- en
+opslagfixtures. De bestaande suite gebruikt de eenprocesopslag; dit is geen
+PostgreSQL-, HTTP-, browser- of volledige betalingsketenproef. De rode en groene
+logs staan buiten de checkout als `rtg-link-async-source-{red,green,compat}.log`.
+Een afzonderlijk manifest bindt die logs aan commit en bestandshashes.
+
+Reproduceer de groene rondes met:
+
+```sh
+node --test test/linkcap-async-source.test.js
+node --test test/linkcap-credential.test.js
+```
+
+## Relatie met RTG Drop
+
+Dit is een voorwaarde voor een toekomstige actuele Drop-inspectie via Link,
+geen montage ervan. De eerder gebouwde, ongemonteerde inspectieadapter staat
+apart op `codex/rtg-drop-link-inspect-20261227`; hij is niet in deze tak opgenomen.
+De echte montage vereist nog een servergebonden actuele sessiecontext door de
+bestaande Link-keten, exacte ontvanger/revisie/digestcontrole, releasebeleid en
+expliciete aansluiting op de afzonderlijke Bestanden-bevestiging.
+
+Deze wijziging raakt uitsluitend `server/kern/link/cap-in.js`, de nieuwe
+regressietest en dit document. Geen wijziging in auth, Consent, Diner, routes,
+transport, registers, CI of deployments. De oorspronkelijke synthetische
+Drop-beperking blijft gelden.

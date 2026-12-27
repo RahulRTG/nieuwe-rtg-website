@@ -30,10 +30,18 @@ async function openen(token) {
   if (!h) return { fout: 'weg', code: t.code };
   const def = handelingen.haal(h.handeling);
   if (!def) return { fout: 'weg' };
-  if (typeof def.nog === 'function' && !def.nog(h.opdracht)) return { fout: 'weg' };
+  if (typeof def.nog === 'function') {
+    try {
+      if (!await def.nog(h.opdracht)) return { fout: 'weg' };
+    } catch (_) {
+      // Geen code meegeven: bronuitval mag ook geen hervatclaim starten.
+      return { fout: 'bron-onbereikbaar' };
+    }
+  }
   return { code: t.code, cap: h, def };
 }
 const weg = (r) => {
+  if (r.fout === 'bron-onbereikbaar') return { status: 503, error: 'De bron van deze code is niet bereikbaar. Probeer het later opnieuw.' };
   if (r.fout === 'geen-codelaag') return { status: 503, error: 'De codelaag draait hier niet.' };
   if (r.mis) rem.misserGeteld();
   return { status: 404, error: WEG };

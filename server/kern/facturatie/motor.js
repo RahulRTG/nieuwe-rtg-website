@@ -12,13 +12,16 @@ module.exports = (ctx) => {
   const factuurSave = () => typeof save.sleutels === 'function'
     ? save.sleutels(['facturen', 'factuurTeller'])
     : save();
-  function store() {
+  /* Lezen schept niets: op PostgreSQL is een ongevraagde bak een geweigerd antwoord, en dan gaf
+     "Mijn facturen" een fout totdat iemand in het huis de eerste factuur kreeg. */
+  const store = () => (Array.isArray(db.data.facturen) ? db.data : { facturen: [] });
+  function bak() {
     if (!Array.isArray(db.data.facturen)) db.data.facturen = [];
     if (typeof db.data.factuurTeller !== 'number') db.data.factuurTeller = 0;
     return db.data;
   }
   function nummer() {
-    const s = store();
+    const s = bak();
     s.factuurTeller += 1;
     return 'RTG-' + tijdzone.jaarIn() + '-' + String(s.factuurTeller).padStart(6, '0');
   }
@@ -37,7 +40,7 @@ module.exports = (ctx) => {
      het RTMAIL-draaiboek) horen NA de commit: boekVast hieronder roept ze pas
      aan als de opslag de factuur heeft bevestigd. */
   function boekStil(data) {
-    const s = store();
+    const s = bak();
     const verkoper = data.verkoperCode ? findSupplier(data.verkoperCode) : null;
     const btwStd = data.btw != null ? Number(data.btw) : standaardBtw(verkoper);
     let regels = data.regels;

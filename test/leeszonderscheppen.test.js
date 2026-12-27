@@ -1473,3 +1473,22 @@ test('onderneming en concern: zoeken naar wat er niet is schept geen lijst en ge
   assert.ok(e.entiteit, e.error || '');
   assert.equal(c.entiteitAlle().length, 1, 'en een entiteit ook');
 });
+
+/* -------------------------------------------------------------- facturen */
+test('facturen: het overzicht, een onbekende factuur en afboeken scheppen geen boek; boeken wel', async () => {
+  const db = { data: {} }; let bewaard = 0;
+  const f = require('../server/kern/facturatie').maakFacturatie({ db, save: () => { bewaard++; }, crypto: require('node:crypto'),
+    findSupplier: (code) => ({ code, name: 'De Zaak' }), keyVanCodenaam: async () => null });
+
+  assert.deepEqual([f.voorSupplier('ZAAK').verkocht, f.voorLid('lid-1').facturen, f.vind('f-weg')], [[], [], null]);
+  assert.equal((await f.factuurBetaaldVast('f-weg', 'ZAAK', true)).status, 404);
+  assert.equal(f.classificeer('f-weg', 'lid-1', 'zakelijk').status, 404);
+  assert.deepEqual([db.data, bewaard], [{}, 0], 'lezen en weigeren laten de opslag zoals hij was');
+
+  /* TEGENPROEF: de eerste factuur legt het boek aan, met nummer een, en is daarna te lezen. */
+  const r = f.boek({ soort: 'dienst', verkoperCode: 'ZAAK', koper: { key: 'lid-1', naam: 'Rode Vos' }, regels: [{ omschrijving: 'advies', aantal: 1, stuk: 100 }] });
+  assert.match(r.factuur.nummer, /-000001$/);
+  assert.equal(db.data.facturen.length, 1);
+  assert.equal(f.voorSupplier('ZAAK').verkocht.length, 1);
+  assert.equal(f.voorLid('lid-1').facturen.length, 1);
+});

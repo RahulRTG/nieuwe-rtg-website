@@ -42,12 +42,12 @@ const ZAAK = [
 ].map(([p, b, hoort]) => [M + p, b || {}, hoort]).concat([
   ['/api/supplier/pr/overzicht', {}],
   ['/api/supplier/rtmail/inbox', {}], ['/api/supplier/rtmail/verzonden', {}], ['/api/supplier/rtmail/ongelezen', {}], ['/api/supplier/rtmail/concepten', {}],
-  ['/api/supplier/site/mijn', {}], ['/api/supplier/payroll/aangiftes', {}]
+  ['/api/supplier/site/mijn', {}], ['/api/supplier/payroll/aangiftes', {}], ['/api/supplier/facturen/mijn', {}]
 ]);
 /* En wat een lid opent dat bij dezelfde opslag uitkomt: zijn post, zijn aanmeldingen,
    zijn teampostvakken en de onderneming achter een zaak. */
 const LID = ['/api/member/zaakpost', '/api/member/rtmail/adres', '/api/member/rtmail/inbox', '/api/member/rtmail/concepten',
-  '/api/member/rtmail/team/mijn', '/api/onderneming/mijn', '/api/concern/entiteiten', '/api/concern/overzicht'];
+  '/api/member/rtmail/team/mijn', '/api/facturen/mijn', '/api/onderneming/mijn', '/api/concern/entiteiten', '/api/concern/overzicht'];
 
 test('het marketingscherm opent op een lege PostgreSQL-database, en wat erop geschreven wordt overleeft een herstart', { timeout: 240000 }, async () => {
   const pg = await require('./lib/living-world-pg-database')(BRON);

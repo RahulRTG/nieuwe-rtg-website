@@ -356,3 +356,18 @@ bevestigt de opgeslagen gift. Drie kleurmodi op mobiel, tablet en desktop, RTL,
 één Edge en uitsluitend DS/fontstijlen zijn gecontroleerd. De weergavelaag geeft
 ook de native browserbediening de juiste lichte of donkere kleurmodus; het
 datumveld is daarop getoetst. Geen externe bestelling of productiekwalificatie.
+
+### Vervolg: Table, gasten en menu
+
+Table gebruikt de DS-root met drie kleurmodi en één Edge. Gelegenheden zijn
+met het toetsenbord te openen. Edge biedt bewaren en de handelingen bij de
+geopende gelegenheid; de bestaande ledenroutes blijven eigenaar van opslag.
+Het scherm benoemt dat het om persoonlijke planning gaat, zonder reservering
+of uitnodiging. Gasten, dieetwensen en menu blijven bij de gekozen gelegenheid.
+
+De browserketen bewaart via Edge, opent met het toetsenbord, voegt een gast en
+gerecht toe, leest beide na herladen terug en verwijdert alleen de gast. De
+server bevestigt dat het menu behouden blijft. Drie kleurmodi op 390, 820 en
+1440 pixels, RTL, één Edge en uitsluitend DS/fontstijlen zijn gecontroleerd.
+De bestaande domeintests blijven groen. Geen externe reservering, verzending
+of productiekwalificatie wordt hiermee geclaimd.

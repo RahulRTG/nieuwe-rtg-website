@@ -9,7 +9,7 @@ const kaartModule = require('../server/kern/mobiliteit/kaartje');
 const kopie = x => JSON.parse(JSON.stringify(x));
 const sessie = { key: 'reiziger-a', tier: 'rtg' };
 const aanvraag = { vervoerder: 'OV-A', lijnId: 'lijn-1', van: 'a', naar: 'b', product: 'enkel', idem: 'herstel-1' };
-const vanaf = '2027-01-03T10:00:00.000Z';
+const vanaf = '2099-01-03T10:00:00.000Z';
 const afwezig = () => ({ status: 404, code: 'PAY_BOEKING_ONBEKEND', onbekend: true, error: 'Afwezig.' });
 
 function wereld(schijf = { data: { mobKaartjes: [] }, boekingen: {}, volgnummer: 0 }) {
@@ -61,7 +61,7 @@ test('OV-koopherstel: verloren betaalantwoord bewaart oorspronkelijke prijs en g
   const h = w.herstart(); h.prijs(900);
   const r = await koop(h);
   assert.equal(r.ok, true, r.error); assert.equal(r.kaartje.prijs, 250);
-  assert.equal(r.kaartje.geldigVan, '2027-01-03T09:45:00.000Z');
+  assert.equal(r.kaartje.geldigVan, '2099-01-03T09:45:00.000Z');
   assert.equal(r.kaartje.betaaldAt, 1798362312123);
   assert.equal(Object.keys(h.schijf.boekingen).length, 1); assert.equal(h.effecten.laden, 0);
   assert.equal(h.schijf.data.mobKaartjes.length, 1);
@@ -70,7 +70,7 @@ test('OV-koopherstel: verloren betaalantwoord bewaart oorspronkelijke prijs en g
 
 for (const [naam, body, intern] of [
   ['traject', { ...aanvraag, naar: 'c' }, { vanaf }],
-  ['tijdvak', aanvraag, { vanaf: '2027-01-04T10:00:00.000Z' }]
+  ['tijdvak', aanvraag, { vanaf: '2099-01-04T10:00:00.000Z' }]
 ]) test('OV-koopherstel: verloren antwoord mag niet worden omgezet naar ander ' + naam, async () => {
   const w = wereld(); w.verlies(); geenKaart(w, await koop(w));
   const h = w.herstart(), voor = kopie(h.schijf);
@@ -141,7 +141,7 @@ test('OV-koopherstel: verdwenen bron tijdens reserveren mag niet uit oude proces
 });
 
 for (const [naam, wijzig] of [
-  ['tijdvak', a => { a.kaart.geldigTot = '2027-01-05T10:00:00.000Z'; }],
+  ['tijdvak', a => { a.kaart.geldigTot = '2099-01-05T10:00:00.000Z'; }],
   ['versie', a => { a.versie = 999; }]
 ]) test('OV-koopherstel: gewijzigde koopbron na betaling weigert ' + naam, async () => {
   const w = wereld(); w.naBetalen(ctx => { wijzig(Object.values(ctx.db.data.mobKaartAankopen)[0]); ctx.save(); });

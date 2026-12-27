@@ -9,7 +9,7 @@ const kaartModule = require('../server/kern/mobiliteit/kaartje');
 const kopie = x => JSON.parse(JSON.stringify(x));
 const sessie = { key: 'reiziger-a', tier: 'rtg' };
 const aanvraag = { vervoerder: 'OV-A', lijnId: 'lijn-1', van: 'a', naar: 'b', product: 'enkel', idem: 'koop-1' };
-const vertrek = '2027-01-03T10:00:00.000Z';
+const vertrek = '2099-01-03T10:00:00.000Z';
 
 function wereld(staat = { kaarten: [], boekingen: {}, volgnummer: 0 }) {
   const effecten = { bewaren: 0, melden: 0, boeken: 0, laden: 0 };
@@ -66,7 +66,7 @@ for (const [naam, wijziging, intern] of [
   ['ander product', { product: 'retour' }, { vanaf: vertrek }],
   ['andere beginhalte', { van: 'c' }, { vanaf: vertrek }],
   ['andere eindhalte', { naar: 'c' }, { vanaf: vertrek }],
-  ['ander expliciet tijdvak', {}, { vanaf: '2027-01-04T10:00:00.000Z' }]
+  ['ander expliciet tijdvak', {}, { vanaf: '2099-01-04T10:00:00.000Z' }]
 ]) test('OV-herhaalbinding: bewaarde kaart weigert ' + naam, async () => {
   const w = wereld();
   assert.equal((await w.kaartKoop(sessie, aanvraag, { vanaf: vertrek })).ok, true);
@@ -84,7 +84,7 @@ for (const [naam, wijzig] of [
   ['product', k => { k.product = 'retour'; }],
   ['beginhalte', k => { k.van.id = 'c'; }],
   ['eindhalte', k => { k.naar.id = 'c'; }],
-  ['tijdvak', k => { k.geldigVan = '2027-01-04T09:45:00.000Z'; }]
+  ['tijdvak', k => { k.geldigVan = '2099-01-04T09:45:00.000Z'; }]
 ]) test('OV-herhaalbinding: na betaalwacht geen kaart van andere ' + naam, async () => {
   const w = wereld(); w.pauzeer();
   const eerste = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
@@ -102,7 +102,7 @@ for (const [naam, wijzig] of [
 
 for (const [naam, wijziging, intern] of [
   ['traject', { naar: 'c' }, { vanaf: vertrek }],
-  ['tijdvak', {}, { vanaf: '2027-01-04T10:00:00.000Z' }]
+  ['tijdvak', {}, { vanaf: '2099-01-04T10:00:00.000Z' }]
 ]) test('OV-herhaalbinding: twee gelijktijdige aanvragen met ander ' + naam, async () => {
   const w = wereld(); w.pauzeer();
   const eerste = w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
@@ -133,7 +133,7 @@ test('OV-herhaalbinding: dezelfde gelijktijdige opdracht geeft een kaart en een 
 test('OV-herhaalbinding: juiste herhaling bewaart oorspronkelijke prijs, tijdvak en betaalbron', async () => {
   const w = wereld(); const a = await w.kaartKoop(sessie, aanvraag, { vanaf: vertrek });
   const h = w.herladen(); h.prijs(999);
-  for (const intern of [{}, { vanaf: '2027-01-03T11:00:00.000+01:00' }]) {
+  for (const intern of [{}, { vanaf: '2099-01-03T11:00:00.000+01:00' }]) {
     const b = await h.kaartKoop(sessie, aanvraag, intern);
     assert.equal(b.herhaald, true); assert.deepEqual(b.kaartje, a.kaartje);
   }

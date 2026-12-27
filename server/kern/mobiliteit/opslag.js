@@ -54,6 +54,7 @@ const REGISTER = {
   mobReizen:            { soort: 'lijst', wat: 'reizen van een lid, nieuwste eerst' },
   mobHeleReizen:        { soort: 'lijst', wat: 'hele reizen: vlucht, ritten en kaartjes als een geheel' },
   mobKaartjes:          { soort: 'lijst', wat: 'kaartjes en abonnementen' },
+  mobKaartAankopen:     { soort: 'kaart', wat: 'open koopvoorwaarden vóór kaartuitgifte; Pay bewaart de betaling' },
   mobKaartToegang:      { soort: 'kaart', wat: 'hash-only codes van vervoerbewijzen (./kaarttoegang)' },
   mobPendels:           { soort: 'lijst', wat: 'pendeldiensten van een werkgever' },
   mobOvereenkomsten:    { soort: 'lijst', wat: 'overeenkomsten met een vervoerder' },

@@ -23,11 +23,11 @@
 const { PRODUCTEN } = require('./geldigheid');
 
 const { maakSleutel } = require('../../db/economische-identiteit');
-const { bevestigdeBoeking } = require('./betaalbewijs');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, id, schoon, nu, codenaamVan, haversine, pay,
+  const { crypto, id, schoon, nu, codenaamVan, haversine,
     findSupplier, ovPrijsVan, modAan, magVerkopen, notify, opslag } = ctx;
+  const koop = require('./kaartkoop')(ctx);
 
   function ensureKaartjes() {
     opslag.bak('mobKaartjes');
@@ -93,62 +93,12 @@ module.exports = (ctx) => {
        was er betaald zonder kaartje (scripts/lib/voltooi/ov.js). */
     const aankoopId = body.idem ? 'kt' + crypto.createHash('sha256')
       .update(codenaam + '\u0000' + schoon(body.idem, 60)).digest('hex').slice(0, 16) : id('kt');
-    const traject = (h) => (h ? h.id : null);
-    const binding = { key: session.key, vervoerder: zaak.code, lijnId: lijn.id, product,
-      van: traject(van), naar: traject(naar), vanaf: intern.vanaf ? start.toISOString() : null };
-    const metHerhaalsleutel = Boolean(body.idem);
-    // Dezelfde vergelijking vóór en na betaalwacht. Een kaart van een andere
-    // aanvraag mag nooit via de projectie als geslaagde herhaling uitlekken.
-    const herhaal = () => {
-      const al = metHerhaalsleutel ? kaartMet(aankoopId) : null;
-      if (!al) return null;
-      return ['key', 'vervoerder', 'lijnId', 'product'].every(v => al[v] === binding[v]) &&
-        traject(al.van) === binding.van && traject(al.naar) === binding.naar &&
-        (!binding.vanaf || al.geldigVan === binding.vanaf)
-        ? { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(al, true) }
-        : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere aankoop.' };
-    };
-    const eerder = herhaal();
-    if (eerder) return eerder;
     const rek = 'lid:' + codenaam;
     // id voor de boeking (hierboven), sleutel eraan: zie ./abonnement.js
     const beweging = { van: rek, naar: 'partner:' + zaak.code, centen: prijs, soort: 'ovkaart',
       oms: p.naam + ' · ' + lijn.naam + (van ? ' · ' + van.naam + ' - ' + naar.naam : ''), ref: aankoopId,
       economischeSleutel: maakSleutel('pay-handeling', body.idem
         ? ['ovkaart', codenaam, schoon(body.idem, 60)] : ['ovkaart', aankoopId]) };
-    const onbevestigd = () => ({ status: 503, error: 'De betaling is niet bevestigd. Hervat dezelfde aankoop.' });
-    const geweigerd = r => r?.error && r.ok !== true && !r.boeking;
-    let b;
-    try {
-      // Pay herkent een eerdere boeking vóór de saldotoets. Eerst opladen zou
-      // na een verloren ontvangst een tweede financiële handeling starten.
-      b = await pay.boekAsync(beweging);
-      if (b?.status === 402 && geweigerd(b)) {
-        // De motor-guard kan bij een mislukte lookup óók 402 geven. Alleen
-        // de bestaande leesdeur onderscheidt bewezen afwezigheid van uitval.
-        const bekend = await pay.boekBekend(beweging);
-        if (bevestigdeBoeking(bekend, beweging)) b = bekend;
-        else {
-          if (bekend?.status !== 404 || bekend.code !== 'PAY_BOEKING_ONBEKEND' ||
-              bekend.onbekend !== true || !geweigerd(bekend)) return onbevestigd();
-          const tekort = prijs - pay.saldoVan(rek);
-          if (tekort > 0) {
-            const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
-              idem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : undefined });
-            if (geweigerd(l)) return { status: l.status || 402, error: l.error };
-            if (l?.ok !== true || l.error) return onbevestigd();
-          }
-          b = await pay.boekAsync(beweging);
-        }
-      }
-    } catch (_) { return onbevestigd(); }
-    if (geweigerd(b)) return { status: b.status || 400, error: b.error };
-    const bewijs = bevestigdeBoeking(b, beweging);
-    if (!bewijs) return onbevestigd();
-    // een gelijktijdige herhaling kan tijdens het boeken al zijn afgerond
-    const intussen = herhaal();
-    if (intussen) return intussen;
-
     const k = {
       id: aankoopId,
       key: session.key, codenaam,
@@ -159,14 +109,15 @@ module.exports = (ctx) => {
       geldigVan: start.toISOString(),
       geldigTot: new Date(start.getTime() + p.urenGeldig * 3600 * 1000).toISOString(),
       overeenkomst: mag.overeenkomst ? mag.overeenkomst.id : null,
-      validaties: [], terugbetaald: null, gekocht: nu(), boekingRef: bewijs.id, betaaldAt: bewijs.at
+      validaties: [], terugbetaald: null, gekocht: nu()
     };
-    opslag.bak('mobKaartjes').push(k);
-    save();
-    notify(session.key, { icon: 'ticket', title: 'RTG OV',
-      body: p.naam + ' voor ' + lijn.naam + ' staat in uw app.', scope: 'ov' });
+    const uit = await koop({ kaart: k, beweging, vanaf: intern.vanaf ? start.toISOString() : null,
+      laadIdem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : null });
+    if (uit.error) return uit;
+    if (!uit.herhaald) notify(uit.kaart.key, { icon: 'ticket', title: 'RTG OV',
+      body: p.naam + ' voor ' + uit.kaart.lijnNaam + ' staat in uw app.', scope: 'ov' });
     // via ctx: ./kaartje-beeld wordt NA deze module gemount (late binding)
-    return { ok: true, kaartje: ctx.kaartBeeld(k, true) };
+    return { ok: true, ...(uit.herhaald ? { herhaald: true } : {}), kaartje: ctx.kaartBeeld(uit.kaart, true) };
   }
 
   return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop };

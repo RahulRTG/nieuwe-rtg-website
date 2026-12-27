@@ -50,6 +50,10 @@ module.exports = (ctx) => {
     const houd = reizen.filter(r => !r || r.key !== key);
     if (houd.length !== reizen.length) opslag.zetBak('mobReizen', houd);
     opslag.zetBak('mobHeleReizen', opslag.bak('mobHeleReizen').filter(r => !r || r.key !== key));
+    // Open koopvoorwaarden mogen na vergeten geen kaart meer uitgeven.
+    // Pay behoudt zijn eigen betaalbron; we reconstrueren deze aankoop niet.
+    const aankopen = opslag.bak('mobKaartAankopen');
+    for (const [id, a] of Object.entries(aankopen)) if (a?.kaart?.key === key) delete aankopen[id];
     const fav = opslag.bak('mobFavorieten');
     const plekken = Array.isArray(fav[key]) ? fav[key].length : 0;
     delete fav[key];

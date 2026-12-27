@@ -80,6 +80,22 @@ test('een concept blijft staan tot het verstuurd wordt, en is dan weg uit de lad
   assert.ok(inbox.berichten.some(m => m.onderwerp === 'Eerste'), 'B heeft het');
 });
 
+/* `was` is wat het scherm het laatst zag. Zo gaat een tekst die nog meekomt als iemand de
+   bladzijde verlaat, nooit over die van een ander heen. */
+test('met `was` erbij wordt een concept alleen bewaard als er nog staat wat u zag', async () => {
+  const c = (await post('/api/member/rtmail/concept/bewaar', { naar: bAdres, onderwerp: 'Samen', tekst: 'een' }, aTok)).concept;
+  const zet = async (b) => { const r = await api('/api/member/rtmail/concept/bewaar', { id: c.id, ...b }, aTok); return [r.status, (await r.json()).error || 'bewaard']; };
+  const staat = async () => { const x = (await post('/api/member/rtmail/concepten', {}, aTok)).concepten.find((y) => y.id === c.id); return [x.onderwerp, x.tekst]; };
+  assert.deepEqual(await zet({ tekst: 'twee', was: c }), [200, 'bewaard']);
+  assert.deepEqual(await zet({ tekst: 'twee', was: c }), [200, 'bewaard'], 'hetzelfde nog eens: het staat er al');
+  await zet({ tekst: 'van een ander' });
+  const nee = await zet({ onderwerp: 'Anders', tekst: 'drie', was: { ...c, tekst: 'twee' } });
+  assert.equal(nee[0], 409);
+  assert.match(nee[1], /intussen op een andere plek gewijzigd/);
+  assert.deepEqual(await staat(), ['Samen', 'van een ander'], 'er is niets half bewaard');
+  await post('/api/member/rtmail/concept/weg', { id: c.id }, aTok);
+});
+
 test('een concept zonder ontvanger wordt niet verstuurd', async () => {
   const c = await post('/api/member/rtmail/concept/bewaar', { onderwerp: 'Zonder', tekst: 'x' }, aTok);
   const v = await post('/api/member/rtmail/concept/verstuur', { id: c.concept.id }, aTok);

@@ -61,7 +61,10 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
   }
 
   /* ---------- concepten ---------- */
-  function bewaar(adres, { id, naar, onderwerp, tekst, antwoordOp, plan } = {}) {
+  /* `was` is wat het scherm het laatst zag. Staat er nu iets anders, dan schreef iemand er
+     intussen in en gaat deze tekst daar niet overheen. Staat er al wat u stuurt, dan is het goed. */
+  const ANDER = { status: 409, error: 'Dit concept is intussen op een andere plek gewijzigd. Uw tekst is niet bewaard. Wilt u hem ervoor in de plaats, druk dan op Bewaren.' };
+  function bewaar(adres, { id, naar, onderwerp, tekst, antwoordOp, plan, was } = {}) {
     const eigen = busVan(adres);
     if (!eigen) return { error: 'Dit postvak is niet te bepalen.' };
     if (id && !kijk().concepten.some(x => x.id === id && x.bus === eigen)) return { error: 'Dit concept bestaat niet in dit postvak.' };
@@ -73,9 +76,12 @@ module.exports = ({ db, save, crypto, rtmail, vrij, teamOpAdres }) => {
       c = { id: rid(), bus: eigen, van: adres, at: nu() };
       s.concepten.unshift(c);
     }
-    if (naar !== undefined) c.naar = rtmail.normAdres(naar);
-    if (onderwerp !== undefined) c.onderwerp = kap(onderwerp, 160);
-    if (tekst !== undefined) c.tekst = kap(tekst, 8000);
+    const nieuw = {};
+    if (naar !== undefined) nieuw.naar = rtmail.normAdres(naar);
+    if (onderwerp !== undefined) nieuw.onderwerp = kap(onderwerp, 160);
+    if (tekst !== undefined) nieuw.tekst = kap(tekst, 8000);
+    if (id && was && Object.keys(nieuw).some(k => ![was[k] || '', nieuw[k] || ''].includes(c[k] || ''))) return ANDER;
+    Object.assign(c, nieuw);
     if (antwoordOp !== undefined) c.antwoordOp = String(antwoordOp || '') || null;
     if (plan !== undefined) {
       if (!plan) c.plan = null;

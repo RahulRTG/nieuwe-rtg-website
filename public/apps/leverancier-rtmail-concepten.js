@@ -11,10 +11,13 @@
    TERUGGAAN GOOIT NIETS WEG. De knop naar de lijst is de gewone weg eruit, dus wat u
    wijzigde wordt dan eerst bewaard, en de lijst zegt dat. Lukt het niet, of schreef een
    ander scherm intussen in hetzelfde concept, dan blijft het open met de reden.
+   De terugknop van de telefoon, verversen of een andere bladzijde gaan niet langs die knop:
+   dan gaat uw tekst nog mee in een verzoek dat de bladzijde overleeft (`verlaat`).
    Deelt $, esc, api, tijd, langTijd, schakelBalk, bindBalk, laad en MAP met
    leverancier-rtmail.html; die pagina roept hier toon(), teller() en vanAdres() aan. */
 (function () {
   'use strict';
+  var niets = function () {}, verlaat = niets;
   var aantal = 0, WEG = 'Dat concept staat er niet meer: het is verstuurd of weggegooid.';
   /* Een weggevallen verbinding meldt de browser als TypeError, met een Engelse zin. */
   var reden = function (e) {
@@ -79,12 +82,17 @@
     var veld = function () { return { id: c.id, naar: $('#cNaar').value.trim(), onderwerp: $('#cOnd').value.trim(), tekst: $('#cTxt').value.trim() }; };
     var vraag = function (aan) { $('#cZeker').hidden = !aan; $('#cKnoppen').hidden = aan; $(aan ? '#cNee' : '#cWeg').focus(); };
     /* Wat er het laatst bewaard is: `bewaard` zoals het in de velden stond, `stand` zoals de server
-       het heeft. Zo ziet dit scherm of u iets wijzigde, en of een ander dat deed. */
+       het heeft. Zo ziet dit scherm of u iets wijzigde, en de server met `was` of een ander dat
+       deed: dan gaat uw tekst daar niet vanzelf overheen (server/kern/rtmail-schrijf.js). */
     var bewaard = JSON.stringify(veld()), stand = c;
-    var bewaar = async function (meer) {
+    var bewaar = async function (meer, hoe) {
       var v = veld();
-      stand = (await api('concept/bewaar', Object.assign({}, v, meer))).concept;
+      stand = (await api('concept/bewaar', Object.assign({}, v, meer), hoe)).concept;
       bewaard = JSON.stringify(v);
+    };
+    /* Een gepland bericht blijft dan zoals het was: het zou half af weggaan op zijn moment. */
+    verlaat = function () {
+      if (!stand.plan && JSON.stringify(veld()) !== bewaard) bewaar({ was: stand }, { keepalive: true }).catch(niets);
     };
     /* Een handeling tegelijk: twee keer drukken verstuurt niet twee keer, en haalt de lijst niet
        twee keer op. De velden liggen dan ook stil, want wat u nog zou typen, ging niet meer mee.
@@ -102,23 +110,19 @@
     $('#terug').addEventListener('click', async function () {
       if (JSON.stringify(veld()) === bewaard) { doe(toon); return; }
       if (await doe(async function () {
-        /* Alleen het nummer sturen wijzigt geen letter en geeft terug wat er nu staat. Schreef een
-           ander scherm er iets in, dan gaat uw tekst daar niet vanzelf overheen. */
+        /* Alleen het nummer sturen wijzigt geen letter en geeft terug wat er nu staat. */
         var nu = (await api('concept/bewaar', { id: c.id })).concept;
-        if (['naar', 'onderwerp', 'tekst'].some(function (k) { return nu[k] !== stand[k]; })) {
-          throw new Error('Dit concept is intussen op een andere plek gewijzigd. Uw tekst is niet bewaard. Wilt u hem ervoor in de plaats, druk dan op Bewaren.');
-        }
         /* De lijst openen verstuurt wat gepland en aan de beurt is (server/routes/rtmail-schrijf.js).
            Een tekst waar u nog aan werkt gaat niet mee: dan gaat het moment eraf. */
         var beurt = nu.plan && Date.parse(nu.plan) < Date.parse(nu.gewijzigd) + 60000;
-        await bewaar(beurt ? { plan: null } : {});
+        await bewaar(Object.assign({ was: stand }, beurt ? { plan: null } : {}));
         await toon(null, 'Uw wijziging is bewaard.' + (stand.tekst ? '' : ' Het bericht is leeg.') + (!nu.plan ? '' : beurt
           ? ' Het bericht stond gepland op ' + langTijd(nu.plan) + ' en is niet verstuurd, want u was er nog mee bezig. Verstuur het zelf als het klaar is.'
           : ' Dit bericht gaat op ' + langTijd(nu.plan) + ' zo weg.'));
       })) return;
       $('#cUitweg').hidden = false; $('#terug').focus();
     });
-    $('#cLaat').addEventListener('click', function () { doe(toon); });
+    $('#cLaat').addEventListener('click', function () { verlaat = niets; doe(toon); });
     $('#cBewaar').addEventListener('click', function () { doe(async function () { await bewaar(); $('#cStand').textContent = 'Bewaard.'; }); });
     $('#cVerstuur').addEventListener('click', function () {
       doe(async function () {
@@ -137,5 +141,6 @@
 
   /* Stond het postvak al open, dan verandert alleen het adres en laadt de pagina niet opnieuw. */
   window.addEventListener('hashchange', function () { if (/^#concept/.test(location.hash)) laad(); });
+  window.addEventListener('pagehide', function () { if ($('#cTxt')) verlaat(); });
   window.RTGConcepten = { naam: naam, teller: teller, toon: toon, vanAdres: vanAdres };
 })();

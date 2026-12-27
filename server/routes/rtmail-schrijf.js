@@ -37,8 +37,8 @@ module.exports = (kern) => {
       if (!a) return geen(res);
       const b = body(req);
       const r = rtmailSchrijf.bewaar(a, { id: b.id, naar: b.naar, onderwerp: b.onderwerp,
-        tekst: b.tekst, antwoordOp: b.antwoordOp, plan: b.plan });
-      if (r.error) return fout(res, r);
+        tekst: b.tekst, antwoordOp: b.antwoordOp, plan: b.plan, was: b.was });
+      if (r.error) return r.status ? res.status(r.status).json({ error: r.error }) : fout(res, r);
       res.json(r);
     });
 

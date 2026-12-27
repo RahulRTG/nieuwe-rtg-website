@@ -28,6 +28,7 @@ const EENHEID = require('../kern/geld/eenheid');
 module.exports = (sctx) => {
   const { app, save, schoon, werkPoort, log, eigenVeld, kern } = sctx;
   const euro = (c) => (Number(c || 0) / 100).toFixed(2);
+  const { entiteitKeuze, alGekoppeld } = require('./entiteitbeeld')(sctx);
 
   /* Wie de werkruimte beheert, zet de grens -- maar nooit zijn EIGEN grens: een
      versmalling die de versmalde zelf kan weghalen, versmalt niets. */
@@ -70,8 +71,10 @@ module.exports = (sctx) => {
     }
     const e = kern.concernWerk.entiteitVind(id);
     if (!e || e.eigenaar !== g.l.rtgKey) return res.status(404).json({ error: 'Deze entiteit staat niet op uw naam.' });
-    const omgehangen = !!g.w.entiteitId && g.w.entiteitId !== e.id;
-    if (g.w.entiteitId !== e.id) sctx.entiteitLos(g.w);
+    /* Zij hangt er al aan: er verandert niets, dus ook geen journaalregel. */
+    if (g.w.entiteitId === e.id) return res.json(alGekoppeld(g));
+    const omgehangen = !!g.w.entiteitId;
+    sctx.entiteitLos(g.w);
     g.w.entiteitId = e.id;
     log(g.w, g.l, 'entiteit-gekoppeld', e.id);
     save();
@@ -103,19 +106,6 @@ module.exports = (sctx) => {
     const rtg = kern.werkBankpadStand();
     return rtg.aan ? { wijze: 'rekening', gekozen: 'rekening', reden: null }
       : { wijze: 'extern', gekozen: 'rekening', reden: 'RTG heeft betalen via RTG Rekening uitgezet; tot het weer aan staat, wordt buiten RTG betaald.' };
-  }
-
-  /* Aan welke entiteit deze werkruimte hangt, en uit welke wie er kijkt kan kiezen: alleen die op
-     ZIJN naam. Van een entiteit van een ander zegt dit dat hij er hangt, en niet hoe hij heet. */
-  function entiteitKeuze(g) {
-    const key = g.directie ? null : g.l.rtgKey, keuzes = key ? kern.concernWerk.entiteitKeuzes(key) : [];
-    const eigen = keuzes.find(x => x.id === g.w.entiteitId) || null;
-    return { gekoppeld: !!g.w.entiteitId, huidig: eigen ? eigen.id : null, naam: eigen ? eigen.naam : null, keuzes,
-      uitleg: eigen ? 'Deze werkruimte hangt aan uw entiteit ' + eigen.naam + '.'
-        : g.w.entiteitId ? sctx.wieMaaktLos(g.w) || 'Deze werkruimte hangt aan een entiteit van een ander. Alleen de eigenaar daarvan kan haar omhangen of losmaken.'
-        : !key ? 'Niet gekoppeld. Koppelen doet een lid dat aan zijn eigen RTG-account hangt.'
-        : keuzes.length ? 'Niet gekoppeld. Kies hieronder uw entiteit.'
-        : 'Niet gekoppeld, en u heeft nog geen entiteit. Die maakt u in Concern.' };
   }
 
   /* De grendel op het bedrag. Null is door; een object is de weigering. */

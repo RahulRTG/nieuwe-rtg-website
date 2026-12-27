@@ -37,7 +37,7 @@ const klok = require('./klok');
 
 /* Welke journalen, hoe ze als ankerbare rij gelezen worden en hun bewaring:
    ./ankerjournalen.js. De handtekening: ./ankerzegel.js. */
-const { JOURNALEN, BEWARING, zegelRij } = require('./ankerjournalen');
+const { JOURNALEN, BEWARING, zegelRij, boardroomPunt } = require('./ankerjournalen');
 const { zaadUit, sleutelpaar, kanoniek, teTekenen, DOEL } = require('./ankerzegel');
 const { maakHerstel, tijdvakVan } = require('./ankerherstel');
 
@@ -57,30 +57,16 @@ function maakAnkerdienst({ db, nu, sleutel, omgeving }) {
     return paar;
   }
 
-  /* De koppen van de per-lid journalen samengevat tot één punt. Zie de uitleg
-     bij JOURNALEN: niet duizend ankers, maar één dat over alle duizend gaat. */
-  function boardroomPunt() {
-    const bak = (db.data && db.data.ledenBoardLog) || {};
-    const koppen = [];
-    for (const lid of Object.keys(bak).sort()) {
-      const p = verankerPunt(bak[lid]);
-      if (p) koppen.push(lid + ':' + p.nr + ':' + p.hash);
-    }
-    if (!koppen.length) return null;
-    return { nr: koppen.length, hash: crypto.createHash('sha256').update(koppen.join('|')).digest('hex').slice(0, 32),
-      at: new Date(tijd()).toISOString(), samenvatting: 'gezamenlijke kop over ' + koppen.length + ' boardroom-journalen' };
-  }
-
   /* Het blok dat naar buiten moet. Geef dit aan een gescheiden systeem; bewaar
      het NIET alleen hier, want dan ankert het niets. */
   const herstel = maakHerstel({ omgeving: env });
 
   function blok() {
-    const punten = {};
+    const punten = {}, at = new Date(tijd()).toISOString();
     for (const [naam, haal] of Object.entries(JOURNALEN))
       punten[naam] = herstel.punt(naam, verankerPunt(haal(data())));
-    punten.ledenBoardLog = boardroomPunt();
-    const kaal = { at: new Date(tijd()).toISOString(), punten };
+    punten.ledenBoardLog = boardroomPunt(data(), at);
+    const kaal = { at, punten };
     const zegel = crypto.createHash('sha256').update(JSON.stringify(kaal)).digest('hex').slice(0, 32);
     const uit = Object.assign({}, kaal, { zegel });
     const p = eigenPaar();

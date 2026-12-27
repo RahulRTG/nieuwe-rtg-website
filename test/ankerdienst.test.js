@@ -99,7 +99,7 @@ test('de boardroom-journalen krijgen EEN gezamenlijke kop, geen duizend ankers',
   vul(o.db.data.ledenBoardLog['user-2'], 3, 'b');
 
   const b = o.dienst.blok();
-  assert.equal(b.punten.ledenBoardLog.nr, 2, 'twee journalen, een punt');
+  assert.equal(b.punten.ledenBoardLog.nr, 1000005, 'het nummer telt de regels (2 + 3) en niet de leden');
   assert.match(b.punten.ledenBoardLog.samenvatting, /2 boardroom-journalen/);
 
   // een regel uit EEN lid-journaal verandert de gezamenlijke hash
@@ -227,4 +227,81 @@ test('P1-3c: het API-spoor staat in het blok, en kopafknipping of herzegelen val
   o.db.data.apiSpoor = JSON.parse(JSON.stringify(bewaard));
   o.db.data.apiSpoor.commandJournaal.splice(-3);
   assert.equal(o.dienst.reken(buiten).ok, false);
+});
+
+/* ---------------------------------------------------------------------------
+   DE GEZAMENLIJKE KOP VAN DE BOARDROOMS BIJ DE TWEEDE MACHINE. Die neemt alleen
+   een blok aan dat vooruit gaat: een lager nummer, of hetzelfde nummer met een
+   andere hash, is een teruggang. Het nummer was het AANTAL leden met een
+   journaal. Na de wissing van een lid, en al na een tweede schakeling van
+   dezelfde persoon, ging er daarom geen enkel blok meer uit.
+   ------------------------------------------------------------------------- */
+const fs = require('fs'), os = require('os'), path = require('path');
+const { maakOntvanger } = require('../scripts/ankerontvanger');
+const { sleutelpaar, teTekenen } = require('../server/lib/ankerzegel');
+const boardroom = require('../server/kern/lidboard/journaal');
+
+function metTweedeMachine(t) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-boardpunt-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const o = getekend(), ontvanger = maakOntvanger({ map });
+  const j = boardroom.maakJournaal({ db: o.db, save: () => {} });
+  const schakel = (lid) => j.noteer(lid, [{ id: 'salon', naam: 'De Salon', van: true, naar: false }], { door: 'lid' });
+  const breng = (blok) => ontvanger.neemAan({ blok: blok || o.dienst.blok() });
+  return Object.assign(o, { j, schakel, breng });
+}
+/* Een blok zoals de vorige versie het maakte: het nummer is het aantal leden. */
+function oudBlok(o, nr, hash) {
+  const blok = o.dienst.blok(), punt = blok.punten.ledenBoardLog;
+  blok.punten.ledenBoardLog = { nr, hash: hash || (punt && punt.hash), at: blok.at, samenvatting: 'zoals het was' };
+  const { prive } = sleutelpaar(ZAAD);
+  blok.handtekening.waarde = crypto.sign(null, teTekenen(blok), prive).toString('base64');
+  return blok;
+}
+
+test('de tweede machine neemt elk blok aan als leden schakelen en als een lid zijn gegevens laat verwijderen', (t) => {
+  const o = metTweedeMachine(t);
+  let vorig = null;
+  const stap = (wat, doe) => {
+    doe();
+    const uit = o.breng(), punt = o.dienst.blok().punten.ledenBoardLog;
+    assert.equal(uit.status, 200, wat + ': ' + (uit.error || ''));
+    if (vorig) assert.ok(punt.nr > vorig.nr, wat + ': een andere kop hoort een hoger nummer te krijgen');
+    if (vorig) assert.notEqual(punt.hash, vorig.hash, wat);
+    vorig = punt;
+  };
+  stap('de eerste schakeling', () => { o.schakel('lid-a'); });
+  stap('dezelfde persoon schakelt nog eens', () => { o.schakel('lid-a'); });
+  stap('twee anderen schakelen', () => { o.schakel('lid-b'); o.schakel('lid-c'); o.schakel('lid-c'); });
+  stap('een lid met een regel gaat weg', () => { o.j.wis('lid-b'); });
+  stap('een lid met meer regels gaat weg', () => { o.j.wis('lid-a'); });
+  stap('de laatste gaat weg', () => { o.j.wis('lid-c'); });
+  stap('daarna komt er een nieuw lid', () => { o.schakel('lid-d'); });
+  assert.ok(!/lid-[abc]/.test(JSON.stringify(o.db.data.ledenBoardLog)), 'van wie wegging blijft geen sleutel staan');
+
+  /* TEGENPROEF: wie zonder wissing een journaal of de nieuwste regel weghaalt, valt op. */
+  for (const lid of ['lid-d', 'lid-e']) { o.schakel(lid); o.schakel(lid); }
+  assert.equal(o.breng().status, 200);
+  const heel = JSON.stringify(o.db.data.ledenBoardLog);
+  delete o.db.data.ledenBoardLog['lid-e'];
+  assert.equal(o.breng().status, 409, 'een journaal dat buiten een wissing om verdwijnt');
+  o.db.data.ledenBoardLog = JSON.parse(heel);
+  o.db.data.ledenBoardLog['lid-d'].shift();
+  assert.equal(o.breng().status, 409, 'een afgeknipte kop');
+});
+
+test('een tweede machine die nog het oude nummer bewaart, neemt het eerste nieuwe blok gewoon aan', (t) => {
+  /* Drie standen waarin hij voor deze wijziging geen blok meer aannam. */
+  const gevallen = {
+    'van de vijf leden met een journaal zijn er twee weggegaan': [5, ['lid-a', 'lid-b', 'lid-c']],
+    'evenveel leden, maar iemand schakelde nog eens': [2, ['lid-a', 'lid-b', 'lid-b']],
+    'het enige lid met een journaal is weg': [1, []],
+  };
+  for (const [wat, [nr, schakelingen]] of Object.entries(gevallen)) {
+    const o = metTweedeMachine(t);
+    assert.equal(o.breng(oudBlok(o, nr, 'a'.repeat(32))).status, 200, 'het oude blok ligt er');
+    for (const lid of schakelingen) o.schakel(lid);
+    const uit = o.breng();
+    assert.equal(uit.status, 200, wat + ': ' + (uit.error || ''));
+  }
 });

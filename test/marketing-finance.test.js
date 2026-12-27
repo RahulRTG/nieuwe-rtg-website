@@ -203,3 +203,21 @@ test('12. wie de herinneringen afwijst en nog eens klikt, krijgt eerst de factur
   assert.deepEqual(drie.ids.slice(0, 5), ['f15', 'f16', 'f17', 'f18', 'f19'], 'en daarna het langst geleden afgewezene');
   assert.deepEqual([twee.ids.length, drie.ids.length], [20, 20], 'er valt niets af');
 });
+
+/* De handelsketen zet `koperVoldaanOp` op een factuur zodra de koper meldt dat hij heeft
+   betaald. Afboeken doet alleen de verkoper, dus de factuur blijft open. Tot 27 december
+   2026 maande de Chaser die koper dan alsnog. */
+test('13. meldde de koper dat hij heeft voldaan, dan krijgt hij geen herinnering en leest de verkoper wat hij kan doen', () => {
+  const rij = (id, extra) => ({ id, nummer: 'F-' + id, totaal: 240, betaald: false, datum: '2026-11-15', vervaldatum: '2026-12-01',
+    verkoper: { code: 'ZAAK' }, koper: { supplierCode: 'BUUR', codenaam: 'Buur' }, ...extra });
+  const facturen = [rij('1', { koperVoldaanOp: '2026-12-10T09:00:00.000Z' }), rij('2'),
+    rij('3', { koperVoldaanOp: '2026-12-10T09:00:00.000Z', herinneringen: [{ datum: '2026-12-02' }] })];
+  const { open } = require('../server/opzet/kanalentoegang-finance')({ db: () => ({ data: { facturen } }) }).financeStand('ZAAK', NU);
+  assert.deepEqual(open.map((f) => f.koperVoldaanOp), ['2026-12-10T09:00:00.000Z', undefined, '2026-12-10T09:00:00.000Z'], 'de ingang geeft de melding door');
+  const { m, balie } = wereld({ open });
+  const r = m.finance.herinneringen('ZAAK', NU);
+  assert.deepEqual(balie().map((v) => v.factuur.id), ['2'], 'tegenproef: wie niets meldde wel');
+  assert.deepEqual([r.gemaakt, r.overgeslagen], [1, 2]);
+  assert.equal(r.waarom, '2 overgeslagen: 1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en zet de factuur dan bij Facturen op betaald); ' +
+    '1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en leg de betaling dan vast in Werk OS).', 'een factuur met een herinnering uit Werk OS handelt u ook daar af');
+});

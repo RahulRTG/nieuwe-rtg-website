@@ -11,7 +11,7 @@
    routes/supplier/marketing-uitgangen.js. */
 'use strict';
 const tijdzone = require('../tijdzone');
-const { vervallen } = require('./finance');
+const { vervallen, waarAfboeken } = require('./finance');
 const { LOPEND } = require('./delivery');
 const { euro, dag } = require('./woorden');
 const { andereVraag, kaal } = require('./balie-vraag');
@@ -34,12 +34,16 @@ const aanvraag = (nu, v, nog) => (!andereVraag(v, nu) ? null
   : aangehaald('de vraag in de Mall is nu: ', nu.omschrijving, (nog.plek ? ', in ' + nog.plek : '') + (nog.wanneer ? ', op ' + dag(nog.wanneer) : '') +
     (nog.budget ? ', budget ' + euro(nog.budget) : '') + '; er is niets geplaatst. Lees uw reactie na'));
 
-/* Een betalingsherinnering: er is nog iets vervallen, het bedrag is hetzelfde, en er
-   ging sinds het voorstel geen herinnering van een ander uit. */
+/* Een betalingsherinnering: er is nog iets vervallen, de koper meldde niet dat hij heeft
+   voldaan, het bedrag is hetzelfde, en er ging sinds het voorstel geen herinnering van een
+   ander uit. */
 function herinnering(nog, v, nu) {
   const f = v.factuur || {}, naam = 'factuur ' + (f.nummer || '');
   const rijp = vervallen(nog, tijdzone.datumIn(nu));
   if (!rijp) return 'van ' + naam + ' is niets meer vervallen; er is niets klaargezet';
+  if (nog.koperVoldaanOp) {
+    return 'de koper meldde op ' + dag(tijdzone.datumVan(nog.koperVoldaanOp)) + ' dat hij ' + naam + ' heeft voldaan; er is niets klaargezet. Kijk na of het geld binnen is en ' + waarAfboeken(nog);
+  }
   if (nog.laatsteHerinnering && nog.laatsteHerinnering >= tijdzone.datumIn(new Date(v.op))) {
     return 'voor ' + naam + ' ging op ' + dag(nog.laatsteHerinnering) + ' al een herinnering uit via Werk OS; er is niets klaargezet';
   }

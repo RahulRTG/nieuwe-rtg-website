@@ -12,7 +12,9 @@
    hebben, een betaalafspraak in termijnen hebben, of een deel betwisten; dat
    houdt Werk OS bij op de factuur. `totaal` en `posten` komen daarom uit dezelfde
    lezing als de debiteurenlijst (kern/facturatie/posten.js). `historie` zegt dat de
-   gewone afboeking deze factuur weigert (kern/facturatie/afboeken.js). */
+   gewone afboeking deze factuur weigert (kern/facturatie/afboeken.js). Meldde de koper
+   zelf dat hij heeft voldaan, dan staat dat moment er als `koperVoldaanOp` bij; de
+   factuur blijft open tot de verkoper hem afboekt. */
 'use strict';
 const { nu: klokNu } = require('../lib/klok');
 const tijdzone = require('../kern/tijdzone');
@@ -37,7 +39,8 @@ function openFactuur(f, z) {
     vervaldatum: posten.map((p) => p.vervaldatum).filter(Boolean).sort()[0] || null,
     beoordelen: alle.some((p) => p.regelingStand === 'herbeoordelen'),
     historie: [f.afwikkelingen, f.betaalregelingen, f.herinneringen].some((h) => h && h.length),
-    laatsteHerinnering: (f.herinneringen || []).map((h) => String((h && h.datum) || '')).sort().pop() || null };
+    laatsteHerinnering: (f.herinneringen || []).map((h) => String((h && h.datum) || '')).sort().pop() || null,
+    ...(f.koperVoldaanOp ? { koperVoldaanOp: f.koperVoldaanOp } : {}) };
 }
 
 module.exports = (bronnen) => ({

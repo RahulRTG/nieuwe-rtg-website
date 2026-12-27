@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-27",
-    "commit": "aee4dd1107"
+    "commit": "e6c7240f4"
   },
   "bronnen": {
     "schermroutes": {
@@ -10784,21 +10784,21 @@
         "/api/vak"
       ],
       "zonderServer": false,
-      "inkomend": 20,
+      "inkomend": 21,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
         "public/apps/appcel.html",
         "public/apps/appstore-dossier.html",
         "public/apps/bestellen.html",
+        "public/apps/mijnmall-aanvragen.js",
         "public/apps/mijnmall.html",
         "public/apps/mijnmall.js",
         "public/apps/rtg.html",
         "public/apps/wonen.js",
         "public/shared/appstore-maker.js",
         "public/shared/rosapps.js",
-        "public/shared/split.js",
-        "server/kern/afdelingen/kantoorleven.js"
+        "public/shared/split.js"
       ]
     },
     {
@@ -11394,17 +11394,19 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 9,
+      "inkomend": 11,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
         "public/apps/life.html",
         "public/apps/mall.html",
         "public/apps/rtg.html",
+        "public/shared/webrecept-link.js",
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/deel2b.js",
         "server/kern/experience/action-network.js",
         "server/kern/marketing/studio.js",
+        "server/kern/webplatform-recepten.js",
         "server/kern/wereld/saloon/bronnen.js"
       ]
     },

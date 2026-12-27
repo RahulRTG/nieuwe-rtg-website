@@ -75,14 +75,14 @@ module.exports = (kern) => {
     if (teSnel(req.ip)) return res.status(429).json({ error: 'Rustig aan; probeer het over een minuut opnieuw.' });
     const lang = (req.body || {}).lang;
     /* HET INLOGSPOOR (N24 van de V1-audit). Elke poging met sleutelwoorden staat
-       erin, geslaagd of geweigerd, zoals bij /api/auth/login: het account-id (niets
-       bij een onbekende naam), het adres en de tijd. Nooit een woord, nooit de
-       ingetikte naam. Een verloren opening gaat erin NA het antwoord, onderaan, in
-       dezelfde tik: een regel schrijven kost tijd en een goede opening schrijft er
-       geen, en dat hoort niet in de duur van het antwoord te zitten. */
-    const spoor = (ok, wie) => logInlog('sleutelwoorden', ok, wie, req);
-    const geweigerd = [];
-    const r = await intakeZeg(String((req.body || {}).id || ''), (req.body || {}).tekst, lid => geweigerd.push(lid));
+       erin, zoals bij /api/auth/login: het account-id (niets bij een onbekende naam),
+       het adres en de tijd. Nooit een woord, nooit de ingetikte naam. De opening
+       krijgt een eigen regel ('sleutelwoorden-opening', altijd niet gelukt), en die
+       zegt niet of ze klopte; de afloop staat in de regel erna. Een opening zonder
+       vervolg is iemand die ophing. Waarom elke opening schrijft en niet alleen een
+       foute: ../kern/sleutelwoorden-uitdaging.js, bij swZeg. */
+    const spoor = (ok, wie, deel) => logInlog(deel === 'opening' ? 'sleutelwoorden-opening' : 'sleutelwoorden', ok, wie, req);
+    const r = await intakeZeg(String((req.body || {}).id || ''), (req.body || {}).tekst, (deel, lid) => spoor(false, lid, deel));
     if (r.error) return res.status(r.status || 400).json({ error: await naarTaal(r.error, lang) });
     // de sleutelwoorden-inlog is server-side geverifieerd; hier munten we de
     // echte sessie (dezelfde token als /api/auth/login zou geven). Het
@@ -145,6 +145,5 @@ module.exports = (kern) => {
     }
     r.tekst = await naarTaal(r.tekst, lang);
     res.json(r);
-    for (const lid of geweigerd) spoor(false, lid);
   });
 };

@@ -5,9 +5,11 @@
    het gesprek met Rahul. Wie daar op iemands sleutelwoorden gokte, was achteraf
    nergens te zien.
 
-   Wat hier vaststaat, op de echte server en gelezen uit de opslag: elke poging
-   geeft precies een regel, geslaagd of geweigerd, ook wie na de eerste twee
-   woorden ophangt. En er staat nooit een woord in, en nooit wat er als naam is
+   Wat hier vaststaat, op de echte server en gelezen uit de opslag: elke opening
+   geeft een regel, goed of fout, en die zegt niet welke van de twee; de afloop
+   staat in de regel erna. Ook wie na de eerste twee woorden ophangt staat er dus
+   in. Schreef alleen een foute opening, dan was de goede op PostgreSQL te herkennen
+   aan de duur van het antwoord (de kop van test/sleutelwoorden.pg.test.js). En er staat nooit een woord in, en nooit wat er als naam is
    ingetikt.
    Draai los: node --test test/sleutelwoorden-spoor.test.js
    ========================================================================== */
@@ -37,7 +39,7 @@ async function api(pad, lijf, token, ip) {
    RTG_STORE=json maakt dat leesbaar zonder tweede opslaglezer. */
 const spoor = () => {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, 'db.json'), 'utf8')).securityLog.filter(r => r.kanaal === 'sleutelwoorden');
+    return JSON.parse(fs.readFileSync(path.join(dir, 'db.json'), 'utf8')).securityLog.filter(r => /^sleutelwoorden/.test(r.kanaal));
   } catch (e) { return []; }
 };
 /* De regels die `werk` erbij schrijft. Eerst wachten tot het er `aantal` zijn, en
@@ -50,6 +52,9 @@ async function erbij(aantal, werk) {
   const nieuw = spoor();
   return nieuw.slice(0, nieuw.length - voor);   // nieuwste eerst
 }
+
+const wat = uit => uit.map(r => [r.kanaal, r.ok, r.wie]);
+const O = 'sleutelwoorden-opening', S = 'sleutelwoorden';
 
 /* Een gesprek tot en met de opening, elk op zijn eigen adres (de route remt per
    adres). Geeft wat Rahul daarna zegt en een `zeg` om door te praten. */
@@ -95,21 +100,25 @@ test('een foute opening staat in het spoor, ook als de gokker daarna ophangt', a
   assert.equal(uit.length, 1);
   assert.deepEqual([uit[0].ok, uit[0].wie, uit[0].ip], [false, lid[LID].id, o.ip]);
   assert.ok(uit[0].hash && uit[0].vorige, 'in dezelfde keten als de andere deuren');
-  assert.equal((await erbij(0, () => o.zeg('violen'))).length, 0, 'het slotwoord erna is dezelfde poging en geeft geen tweede regel');
+  assert.deepEqual(wat(await erbij(1, () => o.zeg('violen'))), [[S, false, lid[LID].id]], 'en de afloop is een eigen regel');
 });
 
-test('een goede opening met een fout slotwoord geeft een geweigerde regel, en pas aan het eind', async () => {
-  let o;
-  assert.equal((await erbij(0, async () => { o = await opening(LID, true); })).length, 0);
-  const uit = await erbij(1, () => o.zeg('violen'));
-  assert.deepEqual(uit.map(r => [r.ok, r.wie, r.ip]), [[false, lid[LID].id, o.ip]]);
+test('aan de regels is niet te zien of de opening klopte: goed en fout schrijven hetzelfde', async () => {
+  const per = [];
+  for (const goed of [true, false]) {
+    let o;
+    const open = wat(await erbij(1, async () => { o = await opening(LID, goed); }));
+    per.push([open, wat(await erbij(1, () => o.zeg('violen')))]);
+  }
+  assert.deepEqual(per[0], [[[O, false, lid[LID].id]], [[S, false, lid[LID].id]]]);
+  assert.deepEqual(per[1], per[0]);
 });
 
 test('een geslaagde inlog staat er ook in', async () => {
   let klaar;
-  const uit = await erbij(1, async () => { const o = await opening(LID, true); klaar = await o.zeg(o.slot); });
+  const uit = await erbij(2, async () => { const o = await opening(LID, true); klaar = await o.zeg(o.slot); });
   assert.ok(klaar.body.token);
-  assert.deepEqual(uit.map(r => [r.ok, r.wie]), [[true, lid[LID].id]]);
+  assert.deepEqual(wat(uit), [[S, true, lid[LID].id], [O, false, lid[LID].id]]);
 });
 
 test('met de tweede factor aan staat er dat de sleutelwoorden klopten, zoals bij het wachtwoord', async () => {
@@ -117,15 +126,16 @@ test('met de tweede factor aan staat er dat de sleutelwoorden klopten, zoals bij
   const aan = await api('/api/mijn/tweefactor/bevestig', { code: totpCode(begin.body.geheim, Date.now(), 30) }, lid[TWEE].token);
   assert.equal(aan.status, 200);
   let klaar;
-  const uit = await erbij(1, async () => { const o = await opening(TWEE, true); klaar = await o.zeg(o.slot); });
+  const uit = await erbij(2, async () => { const o = await opening(TWEE, true); klaar = await o.zeg(o.slot); });
   assert.ok(klaar.body.bewijs); assert.equal(klaar.body.token, undefined);
-  assert.deepEqual(uit.map(r => [r.ok, r.wie]), [[true, lid[TWEE].id]]);
+  assert.deepEqual(wat(uit), [[S, true, lid[TWEE].id], [O, false, lid[TWEE].id]]);
 });
 
-test('een onbekende naam geeft een regel zonder die naam', async () => {
+test('een onbekende naam geeft dezelfde regels, zonder die naam', async () => {
   let o;
-  const uit = await erbij(1, async () => { o = await opening(SPOOK, false); await o.zeg('violen'); });
-  assert.deepEqual(uit.map(r => [r.ok, r.wie, r.ip]), [[false, null, o.ip]]);
+  const uit = await erbij(2, async () => { o = await opening(SPOOK, false); await o.zeg('violen'); });
+  assert.deepEqual(wat(uit), [[S, false, null], [O, false, null]]);
+  assert.ok(uit.every(r => r.ip === o.ip));
 });
 
 test('er staat nergens in het spoor een woord, en nergens wat er als naam is ingetikt', () => {

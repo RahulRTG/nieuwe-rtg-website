@@ -4,10 +4,13 @@
 
    1. het zegel om een oude rij gaat door de collectietransactie van de database,
       bij de start, voordat er een verzoek is;
-   2. een verloren opening wordt NA het antwoord in het inlogspoor gezet (zie
-      routes/aanmeldgesprek.js), terwijl een verzoek hier zijn hele werkkopie in
-      een transactie vastlegt zodra het antwoord klaar is. Staat de regel er niet
-      in, dan was "na het antwoord" een regel te laat.
+   2. een verzoek legt hier zijn hele werkkopie vast VOORDAT het antwoord vertrekt,
+      ook de regel in het inlogspoor. Met een vol spoor (5000 regels) duurt dat
+      een kwart seconde. Toen alleen een foute opening een regel schreef, kwam het
+      antwoord op een goede daardoor in 49 ms en op een foute in 333 (gemeten op 27
+      december 2026, de goedkoopste scrypt): een poging was genoeg om te weten of
+      twee woorden klopten. Goed, fout en onbekend schrijven nu hetzelfde, en dat
+      telt deze toets. De duur zelf meet hij niet: die wisselt per machine.
 
    Wat hier niet staat: dat de oude waarde ook van de schijf van de database af is.
    Een vervangen rij blijft daar liggen tot vacuum, en in het WAL-archief langer.
@@ -25,7 +28,7 @@ const { WOORDEN, oudeRij, gevraagd } = require('./lib/sleutelwoorden-proef');
 const url = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!url, 'de sleutelwoorden op PostgreSQL vragen een echte database');
 
-test('PostgreSQL: de start zegelt een oude rij, en een verloren opening staat in het spoor', { skip, timeout: 180000 }, async () => {
+test('PostgreSQL: de start zegelt een oude rij, en elke opening schrijft evenveel in het spoor', { skip, timeout: 180000 }, async () => {
   const kluis = require('../server/kluis');
   const { Pool } = require('../server/pgwire');
   const eigen = await require('./lib/living-world-pg-database')(url);
@@ -37,17 +40,18 @@ test('PostgreSQL: de start zegelt een oude rij, en een verloren opening staat in
     const { rows } = await pool.query('SELECT val FROM kv WHERE key=$1 AND NOT weg', [naam]);
     return rows.length ? JSON.parse(kluis.ontsleutel(rows[0].val)) : null;
   };
-  const spoor = async () => ((await lees('securityLog')) || []).filter(r => r.kanaal === 'sleutelwoorden').map(r => [r.ok, r.wie]);
+  const spoor = async () => ((await lees('securityLog')) || []).filter(r => /^sleutelwoorden/.test(r.kanaal)).map(r => [r.kanaal, r.ok, r.wie]);
   let srv;
   const api = async (pad, lijf, token) => {
     const r = await fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(lijf || {}),
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
     return { status: r.status, body: await r.json().catch(() => ({})) };
   };
-  const gesprek = async () => {
+  const O = 'sleutelwoorden-opening', S = 'sleutelwoorden';
+  const gesprek = async (naam = 'oud@rij.test') => {
     const { id } = (await api('/api/aanmeld/start')).body;
     const zeg = async (tekst) => (await api('/api/aanmeld/zeg', { id, tekst })).body;
-    await zeg('inloggen'); await zeg('oud@rij.test');
+    await zeg('inloggen'); await zeg(naam);
     return { zeg, woorden: gevraagd((await zeg('met mijn sleutelwoorden')).tekst).map(p => WOORDEN[p]) };
   };
   try {
@@ -72,11 +76,15 @@ test('PostgreSQL: de start zegelt een oude rij, en een verloren opening staat in
 
     const mis = await gesprek();
     await mis.zeg('tulpen en narcis');
-    assert.deepEqual(await spoor(), [[false, id]], 'de regel zit in de commit van datzelfde verzoek');
+    assert.deepEqual(await spoor(), [[O, false, id]], 'de regel zit in de commit van datzelfde verzoek');
+    await (await gesprek('niemand@rij.test')).zeg('tulpen en narcis');
+    assert.deepEqual(await spoor(), [[O, false, null], [O, false, id]], 'een onbekende naam schrijft evenveel');
     const goed = await gesprek();
-    const klaar = await goed.zeg(WOORDEN[gevraagd((await goed.zeg(goed.woorden.join(' en '))).tekst)[0]]);
+    const open = await goed.zeg(goed.woorden.join(' en '));
+    assert.deepEqual(await spoor(), [[O, false, id], [O, false, null], [O, false, id]], 'en een goede opening ook');
+    const klaar = await goed.zeg(WOORDEN[gevraagd(open.tekst)[0]]);
     assert.equal(klaar.ingelogd, true, 'het lid merkt niets van de overgang: ' + JSON.stringify(klaar).slice(0, 200));
-    assert.deepEqual(await spoor(), [[true, id], [false, id]]);
+    assert.deepEqual((await spoor())[0], [S, true, id]);
   } finally {
     if (srv) await stop(srv.child);
     await pool.end(); await eigen.close();

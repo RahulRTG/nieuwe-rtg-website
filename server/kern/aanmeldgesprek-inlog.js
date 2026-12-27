@@ -32,9 +32,9 @@ module.exports = function maakInlog({ swStart, swZeg, ord, schoon, gesprekken })
   }
 
   // de login-/sw-/vergeten-stappen; geeft null terug voor elke andere stap,
-  // zodat de motor kan doorschakelen naar het aanmeld-pad. `geweigerd` gaat
+  // zodat de motor kan doorschakelen naar het aanmeld-pad. `noteer` gaat
   // ongezien mee naar de uitdaging: het inlogspoor van de route.
-  async function inlogStap(g, tekst, id, geweigerd) {
+  async function inlogStap(g, tekst, id, noteer) {
     switch (g.stap) {
       case 'login-naam': {
         if (/\bvergeten\b/i.test(tekst)) {
@@ -49,7 +49,7 @@ module.exports = function maakInlog({ swStart, swZeg, ord, schoon, gesprekken })
       case 'sw-open': {
         if (/\bwachtwoord\b/i.test(tekst)) { g.stap = 'login-af'; g.sw = null; return { entree: true, tekst: 'Ook goed. Typ je wachtwoord hieronder; het gaat rechtstreeks de kluis in, niet door dit gesprek.', login: g.login || null }; }
         if (/\bopnieuw\b/i.test(tekst)) { g.stap = 'doel'; g.login = null; g.sw = null; return { tekst: 'Prima, we beginnen opnieuw. Inloggen, aanmelden, of wil je uitleg?' }; }
-        const r = await swZeg((g.sw || {}).id || '', tekst, geweigerd);
+        const r = await swZeg((g.sw || {}).id || '', tekst, noteer);
         if (r.nogmaals) return { entree: true, tekst: r.error };
         if (r.error) { g.stap = 'login-naam'; g.sw = null; return { tekst: r.error + ' Met welk e-mailadres of welke gebruikersnaam ken ik je? (Of zeg "wachtwoord".)' }; }
         g.stap = 'sw-sluit';
@@ -60,7 +60,7 @@ module.exports = function maakInlog({ swStart, swZeg, ord, schoon, gesprekken })
       }
       case 'sw-sluit': {
         if (/\bwachtwoord\b/i.test(tekst)) { g.stap = 'login-af'; g.sw = null; return { entree: true, tekst: 'Ook goed. Typ je wachtwoord hieronder.', login: g.login || null }; }
-        const r = await swZeg((g.sw || {}).id || '', tekst, geweigerd);
+        const r = await swZeg((g.sw || {}).id || '', tekst, noteer);
         if (r.nogmaals) return { entree: true, tekst: r.error };
         g.sw = null;
         if (r.ok) { gesprekken.delete(id); return { inlog: { userId: r.userId }, tekst: 'Daar ben je weer: welkom terug in het huis.' }; }

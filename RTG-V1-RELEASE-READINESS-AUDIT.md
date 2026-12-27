@@ -684,8 +684,11 @@ bleek ernstiger dan hier stond: een foute opening telde nergens mee.
   opening telt op het gedeelde slot (`server/pinslot.js`), een keer per
   uitdaging en voordat er gerekend wordt: na vijf zonder geslaagde inlog gaat de
   naam een minuut dicht. Ook een goede opening telt, anders vertelt het slot welke
-  goed was; een geslaagde inlog zet de teller op nul. Elke poging geeft een regel
-  in het inlogspoor, zonder woorden en zonder de ingetikte naam. Daarnaast draagt
+  goed was; een geslaagde inlog zet de teller op nul. Elke opening geeft een regel
+  in het inlogspoor en de afloop een tweede, zonder woorden en zonder de ingetikte
+  naam. Eerst schreef alleen een foute opening, en dat verried op PostgreSQL alsnog
+  de goede: het antwoord wacht daar op die regel, en met een vol spoor scheelde dat
+  49 tegen 333 ms (gemeten op 27 december 2026; daarna 180 tegen 188). Daarnaast draagt
   de opgeslagen uitkomst van een woord nu een zegel met een sleutel die niet in de
   opslag staat; bestaande rijen krijgen het bij de start.
 - **Regressie (zakt vóór, slaagt na):** `test/sleutelwoorden-aanval.test.js`,

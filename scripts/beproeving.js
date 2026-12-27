@@ -64,7 +64,7 @@
                   latentie-SLO 200 ms, meer werkers, extra lek-ronde).
    ============================================================================ */
 const { execFileSync } = require('child_process');
-const { start: wegwerp } = require('./lib/wegwerpserver');
+const { start: wegwerp, proefmap } = require('./lib/wegwerpserver');
 const fs = require('fs'), os = require('os'), path = require('path');
 const http = require('http');
 /* De goede verhalen (scripts/verhalen.js). De gauntlet bewijst dat er niets
@@ -86,7 +86,7 @@ const { exactStempel, eisSchoneBoom, magSchrijven } = require('./lib/stempel');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.MEGA_PORT || 4090);
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-beproeving-'));
+const { wortel: PROEFMAP, datamap: TMP, log: SRVLOG, gc: GC_OUT } = proefmap('beproeving');
 const DB = process.env.DATABASE_URL || process.env.PG_URL || '';
 const MODE = DB ? 'postgres' : 'sqlite';
 const LEDEN = Number(process.env.MEGA_LEDEN || (MODE === 'postgres' ? 100000000 : 0));
@@ -238,8 +238,6 @@ function pctMs(q) { let doel = q * latN, c = 0; for (let i = 0; i < GRENZEN.leng
 
 /* ---------- de server ---------- */
 let child = null;
-const SRVLOG = path.join(TMP, 'server.log');
-const GC_OUT = path.join(TMP, 'gc.json');
 /* Het RSS van de serverprocessen. Dit las alleen /proc/<pid>/status, en dat
    bestaat op macOS niet: elke RAM-regel in het verslag kwam daar uit op "null
    MB" -- een getal-vormige mededeling die niets meet. Het oordeel hing er niet
@@ -1449,7 +1447,7 @@ if (require.main !== module) {
   }
 
   await stop();
-  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  try { fs.rmSync(PROEFMAP, { recursive: true, force: true }); } catch (e) {}
   process.exitCode = gezakt === 0 ? 0 : 1;
   console.log('\nklaar (exit ' + process.exitCode + ')');
 })().catch(async e => { console.error('FOUT:', e && e.stack || e); await stop(); process.exit(2); });

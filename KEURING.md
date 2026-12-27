@@ -11,6 +11,12 @@ Zonder kandidaatgebonden runbewijs blijven uitvoering en uitkomst onbekend,
 ook bij een beschikbaar register of synthetische proef. De daadwerkelijke
 kwalificatie op de gezamenlijke kandidaat blijft vereist.
 
+**Besluit van de eigenaar, 27 december 2026.** De grens op `bewijsAlleenKeten`
+gaat eenmalig naar de gemeten **30** (20 lokaliseerbaar + 10 keteneigen) en die op
+`bewijsDeelsLokaalRijen` naar **53**. Daarna mogen ze alleen omlaag. De noemer
+blijft volledig: keteneigen bewijzen tellen gewoon mee. De reden en de einddatum
+staan in `NORM.json`; getallen van 21 hieronder zijn van vóór dit besluit.
+
 `LAT.md` gaat over de code, `NORM.md` over de meters, `ONDERHOUD.md` over de
 grond die zonder commit verschuift. Dit document gaat over de machine die dat
 allemaal draait: de keuringsketen zelf.

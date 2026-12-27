@@ -1972,12 +1972,15 @@ test('bronplan met gestempeld register of verzonnen run is geen uitvoeringsbewij
   assert.equal(uit.telling.graadGemeten, 0);
 });
 
-test('de bestaande grens21 geldt ook als tien van29 mechanismen keten-eigen zijn', () => {
-  const n = require('../NORM.json');
-  assert.equal(n.meters.bewijsAlleenKeten, 21);
-  assert.ok(19 + 10 > n.meters.bewijsAlleenKeten);
-  assert.equal(n.meters.bewijsKetenEigen, 10);
-  assert.equal(n.meters.bewijsDeelsLokaalRijen, 52);
+/* Besluit van de eigenaar van 27 december 2026: de grens ging eenmalig van 21 naar de gemeten
+   30, en mag daarna alleen omlaag (NORM.json). Keten-eigen mechanismen tellen er gewoon in mee. */
+test('de grens geldt voor alle mechanismen, ook voor de tien die keten-eigen zijn', () => {
+  const n = require('../NORM.json'), t = require('../BEWIJSLADDER.json').telling;
+  assert.ok(n.meters.bewijsAlleenKeten <= 30);
+  assert.equal(t.alleenKeten, t.alleenKetenLokaliseerbaar + t.ketenEigen);
+  assert.ok(t.alleenKeten <= n.meters.bewijsAlleenKeten);
+  assert.ok(n.meters.bewijsKetenEigen <= 10);
+  assert.ok(n.meters.bewijsDeelsLokaalRijen <= 53);
 });
 
 

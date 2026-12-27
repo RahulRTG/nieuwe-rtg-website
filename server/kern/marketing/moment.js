@@ -17,7 +17,8 @@ const ZONDER_ZONE = 'Bij dit moment staat geen tijdzone, dus wij weten niet zeke
 const heeftZone = (moment) => /(?:z|[+-]\d\d:?\d\d)$/i.test(String(moment == null ? '' : moment).trim());
 
 function momentTekst(iso, zaak) {
-  const zone = tijdzone.zaakZoneOfHuis(zaak), [j, m, d] = tijdzone.datumIn(iso, zone).split('-').map(Number);
+  const zone = tijdzone.zaakZoneOfHuis(zaak);
+  const [j, m, d] = tijdzone.datumIn(iso, zone).split('-').map(Number);
   return d + '-' + m + '-' + j + ' om ' + tijdzone.hhmmIn(iso, zone) + ' uur';
 }
 

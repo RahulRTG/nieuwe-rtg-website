@@ -26,7 +26,7 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
   const section = html.match(/<section id="dropPilot"[\s\S]*?<\/section>/)[0];
   const panel = html.match(/<div id="dropPanel"[\s\S]*?(?=<div id="bkDeelWrap">)/)[0];
   async function surface(token) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'nl-NL' });
     const errors = letOpFouten(page, []);
     await page.route('**/drop-ui-fixture', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="nl"><head><link rel="stylesheet" href="/ds/rtg-ds.css"></head><body><main>' + section + '</main>' + panel + '</body></html>' }));
     await page.goto(srv.base + '/drop-ui-fixture');

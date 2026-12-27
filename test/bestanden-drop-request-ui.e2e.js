@@ -33,7 +33,7 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
   const upload = await api('/api/bestanden/upload', { naam: 'synthetic.txt',
     dataUrl: 'data:text/plain;base64,' + Buffer.from(FIXTURE).toString('base64') }, responder);
   async function surface(token) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'nl-NL' });
     await context.addInitScript(token => localStorage.setItem('rtg_member_token', token), token);
     const page = await context.newPage(), errors = letOpFouten(page, []);
     await page.goto(srv.base + '/apps/bestanden.html');

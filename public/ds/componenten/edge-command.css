@@ -23,7 +23,10 @@
   .ds-edge-command__toolbar :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
   .ds-command-workspace { --ds-edge-screen-height: clamp(220px,32dvh,380px); }
   .ds-command-workspace[data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 380px)); }
-  .ds-command-main { min-inline-size: 0; min-block-size: 0; display: grid; grid-template-rows: 48px minmax(0,1fr); margin: 0; padding: 0; }
+  /* Drie rijen: de bladen, de actierij van een open document (alleen als die er
+     is) en het blad zelf. Het blad staat vast op de derde rij; zonder die plek
+     zakt het onder de actierij naar een restrij van 150px. */
+  .ds-command-main { min-inline-size: 0; min-block-size: 0; display: grid; grid-template-rows: 48px auto minmax(0,1fr); margin: 0; padding: 0; }
   .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: var(--ds-werkboven, 72px) calc(-1 * var(--ds-werkrand, 0px)); inset-inline: 0; z-index: 1; background: var(--ds-grond); }
   /* Het blad loopt door tot de onderrand; de lippen staan er los op. Alleen een
      blad dat zijn eigen bediening vast onderin heeft, krijgt daar ruimte onder
@@ -32,12 +35,12 @@
   .ds-command-tabs { display: flex; overflow-x: auto; align-items: stretch; color: var(--ds-inkt); background: var(--ds-grond); border-block-end: 1px solid var(--ds-lijnkleur); }
   /* Zonder open blad is er niets te kiezen, en dan staat de rij er ook niet. */
   .ds-command-tabs:empty { display: none; }
-  .ds-command-main:has(> .ds-command-tabs:empty) { grid-template-rows: minmax(0,1fr); }
+  .ds-command-main:has(> .ds-command-tabs:empty) { grid-template-rows: 0 auto minmax(0,1fr); }
   .ds-command-tab { display: inline-flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); color: var(--ds-inkt-zacht); background: transparent; border: 0; border-block-end: 2px solid transparent; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
   .ds-command-tab.actief { color: var(--ds-inkt); border-block-end-color: var(--ds-accent); }
   .ds-command-tab { appearance: none; margin: 0; border-radius: 0; }
   .ds-command-tab i { font-style: normal; }
-  .ds-command-surfaces { min-inline-size: 0; min-block-size: 0; display: flex; position: relative; box-sizing: border-box; }
+  .ds-command-surfaces { grid-row: 3; min-inline-size: 0; min-block-size: 0; display: flex; position: relative; box-sizing: border-box; }
   .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 136px + env(safe-area-inset-bottom,0px) - var(--ds-werkrand, 0px)); }
   .ds-command-frame { inline-size: 100%; block-size: 100%; min-block-size: 0; }
   .ds-command-pane { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; position: relative; overflow: hidden; }

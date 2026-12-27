@@ -22,7 +22,8 @@ test('Drop acceptance and revocation commit with the existing HTTP audit or neit
     RTG_DROP_PILOT: '1', RTG_ENC_KEY: '', REDIS_URL: '', SMTP_URL: '', RTG_AI_UIT: '1', RTG_PUSH_UIT: '1' } });
   const api = async (route, body, token) => {
     const r = await fetch(srv.base + route, { method: 'POST', headers: {
-      'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '')
+      'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || ''),
+      ...require('./lib/drop-request-header')(route, body)
     }, body: JSON.stringify(body || {}) });
     return { status: r.status, data: await r.json() };
   };
@@ -82,6 +83,7 @@ test('Drop acceptance and revocation commit with the existing HTTP audit or neit
   const accepted = await api('/api/bestanden/drop/accept', body, recipient);
   assert.equal(accepted.status, 200, JSON.stringify(accepted));
   assert.deepEqual((await intent()).receipt, accepted.data.intent.receipt);
+  assert.equal((await intent()).requests.filter(r => r.action === 'accept').length, 1);
   assert.equal((await audit('accept')).length, 1);
   assert.equal((await scan()).status, 404, 'same Link request cannot replay a completed offer');
   const id = { intentId: body.intentId };

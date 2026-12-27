@@ -12,7 +12,8 @@ module.exports = async function requestHttp(env, beforeAccept) {
   try {
     const api = async (path, body, token, status = 200) => {
       const r = await fetch(srv.base + path, { method: 'POST', headers: {
-        'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') }, body: JSON.stringify(body) });
+        'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || ''),
+        ...require('./drop-request-header')(path, body) }, body: JSON.stringify(body) });
       const data = await r.json(); assert.equal(r.status, status, JSON.stringify(data)); return data;
     };
     const tokens = [];

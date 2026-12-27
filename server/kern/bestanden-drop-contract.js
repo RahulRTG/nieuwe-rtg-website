@@ -100,4 +100,4 @@ function view(alle, r, key, now) {
     consequence: request(r) ? 'U vraagt om het vaste proefdocument. Aannemen verstrekt geen bestand of leesrecht. Het antwoord vereist een nieuw aanbod met afzonderlijke bevestiging door beide personen.' : copy(r) ? 'De ontvanger krijgt een zelfstandig bestand in Bestanden. De afzender kan die kopie niet intrekken, wissen of verder delen verhinderen.' :
       'Alleen lezen. Een bronwijziging sluit deze toegang. Reeds gelezen of gekopieerde inhoud is niet terug te halen.' };
 }
-module.exports = { FIXTURE, POLICY, COPY_POLICY, REQUEST_POLICY, request, find, replyOpen, copy, supported, revocable, hash, error, missing, schema, digest: dropIntentDigest, source, state, view };
+module.exports = { FIXTURE, POLICY, COPY_POLICY, REQUEST_POLICY, ID, request, find, replyOpen, copy, supported, revocable, hash, error, missing, schema, digest: dropIntentDigest, source, state, view };

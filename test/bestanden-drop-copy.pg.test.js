@@ -27,6 +27,7 @@ test('COPY source receipt, recipient object and request audit commit atomically 
     const all = await read('bestanden'), boards = Object.values(all);
     const intent = boards.map(b => b.dropIntents?.[result.body.intentId]).find(Boolean);
     assert.deepEqual(intent.receipt, result.receipt);
+    assert.equal(intent.requests.filter(r => r.action === 'accept').length, 1);
     assert.equal(boards.flatMap(b => b.items || []).filter(it => it.id === result.receipt.object.id).length, 1);
     const audit = (await read('handelingLog')).filter(r => r.pad === '/api/bestanden/drop/accept' && r.stand === 'vastgelegd' && /bestanden/.test(r.collecties || ''));
     assert.ok(audit.length > 0);

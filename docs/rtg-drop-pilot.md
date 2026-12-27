@@ -1368,3 +1368,37 @@ De remote preflight op `2d3398a1a4` (52053764722) bevestigde herstel van de
 Loop Fabric- en stillezing-registers. De financiële herkomstratel, 39 ontbrekende
 routebewijzen en achterhaalde kantoorweergave bleven rood. Dit is bewijs voor
 die eerdere head; de nieuwe kandidaat vereist eigen beoordeling.
+
+
+### Bestanden: duurzame binding van herhaalde HTTP-opdrachten
+
+SHARE, COPY en REQUEST vereisen op prepare, offer, accept, reject en revoke
+nu een Idempotency-Key. De bestaande Bestanden-intent bewaart alleen hashes
+van actor, geverifieerde sessie, route, sleutel en volledige gevalideerde body.
+De platte pilotprojectie is gedeeld met CONTINUITY; dit is geen JCS- of
+algemeen rxp/1-contract. Veldvolgorde verandert de opdracht niet. De ruwe
+sleutel en interne bindingslijst verschijnen niet in antwoorden.
+
+Conflicten en capaciteit worden onder de bestaande collectietransactie
+gecontroleerd vóór byte-effecten. Dezelfde sleutel met gewijzigde inhoud
+levert 409; een identieke retry doorloopt opnieuw de actuele domeinpoort.
+Intrekking, actuele bevoegdheid en featurebeleid blijven dus leidend. Er
+is geen antwoordcache. Per intent gelden 32 gewone bindingsplaatsen en
+twee afzonderlijke plaatsen voor intrekking. Volle gewone capaciteit
+blokkeert een eerste intrekking niet. De interne Consent-route blijft de
+bestaande eigenaar gebruiken, met een stabiele afgeleide opdrachtcode.
+
+De eerste gecombineerde kernelronde haalde 51/52: één oude COPY-proef
+verwachtte de versiecode waar de vroegere bindingscontrole nu terecht
+drop_idempotency_conflict oplevert. De aangepaste proef controleert ook
+expliciet dat er maar één bestand en één byteschrijfopdracht zijn. Deze
+mislukte ronde blijft bewaard in rtg-drop-files-retry-kernel.log.
+De HTTP-ronde haalde 28/28; de versterkte retry-/COPY-/REQUEST-ronde daarna
+15/15, zonder overslaan (rtg-drop-files-retry-http.log en
+rtg-drop-files-retry-binding.log). Dit zijn overlappende proeven.
+
+De afzonderlijke PostgreSQL-ronde haalde 21/21 zonder overslaan
+(rtg-drop-files-retry-pg.log): crashherstel, auditrollback, één kopie en
+één acceptbinding, REQUEST-antwoord en CONTINUITY-accountreadbinding.
+De CONTINUITY-opslagfixture is geen vrijgave van gedeelde sessieautorisatie.
+Browser- en volledige kandidaatkwalificatie volgen afzonderlijk.

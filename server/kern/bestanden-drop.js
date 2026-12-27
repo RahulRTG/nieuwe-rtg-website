@@ -16,7 +16,7 @@ module.exports = function maakDrop({ bewerkCollectie, toelatingTransactie, store
   const transact = fn => bewerkCollectie('bestanden', fn, { duurzaam: true });
   const unavailable = () => C.error(503, 'drop_disabled', 'De synthetische Drop-proef staat niet open.');
   const find = C.find;
-  async function execute(key, action, input, authority, sessionBinding) {
+  async function execute(key, action, input, authority, sessionBinding, requestKey) {
     const b = input || {};
     if (!C.schema(action, b)) return C.error(400, 'drop_input', 'Deze overdracht bevat ongeldige invoer.');
     if (!key || typeof authority !== 'function' || authority() !== true || !sessionBinding)
@@ -43,6 +43,9 @@ module.exports = function maakDrop({ bewerkCollectie, toelatingTransactie, store
         if (action === 'prepare' && b.verb === 'REQUEST' && b.responseVerb === 'COPY' && !copyEnabled()) return copyUnavailable();
         if (action === 'consent' || action === 'list') return require('./bestanden-drop-lijst')({ action, all, key, time, admit, enabled, copyEnabled, requestEnabled });
         if (action === 'prepare' && admit(key, target) !== true) return C.missing();
+        const r = action === 'prepare' ? null : find(all, b.intentId);
+        if (action !== 'prepare' && (!r || (r.owner !== key && r.recipient !== key) || (r.status === 'DRAFT' && r.owner !== key))) return C.missing();
+        return require('./bestanden-drop-retry')({ all, key, action, b, sessionBinding, requestKey }, () => {
         if (action === 'prepare') {
           const R = require('./bestanden-drop-request');
           if (b.verb === 'REQUEST') return R.prepare({ all, key, b, target, sessionBinding, time, iso, codenaamVan });
@@ -50,8 +53,6 @@ module.exports = function maakDrop({ bewerkCollectie, toelatingTransactie, store
           if (requestBinding.error) return requestBinding;
           return require('./bestanden-drop-voorstel')({ all, key, b, target, sessionBinding, time, iso, leesBytes, codenaamVan, requestBinding });
         }
-        const r = find(all, b.intentId);
-        if (!r || (r.owner !== key && r.recipient !== key) || (r.status === 'DRAFT' && r.owner !== key)) return C.missing();
         const output = () => ({ ok: true, intent: C.view(all, r, key, time) });
         // Beheer blijft bereikbaar; een Link-kaart vereist daarnaast een open pilot.
         if (action === 'inspect') {
@@ -112,6 +113,7 @@ module.exports = function maakDrop({ bewerkCollectie, toelatingTransactie, store
           copyEnabled, requestEnabled, copyUnavailable, requestUnavailable, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS });
         if (effect.error) return effect;
         return output();
+        });
       });
     } catch (e) {
       return C.error(503, 'drop_outcome_unknown', 'De uitkomst is niet bevestigd. Controleer de status en gebruik dezelfde opdracht.');

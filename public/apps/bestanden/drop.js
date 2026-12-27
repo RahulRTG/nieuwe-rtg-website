@@ -17,8 +17,11 @@
   }
   function request(action, body, route) {
     if (!valid()) return Promise.reject(new Error('Uw sessie is veranderd. Open Bestanden opnieuw.'));
+    var headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+    if (!route && ['prepare', 'offer', 'accept', 'reject', 'revoke'].includes(action))
+      headers['Idempotency-Key'] = body.operationId || body.intentId;
     return fetch(route || '/api/bestanden/drop/' + action, { method: 'POST', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      headers: headers,
       body: JSON.stringify(body || {}) }).then(function (res) {
       return res.json().then(function (data) {
         if (!valid()) throw Error('Uw sessie is veranderd.');

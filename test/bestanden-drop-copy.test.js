@@ -62,7 +62,8 @@ test('COPY policy, digest, session and idempotency cannot be substituted with SH
   const o = await f.run('offer', f.confirm(p));
   const a = await f.run('accept', f.confirm(o), 'bob'); assert.equal(a.ok, true);
   assert.equal((await f.run('accept', f.confirm(o), 'bob', () => true, 'new-session')).code, 'drop_session_changed');
-  assert.equal((await f.run('accept', { ...f.confirm(o), expectedVersion: 999 }, 'bob')).code, 'drop_version');
+  assert.equal((await f.run('accept', { ...f.confirm(o), expectedVersion: 999 }, 'bob')).code, 'drop_idempotency_conflict');
+  assert.equal(f.writes(), 1); assert.equal(f.all()['lid:bob'].items.length, 1);
 });
 test('separate COPY flag fails closed while pending copy revocation remains available', async () => {
   const f = fixture(), o = await f.offer(); f.env.RTG_DROP_COPY_PILOT = '0';

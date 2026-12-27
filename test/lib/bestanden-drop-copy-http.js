@@ -10,7 +10,8 @@ module.exports = async function copyHttp(t, env, beforeAccept) {
   try {
     const api = async (route, body, token, idem) => {
       const r = await fetch(srv.base + route, { method: 'POST', headers: {
-        'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || ''), ...(idem ? { 'Idempotency-Key': idem } : {})
+        'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || ''),
+        ...(idem === null ? {} : require('./drop-request-header')(route, body)), ...(idem ? { 'Idempotency-Key': idem } : {})
       }, body: JSON.stringify(body || {}) });
       return { status: r.status, data: await r.json() };
     };
@@ -31,6 +32,9 @@ module.exports = async function copyHttp(t, env, beforeAccept) {
     assert.equal(unknown.status, 404, 'unknown senders cannot prepare an unsolicited copy');
     assert.equal((await api('/api/bestanden/drop/list', {}, recipient)).data.items.length, 0);
     await require('./drop-connected-members')(srv.base, owner, recipient);
+    const missingKey = await api('/api/bestanden/drop/prepare', { verb: 'COPY', id: file.id,
+      operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: codename }, owner, null);
+    assert.equal(missingKey.status, 400); assert.equal(missingKey.data.code, 'drop_idempotency_key');
     const prepared = await api('/api/bestanden/drop/prepare', { verb: 'COPY', id: file.id,
       operationId: randomUUID(), expectedVersion: file.documentVersion, recipient: codename }, owner);
     assert.equal(prepared.status, 200, JSON.stringify(prepared));
@@ -51,12 +55,15 @@ module.exports = async function copyHttp(t, env, beforeAccept) {
     assert.match(JSON.stringify(inspected.data), /niet-intrekbare kopie/);
     assert.equal((await inventory()).length, 0, 'inspection must not copy');
     assert.equal((await api('/api/bestanden/drop/accept', body, outsider)).status, 404);
-    const accept = () => api('/api/bestanden/drop/accept', body, recipient);
+    const acceptKey = randomUUID();
+    const accept = () => api('/api/bestanden/drop/accept', body, recipient, acceptKey);
     if (beforeAccept) await beforeAccept({ accept, srv, body, api, inventory });
     const responses = await Promise.all([accept(), accept()]);
     assert.ok(responses.every(r => r.status === 200), JSON.stringify(responses));
     const result = responses[0].data.intent;
     assert.deepEqual(responses[1].data.intent.receipt, result.receipt);
+    const changed = await api('/api/bestanden/drop/accept', { ...body, expectedVersion: 999 }, recipient, acceptKey);
+    assert.equal(changed.status, 409); assert.equal(changed.data.code, 'drop_idempotency_conflict');
     assert.equal(result.revocable, false); assert.equal(result.grantEpoch, 0);
     const files = await inventory(); assert.equal(files.length, 1);
     const copy = files[0]; assert.equal(copy.id, result.receipt.object.id); assert.equal(copy.vanMij, true);

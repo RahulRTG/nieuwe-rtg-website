@@ -1,20 +1,15 @@
 /* Durable request bindings live on the existing account-owned intents. They
    never cache an answer or replace the contract's current authorization. */
 'use strict';
-const { hash, fail, ID, MAX, valid } = require('./workspace-continuity-schema');
+const { fail, ID, MAX, valid } = require('./workspace-continuity-schema');
+const project = require('../lib/overdracht-verzoek');
 const actions = ['prepare', 'offer', 'accept', 'revoke'];
 const LIMIT = 32, REVOKES = 2;
 module.exports = function bind(md, context, action, body, key) {
   if (!actions.includes(action)) return { record: () => ({ changed: false }) };
-  if (typeof key !== 'string' || !/^[A-Za-z0-9_-]{16,100}$/.test(key))
-    return fail(400, 'continuity_idempotency_key_required');
-  // These pilot requests are closed, flat scalar schemas. Preserve every field
-  // and its type; order alone is insignificant. This is not a JCS claim.
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length > 4 ||
-    Object.values(body).some(v => typeof v !== 'string' && !Number.isSafeInteger(v)))
-    return fail(400, 'continuity_invalid_input');
-  const request = hash(Object.keys(body).sort().map(k => [k, body[k]]));
-  const identity = hash([context.key, context.sid, '/api/ik/workspace/continuity/' + action, key]);
+  const binding = project(context.key, context.sid, '/api/ik/workspace/continuity/' + action, key, body, 4);
+  if (binding.error) return fail(400, binding.error === 'key' ? 'continuity_idempotency_key_required' : 'continuity_invalid_input');
+  const { identity, request } = binding;
   const rows = md.interface?.continuityIntents || {};
   if (Object.keys(rows).length > MAX) return fail(503, 'continuity_state_unavailable');
   let earlier = null;

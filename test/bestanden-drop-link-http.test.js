@@ -11,6 +11,7 @@ test('Link exposes only the addressed live offer and never accepts a Drop grant'
   async function api(route, body, token) {
     const r = await fetch(srv.base + route, { method: 'POST', headers: {
       'Content-Type': 'application/json', Authorization: 'Bearer ' + token,
+      ...require('./lib/drop-request-header')(route, body),
       ...(body?.idem ? { 'Idempotency-Key': body.idem } : {})
     }, body: JSON.stringify(body || {}) });
     return { status: r.status, data: await r.json(), cache: r.headers.get('cache-control') };

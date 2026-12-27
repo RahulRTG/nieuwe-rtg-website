@@ -54,7 +54,8 @@ function registreer(def) {
   eis(typeof def.doe === 'function', def.id + ': `doe` voert hem uit');
   /* De drie die MOGEN ontbreken, maar geen half werk mogen zijn: `neem` leest
      wat de aanvaarder zelf invult (een bedrag binnen een maximum), `nog` zegt of
-     datgene waar de code aan hangt nog leeft, en `voorUitgever` is wat alleen de
+     datgene waar de code aan hangt nog leeft (boolean of Promise<boolean>;
+     alleen true laat door), en `voorUitgever` is wat alleen de
      maker terugkrijgt. Staat er iets anders dan een functie, dan is dat een
      tikfout die anders pas bij het eerste gebruik opvalt. */
   for (const naam of ['neem', 'nog', 'voorUitgever'])

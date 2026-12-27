@@ -32,7 +32,8 @@ async function openen(token) {
   if (!def) return { fout: 'weg' };
   if (typeof def.nog === 'function') {
     try {
-      if (!await def.nog(h.opdracht)) return { fout: 'weg' };
+      // Een ontbrekend of verkeerd gevormd bronbesluit opent de poort niet.
+      if (await def.nog(h.opdracht) !== true) return { fout: 'weg' };
     } catch (_) {
       // Geen code meegeven: bronuitval mag ook geen hervatclaim starten.
       return { fout: 'bron-onbereikbaar' };

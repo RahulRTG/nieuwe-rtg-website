@@ -1,7 +1,7 @@
 /* RTG Link wacht op de asynchrone broncontrole voordat een kaart of claim ontstaat.
    Weigering en bronuitval veroorzaken geen uitvoering, hervatting of ontvangstbon.
    De echte cap-in draait met gecontroleerde opslag- en domeinstubs; geen HTTP- of
-   PostgreSQL-kwalificatie. De lussen leveren 17 runtimegevallen uit 6 testaanroepen. */
+   PostgreSQL-kwalificatie. Alleen een expliciete boolean true opent de bronpoort. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const maakDeur = require('../server/kern/link/cap-in');
@@ -30,7 +30,24 @@ function fixture(nog, tokenResult = { code: 'synthetic-code' }) {
     api.capAanvaard(actor, 'synthetic-token', {}) };
 }
 const effects = events => events.filter(x => ['kaart','claim','doe','afronden','teruggeven','bon'].includes(x));
+const invalidSourceResults = [
+  ['undefined', undefined], ['null', null], ['zero', 0], ['one', 1],
+  ['empty string', ''], ['true string', 'true'], ['false string', 'false'],
+  ['empty object', {}], ['error object', { error: 'private source failure' }],
+  ['empty array', []], ['boxed true', Object(true)]
+];
 for (const mode of ['kijk', 'aanvaard']) {
+  for (const [label, value] of invalidSourceResults) {
+    for (const asynchronous of [false, true]) {
+      test('denies nonboolean ' + mode + ' source ' + label + (asynchronous ? ' async' : ' sync'), async () => {
+        const f = fixture(() => asynchronous ? Promise.resolve(value) : value);
+        const response = await f.run(mode);
+        assert.equal(response.status, 404, 'only explicit true may open the source gate');
+        assert.equal(response.error, WEG);
+        assert.deepEqual(effects(f.events), [], 'invalid source result must not expose, claim or resume');
+      });
+    }
+  }
   for (const outcome of [false, true, 'reject']) {
     test('awaits ' + mode + ' source ' + outcome + ' before card or claim', { timeout: 2000 }, async () => {
       let enter, release;

@@ -14,8 +14,9 @@ werd die functie synchroon beoordeeld. Een Promise was daardoor onmiddellijk
 waarachtig, ook als het latere bronbesluit negatief was. Kijken kon al een kaart
 leveren; aanvaarden kon al claimen en uitvoeren.
 
-`openen` wacht nu op het bronbesluit vóór kaartweergave of claim. Een negatieve
-uitkomst geeft het bestaande generieke 404-antwoord. Een synchrone fout of
+`openen` wacht nu op het bronbesluit vóór kaartweergave of claim. Alleen boolean
+`true` laat door. Een negatieve, ontbrekende of verkeerd gevormde uitkomst geeft
+het bestaande generieke 404-antwoord. Een synchrone fout of
 Promise-reject geeft een begrensd 503-antwoord zonder interne foutdetails. Die
 bronfout bevat bewust geen codeverwijzing: hij mag niet via het bestaande
 hervatpad alsnog een claim starten. Er wordt geen nieuwe autorisatie of opslag
@@ -29,14 +30,19 @@ het uiteindelijke domeineffect; daarvoor blijft de domeinpoort verantwoordelijk.
 
 ## Uitgevoerde proeven
 
-Node 26.15.0, beide rondes onder het bestaande hostslot:
+Node 26.15.0, de rondes onder het bestaande hostslot:
 
 - Rode uitgangsmeting op ongewijzigde basisbron: twee geselecteerde tests falen
   met `ERR_ASSERTION`: kijken en aanvaarden antwoorden voordat de wachtende
   negatieve broncontrole is afgerond. Selectie: `awaits .* source false`.
-- Nieuwe regressiesuite: 17 geslaagd, 0 gefaald, 0 overgeslagen. Controleert
+- Nieuwe regressiesuite na uitbreiding: 61 geslaagd, 0 gefaald, 0 overgeslagen. Controleert
   wachten vóór kaart/claim, async true/false/reject, synchrone true/false/fout,
   ongeldige tokens, ontbrekende optionele bronhook en het bestaande hervatpad.
+  Daarvan zijn 44 gevallen de strikte booleancontrole: elf ongeldige resultaten,
+  synchroon en asynchroon, voor kijken en aanvaarden.
+- Rode boolean-uitgangsmeting op broncommit `8164f052a6`: vier geselecteerde
+  tests falen met `ERR_ASSERTION` (200 in plaats van 404) wanneer de bron de
+  tekst `true` teruggeeft. Selectie: `denies nonboolean .* source true string`.
 - Bestaande `test/linkcap-credential.test.js`: 7 geslaagd, 0 gefaald,
   0 overgeslagen. Gebruikt de bestaande capabilityimplementatie, ondertekenaar
   en eenproces-collectieweg; omvat gelijktijdige aanvaarders, herstel na weigering,
@@ -47,6 +53,7 @@ opslagfixtures. De bestaande suite gebruikt de eenprocesopslag; dit is geen
 PostgreSQL-, HTTP-, browser- of volledige betalingsketenproef. De rode en groene
 logs staan buiten de checkout als `rtg-link-async-source-{red,green,compat}.log`.
 Een afzonderlijk manifest bindt die logs aan commit en bestandshashes.
+De aanvullende booleanronde staat in `rtg-link-source-boolean-{red,green,compat}.log`.
 
 Reproduceer de groene rondes met:
 
@@ -64,7 +71,8 @@ De echte montage vereist nog een servergebonden actuele sessiecontext door de
 bestaande Link-keten, exacte ontvanger/revisie/digestcontrole, releasebeleid en
 expliciete aansluiting op de afzonderlijke Bestanden-bevestiging.
 
-De productiecorrectie raakt uitsluitend `server/kern/link/cap-in.js`. De nieuwe
+De productiecorrectie raakt uitsluitend `server/kern/link/cap-in.js`; het
+bronhookcontract is verduidelijkt in `server/kern/link/handelingen.js`. De nieuwe
 regressietest, dit document en de afgeleide inventarissen horen erbij. Auth,
 Consent, Diner, routes, transport en CI zijn niet gewijzigd. De oorspronkelijke
 synthetische Drop-beperking blijft gelden.
@@ -78,6 +86,6 @@ zijn niet uitgevoerd. Dit is geen geslaagde volledige CI-ronde.
 
 De drie bestanden zijn opnieuw gegenereerd met `scripts/kaart.js`,
 `scripts/bewijs.js` en `scripts/functielijst.js`. Het bewijsregister telt statische
-`test(...)`-aanroepen: zes in dit bestand. De lussen leveren zeventien gevallen
+`test(...)`-aanroepen: zeven in dit bestand. De lussen leveren 61 gevallen
 tijdens uitvoering. De beschrijving in de testkop maakt dat onderscheid zichtbaar.
 De regeneratie registreert geen nieuwe runtime-uitslagen of productiegeschiktheid.

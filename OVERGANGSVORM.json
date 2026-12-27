@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:15:26.660Z",
-    "commit": "5841130cd",
+    "op": "2026-12-27T00:20:44.563Z",
+    "commit": "32a389d0a",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 6,
     "instrument": "scripts/overgangsvorm.js",
     "node": "v26.15.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",

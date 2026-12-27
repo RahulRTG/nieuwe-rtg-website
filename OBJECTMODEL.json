@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3577,
+    "bestanden": 3583,
     "vormen": 2356,
-    "velden": 3134,
+    "velden": 3133,
     "modules": 1254,
     "domeinen": 389,
     "envelopDrempel": 24,
     "envelop": 36,
-    "veldenDomeineigen": 2075,
+    "veldenDomeineigen": 2074,
     "veldenGedeeldVanafVier": 344,
     "gelijkendeVormparen": 97
   },

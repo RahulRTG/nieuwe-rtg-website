@@ -30,6 +30,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { extern } = require('../../server/lib/haal');
 const { maakConfig } = require('./maak-config');
 const { bouwCloudInit, zonderGeheim } = require('./cloudinit');
 
@@ -67,7 +68,7 @@ function controleer(o) {
 }
 
 async function hetzner(token, methode, pad, lijf) {
-  const r = await fetch(API + pad, { method: methode,
+  const r = await extern(API + pad, { method: methode,
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: lijf ? JSON.stringify(lijf) : undefined });
   const d = await r.json().catch(() => ({}));

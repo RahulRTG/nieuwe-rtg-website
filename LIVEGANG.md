@@ -38,8 +38,9 @@ De volledige B2B2C-release blijft READY, met de eisen hieronder. Zie
 - `RTG_BETALEN_UIT=1`: een beperkte release zonder geld houdt alle
   betaalproviders, demo-betalingen, webhooks, refunds, uitbetalingen en
   muntbetalingen fail-closed. Deze stand kan niet de B2B2C-READY-stempel krijgen.
-- `RTG_TLS=1` + `RTG_ACME=1`: RTG regelt zelf HTTP/2, TLS 1.2/1.3,
-  Let's Encrypt, vernieuwing en HTTP-naar-HTTPS. Geen Caddy/certbot nodig.
+- `RTG_TLS=1` + `RTG_ACME=1`: RTG regelt zelf HTTP/2, TLS 1.3 met een
+  hybride sleuteluitwisseling voor elke client die dat kan, Let's Encrypt,
+  vernieuwing en HTTP-naar-HTTPS. Geen Caddy/certbot nodig.
 - PostgreSQL + Redis + versleutelde identiteitskluis; geheimen staan niet in
   `docker inspect` en niet op het datavolume.
 - Elke upload gaat eerst naar een niet-geserveerde quarantaine en langs de

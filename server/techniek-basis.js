@@ -35,6 +35,11 @@ const CHECKS_BASIS = [
       : { status: 'waarschuwing', detail: 'Uit: gegevens staan onversleuteld op schijf. Zet RTG_ENC_KEY in productie.' }
   },
   {
+    id: 'tls', naam: 'TLS-beleid', code: 'TLS-01', categorie: 'Beveiliging',
+    // Oordeel staat in server/config/tls.js, waar ook de startkeuring woont.
+    run: () => require('./config/tls').tlsStand()
+  },
+  {
     id: 'accounts', naam: 'Accounts', code: 'ACC-01', categorie: 'Data',
     run: (c) => { const n = c.accounts ? c.accounts.count() : 0; return { status: 'ok', detail: `${n} account(s) geregistreerd.` }; }
   },

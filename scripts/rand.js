@@ -12,13 +12,17 @@
 
    Uitslag: ✗ blokkeert (exitcode 1), ⚠ verdient een blik, ✓ in orde.
 
-   WAT DIT NIET IS: een TLS-audit. Er wordt gekeken naar het protocol en het
-   certificaat, niet naar de volledige cipher-configuratie -- daar is
-   gespecialiseerd gereedschap voor (testssl.sh, SSL Labs). En het blijft, net
-   als de aanvalsronde, geschreven door dezelfde partij die de server schreef. */
+   WAT DIT NIET IS: een TLS-audit. Er wordt gekeken naar het protocol, het
+   certificaat en de sleuteluitwisseling, niet naar de volledige
+   cipher-configuratie -- daar is gespecialiseerd gereedschap voor (testssl.sh,
+   SSL Labs). En het blijft, net als de aanvalsronde, geschreven door dezelfde
+   partij die de server schreef. */
 'use strict';
 const tls = require('tls');
+const beleid = require('../server/lib/tls-beleid');
+const { extern } = require('../server/lib/haal');
 const { keurHsts, keurRedirect } = require('./lib/publieke-tls-proef');
+const { keurHybride } = require('./lib/hybride-handdruk');
 
 const BASIS = (process.argv[2] || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 const url = new URL(BASIS);
@@ -31,30 +35,38 @@ const goed = (t) => uit.push(['✓', t, false]);
 
 async function haal(pad, opties) {
   try {
-    const r = await fetch(BASIS + pad, { redirect: 'manual', ...(opties || {}) });
+    const r = await extern(BASIS + pad, { redirect: 'manual', ...(opties || {}) });
     return { status: r.status, kop: r.headers, tekst: (await r.text()).slice(0, 400) };
   } catch (e) { return { status: 0, kop: new Headers(), tekst: String(e.message) }; }
 }
 
-/* 1. Het certificaat en het protocol. */
+/* 1. Het certificaat en het protocol. Geeft terug wat een gewone client kreeg. */
+const doel = { host: url.hostname, port: Number(url.port) || 443, servername: url.hostname };
 function certificaat() {
   return new Promise((klaar) => {
-    let gereed = false;
-    const sluit = () => { if (!gereed) { gereed = true; klaar(); } };
-    const s = tls.connect({ host: url.hostname, port: url.port || 443, servername: url.hostname, timeout: 8000 }, () => {
+    const s = tls.connect({ ...beleid.extern({}), ...doel, timeout: 8000 }, () => {
       const c = s.getPeerCertificate();
       const dagen = c && c.valid_to ? Math.round((Date.parse(c.valid_to) - Date.now()) / 86400000) : null;
-      const proto = s.getProtocol();
+      const gewoon = beleid.uitkomst(s), proto = gewoon.protocol;
       if (!s.authorized) blokkeer('Certificaat niet vertrouwd: ' + (s.authorizationError || 'onbekende reden'));
       else goed('Certificaat geldig voor ' + url.hostname + ' (' + proto + ', nog ' + dagen + ' dagen).');
       if (dagen != null && dagen < 14) blokkeer('Het certificaat is minder dan 14 dagen geldig; release/gebruik moet stoppen tot vernieuwing bewezen is.');
       else if (dagen != null && dagen < 30) waarschuw('Het certificaat verloopt over ' + dagen + ' dagen; controleer de automatische vernieuwing.');
-      if (proto && /TLSv1(\.[01])?$/.test(proto)) blokkeer('Verouderd TLS in gebruik: ' + proto + '. Alleen TLS 1.2 en 1.3 horen aan te staan.');
-      s.end(); sluit();
+      if (proto !== 'TLSv1.3') blokkeer('Verouderd TLS in gebruik: ' + proto + '. TLS 1.3 is de vloer; daaronder bestaat geen hybride sleuteluitwisseling.');
+      s.end(); klaar(gewoon);
     });
-    s.on('error', (e) => { blokkeer('Geen vertrouwde TLS-verbinding mogelijk: ' + e.message); sluit(); });
-    s.on('timeout', () => { blokkeer('TLS-verbinding liep in een timeout.'); s.destroy(); sluit(); });
+    s.on('error', (e) => { blokkeer('Geen vertrouwde TLS-verbinding mogelijk: ' + e.message); klaar(null); });
+    s.on('timeout', () => { blokkeer('TLS-verbinding liep in een timeout.'); s.destroy(); klaar(null); });
   });
+}
+
+/* 1b. De sleuteluitwisseling. Waar een proxy, CDN of tunnel de TLS afhandelt, telt
+   RTG_TLS_BELEID niet; dan is dit de enige plek die zegt wat een bezoeker krijgt. */
+async function sleutels(gewoon) {
+  try {
+    const h = await keurHybride(doel, gewoon);
+    goed('Hybride sleuteluitwisseling: ' + (h.groep || 'ja, al noemt deze Node de groep niet') + ' (' + h.protocol + ').');
+  } catch (e) { blokkeer(e.message); }
 }
 
 /* 2. De kopregels op een gewone pagina. */
@@ -164,7 +176,10 @@ async function remOmzeilen() {
 }
 
 (async () => {
-  if (https) await certificaat();
+  if (https) {
+    const gewoon = await certificaat();
+    if (gewoon) await sleutels(gewoon);      // zonder verbinding staat de reden er al
+  }
   await koppen();
   await httpNaarHttps();
   await geheimenOpStraat();

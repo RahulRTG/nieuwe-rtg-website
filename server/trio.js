@@ -87,7 +87,7 @@ const afhandelen = (req, res) => {
     stuurDoor(req, res, Buffer.concat(delen), wacht.kleefDoel(req, idx), true);
   });
 };
-const poort = LOKAAL_TLS ? https.createServer({ key: tlsCert.key, cert: tlsCert.cert }, afhandelen)
+const poort = LOKAAL_TLS ? https.createServer({ ...require('./lib/tls-beleid').inkomend(), key: tlsCert.key, cert: tlsCert.cert }, afhandelen)
   : http.createServer(afhandelen);
 
 /* Het CA-loketje ernaast staat in ./trio-loket.js. */

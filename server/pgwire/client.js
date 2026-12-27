@@ -1,5 +1,5 @@
 /* pgwire, deel "client": één PostgreSQL-verbinding op node:net/tls. Startup,
-   authenticatie (cleartext/md5/SCRAM-SHA-256 via node:crypto), de berichten-
+   login (SCRAM-SHA-256; zie ./client-auth.js), de berichten-
    parser, simpele (Q) en extended (Parse/Bind/Describe/Execute/Sync) queries,
    LISTEN/NOTIFY. Regel 1: geen eigen crypto -- alleen node:crypto + node:tls. */
 'use strict';
@@ -25,7 +25,7 @@ class Client extends EventEmitter {
     this.klaarVerbinden = null;   // { resolve, reject } tijdens connect()
     this.wachtrij = [];           // wachtende query-taken
     this.actief = null;           // huidige query-taak
-    this._scram = null;
+    this._login = {};             // hoever de login is (./client-auth.js)
     this._dood = false;
     this._paramStatus = {};
   }
@@ -100,6 +100,7 @@ class Client extends EventEmitter {
   }
 
   _gereed() {
+    if (this.klaarVerbinden && !this._login.klaar) return this._weigerLogin(new Error('pg: de server meldt zich gereed zonder login'));
     if (this.klaarVerbinden) { const r = this.klaarVerbinden; this.klaarVerbinden = null; r.resolve(this); this._volgende(); return; }
     if (this.actief) {
       const a = this.actief; this.actief = null;
@@ -178,7 +179,6 @@ class Client extends EventEmitter {
   einde() { this._dood = true; try { this.sock.write(bericht('X', Buffer.alloc(0))); this.sock.end(); } catch (e) { try { this.sock.destroy(); } catch (x) {} } }
 }
 
-// de authenticatie-methoden (cleartext/md5/SCRAM) staan apart, in ./client-auth.js
 Object.assign(Client.prototype, require('./client-auth'));
 
 module.exports = { Client };

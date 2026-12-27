@@ -160,12 +160,12 @@ logboeken, energie-instellingen): `scripts/mac/LEESMIJ.md`. Weghalen kan met
 | `RTG_VAULT_KEY` | De sleutel van de identiteitskluis (echte naam, e-mail, telefoon). 64 hex-tekens. **Zonder dit weigert de start.** Staat hij niet in de omgeving, dan maakt de server hem als bestand `vault.key` in de datamap — naast `rtg.db`. Wie die map steelt heeft dan de data én de sleutel, en zijn de codenamen weer namen. Hoort uit een secrets manager te komen |
 | `RTG_SECRET_KEY` | Ondertekent de sessietokens. 64 hex-tekens. **Zonder dit weigert de start**, om dezelfde reden: anders komt `secret.key` naast de database te liggen, en kan wie hem heeft zelf geldige sessies maken |
 | `OFFICE_CODE` | **Niet meer nodig** (4 oktober 2026): in productie opent de gedeelde kantoorcode niets (B10) en koppelen vraagt een eigen passkey (B24). Gezet = genegeerd, met een regel in het opstartlog |
-| `DATABASE_URL` | PostgreSQL voor gedeelde, multi-instance data. De app kan lokaal op SQLite proefdraaien, maar **go-live weigert zonder PostgreSQL** |
+| `DATABASE_URL` | PostgreSQL voor gedeelde, multi-instance data. De app kan lokaal op SQLite proefdraaien, maar **go-live weigert zonder PostgreSQL**. Op een andere machine hoort `sslmode=verify-full&sslrootcert=/pad/ca.pem` erbij; `&tlsbeleid=hybride` weigert elke verbinding zonder hybride sleuteluitwisseling. Zonder die laatste kiest de driver hybride als de server het kan en meldt hij een klassieke lijn in het log (de meegeleverde `postgres:16` kan het niet; hij staat op het interne netwerk). De driver logt in productie alleen in met SCRAM-SHA-256 en laat zich niet naar md5 of klare tekst sturen; een rol met een md5-wachtwoord krijgt eerst een nieuw wachtwoord (`password_encryption=scram-sha-256`), of staat met `&require_auth=md5` in de URL en in het opstartlog |
 | `APP_URL` | Vast publiek HTTPS-adres voor herstel-, uitnodigings- en bevestigingslinks. **Zonder dit weigert productie; de Host-kop is nooit een veilige bron.** |
-| `REDIS_URL` | Gedeelde realtime-bus, intrekking en atomische RTG-PIN-antifraudegrenzen. **Go-live weigert zonder Redis** |
+| `REDIS_URL` | Gedeelde realtime-bus, intrekking en atomische RTG-PIN-antifraudegrenzen. **Go-live weigert zonder Redis.** Op een andere machine hoort `rediss://` met een wachtwoord; productie start anders niet |
 | `ERR_WEBHOOK_URL` | Beproefde externe alarmering voor fouten, SLO, journaalketen en canary. **Publieke productie weigert zonder deze uitgang.** |
 | `RTG_PIN_ENTERPRISE=1` | Laat productie fail-closed weigeren wanneer `REDIS_URL` ontbreekt; aanbevolen voor iedere publieke livegang |
-| `RTG_TLS=1` | De app termineert **zelf** TLS/HTTPS op Node's tls-stack (HTTP/2 + HTTP/1.1-terugval via ALPN, TLS 1.2 als vloer, harde ciphers) — een aparte reverse proxy voor TLS is dan niet meer nodig. Zonder cert maakt ze een self-signed voor local |
+| `RTG_TLS=1` | De app termineert **zelf** TLS/HTTPS op Node's tls-stack (HTTP/2 + HTTP/1.1-terugval via ALPN, TLS 1.3 als vloer, een hybride sleuteluitwisseling voor elke client die dat kan) — een aparte reverse proxy voor TLS is dan niet meer nodig. Zonder cert maakt ze een self-signed voor local |
 | `RTG_ACME=1` + `RTG_TLS_DOMAIN` + `RTG_TLS_EMAIL` | Met `RTG_TLS=1`: de app haalt en vernieuwt **zelf** een echt Let's Encrypt-certificaat (eigen ACME-client, HTTP-01 op poort 80, live cert-herlaad zonder herstart). `RTG_ACME_STAGING=1` om eerst tegen de staging-CA te oefenen |
 
 Aanbevolen: `ERR_WEBHOOK_URL` (externe alarmering) en SMTP (`SMTP_URL`). Voor
@@ -213,6 +213,36 @@ De app kan HTTPS zelf termineren, zonder nginx/Caddy ervoor:
 - **Local/dev:** alleen `RTG_TLS=1` — de app genereert een self-signed cert (in `<datamap>/tls/`, gitignore) en spreekt meteen HTTPS.
 
 Het sleutelmateriaal (self-signed cert, ACME-accountsleutel, opgehaalde certificaten) staat onder `<datamap>/tls/` en wordt nooit gecommit. Een reverse proxy/CDN (Cloudflare) ervoor mag nog steeds — dan laat je `RTG_TLS` uit en blijft `trust proxy` de bron van waarheid voor `X-Forwarded-Proto`.
+
+**Welke sleutels er worden uitgewisseld.** Het beleid staat op één plek
+(`server/lib/tls-beleid.js`, instellingen in `.env.example`). Standaard is TLS 1.3
+de vloer en krijgt elke client die het kan de hybride groep X25519MLKEM768: wie
+dat verkeer nu opneemt, moet later zowel de kromme als ML-KEM breken om het te
+lezen. In productie start de server niet op een Node die die groep niet kent,
+tenzij iemand bewust `RTG_TLS_BELEID=klassiek` heeft gezet.
+
+Twee grenzen, en die staan hier omdat het beleid ze niet kan oplossen:
+
+- **Het geldt alleen waar de app zelf TLS spreekt.** Handelt een tunnel, een CDN of
+  een eigen proxy de TLS af, dan bepaalt die wat een bezoeker krijgt en zegt
+  `RTG_TLS_BELEID` niets. Dan is alleen de publieke proef een antwoord:
+  `node scripts/publieke-tls-proef.js https://jouwdomein`.
+- **Het certificaat blijft klassiek.** Het bewijs dat een bezoeker met deze server
+  praat, is een gewone WebPKI-handtekening. Die houdt vandaag een vervalser tegen,
+  niet een toekomstige aanvaller met een kwantumcomputer. Voor opgenomen verkeer
+  maakt dat niet uit; daar beslist de sleuteluitwisseling.
+
+De proef doet daarom twee handdrukken: een gewone, en een die alleen hybride
+groepen aanbiedt. Lukt de tweede niet, dan zakt hij op `RTG_TLS_KWANTUM`. Kan de
+Node waarop hij draait het zelf niet, dan op `RTG_TLS_KWANTUM_ONMEETBAAR`: werk
+dan die Node bij (OpenSSL 3.5 of nieuwer), want over de rand is er dan niets
+gezegd. `live:deploy` draait hem na de wissel met de Node van de host, en
+`live:check` kijkt vooraf of die het kan.
+
+Techniekcontrole **TLS-01** op het backoffice-statusbord laat zien wat er is
+ingesteld: het beleid, de vloer en of deze Node de groep kent. Een versoepeling
+blijft daar staan, ook als het opstartlog al weg is. Staat TLS voor de app, dan zegt
+hij dat hij de voordeur niet kent; dat is dus geen meting van de rand.
 
 ### Backup en herstel (oefen dit, geloof het niet)
 
@@ -433,10 +463,12 @@ const srv = ca.geefUitServer({ names: ['zaakdoos.intern'] });   // { certPem, ke
 const cli = ca.geefUitClient({ cn: 'instance-2' });             // clientcert voor mTLS
 ```
 
-De TLS-server zet mTLS aan met `maakServer(app, { cert, key, ca: ca.bundelPem(), requestCert: true })`:
+De TLS-server zet mTLS aan met `maakServer(app, { cert, key, ca: ca.bundelPem(), crl: ca.crlPem(), requestCert: true })`:
 dan vraagt hij het clientcertificaat op en verifieert het tegen onze CA. Intrekken
 kan op serial (`ca.trekIn(serial)`); `ca.crlPem()` geeft de door de CA ondertekende
-CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onder
+CRL. De server leest haar bij de start; na een intrekking begint hij pas met de
+nieuwe lijst als hij opnieuw wordt opgezet. Een herladen certificaat houdt anker,
+lijst en TLS-beleid (`server/lib/tls.js`). De CA-sleutel en de intrekkingslijst staan onder
 `<datamap>/tls/ca/` en worden NOOIT gecommit.
 
 ---
@@ -687,9 +719,10 @@ dev-lekken, registratie/eigenaar/backoffice werken.
    vorige immutable app- en backupset terug. Readiness accepteert geen
    self-signed certificaat: ook bij de lokale loopbackproef blijven APP_URL,
    SNI, hostnamecontrole en de publieke trustketen leidend. `npm run live:probe`
-   meet daarna via echte DNS de certificaatketen/SAN/looptijd, HSTS en de
-   padbehoudende HTTP→HTTPS-redirect en bewaart
-   `.release/publieke-tls-bewijs.json`; vervolgens lopen veiligheidsrand en SLO.
+   meet daarna via echte DNS de certificaatketen/SAN/looptijd, TLS 1.3 met een
+   hybride sleuteluitwisseling, HSTS en de padbehoudende HTTP→HTTPS-redirect en
+   bewaart `.release/publieke-tls-bewijs.json`; vervolgens lopen veiligheidsrand
+   en SLO.
 
 - [ ] `npm run live:golive` geeft exitcode 0 in de productiecontainer. Op een
       verse host mag de eerste ronde uitsluitend op `RTG_OWNER_BOOTSTRAP`
@@ -717,7 +750,7 @@ dev-lekken, registratie/eigenaar/backoffice werken.
 - [ ] Weet dat het archief van afgeronde tickets met een sleutel per regel verzegeld is: teruglezen gaat met `npm run archief` (met dezelfde `RTG_ENC_KEY`). Wat er nog van vóór de sleutel leesbaar lag, wordt bij de eerste dagback-up omgezet; wat niet opengaat staat in het log en in de boekhoud-export
 - [ ] `npm run kluisbeheer` meldt dat de kluis rond is. Staat er nog iets open (een installatie van vóór december 2026 heeft de namen van personeel en de SAML-adressen leesbaar in de database), draai dan `npm run kluisbeheer -- --migreer`, op elke machine waar de app draait. Dat ruimt ook de oude waarden uit de bestanden op; zie SECURITY.md
 - [ ] `DATABASE_URL` gezet, PostgreSQL draait; back-up/restore van de database één keer geoefend
-- [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur
+- [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur, en moet dan zelf TLS 1.3 met X25519MLKEM768 geven
 - [ ] Redis draait; `REDIS_URL` en `RTG_PIN_ENTERPRISE=1` zijn gezet, en een
       startproef zonder Redis is aantoonbaar geblokkeerd
 - [ ] `ERR_WEBHOOK_URL` gezet, en de **zelfproef** op het techniekbord komt

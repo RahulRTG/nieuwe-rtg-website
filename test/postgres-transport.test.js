@@ -8,11 +8,10 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const net = require('net');
-const tls = require('tls');
 const { keurOpslag } = require('../server/config/productie-opslag');
 const { Pool, Client } = require('../server/pgwire');
 const ca = require('../server/lib/ca');
+const { pgTlsServer } = require('./lib/pg-tls');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pgtransport-'));
 const vertrouwd = ca.maakCA({ dataDir: path.join(TMP, 'vertrouwd'), naam: 'RTG PostgreSQL Test CA' });
@@ -67,7 +66,7 @@ test('config: plaintext is alleen lokaal of op de vaste Compose-hosts toegestaan
   for (const host of ['localhost', '127.0.0.1', 'postgres', 'keurpostgres']) {
     assert.deepEqual(keur(url(host)).fouten, [], host + ' hoort binnen de gesloten interne policy');
   }
-  for (const host of ['db', 'postgres.internal', '10.0.0.8', '192.168.1.8']) {
+  for (const host of ['db', 'redis', 'postgres.internal', '10.0.0.8', '192.168.1.8']) {
     assert.ok(keur(url(host)).fouten.some(f => /externe PostgreSQL-host/i.test(f)), host + ' mag niet stil intern heten');
   }
 });
@@ -93,52 +92,6 @@ test('driver: losse ssl-opties kunnen verify-full niet stil verzwakken', () => {
   assert.equal(p._cfg.ssl.servername, 'db.example.test');
   assert.equal(p._cfg.ssl.ca, vertrouwd.caCertPem);
 });
-
-function pgBericht(type, payload) {
-  const kop = Buffer.alloc(5);
-  kop[0] = type.charCodeAt(0);
-  kop.writeInt32BE(payload.length + 4, 1);
-  return Buffer.concat([kop, payload]);
-}
-
-/* Minimale echte PostgreSQL-TLS-voordeur: SSLRequest accepteren en na de
-   handshake AuthenticationOk + ReadyForQuery teruggeven. Genoeg om te bewijzen
-   dat pgwire de keten en hostnaam controleert, zonder een externe database. */
-async function pgTlsServer(cert, key) {
-  const context = tls.createSecureContext({ cert, key });
-  const sockets = new Set();
-  const server = net.createServer(socket => {
-    sockets.add(socket);
-    socket.on('close', () => sockets.delete(socket));
-    socket.on('error', () => {});
-    socket.once('data', eerste => {
-      if (eerste.length !== 8 || eerste.readInt32BE(0) !== 8 || eerste.readInt32BE(4) !== 80877103) {
-        socket.destroy(); return;
-      }
-      socket.write(Buffer.from('S'), () => {
-        const veilig = new tls.TLSSocket(socket, { isServer: true, secureContext: context });
-        sockets.add(veilig);
-        veilig.on('close', () => sockets.delete(veilig));
-        veilig.on('error', () => {});
-        veilig.once('data', () => {
-          const authOk = Buffer.alloc(4); authOk.writeInt32BE(0);
-          veilig.write(Buffer.concat([pgBericht('R', authOk), pgBericht('Z', Buffer.from('I'))]));
-        });
-      });
-    });
-  });
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  return {
-    port: server.address().port,
-    async sluit() {
-      for (const socket of sockets) { try { socket.destroy(); } catch (e) {} }
-      await new Promise(resolve => server.close(resolve));
-    }
-  };
-}
 
 async function verbindMet(server, caPad) {
   const p = new Pool({ connectionString: url('127.0.0.1:' + server.port,

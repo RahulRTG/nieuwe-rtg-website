@@ -38,6 +38,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { extern } = require('../server/lib/haal');
 
 const WORTEL = path.join(__dirname, '..');
 const TAK = 'ci/gewichtregister';
@@ -50,7 +51,7 @@ function git(...args) {
 
 async function api(pad, methode, lijf) {
   const repo = process.env.GITHUB_REPOSITORY;
-  const r = await fetch('https://api.github.com/repos/' + repo + pad, {
+  const r = await extern('https://api.github.com/repos/' + repo + pad, {
     method: methode,
     headers: {
       Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,

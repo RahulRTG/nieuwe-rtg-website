@@ -4,6 +4,7 @@
 const http = require('node:http');
 const https = require('node:https');
 const protocol = require('./protocol');
+const beleid = require('../lib/tls-beleid');
 function poging({ url, payload, sleutel, id, timeout, getekend }) {
   return new Promise(resolve => {
     let klaar = false, req, timer;
@@ -12,8 +13,9 @@ function poging({ url, payload, sleutel, id, timeout, getekend }) {
       const u = new URL(url);
       const headers = { 'content-type': 'application/json', 'content-length': payload.length, 'user-agent': 'rtg-foutmelder/2' };
       if (getekend) Object.assign(headers, protocol.koppen(sleutel, id, payload));
-      req = (u.protocol === 'http:' ? http : https).request({ method: 'POST', hostname: u.hostname,
+      req = (u.protocol === 'http:' ? http : https).request({ ...beleid.extern(), method: 'POST', hostname: u.hostname,
         port: u.port || undefined, path: u.pathname + u.search, headers }, res => {
+        beleid.meldKlassiek(u.hostname, res.socket);
         const chunks = []; let lengte = 0;
         res.on('error', () => eind({ ok: false, reden: 'Antwoordverbinding onderbroken.', retry: true }));
         res.on('aborted', () => eind({ ok: false, reden: 'Antwoordverbinding afgebroken.', retry: true }));

@@ -23,6 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const tijdzone = require('../tijdzone');
+const { intern } = require('../../lib/haal');
 
 module.exports = ({ db, save, log, dataDir }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/zaakdoos', bezit: { doosJournaal: 'lijst' } });
@@ -31,7 +32,12 @@ module.exports = ({ db, save, log, dataDir }) => {
   // doos de volgende voordat hij naar lokaal schakelt, en bij herstel keert hij
   // vanzelf terug naar de primaire (hij kiest elke tik van boven af).
   const CLOUDS = String(process.env.RTG_DOOS_CLOUD || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
+  /* DE LIJN NAAR DE CLOUD draagt alles: de sessies van de schermen, de kloon, de
+     inlog waarmee het journaal wordt nagespeeld en de doossleutel. Beide kanten zijn
+     van RTG, dus: een hybride sleuteluitwisseling of geen verbinding, en over http
+     alleen naar deze machine zelf (lib/haal.js, intern). */
   const CLOUD = () => CLOUDS[st.cloudIdx] || '';
+  const naarCloud = (pad, opties) => intern(CLOUD() + pad, opties);
   const SLEUTEL = process.env.RTG_DOOS_SLEUTEL || '';
   const GEBRUIKER = process.env.RTG_DOOS_USER || '';
   const WACHTWOORD = process.env.RTG_DOOS_WACHTWOORD || '';
@@ -50,6 +56,7 @@ module.exports = ({ db, save, log, dataDir }) => {
     bezig: false,
     cloudTokenCache: null,
     lokaalSinds: 0,
+    lijnGeweigerd: null,   // waarom er geen cloud is, als dat aan het TLS-beleid ligt
     laatsteMelding: 0,
     laatsteBuurMelding: 0,
     laatsteNachtDag: ''
@@ -103,7 +110,7 @@ module.exports = ({ db, save, log, dataDir }) => {
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
     db, save, log, fs, path, nu, st, teller, journaal, naarLokaal, beheer,
-    CLOUDS, CLOUD, SLEUTEL, GEBRUIKER, WACHTWOORD, actief, HOP,
+    naarCloud, SLEUTEL, GEBRUIKER, WACHTWOORD, actief, HOP,
     KAS_DIR, KAS_MAX_BESTAND, KAS_MAX_STUKS,
     NETWERK, DOOS_NAAM, MELD_MS, PLEK, BUREN,
     journaalPadOk, journaalZegel, journaalGeldig, JOURNAAL_MAX_BODY
@@ -119,7 +126,7 @@ module.exports = ({ db, save, log, dataDir }) => {
       doos: actief, modus: st.modus, journaal: actief ? journaal().length : 0, journaalGeweigerd: teller.geweigerd || 0, laatsteKloon: st.laatsteKloon,
       kloonLeeftijdMin: st.laatsteKloon ? Math.round((nu() - st.laatsteKloon) / 60000) : null,
       kasStuks: kasx.stuks, kasBytes: kasx.bytes,
-      clouds: CLOUDS.length, actieveCloud: st.cloudIdx,
+      clouds: CLOUDS.length, actieveCloud: st.cloudIdx, lijnGeweigerd: st.lijnGeweigerd,
       versie: beheer.versie, wifi: beheer.wifiRol(), stroom: beheer.stroom()
     };
   }
@@ -128,13 +135,18 @@ module.exports = ({ db, save, log, dataDir }) => {
   // een replica als de primaire wegvalt (zonder onnodig naar lokaal te gaan) en
   // keert hij vanzelf terug naar de primaire zodra die er weer is.
   async function kiesCloud() {
+    let geweigerd = null;
     for (let i = 0; i < CLOUDS.length; i++) {
       const start = nu();
       try {
-        const r = await fetch(CLOUDS[i] + '/api/sat/ping', { signal: AbortSignal.timeout(8000) });
-        if (r.ok) return { idx: i, rtt: nu() - start };
-      } catch (e) { /* deze cloud niet bereikbaar; de volgende proberen */ }
+        const r = await intern(CLOUDS[i] + '/api/sat/ping', { signal: AbortSignal.timeout(8000) });
+        if (r.ok) { st.lijnGeweigerd = null; return { idx: i, rtt: nu() - start }; }
+      } catch (e) { if (/^RTG_TLS_/.test(e && e.code)) geweigerd = e.message; /* en door naar de volgende */ }
     }
+    /* Een weigering op het beleid is geen lijn die wegviel: die komt niet vanzelf
+       terug, en in het log leek het op een gewone storing. */
+    if (geweigerd && geweigerd !== st.lijnGeweigerd) console.error('[doos] GEEN CLOUD, en wachten helpt niet: ' + geweigerd);
+    st.lijnGeweigerd = geweigerd;
     return null;
   }
   async function tik() {
@@ -142,7 +154,7 @@ module.exports = ({ db, save, log, dataDir }) => {
     st.bezig = true;
     try {
       const keus = await kiesCloud();
-      if (!keus) throw new Error('geen enkele cloud bereikbaar');
+      if (!keus) throw new Error(st.lijnGeweigerd || 'geen enkele cloud bereikbaar');
       st.cloudIdx = keus.idx;
       teller.pings++;
       teller.rttSom += keus.rtt;

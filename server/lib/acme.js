@@ -92,7 +92,10 @@ function maakAcme(opties) {
   async function verkrijgCertificaat(o) {
     const domeinen = o.domains;
     const d = await haalDirectory();
-    // account (maakt 'm aan of vindt de bestaande); de account-URL wordt onze kid
+    // account (maakt 'm aan of vindt de bestaande); de account-URL wordt onze kid.
+    // Dit ene verzoek tekent met de sleutel zelf en niet met de kid (RFC 8555 par. 6.2),
+    // ook bij een vernieuwing in hetzelfde proces: anders weigert de CA elke tweede ronde.
+    kid = null;
     const acc = await post(d.newAccount, { termsOfServiceAgreed: true, contact: o.email ? ['mailto:' + o.email] : [] });
     if (acc.status >= 400) throw new Error('ACME account-fout ' + acc.status + ': ' + (acc.body && acc.body.detail || acc.tekst));
     kid = acc.headers['location'];
@@ -127,11 +130,13 @@ function maakAcme(opties) {
 }
 
 /* Vernieuwingsplanner: kijk periodiek of het huidige cert binnen `dagenVoor`
-   dagen verloopt en haal dan een nieuw op, dat de TLS-server LIVE inlaadt
-   (server.herlaadCert) -- geen herstart, geen verbroken verbindingen. Draait
-   alleen als ACME expliciet is aangezet; de timer houdt het proces niet vast. */
+   dagen verloopt en laat `verkrijg` dan een nieuw halen EN live inladen (zie
+   ./tls-acme.js) -- geen herstart, geen verbroken verbindingen. Laadt het niet,
+   dan werpt `verkrijg` en gaat het naar meldFout; hier stond een tweede herlaad
+   waarvan niemand de uitslag las. Draait alleen als ACME expliciet is aangezet;
+   de timer houdt het proces niet vast. */
 function planVernieuwing(opties) {
-  const { server, huidigCert, verkrijg, log, dagenVoor = 30, elkeUur = 12 } = opties;
+  const { huidigCert, verkrijg, log, meldFout, dagenVoor = 30, elkeUur = 12 } = opties;
   const nu = opties.nu || (() => Date.now());
   async function ronde() {
     try {
@@ -139,9 +144,8 @@ function planVernieuwing(opties) {
       const overDagen = info ? (info.validTo.getTime() - nu()) / 86400000 : -1;
       if (overDagen > dagenVoor) return;
       const nieuw = await verkrijg();
-      if (nieuw && server && server.herlaadCert) server.herlaadCert(nieuw.certPem, nieuw.keyPem);
-      if (log) log('ACME: certificaat vernieuwd, geldig tot ' + (nieuw && nieuw.geldigTot));
-    } catch (e) { if (log) log('ACME-vernieuwing mislukt: ' + e.message); }
+      log('ACME: certificaat vernieuwd en geladen, geldig tot ' + (nieuw && nieuw.geldigTot));
+    } catch (e) { meldFout(new Error('[tls] ACME-vernieuwing mislukt; de deur houdt het vorige certificaat: ' + e.message)); }
   }
   const timer = setInterval(ronde, elkeUur * 3600000);
   if (timer.unref) timer.unref();

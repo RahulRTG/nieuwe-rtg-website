@@ -48,6 +48,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { extern } = require('../server/lib/haal');
 
 const ROOT = path.join(__dirname, '..');
 const NAAM = 'stripe-connect-sandbox.json';
@@ -125,7 +126,7 @@ async function kwalificeer(cfg) {
   stap('stand', c.opslag.haal(id).stand === 'betaald', { stand: c.opslag.haal(id).stand });
 
   const rondgang = await wacht(async () => {
-    const r = await fetch(cfg.rc + '/api/office/connect/afrekeningen', { method: 'POST',
+    const r = await extern(cfg.rc + '/api/office/connect/afrekeningen', { method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + cfg.token }, body: '{}' });
     if (r.status !== 200) return null;
     const l = await r.json();

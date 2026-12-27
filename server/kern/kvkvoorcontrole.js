@@ -44,8 +44,7 @@ function activiteitenUit(data) {
 
 async function voorcontrole({ apiKey, kvkNummer, vestigingsnummer, company, fetchFn }) {
   if (!apiKey) return { status: 'handmatig', reden: 'KVK_API_KEY is niet ingesteld.' };
-  const haal = fetchFn || global.fetch;
-  if (typeof haal !== 'function') return { status: 'handmatig', reden: 'Geen HTTP-client beschikbaar.' };
+  const haal = fetchFn || require('../lib/haal').extern;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4000);
   try {

@@ -214,6 +214,15 @@ test('de go-live-keuring keurt af zonder geheimen, en met alle geheimen blijft h
   assert.match(goed.stdout, /vragen staan nog open/, 'en wijst naar de vragen die Rahul nog moet stellen');
 });
 
+/* Een harde configuratiefout breekt de start op elke installatie; de keuring sloeg
+   die bak over en zei dan "geen blokkerende fouten". */
+test('de go-live-keuring keurt ook af op een configuratie waar de server hard op weigert', () => {
+  const uit = spawnSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'golive.js')], {
+    env: { ...PROD_ENV, TURN_URL: 'turns:127.0.0.1:9', RTG_TLS_BELEID: 'streng' }, timeout: 20000, encoding: 'utf8' });
+  assert.match(uit.stdout, /RTG_TLS_BELEID="streng" bestaat niet/);
+  assert.doesNotMatch(uit.stdout, /Configuratie: geen blokkerende fouten/);
+});
+
 test('EN DE ANDERE KANT OP: het expliciete kandidaatbestand is ingevuld en de AVG-poort laat los', () => {
   /* De toets hierboven bewijst dat het papierwerk BLOKKEERT. Dat is de helft die
      iemand vanzelf schrijft. De andere helft is de helft die stil kapot gaat:

@@ -35,6 +35,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { extern } = require('../server/lib/haal');
 
 const WORTEL = path.join(__dirname, '..');
 const KALENDER_URL = 'https://raw.githubusercontent.com/nodejs/Release/main/schedule.json';
@@ -334,7 +335,7 @@ function vlagbevindingen(vlaggen, meet = vlagstand) {
 async function kalender(argv) {
   const lokaal = (argv.find(a => a.startsWith('--kalender=')) || '').slice(11);
   if (lokaal) return JSON.parse(fs.readFileSync(lokaal, 'utf8'));
-  const r = await fetch(KALENDER_URL, { headers: { 'user-agent': 'rtg-wacht' } });
+  const r = await extern(KALENDER_URL, { headers: { 'user-agent': 'rtg-wacht' } });
   if (!r.ok) throw Object.assign(new Error(`De releasekalender gaf ${r.status}.`), { code: 'KALENDER_ONBEREIKBAAR' });
   return r.json();
 }

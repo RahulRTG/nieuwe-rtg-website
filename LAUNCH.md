@@ -163,7 +163,7 @@ bleef.
    bereikbare poorten 80/443 TCP plus 3478 UDP.
 
    Een reverse proxy is **niet meer nodig**: met `RTG_TLS=1` en `RTG_ACME=1`
-   regelt de app zelf HTTP/2, TLS 1.2/1.3, Let's Encrypt en de vernieuwing. Zet
+   regelt de app zelf HTTP/2, TLS 1.3, Let's Encrypt en de vernieuwing. Zet
    je er tóch Caddy/Nginx voor, geef dan `X-Forwarded-Proto` door, want de app
    leunt op `trust proxy`.
 
@@ -285,7 +285,9 @@ bleef.
    een ANDER datacenter dan de hoofdservers (bijv. hoofdservers bij hoster A,
    noodserver bij hoster B), met `RTG_HOOFD_URL` naar de hoofdingang. Publiceer
    het noodadres (bijv. nood.rahultravelgroup.example) op een plek die leden
-   kennen, of regel DNS-failover naar het noodadres.
+   kennen, of regel DNS-failover naar het noodadres. Open bij het inrichten
+   `/nood/health`: `hoofd` moet `true` zijn. Staat er een `reden`, dan gaat er op
+   de dag dat u hem nodig heeft ook niets door.
 9. **Extern security-audit / pentest** voor de eerste echte klantdata.
 10. **App stores (optioneel):** de PWA's werken al op het beginscherm; native
    verpakking (Capacitor) kan later zonder herbouw.

@@ -5,9 +5,9 @@
 
    Twee modi, allebei via de compat-laag (dezelfde (req,res)-vorm die ons web-
    framework verwacht, zodat de app ongewijzigd blijft):
-   - MET TLS (RTG_TLS_CERT + RTG_TLS_KEY): createSecureServer met ALPN 'h2' en
-     allowHTTP1:true, zodat browsers HTTP/2 spreken en oudere clients gewoon
-     HTTP/1.1 op dezelfde poort houden. Dit is de productievorm.
+   - MET TLS (RTG_TLS_CERT + RTG_TLS_KEY): de deur van ./tls.js, die HTTP/2 en
+     HTTP/1.1 al op dezelfde poort aanbiedt. Hier stond een tweede deur zonder
+     TLS-beleid; die nam een TLS 1.2-client met CBC en SHA-1 gewoon aan.
    - ZONDER cert: cleartext HTTP/2 (h2c) voor lokaal/test, waar geen certificaat
      voorhanden is.
 
@@ -20,14 +20,9 @@ const fs = require('fs');
 function maakServer(app) {
   const certPad = process.env.RTG_TLS_CERT;
   const keyPad = process.env.RTG_TLS_KEY;
-  if (certPad && keyPad) {
-    // Productie: HTTP/2 over TLS, met HTTP/1.1 als terugval op dezelfde poort.
-    return http2.createSecureServer({
-      cert: fs.readFileSync(certPad),
-      key: fs.readFileSync(keyPad),
-      allowHTTP1: true
-    }, app);
-  }
+  // Hier gelezen en niet in ./tls.js: een pad dat niet klopt hoort te breken en
+  // niet stil een zelfondertekend certificaat op te leveren.
+  if (certPad && keyPad) return require('./tls').maakServer(app, { cert: fs.readFileSync(certPad), key: fs.readFileSync(keyPad) });
   // Lokaal/test: cleartext HTTP/2 (h2c), geen certificaat nodig.
   return http2.createServer(app);
 }

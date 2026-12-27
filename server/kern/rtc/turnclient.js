@@ -15,6 +15,7 @@ const crypto = require('node:crypto');
 const dgram = require('node:dgram');
 const net = require('node:net');
 const tls = require('node:tls');
+const beleid = require('../../lib/tls-beleid');
 
 const { bouw, ontleed, attr, xorAdres, leesXorAdres, foutcode, M, A, KLASSE } = require('./stunbericht');
 
@@ -49,13 +50,14 @@ function verbind({ transport, host, poort, servername, ca, timeoutMs }) {
       }
     };
     const s = transport === 'tls'
-      ? tls.connect({ host, port: poort, servername: net.isIP(servername || host) ? undefined : (servername || host),
+      ? tls.connect({ ...beleid.extern(), host, port: poort, servername: net.isIP(servername || host) ? undefined : (servername || host),
           rejectUnauthorized: true, ca, ALPNProtocols: undefined })
       : net.connect({ host, port: poort });
     s.on('data', opData);
     s.on('error', e => { clearTimeout(tijd); reject(e); });
     s.once(transport === 'tls' ? 'secureConnect' : 'connect', () => {
       clearTimeout(tijd);
+      beleid.meldKlassiek(host, s);
       klaar(b => s.write(b), () => { try { s.destroy(); } catch (x) {} });
     });
   });

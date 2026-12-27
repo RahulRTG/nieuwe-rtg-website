@@ -43,7 +43,8 @@
     $('leeg').hidden = true; $('paneel').hidden = false;
     var m = MODI[st.modus] || MODI.uit;
     $('badge').className = 'badge ' + m.klasse;
-    $('badgeTekst').textContent = m.tekst;
+    /* Geweigerd is iets anders dan weg: dat lost zich niet vanzelf op. */
+    $('badgeTekst').textContent = st.modus === 'lokaal' && st.lijnGeweigerd ? 'Lokaal · geen veilige lijn: ' + st.lijnGeweigerd : m.tekst;
     $('sub').textContent = 'Bijgewerkt ' + new Date().toLocaleTimeString('nl-NL');
 
     var t = $('tegels'); t.textContent = '';

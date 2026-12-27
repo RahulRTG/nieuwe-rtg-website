@@ -65,6 +65,14 @@ test('Move rekent een gekozen uitloop door en zet een voorstel klaar zonder iets
        onhaalbaar), massage naar een charter om 14:00 (ruim, blijft ruim), en de
        charter naar een training om 17:00 -- na een vlucht weet niemand wanneer
        je het vliegveld uit bent, dus die overgang is NIET TE BEPALEN. */
+    /* Een zaak biedt alleen tijden aan vanaf haar opening. SERENA opent hier om
+       09:15, zodat 11:15 een echt vrij tijdvak is en de overstap krap blijft. */
+    const rooster = await post(base, '/api/supplier/roster', { code: 'SERENA' });
+    const baas = await post(base, '/api/supplier/login', { code: 'SERENA', pin: '1234',
+      staffId: rooster.data.staff.find(x => x.role === 'manager').id });
+    assert.equal(baas.status, 200, 'de manager logt in: ' + JSON.stringify(baas.data));
+    const open = await post(base, '/api/supplier/vak/uren-zet', { van: '09:15' }, baas.data.token);
+    assert.equal(open.status, 200, 'de zaak past haar openingstijd aan: ' + JSON.stringify(open.data));
     await boek(base, tok, 'KAITO', 's1', d, '10:00');
     await boek(base, tok, 'SERENA', 'w1', d, '11:15');
     const ch = await post(base, '/api/member/vluchten/charter',

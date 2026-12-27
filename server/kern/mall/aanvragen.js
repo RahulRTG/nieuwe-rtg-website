@@ -135,7 +135,7 @@ function kernAanvragen(ctx) {
     MAX_OPEN_PER_LID, DAGEN_GELDIG };
   return api;
 }
+module.exports = ctx => require('./aanvraagpoort')(ctx, kernAanvragen);
 module.exports.MAX_OPEN_PER_LID = MAX_OPEN_PER_LID;
 module.exports.DAGEN_GELDIG = DAGEN_GELDIG;
 
-module.exports = ctx => require('./aanvraagpoort')(ctx, kernAanvragen);

@@ -35,7 +35,7 @@ const ERVOOR = '(?:\\+|' + W + '(?:plus|min(?:us)?|zonder|geen|niet|buiten|ex(?:
 const MET_BTW = W + 'incl(?:usief)?' + E + '\\.?\\s*(?:de\\s+)?(?:' + PROCENT + '\\s*(?:en\\s+)?)*' + BTW, STAART = '(?:\\s*\\(?' + PROCENT + '\\)?)?';
 const INCLUSIEF = new RegExp(ACHTER_BEDRAG + MET_BTW + STAART +
   '|(?<!' + W + '(?:niet|geen|zonder)\\s)' + MET_BTW + '(?!' + BIJ_WERK + ')' + STAART +
-  '|' + BTW + '\\s+(?:is\\s+)?(?:al\\s+)?(?:inbegrepen' + E + '|inclusief' + E + '(?=\\s*(?:$|[,;.)]|' + BEDRAG + ')))', 'giu');
+  '|(?:' + PROCENT + '\\s*)?' + BTW + '\\s+(?:is\\s+)?(?:al\\s+)?(?:inbegrepen' + E + '|inclusief' + E + '(?=\\s*(?:$|[,;.)]|' + BEDRAG + ')))', 'giu');
 const ONDERWERP = new RegExp('(?:' + BTW + BIJ_WERK + '|' + WERK + BTW + ')(?!' + ERACHTER + ')', 'giu');
 
 const LOS = W + '(?:excl(?:usief)?|netto)' + E + '\\.?';
@@ -47,7 +47,11 @@ const OVER_BTW = [
   '(?<=(?:€|\\d|\\d\\s?euro?|,-)\\s?)' + W + 'ex(?:cl(?:usief)?)?' + E + '\\.?(?=\\s*(?:$|[,;:)]|(?:per|voor|en|op|in|van|te|bij|aan|met|om)' + E + '))'
 ].map((bron) => new RegExp(bron, 'iu'));
 /* Het losse woord achter een bedrag: "80 euro en btw", "a 80 btw". */
-const LOS_WOORD = new RegExp('(?<=(?:' + BEDRAG + '|(?<![\\p{L}\\d])[aà@]\\s*\\d).*)' + BTW, 'iu');
+const NA_BEDRAG = '(?<=(?:' + BEDRAG + '|(?<![\\p{L}\\d])[aà@]\\s*\\d).*)';
+const LOS_WOORD = new RegExp(NA_BEDRAG + BTW, 'iu');
+/* Dezelfde zinnen met een ander woord. Alleen achter het bedrag: "aangifte belasting" is werk, en een vat bier een vat. */
+const TAX = '(?:omzet)?belasting' + E, PLUS = '(?:\\+|' + W + '(?:plus|zonder|ex(?:cl(?:usief|uding)?)?)' + E + '\\.?)\\s*(?:de\\s+)?';
+OVER_BTW.push(new RegExp(NA_BEDRAG + '(?:' + PLUS + '(?:' + TAX + '|vat(?=\\s*(?:$|[,;.)])))|' + W + '(?:' + TAX + ERACHTER + '|vat\\s+(?:excluded|exempt|extra|not)' + E + '))', 'iu'));
 
 /* Even lang gevuld, zodat een plek in de gevulde tekst dezelfde plek in de echte is. */
 const vulop = (t, re, teken) => t.replace(re, (m) => teken.repeat(m.length));

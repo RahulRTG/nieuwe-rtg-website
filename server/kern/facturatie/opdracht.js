@@ -18,6 +18,7 @@
 'use strict';
 const { zonderBtw, inclusiefIn, inclusiefWeg } = require('./zonderbtw');
 const { eenheidVan, bedragenIn, aantallenIn } = require('./getallen');
+const { twijfel } = require('./twijfel');
 
 const isMaak = (tekst) => /(maak|stuur|schrijf).*(factuur|rekening)/i.test(String(tekst || ''));
 const rond = (n) => Math.round(n * 100) / 100;
@@ -39,6 +40,9 @@ function koperIn(o) {
    geen "a", en de staart van een codenaam is geen prijs, ook niet in kleine letters: "gouden ibis a1b2". */
 const prijsInNaam = (naam) => /€|\d\s?euro?(?!\p{L})/iu.test(naam) || /\s(?![0-9a-f]{4}$)[aà]\s?\d/u.test(naam);
 
+const CREDIT = /^[\s,]*(?:credit(?:ering|nota|factuur)|terugbetaling|restitutie)(?!['\u2019\p{L}])/iu;
+const TUSSEN = /(?<![\p{L}\d])\d[\d.,]*\s*(?:en|of|tot)\s+(?:de\s+)?¤/iu;      // "tussen 80 en 100 euro"
+
 function leesOpdracht(opdracht) {
   const o = String(opdracht || '').slice(0, 400).replace(/\s+/g, ' ');
   const geenBedrag = terug('Ik lees geen bedrag. Schrijf het zo: "... a 80 euro" of "... a 1.200,50 euro".');
@@ -56,7 +60,8 @@ function leesOpdracht(opdracht) {
     o.slice(k.tot).replace(/^\s*(?:maak|stuur|schrijf)[^\d€,]*?(?:factuur|rekening)(?!\p{L})\s*:?/iu, '');
   const { t, prijzen, vaag, nog } = bedragenIn(zin);
   if (/(?<!\p{L})korting(?:en)?(?!\p{L})/iu.test(zin)) return terug('Een korting rekent dit voorstel niet uit. Noem de prijs waar de korting al af is.');
-  if (prijzen.length > 1 || (prijzen.length && nog)) return terug('Ik lees meer dan een bedrag, en een voorstel heeft een prijs. Noem een bedrag voor alles samen, bijvoorbeeld "montage en voorrijkosten 195 euro".');
+  if (CREDIT.test(zin)) return terug('Dit voorstel maakt alleen een factuur. Een creditnota hoort bij de factuur zelf, in Werk OS.');
+  if (prijzen.length > 1 || (prijzen.length && (nog || TUSSEN.test(t)))) return terug('Ik lees meer dan een bedrag, en een voorstel heeft een prijs. Noem een bedrag voor alles samen, bijvoorbeeld "montage en voorrijkosten 195 euro".');
   if (vaag || !prijzen.length || !prijzen[0].waarde) return geenBedrag;
   if (/(?<!\p{L})totaal(?:bedrag|prijs)?(?!\p{L})/iu.test(zin)) return niet('Ik lees "totaal".');
   return planUit(zin, prijzen[0], aantallenIn(t), k.naam);
@@ -64,7 +69,8 @@ function leesOpdracht(opdracht) {
 
 /* Een bedrag en hooguit een aantal: horen die bij elkaar, en wat blijft er als omschrijving over? */
 const MAAL = /(?<![\p{L}\d])(?:[x×*]|maal|keer)\s*$/iu;      // "8 uur x 45 euro", "8 uur * 45 euro"
-function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag, half }, koper) {
+function planUit(zin, p, r, koper) {
+  const { t, aantallen, vooraan, vaag, half } = r;
   if (vaag) return niet('Ik lees het aantal niet.');
   const n = aantallen[0] || null, ervoor = t.slice(0, p.van), erna = t.slice(p.tot);
   if (aantallen.length > 1 || (n && vooraan.some((x) => x.van < p.van))) return niet('Ik lees meer dan een aantal.');
@@ -74,11 +80,9 @@ function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag, half }, koper
   if (half && (n ? n.soort !== 'stuk' : a || per)) return niet('Ik lees het aantal niet.');
   const maal = n && n.tot <= p.van ? MAAL.exec(t.slice(n.tot, p.van)) : null;
   const maat = per && eenheidVan(per[1]), telt = n && per && (maat === n.soort || (n.soort === 'stuk' && maat === 'maat'));
-  if (!n) {
-    const v = (a || maat) && [...vooraan.filter((x) => maat || x.van < p.van), ...voorPrijs].find((x) => x.tekst !== '1');
-    if (!v && maat && maat !== 'periode') return niet('Ik lees een prijs per ' + per[1] + ' en geen aantal.');
-    if (v) return terug('Is ' + v.tekst + ' het aantal? Schrijf dan "' + v.tekst + ' x ...". Hoort het bij de omschrijving, schrijf dan "1 x ' + v.tekst + ' ...".');
-  } else {
+  const nee = twijfel(zin, r, p, n, a, maal);      // "2 shirts, 25 euro elk", "30% van 1500 euro"
+  if (nee) return nee.vraag ? terug(nee.vraag) : niet(nee.waarom);
+  if (n) {
     /* "3 dagen a 80 euro per uur": van uren weten wij niets. "2 x abonnement a 30 euro per maand" kan wel. */
     if (per && !telt && !(n.soort === 'stuk' && a && maat !== 'uur' && maat !== 'dag') && (maat || n.waarde !== 1)) return niet('Het aantal en de prijs tellen niet in dezelfde eenheid.');
     const direct = maal || (n.soort === 'stuk' && !t.slice(n.tot, p.van).trim());      // "3 x 80 euro"

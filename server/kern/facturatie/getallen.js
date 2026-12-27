@@ -55,9 +55,17 @@ const TERMIJN = re(W + '(?:binnen|na|over)\\s+(?:(?:de|een|max\\.?|maximaal|hoog
   '|\\d+\\s*' + DUUR + '\\s+(?:netto|betaaltermijn|betalingstermijn|na\\s+(?:factuur|ontvangst|levering|oplevering)\\p{L}*)');
 const TIJD = '(?:\\d{1,2}u\\d{2}(?!\\d)|\\d{1,2}(?:[.:]\\d{2})?\\s*u(?:ur)?' + E + ')';
 const MAAND = '(?:jan(?:uari)?|feb(?:ruari)?|maart|mrt|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:t(?:ember)?)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)' + E;
-const MOMENT = re('\\d{1,4}[-/]\\d{1,2}[-/]\\d{1,4}|\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}|(?:\\d{1,2}\\s+|' + W + ')' + MAAND + '(?:\\.?\\s+\\d{4})?' +
+const DATUM = '\\d{1,4}[-/]\\d{1,2}[-/]\\d{1,4}|\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}|(?:\\d{1,2}\\s+|' + W + ')' + MAAND + '(?:\\.?\\s+\\d{4})?';
+const MOMENT = re(DATUM +
   '|' + W + '(?:van|tussen)\\s+(?:' + TIJD + '|\\d{1,2}(?:[.:]\\d{2})?)\\s*(?:tot|en|t\\/m|-|\u2013)\\s*' + TIJD +
   '|(?<!\\d\\s?)' + W + '(?:om|vanaf|tot)\\s+' + TIJD + '|\\d{1,2}:\\d{2}(?:\\s*u(?:ur)?' + E + ')?');
+
+/* Is de prijs per stuk, dan zeggen deze dat er meer dan een kan zijn: "januari en februari", "3 en 5 januari",
+   "week 3 t/m 5", en "1:30 uur" zonder "om" ervoor. */
+const DAG = '(?:' + DATUM + '|' + W + '(?:\\d{1,2}[-/]\\d{1,2}|(?:maan|dins|woens|donder|vrij|zater|zon)dag(?:en)?)' + E + ')', TM = '\\s*(?:en|t\\/m|tot(?:\\s+en\\s+met)?|&|\\+|-|\u2013)\\s*';
+const MEER_DAGEN = re('(?:' + DAG + '|' + W + '\\d{1,2})' + TM + DAG + '|(?:' + DATUM + ')\\s*,\\s*(?:' + DATUM + ')', 'iu');
+const REEKS = re(W + '\\d{1,3}\\s*(?:t\\/m|tot(?:\\s+en\\s+met)?)\\s*\\d{1,3}' + E, 'iu');
+const KLOK = re('(?<!(?:' + W + '(?:om|vanaf|tot|van|tussen|en)|' + MAAND + '(?:\\.?\\s+\\d{4})?|\\d[-/]\\d{1,4}|dag|[-\u2013]),?\\s*)' + W + '\\d{1,2}:\\d{2}\\s*u(?:ur)?' + E, 'iu');
 
 /* ---- aantallen ---- */
 const GETAL = '[\\d½¼¾]+(?:[.,:/][\\d½¼¾]+)*';
@@ -70,14 +78,19 @@ const HALVE = re('(?<!(?:\\d|' + W + '(?:' + TELWOORD + '|anderhal(?:f|ve)|paar|
 /* Een getal zonder eenheid dat er een kan zijn: "3 nachten a 90 euro" is drie keer, "3 gangen diner a 45
    euro" een keer. Vooraan een zinsdeel, of vlak voor de prijs ("schilderwerk 40 m2 a 25 euro"). */
 const WOORD = '(?!(?:en|of|tot|van|op|in|met|bij|per|voor)' + E + ')\\p{L}[\\p{L}\\d²]+';
-const VOORAAN = re('(?:^|[,;+:]|' + W + '(?:en|plus)' + E + ')\\s*(\\d[\\d.,]*)\\s+(?:' + WOORD + '|[aà@]\\s*¤)');
-const VOOR_PRIJS = re(W + '(\\d[\\d.,]*)\\s+' + WOORD + '(?:\\s+\\p{L}+)?,?\\s+(?:[aà@]\\s*)?¤');
-/* "x 3", "2u15" en "1h30": een aantal dat er staat en niet zeker te lezen is. */
-const HALF_GELEZEN = re('(?<![\\p{L}\\d]|\\d\\s)x\\s?\\d|' + W + '\\d{1,2}\\s?[uh]\\s?\\d{2}(?!\\d)', 'iu');
+const TEL = '(\\d[\\d.,]*|' + TELWOORD + '|beide)';
+const VOORAAN = re('(?:^|[,;+:]|' + W + '(?:en|plus)' + E + ')\\s*' + TEL + '\\s+(?:' + WOORD + '|[aà@]\\s*¤)');
+const VOOR_PRIJS = re(W + TEL + '\\s+' + WOORD + '(?:\\s+\\p{L}+)?,?\\s+(?:(?:[aà@]|van)\\s*)?¤');
+/* En elders in de zin: "diner voor 4 personen in de tuin", "40m2". Een jaartal, "kamer 12", "2 jaar garantie"
+   en "in 2 termijnen" zijn zeker geen aantal. */
+const LOS = re('(?<!' + W + '(?:kamer|tafel|week|maat|nummer|nr|factuur|termijn|huis|zaal|garantie|garantie van)[.:]?\\s+)' + W + '(?!(?:19|20)\\d\\d' + E + '|(?:\\d+|' + TELWOORD + ')\\s+(?:(?:jaar|maand(?:en)?)\\s+garantie|(?:gelijke\\s+)?(?:termijnen|delen))' + E + ')' +
+  TEL + '(?:\\s+' + WOORD + '|(?:m[23²³]?|cm|km|kg|gr?|l|min|pers)' + E + ')|' + W + '(?:voor|met)\\s+' + TEL + '\\s+[aà@]\\s*¤');
+/* "x 3", "keer drie", "2u15" en "1h30": een aantal dat er staat en niet zeker te lezen is. */
+const HALF_GELEZEN = re('(?<![\\p{L}\\d]|\\d\\s)(?:x\\s?\\d|(?:x|maal|keer)\\s+(?:\\d|' + TELWOORD + E + '))|' + W + '\\d{1,2}\\s?[uh]\\s?\\d{2}(?!\\d)', 'iu');
 
 /* De aantallen met een eenheid, in een tekst waar de bedragen al gevuld zijn. `vaag`: er staat er
    een die niet zeker te lezen is, zoals "drie uur", "3 uur 30", "10 x 15 cm" of "2 x per week". `half`: er
-   staat een half uur, een halve dag of een kwartier. */
+   staat een half uur, een halve dag of een kwartier. `los`, `meerDagen` en `klok` zijn voor ./twijfel.js. */
 function aantallenIn(tekst) {
   const t = vulop(vulop(tekst, TERMIJN, '~'), MOMENT, '·');
   const aantallen = [...t.matchAll(AANTAL)].map((m) => {
@@ -87,8 +100,9 @@ function aantallenIn(tekst) {
     return { van: m.index, tot, soort: eenheidVan(m[2]), waarde: onzeker ? null : leesAantal(m[1]) };
   });
   const rest = vulop(t, AANTAL, '·'), zonderHalve = vulop(t, HALVE, '·');
-  const zoek = (soort) => [...rest.matchAll(soort)].map((m) => ({ van: m.index, tekst: m[1].replace(/[.,]+$/, '') }));
-  return { t, aantallen, vooraan: zoek(VOORAAN), voorPrijs: zoek(VOOR_PRIJS), half: zonderHalve !== t,
+  const zoek = (soort) => [...rest.matchAll(soort)].map((m) => ({ van: m.index, tekst: (m[1] || m[2]).replace(/[.,]+$/, '') }));
+  return { t, rest, aantallen, vooraan: zoek(VOORAAN), voorPrijs: zoek(VOOR_PRIJS), los: zoek(LOS), half: zonderHalve !== t,
+    meerDagen: MEER_DAGEN.test(tekst) || REEKS.test(rest), klok: KLOK.test(tekst),
     vaag: IN_WOORDEN.test(zonderHalve) || HALF_GELEZEN.test(rest) || /~\s*,?\s*[aà@]\s*¤/iu.test(t) || aantallen.some((a) => !a.waarde) };
 }
 

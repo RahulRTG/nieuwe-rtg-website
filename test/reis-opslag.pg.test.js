@@ -8,18 +8,17 @@
    2. WAT DE AIRLINE WIJZIGT, BLIJFT. Nalezen wie dat moet horen mag de
       vertraging zelf niet wegdrukken.
    3. VALT DE SERVER OM TIJDENS EEN HELE REIS, dan staat daarna alles er of is
-      al het geld terug. Hij valt hier echt om: een trigger laat een schrijfactie
-      wachten op een slot dat wij vasthouden, en dan volgt SIGKILL.
-   test/heelreis.test.js doet dat laatste na elke stap, met namaakopslag.
+      al het geld terug. Hij valt hier echt om (test/lib/reis-pg.js zegt hoe).
+   test/heelreis.test.js doet dat laatste na elke stap, met namaakopslag. Ligt de
+   wijziging al vast en mislukt daarna pas het antwoord: test/reis-antwoord.pg.test.js.
    Draai los: DATABASE_URL=postgres://... node --test test/reis-opslag.pg.test.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
-const { startServer, stopHard, stopNet, wachtOpWaarde } = require('./helper');
+const fs = require('node:fs'), path = require('node:path');
+const reisPg = require('./lib/reis-pg'), { dag } = reisPg;
 const bron = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!bron, 'de reis op PostgreSQL vereist een echte database');
 
-const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const VAN = { lat: 38.915, lng: 1.456, label: 'Talamanca' }, NAAR = { lat: 41.15, lng: -8.61, label: 'Hotel in Porto' };
 /* Wie een route onder de reis toevoegt, zegt hier of hij leest of schrijft. */
 const LEEST = {
@@ -43,63 +42,27 @@ test('elke route onder de reis staat als lezer of als schrijver in deze proef', 
 });
 
 test('de reis op PostgreSQL: lezen maakt niets aan, een vertraging blijft staan, en na een uitval klopt het geld', { skip, timeout: 300000 }, async t => {
-  const iso = await require('./lib/living-world-pg-database')(bron), map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-reis-pg-'));
-  const { Pool } = require('../server/pgwire'), pool = new Pool({ connectionString: iso.url, max: 3 });
-  const env = { DATABASE_URL: iso.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres', RTG_ENC_KEY: '', SMTP_URL: '', RTG_DATA_DIR: map, OFFICE_CODE: 'KANTOOR-REIS-1',
-    RTG_VAULT_KEY: crypto.randomBytes(32).toString('hex'), RTG_SECRET_KEY: crypto.randomBytes(32).toString('hex') };
-  let srv = null, minuten = 0;
-  /* Een reis die bleef hangen is na twee minuten los te laten; de klok van de volgende server staat drie minuten verder. */
-  const start = async () => { srv = await startServer({ env: Object.assign({ RTG_KLOK: minuten ? '+' + minuten + 'm' : '' }, env) }); };
-  const post = (pad, body, token) => fetch(srv.base + pad, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body || {}) })
-    .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
-  const goed = async (pad, body, token) => { const r = await post(pad, body, token); assert.equal(r.status, 200, pad + ': ' + JSON.stringify(r.body).slice(0, 300)); return r.body; };
-  const zaak = async code => { const m = (await goed('/api/supplier/roster', { code })).staff.find(x => x.role === 'manager'); return (await goed('/api/supplier/login', { code, staffId: m.id, pin: '1234' })).token; };
-  /* De eerste vraag van een lid schrijft iets kleins bij zijn abonnement, en dat zou een vergeten save verbergen. Die gaat dus vooraf. */
-  const inlog = async () => { const token = (await goed('/api/auth/login', { login: 'reis@voorbeeld.test', password: 'ProefGeheim123!' })).token; await goed('/api/mijn/abonnement/automatisch/stand', {}, token); return token; };
-  const bak = async naam => { const { rows } = await pool.query('SELECT val FROM kv WHERE key=$1 AND NOT weg', [naam]); return rows.length ? JSON.parse(rows[0].val) : null; };
+  const w = await reisPg(bron), { pool, post, goed, zaak, bak, start, inlog, valOm } = w;
   const geld = async () => { const b = (await bak('payBoekingen') || []), som = soort => b.filter(x => x.soort === soort).map(x => x.centen); return { betaald: som('ovkaart'), terug: som('ovteruggave') }; };
   const tel = lijst => lijst.reduce((a, b) => a + b, 0);
   const f = {};
 
-  /* Laat de server omvallen op het moment dat hij iets wil vastleggen waarvoor `als` geldt. */
-  async function valOm(als, tik) {
-    const slot = await pool.connect();
-    try {
-      await slot.query('SELECT pg_advisory_lock(4711, 1)');
-      await pool.query(`CREATE FUNCTION reis_wacht() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF (${als}) THEN PERFORM pg_advisory_xact_lock(4711, 1); END IF; RETURN NEW; END $$`);
-      await pool.query('CREATE TRIGGER reis_wacht BEFORE INSERT OR UPDATE ON kv FOR EACH ROW EXECUTE FUNCTION reis_wacht()');
-      const antwoord = tik().then(r => 'antwoord ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 200), () => 'weg');
-      await wachtOpWaarde(async () => (await pool.query("SELECT count(*)::int AS n FROM pg_locks WHERE locktype='advisory' AND classid=4711 AND objid=1 AND NOT granted")).rows[0].n > 0, { ms: 30000, wat: 'een server die op deze schrijfactie wacht' });
-      await stopHard(srv.child); srv = null; minuten += 3;
-      assert.equal(await antwoord, 'weg', 'het lid kreeg geen antwoord');
-    } finally {
-      await slot.query('SELECT pg_advisory_unlock(4711, 1)'); slot.release();
-      await pool.query('DROP TRIGGER IF EXISTS reis_wacht ON kv'); await pool.query('DROP FUNCTION IF EXISTS reis_wacht()');
-    }
-  }
   const reis = "(NEW.val::jsonb)->0", kaartjes = stand => `(SELECT count(*) FROM jsonb_array_elements(${reis}->'onderdelen') d WHERE d->>'soort'='kaartje' AND d->>'stand'='${stand}')`;
   const bijReis = als => `CASE WHEN NEW.key='mobHeleReizen' AND NOT NEW.weg THEN ${als} ELSE false END`;
 
   try {
     await start();
-    const reg = await goed('/api/auth/register', { name: 'Reis Proef', email: 'reis@voorbeeld.test', phone: '0612345678', password: 'ProefGeheim123!', geboortedatum: '1990-05-05', geslacht: 'v', pasApp: 'rtg' });
-    // alleen de persona van deze proef: een bestaand betaald lid, in deze wegwerpdatabase
-    await stopNet(srv.child); srv = null;
-    assert.equal((await pool.query("UPDATE users SET tier='rtg' WHERE codename=$1 AND tier='guest'", [reg.state.user.codename])).rowCount, 1);
-    await start();
-    let lid = await inlog(); const ops = await zaak('LUCHT'), kantoor = (await goed('/api/office/login', { code: 'KANTOOR-REIS-1' })).token;
+    let lid = (await w.lid()).token; const ops = await zaak('LUCHT'), kantoor = await w.kantoor();
     for (const id of ['partner_contracts', 'public_transport_ticketing']) await goed('/api/office/mob/module/zet', { id, aan: true }, kantoor);
     await goed('/api/office/mob/overeenkomst', { vervoerder: 'TRANSIT', van: '2020-01-01', tot: '2099-12-31', producten: ['enkel'], lijnen: ['L1'], getekendDoor: 'J. Directeur' }, kantoor);
     f.vlucht = (await goed('/api/lucht/vlucht/maak', { nummer: 'RP1', soort: 'vertrek', bestemming: 'Porto', datum: dag(5), tijd: '15:00' }, ops)).vlucht.id;
     await goed('/api/lucht/verkoop/zet', { id: f.vlucht, stoelen: 10, prijs: 12900, aankomst: { label: 'Luchthaven Porto', lat: 41.24, lng: -8.68, minuten: 125 } }, ops);
-    await goed('/api/onboarding/paspoort', { nummer: 'NX1234567', vervaldatum: '2032-01-01', nationaliteit: 'Nederlandse', geboortedatum: '1990-05-05' }, lid);
 
     await t.test('lezen maakt niets aan, ook niet als er nog helemaal niets is', async () => {
       const er = async () => (await pool.query('SELECT key FROM kv WHERE NOT weg')).rows.map(x => x.key).filter(k => BAKKEN.includes(k)).sort();
       const eerst = await er(); assert.ok(!eerst.includes('mobHeleReizen') && !eerst.includes('verblijven') && !eerst.includes('reispolis'), 'er is nog niets: ' + eerst);
       for (const [pad, body] of Object.entries(LEEST.lid)) await goed(pad, typeof body === 'function' ? body(f) : body, lid);
-      const polis = await require('./helper').wachtOpWaarde(async () => (await bak('suppliers')).find(s => s.type === 'verzekeraar') || 'geen', { wat: 'de zakenlijst' });
-      if (polis !== 'geen') for (const pad of Object.keys(LEEST.zaak)) await goed(pad, {}, await zaak(polis.code));
+      for (const pad of Object.keys(LEEST.zaak)) await goed(pad, {}, await zaak('SEGUR'));
       assert.deepEqual(await er(), eerst);
     });
 
@@ -145,8 +108,5 @@ test('de reis op PostgreSQL: lezen maakt niets aan, een vertraging blijft staan,
       /* Een lege bak die meelift op de opslag van een ander verzoek geeft geen 500, maar hoort er ook niet te zijn. */
       await goed('/api/member/reisoverzicht', {}, lid); for (const naam of ['reisInvoer', 'verblijven', 'reispolis', 'mobFavorieten']) assert.equal(await bak(naam), null, naam + ' heeft niemand ooit geschreven');
     });
-  } finally {
-    if (srv) await stopHard(srv.child);
-    await pool.end().catch(() => {}); await iso.close(); fs.rmSync(map, { recursive: true, force: true });
-  }
+  } finally { await w.sluit(); }
 });

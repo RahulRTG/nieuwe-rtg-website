@@ -49,7 +49,7 @@ const CONTRACTEN = {
   'POST /api/mob/heelreis/aanbod': hr(leest('mob.heelreis.aanbod', IN, 'Leest wat zaken op de bestemming vrij hebben; er wordt niets gezet.')),
   'POST /api/mob/heelreis/mijn': hr(leest('mob.heelreis.mijn', IN, 'Geeft de eigen reizen terug; er wordt niets gezet.')),
   'POST /api/mob/heelreis/boek': hr(beschermd('mob.heelreis.boek', IN, 'twintig keer dezelfde tik tegelijk boekt een reis; een breuk op elk onderdeel laat niets staan')),
-  'POST /api/mob/heelreis/loslaten': hr(beschermd('mob.heelreis.loslaten', eigen('de reis uit `id`'), 'een tweede keer geeft 409 en betaalt niets dubbel terug')),
+  'POST /api/mob/heelreis/loslaten': hr(beschermd('mob.heelreis.loslaten', eigen('de reis uit `id`'), 'een tweede keer geeft hetzelfde antwoord en betaalt niets dubbel terug')),
   'POST /api/mob/heelreis/bijwerken': hr(beschermd('mob.heelreis.bijwerken', eigen('de reis uit `id`'), 'nog een keer bijwerken verzet niets; andere kosten dan getoond geven 409')),
   'POST /api/member/reisoverzicht': rp(leest('member.reisoverzicht', IN, 'Stelt het overzicht per reis samen; er wordt niets gezet.')),
   'POST /api/member/reispolis': rp(leest('member.reispolis', IN, 'Geeft de eigen polissen en vragen terug; er wordt niets gezet.')),

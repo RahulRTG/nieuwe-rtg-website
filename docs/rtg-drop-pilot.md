@@ -61,6 +61,17 @@ met de minificatie (`rtg-drop-workspace-receiver-built-browser.log`). De
 taalbewijsronde slaagt 27/27; volledige 114-taalvrijgave blijft false
 (`rtg-drop-workspace-receiver-language.log`). Rondes overlappen en worden
 niet opgeteld. Geen PostgreSQL- of volledige kandidaatkwalificatieclaim.
+Broncommit: `a9ce5a6518`. De vijftien bestaande registerstappen zijn daarna
+uitgevoerd (`rtg-drop-workspace-receiver-registers.log`) en de statische
+huisregels slagen (`rtg-drop-workspace-receiver-static.log`).
+
+De gelezen remote CI op de vorige head `8cf6960690` (run 52068085048,
+mergecandidate `ffb25de84892e7ff0eec6b9affda47f9e298dfcf`) haalt nu de
+deltapoort en de overige voorbereidende broncontroles. De registerfase faalt
+op vijf toetsen: financiële herkomst, de routebasis van EXECUTION_MAP,
+MUTATIESEMANTIEK, routedekking en de kantoorprojectie van die dekking. De
+volledige vervolgtests zijn overgeslagen. Deze kandidaat is geen bewijs voor
+de later toegevoegde clientflow.
 
 ### CONTINUITY-inspectie via RTG Link (27 december 2026)
 

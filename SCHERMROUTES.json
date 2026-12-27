@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-27",
-  "commit": "d44856746e",
+  "commit": "a9ce5a6518",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1453,6 +1453,9 @@
     "public/shared/interface/workspace-context.js",
     "public/shared/interface/workspace-continuity.js",
     "public/shared/interface/workspace-directory.js",
+    "public/shared/interface/workspace-drop-flow.js",
+    "public/shared/interface/workspace-drop-receiver.js",
+    "public/shared/interface/workspace-drop-schema.js",
     "public/shared/interface/workspace-empty.js",
     "public/shared/interface/workspace-experience.js",
     "public/shared/interface/workspace-intents.js",
@@ -8955,21 +8958,50 @@
   "bekendePaden": 5730
  },
  "gemeten": {
-  "schermenMetPad": 541,
+  "schermenMetPad": 542,
   "nietGelezen": 0,
-  "exactePaden": 1972,
-  "verwijzingen": 2318,
+  "exactePaden": 1979,
+  "verwijzingen": 2326,
   "voorvoegsels": 96,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 7,
+  "doodPadVerwijzingen": 7
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/ik/workspace/continuity/accept",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/inspect",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/offer",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/prepare",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/read",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/revoke",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/status",
+   "scherm": "public/shared/interface/workspace-drop-flow.js"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -9344,6 +9376,15 @@
    "aantal": 3
   },
   {
+   "pad": "/api/link/cap/maak",
+   "schermen": [
+    "public/apps/bestanden/drop.js",
+    "public/apps/pay.html",
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/rtgone/state",
    "schermen": [
     "public/apps/decision-room.js",
@@ -9672,14 +9713,6 @@
    "schermen": [
     "public/apps/attenties.html",
     "public/shared/interface/world-widget-data.js"
-   ],
-   "aantal": 2
-  },
-  {
-   "pad": "/api/link/cap/maak",
-   "schermen": [
-    "public/apps/bestanden/drop.js",
-    "public/apps/pay.html"
    ],
    "aantal": 2
   },
@@ -22864,6 +22897,55 @@
    "aantal": 1
   },
   {
+   "pad": "/api/ik/workspace/continuity/accept",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/inspect",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/offer",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/prepare",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/read",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/revoke",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/status",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/ik/workspace/audit/noteer",
    "schermen": [
     "public/shared/interface/workspace-runtime.js"
@@ -29293,6 +29375,20 @@
    "exact": [
     "/api/ik/workspace",
     "/api/ik/workspace/zet"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/shared/interface/workspace-drop-flow.js",
+   "exact": [
+    "/api/ik/workspace/continuity/accept",
+    "/api/ik/workspace/continuity/inspect",
+    "/api/ik/workspace/continuity/offer",
+    "/api/ik/workspace/continuity/prepare",
+    "/api/ik/workspace/continuity/read",
+    "/api/ik/workspace/continuity/revoke",
+    "/api/ik/workspace/continuity/status",
+    "/api/link/cap/maak"
    ],
    "voorvoegsels": []
   },

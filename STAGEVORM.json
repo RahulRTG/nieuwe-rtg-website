@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:20:51.870Z",
-    "commit": "32a389d0a",
+    "op": "2026-12-27T00:33:02.618Z",
+    "commit": "8a62181e4",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 12,
     "instrument": "scripts/stagevorm.js",
     "node": "v26.15.0",
     "invoer": {

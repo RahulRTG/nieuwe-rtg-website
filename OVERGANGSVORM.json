@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:20:44.563Z",
-    "commit": "32a389d0a",
+    "op": "2026-12-27T00:32:59.921Z",
+    "commit": "8a62181e4",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 11,
     "instrument": "scripts/overgangsvorm.js",
     "node": "v26.15.0",
     "invoer": {

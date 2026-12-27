@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:20:42.345Z",
-    "commit": "32a389d0a",
+    "op": "2026-12-27T00:32:52.696Z",
+    "commit": "8a62181e4",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 8,
     "instrument": "scripts/officevorm.js",
     "node": "v26.15.0",
     "invoer": {

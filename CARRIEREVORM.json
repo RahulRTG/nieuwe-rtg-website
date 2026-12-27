@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:20:35.171Z",
-    "commit": "32a389d0a",
+    "op": "2026-12-27T00:32:45.769Z",
+    "commit": "8a62181e4",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 5,
     "instrument": "scripts/carrierevorm.js",
     "node": "v26.15.0",
     "invoer": {

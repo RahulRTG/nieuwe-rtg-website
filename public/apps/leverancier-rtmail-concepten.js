@@ -7,11 +7,19 @@
 
    U VERSTUURT WAT ER STAAT. Het formulier wordt eerst bewaard en dan verstuurd, dus nooit
    een oudere tekst. Weggooien vraagt het een keer na, want het komt niet terug.
+
+   TERUGGAAN GOOIT NIETS WEG. De knop naar de lijst is de gewone weg eruit, dus wat u
+   wijzigde wordt dan eerst bewaard, en de lijst zegt dat. Lukt het niet, dan blijft het
+   concept open met de reden.
    Deelt $, esc, api, tijd, langTijd, schakelBalk, bindBalk, laad en MAP met
    leverancier-rtmail.html; die pagina roept hier toon(), teller() en vanAdres() aan. */
 (function () {
   'use strict';
   var aantal = 0, WEG = 'Dat concept staat er niet meer: het is verstuurd of weggegooid.';
+  /* Een weggevallen verbinding meldt de browser als TypeError, met een Engelse zin. */
+  var reden = function (e) {
+    return e instanceof TypeError ? 'Er kwam geen antwoord van RTG. Controleer uw verbinding en kijk of het toch gelukt is voordat u het opnieuw doet.' : e.message;
+  };
 
   async function haal() {
     var d = await api('concepten');
@@ -44,11 +52,11 @@
   async function toon(id, zin) {
     var d;
     $('#tel').hidden = true;
-    try { d = await haal(); } catch (e) { $('#main').innerHTML = schakelBalk() + '<div class="leeg">' + esc(e.message) + '</div>'; bindBalk(); return; }
+    try { d = await haal(); } catch (e) { $('#main').innerHTML = schakelBalk() + '<div class="leeg">' + esc((zin ? zin + ' ' : '') + reden(e)) + '</div>'; bindBalk(); return; }
     var gekozen = id && d.concepten.find(function (c) { return c.id === id; });
     if (gekozen) { open(gekozen); return; }
     if (id) zin = WEG;
-    else if (d.zojuistVerstuurd.length) zin = (d.zojuistVerstuurd.length === 1 ? 'Er is net een gepland bericht verstuurd; het staat' : 'Er zijn net ' + d.zojuistVerstuurd.length + ' geplande berichten verstuurd; ze staan') + ' bij Verzonden.';
+    else if (d.zojuistVerstuurd.length) zin = (zin ? zin + ' ' : '') + (d.zojuistVerstuurd.length === 1 ? 'Er is net een gepland bericht verstuurd; het staat' : 'Er zijn net ' + d.zojuistVerstuurd.length + ' geplande berichten verstuurd; ze staan') + ' bij Verzonden.';
     $('#main').innerHTML = schakelBalk() + (zin ? '<div class="noot" role="status">' + esc(zin) + '</div>' : '') +
       (d.concepten.length ? d.concepten.map(rij).join('') + '<div class="noot">Een concept is nog niet verstuurd. Dat doet u hier.</div>'
         : '<div class="leeg">Er staat niets klaar.<br>Een mail die u op de marketingbalie goedkeurt, wacht hier tot u hem verstuurt.</div>');
@@ -62,28 +70,52 @@
       '<label class="lab" for="cNaar">Aan (code of codenaam)</label><input class="veld" id="cNaar" maxlength="80" value="' + esc(c.naar.replace('@rtmail', '')) + '" placeholder="bijv. groot">' +
       '<label class="lab" for="cOnd">Onderwerp</label><input class="veld" id="cOnd" maxlength="160" value="' + esc(c.onderwerp) + '">' +
       '<label class="lab" for="cTxt">Bericht</label><textarea class="veld" id="cTxt" maxlength="8000">' + esc(c.tekst) + '</textarea>' +
-      '<div class="fout" id="cFout" role="alert" hidden></div><div class="noot" id="cStand" role="status"></div>' +
+      '<div class="fout" id="cFout" role="alert" hidden></div><div id="cUitweg" hidden><button class="knop rand" id="cLaat" type="button">Terug zonder te bewaren</button></div>' +
+      '<div class="noot" id="cStand" role="status"></div>' +
       '<div id="cKnoppen"><button class="knop" id="cVerstuur" type="button">Versturen</button> <button class="knop rand" id="cBewaar" type="button">Bewaren</button> ' +
       '<button class="knop rand" id="cWeg" type="button">Weggooien</button></div>' +
       '<div id="cZeker" hidden><p class="noot">Dit concept weggooien? Het komt niet terug.</p><button class="knop" id="cJa" type="button">Ja, weggooien</button> ' +
       '<button class="knop rand" id="cNee" type="button">Houden</button></div></div>';
     var veld = function () { return { id: c.id, naar: $('#cNaar').value.trim(), onderwerp: $('#cOnd').value.trim(), tekst: $('#cTxt').value.trim() }; };
     var vraag = function (aan) { $('#cZeker').hidden = !aan; $('#cKnoppen').hidden = aan; $(aan ? '#cNee' : '#cWeg').focus(); };
-    /* Een handeling tegelijk: twee keer drukken verstuurt niet twee keer. */
-    var doe = async function (werk) {
-      var knoppen = $('#main').querySelectorAll('.kaart button'), fout = $('#cFout');
-      fout.hidden = true; $('#cStand').textContent = '';
-      knoppen.forEach(function (b) { b.disabled = true; });
-      try { await werk(); } catch (e) { fout.textContent = e.message; fout.hidden = false; }
-      knoppen.forEach(function (b) { b.disabled = false; });
+    /* Wat er het laatst bewaard is: zo ziet dit scherm of u iets wijzigde. */
+    var bewaard = JSON.stringify(veld());
+    var bewaar = async function (meer) {
+      var v = veld();
+      await api('concept/bewaar', Object.assign({}, v, meer));
+      bewaard = JSON.stringify(v);
     };
-    $('#terug').addEventListener('click', function () { toon(); });
-    $('#cBewaar').addEventListener('click', function () { doe(async function () { await api('concept/bewaar', veld()); $('#cStand').textContent = 'Bewaard.'; }); });
+    /* Een handeling tegelijk: twee keer drukken verstuurt niet twee keer, en haalt de lijst niet
+       twee keer op. De velden liggen dan ook stil, want wat u nog zou typen, ging niet meer mee.
+       Geeft terug of het lukte. */
+    var doe = async function (werk) {
+      var vast = $('#main').querySelectorAll('#terug, .kaart button, .kaart .veld'), fout = $('#cFout'), gelukt = true;
+      fout.hidden = true; $('#cUitweg').hidden = true; $('#cStand').textContent = '';
+      vast.forEach(function (k) { k.disabled = true; });
+      try { await werk(); } catch (e) { fout.textContent = reden(e); fout.hidden = false; gelukt = false; }
+      vast.forEach(function (k) { k.disabled = false; });
+      return gelukt;
+    };
+    /* Zonder bewaren terug is een eigen knop, die er pas staat als bewaren niet lukte: een
+       dubbele klik op de gewone knop gooit dus niets weg. */
+    $('#terug').addEventListener('click', async function () {
+      if (JSON.stringify(veld()) === bewaard) { doe(toon); return; }
+      /* De lijst openen verstuurt wat gepland en aan de beurt is (server/routes/rtmail-schrijf.js).
+         Een tekst waar u nog aan werkt gaat niet mee: dan gaat het moment eraf. */
+      var beurt = c.plan && Date.parse(c.plan) < Date.now() + 60000;
+      var zin = 'Uw wijziging is bewaard.' + (veld().tekst ? '' : ' Het bericht is leeg.') + (!c.plan ? '' : beurt
+        ? ' Het bericht stond gepland op ' + langTijd(c.plan) + ' en is niet verstuurd, want u was er nog mee bezig. Verstuur het zelf als het klaar is.'
+        : ' Dit bericht gaat op ' + langTijd(c.plan) + ' zo weg.');
+      if (await doe(async function () { await bewaar(beurt ? { plan: null } : {}); await toon(null, zin); })) return;
+      $('#cUitweg').hidden = false; $('#terug').focus();
+    });
+    $('#cLaat').addEventListener('click', function () { doe(toon); });
+    $('#cBewaar').addEventListener('click', function () { doe(async function () { await bewaar(); $('#cStand').textContent = 'Bewaard.'; }); });
     $('#cVerstuur').addEventListener('click', function () {
       doe(async function () {
         var v = veld();
         if (!v.naar || !v.tekst) throw new Error('Vul een ontvanger en een bericht in.');
-        await api('concept/bewaar', v);
+        await bewaar();
         await api('concept/verstuur', { id: c.id });
         MAP = 'verzonden';
         await laad();

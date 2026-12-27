@@ -8,6 +8,8 @@
 
    Bewezen wordt, zonder op toeval te rekenen:
    - een ander eerst, de wissing erna, en andersom: allebei lukken ze, en het spoor klopt;
+   - ook als die ander in DEZELFDE LIJST schrijft: een verblijf boekt bij dezelfde verhuurder,
+     of op dezelfde gastenlijst komt (server/pg/verzoekmerge-wissing.js);
    - lukt het vastleggen niet, dan is er NIETS weg: zijn account niet, zijn bestanden niet
      en zijn regel in de ledengids niet. Vraagt hij het opnieuw, dan gaat alles weg;
    - valt de server uit op het moment dat de wissing vaststaat en het opruimen begint, dan
@@ -29,6 +31,7 @@ const { commandHeel } = require('../server/pg/spoorketen');
 
 const BRON = process.env.DATABASE_URL || process.env.PG_URL;
 require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; twee verzoeken tegelijk vragen PostgreSQL');
+const datum = (over) => new Date(Date.now() + over * 86400000).toISOString().slice(0, 10);
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 /* Servers op een eigen, verse database, met een tweede verbinding ernaast. */
@@ -76,6 +79,21 @@ async function opzet(aantal, extra, werk, alleenEerst) {
     fs.rmSync(map, { recursive: true, force: true });
   }
 }
+/* De verzoeken in deze volgorde voor hetzelfde slot, en dan los. */
+async function opVolgorde(pool, stappen) {
+  const slot = await pool.connect(), samen = [];
+  try {
+    await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
+    for (const stap of stappen) {
+      samen.push(stap());
+      await wachtOpWaarde(async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks l JOIN pg_database d ON d.oid = l.database"
+        + " WHERE l.locktype = 'advisory' AND NOT l.granted AND d.datname = current_database()")).rows[0].n) >= samen.length,
+      { ms: 20000, wat: samen.length + ' verzoek(en) voor het slot' });
+    }
+    await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
+    return await Promise.all(samen);
+  } finally { slot.release(); }
+}
 const productie = (map) => {
   const sleutel = path.join(map, 'anker.pub'), ankers = ['a', 'b'].map((n) => path.join(map, 'anker-' + n));
   fs.writeFileSync(sleutel, crypto.generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
@@ -93,46 +111,70 @@ const productie = (map) => {
 };
 
 test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei lukt, wie ook eerst is', { timeout: 240000 }, () => opzet(2, productie, async (o) => {
-  const [hier, daar] = o.servers, slot = await o.pool.connect();
+  const [hier, daar] = o.servers;
   const maak = (srv, lid, naam) => srv.api('/api/bedrijf/werkruimte/maak', { naam, idem: 'samen-' + naam }, lid.token);
-  const wachtend = (n) => wachtOpWaarde(async () => Number((await o.pool.query(
-    "SELECT count(*) AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")).rows[0].n) >= n, { ms: 20000, wat: n + ' verzoek(en) voor het slot' });
-  try {
-    const ander = await daar.nieuwLid('ander');
-    const vanAnder = (await daar.lukt('/api/bedrijf/werkruimte/maak', { naam: 'Van de ander', idem: 'samen-ander' }, ander.token)).werkruimte;
-    for (const eerst of ['ander', 'wissing']) {
-      const lid = await hier.nieuwLid('weg' + eerst);
-      const eigen = await maak(hier, lid, 'Eigen ' + eerst);
-      assert.equal(eigen.status, 200);
-      // en hij vroeg toegang bij de ander: in productie hangt zijn account al aan de wachtlijst
-      const { lidId } = await hier.lukt('/api/bedrijf/lid/aanmeld', { werkruimte: vanAnder }, lid.token);
-      assert.equal((await o.bak('werkruimtes'))[vanAnder].leden[lidId].rtgKey, lid.sleutel);
-      assert.ok((await o.spoor()).some((r) => r.actor === lid.sleutel), 'er staat iets van hem in het spoor');
-      await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
-      const stappen = [() => maak(daar, ander, 'Tussendoor ' + eerst), () => hier.api('/api/privacy/delete', {}, lid.token)];
-      if (eerst === 'wissing') stappen.reverse();
-      const samen = [];
-      for (const stap of stappen) { samen.push(stap()); await wachtend(samen.length); }
-      await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
-      const uit = await Promise.all(samen);
-      assert.deepEqual(uit.map((r) => r.status), [200, 200], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
+  const ander = await daar.nieuwLid('ander');
+  const vanAnder = (await daar.lukt('/api/bedrijf/werkruimte/maak', { naam: 'Van de ander', idem: 'samen-ander' }, ander.token)).werkruimte;
+  for (const eerst of ['ander', 'wissing']) {
+    const lid = await hier.nieuwLid('weg' + eerst);
+    const eigen = await maak(hier, lid, 'Eigen ' + eerst);
+    assert.equal(eigen.status, 200);
+    // en hij vroeg toegang bij de ander: in productie hangt zijn account al aan de wachtlijst
+    const { lidId } = await hier.lukt('/api/bedrijf/lid/aanmeld', { werkruimte: vanAnder }, lid.token);
+    assert.equal((await o.bak('werkruimtes'))[vanAnder].leden[lidId].rtgKey, lid.sleutel);
+    assert.ok((await o.spoor()).some((r) => r.actor === lid.sleutel), 'er staat iets van hem in het spoor');
+    const stappen = [() => maak(daar, ander, 'Tussendoor ' + eerst), () => hier.api('/api/privacy/delete', {}, lid.token)];
+    if (eerst === 'wissing') stappen.reverse();
+    const uit = await opVolgorde(o.pool, stappen);
+    assert.deepEqual(uit.map((r) => r.status), [200, 200], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
 
-      assert.equal((await o.gebruikers()).includes(lid.sleutel), false, 'zijn account is weg');
-      // de ankerpost bestaat hier niet; de melding daarvan zet de opslag even op 503
-      await wachtOpWaarde(async () => (await lid.login()) === 401, { ms: 20000, wat: 'dat inloggen wordt geweigerd' });
-      const spoor = await o.spoor();
-      assert.equal(commandHeel(spoor), true, 'de keten van het spoor klopt nog');
-      assert.equal(spoor.some((r) => r.actor === lid.sleutel), false, 'en zijn sleutel staat er niet meer in');
-      assert.ok(spoor.filter((r) => r.actor === ander.sleutel).length >= (eerst === 'ander' ? 1 : 2), 'wat de ander deed staat er wel');
-      const { [vanAnder]: bijAnder, [eigen.body.werkruimte]: zijn } = await o.bak('werkruimtes');
-      assert.equal(bijAnder.leden[lidId], undefined, 'van zijn vraag om toegang is niets over');
-      assert.ok(Object.values(bijAnder.leden).some((l) => l.rtgKey === ander.sleutel && l.status === 'actief'), 'de ander werkt er gewoon door');
-      assert.deepEqual(Object.values(zijn.leden).map((l) => [l.status, l.rtgKey, l.rtgCodenaam]), [['uit dienst', null, null]], 'zijn eigen werkruimte kent zijn account niet meer');
-    }
-  } finally { slot.release(); }
+    assert.equal((await o.gebruikers()).includes(lid.sleutel), false, 'zijn account is weg');
+    // de ankerpost bestaat hier niet; de melding daarvan zet de opslag even op 503
+    await wachtOpWaarde(async () => (await lid.login()) === 401, { ms: 20000, wat: 'dat inloggen wordt geweigerd' });
+    const spoor = await o.spoor();
+    assert.equal(commandHeel(spoor), true, 'de keten van het spoor klopt nog');
+    assert.equal(spoor.some((r) => r.actor === lid.sleutel), false, 'en zijn sleutel staat er niet meer in');
+    assert.ok(spoor.filter((r) => r.actor === ander.sleutel).length >= (eerst === 'ander' ? 1 : 2), 'wat de ander deed staat er wel');
+    const { [vanAnder]: bijAnder, [eigen.body.werkruimte]: zijn } = await o.bak('werkruimtes');
+    assert.equal(bijAnder.leden[lidId], undefined, 'van zijn vraag om toegang is niets over');
+    assert.ok(Object.values(bijAnder.leden).some((l) => l.rtgKey === ander.sleutel && l.status === 'actief'), 'de ander werkt er gewoon door');
+    assert.deepEqual(Object.values(zijn.leden).map((l) => [l.status, l.rtgKey, l.rtgCodenaam]), [['uit dienst', null, null]], 'zijn eigen werkruimte kent zijn account niet meer');
+  }
 }));
 
 const proefstand = () => ({ NODE_ENV: 'test', RTG_DEMO: '1', RTG_STORE: 'postgres', SMTP_URL: '', RTG_ENC_KEY: '' });
+
+test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast', { timeout: 240000 }, () => opzet(2,
+  proefstand, async ({ servers: [hier, daar], pool, bak }) => {
+    const lid = async (srv, naam) => { const l = await srv.nieuwLid(naam); maakBetaaldRtgTestaccount(srv.map, l.email); const { state } = await srv.lukt('/api/state', {}, l.token); assert.ok(state.user.codename); return { ...l, codenaam: state.user.codename }; };
+    const [bram, karel] = [await lid(daar, 'bram'), await lid(daar, 'karel')];
+    const huis = (await daar.lukt('/api/thuis/huis', { huis: { titel: 'Finca aan zee', plaats: 'Ibiza', land: 'Spanje', type: 'villa', prijs: 100, maxGasten: 4, minNachten: 1, instant: true } }, bram.token)).huis.id;
+    const { staff } = await daar.lukt('/api/supplier/roster', { code: 'KIKUNOI' });
+    const zaak = (await daar.lukt('/api/supplier/login', { code: 'KIKUNOI', staffId: staff.find((x) => x.role === 'manager').id, pin: '1234' })).token;
+    const event = (await daar.lukt('/api/supplier/event', { action: 'add', event: { name: 'Proeverij', date: datum(14), time: '20:00', capacity: 40 } }, zaak)).events[0].id;
+    await daar.lukt('/api/supplier/event', { action: 'publish', id: event }, zaak);
+    const boek = (srv, wie, over) => srv.api('/api/thuis/boek', { id: huis, van: datum(over), tot: datum(over + 2), gasten: 2 }, wie.token);
+    const kom = (srv, wie) => srv.api('/api/event/rsvp', { supplierCode: 'KIKUNOI', eventId: event, qty: 1 }, wie.token);
+    const gasten = async () => (await bak('suppliers')).find((s) => s.code === 'KIKUNOI').events.find((e) => e.id === event).guests;
+
+    // wat de andere server van deze twee lijsten weet: zonder Wilma's rij botst Karel zelf al
+    const gezien = { 'het verblijf': async (r) => (await daar.lukt('/api/thuis/bord', {}, bram.token)).komend.some((b) => b.ref === r.boeking.ref),
+      'de gastenlijst': async (r, wie) => (await daar.lukt('/api/supplier/state', {}, zaak)).state.events.find((e) => e.id === event).guests.some((g) => g.codename === wie.codenaam) };
+    for (const [waar, doe] of [['het verblijf', boek], ['de gastenlijst', kom]]) {
+      const wilma = await lid(hier, 'wilma' + waar.length);
+      const eerste = await wachtOpWaarde(async () => { const r = await doe(hier, wilma, 30); return r.status === 200 && r.body; }, { ms: 15000, wat: 'dat deze server het huis en het event kent' });
+      await wachtOpWaarde(() => gezien[waar](eerste, wilma), { ms: 15000, wat: 'dat de andere server Wilma ziet staan' });
+      const uit = await opVolgorde(pool, [() => doe(daar, karel, 40), () => hier.api('/api/privacy/delete', {}, wilma.token)]);
+      assert.deepEqual(uit.map((r) => r.status), [200, 200], waar + ': ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
+      const nu = JSON.stringify([await bak('thuisBoekingen'), await gasten()]);
+      assert.equal(nu.includes(wilma.codenaam) || nu.includes(wilma.sleutel + '"'), false, waar + ': van Wilma staat er niets meer');
+      if (waar === 'het verblijf') {
+        const rijen = await bak('thuisBoekingen');
+        assert.equal(rijen.find((b) => b.ref === eerste.boeking.ref).status, 'geannuleerd', 'haar verblijf gaat niet door');
+        assert.deepEqual(rijen.filter((b) => b.gast === karel.codenaam).map((b) => [b.ref, b.status]), [[uit[0].body.boeking.ref, 'bevestigd']], 'en dat van Karel wel');
+      } else assert.deepEqual((await gasten()).map((g) => g.key), [karel.sleutel], 'alleen Karel staat op de lijst');
+    }
+  }));
 
 test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan gaat alles weg', { timeout: 240000 }, () => opzet(1,
   proefstand, async ({ servers: [srv], pool, gebruikers, gids }) => {

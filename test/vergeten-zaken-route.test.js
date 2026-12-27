@@ -130,7 +130,8 @@ const NIET_IN_UITVOER = { SCHAALDIER: /in de Mall/, HULPHOND: /in de Mall/, BRUI
    ook over wat deze wandeling niet aanraakt: een rit, een datingapp, een saldo. Valt er een
    regel weg terwijl die gegevens er nog steeds niet in zitten, dan lijkt het alsof RTG ze niet heeft. */
 const ONTBREEKT_NOG = [/RTMAIL/, /Voorstellen die zaken/, /in de Mall/, /Notities die een zaak/, /De Salon/, /identiteitsbewijs/, /favoriete adressen/, /wallet/, /Pulse/, /RTDocs/,
-  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /ritten.*gezamenlijke reis/, /uw toestellen/];
+  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /ritten.*gezamenlijke reis/, /uw toestellen/,
+  /Uw eigen website/, /werkruimtes van Werk OS/];
 
 test('1b. de uitvoer belooft niet meer dan erin zit, en noemt elke soort die ontbreekt', async () => {
   const uit = await lukt('/api/privacy/export', {}, wilma.token);

@@ -21,6 +21,8 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
     if (!p || typeof p.commitVerzoek !== 'function')
       throw Object.assign(new Error('PostgreSQL-requestcommit ontbreekt.'), { code: 'PG_GEEN_COMMIT' });
     const w = context.wijzigingen(ctx);
+    // een wissing mag landen naast wat een ander intussen in dezelfde lijst schreef (../pg/verzoekmerge-wissing.js)
+    if (ctx.wissing) for (const x of w) x.wissing = ctx.wissing;
     const d = context.deelnemersMetWerk(ctx);
     if (!w.length && !d.length) return { geschreven: 0 };
     const lezingen = require('./verzoeklezingen').lijst(ctx);

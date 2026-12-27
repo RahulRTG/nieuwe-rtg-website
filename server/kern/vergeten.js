@@ -68,6 +68,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     if (!codenaam && typeof liveCodename === 'function') {
       try { codenaam = liveCodename(sessie) || null; } catch (e) { codenaam = null; }
     }
+    rest.begin(key, codenaam);
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
        wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing. */
     positie.wisPosities(key, codenaam);

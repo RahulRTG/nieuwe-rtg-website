@@ -22,6 +22,13 @@ const maakEigen = require('../eigencollectie');
 module.exports = ({ db, inSlot, weg }) => {
   const eigen = maakEigen({ db, domein: 'kern/vergeten/rest', bezit: { vergeetRest: 'lijst' } });
 
+  /* Zegt tegen de opslag dat dit verzoek een wissing is, en van wie: die mag landen naast wat een
+     ander intussen in dezelfde lijst schreef (../../pg/verzoekmerge-wissing.js). */
+  function begin(key, codenaam) {
+    const ctx = context.huidige();
+    if (ctx) ctx.wissing = { key, codenaam };
+  }
+
   /* Aanroepen VOOR het vastleggen. Een verwijzing naar een foto mag kaal in de verzameling staan. */
   function leg(teWissen) {
     const stukken = [...teWissen].map((s) => (typeof s === 'string' ? { soort: 'media', wat: s } : s));
@@ -67,5 +74,5 @@ module.exports = ({ db, inSlot, weg }) => {
     return af;
   }
 
-  return { leg, maakAf, hervat };
+  return { begin, leg, maakAf, hervat };
 };

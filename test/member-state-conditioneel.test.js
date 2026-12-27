@@ -25,6 +25,8 @@ test('onleesbare of niet-objectstaat weigert voordat de schrijver begint en beho
       called = true; md.interface = {}; return { bewaar: true };
     }), e => e.status === 503 && e.code === 'KYC_DOSSIER_ONLEESBAAR');
     assert.equal(called, false, value);
+    assert.throws(() => accounts.saveMemberState(user.id, {}),
+      e => e.status === 503 && e.code === 'KYC_DOSSIER_ONLEESBAAR');
     assert.equal(raw(user.id), value, value);
   }
 });
@@ -42,7 +44,10 @@ test('een ontbrekende staat kan na de weigering normaal worden opgebouwd', () =>
 
 test('voorkeurmutatie behoudt intrekking en ontvangstbewijs; callbackfout rolt terug', () => {
   const retained = { state: 'REVOKED', epoch: 1, receipt: { effect: 'CHECKPOINT_AVAILABLE' } };
-  accounts.saveMemberState(user.id, { interface: { continuityIntents: { synthetic: retained } }, keep: true });
+  accounts.wijzigWorkspaceContinuity(user.id, md => {
+    md.interface.continuityIntents = { synthetic: retained }; md.keep = true;
+    return { bewaar: true };
+  });
   accounts.wijzigMemberState(user.id, md => {
     md.interface.workspace = { revision: 2 }; return { bewaar: true };
   });
@@ -53,4 +58,21 @@ test('voorkeurmutatie behoudt intrekking en ontvangstbewijs; callbackfout rolt t
   }), /proefweigering/);
   assert.equal(raw(user.id), before);
   assert.equal(accounts.getMemberState(user.id).keep, true);
+});
+
+test('andere accountschrijvers kunnen overdrachtsstaat niet wissen, terugzetten of toevoegen', () => {
+  const current = accounts.getMemberState(user.id), before = raw(user.id);
+  for (const change of [md => { delete md.interface.continuityIntents; },
+    md => { md.interface.continuityIntents.synthetic.epoch = 0; },
+    md => { md.interface.continuityIntents.forged = {}; }]) {
+    const stale = structuredClone(current); change(stale);
+    assert.throws(() => accounts.saveMemberState(user.id, stale), { code: 'CONTINUITY_STATE_CHANGED' });
+    assert.throws(() => accounts.wijzigMemberState(user.id, md => {
+      change(md); return { bewaar: true };
+    }), { code: 'CONTINUITY_STATE_CHANGED' });
+    assert.equal(raw(user.id), before);
+  }
+  const legitimate = structuredClone(current); legitimate.preference = 'ander';
+  accounts.saveMemberState(user.id, legitimate);
+  assert.deepEqual(accounts.getMemberState(user.id).interface.continuityIntents, current.interface.continuityIntents);
 });

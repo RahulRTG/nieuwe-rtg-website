@@ -7,6 +7,58 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY via de echte leden-HTTP-poort (27 december 2026)
+
+Vanaf `f9883db0b3187421b7a3d55287e740a20f6d922f` sluit
+`ik-workspace-continuity.js` de contractkern aan op de bestaande ledenpoort,
+sessiereferentie en accounttransactie. De zeven POST-routes onder
+`/api/ik/workspace/continuity/` zijn `prepare`, `offer`, `accept`, `inspect`,
+`read`, `status` en `revoke`. De uitvoerpilot vereist
+`RTG_DROP_CONTINUITY_PILOT=1`, test/development en lokale accountopslag.
+Productie en geconfigureerde PostgreSQL-uitvoering blijven gesloten tot hun
+eigen kwalificatie. Geautoriseerde status en intrekking blijven bereikbaar
+bij een uitgeschakelde uitvoervlag. Er is nog geen Link-adapter of Drop-UI
+voor dit profiel, en geen apparaatuitvoering of volledige PWA-keten bewezen.
+
+De server leidt account en bronsessie af uit het echte token. Het bestaande
+sessieregister selecteert uitsluitend een andere sessie van hetzelfde account;
+de ontvanger moet daarna zelfstandig met precies die sessie inloggen.
+De bronreferentie is aan de intentdigest gebonden en wordt niet in de
+CONTINUITY-antwoorden getoond. Na asynchrone controle volgt een nieuwe lezing
+onder de accounttransactie en een synchrone hercontrole aan de effectgrens.
+Uitloggen van de bron sluit acceptatie en checkpointlezing. Status en
+intrekking van een bestaande intent blijven voor de geldige deelnemer mogelijk.
+
+De accountschrijver beschermt `interface.continuityIntents`: een gewone
+accountmutatie mag die staat niet toevoegen, verwijderen of terugzetten.
+Een oud volledig dossier krijgt 409 in plaats van een nieuwere intrekking
+te overschrijven. De domeintransactie bewaart intent, bon en de bestaande
+workspace-auditregel samen. Een mislukte opslag bevestigt geen acceptatie.
+Bij iedere retry beslist de accounteigenaar opnieuw; beide transportcaches
+laten deze routes daarom door via de bestaande ontvangstconfiguratie.
+De pilot gebruikt `operationId` en bevestigde intent/versie/digest als duurzame
+retry-identiteit. Volledige RXP-headerbinding en interoperabiliteit blijven
+onderdeel van de nog open protocolkwalificatie.
+
+Bewijs: eerste kern/account/HTTP-ronde 29/29
+(`rtg-drop-continuity-http-first.log`), vervolgens 69/69 gerichte
+opslag-/account-/servicegrensregressies (`rtg-drop-continuity-http-boundaries.log`).
+De aanvullende echte HTTP-retryproef faalde eerst 5/6: een herhaalde
+request-sleutel kreeg na intrekking een oud checkpoint uit de transportcache
+(`rtg-drop-continuity-http-retry-first.log`). Na aansluiting op de bestaande
+domeinontvangstconfiguratie slaagt de gecombineerde ronde 36/36 zonder skips
+(`rtg-drop-continuity-http-retry-final.log`). Deze omvat zes echte HTTP-ketens,
+SQLite-opslagfoutinjectie, bronlogout vlak na de asynchrone controle en een
+vervallen ledenbesluit vóór het effect. Rondes overlappen. Geen PostgreSQL-,
+cluster-, browser- of volledige CI-claim voor deze HTTP-stap.
+De eerste statische ronde (`rtg-drop-continuity-http-static.log`) meldde
+zes achterlopende registers en een lokale headerextractie zonder zichtbare
+verifier binnen het analysevenster. De route gebruikt nu de bestaande
+`bearerVan`-extractor; de service verifieert nog steeds via de accounteigenaar.
+De afsluitende autorisatie-/HTTP-ronde slaagt opnieuw 36/36
+(`rtg-drop-continuity-http-auth-final.log`). De registers worden uit deze
+bron herleid; geen norm of toegangseis is versoepeld.
+
 ### Accountopslag en sessiereferentie voor CONTINUITY (27 december 2026)
 
 Vanaf bronbasis `73d02c8a14882179686f9aeac2143eb32bc23a1f` leest
@@ -25,10 +77,10 @@ Een geconfigureerde PostgreSQL-bron wordt via de bestaande intrekkingsoutbox
 opnieuw geraadpleegd; onzekere opslag of Redis-leiding levert geen geldig
 oordeel. Er is geen nieuwe tabel, identiteitsroute of cryptografische suite.
 
-Deze functies zijn nog niet aangesloten op de CONTINUITY-HTTP-/Link-keten.
-De adapter moet de referentie binnen vertrouwde accountopslag binden en naast
-de actuele ledenpoort bij de uitvoeringsgrens controleren. Een eerder geldig
-asynchroon oordeel mag daarbij geen blijvende bevoegdheid worden.
+Deze eerste functies waren nog niet aangesloten op HTTP of Link. De hierboven
+beschreven HTTP-stap bindt de referentie binnen vertrouwde accountopslag en
+controleert haar naast de actuele ledenpoort bij de uitvoeringsgrens. Link
+blijft open. Een eerder geldig asynchroon oordeel geeft geen blijvend gezag.
 
 Bewijs: `rtg-drop-continuity-storage-strict.log` 26/26, vervolgens
 `rtg-drop-continuity-session-reference.log` 47/47. De afsluitende gerichte ronde
@@ -51,9 +103,10 @@ geen volledige remote kandidaatkwalificatie.
 
 Op basis `55707c7276ef4814e5866b2955a6d7439ebb51ef` is de contractkern
 toegevoegd in `workspace-continuity-contract.js` met de gesloten bronprojectie
-in `workspace-continuity-schema.js`. Deze kern is **nog niet gemonteerd op
-HTTP of Link**. Hij moet binnen de bestaande `accounts.wijzigMemberState`
-worden aangeroepen, met actor/sessie uit de ledenpoort en een verse
+in `workspace-continuity-schema.js`. Deze eerste kern was nog niet gemonteerd
+op HTTP of Link; de huidige HTTP-stap staat hierboven. Hij draait binnen
+dezelfde accounttransactie via `accounts.wijzigWorkspaceContinuity`,
+met actor/sessie uit de ledenpoort en een verse
 autorisatiefunctie. Een ontbrekend, onbekend of falend besluit sluit hem.
 De tests gebruiken hiervoor expliciete doubles; zij bewijzen geen nieuwe
 authenticatie, opslagduurzaamheid of releasepoort.

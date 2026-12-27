@@ -16,6 +16,7 @@ const S = require('./state');
 const gebonden = require('./gebonden');
 const mirror = require('./mirror');
 const duurzaamheid = require('./duurzaamheid');
+const CONTINUITY = Symbol('workspace-continuity');
 
 function maakDossier(getUserById) {
   /* ---------- ledeninhoud per persoon (eigen boekingen/betalingen) ---------- */
@@ -47,6 +48,14 @@ function maakDossier(getUserById) {
      de naam ernaast wel versleuteld is. Dat maakt het codenaam-ontwerp waardeloos.
      De Postgres-spiegel kopieert de kolom ongewijzigd en erft de bescherming. */
   function saveMemberState(userId, obj) {
+    return bewaarMemberState(userId, obj);
+  }
+  function bewaarMemberState(userId, obj, vergunning) {
+    const vorige = getMemberState(userId, { streng: true });
+    if (vergunning !== CONTINUITY && !require('node:util').isDeepStrictEqual(
+      vorige?.interface?.continuityIntents, obj?.interface?.continuityIntents))
+      throw Object.assign(new Error('De overdrachtsstaat is gewijzigd; lees het account opnieuw.'),
+        { code: 'CONTINUITY_STATE_CHANGED', status: 409 });
     S.zin('UPDATE users SET member_state = ? WHERE id = ?').run(gebonden.zegel('member_state', userId, JSON.stringify(obj)), userId);
     mirror.markUser(userId);
   }
@@ -58,7 +67,7 @@ function maakDossier(getUserById) {
      VOOR de lezing; in transactionele productie heeft duurzaamheid.eisMutatie
      dan al de request-lokale werkkopie geopend. Zo kunnen twee toestellen niet
      allebei dezelfde revision lezen en daarna allebei winnen. */
-  function wijzigMemberState(userId, werk) {
+  function wijzigMemberState(userId, werk, vergunning) {
     if (typeof werk !== 'function' || (werk.constructor && werk.constructor.name === 'AsyncFunction'))
       throw new TypeError('wijzigMemberState verwacht een synchrone functie');
     duurzaamheid.eisMutatie('conditionele wijziging van member_state');
@@ -71,7 +80,7 @@ function maakDossier(getUserById) {
       // Alleen een werkelijk ontbrekende member_state mag worden opgebouwd.
       const huidig = getMemberState(userId, { streng: true }) || {};
       const besluit = werk(huidig) || {};
-      if (besluit.bewaar) saveMemberState(userId, huidig);
+      if (besluit.bewaar) bewaarMemberState(userId, huidig, vergunning);
       if (eigenTransactie) db.exec('COMMIT');
       return besluit.waarde;
     } catch (e) {
@@ -79,6 +88,7 @@ function maakDossier(getUserById) {
       throw e;
     }
   }
+  const wijzigWorkspaceContinuity = (userId, werk) => wijzigMemberState(userId, werk, CONTINUITY);
 
   /* ---------- identiteitsverificatie ---------- */
   function setVerification(userId, status, docFilename) {
@@ -164,7 +174,7 @@ function maakDossier(getUserById) {
     return u.id_doc || null;
   }
 
-  return { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
+  return { getMemberState, saveMemberState, wijzigMemberState, wijzigWorkspaceContinuity, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
     conversations, ledenRegisterRijen, deleteUser };
 }
 

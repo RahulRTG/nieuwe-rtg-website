@@ -1,5 +1,5 @@
-/* Account-owned RXP continuity state transitions. Invoke under wijzigMemberState
-   with fresh server authorization. Not yet mounted on HTTP or Link. */
+/* Account-owned RXP continuity state transitions. Invoke under the account
+   transaction with fresh server authorization; transport does not own state. */
 'use strict';
 const { randomBytes } = require('node:crypto');
 const klok = require('../lib/klok');
@@ -46,6 +46,7 @@ module.exports = function createContinuity({ authorize, enabled, now = klok.nu,
         if (!cp) return fail(503, 'continuity_source_unavailable');
         if (cp.sourceRevision !== b.expectedRevision) return fail(409, 'continuity_source_changed');
         const r = { id: makeId(), owner: c.key, sourceSession: c.sid, targetSession: b.targetSession,
+          sourceReference: c.sourceReference ? clone(c.sourceReference) : null,
           checkpoint: cp, operationId: b.operationId, policy: POLICY, version: 1, epoch: 0,
           expiresAt: new Date(currentTime + TTL).toISOString(), state: 'DRAFT' };
         if (typeof r.id !== 'string' || !ID.test(r.id) || Object.hasOwn(all, r.id)) return fail(503, 'continuity_id_unavailable');

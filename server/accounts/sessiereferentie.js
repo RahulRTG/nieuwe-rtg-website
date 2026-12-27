@@ -34,10 +34,18 @@ module.exports = ({ verifyToken, getUserById, tokenSleutelsIngetrokken, sessieIn
       // Ook na herstart en zonder Redis uit de bestaande duurzame bron lezen.
       if (process.env.DATABASE_URL || process.env.PG_URL)
         await signaal.controleerVingerGedeeld(ref.fingerprint, ref.sid);
+      return sessiereferentieActueel(ref);
+    } catch (_) { return false; }
+  }
+  // Synchrone hercontrole aan de effectgrens. Dit vervangt de verse gedeelde
+  // lezing hierboven niet; de aanroeper mag daartussen geen referentie wisselen.
+  function sessiereferentieActueel(ref) {
+    if (!geldig(ref)) return false;
+    try {
       const user = getUserById(ref.accountId);
       return !!user && ref.expiresAt > Date.now() && !voorGrens(user, ref.issuedAt) && !uitgezet(user) &&
         !tokenSleutelsIngetrokken(ref.fingerprint, ref.revocationHash) && !sessieIngetrokken(ref.sid);
     } catch (_) { return false; }
   }
-  return { maakSessiereferentie, controleerSessiereferentie };
+  return { maakSessiereferentie, controleerSessiereferentie, sessiereferentieActueel };
 };

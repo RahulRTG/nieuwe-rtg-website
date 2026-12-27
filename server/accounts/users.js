@@ -136,7 +136,7 @@ const { realNameOf, emailOf, phoneOf } = gebonden; // lezen zit bij de binding
    zodat aanroepers niets merken. */
 const { issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
   setEmailVerified, createReset, findByReset, consumeReset, setPassword,
-  maakSessiereferentie, controleerSessiereferentie } = require('./tokens').maakTokens(getUserById);
+  maakSessiereferentie, controleerSessiereferentie, sessiereferentieActueel } = require('./tokens').maakTokens(getUserById);
 
 // De clientprojectie kan geen account wijzigen of token uitgeven.
 const { publicUser } = require('./profiel')({ realNameOf, emailOf, phoneOf });
@@ -156,7 +156,7 @@ module.exports = {
   renameUser, setTier, opPasOvergang, pasMeldStand, zetActief, isActief, realNameOf, emailOf, phoneOf, setPhone, setEmail,
   zetSessiegrens,
   issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
-  maakSessiereferentie, controleerSessiereferentie,
+  maakSessiereferentie, controleerSessiereferentie, sessiereferentieActueel,
   setEmailVerified, createReset, findByReset, consumeReset, setPassword, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash,
   ...dossier
 };

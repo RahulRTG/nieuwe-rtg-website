@@ -160,6 +160,7 @@ module.exports = (kern) => {
   });
 
   require('./ik-workspace-rechten')({ app, auth });
+  require('./ik-workspace-continuity')({ app, auth, accounts, sessieregister: kern.sessieregister });
 
   app.post('/api/ik/workspace/audit/noteer', auth, (req, res) => {
     const id = uid(req);

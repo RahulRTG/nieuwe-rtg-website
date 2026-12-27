@@ -26,7 +26,7 @@ function checkpoint(md) {
 }
 // Fixed ordered pilot tuple, not a claim of RFC 8785/JCS interoperability.
 const digest = r => hash(['rxp/pilot-1', POLICY, r.id, r.owner, r.sourceSession, r.targetSession,
-  'CONTINUITY', r.checkpoint, r.expiresAt, r.operationId]);
+  'CONTINUITY', r.checkpoint, r.expiresAt, r.operationId, r.sourceReference || null]);
 function view(r, sid) {
   return clone({ protocol: 'rxp/pilot-1', verb: 'CONTINUITY', policy: r.policy,
     intentId: r.id, sourceSession: r.sourceSession, targetSession: r.targetSession,

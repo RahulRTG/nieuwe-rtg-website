@@ -133,8 +133,15 @@ test('3. Scheduler en Graphic Designer: later naar de PR-klok, met beeld', async
   const plan = async () => (await api('/api/supplier/marketing/planning', {}, manager)).body.items.filter((i) => /kerstmenu/.test(i.wat));
   const items = await plan();
   assert.equal(items.length, 1, 'een post staat een keer in de planning');
-  assert.deepEqual([items[0].kanaal, items[0].wanneer, items[0].voorstel, items[0].stand], ['salon', later, v.body.voorstel.id, 'gaat op dat moment naar De Salon']);
+  assert.deepEqual([items[0].kanaal, items[0].wanneer, items[0].voorstel, items[0].stand],
+    ['salon', later, v.body.voorstel.id, 'gaat op dat moment naar De Salon; terugnemen kan op de balie']);
   assert.match(items[0].tijd, /^\d+-\d+-\d{4} om \d\d:\d\d uur$/);
+  /* Een post die in de PR-kamer is ingepland, heeft op de balie geen kaart; hij wijst dus daarheen. */
+  const kamer = await api('/api/supplier/pr/plan', { soort: 'post', tekst: 'Een kerstmenu uit de PR-kamer.', publiceerOp: later }, manager);
+  assert.equal(kamer.status, 200, JSON.stringify(kamer.body));
+  const erbij = (await plan()).find((i) => /PR-kamer/.test(i.wat));
+  assert.deepEqual([erbij.voorstel, erbij.stand], [null, 'gaat op dat moment naar De Salon; weghalen kan in de PR-kamer']);
+  assert.equal((await api('/api/supplier/pr/plan/weg', { id: kamer.body.campagne.id }, manager)).status, 200, 'en daar kan het ook echt');
 
   /* Zolang hij niet geplaatst is, kan de manager hem terughalen: van de klok af en weer op de balie. */
   const terug = await beslis({ id: v.body.voorstel.id, actie: 'terugnemen' });

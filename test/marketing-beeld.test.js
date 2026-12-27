@@ -127,5 +127,5 @@ test('een uitgang die geen beeld aanneemt krijgt er geen, en afwijzen kijkt nerg
 test('de planning op het marketingscherm zegt dat een post is tegengehouden, en waarom', () => {
   const studio = require('../server/kern/marketing/studio')({ dossier: { huidig: () => null }, balie: { lijst: () => ({ voorstellen: [] }) },
     bron: { campagnes: () => [{ status: 'tegengehouden', reden: 'het beeld is weg', publiceerOp: '2026-12-20T09:00:00.000Z', tekst: 'Vers brood' }] } });
-  assert.deepEqual(studio.planOverzicht('ZAAK').items.map((i) => [i.wat, i.stand]), [['Vers brood', 'niet geplaatst: het beeld is weg']]);
+  assert.deepEqual(studio.planOverzicht('ZAAK').items.map((i) => [i.wat, i.stand]), [['Vers brood', 'niet geplaatst: het beeld is weg; weghalen kan in de PR-kamer']]);
 });

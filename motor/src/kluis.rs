@@ -1543,6 +1543,10 @@ mod tests {
             assert_eq!((k.geknoeid, k.afwijking.is_empty()), (geknoeid, !geknoeid), "{}: {}", wat, k.afwijking);
             std::fs::remove_dir_all(&d).ok();
         }
+        // en bij een manifest in de eerste vorm tellen de namen nog steeds
+        let (d, kp, dp) = leg_neer(Some(OUDE_RING.as_bytes()), Some(&met_knoei(OUDE_DATA, &["SPOOK"], &[])));
+        assert!(Kluis::open(&kp, &dp).unwrap().geknoeid);
+        std::fs::remove_dir_all(&d).ok();
     }
 
     /* Eén ander teken, waar dan ook in de ring of de datafile: de kluis blijft dicht, staat

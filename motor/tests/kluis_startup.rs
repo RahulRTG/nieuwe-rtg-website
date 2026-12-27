@@ -362,8 +362,10 @@ fn storing_bij_het_schrijven_is_te_zien_en_gaat_vanzelf_over() {
     m.wacht_op_log("kluis NIET weggeschreven: kluisbestand is niet te schrijven");
     assert!(schrijf_fout(&m).starts_with("kluisbestand is niet te schrijven"));
     assert_eq!(bewaar(&m, "MIST").0, 400, "er komt niets bij wat de schijf niet haalt");
+    std::thread::sleep(Duration::from_millis(1200)); // nog minstens twee mislukte rondes, die niets meer mogen melden
     fs::remove_dir(p.pad("kluis.json.tmp")).unwrap();
     wacht("het tweede record op schijf", || schrijf_fout(&m).is_empty() && fs::read_to_string(&data).unwrap().contains("SPOOK"));
+    wacht("het einde van beide storingen in het log", || m.log.lock().unwrap().matches("kluis staat weer op schijf.").count() == 2);
     let log = m.stop();
     assert_eq!(log.matches("kluis NIET weggeschreven").count(), 2, "een regel per storing: {}", log);
     let m = Motor::start(motor());

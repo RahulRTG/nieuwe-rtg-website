@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 539 delen, 0 zonder onderwerp.**
+**75 bundels, 541 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 110 delen, 10657 regels in de delen
+`public/apps/app-main/` -- 111 delen, 10673 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -115,6 +115,7 @@ omlaag.
 | `app-main-52.js` | het zakelijke blad: feed en lijsten |
 | `app-main-52b.js` | de reactieteller onder een bericht |
 | `app-main-53.js` | de ballon op de boardroom-knop |
+| `app-main-53a.js` | de stand van een factuur, achter elke regel van Mijn facturen |
 | `app-main-53b.js` | De Vooruit-kaart: uw termijnen, voor elke pas |
 | `app-main-53c.js` | De post-voorstellen: datums die zichzelf aandienen |
 | `app-main-54.js` | de Toestelkluis: eigen kopieen op het eigen toestel |
@@ -247,7 +248,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 118 delen, 10081 regels in de delen
+`public/apps/leverancier/` -- 119 delen, 10167 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -307,6 +308,7 @@ omlaag.
 | `leverancier-32a.js` | portfolio en trajecten van een creator |
 | `leverancier-33.js` | Makersproeven bedienen en het eigen proefdossier downloaden |
 | `leverancier-34.js` | creator: leveranciers vinden en open oproepen |
+| `leverancier-34b.js` | facturen: automatisch bij elke verkoop, plus de AI-factuurtool |
 | `leverancier-35.js` | de AI-factuurtool |
 | `leverancier-36.js` | iets op de marktplaats plaatsen |
 | `leverancier-37.js` | de collecties van een retailzaak |

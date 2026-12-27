@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-27T14:05:48.272Z. Branch: `herstel3-v`. Commit: `bd0c088603c3e68f15bd018b34e2f3bb49a9b387`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-27T14:19:05.745Z. Branch: `herstel3-v`. Commit: `6e90a217d296d110f819b9f8487da49e9ce77eff`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 425 | 113584279 |
+| (root) | 425 | 113603978 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
 | .github | 18 | 213237 |
@@ -54,10 +54,10 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 24 | 365927 |
 | ontwerp | 36 | 330374 |
-| public | 2367 | 58782870 |
+| public | 2367 | 58781672 |
 | screenshots | 3 | 114378 |
 | scripts | 881 | 11855976 |
-| server | 5387 | 30220092 |
+| server | 5387 | 30220159 |
 | storeapps | 16 | 57175 |
 | test | 3856 | 37093607 |
 
@@ -634,4 +634,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `f51fd2931f55ac144f74cfc9c2ae3e4970e10ab7d8ca0e799ced30dcb4db84de`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `891091a0a75f8502672602fcd22d2fe22219073ee776a02cd717147429fb273b`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

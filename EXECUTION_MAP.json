@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T14:06:55.363Z",
-   "commit": "bd0c088603",
+   "op": "2026-12-27T14:20:27.033Z",
+   "commit": "6e90a217d2",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6724,7 +6724,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "6b5a5fa799bcf98a",
+  "ROUTEBRON.json": "7b4e2f6d3756b2bd",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -34435,7 +34435,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 42,
+    "regel": 43,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35847,7 +35847,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 52,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35860,7 +35860,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 63,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

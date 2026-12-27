@@ -41,6 +41,8 @@
     "contextmeting": "node scripts/contextmeting.js",
     "kennisindex": "node scripts/kennisindex.js",
     "kluisbeheer": "node scripts/kluisbeheer.js",
+    "opslagsleutel": "node scripts/opslagsleutel.js",
+    "sessiesleutel": "node scripts/sessiesleutel.js",
     "ssogeheim:ouderdom": "node scripts/ssogeheim-ouderdom.js",
     "outbox": "node scripts/outbox.js",
     "archief": "node scripts/archief.js",

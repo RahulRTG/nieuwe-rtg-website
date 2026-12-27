@@ -62,15 +62,17 @@ function nieuweWaarden(rij, tabel) {
       bij elke schrijfactie op zijn rij (./staff-naam.js).
    3. na een sleutelrotatie, om een rij naar de nieuwe sleutel te tillen.
 
+   De oude waarde staat in de UPDATE. Het commando is een ander proces dan de app;
+   schrijft die intussen, dan blijft staan wat hij schreef.
    Geeft het aantal herzegelde kolommen terug. */
 function herzegel(db, id, tabel = g.TABEL) {
   const rij = haalRij(db, id, tabel);
   const nieuw = rij ? nieuweWaarden(rij, tabel) : {};
   const zet = Object.keys(nieuw);
   if (!zet.length) return 0;
-  db.prepare('UPDATE ' + tabel + ' SET ' + zet.map(k => k + ' = ?').join(', ') + ' WHERE id = ?')
-    .run(...Object.values(nieuw), id);
-  return zet.length;
+  const r = db.prepare('UPDATE ' + tabel + ' SET ' + zet.map(k => k + ' = ?').join(', ') +
+    ' WHERE id = ?' + zet.map(k => ' AND ' + k + ' = ?').join('')).run(...Object.values(nieuw), id, ...zet.map(k => rij[k]));
+  return r.changes ? zet.length : 0;
 }
 
 /* Migreer alle tabellen: herzegel elke rij die nog werk nodig heeft. Veilig om

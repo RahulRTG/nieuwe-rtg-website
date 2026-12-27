@@ -47,6 +47,11 @@ function maakDossier(getUserById) {
      de naam ernaast wel versleuteld is. Dat maakt het codenaam-ontwerp waardeloos.
      De Postgres-spiegel kopieert de kolom ongewijzigd en erft de bescherming. */
   function saveMemberState(userId, obj) {
+    // Wat geen sleutel opent, las de aanroeper als leeg. Bewaren zou dat lege dossier het enige maken.
+    const er = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
+    if (er?.member_state != null && gebonden.lees('member_state', er) == null)
+      throw Object.assign(new Error('Het ledendossier gaat met geen sleutel open en is niet overschreven.'),
+        { code: 'DOSSIER_ONLEESBAAR', status: 503 });
     S.zin('UPDATE users SET member_state = ? WHERE id = ?').run(gebonden.zegel('member_state', userId, JSON.stringify(obj)), userId);
     mirror.markUser(userId);
   }

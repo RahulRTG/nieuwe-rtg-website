@@ -112,7 +112,7 @@ function keurOpslag(env, fouten, waarschuwingen) {
     waarschuwingen.push('RTG_BACKUP_DIR: de dagelijkse kopie op die schijf heeft geen envelop en wordt nooit opgeruimd. Wat niet door de ' +
       'kluis gaat, zoals codenamen en wachtwoordhashes, is daar leesbaar voor wie de schijf heeft. Gebruik voor een kopie buiten de deur de ' +
       'back-upcontainer met de hybride envelop, die de hele set verzegelt; zie "Backup en herstel" in PRODUCTION.md. Houdt u deze kopie ' +
-      'aan, versleutel dan de schijf zelf.');
+      'aan, zet dan schijfversleuteling aan.');
   return store;
 }
 

@@ -34,7 +34,7 @@ const path = require('path');
 const crypto = require('crypto');
 const state = require('./state');
 const { DATA_DIR, beslotenMap, schrijfDuurzaam } = require('./opslag');
-const { versleutel, ontsleutel } = require('./geheugen-kluis');
+const { versleutel, ontsleutel, zegelstand } = require('./geheugen-kluis');
 
 const db = state.db;
 const GDIR = path.join(DATA_DIR, 'geheugen');
@@ -74,7 +74,12 @@ function assembleer(man) {
 /* Laad de nieuwste consistente generatie; val zo nodig terug op de vorige.
    Geen manifest EN geen .bak is vers; geen manifest MET een .bak is een
    onderbroken schrijfactie (hernoemd, nog niet herschreven) en dan is
-   terugrollen het antwoord -- niet seeden. Zie test/geheugen.test.js. */
+   terugrollen het antwoord -- niet seeden.
+
+   MIST ER EEN SLEUTEL, DAN STOPT DE START; hier zaaide hij dan verse gegevens
+   over de echte heen, of rolde terug voorbij wat onder die sleutel lag. Beschadigd
+   is EEN bestand; gaat naast het manifest ook een brok niet open, dan is het de
+   sleutel. */
 function laadGeheugen() {
   const heeftMan = fs.existsSync(MANIFEST);
   const heeftBak = fs.existsSync(MANIFEST + '.bak');
@@ -82,11 +87,13 @@ function laadGeheugen() {
   const man = heeftMan ? leesManifest(MANIFEST) : null;
   if (man) { const d = assembleer(man); if (d) { generatie = man.generatie || 0; herbouwSha(man, d); return d; } }
   if (!heeftMan) console.warn('[geheugen] het manifest ontbreekt (onderbroken schrijfactie); ik val terug op de vorige generatie.');
-  const bak = leesManifest(MANIFEST + '.bak');
+  const bak = heeftMan && !man && brokZonderSleutel() ? null : leesManifest(MANIFEST + '.bak');
   if (bak) { const d = assembleer(bak); if (d) { console.warn('[geheugen] nieuwste generatie onvolledig; teruggerold naar de vorige.'); generatie = bak.generatie || 0; herbouwSha(bak, d); return d; } }
-  console.warn('[geheugen] geen leesbare generatie gevonden; de opslag start opnieuw op.');
-  return null;
+  throw new Error('De geheugenopslag (' + GDIR + ') heeft geen leesbare generatie; de start stopt en schrijft niets. Waarschijnlijk ' +
+    'ontbreekt RTG_ENC_KEY, of is er een ontbrekende oude sleutel in RTG_ENC_RING (ook de regel uit geheugen.key telt als oude sleutel).');
 }
+const brokZonderSleutel = () => fs.readdirSync(GDIR).some(n => /^k-.*\.rtgm$/.test(n) &&
+  zegelstand(fs.readFileSync(path.join(GDIR, n))) === 'onleesbaar');
 function herbouwSha(man, d) { laatsteSha = {}; for (const key of Object.keys(man.keys)) { try { laatsteSha[key] = sha(rtgjson.stringify(d[key])); } catch (e) {} } }
 
 /* ---------- schrijven ---------- */

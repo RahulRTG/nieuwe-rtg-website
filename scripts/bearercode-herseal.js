@@ -65,7 +65,7 @@ function argument(naam) {
 
 /* Het werk per collectie, los van de omgeving: de toetsen geven er een eigen
    opslag aan (met bewerkCollectie) om een uitval halverwege na te spelen. */
-async function migreer({ opslag, opties, uitvoeren = false, controle = false }) {
+async function migreer({ opslag, opties, uitvoeren = false, controle = false, bewerk = opslag.bewerkCollectie }) {
   const { metLijst, controleer } = require('../server/kern/bearercode-migratie');
   const collecties = {}, afwijkingen = [];
   for (const naam of Object.keys(opslag.db.data || {})) {
@@ -74,7 +74,7 @@ async function migreer({ opslag, opties, uitvoeren = false, controle = false }) 
     if (!proef.bekeken) continue;
     collecties[naam] = proef;
     if (controle) afwijkingen.push(...proef.afwijkingen.map(a => naam + ': ' + a));
-    else if (uitvoeren && (proef.gemigreerd || proef.geroteerd)) collecties[naam] = await opslag.bewerkCollectie(naam, bron => metLijst(bron, o));
+    else if (uitvoeren && (proef.gemigreerd || proef.geroteerd)) collecties[naam] = await bewerk(naam, bron => metLijst(bron, o));
   }
   return { collecties, afwijkingen };
 }
@@ -82,6 +82,8 @@ async function migreer({ opslag, opties, uitvoeren = false, controle = false }) 
 const tijd = naam => { const v = argument(naam); return v == null ? null : Number.isFinite(Date.parse(v)) ? v : NaN; };
 
 async function main() {
+  // In de container staan de sleutels in een gemount bestand, en niet in de omgeving.
+  if (process.env.RTG_ENV_FILE) require('./docker/start').bouwOmgeving(process.env);
   const uitvoeren = process.argv.includes('--uitvoeren');
   const controle = process.argv.includes('--controleer');
   if (uitvoeren && controle) { process.stderr.write('Kies --uitvoeren of --controleer, niet allebei\n'); return 64; }
@@ -110,7 +112,8 @@ async function main() {
   const rapport = { modus: controle ? 'controle' : uitvoeren ? 'uitvoeren' : 'proef', uitgevoerd: uitvoeren, kid: ring.actief,
     ringBron: expliciet ? 'RTG_BEARER_RING' : 'afgeleid van RTG_SECRET_KEY', namespaces: namespaces.length };
   if (!expliciet && !controle) rapport.schrijven = 'geweigerd zonder RTG_BEARER_RING (de proef rekent met kid ' + ring.actief + ')';
-  const werk = async () => Object.assign(rapport, await migreer({ opslag, opties, uitvoeren, controle }));
+  const bewerk = (naam, doe) => require('./lib/bewerk-vast')(opslag, naam, doe);
+  const werk = async () => Object.assign(rapport, await migreer({ opslag, opties, uitvoeren, controle, bewerk }));
   opslag.load();
   if (opslag.STORE === 'postgres') await opslag.startPostgres(werk); else await werk();
   if (!controle) delete rapport.afwijkingen;

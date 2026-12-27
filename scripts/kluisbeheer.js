@@ -33,25 +33,38 @@
    database; zie scripts/lib/kluisbeheer-pg.js. De kopie op deze machine volgt
    vanzelf zolang de app draait. Heb je er meer, draai het dan op elke machine.
 
-   Let op bij rotatie: de nieuwe sleutel komt in server/data/vault.ring te staan.
-   Bij meerdere instances moet die ring op ELKE instance gelijk zijn -- zet hem daar
-   dus ook (RTG_VAULT_RING, komma-gescheiden hex, nieuwste eerst), net als
-   RTG_VAULT_KEY. Zonder de ring kan een andere instance de verse blobs niet lezen.
-   Een draaiende app kent een nieuwe sleutel pas na een herstart. Zonder PostgreSQL
-   hersleutelt --roteer meteen, dus zet de app daar eerst stil; met PostgreSQL stopt
-   --roteer na het maken van de sleutel: eerst de ring overal, dan --migreer.
-   De zoek-hashes op e-mail, telefoon en het SSO-subject roteren NIET mee; die blijven
-   op de oorspronkelijke sleutel, anders herkent de volgende inlog niemand meer. */
-const accounts = require('../server/accounts');
-accounts.init();
-const S = require('../server/accounts/state');
-const onderhoud = require('../server/accounts/onderhoud');
-const mirror = require('../server/accounts/mirror');
-const sso = require('../server/sso/identiteiten');
-const inPg = require('./lib/kluisbeheer-pg');
+   DE ROTATIE. Een draaiende app houdt de oude ring in het geheugen en kent een nieuwe
+   sleutel pas na een herstart. Zonder PostgreSQL hersleutelt --roteer meteen, dus zet
+   de app daar eerst stil. Met PostgreSQL maakt --roteer alleen de sleutel; de waarden
+   gaan pas om met --migreer, als elke server de ring heeft. De ring komt in vault.ring
+   in de datamap. Staat RTG_VAULT_RING (komma-gescheiden hex, nieuwste eerst) in de
+   omgeving, dan gaat die voor het bestand en hoort de nieuwe ring daar ook in.
+
+   RTG_VAULT_KEY zelf verandert daarbij NOOIT. De zoek-hashes op e-mail, telefoon en
+   het SSO-subject roteren niet mee; die blijven op de oorspronkelijke sleutel, anders
+   herkent de volgende inlog niemand meer.
+
+   De opslagsleutel (RTG_ENC_KEY: de hele database, bestanden, media) is een andere
+   sleutel met een eigen commando: npm run opslagsleutel. */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 
 const migreren = process.argv.includes('--migreer');
 const roteren = process.argv.includes('--roteer');
+let ringBij = null;   // het pad van vault.ring, zodra de nieuwe sleutel erin staat
+let accounts, S, onderhoud, sso, inPg;
+
+/* Zonder de kluissleutel van de app zou init() er een verse naast zetten. Die opent
+   niets, en een rotatie daarmee zet twee vreemde sleutels in de ring van de app. */
+function eisSleutel(gedeeld) {
+  const map = process.env.RTG_DATA_DIR || path.join(__dirname, '..', 'server', 'data');
+  const vreemd = require('./lib/datamap-eigenaar')(map);
+  if (vreemd) throw new Error(vreemd);
+  const er = naam => fs.existsSync(path.join(map, naam));
+  if (!process.env.RTG_VAULT_KEY && !er('vault.key') && (gedeeld || er('rtg.db')))
+    throw new Error('RTG_VAULT_KEY staat niet in deze omgeving en er is geen vault.key in ' + map + '. Draai dit met dezelfde omgeving als de app.');
+}
 
 function toon(label, s) {
   console.log('  ' + label.padEnd(8) + s.rijen + ' rijen | ' + s.gebonden + ' gebonden, ' +
@@ -105,6 +118,20 @@ async function ruimOp(pg) {
   return klaar;
 }
 
+function naDeRotatie(gedeeld) {
+  console.log('\n  ' + (gedeeld ? 'DOE DIT NU:' : 'VOORDAT DE APP WEER START:'));
+  console.log('  - Bewaar een kopie van ' + ringBij + ' bij de andere sleutels.');
+  console.log('    Zonder de bovenste regel daaruit zijn alle namen en dossiers onleesbaar.');
+  if ((process.env.RTG_VAULT_RING || '').trim()) {
+    console.log('  - RTG_VAULT_RING staat in de omgeving en gaat voor het bestand. Zet er dit in:');
+    console.log('      paste -sd, ' + ringBij);
+  }
+  console.log('  - Laat RTG_VAULT_KEY zoals hij is: inloggen op e-mail en telefoon hangt eraan.');
+  if (!gedeeld) return;
+  console.log('  - Zet dezelfde ring op elke andere server (vault.ring of RTG_VAULT_RING) en herstart ze allemaal.');
+  console.log('  - Draai daarna `npm run kluisbeheer -- --migreer`. Pas dan liggen de gegevens onder de nieuwe sleutel.\n');
+}
+
 async function hoofd(pg) {
   const neemStand = () => (pg ? inPg.stand(pg) : onderhoud.stand(S.db));
   console.log('\nIdentiteitskluis' + (pg ? ' in PostgreSQL' : '') + ' (' +
@@ -131,18 +158,20 @@ async function hoofd(pg) {
     return !stuk;
   }
 
+  // een enkele rij die niet opengaat is een signaal, geen enkele die opengaat is de verkeerde sleutel
+  if (voor.onleesbaar && !voor.gebonden && !voor.ongebonden)
+    throw new Error('geen enkele rij gaat open. Dit is niet de sleutel (of niet de ring) van deze gegevens; er is niets veranderd.');
+
   let uitslag;
   if (roteren) {
     console.log('\n  roteren: verse sleutel erbij, ring naar schijf' + (pg ? '...' : ', dan hersleutelen...'));
-    if (!pg) uitslag = onderhoud.roteer(S.db, { schrijfRing: accounts.schrijfKluisRing });
-    const sleutels = pg ? onderhoud.nieuweSleutel(accounts.schrijfKluisRing) : uitslag.sleutels;
-    console.log('  ring staat op ' + sleutels + ' sleutel(s) in ' + accounts.RING_FILE);
-    if (process.env.RTG_VAULT_RING)
-      console.log('  LET OP: RTG_VAULT_RING staat in de omgeving en gaat voor dat bestand. Werk hem bij voor de volgende start.');
+    const schrijfRing = ring => { accounts.schrijfKluisRing(ring); ringBij = accounts.RING_FILE; };
+    if (!pg) uitslag = onderhoud.roteer(S.db, { schrijfRing });
+    const sleutels = pg ? onderhoud.nieuweSleutel(schrijfRing) : uitslag.sleutels;
+    console.log('  ring staat op ' + sleutels + ' sleutel(s) in ' + ringBij);
     if (pg) {
-      console.log('\n  Er is nog NIETS hersleuteld: een instance zonder deze ring kan de nieuwe waarden niet lezen.');
-      console.log('  1. zet de ring op elke instance (RTG_VAULT_RING of dat bestand) en herstart ze;');
-      console.log('  2. draai daarna `npm run kluisbeheer -- --migreer`.\n');
+      console.log('\n  Er is nog NIETS hersleuteld: een server zonder deze ring kan de nieuwe waarden niet lezen.');
+      naDeRotatie(true);
       return false;
     }
   } else {
@@ -155,6 +184,7 @@ async function hoofd(pg) {
 
   const na = await neemStand();
   toon('na:', na);
+  if (roteren) naDeRotatie(false);
   const stuk = waarschuwOnleesbaar(na);
   if (na.ongebonden || na.oudeSleutel) {
     console.log('\n  Er staat nog werk open (' + na.ongebonden + ' ongebonden, ' + na.oudeSleutel + ' op een oude sleutel).');
@@ -165,11 +195,23 @@ async function hoofd(pg) {
   return true;
 }
 
-const pg = mirror.PGMODE ? require('../server/pgaccounts').maakPgAccounts({
-  url: process.env.DATABASE_URL || process.env.PG_URL,
-  log: { warn: (m, v) => console.warn('  [pgaccounts]', m, v || '') } }) : null;
-hoofd(pg).then(goed => { process.exitCode = goed ? 0 : 1; }, e => {
-  console.error('\n  Mislukt: ' + e.message);
-  console.error('  Er gaat niets verloren: wat al herzegeld is, leest gewoon. Los dit op en draai het opnieuw.');
-  process.exitCode = 1;
-}).finally(() => (pg ? pg.sluit() : null));
+(async () => {
+  // In de container staan de sleutels in een gemount bestand; dat moet gelezen zijn voordat de accountlaag laadt.
+  if (process.env.RTG_ENV_FILE) require('./docker/start').bouwOmgeving(process.env);
+  const url = process.env.DATABASE_URL || process.env.PG_URL;
+  eisSleutel(!!url);
+  accounts = require('../server/accounts');
+  accounts.init();
+  S = require('../server/accounts/state');
+  onderhoud = require('../server/accounts/onderhoud');
+  sso = require('../server/sso/identiteiten');
+  inPg = require('./lib/kluisbeheer-pg');
+  const pg = url ? require('../server/pgaccounts').maakPgAccounts({
+    url, log: { warn: (m, v) => console.warn('  [pgaccounts]', m, v || '') } }) : null;
+  try { return await hoofd(pg); } finally { if (pg) await pg.sluit(); }
+})().then(goed => process.exit(goed ? 0 : 1), e => {
+  console.error('\n  GESTOPT: ' + e.message);
+  if (ringBij) console.error('  De nieuwe sleutel staat al in ' + ringBij + '. Maak het af met --migreer; niet nog eens --roteer.');
+  console.error('');
+  process.exit(1);
+});

@@ -47,6 +47,12 @@ for NAAM in RTG_ENC_KEY RTG_VAULT_KEY RTG_SECRET_KEY RTG_VAULT_RING; do
   fi
   export "$NAAM=$WAARDE"
 done
+# Alleen na een sleutelwissel, dus geen fout als ze er niet zijn: de oude
+# opslagsleutels en de zegelsleutels van uitgegeven codes (DATALEK.md, stap 1).
+for NAAM in RTG_ENC_RING RTG_BEARER_RING; do
+  WAARDE=$(security find-generic-password -a rtg -s "$NAAM" -w 2>/dev/null || true)
+  if [ -n "$WAARDE" ]; then export "$NAAM=$WAARDE"; fi
+done
 SLEUTEL="$RTG_ENC_KEY"
 
 # een draaiende server eerst netjes stoppen, anders vecht de nieuwe om de poort

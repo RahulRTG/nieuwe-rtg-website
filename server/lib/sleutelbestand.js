@@ -90,6 +90,14 @@ function sleutel(pad, lengte) {
   return k;
 }
 
+/* Van ingestelde waarde naar 32 bytes: 64 hextekens zijn de sleutel zelf, al het
+   andere is een wachtzin en gaat door SHA-256. Een plek, want de opslagsleutel
+   en zijn ring (server/kluis.js) moeten een oude waarde precies zo lezen als
+   toen hij nog de huidige was. */
+function uitWaarde(waarde) {
+  return /^[0-9a-fA-F]{64}$/.test(waarde) ? Buffer.from(waarde, 'hex') : crypto.createHash('sha256').update(waarde).digest();
+}
+
 /* De sleutels van de identiteitskluis en de tokenondertekening: eerst uit de
    omgeving (een gedeelde secret manager, want meerdere instances MOETEN dezelfde
    sleutel dragen), en pas als terugval uit de datamap -- gelezen of als eerste
@@ -97,8 +105,8 @@ function sleutel(pad, lengte) {
    beproefbaar zonder een database op te zetten. */
 function uitOmgevingOfBestand(pad, omgevingsnaam) {
   const env = omgevingsnaam ? process.env[omgevingsnaam] : null;
-  if (env) return /^[0-9a-fA-F]{64}$/.test(env) ? Buffer.from(env, 'hex') : crypto.createHash('sha256').update(env).digest();
+  if (env) return uitWaarde(env);
   return sleutel(pad, 32);
 }
 
-module.exports = { publiceer, leesOfPubliceer, sleutel, uitOmgevingOfBestand };
+module.exports = { publiceer, leesOfPubliceer, sleutel, uitWaarde, uitOmgevingOfBestand };

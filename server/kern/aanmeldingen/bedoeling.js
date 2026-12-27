@@ -12,21 +12,28 @@ const verwerkt = () => ({ status: 410, code: 'AANVRAAG_INTENTIE_VERBRUIKT',
   ontvangst: { status: 'alVerwerkt' } });
 const kopie = x => JSON.parse(JSON.stringify(x));
 
+const velden = (v, namen) => v && typeof v === 'object' && !Array.isArray(v) &&
+  Object.keys(v).length === namen.length && namen.every(n => Object.hasOwn(v, n));
+const hashVeld = h => typeof h === 'string' && HEX.test(h);
+
+/* Het boek hoort bij EEN sleutel, afgeleid van RTG_SECRET_KEY. Buiten de fabriek, want
+   scripts/sessiesleutel.js stelt na een andere sleutel dezelfde vraag en legt dan een
+   leeg boek neer. De app doet dat nooit zelf. */
+function zegelVan(accounts) {
+  const key = accounts && accounts.sleutelVoor && accounts.sleutelVoor('aanmelding-ontvangst-v1');
+  if (!Buffer.isBuffer(key) || key.length < 32) return null;
+  const hash = (doel, data) => crypto.createHmac('sha256', key)
+    .update(JSON.stringify(['aanmelding', 1, doel, data])).digest('hex');
+  return { hash, keyId: hash('sleutelcontrole', 'v1') };
+}
+const geldigBoek = (boek, z) => velden(boek, ['schema', 'keyId', 'ontvangsten']) && boek.schema === 1 &&
+  hashVeld(boek.keyId) && veiligGelijk(boek.keyId, z.keyId) &&
+  boek.ontvangsten && typeof boek.ontvangsten === 'object' && !Array.isArray(boek.ontvangsten);
+const leegBoek = z => ({ schema: 1, keyId: z.keyId, ontvangsten: {} });
+
 module.exports = ({ eigen, accounts, bewerkCollectie, normaliseer, maakAanvraag }) => {
-  function zegel() {
-    const key = accounts && accounts.sleutelVoor && accounts.sleutelVoor('aanmelding-ontvangst-v1');
-    if (!Buffer.isBuffer(key) || key.length < 32) return null;
-    const hash = (doel, data) => crypto.createHmac('sha256', key)
-      .update(JSON.stringify(['aanmelding', 1, doel, data])).digest('hex');
-    return { hash, keyId: hash('sleutelcontrole', 'v1') };
-  }
-  const velden = (v, namen) => v && typeof v === 'object' && !Array.isArray(v) &&
-    Object.keys(v).length === namen.length && namen.every(n => Object.hasOwn(v, n));
+  const zegel = () => zegelVan(accounts);
   const geredigeerd = r => velden(r, ['geredigeerd']) && r.geredigeerd === true;
-  const hashVeld = h => typeof h === 'string' && HEX.test(h);
-  const geldigBoek = (boek, z) => velden(boek, ['schema', 'keyId', 'ontvangsten']) && boek.schema === 1 &&
-    hashVeld(boek.keyId) && veiligGelijk(boek.keyId, z.keyId) &&
-    boek.ontvangsten && typeof boek.ontvangsten === 'object' && !Array.isArray(boek.ontvangsten);
   function geldigBewijs(r) {
     const o = r && r.ontvangst;
     return velden(r, ['actor', 'afdruk', 'ontvangst']) && hashVeld(r.afdruk) && hashVeld(r.actor) &&
@@ -68,7 +75,7 @@ module.exports = ({ eigen, accounts, bewerkCollectie, normaliseer, maakAanvraag 
       if (!r.ok) return r;
       const ontvangst = { id: crypto.randomUUID(), aanvraagId: r.aanmelding.id,
         at: r.aanmelding.at, status: 'ontvangen' };
-      if (nieuw) Object.assign(boek, { schema: 1, keyId: z.keyId, ontvangsten: {} });
+      if (nieuw) Object.assign(boek, leegBoek(z));
       boek.ontvangsten[sleutel] = { actor, afdruk, ontvangst };
       return { ok: true, ontvangst: kopie(ontvangst) };
     });
@@ -97,3 +104,4 @@ module.exports = ({ eigen, accounts, bewerkCollectie, normaliseer, maakAanvraag 
   }
   return { aanvraagBedoeling, controleerOntvangstRedactie, redigeerOntvangsten };
 };
+Object.assign(module.exports, { zegelVan, geldigBoek, leegBoek });

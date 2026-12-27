@@ -34,6 +34,7 @@ const staff = require('./staff');
 const staffSessie = require('./staff-sessie');
 const actiebewijs = require('./actiebewijs');
 const sleutelbestand = require('../lib/sleutelbestand');
+const ringbestand = require('./ringbestand');
 
 // Zelfde datamap als db.js: instelbaar met RTG_DATA_DIR (tests + productie).
 const DATA_DIR = process.env.RTG_DATA_DIR || path.join(__dirname, '..', 'data');
@@ -49,27 +50,6 @@ const RING_FILE = path.join(DATA_DIR, 'vault.ring');     // extra kluissleutels 
    en pas als terugval een lokaal bestand -- gelezen of als EERSTE gepubliceerd
    (server/lib/sleutelbestand.js). Hier stond existsSync + writeFileSync, en dat
    liet een tweede proces een lege vault.key lezen: `Invalid key length`. */
-
-/* De keyring voor de VERSLEUTELING laden: extra sleutels die bij een rotatie zijn
-   bijgezet, nieuwste eerst. De oorspronkelijke VAULT-sleutel komt er altijd achter
-   -- die blijft nodig om blobs van voor de rotatie te lezen, en hij is bovendien
-   de gepinde sleutel van de zoek-hashes (zie ./state).
-
-   Zonder rotatie bestaat het ringbestand niet en is de ring simpelweg [VAULT]:
-   dan verandert er niets ten opzichte van een installatie zonder rotatie. Bij
-   meerdere instances moet de ring, net als VAULT zelf, op elke instance gelijk
-   zijn; vandaar ook hier eerst de omgeving (RTG_VAULT_RING, komma-gescheiden hex,
-   nieuwste eerst) en pas dan het bestand. */
-function loadRing(file, vault) {
-  const uit = [];
-  const zieHex = (s) => { const t = String(s).trim(); if (/^[0-9a-fA-F]{64}$/.test(t)) uit.push(Buffer.from(t, 'hex')); };
-  const env = process.env.RTG_VAULT_RING || '';
-  if (env) env.split(',').forEach(zieHex);
-  else if (fs.existsSync(file)) { try { fs.readFileSync(file, 'utf8').split('\n').forEach(zieHex); } catch (e) {} }
-  // de oorspronkelijke sleutel sluit de rij; nooit dubbel
-  if (!uit.some(k => k.equals(vault))) uit.push(vault);
-  return uit;
-}
 
 /* De gelijktijdigheidsstand van een verbinding. Staat apart zodat de VOLGORDE
    beproefbaar is (test/pragmavolgorde.test.js) in plaats van alleen bedoeld. */
@@ -90,7 +70,7 @@ function zetGelijktijdigheid(db) {
 
   S.SECRET = sleutelbestand.uitOmgevingOfBestand(SECRET_FILE, 'RTG_SECRET_KEY');
   S.VAULT = sleutelbestand.uitOmgevingOfBestand(VAULT_FILE, 'RTG_VAULT_KEY');
-  S.RING = loadRing(RING_FILE, S.VAULT);
+  S.RING = ringbestand.lees(RING_FILE, S.VAULT);
 }
 
 function init() {
@@ -115,19 +95,8 @@ function checkpoint() {
   catch (e) { return false; }
 }
 
-/* De keyring duurzaam wegschrijven: nieuwste sleutel eerst, hex per regel, rechten
-   600. Eerst een temp-bestand met fsync en dan een rename, zodat de ring nooit half
-   op schijf staat -- de rotatie leunt erop dat dit KLAAR is voordat er ook maar een
-   rij is hersleuteld (zie ./onderhoud roteer). Woont hier omdat dit deel de paden
-   kent. */
-function schrijfKluisRing(ring) {
-  const tekst = ring.map(k => Buffer.from(k).toString('hex')).join('\n') + '\n';
-  const tmp = RING_FILE + '.tmp';
-  const fd = fs.openSync(tmp, 'w', 0o600);
-  try { fs.writeFileSync(fd, tekst); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, RING_FILE);
-  try { fs.chmodSync(RING_FILE, 0o600); } catch (e) {}
-}
+// De ring na een rotatie wegschrijven; deze gevel kent het pad (./ringbestand.js).
+const schrijfKluisRing = ring => ringbestand.schrijf(RING_FILE, ring);
 
 const api = {
   init, zetGelijktijdigheid, checkpoint, schrijfKluisRing, RING_FILE,

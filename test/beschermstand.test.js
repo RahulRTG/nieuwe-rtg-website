@@ -127,7 +127,11 @@ test('5. wat niet gebouwd is, staat er met de reden en niet als lege waarde', ()
   const sleutels = o.find(x => x.wat === 'sleutels roteren');
   assert.ok(sleutels, o.map(x => x.wat).join(', '));
   assert.equal(sleutels.afgedwongen, undefined, 'de sleutelrotatie beweert afgedwongen te zijn');
-  assert.match(sleutels.nietAfgedwongen, /geen rotatiemechanisme/, sleutels.nietAfgedwongen);
+  assert.match(sleutels.nietAfgedwongen, /deze stand vervangt geen sleutel/, sleutels.nietAfgedwongen);
+  // en wijst naar commando's die er werkelijk zijn
+  const { scripts } = require('../package.json'), genoemd = sleutels.nietAfgedwongen.match(/npm run [a-z]+/g);
+  assert.equal(genoemd.length, 3);
+  for (const g of genoemd) assert.ok(scripts[g.slice(8)], g + ' bestaat niet');
 
   /* De vier andere dragen WEL een plek in de code. Een onderdeel zonder een van
      beide is een bewering zonder bron. */

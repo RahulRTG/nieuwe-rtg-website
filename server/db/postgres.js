@@ -116,7 +116,10 @@ async function startPostgres(voorGereed) {
       if (state.getRuweData().__schema == null) state.getRuweData().__schema = 1;
       schrijfLokaleSnapshotStil();
       const ext = state.getExternCb(); if (ext) ext();
-    } else if (db.writable) await pg.flush(state.getRuweData(), true);
+    } else if (db.writable) {
+      opslag.leesLokaleSnapshot({ streng: true }); // mist db.json alleen zijn sleutel, dan niet zaaien
+      await pg.flush(state.getRuweData(), true);
+    }
     await tx.vensterTopUp(pgLog);
     pgBasisKlaar = true;
     /* Migraties schrijven transactioneel; verkeer en timers blijven nog dicht. */

@@ -175,7 +175,9 @@ twee blobs om en eist dat er niets opengaat.
 ### De kluissleutel is te roteren
 
 Een gecompromitteerde sleutel moet te vervangen zijn zonder de gegevens te
-verliezen. De kluis houdt daarom een **keyring**: zegelen gaat
+verliezen; de stappen, ook voor de andere twee sleutels, staan in `DATALEK.md`,
+stap 1. De kluis houdt
+daarom een **keyring**: zegelen gaat
 met de nieuwste sleutel, lezen probeert ze op volgorde. Roteren zet een verse
 sleutel vooraan, schrijft de ring **eerst** duurzaam naar schijf en hersleutelt
 daarna rij voor rij — dezelfde ordening als `motor/src/kluis.rs`, zodat elk blob

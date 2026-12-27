@@ -45,9 +45,11 @@ function schrijfAlles(fd, bytes) {
    hebben terwijl de data nog in de buffer stond: dat geeft een leeg of half
    bestand na een stroomuitval.
 
-   Wie een bestaand bestand omzet (../archiefregels.js) geeft een eigen
-   opties.tijdelijk mee, en in opties.voorWissel een laatste controle op wat er
-   dan op schijf staat. Gooit die, dan blijft het oude bestand staan. */
+   Wie een bestaand bestand omzet (../archiefregels.js, en het hersleutelen in
+   scripts/lib/opslagsleutel-bestanden.js) is niet de enige schrijver. Die geeft een
+   eigen opties.tijdelijk mee en stelt de laatste vraag voor het hernoemen zelf:
+   opties.voorWissel gooit als het niet mag, opties.mits antwoordt nee en dan komt er
+   false terug. In beide gevallen blijft het oude bestand staan. */
 function schrijfDuurzaam(doel, data, mode, opties) {
   const vereist = opties?.vereist === true;
   // fs.writeSync accepteert ArrayBufferViews, niet alleen Buffer. Gebruik
@@ -66,6 +68,7 @@ function schrijfDuurzaam(doel, data, mode, opties) {
   } finally { fs.closeSync(fd); }
   try { fs.chmodSync(tmp, mode || 0o600); } catch (e) {}
   opties?.voorWissel?.();
+  if (opties?.mits && !opties.mits()) { fs.unlinkSync(tmp); return false; }
   fs.renameSync(tmp, doel);
   // Een best-effort cache blijft bruikbaar op platforms zonder directory-fsync.
   // Een vereiste snapshot mag dat ontbrekende bewijs niet als succes melden.
@@ -76,6 +79,7 @@ function schrijfDuurzaam(doel, data, mode, opties) {
     if (vereist) throw Object.assign(new Error('Snapshot zichtbaar maar directorybevestiging ontbreekt: ' + e.message),
       { cause: e, code: 'SNAPSHOT_ONBEVESTIGD', snapshotZichtbaar: true });
   }
+  return true;
 }
 
 // Zoek de nieuwste bruikbare dagbackup (server maakt die in DATA_DIR/backups).
@@ -94,11 +98,17 @@ function laadUitBackup() {
   return null;
 }
 
-function leesLokaleSnapshot() {
+/* `streng` is voor wie de uitkomst meteen als DE gegevens wegschrijft: de overstap
+   van db.json naar SQLite, naar de geheugenopslag of naar een lege PostgreSQL. Past
+   de sleutel niet, dan is het bestand heel en mist er een sleutel; terugvallen zou
+   dan een oudere kopie of verse gegevens tot de nieuwe waarheid maken. Zonder
+   `streng` is de snapshot alleen een warme cache naast PostgreSQL. */
+function leesLokaleSnapshot({ streng = false } = {}) {
   try {
     if (!fs.existsSync(DB_FILE)) return null;
     return JSON.parse(kluis.ontsleutel(fs.readFileSync(DB_FILE, 'utf8')));
   } catch (e) {
+    if (streng && e.code === kluis.SLEUTELFOUT) throw e;
     // Een corrupte of onleesbare snapshot mag niet geruisloos verdwijnen: dan
     // valt de app stil terug op een backup (of leeg) zonder dat iemand het merkt.
     console.warn('[db] snapshot onleesbaar (' + DB_FILE + '):', e.message, '- val terug op backup');

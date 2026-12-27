@@ -764,8 +764,8 @@ bevriezen, nieuwe bevoorrechte handelingen worden tegengehouden, en het bewijs
 wordt bij het omzetten vastgezet: de hashketen van het journaal wordt nagelopen
 en de uitslag komt als zegel in het audit, zodat wat er daarna aan de historie
 verandert daartegen breekt. **Sleutels roteren gebeurt niet**, met de reden
-erbij: er is geen rotatiemechanisme voor `secret.key` en `vault.key`, en die
-roteren betekent alles opnieuw versleutelen — een migratie, geen noodhandeling.
+erbij: dat zijn commando's met de app stil en een mens die de oude sleutel
+bewaart (`DATALEK.md`, stap 1) — een migratie, geen noodhandeling.
 Dat staat er als `nietAfgedwongen` en niet als lege waarde.
 
 Twee dingen die het zegel eerlijk houden: het **zet** het bewijs vast en
@@ -816,10 +816,10 @@ lopende bijstandssessie (par. 7.4). Wat daarvan overblijft is geen restpost maar
 de grens die er bij het bouwen bij hoorde, en die staat hier zodat niemand hem
 voor vergeten aanziet:
 
-1. **Sleutelrotatie bestaat niet** (par. 7.6). Grens 6.10 noemt het als vijfde
-   onderdeel van de veilige noodstand; er is geen rotatiemechanisme voor
-   `secret.key` en `vault.key`, en die roteren betekent alles opnieuw
-   versleutelen. Dat is een migratie en geen noodhandeling. Het staat in het
+1. **De noodstand roteert geen sleutels** (par. 7.6). Grens 6.10 noemt het als
+   vijfde onderdeel van de veilige noodstand. Vervangen kan wel, per sleutel met
+   een eigen commando en met de app stil (`DATALEK.md`, stap 1). Dat is een
+   migratie en geen noodhandeling. Het staat in het
    antwoord van de server als `nietAfgedwongen` mét die reden, en niet als knop.
 2. **Het bewijszegel wordt vastgezet, niet weggezet** (par. 7.6). Wie de schijf
    heeft, heeft ook het zegel. Een tweede bewaarplaats buiten dit huis is een

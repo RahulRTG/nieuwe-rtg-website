@@ -77,13 +77,13 @@ herstelt bij falen automatisch de twee vorige image-ID's. De bon staat onder
 De server maakt elke dag zelf een backup in `<datamap>/backups/<datum>/`.
 
 **De sleutels zitten er bewust NIET in.** Een backup met de sleutel erin opent
-zichzelf. Gevolg: zonder `RTG_VAULT_KEY` en `RTG_SECRET_KEY` uit je secrets
+zichzelf. Gevolg: zonder `RTG_ENC_KEY`, `RTG_VAULT_KEY` en `RTG_SECRET_KEY` uit je secrets
 manager krijg je na een herstel alle accounts terug maar geen enkele naam.
 
 ```bash
 systemctl stop rtg                              # of: docker compose down
 cp <datamap>/backups/<datum>/* <datamap>/
-export RTG_VAULT_KEY=... RTG_SECRET_KEY=...     # uit de secrets manager
+export RTG_ENC_KEY=... RTG_VAULT_KEY=... RTG_SECRET_KEY=...     # uit de secrets manager
 systemctl start rtg
 ```
 
@@ -110,6 +110,7 @@ Gemeten RTO, RPO, en de twee dingen die die cijfers níet zeggen: `PRODUCTION.md
 | de site is traag of geeft 503 | `curl /api/health` en `/api/ready`; De Wacht doet aan load shedding, dus 503 kan een bewuste weigering zijn |
 | camera/microfoon doet niks op een toestel | is het adres https? Zo niet, dat is het (zie §1). De app zegt het zelf in beeld |
 | een lid kan inloggen maar heeft geen naam | de kluissleutel (`RTG_VAULT_KEY`) klopt niet of ontbreekt |
+| de server start niet en noemt `RTG_ENC_RING` | er ontbreekt een oude opslagsleutel. Zet hem terug in `RTG_ENC_RING`; de volgorde staat in `DATALEK.md`, stap 1 |
 | e-mail komt niet aan | zonder `SMTP_URL` of `MAIL_DIRECT=1` gaat alles naar de outbox: `npm run outbox` |
 | betalingen gaan door zonder af te rekenen | dan draait de demo-provider: `STRIPE_SECRET_KEY` ontbreekt. `TAKEN.md` 1.5 |
 | een storing en niemand merkt het | er is geen externe alarmering zolang `ERR_WEBHOOK_URL` leeg is. `TAKEN.md` 2.1 |

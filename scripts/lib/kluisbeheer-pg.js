@@ -17,6 +17,8 @@ const PER_KEER = 200;
 const lees = async (pg, tabel, na, tot) => (await pg.pool.query(
   `SELECT * FROM ${tabel} WHERE id > $1 AND id <= $2 ORDER BY id LIMIT ${PER_KEER}`, [na, tot])).rows;
 async function* delen(pg, tabel) {
+  // een database waar de app nog nooit op startte, heeft geen accounts
+  if (!(await pg.pool.query('SELECT to_regclass($1) AS er', [tabel])).rows[0].er) return;
   let na = 0;
   for (;;) {
     const rijen = await lees(pg, tabel, na, Number.MAX_SAFE_INTEGER);

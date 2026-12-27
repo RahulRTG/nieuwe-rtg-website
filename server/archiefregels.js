@@ -156,4 +156,4 @@ function verzegel(map, welke = /\.jsonl$/) {
   return regels;
 }
 
-module.exports = { voegToe, lees, verzegel };
+module.exports = { voegToe, lees, verzegel, AFGEBROKEN };

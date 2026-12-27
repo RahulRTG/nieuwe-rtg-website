@@ -17,19 +17,41 @@ const beeldAnders = (v) => beeldVan(v) !== (v.beeld ? v.beeld.src : '');
 const anders = (v) => tekstVan(v) !== v.concept || beeldAnders(v);
 /* Wat u typte bij een tekst die er niet meer is, omdat een ander er intussen aan zat. */
 const restVan = (v) => { const w = WERK.get(v.id), t = !w ? '' : v.status === 'wacht' && w.versie === versieVan(v) ? w.oud : w.concept || w.oud; return t && t !== v.concept ? t : ''; };
-/* Een moment in uw eigen tijd. Een moment dat al voorbij is, staat niet meer in het veld. */
+/* Een moment in uw eigen tijd. Is het intussen voorbij, dan staat het er nog en gaat het zo
+   mee: de server weigert het, en u kiest zelf een ander of maakt het veld leeg. Vulden wij dan
+   zelf niets in, dan werd wat voor later was stil "meteen". */
 const plaatselijk = (iso) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 /* Het moment dat u koos. Leeg maken geldt voor het moment dat er toen stond (`van`): koos een
    ander intussen een nieuw moment, dan ziet u dat eerst. */
 const gekozenMoment = (v) => { const w = werkVan(v); return w.moment === '' && v.moment && v.moment !== w.van ? undefined : w.moment; };
-const veldMoment = (v) => (gekozenMoment(v) !== undefined ? gekozenMoment(v) : v.moment && Date.parse(v.moment) > Date.now() ? plaatselijk(v.moment) : '');
-const momentVan = (v) => { const m = veldMoment(v), d = new Date(m); return !m ? null : isNaN(d) ? m : d.toISOString(); };
+const veldMoment = (v) => (gekozenMoment(v) !== undefined ? gekozenMoment(v) : v.moment ? plaatselijk(v.moment) : '');
+const momentVan = (v) => { const m = gekozenMoment(v), d = new Date(m); return m === undefined ? v.moment || null : !m ? null : isNaN(d) ? m : d.toISOString(); };
+/* De server rekent een moment van minder dan een minuut geleden nog als nu. */
+const momentVoorbij = (v) => Date.parse(momentVan(v)) < Date.now() - 60000;
 
 /* U typt of kiest iets in een veld van een kaart. */
 function onthoudWerk(v, veld, waarde) {
   const w = werkVan(v);
   WERK.set(v.id, { ...w, oud: restVan(v), versie: versieVan(v), [veld]: waarde,
     van: veld === 'moment' ? v.moment : w.van, bleef: (w.bleef || []).filter((k) => k !== veld) });
+}
+/* Het momentveld zoals het nu op de kaart staat. Half ingevuld telt niet: dat leest de browser
+   als leeg, en leeg is meteen. Wist u het stukje voor stukje, dan meldt de browser het laatste
+   stukje niet als wijziging; daarom kijken wij ook na een toets en vlak voor een besluit. */
+function leesMoment(blok) {
+  const k = blok.querySelector('.moment'), v = BALIE.get(blok.dataset.voorstel);
+  if (k && v && !k.validity.badInput && k.value !== veldMoment(v)) onthoudWerk(v, 'moment', k.value);
+}
+/* De kaart telt mee terwijl u typt of kiest. */
+function bijhouden(ev) {
+  const veld = ['concept', 'moment', 'beeld'].find((n) => ev.target.classList.contains(n)), blok = ev.target.closest('[data-voorstel]');
+  const v = veld && blok && BALIE.get(blok.dataset.voorstel);
+  if (!v) return;
+  if (veld === 'moment') leesMoment(blok); else onthoudWerk(v, veld, ev.target.value);
+  blok.querySelector('.teller').textContent = teller(v);
+  const zin = blok.querySelector('.keuzezin');
+  if (zin) zin.textContent = keuzeZin(v);
+  if (veld === 'beeld') blok.querySelector('.ds-veldbeeld').outerHTML = voorbeeld(ev.target.value);
 }
 
 /* Er is een nieuwe versie van een kaart waarop u bezig was. Herschreef het MODEL hem, dan gaat
@@ -55,6 +77,7 @@ function keuzeZin(v) {
     bleef.length && 'Uw keuze voor ' + rij(bleef.map((k) => 'het ' + k)) + ' is blijven staan bij de nieuwe tekst.',
     bleef.includes('moment') && !w.moment && 'Het moment is leeg: goedkeuren plaatst meteen.',
     anderMoment && 'Intussen is er een ander moment gekozen; dat staat nu in het veld.',
+    momentVoorbij(v) && 'Dit moment is al voorbij. Kies een later moment, of maak het veld leeg om meteen te plaatsen.',
     bleef.includes('beeld') && w.beeld && BEELDEN && !BEELDEN.some((b) => b.src === w.beeld) && 'Dat beeld mag niet meer; kies een ander.'
   ].filter(Boolean).join(' ');
 }

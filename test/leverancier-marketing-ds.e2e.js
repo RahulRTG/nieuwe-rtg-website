@@ -436,6 +436,68 @@ test('mag het gekozen beeld intussen niet meer, dan zegt de kaart dat en gaat er
   } finally { await ctx.close(); }
 });
 
+test('een moment dat verstrijkt terwijl de balie openstaat, wordt nooit stil "meteen"', { skip }, async () => {
+  /* De klok van de browser kan vooruit; die van de server loopt gewoon door. */
+  const { ctx, page, fouten } = await open(buur, 820, (p) => p.clock.install());
+  const voor = await opDeSalon(), verzoeken = [];
+  page.on('request', (q) => { if (q.url().endsWith('/balie/beslis')) verzoeken.push(q.postDataJSON()); });
+  const plaatselijk = (iso) => { const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De wijnkelder gaat open.');
+    const over = new Date(Date.now() + 10 * 60000).toISOString();
+    await collega({ concept: 'De wijnkelder gaat open.', moment: over });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await kaart.locator('.moment').waitFor();
+    assert.equal(await kaart.locator('.moment').inputValue(), plaatselijk(over));
+
+    /* Een kwartier later staat het er nog. Tekst bewaren raakt het moment niet. */
+    await page.clock.fastForward(15 * 60000);
+    await kaart.locator('.concept').fill('De wijnkelder gaat vrijdag open.');
+    await kaart.getByRole('button', { name: 'Aanpassing bewaren' }).click();
+    await uitslag(page, /aanpassing is bewaard/);
+    assert.equal(verzoeken[0].moment, undefined, 'een moment dat u niet wijzigde gaat niet mee');
+    assert.equal((await nu()).moment, over);
+    assert.equal(await kaart.locator('.moment').inputValue(), plaatselijk(over));
+    assert.match(await kaart.textContent(), /Dit moment is al voorbij\. Kies een later moment, of maak het veld leeg om meteen te plaatsen\./);
+
+    /* Goedkeuren stuurt wat er staat. Voor de server ligt het nog voor ons, dus plant hij; meteen is het nooit. */
+    await keur();
+    await uitslag(page, /Goedgekeurd/);
+    assert.equal(verzoeken[1].moment, over, 'wat er in het veld staat');
+    assert.equal((await nu()).gepland.stand, 'gepland');
+    assert.equal(await opDeSalon(), voor);
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+
+    /* Is het voor de server ook voorbij, dan weigert hij en kiest u zelf. */
+    await kaart.locator('.moment').fill('2026-01-02T10:00');
+    assert.match(await kaart.locator('.keuzezin').textContent(), /al voorbij/, 'het staat er al voordat u klikt');
+    await keur();
+    await uitslag(page, /Dit moment is al voorbij\. Kies een later moment, of laat het leeg om nu te plaatsen\./);
+    assert.equal(await kaart.locator('.moment').inputValue(), '2026-01-02T10:00');
+    assert.equal((await nu()).status, 'wacht');
+    assert.equal(await opDeSalon(), voor);
+
+    /* Een half gewist moment is geen leeg moment, ook niet als de lijst intussen ververst. */
+    await kaart.locator('.moment').fill('2026-01-02T10:00');
+    await kaart.locator('.moment').press('Delete');
+    assert.equal(await kaart.locator('.moment').evaluate((k) => k.value + '|' + k.validity.badInput), '|true');
+    await page.evaluate(() => laadBalie());
+    assert.equal(await kaart.locator('.moment').inputValue(), '2026-01-02T10:00');
+
+    /* Leeg is meteen, en dat is uw eigen keuze; ook als u het stukje voor stukje wist. */
+    await kaart.locator('.moment').focus();
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('Delete'); await page.keyboard.press('ArrowRight'); }
+    assert.equal(await kaart.locator('.moment').evaluate((k) => k.value + '|' + k.validity.badInput), '|false');
+    assert.equal(await kaart.locator('.keuzezin').textContent(), '');
+    await keur();
+    await uitslag(page, /Goedgekeurd\. Geplaatst op De Salon\./);
+    assert.equal(verzoeken.at(-1).moment, null);
+    assert.equal(await opDeSalon(), voor + 1);
+    assert.deepEqual(fouten.filter((f) => !/400/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
 test('hergebruik: het scherm zegt wat er bij welk voorstel af ging', { skip }, async () => {
   const { ctx, page, fouten } = await open(buur, 820);
   const balie = async () => (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen;

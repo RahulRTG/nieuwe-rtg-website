@@ -74,7 +74,7 @@ const naarKaart = (id) => { const k = document.getElementById('v' + id); if (k) 
 async function bewaar(v) {
   const tekst = tekstVan(v), moment = momentVan(v), b = { id: v.id, actie: 'aanpassen', versie: versieVan(v), concept: tekst };
   if (beeldAnders(v)) b.beeld = beeldVan(v) ? { src: beeldVan(v) } : null;
-  if (PLANBAAR.includes(v.uitgang)) b.moment = moment;
+  if (moment !== (v.moment || null)) b.moment = moment; // ongewijzigd blijft het moment dat er stond
   const nu = (await api(BESLIS, b)).voorstel;
   WERK.delete(v.id);
   return { nu, zin: nu.concept === tekst.trim() ? '' : 'Bewaard, maar anders dan u het typte: ' + (v.soort === 'factuur' ? 'het totaal is nagerekend.' : 'sommige tekens zijn weggelaten.') };
@@ -114,6 +114,7 @@ function beslis(blok, actie) {
   const m = blok.querySelector('.moment');
   /* Een half ingevuld moment leest de browser als leeg, en leeg is meteen. */
   const half = !!m && m.validity.badInput && ['goedkeuren', 'aanpassen'].includes(actie);
+  leesMoment(blok); // wat er in het veld staat, gaat mee
   return half ? handel(blok, async () => ['Het moment was niet compleet. Er is niets gedaan: vul datum en tijd in, of laat het veld leeg.', true]) : handel(blok, DOE[actie]);
 }
 
@@ -145,16 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (k.dataset.kopieer !== undefined) kopieer(blok);
   });
   /* Wat u typt of kiest blijft staan tot u besluit, ook als de lijst intussen ververst. */
-  balie.addEventListener('input', (ev) => {
-    const veld = ['concept', 'moment', 'beeld'].find((n) => ev.target.classList.contains(n)), blok = ev.target.closest('[data-voorstel]');
-    const v = veld && blok && BALIE.get(blok.dataset.voorstel);
-    if (!v) return;
-    onthoudWerk(v, veld, ev.target.value);
-    blok.querySelector('.teller').textContent = teller(v);
-    const zin = blok.querySelector('.keuzezin');
-    if (zin) zin.textContent = keuzeZin(v);
-    if (veld === 'beeld') blok.querySelector('.ds-veldbeeld').outerHTML = voorbeeld(ev.target.value);
-  });
+  balie.addEventListener('input', bijhouden);
+  balie.addEventListener('keyup', (ev) => { if (ev.target.classList.contains('moment')) bijhouden(ev); });
   balie.addEventListener('toggle', (ev) => {
     if (ev.target.id !== 'balieOud' || TOON_OUD === ev.target.open) return;
     TOON_OUD = ev.target.open;

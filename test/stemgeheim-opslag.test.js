@@ -35,7 +35,7 @@ const los = (a, b, wat) => {
 /* De overgang zoals de server hem draait, op een opslag in het geheugen. */
 function gaOm(data, hulp = {}) {
   const geopend = [];
-  maakOvergang({ db: { data }, merk, veeg: () => true, log: { info() {}, warn() {} }, ...hulp,
+  maakOvergang({ verzamelingen: () => data, merk, veeg: () => true, log: { info() {}, warn() {} }, ...hulp,
     bewerkCollectie: (naam, werk) => { geopend.push(naam); return werk(data[naam]); } })();
   return geopend;
 }

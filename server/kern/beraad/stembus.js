@@ -68,9 +68,9 @@ function zetRondeOm(b, r, merk) {
     uit.stemmen[t] = keuze;
     uit.stemmers[key] = true;
   }
-  sorteer(Object.assign(r, uit));
+  ordenStembus(Object.assign(r, uit));
 }
-function sorteer(r) { r.stemmen = opVolgorde(r.stemmen); r.stemmers = opVolgorde(r.stemmers); }
+function ordenStembus(r) { r.stemmen = opVolgorde(r.stemmen); r.stemmers = opVolgorde(r.stemmers); }
 
 function maakStembus({ merk = () => null }) {
   function van(b, r, key) {
@@ -89,10 +89,10 @@ function maakStembus({ merk = () => null }) {
     const was = heeft(r.stemmen, t) ? r.stemmen[t] : null;
     if (was === keuze) return { ok: true, herhaling: true };
     if (!was && heeft(r.stemmers, key)) return { status: 409, error: 'Je hebt al gestemd. Die stem telt mee, maar is niet meer te wijzigen.' };
-    return { ok: true, was, leg() { r.stemmen[t] = keuze; r.stemmers[key] = true; sorteer(r); } };
+    return { ok: true, was, leg() { r.stemmen[t] = keuze; r.stemmers[key] = true; ordenStembus(r); } };
   }
 
-  return { leeg, van, recht, weeg, sorteer, stemmers: (r) => Object.keys(r.stemmers || {}) };
+  return { leeg, van, recht, weeg, ordenStembus, stemmers: (r) => Object.keys(r.stemmers || {}) };
 }
 
 /* De overgang bij de start (../../opzet/stemgeheim-overgang.js). */

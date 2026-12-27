@@ -16,6 +16,7 @@
 const { isRuntimeFout } = require('../../lib/hybride-handtekening');
 const { controleerRegel } = require('./regel');
 const { controleerLijst, ankerHash, leesSinks } = require('./anker');
+const { eindUitslag } = require('./einduitslag');
 
 const DAG = 24 * 3600 * 1000;
 const TOLERANTIE = 5 * 60 * 1000;
@@ -122,13 +123,6 @@ async function verifieer({ pool, sinks = [], sleutels, minSinks = 1, nu = Date.n
   }
   // `ankers`: de nagekeken ankers uit de sinks, voor wie erop verder bouwt (./bewaring.js).
   return { ankers, ...eindUitslag(b, { regels: aantal, kopNr, ankers: ankers.length, laatsteAnkerNr: laatste ? laatste.ankerNr : 0, regelsNaLaatsteAnker: na, bestemmingen: sinks.length, bereikbaar }) };
-}
-
-function eindUitslag(b, stats) {
-  const fataal = b.filter(x => x.ernst === 'fataal').length, onbekend = b.filter(x => x.ernst === 'onbekend').length;
-  const waarschuwingen = b.filter(x => x.ernst === 'waarschuwing').length;
-  return { ok: fataal === 0 && onbekend === 0, uitslag: fataal ? 'gemanipuleerd-of-inconsistent' : onbekend ? 'niet-vast-te-stellen' : waarschuwingen ? 'in-orde-met-achterstand' : 'in-orde',
-    fataal, onbekend, waarschuwingen, bevindingen: b, stats };
 }
 
 module.exports = { verifieer };

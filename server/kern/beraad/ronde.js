@@ -14,31 +14,21 @@
    2. EEN EINDSTAND VERANDERT NOOIT. Heropenen maakt een nieuwe ronde; de oude
       blijft staan met haar uitslag, haar eindstand en haar terugkoppeling.
    3. EEN STEM STAAT NIET IN DE TIJDLIJN. De keten zegt DAT er gestemd is en op
-      welke dag, niet wie of wat -- anders is het geheim van de stem een kwestie
-      van wie de opslag mag lezen. De stem zelf ligt los van de mens in
-      ./stembus.js.
+      welke dag, niet wie of wat (./tijdlijn.js). De stem ligt los van de
+      mens in ./stembus.js.
 
    Deze module controleert de STAND en muteert; wie iets mag (lid, opener,
    beheerder) toetst ./index.js, want daarvoor is het genootschap nodig. Ze legt
-   zelf niets vast. */
+   niets vast. */
 'use strict';
 
-const { randomBytes } = require('crypto');
 const keten = require('../../lib/keten');
 const { dag } = require('../../lib/burgerpad');
 const S = require('./standen');
+const { maakBeraadlijn } = require('./tijdlijn');
 
 function maakSchrijver({ nu, stembus }) {
-  const iso = () => new Date(nu()).toISOString();
-
-  function noteer(b, regel) {
-    keten.noteerIn(b.tijdlijn, Object.assign({ at: iso() }, regel), 0);
-  }
-  /* Een regel waarvan ./zicht.js het aantal verzwijgt. Zonder zout is hij uit het
-     hoofd na te bouwen, en rekent wie de top van de tijdlijn kent uit hoeveel er
-     tussen staan. */
-  const noteerStil = (b, regel) => noteer(b, { ...regel, zout: randomBytes(16).toString('hex') });
-
+  const { iso, noteer, noteerStil } = maakBeraadlijn({ nu });
   const huidige = (b) => b.rondes[b.rondes.length - 1];
 
   function legeRonde(nr, quorum) {
@@ -142,7 +132,7 @@ function maakSchrijver({ nu, stembus }) {
 
   function zetEind(b, r, eind) {
     noteer(b, { wat: 'eindstand', ronde: r.nr, stand: eind.stand, door: eind.door });
-    stembus.sorteer(r);
+    stembus.ordenStembus(r);
     r.eindstand = eind;
     r.stand = 'besloten';
     r.terugkoppeling = {};

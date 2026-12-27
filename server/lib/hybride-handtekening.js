@@ -1,29 +1,28 @@
 /* ============================================================================
    TWEE HANDTEKENINGEN ONDER EEN STUK, EN BEIDE MOETEN KLOPPEN.
 
-   De publieke Ed25519-sleutels staan in deploy/. Wie later een kwantumcomputer
-   heeft die groot genoeg is, rekent daar de private helft uit en tekent daarna
-   elke release. ML-DSA-87 (FIPS 204) heeft dat gat niet, maar is te jong om er
-   alleen op te vertrouwen. Daarom allebei: een aanvaller moet ze allebei breken.
-   Er is hier met opzet geen functie en geen optie die met een van de twee
-   genoegen neemt.
+   De publieke Ed25519-sleutels staan in deploy/. Een kwantumcomputer die groot
+   genoeg is, rekent daar de private helft uit en tekent daarna elke release.
+   ML-DSA-87 (FIPS 204) heeft dat gat niet, maar is te jong om er alleen op te
+   vertrouwen. Daarom allebei: een aanvaller moet ze allebei breken.
+   Met opzet neemt hier niets met een van de twee genoegen.
 
    WAT ER GETEKEND WORDT. domein 00 profiel 00 SHA-256(elke publieke sleutel,
-   SPKI DER, in de volgorde van het profiel) en dan de inhoud. Welke stelsels en
-   welke sleutels het zijn, staat dus ONDER de handtekening: een helft uit een
-   ander paar of een ander profiel past nergens anders bij.
+   SPKI DER, in de volgorde van het profiel) en dan de inhoud. Stelsels en
+   sleutels staan dus ONDER de handtekening: een helft uit een ander paar of een
+   ander profiel past nergens anders bij.
 
    WIE HET PROFIEL KIEST. De verifieerder, via zijn eigen vaste sleutels. Een
-   document mag zeggen waarmee het getekend is, maar beslist daar niet over. Een
-   nieuw stelsel is een regel in PROFIELEN en een nieuw anker; meer niet.
+   document mag zeggen waarmee het getekend is, maar beslist dat niet. Een
+   nieuw stelsel is een regel in PROFIELEN en een nieuw anker.
 
    EEN NODE DIE HET NIET KAN. ML-DSA tekenen gaat pas vanaf Node 24.7. Node 22
-   met OpenSSL 3.5 kan het alleen controleren en kent de sleutel niet bij naam;
-   daarom herkennen we hem aan het vaste begin en de lengte van zijn SPKI. Wat een
-   Node niet kan is een FOUT met code HYBRIDE_RUNTIME en nooit `false`: "ik kon
-   het niet nakijken" is iets anders dan "dit is vals". Goedgekeurd is geen van
-   beide. De context-optie van ML-DSA gebruiken we niet: Node 22 negeert hem
-   zonder iets te zeggen, en het domein staat al in de getekende bytes.
+   met OpenSSL 3.5 kan alleen controleren en kent de sleutel niet bij naam; daarom
+   herkennen we hem aan het begin en de lengte van zijn SPKI. Wat een Node niet
+   kan is een FOUT met code HYBRIDE_RUNTIME en nooit `false`: "ik kon het niet
+   nakijken" is iets anders dan "dit is vals". De context-optie van ML-DSA
+   gebruiken we niet: Node 22 negeert hem stil, en het domein staat al in de
+   getekende bytes.
 
    Alle rekenwerk zit in node:crypto (OpenSSL); hier staat alleen de opmaak.
    ========================================================================== */
@@ -42,8 +41,8 @@ const PROFIELEN = Object.freeze({
 });
 const PEM_PUBLIEK = /^-----BEGIN PUBLIC KEY-----\r?\n([A-Za-z0-9+/=\r\n]+)\r?\n-----END PUBLIC KEY-----\s*$/;
 const base64Lengte = bytes => 4 * Math.ceil(bytes / 3);
-/* De langste regel die een profiel oplevert, plus een regeleinde: de grens voor
-   wie een .sig-bestand inleest. Hij volgt de tabel vanzelf. */
+/* De langste regel van een profiel plus regeleinde: de grens voor wie een
+   .sig-bestand inleest. */
 const MAX_REGEL_BYTES = 2 + Math.max(...Object.values(PROFIELEN).map(delen =>
   VERSIE.length + delen.reduce((som, deel) => som + 1 + base64Lengte(deel.handtekeningBytes), 0)));
 
@@ -57,14 +56,17 @@ function profiel(naam) {
   if (typeof naam !== 'string' || !Object.hasOwn(PROFIELEN, naam)) throw fout('HYBRIDE_PROFIEL', 'Onbekend handtekeningprofiel.');
   return PROFIELEN[naam];
 }
+function eisAantal(naam, delen, lijst, wat, soort) {
+  if (!Array.isArray(lijst) || lijst.length !== delen.length)
+    throw fout('HYBRIDE_SLEUTEL', 'Het profiel ' + naam + ' ' + wat + ' ' + delen.length + ' ' + soort + ' sleutels.');
+}
 const vormKlopt = (stelsel, der) => der.length === stelsel.spkiBytes &&
   der.subarray(0, stelsel.begin.length / 2).toString('hex') === stelsel.begin;
 const spkiVan = sleutel => sleutel.export({ type:'spki', format:'der' });
 const leesSpki = der => crypto.createPublicKey({ key:der, format:'der', type:'spki' });
 
-/* Kan deze Node met dit stelsel TEKENEN? Alleen een Node die het stelsel zelf
-   kent, noemt het bij naam. Een sleutel van nullen is genoeg om dat te vragen:
-   er wordt alleen gelezen, niet gerekend. */
+/* Kan deze Node met dit stelsel TEKENEN? Alleen dan noemt hij het bij naam. Een
+   sleutel van nullen is genoeg: er wordt alleen gelezen. */
 function kanTekenen(stelsel) {
   try {
     const begin = Buffer.from(stelsel.begin, 'hex');
@@ -72,8 +74,8 @@ function kanTekenen(stelsel) {
   } catch (e) { return false; }
 }
 
-/* PEM (tekst of bytes), SPKI DER of een publiek KeyObject. We lezen het PEM zelf
-   uit, zodat een vast anker ook te lezen is op een Node die er niet mee rekent. */
+/* PEM (tekst of bytes), SPKI DER of een publiek KeyObject. Het PEM lezen we zelf:
+   zo is een anker ook leesbaar op een Node die er niet mee rekent. */
 function publiek(stelsel, invoer) {
   let der;
   if (invoer && invoer.type === 'public') der = spkiVan(invoer);
@@ -87,11 +89,10 @@ function publiek(stelsel, invoer) {
 }
 
 /* De vaste publieke sleutels van een verifieerder, in de volgorde van het
-   profiel. `sha256` is de vingerafdruk van het hele stel. */
+   profiel. `sha256` is de vingerafdruk van het stel. */
 function sleutelset(naam, sleutels) {
   const delen = profiel(naam);
-  if (!Array.isArray(sleutels) || sleutels.length !== delen.length)
-    throw fout('HYBRIDE_SLEUTEL', 'Het profiel ' + naam + ' heeft ' + delen.length + ' publieke sleutels.');
+  eisAantal(naam, delen, sleutels, 'heeft', 'publieke');
   const vast = Object.freeze(delen.map((stelsel, i) => publiek(stelsel, sleutels[i])));
   return Object.freeze({ profiel:naam, sleutels:vast, sha256:sha256(kop(naam, vast)).toString('hex') });
 }
@@ -108,12 +109,11 @@ function leesPrive(waarde) {
     : crypto.createPrivateKey({ key:bytes, format:'der', type:'pkcs8' });
 }
 /* De private helften uit de omgeving: `geheimen` is per stelsel { naam, waarde },
-   waarde als PEM of base64 daarvan. Ontbreekt er een, dan wordt er niets getekend;
-   hoort er een niet bij zijn eigen publieke sleutel, dan ook niet. */
+   waarde als PEM of base64 daarvan. Ontbreekt er een, of hoort er een
+   niet bij zijn eigen publieke sleutel, dan wordt er niets getekend. */
 function privaten(set, geheimen) {
   const delen = profiel(set.profiel);
-  if (!Array.isArray(geheimen) || geheimen.length !== delen.length)
-    throw fout('HYBRIDE_SLEUTEL', 'Het profiel ' + set.profiel + ' tekent met ' + delen.length + ' private sleutels.');
+  eisAantal(set.profiel, delen, geheimen, 'tekent met', 'private');
   for (const g of geheimen) if (!g.waarde) throw fout('HYBRIDE_SLEUTEL', g.naam + ' ontbreekt.');
   return delen.map((stelsel, i) => {
     const { naam, waarde } = geheimen[i];
@@ -128,15 +128,14 @@ function privaten(set, geheimen) {
 
 function teken({ domein, set, prive }, inhoud) {
   const delen = profiel(set.profiel), bericht = getekendeBytes(domein, set, inhoud);
-  if (!Array.isArray(prive) || prive.length !== delen.length)
-    throw fout('HYBRIDE_SLEUTEL', 'Het profiel ' + set.profiel + ' tekent met ' + delen.length + ' private sleutels.');
+  eisAantal(set.profiel, delen, prive, 'tekent met', 'private');
   const helften = delen.map((stelsel, i) => {
     if (!prive[i] || prive[i].type !== 'private') throw fout('HYBRIDE_SLEUTEL', 'De private ' + stelsel.naam + '-sleutel ontbreekt.');
     try { return crypto.sign(null, bericht, prive[i]).toString('base64'); }
     catch (e) { throw runtimeFout(stelsel, 'tekenen'); }
   });
   const regel = [VERSIE, ...helften].join('.');
-  // Wat hier weggaat, is hier ook nagekeken: een verkeerd paar valt nu om en niet pas bij de ontvanger.
+  // Meteen nakijken: zo valt een verkeerd paar hier om, niet pas bij de ontvanger.
   if (!verifieer({ domein, set }, inhoud, regel))
     throw fout('HYBRIDE_SLEUTEL', 'De private sleutels horen niet bij de vaste publieke sleutels.');
   return regel;
@@ -154,8 +153,8 @@ function ontleed(delen, regel) {
   return helften.includes(null) ? null : helften;
 }
 
-/* true alleen als ELKE helft klopt. Alle helften worden bekeken, ook als de
-   eerste al fout is: zo zegt een Node die een helft niet kan nakijken dat altijd. */
+/* true alleen als ELKE helft klopt. We bekijken ze alle, ook als de
+   eerste fout is: zo zegt een Node die een helft niet kan nakijken dat altijd. */
 function verifieer({ domein, set }, inhoud, regel) {
   const delen = profiel(set.profiel), helften = ontleed(delen, regel);
   if (!helften) return false;

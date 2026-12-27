@@ -11,7 +11,7 @@ module.exports = ({ kernVan, salonVan, accountsVan, db, bewerkCollectie }) => ({
   boarding: () => kernVan().lucht.migreerBoardingPasses(),
   werk: () => kernVan().bedrijf.migreerSleutels(bewerkCollectie),
   woorden: () => kernVan().swMigreer(),
-  stemmen: () => require('./stemgeheim-overgang')({ db, bewerkCollectie,
+  stemmen: () => require('./stemgeheim-overgang')({ verzamelingen: () => db.data, bewerkCollectie,
     merk: accountsVan().merkVoor, veeg: require('../db/sqlite').veegSqlite })(),
   partner: () => kernVan().partnerOudeCodes.migreerOudeCodes()
 });

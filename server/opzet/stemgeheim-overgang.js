@@ -24,14 +24,15 @@ const VERZAMELINGEN = Object.freeze([
   ['foundation', () => require('../school/peiling-telling')]
 ]);
 
-module.exports = function maakStemgeheimOvergang({ db, bewerkCollectie, merk, veeg, log = console }) {
+module.exports = function maakStemgeheimOvergang({ verzamelingen, bewerkCollectie, merk, veeg, log = console }) {
   return function migreer() {
+    const nu = verzamelingen();
     const werk = VERZAMELINGEN.map(([naam, laad]) => [naam, laad()])
-      .filter(([naam, domein]) => db.data[naam] != null && domein.nodig(db.data[naam], db.data));
+      .filter(([naam, domein]) => nu[naam] != null && domein.nodig(nu[naam], nu));
     const stap = (i) => {
       if (i < werk.length) {
         const [naam, domein] = werk[i];
-        const uit = bewerkCollectie(naam, (waarde) => { domein.zetOm(waarde, merk, db.data); });
+        const uit = bewerkCollectie(naam, (waarde) => { domein.zetOm(waarde, merk, verzamelingen()); });
         return uit && typeof uit.then === 'function' ? uit.then(() => stap(i + 1)) : stap(i + 1);
       }
       if (!werk.length) return undefined;

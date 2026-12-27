@@ -62,7 +62,7 @@ test('een nieuwsbrief aan twaalfhonderd leden is zo weg, komt aan, en elke klik 
   assert.ok(!('zending' in brief) && !JSON.stringify(brief).includes(String(AANTAL)), 'de ontvanger leest niet hoeveel anderen hem kregen');
   assert.equal((await goed('/api/member/rtmail/klik', { bericht: brief.id, url: URL }, lezer)).geteld, true);
   const m = (await goed('/api/supplier/marketing/analyse/mailkliks', {}, managers.KIKUNOI)).mails;
-  assert.deepEqual(m.map((x) => x.tekst), ['1 klik bij ' + AANTAL + ' ontvangers']);
+  assert.deepEqual(m.map((x) => x.tekst), ['nog geen 5 kliks bij ' + AANTAL + ' ontvangers'], 'de zaak ziet de stand van gisteravond');
   const uit = (await goed('/api/supplier/rtmail/verzonden', {}, managers.KIKUNOI)).berichten;
   assert.deepEqual(uit.map((x) => [x.onderwerp, x.massa.aantal]), [['Winterkaart', AANTAL]]);
 });
@@ -85,7 +85,8 @@ test('past de mailing van een andere zaak er niet meer bij, dan gaat zij niet we
   assert.deepEqual((await goed('/api/supplier/rtmail/verzonden', {}, z)).berichten, []);
 
   await stopNet(srv.child); srv = null;
-  const post = JSON.parse(fs.readFileSync(BAK, 'utf8')).rtmail.berichten;
+  const opslag = JSON.parse(fs.readFileSync(BAK, 'utf8')), post = opslag.rtmail.berichten;
+  assert.deepEqual(Object.values(opslag.marketingkliks.KIKUNOI).map((x) => [x.ontvangers, x.kliks, x.perLink]), [[AANTAL, 1, { [URL]: 1 }]], 'de klik zelf is wel geteld');
   assert.equal(post.filter((m) => /^Gewone post/.test(m.onderwerp)).length, MAX - NOG_VRIJ, 'alle post van anderen ligt er nog');
   assert.equal(post.filter((m) => m.van.startsWith('hoshi@')).length, 0);
 });

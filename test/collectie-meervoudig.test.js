@@ -438,17 +438,19 @@ test('expliciete PG-afwijzing: alleen deze bevestigde rollback houdt de schrijfp
         slot: async fn => fn(), onFout: e => { gezond = false; fouten.push(e); }
       });
       const bewerk = maak({ store: 'postgres', db, postgres });
-      const e = await bewerk(paarType, s => {
+      const resultaat = await bewerk(paarType, s => {
         s.ontvangst.k.stand = 99;
         if (grens === 'nagebootst') throw Object.assign(Error('nagemaakt'), { bevestigd: true, status: 409 });
-        if (grens === 'hergebruikt') { assert.equal(afwijzing.afgewezen(eerder), true); throw eerder; }
-        afwijzing.weiger({ status: 409, error: 'Andere aankoop.' });
-      }, { duurzaam: true }).then(() => assert.fail('weigering verwacht'), e => e);
+        if (grens === 'hergebruikt') throw eerder;
+        try { afwijzing.weiger({ status: 409, error: 'Andere aankoop.' }); }
+        catch (e) { if (grens === 'normaal') eerder = e; throw e; }
+      }, { duurzaam: true }).then(uit => ({ uit }), e => ({ e }));
+      const e = resultaat.e;
       assert.equal(f.calls.includes('COMMIT'), false); assert.ok(f.calls.includes('ROLLBACK'));
       assert.equal(f.calls.filter(s => s.startsWith('INSERT')).length, 0);
       assert.deepEqual(f.data, {}); for (const m of Object.values(f.maps)) assert.equal(m.size, 0);
       if (grens === 'normaal') {
-        eerder = e; assert.deepEqual(afwijzing.uitkomst(e), { status: 409, error: 'Andere aankoop.' });
+        assert.deepEqual(afwijzing.uitkomst(resultaat.uit), { status: 409, error: 'Andere aankoop.' });
         assert.equal(gezond, true); assert.deepEqual(fouten, []);
         f.los(); assert.equal(await bewerk(paarType, () => 'verder'), 'verder');
       } else {
@@ -465,9 +467,10 @@ for (const grens of ['connect-oud', 'begin-oud', 'select-oud', 'commit-oud', 'pu
     let oud;
     try {
       const eerste = paarProtocol();
-      await assert.rejects(eerste.pg.bewerkCollectie(paarType, eerste.data, () => afwijzing.weiger({ status: 409 })), e => {
-        oud = e; return afwijzing.afgewezen(e);
+      const r = await eerste.pg.bewerkCollectie(paarType, eerste.data, () => {
+        try { afwijzing.weiger({ status: 409 }); } catch (e) { oud = e; throw e; }
       });
+      assert.equal(afwijzing.uitkomst(r).status, 409);
       const f = paarProtocol(grens, oud), fouten = [];
       if (grens === 'publicatie-oud') f.maps.laatsteCheck.set = () => { throw oud; };
       state.setRuweData(f.data);
@@ -481,3 +484,39 @@ for (const grens of ['connect-oud', 'begin-oud', 'select-oud', 'commit-oud', 'pu
       assert.equal(f.calls.includes('COMMIT'), ['commit-oud', 'publicatie-oud'].includes(grens));
     } finally { state.setRuweData(vorige); }
   });
+
+for (const grens of ['motor', 'klaar', 'na-commit'])
+  test('PG-afwijzing: buitenste poort houdt oude fout uit ' + grens + ' blokkerend', async () => {
+    const afwijzing = require('../server/db/collectie-afwijzing'), context = require('../server/db/verzoekcontext');
+    const oudeEigenCommit = context.eigenCommit;
+    let oud;
+    const eerste = paarProtocol();
+    const geweigerd = await eerste.pg.bewerkCollectie(paarType, eerste.data, () => {
+      try { afwijzing.weiger({ status: 409 }); } catch (e) { oud = e; throw e; }
+    });
+    assert.equal(afwijzing.uitkomst(geweigerd).status, 409);
+    const fouten = [], pg = require('../server/db/postgres-poorten')({
+      store: 'postgres', db: { writable: true },
+      motor: () => { if (grens === 'motor') throw oud; return { bewerkCollectie: async () => 'klaar' }; },
+      klaar: () => { if (grens === 'klaar') throw oud; return true; },
+      slot: async fn => fn(), onFout: e => fouten.push(e)
+    });
+    if (grens === 'na-commit') context.eigenCommit = () => { throw oud; };
+    try {
+      await assert.rejects(pg.bewerkCollectiePostgres(paarType, () => {}), e => e === oud);
+      assert.deepEqual(fouten, [oud]); assert.equal(afwijzing.uitkomst(oud), null);
+      assert.equal(afwijzing.uitkomst(geweigerd).status, 409, 'vorige resultaatswaarheid verandert niet');
+    } finally { context.eigenCommit = oudeEigenCommit; }
+  });
+
+test('PG-afwijzing: gelijktijdig hergebruik deelt geen bevestigingsstatus', async () => {
+  const afwijzing = require('../server/db/collectie-afwijzing'); let e;
+  try { afwijzing.weiger({ status: 409, error: 'Afgewezen.' }); } catch (x) { e = x; }
+  const goed = paarProtocol(), fout = paarProtocol('rollback');
+  const [a, b] = await Promise.allSettled([
+    goed.pg.bewerkCollectie(paarType, goed.data, () => { throw e; }),
+    fout.pg.bewerkCollectie(paarType, fout.data, () => { throw e; })
+  ]);
+  assert.equal(a.status, 'fulfilled'); assert.equal(afwijzing.uitkomst(a.value).status, 409);
+  assert.equal(b.status, 'rejected'); assert.equal(b.reason, e); assert.equal(afwijzing.uitkomst(e), null);
+});

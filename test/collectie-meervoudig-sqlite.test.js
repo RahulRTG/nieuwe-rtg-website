@@ -328,9 +328,10 @@ test('SQLite: expliciete afwijzing bewaart geen mutatie, versie of cache', t => 
   f.bewerk(contract, s => create(s));
   const rows = f.rows(), data = JSON.stringify(f.db.data), versies = [...f.toegepast];
   const afwijzing = require('../server/db/collectie-afwijzing');
-  assert.throws(() => f.bewerk(contract, s => {
+  const r = f.bewerk(contract, s => {
     create(s, 'ongewenst'); afwijzing.weiger({ status: 409, error: 'Afgewezen.' });
-  }), e => afwijzing.uitkomst(e)?.status === 409);
+  });
+  assert.equal(afwijzing.uitkomst(r).status, 409);
   assert.deepEqual(f.rows(), rows); assert.equal(JSON.stringify(f.db.data), data);
   assert.deepEqual([...f.toegepast], versies);
   assert.deepEqual(f.bewerk(contract, s => create(s, 'volgende')), { id: 'volgende' });
@@ -340,9 +341,10 @@ for (const grens of ['BEGIN IMMEDIATE', 'COMMIT', 'ROLLBACK'])
   test('SQLite: oude afwijzing is geen bevestiging bij ' + grens, t => {
     const f = fixture(); t.after(f.close);
     const afwijzing = require('../server/db/collectie-afwijzing'); let oud;
-    assert.throws(() => f.bewerk(contract, () => afwijzing.weiger({ status: 409 })), e => {
-      oud = e; return afwijzing.afgewezen(e);
+    const r = f.bewerk(contract, () => {
+      try { afwijzing.weiger({ status: 409 }); } catch (e) { oud = e; throw e; }
     });
+    assert.equal(afwijzing.uitkomst(r).status, 409);
     const exec = f.kv.exec.bind(f.kv);
     f.kv.exec = sql => { if (sql === grens) throw oud; return exec(sql); };
     try {

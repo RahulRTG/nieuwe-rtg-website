@@ -11,6 +11,7 @@ const geweigerd = r => r?.error && r.ok !== true && !r.boeking;
 const afwezig = r => r?.status === 404 && r.code === 'PAY_BOEKING_ONBEKEND' && r.onbekend === true && geweigerd(r);
 const halte = h => h ? h.id : null;
 const afwijzing = require('../../db/collectie-afwijzing');
+const WEIGERING = Symbol('koopweigering');
 
 module.exports = ({ bewerkCollectie, pay }) => async (invoer, magBetalen) => {
   // Losse waarden vóór iedere await, ook wanneer de aanroeper later wijzigt.
@@ -34,12 +35,17 @@ module.exports = ({ bewerkCollectie, pay }) => async (invoer, magBetalen) => {
     if (!past(a.kaart)) return conflict();
     return koopGeldig(a) ? { aankoop: kopie(a) } : onzeker();
   };
-  const transactie = (werk, duurzaam = false) => bewerkCollectie(CONTRACT, data => {
+  const transactie = async (werk, duurzaam = false) => {
+    const r = await bewerkCollectie(CONTRACT, data => {
     const r = werk(data);
     // Een weigering is geen commit, ook niet van elders gewijzigde RAM-kaarten.
     if (r?.error) afwijzing.weiger(r);
     return r;
-  }, { duurzaam });
+    }, { duurzaam });
+    const weigering = afwijzing.uitkomst(r);
+    if (weigering) throw { [WEIGERING]: weigering };
+    return r;
+  };
   try {
     let r = await transactie(lees), magNieuw = false;
     if (r?.error) return r;
@@ -109,5 +115,5 @@ module.exports = ({ bewerkCollectie, pay }) => async (invoer, magBetalen) => {
       delete data.mobKaartAankopen[kaart.id];
       return { ok: true, kaart: kopie(k) };
     }, true);
-  } catch (e) { return afwijzing.uitkomst(e) || onzeker(); }
+  } catch (e) { return e?.[WEIGERING] || onzeker(); }
 };

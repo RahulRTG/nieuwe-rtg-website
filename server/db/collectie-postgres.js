@@ -30,6 +30,8 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   const deelnemers = opties && opties.verzoekdeelnemers === true
     ? context.deelnemersMetWerk(context.huidige()) : [];
   const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers);
+  // Een bevestigde rollback heeft geen eigen commit of geschreven auditspoor.
+  if (require('./collectie-afwijzing').afgewezen(uit)) return uit;
   context.eigenCommit(contract.sleutels);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;

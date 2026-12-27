@@ -28,7 +28,7 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
   return {
     bewerkCollectiePostgres: (sleutel, werk, opties) => slot(() => collectie(sleutel, werk, opties))
-      .catch(e => { if (!require('./collectie-afwijzing').afgewezen(e) && !vergelijkingAfgewezen(e) && !verzoekFout(e) && onFout) onFout(e, 'collectietransactie'); throw e; }),
+      .catch(e => { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && onFout) onFout(e, 'collectietransactie'); throw e; }),
     economischeBoekingPostgres: (invoer, werk) => slot(() => economisch(invoer, werk))
       .catch(e => { if (!verzoekFout(e) && onFout) onFout(e, 'economische-transactie'); throw e; }),
     /* Een VERSE basis voor een verzoek dat een gezagsbesluit neemt

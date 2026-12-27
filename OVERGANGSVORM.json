@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T03:11:13.754Z",
-    "commit": "6aeaabf7c",
+    "op": "2026-12-27T03:58:47.647Z",
+    "commit": "40f5d34d3",
     "boomVuil": false,
-    "boomAnders": 11,
+    "boomAnders": 13,
     "instrument": "scripts/overgangsvorm.js",
     "node": "v26.15.0",
     "invoer": {
@@ -2045,6 +2045,7 @@
         "server/kern/mobiliteit/kaartje-beeld.js",
         "server/kern/mobiliteit/kaartje-gebruik.js",
         "server/kern/mobiliteit/kaartje.js",
+        "server/kern/mobiliteit/kaartkoop.js",
         "server/kern/mobiliteit/kaarttoegang.js",
         "server/kern/mobiliteit/keten.js",
         "server/kern/mobiliteit/matching.js",

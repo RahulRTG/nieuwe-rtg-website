@@ -1,10 +1,10 @@
 {
   "uitleg": "Gemeten met scripts/connectlus.js; de vraag en de methode staan in de kop van dat bestand. Een gedeelde WERKWOORDNAAM is geen gedeeld gedrag -- dit wijst kandidaten aan, een mens beslist. Lees A nooit zonder D: een domein met negentig bestanden haalt alle acht werkwoorden door zijn omvang.",
   "stempel": {
-    "op": "2026-12-27T03:11:02.021Z",
-    "commit": "6aeaabf7c",
+    "op": "2026-12-27T03:58:36.045Z",
+    "commit": "40f5d34d3",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 9,
     "instrument": "scripts/connectlus.js",
     "node": "v26.15.0",
     "invoer": {
@@ -2219,6 +2219,7 @@
         "server/kern/mobiliteit/kaartje-beeld.js",
         "server/kern/mobiliteit/kaartje-gebruik.js",
         "server/kern/mobiliteit/kaartje.js",
+        "server/kern/mobiliteit/kaartkoop.js",
         "server/kern/mobiliteit/kaarttoegang.js",
         "server/kern/mobiliteit/keten.js",
         "server/kern/mobiliteit/matching.js",

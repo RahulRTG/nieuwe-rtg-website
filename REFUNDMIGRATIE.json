@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T03:11:47.000Z",
-  "commit": "6aeaabf7c",
+  "op": "2026-12-27T03:59:21.501Z",
+  "commit": "40f5d34d3",
   "boomVuil": false,
-  "boomAnders": 21,
+  "boomAnders": 26,
   "instrument": "scripts/refundmigratie.js",
   "node": "v26.15.0",
   "invoer": {
@@ -1793,6 +1793,7 @@
     "server/db/bijeen.js",
     "server/db/botsing.js",
     "server/db/bundelbereik.js",
+    "server/db/collectie-afwijzing.js",
     "server/db/collectie-bewerken.js",
     "server/db/collectie-contract.js",
     "server/db/collectie-postgres.js",
@@ -3891,6 +3892,7 @@
     "server/kern/mobiliteit/kaartje-beeld.js",
     "server/kern/mobiliteit/kaartje-gebruik.js",
     "server/kern/mobiliteit/kaartje.js",
+    "server/kern/mobiliteit/kaartkoop.js",
     "server/kern/mobiliteit/kaarttoegang.js",
     "server/kern/mobiliteit/keten.js",
     "server/kern/mobiliteit/matching.js",

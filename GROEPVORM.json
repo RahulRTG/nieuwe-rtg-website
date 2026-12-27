@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T06:05:05.761Z",
-    "commit": "eb7f9d09a5",
+    "op": "2026-12-27T06:17:36.886Z",
+    "commit": "4b133c5d03",
     "boomVuil": false,
     "boomAnders": 209,
     "instrument": "scripts/groepvorm.js",
@@ -3462,6 +3462,7 @@
         "server/kern/woningonderhoud.js",
         "server/kern/workspace-audit.js",
         "server/kern/workspace-continuity-contract.js",
+        "server/kern/workspace-continuity-link.js",
         "server/kern/workspace-continuity-schema.js",
         "server/kern/workspace-continuity-service.js",
         "server/kern/workspace-platform.js",

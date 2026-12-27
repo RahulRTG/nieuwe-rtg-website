@@ -45,11 +45,22 @@ De vijftien bestaande registerstappen zijn daarna uitgevoerd op broncommit
 
 De online CI op de vorige head `e67db34ccf` (run 52066761602) strandde in de
 deltapoort: de bronzoeker herkende de zeven routes niet in de HTTP-test omdat
-die prefix en actie samenvoegde. De overige achttien voorbereidende stappen,
+die prefix en actie samenvoegde. De overige zeventien voorbereidende stappen,
 waaronder de huisregels, slaagden; de volledige tests werden overgeslagen.
 De daadwerkelijke HTTP-test gebruikt nu een gesloten map van volledige
 routepaden, en slaagt opnieuw 8/8 (`rtg-drop-continuity-link-http-literal.log`).
 Er zijn geen losse bewijscommentaren of versoepelde normen toegevoegd.
+De deltapoort slaagt vervolgens tegen de werkelijke PR-basis `593b1309d90d`
+(`rtg-drop-continuity-link-delta.log`). De statische huisregels slagen eveneens
+(`rtg-drop-continuity-link-static-final.log`). De vormregisters zijn met hun
+bestaande bronherkomst bijgewerkt; hun architectuurconclusie verandert niet.
+De gerichte registerronde eindigde 79/80: uitsluitend de Experience-bronhash
+liep achter na de wijziging van de HTTP-testpaden. Na hergeneratie veranderde
+alleen die hash en slagen alle 17 Experience-tests
+(`rtg-drop-continuity-link-register-tests.log`,
+`rtg-drop-continuity-link-experience-register.log`,
+`rtg-drop-continuity-link-experience-tests-final.log`). Rondes worden niet
+opgeteld; dit is geen volledige kandidaatkwalificatie.
 
 ### CONTINUITY via de echte leden-HTTP-poort (27 december 2026)
 

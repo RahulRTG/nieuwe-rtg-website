@@ -312,9 +312,9 @@ test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', t
   weigert({ ANTHROPIC_API_KEY: 'sk-geheim' }, /werklast: ANTHROPIC_API_KEY/);
   fs.writeFileSync(path.join(repo, 'los.txt'), 'niet vastgelegd\n');
   weigert({}, /wijzigingen buiten de benoemde meetuitvoer/);
-  /* En de afleiding leest geen waarde van de runner: de rijen van het script in
-     ronde.yml houden runnerwaarde leeg. */
+  /* De afleiding leest geen waarde over de MACHINE van de runner. De enige
+     runnerwaarde is de jobnaam: het producentbewijs hoort bij precies die job. */
   const rijen = W.poorten().filter(g => g.doel === 'scripts/performance-debt.js' && g.soort === 'toets');
   assert.equal(rijen.length, 2);
-  for (const g of rijen) assert.deepEqual(g.runnerwaarde, [], g.werkstroom + ':' + g.regel);
+  for (const g of rijen) assert.deepEqual(g.runnerwaarde.filter(w => w !== 'GITHUB_JOB'), [], g.werkstroom + ':' + g.regel);
 });

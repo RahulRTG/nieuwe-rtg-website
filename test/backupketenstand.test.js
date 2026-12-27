@@ -31,6 +31,11 @@
    - in oordeel() de vergelijking met BEELD_MAX_DAGEN weggehaald
      -> "3. zwakker dan afgesproken" ZAKT (RAAK)
 
+   - in oordeel() de vergelijking met de sleutels uit de omgeving weggehaald
+     -> "5. de sleutels van de app" ZAKT (RAAK)
+   - een sleutelset zonder controlegetallen als gedekt laten gelden
+     -> "5. de sleutels van de app" ZAKT (RAAK)
+
    Draai los: node --test test/backupketenstand.test.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -46,14 +51,20 @@ test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 const UUR = 3600;
 const stempel = secondenGeleden => new Date(Date.now() - secondenGeleden * 1000).toISOString().replace(/[-:]|\.\d+/g, '');
 let teller = 0;
+const { controlegetallen } = require('../server/lib/sleutelbestand');
+const hex = c => c.repeat(64);
+const SLEUTELS = { RTG_ENC_KEY: hex('1'), RTG_VAULT_KEY: hex('2'), RTG_VAULT_RING: hex('3'), RTG_SECRET_KEY: hex('4') };
+const dekking = env => controlegetallen(env).filter(s => s.getal).map(s => s.soort + ':' + s.getal).join(',');
+const DEKKING = dekking(SLEUTELS);
 
 /* De echte functie uit de sidecar, met de echte bibliotheek eronder. */
 const SCHRIJF = tekst('scripts/docker/backup.sh').match(/^schrijf_stand\(\) \{\n[\s\S]*?\n\}/m)?.[0];
-function schrijf({ uitslag = 'geslaagd', oud = 60, envelop = 'hybride', grens = 25 * UUR, sleutelset = 'gedekt', reden = 'set gemaakt en gecontroleerd', beeldDagen = 3 } = {}) {
+function schrijf({ uitslag = 'geslaagd', oud = 60, envelop = 'hybride', grens = 25 * UUR, sleutelset = 'gedekt', omgeving = DEKKING, reden = 'set gemaakt en gecontroleerd', beeldDagen = 3 } = {}) {
   assert.ok(SCHRIJF, 'backup.sh heeft de functie schrijf_stand');
   const pad = path.join(TMP, 'stand' + (++teller));
   const werk = fs.mkdtempSync(path.join(TMP, 'werk-'));
   if (sleutelset) fs.writeFileSync(path.join(werk, 'sleutelset.stand'), sleutelset + ' ' + (sleutelset === 'ontbreekt' ? '-' : stempel(99 * UUR)) + '\n');
+  if (sleutelset === 'gedekt' && omgeving !== null) fs.writeFileSync(path.join(werk, 'sleutelset.omgeving'), omgeving + '\n');
   // Op het image is dit het register van apk; hier een bestand met dezelfde leeftijd.
   const register = path.join(werk, 'pakketregister');
   if (beeldDagen !== null) { fs.writeFileSync(register, ''); fs.utimesSync(register, 0, Date.now() / 1000 - beeldDagen * 24 * UUR); }
@@ -76,7 +87,7 @@ const proefregel = dagen => stempel(dagen * 24 * UUR) + ' stempel=20261209T00000
 const metKit = dagen => proefregel(dagen).trimEnd() + ' kit=20261222T144117Z-96feeef4befe\n';
 const proeven = (...dagen) => { const pad = path.join(TMP, 'proeven' + (++teller)); fs.writeFileSync(pad, dagen.map(d => (typeof d === 'string' ? d : proefregel(d))).join('')); return pad; };
 const PROEF_GEDAAN = proeven(metKit(300), 200, 3);
-const lees = (pad, meer = {}) => oordeel({ pad, proefPad: PROEF_GEDAAN, productie: true, ...meer });
+const lees = (pad, meer = {}) => oordeel({ pad, proefPad: PROEF_GEDAAN, productie: true, env: SLEUTELS, ...meer });
 
 test('1. schrijver en lezers: rood is in de healthcheck en in de app hetzelfde rood', () => {
   const GEVALLEN = [
@@ -174,6 +185,34 @@ test('4. rood gaat een keer de deur uit, en het herstel ook', t => {
   assert.match(buiten[0], /schijf vol/);
   assert.deepEqual(weeg(schrijf()), [[], ['backup-mislukt']]);
   assert.equal(regels.length, 2, 'ontstaan en opgelost staan allebei in het journaal');
+});
+
+/* De sidecar kent de sleutels uit env.productie niet en noemt een sleutelset dus "gedekt" ook
+   als een van die sleutels net is vervangen. Alleen de app kan dat zien. */
+test('5. de sleutels van de app: een wissel in env.productie maakt de sleutelset verouderd', () => {
+  const pad = schrijf(), met = env => lees(pad, { env });
+  assert.equal(met(SLEUTELS).status, 'ok', met(SLEUTELS).detail);
+  assert.equal(met({ ...SLEUTELS, RTG_VAULT_RING: '' }).status, 'ok', 'een sleutel minder is nog steeds gedekt');
+  for (const [env, naam] of [[{ RTG_ENC_KEY: hex('9'), RTG_ENC_RING: hex('1') }, 'RTG_ENC_KEY'], [{ RTG_VAULT_KEY: hex('9') }, 'RTG_VAULT_KEY'],
+    [{ RTG_VAULT_RING: hex('9') + ',' + hex('3') }, 'RTG_VAULT_RING'], [{ RTG_SECRET_KEY: hex('9') }, 'RTG_SECRET_KEY'],
+    // Dezelfde waarde op de plek van een andere sleutel dekt niets.
+    [{ RTG_ENC_KEY: hex('2') }, 'RTG_ENC_KEY']]) {
+    const uit = met({ ...SLEUTELS, ...env });
+    assert.equal(uit.status, 'waarschuwing', uit.detail);
+    assert.match(uit.detail, new RegExp('sleutelset is verouderd: hij kent de waarde van nu niet van ' + naam + '\\.'));
+    assert.doesNotMatch(uit.detail, /[0-9a-f]{32}/, 'geen sleutel en geen controlegetal op het bord');
+  }
+  // Een set van voor deze controle, of een sidecar die het veld nog niet schrijft: niet vergeleken is niet gedekt.
+  const oud = path.join(TMP, 'oude-sidecar');
+  fs.writeFileSync(oud, fs.readFileSync(pad, 'utf8').replace(/^sleutelset-omgeving=.*\n/m, ''));
+  for (const p of [schrijf({ omgeving: null }), schrijf({ omgeving: '-' }), oud]) {
+    const uit = lees(p);
+    assert.equal(uit.status, 'waarschuwing', uit.detail);
+    assert.match(uit.detail, /env\.productie van nu dekt, is NIET vergeleken/);
+  }
+  const kort = met({ ...SLEUTELS, RTG_ENC_RING: 'oude korte sleutel' });
+  assert.equal(kort.status, 'waarschuwing');
+  assert.match(kort.detail, /korter dan 32 tekens: RTG_ENC_RING/);
 });
 
 test('BAK-02 staat op het techniekbord en leest dezelfde stand', async t => {

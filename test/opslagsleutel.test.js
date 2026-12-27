@@ -139,7 +139,8 @@ test('twee keer hard afgebroken, in de database en tussen de bestanden, en daarn
   const stand = key => onderB.zegelstand(db.prepare('SELECT val FROM kv WHERE key=?').get(key).val);
   const een = kind(env, ['scripts/opslagsleutel.js', '--hersleutel']);
   await wachtOp(() => stand('proef4') === 'huidig');
-  await new Promise(r => setTimeout(r, 100));
+  // proef4 ligt vast, dus wie nu het schrijfslot heeft, zit midden in proef5
+  await wachtOp(() => { try { db.exec('BEGIN IMMEDIATE'); } catch { return true; } db.exec('ROLLBACK'); return false; });
   een.kill('SIGKILL');
   assert.equal((await een.klaar).signaal, 'SIGKILL');
   assert.equal(stand('proef5'), 'oud', 'de rij in de afgebroken transactie is niet teruggedraaid');

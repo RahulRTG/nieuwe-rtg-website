@@ -105,6 +105,16 @@ test('CLI NEGATIEF: een onbereikbare ankerbestemming geeft exit 2, nooit 0', asy
   fs.writeFileSync(dirs[1], 'geen map');
   const r = cli('verifieer', '--strikt', '--zonder-regel');
   assert.equal(r.status, 2, r.ruw); assert.equal(r.j.uitslag, 'niet-vast-te-stellen');
+  // Ook de dienst zegt welke bestemming het is en waarom.
+  const kind = cp.spawn(process.execPath, [CLI, 'dienst'], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+  const klaar = new Promise(k => kind.once('exit', k));
+  try {
+    for await (const regel of require('node:readline').createInterface({ input: kind.stdout })) {
+      const j = JSON.parse(regel);
+      assert.equal(j.fout, 'ANKER_NIET_WEGGEZET'); assert.match(j.bericht, /antwoorden er 1, en 2 zijn nodig\. map:s2: ENOTDIR/);
+      break;
+    }
+  } finally { kind.kill('SIGKILL'); await klaar; }
 });
 
 test('CLI: een Node die ML-DSA-87 niet kan nakijken zegt "niet vast te stellen" (exit 2), en nooit in orde of vervalst', async t => {

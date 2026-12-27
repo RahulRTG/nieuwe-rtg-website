@@ -238,6 +238,68 @@ test('beraad: een ronde van voor de reparatie gaat bij de start om, en blijft te
   assert.deepEqual(Object.values(w.ronde().stemmen), ['voor']);
 });
 
+/* De vorige versie na een rollback, zoals ze in deze opslag schrijft (kern/beraad/
+   ronde.js van voor 22 december 2026): de keuze op de ledensleutel, en een nieuw
+   voorstel dat alleen `stemmen` leegt. */
+const oudeStem = (w, key, keuze) => { w.ronde().stemmen[key] = keuze; };
+const uitslagNa = (w) => {
+  assert.ok(w.beraad.sluit(w.sess('user-1'), w.id, {}).ok);
+  const { voor, tegen, onthouding, uitgebracht, quorumGehaald } = w.ronde().uitslag;
+  return [voor, tegen, onthouding, uitgebracht, quorumGehaald];
+};
+const zonderLedensleutel = (w) => assert.ok(!Object.keys(w.ronde().stemmen).some(k => w.leden.includes(k)), 'een ledensleutel bij een stem');
+
+test('beraad: na een rollback telt een lid een keer, met zijn laatste stem', () => {
+  for (const viaStart of [true, false]) {
+    const w = kring(4);
+    w.stem('user-2', 'tegen'); w.stem('user-3', 'voor');
+    oudeStem(w, 'user-2', 'voor'); oudeStem(w, 'user-4', 'onthouding');
+    if (viaStart) {
+      assert.deepEqual(gaOm(w.db.data), ['beraad']);
+      zonderLedensleutel(w);
+      assert.deepEqual(['user-2', 'user-3', 'user-4'].map(k => w.beraad.lees(w.sess(k), w.id).beraad.rondes[0].mijnStem), ['voor', 'voor', 'onthouding']);
+      assert.deepEqual(gaOm(w.db.data), [], 'een tweede start vindt niets meer');
+    }
+    // zonder start ertussen: een oude server schreef mee tot vlak voor het sluiten
+    assert.deepEqual(uitslagNa(w), [2, 0, 1, 3, true]);
+    zonderLedensleutel(w);
+    assert.deepEqual(Object.keys(w.ronde().stemmers), ['user-2', 'user-3', 'user-4']);
+    assert.deepEqual([...w.gewekt].sort(), ['user-2', 'user-3', 'user-4']);
+  }
+  // een enkele stemmer haalt het quorum van twee niet door bij beide versies te stemmen
+  const w = kring(4);
+  w.stem('user-2', 'tegen'); oudeStem(w, 'user-2', 'tegen');
+  assert.deepEqual(uitslagNa(w), [0, 1, 0, 1, false]);
+  // en intrekken laat ook geen ledensleutel bij een keuze achter
+  const x = kring(4);
+  oudeStem(x, 'user-2', 'tegen');
+  assert.ok(x.beraad.sluit(x.sess('user-1'), x.id, { intrekken: true, toelichting: 'De reis gaat niet door.' }).ok);
+  zonderLedensleutel(x);
+});
+
+test('beraad: zette de vorige versie de stemmen terug, dan mag iedereen weer', () => {
+  const w = kring(4);
+  w.stem('user-2', 'tegen'); w.stem('user-3', 'tegen');
+  // de vorige versie kent `stemmers` niet en laat die lijst dus staan
+  const stemmers = { ...w.ronde().stemmers };
+  w.beraad.voorstel(w.sess('user-1'), w.id, { tekst: 'Op 13 mei.' });
+  w.beraad.naarStemmen(w.sess('user-1'), w.id);
+  w.ronde().stemmers = stemmers;
+  oudeStem(w, 'user-4', 'voor');
+  assert.deepEqual(gaOm(w.db.data), ['beraad']);
+  assert.deepEqual(Object.keys(w.ronde().stemmers), ['user-4']);
+  assert.equal(w.stem('user-2', 'voor').ok, true, 'zijn stem over het vorige voorstel telt niet meer');
+  assert.deepEqual(uitslagNa(w), [2, 0, 0, 2, true]);
+});
+
+test('beraad: rollback en een nieuwe sleutel samen geven geen tweede stem', () => {
+  const w = kring(4);
+  w.stem('user-2', 'tegen');
+  oudeStem(w, 'user-2', 'voor');
+  gaOm(w.db.data, { merk: merkMet('de volgende sleutel') });
+  assert.deepEqual([Object.values(w.ronde().stemmen), w.ronde().stemmers], [['tegen'], { 'user-2': true }]);
+});
+
 /* ---- de anonieme melding ---- */
 test('melding: anoniem is zonder sleutel, zonder uur en niet tussen de regels van wie net bezig was', () => {
   const db = { data: {} };
@@ -339,8 +401,9 @@ function formulier(wijze) {
   const zet = (w) => assert.equal(o.officeBewaar('eigenaar', id, { inhoud: { vragen, wijze: w } }).ok, true);
   zet(wijze);
   db.data.officeDocs[id].kring = 'team'; db.data.officeDocs[id].kringDeel = 'lezen';
-  const vul = (k, antwoorden) => assert.equal(o.officeVul(k, id, { antwoorden }, 'team').ok, true);
-  return { db, id, zet, vul, uitslag: () => o.officeUitslag('eigenaar', id) };
+  const stuur = (k, lijf) => o.officeVul(k, id, lijf, 'team');
+  const vul = (k, antwoorden) => assert.equal(stuur(k, { antwoorden }).ok, true);
+  return { db, id, zet, stuur, vul, uitslag: () => o.officeUitslag('eigenaar', id) };
 }
 
 test('formulier: wat anoniem binnenkwam blijft anoniem, ook als de eigenaar de stand omzet', () => {
@@ -357,6 +420,21 @@ test('formulier: wat anoniem binnenkwam blijft anoniem, ook als de eigenaar de s
   // wie daarna op codenaam opnieuw invult, kiest daar zelf voor
   f.vul('bea', ['de leiding luistert niet', 'niets', 2]);
   assert.equal(f.uitslag().anoniem, 0);
+});
+
+test('formulier: wie "anoniem" las, staat niet alsnog met naam in de uitslag', () => {
+  const f = formulier('anoniem'), antwoorden = ['ik durf het niet te zeggen', '', 1];
+  f.zet('codenaam');                                   // de eigenaar zet het om terwijl bea typt
+  const r = f.stuur('bea', { antwoorden, wijze: 'anoniem' });
+  assert.deepEqual([r.status, r.wijze], [409, 'codenaam']);
+  assert.match(r.error, /niets verstuurd.*op codenaam/);
+  assert.equal(f.uitslag().aantal, 0, 'er is niets bewaard');
+  // nu weet zij het, en stuurt zij het zelf in
+  assert.equal(f.stuur('bea', { antwoorden, wijze: r.wijze }).ok, true);
+  assert.deepEqual(f.uitslag().wie.map(w => w.van), ['cn-bea']);
+  f.zet('anoniem');
+  assert.equal(f.stuur('cor', { antwoorden, wijze: 'codenaam' }).wijze, 'anoniem');
+  assert.equal(f.stuur('cor', { antwoorden }).ok, true, 'een scherm van voor dit veld werkt door');
 });
 
 test('formulier: twee antwoorden van een mens zijn in de anonieme uitslag niet te koppelen', () => {

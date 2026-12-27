@@ -348,6 +348,12 @@ niet binnen twee minuten op, dan wordt uitsluitend die eerder bewezen immutable
 set teruggezet. Een beweegbare tag zoals `latest`, een lokale herbouw of een
 los app-image zonder bijpassend backup-image wordt geweigerd.
 
+Laat voor een rollback naar een versie van voor 22 december 2026 eerst de beraden
+sluiten waarin gestemd wordt: die versie herkent de stemmen onder een merkteken niet,
+laat een lid nog eens stemmen en telt dan beide. De schoolpeilingen tonen daar alleen wat er na
+de rollback binnenkomt; gestart met de nieuwe versie klopt de telling weer, ook van de
+beraden die dan nog lopen. Een beraad dat intussen gesloten is, houdt zijn uitslag.
+
 De GitHub-workflow `Publieke live-sonde` meet elke vijf minuten van buitenaf.
 Zet daarvoor repository variable `RTG_LIVE_URL` op het volledige HTTPS-adres en
 zet GitHub Actions-foutmeldingen aan. `ERR_WEBHOOK_URL` blijft aanbevolen voor
@@ -369,7 +375,11 @@ npm run live:restore -- 20260815T030000Z
 `live:restore` stopt alle schrijvers, controleert de handtekeningen en de inhoud, en
 vervangt pas daarna PostgreSQL, de bestanden en het grootboek. Klopt er iets niet, dan
 wordt er niets vervangen en gaan de diensten weer aan. Wat er stond wordt niet gewist
-maar opzijgezet. De sleutels van de houders zijn alleen in de eenmalige
+maar opzijgezet: de oude database als `rtg_voor_herstel_<datum>_<tijd>` en vervangen
+bestanden als `voor-herstel-<tijd>.<naam>`. Dat zijn volledige persoonsgegevens. Voer na
+goedkeuring van het herstel de opruimopdrachten uit die het aan het eind noemt; vanzelf gaan
+ze niet weg. Past een grote set niet in het werkgeheugen, wijs dan een map aan met
+`RTG_RESTORE_WORK_HOST_DIR` (`deploy/HERSTELKIT.md`, hoofdstuk 6). De sleutels van de houders zijn alleen in de eenmalige
 herstelcontainer te zien; koppel de media na de herstelcontrole weer los.
 
 Is de server zelf weg, of Docker of GitHub, dan staat de weg in `deploy/HERSTELKIT.md`

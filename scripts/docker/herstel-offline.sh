@@ -237,7 +237,6 @@ if [ "${1:-}" = __binnen ]; then
   als_postgres initdb -U rtg --auth-local=trust --auth-host=scram-sha-256 -E UTF8 >/tmp/initdb.log 2>&1 ||
     { tail -n 20 /tmp/initdb.log >&2; stop 70 "PostgreSQL uit de kit kan geen nieuwe datamap maken"; }
   database_aan
-  createdb rtg
   # Alleen de eigen, lokale verbinding is toegelaten; er hoort geen wachtwoord bij.
   true > /run/geen-wachtwoord
   if [ "$HK_OPDRACHT" = proef ]; then RTG_RESTORE_MODE=proef; RTG_RESTORE_CONFIRM="PROEF-$HK_STEMPEL"

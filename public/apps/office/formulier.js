@@ -5,10 +5,9 @@
    formulier is voor die persoon geen document maar een vragenlijst met een
    verstuurknop. En de bouwer kan omschakelen naar de UITSLAG.
 
-   De anoniem-stand wordt eerlijk uitgelegd, aan beide kanten: de eigenaar
+   De anoniem-stand staat eerlijk op het scherm, aan beide kanten: de eigenaar
    ziet geen namen, maar RTG weet wel wie invulde (anders kan "een inzending
-   per persoon" niet bestaan). Dat staat op het scherm, niet in kleine
-   lettertjes.
+   per persoon" niet bestaan).
 
    Levert window.RTGOfficeFormulier. */
 (function () {
@@ -23,10 +22,12 @@
   function maak(opties) {
     var wrap = opties.wrap, api = opties.api, onWijzig = opties.onWijzig, meld = opties.meld;
     var vragen = [], wijze = 'codenaam', dicht = false, mag = false, docId = null;
+    var q = function (s) { return wrap.querySelector(s); };
+    var elk = function (s, fn) { Array.prototype.forEach.call(wrap.querySelectorAll(s), fn); };
 
     function schoon(v) {
-      return { tekst: (v && v.tekst) || '', soort: (v && v.soort) || 'open',
-        verplicht: !!(v && v.verplicht), opties: (v && v.opties && v.opties.slice()) || [] };
+      v = v || {};
+      return { tekst: v.tekst || '', soort: v.soort || 'open', verplicht: !!v.verplicht, opties: (v.opties || []).slice() };
     }
 
     /* ---- de bouwer (wie mag schrijven) ---- */
@@ -48,7 +49,7 @@
               return '<option value="' + s[0] + '"' + (s[0] === v.soort ? ' selected' : '') + '>' + s[1] + '</option>';
             }).join('') + '</select>' +
             '<label class="fkeus" title="De invuller kan niet insturen zolang deze vraag leeg is">' +
-              '<input type="checkbox" class="fv-plicht"' + (v.verplicht ? ' checked' : '') + '> verplicht</label>' +
+            '<input type="checkbox" class="fv-plicht"' + (v.verplicht ? ' checked' : '') + '> verplicht</label>' +
             '<button class="mini" data-op="' + i + '" title="Omhoog">↑</button>' +
             '<button class="mini" data-neer="' + i + '" title="Omlaag">↓</button>' +
             (vragen.length > 1 ? '<button class="mini weg" data-weg="' + i + '">weg</button>' : '') + '</div>' +
@@ -59,7 +60,6 @@
             '</div>';
         }).join('') +
         (vragen.length < 30 ? '<button class="knop" id="fErbij" type="button">+ Vraag</button>' : '');
-      var q = function (s) { return wrap.querySelector(s); };
       q('#fWijze').addEventListener('change', function () { wijze = this.value; onWijzig(); tekenBouw(); });
       q('#fUitslag').addEventListener('click', toonUitslag);
       q('#fDicht').addEventListener('click', function () {
@@ -70,7 +70,7 @@
       if (erbij) erbij.addEventListener('click', function () {
         vragen.push(schoon({})); onWijzig(); tekenBouw();
       });
-      Array.prototype.forEach.call(wrap.querySelectorAll('.fvraag'), function (el) {
+      elk('.fvraag', function (el) {
         var i = +el.dataset.i;
         el.querySelector('.fv-tekst').addEventListener('input', function () { vragen[i].tekst = this.value; onWijzig(); });
         el.querySelector('.fv-soort').addEventListener('change', function () { vragen[i].soort = this.value; onWijzig(); tekenBouw(); });
@@ -78,12 +78,11 @@
         var op = el.querySelector('.fv-opties');
         if (op) op.addEventListener('input', function () {
           vragen[i].opties = this.value.split('\n').map(function (r) { return r.trim(); })
-            .filter(Boolean).slice(0, 8);
-          onWijzig();
+            .filter(Boolean).slice(0, 8); onWijzig();
         });
       });
       var knopje = function (attr, fn) {
-        Array.prototype.forEach.call(wrap.querySelectorAll('[data-' + attr + ']'), function (b) {
+        elk('[data-' + attr + ']', function (b) {
           b.addEventListener('click', function () { fn(+b.dataset[attr]); });
         });
       };
@@ -98,15 +97,18 @@
     }
 
     /* ---- het invullen (wie alleen mag lezen) ---- */
+    function vulUitleg() {
+      return wijze === 'anoniem'
+        ? 'Dit formulier is anoniem: de eigenaar ziet niet wie wat antwoordde. RTG weet wel dat u heeft ingevuld (een inzending per persoon).'
+        : 'U vult in op uw codenaam; de eigenaar ziet die naam bij uw antwoorden. Uw echte naam ziet niemand.';
+    }
     function tekenVul(alGedaan) {
       if (dicht) {
         wrap.innerHTML = '<p class="fstil">Dit formulier is gesloten; er kunnen geen antwoorden meer bij.' +
           (alGedaan ? ' Uw eerdere antwoord is ontvangen en telt mee.' : '') + '</p>';
         return;
       }
-      wrap.innerHTML = '<p class="fstil">' + (wijze === 'anoniem'
-        ? 'Dit formulier is anoniem: de eigenaar ziet niet wie wat antwoordde. RTG weet wel dat u heeft ingevuld (een inzending per persoon).'
-        : 'U vult in op uw codenaam; de eigenaar ziet die naam bij uw antwoorden. Uw echte naam ziet niemand.') +
+      wrap.innerHTML = '<p class="fstil"><span id="fStand">' + vulUitleg() + '</span>' +
         (alGedaan ? '<br>U heeft dit al ingevuld; opnieuw insturen vervangt uw eerdere antwoord.' : '') + '</p>' +
         vragen.map(function (v, i) {
           var vak = v.soort === 'keuze'
@@ -124,13 +126,13 @@
         }).join('') +
         (vragen.some(function (v) { return v.verplicht; }) ? '<p class="fstil">Vragen met een * zijn verplicht.</p>' : '') +
         '<button class="knop vol" id="fStuur" type="button">Stuur in</button>';
-      wrap.querySelector('#fStuur').addEventListener('click', function () {
+      q('#fStuur').addEventListener('click', function () {
         var antwoorden = vragen.map(function (v, i) {
           if (v.soort === 'open') {
-            var t = wrap.querySelector('.fv-antwoord[data-i="' + i + '"]');
+            var t = q('.fv-antwoord[data-i="' + i + '"]');
             return t ? t.value : '';
           }
-          var r = wrap.querySelector('input[name="fv' + i + '"]:checked');
+          var r = q('input[name="fv' + i + '"]:checked');
           return r ? +r.value : null;
         });
         // de vriendelijke controle; de server dwingt hetzelfde af
@@ -138,7 +140,9 @@
           var leeg = vragen[i2].soort === 'open' ? !String(antwoorden[i2] || '').trim() : antwoorden[i2] == null;
           if (vragen[i2].verplicht && leeg) return meld('Vraag ' + (i2 + 1) + ' is verplicht.');
         }
-        api('vul', { id: docId, antwoorden: antwoorden }).then(function (r) {
+        api('vul', { id: docId, antwoorden: antwoorden, wijze: wijze }).then(function (r) {
+          // omgezet onder het typen: nieuwe uitleg, het getypte blijft
+          if (r.body.wijze) { wijze = r.body.wijze; q('#fStand').textContent = vulUitleg(); }
           if (r.body.error) return meld(r.body.error);
           meld(r.body.vervangen ? 'Uw eerdere antwoord is vervangen.' : 'Ontvangen; dank voor het invullen.');
           tekenVul(true);
@@ -146,18 +150,17 @@
       });
     }
 
-    /* ---- de uitslag (de bouwer kijkt); de weergave woont in
-       formulieruitslag.js -- kijken is een ander vak dan bouwen ---- */
+    /* ---- de uitslag; de weergave woont in formulieruitslag.js ---- */
     function toonUitslag() {
       window.RTGOfficeFormulierUitslag.toon({ wrap: wrap, api: api, docId: docId, meld: meld, terug: tekenBouw });
     }
 
     return {
       laad: function (inhoud, magNu, id) {
-        mag = !!magNu; docId = id;
-        vragen = ((inhoud && inhoud.vragen) || [{}]).map(schoon);
-        wijze = (inhoud && inhoud.wijze) === 'anoniem' ? 'anoniem' : 'codenaam';
-        dicht = !!(inhoud && inhoud.dicht);
+        mag = !!magNu; docId = id; inhoud = inhoud || {};
+        vragen = (inhoud.vragen || [{}]).map(schoon);
+        wijze = inhoud.wijze === 'anoniem' ? 'anoniem' : 'codenaam';
+        dicht = !!inhoud.dicht;
         if (mag) tekenBouw();
         else {
           tekenVul(false);

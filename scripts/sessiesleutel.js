@@ -7,7 +7,7 @@
                                              oude sleutel in RTG_SECRET_KEY_OUD
 
    Voor deze sleutel is er geen ring: wat ermee ondertekend is, geldt na de wissel niet
-   meer. Voor lid-tokens is dat de bedoeling, elk lid logt opnieuw in. Vijf dingen gaan
+   meer. Voor lid-tokens is dat de bedoeling, elk lid logt opnieuw in. Zeven dingen gaan
    niet vanzelf goed:
 
    1. SESSIES van kantoor, zaken en gasten zijn een record in de opslag en geen
@@ -28,6 +28,11 @@
       zonder de sleutel van hun zegel. Dat is alleen VOOR de wissel te regelen, met een
       eigen sleutel in RTG_BEARER_RING en scripts/bearercode-herseal.js. De stappen
       staan in DATALEK.md.
+   6. DE SLEUTELWOORDEN van een lid openen niets meer. Het lid logt in met zijn wachtwoord
+      en stelt ze opnieuw in; dat kan niemand voor hem doen.
+   7. LOPENDE STEMMINGEN. Een schoolpeiling die al antwoorden had neemt er geen meer aan;
+      de school zet een nieuwe uit. Een stem in een beraad telt mee, maar het lid kan hem
+      niet meer zien of wijzigen. De peilingen worden hier geteld, de stemmen niet.
 
    --afronden mag vaker: het tweede boek past al en blijft dan staan. */
 'use strict';
@@ -82,7 +87,8 @@ function codes(data) {
 }
 
 /* Wat er is en wat een andere sleutel ermee doet. Uitgang 1 is voor wat nu voor iedereen
-   dichtstaat; een vervallen codewoord is aan het lid en een code verloopt vanzelf. */
+   dichtstaat; vervallen woorden zijn aan het lid, een gestopte peiling aan de school, en
+   een code verloopt vanzelf. */
 function stand(kluis) {
   const data = opslag.db.data, dicht = [];
   const { zegelVan, geldigBoek } = require('../server/kern/aanmeldingen/bedoeling');
@@ -103,6 +109,15 @@ function stand(kluis) {
   zeg('Interne berichten: ' + post(data).length + ', waarvan ' + weg + ' geblokkeerd omdat het zegel niet past.');
   if (weg) zeg('LET OP: is RTG_SECRET_KEY net vervangen, zet dan de oude in RTG_SECRET_KEY_OUD, zet de app stil en draai: npm run sessiesleutel -- --afronden. Blijft er daarna nog een geblokkeerd, dan is dat bericht zelf veranderd.');
 
+  const woorden = require('../server/kern/sleutelwoorden-kluis')({ crypto: require('node:crypto'),
+    accounts: { sleutelVoor: kluis.sleutelVoor, geheimkosten: require('../server/accounts/wachtwoord').geheimkosten } });
+  const zonderWoorden = woorden.vervallen(data.sleutelwoorden);
+  zeg('Leden met sleutelwoorden: ' + Object.keys(data.sleutelwoorden || {}).length + ', waarvan ' + zonderWoorden + ' vervallen door een andere sleutel.' +
+    (zonderWoorden ? ' Zij loggen in met hun wachtwoord en stellen de woorden opnieuw in.' : ''));
+
+  const gestopt = require('../server/school/peiling-telling').gestopt(data.foundation, (doel, tekst) => kluis.signMet(kluis.sleutelVoor(doel), tekst));
+  zeg('Schoolpeilingen die door een andere sleutel geen antwoorden meer aannemen: ' + gestopt + '.' + (gestopt ? ' Vraag de school een nieuwe uit te zetten.' : ''));
+
   const ring = ringen.ring(), eigen = ringen.uitGeheim(huidig()).kid;
   if (!ring || ring.fout) dicht.push('Alle uitgegeven codes: ' + (ring && ring.fout) + '.');
   const per = [...codes(data)], tel = welke => per.filter(([kid]) => welke(kid)).reduce((n, [, a]) => n + a, 0);
@@ -111,7 +126,8 @@ function stand(kluis) {
   if (los) zeg('LET OP: ' + los + ' code(s) gaan nu niet open. De sleutel van hun zegel staat niet in RTG_BEARER_RING.');
 
   zeg();
-  if (dicht.length) { zeg('STAAT NU DICHT:'); for (const d of dicht) zeg('- ' + d); } else zeg('Niets staat dicht door een andere sleutel.');
+  if (dicht.length) { zeg('STAAT NU DICHT:'); for (const d of dicht) zeg('- ' + d); } else zeg('Niets staat dicht door een andere sleutel.' +
+    (stil || zonderWoorden || gestopt ? ' Wat hierboven vervallen is of gestopt, stelt het lid of de school zelf opnieuw in.' : ''));
   return dicht.length ? 1 : 0;
 }
 

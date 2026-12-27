@@ -11,7 +11,8 @@
       een kantoorsessie door. Tellen verandert niets en geeft uitgang 1. Na --afronden is
       alles andersom, en zijn de aanvragen er nog. Een tweede ronde laat het boek staan.
       Oude interne post is na de wissel geblokkeerd. Met de oude sleutel erbij gaat ze weer
-      open, zonder die sleutel niet, en een bericht dat zelf veranderd is blijft dicht;
+      open, zonder die sleutel niet, en een bericht dat zelf veranderd is blijft dicht.
+      De sleutelwoorden en schoolpeilingen die vervallen staan met een aantal in de uitvoer;
    3. codes overleven de wissel als ze eerst een eigen zegelsleutel krijgen, met precies de
       stappen uit DATALEK.md. Zonder die stappen gaat zo'n code niet meer open;
    4. zonder de sleutel van de app, op een verkeerde datamap, als een andere gebruiker en
@@ -22,7 +23,9 @@
    - in codewoord.js `vervallen` altijd false -> toets 1
    - in sessiesleutel.js: het boek niet vervangen, de sessies niet sluiten, een zin zonder
      merk overslaan, bij een passend boek toch alles vervallen verklaren, tellen met de
-     schrijfstand aan, post zegelen zonder het oude zegel te controleren -> toets 2
+     schrijfstand aan, post zegelen zonder het oude zegel te controleren, de vervallen
+     sleutelwoorden niet tellen -> toets 2
+   - in peiling-telling.js elke open peiling als gestopt tellen -> toets 5
    - zonder sleutel doorgaan, een lege plek niet weigeren, het geheimenbestand van de
      container niet lezen -> toets 4
    - niet wachten op de uitgestelde schrijfactie, ook in bearercode-herseal.js -> toets 5
@@ -135,6 +138,7 @@ test('2. --afronden sluit de sessies die doorlopen en opent wat dichtstond', asy
   const ik = await metCodewoord(), oudste = await metCodewoord();
   assert.equal((await aanvraag('Anna')).status, 200);
   for (const t of ['de sleutel ligt bij de buren', 'om acht uur']) await schrijfZelf(ik.token, t);
+  assert.equal((await vraag('/api/sleutelwoorden/zet', { woorden: ['appel', 'boot', 'citroen', 'duin'] }, ik.token)).status, 200);
   const kantoor = (await vraag('/api/office/login', { code: 'PROEF-KANTOOR' })).body.token;
   assert.equal((await vraag('/api/office/state', {}, kantoor)).status, 200);
   await stil();
@@ -143,7 +147,7 @@ test('2. --afronden sluit de sessies die doorlopen en opent wat dichtstond', asy
   rij('veilig', "v=>{delete v.codewoord['" + handvat + "'].merk}");
   // een van de twee brieven is in de opslag zelf veranderd
   rij('rtmail', "r=>{r.berichten.find(m=>m.tekst==='om acht uur').tekst='om negen uur'}");
-  assert.match(commando(S1).uit, /hoort bij deze sleutel[\s\S]*2, waarvan 0 vervallen en 1 zonder merk[\s\S]*Niets staat dicht/);
+  assert.match(commando(S1).uit, /hoort bij deze sleutel[\s\S]*2, waarvan 0 vervallen en 1 zonder merk[\s\S]*Leden met sleutelwoorden: 1, waarvan 0 vervallen[\s\S]*Niets staat dicht door een andere sleutel\.\n/);
 
   // de wissel zonder afronden: dit is waarom het commando er is
   await start(S2);
@@ -169,7 +173,8 @@ test('2. --afronden sluit de sessies die doorlopen en opent wat dichtstond', asy
   const rond = commando(S2, '--afronden');
   assert.equal(rond.code, 0, rond.uit);
   assert.match(rond.uit, /1 codewoord\(en\) zonder merk vervallen verklaard/);
-  assert.match(rond.uit, /Niets staat dicht/);
+  assert.match(rond.uit, /Leden met sleutelwoorden: 1, waarvan 1 vervallen door een andere sleutel\. Zij loggen in met hun wachtwoord/);
+  assert.match(rond.uit, /Niets staat dicht door een andere sleutel\. Wat hierboven vervallen is of gestopt, stelt het lid of de school zelf opnieuw in/);
   assert.match(rond.uit, /LET OP: is RTG_SECRET_KEY net vervangen, zet dan de oude in RTG_SECRET_KEY_OUD/);
   const metOud = los(['scripts/sessiesleutel.js', '--afronden'], { ...omgeving(S2), RTG_SECRET_KEY_OUD: S1 });
   assert.match(metOud.uit, /klopten onder de oude sleutel/);
@@ -271,9 +276,11 @@ test('5. ook in de opslag die uitgesteld schrijft staat elke stap op schijf', ()
   const bestand = path.join(map, 'db.json'), zin = () => ({ zout: 'z', hash: 'h', aantal: 3, aan: true });
   const env = { ...omgeving(S2), RTG_STORE: 'json', RTG_ENC_KEY: '' };
   fs.writeFileSync(bestand, JSON.stringify({ sessions: { ['a'.repeat(64)]: { role: 'office', at: new Date().toISOString() } },
-    veilig: { codewoord: { iemand: zin() } }, aanmeldingOntvangsten: { schema: 1, keyId: 'b'.repeat(64), ontvangsten: { x: 1 } } }));
+    veilig: { codewoord: { iemand: zin() } }, aanmeldingOntvangsten: { schema: 1, keyId: 'b'.repeat(64), ontvangsten: { x: 1 } },
+    foundation: { scholen: { S: { peilingen: [{ open: true, sleutel: 's-00000000' }, { open: false, sleutel: 's-00000000' }, { open: true }] } } } }));
   const r = los(['scripts/sessiesleutel.js', '--afronden'], env);
   assert.equal(r.code, 0, r.uit);
+  assert.match(r.uit, /Schoolpeilingen die door een andere sleutel geen antwoorden meer aannemen: 1\. Vraag de school een nieuwe uit te zetten/);
   const na = JSON.parse(fs.readFileSync(bestand, 'utf8'));
   assert.deepEqual(na.sessions, {});
   assert.equal(na.veilig.codewoord.iemand.merk, 'oud');

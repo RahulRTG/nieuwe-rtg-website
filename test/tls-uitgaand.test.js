@@ -98,9 +98,9 @@ test('een bericht dat daarop stukloopt, blijft staan in de outbox', async () => 
     const { uit, regels } = await inKind(async map => {
       const fs = require('node:fs'), uitbak = map + '/outbox';
       require('./server/mail').send('lid@voorbeeld.nl', 'Herstel', 'de link');
-      for (let i = 0; i < 200 && !fs.existsSync(uitbak); i++) await new Promise(r => setTimeout(r, 20));
-      await new Promise(r => setTimeout(r, 50));
-      return fs.readdirSync(uitbak).map(f => fs.readFileSync(uitbak + '/' + f, 'utf8'));
+      const lees = () => fs.existsSync(uitbak) ? fs.readdirSync(uitbak).map(f => fs.readFileSync(uitbak + '/' + f, 'utf8')) : [];
+      for (let i = 0; i < 200 && !lees().some(b => b.includes('de link')); i++) await new Promise(r => setTimeout(r, 20));
+      return lees();
     }, map, { NODE_ENV: 'production', RTG_DATA_DIR: map, SMTP_URL: 'smtp://relay.toetsbedrijf.nl:' + o.poorten.smtp });
     assert.equal(uit.length, 1);
     assert.match(uit[0], /Subject: Herstel\n\nde link/);

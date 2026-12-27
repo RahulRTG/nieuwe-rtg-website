@@ -19,6 +19,7 @@
      npm run kluisbeheer               stand opnemen (verandert niets)
      npm run kluisbeheer -- --migreer  herzegel alles wat nog werk nodig heeft
      npm run kluisbeheer -- --roteer   verse sleutel erbij en alles hersleutelen
+       met --laat-onleesbaar erbij ook als er een rij blijvend beschadigd is; die blijft staan
 
    Veilig om vaker te draaien: rijen die al klaar zijn worden overgeslagen, en een
    rij die niet opengaat blijft met opzet staan (migreren mag nooit gegevens
@@ -38,7 +39,8 @@
    de app daar eerst stil. Met PostgreSQL maakt --roteer alleen de sleutel; de waarden
    gaan pas om met --migreer, als elke server de ring heeft. De ring komt in vault.ring
    in de datamap. Staat RTG_VAULT_RING (komma-gescheiden hex, nieuwste eerst) in de
-   omgeving, dan gaat die voor het bestand en hoort de nieuwe ring daar ook in.
+   omgeving, dan gaat die voor het bestand en hoort de nieuwe ring daar ook in. Loopt die
+   variabele achter op het bestand, of gaat er een rij niet open, dan weigert --roteer.
 
    RTG_VAULT_KEY zelf verandert daarbij NOOIT. De zoek-hashes op e-mail, telefoon en
    het SSO-subject roteren niet mee; die blijven op de oorspronkelijke sleutel, anders
@@ -49,9 +51,11 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const ringbestand = require('../server/accounts/ringbestand');
 
 const migreren = process.argv.includes('--migreer');
 const roteren = process.argv.includes('--roteer');
+const laatOnleesbaar = process.argv.includes('--laat-onleesbaar');
 let ringBij = null;   // het pad van vault.ring, zodra de nieuwe sleutel erin staat
 let accounts, S, onderhoud, sso, inPg;
 
@@ -64,6 +68,21 @@ function eisSleutel(gedeeld) {
   const er = naam => fs.existsSync(path.join(map, naam));
   if (!process.env.RTG_VAULT_KEY && !er('vault.key') && (gedeeld || er('rtg.db')))
     throw new Error('RTG_VAULT_KEY staat niet in deze omgeving en er is geen vault.key in ' + map + '. Draai dit met dezelfde omgeving als de app.');
+}
+
+/* Staat er in vault.ring een sleutel die niet in RTG_VAULT_RING zit, dan is een eerdere
+   rotatie niet overgenomen. Verder gaan zou de namen onder die sleutel laten liggen en een
+   nieuwe ring over de enige kopie ervan heen schrijven. */
+function eisHeleRing() {
+  const regels = ringbestand.mist(accounts.RING_FILE, S.RING);
+  if (!regels.length) return;
+  // de kant-en-klare opdracht alleen als zij niets uit RTG_VAULT_RING laat vallen
+  const bestand = fs.readFileSync(accounts.RING_FILE, 'utf8').toLowerCase(), alles = S.RING.every(k => bestand.includes(k.toString('hex')));
+  throw new Error('regel ' + regels.join(', ') + ' van ' + accounts.RING_FILE + ' staat niet in RTG_VAULT_RING; er is niets veranderd.' +
+    '\n  Een eerdere rotatie is niet overgenomen, en de namen onder die sleutel gaan nu niet open. ' +
+    (alles ? 'Zet dit in RTG_VAULT_RING:\n      paste -sd, ' + accounts.RING_FILE
+      : 'Zet die\n  regels in RTG_VAULT_RING erbij, de nieuwste sleutel vooraan, en laat staan wat er al in staat.') +
+    '\n  Start daarna de app en draai dit opnieuw.');
 }
 
 function toon(label, s) {
@@ -142,6 +161,7 @@ async function hoofd(pg) {
 
   if (!migreren && !roteren) {
     const stuk = waarschuwOnleesbaar(voor);
+    eisHeleRing();
     if (voor.ongebonden > 0) {
       console.log('\n  ' + voor.ongebonden + ' rij(en) staan nog ongebonden: leesbaar en werkend, maar hun');
       console.log('  blobs zijn nog verplaatsbaar. Draai `npm run kluisbeheer -- --migreer`.');
@@ -158,9 +178,15 @@ async function hoofd(pg) {
     return !stuk;
   }
 
+  eisHeleRing();
   // een enkele rij die niet opengaat is een signaal, geen enkele die opengaat is de verkeerde sleutel
   if (voor.onleesbaar && !voor.gebonden && !voor.ongebonden)
     throw new Error('geen enkele rij gaat open. Dit is niet de sleutel (of niet de ring) van deze gegevens; er is niets veranderd.');
+  /* Een beschadigde rij mag het vervangen van een gelekte sleutel niet voorgoed tegenhouden.
+     De oude sleutels blijven in de ring, dus wat nu niet opengaat raakt niets extra kwijt. */
+  if (roteren && waarschuwOnleesbaar(voor) && !laatOnleesbaar)
+    throw new Error('er komt geen nieuwe sleutel bij zolang er onleesbare rijen zijn; er is niets veranderd. ' +
+      'Is uitgezocht dat ze echt beschadigd zijn, en is het geen ontbrekende sleutel, zet er dan --laat-onleesbaar bij.');
 
   let uitslag;
   if (roteren) {

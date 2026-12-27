@@ -47,6 +47,8 @@ test('versleuteling at rest: ontbrekend en te kort zijn twee verschillende foute
   /* De grens is de lengte die in .env.example en PRODUCTION.md staat. Hij stond
      op 16; 16 hex-tekens zijn 64 bits, en deze sleutel is offline te beproeven. */
   assert.equal(heeft(doe({ RTG_ENC_KEY: 'a'.repeat(31) }).fouten, /RTG_ENC_KEY is te kort: .*64 hex-tekens/), true);
+  // De weg eruit staat in de melding: een installatie op een kortere sleutel start anders niet meer.
+  assert.equal(heeft(kort, /de oude in RTG_ENC_RING.*npm run opslagsleutel -- --hersleutel \(DATALEK\.md, stap 1\)/), true);
   assert.equal(heeft(doe({ RTG_ENC_KEY: 'geen hex, wel 32 tekens lang!!!!' }).fouten, /RTG_ENC_KEY/), false,
     '32 tekens is genoeg, ook als het geen hex is: bestaande installaties blijven starten');
 });

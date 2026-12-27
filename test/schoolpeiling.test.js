@@ -114,8 +114,8 @@ test('een stelling met minder dan vijf antwoorden krijgt geen cijfer', async () 
 test('met alles wat er op schijf staat is geen antwoord bij een collega te leggen', async () => {
   const { school, peiling } = await uitEnLees();
   const p = peiling(id);
-  assert.deepEqual(Object.keys(p).filter(k => Array.isArray(p[k])).sort(), ['merken', 'stellingen', 'telling'],
-    'er is geen lijst die met de merken meeloopt');
+  assert.deepEqual(Object.keys(p).filter(k => Array.isArray(p[k])).sort(), ['antwoorden', 'merken', 'stellingen', 'telling']);
+  assert.deepEqual(p.antwoorden, [], 'er is geen lijst die met de merken meeloopt');
   assert.deepEqual(p.telling, [[2, 1, 1, 1, 2], [1, 1, 1, 2, 2]], 'alleen hoe vaak elke score is gegeven');
   const plat = JSON.stringify(p);
   for (const [i, c] of team.entries()) {
@@ -147,7 +147,7 @@ test('een peiling van voor de reparatie loopt na de start door, en de koppeling 
 
   const na = await uitEnLees();
   const plat = JSON.stringify(na.school.peilingen);
-  assert.ok(!plat.includes('"antwoorden"') && !plat.includes('2026-11-03'));
+  assert.ok(na.school.peilingen.every(p => !p.antwoorden.length) && !plat.includes('2026-11-03'));
   for (const c of team) for (const pid of [id, 'dicht']) assert.ok(!plat.includes(oudMerk(school, pid, c)), 'een kaal merk staat er nog');
   assert.deepEqual(na.peiling('dicht').merken, [], 'een gesloten peiling heeft geen merken meer nodig');
 });
@@ -159,6 +159,41 @@ test('bij het sluiten gaan de merken weg, en de uitslag blijft', async () => {
   assert.equal((await antwoord(team[0], id, [5, 5])).status, 409, 'gesloten is gesloten');
   const p = (await uitEnLees()).peiling(id);
   assert.deepEqual([p.merken, p.aantal, p.open], [[], 7, false]);
+});
+
+test('na een rollback: de antwoorden van de vorige versie tellen mee, en niemand telt dubbel', () => {
+  const kaal = (wie) => crypto.createHash('sha256').update('t:x:' + wie).digest('hex').slice(0, 24);
+  /* Wat de vorige versie doet (school/peiling-antwoord.js van voor 22 december 2026):
+     eerst het merk, dan het antwoord. Ontbreekt die lijst, dan valt zij hier om. */
+  const oudAntwoord = (p, wie, scores) => { p.merken.push(kaal(wie)); p.antwoorden.push({ scores, at: '2026-12-24' }); };
+  const opzet = (open, m = merk) => {
+    const p = { id: 'x', stellingen: ['a', 'b'], open: true, ...T.nieuw(['a', 'b']) };
+    for (const [wie, s] of [['bea', [1, 1]], ['cor', [2, 2]]]) assert.ok(T.doeMee(p, m(T.DOEL, kaal(wie)), s, m).ok);
+    oudAntwoord(p, 'dirk', [5, null]); oudAntwoord(p, 'bea', [4, 4]);
+    p.open = open;
+    return { p, stand: { scholen: { S1: { peilingen: [p] } } } };
+  };
+  for (const open of [true, false]) {
+    const { p, stand } = opzet(open);
+    assert.equal(T.nodig(stand), true);
+    T.zetOm(stand, merk);
+    assert.deepEqual([p.aantal, p.telling, p.antwoorden], [3, [[1, 1, 0, 0, 1], [1, 1, 0, 0, 0]], []]);
+    assert.deepEqual(p.merken, open ? ['bea', 'cor', 'dirk'].map(w => merk(T.DOEL, kaal(w))) : []);
+    assert.equal(T.nodig(stand), false, 'een tweede start vindt niets meer');
+  }
+  // de vorige versie sluit zonder de merken weg te doen
+  const dicht = { id: 'y', stellingen: ['a'], open: true, ...T.nieuw(['a']) };
+  T.doeMee(dicht, merk(T.DOEL, kaal('bea')), [3], merk);
+  dicht.open = false;
+  const stand = { scholen: { S1: { peilingen: [dicht] } } };
+  T.zetOm(stand, merk);
+  assert.deepEqual([dicht.merken, dicht.aantal, T.nodig(stand)], [[], 1, false]);
+  // zonder sleutel verandert er niets, en met een andere sleutel gaat er geen mogelijk tweede antwoord in
+  const { p, stand: s2 } = opzet(true), voor = JSON.stringify(p);
+  assert.throws(() => T.zetOm(s2, () => null), /zonder sleutel/);
+  assert.equal(JSON.stringify(p), voor);
+  T.zetOm(s2, merkMet('de volgende sleutel'));
+  assert.deepEqual([p.aantal, p.merken.length, p.antwoorden, T.nodig(s2)], [2, 2, [], false]);
 });
 
 test('zonder sleutel gaat er geen antwoord in, en na een sleutelwissel geen tweede', () => {

@@ -6,9 +6,10 @@
      init                 schema aanmaken (idempotent) en de eerste regel
      anker                nu een ondertekend anker naar alle bestemmingen
      kan-ankeren          zou `anker` hier lukken? Sleutels, Node, bestemmingen en de
-                          ankers die daar al staan, zonder iets weg te zetten. Draait
-                          de database nog niet, dan zegt `boek` dat het boek niet is
-                          nagekeken; de rest wel.
+                          ankers die daar al staan, zonder iets weg te zetten.
+                          Een onbereikbare database is een nee. Alleen met
+                          --eerste-uitrol niet: die draait dan misschien nog niet, en
+                          `boek` zegt dat het boek niet is nagekeken.
                           live.sh deploy vraagt dit voordat hij wisselt
      verifieer [--strikt] keten + verankering controleren; exit 1 bij elke
                           fatale of onbekende bevinding
@@ -23,16 +24,18 @@
 
    Exitcodes: 0 in orde; 1 fout of niet in orde; 2 niet vast te stellen (een sink
    of de database was niet bereikbaar). "Niet vast te stellen" is nooit groen.
-   Uitvoer is JSON zonder geheimen: alleen codes, tellers en nummers.
+   Uitvoer is JSON zonder geheimen: codes, tellers, nummers en bij een fout het bericht.
    ========================================================================== */
 const boekMod = require('../server/kern/auditboek');
 
+const MAX_BERICHT = 1000;   // per onbereikbare bestemming staat er een reden in
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 const uit = o => console.log(JSON.stringify(o));
 /* De dienst drukt van een fout alleen de code af. Uitzondering: ligt het aan de
-   sleutels of aan de Node, dan moet er staan wat er nodig is. Die zinnen staan vast
-   in lib/hybride-handtekening.js en dragen geen sleutelmateriaal. */
-const uitleg = e => /^HYBRIDE_/.test(e.code || '') ? { bericht: e.message } : {};
+   sleutels, aan de Node of aan een bestemming, dan moet er staan wat er nodig is. Die
+   zinnen komen uit lib/hybride-handtekening.js en kern/auditboek/anker.js en dragen geen
+   sleutelmateriaal. */
+const uitleg = e => /^(HYBRIDE|ANKER)_/.test(e.code || '') ? { bericht: String(e.message).slice(0, MAX_BERICHT) } : {};
 
 async function eenmaal(boek, cmd, vlaggen) {
   switch (cmd) {
@@ -43,7 +46,7 @@ async function eenmaal(boek, cmd, vlaggen) {
       return { code: 0, uit: { actie: 'init', boekId: id, eersteRegel: eerste } };
     }
     case 'anker': { const r = await boek.anker({ force: vlaggen.has('--force') }); return { code: 0, uit: { actie: 'anker', ankerNr: r.ankerNr || null, overgeslagen: r.overgeslagen || null, gelukt: r.gelukt || 0 } }; }
-    case 'kan-ankeren': { const r = await boek.kanAnkeren(); return { code: 0, uit: { actie: 'kan-ankeren', ...r } }; }
+    case 'kan-ankeren': { const r = await boek.kanAnkeren({ eersteUitrol: vlaggen.has('--eerste-uitrol') }); return { code: 0, uit: { actie: 'kan-ankeren', ...r } }; }
     case 'verifieer': {
       const u = await boek.verifieer({ strikt: vlaggen.has('--strikt') });
       const code = u.ok ? 0 : (u.fataal ? 1 : 2);
@@ -76,7 +79,7 @@ async function main() {
     uit(r.uit);
     process.exitCode = r.code;
   } catch (e) {
-    uit({ actie: cmd, fout: e.code || 'FOUT', bericht: String(e.message || e).slice(0, 200) });
+    uit({ actie: cmd, fout: e.code || 'FOUT', bericht: String(e.message || e).slice(0, MAX_BERICHT) });
     process.exitCode = 1;
   } finally { if (cmd !== 'dienst') await boek.sluit().catch(() => {}); }
 }

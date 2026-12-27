@@ -427,10 +427,11 @@ test('zolang het wissen loopt slaat de veegronde over, en andersom wacht het wis
   await veeg.zonderVeeg(async () => { await veeg(); assert.equal(ronde, 0); });
   const bezig = veeg(); let klaar = false;
   const wacht = veeg.zonderVeeg(async () => { klaar = true; });
-  await new Promise(k => setTimeout(k, 20));
+  for (let i = 0; i < 20; i++) await new Promise(setImmediate);
   assert.equal(klaar, false);
-  for (let i = 0; i < 20 && !klaar; i++) { los(); await new Promise(k => setTimeout(k, 5)); }
-  await bezig; await wacht;
+  let af = false; bezig.then(() => { af = true; });
+  while (!af) { los(); await new Promise(setImmediate); }
+  await wacht;
   assert.equal(klaar, true);
 });
 

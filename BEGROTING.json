@@ -49,6 +49,10 @@
       "handhaaf": false,
       "waarom": "Het vergeetpad (server/kern/vergeten/eigen.js) herschrijft deze collectie sinds NAVIGATIE.md N17: een handeling haalt alle OV-ritten van EEN lid weg, en dat is per ontwerp onbegrensd. Een grens hierop breekt het recht om vergeten te worden. Met de hand toegevoegd bij N17 en nog niet door de krimpronde gezien (geen gezien-getal); blijft uitgezonderd tot dat pad buiten een verzoek draait."
     },
+    "locatieDelen": {
+      "handhaaf": false,
+      "waarom": "Het vergeetpad (server/kern/vergeten/eigen.js) herschrijft deze collectie: een handeling haalt alle gedeelde live-locaties van EEN lid weg, en dat is per ontwerp onbegrensd. Een grens hierop breekt het recht om vergeten te worden. Met de hand toegevoegd en nog niet door de krimpronde gezien (geen gezien-getal); blijft uitgezonderd tot dat pad buiten een verzoek draait."
+    },
     "flitsMeldingen": {
       "grens": 100,
       "gezien": 1,

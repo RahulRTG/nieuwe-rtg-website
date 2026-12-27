@@ -16,7 +16,7 @@ function fixture(stage) {
   const empty = () => ({});
   const kern = { careOverzicht: empty, vastleggingenVan: empty, paspoortLid: { paspoortMijn: () => [] },
     locMijn: empty, zorgVan: empty, metierBewijs: { mijnToestemmingen: empty }, commercieelStand: empty,
-    wachtlijstVan: empty, toestellenVan: empty,
+    wachtlijstVan: empty, toestellenVan: empty, reispolis: { koppelingen: () => [] },
     rtgid: {
       inzage: () => ({ sessies: [{ dienst: 'party' }], machtigingen: [{ id: 'second', ik: 'geef', naar: 'party' }] }),
       intrek: async () => { calls.push('first'); if (stage === 'owner') { entered.resolve(); await resume.promise; }

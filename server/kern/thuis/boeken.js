@@ -106,6 +106,7 @@ module.exports = (ctx) => {
     };
     boekingen().unshift(b);
     if (boekingen().length > 20000) boekingen().length = 20000;
+    h.laatsteBoeking = b.ref; // zo ziet wie dit huis op hetzelfde moment weghaalt (of zich laat wissen) deze boeking
     save();
     const uit = { ok: true, boeking: gastZicht(b) };
     if (h.land && reiswijzer) { const w = reiswijzer(h.land); if (!w.error) uit.reiswijzer = w; }

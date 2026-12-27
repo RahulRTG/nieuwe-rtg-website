@@ -10,14 +10,17 @@
    - een ander eerst, de wissing erna, en andersom: allebei lukken ze, en het spoor klopt;
    - ook als die ander in DEZELFDE LIJST schrijft: een verblijf boekt bij dezelfde verhuurder,
      of op dezelfde gastenlijst komt (server/pg/verzoekmerge-wissing.js);
+   - boekt iemand een huis op het moment dat de verhuurder zich laat wissen, dan leest een van de
+     twee opnieuw: niemand houdt een bevestigd verblijf in een huis dat er niet meer is;
    - lukt het vastleggen niet, dan is er NIETS weg: zijn account niet, zijn bestanden niet
      en zijn regel in de ledengids niet. Vraagt hij het opnieuw, dan gaat alles weg;
    - valt de server uit op het moment dat de wissing vaststaat en het opruimen begint, dan
      haalt de volgende start alsnog alles weg (kern/vergeten/rest.js).
 
-   Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt het slot op
-   het spoor vast tot beide verzoeken ervoor staan; PostgreSQL geeft het daarna op volgorde
-   uit. De eerste toets draait in de productiestand: alleen daar doet het account mee in
+   Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt een slot vast tot
+   beide verzoeken wachten; PostgreSQL laat ze daarna op volgorde door. Hoort de wissing als eerste
+   te landen, dan is dat het slot op een lijst die zij schoonmaakt. Op het spoor wacht zij al eerder,
+   voor een kleine eigen transactie, en dan ging de ander alsnog voor. De eerste toets draait in de productiestand: alleen daar doet het account mee in
    dezelfde vastlegging (accounts/duurzaamheid.js).
 
    Draai: DATABASE_URL=postgres://... node --test test/vergeten-samenloop.pg.test.js */
@@ -79,18 +82,18 @@ async function opzet(aantal, extra, werk, alleenEerst) {
     fs.rmSync(map, { recursive: true, force: true });
   }
 }
-/* De verzoeken in deze volgorde voor hetzelfde slot, en dan los. */
-async function opVolgorde(pool, stappen) {
+/* De verzoeken in deze volgorde laten wachten, en dan los. */
+async function opVolgorde(pool, stappen, sleutel = 'apiSpoor') {
   const slot = await pool.connect(), samen = [];
   try {
-    await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
+    await slot.query('SELECT pg_advisory_lock(hashtext($1)::bigint)', [sleutel]);
     for (const stap of stappen) {
       samen.push(stap());
       await wachtOpWaarde(async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks l JOIN pg_database d ON d.oid = l.database"
         + " WHERE l.locktype = 'advisory' AND NOT l.granted AND d.datname = current_database()")).rows[0].n) >= samen.length,
       { ms: 20000, wat: samen.length + ' verzoek(en) voor het slot' });
     }
-    await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
+    await slot.query('SELECT pg_advisory_unlock(hashtext($1)::bigint)', [sleutel]);
     return await Promise.all(samen);
   } finally { slot.release(); }
 }
@@ -125,7 +128,7 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
     assert.ok((await o.spoor()).some((r) => r.actor === lid.sleutel), 'er staat iets van hem in het spoor');
     const stappen = [() => maak(daar, ander, 'Tussendoor ' + eerst), () => hier.api('/api/privacy/delete', {}, lid.token)];
     if (eerst === 'wissing') stappen.reverse();
-    const uit = await opVolgorde(o.pool, stappen);
+    const uit = await opVolgorde(o.pool, stappen, eerst === 'wissing' ? 'werkruimtes' : 'apiSpoor');
     assert.deepEqual(uit.map((r) => r.status), [200, 200], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
 
     assert.equal((await o.gebruikers()).includes(lid.sleutel), false, 'zijn account is weg');
@@ -173,6 +176,23 @@ test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast
         assert.equal(rijen.find((b) => b.ref === eerste.boeking.ref).status, 'geannuleerd', 'haar verblijf gaat niet door');
         assert.deepEqual(rijen.filter((b) => b.gast === karel.codenaam).map((b) => [b.ref, b.status]), [[uit[0].body.boeking.ref, 'bevestigd']], 'en dat van Karel wel');
       } else assert.deepEqual((await gasten()).map((g) => g.key), [karel.sleutel], 'alleen Karel staat op de lijst');
+    }
+
+    /* Een huis waar nog nooit iemand sliep, en de VERHUURDER laat zich wissen. Dan raakt zijn wissing
+       geen boeking aan; dat ze elkaar zien komt doordat een boeking ook op het huis komt te staan. */
+    for (const eerst of ['de boeking', 'de wissing']) {
+      const rosa = await lid(hier, eerst === 'de boeking' ? 'rosa' : 'roza');
+      const leeg = (await hier.lukt('/api/thuis/huis', { huis: { titel: 'Huis van Rosa', plaats: 'Utrecht', land: 'Nederland', type: 'huis', prijs: 90, maxGasten: 4, minNachten: 1, instant: true } }, rosa.token)).huis.id;
+      await wachtOpWaarde(async () => (await daar.api('/api/thuis/detail', { id: leeg }, karel.token)).status === 200, { ms: 15000, wat: 'dat de andere server het huis kent' });
+      const boekt = () => daar.api('/api/thuis/boek', { id: leeg, van: datum(50), tot: datum(52), gasten: 1 }, karel.token), wist = () => hier.api('/api/privacy/delete', {}, rosa.token);
+      const [voor, na, slot] = eerst === 'de boeking' ? [boekt, wist, 'apiSpoor'] : [wist, boekt, 'thuisHuizen'];
+      const uit = await opVolgorde(pool, [voor, na], slot);
+      assert.deepEqual(uit.map((r) => r.status), [200, 409], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
+      const opnieuw = await wachtOpWaarde(async () => { const r = await na(); return r.status !== 409 && r; }, { ms: 15000, wat: 'dat opnieuw proberen verder komt' });
+      assert.equal(opnieuw.status, eerst === 'de boeking' ? 200 : 404);
+      assert.equal((await bak('thuisHuizen'))[leeg], undefined, 'het huis is weg');
+      assert.deepEqual((await bak('thuisBoekingen')).filter((b) => b.huisId === leeg).map((b) => [b.status, b.terugPct, b.host]),
+        eerst === 'de boeking' ? [['geannuleerd', 100, '(verwijderd)']] : [], eerst + ' eerst: niemand houdt een verblijf in een huis dat er niet is');
     }
   }));
 

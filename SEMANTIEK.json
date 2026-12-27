@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1294,
-  "verschillendeNamen": 780,
-  "namenInMeerDomeinen": 139,
-  "woordenMetMeerBetekenissen": 120,
-  "betekenissenTotaal": 463,
+  "catalogi": 1306,
+  "verschillendeNamen": 788,
+  "namenInMeerDomeinen": 141,
+  "woordenMetMeerBetekenissen": 122,
+  "betekenissenTotaal": 468,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
-  "dubbelingen": 37,
+  "dubbelingen": 38,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -456,6 +456,21 @@
       ]
     },
     {
+      "naam": "RANG",
+      "betekenissenVanDitWoord": 9,
+      "waar": [
+        "server/bedrijf/service.js",
+        "server/kern/vonk/halfweg.js"
+      ],
+      "leden": 4,
+      "voorbeeld": [
+        "kritiek",
+        "hoog",
+        "normaal",
+        "laag"
+      ]
+    },
+    {
       "naam": "STANDEN",
       "betekenissenVanDitWoord": 21,
       "waar": [
@@ -472,7 +487,7 @@
     },
     {
       "naam": "VELDEN",
-      "betekenissenVanDitWoord": 13,
+      "betekenissenVanDitWoord": 14,
       "waar": [
         "server/kern/beleidsmotor/index.js",
         "server/kern/leerhuis/schaduw.js"
@@ -587,7 +602,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 233,
+  "dubbelingenZonderNaam": 243,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -1743,8 +1758,8 @@
     },
     {
       "naam": "VELDEN",
-      "domeinen": 14,
-      "betekenissen": 13,
+      "domeinen": 15,
+      "betekenissen": 14,
       "hoogsteOverlap": 0.75,
       "soort": "gemengd",
       "waar": [
@@ -1855,6 +1870,17 @@
             "bezittingen",
             "afspraken",
             "dossier"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/leverancier/meldingvergeten.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "title",
+            "body",
+            "text"
           ]
         },
         {
@@ -2449,11 +2475,24 @@
     },
     {
       "naam": "RANG",
-      "domeinen": 9,
+      "domeinen": 10,
       "betekenissen": 9,
-      "hoogsteOverlap": 0.13,
-      "soort": "botsing",
+      "hoogsteOverlap": 0.4,
+      "soort": "gemengd",
       "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/service.js",
+            "server/kern/vonk/halfweg.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "kritiek",
+            "hoog",
+            "normaal",
+            "laag"
+          ]
+        },
         {
           "bestanden": [
             "server/kern/bankregie/index.js"
@@ -2532,17 +2571,6 @@
             "mens",
             "na-termijn",
             "automatisch"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/vonk/halfweg.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "laag",
-            "midden",
-            "hoog"
           ]
         },
         {
@@ -3894,5 +3922,5 @@
       ]
     }
   ],
-  "bestanden": 5432
+  "bestanden": 5545
 }

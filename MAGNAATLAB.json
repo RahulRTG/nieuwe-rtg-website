@@ -1,8 +1,8 @@
 {
   "grens": "Een require die er staat zegt dat de simulatielaag een kern AANRAAKT, niet dat zij hem beproeft of dat een uitkomst in Magnaat iets over productie bewijst. Een gedeelde naam is geen gedeelde kern en een gedeelde vorm is geen fout: twee uitvoeringen kunnen terecht zijn. Gemeten op statische requires; een kern die via een omweg wordt geladen, telt hier niet mee.",
   "simulatiemodules": 145,
-  "kernmodules": 3274,
-  "kernDomeinen": 834,
+  "kernmodules": 3367,
+  "kernDomeinen": 857,
   "perWereld": {
     "magnaat": {
       "modules": 142,
@@ -100,7 +100,7 @@
     }
   ],
   "gedeeldeOnderwerpen": 44,
-  "kandidaatparen": 149,
+  "kandidaatparen": 150,
   "parenMetGedeeldeVorm": 0,
   "paren": [
     {

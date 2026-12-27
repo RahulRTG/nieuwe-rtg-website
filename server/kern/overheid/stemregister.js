@@ -8,7 +8,9 @@
    een willekeurige plek.
 
    Dat iemand niet twee keer stemt, hangt aan dit register en aan niets anders.
-   Wat overblijft: op een dag met een enkele stem zegt de dag genoeg. */
+   Wat overblijft: op een dag met een enkele stem zegt de dag genoeg. En wie de
+   opslag voor en na een stem leest, ziet wie erbij kwam en welke teller opliep; dat
+   staat ook in het WAL-bestand (../beraad/stembus.js, WAT DIT NIET KAN). */
 'use strict';
 
 const { legErtussen, schud } = require('../../lib/losvolgorde');

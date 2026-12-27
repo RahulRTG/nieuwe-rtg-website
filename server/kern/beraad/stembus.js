@@ -23,8 +23,13 @@
    mee, maar is hij niet meer te wijzigen: liever dat dan twee stemmen van een lid.
 
    WAT DIT NIET KAN. Wie de database EN de sleutel heeft, rekent het na; RTG zelf
-   dus ook. Wie de opslag voor en na een stem leest, ziet welke erbij kwam. En in
-   een kleine kring zegt de uitslag soms al genoeg (./zicht.js, regel 3).
+   dus ook. Buiten productie ligt die sleutel als secret.key in dezelfde map; in
+   productie start de server niet zonder RTG_SECRET_KEY uit de omgeving. Wie de
+   opslag voor en na een stem leest, ziet welke erbij kwam, en het WAL-bestand
+   van de database is zo'n voor en na: daar staat elke versie tot de volgende
+   checkpoint. Daartegen helpt RTG_ENC_KEY, want dan zijn het versleutelde
+   versies. En in een kleine kring zegt de uitslag soms al genoeg (./zicht.js,
+   regel 3).
    ========================================================================== */
 'use strict';
 

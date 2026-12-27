@@ -351,3 +351,33 @@ levenscycluspoorten blijven open.
 Na toevoeging van deze HTTP-proef zijn de bestaande broninventarissen opnieuw
 gegenereerd en de statische huisregels geslaagd (`rtg-drop-house-audit.log`).
 De eerder genoemde brede CI- en eigenaarsbevindingen blijven afzonderlijk open.
+
+## Bestandsbytes vóór publicatie van metadata
+
+De bestaande Bestanden-eigenaar schrijft nieuwe blobs nu exclusief en bevestigt
+eerst de bestandsinhoud en de betrokken directoryvermeldingen met `fsync`.
+Pas daarna krijgt de metadataweg de referentie. Een schrijf- of flushfout geeft
+503 zonder nieuw bestanditem; een naamconflict overschrijft of verwijdert nooit
+de bestaande blob. Upload en nieuwe versies gebruiken dezelfde private bytehelper.
+De bestaande kluisconfiguratie blijft leidend; dit introduceert geen E2EE-profiel.
+Bij een onbesliste metadata-uitkomst blijft een mogelijk gerefereerde blob bewaard.
+
+De gerichte foutinjectieproef was vóór de reparatie 0/5 en daarna 7/7 geslaagd.
+Zij omvat bestands- en directoryflushfouten, een naamconflict, behoud van de oude
+versie, een verloren metadata-antwoord en herlezen met de bestaande kluis door
+een nieuw proces. Dit bewijst de gevolgde syscall- en foutpaden, geen fysieke
+stroomuitval, hostfilesystemgarantie of algemene metadata-duurzaamheid.
+
+De bredere ronde haalde 47/47, 0 overgeslagen: byteopslag, Bestanden, uploadscan,
+documentcontracten, echte SQLite-processen en de Drop-HTTP-keten. De eerste
+poging brak af op ENOSPC. De tweede haalde 33/40: zeven bestaande opslagfixtures
+plaatsten blobs vóór database-initialisatie en werden terecht geweigerd door de
+herstelpoort. De fixture initialiseert nu eerst een lege database; de
+productieherstelpoort is ongewijzigd. Logs buiten de checkout:
+`rtg-drop-bytes-red.log`, `rtg-drop-bytes-green.log`,
+`rtg-drop-bytes-regression.log`, `rtg-drop-bytes-regression-retry.log` en
+`rtg-drop-bytes-regression-fixed.log`. Node 26.15.0 op macOS; aantallen overlappen.
+
+GitHub-run 52048845302 op c7483726 bleef rood op de bestaande financiële
+herkomst- en routedekkingsregisters. De schermfunctie- en huisregelstappen
+slaagden daar. Dit deelresultaat sluit die brede kwalificatiepoorten niet.

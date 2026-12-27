@@ -93,12 +93,23 @@ module.exports = (ctx) => {
        was er betaald zonder kaartje (scripts/lib/voltooi/ov.js). */
     const aankoopId = body.idem ? 'kt' + crypto.createHash('sha256')
       .update(codenaam + '\u0000' + schoon(body.idem, 60)).digest('hex').slice(0, 16) : id('kt');
-    const al = body.idem ? kaartMet(aankoopId) : null;
     const traject = (h) => (h ? h.id : null);
-    if (al) return al.key === session.key && al.lijnId === lijn.id && al.product === product &&
-      traject(al.van) === traject(van) && traject(al.naar) === traject(naar)
-      ? { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(al, true) }
-      : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere aankoop.' };
+    const binding = { key: session.key, vervoerder: zaak.code, lijnId: lijn.id, product,
+      van: traject(van), naar: traject(naar), vanaf: intern.vanaf ? start.toISOString() : null };
+    const metHerhaalsleutel = Boolean(body.idem);
+    // Dezelfde vergelijking vóór en na betaalwacht. Een kaart van een andere
+    // aanvraag mag nooit via de projectie als geslaagde herhaling uitlekken.
+    const herhaal = () => {
+      const al = metHerhaalsleutel ? kaartMet(aankoopId) : null;
+      if (!al) return null;
+      return ['key', 'vervoerder', 'lijnId', 'product'].every(v => al[v] === binding[v]) &&
+        traject(al.van) === binding.van && traject(al.naar) === binding.naar &&
+        (!binding.vanaf || al.geldigVan === binding.vanaf)
+        ? { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(al, true) }
+        : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere aankoop.' };
+    };
+    const eerder = herhaal();
+    if (eerder) return eerder;
     const rek = 'lid:' + codenaam;
     // id voor de boeking (hierboven), sleutel eraan: zie ./abonnement.js
     const beweging = { van: rek, naar: 'partner:' + zaak.code, centen: prijs, soort: 'ovkaart',
@@ -135,8 +146,8 @@ module.exports = (ctx) => {
     const bewijs = bevestigdeBoeking(b, beweging);
     if (!bewijs) return onbevestigd();
     // een gelijktijdige herhaling kan tijdens het boeken al zijn afgerond
-    const intussen = body.idem ? kaartMet(aankoopId) : null;
-    if (intussen) return { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(intussen, true) };
+    const intussen = herhaal();
+    if (intussen) return intussen;
 
     const k = {
       id: aankoopId,

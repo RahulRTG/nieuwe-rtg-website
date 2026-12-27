@@ -952,7 +952,7 @@ const {
   voorraadZoek, retailStats, retailState, catalogus: retailCatalogus
 } = maakRetail({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
-  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst
+  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts
 });
 
 /* De groothandel-/marktlaag (kern/groothandel.js): een brede B2B/B2C-marktplaats.

@@ -98,7 +98,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        buiten db.data; het waarom staat bij elk van hen in ./vergeten/bytes.js. */
     bytes.wisSnapsEnVerhalen(key, teWissen);
     bytes.wisSites(key, teWissen);
-    bytes.wisKluis(key);
+    bytes.wisKluis(key, teWissen);
     /* Uit de ledengids. Dit is de laatste plek waar de sleutel aan de codenaam
        vastzit; bleef hij staan, dan was het lid na "verwijderen" nog gewoon op
        codenaam te vinden en te bellen -- en dan is verwijderd een halve
@@ -122,19 +122,16 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     /* De sporen naast het lid: het sessieregister van Mijn RTG, de weg van een
        inbrengersnummer naar de mens in DemocratieOS, en zijn open sessies
        (./vergeten/sporen.js). */
-    sporen.wisSporen(key);
-    /* EEN SUCCESANTWOORD BETEKENT HIER OOK: OP SCHIJF.
+    await sporen.wisSporen(key);
+    /* EEN SUCCESANTWOORD BETEKENT HIER OOK: OP SCHIJF. De gewone save() is
+       write-behind: onder de volledige parallelle suite gaf /api/privacy/delete
+       al 200 terwijl db.json nog alle persoonsgegevens bevatte, en een herstart
+       of backup kan dat in productie net zo goed raken. De duurzame bundel
+       dwingt de opslag af voordat wisLid terugkeert: bevestigd is vastgelegd.
 
-       De gewone save() is write-behind. Onder de volledige parallelle suite
-       bleek daardoor dat /api/privacy/delete al 200 teruggaf terwijl db.json
-       nog alle persoonsgegevens en zelfs het vakbewijs bevatte. Een losse
-       wachttijd in de test maskeert die race; een herstart of backup kan hem in
-       productie net zo goed raken.
-
-       De bestaande duurzame bundel houdt save() het ene mutatiepunt en dwingt
-       daarna de opslag af voordat wisLid terugkeert. Daarmee geldt voor een
-       definitieve AVG-wissing dezelfde simpele waarheid als voor geld en eigen
-       werk: bevestigd is vastgelegd. */
+       OP POSTGRESQL is dat de commit bij het antwoord. Wat niet terug te draaien
+       is (bestanden, ledengids, anker) wacht daarop: botst hij met een ander
+       verzoek, dan is er niets weg en kan het lid het gewoon opnieuw vragen. */
     await bijeen(() => { save(); }, { duurzaam: true });
     broadcastSync(['rtg', 'lifestyle', 'business'], 'salon');
     await require('./vergeten-anker').naar(kern, herzegeling);

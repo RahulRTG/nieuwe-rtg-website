@@ -4,6 +4,8 @@
    rijen buiten het geheugen (ledenGids* uit db.js); zonder Postgres draait
    alles op db.data.memberDir zoals voorheen. De lezers merken het verschil
    niet: gidsHaal/gidsZoekCodenaam/keyVanCodenaam blijven hetzelfde. */
+const { haakNaCommit } = require('../db/verzoekcontext');
+
 module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal }) => {
   // de demo-persona's die bij het opstarten in de gids komen; geen echte leden
   const GIDS_SEED_TIERS = ['rtg', 'lifestyle', 'business'];
@@ -132,7 +134,10 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
          is: de gebruiker krijgt "verwijderd" te horen en staat er nog. */
       if (typeof ledenGidsWeg !== 'function')
         throw new Error('gidsWeg: de ledengids is actief maar ledenGidsWeg is niet bedraad -- een verwijdering zou stil niets doen.');
-      ledenGidsWeg(key).catch(() => {});
+      /* Na de commit: de gids heeft een eigen tabel en gaat niet mee terug als de
+         wissing zelf botst. Het lid bestond dan nog en was op codenaam onvindbaar. */
+      const weg = () => ledenGidsWeg(key).catch(() => {});
+      if (!haakNaCommit(weg)) weg();
       return;
     }
     if (db.data.memberDir && db.data.memberDir[key]) {

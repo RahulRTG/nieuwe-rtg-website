@@ -95,6 +95,27 @@ function ketting(anker, records) {
   return gebruikt.length ? { gebruikt, hash } : null;
 }
 
+/* EEN ANKER OP EEN REGEL DIE TIJDENS DE WISSING BIJKWAM staat in geen record: dat is gerekend
+   op de stand waarop de wissing begon (pg/verzoekspoor-api.js). Reken met de OUDE voorgangers
+   door tot die regel. Komt daar de geankerde zegel uit, dan veranderde alleen de keten. */
+function aanloop(anker, records, lijst, totaal) {
+  const rij = Array.isArray(lijst) ? lijst : [];
+  const af = Math.max(Number(totaal) || 0, rij.length) - rij.length;
+  for (const rec of records) {
+    const laatste = (rec.regels || []).slice(-1)[0];
+    if (!laatste || !(Number(laatste.nr) < anker.nr)) continue;
+    let { oud, nieuw } = laatste;
+    for (const r of rij.slice(Math.max(0, Number(laatste.nr) - af), Math.max(0, anker.nr - af))) {
+      const kaal = zonderZegel(r);
+      oud = zegelVan({ ...kaal, vorig: oud }); nieuw = zegelVan({ ...kaal, vorig: nieuw });
+    }
+    if (oud !== anker.hash) continue;
+    const na = ketting({ nr: anker.nr, hash: nieuw }, records.filter(r => r !== rec));
+    return { gebruikt: [rec, ...(na ? na.gebruikt : [])], hash: na ? na.hash : nieuw };
+  }
+  return null;
+}
+
 /* Dekken de records de huidige stand PRECIES? Zie punt 3 bovenaan. `records`
    staan in de volgorde waarin ze ontstonden; per volgnummer telt het LAATSTE
    record dat hem noemt, want een latere wissing herzegelt wat een eerdere
@@ -137,7 +158,7 @@ function verklaar({ naam, anker, lijst, totaal, records, geldig, huidigeHash }) 
   if (!getekend.length) return { verklaard: false,
     reden: eigen.length ? 'er is een herzegeling, maar geen enkele is door deze installatie getekend'
       : 'er is geen herzegeling die deze herschrijving uitlegt' };
-  const k = ketting(anker, getekend);
+  const k = ketting(anker, getekend) || aanloop(anker, getekend, lijst, totaal);
   if (!k) return { verklaard: false, reden: 'geen getekende herzegeling noemt de geankerde regel ' + anker.nr + ' met zijn oude zegel' };
   if (k.hash !== huidigeHash) return { verklaard: false, reden: 'de herzegelingen komen niet uit bij de zegel die er nu staat' };
   /* Alles vanaf de eerste gebruikte herzegeling telt mee: een latere wissing

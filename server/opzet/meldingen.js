@@ -20,6 +20,7 @@ module.exports = function maakMeldingen(deps) {
     DEMO, GIDS_SEED_TIERS, PERSONAS, accounts, bewerkCollectie, bus, crypto, db, eigenaar,
     ensureSupplierDefaults, save, sessions, tokenHash, webpush, nextSseId
   } = deps;
+  const lidWeg = require('../kern/lidweg')(accounts);
   // Deze bestaande opslagdeur blijft de enige eigenaar van de abonnementen.
   // De bezorger krijgt alleen lezen en verlopen endpoint verwijderen mee.
   const { sendPush, sendPushToUser } = require('./push')({ webpush,
@@ -76,8 +77,7 @@ notify.broadcast = (tier, note) => meld(tier, note, save, { broadcast: true });
 notify.alleenMelding = (dest, note) => meld(dest, note,
   () => save.sleutels ? save.sleutels(['notifications']) : save());
 /* EEN STAPEL [bestemming, melding] IN EEN TRANSACTIE, voor een klok: save() buiten een
-   verzoek sluit met PostgreSQL de schrijfpoort van het hele platform, en wie dan iets
-   bewaart krijgt een 503 (db/postgres-verzoeken.js). Bezorgen kan pas als het vaststaat. */
+   verzoek zet met PostgreSQL het hele platform even op slot (db/postgres-verzoeken.js). */
 notify.stapel = async (stapel) => {
   const klaar = stapel.map(([dest, note]) => maak(dest, note)).filter(m => m.dest);
   if (klaar.length) await bewerkCollectie('notifications', bak => { for (const m of klaar) leg(bak, m); });
@@ -121,7 +121,7 @@ function maak(dest, note, opties) {
     throw new TypeError('notify() verwacht een melding als object ({ title, body }), geen ' + (Array.isArray(note) ? 'lijst' : typeof note) + '.');
   const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...note };
   dest = (dest == null) ? dest : String(dest);
-  if (!dest) return { n };   // geen bestemming: niets om te bewaren of te bezorgen
+  if (!dest || lidWeg(dest)) return { n };   // geen bestemming, of een gewist lid
   // meldingsvoorkeuren (kern/ervaring.js): een uitgezette scope wordt niet
   // opgeslagen en niet gepusht; zonder voorkeur staat alles aan
   const vk = (db.data.meldingVoorkeur || {})[dest];

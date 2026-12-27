@@ -8,7 +8,11 @@
 'use strict';
 
 module.exports = ({ kern, sessions, forgetSession }) => {
-  function wisSporen(key) {
+  async function wisSporen(key) {
+    /* ZIJN KANTOOR EERST. Een kantoorsessie draagt de mens als `lidKey` en leeft dertig
+       dagen: wie zich liet wissen, kon op een ander toestel gewoon doorwerken. Voor het
+       register hieronder, want na die veeg weet niemand meer welke sessies van hem waren. */
+    if (kern.kantoorIntrekking) await kern.kantoorIntrekking.sluitKantoorVan(key);
     /* EN HET SESSIEREGISTER VAN MIJN RTG. Dat is iets anders dan de sessies die
        hieronder worden uitgelogd: forgetSession raakt de Map met tokens, dit
        register houdt de CONTEXT per sessie (waar, met welk toestel, hoe zeker)
@@ -24,8 +28,8 @@ module.exports = ({ kern, sessions, forgetSession }) => {
     if (kern.sessieregister && kern.sessieregister.wisLid) kern.sessieregister.wisLid(key);
     /* DemocratieOS: de kwesties blijven, de weg van het inbrengersnummer naar de mens niet. */
     if (kern.democratieVergeet) kern.democratieVergeet(key);
-    // alle sessies van dit lid uitloggen
-    for (const [h, sess] of sessions) if (sess.key === key) forgetSession(h);
+    // alle sessies van dit lid uitloggen, ook die waarmee hij bij een zaak of op kantoor binnen was
+    for (const [h, sess] of sessions) if (sess.key === key || sess.lidKey === key) forgetSession(h);
   }
 
   return { wisSporen };

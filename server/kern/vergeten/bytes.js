@@ -17,7 +17,13 @@
    Set meekrijgt en er verwijzingen in achterlaat; ../vergeten.js ruimt ze aan
    het eind in een keer op.
 
+   EN NA HET VASTLEGGEN. Op PostgreSQL landt een verzoek pas bij zijn antwoord, en
+   botst het dan met een ander verzoek, dan gaat alles terug. Een foto die al van de
+   schijf was, kwam dan niet terug. `wisMedia` wacht daarom op die commit.
+
    Afgesplitst uit vergeten.js toen die de 10 KB passeerde. */
+const { haakNaCommit } = require('../../db/verzoekcontext');
+
 module.exports = function maakBytes({ db, media, bestanden }) {
   const isRef = (v) => !!(media && media.isRef && typeof v === 'string' && media.isRef(v));
   const noteer = (bron, uit) => { if (isRef(bron)) uit.add(bron); };
@@ -80,10 +86,10 @@ module.exports = function maakBytes({ db, media, bestanden }) {
   /* DE KLUIS (RTG Bestanden). Het beleid staat in kern/bestanden-vergeten.js,
      bij de bytes; hier alleen de aanroep. Dit is het zwaarste wat een lid bij
      ons heeft staan, en het stond niet in het vergeetbeleid. */
-  function wisKluis(key) {
+  function wisKluis(key, uit) {
     const f = bestanden && bestanden.bestandenVergeet;
     if (typeof f !== 'function') return;
-    try { f(key); } catch (e) {}
+    try { f(key, uit); } catch (e) {}
   }
 
   /* En dan de bytes zelf. Bewust per bestand foutbestendig: een enkel mislukt
@@ -92,9 +98,12 @@ module.exports = function maakBytes({ db, media, bestanden }) {
      de functie mee die het bestand weghaalt. */
   async function wisMedia(uit) {
     const kan = !!media && typeof media.verwijder === 'function';
-    for (const ref of uit) {
-      try { if (typeof ref === 'function') await ref(); else if (kan) await media.verwijder(ref); } catch (e) {}
-    }
+    const wis = async () => {
+      for (const ref of uit) {
+        try { if (typeof ref === 'function') await ref(); else if (kan) await media.verwijder(ref); } catch (e) {}
+      }
+    };
+    if (!haakNaCommit(wis)) await wis();
   }
 
   return { noteerPostBeelden, wisSnapsEnVerhalen, wisSites, wisKluis, wisMedia };

@@ -4,7 +4,7 @@ const postenVan = require('./posten'), { hash } = require('./betaalregeling-beel
 const fout = (error, status = 400) => ({ error, status });
 module.exports = ({ vind, save, nu, inBundel }) => {
   function beeld(f) {
-    const datum = T.datumIn(nu(), 'UTC');
+    const datum = T.datumIn(nu());   // de Nederlandse dag, net als de vervaldag en als de marketingbalie hem leest
     const alle = postenVan([f], f.verkoper.code, 'inkomend');
     const historie = f.herinneringen || [];
     const herbeoordelen = alle.some(p => p.regelingStand === 'herbeoordelen');

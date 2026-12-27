@@ -23,11 +23,12 @@ const path = require('node:path');
 
 const S = path.join(__dirname, '..', 'server');
 const { WEG } = require('../server/lib/heelnaam');
+const { datumIn } = require('../server/kern/tijdzone');
 const { leesBronnen, ledenladen, zonderCommentaar } = require('./lib/ledenladen');
 const W = 'user-7', B = 'user-70', C = 'user-9';           // Wilma verwijdert; Bram en Cor niet
 const NW = 'Amberen Vos', NB = 'Amberen Vos 1A2B';          // haar naam staat letterlijk in die van Bram
 const kopie = (x) => JSON.parse(JSON.stringify(x));
-const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const dag = (n) => datumIn(new Date(Date.now() + n * 86400000));   // de dag hier, zoals RTG Thuis hem leest
 
 /* De laag zelf, zoals server/kern/vergeten.js haar maakt. `seinen` vangt wat er live naar een
    ander scherm gaat. */

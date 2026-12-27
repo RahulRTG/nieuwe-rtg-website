@@ -6,8 +6,9 @@ const post = (totaal, dagenOver) => ({ totaal, dagenOver });
 const bron = alle => ({ alle, posten: alle.slice(0, 50) });
 test('een factuurvervaldag valt voor en na de middag in dezelfde week', () => {
   const { dagenOver } = require('../server/kern/onderneming/ouderdom');
-  for (const uur of ['00:01', '10:00', '23:59']) {
-    const nu = Date.parse('2026-12-12T' + uur + ':00Z');
+  // Een minuut na middernacht, 's ochtends en een minuut voor middernacht op 12 december in Nederland (UTC+1):
+  // een factuurdag is sinds PR #817 de Nederlandse kalenderdag en geen UTC-dag meer.
+  for (const nu of ['2026-12-11T23:01:00Z', '2026-12-12T09:00:00Z', '2026-12-12T22:59:00Z'].map(Date.parse)) {
     assert.equal(dagenOver({ vervaldatum: '2026-12-26' }, nu), -14);
     assert.equal(dagenOver({ vervaldatum: '2026-12-12' }, nu), 0);
     assert.equal(dagenOver({ vervaldatum: '2026-02-31' }, nu), null);

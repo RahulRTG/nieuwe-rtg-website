@@ -31,6 +31,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stop, keurLidGoed } = require('./helper');
+const { datumIn } = require('../server/kern/tijdzone');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const historischAccount = require('./lib/historisch-account');
 
@@ -258,7 +259,7 @@ test('4. de balie int een onbetaalde bon op de ophaalcode: een factuur, en de be
     const mijn = (await api(base, '/api/orders/mine', {}, lid)).body.orders;
     const bon = mijn.find(x => x.ref === ref);
     assert.ok(bon.paidAt, 'de bon draagt een betaalmoment');
-    assert.equal(String(bon.paidAt).slice(0, 10), fac[0].datum,
+    assert.equal(datumIn(new Date(bon.paidAt)), fac[0].datum, // de factuur draagt de Nederlandse dag
       'en dat is dezelfde dag als de factuur');
   } finally {
     stop(child);

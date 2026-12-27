@@ -550,7 +550,7 @@ const MET_REDEN = {
   'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes', 'vakWachtlijst'],
   'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['boekingen', 'reisAanvragen', 'reserveringen', 'rides', 'verblijven'],
   'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['assetGebruik', 'assetTerugkoop', 'assetTickets', 'betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',
-    'reisUitkeringen', 'rijkAanslagen', 'rijkBerichten', 'rijkBezwaren', 'rijkKvk', 'rijkRijbewijzen', 'rijkStemmen', 'rijkSubsidies', 'rijkToeslagen', 'rijkUitkeringen', 'rijkVoertuigen', 'waterAanslagen', 'waterMeldingen'],
+    'reisUitkeringen', 'rijkAanslagen', 'rijkBerichten', 'rijkBezwaren', 'rijkKvk', 'rijkRijbewijzen', 'rijkSubsidies', 'rijkToeslagen', 'rijkUitkeringen', 'rijkVoertuigen', 'waterAanslagen', 'waterMeldingen'],
   'een keten van bewijs, waar een regel niet uit kan': ['experiencePlatform', 'livingWorld'],
   'verloopt vanzelf, en is daarna weg': ['arrivalToegang', 'mediaKamers', 'meetKamers', 'samenKamers', 'samenRtfKamers'],
   'van een groep of van twee: wat er zonder hem mee moet gebeuren vraagt een besluit': ['beraad', 'genootschap', 'ondernemingen', 'reisDeelbeleid', 'reisGezelschap', 'reisTijdlijn',

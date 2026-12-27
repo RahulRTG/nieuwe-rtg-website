@@ -4,6 +4,11 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const maakConsent = require('../server/kern/consent');
 const { maakRelaties } = require('../server/kern/consent-relaties');
 function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
+function wachtOpDelegatie(entered, pending) {
+  return Promise.race([entered.promise, pending.then(result => {
+    assert.fail('De handeling eindigde vóór de verwachte delegatie: ' + JSON.stringify(result));
+  })]);
+}
 function fixture(stage) {
   const entered = deferred(), resume = deferred();
   const source = { first: true, second: true }, calls = [];
@@ -28,7 +33,7 @@ function fixture(stage) {
 test('revocation while the first owner waits stops the second owner and preserves the completed partial effect', async () => {
   const f = fixture('owner');
   const pending = f.relations.relatieSluit('owner', 'party', f.context);
-  await f.entered.promise; f.revoke(); f.resume.resolve();
+  await wachtOpDelegatie(f.entered, pending); f.revoke(); f.resume.resolve();
   const result = await pending;
   assert.deepEqual(f.calls, ['first']);
   assert.deepEqual(f.source, { first: false, second: true });
@@ -39,7 +44,7 @@ test('revocation while the first owner waits stops the second owner and preserve
 test('revocation during the initial Drop projection prevents every legacy mutator', async () => {
   const f = fixture('projection');
   const pending = f.relations.relatieSluit('owner', 'party', f.context);
-  await f.entered.promise; f.revoke(); f.resume.resolve();
+  await wachtOpDelegatie(f.entered, pending); f.revoke(); f.resume.resolve();
   const result = await pending;
   assert.deepEqual(f.calls, []); assert.deepEqual(f.source, { first: true, second: true });
   assert.equal(result.status, 401);

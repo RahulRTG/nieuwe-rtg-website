@@ -13,8 +13,7 @@
 
    Een aanvaller met ALLEEN de database kan dit niet herstellen: hij heeft de
    sleutels niet en kan de sinks niet overschrijven. Een aanvaller met database,
-   beide sleutels EN alle sinks wel -- dat is de grens van dit ontwerp en ze staat
-   in AUDITBOEK.md, niet in een voetnoot.
+   beide sleutels EN alle sinks wel -- dat is de grens van dit ontwerp (AUDITBOEK.md).
    ========================================================================== */
 'use strict';
 const crypto = require('crypto');
@@ -60,14 +59,10 @@ async function kop(pool) {
   return r ? { nr: Number(r.nr), hash: r.hash } : null;
 }
 
-/* Wat er in het ankernummer van de sinks staat, samengevoegd. Een sink die niet
-   antwoordt telt als onbereikbaar en NIET als leeg. */
-async function leesSinks(sinks) {
-  const uit = await Promise.all(sinks.map(async s => {
-    try { return { sink: s, lijst: await s.list(), fout: null }; } catch (e) { return { sink: s, lijst: null, fout: e.message }; }
-  }));
-  return uit;
-}
+/* De lijst van elke sink. Een sink die niet antwoordt telt als onbereikbaar en NIET als leeg. */
+const leesSinks = sinks => Promise.all(sinks.map(async s => {
+  try { return { sink: s, lijst: await s.list(), fout: null }; } catch (e) { return { sink: s, lijst: null, fout: e.message }; }
+}));
 
 /* De ankers waar het volgende op voortbouwt, uit alle lijsten die kloppen. */
 function verenig(gelezen, publiek, boekId) {
@@ -89,6 +84,9 @@ async function gelijkTrekken(gelezen, publiek, alle) {
 }
 
 const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
+// Welke bestemming niet meedeed en waarom, achter een foutmelding.
+const waarom = paren => paren.map(([naam, reden]) => ' ' + naam + ': ' + String(reden).slice(0, 240)).join(';');
+const stil = gelezen => waarom(gelezen.filter(g => !g.lijst).map(g => [g.sink.naam, g.fout]));
 function eisMiddelen({ sinks, sleutels, minSinks = 1 }) {
   if (!sleutels || !sleutels.prive) throw fout('ANKER_GEEN_SLEUTEL', 'Geen ankersleutel: er kan niet worden verankerd.');
   if (!sinks.length || sinks.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Te weinig ankerbestemmingen (' + sinks.length + ' van minimaal ' + minSinks + ').');
@@ -103,8 +101,8 @@ function eisMiddelen({ sinks, sleutels, minSinks = 1 }) {
 async function kanAnkeren({ sinks, sleutels, boekId = null, minSinks = 1 }) {
   eisMiddelen({ sinks, sleutels, minSinks });
   teken({ formaat: 'rtg-auditanker-proef' }, sleutels);
-  const gelezen = (await leesSinks(sinks)).filter(g => g.lijst);
-  if (gelezen.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Van de ankerbestemmingen antwoorden er ' + gelezen.length + ', en ' + minSinks + ' zijn nodig.');
+  const alles = await leesSinks(sinks), gelezen = alles.filter(g => g.lijst);
+  if (gelezen.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Van de ankerbestemmingen antwoorden er ' + gelezen.length + ', en ' + minSinks + ' zijn nodig.' + stil(alles));
   const eerste = gelezen.flatMap(g => g.lijst)[0];
   const alle = verenig(gelezen, sleutels.publiek, boekId === null ? eerste && eerste.boekId : boekId);
   const nummer = alle.length ? alle[alle.length - 1].ankerNr + 1 : 1;
@@ -137,7 +135,7 @@ async function onderSlot(client, { sinks, sleutels, boekId, nu = Date.now(), min
   /* Eerst lezen, dan pas schrijven, bij genoeg bestemmingen. Anders krijgt vandaag de een
      en morgen de ander een eigen anker met hetzelfde nummer, als ze om de beurt weg zijn. */
   const bereikbaar = gelezen.filter(g => g.lijst).length;
-  if (bereikbaar < minSinks) throw fout('ANKER_NIET_WEGGEZET', 'Er is niets verankerd: van de bestemmingen antwoorden er ' + bereikbaar + ', en ' + minSinks + ' zijn nodig.');
+  if (bereikbaar < minSinks) throw fout('ANKER_NIET_WEGGEZET', 'Er is niets verankerd: van de bestemmingen antwoorden er ' + bereikbaar + ', en ' + minSinks + ' zijn nodig.' + stil(gelezen));
   const alle = verenig(gelezen, sleutels.publiek, boekId);
   await gelijkTrekken(gelezen, sleutels.publiek, alle);
   const laatste = alle[alle.length - 1] || null;
@@ -149,7 +147,7 @@ async function onderSlot(client, { sinks, sleutels, boekId, nu = Date.now(), min
   const uitslag = await Promise.allSettled(sinks.map(s => s.append(v)));
   const ontvangsten = uitslag.map((u, i) => ({ sink: sinks[i].naam, ok: u.status === 'fulfilled', ontvangst: u.status === 'fulfilled' ? u.value : String(u.reason && u.reason.message || u.reason) }));
   const gelukt = ontvangsten.filter(o => o.ok).length;
-  if (gelukt < minSinks) throw Object.assign(fout('ANKER_NIET_WEGGEZET', 'Anker ' + v.ankerNr + ' is niet weggezet: ' + gelukt + ' van minimaal ' + minSinks + ' bestemmingen namen het aan.'), { ontvangsten });
+  if (gelukt < minSinks) throw Object.assign(fout('ANKER_NIET_WEGGEZET', 'Anker ' + v.ankerNr + ' is niet weggezet: ' + gelukt + ' van minimaal ' + minSinks + ' bestemmingen namen het aan.' + waarom(ontvangsten.filter(o => !o.ok).map(o => [o.sink, o.ontvangst]))), { ontvangsten });
   await client.query('INSERT INTO auditboek_anker(anker_nr, nr, hash, tijd, verklaring, ontvangsten) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
     [v.ankerNr, top.nr, top.hash, v.tijd, kanoniek(v), JSON.stringify(ontvangsten)]);
   return { ankerNr: v.ankerNr, kop: top, ontvangsten, gelukt };

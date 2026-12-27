@@ -11,7 +11,7 @@ ROLLBACK_STATE="$ROOT/.rtg-live-rollback"
 COMPOSE="docker compose --env-file $LIVE_ENV -f $ROOT/docker-compose.yml -f $ROOT/docker-compose.live.yml"
 
 gebruik() {
-  echo "Gebruik: scripts/docker/live.sh check|deploy|owner|golive|status|probe|backup|rollback sha256:<digest>|restore <timestamp>|herstelproef <timestamp>|sleutelset <absolute lege map>"
+  echo "Gebruik: scripts/docker/live.sh check|deploy|owner|golive|status|probe|backup|rollback sha256:<digest>|restore <timestamp>|herstelproef <timestamp>|sleutelset <absolute lege map>|stop-app|start-app|beheer <kluisbeheer|opslagsleutel|sessiesleutel|bearercode-herseal> [opties]"
 }
 # De omgeving waarvoor de artefactketen (scripts/artefactketen.js) een besluit draagt.
 OMGEVING="${RTG_OMGEVING:-productie}"
@@ -103,6 +103,12 @@ hostpad() {
   [ -n "$hp_pad" ] || hp_pad="$2"
   case "$hp_pad" in ''|/*) ;; *) hp_pad="$ROOT/$hp_pad" ;; esac
   printf '%s\n' "$hp_pad"
+}
+
+# Beheer draait in het image dat live staat. Zonder uitrol is dat er niet, en dan zou
+# compose er zelf een willen bouwen.
+eis_release() {
+  [ -r "$STATE" ] || { echo "[live] er is op deze host nog geen release uitgerold" >&2; exit 78; }
 }
 
 # Alles wat een herstel nodig heeft, VOORDAT er iets stopt.
@@ -233,7 +239,11 @@ case "$opdracht" in
     # gewisseld is: de sleutels ontbreken, er antwoorden te weinig bestemmingen, er
     # staan ankers van een ander boek of sleutelpaar, of zijn Node is ouder dan 24.7.
     # Een rollback wacht hier met opzet niet op.
-    node scripts/auditboek.js kan-ankeren || {
+    # Alleen bij een eerste uitrol mag de database nog niet te bereiken zijn. NODE_ENV zet
+    # op de host dezelfde eisen als in de app, ook aan het aantal bestemmingen.
+    eerste_uitrol=""
+    [ -n "$vorig" ] || eerste_uitrol="--eerste-uitrol"
+    NODE_ENV=production node scripts/auditboek.js kan-ankeren ${eerste_uitrol:+"$eerste_uitrol"} || {
       echo "[live] deze host kan de uitrol straks niet in het auditboek verankeren; er is niets gewisseld" >&2; exit 78;
     }
     # Image-ID's zijn immutable; een verplaatste lokale tag kan hier niets meer
@@ -245,7 +255,7 @@ case "$opdracht" in
     if [ "$start_status" -eq 0 ] && wacht_ready && probe_lokaal; then
       printf '%s\n%s\n%s\n' "$kandidaat_id" "$kandidaat_backup_id" "$bewijs_pin" > "$STATE"
       echo "[live] klaar: $kandidaat ($kandidaat_id) op $APP_URL"
-      node scripts/artefactketen.js noteer-uitgevoerd --soort=promotie --omgeving="$OMGEVING" --auditboek || {
+      NODE_ENV=production node scripts/artefactketen.js noteer-uitgevoerd --soort=promotie --omgeving="$OMGEVING" --auditboek || {
         echo "[live] WAARSCHUWING-ALS-FOUT: de uitrol is gewisseld maar de uitgevoerd-regel kon niet in het auditboek; herstel dit vóór de volgende stap" >&2; exit 70;
       }
     else
@@ -611,7 +621,7 @@ case "$opdracht" in
     wacht_ready && probe_lokaal
     printf '%s\n%s\n%s\n' "$IMAGE" "$BACKUP_IMAGE" "$RTG_RELEASE_BEWIJS_SHA256" > "$STATE"
     echo "[live] volledige immutable rollbackset actief: $doel"
-    node scripts/artefactketen.js noteer-uitgevoerd --soort=rollback --omgeving="$OMGEVING" --auditboek || {
+    NODE_ENV=production node scripts/artefactketen.js noteer-uitgevoerd --soort=rollback --omgeving="$OMGEVING" --auditboek || {
       echo "[live] de rollback is uitgevoerd maar de uitgevoerd-regel kon niet in het auditboek; herstel dit eerst" >&2; exit 70;
     }
     ;;
@@ -695,6 +705,40 @@ case "$opdracht" in
       set -- "$@" --volume "$pad:/run/rtg-geheimen/${geheim%%=*}:ro"
     done
     compose run --rm --no-deps -T -e RTG_BACKUP_SLEUTELSET=/sleutelset "$@" backup
+    ;;
+  stop-app)
+    compose stop app
+    ;;
+  start-app)
+    # Ook na een andere sleutel in RTG_ENV_FILE: de app leest dat bestand bij elke start.
+    cd "$ROOT"
+    eis_release
+    compose up -d --no-build --no-deps app
+    wacht_ready || { echo "[live] de app werd niet ready; bekijk de logs" >&2; exit 1; }
+    echo "[live] de app draait weer"
+    ;;
+  beheer)
+    # De sleutelwissels uit DATALEK.md, in een losse container met de sleutels, de datamap
+    # en de database van de app. Alleen deze vier scripts en alleen deze opties: een sleutel
+    # op de opdrachtregel staat in de proceslijst en in de geschiedenis van de shell. De
+    # oude RTG_SECRET_KEY gaat daarom op naam mee, uit de omgeving van wie dit draait.
+    eis_release
+    shift
+    beheer_script="${1:-}"
+    case "$beheer_script" in
+      kluisbeheer|opslagsleutel|sessiesleutel|bearercode-herseal) shift ;;
+      *) gebruik; exit 64 ;;
+    esac
+    for optie in "$@"; do
+      case "$beheer_script $optie" in
+        "kluisbeheer --migreer"|"kluisbeheer --roteer"|"opslagsleutel --hersleutel"|"sessiesleutel --afronden") ;;
+        "bearercode-herseal --uitvoeren"|"bearercode-herseal --roteer"|"bearercode-herseal --controleer") ;;
+        "bearercode-herseal --bevestig=HERZEGEL-BEARERCODE-V2") ;;
+        *) echo "[live] onbekende optie voor $beheer_script; er is niets gedraaid. Zet een sleutel nooit op de opdrachtregel." >&2; exit 64 ;;
+      esac
+    done
+    compose run --rm --no-deps -T ${RTG_SECRET_KEY_OUD:+-e RTG_SECRET_KEY_OUD} app \
+      node "scripts/$beheer_script.js" "$@"
     ;;
   *) gebruik; exit 64 ;;
 esac

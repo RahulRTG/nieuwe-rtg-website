@@ -74,9 +74,12 @@ function httpSink(url, { token, timeoutMs = 5000 } = {}) {
   if (!/^https:\/\//.test(url) && !/^http:\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(url))
     throw new Error('Een anker-sink gaat alleen over https (of loopback voor een toets).');
   const kop = { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+  /* De limiet geldt voor het hele antwoord en wordt dus niet opgeruimd als de koppen er
+     zijn: maakAnker() wacht hierop met het ankerslot in de hand. Een token dat niet in een
+     kop past, zou letterlijk in de foutmelding van Headers komen. */
   const vraag = async (opties) => {
-    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), timeoutMs);
-    try { return await intern(url, { ...opties, headers: kop, signal: ac.signal }); } finally { clearTimeout(t); }
+    if (/[^\x20-\x7e]/.test(token || '')) throw new Error('RTG_AUDIT_ANKER_TOKEN bevat een teken dat niet in een kop past');
+    return intern(url, { ...opties, headers: kop, signal: AbortSignal.timeout(timeoutMs) });
   };
   return {
     soort: 'http', naam: 'http:' + new URL(url).host,
@@ -113,12 +116,9 @@ function geheugenSink(naamTekst = 'geheugen') {
 }
 
 /* Sinks uit de omgeving. Geen enkele = leeg; de aanroeper beslist wat dat betekent. */
-function sinksUitOmgeving(env = process.env) {
-  const uit = [];
-  for (const d of String(env.RTG_AUDIT_ANKER_DIRS || '').split(',').map(x => x.trim()).filter(Boolean)) uit.push(mapSink(d));
-  for (const u of String(env.RTG_AUDIT_ANKER_URLS || '').split(',').map(x => x.trim()).filter(Boolean))
-    uit.push(httpSink(u, { token: env.RTG_AUDIT_ANKER_TOKEN || '' }));
-  return uit;
-}
+const delen = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+const sinksUitOmgeving = (env = process.env) => [...delen(env.RTG_AUDIT_ANKER_DIRS).map(d => mapSink(d)),
+  ...delen(env.RTG_AUDIT_ANKER_URLS).map(u => httpSink(u, { token: env.RTG_AUDIT_ANKER_TOKEN || '' }))];
+const aantalInOmgeving = (env = process.env) => delen(env.RTG_AUDIT_ANKER_DIRS).length + delen(env.RTG_AUDIT_ANKER_URLS).length;
 
-module.exports = { mapSink, httpSink, geheugenSink, sinksUitOmgeving, naam };
+module.exports = { mapSink, httpSink, geheugenSink, sinksUitOmgeving, aantalInOmgeving, naam };

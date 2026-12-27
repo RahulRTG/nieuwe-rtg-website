@@ -75,6 +75,9 @@ module.exports = function maakWoordkluis({ crypto, accounts, bewerkCollectie, ve
     return rij.sleutel === zegelsleutel().merk ? 'goed' : 'andere-sleutel';
   }
 
+  // hoeveel leden hun woorden opnieuw moeten instellen na een andere RTG_SECRET_KEY (scripts/sessiesleutel.js)
+  const vervallen = kaart => Object.values(kaart || {}).filter(rij => soort(rij) === 'andere-sleutel').length;
+
   function omhul(rij) {
     const { sleutel, merk } = zegelsleutel();
     return { recept: RECEPT, sleutel: merk, at: rij.at, woorden: rij.woorden.map(w => ({
@@ -151,6 +154,6 @@ module.exports = function maakWoordkluis({ crypto, accounts, bewerkCollectie, ve
     return tel;
   }
 
-  return { lees, maak, weeg, migreer };
+  return { lees, maak, weeg, migreer, vervallen };
 };
 module.exports.AANTAL = AANTAL;

@@ -8,12 +8,15 @@
    - in de container komen de sleutels uit een gemount bestand (RTG_ENV_FILE);
    - staat RTG_VAULT_RING in de omgeving, dan telt een nieuwe vault.ring niet, en dat
      moet er staan voordat de app weer start;
+   - loopt RTG_VAULT_RING achter op vault.ring, of gaat er een rij niet open, dan komt er
+     geen nieuwe sleutel bij en valt er geen uit de ring;
    - wat een app intussen schrijft, blijft staan.
 
    MUTATIES die zijn gedraaid (LAT.md regel 2) en die elk een toets laten zakken: zonder
    sleutel doorgaan, met een vreemde sleutel doorgaan, de eigenaar van de datamap niet
    controleren, het geheimenbestand niet lezen, zwijgen over RTG_VAULT_RING, de oude
-   waarde uit de UPDATE.
+   waarde uit de UPDATE, een achterlopende ring niet weigeren, roteren met een onleesbare
+   rij, een sleutel uit vault.ring laten vallen.
 
    Draai los: node --test test/kluisbeheer.test.js */
 'use strict';
@@ -108,6 +111,56 @@ test('staat RTG_VAULT_RING in de omgeving, dan zegt het commando wat daarin moet
   assert.equal(nieuweRing.split(',').length, 3);
   assert.equal(naam(map, { RTG_VAULT_RING: nieuweRing }), 'Carla Cohen');
   for (const k of nieuweRing.split(',')) assert.ok(!tweede.tekst.includes(k), 'de uitvoer draagt een sleutel');
+});
+
+test('een achterlopende RTG_VAULT_RING gooit geen sleutel weg: het commando weigert, en het bestand houdt hem', t => {
+  const map = metLid(t), ringpad = path.join(map, 'vault.ring'), oud = { RTG_VAULT_RING: crypto.randomBytes(32).toString('hex') };
+  assert.equal(beheer(map, oud, '--roteer').status, 0);
+  const ring = fs.readFileSync(ringpad, 'utf8'), voor = kolommen(map);
+  assert.notEqual(naam(map, oud), 'Carla Cohen', 'de nieuwe ring is niet overgenomen, dus de naam gaat niet open');
+  // er komt een rij bij die onder de oude ring wel opengaat
+  const erbij = draai(map, ['-e', "const a=require('./server/accounts');a.init();a.createUser(" + JSON.stringify({ ...LID, email: 'dirk@voorbeeld.test', username: 'dirk', realName: 'Dirk Dam' }) + ').then(()=>process.exit(0))'], oud);
+  assert.equal(erbij.status, 0, erbij.tekst);
+
+  for (const args of [['--roteer'], ['--migreer'], []]) {
+    const r = beheer(map, oud, ...args);
+    assert.equal(r.status, 1, args + ': ' + r.tekst);
+    assert.match(r.tekst, /regel 1 van \S+vault\.ring staat niet in RTG_VAULT_RING; er is niets veranderd/);
+    assert.match(r.tekst, /^ +paste -sd, \S+vault\.ring$/m);
+    assert.equal(fs.readFileSync(ringpad, 'utf8'), ring, args + ': de ring is veranderd');
+    for (const k of ring.trim().split('\n')) assert.ok(!r.tekst.includes(k), 'de uitvoer draagt een sleutel');
+  }
+  assert.deepEqual(kolommen(map).slice(0, 1), voor);
+  // staat er in de omgeving iets wat het bestand niet kent, dan zou die opdracht het laten vallen
+  const meer = beheer(map, { RTG_VAULT_RING: crypto.randomBytes(32).toString('hex') + ',' + oud.RTG_VAULT_RING }, '--roteer');
+  assert.equal(meer.status, 1); assert.doesNotMatch(meer.tekst, /paste/); assert.match(meer.tekst, /laat staan wat er al in staat/);
+
+  const heel = { RTG_VAULT_RING: ring.trim().split('\n').join(',') };
+  assert.equal(beheer(map, heel, '--roteer').status, 0, 'met de hele ring gaat het door');
+  assert.equal(naam(map, { RTG_VAULT_RING: fs.readFileSync(ringpad, 'utf8').trim().split('\n').join(',') }), 'Carla Cohen');
+
+  // het tweede slot, los van het commando
+  const { lees, schrijf } = require('../server/accounts/ringbestand'), los = path.join(map, 'los.ring'), [a, b, c] = [1, 2, 3].map(n => Buffer.alloc(32, n));
+  schrijf(los, [a, b]); schrijf(los, [c, b]);
+  assert.equal(fs.readFileSync(los, 'utf8'), [c, b, a].map(k => k.toString('hex') + '\n').join(''));
+  fs.writeFileSync(los, 'stuk\n');
+  assert.throws(() => schrijf(los, [a]), /regel 1 is geen sleutel/);
+  assert.equal(fs.readFileSync(los, 'utf8'), 'stuk\n');
+  assert.deepEqual(lees(path.join(map, 'geen.ring'), a), [a]);
+});
+
+test('--roteer weigert zolang er een rij niet opengaat; --migreer laat die rij met rust', t => {
+  const map = metLid(t);
+  assert.equal(draai(map, ['-e', "const a=require('./server/accounts');a.init();a.createUser(" + JSON.stringify({ ...LID, email: 'dirk@voorbeeld.test', username: 'dirk' }) + ').then(()=>process.exit(0))']).status, 0);
+  const db = new DatabaseSync(path.join(map, 'rtg.db'));
+  db.exec('UPDATE users SET enc_name = (SELECT enc_name FROM users ORDER BY id LIMIT 1) WHERE id = (SELECT max(id) FROM users)');
+  db.close();
+  const voor = kolommen(map), r = beheer(map, {}, '--roteer');
+  assert.equal(r.status, 1); assert.match(r.uit, /LET OP: 1 rij\(en\) gaan met GEEN enkele sleutel open/);
+  assert.match(r.tekst, /GESTOPT: er komt geen nieuwe sleutel bij/);
+  assert.ok(!fs.existsSync(path.join(map, 'vault.ring')));
+  assert.match(beheer(map, {}, '--migreer').tekst, /na: +2 rijen/);
+  assert.deepEqual(kolommen(map), voor);
 });
 
 test('wat een app schrijft tussen het lezen en het herzegelen blijft staan', t => {

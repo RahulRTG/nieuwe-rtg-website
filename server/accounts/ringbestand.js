@@ -54,12 +54,23 @@ function lees(bestand, vault) {
   return uit;
 }
 
+/* De regelnummers uit het bestand waarvan de sleutel niet in `ring` zit. Dat kan alleen als
+   RTG_VAULT_RING voor het bestand gaat en achterloopt. */
+function mist(bestand, ring) {
+  return leesBestand(bestand).flatMap((k, i) => (ring.some(r => k.equals(r)) ? [] : [i + 1]));
+}
+
 /* Nieuwste sleutel eerst, hex per regel, rechten 600. Eerst een temp-bestand met
    fsync en dan een rename, zodat de ring nooit half op schijf staat -- de rotatie
    leunt erop dat dit KLAAR is voordat er ook maar een rij is hersleuteld (zie
-   ./onderhoud roteer). */
+   ./onderhoud roteer).
+
+   Een sleutel die al in het bestand staat, valt er NOOIT uit: er kunnen gegevens onder
+   liggen, en dit is dan de enige plek waar hij nog is. Hij komt achteraan. Is het bestand
+   niet te lezen, dan gaat er niets overheen. */
 function schrijf(bestand, ring) {
-  const tekst = ring.map(k => Buffer.from(k).toString('hex')).join('\n') + '\n';
+  const alles = ring.concat(leesBestand(bestand).filter(k => !ring.some(r => k.equals(Buffer.from(r)))));
+  const tekst = alles.map(k => Buffer.from(k).toString('hex')).join('\n') + '\n';
   const tmp = bestand + '.tmp';
   const fd = fs.openSync(tmp, 'w', 0o600);
   try { fs.writeFileSync(fd, tekst); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
@@ -67,4 +78,4 @@ function schrijf(bestand, ring) {
   try { fs.chmodSync(bestand, 0o600); } catch (e) {}
 }
 
-module.exports = { lees, schrijf };
+module.exports = { lees, schrijf, mist };

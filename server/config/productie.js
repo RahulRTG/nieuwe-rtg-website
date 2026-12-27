@@ -38,7 +38,7 @@ function keur(env, fouten, waarschuwingen) {
        tegen de GCM-tag. De afleiding zelf (server/kluis.js) blijft zoals hij is,
        want een andere maakt bestaande gegevens onleesbaar. */
     if (env.RTG_ENC_KEY && env.RTG_ENC_KEY.length < 32)
-      fouten.push('RTG_ENC_KEY is te kort: minstens 32 willekeurige tekens, en liefst 64 hex-tekens (openssl rand -hex 32). Draait deze installatie al op een kortere sleutel, vervang hem dan niet zomaar: de gegevens en back-ups zijn ermee versleuteld en er is nog geen opdracht die ze omsleutelt.');
+      fouten.push('RTG_ENC_KEY is te kort: minstens 32 willekeurige tekens, en liefst 64 hex-tekens (openssl rand -hex 32). Draait deze installatie al op een kortere sleutel, zet dan een nieuwe in RTG_ENC_KEY en de oude in RTG_ENC_RING, start, en zet daarna met de app stil alles over met npm run opslagsleutel -- --hersleutel (DATALEK.md, stap 1). Bewaar de oude sleutel: bestaande back-ups gaan nergens anders mee open.');
 
     /* 2b. De twee sleutels van de identiteitskluis MOETEN uit de omgeving komen.
 

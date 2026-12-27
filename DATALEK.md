@@ -54,11 +54,18 @@ Voor alle drie geldt:
 - **Wat al gekopieerd is, blijft leesbaar** met de oude sleutel. Vervangen
   beschermt alleen wat er vanaf nu staat. Neem dat mee in stap 3.
 - Draai de commando's in de omgeving van de app (dezelfde sleutels, datamap en
-  database) en als de gebruiker van de app. In Docker staat er
-  `docker compose run --rm app` voor, en `node scripts/<naam>.js` in plaats van
-  `npm run <naam> --`.
-- "App stil" is op **elke** server: `systemctl stop rtg` of
-  `docker compose stop app`.
+  database) en als de gebruiker van de app. Hoe dat gaat, en hoe de app stil gaat en
+  weer start, hangt af van de installatie. "App stil" is op **elke** server.
+
+  | | commando `npm run <naam> -- <optie>` wordt | app stil | app starten |
+  |---|---|---|---|
+  | Zonder Docker | `npm run <naam> -- <optie>` | `systemctl stop rtg` | `systemctl start rtg` |
+  | Publieke Docker-server (via `live.sh`) | `sh scripts/docker/live.sh beheer <naam> <optie>` | `sh scripts/docker/live.sh stop-app` | `sh scripts/docker/live.sh start-app` |
+  | Lokale Docker-installatie | `docker compose run --rm app node scripts/<naam>.js <optie>` | `docker compose stop app` | `docker compose up -d app` |
+
+  Gebruik op een publieke server nooit de kale `docker compose`: die mist het
+  uitgerolde image en de instellingen uit `deploy/live.env`. De secrets manager is
+  daar het bestand achter `RTG_ENV_FILE`, normaal `.env.productie`.
 - Een nieuwe sleutel maak je met `openssl rand -hex 32`.
 - Maak na elke wissel een nieuwe sleutelset (`npm run live:sleutelset`). De vorige
   kent de nieuwe sleutel niet, dus een back-up van vanaf nu gaat er niet mee open.
@@ -77,6 +84,12 @@ zich mee aanmelden. De andere twee openen alleen gegevens die hij al heeft.
    node scripts/bearercode-herseal.js --uitvoeren --roteer --bevestig=HERZEGEL-BEARERCODE-V2
    ```
 
+   Op de publieke Docker-server:
+
+   ```bash
+   sh scripts/docker/live.sh beheer bearercode-herseal --uitvoeren --roteer --bevestig=HERZEGEL-BEARERCODE-V2
+   ```
+
    Laat `RTG_BEARER_RING` daarna staan. Heb je hier geen tijd voor, sla het dan
    over: die codes gaan niet meer open en moeten opnieuw worden uitgegeven.
 2. App stil. Zet de nieuwe `RTG_SECRET_KEY` in de secrets manager.
@@ -89,10 +102,13 @@ zich mee aanmelden. De andere twee openen alleen gegevens die hij al heeft.
    unset RTG_SECRET_KEY_OUD
    ```
 
-   In Docker: `docker compose run --rm -e RTG_SECRET_KEY_OUD app node
+   Op de publieke Docker-server is de middelste regel
+   `sh scripts/docker/live.sh beheer sessiesleutel --afronden`; de oude sleutel gaat
+   vanzelf mee. Lokaal: `docker compose run --rm -e RTG_SECRET_KEY_OUD app node
    scripts/sessiesleutel.js --afronden`.
 4. Start de app. `npm run sessiesleutel` hoort te zeggen: "Niets staat dicht
-   door een andere sleutel".
+   door een andere sleutel". Daarboven staat hoeveel leden een nieuw codewoord of
+   nieuwe sleutelwoorden nodig hebben, en hoeveel schoolpeilingen gestopt zijn.
 
 | Wat eraan hangt | Na de wissel |
 |---|---|
@@ -101,12 +117,19 @@ zich mee aanmelden. De andere twee openen alleen gegevens die hij al heeft.
 | Nieuwe aanvragen, en het wissen van een account | Staan dicht tot stap 3. Een oud verzoek dat opnieuw wordt verstuurd, telt daarna als een tweede aanvraag |
 | Interne post (RTMAIL) | Oude berichten zijn geblokkeerd tot stap 3. Zonder de oude sleutel blijven ze dat |
 | Het stille codewoord | Slaat geen alarm meer. **Vraag de leden om een nieuw**; de app zegt het ook |
+| Inloggen met sleutelwoorden | Werkt niet meer. Het lid logt in met zijn wachtwoord en stelt de vier woorden opnieuw in |
+| Een lopend beraad | Een stem die al is uitgebracht telt mee, maar het lid ziet hem niet meer en kan hem niet meer wijzigen. Wie nog niet stemde, kan dat gewoon |
+| Een lopende schoolpeiling die al antwoorden had | Neemt geen antwoorden meer aan. De school zet een nieuwe uit |
 | Uitgegeven codes | Gaan niet meer open, behalve na stap 1 |
 | Links en codes die nog openstaan: e-mail bevestigen, een ander mailadres, een bezorgcode | Vervallen. Vraag een nieuwe aan |
 | Een beperking die een lid op een toestel zette | Geldt niet meer voor dat toestel. Het lid zet haar opnieuw |
 | Het merk van een werkruimte | Toont de standaardstijl tot je het op de technische pagina opnieuw zet |
 | Stadsdozen | Nemen geen update meer aan tot elke doos een nieuwe sleutel heeft (kantoor, Stad) |
 | Het auditanker, zonder eigen `RTG_ANKER_SIGN_KEY` | Geeft alarm, en de tweede machine weigert nieuwe blokken. Zet een eigen `RTG_ANKER_SIGN_KEY` en geef de ontvanger een nieuwe, lege `RTG_ANKER_MAP`. Bewaar de oude map: dat is het bewijs tot hier |
+
+Wat vervangen niet terugdraait: wie de oude sleutel **en** een kopie van de database
+heeft, kan uitrekenen wie wat stemde, ook in gesloten en gevoelige beraden, en kan
+gokken op de sleutelwoorden van leden. Neem dat mee in stap 3.
 
 #### `RTG_VAULT_KEY` -- opent namen, e-mail, telefoon en dossiers
 
@@ -122,7 +145,8 @@ daarheen over.
 2. Doe wat het commando daarna opsomt: een kopie van `vault.ring` bij de andere
    sleutels, en dezelfde ring op elke andere server. Staat `RTG_VAULT_RING` in de
    secrets manager, dan moet de nieuwe ring dáárin, want die gaat voor het
-   bestand. (Her)start de app, op elke server.
+   bestand. (Her)start de app, op elke server. In Docker staat `vault.ring` in het
+   volume van de app; `npm run live:sleutelset` neemt hem mee.
 3. **Met PostgreSQL is er dan nog niets overgezet.** Dat kan pas als elke server
    de ring heeft, anders leest er een zijn eigen leden niet meer. Draai nu, met de
    app aan, op elke server:
@@ -132,6 +156,10 @@ daarheen over.
    ```
 
 4. `npm run kluisbeheer` hoort te zeggen: "De kluis is rond".
+
+Het commando weigert `--roteer` als er een rij is die met geen enkele sleutel opengaat,
+en ook `--migreer` als `RTG_VAULT_RING` een sleutel uit `vault.ring` mist. Dan is meestal
+een eerdere rotatie niet overgenomen; het commando zegt wat er in `RTG_VAULT_RING` moet.
 
 Wat niet te vervangen is: de zoekcode waarmee een e-mailadres of telefoonnummer
 bij inloggen wordt gevonden. Die blijft aan `RTG_VAULT_KEY` hangen. Wie de oude

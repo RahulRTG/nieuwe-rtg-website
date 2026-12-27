@@ -5,6 +5,7 @@
 
 const OUD_MAILVELD = 'SMTP_' + 'HOST';
 const turn = require('./turn');
+const { isLoopback } = require('../lib/luisteradres');
 
 function keurCommunicatie(env, fouten, waarschuwingen, priveBeta) {
   /* mail.js leest SMTP_URL (of de afzonderlijke MAIL_DIRECT-route), niet het
@@ -21,6 +22,10 @@ function keurCommunicatie(env, fouten, waarschuwingen, priveBeta) {
   if (env.SMTP_URL && env.MAIL_PROVIDER_DKIM !== '1' && !(env.DKIM_PRIVATE_KEY && env.MAIL_DOMEIN)) {
     waarschuwingen.push('RTG ondertekent smarthost-mail niet zelf met DKIM. Bevestig dat de SMTP-provider DKIM met uitlijning op MAIL_FROM zet, of configureer MAIL_DOMEIN en DKIM_PRIVATE_KEY.');
   }
+  /* Zonder sleutel praat de IMAP-poort plat (opzet/luister-poorten.js). Op deze machine
+     mag dat, achter een doorgeefluik; op een netwerk leest iedereen de post mee. */
+  if (env.IMAP_POORT && !isLoopback(env.IMAP_HOST || '127.0.0.1') && !(env.IMAP_KEY && env.IMAP_CERT))
+    fouten.push('IMAP luistert op ' + env.IMAP_HOST + ' zonder sleutel, dus onversleuteld op een netwerk. Zet IMAP_KEY en IMAP_CERT, of laat IMAP_HOST weg en zet er een doorgeefluik met TLS voor.');
   const publiekeDomeinen=[env.RTG_MAIL_PUBLIEK_BASIS, env.RTF_MAIL_PUBLIEK_DOMEIN]
     .filter(Boolean).map(x => String(x).toLowerCase().replace(/^\.+|\.+$/g, ''));
   if (publiekeDomeinen.length) {

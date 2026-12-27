@@ -6,16 +6,18 @@
    regels aan en geeft regels terug, en doet dit bestand het saaie deel:
    verbinden, regels knippen, en de deur dichtdoen.
 
-   ZONDER TLS-SLEUTEL PRAAT HIJ PLAT. Dat wordt niet verstopt: er staat een
-   waarschuwing in het log bij het starten, en de kop van server/server.js zegt
-   dat hij dan alleen achter een eigen doorgeefluik hoort. Een mailpoort die
-   stilzwijgend onversleuteld luistert, is precies hoe wachtwoorden over een
-   kantoornetwerk gaan zwerven. */
+   ZONDER TLS-SLEUTEL PRAAT HIJ PLAT, en dan logt alleen iemand op deze machine
+   nog in: een doorgeefluik dat hier de TLS afhandelt. Wie van een andere machine
+   komt, hoort dat inloggen uit staat (./imap.js). Een mailpoort die stilzwijgend
+   onversleuteld luistert, is precies hoe wachtwoorden over een kantoornetwerk
+   gaan zwerven. Staat hij zonder sleutel op een netwerk, dan start de app in
+   productie niet (config/productie-communicatie.js). */
 'use strict';
 const net = require('net');
 const tls = require('tls');
 const maakGesprek = require('./imap');
 const tlsBeleid = require('./lib/tls-beleid');
+const { isLoopback } = require('./lib/luisteradres');
 
 const CRLF = '\r\n';
 
@@ -30,15 +32,15 @@ module.exports = (opties) => {
   const gesprek = maakGesprek(opties);
 
   /* De server. `tlsOpties` met een sleutel en certificaat maakt er IMAPS van;
-     zonder draait hij plat, en dat hoort alleen achter een eigen doorgeefluik.
-     Er wordt niet gedaan alsof plat veilig is. Met TLS geldt hetzelfde beleid als
-     op de voordeur: over deze lijn gaat bij elke inlog een apparaatsleutel die
-     een half jaar tot een jaar geldig is. */
+     zonder draait hij plat. Met TLS geldt hetzelfde beleid als op de voordeur:
+     over deze lijn gaat bij elke inlog een apparaatsleutel die een half jaar tot
+     een jaar geldig is. */
   function start() {
     const onConn = (sok) => {
       sok.setEncoding('utf8');
       let buf = '';
-      const s = gesprek.sessie((tekst) => { try { sok.write(tekst); } catch (e) {} });
+      const peer = String(sok.remoteAddress || '').replace(/^::ffff:/, '');
+      const s = gesprek.sessie((tekst) => { try { sok.write(tekst); } catch (e) {} }, { plat: !sok.encrypted && !isLoopback(peer) });
       sok.write('* OK RTG Mail IMAP klaar' + CRLF);
       sok.on('data', async (stuk) => {
         buf += stuk;

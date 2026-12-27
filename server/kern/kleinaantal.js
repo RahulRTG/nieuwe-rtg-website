@@ -16,7 +16,7 @@
      hetzelfde: `vanaf` en `nogGeen`;
    - een draaiboekregel met maar een paar klanten erin, of juist erbuiten. Valt alleen
      Anna erin, dan zegt 0 dat zij niet aangemeld is en "minder dan 5" dat zij het wel
-     is. Daar staat helemaal geen aantal (./marketing/draaiboeken.js `aantalDicht`), ook
+     is. Daar staat helemaal geen aantal (./marketing/draaiboekregels.js `aantalDicht`), ook
      niet bij de mailing die eruit voortkomt: `mailing`.
 
    EN HET GETAL IS VAN GISTEREN. De zaak ziet elke bon en elke reservering met codenaam

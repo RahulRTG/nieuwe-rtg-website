@@ -17,7 +17,7 @@
    aantal (./kleinaantal.js). Geen adres, geen leesstand.
 
    HET AANTAL KAN DICHT ZIJN. Raakt de regel van een draaiboek te weinig klanten, dan
-   wijst elk aantal er een aan (./marketing/draaiboeken.js `aantalDicht`). Of dat zo
+   wijst elk aantal er een aan (./marketing/draaiboekregels.js `aantalDicht`). Of dat zo
    was, weet alleen het moment van versturen; daarom draagt elk bericht van zo'n
    mailing het merk `aantalDicht`, en is een bericht ermee genoeg om de hele regel
    dicht te houden. De ontvanger krijgt het merk niet te zien (./rtmail.js `pub`).

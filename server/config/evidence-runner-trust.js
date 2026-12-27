@@ -50,7 +50,7 @@ function laad(root, version) {
   try {
     anker = trust.leesAnker(root, { ...CONTRACT, publicFile:relatief,
       hybride:{ ...CONTRACT.hybride, publicFile:relatief.replace(/\.pub$/, '.mldsa87.pub') } }, 'RUNNER');
-  } catch (e) { throw new Error('het gepinde runner-vertrouwensanker ontbreekt of is ongeldig: ' + relatief); }
+  } catch (e) { throw new Error('het gepinde runner-vertrouwensanker ontbreekt of is ongeldig: ' + relatief + '. ' + e.message); }
   if (!anker.hybride && fs.readdirSync(path.join(root, 'deploy')).some(naam => TWEEDE_ANKER.test(naam)))
     throw new Error('runnerversie ' + versie + ' heeft alleen een Ed25519-anker, terwijl een andere versie er twee heeft; terug kan niet');
   // Het hele anker, niet de losse sleutel: verifieer() moet weten of er twee nodig zijn.

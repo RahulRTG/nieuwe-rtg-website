@@ -86,6 +86,8 @@ if (require.main === module) {
     console.log('Commit: ' + (rapport.commit || 'onbekend'));
     console.log('Bewijs SHA-256: ' + rapport.bewijsSha256);
     for (const b of rapport.blokkades) console.error('✗ ' + b);
+    // Een anker dat niet deugt, houdt elke vrijgave tegen; hier staat dan welk bestand het is.
+    if (rapport.handtekeningen.fout) console.error('✗ ' + rapport.handtekeningen.fout);
     if (rapport.handtekeningen.gat) console.log('LET OP: ' + rapport.handtekeningen.gat + '.');
     if (rapport.PRODUCTION_STATUS === 'READY_ZONDER_RAIL')
       console.log('Beperkte release: geen kaartrail. Promotie vraagt RTG_PROMOTION_CONFIRM=PROMOVEER-ZONDER-RAIL-<commit12>.');

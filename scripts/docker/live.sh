@@ -230,8 +230,9 @@ case "$opdracht" in
       --backup-id="$kandidaat_backup_id" --pin="$bewijs_pin" --omgeving="$OMGEVING" || exit 65
     # Na de wissel hoort deze uitrol verankerd in het auditboek te komen (hieronder).
     # Kan deze host geen anker zetten, dan blijkt dat hier en niet pas als er al
-    # gewisseld is: de sleutels ontbreken, er antwoorden te weinig bestemmingen, of
-    # zijn Node is ouder dan 24.7. Een rollback wacht hier met opzet niet op.
+    # gewisseld is: de sleutels ontbreken, er antwoorden te weinig bestemmingen, er
+    # staan ankers van een ander boek of sleutelpaar, of zijn Node is ouder dan 24.7.
+    # Een rollback wacht hier met opzet niet op.
     node scripts/auditboek.js kan-ankeren || {
       echo "[live] deze host kan de uitrol straks niet in het auditboek verankeren; er is niets gewisseld" >&2; exit 78;
     }

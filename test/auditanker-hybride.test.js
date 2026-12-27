@@ -13,8 +13,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { controleerLijst, teken, kanAnkeren: probeer, FORMAAT } = require('../server/kern/auditboek/anker');
-const { geheugenSink } = require('../server/kern/auditboek/ankersink');
+const { controleerLijst, teken, ankerHash, kanAnkeren: probeer, FORMAAT } = require('../server/kern/auditboek/anker');
+const { geheugenSink, mapSink } = require('../server/kern/auditboek/ankersink');
 const { DOMEIN, laadPubliek, laadSleutels } = require('../server/kern/auditboek/sleutels');
 const { kanoniek } = require('../server/kern/auditboek/regel');
 const { keurAuditboek } = require('../server/config/productie-auditboek');
@@ -141,7 +141,7 @@ test('de productiekeuring leest beide sleutels echt, en weigert elke private sle
 /* ---- voor de wissel vragen of het anker straks lukt ------------------------ */
 function ankerplek(t) {
   const m = map(t), sl = nieuw(), dirs = ['s1', 's2'].map(d => path.join(m, d));
-  return { m, dirs, env: { PATH: process.env.PATH, ...publiekeEnv(m, sl), ...sl.geheimen, RTG_AUDIT_ANKER_DIRS: dirs.join(','), RTG_AUDIT_ANKER_MIN_SINKS: '2' } };
+  return { m, dirs, env: { PATH: process.env.PATH, ...publiekeEnv(m, sl), ...sl.geheimen, DATABASE_URL: 'postgresql://rtg@127.0.0.1:1/geen', RTG_AUDIT_ANKER_DIRS: dirs.join(','), RTG_AUDIT_ANKER_MIN_SINKS: '2' } };
 }
 const kanAnkeren = env => {
   const r = spawnSync(process.execPath, [path.join(BRON, 'scripts/auditboek.js'), 'kan-ankeren'], { env, encoding: 'utf8' });
@@ -151,7 +151,8 @@ const kanAnkeren = env => {
 test('kan-ankeren probeert het echt: sleutels, Node en bestemmingen, zonder iets weg te zetten', async t => {
   const { dirs, env } = ankerplek(t), zonder = (...namen) => Object.fromEntries(Object.entries(env).filter(([n]) => !namen.includes(n)));
   const goed = kanAnkeren(env);
-  if (KAN_TEKENEN) assert.deepEqual([goed.status, goed.bereikbaar], [0, 2]);
+  // Bij een eerste uitrol draait de database nog niet: dan blijft alleen het boek open, en dat staat er.
+  if (KAN_TEKENEN) assert.deepEqual([goed.status, goed.bereikbaar, goed.volgende, goed.boek], [0, 2, 1, 'niet nagekeken: ECONNREFUSED']);
   else assert.deepEqual([goed.status, goed.fout], [1, 'HYBRIDE_RUNTIME']);
   assert.equal(kanAnkeren(zonder('RTG_AUDIT_ANKER_SIGN_KEY', 'RTG_AUDIT_ANKER_SIGN_KEY_PQ')).fout, 'ANKER_GEEN_SLEUTEL');
   const half = kanAnkeren(zonder('RTG_AUDIT_ANKER_SIGN_KEY_PQ'));
@@ -159,11 +160,52 @@ test('kan-ankeren probeert het echt: sleutels, Node en bestemmingen, zonder iets
   assert.deepEqual(dirs.map(d => fs.existsSync(d)), [false, false], 'er is niets weggezet');
   const sl = nieuw(), proef = prive => probeer({ sinks: [geheugenSink()], sleutels: { publiek: sl.publiek, prive } });
   if (!KAN_TEKENEN) return assert.rejects(proef(sl.prive), isRuntimeWeigering);
-  assert.deepEqual(await proef(sl.prive), { bereikbaar: 1 });
+  assert.equal(kanAnkeren(zonder('DATABASE_URL')).fout, 'AUDIT_NIET_VASTGELEGD', 'zonder database komt er straks geen regel en dus geen anker');
+  assert.deepEqual(await proef(sl.prive), { bereikbaar: 1, volgende: 1 });
   await assert.rejects(proef(nieuw().prive), /horen niet bij de vaste publieke sleutels/);
   fs.writeFileSync(dirs[1], 'geen map');
   const weg = kanAnkeren(env);
   assert.deepEqual([weg.status, weg.fout], [1, 'ANKER_TE_WEINIG_SINKS']); assert.match(weg.bericht, /antwoorden er 1, en 2 zijn nodig/);
+});
+
+test('kan-ankeren zegt nee als er al ankers staan die maakAnker niet kan voortzetten', async t => {
+  if (!KAN_TEKENEN) return assert.throws(() => teken({}, nieuw()), isRuntimeWeigering);
+  const { dirs, env } = ankerplek(t), sl = laadSleutels(env);
+  const zet = (sleutels, boekId, n = 1) => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
+    let vorige = null;
+    return (async () => { for (let nr = 1; nr <= n; nr++) {
+      vorige = teken({ formaat: FORMAAT, boekId, ankerNr: nr, vorigeAnkerHash: vorige && ankerHash(vorige), kop: { nr, hash: 'a' }, tijd: '2026-01-01T00:00:00.000Z' }, sleutels);
+      for (const d of dirs) await mapSink(d).append(vorige);
+    } })(); };
+  await zet(sl, 'boek', 3);
+  assert.deepEqual([kanAnkeren(env).status, kanAnkeren(env).volgende], [0, 4], 'een eigen reeks loopt gewoon door');
+  const proef = boekId => probeer({ sinks: dirs.map(d => mapSink(d)), sleutels: sl, minSinks: 2, boekId });
+  assert.equal((await proef('boek')).volgende, 4);
+  await assert.rejects(proef('ander'), e => e.code === 'ANKER_NIET_WEGGEZET' && /Anker 1 is bij 0 bestemmingen weg te zetten, en 2 zijn nodig/.test(e.message));
+  await assert.rejects(proef(''), e => e.code === 'ANKER_NIET_WEGGEZET', 'de database kent nog geen boek, dus deze ankers zijn van een ander');
+  await zet(nieuw(), 'boek');
+  const vreemd = kanAnkeren(env);
+  assert.deepEqual([vreemd.status, vreemd.fout], [1, 'ANKER_NIET_WEGGEZET'], 'ankers van een ander sleutelpaar');
+  const uitslag = uitrol(t, env);
+  assert.equal(uitslag.status, 78); assert.doesNotMatch(uitslag.aanroepen, /^docker compose .* up -d --no-build /m);
+  assert.deepEqual(dirs.map(d => fs.readdirSync(d).length), [1, 1], 'er is niets weggezet');
+});
+
+test('een ankermap waar niet geschreven mag worden, telt niet als bestemming', t => {
+  const { m, dirs } = ankerplek(t), dir = path.join(m, 'dicht');
+  fs.mkdirSync(dir);
+  // root mag overal schrijven; het kind legt dat eerst af, zodat de rechten iets zeggen.
+  const r = spawnSync(process.execPath, ['-e', `const { mapSink } = require(process.argv[1]), s = mapSink(process.argv[2]), nieuw = mapSink(process.argv[2] + '/nog/niet');
+    const uit = [s.schrijfbaar(), nieuw.schrijfbaar()];
+    require('fs').chmodSync(process.argv[2], 0o555);
+    if (process.getuid() === 0) process.setuid(65534);
+    uit.push(s.schrijfbaar(), nieuw.schrijfbaar());
+    s.append({ ankerNr: 1 }).then(() => uit.push('geschreven'), e => uit.push(e.code)).then(() => console.log(JSON.stringify(uit)));`,
+  path.join(BRON, 'server/kern/auditboek/ankersink.js'), dir], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(r.stdout || 'null'), [true, true, false, false, 'EACCES'], r.stderr);
+  if (!KAN_TEKENEN) return;
+  const sl = nieuw(), dicht = { ...mapSink(dirs[0]), schrijfbaar: () => false };
+  return assert.rejects(probeer({ sinks: [dicht, geheugenSink()], sleutels: sl, minSinks: 2 }), e => e.code === 'ANKER_NIET_WEGGEZET' && /niet schrijfbaar/.test(e.message));
 });
 
 /* Het echte live.sh als proces. Docker en de andere poorten zeggen hier ja; de vraag

@@ -28,12 +28,19 @@ const RUNNER = /^evidence-runner-(v[1-9][0-9]{0,3})\.pub$/;
 // lstat en niet exists: een link die nergens heen wijst, staat er ook.
 const staatEr = (root, rel) => Boolean(fs.lstatSync(path.join(root, rel), { throwIfNoEntry:false }));
 
-/* Per rol het algoritme waaronder zij nu tekent, en het gat in woorden. */
+/* Waarmee iedere ondertekenaar nu tekent, en het gat in woorden. De meetrunner hoort
+   erbij: zijn handtekening staat onder het externe dossier. Zonder runneranker is er
+   geen runner, en dat is geen gat. `fout` noemt elk anker dat er staat en niet deugt. */
 function handtekeningen(root) {
+  const uit = { rollen:null, meetrunner:null }, gaten = [], fouten = [];
   try {
     const ankers = trust.anchors(root);
-    return { rollen:Object.fromEntries(Object.entries(ankers).map(([naam, a]) => [naam, a.algoritme])), gat:trust.gat(ankers) };
-  } catch (e) { return { rollen:null, gat:'', fout:e.message }; }
+    uit.rollen = Object.fromEntries(Object.entries(ankers).map(([naam, a]) => [naam, a.algoritme]));
+    gaten.push(trust.gat(ankers));
+  } catch (e) { fouten.push(e.message); }
+  const runner = meetrunner(root);
+  if (runner) { uit.meetrunner = runner.algoritme; gaten.push(runner.gat); fouten.push(runner.fout); }
+  return { ...uit, gat:gaten.filter(Boolean).join('; '), ...(fouten.some(Boolean) ? { fout:fouten.filter(Boolean).join(' ') } : {}) };
 }
 /* `wie` is een lijst [naam, vingerafdrukken]. */
 function gedeeldeSleutels(wie) {
@@ -51,6 +58,16 @@ function nieuwsteRunner(root) {
   const versies = namen.map(n => RUNNER.exec(n)).filter(Boolean).map(m => m[1]);
   return versies.sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))[0] || null;
 }
+/* De nieuwste versie van de meetrunner, of null als er geen is. */
+function meetrunner(root) {
+  const versie = nieuwsteRunner(root);
+  if (!versie) return null;
+  try {
+    const { anker } = runnerTrust.laad(root, versie);
+    return { versie, anker, algoritme:anker.algoritme, fout:'',
+      gat:anker.hybride ? '' : 'de externe meetrunner ' + versie + ' tekent nog alleen met Ed25519 (zie deploy/EVIDENCE-RUNNER.md)' };
+  } catch (e) { return { versie, anker:null, algoritme:null, gat:'', fout:e.message }; }
+}
 
 /* Alle tweede ankers die ooit in deze geschiedenis gecommit zijn. `null` met een
    reden als dat niet te zien is: dan is er niets vastgesteld, ook geen "in orde". */
@@ -58,7 +75,9 @@ function ooitGecommit(root) {
   const git = (...a) => cp.spawnSync('git', a, { cwd:root, encoding:'utf8', maxBuffer:16 * 1024 * 1024 });
   const ondiep = git('rev-parse', '--is-shallow-repository');
   if (ondiep.error || ondiep.status !== 0) return { paden:null, reden:'er is hier geen git-geschiedenis' };
-  const uit = git('log', '--full-history', '--no-renames', '--diff-filter=A', '--format=', '--name-only', 'HEAD', '--', 'deploy/*' + TWEEDE);
+  // -m: zonder die vlag toont git van een samenvoeging geen bestanden, en een anker dat
+  // pas IN de samenvoeging ontstond, heeft er dan nooit gestaan.
+  const uit = git('log', '--full-history', '-m', '--no-renames', '--diff-filter=A', '--format=', '--name-only', 'HEAD', '--', 'deploy/*' + TWEEDE);
   if (uit.status !== 0) return { paden:null, reden:'de git-geschiedenis is niet te lezen' };
   return { paden:[...new Set(uit.stdout.split('\n').filter(Boolean))],
     reden:ondiep.stdout.trim() === 'true' ? 'de git-geschiedenis is hier afgekapt' : '' };
@@ -86,22 +105,17 @@ function stand(root) {
   const klachten = [], meldingen = [], wie = [], rollen = Object.values(trust.ROLES);
   const aanwezig = rollen.some(r => staatEr(root, r.publicFile) || staatEr(root, r.hybride.publicFile));
   if (aanwezig) {
-    const nu = handtekeningen(root);
-    if (nu.fout) klachten.push(nu.fout);
-    else for (const [naam, anker] of Object.entries(trust.anchors(root))) wie.push([naam, anker.vingerafdrukken]);
-    if (nu.gat) meldingen.push(nu.gat);
+    try {
+      const ankers = trust.anchors(root);
+      for (const [naam, anker] of Object.entries(ankers)) wie.push([naam, anker.vingerafdrukken]);
+      meldingen.push(trust.gat(ankers));
+    } catch (e) { klachten.push(e.message); }
   }
   if (staatEr(root, trust.ROLES.BUILD.hybride.publicFile)) klachten.push(...workflowKlachten(root));
 
-  const runner = nieuwsteRunner(root), ooit = ooitGecommit(root);
-  let runnerHybride = true;
-  if (runner) {
-    try {
-      const { anker } = runnerTrust.laad(root, runner);
-      runnerHybride = anker.hybride; wie.push(['de meetrunner ' + runner, anker.vingerafdrukken]);
-    } catch (e) { klachten.push(e.message); }
-    if (!runnerHybride) meldingen.push('de externe meetrunner ' + runner + ' tekent nog alleen met Ed25519 (zie deploy/EVIDENCE-RUNNER.md)');
-  }
+  const runner = meetrunner(root), ooit = ooitGecommit(root), half = runner && runner.anker && !runner.anker.hybride;
+  if (runner) { klachten.push(runner.fout); meldingen.push(runner.gat); }
+  if (runner && runner.anker) wie.push(['de meetrunner ' + runner.versie, runner.anker.vingerafdrukken]);
   if (auditSleutels.BESTANDEN.some(rel => staatEr(root, rel))) {
     const { publiek, reden } = auditSleutels.laadPubliek({}, root);
     if (publiek) wie.push(['het auditanker', publiek.sleutels]);
@@ -113,10 +127,10 @@ function stand(root) {
     if (!staatEr(root, rel) && staatEr(root, eerste))
       klachten.push(rel + ' is weggehaald terwijl ' + eerste + ' er nog staat: dan telt een handtekening weer alleen. Zet het terug of vervang het (deploy/TRUST.md)');
   }
-  if (!runnerHybride && (ooit.paden || []).some(rel => RUNNER.test(path.basename(rel).replace(TWEEDE, '.pub'))))
-    klachten.push('de externe meetrunner ' + runner + ' heeft alleen een Ed25519-anker, terwijl een eerdere versie er twee had');
+  if (half && (ooit.paden || []).some(rel => RUNNER.test(path.basename(rel).replace(TWEEDE, '.pub'))))
+    klachten.push('de externe meetrunner ' + runner.versie + ' heeft alleen een Ed25519-anker, terwijl een eerdere versie er twee had');
   if (ooit.reden) meldingen.push(ooit.reden + ': of er ooit een tweede anker is weggehaald, is niet na te gaan');
-  return { aanwezig, klachten, meldingen };
+  return { aanwezig, klachten:klachten.filter(Boolean), meldingen:meldingen.filter(Boolean) };
 }
 
 module.exports = { handtekeningen, stand, stappenZonder };

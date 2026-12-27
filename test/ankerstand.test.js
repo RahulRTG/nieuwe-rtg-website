@@ -64,6 +64,18 @@ test('een gecommit tweede anker mag vervangen worden en niet verdwijnen', t => {
   assert.match(stand(root).klachten.join(), klacht);
 });
 
+/* Git toont van een samenvoeging uit zichzelf geen bestanden. */
+test('ook een tweede anker dat pas in een samenvoeging ontstond, mag niet verdwijnen', t => {
+  const { root, leg, zet, weg, git } = boom(t), rel = TWEEDE('BUILD'), hoofd = git('branch', '--show-current').trim();
+  git('checkout', '--quiet', '-b', 'zij'); zet('zij.txt', 'zij'); leg();
+  git('checkout', '--quiet', hoofd); zet('hoofd.txt', 'hoofd'); leg();
+  git('-c', 'user.name=Ankerstand', '-c', 'user.email=ankerstand@example.invalid', 'merge', '--quiet', '--no-commit', '--no-ff', 'zij');
+  zet(rel, losAnker()); leg();
+  assert.equal(git('rev-list', '--min-parents=2', '--count', 'HEAD').trim(), '1', 'het anker hoort in een echte samenvoeging te ontstaan');
+  weg(rel); leg();
+  assert.match(stand(root).klachten.join(), /release-sleutel\.mldsa87\.pub is weggehaald/);
+});
+
 /* Git noemt dat een verplaatsing en geen toevoeging; het anker heeft er wel gestaan. */
 test('ook een tweede anker dat door hernoemen ontstond, mag niet verdwijnen', t => {
   const { root, leg, zet, weg, git } = boom(t), rel = TWEEDE('EVIDENCE');
@@ -166,10 +178,18 @@ test('ook een secret boven de stappen telt, en een leeg secret niet', () => {
 
 // Wat er op het scherm komt, staat in test/signing-repetitie.test.js, als proces.
 test('het rapport van de productiestatus noemt per rol waarmee zij tekent', t => {
-  const { root, keys } = boom(t), { maak } = require('../scripts/productie-status');
+  const { root, keys, zet } = boom(t), { maak } = require('../scripts/productie-status');
   fs.mkdirSync(path.join(root, 'test'));
   assert.deepEqual(maak(root).handtekeningen, { rollen:{ BUILD:'ed25519', EVIDENCE:'ed25519', PROMOTION:'ed25519' },
-    gat:'nog alleen Ed25519, zonder ML-DSA-87-anker: BUILD, EVIDENCE, PROMOTION (zie deploy/TRUST.md)' });
+    meetrunner:null, gat:'nog alleen Ed25519, zonder ML-DSA-87-anker: BUILD, EVIDENCE, PROMOTION (zie deploy/TRUST.md)' });
   tweedeAnkers(root, keys);
   assert.equal(maak(root).handtekeningen.gat, '');
+  // Drie rollen met twee sleutels, en een meetrunner met een: dan is er nog een gat.
+  zet('deploy/evidence-runner-v1.pub', pem(ed25519().publicKey));
+  assert.deepEqual([maak(root).handtekeningen.meetrunner, maak(root).handtekeningen.gat],
+    ['ed25519', 'de externe meetrunner v1 tekent nog alleen met Ed25519 (zie deploy/EVIDENCE-RUNNER.md)']);
+  zet('deploy/evidence-runner-v1.mldsa87.pub', losAnker());
+  assert.deepEqual([maak(root).handtekeningen.meetrunner, maak(root).handtekeningen.gat], ['ed25519+ml-dsa-87', '']);
+  zet('deploy/evidence-runner-v1.mldsa87.pub', '');
+  assert.match(maak(root).handtekeningen.fout, /ML-DSA-87-vertrouwensanker is ongeldig: evidence-runner-v1\.mldsa87\.pub/);
 });

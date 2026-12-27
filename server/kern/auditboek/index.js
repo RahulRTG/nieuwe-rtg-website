@@ -28,6 +28,8 @@ const { verifieer } = require('./verifieer');
 const { snoei, BEWAARDAGEN } = require('./bewaring');
 const { sinksUitOmgeving } = require('./ankersink');
 
+const NIET_BEREIKBAAR = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH']);
+
 function boekInstellingen(env = process.env) {
   const prod = env.NODE_ENV === 'production';
   return { url: env.RTG_AUDIT_DATABASE_URL || env.DATABASE_URL || '',
@@ -68,7 +70,14 @@ function maak({ pool, env = process.env, sinks, sleutels } = {}) {
       return { ...regel, ankerNr: anker.ankerNr };
     },
     async anker(opties = {}) { const id = await klaar(); return ankerMod.maakAnker({ pool: p(), sinks: bestemmingen(), sleutels: ondertekenaar(), boekId: id, minSinks: cfg.minSinks, ...opties }); },
-    async kanAnkeren() { return ankerMod.kanAnkeren({ sinks: bestemmingen(), sleutels: ondertekenaar(), minSinks: cfg.minSinks }); },
+    /* Voor een uitrol draait de database soms nog niet; compose start haar pas bij de
+       wissel. Alleen dan mag het boek onbekend blijven, en dat staat in de uitslag. */
+    async kanAnkeren() {
+      let id = null, boek = 'nagekeken';
+      try { id = await schema.leesBoekId(p()); }
+      catch (e) { if (!NIET_BEREIKBAAR.has(e.code)) throw e; boek = 'niet nagekeken: ' + e.code; }
+      return { ...await ankerMod.kanAnkeren({ sinks: bestemmingen(), sleutels: ondertekenaar(), boekId: id, minSinks: cfg.minSinks }), boek };
+    },
     async verifieer(opties = {}) {
       await klaar();
       return verifieer({ pool: p(), sinks: bestemmingen(), sleutels: lezer(), minSinks: cfg.minSinks,

@@ -46,6 +46,14 @@ function mapSink(dir) {
       try { const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) { /* map-fsync is best-effort */ }
       return naam(v.ankerNr);
     },
+    /* Zou append() hier een bestand kunnen maken? append() maakt de map zelf aan, dus een
+       map die er nog niet is telt zoals de eerste map erboven die er wel is. */
+    schrijfbaar() {
+      for (let d = path.resolve(dir); ; d = path.dirname(d)) {
+        try { fs.accessSync(d, fs.constants.W_OK | fs.constants.X_OK); return true; }
+        catch (e) { if (e.code !== 'ENOENT') return false; }
+      }
+    },
     async list() {
       let namen;
       try { namen = fs.readdirSync(dir); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }

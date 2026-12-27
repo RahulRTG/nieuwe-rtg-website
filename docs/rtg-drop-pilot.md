@@ -436,3 +436,12 @@ HTTP, sessie-/Link-authenticatie en Consent. Logs buiten de checkout:
 
 Nog geen COPY-browserbewijs, fysieke crash-/herstelproef, multi-instance
 uitvoeringskwalificatie, algemene bestandsexport of afgeronde RXP-fase.
+
+De serverketen staat in `a8ab2e008c`; `1051524d7d` controleert na de byteopslag
+opnieuw sessie, schakelaar en verval vóór publicatie van het ontvangende item.
+De gerichte foutinjectie-/domeinronde haalde 22/22
+(`rtg-drop-copy-effect-boundary-final.log`). De echte PostgreSQL-ronde is op
+deze bron opnieuw uitgevoerd: 11/11 (`rtg-drop-copy-pg-boundary.log`). Na
+hergeneratie van de broninventarissen slaagden de statische huisregels en
+77/77 inventaris-/modulegrenstests (`rtg-drop-copy-house-final.log`). Geen
+overslaan; de bredere releasepoorten blijven open.

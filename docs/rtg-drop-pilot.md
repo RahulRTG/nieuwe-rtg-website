@@ -7,6 +7,45 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-retrybinding bij de bestaande accounteigenaar
+
+Vanaf basis `87f8d0d7cac5e6b77e859c29dc2c9d77c51d5e5f` vereisen prepare,
+offer, accept en revoke een Idempotency-Key van 16–100 toegestane tekens.
+De server bindt die aan het account, de geverifieerde sessie, de vaste route
+en alle velden en types van de requestbody. Alleen veldvolgorde is irrelevant.
+De gesloten, platte pilotschema's gebruiken een gesorteerde veldtuple; dit
+is geen claim over algemene JSON-canonicalisatie of RFC 8785-interoperabiliteit.
+De client hergebruikt operationId bij prepare en intentId op de overige routes.
+
+Een succesvolle opdracht bewaart uitsluitend sleutel- en bodydigest plus actie
+op hetzelfde intentobject, atomair met de domeinwijziging en bestaande bon.
+Een andere body onder dezelfde sleutel geeft 409. Een gelijke retry voert
+steeds het bestaande contract opnieuw uit: actuele autorisatie, revisie,
+verval, vlag en intrekking blijven beslissend. Er is geen antwoordcache,
+extra grant, tabel of auditautoriteit. Nieuwe sleutelaliassen op een bestaand
+succes maken geen tweede domeinaudit. Mislukte opdrachten reserveren geen
+sleutel. Bindingen worden niet gewist of uit een ring verdrongen.
+
+Pilotbudget: maximaal 32 gewone bindingsrecords en twee gereserveerde
+intrekkingsrecords per intent. Vol betekent 503 voor een nieuwe binding;
+bestaande sleutels blijven bruikbaar. De eerste intrekking houdt ruimte,
+ook bij een vol gewoon budget en uitgeschakelde pilot. Status blijft zonder
+mutatiesleutel leesbaar. Bestaande intents zonder bindingsrecords blijven
+herkenbaar; hun eerste succesvolle HTTP-mutatie legt de binding vast.
+Dit wijzigt niet stil het schema of de bevestigingsdigest van oude intenties.
+
+De gerichte service-/HTTP-/controllerketen slaagt 34/34 zonder skips
+(`rtg-drop-workspace-retry-boundaries.log`). De echte HTTP-proef herstart het
+proces op dezelfde synthetische accountopslag en controleert blijvende
+sleutelconflicten, dubbele bevestiging, geen disclosure van drafts, intrekking
+en uitloggen. Serviceproeven controleren quota, voorrang van autorisatie,
+geen dubbele audit en rollback van de volledige accountstaat bij opslagfout.
+De opslagfixture gebruikt nu ook de werkelijke retrybinder binnen de bestaande
+PostgreSQL-accounttransactie en slaagt 6/6 zonder skips
+(`rtg-drop-workspace-retry-pg-final.log`): de nieuwe binding deelt rollback
+en commit met bon, owneraudit en collectie. Na retry staat precies één
+acceptatiebinding opgeslagen. Gedeelde HTTP-autorisatie blijft ongekwalificeerd.
+
 ### PostgreSQL-accountgrens voor CONTINUITY: schrijvers en lezers
 
 Vanaf basis `45fc5e144462c23698f0c46255e3392c5bef6054` bindt de bestaande

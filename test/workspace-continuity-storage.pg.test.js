@@ -42,15 +42,20 @@ test('CONTINUITY checkpoint, receipt, revocation and owner audit share the Postg
     for (const action of ['prepare', 'offer', 'accept', 'revoke', 'read', 'status']) app.post('/' + action, async (req, res) => {
       const c = { key: 'user-' + userId, sid: ['accept', 'read'].includes(action) ? target : source };
       const result = accounts.wijzigWorkspaceContinuity(userId, md => {
+        const retry = require('../server/kern/workspace-continuity-retry')(md, c, action, req.body, req.get('Idempotency-Key'));
+        if (retry.error) return { bewaar: false, waarde: retry };
         const before = JSON.stringify(md.interface.continuityIntents);
         const value = contract.execute(md, c, action, req.body);
+        if (value.error) return { bewaar: false, waarde: value };
         const changed = before !== JSON.stringify(md.interface.continuityIntents);
+        const recorded = retry.record(value);
+        if (recorded.error) return { bewaar: false, waarde: recorded };
         if (changed) {
           const audit = require('../server/kern/workspace-audit').noteer(md, { action: 'workspace.continuity.' + action,
             owner: 'workspace', phase: 'completed', workspaceId: value.intentId }, c.key, new Date().toISOString());
           assert.equal(audit.error, undefined);
         }
-        return { bewaar: changed, waarde: value };
+        return { bewaar: changed || recorded.changed, waarde: value };
       });
       if (!result.error && ['prepare', 'offer', 'accept', 'revoke'].includes(action)) {
         db.data.bewijs = (db.data.bewijs || []).concat([{ action, intentId: result.intentId }]); context.noteerSave();
@@ -60,7 +65,8 @@ test('CONTINUITY checkpoint, receipt, revocation and owner audit share the Postg
     const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     const base = 'http://127.0.0.1:' + server.address().port;
     const post = async (action, body = {}, status = 200) => {
-      const r = await fetch(base + '/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch(base + '/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json',
+        'Idempotency-Key': body.operationId || body.intentId || randomUUID() }, body: JSON.stringify(body) });
       const value = await r.json(); assert.equal(r.status, status, JSON.stringify(value)); return value;
     };
     const row = async () => (await store.pool.query('SELECT id, member_state FROM users WHERE id=$1', [userId])).rows[0];
@@ -97,6 +103,7 @@ test('CONTINUITY checkpoint, receipt, revocation and owner audit share the Postg
         assert.deepEqual(await post('accept', confirm(offered)), accepted);
         const md = await saved();
         assert.deepEqual(md.interface.continuityIntents[draft.intentId].receipt, accepted.receipt);
+        assert.equal(md.interface.continuityIntents[draft.intentId].requests.filter(e => e.action === 'accept').length, 1);
         const audit = require('../server/kern/workspace-audit').lees(md);
         assert.equal(audit.filter(x => x.action === 'workspace.continuity.accept').length, 1);
       });

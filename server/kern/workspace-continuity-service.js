@@ -4,12 +4,13 @@
 const create = require('./workspace-continuity-contract');
 const { hash, clone, fail, ID } = require('./workspace-continuity-schema');
 const audit = require('./workspace-audit');
+const bindRetry = require('./workspace-continuity-retry');
 const klok = require('../lib/klok');
 const localPilot = () => ['test', 'development'].includes(process.env.NODE_ENV) &&
   !process.env.DATABASE_URL && !process.env.PG_URL;
 const enabled = () => localPilot() && process.env.RTG_DROP_CONTINUITY_PILOT === '1';
 module.exports = ({ accounts, sessieregister }) => {
-  async function execute({ token, session, authority }, action, body) {
+  async function execute({ token, session, authority, idempotencyKey }, action, body) {
     const management = ['status', 'revoke', 'list'].includes(action);
     if (!management && !enabled()) return fail(403, 'continuity_disabled');
     try {
@@ -23,7 +24,8 @@ module.exports = ({ accounts, sessieregister }) => {
       if (!['prepare', 'list'].includes(action)) {
         if (typeof body?.intentId !== 'string' || !ID.test(body.intentId)) return fail(400, 'continuity_invalid_input');
         const row = state.interface?.continuityIntents?.[body.intentId];
-        if (!row || row.owner !== context.key || ![row.sourceSession, row.targetSession].includes(actor.sid))
+        if (!row || row.owner !== context.key || ![row.sourceSession, row.targetSession].includes(actor.sid) ||
+          (row.state === 'DRAFT' && row.sourceSession !== actor.sid))
           return fail(404, 'continuity_unavailable');
         source = clone(row.sourceReference || null);
       }
@@ -42,16 +44,21 @@ module.exports = ({ accounts, sessieregister }) => {
           const target = sessieregister?.lees(row.targetSession);
           return !!target && target.lidKey === c.key && !accounts.sessieIngetrokken(row.targetSession);
         };
+        if (!authorize(context, action, null)) return { bewaar: false, waarde: fail(403, 'continuity_denied') };
+        const retry = bindRetry(md, context, action, body, idempotencyKey);
+        if (retry.error) return { bewaar: false, waarde: retry };
         const before = hash(md.interface?.continuityIntents || null);
         const value = create({ authorize, enabled }).execute(md, context, action, body);
         if (value.error) return { bewaar: false, waarde: value };
         const changed = before !== hash(md.interface?.continuityIntents || null);
+        const recorded = retry.record(value);
+        if (recorded.error) return { bewaar: false, waarde: recorded };
         if (changed) {
           const noted = audit.noteer(md, { action: 'workspace.continuity.' + action, owner: 'workspace',
             phase: 'completed', workspaceId: value.intentId }, context.key, klok.datum().toISOString());
           if (noted.error) throw new Error('continuity_audit_unavailable');
         }
-        return { bewaar: changed, waarde: value };
+        return { bewaar: changed || recorded.changed, waarde: value };
       });
     } catch (_) { return fail(503, 'continuity_unavailable'); }
   }

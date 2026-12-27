@@ -8,6 +8,7 @@ module.exports = ({ app, auth, accounts, sessieregister }) => {
     res.set('Cache-Control', 'no-store');
     const requestPath = req.path;
     const result = await service.execute({ token: bearerVan(req),
+      idempotencyKey: req.get('Idempotency-Key'),
       session: req.session, authority: () => req.lidAuthority?.(requestPath) === true }, action, req.body);
     if (result.error) res.type('application/problem+json');
     res.status(result.error ? result.status : 200).json(result);

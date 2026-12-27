@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5761 |
-| servermodules (`server/**/*.js`) | 5422 |
+| servermodules (`server/**/*.js`) | 5444 |
 | routebestanden (`server/routes/**`) | 710 |
-| kernmodules (`server/kern/**`) | 3409 |
+| kernmodules (`server/kern/**`) | 3414 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 490 |
-| toetsbestanden (`test/*.test.js`) | 3296 |
+| toetsbestanden (`test/*.test.js`) | 3357 |
 | schermtoetsen (`test/*.e2e.js`) | 539 |
 
 ## 2. De weg van een verzoek
@@ -111,6 +111,7 @@ kernlaag6
 kernlaag6b
 kernlaag7
 kernlaag7b
+stemgeheim-overgang
 start
 afsluiters
 backup
@@ -176,8 +177,8 @@ save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplie
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)
 payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)
 loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7) naamAuth(7)
-sseToSupplier(7) zwaarbewijs(6) veilig(6) notifySupplier(6) talen(6) tweefactor(5)
-sessieregister(5) kluisAuth(5) tenant(5) logInlog(5) afdelingen(5) boardroomBaas(5)
+sseToSupplier(7) logInlog(6) zwaarbewijs(6) veilig(6) notifySupplier(6) talen(6)
+tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5) boardroomBaas(5)
 overheid(5) sseToCustomer(5)
 ```
 

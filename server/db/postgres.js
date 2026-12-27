@@ -129,7 +129,7 @@ async function voerStartPostgres(voorGereed, generatie) {
       schrijfLokaleSnapshotStil();
       const ext = state.getExternCb(); if (ext) ext();
     } else if (db.writable) {
-      opslag.leesLokaleSnapshot({ streng: true }); // sleutel kwijt? dan niet zaaien
+      opslag.leesLokaleSnapshot({ streng: true }); // sleutel mist: niet zaaien
       await opstartPg.flush(state.getRuweData(), true);
     }
     controleer(); await tx.vensterTopUp(pgLog); controleer();

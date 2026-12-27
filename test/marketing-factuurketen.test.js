@@ -94,3 +94,20 @@ test('een oud voorstel dat "zonder btw" zei, wordt niet stil inclusief geboekt',
   assert.match(JSON.stringify(r.body), /inclusief btw/, 'de reden staat erbij');
   assert.equal(await tel(), voor, 'er is niets geboekt');
 });
+
+test('een betaaltermijn is geen aantal, en een omschrijving zonder btw is op de balie niet goed te keuren', async () => {
+  const zaak = await inlog('KIKUNOI');
+  const opdracht = (zin) => vraag('/api/supplier/marketing/finance/factuur', { opdracht: 'maak een factuur voor Gouden Vos, ' + zin }, zaak);
+  const v = (await opdracht('advies a 500 euro, te betalen binnen 30 dagen')).body.voorstel;
+  assert.match(v.concept, /\nAantal: 1\nPrijs per stuk inclusief btw: 500,00\nTotaal inclusief btw: 500,00$/, 'geen 30 x 500');
+  for (const zin of ['3 uur advies voor 240 euro totaal', 'advies 80 euro excl. 21% btw']) {
+    const r = await opdracht(zin);
+    assert.equal(r.status, 400, zin); assert.match(r.body.error, /Schrijf het zo|inclusief btw/, zin);
+  }
+  const tel = async () => (await post('/api/supplier/facturen/mijn', {}, zaak)).stats.verkocht, voor = await tel();
+  const na = (await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: v.concept.replace(/Omschrijving: .*/, 'Omschrijving: advies excl. 21% btw'), versie: v.versie }, zaak)).voorstel;
+  const nee = await vraag('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: na.versie }, zaak);
+  assert.equal(nee.status, 422, JSON.stringify(nee.body).slice(0, 200));
+  assert.match(JSON.stringify(nee.body), /in de omschrijving staat/);
+  assert.equal(await tel(), voor, 'er is niets geboekt');
+});

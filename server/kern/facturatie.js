@@ -40,7 +40,7 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
   const deelLoket = require('./facturatie/loket')(ctx);
   Object.assign(ctx, deelLoket);
   const { store, nummer, standaardBtw, verwerkRegels, boek, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast } = deelMotor;
-  const { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, bedragUit, aantalUit, codenaamUit, ai } = deelLoket;
+  const { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, ai } = deelLoket;
 
   function boekInBundel(data) {
     // Deze ingang stelt meldingen uit; zonder duurzame buitenste bundel is

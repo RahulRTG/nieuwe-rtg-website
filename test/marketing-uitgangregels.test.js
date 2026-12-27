@@ -119,6 +119,10 @@ test('8. een factuurplan dat niet te boeken is, is niet goed te keuren; het tota
   assert.match(R.netjes('factuur', goed.replace('Aantal: 2', 'Aantal: 3')), /Totaal inclusief btw: 37,50$/);
   assert.equal(past('facturen', goed.replace('Aantal: 2', 'Aantal: twee'), 'factuur'), false);
   assert.match(R.past(v('facturen', 'gewoon een zin', 'factuur'))[0].regel, /niet te boeken/);
+  /* De manager kan de omschrijving wijzigen; een prijs zonder btw komt daar niet alsnog door. */
+  for (const o of ['consult excl. 21% btw', 'consult, btw komt er nog bij', 'consult netto']) {
+    assert.match(String((R.past(v('facturen', goed.replace(/Omschrijving: .*/, 'Omschrijving: ' + o), 'factuur'))[0] || {}).regel), /niet te boeken: in de omschrijving staat ".*inclusief btw/, o);
+  }
   assert.equal(R.netjes('factuur', 'gewoon een zin'), 'gewoon een zin');
   assert.equal(R.netjes('post', 'x\n\n'), 'x\n\n');
 });

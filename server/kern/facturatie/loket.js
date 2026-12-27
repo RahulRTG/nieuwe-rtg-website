@@ -108,8 +108,6 @@ module.exports = (ctx) => {
   }
 
   /* ---- de AI-factuurtool ---- */
-  /* De lezers van gewone taal wonen in ./plan.js, gedeeld met de marketingbalie. */
-  const { bedragUit, aantalUit, codenaamUit } = PLAN;
   async function ai(ctx, opdracht, aiAan) {
     opdracht = scho(opdracht, 400);
     if (!opdracht) return { antwoord: 'Vraag iets over uw facturen, of zeg bijv. "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".' };
@@ -141,5 +139,5 @@ module.exports = (ctx) => {
     if (ctx.supplierCode) return { antwoord: 'U heeft ' + set.stats.verkocht + ' facturen verstuurd (omzet EUR ' + set.stats.omzet.toFixed(2) + ', btw EUR ' + set.stats.btwAfdracht.toFixed(2) + '). Zeg "maak een factuur voor ..." om er een te maken.' };
     return { antwoord: 'U heeft ' + set.telling + ' facturen ontvangen, samen EUR ' + set.besteed.toFixed(2) + '. Tik een factuur aan om de PDF te downloaden.' };
   }
-  return { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, bedragUit, aantalUit, codenaamUit, ai };
+  return { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, ai };
 };

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T16:50:41.585Z",
-  "commit": "0e3e698ab",
+  "op": "2026-12-27T17:21:25.883Z",
+  "commit": "a5c712b14",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -352,6 +352,7 @@
     "server/db/trust-evidence-state.js",
     "server/db/tx/boekingenbron.js",
     "server/db/tx/collecties.js",
+    "server/db/tx/herschrijf.js",
     "server/db/tx/index.js",
     "server/db/tx/ledger.js",
     "server/db/tx/namen.js",
@@ -1010,6 +1011,7 @@
     "server/kern/care/opslag.js",
     "server/kern/care/pakketbetaal.js",
     "server/kern/care/vastleggen.js",
+    "server/kern/care/vergeten.js",
     "server/kern/care/wachtlijst.js",
     "server/kern/care/zaak.js",
     "server/kern/carriereledger/deel.js",
@@ -1662,6 +1664,7 @@
     "server/kern/homekit.js",
     "server/kern/homemerken.js",
     "server/kern/horeca.js",
+    "server/kern/horeca/aankomstvergeten.js",
     "server/kern/horeca/bar.js",
     "server/kern/horeca/bezorglaag.js",
     "server/kern/horeca/bezorgovergang.js",
@@ -1683,6 +1686,7 @@
     "server/kern/horeca/happy.js",
     "server/kern/horeca/kaart.js",
     "server/kern/horeca/keukenlaag.js",
+    "server/kern/horeca/navraag.js",
     "server/kern/horeca/offline.js",
     "server/kern/horeca/pas-gereed.js",
     "server/kern/horeca/pas.js",
@@ -3628,6 +3632,7 @@
     "server/kern/tafeldek.js",
     "server/kern/tafelticket.js",
     "server/kern/tafelwensen.js",
+    "server/kern/tafelwensen/vergeten.js",
     "server/kern/tenant/beweringen.js",
     "server/kern/tenant/bewijs-sla.js",
     "server/kern/tenant/bewijs.js",
@@ -3741,6 +3746,7 @@
     "server/kern/vergeten.js",
     "server/kern/vergeten/account.js",
     "server/kern/vergeten/anoniem.js",
+    "server/kern/vergeten/bestellingen.js",
     "server/kern/vergeten/betaalsporen.js",
     "server/kern/vergeten/bytes.js",
     "server/kern/vergeten/doorgang.js",
@@ -3753,6 +3759,7 @@
     "server/kern/vergeten/rest.js",
     "server/kern/vergeten/sporen.js",
     "server/kern/vergeten/zaakboeken.js",
+    "server/kern/vergeten/zaakrij.js",
     "server/kern/vergeten/zaken.js",
     "server/kern/vertegenwoordiging/acties.js",
     "server/kern/vertegenwoordiging/bevoegdheden.js",
@@ -4645,6 +4652,7 @@
     "server/opzet/veiligadres.js",
     "server/opzet/veiligheidstoegang.js",
     "server/opzet/vergeetrest.js",
+    "server/opzet/vergeettransacties.js",
     "server/opzet/verzoekframe-winkel.js",
     "server/opzet/verzoekframe.js",
     "server/opzet/verzoekketen.js",
@@ -5596,7 +5604,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5825,6 +5832,7 @@
     "server/kern/stuur/gevolgcontract",
     "server/kern/stuur/menstaal.json",
     "server/kern/systeemwetten",
+    "server/kern/tafelwensen",
     "server/kern/tenant",
     "server/kern/theater",
     "server/kern/thuis",
@@ -5860,7 +5868,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -5949,24 +5956,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
-    },
-    {
-     "pad": "server/data/backups"
-    },
-    {
-     "pad": "server/data/backups/2026-12-27"
-    },
-    {
-     "pad": "server/data/journaal"
-    },
-    {
-     "pad": "server/data/quarantaine"
-    },
-    {
-     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -6632,6 +6621,9 @@
      "pad": "server/kern/systeemwetten"
     },
     {
+     "pad": "server/kern/tafelwensen"
+    },
+    {
      "pad": "server/kern/tenant"
     },
     {
@@ -6732,12 +6724,6 @@
     },
     {
      "pad": "server/opzet"
-    },
-    {
-     "pad": "server/opzet/data"
-    },
-    {
-     "pad": "server/opzet/data/theater"
     },
     {
      "pad": "server/papieren"

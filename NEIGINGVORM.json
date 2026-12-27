@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T16:50:56.223Z",
-    "commit": "0e3e698ab",
+    "op": "2026-12-27T17:21:43.971Z",
+    "commit": "a5c712b14",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -20,11 +20,6 @@
         ".ontwerp/foundationos/Main.dc.html",
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
-        ".release/afbouw-afloop.json",
-        ".release/afbouw-slot/eigenaar.json",
-        ".release/golive-bewijs.json",
-        ".release/productie-status.json",
-        ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",
         "AANROEPGRAAF.json",
@@ -3981,6 +3976,7 @@
         "server/db/trust-evidence-state.js",
         "server/db/tx/boekingenbron.js",
         "server/db/tx/collecties.js",
+        "server/db/tx/herschrijf.js",
         "server/db/tx/index.js",
         "server/db/tx/ledger.js",
         "server/db/tx/namen.js",
@@ -4639,6 +4635,7 @@
         "server/kern/care/opslag.js",
         "server/kern/care/pakketbetaal.js",
         "server/kern/care/vastleggen.js",
+        "server/kern/care/vergeten.js",
         "server/kern/care/wachtlijst.js",
         "server/kern/care/zaak.js",
         "server/kern/carriereledger/deel.js",
@@ -5294,6 +5291,7 @@
         "server/kern/homekit.js",
         "server/kern/homemerken.js",
         "server/kern/horeca.js",
+        "server/kern/horeca/aankomstvergeten.js",
         "server/kern/horeca/bar.js",
         "server/kern/horeca/bezorglaag.js",
         "server/kern/horeca/bezorgovergang.js",
@@ -5315,6 +5313,7 @@
         "server/kern/horeca/happy.js",
         "server/kern/horeca/kaart.js",
         "server/kern/horeca/keukenlaag.js",
+        "server/kern/horeca/navraag.js",
         "server/kern/horeca/offline.js",
         "server/kern/horeca/pas-gereed.js",
         "server/kern/horeca/pas.js",
@@ -7264,6 +7263,7 @@
         "server/kern/tafeldek.js",
         "server/kern/tafelticket.js",
         "server/kern/tafelwensen.js",
+        "server/kern/tafelwensen/vergeten.js",
         "server/kern/tenant/beweringen.js",
         "server/kern/tenant/bewijs-sla.js",
         "server/kern/tenant/bewijs.js",
@@ -7377,6 +7377,7 @@
         "server/kern/vergeten.js",
         "server/kern/vergeten/account.js",
         "server/kern/vergeten/anoniem.js",
+        "server/kern/vergeten/bestellingen.js",
         "server/kern/vergeten/betaalsporen.js",
         "server/kern/vergeten/bytes.js",
         "server/kern/vergeten/doorgang.js",
@@ -7389,6 +7390,7 @@
         "server/kern/vergeten/rest.js",
         "server/kern/vergeten/sporen.js",
         "server/kern/vergeten/zaakboeken.js",
+        "server/kern/vergeten/zaakrij.js",
         "server/kern/vergeten/zaken.js",
         "server/kern/vertegenwoordiging/acties.js",
         "server/kern/vertegenwoordiging/bevoegdheden.js",
@@ -8282,6 +8284,7 @@
         "server/opzet/veiligadres.js",
         "server/opzet/veiligheidstoegang.js",
         "server/opzet/vergeetrest.js",
+        "server/opzet/vergeettransacties.js",
         "server/opzet/verzoekframe-winkel.js",
         "server/opzet/verzoekframe.js",
         "server/opzet/verzoekketen.js",
@@ -12941,6 +12944,7 @@
         "test/verdiepende-appflows.test.js",
         "test/verdiepende-schermen.e2e.js",
         "test/vergeten-account-grens.test.js",
+        "test/vergeten-bestellingen.test.js",
         "test/vergeten-eigen-reis.test.js",
         "test/vergeten-eigen-route.test.js",
         "test/vergeten-eigen.test.js",
@@ -13579,6 +13583,7 @@
         "server/kern/stuur",
         "server/kern/stuur/gevolgcontract",
         "server/kern/systeemwetten",
+        "server/kern/tafelwensen",
         "server/kern/tenant",
         "server/kern/theater",
         "server/kern/thuis",
@@ -13638,12 +13643,6 @@
         },
         {
           "pad": ".ontwerp/foundationos"
-        },
-        {
-          "pad": ".release"
-        },
-        {
-          "pad": ".release/afbouw-slot"
         },
         {
           "pad": "artifacts"
@@ -14918,6 +14917,9 @@
           "pad": "server/kern/systeemwetten"
         },
         {
+          "pad": "server/kern/tafelwensen"
+        },
+        {
           "pad": "server/kern/tenant"
         },
         {
@@ -15018,12 +15020,6 @@
         },
         {
           "pad": "server/opzet"
-        },
-        {
-          "pad": "server/opzet/data"
-        },
-        {
-          "pad": "server/opzet/data/theater"
         },
         {
           "pad": "server/papieren"
@@ -15267,7 +15263,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2731,
+        "plekken": 2732,
         "domeinen": 449,
         "alsVeld": 331,
         "vrij": false,
@@ -15282,7 +15278,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2303,
+        "plekken": 2304,
         "domeinen": 542,
         "alsVeld": 159,
         "vrij": false,
@@ -15312,8 +15308,8 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1691,
-        "domeinen": 395,
+        "plekken": 1698,
+        "domeinen": 397,
         "alsVeld": 304,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15357,7 +15353,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 859,
+        "plekken": 863,
         "domeinen": 299,
         "alsVeld": 44,
         "vrij": false,
@@ -15366,6 +15362,21 @@
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACADEMY.md",
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
+        ]
+      },
+      {
+        "naam": "signaal",
+        "plekken": 681,
+        "domeinen": 262,
+        "alsVeld": 54,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".github",
+          "A11Y-INGELOGD.json",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
           "ACTIVERING.json",
           "AFBOUWPROGRAMMA.md"
         ]
@@ -15386,21 +15397,6 @@
         ]
       },
       {
-        "naam": "signaal",
-        "plekken": 679,
-        "domeinen": 261,
-        "alsVeld": 54,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".github",
-          "A11Y-INGELOGD.json",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACTIVERING.json",
-          "AFBOUWPROGRAMMA.md"
-        ]
-      },
-      {
         "naam": "voorkeur",
         "plekken": 505,
         "domeinen": 204,
@@ -15417,8 +15413,8 @@
       },
       {
         "naam": "zekerheid",
-        "plekken": 448,
-        "domeinen": 189,
+        "plekken": 447,
+        "domeinen": 188,
         "alsVeld": 32,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15507,7 +15503,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2351,
+      "vormenTotaal": 2352,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

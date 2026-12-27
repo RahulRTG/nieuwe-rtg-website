@@ -8,9 +8,11 @@
    DE DEELCODES GAAN MEE. Zo'n code werkt tot een jaar, en al die tijd kon een vreemde nog lezen
    wat hij over zichzelf had opgeschreven. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 
 module.exports = ({ db }) => function carriereVergeet(key) {
-  const ledgers = db.data.carriereLedger, delen = db.data.carriereDelen;
+  const tak = doorgang(db);
+  const ledgers = tak('carriereLedger'), delen = tak('carriereDelen');
   if (ledgers) delete ledgers[key];
   if (Array.isArray(delen)) for (let i = delen.length - 1; i >= 0; i--) if (delen[i] && delen[i].issuer === key) delen.splice(i, 1);
 };

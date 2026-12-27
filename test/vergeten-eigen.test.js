@@ -34,7 +34,8 @@ const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 function laag(data) {
   const db = { data: { cvs: {}, live: {}, notifications: {}, ...data } }, seinen = [];
   const kern = { db, save() {}, crypto, schoon: (t, n) => String(t == null ? '' : t).trim().slice(0, n || 200),
-    sseToCustomer: (wie, soort, wat) => seinen.push([wie, soort, wat]) };
+    sseToCustomer: (wie, soort, wat) => seinen.push([wie, soort, wat]),
+    sseToSupplier: (code, soort, wat) => seinen.push(['zaak:' + code, soort, wat]) };
   const eigen = require(path.join(S, 'kern', 'vergeten', 'eigen'))({ db, kern });
   const wis = (key = W, codenaam = NW, teWissen = new Set()) => { eigen.wisEigen(key, () => {}, teWissen, codenaam); return teWissen; };
   return { db, eigen, wis, seinen };
@@ -182,8 +183,29 @@ zet('residentie',
   { suites: { [W]: {}, [B]: {} }, wie: { [NW]: W, [NB]: B }, kamers: { ['suite:' + NW]: {}, ['suite:' + NB]: { leden: { [W]: 1, [B]: 1 }, chat: [null, { codenaam: NW, tekst: 'Dag' }] }, stuk: null }, potjes: { salon: { spelers: [null, { key: W }] }, ['suite:' + NB]: { spelers: [{ key: B }] } }, paren: { [W]: B, [B]: W }, paarVerzoek: { [C]: { van: W }, [B]: { van: C } } },
   { suites: { [B]: {} }, wie: { [NB]: B }, kamers: { ['suite:' + NB]: { leden: { [B]: 1 }, chat: [null, { codenaam: WEG, tekst: 'Dag' }] }, stuk: null }, potjes: { ['suite:' + NB]: { spelers: [{ key: B }] } }, paren: {}, paarVerzoek: { [B]: { van: C } } });
 
+// waar een zaak of een vriend haar nog zag staan: haar plek, een gedeelde rekening, een makelaar, een wachtlijst
+zet('locatieDelen',
+  [null, { id: 'd1', key: W, supplierCode: 'KIKUNOI', codenaam: NW, status: 'actief' }, { id: 'd2', key: B, supplierCode: 'KIKUNOI', codenaam: NB, status: 'actief' }, { id: 'd3', key: W, supplierCode: 'FUEGO', status: 'gestopt' }],
+  [null, { id: 'd2', key: B, supplierCode: 'KIKUNOI', codenaam: NB, status: 'actief' }]);
+zet('zorgInzageStil', { [W + '|KIKUNOI']: 1, [B + '|KIKUNOI']: 2 }, { [B + '|KIKUNOI']: 2 });
+const deel = (key, paid) => ({ key, bedrag: 12, paid });
+zet('splitsen',
+  [null, { id: 's1', van: W, vanCodenaam: NW, totaal: 36, delen: [null, deel(B, true), deel(C, false)] }, { id: 's2', van: W, vanCodenaam: NW, delen: [deel(B, false)] }, { id: 's3', van: B, vanCodenaam: NB, delen: [deel(W, true), deel(C, false)] }, { id: 's4', van: C }],
+  [null, { id: 's1', van: null, vanCodenaam: WEG, totaal: 36, delen: [deel(B, true)] }, { id: 's3', van: B, vanCodenaam: NB, delen: [deel(null, true), deel(C, false)] }, { id: 's4', van: C }]);
+const kijker = (key, codename, extra) => ({ key, codename, supplierCode: 'MARE', ...extra }), weg = (extra) => kijker(null, WEG, extra);
+zet('bezichtigingen',
+  [null, kijker(W, NW, { ref: 'v1', wens: 'met rolstoel', status: 'bevestigd', moment: dag(3) + 'T11:00', keyless: { code: '123456' } }), kijker(W, NW, { ref: 'v2', wens: 'ochtend', status: 'aangevraagd' }),
+    kijker(W, NW, { ref: 'v3', status: 'bevestigd', moment: dag(-3) + 'T11:00', keyless: { gebruikt: ['t'] } }), kijker(W, NW, { ref: 'v4', status: 'afgewezen' }), kijker(B, NB, { ref: 'v5', wens: 'met rolstoel', status: 'aangevraagd' })],
+  [null, weg({ ref: 'v1', wens: null, status: 'ingetrokken', moment: dag(3) + 'T11:00' }), weg({ ref: 'v2', wens: null, status: 'ingetrokken' }),
+    weg({ ref: 'v3', wens: null, status: 'bevestigd', moment: dag(-3) + 'T11:00', keyless: { gebruikt: ['t'] } }), weg({ ref: 'v4', wens: null, status: 'afgewezen' }), kijker(B, NB, { ref: 'v5', wens: 'met rolstoel', status: 'aangevraagd' })]);
+zet('biedingen',
+  [null, kijker(W, NW, { ref: 'o1', bedrag: 500, status: 'open' }), kijker(W, NW, { ref: 'o2', bedrag: 400, tegenbod: 450, status: 'tegenbod' }), kijker(W, NW, { ref: 'o3', bedrag: 300, status: 'geaccepteerd' }), kijker(B, NB, { ref: 'o4', bedrag: 600, status: 'open' })],
+  [null, weg({ ref: 'o1', bedrag: 500, status: 'ingetrokken' }), weg({ ref: 'o2', bedrag: 400, tegenbod: 450, status: 'ingetrokken' }), weg({ ref: 'o3', bedrag: 300, status: 'geaccepteerd' }), kijker(B, NB, { ref: 'o4', bedrag: 600, status: 'open' })]);
+zet('vastgoedAanbod', [null, { ref: 'a1', aanKeys: [W, B] }, { ref: 'a2', publiek: true }], [null, { ref: 'a1', aanKeys: [B] }, { ref: 'a2', publiek: true }]);
+zet('assetWachtlijst', [null, { id: 'w1', key: W, codenaam: NW }, { id: 'w2', key: B, codenaam: NB }], [null, { id: 'w2', key: B, codenaam: NB }]);
+
 /* Deze hebben hieronder een eigen toets: daar gaat het om wat iemand er daarna nog mee kan. */
-const EIGEN_TOETS = ['posts', 'campagnes', 'salon', 'thuisBoekingen', 'thuisReviews', 'thuisWens', 'thuisHuizen'];
+const EIGEN_TOETS = ['posts', 'campagnes', 'salon', 'thuisBoekingen', 'thuisReviews', 'thuisWens', 'thuisHuizen', 'levensbanden'];
 
 test('1. een lade op haar sleutel gaat weg, en die van user-70 blijft staan', () => {
   const { EIGEN_TAKKEN, LID_TAKKEN } = laag({}).eigen, op = (voor) => ({ [voor + W]: { v: 1 }, [voor + B]: { v: 2 } });
@@ -226,7 +248,7 @@ test('3. zonder codenaam gaat weg wat op haar sleutel ligt, en raakt niemand iet
   wis(W, null);
   assert.deepEqual(db.data.gedachten, NA.gedachten);
   assert.deepEqual(db.data.mailSleutels, VOOR.mailSleutels);
-  for (const tak of ['notities', 'agendas', 'connections', 'clips', 'theaterVideos', 'mediaVolgt']) assert.deepEqual(db.data[tak], NA[tak], tak);
+  for (const tak of ['notities', 'agendas', 'connections', 'clips', 'theaterVideos', 'mediaVolgt', 'locatieDelen', 'splitsen', 'biedingen']) assert.deepEqual(db.data[tak], NA[tak], tak);
   assert.equal(db.data.notifications[B][2].title, 'Melding vervallen', 'het alarm hing ook aan haar sleutel');
   // waar al geen naam meer stond, is "geen naam" niet haar naam
   const kaal = { vonk: { meldingen: [{ van: null, over: null }] }, rendezvous: { meldingen: [{ van: null }] }, clipsReacties: { c2: [{ codenaam: null }] }, clipsMeldingen: [{ clipId: 'c2', van: null }],
@@ -261,6 +283,30 @@ test('6. wie een uitnodiging van haar had, hoort dat die vervallen is; een zaak 
   wis();
   assert.deepEqual(db.data.agendas, { ['lid:' + B]: [], 'zaak:KIKUNOI': [] });
   assert.deepEqual(seinen, [[B, 'agenda', { kind: 'vervallen', titel: 'Eten', datum: dag(3) }]]);
+
+  // staat een zaak nog naar haar te kijken, dan haalt dat scherm de lijst opnieuw op; de zaak waar zij al stopte niet
+  const open = laag({ locatieDelen: kopie(VOOR.locatieDelen), biedingen: kopie(VOOR.biedingen) });
+  open.wis();
+  assert.deepEqual(open.seinen, [['zaak:KIKUNOI', 'sync', { scope: 'gastloc' }], ['zaak:MARE', 'sync', { scope: 'vastgoed' }]]);
+});
+
+test('6b. een band met haar eindigt alsof zij hem zelf verbrak: de ander ziet dat er iets eindigde, en niet met wie', () => {
+  const { db, wis } = laag({}), { levensband: L } = require(path.join(S, 'kern', 'levensband'))({ db, save() {} });
+  const band = (van, aan, soort) => L.bandVraag(van, aan, { soort }).band.id;
+  const partner = band(W, B, 'partner'), mentor = band(C, W, 'mentor'), vanBram = band(B, C, 'familie');
+  L.bandBevestig(B, partner); L.bandBevestig(C, vanBram);
+  L.deelZet(W, { bandId: partner, stuk: 'gezondheid', vervalt: dag(30) });
+  L.deelZet(B, { bandId: partner, stuk: 'afspraken', vervalt: dag(30) }); L.deelZet(B, { bandId: vanBram, stuk: 'talen', vervalt: dag(30) });
+  assert.deepEqual([L.inzage(B, W).stukken.length, L.delingen(B).length], [1, 2]);
+  db.data.levensbanden.banden.push({ id: 'oud', lid: W, profiel: null, staat: 'verbroken', verbrokenDoor: W });
+  wis();
+  assert.deepEqual(L.banden(B).map((b) => [b.id, b.staat]), [[vanBram, 'bevestigd']], 'zijn eigen band blijft');
+  assert.deepEqual(L.bandBeeindigd(B).map((b) => [b.id, b.soort, Object.keys(b).length]), [[partner, 'partner', 3]]);
+  assert.deepEqual([L.bandVerzoeken(C), L.bandBeeindigd(C).map((b) => b.id), L.bandBevestig(C, mentor).status], [[], [mentor], 400], 'het verzoek dat open stond is ingetrokken');
+  assert.deepEqual(L.delingen(B).map((d) => d.bandId), [vanBram], 'wat via die band te zien was ook');
+  assert.equal(JSON.stringify(db.data.levensbanden).includes('"' + W + '"'), false);
+  assert.equal(db.data.levensbanden.banden.some((b) => b && b.id === 'oud'), false, 'een band zonder iemand aan een van beide kanten is er niet meer');
+  assert.equal(L.bandVraag(W, B, { soort: 'mentor' }).ok, true, 'wie hier later bij komt begint opnieuw');
 });
 
 test('7. de getekende overeenkomst blijft; van wie nooit tekende blijft niets', () => {
@@ -341,6 +387,32 @@ test('10. RTG Thuis als verhuurder: haar huis is niet meer te vinden of te boeke
   const kapot = laag({ thuisBoekingen: [null, { gast: NW, status: 'uitgecheckt' }], thuisReviews: [null, { gast: NW, richting: 'gast', sterren: 4 }], thuisHuizen: { stuk: null } });
   kapot.wis();
   assert.deepEqual([kapot.db.data.thuisBoekingen[1].gast, kapot.db.data.thuisReviews[1].sterren, kapot.db.data.thuisHuizen], [WEG, 4, { stuk: null }]);
+});
+
+test('10b. RTG Thuis: de datum zegt of een verblijf begon, en niet of iemand op "Check-in" drukte', () => {
+  // op beide plekken: gisteren begonnen, vandaag begint, vandaag vertrekt, voorbij, en nog te gaan
+  const wanneer = { bezig: [-1, 2], vandaag: [0, 3], vertrekt: [-3, 0], voorbij: [-40, -37], morgen: [1, 4] };
+  const verblijven = (gast, host) => {
+    const v = vakantiehuizen(), id = v.huis(host, { keyless: true }), uit = {};
+    Object.entries(wanneer).forEach(([naam, [van, tot]], n) => { uit[naam] = v.boek(gast, id, 100 + 5 * n, 103 + 5 * n); Object.assign(uit[naam], { van: dag(van), tot: dag(tot) }); });
+    assert.ok(Object.values(uit).every((b) => b.status === 'bevestigd' && /^\d{6}$/.test(b.deurcode)));
+    return { ...v, uit, stand: () => Object.fromEntries(Object.entries(uit).map(([n, b]) => [n, b.status])) };
+  };
+  const alsHost = verblijven(NB, NW);
+  alsHost.vergeet(NW);
+  assert.deepEqual(alsHost.stand(), { bezig: 'bevestigd', vandaag: 'bevestigd', vertrekt: 'bevestigd', voorbij: 'bevestigd', morgen: 'geannuleerd' });
+  assert.deepEqual([alsHost.uit.voorbij.terugPct, alsHost.uit.morgen.terugPct], [undefined, 100]);
+  const reis = (ref) => alsHost.thuis.thuisMijnReizen(NB).reizen.find((r) => r.ref === ref);
+  for (const naam of ['bezig', 'vandaag', 'vertrekt']) assert.match(String(reis(alsHost.uit[naam].ref).deurcode), /^\d{6}$/, naam + ': wie er slaapt komt de deur nog in');
+  assert.equal(reis(alsHost.uit.morgen.ref).deurcode, null);
+  assert.deepEqual([alsHost.thuis.thuisCheckin(NB, alsHost.uit.bezig.ref).ok, alsHost.thuis.thuisCheckuit(NB, alsHost.uit.bezig.ref).ok], [true, true]);
+
+  const alsGast = verblijven(NW, 'Cor de Host');
+  alsGast.vergeet(NW);
+  assert.deepEqual(alsGast.stand(), { bezig: 'ingecheckt', vandaag: 'ingecheckt', vertrekt: 'ingecheckt', voorbij: 'bevestigd', morgen: 'geannuleerd' });
+  assert.deepEqual([alsGast.uit.voorbij.terugPct, alsGast.uit.voorbij.deurcode, alsGast.uit.morgen.terugPct], [undefined, null, 0], 'streng: een dag vooraf geeft niets terug, en wat voorbij is verandert niet');
+  assert.ok(Object.values(alsGast.uit).every((b) => b.gast === WEG));
+  assert.equal(alsGast.thuis.thuisCheckuit('Cor de Host', alsGast.uit.bezig.ref).ok, true, 'de verhuurder checkt haar uit');
 });
 
 /* ---------- De Salon ---------- */
@@ -473,9 +545,10 @@ const MET_REDEN = {
   'het domein wist het, onder een andere naam (ledengids, sessieregister, ontmoetVergeetLid)': ['memberDir', 'sessiecontext', 'ontmoetVoorstellen'],
   'de sleutel is hier van een film, een medewerker of het kantoor': ['drmSleutels', 'balieZetels', 'boardroomToegang', 'kantoorHuis', 'kantoorKoppelwegen',
     'kantoorUitnodigingen', 'theaterKijkplicht', 'werkbeleid', 'werkplekMensen', 'werkplekTaken', 'werkplekToegang'],
-  'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['vakRitmes', 'vakWachtlijst'],
-  'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',
-    'reisUitkeringen', 'rijkAanslagen', 'rijkKvk', 'rijkSubsidies', 'rijkToeslagen', 'rijkUitkeringen', 'waterAanslagen', 'waterMeldingen'],
+  'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes', 'vakWachtlijst'],
+  'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['boekingen', 'reisAanvragen', 'reserveringen', 'rides', 'verblijven'],
+  'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['assetGebruik', 'assetTerugkoop', 'assetTickets', 'betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',
+    'reisUitkeringen', 'rijkAanslagen', 'rijkBerichten', 'rijkBezwaren', 'rijkKvk', 'rijkRijbewijzen', 'rijkStemmen', 'rijkSubsidies', 'rijkToeslagen', 'rijkUitkeringen', 'rijkVoertuigen', 'waterAanslagen', 'waterMeldingen'],
   'een keten van bewijs, waar een regel niet uit kan': ['experiencePlatform', 'livingWorld'],
   'verloopt vanzelf, en is daarna weg': ['arrivalToegang', 'mediaKamers', 'meetKamers', 'samenKamers', 'samenRtfKamers'],
   'van een groep of van twee: wat er zonder hem mee moet gebeuren vraagt een besluit': ['beraad', 'genootschap', 'ondernemingen', 'reisDeelbeleid', 'reisGezelschap', 'reisTijdlijn',
@@ -485,8 +558,8 @@ const MET_REDEN = {
 
 test('18. komt er in de broncode een lade op de sleutel van een lid bij, dan wist iemand hem of staat er waarom niet', () => {
   const bronnen = leesBronnen(S), redenen = Object.values(MET_REDEN).flat();
-  // gewist is wat de code van de vergeetlaag bij naam noemt; een bewaartermijn telt ook
-  const deLaag = Object.entries(bronnen).filter(([p]) => /kern[\\/]vergeten(\.js|[\\/])/.test(p)).map(([, t]) => zonderCommentaar(t)).join('\n');
+  // gewist is wat de code van de vergeetlaag bij naam noemt (de lijst van de doorgang wist niets); een bewaartermijn telt ook
+  const deLaag = Object.entries(bronnen).filter(([p]) => /kern[\\/]vergeten(\.js|[\\/](?!doorgang))/.test(p)).map(([, t]) => zonderCommentaar(t)).join('\n');
   const termijn = new Set(require(path.join(S, 'bewaartermijnen')).BELEID.map((rij) => rij.tak));
   const bekend = (naam) => termijn.has(naam) || new RegExp('\\b' + naam + '\\b').test(deLaag);
   const open = (bron) => [...ledenladen(bron).keys()].filter((naam) => !bekend(naam) && !redenen.includes(naam)).sort();
@@ -500,7 +573,9 @@ test('18. komt er in de broncode een lade op de sleutel van een lid bij, dan wis
   const nieuw = {
     kaart: "const eigen = maak({ db, bezit: { dagboek: 'kaart' } });\nfunction schrijf(key, tekst) { eigen.bak('dagboek')[key] = tekst; }",
     lijst: "const e = maak({ bezit: { dagboek: 'lijst' } });\nconst mijn = (mij) => e.kijk('dagboek').filter((r) => r.van === mij);",
-    los: "app.post('/x', auth, (req, res) => { db.data.dagboek[req.session.key] = 1; });"
+    los: "app.post('/x', auth, (req, res) => { db.data.dagboek[req.session.key] = 1; });",
+    rij: "const mijn = (wie) => 0;\nfunction van(key) { return (db.data.dagboek || []).filter((r) => r && r.van === key); }",
+    rijVanSessie: "app.post('/x', auth, (req, res) => { res.json(db.data.dagboek.find((x) => x.id === 1 && x.key === req.session.key)); });"
   };
   for (const [vorm, bron] of Object.entries(nieuw)) assert.deepEqual(open({ ...bronnen, [path.join(S, 'kern', 'dagboek.js')]: bron }), ['dagboek'], vorm);
   assert.deepEqual(open({ x: "/* db.data.dagboek[key] */ // bezit: { dagboek: 'kaart' }\nfunction f(key) {}" }), [], 'commentaar telt niet');

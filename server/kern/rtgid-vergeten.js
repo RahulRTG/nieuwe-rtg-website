@@ -9,13 +9,15 @@
    HET LOG VAN EEN ANDER IS VAN DIE ANDER. Daar blijft staan dat een gemachtigde voor hem
    inlogde, zonder diens naam. */
 'use strict';
+const doorgang = require('./vergeten/doorgang');
 const heelnaam = require('../lib/heelnaam');
 const { WEG } = heelnaam;
 
 const rijen = (x) => (x && typeof x === 'object' ? Object.values(x) : []).filter((r) => r && typeof r === 'object');
 
 module.exports = ({ db }) => function rtgidVergeet(key, codenaam) {
-  const s = db.data.rtgid, naam = heelnaam(codenaam);
+  const tak = doorgang(db);
+  const s = tak('rtgid'), naam = heelnaam(codenaam);
   if (!s) return;
   const eruit = (lijst, vanHem) => { for (let i = lijst.length - 1; i >= 0; i--) if (lijst[i] && vanHem(lijst[i])) lijst.splice(i, 1); };
 

@@ -9,11 +9,13 @@
 
    Geen save(): kern/vergeten.js legt een wissing in een keer vast. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 
 // bij hoeveel zaken hij volger was; waar geen lijst is, komt er geen
 function vergeet(db, key) {
+  const tak = doorgang(db);
   let geraakt = 0;
-  for (const s of (key && db.data.suppliers) || []) {
+  for (const s of (key && tak('suppliers')) || []) {
     const volgers = s && s.salon && s.salon.volgers;
     if (!Array.isArray(volgers) || !volgers.includes(key)) continue;
     s.salon.volgers = volgers.filter((k) => k !== key);

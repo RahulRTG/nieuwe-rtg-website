@@ -21,8 +21,8 @@
 
 /* Per collectie de functie van haar domein. Die krijgt de sleutel, de codenaam en de lijst met
    bestanden die na het opslaan van de schijf gaan (./bytes.js). */
-function domeinen({ db, save, crypto, schoon, sseToCustomer, notifySupplier }) {
-  const k = { db, save, crypto, schoon, sseToCustomer, notifySupplier };
+function domeinen({ db, save, crypto, schoon, sseToCustomer, sseToSupplier, notifySupplier }) {
+  const k = { db, save, crypto, schoon, sseToCustomer, sseToSupplier, notifySupplier };
   const toestel = require('../identiteit/toestellen').maakToestellen(k).wisLid;
   const salon = require('../salon/vergeten')(k);
   // RTG Thuis en de postsleutels kennen geen sleutel van het lid, alleen zijn codenaam
@@ -32,6 +32,7 @@ function domeinen({ db, save, crypto, schoon, sseToCustomer, notifySupplier }) {
   const theater = require('../theater/vergeten')(k), office = require('../office/vergeten')(k);
   const media = require('../mediaos/opslag')(k).vergeet, podium = require('../podium').maakPodium(k).podiumVergeet;
   const muziek = require('../muziek-vergeten')(k), loopbaan = require('../carriereledger/vergeten')(k);
+  const plek = require('../gastzorg-vergeten')(k), pand = require('../vastgoed-vergeten')(k);
   return {
     notities: require('../notities-vergeten')(k),            // zijn bord weg, en hij van een gedeelde lijst af
     agendas: require('../agenda-vergeten')(k).agendaVergeet, // zijn agenda, zijn uitnodigingen, zijn plek bij een ander
@@ -70,7 +71,12 @@ function domeinen({ db, save, crypto, schoon, sseToCustomer, notifySupplier }) {
     klets: require('../kletspraat')(k).kletsVergeet,         // het gesprek tussen twee Rahuls over zijn dag
     berichtVlaggen: require('../berichten/vergeten')(k),
     officeDocs: office, officeAntwoorden: office,            // zijn brieven, rekenbladen en formulieren
-    residentie: require('../residentie/vergeten')(k)         // zijn suite in De Residence
+    residentie: require('../residentie/vergeten')(k),        // zijn suite in De Residence
+    locatieDelen: plek, zorgInzageStil: plek,                // een zaak zag hem nog als "actief"
+    levensbanden: require('../levensband')(k).levensband.vergeet, // zijn partner, gezin of mentor
+    splitsen: require('../ervaring/leden/splitsen-vergeten')(k),  // de rekening die hij met vrienden deelde
+    bezichtigingen: pand, biedingen: pand, vastgoedAanbod: pand,  // een makelaar kon zijn bod nog aannemen
+    assetWachtlijst: require('../assets/vergeten')(k)        // anders kocht hij nog een ticket
   };
 }
 

@@ -6,7 +6,11 @@
    ALS GAST. Een verblijf dat nog moest beginnen vervalt zoals wanneer hij zelf annuleert
    (./annuleren.js) en de periode is weer vrij. De boeking blijft van de verhuurder, met de
    data, de prijs en de stand. Eruit gaan zijn naam, zijn bericht, zijn kostenplaats en wat
-   hij in het gesprek schreef. Is hij al ingecheckt, dan checkt de verhuurder hem uit.
+   hij in het gesprek schreef. Is hij er al, dan checkt de verhuurder hem uit.
+
+   OF HIJ ER AL IS ZEGT DE DATUM, NIET DE KNOP. Inchecken vergeten mensen. Vanaf de dag van
+   aankomst telt een bevestigd verblijf als begonnen: de gast houdt zijn deurcode, ook als de
+   verhuurder weggaat. Een verblijf dat voorbij is houdt de stand die het had.
 
    ZIJN BEOORDELING STAAT OP GEEN LIJST MEER, EN HET CIJFER BLIJFT TELLEN: dezelfde keuze als
    bij de zaken (../ervaring/beoordelingen.js). Wat een verhuurder over HEM schreef telde
@@ -14,29 +18,38 @@
 
    ALS VERHUURDER. Zijn huis gaat weg: de titel, de plek en de huisregels zijn van hem, en
    anders bleef het te boeken terwijl niemand het meer kan beheren. Een aanvraag die nog
-   openstond is dan afgewezen, een bevestigd verblijf geannuleerd met alles terug; de gast
-   ziet dat bij zijn reizen. Wat voorbij is, blijft daar staan. */
+   openstond is dan afgewezen, een verblijf dat nog moet beginnen geannuleerd met alles
+   terug; de gast ziet dat bij zijn reizen. */
 'use strict';
 const heelnaam = require('../../lib/heelnaam');
-const { nogOpen, laatVervallen } = require('./annuleren');
+const { laatVervallen } = require('./annuleren');
+const { datumIn } = require('../tijdzone');
+const doorgang = require('../vergeten/doorgang');
 const { WEG } = heelnaam;
 
+// een aanvraag waar niemand ja op zei is nog geen verblijf, op welke dag ook
+const moetNogBeginnen = (b) => b.status === 'aangevraagd' || (b.status === 'bevestigd' && b.van > datumIn());
+const isBezig = (b) => b.status === 'bevestigd' && b.van <= datumIn() && b.tot >= datumIn();
+
 module.exports = ({ db }) => {
-  const rijen = (tak) => (Array.isArray(db.data[tak]) ? db.data[tak] : []);
+  const tak = doorgang(db);
+  const rijen = (naam) => (Array.isArray(tak(naam)) ? tak(naam) : []);
 
   function alsGast(b, huis) {
-    if (nogOpen(b)) laatVervallen(b, huis);
-    Object.assign(b, { gast: WEG, bericht: '', kostenplaats: null, deurcode: null });
+    if (moetNogBeginnen(b)) laatVervallen(b, huis);
+    else if (isBezig(b)) b.status = 'ingecheckt'; // zo kan de verhuurder hem uitchecken
+    Object.assign(b, { gast: WEG, bericht: '', kostenplaats: null });
+    if (b.status !== 'ingecheckt') b.deurcode = null;
     delete b.idem;
   }
   function bijHem(b) {
     if (b.status === 'aangevraagd') b.status = 'afgewezen';
-    else if (b.status === 'bevestigd') { b.status = 'geannuleerd'; b.terugPct = 100; }
+    else if (moetNogBeginnen(b)) { b.status = 'geannuleerd'; b.terugPct = 100; }
   }
 
   return function thuisVergeet(codenaam) {
     if (!codenaam) return;
-    const naam = heelnaam(codenaam), huizen = db.data.thuisHuizen || {};
+    const naam = heelnaam(codenaam), huizen = tak('thuisHuizen') || {}, wensen = tak('thuisWens');
     const vanHem = (id) => !!huizen[id] && huizen[id].host === codenaam;
     const zonder = (o, veld) => { if (naam.noemt(o[veld])) o[veld] = naam.zonder(o[veld], WEG); };
 
@@ -63,7 +76,7 @@ module.exports = ({ db }) => {
       else zonder(r, 'tekst');
     }
 
-    if (db.data.thuisWens) delete db.data.thuisWens[codenaam];
+    if (wensen) delete wensen[codenaam];
     for (const [id, h] of Object.entries(huizen)) {
       if (h && h.host === codenaam) delete huizen[id];
       else if (h && Array.isArray(h.coHosts) && h.coHosts.includes(codenaam)) h.coHosts = h.coHosts.filter((c) => c !== codenaam);

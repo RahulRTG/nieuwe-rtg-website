@@ -22,6 +22,7 @@
    is alleen aan haar titel te herkennen (./beschermdesoorten.js), en juist de titel verdwijnt
    hier. De beperking wordt dus eerst opgeschreven. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 const heelnaam = require('../../lib/heelnaam');
 const { meldingBeperking } = require('./beschermdesoorten');
 
@@ -48,9 +49,10 @@ function neutraliseer(n) {
 /* Hoeveel meldingen er neutraal zijn gemaakt, over alle zaken. Geen save(), zoals overal
    onder kern/vergeten.js. */
 function vergeet(db, { codenaam, namen = [] }) {
+  const tak = doorgang(db);
   const opCodenaam = heelnaam(codenaam);
   let geraakt = 0;
-  for (const lijst of Object.values(db.data.supplierNotifications || {})) {
+  for (const lijst of Object.values(tak('supplierNotifications') || {})) {
     for (const n of lijst || []) {
       if (!n) continue;
       if (!VELDEN.some((v) => opCodenaam.noemt(n[v])) && !(meldingBeperking(n) === 'werving' && namen.some((naam) => werftHem(n, naam)))) continue;

@@ -10,12 +10,14 @@
    het opnieuw kan uitgeven. In de uitgave van een ander blijft zijn rol in de aftiteling staan
    zonder zijn naam, en onder een reactie ook. */
 'use strict';
+const doorgang = require('./vergeten/doorgang');
 const { WEG } = require('../lib/heelnaam');
 
 const kaart = (x) => (x && typeof x === 'object' ? x : {});
 const rijen = (x) => (Array.isArray(x) ? x : []).filter((r) => r && typeof r === 'object');
 
 module.exports = ({ db }) => function muziekVergeet(key, codenaam, teWissen) {
+  const tak = doorgang(db);
   // haal uit een lijst wat van hem is, op zijn plaats; een bestand erbij gaat straks mee weg
   function eruit(lijst, vanHem) {
     if (!Array.isArray(lijst)) return;
@@ -27,21 +29,21 @@ module.exports = ({ db }) => function muziekVergeet(key, codenaam, teWissen) {
   }
   const naamloos = (lijst) => { for (const r of rijen(lijst)) if (codenaam && r.codenaam === codenaam) r.codenaam = WEG; };
 
-  eruit(db.data.muziekBestanden, (b) => b.key === key);
-  for (const b of rijen(db.data.muziekBestanden)) {
+  eruit(tak('muziekBestanden'), (b) => b.key === key);
+  for (const b of rijen(tak('muziekBestanden'))) {
     if (Array.isArray(b.mooiDoor) && b.mooiDoor.includes(key)) b.mooiDoor = b.mooiDoor.filter((k) => k !== key);
   }
 
-  for (const t of rijen(db.data.muziek)) {
+  for (const t of rijen(tak('muziek'))) {
     if (!Array.isArray(t.makers)) continue;
     eruit(t.makers, (m) => m.key === key);
     if (codenaam && t.laatsteMaker === codenaam) t.laatsteMaker = null;
     const volgende = rijen(t.makers)[0];
     if (t.key === key && volgende) { t.key = volgende.key; volgende.eigenaar = true; }
   }
-  eruit(db.data.muziek, (t) => t.key === key);
+  eruit(tak('muziek'), (t) => t.key === key);
 
-  const uitgaven = kaart(db.data.muziekUitgaven), reacties = kaart(uitgaven.reacties);
+  const uitgaven = kaart(tak('muziekUitgaven')), reacties = kaart(uitgaven.reacties);
   for (const u of rijen(uitgaven.lijst)) {
     if (u.key === key) { delete reacties[u.id]; continue; }
     delete kaart(u.mooi)[key];

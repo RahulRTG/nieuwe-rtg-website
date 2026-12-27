@@ -3,8 +3,10 @@
    Welke gesprekken hij vastzette, dempte of wegzette gaat weg. Bij een ander verdwijnt de vlag
    op het gesprek met hem: die draagt zijn sleutel, en het gesprek zelf is er niet meer. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 module.exports = ({ db }) => function vlaggenVergeet(key, codenaam) {
-  const vlaggen = db.data.berichtVlaggen;
+  const tak = doorgang(db);
+  const vlaggen = tak('berichtVlaggen');
   if (!vlaggen) return;
   delete vlaggen[key];
   // een gesprek zonder sleutel heet naar de codenaam (routes/member/berichten.js)

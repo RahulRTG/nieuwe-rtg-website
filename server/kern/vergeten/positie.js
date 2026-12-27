@@ -30,7 +30,8 @@
    POSITIEwisser. Een bestelling (orders) houdt na deze stap haar klantsleutel
    en het adres als tekst; het punt is weg. Die sleutel is de index van de
    transactielaag, en die herschrijven vraagt een besluit over server/db/tx.
-   Een boeking en een reservering houden sleutel, codenaam en opmerking.
+   Een boeking, een taxirit en een reservering houden sleutel, codenaam en opmerking, en
+   het zorgprofiel als het lid dat meegaf.
 
    EEN HORECAREKENING HOUDT ALLEEN DE CODENAAM, als `gastId`: een online
    betaling die pas later wordt bevestigd zoekt haar rekening daarop. Het hele

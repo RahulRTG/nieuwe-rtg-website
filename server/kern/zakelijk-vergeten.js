@@ -8,11 +8,13 @@
    zijn reactie onder het bericht of de oproep van een ander; die draad is van die ander.
    Zijn duim en zijn aanbeveling van een vaardigheid tellen niet meer mee. */
 'use strict';
+const doorgang = require('./vergeten/doorgang');
 const { WEG } = require('../lib/heelnaam');
 const lijst = (v) => (Array.isArray(v) ? v : []);
 
 module.exports = ({ db }) => function zakelijkVergeet(key) {
-  const z = db.data.zakelijk;
+  const tak = doorgang(db);
+  const z = tak('zakelijk');
   if (!z) return;
   if (z.profielen) delete z.profielen[key];
   for (const deel of ['posts', 'kansen']) {

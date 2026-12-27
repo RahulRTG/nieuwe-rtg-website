@@ -12,6 +12,7 @@
    hem hier vandaan. Er is dus GEEN gedrag veranderd -- de functies staan er
    verbatim, alleen in een eigen fabriek. */
 const { WEG } = require('../../../lib/heelnaam');
+const doorgang = require('../../vergeten/doorgang');
 module.exports = (ctx) => {
   /* Elke naam die dit bestand werkelijk gebruikt, en niet een naam meer. De
      eerste versie van de afsplitsing miste er vier (notifySupplier,
@@ -93,7 +94,7 @@ module.exports = (ctx) => {
     const van = (x) => !!x && (x.key ? !!key && x.key === key : !!codenaam && x.codename === codenaam);
     const lijst = wachtlijstOpslag.kijk(), rest = lijst.filter((w) => !van(w)), uit = { wachtlijst: lijst.length - rest.length, avonden: 0 };
     if (uit.wachtlijst) wachtlijstOpslag.vervang(rest);
-    for (const s of (db.data.suppliers || []).filter(Boolean)) for (const e of (s.events || []).filter(Boolean)) {
+    for (const s of (doorgang(db)('suppliers') || []).filter(Boolean)) for (const e of (s.events || []).filter(Boolean)) {
       const zijn = (e.guests || []).filter(van), vrij = zijn.filter((g) => !g.checkedIn && String(e.date) >= nu().slice(0, 10));
       uit.avonden += zijn.length;
       for (const g of zijn) if (!vrij.includes(g)) Object.assign(g, { key: null, codename: WEG });

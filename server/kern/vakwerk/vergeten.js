@@ -37,6 +37,7 @@
    doet kern/vergeten.js in een keer. */
 'use strict';
 const { OP_VERZOEK } = require('../../lib/heelnaam');
+const doorgang = require('../vergeten/doorgang');
 
 const OFFERTENAAM = /^Offerte: /;
 const OPEN = ['aangevraagd', 'aangeboden'];
@@ -56,8 +57,9 @@ const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, 
 };
 
 const beoordelingen = ({ db }) => function reviewsVergeet(codenaam) {
+  const rijen = doorgang(db)('vakReviews');
   let geraakt = 0;
-  for (const r of codenaam && Array.isArray(db.data.vakReviews) ? db.data.vakReviews : []) {
+  for (const r of codenaam && Array.isArray(rijen) ? rijen : []) {
     if (!r || r.codenaam !== codenaam) continue;
     Object.assign(r, { codenaam: null, tekst: null, ref: null, dienst: OFFERTENAAM.test(r.dienst) ? 'Offerte' : r.dienst, gewist: true });
     geraakt++;

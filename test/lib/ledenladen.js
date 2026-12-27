@@ -6,7 +6,9 @@
    de lade van een functie waar geen enkele wandeling langs loopt. Zij is met opzet eenvoudig:
 
    1. ergens staat db.data.X[key], of met de sleutel van de sessie: db.data.X[sess.key]; of
-   2. een bestand verklaart met `bezit: { X: 'kaart' }` dat X van hem is
+   2. er wordt in db.data.X gezocht naar een rij waarvan een veld gelijk is aan die sleutel:
+      db.data.X.find((r) => r.van === key); of
+   3. een bestand verklaart met `bezit: { X: 'kaart' }` dat X van hem is
       (server/kern/eigencollectie.js), en heeft een functie die als eerste het lid krijgt. Dat
       heet hier key, mij, lidKey of sess.
 
@@ -30,6 +32,8 @@ const path = require('node:path');
 
 const LID = 'key|mij|lidKey|sess';
 const OP_SLEUTEL = /db\.data\.(\w+)\s*(?:\|\|\s*\{\}\s*\))?\s*\[\s*(?:String\()?(?:(?:req\.)?sess(?:ion)?\.)?key\b/g;
+const RIJ = /db\.data\.(\w+)\s*(?:\|\|\s*\[\]\s*\))?\s*\.(?:find|findIndex|filter|some|every)\(\s*\(?(\w+)\)?\s*=>([^\n]{0,220})/g;
+const isVanLid = (rij, wat) => new RegExp('\\b' + rij + '\\.\\w+\\s*===\\s*(?:(?:req\\.)?sess(?:ion)?\\.)?(?:' + LID + ')\\b').test(wat);
 const BEZIT = /bezit:\s*(?:Object\.freeze\()?\{([^}]*)\}/g;
 const NAAM = /(?:'([^']+)'|"([^"]+)"|([A-Za-z_]\w*))\s*:\s*['"](?:kaart|lijst)['"]/g;
 const FUNCTIE = new RegExp('function\\s*\\w*\\s*\\(\\s*(?:' + LID + ')\\s*[,)=]' +         // function zet(key, ...
@@ -55,6 +59,7 @@ function ledenladen(bronnen) {
   for (const [pad, bron] of Object.entries(bronnen)) {
     const t = zonderCommentaar(bron);
     for (const m of t.matchAll(OP_SLEUTEL)) zet(m[1], pad);
+    for (const m of t.matchAll(RIJ)) if (isVanLid(m[2], m[3])) zet(m[1], pad);
     if (!FUNCTIE.test(t)) continue;
     for (const m of t.matchAll(BEZIT)) for (const n of m[1].matchAll(NAAM)) zet(n[1] || n[2] || n[3], pad);
   }

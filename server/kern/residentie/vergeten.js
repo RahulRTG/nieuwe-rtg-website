@@ -6,12 +6,14 @@
    hij het huis uit loopt (./index.js): het paar is los en een potje waar hij in zat stopt. Wat
    hij in een zaal zei staat er nog even, zonder zijn naam. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 const { WEG } = require('../../lib/heelnaam');
 
 const kaart = (x) => (x && typeof x === 'object' ? x : {});
 
 module.exports = ({ db }) => function residentieVergeet(key, codenaam) {
-  const r = db.data.residentie;
+  const tak = doorgang(db);
+  const r = tak('residentie');
   if (!r) return;
   const kamers = kaart(r.kamers), potjes = kaart(r.potjes), paren = kaart(r.paren), verzoeken = kaart(r.paarVerzoek);
 

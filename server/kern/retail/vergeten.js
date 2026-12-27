@@ -12,6 +12,7 @@
    Op sleutel, en op codenaam alleen waar een regel geen sleutel draagt. Geen save():
    kern/vergeten.js legt een wissing in een keer vast. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 
 function terugInDeVerkoop(winkels, r) {
   const s = winkels.find((x) => x.code === r.supplierCode);
@@ -20,24 +21,25 @@ function terugInDeVerkoop(winkels, r) {
 }
 
 function vergeet(db, key, codenaam) {
+  const tak = doorgang(db);
   const van = (r) => !!r && (r.key ? !!key && r.key === key : !!codenaam && r.codenaam === codenaam);
-  const winkels = (db.data.suppliers || []).filter(Boolean);
+  const winkels = (tak('suppliers') || []).filter(Boolean);
   const uit = { dossiers: 0, apart: 0, paskamer: 0, styling: 0 };
   for (const s of key ? winkels : []) {
     if (!s.klanten || !Object.hasOwn(s.klanten, key)) continue;
     delete s.klanten[key];
     uit.dossiers++;
   }
-  for (const r of (db.data.retailApart || []).filter(van)) {
+  for (const r of (tak('retailApart') || []).filter(van)) {
     if (r.status === 'apart') { r.status = 'vervallen'; terugInDeVerkoop(winkels, r); }
     Object.assign(r, { key: null, codenaam: null });
     uit.apart++;
   }
-  for (const r of (db.data.paskamerVerzoeken || []).filter(van)) {
+  for (const r of (tak('paskamerVerzoeken') || []).filter(van)) {
     Object.assign(r, { key: null, codenaam: null, status: r.status === 'gevraagd' ? 'vervallen' : r.status });
     uit.paskamer++;
   }
-  const voorstellen = db.data.stylingVoorstellen || [];
+  const voorstellen = tak('stylingVoorstellen') || [];
   for (let i = voorstellen.length - 1; i >= 0; i--) if (van(voorstellen[i])) { voorstellen.splice(i, 1); uit.styling++; }
   return uit;
 }

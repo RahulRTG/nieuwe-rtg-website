@@ -20,6 +20,7 @@
 
    Wat een ander LID over hem schreef blijft staan: dat zijn woorden van dat lid. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 const heelnaam = require('../../lib/heelnaam');
 const { nietGeplaatst } = require('./gepland');
 const { WEG } = heelnaam;
@@ -30,12 +31,13 @@ const PROFIEL = ['bio', 'volgtLid', 'bewaard', 'verborgen'];
 const lijst = (v) => (Array.isArray(v) ? v : []);
 
 const salonVergeet = ({ db, notifySupplier }) => function vergeet(key, codenaam) {
+  const tak = doorgang(db);
   const naam = heelnaam(codenaam);
   const zonder = (o, ...velden) => {
     for (const v of velden) if (o && naam.noemt(o[v])) o[v] = naam.zonder(o[v], WEG);
   };
 
-  for (const p of lijst(db.data.posts)) {
+  for (const p of lijst(tak('posts'))) {
     if (!p) continue;
     if (p.partnerCode) {
       zonder(p, 'text', 'photoVan');
@@ -53,7 +55,7 @@ const salonVergeet = ({ db, notifySupplier }) => function vergeet(key, codenaam)
     for (const m of lijst(p.meldingen)) if (m && m.key === key) m.key = null;
   }
 
-  for (const [code, rij] of Object.entries(db.data.campagnes || {})) for (const c of lijst(rij)) {
+  for (const [code, rij] of Object.entries(tak('campagnes') || {})) for (const c of lijst(rij)) {
     if (!c) continue;
     zonder(c, 'tekst', 'titel', 'photoVan');
     if (c.status !== 'gepland' || !legePlek(c)) continue;
@@ -61,7 +63,7 @@ const salonVergeet = ({ db, notifySupplier }) => function vergeet(key, codenaam)
     if (notifySupplier) notifySupplier.mee(code, nietGeplaatst(c, NAAM_WEG)); // gaat mee in de opslag van deze wissing
   }
 
-  const s = db.data.salon || {};
+  const s = tak('salon') || {};
   for (const deel of PROFIEL) if (s[deel]) delete s[deel][key];
   for (const [van, wie] of Object.entries(s.volgtLid || {})) if (lijst(wie).includes(key)) s.volgtLid[van] = wie.filter((k) => k !== key);
 };

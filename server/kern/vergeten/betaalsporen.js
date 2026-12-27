@@ -8,15 +8,17 @@
    ook in user-70, en "Amberen Vos" in "Amberen Vos 1A2B". Zo'n ander verloor hier zijn regel,
    en juist die regel houdt een herhaalde betaling tegen. */
 'use strict';
+const doorgang = require('./doorgang');
 const heelnaam = require('../../lib/heelnaam');
 
 module.exports = ({ db }) => {
+  const tak = doorgang(db);
   /* DE IDEMPOTENTIESLEUTELS VAN BETALEN. betaalIdem is geen tak op de sleutel van het lid maar
      een ring van antwoorden op een idem-sleutel, en in zo'n bewaard antwoord staat de codenaam.
      Het is techniek zonder andere grond dan "een herhaalde opdracht landt niet dubbel", dus hij
      gaat mee. */
   function wisRing(sleutel, naam) {
-    const ring = db.data.betaalIdem;
+    const ring = tak('betaalIdem');
     if (!ring || typeof ring !== 'object') return;
     for (const k of Object.keys(ring)) {
       if (k === '_keys') continue;
@@ -31,7 +33,7 @@ module.exports = ({ db }) => {
      de eigenaar, de context en de herhalingssleutel daarin. Een betaling die nog openstond
      wikkelt dan niet meer af en gaat naar een mens. */
   function wisWaarheid(key, sleutel) {
-    const bw = db.data.betaalWaarheid;
+    const bw = tak('betaalWaarheid');
     if (!bw || typeof bw !== 'object') return;
     for (const r of Object.values(bw)) {
       if (!r) continue;

@@ -11,10 +11,12 @@
    EEN VEILIGHEIDSMELDING BLIJFT bij het kantoor, zonder zijn codenaam: die kan later van een
    ander zijn. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 const { WEG } = require('../../lib/heelnaam');
 
 module.exports = ({ db }) => function vonkVergeet(key, codenaam) {
-  const v = db.data.vonk;
+  const tak = doorgang(db);
+  const v = tak('vonk');
   if (!v) return;
   for (const p of Object.values(v.profielen || {})) {
     if (p && Array.isArray(p.blokkade)) p.blokkade = p.blokkade.filter((k) => k !== key);

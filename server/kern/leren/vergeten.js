@@ -8,13 +8,15 @@
    naar het volgende lid: alleen wie het startte kan het opruimen (./projecten.js). Staat er
    niemand meer op, dan gaat het weg. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 const { WEG } = require('../../lib/heelnaam');
 
 const kaart = (x) => (x && typeof x === 'object' ? x : {});
 const lijst = (x) => (Array.isArray(x) ? x : []);
 
 module.exports = ({ db }) => function lerenVergeet(key, codenaam) {
-  const { schrijfsels, lijsten, sessies, projecten } = kaart(db.data.leren);
+  const tak = doorgang(db);
+  const { schrijfsels, lijsten, sessies, projecten } = kaart(tak('leren'));
   const eruit = (alle, vanHem) => { for (const [id, r] of Object.entries(kaart(alle))) if (r && vanHem(r)) delete alle[id]; };
   delete kaart(schrijfsels)[key];
   eruit(lijsten, (l) => l.van === key);

@@ -20,6 +20,7 @@
 
    Geen save(): kern/vergeten.js legt een wissing in een keer vast. */
 'use strict';
+const doorgang = require('../vergeten/doorgang');
 const crypto = require('crypto');
 const heelnaam = require('../../lib/heelnaam');
 const { neutraliseer } = require('./meldingvergeten');
@@ -41,7 +42,9 @@ function afzender(sleutelVoor, key, klusId) {
 const zelfdeMerk = (a, b) => !!a && !!b && String(a).split('.')[0] === b.split('.')[0];
 
 function vergeet(db, { key, codenaam, sleutelVoor }) {
-  const { aandacht, tickets, reserveringen, supplierNotifications: bel, notifications, suppliers } = db.data;
+  const tak = doorgang(db);
+  const aandacht = tak('aandacht'), tickets = tak('tickets'), bel = tak('supplierNotifications');
+  const reserveringen = tak('reserveringen'), notifications = tak('notifications'), suppliers = tak('suppliers');
   const naam = heelnaam(codenaam), uit = { hulpvragen: 0, klussen: 0, meldingen: 0 };
   const doof = (code, welke) => { for (const n of (bel || {})[code] || []) if (n && welke(n)) { neutraliseer(n); uit.meldingen++; } };
 

@@ -16,6 +16,7 @@
    EEN VEILIGHEIDSMELDING BLIJFT bij het kantoor, zonder zijn codenaam: die kan later van een
    ander zijn. */
 'use strict';
+const doorgang = require('./vergeten/doorgang');
 const heelnaam = require('../lib/heelnaam');
 const { WEG } = heelnaam;
 
@@ -23,22 +24,23 @@ const kaart = (x) => (x && typeof x === 'object' ? x : {});
 const rijen = (x) => Object.values(kaart(x)).filter((r) => r && typeof r === 'object');
 
 module.exports = ({ db }) => function rendezvousVergeet(key, codenaam) {
-  const r = db.data.rendezvous;
+  const tak = doorgang(db);
+  const r = tak('rendezvous');
   if (!r) return;
   const naam = heelnaam(codenaam);
 
   // zijn eigen profiel en keuzes, en waar een ander hem koos, wegveegde of blokkeerde
-  for (const tak of ['profielen', 'likes', 'passes', 'blokkades', 'samen']) delete kaart(r[tak])[key];
-  for (const tak of ['likes', 'passes', 'blokkades']) for (const rij of rijen(r[tak])) delete rij[key];
+  for (const deel of ['profielen', 'likes', 'passes', 'blokkades', 'samen']) delete kaart(r[deel])[key];
+  for (const deel of ['likes', 'passes', 'blokkades']) for (const rij of rijen(r[deel])) delete rij[key];
   for (const [wie, s] of Object.entries(kaart(r.samen))) if (s && s.met === key) delete r.samen[wie];
 
   // wat van hem en een ander samen is: de sleutel van de rij is het paar
-  for (const tak of ['introducties', 'ontmoetingen', 'voorstellen']) {
-    for (const [paar, v] of Object.entries(kaart(r[tak]))) {
+  for (const deel of ['introducties', 'ontmoetingen', 'voorstellen']) {
+    for (const [paar, v] of Object.entries(kaart(r[deel]))) {
       const twee = paar.split('|');
       if (!twee.includes(key)) continue;
-      delete r[tak][paar];
-      if (tak === 'voorstellen' && v && v.bijRechterhand) voorKantoor(r.voorstellen, v, twee.find((k) => k !== key));
+      delete r[deel][paar];
+      if (deel === 'voorstellen' && v && v.bijRechterhand) voorKantoor(r.voorstellen, v, twee.find((k) => k !== key));
     }
   }
   function voorKantoor(alle, v, ander) {
@@ -49,7 +51,7 @@ module.exports = ({ db }) => function rendezvousVergeet(key, codenaam) {
       confirmation: naam.zonder(f.confirmation, WEG), history: [...(f.history || []), { state: 'CANNOT_FULFIL', at }] } };
   }
   // de avond in het dossier van de ander, daar neergezet door ./rendezvous-arrange.js
-  for (const d of rijen(db.data.lifestyle)) for (const t of rijen(d.tables)) {
+  for (const d of rijen(tak('lifestyle'))) for (const t of rijen(d.tables)) {
     if (/^Rendez-vous met /.test(t.naam)) t.naam = naam.zonder(t.naam, WEG);
   }
 

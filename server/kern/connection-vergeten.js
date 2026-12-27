@@ -12,10 +12,12 @@
 
    De foto's staan in een lijst van ./connection-profile-media.js; er gaan hier alleen rijen uit. */
 'use strict';
+const doorgang = require('./vergeten/doorgang');
 
 const rijen = (x) => (x && typeof x === 'object' ? Object.values(x).filter((r) => r && typeof r === 'object') : []);
 
 module.exports = ({ db }) => function connectionVergeet(key, codenaam, teWissen) {
+  const tak = doorgang(db);
   const verwijst = (paar) => String(paar || '').split('|').includes(key);
   // haal uit een lijst wat van hem is, op zijn plaats; een bestand erbij gaat straks mee weg
   function eruit(lijst, vanHem) {
@@ -27,14 +29,14 @@ module.exports = ({ db }) => function connectionVergeet(key, codenaam, teWissen)
     }
   }
 
-  const blokkades = db.data.connectionBlocks;
+  const blokkades = tak('connectionBlocks');
   if (blokkades) delete blokkades[key];
   for (const rij of rijen(blokkades)) delete rij[key];
-  eruit(db.data.connectionProfileMedia, (x) => x.owner === key);
+  eruit(tak('connectionProfileMedia'), (x) => x.owner === key);
 
-  const g = db.data.connectionCommunication;
+  const g = tak('connectionCommunication');
   if (!g) return;
-  for (const tak of ['messages', 'media', 'calls']) eruit(g[tak], (x) => verwijst(x.pair));
+  for (const deel of ['messages', 'media', 'calls']) eruit(g[deel], (x) => verwijst(x.pair));
   for (const [id, c] of Object.entries(g.consent || {})) {
     if (c && (c.actor === key || c.counterpart === key)) delete g.consent[id];
   }

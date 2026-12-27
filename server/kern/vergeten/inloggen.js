@@ -13,6 +13,7 @@
    Zijn passkeys, zijn sleutelwoorden en een herstelcode openen niets meer zodra het account weg
    is. Wat bleef was de naam die hij zijn toestel gaf en wanneer hij het gebruikte. */
 'use strict';
+const doorgang = require('./doorgang');
 
 const OP_ACCOUNT = ['webauthn', 'webauthnSpoor', 'sleutelwoorden', 'herstel2fa'];
 
@@ -20,15 +21,16 @@ const kaart = (x) => (x && typeof x === 'object' ? x : {});
 const adressen = (x) => (Array.isArray(x) ? x : []).map((s) => s && s.endpoint).filter(Boolean);
 
 module.exports = ({ db }) => function wisInloggen(key) {
+  const tak = doorgang(db);
   // de link waarmee hij zijn pincode opnieuw kon zetten
-  const herstel = kaart(db.data.algPinHerstel);
+  const herstel = kaart(tak('algPinHerstel'));
   for (const [h, r] of Object.entries(herstel)) if (r && r.key === key) delete herstel[h];
 
   const m = /^user-(\d+)$/.exec(String(key || ''));
   if (!m) return;
-  for (const tak of OP_ACCOUNT) delete kaart(db.data[tak])[m[1]];
+  for (const naam of OP_ACCOUNT) delete kaart(tak(naam))[m[1]];
 
-  const opAccount = kaart(db.data.pushSubsUser), opPas = kaart(db.data.pushSubs);
+  const opAccount = kaart(tak('pushSubsUser')), opPas = kaart(tak('pushSubs'));
   const zijn = new Set(adressen(opAccount[m[1]]));
   delete opAccount[m[1]];
   for (const lijst of Object.values(opAccount)) for (const adres of adressen(lijst)) zijn.delete(adres);

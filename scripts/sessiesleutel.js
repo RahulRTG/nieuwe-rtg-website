@@ -91,13 +91,13 @@ function codes(data) {
    een code verloopt vanzelf. */
 function stand(kluis) {
   const data = opslag.db.data, dicht = [];
-  const { zegelVan, geldigBoek } = require('../server/kern/aanmeldingen/bedoeling');
+  const { kluiszegelVan, geldigBoek } = require('../server/kern/aanmeldingen/bedoeling');
   const { vervallen } = require('../server/kern/veiligheid/codewoord').keurmerk(kluis);
   const ringen = require('../server/kern/bearercode-sleutelring');
 
   zeg('Sessies van kantoor, zaken en gasten: ' + Object.keys(data.sessions || {}).length + '. Een andere sleutel sluit ze niet, --afronden wel.');
 
-  const boek = data.aanmeldingOntvangsten, past = !!boek && !!geldigBoek(boek, zegelVan(kluis));
+  const boek = data.aanmeldingOntvangsten, past = !!boek && !!geldigBoek(boek, kluiszegelVan(kluis));
   zeg('Boek met aanvraagontvangsten: ' + (!boek ? 'er is er geen.' : past ? 'hoort bij deze sleutel.' : 'HOORT BIJ EEN ANDERE SLEUTEL.'));
   if (boek && !past) dicht.push('Nieuwe aanvragen en het wissen van een account. Zet de app stil en draai: npm run sessiesleutel -- --afronden');
 
@@ -132,7 +132,7 @@ function stand(kluis) {
 }
 
 async function rondAf(kluis) {
-  const { zegelVan, geldigBoek, leegBoek } = require('../server/kern/aanmeldingen/bedoeling'), z = zegelVan(kluis);
+  const { kluiszegelVan, geldigBoek, leegBoek } = require('../server/kern/aanmeldingen/bedoeling'), z = kluiszegelVan(kluis);
   const bewerk = (naam, werk) => require('./lib/bewerk-vast')(opslag, naam, werk);
   const wis = (o, mag = () => true) => { const weg = Object.keys(o).filter(mag); for (const k of weg) delete o[k]; return weg.length; };
 

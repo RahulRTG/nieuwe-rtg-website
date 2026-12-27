@@ -10,7 +10,9 @@
 
    OF HIJ ER AL IS ZEGT DE DATUM, NIET DE KNOP. Inchecken vergeten mensen. Vanaf de dag van
    aankomst telt een bevestigd verblijf als begonnen: de gast houdt zijn deurcode, ook als de
-   verhuurder weggaat. Een verblijf dat voorbij is houdt de stand die het had.
+   verhuurder weggaat. Laat de GAST zich verwijderen, dan staat elk verblijf dat begon op
+   ingecheckt, ook een dat al voorbij is: alleen dan kan de verhuurder het nog afronden, en
+   zonder afronden komt zijn uitbetaling er niet.
 
    ZIJN BEOORDELING STAAT OP GEEN LIJST MEER, EN HET CIJFER BLIJFT TELLEN: dezelfde keuze als
    bij de zaken (../ervaring/beoordelingen.js). Wat een verhuurder over HEM schreef telde
@@ -29,7 +31,6 @@ const { WEG } = heelnaam;
 
 // een aanvraag waar niemand ja op zei is nog geen verblijf, op welke dag ook
 const moetNogBeginnen = (b) => b.status === 'aangevraagd' || (b.status === 'bevestigd' && b.van > datumIn());
-const isBezig = (b) => b.status === 'bevestigd' && b.van <= datumIn() && b.tot >= datumIn();
 
 module.exports = ({ db }) => {
   const tak = doorgang(db);
@@ -37,9 +38,9 @@ module.exports = ({ db }) => {
 
   function alsGast(b, huis) {
     if (moetNogBeginnen(b)) laatVervallen(b, huis);
-    else if (isBezig(b)) b.status = 'ingecheckt'; // zo kan de verhuurder hem uitchecken
+    else if (b.status === 'bevestigd') b.status = 'ingecheckt'; // zo kan de verhuurder hem uitchecken
     Object.assign(b, { gast: WEG, bericht: '', kostenplaats: null });
-    if (b.status !== 'ingecheckt') b.deurcode = null;
+    if (b.status !== 'ingecheckt' || b.tot < datumIn()) b.deurcode = null; // wie er nog slaapt komt de deur in
     delete b.idem;
   }
   function bijHem(b) {

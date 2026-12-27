@@ -113,7 +113,8 @@ module.exports = (ctx) => {
   }
 
   /* De deurcode is er alleen voor de gast, vanaf 3 dagen voor aankomst (of na
-     check-in) -- niet eerder, en nooit voor iemand anders. */
+     check-in) -- niet eerder, en nooit voor iemand anders: hostZicht. */
+  const hostZicht = (b) => Object.assign(gastZicht(b), { deurcode: null });
   function gastZicht(b) {
     const kopie = Object.assign({}, b);
     const dichtbij = new Date(b.van) - Date.now() <= 3 * 86400000;
@@ -130,7 +131,7 @@ module.exports = (ctx) => {
     if (b.status !== 'aangevraagd') return { status: 409, error: 'Deze aanvraag is al behandeld.' };
     b.status = akkoord ? 'bevestigd' : 'afgewezen';
     save();
-    return { ok: true, boeking: gastZicht(b) };
+    return { ok: true, boeking: hostZicht(b) };
   }
 
   // annuleren volgens het beleid van het huis (./annuleren.js)
@@ -153,7 +154,8 @@ module.exports = (ctx) => {
   }
   function checkuit(codenaam, ref) {
     const b = boekingen().find(x => x.ref === String(ref || ''));
-    if (!b || (b.gast !== codenaam && b.host !== codenaam)) return { status: 404, error: 'Deze boeking is er niet.' };
+    // ook een co-host: die ziet hetzelfde bord
+    if (!b || (b.gast !== codenaam && b.host !== codenaam && !ctx.magBeheren(huizen()[b.huisId], codenaam))) return { status: 404, error: 'Deze boeking is er niet.' };
     if (b.status !== 'ingecheckt') return { status: 409, error: 'Er is niemand ingecheckt.' };
     b.status = 'uitgecheckt';
     b.uitbetaling = { status: 'gepland', naar: 'de RTG Bank-rekening van de host', bedrag: b.prijsopbouw.totaal };
@@ -162,5 +164,5 @@ module.exports = (ctx) => {
   }
 
   return { thuisZoek: zoek, thuisDetail: detail, thuisBoek: boek, thuisBeslis: beslis,
-    thuisAnnuleer: annuleer, thuisCheckin: checkin, thuisCheckuit: checkuit, thuisGastZicht: gastZicht, thuisPubliek: publiek };
+    thuisAnnuleer: annuleer, thuisCheckin: checkin, thuisCheckuit: checkuit, thuisGastZicht: gastZicht, thuisHostZicht: hostZicht, thuisPubliek: publiek };
 };

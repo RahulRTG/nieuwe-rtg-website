@@ -92,6 +92,9 @@ fi
 
 LAATSTE_GESLAAGD='-'
 STAND_GESCHREVEN=0
+# Apk herschrijft dit bestand als het een pakket plaatst. In dit image is dat bij
+# de bouw, dus de datum zegt tot wanneer beveiligingsupdates erin zitten.
+PAKKETREGISTER=/lib/apk/db/installed
 # De keuring voor een uitrol (RTG_BACKUP_KEUR=1): dezelfde startcontroles met
 # het echte sleutelmateriaal, zonder iets te schrijven. De stand is op dat
 # moment van de sidecar die nog draait.
@@ -121,6 +124,7 @@ schrijf_stand() {
     printf 'interval=%s\n' "$RTG_BACKUP_INTERVAL"
     printf 'grens=%s\n' "$RTG_BACKUP_RPO_SECONDS"
     printf 'sleutelset=%s\nsleutelset-stempel=%s\n' "${ss_sleutelset% *}" "${ss_sleutelset#* }"
+    printf 'pakketten-van=%s\n' "$(date -u -r "$PAKKETREGISTER" +%Y%m%dT%H%M%SZ 2>/dev/null || echo onbekend)"
     printf 'reden=%s\n' "$ss_tekst"
   } > "$RTG_BACKUP_STATUS_FILE.nieuw" 2>/dev/null &&
     # Leesbaar voor de app, die hem alleen-lezen ziet; er staat niets geheims in.

@@ -60,6 +60,8 @@ const uur = ms => Math.max(0, Math.floor(ms / 3600000));
    Een proef met de herstelkit eindigt op kit=<versie>. Alleen die zegt dat het
    ook gaat zonder deze server, zonder Docker en zonder register. */
 const PROEF_MAX_DAGEN = 100;
+// Een maandelijkse ronde beveiligingsupdates, met twee weken speling.
+const BEELD_MAX_DAGEN = 45;
 function laatsteProef(pad, nu) {
   let tekst;
   try { tekst = fs.readFileSync(pad, 'utf8').trimEnd(); } catch (e) { return null; }
@@ -117,6 +119,13 @@ function oordeel({ pad = process.env.RTG_BACKUP_STAND_FILE, proefPad = process.e
       ? 'De sleutelset dekt de sleutels van nu niet meer; maak een nieuwe (npm run live:sleutelset).'
       : 'Er is geen sleutelset; zonder is een nieuwe server niet te herstellen (npm run live:sleutelset).');
   }
+  /* De sidecar heeft geen internet en werkt zichzelf dus nooit bij. Een patch van
+     OpenSSL komt er alleen in met een nieuwe release, en zonder dit signaal vraagt
+     niemand erom zolang de rondes gewoon lukken. */
+  const pakketten = tijdVan(v['pakketten-van']);
+  const beeldDagen = pakketten === null ? null : Math.floor((nu - pakketten) / 86400000);
+  if (beeldDagen === null) let_op.push('Hoe oud OpenSSL en PostgreSQL in het back-upimage zijn, is niet bekend.');
+  else if (beeldDagen > BEELD_MAX_DAGEN) let_op.push(`Het back-upimage is ${beeldDagen} dagen oud en mist de beveiligingsupdates van daarna; breng een nieuwe release uit (deploy/HERSTELKIT.md).`);
   const proef = proefPad ? laatsteProef(proefPad, nu) : null;
   if (!proef) let_op.push('Er is nog geen herstelproef op de eigen gegevens gedaan (npm run live:herstelproef).');
   else if (proef.dagen > PROEF_MAX_DAGEN) let_op.push(`De laatste herstelproef op de eigen gegevens is ${proef.dagen} dagen oud; doe er elk kwartaal een (npm run live:herstelproef).`);

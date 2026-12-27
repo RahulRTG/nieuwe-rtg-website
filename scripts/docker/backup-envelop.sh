@@ -106,7 +106,9 @@ envelop_openssl_gevalideerd() {
 #      versienummer: ontsleutelen en controleren slagen of falen hard.
 envelop_openssl_poort() {
   command -v openssl >/dev/null 2>&1 || envelop_stop 69 "OpenSSL ontbreekt"
-  ENVELOP_OPENSSL="$(openssl version 2>/dev/null | awk '{print $2}')"
+  # "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)". Wat er rekent
+  # is de bibliotheek, dus die versie telt en komt in het manifest.
+  ENVELOP_OPENSSL="$(openssl version 2>/dev/null | sed -n '1s/.*(Library: OpenSSL \([^ )]*\).*/\1/p')"
   [ -n "$ENVELOP_OPENSSL" ] || envelop_stop 69 "de OpenSSL-versie is niet vast te stellen"
   if ! envelop_openssl_gevalideerd "$ENVELOP_OPENSSL"; then
     [ "$1" = soepel ] || envelop_stop 69 "OpenSSL $ENVELOP_OPENSSL is niet gevalideerd voor de hybride envelop (gevalideerd: $ENVELOP_OPENSSL_GEVALIDEERD); er wordt GEEN klassieke back-up in de plaats gemaakt"

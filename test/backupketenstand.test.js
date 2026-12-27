@@ -11,7 +11,8 @@
    2. geen stand, een halve stand of een klok die niet klopt is nooit groen, en
       een sidecar die nooit iets van zich laat horen wordt vanzelf rood;
    3. wat er wel lukt maar zwakker is dan afgesproken (niet versleuteld, alleen
-      klassiek, geen sleutelset) staat er met zoveel woorden bij;
+      klassiek, geen sleutelset, een image zonder de laatste beveiligingsupdates)
+      staat er met zoveel woorden bij;
    4. rood gaat een keer de deur uit, en het herstel ook.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
@@ -24,6 +25,10 @@
    - in alarm-aanvullend de voorwaarde b.status === 'fout' vervangen door true
      -> "4. rood gaat een keer de deur uit" ZAKT (RAAK)
    - in oordeel() de waarschuwing over de herstelkit weggehaald
+     -> "3. zwakker dan afgesproken" ZAKT (RAAK)
+   - in schrijf_stand() de regel met pakketten-van= weggehaald
+     -> "1. schrijver en lezers" ZAKT (RAAK)
+   - in oordeel() de vergelijking met BEELD_MAX_DAGEN weggehaald
      -> "3. zwakker dan afgesproken" ZAKT (RAAK)
 
    Draai los: node --test test/backupketenstand.test.js */
@@ -44,19 +49,23 @@ let teller = 0;
 
 /* De echte functie uit de sidecar, met de echte bibliotheek eronder. */
 const SCHRIJF = tekst('scripts/docker/backup.sh').match(/^schrijf_stand\(\) \{\n[\s\S]*?\n\}/m)?.[0];
-function schrijf({ uitslag = 'geslaagd', oud = 60, envelop = 'hybride', grens = 25 * UUR, sleutelset = 'gedekt', reden = 'set gemaakt en gecontroleerd' } = {}) {
+function schrijf({ uitslag = 'geslaagd', oud = 60, envelop = 'hybride', grens = 25 * UUR, sleutelset = 'gedekt', reden = 'set gemaakt en gecontroleerd', beeldDagen = 3 } = {}) {
   assert.ok(SCHRIJF, 'backup.sh heeft de functie schrijf_stand');
   const pad = path.join(TMP, 'stand' + (++teller));
   const werk = fs.mkdtempSync(path.join(TMP, 'werk-'));
   if (sleutelset) fs.writeFileSync(path.join(werk, 'sleutelset.stand'), sleutelset + ' ' + (sleutelset === 'ontbreekt' ? '-' : stempel(99 * UUR)) + '\n');
+  // Op het image is dit het register van apk; hier een bestand met dezelfde leeftijd.
+  const register = path.join(werk, 'pakketregister');
+  if (beeldDagen !== null) { fs.writeFileSync(register, ''); fs.utimesSync(register, 0, Date.now() / 1000 - beeldDagen * 24 * UUR); }
   const r = spawnSync('sh', ['-c', `set -eu
 umask 077
 . "$0"
+PAKKETREGISTER="$9"
 ENVELOP_WERK="$1" RTG_BACKUP_STATUS_FILE="$2" RTG_BACKUP_ENVELOP="$3" RTG_BACKUP_RPO_SECONDS="$4"
 RTG_BACKUP_INTERVAL=86400 LAATSTE_GESLAAGD="$7" STAND_GESCHREVEN=0
 ${SCHRIJF}
 schrijf_stand "$5" "$6" "$8"`, path.join(root, 'scripts/docker/backup-envelop.sh'), werk, pad, envelop, String(grens),
-  uitslag, stempel(oud), uitslag === 'geslaagd' ? '-' : stempel(oud + UUR), reden], { encoding: 'utf8' });
+  uitslag, stempel(oud), uitslag === 'geslaagd' ? '-' : stempel(oud + UUR), reden, register], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.statSync(pad).mode & 0o777, 0o644, 'de app draait als een andere gebruiker en moet de stand kunnen lezen');
   return pad;
@@ -118,6 +127,8 @@ test('3. zwakker dan afgesproken staat er met zoveel woorden bij', () => {
     [{ envelop: 'klassiek', sleutelset: '' }, /alleen klassiek versleuteld, dus zonder post-quantumbescherming/],
     [{ sleutelset: 'ontbreekt' }, /geen sleutelset; zonder is een nieuwe server niet te herstellen/],
     [{ sleutelset: 'verouderd' }, /dekt de sleutels van nu niet meer/],
+    [{ beeldDagen: 46 }, /back-upimage is 46 dagen oud en mist de beveiligingsupdates van daarna/],
+    [{ beeldDagen: null }, /Hoe oud OpenSSL en PostgreSQL in het back-upimage zijn, is niet bekend/],
   ]) {
     const uit = lees(schrijf(invoer));
     assert.equal(uit.status, 'waarschuwing', uit.detail);

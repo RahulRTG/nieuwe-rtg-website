@@ -340,3 +340,19 @@ pas na controle versturen en afronden. De host is daarnaast gemeten in drie
 kleurmodi op 390, 820 en 1440 pixels en RTL, met één Edge en uitsluitend DS- en
 fontstijlen. De gedeelde kantoorcode blijft voor drie persoonlijke werksecties
 geweigerd. De proef is lokaal en bewijst geen productie- of externe levering.
+
+### Vervolg: Aandacht en persoonlijke relaties
+
+Aandacht gebruikt de DS-root met rustige lijsten, toegankelijke relatieknoppen
+voor toetsenbordgebruik en Edge-acties die aansluiten op lijst of detail.
+Bewaren en giften noteren gebruiken de bestaande ledenroutes. Een gift is
+expliciet een persoonlijke notitie, geen bestelling of betaling. De oude
+wereldbalk en sociale overlays zijn vervangen door de gedeelde Edge en compacte
+links naar agenda, berichten en privé. De relatiesecretaris blijft bereikbaar.
+
+De echte lokale browserketen bewaart via Edge een relatie, opent het detail met
+het toetsenbord, noteert een gift, herlaadt en wijzigt een notitie. De server
+bevestigt de opgeslagen gift. Drie kleurmodi op mobiel, tablet en desktop, RTL,
+één Edge en uitsluitend DS/fontstijlen zijn gecontroleerd. De weergavelaag geeft
+ook de native browserbediening de juiste lichte of donkere kleurmodus; het
+datumveld is daarop getoetst. Geen externe bestelling of productiekwalificatie.

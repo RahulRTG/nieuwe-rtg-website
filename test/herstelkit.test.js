@@ -222,6 +222,37 @@ test('4b. de bijlage beschrijft de envelop zoals de scripts hem maken', () => {
   assert.match(tekst('motor/src/snapshotkluis.rs'), /format!\("\{\}\\0\{\}\\0\{\}", FORMAAT, id, genesis\)/);
 });
 
+/* Geopend met alleen de regels uit de bijlage; de code van RTG maakt de waarden. */
+test('4c. wat de app zelf versleutelt gaat open zoals de bijlage zegt', () => {
+  const enc = 'een lange wachtzin en geen hexadecimale tekens', kluis = crypto.randomBytes(32);
+  const r = spawnSync(process.execPath, ['-e', `
+    const k = require('./server/kluis'), s = require('./server/accounts/state');
+    s.VAULT = Buffer.from(process.argv[1], 'hex');
+    const g = require('./server/accounts/gebonden');
+    process.stdout.write(JSON.stringify([k.versleutel('waarde'), k.versleutelBuf(Buffer.from('kopie')).toString('hex'),
+      k.versleutelBestand(Buffer.from('bestand'), 'foto.jpg').toString('hex'), g.zegel('enc_name', 7, 'Naam'), g.zegel('name', 3, 'Collega', 'supplier_staff')]));`,
+  kluis.toString('hex')], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, RTG_ENC_KEY: enc, RTG_ENC_RING: '' } });
+  assert.equal(r.status, 0, r.stderr);
+  const [tekst1, kopie, bestand, naam, collega] = JSON.parse(r.stdout);
+  const open = (sleutel, b, gebonden) => {
+    const d = crypto.createDecipheriv('aes-256-gcm', sleutel, b.subarray(0, 12));
+    if (gebonden) d.setAAD(Buffer.from(gebonden));
+    d.setAuthTag(b.subarray(12, 28));
+    return d.update(b.subarray(28), undefined, 'utf8') + d.final('utf8');
+  };
+  const na = (s, merk) => { assert.ok(s.startsWith(merk), merk + ' staat vooraan'); return Buffer.from(s.slice(merk.length), 'base64'); };
+  const bytes = (hex, merk) => { const b = Buffer.from(hex, 'hex'); assert.equal(b.subarray(0, 7).toString(), merk); return b.subarray(7); };
+  const app = crypto.createHash('sha256').update(enc).digest();
+  assert.equal(open(app, na(tekst1, 'RTGENC1:')), 'waarde');
+  assert.equal(open(app, bytes(kopie, 'RTGENC1')), 'kopie');
+  assert.equal(open(app, bytes(bestand, 'RTGENC2'), 'rtg-bestand-v2|foto.jpg'), 'bestand');
+  assert.throws(() => open(app, bytes(bestand, 'RTGENC2')), 'zonder de naam gaat hij niet open');
+  assert.equal(open(kluis, na(naam, 'RTGV2:'), 'rtg-kluis-v2|users|enc_name|7'), 'Naam');
+  assert.equal(open(kluis, na(collega, 'RTGV2:'), 'rtg-kluis-v2|supplier_staff|name|3'), 'Collega');
+  for (const stuk of ['`rtg-bestand-v2\\|<bestandsnaam>`', '`rtg-kluis-v2\\|<tabel>\\|<kolom>\\|<id van de rij>`', '`RTGV1:`', '`RTG_ENC_RING`', '`app/vault.ring`'])
+    assert.ok(HANDLEIDING.includes(stuk), stuk);
+});
+
 test('5. wat niet kan, wordt gezegd voordat er iets is uitgepakt', LINUX, t => {
   const w = werkplaats(t), kit = w.teken(w.maak('kit').uit), p = (...n) => path.join(w.root, ...n);
   fs.writeFileSync(p('bin/id'), '#!/bin/sh\necho "${NEP_ID:-0}"\n', { mode: 0o755 });

@@ -436,6 +436,28 @@ STRING.
   als nonce 4 nulbytes en de laatste 8 bytes. De sleutelset past bij het grootboek als
   `motor-sleutel` in zijn manifest gelijk is aan `geld-sleutel` in dat van de back-up.
 
+### Wat de app zelf nog versleutelt
+
+In de database en in `app/` staan waarden die ook na het terugzetten dicht zijn. Ze gaan
+open met AES-256-GCM, met een sleutel uit de sleutelset. Na de markering staan steeds 12
+bytes nonce, 16 bytes controlewaarde en dan de versleutelde inhoud.
+
+| Begint met | Wat het is | Sleutel | Gebonden gegevens |
+|---|---|---|---|
+| `RTGENC1:` en base64 | gegevens van de app, in de database | `RTG_ENC_KEY` uit `server/env.productie` | geen |
+| `RTGENC1`, dan de bytes zelf | een bestand of een kopie in `app/` | als hierboven | geen |
+| `RTGENC2`, dan de bytes zelf | een bestand in `app/` dat aan zijn naam vastzit | als hierboven | `rtg-bestand-v2\|<bestandsnaam>` |
+| `RTGV2:` en base64 | een naam, mailadres of telefoonnummer | `app/vault.key` of een regel uit `app/vault.ring` | `rtg-kluis-v2\|<tabel>\|<kolom>\|<id van de rij>` |
+| `RTGV1:` en base64, of alleen base64 in een kolom die met `enc_` begint | hetzelfde, uit een oudere versie | als hierboven | geen |
+
+`RTG_ENC_KEY` is 64 hexadecimale tekens. Staat er iets anders, dan is de sleutel de SHA-256
+van die tekst. `RTG_ENC_RING` bevat oudere sleutels in dezelfde vorm, met komma's ertussen,
+en `vault.ring` een per regel. `vault.key` is de 32 bytes zelf. Welke sleutel past staat er
+niet bij: probeer ze allemaal, want een verkeerde geeft een foute controlewaarde.
+
+Wie dit doet, legt namen en codenamen naast elkaar. RTG houdt die met opzet gescheiden. Doe
+het alleen als de software van RTG er niet meer is, en alleen voor wat u nodig hebt.
+
 ### Een back-up zonder manifest
 
 Die is van voor de sleutelceremonie en bestaat uit `postgres/<stempel>.dump.cms` en

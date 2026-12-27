@@ -17,13 +17,12 @@
    (st) en de config vast, wekt de deelbestanden (kas, proxy, netwerk) met een
    gedeelde ctx, en draait de pinger (tik) die de lijn bewaakt en vanzelf
    herstelt. De doorgeefluik/kloon/naspelen woont in ./proxy, de randcache in
-   ./kas, het meetstation/nachtwerk in ./netwerk en het beheer op afstand in
-   ./beheer. */
+   ./kas, de lijn naar de cloud in ./cloudlijn, het meetstation/nachtwerk in
+   ./netwerk en het beheer op afstand in ./beheer. */
 
 const fs = require('fs');
 const path = require('path');
 const tijdzone = require('../tijdzone');
-const { intern } = require('../../lib/haal');
 
 module.exports = ({ db, save, log, dataDir }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/zaakdoos', bezit: { doosJournaal: 'lijst' } });
@@ -32,12 +31,7 @@ module.exports = ({ db, save, log, dataDir }) => {
   // doos de volgende voordat hij naar lokaal schakelt, en bij herstel keert hij
   // vanzelf terug naar de primaire (hij kiest elke tik van boven af).
   const CLOUDS = String(process.env.RTG_DOOS_CLOUD || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
-  /* DE LIJN NAAR DE CLOUD draagt alles: de sessies van de schermen, de kloon, de
-     inlog waarmee het journaal wordt nagespeeld en de doossleutel. Beide kanten zijn
-     van RTG, dus: een hybride sleuteluitwisseling of geen verbinding, en over http
-     alleen naar deze machine zelf (lib/haal.js, intern). */
   const CLOUD = () => CLOUDS[st.cloudIdx] || '';
-  const naarCloud = (pad, opties) => intern(CLOUD() + pad, opties);
   const SLEUTEL = process.env.RTG_DOOS_SLEUTEL || '';
   const GEBRUIKER = process.env.RTG_DOOS_USER || '';
   const WACHTWOORD = process.env.RTG_DOOS_WACHTWOORD || '';
@@ -107,6 +101,7 @@ module.exports = ({ db, save, log, dataDir }) => {
   })();
   const BUREN = String(process.env.RTG_DOOS_BUREN || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
 
+  const { naarCloud, kiesCloud } = require('./cloudlijn')({ CLOUDS, CLOUD, st, nu });
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
     db, save, log, fs, path, nu, st, teller, journaal, naarLokaal, beheer,
@@ -131,24 +126,6 @@ module.exports = ({ db, save, log, dataDir }) => {
     };
   }
 
-  // Kies de eerste bereikbare cloud, van de primaire af. Zo springt de doos naar
-  // een replica als de primaire wegvalt (zonder onnodig naar lokaal te gaan) en
-  // keert hij vanzelf terug naar de primaire zodra die er weer is.
-  async function kiesCloud() {
-    let geweigerd = null;
-    for (let i = 0; i < CLOUDS.length; i++) {
-      const start = nu();
-      try {
-        const r = await intern(CLOUDS[i] + '/api/sat/ping', { signal: AbortSignal.timeout(8000) });
-        if (r.ok) { st.lijnGeweigerd = null; return { idx: i, rtt: nu() - start }; }
-      } catch (e) { if (/^RTG_TLS_/.test(e && e.code)) geweigerd = e.message; /* en door naar de volgende */ }
-    }
-    /* Een weigering op het beleid is geen lijn die wegviel: die komt niet vanzelf
-       terug, en in het log leek het op een gewone storing. */
-    if (geweigerd && geweigerd !== st.lijnGeweigerd) console.error('[doos] GEEN CLOUD, en wachten helpt niet: ' + geweigerd);
-    st.lijnGeweigerd = geweigerd;
-    return null;
-  }
   async function tik() {
     if (!actief || st.bezig) return;
     st.bezig = true;

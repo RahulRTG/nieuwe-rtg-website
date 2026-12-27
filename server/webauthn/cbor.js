@@ -5,7 +5,7 @@
    CBOR-lezer is puur een binair formaat decoderen, geen crypto. */
 'use strict';
 const crypto = require('crypto');
-const { rsaBezwaar } = require('../lib/rsasterkte');
+const { ALG_BIJ_KTY, eisAlg, eisRsaSterkte } = require('./cose-eisen');
 
 /* ---------- base64url <-> bytes ---------- */
 const b64u = buf => Buffer.from(buf).toString('base64url');
@@ -135,15 +135,7 @@ function ontleedAuthData(buf) {
    COSE-labels: kty(1): 2=EC2, 3=RSA, 1=OKP. alg(3): -7=ES256, -257=RS256, -8=EdDSA.
    EC2: crv(-1) 1=P-256, x(-2), y(-3). RSA: n(-1), e(-2). OKP: crv(-1) 6=Ed25519, x(-2).
    We bouwen een JWK en laten node:crypto de sleutel maken -- geen eigen crypto.
-
-   WAT WIJ AANBIEDEN IS WAT WIJ AANNEMEN. Deze ene lijst (kty -> alg) gaat als
-   pubKeyCredParams naar de browser (./index.js) en wordt hier teruggevraagd: een
-   sleutel met een ander alg dan bij zijn type hoort, kan geen antwoord op onze
-   vraag zijn. */
-const ALG_BIJ_KTY = { 1: -8, 2: -7, 3: -257 };
-function eisAlg(kty, alg) {
-  if (alg !== ALG_BIJ_KTY[kty]) throw new Error('COSE: alg ' + alg + ' hoort niet bij sleuteltype ' + kty);
-}
+   Welke sleutels wij aannemen, staat in ./cose-eisen.js. */
 function coseNaarSleutel(coseBytes) {
   const m = cborLees(Buffer.from(coseBytes), 0).waarde;
   if (!(m instanceof Map)) throw new Error('COSE: geen map');
@@ -160,13 +152,7 @@ function coseNaarSleutel(coseBytes) {
     eisAlg(kty, alg);
     const key = crypto.createPublicKey({ key: {
       kty: 'RSA', n: b64u(m.get(-1)), e: b64u(m.get(-2)) }, format: 'jwk' });
-    const bezwaar = rsaBezwaar(key);
-    if (bezwaar) {
-      const e = new Error('deze passkey draagt ' + bezwaar);
-      // stond hij er al, dan zeggen de ceremonies dit in plaats van "klopt niet"
-      e.vervang = 'Deze passkey draagt ' + bezwaar + '. Voeg een nieuwe passkey toe en haal deze weg.';
-      throw e;
-    }
+    eisRsaSterkte(key);
     return { key, digest: 'sha256' };
   }
   if (kty === 1) {                                   // OKP (Ed25519)

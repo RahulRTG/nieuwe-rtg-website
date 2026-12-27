@@ -22,35 +22,12 @@
    (kern/command/alarm-aanvullend.js), dat bij rood ook naar buiten meldt. */
 const fs = require('fs');
 const klok = require('./lib/klok');
+const { KOP, tijdVan, ontleed } = require('./lib/backupstandvorm');
 const { controlegetallen } = require('./lib/sleutelbestand');
 
-const KOP = 'RTG-BACKUP-STAND 1';
-const REGEL = /^([a-z0-9-]+)=([A-Za-z0-9 .,:_+()/@-]*)$/;
-const STEMPEL = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/;
 const KLOKSPELING_MS = 3600 * 1000;
 // De eerste ronde begint zodra de app gezond is; een grote database mag even duren.
 const EERSTE_RONDE_MS = 6 * 3600 * 1000;
-
-function tijdVan(stempel) {
-  const m = STEMPEL.exec(stempel || '');
-  if (!m) return null;
-  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
-  return Number.isFinite(t) ? t : null;
-}
-
-/* Het bestand komt van buiten dit proces. Alles wat niet precies de afgesproken
-   vorm heeft is onbekend, en geen half gelezen stand. */
-function ontleed(tekst) {
-  const regels = String(tekst).split('\n');
-  if (regels.pop() !== '' || regels.length > 32 || regels.shift() !== KOP) return null;
-  const velden = {};
-  for (const regel of regels) {
-    const m = REGEL.exec(regel);
-    if (!m || Object.hasOwn(velden, m[1])) return null;
-    velden[m[1]] = m[2];
-  }
-  return velden;
-}
 
 const uur = ms => Math.max(0, Math.floor(ms / 3600000));
 

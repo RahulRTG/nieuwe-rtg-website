@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-27T15:30:05.168Z. Branch: `herstel3-v`. Commit: `d8b7c7cb6981d345788fa0d84b02663585c91e68`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-27T16:50:21.374Z. Branch: `herstel3-v`. Commit: `c90411a3dc512e33bfc593323610f94ed0e18e60`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -57,9 +57,9 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | public | 2367 | 58782422 |
 | screenshots | 3 | 114378 |
 | scripts | 881 | 11855976 |
-| server | 5387 | 30219933 |
+| server | 5387 | 30220150 |
 | storeapps | 16 | 57175 |
-| test | 3856 | 37095103 |
+| test | 3856 | 37096084 |
 
 ## Wat de migratie moet oplossen
 
@@ -634,4 +634,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `13a4a6ddacc609d7340d625db717870c52d699b83ea6da26f8996794ab6aeee1`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `81c56a78f7c5b597a6b4809034a9d8c70608ce0d8df7d29d2b3f7d894b906344`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

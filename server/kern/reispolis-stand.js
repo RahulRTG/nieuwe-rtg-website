@@ -11,7 +11,6 @@
    is voorgelegd, dan noemen we er geen en vraagt het lid het opnieuw. */
 'use strict';
 
-const { reisnummerVan } = require('./reisoverzicht');
 const { posten, plus, som } = require('./reispolis-lijst');
 const DELEN = ['vlucht', 'rit', 'verblijf'];
 const cent = n => Math.round((Number(n) || 0) * 100);
@@ -32,7 +31,7 @@ const anders = (optie, nu) => DELEN.some(d => nu[d] !== null && nu[d] !== (optie
 /* Zijn de vlucht en de ritten nog zo duur als voorgelegd? */
 const zelfdePrijs = (optie, verschil, rit) => optie.kosten.vlucht === plus(verschil) && (optie.kosten.rit || 0) === plus(rit);
 
-function maakStand({ kern, lees, inEenStap, naam, nu, polisOp }) {
+function maakStand({ kern, lees, inEenStap, naam, nu, polisOp, reisnummerVan }) {
   /* De vraag die nu geldt voor deze order, bij een polis of bij welke dan ook. */
   const lopend = (d, orderId, versie, polisId) => nieuwste(d.vragen).find(v => v.orderId === orderId && v.versie === versie && (!polisId || v.polisId === polisId) && ['open', 'antwoord'].includes(v.stand));
   const zitIn = (o, id) => [o.vlucht, o.terug].some(x => x && x.id === id);

@@ -29,6 +29,7 @@
    losgekoppeld. */
 'use strict';
 
+const { reisnummerVan } = require('./reisoverzicht');
 const { maakStand, verdeel, nieuwste, anders, DELEN } = require('./reispolis-stand');
 const MAX_VRAGEN = 40;
 const isDag = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNaN(Date.parse(d));
@@ -47,7 +48,7 @@ function maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodena
   const meld = async (weg, wie, title, body, scope) => { try { await weg.vast([[wie, Object.assign({ icon: 'polis', title, body }, scope ? { scope } : {})]]); } catch (e) { /* zie hierboven */ } };
   const naam = code => ((db.data.suppliers || []).find(s => s.code === code) || {}).name || 'Uw verzekeraar';
   const polisOp = (key, datum) => lees(key).polissen.find(p => p.status === 'gekoppeld' && p.van <= datum && datum <= p.tot) || null;
-  const { lopend, standVan, vraagBeeld, voorReis, koos } = maakStand({ kern, lees, inEenStap, naam, nu, polisOp });
+  const { lopend, standVan, vraagBeeld, voorReis, koos } = maakStand({ kern, lees, inEenStap, naam, nu, polisOp, reisnummerVan });
   const { lijstVoor, kostenNu } = require('./reispolis-lijst')({ kern });
 
   /* ---- wat het lid ziet ---- */

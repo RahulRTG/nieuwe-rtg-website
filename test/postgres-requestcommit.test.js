@@ -406,12 +406,35 @@ test('commitfout geeft 503 en laat geen dirty RAM of succes-naCommit achter', as
   try {
     const r = await fetch(s.basis + '/api/proef', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(r.status, 503);
-    assert.match((await r.json()).error, /niet duurzaam bevestigen/);
+    const antwoord = await r.json();
+    assert.match(antwoord.error, /niet duurzaam bevestigen/);
+    assert.equal(antwoord.reden, 'opslag-weg');
     assert.deepEqual(state.getRuweData().bewijs, []);
     assert.equal(succesGeheugen, false, 'een idemcache werd vóór de mislukte commit gevuld');
     assert.equal(mailsVerzonden, 0, 'mail/provider-effect ontsnapte vóór de mislukte commit');
     assert.equal(grens.stand().writeHealthy, false);
   } finally { grens.stop(); await s.stop(); }
+});
+
+/* Een app mag een mislukt verzoek alleen zelf herhalen als hij weet dat de opslag het
+   weigerde. Een 409 van de zaak zelf ("de prijs is veranderd") ziet er anders precies
+   zo uit, en die moet het lid lezen. */
+test('het antwoord zegt of de opslag botste of weg was; bij onze eigen fout en bij een nee van de zaak niets', async () => {
+  const stel = async (code, zetSave) => {
+    state.setRuweData({ bewijs: [] });
+    const motor = { commitVerzoek: async () => { throw Object.assign(new Error('proef ' + code), { code }); },
+      pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => ({ bewijs: [] }), openstaandeWijzigingen: () => [] };
+    const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor, slot: fn => fn(), basisKlaar: () => true });
+    grens.gestart();
+    const app = web(); app.use(grens.middleware());
+    app.post('/api/zet', (_req, res) => { state.db.data.bewijs.push({ id: 'x' }); if (zetSave) context.noteerSave(); res.json({ ok: true }); });
+    app.post('/api/nee', (_req, res) => { res.statusCode = 409; res.json({ error: 'De prijs is intussen veranderd.' }); });
+    const s = await luister(app), oud = console.error; console.error = () => {};
+    try { const uit = []; for (const pad of ['/api/zet', '/api/nee']) { const r = await fetch(s.basis + pad, { method: 'POST' }); uit.push([r.status, (await r.json()).reden]); } return uit; }
+    finally { console.error = oud; grens.stop(); await s.stop(); }
+  };
+  assert.deepEqual(await stel('PG_REQUEST_CONFLICT', true), [[409, 'opslag-botsing'], [409, undefined]]);
+  assert.deepEqual(await stel('PG_REQUEST_CONFLICT', false), [[500, undefined], [409, undefined]], 'een vergeten save() helpt u niet met nog eens proberen');
 });
 
 test('mislukte commit publiceert geen bruikbare lokale of remote sessiegrant', async () => {

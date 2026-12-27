@@ -3548,6 +3548,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
     ['server/bedrijf/uitgave.js', 'uitgave-invoer en haar herhaalsleutel moeten in dezelfde bestaande zakelijke bundel duurzaam bevestigd worden'],
     ['server/bedrijf/uitgave-beoordeling.js', 'de onafhankelijke uitgavebeoordeling en haar ontvangst delen dezelfde bestaande duurzame zakelijke bundel'],
+    ['server/kern/mobiliteit/kaartherstel.js', 'een halve kaartaankoop moet aantoonbaar gestaakt zijn vóór er geld terug mag, en een terugbetaald kaartje moet na een uitval ongeldig blijven; anders heeft het lid zijn geld terug en nog een geldig kaartje'],
     ['server/kern/lidacties/afrekenen.js', 'bevestigt een bestaande Pay-ontvangst samen met betaald onderwerp en punten in de getypeerde werkkopie; herstel mag geen tweede geldbeweging doen'],
     ['server/kern/lidacties/kosteloze-boeking.js', 'controleert de bestaande nulontvangst en boekingsclaim onder de fysieke collectiepoort; geweigerde controle rolt terug en bevestiging geeft geen factuur, nummer of geldbeweging'],
     ['server/kern/vakwerk/boekingsclaim.js', 'capaciteit en annuleringspoging moeten op de bestaande boekingsrij duurzaam staan vóór de eerste Pay-aanroep; een herstart mag een onzekere geldstap niet opnieuw beginnen'],

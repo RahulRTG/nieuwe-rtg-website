@@ -426,3 +426,21 @@ De aanvullende veiligheids- en grensregressies slagen eveneens: de laatste
 gezamenlijke run telt 34 geslaagde tests, inclusief de 17 hierboven. De gedeelde
 veiligheidsmodule gebruikt een bestaande opmaakklasse in plaats van een oude
 hulpklasse. De repositorycontrole slaagt.
+
+### Vervolg: Tijdlijn
+
+Tijdlijn gebruikt de gedeelde DS-root, persoonlijke typografie en één Edge.
+Edge biedt verversen en de bijbehorende doelen openen. De bestaande bronnen,
+chronologie, lege toestand en melding bij ontbrekende brongegevens blijven
+zichtbaar. Het scherm schrijft geen nieuwe gebeurtenissen of interpretaties.
+
+De acht gerichte browser- en domeintests slagen. De browserketen leest een echt
+serverdoel via Edge terug, opent Doelen, keert terug en controleert een gedeeltelijke
+bronstoring en herstel. Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de
+transitieve DS/fontstijl- en scriptketen zijn gecontroleerd. De mobiele en
+desktopweergave zijn visueel bekeken. De ontwerpsysteemcontrole slaagt met
+104 gemigreerde schermen. Dit is lokale validatie; platformbrede migratie en
+productiekwalificatie zijn nog niet voltooid.
+
+De repositorycontrole slaagt. De 912 verlopen APPWERKT-bewijzen blijven een
+afzonderlijk open kwalificatiepunt; deze controle ververst ze niet.

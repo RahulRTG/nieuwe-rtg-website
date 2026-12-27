@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 203,
+    "schermenMetStijlblok": 202,
     "important": 7454
   },
   "uitzonderingen": [],
@@ -1925,12 +1925,6 @@
       "bytes": 8847,
       "important": 0,
       "hex": 20
-    },
-    "public/apps/tijdlijn.html": {
-      "blokken": 1,
-      "bytes": 827,
-      "important": 0,
-      "hex": 1
     },
     "public/apps/training.html": {
       "blokken": 1,

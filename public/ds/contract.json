@@ -340,6 +340,7 @@
     "public/apps/garderobe.html": "test/garderobe-ds.e2e.js",
     "public/apps/memo.html": "test/memo.e2e.js",
     "public/apps/doelen.html": "test/doelen-scherm.e2e.js",
-    "public/apps/gedachten.html": "test/gedachten-scherm.e2e.js"
+    "public/apps/gedachten.html": "test/gedachten-scherm.e2e.js",
+    "public/apps/tijdlijn.html": "test/tijdlijn-scherm.e2e.js"
   }
 }

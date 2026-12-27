@@ -15,6 +15,7 @@ const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const overDagen = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
 test('Tijdlijn: alleen wat er echt was, met de laag waar het vandaan komt',
@@ -34,7 +35,8 @@ test('Tijdlijn: alleen wat er echt was, met de laag waar het vandaan komt',
       body: JSON.stringify(body || {}) }).then(r => r.json());
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
     const paginaFouten = [];
     letOpFouten(page, paginaFouten);
     await page.addInitScript((tok) => {
@@ -55,7 +57,7 @@ test('Tijdlijn: alleen wat er echt was, met de laag waar het vandaan komt',
        zijn herkomst -- zonder dat het hier is ingetikt. */
     await api('doelen/maak', { titel: '10 kilometer hardlopen', reden: 'ik wil het kunnen',
       eenheid: 'km', nulmeting: 2, streef: 10, streefOp: overDagen(60) });
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openActie(page,'Tijdlijn verversen');
     await page.waitForFunction(() => /10 kilometer/.test(document.getElementById('lijst').textContent),
       { timeout: 15000 });
 
@@ -69,6 +71,12 @@ test('Tijdlijn: alleen wat er echt was, met de laag waar het vandaan komt',
     /* 3. nergens een verband of een score op het scherm. */
     assert.ok(!/doordat|waardoor|verband|score|trend|percentiel/i.test(lijst),
       'geen verband en geen score in de regels: ' + lijst.slice(0, 120));
+
+    await weergaven(page,'tijdlijn');
+    await openActie(page,'Open uw doelen');
+    await page.waitForURL('**/apps/doelen.html');
+    await page.goBack();
+    await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('10 kilometer'));
 
     /* 4. EEN KAPOTTE LAAG MOET TE ZIEN ZIJN. Zonder deze stap toetste stap 1
        alleen dat er GEEN storing staat op een gezond systeem -- en dan mag het
@@ -86,6 +94,9 @@ test('Tijdlijn: alleen wat er echt was, met de laag waar het vandaan komt',
     assert.match(await page.textContent('#storingen'), /niet compleet/i,
       'met erbij dat wat eronder staat daardoor niet compleet is');
     await page.unroute('**/api/tijdlijn');
+    await openActie(page,'Tijdlijn verversen');
+    await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('10 kilometer'));
+    assert.equal(await page.textContent('#storingen'),'','herstel toont weer de actuele bron zonder oude storing');
 
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {

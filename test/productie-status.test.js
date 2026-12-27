@@ -30,7 +30,7 @@ function groen() {
       toetslijstSha256: pgLijst.toetslijstSha256 },
     releaseGate: { geslaagd: true, bron, controles: [
       'Bron- en securityregels', 'Accountschrijfgrens', 'Servicebevoegdheden', 'Codecredentialregister', 'Mutatiecontracten',
-      'APPWERKT-versheid', 'Dependency-audit', 'Backup en herstel', 'Releasebewijs terugverifiëren'
+      'Zorggrenzen', 'APPWERKT-versheid', 'Dependency-audit', 'Backup en herstel', 'Releasebewijs terugverifiëren'
     ].map(naam => ({ naam, geslaagd: true })) },
     staging: { geslaagd: true, bron, tijdelijkeDataVerwijderd: true,
       controles: Object.fromEntries(['schermen', 'spelers', 'gameplay', 'economie',
@@ -133,6 +133,17 @@ test('een releasepoort zonder groene APPWERKT-versheid is nooit READY (BETROUWBA
   const b = beoordeel(rood);
   assert.equal(b.status, 'BLOCKED');
   assert.ok(b.blokkades.some(x => /APPWERKT-versheid/.test(x)));
+});
+
+test('ontbrekend of rood zorggrenzenbewijs blokkeert ook een verder groene release', () => {
+  for (const ontbreekt of [true,false]) {
+    const r=groen();
+    if (ontbreekt) r.releaseGate.controles=r.releaseGate.controles.filter(x=>x.naam!=='Zorggrenzen');
+    else r.releaseGate.controles.find(x=>x.naam==='Zorggrenzen').geslaagd=false;
+    const uit=beoordeel(r);
+    assert.equal(uit.status,'BLOCKED');
+    assert.ok(uit.blokkades.some(x=>x.includes('Zorggrenzen')));
+  }
 });
 
 test('gesloten accountwrites zijn een machineleesbare releaseblokkade, de transactionele stand niet', () => {

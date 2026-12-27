@@ -155,7 +155,7 @@ module.exports = (ctx) => {
 
   function fluisterProfiel(key) {
     const p = kijk(key);
-    return { ok: true, weetjes: p.weetjes, top: topFocus(p, 5), seintjes: fluisterSeintjes(key), gesprek: p.gesprek.length };
+    return { ok: true, weetjes: p.weetjes, wisVersie: require('./wisversie')(key, p.weetjes), top: topFocus(p, 5), seintjes: fluisterSeintjes(key), gesprek: p.gesprek.length };
   }
 
   const standVan = require('./stand')({ bronnenVoor, ordersVanKlant: require('../../db').ordersVanKlant });

@@ -23,6 +23,7 @@ module.exports = (ctx) => {
 
   const C = ctx.opslag || require('./opslag')(ctx); // ./opslag.js, gebouwd in ../care.js
   const bak = () => C.bak('careVastlegging');
+  const zorgBevoegd = require('./bevoegdheid')(ctx);
 
   const vastleggingActief = (key, aanbiederId) =>
     bak().find(v => v.key === key && v.aanbiederId === aanbiederId && v.status === 'actief');
@@ -58,12 +59,14 @@ module.exports = (ctx) => {
   }
 
   /* de behandelaar legt vast, via een afspraak bij zijn eigen aanbieder */
-  function careVastleg(supplierCode, body, nuDate = new Date()) {
+  function careVastleg(supplierCode, body, nuDate = new Date(), actor) {
     lijsten();
     const ids = aanbiedersVanSupplier(supplierCode).map(a => a.id);
     if (!ids.length) return { status: 409, error: 'Dit account is geen zorgaanbieder.' };
     const bk = C.bak('careBoekingen').find(x => x.ref === String(body.ref || '') && ids.includes(x.aanbiederId));
     if (!bk) return { status: 404, error: 'Afspraak niet gevonden.' };
+    if (!zorgBevoegd(aanbiederVan(bk.aanbiederId), bk, actor))
+      return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
 
     const toestemming = vastleggingActief(bk.key, bk.aanbiederId);
     if (!toestemming) {

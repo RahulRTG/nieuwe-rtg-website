@@ -83,6 +83,7 @@ kern.rahulActies = {
    de toetsen ernaast. */
 kern.fluister = require('../kern/fluister')({
   db, save, schoon, anthropic, notify,
+  ...require('./fluister-opslag')({ db, save }),
   reserveerTafel, annuleerReservering, assetGebruik: kern.assetsLid.assetGebruik, zorgVoor: kern.zorgVoor, zorgMee: kern.zorgMee, pay: kern.pay,
   acties: kern.rahulActies,
   // de reislaag van Rahul: een hele reis op een vraag, kleding apart

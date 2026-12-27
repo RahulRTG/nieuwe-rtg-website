@@ -544,3 +544,23 @@ vast te leggen, niet als taak.
 3. **Of `/api/pay/gezond` van buiten bereikbaar mag blijven** zodra de sonde
    hem leest. Hij geeft alleen `{ klopt }` terug, maar is dan wel een openbaar
    signaal over de gezondheid van het grootboek.
+
+## Zorggrenzen in de bestaande releasepoort
+
+De private kwaliteitskandidaat van 26 december 2026 voegt de verplichte controle
+`Zorggrenzen` toe aan `scripts/release-gate.js` en de productiebeoordeling.
+Ontbrekend of rood bewijs blokkeert ook wanneer alle overige poorten groen zijn.
+De bestaande machine blijft leidend; er is geen compenserende totaalscore.
+
+De huidige controle dekt intake-intrekking (inclusief harde procesherstart),
+persoonlijke toewijzing en actuele beroepsstukken, expliciet demo-aanbod,
+minimale notificatie- en betaalinhoud, commerciële scheiding, strikte
+identiteitsbestandverwijdering en cachebeleid. Zie `docs/care.md` voor grenzen.
+Dit is geen volledige toets van het zorghandvest of RS-5 en geen klinische
+vrijgave. Onafhankelijke beoordeling en volledige actuele releasebewijzen blijven nodig.
+
+De volgende private stap voegt casusgebonden agendatoegang en mutaties toe,
+evenals de optionele kluisadapter: contextbinding, herstart, revisiewijziging,
+intrekking, ontbrekende provider en opslagfouten. Deze controles bewijzen alleen
+de beschreven adapter en Care-paden. Onafhankelijke sleutelfuncties, integrale
+medische isolatie, retentie en productieherstel blijven ongedekt en geblokkeerd.

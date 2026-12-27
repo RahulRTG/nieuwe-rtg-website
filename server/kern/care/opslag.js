@@ -7,11 +7,12 @@
    zodat er nooit een tweede declaratie van dezelfde collecties ontstaat
    (keuringsregel 63 zakt op twee eigenaren).
 
-   Niemand buiten RTG Care schrijft in deze zeven collecties. */
+   Niemand buiten RTG Care schrijft in deze collecties. */
 'use strict';
 
 module.exports = ({ db }) => require('../eigencollectie')({ db, domein: 'kern/care', bezit: {
   careBoekingen: 'lijst',       // geboekte behandelingen
+  careIntakeMigraties: 'kaart', // interne commitontvangsten, geen medische inhoud
   careIntake: 'lijst',          // toestemmingen: dossier delen met een aanbieder
   careAanbieders: 'lijst',      // aanbieders met behandelaars en behandelingen
   careWachtlijst: 'lijst',      // wachtenden op een vrijgekomen slot (./wachtlijst.js)

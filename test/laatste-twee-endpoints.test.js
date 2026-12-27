@@ -189,7 +189,13 @@ test('5. die lijst is niet voor iedereen', async () => {
 test('6. een fout-webhook naar een prive-adres wordt geweigerd zonder de bewuste vlag', async () => {
   const TMP3 = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-laatste2c-'));
   let geraakt = 0;
-  const spion = http.createServer((req, res) => { geraakt++; res.writeHead(200); res.end('{}'); });
+  const verkeer = [];
+  const spion = http.createServer((req, res) => {
+    geraakt++;
+    // Alleen synthetische proefmetadata. Geen autorisatiekoppen of inhoud.
+    verkeer.push({ methode: req.method, pad: req.url, agent: req.headers['user-agent'] || null });
+    res.writeHead(200); res.end('{}');
+  });
   await new Promise(r => spion.listen(0, '127.0.0.1', r));
   const s3 = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP3,
     ERR_WEBHOOK_URL: 'http://127.0.0.1:' + spion.address().port + '/alarm' } });   // GEEN ERR_WEBHOOK_INTERN
@@ -201,7 +207,7 @@ test('6. een fout-webhook naar een prive-adres wordt geweigerd zonder de bewuste
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + li.token }, body: '{}' })
       .then(async x => x.json());
     assert.equal(r.ok, false, 'de proef slaagt niet, want het adres is geweigerd');
-    assert.equal(geraakt, 0, 'en er is geen enkel verzoek naar het prive-adres gegaan');
+    assert.equal(geraakt, 0, 'en er is geen enkel verzoek naar het prive-adres gegaan: ' + JSON.stringify(verkeer));
     assert.equal(r.stand && r.stand.actief, false, 'de alarmweg staat uit in plaats van half aan');
   } finally {
     stop(s3 && s3.child);

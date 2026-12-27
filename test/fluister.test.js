@@ -58,7 +58,10 @@ test('onthouden, opvragen en wissen: het geheugen is van de gebruiker', async ()
   const wat = (await api('fluister', { q: 'wat weet je over mij?' }, lid)).body;
   assert.ok(/cava/.test(wat.antwoord) && /augustus/.test(wat.antwoord));
   // wissen per stuk en in een keer
-  assert.equal((await api('fluister/vergeet', { wat: 0 }, lid)).body.weetjes.length, 1);
+  assert.equal((await api('fluister/vergeet', { wat: 0 }, lid)).status, 409, 'oud verzoek zonder lijstversie wordt geweigerd');
+  assert.equal((await api('fluister/vergeet', { wat: 0, wisVersie: prof.wisVersie }, lid)).body.weetjes.length, 1);
+  assert.equal((await api('fluister/vergeet', { wat: 0, wisVersie: prof.wisVersie }, lid)).status, 409, 'herhaling wist niet het volgende weetje');
+  assert.equal((await api('fluister/profiel', {}, lid)).body.weetjes.length, 1);
   const alles = await api('fluister', { q: 'vergeet alles' }, lid);
   assert.ok(/schone lei/i.test(alles.body.antwoord));
   assert.equal((await api('fluister/profiel', {}, lid)).body.weetjes.length, 0);
@@ -89,13 +92,18 @@ test('Fluister fluistert zelf: seintjes uit datums in weetjes en uit de agenda',
 test('een nieuw seintje wordt een melding op het toestel, en piept precies een keer', async () => {
   const NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
   const d = new Date(Date.now() + 3 * 86400000);
+  const meldingen = async () => ((await api('notifications', {}, lid)).body.notifications || [])
+    .filter(n => n.scope === 'fluister');
+  const voor = (await meldingen()).length;
   await api('fluister', { q: 'onthoud dat ons jubileum op ' + d.getUTCDate() + ' ' + NL[d.getUTCMonth()] + ' valt' }, lid);
-  await api('fluister/profiel', {}, lid); // het profiel ophalen zet de push in gang
-  const tel = async () => ((await api('notifications', {}, lid)).body.notifications || [])
-    .filter(n => n.title === 'Rahul' && /jubileum/.test(n.body)).length;
-  assert.equal(await tel(), 1, 'het seintje hangt als melding in de bel');
+  const profiel = (await api('fluister/profiel', {}, lid)).body; // zet ook push in gang
+  assert.ok(profiel.seintjes.some(s => /jubileum/.test(s.tekst)), 'details blijven in het eigen profiel');
+  const na = await meldingen();
+  assert.equal(na.length, voor + 1, 'het nieuwe seintje hangt als melding in de bel');
+  assert.ok(na.every(n => n.title === 'Rahul' && /Open Rahul/.test(n.body)));
+  assert.doesNotMatch(JSON.stringify(na), /jubileum/, 'geen persoonlijke inhoud in de bel');
   await api('fluister/profiel', {}, lid);
-  assert.equal(await tel(), 1, 'dedupe: hetzelfde seintje piept nooit twee keer');
+  assert.equal((await meldingen()).length, voor + 1, 'dedupe: hetzelfde seintje piept nooit twee keer');
   await api('fluister', { q: 'vergeet alles' }, lid);
 });
 
@@ -370,4 +378,17 @@ test('Rahul-betaalrail: een vertraagde 402 noemt het ticket onbetaald en geeft g
   assert.match(r.tekst, /afrekenen lukte niet/i);
   assert.match(r.tekst, /BOEKRAIL-CALLER/); assert.match(r.tekst, /Betaalrail weigert deze testbetaling/);
   assert.doesNotMatch(r.tekst, /geboekt en betaald|entreecode is/i);
+});
+
+test('personeelsroute weigert een verouderde geheugenkeuze zonder volgende verwijdering', async () => {
+  await api('staff/fluister', { q: 'vergeet alles' }, pda);
+  await api('staff/fluister', { q: 'onthoud SYNTHETISCH-EERSTE' }, pda);
+  await api('staff/fluister', { q: 'onthoud SYNTHETISCH-TWEEDE' }, pda);
+  const prof = (await api('staff/fluister/profiel', {}, pda)).body;
+  assert.equal(prof.weetjes.length, 2);
+  assert.equal((await api('staff/fluister/vergeet', { wat: 0 }, pda)).status, 409);
+  const body = { wat: 0, wisVersie: prof.wisVersie };
+  assert.equal((await api('staff/fluister/vergeet', body, pda)).status, 200);
+  assert.equal((await api('staff/fluister/vergeet', body, pda)).status, 409);
+  assert.equal((await api('staff/fluister/profiel', {}, pda)).body.weetjes[0].tekst, 'SYNTHETISCH-TWEEDE');
 });

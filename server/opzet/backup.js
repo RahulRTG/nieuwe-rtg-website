@@ -36,20 +36,29 @@ module.exports = function maakBackup(deps) {
      niveau diep per submap. Het archief is een map met maandbestanden, geen boom
      van symlinks, dus dit is genoeg -- en het weigert netjes wat het niet kent
      in plaats van er iets van te maken. */
-  function kopieerMap(van, naar) {
-    let namen;
-    try { namen = fs.readdirSync(van, { withFileTypes: true }); }
-    catch (e) { if (e && e.code === 'ENOENT') return 0; throw e; }
+  function bronType(bron, type, optioneel = false) {
+    let st;
+    try { st = fs.lstatSync(bron); }
+    catch (e) { if (optioneel && e.code === 'ENOENT') return false; throw e; }
+    if (st.isSymbolicLink() || !(type === 'map' ? st.isDirectory() : st.isFile())) {
+      throw new Error('back-upbron is geen reguliere ' + type);
+    }
+    return true;
+  }
+  function kopieerMap(van, naar, optioneel = false) {
+    if (!bronType(van, 'map', optioneel)) return 0;
+    const namen = fs.readdirSync(van, { withFileTypes: true });
     fs.mkdirSync(naar, { recursive: true, mode: 0o700 });
     let aantal = 0;
     for (const d of namen) {
       const bron = path.join(van, d.name), doel = path.join(naar, d.name);
       if (d.isDirectory()) aantal += kopieerMap(bron, doel);
       else if (d.isFile()) {
+        bronType(bron, 'bestand');
         fs.copyFileSync(bron, doel);
         try { fs.chmodSync(doel, 0o600); } catch (e) {}
         aantal++;
-      }
+      } else throw new Error('back-upbron bevat een niet-regulier item');
     }
     return aantal;
   }
@@ -81,7 +90,7 @@ module.exports = function maakBackup(deps) {
     for (const f of BACKUP_BESTANDEN) {
       if (f.endsWith('.db-wal')) continue; // verwerkt door SQLite, nooit los kopiëren
       const from = path.join(DATA_DIR, f);
-      if (fs.existsSync(from)) {
+      if (bronType(from, 'bestand', true)) {
         const doel = path.join(dir, f);
         if (f.endsWith('.db')) {
           await sqliteSnapshot(from, doel);
@@ -91,7 +100,7 @@ module.exports = function maakBackup(deps) {
         aantal++;
       }
     }
-    for (const m of BACKUP_MAPPEN) aantal += kopieerMap(path.join(DATA_DIR, m), path.join(dir, m));
+    for (const m of BACKUP_MAPPEN) aantal += kopieerMap(path.join(DATA_DIR, m), path.join(dir, m), true);
     if (!aantal) throw new Error('geen enkel databestand gevonden; lege back-up wordt geweigerd');
     fs.writeFileSync(path.join(dir, '.complete'), JSON.stringify({ dag: day, klaar: klok.datum().toISOString(), bestanden: aantal, sqliteSnapshots }) + '\n', { mode: 0o600 });
   }

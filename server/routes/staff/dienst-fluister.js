@@ -53,7 +53,7 @@ const werkNaam = (req) => {
 app.post('/api/staff/fluister', supplierAuth, async (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
   const r = await fluisterZeg(staffKey(req), werkNaam(req), req.body.q);
-  if (r.error) return res.status(r.status).json({ error: r.error });
+  if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
   /* Rahul aan het stuur op de PDA: pakten de eigen regels het gesprek niet
      op (pakte=false), dan mag hij het alsnog echt doen; alles wat dit
      personeelslid zelf op de PDA kan, met dezelfde inlog. Zonder
@@ -87,10 +87,10 @@ app.post('/api/staff/fluister/profiel', supplierAuth, (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
   res.json(fluisterProfiel(staffKey(req)));
 });
-app.post('/api/staff/fluister/vergeet', supplierAuth, (req, res) => {
+app.post('/api/staff/fluister/vergeet', supplierAuth, async (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
-  const r = fluisterVergeet(staffKey(req), req.body.wat);
-  if (r.error) return res.status(r.status).json({ error: r.error });
+  const r = await fluisterVergeet(staffKey(req), req.body.wat, req.body.wisVersie, req.body.wisOntvangst);
+  if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
   res.json(r);
 });
 app.post('/api/staff/fluister/focus', supplierAuth, (req, res) => {

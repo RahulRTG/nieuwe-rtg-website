@@ -60,11 +60,7 @@ module.exports = ({ kern, LAGEN, NIET_GEDEKT }) => {
     const pak = (naam, fn) => { const r = lees(naam, fn); if (r.fout) storingen.push(r.fout); return r.waarde; };
 
     const care = pak('Zorg', kern.careOverzicht && (() => kern.careOverzicht(key)));
-    for (const i of (care && care.intakes) || []) {
-      uit.push({ laag: 'care-intake', id: i.id, wie: i.aanbiederNaam, partij: sleutel(i.aanbiederCode || i.aanbiederNaam),
-        wat: 'De medische context die u apart met deze aanbieder deelde',
-        tot: i.vervaltOp, richting: 'ziet', intrekbaar: true });
-    }
+    uit.push(...require('./care/consentprojectie')(care, sleutel));
 
     const vast = pak('Vastleggen', kern.vastleggingenVan && (() => kern.vastleggingenVan(key)));
     for (const v of (vast && vast.vastleggingen) || []) {

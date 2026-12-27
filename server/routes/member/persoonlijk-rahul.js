@@ -60,7 +60,7 @@ module.exports = (kern) => {
       { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/booking/pay') });
     // een aangewezen object gaat eerst naar de stuurlus, als die er is
     let r = await zeg(!!(stuurLus && sch.aangewezen));
-    if (r.error) return res.status(r.status).json({ error: r.error });
+    if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
     /* Rahul aan het stuur: pakten de eigen regels het gesprek NIET op
        (pakte=false), dan mag hij het met het AI-stuur alsnog echt DOEN;
        alles wat het lid zelf kan, met de eigen inlog en de geld-drempel.
@@ -117,7 +117,7 @@ module.exports = (kern) => {
       return res.json(vrijeLidopdracht({ req, aiStatus, onthoudGesprek, meting }));
     }
     if (r.stuurEerst) r = await zeg(false);   // de stuurlus zei niets: dan het gesprek
-    if (r.error) return res.status(r.status).json({ error: r.error });
+    if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
     onthoudGesprek(req, r && r.antwoord);
     const stand = aiStatus();
     const antwoord = Object.assign(r, { aiBeschikbaar: stand.beschikbaar, modus: stand.modus,

@@ -65,11 +65,11 @@ module.exports = (ctx) => {
       if (b.error) return { tekst: 'De tickets staan klaar (' + r.ticket.ref + '), maar het afrekenen lukte niet: ' + b.error, gedaan: true };
       return { tekst: 'Geboekt en betaald: ' + w.oms + ' op ' + w.datum + ' om ' + w.tijd + ', samen ' + eur((r.ticket.price || 0) * 100) + '. Uw entreecode is ' + r.ticket.code + '; laat hem bij de deur oplichten.', gedaan: true };
     }
-    // een behandeling: boeken en direct afrekenen (het zorgprofiel reist mee)
+    // De boekactie bevestigt betaling, niet een afzonderlijke gezondheidsdeling.
     if (w.soort === 'behandeling' && sess && acties && acties.boekBehandeling) {
       const r = await acties.boekBehandeling(sess, { aanbiederId: w.aanbiederId, behandelingId: w.behandelingId, datum: w.datum, tijd: w.tijd, codenaam });
       if (r.error) return { tekst: 'Dat lukt niet: ' + r.error };
-      return { tekst: 'Geboekt en betaald: ' + w.oms + ' op ' + w.datum + ' om ' + w.tijd + ' (referentie ' + r.boeking.ref + '). Uw zorgprofiel reisde mee.' +
+      return { tekst: 'Geboekt en betaald: ' + w.oms + ' op ' + w.datum + ' om ' + w.tijd + ' (referentie ' + r.boeking.ref + ').' +
         (w.medisch ? ' Wilt u de behandelaar vooraf meer vertellen? Deel een intake in de Care-tab.' : ''), gedaan: true };
     }
     // een rit: aanvragen en (bij vooraf betalen) de offerte direct voldoen

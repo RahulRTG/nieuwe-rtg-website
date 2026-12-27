@@ -68,7 +68,7 @@
   function maak(concept, d, opties) {
     opties = opties || {};
     laadStijl(d, '/ds/rtg-ds.css');
-    var huidig = concept, wachtrij = null, bezig = false, invoer = {};
+    var huidig = concept, wachtrij = null, bezig = false, invoer = {}, bewerkt = {};
     var kaart = el(d, 'section', 'rtg-conceptwerk ds-conceptwerk');
     var kop = el(d, 'header');
     kop.appendChild(el(d, 'span', null, concept.kop || 'Concept'));
@@ -91,7 +91,13 @@
       var fout = el(d, 'small', 'fout');
       fout.id = 'cw-' + String(concept.id) + '-' + v.naam;
       i.setAttribute('aria-describedby', fout.id);
-      i.addEventListener('change', function () { wijzig(v, invoerWaarde(v, i)); });
+      // Typen is nog geen toestemming om op te slaan. Wel moet een antwoord
+      // op een ander veld deze lokale invoer tot de change-handeling bewaren.
+      i.addEventListener('input', function () { bewerkt[v.naam] = true; });
+      i.addEventListener('change', function () {
+        delete bewerkt[v.naam];
+        wijzig(v, invoerWaarde(v, i));
+      });
       label.appendChild(i);
       label.appendChild(fout);
       velden.appendChild(label);
@@ -109,7 +115,7 @@
       kaart.setAttribute('aria-label', c.titel || 'Concept');
       kaart.setAttribute('data-versie', String(c.versie));
       Object.keys(invoer).forEach(function (n) {
-        if (n === houd) return;
+        if (n === houd || bewerkt[n] || (wachtrij && Object.prototype.hasOwnProperty.call(wachtrij, n))) return;
         var w = c.waarden ? c.waarden[n] : null;
         invoer[n].input.value = w == null ? '' : String(w);
         invoer[n].input.removeAttribute('aria-invalid');

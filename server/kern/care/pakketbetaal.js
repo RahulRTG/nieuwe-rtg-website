@@ -52,9 +52,9 @@ module.exports = (ctx) => {
       save();
     }
     const v = pb.verdeling;
-    const oms = 'Pakket ' + pb.naam;
+    const oms = 'Pakket ' + pb.ref;
     const deel = (wie, code, centen) => ctx.betaalZaak({ codenaam: pb.codenaam, supplierCode: code, centen, soort: 'zorg',
-      oms: oms + (wie === 'zorg' ? ' (behandeling)' : ' (verblijf)'), ref: pb.ref, idem: 'carepakket:' + pb.ref + ':' + wie });
+      oms, ref: pb.ref, idem: 'carepakket:' + pb.ref + ':' + wie });
     const zorg = await deel('zorg', v.zorgCode, v.zorgCenten);
     if (zorg.error) return zorg;
     pb.betalingen = Object.assign({}, pb.betalingen, { zorg: { boeking: zorg.boeking || null, centen: v.zorgCenten } });
@@ -70,7 +70,7 @@ module.exports = (ctx) => {
     if (bk && !bk.paid) { bk.paid = true; bk.paidAt = nu(); bk.status = 'geboekt'; }
     pb.paid = true; pb.paidAt = nu(); pb.status = 'geboekt';
     save();
-    if (typeof verdien === 'function') { try { verdien(sess.key, pb.prijs, pb.naam); } catch (e) {} }
+    // Zorgbetalingen blijven in de financiële administratie; geen doorgifte aan het commerciële puntenprofiel.
     notify(sess.key, { icon: 'oogst', title: 'Pakket geboekt: ' + pb.naam, body: pb.nachten + ' nachten bij ' + pb.hotelNaam + ' + behandeling op ' + pb.datum + ' om ' + pb.tijd + '.', scope: 'care' });
     return { ok: true, pakket: pb };
   }

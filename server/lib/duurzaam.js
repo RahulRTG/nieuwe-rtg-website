@@ -26,6 +26,7 @@
    db/saveDuurzaam(); hier gooit de bundel alleen waar bevestigen mogelijk is.
    ========================================================================== */
 'use strict';
+const opslagfout = require('./opslagfout');
 
 /* ---------------------------------------------------------------------------
    DE MEETSCHAKELAAR -- en waarom hij ondanks alles mag bestaan.
@@ -82,13 +83,14 @@ function pgZonderBevestiging(store) {
   return !require('../db/verzoekvak').commitVoorAntwoord();
 }
 
-module.exports = function maakVastleggen({ bijeen, save, inBundel, bron, store }) {
+module.exports = function maakVastleggen({ bijeen, save, inBundel, bron, store, schrijfbaar }) {
   /* Zonder de bundel zou een app terugvallen op de gewone write-behind save() en
      weer 200 zeggen over iets wat de opslag nog niet heeft gedaan. Een
      ontbrekende afhankelijkheid hoort hier luid te zijn: dit is opstarttijd. */
   if (typeof bijeen !== 'function' || typeof save !== 'function') {
     throw new Error('duurzaam vastleggen heeft db.bijeen en db.save nodig (zie GELDLAT.md).');
   }
+  if (schrijfbaar !== undefined && typeof schrijfbaar !== 'function') throw new Error('schrijfbaar moet een functie zijn.');
   const naam = bron || 'app';
   /* `mutatie` mag WEGGELATEN worden, en dat is geen slordigheid maar een tweede
      vorm met een eigen betekenis: "leg vast wat er hierboven al in het geheugen
@@ -99,10 +101,11 @@ module.exports = function maakVastleggen({ bijeen, save, inBundel, bron, store }
      halve toestand zien of wegschrijven. */
   const niets = () => {};
   async function vastleggen(mutatie = niets) {
+    // Vóór iedere uitvoering; geen terugzetactie over later werk heen.
+    if (schrijfbaar && schrijfbaar() !== true) return opslagfout.nietUitgevoerd();
     if (!DUURZAAM_UIT && pgZonderBevestiging(store)) {
       console.warn('[' + naam + '] niet vastgelegd: PostgreSQL kan buiten een verzoek niets bevestigen.');
-      return { status: 503, error: 'Dit is niet vastgelegd; probeer het zo nog een keer.',
-        reden: 'postgres-zonder-verzoekcommit' };
+      return { ...opslagfout.nietUitgevoerd(), reden: 'postgres-zonder-verzoekcommit' };
     }
     /* AL IN EEN BUNDEL? DAN MEEDOEN, NIET ZELF COMMITTEN.
 
@@ -126,8 +129,8 @@ module.exports = function maakVastleggen({ bijeen, save, inBundel, bron, store }
       /* Niet stil (LAT.md, regel 5): het lid krijgt een nee, en waarom de opslag
          niet bevestigde hoort in het log -- anders is een app die 503'en
          uitdeelt niet te onderscheiden van een app die het druk heeft. */
-      console.warn('[' + naam + '] de duurzame commit is niet vastgelegd:', e && e.message);
-      return { status: 503, error: 'Dit is niet vastgelegd; probeer het zo nog een keer.' };
+      console.warn('[' + naam + '] de duurzame commit is onbevestigd:', opslagfout.logcode(e));
+      return opslagfout.onzeker();
     }
     return null;
   }

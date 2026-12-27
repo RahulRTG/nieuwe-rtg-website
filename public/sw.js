@@ -2,6 +2,7 @@
 /* Schilhash: draai npm run swcache na een wijziging. */
 const CACHE = 'rtg-app-07360ef6';
 const SHELL = [
+  '/shared/sw-response-cache.js',
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
   '/shared/edge/communication.js',
   '/shared/sw-edge-assets.js', '/ds/edge.assets.json', '/images/brand/owner-20261114/lips-transparent-v1.png',
@@ -96,7 +97,7 @@ const SHELL = [
   '/shared/taalschil/ru.json', '/shared/taalschil/ja.json', '/shared/taalschil/fr.json',
   '/shared/taalschil/en.json'];
 
-importScripts('/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js');
+importScripts('/shared/sw-response-cache.js', '/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js');
 self.RTGPassAssets(CACHE);
 
 self.addEventListener('install', e => {
@@ -114,29 +115,19 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/') || url.pathname.startsWith('/media/') || url.pathname.startsWith('/appcel/')) return;
+  if (e.request.method !== 'GET' || e.request.headers.has('authorization') || url.origin !== location.origin || url.pathname.includes('/api/') || url.pathname.startsWith('/media/') || url.pathname.startsWith('/appcel/')) return;
+  const bewaar = res => self.RTGCacheResponse(CACHE, e.request, res);
   // Iconen en manifests veranderen zelden: die mogen uit de cache komen.
   const staticAsset = /^\/(icons|manifests)\//.test(url.pathname) || url.pathname === '/icon.svg';
   e.respondWith(
     staticAsset
       ? caches.match(e.request).then(hit => hit ||
-          fetch(e.request).then(res => {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(e.request, copy));
-            return res;
-          }))
+          fetch(e.request).then(bewaar)).catch(() => Response.error())
 
-      : fetch(new Request(e.request, { cache: 'no-cache' })).then(res => {
-          // alleen goede antwoorden bewaren: een 503 van een failover die hier
-          // belandt, wordt anders voor altijd het "vangnet" van deze URL
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(e.request, copy));
-          }
-          return res;
-        }).catch(() => {
-          /* Alleen JS/CSS-versies mogen naar de kale cachekey terugvallen.
-             Semantische documentquery's moeten hun exacte adres behouden. */
+      : fetch(new Request(e.request, { cache: 'no-cache' })).then(bewaar).catch(() => {
+          /* Alleen een vingerafdruk op JS/CSS mag naar het kale, vooraf
+             gecachete adres terugvallen. Query's als ?magnaat=1, ?bel= en
+             ?pas= zijn semantische documenten en mogen nooit worden gealiasd. */
           const vinger = /\.(?:js|css)$/.test(url.pathname) && url.searchParams.has('v') &&
             Array.from(url.searchParams.keys()).every(k => k === 'v');
           return caches.match(e.request).then(hit => hit || (vinger ? caches.match(url.pathname) : null)).then(hit => {

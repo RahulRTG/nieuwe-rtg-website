@@ -42,11 +42,15 @@ module.exports = ({ kern, accounts, UPLOAD_DIR }) => {
 
   function wisAccount(sessie) {
     if (!sessie || !sessie.account) return;
+    // De bestaande strikte wisroute controleert de volledige opname en iedere
+    // byteverwijdering. De oude best-effort bezem verbergt lees-/unlinkfouten.
+    // Bewaar het account bij een fout, zodat herstel en opnieuw proberen kan.
+    const plan = identiteitsmap.planWissen(sessie.account.id);
+    identiteitsmap.wisGepland(sessie.account.id, plan);
     /* Het gezin aan dit account (foundation/gezinseigenaar.js) en de
        koppelingen als oppas of familie. Niet in een lege catch: blijft het
        gezin staan, dan blijven er gegevens van kinderen achter zonder ouder. */
     if (kern.rtf && typeof kern.rtf.vergeetAccount === 'function') kern.rtf.vergeetAccount(sessie.account.id);
-    try { identiteitsmap.wisAllesVan(sessie.account.id); } catch (e) {}
     accounts.deleteUser(sessie.account.id);
   }
 

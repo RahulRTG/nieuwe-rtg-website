@@ -1164,6 +1164,16 @@ grenzen liggen, komt uit het concept van de server (`bewerkbaar`). De server
 heeft het laatste woord: een waarde die hij niet aanneemt, staat er niet als
 aangenomen.
 
+**Openingsfocus volgt de gebruiker (herstelkwalificatie, 26 december 2026).**
+De vertraagde focusactie van de Rahul-tab kiest het vraagveld alleen wanneer
+het paneel nog open is en de gebruiker intussen geen veld, knop of ander
+werkblad heeft gekozen. Anders kon de volgende toetsaanslag in het vraagveld
+belanden terwijl het conceptveld onveranderd bleef. De bestaande echte
+browserketen draait zowel normaal als met een gecontroleerd late openingsfocus;
+alle versie-, server-, model- en autorisatiebeweringen blijven gelden. De
+DOM-proeven controleren ook normaal openen en sluiten. Dit is bewijs voor deze
+specifieke race, geen verklaring of vrijgave van alle historische CI-fouten.
+
 **Een concept doet niets.** De kaart heeft geen knop om in te dienen, te boeken,
 te betalen of iemand te bereiken. Indienen is een eigen handeling met een eigen
 gewicht, en hoort bij de volgende twee besluiten.

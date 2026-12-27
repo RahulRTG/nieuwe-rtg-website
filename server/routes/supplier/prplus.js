@@ -10,7 +10,11 @@ module.exports = (kern) => {
 
   // de geplande posts van een zaak: kijken schept niets (kern/salon/planning.js), erbij zetten doet ./prplus-plan.js
   const kijk = kern.salonZaak.planning.lijst;
-  const { publiceerRijp } = require('./prplus-klok')(kern);
+  const { publiceerRijp, ronde, RONDE_MS } = require('./prplus-klok')(kern);
+  /* De klok tikt HIER: dit bestand draagt de functie PR Plus, en een klok die aan geen
+     functie hangt is voor de boardroom onzichtbaar (scripts/wekkers.js). */
+  const tik = setInterval(() => require('../../kern/dienstidentiteit').alsDienst('prplus', ronde), RONDE_MS);
+  if (tik.unref) tik.unref(); // houdt het proces niet wakker
   const zetOpPlanning = require('./prplus-plan')(kern);
   const mag = require('./salon/mag')(kern);
   const { teLang } = require('./salon/postvorm');

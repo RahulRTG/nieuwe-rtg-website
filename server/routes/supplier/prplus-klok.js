@@ -25,7 +25,6 @@
    gaan daarom als een stapel (notify.stapel, notifySupplier.stapel), nadat de posts vaststaan. */
 'use strict';
 const klok = require('../../lib/klok');
-const { alsDienst } = require('../../kern/dienstidentiteit');
 const vorm = require('./salon/postvorm');
 
 const { legePlek, NAAM_WEG } = require('../../kern/salon/vergeten');
@@ -107,8 +106,8 @@ module.exports = (kern) => {
   }
 
   /* De stille ronde: ook zonder dat iemand het kantoor opent gaat een campagne live
-     (unref: houdt het proces niet wakker). Mislukt hij, dan staat alles er nog en
-     probeert de volgende ronde het opnieuw. */
+     (./prplus.js laat haar tikken). Mislukt zij, dan staat alles er nog en probeert de
+     volgende ronde het opnieuw. */
   let bezig = false;
   async function ronde() {
     if (bezig || !db.leider) return;
@@ -117,8 +116,5 @@ module.exports = (kern) => {
     catch (e) { console.warn('[pr-klok] geplande posts wachten op de volgende ronde:', e.message); }
     finally { bezig = false; }
   }
-  const tik = setInterval(() => alsDienst('prplus', ronde), RONDE_MS);
-  if (tik.unref) tik.unref();
-
-  return { publiceerRijp, ronde };
+  return { publiceerRijp, ronde, RONDE_MS };
 };

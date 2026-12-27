@@ -44,7 +44,7 @@
         met('tegengehouden').map(c => rij(c, kort(c.tekst), T('pr2.tegen', 'niet geplaatst') + ': ' + esc(c.reden) +
           (c.balie ? ' · ' + T('pr2.balie', 'neem hem terug op de marketingbalie') : ''), !c.balie && !c.photo)).join('') +
         gepland.map(c => rij(c, (c.soort === 'deal' ? '<b>' + esc(c.titel) + '</b> · ' : '') + kort(c.tekst), T('pr2.gaat', 'gaat live') + ' ' + wanneer(c.publiceerOp))).join('') +
-        met('geplaatst').slice(-5).reverse().map(c => '<div class="st-row"><span class="ds-ondernemen" style="opacity:0.65;">✓ ' + kort(c.soort === 'deal' ? c.titel : c.tekst) +
+        met('geplaatst').slice(-5).reverse().map(c => '<div class="st-row"><span class="ds-ondernemen h-zachter">✓ ' + kort(c.soort === 'deal' ? c.titel : c.tekst) +
           '<span class="sub">' + T('pr2.live', 'live sinds') + ' ' + wanneer(c.geplaatstOp) + '</span></span></div>').join('');
     }
     function vorm(){

@@ -129,13 +129,17 @@ const NIET_IN_UITVOER = { SCHAALDIER: /in de Mall/, HULPHOND: /in de Mall/, BRUI
 /* Elke regel van de lijst met wat ontbreekt (ONTBREEKT in server/kern/identiteit/gegevensuitvoer.js),
    ook over wat deze wandeling niet aanraakt: een rit, een datingapp, een saldo. Valt er een
    regel weg terwijl die gegevens er nog steeds niet in zitten, dan lijkt het alsof RTG ze niet heeft. */
-const ONTBREEKT_NOG = [/RTMAIL/, /Voorstellen die zaken/, /in de Mall/, /Notities die een zaak/, /De Salon/, /identiteitsbewijs/, /agenda/, /wallet/, /ritten.*gezamenlijke reis.*datingapp/, /uw toestellen/];
+const ONTBREEKT_NOG = [/RTMAIL/, /Voorstellen die zaken/, /in de Mall/, /Notities die een zaak/, /De Salon/, /identiteitsbewijs/, /favoriete adressen/, /wallet/, /Pulse/, /RTDocs/,
+  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /ritten.*gezamenlijke reis/, /uw toestellen/];
 
 test('1b. de uitvoer belooft niet meer dan erin zit, en noemt elke soort die ontbreekt', async () => {
   const uit = await lukt('/api/privacy/export', {}, wilma.token);
   assert.equal(/alle gegevens|volledig/i.test(uit.note), false, uit.note);
   assert.match(uit.note, /nietInDezeUitvoer/);
   for (const soort of ONTBREEKT_NOG) assert.ok(uit.nietInDezeUitvoer.some((r) => soort.test(r)), 'de uitvoer zegt niet meer dat dit ontbreekt: ' + soort);
+  assert.deepEqual(uit.nietInDezeUitvoer.filter((r) => !ONTBREEKT_NOG.some((soort) => soort.test(r))), [], 'een nieuwe regel hoort ook hierboven te staan');
+  // wat er wel in zit, hoort niet meer als ontbrekend te staan: haar notities en haar agenda (test/vergeten-eigen-route.test.js)
+  assert.equal(uit.nietInDezeUitvoer.some((r) => /agenda|medicijn|uw notities/i.test(r)), false);
   const { note, nietInDezeUitvoer, ...inhoud } = uit, tekst = JSON.stringify(inhoud);
   const erin = wilma.sporen.woorden.filter((w) => tekst.includes(w));
   assert.deepEqual(erin.map((w) => w.replace('PROEF', '')).sort(), ['KINDERWAGEN', 'LATEX'], 'haar bestelling en haar gastlijn zitten erin');

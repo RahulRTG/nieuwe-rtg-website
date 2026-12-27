@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T03:13:11.351Z",
-    "commit": "c4f0a26a2",
+    "op": "2026-12-27T04:00:03.789Z",
+    "commit": "591dffe2f",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -3861,6 +3861,7 @@
         "server/db/bijeen.js",
         "server/db/botsing.js",
         "server/db/bundelbereik.js",
+        "server/db/collectie-afwijzing.js",
         "server/db/collectie-bewerken.js",
         "server/db/collectie-contract.js",
         "server/db/collectie-postgres.js",
@@ -5962,6 +5963,7 @@
         "server/kern/mobiliteit/kaartje-beeld.js",
         "server/kern/mobiliteit/kaartje-gebruik.js",
         "server/kern/mobiliteit/kaartje.js",
+        "server/kern/mobiliteit/kaartkoop.js",
         "server/kern/mobiliteit/kaarttoegang.js",
         "server/kern/mobiliteit/keten.js",
         "server/kern/mobiliteit/matching.js",
@@ -9527,6 +9529,7 @@
         "test/codeql-verdict.test.js",
         "test/codevergelijking.test.js",
         "test/codewereld.test.js",
+        "test/collectie-afwijzing.test.js",
         "test/collectie-duurzaam-json.test.js",
         "test/collectie-eigen-aanwezig.test.js",
         "test/collectie-media-festival.test.js",
@@ -10647,6 +10650,7 @@
         "test/lib/ondernemen-verkoper.js",
         "test/lib/ondernemen.js",
         "test/lib/outputshards-fixture.js",
+        "test/lib/ovkaart-opslag.js",
         "test/lib/plek-fixture.js",
         "test/lib/poortgesprek-fixture.js",
         "test/lib/projectie-deur.js",
@@ -11258,6 +11262,8 @@
         "test/ovincheckcode.test.js",
         "test/ovkaart-betalingsbewijs.test.js",
         "test/ovkaart-herhaalbinding.test.js",
+        "test/ovkaart-koopherstel-opslag.test.js",
+        "test/ovkaart-koopherstel.test.js",
         "test/ovkaart-status.test.js",
         "test/ovkaart.test.js",
         "test/ovroutes-ds.e2e.js",
@@ -13211,6 +13217,9 @@
           "pad": ".release/pr-voorbereiding/ca850cd9-1576-44d0-87f4-5cb6bf8742ce"
         },
         {
+          "pad": ".release/pr-voorbereiding/ceaaef5e-6865-410b-8cf2-b90d54476d27"
+        },
+        {
           "pad": ".release/pr-voorbereiding/cef7e6ff-0017-4b20-afe0-424db3e0bbac"
         },
         {
@@ -14943,7 +14952,7 @@
       },
       {
         "naam": "projectie",
-        "plekken": 862,
+        "plekken": 861,
         "domeinen": 317,
         "alsVeld": 54,
         "vrij": false,
@@ -14988,7 +14997,7 @@
       },
       {
         "naam": "intent",
-        "plekken": 629,
+        "plekken": 630,
         "domeinen": 189,
         "alsVeld": 90,
         "vrij": false,

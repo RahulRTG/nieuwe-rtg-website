@@ -17,8 +17,8 @@
    (st) en de config vast, wekt de deelbestanden (kas, proxy, netwerk) met een
    gedeelde ctx, en draait de pinger (tik) die de lijn bewaakt en vanzelf
    herstelt. De doorgeefluik/kloon/naspelen woont in ./proxy, de randcache in
-   ./kas, het meetstation/nachtwerk in ./netwerk en het beheer op afstand in
-   ./beheer. */
+   ./kas, de lijn naar de cloud in ./cloudlijn, het meetstation/nachtwerk in
+   ./netwerk en het beheer op afstand in ./beheer. */
 
 const fs = require('fs');
 const path = require('path');
@@ -50,6 +50,7 @@ module.exports = ({ db, save, log, dataDir }) => {
     bezig: false,
     cloudTokenCache: null,
     lokaalSinds: 0,
+    lijnGeweigerd: null,   // waarom er geen cloud is, als dat aan het TLS-beleid ligt
     laatsteMelding: 0,
     laatsteBuurMelding: 0,
     laatsteNachtDag: ''
@@ -100,10 +101,11 @@ module.exports = ({ db, save, log, dataDir }) => {
   })();
   const BUREN = String(process.env.RTG_DOOS_BUREN || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
 
+  const { naarCloud, kiesCloud } = require('./cloudlijn')({ CLOUDS, CLOUD, st, nu });
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
     db, save, log, fs, path, nu, st, teller, journaal, naarLokaal, beheer,
-    CLOUDS, CLOUD, SLEUTEL, GEBRUIKER, WACHTWOORD, actief, HOP,
+    naarCloud, SLEUTEL, GEBRUIKER, WACHTWOORD, actief, HOP,
     KAS_DIR, KAS_MAX_BESTAND, KAS_MAX_STUKS,
     NETWERK, DOOS_NAAM, MELD_MS, PLEK, BUREN,
     journaalPadOk, journaalZegel, journaalGeldig, JOURNAAL_MAX_BODY
@@ -119,30 +121,17 @@ module.exports = ({ db, save, log, dataDir }) => {
       doos: actief, modus: st.modus, journaal: actief ? journaal().length : 0, journaalGeweigerd: teller.geweigerd || 0, laatsteKloon: st.laatsteKloon,
       kloonLeeftijdMin: st.laatsteKloon ? Math.round((nu() - st.laatsteKloon) / 60000) : null,
       kasStuks: kasx.stuks, kasBytes: kasx.bytes,
-      clouds: CLOUDS.length, actieveCloud: st.cloudIdx,
+      clouds: CLOUDS.length, actieveCloud: st.cloudIdx, lijnGeweigerd: st.lijnGeweigerd,
       versie: beheer.versie, wifi: beheer.wifiRol(), stroom: beheer.stroom()
     };
   }
 
-  // Kies de eerste bereikbare cloud, van de primaire af. Zo springt de doos naar
-  // een replica als de primaire wegvalt (zonder onnodig naar lokaal te gaan) en
-  // keert hij vanzelf terug naar de primaire zodra die er weer is.
-  async function kiesCloud() {
-    for (let i = 0; i < CLOUDS.length; i++) {
-      const start = nu();
-      try {
-        const r = await fetch(CLOUDS[i] + '/api/sat/ping', { signal: AbortSignal.timeout(8000) });
-        if (r.ok) return { idx: i, rtt: nu() - start };
-      } catch (e) { /* deze cloud niet bereikbaar; de volgende proberen */ }
-    }
-    return null;
-  }
   async function tik() {
     if (!actief || st.bezig) return;
     st.bezig = true;
     try {
       const keus = await kiesCloud();
-      if (!keus) throw new Error('geen enkele cloud bereikbaar');
+      if (!keus) throw new Error(st.lijnGeweigerd || 'geen enkele cloud bereikbaar');
       st.cloudIdx = keus.idx;
       teller.pings++;
       teller.rttSom += keus.rtt;

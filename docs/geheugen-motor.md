@@ -49,8 +49,13 @@ volledig — bijvoorbeeld doordat de stroom uitviel tijdens de schrijf van één
 brok — dan valt de motor terug op de **vorige** generatie (via `manifest.rtgm.bak`
 en de brok-`.bak`'s). Zo krijg je nooit een half of gemengd beeld; hooguit gaat de
 allerlaatste generatie mutaties verloren, net als het write-behind-venster bij de
-andere motoren. Is er helemaal geen leesbare generatie, dan valt de app terug op de
-dagbackup (`RTG_DATA_DIR/backups`) of start met verse seed-data.
+andere motoren.
+
+Is er wel een generatie en gaat er geen open, dan **stopt de start**. Meestal mist er
+dan een sleutel: `RTG_ENC_KEY` is weg, of de oude sleutel staat niet in
+`RTG_ENC_RING`. Terugrollen doet de motor ook niet als het daaraan ligt (het manifest
+én een brok gaan niet open), want dan zou hij alles kwijt zijn wat onder die sleutel
+geschreven is. Een dagbackup terugzetten is mensenwerk.
 
 ## Eerlijk: waar het ophoudt
 

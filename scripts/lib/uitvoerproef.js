@@ -208,7 +208,7 @@ const VERKLAARD = {
     'de broer van /api/office/anker: dezelfde ankerpunten, dezelfde grond -- de hash IS het bewijsmiddel',
     'server/lib/ankerjournalen.js', 'de hash over alle koppen samen'),
   'POST /api/privacy/export': V('hash',
-    'de AVG-uitvoer van het lid over zichzelf. De hashes zijn KETENhashes: het handelingsspoor bewaart de body niet en alleen een hash, en de ketenstand gaat mee zodat de betrokkene kan NAREKENEN of er aan zijn spoor is gesleuteld in plaats van ons te moeten geloven',
+    'de AVG-uitvoer van het lid over zichzelf. De hashes zijn KETENhashes: het handelingsspoor bewaart de body niet, de afdruk ervan blijft binnen, en de ketenstand gaat mee zodat de betrokkene kan NAREKENEN of er aan zijn spoor is gesleuteld in plaats van ons te moeten geloven',
     'server/routes/member/privacy.js', 'vraagt van de betrokkene dat hij ons gelooft'),
   'POST /api/toestellen/koppel': V('sleutel',
     'mint een toestelsleutel (24 bytes CSPRNG) en toont hem EEN keer; de opslag houdt alleen de afdruk, dus dit is de enige plek waar hij bestaat -- zelfde patroon als de IMAP-sleutel hierboven',

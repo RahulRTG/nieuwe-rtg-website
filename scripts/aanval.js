@@ -13,6 +13,7 @@
 
    Draai:  node scripts/aanval.js [http://127.0.0.1:3000]
    Exitcode 1 zodra er iets RAAK is, zodat hij als poort kan dienen. */
+const { extern } = require('../server/lib/haal');
 const BASIS = process.argv[2] || 'http://127.0.0.1:3000';
 const raak = [];    // echt mis
 const let_op = [];  // verdient een blik
@@ -25,14 +26,14 @@ async function post(pad, body, tok, extra) {
   const h = { 'Content-Type': 'application/json', ...(extra || {}) };
   if (tok) h.Authorization = 'Bearer ' + tok;
   try {
-    const r = await fetch(BASIS + pad, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
+    const r = await extern(BASIS + pad, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
     return { status: r.status, tekst: await r.text() };
   } catch (e) { return { status: 0, tekst: String(e.message) }; }
 }
 async function haal(pad, tok) {
   const h = tok ? { Authorization: 'Bearer ' + tok } : {};
   try {
-    const r = await fetch(BASIS + pad, { headers: h });
+    const r = await extern(BASIS + pad, { headers: h });
     return { status: r.status, tekst: await r.text() };
   } catch (e) { return { status: 0, tekst: String(e.message) }; }
 }

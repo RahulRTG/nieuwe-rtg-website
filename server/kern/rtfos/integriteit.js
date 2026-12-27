@@ -20,7 +20,8 @@
    3. DE MELDER MAG ANONIEM BLIJVEN, EN DAN OOK ECHT. Een anonieme melding
       bewaart geen sleutel van de melder. Niet versleuteld, niet "alleen voor de
       vertrouwenspersoon": niet. Anders is anoniem een belofte die de eerste
-      keer sneuvelt dat iemand er hard genoeg naar vraagt.
+      keer sneuvelt dat iemand er hard genoeg naar vraagt. Ook het uur blijft
+      weg, want dat is naast een ander spoor te leggen (./anoniem.js).
 
    DE KLOKKENLUIDER GAAT LANGS DE STAD HEEN. Een melding over het stadsbestuur
    die eerst bij het stadsbestuur langsmoet, wordt niet gedaan. Meldingen van
@@ -30,6 +31,7 @@
 const SOORTEN = ['incident', 'klacht', 'klokkenluider', 'belangenverstrengeling', 'geschenk', 'datalek'];
 const ZWAARTE = ['laag', 'middel', 'hoog', 'kritiek'];
 const STATUS = ['open', 'in_onderzoek', 'afgehandeld', 'overgedragen'];
+const stil = require('./anoniem');
 // Wat niet langs de stad gaat: zie de kop.
 const ALLEEN_LANDELIJK = ['klokkenluider', 'belangenverstrengeling'];
 
@@ -66,14 +68,14 @@ module.exports = (ctx) => {
     }
     if (S().incidenten.length >= 100000) return { status: 400, error: 'Het meldingenregister zit vol.' };
     const anoniem = b.anoniem === true;
+    // Bij anoniem bewaren we de sleutel en het uur niet. Ook niet ergens anders.
     const i = { id: rid(), stad, soort, zwaarte, tekst, status: 'open',
-      // Bij anoniem bewaren we de sleutel niet. Ook niet ergens anders.
       melder: anoniem ? null : w.key, anoniem,
       escalatie: zwaarte === 'hoog' || zwaarte === 'kritiek' || ALLEEN_LANDELIJK.includes(soort),
-      projectId: schoon(b.projectId, 20) || null, stappen: [], uitkomst: null, at: nu() };
-    S().incidenten.push(i);
+      projectId: schoon(b.projectId, 20) || null, stappen: [], uitkomst: null, at: anoniem ? stil.dag() : nu() };
+    if (anoniem) stil.legIn(S().incidenten, i, false); else S().incidenten.push(i);
     // Het auditspoor noteert de melding, en bij anoniem niet wie hem deed.
-    audit(anoniem ? 'anoniem' : w.key, 'melding.nieuw', soort, zwaarte + (i.escalatie ? ', landelijk' : ''));
+    audit(anoniem ? stil.NAAM : w.key, 'melding.nieuw', soort, zwaarte + (i.escalatie ? ', landelijk' : ''));
     save();
     return { ok: true, melding: beeld(i), landelijk: i.escalatie };
   }

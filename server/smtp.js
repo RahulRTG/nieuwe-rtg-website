@@ -7,10 +7,14 @@ const tls = require('tls');
 /* SNI alleen bij een NAAM -- zie de kop van ./lib/sni.js. Een IP als
    servername weigert Node hard, en dat liet deze client in CI omvallen. */
 const { sniVan } = require('./lib/sni');
+const beleid = require('./lib/tls-beleid');
+const { adresSoort } = require('./config/adressoort');
+const { isLoopback } = require('./lib/luisteradres');
 const os = require('os');
 const crypto = require('crypto');
 const ssrf = require('./kern/ssrf');
 const { datum } = require('./lib/klok');
+const { adresVan, adressen, rfcDatum, kopWaarde } = require('./smtp-opmaak');
 
 const CRLF = '\r\n';
 
@@ -36,32 +40,6 @@ function ontleedUrl(url, opts) {
     timeout: opts.timeout || 20000,
     naam: opts.name || os.hostname() || 'localhost'
   };
-}
-
-/* Een adres uit "Naam <adres@host>" of een kaal adres halen (voor MAIL/RCPT). */
-function adresVan(s) {
-  const m = String(s).match(/<([^>]+)>/);
-  return (m ? m[1] : String(s)).trim();
-}
-function adressen(to) {
-  const lijst = Array.isArray(to) ? to : String(to).split(',');
-  return lijst.map(adresVan).filter(Boolean);
-}
-
-/* RFC 5322-datum met +0000 (Node's toUTCString eindigt op GMT). */
-function rfcDatum(d) {
-  const dg = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const p = n => String(n).padStart(2, '0');
-  return `${dg[d.getUTCDay()]}, ${p(d.getUTCDate())} ${mn[d.getUTCMonth()]} ${d.getUTCFullYear()} ` +
-    `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} +0000`;
-}
-
-/* Een header-waarde met niet-ASCII veilig maken (RFC 2047 encoded-word, base64). */
-function kopWaarde(s) {
-  s = String(s == null ? '' : s);
-  if (/^[\x20-\x7E]*$/.test(s)) return s;             // pure ASCII: laat staan
-  return '=?UTF-8?B?' + Buffer.from(s, 'utf8').toString('base64') + '?=';
 }
 
 /* De volledige RFC 5322-boodschap: headers + lege regel + base64-body.
@@ -128,7 +106,7 @@ function verstuur(cfg, bericht) {
     };
 
     const sock = cfg.secure
-      ? tls.connect(Object.assign({ host: cfg.host, port: cfg.port }, sniVan(cfg.host)), () => start(sock, true))
+      ? tls.connect({ ...beleid.extern(), host: cfg.host, port: cfg.port, ...sniVan(cfg.host) }, () => start(sock, true))
       : net.connect({ host: cfg.host, port: cfg.port }, () => start(sock, false));
     sock.on('error', klaarMislukt);
   });
@@ -141,15 +119,25 @@ function verstuur(cfg, bericht) {
     if (!versleuteld && /STARTTLS/.test(caps)) {
       await commando(socket, lezer, 'STARTTLS', [220], 'STARTTLS');
       socket = await new Promise((res, rej) => {
-        const t = tls.connect(Object.assign({ socket }, sniVan(cfg.host)), () => res(t));
+        const t = tls.connect({ ...beleid.extern(), socket, ...sniVan(cfg.host) }, () => res(t));
         t.on('error', rej);
       });
-      socket.setTimeout(cfg.timeout, () => { throw new Error('SMTP: tijd verstreken'); });
+      // niet werpen: dat is hier een onafgevangen fout, en die neemt het hele proces mee
+      socket.setTimeout(cfg.timeout, () => socket.destroy(new Error('SMTP: tijd verstreken')));
       lezer = maakLezer(socket);
       ehlo = await commando(socket, lezer, 'EHLO ' + cfg.naam, [250], 'EHLO(TLS)');
       caps = ehlo.tekst.toUpperCase();
       versleuteld = true;
     }
+
+    /* Een smarthost zonder STARTTLS kreeg een bericht zonder inlog gewoon in platte
+       tekst, ook als iemand onderweg het aanbod had weggehaald. In die post staan
+       herstellinks. In productie mag het alleen nog naar een relay op deze machine;
+       daarbuiten ook naar het eigen netwerk (een mailvanger). */
+    const plat = process.env.NODE_ENV === 'production' ? isLoopback(cfg.host) : adresSoort(cfg.host) !== 'openbaar';
+    if (!versleuteld && !plat)
+      throw new Error('SMTP: ' + cfg.host + ' biedt geen TLS aan; naar een andere machine gaat geen post in platte tekst');
+    const lijn = versleuteld ? beleid.meldKlassiek(cfg.host, socket) : null;
 
     if (cfg.user) {
       if (!versleuteld) throw new Error('SMTP: weiger AUTH over een onversleutelde verbinding');
@@ -170,7 +158,7 @@ function verstuur(cfg, bericht) {
 
     try { await commando(socket, lezer, 'QUIT', [221], 'QUIT'); } catch (e) { /* sommige servers kappen het gewoon af */ }
     try { socket.end(); } catch (e) {}
-    return { accepted: rcpts, response: '250 verzonden' };
+    return { accepted: rcpts, response: '250 verzonden', tls: lijn };
   }
 
   async function authenticeer(socket, lezer, caps) {

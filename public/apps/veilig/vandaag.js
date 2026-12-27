@@ -33,7 +33,7 @@
       '<div class="veilig-statussen">' +
         '<button type="button" data-kring><span>Mijn kring</span><b>' + aantal + (aantal === 1 ? ' ontvanger' : ' ontvangers') + ' ingesteld</b></button>' +
         '<button type="button" data-open="codewoord"><span>Codewoord</span><b>' +
-          (x.codewoord && x.codewoord.aan ? 'Aan' : (x.codewoord && x.codewoord.ingesteld ? 'Uit' : 'Nog instellen')) + '</b></button>' +
+          (x.codewoord && x.codewoord.aan ? 'Aan' : (x.codewoord && x.codewoord.ingesteld ? 'Uit' : x.codewoord && x.codewoord.vervallen ? 'Opnieuw instellen' : 'Nog instellen')) + '</b></button>' +
         '<button type="button" data-open="rust"><span>Thuisrust</span><b>' + (x.rust && x.rust.aan ? x.rust.naam : 'Uit') + '</b></button>' +
       '</div>' +
       '<button class="veilig-check" type="button" data-open="vitaal"><span>Mijn check-in</span><b>' +

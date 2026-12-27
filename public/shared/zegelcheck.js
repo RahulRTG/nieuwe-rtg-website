@@ -24,6 +24,19 @@
   }
   function bytesNaarTekst(bytes) { return new G.TextDecoder().decode(bytes); }
 
+  /* EEN GELDIGE HANDTEKENING IS NOG GEEN ZEGEL. Dezelfde sleutel tekent ook
+     servicebewijzen (server/lib/zegel.js `tekenBericht`), en ook dat zijn
+     leesbare JSON-bytes. Zonder deze vorm ging zo'n bewijs door voor een Zegel
+     zonder feiten dat nooit verloopt. Alles wat RTG uitgeeft heeft deze velden;
+     langer dan een dag geeft het nergens voor uit. server/lib/zegel.js leest
+     dezelfde regel, dus de balie en de server zeggen altijd hetzelfde. */
+  var MAX_DUUR = 86400;                                   // seconden
+  function vormKlopt(d) {
+    return !!d && d.v === 1 && typeof d.sub === 'string' && /^pw_[A-Za-z0-9_-]{16}$/.test(d.sub) &&
+      !!d.claims && typeof d.claims === 'object' && Number.isFinite(d.iat) && Number.isFinite(d.exp) &&
+      d.exp > d.iat && d.exp - d.iat <= MAX_DUUR;
+  }
+
   // Offline verificatie met de publieke sleutel (base64url SPKI-DER).
   async function verifieer(token, publiekeSleutelB64u, nu) {
     try {
@@ -36,9 +49,10 @@
       var key = await subtle.importKey('spki', der, { name: 'Ed25519' }, false, ['verify']);
       if (!(await subtle.verify({ name: 'Ed25519' }, key, sig, payload))) return { geldig: false, reden: 'handtekening' };
       var data = JSON.parse(bytesNaarTekst(payload));
+      if (!vormKlopt(data)) return { geldig: false, reden: 'vorm' };
       var sec = nu || Math.floor(Date.now() / 1000);
-      if (data.exp && sec > data.exp) return { geldig: false, reden: 'verlopen', sub: data.sub, exp: data.exp };
-      return { geldig: true, sub: data.sub, claims: data.claims || {}, exp: data.exp, partner: data.aud || null };
+      if (sec > data.exp) return { geldig: false, reden: 'verlopen', sub: data.sub, exp: data.exp };
+      return { geldig: true, sub: data.sub, claims: data.claims, exp: data.exp, partner: data.aud || null };
     } catch (e) { return { geldig: false, reden: 'fout' }; }
   }
 
@@ -50,7 +64,7 @@
     return _sleutel;
   }
 
-  var api = { verifieer: verifieer, haalSleutel: haalSleutel };
+  var api = { verifieer: verifieer, haalSleutel: haalSleutel, vormKlopt: vormKlopt, MAX_DUUR: MAX_DUUR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RTGZegelcheck = api;
 })(typeof self !== 'undefined' ? self : this);

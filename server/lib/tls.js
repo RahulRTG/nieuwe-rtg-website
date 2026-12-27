@@ -7,12 +7,13 @@
    Wat deze laag "beter" maakt dan een kale https.createServer:
    - HTTP/2 over TLS met ALPN, en HTTP/1.1 als terugval op DEZELFDE poort, zodat
      moderne browsers h2 spreken en oudere clients gewoon werken.
-   - Harde defaults: TLS 1.2 als vloer (1.3 wordt vanzelf gekozen), alleen
-     forward-secret AEAD-ciphers, honorCipherOrder aan.
+   - Een uitgesproken beleid voor sleuteluitwisseling, versievloer en suites uit
+     ./tls-beleid.js: TLS 1.3, en hybride zodra de client het kan.
    - Auto self-signed voor local/dev (uit onze eigen x509-laag), gecachet in de
      datamap, zodat `RTG_TLS=1 npm start` meteen HTTPS geeft zonder gedoe.
    - Hot cert-herlaad zonder herstart (setSecureContext): de ACME-vernieuwing
-     wisselt het certificaat live om, midden in het verkeer.
+     wisselt het certificaat live om, midden in het verkeer, met hetzelfde beleid
+     en hetzelfde mTLS-anker als bij de start.
    - Haakje voor OCSP-stapling (de ACME-laag vult de response).
 
    Certificaatkeuze, in volgorde: expliciet meegegeven PEM -> RTG_TLS_CERT/KEY
@@ -23,15 +24,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const x509 = require('./x509');
-
-// Alleen forward-secret AEAD-suites voor TLS 1.2 (de TLS 1.3-suites liggen vast
-// in Node/OpenSSL en zijn allemaal al veilig). Volgorde = onze voorkeur.
-const CIPHERS = [
-  'ECDHE-ECDSA-AES128-GCM-SHA256', 'ECDHE-RSA-AES128-GCM-SHA256',
-  'ECDHE-ECDSA-AES256-GCM-SHA384', 'ECDHE-RSA-AES256-GCM-SHA384',
-  'ECDHE-ECDSA-CHACHA20-POLY1305', 'ECDHE-RSA-CHACHA20-POLY1305',
-  'DHE-RSA-AES128-GCM-SHA256', 'DHE-RSA-AES256-GCM-SHA384'
-].join(':');
+const beleid = require('./tls-beleid');
 
 function tlsMap(opties) {
   const basis = (opties && opties.dataDir) || process.env.RTG_DATA_DIR || path.join(__dirname, '..', 'data');
@@ -68,9 +61,22 @@ function laadCertKey(opties) {
   return zelfOndertekend(opties);
 }
 
-// De opties voor de SecureContext (herbruikbaar bij setSecureContext).
-function contextOpties(ck) {
-  return { cert: ck.cert, key: ck.key, ciphers: CIPHERS, honorCipherOrder: true, minVersion: 'TLSv1.2' };
+/* ALLES WAT DE CONTEXT BEPAALT, UIT EEN FUNCTIE: certificaat, beleid en bij mTLS
+   het anker en de intrekkingslijst. De start en de herlaad lezen haar allebei,
+   want setSecureContext vervangt de HELE context: wat je niet noemt, is weg. Een
+   herlaad met alleen certificaat en sleutel liet het anker van onze interne CA
+   los. Daarna kwam geen eigen client er meer in, en telde elke publieke wortel
+   als bewijs.
+
+   mTLS (wederzijdse TLS): met opties.ca (het bundel van onze interne CA) vraagt de
+   server het clientcertificaat op en toetst het tegen die CA -- zo authenticeren
+   interne componenten (zaakdoos, noodserver, instances) elkaar. opties.crl is de
+   lijst van wat die CA heeft ingetrokken. */
+function deurOpties(ck, opties) {
+  const uit = Object.assign({ cert: ck.cert, key: ck.key }, beleid.inkomend());
+  if (opties.ca) Object.assign(uit, { ca: opties.ca, crl: opties.crl,
+    requestCert: opties.requestCert !== false, rejectUnauthorized: opties.rejectUnauthorized !== false });
+  return uit;
 }
 
 /* Maak de TLS-server. Standaard HTTP/2-secure met HTTP/1.1-terugval (ALPN);
@@ -80,21 +86,25 @@ function contextOpties(ck) {
 function maakServer(app, opties) {
   opties = opties || {};
   const ck = laadCertKey(opties);
-  const ctx = contextOpties(ck);
   const alpn = ['h2', 'http/1.1'];
   const gebruikHttp2 = process.env.RTG_TLS_HTTP2 !== '0';
-  // mTLS (wederzijdse TLS): met opties.ca (het CA-bundel van onze interne CA)
-  // vraagt de server het clientcertificaat op en verifieert het tegen die CA --
-  // zo authenticeren interne componenten (zaakdoos, noodserver, instances) elkaar.
-  const mtls = {};
-  if (opties.ca) { mtls.ca = opties.ca; mtls.requestCert = opties.requestCert !== false; mtls.rejectUnauthorized = opties.rejectUnauthorized !== false; }
   const server = gebruikHttp2
-    ? http2.createSecureServer(Object.assign({ allowHTTP1: true, ALPNProtocols: alpn }, ctx, mtls), app)
-    : https.createServer(Object.assign({ ALPNProtocols: alpn }, ctx, mtls), app);
+    ? http2.createSecureServer(Object.assign({ allowHTTP1: true, ALPNProtocols: alpn }, deurOpties(ck, opties)), app)
+    : https.createServer(Object.assign({ ALPNProtocols: alpn }, deurOpties(ck, opties)), app);
 
-  // Hot herlaad: wissel het certificaat live om (na een ACME-vernieuwing) zonder
-  // de server te herstarten of ook maar één verbinding te verbreken.
-  server.herlaadCert = (certPem, keyPem) => { try { server.setSecureContext(contextOpties({ cert: certPem, key: keyPem })); return true; } catch (e) { return false; } };
+  /* Hot herlaad: wissel het certificaat live om (na een ACME-vernieuwing), zonder
+     herstart en zonder een verbinding te verbreken. Mislukt het, dan houdt de deur
+     de vorige context en staat de reden in het log en op server.herlaadFout. Een
+     kale `false` was te stil: de vernieuwing meldde zich dan als geslaagd, terwijl
+     het oude certificaat bleef staan tot het verliep. */
+  server.herlaadCert = (certPem, keyPem) => {
+    try { server.setSecureContext(deurOpties({ cert: certPem, key: keyPem }, opties)); server.herlaadFout = null; }
+    catch (e) {
+      server.herlaadFout = String((e && (e.code || e.message)) || e);
+      console.error('[tls] het nieuwe certificaat is NIET geladen (' + server.herlaadFout + '); de deur houdt het vorige.');
+    }
+    return !server.herlaadFout;
+  };
 
   // OCSP-stapling: staple een (door de ACME-laag opgehaalde) OCSP-response mee,
   // zodat de client de geldigheid ziet zonder zelf de CA te bevragen (sneller +
@@ -107,4 +117,4 @@ function maakServer(app, opties) {
   return server;
 }
 
-module.exports = { maakServer, laadCertKey, zelfOndertekend, CIPHERS };
+module.exports = { maakServer, laadCertKey, zelfOndertekend };

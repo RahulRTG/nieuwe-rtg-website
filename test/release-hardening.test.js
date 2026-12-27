@@ -74,6 +74,11 @@ test('live:deploy eist READY en wisselt uitsluitend naar het bewezen immutable i
   assert.match(deploy, /IMAGE="\$kandidaat"/);
   assert.match(deploy, /BACKUP_IMAGE="\$kandidaat_backup"/);
   assert.match(deploy, /docker image inspect --format='\{\{\.Id\}\}' "\$kandidaat"/);
+  const keurback = deploy.indexOf('RTG_BACKUP_KEUR=1 backup');
+  assert.ok(keurback > eersteDocker && keurback < wissel,
+    'een kandidaat die met de echte sleutels geen back-up kan maken, komt niet live');
+  assert.match(deploy.slice(keurback - 200, keurback), /BACKUP_IMAGE="\$kandidaat_backup"; compose run --rm --no-deps/,
+    'de keuring draait met het back-upimage van de kandidaat en niet met dat van nu');
   assert.ok(deploy.indexOf('node scripts/live-vrijgave.js', eerstePoort + 1) > eersteDocker,
     'de bron en bewijsset worden vlak vóór de wissel niet opnieuw gecontroleerd');
   const keuring = live.slice(live.indexOf('  golive)'), live.indexOf('  probe)'));

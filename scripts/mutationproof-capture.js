@@ -55,7 +55,8 @@ function install(config) {
     if (config.pg) {
       database = 'mutation_' + number;
       command('/usr/lib/postgresql/16/bin/createdb', ['-h', '127.0.0.1', '-U', 'node', database]);
-      env.DATABASE_URL = 'postgresql://node@127.0.0.1:5432/' + database;
+      // Deze database vraagt geen login (initdb --auth=trust); een toets die als productie start, moet dat dan horen.
+      env.DATABASE_URL = 'postgresql://node@127.0.0.1:5432/' + database + '?require_auth=none';
       env.PG_URL = env.DATABASE_URL;
       row.database = database;
     } else { delete env.DATABASE_URL; delete env.PG_URL; }

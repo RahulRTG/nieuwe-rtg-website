@@ -263,6 +263,12 @@ test('10. het formulier: bouwen, delen, invullen, en de uitslag -- met de anonie
     { tekst: 'Komt u terug?', soort: 'keuze', opties: ['Ja', 'Nee'] },
     { tekst: 'Cijfer', soort: 'schaal', opties: [] }
   ] } }, lidA);
+  /* Maar wat anoniem binnenkwam, blijft dat: B kreeg te lezen dat de eigenaar niet
+     ziet wie wat antwoordde, en het omzetten hierboven maakte daar een leugen van. */
+  const om = await api('/api/kantoorpakket/uitslag', { id }, lidA);
+  assert.deepEqual([om.body.wijze, om.body.aantal, om.body.anoniem, om.body.wie], ['codenaam', 1, 1, []]);
+  assert.equal(om.body.vragen[0].teksten[0].van, undefined, 'geen naam bij het anonieme antwoord van daarvoor');
+  await api('/api/kantoorpakket/vul', { id, antwoorden: ['Toch matig', 1, 2] }, lidB);
   const u2 = await api('/api/kantoorpakket/uitslag', { id }, lidA);
   assert.equal(u2.body.wie.length, 1);
   assert.equal(u2.body.wie[0].van, codeB, 'de codenaam, nooit de echte naam');

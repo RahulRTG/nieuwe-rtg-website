@@ -22,11 +22,13 @@
 
    Twee lijsten van hetzelfde lopen uiteen zodra iemand er een aanraakt; dat is
    precies hoe grootboek.db erbuiten kon vallen. Vandaar een. */
+const path = require('path');
+
 // WAL-namen blijven nodig voor de controle van oudere dagsets. De schrijver
 // maakt nieuwe .db-bestanden met SQLite zelf en registreert die snapshots;
 // hun levende WAL wordt niet afzonderlijk gekopieerd.
 const BACKUP_BESTANDEN = ['db.json', 'rtg.db', 'rtg.db-wal', 'store.db', 'store.db-wal',
-    'grootboek.db', 'grootboek.db-wal', 'papieren.json'];
+    'grootboek.db', 'grootboek.db-wal', 'storingen.db', 'storingen.db-wal', 'papieren.json', 'vrijgave-stand.json'];
   /* DE BESTANDSOPSLAG HOORT ER OOK BIJ.
 
    Hier stond alleen 'archief'. De database ging mee, de BESTANDEN niet -- en
@@ -44,6 +46,52 @@ const BACKUP_BESTANDEN = ['db.json', 'rtg.db', 'rtg.db-wal', 'store.db', 'store.
    store.db; als bestand doet het dat niet. Dit is letterlijk de fout die
    hierboven beschreven staat bij grootboek.db en papieren.json -- iets verhuist
    naar buiten de database en valt daarmee stilzwijgend uit de backup. */
-const BACKUP_MAPPEN = ['archief', 'uploads', 'media', 'bestanden', 'outbox', 'journaal'];
+/* 'mailbijlagen', 'appstore' en 'geheugen', en hierboven storingen.db en
+   vrijgave-stand.json, kwamen er op 22 december 2026 bij. Zelfde fout, voor de
+   vierde keer: elk van de vijf kreeg een eigen plek in de datamap en niemand
+   dacht aan deze lijst. Daarom is er nu ook een derde lijst, en een meter
+   (vreemdInDatamap) die elke naam meldt die in geen van de drie staat. */
+const BACKUP_MAPPEN = ['archief', 'uploads', 'media', 'bestanden', 'mailbijlagen', 'appstore',
+  'outbox', 'journaal', 'geheugen'];
 
-module.exports = { BACKUP_BESTANDEN, BACKUP_MAPPEN };
+/* WAT ER BEWUST NIET IN ZIT, met de reden. Een naam hier is een besluit. */
+const BACKUP_NIET = {
+  backups: 'de back-ups zelf',
+  theater: 'filmpjes van leden, tot 400 MB per stuk: veertien dagkopieen daarvan passen niet op de schijf. ' +
+    'Na het verlies van de server zijn ze dus weg; een eigen opslag ervoor is een besluit van de eigenaar',
+  tls: 'certificaten en hun sleutels: een certificaat is opnieuw aan te vragen, en een sleutel hoort niet bij de gegevens',
+  quarantaine: 'uploads die nog gekeurd worden; wat is goedgekeurd staat in uploads, media of bestanden',
+  vertaalkast: 'bewaarde vertalingen van de interface; vult zichzelf weer',
+  navigatie: 'kaartpakketten; opnieuw te bouwen uit de bron',
+  toestel: 'modelbestanden voor op het toestel; opnieuw neer te zetten',
+  dooskas: 'de lokale voorraad van een Zaakdoos; komt weer van de server',
+  'dooswifi.json': 'de wifi-instelling van een Zaakdoos; komt weer van de server',
+  vloot: 'losse processen zonder gedeelde database; elk maakt in zijn eigen map een eigen dagback-up'
+};
+
+/* Sleutels horen hier niet in (PRODUCTION.md, "De sleutels zitten NIET in de
+   backup"): wie een back-up steelt mag niet ook de sleutel hebben. Ze gaan in
+   de sleutelset, een eigen verzegeld pakket op een andere plek
+   (scripts/docker/backup.sh, RTG_BACKUP_SLEUTELSET). */
+const SLEUTELMATERIAAL = /\.(key|ring)$/;
+// Halve schrijfacties, nevenbestanden van SQLite, en wat een herstel opzij zette.
+const VLUCHTIG = /^(\.|voor-herstel-)|\.tmp$|\.db-(wal|shm|journal)$/;
+
+/* Welke namen in de datamap staan in geen enkele lijst? Dat is de vraag die
+   alle vijf de gaten hierboven had laten zien voordat iemand een herstel deed. */
+function vreemdInDatamap(namen) {
+  const bekend = new Set([...BACKUP_BESTANDEN, ...BACKUP_MAPPEN, ...Object.keys(BACKUP_NIET)]);
+  return namen.filter(n => !bekend.has(n) && !SLEUTELMATERIAAL.test(n) && !VLUCHTIG.test(n)).sort();
+}
+
+/* Waar een bestand van de lijst werkelijk ligt. Altijd in de datamap, op een na:
+   de live-opstelling zet papieren.json met RTG_PAPIEREN_FILE in een eigen
+   compliance-map (server/papieren/opslag.js zegt waarom). De back-up zocht hem
+   toch in de datamap, vond niets, en sloeg hem over -- juist in productie zat
+   het belschema voor een datalek dus in geen enkele back-up. */
+function bronVan(datamap, naam, env = process.env) {
+  if (naam === 'papieren.json' && env.RTG_PAPIEREN_FILE) return path.resolve(env.RTG_PAPIEREN_FILE);
+  return path.join(datamap, naam);
+}
+
+module.exports = { BACKUP_BESTANDEN, BACKUP_MAPPEN, BACKUP_NIET, vreemdInDatamap, bronVan };

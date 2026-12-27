@@ -42,14 +42,14 @@ function controleerKeten(root, { commit, verwijzing, digest, backup, inhoudSha25
   const sbomRel = backup ? REL.backupSbom : REL.sbom;
   if (!geldigeVerwijzing(verwijzing, backup) || !geldigDigest(digest))
     throw new Error('Kandidaat heeft geen veilige unieke registryverwijzing en digest.');
-  let document, sbomBytes, publiek;
+  let document, sbomBytes, anker;
   try {
     document = lees(root, documentRel);
     sbomBytes = fs.readFileSync(path.join(root, sbomRel));
-    publiek = trust.anchors(root).BUILD.bytes;
+    anker = trust.anchors(root).BUILD;
   } catch (e) { throw new Error('Getekende imageherkomst/SBOM ontbreekt voor de kandidaat.'); }
   const controle = herkomst.controleerKandidaatHerkomst({ document, sbomBytes,
-    publiekPem:publiek, draait:digest, commit, image:verwijzing,
+    anker, draait:digest, commit, image:verwijzing,
     bewijsInhoudSha256:inhoudSha256, uitvoering:herkomst.uitvoeringHashes(root),
     imageId, rol:backup ? 'backup' : 'app' });
   if (!controle.ok) throw new Error('Getekende kandidaat-herkomst is ongeldig: ' + controle.klachten.join(' '));

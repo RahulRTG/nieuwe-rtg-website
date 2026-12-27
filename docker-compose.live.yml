@@ -54,7 +54,16 @@ services:
     environment:
       # Publiek betekent: geen back-up op dezelfde Docker-schijf accepteren.
       RTG_BACKUP_RETENTION_DAYS: ${RTG_BACKUP_RETENTION_DAYS:-30}
+      # Hybride (klassiek EN post-quantum, ondertekend) is hier de standaard.
+      # Ontbreekt er sleutelmateriaal, dan stopt de ronde; er komt nooit stil een
+      # klassieke set voor in de plaats. `klassiek` bestaat alleen als iemand het
+      # met zoveel woorden in deploy/live.env zet.
+      RTG_BACKUP_ENVELOP: ${RTG_BACKUP_ENVELOP:-hybride}
       RTG_BACKUP_PUBLIC_CERT_FILE: /run/secrets/backup_public_cert
+      RTG_BACKUP_KEYS_DIR: /run/rtg-sleutelmap
+      RTG_BACKUP_SIGN_DIR: /run/rtg-teken
+      RTG_BACKUP_ROOT_IDS: ${RTG_BACKUP_ROOT_IDS:-}
+      RTG_BACKUP_REGISTER_MIN: ${RTG_BACKUP_REGISTER_MIN:-0}
       RTG_BACKUP_OFFSITE_DIR: /offsite
     secrets:
       - postgres_password
@@ -66,6 +75,12 @@ services:
       # retentiebeleid worden beschermd. RTG schrijft nieuwe sets en wist hier
       # nooit iets.
       - ${RTG_BACKUP_OFFSITE_HOST_DIR:?Zet RTG_BACKUP_OFFSITE_HOST_DIR op een off-site WORM-mount}:/offsite
+      # Uitkomst van de sleutelceremonie (deploy/HERSTELKIT.md): publiek
+      # materiaal, en de sleutels waarmee deze server ondertekent. Openen kan
+      # hij zijn eigen back-ups niet. Zonder opgave ziet het script /dev/null en
+      # weigert het.
+      - ${RTG_BACKUP_KEYS_HOST_DIR:-/dev/null}:/run/rtg-sleutelmap:ro
+      - ${RTG_BACKUP_SIGN_HOST_DIR:-/dev/null}:/run/rtg-teken:ro
 
   # Alleen op expliciet verzoek starten met profiel "ops". Het script zelf
   # eist daarnaast een timestamp én een exact bijpassende bevestiging.
@@ -89,12 +104,39 @@ services:
       PGPASSWORD_FILE: /run/secrets/postgres_password
       RTG_RESTORE_STAMP: ${RTG_RESTORE_STAMP:-}
       RTG_RESTORE_CONFIRM: ${RTG_RESTORE_CONFIRM:-}
+      RTG_RESTORE_MODE: ${RTG_RESTORE_MODE:-herstel}
+      RTG_RESTORE_ENVELOP: ${RTG_RESTORE_ENVELOP:-hybride}
+      RTG_RESTORE_GELD: ${RTG_RESTORE_GELD:-auto}
+      RTG_RESTORE_SLEUTELS: ${RTG_RESTORE_SLEUTELS:-controleer}
+      # Leeg als er niets is aangesloten; het script zegt dan wat het mist.
+      RTG_RESTORE_HOLDERS_DIR: ${RTG_RESTORE_HOLDERS_HOST_DIR:+/run/rtg-houders}
+      RTG_RESTORE_SLEUTELSET_DIR: ${RTG_RESTORE_SLEUTELSET_HOST_DIR:+/run/rtg-sleutelset}
+      RTG_BACKUP_KEYS_DIR: ${RTG_BACKUP_KEYS_HOST_DIR:+/run/rtg-sleutelmap}
+      # Leeg is /tmp hieronder. Past de geopende set daar niet in, wijs dan een map op de host aan.
+      RTG_RESTORE_WORK_DIR: ${RTG_RESTORE_WORK_HOST_DIR:+/werk}
+      RTG_RESTORE_ENV_FILE: ${RTG_RESTORE_ENV_HOST_FILE:+/run/rtg-env.productie}
+      RTG_RESTORE_COMPOSE: ${RTG_RESTORE_COMPOSE:-}
+      RTG_BACKUP_ROOT_IDS: ${RTG_BACKUP_ROOT_IDS:-}
+      RTG_BACKUP_REGISTER_MIN: ${RTG_BACKUP_REGISTER_MIN:-0}
+      RTG_BACKUP_MOTOR_DIR: /motor-data
+      # Alleen voor een set van voor de hybride envelop (RTG_RESTORE_ENVELOP=klassiek).
       RTG_BACKUP_PRIVATE_KEY_FILE: /run/secrets/backup_private_key
     secrets:
       - postgres_password
     volumes:
       - rtg-data:/app-data
+      # Het grootboek van de motor: komt er alleen als er nog geen is, of als
+      # RTG_RESTORE_GELD=vervang dat uitdrukkelijk zegt.
+      - rtg-motor:/motor-data
       - ${RTG_BACKUP_HOST_DIR:?Zet RTG_BACKUP_HOST_DIR in deploy/live.env op een absolute externe map}:/backups:ro
+      # De media van de sleutelhouders, een map per houder. Een hybride set gaat
+      # alleen open als het afgesproken aantal er samen is.
+      - ${RTG_RESTORE_HOLDERS_HOST_DIR:-/dev/null}:/run/rtg-houders:ro
+      - ${RTG_RESTORE_SLEUTELSET_HOST_DIR:-/dev/null}:/run/rtg-sleutelset:ro
+      - ${RTG_BACKUP_KEYS_HOST_DIR:-/dev/null}:/run/rtg-sleutelmap:ro
+      - ${RTG_RESTORE_WORK_HOST_DIR:-/dev/null}:/werk
+      # Alleen om de sleutels van nu met de laatste sleutelset te vergelijken.
+      - ${RTG_RESTORE_ENV_HOST_FILE:-/dev/null}:/run/rtg-env.productie:ro
       # Alleen bij een expliciet herstel wordt het offline medium ingeplugd en
       # via RTG_BACKUP_PRIVATE_KEY_FILE aangewezen. Normale containers zien hem nooit.
       - ${RTG_BACKUP_PRIVATE_KEY_FILE:-/dev/null}:/run/secrets/backup_private_key:ro
@@ -105,4 +147,4 @@ services:
 
 secrets:
   backup_public_cert:
-    file: ${RTG_BACKUP_PUBLIC_CERT_FILE:?Maak eerst het publieke back-upcertificaat met npm run backup:sleutel}
+    file: ${RTG_BACKUP_PUBLIC_CERT_FILE:?Doe eerst de sleutelceremonie uit deploy/HERSTELKIT.md; die maakt het publieke back-upcertificaat}

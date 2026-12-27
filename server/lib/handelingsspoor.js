@@ -14,7 +14,7 @@
 
    Per geslaagde schrijfactie: het tijdstip, WIE (de pseudonieme sleutel, dus
    `user-42` en nooit een naam), de methode, het pad, de statuscode en een
-   HASH van de body.
+   AFDRUK van de body: een HMAC onder een sleutel buiten de database.
 
    DE BODY ZELF GAAT ER NOOIT IN, en dat is de dragende keuze van dit bestand.
    Een auditlog dat de inhoud bewaart, is een tweede kopie van alles wat er ooit
@@ -24,8 +24,18 @@
    onversleutelde kopie van de kluis". Dat geldt hier dubbel zo hard.
 
    Wat de afdruk wel kan: laten zien DAT twee handelingen hetzelfde verzoek
-   waren, en dat een regel niet is bijgesteld. Wat hij niet kan: laten zien WAT
-   er in stond. Dat is precies de bedoeling.
+   waren. Wat hij niet mag kunnen: laten zien WAT er in stond. Een kale hash kan
+   dat wel: wie het lijf raadt, rekent het na en heeft bij een inlog dan het
+   wachtwoord. Dus drie grenzen, in ./handelingwie.js en ./geheimpaden.js:
+
+     - een inlog, een pincode, een passkey of een herstel krijgt GEEN afdruk;
+     - de rest krijgt er een die zonder de sleutel niet na te rekenen is;
+     - geen enkele afdruk verlaat dit proces (beeld() hieronder).
+
+   DE REGELS VAN VOOR 22 DECEMBER 2026 hebben de kale hash nog: herschrijven
+   breekt de keten. Ze gaan pas weg als een mens ze na de termijn opruimt of de
+   ring (MAX) ze eruit duwt. Tot dan is dit spoor -- en elke back-up ervan -- zo
+   gevoelig als een wachtwoord.
 
    ALLEEN GESLAAGDE SCHRIJFACTIES. Een 4xx of 5xx heeft niets veranderd, en een
    spoor dat elke mislukte poging bewaart, loopt vol met ruis van de
@@ -70,12 +80,13 @@ const antwoordspoor = require('./antwoordspoor');
 const MAX = 50000;          // ruim genoeg voor een jaar bij dit verkeer, en begrensd
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-/* De afdruk van een body en WIE er handelt: ./handelingwie.js (geknipt op de
-   10 kB van keuringsregel 13 toen de regel een verzoek-id en release kreeg). */
-const { afdrukVan, wieVan, maakRegel } = require('./handelingwie');
+/* De afdruk van een body en WIE er handelt: ./handelingwie.js. */
+const { afdrukVan, wieVan, maakRegel, isOud, naarBuiten } = require('./handelingwie');
 const { selectie } = require('./handelingselectie');
 
-function maakHandelingsspoor({ db, save, nu, max }) {
+/* `sleutel(doel)` geeft de doelsleutel voor de afdruk (accounts.sleutelVoor).
+   Zonder die functie schrijft dit spoor geen afdruk; lezen kan wel. */
+function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
   const tijd = nu || klok.nu;
   const grens = max || MAX;
   const opslag = save.audit?.open('handelingLog');
@@ -84,7 +95,7 @@ function maakHandelingsspoor({ db, save, nu, max }) {
   const rij = () => opslag ? opslag.view() : eigen.bak('handelingLog');
 
   /* De regel zelf, en die van een vroege commit: ./handelingwie.js. */
-  const { regelVan, regelVoorVroegeCommit } = maakRegel(tijd);
+  const { regelVan, regelVoorVroegeCommit, afdrukVoor } = maakRegel(tijd, sleutel);
 
   function noteer(opdracht) {
     const regel = regelVan(opdracht);
@@ -110,6 +121,14 @@ function maakHandelingsspoor({ db, save, nu, max }) {
     const grens = Math.min(Number(hoeveel) || 200, 1000);
     const { totaal, regels } = over ? selectie(l, over, grens) : { totaal: l.length, regels: l.slice(0, grens) };
     return { totaal, regels, keten: ketenstand() };
+  }
+
+  /* Dezelfde lijst voor een ANTWOORD: het kantoorscherm en de AVG-export. Wat
+     een regel naar buiten meeneemt, staat bij naarBuiten in ./handelingwie.js;
+     de top van de keten is de hash van de nieuwste regel en volgt die regel. */
+  function beeld(vraag) {
+    const { totaal, regels, keten: stand } = lijst(vraag);
+    return { totaal, regels: regels.map(naarBuiten), keten: isOud(rij()[0]) ? { ...stand, top: null } : stand };
   }
 
   /* De middleware, en hij hangt aan 'finish' EN NIET AAN res.json.
@@ -139,10 +158,11 @@ function maakHandelingsspoor({ db, save, nu, max }) {
       if (!(status >= 200 && status < 300)) return;
       const pad = String(req.path || req.url || '');
       /* Een burgerpad komt erin zonder sleutel, zonder afdruk en met alleen de
-         dag (lib/burgerpad.js): de regel blijft, de weg naar de mens niet. */
+         dag (lib/burgerpad.js): de regel blijft, de weg naar de mens niet. Een
+         geheim pad houdt wie en wanneer, en mist alleen de afdruk. */
       const pseudoniem = burger.isBurgerpad(pad);
       noteer({ wie: pseudoniem ? burger.PSEUDONIEM : wieVan(req), methode: req.method,
-        pad, status, afdruk: pseudoniem ? '' : afdrukVan(req.body), grof: pseudoniem, verzoek: req.id });
+        pad, status, afdruk: afdrukVoor(pad, req.body), grof: pseudoniem, verzoek: req.id });
       if (!opslag) { if (save.sleutels) save.sleutels(['handelingLog']); else save(['handelingLog']); }
     };
     if (!verzoekcontext.haakVoorCommit(schrijf)) {
@@ -151,7 +171,7 @@ function maakHandelingsspoor({ db, save, nu, max }) {
     next();
   }
 
-  return { middleware, noteer, lijst, ketenstand, regelVoorVroegeCommit, MAX: grens };
+  return { middleware, noteer, lijst, beeld, ketenstand, regelVoorVroegeCommit, MAX: grens };
 }
 
 module.exports = maakHandelingsspoor;

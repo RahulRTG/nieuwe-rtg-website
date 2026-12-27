@@ -5,6 +5,7 @@
    CBOR-lezer is puur een binair formaat decoderen, geen crypto. */
 'use strict';
 const crypto = require('crypto');
+const { ALG_BIJ_KTY, eisAlg, eisRsaSterkte } = require('./cose-eisen');
 
 /* ---------- base64url <-> bytes ---------- */
 const b64u = buf => Buffer.from(buf).toString('base64url');
@@ -133,7 +134,8 @@ function ontleedAuthData(buf) {
 /* ---------- COSE-sleutel -> Node KeyObject + verificatie-parameters ----------
    COSE-labels: kty(1): 2=EC2, 3=RSA, 1=OKP. alg(3): -7=ES256, -257=RS256, -8=EdDSA.
    EC2: crv(-1) 1=P-256, x(-2), y(-3). RSA: n(-1), e(-2). OKP: crv(-1) 6=Ed25519, x(-2).
-   We bouwen een JWK en laten node:crypto de sleutel maken -- geen eigen crypto. */
+   We bouwen een JWK en laten node:crypto de sleutel maken -- geen eigen crypto.
+   Welke sleutels wij aannemen, staat in ./cose-eisen.js. */
 function coseNaarSleutel(coseBytes) {
   const m = cborLees(Buffer.from(coseBytes), 0).waarde;
   if (!(m instanceof Map)) throw new Error('COSE: geen map');
@@ -141,18 +143,22 @@ function coseNaarSleutel(coseBytes) {
   if (kty === 2) {                                   // EC2
     const crv = m.get(-1);
     if (crv !== 1) throw new Error('COSE: alleen P-256 ondersteund');
+    eisAlg(kty, alg);
     const key = crypto.createPublicKey({ key: {
       kty: 'EC', crv: 'P-256', x: b64u(m.get(-2)), y: b64u(m.get(-3)) }, format: 'jwk' });
     return { key, digest: 'sha256', dsaEncoding: 'der' };
   }
   if (kty === 3) {                                   // RSA
+    eisAlg(kty, alg);
     const key = crypto.createPublicKey({ key: {
       kty: 'RSA', n: b64u(m.get(-1)), e: b64u(m.get(-2)) }, format: 'jwk' });
+    eisRsaSterkte(key);
     return { key, digest: 'sha256' };
   }
   if (kty === 1) {                                   // OKP (Ed25519)
     const crv = m.get(-1);
     if (crv !== 6) throw new Error('COSE: alleen Ed25519 ondersteund');
+    eisAlg(kty, alg);
     const key = crypto.createPublicKey({ key: {
       kty: 'OKP', crv: 'Ed25519', x: b64u(m.get(-2)) }, format: 'jwk' });
     return { key, digest: null };                    // Ed25519: geen aparte digest
@@ -166,4 +172,4 @@ function verifieerHandtekening(coseBytes, data, handtekening) {
 }
 
 
-module.exports = { b64u, vanB64u, sha256, gelijk, cborLees, ontleedAuthData, coseNaarSleutel, verifieerHandtekening };
+module.exports = { b64u, vanB64u, sha256, gelijk, cborLees, ontleedAuthData, coseNaarSleutel, verifieerHandtekening, ALG_BIJ_KTY };

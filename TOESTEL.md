@@ -391,13 +391,14 @@ ondertekend, en dat is de juiste kant om naar te falen. Geldig-tot is
 optioneel en is dan een geplande uitfasering, geen bescherming.
 
 **Een eigen vertrouwensdomein, los van de releases.** `server/config/release-trust.js`
-kent drie rollen (BUILD, EVIDENCE, PROMOTION), elk met Ed25519, een eigen
-publiek bestand en een eigen domeinvoorvoegsel (`RTG:BUILD:v1` enzovoort), zodat
-een handtekening uit de ene rol nooit in de andere geldt. De modelsleutel volgt
-dat patroon (Ed25519, voorvoegsel `RTG:MODEL:v1`) maar komt er **niet als vierde
-rol in**. Die drie zijn vaste ankers zonder rotatie, en een gelekte modelsleutel
-mag niets betekenen voor een release, en andersom. Andere sleutel, andere
-lijst, andere intrekking.
+kent drie rollen (BUILD, EVIDENCE, PROMOTION), elk met een eigen publiek anker en
+een eigen domeinvoorvoegsel (`RTG:BUILD:v1` enzovoort), zodat een handtekening uit
+de ene rol nooit in de andere geldt. De modelsleutel volgt dat patroon (Ed25519,
+voorvoegsel `RTG:MODEL:v1`) maar komt er **niet als vierde rol in**. De rollen kunnen
+een tweede anker krijgen (ML-DSA-87); voor de modelsleutel is dat niet gebouwd, omdat
+daar de browser moet nakijken. Die drie zijn vaste ankers zonder rotatie, en een
+gelekte modelsleutel mag niets betekenen voor een release, en andersom. Andere
+sleutel, andere lijst, andere intrekking.
 
 **Controleren gebeurt in de browser**, met WebCrypto Ed25519. Kan de browser
 dat niet, dan laadt de cel niets. Dat is geen terugval op "vertrouw de hash

@@ -5,11 +5,13 @@
 
 const fs = require('fs');
 const { zonderGeheim } = require('../lib/geenlek');
+const { keurBackupsleutels } = require('../lib/backup-hostkeuring');
 const path = require('path');
 const crypto = require('crypto');
 const { leesEnv, leesGeheim } = require('./start');
 const { leesSleutelring } = require('../motor-initialisatie');
 const config = require('../../server/config');
+const tlsBeleid = require('../../server/lib/tls-beleid');
 
 const ROOT = path.join(__dirname, '..', '..');
 const envPad = path.resolve(process.env.RTG_ENV_FILE || path.join(ROOT, '.env.productie'));
@@ -73,9 +75,21 @@ if (env.RTG_MOTOR_STATE_KEY_FILE !== '/run/secrets/rtg-motor-state-key')
 if (!/^g-[a-f0-9]{32}$/.test(String(env.RTG_MOTOR_EXPECT_GENESIS || '')))
   fouten.push('Initialiseer het geldvolume eenmalig met npm run motor:init; RTG_MOTOR_EXPECT_GENESIS ontbreekt of is ongeldig.');
 
+/* De harde fouten horen erbij: daar breekt de server op af, dus hier ook. Een
+   ding gaat eruit, en dat is wat de Node van DEZE HOST niet kan. De server
+   draait op de Node van de container en keurt die zelf bij zijn start. Bleef de
+   melding een blokkade, dan zette iemand klassiek aan voor een container die
+   hybride kan. Met --publiek telt de host wel mee: live.sh meet met deze Node
+   het publieke TLS-bewijs. */
 const uitslag = config.valideer(env);
-fouten.push(...uitslag.fouten);
+const hostNode = tlsBeleid.keur(env).runtimeFout;
+fouten.push(...uitslag.hardeFouten.concat(uitslag.fouten).filter(f => f !== hostNode));
 waarschuwingen.push(...uitslag.waarschuwingen);
+if (hostNode) {
+  const kent = tlsBeleid.runtime() + ' op deze host kent geen hybride TLS-groep. ';
+  if (publiek) fouten.push(kent + 'live.sh meet daarmee het publieke TLS-bewijs en strandt dan op RTG_TLS_KWANTUM_ONMEETBAAR; werk Node op de host bij.');
+  else waarschuwingen.push(kent + 'De container heeft zijn eigen Node en keurt die bij de start.');
+}
 
 if (publiek) {
   let appUrl = null;
@@ -94,6 +108,10 @@ if (publiek) {
     fouten.push('Native live-HTTPS vereist RTG_TLS=1 en RTG_ACME=1.');
   if (env.RTG_ACME_STAGING === '1')
     fouten.push('RTG_ACME_STAGING=1 gebruikt geen publiek vertrouwd certificaat en is verboden voor livegang.');
+  /* De app start wel op klassiek, maar live.sh meet na de wissel het publieke
+     TLS-bewijs. Dat zakt dan, en de uitrol rolt terug. Liever hier dan daar. */
+  if (tlsBeleid.keur(env).stand === 'klassiek')
+    fouten.push('RTG_TLS_BELEID=klassiek levert geen publiek TLS-bewijs (RTG_TLS_KWANTUM); live.sh zou de uitrol daarop terugdraaien.');
   if (!env.RTG_TLS_EMAIL || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.RTG_TLS_EMAIL))
     fouten.push('RTG_TLS_EMAIL ontbreekt of is ongeldig; certificaatmeldingen kunnen dan niet aankomen.');
   if (env.RTG_PROXY_HOPS !== '0')
@@ -174,6 +192,9 @@ if (publiek) {
   const certPad = path.resolve(String(live.RTG_BACKUP_PUBLIC_CERT_FILE || ''));
   try { new crypto.X509Certificate(fs.readFileSync(certPad)); }
   catch (e) { fouten.push('Publiek back-upcertificaat ontbreekt of is ongeldig: ' + certPad + '.'); }
+  const backupsleutels = keurBackupsleutels(live, { root: ROOT, opslag: [backupDir, offsiteDir] });
+  fouten.push(...backupsleutels.fouten);
+  waarschuwingen.push(...backupsleutels.waarschuwingen);
   if (!env.ERR_WEBHOOK_URL)
     waarschuwingen.push('Geen ERR_WEBHOOK_URL: de externe GitHub-sonde merkt totale uitval, maar interne fouten melden dan alleen op het techniekbord.');
   /* TURN wordt niet nogmaals los als waarschuwing gekeurd. De gedeelde
@@ -196,5 +217,5 @@ if (fouten.length) {
   process.exit(1);
 }
 console.log('\n✓ Geheimen en productieconfiguratie zijn startklaar.' +
-      (publiek ? ' Native HTTPS en versleutelde en off-site back-ups zijn afgedwongen.' :
+      (publiek ? ' Native HTTPS en hybride versleutelde en off-site back-ups zijn afgedwongen.' :
     (env.RTG_PRIVATE_BETA === '1' ? ' De app blijft een private, lokale beta.' : ' Draai voor publieke livegang ook npm run golive.')));

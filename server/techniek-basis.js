@@ -31,8 +31,15 @@ const CHECKS_BASIS = [
   {
     id: 'versleuteling', naam: 'Versleuteling-at-rest', code: 'ENC-01', categorie: 'Beveiliging',
     run: () => kluis.AAN
-      ? { status: 'ok', detail: 'Gegevens worden versleuteld opgeslagen (RTG_ENC_KEY actief).' }
+      // Alleen het aantal: tellen wat er nog onder een oude sleutel ligt vraagt elke waarde te openen, en dat doet het commando.
+      ? { status: 'ok', detail: 'Gegevens worden versleuteld opgeslagen (RTG_ENC_KEY actief).' + (kluis.OUDE_SLEUTELS
+        ? ' Oude sleutels in RTG_ENC_RING, alleen om te lezen: ' + kluis.OUDE_SLEUTELS + '. Wat er nog onder ligt telt npm run opslagsleutel.' : '') }
       : { status: 'waarschuwing', detail: 'Uit: gegevens staan onversleuteld op schijf. Zet RTG_ENC_KEY in productie.' }
+  },
+  {
+    id: 'tls', naam: 'TLS-beleid', code: 'TLS-01', categorie: 'Beveiliging',
+    // Oordeel staat in server/config/tls.js, waar ook de startkeuring woont.
+    run: () => require('./config/tls').tlsStand()
   },
   {
     id: 'accounts', naam: 'Accounts', code: 'ACC-01', categorie: 'Data',
@@ -123,6 +130,11 @@ const CHECKS_BASIS = [
         return { status: 'ok', detail: kop + ' Nagekeken: ' + b.reden + '.' };
       } catch (e) { return { status: 'waarschuwing', detail: 'Kon back-ups niet lezen.' }; }
     }
+  },
+  {
+    id: 'backupketen', naam: 'Back-upketen', code: 'BAK-02', categorie: 'Data',
+    // De versleutelde sets van de sidecar. Oordeel en uitleg staan in server/backupketenstand.js.
+    run: () => require('./backupketenstand').oordeel()
   }
 ];
 

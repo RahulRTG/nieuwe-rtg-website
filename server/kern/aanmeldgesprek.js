@@ -20,6 +20,7 @@
    het inlog-pad in ./aanmeldgesprek-inlog.js; hier staan de gespreksstaat en
    het doel-onderscheid. */
 
+const crypto = require('crypto');
 const maakHulp = require('./aanmeldgesprek-hulp');
 const aanmeldStap = require('./aanmeldgesprek-aanmeld');
 const maakInlog = require('./aanmeldgesprek-inlog');
@@ -43,13 +44,17 @@ function maakAanmeldgesprek({ db, schoon, leeftijdVan, swStart, swZeg }) {
 
   function intakeStart() {
     opruimen();
-    const id = 'ag' + nu().toString(36) + Math.random().toString(36).slice(2, 8);
+    /* Aan de poort is er nog geen token of account: wie dit nummer noemt, praat
+       verder en krijgt aan het eind de ingevulde gegevens terug. Het is dus een
+       sleutel, en die komt niet uit de klok en Math.random: die zijn na te rekenen. */
+    const id = crypto.randomBytes(16).toString('base64url');
     const g = { stap: 'doel', velden: {}, warmte: 0, beurten: 0, at: nu(), werkgever: null };
     gesprekken.set(id, g);
     return { id, tekst: 'Ik ben Rahul. Aanmelden, inloggen, of eerst uitleg?' };
   }
 
-  async function intakeZeg(id, ruwTekst) {
+  // `noteer(deel, lid)` hoort bij de sleutelwoorden: de route schrijft er het inlogspoor mee
+  async function intakeZeg(id, ruwTekst, noteer) {
     const g = gesprekken.get(id);
     if (!g) return { status: 404, error: 'Dit gesprek ken ik niet (meer). Begin gerust opnieuw.' };
     if (++g.beurten > MAX_BEURTEN) { gesprekken.delete(id); return { status: 429, error: 'Dit gesprek werd wel erg lang; begin even opnieuw.' }; }
@@ -92,7 +97,7 @@ function maakAanmeldgesprek({ db, schoon, leeftijdVan, swStart, swZeg }) {
       default: {
         // de login-/sw-/vergeten-stappen lopen via het inlog-pad; geeft dat
         // null terug, dan is het een aanmeld-stap (hallo t/m wachtwoord)
-        const inlog = await inlogStap(g, tekst, id);
+        const inlog = await inlogStap(g, tekst, id, noteer);
         if (inlog) return inlog;
         return aanmeldStap(g, tekst, ruwTekst, id, { schoon, leeftijdVan, toon, gesprekken });
       }

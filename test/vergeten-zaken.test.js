@@ -401,6 +401,25 @@ test('grootboek en archief gaan mee, met bericht als het nog loopt; een storing 
   fs.rmSync(map, { recursive: true, force: true });
 });
 
+test('een verzegeld archief gaat ook mee, en blijft verzegeld als er intussen iets bij komt', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vergeten-zegel-'));
+  const uit = require('child_process').execFileSync(process.execPath, ['-e', `
+    const fs = require('fs'), path = require('path'), regels = require('./server/archiefregels');
+    const archief = require('./server/archief')({ db: { writable: true, data: {} }, save() {}, DATA_DIR: ${JSON.stringify(map)} });
+    fs.mkdirSync(archief.MAP, { recursive: true });
+    const f = path.join(archief.MAP, 'orders-2001-09.jsonl'), rij = (ref, customerKey) => ({ ref, customerKey, allergyNote: 'noten' });
+    regels.voegToe(f, [rij('A', 'user-1'), rij('B', 'user-10')]);
+    fs.appendFileSync(f, JSON.stringify(rij('C', 'user-1')) + '\\n');   // van voor de sleutel
+    const ander = fs.readFileSync(f, 'utf8').split('\\n')[1];
+    let keer = 0;
+    const n = archief.herschrijf('orders', 'user-1', o => { if (!keer++) regels.voegToe(f, [rij('D', 'user-1')]); o.allergyNote = ''; return true; });
+    const alles = [...archief.leesAlles()].map(o => o.ref + ':' + o.allergyNote), ruw = fs.readFileSync(f, 'utf8');
+    process.stdout.write(JSON.stringify({ n, alles, zelfde: ruw.split('\\n')[1] === ander, open: /user-1|noten/.test(ruw), mappen: fs.readdirSync(archief.MAP) }));
+  `], { cwd: path.join(__dirname, '..'), env: { ...process.env, RTG_ENC_KEY: 'a'.repeat(64) }, encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(uit), { n: 3, alles: ['A:', 'B:noten', 'C:', 'D:'], zelfde: true, open: false, mappen: ['orders-2001-09.jsonl'] });
+  fs.rmSync(map, { recursive: true, force: true });
+});
+
 test('zolang het wissen loopt slaat de veegronde over, en andersom wacht het wissen', async () => {
   let ronde = 0, los;
   const veeg = require('../server/db/tx/vegen')({ db: { writable: true, data: { orders: [{ ref: 'O', at: 'x' }] } }, actief: () => true, venster: () => ({}),

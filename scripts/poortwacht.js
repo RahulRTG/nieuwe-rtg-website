@@ -40,6 +40,7 @@
 'use strict';
 const { execFileSync } = require('child_process');
 const path = require('path');
+const { extern } = require('../server/lib/haal');
 /* Hetzelfde plausibele lijf als de rolproef; twee versies van "geloofwaardige
    invoer" lopen gegarandeerd uiteen (LAT.md regel 4). */
 const { plausibelLijf } = require('./lib/rolproef');
@@ -135,7 +136,7 @@ async function klop(pad, methode, lijf) {
     opt.body = JSON.stringify(lijf || {});
   }
   try {
-    const r = await fetch(url, opt);
+    const r = await extern(url, opt);
     return { status: r.status, tekst: (await r.text()).slice(0, 300) };
   } catch (e) { return { status: 0, tekst: String(e.message) }; }
 }

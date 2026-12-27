@@ -18,6 +18,7 @@ const crypto = require('crypto');
 const https = require('https');
 const http = require('http');
 const { URL } = require('url');
+const beleid = require('./lib/tls-beleid');
 
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
 const vanB64 = (s) => Buffer.from(String(s), 'base64url');
@@ -155,7 +156,8 @@ function sendNotification(subscription, payload, opties) {
     headers['Content-Length'] = body.length;
 
     const mod = doel.protocol === 'http:' ? http : https;
-    const req = mod.request({ method: 'POST', hostname: doel.hostname, port: doel.port || undefined, path: doel.pathname + doel.search, headers }, (res) => {
+    const req = mod.request({ ...beleid.extern(), method: 'POST', hostname: doel.hostname, port: doel.port || undefined, path: doel.pathname + doel.search, headers }, (res) => {
+      beleid.meldKlassiek(doel.hostname, res.socket);
       const brokken = [];
       res.on('data', (c) => brokken.push(c));
       res.on('end', () => {

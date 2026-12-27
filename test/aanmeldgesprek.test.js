@@ -32,6 +32,18 @@ function posities(tekst) {
   return uit;
 }
 
+/* Het nummer van een gesprek is de sleutel ervan: wie het kent, praat mee, ook
+   halverwege een inlog. Het hangt dus niet aan de klok en niet aan Math.random. */
+test('een gespreksnummer is niet te raden', (t) => {
+  t.mock.method(Math, 'random', () => 0);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 1) });
+  const { maakAanmeldgesprek } = require('../server/kern/aanmeldgesprek');
+  const { intakeStart } = maakAanmeldgesprek({ db: { data: {} }, schoon: String, leeftijdVan: () => 30 });
+  const nummers = Array.from({ length: 50 }, () => intakeStart().id);
+  assert.equal(new Set(nummers).size, 50);
+  for (const n of nummers) assert.match(n, /^[A-Za-z0-9_-]{22}$/, 'zestien bytes, zonder klok of voorvoegsel');
+});
+
 test('de poort is van Rahul: aanmelden en inloggen als gesprek', async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ag-'));
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
@@ -125,7 +137,7 @@ test('de poort is van Rahul: aanmelden en inloggen als gesprek', async () => {
     const p = posities(l.tekst);
     assert.equal(p.length, 2, 'hij vraagt de eerste twee van de drie posities');
     l = (await zeg3('Even denken hoor, ' + woorden[p[0]] + ' en ' + woorden[p[1]] + ' natuurlijk.')).body;
-    assert.match(l.tekst, new RegExp(woorden[p[1]]), 'Rahul herkent en echoot je woord terug');
+    for (const w of woorden) assert.ok(!l.tekst.includes(w), 'Rahul zegt onderweg geen woord terug, ook geen goed woord');
     const ps = posities(l.tekst);
     assert.equal(ps.length, 1, 'nu vraagt hij het laatste woord');
     const in3 = await zeg3(woorden[ps[0]]);

@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { startServer } = require('./helper');
+const { merk } = require('./lib/merk-proef');
 
 const goed = r => { assert.equal(r.ok, true, JSON.stringify(r)); return r; };
 
@@ -22,7 +23,7 @@ function wereld({ aantal = 3, gevoelig = false } = {}) {
   for (const k of leden.slice(1)) goed(genootschap.tredBinnen(sess(k), groep));
   goed(genootschap.pasAan(sess('a'), groep, { soort: 'geheim' }));
   let klok = Date.parse('2026-12-01T10:00:00Z');
-  const beraad = require('../server/kern/beraad')({ db, save() {}, codenaamVan, genootschap, nu: () => klok++ });
+  const beraad = require('../server/kern/beraad')({ db, save() {}, codenaamVan, genootschap, merk, nu: () => klok++ });
   const uitvoer = require('../server/kern/genootschap/uitvoer')({ genootschap, codenaamVan, beraadUitvoer: beraad.eigenUitvoer });
   const id = goed(beraad.open(sess('a'), { drager: { soort: 'genootschap', id: groep },
     vraag: 'Wanneer zingen we samen?', gevoelig, quorum: 1 })).beraad.id;

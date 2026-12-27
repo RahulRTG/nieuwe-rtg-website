@@ -5,6 +5,7 @@
 
 const crypto = require('crypto');
 const burger = require('./burgerpad');
+const { magAfdruk } = require('./geheimpaden');
 const releaseidentiteit = require('./releaseidentiteit');
 
 /* Velden die niet in de afdruk horen: de idem-sleutel is geen inhoud, en vrije
@@ -12,15 +13,47 @@ const releaseidentiteit = require('./releaseidentiteit');
    zelfde reden als in lib/idem-poort.js. */
 const BUITEN_AFDRUK = new Set(['idem', 'idempotentieSleutel', 'notitie', 'omschrijving', 'oms', 'toelichting']);
 
-function afdrukVan(body) {
-  if (!body || typeof body !== 'object') return '';
+/* DE AFDRUK IS EEN HMAC EN GEEN KALE HASH. Tot 22 december 2026 stond hier de
+   kop van een SHA-256 zonder sleutel. Een lijf is vaak voorspelbaar, dus wie het
+   spoor had, kon een gok narekenen en wist daarna of hij goed zat. Bij een
+   inlog was die gok het wachtwoord. Nu is er een sleutel voor nodig die niet in
+   de database staat (accounts.sleutelVoor met dit doel).
+
+   GEEN SLEUTEL IS GEEN AFDRUK, en nooit alsnog de kale hash: een spoor dat
+   terugvalt op de zwakke vorm, valt terug op het moment dat er iets mis is.
+
+   HET MERK `v2:` hoort bij de waarde. De regels van voor deze datum houden hun
+   oude afdruk (zestien tekens, zonder merk): herschrijven breekt de keten. Met
+   het merk zijn een oude en een nieuwe afdruk nooit gelijk, en aan een oude is
+   te zien dat hij oud is (isOud). 128 bits is genoeg: zonder de sleutel valt er
+   niets te rekenen, en met een andere sleutel is de uitkomst een andere. Twee
+   afdrukken zijn dus alleen te vergelijken onder dezelfde RTG_SECRET_KEY. */
+const DOEL = 'handelingsspoor-afdruk-v1';
+const MERK = 'v2:';
+
+function afdrukVan(body, sleutel) {
+  if (!sleutel || !body || typeof body !== 'object') return '';
   const uit = {};
   for (const k of Object.keys(body).sort()) {
     if (BUITEN_AFDRUK.has(k)) continue;
     uit[k] = body[k];
   }
-  try { return crypto.createHash('sha256').update(JSON.stringify(uit)).digest('hex').slice(0, 16); }
+  try { return MERK + crypto.createHmac('sha256', sleutel).update(JSON.stringify(uit)).digest('hex').slice(0, 32); }
   catch (e) { return ''; }
+}
+
+const isOud = regel => !!(regel && regel.afdruk) && !String(regel.afdruk).startsWith(MERK);
+
+/* WAT EEN ANTWOORD VAN EEN REGEL DRAAGT (het kantoorscherm, de AVG-export). De
+   afdruk niet: niemand buiten dit proces kan er iets mee, behalve gokken. En de
+   `hash` van een oude regel ook niet, want die is over de oude afdruk heen
+   gerekend: wie de rest van de regel ziet, rekent er dezelfde gok mee na. Om
+   die reden blijft `vorige` altijd binnen, want dat is de hash van een
+   buurregel. De hash van een nieuwe regel gaat wel mee: daaraan is in een
+   volgende export te zien of er aan de regel is gesleuteld. */
+function naarBuiten(regel) {
+  const { afdruk, vorige, hash, ...rest } = regel;
+  return isOud(regel) || !hash ? rest : { ...rest, hash };
 }
 
 /* WIE. Zie de kop: liever 'niemand aan te wijzen' dan een verzonnen naam. */
@@ -33,7 +66,15 @@ function wieVan(req) {
   return 'anoniem';
 }
 
-function maakRegel(tijd) {
+function maakRegel(tijd, sleutelVoor) {
+  /* De afdruk van DIT verzoek, of niets: een burgerpad en een geheim pad krijgen
+     er geen (./burgerpad.js, ./geheimpaden.js). Een plek voor allebei de
+     schrijvers, de middleware en de vroege commit. */
+  function afdrukVoor(pad, lijf) {
+    if (burger.isBurgerpad(pad) || !magAfdruk(pad, lijf)) return '';
+    return afdrukVan(lijf, typeof sleutelVoor === 'function' ? sleutelVoor(DOEL) : null);
+  }
+
   /* EEN BOUWER VOOR DE REGEL. noteer() legt hem aan de keten; de vroege
      commit (db/verzoekspoor.js) legt hem in zijn eigen transactie aan de keten.
      Twee bouwers lopen binnen een half jaar uiteen, en dan dekt de keten twee
@@ -68,11 +109,11 @@ function maakRegel(tijd) {
     const pad = String(req.path || req.url || '');
     const pseudoniem = burger.isBurgerpad(pad);
     return regelVan({ wie: pseudoniem ? burger.PSEUDONIEM : wieVan(req), methode: req.method, pad, status: 0,
-      afdruk: pseudoniem ? '' : afdrukVan(req.body), grof: pseudoniem, stand: 'vastgelegd',
+      afdruk: afdrukVoor(pad, req.body), grof: pseudoniem, stand: 'vastgelegd',
       verzoek: req.id, collecties });
   }
 
-  return { regelVan, regelVoorVroegeCommit };
+  return { regelVan, regelVoorVroegeCommit, afdrukVoor };
 }
 
-module.exports = { afdrukVan, wieVan, BUITEN_AFDRUK, maakRegel };
+module.exports = { afdrukVan, wieVan, BUITEN_AFDRUK, DOEL, MERK, maakRegel, isOud, naarBuiten };

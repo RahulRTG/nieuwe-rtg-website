@@ -25,16 +25,18 @@
 
    WAT DIT WEL EN NIET IS. Dit is een LEESLAAG met vlaggen: SELECT, FETCH,
    SEARCH, STORE en EXPUNGE-loos verplaatsen. Wat er NIET in zit: APPEND (een
-   client die post in het postvak schrijft), IDLE (wachten op nieuwe post) en
-   TLS op de poort zelf. Die drie staan in TAKEN, want een half beloofde IMAP
-   is erger dan geen: een client die APPEND probeert en een fout krijgt, denkt
-   dat zijn concept verloren is.
+   client die post in het postvak schrijft) en IDLE (wachten op nieuwe post).
+   Die twee staan in TAKEN, want een half beloofde IMAP is erger dan geen: een
+   client die APPEND probeert en een fout krijgt, denkt dat zijn concept
+   verloren is.
 
    DE INLOG. Een gewoon wachtwoord werkt hier NIET, en dat is met opzet: een
    mailclient bewaart zijn wachtwoord op schijf, en het RTG-wachtwoord opent
    veel meer dan een postvak. Wie IMAP wil, maakt een APPARAATSLEUTEL aan (via
    /api/member/rtmail/imap/sleutel). Die geeft toegang tot precies EEN postvak,
-   is los in te trekken, en staat in het journaal.
+   is los in te trekken, en staat in het journaal. Over een onversleutelde lijn
+   vanaf een andere machine (`plat`) wordt er niet ingelogd: die sleutel is een
+   half jaar tot een jaar geldig, en wie meeleest heeft hem dan.
 
    Dit bestand is het GESPREK: regels erin, regels eruit, zonder socket. De
    server die dat gesprek over een verbinding voert staat in ./imap-server.js.
@@ -82,7 +84,7 @@ module.exports = ({ vak, rtmail, sleutels, poort, host, tlsOpties }) => {
 
   /* Een sessie. Houdt bij wie er inlogde en welke map open staat; verder is
      alles een vraag aan de lagen eronder. */
-  function sessie(schrijf) {
+  function sessie(schrijf, { plat } = {}) {
     let adres = null, open = null, lijst = [];
     const zeg = (s) => schrijf(s + CRLF);
 
@@ -111,12 +113,14 @@ module.exports = ({ vak, rtmail, sleutels, poort, host, tlsOpties }) => {
         const arg = spatie2 < 0 ? '' : rest.slice(spatie2 + 1);
 
         if (cmd === 'CAPABILITY') {
-          zeg('* CAPABILITY IMAP4rev1 AUTH=PLAIN');
+          zeg('* CAPABILITY IMAP4rev1 ' + (plat ? 'LOGINDISABLED' : 'AUTH=PLAIN'));
           return zeg(merk + ' OK CAPABILITY klaar');
         }
         if (cmd === 'LOGOUT') { zeg('* BYE tot ziens'); zeg(merk + ' OK LOGOUT klaar'); return 'sluiten'; }
         if (cmd === 'NOOP') return zeg(merk + ' OK');
 
+        if (plat && (cmd === 'LOGIN' || cmd === 'AUTHENTICATE'))
+          return zeg(merk + ' NO [PRIVACYREQUIRED] deze lijn is niet versleuteld, dus hier wordt niet ingelogd');
         if (cmd === 'LOGIN') {
           const m = /^"?([^"\s]+)"?\s+"?([^"]+)"?$/.exec(arg.trim());
           if (!m) return zeg(merk + ' NO geef gebruikersnaam en apparaatsleutel');

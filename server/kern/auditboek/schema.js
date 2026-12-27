@@ -28,6 +28,9 @@
 const SCHEMA_VERSIE = 1;
 /* Eén slot voor schrijvers (volgnummers zijn aaneengesloten, dus geen sequence). */
 const SLOT = 7311905;
+/* En een eigen slot voor wie verankert: dat wacht op bestemmingen buiten de deur, en
+   zolang moet het boek gewoon door kunnen schrijven. */
+const ANKERSLOT = 7311906;
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS auditboek (
@@ -96,4 +99,13 @@ async function init(pool, { boekId } = {}) {
   finally { client.release(); }
 }
 
-module.exports = { init, DDL, SLOT, SCHEMA_VERSIE };
+/* Welk boek staat hier, zonder iets aan te maken? '' als er nog geen is: elk anker dat
+   er al ligt, is dan van een ander. */
+async function leesBoekId(pool) {
+  try {
+    const r = await pool.query("SELECT waarde FROM auditboek_meta WHERE sleutel = 'boek_id'");
+    return r.rows.length ? r.rows[0].waarde : '';
+  } catch (e) { if (e.code === '42P01') return ''; throw e; }
+}
+
+module.exports = { init, leesBoekId, DDL, SLOT, ANKERSLOT, SCHEMA_VERSIE };

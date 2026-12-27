@@ -28,17 +28,19 @@
 const { keur } = require('../veilig');
 const S = require('./standen');
 const { maakSchrijver } = require('./ronde');
+const { maakStembus } = require('./stembus');
 const { maakZicht } = require('./zicht');
 const { maakTerugkoppeling } = require('./terugkoppeling');
 const { maakUitvoer } = require('./uitvoer');
 const { volgendId } = require('../../lib/volgendid');
 
-module.exports = ({ db, save, codenaamVan, notify, genootschap, nu = Date.now }) => {
+module.exports = ({ db, save, codenaamVan, notify, genootschap, merk, nu = Date.now }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/beraad/index', bezit: { beraad: 'kaart' } });
   const lijstSchrijf = () => { const g = eigen.bak('beraad'); if (!Array.isArray(g.lijst)) g.lijst = []; return g.lijst; };
   const lijstKijk = () => { const g = eigen.kijk('beraad'); return Array.isArray(g.lijst) ? g.lijst : []; };
-  const schr = maakSchrijver({ nu });
-  const zicht = maakZicht({ codenaamVan });
+  const stembus = maakStembus({ merk });
+  const schr = maakSchrijver({ nu, stembus });
+  const zicht = maakZicht({ codenaamVan, stembus });
   const { wek, mijn, gezien } = maakTerugkoppeling({ notify, save, schr, zicht, lijstKijk, genootschap });
   const { eigenUitvoer } = maakUitvoer({ genootschap, lijstKijk, zicht });
 

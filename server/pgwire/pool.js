@@ -87,7 +87,7 @@ class Pool extends EventEmitter {
 
 function ontleedConfig(opts) {
   let host = opts.host, port = opts.port, user = opts.user, password = opts.password, database = opts.database, ssl = opts.ssl;
-  let sslmode = '', sslrootcert = '';
+  let sslmode = '', sslrootcert = '', tlsbeleid = 'voorkeur', tlsVloer = 'TLSv1.3', inlog = null, kanaalbinding = 'prefer';
   if (opts.connectionString) {
     const info = transport.ontleedUrl(opts.connectionString, process.env);
     const u = info.url;
@@ -98,6 +98,7 @@ function ontleedConfig(opts) {
     database = database || (u.pathname && u.pathname.length > 1 ? decodeURIComponent(u.pathname.slice(1)) : user);
     sslmode = info.sslmode;
     sslrootcert = info.caPad;
+    tlsbeleid = info.tlsbeleid; tlsVloer = info.tlsVloer; inlog = info.inlog; kanaalbinding = info.kanaalbinding;
     if (sslmode && sslmode !== 'disable') {
       const afgeleid = { rejectUnauthorized: sslmode === 'verify-full' || sslmode === 'verify-ca' };
       if (afgeleid.rejectUnauthorized && sslrootcert) afgeleid.ca = transport.leesCaBestand(sslrootcert);
@@ -117,7 +118,7 @@ function ontleedConfig(opts) {
   }
   if (ssl === true) ssl = { rejectUnauthorized: true };
   return { host: host || '127.0.0.1', port: port || 5432, user: user || 'postgres', password, database,
-    ssl: ssl || false, sslmode, sslrootcert,
+    ssl: ssl || false, sslmode, sslrootcert, tlsbeleid, tlsVloer, inlog, kanaalbinding,
     statement_timeout: opts.statement_timeout, query_timeout: opts.query_timeout };
 }
 

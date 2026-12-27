@@ -62,7 +62,7 @@ function maakSonde({ db, save, vak, reizen, opslag }) {
     let status = 0, reden = null;
     try {
       const controle = AbortSignal.timeout ? AbortSignal.timeout(Math.max(2000, (reis.maxMs || 2000) * 4)) : undefined;
-      const r = await fetch(basis + reis.pad, controle ? Object.assign({ signal: controle }, opties) : opties);
+      const r = await require('../../lib/haal').extern(basis + reis.pad, controle ? Object.assign({ signal: controle }, opties) : opties);
       status = r.status;
       await r.arrayBuffer();
     } catch (e) {

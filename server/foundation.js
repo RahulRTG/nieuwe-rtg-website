@@ -107,7 +107,9 @@ router.get('/health', (req, res) => res.json({ ok: true, dienst: 'rtfoundation' 
    niet aangesloten. */
 const schoolMail = require('./school')({ router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto, anthropic,
   encS, decS, teVaak, misluktePoging, goedePoging, ipVan, schoolMailBrug,
-  onderwijs, leerstof, rtfHandle });
+  onderwijs, leerstof, rtfHandle,
+  // de kluis start na deze router; daarom pas bij het gebruik opgehaald
+  merkVoor: (doel, tekst) => require('./accounts').merkVoor(doel, tekst) });
 const foundationMail = require('./foundation/leden-mail')({ router, G, save, sessieVan, isGast, schoolMailBrug });
 
 /* De leeftijdsgroepen en wat eruit volgt, wonen in ./foundation/leeftijdsgroepen.js

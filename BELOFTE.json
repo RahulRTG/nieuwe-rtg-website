@@ -725,7 +725,7 @@
         "server/kern/incidentcontrole-bescherm.js",
         "/api/techniek/controle/incident"
       ],
-      "let": "Zes van de zestien functiecategorieën bevriezen, tien werken door, en vier functies lopen met naam door omdat stilzetten meer kost dan de storing (inloggen, hulpdiensten, grensdiensten, de storingsmelder). Deze stand zet GEEN enkele schakelaar om, dus opheffen is geen herstelactie. Wat hij NIET doet: sleutels roteren -- dat staat in het antwoord als nietAfgedwongen met de reden, want er is geen rotatiemechanisme voor secret.key en vault.key."
+      "let": "Zes van de zestien functiecategorieën bevriezen, tien werken door, en vier functies lopen met naam door omdat stilzetten meer kost dan de storing (inloggen, hulpdiensten, grensdiensten, de storingsmelder). Deze stand zet GEEN enkele schakelaar om, dus opheffen is geen herstelactie. Wat hij NIET doet: sleutels roteren -- dat staat in het antwoord als nietAfgedwongen met de reden, want dat zijn commando's met de app stil en een mens die de oude sleutel bewaart (DATALEK.md, stap 1)."
     },
     {
       "id": "meting-tenant",

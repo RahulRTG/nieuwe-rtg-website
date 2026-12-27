@@ -24,6 +24,9 @@ const release = require('../scripts/release-bewijs');
 const bronRelease = require('../scripts/bron-release-bewijs');
 const K = require('../scripts/lib/live-kandidaat');
 const herkomst = require('../scripts/imageherkomst');
+const trust = require('../server/config/release-trust');
+const { trustFixture, tweedeAnkers, geheimen } = require('./release-trust-fixture');
+const { KAN_TEKENEN, isRuntimeWeigering } = require('./lib/hybride-sleutels');
 
 const APP_ID = 'sha256:' + 'b'.repeat(64);
 const BACKUP_ID = 'sha256:' + 'c'.repeat(64);
@@ -40,8 +43,9 @@ function schrijf(map, rel, inhoud) {
 const leesJ = (map, rel) => JSON.parse(fs.readFileSync(path.join(map, rel), 'utf8'));
 const schrijfJ = (map, rel, j) => fs.writeFileSync(path.join(map, rel), JSON.stringify(j) + '\n');
 
-function opstelling() {
+function opstelling({ hybride = false, t = null } = {}) {
   const PROEFMAP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kandidaat-tak-'));
+  if (t) t.after(() => fs.rmSync(PROEFMAP, { recursive: true, force: true }));
   for (const [rel, inhoud] of Object.entries({
     'package.json': '{"name":"rtg-kandidaat","version":"1"}', 'package-lock.json': '{}',
     'server/app.js': 'module.exports=1', 'public/dist/app.js': 'bouw',
@@ -52,8 +56,9 @@ function opstelling() {
   schrijf(PROEFMAP, '.gitignore', '.release/\n');
   fs.mkdirSync(path.join(PROEFMAP, '.release'), { recursive: true });
   const sleutels = herkomst.nieuweSleutel();
-  require('./release-trust-fixture').trustFixture(PROEFMAP, { BUILD: {
+  const trustKeys = trustFixture(PROEFMAP, { BUILD: {
     publicKey: crypto.createPublicKey(sleutels.publiek), privateKey: crypto.createPrivateKey(sleutels.prive) } });
+  if (hybride) tweedeAnkers(PROEFMAP, trustKeys, ['BUILD']);
   const git = (...args) => spawnSync('git', args, { cwd: PROEFMAP, encoding: 'utf8' });
   assert.equal(git('init', '--quiet').status, 0);
   assert.equal(git('config', 'user.email', 'candidate@test.invalid').status, 0);
@@ -80,7 +85,8 @@ function opstelling() {
   const manifestBytes = JSON.stringify(manifest) + '\n';
   schrijf(PROEFMAP, K.REL.imageArtifact, manifestBytes);
   schrijf(PROEFMAP, K.REL.image, manifestBytes);
-  const prive = crypto.createPrivateKey(sleutels.prive);
+  const anker = trust.anchors(PROEFMAP).BUILD;
+  const prive = hybride ? trust.authorizedPrivate(PROEFMAP, 'BUILD', geheimen(trustKeys, 'BUILD')) : crypto.createPrivateKey(sleutels.prive);
   const kwal = rol => ({ formaat: 'rtg-kwalificatie-v1', rol, imageId: APP_ID, backupImageId: BACKUP_ID,
     inhoudSha256: manifest.inhoudSha256, bestandAantal: manifest.bestandAantal,
     imageBewijsSha256: H64('7'), voorSha256: H64('8'), naSha256: H64('9'), nietGeleverd: [] });
@@ -96,8 +102,8 @@ function opstelling() {
       bron: { commit, boom: bronManifest.boom, werkboomSchoon: true },
       uitvoering: herkomst.uitvoeringHashes(PROEFMAP), kwalificatie: kwal(rol),
       bouw: { draaier: 'github-actions', workflow: 'release-image', run: '123' },
-      gemaakt: '2026-09-04T12:00:00.000Z' });
-    document.handtekening = { algoritme: 'ed25519', waarde: herkomst.teken(document, prive) };
+      gemaakt: '2026-09-04T12:00:00.000Z', anker });
+    document.handtekening = { algoritme: anker.algoritme, waarde: herkomst.teken(document, prive) };
     schrijf(PROEFMAP, herkomstRel, JSON.stringify(document) + '\n');
   };
   keten(APP_REF, APP_DIGEST, K.REL.sbom, K.REL.herkomst, 'app');
@@ -139,7 +145,7 @@ function opstelling() {
     inhoudSha256: manifest.inhoudSha256 });
   const gegevens = { commit, imageVerwijzing: APP_REF, imageDigest: APP_DIGEST, imageId: APP_ID,
     backupVerwijzing: BACKUP_REF, backupDigest: BACKUP_DIGEST, backupId: BACKUP_ID };
-  return { PROEFMAP, commit, APP_REF, BACKUP_REF, prive, gegevens, manifest };
+  return { PROEFMAP, commit, APP_REF, BACKUP_REF, prive, gegevens, manifest, trustKeys };
 }
 
 /* Een gedeelde opstelling voor het hele bestand: elke vervalsing zet haar
@@ -442,4 +448,17 @@ test('de eigenaarsattestatie moet bij deze kandidaat horen en vers zijn', () => 
         readback: { ...basis, observedAt: new Date(Date.now() + verschuiving).toISOString() } }), /niet vers uit deze kandidaatronde/);
     }
   });
+});
+
+test('met een tweede BUILD-anker is de kandidaat hybride getekend, en telt een klassieke herkomst niet', t => {
+  if (!KAN_TEKENEN) return assert.throws(() => opstelling({ hybride: true, t }), isRuntimeWeigering);
+  const h = opstelling({ hybride: true, t });
+  assert.equal(K.maak(h.PROEFMAP, h.gegevens).image.id, APP_ID);
+  const document = leesJ(h.PROEFMAP, K.REL.herkomst);
+  assert.equal(document.ondertekenDomein, 'RTG:BUILD:v2');
+  delete document.handtekening;
+  // Dezelfde kandidaat, getekend met alleen de echte Ed25519-bouwsleutel.
+  document.handtekening = { algoritme: trust.PROFIEL, waarde: herkomst.teken(document, h.trustKeys.BUILD.privateKey) };
+  schrijfJ(h.PROEFMAP, K.REL.herkomst, document);
+  assert.throws(() => K.maak(h.PROEFMAP, h.gegevens), /kandidaat-herkomst is ongeldig: .*alleen Ed25519; sinds zijn tweede anker vraagt BUILD beide/);
 });

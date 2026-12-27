@@ -9,12 +9,14 @@
    1. beheer draait in het image dat live staat, en start of herstart geen andere dienst;
    2. alleen de vaste scripts en opties. Een sleutel op de opdrachtregel wordt geweigerd
       en niet herhaald; de oude RTG_SECRET_KEY gaat op naam mee;
-   3. stop-app en start-app raken alleen de app, en starten bouwt nooit;
+   3. stop-app en start-app raken alleen de app, starten bouwt nooit en vervangt ook een
+      app die al draait;
    4. elke opdracht die DATALEK.md voor de publieke server noemt, bestaat.
 
    MUTATIES die zijn gedraaid (LAT.md regel 2) en die elk een toets laten zakken: de
    uitgerolde release niet eisen (1), de lijst met opties weglaten (2), de oude sleutel met
-   zijn waarde meegeven (2), --no-deps weglaten bij start-app (3).
+   zijn waarde meegeven (2), --no-deps of --force-recreate weglaten bij start-app (3),
+   en `systemctl start` in de tabel van DATALEK.md (4).
 
    Draai los: node --test test/livebeheer.test.js */
 'use strict';
@@ -87,7 +89,8 @@ test('3. stop-app en start-app raken alleen de app', t => {
   assert.deepEqual(draai(['stop-app']).aanroepen.map(a => a.wat), ['stop app']);
   const r = draai(['start-app']);
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.aanroepen.map(a => [a.wat, a.image]), [['up -d --no-build --no-deps app', 'sha256:app']]);
+  assert.deepEqual(r.aanroepen.map(a => [a.wat, a.image]), [['up -d --no-build --no-deps --force-recreate app', 'sha256:app']],
+    'zonder --force-recreate blijft een draaiende app met de oude sleutels staan');
 });
 
 test('4. wat DATALEK.md voor de publieke server noemt, bestaat', t => {
@@ -95,4 +98,8 @@ test('4. wat DATALEK.md voor de publieke server noemt, bestaat', t => {
   const genoemd = [...tekst.matchAll(/sh scripts\/docker\/live\.sh ([a-z][^`\n<]*)(?=[`\n])/g)].map(m => m[1].trim());
   assert.ok(genoemd.length >= 4, 'te weinig opdrachten gevonden: ' + genoemd.join(' | '));
   for (const g of genoemd) assert.equal(draai(g.split(/\s+/)).status, 0, g);
+  // Ook zonder live.sh laat een gewone start een draaiende app staan.
+  assert.match(tekst, /app \(her\)starten/);
+  assert.match(tekst, /`systemctl restart rtg`/); assert.doesNotMatch(tekst, /systemctl start rtg/);
+  assert.match(tekst, /`docker compose up -d --force-recreate app`/); assert.doesNotMatch(tekst, /up -d app/);
 });

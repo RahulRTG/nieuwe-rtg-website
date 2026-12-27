@@ -190,6 +190,14 @@ case "$opdracht" in
     vorig_backup=""
     backup_id="$(compose ps -q backup 2>/dev/null || true)"
     if [ -n "$backup_id" ]; then vorig_backup="$(docker inspect --format='{{.Image}}' "$backup_id" 2>/dev/null || true)"; fi
+    # `ps -q` noemt alleen wat draait. Staat de app stil (stop-app, een crash), dan is de
+    # vorige release die van de laatste geslaagde wissel, en is dit geen eerste uitrol.
+    if [ -z "$vorig" ] && [ -e "$STATE" ]; then
+      vorig="$(sed -n '1p' "$STATE")"
+      vorig_backup="$(sed -n '2p' "$STATE")"
+      [ -n "$vorig" ] || { echo "[live] $STATE noemt geen release; zonder vorige release geen uitrol op een host die er al een had" >&2; exit 65; }
+      echo "[live] de app draait niet; de vorige release komt uit $STATE" >&2
+    fi
     vorige_pin=""
     if [ -n "$vorig" ]; then
       # Alleen een artefact dat de keten kent (gebouwd, getest, goedgekeurd) is een
@@ -239,7 +247,8 @@ case "$opdracht" in
     # gewisseld is: de sleutels ontbreken, er antwoorden te weinig bestemmingen, er
     # staan ankers van een ander boek of sleutelpaar, of zijn Node is ouder dan 24.7.
     # Een rollback wacht hier met opzet niet op.
-    # Alleen bij een eerste uitrol mag de database nog niet te bereiken zijn. NODE_ENV zet
+    # Alleen bij een eerste uitrol (geen draaiende app en geen $STATE) mag de database nog
+    # niet te bereiken zijn. NODE_ENV zet
     # op de host dezelfde eisen als in de app, ook aan het aantal bestemmingen.
     eerste_uitrol=""
     [ -n "$vorig" ] || eerste_uitrol="--eerste-uitrol"
@@ -710,10 +719,11 @@ case "$opdracht" in
     compose stop app
     ;;
   start-app)
-    # Ook na een andere sleutel in RTG_ENV_FILE: de app leest dat bestand bij elke start.
+    # Altijd een nieuwe container. Zonder --force-recreate laat compose een draaiende app
+    # staan, en die houdt dan de sleutels uit RTG_ENV_FILE van voor de wijziging.
     cd "$ROOT"
     eis_release
-    compose up -d --no-build --no-deps app
+    compose up -d --no-build --no-deps --force-recreate app
     wacht_ready || { echo "[live] de app werd niet ready; bekijk de logs" >&2; exit 1; }
     echo "[live] de app draait weer"
     ;;

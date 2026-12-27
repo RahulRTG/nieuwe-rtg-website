@@ -215,23 +215,28 @@ test('een ankermap waar niet geschreven mag worden, telt niet als bestemming', t
   return assert.rejects(probeer({ sinks: [dicht, geheugenSink()], sleutels: sl, minSinks: 2 }), e => e.code === 'ANKER_NIET_WEGGEZET' && /niet schrijfbaar/.test(e.message));
 });
 
+const PIN = 'e'.repeat(64), VORIG = 'sha256:' + 'a'.repeat(64), VORIG_BACKUP = 'sha256:' + 'b'.repeat(64);
 /* Het echte live.sh als proces. Docker en de andere poorten zeggen hier ja; de vraag
    aan het auditboek is echt. */
-function uitrol(t, env, vorige = false) {
+function uitrol(t, env, vorige = false, staat = null) {
   const root = map(t), bin = path.join(root, 'nepbin'), log = path.join(root, 'aanroepen');
   for (const d of ['scripts/docker', 'deploy', 'nepbin']) fs.mkdirSync(path.join(root, d), { recursive: true });
   fs.copyFileSync(path.join(BRON, 'scripts/docker/live.sh'), path.join(root, 'scripts/docker/live.sh'));
   fs.writeFileSync(path.join(root, 'deploy/live.env'), 'RTG_EERSTE_UITROL=BEVESTIGD-ZONDER-ROLLBACK\n');
   fs.writeFileSync(path.join(root, '.env.productie'), 'APP_URL=https://rtg.example\n');
+  if (staat !== null) for (const n of ['release', 'rollback']) fs.writeFileSync(path.join(root, '.rtg-live-' + n), staat);
   const nep = (naam, tekst) => fs.writeFileSync(path.join(bin, naam), '#!/bin/sh\necho "' + naam + ' $* #$NODE_ENV" >> "' + log + '"\n' + tekst + '\nexit 0\n', { mode: 0o755 });
-  const draaitAl = vorige ? '*" ps -q "*) echo container;; "inspect "*) echo sha256:vorig;; *sha256sum*) echo pin bestand;; ' : '';
+  const draaitAl = vorige ? '*" ps -q "*) echo container;; "inspect "*) echo ' + VORIG + ';; *sha256sum*) echo ' + PIN + ' bestand;; '
+    : staat !== null ? '*sha256sum*) echo ' + PIN + ' bestand;; ' : '';
   nep('docker', 'case "$*" in ' + draaitAl + '*" app:1") echo sha256:app;; *" backup:1") echo sha256:backup;; esac');
   nep('node', `case "$1" in
     scripts/auditboek.js) exec "${process.execPath}" "${path.join(BRON, 'scripts/auditboek.js')}" "$2" "$3";;
+    -e) exec "${process.execPath}" "$@";;
     scripts/live-vrijgave.js) printf '%s\\n' commit app:1 sha256:app backup:1 sha256:backup pin;;
   esac`);
   const r = spawnSync('sh', [path.join(root, 'scripts/docker/live.sh'), 'deploy'], { cwd: root, encoding: 'utf8', env: { ...env, PATH: bin + ':' + process.env.PATH } });
-  return { ...r, aanroepen: fs.readFileSync(log, 'utf8') };
+  const terug = path.join(root, '.rtg-live-rollback');
+  return { ...r, aanroepen: fs.readFileSync(log, 'utf8'), terug: fs.existsSync(terug) ? fs.readFileSync(terug, 'utf8') : null };
 }
 
 test('live.sh deploy wisselt niets op een host die de uitrol straks niet kan verankeren', t => {
@@ -252,6 +257,19 @@ test('live.sh deploy wisselt niets op een host die de uitrol straks niet kan ver
   assert.equal(volgende.status, 78, volgende.stdout + volgende.stderr);
   assert.match(volgende.aanroepen, /^node scripts\/auditboek\.js kan-ankeren #production$/m);
   assert.match(volgende.stdout, /niet te bereiken \(ECONNREFUSED\)/); assert.doesNotMatch(volgende.aanroepen, wissel);
+});
+
+test('staat de app stil, dan is een uitrol nog geen eerste uitrol', t => {
+  const { env } = ankerplek(t), wissel = /^docker compose .* up -d --no-build /m, staat = [VORIG, VORIG_BACKUP, PIN].join('\n') + '\n';
+  const r = uitrol(t, env, false, staat);
+  // De database is hier niet te bereiken: bij een eerste uitrol mag dat, nu niet.
+  assert.equal(r.status, 78, r.stdout + r.stderr);
+  assert.match(r.aanroepen, /^node scripts\/auditboek\.js kan-ankeren #production$/m);
+  assert.match(r.aanroepen, new RegExp('^node scripts/artefactketen\\.js eis-actief --image-id=' + VORIG + ' ', 'm'), 'de vorige release wordt gewoon gekeurd');
+  assert.equal(r.terug, staat, 'het rollbackdoel staat er nog'); assert.doesNotMatch(r.aanroepen, wissel);
+  const leeg = uitrol(t, env, false, '');
+  assert.equal(leeg.status, 65, leeg.stdout + leeg.stderr);
+  assert.match(leeg.stderr, /noemt geen release/); assert.doesNotMatch(leeg.aanroepen, wissel);
 });
 
 test('live.sh geeft elke auditboekstap op de host de eisen van productie mee', () => {
@@ -288,6 +306,35 @@ test('een bestemming die na de koppen zwijgt, houdt het verankeren niet vast', a
     return [await klok(s.list()), await klok(s.append({ ankerNr: 1 }))];
   }`);
   assert.deepEqual(uit, ['fout', 'fout']);
+});
+
+test('een lijst die langer duurt dan de limiet maar blijft komen, komt binnen; druppelen heeft een eind', async () => {
+  const druppel = (q, a) => {
+    q.resume(); a.writeHead(200, { 'content-type': 'application/json' });
+    if (q.method === 'POST') { a.write('{"ontvangst":'); const p = setInterval(() => a.write(' '), 100); return a.on('close', () => clearInterval(p)); }
+    const delen = ['{"verklaringen":[', ...Array.from({ length: 11 }, (_, i) => i + ','), '"\u00e9"]}'];
+    const klok = setInterval(() => { if (delen.length) a.write(delen.shift()); else { clearInterval(klok); a.end(); } }, 200);
+    a.on('close', () => clearInterval(klok));
+  };
+  const { uit } = await metSink({}, druppel, `async url => {
+    const { httpSink } = require('./server/kern/auditboek/ankersink');
+    const probeer = belofte => belofte.then(l => l, e => 'fout: ' + e.message);
+    const s = httpSink(url, { timeoutMs: 1000 });
+    // Rekent dit proces zelf lang, dan is dat geen stilte van de bestemming.
+    const bezig = probeer(s.list()); setTimeout(() => { const t = Date.now(); while (Date.now() - t < 1500); }, 600);
+    return [await bezig, await probeer(httpSink(url, { timeoutMs: 1000, lijstMs: 700 }).list()), await probeer(s.append({ ankerNr: 1 }))];
+  }`);
+  assert.deepEqual(uit[0], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, '\u00e9']);
+  assert.match(uit[1], /^fout: /, 'ook een bestemming die blijft sturen heeft een eind');
+  assert.match(uit[2], /^fout: /, 'wegzetten is klein: daar telt de hele duur');
+});
+
+test('witruimte om het ankertoken telt niet mee', async () => {
+  const { uit } = await metSink({}, (q, a) => { q.resume(); a.end(JSON.stringify({ verklaringen: [q.headers.authorization || null] })); }, `async url => {
+    const { httpSink } = require('./server/kern/auditboek/ankersink');
+    return [await httpSink(url, { token: ' geheimtoken\\r\\n' }).list(), await httpSink(url, { token: '\\n' }).list(), await httpSink(url).list()];
+  }`);
+  assert.deepEqual(uit, [['Bearer geheimtoken'], [null], [null]]);
 });
 
 test('weigert het TLS-beleid een bestemming, dan staat die reden in de fout', async () => {

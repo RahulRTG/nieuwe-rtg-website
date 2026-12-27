@@ -70,16 +70,18 @@ function mapSink(dir) {
   };
 }
 
-function httpSink(url, { token, timeoutMs = 5000 } = {}) {
+function httpSink(url, { token: ruw, timeoutMs = 5000, lijstMs = 600000 } = {}) {
   if (!/^https:\/\//.test(url) && !/^http:\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(url))
     throw new Error('Een anker-sink gaat alleen over https (of loopback voor een toets).');
+  // Uit een geheimenbestand komt vaak een regeleinde mee; dat hoort niet bij het token.
+  const token = String(ruw || '').trim();
   const kop = { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
-  /* De limiet geldt voor het hele antwoord en wordt dus niet opgeruimd als de koppen er
-     zijn: maakAnker() wacht hierop met het ankerslot in de hand. Een token dat niet in een
-     kop past, zou letterlijk in de foutmelding van Headers komen. */
-  const vraag = async (opties) => {
-    if (/[^\x20-\x7e]/.test(token || '')) throw new Error('RTG_AUDIT_ANKER_TOKEN bevat een teken dat niet in een kop past');
-    return intern(url, { ...opties, headers: kop, signal: AbortSignal.timeout(timeoutMs) });
+  /* De limiet loopt door als de koppen er zijn: maakAnker() wacht op het hele antwoord met
+     het ankerslot in de hand. Een token dat niet in een kop past, zou letterlijk in de
+     foutmelding van Headers komen. */
+  const vraag = async (opties, signal = AbortSignal.timeout(timeoutMs)) => {
+    if (/[^\x20-\x7e]/.test(token)) throw new Error('RTG_AUDIT_ANKER_TOKEN bevat een teken dat niet in een kop past');
+    return intern(url, { ...opties, headers: kop, signal });
   };
   return {
     soort: 'http', naam: 'http:' + new URL(url).host,
@@ -91,9 +93,22 @@ function httpSink(url, { token, timeoutMs = 5000 } = {}) {
       return j.ontvangst;
     },
     async list() {
-      const r = await vraag({ method: 'GET' });
-      if (r.status !== 200) throw new Error('anker-sink antwoordde ' + r.status);
-      const j = await r.json();
+      /* De lijst groeit elk kwartier, dus hier telt de stilte en niet de duur: wie blijft
+         sturen mag doorgaan, tot `lijstMs`. Geteld in tikken, want tijdens een lange
+         berekening hier komt er ook niets binnen, en dat is dan maar een tik. */
+      const stop = new AbortController();
+      let stil = 0;
+      const klok = setInterval(() => { if (++stil > 5) stop.abort(new Error('anker-sink stuurde ' + timeoutMs + ' ms lang niets')); }, timeoutMs / 5);
+      const stukken = [];
+      let status;
+      try {
+        const r = await vraag({ method: 'GET' }, AbortSignal.any([stop.signal, AbortSignal.timeout(lijstMs)]));
+        status = r.status;
+        if (status === 200) for await (const deel of r.body) { stil = 0; stukken.push(deel); }
+        else if (r.body) await r.body.cancel();
+      } catch (e) { throw stop.signal.aborted ? stop.signal.reason : e; } finally { clearInterval(klok); }
+      if (status !== 200) throw new Error('anker-sink antwoordde ' + status);
+      const j = JSON.parse(Buffer.concat(stukken).toString('utf8'));
       if (!Array.isArray(j.verklaringen)) throw new Error('anker-sink gaf geen lijst');
       return j.verklaringen;
     }

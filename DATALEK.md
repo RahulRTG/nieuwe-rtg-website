@@ -57,11 +57,14 @@ Voor alle drie geldt:
   database) en als de gebruiker van de app. Hoe dat gaat, en hoe de app stil gaat en
   weer start, hangt af van de installatie. "App stil" is op **elke** server.
 
-  | | commando `npm run <naam> -- <optie>` wordt | app stil | app starten |
+  | | commando `npm run <naam> -- <optie>` wordt | app stil | app (her)starten |
   |---|---|---|---|
-  | Zonder Docker | `npm run <naam> -- <optie>` | `systemctl stop rtg` | `systemctl start rtg` |
+  | Zonder Docker | `npm run <naam> -- <optie>` | `systemctl stop rtg` | `systemctl restart rtg` |
   | Publieke Docker-server (via `live.sh`) | `sh scripts/docker/live.sh beheer <naam> <optie>` | `sh scripts/docker/live.sh stop-app` | `sh scripts/docker/live.sh start-app` |
-  | Lokale Docker-installatie | `docker compose run --rm app node scripts/<naam>.js <optie>` | `docker compose stop app` | `docker compose up -d app` |
+  | Lokale Docker-installatie | `docker compose run --rm app node scripts/<naam>.js <optie>` | `docker compose stop app` | `docker compose up -d --force-recreate app` |
+
+  De laatste kolom vervangt ook een app die al draait. Dat is nodig: een draaiende
+  app houdt de sleutels waarmee hij is gestart.
 
   Gebruik op een publieke server nooit de kale `docker compose`: die mist het
   uitgerolde image en de instellingen uit `deploy/live.env`. De secrets manager is

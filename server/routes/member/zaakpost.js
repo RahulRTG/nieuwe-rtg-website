@@ -25,9 +25,10 @@ module.exports = (kern) => {
   const { app, auth, db, save, findSupplier, liveCodename } = kern; // en kern.rtmail voor de klikmelding
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
 
+  const zonderAccount = (req) => req.session.tier === 'guest' && !req.session.account;
   const zonderPas = (req) => req.session.tier === 'guest';
   const lid = (req, res) => {
-    if (zonderPas(req) && !req.session.account) { res.status(403).json({ error: 'Hiervoor heeft u een account nodig.' }); return null; }
+    if (zonderAccount(req)) { res.status(403).json({ error: 'Hiervoor heeft u een account nodig.' }); return null; }
     const c = liveCodename(req.session);
     if (!c) { res.status(403).json({ error: 'Uw codenaam is niet te bepalen.' }); return null; }
     return c;

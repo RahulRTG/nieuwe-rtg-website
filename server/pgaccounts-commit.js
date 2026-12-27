@@ -49,6 +49,12 @@ module.exports = function maakPgAccountCommit(o) {
       if (!gelijk(rij, wijziging.basis, cols, getallen))
         throw conflict('De account- of personeelsrij is tijdens dit verzoek gewijzigd.');
 
+      if (wijziging.alleenLezen === true) {
+        if (!gelijk(wijziging.basis, wijziging.na, cols, getallen))
+          throw new Error('Een accountleesbinding mag geen wijziging bevatten.');
+        continue;
+      }
+
       try {
         if (!wijziging.na) {
           if (rij) {

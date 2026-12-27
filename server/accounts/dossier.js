@@ -88,7 +88,12 @@ function maakDossier(getUserById) {
       throw e;
     }
   }
-  const wijzigWorkspaceContinuity = (userId, werk) => wijzigMemberState(userId, werk, CONTINUITY);
+  function wijzigWorkspaceContinuity(userId, werk) {
+    // Revocation and receipts cannot be published to a local cache before the
+    // shared request commit, including a non-production PostgreSQL pilot.
+    if (process.env.DATABASE_URL || process.env.PG_URL) require('./transactie').bindUserLezing(userId);
+    return wijzigMemberState(userId, werk, CONTINUITY);
+  }
 
   /* ---------- identiteitsverificatie ---------- */
   function setVerification(userId, status, docFilename) {

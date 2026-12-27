@@ -7,6 +7,48 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### PostgreSQL-accountgrens voor CONTINUITY: schrijvers en lezers
+
+Vanaf basis `45fc5e144462c23698f0c46255e3392c5bef6054` bindt de bestaande
+accountpoort iedere CONTINUITY-operatie in PostgreSQL-stand aan de bestaande
+requestparticipant, ook in test/development. Status, intrekking en retries
+kunnen daardoor niet via een eerder gepubliceerde lokale werkkopie slagen.
+Een leesbinding bewaart de gelezen accountbasis en vergelijkt die onder de
+bestaande accountlock bij requestcommit. Bij een mutatie geldt de bestaande
+schrijfvergelijking; zonder mutatie volgt alleen vergelijking, geen UPDATE of
+NOTIFY. Een afwijkende basis geeft 409 voordat het gebufferde antwoord uitgaat.
+Een leesbinding met verschillende basis/eindrij wordt als programmeerfout
+geweigerd. Geen nieuwe tabel, store, auditautoriteit of autorisatieroute.
+
+De nieuwe echte PostgreSQL-proef voert het bestaande CONTINUITY-contract uit
+via de accounteigenaar en requestcommit. Actorselectie en toegestane capability
+zijn in deze opslagfixture expliciet vastgesteld; dit is geen bewijs van de
+volledige gedeelde HTTP-/sessieautorisatie. De productroute voor gedeelde
+CONTINUITY-uitvoering blijft daarom gesloten. De proef staat wel in de
+bestaande algemene PG-toetslijst en kan daar niet stil buiten blijven.
+
+De eerste ronde faalde bij herstel omdat de testfixture geen autoritatieve
+collectie had (`rtg-drop-workspace-storage-pg.log`). Na aanvulling van die
+fixture vond de tweede ronde een werkelijk gat: een onveranderende
+acceptatieretry retourneerde een oude bon zonder schrijf-CAS
+(`rtg-drop-workspace-storage-pg-second.log`). De leesbinding sluit dat gat.
+De vervolgronde slaagt 6/6 zonder skips
+(`rtg-drop-workspace-storage-pg-readbinding.log`): verplichte requestgrens,
+backenduitval na accountschrijfzinnen vóór COMMIT, rollback van bon/owneraudit
+én collectie, één ontvangstbon/audit bij retry, een leesroute onder een
+verbiedende UPDATE-trigger en een oude cache tegenover duurzame intrekking.
+Na herbouw blijft lezen geweigerd en status REVOKED. Geen claim over fysieke
+stroomuitval, multi-node autorisatie of backupherstel.
+
+De bestaande account-/sessiereferentie-/CONTINUITY-HTTP-regressie slaagt 38/38
+(`rtg-drop-workspace-account-regression.log`). De bestaande algemene
+PostgreSQL-accountrequestproef slaagt 11/11
+(`rtg-drop-workspace-account-existing-pg.log`). Drie gerichte commit-unittests
+controleren geen UPDATE/NOTIFY bij lezen, stale-readweigering en ongeldige
+leesverklaringen (`rtg-drop-workspace-readbinding-unit.log`). Rondes overlappen
+en tellen niet op tot volledige kandidaatkwalificatie. Node 26.15.0 en echte
+lokale PostgreSQL 16.16; alleen synthetische gegevens.
+
 ### CONTINUITY in de volledige app en actuele moduleprojectie
 
 De vervolgproef op basis `6546c08fc7` opent echte app.html-pagina's in twee

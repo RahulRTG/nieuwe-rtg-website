@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const { JOURNALEN, RUW } = require('./ankerjournalen');
 const { kanoniek } = require('./ankerzegel');
 const herzegel = require('./ankerherzegel');
+const { commandHeel } = require('./zegelketen');
 
 /* Hoeveel herzegelingen er bewaard blijven. Valt een record eraf terwijl er
    nog een anker van daarvoor buiten staat, dan is die herschrijving niet meer
@@ -43,11 +44,21 @@ function maakHerzegelOpslag({ db, data, tijd, eigenPaar }) {
   /* VOOR een AVG-wissing aanroepen: rekent uit wat de herzegeling doet, tekent
      dat en bewaart het. `door` komt uit de SESSIE van wie de wissing deed (een
      rol, nooit de gewiste sleutel); `actor` is de sleutel die gewist wordt en
-     komt NIET in het record. Geeft null als er niets te herzegelen valt. */
+     komt NIET in het record. Geeft null als er niets te herzegelen valt.
+
+     EEN SPOOR DAT AL STUK IS, KRIJGT GEEN VERKLARING. De wissing zelf gaat door: dat
+     recht hangt niet van andermans knoeiwerk af. Maar een handtekening hier zou de
+     bijgestelde regel meetekenen. Zonder record houdt het externe anker de nieuwe
+     zegels tegen, tot een mens gekeken heeft. */
   function herzegelVoor({ journaal, actor, door, reden, id, vorigAnker }) {
     const ruw = RUW[journaal];
     if (!ruw) throw new Error('ankerdienst: ' + journaal + ' is geen zegelketen en kent geen herzegeling');
     const { lijst, totaal } = ruw(data());
+    if (!commandHeel(lijst)) {
+      require('./auditwacht').meld(journaal, 'de zegelketen klopte al niet toen er een wissing kwam; ' +
+        'die krijgt geen getekende verklaring voor het externe anker', 'wissing');
+      return null;
+    }
     const p = herzegel.plan(lijst, totaal, actor);
     if (!p.regels.length) return null;
     const rec = tekenRecord({ soort: 'herzegeling', versie: 1, id: String(id || crypto.randomUUID()), journaal,

@@ -18,6 +18,7 @@
 'use strict';
 
 const { NIVEAUS } = require('../frictie');
+const { wisUitKeten } = require('../../lib/zegelketen');
 
 const MAX = 5000;
 
@@ -147,20 +148,12 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
     }
     const wie = String(actor || '');
     if (!wie) return { geraakt: 0 };
-    const rij = lijst();
-    const kopVoor = rij.length ? rij[rij.length - 1].zegel : null;
-    let geraakt = 0;
-    for (const r of rij) if (r.actor === wie) { r.actor = 'gewist'; geraakt++; }
+    const rij = lijst(), kop = rij.length ? rij[rij.length - 1] : null;
+    const kopVoor = kop ? kop.zegel : null;
+    /* Opnieuw zegelen vanaf het begin van het venster, zodat controleer() weer
+       klopt. Was er al iets stuk, dan blijft dat stuk (lib/zegelketen.js). */
+    const geraakt = wisUitKeten(rij, wie, hash);
     if (!geraakt) return { geraakt: 0 };
-    /* Opnieuw zegelen vanaf het begin van het venster: elke regel krijgt zijn
-       nieuwe verwijzing en zegel, zodat controleer() weer klopt. */
-    let vorig = rij.length ? rij[0].vorig : null;
-    for (const r of rij) {
-      r.vorig = vorig;
-      const { zegel, ...zonder } = r;
-      r.zegel = hash(zonder);
-      vorig = r.zegel;
-    }
     noteer({ actor: 'systeem', actie: 'wissing in het spoor', niveau: NIVEAUS.auto,
       reden: reden || 'recht op vergetelheid (AVG art. 17)',
       uitslag: 'gedaan', voor: { kopVoorWissing: kopVoor }, na: { regelsGewist: geraakt } }, vast);

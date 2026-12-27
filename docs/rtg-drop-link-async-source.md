@@ -89,3 +89,30 @@ De drie bestanden zijn opnieuw gegenereerd met `scripts/kaart.js`,
 `test(...)`-aanroepen: zeven in dit bestand. De lussen leveren 61 gevallen
 tijdens uitvoering. De beschrijving in de testkop maakt dat onderscheid zichtbaar.
 De regeneratie registreert geen nieuwe runtime-uitslagen of productiegeschiktheid.
+
+## Aanvullende HTTP- en routewaarneming
+
+Run `52037212799` op de volgende PR-kandidaat haalt alle achttien preflightstappen
+tot en met `huisregels`. De registerronde slaagt niet: 786 van 792 tests slagen,
+zes falen. De meldingen betreffen `doorbelasting`, `EXPERIENCEWERKT.json`,
+`GASTSPLITSING.json`, `MAKERS.json` en twee controles op routedekking. Het
+dekkingsregister mist 39 routes, waaronder de acht Drop-routes. De norm voor
+herleidbare geldvormen is eveneens overschreden (251 tegenover maximaal 182);
+die grens is niet aangepast.
+
+Daarom is de bestaande Drop-HTTP-suite afzonderlijk gedraaid met het echte
+serverroutejournaal aan. De inboxassertions zijn uitgebreid: een concept is niet
+zichtbaar voor de ontvanger, een aanbod wel, en een buitenstaander ziet het niet.
+De ronde slaagt met 16 tests, zonder fouten of overgeslagen tests, op Node
+26.15.0 met SQLite en synthetische gegevens. Alle acht Drop-routes komen in het
+journaal voor, ieder ook met een 2xx-waarneming. De suite toetst daarnaast
+afzonderlijke bevestigingen, weigering, intrekking en begrensde retries via
+de bestaande sessie- en domeinpoorten.
+
+`rtg-drop-http-evidence.json` naast dit document bevat de bronbestandshashes,
+testaantallen, beperkingen en de hash van `rtg-drop-http-routejournal.log`.
+Dat journaal is een ongewijzigde serverwaarneming uit deze ene ronde.
+`DEKKING.json` is niet vervangen: deze deelmeting levert geen bewijs voor de
+overige routes of voor een volledige actuele CI-ronde. De zes genoemde
+registerfouten blijven dus open totdat hun eigen bewijs is aangevuld of de
+onderliggende oorzaak is opgelost. De Drop-scanner is nog niet aangesloten.

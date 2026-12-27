@@ -349,7 +349,32 @@ test('PR Plus: twee keer op Plan in is een verzoek, en na een weigering kan het 
     await page.waitForFunction(() => window.MELDINGEN.length === 3 && document.activeElement.id === 'prPlanGo' && !document.activeElement.disabled);
     assert.equal(await page.evaluate(() => window.MELDINGEN[2]), 'Kies een moment in de toekomst.');
     assert.equal(await page.inputValue('#prTekst'), 'Gisteren al voorbij.');
+
+    // wie onder het versturen naar een andere kamer gaat, hoort het nog wel
+    await page.fill('#prTekst', 'Gepland terwijl ik al ergens anders was.');
+    await page.fill('#prOp', straks(5));
+    await page.evaluate(() => { document.getElementById('prPlanGo').click(); document.getElementById('prPlusWortel').remove(); });
+    await page.waitForFunction(() => window.MELDINGEN.length === 4);
+    assert.equal(await page.evaluate(() => window.MELDINGEN[3]), 'Ingepland; RTG publiceert vanzelf.');
     assert.deepEqual(fouten.filter((f) => !/400/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+/* EEN WEIGERING ZEGT DAT HET INTUSSEN ANDERS IS: een collega was eerder, of de klok
+   (test/prplus.test.js). Dan hoort de lijst mee te gaan; er stond nog "gaat live" bij een post
+   die al weg was. Deze kamer staat los en hoort het dus niet van de stroom. */
+test('PR Plus: was een ander eerder, dan zegt de kamer dat en klopt haar lijst weer', { skip }, async () => {
+  const c = (await post('/api/supplier/pr/plan', { tekst: 'Deze haalt een collega weg.', publiceerOp: new Date(Date.now() + 9 * 86400000).toISOString() }, manager)).campagne;
+  const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html');
+  try {
+    await kamer(page);
+    const rij = rijVan(page, 'Deze haalt een collega weg.');
+    await rij.getByRole('button', { name: 'Haal weg' }).click();
+    await post('/api/supplier/pr/plan/weg', { id: c.id }, manager);
+    await page.getByRole('button', { name: 'Ja, haal weg' }).click();
+    await rij.waitFor({ state: 'detached' });
+    assert.deepEqual(await page.evaluate(() => window.MELDINGEN), ['Geplande campagne niet gevonden.']);
+    assert.deepEqual(fouten.filter((f) => !/404/.test(f)), []);
   } finally { await ctx.close(); }
 });
 

@@ -88,18 +88,15 @@
   }
 
   /* EEN KNOP DOET EEN DING TEGELIJK: tijdens het verzoek staat hij uit. Lukt het, dan zegt
-     `gelukt` wat er gebeurde en laadt de kamer haar lijsten opnieuw. Daarna doet de knop het
-     weer, en staat wie met het toetsenbord werkt er nog op. */
+     `gelukt` wat er gebeurde. Daarna laadt de kamer haar lijsten opnieuw, ook na een weigering:
+     dan was een collega of de klok eerder, en klopt wat hier stond niet meer. Dan doet de knop
+     het weer, en staat wie met het toetsenbord werkt er nog op. */
   async function doe(pad, body, gelukt, knop){
     if (knop) knop.disabled = true;
     try {
-      const d = await ctx.api(pad, body);
-      if (gelukt) zeg(gelukt(d));
+      const goed = await ctx.api(pad, body).then(d => { if (gelukt) zeg(gelukt(d)); return true; }, e => { zeg(e.message); return false; });
       await laad();
-      return true;
-    } catch(e){
-      zeg(e.message);
-      return false;
+      return goed;
     } finally {
       if (knop){ knop.disabled = false; if ([knop, document.body].includes(document.activeElement)) knop.focus(); }
     }

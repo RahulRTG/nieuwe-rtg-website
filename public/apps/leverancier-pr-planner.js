@@ -54,10 +54,12 @@
         '<div class="st-form"><button class="obtn primary s-9lnaus" type="button" id="prPlanGo">' + T('pr2.inplannen', 'Plan in') + '</button></div>';
     }
 
-    /* Wat dit formulier vervangt, of niets; het staat vlak boven de knop die het doet. */
+    /* Wat dit formulier vervangt, of niets; het staat vlak boven de knop die het doet. Wie onder
+       het versturen naar een andere kamer ging, heeft dat formulier niet meer voor zich. */
     function versieVan(c){
       vervangt = c ? c.id : null;
-      veld('prVervangt').innerHTML = !c ? '' : regel('<span>' + T('pr2.versie', 'Dit is de nieuwe versie van') + ' &ldquo;' + kort(c.titel || c.tekst).replace(/\.$/, '') + '&rdquo;. ' +
+      const plek = veld('prVervangt');
+      if (plek) plek.innerHTML = !c ? '' : regel('<span>' + T('pr2.versie', 'Dit is de nieuwe versie van') + ' &ldquo;' + kort(c.titel || c.tekst).replace(/\.$/, '') + '&rdquo;. ' +
         T('pr2.versie.s', 'Plant u hem in, dan gaat de oude uit de lijst.') + '</span>', knop('los', c, T('pr2.los', 'Laat de oude staan')));
     }
     function weer(id){

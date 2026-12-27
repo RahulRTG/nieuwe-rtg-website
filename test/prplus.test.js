@@ -105,6 +105,11 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     assert.equal(c.status, 'geplaatst', 'rijp plan is gepubliceerd');
     assert.ok(c.postId, 'met een echte Salon-post');
     assert.ok(r.body.bereik.some(p => p.tekst.includes('proeverij')), 'en telt mee in het bereik');
+
+    // net te laat om hem tegen te houden: dat is geen "niet gevonden", hij is voor iedereen te lezen
+    r = await api(base, '/api/supplier/pr/plan/weg', { id: c.id }, sup);
+    assert.deepEqual([r.status, r.body.error], [409, 'Deze post staat al op De Salon; van de planning halen kan niet meer.']);
+    assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: 'nooitgepland' }, sup)).status, 404);
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

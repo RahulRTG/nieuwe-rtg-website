@@ -83,13 +83,14 @@ module.exports = (kern) => {
   });
 
   /* Weghalen meldt zich net als inplannen: een collega ziet hem meteen verdwijnen, en het
-     logboek noemt het. Anders lijkt hij voor wie het naleest nog te komen. */
+     logboek noemt het. Anders lijkt hij voor wie het naleest nog te komen. Was de klok net
+     eerder, dan zegt het antwoord dat: hij is dan al voor iedereen te lezen. */
   app.post('/api/supplier/pr/plan/weg', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    const code = req.supplier.code, lijst = kijk(code);
-    const i = lijst.findIndex(c => c.id === req.body.id && ['gepland', 'tegengehouden'].includes(c.status));
-    if (i < 0) return res.status(404).json({ error: 'Geplande campagne niet gevonden.' });
-    const [c] = lijst.splice(i, 1);
+    const code = req.supplier.code, lijst = kijk(code), i = lijst.findIndex(x => x && x.id === req.body.id), c = lijst[i];
+    if (!c) return res.status(404).json({ error: 'Geplande campagne niet gevonden.' });
+    if (c.status === 'geplaatst') return res.status(409).json({ error: (c.soort === 'deal' ? 'Deze aanbieding' : 'Deze post') + ' staat al op De Salon; van de planning halen kan niet meer.' });
+    lijst.splice(i, 1);
     save();
     logActivity(code, req.actor, 'haalde een ' + (c.status === 'gepland' ? 'geplande' : 'niet geplaatste') + ' campagne (' + c.soort + ') voor ' + moment.momentTekst(c.publiceerOp, req.supplier) + ' weg');
     sseToSupplier(code, 'sync', { scope: 'pr' });

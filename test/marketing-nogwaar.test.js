@@ -139,12 +139,13 @@ test('5. betaalt de klant een deel terwijl het voorstel wacht, dan gaat het oude
 });
 
 test('5b. meldt de koper dat hij heeft voldaan terwijl het voorstel wacht, dan gaat er geen herinnering uit', () => {
-  const meld = (id) => herinnerd(boek(id), (f) => { f.f.koperVoldaanOp = '2026-12-21T23:30:00.000Z'; });
+  const meld = (id, eerst) => herinnerd(boek(id), (f) => { if (eerst) eerst(f); f.f.koperVoldaanOp = '2026-12-21T23:30:00.000Z'; });
   const { r, klaargezet } = meld('8');
-  assert.equal(r.voorstel.uitgangReden, 'de koper meldde op 22-12-2026 dat hij factuur F-8 heeft voldaan; er is niets klaargezet. Kijk na of het geld binnen is en zet de factuur dan bij Facturen op betaald');
+  assert.equal(r.voorstel.uitgangReden, 'de koper meldde op 22-12-2026 dat hij factuur F-8 heeft voldaan; er is niets klaargezet. Kijk na of het geld binnen is en kies bij Facturen Betaald of Toch niet betaald');
   assert.deepEqual([r.voorstel.status, klaargezet], ['wacht', []]);
-  const lang = meld('RTG-2026-0000001').r.voorstel.uitgangReden;
-  assert.match(lang, /bij Facturen op betaald$/, 'ook met een lang nummer past de hele zin op de kaart: ' + lang.length);
+  const lang = (f) => meld('RTG-2026-0000001', f).r.voorstel.uitgangReden;
+  assert.match(lang(), /bij Facturen Betaald of Toch niet betaald$/, 'ook met een lang nummer past de hele zin op de kaart');
+  assert.match(lang((f) => f.doe('ontvangst', 2000)), /heeft voldaan; .* en leg dat vast in Werk OS, of kies bij Facturen Toch niet betaald$/);
 });
 
 /* Tot 27 december 2026 keek de uitgang alleen of het EERSTE bedrag nog in de tekst stond. Had

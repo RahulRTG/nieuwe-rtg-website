@@ -15,6 +15,7 @@
     const outHerstel = $('#factAiOut'); if (outHerstel && factAiAntwoord) outHerstel.innerHTML = factAiAntwoord;
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
     factBetaalWire(el);
+    const weer = stondOp && el.querySelector('[data-factbetaald="'+stondOp+'"]'); if (weer) weer.focus({ preventScroll: true });
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;
         try { let r = await API.call('/supplier/facturen/ai', { opdracht });

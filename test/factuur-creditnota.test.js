@@ -188,7 +188,22 @@ test('de koper meldt voldaan: de factuur draagt het moment, blijft open, en alle
   assert.equal(a.k.factuurBetaald(a.f.id, 'S', true).ok, true, 'de gewone afboeking kan gewoon');
   assert.equal(gemeld(), undefined, 'afgeboekt: de melding heeft zijn werk gedaan');
   assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true);
-  assert.equal(gemeld(), require('../server/kern/tijdzone').datumVan(op), 'weer open: de koper meldde het nog steeds');
+  assert.deepEqual([a.f.betaald, gemeld()], [false, null], '"Toch niet betaald": de verkoper keek en het geld is er niet, dus de melding vervalt');
   const c = wereld(); c.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 100 }] });
   assert.equal(c.k.koperMeldtVoldaan(c.db.data.facturen.find(x => x.documentSoort === 'creditnota').id, 'K'), false, 'een creditnota wordt niet voldaan');
+});
+/* Tot 27 december 2026 kon niemand een melding weerspreken: de factuur bleef "de koper meldt voldaan"
+   zeggen, en de Invoice Chaser sloeg hem voorgoed over. */
+test('de verkoper weerspreekt de melding, ook op een open factuur en ook als Werk OS de historie bijhoudt', () => {
+  const a = wereld(), stand = () => a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand;
+  a.k.koperMeldtVoldaan(a.f.id, 'K');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'K', false).status, 403, 'de koper zelf niet');
+  assert.deepEqual(a.k.factuurBetaald(a.f.id, 'S', false), { status: 200, ok: true, betaald: false });
+  assert.deepEqual([stand().wat, stand().voldaanGemeld], ['open', null]);
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ongewijzigd, true, 'een tweede klik verandert niets');
+  a.opgave({ soort: 'ontvangst', bedragMinor: 4000 });
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), true, 'een nieuwe melding telt weer');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', true).status, 409, 'afboeken met een historie blijft in Werk OS');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true, 'de melding weerspreken boekt niets, dus dat kan hier');
+  assert.deepEqual([stand().bedrag, stand().voldaanGemeld, a.f.afwikkelingen.length], [81, null, 1]);
 });

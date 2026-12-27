@@ -22,20 +22,21 @@
   }
   /* Alleen de verkoper weet of het geld binnen is, dus alleen bij een verstuurde factuur staat
      een knop. Houdt Werk OS er een deelbetaling, afspraak of herinnering op bij, dan weigert
-     de gewone afboeking, en staat dat er in plaats van een knop die niets doet. */
+     de gewone afboeking, en staat dat er in plaats van een knop die niets doet. Meldde de koper
+     dat hij heeft voldaan, dan kan de verkoper ook zeggen van niet: dan vervalt die melding. */
   function factBetaalKnop(f, kant){
     if (kant === 'in' || !actor().manager || !f.stand || f.stand.direct || f.stand.wat === 'verrekend') return '';
-    if (f.historie) return ' <span class="ds">'+T('fact.werkos','De betaling hiervan houdt u bij in Werk OS.')+'</span>';
-    const af = f.stand.wat === 'betaald';
-    return ' <button class="obtn" data-factbetaald="'+f.id+'" data-naar="'+(af?'0':'1')+'">'+
-      (af ? T('fact.tochniet','Toch niet betaald') : T('fact.isbetaald','Betaald'))+'</button>';
+    const knop = (naar, tekst) => ' <button class="obtn" data-factbetaald="'+f.id+'" data-naar="'+naar+'">'+tekst+'</button>';
+    const niet = () => knop('0', T('fact.tochniet','Toch niet betaald')), gemeld = f.stand.voldaanGemeld ? niet() : '';
+    if (f.historie) return ' <span class="ds">'+T('fact.werkos','De betaling hiervan houdt u bij in Werk OS.')+'</span>'+gemeld;
+    return f.stand.wat === 'betaald' ? niet() : knop('1', T('fact.isbetaald','Betaald'))+gemeld;
   }
   function factBetaalWire(el){
     el.querySelectorAll('[data-factbetaald]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true;
       const id = b.dataset.factbetaald, naar = b.dataset.naar === '1';
       try { await API.call('/supplier/facturen/betaald', { id, betaald: naar });
-        toast(naar ? T('fact.klaar','De factuur staat op betaald.') : T('fact.weeropen','De factuur staat weer open.')); await laadFacturen();
+        toast(naar ? T('fact.klaar','De factuur staat op betaald.') : T('fact.isopen','De factuur staat open.')); await laadFacturen();
         // de lijst is opnieuw opgebouwd: wie met het toetsenbord werkt, staat weer op dezelfde factuur
         const nieuw = $('#factWrap') && $('#factWrap').querySelector('[data-factbetaald="'+id+'"]'); if (nieuw) nieuw.focus(); }
       catch(e){ b.disabled = false; toast(e.message); }
@@ -50,6 +51,8 @@
     const el = $('#factWrap'); if (!el) return;
     if (!fact){ el.innerHTML = '<div class="empty">…</div>'; laadFacturen(); return; }
     const canEdit = actor().manager, st = fact.stats || {};
+    // elk seintje van de server bouwt deze lijst opnieuw op: wie op een factuur staat, staat daar daarna weer
+    const stondOp = el.contains(document.activeElement) ? document.activeElement.dataset.factbetaald : null;
     let html = '';
     html += '<div class="card"><div class="s-1qcxkm">'+
       [[st.verkocht||0, T('fact.verkocht','verkoopfacturen')],[geld(st.omzet||0), T('fact.omzet','omzet')],[geld(st.btwAfdracht||0), T('fact.btwaf','btw')]]

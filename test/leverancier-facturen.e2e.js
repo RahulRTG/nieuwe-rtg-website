@@ -181,10 +181,14 @@ test('de zaak en het lid lezen dezelfde stand: open, deels open, betaald, geld t
 test('inkoop bij een andere zaak: de koper meldt voldaan, beide schermen zeggen dat, en de verkoper boekt af', { skip }, async () => {
   const was = (await post('/api/supplier/roster', { code: 'LAVANDA' })).staff.find((s) => s.role === 'manager');
   const wasserij = (await post('/api/supplier/login', { code: 'LAVANDA', staffId: was.id, pin: '1234' })).token;
-  const { id } = (await post('/api/supplier/handel/bestellen', { leverancierCode: 'LAVANDA', titel: 'Servetten', regels: [{ wat: 'servetten', aantal: 500, eenheid: 'stuk' }], prijs: 150 }, manager)).handel;
-  await post('/api/supplier/handel/leveren', { id, bewijs: 'Marta' }, wasserij);
-  const { nummer } = (await post('/api/supplier/handel/factureren', { id, bedrag: 150 }, wasserij)).handel.factuur;
-  await post('/api/supplier/handel/betalen', { id }, manager);
+  const koop = async () => {
+    const { id } = (await post('/api/supplier/handel/bestellen', { leverancierCode: 'LAVANDA', titel: 'Servetten', regels: [{ wat: 'servetten', aantal: 500, eenheid: 'stuk' }], prijs: 150 }, manager)).handel;
+    await post('/api/supplier/handel/leveren', { id, bewijs: 'Marta' }, wasserij);
+    const { nummer } = (await post('/api/supplier/handel/factureren', { id, bedrag: 150 }, wasserij)).handel.factuur;
+    await post('/api/supplier/handel/betalen', { id }, manager);
+    return nummer;
+  };
+  const nummer = await koop(), tweede = await koop();
 
   const koper = await open(manager, 390, 'Ontvangen facturen');
   const bijKoper = koper.page.locator('#factWrap .mitem', { hasText: nummer });
@@ -200,9 +204,17 @@ test('inkoop bij een andere zaak: de koper meldt voldaan, beide schermen zeggen 
   await bijVerkoper.waitFor();
   assert.match(await bijVerkoper.innerText(), /open, te betalen uiterlijk [\d-]+ · de koper meldt voldaan op \d{4}-\d{2}-\d{2}/);
   await bijVerkoper.getByRole('button', { name: 'Betaald', exact: true }).click();
-  await bijVerkoper.getByRole('button', { name: 'Toch niet betaald' }).waitFor();
+  await bijVerkoper.getByRole('button', { name: 'Betaald', exact: true }).waitFor({ state: 'detached' });
   assert.match(await bijVerkoper.innerText(), / · betaald/);
   assert.doesNotMatch(await bijVerkoper.innerText(), /meldt voldaan/, 'afgeboekt: de melding is niet meer nodig');
+  /* Keek de verkoper en is er geen geld, dan zegt hij dat met een klik, ook zonder eerst af te boeken. */
+  const geenGeld = verkoper.page.locator('#factWrap .mitem', { hasText: tweede }), knoppen = geenGeld.locator('[data-factbetaald]');
+  assert.deepEqual(await knoppen.allInnerTexts(), ['Betaald', 'Toch niet betaald']);
+  await geenGeld.getByRole('button', { name: 'Toch niet betaald' }).click();
+  await geenGeld.getByRole('button', { name: 'Toch niet betaald' }).waitFor({ state: 'detached' });
+  assert.deepEqual(await knoppen.allInnerTexts(), ['Betaald']);
+  assert.match(await geenGeld.innerText(), /open, te betalen uiterlijk [\d-]+\n/);
+  assert.equal((await post('/api/supplier/facturen/mijn', {}, manager)).gekocht.find((f) => f.nummer === tweede).stand.voldaanGemeld, null, 'ook bij de koper is de melding weg');
   assert.deepEqual(verkoper.fouten, []);
   await verkoper.ctx.close();
 });

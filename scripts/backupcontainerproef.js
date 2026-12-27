@@ -580,6 +580,9 @@ async function sleutelbaan({ mount, shell, kopieen, sleutel, proefPakket, backup
   };
   const wissel = (wat, van) => shell('find /k -mindepth 1 -delete; cp -R ' + van + '/. /k/; chown -R 1000:1000 /k', '0:0', mount(wat, '/k'));
   await ronde('geslaagd', 2, false);
+  /* Een sleutel geldt tot en niet tot en met zijn einde. Een stuk uit dezelfde seconde als de wissel
+   * wordt dus afgekeurd; HERSTELKIT.md laat daarom eerst de back-up stoppen. Deze sidecar loopt met opzet door. */
+  await new Promise(v => setTimeout(v, 1100));
   await geslaagd(sleutel(['roteer-teken', '/ceremonie/c2', '/ceremonie/c1/sleutelmap', '/ceremonie/c1/wortel'], WORTEL));
   await wissel('sc-map', '/ceremonie/c2/sleutelmap');
   await ronde('mislukt', 2);

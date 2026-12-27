@@ -37,13 +37,13 @@ const deel = (lijst, p) => { const s = [...lijst].sort((a, b) => a - b); return 
 const antwoord = kind => new Promise(klaar => kind.once('message', klaar));
 const vraag = kind => { const a = antwoord(kind); kind.send('stand'); return a; };
 
-function handdruk(poort, kant) {
+function handdruk(poort, kant, ca) {
   return new Promise((klaar, stuk) => {
     const lijn = net.connect(poort, '127.0.0.1');
     lijn.once('error', stuk);
     lijn.once('connect', () => {
       const begin = process.hrtime.bigint();
-      const s = tls.connect({ socket: lijn, servername: 'localhost', rejectUnauthorized: false, ...beleid.extern(KANTEN[kant]) });
+      const s = tls.connect({ socket: lijn, servername: 'localhost', ...beleid.extern(KANTEN[kant]), ca });
       s.once('error', stuk);
       s.once('data', () => {
         const u = beleid.uitkomst(s);
@@ -65,7 +65,7 @@ async function meetTls() {
     for (const kant of r % 2 ? ['klassiek', 'hybride'] : ['hybride', 'klassiek']) {
       const k = stand[kant], voor = (await vraag(k.kind)).cpu;
       for (let i = 0; i < PER_RONDE; i++) {
-        const h = await handdruk(k.poort, kant);
+        const h = await handdruk(k.poort, kant, cert.certPem);
         h.socket.destroy();
         if (r >= 0) k.ms.push(h.ms);
         Object.assign(k, { uit: h.uit, in: h.in });
@@ -77,7 +77,7 @@ async function meetTls() {
   const OPEN = 300;
   for (const [kant, k] of Object.entries(stand)) {
     const voor = (await vraag(k.kind)).rss, open = [];
-    for (let i = 0; i < OPEN; i++) open.push((await handdruk(k.poort, kant)).socket);
+    for (let i = 0; i < OPEN; i++) open.push((await handdruk(k.poort, kant, cert.certPem)).socket);
     k.open = ((await vraag(k.kind)).rss - voor) / OPEN / 1024;
     for (const s of open) s.destroy();
     k.kind.disconnect();

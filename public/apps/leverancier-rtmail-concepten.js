@@ -9,8 +9,8 @@
    een oudere tekst. Weggooien vraagt het een keer na, want het komt niet terug.
 
    TERUGGAAN GOOIT NIETS WEG. De knop naar de lijst is de gewone weg eruit, dus wat u
-   wijzigde wordt dan eerst bewaard, en de lijst zegt dat. Lukt het niet, dan blijft het
-   concept open met de reden.
+   wijzigde wordt dan eerst bewaard, en de lijst zegt dat. Lukt het niet, of schreef een
+   ander scherm intussen in hetzelfde concept, dan blijft het open met de reden.
    Deelt $, esc, api, tijd, langTijd, schakelBalk, bindBalk, laad en MAP met
    leverancier-rtmail.html; die pagina roept hier toon(), teller() en vanAdres() aan. */
 (function () {
@@ -78,11 +78,12 @@
       '<button class="knop rand" id="cNee" type="button">Houden</button></div></div>';
     var veld = function () { return { id: c.id, naar: $('#cNaar').value.trim(), onderwerp: $('#cOnd').value.trim(), tekst: $('#cTxt').value.trim() }; };
     var vraag = function (aan) { $('#cZeker').hidden = !aan; $('#cKnoppen').hidden = aan; $(aan ? '#cNee' : '#cWeg').focus(); };
-    /* Wat er het laatst bewaard is: zo ziet dit scherm of u iets wijzigde. */
-    var bewaard = JSON.stringify(veld());
+    /* Wat er het laatst bewaard is: `bewaard` zoals het in de velden stond, `stand` zoals de server
+       het heeft. Zo ziet dit scherm of u iets wijzigde, en of een ander dat deed. */
+    var bewaard = JSON.stringify(veld()), stand = c;
     var bewaar = async function (meer) {
       var v = veld();
-      await api('concept/bewaar', Object.assign({}, v, meer));
+      stand = (await api('concept/bewaar', Object.assign({}, v, meer))).concept;
       bewaard = JSON.stringify(v);
     };
     /* Een handeling tegelijk: twee keer drukken verstuurt niet twee keer, en haalt de lijst niet
@@ -100,13 +101,21 @@
        dubbele klik op de gewone knop gooit dus niets weg. */
     $('#terug').addEventListener('click', async function () {
       if (JSON.stringify(veld()) === bewaard) { doe(toon); return; }
-      /* De lijst openen verstuurt wat gepland en aan de beurt is (server/routes/rtmail-schrijf.js).
-         Een tekst waar u nog aan werkt gaat niet mee: dan gaat het moment eraf. */
-      var beurt = c.plan && Date.parse(c.plan) < Date.now() + 60000;
-      var zin = 'Uw wijziging is bewaard.' + (veld().tekst ? '' : ' Het bericht is leeg.') + (!c.plan ? '' : beurt
-        ? ' Het bericht stond gepland op ' + langTijd(c.plan) + ' en is niet verstuurd, want u was er nog mee bezig. Verstuur het zelf als het klaar is.'
-        : ' Dit bericht gaat op ' + langTijd(c.plan) + ' zo weg.');
-      if (await doe(async function () { await bewaar(beurt ? { plan: null } : {}); await toon(null, zin); })) return;
+      if (await doe(async function () {
+        /* Alleen het nummer sturen wijzigt geen letter en geeft terug wat er nu staat. Schreef een
+           ander scherm er iets in, dan gaat uw tekst daar niet vanzelf overheen. */
+        var nu = (await api('concept/bewaar', { id: c.id })).concept;
+        if (['naar', 'onderwerp', 'tekst'].some(function (k) { return nu[k] !== stand[k]; })) {
+          throw new Error('Dit concept is intussen op een andere plek gewijzigd. Uw tekst is niet bewaard. Wilt u hem ervoor in de plaats, druk dan op Bewaren.');
+        }
+        /* De lijst openen verstuurt wat gepland en aan de beurt is (server/routes/rtmail-schrijf.js).
+           Een tekst waar u nog aan werkt gaat niet mee: dan gaat het moment eraf. */
+        var beurt = nu.plan && Date.parse(nu.plan) < Date.parse(nu.gewijzigd) + 60000;
+        await bewaar(beurt ? { plan: null } : {});
+        await toon(null, 'Uw wijziging is bewaard.' + (stand.tekst ? '' : ' Het bericht is leeg.') + (!nu.plan ? '' : beurt
+          ? ' Het bericht stond gepland op ' + langTijd(nu.plan) + ' en is niet verstuurd, want u was er nog mee bezig. Verstuur het zelf als het klaar is.'
+          : ' Dit bericht gaat op ' + langTijd(nu.plan) + ' zo weg.'));
+      })) return;
       $('#cUitweg').hidden = false; $('#terug').focus();
     });
     $('#cLaat').addEventListener('click', function () { doe(toon); });

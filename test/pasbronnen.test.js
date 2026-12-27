@@ -11,6 +11,7 @@
    4. de bewaarveger laat een verlopen lid ook als SLEUTEL verdwijnen, en de
       schrijver gaat door bewerkCollectie (een eigen transactie, buiten de
       requestcommit) zonder dat een fout daar de melder raakt;
+      Wie zich laat verwijderen staat in geen van beide nog onder zijn codenaam;
    5. beide takken staan in het bewaarbeleid, met de termijnen van het besluit.
 
    Draai los: node --test test/pasbronnen.test.js */
@@ -108,6 +109,26 @@ test('4b. met bewerkCollectie schrijft hij in een eigen transactie, en een fout 
   try {
     assert.equal(stuk.noteerPasOvergang({ codenaam: 'Blauwe Reiger', van: null, naar: 'rtg' }), true, 'de melder merkt niets');
   } finally { console.error = fout; }
+});
+
+test('4c. wie zich laat verwijderen staat er niet meer, en komt er niet terug met een verzoek dat nog liep', () => {
+  const db = nepDb(), eigen = []; let t = Date.parse('2026-12-27T09:00:00Z');
+  const bewerk = (sleutel, werk) => { eigen.push(sleutel); return werk(db.data[sleutel] || (db.data[sleutel] = {})); };
+  const A = require('../server/kern/aanwezigheid')({ db, save: () => {}, nu: () => t, bewerkCollectie: bewerk });
+  const P = require('../server/kern/pasgeschiedenis')({ db, save: () => {}, bewerkCollectie: bewerk });
+  const namen = () => A.laatstActief().map((r) => r.codenaam);
+  for (const cn of ['Amberen Vos', 'Blauwe Reiger']) { A.raakAanwezig(cn); P.noteerPasOvergang({ codenaam: cn, van: null, naar: 'rtg' }); }
+  eigen.length = 0;
+  A.vergeet('Amberen Vos'); P.vergeet('Amberen Vos');
+  assert.equal(A.raakAanwezig('Amberen Vos'), false, 'zijn telefoon vroeg net nog iets');
+  assert.deepEqual(namen(), ['Blauwe Reiger']);
+  // zijn passen blijven tellen, onder een kenmerk dat van niemand is
+  const van = P.pasOvergangen().map((r) => r.codenaam);
+  assert.equal(van.length, 2); assert.ok(van.includes('Blauwe Reiger')); assert.ok(van.some((cn) => /^weg-[0-9a-f]{18}$/.test(cn)));
+  assert.deepEqual(eigen, ['laatstActief'], 'zijn passen gaan mee in de vastlegging van de wissing zelf');
+  // was de wissing zijn eerste verzoek hier, dan geldt het net zo
+  A.vergeet('Grijze Wolf'); assert.equal(A.raakAanwezig('Grijze Wolf'), false); assert.deepEqual(namen(), ['Blauwe Reiger']);
+  t += 86400000; assert.equal(A.raakAanwezig('Blauwe Reiger'), true, 'een ander wordt gewoon weer geteld');
 });
 
 test('5. beide takken staan in het bewaarbeleid met de termijnen van het besluit', () => {

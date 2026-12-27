@@ -39,12 +39,15 @@ function maakAanwezigheid({ db, save, bewerkCollectie, nu }) {
   /* Wat dit proces vandaag al heeft laten schrijven. Zonder dit gaat elk verzoek
      van een lid tot de commit zichtbaar is opnieuw een transactie in. */
   let vandaag = null, gezien = new Set();
+  function dagNu() {
+    const dag = new Date(klok()).toISOString().slice(0, 10);
+    if (dag !== vandaag) { vandaag = dag; gezien = new Set(); }
+    return dag;
+  }
 
   function raakAanwezig(codenaam) {
     if (!codenaam) return false;
-    const cn = String(codenaam);
-    const dag = new Date(klok()).toISOString().slice(0, 10);
-    if (dag !== vandaag) { vandaag = dag; gezien = new Set(); }
+    const cn = String(codenaam), dag = dagNu();
     if (gezien.has(cn)) return false;
     const r = eigen.kijk(NAAM)[cn];
     gezien.add(cn);
@@ -62,12 +65,15 @@ function maakAanwezigheid({ db, save, bewerkCollectie, nu }) {
 
   /* Recht op vergetelheid: de dag gaat mee weg. Er is geen grond om hem te
      houden -- hij bestaat alleen voor retentie, en een verwijderd lid telt daar
-     niet meer in mee. Aangeroepen vanuit kern/vergeten.js. */
+     niet meer in mee. Aangeroepen vanuit kern/vergeten.js.
+
+     HIJ TELT VANDAAG ALS GEZIEN: een verzoek van zijn telefoon dat nog onderweg
+     was, zette zijn codenaam anders opnieuw neer. En ook wie er nog niet staat
+     gaat eruit, want de wissing zelf kan zijn eerste verzoek van de dag zijn. */
   function vergeet(codenaam) {
     if (!codenaam) return false;
     const cn = String(codenaam);
-    gezien.delete(cn);
-    if (!(cn in eigen.kijk(NAAM))) return false;
+    dagNu(); gezien.add(cn);
     schrijf(kaart => { delete kaart[cn]; });
     return true;
   }

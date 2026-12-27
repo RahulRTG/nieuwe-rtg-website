@@ -188,6 +188,7 @@ test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast
       const [voor, na, slot] = eerst === 'de boeking' ? [boekt, wist, 'apiSpoor'] : [wist, boekt, 'thuisHuizen'];
       const uit = await opVolgorde(pool, [voor, na], slot);
       assert.deepEqual(uit.map((r) => r.status), [200, 409], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
+      assert.equal(rosa.codenaam in (await bak('pasOvergangen')), eerst === 'de boeking', 'botst haar wissing, dan is haar geschiedenis nog van haar');
       const opnieuw = await wachtOpWaarde(async () => { const r = await na(); return r.status !== 409 && r; }, { ms: 15000, wat: 'dat opnieuw proberen verder komt' });
       assert.equal(opnieuw.status, eerst === 'de boeking' ? 200 : 404);
       assert.equal((await bak('thuisHuizen'))[leeg], undefined, 'het huis is weg');

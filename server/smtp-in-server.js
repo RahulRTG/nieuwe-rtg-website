@@ -19,7 +19,9 @@
                      opsturen. Bij te veel bytes zonder nieuwe regel: dicht.
      STARTTLS        de overschakeling zelf, want het gesprek weet niet wat een
                      socket is. Zonder sleutel praat hij plat, en dat wordt niet
-                     verstopt: dat staat in het log bij het starten.
+                     verstopt: dat staat in het log bij het starten. Het beleid is
+                     dat voor post (lib/tls-beleid.js): hybride voorop, en TLS 1.2
+                     met ECDHE en AEAD voor afzenders die niet verder zijn.
 
    HIJ STAAT UIT tenzij MAIL_IN_POORT is gezet -- zie opzet/luister.js. Een
    mailpoort die vanzelf openstaat op elke machine waar dit draait, is een deur
@@ -28,6 +30,7 @@
 const net = require('net');
 const tls = require('tls');
 const maakGesprek = require('./smtp-in');
+const tlsBeleid = require('./lib/tls-beleid');
 
 const STIL_MS = 300000;        // vijf minuten; RFC 5321 noemt dit als minimum
 const MAX_VERBINDINGEN = 50;
@@ -86,7 +89,7 @@ module.exports = (opties) => {
     function naarTls() {
       buf = '';
       sok.removeAllListeners('data');
-      const veilig = new tls.TLSSocket(sok, Object.assign({ isServer: true }, tlsOpties));
+      const veilig = new tls.TLSSocket(sok, { isServer: true, ...tlsBeleid.inkomendMail(), ...tlsOpties });
       veilig.setEncoding('utf8');
       veilig.setTimeout(STIL_MS);
       huidige = veilig;

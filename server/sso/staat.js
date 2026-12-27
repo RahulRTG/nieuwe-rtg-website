@@ -15,9 +15,16 @@
 
    Dus doen we het zoals de sessietokens: alles gaat versleuteld en ondertekend
    mee in de state-parameter zelf. De bezoeker draagt hem, maar kan hem niet
-   lezen (AES-256-GCM met de kluissleutel) en niet wijzigen (GCM merkt elke
-   verandering). Vervalt na TTL_MS, want een inlogpoging die een uur later
-   terugkomt is geen inlogpoging meer.
+   lezen (AES-256-GCM) en niet wijzigen (GCM merkt elke verandering). Vervalt na
+   TTL_MS, want een inlogpoging die een uur later terugkomt is geen inlogpoging
+   meer.
+
+   EEN EIGEN SLEUTEL, NIET DIE VAN DE IDENTITEITSKLUIS. Iedereen kan hier zonder
+   inlog cijfertekst laten maken en cijfertekst aanbieden. Onder de kluissleutel
+   was dat dezelfde sleutel en dezelfde vorm als de namen en adressen van leden.
+   De sleutel is nu afgeleid voor dit doel alleen, en het etiket (AAD) zorgt dat
+   iets anders onder die sleutel hier nooit als inlogpoging opengaat. De afleiding
+   komt uit RTG_SECRET_KEY en is dus op elke instance dezelfde.
 
    WAAROM DE VERIFIER MEE MAG. Bij PKCE hoort de verifier geheim te blijven voor
    de bezoeker. Hier is de "client" onze server, en de bezoeker krijgt hem
@@ -28,7 +35,10 @@
 'use strict';
 const crypto = require('crypto');
 const kluis = require('../accounts/kluis');
+const { sluitMet, openMet } = require('../accounts/gebonden');
 
+const ETIKET = Buffer.from('rtg-sso-state-v1');
+const sleutel = () => kluis.sleutelVoor('sso-state-v1');
 const TTL_MS = 600000; // tien minuten: ruim voor een inlogscherm, kort voor een aanvaller
 
 /* De PKCE-verifier en zijn challenge (RFC 7636, S256). */
@@ -53,14 +63,15 @@ function inpakken({ org, nonce, verifier, terug }) {
     org: String(org), nonce: String(nonce), verifier: String(verifier),
     terug: veiligTerug(terug), tot: Date.now() + TTL_MS
   });
-  /* kluis.enc geeft base64; de state gaat door een URL heen, dus base64url. */
-  return Buffer.from(kluis.enc(inhoud), 'base64').toString('base64url');
+  const k = sleutel();
+  if (!k) throw new Error('de sleutel voor een inlogpoging ontbreekt: de kluis is niet geladen');
+  /* sluitMet geeft base64; de state gaat door een URL heen, dus base64url. */
+  return Buffer.from(sluitMet(k, inhoud, ETIKET), 'base64').toString('base64url');
 }
 
 function uitpakken(state) {
-  let ruw;
-  try { ruw = kluis.dec(Buffer.from(String(state || ''), 'base64url').toString('base64')); }
-  catch (e) { return null; }
+  if (typeof state !== 'string') return null;
+  const ruw = openMet(sleutel(), Buffer.from(state, 'base64url').toString('base64'), ETIKET);
   if (!ruw) return null; // verkeerde sleutel of geknoeid: GCM heeft het gemerkt
   let o;
   try { o = JSON.parse(ruw); } catch (e) { return null; }

@@ -226,6 +226,8 @@ const VERANTWOORD = {
     'dat is een fixture, en de duur ervan is wat de dubbeltik moet overleven',
   'duurzaamheid-kill.test.js': 'de kill valt met opzet MIDDEN in een burst betalingen; ' +
     'er is geen toestand voor "we zijn nu halverwege de schrijfstroom", de duur is het onderwerp',
+  'sleutelwoorden-spoor.test.js': 'bewaakt een AFWEZIGHEID: een inlogpoging laat een vast aantal regels na, ' +
+    'en de wacht is de ruimte waarin een regel te veel zich zou verraden',
   'alarmweg.test.js': 'bewaakt een AFWEZIGHEID: van vijfentwintig meldingen mag er maar EEN de deur uit, ' +
     'en de wacht is de ruimte waarin een tweede zich zou verraden',
   'pg-snapshot.test.js': 'bewaakt een AFWEZIGHEID: binnen het venster komt er geen tweede snapshot bij, ' +

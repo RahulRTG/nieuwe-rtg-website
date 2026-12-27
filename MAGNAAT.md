@@ -561,7 +561,7 @@ De balans van 1.0 is afgestemd op een automatische speler. Of dag 97 op normaal 
 - Een antwoord sluit ook de eerdere momenten die nog openstonden. Wie op het einde zegt hoe het ging, krijgt daarna niet alsnog de vraag van de inschrijving.
 
 **Anoniem, en dat staat in de vorm van wat er bewaard wordt:**
-- Een oordeel draagt het niveau, het moment, de speldag, de datum, het oordeel en eventueel de regel tekst. Verder niets: geen sessiesleutel, geen codenaam, geen wereld.
+- Een oordeel draagt het niveau, het moment, de speldag op tientallen, de datum, het oordeel en eventueel de regel tekst. Verder niets: geen sessiesleutel, geen codenaam, geen wereld. Tot 22 december 2026 stond de exacte speldag erin en ook in het leven van de speler; daarmee waren die twee bij elkaar te zoeken.
 - Dat een moment beantwoord is, weet alleen het eigen leven van de speler. Het kantoor kan een oordeel dus niet terugvoeren op een speler.
 - Een regel tekst is hooguit 280 tekens, zonder stuurtekens. Het scherm vraagt er geen namen in te zetten.
 - De lijst houdt hooguit 2000 oordelen; de oudste valt eraf.

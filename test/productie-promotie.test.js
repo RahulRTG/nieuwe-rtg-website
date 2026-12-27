@@ -11,6 +11,9 @@ const { BRONNEN } = require('../scripts/lib/productie-vrijgave');
 const extern = require('../server/config/external-release');
 const { maakGetekendeVrijgave } = require('./foundation-vrijgave-fixture');
 const trust = require('../server/config/release-trust');
+const keten = require('../scripts/lib/artefactketen');
+const { tweedeAnkers, geheimen } = require('./release-trust-fixture');
+const { KAN_TEKENEN, isRuntimeWeigering } = require('./lib/hybride-sleutels');
 
 const COMMIT = 'a'.repeat(40);
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -148,4 +151,68 @@ test('het bevestigingswoord volgt de stand', t => {
   const vol = opstelling(t, 'READY');
   assert.throws(() => promotie.maak(vol.root, COMMIT, Object.assign({}, env,
     { RTG_PROMOTION_CONFIRM: 'PROMOVEER-ZONDER-RAIL-' + COMMIT.slice(0, 12) })), /RTG_PROMOTION_CONFIRM/);
+});
+
+/* DE TWEEDE PROMOTIESLEUTEL. schrijf() is wat scripts/promotie-teken.js draait. De
+   kandidaatkeuring heeft haar eigen toetsen (live-kandidaat) en zegt hier alleen
+   wie de kandidaat is; keten, secrets, ondertekening en controle zijn echt. */
+function promoveer(s, env) {
+  const { image, backup } = s.status.kandidaatVrijgave, live = require('../scripts/lib/live-kandidaat'), echt = live.controleer;
+  const bouw = { commit:COMMIT, digest:image.digest, backupDigest:backup.digest }, bouwEnv = geheimen(s.trustKeys, 'BUILD');
+  if (!fs.existsSync(path.join(s.root, keten.REL))) {
+    const g = keten.voegToe(s.root, 'gebouwd', { ...bouw, run:'r', imageId:image.id, backupImageId:backup.id }, { env:bouwEnv });
+    const u = keten.voegToe(s.root, 'getest', { ...bouw, waargenomenDigest:image.digest, waargenomenBackupDigest:backup.digest,
+      testBewijsSha256:'c'.repeat(64), geslaagd:true, gebouwdRecord:g.hash }, { env:bouwEnv });
+    keten.voegToe(s.root, 'gepromoveerd', { ...bouw, imageId:image.id, backupImageId:backup.id, omgeving:'productie', besluit:'CAB-1',
+      goedgekeurdDoor:'authority', testRecord:u.hash }, { env:geheimen(s.trustKeys, 'PROMOTION') });
+  }
+  live.controleer = () => ({ image, backup });
+  try {
+    return promotie.schrijf(s.root, COMMIT, { RTG_PROMOTION_APPROVER:'Release Authority', RTG_PROMOTION_TICKET:'CAB-9',
+      RTG_PROMOTION_CONFIRM:'PROMOVEER-' + COMMIT.slice(0, 12), ...env });
+  } finally { live.controleer = echt; }
+}
+
+test('met een tweede promotieanker tekent promotie-teken met beide sleutels, en telt een besluit met een sleutel niet', t => {
+  const s = opstelling(t), sigPad = path.join(s.root, promotie.REL.handtekening);
+  assert.equal(promotie.controleer(s.root, COMMIT).commit, COMMIT, 'voor de ratel goed');
+  tweedeAnkers(s.root, s.trustKeys, ['PROMOTION']);
+  assert.throws(() => promotie.controleer(s.root, COMMIT), /release-authority-handtekening \(alleen Ed25519; sinds zijn tweede anker vraagt PROMOTION/);
+  const env = geheimen(s.trustKeys, 'PROMOTION');
+  if (!KAN_TEKENEN) return assert.throws(() => promoveer(s, env), isRuntimeWeigering);
+
+  const oud = fs.readFileSync(sigPad);
+  assert.throws(() => promoveer(s, { RTG_PROMOTION_SIGN_KEY:env.RTG_PROMOTION_SIGN_KEY }), /RTG_PROMOTION_SIGN_KEY_PQ ontbreekt/);
+  assert.deepEqual(fs.readFileSync(sigPad), oud, 'zonder het tweede secret wordt er niets geschreven');
+
+  const document = promoveer(s, env);
+  assert.equal(document.ondertekenDomein, 'RTG:PROMOTION:v2');
+  assert.match(fs.readFileSync(sigPad, 'ascii'), /^v2\./);
+  assert.equal(promotie.controleer(s.root, COMMIT).besluit, 'CAB-9');
+
+  // Dezelfde bytes, maar met alleen de Ed25519-helft: afgekapt, of klassiek getekend.
+  const bytes = fs.readFileSync(path.join(s.root, promotie.REL.document)), goed = fs.readFileSync(sigPad, 'ascii');
+  for (const half of [goed.split('.').slice(0, 2).join('.'), goed.split('.')[1], promotie.teken(bytes, s.trustKeys.PROMOTION.privateKey)]) {
+    fs.writeFileSync(sigPad, half + '\n');
+    assert.throws(() => promotie.controleer(s.root, COMMIT), /geen geldige release-authority-handtekening/);
+  }
+  // Een .sig groter dan een handtekening kan zijn, wordt niet eens ingelezen.
+  fs.writeFileSync(sigPad, goed + ' '.repeat(trust.MAX_HANDTEKENING));
+  assert.throws(() => promotie.controleer(s.root, COMMIT), /ontbreekt/);
+});
+
+test('een hybride getekend besluit van een andere rol, of dat zelf nog het oude domein noemt, is geen promotie', t => {
+  const s = opstelling(t);
+  tweedeAnkers(s.root, s.trustKeys, ['PROMOTION']);
+  const env = geheimen(s.trustKeys, 'PROMOTION');
+  if (!KAN_TEKENEN) return assert.throws(() => trust.authorizedPrivate(s.root, 'PROMOTION', env), isRuntimeWeigering);
+  const zet = (rol, secrets) => fs.writeFileSync(path.join(s.root, promotie.REL.handtekening),
+    trust.sign(rol, s.bytes, trust.authorizedPrivate(s.root, rol, secrets)));
+  // Beide handtekeningen kloppen, maar het document is van voor de ratel.
+  assert.equal(JSON.parse(s.bytes).ondertekenDomein, 'RTG:PROMOTION:v1');
+  zet('PROMOTION', env);
+  assert.throws(() => promotie.controleer(s.root, COMMIT), /Productiepromotie hoort niet exact bij READY/);
+  tweedeAnkers(s.root, s.trustKeys, ['EVIDENCE']);
+  zet('EVIDENCE', geheimen(s.trustKeys, 'EVIDENCE'));
+  assert.throws(() => promotie.controleer(s.root, COMMIT), /geen geldige release-authority-handtekening\.$/);
 });

@@ -68,11 +68,16 @@ services:
       RTG_RUST_ALLES_UIT: ${RTG_RUST_ALLES_UIT:-0}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       RTG_STOP_GRACE_MS: 30000
+      # De stand van de back-upsidecar. De app ziet zo een mislukte of te oude
+      # back-up (techniekcheck BAK-02), en verder niets van de back-ups.
+      RTG_BACKUP_STAND_FILE: /run/rtg-backup-stand/rtg-backup.stand
+      RTG_HERSTELPROEF_FILE: /run/rtg-release/herstelproeven.txt
     secrets:
       - rtg_env
       - postgres_password
     volumes:
       - rtg-data:/app/server/data
+      - rtg-backup-stand:/run/rtg-backup-stand:ro
       # Alleen-lezen en buiten /app: de Foundation-poort kan het externe bewijs
       # toetsen, maar het app-proces kan het dossier nooit zelf herschrijven.
       - ./.release:/run/rtg-release:ro
@@ -467,6 +472,12 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # Alleen lezen, niets anders. De app schrijft zijn dagback-up en de motor zijn
+    # grootboek met 0600; root zonder rechten kwam daar niet bij, en elke set van
+    # deze opstelling bestond daardoor alleen uit de database. De live-overlay
+    # draait als de gebruiker van de app en heeft hier niets aan.
+    cap_add:
+      - DAC_READ_SEARCH
     entrypoint: ["/bin/sh", "/usr/local/bin/rtg-backup"]
     environment:
       PGHOST: postgres
@@ -474,11 +485,20 @@ services:
       PGDATABASE: rtg
       PGPASSWORD_FILE: /run/secrets/postgres_password
       RTG_BACKUP_INTERVAL: ${RTG_BACKUP_INTERVAL:-86400}
+      # Het afgesproken maximale gegevensverlies in seconden (RPO). Leeg = het
+      # interval plus een uur. Is de laatste goede set ouder, dan is dat rood.
+      RTG_BACKUP_RPO_SECONDS: ${RTG_BACKUP_RPO_SECONDS:-}
       RTG_BACKUP_RETENTION_DAYS: ${RTG_BACKUP_RETENTION_DAYS:-30}
+      # Het grootboek van de geldmotor. Alleen de hybride envelop neemt het mee;
+      # zonder envelop zegt elke ronde dat het ontbreekt.
+      RTG_BACKUP_MOTOR_DIR: /motor-data
+      RTG_BACKUP_STATUS_FILE: /stand/rtg-backup.stand
     secrets:
       - postgres_password
     volumes:
       - rtg-data:/app-data:ro
+      - rtg-motor:/motor-data:ro
+      - rtg-backup-stand:/stand
       # Zet RTG_BACKUP_HOST_DIR op een externe schijf voor bescherming tegen
       # verlies van de Docker-schijf. ./backups is alleen de veilige standaard.
       - ${RTG_BACKUP_HOST_DIR:-./backups}:/backups
@@ -491,6 +511,14 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    # "Draait" zegt niets over een back-up. Gezond is hij pas als de laatste
+    # ronde is gelukt en niet ouder is dan het interval plus een uur.
+    healthcheck:
+      test: ["CMD", "/bin/sh", "/usr/local/bin/rtg-backup-controle", "stand"]
+      interval: 5m
+      timeout: 20s
+      retries: 1
+      start_period: 30m
     logging:
       driver: json-file
       options:
@@ -529,6 +557,7 @@ volumes:
   rtg-redis:
   rtg-pg:
   rtg-motor:
+  rtg-backup-stand:
   keur-motor-data:
   rtg-clamav:
   rtg-sentinel:

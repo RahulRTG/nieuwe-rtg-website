@@ -6,9 +6,9 @@
   "op": "2026-12-27T16:49:29.454Z",
   "commit": "c90411a3dc",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 7,
   "instrument": "scripts/stillezing.js",
-  "node": "v22.23.5"
+  "node": "v26.15.0"
  },
  "gemeten": {
   "server": {
@@ -579,14 +579,6 @@
     "soort": "gooit"
    },
    {
-    "bestand": "scripts/klokwacht.js",
-    "regel": 248,
-    "leest": [
-     "KLOKWACHT.json"
-    ],
-    "soort": "gooit"
-   },
-   {
     "bestand": "scripts/krimpronde.js",
     "regel": 306,
     "leest": [
@@ -995,6 +987,14 @@
     "regel": 122,
     "leest": [
      "ACTIVERING.json"
+    ],
+    "soort": "gooit"
+   },
+   {
+    "bestand": "scripts/klokwacht.js",
+    "regel": 250,
+    "leest": [
+     "KLOKWACHT.json"
     ],
     "soort": "gooit"
    }

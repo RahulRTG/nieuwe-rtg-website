@@ -45,6 +45,8 @@ const { opslagKlaar, migreerLokaleToegang, startPostgresMetToegang } =
     samen: () => kern.samenRtf.migreerAlles(),
     boarding: () => kern.lucht.migreerBoardingPasses(),
     werk: () => kern.bedrijf.migreerSleutels(bewerkCollectie),
+    woorden: () => kern.swMigreer(),
+    stemmen: () => stemgeheimOvergang(),
     partner: () => kern.partnerOudeCodes.migreerOudeCodes()
   });
 const i18n = require('./translate');
@@ -235,7 +237,8 @@ const { schild, ssrf, zetWacht, zetRtgai } = require('./opzet/verzoekketen')({
   beveiligVan: () => beveilig,
   muntenVan: () => munten, settleFactuurVan: () => settleFactuur,
   // de opdrachtenrij bestaat pas verderop; de payout-webhook leest hem per verzoek
-  opdrachtenVan: () => betaalOpdrachten
+  opdrachtenVan: () => betaalOpdrachten,
+  sleutelVoor: doel => accounts.sleutelVoor(doel)   // de afdruk in het handelingsspoor
 });
 
 /* ---------- de poortwachters voor de routers staan in ./opzet/poortwachters.js
@@ -342,19 +345,12 @@ const { logInlog, securityLogKeten } =
    schrijven dus in hetzelfde journaal en zien elkaars regels. Wat NIET mag is
    twee verschillende opslagplekken, en die zijn er niet.
 
-   Deze instantie bestaat voor het LEZEN: het kantoor vraagt het hele spoor op,
-   een lid alleen zijn eigen regels. Zie ../lib/handelingsspoor.js. */
+   Deze instantie LEEST alleen: het kantoor het hele spoor, een lid zijn eigen
+   regels. Zij krijgt dus geen sleutel voor de afdruk. */
 const handelingsspoor = require('./lib/handelingsspoor')({ db, save });
 
-/* DE ANKERDIENST: het ene getal dat naar buiten moet.
-
-   De keten ziet gesleutel MIDDEN in een spoor. Kopafknipping ziet hij niet --
-   wie de nieuwste regels weggooit houdt een kloppende keten over. Daarvoor moet
-   er een blok naar een GESCHEIDEN plek, en dat besluit is van een mens.
-
-   Deze dienst verzamelt de koppen van alle journalen en rekent af met een blok
-   dat wordt teruggevoerd. Hij schrijft zelf niets weg: een anker dat deze
-   software op dezelfde schijf zet, is geen anker. Zie ./lib/ankerdienst.js. */
+/* DE ANKERDIENST: het ene getal dat naar buiten moet. Waarom, en waarom hij zelf
+   niets wegschrijft, staat in ./lib/ankerdienst.js. */
 /* Het blok wordt getekend met een sleutel BUITEN de database: afgeleid uit het
    procesgeheim (of RTG_ANKER_SIGN_KEY), audit P1-3a. */
 const ankerdienst = require('./lib/ankerdienst').maakAnkerdienst({ db,
@@ -1643,9 +1639,10 @@ require('./opzet/kernlaag7')(kern, hulp);
 require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop daar waarom dat NA alle Object.assign moet
 
 /* JSON/SQLite/geheugen geladen: oude kale codes (Salon, Samen, boarding,
-   WerkOS, B21 partnerpersoneel) weg vóór verkeer; lokaal synchroon of niet starten. */
+   WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen met een mens eraan weg vóór verkeer; lokaal synchroon of niet starten. */
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
+const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ verzamelingen: () => db.data, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });
 if (STORE !== 'postgres' && db.writable) migreerLokaleToegang();
 
 /* DE TWEE SLOTEN OP PUBLIEK VERKOPEN, aan de commerce-laag gegeven als LEZERS.

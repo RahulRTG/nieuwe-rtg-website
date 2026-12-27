@@ -14,6 +14,7 @@
    in de uitvoer -- nooit stil. Een record dat naar een ander adres wijst wordt
    alleen met --uitvoeren overschreven, en ook dat wordt gemeld. */
 'use strict';
+const { extern } = require('../../server/lib/haal');
 
 const API = 'https://api.cloudflare.com/client/v4';
 
@@ -42,7 +43,7 @@ function plan(bestaand, naam, ip) {
 }
 
 async function cf(token, methode, pad, lijf) {
-  const r = await fetch(API + pad, { method: methode,
+  const r = await extern(API + pad, { method: methode,
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: lijf ? JSON.stringify(lijf) : undefined });
   const d = await r.json().catch(() => ({}));

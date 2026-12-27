@@ -22,38 +22,53 @@ const RUNNER_CONTROLES = Object.freeze([
 ]);
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
-function verifieerImageProvenance(rapport, commit, buildAnchor) {
-  const g = rapport.gegevens || {};
+/* De rol staat in het getekende deel (scripts/lib/kwalificatie.js). Een document
+   zonder rol is van de app; het back-upimage noemt zich altijd. */
+const beeldRol = document => String((document && document.kwalificatie || {}).rol || 'app');
+
+/* `g` is het deel van het verslag over een image, `release` het inhoudsbewijs uit
+   het appimage: beide images zijn uit dezelfde bron gebouwd. */
+function verifieerBeeld(g, rol, release, commit, buildAnchor) {
   const binding = g.candidateProvenance || {};
   const document = binding.document;
   if (!document || document.formaat !== 'rtg-herkomst-v2' ||
-      document.ondertekenDomein !== trust.ROLES.BUILD.domain ||
-      !document.handtekening || document.handtekening.algoritme !== 'ed25519' ||
+      document.ondertekenDomein !== buildAnchor.domein ||
+      !document.handtekening || document.handtekening.algoritme !== buildAnchor.algoritme ||
       !/^sha256:[a-f0-9]{64}$/.test(String(g.imageDigest || '')) ||
       !/^[a-f0-9]{64}$/.test(String(binding.canonicalSha256 || '')) ||
       !/^[a-f0-9]{64}$/.test(String(binding.buildKeySha256 || '')))
     throw new Error('image-scan-kandidaatherkomst-ontbreekt');
   const zonder = { ...document }; delete zonder.handtekening;
-  if (!trust.verify('BUILD', Buffer.from(canon(zonder)), document.handtekening.waarde, buildAnchor.key))
+  if (!trust.verify('BUILD', Buffer.from(canon(zonder)), document.handtekening.waarde, buildAnchor))
     throw new Error('image-scan-kandidaatherkomst-handtekening-ongeldig');
   if (binding.canonicalSha256 !== sha256(Buffer.from(canon(document))) ||
-      binding.buildKeySha256 !== sha256(buildAnchor.bytes))
+      binding.buildKeySha256 !== buildAnchor.sha256)
     throw new Error('image-scan-kandidaatherkomst-hash-wijkt-af');
   if (!document.image || document.image.digest !== g.imageDigest ||
       !document.bron || document.bron.commit !== commit || document.bron.werkboomSchoon !== true ||
-      !document.releasebewijs || !g.release ||
-      document.releasebewijs.inhoudSha256 !== g.release.inhoudSha256)
+      !document.releasebewijs || !release ||
+      document.releasebewijs.inhoudSha256 !== release.inhoudSha256)
     throw new Error('image-scan-digest-is-niet-aan-getekende-kandidaat-gebonden');
+  if (beeldRol(document) !== rol) throw new Error('image-scan-kandidaat-is-niet-van-rol-' + rol);
+  if (!g.blocking || g.blocking.high !== 0 || g.blocking.critical !== 0)
+    throw new Error('image-scan-telt-geen-nul-high-en-critical');
+}
+
+function verifieerImageProvenance(rapport, commit, buildAnchor) {
+  const g = rapport.gegevens || {};
+  verifieerBeeld(g, 'app', g.release, commit, buildAnchor);
+  if (!g.backup) throw new Error('image-scan-mist-het-back-upimage');
+  verifieerBeeld(g.backup, 'backup', g.release, commit, buildAnchor);
 }
 
 function verifieerRunnerMeting(g, meting, trustRoot) {
-  let anker;
-  try { anker = runnerTrust.laad(trustRoot, meting.runnerTrustVersion); }
+  let runner;
+  try { runner = runnerTrust.laad(trustRoot, meting.runnerTrustVersion); }
   catch (e) { throw new Error('runner-trustanker-ongeldig'); }
-  if (g.runnerTrustVersion !== anker.version || g.runnerKeySha256 !== anker.sha256)
+  if (g.runnerTrustVersion !== runner.version || g.runnerKeySha256 !== runner.sha256)
     throw new Error('runner-trustanker-wijkt-af');
   const ongetekend = { ...meting }; delete ongetekend.signature;
-  if (!runnerTrust.verifieer(ongetekend, meting.signature, anker.key))
+  if (!runnerTrust.verifieer(ongetekend, meting.signature, runner.anker))
     throw new Error('runner-handtekening-klopt-niet-bij-gepind-anker');
 }
 
@@ -132,4 +147,4 @@ function geldKeten(rapporten) {
 }
 
 module.exports = { GELD_CONTROLES, MACHINE_CONTROLES, RUNNER_CONTROLES,
-  machineRapport, geldKeten, verifieerImageProvenance, verifieerRunnerMeting };
+  machineRapport, geldKeten, beeldRol, verifieerBeeld, verifieerImageProvenance, verifieerRunnerMeting };

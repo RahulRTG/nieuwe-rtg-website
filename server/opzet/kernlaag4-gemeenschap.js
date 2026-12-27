@@ -48,7 +48,9 @@ module.exports = (kern, hulp) => {
   kern.verbond = require('../kern/verbond')({ db, save, notify, genootschap: kern.genootschap });
   /* Het beraad (B3, kern/beraad/): overleggen en besluiten in een genootschap. Het
      genootschap is de drager; het beraad bezit geen leden. Rahul krijgt ook hier
-     een bevroren leesweergave en nooit de module. */
-  kern.beraad = require('../kern/beraad')({ db, save, codenaamVan: kern.codenaamVan, notify, genootschap: kern.genootschap });
+     een bevroren leesweergave en nooit de module. `merk` haalt de stemmer van zijn
+     stem af (kern/beraad/stembus.js); zonder merk gaat er geen stem in. */
+  kern.beraad = require('../kern/beraad')({ db, save, codenaamVan: kern.codenaamVan, notify, genootschap: kern.genootschap,
+    merk: hulp.accounts.merkVoor });
   kern.beraadAI = require('../kern/beraad/ai')({ lees: require('../kern/beraad/leesweergave').leesweergave({ beraad: kern.beraad }) });
 };

@@ -2,7 +2,6 @@
    leest geen bestanden en accepteert geen handtekening; external-release.js
    verifieert de bytes, sleutels en bewijsrapporten. */
 'use strict';
-const trust = require('./release-trust');
 const machine = require('./external-machine-evidence');
 const FORMAAT = 'rtg-external-release-v3';
 const MAX_DOSSIER_BYTES = 64 * 1024;
@@ -36,10 +35,13 @@ function veiligeBestandsnaam(waarde) {
   return typeof waarde === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(waarde);
 }
 
+/* `opties.domein` komt uit het EVIDENCE-anker van de release en niet uit het
+   dossier. Zonder domein is er niets om tegen te houden, en dan is het nee. */
 function controleerStructuur(dossier, releaseCommit, vereisteControles, opties = {}) {
   if (!dossier || typeof dossier !== 'object' || Array.isArray(dossier) ||
-      dossier.formaat !== FORMAAT || dossier.ondertekenDomein !== trust.ROLES.EVIDENCE.domain ||
-      dossier.geslaagd !== true) return fout('dossier-niet-groen');
+      dossier.formaat !== FORMAAT || dossier.geslaagd !== true) return fout('dossier-niet-groen');
+  if (!opties.domein || dossier.ondertekenDomein !== opties.domein)
+    return fout('ondertekendomein-is-niet:' + (opties.domein || 'onbekend'));
   const commit = String(dossier.commit || '').toLowerCase();
   const verwacht = String(releaseCommit || '').toLowerCase();
   if (!/^[a-f0-9]{40,64}$/.test(commit) || !/^[a-f0-9]{40,64}$/.test(verwacht) || commit !== verwacht)

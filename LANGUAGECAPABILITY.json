@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "startedAt": "2026-12-27T16:50:21.776Z",
   "completedAt": "2026-12-27T16:51:05.525Z",
-  "node": "v22.23.5",
+  "node": "v26.15.0",
   "command": "npm run language:proof",
   "testExitCode": 0,
   "testOutputSha256": "ff8cb1932d4ca7b4b39ceb3e791b2ce46827c61de5647ffb47ba245a597f5eee",
@@ -44,7 +44,7 @@
   },
   "productionReady114Languages": false,
   "scope": "RTG member account portal and shared language loader; mobile Chromium, synthetic input.",
-  "browser": "158.0.8127.88",
+  "browser": "159.0.8154.112",
   "viewport": {
     "width": 390,
     "height": 844

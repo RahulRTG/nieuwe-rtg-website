@@ -94,21 +94,6 @@
       ]
     },
     {
-      "naam": "STANDEN",
-      "betekenissenVanDitWoord": 20,
-      "waar": [
-        "server/bedrijf/ondernemen-werk.js",
-        "server/kern/livinglab/uitleen.js"
-      ],
-      "leden": 8,
-      "voorbeeld": [
-        "vraag",
-        "voorstel",
-        "afgewezen",
-        "bevestigd"
-      ]
-    },
-    {
       "naam": "BANDEN",
       "betekenissenVanDitWoord": 1,
       "waar": [
@@ -457,21 +442,6 @@
       ]
     },
     {
-      "naam": "STANDEN",
-      "betekenissenVanDitWoord": 20,
-      "waar": [
-        "server/kern/gast/verzoek.js",
-        "server/kern/rtfos/ruil.js"
-      ],
-      "leden": 4,
-      "voorbeeld": [
-        "open",
-        "opgepakt",
-        "klaar",
-        "ingetrokken"
-      ]
-    },
-    {
       "naam": "VELDEN",
       "betekenissenVanDitWoord": 14,
       "waar": [
@@ -546,20 +516,6 @@
       ]
     },
     {
-      "naam": "STANDEN",
-      "betekenissenVanDitWoord": 20,
-      "waar": [
-        "server/kern/avond/voorkeuren.js",
-        "server/kern/werkvenster.js"
-      ],
-      "leden": 3,
-      "voorbeeld": [
-        "nooit",
-        "gevraagd",
-        "altijd"
-      ]
-    },
-    {
       "naam": "TEMPO",
       "betekenissenVanDitWoord": 1,
       "waar": [
@@ -585,6 +541,50 @@
         "telefoon",
         "tablet",
         "desktop"
+      ]
+    },
+    {
+      "naam": "STANDEN",
+      "betekenissenVanDitWoord": 21,
+      "waar": [
+        "server/bedrijf/ondernemen-werk.js",
+        "server/kern/livinglab/uitleen.js"
+      ],
+      "leden": 8,
+      "voorbeeld": [
+        "vraag",
+        "voorstel",
+        "afgewezen",
+        "bevestigd"
+      ]
+    },
+    {
+      "naam": "STANDEN",
+      "betekenissenVanDitWoord": 21,
+      "waar": [
+        "server/kern/gast/verzoek.js",
+        "server/kern/rtfos/ruil.js"
+      ],
+      "leden": 4,
+      "voorbeeld": [
+        "open",
+        "opgepakt",
+        "klaar",
+        "ingetrokken"
+      ]
+    },
+    {
+      "naam": "STANDEN",
+      "betekenissenVanDitWoord": 21,
+      "waar": [
+        "server/kern/avond/voorkeuren.js",
+        "server/kern/werkvenster.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "nooit",
+        "gevraagd",
+        "altijd"
       ]
     }
   ],
@@ -1481,252 +1481,6 @@
             "google",
             "teams",
             "zoom"
-          ]
-        }
-      ]
-    },
-    {
-      "naam": "STANDEN",
-      "domeinen": 23,
-      "betekenissen": 20,
-      "hoogsteOverlap": 0.4,
-      "soort": "gemengd",
-      "waar": [
-        {
-          "bestanden": [
-            "server/bedrijf/ondernemen-werk.js",
-            "server/kern/livinglab/uitleen.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "vraag",
-            "voorstel",
-            "afgewezen",
-            "bevestigd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/appstore/toegankelijk.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "in-orde",
-            "blokkeert",
-            "niet-vast-te-stellen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/avond/voorkeuren.js",
-            "server/kern/werkvenster.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "nooit",
-            "gevraagd",
-            "altijd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/beschermzaak/klasse.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "veiligheid",
-            "minimaal",
-            "toestemming",
-            "stabilisatie"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/festival/artiest.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "voornemen",
-            "bevestigd",
-            "afgezegd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/gast/verzoek.js",
-            "server/kern/rtfos/ruil.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "open",
-            "opgepakt",
-            "klaar",
-            "ingetrokken"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/identiteit/vertrouwen.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "onbekend",
-            "kennis",
-            "tweefactor",
-            "bezit"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/knelpunt/index.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "vervuld",
-            "ontbreekt",
-            "onbekend"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/kosten/beleidkaart.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "inbegrepen",
-            "doorbelasten",
-            "rtfoundation",
-            "huis"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/mediaos/leeg.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "muziek",
-            "kijk",
-            "flow",
-            "alles"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/onderneming/regie.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "mens",
-            "na-termijn",
-            "automatisch"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/overheid/btwtoezicht.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "sluit_aan",
-            "wijkt_af",
-            "niet_aangegeven",
-            "alleen_concept"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/payroll/run.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "concept",
-            "gecontroleerd",
-            "manager",
-            "administrateur"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/rahul/stemming.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "gewoon",
-            "blij",
-            "chagrijnig",
-            "moe"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/service/klassen.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "nieuw",
-            "onderzoek",
-            "opgelost",
-            "gesloten"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/taalbeleid.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "geen",
-            "instructie",
-            "volledig"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/tenant/levensloop.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "actief",
-            "opzegging",
-            "bewaring",
-            "vernietigd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/veiligheid/rust.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "thuis",
-            "avond",
-            "slaap",
-            "werk"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/verbond/regels.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "concept",
-            "getekend-a",
-            "getekend-b",
-            "actief"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/school/aanwezigheid.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "aanwezig",
-            "telaat",
-            "afwezig",
-            "ziek"
           ]
         }
       ]
@@ -3868,6 +3622,263 @@
             "ouders",
             "leerlingen",
             "personeel"
+          ]
+        }
+      ]
+    },
+    {
+      "naam": "STANDEN",
+      "domeinen": 24,
+      "betekenissen": 21,
+      "hoogsteOverlap": 0.4,
+      "soort": "gemengd",
+      "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/ondernemen-werk.js",
+            "server/kern/livinglab/uitleen.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "vraag",
+            "voorstel",
+            "afgewezen",
+            "bevestigd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/appstore/toegankelijk.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "in-orde",
+            "blokkeert",
+            "niet-vast-te-stellen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/avond/voorkeuren.js",
+            "server/kern/werkvenster.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "nooit",
+            "gevraagd",
+            "altijd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/beschermzaak/klasse.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "veiligheid",
+            "minimaal",
+            "toestemming",
+            "stabilisatie"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/festival/artiest.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "voornemen",
+            "bevestigd",
+            "afgezegd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/gast/verzoek.js",
+            "server/kern/rtfos/ruil.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "open",
+            "opgepakt",
+            "klaar",
+            "ingetrokken"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/identiteit/vertrouwen.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "onbekend",
+            "kennis",
+            "tweefactor",
+            "bezit"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/knelpunt/index.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "vervuld",
+            "ontbreekt",
+            "onbekend"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/kosten/beleidkaart.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "inbegrepen",
+            "doorbelasten",
+            "rtfoundation",
+            "huis"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/mediaos/leeg.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "muziek",
+            "kijk",
+            "flow",
+            "alles"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/onderneming/regie.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "mens",
+            "na-termijn",
+            "automatisch"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/overheid/btwtoezicht.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "sluit_aan",
+            "wijkt_af",
+            "niet_aangegeven",
+            "alleen_concept"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/payroll/run.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "concept",
+            "gecontroleerd",
+            "manager",
+            "administrateur"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/rahul/stemming.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "gewoon",
+            "blij",
+            "chagrijnig",
+            "moe"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/service/klassen.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "nieuw",
+            "onderzoek",
+            "opgelost",
+            "gesloten"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/taalbeleid.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "geen",
+            "instructie",
+            "volledig"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/tenant/levensloop.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "actief",
+            "opzegging",
+            "bewaring",
+            "vernietigd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/veiligheid/rust.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "thuis",
+            "avond",
+            "slaap",
+            "werk"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/verbond/regels.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "concept",
+            "getekend-a",
+            "getekend-b",
+            "actief"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/lib/tls-beleid.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "voorkeur",
+            "eis",
+            "klassiek"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/school/aanwezigheid.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "aanwezig",
+            "telaat",
+            "afwezig",
+            "ziek"
           ]
         }
       ]

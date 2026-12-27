@@ -6,7 +6,7 @@
 
    MUTATIES GEZIEN ZAKKEN (elk een keer gedraaid, daarna teruggezet):
    (a) ronde.js stem(): de standcontrole `r.stand !== 'stemmen'` weggehaald -- toets 2 zakt;
-   (b) ronde.js zetVoorstel(): `r.stemmen = {}` weggehaald -- toets 3 zakt;
+   (b) ronde.js zetVoorstel(): `stembus.leeg()` weggehaald -- toets 3 zakt;
    (c) zicht.js uitslagZicht(): de kleine-groepsgrens weggehaald -- toets 5 zakt;
    (d) zicht.js: `mijnStem` vervangen door de hele `stemmen`-kaart -- toets 6 zakt;
    (e) index.js sluit(): de herhaling-tak weggehaald -- toets 4 zakt (409 en geen herhaling);
@@ -24,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const keten = require('../server/lib/keten');
+const { merk } = require('./lib/merk-proef');
 
 const WORTEL = path.join(__dirname, '..');
 const MAP = path.join(WORTEL, 'server/kern/beraad');
@@ -38,7 +39,7 @@ function wereld() {
   const codenaamVan = (k) => 'Codenaam-' + k;
   const genootschap = require('../server/kern/genootschap')({ db, save() {}, codenaamVan, keyVanCodenaam: null, notify });
   let klok = Date.parse('2026-10-11T10:00:00Z');
-  const beraad = require('../server/kern/beraad')({ db, save() {}, codenaamVan, notify, genootschap, nu: () => klok++ });
+  const beraad = require('../server/kern/beraad')({ db, save() {}, codenaamVan, notify, genootschap, merk, nu: () => klok++ });
   const gr = genootschap.richtOp({ key: 'a' }, { naam: 'De Proefkring', soort: 'openbaar' }).groep;
   const sess = (key) => ({ key });
   const lid = (key) => { genootschap.tredBinnen(sess(key), gr.id); return sess(key); };

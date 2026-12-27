@@ -54,13 +54,15 @@ besluit dat dit huis al heeft genomen; die staan in par. 2 en 5 met de reden.
 | Step-up op bezit (12) | `server/kern/zwaarbewijs.js` — verse passkey per zware handeling, terugval nooit stil (kritieke melding), `passkey-weg` zit zelf in de zware lijst | **staat, 6 routes** |
 | Intrekking wint (Wet 7) | `server/pgaccounts-intrekking.js` — outbox met SHA-256-vinger, rij verdwijnt pas nadat Redis de vervalsleutel atomisch heeft gezet én gepubliceerd | **staat** |
 | Security fault injection (19) | `scripts/sabotage.js` (zet de handhaver van een wet uit en eist rood) + `server/lib/verraad.js` (4 ingebouwd, 5 voornemen) + `server/opzet/liegpoort.js` | **staat, verkeerd gericht** |
-| Supply chain (22) | `scripts/imageherkomst.js` — SBOM (CycloneDX 1.5) uit het image zelf, Ed25519-handtekening die stuklijst, image-digest en bron bindt; `scripts/release-bewijs.js` hasht de bron | **staat, geen transparantielogboek** |
+| Supply chain (22) | `scripts/imageherkomst.js` — SBOM (CycloneDX 1.5) uit het image zelf, een handtekening die stuklijst, image-digest en bron bindt (Ed25519; met een tweede anker ook ML-DSA-87, `deploy/TRUST.md`); `scripts/release-bewijs.js` hasht de bron | **staat, geen transparantielogboek** |
 
-**Wat werkelijk vanaf nul begint zijn er drie**, en dat is een korte lijst:
+**Wat werkelijk vanaf nul begint zijn er twee**, en dat is een korte lijst:
 kortlevende workload-identiteit (par. 6 — mTLS en een interne CA staan er wél,
-zie par. 4), lokvermogens (par. 15) en de cryptografie-inventaris (par. 24). De
-overlevingsmeter stond ook in dit rijtje en is er sinds 8 september 2026 uit:
-`scripts/overleving.js` draait, ijkt zichzelf en hangt in CI.
+zie par. 4) en lokvermogens (par. 15). Twee andere stonden ook in dit rijtje en
+zijn eruit: de overlevingsmeter sinds 8 september 2026 (`scripts/overleving.js`
+draait, ijkt zichzelf en hangt in CI) en de cryptografie-inventaris (par. 24)
+sinds 22 december 2026 (`CRYPTOGRAFIE.json` met een eigen regel in de keuring,
+zie het slot van par. 6).
 
 ## 2. Vier namen zijn bezet, en één begrip botst
 
@@ -341,7 +343,7 @@ De prijs staat erbij waar hij gemeten is; waar hij niet gemeten is, staat dat er
 | **P2** | `scripts/overleving.js` → `OVERLEVING.json` | de lat uit par. 4 wordt pas echt als hij kan zakken | middel |
 | **P2** | Workload-identiteit voor diensten en agents | één gelekte omgevingsvariabele = maanden toegang | groot |
 | **P2** | Lokvermogens + intrekking van de tokenfamilie | detectie die AI-agents juist wél raakt | middel |
-| **P3** | `CRYPTOGRAFIE.json` (inventaris) en crypto-agility | zonder inventaris is PQC-migratie onbestuurbaar | zie hieronder |
+| **P3** | `CRYPTOGRAFIE.json` (inventaris) en crypto-agility | zonder inventaris is PQC-migratie onbestuurbaar | de inventaris is gebouwd en laat de keuring zakken op een onbekend gebruik; van de overstap zijn de back-up, de eigen TLS-lijnen en het auditanker gedaan; de rest staat op volgorde hieronder |
 | **P3** | Productie accepteert alleen artefacten met een kloppende keten | SBOM en handtekening staan al; de acceptatiekant niet | klein |
 | **Extern** | Onafhankelijke pentest vóór livegang van geld en identiteit | `scripts/aanval.js` zegt het zelf: *je zoekt niet naar de aanname die je niet weet dat je hebt* | inkoop |
 
@@ -365,15 +367,73 @@ uitgeeft, waar het staat en hoe het wordt ingetrokken.
 betekenissen — `kern/stuur/`, `kern/fiscaal/gateway/`, `kern/stadsweefsel/` en
 `kern/command/toegang.js`. Dat is er één meer dan par. 2 vermeldt.)*
 
-**Over de cryptografie-inventaris, eerlijk over de graad.** Een ruwe lexicale
-telling over `server/` geeft vandaag: RSA 210 treffers, SHA-256 250, scrypt 58,
-Ed25519 17, ES256 16, AES-256-GCM 9, en aan de staart SHA-1 7 en MD5 1. Dat is
-graad **vermoed** en geen inventaris: een grep raakt commentaar, woordenlijsten
-en toetsen net zo goed als echt gebruik. Precies daarom is `CRYPTOGRAFIE.json`
-het werk — algoritme, doel, gegevensklasse, plaats, rotatie, eigenaar,
-PQC-pad — en niet een zin in dit document. De staartwaarden (SHA-1, MD5) horen
-als eerste te worden nagekeken: als ze ergens iets *authenticeren* is dat een
-bevinding, en als ze een cachesleutel maken is het niets.
+**Over de cryptografie-inventaris: wat er sinds 22 december 2026 staat.** Hier
+stond een ruwe lexicale telling over `server/` (RSA 210 treffers, SHA-256 250,
+SHA-1 7, MD5 1), en een grep raakt commentaar, woordenlijsten en toetsen net zo
+goed als echt gebruik. Die telling is vervangen door `CRYPTOGRAFIE.json`, dat uit
+twee helften bestaat die met opzet in twee bestanden wonen:
+
+- **De vondsten.** `scripts/lib/crypto-inventaris.js` ontleedt de bron van
+  server, browser en gereedschap, en leest shell, Dockerfile, compose en
+  workflows per opdracht. De Rust-bron leest hij als tekst. Elk algoritme heeft
+  één klasse: kwantumkwetsbaar, post-kwantum, hybride, symmetrisch, hash of
+  verouderd. Een aanroep waarvan het sleuteltype niet in de bron staat, telt
+  apart en krijgt geen gok.
+- **Het oordeel.** `scripts/lib/cryptografie-indeling.js` wordt met de hand
+  bijgehouden: per soort gebruik het doel, de dreiging, de fase en wat er moet
+  gebeuren. De dreiging is nu opnemen en later lezen, later vervalsen, of
+  vastgelegd door een protocol van buiten. Het register opnieuw maken verandert
+  daar niets aan.
+
+Regel 79 van `scripts/check.js` legt ze op elkaar. Hij zakt als een bestand
+kwantumkwetsbare of verouderde cryptografie gebruikt die geen regel in de
+indeling dekt, als een regel iets dekt dat er niet meer is, als iets hybride heet
+zonder post-kwantumhelft in de bron, en als het register achterloopt. Opnieuw
+maken is één opdracht, `npm run cryptografie`; de totalen per klasse geeft
+`npm run cryptografie:rapport`.
+
+**De staart is nagekeken: één bevinding.** SHA-1 en MD5 beveiligen op drie
+plekken echt iets. Twee daarvan liggen vast in een protocol van buiten en steunen
+op een geheim: de codes van een authenticator-app (TOTP) en de inlog op de
+belrelay (TURN). De derde was de bevinding: de PostgreSQL-client meldde zich met
+MD5 aan zodra een server daarom vroeg. Sinds 27 december 2026 kiest de client zelf,
+en in productie is dat alleen SCRAM-SHA-256. De rest zijn
+cachesleutels en andere kenmerken zonder beveiligingsdoel, de nummers van git, en
+twee namen in een tabel die op SHA-256 uitkomt. Een SAML-antwoord met een
+SHA-1-handtekening wordt geweigerd, en de indeling houdt vast dat dat zo blijft.
+
+**Wat het nog niet is.** De indeling is door een AI-agent opgesteld uit een audit
+en de code; een mens met verstand van cryptografie heeft haar nog niet beoordeeld.
+Van wat hier gevraagd werd staan algoritme, doel, plaats en pad erin;
+gegevensklasse, rotatie en eigenaar van de sleutel niet. Een vondst is een plek
+in de bron en geen bewijs dat die code draait, en `cryptografischeDekkingBewezen`
+blijft daarom `false`. Buiten beeld blijven de bibliotheken onder Node en Rust,
+wat TLS onderweg echt afspreekt, en sleutels die buiten de repository zijn
+gemaakt; het register noemt ze onder `nietGemeten`.
+
+**De volgorde van de overstap.** Per gebruik staat de stap in het register; dit is
+de volgorde, en hij staat alleen hier. Voorop gaat wat vandaag al schade doet:
+verkeer en kopieën die iemand nu opslaat om later te openen. Een handtekening is pas
+in gevaar als er zo'n machine is, maar een publieke sleutel die jaren vastligt, moet
+eerder om.
+
+| | Stap | Toestand op 27 december 2026 | Wie |
+|---|---|---|---|
+| 1 | De back-up buiten de deur | gebouwd: RSA met ML-KEM-1024 eromheen, het manifest met twee handtekeningen | eigenaar: de sleutelceremonie; zonder weigert de uitrol |
+| 2 | Lijnen tussen eigen diensten | gebouwd: hybride of geen verbinding, op een lijst met uitzonderingen na | eigenaar: die lijst leeg houden |
+| 3 | De voordeur en lijnen naar anderen | gebouwd: hybride voor wie het kan, een klassieke lijn naar buiten komt in het log | eigenaar: na de uitrol de publieke proef draaien, ook door tunnel en proxy heen |
+| 4 | Het auditanker | gebouwd: alleen met twee handtekeningen | eigenaar: twee sleutelparen en twee bewaarplekken |
+| 5 | Releases, bewijsstukken en promoties | de code staat klaar, de tweede sleutel per rol ontbreekt | eigenaar: `deploy/TRUST.md`, vóór de eerste uitrol |
+| 6 | Sleutels vervangen zonder gegevens te verliezen | gebouwd voor opslag, kluis en sessies | beheer: `DATALEK.md` stap 1 een keer oefenen |
+| 7 | Het oudere ankerblok, het modelmanifest, de RTG Zegel | gepland: nog Ed25519 alleen | bouwen; voor de Zegel eerst besluiten, want de handtekening past niet in een leesbare QR |
+| 8 | De database en Redis | wacht op een databaseserver met OpenSSL 3.5; tot dan op het interne netwerk | mee met de volgende hoofdversie van PostgreSQL |
+| 9 | Passkeys, certificaten, bellen, pushmeldingen, inloggen via een provider | gebonden aan een protocol van buiten | volgen; RTG kan dit niet alleen |
+
+Bij elke stap hoort dezelfde grens: de samenstelling van de twee helften is door geen
+onafhankelijke cryptograaf beoordeeld, en geen proef hier bewijst dat iets bestand is
+tegen een machine die nog niet bestaat. Wat er wel is, zijn proeven dat de zwakke
+helft alleen niet genoeg is en dat er geen stille weg terug bestaat. Wat het kost
+staat in `PRESTATIES.md`.
 
 ## 7. Wat er bewust niet komt
 
@@ -483,7 +543,7 @@ beoordeling. Daarmee blijft grens 2 hierboven staan zoals hij staat.
 | **1. Uitvoering** (intentie → identiteit → bevoegdheid → risico → uitvoering → bewijs → verificatie) | `kern/stuur/goedkeuring.js`, `kern/zwaarbewijs.js`, `opzet/kritiekspoor.js` (geen auditregel betekent 503), `kern/agentteken.js`, `kern/command/transactie-poorten.js`, `kern/frictie/` + `bodem.js` | 2714 muterende routes zonder motoras; `mandaat.js` heeft 0 aanroepers (par. 6); `herkomst.js` bijt niet; het intentiebewijs is niet cryptografisch (wet 8) | 2 |
 | **2. Aanval** (signaal → correlatie → hypothese → bewijs → begrenzing → onderzoek → herstel) | `server/beveiliging.js` + de noodremladder, `kern/schild.js`, `kern/wacht/`, `kern/incidentcontrole.js` (vijf standen, exact herstel, het journaal wordt verzegeld bij het omschakelen), `kern/beschermstand.js` | Correlatie over meerdere verzoeken bestaat niet. Samenvoegen gaat alleen per soort en bron binnen twee minuten, en `X-RTG-Correlation` volgt één verzoek | 3 |
 | **3. Evolutie** (incident → patroon → reproductie → voorstel → tegenproef → uitrol → meting → nieuwe uitgangspositie) | `scripts/tegenvoorbeeld.js`, `scripts/lib/divergentie.js`, `herhaalpakket.js`, `sabotage.js`, `aanval.js`, `overleving.js`, de uitrol-canary, `middleware/schorspoort.js` | Immuniteit is nog handwerk (`BEWIJSLUS.md` par. 6a); de criticus die andere invoer krijgt is een besluit en nog geen code (`AUTONOMIE.md`) | 4 |
-| **4. Integriteit van de verdediging** | `lib/auditwacht.js` (bij de start en elke 5 min), het Ed25519-anker buiten de database, `kern/auditboek/`, SEC-LOCK-001..004 (alle vier `raak`), de noodrem gaat alleen uit door de eigenaar met passkey | Zie par. 9: er is geen alarm voor een stille sensor, acht gecatalogiseerde gebeurtenissen hebben geen schrijver, en geen enkele uitrol meet buitensluiting | 1 |
+| **4. Integriteit van de verdediging** | `lib/auditwacht.js` (bij de start en elke 5 min), het ankerblok van de oudere sporen buiten de database (`lib/ankerzegel.js`, alleen Ed25519), `kern/auditboek/` (elk anker met Ed25519 én ML-DSA-87; de sleutels zijn er nog niet), SEC-LOCK-001..004 (alle vier `raak`), de noodrem gaat alleen uit door de eigenaar met passkey | Zie par. 9: er is geen alarm voor een stille sensor, acht gecatalogiseerde gebeurtenissen hebben geen schrijver, en geen enkele uitrol meet buitensluiting | 1 |
 | *Afsluiting* | de vijf instrumenten uit 8a punt 3 | Er is geen proef die ze samen draait, en geen onafhankelijke uitvoerder | 5 |
 
 ### 8c. De volgorde

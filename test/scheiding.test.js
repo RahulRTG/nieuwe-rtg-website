@@ -384,7 +384,7 @@ test('elke routehandler die een id uit het verzoek pakt, noemt ook de sessie', (
     /* (c) de terugkeer van een identiteitsprovider. Hier IS er per definitie nog
        geen sessie: de provider stuurt de browser van de bezoeker hierheen met
        een code, en pas daarna wordt er ingelogd. De poort is de `state`: die is
-       versleuteld en ondertekend met de kluissleutel (server/sso/staat.js), dus
+       versleuteld en ondertekend met een eigen sleutel (server/sso/staat.js), dus
        niemand anders kan er een maken of hem wijzigen. Uit die state komt de
        koppeling, de nonce en de PKCE-verifier; klopt hij niet, dan gebeurt er
        niets. Een auth-middleware ervoor zetten zou inloggen onmogelijk maken. */

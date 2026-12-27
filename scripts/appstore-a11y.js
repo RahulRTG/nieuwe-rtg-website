@@ -31,6 +31,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { extern } = require('../server/lib/haal');
 
 const WORTEL = path.join(__dirname, '..');
 const rtg = require('./rtg');
@@ -48,7 +49,7 @@ const DATA = arg('data', process.env.RTG_DATA_DIR || path.join(WORTEL, 'server',
 async function api(pad, body, token) {
   const koppen = { 'Content-Type': 'application/json' };
   if (token) koppen.Authorization = 'Bearer ' + token;
-  const r = await fetch(SERVER + pad, { method: 'POST', headers: koppen, body: JSON.stringify(body || {}) });
+  const r = await extern(SERVER + pad, { method: 'POST', headers: koppen, body: JSON.stringify(body || {}) });
   const d = await r.json().catch(() => ({}));
   return { status: r.status, body: d };
 }

@@ -7032,17 +7032,6 @@
  },
  "perRoute": [
   {
-   "sleutel": "POST /api/aanmeld/start",
-   "bestand": "server/routes/aanmeldgesprek.js:65",
-   "staat": "openbaar",
-   "reden": "het aanmeldgesprek begint voor er een account is; rem van 40 berichten per minuut per ip"
-  },
-  {
-   "sleutel": "POST /api/aanmeld/zeg",
-   "bestand": "server/routes/aanmeldgesprek.js:72",
-   "staat": "eigenControle"
-  },
-  {
    "sleutel": "POST /api/aanmelding/aanvraag",
    "bestand": "server/routes/aanmeldingen/aanvraag.js:17",
    "staat": "openbaar",
@@ -9494,34 +9483,10 @@
    "wacht": "personeelVan"
   },
   {
-   "sleutel": "POST /api/foundation/school/peiling/maak",
-   "bestand": "server/school/peiling.js:56",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/foundation/school/peiling/mijn",
-   "bestand": "server/school/peiling-antwoord.js:20",
-   "staat": "bewaakt",
-   "wacht": "gezinSessie"
-  },
-  {
    "sleutel": "POST /api/foundation/school/peiling/mijn-personeel",
    "bestand": "server/school/peiling-antwoord.js:75",
    "staat": "bewaakt",
    "wacht": "personeelVan"
-  },
-  {
-   "sleutel": "POST /api/foundation/school/peiling/sluit",
-   "bestand": "server/school/peiling.js:76",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/foundation/school/peiling/uitslag",
-   "bestand": "server/school/peiling.js:85",
-   "staat": "bewaakt",
-   "wacht": "poort"
   },
   {
    "sleutel": "POST /api/foundation/school/personeel/aanmeld",
@@ -9946,20 +9911,8 @@
    "wacht": "poort"
   },
   {
-   "sleutel": "POST /api/foundation/school/webhook/proef",
-   "bestand": "server/school/webhook.js:108",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
    "sleutel": "POST /api/foundation/school/webhook/weg",
    "bestand": "server/school/koppelingen.js:95",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/foundation/school/webhook/wek",
-   "bestand": "server/school/webhook.js:121",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -11044,6 +10997,53 @@
    "bestand": "server/opzet/zegelroutes.js:32",
    "staat": "openbaar",
    "reden": "controleert een handtekening; het bewijs zit in het verzoek"
+  },
+  {
+   "sleutel": "POST /api/aanmeld/start",
+   "bestand": "server/routes/aanmeldgesprek.js:67",
+   "staat": "openbaar",
+   "reden": "het aanmeldgesprek begint voor er een account is; rem van 40 berichten per minuut per ip"
+  },
+  {
+   "sleutel": "POST /api/aanmeld/zeg",
+   "bestand": "server/routes/aanmeldgesprek.js:74",
+   "staat": "eigenControle"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/peiling/maak",
+   "bestand": "server/school/peiling.js:58",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/peiling/mijn",
+   "bestand": "server/school/peiling-antwoord.js:22",
+   "staat": "bewaakt",
+   "wacht": "gezinSessie"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/peiling/sluit",
+   "bestand": "server/school/peiling.js:78",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/peiling/uitslag",
+   "bestand": "server/school/peiling.js:88",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/webhook/proef",
+   "bestand": "server/school/webhook.js:110",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/webhook/wek",
+   "bestand": "server/school/webhook.js:123",
+   "staat": "bewaakt",
+   "wacht": "poort"
   }
  ]
 }

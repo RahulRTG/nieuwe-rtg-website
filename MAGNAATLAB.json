@@ -7,7 +7,7 @@
     "magnaat": {
       "modules": 142,
       "regels": 0,
-      "raaktKern": 6
+      "raaktKern": 8
     },
     "hospitality": {
       "modules": 3,
@@ -15,9 +15,9 @@
       "raaktKern": 0
     }
   },
-  "requiresTotaal": 361,
-  "geraakteKernmodules": 6,
-  "geraakteKernDomeinen": 5,
+  "requiresTotaal": 363,
+  "geraakteKernmodules": 8,
+  "geraakteKernDomeinen": 6,
   "bereikPct": 1,
   "modulesDiePratenNaarBuiten": 0,
   "kruisWereldAanroepen": 3,
@@ -53,6 +53,20 @@
       "doel": "server/kern/bestuursroutes",
       "door": [
         "server/kern/magnaat-dekkingsmatrix.js"
+      ],
+      "aantal": 1
+    },
+    {
+      "doel": "server/lib/losvolgorde",
+      "door": [
+        "server/kern/magnaat-leven/oordeel.js"
+      ],
+      "aantal": 1
+    },
+    {
+      "doel": "server/lib/haal",
+      "door": [
+        "server/kern/magnaat-motorklant.js"
       ],
       "aantal": 1
     },

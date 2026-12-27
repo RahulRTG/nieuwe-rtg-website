@@ -25,6 +25,7 @@
 
 const fs = require('node:fs');
 const { relayGesprek } = require('./lib/relaygesprek');
+const { extern } = require('../server/lib/haal');
 
 function args(argv) {
   const uit = {};
@@ -33,7 +34,7 @@ function args(argv) {
 }
 
 async function json(url, opties) {
-  const r = await fetch(url, opties);
+  const r = await extern(url, opties);
   let body = null; try { body = await r.json(); } catch (e) {}
   return { status: r.status, cache: r.headers.get('cache-control'), body };
 }

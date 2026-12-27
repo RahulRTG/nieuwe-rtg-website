@@ -6,6 +6,7 @@ const S = require('./state');
 const staff = require('./staff');
 const users = require('./users');
 const mirror = require('./mirror');
+const naam = require('./staff-naam');
 const bezig = new Map();
 const fout = tekst => Object.assign(new Error(tekst), { status: 409 });
 
@@ -19,7 +20,7 @@ function bestaande(rijen, verwacht) {
   return actief[0] || null;
 }
 function lokaal(code, lid) {
-  return S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND member_id = ? ORDER BY id').all(code, lid);
+  return S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND member_id = ? ORDER BY id').all(code, lid).map(naam.open);
 }
 function maak(g) {
   controleLid(g.memberId);
@@ -41,7 +42,7 @@ async function werk(g) {
   }
   if (!require('./duurzaamheid').gesloten())
     throw Object.assign(new Error('Automatische provisioning vereist de transactionele PostgreSQL-accountgrens.'), { status: 503 });
-  const vers = () => mirror.leesStaffVanLidVers(g.supplierCode, g.memberId);
+  const vers = async () => (await mirror.leesStaffVanLidVers(g.supplierCode, g.memberId)).map(naam.open);
   let oud = bestaande(await vers(), g.verwachtStaffId);
   if (oud) return oud;
   try {

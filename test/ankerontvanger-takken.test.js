@@ -1,7 +1,8 @@
 /* De ankerontvanger (scripts/ankerontvanger.js), los van de ankerketen: elke
    weigering van neemAan (geen blok, niet of fout getekend, een andere sleutel
    dan de vastgepinde of ingestelde, een teruggang, een herzegeling die niets
-   verklaart) en de HTTP-kant (bearer, 404 voor "nog niets", geen json). De
+   verklaart) en de HTTP-kant (bearer, tijdvast vergeleken; 404 voor "nog niets",
+   geen json). De
    blokken worden hier zelf getekend; de ontvanger luistert alleen op
    127.0.0.1 en schrijft in een tijdelijke map. */
 'use strict';
@@ -186,6 +187,28 @@ test('HTTP: bearer verplicht, 404 zolang er niets ligt, json verplicht, onbekend
     assert.equal((await fetch(basis + '/iets', { headers: kop })).status, 404);
     assert.equal((await fetch(basis + '/anker', { headers: kop })).status, 404, 'GET op /anker bestaat niet');
   } finally { await new Promise(r => o.server.close(r)); }
+});
+
+/* De tijd zelf meten is op een gedeelde machine geen toets. Wat wel vaststaat: elke
+   poging, ook een lege of een veel te lange, loopt langs timingSafeEqual met twee
+   keer 32 bytes. De telling geeft de aanroep door aan de echte functie. */
+test('HTTP: de sleutel wordt tijdvast vergeleken, wat er ook wordt aangeboden', async () => {
+  const sleutel = crypto.randomBytes(32).toString('hex');
+  const o = maakOntvanger({ map: nieuweMap(), sleutel });
+  const basis = await luister(o);
+  const echt = crypto.timingSafeEqual, gezien = [];
+  crypto.timingSafeEqual = (a, b) => { gezien.push([a.length, b.length]); return echt(a, b); };
+  try {
+    const pogingen = [null, '', 'Bearer', 'Bearer ', sleutel, 'bearer ' + sleutel, 'Bearer ' + sleutel.slice(0, -1),
+      'Bearer ' + sleutel.slice(0, -1) + (sleutel.endsWith('0') ? '1' : '0'), 'Bearer ' + sleutel + '0', 'Bearer ' + 'a'.repeat(4000), 'Basic ' + sleutel];
+    for (const p of pogingen) {
+      const r = await fetch(basis + '/anker/laatste', { headers: p == null ? {} : { authorization: p } });
+      assert.equal(r.status, 401, 'geweigerd: ' + String(p).slice(0, 20));
+      assert.deepEqual(await r.json(), { error: 'sleutel ontbreekt of klopt niet' });
+    }
+    assert.equal((await fetch(basis + '/anker/laatste', { headers: { authorization: 'Bearer ' + sleutel } })).status, 404, 'de goede sleutel komt erdoor');
+    assert.deepEqual(gezien, Array(pogingen.length + 1).fill([32, 32]));
+  } finally { crypto.timingSafeEqual = echt; await new Promise(r => o.server.close(r)); }
 });
 
 test('HTTP zonder ingestelde sleutel laat iedereen lezen', async () => {

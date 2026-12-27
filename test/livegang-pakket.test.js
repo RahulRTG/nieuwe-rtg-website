@@ -7,6 +7,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { zonderBootstrap } = require('../scripts/eigenaar-claim');
 const { bereidVoor } = require('../scripts/motor-initialisatie');
+const { maakBackupsleutels } = require('./lib/backupsleutels-fixture');
 
 const ROOT = path.join(__dirname, '..');
 const lees = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -58,7 +59,8 @@ test('live-compose ontsluit native HTTPS en schermt herstel af', () => {
 });
 
 test('live-, motorinit-, herstel- en backupscript zijn geldige shell en herstel is dubbel bevestigd', () => {
-  for (const bestand of ['scripts/docker/live.sh', 'scripts/docker/motor-init.sh', 'scripts/docker/herstel.sh', 'scripts/docker/backup.sh']) {
+  for (const bestand of ['live.sh', 'motor-init.sh', 'herstel.sh', 'backup.sh', 'backup-envelop.sh', 'backup-controle.sh',
+    'backup-sleutel.sh'].map(naam => 'scripts/docker/' + naam)) {
     const r = spawnSync('sh', ['-n', path.join(ROOT, bestand)], { encoding: 'utf8' });
     assert.equal(r.status, 0, bestand + ': ' + r.stderr);
   }
@@ -66,7 +68,9 @@ test('live-, motorinit-, herstel- en backupscript zijn geldige shell en herstel 
   assert.match(herstel, /HERSTEL-\$RTG_RESTORE_STAMP/);
   assert.match(herstel, /sha256sum -c/);
   assert.match(herstel, /pg_restore --exit-on-error/);
-  assert.match(herstel, /! -name backups/);
+  // Wat blijft staan en wat opzij gaat, bewijst test/backupketen.test.js.
+  assert.doesNotMatch(herstel, /find \/app-data[^\n]*-exec rm/,
+    'een herstel wist niet de hele datamap: sleutels en filmpjes zitten in geen enkele set en komen niet terug');
   assert.match(herstel, /onveilig bestandstype in app-archief/);
   assert.ok(herstel.indexOf('tar -tvzf "$app"') < herstel.indexOf('tar -xzf "$app"'),
     'links en speciale bestandstypen worden vóór extractie geweigerd');
@@ -93,6 +97,19 @@ test('live-, motorinit-, herstel- en backupscript zijn geldige shell en herstel 
     'direct --sluit-offline weigert zonder duurzaam readbackbewijs');
   assert.match(eigenaarClaim, /servername: domein/);
   assert.doesNotMatch(eigenaarClaim, /rejectUnauthorized\s*:\s*false/);
+});
+
+test('de publieke opstelling is hybride tenzij iemand met zoveel woorden klassiek kiest', () => {
+  const live = lees('docker-compose.live.yml');
+  const dienst = naam => live.match(new RegExp('^  ' + naam + ':\\n[\\s\\S]*?(?=^  [a-z]+:\\n|^[a-z]+:\\n)', 'm'))[0];
+  assert.match(dienst('backup'), /RTG_BACKUP_ENVELOP: \$\{RTG_BACKUP_ENVELOP:-hybride\}/);
+  assert.match(dienst('herstel'), /RTG_RESTORE_ENVELOP: \$\{RTG_RESTORE_ENVELOP:-hybride\}/);
+  // Zonder opgave ziet de container /dev/null; het script weigert dan, en er komt nooit stil iets klassieks.
+  for (const [naam, sleutel, plek] of [['backup', 'RTG_BACKUP_KEYS_HOST_DIR', '/run/rtg-sleutelmap'], ['backup', 'RTG_BACKUP_SIGN_HOST_DIR', '/run/rtg-teken'],
+    ['herstel', 'RTG_RESTORE_HOLDERS_HOST_DIR', '/run/rtg-houders'], ['herstel', 'RTG_RESTORE_SLEUTELSET_HOST_DIR', '/run/rtg-sleutelset']])
+    assert.ok(dienst(naam).includes('- ${' + sleutel + ':-/dev/null}:' + plek + ':ro'), naam + ' krijgt ' + sleutel + ' alleen-lezen');
+  // De back-upserver ondertekent, maar kan zijn eigen back-ups niet openen.
+  assert.doesNotMatch(dienst('backup'), /PRIVATE_KEY|HOLDERS|SLEUTELSET_HOST/);
 });
 
 test('de offline back-upsleutel kan een AES-GCM CMS-set echt openen', () => {
@@ -180,16 +197,15 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
        latere go-live-proeven moeten deze S3- en alarmuitgangen werkelijk
        aanraken voordat een release READY kan worden. */
     /* Het auditboek eist in PostgreSQL-productie twee externe ankerbestemmingen en
-       een publieke ankersleutel (server/config/productie-auditboek.js): ook dat
+       twee publieke ankersleutels (server/config/productie-auditboek.js): ook dat
        zijn uitgangen die de eigenaar levert, dus de fixture geeft er testdoelen aan.
-       De sleutel is een wegwerpexemplaar; alleen het bestaan van een PEM wordt gekeurd. */
-    const ankerPub = path.join(tmp, 'audit-anker.pub');
-    fs.writeFileSync(ankerPub, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+       De sleutels zijn wegwerpexemplaren; de keuring leest ze echt. */
+    const ankerPub = require('./lib/auditanker-sleutels').publiekeEnv(tmp);
     fs.appendFileSync(envPad, [
       'RTG_ANKERPOST_URL=https://anker.voorbeeld.test/',
       'ERR_WEBHOOK_URL=https://alarm.example.test/rtg',
       'RTG_AUDIT_ANKER_DIRS=/srv/anker-a,/srv/anker-b',
-      'RTG_AUDIT_ANKER_PUBLIC_KEY_FILE=' + ankerPub,
+      ...Object.entries(ankerPub).map(([naam, pad]) => naam + '=' + pad),
       'RTG_MEDIA_BACKEND=s3',
       'RTG_MEDIA_S3_BUCKET=rtg-productie-media',
       'RTG_MEDIA_S3_KEY=fixture-access-key',
@@ -218,12 +234,14 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
     fs.mkdirSync(backupDir); fs.mkdirSync(offsiteDir);
     const sleutel = spawnSync('sh', [path.join(ROOT, 'scripts/docker/backup-sleutel.sh'), privateKey, publicCert], { encoding: 'utf8' });
     assert.equal(sleutel.status, 0, sleutel.stderr);
+    const { live: sleutelregels } = maakBackupsleutels(path.join(tmp, 'ceremonie'));
     const livePad = path.join(tmp, 'live.env');
     fs.writeFileSync(livePad, [
       'RTG_PUBLISH_HOST=0.0.0.0', 'RTG_PUBLISH_PORT=443', 'RTG_CONTAINER_PORT=443',
       'RTG_PAPIEREN_HOST_DIR=' + path.dirname(papierenPad),
       'RTG_BACKUP_HOST_DIR=' + backupDir, 'RTG_BACKUP_OFFSITE_HOST_DIR=' + offsiteDir,
       'RTG_BACKUP_OFFSITE_IMMUTABLE=1', 'RTG_BACKUP_PUBLIC_CERT_FILE=' + publicCert,
+      ...Object.entries(sleutelregels).map(([naam, waarde]) => naam + '=' + waarde),
       'RTG_IMAGE=rtg-app:live', ''
     ].join('\n'), { mode: 0o600 });
     const keur = spawnSync(process.execPath, [path.join(ROOT, 'scripts/docker/controle.js'), '--publiek'], {
@@ -232,7 +250,17 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
         RTG_MOTOR_STATE_KEY_SECRET_FILE: motorSleutelPad, RTG_LIVE_ENV_FILE: livePad }
     });
     assert.equal(keur.status, 0, keur.stdout + keur.stderr);
-    assert.match(keur.stdout, /versleutelde en off-site back-ups zijn afgedwongen/);
+    assert.match(keur.stdout, /hybride versleutelde en off-site back-ups zijn afgedwongen/);
+    // De keuring is aangesloten: met alleen het klassieke certificaat komt een server niet live.
+    const klassiekPad = path.join(tmp, 'live-klassiek.env');
+    fs.writeFileSync(klassiekPad, fs.readFileSync(livePad, 'utf8') + 'RTG_BACKUP_ENVELOP=klassiek\n', { mode: 0o600 });
+    const klassiek = spawnSync(process.execPath, [path.join(ROOT, 'scripts/docker/controle.js'), '--publiek'], {
+      encoding: 'utf8',
+      env: { ...process.env, RTG_ENV_FILE: envPad, RTG_POSTGRES_PASSWORD_FILE: pgPad,
+        RTG_MOTOR_STATE_KEY_SECRET_FILE: motorSleutelPad, RTG_LIVE_ENV_FILE: klassiekPad }
+    });
+    assert.equal(klassiek.status, 1, klassiek.stdout + klassiek.stderr);
+    assert.match(klassiek.stdout, /Een uitrol vraagt de hybride envelop/);
 
     if (process.platform !== 'win32') {
       const complianceLink = path.join(tmp, 'compliance-parent-link');
@@ -251,6 +279,33 @@ test('live:init maakt stil een valide lokale-eerst en betalingen-uit configurati
       assert.match(gekoppeld.stdout, /symbolische koppeling/,
         'een symlink mag de smalle compliance-bind mount niet naar een ander hostpad verleggen');
     }
+
+    /* De Node van de host is niet die van de container. Kan de host geen hybride
+       TLS, dan kan hij het publieke bewijs niet meten -- dat is een blokkade voor
+       live:check, maar nooit een reden om de container klassiek te zetten. */
+    const metHostNode = (vlaggen, extra) => spawnSync(process.execPath, [...vlaggen], { encoding: 'utf8',
+      env: { ...process.env, RTG_ENV_FILE: envPad, RTG_POSTGRES_PASSWORD_FILE: pgPad,
+        RTG_MOTOR_STATE_KEY_SECRET_FILE: motorSleutelPad, RTG_LIVE_ENV_FILE: livePad, ...extra } });
+    const ZONDER = ['--require', path.join(__dirname, 'lib', 'node-zonder-mlkem.cjs'), path.join(ROOT, 'scripts/docker/controle.js')];
+    const oudeHost = metHostNode([...ZONDER, '--publiek']);
+    assert.equal(oudeHost.status, 1, oudeHost.stdout + oudeHost.stderr);
+    assert.match(oudeHost.stdout, /✗ Node .* op deze host kent geen hybride TLS-groep.*werk Node op de host bij/);
+    assert.match(oudeHost.stdout, /Niet startklaar: 1 blokkerende fout/);
+    assert.doesNotMatch(oudeHost.stdout, /klassiek/, 'geen raad die de container verzwakt');
+    assert.match(metHostNode(ZONDER).stdout, /⚠ Node .* op deze host kent geen hybride TLS-groep.*De container heeft zijn eigen Node/);
+
+    /* En een beleid waar de server op weigert te starten, blokkeert hier al. */
+    const envTekst = fs.readFileSync(envPad, 'utf8');
+    fs.appendFileSync(envPad, 'RTG_TLS_BELEID=streng\n');
+    const beleid = metHostNode([path.join(ROOT, 'scripts/docker/controle.js'), '--publiek']);
+    assert.equal(beleid.status, 1, beleid.stdout + beleid.stderr);
+    assert.match(beleid.stdout, /✗ RTG_TLS_BELEID="streng" bestaat niet/);
+    fs.writeFileSync(envPad, envTekst + 'RTG_TLS_BELEID=klassiek\n', { mode: 0o600 });
+    const klassiekTls = metHostNode([path.join(ROOT, 'scripts/docker/controle.js'), '--publiek']);
+    assert.equal(klassiekTls.status, 1, klassiekTls.stdout + klassiekTls.stderr);
+    assert.match(klassiekTls.stdout, /✗ RTG_TLS_BELEID=klassiek levert geen publiek TLS-bewijs/,
+      'een uitrol die na de wissel zeker terugrolt, begint niet');
+    fs.writeFileSync(envPad, envTekst, { mode: 0o600 });
 
     fs.appendFileSync(envPad, 'RTG_ACME_STAGING=1\n');
     const staging = spawnSync(process.execPath, [path.join(ROOT, 'scripts/docker/controle.js'), '--publiek'], {

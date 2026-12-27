@@ -67,7 +67,7 @@ function verslag(soort, commit, van, tot, uitkomst, redenen, gegevens, mensVerkl
     gemeten: { van: new Date(van).toISOString(), tot: new Date(tot).toISOString(), duurMs: tot - van },
     uitkomst, requestSha256, redenen, gegevens, mensVerklaring: mensVerklaring || null,
     wat_dit_niet_zegt: 'Dit verslag is wat de proef op deze host zag. Het is geen oordeel van een ' +
-      'beoordelaar; het externe dossier wordt pas geldig met diens Ed25519-handtekening.' };
+      'beoordelaar; het externe dossier wordt pas geldig met diens handtekening onder het EVIDENCE-anker.' };
 }
 
 async function nieuwVerslag(soort, o, werk) {

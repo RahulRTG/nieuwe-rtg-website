@@ -11,7 +11,9 @@
      1  het boek moet VERS en STRIKT verifieren (een kapot boek wordt niet
         gesnoeid: dan verdwijnt het bewijs van de manipulatie);
      2  een extern anker dat ouder is dan de termijn moet de te verwijderen regels
-        dekken -- zo valt later te bewijzen dat ze niet te vroeg zijn weggehaald;
+        dekken -- zo valt later te bewijzen dat ze niet te vroeg zijn weggehaald.
+        Het komt uit de nagekeken sinks en niet uit de tabel in de database: die
+        rij is niet getekend, en haar tijd is door een beheerder te verzetten;
      3  de kop en minstens een regel blijven altijd staan;
      4  verwijderen, het checkpoint en de retentiegebeurtenis staan in EEN
         transactie onder het schrijversslot: of alles, of niets.
@@ -39,8 +41,7 @@ async function snoei({ pool, sinks, sleutels, minSinks = 1, nu = Date.now(), dag
   tot = Math.min(tot, kop - 1);
   if (tot < 1) return { verwijderd: 0, reden: 'niets verjaard' };
 
-  const ankerRijen = (await pool.query('SELECT anker_nr, nr, tijd FROM auditboek_anker ORDER BY anker_nr')).rows;
-  const dekkend = ankerRijen.find(r => Number(r.nr) >= tot && Date.parse(r.tijd) <= nu - dagen * DAG);
+  const dekkend = oordeel.ankers.find(a => a.kop.nr >= tot && Date.parse(a.tijd) <= nu - dagen * DAG);
   if (!dekkend) throw Object.assign(new Error('Bewaring geweigerd: geen extern anker dat ouder is dan de termijn dekt regel ' + tot + '.'), { code: 'BEWARING_GEWEIGERD' });
 
   const client = await pool.connect();
@@ -54,11 +55,11 @@ async function snoei({ pool, sinks, sleutels, minSinks = 1, nu = Date.now(), dag
     const weg = await client.query('DELETE FROM auditboek WHERE nr <= $1', [tot]);
     await client.query("SET LOCAL rtg.auditboek_bewaring = 'nee'");
     await client.query('INSERT INTO auditboek_checkpoint(nr, hash, tijd, reden, anker_nr) VALUES($1,$2,$3,$4,$5)',
-      [tot, rij.hash, rij.tijd, 'bewaartermijn ' + dagen + ' dagen', Number(dekkend.anker_nr)]);
+      [tot, rij.hash, rij.tijd, 'bewaartermijn ' + dagen + ' dagen', dekkend.ankerNr]);
     await voegIn(client, { type: 'auditboek.retentie', uitkomst: 'uitgevoerd', actor,
       context: { totNr: tot, aantal: weg.rowCount, dagen, checkpointHash: rij.hash } }, { nu, dienst: 'auditboek' });
     await client.query('COMMIT');
-    return { verwijderd: weg.rowCount, totNr: tot, checkpointHash: rij.hash, ankerNr: Number(dekkend.anker_nr) };
+    return { verwijderd: weg.rowCount, totNr: tot, checkpointHash: rij.hash, ankerNr: dekkend.ankerNr };
   } catch (e) {
     try { await client.query('ROLLBACK'); } catch (x) {}
     throw e.code === 'BEWARING_GEWEIGERD' ? e : nietVastgelegd(e);

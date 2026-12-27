@@ -160,7 +160,7 @@ DNS-record, installeert cloudflared als LaunchDaemon (dus terug na een
 herstart) en controleert daarna of `https://<domein>/api/health` echt
 antwoordt. Weghalen kan met `sudo launchctl bootout system/com.cloudflare.cloudflared`.
 
-Twee dingen die het script controleert en waar je zelf op moet letten:
+Drie dingen om op te letten; de eerste twee controleert het script ook zelf:
 
 - **`RTG_TLS` blijft UIT.** Cloudflare doet de TLS; de app praat gewoon http
   op de loopback. Zet je het toch aan, dan praten twee partijen tegelijk TLS
@@ -168,6 +168,11 @@ Twee dingen die het script controleert en waar je zelf op moet letten:
 - **`APP_URL=https://<domein>`** in het geheimenbestand. Daar staan de links in
   die RTG mailt; blijft daar `http://...local` staan, dan krijgt iedereen
   links die alleen bij jou thuis werken.
+- **De sleuteluitwisseling is die van Cloudflare.** Het TLS-beleid van de app
+  (`RTG_TLS_BELEID`) telt hier niet, want de app doet geen TLS. Of een bezoeker een
+  hybride sleutel krijgt, is alleen van buitenaf te meten:
+  `node scripts/rand.js https://<domein>`. De lijn van cloudflared naar Cloudflare
+  meet dat niet.
 
 De doorstuurkoppen (`X-Forwarded-Proto` en `X-Forwarded-For`) worden hier
 vertrouwd, en dat is geen aanname: cloudflared draait op dezelfde machine en

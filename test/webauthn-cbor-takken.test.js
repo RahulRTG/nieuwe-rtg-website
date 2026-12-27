@@ -17,7 +17,10 @@
    4. een COSE-sleutel die geen map is, een EC2-sleutel op een andere curve dan
       P-256, een OKP-sleutel op Ed448 of een onbekend kty wordt geweigerd;
    5. RSA- en Ed25519-handtekeningen worden echt geverifieerd: de juiste
-      slaagt, een over andere data faalt.
+      slaagt, een over andere data faalt;
+   6. het alg moet horen bij het sleuteltype en in de aangeboden lijst staan, en
+      RSA begint bij 2048 bits: een handtekening onder een kortere sleutel klopt
+      rekenkundig, en wordt toch geweigerd.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - `else if (ai === 25) extra = 2;` vervangen door `extra = 1` ->
@@ -36,6 +39,7 @@ const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const { cborLees, ontleedAuthData, coseNaarSleutel, verifieerHandtekening } = require('../server/webauthn/cbor');
 const { cMap } = require('./webauthn-authenticator');
+const { generateRegistrationOptions } = require('../server/webauthn');
 
 const B = (...x) => Buffer.from(x);
 
@@ -89,4 +93,34 @@ test('5. RSA (RS256) en Ed25519: de juiste handtekening slaagt, een over andere 
   assert.equal(verifieerHandtekening(edCose, data, edSig), true);
   assert.equal(verifieerHandtekening(edCose, Buffer.from('iets anders'), edSig), false);
   assert.equal(coseNaarSleutel(edCose).digest, null);
+});
+
+test('6. het alg hoort bij het sleuteltype en in de aangeboden lijst; RSA vanaf 2048 bits', () => {
+  const data = Buffer.from('authData||hash(clientData)');
+  const cose = (paar, kty, alg) => {
+    const j = paar.publicKey.export({ format: 'jwk' }), b = v => Buffer.from(j[v], 'base64url');
+    const kop = alg === undefined ? [[1, kty]] : [[1, kty], [3, alg]];
+    return cMap(new Map(kop.concat(kty === 3 ? [[-1, b('n')], [-2, b('e')]]
+      : kty === 2 ? [[-1, 1], [-2, b('x')], [-3, b('y')]] : [[-1, 6], [-2, b('x')]])));
+  };
+  const paren = { 1: crypto.generateKeyPairSync('ed25519'), 2: crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }),
+    3: crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }) };
+  const hoort = { 1: -8, 2: -7, 3: -257 };
+  assert.deepEqual(generateRegistrationOptions({ rpName: 'R', rpID: 'r', userID: 'u', userName: 'n' }).pubKeyCredParams.map(p => p.alg),
+    Object.values(hoort), 'dit is wat de browser krijgt aangeboden');
+  for (const kty of [1, 2, 3]) {
+    const sig = crypto.sign(kty === 1 ? null : 'sha256', data, paren[kty].privateKey);
+    assert.equal(verifieerHandtekening(cose(paren[kty], kty, hoort[kty]), data, sig), true);
+    // -35 ES384, -37 PS256 en -65535 RS1 bestaan echt, maar wij bieden ze niet aan
+    for (const alg of [-8, -7, -257, -35, -37, -65535, undefined].filter(a => a !== hoort[kty]))
+      assert.throws(() => verifieerHandtekening(cose(paren[kty], kty, alg), data, sig),
+        new RegExp('alg ' + alg + ' hoort niet bij sleuteltype ' + kty), 'kty ' + kty + ' met alg ' + alg);
+  }
+
+  for (const bits of [512, 1024, 2047]) {
+    const kort = crypto.generateKeyPairSync('rsa', { modulusLength: bits });
+    const sig = crypto.sign('sha256', data, kort.privateKey);
+    assert.equal(crypto.verify('sha256', data, kort.publicKey, sig), true, 'node zelf keurt ' + bits + ' bits gewoon goed');
+    assert.throws(() => verifieerHandtekening(cose(kort, 3, -257), data, sig), new RegExp('RSA-sleutel van ' + bits + ' bits'));
+  }
 });

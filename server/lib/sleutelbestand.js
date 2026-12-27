@@ -90,6 +90,14 @@ function sleutel(pad, lengte) {
   return k;
 }
 
+/* Van ingestelde waarde naar 32 bytes: 64 hextekens zijn de sleutel zelf, al het
+   andere is een wachtzin en gaat door SHA-256. Een plek, want de opslagsleutel
+   en zijn ring (server/kluis.js) moeten een oude waarde precies zo lezen als
+   toen hij nog de huidige was. */
+function uitWaarde(waarde) {
+  return /^[0-9a-fA-F]{64}$/.test(waarde) ? Buffer.from(waarde, 'hex') : crypto.createHash('sha256').update(waarde).digest();
+}
+
 /* De sleutels van de identiteitskluis en de tokenondertekening: eerst uit de
    omgeving (een gedeelde secret manager, want meerdere instances MOETEN dezelfde
    sleutel dragen), en pas als terugval uit de datamap -- gelezen of als eerste
@@ -97,8 +105,28 @@ function sleutel(pad, lengte) {
    beproefbaar zonder een database op te zetten. */
 function uitOmgevingOfBestand(pad, omgevingsnaam) {
   const env = omgevingsnaam ? process.env[omgevingsnaam] : null;
-  if (env) return /^[0-9a-fA-F]{64}$/.test(env) ? Buffer.from(env, 'hex') : crypto.createHash('sha256').update(env).digest();
+  if (env) return uitWaarde(env);
   return sleutel(pad, 32);
 }
 
-module.exports = { publiceer, leesOfPubliceer, sleutel, uitOmgevingOfBestand };
+/* Controlegetallen van de sleutels uit de omgeving, zoals een sleutelset ze
+   vastlegt (envelop_omgevingssleutels in scripts/docker/backup-envelop.sh rekent
+   dezelfde uit; test/backupketen.test.js houdt de twee gelijk). HMAC-SHA-256
+   onder de sleutel zelf, met de byte 01 erachter omdat de sidecar er
+   HKDF-Expand voor gebruikt. Een sleutel en zijn ring delen een soort, want na
+   een wissel verhuist de oude. Korter dan 32 tekens krijgt geen getal: dat is te
+   raden. */
+function controlegetallen(env) {
+  const uit = [];
+  for (const soort of ['RTG_ENC', 'RTG_VAULT', 'RTG_SECRET']) {
+    for (const naam of [soort + '_KEY', soort + '_RING']) {
+      const waarde = soort === 'RTG_SECRET' && naam !== 'RTG_SECRET_KEY' ? '' : String(env[naam] || '');
+      for (const deel of naam.endsWith('_RING') ? waarde.split(',').map(d => d.trim()) : [waarde]) {
+        if (deel) uit.push({ naam, soort, getal: deel.length < 32 ? null : crypto.createHmac('sha256', uitWaarde(deel)).update('rtg-omgevingssleutel-v1 ' + soort + '\x01').digest('hex') });
+      }
+    }
+  }
+  return uit;
+}
+
+module.exports = { publiceer, leesOfPubliceer, sleutel, uitWaarde, controlegetallen, uitOmgevingOfBestand };

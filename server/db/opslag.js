@@ -26,12 +26,30 @@ const STORE = kiesStore(process.env, fs.existsSync(DB_FILE));
 function besloten(f) { try { fs.chmodSync(f, 0o600); } catch (e) {} }
 function beslotenMap(d) { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.chmodSync(d, 0o700); } catch (e) { try { fs.mkdirSync(d, { recursive: true }); } catch (x) {} } }
 
+/* Alle bytes, niet een deel ervan: een geslaagde write kan minder schrijven dan
+   gevraagd. */
+function schrijfAlles(fd, bytes) {
+  let offset = 0;
+  while (offset < bytes.length) {
+    const n = fs.writeSync(fd, bytes, offset, bytes.length - offset, null);
+    if (!Number.isInteger(n) || n <= 0 || n > bytes.length - offset)
+      throw new Error('De snapshotwrite heeft niet alle bytes vastgelegd.');
+    offset += n;
+  }
+}
+
 /* Atomisch én duurzaam wegschrijven. Naast hernoemen (atomisch: het oude
    bestand blijft heel bij een crash midden in de save) forceren we de bytes met
    fsync naar schijf, en daarna de map, zodat de hernoeming zelf een
    stroomstoring overleeft. Zonder die fsync kan de directory de nieuwe naam al
    hebben terwijl de data nog in de buffer stond: dat geeft een leeg of half
-   bestand na een stroomuitval. */
+   bestand na een stroomuitval.
+
+   Wie een bestaand bestand omzet (../archiefregels.js, en het hersleutelen in
+   scripts/lib/opslagsleutel-bestanden.js) is niet de enige schrijver. Die geeft een
+   eigen opties.tijdelijk mee en stelt de laatste vraag voor het hernoemen zelf:
+   opties.voorWissel gooit als het niet mag, opties.mits antwoordt nee en dan komt er
+   false terug. In beide gevallen blijft het oude bestand staan. */
 function schrijfDuurzaam(doel, data, mode, opties) {
   const vereist = opties?.vereist === true;
   // fs.writeSync accepteert ArrayBufferViews, niet alleen Buffer. Gebruik
@@ -41,21 +59,16 @@ function schrijfDuurzaam(doel, data, mode, opties) {
     throw new TypeError('Een snapshot vereist tekst of een ArrayBufferView.');
   const bytes = typeof data === 'string' ? Buffer.from(data)
     : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
-  const tmp = doel + '.tmp';
+  const tmp = opties?.tijdelijk || doel + '.tmp';
   const fd = fs.openSync(tmp, 'w', mode || 0o600);
   try {
-    // Een geslaagde write kan minder bytes schrijven dan gevraagd. Pas na de
-    // volledige buffer mag de nieuwe snapshot de oude naam overnemen.
-    let offset = 0;
-    while (offset < bytes.length) {
-      const n = fs.writeSync(fd, bytes, offset, bytes.length - offset, null);
-      if (!Number.isInteger(n) || n <= 0 || n > bytes.length - offset)
-        throw new Error('De snapshotwrite heeft niet alle bytes vastgelegd.');
-      offset += n;
-    }
+    // Pas na de volledige buffer mag de nieuwe snapshot de oude naam overnemen.
+    schrijfAlles(fd, bytes);
     fs.fsyncSync(fd);
   } finally { fs.closeSync(fd); }
   try { fs.chmodSync(tmp, mode || 0o600); } catch (e) {}
+  opties?.voorWissel?.();
+  if (opties?.mits && !opties.mits()) { fs.unlinkSync(tmp); return false; }
   fs.renameSync(tmp, doel);
   // Een best-effort cache blijft bruikbaar op platforms zonder directory-fsync.
   // Een vereiste snapshot mag dat ontbrekende bewijs niet als succes melden.
@@ -66,6 +79,7 @@ function schrijfDuurzaam(doel, data, mode, opties) {
     if (vereist) throw Object.assign(new Error('Snapshot zichtbaar maar directorybevestiging ontbreekt: ' + e.message),
       { cause: e, code: 'SNAPSHOT_ONBEVESTIGD', snapshotZichtbaar: true });
   }
+  return true;
 }
 
 // Zoek de nieuwste bruikbare dagbackup (server maakt die in DATA_DIR/backups).
@@ -84,11 +98,17 @@ function laadUitBackup() {
   return null;
 }
 
-function leesLokaleSnapshot() {
+/* `streng` is voor wie de uitkomst meteen als DE gegevens wegschrijft: de overstap
+   van db.json naar SQLite, naar de geheugenopslag of naar een lege PostgreSQL. Past
+   de sleutel niet, dan is het bestand heel en mist er een sleutel; terugvallen zou
+   dan een oudere kopie of verse gegevens tot de nieuwe waarheid maken. Zonder
+   `streng` is de snapshot alleen een warme cache naast PostgreSQL. */
+function leesLokaleSnapshot({ streng = false } = {}) {
   try {
     if (!fs.existsSync(DB_FILE)) return null;
     return JSON.parse(kluis.ontsleutel(fs.readFileSync(DB_FILE, 'utf8')));
   } catch (e) {
+    if (streng && e.code === kluis.SLEUTELFOUT) throw e;
     // Een corrupte of onleesbare snapshot mag niet geruisloos verdwijnen: dan
     // valt de app stil terug op een backup (of leeg) zonder dat iemand het merkt.
     console.warn('[db] snapshot onleesbaar (' + DB_FILE + '):', e.message, '- val terug op backup');
@@ -107,6 +127,6 @@ function schrijfLokaleSnapshotStil() { try { schrijfLokaleSnapshot(); } catch (e
 
 module.exports = {
   DATA_DIR, DB_FILE, DATABASE_URL, REDIS_URL, STORE, kiesStore, heeftGrootboek,
-  besloten, beslotenMap, schrijfDuurzaam, laadUitBackup, leesLokaleSnapshot,
+  besloten, beslotenMap, schrijfAlles, schrijfDuurzaam, laadUitBackup, leesLokaleSnapshot,
   schrijfLokaleSnapshot, schrijfLokaleSnapshotStil
 };

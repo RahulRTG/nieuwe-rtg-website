@@ -8,6 +8,8 @@ const crypto = require('node:crypto');
 const native = require('../scripts/lib/native-artifact');
 const trust = require('../server/config/release-trust');
 const { canoniek } = require('../scripts/imageherkomst');
+const { tweedeAnkers, geheimen } = require('./release-trust-fixture');
+const { KAN_TEKENEN, isRuntimeWeigering } = require('./lib/hybride-sleutels');
 const commit = 'a'.repeat(40);
 
 function fixture(t) {
@@ -157,4 +159,55 @@ test('native actieve verwijzing kan geen willekeurige artifact of authority kiez
   fs.unlinkSync(path.join(f.store, 'current.json'));
   fs.symlinkSync(f.launcher, path.join(f.store, 'current.json'));
   assert.throws(() => host.writePointer(f.store, selected.pointer), /geen regulier/);
+});
+
+/* TWEE ANKERS. De rollbackopstelling hierboven is klassiek getekend. Zet een rol
+   zijn ML-DSA-87-anker, dan is dat pakket geschiedenis tot de huidige bouwrol het
+   uitdrukkelijk opnieuw tekent; de bytes van het pakket zelf veranderen niet. */
+const HALF = /handtekening of commitbinding ongeldig \(alleen Ed25519; sinds zijn tweede anker vraagt BUILD beide handtekeningen/;
+test('native artifact: na het tweede BUILD-anker telt alleen een herkomst met beide handtekeningen', t => {
+  const f = fixture(t);
+  assert.equal(native.verify(f.archive, f.attestation, f.root, commit).archiveSha256, f.packed.archiveSha256);
+  tweedeAnkers(f.root, f.keys, ['BUILD']);
+  assert.throws(() => native.verify(f.archive, f.attestation, f.root, commit), HALF);
+  assert.throws(() => native.stage(f.archive, f.attestation, f.root, commit, f.store), HALF);
+  assert.deepEqual(fs.readdirSync(f.store), [], 'niets klaargezet');
+  const env = geheimen(f.keys, 'BUILD');
+  if (!KAN_TEKENEN) return assert.throws(() => native.attest(f.archive, f.root, env), isRuntimeWeigering);
+
+  assert.throws(() => native.attest(f.archive, f.root, { ...env, RTG_RELEASE_SIGN_KEY_PQ:'' }), /RTG_RELEASE_SIGN_KEY_PQ ontbreekt/);
+  const goed = native.attest(f.archive, f.root, env);
+  assert.equal(goed.statement.domain, 'RTG:BUILD:v2');
+  assert.equal(path.basename(native.stage(f.archive, goed, f.root, commit, f.store)), f.packed.archiveSha256);
+  // Het document eerlijk v2, maar getekend met alleen de echte Ed25519-sleutel.
+  const bytes = Buffer.from(canoniek(goed.statement));
+  assert.throws(() => native.verify(f.archive, { ...goed, signature:trust.sign('BUILD', bytes, f.keys.BUILD.privateKey) }, f.root, commit), HALF);
+  // Beide handtekeningen kloppen, maar het document noemt nog het oude domein.
+  const oud = f.attestation.statement, stel = trust.authorizedPrivate(f.root, 'BUILD', env);
+  assert.throws(() => native.verify(f.archive, { statement:oud, signature:trust.sign('BUILD', Buffer.from(canoniek(oud)), stel) }, f.root, commit),
+    /handtekening of commitbinding ongeldig\.$/);
+});
+test('native rollback: ook het vorige pakket en de promotie moeten bij de huidige ankers horen', t => {
+  const f = rollbackFixture(t), host = require('../scripts/lib/native-host'), sigPad = path.join(f.root, '.release/productie-promotie.sig');
+  const eis = () => host.rollbackAuthorization(f.root, f.promotion.commit);
+  assert.equal(eis().selected.commit, commit);
+  tweedeAnkers(f.root, f.keys, ['PROMOTION', 'BUILD']);
+  assert.throws(eis, /rollback-authority \(alleen Ed25519; sinds zijn tweede anker vraagt PROMOTION/);
+  const env = { ...geheimen(f.keys, 'PROMOTION'), ...geheimen(f.keys, 'BUILD') };
+  if (!KAN_TEKENEN) return assert.throws(() => trust.authorizedPrivate(f.root, 'PROMOTION', env), isRuntimeWeigering);
+
+  const zet = promotie => {
+    const bytes = Buffer.from(JSON.stringify(promotie)), sig = trust.sign('PROMOTION', bytes, trust.authorizedPrivate(f.root, 'PROMOTION', env));
+    fs.writeFileSync(path.join(f.root, '.release/productie-promotie.json'), bytes); fs.writeFileSync(sigPad, sig + '\n');
+    return sig;
+  };
+  zet(f.promotion);                                             // hybride getekend, maar het document noemt v1
+  assert.throws(eis, /Geen geldige native rollback-authority\.$/);
+  const sig = zet({ ...f.promotion, ondertekenDomein:'RTG:PROMOTION:v2' });
+  assert.throws(eis, HALF, 'de promotie klopt nu, het vorige pakket is nog klassiek getekend');
+  const vorige = path.join(f.root, '.release/native/previous.rtgp');
+  fs.writeFileSync(vorige + '.attestation.json', JSON.stringify(native.attest(vorige, f.root, env)));
+  assert.equal(eis().artifact.archiveSha256, f.packed.archiveSha256, 'opnieuw getekend: dezelfde bytes, nu wel een rollbackdoel');
+  fs.writeFileSync(sigPad, sig + ' '.repeat(trust.MAX_HANDTEKENING));
+  assert.throws(eis, /geen begrensd regulier bestand/);
 });

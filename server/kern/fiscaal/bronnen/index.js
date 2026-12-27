@@ -57,7 +57,7 @@ const BRONNEN = Object.freeze({
 });
 
 function maakFiscaleBronnen({ db, save, LANDEN, fetchImpl, nu }) {
-  const haalHttp = fetchImpl || ((...a) => fetch(...a));
+  const haalHttp = fetchImpl || require('../../../lib/haal').extern;
   const tijd = nu || (() => new Date().toISOString());
 
   const eigen = require('../../eigencollectie')({ db, domein: 'kern/fiscaal/bronnen/index', bezit: { fiscaalBronnen: 'kaart' } });

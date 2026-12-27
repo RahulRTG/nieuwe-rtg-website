@@ -531,6 +531,10 @@ module.exports = [
     reden: 'pgaccounts.js r.49: de identiteitskluis gebruikt hetzelfde draadprotocol' },
   { van: 'motor:seed', naar: 'domein:muziek-stijlen', soort: 'DOMEINRELATIE',
     reden: 'seed/media.js r.32: de zaaiset maakt voorbeelden met de echte stijlenlijst in plaats van met verzonnen waarden' },
+  { van: 'motor:config', naar: 'domein:auditboek', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'config/productie-auditboek.js keurt voor de start of de twee publieke ankersleutels er zijn, met dezelfde lezer (kern/auditboek/sleutels.js) als het boek zelf; een tweede lezer zou een sleutel kunnen goedkeuren die het boek weigert' },
+  { van: 'motor:techniek-basis', naar: 'motor:backupketenstand', soort: 'DOMEINRELATIE',
+    reden: 'techniek-basis.js toont BAK-02, het oordeel over de laatste back-upronde en haar sleutelset; backupketenstand leest alleen het bewijsstuk en beslist niets over de back-up' },
   { van: 'motor:techniek-basis', naar: 'motor:trio-stand', soort: 'DOMEINRELATIE',
     reden: 'techniek-basis.js r.105: de technische pagina toont de stand van het failover-trio' },
 

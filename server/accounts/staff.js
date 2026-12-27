@@ -2,11 +2,11 @@
    bedrijf). Aanmaken, opvragen per bedrijf, PIN verifiëren en resetten,
    deactiveren, en de koppeling aan een RTG-lid (member_id) voor de "1x
    aanmelden"-inlog over meerdere bedrijven. Afgesplitst uit accounts.js; crypto
-   komt uit ./kluis, de Postgres-spiegel uit ./mirror. */
+   komt uit ./kluis, de naam in de kluis en de Postgres-spiegel uit ./staff-naam. */
 const crypto = require('crypto');
 const S = require('./state');
 const kluis = require('./kluis');
-const mirror = require('./mirror');
+const naam = require('./staff-naam');
 const users = require('./users');
 const testomgeving = require('../testomgeving');
 
@@ -62,28 +62,18 @@ function createAccountStaff(gegevens) {
   return schrijfStaff({ ...gegevens, memberId, memberTier: lid.tier }, ACCOUNT_ONLY_HASH);
 }
 function schrijfStaff({ supplierCode, name, role, func, memberId, memberTier, active = true }, pinHash) {
-  const vals = [String(supplierCode || '').toUpperCase(), String(name).slice(0, 60), pinHash, role === 'manager' ? 'manager' : 'staff', func ? String(func).slice(0, 40) : null, new Date().toISOString(),
+  const vals = [String(supplierCode || '').toUpperCase(), pinHash, role === 'manager' ? 'manager' : 'staff', func ? String(func).slice(0, 40) : null, new Date().toISOString(),
     memberId != null ? Number(memberId) : null, memberTier ? String(memberTier).slice(0, 20) : null,
     active === false ? 0 : 1];
-  const kolommen = 'supplier_code, name, pin_hash, role, func, created_at, member_id, member_tier, active';
-  const id = mirror.nieuwId();
-  let newId;
-  if (id != null) {
-    S.zin(`INSERT INTO supplier_staff (id, ${kolommen}) VALUES (?, ${vals.map(() => '?').join(', ')})`).run(id, ...vals);
-    newId = id;
-  } else {
-    const info = S.zin(`INSERT INTO supplier_staff (${kolommen}) VALUES (${vals.map(() => '?').join(', ')})`).run(...vals);
-    newId = info.lastInsertRowid;
-  }
-  mirror.markStaff(newId);
-  return getStaffByIdAny(newId);
+  return getStaffByIdAny(naam.voegToe(String(name).slice(0, 60),
+    'supplier_code, pin_hash, role, func, created_at, member_id, member_tier, active', vals));
 }
-function getStaffById(id) { return S.zin('SELECT * FROM supplier_staff WHERE id = ? AND active = 1').get(id) || null; }
+function getStaffById(id) { return naam.open(S.zin('SELECT * FROM supplier_staff WHERE id = ? AND active = 1').get(id)); }
 /* Provisioning maakt een rij bewust inactief. Alleen de uitnodigingssaga mag
    zo'n exacte rij terugvinden en na een duurzaam voltooide claim activeren;
    alle gewone login-/roosterpaden blijven getStaffById gebruiken. */
-function getStaffByIdAny(id) { return S.zin('SELECT * FROM supplier_staff WHERE id = ?').get(id) || null; }
-function listStaff(code) { return S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND active = 1 ORDER BY (role=\'manager\') DESC, id').all(String(code || '').toUpperCase()); }
+function getStaffByIdAny(id) { return naam.open(S.zin('SELECT * FROM supplier_staff WHERE id = ?').get(id)); }
+function listStaff(code) { return S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND active = 1 ORDER BY (role=\'manager\') DESC, id').all(String(code || '').toUpperCase()).map(naam.open); }
 function countStaff(code) { return S.zin('SELECT COUNT(*) AS c FROM supplier_staff WHERE supplier_code = ? AND active = 1').get(String(code || '').toUpperCase()).c; }
 async function verifyStaffPin(id, pin) {
   if (!legacyStaffPinToegestaan()) return null;
@@ -95,13 +85,13 @@ async function verifyStaffPin(id, pin) {
 async function setStaffPin(id, pin) {
   eisLegacyStaffPin('gereset');
   S.zin('UPDATE supplier_staff SET pin_hash = ? WHERE id = ?').run(await kluis.hashPassword(String(pin)), id);
-  mirror.markStaff(id);
+  naam.geschreven(id);
   return getStaffById(id);
 }
-function deactivateStaff(id) { S.zin('UPDATE supplier_staff SET active = 0 WHERE id = ?').run(id); mirror.markStaff(id); }
+function deactivateStaff(id) { S.zin('UPDATE supplier_staff SET active = 0 WHERE id = ?').run(id); naam.geschreven(id); }
 function activateStaff(id) {
   const info = S.zin('UPDATE supplier_staff SET active = 1 WHERE id = ? AND active = 0').run(id);
-  if (info.changes) mirror.markStaff(id);
+  if (info.changes) naam.geschreven(id);
   return getStaffById(id);
 }
 /* Al het personeel van één zaak in één keer inactief zetten. Nodig wanneer een

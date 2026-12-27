@@ -491,6 +491,41 @@ notities op het andere proces, **met** kleefroutering 6 van de 6 -- en alle
 twaalf verzoeken gingen naar hetzelfde proces. Beide helften zijn met een mutatie
 omgelegd gezien, en `test/trio-kleef.test.js` doet hetzelfde voor de keuze zelf.
 
+## Wat post-kwantumcryptografie kost
+
+Gemeten op 27 december 2026 met `npm run pqc:meting -- --image=<back-upimage>`:
+Node 24.24.0 met OpenSSL 3.5.10, 4 kernen van een gedeelde Xeon op 2,1 GHz, stille
+machine. De klassieke en de hybride kant wisselen elkaar af en draaien de code die
+in productie draait. Bij elke handdruk kijkt de meting na of hij werkelijk klassiek
+of hybride was.
+
+| Wat | Klassiek | Hybride |
+|---|---:|---:|
+| TLS 1.3-handdruk over de eigen lus, p50 | 1,66 ms | 1,91 ms |
+| dezelfde handdruk, p95 | 2,04 ms | 2,30 ms |
+| rekentijd van de server per handdruk | 1,50 ms | 1,60 ms |
+| bytes van client naar server | 350 | 1.576 |
+| bytes van server naar client | 1.451 | 2.538 |
+| geheugen van de server per open lijn | 51 kB | 62 kB |
+| handtekening zetten onder 4 kB | 0,05 ms | 1,32 ms |
+| handtekening controleren | 0,11 ms | 0,34 ms |
+| grootte van de handtekening | 64 bytes | 6.264 bytes |
+| back-up van 256 MB verzegelen | 0,30 s | 0,56 s |
+
+Hybride betekent hier X25519MLKEM768 voor de handdruk, Ed25519 en ML-DSA-87 samen
+voor de handtekening, en RSA-3072 met ML-KEM-1024 eromheen voor de back-up.
+
+**Wat dit zegt.** De rekentijd is geen bezwaar: een kwart milliseconde per nieuwe
+verbinding, en een open verbinding kost daarna niets extra. Wat overblijft zijn de
+bytes. Een ClientHello van 1.576 bytes past niet meer in een netwerkpakket van
+1.500; dat zijn er twee, die samen vertrekken.
+
+**Wat dit niet zegt.** De handdruk liep over de lus van de machine zelf, dus de
+vertraging van een echte lijn of een zwak mobiel net zit er niet in, en ook niet of
+een oude tussenkast over de twee pakketten struikelt. De back-up stond in het
+geheugen; op een echte schijf bepaalt die het tempo. Een kern met AVX-512 of een
+ARM-server geeft andere getallen.
+
 ## Browserstart
 
 `app-main.js` (circa 584 KB) en `leverancier.js` (circa 788 KB) blokkeerden het

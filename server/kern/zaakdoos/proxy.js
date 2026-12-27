@@ -6,7 +6,7 @@
    aangemaakte bonnummers). Krijgt de gedeelde ctx van kern/zaakdoos/index.js. */
 module.exports = (ctx) => {
   const { db, save, fs, path, nu, st, teller, journaal, naarLokaal,
-    CLOUD, SLEUTEL, GEBRUIKER, WACHTWOORD, actief, HOP, KAS_DIR, KAS_MAX_BESTAND, KAS_MAX_STUKS,
+    naarCloud, HOP, KAS_DIR, KAS_MAX_BESTAND, KAS_MAX_STUKS,
     journaalPadOk, journaalZegel, journaalGeldig, JOURNAAL_MAX_BODY } = ctx;
   const { alleenRefs, draagtWachtwoord } = require('./journaal');
   const bodyHulp = require('../../web/body');
@@ -100,11 +100,7 @@ module.exports = (ctx) => {
     const body = zonderBody ? undefined : await leesProxyBody(req, res);
     if (body === LEESFOUT) return true;
     try {
-      r = await fetch(CLOUD() + req.originalUrl, {
-        method: req.method, headers,
-        body,
-        duplex: 'half', signal: AbortSignal.timeout(45000)
-      });
+      r = await naarCloud(req.originalUrl, { method: req.method, headers, body, signal: AbortSignal.timeout(45000) });
     } catch (e) {
       naarLokaal('proxy: ' + (e && e.message));
       return false; // de aanroeper laat dit verzoek lokaal afhandelen

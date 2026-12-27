@@ -8,18 +8,23 @@
    komt uit RTG_ENC_KEY als die er staat (ops houdt de regie), anders uit een
    zelf aangemaakte 32-byte sleutel in de datamap (geheugen.key, 0600, staat in
    .gitignore). AES-256-GCM, dus authenticated: een gekanteld bitje valt op bij
-   het lezen in plaats van als stille datacorruptie door te sijpelen. */
+   het lezen in plaats van als stille datacorruptie door te sijpelen.
+
+   Met RTG_ENC_KEY loopt het OPENEN door server/kluis.js, want die kent ook de
+   oude sleutels uit RTG_ENC_RING. Wie van geheugen.key op RTG_ENC_KEY overstapt,
+   zet de regel uit geheugen.key in die ring: het is dan gewoon een oude sleutel. */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const kluis = require('../kluis');
 const { DATA_DIR, beslotenMap, besloten } = require('./opslag');
-const { leesOfPubliceer } = require('../lib/sleutelbestand');
+const { leesOfPubliceer, uitWaarde } = require('../lib/sleutelbestand');
 
 const MAGIC = Buffer.from('RTGMEM1');
 
 function laadSleutel() {
   const ruw = process.env.RTG_ENC_KEY || '';
-  if (ruw) return /^[0-9a-fA-F]{64}$/.test(ruw) ? Buffer.from(ruw, 'hex') : crypto.createHash('sha256').update(ruw).digest();
+  if (ruw) return uitWaarde(ruw);
   const kf = path.join(DATA_DIR, 'geheugen.key');
   /* Lezen, of als EERSTE publiceren (server/lib/sleutelbestand.js). Hier stond
      een lezing die bij een korte sleutel stil een NIEUWE schreef, over de oude
@@ -50,12 +55,19 @@ function versleutel(tekst) {
   const enc = Buffer.concat([c.update(Buffer.from(tekst, 'utf8')), c.final()]);
   return Buffer.concat([MAGIC, iv, c.getAuthTag(), enc]);
 }
-function ontsleutel(buf) {
+function open(buf) {
   if (!buf || buf.length < MAGIC.length + 28 || !buf.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('geen geldig geheugen-blok');
   const p = MAGIC.length;
+  if (kluis.AAN) return kluis.openBlok(buf, p);
   const d = crypto.createDecipheriv('aes-256-gcm', sleutel(), buf.subarray(p, p + 12));
   d.setAuthTag(buf.subarray(p + 12, p + 28));
-  return Buffer.concat([d.update(buf.subarray(p + 28)), d.final()]).toString('utf8');
+  return { uit: Buffer.concat([d.update(buf.subarray(p + 28)), d.final()]), plek: 0 };
+}
+const ontsleutel = buf => open(buf).uit.toString('utf8');
+
+// De telling van kluis.zegelstand voor deze vorm; onversleuteld komt hier niet voor.
+function zegelstand(buf) {
+  try { return open(buf).plek ? 'oud' : 'huidig'; } catch (e) { return 'onleesbaar'; }
 }
 
-module.exports = { versleutel, ontsleutel };
+module.exports = { versleutel, ontsleutel, zegelstand };

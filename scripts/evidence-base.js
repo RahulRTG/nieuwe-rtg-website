@@ -8,9 +8,9 @@
    als invoer, omgeving, verval en steekproef opnieuw kloppen. Een run die geen
    voorouder is, of geen bewijsartefact meer heeft, komt nooit in aanmerking. */
 const fs = require('fs');
-const https = require('https');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const { extern } = require('../server/lib/haal');
 const WORTEL = path.join(__dirname, '..');
 
 function kiesRun(runs, sha) {
@@ -30,20 +30,13 @@ function kiesRuns(runs, sha, isVoorouder) {
   return exact.concat(ouder);
 }
 
-function vraag(url, token) {
-  return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { Accept: 'application/vnd.github+json',
-      Authorization: 'Bearer ' + token, 'User-Agent': 'rtg-evidence-engine',
-      'X-GitHub-Api-Version': '2022-11-28' } }, (res) => {
-      let data = '';
-      res.on('data', (c) => { data += c; });
-      res.on('end', () => {
-        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error('GitHub API ' + res.statusCode));
-        try { resolve(JSON.parse(data)); } catch (e) { reject(new Error('GitHub API gaf geen JSON')); }
-      });
-    });
-    req.on('error', reject);
-  });
+async function vraag(url, token) {
+  const res = await extern(url, { headers: { Accept: 'application/vnd.github+json',
+    Authorization: 'Bearer ' + token, 'User-Agent': 'rtg-evidence-engine',
+    'X-GitHub-Api-Version': '2022-11-28' } });
+  const data = await res.text();
+  if (!res.ok) throw new Error('GitHub API ' + res.status);
+  try { return JSON.parse(data); } catch (e) { throw new Error('GitHub API gaf geen JSON'); }
 }
 
 function mergeBase() {

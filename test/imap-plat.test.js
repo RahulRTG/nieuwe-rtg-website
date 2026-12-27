@@ -28,6 +28,9 @@ async function gesprek(regels, { peer, metTls } = {}) {
       const uit = rest; rest = ''; sok.removeListener('data', hoor); klaar(uit); };
     const hoor = d => { rest += d; kijk(); };
     sok.on('data', hoor); sok.once('error', mis);
+    // Zwijgt de server of hangt hij op, dan zakt de toets hier en blijft hij niet wachten.
+    const stil = () => mis(new Error('geen antwoord op ' + merk));
+    sok.setTimeout(5000, stil); sok.once('close', stil);
   });
   try {
     await totMerk('\\*');

@@ -2,6 +2,9 @@
    WEG UIT DE RIJ IS NOG NIET WEG UIT HET BESTAND (server/db/sqlite-checkpoint.js).
 
    SQLite geeft de ruimte van een vervangen waarde vrij en laat de inhoud staan.
+   Sinds 27 december 2026 wist server/db/sqlite.js die ruimte meteen
+   (secure_delete). Een bestand van een oudere versie heeft de resten nog, en dat
+   bootst de opstelling na.
    Voor de meeste waarden doet dat er niet toe; voor een geheim dat bij de start
    uit de opslag gaat wel (kern/sleutelwoorden-kluis.js). Deze toets leest de
    bytes van het echte bestand, en legt eerst vast dat de oude waarde er zonder
@@ -24,7 +27,13 @@ function opstelling(t) {
   p.db.data.woorden = { weinig: 1 }; p.save();
   assert.equal(p.checkpointSqlite(), true);
   assert.ok(!JSON.stringify(p.lees('woorden')).includes(GEHEIM), 'uit de rij is hij weg');
-  assert.deepEqual(inBestand(), ['store.db'], 'maar in het bestand staat hij nog');
+  assert.deepEqual(inBestand(), [], 'en bij deze versie meteen ook uit het bestand');
+  // Zoals een oudere versie het achterliet.
+  p.conn.exec('PRAGMA secure_delete=OFF; CREATE TABLE oud(v TEXT)');
+  p.conn.prepare('INSERT INTO oud VALUES (?)').run(JSON.stringify(veel));
+  p.conn.exec('DROP TABLE oud');
+  assert.equal(p.checkpointSqlite(), true);
+  assert.deepEqual(inBestand(), ['store.db'], 'maar daar staat hij nog in het bestand');
   return { ...p, inBestand, veeg: require('../server/db/sqlite').veegSqlite };
 }
 

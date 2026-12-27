@@ -9,7 +9,9 @@
       een lid merkt dat pas op het moment dat het erop aankomt;
    2. zonder afronden staan nieuwe aanvragen en het wissen van een account dicht, en loopt
       een kantoorsessie door. Tellen verandert niets en geeft uitgang 1. Na --afronden is
-      alles andersom, en zijn de aanvragen er nog. Een tweede ronde laat het boek staan;
+      alles andersom, en zijn de aanvragen er nog. Een tweede ronde laat het boek staan.
+      Oude interne post is na de wissel geblokkeerd. Met de oude sleutel erbij gaat ze weer
+      open, zonder die sleutel niet, en een bericht dat zelf veranderd is blijft dicht;
    3. codes overleven de wissel als ze eerst een eigen zegelsleutel krijgen, met precies de
       stappen uit DATALEK.md. Zonder die stappen gaat zo'n code niet meer open;
    4. zonder de sleutel van de app, op een verkeerde datamap, als een andere gebruiker en
@@ -20,7 +22,7 @@
    - in codewoord.js `vervallen` altijd false -> toets 1
    - in sessiesleutel.js: het boek niet vervangen, de sessies niet sluiten, een zin zonder
      merk overslaan, bij een passend boek toch alles vervallen verklaren, tellen met de
-     schrijfstand aan -> toets 2
+     schrijfstand aan, post zegelen zonder het oude zegel te controleren -> toets 2
    - zonder sleutel doorgaan, een lege plek niet weigeren, het geheimenbestand van de
      container niet lezen -> toets 4
    - niet wachten op de uitgestelde schrijfactie, ook in bearercode-herseal.js -> toets 5
@@ -89,6 +91,14 @@ async function metCodewoord() {
   return wie;
 }
 
+const inbox = async token => (await vraag('/api/member/rtmail/inbox', {}, token)).body;
+async function schrijfZelf(token, tekst) {
+  const { adres } = await inbox(token);
+  const { concept } = (await vraag('/api/member/rtmail/concept/bewaar', { naar: adres, onderwerp: 'Brief', tekst }, token)).body;
+  const weg = await vraag('/api/member/rtmail/concept/verstuur', { id: concept.id }, token);
+  assert.equal(weg.status, 200, JSON.stringify(weg.body));
+}
+
 test.after(async () => {
   await stil();
   for (const m of mappen) try { fs.rmSync(m, { recursive: true, force: true }); } catch (e) { /* opruimen mag de uitslag niet maken */ }
@@ -124,12 +134,15 @@ test('2. --afronden sluit de sessies die doorlopen en opent wat dichtstond', asy
   await start(S1);
   const ik = await metCodewoord(), oudste = await metCodewoord();
   assert.equal((await aanvraag('Anna')).status, 200);
+  for (const t of ['de sleutel ligt bij de buren', 'om acht uur']) await schrijfZelf(ik.token, t);
   const kantoor = (await vraag('/api/office/login', { code: 'PROEF-KANTOOR' })).body.token;
   assert.equal((await vraag('/api/office/state', {}, kantoor)).status, 200);
   await stil();
   // de zin van het tweede lid is van voor het merk
   const handvat = Object.keys(rij('veilig').codewoord)[1];
   rij('veilig', "v=>{delete v.codewoord['" + handvat + "'].merk}");
+  // een van de twee brieven is in de opslag zelf veranderd
+  rij('rtmail', "r=>{r.berichten.find(m=>m.tekst==='om acht uur').tekst='om negen uur'}");
   assert.match(commando(S1).uit, /hoort bij deze sleutel[\s\S]*2, waarvan 0 vervallen en 1 zonder merk[\s\S]*Niets staat dicht/);
 
   // de wissel zonder afronden: dit is waarom het commando er is
@@ -138,6 +151,12 @@ test('2. --afronden sluit de sessies die doorlopen en opent wat dichtstond', asy
   assert.equal((await aanvraag('Bert')).status, 503);
   verwachtServerfout(/Aanmeldingontvangsten vereisen herstel/, 'het wissen van een account met een boek onder een andere sleutel');
   assert.equal((await vraag('/api/privacy/delete', {}, (await lid()).token)).status, 500);
+  await stil();
+
+  const post = async token => (await inbox(token)).berichten.filter(m => m.van === m.naar).map(m => m.tekst.split('.')[0]).sort();
+  const DICHT = 'De opgeslagen inhoud wijkt af van het cryptografische RTG-zegel';
+  await start(S2);
+  assert.deepEqual(await post(await inloggen(ik)), [DICHT, DICHT], 'de wissel blokkeert alle oude post');
   await stil();
 
   const kast = () => ['sessions', 'veilig', 'aanmeldingOntvangsten', 'aanmeldingen'].map(k => rij(k)), voor = kast();
@@ -151,12 +170,18 @@ test('2. --afronden sluit de sessies die doorlopen en opent wat dichtstond', asy
   assert.equal(rond.code, 0, rond.uit);
   assert.match(rond.uit, /1 codewoord\(en\) zonder merk vervallen verklaard/);
   assert.match(rond.uit, /Niets staat dicht/);
+  assert.match(rond.uit, /LET OP: is RTG_SECRET_KEY net vervangen, zet dan de oude in RTG_SECRET_KEY_OUD/);
+  const metOud = los(['scripts/sessiesleutel.js', '--afronden'], { ...omgeving(S2), RTG_SECRET_KEY_OUD: S1 });
+  assert.match(metOud.uit, /klopten onder de oude sleutel/);
+  assert.match(metOud.uit, /Interne berichten: \d+, waarvan 1 geblokkeerd/);
   assert.ok(![S1, S2, OPSLAG, KLUIS].some(s => rond.uit.includes(s)), 'er staat een sleutel in de uitvoer');
   assert.deepEqual(rij('aanmeldingen'), voor[3], 'de aanvragen zelf zijn niet aangeraakt');
 
   await start(S2);
   assert.equal((await vraag('/api/office/state', {}, kantoor)).status, 401, 'de oude kantoorsessie leeft nog');
-  assert.equal((await vraag('/api/mijn/sessies', {}, await inloggen(ik))).body.sessies.length, 1, 'het scherm met sessies noemt er nog die niet meer bestaan');
+  const mijn = await inloggen(ik);
+  assert.deepEqual(await post(mijn), [DICHT, 'de sleutel ligt bij de buren'], 'alleen de veranderde brief blijft dicht');
+  assert.equal((await vraag('/api/mijn/sessies', {}, mijn)).body.sessies.length, 1, 'het scherm met sessies noemt er nog die niet meer bestaan');
   const nieuw = (await vraag('/api/office/login', { code: 'PROEF-KANTOOR' })).body.token;
   assert.equal((await vraag('/api/office/state', {}, nieuw)).status, 200, 'opnieuw inloggen werkt');
   assert.equal((await aanvraag('Cor')).status, 200, 'een nieuwe aanvraag komt weer binnen');

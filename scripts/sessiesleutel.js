@@ -3,10 +3,11 @@
 
    Draai (in dezelfde omgeving als de app: dezelfde sleutels, datamap en database):
      npm run sessiesleutel                   stand opnemen (verandert geen gegevens)
-     npm run sessiesleutel -- --afronden     na de wissel, met de app stil
+     npm run sessiesleutel -- --afronden     na de wissel, met de app stil en met de
+                                             oude sleutel in RTG_SECRET_KEY_OUD
 
    Voor deze sleutel is er geen ring: wat ermee ondertekend is, geldt na de wissel niet
-   meer. Voor lid-tokens is dat de bedoeling, elk lid logt opnieuw in. Vier dingen gaan
+   meer. Voor lid-tokens is dat de bedoeling, elk lid logt opnieuw in. Vijf dingen gaan
    niet vanzelf goed:
 
    1. SESSIES van kantoor, zaken en gasten zijn een record in de opslag en geen
@@ -18,7 +19,12 @@
       nog eens verstuurt, doet een tweede aanvraag.
    3. HET STILLE CODEWOORD wordt niet meer herkend. De app vraagt een lid om een nieuw;
       --afronden zorgt dat zij dat ook doet bij een zin die nog geen merk draagt.
-   4. UITGEGEVEN CODES (cadeaukaarten, instapkaarten, toegangscodes) gaan niet meer open
+   4. INTERNE POST (RTMAIL) draagt een zegel met deze sleutel. Na de wissel past er geen
+      een meer en toont de app elk oud bericht als geknoeid, zonder inhoud. --afronden
+      zet een nieuw zegel op wat onder RTG_SECRET_KEY_OUD klopt. Wat daar ook niet
+      klopt blijft dicht: een ongecontroleerd bericht zegelen maakt het ten onrechte
+      echt. Had een ander de oude sleutel, dan kon die zelf een zegel zetten.
+   5. UITGEGEVEN CODES (cadeaukaarten, instapkaarten, toegangscodes) gaan niet meer open
       zonder de sleutel van hun zegel. Dat is alleen VOOR de wissel te regelen, met een
       eigen sleutel in RTG_BEARER_RING en scripts/bearercode-herseal.js. De stappen
       staan in DATALEK.md.
@@ -27,6 +33,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { uitWaarde, uitOmgevingOfBestand } = require('../server/lib/sleutelbestand');
 
 const args = process.argv.slice(2).filter(a => a !== '--');
 const afronden = args.includes('--afronden');
@@ -53,12 +60,18 @@ function laadSleutel(DATA_DIR) {
   const bestand = path.join(DATA_DIR, 'secret.key');
   if (!process.env.RTG_SECRET_KEY && !fs.existsSync(bestand))
     throw new Stop('RTG_SECRET_KEY staat niet in deze omgeving en er is geen secret.key in ' + DATA_DIR + '. Draai dit met dezelfde omgeving als de app.');
-  require('../server/accounts/state').SECRET = require('../server/lib/sleutelbestand').uitOmgevingOfBestand(bestand, 'RTG_SECRET_KEY');
+  require('../server/accounts/state').SECRET = uitOmgevingOfBestand(bestand, 'RTG_SECRET_KEY');
   return require('../server/accounts/kluis');
 }
 
 const veilig = data => require('../server/kern/veiligheid/opslag')({ db: { data } });
 const zonderMerk = zinnen => Object.values(zinnen).filter(c => c && c.merk == null);
+
+/* Interne post, in de gewone lijst en op de leidingsplek, en welk zegel erop past. */
+const zegelVanPost = sleutel => require('../server/kern/rtmail-veiligheid')({ crypto: require('node:crypto'), sleutel });
+const post = data => ['berichten', 'leiding'].flatMap(k => Array.isArray((data.rtmail || {})[k]) ? data.rtmail[k] : []);
+const geblokkeerd = (data, zegel) => post(data).filter(m => zegel.controleer(m) === 'gewijzigd');
+const huidig = () => require('../server/accounts/state').SECRET;
 
 /* De codes die nu nog zouden gelden, per kid. */
 function codes(data) {
@@ -86,7 +99,11 @@ function stand(kluis) {
   zeg('Stille codewoorden: ' + Object.keys(zinnen).length + ', waarvan ' + stil + ' vervallen en ' + zonderMerk(zinnen).length + ' zonder merk (van voor deze versie).' +
     (stil ? ' Vraag die leden een nieuw in te stellen: tot dan slaat hun zin geen alarm.' : ''));
 
-  const ring = ringen.ring(), eigen = ringen.uitGeheim(require('../server/accounts/state').SECRET).kid;
+  const weg = geblokkeerd(data, zegelVanPost(huidig())).length;
+  zeg('Interne berichten: ' + post(data).length + ', waarvan ' + weg + ' geblokkeerd omdat het zegel niet past.');
+  if (weg) zeg('LET OP: is RTG_SECRET_KEY net vervangen, zet dan de oude in RTG_SECRET_KEY_OUD, zet de app stil en draai: npm run sessiesleutel -- --afronden. Blijft er daarna nog een geblokkeerd, dan is dat bericht zelf veranderd.');
+
+  const ring = ringen.ring(), eigen = ringen.uitGeheim(huidig()).kid;
   if (!ring || ring.fout) dicht.push('Alle uitgegeven codes: ' + (ring && ring.fout) + '.');
   const per = [...codes(data)], tel = welke => per.filter(([kid]) => welke(kid)).reduce((n, [, a]) => n + a, 0);
   const los = ring && !ring.fout ? tel(kid => !ring.sleutels.has(kid)) : 0;
@@ -102,6 +119,15 @@ async function rondAf(kluis) {
   const { zegelVan, geldigBoek, leegBoek } = require('../server/kern/aanmeldingen/bedoeling'), z = zegelVan(kluis);
   const bewerk = (naam, werk) => require('./lib/bewerk-vast')(opslag, naam, werk);
   const wis = (o, mag = () => true) => { const weg = Object.keys(o).filter(mag); for (const k of weg) delete o[k]; return weg.length; };
+
+  if (process.env.RTG_SECRET_KEY_OUD) {
+    const oud = zegelVanPost(uitWaarde(process.env.RTG_SECRET_KEY_OUD)), nieuw = zegelVanPost(huidig());
+    zeg(await bewerk('rtmail', r => {
+      const over = geblokkeerd({ rtmail: r }, nieuw).filter(m => oud.controleer(m) === 'ongeschonden');
+      over.forEach(nieuw.zegel);
+      return over.length;
+    }) + ' intern(e) bericht(en) klopten onder de oude sleutel en dragen nu een zegel van de nieuwe.');
+  }
 
   // Het boek als laatste: zolang dat niet past, doet een volgende ronde alles nog eens.
   const boek = opslag.db.data.aanmeldingOntvangsten, past = !!boek && !!geldigBoek(boek, z), sids = new Set();

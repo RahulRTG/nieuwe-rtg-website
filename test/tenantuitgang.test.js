@@ -90,18 +90,17 @@ test('1. de uitvoer draagt de hele werkruimte, en geen enkele sleutel', async ()
   assert.ok(tekst.includes('Pia'), 'de personeelsnamen van de werkgever gaan wel mee -- dat is zijn eigen administratie');
 });
 
-test('2. de ontvanger kan hem narekenen zonder ons', async () => {
-  const crypto = require('crypto');
-  /* Precies het recept dat in de uitvoer staat, hier onafhankelijk nagebouwd.
-     Zou dit de functie van de server aanroepen, dan toetsen we of hij met
-     zichzelf overeenkomt en niet of het recept klopt. */
-  const canoniek = (v) => {
-    if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
-    if (Array.isArray(v)) return '[' + v.map(canoniek).join(',') + ']';
-    return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canoniek(v[k])).join(',') + '}';
-  };
-  const som = (v) => crypto.createHash('sha256').update(canoniek(v)).digest('hex');
+/* Precies het recept dat in de uitvoer staat, hier onafhankelijk nagebouwd.
+   Zou dit de functie van de server aanroepen, dan toetsen we of hij met
+   zichzelf overeenkomt en niet of het recept klopt. */
+const canoniek = (v) => {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if (Array.isArray(v)) return '[' + v.map(canoniek).join(',') + ']';
+  return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canoniek(v[k])).join(',') + '}';
+};
+const som = (v) => require('crypto').createHash('sha256').update(canoniek(v)).digest('hex');
 
+test('2. de ontvanger kan hem narekenen zonder ons', async () => {
   assert.match(uitvoer.recept, /sha256/, 'het recept reist mee');
   for (const rij of uitvoer.catalogus)
     assert.equal(som(uitvoer.inhoud[rij.soort]), rij.checksum, 'de checksum van ' + rij.soort + ' klopt');
@@ -123,6 +122,18 @@ test('3. de uitvoer gaat er weer in, en levert dezelfde catalogus op', async () 
   assert.notEqual(in1.body.werkruimte, ruimte, 'een NIEUWE werkruimte, nooit over de bestaande heen');
   assert.ok(in1.body.beheerToken && in1.body.beheerToken !== beheer, 'met een eigen beheer-token');
   assert.deepEqual(in1.body.nietTeruggezet, [], 'er hing niets aan, dus er is niets opnieuw te kiezen');
+
+  /* Hing er wel iets aan de oude organisatie, dan noemt het antwoord wat een mens opnieuw kiest.
+     Het recept is openbaar, dus zo'n uitvoer is hier zelf te maken: hij klopt en gaat erin. */
+  const gekoppeld = JSON.parse(JSON.stringify(uitvoer));
+  Object.assign(gekoppeld.inhoud, { entiteitId: 'ent-van-toen', zaakLeest: true });
+  gekoppeld.catalogus = Object.keys(gekoppeld.inhoud).sort().map(soort => gekoppeld.catalogus.find(c => c.soort === soort) ||
+    { soort, aantal: 1, checksum: som(gekoppeld.inhoud[soort]) });
+  gekoppeld.checksum = som(gekoppeld.catalogus);
+  const in2 = await api('/api/techniek/tenant/invoer', { uitvoer: gekoppeld, naam: 'Herstel met een koppeling' }, tech);
+  assert.equal(in2.status, 200, JSON.stringify(in2.body).slice(0, 200));
+  assert.equal(in2.body.nietTeruggezet.length, 2, 'de koppeling en het meelezen worden genoemd');
+  assert.deepEqual([...in2.body.nietTeruggezet].sort(), ['entiteitId', 'zaakLeest']);
 
   // en nu de echte proef: de herstelde werkruimte opnieuw exporteren
   const opnieuw = await api('/api/tenant/export',

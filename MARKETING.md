@@ -178,7 +178,11 @@ een goedkeuring ook voor een tekst die een collega net had veranderd. Nu:
 
 - *Precies deze tekst.* Elk voorstel heeft een versie. Een besluit geldt voor de
   versie die op het scherm stond; is er intussen een andere, dan gebeurt er
-  niets en ziet de manager die eerst. Wat hij zelf net had getypt staat erbij.
+  niets en ziet de manager die eerst. Wat hij zelf net had getypt staat erbij, en
+  het moment en het beeld die hij koos blijven staan. Wat voor later was, gaat
+  nooit stil meteen naar buiten: een moment dat intussen voorbij is wordt
+  geweigerd, en meteen gaat alleen wat geen moment heeft of waar hij het zelf af
+  haalde.
 - *Niets gaat er stil af.* Elke uitgang heeft een maat: een Salon-post 600
   tekens, een antwoord op De Salon 300, de gastchat 500, een reactie in de Mall
   400, een onderwerp of kop 160, een voorstel zelf 4000. De kaart telt mee. Past
@@ -193,12 +197,23 @@ een goedkeuring ook voor een tekst die een collega net had veranderd. Nu:
   weggooien, en bij tweehonderd weigerde de balie elke volgende mail. Nu is er een
   tabblad Concepten (`public/apps/leverancier-rtmail-concepten.js`) en wijst de
   kaart op de balie naar precies dat ene concept. Versturen bewaart eerst wat er
-  op het scherm staat. Een herinnering heeft de klant al als ontvanger als RTG
-  zeker weet wie dat is: een lid of een zaak op de factuur. Bij een getypte naam
-  kiest u zelf.
+  op het scherm staat, en teruggaan naar de lijst doet dat ook als er iets is
+  gewijzigd; lukt dat niet, dan blijft het concept open met de reden. Een
+  herinnering heeft de klant al als ontvanger als RTG zeker weet wie dat is: een
+  lid of een zaak op de factuur. Bij een getypte naam kiest u zelf.
 - *Een weigering is geen besluit.* Lukt de uitgang niet, dan wacht het voorstel
   weer, met de reden, en kan het opnieuw. Een besluit dat lukte is een eindpunt.
   Zolang een uitgang bezig is, neemt niemand er een tweede besluit bij.
+- *Een antwoord hoort bij zijn vraag.* Schrijft een gast door, of past een lid zijn
+  vraag in de Mall aan, terwijl het antwoord nog op de balie wacht, dan gaat dat
+  antwoord niet de deur uit. Het voorstel wacht weer, met de nieuwe vraag en haar
+  spoedwoorden erop, en is een versie verder. De tekst van de manager blijft staan;
+  alleen een opzet die nog niemand aanraakte, haalt de nieuwe vraag aan
+  (`kern/marketing/balie-vraag.js`). De knop van de afdeling doet hetzelfde en zegt
+  hoeveel voorstellen een nieuwe vraag kregen.
+- *Iedereen komt aan de beurt.* Een afdeling legt er hooguit twintig per keer bij.
+  Wie ze afwijst en nog eens klikt, krijgt eerst wat nog niet aan de beurt was; wat is
+  afgewezen komt daarna, het oudste voorstel eerst (`kern/marketing/telling.js`).
 - *Terug kan zolang het niet buiten is.* Een geplande post en een tekst die de
   ondernemer zelf plaatst gaan met een knop terug naar de wachtrij.
 - *De regels van nu.* Een wachtend voorstel wordt bij elke lezing opnieuw naast
@@ -562,12 +577,18 @@ pas na een expliciet integratiebesluit.
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
    ook als concept voor externe platforms (par. 3.1).
    *Stand op 20 december 2026: de Repurposer staat
-   (`server/kern/marketing/hergebruik.js`). Op het marketingscherm heeft elk
+   (`server/kern/marketing/hergebruik.js`, met de vorm per uitgang in
+   `hergebruik-vorm.js`). Op het marketingscherm heeft elk
    goedgekeurd stuk de knop "Hergebruik voor andere uitgangen". Hij haalt het
    onderwerp en de kern uit het stuk en zet die in de opzet van elke andere
    uitgang uit het merkdossier. Voor `extern` maakt hij twee varianten om zelf
    te plaatsen: een kort bericht tot 280 tekens en een lang bijschrift tot 2200
-   tekens. Hij werkt zonder model en zonder beeld; beeldverhouding en
+   tekens. Een stuk gaat er helemaal in zolang de uitgang het aanneemt; is het
+   langer, dan stopt de tekst na een heel woord en zegt het scherm bij welk
+   voorstel er iets af ging. Een link naar RTG krijgt voor `extern` het openbare
+   adres van deze installatie ervoor; is dat er niet, dan valt de regel met de
+   link weg en staat dat op de kaart. Passen niet alle voorstellen op de balie,
+   dan komt er geen een. Hij werkt zonder model en zonder beeld; beeldverhouding en
    ondertitels vragen beeldmateriaal, en dat levert de ondernemer zelf. Elk
    resultaat is een apart voorstel op de balie, en de huisregels gelden er
    opnieuw voor. Per uitgang wordt een stuk één keer hergebruikt, tenzij dat
@@ -615,7 +636,9 @@ pas na een expliciet integratiebesluit.
    De zaak ziet de stand van gisteravond, en onder de vijf geen getal (par. 3.3).
    Zo'n link en de aanmeldlink zijn sinds 22 december 2026 klikbaar in RTMAIL, op
    De Salon en op een site in de RTG-browser (`public/shared/huislink.js`):
-   precies die twee vormen, elke andere link in tekst van een ander blijft tekst.
+   precies die twee vormen, ook met het eigen domein ervoor zoals het scherm van
+   de zaak de link toont. Elke andere link in tekst van een ander blijft tekst, ook
+   met een domein dat erop lijkt.
    Een zaak zonder vakgenre verkoopt en levert in Werk OS; sinds 20 december
    2026 lezen Pipeline en Delivery daar ook (`server/bedrijf/zaakwerk.js`): een
    kans die tien dagen in de fase offerte stilstaat krijgt een opvolgconcept, en
@@ -744,8 +767,10 @@ inkomend** (besluit par. 6.6a; `kern/marketing/outreach.js`,
 leden zelf stelden en die bij vak en werkgebied van de zaak passen
 (`kern/mall/aanvragen.js` `voorZaak`, de vrager op codenaam). Per open vraag
 waarop de zaak nog niet reageerde, een reactieconcept op de balie, zonder prijs
-of datum. Na goedkeuren kijkt de uitgang opnieuw of de vraag nog open staat en
-zet de reactie langs dezelfde `reageer` als de knop in de Mall; het lid kiest.
+of datum. Na goedkeuren kijkt de uitgang opnieuw of de vraag nog open staat en of het lid
+nog hetzelfde vraagt (wat, waar, wanneer en voor hoeveel), en zet hij de reactie
+langs dezelfde `reageer` als de knop in de Mall; het lid kiest. Paste het lid zijn
+vraag aan, dan wacht het voorstel weer, met de nieuwe vraag erop (par. 1.2).
 **Meeting Setting staat er bewust niet als agent**: de Mall houdt het lid
 anoniem tot het zelf kiest, en de agenda van een lid (`kern/agenda-pro.js`) is
 van het lid. Een afspraak ontstaat na de keuze, in de klusketen, waar Delivery
@@ -815,7 +840,9 @@ getoetst; het antwoord wel. Een vaste woordenlijst (allergie, klacht,
 annuleren, ...) zet een spoedvlag met de woorden die hij raakte; dat de lijst
 formuleringen mist, staat in het antwoord en op het scherm; hij kent alleen
 Nederlandse woorden. Na goedkeuren gaat precies dat antwoord, hooguit 500 tekens,
-in die chat; is er intussen al geantwoord, dan wordt niets gestuurd.
+in die chat. Is er intussen al geantwoord, of schreef de gast intussen iets
+nieuws, dan wordt niets gestuurd; bij iets nieuws krijgt het voorstel die vraag
+erop en wacht het weer (par. 1.2).
 
 **Later op 20 december 2026 ook het postvak van de zaak en de Werk OS-tickets.**
 Dezelfde knop legt nu ook een concept op de balie voor elke draad in het
@@ -906,23 +933,32 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   tekenlimiet, een mens drukt op betalen) en `/api/onderneming/crediteuren`.
 
 **Stand op 20 december 2026: de eerste twee financeagents zijn gebouwd**
-(`server/kern/marketing/finance.js`, op dezelfde balie als marketing). De
+(`server/kern/marketing/finance.js` en, voor de Payment Matcher,
+`finance-koppelen.js`, op dezelfde balie als marketing). De
 **Invoice Chaser** (`POST /api/supplier/marketing/finance/herinneringen`) legt
 per vervallen factuur een herinneringsconcept op de balie, in de
 aanspreekvorm van het merkdossier (zonder dossier de u-vorm). Een herinnering
 met boete, incassokosten of rente wordt niet goedgekeurd (`HERINNERINGSREGEL`
 in `vorm.js`); dezelfde factuur krijgt pas na veertien dagen weer een
-voorstel. Het bedrag is wat er nu vervallen en onbetwist open staat: na een
+voorstel. Meldde de koper zelf dat hij heeft voldaan (`koperVoldaanOp`, een inkoop
+tussen zaken), dan komt er geen herinnering en zegt het antwoord dat de zaak eerst
+nakijkt of het geld binnen is. Het bedrag is wat er nu vervallen en onbetwist open staat: na een
 deelbetaling de rest, bij een betaalafspraak de termijnen die voorbij zijn. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
 versturen doet een mens. De **Payment Matcher**
 (`POST /api/supplier/marketing/finance/koppelen`) stelt alleen eenduidige
 koppelingen voor tussen een inkomende boeking op de RTG-rekening van de zaak
 en een open factuur: kenmerk en bedrag, of alleen het bedrag als er precies
-een factuur en een boeking met dat bedrag zijn. Na goedkeuren staat de factuur
-op betaald via de bestaande afboeking, die terug te draaien is. Een factuur met
+een factuur en een boeking met dat bedrag zijn en de boeking niet van voor de
+factuurdatum is. Na goedkeuren staat de factuur op betaald via de bestaande
+afboeking, die terug te draaien is. Staat een factuur na "Toch niet betaald" weer
+open, dan zoekt hij er opnieuw een betaling bij; een koppeling die is afgewezen of
+teruggedraaid komt niet nog eens. Een factuur met
 een deelbetaling, een betaalafspraak of een herinnering koppelt hij niet: die
 handelt de zaak af in Werk OS, en het antwoord zegt dat. Beide uitgangen
-kijken bij goedkeuren opnieuw of de factuur nog open staat. Een
+kijken bij goedkeuren opnieuw of de factuur nog open staat. Een herinnering gaat
+ook niet door als het bedrag dat nu open staat niet in het bericht staat, als de
+betaalafspraak eerst opnieuw moet worden beoordeeld in Werk OS, of als de koper
+intussen meldde dat hij heeft voldaan (`kern/marketing/nogwaar.js`). Een
 financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
 niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
 ("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
@@ -955,7 +991,8 @@ laatste veertien dagen al herinnerde (besluit par. 6.6a).
   om zelf te versturen, en niet in RTMAIL.
 - Een kickoff of weekbericht over een klus wordt na goedkeuren een concept in het
   RTMAIL-postvak van de zaak met de klant als ontvanger, nadat de uitgang opnieuw
-  heeft gekeken of de klus nog loopt. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
+  heeft gekeken of de klus nog loopt en of de dag in het bericht die van de agenda
+  is. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
   komen en wordt niet hergebruikt als marketing.
 
 ### 6.6a De besluiten van de eigenaar (20 december 2026)

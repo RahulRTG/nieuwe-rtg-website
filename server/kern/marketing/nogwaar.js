@@ -47,7 +47,7 @@ const bedragenIn = (tekst) => [...String(tekst || '').matchAll(BEDRAG)]
    betaalafspraak niet eerst opnieuw beoordeeld zien. En het bedrag: is dat sinds het voorstel
    veranderd, dan moet het bedrag van NU in de tekst staan. Een voorstel van voor 22 december
    2026 onthield geen bedrag; noemt zijn tekst er een, dan moet dat het bedrag van nu zijn. */
-function herinnering(nog, v, nu) {
+function herinneringNu(nog, v, nu) {
   const f = v.factuur || {}, naam = 'factuur ' + (f.nummer || '');
   const rijp = vervallen(nog, tijdzone.datumIn(nu));
   if (!rijp) return 'van ' + naam + ' is niets meer vervallen; er is niets klaargezet';
@@ -80,4 +80,4 @@ function klus(nog, v) {
   return nu ? 'de klus staat intussen in de agenda op ' + dag(nu) + '; zet die dag in het bericht' : 'de klus staat niet meer in de agenda; haal de dag uit het bericht';
 }
 
-module.exports = { herinnering, klus, gastchat, aanvraag };
+module.exports = { herinnering: herinneringNu, klus, gastchat, aanvraag };

@@ -84,13 +84,13 @@ module.exports = (ctx) => {
 
      Een eigenschap van `betaal` en geen losse naam in de kern-tas: wie mag
      betalen mag dit vragen, en niemand anders hoeft het. */
-  async function uitkomst(b) {
+  async function bankUitkomst(b) {
     const GEEN = 'ENTITEITBETALING_ZONDER_UITKOMST', m = vind(b.entiteitId);
     if (!m || !b.sleutel) return { status: 409, code: GEEN, error: 'De bank kent deze betaling niet.' };
     const r = await stuur(m, b, () => ({ status: 409, code: GEEN, error: 'De bank heeft geen uitkomst van deze betaling.' }));
     return r && r.code === GEEN ? Object.assign({}, r, { nietGeboekt: !!rekMeta(b.naarIban) && ctx.geldModus !== 'motor' }) : r;
   }
-  betaal.uitkomst = uitkomst;
+  betaal.uitkomst = bankUitkomst;
 
   return { entiteitRekeningStand: stand, entiteitRekeningZet: zet, entiteitRekeningOpen: open,
     entiteitRekening: (id) => beeld(vind(id)), entiteitBetaal: betaal };

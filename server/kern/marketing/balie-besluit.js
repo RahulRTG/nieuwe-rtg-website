@@ -53,7 +53,7 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
      (`uitgangen.salon.beeld`, ./beeld.js): alleen wat deze zaak NU mag gebruiken,
      met de naam van de bron en nooit die uit het verzoek. Bij goedkeuren ook voor
      beeld dat er al stond, want daarna is het voor iedereen te zien. */
-  function beeldVoor(code, v, b) {
+  function kiesBeeld(code, v, b) {
     const kies = (uit[v.uitgang] || {}).beeld;
     const wens = b.beeld === undefined ? v.beeld : b.beeld;
     if (typeof kies !== 'function' || !wens) return { beeld: null };
@@ -72,9 +72,9 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
     if (!concept) return nee('Een voorstel heeft een concepttekst.');
     const lang = R.teLang(b.concept, V.GRENZEN.concept, 'Een voorstel');
     if (lang) return lang;
-    const r = b.beeld === undefined ? { beeld: v.beeld || null } : beeldVoor(code, v, b);
+    const r = b.beeld === undefined ? { beeld: v.beeld || null } : kiesBeeld(code, v, b);
     if (r.error) return r;
-    /* Het moment hoort niet bij de versie: wie goedkeurt zegt altijd zelf wanneer. */
+    /* Het moment hoort niet bij de versie: wie goedkeurt zegt zelf wanneer, of laat staan wat er staat. */
     const m = b.moment === undefined ? { moment: v.moment || null } : R.momentVoor(v.uitgang, b.moment);
     if (m.error) return m;
     zet(v, concept, r.beeld);
@@ -100,7 +100,7 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
   }
 
   function goedkeuren(code, v, b, wie, ctx) {
-    const r = beeldVoor(code, v, b);
+    const r = kiesBeeld(code, v, b);
     if (r.error) return r;
     /* De huisregels en de maat opnieuw, tegen het concept en het dossier van NU. */
     const treffers = treffersVan(code, v, r.beeld);

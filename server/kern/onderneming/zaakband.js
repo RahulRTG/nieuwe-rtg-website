@@ -80,7 +80,7 @@ module.exports = ({ findSupplier, beheertZaak }) => {
   }
 
   /* Het antwoord op een handeling die een zaak nodig heeft terwijl zij er niet is. */
-  function weigering(o) {
+  function zonderZaak(o) {
     const v = verbroken(o);
     return v ? { status: 403, error: v.kort + ' Daarom kan dit hier niet.', uitleg: v.hoe }
       : { status: 409, error: 'Er is nog geen zaak gekoppeld.' };
@@ -96,10 +96,10 @@ module.exports = ({ findSupplier, beheertZaak }) => {
   /* Een handeling IN de zaak: `doe` krijgt de zaak, of komt niet aan de beurt. */
   const metZaak = (doe) => eenmaal((o, ...rest) => {
     const zaak = zaakVan(o);
-    return zaak ? stil(zaak) || doe(zaak, ...rest) : weigering(o);
+    return zaak ? stil(zaak) || doe(zaak, ...rest) : zonderZaak(o);
   });
   /* Een handeling die ook zonder zaak al kon; alleen een verbroken band houdt haar tegen. */
-  const tenzijVerbroken = (doe) => eenmaal((o, ...rest) => (verbroken(o) ? weigering(o) : doe(o, ...rest)));
+  const tenzijVerbroken = (doe) => eenmaal((o, ...rest) => (verbroken(o) ? zonderZaak(o) : doe(o, ...rest)));
 
-  return { eenmaal, beheert, zaakVan, bijZaak, zaakNaam, terug, verbroken, weigering, stil, metZaak, tenzijVerbroken };
+  return { eenmaal, beheert, zaakVan, bijZaak, zaakNaam, terug, verbroken, weigering: zonderZaak, stil, metZaak, tenzijVerbroken };
 };

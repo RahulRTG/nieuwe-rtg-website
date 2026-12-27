@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T15:14:52.282Z",
-    "commit": "4afd2a536b",
+    "op": "2026-12-27T15:29:20.508Z",
+    "commit": "d8b7c7cb69",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/verstrengeling.js",

@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-27T15:15:37.552Z. Branch: `herstel3-v`. Commit: `4afd2a536b39054f05c10f6a6361b6b5207b5eef`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-27T15:30:05.168Z. Branch: `herstel3-v`. Commit: `d8b7c7cb6981d345788fa0d84b02663585c91e68`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -21,7 +21,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | html | 365 |
 | publiekeHtml | 331 |
 | appsHtml | 317 |
-| dsGemigreerd | 88 |
+| dsGemigreerd | 89 |
 | dsPaginas | 331 |
 | stijlblokken | 217 |
 | stijlbladen | 283 |
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 425 | 113603978 |
+| (root) | 425 | 113604095 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
 | .github | 18 | 213237 |
@@ -54,7 +54,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 24 | 365927 |
 | ontwerp | 36 | 330374 |
-| public | 2367 | 58782444 |
+| public | 2367 | 58782422 |
 | screenshots | 3 | 114378 |
 | scripts | 881 | 11855976 |
 | server | 5387 | 30219933 |
@@ -63,7 +63,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 
 ## Wat de migratie moet oplossen
 
-- 88 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
+- 89 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
 - 217 HTML-bronnen bevatten stijlblokken. 76 scripts hebben gemeten stijlinjecties. Niet blind verwijderen: eerst de werkelijke laadweg en taak bewijzen.
 - 0 HTML-bronnen onder apps hebben geen rij in SCHERMEIGENAAR. Dat kan een hulpscherm of pakket zijn; het is geen automatische opdracht tot verwijderen.
 - Edge-signalen zijn geen bewijs dat alle schermacties via Edge werken. Per capability blijven actie, rol/tenant, bevestiging, resultaat, fout en hervatten te kwalificeren.
@@ -161,7 +161,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/bewijsmap.html | Bewijsmap | eigenaar: identiteit.bewijzen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/boardroom.html | Boardroom | eigenaar: werk.boardroom | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/boeken.html | RTG Boeken | eigenaar: media.boeken | collectie | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
-| public/apps/browser.html | RTG Browser | eigenaar: web.browser | canvas | Nee | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/browser.html | RTG Browser | eigenaar: web.browser | canvas | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/camera.html | RTG Camera | eigenaar: media.camera | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/cellier.html | Cellier · Lifestyle Pass | eigenaar: leven.cellier | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/cercle.html | Cercle · Lifestyle Pass | eigenaar: leven.cercle | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
@@ -634,4 +634,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `d6ec7bfb597ff9f3cc3d88e65688f21dae4eed88ac11a9928774a058227826ae`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `13a4a6ddacc609d7340d625db717870c52d699b83ea6da26f8996794ab6aeee1`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

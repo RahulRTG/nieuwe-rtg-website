@@ -13,8 +13,8 @@
        voor de schakelaar van Node die elke certificaatcontrole uitzet;
      - een bewuste versoepeling mag, en meldt zich bij iedere start.
 
-   En in productie een eigen lijn die in platte tekst over een net gaat: die haalt
-   het beleid onderuit zonder er een woord aan te veranderen. */
+   En in productie een lijn die in platte tekst over een net gaat: die haalt het
+   beleid onderuit zonder er een woord aan te veranderen. */
 'use strict';
 const beleid = require('../lib/tls-beleid');
 const { magPlat } = require('../lib/haal');
@@ -23,16 +23,36 @@ const { magPlat } = require('../lib/haal');
    platte tekst (de motor in compose, een buurdoos). lib/haal.js weigert elk ander
    verzoek toch al, maar dan pas als de zaak open is. De ankerpost heeft een eigen
    keuring (./productie-anker.js). */
-const EIGEN_LIJNEN = { RTG_DOOS_CLOUD: false, RTG_DOOS_BUREN: true,
+const EIGEN_LIJNEN = { RTG_DOOS_CLOUD: false, RTG_DOOS_BUREN: true, RTG_HOOFD_URL: false, RTG_AUDIT_ANKER_URLS: false,
   RTG_MOTOR_SHADOW: true, RTG_MOTOR_GELD_URL: true, RTG_MOTOR_REKEN_URL: true };
 
+/* Derden met een adres dat te verzetten is. Een typefout stuurt de API-sleutel en de
+   vraag van een lid in platte tekst weg, of haalt belastingtabellen op die onderweg te
+   veranderen zijn. LOCAL_AI_URL staat er bewust niet bij: dat is de modelserver op de
+   eigen machine of, met LOCAL_AI_LAN_TOESTAAN, het eigen netwerk. */
+const DERDEN = ['ANTHROPIC_BASE_URL', 'OPENAI_BASE_URL', 'GEMINI_BASE_URL',
+  'FISCAAL_BRON_URL', 'FISCAAL_BRON_TEDB', 'FISCAAL_BRON_SPIEGEL', 'RECHTSVORM_BRON_URL'];
+
 function keurProductielijnen(env, fouten) {
-  for (const [naam, eigenNet] of Object.entries(EIGEN_LIJNEN))
+  const lijnen = { ...EIGEN_LIJNEN, ...Object.fromEntries(DERDEN.map(n => [n, false])) };
+  for (const [naam, eigenNet] of Object.entries(lijnen))
     for (const adres of String(env[naam] || '').split(',').map(s => s.trim()).filter(Boolean)) {
       let u; try { u = new URL(adres); } catch (e) { fouten.push(naam + ' bevat geen adres: ' + adres); continue; }
       if (u.protocol === 'http:' && !magPlat(u.hostname, eigenNet))
-        fouten.push(naam + ' gaat onversleuteld naar ' + u.host + '; een eigen lijn over ' + (eigenNet ? 'het open internet' : 'een netwerk') + ' gaat alleen over https.');
+        fouten.push(naam + ' gaat onversleuteld naar ' + u.host + '; ' + (naam in EIGEN_LIJNEN ? 'een eigen lijn' : 'een lijn naar een derde') +
+          ' over ' + (eigenNet ? 'het open internet' : 'een netwerk') + ' gaat alleen over https.');
     }
+  keurMelder(env, fouten);
+}
+
+/* Een foutmelding noemt paden en codes van binnen. ERR_WEBHOOK_INTERN=1 is de bestaande
+   schakelaar voor een verzamelpunt op het eigen netwerk; die maakt http naar buiten niet
+   goed. Of het adres verder deugt, zegt ./productie.js, en die noemt het adres zelf niet:
+   in een webhook-adres zit vaak een geheim. */
+function keurMelder(env, fouten) {
+  let u; try { u = new URL(env.ERR_WEBHOOK_URL); } catch (e) { return; }
+  if (u.protocol === 'http:' && !magPlat(u.hostname, env.ERR_WEBHOOK_INTERN === '1'))
+    fouten.push('ERR_WEBHOOK_URL gaat onversleuteld naar ' + u.host + '; een foutmelding gaat alleen over https.');
 }
 
 function keurTls(env, { fouten, waarschuwingen, hardeFouten }) {

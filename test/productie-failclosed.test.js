@@ -307,3 +307,41 @@ test('23. productie start niet met een uitgezette certificaatcontrole of een eig
   assert.equal(echt.code, 1, echt.uit.slice(-800));
   assert.match(echt.uit, /1 configuratiefout\(en\) in productie; start afgebroken/);
 });
+
+test('24. productie start niet als een geheim onversleuteld over een net zou gaan: elk adres dat te verzetten is', async () => {
+  const over = extra => { const r = config.valideer({ ...VEILIG, ...extra }); return [...r.hardeFouten, ...r.fouten]; };
+  const een = (extra, reden) => {
+    const fouten = over(extra);
+    assert.equal(fouten.length, 1, JSON.stringify(extra) + ': ' + fouten.join('\n'));
+    assert.match(fouten[0], reden);
+    assert.ok(!/geheim-in-het-adres/.test(fouten[0]), 'een adres kan een geheim dragen: ' + fouten[0]);
+  };
+  const adressen = ['ANTHROPIC_BASE_URL', 'OPENAI_BASE_URL', 'GEMINI_BASE_URL', 'FISCAAL_BRON_URL', 'FISCAAL_BRON_TEDB', 'FISCAAL_BRON_SPIEGEL',
+    'RECHTSVORM_BRON_URL', 'RTG_DOOS_CLOUD', 'RTG_HOOFD_URL', 'RTG_AUDIT_ANKER_URLS'];
+  for (const naam of adressen) {
+    for (const host of ['derde.voorbeeld.nl', '10.0.0.4', 'dienst'])
+      een({ [naam]: 'http://u:geheim-in-het-adres@' + host + '/pad?s=geheim-in-het-adres' }, new RegExp('^' + naam + ' gaat onversleuteld naar ' + host.replace(/\./g, '\\.') + ';'));
+    assert.deepEqual(over({ [naam]: 'https://derde.voorbeeld.nl/pad' }), [], naam);
+    assert.deepEqual(over({ [naam]: 'http://127.0.0.1:8080' }), [], naam + ' op deze machine');
+  }
+  // de lokale modelserver blijft vrij
+  assert.deepEqual(over({ LOCAL_AI_URL: 'http://192.168.1.9:11434', LOCAL_AI_LAN_TOESTAAN: '1', LOCAL_AI_MODEL: 'x' }).filter(f => /onversleuteld/.test(f)), []);
+
+  een({ ERR_WEBHOOK_URL: 'http://alarm.voorbeeld.nl/geheim-in-het-adres' }, /^ERR_WEBHOOK_URL gaat onversleuteld naar alarm\.voorbeeld\.nl;/);
+  een({ ERR_WEBHOOK_URL: 'http://alarm.voorbeeld.nl/h', ERR_WEBHOOK_INTERN: '1' }, /^ERR_WEBHOOK_URL gaat onversleuteld naar alarm\.voorbeeld\.nl;/);
+  assert.deepEqual(over({ ERR_WEBHOOK_URL: 'http://alarm.intern/h', ERR_WEBHOOK_INTERN: '1' }), [], 'de bestaande schakelaar voor het eigen netwerk');
+
+  // Redis: intern is de eigen machine of de dienst uit docker-compose.yml, en niets anders
+  for (const host of ['redis.voorbeeld.nl', '10.0.0.5', 'cache', 'postgres'])
+    een({ REDIS_URL: 'redis://:geheim-in-het-adres@' + host + ':6379' }, new RegExp('^REDIS_URL gaat onversleuteld naar ' + host.replace(/\./g, '\\.') + ';'));
+  een({ REDIS_URL: 'rediss://redis.voorbeeld.nl:6379' }, /^REDIS_URL heeft geen wachtwoord voor redis\.voorbeeld\.nl;/);
+  een({ REDIS_URL: 'geheim-in-het-adres' }, /^REDIS_URL is geen geldig adres/);
+  for (const goed of ['redis://redis:6379', 'redis://keurredis:6379', 'redis://localhost:6379', 'redis://[::1]:6379', 'rediss://:ww@redis.voorbeeld.nl:6379'])
+    assert.deepEqual(over({ REDIS_URL: goed }), [], goed);
+
+  een({ IMAP_POORT: '993', IMAP_HOST: '0.0.0.0' }, /^IMAP luistert op 0\.0\.0\.0 zonder sleutel/);
+
+  const echt = await startProductie({ OPENAI_BASE_URL: 'http://proxy.voorbeeld.nl', REDIS_URL: 'redis://10.0.0.5:6379', IMAP_POORT: '993', IMAP_HOST: '0.0.0.0' }, false);
+  assert.equal(echt.code, 1, echt.uit.slice(-800));
+  assert.match(echt.uit, /3 configuratiefout\(en\) in productie; start afgebroken/, echt.uit.slice(-1500));
+});

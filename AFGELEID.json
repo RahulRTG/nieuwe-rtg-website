@@ -3,8 +3,8 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-12-27T12:58:17.471Z",
-  "commit": "59b09a928",
+  "op": "2026-12-27T13:21:05.920Z",
+  "commit": "907272932",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/afgeleid.js",
@@ -13,13 +13,13 @@
  "gemeten": {
   "artefacten": 409,
   "bron": 67,
-  "afgeleid": 210,
+  "afgeleid": 211,
   "fragmenten": 28,
   "momentopname": 1,
-  "onbeslist": 103,
+  "onbeslist": 102,
   "afgeleidZonderEigenaar": 0,
-  "metEigenaar": 239,
-  "afgeleidEigenaarHard": 210,
+  "metEigenaar": 240,
+  "afgeleidEigenaarHard": 211,
   "afgeleidGrendelt": 72,
   "metStempel": 133,
   "stempelAnders": 0
@@ -4302,14 +4302,14 @@
   },
   {
    "naam": "SECURITYOS.json",
-   "soort": "ONBESLIST",
-   "eigenaar": null,
-   "graad": null,
+   "soort": "AFGELEID",
+   "eigenaar": "scripts/securityos.js",
+   "graad": "verklaard",
    "schrijvers": [],
    "stempelInstrument": null,
    "stempelAnders": false,
    "versheidOpdracht": null,
-   "grendelt": null,
+   "grendelt": false,
    "botsingVerklaard": null
   },
   {

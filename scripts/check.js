@@ -4042,13 +4042,11 @@ console.log('\n50) een geheim wordt tijd-veilig vergeleken, en een credential ko
     .replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 
   /* A) Math.random op een regel die een geheim maakt.
-     Bewust NAUW: 'code' en 'id' staan er niet bij. Een leverancierscode of een
-     berichtnummer is geen credential, en een regel die ook die aanwijst wordt
-     binnen een week weggeklikt -- dat is precies hoe scripts/samenhang.js zijn
-     eerste maatstaf verloor (849 valse gevallen). Liever een smalle regel die
-     altijd klopt dan een brede die niemand meer gelooft. Het ene nummer dat WEL
-     een sleutel is, dat van het gesprek aan de poort, glipte daar doorheen; dat
-     bewaakt test/aanmeldgesprek-nummer.test.js. */
+     Bewust NAUW: 'code' en 'id' staan er niet bij. Een leverancierscode is geen
+     credential, en een regel die ook die aanwijst wordt binnen een week weggeklikt
+     -- zo verloor scripts/samenhang.js zijn eerste maatstaf (849 valse gevallen).
+     Liever smal en waar. Het nummer van het gesprek aan de poort is wel een sleutel
+     en glipt hier doorheen; dat bewaakt test/aanmeldgesprek-nummer.test.js. */
   const CREDENTIAL = /\b(pin|pincode|otp|token|secret|geheim|sleutel|wachtwoord|password|salt|nonce|apikey|herstelcode|verificatiecode|resetcode)\b/i;
   /* B) een handtekening die met == of != wordt vergeleken. `handtekening(` staat
      er NIET in: dat is Nederlands proza ("er ontbreken 2 handtekening(en)") en

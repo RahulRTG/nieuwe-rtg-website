@@ -323,6 +323,22 @@ test('5. een gelijk plan staat er een keer, ook bij een dubbele klik', async () 
     const b = await plan({ publiceerOp: net });
     assert.equal(b.status, 200, JSON.stringify(b.body));
     assert.equal(b.body.stondAl, undefined); assert.notEqual(b.body.campagne.id, a.id);
+
+    /* DE BALIE ZET IN DEZELFDE PLANNING (salon/voorbalie.js), en vraagt dus hetzelfde. Keurt een
+       manager daar een post goed die de PR-kamer al plande, dan komt hij er niet nog eens bij en
+       zegt de kaart waarom. Een ander moment is gewoon een eigen plan. */
+    const balie = async (pad, body) => { const r = await api(base, '/api/supplier/marketing' + pad, body, sup); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body.voorstel; };
+    await balie('/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['salon'] });
+    await plan({ tekst: 'Zondag brunch.' });
+    const brunch = async () => (await lijst()).filter((c) => c.tekst === 'Zondag brunch.').map((c) => [c.publiceerOp, !!c.balie]);
+    const v = await balie('/balie/voorstel', { soort: 'post', uitgang: 'salon', concept: 'Zondag brunch.' });
+    const keur = (moment) => balie('/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: v.versie, moment });
+    const nee = await keur(op);
+    assert.equal(nee.status, 'wacht', JSON.stringify(nee));
+    assert.match(nee.uitgangReden, /staat al op de planning voor /);
+    assert.deepEqual(await brunch(), [[op, false]], 'hij staat er een keer');
+    assert.equal((await keur(later)).status, 'goedgekeurd');
+    assert.deepEqual((await brunch()).sort(), [[op, false], [later, true]]);
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

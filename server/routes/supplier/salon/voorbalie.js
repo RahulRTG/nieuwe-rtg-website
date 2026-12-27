@@ -5,12 +5,14 @@
    - `posts` leest de Salon-posts; `geplandVan` leest de campagnes van de zaak;
    - `planPost` zet een goedgekeurde post op de PR-klok (../prplus-klok.js), in
      dezelfde lijst als wat de PR-kamer zelf plant. Er is een klok en een planning;
-     `balie` onthoudt bij welk voorstel de post hoort;
+     `balie` onthoudt bij welk voorstel de post hoort. Staat dezelfde post daar al voor
+     dat moment, dan komt hij er niet nog eens bij (../prplus-plan.js);
    - `neemTerug` haalt zo'n post weer van de klok, zolang hij niet geplaatst is;
    - `antwoordOnder` zet het antwoord van de zaak onder een reactie die de aanroeper
      aanwijst (`vind`), als de zaak daar nog niet antwoordde. */
 'use strict';
 const { momentTekst } = require('../../../kern/marketing/moment');
+const { staatAl } = require('../prplus-plan');
 
 const MAX_GEPLAND = 20;
 const OP_DE_KLOK = ['gepland', 'tegengehouden'];
@@ -24,10 +26,12 @@ module.exports = (kern, { teLang }) => {
     const tekst = String(text || '').trim();
     const nee = teLang(tekst);
     if (nee) return nee;
-    if (geplandVan(supplier.code).filter((c) => c.status === 'gepland').length >= MAX_GEPLAND) return { error: 'er staan al ' + MAX_GEPLAND + ' Salon-posts gepland' };
-    planning.zetErbij(supplier.code, { id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
+    const lijst = geplandVan(supplier.code), post = { id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
       titel: null, geldigTot: null, photo: photo || null, photoVan: photoVan || null, publiceerOp: op, status: 'gepland',
-      door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null });
+      door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null };
+    if (staatAl(lijst, post)) return { error: 'deze post staat al op de planning voor ' + momentTekst(op, supplier) };
+    if (lijst.filter((c) => c.status === 'gepland').length >= MAX_GEPLAND) return { error: 'er staan al ' + MAX_GEPLAND + ' Salon-posts gepland' };
+    planning.zetErbij(supplier.code, post);
     save();
     logActivity(supplier.code, actor, 'plande via de marketingbalie een Salon-post voor ' + momentTekst(op, supplier));
     return { ok: true };

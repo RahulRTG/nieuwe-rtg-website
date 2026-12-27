@@ -89,4 +89,7 @@ function zetOm(foundation, merkVoor) {
   }
 }
 
-module.exports = { DOEL, nieuw, doeMee, perStelling, nodig, zetOm };
+// Open peilingen die door een andere sleutel geen antwoord meer aannemen (scripts/sessiesleutel.js).
+const gestopt = (foundation, merkVoor) => peilingen(foundation).filter(p => p && p.open && p.sleutel && p.sleutel !== sleutelmerk(merkVoor)).length;
+
+module.exports = { DOEL, nieuw, doeMee, perStelling, nodig, zetOm, gestopt };

@@ -369,6 +369,19 @@ metAnker('21. bestemmingen die om de beurt weg zijn, krijgen nooit elk een eigen
   assert.equal((await b.verifieer({ strikt: true })).ok, true);
 });
 
+metAnker('21a. ook zonder NODE_ENV en zonder ingesteld minimum kunnen zij de keten niet splitsen', async () => {
+  const { b, sinks } = boek();
+  await vul(b, 1); await b.anker();
+  for (const weg of [1, 0]) {
+    sinks[weg].kapot = true;
+    await assert.rejects(b.kanAnkeren(), e => e.code === 'ANKER_TE_WEINIG_SINKS' && / [ab]: sink onbeschikbaar$/.test(e.message));
+    await assert.rejects(b.noteerEnAnker(ev()), e => e.code === 'ANKER_NIET_WEGGEZET' && / [ab]: sink onbeschikbaar$/.test(e.message));
+    sinks[weg].kapot = false;
+  }
+  assert.equal((await b.anker()).ankerNr, 2);
+  assert.equal((await b.verifieer({ strikt: true })).ok, true);
+});
+
 metAnker('22. verankeren kijkt niet de hele geschiedenis na, en geeft toch niets door wat niet klopt', async t => {
   const { b, sinks } = boek();
   const id = await b.klaar(), zet = () => anker.maakAnker({ pool, sinks, sleutels: sl, boekId: id, minSinks: 2, force: true });

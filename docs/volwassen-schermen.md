@@ -403,3 +403,26 @@ vervangen door testdubbelgangers; fysieke opname en afspelen zijn niet bewezen.
 De kluisserver en opslag zijn echt. Vijf gerichte browser- en domeintests slagen.
 Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en uitsluitend DS/fontstijlen
 zijn gecontroleerd; mobiel en desktop zijn visueel bekeken. Geen productiekwalificatie.
+
+### Vervolg: Doelen en Gedachtenboek
+
+Beide persoonlijke schermen gebruiken de DS-root met drie kleurmodi, rustige
+schrijfvelden en één Edge. Doelen biedt toevoegen vanuit Edge; Gedachtenboek
+biedt notitie bewaren. De bestaande sectiekeuze, serverroutes, bevestiging bij
+verwijderen en hulpkaart blijven bij hun huidige eigenaar. Notitietekst wordt
+niet als Rahul-context aangeboden in de gecontroleerde browserketen.
+
+De 17 gerichte browser- en domeintests slagen. Doelen voegt via Edge toe, legt
+een meting vast, verschuift de streefdatum en behoudt de voortgang na herladen.
+Gedachtenboek bewaart via Edge, behoudt een notitie bij de bestaande hulpkaart,
+leest terug na herladen en bewijst annuleren en bevestigen van verwijderen.
+De bestaande domeinproeven blijven ook de toegang en privacygrenzen bewaken.
+Drie kleurmodi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve
+DS/fontstijl- en scriptketen zijn gecontroleerd. Mobiel en desktop zijn visueel
+bekeken. De gedeelde browserhelper hergebruikt de bestaande DS-proeven.
+Dit is lokale validatie; de volledige migratie en productiekwalificatie blijven open.
+
+De aanvullende veiligheids- en grensregressies slagen eveneens: de laatste
+gezamenlijke run telt 34 geslaagde tests, inclusief de 17 hierboven. De gedeelde
+veiligheidsmodule gebruikt een bestaande opmaakklasse in plaats van een oude
+hulpklasse. De repositorycontrole slaagt.

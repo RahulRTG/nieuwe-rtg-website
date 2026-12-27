@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,49 +9,19 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .doel{border:1px solid var(--line);border-radius:0;padding:1rem;margin:.8rem 0;}
-  .doel h3{font-family:'Bodoni Moda',Georgia,serif;font-size:1.15rem;font-weight:600;margin:0;}
-  .doel .waarom{color:var(--soft);font-size:.84rem;line-height:1.55;margin:.25rem 0 .7rem;}
-  .doel .nu{font-size:.9rem;margin:.2rem 0;}
-  .doel .nu b{font-size:1.35rem;font-family:'Bodoni Moda',Georgia,serif;}
-  .bericht{font-size:.88rem;line-height:1.55;margin:.6rem 0 .2rem;}
-  .balk{height:3px;background:rgba(255,255,255,.10);margin:.7rem 0 .2rem;}
-  .balk i{display:block;height:3px;background:var(--goldlicht);}
-  .paden{list-style:none;padding:0;margin:.7rem 0 0;}
-  .paden li{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;
-    color:var(--soft);padding:.32rem 0;border-top:1px solid var(--line);}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.8rem;}
-  .rij input{width:6.5rem;}
-  .knop.mini{padding:.4rem .7rem;font-size:.8rem;}
-  .lbl{display:block;margin:.7rem 0 .2rem;font-size:.8rem;color:var(--soft);}
-  .geenmeting{color:var(--soft);font-style:italic;}
-</style>
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#inhoud">Naar de inhoud</a>
-<header class="kop">
-  <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
-  <h1>Doelen</h1>
-  <div class="rek"></div>
-  <span class="stil">een pad, geen scorebord</span>
-</header>
+<body class="ds-scherm ds-persoonlijk ds-doelen" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/life.html">← Life</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">Een pad, op uw tempo</p><h1>Doelen</h1></div>
   <p class="stil">Waar u begon, waar u heen wilt, wanneer en waarom. De stappen ertussen rekent RTG
   elke keer opnieuw uit vanaf waar u nu staat. Loopt een week anders, dan wordt het pad anders;
   u begint nooit opnieuw. Er zijn geen reeksen bij te houden en niets gaat verloren als u een
@@ -77,7 +47,7 @@
       <input id="dStreef" type="number" step="any" inputmode="decimal">
       <label class="lbl" for="dOp">Wanneer wilt u er zijn?</label>
       <input id="dOp" type="date">
-      <button class="knop hoofd h-mt90" id="dMaak">Doel toevoegen</button>
+      <button class="knop hoofd ds-persoonlijk__bewaar" id="dMaak" data-ds-actie="Doel toevoegen">Doel toevoegen</button>
     </div>
   </section>
 
@@ -93,6 +63,7 @@
 
   <div id="grens" class="rtgdeel-vast"></div>
 </main>
+<div id="vmelding" class="ds-melding" role="status" aria-live="polite"></div>
 <script>
 (() => {
   const $ = s => document.querySelector(s);

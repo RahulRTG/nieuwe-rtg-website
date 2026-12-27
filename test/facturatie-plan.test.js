@@ -163,3 +163,29 @@ test('12. de staart van een codenaam is geen prijs, ook niet als hij met A en ee
   /* Een vergeten komma blijft een vergeten komma: de rest van de zin wordt niet de naam. */
   for (const zin of ['Gouden Vos 3 uur consult a 80', 'Gouden Vos consult a80', 'Gouden Ibis A1B2 consult a 80', 'Gouden Vos consult 80 euro']) assert.match(koper(zin), /komma achter de naam/, zin);
 });
+
+/* Tot 27 december 2026 telde elk "btw" als een prijs zonder btw. Een boekhouder kon zijn eigen werk dan niet
+   meer factureren, en de raad in de melding ("noem de prijs met de btw erin") hielp hem niet. */
+test('13. werk dat over btw gaat is een gewone omschrijving, en de raad in de melding werkt', () => {
+  for (const zin of ['aangifte btw 3e kwartaal', 'kwartaalaangifte btw', 'administratie en btw', 'verwerken btw 4e kwartaal', 'advies over btw', 'boekhouding, btw en jaarrekening', 'uitleg btw-regels', 'cursus btw voor starters', 'ICP en btw',
+    'boekhouding inclusief btw-aangifte', 'aangifte btw inclusief jaarrekening']) {
+    for (const staart of ['', ' inclusief btw', ' incl. 21% btw']) assert.equal(lezing(opdracht(zin + ' 150 euro' + staart)), '1 x 150.00 ' + zin, zin + staart);
+    assert.equal(P.uitTekst(P.tekst({ koper: 'Gouden Vos', omschrijving: zin, aantal: 1, stuk: 150 })).ok, true, 'op de kaart: ' + zin);
+  }
+  assert.equal(lezing(P.uitOpdracht('maak een factuur van 150 euro voor Gouden Vos, aangifte btw 3e kwartaal')), '1 x 150.00 aangifte btw 3e kwartaal');
+  /* Achter het bedrag kan "btw" ook de prijs zijn. Dan komt de opdracht terug, en wie doet wat er staat is klaar. */
+  const raad = / Gaat het werk zelf over btw, zet dan "inclusief btw" achter de prijs\.$/;
+  for (const zin of ['consult 80 euro en btw', 'consult 80 euro btw', '80 euro administratie en btw', 'consult 80 euro (21% btw)', 'a 80 btw']) {
+    assert.match(String(opdracht(zin).error), raad, zin);
+    const met = opdracht(zin.replace(/80 euro|80/, '$& inclusief btw'));
+    assert.equal(met.ok, true, zin + ', met de raad gevolgd');
+    assert.doesNotMatch(met.plan.omschrijving, /inclusief/, 'dat staat al bij de prijs');
+  }
+  /* Zegt de zin dat de btw er niet in zit, dan helpt die raad niet en staat hij er niet; ook niet met "inclusief btw" erbij. */
+  for (const zin of ['consult 80 euro + btw', 'consult + btw 80 euro', 'consult zonder btw 80 euro', 'consult 80 euro, btw verlegd', 'advies btw verlegd 80 euro', 'consult 80 euro btw-vrij', 'consult 80 euro, btw komt er nog bij', 'consult btw niet inbegrepen 80 euro',
+    'consult 80 euro exbtw', 'consult 80 euro ex-btw', 'consult 80 euro, prijs voor btw', 'consult 80 euro vrijgesteld van btw', 'consult 80 euro, de btw is verlegd', 'consult 80 euro, btw zit er niet in']) {
+    for (const o of [zin, zin + ' inclusief btw']) {
+      assert.match(String(opdracht(o).error), /^Ik lees ".+"\. Een prijs op een factuur van RTG is inclusief btw\. Noem de prijs met de btw erin en laat die woorden weg\.$/, o + ' -> ' + lezing(opdracht(o)));
+    }
+  }
+});

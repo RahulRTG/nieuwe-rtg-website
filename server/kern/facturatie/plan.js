@@ -55,8 +55,9 @@ function uitTekst(concept) {
   for (const veld of ['koper', 'omschrijving']) {
     if (v[veld].length > MAX[veld]) return niet('"' + LABELS[veld] + '" is hooguit ' + MAX[veld] + ' tekens; dit zijn er ' + v[veld].length);
   }
-  /* De manager kan de omschrijving op de balie wijzigen; ook daar geldt dat de prijs inclusief is. */
-  const btw = zonderBtw(v.omschrijving);
+  /* De manager kan de omschrijving op de balie wijzigen; ook daar geldt dat de prijs inclusief is. Dat
+     zegt het label van de prijs al, dus "aangifte btw" is hier gewoon het werk. */
+  const btw = zonderBtw(v.omschrijving, true);
   if (btw) return niet('in de omschrijving staat "' + btw + '", en ' + INCLUSIEF + '. Haal dat weg en kijk of de prijs per stuk klopt');
   if (!Number.isInteger(aantal) || aantal < 1 || aantal > MAX.aantal) return niet('het aantal is geen heel getal van 1 tot en met 10.000');
   if (!(stuk > 0) || stuk > MAX.stuk) return niet('de prijs per stuk is niet te lezen of hoger dan 1.000.000 euro');

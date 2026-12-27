@@ -16,7 +16,7 @@
    blijft in de omschrijving staan, waar de manager het ziet. Welk getal wat is, zegt
    ./getallen.js; het plan zelf en de tekst op de balie: ./plan.js. Puur. */
 'use strict';
-const { zonderBtw, inclusiefWeg } = require('./zonderbtw');
+const { zonderBtw, inclusiefIn, inclusiefWeg } = require('./zonderbtw');
 const { eenheidVan, bedragenIn, aantallenIn } = require('./getallen');
 
 const isMaak = (tekst) => /(maak|stuur|schrijf).*(factuur|rekening)/i.test(String(tekst || ''));
@@ -44,8 +44,10 @@ function leesOpdracht(opdracht) {
   const geenBedrag = terug('Ik lees geen bedrag. Schrijf het zo: "... a 80 euro" of "... a 1.200,50 euro".');
   if (!bedragenIn(o).prijzen.length) return geenBedrag;
   const k = koperIn(o);
-  const btw = zonderBtw(k ? o.slice(0, k.van) + ', ' + o.slice(k.tot) : o);
-  if (btw) return terug('Ik lees "' + btw + '". Een prijs op een factuur van RTG is inclusief btw. Noem de prijs met de btw erin en laat die woorden weg.');
+  const zonderNaam = k ? o.slice(0, k.van) + ', ' + o.slice(k.tot) : o, btw = zonderBtw(zonderNaam);
+  /* De raad voor btw-werk staat er alleen als hij helpt (./zonderbtw.js). */
+  if (btw) return terug('Ik lees "' + btw + '". Een prijs op een factuur van RTG is inclusief btw. Noem de prijs met de btw erin en laat die woorden weg.' +
+    (zonderBtw(zonderNaam, true) ? '' : ' Gaat het werk zelf over btw, zet dan "inclusief btw" achter de prijs.'));
   if (!k) return terug('Voor wie is de factuur? Zeg bijv. "maak een factuur voor Gouden Vos, ...".');
   if (prijsInNaam(k.naam)) return terug('Zet een komma achter de naam: "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".');
 
@@ -82,7 +84,7 @@ function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag }, koper) {
   const heel = !n || Number.isInteger(n.waarde);
   const kop = /(?:(?<![\p{L}\d])(?:[aà@]|van|voor|tegen)|=)?\s*$/iu.exec(ervoor)[0];
   const staart = /^\s*(?:elk|ieder)(?!\p{L})/iu.exec(erna) || (telt && maat !== 'maat' && erna.startsWith(per[0]) ? per : ['']);
-  const weg = [{ van: p.van - kop.length, tot: p.tot + staart[0].length }].concat(n && heel ? n : []);
+  const weg = [{ van: p.van - kop.length, tot: p.tot + staart[0].length }].concat(n && heel ? n : [], inclusiefIn(zin));
   const rest = weg.sort((x, y) => y.van - x.van).reduce((s, x) => s.slice(0, x.van) + ' ' + s.slice(x.tot), zin);
   return { ok: true, plan: { koper, omschrijving: schoneZin(inclusiefWeg(rest)) || 'Dienst',
     aantal: n && heel ? n.waarde : 1, stuk: rond(heel ? p.waarde : p.waarde * n.waarde) } };

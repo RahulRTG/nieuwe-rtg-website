@@ -72,6 +72,18 @@ op vijf toetsen: financiële herkomst, de routebasis van EXECUTION_MAP,
 MUTATIESEMANTIEK, routedekking en de kantoorprojectie van die dekking. De
 volledige vervolgtests zijn overgeslagen. Deze kandidaat is geen bewijs voor
 de later toegevoegde clientflow.
+De bestaande generators hebben ROUTEBRON, MUTATIESEMANTIEK en EXECUTION_MAP
+vervolgens opnieuw afgeleid, gevolgd door de twee Loop Fabric-projecties
+(`rtg-drop-workspace-route-registers.log`,
+`rtg-drop-workspace-route-projections.log`). ROUTEBRON telt nu 5759 aangeboden
+routes; de executiekaart omvat 5648 POST-paden. De 181 voor AI bereikbare
+rol/route-paren zijn ongewijzigd. De semantiekmeting behoudt 77 verklaringen
+en 1790 beproefde routes; de zeven toevoegingen zijn in deze algemene meting
+onverklaard gebleven, zonder een proefresultaat te verzinnen.
+Alle 79 gerichte register-, bundel-, werkruimtecontract- en bronherkomsttests
+slagen zonder overslaan (`rtg-drop-workspace-receiver-register-tests.log`).
+Financiële herkomst en de daadwerkelijke routedekkingspoorten zijn hiermee
+niet gesloten.
 
 ### CONTINUITY-inspectie via RTG Link (27 december 2026)
 

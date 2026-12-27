@@ -139,6 +139,20 @@ test('CLI: de ankerdienst ankert en kijkt na; kan de Node niet tekenen, dan zegt
   } finally { kind.kill('SIGKILL'); await klaar; }
 });
 
+test('CLI: ankerprocessen die tegelijk starten, zetten elk een eigen anker en laten twee gelijke bestemmingen na', async t => {
+  db = await maakDb(BRON); t.after(() => db.close());
+  maakEnv(t);
+  cli('init');
+  if (!KAN_TEKENEN) return ankerGeweigerd();
+  const draai = () => new Promise(r => cp.execFile(process.execPath, [CLI, 'anker', '--force'], { env, encoding: 'utf8' }, (e, uit) => r(JSON.parse(uit))));
+  const nummers = [];
+  for (let ronde = 0; ronde < 3; ronde++) nummers.push(...(await Promise.all([1, 2, 3, 4].map(draai))).map(r => r.ankerNr || r.fout));
+  assert.deepEqual(nummers.sort((a, b) => a - b), Array.from({ length: 12 }, (_, i) => i + 1));
+  const [een, twee] = dirs.map(d => fs.readdirSync(d).sort().map(n => fs.readFileSync(path.join(d, n), 'utf8')));
+  assert.deepEqual(een, twee);
+  assert.equal(cli('verifieer', '--strikt').status, 0);
+});
+
 test('CLI: zonder ankersleutel of met te weinig bestemmingen faalt `anker` (exit 1); onbekend commando ook', async t => {
   db = await maakDb(BRON); t.after(() => db.close());
   maakEnv(t);

@@ -21,6 +21,7 @@ const crypto = require('crypto');
 const hybride = require('../../lib/hybride-handtekening');
 const { kanoniek } = require('./regel');
 const { DOMEIN } = require('./sleutels');
+const { ANKERSLOT } = require('./schema');
 
 const FORMAAT = 'rtg-auditanker-v2';
 const inhoud = v => { const z = { ...v }; delete z.handtekening; return kanoniek(z); };
@@ -35,13 +36,17 @@ const controleerHandtekening = (v, publiek) => hybride.verifieer({ domein: DOMEI
 
 /* De lijst van één sink nalopen: handtekening, boek-id, volgnummers vanaf 1
    zonder gat, en de ketenhash. Geeft de klachten terug; leeg = in orde. Een anker
-   van een ander formaat, ook het oude v1, telt niet mee. */
-function controleerLijst(lijst, { boekId, publiek }) {
+   van een ander formaat, ook het oude v1, telt niet mee.
+
+   `alleenKop`: van de handtekeningen alleen de laatste. Die staat onder de hash van
+   zijn voorganger, en zo verder terug, dus daarmee ligt de inhoud van de hele lijst
+   vast. Genoeg om op voort te bouwen; het nakijken (./verifieer.js) wil ze allemaal. */
+function controleerLijst(lijst, { boekId, publiek, alleenKop = false }) {
   const k = [];
   let vorige = null, verwacht = 1;
   for (const v of lijst) {
     if (!v || v.formaat !== FORMAAT) { k.push('anker met onbekend formaat'); continue; }
-    if (!controleerHandtekening(v, publiek)) { k.push('anker ' + v.ankerNr + ': handtekening klopt niet'); }
+    if ((!alleenKop || v === lijst[lijst.length - 1]) && !controleerHandtekening(v, publiek)) { k.push('anker ' + v.ankerNr + ': handtekening klopt niet'); }
     if (v.boekId !== boekId) k.push('anker ' + v.ankerNr + ' hoort bij een ander boek');
     if (v.ankerNr !== verwacht) k.push('ankerketen heeft een gat: verwacht ' + verwacht + ', gevonden ' + v.ankerNr);
     if ((v.vorigeAnkerHash || null) !== vorige) k.push('anker ' + v.ankerNr + ' wijst niet naar zijn voorganger');
@@ -64,52 +69,88 @@ async function leesSinks(sinks) {
   return uit;
 }
 
-/* Elke sink krijgt wat hij mist van de anderen, op volgorde. Dat is het herstel
-   na een storing: een sink die even weg was, loopt niet voor altijd achter. */
-async function gelijkTrekken(gelezen, publiek, boekId) {
+/* De ankers waar het volgende op voortbouwt, uit alle lijsten die kloppen. */
+function verenig(gelezen, publiek, boekId) {
   const goed = new Map();
-  for (const g of gelezen) if (g.lijst && !controleerLijst(g.lijst, { boekId, publiek }).length)
+  for (const g of gelezen) if (g.lijst && !controleerLijst(g.lijst, { boekId, publiek, alleenKop: true }).length)
     for (const v of g.lijst) goed.set(v.ankerNr, v);
-  const alle = [...goed.values()].sort((a, b) => a.ankerNr - b.ankerNr);
+  return [...goed.values()].sort((a, b) => a.ankerNr - b.ankerNr);
+}
+
+/* Elke sink krijgt wat hij mist van de anderen, op volgorde. Dat is het herstel
+   na een storing: een sink die even weg was, loopt niet voor altijd achter. Wat hier
+   wordt weggezet is niet meer te wijzigen, dus zijn handtekening wordt eerst nagekeken. */
+async function gelijkTrekken(gelezen, publiek, alle) {
   for (const g of gelezen) {
     if (!g.lijst) continue;
     const heeft = new Set(g.lijst.map(v => v.ankerNr));
-    for (const v of alle) if (!heeft.has(v.ankerNr)) { try { await g.sink.append(v); } catch (e) { g.fout = e.message; } }
+    for (const v of alle) if (!heeft.has(v.ankerNr) && controleerHandtekening(v, publiek)) { try { await g.sink.append(v); } catch (e) { g.fout = e.message; } }
   }
-  return alle;
 }
 
-function eisMiddelen({ sinks, sleutels, minSinks }) {
-  if (!sleutels || !sleutels.prive) throw Object.assign(new Error('Geen ankersleutel: er kan niet worden verankerd.'), { code: 'ANKER_GEEN_SLEUTEL' });
-  if (!sinks.length || sinks.length < minSinks) throw Object.assign(new Error('Te weinig ankerbestemmingen (' + sinks.length + ' van minimaal ' + minSinks + ').'), { code: 'ANKER_TE_WEINIG_SINKS' });
+const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
+function eisMiddelen({ sinks, sleutels, minSinks = 1 }) {
+  if (!sleutels || !sleutels.prive) throw fout('ANKER_GEEN_SLEUTEL', 'Geen ankersleutel: er kan niet worden verankerd.');
+  if (!sinks.length || sinks.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Te weinig ankerbestemmingen (' + sinks.length + ' van minimaal ' + minSinks + ').');
 }
 
 /* Zou een anker hier lukken? Voor wie pas NA een handeling verankert en dat dus van
-   tevoren wil weten. Tekent een proefstuk dat geen anker is en leest de bestemmingen;
-   zet niets weg en raakt de database niet aan. */
-async function kanAnkeren({ sinks, sleutels, minSinks = 1 }) {
+   tevoren wil weten. Tekent een proefstuk dat geen anker is, leest de bestemmingen en
+   zoekt net als maakAnker() het volgende nummer op; zet niets weg. Is dat nummer al bezet,
+   dan staan daar ankers van een ander boek of sleutelpaar, of die niet kloppen. Zonder
+   `boekId` (de database draait nog niet) telt het boek dat de eerste bestemming noemt. Of
+   een https-dienst iets aanneemt, is zonder iets te sturen niet te zien. */
+async function kanAnkeren({ sinks, sleutels, boekId = null, minSinks = 1 }) {
   eisMiddelen({ sinks, sleutels, minSinks });
   teken({ formaat: 'rtg-auditanker-proef' }, sleutels);
-  const bereikbaar = (await leesSinks(sinks)).filter(g => g.lijst).length;
-  if (bereikbaar < minSinks) throw Object.assign(new Error('Van de ankerbestemmingen antwoorden er ' + bereikbaar + ', en ' + minSinks + ' zijn nodig.'), { code: 'ANKER_TE_WEINIG_SINKS' });
-  return { bereikbaar };
+  const gelezen = (await leesSinks(sinks)).filter(g => g.lijst);
+  if (gelezen.length < minSinks) throw fout('ANKER_TE_WEINIG_SINKS', 'Van de ankerbestemmingen antwoorden er ' + gelezen.length + ', en ' + minSinks + ' zijn nodig.');
+  const eerste = gelezen.flatMap(g => g.lijst)[0];
+  const alle = verenig(gelezen, sleutels.publiek, boekId === null ? eerste && eerste.boekId : boekId);
+  const nummer = alle.length ? alle[alle.length - 1].ankerNr + 1 : 1;
+  const vrij = gelezen.filter(g => !g.lijst.some(v => v.ankerNr === nummer) && (!g.sink.schrijfbaar || g.sink.schrijfbaar())).length;
+  if (vrij < minSinks) throw fout('ANKER_NIET_WEGGEZET', 'Anker ' + nummer + ' is bij ' + vrij + ' bestemmingen weg te zetten, en ' + minSinks + ' zijn nodig: niet schrijfbaar, of er staan ankers van een ander boek of sleutelpaar.');
+  return { bereikbaar: gelezen.length, volgende: nummer };
 }
 
-async function maakAnker({ pool, sinks, sleutels, boekId, nu = Date.now(), minSinks = 1, force = false }) {
-  eisMiddelen({ sinks, sleutels, minSinks });
-  const top = await kop(pool);
+/* Het volgende nummer kiezen en het wegzetten is een handeling. Twee tegelijk zouden
+   hetzelfde nummer kiezen, en dan houdt de ene bestemming het ene anker 5 en de andere
+   het andere: niet te herstellen, want ze zijn write-once. Daarom gebeurt alles onder een
+   slot in de database van het boek, dat bij een gebroken verbinding vanzelf vrijkomt. */
+async function maakAnker({ pool, ...rest }) {
+  eisMiddelen(rest);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock($1)', [ANKERSLOT]);
+    const uit = await onderSlot(client, rest);
+    await client.query('COMMIT');
+    return uit;
+  } catch (e) { try { await client.query('ROLLBACK'); } catch (x) {} throw e; }
+  finally { client.release(); }
+}
+
+async function onderSlot(client, { sinks, sleutels, boekId, nu = Date.now(), minSinks = 1, force = false }) {
+  const top = await kop(client);
   if (!top) return { overgeslagen: 'leeg' };
   const gelezen = await leesSinks(sinks);
-  const alle = await gelijkTrekken(gelezen, sleutels.publiek, boekId);
+  /* Eerst lezen, dan pas schrijven, bij genoeg bestemmingen. Anders krijgt vandaag de een
+     en morgen de ander een eigen anker met hetzelfde nummer, als ze om de beurt weg zijn. */
+  const bereikbaar = gelezen.filter(g => g.lijst).length;
+  if (bereikbaar < minSinks) throw fout('ANKER_NIET_WEGGEZET', 'Er is niets verankerd: van de bestemmingen antwoorden er ' + bereikbaar + ', en ' + minSinks + ' zijn nodig.');
+  const alle = verenig(gelezen, sleutels.publiek, boekId);
+  await gelijkTrekken(gelezen, sleutels.publiek, alle);
   const laatste = alle[alle.length - 1] || null;
   if (laatste && laatste.kop.nr === top.nr && !force) return { overgeslagen: 'ongewijzigd', ankerNr: laatste.ankerNr };
   const v = teken({ formaat: FORMAAT, boekId, ankerNr: laatste ? laatste.ankerNr + 1 : 1, vorigeAnkerHash: laatste ? ankerHash(laatste) : null,
     kop: top, tijd: new Date(nu).toISOString() }, sleutels);
+  // Leeft de verbinding nog? Zo niet, dan is het slot weg en mag er niets meer uit.
+  await client.query('SELECT 1');
   const uitslag = await Promise.allSettled(sinks.map(s => s.append(v)));
   const ontvangsten = uitslag.map((u, i) => ({ sink: sinks[i].naam, ok: u.status === 'fulfilled', ontvangst: u.status === 'fulfilled' ? u.value : String(u.reason && u.reason.message || u.reason) }));
   const gelukt = ontvangsten.filter(o => o.ok).length;
-  if (gelukt < minSinks) throw Object.assign(new Error('Anker ' + v.ankerNr + ' is niet weggezet: ' + gelukt + ' van minimaal ' + minSinks + ' bestemmingen namen het aan.'), { code: 'ANKER_NIET_WEGGEZET', ontvangsten });
-  await pool.query('INSERT INTO auditboek_anker(anker_nr, nr, hash, tijd, verklaring, ontvangsten) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
+  if (gelukt < minSinks) throw Object.assign(fout('ANKER_NIET_WEGGEZET', 'Anker ' + v.ankerNr + ' is niet weggezet: ' + gelukt + ' van minimaal ' + minSinks + ' bestemmingen namen het aan.'), { ontvangsten });
+  await client.query('INSERT INTO auditboek_anker(anker_nr, nr, hash, tijd, verklaring, ontvangsten) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
     [v.ankerNr, top.nr, top.hash, v.tijd, kanoniek(v), JSON.stringify(ontvangsten)]);
   return { ankerNr: v.ankerNr, kop: top, ontvangsten, gelukt };
 }

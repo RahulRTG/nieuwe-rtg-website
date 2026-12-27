@@ -45,7 +45,7 @@ function laadSleutels(env = process.env, root = WORTEL) {
   const geheimen = [{ naam: 'RTG_AUDIT_ANKER_SIGN_KEY', waarde: env.RTG_AUDIT_ANKER_SIGN_KEY },
     { naam: 'RTG_AUDIT_ANKER_SIGN_KEY_PQ', waarde: env.RTG_AUDIT_ANKER_SIGN_KEY_PQ }];
   if (!geheimen.some(g => g.waarde)) return { publiek, reden, prive: null };
-  if (!publiek) throw new Error('Een publieke ankersleutel ontbreekt of is ongeldig (' + reden + '): een handtekening zonder bekende sleutel bewijst niets.');
+  if (!publiek) throw Object.assign(new Error('Een publieke ankersleutel ontbreekt of is ongeldig (' + reden + '): een handtekening zonder bekende sleutel bewijst niets.'), { code: 'HYBRIDE_SLEUTEL' });
   return { publiek, reden, prive: hybride.privaten(publiek, geheimen) };
 }
 

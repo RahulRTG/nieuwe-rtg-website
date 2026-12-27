@@ -13,7 +13,11 @@ function poging(uitvoeren) {
   let callbackFout, teruggedraaid = false;
   const stap = {
     bewerk(werk) {
-      try { return werk(); } catch (e) { callbackFout = e; throw e; }
+      try {
+        const uit = werk();
+        if (uitkomsten.has(uit)) throw new Error('De bewerker mag geen eerdere afwijzingsuitkomst teruggeven.');
+        return uit;
+      } catch (e) { callbackFout = e; throw e; }
     },
     terug(e) { teruggedraaid = e === callbackFout; }
   };

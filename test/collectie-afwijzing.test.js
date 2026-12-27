@@ -31,3 +31,11 @@ test('collectieafwijzing: oude bevestiging uit JSON-schrijver is geen nieuwe dom
   assert.throws(() => bewerk({ werk: 'lijst' }, s => { s.werk.push('nieuw'); }, { duurzaam: true }), e => e === oud);
   assert.equal(afwijzing.uitkomst(oud), null); assert.deepEqual(db.data, {});
 });
+
+test('collectieafwijzing: callback kan een oud resultaat niet als rollback teruggeven', () => {
+  const db = { writable: true, data: {} };
+  const bewerk = maak({ db, store: 'json', save: () => assert.fail('geen commit'), saveDuurzaam: () => assert.fail('geen commit') });
+  const oud = bewerk({ werk: 'lijst' }, () => afwijzing.weiger({ status: 409 }));
+  assert.throws(() => bewerk({ werk: 'lijst' }, s => { s.werk.push('nieuw'); return oud; }, { duurzaam: true }), /geen eerdere afwijzingsuitkomst/);
+  assert.deepEqual(db.data, {}); assert.equal(afwijzing.uitkomst(oud).status, 409);
+});

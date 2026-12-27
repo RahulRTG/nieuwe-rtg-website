@@ -1,4 +1,4 @@
-/* RXP pilot: one synthetic, pinned, read-only personal-vault projection.
+/* RXP pilot: synthetic SHARE projection and independent COPY in the personal vault.
    No new data owner, tenant, encryption suite or production release. */
 'use strict';
 const { createHash } = require('node:crypto');

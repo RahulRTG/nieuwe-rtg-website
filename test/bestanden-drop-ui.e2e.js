@@ -23,7 +23,7 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
   const file = (await api('/api/bestanden/mijn', {}, owner)).items.find(x => x.id === upload.id);
   const html = fs.readFileSync(path.join(__dirname, '../public/apps/bestanden.html'), 'utf8');
   const section = html.match(/<section id="dropPilot"[\s\S]*?<\/section>/)[0];
-  const panel = html.match(/<div id="dropPanel"[\s\S]*?<\/div>/)[0];
+  const panel = html.match(/<div id="dropPanel"[\s\S]*?(?=<div id="bkDeelWrap">)/)[0];
   async function surface(token) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = letOpFouten(page, []);
@@ -36,11 +36,15 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
     await page.addScriptTag({ url: srv.base + '/shared/linkkaart.js' });
     await page.addScriptTag({ url: srv.base + '/shared/qr.js' });
     await page.addScriptTag({ url: srv.base + '/shared/qrteken.js' });
+    await page.addScriptTag({ url: srv.base + '/shared/rtg-daily-fields.js' });
+    await page.addScriptTag({ url: srv.base + '/apps/bestanden/drop-bevestiging.js' });
     await page.addScriptTag({ url: srv.base + '/apps/bestanden/drop.js' });
     await page.locator('#dropPilot').waitFor({ state: 'visible' });
     return { page, errors };
   }
   const sender = await surface(owner), receiver = await surface(recipient);
+  assert.equal(await sender.page.locator('#dropPanelKind').isVisible(), false);
+  assert.equal(await sender.page.locator('#dropPanelKind option[value="COPY"]').isDisabled(), true);
   await sender.page.locator('#dropPanelRecipient').fill(code);
   await sender.page.evaluate(() => document.querySelector('main').inert = true);
   await sender.page.locator('#dropPanelPrepare').click();

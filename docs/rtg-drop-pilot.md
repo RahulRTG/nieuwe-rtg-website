@@ -434,8 +434,9 @@ HTTP, sessie-/Link-authenticatie en Consent. Logs buiten de checkout:
 `rtg-drop-copy-pg.log`, `rtg-drop-copy-pg-fixed.log` en
 `rtg-drop-copy-final-regression.log`. Aantallen overlappen en worden niet opgeteld.
 
-Nog geen COPY-browserbewijs, fysieke crash-/herstelproef, multi-instance
-uitvoeringskwalificatie, algemene bestandsexport of afgeronde RXP-fase.
+Op dat moment nog geen COPY-browserbewijs; de volgende paragraaf legt de
+latere browserronde vast. Fysieke crash-/herstelproef, multi-instance
+uitvoeringskwalificatie, algemene bestandsexport en afgeronde RXP-fase blijven open.
 
 De serverketen staat in `a8ab2e008c`; `1051524d7d` controleert na de byteopslag
 opnieuw sessie, schakelaar en verval vóór publicatie van het ontvangende item.
@@ -445,3 +446,30 @@ deze bron opnieuw uitgevoerd: 11/11 (`rtg-drop-copy-pg-boundary.log`). Na
 hergeneratie van de broninventarissen slaagden de statische huisregels en
 77/77 inventaris-/modulegrenstests (`rtg-drop-copy-house-final.log`). Geen
 overslaan; de bredere releasepoorten blijven open.
+
+
+### COPY-bediening in Bestanden — 27 december 2026
+
+De bestaande Bestanden-pagina biedt achter de afzonderlijke COPY-pilotvlag een
+keuze tussen leestoegang en een zelfstandige kopie. Beide deelnemers zien de
+serverintentie, volledige revisie en gevolgen in de bestaande Link-dialoog.
+Annuleren verstrekt niets. De ontvanger opent de ontvangen kopie via zijn eigen
+Bestanden-lijst en bestandspaneel; er verschijnt geen intrekkingsknop voor een
+voltooide kopie. Bij een mislukte lijstverversing opent geen oud bestandspaneel.
+Een antwoord van vóór een lokale sessiewisseling publiceert geen lijstinhoud.
+
+De echte mobiele Chromium-ronde haalde 46/46, zonder overslaan:
+`rtg-drop-copy-browser-final.log` buiten de checkout. Zij omvat COPY-aanbod,
+annuleren door beide deelnemers, acceptatie, onafhankelijk lezen, mislukte
+lijstverversing en sessiewisseling tijdens bronwacht; daarnaast de bestaande
+SHARE/scanner/Consent-keten, Bestanden, gebaren, Link-kaart, buildvolgorde en
+ontwerpsysteem. Beelden van bevestiging en ontvangen bestand zijn ingezien.
+De centrale dialoog laat lange revisies afbreken en start bovenaan met focus
+op de titel, zodat de gevolgen vooraf leesbaar blijven.
+
+De eerdere brede poging `rtg-drop-copy-browser-recovery.log` eindigde met
+exitcode 1 zonder volledige TAP-uitslag of vastgestelde oorzaak. De afzonderlijke
+Bestanden-diagnose slaagde 1/1; deze herhaling verklaart de eerdere afbreking
+niet. De laatste volledige geselecteerde ronde is afzonderlijk bewijs.
+Dit is één mobiele Chromium-opstelling met synthetische gegevens, geen fysieke
+camera-, geïnstalleerde PWA-, browsermatrix- of volledige taalvrijgave.

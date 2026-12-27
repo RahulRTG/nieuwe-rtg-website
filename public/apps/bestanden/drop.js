@@ -38,36 +38,26 @@
       if (valid()) status.textContent = e.message + ' Gebruik Ververs status of probeer dezelfde handeling opnieuw.';
     }).finally(function () { busy = false; root.removeAttribute('aria-busy'); });
   }
-  function confirmation(intent, action) {
-    var origin = document.activeElement;
-    return w.RTGLinkKaart.toon({ type: 'capability', onderwerp: {
-      van: intent.sender, wat: 'RTG Drop · ' + intent.object.label,
-      waarom: 'Synthetische overdrachtsproef', tot: intent.offerExpiresAt,
-      velden: [{ naam: 'Ontvanger', waarde: intent.recipient }, { naam: 'Recht', waarde: 'Alleen lezen' },
-        { naam: 'Versie', waarde: intent.object.revision }, { naam: 'Toegang tot', waarde: intent.accessExpiresAt },
-        { naam: 'Gevolg', waarde: intent.consequence }], gegevens: ['Vast synthetisch tekstbestand'] },
-      intenties: [{ id: action, tekst: action === 'offer' ? 'Aanbieden' : 'Accepteren',
-        weg: '/api/bestanden/drop/' + action, methode: 'POST' }]
-    }, { dsDialoog: true }).then(function (choice) {
-      if (origin && origin.isConnected) origin.focus();
-      if (!choice) return;
-      return request(action, { intentId: intent.intentId, expectedVersion: intent.version,
-        confirmationDigest: intent.confirmationDigest });
-    });
-  }
+  function confirmation(intent, action) { return w.RTGDropBevestiging(intent, action, request); }
   function load() {
     return request('list').then(function (r) {
       root.hidden = !r.enabled && !r.items.length;
+      ['dropKind', 'dropPanelKind'].forEach(function (id) {
+        var select = document.getElementById(id); select.parentElement.hidden = r.copyEnabled !== true;
+        select.querySelector('[value="COPY"]').disabled = r.copyEnabled !== true;
+        if (r.copyEnabled !== true) select.value = 'SHARE';
+      });
       document.getElementById('dropCreate').hidden = !r.enabled;
       document.getElementById('dropPanel').hidden = !r.enabled;
       if (!r.enabled || (viewedId && !r.items.some(function (i) { return i.intentId === viewedId && i.status === 'COMPLETED'; }))) clearContent();
-      if (!r.enabled || (codeIntent && !r.items.some(function (i) { return i.intentId === codeIntent && i.status === 'OFFERED'; }))) clearCode();
+      if (!r.enabled || (codeIntent && !r.items.some(function (i) { return i.intentId === codeIntent && i.status === 'OFFERED' && (i.verb !== 'COPY' || r.copyEnabled); }))) clearCode();
       rows.replaceChildren();
       r.items.forEach(function (item) {
         var row = document.createElement('div'), label = document.createElement('p');
-        label.textContent = item.object.label + ' · ' + item.sender + ' → ' + item.recipient + ' · ' + item.status;
+        var available = r.enabled && (item.verb !== 'COPY' || r.copyEnabled === true);
+        label.textContent = item.object.label + ' · ' + item.sender + ' → ' + item.recipient + ' · ' + (item.verb === 'COPY' ? w.RTGDailyFields.value('dropCopy') + ' · ' : '') + item.status;
         row.appendChild(label);
-        if (r.enabled && ((item.role === 'sender' && item.status === 'DRAFT') ||
+        if (available && ((item.role === 'sender' && item.status === 'DRAFT') ||
             (item.role === 'recipient' && item.status === 'OFFERED'))) {
           row.appendChild(button('Bekijken en bevestigen', function () {
             return request('inspect', { intentId: item.intentId }).then(function (fresh) {
@@ -75,7 +65,7 @@
             });
           }));
         }
-        if (r.enabled && item.role === 'sender' && item.status === 'OFFERED') row.appendChild(button('Toon RTG-code', function () {
+        if (available && item.role === 'sender' && item.status === 'OFFERED') row.appendChild(button('Toon RTG-code', function () {
           clearCode();
           return request(null, { handeling: 'bestanden.inspectie', intentId: item.intentId,
             expectedVersion: item.version, confirmationDigest: item.confirmationDigest }, '/api/link/cap/maak').then(function (r) {
@@ -91,15 +81,25 @@
             codeTimer = setTimeout(clearCode, Math.min(r.ttlMs, 120000)); field.focus(); field.select();
           });
         }));
-        if (r.enabled && item.role === 'recipient' && item.status === 'OFFERED') row.appendChild(button('Weigeren', function () {
+        if (available && item.role === 'recipient' && item.status === 'OFFERED') row.appendChild(button('Weigeren', function () {
           return request('reject', { intentId: item.intentId, expectedVersion: item.version });
         }));
-        if (r.enabled && item.role === 'recipient' && item.status === 'COMPLETED') row.appendChild(button('Lezen', function () {
+        if (available && item.verb !== 'COPY' && item.role === 'recipient' && item.status === 'COMPLETED') row.appendChild(button('Lezen', function () {
           return request('read', { intentId: item.intentId }).then(function (content) {
             var pre = document.getElementById('dropContent'); pre.textContent = content.text; pre.hidden = false; viewedId = item.intentId;
           });
         }));
-        if (!['REVOKED', 'REJECTED', 'EXPIRED'].includes(item.status)) row.appendChild(button('Toegang stoppen', function () {
+        if (item.verb === 'COPY' && item.role === 'recipient' && item.status === 'COMPLETED') row.appendChild(button(w.RTGDailyFields.value('dropOpenCopy'), function () {
+          return request('inspect', { intentId: item.intentId }).then(function (fresh) {
+            var i = fresh.intent;
+            if (i.role !== 'recipient' || i.verb !== 'COPY' || i.status !== 'COMPLETED' || !i.receipt || !i.receipt.object) throw Error(w.RTGDailyFields.value('dropCopyUnavailable'));
+            return w.RTGBestanden.laad().then(function (ok) {
+              if (!ok) throw Error(w.RTGDailyFields.value('dropCopyUnavailable'));
+              if (valid()) w.RTGBestandenPaneel.open(i.receipt.object.id);
+            });
+          });
+        }));
+        if (item.revocable !== false && !['REVOKED', 'REJECTED', 'EXPIRED'].includes(item.status)) row.appendChild(button('Toegang stoppen', function () {
           return request('revoke', { intentId: item.intentId });
         }));
         rows.appendChild(row);
@@ -113,10 +113,11 @@
     perform(function () {
       var file = w.RTGBestandenPaneel.huidig(), recipient = document.getElementById('dropRecipient').value.trim();
       if (!file || !file.vanMij || file.weg || !recipient) throw Error('Open uw proefdocument en vul de codenaam van de ontvanger in.');
-      var signature = JSON.stringify([file.id, file.documentVersion, recipient]);
+      var verb = document.getElementById('dropKind').value;
+      var signature = JSON.stringify([file.id, file.documentVersion, recipient, verb]);
       if (pending && pending.signature !== signature) throw Error('Controleer eerst de status van uw vorige voorbereiding; ververs de pagina voor een nieuwe opdracht.');
       if (!pending) pending = { signature: signature, body: { operationId: crypto.randomUUID(), id: file.id,
-        expectedVersion: file.documentVersion, recipient: recipient } };
+        expectedVersion: file.documentVersion, recipient: recipient, verb: verb } };
       return request('prepare', pending.body).then(function (r) {
         pending = null; w.RTGBestandenPaneel.sluit(); return confirmation(r.intent, 'offer');
       });
@@ -126,6 +127,7 @@
   // makes main inert while open. It does not duplicate the transfer state.
   document.getElementById('dropPanelPrepare').addEventListener('click', function () {
     document.getElementById('dropRecipient').value = document.getElementById('dropPanelRecipient').value;
+    document.getElementById('dropKind').value = document.getElementById('dropPanelKind').value;
     document.getElementById('dropPrepare').click();
   });
   function clearContent() { viewedId = null; var p = document.getElementById('dropContent'); p.textContent = ''; p.hidden = true; }

@@ -14,7 +14,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 |---|---|
 | toetsbestanden | 3743 |
 | losse beweringen (`test(...)`) | 25182 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 871 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 870 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
@@ -360,7 +360,7 @@ toets omvalt.
 | `besluit.test.js` | 11 | gezakt op `!==->===#0` | DE BESLISVRAAG: een vraag, een antwoord, een vorm. Dit huis stelt "mag dit gebeuren" op tientallen plekken en beantwoordt hem elke keer anders. |
 | `bestand-binding.test.js` | 6 | gezakt op `+->-#1` | Opgeslagen bestanden zijn aan hun NAAM gebonden (server/kluis.js). De versleuteling beschermde al de inhoud van een bestand, maar zei niets over welk bestand het was. |
 | `bestanden-bytes.test.js` | 7 | -- | Bestanden must finish its byte and directory flush before publishing metadata. Real temporary files plus controlled syscall failures; not a host power-loss test. |
-| `bestanden-drop-admission.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `bestanden-drop-admission.test.js` | 4 | -- | New Drop effects require current social admission; contact alone never grants object access. Isolated policy/transaction-port tests; real HTTP coverage lives in the COPY fixtures. |
 | `bestanden-drop-audit.pg.test.js` | 1 | -- | Real HTTP -> member authority -> Bestanden -> PostgreSQL request audit. A failed audit write must roll back a Drop grant/revocation in the same commit. |
 | `bestanden-drop-auth.test.js` | 1 | -- | Real member middleware and Drop route/core; only session/collection I/O is controlled. |
 | `bestanden-drop-close-ui.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

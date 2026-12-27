@@ -534,3 +534,15 @@ vermelding in de bestaande toegestane-aanroepenlijst. Die exacte test is nu met
 reden geregistreerd; de productpoort stond al op de lijst. Het mislukte resultaat
 blijft in `rtg-drop-admission-verification.log`; de daaropvolgende registertests
 waren in die ronde nog niet uitgevoerd.
+
+
+Na registratie in `b952d6dd44` zijn de bronregisters opnieuw gegenereerd. De
+statische huisregels en 125/125 gerichte register-/modulegrens-/websiteproeven
+slaagden, zonder overslaan (`rtg-drop-admission-verification-final.log`). De
+22 gedragsproeven zijn een afzonderlijke ronde en worden hier niet bij opgeteld.
+De bijgewerkte registratie verandert geen uitvoerend Drop-gedrag.
+
+De remote preflight op `2d3398a1a4` (52053764722) bevestigde herstel van de
+Loop Fabric- en stillezing-registers. De financiële herkomstratel, 39 ontbrekende
+routebewijzen en achterhaalde kantoorweergave bleven rood. Dit is bewijs voor
+die eerdere head; de nieuwe kandidaat vereist eigen beoordeling.

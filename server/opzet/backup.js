@@ -130,9 +130,8 @@ module.exports = function maakBackup(deps) {
   }
   async function maakDag() {
     try {
-      /* Eerst verzegelen wat nog van voor RTG_ENC_KEY leesbaar in archief/ ligt.
-         Hier, omdat alleen de leider dit draait en nog voor de eerste kopie: wat
-         er leesbaar in gaat, blijft leesbaar in elke set die ervan is gemaakt. */
+      /* Eerst verzegelen wat van voor RTG_ENC_KEY nog leesbaar is. Hier: alleen de
+         leider draait dit, en wat leesbaar de kopie in gaat, blijft daar leesbaar. */
       if (zetOm) {
         archiefregels.verzegel(path.join(DATA_DIR, 'archief'));
         archiefregels.verzegel(BACKUP_DIR, UPGRADEKOPIE);
@@ -175,8 +174,8 @@ module.exports = function maakBackup(deps) {
         .sort();
       for (const d of days.slice(0, Math.max(0, days.length - 14)))
         fs.rmSync(path.join(BACKUP_DIR, d), { recursive: true, force: true });
-      /* De kopie van voor een upgrade is ook van ons maar geen dag, en bleef dus
-         altijd liggen. Hij gaat weg zodra er geen dagback-up van die dag meer is. */
+      /* De kopie van voor een upgrade is ook van ons, maar geen dag. Hij gaat weg
+         zodra er geen dagback-up van die dag meer is. */
       if (days.length >= 14) for (const n of fs.readdirSync(BACKUP_DIR)) {
         const kopie = UPGRADEKOPIE.exec(n);
         if (kopie && kopie[1] < days[days.length - 14]) fs.rmSync(path.join(BACKUP_DIR, n), { force: true });

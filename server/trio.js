@@ -1,6 +1,6 @@
 /* RTG failover-trio: drie identieke servers met een poortwachter ervoor.
 
-   Start: npm start (of node server/trio.js). De site blijft gewoon op
+   Start: npm start (of node server/trio.js). De site blijft op
    http://localhost:3000 draaien; daarachter staan drie servers:
 
      server 1 op poort 3001 (actief)
@@ -135,7 +135,7 @@ poort.on('error', e => {
     console.log('');
     /* De stand hardop, en niet de standaardstand als er een andere draait: een
        opstartregel die "2 en 3 standby" zegt terwijl ze allebei verkeer aannemen,
-       is precies de soort onwaarheid waar een storingsdienst uren op zoekt. */
+       is precies de onwaarheid waar een storingsdienst uren op zoekt. */
     if (werkers) console.log('  ' + VOORDEUREN + ' voordeurprocessen delen poort ' + PORT + '; dit proces bewaakt alleen.');
     if (wacht.spreiding.aan()) {
       console.log('  Drie servers draaien en nemen ALLE DRIE verkeer aan (poorten ' + servers.map(s => s.port).join(', ') + '),');

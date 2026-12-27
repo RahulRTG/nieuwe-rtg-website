@@ -24,20 +24,18 @@
    onversleutelde kopie van de kluis". Dat geldt hier dubbel zo hard.
 
    Wat de afdruk wel kan: laten zien DAT twee handelingen hetzelfde verzoek
-   waren. Wat hij niet mag kunnen: laten zien WAT er in stond. Dat laatste stond
-   hier als feit en was niet waar. De afdruk was een kale hash, en een lijf dat
-   je kunt raden, kun je dan ook narekenen: van een inlog het wachtwoord, van
-   een pincodeveld de pincode. Vandaar drie grenzen, en ze staan alle drie in
-   ./handelingwie.js en ./geheimpaden.js:
+   waren. Wat hij niet mag kunnen: laten zien WAT er in stond. Een kale hash kan
+   dat wel: wie het lijf raadt, rekent het na en heeft bij een inlog dan het
+   wachtwoord. Dus drie grenzen, in ./handelingwie.js en ./geheimpaden.js:
 
      - een inlog, een pincode, een passkey of een herstel krijgt GEEN afdruk;
      - de rest krijgt er een die zonder de sleutel niet na te rekenen is;
      - geen enkele afdruk verlaat dit proces (beeld() hieronder).
 
-   DE REGELS VAN VOOR 22 DECEMBER 2026 hebben de kale hash nog. Ze blijven staan,
-   want herschrijven breekt de keten. Ze gaan pas weg als de termijn om is en een
-   mens ze opruimt, of als de ring (MAX) ze eruit duwt. Tot die tijd is dit spoor
-   -- en elke back-up ervan -- zo gevoelig als een wachtwoord.
+   DE REGELS VAN VOOR 22 DECEMBER 2026 hebben de kale hash nog: herschrijven
+   breekt de keten. Ze gaan pas weg als een mens ze na de termijn opruimt of de
+   ring (MAX) ze eruit duwt. Tot dan is dit spoor -- en elke back-up ervan -- zo
+   gevoelig als een wachtwoord.
 
    ALLEEN GESLAAGDE SCHRIJFACTIES. Een 4xx of 5xx heeft niets veranderd, en een
    spoor dat elke mislukte poging bewaart, loopt vol met ruis van de
@@ -82,13 +80,12 @@ const antwoordspoor = require('./antwoordspoor');
 const MAX = 50000;          // ruim genoeg voor een jaar bij dit verkeer, en begrensd
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-/* De afdruk van een body en WIE er handelt: ./handelingwie.js (geknipt op de
-   10 kB van keuringsregel 13 toen de regel een verzoek-id en release kreeg). */
+/* De afdruk van een body en WIE er handelt: ./handelingwie.js. */
 const { afdrukVan, wieVan, maakRegel, isOud, naarBuiten } = require('./handelingwie');
 const { selectie } = require('./handelingselectie');
 
 /* `sleutel(doel)` geeft de doelsleutel voor de afdruk (accounts.sleutelVoor).
-   Zonder die functie schrijft dit spoor geen afdruk; het leest wel gewoon. */
+   Zonder die functie schrijft dit spoor geen afdruk; lezen kan wel. */
 function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
   const tijd = nu || klok.nu;
   const grens = max || MAX;

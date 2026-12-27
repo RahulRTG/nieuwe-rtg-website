@@ -38,7 +38,7 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 44,
+      "bestanden": 45,
       "regels": {
         "DH": 1,
         "EC": 22,
@@ -902,13 +902,15 @@
       "actie": "RTG_TLS_BELEID=eis op de voordeur zodra bijna elke bezoeker hybride kan; dat is een besluit van de eigenaar, want oudere toestellen komen er dan niet meer in. De klassieke lijst en RTG_TLS_MIN=1.2 vervallen daarna. Lijnen tussen eigen diensten staan nu al op alleen hybride.",
       "bestanden": {
         "server/lib/tls-beleid.js": {
-          "DH": 1,
-          "ECDH": 1,
           "P-256": 1,
           "P-384": 1,
           "TLS (rol niet opgelost)": 1,
           "TLS 1.2 met (EC)DHE": 3,
           "X25519": 1
+        },
+        "server/lib/tls-uitkomst.js": {
+          "DH": 1,
+          "ECDH": 1
         }
       }
     },

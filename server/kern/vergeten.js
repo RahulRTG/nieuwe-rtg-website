@@ -82,8 +82,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        een ja, dan gaat die aanvraag eraf: voor wie er niet meer is zoekt RTG niet door. */
     if (aanvraagPrivacy.herstelStop) aanvraagPrivacy.herstelStop(key);
     wisZaakboeken(key, codenaam, lopend); // met dezelfde eis (./vergeten/zaakboeken.js)
-    /* Zijn bestellingen, tafels en kamers. De zaak hoort waar zij allergieën opnieuw moet vragen;
-       wat in het grootboek en het archief staat volgt na het vastleggen. */
+    // bestellingen, tafels, kamers; grootboek en archief volgen na het vastleggen
     const vragen = wisBestellingen(key, codenaam, { oud, lopend });
     const teWissen = new Set([{ soort: 'transacties', wat: key }]);
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
@@ -98,12 +97,9 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     // de maandgift stopt en de naam op de rekening gaat eruit (rtfos/gift-maand.js)
     if (codenaam) kern.maandgiftVergeet(codenaam);
     wisBijZaken(key, codenaam); // aanmeldingen en marketingbalie (./vergeten/zaken.js)
-    /* De gesprekken van de communicatiekern. De regel staat apart omdat hij
-       binnen deze functie niet los te toetsen was; de kop van ./vergeten/
-       gesprekken.js zegt welke lezing van art. 17 hij volgt. */
+    // de gesprekken; ./vergeten/gesprekken.js zegt welke lezing van art. 17 het volgt
     wisGesprekken(db, key, codenaam);
-    /* En de schakel van een sollicitatie: het record dat zegt wie er
-       solliciteerde. Zie de opmerking bij wisSollicitatiechats(). */
+    // en het record dat zegt wie er solliciteerde (bij wisSollicitatiechats)
     wisSollicitatiechats(db, key);
     /* En dan de tweede soort: het spoor van dit lid in het werk van een ANDER.
        De persoon gaat eruit en de rest blijft; het oordeel per geval staat in
@@ -111,8 +107,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     const cn = (function () { try { return liveCodename && liveCodename(sessie); } catch (e) { return null; } })();
     anoniem.anonimiseer(key, cn, sessie);
     vraagOpnieuw(vragen); // na het schoonmaken van de bel
-    /* De snaps en verhalen, de eigen sites, en de kluis. Alle drie dragen bytes
-       buiten db.data; het waarom staat bij elk van hen in ./vergeten/bytes.js. */
+    // bytes buiten db.data; het waarom staat bij elk van hen in ./vergeten/bytes.js
     bytes.wisSnapsEnVerhalen(key, teWissen);
     bytes.wisSites(key, teWissen);
     bytes.wisKluis(key, teWissen);

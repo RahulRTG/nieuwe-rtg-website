@@ -57,7 +57,7 @@ const CONTRACTEN = {
   'POST /api/member/reispolis/koppel': rp(beschermd('member.reispolis.koppel', eigen('de polis uit `id`'), 'zet een stand; losgekoppeld opnieuw koppelen geeft 409')),
   'POST /api/member/reispolis/vraag': rp(beschermd('member.reispolis.vraag', { klasse: 'OBJECT_SCOPED', objectVeld: 'orderId', uitleg: 'de order uit `orderId`; van een ander lid geeft 404' }, 'twee keer tegelijk akkoord geeft een en dezelfde vraag; bekijken verandert niets aan de opslag')),
   'POST /api/supplier/reispolis/uitnodigen': rp(beschermd('supplier.reispolis.uitnodigen', IN, 'een tweede uitnodiging voor hetzelfde lid en dezelfde dagen geeft 409')),
-  'POST /api/supplier/reispolis/antwoord': rp(beschermd('supplier.reispolis.antwoord', { klasse: 'OBJECT_SCOPED', objectVeld: 'id', uitleg: 'de vraag uit `id`; van een andere verzekeraar geeft 404' }, 'een tweede antwoord geeft 409 en een andere verzekeraar 404'))
+  'POST /api/supplier/reispolis/antwoord': rp(beschermd('supplier.reispolis.antwoord', { klasse: 'OBJECT_SCOPED', objectVeld: 'id', uitleg: 'de vraag uit `id`; van een andere verzekeraar geeft 404' }, 'hetzelfde antwoord nog eens verandert niets, een ander antwoord geeft 409 en een andere verzekeraar 404'))
 };
 
 module.exports = { CONTRACTEN };

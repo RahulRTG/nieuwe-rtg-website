@@ -110,14 +110,17 @@ test('ligt de wijziging vast en mislukt het antwoord, dan telt alles een keer en
       assert.deepEqual([(await ritten()).length, await mijn()], [0, undefined], 'geen rit meer, en de reis is weg');
     });
 
-    await t.test('de verzekeraar kan niet meer antwoorden: hij krijgt een weigering, en het lid krijgt zijn bericht', async () => {
+    await t.test('de verzekeraar: een weigering bericht het lid ook, en een antwoord dat al vastlag mag hij nog eens sturen', async () => {
       const baas = await zaak('LUCHT'), polis = await zaak('SEGUR'), bord = (await goed('/api/member/vluchten/bord', {}, token)).vluchten.find(x => x.id === f.a).verkoop;
       const { id } = (await goed('/api/member/vluchten/order/maak', { id: f.a, aantal: 1, prijs: bord.prijs, kenmerk: bord.kenmerk, idem: 'order-2' }, token)).order;
       const pol = (await goed('/api/supplier/reispolis/uitnodigen', { codenaam, van: dag(0), tot: dag(30) }, polis)).polis; await goed('/api/member/reispolis/koppel', { id: pol.id, ja: true }, token);
-      const k = await goed('/api/member/reispolis/vraag', { orderId: id }, token), vr = (await goed('/api/member/reispolis/vraag', { orderId: id, akkoord: true, versie: k.versie, controle: k.controle }, token)).vraag;
+      const vraag = async () => { const k = await goed('/api/member/reispolis/vraag', { orderId: id }, token); return (await goed('/api/member/reispolis/vraag', { orderId: id, akkoord: true, versie: k.versie, controle: k.controle }, token)).vraag.id; };
+      const antwoord = vid => post('/api/supplier/reispolis/antwoord', { id: vid, dekt: { vlucht: true }, max: 5000, toelichting: 'De vlucht is gedekt.' }, polis), eerste = await vraag(), stand = async () => (await goed('/api/member/reispolis', {}, token)).vragen[0].stand;
+      const kreeg = async wat => (await goed('/api/notifications', {}, token)).notifications.filter(x => x.body.startsWith(wat)).length;
       await goed('/api/lucht/verkoop/zet', { id: f.b, stoelen: 10, prijs: 24000, aankomst: PORTO }, baas);
-      const r = await post('/api/supplier/reispolis/antwoord', { id: vr.id, dekt: { vlucht: true }, max: 5000, toelichting: 'De vlucht is gedekt.' }, polis); assert.equal(r.status, 409); assert.match(r.body.error, /Het lid krijgt bericht/);
-      const { notifications: n } = await goed('/api/notifications', {}, token); assert.equal(n.filter(x => /^Kon niet antwoorden/.test(x.body)).length, 1, 'wat er beloofd is, is ook gebeurd'); assert.equal((await goed('/api/member/reispolis', {}, token)).vragen[0].stand, 'vervallen');
+      const r = await antwoord(eerste); assert.equal(r.status, 409); assert.match(r.body.error, /Het lid krijgt bericht/); assert.deepEqual([await kreeg('Kon niet antwoorden'), await stand()], [1, 'vervallen'], 'wat er beloofd is, is ook gebeurd');
+      const tweede = await vraag(); await w.breek(ANTWOORD, async () => assert.equal((await antwoord(tweede)).status, 503)); await w.klaar(); const nog = await antwoord(tweede);
+      assert.deepEqual([nog.status, nog.body, await kreeg('Heeft geantwoord'), await stand()], [200, { ok: true, herhaald: true }, 1, 'antwoord'], 'een antwoord en een bericht');
     });
   } finally { await w.sluit(); }
 });

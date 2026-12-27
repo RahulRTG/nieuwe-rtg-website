@@ -6,14 +6,17 @@
 const tijdzone = require('../tijdzone');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
+  const { db, save, crypto, findSupplier, keyVanCodenaam, notifySupplier, sseToSupplier, factuur, anthropic, schoon,
     SOORTEN, nu, scho, rond } = ctx;
   const publiek = (f) => ctx.publiek(f);
   const factuurSave = () => typeof save.sleutels === 'function'
     ? save.sleutels(['facturen', 'factuurTeller'])
     : save();
+  /* Zoeken en opsommen (lees) maakt niets aan. De lijst en de teller ontstaan bij de eerste boeking (store). */
+  const eigen = require('../eigencollectie')({ db, domein: 'kern/facturatie', bezit: { facturen: 'lijst' } });
+  const lees = () => ({ facturen: eigen.kijk('facturen') });
   function store() {
-    if (!Array.isArray(db.data.facturen)) db.data.facturen = [];
+    eigen.bak('facturen');
     if (typeof db.data.factuurTeller !== 'number') db.data.factuurTeller = 0;
     return db.data;
   }
@@ -24,6 +27,7 @@ module.exports = (ctx) => {
   }
   /* Het btw-tarief per factuur en per regel woont in ./btw.js (de fiscale laag). */
   const { standaardBtw, verwerkRegels } = require('./btw')({ db, scho });
+  const seinNaBoeking = require('./seinen')(ctx);
 
   /* De kern: boek EGn transactie -> EGn tweezijdige factuur.
      data: { soort, verkoperCode, verkoperNaam, koper:{key,naam,codenaam,supplierCode},
@@ -37,7 +41,6 @@ module.exports = (ctx) => {
      het RTMAIL-draaiboek) horen NA de commit: boekVast hieronder roept ze pas
      aan als de opslag de factuur heeft bevestigd. */
   function boekStil(data) {
-    const s = store();
     const verkoper = data.verkoperCode ? findSupplier(data.verkoperCode) : null;
     const btwStd = data.btw != null ? Number(data.btw) : standaardBtw(verkoper);
     let regels = data.regels;
@@ -47,6 +50,7 @@ module.exports = (ctx) => {
        van de boekende laag en niet iets om te overrulen. */
     const v = verwerkRegels(regels, btwStd, data.btw != null ? null : verkoper);
     if (!(v.totaal > 0)) return { uit: { error: 'Geen bedrag om te factureren.' } };
+    const s = store();
     // Retentie mag geen afwikkelings- of creditketen doorknippen. De opgaven
     // kunnen naar een rekeningmutatie verwijzen en blijven herstelbaar;
     // expliciet archiveren gaat vóór een volgende boeking.
@@ -98,22 +102,6 @@ module.exports = (ctx) => {
     factuurSave();
     return { uit: { ok: true, factuur: publiek(f) }, seinen: () => seinNaBoeking(f) };
   }
-  function seinNaBoeking(f) {
-    // beide partijen seinen: de verkoper en (indien lid) de koper
-    if (f.verkoper.code && sseToSupplier) sseToSupplier(f.verkoper.code, 'sync', { scope: 'facturen' });
-    if (f.koper.supplierCode && sseToSupplier) sseToSupplier(f.koper.supplierCode, 'sync', { scope: 'facturen' });
-    if (f.koper.key) {
-      if (sseToCustomer) sseToCustomer(f.koper.key, 'sync', { scope: 'facturen' });
-      // De eigen save hierboven omvat de factuur en alle eerdere callerwrites.
-      if (notify) (notify.alleenMelding || notify)(f.koper.key, { icon: 'rekening', title: 'Nieuwe factuur', body: f.verkoper.naam + ': € ' + f.totaal.toFixed(2), scope: 'facturen' });
-    }
-    // facturen-draaiboek: een RTMAIL-seintje naar beide kanten (over de rail)
-    try {
-      if (ctx.automatisering) ctx.automatisering.factuurGeboekt({ verkoperCode: f.verkoper.code, verkoperNaam: f.verkoper.naam,
-        koperCodenaam: f.koper.codenaam, koperZaakCode: f.koper.supplierCode, nummer: f.nummer, totaal: f.totaal,
-        openTot: f.betaald ? null : f.vervaldatum });
-    } catch (e) {}
-  }
 
   // Async variant die een codenaam naar een lidsleutel oplost.
   async function koperBij(data, codenaam) {
@@ -150,10 +138,10 @@ module.exports = (ctx) => {
     if (r && r.ok && !r.error && seinen) seinen();
     return r;
   }
-  const { factuurBetaald, factuurBetaaldVast } = require("./afboeken")({ store, nu, factuurSave, sseToSupplier, ctx });
+  const { factuurBetaald, factuurBetaaldVast } = require("./afboeken")({ store: lees, nu, factuurSave, sseToSupplier, ctx });
 
   // Voor een domeinhandeling die factuur EN bronverwijzing in dezelfde duurzame
   // bundel vastlegt. De aanroeper voert seinen uitsluitend na bevestiging uit.
-  return { store, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
+  return { store, lees, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
     boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast };
 };

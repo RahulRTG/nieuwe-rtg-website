@@ -146,7 +146,9 @@ test('verse achtergrondlezing neemt geen PG-HTTP-requestvak over of stil weg', a
     const r = bw.maak({ actor: 'acc:1', idem: 'eigenrequest', soort: 'factuur', bronRef: 'INV-1', centen: 1200 });
     await bw.begin(r.id, { aanbieder: 'stripe' });
     assert.equal(bw.van(r.id).providerId, 'pi_request');
-    assert.ok(ctx.vakken.has('betaalWaarheid')); assert.equal(context.wijzigingen(ctx).length, 2);
+    assert.ok(ctx.vakken.has('betaalWaarheid'));
+    // alleen de betaling zelf: de kaart met providermeldingen ontstaat pas bij de eerste melding
+    assert.deepEqual(context.wijzigingen(ctx).map(w => w.sleutel), ['betaalWaarheid']);
   });
   assert.equal(reads, 0); assert.equal(posts, 1); assert.deepEqual(raw, {});
 });

@@ -42,12 +42,13 @@ const ZAAK = [
 ].map(([p, b, hoort]) => [M + p, b || {}, hoort]).concat([
   ['/api/supplier/pr/overzicht', {}],
   ['/api/supplier/rtmail/inbox', {}], ['/api/supplier/rtmail/verzonden', {}], ['/api/supplier/rtmail/ongelezen', {}], ['/api/supplier/rtmail/concepten', {}],
-  ['/api/supplier/site/mijn', {}], ['/api/supplier/payroll/aangiftes', {}]
+  ['/api/supplier/site/mijn', {}], ['/api/supplier/payroll/aangiftes', {}],
+  ['/api/supplier/facturen/mijn', {}], ['/api/supplier/facturen/ai', { opdracht: 'hoeveel btw is het dit jaar?' }], ['/api/supplier/facturen/pdf', { id: 'bestaat-niet' }, 404]
 ]);
-/* En wat een lid opent dat bij dezelfde opslag uitkomt: zijn post, zijn aanmeldingen,
+/* En wat een lid opent dat bij dezelfde opslag uitkomt: zijn post, zijn aanmeldingen, zijn facturen,
    zijn teampostvakken en de onderneming achter een zaak. */
 const LID = ['/api/member/zaakpost', '/api/member/rtmail/adres', '/api/member/rtmail/inbox', '/api/member/rtmail/concepten',
-  '/api/member/rtmail/team/mijn', '/api/onderneming/mijn', '/api/concern/entiteiten', '/api/concern/overzicht'];
+  '/api/member/rtmail/documenten', '/api/facturen/mijn', '/api/member/rtmail/team/mijn', '/api/onderneming/mijn', '/api/concern/entiteiten', '/api/concern/overzicht'];
 
 test('het marketingscherm opent op een lege PostgreSQL-database, en wat erop geschreven wordt overleeft een herstart', { timeout: 240000 }, async () => {
   const pg = await require('./lib/living-world-pg-database')(BRON);
@@ -77,6 +78,10 @@ test('het marketingscherm opent op een lege PostgreSQL-database, en wat erop ges
     const { entiteit } = await goed('/api/concern/entiteit/nieuw', { naam: 'Vers BV', land: 'NL', rechtsvorm: 'bv' }, lid.token);
     const rk = await goed('/api/concern/rekening', { entiteit: entiteit.id }, lid.token);
     assert.deepEqual([rk.rekening, rk.werkruimtes], [null, []]);
+    /* En het overzicht Ondernemen in Werk OS, terwijl nog niemand in dit huis een betaling begon. */
+    const ruimte = await goed('/api/bedrijf/werkruimte/maak', { naam: 'Vers werk', idem: crypto.randomUUID() }), wie = await goed('/api/bedrijf/lid/aanmeld', { werkruimte: ruimte.werkruimte, naam: 'Ondernemer' });
+    for (const [pad, b] of [['besluit', { akkoord: true }], ['rollen', { rollen: ['directie'] }]]) await goed('/api/bedrijf/lid/' + pad, { werkruimte: ruimte.werkruimte, beheerToken: ruimte.beheerToken, lidId: wie.lidId, ...b });
+    await goed('/api/bedrijf/ondernemen', { werkruimte: ruimte.werkruimte, lidToken: wie.lidToken });
     assert.deepEqual(stuk, [], 'elk leesscherm opent op een lege database');
 
     /* Nu een website, en alles nog eens. */

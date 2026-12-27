@@ -1,7 +1,7 @@
 'use strict';
 
 module.exports = function maakBetaalwaarheidAanmaker(deps) {
-  const { doos, hash, idVan, nuIso, gebeurtenis, save, STATUS } = deps;
+  const { doos, maakDoos, hash, idVan, nuIso, gebeurtenis, save, STATUS } = deps;
   return function maakNieuweBetaalwaarheid(invoer) {
     const actor = String(invoer.actor || ''), idem = String(invoer.idem || '');
     const centen = Math.round(Number(invoer.centen));
@@ -14,7 +14,7 @@ module.exports = function maakBetaalwaarheidAanmaker(deps) {
         throw new Error('Deze veilige betaalsleutel hoort al bij een andere betaling.');
       return bestaand;
     }
-    const record = doos()[id] = { id, actor, idemHash: hash(idem),
+    const record = maakDoos()[id] = { id, actor, idemHash: hash(idem),
       soort: String(invoer.soort || 'betaling'), bronRef: String(invoer.bronRef || ''),
       supplierCode: invoer.supplierCode || null, centen,
       valuta: String(invoer.valuta || 'eur').toLowerCase(), status: STATUS.AANGEMAAKT,

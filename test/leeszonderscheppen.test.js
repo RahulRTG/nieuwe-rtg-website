@@ -1473,3 +1473,38 @@ test('onderneming en concern: zoeken naar wat er niet is schept geen lijst en ge
   assert.ok(e.entiteit, e.error || '');
   assert.equal(c.entiteitAlle().length, 1, 'en een entiteit ook');
 });
+
+/* Op een verse PostgreSQL-database gaf het scherm Facturen elke zaak en elk lid een fout tot de eerste factuur van
+   het hele huis er was, en Ondernemen in Werk OS tot de eerste betaling (tot 27 december 2026). */
+test('facturen: een lijst, een zoekactie en een weigering scheppen geen register en geen teller', async () => {
+  const db = { data: {} }, zaak = { code: 'KIK', name: 'Kikunoi', type: 'restaurant' };
+  const f = require('../server/kern/facturatie').maakFacturatie({ db, save: () => {}, crypto: require('node:crypto'), findSupplier: (c) => (c === 'KIK' ? zaak : null) });
+  assert.deepEqual([f.voorSupplier('KIK').verkocht, f.voorSupplier('KIK').gekocht, f.voorLid('lid-1').facturen, f.vind('f1')], [[], [], [], null]);
+  assert.match((await f.ai({ supplierCode: 'KIK' }, 'hoeveel btw is het dit jaar?')).antwoord, /0 facturen/);
+  assert.match((await f.ai({ key: 'lid-1' }, 'hoeveel facturen heb ik?')).antwoord, /0 facturen/);
+  assert.equal(f.classificeer('f1', 'lid-1', 'prive').status, 404);
+  assert.equal(f.factuurBetaald('f1', 'KIK', true).status, 404);
+  assert.ok(f.boek({ verkoperCode: 'KIK', regels: [], totaal: 0 }).error, 'zonder bedrag komt er geen factuur');
+  niets(db, 'facturen lezen en weigeren');
+
+  const nieuw = f.boek({ verkoperCode: 'KIK', koper: { key: 'lid-1' }, omschrijving: 'Diner', totaal: 85 }).factuur;
+  assert.match(nieuw.nummer, /-000001$/);
+  assert.deepEqual([db.data.facturen.length, db.data.factuurTeller, f.voorSupplier('KIK').stats.omzet, f.voorLid('lid-1').telling], [1, 1, 85, 1], 'tegenproef: boeken landt');
+  assert.equal(f.factuurBetaald(nieuw.id, 'KIK', true).ok, true);
+  assert.equal(db.data.facturen[0].betaald, true, 'en afboeken gaat over de echte rij');
+});
+
+test('betaalwaarheid: een betaling opzoeken, tellen of nalopen die er niet is, schept geen kaart', async () => {
+  const db = { data: {} };
+  const w = require('../server/kern/betaalwaarheid')({ d: () => db.data, save: () => {}, crypto: require('node:crypto'), betaal: {} });
+  assert.deepEqual([w.van('BW-1'), w.vanActor('BW-1', 'lid:1')], [null, null]);
+  assert.equal(w.openstaand().aantal, 0);
+  assert.equal((await w.controleAfronden({ betalingId: 'BW-1', door: 'Kantoor', reden: 'nagekeken bij de bank' })).status, 404);
+  assert.equal((await w.ronde()).bekeken, 0);
+  niets(db, 'een betaling zoeken');
+
+  const r = w.maak({ actor: 'lid:1', idem: 'sleutel-1', centen: 1200, bronRef: 'factuur:1' });
+  assert.deepEqual(Object.keys(db.data.betaalWaarheid), [r.id], 'tegenproef: een betaling aanmaken landt');
+  assert.equal(w.van(r.id), r, 'en de lezer geeft daarna de echte rij');
+  assert.equal(w.maak({ actor: 'lid:1', idem: 'sleutel-1', centen: 1200, bronRef: 'factuur:1' }), r, 'twee keer dezelfde sleutel is een betaling');
+});

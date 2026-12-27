@@ -8,7 +8,7 @@ const { zin } = require('../fiscaal/zekerheid');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
     SOORTEN, nu, scho, rond } = ctx;
-  const { store, nummer, standaardBtw, verwerkRegels, boek } = ctx;
+  const { lees, nummer, standaardBtw, verwerkRegels, boek } = ctx;
   function publiek(f) {
     return {
       id: f.id, nummer: f.nummer, soort: f.soort, datum: f.datum, at: f.at,
@@ -34,11 +34,11 @@ module.exports = (ctx) => {
       classificatie: f.classificatie === 'zakelijk' ? 'zakelijk' : 'prive'
     };
   }
-  function vind(id) { return store().facturen.find(f => f.id === id) || null; }
+  function vind(id) { return lees().facturen.find(f => f.id === id) || null; }
 
   // Alle facturen van een leverancier: als verkoper (uitgaand) en als koper (inkomend).
   function voorSupplier(code, limit) {
-    const alle = store().facturen;
+    const alle = lees().facturen;
     const verkocht = alle.filter(f => f.verkoper.code === code).slice(0, limit || 500).map(publiek);
     const gekocht = alle.filter(f => f.koper.supplierCode === code).slice(0, limit || 500).map(publiek);
     const omzet = verkocht.reduce((n, f) => n + f.totaal, 0);
@@ -46,8 +46,8 @@ module.exports = (ctx) => {
   }
   // Alle facturen van een lid (als koper).
   function voorLid(key, limit) {
-    const mijn = store().facturen.filter(f => f.koper.key === key).slice(0, limit || 500).map(publiek);
-    return { facturen: mijn, telling: store().facturen.filter(f => f.koper.key === key).length, besteed: rond(mijn.reduce((n, f) => n + f.totaal, 0)) };
+    const mijn = lees().facturen.filter(f => f.koper.key === key).slice(0, limit || 500).map(publiek);
+    return { facturen: mijn, telling: lees().facturen.filter(f => f.koper.key === key).length, besteed: rond(mijn.reduce((n, f) => n + f.totaal, 0)) };
   }
   function classificeer(id, key, classificatie) {
     const f = vind(String(id || ''));

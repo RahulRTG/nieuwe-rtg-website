@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-16T20:17:04.810Z",
-    "commit": "823b6e9e4",
+    "op": "2026-12-27T18:43:23.810Z",
+    "commit": "0c790766b",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/sabotage.js",
     "node": "v26.15.0"
   },
@@ -82,10 +82,10 @@
     },
     "toegang-ai-belooft-niets": {
       "stand": "raak",
-      "afdruk": "2fe4b59ba6887f8f",
+      "afdruk": "66cefa970328d797",
       "reden": "keuringsregel 34 sloeg aan",
       "wachter": "check:34",
-      "duurMs": 33156
+      "duurMs": 110184
     },
     "toegang-ai-liegt-niet-over-boekingen": {
       "stand": "raak",
@@ -173,10 +173,10 @@
     },
     "concern-geen-derde-rechtenmodel": {
       "stand": "raak",
-      "afdruk": "382b9db0038fb713",
+      "afdruk": "025a71dcaf5e2b5a",
       "reden": "er wordt niets geschreven en er is geen route die toegang verleent",
       "wachter": "test:test/onderneming-toegang.test.js",
-      "duurMs": 188
+      "duurMs": 183
     },
     "concern-geen-score-zonder-afwijking": {
       "stand": "raak",
@@ -215,10 +215,10 @@
     },
     "wereld-geen-twee-beginschermen": {
       "stand": "raak",
-      "afdruk": "132d10527e2099dd",
-      "reden": "de bank zet de vier werelden bovenaan, en het springboard is weg",
+      "afdruk": "8d7c31183204fee0",
+      "reden": "het witte Edge-menu zet de vier werelden bovenaan, en het springboard is weg",
       "wachter": "e2e:test/appmenu.e2e.js",
-      "duurMs": 245466
+      "duurMs": 362072
     },
     "techniek-geen-productie-zonder-grootboek": {
       "stand": "raak",
@@ -257,10 +257,10 @@
     },
     "techniek-zelfpoortende-toets-in-de-draaier": {
       "stand": "raak",
-      "afdruk": "e20e9f0d559c99ed",
+      "afdruk": "3be6c001c32d0138",
       "reden": "keuringsregel 25 sloeg aan",
       "wachter": "check:25",
-      "duurMs": 33633
+      "duurMs": 116925
     },
     "techniek-routepad-staat-voluit": {
       "stand": "raak",
@@ -362,10 +362,10 @@
     },
     "techniek-bewijsveld-een-relatie": {
       "stand": "raak",
-      "afdruk": "ec4de042f9d242ff",
-      "reden": "2. geen verklaring die verder reikt dan de meting",
+      "afdruk": "1bd3a327c4cd126b",
+      "reden": "1. elk register dat een gesplitst veld draagt, is verklaard",
       "wachter": "test:test/bewijsveld.test.js",
-      "duurMs": 939
+      "duurMs": 1579
     },
     "leven-geen-capaciteitscijfer-op-een-mens": {
       "stand": "raak",

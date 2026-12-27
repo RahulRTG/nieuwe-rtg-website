@@ -1,31 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:15:24.505Z",
-    "commit": "5841130cd",
+    "op": "2026-12-27T00:21:37.295Z",
+    "commit": "aff20eb05",
     "boomVuil": false,
-    "boomAnders": 14,
+    "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
     "node": "v26.15.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "AANVOERVORM.json",
-        "ARCHITECTUUR.md",
-        "BEWIJS.md",
-        "CARRIEREVORM.json",
-        "COMMERCE.json",
-        "CONNECTLUS.json",
-        "DOORBELASTING.json",
-        "GROEPVORM.json",
-        "NAMENSVORM.json",
-        "OBJECTMODEL.json",
-        "OFFICEVORM.json",
-        "PLANVORM.json",
-        "SEMANTIEK.json",
-        "VERBAND.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         ".claude/launch.json",
         ".claude/settings.json",
@@ -13165,6 +13150,9 @@
           "pad": ".release/pr-voorbereiding/81612be8-ea8b-4ed9-bcab-71bbf3636ae8"
         },
         {
+          "pad": ".release/pr-voorbereiding/87efd222-4b18-4a65-8959-defd1048a49e"
+        },
+        {
           "pad": ".release/pr-voorbereiding/89e13531-0e65-446d-ab1d-f47651e80591"
         },
         {
@@ -14858,8 +14846,8 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2637,
-        "domeinen": 437,
+        "plekken": 2640,
+        "domeinen": 440,
         "alsVeld": 321,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14873,8 +14861,8 @@
       },
       {
         "naam": "moment",
-        "plekken": 2180,
-        "domeinen": 525,
+        "plekken": 2182,
+        "domeinen": 527,
         "alsVeld": 142,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14888,8 +14876,8 @@
       },
       {
         "naam": "groep",
-        "plekken": 1639,
-        "domeinen": 365,
+        "plekken": 1642,
+        "domeinen": 368,
         "alsVeld": 322,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14903,8 +14891,8 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1604,
-        "domeinen": 381,
+        "plekken": 1607,
+        "domeinen": 384,
         "alsVeld": 293,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14918,23 +14906,23 @@
       },
       {
         "naam": "verval",
-        "plekken": 1312,
-        "domeinen": 352,
+        "plekken": 1317,
+        "domeinen": 356,
         "alsVeld": 223,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md",
-          "AFBOUWPROGRAMMA.md"
+          "ACADEMY.md"
         ]
       },
       {
         "naam": "projectie",
-        "plekken": 857,
-        "domeinen": 315,
+        "plekken": 859,
+        "domeinen": 317,
         "alsVeld": 54,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14948,8 +14936,8 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 800,
-        "domeinen": 287,
+        "plekken": 803,
+        "domeinen": 290,
         "alsVeld": 41,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14963,8 +14951,8 @@
       },
       {
         "naam": "signaal",
-        "plekken": 660,
-        "domeinen": 256,
+        "plekken": 663,
+        "domeinen": 259,
         "alsVeld": 48,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14978,8 +14966,8 @@
       },
       {
         "naam": "intent",
-        "plekken": 626,
-        "domeinen": 186,
+        "plekken": 629,
+        "domeinen": 189,
         "alsVeld": 90,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -14993,8 +14981,8 @@
       },
       {
         "naam": "voorkeur",
-        "plekken": 460,
-        "domeinen": 191,
+        "plekken": 463,
+        "domeinen": 194,
         "alsVeld": 44,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15008,8 +14996,8 @@
       },
       {
         "naam": "zekerheid",
-        "plekken": 437,
-        "domeinen": 181,
+        "plekken": 441,
+        "domeinen": 185,
         "alsVeld": 32,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15053,8 +15041,8 @@
       },
       {
         "naam": "neiging",
-        "plekken": 155,
-        "domeinen": 106,
+        "plekken": 158,
+        "domeinen": 109,
         "alsVeld": 19,
         "vrij": false,
         "voorbeeldDomeinen": [

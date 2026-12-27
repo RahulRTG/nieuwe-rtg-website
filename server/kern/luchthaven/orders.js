@@ -26,7 +26,7 @@ const { bereken } = require('./order-rekenen');
 const { reistijden } = require('./gevolgen-weeg');
 
 module.exports = (ctx) => {
-  const { boardingPass, meldLid, vandaag, nu, schoon, visumtaakVan } = ctx;
+  const { boardingPass, meldLeden, vandaag, nu, schoon, visumtaakVan } = ctx;
   const { beeld, planBeeld, toelichting } = require('./order-beeld')(ctx);
   const t = boardingPass.toegang;
   const visum = () => (visumtaakVan && visumtaakVan()) || null;
@@ -132,6 +132,6 @@ module.exports = (ctx) => {
     return uit;
   }
   const { orderWijzig } = require('./order-wijzig')(Object.assign({}, ctx, { metBeeld, vindOrder, boeking, agenda, beeld, toelichting, vervoerMee, blijven }));
-  ctx.meldReizigers = require('./order-bericht')({ metOrders, meldLid });
+  ctx.meldReizigers = require('./order-bericht')({ metOrders, meldLeden });
   return { orderMaak, mijnOrders, orderVoorstel, orderWijzig };
 };

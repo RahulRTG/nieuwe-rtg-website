@@ -7,14 +7,22 @@
 // `alleenVoor` op een melding: alleen de managers en die medewerker (kern/leverancier/personeelzicht.js)
 const { bewaarMeldingen } = require('../kern/leverancier/personeelzicht');
 const { meldingBeperking } = require('../kern/leverancier/beschermdesoorten');
-module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier }) => {
-  function meld(code, note, bewaar) {
+const verzoekcontext = require('../db/verzoekcontext');
+module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkCollectie }) => {
+  function klaar(note) {
     const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: rtgKlok.datum().toISOString(), ...note };
     // een beperkte melding zonder ontvanger gaat alleen naar de managers: hier, en niet bij elke schrijver
     if (meldingBeperking(n) && !n.alleenVoor) n.alleenVoor = { staffId: null };
-    const alle = meldingen();
-    alle[code] = bewaarMeldingen([n, ...(alle[code] || [])]);
+    return n;
+  }
+  const leg = (alle, code, n) => { alle[code] = bewaarMeldingen([n, ...(alle[code] || [])]); };
+  function meld(code, note, bewaar) {
+    const n = klaar(note);
+    leg(meldingen(), code, n);
     bewaar();
+    return stuur(code, n);
+  }
+  function stuur(code, n) {
     if (n.alleenVoor) {
       const zicht = Object.assign({}, n); delete zicht.alleenVoor;
       sseToSupplier(code, 'notify', zicht, n.alleenVoor);
@@ -24,5 +32,16 @@ module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier }) => {
   const notifySupplier = (code, note) => meld(code, note, save);
   notifySupplier.naOpslag = (code, note) => meld(code, note,
     () => typeof save.sleutels === 'function' ? save.sleutels(['supplierNotifications']) : save());
+  /* De handeling ligt al vast: deze berichten hebben hun eigen vastlegging, zodat
+     een botsing hier het antwoord niet laat mislukken (zelfde regel als notify.vast
+     in ./meldingen.js, ook voor wat er in dit verzoek al klaarlag). */
+  notifySupplier.vast = async lijst => {
+    const post = lijst.map(([code, note]) => [code, klaar(note)]), ctx = verzoekcontext.huidige();
+    const allemaal = alle => { for (const [code, n] of post) leg(alle, code, n); }, uit = () => post.forEach(([code, n]) => stuur(code, n));
+    if (!post.length) return;
+    if (ctx && ctx.open && ctx.vakken.has('supplierNotifications')) { allemaal(meldingen()); save(); uit(); return; }
+    await bewerkCollectie('supplierNotifications', allemaal);
+    verzoekcontext.zonder(uit);
+  };
   return notifySupplier;
 };

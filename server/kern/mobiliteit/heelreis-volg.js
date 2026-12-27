@@ -81,6 +81,8 @@ module.exports = (ctx) => {
   /* Na het akkoord: elke rit naar zijn nieuwe tijd. Eerst de nieuwe rit, dan pas
      de oude los, zodat een weigering het lid nooit zonder rit achterlaat. Een
      herhaling doet niets dubbel: een rit die al goed staat wordt overgeslagen.
+     Kostte het loslaten geld, dan onthoudt het onderdeel die rit (`eerder`): anders
+     verdwijnt dat bedrag uit "Alles samen" (./heelreis-beeld).
      De nieuwe rit, de oude en de reis liggen samen vast, met het antwoord; er
      staat hier dus geen `await`, en er komt niemand tussen. */
   async function heelVolg(session, orderId, v, aantal) {
@@ -110,6 +112,7 @@ module.exports = (ctx) => {
       const weg = opdrachtAnnuleer(o.ref, 'lid', b.at ? 'de vlucht is verplaatst' : !v ? 'de vlucht is geannuleerd' : 'de rit is niet meer nodig');
       if (weg.error) { mislukt.push('De oude rit staat nog open: ' + o.ref); continue; }
       verzet++;
+      if (b.at && weg.kosten) zetDeel(d, { eerder: [...(d.eerder || []), o.ref] });
       if (!b.at) zetDeel(d, { stand: 'los' });
     }
     if (!v) heelMeeZet(r.id, x => { x.status = 'geannuleerd'; });
@@ -117,13 +120,14 @@ module.exports = (ctx) => {
   }
 
   /* De knop "Vervoer bijwerken": de airline verschoof de vlucht, dus loopt het
-     vervoer achter. Eerst zien, dan pas doen: `akkoord` draagt de kosten. */
+     vervoer achter. Of het lid annuleerde zijn vlucht en zijn ritten staan er nog.
+     Eerst zien, dan pas doen: `akkoord` draagt de kosten. */
   async function heelBijwerken(session, body = {}) {
     const r = alle().find(x => x.id === body.id && x.key === session.key && x.status === 'geboekt');
     if (!r) return { status: 404, error: 'Reis niet gevonden.' };
     const order = (await lucht().mijnOrders(session.key, true)).orders.find(o => o.id === r.onderdelen.find(d => d.soort === 'vlucht').ref);
-    if (!order || order.status !== 'actief') return { status: 409, error: 'Kies eerst bij uw order een andere vlucht.' };
-    const v = lucht().vluchtTijden(order.vlucht.id), n = mensen(order), g = heelGevolg(session.key, order.id, v, n);
+    if (!order) return { status: 404, error: 'De order van deze reis is niet meer te vinden.' };
+    const v = order.status === 'actief' ? lucht().vluchtTijden(order.vlucht.id) : null, n = mensen(order), g = heelGevolg(session.key, order.id, v, n);
     if (body.akkoord === undefined) return { ok: true, gevolgen: g };
     if (Number(body.akkoord) !== g.bijkomend) return { status: 409, error: 'De kosten zijn intussen veranderd. Er is niets gewijzigd; bekijk het opnieuw.' };
     return Object.assign({ ok: true }, await heelVolg(session, order.id, v, n));

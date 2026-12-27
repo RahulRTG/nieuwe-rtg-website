@@ -14,11 +14,12 @@
    ========================================================================== */
 'use strict';
 const verraad = require('../lib/verraad');
+const verzoekcontext = require('../db/verzoekcontext');
 
 module.exports = function maakMeldingen(deps) {
   const {
     DEMO, GIDS_SEED_TIERS, PERSONAS, accounts, bus, crypto, db, eigenaar,
-    ensureSupplierDefaults, save, sessions, tokenHash, webpush, nextSseId
+    ensureSupplierDefaults, save, sessions, tokenHash, webpush, nextSseId, bewerkCollectie
   } = deps;
   // Deze bestaande opslagdeur blijft de enige eigenaar van de abonnementen.
   // De bezorger krijgt alleen lezen en verlopen endpoint verwijderen mee.
@@ -75,7 +76,22 @@ notify.broadcast = (tier, note) => meld(tier, note, save, { broadcast: true });
    ingang behoudt de brede save, zodat bestaande impliciete writes niet vervallen. */
 notify.alleenMelding = (dest, note) => meld(dest, note,
   () => save.sleutels ? save.sleutels(['notifications']) : save());
-function meld(dest, note, bewaar, opties) {
+/* ALS DE HANDELING AL VASTLIGT. Een gewone melding gaat pas met het antwoord de
+   opslag in, en botst zij daar, dan mislukt het hele antwoord: het lid leest "laad
+   opnieuw" terwijl zijn wijziging al staat. Deze berichten hebben hun eigen
+   vastlegging, samen in een keer, en gaan daarna meteen de deur uit. Lukt het niet,
+   dan gooit hij; wie hem aanroept beslist wat dat betekent.
+   Lag er in dit verzoek al een gewone melding klaar, dan gaan deze daarmee mee: een
+   eigen vastlegging zou die eerste stil weggooien (db/verzoekcontext, eigenCommit). */
+notify.vast = async lijst => {
+  const post = lijst.map(([dest, note]) => klaar(dest, note)).filter(m => m.dest), ctx = verzoekcontext.huidige();
+  if (!post.length) return;
+  if (ctx && ctx.open && ctx.vakken.has('notifications')) { for (const m of post) leg(db.data.notifications, m); save(); post.forEach(stuur); return; }
+  await bewerkCollectie('notifications', bak => { for (const m of post) leg(bak, m); });
+  verzoekcontext.zonder(() => post.forEach(stuur));
+};
+/* Wat er gemeld wordt, en aan wie. Zonder `dest` valt er niets te bewaren of te sturen. */
+function klaar(dest, note, opties) {
   /* DE TWEEDE HELFT VAN DE CRASHGRENS `na-commit-voor-bericht`, en dat er twee
      helften zijn is zelf de vondst. ./meldaan.js draagt dezelfde injectie; de
      eerste ronde zette hem alleen daar, en op /api/supplier/facturen/maak sloeg
@@ -102,11 +118,11 @@ function meld(dest, note, bewaar, opties) {
     throw new TypeError('notify() verwacht een melding als object ({ title, body }), geen ' + (Array.isArray(note) ? 'lijst' : typeof note) + '.');
   const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...note };
   dest = (dest == null) ? dest : String(dest);
-  if (!dest) return n;   // geen bestemming: niets om te bewaren of te bezorgen
+  if (!dest) return { n };   // geen bestemming: niets om te bewaren of te bezorgen
   // meldingsvoorkeuren (kern/ervaring.js): een uitgezette scope wordt niet
   // opgeslagen en niet gepusht; zonder voorkeur staat alles aan
   const vk = (db.data.meldingVoorkeur || {})[dest];
-  if (n.scope && vk && vk[n.scope] === false) return n;
+  if (n.scope && vk && vk[n.scope] === false) return { n };
 
   const naarTier = BROADCAST_TIERS.has(dest);
   const broadcast = !!(opties && opties.broadcast) && naarTier;
@@ -118,14 +134,18 @@ function meld(dest, note, bewaar, opties) {
      bezorgen hem dan niet (de aanroeper hoort de ledensleutel mee te geven).
      In DEMO valt de sleutel van een persona samen met zijn pas; daar is het wél
      de bedoelde persoon en geen gedeelde bak, dus die weg blijft open. */
-  if (naarTier && !broadcast && !DEMO) return n;
+  if (naarTier && !broadcast && !DEMO) return { n };
 
   if (broadcast) n.broadcast = true;   // alleen zetten als het er is: geen `broadcast: undefined` in de vorm
-  db.data.notifications[dest] = (db.data.notifications[dest] || []);
-  db.data.notifications[dest].unshift(n);
-  db.data.notifications[dest] = db.data.notifications[dest].slice(0, 40);
-  bewaar();
-
+  return { n, dest, broadcast };
+}
+function leg(bak, { n, dest }) { bak[dest] = [n, ...(bak[dest] || [])].slice(0, 40); }
+function meld(dest, note, bewaar, opties) {
+  const m = klaar(dest, note, opties);
+  if (m.dest) { leg(db.data.notifications, m); bewaar(); stuur(m); }
+  return m.n;
+}
+function stuur({ n, dest, broadcast }) {
   if (broadcast) {
     // bewuste broadcast naar alle leden van een pas
     bus.publish('sse', { doel: 'tier', match: [dest], event: 'notify', data: n,
@@ -140,7 +160,6 @@ function meld(dest, note, bewaar, opties) {
     const m = /^user-(.+)$/.exec(dest);
     if (m) { try { sendPushToUser(m[1], n); } catch (e) {} }
   }
-  return n;
 }
 
 /* Beveiligingsmeldingen (inbraakdetectie) voor het technische bord. Een kritieke

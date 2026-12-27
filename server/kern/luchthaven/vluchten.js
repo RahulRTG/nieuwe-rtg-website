@@ -3,15 +3,14 @@
    de passagiersketen (boeken op codenaam, inchecken met kofferlabels, mijn
    reizen). Krijgt de gedeelde ctx van ./index.js. */
 const { isDag } = require('./order-regels');
-const V = require('./verbinding');
-const { vertrek } = require('./reisinfo');
 module.exports = (ctx) => {
-  const { save, nu, schoon, vandaag, L, seed, vluchten, vind, actief, keten, catVan,
+  const { save, schoon, vandaag, L, seed, vluchten, vind, actief, keten, catVan,
     plekkenVoor, draaiTakenVoor, draaiRond, vipVan, vipRond, publiek, _vluchtMaak, visumtaakVan,
     boardingPass, GATES, BANEN, BANDEN, CATEGORIEEN } = ctx;
   /* De vlucht is al gewijzigd als het bericht aan reizigers niet lukt. Dan staat dat
      erbij (`gemeld`); een fout zou de leiding hetzelfde nog eens laten doen. */
   const meld = id => Promise.resolve().then(() => ctx.meldReizigers(id)).then(() => true, () => false);
+  const { vluchtVertraag } = require('./vluchten-vertraag')(Object.assign({}, ctx, { meld }));
   // de visumtaak-laag is optioneel en laat gebonden; zonder haar loopt alles door
   const visum = () => (visumtaakVan && visumtaakVan()) || null;
 
@@ -39,13 +38,16 @@ module.exports = (ctx) => {
     const v = vind(vid);
     if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
     if (status === 'geannuleerd') {
-      const uit = await boardingPass.annuleerVlucht({ vluchtId: v.id, actor });
+      /* Al geannuleerd is hier geen fout. Viel het antwoord de vorige keer weg, dan maakt
+         deze tik af wat er nog lag: de agenda, en het bericht aan wie het nog niet kreeg. */
+      const al = v.status === 'geannuleerd';
+      const uit = al ? { refs: L().boekingen.filter(b => b.vluchtId === v.id) } : await boardingPass.annuleerVlucht({ vluchtId: v.id, actor });
       if (uit.error) return uit;
       // De credential en de vlucht sluiten in één commit; agenda-opruiming
       // volgt pas daarna en gebruikt uitsluitend het openbare boekings-id.
       const vt = visum();
       if (vt) for (const b of uit.refs) try { await vt.bijAnnulering(b.key, b.id); } catch (e) { /* de vlucht gaat niet door; dat bericht gaat voor */ }
-      return { ok: true, gemeld: await meld(v.id), vlucht: publiek(vind(v.id)) };
+      return Object.assign({ ok: true, gemeld: await meld(v.id), vlucht: publiek(vind(v.id)) }, al ? { herhaald: true } : {});
     }
     if (v.soort === 'elders') return { status: 409, error: 'Deze reis loopt niet over ons bord. Hier kan alleen annuleren of een vertraging.' };
     const k = keten(v);
@@ -66,27 +68,6 @@ module.exports = (ctx) => {
     v.status = status;
     save();
     return { ok: true, vlucht: publiek(v) };
-  }
-  /* In een transactie, net als annuleren. Het bericht erna leest de orders in een eigen
-     transactie, en op PostgreSQL gaat een gewone wijziging uit hetzelfde verzoek dan verloren. */
-  async function vluchtVertraag(actor, vid, minuten, reden) {
-    const m = Math.round(Number(minuten) || 0);
-    const uit = await boardingPass.metLuchthaven(l => {
-      const v = boardingPass.toegang.vindVlucht(l, vid);
-      if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
-      if (!actief(v)) return { status: 409, error: 'Deze vlucht is al ' + v.status + '.' };
-      /* Een aankomst die al vliegt landt later of eerder, maar vertrekt niet opnieuw. Van
-         een aansluiting elders weten we dat niet: die kan nog aan de gate staan. */
-      const was = v.vertraging || { minuten: 0 }, vliegt = v.soort === 'aankomst' && V.weg(V.stuk(v));
-      /* Te veel doorgegeven, of ingelopen: met een min ervoor gaat er weer af. */
-      if (Math.abs(m) < 5 || Math.abs(m) > 720 || was.minuten + m < 0) return { status: 400, error: 'Een vertraging is 5 tot 720 minuten. Eraf halen kan met een min ervoor, tot de geplande tijd.' };
-      const minutenNu = was.minuten + m, lucht = vliegt ? (was.lucht || 0) + m : 0;
-      v.vertraging = { gepland: was.gepland || vertrek(v).gepland, minuten: minutenNu, lucht, reden: schoon(reden, 120) || 'operationele redenen', door: actor || 'vluchtleiding', at: nu() };
-      v.tijd = vertrek(v).nu;   // het echte moment, ook in de nacht dat de klok verspringt
-      if (!minutenNu && !lucht) v.vertraging = null;
-      return { ok: true, id: v.id };
-    });
-    return uit.error ? uit : { ok: true, gemeld: await meld(uit.id), vlucht: publiek(vind(uit.id)) };
   }
   function vluchtGate(actor, vid, gate) {
     const v = vind(vid);

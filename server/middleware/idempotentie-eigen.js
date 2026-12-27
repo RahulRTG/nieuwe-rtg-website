@@ -105,6 +105,8 @@ const EIGEN = [
   // een vluchtorder en elke wijziging onthouden hun sleutel op de order (kern/luchthaven/orders.js)
   '/api/member/vluchten/order/maak',
   '/api/member/vluchten/order/wijzig',
+  // een vertraging telt minuten op en onthoudt per vlucht welke tik al is verwerkt (kern/luchthaven/vluchten-vertraag.js)
+  '/api/lucht/vlucht/vertraag',
   // een hele reis onthoudt zijn sleutel op de reis zelf (kern/mobiliteit/heelreis.js)
   '/api/mob/heelreis/boek',
   // een nieuwe pot onthoudt zijn sleutel en geeft 409 voor een andere pot (kern/geldbeleid/potten.js)

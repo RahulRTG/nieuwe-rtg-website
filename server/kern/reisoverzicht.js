@@ -108,7 +108,7 @@ function maakReisoverzicht({ kern }) {
         tel: { vast: tel('vast'), wacht: tel('wacht'), letOp: tel('let-op'), zelf: tel('zelf') }, bedrag: som('bedrag'), betaald: som('betaald'), zonderBedrag: mee.filter(d => d.bedrag == null || d.rest).length,
         heel: h ? { id: h.id, pastNiet: h.pastNiet } : null };
     });
-    return { ok: true, reizen, open: heel.filter(r => r.status !== 'geboekt').map(r => ({ id: r.id, titel: r.titel, uitleg: r.uitleg })), stil };
+    return { ok: true, reizen, open: heel.filter(r => r.status !== 'geboekt').map(r => ({ id: r.id, titel: r.titel, uitleg: r.uitleg, pastNiet: r.pastNiet })), stil };
   }
   return { reisoverzicht, reisnummerVan };
 }

@@ -49,7 +49,9 @@ module.exports = (ctx) => {
     async vlucht(session, r, d) {
       const w = { soort: 'annuleer', idem: 'terug:' + idemVan(r, d) };
       const v = await lucht().orderVoorstel(session, d.ref, w);
-      if (v.error) return /geannuleerd/.test(v.error) ? { ok: true } : v;
+      /* Is de order er niet of al geannuleerd, dan is hij los. Kan annuleren hier niet
+         meer (ingecheckt, of vertrokken), dan blijft de vlucht staan, met de reden. */
+      if (v.error) return v.status === 404 || /^Deze order is geannuleerd/.test(v.error) ? { ok: true } : v.status === 409 ? { ok: true, blijft: v.error } : v;
       return lucht().orderWijzig(session, d.ref, Object.assign(w, { versie: v.voorstel.versie, verschil: v.voorstel.verschil, kenmerk: v.voorstel.kenmerk,
         bijkomend: v.voorstel.gevolgen.bijkomend }));
     },

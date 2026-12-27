@@ -1,10 +1,10 @@
-/* Routes "luchthaven": RTG Airport (kern/luchthaven.js).
+/* Routes "luchthaven": RTG Airport (kern/luchthaven).
    - Het luchthavenpersoneel (supplier LUCHT, roster-login): vluchtleiding,
      platform (de draai), toren (klaring), bagagekelder en security.
    - Leden: het bord, boeken, inchecken (boarding pass op codenaam) en de
      eigen boekingen met kofferstatus.
-   Personeelsroutes achter supplierAuth + type luchthaven; ledenroutes
-   achter de sessie-auth. */
+   Personeel achter supplierAuth + type luchthaven; leden achter de
+   sessie-auth. */
 module.exports = (kern) => {
   const { app, auth, supplierAuth, liveCodename, lucht, gegevensStop } = kern;
   const rem = require('../rem');
@@ -39,7 +39,7 @@ module.exports = (kern) => {
   app.post('/api/lucht/bord', supplierAuth, poort, (req, res) => res.json(lucht.bord(req.body)));
   app.post('/api/lucht/vlucht/maak', supplierAuth, poort, (req, res) => stuur(res, lucht.vluchtMaak(wie(req), req.body)));
   app.post('/api/lucht/vlucht/status', supplierAuth, poort, (req, res) => veilig(res, () => lucht.vluchtStatus(wie(req), tekst(req.body.id), tekst(req.body.status))));
-  app.post('/api/lucht/vlucht/vertraag', supplierAuth, poort, (req, res) => veilig(res, () => lucht.vluchtVertraag(wie(req), tekst(req.body.id), req.body.minuten, req.body.reden)));
+  app.post('/api/lucht/vlucht/vertraag', supplierAuth, poort, (req, res) => veilig(res, () => lucht.vluchtVertraag(wie(req), tekst(req.body.id), req.body.minuten, req.body.reden, tekst(req.body.idem))));
   app.post('/api/lucht/vlucht/gate', supplierAuth, poort, (req, res) => stuur(res, lucht.vluchtGate(wie(req), tekst(req.body.id), tekst(req.body.gate))));
   app.post('/api/lucht/draai/taak', supplierAuth, poort, (req, res) => stuur(res, lucht.draaiTaak(wie(req), tekst(req.body.id), tekst(req.body.taak))));
   app.post('/api/lucht/toren/klaring', supplierAuth, poort, (req, res) => stuur(res, lucht.torenKlaring(wie(req), tekst(req.body.id), tekst(req.body.baan))));

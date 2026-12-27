@@ -15,7 +15,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), crypt
 const { maakJournaal } = require('../server/kern/command/journaal');
 const { mergeApiSpoor, commandHeel } = require('../server/pg/verzoeksporen');
 const { commandHash } = require('../server/pg/spoorketen');
-const herzegel = require('../server/lib/ankerherzegel');
+const { maakAnkerdienst } = require('../server/lib/ankerdienst');
 const kopie = structuredClone;
 
 /* Een verzoek: een eigen kopie van de stand, met het echte journaal erop. */
@@ -114,41 +114,109 @@ test('een herschrijving die geen wissing is, blijft een conflict', () => {
   botst(() => mergeApiSpoor(basis, ons.v, erachter.v), 'opnieuw gezegeld zonder dat er iemand gewist is');
 });
 
-/* Het anker. `geldig` is hier altijd waar: de handtekening staat in test/ankerherzegel.test.js. */
-function verklaard(basis, uit, anker) {
-  const plan = herzegel.plan(basis.commandJournaal, basis.commandJournaalTotaal, 'user-1');
-  const nr = (i) => uit.commandJournaalTotaal - uit.commandJournaal.length + 1 + i;
-  const nu = uit.commandJournaal.find((r, i) => nr(i) === anker.nr);
-  return herzegel.verklaar({ naam: 'apiSpoor', anker, lijst: uit.commandJournaal, totaal: uit.commandJournaalTotaal,
-    records: [{ journaal: 'apiSpoor', ...plan }], geldig: () => true, huidigeHash: nu.zegel });
+/* HET EXTERNE ANKER, met de echte dienst en een echte handtekening. `blok` is wat de
+   ankertimer op die stand naar buiten bracht; `rekenAf` is de volgende ronde. */
+const dienst = (data, zaad = 5) => maakAnkerdienst({ db: { data }, sleutel: () => Buffer.alloc(32, zaad), omgeving: {} });
+const blok = (spoor) => dienst({ apiSpoor: spoor }).blok();
+const rekenAf = (data, buiten) => dienst(data).reken(buiten).perJournaal.apiSpoor;
+/* De wissing zoals kern/vergeten.js haar doet (eerst tekenen, dan wissen), geland op `hun`. */
+function wisSamen(stand, hun, actor = 'user-1', zaad = 5) {
+  const data = { ankerHerzegelingen: [], ...kopie(stand) };
+  dienst(data, zaad).herzegelVoor({ journaal: 'apiSpoor', actor, reden: 'AVG art. 17', door: { rol: 'lid' } });
+  return { ...data, apiSpoor: mergeApiSpoor(stand.apiSpoor, wissing(stand.apiSpoor, actor), hun) };
 }
-const kop = (v) => ({ nr: v.commandJournaalTotaal, hash: v.commandJournaal.at(-1).zegel });
+function herketen(v) {
+  let vorig = v.commandJournaal[0].vorig;
+  for (const r of v.commandJournaal) { delete r.zegel; r.vorig = vorig; r.zegel = commandHash(r); vorig = r.zegel; }
+  heel(v);
+}
 
 test('het externe anker verklaart de samengevoegde wissing, ook een kop die er net tussen weggebracht is', () => {
   const basis = BASIS(), ander = werk(basis);
   ander.noteer('user-2', 'intussen');
-  const uit = mergeApiSpoor(basis, wissing(basis), ander.v);
-  assert.equal(verklaard(basis, uit, kop(basis)).verklaard, true, 'de kop van voor de wissing');
-  assert.equal(verklaard(basis, uit, kop(ander.v)).verklaard, true, 'de kop die tijdens de wissing wegging');
-  const vals = kopie(uit);
-  vals.commandJournaal[3].actie = 'iets anders';
-  let vorig = vals.commandJournaal[2].zegel;
-  for (const r of vals.commandJournaal.slice(3)) { delete r.zegel; r.vorig = vorig; r.zegel = commandHash(r); vorig = r.zegel; }
-  heel(vals);
-  assert.equal(verklaard(basis, vals, kop(ander.v)).verklaard, false, 'een vervalsing in die regel blijft een afwijking');
+  const uit = wisSamen({ apiSpoor: basis }, ander.v);
+  assert.equal(rekenAf(uit, blok(basis)).ok, true, 'de kop van voor de wissing');
+  assert.equal(rekenAf(uit, blok(ander.v)).ok, true, 'de kop die tijdens de wissing wegging');
+  uit.apiSpoor.commandJournaal[3].actie = 'iets anders';
+  herketen(uit.apiSpoor);
+  assert.equal(rekenAf(uit, blok(ander.v)).ok, false, 'een vervalsing in die regel blijft een afwijking');
+});
+
+/* Zijn andere toestel bewaart iets terwijl de wissing loopt, en de ankertimer brengt juist die
+   regel weg. Daarna staat zijn sleutel er niet meer, dus uit de regel zelf is de oude zegel niet
+   na te rekenen: alleen een getekend bewijs van dat moment kan het nog zeggen. */
+function onderweg() {
+  const basis = BASIS(), w = werk(basis), standen = { 'de kop van voor de wissing': kopie(basis) };
+  for (const [actor, actie] of [['user-2', 'van een ander'], ['user-1', 'zijn andere toestel'], ['user-2', 'nog een van een ander']]) {
+    w.noteer(actor, actie); standen['de regel "' + actie + '"'] = kopie(w.v);
+  }
+  return { basis, hun: w.v, standen };
+}
+
+test('een regel van het gewiste lid die al bij het externe anker lag voor de wissing landde, is geen vals alarm', () => {
+  const { basis, hun, standen } = onderweg(), uit = wisSamen({ apiSpoor: basis }, hun);
+  heel(uit.apiSpoor);
+  assert.equal(JSON.stringify(uit).includes('user-1'), false, 'ook het bewijs noemt zijn sleutel niet');
+  for (const [wat, stand] of Object.entries(standen)) {
+    const oordeel = rekenAf(uit, blok(stand));
+    assert.equal(oordeel.ok, true, 'geankerd op ' + wat + ': ' + (oordeel.herzegeling || oordeel.reden));
+  }
+  /* Ook als het anker daarna een tijd niet langskwam, en de ander zich toen liet verwijderen. */
+  const w = werk(uit.apiSpoor); w.noteer('user-3', 'erna');
+  const later = wisSamen({ ...uit, apiSpoor: w.v }, w.v, 'user-2');
+  for (const [wat, stand] of Object.entries(standen)) {
+    const oordeel = rekenAf(later, blok(stand));
+    assert.equal(oordeel.ok, true, 'na een tweede wissing, geankerd op ' + wat + ': ' + (oordeel.herzegeling || oordeel.reden));
+  }
+});
+
+test('een echte wijziging blijft opvallen, voor en na zo een wissing, in elke geankerde regel', () => {
+  const { basis, hun } = onderweg(), buiten = blok(hun), geankerd = hun.commandJournaal.length;
+  const vervals = {
+    'andere inhoud': (l, i) => { l[i].actie = 'POST /nooit-gebeurd'; },
+    'een andere afzender': (l, i) => { l[i].actor = 'user-9'; },
+    'een regel weg': (l, i) => { l.splice(i, 1); }
+  };
+  for (const [wat, doe] of Object.entries(vervals)) for (let i = 0; i < geankerd; i++) {
+    const na = wisSamen({ apiSpoor: basis }, hun);
+    doe(na.apiSpoor.commandJournaal, i); herketen(na.apiSpoor);
+    if (wat !== 'een regel weg' || i > 0) assert.equal(rekenAf(na, buiten).ok, false, wat + ' na de wissing, regel ' + (i + 1));
+    if (i < 3) continue;                          // wat al in de basis stond, houdt de samenvoeging zelf tegen
+    const vals = kopie(hun);
+    doe(vals.commandJournaal, i); if (wat === 'een regel weg') vals.commandJournaalTotaal--;
+    herketen(vals);
+    if (vals.commandJournaal.length === 3) continue;
+    assert.equal(rekenAf(wisSamen({ apiSpoor: basis }, vals), buiten).ok, false, wat + ' tijdens de wissing, regel ' + (i + 1));
+  }
+});
+
+test('het bewijs over de regels van dat moment telt alleen met onze handtekening, en alleen bij zijn eigen wissing', () => {
+  const { basis, hun, standen } = onderweg(), buiten = blok(standen['de regel "zijn andere toestel"']);
+  const goed = wisSamen({ apiSpoor: basis }, hun);
+  assert.equal(rekenAf(goed, buiten).ok, true);
+  const wisregel = (data) => wisregels(data.apiSpoor)[0];
+  const bijgesteld = kopie(goed);
+  wisregel(bijgesteld).herzegeling.regels[0].gewist = true; herketen(bijgesteld.apiSpoor);
+  assert.equal(rekenAf(bijgesteld, buiten).ok, false, 'een bijgesteld bewijs');
+  const zonder = kopie(goed);
+  delete wisregel(zonder).herzegeling; herketen(zonder.apiSpoor);
+  assert.equal(rekenAf(zonder, buiten).ok, false, 'geen bewijs');
+  assert.equal(rekenAf(wisSamen({ apiSpoor: basis }, hun, 'user-1', 9), buiten).ok, false, 'getekend door een ander');
+  const los = kopie(goed); los.ankerHerzegelingen = [];
+  assert.equal(rekenAf(los, buiten).ok, false, 'zonder het bewijs van de wissing zelf');
 });
 
 test('een vol venster: de regels die eruit schoven tellen mee, zodat de getekende zegels kloppen', () => {
   const w = werk();
   for (let i = 0; i < 5000; i++) w.noteer(i === 0 || i === 4000 ? 'user-1' : 'user-2', 'regel-' + i);
   const basis = w.v, ander = werk(basis);
-  for (let i = 0; i < 3; i++) ander.noteer('user-2', 'intussen-' + i);
+  for (let i = 0; i < 3; i++) ander.noteer(i === 1 ? 'user-1' : 'user-2', 'intussen-' + i);
   assert.equal(ander.v.commandJournaal.length, 5000);
   assert.equal(ander.v.commandJournaal[0].actie, 'regel-3', 'de eerste regel van het lid is al uit het venster');
-  const uit = mergeApiSpoor(basis, wissing(basis), ander.v);
-  heel(uit);
-  assert.equal(uit.commandJournaal.length, 5000);
+  const uit = wisSamen({ apiSpoor: basis }, ander.v);
+  heel(uit.apiSpoor);
+  assert.equal(uit.apiSpoor.commandJournaal.length, 5000);
   assert.equal(JSON.stringify(uit).includes('"user-1"'), false);
-  assert.equal(verklaard(basis, uit, kop(basis)).verklaard, true);
-  assert.equal(verklaard(basis, uit, kop(ander.v)).verklaard, true);
+  assert.equal(rekenAf(uit, blok(basis)).ok, true);
+  assert.equal(rekenAf(uit, blok(ander.v)).ok, true);
 });

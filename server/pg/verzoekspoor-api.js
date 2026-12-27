@@ -117,7 +117,7 @@ function mergeApiSpoor(basis, ons, hun) {
   };
   if (wij.actor !== null) {
     if (zij.wissingen) conflict('Er zijn op hetzelfde moment twee wissingen in apiSpoor.');
-    const na = wisOpnieuw(zij.weg, lijst, wij.actor, wij.wisregel);
+    const na = wisOpnieuw(zij.weg, lijst, wij.actor, wij.wisregel, { laat: zij.nieuw.length, totaal: totaalVan(h) });
     lijst = na.lijst;
     if (na.regel) erachter(na.regel);
   }

@@ -15,6 +15,18 @@ const { commandHeel } = require('./zegelketen');
    te verklaren en gaat het alarm af -- de veilige kant. */
 const MAX_HERZEGELINGEN = 1000;
 
+/* WAT ER TIJDENS EEN WISSING BIJKWAM, KRIJGT EEN VERVOLG. Op PostgreSQL is het record
+   gerekend voordat de wissing landt. Bewaarde iemand in die seconden nog iets, dan
+   krijgt ook die regel een andere zegel, en de ankertimer kan hem al naar buiten
+   gebracht hebben. De samenvoeging (pg/verzoekspoor-wissing.js) legt die regels
+   daarom getekend vast in de regel "wissing in het spoor". Zij heeft zelf geen
+   sleutel: zij tekent met de dienst die in dit proces de wissing tekende. */
+let pen = null;
+function tekenVervolg(rec) {
+  const uit = pen && pen(rec);
+  return uit && uit.handtekening ? uit : null;
+}
+
 function maakHerzegelOpslag({ db, data, tijd, eigenPaar }) {
   /* DE HERZEGELINGEN (./ankerherzegel.js). Bewaard in een eigen collectie van
      deze dienst; ze zijn getekend, dus wie ze in de database bijstelt of er
@@ -64,23 +76,40 @@ function maakHerzegelOpslag({ db, data, tijd, eigenPaar }) {
     const rec = tekenRecord({ soort: 'herzegeling', versie: 1, id: String(id || crypto.randomUUID()), journaal,
       at: new Date(tijd()).toISOString(), door: door || null, reden: String(reden || ''),
       vorigAnker: vorigAnker || null, kopVoor: p.kopVoor, regels: p.regels });
+    pen = tekenRecord;
     const bak = eigen().bak('ankerHerzegelingen');
     bak.push(rec);
     if (bak.length > MAX_HERZEGELINGEN) bak.splice(0, bak.length - MAX_HERZEGELINGEN);
     return rec;
   }
 
+  /* Elk record met zijn vervolg uit het spoor eraan, als een doorlopend bereik. Het
+     vervolg noemt de kop waarop het aansluit, dus het past op een wissing. De twee
+     delen houden elk hun eigen handtekening; `delen` zegt welke het waren. */
+  function metVervolg(lijst) {
+    const vervolgen = lijst.map(r => r && r.herzegeling).filter(v => v && v.sluitAanOp), delen = new Map();
+    for (const rec of herzegelingen()) {
+      const kop = rec && rec.kopVoor;
+      const v = kop && vervolgen.find(x => x.sluitAanOp.nr === kop.nr && x.sluitAanOp.hash === kop.hash);
+      if (v) delen.set({ ...rec, regels: [...(rec.regels || []), ...(v.regels || [])] }, [rec, v]);
+      else delen.set(rec, [rec]);
+    }
+    return delen;
+  }
+
   /* Een `herschreven` oordeel over een zegelketen: verklaart een getekende
      herzegeling dat precies? Zo niet, dan blijft het oordeel staan. */
   function verklaarHerschrijving(naam, anker, oordeel) {
     if (!oordeel || !oordeel.herschreven || !RUW[naam]) return null;
-    const { lijst, totaal } = RUW[naam](data());
+    const { lijst, totaal } = RUW[naam](data()), delen = metVervolg(lijst);
     const huidig = JOURNALEN[naam](data()).find(r => r && Number(r.nr) === anker.nr);
-    return herzegel.verklaar({ naam, anker, lijst, totaal, records: herzegelingen(),
-      geldig: herzegelingGeldig, huidigeHash: huidig ? huidig.hash : null });
+    const uit = herzegel.verklaar({ naam, anker, lijst, totaal, records: [...delen.keys()],
+      geldig: r => delen.get(r).every(d => herzegelingGeldig(d) === true), huidigeHash: huidig ? huidig.hash : null });
+    // naar buiten gaan de getekende delen zelf
+    return uit.verklaard ? { ...uit, gebruikt: uit.gebruikt.flatMap(r => delen.get(r)) } : uit;
   }
 
   return { herzegelVoor, herzegelingGeldig, verklaarHerschrijving };
 }
 
-module.exports = { maakHerzegelOpslag, MAX_HERZEGELINGEN };
+module.exports = { maakHerzegelOpslag, tekenVervolg, MAX_HERZEGELINGEN };

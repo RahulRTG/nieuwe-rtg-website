@@ -11,6 +11,7 @@
    wijziging. */
 'use strict';
 const { commandHash } = require('./spoorketen');
+const { tekenVervolg } = require('../lib/ankerherzegelopslag');
 const API_MAX = 5000;
 const WISSING = 'wissing in het spoor';
 const json = v => JSON.stringify(v);
@@ -61,15 +62,25 @@ function valideerWissing(b, v, naam, extra, conflict) {
    zegelen en valt daarna pas af: anders krijgen de overgebleven regels een andere
    zegel dan in de getekende herzegeling staat (lib/ankerherzegel.js), en houdt het
    externe anker deze wissing voor een vervalsing.
-   De regel die de wissing vastlegt noemt de kop en het aantal van DEZE stand. */
-function wisOpnieuw(weg, hun, actor, wisregel) {
+   De regel die de wissing vastlegt noemt de kop en het aantal van DEZE stand.
+
+   DE LAATSTE `laat` REGELS KWAMEN BINNEN TERWIJL DE WISSING LIEP, en staan dus niet in
+   de getekende herzegeling. Ligt er een al bij het externe anker, dan is alleen hier nog
+   te zeggen welke zegel hij had: daarna is de afzender weg. Dat gaat getekend mee in de
+   wisregel (lib/ankerherzegelopslag.js), en verdwijnt daarmee ook weer uit het venster. */
+function wisOpnieuw(weg, hun, actor, wisregel, { laat, totaal }) {
   const kopVoor = hun[hun.length - 1].zegel;
   const na = redigeer([...weg, ...hun], actor);
   if (!na.geraakt) return { lijst: hun.slice(), regel: null };
+  const lijst = na.lijst.slice(weg.length), van = hun.length - laat;
+  const herzegeling = tekenVervolg({ soort: 'herzegeling-vervolg', versie: 1, id: wisregel.id, journaal: 'apiSpoor',
+    at: wisregel.at, reden: 'regels die binnenkwamen terwijl de wissing liep',
+    sluitAanOp: { nr: totaal - laat, hash: wisregel.voor.kopVoorWissing },
+    regels: hun.slice(van).map((r, i) => ({ nr: totaal - laat + 1 + i, oud: r.zegel, nieuw: lijst[van + i].zegel, gewist: r.actor === actor })) });
   const { zegel, ...kern } = wisregel;
-  return { lijst: na.lijst.slice(weg.length), regel: { ...kern,
+  return { lijst, regel: { ...kern,
     voor: { ...wisregel.voor, kopVoorWissing: kopVoor },
-    na: { ...wisregel.na, regelsGewist: String(na.geraakt) } } };
+    na: { ...wisregel.na, regelsGewist: String(na.geraakt) }, ...(herzegeling ? { herzegeling } : {}) } };
 }
 
 module.exports = { API_MAX, WISSING, redigeer, valideerWissing, wisOpnieuw };

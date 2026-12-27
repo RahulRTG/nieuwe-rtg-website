@@ -548,7 +548,8 @@ De bronproeven controleren behoud bij 20.001 websites en 5.001 offertes,
 herladen van winkelblokken, één overdracht, opslagfalen, ingetrokken gezag,
 vakfiltering, budgetwaarschuwing, tijdvakvastlegging en herhaald akkoord.
 `test/worldnetwork-http.test.js` loopt concept, publicatie, gerichte aanvraag,
-reactie, keuze, offerte, akkoord en annulering door via echte routes. RAM-herladen
+reactie, keuze, offerte, akkoord en annulering door via echte routes, en leest
+de offerte en boekingsstand opnieuw na een nette serverherstart. RAM-herladen
 is geen procesherstart; een lokale HTTP-server is geen productiecluster.
 Deze proeven vervangen geen volledige appmeting, browserproef, concurrente
 PostgreSQL-proef, betaalproef of releasekwalificatie. Bestaande bewijsregisters

@@ -4,7 +4,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, stopHard } = require('./helper');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-worldnetwork-'));
 let srv;
 test.after(() => { stop(srv?.child); fs.rmSync(dir, { recursive: true, force: true }); });
@@ -51,4 +51,10 @@ test('websiteconcept → gerichte aanvraag → offerte → tijdvak → annulerin
   const o = (await api('/api/vak/offertes/mijn', {}, lid)).offertes.find(x => x.id === offerteId);
   assert.equal(o.status, 'akkoord', 'historisch akkoord blijft bewaard');
   assert.equal(o.boekingStatus, 'geweigerd', 'de actuele afspraak komt uit de boekingsbron');
+  await stopHard(srv.child);
+  srv = await startServer({ env: { RTG_DATA_DIR: dir, OFFICE_CODE: 'WORLDNETWORKPROEF', SMTP_URL: '' } });
+  const hervat = (await api('/api/login', { tier: 'business' })).token;
+  const naHerstart = (await api('/api/vak/offertes/mijn', {}, hervat)).offertes.filter(x => x.id === offerteId);
+  assert.equal(naHerstart.length, 1); assert.equal(naHerstart[0].boekingRef, ref);
+  assert.equal(naHerstart[0].boekingStatus, 'geweigerd');
 });

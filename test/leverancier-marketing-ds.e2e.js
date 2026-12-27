@@ -616,6 +616,39 @@ test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip },
   } finally { await ctx.close(); }
 });
 
+/* DE PR-KAMER IS MET KLIKKEN TE BEREIKEN. De planning wees naar "uw kantoor, onder Marketing", en dat
+   kantoor opent alleen uit de personeelskiezer van Magnaat Test. Nu staat er een knop bij de planning,
+   en die werkt ook buiten Magnaat Test. Het Kantoor blijft voor managers: met hetzelfde adres krijgt
+   een medewerker de gewone app. */
+test('vanaf de planning opent een manager de PR-kamer met een klik, en een medewerker niet', { skip }, async () => {
+  const zoalsInHetEcht = (p) => p.route('**/api/health', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...await a.json(), testomgeving: false } }); });
+  for (const voor of [undefined, zoalsInHetEcht]) {
+    const { ctx, page, fouten } = await open(manager, 390, voor);
+    try {
+      for (const keer of [1, 2]) {
+        await page.getByRole('button', { name: 'Planning bekijken' }).click();
+        await page.waitForFunction(() => /De PR-kamer opent u met de knop hieronder/.test(document.querySelector('#stUit').textContent));
+        await page.getByRole('link', { name: 'Open de PR-kamer' }).click();
+        await page.waitForSelector('#prPlusWortel #prPlanGo');
+        // de werkplek sluiten geeft de gewone app terug, ook na een herlading; Marketing staat daar onder Meer
+        await page.click('#stExit');
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('#app.active [data-marketing]', { state: 'attached' });
+        assert.equal(await page.locator('#station.on').count(), 0, 'keer ' + keer);
+        await page.evaluate(() => document.querySelector('[data-marketing]').click());
+        await page.waitForURL('**' + ROUTE);
+      }
+      assert.deepEqual(fouten, []);
+    } finally { await ctx.close(); }
+  }
+  const { ctx, page } = await open(kok);
+  try {
+    await page.goto(srv.base + '/apps/leverancier.html#pr-kamer', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#app.active [data-goto2]', { state: 'attached' });
+    assert.deepEqual([await page.locator('#station.on').count(), await page.locator('#prPlusWortel').count()], [0, 0]);
+  } finally { await ctx.close(); }
+});
+
 test('medewerker zonder managerrecht ziet de uitleg van de server en geen formulier', { skip }, async () => {
   const { ctx, page, fouten } = await open(kok);
   try {

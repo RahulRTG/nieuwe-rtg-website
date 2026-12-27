@@ -151,7 +151,18 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel);
+    location.replace(location.pathname + '?sector=' + doel + (location.hash === PR_KAMER ? PR_KAMER : ''));
+    return true;
+  }
+
+  /* HET ADRES VAN DE PR-KAMER, voor de knop bij de planning op de marketingbalie. Verder opent
+     het Kantoor alleen uit de personeelskiezer, en die is er buiten Magnaat Test niet. Het blijft
+     voor managers: ieder ander krijgt met dit adres de gewone app. */
+  const PR_KAMER = '#pr-kamer';
+  function prKamer(){
+    if (location.hash !== PR_KAMER || !actor().manager) return false;
+    kantoorSec = 'marketing';
+    enterStation('kantoor');
     return true;
   }
 
@@ -710,6 +721,7 @@
   }
 
   function enterApp(){
+    if (prKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -744,7 +756,7 @@
       if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn) enterStation(stn); else enterApp();
+      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;
@@ -1077,6 +1089,7 @@
     clearInterval(stClockTimer);
     $('#station').classList.remove('on');
     try { localStorage.removeItem('rtg_sup_station'); } catch(e){}
+    if (location.hash === PR_KAMER) history.replaceState(null, '', location.pathname + location.search);
     buildTabs();
     renderAll();
   });

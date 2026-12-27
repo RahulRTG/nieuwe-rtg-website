@@ -57,7 +57,7 @@ test('Scheduler: per geplande post staat er waar hij terug te nemen is', () => {
     ['PR, tegengehouden', 'niet geplaatst: het beeld is weg; weghalen kan in de PR-kamer'],
     ['Het voorstel is er niet meer', 'gaat op dat moment naar De Salon; weghalen kan in de PR-kamer']]);
   assert.equal(r.grens, 'Een moment kiest u bij het goedkeuren, en dat kan alleen voor De Salon. Zolang een geplande post niet geplaatst is, kunt u hem terugnemen; bij de post staat waar. ' +
-    'De PR-kamer vindt u in uw kantoor, onder Marketing.');
+    'De PR-kamer opent u met de knop hieronder; uw planning staat daar bij Campagneplanner.');
 });
 
 test('Comment & DM: een concept per reactie zonder antwoord van de zaak, met spoed', () => {

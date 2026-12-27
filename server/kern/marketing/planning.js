@@ -29,5 +29,5 @@ module.exports = ({ balie, lees }) => function planOverzicht(code) {
   for (const x of items) x.tijd = lees('moment', code, x.wanneer) || x.wanneer;
   return { ok: true, items,
     grens: 'Een moment kiest u bij het goedkeuren, en dat kan alleen voor De Salon. Zolang een geplande post niet geplaatst is, kunt u hem terugnemen; bij de post staat waar. ' +
-      'De PR-kamer vindt u in uw kantoor, onder Marketing.' };
+      'De PR-kamer opent u met de knop hieronder; uw planning staat daar bij Campagneplanner.' };
 };

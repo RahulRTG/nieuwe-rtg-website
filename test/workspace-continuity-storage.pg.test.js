@@ -82,6 +82,16 @@ test('CONTINUITY checkpoint, receipt, revocation and owner audit share the Postg
         offered = await post('offer', confirm(draft));
         assert.equal((await saved()).interface.continuityIntents[draft.intentId].state, 'OFFERED');
       });
+      await t.test('an account created inside the request commit is not written a second time by the mirror queue', async () => {
+        const before = await row();
+        await store.pool.query('CREATE TABLE continuity_echo (id bigint)');
+        await store.pool.query("CREATE FUNCTION continuity_echo_trg() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO continuity_echo VALUES (NEW.id); RETURN NEW; END $$");
+        await store.pool.query('CREATE TRIGGER continuity_echo_trg BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION continuity_echo_trg()');
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const echo = (await store.pool.query('SELECT id FROM continuity_echo')).rows;
+        await store.pool.query('DROP TRIGGER continuity_echo_trg ON users'); await store.pool.query('DROP FUNCTION continuity_echo_trg()'); await store.pool.query('DROP TABLE continuity_echo');
+        assert.deepEqual(echo, []); assert.deepEqual(await row(), before);
+      });
       await t.test('backend failure after the account write rolls back receipt and audit together', async () => {
         const before = await saved(), collection = (await store.pool.query("SELECT val FROM kv WHERE key='bewijs'")).rows[0].val; let reached = false;
         mirror.commitAccountWijzigingen = async (client, changes) => {

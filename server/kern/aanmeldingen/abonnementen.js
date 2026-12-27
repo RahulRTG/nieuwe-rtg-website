@@ -10,7 +10,7 @@ module.exports = ({ db, accounts, bewerkCollectie, betaal, betaalWaarheid, provi
   const aanbod = require('./abonnementsaanbod')({ db, accounts, bewerkCollectie, nu, ...context });
   const betaling = require('./abonnementsbetaling')({ db, accounts, bewerkCollectie, betaal, betaalWaarheid, nu, returnUrl });
   if (betaalWaarheid?.registreerStartcontrole) betaalWaarheid.registreerStartcontrole('abonnement', betaling.voorProvider);
-  const meldingen = require('./abonnementsmeldingen')({ db, bewerkCollectie, nu });
+  const meldingen = require('./abonnementsmeldingen')({ db, bewerkCollectie, nu, accounts });
   const activering = require('./abonnementsactivering')({ db, accounts, bewerkCollectie, betaal, nu,
     rechten: async c => {
       const vers = (db.data.contracten || []).find(x => x.id === c.id);

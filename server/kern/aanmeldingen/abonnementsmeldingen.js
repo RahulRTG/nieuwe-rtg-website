@@ -5,7 +5,8 @@
 const policy = require('./abonnementsherstel');
 const { valideOndertekening } = require('./abonnementsaanbod');
 
-module.exports = ({ db, bewerkCollectie, nu }) => {
+module.exports = ({ db, bewerkCollectie, nu, accounts }) => {
+  const lidWeg = require('../lidweg')(accounts);
   function input(c, data = db.data) {
     const rij = (data.lidmaatschapBetalingen || []).find(r => r.contractId === c.id);
     return { contract: c, op: nu(), termijnen: (rij?.termijnen || []).filter(t => t.status !== 'vervallen')
@@ -26,6 +27,8 @@ module.exports = ({ db, bewerkCollectie, nu }) => {
       const r = policy.aankondiging(bron);
       if (!r.ok) return r;
       const h = r.herstel, key = 'user-' + c.accountId, id = 'ABO-HERSTEL-' + h.inhoudHash;
+      // Wie zijn account verwijderde heeft geen inbox meer; het contract vraagt dan een mens.
+      if (lidWeg(key)) return { ok: false, controleNodig: true, reden: 'De contracthouder heeft geen account meer.' };
       const bak = data.notifications[key] || (data.notifications[key] = []);
       if (!Array.isArray(bak)) throw Error('De eigen inbox is niet leesbaar.');
       let note = bak.find(n => n.id === id);

@@ -63,6 +63,7 @@ const TOETSEN = Object.freeze([
   'test/eten-kortingscode.pg.test.js',
   'test/partnerpersoneelscode.pg.test.js',
   'test/linkcap-credential.pg.test.js',
+  'test/bestanden-drop-storage.pg.test.js',
   'test/gezinsuitnodiging.pg.test.js',
   'test/auditboek.pg.test.js',
   'test/auditboek-cli.pg.test.js',

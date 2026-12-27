@@ -25,9 +25,10 @@ van het uitgevoerde bewijs staan in `docs/rtg-drop-link-source.md`.
 
 - `server/kern/bestanden-drop.js` bewaart intents in
   `bestanden['lid:' + eigenaar].dropIntents`. De bestaande kluis is de eigenaar.
-- Alle beslissingen lopen door `bewerkCollectie('bestanden', ...)`. Ook reads
-  herlezen de autoritatieve stand. Alleen SQLite/PostgreSQL-opslag wordt toegelaten;
-  PostgreSQL is in deze ronde niet uitgevoerd.
+- Alle beslissingen lopen door `bewerkCollectie('bestanden', ..., { duurzaam: true })`.
+  Ook reads herlezen de autoritatieve stand. Alleen SQLite/PostgreSQL-opslag wordt
+  toegelaten. De gerichte PostgreSQL-opslagproef staat hieronder; dit is nog geen
+  volledige PostgreSQL-HTTP- of productiekwalificatie.
 - Geen `gedeeldMet`-grant: de ontvanger krijgt geen toegang tot de bestaande
   download-, versie- of mutatiepoorten van Bestanden.
 - `rxp/pilot-1`, `documents.drop.synthetic@1`, SHARE/view,
@@ -134,14 +135,14 @@ De tests omvatten onbekende/andere actoren, aparte bevestigingen, verouderde bro
 exact synthetische inhoud, sessie-/beleidswisseling, kill switch, onzekere commit,
 procesconcurrentie, crash vóór/na commit en accept-versus-revoke. De sabotageproef
 verwijdert tijdelijk de intrekkingscontrole: de gerichte tests moeten dan falen.
-Geen PostgreSQL-, iOS-, Android-, Firefox-, Safari-, load- of volledige CI-claim.
+Geen volledige PostgreSQL-HTTP-, iOS-, Android-, Firefox-, Safari-, load- of CI-claim.
 De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
 
 ## Doorontwikkeling na deze stap
 
 1. De async bronlezing en intrekking in Consent Center zijn aangesloten. Integreer nu generieke audit/outbox,
-   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. Sluit Link
-   aan met inspectie zonder effect; behoud precies dezelfde domeincommitpoort.
+   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. Werk Link
+   verder door met de al gemonteerde inspectie zonder effect; behoud dezelfde domeincommitpoort.
 2. Kwalificeer PostgreSQL en herstel na backup naast SQLite. Meet echte platformen,
    taal, toegankelijkheid, afwezige ontvangers en fout-/herstelbediening.
 3. Voeg gecontroleerde echte objectprojecties toe met expliciete classificatie,
@@ -249,3 +250,44 @@ huisbreed gewijzigd. De vergelijking mét en zonder de bestaande veeg is apart
 bewaard. Er is dus geen claim dat alle effectieve cachegedrag buiten de
 geconfigureerde vensters identiek blijft. Na het venster kan een legacy-verzoek
 opnieuw uitvoeren; dit is geen duurzame herstelgarantie.
+
+## PostgreSQL-opslag en duurzame bevestiging (27 december 2026)
+
+De echte PostgreSQL-proef vond dat Drop de expliciete duurzaamheidsoptie van de
+bestaande collectietransactie nog niet doorgaf. Bij een database-default
+`synchronous_commit=off` werden acceptatie en intrekking daardoor met die
+instelling uitgevoerd. De proef faalde op twee gemeten `off`-waarden, vastgelegd
+in `rtg-drop-pg-red.log` buiten de checkout. Drop gebruikt nu voor alle bronstappen,
+inclusief herhaling en beide transacties van relaties sluiten, de bestaande
+`duurzaam: true`-optie. De opslageigenaar controleert daarbij zijn WAL-instellingen;
+Drop bouwt geen eigen duurzaamheidsmechanisme.
+
+Node 26.15.0 / PostgreSQL 16.16 (Homebrew), eigen tijdelijke loopback-cluster en
+unieke synthetische database: de laatste gerichte ronde haalde 24/24 tests, zonder
+overslaan (`rtg-drop-pg-confirmed.log`). Zes daarvan gebruiken echte PostgreSQL:
+
+- synchroon schrijven ondanks een asynchrone database-default, gemeten met een
+  trigger binnen dezelfde commit, ook bij retry en relaties sluiten;
+- twee afzonderlijke processen accepteren met dezelfde blijvende ontvangst;
+- procesdood voor commit rolt terug, verloren antwoord na commit herhaalt de ontvangst;
+- acceptatie en intrekking serialiseren; een verouderde werkkopie heropent niets;
+- een gereserveerde groepsintrekking overleeft procesdood en selecteert geen later aanbod;
+- een onbereikbare database geeft 503 zonder inhoud of oude grant uit de werkkopie.
+
+De overige achttien toetsen betreffen SQLite en de bestaande domeincontracten.
+De PostgreSQL-proef is opgenomen in `scripts/lib/pg-toetslijst.js`. De test maakt
+en verwijdert uitsluitend zijn eigen database; de aangeleverde URL moet een
+testserver met een rol met CREATE DATABASE-recht zijn. Geen echte data gebruiken.
+De tijdelijke lokale cluster is na de ronde gestopt en verwijderd.
+
+De aparte suitecontrole vond vier reeds aanwezige PostgreSQL-testbestanden buiten
+de algemene CI-lijst: `boeking-collectie`, `boeking-synchronisatie`, `factuur-teller`
+en `lidbetaling-crash`. Die bevinding blijft open; de Drop-test zelf is ingedeeld.
+De tussenronde `rtg-drop-pg-green.log` was niet groen (30/32), mede doordat de
+storingstest toen slechts een heropenbare pool sloot. Een volgende proef toonde
+dat PostgreSQL geen verbindingen naar zijn eigen huidige database laat uitschakelen.
+De definitieve storingstest sluit verbindingen naar uitsluitend de testdatabase
+via de aparte beheerverbinding; dat is de daadwerkelijk geslaagde proef.
+
+Niet hiermee bewezen: volledige HTTP/auditketen op PostgreSQL, server-/hostcrash,
+backupherstel met revocation-reconciliatie, tenantisolatie of productievrijgave.

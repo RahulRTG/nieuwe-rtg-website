@@ -129,8 +129,12 @@ De rondes overlappen; hun aantallen vormen geen totaal. Volledige taalvrijgave
 blijft false. De huisregels melden 912 vervallen APPWERKT-bewijzen; een nieuwe
 volledige appmeting en releasekwalificatie zijn nog vereist.
 
-Alle gegevens blijven synthetisch. COPY, transport, E2EE, PostgreSQL-, volledige
+Alle gegevens blijven synthetisch. COPY, transport, E2EE, volledige PostgreSQL-HTTP- en
 browser- en tenantkwalificatie blijven werk uit de volgende fasen. De volledige
 twintig capabilityprofielen en vijf ontwikkelfasen zijn niet afgerond. Geen
 productieactivering, merge of deployment. De brede CI-blokkades voor financiële
 herkomst en volledige routedekking blijven open.
+
+De opvolgende PostgreSQL-opslagproef en duurzaamheidsreparatie staan in
+`docs/rtg-drop-pilot.md` onder PostgreSQL-opslag. Dit sluit alleen die gerichte
+opslagproef; overige kwalificatiepoorten blijven open.

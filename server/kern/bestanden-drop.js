@@ -6,6 +6,9 @@ const C = require('./bestanden-drop-contract');
 module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, keyVanCodenaam,
   codenaamVan = key => key, env = process.env, now = Date.now }) {
   const enabled = () => ['test', 'development'].includes(env.NODE_ENV) && env.RTG_DROP_PILOT === '1';
+  // Reaffirm retries and revocation through the owner's durable commit path,
+  // even when a PostgreSQL session defaults to asynchronous WAL acknowledgement.
+  const transact = fn => bewerkCollectie('bestanden', fn, { duurzaam: true });
   const unavailable = () => C.error(503, 'drop_disabled', 'De synthetische Drop-proef staat niet open.');
   const find = (all, id) => {
     for (const board of Object.values(all)) {
@@ -21,7 +24,7 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, keyVanCo
     if (!bewerkCollectie || !['sqlite', 'postgres'].includes(store))
       return C.error(503, 'drop_storage', 'Duurzame overdracht is hier niet beschikbaar.');
     if (action === 'close') {
-      try { return await require('./bestanden-drop-sluiten')({ transact: fn => bewerkCollectie('bestanden', fn),
+      try { return await require('./bestanden-drop-sluiten')({ transact,
         key, input: b, authority, now }); }
       catch (_) { return C.error(503, 'drop_outcome_unknown', 'De uitkomst is niet bevestigd. Herhaal dezelfde opdracht.'); }
     }
@@ -29,7 +32,7 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, keyVanCo
     let target;
     try {
       if (action === 'prepare') { const found = await keyVanCodenaam(b.recipient); target = found && found.key; }
-      return await bewerkCollectie('bestanden', all => {
+      return await transact(all => {
         if (authority() !== true) return C.error(401, 'drop_session', 'Uw sessie is ingetrokken.');
         if (!['list', 'inspect', 'revoke', 'consent'].includes(action) && !enabled()) return unavailable();
         const time = now(), iso = () => new Date(time).toISOString();

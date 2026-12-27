@@ -51,7 +51,7 @@ test('independent SQLite accept retries produce one receipt; revoke survives res
 });
 test('accept crash before commit rolls back; lost response after commit resolves original receipt', async t => {
   const { dir, body } = await fixture(t);
-  const crash = await run(dir, `call('recipient','accept',${JSON.stringify(body)},(k,fn)=>d.bewerkCollectie(k,s=>{fn(s);process.kill(process.pid,'SIGKILL')}));`);
+  const crash = await run(dir, `call('recipient','accept',${JSON.stringify(body)},(k,fn,opts)=>d.bewerkCollectie(k,s=>{fn(s);process.kill(process.pid,'SIGKILL')},opts));`);
   assert.equal(crash.signal, 'SIGKILL');
   const before = await execute(dir, 'recipient', 'inspect', { intentId: body.intentId });
   assert.equal(before.intent.status, 'OFFERED'); assert.equal(before.intent.receipt, null);
@@ -72,8 +72,8 @@ test('accept versus revoke serializes without resurrecting a grant', async t => 
 test('close reservation survives crash and restart: retry cannot select later grants', async t => {
   const { dir, body } = await fixture(t);
   const command = { operationId: 'close-operation-001', recipient: 'recipient' };
-  const crash = await run(dir, `let n=0;call('owner','close',${JSON.stringify(command)},async(k,fn)=>{
-    const r=await d.bewerkCollectie(k,fn);if(++n===1)process.kill(process.pid,'SIGKILL');return r;});`);
+  const crash = await run(dir, `let n=0;call('owner','close',${JSON.stringify(command)},async(k,fn,opts)=>{
+    const r=await d.bewerkCollectie(k,fn,opts);if(++n===1)process.kill(process.pid,'SIGKILL');return r;});`);
   assert.equal(crash.signal, 'SIGKILL');
   const later = await execute(dir, 'owner', 'prepare', { operationId: 'synthetic-operation-2', id: item.id,
     expectedVersion: versie(item), recipient: 'recipient' });

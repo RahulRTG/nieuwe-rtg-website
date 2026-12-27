@@ -15,6 +15,7 @@ module.exports = (ctx) => {
   const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
   const idemVan = (r, d) => 'hr:' + r.id + ':' + d.id;
   const ritMetMerk = merk => opslag.bak('mobOpdrachten').find(o => o.heelReis === merk) || null;
+  const bronOntbreekt = () => ({ status: 503, error: 'Het geboekte reisonderdeel is niet teruggevonden. Probeer het herstel later opnieuw.' });
 
   function ritMaak(session, r, d, punten, vertrekAt) {
     const merk = r.id + ':' + d.id + ':' + vertrekAt, al = ritMetMerk(merk);
@@ -52,13 +53,15 @@ module.exports = (ctx) => {
     },
     async taxi(session, r, d) {
       const o = opdrachtMet(d.ref);
-      return !o || o.status === 'geannuleerd' ? { ok: true } : opdrachtAnnuleer(d.ref, 'systeem', 'de hele reis ging niet door');
+      if (!o) return bronOntbreekt();
+      return o.status === 'geannuleerd' ? { ok: true } : opdrachtAnnuleer(d.ref, 'systeem', 'de hele reis ging niet door');
     },
     /* Geld terug voor een kaartje dat seconden eerder in DEZELFDE boeking werd
        gekocht. De sleutel hangt aan het kaartje: een herhaling boekt niets. */
     async kaartje(session, r, d) {
       const k = kaartMet(d.ref);
-      if (!k || (k.terugbetaald && k.terugbetaald.volledig)) return { ok: true };
+      if (!k) return bronOntbreekt();
+      if (k.terugbetaald && k.terugbetaald.volledig) return { ok: true };
       const beweging = { van: 'partner:' + k.vervoerder, naar: 'lid:' + k.codenaam, centen: k.prijs, soort: 'ovteruggave',
         oms: 'Teruggave · de hele reis ging niet door', ref: 'heelreis/' + k.id,
         economischeSleutel: maakSleutel('pay-handeling', ['ovteruggave', 'heelreis', k.id]) };

@@ -12,6 +12,8 @@
   let ctx = null, data = null, bezig = false, opnieuw = null;
   const T = (k, nl) => (ctx && ctx.T) ? ctx.T(k, nl) : nl;
   const esc = s => (ctx && ctx.esc) ? ctx.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Het veld geeft de tijd van de manager zonder tijdzone; de server staat elders. */
+  const heelMoment = w => { const d = new Date(w); return isNaN(d) ? w : d.toISOString(); };
   const wanneer = iso => { try { return new Date(iso).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch(e){ return iso; } };
 
   async function laad(){
@@ -119,7 +121,7 @@
     if (q('#prPlanGo')){
       const v = id => (document.getElementById(id) || {}).value || '';
       if (!v('prTekst').trim() || !v('prOp')){ if (ctx.toast) ctx.toast(T('pr2.leeg', 'Schrijf een tekst en kies een moment.')); return; }
-      return plan({ soort: v('prSoort'), titel: v('prTitel'), tekst: v('prTekst'), publiceerOp: v('prOp') });
+      return plan({ soort: v('prSoort'), titel: v('prTitel'), tekst: v('prTekst'), publiceerOp: heelMoment(v('prOp')) });
     }
     if (q('#prNbGo')){
       const v = id => (document.getElementById(id) || {}).value || '';

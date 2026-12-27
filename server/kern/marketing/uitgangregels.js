@@ -44,7 +44,8 @@ function momentVoor(uitgang, wens, oud) {
   const m = wens === undefined ? oud : wens;
   if (!m) return { moment: null };
   if (!PLANBAAR.includes(uitgang)) return wens ? nee(NIET_PLANBAAR) : { moment: null };
-  const t = Date.parse(m), klok = datum().getTime();
+  const t = Date.parse(m), klok = datum().getTime(), { heeftZone, ZONDER_ZONE } = require('./moment');
+  if (Number.isFinite(t) && !heeftZone(m)) return nee(ZONDER_ZONE);
   if (!Number.isFinite(t) || t > klok + JAAR) return nee('Kies een geldig moment, binnen een jaar.');
   if (t < klok - MINUUT) return nee('Dit moment is al voorbij. Kies een later moment, of laat het leeg om nu te plaatsen.');
   return { moment: new Date(t).toISOString() };

@@ -128,6 +128,13 @@ test('7. een moment ligt niet achter ons en hooguit een jaar vooruit', () => {
     assert.equal(nu(v.id).status, 'wacht');
   }
   assert.equal(m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'salon', concept: 'x', moment: '2020-01-01' }, 'mgr').status, 400);
+  /* Zonder tijdzone is het geen moment: de server kan niet weten welke tien uur het is. */
+  const kaal = over(30 * 3600000).slice(0, 16);
+  for (const r of [beslis(v.id, 'goedkeuren', { moment: kaal }), beslis(v.id, 'aanpassen', { concept: v.concept, moment: kaal }),
+    m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'salon', concept: 'x', moment: kaal }, 'mgr')]) {
+    assert.equal(r.status, 400); assert.match(r.error, /laad de pagina opnieuw/);
+  }
+  assert.deepEqual([nu(v.id).status, nu(v.id).moment], ['wacht', null]);
   assert.deepEqual(gezien, []);
   const straks = over(3600000);
   assert.equal(beslis(v.id, 'goedkeuren', { moment: straks }).ok, true);

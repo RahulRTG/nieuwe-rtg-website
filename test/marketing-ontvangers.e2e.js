@@ -54,8 +54,8 @@ test.after(async () => {
   finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
 
-async function open(pad) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+async function open(pad, meer) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', ...meer });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, manager);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
@@ -157,5 +157,26 @@ test('PR Plus: een tegengehouden post kan opnieuw; die van de balie gaat daar te
     const over = (await post('/api/supplier/pr/overzicht', {}, manager)).campagnes.filter((c) => c.soort === 'deal');
     assert.deepEqual(over.map((c) => [c.titel, c.tekst, c.status]), [['Lunch voor leden', 'Drie gangen op vrijdag.', 'gepland']]);
     assert.deepEqual(fouten.filter((f) => !/40[39]/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+/* DE KLOK VAN DE MANAGER, NIET DIE VAN DE SERVER. Lima loopt met geen enkele server in huis
+   gelijk en kent geen zomertijd: tien uur daar is altijd drie uur 's middags UTC. */
+test('PR Plus: wie tien uur kiest krijgt tien uur, waar de server ook staat', { skip }, async () => {
+  const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html', { timezoneId: 'America/Lima' });
+  try {
+    await kamer(page);
+    await page.waitForSelector('#prPlanGo');
+    const dag = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+    await page.fill('#prTekst', 'Om tien uur gaan de luiken open.');
+    await page.fill('#prOp', dag + 'T10:00');
+    await page.click('#prPlanGo');
+    const rij = page.locator('#prPlusWortel .st-row', { hasText: 'Om tien uur gaan de luiken open.' });
+    await rij.waitFor();
+    assert.match(await rij.innerText(), /gaat live[\s\S]*10:00/);
+    const c = (await post('/api/supplier/pr/overzicht', {}, manager)).campagnes.find((x) => x.tekst === 'Om tien uur gaan de luiken open.');
+    assert.equal(c.publiceerOp, dag + 'T15:00:00.000Z');
+    await post('/api/supplier/pr/plan/weg', { id: c.id }, manager);
+    assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

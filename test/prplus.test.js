@@ -50,6 +50,14 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     r = await api(base, '/api/supplier/pr/plan', { soort: 'deal', tekst: 'x', publiceerOp: new Date(Date.now() + 3600000).toISOString() }, sup);
     assert.equal(r.status, 400, 'deal zonder titel geweigerd');
 
+    /* ZONDER TIJDZONE IS TIEN UUR OVERAL EEN ANDER MOMENT. Een server op UTC maakte er in
+       Nederland elf uur van. Er wordt niet geraden: er staat niets gepland, en de zin zegt
+       wat de manager kan doen. Het scherm zelf stuurt hem mee (marketing-ontvangers.e2e.js). */
+    const kaal = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 16);
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Ontbijt om tien uur.', publiceerOp: kaal }, sup);
+    assert.equal(r.status, 400, JSON.stringify(r.body)); assert.match(r.body.error, /laad de pagina opnieuw/);
+    assert.deepEqual((await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes, []);
+
     // een plan ver vooruit: blijft gepland en is weg te halen
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Volgende maand een nieuwe kaart.', publiceerOp: new Date(Date.now() + 30 * 86400000).toISOString() }, sup);
     assert.equal(r.status, 200);

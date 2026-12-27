@@ -25,6 +25,8 @@ module.exports = (kern) => {
   const { publiceerRijp } = require('./prplus-klok')(kern, kijk);
   const mag = require('./salon/mag')(kern);
   const { teLang } = require('./salon/postvorm');
+  const klok = require('../../lib/klok');
+  const moment = require('../../kern/marketing/moment');
 
   // Alleen wie zich bij deze zaak aanmeldde krijgt de brief: dezelfde regel
   // als de draaiboeken, en hetzelfde adres (opzet/kanalentoegang.js zaakpost): het
@@ -75,7 +77,8 @@ module.exports = (kern) => {
     if (!tekst) return res.status(400).json({ error: 'Schrijf eerst een tekst.' });
     if (soort === 'deal' && !titel) return res.status(400).json({ error: 'Geef de aanbieding een titel.' });
     const op = Date.parse(req.body.publiceerOp);
-    if (!Number.isFinite(op) || op < Date.now() - 60000) return res.status(400).json({ error: 'Kies een moment in de toekomst.' });
+    if (Number.isFinite(op) && !moment.heeftZone(req.body.publiceerOp)) return res.status(400).json({ error: moment.ZONDER_ZONE });
+    if (!Number.isFinite(op) || op < klok.nu() - 60000) return res.status(400).json({ error: 'Kies een moment in de toekomst.' });
     const pi = soort === 'deal' ? NaN : parseInt(req.body.photoIndex, 10);
     const photo = Number.isInteger(pi) ? (req.supplier.photos || [])[pi] : null;
     if (Number.isInteger(pi) && !photo) return res.status(400).json({ error: 'Deze foto staat niet op uw pagina. Kies een andere.' });

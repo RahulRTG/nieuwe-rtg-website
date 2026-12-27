@@ -125,10 +125,13 @@ test('4c. wie zich laat verwijderen staat er niet meer, en komt er niet terug me
   // zijn passen blijven tellen, onder een kenmerk dat van niemand is
   const van = P.pasOvergangen().map((r) => r.codenaam);
   assert.equal(van.length, 2); assert.ok(van.includes('Blauwe Reiger')); assert.ok(van.some((cn) => /^weg-[0-9a-f]{18}$/.test(cn)));
-  assert.deepEqual(eigen, ['laatstActief'], 'zijn passen gaan mee in de vastlegging van de wissing zelf');
-  // was de wissing zijn eerste verzoek hier, dan geldt het net zo
-  A.vergeet('Grijze Wolf'); assert.equal(A.raakAanwezig('Grijze Wolf'), false); assert.deepEqual(namen(), ['Blauwe Reiger']);
+  assert.deepEqual(eigen, [], 'allebei gaan mee in de vastlegging van de wissing zelf: een eigen transactie ervoor neemt het spoor mee, ook als zij daarna botst');
   t += 86400000; assert.equal(A.raakAanwezig('Blauwe Reiger'), true, 'een ander wordt gewoon weer geteld');
+  // was de wissing zijn eerste verzoek van de dag, dan staat zijn bezoek nog te wachten op de vastlegging
+  const wacht = [], B = require('../server/kern/aanwezigheid')({ db, save: () => {}, nu: () => t, bewerkCollectie: (sleutel, werk) => { wacht.push(werk); } });
+  B.raakAanwezig('Grijze Wolf'); B.vergeet('Grijze Wolf'); assert.equal(wacht.length, 1);
+  const kaart = { 'Blauwe Reiger': [{ dag: '2026-12-28' }] }; wacht[0](kaart);
+  assert.deepEqual(Object.keys(kaart), ['Blauwe Reiger']);
 });
 
 test('5. beide takken staan in het bewaarbeleid met de termijnen van het besluit', () => {

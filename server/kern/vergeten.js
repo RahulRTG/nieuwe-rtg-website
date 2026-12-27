@@ -133,8 +133,8 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
 
        OP POSTGRESQL is dat de commit bij het antwoord. Wat niet terug te draaien
        is (bestanden, ledengids, anker) wacht daarop: botst hij met een ander
-       verzoek, dan is er niets weg (op zijn bezoekdag na) en vraagt hij het gewoon
-       opnieuw. In dezelfde commit staat wat er daarna nog weg moet. */
+       verzoek, dan is er niets weg en kan het lid het gewoon opnieuw vragen. In
+       dezelfde commit staat wat er daarna nog weg moet. */
     const opdracht = rest.leg(teWissen);
     await bijeen(() => { save(); }, { duurzaam: true });
     broadcastSync(['rtg', 'lifestyle', 'business'], 'salon');

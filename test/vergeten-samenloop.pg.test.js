@@ -17,11 +17,10 @@
    - valt de server uit op het moment dat de wissing vaststaat en het opruimen begint, dan
      haalt de volgende start alsnog alles weg (kern/vergeten/rest.js).
 
-   Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt een slot vast tot
-   beide verzoeken wachten; PostgreSQL laat ze daarna op volgorde door. Hoort de wissing als eerste
-   te landen, dan is dat het slot op een lijst die zij schoonmaakt. Op het spoor wacht zij al eerder,
-   voor een kleine eigen transactie, en dan ging de ander alsnog voor. De eerste toets draait in de productiestand: alleen daar doet het account mee in
-   dezelfde vastlegging (accounts/duurzaamheid.js).
+   Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt het slot op het
+   spoor vast tot beide verzoeken wachten; PostgreSQL laat ze daarna op volgorde door. Of ze ook
+   zo landden, leest de eerste toets uit het spoor zelf. Die draait in de productiestand: alleen
+   daar doet het account mee in dezelfde vastlegging (accounts/duurzaamheid.js).
 
    Draai: DATABASE_URL=postgres://... node --test test/vergeten-samenloop.pg.test.js */
 'use strict';
@@ -53,7 +52,9 @@ async function opzet(aantal, extra, werk, alleenEerst) {
         'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
       return { status: r.status, body: await r.json().catch(() => ({})) };
     };
-    const lukt = async (...a) => { const r = await api(...a); assert.equal(r.status, 200, a[0] + ': ' + JSON.stringify(r.body).slice(0, 240)); return r.body; };
+    // de ankerpost bestaat in de productiestand niet; het alarm daarover zet de opslag af en toe even op 503, en dan is er niets bewaard
+    const lukt = async (...a) => { const r = await wachtOpWaarde(async () => { const x = await api(...a); return x.status !== 503 && x; }, { ms: 20000, wat: a[0] });
+      assert.equal(r.status, 200, a[0] + ': ' + JSON.stringify(r.body).slice(0, 240)); return r.body; };
     const nieuwLid = async (naam) => {
       const email = naam + '@voorbeeld.test', password = 'Geheim123!';
       const { token } = await lukt('/api/auth/register', { name: naam + ' Proef', email, password, phone: '06' + (12345678 + 1111 * ++nr), geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
@@ -83,17 +84,17 @@ async function opzet(aantal, extra, werk, alleenEerst) {
   }
 }
 /* De verzoeken in deze volgorde laten wachten, en dan los. */
-async function opVolgorde(pool, stappen, sleutel = 'apiSpoor') {
+async function opVolgorde(pool, stappen) {
   const slot = await pool.connect(), samen = [];
   try {
-    await slot.query('SELECT pg_advisory_lock(hashtext($1)::bigint)', [sleutel]);
+    await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
     for (const stap of stappen) {
       samen.push(stap());
       await wachtOpWaarde(async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks l JOIN pg_database d ON d.oid = l.database"
         + " WHERE l.locktype = 'advisory' AND NOT l.granted AND d.datname = current_database()")).rows[0].n) >= samen.length,
       { ms: 20000, wat: samen.length + ' verzoek(en) voor het slot' });
     }
-    await slot.query('SELECT pg_advisory_unlock(hashtext($1)::bigint)', [sleutel]);
+    await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
     return await Promise.all(samen);
   } finally { slot.release(); }
 }
@@ -128,7 +129,7 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
     assert.ok((await o.spoor()).some((r) => r.actor === lid.sleutel), 'er staat iets van hem in het spoor');
     const stappen = [() => maak(daar, ander, 'Tussendoor ' + eerst), () => hier.api('/api/privacy/delete', {}, lid.token)];
     if (eerst === 'wissing') stappen.reverse();
-    const uit = await opVolgorde(o.pool, stappen, eerst === 'wissing' ? 'werkruimtes' : 'apiSpoor');
+    const uit = await opVolgorde(o.pool, stappen);
     assert.deepEqual(uit.map((r) => r.status), [200, 200], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
 
     assert.equal((await o.gebruikers()).includes(lid.sleutel), false, 'zijn account is weg');
@@ -136,6 +137,8 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
     await wachtOpWaarde(async () => (await lid.login()) === 401, { ms: 20000, wat: 'dat inloggen wordt geweigerd' });
     const spoor = await o.spoor();
     assert.equal(commandHeel(spoor), true, 'de keten van het spoor klopt nog');
+    const geland = spoor.map((r) => r.actie.split('/').pop()).filter((x) => x === 'delete' || x === 'maak').slice(-2);
+    assert.deepEqual(geland, eerst === 'ander' ? ['maak', 'delete'] : ['delete', 'maak'], 'in deze volgorde landden ze ook');
     assert.equal(spoor.some((r) => r.actor === lid.sleutel), false, 'en zijn sleutel staat er niet meer in');
     assert.ok(spoor.filter((r) => r.actor === ander.sleutel).length >= (eerst === 'ander' ? 1 : 2), 'wat de ander deed staat er wel');
     const { [vanAnder]: bijAnder, [eigen.body.werkruimte]: zijn } = await o.bak('werkruimtes');
@@ -148,7 +151,7 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
 const proefstand = () => ({ NODE_ENV: 'test', RTG_DEMO: '1', RTG_STORE: 'postgres', SMTP_URL: '', RTG_ENC_KEY: '' });
 
 test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast', { timeout: 240000 }, () => opzet(2,
-  proefstand, async ({ servers: [hier, daar], pool, bak }) => {
+  proefstand, async ({ servers: [hier, daar], pool, bak, spoor }) => {
     const lid = async (srv, naam) => { const l = await srv.nieuwLid(naam); maakBetaaldRtgTestaccount(srv.map, l.email); const { state } = await srv.lukt('/api/state', {}, l.token); assert.ok(state.user.codename); return { ...l, codenaam: state.user.codename }; };
     const [bram, karel] = [await lid(daar, 'bram'), await lid(daar, 'karel')];
     const huis = (await daar.lukt('/api/thuis/huis', { huis: { titel: 'Finca aan zee', plaats: 'Ibiza', land: 'Spanje', type: 'villa', prijs: 100, maxGasten: 4, minNachten: 1, instant: true } }, bram.token)).huis.id;
@@ -185,10 +188,12 @@ test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast
       const leeg = (await hier.lukt('/api/thuis/huis', { huis: { titel: 'Huis van Rosa', plaats: 'Utrecht', land: 'Nederland', type: 'huis', prijs: 90, maxGasten: 4, minNachten: 1, instant: true } }, rosa.token)).huis.id;
       await wachtOpWaarde(async () => (await daar.api('/api/thuis/detail', { id: leeg }, karel.token)).status === 200, { ms: 15000, wat: 'dat de andere server het huis kent' });
       const boekt = () => daar.api('/api/thuis/boek', { id: leeg, van: datum(50), tot: datum(52), gasten: 1 }, karel.token), wist = () => hier.api('/api/privacy/delete', {}, rosa.token);
-      const [voor, na, slot] = eerst === 'de boeking' ? [boekt, wist, 'apiSpoor'] : [wist, boekt, 'thuisHuizen'];
-      const uit = await opVolgorde(pool, [voor, na], slot);
+      const [voor, na] = eerst === 'de boeking' ? [boekt, wist] : [wist, boekt];
+      const uit = await opVolgorde(pool, [voor, na]);
       assert.deepEqual(uit.map((r) => r.status), [200, 409], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
-      assert.equal(rosa.codenaam in (await bak('pasOvergangen')), eerst === 'de boeking', 'botst haar wissing, dan is haar geschiedenis nog van haar');
+      // botst haar wissing, dan is er echt niets van gebeurd: ook haar passen en het spoor zeggen dat zij er nog is
+      const nogVanHaar = [rosa.codenaam in (await bak('pasOvergangen')), rosa.codenaam in (await bak('laatstActief')), (await spoor()).some((r) => r.actor === rosa.sleutel)];
+      assert.deepEqual(nogVanHaar, Array(3).fill(eerst === 'de boeking'), eerst + ' eerst: haar passen, haar bezoekdag, het spoor');
       const opnieuw = await wachtOpWaarde(async () => { const r = await na(); return r.status !== 409 && r; }, { ms: 15000, wat: 'dat opnieuw proberen verder komt' });
       assert.equal(opnieuw.status, eerst === 'de boeking' ? 200 : 404);
       assert.equal((await bak('thuisHuizen'))[leeg], undefined, 'het huis is weg');

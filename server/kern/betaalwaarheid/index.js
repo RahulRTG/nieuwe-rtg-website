@@ -38,7 +38,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const afhandeling = require('./afhandeling')({ d, doos, save, nuIso, gebeurtenis,
     STATUS, log, afhandelaars, anker });
 
-  const maak = require('./aanmaken')({ doos, maakDoos: () => eigen.bak('betaalWaarheid'), hash, idVan, nuIso, gebeurtenis, save, STATUS });
+  const maak = require('./aanmaken')({ doos: () => eigen.bak('betaalWaarheid'), hash, idVan, nuIso, gebeurtenis, save, STATUS });
 
   function naar(r, status, extra) {
     if (!mag(r.status, status)) {

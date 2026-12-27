@@ -523,3 +523,24 @@ test('17. Outreach op een echte Mall-aanvraag, en Research die alleen leest', as
   assert.ok(Array.isArray(br.body.briefs));
   assert.equal(JSON.stringify((await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length), voor, 'research legt niets op de balie');
 });
+
+test('17b. past het lid zijn Mall-vraag aan na het voorstel, dan komt de goedgekeurde reactie daar niet onder', async () => {
+  const lid = (await api('/api/login', { tier: 'business', pasApp: 'business' })).body.token, u = Date.now().toString(36);
+  const eerst = 'Diner voor twee ' + u, dan = 'Een kookles voor acht ' + u;
+  const a = (await api('/api/mall/aanvraag', { wat: eerst, verdieping: 'eten', plek: 'Ibiza' }, lid)).body.aanvraag;
+  assert.ok(a, 'de vraag staat in de Mall');
+  const kaart = async () => (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((x) => x.aanvraag && x.aanvraag.id === a.id);
+  const mijn = async () => (await api('/api/mall/aanvragen/mijn', {}, lid)).body.aanvragen.find((x) => x.id === a.id);
+  const keur = (versie) => kaart().then((v) => api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie }, manager));
+  await api('/api/supplier/marketing/outreach/openers', {}, manager);
+  assert.match((await kaart()).concept, new RegExp('"' + eerst + '"'));
+  const w = await api('/api/mall/aanvraag/wijzig', { id: a.id, versie: a.versie, wat: dan, verdieping: 'eten', plek: 'Ibiza' }, lid);
+  assert.equal(w.status, 200, JSON.stringify(w.body));
+  const nee = await keur(1), v = await kaart();
+  assert.deepEqual([nee.status, v.status, (await mijn()).aantalReacties], [200, 'wacht', 0]);
+  assert.match(v.uitgangReden, new RegExp('^de vraag in de Mall is nu: "' + dan + '", in Ibiza; er is niets geplaatst'));
+  assert.deepEqual([v.aanvraag.omschrijving, v.versie], [dan, 2]);
+  assert.equal((await keur(1)).status, 409);
+  assert.equal((await keur(2)).body.voorstel.uitgevoerd, true);
+  assert.match((await mijn()).reacties[0].tekst, new RegExp('^Dank voor uw vraag: "' + dan + '"'));
+});

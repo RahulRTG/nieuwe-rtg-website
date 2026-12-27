@@ -21,7 +21,7 @@
 'use strict';
 const { GRENZEN } = require('./vorm');
 
-const VERANDERD = 'de vraag is veranderd nadat deze tekst klaarlag; lees hem na voordat u goedkeurt';
+const VERANDERD = 'de vraag is veranderd sinds dit voorstel er ligt; lees de tekst na voordat u goedkeurt';
 
 const kaal = (t) => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 const woorden = (x) => kaal(x.vraag || x.omschrijving);

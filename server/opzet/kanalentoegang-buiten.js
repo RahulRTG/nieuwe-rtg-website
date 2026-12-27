@@ -21,7 +21,7 @@ module.exports = (bronnen) => {
       const s = zaak(code), m = mall();
       if (!s || !m) return [];
       return (m.voorZaak(s).aanvragen || []).map((a) => ({ id: a.id, van: a.van, wat: a.wat, plek: a.plek,
-        at: a.at, wanneer: a.wanneer, status: a.status, eigen: (a.reacties || []).some((r) => r.code === s.code && !r.ingetrokken) }));
+        at: a.at, wanneer: a.wanneer, budget: a.budget, status: a.status, eigen: (a.reacties || []).some((r) => r.code === s.code && !r.ingetrokken) }));
     },
     async aanvraagReageer(code, id, tekst) {
       const s = zaak(code), m = mall();

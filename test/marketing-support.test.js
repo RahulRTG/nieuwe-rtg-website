@@ -470,7 +470,7 @@ test('20. de knop geeft een wachtend voorstel de nieuwe vraag en de spoedvlag, e
   assert.equal(r.waarom, '1 voorstel dat al wachtte kreeg de nieuwe vraag erbij, met spoed; lees de tekst na voordat u goedkeurt.');
   const v = g.v();
   assert.deepEqual([v.gastlijn.vraag, v.gastlijn.spoed, v.concept, v.versie, v.status], [TAFEL + '\n' + NOTEN, ['notenallergie'], JA, 3, 'wacht']);
-  assert.equal(v.uitgangReden, 'de vraag is veranderd nadat deze tekst klaarlag; lees hem na voordat u goedkeurt', 'dat staat ook op de kaart');
+  assert.equal(v.uitgangReden, 'de vraag is veranderd sinds dit voorstel er ligt; lees de tekst na voordat u goedkeurt', 'dat staat ook op de kaart');
   assert.equal(v.poging, undefined, 'er is niets geprobeerd');
   assert.equal(g.beslis('goedkeuren', 2).status, 409, 'een kaart van voor de knop keurt niets meer goed');
   assert.equal(g.knop().bijgewerkt, undefined, 'een tweede druk verandert niets meer');

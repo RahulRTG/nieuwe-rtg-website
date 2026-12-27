@@ -28,6 +28,12 @@ function aangehaald(voor, vraag, na) {
 const gastchat = (nu, v) => (!andereVraag(v, nu) ? null
   : aangehaald('het laatste bericht in deze chat is nu: ', String(nu.vraag).split('\n').pop(), '; er is niets gestuurd. Lees uw antwoord na'));
 
+/* Een reactie op een Mall-vraag: het lid zoekt nog hetzelfde, daar en dan. `nu` komt van
+   ./outreach.js vraagVan, `nog` is de aanvraag zelf. */
+const aanvraag = (nu, v, nog) => (!andereVraag(v, nu) ? null
+  : aangehaald('de vraag in de Mall is nu: ', nu.omschrijving, (nog.plek ? ', in ' + nog.plek : '') + (nog.wanneer ? ', op ' + dag(nog.wanneer) : '') +
+    (nog.budget ? ', budget ' + euro(nog.budget) : '') + '; er is niets geplaatst. Lees uw reactie na'));
+
 /* Een betalingsherinnering: er is nog iets vervallen, het bedrag is hetzelfde, en er
    ging sinds het voorstel geen herinnering van een ander uit. */
 function herinnering(nog, v, nu) {
@@ -55,4 +61,4 @@ function klus(nog, v) {
   return null;
 }
 
-module.exports = { herinnering, klus, gastchat };
+module.exports = { herinnering, klus, gastchat, aanvraag };

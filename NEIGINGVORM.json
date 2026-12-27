@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T20:00:35.256Z",
-    "commit": "99bb53ac9",
+    "op": "2026-12-27T20:48:17.771Z",
+    "commit": "25a56e5ea",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -525,6 +525,10 @@
         "index.html",
         "infra/aws-ses/README.md",
         "motor/README.md",
+        "motor/target/.rustc_info.json",
+        "motor/target/release/build/rtg-motor/18a11f6530575e90/fingerprint/bin-rtg-motor.json",
+        "motor/target/release/build/rtg-motor/8020605b8f253fad/fingerprint/bin-rtg-sentinel.json",
+        "motor/target/release/build/rtg-motor/b4681daab52de35a/fingerprint/lib-rtg_motor.json",
         "ontwerp/apps-canvas/Feed.dc.html",
         "ontwerp/apps-canvas/Kringen.dc.html",
         "ontwerp/apps-canvas/LEESMIJ.md",
@@ -3124,6 +3128,7 @@
         "scripts/lib/mensgrond.js",
         "scripts/lib/metingen.js",
         "scripts/lib/motor-proef.js",
+        "scripts/lib/motorbewijs.js",
         "scripts/lib/mutatie-html.js",
         "scripts/lib/nadruk.js",
         "scripts/lib/native-artifact.js",
@@ -13752,6 +13757,51 @@
         },
         {
           "pad": "motor/src"
+        },
+        {
+          "pad": "motor/target"
+        },
+        {
+          "pad": "motor/target/release"
+        },
+        {
+          "pad": "motor/target/release/build"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/18a11f6530575e90"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/18a11f6530575e90/fingerprint"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/18a11f6530575e90/out"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/8020605b8f253fad"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/8020605b8f253fad/fingerprint"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/8020605b8f253fad/out"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/b4681daab52de35a"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/b4681daab52de35a/fingerprint"
+        },
+        {
+          "pad": "motor/target/release/build/rtg-motor/b4681daab52de35a/out"
+        },
+        {
+          "pad": "motor/target/release/examples"
+        },
+        {
+          "pad": "motor/target/release/incremental"
         },
         {
           "pad": "motor/tests"

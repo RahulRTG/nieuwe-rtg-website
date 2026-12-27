@@ -38,17 +38,9 @@ const { db, load, save, bijeen, inBundel, persistentieStand, bewerkCollectie, le
    datamigratie nog niet gecommitte is. Verkeer blijft dan dicht; een groene
    motorstatus alleen is geen groene applicatiestatus. */
 const { opslagKlaar, migreerLokaleToegang, startPostgresMetToegang } =
-  require('./opzet/toegangsmigraties')({
-    store: STORE, motorKlaar: opslagMotorKlaar,
-    accountsKlaar: () => accounts.postgresKlaar(), startPostgres,
-    salon: () => salonClaimcode.migreerAlles(),
-    samen: () => kern.samenRtf.migreerAlles(),
-    boarding: () => kern.lucht.migreerBoardingPasses(),
-    werk: () => kern.bedrijf.migreerSleutels(bewerkCollectie),
-    woorden: () => kern.swMigreer(),
-    stemmen: () => stemgeheimOvergang(),
-    partner: () => kern.partnerOudeCodes.migreerOudeCodes()
-  });
+  require('./opzet/toegangsmigraties')({ store: STORE, motorKlaar: opslagMotorKlaar, startPostgres,
+    ...require('./opzet/toegangsmigratie-bronnen')({ kernVan: () => kern, salonVan: () => salonClaimcode,
+      accountsVan: () => accounts, db, bewerkCollectie }) });
 const i18n = require('./translate');
 const accounts = require('./accounts');
 const eigenaar = require('./eigenaar');
@@ -1637,7 +1629,6 @@ require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop 
    WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen op naam weg vóór verkeer; lokaal synchroon of niet starten. */
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
-const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ db, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });
 if (STORE !== 'postgres' && db.writable) migreerLokaleToegang();
 
 /* DE TWEE SLOTEN OP PUBLIEK VERKOPEN, aan de commerce-laag gegeven als LEZERS.

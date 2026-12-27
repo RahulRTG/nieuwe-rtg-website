@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-27",
-    "commit": "e94affa8"
+    "commit": "5022ffde"
   },
   "bronnen": {
     "schermroutes": {
@@ -9122,13 +9122,14 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 10,
+      "inkomend": 11,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
         "public/apps/life.html",
         "public/apps/mall.html",
         "public/apps/rtg.html",
+        "public/shared/webrecept-link.js",
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/deel2b.js",
         "server/kern/experience/action-network.js",

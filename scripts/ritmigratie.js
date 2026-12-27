@@ -78,6 +78,9 @@ const LEZERS = {
     wat: 'maakt een transferrit bij een ticket, sluit bestaande ritreferenties uit en weigert een tweede op dezelfde ticketRef',
     naOmzetting: 'idem; let op de ticketRef-controle, die kent de opdrachtwereld niet' },
 
+  'server/kern/vergeten/zaken.js': { soort: 'schrijver',
+    wat: 'haalt bij het vergeten van een lid zijn zorgprofiel en notitie uit de rit; maakt er geen',
+    naOmzetting: 'blijft schrijven zolang de rit zelf nog vrije tekst draagt; de opdracht wist kern/mobiliteit/vergeten.js' },
   'server/kern/live.js': { soort: 'stand',
     wat: 'de lopende rit van een lid: status, chauffeur, voertuig, betaald',
     naOmzetting: 'na het besluit: de opdracht draagt dit rijker (tien standen, uitzonderingen). Nu niet -- een lid met een bestemmingsloze rit zou zijn taxi niet meer zien staan' },

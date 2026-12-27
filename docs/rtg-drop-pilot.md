@@ -381,3 +381,10 @@ productieherstelpoort is ongewijzigd. Logs buiten de checkout:
 GitHub-run 52048845302 op c7483726 bleef rood op de bestaande financiële
 herkomst- en routedekkingsregisters. De schermfunctie- en huisregelstappen
 slaagden daar. Dit deelresultaat sluit die brede kwalificatiepoorten niet.
+
+De byteopslagreparatie staat in `b049a64f3b`. Daarna zijn de bestaande
+broninventarissen opnieuw gegenereerd. De statische huisregels en 75/75
+inventaris-/contracttests slaagden, zonder overslaan
+(`rtg-drop-byte-house-final.log`); de modulegrenstoets haalde 2/2
+(`rtg-drop-byte-boundaries.log`). De 912 vervallen APPWERKT-bewijzen blijven
+als open hermeting gemeld.

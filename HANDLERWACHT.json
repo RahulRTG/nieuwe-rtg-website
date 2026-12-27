@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-27T02:59:37.077Z",
-  "commit": "9a40fca10e",
+  "op": "2026-12-27T03:26:51.478Z",
+  "commit": "b049a64f3b",
   "boomVuil": false,
-  "boomAnders": 211,
+  "boomAnders": 217,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -804,6 +804,7 @@
     "server/kern/beschermzaak/voordeur.js",
     "server/kern/beschikbaar.js",
     "server/kern/beslisgeheugen.js",
+    "server/kern/bestanden-bytes.js",
     "server/kern/bestanden-delen.js",
     "server/kern/bestanden-drop-contract.js",
     "server/kern/bestanden-drop-link-inspect.js",

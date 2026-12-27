@@ -7,6 +7,58 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-contractkern (27 december 2026)
+
+Op basis `55707c7276ef4814e5866b2955a6d7439ebb51ef` is de contractkern
+toegevoegd in `workspace-continuity-contract.js` met de gesloten bronprojectie
+in `workspace-continuity-schema.js`. Deze kern is **nog niet gemonteerd op
+HTTP of Link**. Hij moet binnen de bestaande `accounts.wijzigMemberState`
+worden aangeroepen, met actor/sessie uit de ledenpoort en een verse
+autorisatiefunctie. Een ontbrekend, onbekend of falend besluit sluit hem.
+De tests gebruiken hiervoor expliciete doubles; zij bewijzen geen nieuwe
+authenticatie, opslagduurzaamheid of releasepoort.
+
+Het eerste profiel betreft uitsluitend de opgeslagen standaardwerkruimte van
+hetzelfde account. De serverprojectie bevat vaste route-ID `workspace.default`,
+schema- en bronrevisie, modulevolgorde, verborgen/actieve module en dichtheid.
+Geen vrije URL, formulierinhoud, token, cookie, DOM of chatcontext. Beschadigde
+voorkeuren worden geweigerd in plaats van stil als lege werkruimte overgedragen.
+De bron- en doelsessie moeten verschillend zijn; de eigenaar en beide sessies
+staan in de onveranderlijke intentie. Een wachtwoordsessie bewijst geen fysiek
+toestel; aansluiting moet dat onderscheid blijven tonen.
+
+Voorbereiden legt een DRAFT vast bij de accountwerkruimte; afzonderlijke
+bronbevestiging maakt OFFERED, afzonderlijke doelbevestiging ACCEPTED.
+Inspectie verstrekt geen checkpoint aan het doel. Alleen de exacte doelsessie
+mag na acceptatie het checkpoint lezen, onder actuele vlag-/autorisatie-/
+bronrevisiecontrole. De bon zegt `CHECKPOINT_AVAILABLE` en
+`appliedOnDevice: false`: geen voltooide apparaatuitvoering geclaimd.
+De vaste pilotgeldigheid is vijf minuten; maximaal honderd intents blijven
+bewaard, inclusief intrekkingen en bonnen, zonder stille evictie. Retentiebeleid
+en opruimen zijn nog niet geïmplementeerd.
+
+Retries behouden intentie en bon; gewijzigde betekenis van een operationsleutel,
+verkeerde sessie, andere eigenaar, oude revisie of afwijkende bevestigingsdigest
+worden geweigerd. Intrekken verhoogt de intent-epoch en blijft beschikbaar als
+de uitvoervlag uit staat. Intrekking/verval blokkeren oude reads en retries.
+Vlag, bron en verval worden opnieuw getoetst aan de effectgrens. Dit is nog het
+vaste pilot-hashtuple, geen JCS-/rxp/1-interoperabiliteitsclaim.
+
+Bewijs: de eerste kernronde slaagt 8/8 (`rtg-drop-continuity-contract.log`).
+De uitgebreide ronde slaagt 32/32 inclusief bestaande werkruimte-HTTP- en
+clientregressies (`rtg-drop-continuity-contract-verified.log`); die HTTP-tests
+gaan over de bestaande voorkeurroute, niet over de nieuwe contractkern.
+Na aanscherping van vlag/verval aan de effectgrens slagen 13/13 kernproeven
+(`rtg-drop-continuity-contract-boundary.log`). De eerste statische ronde meldt
+vijf achterlopende registers: ARCHITECTUUR, BEWIJS, OBJECTMODEL, COMMERCE en
+FUNCTIES (`rtg-drop-continuity-contract-static.log`). Heropbouw volgt op de
+vastgelegde bron; dit is geen geslaagde volledige CI.
+
+Open: concrete aansluiting op bestaande sessie-/accountintrekking en duurzame
+accounttransactie met audit, HTTP-/Link-inspectie, afzonderlijke UI-bevestigingen,
+doelherstel/conflictbediening en proces-/PostgreSQL-/browserbewijs. De kern
+vervangt deze controles niet en maakt geen nieuwe identiteit of bewijsautoriteit.
+
 ### CONTINUITY-voorwaarde: clientconflicten en herstel (27 december 2026)
 
 Vervolg op `51b728a12fb785bb4a047e7b8bf7e7c204f51b7e`: de bestaande
@@ -60,7 +112,8 @@ nieuwe conflictteksten in alle talen. Beide rode statische rondes blijven bewaar
 
 Dit blijft een voorwaarde bij de bestaande accountcompositie. Een expliciet
 RXP-checkpointcontract met whitelist, afzender-/doelbevestiging, zelfstandige
-doelauthenticatie, doelbinding, verval en intrekking is nog niet gebouwd. Andere
+doelauthenticatie, doelbinding, verval en intrekking is nog niet end-to-end
+aangesloten; de nieuwe contractkern hierboven vormt de volgende stap. Andere
 legacyclients van de voorkeurroute blijven zonder revisie kunnen schrijven;
 ook hun wijzigingen verhogen de serverrevisie en worden door deze client gezien.
 

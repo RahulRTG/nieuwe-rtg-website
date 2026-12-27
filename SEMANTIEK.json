@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1281,
-  "verschillendeNamen": 768,
+  "catalogi": 1285,
+  "verschillendeNamen": 771,
   "namenInMeerDomeinen": 140,
   "woordenMetMeerBetekenissen": 121,
-  "betekenissenTotaal": 463,
+  "betekenissenTotaal": 464,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
   "dubbelingen": 37,
@@ -587,7 +587,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 232,
+  "dubbelingenZonderNaam": 233,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -2194,6 +2194,133 @@
       ]
     },
     {
+      "naam": "BRONNEN",
+      "domeinen": 10,
+      "betekenissen": 10,
+      "hoogsteOverlap": 0.05,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/bureau/lus.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "normaal",
+            "beslisser",
+            "alternatief",
+            "tijd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/command/tijdlijn.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "journaal",
+            "schakelaar",
+            "noodstand"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/dagcoach.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "agenda",
+            "boeking",
+            "medicijnen",
+            "zorg"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/onderneming/voorraad.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "keuken",
+            "retail",
+            "boerderij",
+            "groothandel"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/payroll/componenten.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "klok",
+            "contract",
+            "rooster",
+            "handmatig"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/reispolis-lijst.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "verblijven",
+            "tafels",
+            "avonden",
+            "boekingen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/rtgonderzoeker-bronnen.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "verkeer",
+            "partners",
+            "vracht",
+            "werkvloer"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/uitgifte.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "zaak",
+            "office",
+            "rijk"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/webplatform.js"
+          ],
+          "leden": 13,
+          "voorbeeld": [
+            "menu",
+            "diensten",
+            "kamers",
+            "agenda"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/wereld/feed.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "alles",
+            "lifestyle",
+            "business",
+            "genootschap"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "NIVEAUS",
       "domeinen": 10,
       "betekenissen": 9,
@@ -2305,121 +2432,6 @@
             "info",
             "warn",
             "error"
-          ]
-        }
-      ]
-    },
-    {
-      "naam": "BRONNEN",
-      "domeinen": 9,
-      "betekenissen": 9,
-      "hoogsteOverlap": 0.05,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/bureau/lus.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "normaal",
-            "beslisser",
-            "alternatief",
-            "tijd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/command/tijdlijn.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "journaal",
-            "schakelaar",
-            "noodstand"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/dagcoach.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "agenda",
-            "boeking",
-            "medicijnen",
-            "zorg"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/onderneming/voorraad.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "keuken",
-            "retail",
-            "boerderij",
-            "groothandel"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/payroll/componenten.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "klok",
-            "contract",
-            "rooster",
-            "handmatig"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/rtgonderzoeker-bronnen.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "verkeer",
-            "partners",
-            "vracht",
-            "werkvloer"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/uitgifte.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "zaak",
-            "office",
-            "rijk"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/webplatform.js"
-          ],
-          "leden": 13,
-          "voorbeeld": [
-            "menu",
-            "diensten",
-            "kamers",
-            "agenda"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/wereld/feed.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "alles",
-            "lifestyle",
-            "business",
-            "genootschap"
           ]
         }
       ]
@@ -3871,5 +3883,5 @@
       ]
     }
   ],
-  "bestanden": 5363
+  "bestanden": 5399
 }

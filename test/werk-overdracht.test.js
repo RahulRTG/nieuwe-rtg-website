@@ -12,7 +12,7 @@ function fixture() {
   let nummer = 0;
   const m = maak({ rid: () => 'o' + ++nummer, nu: () => vandaag + 'T12:00:00Z', dag: () => vandaag });
   const b = handeling => ({ taakId: 't', handeling, overdrachtId: w.taken.t.overdracht?.id, bron: B.bron(w, w.taken.t),
-    versie: w.taken.t.overdrachtVersie || 0, toelichting: 'Afspraak en instructie beproefd', akkoord: true, capaciteit: true, getest: true,
+    versie: w.taken.t.overdrachtVersie || 0, confirmationDigest: B.bevestiging(w, w.taken.t, handeling), toelichting: 'Afspraak en instructie beproefd', akkoord: true, capaciteit: true, getest: true,
     van: vandaag, tot: '2027-01-08', naarId: 'b', artikelId: 'k' });
   return { w, g, m, b, stel: () => m.wijzig(g('a'), b('voorstellen')), neem: () => m.wijzig(g('b'), b('aannemen')) };
 }

@@ -47,6 +47,7 @@ const TOETSEN = Object.freeze([
   'test/inlog-appendmerge.pg.test.js',
   'test/accounts-requestcommit.pg.test.js',
   'test/workspace-continuity-storage.pg.test.js',
+  'test/werk-overdracht-bevestiging.pg.test.js',
   'test/boeking-collectie.pg.test.js',
   'test/boeking-synchronisatie.pg.test.js',
   'test/factuur-teller.pg.test.js',

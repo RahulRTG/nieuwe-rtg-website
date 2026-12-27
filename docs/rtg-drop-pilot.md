@@ -1417,3 +1417,39 @@ mergecandidate e98fdfd34a774405dc865dbe6195e2d1ba94eaf4) slaagt voor
 Financiële herkomst 251 tegenover 182, 48 ontbrekende routebewijzen en
 de afhankelijke kantoorweergave blijven rood; vervolgtests zijn overgeslagen.
 De afzonderlijke Slotsuite-run 52078589979 slaagt.
+
+
+### HANDOFF: volledige bevestiging bij de bestaande WorkOS-eigenaar
+
+De bestaande WorkOS-overdracht blijft eigenaar van taak, uitvoerder, historie en
+praktijkBonnen. Voor aannemen, herbevestigen, intrekken, teruggeven en afronden
+levert de bestaande projectie nu een handelinggebonden confirmationDigest.
+Deze bindt werkruimte, taak, bron-/overdrachtversie, huidige kennisinhoud en titel,
+beide personen zoals getoond, periode, instructie, indiener en acceptatiegegevens.
+De vaste veldvolgorde blijft gelijk na opslag; dit is geen JCS- of algemeen
+rxp/1-contract en de digest verleent geen bevoegdheid.
+
+De bestaande mutatiepoort eist deze bevestiging vóór een nieuw effect: ontbrekend
+geeft 428, veranderd 409. Het bestaande scherm stuurt de ontvangen digest mee.
+Voorstellen verandert de uitvoerder niet; alleen de aangewezen vervanger met
+actuele rechten en afzonderlijke verklaringen kan aannemen. De domeinbon blijft
+historisch: een exact herhaalde, al voltooide opdracht wordt geen nieuwe mutatie.
+Er is geen nieuwe Drop-HANDOFF-route, Link-capability of tweede opslag toegevoegd.
+De aansluiting op echte RTG-account-/sessiebinding blijft de volgende stap.
+
+De drie nieuwe negatieve kernproeven faalden eerst alle drie
+(rtg-drop-handoff-confirmation-red.log). Na implementatie slagen 19/19 gerichte
+kern- en bestaande HTTP-proeven (rtg-drop-handoff-confirmation-kernel.log).
+De HTTP-fixture gebruikt de bestaande ontwikkel-lidtokens; dit is geen bewijs
+voor de productie-accountpoort of geïnstalleerde PWA.
+
+De eerste PostgreSQL-ronde bewees auditrollback, maar faalde daarna op de te
+sterke testverwachting dat beide gelijktijdige verzoeken 200 zouden krijgen.
+De bestaande request-CAS weigert het verliezende verzoek terecht met 409.
+De verbeterde proef eist minstens één bevestigde commit en controleert dat een
+exacte retry van de verliezer dezelfde bon oplevert, met precies één acceptatie,
+één extra praktijkbon en één uitvoerder. Die ronde slaagt 1/1 inclusief echte
+herstart, auditrollback en bewuste teruggave
+(rtg-drop-handoff-confirmation-pg-final.log). De mislukte eerste ronde blijft in
+rtg-drop-handoff-confirmation-pg.log. De nieuwe proef staat in de reguliere
+PostgreSQL-inventaris.

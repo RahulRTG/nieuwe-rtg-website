@@ -11,6 +11,11 @@ test('echte overdracht: persoonlijk aannemen, canonieke uitvoerder, dubbele ontv
     assert.equal((await f.schrijf({ ...voor, toelichting: 'Andere inhoud' })).status, 409);
     assert.equal((await f.rij()).wieId, f.eigenaar.id);
     const neem = await f.invoer('aannemen', vc);
+    const zonder = { ...neem }; delete zonder.confirmationDigest;
+    assert.equal((await f.schrijf(zonder)).status, 428);
+    assert.equal((await f.schrijf({ ...neem, confirmationDigest: '0'.repeat(64) })).status, 409);
+    assert.equal((await f.rij()).wieId, f.eigenaar.id);
+
     assert.equal((await f.schrijf({ ...neem, ...c })).status, 403);
     assert.equal((await f.schrijf(neem)).status, 200);
     let t = (await f.api('/api/bedrijf/taken', { ...vc, projectId: f.projectId })).body.taken[0];

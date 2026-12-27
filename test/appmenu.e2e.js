@@ -911,6 +911,9 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
         c && c.bron === 'reizen-veilig.bank');
     }, null, { timeout: 20000 });
 
+    /* De Edge rust op zijn lippen: elke meting hieronder opent eerst de balk, want
+       anders telt zij een balk die in rust hoort te ontbreken. */
+    await edgeUit(page);
     const begin = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
@@ -948,6 +951,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     }, null, { timeout: 20000 });
     /* Vluchten staat op het RTG Design System (TRAVELOS-MIGRATIE.md): ingebed
        bouwt de ds-schil geen eigen Edge, dus er is één eigenaar van de balk. */
+    await edgeUit(page);
     assert.deepEqual(await page.evaluate(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe'), doc = f.contentDocument;
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
@@ -977,6 +981,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
         f.contentDocument.documentElement.getAttribute('data-ds-ingebed') === '1' &&
         document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane').length === 2);
     }, null, { timeout: 20000 });
+    await edgeUit(page);
     const vervoer = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
@@ -1070,6 +1075,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       return !!(rv && !rv.contentDocument.documentElement.classList.contains('rtg-command-mobiel'));
     }, null, { timeout: 10000 });
+    await edgeUit(page);
     const bureau = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
@@ -1089,6 +1095,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentDocument && f.contentDocument.documentElement.classList.contains('rtg-command-mobiel'));
     }, null, { timeout: 10000 });
+    await edgeUit(page);
     assert.equal(await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
@@ -1205,7 +1212,10 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
       const zichtbaar = (el) => !!(el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0);
       return { state: r.dataset.rtgSecondScreen, top: Math.round(rect.top), bottom: Math.round(innerHeight - rect.bottom),
         width: Math.round(rect.width), modules: r.querySelectorAll('[data-ss-module]').length,
-        balken: [document.querySelector('.ds-edge--gast .ds-edge__balk')].filter(zichtbaar).length,
+        /* Een Edge is in beeld als zijn balk OF zijn lippen in beeld zijn; in rust
+           zijn dat de lippen. Er hoort er precies een te zijn. */
+        balken: [...document.querySelectorAll('.ds-edge')].filter(e =>
+          ['.ds-edge__balk', '.ds-edge__mond'].some(k => zichtbaar(e.querySelector(k)))).length,
         overloop: b.scrollWidth > b.clientWidth,
         personal: document.body.hasAttribute('data-rtg-personal-surface'),
         quick: [...r.querySelectorAll('.rtg-ss-quick > .rtg-ss-quick-door')].map(x => x.textContent.replace('›', '').trim()),
@@ -1285,7 +1295,9 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     }, null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand');
-      return [...document.querySelectorAll('.ds-edge--gast .ds-edge__balk')].filter(x => getComputedStyle(x).display !== 'none').length;
+      return [...document.querySelectorAll('.ds-edge')].filter(e => ['.ds-edge__balk', '.ds-edge__mond'].some(k => {
+        const x = e.querySelector(k); return x && getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().height > 0;
+      })).length;
     }), 1, 'na een moduleactie hoort nog steeds één onderdock zichtbaar te zijn');
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.keyboard.press('Escape');

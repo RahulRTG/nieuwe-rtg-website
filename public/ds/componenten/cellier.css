@@ -1,0 +1,22 @@
+/* Eigen kelder: voorraad en herkomst, zonder aankoophandeling. */
+@layer rtg.component {
+ .ds-cellier__kop { max-inline-size:50rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot) 0; }
+ .ds-cellier .grid { display:flex; flex-wrap:wrap; gap:2rem; padding-block-end:1.5rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-cellier .stat .n { font-family:var(--ds-letter-display); font-size:1.6rem; }
+ .ds-cellier .stat .l { font-size:.75rem; color:var(--ds-inkt-zacht); margin-block-start:.4rem; }
+ .ds-cellier .kaart { padding-block:1.75rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-cellier .rij > * { flex:1; min-inline-size:8rem; }
+ .ds-cellier .rij input { inline-size:100%; min-inline-size:0; }
+ .ds-cellier input::placeholder { color:var(--ds-inkt-zacht); opacity:1; }
+ .ds-cellier select { padding:.8rem 1rem; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); font:inherit; }
+ .ds-cellier .fles { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding-block:1rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-cellier .b { flex:1; min-inline-size:10rem; overflow-wrap:anywhere; }
+ .ds-cellier small,.ds-cellier .leeg,.ds-cellier__antwoord { color:var(--ds-inkt-zacht); font-size:.85rem; line-height:1.7; }
+ .ds-cellier__antwoord { margin-block-start:1rem; }
+ .ds-cellier .staat { font-size:.75rem; border-inline-start:1px solid var(--ds-lijnkleur); padding-inline-start:.5rem; }
+ .ds-cellier .staat.op { border-color:var(--ds-detail-groen); }
+ .ds-cellier .staat.over { border-color:var(--ds-detail-rood); }
+ .ds-cellier .mini { min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); padding:.5rem .75rem; background:transparent; color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); font:inherit; font-size:.8rem; cursor:pointer; }
+ .ds-cellier .mini:hover { border-color:var(--ds-detail-goud); }
+ @media (max-width:30rem) { .ds-cellier .fles .b { flex-basis:100%; } .ds-cellier .rij { flex-direction:column; align-items:stretch; } .ds-cellier .rij > * { flex:auto; inline-size:100%; } }
+}

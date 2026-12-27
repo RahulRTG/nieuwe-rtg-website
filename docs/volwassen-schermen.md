@@ -444,3 +444,22 @@ productiekwalificatie zijn nog niet voltooid.
 
 De repositorycontrole slaagt. De 912 verlopen APPWERKT-bewijzen blijven een
 afzonderlijk open kwalificatiepunt; deze controle ververst ze niet.
+
+### Vervolg: Cellier
+
+Cellier gebruikt de gedeelde DS-root, drie kleurmodi en één Edge. De actie
+Fles vastleggen gebruikt de bestaande domeinroute. Voorraad, herkomst, waarde
+en drinkvenster blijven in het eigen kelderregister; schenken is een
+voorraadwijziging en geen bestelling. Verwijderen vraagt de bestaande bevestiging.
+De sectiekeuze en sommelierfunctie blijven bij hun huidige eigenaar.
+
+De laatste gezamenlijke run telt 19 geslaagde browser- en domeintests. De echte
+browserketen bewaart via Edge, leest terug na herladen, vermindert de voorraad
+en bewijst annuleren en bevestigen van verwijderen. Drie modi op 390, 820 en
+1440 pixels, RTL, één Edge en de transitieve stijl- en scriptketen zijn
+gecontroleerd. Invoer op mobiel en de kelder op mobiel en desktop zijn visueel
+bekeken. Modelkwaliteit is hiermee niet gekwalificeerd.
+
+De repositorycontrole slaagt. De ontwerpsysteemcontrole telt 105 gemigreerde
+schermen zonder schendingen. De volledige migratie, 912 verlopen APPWERKT-bewijzen
+en productiekwalificatie blijven open.

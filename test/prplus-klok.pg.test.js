@@ -4,6 +4,8 @@
    planning. Bewezen wordt:
    - een geplande post komt EEN keer op De Salon, en elke volger krijgt EEN melding;
    - een post die op het moment zelf niet mag, wordt EEN keer aan de zaak gemeld;
+   - hetzelfde plan staat er EEN keer, ook als beide servers het tegelijk krijgen
+     (server/routes/supplier/prplus-plan.js);
    - gewoon werk gaat intussen door. Voor 22 december 2026 bewaarde de klok met save()
      buiten een verzoek: dan sluit met PostgreSQL de schrijfpoort van het hele platform tot
      het vaststaat, en kreeg een ander die op dat moment iets bewaarde een 503.
@@ -34,10 +36,13 @@ test('twee servers, een planning: elke post en elke melding een keer, en niemand
       const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
       return { status: r.status, body: await r.json().catch(() => ({})) };
     };
-    const team = (await api('/api/supplier/roster', { code })).body.staff;
-    const zaak = (await api('/api/supplier/login', { code, staffId: team.find((x) => x.role === 'manager').id, pin: '1234' })).body.token;
-    assert.ok(zaak, 'manager op server ' + naam);
-    return { api, zaak };
+    const manager = async (van) => {
+      const team = (await api('/api/supplier/roster', { code: van })).body.staff;
+      const token = (await api('/api/supplier/login', { code: van, staffId: team.find((x) => x.role === 'manager').id, pin: '1234' })).body.token;
+      assert.ok(token, 'manager van ' + van + ' op server ' + naam);
+      return token;
+    };
+    return { api, manager, zaak: await manager(code) };
   };
   /* Wat er werkelijk vaststaat, los van het geheugen van de servers. */
   const vast = async () => {
@@ -49,6 +54,15 @@ test('twee servers, een planning: elke post en elke melding een keer, en niemand
     const a = await start('a', 'KIKUNOI'), b = await start('b', 'HOSHI');
     const volger = (await a.api('/api/login', { tier: 'business' })).body.token;
     assert.equal((await a.api('/api/salon/volg', { code: 'KIKUNOI' }, volger)).body.volgIk, true);
+
+    /* Een dubbele klik, een tweede tabblad, een tweede server: elk krijgt dezelfde post terug. */
+    const EENS = { tekst: 'Een keer gepland', publiceerOp: new Date(Date.now() + 86400e3).toISOString() }, ookB = await b.manager('KIKUNOI');
+    const tegelijk = await Promise.all([[a, a.zaak], [b, ookB], [a, a.zaak], [b, ookB]].map(([s, token]) => s.api('/api/supplier/pr/plan', EENS, token)));
+    assert.deepEqual(tegelijk.map((r) => r.status), [200, 200, 200, 200], JSON.stringify(tegelijk));
+    assert.equal(tegelijk.filter((r) => !r.body.stondAl).length, 1, 'een van de vier zet hem neer');
+    const staat = (await vast()).campagnes.KIKUNOI.filter((c) => c.tekst === EENS.tekst).map((c) => c.id);
+    assert.equal(staat.length, 1, 'hij staat er een keer');
+    assert.deepEqual([...new Set(tegelijk.map((r) => r.body.campagne.id))], staat);
 
     const moment = Date.now() + 2500, teksten = Array.from({ length: AANTAL }, (_, i) => 'Gepland bericht ' + (i + 1));
     for (const [i, tekst] of teksten.entries()) {

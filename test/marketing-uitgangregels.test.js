@@ -122,3 +122,16 @@ test('8. een factuurplan dat niet te boeken is, is niet goed te keuren; het tota
   assert.equal(R.netjes('factuur', 'gewoon een zin'), 'gewoon een zin');
   assert.equal(R.netjes('post', 'x\n\n'), 'x\n\n');
 });
+
+test('9. een moment telt alleen met een tijdzone, in welke schrijfwijze ook', () => {
+  const t = Date.now() + 40 * 3600000, z = (uren) => new Date(t + uren * 3600000).toISOString().slice(0, 19), wil = new Date(z(0) + 'Z').toISOString();
+  for (const m of [z(0) + 'Z', z(0) + 'z', z(0) + '.000Z', z(1) + '+01:00', z(-5) + '-05:00', z(5.5) + '+05:30', z(1) + '+0100'])
+    assert.deepEqual(R.momentVoor('salon', m), { moment: wil }, m);
+  for (const m of [z(0), z(0).slice(0, 16), z(0).slice(0, 10), z(0).replace('T', ' ')]) {
+    const r = R.momentVoor('salon', m);
+    assert.equal(r.status, 400, m); assert.match(r.error, /tijdzone[\s\S]*laad de pagina opnieuw/, m);
+  }
+  /* Wat al bewaard stond is altijd met tijdzone weggeschreven, en leeg blijft gewoon nu. */
+  assert.deepEqual(R.momentVoor('salon', undefined, wil), { moment: wil });
+  assert.deepEqual(R.momentVoor('salon', '', wil), { moment: null });
+});

@@ -10,6 +10,7 @@
    - `antwoordOnder` zet het antwoord van de zaak onder een reactie die de aanroeper
      aanwijst (`vind`), als de zaak daar nog niet antwoordde. */
 'use strict';
+const { momentTekst } = require('../../../kern/marketing/moment');
 
 const MAX_GEPLAND = 20;
 const OP_DE_KLOK = ['gepland', 'tegengehouden'];
@@ -30,7 +31,7 @@ module.exports = (kern, { teLang }) => {
       titel: null, geldigTot: null, photo: photo || null, photoVan: photoVan || null, publiceerOp: op, status: 'gepland',
       door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null });
     save();
-    logActivity(supplier.code, actor, 'plande via de marketingbalie een Salon-post voor ' + op.slice(0, 16).replace('T', ' '));
+    logActivity(supplier.code, actor, 'plande via de marketingbalie een Salon-post voor ' + momentTekst(op, supplier));
     return { ok: true };
   }
 

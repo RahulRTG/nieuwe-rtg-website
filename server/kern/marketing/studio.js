@@ -2,22 +2,19 @@
    DE REST VAN HET MARKETINGTEAM (MARKETING.md par. 1.2 en 6.6a). Drie agents
    lezen alleen en bewaren niets; twee leggen een voorstel op de balie.
 
-   SCHEDULER: wat er gepland staat over alle klokken heen (voorstellen die nog op
-   een besluit wachten, de PR-klok van De Salon, de site). Plannen gebeurt bij
-   goedkeuren en alleen voor De Salon.
    COMMENT & DM: een antwoordconcept per Salon-reactie op een post van de zaak.
    Directe berichten aan de zaak zijn de gastchat; die beantwoordt Support.
    TREND SPOTTER: hashtags die bij meer leden opkwamen, alleen vanaf drie leden.
    AUDIENCE RESEARCHER: het publiek in aantallen; onder vijf klanten geen
    verdeling, omdat een klein getal een mens aanwijst.
-   (De GRAPHIC DESIGNER, het beeld bij een Salon-post, staat in ./beeld.js.)
+   (De GRAPHIC DESIGNER, het beeld bij een Salon-post, staat in ./beeld.js, en de
+   SCHEDULER, wat er gepland staat, in ./planning.js.)
    LEAD MAGNET: een link waarmee een lid zich zelf aanmeldt voor post. Geen
    download in ruil voor een adres: aanmelden IS de toestemming. */
 'use strict';
 const crypto = require('crypto');
 const { nu: klokNu } = require('../../lib/klok');
 const { spoedIn } = require('./support');
-const { PLANBAAR } = require('./uitgangregels');
 const telling = require('./telling');
 const { WEG } = require('./vorm');
 
@@ -46,28 +43,7 @@ module.exports = ({ dossier, balie, bron }) => {
   const lees = (naam, ...args) => (typeof b[naam] === 'function' ? b[naam](...args) : null);
   const vormVan = (code) => { const d = dossier.huidig(code); return d && d.voice ? d.voice.aanspreekvorm : 'u'; };
 
-  /* ---------- Scheduler ----------
-     Elke geplande post een keer. Wat goedgekeurd is, staat op de PR-klok en komt van
-     daar (`campagnes`), met het voorstel erbij als het van de balie kwam; van de balie
-     zelf komt alleen wat nog op een besluit wacht en al een moment draagt. */
-  function planOverzicht(code) {
-    const items = [];
-    for (const v of balie.lijst(code).voorstellen || []) {
-      if (v.status !== 'wacht' || !v.moment || !PLANBAAR.includes(v.uitgang)) continue;
-      items.push({ wanneer: v.moment, kanaal: v.uitgang, wat: String(v.concept || '').slice(0, 90), stand: 'wacht op uw besluit', voorstel: v.id });
-    }
-    for (const c of lees('campagnes', code) || []) {
-      if (!['gepland', 'tegengehouden'].includes(c.status)) continue;
-      items.push({ wanneer: c.publiceerOp, kanaal: 'salon', wat: String(c.titel || c.tekst || '').slice(0, 90), voorstel: c.balie || null,
-        stand: c.status === 'gepland' ? 'gaat op dat moment naar De Salon' : 'niet geplaatst: ' + c.reden });
-    }
-    const site = lees('sitePlan', code);
-    if (site) items.push({ wanneer: site, kanaal: 'website', wat: 'de site gaat online met wat er dan klaarstaat', stand: 'gepland in de website-maker' });
-    items.sort((x, y) => String(x.wanneer).localeCompare(String(y.wanneer)));
-    for (const x of items) x.tijd = lees('moment', code, x.wanneer) || x.wanneer;
-    return { ok: true, items,
-      grens: 'Een moment kiest u bij het goedkeuren, en dat kan alleen voor De Salon. Zolang een post niet geplaatst is, kunt u hem terugnemen op de balie.' };
-  }
+  const planOverzicht = require('./planning')({ balie, lees });
 
   /* ---------- Comment & DM Agent ---------- */
   function reactieTekst(c, vorm) {
@@ -126,7 +102,7 @@ module.exports = ({ dossier, balie, bron }) => {
     const uit = { ok: true, klanten: klanten.length, volgers: Number(lees('volgers', code)) || 0,
       aangemeld: klein.getal((lees('aangemeld', code) || []).length), verdeling: null,
       aangemeldTekst: klein.woorden((lees('aangemeld', code) || []).length, 'aangemeld voor post') + ' (stand van gisteren)',
-      grens: 'Alleen aantallen. Onder ' + MIN_KLANTEN + ' klanten toont dit geen verdeling en geen aantal aanmeldingen, omdat een klein getal een mens aanwijst.' };
+      grens: 'Alleen aantallen. Onder ' + MIN_KLANTEN + ' klanten tonen wij geen verdeling, en bij 1 tot en met ' + (klein.MIN - 1) + ' aanmeldingen geen aantal, omdat een klein getal een mens aanwijst.' };
     if (klanten.length < MIN_KLANTEN) return uit;
     const recent = (k) => Number.isFinite(Date.parse(k.laatste)) && Date.parse(k.laatste) >= t - 90 * DAG;
     uit.verdeling = {

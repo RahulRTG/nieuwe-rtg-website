@@ -42,7 +42,7 @@ module.exports = (kern) => {
     return r.error ? { error: r.error } : { ok: true, klaargezet: true, uitkomst, verwijzing: { soort: 'concept', id: r.concept.id } };
   };
 
-  const draaiboekPost = require('./marketing-draaiboekpost')({ zaakKanalen, mailDelen });
+  const draaiboekPost = require('./marketing-draaiboekpost')({ zaakKanalen, mailDelen, db: kern.db, save: kern.save });
   const mail = (code, v, aanroep) => {
     if (v.regel) return draaiboekPost(code, v, aanroep);
     return klaarzetten(code, mailDelen(v.concept), 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvanger en verstuur');

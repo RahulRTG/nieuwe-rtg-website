@@ -7,7 +7,7 @@
    Draai los: node --test test/prplus.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, stopNet, kantoorAlsPersoon, maakBetaaldRtgTestaccount, wachtOpWaarde } = require('./helper');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 
 function verseDataDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pr-')); }
@@ -50,12 +50,29 @@ test('1. campagneplanner: inplannen, valideren, weghalen en vanzelf publiceren',
     r = await api(base, '/api/supplier/pr/plan', { soort: 'deal', tekst: 'x', publiceerOp: new Date(Date.now() + 3600000).toISOString() }, sup);
     assert.equal(r.status, 400, 'deal zonder titel geweigerd');
 
+    /* ZONDER TIJDZONE IS TIEN UUR OVERAL EEN ANDER MOMENT. Een server op UTC maakte er in
+       Nederland elf uur van. Er wordt niet geraden: er staat niets gepland, en de zin zegt
+       wat de manager kan doen. Het scherm zelf stuurt hem mee (marketing-ontvangers.e2e.js). */
+    const kaal = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 16);
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Ontbijt om tien uur.', publiceerOp: kaal }, sup);
+    assert.equal(r.status, 400, JSON.stringify(r.body)); assert.match(r.body.error, /laad de pagina opnieuw/);
+    assert.deepEqual((await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes, []);
+
     // een plan ver vooruit: blijft gepland en is weg te halen
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Volgende maand een nieuwe kaart.', publiceerOp: new Date(Date.now() + 30 * 86400000).toISOString() }, sup);
     assert.equal(r.status, 200);
     const verWeg = r.body.campagne.id;
     r = await api(base, '/api/supplier/pr/plan/weg', { id: verWeg }, sup);
     assert.equal(r.status, 200, 'gepland plan weggehaald');
+
+    /* HET LOGBOEK NOEMT HET MOMENT IN DE TIJD VAN DE ZAAK (Ibiza), net als de balie. In de
+       zomer is vijf over tien 's avonds UTC daar al vijf over twaalf, op de volgende dag. */
+    const jaar = new Date().getUTCFullYear() + 1;
+    r = await api(base, '/api/supplier/pr/plan', { tekst: 'Middernachtconcert.', publiceerOp: jaar + '-07-14T22:05:00.000Z' }, sup);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const log = (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity;
+    assert.ok(log.some((x) => x.text === 'plande een campagne (post) voor 15-7-' + jaar + ' om 00:05 uur'), JSON.stringify(log.slice(0, 3)));
+    assert.equal((await api(base, '/api/supplier/pr/plan/weg', { id: r.body.campagne.id }, sup)).status, 200);
 
     // een plan dat zo meteen rijp is: het overzicht publiceert het vanzelf
     r = await api(base, '/api/supplier/pr/plan', { tekst: 'Vanavond een proeverij aan zee.', publiceerOp: new Date(Date.now() + 800).toISOString() }, sup);
@@ -209,6 +226,103 @@ test('3. wat gepland stond gaat niet de deur uit als RTG de zaak stilzet of zij 
     c = await campagne('Morgen een nieuwe kaart.');
     assert.equal(c.status, 'tegengehouden'); assert.match(c.reden, /door RTG stilgezet/);
     assert.ok(!(await bereik()).includes('Morgen een nieuwe kaart.'));
+  } finally {
+    stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
+/* DE SERVER STOND STIL. Drie posten van de balie waren in die tijd aan de beurt; de eerste
+   ronde na de herstart komt ze tegen, zonder dat iemand het overzicht opent. De stilstand is
+   nagemaakt door hun moment terug te zetten terwijl de server uit is. */
+test('4. na een stilstand gaat een post van dagen terug niet meer weg, en een latere zegt dat hij later ging', async () => {
+  const TMP = verseDataDir(), bestand = path.join(TMP, 'db.json');
+  const start = (ms) => startServer({ env: { SMTP_URL: '', RTG_STORE: 'json', RTG_DATA_DIR: TMP, RTG_PRKLOK_MS: ms } });
+  let srv = await start('600000');
+  try {
+    let sup = await manager(srv.base);
+    const goed = async (pad, body) => { const r = await api(srv.base, '/api/supplier/' + pad, body, sup); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(r.body)); return r.body; };
+    await goed('marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['salon'] });
+    const terug = { 'Vanavond livemuziek vanaf acht uur.': 3 * 1440, 'Vandaag verse vis.': 45, 'De luiken staan open.': 1 };
+    for (const concept of Object.keys(terug)) {
+      const v = (await goed('marketing/balie/voorstel', { soort: 'post', uitgang: 'salon', concept })).voorstel;
+      await goed('marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', moment: new Date(Date.now() + 3600000).toISOString() });
+    }
+    await stopNet(srv.child);
+    const d = JSON.parse(fs.readFileSync(bestand, 'utf8'));
+    assert.equal(d.campagnes.KIKUNOI.length, 3);
+    for (const c of d.campagnes.KIKUNOI) c.publiceerOp = new Date(Date.now() - terug[c.tekst] * 60000).toISOString();
+    fs.writeFileSync(bestand, JSON.stringify(d));
+
+    srv = await start('200');
+    const stand = () => JSON.parse(fs.readFileSync(bestand, 'utf8')).campagnes.KIKUNOI;
+    await wachtOpWaarde(() => stand().every((c) => c.status !== 'gepland'), { ms: 20000, wat: 'de eerste ronde na de herstart' });
+    sup = await manager(srv.base);
+    const op = Object.fromEntries((await goed('marketing/balie', {})).voorstellen.map((v) => [v.concept, v]));
+    const muziek = op['Vanavond livemuziek vanaf acht uur.'], vis = op['Vandaag verse vis.'];
+    assert.deepEqual([muziek.uitgevoerd, muziek.uitgangReden, muziek.terug],
+      [false, 'niet geplaatst: het gekozen moment was al meer dan zes uur voorbij; kies een nieuw moment als de post nog klopt', true]);
+    assert.match(vis.uitkomst, /^geplaatst op De Salon, 4[5-9] minuten later dan gepland$/);
+    assert.equal(op['De luiken staan open.'].uitkomst, 'geplaatst op De Salon, zoals gepland');
+    const over = await goed('pr/overzicht', {});
+    assert.deepEqual(over.bereik.map((p) => p.tekst).filter((t) => t in terug).sort(), ['De luiken staan open.', 'Vandaag verse vis.']);
+    const bel = JSON.parse(fs.readFileSync(bestand, 'utf8')).supplierNotifications.KIKUNOI.filter((n) => /livemuziek/.test(n.body));
+    assert.equal(bel.length, 1, 'de managers horen het in de bel');
+
+    /* Terug naar de balie en een nieuw moment: dan staat hij weer gewoon op de planning. */
+    const weer = (await goed('marketing/balie/beslis', { id: muziek.id, actie: 'terugnemen' })).voorstel;
+    const na = (await goed('marketing/balie/beslis', { id: weer.id, actie: 'goedkeuren', versie: weer.versie, moment: new Date(Date.now() + 86400000).toISOString() })).voorstel;
+    assert.equal(na.gepland.stand, 'gepland');
+  } finally {
+    stop(srv.child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
+/* TWEE KEER HETZELFDE IS EEN KEER. Een dubbele klik stuurt het verzoek twee keer; dan stond de
+   post twee keer op de planning, kwam hij twee keer op De Salon en kreeg elke volger twee
+   meldingen. Wat anders is, blijft gewoon een eigen plan. */
+test('5. een gelijk plan staat er een keer, ook bij een dubbele klik', async () => {
+  const TMP = verseDataDir();
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_PRKLOK_MS: '600000' } });
+  try {
+    const sup = await manager(base), op = new Date(Date.now() + 86400000).toISOString();
+    const plan = (meer) => api(base, '/api/supplier/pr/plan', { tekst: 'Vrijdag live muziek.', publiceerOp: op, ...meer }, sup);
+    // met PostgreSQL delen de toetsen van dit bestand een database: wat al geplaatst is, is niet van deze toets
+    const lijst = async () => (await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes.filter((c) => c.status !== 'geplaatst');
+    const gelogd = async () => (await api(base, '/api/supplier/activity', { aantal: 100 }, sup)).body.activity.filter((x) => /plande een campagne/.test(x.text)).length;
+    const eerder = await gelogd();
+    const [een, twee] = await Promise.all([plan(), plan({ tekst: '  Vrijdag live muziek. ' })]);
+    assert.deepEqual([een.status, twee.status], [200, 200], JSON.stringify([een.body, twee.body]));
+    assert.equal(een.body.campagne.id, twee.body.campagne.id, 'beide antwoorden wijzen dezelfde post aan');
+    assert.deepEqual([een.body.stondAl, twee.body.stondAl].filter(Boolean), [true], 'en een van de twee zegt dat hij er al stond');
+    assert.deepEqual((await lijst()).map((c) => c.id), [een.body.campagne.id]);
+    assert.equal(await gelogd() - eerder, 1, 'ook het logboek noemt hem een keer');
+
+    /* Een andere tekst, een ander moment, een aanbieding, of een aanbieding met een andere titel. */
+    const later = new Date(Date.parse(op) + 60000).toISOString();
+    for (const meer of [{ tekst: 'Zaterdag live muziek.' }, { publiceerOp: later }, { soort: 'deal', titel: 'Een glas' }, { soort: 'deal', titel: 'Een fles' }]) {
+      const r = await plan(meer);
+      assert.deepEqual([r.status, r.body.stondAl], [200, undefined], JSON.stringify(meer));
+    }
+    assert.equal((await lijst()).length, 5);
+
+    /* Vol is vol, maar wat er al staat is niet te veel. */
+    for (let i = 5; i < 20; i++) assert.equal((await plan({ tekst: 'Post ' + i })).status, 200);
+    assert.equal((await plan({ tekst: 'Post 20' })).status, 409);
+    assert.equal((await plan()).body.stondAl, true);
+
+    /* Een tegengehouden post staat niet op de planning: dezelfde tekst op hetzelfde moment
+       is dan een nieuwe poging en geen dubbele. */
+    for (const c of await lijst()) await api(base, '/api/supplier/pr/plan/weg', { id: c.id }, sup);
+    const net = new Date(Date.now() - 20000).toISOString();
+    const a = (await plan({ publiceerOp: net })).body.campagne;
+    await api(base, '/api/supplier/zaak/functie', { id: 'salon', aan: false }, sup);
+    assert.deepEqual((await lijst()).map((c) => c.status), ['tegengehouden']);
+    await api(base, '/api/supplier/zaak/functie', { id: 'salon', aan: true }, sup);
+    const b = await plan({ publiceerOp: net });
+    assert.equal(b.status, 200, JSON.stringify(b.body));
+    assert.equal(b.body.stondAl, undefined); assert.notEqual(b.body.campagne.id, a.id);
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

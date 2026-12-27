@@ -11,6 +11,11 @@
    hij blijft staan als 'tegengehouden', met de reden, en de manager beslist. Hij hoort het
    meteen in de bel van de zaak.
 
+   EN HET MOMENT ZELF KAN VOORBIJ ZIJN. Stond de server stil, dan haalt de eerste ronde daarna
+   in wat er lag. "Vanavond livemuziek" van drie dagen terug hoort daar niet bij: is een post
+   meer dan zes uur te laat, dan beslist ook de manager. Tot die zes uur gaat hij alsnog, en
+   zegt de balie dat hij later ging (kern/marketing/balie-stand.js).
+
    EEN KEER, OOK MET MEER SERVERS. De post en de stand van de campagne staan in een
    transactie (kern/salon/gepland.js). Een tweede server die dezelfde campagne pakt, ziet
    dat zij al geplaatst is. De ronde draait bovendien alleen op de leidende server.
@@ -27,6 +32,8 @@ const { legePlek, NAAM_WEG } = require('../../kern/salon/vergeten');
 const { nietGeplaatst } = require('../../kern/salon/gepland');
 const GEEN_BEELD = 'het gekozen beeld staat er niet meer, of mag niet meer gebruikt worden';
 const ONLEESBAAR = 'deze campagne is niet te plaatsen; plan hem opnieuw in';
+const TE_LAAT = 'het gekozen moment was al meer dan zes uur voorbij; kies een nieuw moment als de post nog klopt';
+const TE_LAAT_MS = 6 * 3600000;
 const RONDE_MS = Math.max(200, Number(process.env.RTG_PRKLOK_MS) || 60000);
 
 module.exports = (kern, kijk) => {
@@ -55,6 +62,7 @@ module.exports = (kern, kijk) => {
     const nee = mag(s);
     if (nee) return { reden: nee.error };
     if (legePlek(c)) return { reden: NAAM_WEG };
+    if (klok.nu() - Date.parse(c.publiceerOp) > TE_LAAT_MS) return { reden: TE_LAAT };
     const beeld = heeftBeeld(c) ? beeldNu(s, c, posts) : { src: null, naam: null };
     if (!beeld) return { reden: GEEN_BEELD };
     const tekst = String(c.tekst || '');

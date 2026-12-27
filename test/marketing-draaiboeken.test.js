@@ -7,7 +7,9 @@
        zich intussen afmeldde er niet meer in valt;
      - de zaak ziet een aantal, nooit namen, en het is de stand van gisteren; vallen er te
        weinig klanten uit haar eigen klantenboek binnen of buiten de regel, dan ook geen
-       aantal.
+       aantal;
+     - een nieuwsbrief per zeven dagen, en een grens aan hoeveel er in een keer passen
+       (./nieuwsbrief.js), dezelfde als in de PR-kamer; wie er niet in past, wordt genoemd.
    Draai: node --test test/marketing-draaiboeken.test.js */
 'use strict';
 const test = require('node:test');
@@ -20,10 +22,13 @@ const { aantalDicht } = require('../server/kern/marketing/draaiboeken');
 const vandaag = tijdzone.datumIn(klok.datum());
 const DOSSIER = { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail', 'salon'] };
 
-function wereld(klanten) {
+function wereld(klanten, echt) {
   const db = { data: { suppliers: [{ code: 'ZAAK' }] } };
   const verstuurd = [];
-  const uitgangen = { rtmail: (code, v, aanroep) => { verstuurd.push({ v, ontvangers: aanroep && aanroep.ontvangers }); return { ok: true, uitkomst: 'x' }; } };
+  /* `echt`: de uitgang van de server (routes/supplier/marketing-uitgangen.js), op een nagemaakt postvak. */
+  const uitgangen = echt ? require('../server/routes/supplier/marketing-uitgangen')({ db, save: () => {}, zaakKanalen: { klanten: () => klanten || [],
+    zaakpost: (code, mail) => { verstuurd.push(mail); return echt.vol ? { error: 'er is geen ruimte' } : { ok: true, bezorgd: mail.codenamen.length }; } } })
+    : { rtmail: (code, v, aanroep) => { verstuurd.push({ v, ontvangers: aanroep && aanroep.ontvangers }); return { ok: true, uitkomst: 'x' }; } };
   const gevraagd = [];
   const m = maak({ db, save: () => {}, uitgangen, klanten: (code, dag) => { gevraagd.push(dag); return klanten || []; } });
   m.dossier.zet('ZAAK', DOSSIER, 'manager');
@@ -280,4 +285,96 @@ test('9. een te lang onderwerp of een te lange boodschap wordt geweigerd, niet a
   }
   assert.equal(m.balie.lijst('ZAAK').voorstellen.length, 0);
   assert.ok(start(m, { draaiboek: 'nurture', kern: 'a'.repeat(1500) }).voorstel.concept.includes('a'.repeat(1500)));
+});
+
+/* EEN NIEUWSBRIEF PER ZEVEN DAGEN, langs welke weg hij ook gaat (server/kern/marketing/nieuwsbrief.js).
+   De PR-kamer had die rem al; via de balie kreeg iedereen er drie op een dag. */
+const BRIEF = { draaiboek: 'nieuwsbrief' };
+const keur = (m, id) => m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'manager', { actor: { name: 'Mateo' } }).voorstel;
+const REM = /^Hoogstens 1 nieuwsbrief per 7 dagen: zo blijft de brief welkom\. De volgende kan over (\d+ (?:dagen|uur))\.$/;
+
+test('10. een nieuwsbrief per zeven dagen: bij het klaarzetten en bij het goedkeuren', () => {
+  const echt = {}, { db, m, verstuurd, aan } = wereld([], echt);
+  for (const c of lezers(6)) aan(c);
+  // twee liggen er klaar; er is nog niets verstuurd, dus dat mag
+  const [een, twee] = [start(m, { ...BRIEF, onderwerp: 'Lente' }), start(m, { ...BRIEF, onderwerp: 'Zomer' })].map((r) => r.voorstel.id);
+  // wat niet weggaat, zet de rem niet
+  echt.vol = true;
+  assert.deepEqual([keur(m, een).status, verstuurd.length], ['wacht', 1]);
+  assert.equal(db.data.nieuwsbrieven, undefined, 'er ging niets weg');
+  echt.vol = false;
+  assert.equal(keur(m, een).uitkomst, 'verstuurd via RTMAIL aan 6 aangemelde klanten');
+  assert.deepEqual({ ...db.data.nieuwsbrieven.ZAAK, at: 0 }, { onderwerp: 'Lente', at: 0, verstuurd: 6, door: 'Mateo' });
+
+  const na = keur(m, twee);
+  assert.deepEqual([na.status, na.uitgevoerd, verstuurd.length], ['wacht', false, 2], 'de tweede gaat niet weg en blijft wachten');
+  assert.equal(REM.exec(na.uitgangReden)[1], '7 dagen');
+  const nee = start(m, { ...BRIEF, onderwerp: 'Herfst' });
+  assert.equal(nee.status, 429); assert.match(nee.error, REM);
+  assert.equal(m.draaiboeken.tel('ZAAK', BRIEF).tekst, 'Stand van gisteren: 6 aangemelde klanten in deze regel; 6 aangemeld in totaal. ' + nee.error, 'de manager leest het voor hij gaat typen');
+
+  // een ander draaiboek is geen nieuwsbrief, en een andere zaak heeft haar eigen rem
+  const nurture = start(m, { draaiboek: 'nurture' }).voorstel.id;
+  assert.equal(keur(m, nurture).uitgevoerd, true);
+  assert.equal(db.data.nieuwsbrieven.ZAAK.onderwerp, 'Lente', 'een ander draaiboek zet de rem ook niet');
+  m.dossier.zet('ANDERE', DOSSIER, 'manager');
+  assert.equal(m.draaiboeken.start('ANDERE', { ...BRIEF, onderwerp: 'x', kern: 'y' }, 'manager').ok, true);
+
+  // de laatste dag in uren, en na zeven dagen mag het weer
+  const geleden = (ms) => { db.data.nieuwsbrieven.ZAAK.at = new Date(klok.nu() - ms).toISOString(); };
+  geleden(6.5 * 86400e3);
+  assert.equal(REM.exec(keur(m, twee).uitgangReden)[1], '12 uur');
+  geleden(7 * 86400e3);
+  assert.equal(m.draaiboeken.tel('ZAAK', BRIEF).tekst, 'Stand van gisteren: 6 aangemelde klanten in deze regel; 6 aangemeld in totaal.');
+  assert.equal(keur(m, twee).uitgevoerd, true);
+  assert.equal(db.data.nieuwsbrieven.ZAAK.onderwerp, 'Zomer');
+});
+
+test('10b. is er niemand om de brief aan te sturen, dan gaat de rem niet lopen', () => {
+  const { db, m, verstuurd } = wereld([], {});
+  assert.match(keur(m, start(m, BRIEF).voorstel.id).uitgangReden, /niemand om deze mail aan te sturen/);
+  assert.deepEqual([verstuurd.length, db.data.nieuwsbrieven], [0, undefined]);
+});
+
+/* NIET IEDEREEN PAST IN EEN KEER. Wie na de eerste duizend kwam viel er stil af, ook bij de
+   nieuwsbrief, terwijl de PR-kamer er vijfduizend aankan en het zegt als het er meer zijn. */
+const velen = (db, n, wie = []) => {
+  const rij = { aan: true, op: tijdzone.plusDagen(vandaag, -2) + 'T12:00:00.000Z', af: null };
+  db.data.zaakpost = { ZAAK: Object.fromEntries([...Array.from({ length: n }, (_, i) => 'Lid' + String(i).padStart(4, '0')), ...wie].map((c) => [c, { ...rij }])) };
+};
+test('11. meer aangemelden dan er in een keer passen: de telling en de uitkomst zeggen het', () => {
+  const nurture = { draaiboek: 'nurture' };
+  for (const [regel, n, weg, rest] of [[nurture, 1000, 1000], [nurture, 1500, 1000, '500'], [nurture, 1003, 1000, 'minder dan 5'],
+    [BRIEF, 1500, 1500], [BRIEF, 5000, 5000], [BRIEF, 5003, 5000, 'minder dan 5'], [BRIEF, 5200, 5000, '200']]) {
+    const { db, m, verstuurd } = wereld([], {}), wat = regel.draaiboek + ' met ' + n;
+    velen(db, n);
+    const vol = rest ? 'er passen er hooguit ' + weg + ' in een keer, dus ' + rest + ' aangemelde klanten krijgen deze mail niet' : '';
+    const tekst = 'Stand van gisteren: ' + n + ' aangemelde klanten in deze regel; ' + n + ' aangemeld in totaal.' + (vol && ' E' + vol.slice(1) + '.');
+    assert.equal(m.draaiboeken.tel('ZAAK', regel).tekst, tekst, wat);
+    const s = start(m, regel);
+    assert.deepEqual([s.aantal, s.tekst], [n, tekst], wat);
+    assert.equal(keur(m, s.voorstel.id).uitkomst, 'verstuurd via RTMAIL aan ' + weg + ' aangemelde klanten' + (vol && '; ' + vol), wat);
+    assert.equal(verstuurd[0].codenamen.length, weg, wat);
+  }
+});
+
+test('11b. is het aantal dicht, dan zegt ook deze grens niets over die ene klant', () => {
+  const anna = (aantal, laatste) => [{ codenaam: 'Anna', aantal, laatste }];
+  const zie = (klanten, regel, n, wie) => {
+    const { db, m } = wereld(klanten, {});
+    velen(db, n, wie);
+    const s = start(m, regel);
+    return [m.draaiboeken.tel('ZAAK', regel).tekst, s.tekst, keur(m, s.voorstel.id).uitkomst];
+  };
+  // Anna is een vaste klant en valt buiten nurture: met haar 1000 in de regel, zonder haar 1001
+  const nurture = { draaiboek: 'nurture' }, vast = anna(2, vandaag);
+  const met = zie(vast, nurture, 1000, ['Anna']);
+  assert.deepEqual(met, zie(vast, nurture, 1001));
+  assert.equal(met[0], DICHT + '1001 aangemeld in totaal. Er passen er hooguit 1000 in een keer.');
+  assert.match(met[2], /^verstuurd via RTMAIL aan aangemelde klanten; wij noemen geen aantal, want .*; er passen er hooguit 1000 in een keer$/, 'heel, en niet afgeknipt');
+  assert.equal(zie(vast, nurture, 1000)[0], DICHT + '1000 aangemeld in totaal.', 'past iedereen, dan staat het er niet');
+  // win-back gaat over klanten uit het eigen klantenboek: met een klant in de regel past het altijd
+  const weg = zie(anna(3, lang), { draaiboek: 'winback', dagen: 180 }, 1200, ['Anna']);
+  assert.equal(weg[0], DICHT + '1201 aangemeld in totaal.');
+  assert.equal(/in een keer/.test(weg.join()), false);
 });

@@ -36,7 +36,9 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   const agents = require('./agents')({ schoon, dossier, balie, schrijver });
   const fo = financeOchtend ? require('./finance-ochtend')({ bron: financeOchtend }) : null;
   const ochtend = require('./ochtend')({ balie, cijfers, extra: fo ? (code) => fo.regels(code) : null });
-  draaiboeken = require('./draaiboeken')({ schoon, dossier, balie, aanmelding, klanten });
+  /* De rem op de nieuwsbrief deelt het draaiboek met de PR-kamer (./nieuwsbrief.js). */
+  const brief = require('./nieuwsbrief')({ db, save });
+  draaiboeken = require('./draaiboeken')({ schoon, dossier, balie, aanmelding, klanten, brief });
   const repurposer = require('./hergebruik')({ dossier, balie, agents });
   /* De Search-afdeling leest de site en de zoektellingen door `web` (MARKETING.md par. 3.5). */
   const vindbaar = require('./vindbaar')({ dossier, balie, web });

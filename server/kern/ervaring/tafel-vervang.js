@@ -12,6 +12,8 @@ const beleid = require('../reservering/beleid');
 const capaciteit = require('../reservering/capaciteit');
 const { tegenvoorstelVerlopen } = capaciteit;
 const plaats = t => String(t || '').trim().toLowerCase();
+const minuten = t => { const [u, m] = String(t).split(':').map(Number); return u * 60 + m; };
+const SAMEN = 120;   // twee tafels binnen twee uur zijn voor een lid hetzelfde moment
 
 module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annuleer }) => {
   const alle = () => db.data.reserveringen || [];
@@ -28,9 +30,17 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
      oude, zolang die er staat. */
   const basis = r => (r.vervangt && ['aangevraagd', 'tegenvoorstel', 'geweigerd', 'geannuleerd'].includes(r.status) && alle().find(x => x.id === r.vervangt && staat(x))) || r;
 
+  const samen = (r, datum, tijd) => r.datum === datum && Math.abs(minuten(r.tijd) - minuten(tijd)) < SAMEN;
+  /* Heeft het lid dan al een tafel, ook bij een andere zaak, dan is een tweede geen hulp.
+     Een aanvraag voor `oud` zelf telt niet: die gaat eraf. Ook niet die voor een tafel van
+     hetzelfde moment: had het lid er twee, dan schuiven ze samen op. */
+  const heeftAl = (oud, datum, tijd) => alle().some(x => {
+    const voor = x.vervangt && open(x) && alle().find(y => y.id === x.vervangt);
+    return x.customerKey === oud.customerKey && x.id !== oud.id && staat(x) && samen(x, datum, tijd) && !(voor && (voor === oud || samen(voor, oud.datum, wensTijd(oud))));
+  });
   function zoek(r, datum, negeer = []) {
     const oud = basis(r), huis = findSupplier(oud.supplierCode), tijd = wensTijd(oud);
-    if (!huis || !/^\d{4}-\d{2}-\d{2}$/.test(datum) || datum < vandaag() || beleid.annuleerBoeteCenten(oud) || oud.aanbetalingCenten > 0) return [];
+    if (!huis || !/^\d{4}-\d{2}-\d{2}$/.test(datum) || datum < vandaag() || beleid.annuleerBoeteCenten(oud) || oud.aanbetalingCenten > 0 || heeftAl(oud, datum, tijd)) return [];
     return (db.data.suppliers || []).filter(s => (s.tables || []).length && gratis(s) && !negeer.includes(s.code) && !(s.settings && s.settings.reservationsOpen === false) &&
       !(s.mall && s.mall.verborgen) && (s.code === oud.supplierCode || (s.type === huis.type && s.city && plaats(s.city) === plaats(huis.city))) &&
       capaciteit.past(s, alle(), datum, tijd, oud.personen))
@@ -90,7 +100,8 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
        haar voorstel, dan juist wel: het lid heeft dan nog niets. */
     if (!oud || !(er || oud.status === 'geweigerd' || tegenvoorstelVerlopen(oud))) return;
     if (n.status === 'bevestigd') { if (er) annuleer(oud.customerKey, oud.id); return; }
-    if (n.status !== 'geweigerd') return;
+    /* Loopt er voor deze tafel al een nieuwe aanvraag, dan komt er geen tweede naast. */
+    if (n.status !== 'geweigerd' || aanvragen(n.id).length) return;
     const geweigerd = (n.vervangGeweigerd || []).concat(n.supplierCode);
     const meld = body => notify(n.customerKey, { icon: 'table', title: 'Uw reis', body, scope: 'orders' });
     for (const o of zoek(oud, n.datum, geweigerd)) {

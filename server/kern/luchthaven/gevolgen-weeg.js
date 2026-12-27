@@ -42,6 +42,10 @@ function reistijden(vb, stadVan = p => p) {
   return Object.assign(B.tijden(vb), { uitStad: stadVan(d[0].van), inStad: stadVan(d[d.length - 1].naar), slaapt: aan ? nachtVan(aan.datum, aan.tijd) : null,
     overnacht: d.slice(1).map((x, i) => (x.overstap && x.overstap.nacht ? { plaats: stadVan(x.overstap.plaats), van: nachtVan(d[i].aankomst.datum, d[i].aankomst.tijd), tot: x.vertrek.datum } : null)).filter(Boolean) });
 }
+/* Langs welke plaatsen gaat een verbinding, en van welke nacht tot welke dag bent u er?
+   Laat het lid een route los, dan onthoudt de order dit (./order-wijzig): een kamer bij
+   zo'n overstap staat er dan nog, en anders noemt niemand hem meer. */
+const langs = vb => { const d = B.beeld(vb).delen; return d.slice(1).map((x, i) => (x.overstap ? { plaats: x.overstap.plaats, van: nachtVan(d[i].aankomst.datum, d[i].aankomst.tijd), tot: x.vertrek.datum } : null)).filter(Boolean); };
 /* Hoort dit verblijf bij een overstap van de oude reis? Kennen we de plaats van
    het huis niet, dan telt alleen een verblijf dat voor de landing voorbij is. */
 function weegOverstap(x, oud, nieuw) {
@@ -134,4 +138,4 @@ function sluitAan(kamers, past) {
   }
   return bij;
 }
-module.exports = { weeg, weegOverstap, weegEinde, schuif, haalbaar, sluitAan, reistijden, moment, landt, slaapt, plaatsIs, staatIn, plus, nachten, zelf, klopt, ritBij, KIJK_RIT, N, VOORAF_MS };
+module.exports = { weeg, weegOverstap, weegEinde, schuif, haalbaar, sluitAan, reistijden, langs, moment, landt, slaapt, plaatsIs, staatIn, plus, nachten, zelf, klopt, ritBij, KIJK_RIT, N, VOORAF_MS };

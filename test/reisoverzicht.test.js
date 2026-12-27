@@ -117,6 +117,17 @@ test('een nacht bij de overstap: pas geregeld als de kamer die nacht dekt, en de
   const weg = await open([kamer('L', 10, 11, 'bevestigd')], order('or_w', verbinding(deel('H1', 'RTG Airport', 'Lyon', 13, 13), deel('H2', 'Lyon', 'Porto', 14, 14, { overstap: { plaats: 'Lyon', nacht: true, wissel: null } })), { historie: [{ vertrek: D(10) }, { vertrek: D(13) }] }));
   assert.match(van(weg, 'verblijf')[0].uitleg, /niet op de dagen van uw overstap/); assert.equal(nachten(weg).length, 1);
 });
+test('koos u een rechtstreekse vlucht, dan blijft de kamer bij de oude overstap in beeld', async () => {
+  const stop = (plaats, a, b) => ({ plaats, van: D(a), tot: D(b) }), nu = (over, meer) => order('or_x', naarPorto(10), Object.assign({ historie: [{ vertrek: D(10) }, { vertrek: D(10), over }] }, meer));
+  const zie = async (orders, ...kamers) => (await wereld(orders, { kamers })).reizen.map(r => van(r, 'verblijf').map(d => [Number(d.datum.slice(8)), d.signaal, d.uitleg, d.telt])), LANGS = 'Uw reis gaat hier niet meer langs.';
+  assert.deepEqual(await zie([nu([stop('Lyon', 10, 11)])], kamer('L', 10, 11, 'bevestigd')), [[[10, 'let-op', LANGS, true]]], 'hij kost nog geld, dus hij telt mee'); assert.deepEqual(await zie([nu([])], kamer('L', 10, 11, 'bevestigd')), [[]], 'een kamer in een stad waar deze reis nooit langs ging hoort er niet bij');
+  assert.deepEqual(await zie([nu([stop('Lyon', 10, 11)])], kamer('L', 12, 13, 'bevestigd'), kamer('B', 10, 11, 'bevestigd')), [[[10, 'vast', null, true]]], 'andere dagen niet, en de kamer op uw bestemming is gewoon goed');
+  assert.deepEqual(await zie([nu([stop('RTG Airport', 9, 10)])], kamer('I', 9, 10, 'bevestigd')), [[[9, 'let-op', LANGS, true]]], 'een luchthaven staat in haar stad');
+  /* gaat een andere reis daar wel heen, dan hoort de kamer bij die */
+  assert.deepEqual(await zie([nu([stop('Lyon', 10, 11)]), order('or_lyon', verbinding(deel('L9', 'RTG Airport', 'Lyon', 9, 9)))], kamer('L', 10, 11, 'bevestigd')), [[], [[10, 'vast', null, true]]]);
+  /* de terugreis ging er langs, op een dag na uw nieuwe terugreis: ook dan */
+  const kort = { terug: naarHuis(13), terugStatus: 'actief' }; assert.deepEqual(await zie([nu([stop('Lyon', 21, 22)], kort)], kamer('L', 21, 22, 'bevestigd')), [[[21, 'let-op', LANGS, true]]]);
+});
 test('na de terugvlucht past het niet meer, en een kapotte bron heet zo', async () => {
   const o = order('or_x', naarPorto(10), { terug: naarHuis(13), terugStatus: 'actief', historie: [{ vertrek: D(10) }, { vertrek: D(16) }, { vertrek: D(13) }] });
   assert.match(van((await wereld([o], { tafels: [tafel('A', 15, 'bevestigd')] })).reizen[0], 'tafel')[0].uitleg, /al vertrokken/);

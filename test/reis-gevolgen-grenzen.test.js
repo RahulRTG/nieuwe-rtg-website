@@ -54,6 +54,16 @@ test('een afspraak op de terugreis: op de minuut af', () => {
   ]);
 });
 
+test('een eerdere terugreis: een tafel thuis na uw nieuwe landing past gewoon', () => {
+  const bij = (d, tijd, bestemming) => Object.assign(om(d, tijd), { bestemming }), WEG = /al op de terugweg/, VLUCHT = /tijdens uw nieuwe terugreis of vlak ervoor/;
+  tabel(weegTerug, terug(14), [
+    [bij(12, '10:59', 'Ibiza'), terug(12), 'zelf', VLUCHT], [bij(12, '11:00', 'Ibiza'), terug(12), 'klopt'], [bij(13, '20:00', 'ibiza'), terug(12), 'klopt'], [bij(14, '08:59', 'Ibiza'), terug(12), 'klopt'],
+    [bij(13, '20:00', 'Porto'), terug(12), 'zelf', WEG], [bij(13, '20:00', 'Lyon'), terug(12), 'zelf', WEG], [om(13, '20:00'), terug(12), 'zelf', WEG],
+    /* zonder landingstijd, of als thuis en uw bestemming dezelfde stad zijn, weten we het niet zeker */
+    [bij(13, '20:00', 'Ibiza'), terug(12, onbekend), 'zelf', WEG], [bij(13, '20:00', 'Ibiza'), terug(12, { uitStad: 'Ibiza' }), 'zelf', WEG]
+  ]);
+});
+
 test('een tafel waar u dan al bent, of nog bent, past: op uw bestemming na de landing, thuis tot vlak voor vertrek', () => {
   const bij = (d, tijd, bestemming) => Object.assign(om(d, tijd), { bestemming }), AL = /al op reis/, NOG = /nog niet vertrokken/, VLUCHT = /tijdens uw nieuwe vlucht of vlak ervoor/;
   tabel(weeg, reis(10), [

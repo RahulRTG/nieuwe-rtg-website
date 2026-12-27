@@ -52,7 +52,7 @@ module.exports = (ctx) => {
         boekingen: r.heen.boekingen.concat(r.terug ? r.terug.boekingen : []), status: (l.boekingen.find(b => b.id === r.heen.boekingen[0]) || {}).status || 'onbekend' })),
       alternatieven: keus.heen.map(x => keuze(x, o.heen)), terugAlternatieven: keus.terug.map(x => keuze(x, o.terug)), eerstTerug: keus.eerstTerug, balie: keus.balie,
       terugOpties: zoek ? K.terugOpties(l, o).map(x => { const k = keuze(x); return { id: k.id, nummer: k.nummer, overstappen: k.overstappen, minuten: k.minuten, prijs: k.prijs, bron: k.bron, nieuw: k.nieuw }; }) : [],
-      historie: o.historie.map(h => ({ wat: h.wat, at: h.at, vertrek: h.vertrek || null, nacht: h.nacht || null, terug: h.terug || null, was: h.was ?? null, wordt: h.wordt ?? null, uitleg: h.uitleg || '' })) };
+      historie: o.historie.map(h => ({ wat: h.wat, at: h.at, vertrek: h.vertrek || null, nacht: h.nacht || null, terug: h.terug || null, over: h.over || [], was: h.was ?? null, wordt: h.wordt ?? null, uitleg: h.uitleg || '' })) };
   }
 
   /* Wie bij pech wat betaalt. Kiest een lid zelf iets anders, dan is het gewoon

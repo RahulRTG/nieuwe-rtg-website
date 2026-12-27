@@ -3,7 +3,7 @@
    bestemming verschuift, en de aankomst daar niet. Puur rekenwerk. */
 'use strict';
 
-const { weegOverstap, weegEinde, moment, landt, plaatsIs, nachten, zelf, klopt, ritBij, KIJK_RIT, N, VOORAF_MS } = require('./gevolgen-weeg');
+const { weegOverstap, weegEinde, moment, landt, plaatsIs, staatIn, nachten, zelf, klopt, ritBij, KIJK_RIT, N, VOORAF_MS } = require('./gevolgen-weeg');
 
 /* `vast`: de volgende kamer daar heeft u al. */
 function weegTerug(x, oud, nieuw, vast) {
@@ -23,7 +23,8 @@ function weegTerug(x, oud, nieuw, vast) {
   }
   const o = Date.parse(oud.vertrekAt), n = Date.parse(nieuw.vertrekAt), land = nieuw.aankomstAt ? Date.parse(nieuw.aankomstAt) : null, at = moment(x);
   if (at >= n - VOORAF_MS && at < (land || n)) return zelf('Dit valt tijdens uw nieuwe terugreis of vlak ervoor.');
-  if (n < o && at >= n && at < o) return zelf('Op dit moment bent u al op de terugweg.');
+  /* Na de landing bent u gewoon thuis: wat daar staat, past. */
+  if (n < o && at >= n && at < o) return land && staatIn(x, nieuw.inStad) && !staatIn(x, nieuw.uitStad) ? klopt : zelf('Op dit moment bent u al op de terugweg.');
   if (ritBij(x, at, oud, nieuw)) return KIJK_RIT;
   if (n > o && at >= o && at < (land || n)) return { uitkomst: 'nakijken', uitleg: 'U vertrekt later terug. Kijk of dit nog past.' };
   return klopt;

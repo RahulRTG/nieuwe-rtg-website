@@ -1,6 +1,7 @@
 /* De vluchten in het reisoverzicht: heen, terug, en wat er bij een overstap nog
-   geregeld moet worden (een nacht, of vervoer naar een andere luchthaven). Puur:
-   leest een orderbeeld en zegt per regel hoe het ervoor staat. */
+   geregeld moet worden (een nacht, of vervoer naar een andere luchthaven). En bij
+   welke reis een boeking hoort (`bijReis`). Puur: leest een orderbeeld en zegt per
+   regel hoe het ervoor staat. */
 'use strict';
 
 const { plusDagen } = require('./tijdzone');
@@ -33,6 +34,34 @@ const overstappen = o => [['heen', o.heen], ['terug', o.terug]].flatMap(([kant, 
   return d.overstap ? { kant, d, s: d.overstap, tot: d.vertrek.datum, van: aan ? nachtVan(aan) : d.vertrek.datum } : null;
 }).filter(Boolean));
 
+/* BIJ WELKE REIS HOORT EEN BOEKING, en past zij er nog bij? `stadVan` maakt van een
+   luchthaven een stad. */
+function bijReis(stadVan) {
+  const daar = (p, x) => plaats(stadVan(p)) === plaats(x.stad), op = (s, x) => x.datum >= s.van && x.datum <= s.tot;
+  const langs = (o, x) => overstappen(o).filter(s => daar(s.s.plaats, x));
+  /* Waar de reis langs ging voordat hij veranderde: de order onthoudt dat. Koos het lid
+     een rechtstreekse vlucht, dan staat zijn kamer bij de overstap er nog. */
+  const ging = (o, x) => (o.historie || []).flatMap(h => h.over || []).some(s => daar(s.plaats, x) && op(s, x));
+  /* Eerst een overstap op precies die dagen, dan de laatste vlucht ernaartoe, dan een
+     reis die er nu of eerder langs ging. */
+  function eigenaar(orders, x) {
+    const binnen = o => op(raam(o), x), al = o => (o.vlucht.datum <= x.datum ? 1 : 0);
+    return orders.find(o => langs(o, x).some(s => op(s, x))) ||
+      orders.filter(o => daar(o.vlucht.bestemming, x) && binnen(o)).sort((a, b) => al(b) - al(a) || b.vlucht.datum.localeCompare(a.vlucht.datum))[0] ||
+      orders.find(o => binnen(o) && langs(o, x).length) || orders.find(o => ging(o, x));
+  }
+  /* Past een boeking nog bij de tijden van nu? */
+  function pastBij(o, x) {
+    const over = langs(o, x), eerste = eersteNacht(o);
+    if (over.length) return over.some(s => x.datum <= s.tot && (x.tot || x.datum) >= s.van) ? null : 'Dit valt niet op de dagen van uw overstap.';
+    if (!daar(o.vlucht.bestemming, x)) return 'Uw reis gaat hier niet meer langs.';
+    if (x.soort === 'verblijf' && x.tot <= eerste) return 'Dit verblijf is voorbij voordat u er bent.';
+    if (x.soort !== 'verblijf' && x.datum < o.vlucht.datum) return 'Op deze dag bent u er nog niet.';
+    return o.terug && (x.soort === 'verblijf' ? x.datum >= o.terug.datum : x.datum > o.terug.datum) ? 'Op deze dag bent u al vertrokken.' : null;
+  }
+  return { eigenaar, pastBij };
+}
+
 /* Alleen wat nog openstaat: ligt de kamer of de rit er, dan staat die er zelf. Of het
    lid zijn eigen vervoer al regelde weten we niet; dat is een herinnering (`zelf`) en
    blijft niet voor altijd om aandacht vragen.
@@ -48,4 +77,4 @@ function overstapRijen(o, heel, los, stadVan = p => p) {
   }
   return uit;
 }
-module.exports = { plaats, vluchtRijen, overstappen, overstapRijen, eersteNacht, raam };
+module.exports = { vluchtRijen, overstappen, overstapRijen, bijReis };

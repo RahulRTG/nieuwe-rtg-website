@@ -9,6 +9,7 @@ const R = require('./order-regels');
 const V = require('./verbinding');
 const B = require('./verbinding-beeld');
 const { bereken } = require('./order-rekenen');
+const { reistijden, langs } = require('./gevolgen-weeg');
 
 module.exports = (ctx) => {
   const { boardingPass, metBeeld, vindOrder, boeking, agenda, toelichting, vervoerMee, blijven, vandaag, nu, vervoerVan, vluchtTijden } = ctx;
@@ -23,8 +24,9 @@ module.exports = (ctx) => {
       const o = vindOrder(l, id, sess.key);
       if (!o) return { status: 404, error: 'Order niet gevonden.' };
       const eerder = o.historie.find(h => h.idem === idem);
-      if (eerder) return eerder.afdruk === afdruk ? { ok: true, herhaald: true, o }
-        : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere wijziging.' };
+      if (eerder && eerder.afdruk !== afdruk) return { status: 409, error: 'Deze herhaalsleutel hoort bij een andere wijziging.' };
+      /* Viel het antwoord de vorige keer weg, dan maakt deze herhaling af wat erna kwam. */
+      if (eerder) { weg = l.boekingen.filter(b => b.orderId === o.id && b.status === 'geannuleerd').map(b => b.id); return { ok: true, herhaald: true, o }; }
       const r = bereken(l, o, w);
       if (r.error) return r;
       const p = r.plan;
@@ -34,7 +36,7 @@ module.exports = (ctx) => {
          gaat er niets door. Lezen mag hier: het wijzigt niets buiten de order. */
       if (vervoer && (w.bijkomend || 0) !== ritKosten(sess.key, o.id, p.soort === 'annuleer' ? null : p.naar || V.verbinding(l, o.heen), blijven(o, p)))
         return { status: 409, error: 'De kosten van uw vervoer zijn intussen veranderd. Er is niets gewijzigd; bekijk het voorstel opnieuw.' };
-      const ri = p.richting;
+      const ri = p.richting, was = (p.soort === 'verplaats' || p.soort === 'terug-weg') && V.verbinding(l, o[ri]);
       weg = [];
       const los = (ids, door) => ids.forEach(bid => { const b = l.boekingen.find(x => x.id === bid); weg.push(bid); if (b) { if (b.toegang) boardingPass.toegang.bearer.intrekken(b.toegang, 'order', 'order gewijzigd'); b.status = 'geannuleerd'; b.vervangenDoor = door || 'geen'; } });
       R.levend(o).filter(x => p.nrs.includes(x.nr)).forEach((regel, i) => {
@@ -53,12 +55,12 @@ module.exports = (ctx) => {
       /* Later na te lezen: wat er veranderde, het bedrag ervoor en erna, en de
          uitleg die het lid bij het voorstel zag (wie wat betaalt, wat er terugkomt). */
       const welke = ri === 'terug' ? 'Terugreis v' : 'V';
-      o.historie.push({ idem, afdruk, at: nu(), was: p.oudTotaal, wordt: p.nieuwTotaal, vertrek: p.naar ? B.tijden(p.naar).datum : null, nacht: p.naar && ri !== 'terug' ? require('./gevolgen-weeg').reistijden(p.naar).slaapt : null, uitleg: toelichting(p),
+      o.historie.push({ idem, afdruk, at: nu(), was: p.oudTotaal, wordt: p.nieuwTotaal, vertrek: p.naar ? B.tijden(p.naar).datum : null, nacht: p.naar && ri !== 'terug' ? reistijden(p.naar).slaapt : null, over: was ? langs(was) : [], uitleg: toelichting(p),
         wat: p.soort === 'verplaats' ? welke + 'erplaatst naar ' + B.nummer(p.naar) : p.soort === 'terug-erbij' ? 'Terugreis erbij met ' + B.nummer(p.naar) : p.soort === 'terug-weg' ? 'Terugreis geannuleerd'
           : p.soort === 'annuleer' ? 'Order geannuleerd' : 'Reiziger ' + p.nrs[0] + ' afgemeld' });
       return { ok: true, o };
     });
-    if (uit.ok && !uit.herhaald) try { await agenda(sess.key, weg, uit.order); } catch (e) { /* de wijziging staat al vast */ }
+    if (uit.ok) try { await agenda(sess.key, weg, uit.order); } catch (e) { /* de wijziging staat al vast */ }
     /* Pas nu de ritten, en ook bij een herhaling: wat al goed staat, blijft staan.
        Lukt het niet, dan is de vlucht wel gewijzigd en staat dat er eerlijk bij. */
     if (uit.ok && vervoer) uit.vervoer = await volg(sess, uit.order, w.bijkomend || 0);

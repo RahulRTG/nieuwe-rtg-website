@@ -9,7 +9,10 @@
    - wie midden in de nacht landt, heeft een kamer vanaf de avond ervoor: die hoort
      bij de reis, ook als de vlucht daarna naar overdag gaat;
    - stelde de zaak een andere tijd voor, dan loopt die aanvraag nog: RTG trekt hem in
-     als de eerste tafel weer past, en een laat ja boekt dan geen tweede.
+     als de eerste tafel weer past, en een laat ja boekt dan geen tweede;
+   - koos het lid een rechtstreekse vlucht, dan blijft de kamer bij de oude overstap in
+     beeld, en vraagt RTG er bij een volgende wijziging geen nieuwe voor aan;
+   - zegt een huis nee op een aanvraag die al is ingehaald, dan komt er geen kamer bij.
    Draai los: node --test test/reis-tweede-wijziging.test.js */
 'use strict';
 const test = require('node:test');
@@ -30,7 +33,7 @@ let teller = 0;
 
 function wereld() {
   const huis = (code, price, city) => ({ code, name: 'Huis ' + code, type: 'hotel', city, rooms: [{ id: 'r', name: 'Kamer', price, available: true }, { id: 's', name: 'Suite', price: price + 60, available: true }] });
-  const zaken = [huis('A', 100, 'Porto'), huis('THUIS', 80, 'Ibiza'), { code: 'V', name: 'Verzekeraar V', type: 'verzekeraar' }], vind = c => zaken.find(z => z.code === c);
+  const zaken = [huis('A', 100, 'Porto'), huis('THUIS', 80, 'Ibiza'), huis('L', 90, 'Lyon'), { code: 'V', name: 'Verzekeraar V', type: 'verzekeraar' }], vind = c => zaken.find(z => z.code === c);
   const db = { data: { suppliers: zaken, verblijven: [], reserveringen: [] } }, kern = { db, findSupplier: vind };
   let rij = Promise.resolve();
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => { await null; const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; }));
@@ -44,8 +47,10 @@ function wereld() {
   const goed = r => { assert.ok(r && r.ok, JSON.stringify(r)); return r; }, lucht = kern.lucht, P = kern.reispolis;
   const vlucht = async (m, verkoop) => { const v = goed(lucht.vluchtMaak('t', Object.assign({ nummer: 'X' + (++teller) }, m))).vlucht; goed(await lucht.verkoopZet('t', v.id, Object.assign({ stoelen: 50, prijs: 10000 }, verkoop))); return v.id; };
   const weg = (d, tijd = '10:00') => vlucht({ bestemming: 'Porto', datum: dag(d), tijd }, { aankomst: plek('Porto', { minuten: 120 }) }), thuis = d => vlucht({ soort: 'aankomst', bestemming: 'RTG Airport', datum: dag(d), tijd: '18:00' }, { vertrek: plek('Porto', { plaats: 'Porto', minuten: 120 }) });
+  /* via Lyon, met een nacht ertussen */
+  const via = async (d, tijd = '10:00') => { const een = await vlucht({ bestemming: 'Lyon', datum: dag(d), tijd }, { aankomst: plek('Lyon', { minuten: 120 }) }); return een + '+' + goed(await lucht.eldersMaak('t', { nummer: 'X' + (++teller), bestemming: 'Porto', datum: dag(d + 1), tijd: '10:00', stoelen: 50, prijs: 10000, vertrek: plek('Lyon', { plaats: 'Lyon' }), aankomst: plek('Porto', { minuten: 120 }) })).vluchtId; };
   const kenmerk = id => (id ? V.kenmerk(V.verbinding(db.data.luchthaven, id)) : undefined);
-  const boek = async (id, terug) => goed(await lucht.orderMaak(S, 'Zwaluw', { id, terug, aantal: 1, prijs: terug ? 20000 : 10000, kenmerk: kenmerk(id), terugKenmerk: kenmerk(terug), idem: 'b' + (++teller) })).order.id;
+  const boek = async (id, terug) => goed(await lucht.orderMaak(S, 'Zwaluw', { id, terug, aantal: 1, prijs: 10000 * (id + (terug ? '+' + terug : '')).split('+').length, kenmerk: kenmerk(id), terugKenmerk: kenmerk(terug), idem: 'b' + (++teller) })).order.id;
   const slaap = (code, a, b, roomId = 'r', wie = S) => { const v = goed(kern.verblijfBoek(wie, 'Zwaluw', { supplierCode: code, roomId, aankomst: dag(a), vertrek: dag(b) })).verblijf; goed(kern.verblijfBeslis(vind(code), v.id, 'bevestig')); return v.id; };
   const kijk = async (id, w) => goed(await lucht.orderVoorstel(S, id, Object.assign({ soort: 'verplaats' }, w))).voorstel;
   const doe = async (id, w, kies = r => r.vervang) => { const p = await kijk(id, w); return goed(await lucht.orderWijzig(S, id, Object.assign({ soort: 'verplaats', versie: p.versie, verschil: p.verschil, kenmerk: p.kenmerk, bijkomend: p.gevolgen.bijkomend, idem: 'w' + (++teller), vervang: p.gevolgen.regels.filter(kies).map(r => r.vervang) }, w))); };
@@ -55,7 +60,7 @@ function wereld() {
   const vraag = async orderId => { const k = goed(await P.vraag(S, { orderId })); return goed(await P.vraag(S, { orderId, akkoord: true, versie: k.versie, controle: k.controle })).vraag; };
   const overzicht = async () => { const r = await kern.reisoverzicht(S); assert.deepEqual(r.stil, []); return r.reizen[0]; };
   const kamers = async (id, w) => (await kijk(id, w)).gevolgen.regels.filter(r => r.soort === 'verblijf').map(r => [r.titel, nr(r.van) + '-' + nr(r.tot), r.uitkomst, r.vervang ? r.vervang.titel + ' ' + nr(r.vervang.van) + '-' + nr(r.vervang.tot) : r.uitleg]);
-  return { kern, P, goed, weg, thuis, boek, slaap, kijk, doe, staat, ja, polis, vraag, overzicht, kamers };
+  return { kern, P, goed, weg, via, thuis, boek, db, vind, slaap, kijk, doe, staat, ja, polis, vraag, overzicht, kamers };
 }
 
 test('de kamer schuift een tweede keer op: het lid en de verzekeraar lezen dezelfde kosten', async () => {
@@ -94,6 +99,29 @@ test('eerder naar huis: een kamer van daarna blijft in het overzicht staan, met 
   const w = wereld(), a = await w.weg(2), t = await w.thuis(28), t2 = await w.thuis(20), id = await w.boek(a, t); w.slaap('A', 2, 20); w.slaap('A', 22, 28, 's');
   const zie = async () => (await w.overzicht()).diensten.filter(x => x.soort === 'verblijf').map(x => [x.titel, nr(x.datum), x.signaal]); assert.deepEqual(await zie(), [['Kamer', 2, 'vast'], ['Suite', 22, 'vast']]);
   await w.doe(id, { vluchtId: t2, richting: 'terug' }, () => false); assert.deepEqual(await zie(), [['Kamer', 2, 'vast'], ['Suite', 22, 'let-op']]);
+});
+
+test('van een route met een nacht ertussen naar rechtstreeks: de kamer daar blijft in beeld, en RTG vraagt er niets meer voor aan', async () => {
+  const w = wereld(), via = await w.via(10), recht = await w.weg(11), later = await w.weg(13), via2 = await w.via(10, '14:00'), via3 = await w.via(12), id = await w.boek(via); w.slaap('L', 10, 11); w.slaap('A', 11, 14);
+  const zie = async () => (await w.overzicht()).diensten.filter(d => ['verblijf', 'overstap'].includes(d.soort)).map(d => [d.titel, nr(d.datum), d.signaal, d.uitleg]), LANGS = 'Uw reis gaat hier niet meer langs.', IN_LYON = 'Uw nieuwe reis heeft deze nacht bij de overstap niet meer. Annuleer de kamer.';
+  assert.deepEqual(await zie(), [['Kamer', 10, 'vast', null], ['Kamer', 11, 'vast', null]]); assert.deepEqual(await w.kamers(id, { vluchtId: recht }), [['Kamer', '10-11', 'zelf', IN_LYON], ['Kamer', '11-14', 'klopt', 'Geen gevolg.']]);
+  await w.doe(id, { vluchtId: recht }); assert.deepEqual(await zie(), [['Kamer', 10, 'let-op', LANGS], ['Kamer', 11, 'vast', null]], 'annuleert het lid hem niet, dan leest het dat hier nog');
+  /* en nog een keer opschuiven: voor Lyon vraagt RTG niets aan */
+  assert.deepEqual(await w.kamers(id, { vluchtId: later }), [['Kamer', '10-11', 'zelf', IN_LYON], ['Kamer', '11-14', 'gaat-mee', 'Huis A, Kamer 13-16']]);
+  /* toch weer over Lyon: dezelfde nacht past weer, een andere regelt het lid zelf */
+  assert.deepEqual((await w.kamers(id, { vluchtId: via2 }))[0].slice(0, 3), ['Kamer', '10-11', 'klopt']); assert.deepEqual((await w.kamers(id, { vluchtId: via3 })).find(r => r[1] === '10-11').slice(2), ['zelf', 'Uw nacht bij de overstap valt nu op een andere dag.']);
+  await w.doe(id, { vluchtId: via2 }); assert.deepEqual((await zie())[0], ['Kamer', 10, 'vast', null]); assert.deepEqual(w.staat(), ['r 10-11 bevestigd', 'r 11-14 bevestigd']);
+  /* de kamer hoort weer bij de reis, dus nu schuift hij wel mee */
+  assert.deepEqual((await w.kamers(id, { vluchtId: via3 })).find(r => r[1] === '10-11').slice(2), ['gaat-mee', 'Huis L, Kamer 12-13']);
+});
+
+test('een huis zegt nee op een aanvraag die al is ingehaald: er komt geen kamer naast de nieuwe', async () => {
+  const w = wereld(), a = await w.weg(10), b = await w.weg(11), c = await w.weg(12), id = await w.boek(a), nee = v => w.goed(w.kern.verblijfBeslis(w.vind(v.supplierCode), v.id, 'weiger')), vraagt = van => w.db.data.verblijven.find(v => v.status === 'aangevraagd' && nr(v.aankomst) === van);
+  w.db.data.suppliers.push({ code: 'B', name: 'Huis B', type: 'hotel', city: 'Porto', rooms: [{ id: 'r', name: 'Kamer', price: 100, available: true }] });   // daar kan RTG terecht na een nee
+  w.goed(w.kern.verblijfBoek(S, 'Zwaluw', { supplierCode: 'A', roomId: 'r', aankomst: dag(10), vertrek: dag(13) })); await w.doe(id, { vluchtId: b }); assert.deepEqual(w.staat(), ['r 10-13 aangevraagd', 'r 11-14 aangevraagd']);
+  nee(vraagt(10)); await w.doe(id, { vluchtId: c }); assert.deepEqual(w.staat(), ['r 11-14 aangevraagd', 'r 12-15 aangevraagd']);
+  nee(vraagt(11)); assert.deepEqual(w.staat(), ['r 12-15 aangevraagd']);
+  nee(vraagt(12)); assert.deepEqual([w.staat(), vraagt(12).supplierCode], [['r 12-15 aangevraagd'], 'B'], 'zegt ook dat huis nee, dan zoekt RTG door'); w.ja(); assert.deepEqual(w.staat(), ['r 12-15 bevestigd']);
 });
 
 test('over HTTP: de zaak stelde een andere tijd voor, en dan verschuift de reis nog eens', async () => {

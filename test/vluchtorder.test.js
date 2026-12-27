@@ -411,12 +411,16 @@ test('de visumtaak hangt aan de reis: erbij bij het boeken, mee bij het verplaat
 });
 
 test('valt de agenda even om, dan zet een tweede tik de visumtaak alsnog, en hoort elke reiziger toch dat zijn vlucht niet gaat', async () => {
-  let stuk = true; const taken = [], berichten = [], mag = () => { if (stuk) throw new Error('de agenda ligt eruit'); };
-  const w = wereld({ notify: melding(key => berichten.push(key)) }, { bijBoeking: async (key, b) => { mag(); taken.push([key, b.ref]); return {}; }, bijAnnulering: async () => mag() }), a = await w.vlucht('RT1', 5, '10:00', 5, 10000);
+  let stuk = true; const taken = [], weg = [], berichten = [], mag = () => { if (stuk) throw new Error('de agenda ligt eruit'); };
+  const w = wereld({ notify: melding(key => berichten.push(key)) }, { bijBoeking: async (key, b) => { mag(); taken.push([key, b.ref]); return {}; }, bijAnnulering: async (key, ref) => { mag(); weg.push(ref); } }), a = await w.vlucht('RT1', 5, '10:00', 5, 10000);
   const een = await maak(w, 'x', a, 1, 10000, 'zelfde-tik'); assert.deepEqual([een.ok, taken], [true, []], 'de order staat er'); stuk = false;
   assert.equal((await maak(w, 'x', a, 1, 10000, 'zelfde-tik')).herhaald, true); assert.deepEqual([taken, w.bezet(a.id)], [[['x', een.order.reizigers[0].boekingId]], 1]);
-  assert.equal((await maak(w, 'y', a, 1, 10000)).ok, true); berichten.length = 0; stuk = true;
-  const af = await w.lucht.vluchtStatus('t', a.id, 'geannuleerd'); assert.deepEqual([af.ok, af.gemeld, w.db.data.luchthaven.vluchten.find(v => v.id === a.id).status, berichten.sort()], [true, true, 'geannuleerd', ['x', 'y']]);
+  /* en bij een wijziging: de oude taak gaat eraf en de nieuwe erbij, ook als dat pas bij de tweede tik lukt */
+  const b = await w.vlucht('RT2', 6, '10:00', 5, 10000), eerst = een.order.reizigers[0].boekingId; stuk = true; const wens = { soort: 'verplaats', vluchtId: b.id }, p = (await w.lucht.orderVoorstel(S('x'), een.order.id, wens)).voorstel, tik = () => w.lucht.orderWijzig(S('x'), een.order.id, { ...wens, versie: p.versie, verschil: p.verschil, kenmerk: p.kenmerk, idem: 'zelfde-wijziging' });
+  const om = await tik(), nieuw = om.order.reizigers[0].boekingId; assert.deepEqual([om.ok, om.herhaald, taken.length, weg], [true, undefined, 1, []]); stuk = false;
+  assert.deepEqual([(await tik()).herhaald, taken.slice(1), weg], [true, [['x', nieuw]], [eerst]]); assert.deepEqual([w.bezet(a.id), w.bezet(b.id)], [0, 1]);
+  assert.equal((await maak(w, 'y', a, 1, 10000)).ok, true); assert.equal((await maak(w, 'z', a, 1, 10000)).ok, true); berichten.length = 0; stuk = true;
+  const af = await w.lucht.vluchtStatus('t', a.id, 'geannuleerd'); assert.deepEqual([af.ok, af.gemeld, w.db.data.luchthaven.vluchten.find(v => v.id === a.id).status, berichten.sort()], [true, true, 'geannuleerd', ['y', 'z']]);
 });
 
 test('reisinformatie: grenzen, wat er misging en waar u heen moet', () => {

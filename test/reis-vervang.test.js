@@ -161,7 +161,7 @@ test('een tafel: wie RTG mag vragen; waar geld aan hangt blijft aan het lid', ()
   const w = tafels(), id = w.eet('T1', 10); assert.deepEqual(w.keuzes(id, 11), ['T1', 'T2'], 'geen aanbetaling, niet dicht of verborgen, zelfde soort en plaats, en plek genoeg');
   assert.deepEqual(w.h.opties('lid', id, D(11))[0], { keuze: 'T1', titel: 'Eten T1, tafel voor 2', van: D(11), tijd: '20:00', totaal: 0, was: 0, rang: 0 }); assert.deepEqual(w.keuzes(w.eet('T2', 10), 11), ['T2', 'T1'], 'het eigen adres eerst');
   assert.equal(w.keuzes(id, 0).length, 2, 'vandaag kan nog'); assert.deepEqual(w.keuzes(id, -1), []); for (const d of ['morgen', undefined, '2099-1-1']) assert.deepEqual(w.h.opties('lid', id, d), [], String(d)); assert.deepEqual(w.h.opties('ander', id, D(11)), []);
-  w.eet('T2', 11, { personen: 3 }); assert.deepEqual(w.keuzes(id, 11), ['T1'], 'T2 zit vol');
+  w.eet('T2', 11, { personen: 3, customerKey: 'ander' }); assert.deepEqual(w.keuzes(id, 11), ['T1'], 'T2 zit vol');
   for (const m of [{ aanbetalingCenten: 500 }, { perDirect: true, lastMinute: false }]) assert.deepEqual(w.keuzes(w.eet('T1', 10, m), 11), [], JSON.stringify(m)); assert.deepEqual(w.keuzes(w.eet('T1', 10, { aanbetalingCenten: 0 }), 11), ['T1']);
   assert.equal(tafels(['Ta', 'Tb', 'Tc'].map(code => ({ code, type: 'restaurant', city: 'Porto', tables: [{ seats: 4 }] }))).keuzes('r1', 11).length, 0, 'een onbekende reservering'); const veel = tafels(['Ta', 'Tb', 'Tc'].map(code => ({ code, type: 'restaurant', city: 'Porto', tables: [{ seats: 4 }] }))); assert.equal(veel.keuzes(veel.eet('T1', 10), 11).length, 4);
   w.db.data.suppliers.shift(); assert.deepEqual(w.keuzes(id, 11), []);
@@ -184,6 +184,26 @@ test('neemt het lid de andere tijd aan die de zaak voorstelt, dan vervalt de oud
     assert.ok(uit.tegenvoorstelAntwoord('lid', nieuw, antwoord).ok); assert.deepEqual(w.staat(), staat);
     assert.deepEqual([w.op(oud).status, w.op(nieuw).status, w.op(nieuw).tijd], antwoord ? ['geannuleerd', 'bevestigd', '21:30'] : ['bevestigd', 'geannuleerd', '21:30']);
   }
+});
+test('heeft het lid op dat moment al een tafel, dan zoekt RTG er geen tweede bij', () => {
+  /* elke avond eten: schuift de reis een dag op, dan staat er voor de volgende avond al een */
+  const w = tafels(), id = w.eet('T1', 10), elders = w.eet('T6', 11, { tijd: '18:01' }); assert.deepEqual(w.keuzes(id, 11), [], 'ook niet bij een andere zaak, en ook niet binnen twee uur');
+  assert.deepEqual(w.vraag(id, 'T1', 11), { status: 409, error: 'Deze tafel is intussen niet meer vrij.', staat: true }); assert.deepEqual(w.keuzes(id, 12), ['T1', 'T2'], 'een dag later wel');
+  w.op(elders).tijd = '18:00'; assert.deepEqual(w.keuzes(id, 11), ['T1', 'T2'], 'twee uur ertussen is een andere maaltijd'); w.op(elders).tijd = '21:59'; assert.deepEqual(w.keuzes(id, 11), []); w.op(elders).tijd = '22:00'; assert.equal(w.keuzes(id, 11).length, 2);
+  w.op(elders).tijd = '20:00'; for (const s of ['geannuleerd', 'geweigerd', 'verlopen']) { w.op(elders).status = s; assert.equal(w.keuzes(id, 11).length, 2, s); } w.op(elders).status = 'aangevraagd'; assert.deepEqual(w.keuzes(id, 11), []); w.op(elders).customerKey = 'ander'; assert.equal(w.keuzes(id, 11).length, 2, 'andermans tafel telt niet');
+  /* had het lid er twee op hetzelfde moment, dan schuiven ze samen op; en de lopende aanvraag voor deze tafel zelf telt niet */
+  const t = tafels(), een = t.eet('T1', 10), twee = t.eet('T2', 10, { tijd: '20:30' }); assert.ok(t.vraag(een, 'T1', 11).ok); assert.deepEqual([t.keuzes(een, 11), t.keuzes(twee, 11)], [['T1', 'T2'], ['T2', 'T1']]);
+  const derde = t.eet('T1', 9); assert.deepEqual(t.keuzes(derde, 11), [], 'maar een tafel van een andere avond komt er niet bij');
+  /* na een nee zoekt RTG ook niet door naast iets dat het lid intussen zelf regelde */
+  const z = tafels(), oud = z.eet('T1', 10), n = z.vraag(oud, 'T1', 11).id; z.eet('T6', 11); z.besluit(n, 'geweigerd'); assert.deepEqual([z.staat(), z.berichten], [['T1 bevestigd', 'T6 bevestigd'], ['We vonden geen andere tafel. Uw oude reservering bij Eten T1 staat er nog; pas die zelf aan.']]);
+});
+test('schoof de reis nog eens op, dan vraagt RTG na een nee niets naast de nieuwe aanvraag', () => {
+  /* eerst zei de zaak nee op 10-13; RTG vroeg 11-14; de reis schoof weer op en RTG vroeg 12-15 */
+  const w = hotels(), zelf = () => w.berichten.filter(b => /RTG heeft/.test(b[1])).length, eerst = w.slaap('A', 'r1', 10, 13, { wacht: true }), een = w.vraag(eerst, 'A:r1', 11, 14).id; w.op(eerst).status = 'geweigerd'; const twee = w.vraag(een, 'A:r2', 12, 15).id; assert.equal(w.op(twee).vervangt, een);
+  w.besluit(een, 'weiger'); assert.deepEqual([w.staat(), zelf()], [['A:r2 aangevraagd'], 0], 'twee huizen die allebei ja zeggen kosten het lid twee keer geld');
+  w.besluit(twee, 'weiger'); assert.deepEqual(w.staat(), ['A:r1 aangevraagd'], 'zegt ook die nee, dan zoekt RTG weer door'); assert.deepEqual([w.db.data.verblijven.find(v => v.status === 'aangevraagd').aankomst, zelf()], [D(12), 1]);
+  const t = tafels(), start = t.eet('T1', 10, { wacht: true }), a = t.vraag(start, 'T1', 11).id; t.op(start).status = 'geweigerd'; const b = t.vraag(a, 'T1', 12).id; assert.equal(t.op(b).vervangt, a);
+  t.besluit(a, 'geweigerd'); assert.deepEqual([t.staat(), t.berichten], [['T1 aangevraagd'], []]); t.besluit(b, 'geweigerd'); assert.deepEqual([t.staat(), t.db.data.reserveringen.at(-1).datum], [['T2 aangevraagd'], D(12)]);
 });
 test('ligt er een voorstel van de zaak, dan staat die tafel er nog tot het verloopt, en zoekt RTG op uw eigen tijd', () => {
   /* de zaak stelde half tien voor; u vroeg acht uur */

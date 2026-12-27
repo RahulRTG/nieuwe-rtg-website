@@ -112,7 +112,10 @@ module.exports = (ctx) => {
   function gevolgVan(l, key, o, p) {
     const terug = p.soort === 'verplaats' && !raaktHeen(p);
     const tijden = vb => (vb ? reistijden(vb, ctx.stadVan) : null), van = id => tijden(V.verbinding(l, id));
-    const w = { orderId: o.id, versie: o.versie, boekingen: R.boekingen(o), aantal: blijven(o, p), verschil: p.verschil, terug, reisdag: (van(o.heen) || {}).datum,
+    /* Nachten bij een overstap waar deze reis eerder langs ging, en nu niet meer. */
+    const nog = [o.heen, o.terug].flatMap(id => (id && van(id) ? van(id).overnacht : [])), zelfde = (a, b) => V.norm(a.plaats) === V.norm(b.plaats) && a.van < b.tot && a.tot > b.van;
+    const ging = o.historie.flatMap(h => h.over || []).map(s => Object.assign({}, s, { plaats: ctx.stadVan(s.plaats) })).filter(s => s.van < s.tot && !nog.some(n => zelfde(n, s)));
+    const w = { orderId: o.id, versie: o.versie, boekingen: R.boekingen(o), aantal: blijven(o, p), verschil: p.verschil, terug, ging, reisdag: (van(o.heen) || {}).datum,
       oud: van(terug ? o.terug : o.heen), nieuw: tijden(p.naar), retour: o.terug && !terug ? van(o.terug) : null };
     if (p.soort === 'reiziger-weg') return () => ctx.minder(key, Object.assign(w, { nieuw: w.oud }));
     return () => (p.soort === 'verplaats' || p.soort === 'annuleer' ? ctx.gevolgen(key, w) : { regels: [], bijkomend: 0, stil: [] });

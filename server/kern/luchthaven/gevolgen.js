@@ -22,7 +22,7 @@
 
 const V = require('./verbinding');
 const B = require('./verbinding-beeld');
-const { weeg, schuif, haalbaar, sluitAan, moment, landt, slaapt, plus } = require('./gevolgen-weeg');
+const { weeg, weegOverstap, schuif, haalbaar, sluitAan, moment, landt, slaapt, plus } = require('./gevolgen-weeg');
 const { weegTerug } = require('./gevolgen-terug');
 const NA_DAGEN = 14;
 const RANG = { zelf: 0, keuze: 1, 'gaat-mee': 2, nakijken: 3, klopt: 4 };
@@ -36,6 +36,9 @@ module.exports = (ctx) => {
      die al voor een ander deel van het gezelschap klaarstaat (`vergeven`), telt niet.
      In de eerste ronde (`eigen`) krijgt alleen wie zijn eigen kamer kan houden er een. */
   function metVervanger(key, x, w, weging, vast, voor, vergeven, eigen) {
+    /* Een kamer bij een overstap die er al niet meer was: daar vraagt RTG niets voor aan. */
+    const oudeStop = x.soort === 'verblijf' && w.nieuw && weegOverstap(x, Object.assign({}, w.oud, { overnacht: w.ging }), w.nieuw);
+    if (oudeStop) return { uitkomst: oudeStop.uitkomst, uitleg: oudeStop.uitleg };
     const { wens, ...rij } = weging(x, w.oud, w.nieuw, vast, voor), h = w.nieuw && herstelVan(x.soort);
     if (!h) return rij;
     const naar = o => ({ soort: x.soort, kenmerk: x.kenmerk, keuze: o.keuze, titel: o.titel, van: o.van, tot: o.tot || null, tijd: o.tijd || null, totaal: o.totaal, was: o.was });
@@ -74,7 +77,7 @@ module.exports = (ctx) => {
   }
 
   /* `w` is de wijziging: { orderId, versie, boekingen, aantal, oud, nieuw, terug,
-     retour, verschil, reisdag }. `oud` en `nieuw` zijn de tijden van de richting die
+     retour, verschil, reisdag, ging }. `oud` en `nieuw` zijn de tijden van de richting die
      verandert (`terug`: de terugreis), `retour` die van de terugreis die blijft.
      `boekingen` zijn haar eigen vluchtboekingen; die staan ook in de bronnen en
      horen niet als gevolg van zichzelf terug te komen. */

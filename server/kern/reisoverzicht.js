@@ -8,8 +8,8 @@
    WAT BIJ DE REIS HOORT wordt afgeleid: een boeking in de stad waar u landt, van
    de vliegdag tot de terugreis (zonder terugreis: veertien dagen), en wat bij een
    overstap hoort, ook als het lid die zelf boekte. Schoof de reis op, dan hoort wat
-   bleef staan er nog bij: de order weet op welke dagen hij eerder ging. Er staat
-   bij wat er niet past.
+   bleef staan er nog bij: de order weet op welke dagen hij eerder ging, en langs
+   welke plaatsen. Er staat bij wat er niet past (./reisoverzicht-vlucht).
 
    ALLES SAMEN is wat doorgaat. Een zaak die nee zei telt niet mee, een rit die
    is geannuleerd kost wat het annuleren kostte, en van een kamer en haar
@@ -29,7 +29,7 @@ const signaal = s => (s === 'geweigerd' ? 'let-op' : ['aangevraagd', 'tegenvoors
 const NAAM = { aangevraagd: 'wacht op de zaak', tegenvoorstel: 'de zaak stelt deze tijd voor', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet' };
 
 const { tegenvoorstelVerlopen } = require('./reservering/capaciteit');
-const { plaats, eersteNacht, raam, overstappen, overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');
+const { bijReis, overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');
 /* Een voorstel van de zaak waar niemand op tijd ja op zei, is een nee. */
 const tafel = r => (tegenvoorstelVerlopen(r) ? Object.assign({}, r, { status: 'geweigerd', tijd: r.gevraagdeTijd || r.tijd }) : r);
 
@@ -64,24 +64,7 @@ function maakReisoverzicht({ kern }) {
   const vervoerRij = d => ({ soort: d.soort, id: d.id, titel: d.titel + (d.van ? ' · ' + d.van + ' → ' + d.naar : ''), at: d.vertrekAt, stand: d.stand, signaal: d.past ? d.signaal : 'let-op',
     code: d.code || null, wie: d.code ? zaak(d.code).name || d.wie : d.wie || null, bedrag: d.soort === 'zelf' && !d.betaling ? 0 : d.prijs, bron: d.bron || null, betaald: d.betaald, betaling: d.betaling || null, terug: d.terug || null, uitleg: d.uitleg || null, anders: [] });
 
-  const stadVan = p => (kern.lucht.stadVan ? kern.lucht.stadVan(p) : p);
-  const langs = (o, x) => overstappen(o).filter(s => plaats(stadVan(s.s.plaats)) === plaats(x.stad));
-  /* Bij welke reis hoort deze boeking? Eerst een overstap op precies die dagen,
-     dan de laatste vlucht ernaartoe, dan een reis die er eerder langs ging. */
-  function eigenaar(orders, x) {
-    const binnen = o => { const r = raam(o); return x.datum >= r.van && x.datum <= r.tot; }, op = o => (o.vlucht.datum <= x.datum ? 1 : 0);
-    return orders.find(o => langs(o, x).some(s => x.datum >= s.van && x.datum <= s.tot)) ||
-      orders.filter(o => plaats(stadVan(o.vlucht.bestemming)) === plaats(x.stad) && binnen(o)).sort((a, b) => op(b) - op(a) || b.vlucht.datum.localeCompare(a.vlucht.datum))[0] ||
-      orders.find(o => binnen(o) && langs(o, x).length);
-  }
-  /* Past een boeking nog bij de tijden van nu? */
-  function pastBij(o, x) {
-    const over = langs(o, x), eerste = eersteNacht(o);
-    if (over.length) return over.some(s => x.datum <= s.tot && (x.tot || x.datum) >= s.van) ? null : 'Dit valt niet op de dagen van uw overstap.';
-    if (x.soort === 'verblijf' && x.tot <= eerste) return 'Dit verblijf is voorbij voordat u er bent.';
-    if (x.soort !== 'verblijf' && x.datum < o.vlucht.datum) return 'Op deze dag bent u er nog niet.';
-    return o.terug && (x.soort === 'verblijf' ? x.datum >= o.terug.datum : x.datum > o.terug.datum) ? 'Op deze dag bent u al vertrokken.' : null;
-  }
+  const stadVan = p => (kern.lucht.stadVan ? kern.lucht.stadVan(p) : p), { eigenaar, pastBij } = bijReis(stadVan);
 
   async function reisoverzicht(sess) {
     const key = sess.key, orders = (await kern.lucht.mijnOrders(key, true)).orders.filter(o => o.status !== 'geannuleerd' && o.vlucht);

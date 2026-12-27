@@ -111,6 +111,9 @@ module.exports = (ctx, { boek, annuleer }) => {
       else if (weg.error) meld('Uw nieuwe kamer is bevestigd, maar ' + oud.supplierName + ' staat ook nog. Bel dat huis om die te annuleren.');
       return;
     }
+    /* Schoof de reis intussen nog eens op, dan loopt er voor deze kamer al een nieuwe
+       aanvraag. Vroeg RTG er een naast, dan zeiden er straks twee huizen ja. */
+    if (aanvragen(n.id).length) return;
     const geweigerd = (n.vervangGeweigerd || []).concat(n.supplierCode + ':' + n.roomId);
     for (const o of zoek(oud, n.aankomst, n.vertrek, geweigerd).filter(x => x.totaal <= n.vervangMax)) {
       if (plaatsNieuw(oud, { key: oud.customerKey, tier: oud.tier }, o, n.vervangMax, geweigerd).ok)

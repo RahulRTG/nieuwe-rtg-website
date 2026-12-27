@@ -227,3 +227,30 @@ test('net na middernacht dragen nummer, datum, vervaldag en creditnota dezelfde 
     } finally { t.mock.timers.reset(); }
   }
 });
+/* De lijst van een zaak hield op bij de nieuwste 500, en elke kassabon is een factuur: bij een drukke zaak was een open
+   factuur na een week nergens meer te vinden, en de omzet erboven telde er 500 (tot 27 december 2026). */
+test('een open factuur, geld terug en wat net is afgeboekt blijven in de lijst, hoe oud ook; de tellers tellen alles', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-02T10:00:00.000Z') });
+  const a = wereld(), boek = (o) => a.k.vind(a.k.boek({ verkoperCode: 'S', koper: { naam: 'Klant' }, regels: [{ omschrijving: 'x', aantal: 1, stuk: 121, btw: 21 }], ...o }).factuur.id);
+  const terug = boek({ methode: 'factuur', betaald: true }), betaald = boek({ methode: 'factuur', betaald: true }), afgeboekt = boek({ methode: 'factuur' });
+  assert.equal(a.k.crediteerInBundel((() => { const b = { ...a.body, factuurId: terug.id, creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum: '2026-12-01' };
+    return { ...b, akkoord: true, bronVersie: a.k.creditnotaVoorbeeld(b).bronVersie }; })()).ok, true);
+  t.mock.timers.setTime(Date.parse('2026-12-20T10:00:00.000Z'));
+  for (let i = 0; i < 520; i++) boek({ methode: 'pin' });
+  const in500 = () => a.k.voorSupplier('S'), staat = (f) => in500().verkocht.some((x) => x.id === f.id);
+  assert.deepEqual([staat(a.f), staat(terug), staat(betaald), staat(afgeboekt)], [true, true, false, true], 'open en geld terug wel, lang geleden betaald niet');
+  const r = in500();
+  assert.deepEqual(r.verkocht.map((f) => f.at), r.verkocht.map((f) => f.at).slice().sort().reverse(), 'nieuwste eerst, zoals altijd');
+  assert.deepEqual(r.verkocht.slice(-3).map((f) => f.id), [afgeboekt.id, terug.id, a.f.id]);
+  assert.deepEqual([r.stats.verkocht, r.stats.omzet, r.stats.btwAfdracht], [525, 524 * 121 - 121, 524 * 21 - 21], 'vijf losse stukken en 520 bonnen');
+
+  /* Wie net op Betaald drukte, moet het nog kunnen terugdraaien. Na een week is hij afgehandeld. */
+  assert.equal(a.k.factuurBetaald(afgeboekt.id, 'S', true).ok, true);
+  assert.equal(staat(afgeboekt), true, 'net afgeboekt staat er nog');
+  t.mock.timers.setTime(Date.parse('2026-12-28T10:00:01.000Z'));
+  assert.equal(staat(afgeboekt), false);
+  /* Bij de koper hetzelfde: zijn open rekening zakt niet weg onder zijn andere inkoop. */
+  for (let i = 0; i < 501; i++) boek({ koper: { supplierCode: 'K', naam: 'Koper' }, methode: 'pin' });
+  assert.equal(a.k.voorSupplier('K').gekocht.some((x) => x.id === a.f.id), true);
+  assert.equal(a.k.voorSupplier('K').stats.gekocht, 502);
+});

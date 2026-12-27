@@ -36,13 +36,19 @@ module.exports = (ctx) => {
   }
   function vind(id) { return lees().facturen.find(f => f.id === id) || null; }
 
-  // Alle facturen van een leverancier: als verkoper (uitgaand) en als koper (inkomend).
+  /* De nieuwste 500, en van wat ouder is alleen waar nog iets mee moet: een open factuur, geld dat terug moet,
+     en wat deze week is afgeboekt (een vergissing is dan te herstellen). Elke kassabon is een factuur: bij een
+     drukke zaak zakt een factuur op rekening anders binnen een week uit de lijst. */
+  function inLijst(rijen, limit) {
+    const n = limit || 500, week = new Date(Date.parse(nu()) - 7 * 86400000).toISOString();
+    return rijen.filter((f, i) => i < n || f.betaald === false || (f.betaaldAt > week && (!f.methode || f.methode === 'factuur'))).map(publiek);
+  }
+  // De facturen van een zaak: als verkoper (uitgaand) en als koper (inkomend). De tellers gaan over alles.
   function voorSupplier(code, limit) {
-    const alle = lees().facturen;
-    const verkocht = alle.filter(f => f.verkoper.code === code).slice(0, limit || 500).map(publiek);
-    const gekocht = alle.filter(f => f.koper.supplierCode === code).slice(0, limit || 500).map(publiek);
-    const omzet = verkocht.reduce((n, f) => n + f.totaal, 0);
-    return { verkocht, gekocht, stats: { verkocht: verkocht.length, gekocht: gekocht.length, omzet: rond(omzet), btwAfdracht: rond(verkocht.reduce((n, f) => n + (alle.find(x => x.id === f.id).btwBedrag), 0)) } };
+    const alle = lees().facturen, som = (rijen, veld) => rond(rijen.reduce((n, f) => n + (f[veld] || 0), 0));
+    const uit = alle.filter(f => f.verkoper.code === code), inkoop = alle.filter(f => f.koper.supplierCode === code);
+    return { verkocht: inLijst(uit, limit), gekocht: inLijst(inkoop, limit),
+      stats: { verkocht: uit.length, gekocht: inkoop.length, omzet: som(uit, 'totaal'), btwAfdracht: som(uit, 'btwBedrag') } };
   }
   // Alle facturen van een lid (als koper).
   function voorLid(key, limit) {

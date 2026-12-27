@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1268,
-  "verschillendeNamen": 762,
-  "namenInMeerDomeinen": 139,
-  "woordenMetMeerBetekenissen": 120,
-  "betekenissenTotaal": 456,
+  "catalogi": 1280,
+  "verschillendeNamen": 770,
+  "namenInMeerDomeinen": 141,
+  "woordenMetMeerBetekenissen": 122,
+  "betekenissenTotaal": 461,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
-  "dubbelingen": 36,
+  "dubbelingen": 37,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -442,6 +442,21 @@
       ]
     },
     {
+      "naam": "RANG",
+      "betekenissenVanDitWoord": 8,
+      "waar": [
+        "server/bedrijf/service.js",
+        "server/kern/vonk/halfweg.js"
+      ],
+      "leden": 4,
+      "voorbeeld": [
+        "kritiek",
+        "hoog",
+        "normaal",
+        "laag"
+      ]
+    },
+    {
       "naam": "STANDEN",
       "betekenissenVanDitWoord": 20,
       "waar": [
@@ -458,7 +473,7 @@
     },
     {
       "naam": "VELDEN",
-      "betekenissenVanDitWoord": 13,
+      "betekenissenVanDitWoord": 14,
       "waar": [
         "server/kern/beleidsmotor/index.js",
         "server/kern/leerhuis/schaduw.js"
@@ -573,7 +588,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 263,
+  "dubbelingenZonderNaam": 273,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -1718,8 +1733,8 @@
     },
     {
       "naam": "VELDEN",
-      "domeinen": 14,
-      "betekenissen": 13,
+      "domeinen": 15,
+      "betekenissen": 14,
       "hoogsteOverlap": 0.75,
       "soort": "gemengd",
       "waar": [
@@ -1830,6 +1845,17 @@
             "bezittingen",
             "afspraken",
             "dossier"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/leverancier/meldingvergeten.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "title",
+            "body",
+            "text"
           ]
         },
         {
@@ -2411,6 +2437,108 @@
       ]
     },
     {
+      "naam": "RANG",
+      "domeinen": 9,
+      "betekenissen": 8,
+      "hoogsteOverlap": 0.4,
+      "soort": "gemengd",
+      "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/service.js",
+            "server/kern/vonk/halfweg.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "kritiek",
+            "hoog",
+            "normaal",
+            "laag"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/bankregie/index.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "partner",
+            "hybride",
+            "eigen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/bedrijfsmaat/projecties.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "guest",
+            "rtg",
+            "lifestyle",
+            "business"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/bevoegdheid/lijst.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "betaalinstelling",
+            "elektronischgeldinstelling",
+            "bank"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/herkomst.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "behandelaar",
+            "apparaat",
+            "zelf",
+            "afgeleid"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/levenslijn/fasen.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "komt",
+            "geweest",
+            "nvt"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/onderneming/regie.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "mens",
+            "na-termijn",
+            "automatisch"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/wereldkern.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "incident",
+            "aandacht",
+            "actief",
+            "gezond"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "CATEGORIEEN",
       "domeinen": 8,
       "betekenissen": 8,
@@ -2718,106 +2846,6 @@
             "restaurant",
             "discotheek",
             "sportkantine"
-          ]
-        }
-      ]
-    },
-    {
-      "naam": "RANG",
-      "domeinen": 8,
-      "betekenissen": 8,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/bankregie/index.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "partner",
-            "hybride",
-            "eigen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bedrijfsmaat/projecties.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "guest",
-            "rtg",
-            "lifestyle",
-            "business"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bevoegdheid/lijst.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "betaalinstelling",
-            "elektronischgeldinstelling",
-            "bank"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/herkomst.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "behandelaar",
-            "apparaat",
-            "zelf",
-            "afgeleid"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/levenslijn/fasen.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "komt",
-            "geweest",
-            "nvt"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/onderneming/regie.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "mens",
-            "na-termijn",
-            "automatisch"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/vonk/halfweg.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "laag",
-            "midden",
-            "hoog"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/wereldkern.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "incident",
-            "aandacht",
-            "actief",
-            "gezond"
           ]
         }
       ]
@@ -3845,5 +3873,5 @@
       ]
     }
   ],
-  "bestanden": 5234
+  "bestanden": 5352
 }

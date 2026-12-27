@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-21T07:28:09.227Z",
-   "commit": "bb45999a2",
+   "op": "2026-12-27T14:06:55.363Z",
+   "commit": "bd0c088603",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -87,7 +87,11 @@
      "server/bedrijf/contractbeeld.js",
      "server/bedrijf/contractklok.js",
      "server/bedrijf/deuren.js",
+     "server/bedrijf/eerstvast.js",
+     "server/bedrijf/entiteitbeeld.js",
+     "server/bedrijf/entiteitbetaalkeur.js",
      "server/bedrijf/entiteitbetaling.js",
+     "server/bedrijf/entiteitkoppeling.js",
      "server/bedrijf/experience-commit.js",
      "server/bedrijf/experience.js",
      "server/bedrijf/gebeurtenis-lezen.js",
@@ -194,6 +198,8 @@
      "server/bedrijf/waarom.js",
      "server/bedrijf/werkruimte.js",
      "server/bedrijf/wieis.js",
+     "server/bedrijf/zaakafdelingen.js",
+     "server/bedrijf/zaakketen.js",
      "server/bedrijf/zaakregie.js",
      "server/bedrijf/zaakwerk.js",
      "server/betaal-connect.js",
@@ -268,6 +274,7 @@
      "server/config/turn-adres.js",
      "server/config/turn-credential.js",
      "server/config/turn.js",
+     "server/config/werkos-vrijgave.js",
      "server/db/afsluiten.js",
      "server/db/audit-compat.js",
      "server/db/audit-ingang.js",
@@ -531,6 +538,7 @@
      "server/kern/agenda-pro.js",
      "server/kern/agenda-samenstelling.js",
      "server/kern/agenda-taal.js",
+     "server/kern/agenda-vergeten.js",
      "server/kern/agenda.js",
      "server/kern/agendatijd.js",
      "server/kern/agent-rooster.js",
@@ -667,6 +675,7 @@
      "server/kern/assets/aanvraag.js",
      "server/kern/assets/gebruik.js",
      "server/kern/assets/kantoor.js",
+     "server/kern/assets/vergeten.js",
      "server/kern/assets/winkel.js",
      "server/kern/atelier/aiwerk.js",
      "server/kern/atelier/bank.js",
@@ -782,6 +791,7 @@
      "server/kern/beraad/zicht.js",
      "server/kern/berichten/ai.js",
      "server/kern/berichten/index.js",
+     "server/kern/berichten/vergeten.js",
      "server/kern/beroepenbieb/data.js",
      "server/kern/beroepenbieb/index.js",
      "server/kern/beschermstand-lijst.js",
@@ -962,6 +972,7 @@
      "server/kern/carriereledger/index.js",
      "server/kern/carriereledger/projectie.js",
      "server/kern/carriereledger/regels.js",
+     "server/kern/carriereledger/vergeten.js",
      "server/kern/checklijst.js",
      "server/kern/civilis/contract.js",
      "server/kern/clamd.js",
@@ -969,6 +980,7 @@
      "server/kern/clips-lezers.js",
      "server/kern/clips-signaal.js",
      "server/kern/clips-studio.js",
+     "server/kern/clips-vergeten.js",
      "server/kern/clips.js",
      "server/kern/clubs.js",
      "server/kern/clubs/fitclub.js",
@@ -1151,6 +1163,7 @@
      "server/kern/concern/aanname.js",
      "server/kern/concern/bedrijfsprofiel.js",
      "server/kern/concern/bron.js",
+     "server/kern/concern/buiten.js",
      "server/kern/concern/discovery.js",
      "server/kern/concern/duiding.js",
      "server/kern/concern/employment-lezing.js",
@@ -1177,6 +1190,7 @@
      "server/kern/concern/verandering.js",
      "server/kern/concern/vestiging-voorstel.js",
      "server/kern/concern/vestiging.js",
+     "server/kern/concern/vestigingzaak.js",
      "server/kern/concern/voorstel.js",
      "server/kern/connect/bron-leerstof.js",
      "server/kern/connect/bron-lokaal.js",
@@ -1195,6 +1209,7 @@
      "server/kern/connect/opslag.js",
      "server/kern/connect/portfolio.js",
      "server/kern/connect/tredenlijst.js",
+     "server/kern/connect/vergeten.js",
      "server/kern/connect/verwijzing.js",
      "server/kern/connect/werkbij.js",
      "server/kern/connect/werkwoordlijst.js",
@@ -1214,6 +1229,7 @@
      "server/kern/connection-projection.js",
      "server/kern/connection-state-rendezvous.js",
      "server/kern/connection-state-vonk.js",
+     "server/kern/connection-vergeten.js",
      "server/kern/consent-lezers.js",
      "server/kern/consent-register-grens.js",
      "server/kern/consent-register.js",
@@ -1255,6 +1271,7 @@
      "server/kern/directpay/verzoek.js",
      "server/kern/document-capability.js",
      "server/kern/document-contracten.js",
+     "server/kern/doelen-plan.js",
      "server/kern/doelen.js",
      "server/kern/doorgeefjournaal.js",
      "server/kern/doorgeefjournaal/inzage.js",
@@ -1284,18 +1301,22 @@
      "server/kern/eigenaarherstel-meldingen.js",
      "server/kern/eigenaarherstel.js",
      "server/kern/eigencollectie.js",
+     "server/kern/eigenslot.js",
      "server/kern/eigentransactie.js",
+     "server/kern/eigenvak.js",
      "server/kern/elkesessie.js",
      "server/kern/envelop-identiteit.js",
      "server/kern/envelop.js",
      "server/kern/ervaring.js",
      "server/kern/ervaring/afgerond.js",
+     "server/kern/ervaring/beoordelingen.js",
      "server/kern/ervaring/leden/annuleren.js",
      "server/kern/ervaring/leden/index.js",
      "server/kern/ervaring/leden/punten-plafond.js",
      "server/kern/ervaring/leden/punten-tegoed.js",
      "server/kern/ervaring/leden/punten.js",
      "server/kern/ervaring/leden/spaarpot.js",
+     "server/kern/ervaring/leden/splitsen-vergeten.js",
      "server/kern/ervaring/leden/waardering.js",
      "server/kern/ervaring/leden/wachtlijst.js",
      "server/kern/ervaring/rating.js",
@@ -1362,11 +1383,18 @@
      "server/kern/facturatie/betaalregeling.js",
      "server/kern/facturatie/btw.js",
      "server/kern/facturatie/creditnota.js",
+     "server/kern/facturatie/getallen.js",
      "server/kern/facturatie/herinnering.js",
+     "server/kern/facturatie/koperopgave.js",
      "server/kern/facturatie/loket.js",
      "server/kern/facturatie/motor.js",
+     "server/kern/facturatie/opdracht.js",
      "server/kern/facturatie/plan.js",
      "server/kern/facturatie/posten.js",
+     "server/kern/facturatie/seinen.js",
+     "server/kern/facturatie/stand.js",
+     "server/kern/facturatie/twijfel.js",
+     "server/kern/facturatie/zonderbtw.js",
      "server/kern/factuur.js",
      "server/kern/factuur/pdf.js",
      "server/kern/factuurcorrectie-gronden.js",
@@ -1489,6 +1517,7 @@
      "server/kern/gast/verdeling.js",
      "server/kern/gast/verzoek.js",
      "server/kern/gastzorg-profiel.js",
+     "server/kern/gastzorg-vergeten.js",
      "server/kern/gastzorg.js",
      "server/kern/gebouw-demo.js",
      "server/kern/gebouw-overzicht.js",
@@ -1555,6 +1584,7 @@
      "server/kern/handelingsklasse/omkeerbaar.js",
      "server/kern/handelingsklasse/risico.js",
      "server/kern/handelsketen.js",
+     "server/kern/handelsketen/factuur.js",
      "server/kern/handelsketen/ingangen.js",
      "server/kern/handelsketen/regels.js",
      "server/kern/handelsregelbronnen.js",
@@ -1608,6 +1638,7 @@
      "server/kern/horeca/stappen.js",
      "server/kern/horeca/teruggave.js",
      "server/kern/horeca/verdeling.js",
+     "server/kern/horeca/vergeten.js",
      "server/kern/horeca/werklijst-bronnen.js",
      "server/kern/horeca/werklijst.js",
      "server/kern/horeca/wijk-antwoord.js",
@@ -1642,11 +1673,13 @@
      "server/kern/identiteit/demo-inlog.js",
      "server/kern/identiteit/doelen.js",
      "server/kern/identiteit/doelpoort.js",
+     "server/kern/identiteit/eigenuitvoer.js",
      "server/kern/identiteit/gegevensbewaring.js",
      "server/kern/identiteit/gegevenskaart.js",
      "server/kern/identiteit/gegevenspeiling.js",
      "server/kern/identiteit/gegevenssoorten.js",
      "server/kern/identiteit/gegevenstermijn.js",
+     "server/kern/identiteit/gegevensuitvoer.js",
      "server/kern/identiteit/gegevenswoorden.js",
      "server/kern/identiteit/herbevestiging.js",
      "server/kern/identiteit/inlogherkomst.js",
@@ -1778,6 +1811,7 @@
      "server/kern/keuken/voorraad.js",
      "server/kern/kijken.js",
      "server/kern/klantenboek.js",
+     "server/kern/kleinaantal.js",
      "server/kern/kletspraat/dagbeeld.js",
      "server/kern/kletspraat/gesprek.js",
      "server/kern/kletspraat/index.js",
@@ -1921,12 +1955,14 @@
      "server/kern/leren/projecten-plan.js",
      "server/kern/leren/projecten.js",
      "server/kern/leren/schrijven.js",
+     "server/kern/leren/vergeten.js",
      "server/kern/lesmaker-demo.js",
      "server/kern/lesmaker.js",
      "server/kern/levensband/banden.js",
      "server/kern/levensband/delen.js",
      "server/kern/levensband/index.js",
      "server/kern/levensband/inzage.js",
+     "server/kern/levensband/vergeten.js",
      "server/kern/levensbeleid/index.js",
      "server/kern/levensdossier/index.js",
      "server/kern/levensdossier/velden.js",
@@ -1955,9 +1991,12 @@
      "server/kern/leverancier/bezorgregel.js",
      "server/kern/leverancier/gastcontact.js",
      "server/kern/leverancier/logboekzicht.js",
+     "server/kern/leverancier/meldingvergeten.js",
      "server/kern/leverancier/personeelzicht.js",
      "server/kern/leverancier/state.js",
      "server/kern/leverancier/talent.js",
+     "server/kern/leverancier/volgers.js",
+     "server/kern/leverancier/werklijst-vergeten.js",
      "server/kern/leverancier/zaak.js",
      "server/kern/library/agreements.js",
      "server/kern/library/editions.js",
@@ -1994,6 +2033,7 @@
      "server/kern/lidboard/talen.js",
      "server/kern/lidboard/werkbeleid.js",
      "server/kern/lidmaatschap.js",
+     "server/kern/lidweg.js",
      "server/kern/life-aandacht.js",
      "server/kern/life.js",
      "server/kern/lifestyle/briefing.js",
@@ -2207,6 +2247,7 @@
      "server/kern/mall/aanbodvorm.js",
      "server/kern/mall/aanbodzaken.js",
      "server/kern/mall/aanvraag-acties.js",
+     "server/kern/mall/aanvraag-vergeten.js",
      "server/kern/mall/aanvraagbeeld.js",
      "server/kern/mall/aanvragen.js",
      "server/kern/mall/bestellingen.js",
@@ -2244,20 +2285,37 @@
      "server/kern/marketing/aanmelding.js",
      "server/kern/marketing/agents.js",
      "server/kern/marketing/analyse.js",
+     "server/kern/marketing/balie-besluit.js",
+     "server/kern/marketing/balie-bron.js",
+     "server/kern/marketing/balie-plek.js",
+     "server/kern/marketing/balie-stand.js",
+     "server/kern/marketing/balie-toelating.js",
+     "server/kern/marketing/balie-vergeten.js",
+     "server/kern/marketing/balie-vraag.js",
+     "server/kern/marketing/balie-wissen.js",
      "server/kern/marketing/balie.js",
+     "server/kern/marketing/beeld.js",
      "server/kern/marketing/campagnes.js",
      "server/kern/marketing/delivery.js",
      "server/kern/marketing/dossier.js",
      "server/kern/marketing/draaiboeken.js",
+     "server/kern/marketing/draaiboekregels.js",
+     "server/kern/marketing/finance-koppelen.js",
      "server/kern/marketing/finance-ochtend.js",
      "server/kern/marketing/finance.js",
+     "server/kern/marketing/hergebruik-vorm.js",
      "server/kern/marketing/hergebruik.js",
      "server/kern/marketing/index.js",
      "server/kern/marketing/journaal.js",
      "server/kern/marketing/kliks.js",
+     "server/kern/marketing/moment.js",
+     "server/kern/marketing/nieuwsbrief.js",
+     "server/kern/marketing/nogwaar.js",
+     "server/kern/marketing/ochtend-cijfers.js",
      "server/kern/marketing/ochtend.js",
      "server/kern/marketing/outreach.js",
      "server/kern/marketing/pipeline.js",
+     "server/kern/marketing/planning.js",
      "server/kern/marketing/proza.js",
      "server/kern/marketing/research.js",
      "server/kern/marketing/schrijver.js",
@@ -2265,9 +2323,12 @@
      "server/kern/marketing/studio.js",
      "server/kern/marketing/support.js",
      "server/kern/marketing/teampost.js",
+     "server/kern/marketing/telling.js",
+     "server/kern/marketing/uitgangregels.js",
      "server/kern/marketing/uitkomst.js",
      "server/kern/marketing/vindbaar.js",
      "server/kern/marketing/vorm.js",
+     "server/kern/marketing/woorden.js",
      "server/kern/markt.js",
      "server/kern/markt/handel.js",
      "server/kern/markt/handel/chat.js",
@@ -2391,6 +2452,7 @@
      "server/kern/muziek-stijlen.js",
      "server/kern/muziek-uitgave-beeld.js",
      "server/kern/muziek-uitgave.js",
+     "server/kern/muziek-vergeten.js",
      "server/kern/muziek.js",
      "server/kern/naamlaag.js",
      "server/kern/namens/projectie.js",
@@ -2429,6 +2491,9 @@
      "server/kern/neiging/vraag-lijst.js",
      "server/kern/neiging/vraag.js",
      "server/kern/noodkaart.js",
+     "server/kern/notities-lezen.js",
+     "server/kern/notities-opslag.js",
+     "server/kern/notities-vergeten.js",
      "server/kern/notities.js",
      "server/kern/objectlaag/caps.js",
      "server/kern/objectlaag/event.js",
@@ -2464,6 +2529,7 @@
      "server/kern/office/ster.js",
      "server/kern/office/uitgangspoort.js",
      "server/kern/office/vaste-vertaling.js",
+     "server/kern/office/vergeten.js",
      "server/kern/office/voorlezen.js",
      "server/kern/office/werkstroomversie.js",
      "server/kern/office/workflow.js",
@@ -2483,6 +2549,7 @@
      "server/kern/onboarding/paypoort.js",
      "server/kern/onboarding/standaard.js",
      "server/kern/onboarding/tekenvast.js",
+     "server/kern/onboarding/vergeten.js",
      "server/kern/ondernemerpoort.js",
      "server/kern/onderneming/aanvraag.js",
      "server/kern/onderneming/beeld.js",
@@ -2536,10 +2603,12 @@
      "server/kern/onderneming/simulatie.js",
      "server/kern/onderneming/stress-toetsen.js",
      "server/kern/onderneming/stress.js",
+     "server/kern/onderneming/toegang-opvolging.js",
      "server/kern/onderneming/toegang.js",
      "server/kern/onderneming/verkenning.js",
      "server/kern/onderneming/voorraad.js",
      "server/kern/onderneming/werving.js",
+     "server/kern/onderneming/zaakband.js",
      "server/kern/onderneming/zaakkant.js",
      "server/kern/ondertitels.js",
      "server/kern/onderwijs-bewijs.js",
@@ -2601,6 +2670,7 @@
      "server/kern/partnernetwerk.js",
      "server/kern/partnerpersoneelscode-migratie.js",
      "server/kern/partnerpersoneelscode.js",
+     "server/kern/partnerstand.js",
      "server/kern/paseis.js",
      "server/kern/pasgeschiedenis.js",
      "server/kern/pasladder.js",
@@ -2741,6 +2811,7 @@
      "server/kern/podium/kanaalbeoordeling.js",
      "server/kern/podium/lijsten.js",
      "server/kern/podium/toegang.js",
+     "server/kern/podium/vergeten.js",
      "server/kern/podium/zonebeleid.js",
      "server/kern/podium/zones.js",
      "server/kern/postdatum-kalender.js",
@@ -2748,6 +2819,7 @@
      "server/kern/postdatum.js",
      "server/kern/presentatie-beelden.js",
      "server/kern/pulse/index.js",
+     "server/kern/pulse/vergeten.js",
      "server/kern/pulse/vrij.js",
      "server/kern/rahul-fases.js",
      "server/kern/rahul-hart.js",
@@ -2870,6 +2942,7 @@
      "server/kern/rendezvous-samen.js",
      "server/kern/rendezvous-state.js",
      "server/kern/rendezvous-tafels.js",
+     "server/kern/rendezvous-vergeten.js",
      "server/kern/rendezvous.js",
      "server/kern/reservering/beleid.js",
      "server/kern/reservering/capaciteit.js",
@@ -2883,12 +2956,14 @@
      "server/kern/residentie/spel.js",
      "server/kern/residentie/spellen.js",
      "server/kern/residentie/suite.js",
+     "server/kern/residentie/vergeten.js",
      "server/kern/residentie/vragen.js",
      "server/kern/residentie/zalen.js",
      "server/kern/retail.js",
      "server/kern/retail/annulering.js",
      "server/kern/retail/assortiment.js",
      "server/kern/retail/klant.js",
+     "server/kern/retail/vergeten.js",
      "server/kern/retail/vloer.js",
      "server/kern/retail/vloerbeeld.js",
      "server/kern/revenue/catalogus-v1-validatie.js",
@@ -3008,6 +3083,7 @@
      "server/kern/rtgid-dienst.js",
      "server/kern/rtgid-koppeltoegang.js",
      "server/kern/rtgid-regie.js",
+     "server/kern/rtgid-vergeten.js",
      "server/kern/rtgid.js",
      "server/kern/rtgonderzoeker-bronnen.js",
      "server/kern/rtgonderzoeker-handmatig.js",
@@ -3021,6 +3097,7 @@
      "server/kern/rtmail-adres.js",
      "server/kern/rtmail-ai.js",
      "server/kern/rtmail-bewaar.js",
+     "server/kern/rtmail-bezorg.js",
      "server/kern/rtmail-dossier.js",
      "server/kern/rtmail-draad.js",
      "server/kern/rtmail-eenmaal.js",
@@ -3031,10 +3108,13 @@
      "server/kern/rtmail-leidingtermijn.js",
      "server/kern/rtmail-lijn.js",
      "server/kern/rtmail-links.js",
+     "server/kern/rtmail-massa.js",
      "server/kern/rtmail-opslag.js",
      "server/kern/rtmail-postvak.js",
      "server/kern/rtmail-recht.js",
      "server/kern/rtmail-regels.js",
+     "server/kern/rtmail-ruimte.js",
+     "server/kern/rtmail-schrijf-vergeten.js",
      "server/kern/rtmail-schrijf.js",
      "server/kern/rtmail-sla.js",
      "server/kern/rtmail-team.js",
@@ -3050,14 +3130,17 @@
      "server/kern/salon-claimcode.js",
      "server/kern/salon-claimtoegang.js",
      "server/kern/salon/ai.js",
+     "server/kern/salon/gepland.js",
      "server/kern/salon/index.js",
      "server/kern/salon/inzicht.js",
      "server/kern/salon/media.js",
      "server/kern/salon/onderwerpen.js",
+     "server/kern/salon/planning.js",
      "server/kern/salon/profiel.js",
      "server/kern/salon/publiek.js",
      "server/kern/salon/reacties.js",
      "server/kern/salon/uitlichten.js",
+     "server/kern/salon/vergeten.js",
      "server/kern/salon/vorm.js",
      "server/kern/salon/zichtbaarheid.js",
      "server/kern/salonpromo.js",
@@ -3137,6 +3220,7 @@
      "server/kern/sociaal/pin-tombstone.js",
      "server/kern/sociaal/pin.js",
      "server/kern/sociaal/snaps.js",
+     "server/kern/sociaal/vergeten.js",
      "server/kern/sociaal/vrienden.js",
      "server/kern/sociaal/vrienden/contact.js",
      "server/kern/sociaal/vrienden/kindcontacten.js",
@@ -3435,20 +3519,25 @@
      "server/kern/tenant/uitgang-reisgrens.js",
      "server/kern/tenant/uitgang-validatie.js",
      "server/kern/tenant/uitgang.js",
+     "server/kern/tenant/vergeten.js",
      "server/kern/theater/huisstijl.js",
      "server/kern/theater/index.js",
      "server/kern/theater/kantoor.js",
      "server/kern/theater/kijkplicht.js",
+     "server/kern/theater/map.js",
      "server/kern/theater/opslag.js",
+     "server/kern/theater/vergeten.js",
      "server/kern/theater/video.js",
      "server/kern/theater/zaak.js",
      "server/kern/theater/zaal.js",
      "server/kern/thuis/aanbod.js",
+     "server/kern/thuis/annuleren.js",
      "server/kern/thuis/boeken.js",
      "server/kern/thuis/extra.js",
      "server/kern/thuis/herhaal.js",
      "server/kern/thuis/index.js",
      "server/kern/thuis/mallaanbod.js",
+     "server/kern/thuis/vergeten.js",
      "server/kern/thuis/zakelijk.js",
      "server/kern/tickettoegang.js",
      "server/kern/tickettoegang/beleid.js",
@@ -3484,7 +3573,9 @@
      "server/kern/vakwerk/pro2.js",
      "server/kern/vakwerk/pro3.js",
      "server/kern/vakwerk/pro4.js",
+     "server/kern/vakwerk/vergeten.js",
      "server/kern/vastgoed-keyless-toegang.js",
+     "server/kern/vastgoed-vergeten.js",
      "server/kern/veilig.js",
      "server/kern/veiligheid/alarm.js",
      "server/kern/veiligheid/codewoord.js",
@@ -3511,11 +3602,19 @@
      "server/kern/vergeten.js",
      "server/kern/vergeten/account.js",
      "server/kern/vergeten/anoniem.js",
+     "server/kern/vergeten/betaalsporen.js",
      "server/kern/vergeten/bytes.js",
+     "server/kern/vergeten/doorgang.js",
      "server/kern/vergeten/eigen.js",
+     "server/kern/vergeten/eigenladen.js",
      "server/kern/vergeten/gesprekken.js",
+     "server/kern/vergeten/inloggen.js",
+     "server/kern/vergeten/ledenbel.js",
      "server/kern/vergeten/positie.js",
+     "server/kern/vergeten/rest.js",
      "server/kern/vergeten/sporen.js",
+     "server/kern/vergeten/zaakboeken.js",
+     "server/kern/vergeten/zaken.js",
      "server/kern/vertegenwoordiging/acties.js",
      "server/kern/vertegenwoordiging/bevoegdheden.js",
      "server/kern/vertegenwoordiging/handelen.js",
@@ -3547,6 +3646,7 @@
      "server/kern/vonk/selectie.js",
      "server/kern/vonk/state.js",
      "server/kern/vonk/vak.js",
+     "server/kern/vonk/vergeten.js",
      "server/kern/vonk/wensen.js",
      "server/kern/voorspel/index.js",
      "server/kern/voorspel/plaatsweging.js",
@@ -3640,6 +3740,7 @@
      "server/kern/webmaker-fotos.js",
      "server/kern/webmaker-meting.js",
      "server/kern/webmaker-ontwerp.js",
+     "server/kern/webmaker-opslag.js",
      "server/kern/webmaker-paginas.js",
      "server/kern/webmaker-plan.js",
      "server/kern/webmaker-publiceren.js",
@@ -3731,6 +3832,7 @@
      "server/kern/zaakregie-context/hoedanigheid.js",
      "server/kern/zaakregie-context/organisatie.js",
      "server/kern/zaakregiebeeld.js",
+     "server/kern/zakelijk-vergeten.js",
      "server/kern/zegelfeiten.js",
      "server/kern/zelfzorg/beschermen.js",
      "server/kern/zelfzorg/index.js",
@@ -3789,6 +3891,7 @@
      "server/lib/handelingselectie.js",
      "server/lib/handelingsspoor.js",
      "server/lib/handelingwie.js",
+     "server/lib/heelnaam.js",
      "server/lib/http.js",
      "server/lib/http1-res.js",
      "server/lib/http1.js",
@@ -3963,6 +4066,7 @@
      "server/lib/mutatiecontracten-effectguard.js",
      "server/lib/mutatiecontracten-effectmeter.js",
      "server/lib/mutatiecontracten-eigengezin.js",
+     "server/lib/mutatiecontracten-entiteitkoppeling.js",
      "server/lib/mutatiecontracten-finance.js",
      "server/lib/mutatiecontracten-geld-b.js",
      "server/lib/mutatiecontracten-geld-lees.js",
@@ -4197,6 +4301,7 @@
      "server/middleware/travel-bearer-productiepoort.js",
      "server/middleware/versieadres.js",
      "server/middleware/voordeur.js",
+     "server/middleware/werkos-productiepoort.js",
      "server/migraties/index.js",
      "server/migraties/lijst.js",
      "server/mollie.js",
@@ -4238,6 +4343,7 @@
      "server/opzet/dienstinterface.js",
      "server/opzet/dienstlezing.js",
      "server/opzet/domeingrens.js",
+     "server/opzet/doosjournaal.js",
      "server/opzet/envelop.js",
      "server/opzet/eventsdiensten.js",
      "server/opzet/gastentoegang.js",
@@ -4253,6 +4359,8 @@
      "server/opzet/kaartwebhooks.js",
      "server/opzet/kanalentoegang-afdelingen.js",
      "server/opzet/kanalentoegang-buiten.js",
+     "server/opzet/kanalentoegang-finance.js",
+     "server/opzet/kanalentoegang-klanten.js",
      "server/opzet/kanalentoegang-kliks.js",
      "server/opzet/kanalentoegang-post.js",
      "server/opzet/kanalentoegang.js",
@@ -4355,6 +4463,7 @@
      "server/opzet/ui-vertaalroutes.js",
      "server/opzet/veiligadres.js",
      "server/opzet/veiligheidstoegang.js",
+     "server/opzet/vergeetrest.js",
      "server/opzet/verzoekframe-winkel.js",
      "server/opzet/verzoekframe.js",
      "server/opzet/verzoekketen.js",
@@ -4382,6 +4491,7 @@
      "server/pg/verzoekbijzonder.js",
      "server/pg/verzoekinlog.js",
      "server/pg/verzoeklezingen.js",
+     "server/pg/verzoekmerge-wissing.js",
      "server/pg/verzoekmerge.js",
      "server/pg/verzoekmeters.js",
      "server/pg/verzoekrtgai.js",
@@ -4475,6 +4585,7 @@
      "server/routes/concern/verandering.js",
      "server/routes/concern/vestiging.js",
      "server/routes/concern/voorstel.js",
+     "server/routes/concern/werkruimte.js",
      "server/routes/connect-gezinsdeur.js",
      "server/routes/connect.js",
      "server/routes/connection-policy.js",
@@ -4966,6 +5077,8 @@
      "server/routes/supplier/ketenchat.js",
      "server/routes/supplier/keuken.js",
      "server/routes/supplier/marketing-buiten.js",
+     "server/routes/supplier/marketing-draaiboekpost.js",
+     "server/routes/supplier/marketing-salon.js",
      "server/routes/supplier/marketing-studio.js",
      "server/routes/supplier/marketing-teampost.js",
      "server/routes/supplier/marketing-uitgangen.js",
@@ -4986,6 +5099,8 @@
      "server/routes/supplier/pda/vloer-missies.js",
      "server/routes/supplier/pda/vloer.js",
      "server/routes/supplier/poort.js",
+     "server/routes/supplier/prplus-klok.js",
+     "server/routes/supplier/prplus-plan.js",
      "server/routes/supplier/prplus.js",
      "server/routes/supplier/reisketen.js",
      "server/routes/supplier/reserveringen.js",
@@ -4993,8 +5108,11 @@
      "server/routes/supplier/retour.js",
      "server/routes/supplier/salon.js",
      "server/routes/supplier/salon/claims.js",
+     "server/routes/supplier/salon/mag.js",
+     "server/routes/supplier/salon/postvorm.js",
      "server/routes/supplier/salon/profiel.js",
      "server/routes/supplier/salon/publiceren.js",
+     "server/routes/supplier/salon/voorbalie.js",
      "server/routes/supplier/samenwerking.js",
      "server/routes/supplier/stroom.js",
      "server/routes/supplier/tafels-team.js",
@@ -5547,7 +5665,6 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
-     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -6607,7 +6724,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "8cecba9bf48bb592",
+  "ROUTEBRON.json": "6b5a5fa799bcf98a",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6689,10 +6806,10 @@
   }
  },
  "telling": {
-  "capabilities": 5593,
+  "capabilities": 5595,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 70,
+  "zonderHerhaalproef": 72,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -9970,7 +10087,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/rollen.js",
-    "regel": 136,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -10178,7 +10295,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 108,
+    "regel": 116,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -10283,7 +10400,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/rollen.js",
-    "regel": 88,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10296,7 +10413,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/tekengrens.js",
-    "regel": 30,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10309,7 +10426,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 70,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10388,7 +10505,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/rollen.js",
-    "regel": 125,
+    "regel": 134,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -10428,7 +10545,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 53,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10441,7 +10558,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 36,
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10454,7 +10571,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 21,
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10467,7 +10584,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-herinnering.js",
-    "regel": 35,
+    "regel": 36,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10480,7 +10597,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-herinnering.js",
-    "regel": 30,
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10493,7 +10610,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 81,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10597,7 +10714,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/postbrug.js",
-    "regel": 131,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10610,7 +10727,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/postbrug.js",
-    "regel": 115,
+    "regel": 119,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10623,7 +10740,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/postbrug.js",
-    "regel": 64,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10922,7 +11039,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/rollen.js",
-    "regel": 81,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -10961,7 +11078,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 100,
+    "regel": 108,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -10974,7 +11091,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 92,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11104,7 +11221,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/service.js",
-    "regel": 61,
+    "regel": 68,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11117,7 +11234,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/service.js",
-    "regel": 81,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11130,7 +11247,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/service.js",
-    "regel": 95,
+    "regel": 103,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11221,7 +11338,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/entiteitbetaling.js",
-    "regel": 22,
+    "regel": 129,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11234,7 +11351,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/uitgave.js",
-    "regel": 66,
+    "regel": 68,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11417,7 +11534,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/tekengrens.js",
-    "regel": 72,
+    "regel": 86,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11430,7 +11547,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/tekengrens.js",
-    "regel": 48,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11456,12 +11573,25 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/samentekenen.js",
-    "regel": 79,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 10 schakel(s) nooit gemeten (ACL, INPUT, OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE, ROLLBACK, PRIVACY)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/werkruimte/zaakafdelingen",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/zaakafdelingen.js",
+    "regel": 45,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -12513,7 +12643,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/webbrowser.js",
-    "regel": 54,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -12526,7 +12656,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/webbrowser.js",
-    "regel": 15,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -12539,7 +12669,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/webbrowser.js",
-    "regel": 17,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -12552,7 +12682,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/webbrowser.js",
-    "regel": 115,
+    "regel": 119,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -13861,7 +13991,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 90,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -13874,7 +14004,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 91,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13887,7 +14017,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 97,
+    "regel": 98,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -13900,7 +14030,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 98,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -14021,7 +14151,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 103,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -14034,7 +14164,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 86,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -14524,7 +14654,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 111,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -14537,7 +14667,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/command/bestuur.js",
-    "regel": 113,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -14971,7 +15101,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 54,
+    "regel": 57,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15062,7 +15192,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 72,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15075,7 +15205,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 78,
+    "regel": 81,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15088,7 +15218,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 68,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15102,7 +15232,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 93,
+    "regel": 96,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15115,7 +15245,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 84,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15128,7 +15258,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 103,
+    "regel": 108,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15137,11 +15267,24 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/concern/entiteit/werkruimte/los",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/concern/werkruimte.js",
+    "regel": 17,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/concern/entiteiten",
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 64,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15284,7 +15427,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 141,
+    "regel": 148,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15375,7 +15518,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 50,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15468,7 +15611,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 46,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -15481,7 +15624,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 135,
+    "regel": 142,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15494,7 +15637,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/rekening.js",
-    "regel": 17,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15507,7 +15650,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/rekening.js",
-    "regel": 24,
+    "regel": 26,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15520,7 +15663,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 121,
+    "regel": 128,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15533,7 +15676,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 113,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15637,7 +15780,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern.js",
-    "regel": 128,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15676,7 +15819,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/vestiging.js",
-    "regel": 22,
+    "regel": 21,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15689,7 +15832,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/vestiging.js",
-    "regel": 53,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15702,7 +15845,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/vestiging.js",
-    "regel": 37,
+    "regel": 36,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15715,7 +15858,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/vestiging.js",
-    "regel": 45,
+    "regel": 44,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -15728,7 +15871,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/concern/vestiging.js",
-    "regel": 30,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22511,7 +22654,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/gast/profiel-buiten.js",
-    "regel": 6,
+    "regel": 7,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -34292,7 +34435,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 28,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35704,7 +35847,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 37,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35717,7 +35860,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 46,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44779,7 +44922,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/toegang.js",
-    "regel": 155,
+    "regel": 156,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46878,7 +47021,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 164,
+    "regel": 168,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -46891,7 +47034,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 171,
+    "regel": 175,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46904,7 +47047,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 75,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46917,7 +47060,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 62,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46969,7 +47112,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 86,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46982,7 +47125,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 48,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46995,7 +47138,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 40,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47008,7 +47151,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 116,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47021,7 +47164,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 32,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47034,7 +47177,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 138,
+    "regel": 142,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47047,7 +47190,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 108,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47073,7 +47216,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 70,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47086,7 +47229,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 78,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47099,7 +47242,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 121,
+    "regel": 122,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47112,7 +47255,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 102,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47125,7 +47268,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 146,
+    "regel": 150,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47138,7 +47281,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 66,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47151,7 +47294,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 70,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47191,7 +47334,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 124,
+    "regel": 128,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47204,7 +47347,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 130,
+    "regel": 134,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47217,7 +47360,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 104,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47243,7 +47386,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming.js",
-    "regel": 81,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47269,7 +47412,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 23,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47308,7 +47451,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 113,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47321,7 +47464,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 54,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47334,7 +47477,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/onderneming-geld.js",
-    "regel": 94,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50179,7 +50322,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/privacy.js",
-    "regel": 123,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -50192,7 +50335,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/privacy.js",
-    "regel": 35,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50206,7 +50349,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/privacy.js",
-    "regel": 104,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50219,7 +50362,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/privacy.js",
-    "regel": 149,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68418,7 +68561,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 155,
+    "regel": 154,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68431,7 +68574,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 90,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68444,7 +68587,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 145,
+    "regel": 144,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68457,7 +68600,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 146,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68470,7 +68613,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 144,
+    "regel": 143,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68483,7 +68626,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 39,
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68496,7 +68639,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 51,
+    "regel": 50,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68509,7 +68652,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 46,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68522,7 +68665,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 152,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68535,7 +68678,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 120,
+    "regel": 119,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68548,7 +68691,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 124,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68561,7 +68704,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 29,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68574,7 +68717,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 34,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68587,7 +68730,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 59,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68600,7 +68743,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 65,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68613,7 +68756,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 106,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68626,7 +68769,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 96,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68639,7 +68782,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 100,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68652,7 +68795,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 72,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68665,7 +68808,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 153,
+    "regel": 152,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68678,7 +68821,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 141,
+    "regel": 140,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68691,7 +68834,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 111,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68704,7 +68847,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 115,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68717,7 +68860,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 148,
+    "regel": 147,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68730,7 +68873,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 143,
+    "regel": 142,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68743,7 +68886,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 142,
+    "regel": 141,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68756,7 +68899,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 151,
+    "regel": 150,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68769,7 +68912,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 150,
+    "regel": 149,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68782,7 +68925,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 149,
+    "regel": 148,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68795,7 +68938,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 129,
+    "regel": 128,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68808,7 +68951,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 139,
+    "regel": 138,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68821,7 +68964,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 137,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68834,7 +68977,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 138,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68847,7 +68990,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 79,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68860,7 +69003,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 84,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70814,7 +70957,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 133,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70827,7 +70970,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 82,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -70840,7 +70983,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 100,
+    "regel": 56,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70853,7 +70996,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 123,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -71589,7 +71732,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/tools.js",
-    "regel": 24,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -71602,7 +71745,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/tools.js",
-    "regel": 16,
+    "regel": 17,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72485,7 +72628,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/salon/publiceren.js",
-    "regel": 88,
+    "regel": 81,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72524,7 +72667,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/salon/publiceren.js",
-    "regel": 90,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72537,7 +72680,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/salon/publiceren.js",
-    "regel": 37,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74421,7 +74564,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/tools.js",
-    "regel": 50,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74434,7 +74577,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/tools.js",
-    "regel": 52,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -75501,7 +75644,7 @@
    "rol": "eigen-poort",
    "bronregistratie": {
     "bestand": "server/routes/techniek/inlog.js",
-    "regel": 70,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76099,7 +76242,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 43,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76112,7 +76255,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 57,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76125,7 +76268,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 88,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76138,7 +76281,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 72,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76151,7 +76294,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 158,
+    "regel": 160,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76164,7 +76307,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 145,
+    "regel": 147,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76177,7 +76320,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/tenant.js",
-    "regel": 127,
+    "regel": 129,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

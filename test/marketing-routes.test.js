@@ -359,6 +359,32 @@ test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor,
   assert.equal(nogEens.length, 0, 'na het antwoord wacht deze draad niet meer');
 });
 
+test('12b. schrijft de afzender door in dezelfde draad, dan leest de manager dat, en gaat alleen het antwoord op zijn laatste mail uit', async () => {
+  const hm = (await api('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find((x) => x.role === 'manager');
+  const hoshi = (await api('/api/supplier/login', { code: 'HOSHI', staffId: hm.id, pin: '1234' })).body.token;
+  const onderwerp = 'Diner ' + Math.random().toString(36).slice(2, 8), beslis = '/api/supplier/marketing/balie/beslis';
+  const eerst = (await api('/api/supplier/rtmail/stuur', { naar: 'KIKUNOI', onderwerp, tekst: 'Kunnen wij zaterdag om 19.00 uur komen eten?' }, hoshi)).body.bericht;
+  const wacht = async () => {
+    await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+    return (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((x) => x.uitgang === 'postvak' && x.status === 'wacht' && x.gastlijn.afdeling.endsWith(onderwerp));
+  };
+  const terug = async () => ((await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || []).filter((m) => m.draad === eerst.draad).map((m) => m.tekst.split('\n')[0]);
+  const [een] = await wacht();
+  await api(beslis, { id: een.id, actie: 'aanpassen', concept: 'Ja, dat is prima. Tot dan.' }, manager);
+  const door = await api('/api/supplier/rtmail/antwoord', { id: eerst.id, tekst: 'Onze zoon heeft een zware notenallergie. Kan hij het hele menu eten?' }, hoshi);
+  assert.equal(door.status, 200, JSON.stringify(door.body));
+  const nee = (await api(beslis, { id: een.id, actie: 'goedkeuren', versie: 2 }, manager)).body.voorstel;
+  assert.equal(nee.status, 'wacht');
+  assert.equal(nee.uitgangReden, 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen');
+  assert.deepEqual(await terug(), []);
+  assert.equal((await api(beslis, { id: een.id, actie: 'afwijzen' }, manager)).status, 200);
+  const [twee, ...rest] = await wacht();
+  assert.deepEqual([rest.length, twee.gastlijn.spoed], [0, ['notenallergie']]);
+  await api(beslis, { id: twee.id, actie: 'aanpassen', concept: 'Wij maken voor hem een menu zonder noten.' }, manager);
+  assert.equal((await api(beslis, { id: twee.id, actie: 'goedkeuren', versie: 2 }, manager)).body.voorstel.uitgevoerd, true);
+  assert.deepEqual(await terug(), ['Wij maken voor hem een menu zonder noten.']);
+});
+
 test('13. Pipeline: alleen de manager, voor de eigen zaak; een opvolging komt niet uit een verzoek, en de voorbereiding bewaart niets', async () => {
   assert.equal((await api('/api/supplier/marketing/pipeline/opvolgen', {}, kok)).status, 403);
   assert.equal((await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: 'x' }, kok)).status, 403);

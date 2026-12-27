@@ -39,6 +39,7 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
     await page.addScriptTag({ url: srv.base + '/shared/qrteken.js' });
     await page.addScriptTag({ url: srv.base + '/shared/rtg-daily-fields.js' });
     await page.addScriptTag({ url: srv.base + '/apps/bestanden/drop-bevestiging.js' });
+    await page.addScriptTag({ url: srv.base + '/apps/bestanden/drop-voorbereiding.js' });
     await page.addScriptTag({ url: srv.base + '/apps/bestanden/drop.js' });
     await page.locator('#dropPilot').waitFor({ state: 'visible' });
     return { page, errors };

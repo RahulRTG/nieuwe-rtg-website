@@ -1,4 +1,4 @@
-/* Link inspection adapter for the synthetic SHARE/COPY pilot.
+/* Link inspection adapter for the synthetic SHARE/COPY/REQUEST pilot.
    A reference grants nothing; the existing Bestanden owner supplies the view. */
 'use strict';
 const C = require('./bestanden-drop-contract');
@@ -35,8 +35,9 @@ module.exports = ({ drop }) => async function inspectDropLink(reference, context
       intent.status !== 'OFFERED' || !C.supported(intent) || intent.protocol !== 'rxp/pilot-1') return missing();
   // Whitelist the card. No payload, actor labels, source ID, receipt or grant.
   return { status: 200, ok: true, card: {
-    title: 'RTG Drop-proefdocument', verb: C.copy(intent) ? 'COPY' : 'SHARE', scope: C.copy(intent) ? 'copy' : 'view', purpose: 'synthetic-pilot',
-    transport: C.copy(intent) ? 'MANAGED_COPY' : 'MANAGED_REFERENCE', intentId, expectedVersion, confirmationDigest,
-    consequence: 'Inspecteren geeft geen toegang. Accepteren vereist een afzonderlijke bevestiging bij de bron.'
+    title: C.request(intent) ? 'Verzoek om RTG Drop-proefdocument' : 'RTG Drop-proefdocument',
+    verb: C.request(intent) ? 'REQUEST' : C.copy(intent) ? 'COPY' : 'SHARE', scope: C.request(intent) ? 'request' : C.copy(intent) ? 'copy' : 'view', purpose: 'synthetic-pilot',
+    transport: C.request(intent) ? 'NONE' : C.copy(intent) ? 'MANAGED_COPY' : 'MANAGED_REFERENCE', intentId, expectedVersion, confirmationDigest,
+    consequence: C.request(intent) ? 'Een verzoek aannemen verstrekt geen bestand of leesrecht. Het antwoord vereist een afzonderlijke overdracht.' : 'Inspecteren geeft geen toegang. Accepteren vereist een afzonderlijke bevestiging bij de bron.'
   } };
 };

@@ -7,6 +7,63 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### REQUEST: verzoek en antwoord afzonderlijk (27 december 2026)
+
+Op basis `bdefd2cee205e3e9edead0eba814251f50c7dd4e` is REQUEST toegevoegd
+binnen dezelfde Bestanden-eigenaar en Link-inspectieroute. De afzonderlijke vlag
+`RTG_DROP_REQUEST_PILOT=1` is standaard gesloten en werkt alleen naast de
+bestaande synthetische ontwikkel-/testpilot. Productie blijft gesloten.
+
+De verzoeker hoeft geen bestand te bezitten. Het verzoek legt de geadresseerde,
+het gevraagde antwoordtype SHARE/COPY, de bevestigde digest en vaste deadlines
+vast. Aannemen registreert uitsluitend `documents.drop.request`, zonder bytes,
+leesrecht of grant-epochverhoging. De aanbieding vervalt na tien minuten; een
+antwoord kan tot zestig minuten na voorbereiding worden aangeboden en uitgevoerd.
+Het scherm toont deze gevolgen; er verschijnt geen leesknop bij een verzoek.
+
+De antwoordende bronhouder kiest zijn eigen proefdocument en bereidt een nieuw
+SHARE/COPY-contract voor. De server bindt dat aan `inReplyTo`, `requestDigest`
+en `requestEpoch`; de nieuwe bevestigingsdigest en ontvangstbon dragen die
+koppeling. Beide personen bevestigen opnieuw. Sluiten/verlopen van het verzoek
+of uitschakelen van REQUEST stopt onafgewerkte antwoorden, ook bij de laatste
+controle na COPY-byteopslag. Een voltooid antwoord blijft een afzonderlijk
+contract: COPY blijft een eigen bestand; SHARE behoudt zijn eigen verval en
+intrekking. Sluiten van het verzoek trekt dat afzonderlijke SHARE-recht niet in.
+Meerdere afzonderlijk bevestigde antwoorden zijn mogelijk binnen het bestaande
+intentquotum; er is geen automatische vervulling of bundelcommit.
+
+Uitgevoerd bewijs, uitsluitend synthetisch en zonder productieclaim:
+
+- `rtg-drop-request-unit-link.log`: 44 gerichte unit-/Link-regressieproeven geslaagd
+  op de eerste backendversie; geen HTTP- of browserbewijs voor die ronde.
+- `rtg-drop-request-http.log`: 8/8 REQUEST-unit-/echte SQLite-HTTP-proeven geslaagd.
+- `rtg-drop-request-ui.log`: COPY en REQUEST geslaagd, SHARE-fixture gefaald omdat
+  de expliciet geladen scripts de afgesplitste voorbereidingsmodule misten.
+  De fixture is bijgewerkt; geen timeout of norm verruimd.
+- `rtg-drop-request-verified.log`: 13/13 gerichte REQUEST-unit-/HTTP-, drie
+  browser- en domeingrenstoetsen geslaagd, zonder overslaan, na fixtureherstel
+  en aanscherping van de REQUEST-vlagcontrole bij Link-inspectie van antwoorden.
+- `rtg-drop-request-share-visual.log`: 9/9, inclusief zelfstandig SHARE-antwoord
+  en opnieuw de echte REQUEST/COPY-antwoordbediening. Twee bevestigingskaarten
+  op 390×844 visueel bekeken: kop, ontvanger, profiel en volledige referenties
+  leesbaar zonder horizontale afsnijding. De kaart scrolt naar gevolgen/acties.
+- `rtg-drop-request-regression.log`: 79/79 bestaande SHARE/COPY-, toelatings-,
+  sessie-, Link-, HTTP-, sluitings- en SQLite-herstelproeven geslaagd, geen skips.
+- `rtg-drop-request-static.log`: de statische ronde eindigt rood op vijf
+  achterlopende afgeleide bestanden: ARCHITECTUUR.md, BEWIJS.md, OBJECTMODEL.json,
+  COMMERCE.json en FUNCTIES.md. Heropbouw volgt op de vastgelegde broncommit;
+  deze eerste ronde wordt niet als geslaagd gepresenteerd.
+
+Rondes overlappen; aantallen niet optellen. Node 26.15.0 en de bestaande Chromium
+160.0.8195.19-distributie, geen fysiek toestel of geïnstalleerde PWA. De lokale
+schijf was tijdelijk niet schrijfbaar; die mislukte starts leveren geen bewijs.
+De REQUEST-specifieke PostgreSQL/crash-/auditkwalificatie, bijgewerkte build en
+bronregisters en volledige remote kandidaatkwalificatie blijven open.
+HANDOFF, DELEGATE, CONTINUITY, transport/E2EE, federatie en de volledige twintig
+capabilityprofielen zijn hiermee niet afgebouwd.
+
+### SHARE en COPY
+
 Een lid opent in Bestanden het vaste proefdocument, kiest een bestaande codenaam
 en bevestigt een exact, bevroren voorstel. De geadresseerde ziet het aanbod in
 Bestanden, bekijkt dezelfde intentie en accepteert of weigert. Pas na acceptatie

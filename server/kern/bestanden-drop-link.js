@@ -31,7 +31,7 @@ module.exports = ({ drop }) => {
       if (r.ok !== true) return r;
       return { ok: true, vervolg: 'drop.inspectie', kaart: {
         handeling: 'bestanden.inspectie', wat: r.card.title, waarom: r.card.consequence,
-        gegevens: [], velden: [{ naam: 'Recht', waarde: r.card.verb === 'COPY' ? 'Zelfstandige, niet-intrekbare kopie na afzonderlijke bevestiging' : 'Alleen lezen na afzonderlijke bevestiging' }],
+        gegevens: [], velden: [{ naam: 'Recht', waarde: r.card.verb === 'REQUEST' ? 'Verzoek aannemen, zonder gegevensverstrekking' : r.card.verb === 'COPY' ? 'Zelfstandige, niet-intrekbare kopie na afzonderlijke bevestiging' : 'Alleen lezen na afzonderlijke bevestiging' }],
         drop: { intentId: r.card.intentId, expectedVersion: r.card.expectedVersion, confirmationDigest: r.card.confirmationDigest }
       } };
     },

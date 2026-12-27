@@ -4,14 +4,14 @@
   'use strict';
   var root = document.getElementById('dropPilot');
   if (!root) return;
-  var token = localStorage.getItem('rtg_member_token'), dead = false, busy = false, pending = null, viewedId = null;
+  var token = localStorage.getItem('rtg_member_token'), dead = false, busy = false, viewedId = null;
   var status = document.getElementById('dropStatus'), rows = document.getElementById('dropRows');
   var codeBox = document.createElement('div'), codeIntent = null, codeTimer = null;
   codeBox.hidden = true; root.appendChild(codeBox);
   function clearCode() { clearTimeout(codeTimer); codeTimer = null; codeIntent = null; codeBox.replaceChildren(); codeBox.hidden = true; }
   function valid() {
     if (!token || dead || localStorage.getItem('rtg_member_token') !== token) {
-      dead = true; pending = null; clearContent(); clearCode(); document.getElementById('dropPanel').hidden = true; rows.replaceChildren(); root.hidden = true; return false;
+      dead = true; if (preparation) preparation.reset(); clearContent(); clearCode(); document.getElementById('dropPanel').hidden = true; rows.replaceChildren(); root.hidden = true; return false;
     }
     return true;
   }
@@ -39,9 +39,16 @@
     }).finally(function () { busy = false; root.removeAttribute('aria-busy'); });
   }
   function confirmation(intent, action) { return w.RTGDropBevestiging(intent, action, request); }
+  var preparation = w.RTGDropVoorbereiding(root, request, perform, confirmation, button);
+  function available(item, r) {
+    return r.enabled === true && (item.verb !== 'COPY' || r.copyEnabled === true) &&
+      (item.verb !== 'REQUEST' || (r.requestEnabled === true && (item.responseVerb !== 'COPY' || r.copyEnabled === true))) &&
+      (!item.inReplyTo || item.effectStatus === 'COMPLETED' || r.requestEnabled === true);
+  }
   function load() {
     return request('list').then(function (r) {
       root.hidden = !r.enabled && !r.items.length;
+      preparation.update(r);
       ['dropKind', 'dropPanelKind'].forEach(function (id) {
         var select = document.getElementById(id); select.parentElement.hidden = r.copyEnabled !== true;
         select.querySelector('[value="COPY"]').disabled = r.copyEnabled !== true;
@@ -50,14 +57,14 @@
       document.getElementById('dropCreate').hidden = !r.enabled;
       document.getElementById('dropPanel').hidden = !r.enabled;
       if (!r.enabled || (viewedId && !r.items.some(function (i) { return i.intentId === viewedId && i.status === 'COMPLETED'; }))) clearContent();
-      if (!r.enabled || (codeIntent && !r.items.some(function (i) { return i.intentId === codeIntent && i.status === 'OFFERED' && (i.verb !== 'COPY' || r.copyEnabled); }))) clearCode();
+      if (!r.enabled || (codeIntent && !r.items.some(function (i) { return i.intentId === codeIntent && i.status === 'OFFERED' && available(i, r); }))) clearCode();
       rows.replaceChildren();
       r.items.forEach(function (item) {
         var row = document.createElement('div'), label = document.createElement('p');
-        var available = r.enabled && (item.verb !== 'COPY' || r.copyEnabled === true);
-        label.textContent = item.object.label + ' · ' + item.sender + ' → ' + item.recipient + ' · ' + (item.verb === 'COPY' ? w.RTGDailyFields.value('dropCopy') + ' · ' : '') + item.status;
+        var usable = available(item, r);
+        label.textContent = item.object.label + ' · ' + item.sender + ' → ' + item.recipient + ' · ' + w.RTGDailyFields.value(item.verb === 'REQUEST' ? 'dropRequest' : item.verb === 'COPY' ? 'dropCopy' : 'dropShare') + ' · ' + item.status;
         row.appendChild(label);
-        if (available && ((item.role === 'sender' && item.status === 'DRAFT') ||
+        if (usable && ((item.role === 'sender' && item.status === 'DRAFT') ||
             (item.role === 'recipient' && item.status === 'OFFERED'))) {
           row.appendChild(button('Bekijken en bevestigen', function () {
             return request('inspect', { intentId: item.intentId }).then(function (fresh) {
@@ -65,7 +72,7 @@
             });
           }));
         }
-        if (available && item.role === 'sender' && item.status === 'OFFERED') row.appendChild(button('Toon RTG-code', function () {
+        if (usable && item.role === 'sender' && item.status === 'OFFERED') row.appendChild(button('Toon RTG-code', function () {
           clearCode();
           return request(null, { handeling: 'bestanden.inspectie', intentId: item.intentId,
             expectedVersion: item.version, confirmationDigest: item.confirmationDigest }, '/api/link/cap/maak').then(function (r) {
@@ -81,10 +88,10 @@
             codeTimer = setTimeout(clearCode, Math.min(r.ttlMs, 120000)); field.focus(); field.select();
           });
         }));
-        if (available && item.role === 'recipient' && item.status === 'OFFERED') row.appendChild(button('Weigeren', function () {
+        if (usable && item.role === 'recipient' && item.status === 'OFFERED') row.appendChild(button('Weigeren', function () {
           return request('reject', { intentId: item.intentId, expectedVersion: item.version });
         }));
-        if (available && item.verb !== 'COPY' && item.role === 'recipient' && item.status === 'COMPLETED') row.appendChild(button('Lezen', function () {
+        if (usable && item.verb === 'SHARE' && item.role === 'recipient' && item.status === 'COMPLETED') row.appendChild(button('Lezen', function () {
           return request('read', { intentId: item.intentId }).then(function (content) {
             var pre = document.getElementById('dropContent'); pre.textContent = content.text; pre.hidden = false; viewedId = item.intentId;
           });
@@ -99,7 +106,8 @@
             });
           });
         }));
-        if (item.revocable !== false && !['REVOKED', 'REJECTED', 'EXPIRED'].includes(item.status)) row.appendChild(button('Toegang stoppen', function () {
+        preparation.addReply(row, item, usable);
+        if (item.revocable !== false && !['REVOKED', 'REJECTED', 'EXPIRED'].includes(item.status)) row.appendChild(button(item.verb === 'REQUEST' ? w.RTGDailyFields.value('dropRequestStop') : 'Toegang stoppen', function () {
           return request('revoke', { intentId: item.intentId });
         }));
         rows.appendChild(row);
@@ -109,27 +117,6 @@
     });
   }
   document.getElementById('dropRefresh').addEventListener('click', function () { perform(load); });
-  document.getElementById('dropPrepare').addEventListener('click', function () {
-    perform(function () {
-      var file = w.RTGBestandenPaneel.huidig(), recipient = document.getElementById('dropRecipient').value.trim();
-      if (!file || !file.vanMij || file.weg || !recipient) throw Error('Open uw proefdocument en vul de codenaam van de ontvanger in.');
-      var verb = document.getElementById('dropKind').value;
-      var signature = JSON.stringify([file.id, file.documentVersion, recipient, verb]);
-      if (pending && pending.signature !== signature) throw Error('Controleer eerst de status van uw vorige voorbereiding; ververs de pagina voor een nieuwe opdracht.');
-      if (!pending) pending = { signature: signature, body: { operationId: crypto.randomUUID(), id: file.id,
-        expectedVersion: file.documentVersion, recipient: recipient, verb: verb } };
-      return request('prepare', pending.body).then(function (r) {
-        pending = null; w.RTGBestandenPaneel.sluit(); return confirmation(r.intent, 'offer');
-      });
-    });
-  });
-  // The preparation control also lives inside the existing file dialog, which
-  // makes main inert while open. It does not duplicate the transfer state.
-  document.getElementById('dropPanelPrepare').addEventListener('click', function () {
-    document.getElementById('dropRecipient').value = document.getElementById('dropPanelRecipient').value;
-    document.getElementById('dropKind').value = document.getElementById('dropPanelKind').value;
-    document.getElementById('dropPrepare').click();
-  });
   function clearContent() { viewedId = null; var p = document.getElementById('dropContent'); p.textContent = ''; p.hidden = true; }
   document.addEventListener('visibilitychange', function () { if (document.hidden) { clearContent(); clearCode(); } });
   w.addEventListener('storage', function () { if (!valid()) clearContent(); });

@@ -1,6 +1,8 @@
 /* Samenstelling van beperkte route-interfaces. Alleen deze opstarteigenaar
    kent de interne diensten; routers ontvangen de benoemde mogelijkheden. */
 'use strict';
+const opslag = require('../db');
+
 module.exports = function koppelRoutetoegang(kern) {
   Object.assign(kern, require('./reisdossiertoegang')({ invoer: () => kern.invoer, reisuitnodiging: () => kern.reisuitnodiging }));
   Object.assign(kern, require('./communicatietoegang')({ comm: () => kern.comm, commGast: () => kern.commGast }));
@@ -23,7 +25,8 @@ module.exports = function koppelRoutetoegang(kern) {
     boekingenVoegToe: kern.boekingenVoegToe,
     txLedgerActief: kern.txLedgerActief,
     txLedgerVanKlant: kern.txLedgerVanKlant,
-    txLedgerAlles: kern.txLedgerAlles, txLedgerSchrijf: kern.txLedgerSchrijf, txZonderVeeg: kern.txZonderVeeg,
+    // rechtstreeks uit de opslag: alleen het vergeten herschrijft rijen, dus dit hangt niet los aan de kern
+    txLedgerAlles: opslag.txLedgerAlles, txLedgerSchrijf: opslag.txLedgerSchrijf, txZonderVeeg: opslag.txZonderVeeg,
     archiefHerschrijf: kern.archief && kern.archief.herschrijf,
     txLedgerTel: kern.txLedgerTel,
     ordersVanZaak: kern.ordersVanZaak

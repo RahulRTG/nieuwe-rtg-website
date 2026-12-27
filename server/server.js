@@ -33,7 +33,7 @@ const { db, load, save, bijeen, inBundel, persistentieStand, bewerkCollectie, le
   boekingMetRef, boekingenVanKlant, boekingenVanZaak, boekingenVoegToe,
   directBetalingMetRef, directBetalingenVanKlant, directBetalingenVanZaak, directBetalingenVoegToe,
   betaalVerzoekMetRef, betaalVerzoekenVoorCodenaam, betaalVerzoekenVanZaak, betaalVerzoekenVoegToe,
-  txLedgerActief, txLedgerVanKlant, txLedgerAlles, txLedgerSchrijf, txZonderVeeg, txLedgerVanZaak, txLedgerTel, txLedgerAantal, checkpointSqlite, checkpointGrootboek } = require('./db');
+  txLedgerActief, txLedgerVanKlant, txLedgerVanZaak, txLedgerTel, txLedgerAantal, checkpointSqlite, checkpointGrootboek } = require('./db');
 /* De opslagmotor kan technisch geladen zijn terwijl een verplichte
    datamigratie nog niet gecommitte is. Verkeer blijft dan dicht; een groene
    motorstatus alleen is geen groene applicatiestatus. */
@@ -1530,7 +1530,7 @@ const kern = {
   apiSpoor: auditspoor.journaal,
   orderMetRef, ordersVanKlant, ordersVanZaak, ordersVoegToe,
   boekingMetRef, boekingenVanKlant, boekingenVanZaak, boekingenVoegToe,
-  txLedgerActief, txLedgerVanKlant, txLedgerAlles, txLedgerSchrijf, txZonderVeeg, txLedgerVanZaak, txLedgerTel, txLedgerAantal,
+  txLedgerActief, txLedgerVanKlant, txLedgerVanZaak, txLedgerTel, txLedgerAantal,
   AI_TONE, AUTHOR_TIER, BOEK_KETEN, CLUSTER_KEY, CSP_NONCE, DATA_DIR, STORE, DEMO,
   DEMO_PASS, DEMO_SUPPLIER, DEMO_USER, DOOR_RELOCK_MS, FIN_CAT, FISCAAL_PEILJAAR, HK_STATUSES, LANDEN,
   OFFICE_CODE, PERSONAS, POS_METHODS, PRODUCTION, PUBLIC_DIR, RIT_KETEN, RIT_LEGACY, RIT_MELDING,

@@ -60,7 +60,7 @@ antivirus.keurDataUrl = uploadquarantaine.keurDataUrl;
    Dat is geen willekeurige volgorde maar de regel zelf: zonder scanner bewaart
    die laag geen enkele bijlage, en een postlaag die vóór de scanner wordt
    gebouwd zou hem stilzwijgend missen. */
-const post = require('./postlaag')({ db, save, crypto, findSupplier, antivirus, DATA_DIR });
+const post = require('./postlaag')({ db, save, bewerkCollectie: deps.bewerkCollectie, crypto, findSupplier, antivirus, DATA_DIR });
 const { mailQ, mailIn, mailAuth, mailBijlage, mailSleutel, rtmailAi, rtmail, rtmailTeam, rtmailVak, rtmailDraad, rtmailSchrijf, rtmailRegels,
   rtmailDossier, rtmailSla, rtmailRecht, rtmailBewaar } = post;
 // De automatiseringen (draaiboeken) lopen over de RTMAIL-rail

@@ -76,6 +76,16 @@ test('vertrouwen wordt gestempeld: systeem/lid/zaak = vertrouwd, de rest niet', 
   assert.equal(rtmail.stuur({ van: 'iemand', naar: 'lelie', tekst: 'x', bron: 'hacker' }).bron, 'extern');
 });
 
+/* Hetzelfde nummer kan geen twee keer in de post staan. Daarop gaat een concept een keer weg als
+   twee servers het tegelijk versturen; wat een aanroeper zelf meestuurt, bepaalt het nummer niet. */
+test('een concept geeft zijn nummer door; een nummer in de gegevens telt niet', () => {
+  const { rtmail } = maak(), b = { van: 'sakura', naar: 'bloem', tekst: 'hoi', bron: 'zaak', id: 'aaaaaaaaaaaa', nummer: 'aaaaaaaaaaaa' };
+  assert.equal(rtmail.stuurConcept(b, 'c0c0c0c0c0c0').id, 'c0c0c0c0c0c0');
+  const los = rtmail.stuur(b).id;
+  assert.match(los, /^[0-9a-f]{12}$/);
+  assert.notEqual(los, 'aaaaaaaaaaaa');
+});
+
 test('link-scan: externe links worden herkend en geteld, gevaarlijke schema\'s gemarkeerd', () => {
   const { rtmail } = maak();
   const s = rtmail.scanLinks('kijk op https://kwaad.example/pad en www.ook.dit maar niet /apps/veilig');

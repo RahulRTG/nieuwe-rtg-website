@@ -26,8 +26,8 @@ module.exports = ({ crypto, store, save, ruimte, zegel, scanLinks, normAdres, ze
   const zetNaBezorging = (fn) => { naBezorging = typeof fn === 'function' ? fn : null; };
   const zetAdresOplosser = (fn) => { adresOplosser = typeof fn === 'function' ? fn : null; };
 
-  // Een bericht zoals het in de opslag komt, nog zonder draad en zonder zegel.
-  function maak({ van, naar, onderwerp, tekst, soort, bron, aantalDicht } = {}, links) {
+  // Een bericht zoals het in de opslag komt, nog zonder draad en zonder zegel. `nummer`: zie `bezorg`.
+  function maak({ van, naar, onderwerp, tekst, soort, bron, aantalDicht } = {}, links, nummer) {
     const opgegeven = normAdres(naar);
     if (!opgegeven) return { error: 'Geen geldig ontvang-adres.' };
     // alias -> postvak (rtmail-inst.js aliasDoel)
@@ -38,7 +38,7 @@ module.exports = ({ crypto, store, save, ruimte, zegel, scanLinks, normAdres, ze
     const b = schoonBron(bron, vanA);
     const tekstK = kap(tekst, 8000);
     const msg = {
-      id: crypto.randomBytes(6).toString('hex'),
+      id: nummer || crypto.randomBytes(6).toString('hex'),
       van: vanA,
       naar: naarA,
       onderwerp: kap(onderwerp, 160) || '(geen onderwerp)',
@@ -61,9 +61,13 @@ module.exports = ({ crypto, store, save, ruimte, zegel, scanLinks, normAdres, ze
     try { naBezorging(msg); } catch (e) { console.warn('[rtmail] regel mislukt na bezorging:', e && e.message); }
   }
 
-  // De geverifieerde serverroute zet `bron`; de client bepaalt dit vertrouwen niet.
-  function bezorg(input = {}, bewaar = save, ontvangst) {
-    const msg = maak(input);
+  /* De geverifieerde serverroute zet `bron`; de client bepaalt dit vertrouwen niet.
+     `nummer` is dat van het concept dat hier de deur uit gaat (./rtmail-schrijf.js). Versturen
+     twee servers hetzelfde concept tegelijk, dan leggen ze zo allebei hetzelfde nummer neer en
+     weigert de opslag de tweede; met elk een eigen nummer kreeg de ontvanger het twee keer.
+     Het staat naast `input` en niet erin: een nummer uit een verzoek komt hier nooit binnen. */
+  function bezorg(input = {}, bewaar = save, ontvangst, nummer) {
+    const msg = maak(input, null, nummer);
     if (msg.error) return msg;
     const s = store();
     /* De DRAAD (het gesprek). Een antwoord erft de draad van het bericht waarop

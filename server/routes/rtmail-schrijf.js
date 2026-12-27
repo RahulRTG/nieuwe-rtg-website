@@ -24,11 +24,11 @@ module.exports = (kern) => {
     const geen = (res) => res.status(404).json({ error: 'Geen postvak voor deze inlog.' });
     const fout = (res, r) => res.status(400).json(r);
 
-    app.post(p.pad + '/concepten', p.poort, (req, res) => {
+    app.post(p.pad + '/concepten', p.poort, async (req, res) => {
       const a = p.adres(req);
       if (!a) return geen(res);
       // wat gepland stond en aan de beurt is, gaat nu weg -- en wordt gemeld
-      const verstuurd = rtmailSchrijf.losMaken(a, p.bron);
+      const verstuurd = rtmailSchrijf.losMaken(a, p.bron, await rtmailSchrijf.pak(a));
       res.json({ ok: true, concepten: rtmailSchrijf.concepten(a), zojuistVerstuurd: verstuurd.map(m => m.id) });
     });
 

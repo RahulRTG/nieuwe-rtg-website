@@ -352,13 +352,13 @@ test('Agenda: vrije tijden weigeren een onmogelijke kalenderdatum en een verdwen
 
 test('Agenda: een dienst buiten vakwerk behoudt de bestaande aanvraagroute', async () => {
   const datum = agendaDatum();
-  const vrij = await api('/api/booking/slots', { supplierCode: 'ORODOR', serviceId: 'j1', date: datum }, lid);
-  assert.equal(vrij.status, 403, 'een juwelier heeft deze vakwerkagenda niet');
+  const vrij = await api('/api/booking/slots', { supplierCode: 'VAKISLA', serviceId: 'v1', date: datum }, lid);
+  assert.equal(vrij.status, 403, 'een losse vakwerkzaak heeft deze agenda niet');
   const vraag = await api('/api/booking/request', {
-    supplierCode: 'ORODOR', serviceId: 'j1', date: datum, time: '09:15'
+    supplierCode: 'VAKISLA', serviceId: 'v1', date: datum, time: '09:15'
   }, lid);
   assert.equal(vraag.status, 200);
-  assert.equal(vraag.body.boeking.supplierCode, 'ORODOR');
+  assert.equal(vraag.body.boeking.supplierCode, 'VAKISLA');
   assert.equal(vraag.body.boeking.wanneer, datum + ' 09:15');
   assert.equal(vraag.body.boeking.status, 'wacht-op-betaling');
   assert.equal(vraag.body.boeking.paid, false);
@@ -529,7 +529,7 @@ test('Agenda: voorafbetaling van een klus zonder uur claimt geen gesloten dagcap
 
 test('Agenda: betalen van een dienst buiten vakwerk behoudt het eigen boekingsgedrag', async () => {
   const vraag = await api('/api/booking/request', {
-    supplierCode: 'ORODOR', serviceId: 'j1', date: agendaDatum(), time: '09:15'
+    supplierCode: 'VAKISLA', serviceId: 'v1', date: agendaDatum(), time: '09:15'
   }, lid);
   assert.equal(vraag.status, 200); assert.equal(vraag.body.boeking.status, 'wacht-op-betaling');
   const betaald = await api('/api/booking/pay', { ref: vraag.body.boeking.ref }, lid);
@@ -877,8 +877,16 @@ test('Agenda: kosteloze dienst werkt via HTTP zonder walletgeld, factuur of dubb
   const token = await boekRailLid(false), zaakToken = await login('ORODOR', '1234');
   const zet = await api('/api/supplier/settings', { opties: { betaalVooraf: true } }, zaakToken);
   assert.equal(zet.status, 200);
+  // De juwelier heeft een agenda: neem het eerste tijdvak dat hij zelf aanbiedt.
+  let datum, tijden = [];
+  for (let i = 0; i < 7 && !tijden.length; i++) {
+    datum = agendaDatum();
+    const vrij = await api('/api/booking/slots', { supplierCode: 'ORODOR', serviceId: 'j1', date: datum }, token);
+    assert.equal(vrij.status, 200); tijden = vrij.body.tijden;
+  }
+  assert.ok(tijden.length, 'binnen een week heeft de juwelier een vrij tijdvak');
   const vraag = await api('/api/booking/request', { supplierCode: 'ORODOR', serviceId: 'j1',
-    date: agendaDatum(), time: '09:15' }, token);
+    date: datum, time: tijden[0] }, token);
   assert.equal(vraag.status, 200); assert.equal(vraag.body.boeking.price, 0);
   const ref = vraag.body.boeking.ref;
   async function stand() {

@@ -25,7 +25,7 @@ function beeld(vb, papierVan) {
   const s = vb.stukken, over = overstappen(vb), eerst = op(s[0].op, s[0].zoneVan);
   return { id: vb.id, nummer: nummer(vb), van: s[0].van, naar: laatste(vb).naar, datum: eerst.datum, tijd: eerst.tijd,
     overstappen: s.length - 1, aankomst: op(laatste(vb).aan, laatste(vb).zoneNaar), minuten: laatste(vb).aan == null ? null : Math.round((laatste(vb).aan - s[0].op) / 60000),
-    delen: s.map((x, i) => ({ id: x.id, nummer: x.v.nummer, wijze: x.wijze, airline: x.airline, van: x.van, naar: x.naar, halteVan: x.halteVan, halteNaar: x.halteNaar, status: x.v.status,
+    delen: s.map((x, i) => ({ id: x.id, bron: V.bron(x), nummer: x.v.nummer, wijze: x.wijze, airline: x.airline, van: x.van, naar: x.naar, halteVan: x.halteVan, halteNaar: x.halteNaar, status: x.v.status,
       vertrek: op(x.op, x.zoneVan), aankomst: op(x.aan, x.zoneNaar), prijs: x.v.verkoop ? x.v.verkoop.prijs : null, valuta: (x.v.verkoop && x.v.verkoop.valuta) || null,
       overstap: i && over[i - 1] ? Object.assign({}, over[i - 1], { papier: papierVan ? papierVan(over[i - 1]) : null }) : null })) };
 }

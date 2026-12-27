@@ -44,8 +44,8 @@ GEVONDEN in de domeinen, niet eroverheen verklaard*). Dus is het eerst gemeten:
 domeinlijsten zodat de uitslag niet op de lijst drijft.
 
 **Uitslag over <!--getal:officevorm.domeinen-->11<!--/getal--> objectdomeinen: <!--getal:officevorm.inAlle-->0<!--/getal-->
-van <!--getal:officevorm.velden-->144<!--/getal--> velden in álle domeinen**, 0 in zelfs maar de helft, en
-**<!--getal:officevorm.domeineigenPct-->95.1<!--/getal-->% in precies één** (platformbreed is dat 71%). Op de smalle lijst is
+van <!--getal:officevorm.velden-->215<!--/getal--> velden in álle domeinen**, 0 in zelfs maar de helft, en
+**<!--getal:officevorm.domeineigenPct-->95.3<!--/getal-->% in precies één** (platformbreed is dat 71%). Op de smalle lijst is
 dat 0 en 100%, en geen enkel paar deelt ook maar één veld. Het meest verwante
 paar op de ruime lijst (afspraak en workflow) deelt precies `gedaan`. De meter
 is een mutatie aangedaan en bewoog: versmald tot dat paar slaat de conclusie om.

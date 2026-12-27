@@ -6,6 +6,7 @@
 'use strict';
 const contractVan = require('./collectie-contract');
 const verraad = require('../lib/verraadfase');
+const { raaktDoel } = require('../lib/verraad');
 /* De ene lege bewerker die de SQLite-poort op identiteit herkent (zie
    ./collectie-snelpad.js). Hij hangt aan de ingang zelf, zodat een aanroeper
    hem krijgt van de opslag en niet uit een dieper bestand hoeft te halen. */
@@ -29,8 +30,20 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
       if (verraad.sla('schrijf-verloren'))
         throw new Error('[verraad] de duurzame collectiecommit is niet bevestigd (schrijf-verloren)');
     }
-    if (store === 'sqlite') return sqlite.bewerkCollectieSqlite(sleutel, werk, opties);
-    if (store === 'postgres') return postgres.bewerkCollectiePostgres(sleutel, werk, opties);
+    /* De dood na de commit en voor het antwoord (zie ./duurzaam.js): zonder dit
+       punt overleeft een native transactie elke crashproef, omdat hij er nooit
+       een krijgt. Een gooiende of afgewezen commit komt hier niet langs. */
+    const naCommit = uit => {
+      if (duurzaam && raaktDoel(contract.sleutels) && verraad.sla('sterf-na-commit')) {
+        try { process.kill(process.pid, 'SIGKILL'); } catch (e) { process.abort(); }
+      }
+      return uit;
+    };
+    if (store === 'sqlite') return naCommit(sqlite.bewerkCollectieSqlite(sleutel, werk, opties));
+    if (store === 'postgres') {
+      const uit = postgres.bewerkCollectiePostgres(sleutel, werk, opties);
+      return duurzaam && uit && typeof uit.then === 'function' ? uit.then(naCommit) : uit;
+    }
     if (duurzaam && (store !== 'json' || typeof saveDuurzaam !== 'function'))
       throw new Error('Deze collectiepoort ondersteunt nog geen expliciete duurzame commit voor deze opslag.');
     if (!db.writable) throw new Error('De opslag is niet schrijfbaar.');

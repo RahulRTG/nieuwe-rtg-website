@@ -28,7 +28,8 @@ test('hercontrole toetst het interne boekingspad en herleest boardroomrecht', ()
   assert.equal(f.req.lidAuthority('/api/booking/pay'), false);
   assert.equal(f.req.lidAuthority('/api/annuleer'), true, 'betalen uit sluit annuleren niet vanzelf');
   assert.equal(f.req.documentAuthority(), true, 'bestaande documenttoets houdt zijn oorspronkelijke route');
-  assert.deepEqual(f.gelezen.at(-2), ['user-7', '/api/annuleer']);
+  assert.deepEqual(f.gelezen.slice(-4), ['/api/fluister', '/api/annuleer', '/api/fluister', '/api/fluister'].map(p => ['user-7', p]),
+    'elke hercontrole leest eerst de oorspronkelijke ingang en dan het gevraagde pad');
   f.dicht.add('/api/fluister');
   assert.equal(f.req.lidAuthority('/api/annuleer'), false, 'ook de oorspronkelijke ingang blijft bevoegd');
 });

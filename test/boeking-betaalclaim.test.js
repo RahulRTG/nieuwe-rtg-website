@@ -24,10 +24,11 @@ function fixture() {
   function bewerkCollectie(typen, werk, opties) {
     assert.equal(opties.duurzaam, true);
     const doe = () => {
-      const w = Object.fromEntries(Object.keys(typen).map(k => [k, kopie(db.data[k] ?? (typen[k] === 'lijst' ? [] : {}))]));
+      const w = Object.fromEntries(Object.keys(typen).map(k => [k, kopie(db.data[k] ?? (typen[k] === 'lijst' ? [] : typen[k] === 'teller' ? 0 : {}))]));
+      const bestaat = Object.fromEntries(Object.keys(typen).map(k => [k, Object.hasOwn(db.data, k)]));
       assert.equal(inCollectie, false, 'geen geneste collectietransactie');
       let r; inCollectie = true;
-      try { r = werk(w); } finally { inCollectie = false; }
+      try { r = werk(w, { bestaat }); } finally { inCollectie = false; }
       assert.equal(typeof r?.then, 'undefined', 'geen async werk binnen collectiecallback');
       if (!r.error) Object.assign(db.data, w);
       return r;
@@ -69,6 +70,10 @@ function fixture() {
     boekingMetRef: ref => db.data.boekingen.find(b => b.ref === ref),
     factuurVoorLid: tel('factuur'), openLijnVoor: tel('contact'), notifySupplier: tel('melding'),
     sseToSupplier: tel('zaak-sync'), sseToOffice: tel('office-sync') };
+  // De echte factuureigenaar op dezelfde RAM-poort; alleen de geldstap is een double.
+  const facturatie = require('../server/kern/facturatie').maakFacturatie({ db, save: tel('save'), crypto, findSupplier, bewerkCollectie });
+  ctx.crypto = crypto;
+  ctx.boekingFactuur = require('../server/kern/lidacties/factuur').maakBoekingFactuur(facturatie, ctx);
   const maakBetaler = () => require('../server/kern/lidacties/boekingen')({ ...ctx }).betaalBoekingVoor;
   const betaal = maakBetaler();
   const opties = { actueel: () => geldig };
@@ -120,7 +125,9 @@ test('Agenda: claim vóór Pay blokkeert concurrente activatie, ritme, offerte e
   assert.equal(f.db.data.boekingen[0].betaalClaim.fase, 'betaald');
   assert.equal(f.db.data.punten['lid:A'].saldo, 2);
   const na = kopie(f.db.data), effecten = [...f.effecten];
-  assert.equal((await f.betaal()).status, 409);
+  // Nog eens betalen geeft dezelfde ontvangst en factuur terug en verandert niets.
+  const nogEens = await f.betaal();
+  assert.equal(nogEens.ok, true); assert.equal(nogEens.herhaald, true); assert.equal(f.db.data.facturen.length, 1);
   assert.deepEqual(f.db.data, na); assert.deepEqual(f.effecten, effecten); assert.equal(f.payAantal, 1);
 });
 
@@ -162,7 +169,7 @@ test('Agenda: intrekking tijdens Pay bewaart ontvangst en claim voor eigen geaut
   f.geldig = true;
   assert.equal((await f.andereBetaler()).ok, true); assert.equal(f.payAantal, 1);
   assert.equal(f.db.data.boekingen[0].paid, true); assert.equal(f.db.data.punten['lid:A'].saldo, 2);
-  assert.equal(f.effecten.filter(x => x === 'factuur').length, 1);
+  assert.equal(f.db.data.facturen.length, 1, 'precies een factuur na herstel');
 });
 
 test('Agenda: gewijzigde bron na Pay geeft geen hybride boeking of vrijgave', async () => {

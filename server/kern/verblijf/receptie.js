@@ -15,7 +15,7 @@ module.exports = (ctx) => {
     const open = ((db.data.posSales || {})[code] || []).filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === kamer);
     return open.length ? Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100 : 0;
   };
-  const kaal = v => ({ id: v.id, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.supplierCode, v.roomName), zorg: v.zorg || null, deurId: v.deurId || null });
+  const kaal = v => ({ id: v.id, bron: 'aanbod:' + v.supplierCode, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.supplierCode, v.roomName), zorg: v.zorg || null, deurId: v.deurId || null });
 
   function beslis(supplier, vid, actie) {
     const v = lijst().find(x => x.id === vid && x.supplierCode === supplier.code);

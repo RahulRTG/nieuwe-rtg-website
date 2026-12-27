@@ -101,7 +101,8 @@ test('lokale kwalificatie controleert cleanup van eigen werkboom en beide images
     return cmd === 'git' ? { status: 0 } : { status: 1, stderr: 'Error: No such image: fixture' };
   });
   await ruimLokaalOp(path.join(os.tmpdir(), 'rtg-niet-bestaande-fixture-' + process.pid), ['fixture:app', 'fixture:backup']);
-  assert.equal(opdrachten.length, 3);
+  // Registratie vooraf en achteraf, plus beide images; een onbekende boom wordt niet weggehaald.
+  assert.deepEqual(opdrachten.map(([c, a]) => c + ' ' + (c === 'git' ? a[3] : a[1])), ['git list', 'git list', 'docker inspect', 'docker inspect']);
 });
 
 test('mislukte cleanup laat het hostslot behouden en probeert de overige eigen resources', async t => {
@@ -111,8 +112,8 @@ test('mislukte cleanup laat het hostslot behouden en probeert de overige eigen r
   t.mock.method(slots, 'behoud', reden => { bewaard = reden; });
   t.mock.method(slots, 'proces', async () => { aantal++; return { status: null, error: new Error('timeout') }; });
   await assert.rejects(ruimLokaalOp(path.join(os.tmpdir(), 'rtg-niet-bestaande-fixture-' + process.pid), ['fixture:app', 'fixture:backup']), /Opruimen niet bewezen/);
-  assert.equal(aantal, 3);
-  assert.match(bewaard, /tijdelijke werkboom.*fixture:app.*fixture:backup/);
+  assert.equal(aantal, 4);
+  assert.match(bewaard, /werkboomregistratie.*fixture:app.*fixture:backup/);
 });
 
 test('een exception uit de opruimrunner houdt eveneens het slot dicht', async t => {
@@ -123,5 +124,5 @@ test('een exception uit de opruimrunner houdt eveneens het slot dicht', async t 
   t.mock.method(slots, 'proces', async () => { pogingen++; throw new Error('procesinformatie onleesbaar'); });
   await assert.rejects(ruimLokaalOp(path.join(os.tmpdir(), 'rtg-niet-bestaande-fixture-' + process.pid), ['fixture:app', 'fixture:backup']), /Opruimen niet bewezen/);
   assert.equal(behouden, true);
-  assert.equal(pogingen, 3);
+  assert.equal(pogingen, 4);
 });

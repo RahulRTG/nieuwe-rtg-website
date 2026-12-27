@@ -286,7 +286,7 @@ lezer van `scripts/objectmodel.js`), want dat is exact de vorm waarin `Asset`,
 niet, 21/23), **2 van 23** domeinen maken de lus rond -- en dat zijn precies de
 twee grootste, dus ze halen het door hun OMVANG en niet door hun vorm -- en **<!--getal:connectlus.combinaties-->22<!--/getal-->
 verschillende combinaties over evenveel domeinen**. De vorm eronder is even streng: <!--getal:connectlus.inAlle-->0<!--/getal-->
-van 496 velden in alle domeinen, 0 in zelfs maar de helft, **<!--getal:connectlus.domeineigenPct-->87.9<!--/getal-->% in precies
+van 496 velden in alle domeinen, 0 in zelfs maar de helft, **<!--getal:connectlus.domeineigenPct-->84.1<!--/getal-->% in precies
 één** (platformbreed 71%), dus de ontdekkingsdomeinen zijn MÍNDER verwant dan een
 willekeurige doorsnede van dit huis. Er komt dus geen `Ontdekking`-objecttype en
 geen contenttabel; wat overleeft is een **verklaring van werkwoorden**
@@ -968,8 +968,8 @@ bewering is eerst **gemeten** en niet aangenomen (`npm run planvorm`,
 vorm waarin `Asset`, `Koopbaar`, `Career`, `Moment` en `Manier` alle vijf al
 sneuvelden. Uitslag over <!--getal:planvorm.domeinen-->7<!--/getal-->
 plandomeinen: **<!--getal:planvorm.inAlle-->0<!--/getal--> van
-<!--getal:planvorm.velden-->269<!--/getal--> velden in álle domeinen**,
-<!--getal:planvorm.domeineigenPct-->91.8<!--/getal-->% in precies één
+<!--getal:planvorm.velden-->357<!--/getal--> velden in álle domeinen**,
+<!--getal:planvorm.domeineigenPct-->91.6<!--/getal-->% in precies één
 (platformbreed 70,4%, dus de plandomeinen zijn MÍNDER verwant dan een
 willekeurige doorsnede), en op de lus-as
 <!--getal:planvorm.lusRond-->0<!--/getal--> van zeven domeinen die de keten rond
@@ -1032,8 +1032,8 @@ maar documenten, data, processen en AI als één systeem. Een richtingsdocument
 met per onderdeel **staat**, **een stap weg**, **vraagt een besluit** of **jaren
 weg**, over de 26 punten van de eigenaar. Het dragende punt, een universeel
 `RTGObject`, is eerst **gemeten** (`npm run officevorm`, `OFFICEVORM.json`):
-<!--getal:officevorm.inAlle-->0<!--/getal--> van <!--getal:officevorm.velden-->144<!--/getal--> velden in alle <!--getal:officevorm.domeinen-->11<!--/getal--> objectdomeinen,
-<!--getal:officevorm.domeineigenPct-->95.1<!--/getal-->% in precies één. Er komt dus geen objecttype maar een **blok dat
+<!--getal:officevorm.inAlle-->0<!--/getal--> van <!--getal:officevorm.velden-->215<!--/getal--> velden in alle <!--getal:officevorm.domeinen-->11<!--/getal--> objectdomeinen,
+<!--getal:officevorm.domeineigenPct-->95.3<!--/getal-->% in precies één. Er komt dus geen objecttype maar een **blok dat
 verwijst** (de view uit `CREATE.md` par. 3) met de gedeelde kop als envelop. Het
 grootste gat is geen functie: **een tekstdocument heeft hier geen model, het IS
 HTML** (`execCommand` op `inhoud.tekst`), en wijzigingen bijhouden, live samen
@@ -1643,8 +1643,8 @@ dat RTG vandaag klopt (`MAGNAATLAB.md`) maar of hij kan voorspellen dat RTG
 mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanlegt
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
-`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->138<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->119<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->454<!--/getal-->
+`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->140<!--/getal--> namen die in meer dan
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->121<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->464<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -2607,7 +2607,7 @@ domeingrens-Proxy): van de <!--getal:context.aanHetWerk-->3214<!--/getal--> rout
 BEDRADEN worden opgehaald. Het gat is dus grotendeels statisch en niet runtime -- de meting
 keerde de voorspelling om, en dat is precies waarom hij er is. `KERNHERKOMST.json`
 (`npm run kernherkomst`) volgt die aanwijzing en beantwoordt wie welke naam in de
-zak legt: <!--getal:kern.namen-->1348<!--/getal--> namen over <!--getal:kern.vulplekken-->344<!--/getal--> vulplekken, met <!--getal:kern.onopgelost-->30<!--/getal--> plekken die
+zak legt: <!--getal:kern.namen-->1137<!--/getal--> namen over <!--getal:kern.vulplekken-->363<!--/getal--> vulplekken, met <!--getal:kern.onopgelost-->45<!--/getal--> plekken die
 niet te volgen zijn (elk met een reden, geen daarvan geraden). Dat leverde
 <!--getal:graaf.viaKern-->4899<!--/getal--> nieuwe kanten en bracht de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->25.4<!--/getal-->%; de restbak
 van de graaf ging in dezelfde ronde van 3071 naar <!--getal:graaf.overig-->467<!--/getal--> aanroepen (0,27%), en
@@ -2627,7 +2627,7 @@ voor de schermen pas op gang met `SCHERMGEDRAG.json`, dat per scherm SAMENSTELT
 wat de routes eronder al gemeten hadden (schrijft het, welke rol, wat is het
 bewijs waard). Twee dingen daar niet wegpoetsen: het is AFGELEID gedrag, dus
 `schrijft: nee` betekent "verandert niets aan de SERVERKANT" en niet "verandert
-niets"; en de <!--getal:schermgedrag.zonderGrond-->77<!--/getal--> schermen waarover het niets kan zeggen staan er MET reden
+niets"; en de <!--getal:schermgedrag.zonderGrond-->88<!--/getal--> schermen waarover het niets kan zeggen staan er MET reden
 in maar tellen niet als dekking (`zonderUitspraak`) -- anders stijgt een
 dekkingsgetal doordat er een meter bij komt die zwijgt. Die meter begon
 op 118 "dode paden" en eindigde op <!--getal:schermroutes.dood-->0<!--/getal-->; de aanroepgraaf begon op 587 onbekende

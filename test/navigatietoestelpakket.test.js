@@ -256,6 +256,10 @@ async function nieuwLid() {
 }
 
 test.before(async () => {
+  /* Eerst de server, dan de index: een datamap waar al iets in staat zonder
+     store.db is geen verse installatie, en die weigert hij. */
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  base = srv.base;
   const nav = path.join(TMP, 'navigatie');
   fs.mkdirSync(nav, { recursive: true });
   fs.writeFileSync(path.join(nav, 'gebieden.json'), JSON.stringify({
@@ -263,8 +267,6 @@ test.before(async () => {
     gebieden: GEBIEDEN }));
   bouwPakket({ map: nav, code: 'nederland', lat: 52.36, lng: 4.89, plaats: 'Amsterdam',
     land: 'Nederland', licentie: 'ODbL 1.0' });
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
-  base = srv.base;
 });
 test.after(() => {
   stop(srv && srv.child);

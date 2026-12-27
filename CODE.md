@@ -134,8 +134,8 @@ elke dekkingsvraag triviaal waar; alleen de tweede teller zegt nog iets.
 bronboom aflopen (dat doet `SCHRIJFANALYSE.json`) maar het de **router** vragen —
 wat de server werkelijk aanbiedt — en daar de plek in de bron bij zoeken.
 
-<!--getal:routebron.vergeleken-->4915<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->4896<!--/getal--> geven hetzelfde bestand,
-**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->19<!--/getal--> verschil dat er geen is.
+<!--getal:routebron.vergeleken-->5025<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->5025<!--/getal--> geven hetzelfde bestand,
+**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->0<!--/getal--> verschil dat er geen is.
 
 Dat ene verschil is de opbrengst van de hele oefening. `POST /api/auth/me` staat
 volgens de router in `inlog-pas.js` en volgens `SCHRIJFANALYSE.json` in
@@ -158,8 +158,8 @@ twee betekenissen is precies wat `SEMANTIEK.json` hier 99 keer heeft geteld.
 
 **Gat 2 — over de schermen wisten de registers niets** (gedragsdekking 6,6%).
 `scripts/schermroutes.js` → `SCHERMROUTES.json` (`npm run schermroutes`) leest
-per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->497<!--/getal--> schermen,
-<!--getal:schermroutes.paden-->1864<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2181<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->91<!--/getal--> voorvoegsels.
+per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->543<!--/getal--> schermen,
+<!--getal:schermroutes.paden-->1982<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2331<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->96<!--/getal--> voorvoegsels.
 Daarmee bestaat de keten **scherm → route** die een impactvraag nodig heeft.
 
 **Correctie op een eerdere versie van deze paragraaf.** Hier stond dat `public/`
@@ -197,11 +197,11 @@ geldt:
    bestaan er". Daardoor heette `/api/instant-reality/event` dood terwijl de
    router hem gewoon aanbiedt — zijn routebestand staat op één regel, dus de
    bronindex vond hem niet. `ROUTEBRON.json` draagt daarom **twee** lijsten:
-   `alleRoutes` (<!--getal:routebron.routerRoutes-->5713<!--/getal-->, bestaan) en `perRoute` (met bestand), en
+   `alleRoutes` (<!--getal:routebron.routerRoutes-->5761<!--/getal-->, bestaan) en `perRoute` (met bestand), en
    <!--getal:routebron.zonderBestand-->4<!--/getal--> routes zitten wél in de eerste en niet in de tweede.
 
-Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->1864<!--/getal--> exacte paden zijn tegen
-<!--getal:routebron.routerRoutes-->5713<!--/getal--> echte routes gehouden.
+Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->1982<!--/getal--> exacte paden zijn tegen
+<!--getal:routebron.routerRoutes-->5761<!--/getal--> echte routes gehouden.
 
 ### 0.4 De aanroepgraaf en de brug route → symbool (3 september 2026)
 
@@ -334,8 +334,8 @@ EXECUTION_MAP    welke rol vraagt hij, wat is het bewijs waard
 IDEMPROEF        wat doet een tweede aanroep
 ```
 
-<!--getal:schermgedrag.schermen-->497<!--/getal--> schermen, waarvan <!--getal:schermgedrag.metGrond-->420<!--/getal--> met een echte uitspraak:
-<!--getal:schermgedrag.schrijftJa-->121<!--/getal--> schermen kunnen via de API iets veranderen, <!--getal:schermgedrag.verzwakt-->384<!--/getal--> raken een route
+<!--getal:schermgedrag.schermen-->538<!--/getal--> schermen, waarvan <!--getal:schermgedrag.metGrond-->450<!--/getal--> met een echte uitspraak:
+<!--getal:schermgedrag.schrijftJa-->134<!--/getal--> schermen kunnen via de API iets veranderen, <!--getal:schermgedrag.verzwakt-->373<!--/getal--> raken een route
 met verzwakt bewijs, en **<!--getal:schermgedrag.bewezen-->0<!--/getal--> schermen raken uitsluitend bewezen routes** — dat
 laatste is geen verrassing (`VERTROUWEN.json` staat huisbreed op 0 bewezen)
 maar het staat nu per scherm.
@@ -364,7 +364,7 @@ uitkomst.
 
 #### Dezelfde val, een derde keer — en nu vooraf gezien
 
-<!--getal:schermgedrag.zonderGrond-->77<!--/getal--> van de 368 schermen krijgen `niet vast te stellen`, elk met een reden:
+<!--getal:schermgedrag.zonderGrond-->88<!--/getal--> van de 368 schermen krijgen `niet vast te stellen`, elk met een reden:
 134 bouwen hun paden op uit een sjabloon of een optelling, 3 noemen een stam.
 Die schermen staan wél in het register — dat is de helft van zijn waarde — maar
 ze mogen niet als dekking tellen. Anders stijgt de gedragsteller doordat er een
@@ -448,8 +448,8 @@ De runtime-meting van §0.6 wees de weg: het contextobject wordt vooral bij het
 `KERNHERKOMST.json` (`npm run kernherkomst`) beantwoordt de vraag die niemand had
 gesteld: welke module legt welke naam in de zak?
 
-<!--getal:kern.namen-->1348<!--/getal--> namen met een herkomst, over <!--getal:kern.vulplekken-->344<!--/getal--> vulplekken, met
-<!--getal:kern.onopgelost-->30<!--/getal--> plekken die niet te volgen zijn — elk met een reden, geen daarvan geraden.
+<!--getal:kern.namen-->1137<!--/getal--> namen met een herkomst, over <!--getal:kern.vulplekken-->363<!--/getal--> vulplekken, met
+<!--getal:kern.onopgelost-->45<!--/getal--> plekken die niet te volgen zijn — elk met een reden, geen daarvan geraden.
 Drie vormen vullen de zak:
 
 ```
@@ -830,7 +830,7 @@ niet.
 Drie stappen, in deze volgorde:
 
 1. ~~**Gedragsdekking van `public/`**~~ — gedaan in §0.5: 6,6% → <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->%.
-   Wat er nu nog onder zit zijn de <!--getal:schermgedrag.zonderGrond-->77<!--/getal--> schermen die hun paden opbouwen; die
+   Wat er nu nog onder zit zijn de <!--getal:schermgedrag.zonderGrond-->88<!--/getal--> schermen die hun paden opbouwen; die
    zijn statisch niet te volgen en vallen onder punt 2.
 2. ~~**De <!--getal:graaf.contextobject-->20795<!--/getal--> contextobject-aanroepen via een runtime-meting**~~ — gemeten in
    §0.6, en de uitkomst keert de stap om: maar <!--getal:context.metSpoor-->213<!--/getal--> routes reiken tijdens een
@@ -838,7 +838,7 @@ Drie stappen, in deze volgorde:
    statisch zichtbaar. Wat overblijft voor runtime is de late binding, en dat is
    klein.
 3. ~~**`kern.save` terugvoeren naar de module die hem erin zette**~~ — gedaan in
-   §0.7. Het wás goedkoper dan de runtime-weg: <!--getal:kern.namen-->1348<!--/getal--> namen met een herkomst,
+   §0.7. Het wás goedkoper dan de runtime-weg: <!--getal:kern.namen-->1137<!--/getal--> namen met een herkomst,
    <!--getal:graaf.viaKern-->4899<!--/getal--> nieuwe kanten, en de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->25.4<!--/getal-->%.
 4. **Pas dan de Architect**, met een eerlijke opgave van wat hij niet weet.
 

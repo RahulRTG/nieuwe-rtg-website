@@ -37,9 +37,9 @@
    `grond` heet wel zo, want kern/waarde/klassen.js gebruikt dat al voor precies
    deze relatie: de rechtvaardiging. Dat is consistentie en geen overbelasting.
 
-   WAT DIT NOG NIET IS. Dit is de PRIMITIEF en niet de migratie. Van de 208
-   geldvormen in dit huis dragen er 26 een aantoonbare herkomst (DOORBELASTING.json);
-   die 182 andere gaan hier niet vanzelf op over. Wat deze module levert is de
+   WAT DIT NOG NIET IS. Dit is de PRIMITIEF en niet de migratie. Hoeveel
+   geldvormen in dit huis een aantoonbare herkomst dragen telt DOORBELASTING.json;
+   de andere gaan hier niet vanzelf op over. Wat deze module levert is de
    vorm waarin een geldrij het WEL kan dragen, plus het oordeel of een gegeven
    rij te volgen is. De ratel eromheen (volgbaar alleen omhoog, onbekend alleen
    omlaag) maakt daar een migratiepad van in plaats van een big bang. */

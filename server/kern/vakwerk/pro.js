@@ -121,7 +121,9 @@ module.exports = (ctx) => {
       const vrij = o.aanvraagId ? agenda.controleerOfferte(boeking) : agenda.controleerActivatie(boeking);
       if (vrij.error) return vrij;
       w.boekingen.unshift(boeking);
-      o.status = 'akkoord'; o.boekingRef = boeking.ref; o.akkoordVersie = body.versie; o.versie = (o.versie || 1) + 1;
+      // Zonder versie in het verzoek staat er null en nooit undefined: dat laatste
+      // weigert de opslag, en dan faalde elk akkoord zonder versienummer.
+      o.status = 'akkoord'; o.boekingRef = boeking.ref; o.akkoordVersie = Number.isInteger(body.versie) ? body.versie : null; o.versie = (o.versie || 1) + 1;
       return { status: 200, ok: true, boeking, offerteId: o.id };
     }, { vakOffertes: 'lijst' });
     if (uit.error) return uit;

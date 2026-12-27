@@ -52,7 +52,9 @@ module.exports = ({ crypto, nu, dag, log, save }) => {
       if (!V.tekst(b.reden, 500)) return fout('Motiveer de beoordeling.');
       velden = { status: b.handeling === 'goedkeuren' ? 'goedgekeurd' : 'afgewezen', beoordeeldDoor: g.l.id };
     } else return fout('Kies correctie, goedkeuren of afwijzen.');
-    const { historie, ...voor } = r;
+    // Zonder id: het is een VERSIE en geen tweede regel. De opslag voegt lijsten
+    // samen op id, en met een gedeeld id bleef van twee correcties er een over.
+    const { historie, id, ...voor } = r;
     r.historie = [...(historie || []), { ...voor, gewijzigdDoor: g.l.id, gewijzigdOp: nu(), reden: V.tekst(b.reden, 500) }];
     Object.assign(r, velden, { versie: r.versie + 1 }); d.t.uren = totaal(d.t);
     log(g.w, g.l, 'uren-' + b.handeling, d.t.id, r.id); save(); return { ok: true, regel: r, taak: { id: d.t.id, uren: d.t.uren } };

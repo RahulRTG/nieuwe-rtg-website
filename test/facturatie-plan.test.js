@@ -23,7 +23,11 @@ test('2. heen en terug: de tekst op de balie geeft hetzelfde plan, ook na een aa
   const t = P.tekst(plan);
   assert.equal(t, 'Factuur voor: Gouden Vos\nOmschrijving: consult\nAantal: 3\nPrijs per stuk inclusief btw: 80,00\nTotaal inclusief btw: 240,00');
   assert.deepEqual(P.uitTekst(t), { ok: true, plan });
-  assert.deepEqual(P.uitTekst(t.replace('Aantal: 3', 'Aantal: 4').replace('80,00', '€ 75,50')).plan, { ...plan, aantal: 4, stuk: 75.5 });
+  /* Zoals de balie het doet: eerst rekent zij het totaal bij (bijgewerkt), dan leest de uitgang. Met het oude totaal
+     erin is niet te zien welk getal de manager bedoelde, en dan boekt de uitgang niets. */
+  const na = t.replace('Aantal: 3', 'Aantal: 4').replace('80,00', '€ 75,50');
+  assert.deepEqual(P.uitTekst(P.bijgewerkt(na, t)).plan, { ...plan, aantal: 4, stuk: 75.5 });
+  assert.match(P.uitTekst(na).error, /er staat "240,00" als totaal, en 4 x 75,50 is 302,00/);
 });
 
 test('3. wat niet te lezen is, wordt geweigerd', () => {

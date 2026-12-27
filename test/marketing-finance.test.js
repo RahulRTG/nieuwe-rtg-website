@@ -158,6 +158,13 @@ test('10. Invoice Writer: een opdracht wordt een factuurvoorstel; goedkeuren wac
   assert.deepEqual(geboekt, [], 'een voorstel boekt niets');
   const na = m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', concept: r.voorstel.concept.replace('Aantal: 3', 'Aantal: 2') }, 'mgr').voorstel;
   assert.match(na.concept, /\nTotaal inclusief btw: 160,00$/, 'het totaal rekent mee met de aanpassing');
+  /* Alleen het totaal wijzigen boekt geen 2 x 80 achter zijn rug om. `na` is de levende kaart. */
+  const goed = na.concept, pasAan = (concept) => m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', versie: na.versie, concept }, 'mgr');
+  pasAan(goed.replace('160,00', '150,00'));
+  assert.match(na.concept, /\nTotaal inclusief btw: 150,00$/);
+  assert.match(na.treffers[0].regel, /"150,00" als totaal, en 2 x 80,00 is 160,00/);
+  assert.equal(m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', versie: na.versie }, 'mgr').status, 422);
+  assert.deepEqual(pasAan(goed).voorstel.treffers, []);
   const ok = await m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', versie: na.versie }, 'mgr');
   assert.equal(ok.voorstel.uitgevoerd, true);
   assert.equal(ok.voorstel.uitkomst, 'factuur F-9 geboekt');

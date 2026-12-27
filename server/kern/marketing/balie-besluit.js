@@ -68,7 +68,7 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
   }
 
   function aanpassen(code, v, b, wie, ctx) {
-    const concept = R.netjes(v.soort, scho(b.concept, V.GRENZEN.concept));
+    const concept = R.netjes(v.soort, scho(b.concept, V.GRENZEN.concept), v.concept);
     if (!concept) return nee('Een voorstel heeft een concepttekst.');
     const lang = R.teLang(b.concept, V.GRENZEN.concept, 'Een voorstel');
     if (lang) return lang;

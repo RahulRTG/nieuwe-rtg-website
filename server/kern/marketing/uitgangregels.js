@@ -126,11 +126,11 @@ function past(v, beeld) {
 
 /* Bij een factuurplan is het totaal een gevolg van aantal en prijs. Past de manager
    die aan, dan rekent de balie het totaal opnieuw uit: een factuurplan dat iets
-   anders zegt dan er geboekt wordt, is niet goed te keuren. */
-function netjes(soort, concept) {
-  if (soort !== 'factuur') return concept;
-  const p = PLAN.uitTekst(concept);
-  return p.error ? concept : PLAN.tekst(p.plan);
+   anders zegt dan er geboekt wordt, is niet goed te keuren. `vorig` is wat er op de kaart
+   stond: tikt hij zelf een ander totaal in, dan springt dat niet stil terug
+   (../facturatie/plan.js, bijgewerkt). */
+function netjes(soort, concept, vorig) {
+  return soort === 'factuur' ? PLAN.bijgewerkt(concept, vorig) : concept;
 }
 
 module.exports = { LENGTE, REGEL, PLANBAAR, NIET_PLANBAAR, momentVoor, teLang, mailDelen, paginaBlokken, metNaam, past, netjes };

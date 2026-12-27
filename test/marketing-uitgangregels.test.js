@@ -127,6 +127,38 @@ test('8. een factuurplan dat niet te boeken is, is niet goed te keuren; het tota
   assert.equal(R.netjes('post', 'x\n\n'), 'x\n\n');
 });
 
+/* Wie op de kaart alleen het totaal wijzigde (240 werd 200), zag zijn getal zonder een woord terugspringen, en 3 x 80
+   werd geboekt. En "€ 75,-" was op de kaart geen prijs, terwijl de opdracht dat wel leest (tot 27 december 2026). */
+test('8b. een ingetikt totaal dat niet past blijft staan met de reden, en de prijs op de kaart leest als in een opdracht', () => {
+  const PLAN = require('../server/kern/facturatie/plan'), TOTAAL = 'Totaal inclusief btw: ', PRIJS = 'Prijs per stuk inclusief btw: ';
+  const kaart = PLAN.tekst({ koper: 'Gouden Vos', omschrijving: 'consult', aantal: 3, stuk: 80 });
+  const zet = (label, waarde, van = kaart) => van.split('\n').map((r) => (r.startsWith(label) ? label + waarde : r)).join('\n');
+  const eind = (concept, vorig = kaart) => { const na = R.netjes('factuur', concept, vorig); return [na, (R.past(v('facturen', na, 'factuur'))[0] || {}).regel || null]; };
+
+  const fout = zet(TOTAAL, '200,00'), [staat, reden] = eind(fout);
+  assert.equal(staat, fout, 'zijn getal blijft staan');
+  assert.match(reden, /niet te boeken: er staat "200,00" als totaal, en 3 x 80,00 is 240,00\. Pas het aantal of de prijs per stuk aan/);
+  assert.match(PLAN.uitTekst(fout).error, /er is niets geboekt$/, 'ook de uitgang boekt het niet');
+  assert.deepEqual(eind(fout, fout), [fout, reden], 'nog eens bewaren verandert daar niets aan');
+  assert.deepEqual(eind(zet(TOTAAL, '240,00', fout), fout), [kaart, null], 'terugzetten kan');
+  assert.deepEqual(eind(zet(PRIJS, '75,00', fout), fout), [zet(PRIJS, '75,00', zet(TOTAAL, '225,00')), null], 'en de raad werkt: prijs aangepast, totaal uitgerekend');
+  for (const t of ['weet ik niet', '1,200', '240 200', '-240']) assert.equal(eind(zet(TOTAAL, t))[0], zet(TOTAAL, t), t);
+  for (const t of ['240', '€ 240,-', '240,00 euro']) assert.deepEqual(eind(zet(TOTAAL, t)), [kaart, null], t);
+  assert.deepEqual(eind(kaart.split('\n').slice(0, 4).join('\n')), [kaart, null], 'zonder de regel rekent de balie het uit');
+  assert.deepEqual(eind(zet(TOTAAL, '')), [kaart, null], 'en met een lege regel ook');
+  /* Wie de prijs of het aantal wijzigt en het totaal laat staan, hoeft niet te rekenen. */
+  assert.deepEqual(eind(zet('Aantal: ', '2')), [zet('Aantal: ', '2', zet(TOTAAL, '160,00')), null]);
+  assert.match(eind(zet(PRIJS, '75,00', zet(TOTAAL, '200,00')))[1], /"200,00" als totaal, en 3 x 75,00 is 225,00/);
+  assert.deepEqual(eind(zet('Aantal: ', '2', zet('Aantal: ', '2,5')), zet('Aantal: ', '2,5')), [zet('Aantal: ', '2', zet(TOTAAL, '160,00')), null], 'ook na een aantal dat niet te lezen was');
+
+  for (const p of ['75', '75,-', '€ 75,-', '€75', '75 euro', '75,00 euro', 'EUR 75', '75,- euro', '75 €']) {
+    assert.deepEqual(eind(zet(PRIJS, p)), [zet(PRIJS, '75,00', zet(TOTAAL, '225,00')), null], p);
+  }
+  for (const p of ['1,200', '80 50', '-5', 'gratis', '0', '', '€', '75 dollar', '75%', '80 of 90 euro']) {
+    assert.deepEqual([eind(zet(PRIJS, p))[0], /prijs per stuk is niet te lezen/.test(eind(zet(PRIJS, p))[1])], [zet(PRIJS, p), true], p || 'leeg');
+  }
+});
+
 test('9. een moment telt alleen met een tijdzone, in welke schrijfwijze ook', () => {
   const t = Date.now() + 40 * 3600000, z = (uren) => new Date(t + uren * 3600000).toISOString().slice(0, 19), wil = new Date(z(0) + 'Z').toISOString();
   for (const m of [z(0) + 'Z', z(0) + 'z', z(0) + '.000Z', z(1) + '+01:00', z(-5) + '-05:00', z(5.5) + '+05:30', z(1) + '+0100'])

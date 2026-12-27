@@ -66,14 +66,14 @@
 const BELEID = require('./rollen-beleid');
 const VRIJGAVE = require('../config/werkos-vrijgave');
 const scimUserSync = require('../scim/user-sync');
-const { tenantVoor, tenantOpen } = require('./productie-identiteit');
+const { organisatieOpen } = require('./productie-identiteit');
 
 const RECHT = 'werkruimte';
 const SLEUTEL = /^user-(\d+)$/; // de RTG-sleutel van een lid, met het accountnummer
 
 /* Kan er NU iemand in deze werkruimte werken? Zo niet, dan leest er ook van
    buiten niemand. */
-const ruimteOpen = (db, w) => !!(db && db.data && w && VRIJGAVE.open() && tenantOpen(tenantVoor(db.data, w.code)));
+const ruimteOpen = (db, w) => !!w && VRIJGAVE.open() && organisatieOpen(db, w.code);
 
 /* Bestaat dit account nog, staat het aan, en trok zijn organisatie het niet in?
    Een plek in het personeelsregister blijft staan als het account erachter weg

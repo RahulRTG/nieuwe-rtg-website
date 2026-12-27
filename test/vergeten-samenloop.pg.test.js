@@ -1,0 +1,142 @@
+/* "VERWIJDER MIJN GEGEVENS" TERWIJL EEN ANDER IETS BEWAART, op een echte PostgreSQL.
+
+   Een verzoek werkt op een kopie en legt aan het eind alles in een keer vast. De wissing
+   herzegelt het hele handelingsspoor, en ieder ander verzoek zet daar een regel bij. Tot
+   27 december 2026 kon zo'n herschrijving alleen landen als er intussen niemand iets
+   bewaarde: op een drukke site kreeg het lid elke keer "laad opnieuw en probeer nogmaals",
+   en waren zijn foto's, zijn kluis en zijn identiteitsscans toch al van de schijf.
+
+   Bewezen wordt, zonder op toeval te rekenen:
+   - een ander eerst, de wissing erna, en andersom: allebei lukken ze, en het spoor klopt;
+   - lukt het vastleggen niet, dan is er NIETS weg: zijn account niet, zijn bestanden niet
+     en zijn regel in de ledengids niet. Vraagt hij het opnieuw, dan gaat alles weg.
+
+   Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt het slot op
+   het spoor vast tot beide verzoeken ervoor staan; PostgreSQL geeft het daarna op volgorde
+   uit. De eerste toets draait in de productiestand: alleen daar doet het account mee in
+   dezelfde vastlegging (accounts/duurzaamheid.js).
+
+   Draai: DATABASE_URL=postgres://... node --test test/vergeten-samenloop.pg.test.js */
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { startServer, stopHard, wachtOpWaarde, maakBetaaldRtgTestaccount } = require('./helper');
+process.env.RTG_ENC_KEY = 'k'.repeat(64); // de kluis van dit proces leest wat de productieserver versleuteld bewaart
+const { Pool } = require('../server/pgwire'), kluis = require('../server/kluis');
+const { commandHeel } = require('../server/pg/spoorketen');
+
+const BRON = process.env.DATABASE_URL || process.env.PG_URL;
+require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; twee verzoeken tegelijk vragen PostgreSQL');
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+/* Servers op een eigen, verse database, met een tweede verbinding ernaast. */
+async function opzet(aantal, extra, werk) {
+  const pg = await require('./lib/living-world-pg-database')(BRON), pool = new Pool({ connectionString: pg.url, max: 3 });
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vergeten-samen-')), servers = [];
+  let nr = 0;
+  const gebruikers = async () => (await pool.query('SELECT id FROM users')).rows.map((r) => 'user-' + r.id);
+  const spoor = async () => JSON.parse(kluis.ontsleutel((await pool.query("SELECT val FROM kv WHERE key = 'apiSpoor'")).rows[0].val)).commandJournaal;
+  try {
+    for (let n = 0; n < aantal; n++) {
+      const eigen = path.join(map, 'server' + n); fs.mkdirSync(eigen);
+      const srv = await startServer({ env: { DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_DATA_DIR: eigen, RTG_AI_UIT: '1', ...extra(eigen) } });
+      const api = async (pad, body, token) => {
+        const r = await fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(body || {}), headers: {
+          'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+        return { status: r.status, body: await r.json().catch(() => ({})) };
+      };
+      const lukt = async (...a) => { const r = await api(...a); assert.equal(r.status, 200, a[0] + ': ' + JSON.stringify(r.body).slice(0, 240)); return r.body; };
+      const nieuwLid = async (naam) => {
+        const email = naam + '@voorbeeld.test', password = 'Geheim123!';
+        const { token } = await lukt('/api/auth/register', { name: naam + ' Proef', email, password, phone: '06' + (12345678 + 1111 * ++nr), geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+        return { email, token, sleutel: (await lukt('/api/member/connections', {}, token)).me,
+          login: async () => (await api('/api/auth/login', { login: email, password, pasApp: 'rtg' })).status };
+      };
+      servers.push({ api, lukt, nieuwLid, map: eigen, child: srv.child });
+    }
+    await werk({ servers, gebruikers, spoor, pool });
+  } finally {
+    for (const srv of servers) await stopHard(srv.child);
+    await pool.end().catch(() => {});
+    await pg.close();
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+}
+const productie = (map) => {
+  const sleutel = path.join(map, 'anker.pub'), ankers = ['a', 'b'].map((n) => path.join(map, 'anker-' + n));
+  fs.writeFileSync(sleutel, crypto.generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+  for (const a of ankers) fs.mkdirSync(a);
+  const env = { NODE_ENV: 'production', RTG_DEMO: '0', STUN_PUBLIC_HOST: 'stun.rahultravelgroup.com', STUN_URL: 'stun:stun.rahultravelgroup.com:3478',
+    TURN_URL: 'turns:turn.rahultravelgroup.com:5349', TURN_SECRET: 'T9!relay-A7#tijdelijk-B4$geheim-C8%2026', APP_URL: 'https://rtg.voorbeeld.test/',
+    SMTP_URL: 'smtp://rtg:test@mail.voorbeeld.test:587', RTG_ANKERPOST_URL: 'https://anker.voorbeeld.test/', ERR_WEBHOOK_URL: 'https://alarm.voorbeeld.test/rtg',
+    RTG_ENC_KEY: process.env.RTG_ENC_KEY, RTG_VAULT_KEY: 'v'.repeat(64), RTG_SECRET_KEY: 's'.repeat(64), RTG_OWNER_EMAIL: 'eigenaar@echtdomein.nl',
+    OFFICE_CODE: 'GEHEIME-CODE-123', OFFICE_TOTP_SECRET: 'JBSWY3DPEHPK3PXP', RTG_MEDIA_BACKEND: 's3', RTG_MEDIA_S3_ENDPOINT: 'https://media.voorbeeld.test',
+    RTG_MEDIA_S3_BUCKET: 'rtg-test', RTG_MEDIA_S3_KEY: 'test-key', RTG_MEDIA_S3_SECRET: 'test-secret', RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: sleutel,
+    RTG_AUDIT_ANKER_DIRS: ankers.join(','), RTG_ISOLATIE_AFDWINGEN: '1', RTG_BETALEN_UIT: '1', RTG_HERSTEL_SMS_UIT_BEWUST: '1' };
+  const keuring = require('../server/config').valideer({ ...process.env, DATABASE_URL: BRON, RTG_DATA_DIR: map, RTG_AI_UIT: '1', ...env });
+  assert.deepEqual(keuring.fouten, [], 'productieconfiguratie');
+  return env;
+};
+
+test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei lukt, wie ook eerst is', { timeout: 240000 }, () => opzet(2, productie, async (o) => {
+  const [hier, daar] = o.servers, slot = await o.pool.connect();
+  const maak = (srv, lid, naam) => srv.api('/api/bedrijf/werkruimte/maak', { naam, idem: 'samen-' + naam }, lid.token);
+  const wachtend = (n) => wachtOpWaarde(async () => Number((await o.pool.query(
+    "SELECT count(*) AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")).rows[0].n) >= n, { ms: 20000, wat: n + ' verzoek(en) voor het slot' });
+  try {
+    const ander = await daar.nieuwLid('ander');
+    for (const eerst of ['ander', 'wissing']) {
+      const lid = await hier.nieuwLid('weg' + eerst);
+      assert.equal((await maak(hier, lid, 'Eigen ' + eerst)).status, 200);
+      assert.ok((await o.spoor()).some((r) => r.actor === lid.sleutel), 'er staat iets van hem in het spoor');
+      await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
+      const stappen = [() => maak(daar, ander, 'Tussendoor ' + eerst), () => hier.api('/api/privacy/delete', {}, lid.token)];
+      if (eerst === 'wissing') stappen.reverse();
+      const samen = [];
+      for (const stap of stappen) { samen.push(stap()); await wachtend(samen.length); }
+      await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
+      const uit = await Promise.all(samen);
+      assert.deepEqual(uit.map((r) => r.status), [200, 200], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
+
+      assert.equal((await o.gebruikers()).includes(lid.sleutel), false, 'zijn account is weg');
+      // de ankerpost bestaat hier niet; de melding daarvan zet de opslag even op 503
+      await wachtOpWaarde(async () => (await lid.login()) === 401, { ms: 20000, wat: 'dat inloggen wordt geweigerd' });
+      const spoor = await o.spoor();
+      assert.equal(commandHeel(spoor), true, 'de keten van het spoor klopt nog');
+      assert.equal(spoor.some((r) => r.actor === lid.sleutel), false, 'en zijn sleutel staat er niet meer in');
+      assert.ok(spoor.filter((r) => r.actor === ander.sleutel).length >= (eerst === 'ander' ? 1 : 2), 'wat de ander deed staat er wel');
+    }
+  } finally { slot.release(); }
+}));
+
+test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan gaat alles weg', { timeout: 240000 }, () => opzet(1,
+  () => ({ NODE_ENV: 'test', RTG_DEMO: '1', RTG_STORE: 'postgres', SMTP_URL: '', RTG_ENC_KEY: '' }), async ({ servers: [srv], pool, gebruikers }) => {
+    const lid = await srv.nieuwLid('wilma');
+    maakBetaaldRtgTestaccount(srv.map, lid.email);
+    await srv.lukt('/api/state', {}, lid.token); // zet hem in de ledengids
+    await srv.lukt('/api/salon/plaats', { tekst: 'Met beeld', media: [{ beeld: PNG, alt: 'stipje' }] }, lid.token);
+    await srv.lukt('/api/bestanden/upload', { naam: 'brief.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from('van Wilma').toString('base64') }, lid.token);
+    await srv.lukt('/api/verify/upload', { image: PNG }, lid.token);
+    const schijf = () => ['media', 'bestanden', 'uploads'].map((m) => {
+      const lees = (d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? lees(path.join(d, e.name)) : [e.name]) : [];
+      return lees(path.join(srv.map, m)).length;
+    });
+    const gids = async () => Number((await pool.query('SELECT count(*) AS n FROM member_dir WHERE key = $1', [lid.sleutel])).rows[0].n);
+    const stand = async () => ({ schijf: schijf(), gids: await gids(), account: (await gebruikers()).includes(lid.sleutel) });
+    const voor = await wachtOpWaarde(async () => { const s = await stand(); return s.gids === 1 && s.account && s; }, { ms: 10000, wat: 'zijn account en zijn regel in de gids' });
+    assert.ok(voor.schijf.every((n) => n > 0), JSON.stringify(voor));
+
+    await pool.query("CREATE FUNCTION proef_weiger() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'proef: vastleggen lukt niet'; END $$ LANGUAGE plpgsql");
+    await pool.query("CREATE TRIGGER proef_weiger BEFORE INSERT OR UPDATE ON kv FOR EACH ROW WHEN (NEW.key = 'apiSpoor') EXECUTE FUNCTION proef_weiger()");
+    const mis = await srv.api('/api/privacy/delete', {}, lid.token);
+    assert.ok(mis.status >= 500, 'het antwoord zegt dat het niet lukte: ' + mis.status);
+    await pool.query('DROP TRIGGER proef_weiger ON kv');
+    assert.deepEqual(await stand(), voor, 'er is niets weg');
+    await wachtOpWaarde(async () => (await lid.login()) === 200, { ms: 20000, wat: 'dat hij weer kan inloggen' });
+
+    await srv.lukt('/api/privacy/delete', {}, lid.token);
+    const leeg = { schijf: [0, 0, 0], gids: 0, account: false };
+    await wachtOpWaarde(async () => JSON.stringify(await stand()) === JSON.stringify(leeg), { ms: 10000, wat: 'dat zijn bestanden weg zijn' }).catch(() => {});
+    assert.deepEqual(await stand(), leeg, 'en nu is alles weg');
+    assert.equal(await lid.login(), 401);
+  }));

@@ -96,7 +96,7 @@ function ketting(anker, records) {
 }
 
 /* EEN ANKER OP EEN REGEL DIE TIJDENS DE WISSING BIJKWAM staat in geen record: dat is gerekend
-   op de stand waarop de wissing begon (pg/verzoekspoor-api.js). Reken met de OUDE voorgangers
+   op de stand vooraf (pg/verzoekspoor-api.js). Reken met de OUDE voorgangers
    door tot die regel. Komt daar de geankerde zegel uit, dan veranderde alleen de keten. */
 function aanloop(anker, records, lijst, totaal) {
   const rij = Array.isArray(lijst) ? lijst : [];

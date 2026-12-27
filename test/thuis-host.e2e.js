@@ -1,0 +1,77 @@
+/* HET VERBLIJF VAN EEN GAST DIE ZIJN GEGEVENS LIET VERWIJDEREN, op het scherm van de verhuurder
+   (public/apps/thuis.html, kern/thuis/vergeten.js).
+
+   Een lopend verblijf blijft staan als de gast zijn account laat verwijderen: hij slaapt er, en
+   de verhuurder heeft er geld van tegoed. Maar de gast kan zelf niet meer uitchecken, en de
+   verhuurder had er geen knop voor. Dan komt het verblijf nooit af, en de uitbetaling ook niet.
+
+   Vastgelegd in een echte browser: de verhuurder ziet het lopende verblijf zonder de naam van
+   de gast, checkt hem uit, en de uitbetaling staat gepland. Bij een verblijf dat nog moet
+   beginnen staat geen knop.
+   Draai: node --test test/thuis-host.e2e.js */
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('fs'), os = require('os'), path = require('path');
+const { startServer, stopNet, letOpFouten, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount } = require('./helper');
+const { datumIn } = require('../server/kern/tijdzone');
+
+const pw = laadPlaywright(), skip = geenBrowser(pw);
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-thuis-host-'));
+let srv, browser;
+const morgen = (dag, n) => new Date(Date.parse(dag + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+
+async function post(pad, body, token) {
+  const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
+  const uit = await r.json();
+  assert.equal(r.status, 200, pad + ' ' + JSON.stringify(uit).slice(0, 200));
+  return uit;
+}
+let nr = 0;
+async function lid(naam) {
+  const email = naam.toLowerCase() + '@voorbeeld.test';
+  const { token } = await post('/api/auth/register', { name: naam + ' Verblijf', email, password: 'Geheim123!', phone: '06123456' + (10 + nr++), geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(TMP, email);
+  return { token, codenaam: (await post('/api/state', {}, token)).codename };
+}
+test.before(async () => {
+  if (skip) return;
+  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_STORE: 'json', RTG_DATA_DIR: TMP } });
+  browser = await pw.chromium.launch(browserOpties(pw));
+});
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv && srv.child.exitCode === null) await stopNet(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
+});
+
+test('de verhuurder checkt een verwijderde gast uit, en de uitbetaling staat gepland', { skip }, async () => {
+  const host = await lid('Bram'), gast = await lid('Anna'), later = await lid('Carla'), vandaag = datumIn();
+  const { huis } = await post('/api/thuis/huis', { huis: { titel: 'Tuinhuis', plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant: true } }, host.token);
+  const nu = (await post('/api/thuis/boek', { id: huis.id, van: vandaag, tot: morgen(vandaag, 2), gasten: 1 }, gast.token)).boeking;
+  const straks = (await post('/api/thuis/boek', { id: huis.id, van: morgen(vandaag, 20), tot: morgen(vandaag, 22), gasten: 1 }, later.token)).boeking;
+  await post('/api/privacy/delete', {}, gast.token);
+
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
+  await page.locator('#tabHost').click();
+  const bord = page.locator('#hBord'), rij = (b) => bord.locator('.boeking', { hasText: b.van + ' tot ' + b.tot });
+  await rij(nu).waitFor();
+  assert.match(await rij(nu).innerText(), /ingecheckt/i);
+  assert.equal((await bord.innerText()).includes(gast.codenaam), false, 'de naam van de verwijderde gast staat er niet');
+  assert.equal(await rij(straks).getByRole('button', { name: 'Check-uit' }).count(), 0, 'wie nog moet komen, checkt niet uit');
+  const knop = rij(nu).getByRole('button', { name: 'Check-uit' }), maat = await knop.boundingBox();
+  assert.ok(maat && maat.x >= 0 && maat.x + maat.width <= 390, 'de knop past op een telefoon');
+
+  await knop.click();
+  await rij(nu).waitFor({ state: 'detached' });
+  await rij(straks).waitFor();
+  assert.deepEqual(fouten, []);
+  await ctx.close();
+
+  await stopNet(srv.child);
+  const bewaard = JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8')).thuisBoekingen.find((b) => b.ref === nu.ref);
+  assert.equal(bewaard.status, 'uitgecheckt');
+  assert.equal(bewaard.uitbetaling.status, 'gepland');
+  assert.equal(bewaard.uitbetaling.bedrag, nu.prijsopbouw.totaal);
+});

@@ -38,12 +38,18 @@ function tenantOpen(t) {
   return !stand || stand === 'actief' || stand === 'opzegging';
 }
 
-/* De gastdeur gebruikt dezelfde actuele tenantgrens als een medewerker.
+/* Is de organisatie achter deze werkruimte NU open? Voor wie er van buiten in leest: een
+   gast, een leverancier, de zaak die mag meelezen (./zaakketen.js).
    De aanroeper moet vóór deze synchrone lezing de requestbaseline verversen. */
-function gastWerkruimte(db, code) {
+function organisatieOpen(db, code) {
   const data = db && db.data;
-  const ruimtes = (data && data.werkruimtes) || {};
-  return heeft(ruimtes, code) && tenantOpen(tenantVoor(data, code)) ? ruimtes[code] : null;
+  return !!data && tenantOpen(tenantVoor(data, code));
+}
+
+/* De gastdeur gebruikt dezelfde actuele tenantgrens als een medewerker. */
+function gastWerkruimte(db, code) {
+  const ruimtes = (db && db.data && db.data.werkruimtes) || {};
+  return heeft(ruimtes, code) && organisatieOpen(db, code) ? ruimtes[code] : null;
 }
 
 module.exports = function maakProductieIdentiteit({ app, auth, db, bewerkCollectie, productie } = {}) {
@@ -177,4 +183,5 @@ module.exports.CODE_TOEGANG = CODE_TOEGANG;
 module.exports.codeVan = codeVan;
 module.exports.tenantVoor = tenantVoor;
 module.exports.tenantOpen = tenantOpen;
+module.exports.organisatieOpen = organisatieOpen;
 module.exports.gastWerkruimte = gastWerkruimte;

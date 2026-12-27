@@ -79,6 +79,7 @@ const TOETSEN = Object.freeze([
   'test/marketing-verse-opslag.pg.test.js',
   'test/entiteitbetaling.pg.test.js',
   'test/prplus-klok.pg.test.js',
+  'test/vergeten-samenloop.pg.test.js',
   'test/marketing-model.pg.test.js'
 ]);
 

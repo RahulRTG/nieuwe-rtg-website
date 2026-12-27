@@ -11,8 +11,8 @@
    EEN ANDER LID STAAT ER NIET BIJ. Een gedeelde lijst zegt met hoeveel anderen, een afspraak
    hoeveel genodigden; wie dat zijn, is van hen. */
 'use strict';
-module.exports = ({ db }) => function eigenAantekeningen(key) {
-  const takken = db.data, lijst = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+module.exports = ({ opslag }) => function eigenAantekeningen(key) {
+  const takken = opslag(), lijst = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
   const lade = (tak) => (takken[tak] && takken[tak][key]) || null;
   const rijen = (tak) => lijst(takken[tak]).filter((r) => r.key === key).map(({ key: vanHem, ...r }) => r);
   const bord = (tak) => lijst(takken[tak] && takken[tak]['lid:' + key]);

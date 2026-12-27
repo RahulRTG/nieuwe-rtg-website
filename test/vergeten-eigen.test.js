@@ -514,7 +514,7 @@ test('16. wat op het nummer van haar account ligt gaat ook weg: haar passkeys, h
 
 /* ---------- "al mijn gegevens" ---------- */
 test('17. de uitvoer geeft haar eigen aantekeningen mee, zonder een ander erin en zonder iets aan te leggen', () => {
-  const uitvoer = (data) => { const db = { data }; return [require(path.join(S, 'kern', 'identiteit', 'eigenuitvoer'))({ db }), db]; };
+  const uitvoer = (data) => { const db = { data }; return [require(path.join(S, 'kern', 'identiteit', 'eigenuitvoer'))({ opslag: () => db.data }), db]; };
   const op = (wat) => ({ [W]: wat, [B]: { van: 'Bram' } }), rij = (tekst) => [null, { key: W, tekst }, { key: B, tekst: 'Van Bram' }];
   const [eigen, db] = uitvoer({ medicatie: op({ schema: ['Metformine'] }), gemoed: op({ dagen: ['zwaar'] }), noodkaarten: op({ watNodig: 'Epilepsie' }), zorgProfielen: op({ allergie: 'noten' }),
     voeding: op({ dagen: ['Soep'] }), training: op({ lijst: ['Knie'] }), dagmetingen: op({ slaap: [5] }), mallLijsten: op([{ naam: 'Feest' }]), woningOnderhoud: op({ klussen: ['Lek'] }),
@@ -583,4 +583,23 @@ test('18. komt er in de broncode een lade op de sleutel van een lid bij, dan wis
   // en de lijst blijft eerlijk: wat er niet meer is of nu gewist wordt, hoort er niet op
   assert.deepEqual(redenen.filter((naam) => !gevonden.has(naam) || bekend(naam)), [], 'haal deze regels weg');
   assert.equal(new Set(redenen).size, redenen.length, 'elke lade staat er een keer');
+});
+
+/* Een naam die niet op de lijst staat gooit de hele wissing om (500, niets weg), en dat zie je
+   pas als een lid erom vraagt. Hier staat het er al voor iemand het merkt. */
+test('19. de doorgang kent precies de collecties die een vergeetfunctie bij naam vraagt', () => {
+  const gevraagd = new Set();
+  for (const [p, bron] of Object.entries(leesBronnen(S))) {
+    const t = zonderCommentaar(bron);
+    if (!/require\('[^']*\/doorgang'\)/.test(t)) continue;
+    // `tak('x')`, `doorgang(db)('x')`, een functie van dat bestand die de naam doorgeeft, en een lijst die hij afloopt
+    const namen = ['tak', 'doorgang\\(db\\)', ...[...t.matchAll(/const (\w+) = \((\w+)\) =>[^;]*\btak\((\w+)\)/g)].filter((m) => m[2] === m[3]).map((m) => m[1])];
+    const keer = [...t.matchAll(new RegExp('\\b(?:' + namen.join('|') + ")\\('(\\w+)'\\)", 'g'))].map((m) => m[1]);
+    for (const [, , lijst] of t.matchAll(/for \(const (\w+) of ([A-Z_]+)\) [^;]*\btak\(\1\)/g)) {
+      keer.push(...[...new RegExp('const ' + lijst + ' = \\[([^\\]]*)\\]').exec(t)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]));
+    }
+    assert.ok(keer.length, p + ' vraagt de doorgang nergens iets');
+    keer.forEach((naam) => gevraagd.add(naam));
+  }
+  assert.deepEqual([...require(path.join(S, 'kern', 'vergeten', 'doorgang')).COLLECTIES].sort(), [...gevraagd].sort());
 });

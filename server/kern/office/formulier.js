@@ -44,6 +44,13 @@ module.exports = ({ save }, basis) => {
     if (data.kijk) return { status: 200, ingevuld: !!mijn, om: mijn ? mijn.om : null, dicht };
     // gesloten is gesloten: ook een eerder antwoord wordt niet meer vervangen
     if (dicht) return { status: 409, error: 'Dit formulier is gesloten; er kunnen geen antwoorden meer bij.' };
+    /* De invuller stuurt mee welke stand zijn scherm toonde. Zette de eigenaar hem
+       intussen om, dan gaat er niets in: hij beslist eerst opnieuw. Een scherm van
+       voor dit veld stuurt niets mee. */
+    const wijze = isAnoniem(d.inhoud) ? 'anoniem' : 'codenaam';
+    if (data.wijze != null && data.wijze !== wijze)
+      return { status: 409, wijze, error: 'Er is niets verstuurd: dit formulier is intussen omgezet naar ' +
+        (wijze === 'anoniem' ? 'anoniem' : 'invullen op codenaam') + '. Lees de uitleg bovenaan en stuur opnieuw in als u dat wilt.' };
     const vragen = (d.inhoud && d.inhoud.vragen) || [];
     const bron = Array.isArray(data.antwoorden) ? data.antwoorden : [];
     // per vraag het antwoord in de vorm van die vraag; wat niet past wordt

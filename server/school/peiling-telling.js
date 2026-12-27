@@ -12,6 +12,11 @@
                 database staat (accounts.merkVoor). Ze zijn er om niemand twee
                 keer te laten antwoorden, en gaan weg als de peiling sluit.
 
+   `antwoorden` blijft hier leeg. De vorige versie leest die lijst bij elke peiling
+   en valt om als hij er niet is; na een rollback deed het dashboard van de school het
+   dan niet meer. Wat zij erin zet, gaat bij de volgende start van deze versie op in
+   de telling. Wie bij beide versies antwoordde, telt een keer.
+
    Zonder die sleutel wordt er niet geantwoord. Is de sleutel vervangen terwijl
    een peiling loopt, dan herkent niemand de oude merken meer; ook dan gaat er
    geen antwoord bij, want het kan een tweede zijn. De school zet een nieuwe uit.
@@ -24,7 +29,7 @@
 const DOEL = 'school-peiling-v1';
 const HOOGSTE = 5;
 
-const nieuw = (stellingen) => ({ aantal: 0, telling: stellingen.map(() => Array(HOOGSTE).fill(0)), merken: [] });
+const nieuw = (stellingen) => ({ aantal: 0, telling: stellingen.map(() => Array(HOOGSTE).fill(0)), merken: [], antwoorden: [] });
 
 // Van welke sleutel de merken van een peiling zijn, zonder iets over die sleutel te zeggen.
 const sleutelmerk = (merkVoor) => { const m = merkVoor(DOEL + '|kid', 'sleutel'); return m ? 's-' + m.slice(0, 8) : null; };
@@ -56,18 +61,28 @@ const perStelling = (p, minimum) => p.stellingen.map((stelling, i) => {
 
 /* De peilingen van voor 22 december 2026 (../opzet/stemgeheim-overgang.js): de
    antwoorden opgeteld en weg, en om elk merk het zegel, zonder te weten van wie
-   het is. */
+   het is. Een peiling met een telling waar toch een los antwoord of een kaal merk bij
+   staat, is van de vorige versie na een rollback. Die zette ze samen neer, dus het
+   eerste kale merk hoort bij het eerste antwoord; `doeMee` weigert wie er al was. */
 const peilingen = (foundation) => Object.values((foundation && foundation.scholen) || {})
   .flatMap(sch => (Array.isArray(sch.peilingen) ? sch.peilingen : []));
-const oud = (p) => !!p && Array.isArray(p.antwoorden);
+const ZEGEL = /^[0-9a-f]{32}$/;
+const rest = (p) => p.antwoorden.length > 0 || p.merken.some(m => !ZEGEL.test(m)) || (!p.open && p.merken.length > 0);
+const oud = (p) => !!p && Array.isArray(p.antwoorden) && (!p.telling || rest(p));
+function neemOver(p, merkVoor) {
+  const { antwoorden, merken } = p, los = merken.filter(m => !ZEGEL.test(m));
+  Object.assign(p, { antwoorden: [], merken: merken.filter(m => ZEGEL.test(m)) });
+  antwoorden.forEach((a, i) => { if (los[i]) doeMee(p, merkVoor(DOEL, los[i]), (a.scores || []).slice(0, p.telling.length), merkVoor); });
+  if (!p.open) p.merken = [];
+}
 const nodig = (foundation) => peilingen(foundation).some(oud);
 function zetOm(foundation, merkVoor) {
   const sleutel = sleutelmerk(merkVoor);
   for (const p of peilingen(foundation).filter(oud)) {
-    const merken = p.open ? (p.merken || []) : [];
+    const verder = !!p.telling, merken = p.open || (verder && p.antwoorden.length) ? (p.merken || []) : [];
     if (merken.length && !sleutel) throw new Error('school/peiling: zonder sleutel voor ' + DOEL + ' gaan de oude merken niet om.');
+    if (verder) { neemOver(p, merkVoor); continue; }
     const antwoorden = p.antwoorden;
-    delete p.antwoorden;
     Object.assign(p, nieuw(p.stellingen || []), { merken: merken.map(m => merkVoor(DOEL, m)) });
     if (merken.length) p.sleutel = sleutel;
     for (const a of antwoorden) tel(p, (a.scores || []).slice(0, p.telling.length));

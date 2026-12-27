@@ -27,13 +27,21 @@ function start(cb, gemist) {
   return { nonce, clientFirstBare, gs2, cbindData: cb ? cb.data : null, mech, body };
 }
 
+/* Het aantal rondes noemt de server, en die heeft zich dan nog niet bewezen. Te weinig
+   geeft hem een bewijs waartegen hij thuis goedkoop wachtwoorden probeert; te veel zet
+   de hoofdlus stil. 4096 is de standaard van PostgreSQL en de ondergrens van RFC 7677. */
+const RONDES = { min: 4096, max: 1000000 };
+
 // Stap 2: op server-first. Leid de sleutels af en bouw client-final met proof.
 // Gooit als de server-nonce niet met onze nonce begint (RFC-eis). De c= (channel
 // binding) is base64(gs2-header + cbind-data); zonder binding is dat base64('n,,')='biws'.
 function vervolg({ password, nonce, clientFirstBare, serverFirst, gs2, cbindData }) {
   const kv = {}; serverFirst.split(',').forEach(x => { const i = x.indexOf('='); kv[x.slice(0, i)] = x.slice(i + 1); });
-  const r = kv.r, salt = Buffer.from(kv.s, 'base64'), iter = parseInt(kv.i, 10);
+  const r = kv.r, salt = Buffer.from(kv.s, 'base64'), iter = /^\d{1,10}$/.test(kv.i) ? Number(kv.i) : NaN;
   if (!r || !r.startsWith(nonce)) throw new Error('pg: SCRAM-nonce klopt niet');
+  if (!(iter >= RONDES.min && iter <= RONDES.max))
+    throw new Error('pg: de server vraagt een ongeldig aantal SCRAM-rondes; toegestaan is ' + RONDES.min + ' tot en met ' + RONDES.max +
+      ' (scram_iterations, daarna het wachtwoord opnieuw zetten)');
   const saltedPassword = crypto.pbkdf2Sync(String(password || ''), salt, iter, 32, 'sha256');
   const hmac = (key, str) => crypto.createHmac('sha256', key).update(str).digest();
   const clientKey = hmac(saltedPassword, 'Client Key');

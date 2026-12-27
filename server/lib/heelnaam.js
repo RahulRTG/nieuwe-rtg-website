@@ -14,7 +14,7 @@
    kleine letters is wat er volgt pas een staart als er een cijfer in zit: "deed" en "cafe"
    passen ook in vier tekens van 0 tot f, en "Amberen Vos deed navraag" gaat over Amberen Vos.
 
-   IN EEN HELE WAARDE ZOEKEN gaat met `noemtIn`, nooit met noemt(JSON.stringify(x)). Daar staat
+   IN EEN HELE WAARDE ZOEKEN gaat met `keerIn`, nooit met noemt(JSON.stringify(x)). Daar staat
    een regeleinde als twee tekens, een schuine streep en een n, en die n telt als letter voor de
    naam: wie op een nieuwe regel begon, werd tot 27 december 2026 niet gevonden.
 
@@ -33,17 +33,17 @@ function teken(t) {
   return k !== g && k.length === 1 && g.length === 1 ? '[' + k + g + ']' : t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/* `noemt(tekst)`: staat de naam er als hele naam in? `noemtIn(waarde)`: staat hij ergens in deze
+/* `noemt(tekst)`: staat de naam er als hele naam in? `keerIn(waarde)`: hoe vaak staat hij in deze
    waarde, in welke tekst of sleutel dan ook? `zonder(tekst, inPlaats)`: dezelfde tekst met iets
    anders op die plek. Zonder naam is het antwoord nee, en blijft een tekst zoals hij is. */
 module.exports = function heelnaam(naam) {
   const n = String(naam == null ? '' : naam).trim();
-  if (!n) return { noemt: () => false, noemtIn: () => false, zonder: (tekst) => tekst };
+  if (!n) return { noemt: () => false, keerIn: () => 0, zonder: (tekst) => tekst };
   const patroon = VOOR + [...n].map(teken).join('') + NA + (HEEFT_STAART.test(n) ? '' : GEEN_STAART);
   const een = new RegExp(patroon, 'u'), alle = new RegExp(patroon, 'gu');
   return {
     noemt: (tekst) => typeof tekst === 'string' && een.test(tekst),
-    noemtIn: (waarde) => een.test((JSON.stringify(waarde) || '').replace(UITGESCHREVEN, ' ')),
+    keerIn: (waarde) => ((JSON.stringify(waarde) || '').replace(UITGESCHREVEN, ' ').match(alle) || []).length,
     zonder: (tekst, inPlaats) => (typeof tekst === 'string' ? tekst.replace(alle, () => inPlaats) : tekst)
   };
 };

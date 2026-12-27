@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { voegVeilig } = require('../server/pg/verzoekmerge');
 const { voegWissingSamen } = require('../server/pg/verzoekmerge-wissing');
+const keten = require('../server/lib/keten');
 
 const WILMA = { key: 'user-7', codenaam: 'Amberen Vos 1A2B' }, WEG = '(verwijderd)';
 const wis = (basis, ons, hun) => voegWissingSamen(basis, ons, hun, 'proef', WILMA);
@@ -91,6 +92,43 @@ test('ook een naam die op een nieuwe regel begint, wordt gezien', () => {
   }
   const ander = { id: 2, tekst: 'Dag,\nZ' + WILMA.codenaam + ' en ' + WILMA.codenaam + '9' };
   assert.deepEqual(wis(voor, ons, [...voor, ander]), [...ons, ander], 'wie er alleen op lijkt niet, ook niet na een regeleinde');
+});
+
+/* Een bestelling houdt zijn sleutel en een rekening zijn naam, met een reden. Dat zette de controle
+   tot 27 december 2026 uit voor de hele verzameling, en dus voor alle restaurants samen. */
+test('ook waar hij met grond mag blijven staan, komt hij er niet nog eens bij', () => {
+  const zaak = (naam, wie) => [{ id: naam, gast: wie }];
+  const voor = { A: zaak('a1', WILMA.codenaam), B: zaak('b1', WILMA.key), C: [], uren: 1 }, ons = { ...voor, C: [], uren: 2 };
+  assert.deepEqual(wis(voor, ons, { ...voor, D: zaak('d1', 'Karel') }), { ...ons, D: zaak('d1', 'Karel') });
+  botst(() => wis(voor, ons, { ...voor, C: [{ id: 'c1', gast: WILMA.codenaam, allergie: 'noten' }] }));
+  botst(() => wis(voor, ons, { ...voor, D: zaak('d1', WILMA.key) }));
+  // haalt een ander intussen zijn bestelling weg, dan houdt dat niets tegen
+  assert.deepEqual(wis(voor, ons, { ...voor, A: [] }), { ...ons, A: [] });
+});
+
+/* Het logboek van een zaak hangt regel aan regel (server/lib/keten.js). De wissing schrijft er zelf
+   een regel in: "de klant is eruit gehaald". */
+test('een logboek dat aan elkaar hangt klopt daarna nog, met de regels van allebei', () => {
+  const kopie = (v) => JSON.parse(JSON.stringify(v)), noteer = (log, stap, max) => keten.noteerIn(log.Z, { soort: 'balie', stap }, max);
+  const voor = { Z: [] };
+  for (const stap of ['klaargezet', 'gewijzigd', 'goedgekeurd']) noteer(voor, stap);
+  const ons = kopie(voor), hun = kopie(voor);
+  noteer(ons, 'de klant is eruit gehaald'); noteer(ons, 'nog een voorstel'); noteer(hun, 'afgewezen');
+  gewoonBotst(voor, ons, hun);
+  const { Z } = wis(voor, ons, hun);
+  assert.deepEqual(Z.map((r) => [r.nr, r.stap]), [[6, 'nog een voorstel'], [5, 'de klant is eruit gehaald'], [4, 'afgewezen'], [3, 'goedgekeurd'], [2, 'gewijzigd'], [1, 'klaargezet']]);
+  assert.equal(keten.verifieer(Z).ok, true);
+  assert.deepEqual(Z.slice(2), hun.Z, 'wat er stond is niet aangeraakt');
+  // een vol logboek verliest zijn oudste regel, en blijft even lang
+  const vol = kopie(voor), volHun = kopie(voor); noteer(vol, 'de klant is eruit gehaald', 3); noteer(volHun, 'afgewezen', 3);
+  const uit = wis(voor, vol, volHun).Z;
+  assert.deepEqual(uit.map((r) => r.stap), ['de klant is eruit gehaald', 'afgewezen', 'goedgekeurd']);
+  assert.equal(keten.verifieer(uit).ok, true);
+  // het eerste logboek van een zaak, en een die iets anders deed dan bijschrijven
+  const leeg = { Z: [] }, eerst = kopie(leeg), tweede = kopie(leeg); noteer(eerst, 'a'); noteer(tweede, 'b');
+  assert.deepEqual(wis(leeg, eerst, tweede).Z.map((r) => [r.nr, r.stap]), [[2, 'a'], [1, 'b']]);
+  botst(() => wis(voor, { Z: voor.Z.slice(1) }, hun));
+  botst(() => wis(voor, { Z: [voor.Z[0], { ...voor.Z[1], stap: 'herschreven' }, voor.Z[2]] }, hun));
 });
 
 test('een lijst met `id` gaat zoals hij ging, ook als de wissing hem anders legt', () => {

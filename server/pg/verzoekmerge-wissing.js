@@ -15,14 +15,21 @@
    EEN GETAL DAT BEIDE KANTEN EVENVEEL VERANDERDEN, BOTST OOK. Twee stukken terug in de verkoop is
    twee erbij, en gelijk aan elkaar zien ze eruit als een.
 
-   EN HIJ KOMT NIET TERUG. Schreef een ander hem intussen in een lijst die de wissing al schoon
-   had, dan botst het: opnieuw gedaan neemt zij die regel mee. Anders stond hij na zijn wissing in
-   een rij waar niemand nog naar kijkt. */
+   EEN LOGBOEK DAT AAN ELKAAR HANGT (lib/keten.js: elke regel draagt het zegel van de vorige) is
+   geen lijst om rijen in te passen. Wat de wissing erin schreef, wordt opnieuw geschreven boven
+   op wat er nu staat, zoals ./verzoekinlog.js dat met het inlogspoor doet.
+
+   EN HIJ KOMT NIET TERUG. Schreef een ander hem intussen in een verzameling die de wissing
+   schoonmaakt, dan staat hij er vaker in dan zij hem liet staan, en botst het: opnieuw gedaan
+   neemt zij die regel mee. Tellen en niet kijken of hij er staat, want een bestelling houdt zijn
+   sleutel met een reden. WAT DIT NIET ZIET: een verzameling die de wissing niet aanraakte, en
+   een verzoek dat hem nog zag en pas na haar landt. Daar staat hij dan weer. */
 'use strict';
 
 const { itemSleutel } = require('../db/merge');
 const { voegVeilig, conflict } = require('./verzoekmerge');
 const heelnaam = require('../lib/heelnaam');
+const keten = require('../lib/keten');
 
 const json = (v) => JSON.stringify(v);
 const veld = (naam) => (rij) => rij && typeof rij === 'object' && typeof rij[naam] === 'string' && rij[naam] ? rij[naam] : null;
@@ -37,6 +44,17 @@ function naarInhoud(lijst) {
   return lijst.map((rij) => { const j = json(rij), n = keer.get(j) || 0; keer.set(j, n + 1); return j + '#' + n; });
 }
 
+/* Alleen bijschrijven: onder haar nieuwe regels staat nog precies wat zij las. Een vol logboek liet
+   daarbij zijn oudste regels vallen, en dat doet het nu weer. */
+const geketend = (lijst) => lijst.some((rij) => rij && typeof rij === 'object' && rij.hash && 'vorige' in rij);
+function ketenNaWissing(b, ons, hun) {
+  const n = b.length ? ons.findIndex((rij) => json(rij) === json(b[0])) : ons.length, oud = ons.length - n;
+  if (n < 0 || json(ons.slice(n)) !== json(b.slice(0, oud))) return null;
+  const uit = hun.slice();
+  for (const { hash, vorige, nr, ...regel } of ons.slice(0, n).reverse()) keten.noteerIn(uit, regel, oud < b.length ? ons.length : 0);
+  return uit;
+}
+
 function getalAnders(a, b) {
   if (typeof b === 'number') return typeof a === 'number' && a !== b;
   return !!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(b).some((k) => getalAnders(a[k], b[k]));
@@ -45,6 +63,7 @@ function getalAnders(a, b) {
 /* `b` is wat de wissing las, `ons` wat zij ervan maakte, `hun` wat er nu staat. Geeft de lijst, of
    null als niet te zeggen is waar iets hoort: dan geldt de gewone regel van ./verzoekmerge.js. */
 function lijstNaWissing(b, ons, hun, pad, verder) {
+  if ([b, ons, hun].some(geketend)) return ketenNaWissing(b, ons, hun);
   const nummer = NUMMERS.find((n) => [b, ons, hun].every((lijst) => uniek(lijst, n)));
   const namen = (lijst) => (nummer ? lijst.map(nummer) : naarInhoud(lijst));
   // even lang: dan ging er alleen iets uit een rij, en staat elke rij nog op zijn plek
@@ -87,9 +106,9 @@ function lijstNaWissing(b, ons, hun, pad, verder) {
 function voegWissingSamen(basis, ons, hun, sleutel, wie) {
   const uit = voegVeilig(basis, ons, hun, sleutel, { lijst: lijstNaWissing, telde: getalAnders });
   if (uit === ons) return uit;
-  const naam = heelnaam(wie.codenaam), key = new RegExp(String(wie.key).replace(/[^\w]/g, '\\$&') + '(?!\\d)');
-  const noemt = (waarde) => key.test(json(waarde) || '') || naam.noemtIn(waarde);
-  return noemt(uit) && !noemt(ons) ? conflict(sleutel) : uit;
+  const naam = heelnaam(wie.codenaam), key = new RegExp(String(wie.key).replace(/[^\w]/g, '\\$&') + '(?!\\d)', 'g');
+  const keer = (waarde) => ((json(waarde) || '').match(key) || []).length + naam.keerIn(waarde);
+  return keer(uit) > keer(ons) ? conflict(sleutel) : uit;
 }
 
 module.exports = { voegWissingSamen };

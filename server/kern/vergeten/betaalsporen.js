@@ -23,7 +23,7 @@ module.exports = ({ db }) => {
     for (const k of Object.keys(ring)) {
       if (k === '_keys') continue;
       const regel = [k, ring[k]];
-      if (sleutel.noemtIn(regel) || naam.noemtIn(regel)) delete ring[k];
+      if (sleutel.keerIn(regel) || naam.keerIn(regel)) delete ring[k];
     }
     if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter((k) => Object.hasOwn(ring, k));
   }

@@ -12,6 +12,7 @@ module.exports = (kern, herhaling) => {
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
   const { maakFactuurVoorLid } = require('../../../kern/lidacties/factuur');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);
+  const { bonregels } = require('../../../kern/kassa/bonregels');
 /* BON EN BETALING STAAN BINNEN eenmalig(), niet alleen de betaling. De
    sleutel lag hier al jaren (kassa.html stuurt `idem` mee) maar ging alleen
    naar RTG Pay, en dan nog alleen bij method 'rtgpay'. Contant en pin kenden
@@ -119,14 +120,11 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
   sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
   // automatische factuur voor beide partijen; de koper wordt gekoppeld als er een
   // RTG-codenaam bij de betaling zat, anders krijgt alleen de zaak de bon.
-  const factuurRegels = items && items.length
-    ? items.map(i => ({ omschrijving: i.name || 'Artikel', aantal: i.qty, stuk: i.price || (total / items.reduce((n, x) => n + x.qty, 0)) }))
-    : [{ omschrijving: sale.desc || 'Verkoop', aantal: 1, stuk: total }];
   // Alleen een nieuwe verkoop levert een opdracht op. Nummering begint pas
   // buiten deze bundel, nadat bon, geld en idem samen zijn bevestigd.
   factuurOpdracht = { supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
     codenaam: req.body.codenaam || betaler, koper: { naam: req.body.codenaam || betaler || sale.room || 'Kasklant' },
-    regels: factuurRegels, methode: method, ref: sale.id };
+    regels: bonregels(items, total, sale.desc), methode: method, ref: sale.id };
   return { ok: true, sale, betaler };
  });
  if (antwoord && antwoord.error) return res.status(antwoord.status || 400).json({ error: antwoord.error });

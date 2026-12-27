@@ -27,11 +27,11 @@
 
    HET ACCOUNT GAAT WEG MET DE GEGEVENS, OF GEEN VAN BEIDE. In productie doet het
    accountdossier mee in de PostgreSQL-commit van het verzoek
-   (../../accounts/duurzaamheid.js). Daarbuiten schrijft het meteen, en dan wacht het
-   op die commit: botst de wissing met een ander verzoek, dan was het account anders al
-   weg terwijl alles over het lid er nog stond, en kon hij niet eens meer inloggen om
-   het opnieuw te vragen. De scans zijn bestanden en draaien nooit mee terug: die
-   wachten altijd op de commit.
+   (accounts.wisDoetMee). Daarbuiten schrijft het meteen, en dan wacht het op die
+   commit: botst de wissing met een ander verzoek, dan was het account anders al weg
+   terwijl alles over het lid er nog stond, en kon hij niet eens meer inloggen om het
+   opnieuw te vragen. De scans zijn bestanden en draaien nooit mee terug: die wachten
+   altijd op de commit.
 
    Het inzagejournaal blijft staan, bewust. Het bevat geen naam en geen
    e-mailadres -- alleen een account-id dat na deze stap nergens meer op slaat,
@@ -41,7 +41,6 @@
    de-geidentificeerd. */
 'use strict';
 
-const { gesloten: accountDoetMee } = require('../../accounts/duurzaamheid');
 const { haakNaCommit } = require('../../db/verzoekcontext');
 
 module.exports = ({ kern, accounts, UPLOAD_DIR }) => {
@@ -53,7 +52,7 @@ module.exports = ({ kern, accounts, UPLOAD_DIR }) => {
     /* Het gezin aan dit account (foundation/gezinseigenaar.js) en de
        koppelingen als oppas of familie. Niet in een lege catch: blijft het
        gezin staan, dan blijven er gegevens van kinderen achter zonder ouder. */
-    const id = sessie.account.id, inDeCommit = accountDoetMee();
+    const id = sessie.account.id, inDeCommit = accounts.wisDoetMee();
     if (kern.rtf && typeof kern.rtf.vergeetAccount === 'function') kern.rtf.vergeetAccount(id);
     if (inDeCommit) accounts.deleteUser(id);
     const naderhand = () => {

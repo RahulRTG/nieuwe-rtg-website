@@ -153,7 +153,11 @@ function maakDossier(getUserById) {
 
   /* AVG-vergetelheid: verwijdert het account definitief. Geeft de bestandsnaam
      van een eventueel geupload identiteitsdocument terug, zodat de server die
-     ook van schijf kan wissen. */
+     ook van schijf kan wissen.
+     In productie doet dit mee in de commit van het verzoek (./duurzaamheid.js);
+     daarbuiten is het account meteen weg. `wisDoetMee` zegt welk van de twee, zodat de
+     rest van een wissing daarop kan wachten (kern/vergeten/account.js). */
+  const wisDoetMee = () => duurzaamheid.gesloten();
   function deleteUser(id) {
     const u = getUserById(id);
     if (!u) return null;
@@ -163,7 +167,7 @@ function maakDossier(getUserById) {
   }
 
   return { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
-    conversations, ledenRegisterRijen, deleteUser };
+    conversations, ledenRegisterRijen, deleteUser, wisDoetMee };
 }
 
 module.exports = { maakDossier };

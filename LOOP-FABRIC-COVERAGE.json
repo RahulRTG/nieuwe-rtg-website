@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5757,
+    "routes": 5759,
     "mutationContracts": 5630,
     "screens": 330
   },
@@ -13280,10 +13280,10 @@
         "/api/concern"
       ],
       "behaviourEvidence": {
-        "routeCount": 99,
+        "routeCount": 100,
         "mutationRoutes": 99,
         "declaredMutationSemantics": 45,
-        "sourceFileCount": 13,
+        "sourceFileCount": 14,
         "kernelDependencyCount": 1,
         "screenCount": 3,
         "sourceFiles": [
@@ -13296,6 +13296,7 @@
           "server/routes/concern/verandering.js",
           "server/routes/concern/vestiging.js",
           "server/routes/concern/voorstel.js",
+          "server/routes/concern/werkruimte.js",
           "server/routes/member/onderneming-bestuur.js",
           "server/routes/member/onderneming-geld.js",
           "server/routes/member/onderneming-verkenning.js",
@@ -18411,11 +18412,11 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 162,
+        "routeCount": 163,
         "mutationRoutes": 163,
         "declaredMutationSemantics": 96,
-        "sourceFileCount": 61,
-        "kernelDependencyCount": 160,
+        "sourceFileCount": 62,
+        "kernelDependencyCount": 161,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
@@ -18435,7 +18436,7 @@
           "server/bedrijf/gezondheid.js",
           "server/bedrijf/handeling.js"
         ],
-        "sourceFilesOmitted": 45,
+        "sourceFilesOmitted": 46,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bedrijfsprofiel.js",
@@ -18462,7 +18463,7 @@
           "server/bedrijf/gezondheid.js",
           "server/bedrijf/handeling-afronding.js"
         ],
-        "kernelDependenciesOmitted": 136,
+        "kernelDependenciesOmitted": 137,
         "screens": [
           "public/apps/werk.html"
         ],

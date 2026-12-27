@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5757,
+    "routes": 5748,
     "mutationContracts": 5628,
     "screens": 330
   },
@@ -2022,6 +2022,7 @@
       "server/kern/mall/aanbodrtg.js",
       "server/kern/mall/aanbodzaken.js",
       "server/kern/mall/aanvraag-acties.js",
+      "server/kern/mall/aanvraagbeeld.js",
       "server/kern/mall/aanvragen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/catalogus.js",
@@ -28359,14 +28360,13 @@
         "/api/ik"
       ],
       "behaviourEvidence": {
-        "routeCount": 23,
+        "routeCount": 14,
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
-        "sourceFileCount": 5,
+        "sourceFileCount": 4,
         "kernelDependencyCount": 188,
         "screenCount": 4,
         "sourceFiles": [
-          "server/routes/ik-workspace-continuity.js",
           "server/routes/ik-workspace-rechten.js",
           "server/routes/ik.js",
           "server/routes/member.js",

@@ -3,8 +3,8 @@
   "vastgelegd": "2026-12-27",
   "gemeten": {
     "makers": 8,
-    "bestanden": 111,
-    "vormen": 36,
+    "bestanden": 113,
+    "vormen": 37,
     "paren": 28,
     "metGedeeldeKern": 1,
     "drempel": 0.6
@@ -13,9 +13,9 @@
     {
       "id": "websitemaker",
       "naam": "Website-maker",
-      "bestanden": 21,
-      "vormen": 6,
-      "talen": 9,
+      "bestanden": 23,
+      "vormen": 7,
+      "talen": 10,
       "opslag": [
         "ledenSites",
         "reviewStats",

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-27T08:14:46.599Z",
-  "completedAt": "2026-12-27T08:15:12.741Z",
-  "node": "v26.15.0",
+  "startedAt": "2026-12-27T09:16:27.078Z",
+  "completedAt": "2026-12-27T09:17:08.944Z",
+  "node": "v22.24.0",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "089ec9030df4506aa868e9181d724a317f79061afbda10c6a5ed59a2d49cd026",
+  "testOutputSha256": "b7095539a4c0325fd22aa134e10fd4461145a6d68740550ec8b66db5681ddddc",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
-    "public/apps/app.html": "a220d7191236d76d3d1eecf6176ddd986a601ee54bfde533ce441ad687ea3ced",
-    "public/apps/app-main.js": "669ec6c96b0fbf579ef5a1b6c7dd96b0722deb691a2676b15af833d39f3089fe",
+    "public/apps/app.html": "6b1ba983270e39264478c4fe8a396f4f579cfa3fadb74a59d18c37632d2e809c",
+    "public/apps/app-main.js": "2418e576651e6d9a32223a2c8243f958d01ecff762f81e8d81cf75cbcdcf63f8",
     "public/shared/rtg-edge-2.css": "5ac6920ab86473edce36958ed39e01a4e3d86e8ab9dbfe674228ca0106947e70",
     "public/shared/rtg-adaptive-edge.css": "db226458d20ff7ee2dc7326445b0f60a438b6d07bab952cf96ed315ff5c9b06e",
     "public/shared/rtg-simple.css": "4cd0eb75f7fe7977139e2bec15eef44fa5d2ac3246250c7f03680356b971aad8",
@@ -25,7 +25,7 @@
     "server/talen.js": "993c59f4fe76ef1110c384d6fc91d2f4e3aeece2fbca12bbda2922ae898a84c2",
     "server/routes/onboarding.js": "db4ad21aaafad6dd1ab0a5461ff9c8e1a61070dac6de7d58d39db7bc9c1ec444",
     "server/kern/onboarding/lid.js": "fe43c7bfad738dda7289ffdff7c90de4256b1503590edc430c7193f995aed4f5",
-    "test/helper.js": "498ca934202fcddcf98e4fb9cda5b3d143db9c4dbc8ae997f5038c5f3373e797",
+    "test/helper.js": "1d58d535ecc0b143a1c8f6b360736af9858ab2ffc0221956808d5dc6ef2ead63",
     "test/lib/historisch-account.js": "d568dd53ed7bc6a59d632984f2aac23565e3893c9c7935dac1dc5f2c880bb143",
     "scripts/lib/scherm.js": "9bb3c9eb5390baabb2c69dc798a1e88cfe9d07238f394273221548f53685eb5b",
     "server/translate/batch-model.js": "160464622941708e22843d7e50c6bc92e62512ca2e622f98dd70646543295a6c",
@@ -45,7 +45,7 @@
   },
   "productionReady114Languages": false,
   "scope": "RTG member account portal and shared language loader; mobile Chromium, synthetic input.",
-  "browser": "160.0.8195.19",
+  "browser": "159.0.8154.112",
   "viewport": {
     "width": 390,
     "height": 844
@@ -463,10 +463,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -510,10 +510,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -792,10 +792,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1262,10 +1262,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1309,10 +1309,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1685,10 +1685,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1732,10 +1732,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1779,10 +1779,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1826,10 +1826,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1873,10 +1873,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1920,10 +1920,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -1967,10 +1967,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "rtl",
@@ -2155,10 +2155,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2249,10 +2249,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2296,10 +2296,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2437,10 +2437,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2484,10 +2484,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2531,10 +2531,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2578,10 +2578,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -2625,10 +2625,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3142,10 +3142,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3189,10 +3189,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3236,10 +3236,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "rtl",
@@ -3330,10 +3330,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3377,10 +3377,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3424,10 +3424,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "rtl",
@@ -3471,10 +3471,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3800,10 +3800,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3847,10 +3847,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -3988,10 +3988,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4035,10 +4035,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4082,10 +4082,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4129,10 +4129,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "rtl",
@@ -4270,10 +4270,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4317,10 +4317,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4364,10 +4364,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4411,10 +4411,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4458,10 +4458,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4505,10 +4505,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4552,10 +4552,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4599,10 +4599,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4693,10 +4693,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4740,10 +4740,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4787,10 +4787,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4834,10 +4834,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4881,10 +4881,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4928,10 +4928,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -4975,10 +4975,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5022,10 +5022,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5069,10 +5069,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5116,10 +5116,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5163,10 +5163,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5210,10 +5210,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5257,10 +5257,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5304,10 +5304,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5351,10 +5351,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",
@@ -5398,10 +5398,10 @@
         "completeGlyphCoverage": "NOT_MEASURED"
       },
       "formatting": {
-        "number": "12.345,67",
-        "numberLocale": "nl",
-        "date": "17-9-2026",
-        "dateLocale": "nl"
+        "number": "12,345.67",
+        "numberLocale": "en-US",
+        "date": "9/17/2026",
+        "dateLocale": "en-US"
       },
       "rtl": {
         "actual": "ltr",

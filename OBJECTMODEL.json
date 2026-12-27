@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3523,
-    "vormen": 2341,
-    "velden": 3095,
-    "modules": 1242,
-    "domeinen": 382,
-    "envelopDrempel": 23,
-    "envelop": 35,
-    "veldenDomeineigen": 2052,
-    "veldenGedeeldVanafVier": 338,
-    "gelijkendeVormparen": 86
+    "bestanden": 3546,
+    "vormen": 2350,
+    "velden": 3109,
+    "modules": 1249,
+    "domeinen": 387,
+    "envelopDrempel": 24,
+    "envelop": 36,
+    "veldenDomeineigen": 2055,
+    "veldenGedeeldVanafVier": 342,
+    "gelijkendeVormparen": 95
   },
   "envelop": [
     "aantal",
@@ -47,22 +47,11 @@
     "uitleg",
     "van",
     "verplicht",
+    "versie",
     "wat",
     "wie"
   ],
   "gedeeld": [
-    {
-      "veld": "versie",
-      "domeinen": 22,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bedrijfsmaat",
-        "kern/beroepenbieb",
-        "kern/command",
-        "kern/creator-groei"
-      ]
-    },
     {
       "veld": "categorie",
       "domeinen": 21,
@@ -316,6 +305,18 @@
       ]
     },
     {
+      "veld": "geldigTot",
+      "domeinen": 15,
+      "waar": [
+        "bedrijf",
+        "kern/aanmeldingen",
+        "kern/bureau",
+        "kern/concern",
+        "kern/festival",
+        "kern/horeca"
+      ]
+    },
+    {
       "veld": "aan",
       "domeinen": 15,
       "waar": [
@@ -448,18 +449,6 @@
       ]
     },
     {
-      "veld": "geldigTot",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/aanmeldingen",
-        "kern/bureau",
-        "kern/concern",
-        "kern/festival",
-        "kern/horeca"
-      ]
-    },
-    {
       "veld": "regels",
       "domeinen": 14,
       "waar": [
@@ -530,9 +519,37 @@
         "kern/carriereledger",
         "kern/connect"
       ]
+    },
+    {
+      "veld": "version",
+      "domeinen": 14,
+      "waar": [
+        "bedrijf",
+        "kern/bestanden-drop-sluiten",
+        "kern/bewijsvlak",
+        "kern/connection-communication-media",
+        "kern/connection-profile-media",
+        "kern/document-contracten"
+      ]
     }
   ],
   "paren": [
+    {
+      "gelijkenis": 1,
+      "a": "server/kern/bestanden-drop-link.js",
+      "b": "server/kern/workspace-continuity-link.js",
+      "domeinA": "kern/bestanden-drop-link",
+      "domeinB": "kern/workspace-continuity-link",
+      "gedeeld": [
+        "aanvaarder",
+        "alleenInspectie",
+        "beschrijf",
+        "doe",
+        "eenmalig",
+        "ttlMs",
+        "uitgever"
+      ]
+    },
     {
       "gelijkenis": 1,
       "a": "server/kern/command/runbookcatalogus.js",
@@ -1107,23 +1124,6 @@
         "icon",
         "kritiek",
         "updatedAt"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/magnaat-werkroutefabriek.js",
-      "b": "server/kern/magnaatwereld/werkprocesdata.js",
-      "domeinA": "kern/magnaat-werkroutefabriek",
-      "domeinB": "kern/magnaatwereld",
-      "gedeeld": [
-        "afdeling",
-        "afdelingNaam",
-        "briefing",
-        "codeFamilies",
-        "rol",
-        "spelvorm",
-        "stappen",
-        "veiligheidsniveau"
       ]
     }
   ]

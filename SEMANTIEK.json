@@ -1,6 +1,6 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1280,
+  "catalogi": 1281,
   "verschillendeNamen": 768,
   "namenInMeerDomeinen": 140,
   "woordenMetMeerBetekenissen": 121,
@@ -591,6 +591,21 @@
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
+      "a": "server/kern/webmaker-schoon.js",
+      "aNaam": "ZAAKBRONNEN",
+      "b": "server/kern/webplatform.js",
+      "bNaam": "BRONNEN",
+      "leden": 13,
+      "voorbeeld": [
+        "menu",
+        "diensten",
+        "kamers",
+        "agenda",
+        "events"
+      ]
+    },
+    {
+      "overlap": 1,
       "a": "server/kern/berichten/ai.js",
       "aNaam": "UREN",
       "b": "server/kern/eten/ontdekken.js",
@@ -864,21 +879,6 @@
       "a": "server/kern/kosten/factuurregel.js",
       "aNaam": "MAAND",
       "b": "server/kern/tijdlijn.js",
-      "bNaam": "MAANDEN",
-      "leden": 12,
-      "voorbeeld": [
-        "januari",
-        "februari",
-        "maart",
-        "april",
-        "mei"
-      ]
-    },
-    {
-      "overlap": 1,
-      "a": "server/kern/lid/facturen.js",
-      "aNaam": "MAAND_NL",
-      "b": "server/kern/magnaat-leven/regels-markt.js",
       "bNaam": "MAANDEN",
       "leden": 12,
       "voorbeeld": [
@@ -3871,5 +3871,5 @@
       ]
     }
   ],
-  "bestanden": 5334
+  "bestanden": 5363
 }

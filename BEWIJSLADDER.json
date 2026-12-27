@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-26T20:07:09.355Z",
-    "commit": "63014ac1b",
+    "op": "2026-12-27T09:16:17.982Z",
+    "commit": "0b2dbd79c",
     "boomVuil": false,
-    "boomAnders": 18,
+    "boomAnders": 11,
     "instrument": "scripts/bewijsladder.js",
-    "node": "v26.15.0",
+    "node": "v22.24.0",
     "profiel": {
       "soort": "referentie",
       "aanwezig": [
@@ -1623,7 +1623,8 @@
           "lokaal": true,
           "lokaalGewoneRonde": true,
           "keten": [
-            "ci.yml"
+            "ci.yml",
+            "wacht.yml"
           ],
           "aanleiding": [
             "pull_request",
@@ -1670,13 +1671,6 @@
           "stempel": null,
           "grond": null,
           "lokaalNiet": [
-            {
-              "rij": "wacht.yml:115",
-              "stap": "Eigen a11y-scan van de vlaggenschip-schermen",
-              "opdracht": "node scripts/a11y.js",
-              "soortReden": "andere-vorm",
-              "waarom": "andere vorm: de gewone ronde draait scripts/a11y.js alleen met andere argumenten, omgeving of werkmap, en deze vorm draait hier niet"
-            },
             {
               "rij": "ci.yml:1274",
               "stap": "Eigen a11y-scan (dit kwart), uitgelogd + ingelogd + raakvlak",
@@ -1742,13 +1736,6 @@
           "stempel": null,
           "grond": null,
           "lokaalNiet": [
-            {
-              "rij": "wacht.yml:113",
-              "stap": "Scherm-tests (PWA in de browser)",
-              "opdracht": "npm run e2e",
-              "soortReden": "runnersluiting",
-              "waarom": "wat de opdracht laadt, leest test/lib/coturn.js (CI), een waarde die de runner in elke stap zet; CI beslist alleen als turnserver ontbreekt: dan gooit het bestand in de keten en slaat het hier over, en de job zet coturn niet neer. Hier is het een ANDERE handeling"
-            },
             {
               "rij": "ci.yml:1384",
               "stap": "Scherm-tests (PDA in de browser)",
@@ -2720,14 +2707,14 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "wacht.yml:133",
+              "rij": "wacht.yml:220",
               "stap": "De wetwacht",
               "opdracht": "node scripts/wetwacht.js 2>&1",
               "soortReden": "checkout",
               "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
             },
             {
-              "rij": "wacht.yml:133",
+              "rij": "wacht.yml:220",
               "stap": "De wetwacht",
               "opdracht": "node scripts/wetwacht.js 2>&1",
               "soortReden": "jobinrichting",
@@ -2768,8 +2755,8 @@
     "stapGewoneRonde": 12,
     "zonderTrede": 0,
     "deelsLokaal": 36,
-    "deelsLokaalRijen": 55,
-    "deelsLokaalRedenen": 64,
+    "deelsLokaalRijen": 53,
+    "deelsLokaalRedenen": 62,
     "herleid": 1
   }
 }

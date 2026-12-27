@@ -58,6 +58,19 @@ verifier binnen het analysevenster. De route gebruikt nu de bestaande
 De afsluitende autorisatie-/HTTP-ronde slaagt opnieuw 36/36
 (`rtg-drop-continuity-http-auth-final.log`). De registers worden uit deze
 bron herleid; geen norm of toegangseis is versoepeld.
+Na zestien registerstappen op `3beb682a69` slaagt de statische vervolgcontrole
+(`rtg-drop-continuity-http-static-final.log`). Het mutatiecontractregister is
+daarna opnieuw met de bestaande invoerspoor-preload gegenereerd, zodat de
+bronherkomst behouden blijft (`rtg-drop-continuity-http-mutation-provenance.log`).
+
+De eerdere remote CI op `f9883db0b3`, run `52065059799`, gebruikte mergecandidate
+`c2018244daaa636fc39f5d51d1f3cef8fb958f09`. De registerfase faalde op zeven
+controles: CAPABILITEIT, EXPERIENCEWERKT, GROEPVORM en PLAATSVORM achterhaald;
+financiële herkomst 251 tegenover norm 182; twee routedekkingscontroles met
+39/5752 ongedekte routes. De overige voorbereidende fasen slaagden, maar de
+volledige vervolgtests zijn overgeslagen. Het opgehaalde voorbereidingsrapport
+staat buiten de repository in `rtg-drop-pr811-f9883-preflight`. Dit is geen
+kwalificatie van de nieuwe HTTP-bron.
 
 ### Accountopslag en sessiereferentie voor CONTINUITY (27 december 2026)
 

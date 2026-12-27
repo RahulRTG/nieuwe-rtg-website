@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3751 bestanden en 25230 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3753 bestanden en 25243 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3751 |
-| losse beweringen (`test(...)`) | 25230 |
+| toetsbestanden | 3753 |
+| losse beweringen (`test(...)`) | 25243 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 870 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 23 |
-| niets van beide | 251 |
+| niets van beide | 253 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3214 bestanden, 24192 beweringen.
+3216 bestanden, 24205 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1672,7 +1672,7 @@ toets omvalt.
 | `meetserver-schorspoort.test.js` | 2 | gezakt op `true->false#0` | DE LUS DIE ZICHZELF DICHTTROK -- en waarom een meetserver de schorspoort uit heeft. server/middleware/schorspoort.js weigert met 503 elke schrijvende aanroep op een route die in VERTROUWEN.json `geschorst` heet... |
 | `meldingen-isolatie.test.js` | 5 | gezakt op `liegpoort /api/` | MELDINGEN-ISOLATIE -- regressie voor RTG-V1-RELEASE blocker 2. DE FOUT (bewezen in de audit): persoonlijke meldingen gingen via notify(customerTier,...) naar de GEDEELDE bak db.data.notifications[tier] en via een... |
 | `member-call-text.test.js` | 1 | -- | Meelezen over het echte ledenprotocol: geen browser of nep-route. Dezelfde poort als bellen, maar gesprekstekst hoort niet in een herhaalbuffer/dossier. |
-| `member-state-conditioneel.test.js` | 3 | -- | Echte accountopslag: een conditionele wijziging mag onbekende staat nooit vervangen door een leeg dossier, ook niet wanneer daarin intrekkingen staan. |
+| `member-state-conditioneel.test.js` | 4 | -- | Echte accountopslag: een conditionele wijziging mag onbekende staat nooit vervangen door een leeg dossier, ook niet wanneer daarin intrekkingen staan. |
 | `memberbetalen-ui.test.js` | 3 | geen bruikbare mutatie | De echte betaalfuncties uit de ledenapp: een pending providerantwoord mag geen groen vinkje, "Betaald" of afgeronde after-callback opleveren. Dit is een DOM-adaptertest, geen browser- of providerintegratiebewijs. |
 | `memberfactuur-basis.test.js` | 4 | -- | Echte HTTP/auth/account/factuur/betaalwaarheid-keten met lokale nep-Stripe. Historische accounts en facturen ontstaan voor serverstart via accounts-code in wegwerpdata, niet via registratie of een productbypass. |
 | `memo.test.js` | 3 | gezakt op `liegpoort /api/` | RTG Memo: de memo-flow door de Bestanden-kluis (map Memo's, upload, lijst, prullenbak) en de eerlijke Rahul-samenvatting van het transcript -- zonder AI-sleutel een demo die zegt wat hij is, nooit neptekst. |
@@ -3194,6 +3194,8 @@ toets omvalt.
 | `workspace-composer.test.js` | 2 | gezakt op `browser-export-weg#0` | WERKRUIMTECOMPOSITIE: de gekozen hoofdtaak blijft gelijk in runtime en opgeslagen indeling; een actuele tenantweigering verandert geen van beide. De echte blueprintvalidator en composer draaien in een VM met opslag-... |
 | `workspace-context.test.js` | 4 | gezakt op `!==->===#0` | DE WERKRUIMTECONTEXT IS EEN LEZER VAN HET BLIKVELD (Edge ronde 2, stap 23). shared/interface/workspace-context.js had een eigen `current`, een setter, een refresh, luisteraars en een eigen ontdubbeling, gevoed uit... |
 | `workspace-continuity-contract.test.js` | 15 | genoemd | Contract-kernel tests with explicit authority doubles. No HTTP, durable transaction, device identity, Link wiring or release claim. |
+| `workspace-continuity-http.test.js` | 6 | -- | Real server, account login, session registry and SQLite owner. No fake member authority; these tests do not qualify PostgreSQL or the browser experience. |
+| `workspace-continuity-service.test.js` | 6 | -- | Real SQLite/account authority and fault injection at the service boundary. Session selection uses a registry double; full member auth is tested by HTTP. |
 | `workspace-continuity.test.js` | 12 | gezakt op `browser-export-weg#0` | WERKRUIMTEHERSTEL: lokale compositie hoort bij de oorspronkelijke sessie. Een accountwissel, logout of destroy sluit late antwoorden en uitgestelde opslag; een nieuwere gebruikerskeuze overleeft een ouder antwoord. |
 | `workspace-contract.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `workspace-coordination.test.js` | 5 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

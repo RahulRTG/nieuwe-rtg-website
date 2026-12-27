@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5752 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5759 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,13 +18,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5752 |
-| servermodules (`server/**/*.js`) | 5367 |
-| routebestanden (`server/routes/**`) | 709 |
-| kernmodules (`server/kern/**`) | 3365 |
+| API-endpoints | 5759 |
+| servermodules (`server/**/*.js`) | 5371 |
+| routebestanden (`server/routes/**`) | 710 |
+| kernmodules (`server/kern/**`) | 3366 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 482 |
-| toetsbestanden (`test/*.test.js`) | 3214 |
+| toetsbestanden (`test/*.test.js`) | 3216 |
 | schermtoetsen (`test/*.e2e.js`) | 537 |
 
 ## 2. De weg van een verzoek
@@ -148,7 +148,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3928 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3935 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -177,8 +177,8 @@ crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)
 payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)
 loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7) naamAuth(7)
 sseToSupplier(7) zwaarbewijs(6) veilig(6) notifySupplier(6) talen(6) tweefactor(5)
-kluisAuth(5) tenant(5) logInlog(5) afdelingen(5) boardroomBaas(5) overheid(5)
-sseToCustomer(5)
+sessieregister(5) kluisAuth(5) tenant(5) logInlog(5) afdelingen(5) boardroomBaas(5)
+overheid(5) sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

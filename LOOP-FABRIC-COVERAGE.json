@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5757,
-    "mutationContracts": 5628,
+    "mutationContracts": 5630,
     "screens": 330
   },
   "classifications": [
@@ -2778,6 +2778,7 @@
       "server/kern/veiligheid/rust.js",
       "server/kern/veiligheid/wacht.js",
       "server/kern/veiligheid/wachtklok.js",
+      "server/kern/verblijf.js",
       "server/kern/verblijf/gast.js",
       "server/kern/verblijf/receptie.js",
       "server/kern/verbond/index.js",
@@ -13280,8 +13281,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 99,
-        "mutationRoutes": 98,
-        "declaredMutationSemantics": 44,
+        "mutationRoutes": 99,
+        "declaredMutationSemantics": 45,
         "sourceFileCount": 13,
         "kernelDependencyCount": 1,
         "screenCount": 3,
@@ -18411,8 +18412,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 162,
-        "mutationRoutes": 162,
-        "declaredMutationSemantics": 95,
+        "mutationRoutes": 163,
+        "declaredMutationSemantics": 96,
         "sourceFileCount": 61,
         "kernelDependencyCount": 160,
         "screenCount": 1,

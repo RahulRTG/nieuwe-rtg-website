@@ -62,7 +62,11 @@ const MOMENT = re('\\d{1,4}[-/]\\d{1,2}[-/]\\d{1,4}|\\d{1,2}\\.\\d{1,2}\\.\\d{2,
 /* ---- aantallen ---- */
 const GETAL = '[\\d½¼¾]+(?:[.,:/][\\d½¼¾]+)*';
 const AANTAL = re('(?<![\\p{L}\\d.,])(' + GETAL + '(?:(?:\\s*(?:-|\u2013|tot|of|a|à)\\s*|\\s)' + GETAL + ')*)\\s*(' + EENHEID + ')');
-const IN_WOORDEN = re(W + '(?:twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|\\p{L}+tien|\\p{L}*(?:twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig|honderd|duizend)|half|halve|anderhal(?:f|ve)|paar|enkele)\\s*' + EENHEID + '|' + W + 'kwartier(?:en)?' + E, 'iu');
+const TELWOORD = '(?:twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|\\p{L}+tien|\\p{L}*(?:twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig|honderd|duizend))';
+const IN_WOORDEN = re(W + '(?:' + TELWOORD + '|half|halve|anderhal(?:f|ve)|paar|enkele)\\s*' + EENHEID + '|' + W + 'kwartier(?:en)?' + E, 'iu');
+/* Een half uur, een halve dag, een kwartier: dat is hoe lang iets duurt, zolang de prijs niet per stuk is
+   (./opdracht.js). Met een getal ervoor of "en" ertussen ("een uur en een kwartier") is het een aantal. */
+const HALVE = re('(?<!(?:\\d|' + W + '(?:' + TELWOORD + '|anderhal(?:f|ve)|paar|enkele|en|een|één))\\s*)' + W + '(?:(?:een|één)\\s+)?(?:(?:half|halve)\\s*(?:uur|dag)|kwartier)' + E);
 /* Een getal zonder eenheid dat er een kan zijn: "3 nachten a 90 euro" is drie keer, "3 gangen diner a 45
    euro" een keer. Vooraan een zinsdeel, of vlak voor de prijs ("schilderwerk 40 m2 a 25 euro"). */
 const WOORD = '(?!(?:en|of|tot|van|op|in|met|bij|per|voor)' + E + ')\\p{L}[\\p{L}\\d²]+';
@@ -72,7 +76,8 @@ const VOOR_PRIJS = re(W + '(\\d[\\d.,]*)\\s+' + WOORD + '(?:\\s+\\p{L}+)?,?\\s+(
 const HALF_GELEZEN = re('(?<![\\p{L}\\d]|\\d\\s)x\\s?\\d|' + W + '\\d{1,2}\\s?[uh]\\s?\\d{2}(?!\\d)', 'iu');
 
 /* De aantallen met een eenheid, in een tekst waar de bedragen al gevuld zijn. `vaag`: er staat er
-   een die niet zeker te lezen is, zoals "drie uur", "3 uur 30", "10 x 15 cm" of "2 x per week". */
+   een die niet zeker te lezen is, zoals "drie uur", "3 uur 30", "10 x 15 cm" of "2 x per week". `half`: er
+   staat een half uur, een halve dag of een kwartier. */
 function aantallenIn(tekst) {
   const t = vulop(vulop(tekst, TERMIJN, '~'), MOMENT, '·');
   const aantallen = [...t.matchAll(AANTAL)].map((m) => {
@@ -81,10 +86,10 @@ function aantallenIn(tekst) {
     const onzeker = deel || /^\s*per(?!\p{L})/iu.test(erna) || /(?<!\p{L})(?:elke|iedere|om de|in|sinds|rond|per)\s+$/iu.test(ervoor);
     return { van: m.index, tot, soort: eenheidVan(m[2]), waarde: onzeker ? null : leesAantal(m[1]) };
   });
-  const rest = vulop(t, AANTAL, '·');
+  const rest = vulop(t, AANTAL, '·'), zonderHalve = vulop(t, HALVE, '·');
   const zoek = (soort) => [...rest.matchAll(soort)].map((m) => ({ van: m.index, tekst: m[1].replace(/[.,]+$/, '') }));
-  return { t, aantallen, vooraan: zoek(VOORAAN), voorPrijs: zoek(VOOR_PRIJS),
-    vaag: IN_WOORDEN.test(t) || HALF_GELEZEN.test(rest) || /~\s*,?\s*[aà@]\s*¤/iu.test(t) || aantallen.some((a) => !a.waarde) };
+  return { t, aantallen, vooraan: zoek(VOORAAN), voorPrijs: zoek(VOOR_PRIJS), half: zonderHalve !== t,
+    vaag: IN_WOORDEN.test(zonderHalve) || HALF_GELEZEN.test(rest) || /~\s*,?\s*[aà@]\s*¤/iu.test(t) || aantallen.some((a) => !a.waarde) };
 }
 
 module.exports = { leesBedrag, leesAantal, eenheidVan, bedragenIn, aantallenIn };

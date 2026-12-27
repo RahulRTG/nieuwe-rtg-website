@@ -189,3 +189,20 @@ test('13. werk dat over btw gaat is een gewone omschrijving, en de raad in de me
     }
   }
 });
+
+/* Tot 27 december 2026 ging elke opdracht met een half uur of een halve dag terug, ook met "1 x" ervoor, en
+   "8 uur x 45 euro" ook. */
+test('14. een half uur, een halve dag en een kwartier horen bij de omschrijving; "8 uur x 45 euro" is acht keer 45', () => {
+  for (const [zin, uit] of [
+    ['halfuur massage 45 euro', '1 x 45.00 halfuur massage'], ['1 x halfuur massage 45 euro', '1 x 45.00 halfuur massage'], ['massage van een half uur 45 euro', '1 x 45.00 massage van een half uur'],
+    ['huur zaal halve dag 300 euro', '1 x 300.00 huur zaal halve dag'], ['kwartier bellen 20 euro', '1 x 20.00 kwartier bellen'], ['een kwartier bellen, 20 euro', '1 x 20.00 een kwartier bellen'],
+    ['2 x halfuur massage a 45 euro', '2 x 45.00 halfuur massage'], ['1 x half uur consult a 40 euro', '1 x 40.00 half uur consult'],
+    ['8 uur x 45 euro', '8 x 45.00 Dienst'], ['8 uur * 45 euro', '8 x 45.00 Dienst'], ['8 uur x 45 euro schilderwerk', '8 x 45.00 schilderwerk'], ['8 uur schilderwerk x 45 euro', '8 x 45.00 schilderwerk'],
+    ['3 dagen maal € 60 verhuur', '3 x 60.00 verhuur'], ['1,5 uur x 80 euro advies', '1 x 120.00 1,5 uur advies'], ['2 stuks taart x 35 euro', '2 x 35.00 taart']
+  ]) assert.equal(lezing(opdracht(zin)), uit, zin);
+  /* Is de prijs per stuk, of staan er meer, dan is "half uur" wel een aantal dat wij niet zeker lezen. */
+  for (const zin of ['half uur consult a 80 euro', 'half uur consult, 80 euro per uur', 'halve dag fotografie a 300 euro', '2 halve dagen 300 euro', 'drie kwartier massage 45 euro', '3 kwartier bellen 20 euro', '1 uur en een kwartier 45 euro',
+    '2 uur en een half uur reistijd 90 euro', '1 uur consult, kwartier reistijd 80 euro', 'anderhalf uur consult 120 euro', 'twee uur consult 160 euro', '2 x halfuur massage 45 euro']) {
+    assert.match(String(opdracht(zin).error), /"3 uur consult a 80 euro".*"consult 240 euro"/, zin + ' -> ' + lezing(opdracht(zin)));
+  }
+});

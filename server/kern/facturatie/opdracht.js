@@ -63,12 +63,16 @@ function leesOpdracht(opdracht) {
 }
 
 /* Een bedrag en hooguit een aantal: horen die bij elkaar, en wat blijft er als omschrijving over? */
-function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag }, koper) {
+const MAAL = /(?<![\p{L}\d])(?:[x×*]|maal|keer)\s*$/iu;      // "8 uur x 45 euro", "8 uur * 45 euro"
+function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag, half }, koper) {
   if (vaag) return niet('Ik lees het aantal niet.');
   const n = aantallen[0] || null, ervoor = t.slice(0, p.van), erna = t.slice(p.tot);
   if (aantallen.length > 1 || (n && vooraan.some((x) => x.van < p.van))) return niet('Ik lees meer dan een aantal.');
   const a = p.a || /(?<![\p{L}\d])[aà@]\s*$/iu.test(ervoor);
   const per = /^\s*(?:per\s|\/)\s*(\p{L}[\p{L}\d²]*)/iu.exec(erna) || /(?<!\p{L})per\s+(\p{L}+):?\s*$/iu.exec(ervoor);
+  /* "half uur massage 45 euro" en "2 x halfuur massage a 45 euro" zijn duidelijk. "half uur consult a 80 euro" niet. */
+  if (half && (n ? n.soort !== 'stuk' : a || per)) return niet('Ik lees het aantal niet.');
+  const maal = n && n.tot <= p.van ? MAAL.exec(t.slice(n.tot, p.van)) : null;
   const maat = per && eenheidVan(per[1]), telt = n && per && (maat === n.soort || (n.soort === 'stuk' && maat === 'maat'));
   if (!n) {
     const v = (a || maat) && [...vooraan.filter((x) => maat || x.van < p.van), ...voorPrijs].find((x) => x.tekst !== '1');
@@ -77,12 +81,12 @@ function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag }, koper) {
   } else {
     /* "3 dagen a 80 euro per uur": van uren weten wij niets. "2 x abonnement a 30 euro per maand" kan wel. */
     if (per && !telt && !(n.soort === 'stuk' && a && maat !== 'uur' && maat !== 'dag') && (maat || n.waarde !== 1)) return niet('Het aantal en de prijs tellen niet in dezelfde eenheid.');
-    const direct = n.soort === 'stuk' && !t.slice(n.tot, p.van).trim();      // "3 x 80 euro"
+    const direct = maal || (n.soort === 'stuk' && !t.slice(n.tot, p.van).trim());      // "3 x 80 euro"
     const perStuk = telt || /^\s*(?:elk|ieder)(?!\p{L})/iu.test(erna) || (n.tot <= p.van && (a || direct));
     if (n.waarde !== 1 && !perStuk) return niet('Ik weet niet of dit de prijs per stuk is of het hele bedrag.');
   }
   const heel = !n || Number.isInteger(n.waarde);
-  const kop = /(?:(?<![\p{L}\d])(?:[aà@]|van|voor|tegen)|=)?\s*$/iu.exec(ervoor)[0];
+  const kop = (maal || /(?:(?<![\p{L}\d])(?:[aà@]|van|voor|tegen)|=)?\s*$/iu.exec(ervoor))[0];
   const staart = /^\s*(?:elk|ieder)(?!\p{L})/iu.exec(erna) || (telt && maat !== 'maat' && erna.startsWith(per[0]) ? per : ['']);
   const weg = [{ van: p.van - kop.length, tot: p.tot + staart[0].length }].concat(n && heel ? n : [], inclusiefIn(zin));
   const rest = weg.sort((x, y) => y.van - x.van).reduce((s, x) => s.slice(0, x.van) + ' ' + s.slice(x.tot), zin);

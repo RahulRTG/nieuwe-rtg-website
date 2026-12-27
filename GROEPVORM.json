@@ -1,18 +1,23 @@
 {
   "stempel": {
-    "op": "2026-12-26T23:39:58.235Z",
-    "commit": "49bec471e",
+    "op": "2026-12-27T00:14:56.044Z",
+    "commit": "5841130cd",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 6,
     "instrument": "scripts/groepvorm.js",
     "node": "v26.15.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
+        "scripts/ast/lexer.js",
+        "scripts/ast/parser.js",
+        "scripts/ast/walk.js",
         "scripts/groepvorm.js",
         "scripts/lib/stempel.js",
         "scripts/objectmodel.js",
@@ -493,6 +498,9 @@
         "server/kern/beschikbaar.js",
         "server/kern/beslisgeheugen.js",
         "server/kern/bestanden-delen.js",
+        "server/kern/bestanden-drop-contract.js",
+        "server/kern/bestanden-drop-sluiten.js",
+        "server/kern/bestanden-drop.js",
         "server/kern/bestanden-metadata.js",
         "server/kern/bestanden-opslag.js",
         "server/kern/bestanden-poort.js",
@@ -915,6 +923,7 @@
         "server/kern/connection-projection.js",
         "server/kern/connection-state-rendezvous.js",
         "server/kern/connection-state-vonk.js",
+        "server/kern/consent-drop.js",
         "server/kern/consent-lezers.js",
         "server/kern/consent-partij.js",
         "server/kern/consent-register-grens.js",
@@ -4669,24 +4678,29 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 150,
-    "velden": 267,
+    "vormen": 201,
+    "velden": 370,
     "perModel": {
       "genootschap": {
-        "velden": 9,
+        "velden": 28,
         "modules": [
           "server/kern/genootschap/ai.js",
+          "server/kern/genootschap/bijeenkomst.js",
           "server/kern/genootschap/index.js",
           "server/kern/genootschap/inzicht.js",
           "server/kern/genootschap/prikbord.js"
         ]
       },
       "gesprekken": {
-        "velden": 25,
+        "velden": 34,
         "modules": [
+          "server/kern/comm/bericht.js",
           "server/kern/comm/bronnen.js",
           "server/kern/comm/collega.js",
+          "server/kern/comm/dm.js",
+          "server/kern/comm/gast-verhuizing.js",
           "server/kern/comm/gast.js",
+          "server/kern/comm/gesprek.js",
           "server/kern/comm/tonen.js",
           "server/kern/comm/werk.js"
         ]
@@ -4699,14 +4713,14 @@
         ]
       },
       "rendezvousKring": {
-        "velden": 12,
+        "velden": 21,
         "modules": [
           "server/kern/rendezvous-circles.js",
           "server/kern/rendezvous-kring.js"
         ]
       },
       "cercleEntourage": {
-        "velden": 4,
+        "velden": 3,
         "modules": [
           "server/kern/rechterhand/cercle.js",
           "server/kern/rechterhand/entourage.js"
@@ -4725,19 +4739,20 @@
         ]
       },
       "rtfclubs": {
-        "velden": 8,
+        "velden": 7,
         "modules": [
           "server/kern/rtfclubs.js"
         ]
       },
       "festivalgroep": {
-        "velden": 3,
+        "velden": 7,
         "modules": [
+          "server/kern/festival/groep.js",
           "server/kern/festival/groepinzage.js"
         ]
       },
       "reisgezelschap": {
-        "velden": 13,
+        "velden": 12,
         "modules": [
           "server/kern/reisgezelschap-delen.js",
           "server/kern/reisgezelschap-opties.js",
@@ -4746,14 +4761,14 @@
         ]
       },
       "lerenProjecten": {
-        "velden": 9,
+        "velden": 8,
         "modules": [
           "server/kern/leren/projecten-plan.js",
           "server/kern/leren/projecten.js"
         ]
       },
       "gezin": {
-        "velden": 30,
+        "velden": 34,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinsclaim.js",
@@ -4763,7 +4778,7 @@
         ]
       },
       "rtfosPartners": {
-        "velden": 29,
+        "velden": 57,
         "modules": [
           "server/kern/rtfos/netwerk-meting.js",
           "server/kern/rtfos/netwerk.js",
@@ -4773,7 +4788,7 @@
         ]
       },
       "werkruimte": {
-        "velden": 13,
+        "velden": 14,
         "modules": [
           "server/bedrijf/leden.js",
           "server/bedrijf/rollen-register.js",
@@ -4782,7 +4797,7 @@
         ]
       },
       "school": {
-        "velden": 25,
+        "velden": 26,
         "modules": [
           "server/school/gezin.js",
           "server/school/klas.js",
@@ -4792,10 +4807,11 @@
         ]
       },
       "livinglab": {
-        "velden": 79,
+        "velden": 108,
         "modules": [
           "server/kern/livinglab/ai-handmatig.js",
           "server/kern/livinglab/apparatuur.js",
+          "server/kern/livinglab/apparatuurgebruik.js",
           "server/kern/livinglab/bestuur.js",
           "server/kern/livinglab/bewijs.js",
           "server/kern/livinglab/bewijsgraad.js",
@@ -4817,6 +4833,7 @@
           "server/kern/livinglab/terugtrekken.js",
           "server/kern/livinglab/themas.js",
           "server/kern/livinglab/uitleen.js",
+          "server/kern/livinglab/vraagbesluit.js",
           "server/kern/livinglab/waarborg.js",
           "server/kern/livinglab/waarnemen.js",
           "server/kern/livinglab/werkplaats.js",
@@ -4824,28 +4841,19 @@
         ]
       },
       "democratie": {
-        "velden": 2,
+        "velden": 18,
         "modules": [
-          "server/kern/democratie/doe.js"
+          "server/kern/democratie/beeld.js",
+          "server/kern/democratie/doe.js",
+          "server/kern/democratie/partijen.js",
+          "server/kern/democratie/voorstellen.js"
         ]
       }
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 90.6,
+    "inEenModelPct": 89.5,
     "breedGedeeld": [
-      {
-        "veld": "wie",
-        "modellen": 6,
-        "waar": [
-          "cercleEntourage",
-          "gesprekken",
-          "lerenProjecten",
-          "livinglab",
-          "rtfclubs",
-          "werkruimte"
-        ]
-      },
       {
         "veld": "af",
         "modellen": 4,
@@ -4854,6 +4862,16 @@
           "livinglab",
           "rtfclubs",
           "school"
+        ]
+      },
+      {
+        "veld": "leden",
+        "modellen": 4,
+        "waar": [
+          "festivalgroep",
+          "genootschap",
+          "lerenProjecten",
+          "samenkamer"
         ]
       },
       {
@@ -4886,12 +4904,12 @@
         ]
       },
       {
-        "veld": "leden",
+        "veld": "rollen",
         "modellen": 3,
         "waar": [
-          "genootschap",
-          "lerenProjecten",
-          "samenkamer"
+          "democratie",
+          "school",
+          "werkruimte"
         ]
       },
       {
@@ -4902,19 +4920,61 @@
           "livinglab",
           "samenkamer"
         ]
+      },
+      {
+        "veld": "vanMij",
+        "modellen": 3,
+        "waar": [
+          "genootschap",
+          "gesprekken",
+          "gezin"
+        ]
       }
     ],
     "paren": [
       {
         "paar": [
+          "samenkamer",
+          "festivalgroep"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.143,
+        "velden": [
+          "leden",
+          "toegang"
+        ]
+      },
+      {
+        "paar": [
           "rtfclubs",
           "lerenProjecten"
         ],
-        "gedeeld": 2,
-        "overlap": 0.133,
+        "gedeeld": 1,
+        "overlap": 0.071,
         "velden": [
-          "af",
-          "wie"
+          "af"
+        ]
+      },
+      {
+        "paar": [
+          "festivalgroep",
+          "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.071,
+        "velden": [
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "samenkamer",
+          "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.063,
+        "velden": [
+          "leden"
         ]
       },
       {
@@ -4923,7 +4983,7 @@
           "lerenProjecten"
         ],
         "gedeeld": 2,
-        "overlap": 0.125,
+        "overlap": 0.059,
         "velden": [
           "leden",
           "uitgenodigd"
@@ -4931,113 +4991,14 @@
       },
       {
         "paar": [
-          "samenkamer",
-          "festivalgroep"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.091,
-        "velden": [
-          "toegang"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "rtfclubs"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.091,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "lerenProjecten"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.083,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "rendezvousKring",
-          "cercleEntourage"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.067,
-        "velden": [
-          "stad"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "werkruimte"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.063,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
           "genootschap",
           "samenkamer"
         ],
-        "gedeeld": 1,
-        "overlap": 0.059,
-        "velden": [
-          "leden"
-        ]
-      },
-      {
-        "paar": [
-          "samenkamer",
-          "lerenProjecten"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.059,
-        "velden": [
-          "leden"
-        ]
-      },
-      {
-        "paar": [
-          "gesprekken",
-          "werkruimte"
-        ],
         "gedeeld": 2,
-        "overlap": 0.056,
+        "overlap": 0.057,
         "velden": [
-          "extern",
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "rtfclubs",
-          "werkruimte"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.05,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "lerenProjecten",
-          "werkruimte"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.048,
-        "velden": [
-          "wie"
+          "gastheer",
+          "leden"
         ]
       },
       {
@@ -5045,12 +5006,14 @@
           "school",
           "livinglab"
         ],
-        "gedeeld": 4,
-        "overlap": 0.04,
+        "gedeeld": 6,
+        "overlap": 0.047,
         "velden": [
           "af",
           "antwoord",
           "deadline",
+          "ingetrokken",
+          "plek",
           "toestemming"
         ]
       },
@@ -5059,24 +5022,97 @@
           "rtfosPartners",
           "livinglab"
         ],
-        "gedeeld": 4,
-        "overlap": 0.038,
+        "gedeeld": 7,
+        "overlap": 0.044,
         "velden": [
           "actief",
+          "besluit",
+          "bewijs",
           "land",
           "rol",
+          "stad",
+          "verwijzing"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "rendezvousKring"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.043,
+        "velden": [
+          "ja",
+          "plaatsen"
+        ]
+      },
+      {
+        "paar": [
+          "rendezvousKring",
+          "cercleEntourage"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.043,
+        "velden": [
           "stad"
         ]
       },
       {
         "paar": [
-          "gesprekken",
+          "sportclub",
+          "democratie"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.039,
+        "velden": [
+          "categorie",
+          "deelnemers"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "gesprekken"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.033,
+        "velden": [
+          "reacties",
+          "vanMij"
+        ]
+      },
+      {
+        "paar": [
+          "rtfclubs",
+          "rtfosPartners"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.032,
+        "velden": [
+          "afspraken",
+          "contact"
+        ]
+      },
+      {
+        "paar": [
+          "werkruimte",
           "democratie"
         ],
         "gedeeld": 1,
-        "overlap": 0.038,
+        "overlap": 0.032,
         "velden": [
-          "deelnemers"
+          "rollen"
+        ]
+      },
+      {
+        "paar": [
+          "rtfclubs",
+          "school"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.031,
+        "velden": [
+          "af"
         ]
       }
     ]
@@ -5084,31 +5120,22 @@
   "smal": {
     "modellen": [
       "genootschap",
+      "gesprekken",
       "samenkamer",
       "rendezvousKring",
       "cercleEntourage",
       "sportclub",
       "rtfclubs",
+      "festivalgroep",
       "reisgezelschap",
       "lerenProjecten",
       "gezin",
       "rtfosPartners",
+      "werkruimte",
       "school",
       "livinglab"
     ],
     "modellenLeeg": [
-      {
-        "model": "gesprekken",
-        "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/comm\\/(gesprek|deelnemer)\\.js$/"
-      },
-      {
-        "model": "festivalgroep",
-        "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/festival\\/groep\\.js$/"
-      },
-      {
-        "model": "werkruimte",
-        "reden": "geen enkele objectvorm gevonden onder /^server\\/bedrijf\\/werkruimte\\.js$/"
-      },
       {
         "model": "klankwerkSamen",
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
@@ -5118,13 +5145,19 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/democratie\\/kwestie\\.js$/"
       }
     ],
-    "vormen": 42,
-    "velden": 85,
+    "vormen": 55,
+    "velden": 118,
     "perModel": {
       "genootschap": {
-        "velden": 4,
+        "velden": 9,
         "modules": [
           "server/kern/genootschap/index.js"
+        ]
+      },
+      "gesprekken": {
+        "velden": 3,
+        "modules": [
+          "server/kern/comm/gesprek.js"
         ]
       },
       "samenkamer": {
@@ -5135,13 +5168,13 @@
         ]
       },
       "rendezvousKring": {
-        "velden": 4,
+        "velden": 12,
         "modules": [
           "server/kern/rendezvous-circles.js"
         ]
       },
       "cercleEntourage": {
-        "velden": 4,
+        "velden": 3,
         "modules": [
           "server/kern/rechterhand/cercle.js",
           "server/kern/rechterhand/entourage.js"
@@ -5154,33 +5187,45 @@
         ]
       },
       "rtfclubs": {
-        "velden": 8,
+        "velden": 7,
         "modules": [
           "server/kern/rtfclubs.js"
         ]
       },
+      "festivalgroep": {
+        "velden": 6,
+        "modules": [
+          "server/kern/festival/groep.js"
+        ]
+      },
       "reisgezelschap": {
-        "velden": 7,
+        "velden": 6,
         "modules": [
           "server/kern/reisgezelschap.js"
         ]
       },
       "lerenProjecten": {
-        "velden": 9,
+        "velden": 8,
         "modules": [
           "server/kern/leren/projecten.js"
         ]
       },
       "gezin": {
-        "velden": 11,
+        "velden": 14,
         "modules": [
           "server/foundation/gezin.js"
         ]
       },
       "rtfosPartners": {
-        "velden": 10,
+        "velden": 14,
         "modules": [
           "server/kern/rtfos/partners.js"
+        ]
+      },
+      "werkruimte": {
+        "velden": 9,
+        "modules": [
+          "server/bedrijf/werkruimte.js"
         ]
       },
       "school": {
@@ -5190,7 +5235,7 @@
         ]
       },
       "livinglab": {
-        "velden": 9,
+        "velden": 10,
         "modules": [
           "server/kern/stadsraad.js"
         ]
@@ -5198,12 +5243,13 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 90.6,
+    "inEenModelPct": 91.5,
     "breedGedeeld": [
       {
         "veld": "leden",
-        "modellen": 3,
+        "modellen": 4,
         "waar": [
+          "festivalgroep",
           "genootschap",
           "lerenProjecten",
           "samenkamer"
@@ -5217,25 +5263,28 @@
           "livinglab",
           "rtfosPartners"
         ]
-      },
-      {
-        "veld": "wie",
-        "modellen": 3,
-        "waar": [
-          "cercleEntourage",
-          "lerenProjecten",
-          "rtfclubs"
-        ]
       }
     ],
     "paren": [
+      {
+        "paar": [
+          "samenkamer",
+          "festivalgroep"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.154,
+        "velden": [
+          "leden",
+          "toegang"
+        ]
+      },
       {
         "paar": [
           "genootschap",
           "lerenProjecten"
         ],
         "gedeeld": 2,
-        "overlap": 0.182,
+        "overlap": 0.133,
         "velden": [
           "leden",
           "uitgenodigd"
@@ -5244,46 +5293,25 @@
       {
         "paar": [
           "rtfclubs",
-          "lerenProjecten"
+          "rtfosPartners"
         ],
         "gedeeld": 2,
-        "overlap": 0.133,
+        "overlap": 0.105,
         "velden": [
-          "af",
-          "wie"
+          "afspraken",
+          "contact"
         ]
       },
       {
         "paar": [
-          "cercleEntourage",
-          "rtfclubs"
+          "sportclub",
+          "livinglab"
         ],
-        "gedeeld": 1,
-        "overlap": 0.091,
+        "gedeeld": 2,
+        "overlap": 0.087,
         "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "genootschap",
-          "samenkamer"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.083,
-        "velden": [
-          "leden"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "lerenProjecten"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.083,
-        "velden": [
-          "wie"
+          "uitslag",
+          "veld"
         ]
       },
       {
@@ -5299,19 +5327,63 @@
       },
       {
         "paar": [
-          "cercleEntourage",
-          "rtfosPartners"
+          "festivalgroep",
+          "lerenProjecten"
         ],
         "gedeeld": 1,
         "overlap": 0.077,
         "velden": [
-          "stad"
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "festivalgroep"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.071,
+        "velden": [
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "rtfclubs",
+          "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.071,
+        "velden": [
+          "af"
         ]
       },
       {
         "paar": [
           "samenkamer",
           "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.063,
+        "velden": [
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "cercleEntourage",
+          "rtfosPartners"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.063,
+        "velden": [
+          "stad"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "samenkamer"
         ],
         "gedeeld": 1,
         "overlap": 0.059,
@@ -5321,22 +5393,11 @@
       },
       {
         "paar": [
-          "rtfclubs",
-          "rtfosPartners"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.059,
-        "velden": [
-          "contact"
-        ]
-      },
-      {
-        "paar": [
           "reisgezelschap",
           "gezin"
         ],
         "gedeeld": 1,
-        "overlap": 0.059,
+        "overlap": 0.053,
         "velden": [
           "rol"
         ]
@@ -5347,44 +5408,24 @@
           "livinglab"
         ],
         "gedeeld": 1,
-        "overlap": 0.056,
+        "overlap": 0.043,
         "velden": [
           "stad"
         ]
       },
       {
         "paar": [
-          "sportclub",
-          "livinglab"
+          "genootschap",
+          "gesprekken"
         ],
-        "gedeeld": 1,
-        "overlap": 0.043,
-        "velden": [
-          "veld"
-        ]
+        "gedeeld": 0,
+        "overlap": 0,
+        "velden": []
       },
       {
         "paar": [
           "genootschap",
           "rendezvousKring"
-        ],
-        "gedeeld": 0,
-        "overlap": 0,
-        "velden": []
-      },
-      {
-        "paar": [
-          "genootschap",
-          "cercleEntourage"
-        ],
-        "gedeeld": 0,
-        "overlap": 0,
-        "velden": []
-      },
-      {
-        "paar": [
-          "genootschap",
-          "sportclub"
         ],
         "gedeeld": 0,
         "overlap": 0,

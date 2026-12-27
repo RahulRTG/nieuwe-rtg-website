@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5740,
-    "mutationContracts": 5611,
+    "routes": 5748,
+    "mutationContracts": 5619,
     "screens": 330
   },
   "classifications": [
@@ -3494,7 +3494,6 @@
       "server/routes/supplier/horeca/journey.js",
       "server/routes/supplier/horeca/keuken-regie.js",
       "server/routes/supplier/horeca/keuken.js",
-      "server/routes/supplier/horeca/offline.js",
       "server/routes/supplier/horeca/personeel.js",
       "server/routes/supplier/horeca/rahul-doen.js",
       "server/routes/supplier/horeca/rahul.js",
@@ -4560,6 +4559,7 @@
       "server/lib/idemsleutels-bescherming.js",
       "server/lib/idemsleutels-bundel.js",
       "server/lib/idemsleutels-connection-final.js",
+      "server/lib/idemsleutels-document.js",
       "server/lib/idemsleutels-eigenaar.js",
       "server/lib/idemsleutels-geld.js",
       "server/lib/idemsleutels-kaleronde-b.js",
@@ -8035,6 +8035,7 @@
       "server/routes/connect-gezinsdeur.js",
       "server/routes/connect.js",
       "server/routes/connection-policy.js",
+      "server/routes/consent.js",
       "server/routes/democratie/index.js",
       "server/routes/democratie/kantoor.js",
       "server/routes/democratie/partij.js",
@@ -24593,13 +24594,14 @@
         "/api/bestanden"
       ],
       "behaviourEvidence": {
-        "routeCount": 21,
-        "mutationRoutes": 21,
-        "declaredMutationSemantics": 4,
-        "sourceFileCount": 2,
+        "routeCount": 29,
+        "mutationRoutes": 29,
+        "declaredMutationSemantics": 12,
+        "sourceFileCount": 3,
         "kernelDependencyCount": 5,
         "screenCount": 8,
         "sourceFiles": [
+          "server/routes/bestanden-drop-routes.js",
           "server/routes/bestanden-pdf.js",
           "server/routes/bestanden.js"
         ],
@@ -24624,6 +24626,7 @@
         ],
         "screensOmitted": 0,
         "signals": [
+          "decision",
           "failure",
           "version",
           "ai"
@@ -24638,8 +24641,12 @@
         "observations": [
           "SOURCE_OWNED_ONLY"
         ],
-        "expectations": [],
-        "decisions": [],
+        "expectations": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "decisions": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "claimsContests": [],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"

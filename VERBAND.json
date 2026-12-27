@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-26T23:39:49.793Z",
-    "commit": "49bec471e",
+    "op": "2026-12-27T00:14:43.524Z",
+    "commit": "5841130cd",
     "boomVuil": false,
     "instrument": "scripts/verband.js",
     "node": "v26.15.0"

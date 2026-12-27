@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5744 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5752 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5744 |
-| servermodules (`server/**/*.js`) | 5348 |
-| routebestanden (`server/routes/**`) | 708 |
-| kernmodules (`server/kern/**`) | 3349 |
+| API-endpoints | 5752 |
+| servermodules (`server/**/*.js`) | 5354 |
+| routebestanden (`server/routes/**`) | 709 |
+| kernmodules (`server/kern/**`) | 3353 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 482 |
-| toetsbestanden (`test/*.test.js`) | 3188 |
-| schermtoetsen (`test/*.e2e.js`) | 533 |
+| toetsbestanden (`test/*.test.js`) | 3196 |
+| schermtoetsen (`test/*.e2e.js`) | 534 |
 
 ## 2. De weg van een verzoek
 
@@ -148,7 +148,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3920 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3928 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -156,9 +156,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1324 |
+| kern-namen die routes aanraken | 1326 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1131 |
+| daarvan door precies één domein | 1133 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

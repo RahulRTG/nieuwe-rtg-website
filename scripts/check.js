@@ -3533,6 +3533,9 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['test/collectie-afwijzing.test.js', 'toetst gecontroleerde JSON-terugrol en weigering van hergebruikte opslaguitkomsten; schrijvers moeten bij afwijzing ongebruikt blijven, geen productaanroeper'],
+    ['test/lib/ovkaart-opslag.js', 'gecontroleerde JSON-collectiefixture voor OV-kaartbetaalbewijs en herhaalbinding; meldt pas duurzaam na de afgesproken schrijver, fysieke opslag wordt afzonderlijk beproefd'],
+    ['test/ovkaart-koopherstel.test.js', 'toetst oorspronkelijke koopvoorwaarden en herstel via de echte collectiepoort met een gecontroleerde JSON-schrijver; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],
     ['test/factuur-teller-opslag.test.js', 'toetst de fysieke factuurteller en weigert nummering buiten de aangewezen collectiepoort; gecontroleerde foutfixtures zijn geen afzonderlijk opslagbewijs'],
     ['test/factuur-teller.pg.test.js', 'seedt expliciet bewijs en toetst factuurnummering via de echte PostgreSQL-collectiepoort; geen bewijs van de volledige Pay-requestketen'],
     ['test/factuur-creditnota.test.js', 'controleert de duurzaamheidsvraag aan een geïsoleerde collectiepoort bij nummering en creditnota; fysieke opslag wordt afzonderlijk getoetst'],

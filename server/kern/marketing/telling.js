@@ -7,7 +7,8 @@
    telt de afdeling per reden en staat de zin klaar in `waarom`.
 
    Er komen er hooguit PER_KEER tegelijk bij: een wachtrij die een mens moet lezen
-   is na honderd voorstellen geen wachtrij meer. */
+   is na honderd voorstellen geen wachtrij meer. De rest volgt bij de volgende klik,
+   en dan in een volgorde waarin iedereen aan de beurt komt (`nieuwEerst`). */
 'use strict';
 
 const PER_KEER = 20;
@@ -44,12 +45,28 @@ module.exports = () => {
 
   function uit() {
     const rij = [...redenen.entries()];
-    const over = overgeslagen && overgeslagen + ' overgeslagen' + (rij.length === 1 ? ' omdat ' + rij[0][0]
+    const overZin = overgeslagen && overgeslagen + ' overgeslagen' + (rij.length === 1 ? ' omdat ' + rij[0][0]
       : ': ' + rij.map(([reden, n]) => n + ' omdat ' + reden).join('; ')) + '.';
-    const waarom = [bijgewerkt && bijZin(), over].filter(Boolean).join(' ');
+    const waarom = [bijgewerkt && bijZin(), overZin].filter(Boolean).join(' ');
     return { gemaakt, overgeslagen, ...(bijgewerkt ? { bijgewerkt } : {}), ...(waarom ? { waarom } : {}) };
   }
 
   return { leg, bij, uit };
 };
-Object.assign(module.exports, { PER_KEER, EERDER });
+
+/* WIE IS ER AAN DE BEURT. Wat is afgewezen mag terugkomen, maar niet voor zijn beurt. Tot
+   27 december 2026 kreeg wie twintig voorstellen afwees bij de volgende klik dezelfde
+   twintig terug, en kwam nummer 21 nooit op de balie. Nu gaat achteraan wat bij het laatste
+   voorstel is afgewezen, het oudste voorstel eerst. Er valt niets af.
+   `voorstellen` heeft de nieuwste voorop (./balie.js lijst). `van` zegt waar een voorstel
+   over gaat, of niets als het niet meetelt; `id` doet dat voor een regel uit `rij`. */
+function nieuwEerst(rij, voorstellen, van, id = (x) => x.id) {
+  const beurt = new Map();
+  voorstellen.forEach((v, i) => {
+    const waarover = van(v);
+    if (waarover && !beurt.has(waarover)) beurt.set(waarover, v.status === 'afgewezen' ? voorstellen.length - i : 0);
+  });
+  const rang = (x) => beurt.get(id(x)) || 0;
+  return rij.slice().sort((a, b) => rang(a) - rang(b));
+}
+Object.assign(module.exports, { PER_KEER, EERDER, nieuwEerst });

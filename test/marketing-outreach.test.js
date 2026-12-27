@@ -193,3 +193,16 @@ test('10. na afwijzen en vergeten staat er geen woord en geen merk van het lid m
   assert.deepEqual(w.v().aanvraag, { id: '', klant: '(verwijderd)', omschrijving: '' });
   assert.equal(/make-up|Massage|Palma/.test(JSON.stringify(w.db.data.marketingbalie)), false);
 });
+
+test('11. wie de openers afwijst en nog eens klikt, krijgt eerst de vragen die nog niet aan de beurt waren', async () => {
+  const w = mall(...Array.from({ length: 22 }, (_, i) => A('a' + i, { wat: 'Vraag nummer ' + i })));
+  const druk = async () => {
+    await w.knop();
+    const wacht = w.m.balie.lijst('ZAAK').voorstellen.filter((v) => v.status === 'wacht');
+    for (const v of wacht) await w.m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr');
+    return wacht.map((v) => v.aanvraag.id).reverse();
+  };
+  assert.equal((await druk()).length, 20);
+  w.lijst[4].wat = 'Een heel andere vraag';
+  assert.deepEqual((await druk()).slice(0, 4), ['a4', 'a20', 'a21', 'a0'], 'een aangepaste vraag telt als nieuw');
+});

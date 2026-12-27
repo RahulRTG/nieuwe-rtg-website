@@ -68,25 +68,28 @@ const KANALEN = Object.freeze(['gastchat', 'postvak', 'tickets', 'teampost']);
 
 module.exports = ({ dossier, balie, bronnen }) => {
   function antwoordVoorstellen(code) {
-    const b = bronnen || {};
+    const b = bronnen || {}, alles = (balie.lijst(code).voorstellen || []).filter((v) => v.gastlijn);
     const lijnen = [];
-    /* De vraag zelf leest de ingang pas als het voorstel er echt komt, dus geen kopie van `l`. */
+    /* De vraag zelf leest de ingang pas als zij nodig is, dus geen kopie van `l`. */
     for (const kanaal of KANALEN) for (const l of ((b[kanaal] ? b[kanaal](code) : null) || [])) lijnen.push({ l, kanaal });
-    const wacht = new Map((balie.lijst(code).voorstellen || [])
-      .filter((v) => v.gastlijn && v.status === 'wacht').map((v) => [v.gastlijn.key, v]));
+    const nuVan = (x) => x.nu || (x.nu = vraagVan(x.l));
+    const wacht = new Map(alles.filter((v) => v.status === 'wacht').map((v) => [v.gastlijn.key, v]));
+    /* Een antwoord dat is afgewezen gaat achteraan, tenzij de gast daarna iets anders vroeg. */
+    const opSleutel = new Map(lijnen.map((x) => [x.l.key, x]));
+    const zelfdeVraag = (v) => {
+      const x = opSleutel.get(v.gastlijn.key);
+      return x && !(x.kanaal === 'gastchat' && andereVraag(v, nuVan(x))) ? x.l.key : null;
+    };
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
     let spoed = 0;
     const t = telling(), perKanaal = { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 };
-    for (const { l, kanaal } of lijnen) {
-      const al = wacht.get(l.key), door = al && kanaal === 'gastchat' ? vraagVan(l) : null;
-      if (door && andereVraag(al, door) && balie.nieuweVraag(code, al.id, door)) { t.bij(door.spoed.length > 0); continue; }
-      let nu = null;
-      if (t.leg(al ? 'er al een antwoord op de balie wacht' : balie.isGewist(code, kanaal, l.key) ? telling.EERDER : null, () => {
-        nu = vraagVan(l);
-        return balie.voorstel(code, { soort: 'antwoord', uitgang: kanaal, agent: 'ticket-answering', concept: antwoordOpzet(vorm) }, 'ticket-answering',
-          { gastlijn: l.key, werkruimte: l.werkruimte, gast: l.codenaam, afdeling: l.afdeling, ...nu });
-      })) { perKanaal[kanaal]++; if (nu.spoed.length) spoed++; }
+    for (const x of telling.nieuwEerst(lijnen, alles, zelfdeVraag, (y) => y.l.key)) {
+      const { l, kanaal } = x, al = wacht.get(l.key);
+      if (al && !zelfdeVraag(al) && balie.nieuweVraag(code, al.id, nuVan(x))) { t.bij(nuVan(x).spoed.length > 0); continue; }
+      if (t.leg(al ? 'er al een antwoord op de balie wacht' : balie.isGewist(code, kanaal, l.key) ? telling.EERDER : null,
+        () => balie.voorstel(code, { soort: 'antwoord', uitgang: kanaal, agent: 'ticket-answering', concept: antwoordOpzet(vorm) }, 'ticket-answering',
+          { gastlijn: l.key, werkruimte: l.werkruimte, gast: l.codenaam, afdeling: l.afdeling, ...nuVan(x) }))) { perKanaal[kanaal]++; if (nuVan(x).spoed.length) spoed++; }
     }
     return { ok: true, ...t.uit(), spoed, perKanaal,
       voorbehoud: 'Spoed wordt herkend aan een vaste Nederlandse woordenlijst; een bericht dat dringend is zonder die woorden of in een andere taal, ziet de lijst niet.' };

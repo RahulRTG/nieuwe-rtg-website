@@ -70,14 +70,13 @@ function herinneringTekst(f, vorm, rijp) {
 
 module.exports = ({ dossier, balie, bron }) => {
   const stand = (code) => (bron ? bron(code) : null) || { open: [], inkomend: [] };
-  const vanFinance = (code, soort) => (balie.lijst(code).voorstellen || [])
-    .filter((v) => v.soort === soort && v.factuur && v.status !== 'afgewezen');
+  const vanFinance = (code, soort) => (balie.lijst(code).voorstellen || []).filter((v) => v.soort === soort && v.factuur);
 
   function herinneringen(code, nuMs) {
     const nu = Number.isFinite(nuMs) ? nuMs : klokNu();
     const vandaag = tijdzone.datumIn(new Date(nu));
-    const eerder = vanFinance(code, 'herinnering');
-    const recent = (id) => eerder.some((v) => v.factuur.id === id &&
+    const alles = vanFinance(code, 'herinnering');
+    const recent = (id) => alles.some((v) => v.status !== 'afgewezen' && v.factuur.id === id &&
       (v.status === 'wacht' || nu - Date.parse((v.besluit && v.besluit.op) || v.op) < HERHAAL_DAGEN * DAG));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
@@ -87,7 +86,7 @@ module.exports = ({ dossier, balie, bron }) => {
     const grens = tijdzone.datumIn(new Date(nu - HERHAAL_DAGEN * DAG));
     const t = telling();
     let werkos = 0;
-    for (const f of stand(code).open) {
+    for (const f of telling.nieuwEerst(stand(code).open, alles, (v) => v.factuur.id)) {
       const rijp = vervallen(f, vandaag);
       if (!rijp) continue;
       const net = !!f.laatsteHerinnering && f.laatsteHerinnering > grens;
@@ -106,7 +105,7 @@ module.exports = ({ dossier, balie, bron }) => {
 
   function koppelen(code) {
     const s = stand(code);
-    const bezet = vanFinance(code, 'afboeking');
+    const bezet = vanFinance(code, 'afboeking').filter((v) => v.status !== 'afgewezen');
     const open = s.open.filter((f) => !bezet.some((v) => v.factuur.id === f.id));
     const vrij = s.inkomend.filter((b) => !bezet.some((v) => v.factuur.boeking === b.id));
     let gemaakt = 0, nietEenduidig = 0, inWerkOS = 0, rest = 0;

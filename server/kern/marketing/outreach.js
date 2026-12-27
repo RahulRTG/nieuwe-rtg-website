@@ -47,13 +47,16 @@ module.exports = ({ dossier, balie, bron }) => {
     return { omschrijving: a.wat, laatste: merkVan(a), sinds: a.at, opzet: openerTekst(a, d && d.voice ? d.voice.aanspreekvorm : 'u') };
   }
   function openers(code) {
-    const wacht = new Map((balie.lijst(code).voorstellen || [])
-      .filter((v) => v.aanvraag && v.status === 'wacht').map((v) => [v.aanvraag.id, v]));
+    const alles = (balie.lijst(code).voorstellen || []).filter((v) => v.aanvraag);
+    const wacht = new Map(alles.filter((v) => v.status === 'wacht').map((v) => [v.aanvraag.id, v]));
+    const rij = aanvragen(code).filter((a) => a.status === 'open' && !a.eigen);
+    const vragen = new Map(rij.map((a) => [a.id, vraagVan(code, a)]));
+    /* Een reactie die is afgewezen gaat achteraan, tenzij het lid daarna iets anders vroeg. */
+    const zelfdeVraag = (v) => (vragen.has(v.aanvraag.id) && !andereVraag(v, vragen.get(v.aanvraag.id)) ? v.aanvraag.id : null);
     const t = telling();
-    for (const a of aanvragen(code)) {
-      if (a.status !== 'open' || a.eigen) continue;
-      const al = wacht.get(a.id), nu = vraagVan(code, a);
-      if (al && andereVraag(al, nu) && balie.nieuweVraag(code, al.id, nu)) { t.bij(false); continue; }
+    for (const a of telling.nieuwEerst(rij, alles, zelfdeVraag)) {
+      const al = wacht.get(a.id), nu = vragen.get(a.id);
+      if (al && !zelfdeVraag(al) && balie.nieuweVraag(code, al.id, nu)) { t.bij(false); continue; }
       t.leg(al ? 'er al een reactie op de balie wacht' : balie.isGewist(code, 'aanvragen', a.id) ? EERDER : null,
         () => balie.voorstel(code, { soort: 'opener', uitgang: 'aanvragen', agent: 'opener-writer', concept: nu.opzet }, 'opener-writer',
           { aanvraag: a.id, klant: a.van, omschrijving: nu.omschrijving, laatste: nu.laatste }));

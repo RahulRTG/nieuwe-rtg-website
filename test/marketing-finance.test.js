@@ -189,3 +189,17 @@ test('11. ging het na het boeken mis, dan vindt een tweede goedkeuring dezelfde 
   assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-2')).uitkomst, /^factuur N2 geboekt/, 'een ander voorstel is een andere factuur');
   assert.match((await ingang.factuurBoeken('BUUR', plan, 'mv-1')).uitkomst, /^factuur N3 geboekt/, 'en het voorstel van een andere zaak telt niet');
 });
+
+test('12. wie de herinneringen afwijst en nog eens klikt, krijgt eerst de facturen die nog niet aan de beurt waren', () => {
+  const w = wereld({ open: Array.from({ length: 25 }, (_, i) => F('f' + i, 'F-' + i, 100 + i, '2026-11-01')) });
+  const druk = () => {
+    const r = w.m.finance.herinneringen('ZAAK', NU), ids = w.balie().filter((v) => v.status === 'wacht').map((v) => v.factuur.id).reverse();
+    for (const v of w.balie()) if (v.status === 'wacht') w.m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr');
+    return { r, ids };
+  };
+  const een = druk(), twee = druk(), drie = druk();
+  assert.match(een.r.waarom, /^5 overgeslagen omdat er hooguit 20 per keer bij komen \(behandel deze en klik dan nog eens\)\.$/);
+  assert.deepEqual(twee.ids.slice(0, 6), ['f20', 'f21', 'f22', 'f23', 'f24', 'f0'], 'eerst nummer 21 tot en met 25, dan pas wat al is afgewezen');
+  assert.deepEqual(drie.ids.slice(0, 5), ['f15', 'f16', 'f17', 'f18', 'f19'], 'en daarna het langst geleden afgewezene');
+  assert.deepEqual([twee.ids.length, drie.ids.length], [20, 20], 'er valt niets af');
+});

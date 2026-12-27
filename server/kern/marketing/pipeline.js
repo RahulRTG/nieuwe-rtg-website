@@ -51,24 +51,26 @@ module.exports = ({ dossier, balie, bron }) => {
 
   function opvolgen(code, nuMs) {
     const nu = Number.isFinite(nuMs) ? nuMs : klokNu();
-    const eerder = (balie.lijst(code).voorstellen || []).filter((v) => (v.offerte || v.kans) && v.status !== 'afgewezen');
-    const recent = (id) => eerder.some((v) => (v.offerte || v.kans).id === id &&
+    const alles = (balie.lijst(code).voorstellen || []).filter((v) => v.offerte || v.kans);
+    const waarover = (v) => (v.offerte || v.kans).id;
+    const recent = (id) => alles.some((v) => v.status !== 'afgewezen' && waarover(v) === id &&
       (v.status === 'wacht' || nu - Date.parse((v.besluit && v.besluit.op) || v.op) < HERHAAL_DAGEN * DAG));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
     const t = telling();
-    for (const o of lijst(b.offertes, code, nu)) {
-      if (o.status !== 'aangeboden' || !(o.dagen >= STIL_DAGEN)) continue;
-      t.leg(recent(o.id) ? AL : balie.isGewist(code, 'offertes', o.id) ? EERDER : null, () => balie.voorstel(code, { soort: 'opvolging', uitgang: 'offertes', agent: 'follow-up-writer',
-        concept: opvolgTekst(o, vorm) }, 'follow-up-writer', { offerte: o.id, klant: o.klant, omschrijving: o.omschrijving }));
-    }
     /* Een zaak zonder vakgenre verkoopt in Werk OS: een kans die in de fase
        offerte stilstaat, krijgt hetzelfde concept. Daar is geen kanaal naar de
-       klant; na goedkeuren staat het klaar en stuurt de ondernemer het zelf. */
-    for (const k of lijst(b.kansen, code, nu)) {
-      if (!(k.dagen >= STIL_DAGEN)) continue;
-      t.leg(recent(k.id) ? AL : balie.isGewist(code, 'kansen', k.id) ? EERDER : null, () => balie.voorstel(code, { soort: 'opvolging', uitgang: 'kansen', agent: 'follow-up-writer',
-        concept: opvolgTekst({ omschrijving: k.titel }, vorm) }, 'follow-up-writer', { kans: k.id, werkruimte: k.werkruimte, klant: k.klant, omschrijving: k.titel }));
+       klant; na goedkeuren staat het klaar en stuurt de ondernemer het zelf.
+       Samen zijn ze een rij, want de grens van twintig geldt ook voor allebei samen. */
+    const stil = [
+      ...lijst(b.offertes, code, nu).filter((o) => o.status === 'aangeboden').map((o) => ({ id: o.id, dagen: o.dagen, uitgang: 'offertes',
+        wat: { offerte: o.id, klant: o.klant, omschrijving: o.omschrijving } })),
+      ...lijst(b.kansen, code, nu).map((k) => ({ id: k.id, dagen: k.dagen, uitgang: 'kansen',
+        wat: { kans: k.id, werkruimte: k.werkruimte, klant: k.klant, omschrijving: k.titel } }))
+    ].filter((x) => x.dagen >= STIL_DAGEN);
+    for (const x of telling.nieuwEerst(stil, alles, waarover)) {
+      t.leg(recent(x.id) ? AL : balie.isGewist(code, x.uitgang, x.id) ? EERDER : null, () => balie.voorstel(code, { soort: 'opvolging', uitgang: x.uitgang,
+        agent: 'follow-up-writer', concept: opvolgTekst(x.wat, vorm) }, 'follow-up-writer', x.wat));
     }
     return { ok: true, ...t.uit(), drempelDagen: STIL_DAGEN };
   }

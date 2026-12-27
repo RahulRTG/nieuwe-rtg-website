@@ -517,3 +517,17 @@ test('23. een lange vraag past in de reden, en na afwijzen en vergeten staat er 
   assert.equal(/dochter|schaaldier|allerg|m2/.test(JSON.stringify(g.db.data.marketingbalie)), false, JSON.stringify(g.db.data.marketingbalie));
   assert.deepEqual(g.v().gastlijn, { key: '', gast: '(verwijderd)', afdeling: 'Receptie', vraag: '', spoed: [] });
 });
+
+test('24. wie de antwoorden afwijst en nog eens klikt, krijgt eerst wie nog niet aan de beurt was, en een nieuwe vraag telt als nieuw', () => {
+  const lijnen = Array.from({ length: 23 }, (_, i) => L('g' + i, 'Vraag ' + i + '?')), post = [{ key: 'post:m1', codenaam: 'x@rtg.rtg', afdeling: 'Vraag', vraag: 'Klopt dit bedrag?' }];
+  const w = wereld({ lijnen, post });
+  const druk = () => {
+    w.m.support.antwoordVoorstellen('ZAAK');
+    const ids = w.balie().filter((v) => v.status === 'wacht').map((v) => v.gastlijn.key).reverse();
+    for (const v of w.balie()) if (v.status === 'wacht') w.m.balie.beslis('ZAAK', { id: v.id, actie: 'afwijzen' }, 'mgr');
+    return ids;
+  };
+  assert.deepEqual(druk(), lijnen.slice(0, 20).map((l) => l.key));
+  lijnen[7] = L('g7', 'Vraag 7?\nEn mijn dochter is allergisch voor noten.');
+  assert.deepEqual(druk().slice(0, 6), ['g7', 'g20', 'g21', 'g22', 'post:m1', 'g0'], 'over alle kanalen heen, met de gast die intussen iets anders vroeg op zijn eigen plaats');
+});

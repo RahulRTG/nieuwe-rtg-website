@@ -172,6 +172,20 @@ test('8. de telling: hooguit twintig per keer, en dat staat er dan bij', () => {
   assert.match(t.uit().waarom, /^5 overgeslagen omdat er hooguit 20 per keer bij komen \(behandel deze en klik dan nog eens\)\.$/);
 });
 
+/* Tot 27 december 2026 zei de knop "behandel deze en klik dan nog eens", en bracht hij na
+   twintig keer afwijzen dezelfde twintig terug. Nummer 21 kwam nooit aan de beurt. */
+test('8b. wat is afgewezen komt achteraan, het langst geleden afgewezene eerst; er valt niets af', () => {
+  const rij = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id })), v = (id, status = 'afgewezen') => ({ status, factuur: { id } });
+  const volgorde = (...voorstellen) => telling.nieuwEerst(rij, voorstellen, (x) => x.factuur && x.factuur.id).map((x) => x.id).join('');
+  assert.equal(volgorde(), 'abcde');
+  /* De balie geeft de nieuwste eerst: d is het laatst afgewezen, a het langst geleden. */
+  assert.equal(volgorde(v('d'), v('b'), v('a')), 'ceabd');
+  assert.equal(volgorde(v('a'), v('b'), v('a')), 'cdeba', 'twee keer afgewezen: de laatste keer telt');
+  assert.equal(volgorde(v('a', 'goedgekeurd'), v('b', 'wacht'), {}, { status: 'afgewezen' }), 'abcde', 'alleen afwijzen verandert de volgorde');
+  assert.equal(volgorde(v('a', 'goedgekeurd'), v('a')), 'abcde', 'wat na een afwijzing alsnog is goedgekeurd, staat weer op zijn plaats');
+  assert.deepEqual(rij.map((x) => x.id).join(''), 'abcde', 'de lijst van de afdeling zelf blijft zoals zij was');
+});
+
 test('9. bedragen en dagen zoals een klant ze leest', () => {
   assert.deepEqual([1234567.5, 0.1 + 0.2, 1000, -12.5, 0, 'x'].map(euro), ['€ 1.234.567,50', '€ 0,30', '€ 1.000,00', '-€ 12,50', '€ 0,00', '€ 0,00']);
   assert.deepEqual(['2027-01-05', '2026-12-22T09:00:00Z', '', null, '5-1-2027'].map(dag), ['5-1-2027', '22-12-2026', '', '', '']);

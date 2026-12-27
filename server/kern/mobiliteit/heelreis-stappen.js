@@ -87,7 +87,7 @@ module.exports = (ctx) => {
      er geen; bestaat hij niet, dan valt er ook niets los te laten. */
   function zoekRit(r, d) {
     const o = ritMetMerk(r.id + ':' + d.id + ':' + d.vertrekAt);
-    return o ? { ok: true, ref: o.ref } : { error: 'geen rit' };
+    return o ? { ok: true, ref: o.ref } : d.ref ? bronOntbreekt() : { ok: true, afwezig: true };
   }
   return { heelStap: { ritMaak, zoekRit, legVast: (s, r, d, p) => LEG_VAST[d.soort](s, r, d, p), laatLos: (s, r, d) => LAAT_LOS[d.soort](s, r, d) } };
 };

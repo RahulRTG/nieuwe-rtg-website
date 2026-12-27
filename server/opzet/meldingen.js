@@ -7,9 +7,9 @@
 
    Twee regels die hier hun eigen plek hebben: een lid dat een soort melding
    heeft uitgezet krijgt hem ook niet als push, en een verlopen push-abonnement
-   (404 of 410) wordt meteen opgeruimd in plaats van eeuwig herhaald.
+   (404 of 410) wordt meteen opgeruimd en niet eeuwig herhaald.
 
-   De naad is nagemeten met scripts/blokscan.js: dertien namen erdoor, zes
+   De naad is nagemeten (scripts/blokscan.js): dertien namen erdoor, zes
    terug, nul draden.
    ========================================================================== */
 'use strict';

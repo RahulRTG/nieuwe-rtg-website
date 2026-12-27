@@ -2,27 +2,27 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3546,
-    "domeinenTotaal": 856,
-    "koopbareVormen": 678,
-    "koopbareDomeinen": 143,
+    "bestanden": 3577,
+    "domeinenTotaal": 858,
+    "koopbareVormen": 691,
+    "koopbareDomeinen": 144,
     "envelopDrempel": 9,
     "envelop": 43,
-    "veldenDomeineigen": 834,
-    "veldenNietEnvelop": 1130,
-    "gelijkendeVormparen": 21,
+    "veldenDomeineigen": 850,
+    "veldenNietEnvelop": 1153,
+    "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 45,
+    "werkwoordCombinaties": 46,
     "wagenVormen": 37,
-    "wagenVormenUniek": 33,
+    "wagenVormenUniek": 34,
     "wagenDomeinen": 22,
-    "optellingen": 145,
-    "optelDomeinen": 68,
+    "optellingen": 146,
+    "optelDomeinen": 67,
     "optelCenten": 74,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 66
+    "optelOnbekend": 67
   },
   "envelop": [
     "aantal",
@@ -70,11 +70,11 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 102,
-    "prijs": 46,
-    "beschikbaarheid": 59,
+    "toon": 103,
+    "prijs": 48,
+    "beschikbaarheid": 60,
     "reserveer": 39,
-    "bevestig": 70,
+    "bevestig": 69,
     "lever": 27,
     "annuleer": 40,
     "retour": 10
@@ -122,7 +122,7 @@
         "prijs": "losKosten",
         "beschikbaarheid": "magVerkopen",
         "reserveer": "claim",
-        "bevestig": "aboKoop",
+        "bevestig": "aankoopVan",
         "lever": "leveranciers",
         "annuleer": "mobAnnuleer",
         "retour": "storingTeruggave"
@@ -1417,6 +1417,25 @@
       "telt": 3
     },
     {
+      "domein": "kern/reispolis-stand",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "vraagBeeld",
+        "prijs": "zelfdePrijs",
+        "beschikbaarheid": "lopend"
+      },
+      "telt": 3
+    },
+    {
       "domein": "kern/vonk",
       "heeft": {
         "toon": true,
@@ -1743,20 +1762,20 @@
       "telt": 2
     },
     {
-      "domein": "kern/reisoverzicht",
+      "domein": "kern/reispolis-lijst",
       "heeft": {
         "toon": true,
-        "prijs": false,
+        "prijs": true,
         "beschikbaarheid": false,
         "reserveer": false,
-        "bevestig": true,
+        "bevestig": false,
         "lever": false,
         "annuleer": false,
         "retour": false
       },
       "bewijs": {
-        "toon": "maakReisoverzicht",
-        "bevestig": "plaats"
+        "toon": "lijstVoor",
+        "prijs": "kostenNu"
       },
       "telt": 2
     },
@@ -2158,6 +2177,23 @@
       "telt": 1
     },
     {
+      "domein": "kern/reisoverzicht",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "maakReisoverzicht"
+      },
+      "telt": 1
+    },
+    {
       "domein": "kern/reisoverzicht-vlucht",
       "heeft": {
         "toon": false,
@@ -2171,23 +2207,6 @@
       },
       "bewijs": {
         "bevestig": "plaats"
-      },
-      "telt": 1
-    },
-    {
-      "domein": "kern/reispolis",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "lijstVoor"
       },
       "telt": 1
     },
@@ -3059,18 +3078,6 @@
         "ledgerRef",
         "rail"
       ]
-    },
-    {
-      "gelijkenis": 0.6,
-      "a": "server/kern/ervaring/tafel-vervang.js",
-      "b": "server/kern/luchthaven/gevolgen.js",
-      "domeinA": "kern/ervaring",
-      "domeinB": "kern/luchthaven",
-      "gedeeld": [
-        "keuze",
-        "tijd",
-        "was"
-      ]
     }
   ],
   "wagens": [
@@ -3139,6 +3146,16 @@
       ]
     },
     {
+      "domein": "kern/luchthaven",
+      "plekken": 6,
+      "waar": [
+        "server/kern/luchthaven/order-beeld.js",
+        "server/kern/luchthaven/order-geld.js",
+        "server/kern/luchthaven/order-regels.js",
+        "server/kern/luchthaven/order-rekenen.js"
+      ]
+    },
+    {
       "domein": "kern/payroll",
       "plekken": 6,
       "waar": [
@@ -3196,16 +3213,6 @@
         "server/kern/kosten/doorbelasting.js",
         "server/kern/kosten/overzicht.js",
         "server/kern/kosten/toerekening.js"
-      ]
-    },
-    {
-      "domein": "kern/luchthaven",
-      "plekken": 4,
-      "waar": [
-        "server/kern/luchthaven/order-beeld.js",
-        "server/kern/luchthaven/order-regels.js",
-        "server/kern/luchthaven/order-rekenen.js",
-        "server/kern/luchthaven/verbinding.js"
       ]
     },
     {

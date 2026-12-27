@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 for (const mislukt of [false, true]) test('zichtbare selectie levert haar versie aan de API; fout=' + mislukt, async () => {
   const bron = fs.readFileSync(path.join(__dirname, '../public/apps/app-main/app-main-33.js'), 'utf8');
-  const begin = bron.indexOf('async function renderFluister()'), eind = bron.indexOf('async function renderZorg()');
+  const begin = bron.indexOf('async function renderFluister()'), eind = bron.indexOf('/* ---------- de zorgvolle keten');
   assert.ok(begin >= 0 && eind > begin);
   let klik; const verzoeken = [], meldingen = [];
   const knop = { dataset: { i: '0' }, addEventListener(naam, fn) { assert.equal(naam, 'click'); klik = fn; } };

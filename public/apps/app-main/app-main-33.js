@@ -123,11 +123,3 @@
   }
 
   /* ---------- de zorgvolle keten: zorgprofiel + wie kijkt mee ---------- */
-  async function renderZorg(){
-    const el = $('#zorgPanel'); if (!el) return;
-    if (!API.live){ el.innerHTML = ''; return; }
-    let zorg, delen;
-    try {
-      zorg = (await API.call('/api/zorgprofiel')).zorg;
-      delen = await API.call('/api/locatie/mijn');
-    } catch(e){ el.innerHTML = ''; return; }

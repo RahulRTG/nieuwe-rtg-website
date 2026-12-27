@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 540 delen, 0 zonder onderwerp.**
+**75 bundels, 541 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 110 delen, 10704 regels in de delen
+`public/apps/app-main/` -- 111 delen, 10785 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -92,6 +92,7 @@ omlaag.
 | `app-main-32.js` | het live-paneel: van modus wisselen |
 | `app-main-32a.js` | RTG Shared Assets: een koop is een aanvraag (kern/assets/aanvraag.js) |
 | `app-main-33.js` | een asset herroepen binnen de bedenktijd |
+| `app-main-33a.js` | Wisontvangst alleen in dit tabgeheugen |
 | `app-main-34.js` | mijn zorgprofiel |
 | `app-main-34b.js` | het Onderweg-paneel: kaart, partners, handelingen en de bevestigde aankomst |
 | `app-main-35.js` | betalen met Face ID vanuit een rekeningregel |
@@ -247,7 +248,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 119 delen, 10133 regels in de delen
+`public/apps/leverancier/` -- 119 delen, 10147 regels in de delen
 
 | deel | onderwerp |
 |---|---|

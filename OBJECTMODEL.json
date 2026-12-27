@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3546,
-    "vormen": 2350,
-    "velden": 3109,
-    "modules": 1249,
-    "domeinen": 387,
+    "bestanden": 3577,
+    "vormen": 2356,
+    "velden": 3134,
+    "modules": 1254,
+    "domeinen": 389,
     "envelopDrempel": 24,
     "envelop": 36,
-    "veldenDomeineigen": 2055,
-    "veldenGedeeldVanafVier": 342,
-    "gelijkendeVormparen": 95
+    "veldenDomeineigen": 2075,
+    "veldenGedeeldVanafVier": 344,
+    "gelijkendeVormparen": 97
   },
   "envelop": [
     "aantal",
@@ -89,6 +89,18 @@
       ]
     },
     {
+      "veld": "bedrag",
+      "domeinen": 20,
+      "waar": [
+        "bedrijf",
+        "kern/bureau",
+        "kern/cadeaukaart-toegang",
+        "kern/command",
+        "kern/gemeente",
+        "kern/koppel"
+      ]
+    },
+    {
       "veld": "rol",
       "domeinen": 20,
       "waar": [
@@ -122,18 +134,6 @@
         "kern/commercie",
         "kern/horeca",
         "kern/invoer-bevestiging"
-      ]
-    },
-    {
-      "veld": "bedrag",
-      "domeinen": 19,
-      "waar": [
-        "bedrijf",
-        "kern/bureau",
-        "kern/cadeaukaart-toegang",
-        "kern/command",
-        "kern/gemeente",
-        "kern/koppel"
       ]
     },
     {
@@ -233,6 +233,18 @@
       ]
     },
     {
+      "veld": "stad",
+      "domeinen": 17,
+      "waar": [
+        "kern/beschermzaak",
+        "kern/foundationregistratie-uitgifte",
+        "kern/hospitality-universe",
+        "kern/ledenbalie-inzage",
+        "kern/livinglab",
+        "kern/luchthaven"
+      ]
+    },
+    {
       "veld": "toelichting",
       "domeinen": 17,
       "waar": [
@@ -278,18 +290,6 @@
         "kern/assets",
         "kern/boerderij",
         "kern/bureau"
-      ]
-    },
-    {
-      "veld": "stad",
-      "domeinen": 16,
-      "waar": [
-        "kern/beschermzaak",
-        "kern/foundationregistratie-uitgifte",
-        "kern/hospitality-universe",
-        "kern/ledenbalie-inzage",
-        "kern/livinglab",
-        "kern/magnaat-partnerstudio-basis"
       ]
     },
     {
@@ -485,6 +485,18 @@
       ]
     },
     {
+      "veld": "nummer",
+      "domeinen": 14,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bank",
+        "kern/facturatie",
+        "kern/kosten",
+        "kern/labfonds"
+      ]
+    },
+    {
       "veld": "opties",
       "domeinen": 14,
       "waar": [
@@ -518,18 +530,6 @@
         "kern/cadeaukaart",
         "kern/carriereledger",
         "kern/connect"
-      ]
-    },
-    {
-      "veld": "version",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bestanden-drop-sluiten",
-        "kern/bewijsvlak",
-        "kern/connection-communication-media",
-        "kern/connection-profile-media",
-        "kern/document-contracten"
       ]
     }
   ],
@@ -931,6 +931,19 @@
     },
     {
       "gelijkenis": 1,
+      "a": "server/kern/care/consentprojectie.js",
+      "b": "server/kern/consent-lezers.js",
+      "domeinA": "kern/care",
+      "domeinB": "kern/consent-lezers",
+      "gedeeld": [
+        "intrekbaar",
+        "laag",
+        "partij",
+        "richting"
+      ]
+    },
+    {
+      "gelijkenis": 1,
       "a": "server/kern/command/index.js",
       "b": "server/kern/zaakcommand/beeld.js",
       "domeinA": "kern/command",
@@ -1081,6 +1094,21 @@
       ]
     },
     {
+      "gelijkenis": 0.86,
+      "a": "server/kern/reisoverzicht-vlucht.js",
+      "b": "server/kern/reisoverzicht.js",
+      "domeinA": "kern/reisoverzicht-vlucht",
+      "domeinB": "kern/reisoverzicht",
+      "gedeeld": [
+        "anders",
+        "bedrag",
+        "betaald",
+        "betaling",
+        "signaal",
+        "terug"
+      ]
+    },
+    {
       "gelijkenis": 0.83,
       "a": "server/kern/fiscaal/herkomst.js",
       "b": "server/kern/payroll/herkomst.js",
@@ -1092,38 +1120,6 @@
         "periode",
         "uitslag",
         "verschilCenten"
-      ]
-    },
-    {
-      "gelijkenis": 0.83,
-      "a": "server/kern/reisoverzicht-vlucht.js",
-      "b": "server/kern/reisoverzicht.js",
-      "domeinA": "kern/reisoverzicht-vlucht",
-      "domeinB": "kern/reisoverzicht",
-      "gedeeld": [
-        "anders",
-        "betaald",
-        "betaling",
-        "signaal",
-        "terug"
-      ]
-    },
-    {
-      "gelijkenis": 0.82,
-      "a": "server/kern/architect/index.js",
-      "b": "server/kern/studio/index.js",
-      "domeinA": "kern/architect",
-      "domeinB": "kern/studio",
-      "gedeeld": [
-        "brief",
-        "collectie",
-        "concept",
-        "discipline",
-        "disciplineLabel",
-        "huis",
-        "icon",
-        "kritiek",
-        "updatedAt"
       ]
     }
   ]

@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '890d1e9d';
+var RTG_BOUW = 'f5e02910';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -7010,14 +7010,6 @@ var RTG_BOUW = '890d1e9d';
   }
 
   /* ---------- de zorgvolle keten: zorgprofiel + wie kijkt mee ---------- */
-  async function renderZorg(){
-    const el = $('#zorgPanel'); if (!el) return;
-    if (!API.live){ el.innerHTML = ''; return; }
-    let zorg, delen;
-    try {
-      zorg = (await API.call('/api/zorgprofiel')).zorg;
-      delen = await API.call('/api/locatie/mijn');
-    } catch(e){ el.innerHTML = ''; return; }
 /* Wisontvangst alleen in dit tabgeheugen. Geen achtergrondretry, opslag of
    nieuwe wisopdracht. De bestaande API en sessie-eigenaar blijven leidend. */
   var fluisterWisHerstel;
@@ -7087,6 +7079,14 @@ var RTG_BOUW = '890d1e9d';
     }));
   }
 /* mijn zorgprofiel */
+  async function renderZorg(){
+    const el = $('#zorgPanel'); if (!el) return;
+    if (!API.live){ el.innerHTML = ''; return; }
+    let zorg, delen;
+    try {
+      zorg = (await API.call('/api/zorgprofiel')).zorg;
+      delen = await API.call('/api/locatie/mijn');
+    } catch(e){ el.innerHTML = ''; return; }
     el.innerHTML =
       '<div class="live-start h-mt80">' +
         '<div class="lh">' + T('zorg.h','Mijn zorgprofiel') + '</div>' +

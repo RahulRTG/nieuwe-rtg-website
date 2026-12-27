@@ -6,9 +6,13 @@
 'use strict';
 
 const { maakSleutel } = require('../../db/economische-identiteit');
+// Pay gebruikt epochmilliseconden; een ontvangen ISO-tijd blijft ook exact behouden.
+const boekingstijdGeldig = at => typeof at === 'number'
+  ? Number.isSafeInteger(at) && at >= 0 && Number.isFinite(new Date(at).getTime())
+  : typeof at === 'string' && Number.isFinite(Date.parse(at)) && new Date(at).toISOString() === at;
 
 module.exports = (ctx) => {
-  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartMet, codenaamVan, lucht, opslag, pay, save, nu } = ctx;
+  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
   const idemVan = (r, d) => 'hr:' + r.id + ':' + d.id;
   const ritMetMerk = merk => opslag.bak('mobOpdrachten').find(o => o.heelReis === merk) || null;
 
@@ -55,11 +59,23 @@ module.exports = (ctx) => {
     async kaartje(session, r, d) {
       const k = kaartMet(d.ref);
       if (!k || (k.terugbetaald && k.terugbetaald.volledig)) return { ok: true };
-      const b = await pay.boekAsync({ van: 'partner:' + k.vervoerder, naar: 'lid:' + k.codenaam, centen: k.prijs, soort: 'ovteruggave',
+      const beweging = { van: 'partner:' + k.vervoerder, naar: 'lid:' + k.codenaam, centen: k.prijs, soort: 'ovteruggave',
         oms: 'Teruggave · de hele reis ging niet door', ref: 'heelreis/' + k.id,
-        economischeSleutel: maakSleutel('pay-handeling', ['ovteruggave', 'heelreis', k.id]) });
-      if (b.error) return b;
-      k.terugbetaald = { at: nu(), centen: k.prijs, laatste: k.prijs, storing: null, soort: 'heelreis', volledig: true };
+        economischeSleutel: maakSleutel('pay-handeling', ['ovteruggave', 'heelreis', k.id]) };
+      const onbevestigd = () => ({ status: 503, error: 'De terugbetaling is niet bevestigd; rond dezelfde reis opnieuw af.' });
+      let b;
+      try { b = await pay.boekAsync(beweging); } catch (_) { return onbevestigd(); }
+      if (b?.error && b.ok !== true && !b.boeking) return b;
+      const bewijs = b?.boeking;
+      if (!b || b.ok !== true || b.error || !bewijs || typeof bewijs.id !== 'string' || !bewijs.id.trim() ||
+          !boekingstijdGeldig(bewijs.at) ||
+          !['van', 'naar', 'centen', 'soort', 'ref'].every(veld => bewijs[veld] === beweging[veld])) return onbevestigd();
+      // Na een verloren ontvangst geeft dezelfde economische sleutel dezelfde
+      // boeking terug. Alleen dat bewijs mag de reis als terugbetaald afsluiten.
+      if (kaartMet(d.ref) !== k || beweging.ref !== 'heelreis/' + k.id || beweging.centen !== k.prijs ||
+          beweging.van !== 'partner:' + k.vervoerder || beweging.naar !== 'lid:' + k.codenaam) return onbevestigd();
+      k.terugbetaald = { at: bewijs.at, centen: beweging.centen, laatste: beweging.centen,
+        storing: null, soort: 'heelreis', volledig: true, boekingRef: bewijs.id };
       save();
       return { ok: true };
     }

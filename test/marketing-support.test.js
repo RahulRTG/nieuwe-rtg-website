@@ -152,6 +152,7 @@ function postvak(berichten) {
   return { k: ingang({ rtmail: () => rt }), gestuurd };
 }
 const nu = Date.parse('2026-12-20T12:00:00Z');
+const TAFEL = 'Kan ik morgen om 19.00 uur komen eten?', NOTEN = 'Mijn zoon heeft een zware notenallergie. Kan hij het hele menu eten?', JA = 'Ja, dat is prima. Tot dan.';
 const B = (id, van, naar, extra) => ({ id, van, naar, onderwerp: 'Vraag', tekst: 'Tekst ' + id, soort: 'bericht', bron: 'extern',
   at: '2026-12-19T10:00:00Z', draad: id, links: { gevaarlijk: false }, veiligheid: {}, ...extra });
 
@@ -166,7 +167,7 @@ test('8. het postvak: alleen draden waarin de afzender het laatste woord heeft, 
     B('g', 'x@rtg.rtg', ZAAK, { at: '2026-10-01T10:00:00Z' }),
     B('h', 'x@rtg.rtg', 'ander@partner.rtg')
   ]);
-  assert.deepEqual(k.postdraden('ZAAK', nu), [{ key: 'post:a', codenaam: 'klant@rtg.rtg', afdeling: 'Vraag', vraag: 'Tekst a' }]);
+  assert.deepEqual(k.postdraden('ZAAK', nu), [{ key: 'post:a', codenaam: 'klant@rtg.rtg', afdeling: 'Vraag', vraag: 'Tekst a', laatste: 'a', eerder: ['post:a'] }]);
   assert.deepEqual(ingang({ rtmail: () => null }).postdraden('ZAAK', nu), []);
 });
 
@@ -185,14 +186,86 @@ test('9. het postvak: een goedgekeurd antwoord gaat in de draad, vanaf het zaaka
 
 test('9b. schreef de afzender intussen door in de draad, dan gaat er niets uit, en staat er niet dat de draad klaar is', () => {
   const uur = (n) => new Date(Date.now() - n * 3600000).toISOString();
+  /* Langs de uitgang van de balie (routes/supplier/marketing-uitgangen.js), met een kaart over het eerste bericht. */
   const na = (extra) => {
     const w = postvak([B('a2', 'klant@rtg.rtg', ZAAK, { draad: 'a', at: uur(1), ...extra }), B('x', 'ander@rtg.rtg', ZAAK, { at: uur(2) }), B('a', 'klant@rtg.rtg', ZAAK, { at: uur(3) })]);
-    const { error } = w.k.postAntwoord('ZAAK', 'post:a', 'Ja, dat is prima.', 'Marta');
+    const v = { concept: 'Ja, dat is prima.', gastlijn: { key: 'post:a', vraag: 'Tekst a', laatste: 'a' } };
+    const { error, nieuweVraag } = require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen: w.k }).postvak('ZAAK', v, { actor: { name: 'Marta' } });
     assert.deepEqual(w.gestuurd, [], 'er gaat niets uit');
-    return error;
+    return [error, (nieuweVraag || {}).vraag];
   };
-  assert.equal(na(), 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen');
-  assert.equal(na({ links: { gevaarlijk: true } }), 'deze draad wacht niet (meer) op de zaak; er is niets gestuurd', 'op gevaarlijke post komt geen voorstel, dus daar stuurt de zin niet heen');
+  assert.deepEqual(na(), ['in deze draad staat een nieuwer bericht; er is niets gestuurd. Lees uw antwoord na', 'Tekst a2'], 'en de kaart krijgt zijn laatste bericht');
+  assert.deepEqual(na({ links: { gevaarlijk: true } }), ['deze draad wacht niet (meer) op de zaak; er is niets gestuurd', undefined], 'op gevaarlijke post komt geen voorstel, dus ook geen nieuwe vraag');
+});
+
+/* Het gesprek van een mail is zijn draad. Tot 28 december 2026 heette een voorstel naar het BERICHT: een tweede mail gaf een
+   tweede kaart, en de eerste, met de tekst van de manager, was dan niet meer goed te keuren. */
+function mailgesprek(...teksten) {
+  const berichten = [];
+  const schrijf = (tekst, extra) => berichten.unshift(B('m' + (berichten.length + 1), 'klant@rtg.rtg', ZAAK,
+    { tekst, draad: 'm1', onderwerp: berichten.length ? 'Re: Tafel' : 'Tafel', at: new Date(Date.now() - (50 - berichten.length) * 60000).toISOString(), ...extra }));
+  teksten.forEach((t) => schrijf(t));
+  const w = postvak(berichten), db = { data: { suppliers: [{ code: 'ZAAK' }] } };
+  const m = maak({ db, save: () => {}, uitgangen: require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen: w.k }), support: { postvak: (code) => w.k.postdraden(code) } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten.', uitgangen: ['website'] }, 'mgr');
+  const kaarten = () => m.balie.lijst('ZAAK').voorstellen, v = () => kaarten()[0];
+  return { db, m, v, kaarten, schrijf, verstuurd: () => w.gestuurd.map((x) => [x.naar, x.antwoordOp, x.tekst.split('\n')[0]]), knop: () => m.support.antwoordVoorstellen('ZAAK'),
+    beslis: (actie, versie, concept) => m.balie.beslis('ZAAK', { id: v().id, actie, versie, concept }, 'mgr') };
+}
+
+test('9c. schrijft een afzender door in dezelfde draad, dan komt zijn vraag op de kaart die al wacht, en blijft de tekst van de manager staan', () => {
+  for (const knop of [false, true]) {
+    const g = mailgesprek(TAFEL);
+    g.knop();
+    assert.deepEqual([g.knop().waarom, g.kaarten().length], ['1 overgeslagen omdat er al een antwoord op de balie wacht.', 1], 'tegenproef: zonder nieuwe mail verandert er niets');
+    g.beslis('aanpassen', 1, JA);
+    g.schrijf(NOTEN);
+    if (knop) assert.equal(g.knop().waarom, '1 voorstel dat al wachtte kreeg de nieuwe vraag erbij, met spoed; lees de tekst na voordat u goedkeurt.');
+    else assert.equal(g.beslis('goedkeuren', 2).voorstel.uitgangReden, 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Lees uw antwoord na');
+    assert.deepEqual([g.kaarten().length, g.v().status, g.v().versie, g.v().concept], [1, 'wacht', 3, JA], 'geen tweede kaart');
+    assert.deepEqual([g.v().gastlijn.vraag, g.v().gastlijn.spoed, g.v().gastlijn.afdeling], [NOTEN, ['notenallergie'], 'Re: Tafel']);
+    assert.equal(g.beslis('goedkeuren', 2).status, 409, 'een dubbele klik draagt nog de oude versie');
+    assert.deepEqual(g.verstuurd(), []);
+    g.beslis('aanpassen', 3, 'Wij koken voor uw zoon zonder noten.');
+    assert.equal(g.beslis('goedkeuren', 4).voorstel.uitgevoerd, true);
+    assert.deepEqual(g.verstuurd(), [['klant@rtg.rtg', 'm2', 'Wij koken voor uw zoon zonder noten.']]);
+  }
+});
+
+test('9d. een kaart van voor 28 december 2026 heet nog naar het bericht: zij hoort bij dezelfde draad, en wat toen is gewist komt niet terug', () => {
+  const oud = () => {
+    const g = mailgesprek('Is er zaterdag plaats?', TAFEL), [kaart] = (g.knop(), g.db.data.marketingbalie.ZAAK);
+    kaart.gastlijn.key = 'post:m2';
+    delete kaart.gastlijn.laatste;
+    return g;
+  };
+  let g = oud();
+  assert.deepEqual([g.knop().gemaakt, g.kaarten().length], [0, 1], 'er wacht al een kaart over deze draad');
+  assert.equal(g.beslis('goedkeuren', 1).voorstel.uitgevoerd, true, 'en zij is gewoon goed te keuren');
+  g = oud();
+  g.schrijf(NOTEN);
+  assert.equal(g.beslis('goedkeuren', 1).voorstel.status, 'wacht');
+  assert.deepEqual([g.v().gastlijn.vraag, g.verstuurd()], [NOTEN, []]);
+  g = oud();
+  g.schrijf(NOTEN);
+  assert.deepEqual([g.knop().bijgewerkt, g.kaarten().length, g.v().gastlijn.vraag], [1, 1, NOTEN]);
+  assert.equal(g.beslis('goedkeuren', 2).voorstel.uitgevoerd, true);
+  g = oud();
+  g.db.data.marketingbalie.ZAAK.length = 0;
+  g.db.data.marketinggewist = { ZAAK: ['postvak|post:m2'] };
+  assert.deepEqual([g.knop().waarom, g.kaarten().length], ['1 overgeslagen omdat het al eerder is afgehandeld.', 0]);
+});
+
+test('9e. schrijft er een ander in dezelfde draad, dan noemt de kaart hem en gaat het antwoord naar hem; na het antwoord geeft een nieuwe mail een nieuwe kaart', () => {
+  const g = mailgesprek(TAFEL);
+  g.knop();
+  g.schrijf('Ik neem het over. Kan het ook om 20.00 uur?', { van: 'ander@rtg.rtg' });
+  g.knop();
+  assert.deepEqual([g.kaarten().length, g.v().gastlijn.gast], [1, 'ander@rtg.rtg']);
+  assert.equal(g.beslis('goedkeuren', 2).voorstel.uitgevoerd, true);
+  assert.deepEqual(g.verstuurd().map((x) => x[0]), ['ander@rtg.rtg']);
+  g.schrijf('En hebben jullie een kinderstoel?');
+  assert.deepEqual([g.knop().gemaakt, g.kaarten().length, g.v().gastlijn.vraag], [1, 2, 'En hebben jullie een kinderstoel?']);
 });
 
 /* Een hele keten van werkruimte naar zaak (test/lib/werkruimteketen.js). Welke
@@ -435,7 +508,6 @@ test('18. Help Docs: wat niet in een pagina past wordt geteld en genoemd, en elk
    prima" op de vraag om een tafel ging na een tweede bericht over een notenallergie alsnog de
    deur uit, en stond dan onder DIE vraag. Hier de echte ingang en de echte uitgang, op een
    nagemaakt gesprek dat onder het voorstel verandert (server/kern/marketing/balie-vraag.js). */
-const TAFEL = 'Kan ik morgen om 19.00 uur komen eten?', NOTEN = 'Mijn zoon heeft een zware notenallergie. Kan hij het hele menu eten?', JA = 'Ja, dat is prima. Tot dan.';
 function gesprek(...teksten) {
   const berichten = teksten.map((text, i) => ({ id: 'm' + (i + 1), from: 'guest', text }));
   const c = chats(berichten), db = { data: { suppliers: [{ code: 'ZAAK' }] } };

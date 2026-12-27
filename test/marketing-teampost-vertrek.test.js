@@ -163,7 +163,7 @@ test('5. de vraag zelf: alleen een actieve beheerder met een open account telt, 
   const mail = { id: 'm1', van: 'gast@rtmail', naar: team.adres, onderwerp: 'Tafel', tekst: 'Is er plek?', at: new Date().toISOString(), soort: 'persoonlijk' };
   const gestuurd = [];
   const bronnen = { accounts: () => nu, rtmailTeam: () => ({ teamMet: (id) => (id === 't1' ? team : null) }),
-    rtmail: () => ({ wachtend: () => [mail], stuur: (m) => { gestuurd.push(m); return m; } }) };
+    rtmail: () => ({ wachtend: () => [mail], postvak: () => [mail], stuur: (m) => { gestuurd.push(m); return m; } }) };
   const zk = require('../server/opzet/kanalentoegang-post')(bronnen), key = 'team:t1:m1';
   const nee = (waar, code = 'KIKUNOI', id = 't1') => {
     assert.equal(zk.teamNu(code, id).ok, false, waar);
@@ -190,13 +190,18 @@ test('6. schreef de afzender intussen door in de draad, dan staat dat er, zonder
   const team = { id: 't1', naam: 'Tess Advies', adres: 'tessadvies@rtmail', eigenaar: 'user-7', afgehandeld: {} };
   const mail = (id, tekst) => ({ id, draad: 'm1', van: 'gast@rtmail', naar: team.adres, onderwerp: 'Tafel', tekst, at: new Date().toISOString(), soort: 'persoonlijk' });
   const een = mail('m1', 'Is er plek?'), twee = mail('m2', 'GEHEIM: er komt een kind met een notenallergie mee.'), gestuurd = [];
-  const zk = require('../server/opzet/kanalentoegang-post')({
+  const zaakKanalen = require('../server/opzet/kanalentoegang-post')({
     accounts: () => ({ staffByMember: () => ({ role: 'manager' }), getUserById: () => ({ id: 7, actief: 1 }), isActief: () => true }),
     rtmailTeam: () => ({ teamMet: () => team }),
     rtmail: () => ({ wachtend: () => [twee], postvak: () => [twee, een], stuur: (m) => { gestuurd.push(m); return m; } }) });
-  const antwoord = () => zk.teamAntwoord('KIKUNOI', 't1', 'team:t1:m1', 'Ja.', 'Marta').error;
-  assert.equal(antwoord(), 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen');
+  /* Langs de uitgang van de balie (routes/supplier/marketing-teampost.js), met een kaart over het eerste bericht. */
+  const uitgangen = {};
+  require('../server/routes/supplier/marketing-teampost')({ zaakKanalen, managerOnly: () => true }, { teampost: { team: () => 't1' } }, uitgangen);
+  const antwoord = () => uitgangen.teampost('KIKUNOI', { concept: 'Ja.', gastlijn: { key: 'team:t1:m1', vraag: 'Is er plek?', laatste: 'm1' } }, { actor: { name: 'Marta' } });
+  const door = antwoord();
+  assert.equal(door.error, 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Lees uw antwoord na');
+  assert.equal(door.nieuweVraag.vraag, twee.tekst, 'zijn woorden komen op de kaart, en die zwijgt als het team weg is');
   team.afgehandeld = { m2: true };
-  assert.equal(antwoord(), 'deze draad wacht niet (meer) op het team; er is niets gestuurd', 'het team handelde het zelf al af');
+  assert.deepEqual(antwoord(), { error: 'deze draad wacht niet (meer) op het team; er is niets gestuurd' }, 'het team handelde het zelf al af');
   assert.deepEqual(gestuurd, []);
 });

@@ -11,8 +11,8 @@
    van nu een andere, dan is een bedrag dat toevallig klopt niet genoeg: in "wij ontvingen
    € 100,00, er staat nog € 200,00 open" staat € 100,00 ook, maar als wat al binnen is.
 
-   `gastchat` en `aanvraag` geven een reden terug, `herinnering` en `klus` een weigering voor
-   de uitgang ({ error, gezien }), en alle vier null als het bericht mag. `nog` is de stand
+   `gastchat`, `maildraad` en `aanvraag` geven een reden terug, `herinnering` en `klus` een weigering
+   voor de uitgang ({ error, gezien }), en alle vijf null als het bericht mag. `nog` is de stand
    van nu (opzet/kanalentoegang.js), `v` het goedgekeurde voorstel. De aanroeper is
    routes/supplier/marketing-uitgangen.js. */
 'use strict';
@@ -34,6 +34,10 @@ function aangehaald(voor, vraag, na) {
    een voorstel komt (./support.js vraagVan); de laatste regel is zijn laatste bericht. */
 const gastchat = (nu, v) => (!andereVraag(v, nu) ? null
   : aangehaald('het laatste bericht in deze chat is nu: ', String(nu.vraag).split('\n').pop(), '; er is niets gestuurd. Lees uw antwoord na'));
+
+/* Een antwoord in een maildraad, van de zaak of van haar team. Wat de afzender schreef staat hier niet: deze zin blijft op
+   het voorstel, ook als het team niet meer bij de zaak hoort. Op de kaart staat het wel, zolang zij niet zwijgt. */
+const maildraad = (nu, v) => (andereVraag(v, nu) ? 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Lees uw antwoord na' : null);
 
 /* Een reactie op een Mall-vraag: het lid zoekt nog hetzelfde, daar en dan. `nu` komt van
    ./outreach.js vraagVan, `nog` is de aanvraag zelf. */
@@ -101,4 +105,4 @@ function klus(nog, v) {
       : 'de klus staat intussen in de agenda op ' + dag(nu) + '; zet die dag in het bericht' };
 }
 
-module.exports = { herinnering: herinneringNu, klus, gastchat, aanvraag };
+module.exports = { herinnering: herinneringNu, klus, gastchat, maildraad, aanvraag };

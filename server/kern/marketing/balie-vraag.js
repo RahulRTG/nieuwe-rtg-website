@@ -1,6 +1,6 @@
 /* DE VRAAG VERANDERT TERWIJL HET ANTWOORD WACHT (MARKETING.md par. 1.2).
 
-   Een antwoord op een gastchat en een reactie op een Mall-vraag liggen een uur, of een
+   Een antwoord op een gastchat of een mail en een reactie op een Mall-vraag liggen een uur, of een
    weekend, op de balie. Intussen schrijft de gast door, of past het lid zijn vraag aan.
    Wat bij de eerste vraag klopte, kan onder de volgende gevaarlijk zijn: "ja, dat is
    prima" onder een bericht over een notenallergie. Zo'n voorstel onthoudt daarom waar het
@@ -15,9 +15,9 @@
    DE TEKST BLIJFT VAN DE MANAGER. Die staat er nog zoals hij stond. Alleen een opzet die
    de vraag aanhaalt en die nog niemand aanraakte, wordt de opzet bij de nieuwe vraag.
 
-   Een mail en een ticket hebben dit niet nodig. In de sleutel van een maildraad zit het
-   laatste bericht al (opzet/kanalentoegang-post.js), en de tekst van een ticket ligt vast
-   zodra het is ingediend. */
+   Bij een mail is het gesprek de draad, en kan het laatste bericht van een ander zijn dan het
+   eerste: wie het schreef en het onderwerp gaan dus mee. Een ticket heeft dit niet nodig, want
+   zijn tekst ligt vast zodra het is ingediend. */
 'use strict';
 const { GRENZEN } = require('./vorm');
 
@@ -38,7 +38,7 @@ function andereVraag(v, nu) {
 module.exports = ({ eigen, save, scho, noteer, treffers }) => {
   const laatste = (x) => (x.laatste ? { laatste: scho(x.laatste, 60) } : {});
   /* Zo staat de vraag van een gast op het voorstel, bij het maken en bij het bijwerken. */
-  const gastvraag = (x) => ({ vraag: scho(x.vraag, 600), spoed: (x.spoed || []).slice(0, 5), ...laatste(x) });
+  const gastvraag = (x) => ({ gast: scho(x.gast, 60), afdeling: scho(x.afdeling, 60), vraag: scho(x.vraag, 600), spoed: (x.spoed || []).slice(0, 5), ...laatste(x) });
 
   /* De nieuwe vraag op een voorstel dat wacht. De aanroeper bewaart. */
   function zetVraag(code, v, nu) {

@@ -30,6 +30,16 @@ const { vraagVan } = require('../../kern/marketing/support');
 const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
 const { mailDelen, paginaBlokken } = require('../../kern/marketing/uitgangregels');
 
+/* Een antwoord in een maildraad, van de zaak of van haar team (./marketing-teampost.js). `lijnen` zijn de draden die nu
+   wachten. Schreef de afzender intussen door, dan gaat het er niet onder, net als in een gastchat. */
+function inDraad(lijnen, v, uitkomst, stuur) {
+  const key = (v.gastlijn || {}).key, lijn = lijnen.find((l) => l.key === key || l.eerder.includes(key)), nu = lijn && vraagVan(lijn);
+  const anders = nu && nogWaar.maildraad(nu, v);
+  if (anders) return { error: anders, nieuweVraag: nu };
+  const r = stuur(lijn ? lijn.key : key);
+  return r.error ? { error: r.error } : { ok: true, uitkomst };
+}
+
 module.exports = (kern) => {
   /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
      nooit verzenden of publiceren. */
@@ -97,10 +107,8 @@ module.exports = (kern) => {
   /* Hetzelfde voor het postvak van de zaak en een Werk OS-ticket. Opnieuw
      gekeken of de draad of het ticket nog op de zaak wacht; zo niet, dan niets. */
   const wie = (aanroep) => (aanroep && aanroep.actor && aanroep.actor.name) || null;
-  const postvak = (code, v, aanroep) => {
-    const r = zaakKanalen.postAntwoord(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als antwoord verstuurd in de draad' };
-  };
+  const postvak = (code, v, aanroep) => inDraad(zaakKanalen.postdraden(code), v, 'als antwoord verstuurd in de draad',
+    (key) => zaakKanalen.postAntwoord(code, key, v.concept, wie(aanroep)));
   const tickets = (code, v, aanroep) => {
     const r = zaakKanalen.ticketReactie(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als eerste reactie op het ticket gezet in Werk OS' };
@@ -122,3 +130,4 @@ module.exports = (kern) => {
 
   return { rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, klussen };
 };
+module.exports.inDraad = inDraad;

@@ -99,7 +99,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, 
     v.treffers = [...V.toets(concept, d, v.soort), ...R.past(v)];
     if (intern) v.bron.werkwijze = scho(intern.werkwijze, 20) || 'opzet';
     if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null, ...(intern.bedrag ? { bedrag: Number(intern.bedrag), sinds: scho(intern.sinds, 10) } : {}) };
-    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), ...vraag.gastvraag(intern) };
+    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), ...vraag.gastvraag(intern) };
     if (V.WERKOS_UITGANGEN.includes(v.uitgang)) v.werkruimte = scho(intern.werkruimte, 20) || null;
     /* Waarop een reactie antwoordt staat er heel bij; van een offerte of klus volstaat de titel. */
     if (klant) v[klant.veld] = { id: String(intern[klant.veld]), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, ['reactie', 'aanvraag'].includes(klant.veld) ? 400 : 80), ...(intern.wanneer ? { wanneer: scho(intern.wanneer, 10) } : {}), ...vraag.laatste(intern) };

@@ -109,6 +109,23 @@ test('zonder bewijs van de server is er geen login, waar hij ook afslaat', async
   await overal(na(async s => { s.stuur('sasl', 'SCRAM-SHA-1\0\0'); }), /biedt geen SCRAM-SHA-256 aan/);
 });
 
+test('de server kiest niet zelf hoeveel SCRAM-rondes er gerekend worden', { timeout: 20000 }, async () => {
+  const rondes = i => async s => {
+    await s.lees(); s.stuur('sasl', 'SCRAM-SHA-256\0\0');
+    const nonce = String(await s.lees()).split('r=')[1];
+    s.stuur('vervolg', 'r=' + nonce + 'srv,s=' + Buffer.from('zout').toString('base64') + ',i=' + i);
+  };
+  for (const i of ['1', '4095', '1000001', '20000000', '', '4096x', '5e4', '-5000']) {
+    const r = await log(rondes(i));
+    assert.match(String(r.fout), /ongeldig aantal SCRAM-rondes; toegestaan is 4096 tot en met 1000000/, 'i=' + i);
+    assert.ok(!r.gehoord.includes(',p='), 'er is een bewijs verstuurd bij i=' + i);
+  }
+  // de grenzen zelf horen erbij
+  const { start, vervolg } = require('../server/pgwire/scram'), s = start();
+  for (const i of [4096, 1000000])
+    assert.match(String(vervolg({ ...s, password: 'x', serverFirst: 'r=' + s.nonce + 'srv,s=eA==,i=' + i }).clientFinal), /,p=/);
+});
+
 test('na de login begint niemand er opnieuw over', { timeout: 10000 }, async () => {
   const db = await valseDatabase(async s => { await s.lees(); await s.scram(); await s.lees(); s.stuur('klaretekst'); });
   const c = new Client({ connectionString: 'postgresql://rtg:' + WACHTWOORD + '@127.0.0.1:' + db.poort + '/rtg?require_auth=scram-sha-256,password' });

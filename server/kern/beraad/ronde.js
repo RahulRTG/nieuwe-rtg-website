@@ -154,6 +154,7 @@ function maakSchrijver({ nu, stembus }) {
   function sluit(b, door, toelichting) {
     const r = huidige(b);
     if (r.stand !== 'stemmen') return { status: 409, error: 'Er wordt niet gestemd. Zet het voorstel eerst naar stemmen, of trek het beraad in.' };
+    stembus.recht(b, r);
     const tel = { voor: 0, tegen: 0, onthouding: 0 };
     for (const k of Object.values(r.stemmen)) tel[k]++;
     const uitgebracht = tel.voor + tel.tegen + tel.onthouding;
@@ -168,6 +169,7 @@ function maakSchrijver({ nu, stembus }) {
     const r = huidige(b);
     if (r.stand === 'besloten') return { status: 409, error: 'Deze ronde is al besloten.' };
     if (String(toelichting || '').length < 10) return { status: 400, error: 'Zeg in minstens tien tekens waarom het beraad stopt; wie meedeed, hoort het te begrijpen.' };
+    stembus.recht(b, r);
     return zetEind(b, r, { stand: 'ingetrokken', toelichting, door, at: iso() });
   }
 

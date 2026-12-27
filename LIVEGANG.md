@@ -348,6 +348,12 @@ niet binnen twee minuten op, dan wordt uitsluitend die eerder bewezen immutable
 set teruggezet. Een beweegbare tag zoals `latest`, een lokale herbouw of een
 los app-image zonder bijpassend backup-image wordt geweigerd.
 
+Laat voor een rollback naar een versie van voor 22 december 2026 eerst de beraden
+sluiten waarin gestemd wordt: die versie herkent de stemmen onder een merkteken niet,
+laat een lid nog eens stemmen en telt dan beide. De schoolpeilingen tonen daar alleen wat er na
+de rollback binnenkomt; gestart met de nieuwe versie klopt de telling weer, ook van de
+beraden die dan nog lopen. Een beraad dat intussen gesloten is, houdt zijn uitslag.
+
 De GitHub-workflow `Publieke live-sonde` meet elke vijf minuten van buitenaf.
 Zet daarvoor repository variable `RTG_LIVE_URL` op het volledige HTTPS-adres en
 zet GitHub Actions-foutmeldingen aan. `ERR_WEBHOOK_URL` blijft aanbevolen voor

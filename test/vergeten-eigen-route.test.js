@@ -50,6 +50,9 @@ async function nieuwLid(naam) {
   return { email, token: r.token, codenaam: (staat.state || staat).user.codename, sleutel: (await lukt('/api/member/connections', {}, r.token)).me };
 }
 
+/* Wat de beheerder van een werkruimte in Werk OS ziet: wie er werken en het project dat dit lid opzette. */
+const werkruimteVan = async ({ sporen: { werk } }) => ({ leden: (await lukt('/api/bedrijf/leden', werk.beheer)).leden,
+  project: (await lukt('/api/bedrijf/project', { ...werk.beheer, projectId: werk.projectId })).project });
 /* Alles wat deze toets van Bram en van de zaak leest, in een keer: voor en na de wissing
    dezelfde vragen, zodat het verschil van de wissing komt. */
 async function kijk() {
@@ -69,7 +72,8 @@ async function kijk() {
     laden: (await lukt('/api/privacy/export', {}, t)).eigenAantekeningen,
     stats: await lukt('/api/supplier/salon/stats', {}, zaak),
     pr: await lukt('/api/supplier/pr/overzicht', {}, zaak),
-    bel: (await lukt('/api/supplier/notifications', {}, zaak)).notifications
+    bel: (await lukt('/api/supplier/notifications', {}, zaak)).notifications,
+    werkruimte: await werkruimteVan(wilma), werkruimteBram: await werkruimteVan(bram)
   };
 }
 /* Wat er van dit lid in `wat` te lezen is: zijn codenaam, zijn sleutel en zijn eigen woorden. */
@@ -101,7 +105,8 @@ test('0. voor het verwijderen lezen Bram en de zaak overal wat Wilma schreef', a
 const NIET_IN_UITVOER = { FILMAVOND: /apparaten thuis/, DOVENTOLK: /Uw voorkeuren/, BIJNAAM: /hoe u hen noemt/, AFSPEELLIJST: /afspeellijsten/, FOTOALBUM: /fotoalbums/,
   HORLOGE: /uw toestellen/, TELEFOON: /uw toestellen/, BESTEMMING: /tickets/, STRAATNAAM: /Uw adres/, NXPASPOORT: /identiteitsbewijs/, TEKENAAR: /handtekening/, VLINDERS: /profiel/,
   ROLLATOR: /reserveringen en boekingen/, BEDHEK: /reserveringen en boekingen/, DREMPEL: /reserveringen en boekingen/, KIPPEN: /reserveringen en boekingen/,
-  ZOLDERTRAP: /uw beoordelingen/, BLOEMPOT: /een huis dat u verhuurt/ };
+  ZOLDERTRAP: /uw beoordelingen/, BLOEMPOT: /een huis dat u verhuurt/, WERKNAAM: /Werk OS/,
+  EERSTEVERSIE: /eigen website/, TWEEDEVERSIE: /eigen website/ };
 
 test('1. "al mijn gegevens": haar gezondheid en haar eigen aantekeningen zitten erin, en niets van een ander', async () => {
   const uit = await lukt('/api/privacy/export', {}, wilma.token);
@@ -133,7 +138,8 @@ test('2. Wilma laat haar gegevens verwijderen; daarna start de server opnieuw', 
 });
 
 test('3. op geen enkel scherm staat nog iets van haar; wat Bram zelf intypte staat er nog', async () => {
-  assert.deepEqual(teLezen(wilma, na), []);
+  const { werkruimte, ...schermen } = na;   // het dossier van een organisatie: toets 11
+  assert.deepEqual(teLezen(wilma, schermen), []);
   for (const deel of ['beoordelingenBram', 'reizen', 'agenda', 'notities', 'laden', 'pr'])
     assert.deepEqual(teLezen(bram, na[deel]), teLezen(bram, voor[deel]), deel);
 });
@@ -209,4 +215,15 @@ test('10. wat de zaak over haar schreef: geplaatst zonder haar naam, en wat gepl
   const over = await lukt('/api/supplier/pr/overzicht', {}, zaak);
   assert.equal(plan(over, gepland), undefined);
   assert.ok(plan(over, geplandeDeal), 'alleen die ene');
+});
+
+test('11. Werk OS: haar account en haar toegang zijn weg; haar werk en de naam waaronder zij werkte zijn van de organisatie', async () => {
+  const eigen = (kijkt, lid) => kijkt.leden.find((l) => l.id === lid.sporen.werk.lidId);
+  assert.equal(eigen(voor.werkruimte, wilma).status, 'actief');
+  assert.deepEqual(eigen(na.werkruimte, wilma), { ...eigen(voor.werkruimte, wilma), status: 'uit dienst' });
+  assert.deepEqual(na.werkruimte.project, voor.werkruimte.project, 'het project dat zij opzette staat er nog');
+  assert.deepEqual(na.werkruimteBram, voor.werkruimteBram);
+  const open = (lid) => api('/api/bedrijf/mijn-rechten', lid.sporen.werk.zelf);
+  assert.notEqual((await open(wilma)).status, 200, 'haar sleutel opent de werkruimte niet meer');
+  assert.equal((await open(bram)).status, 200, 'die van Bram wel');
 });

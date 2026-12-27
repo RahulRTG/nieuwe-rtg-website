@@ -205,7 +205,7 @@ zet('vastgoedAanbod', [null, { ref: 'a1', aanKeys: [W, B] }, { ref: 'a2', publie
 zet('assetWachtlijst', [null, { id: 'w1', key: W, codenaam: NW }, { id: 'w2', key: B, codenaam: NB }], [null, { id: 'w2', key: B, codenaam: NB }]);
 
 /* Deze hebben hieronder een eigen toets: daar gaat het om wat iemand er daarna nog mee kan. */
-const EIGEN_TOETS = ['posts', 'campagnes', 'salon', 'thuisBoekingen', 'thuisReviews', 'thuisWens', 'thuisHuizen', 'levensbanden'];
+const EIGEN_TOETS = ['posts', 'campagnes', 'salon', 'thuisBoekingen', 'thuisReviews', 'thuisWens', 'thuisHuizen', 'levensbanden', 'werkruimtes'];
 
 test('1. een lade op haar sleutel gaat weg, en die van user-70 blijft staan', () => {
   const { EIGEN_TAKKEN, LID_TAKKEN } = laag({}).eigen, op = (voor) => ({ [voor + W]: { v: 1 }, [voor + B]: { v: 2 } });
@@ -583,6 +583,34 @@ test('18. komt er in de broncode een lade op de sleutel van een lid bij, dan wis
   // en de lijst blijft eerlijk: wat er niet meer is of nu gewist wordt, hoort er niet op
   assert.deepEqual(redenen.filter((naam) => !gevonden.has(naam) || bekend(naam)), [], 'haal deze regels weg');
   assert.equal(new Set(redenen).size, redenen.length, 'elke lade staat er een keer');
+});
+
+/* WERK OS. Haar lidmaatschap droeg haar sleutel, haar codenaam en haar echte naam naast elkaar,
+   ook in een werkruimte waar zij alleen op de wachtlijst stond. */
+test('18b. in een werkruimte gaat haar account eraf en de deur dicht; haar werk en de anderen blijven staan', () => {
+  const lid = (id, key, naam, extra) => ({ id, naam: id === 'b' ? 'Bram' : 'Wilma Bakker', status: 'actief', rollen: [{ id: 'projectleider' }], rtgKey: key, rtgCodenaam: naam, gekoppeldAt: 't', toegelatenAt: 't', ...extra });
+  const start = {
+    W1: { code: 'W1', taken: { t1: { wie: 'Wilma Bakker' } }, journaal: [],
+      leden: { a: lid('a', W, NW, { sessies: [{ hash: 'x' }], sessieEpoch: 2 }), b: lid('b', B, NB, { sessies: [{ hash: 'y' }] }), stuk: null } },
+    W2: { code: 'W2', leden: { a: lid('a', W, NW, { status: 'wacht', rollen: [], toegelatenAt: undefined }), c: lid('c', W, NW, { status: 'afgewezen', rollen: [], toegelatenAt: undefined }) } },
+    W3: { code: 'W3', leden: { a: lid('a', W, NW, { status: 'uit dienst', uitReden: 'Andere baan', uitAt: '2026-01-02', laatsteDag: '2026-01-31' }) } },
+    stuk: null, leeg: {} };
+  const { db, wis } = laag({ werkruimtes: kopie(start) });
+  wis();
+  const { W1, W2, W3 } = db.data.werkruimtes, a = W1.leden.a;
+  assert.deepEqual([a.rtgKey, a.rtgCodenaam, a.gekoppeldAt, a.sessies, a.sessieEpoch, a.status], [null, null, null, [], 3, 'uit dienst'], 'geen account, geen open sessie, geen toegang');
+  assert.ok(a.uitReden && a.uitAt && a.laatsteDag, 'en er staat waarom en wanneer');
+  assert.equal(a.naam, 'Wilma Bakker', 'het dossier van de organisatie blijft leesbaar');
+  assert.deepEqual(W1.taken, start.W1.taken);
+  assert.deepEqual(W1.leden.b, kopie(start.W1.leden.b), 'user-70 merkt er niets van');
+  assert.deepEqual(W1.journaal.map((r) => [r.wie, r.wat, r.waarover]), [['RTG', 'lid-account-weg', 'a']]);
+  assert.deepEqual(W2.leden, {}, 'wie nooit is toegelaten, laat er niets achter');
+  assert.deepEqual([W3.leden.a.uitReden, W3.leden.a.uitAt, W3.leden.a.laatsteDag, W3.leden.a.rtgKey, W3.leden.a.rtgCodenaam], ['Andere baan', '2026-01-02', '2026-01-31', null, null], 'wie al weg was houdt zijn eigen reden');
+  assert.equal(new RegExp(W + '(?!\\d)|' + NW + '(?! 1A2B)').test(JSON.stringify(db.data.werkruimtes)), false);
+
+  const na = kopie(db.data.werkruimtes);
+  wis();
+  assert.deepEqual(db.data.werkruimtes, na, 'een tweede keer vindt niets meer, en er komt geen tweede regel in het journaal');
 });
 
 /* Een naam die niet op de lijst staat gooit de hele wissing om (500, niets weg), en dat zie je

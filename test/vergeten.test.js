@@ -382,7 +382,10 @@ const AUDITTAK = new Map([
   // de facturen van haar bestellingen, met haar als koper: ook die administratie bewaart de wet
   ['facturen', ['sleutel', 'codenaam']],
   // haar reactie onder de post van een ander: de woorden blijven, zij is eruit (kern/vergeten/anoniem.js)
-  ['posts', ['WINTERPROEF']]
+  ['posts', ['WINTERPROEF']],
+  // Werk OS: de naam waaronder zij bij een organisatie werkte is van dat dossier; haar account en haar
+  // toegang zijn eraf (kern/tenant/vergeten.js)
+  ['werkruimtes', ['WERKNAAMPROEF']]
 ]);
 
 /* NOG NIET GEWIST, en dat staat hier met naam en reden in plaats van als stil gat. Dit

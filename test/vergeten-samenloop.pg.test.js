@@ -38,7 +38,8 @@ async function opzet(aantal, extra, werk, alleenEerst) {
   let nr = 0;
   const gebruikers = async () => (await pool.query('SELECT id FROM users')).rows.map((r) => 'user-' + r.id);
   const gids = async (lid) => Number((await pool.query('SELECT count(*) AS n FROM member_dir WHERE key = $1', [lid.sleutel])).rows[0].n);
-  const spoor = async () => JSON.parse(kluis.ontsleutel((await pool.query("SELECT val FROM kv WHERE key = 'apiSpoor'")).rows[0].val)).commandJournaal;
+  const bak = async (naam) => JSON.parse(kluis.ontsleutel((await pool.query('SELECT val FROM kv WHERE key = $1', [naam])).rows[0].val));
+  const spoor = async () => (await bak('apiSpoor')).commandJournaal;
   const start = async (eigen, omgeving, alleenNu) => {
     const srv = await startServer({ env: { DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_DATA_DIR: eigen, RTG_AI_UIT: '1', ...omgeving, ...alleenNu } });
     const api = async (pad, body, token) => {
@@ -67,7 +68,7 @@ async function opzet(aantal, extra, werk, alleenEerst) {
       const eigen = path.join(map, 'server' + n); fs.mkdirSync(eigen);
       await start(eigen, extra(eigen), alleenEerst);
     }
-    await werk({ servers, gebruikers, gids, spoor, pool });
+    await werk({ servers, gebruikers, gids, spoor, bak, pool });
   } finally {
     for (const srv of servers) await stopHard(srv.child);
     await pool.end().catch(() => {});
@@ -98,9 +99,14 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
     "SELECT count(*) AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")).rows[0].n) >= n, { ms: 20000, wat: n + ' verzoek(en) voor het slot' });
   try {
     const ander = await daar.nieuwLid('ander');
+    const vanAnder = (await daar.lukt('/api/bedrijf/werkruimte/maak', { naam: 'Van de ander', idem: 'samen-ander' }, ander.token)).werkruimte;
     for (const eerst of ['ander', 'wissing']) {
       const lid = await hier.nieuwLid('weg' + eerst);
-      assert.equal((await maak(hier, lid, 'Eigen ' + eerst)).status, 200);
+      const eigen = await maak(hier, lid, 'Eigen ' + eerst);
+      assert.equal(eigen.status, 200);
+      // en hij vroeg toegang bij de ander: in productie hangt zijn account al aan de wachtlijst
+      const { lidId } = await hier.lukt('/api/bedrijf/lid/aanmeld', { werkruimte: vanAnder }, lid.token);
+      assert.equal((await o.bak('werkruimtes'))[vanAnder].leden[lidId].rtgKey, lid.sleutel);
       assert.ok((await o.spoor()).some((r) => r.actor === lid.sleutel), 'er staat iets van hem in het spoor');
       await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
       const stappen = [() => maak(daar, ander, 'Tussendoor ' + eerst), () => hier.api('/api/privacy/delete', {}, lid.token)];
@@ -118,6 +124,10 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
       assert.equal(commandHeel(spoor), true, 'de keten van het spoor klopt nog');
       assert.equal(spoor.some((r) => r.actor === lid.sleutel), false, 'en zijn sleutel staat er niet meer in');
       assert.ok(spoor.filter((r) => r.actor === ander.sleutel).length >= (eerst === 'ander' ? 1 : 2), 'wat de ander deed staat er wel');
+      const { [vanAnder]: bijAnder, [eigen.body.werkruimte]: zijn } = await o.bak('werkruimtes');
+      assert.equal(bijAnder.leden[lidId], undefined, 'van zijn vraag om toegang is niets over');
+      assert.ok(Object.values(bijAnder.leden).some((l) => l.rtgKey === ander.sleutel && l.status === 'actief'), 'de ander werkt er gewoon door');
+      assert.deepEqual(Object.values(zijn.leden).map((l) => [l.status, l.rtgKey, l.rtgCodenaam]), [['uit dienst', null, null]], 'zijn eigen werkruimte kent zijn account niet meer');
     }
   } finally { slot.release(); }
 }));
@@ -155,7 +165,7 @@ test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan
    hier niet bereikbaar); in de proefstand staan ze op de schijf en gaat het account erna. */
 for (const [stand, omgeving] of [['proefstand', proefstand], ['productiestand', productie]]) {
   test('valt de server uit zodra de wissing vaststaat, dan haalt de volgende start alsnog alles weg: ' + stand, { timeout: 240000 }, () => opzet(1,
-    omgeving, async ({ servers: [srv], pool, gebruikers, gids }) => {
+    omgeving, async ({ servers: [srv], bak, gebruikers, gids }) => {
       const lid = await srv.nieuwLid('wilma'), blijver = await srv.nieuwLid('karel');
       for (const wie of [lid, blijver]) {
         if (stand === 'proefstand') {
@@ -170,7 +180,7 @@ for (const [stand, omgeving] of [['proefstand', proefstand], ['productiestand', 
       const voor = srv.schijf();
       await srv.api('/api/privacy/delete', {}, lid.token).catch(() => null);
       await wachtOpWaarde(() => srv.child.signalCode === 'SIGKILL', { ms: 10000, wat: 'dat de server wegvalt' });
-      const opdrachten = async () => JSON.parse(kluis.ontsleutel((await pool.query("SELECT val FROM kv WHERE key = 'vergeetRest'")).rows[0].val));
+      const opdrachten = () => bak('vergeetRest');
       assert.equal((await opdrachten()).length, 1, 'de wissing staat vast, met wat er nog weg moet');
       assert.deepEqual([srv.schijf(), await gids(lid)], [voor, 1], 'en er was nog niets opgeruimd');
 

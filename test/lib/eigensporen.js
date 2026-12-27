@@ -130,13 +130,37 @@ async function opDeSalon({ lukt, lid, zaak }) {
   return uit;
 }
 
+/* WERK OS: hij werkt mee in de werkruimte van de ander, met zijn RTG-account eraan, en zette daar
+   een project op. (Wie alleen op de wachtlijst staat draagt zijn account pas in productie:
+   vergeten-samenloop.pg.test.js.) */
+async function inWerkOs({ lukt, lid, ander, merk }) {
+  const { werkruimte, beheerToken } = await lukt('/api/bedrijf/werkruimte/maak', { naam: 'Atelier' }, ander.token);
+  const { lidId, lidToken } = await lukt('/api/bedrijf/lid/aanmeld', { werkruimte, naam: 'W. ' + merk('WERKNAAM') }, lid.token);
+  const beheer = { werkruimte, beheerToken }, zelf = { werkruimte, lidToken };
+  await lukt('/api/bedrijf/lid/besluit', { ...beheer, lidId, akkoord: true });
+  await lukt('/api/bedrijf/lid/rollen', { ...beheer, lidId, rollen: [{ id: 'projectleider' }] });
+  await lukt('/api/bedrijf/lid/koppel', zelf, lid.token);
+  const { project } = await lukt('/api/bedrijf/project/maak', { ...zelf, naam: 'Winteretalage' });
+  return { beheer, zelf, lidId, projectId: project.id };
+}
+
+/* ZIJN EIGEN SITE, twee keer bewaard: de tekst van de eerste keer ligt als oude stand klaar om
+   terug te zetten. */
+async function opEigenSite({ lukt, lid, merk }) {
+  const bewaar = (design) => lukt('/api/site/bewaar', { design }, lid.token);
+  const eerst = await bewaar({ titel: 'Mijn hoekje', blokken: [{ type: 'tekst', tekst: merk('EERSTEVERSIE') }] });
+  const id = (eerst.design || eerst).id;
+  await bewaar({ id, titel: 'Mijn hoekje', blokken: [{ type: 'tekst', tekst: merk('TWEEDEVERSIE') }] });
+  return { id };
+}
+
 /* Alles achter elkaar. `lid` en `ander` zijn { token, codenaam }, `zaak` is een manager. */
 async function laatEigenSporen({ lukt, lid, ander, zaak, staart = 'PROEF' }) {
   const woorden = [];
   const merk = (stam) => { woorden.push(stam + staart); return stam + staart; };
   await verbind(lukt, lid, ander);
   const w = { lukt, lid, ander, zaak, merk, staart };
-  return { woorden, laden: await eigenLaden(w), agenda: await inDeAgenda(w), thuis: await inThuis(w), salon: await opDeSalon(w) };
+  return { woorden, laden: await eigenLaden(w), agenda: await inDeAgenda(w), thuis: await inThuis(w), salon: await opDeSalon(w), werk: await inWerkOs(w), site: await opEigenSite(w) };
 }
 
 module.exports = { dag, verbind, eigenLaden, laatEigenSporen };

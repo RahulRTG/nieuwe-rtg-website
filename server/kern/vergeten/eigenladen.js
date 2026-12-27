@@ -76,7 +76,8 @@ function domeinen({ db, save, crypto, schoon, sseToCustomer, sseToSupplier, noti
     levensbanden: require('../levensband')(k).levensband.vergeet, // zijn partner, gezin of mentor
     splitsen: require('../ervaring/leden/splitsen-vergeten')(k),  // de rekening die hij met vrienden deelde
     bezichtigingen: pand, biedingen: pand, vastgoedAanbod: pand,  // een makelaar kon zijn bod nog aannemen
-    assetWachtlijst: require('../assets/vergeten')(k)        // anders kocht hij nog een ticket
+    assetWachtlijst: require('../assets/vergeten')(k),       // anders kocht hij nog een ticket
+    werkruimtes: require('../tenant/vergeten')(k)            // Werk OS: zijn account eraf, zijn werk blijft
   };
 }
 

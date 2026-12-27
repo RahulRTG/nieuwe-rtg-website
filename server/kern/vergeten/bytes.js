@@ -57,17 +57,27 @@ module.exports = function maakBytes({ db, media, bestanden }) {
      rtg://-adres met de naam, de foto's en de tekst van dit lid erop. Bleef hij
      staan, dan was "verwijder mijn gegevens" niet alleen onvolledig maar
      zichtbaar onwaar: de site was gewoon nog te bezoeken. De eigen
-     fotobibliotheek gaat mee, en de bestanden erachter ook. */
+     fotobibliotheek gaat mee, en de bestanden erachter ook.
+
+     EN WAT ER EERDER OP STOND. Per site liggen er tien oude standen klaar om terug te
+     zetten (../webmaker-versies.js), met de tekst en de foto's van toen. */
   function wisSites(key, uit) {
     const s = db.data.ledenSites;
     if (!s) return;
+    const beeldenVan = (ontwerp) => {
+      const paginas = ((ontwerp && ontwerp.paginas) || []).map(p => (p && p.blokken) || []);
+      for (const b of [(ontwerp && ontwerp.blokken) || [], ...paginas].flat()) {
+        noteer(b && b.src, uit);
+        for (const beeld of (b && b.beelden) || []) noteer(beeld, uit);
+      }
+    };
     if (Array.isArray(s.lijst)) {
+      const oud = s.versies || {};
       for (const d of s.lijst) {
         if (d.eigenaar !== key) continue;
-        for (const b of d.blokken || []) {
-          noteer(b.src, uit);
-          for (const beeld of b.beelden || []) noteer(beeld, uit);
-        }
+        beeldenVan(d);
+        for (const v of oud[d.id] || []) beeldenVan(v && v.ontwerp);
+        delete oud[d.id];
       }
       s.lijst = s.lijst.filter(d => d.eigenaar !== key);
     }
@@ -75,6 +85,7 @@ module.exports = function maakBytes({ db, media, bestanden }) {
       for (const u of s.fotos[key]) noteer(u, uit);
       delete s.fotos[key];
     }
+    if (s.fotoIdem) delete s.fotoIdem[key];
   }
 
   /* DE KLUIS (RTG Bestanden). Het beleid staat in kern/bestanden-vergeten.js,

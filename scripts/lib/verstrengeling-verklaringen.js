@@ -113,6 +113,7 @@ module.exports = [
     'residentie': 'zijn suite in De Residence',
     'rtgid-vergeten': 'waar hij met RTG iD inlogde en wie dat namens hem mocht',
     'theater': 'zijn kanaal, video\'s, reacties en meldingen',
+    'tenant': 'zijn account en zijn toegang in de werkruimtes van Werk OS; het werk blijft van de organisatie',
     'thuis': 'zijn verblijven als gast en zijn huizen als verhuurder',
     'toestellen': 'zijn gekoppelde horloge of weegschaal, dat anders bleef doorschrijven',
     'vastgoed-vergeten': 'zijn biedingen en bezichtigingen, die een makelaar anders nog kon aannemen',

@@ -38,8 +38,9 @@ function wereld({ campagnes = {}, posts = [], zaken, salonMax } = {}) {
   const { salonNaarVolgers } = require('../server/kern/leverancier/zaak')({ db, save, notify, findSupplier, sseToCustomer() {} });
   const kern = { db, save, findSupplier, notify, notifySupplier, salonNaarVolgers, broadcastSync: () => spoor.push('sync'), sseToOffice() {},
     zaakFunctieAan: (s, wat) => !(s.uit || []).includes(wat),
-    salonZaak: { salon, salonProfielCompleet, legGeplandVast: require('../server/kern/salon/gepland')({ db, bewerkCollectie }) } };
-  const klok = require('../server/routes/supplier/prplus-klok')(kern, (code) => db.data.campagnes[code] || []);
+    salonZaak: { salon, salonProfielCompleet, planning: require('../server/kern/salon/planning')({ db }),
+      legGeplandVast: require('../server/kern/salon/gepland')({ db, bewerkCollectie }) } };
+  const klok = require('../server/routes/supplier/prplus-klok')(kern);
   const van = (tekst, code = 'ZAAK') => db.data.campagnes[code].find((c) => c.tekst === tekst);
   const opSalon = (tekst) => db.data.posts.filter((p) => p.text === tekst);
   return { db, klok, van, opSalon, spoor, gewist, live, bel, stuk, zaak: suppliers[0], findSupplier };

@@ -8,16 +8,9 @@
 module.exports = (kern) => {
   const { app, db, save, supplierAuth, managerOnly, schoon, logActivity, sseToSupplier, crypto, rtmail } = kern;
 
-  /* KIJKEN ZONDER SCHEPPEN. Het vak van een zaak ontstaat alleen op de weg die er een
-     campagne aan TOEVOEGT (./prplus-plan.js). Op elke andere weg geeft dit de echte lijst
-     (een splice landt in de opslag) of een lege die nergens aan vastzit: wie een campagne
-     weghaalt die er niet staat krijgt een 404, en dan blijft er ook niets achter.
-     Met PostgreSQL is dit het verschil tussen werken en niet werken: een verzoek dat iets
-     neerzet zonder het op te slaan wordt daar geweigerd (500), en zo was het overzicht
-     dicht voor elke zaak zonder campagne. */
-  const kijk = code => (db.data.campagnes && Array.isArray(db.data.campagnes[code])) ? db.data.campagnes[code] : [];
-
-  const { publiceerRijp } = require('./prplus-klok')(kern, kijk);
+  // de geplande posts van een zaak: kijken schept niets (kern/salon/planning.js), erbij zetten doet ./prplus-plan.js
+  const kijk = kern.salonZaak.planning.lijst;
+  const { publiceerRijp } = require('./prplus-klok')(kern);
   const zetOpPlanning = require('./prplus-plan')(kern);
   const mag = require('./salon/mag')(kern);
   const { teLang } = require('./salon/postvorm');

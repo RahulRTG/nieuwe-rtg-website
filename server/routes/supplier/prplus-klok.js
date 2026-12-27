@@ -36,9 +36,9 @@ const TE_LAAT = 'het gekozen moment was al meer dan zes uur voorbij; kies een ni
 const TE_LAAT_MS = 6 * 3600000;
 const RONDE_MS = Math.max(200, Number(process.env.RTG_PRKLOK_MS) || 60000);
 
-module.exports = (kern, kijk) => {
+module.exports = (kern) => {
   const { db, findSupplier, salonNaarVolgers, broadcastSync, sseToOffice, notify, notifySupplier } = kern;
-  const { salon, legGeplandVast } = kern.salonZaak;
+  const { salon, planning, legGeplandVast } = kern.salonZaak;
   const mag = require('./salon/mag')(kern);
   const maakBeeld = require('../../kern/marketing/beeld');
 
@@ -73,7 +73,7 @@ module.exports = (kern, kijk) => {
 
   /* Alles wat bij deze zaken rijp is. Geeft terug hoeveel campagnes een uitkomst kregen. */
   async function publiceerRijp(codes) {
-    const aanDeBeurt = codes.filter((code) => kijk(code).some(rijp) && findSupplier(code));
+    const aanDeBeurt = codes.filter((code) => planning.lijst(code).some(rijp) && findSupplier(code));
     if (!aanDeBeurt.length) return 0;
     const { geplaatst, tegen, aantal, eraf } = await legGeplandVast((data) => {
       const uit = { geplaatst: [], tegen: [], aantal: 0, eraf: [] };
@@ -113,7 +113,7 @@ module.exports = (kern, kijk) => {
   async function ronde() {
     if (bezig || !db.leider) return;
     bezig = true;
-    try { await publiceerRijp(Object.keys(db.data.campagnes || {})); }
+    try { await publiceerRijp(planning.zaken()); }
     catch (e) { console.warn('[pr-klok] geplande posts wachten op de volgende ronde:', e.message); }
     finally { bezig = false; }
   }

@@ -17,17 +17,15 @@ const OP_DE_KLOK = ['gepland', 'tegengehouden'];
 
 module.exports = (kern, { teLang }) => {
   const { db, save, logActivity, crypto } = kern;
+  const { planning } = kern.salonZaak, geplandVan = planning.lijst;
   const posts = () => (Array.isArray(db.data.posts) ? db.data.posts : []);
-  const geplandVan = (code) => (db.data.campagnes && db.data.campagnes[code]) || [];
 
   function planPost(supplier, actor, { text, photo, photoVan, op, balie }) {
     const tekst = String(text || '').trim();
     const nee = teLang(tekst);
     if (nee) return nee;
     if (geplandVan(supplier.code).filter((c) => c.status === 'gepland').length >= MAX_GEPLAND) return { error: 'er staan al ' + MAX_GEPLAND + ' Salon-posts gepland' };
-    if (!db.data.campagnes) db.data.campagnes = {};
-    const lijst = (db.data.campagnes[supplier.code] = db.data.campagnes[supplier.code] || []);
-    lijst.push({ id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
+    planning.voegToe(supplier.code, { id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
       titel: null, geldigTot: null, photo: photo || null, photoVan: photoVan || null, publiceerOp: op, status: 'gepland',
       door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null });
     save();

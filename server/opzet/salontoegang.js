@@ -11,7 +11,7 @@ module.exports = bronnen => Object.freeze({
   salonZaak: Object.freeze({
     salon: dienst(bronnen.salon, ['kap', 'kapLijst', 'publiek', 'ruim']),
     salonItemsVan: bronnen.salonItemsVan, salonProfielCompleet: bronnen.salonProfielCompleet,
-    legGeplandVast: bronnen.legGeplandVast
+    planning: bronnen.planning, legGeplandVast: bronnen.legGeplandVast
   }),
   salonKantoor: Object.freeze({
     salonItemsVan: bronnen.salonItemsVan, salonProfielCompleet: bronnen.salonProfielCompleet

@@ -7,6 +7,7 @@ module.exports = function koppelRoutetoegang(kern) {
   Object.assign(kern, require('./salontoegang')({ salon: () => kern.salon,
     salonItemsVan: (...args) => kern.salonItemsVan(...args),
     salonProfielCompleet: (...args) => kern.salonProfielCompleet(...args),
+    planning: require('../kern/salon/planning')(require('../db')),
     legGeplandVast: require('../kern/salon/gepland')(require('../db')) }));
   Object.assign(kern, require('./codebewijstoegang')({
     cadeaukaart: () => kern.cadeaukaart,

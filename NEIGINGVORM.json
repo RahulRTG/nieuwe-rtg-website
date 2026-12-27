@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T18:43:00.552Z",
-    "commit": "74aa1548c",
+    "op": "2026-12-27T19:43:50.831Z",
+    "commit": "6e73cb1c9",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
-    "node": "v26.15.0",
+    "node": "v26.15.1",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
@@ -8137,6 +8137,7 @@
         "server/opzet/assetsduurzaam.js",
         "server/opzet/auditmeting.js",
         "server/opzet/auditspoor.js",
+        "server/opzet/backup-kopie.js",
         "server/opzet/backup-lijst.js",
         "server/opzet/backup-sqlite.js",
         "server/opzet/backup.js",
@@ -9511,6 +9512,7 @@
         "test/baby.test.js",
         "test/backup-brongrens.test.js",
         "test/backup-hostkeuring.test.js",
+        "test/backup-ritme.test.js",
         "test/backup-sqlite-snapshot.test.js",
         "test/backupketen.test.js",
         "test/backupketenstand.test.js",
@@ -15305,9 +15307,9 @@
       },
       {
         "naam": "moment",
-        "plekken": 2303,
-        "domeinen": 541,
-        "alsVeld": 159,
+        "plekken": 2304,
+        "domeinen": 542,
+        "alsVeld": 160,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",

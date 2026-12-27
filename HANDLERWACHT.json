@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-27T18:42:46.612Z",
-  "commit": "74aa1548c",
+  "op": "2026-12-27T19:43:36.115Z",
+  "commit": "6e73cb1c9",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.0",
+  "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4499,6 +4499,7 @@
     "server/opzet/assetsduurzaam.js",
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
+    "server/opzet/backup-kopie.js",
     "server/opzet/backup-lijst.js",
     "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",
@@ -5967,6 +5968,9 @@
     },
     {
      "pad": "server/data/backups/2026-12-27"
+    },
+    {
+     "pad": "server/data/backups/2026-12-27/journaal"
     },
     {
      "pad": "server/data/journaal"

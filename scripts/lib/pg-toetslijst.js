@@ -66,6 +66,7 @@ const TOETSEN = Object.freeze([
   'test/bestanden-drop-storage.pg.test.js',
   'test/bestanden-drop-audit.pg.test.js',
   'test/bestanden-drop-copy.pg.test.js',
+  'test/bestanden-drop-request.pg.test.js',
   'test/gezinsuitnodiging.pg.test.js',
   'test/auditboek.pg.test.js',
   'test/auditboek-cli.pg.test.js',

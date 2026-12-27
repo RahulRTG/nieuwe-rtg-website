@@ -55,15 +55,45 @@ Uitgevoerd bewijs, uitsluitend synthetisch en zonder productieclaim:
   deze eerste ronde wordt niet als geslaagd gepresenteerd.
 - Broncommit `e0ed788f4f`: de vijftien registerstappen zijn geslaagd
   (`rtg-drop-request-registers.log`). Daarna slagen de statische huisregels en
-  125/125 gerichte register-/modulegrens-/websiteproeven, zonder overslaan
+  125/125 geselecteerde proeven, waaronder register-/modulegrens-/websiteproeven, zonder overslaan
   (`rtg-drop-request-register-verification.log`). Geen nieuwe build- of remote
   kandidaatkwalificatie uit deze registerronde afleiden.
+- Vervolg op `da88154a3a`: hetzelfde REQUEST-HTTP-scenario draait nu op SQLite
+  en een afzonderlijke PostgreSQL-database. `rtg-drop-request-pg-audit.log`
+  slaagt 2/2; auditfouten bij verzoekacceptatie en COPY-antwoord rollen beide
+  Bestanden-standen terug, concurrerende retries delen dezelfde ontvangstbon.
+- `rtg-drop-request-pg-recovery.log`: 11/11 PostgreSQL-proeven geslaagd, geen
+  skips. REQUEST en een SHARE-antwoord zijn getest met SIGKILL vóór/na commit,
+  herstart en oude snapshot na verzoekintrekking. De verzoekbevestiging houdt
+  epoch nul en geeft geen inhoud; expliciete sluiting blijft duurzaam. De
+  bestaande PostgreSQL-proef met asynchrone WAL-default meet ook voor REQUEST
+  dat de Drop-transacties `synchronous_commit=on` afdwingen. Dit is procesuitval,
+  geen fysieke stroomuitval of volledig databasecluster-/backupherstel.
+- `rtg-drop-request-build.log`: build geslaagd, 971 serveerbare scripts
+  geminificeerd. De drie browserflows slagen daarna opnieuw. De gecombineerde
+  ronde `rtg-drop-request-built-browser.log` eindigt 10/11: alleen de algemene
+  PG-inventariscontrole faalt op de vier reeds ontbrekende boekings-/factuur-/
+  betalingsproeven; de nieuwe REQUEST-proef staat wel in `pg-toetslijst.js`.
+- `rtg-drop-request-built-proof.log`: REQUEST-bediening geslaagd met
+  `RTG_DROP_REQUIRE_BUILT=1`; de drie werkelijk uitgeserveerde Drop-controllers
+  zijn vooraf byte-voor-byte vergeleken met de geminificeerde buildbestanden.
+- De eerste statische vervolgcontrole (`rtg-drop-request-pg-static.log`) vond
+  twee afgeleide overzichten achterhaald na uitbreiding van de tests:
+  ARCHITECTUUR.md en FUNCTIES.md. Beide zijn opnieuw gegenereerd; het oorspronkelijke
+  rode resultaat blijft bewaard. De productcode is in deze bewijsstap niet gewijzigd.
+- `rtg-drop-request-pg-static-final.log`: na hergeneratie slagen alle statische
+  huisregels. De aanvullende ronde `rtg-drop-request-pg-register-tests.log`
+  slaagt 18/18, waarvan zes de functieafdruk toetsen. De overige twaalf gaan
+  over onderwijsbewijs en geo-kaartparsing: de bestandsnamen `bewijs.test.js`
+  en `kaart.test.js` zijn geen registertoetsen en leveren geen Drop-bewijs.
+  Diezelfde twaalf zaten ook in de eerdere geselecteerde ronde van 125.
 
 Rondes overlappen; aantallen niet optellen. Node 26.15.0 en de bestaande Chromium
 160.0.8195.19-distributie, geen fysiek toestel of geïnstalleerde PWA. De lokale
 schijf was tijdelijk niet schrijfbaar; die mislukte starts leveren geen bewijs.
-De REQUEST-specifieke PostgreSQL/crash-/auditkwalificatie, bijgewerkte build en
-volledige remote kandidaatkwalificatie blijven open.
+De volledige remote kandidaatkwalificatie, fysieke crash-/cluster-/backup-
+en browsermatrixkwalificatie blijven open; de hierboven genoemde gerichte
+PostgreSQL- en buildproeven vervangen die niet.
 HANDOFF, DELEGATE, CONTINUITY, transport/E2EE, federatie en de volledige twintig
 capabilityprofielen zijn hiermee niet afgebouwd.
 

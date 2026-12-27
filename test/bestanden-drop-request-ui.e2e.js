@@ -9,6 +9,14 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
   const srv = await startServer({ env: { RTG_STORE: 'sqlite', RTG_DROP_PILOT: '1',
     RTG_DROP_COPY_PILOT: '1', RTG_DROP_REQUEST_PILOT: '1', SMTP_URL: '' } });
   t.after(() => stopNet(srv.child, 10000));
+  if (process.env.RTG_DROP_REQUIRE_BUILT === '1') {
+    for (const name of ['drop.js', 'drop-bevestiging.js', 'drop-voorbereiding.js']) {
+      const expected = require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/dist/min/apps/bestanden', name), 'utf8');
+      const response = await fetch(srv.base + '/apps/bestanden/' + name);
+      assert.equal(response.status, 200); assert.equal(await response.text(), expected, name + ' must be the actual built asset');
+    }
+    t.diagnostic('Verified all three served Drop controllers against the built minified bytes.');
+  }
   const browser = await pw.chromium.launch(browserOpties(pw)); t.after(() => browser.close());
   const api = async (path, body, token) => {
     const r = await fetch(srv.base + path, { method: 'POST', headers: {

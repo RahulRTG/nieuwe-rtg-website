@@ -20,7 +20,7 @@ const d=maakPg({url:process.env.DATABASE_URL,merge3:require('./server/db/merge')
 const data={};const tx=(k,fn,opts)=>d.bewerkCollectie(k,data,fn,undefined,opts);
 const C=require('./server/kern/bestanden-drop-contract');
 const make=(transact=tx)=>require('./server/kern/bestanden-drop')({bewerkCollectie:(name,fn,opts)=>transact(name,all=>fn(all,()=>true),opts),store:'postgres',
- leesBytes:()=>Buffer.from(C.FIXTURE),keyVanCodenaam:()=>({key:'recipient'}),env:{RTG_DROP_PILOT:'1',NODE_ENV:'test'}});
+ leesBytes:()=>Buffer.from(C.FIXTURE),keyVanCodenaam:key=>({key}),env:{RTG_DROP_PILOT:'1',RTG_DROP_REQUEST_PILOT:'1',NODE_ENV:'test'}});
 const call=(key,action,b,transact)=>make(transact).execute(key,action,b,()=>true,key+'-session');
 (async()=>{try{`;
 function run(code) {
@@ -137,4 +137,71 @@ test('PG source unavailability never serves a cached grant or content', { skip }
   } finally { await admin.query('ALTER DATABASE ' + name + ' ALLOW_CONNECTIONS true'); }
   assert.equal(result.status, 503); assert.equal(result.code, 'drop_outcome_unknown');
   assert.equal(result.text, undefined); assert.equal(result.intent, undefined);
+});
+
+async function requestFixture() {
+  await run(`await d.pool.query('DELETE FROM kv');await d.pool.query('DELETE FROM commit_settings');
+    await tx('bestanden',s=>{s['lid:recipient']={items:[${JSON.stringify(item)}]}});console.log('{}');`);
+  const p = await execute('owner', 'prepare', { operationId: 'request-operation-1',
+    verb: 'REQUEST', responseVerb: 'SHARE', recipient: 'recipient' });
+  assert.equal(p.ok, true, JSON.stringify(p));
+  const body = { intentId: p.intent.intentId, expectedVersion: 1, confirmationDigest: p.intent.confirmationDigest };
+  assert.equal((await execute('owner', 'offer', body)).ok, true);
+  return { ...body, expectedVersion: 2 };
+}
+async function requestAnswer(body) {
+  assert.equal((await execute('recipient', 'accept', body)).ok, true);
+  const p = await execute('recipient', 'prepare', { operationId: 'request-answer-1', verb: 'SHARE',
+    inReplyTo: body.intentId, id: item.id, expectedVersion: versie(item), recipient: 'owner' });
+  assert.equal(p.ok, true, JSON.stringify(p));
+  const answer = { intentId: p.intent.intentId, expectedVersion: 1, confirmationDigest: p.intent.confirmationDigest };
+  assert.equal((await execute('recipient', 'offer', answer)).ok, true);
+  return { ...answer, expectedVersion: 2 };
+}
+test('REQUEST PG acknowledgement survives only committed process death and overrides asynchronous WAL defaults', { skip }, async () => {
+  const body = await requestFixture();
+  const crash = await run(`await call('recipient','accept',${JSON.stringify(body)},(k,fn,opts)=>tx(k,s=>{fn(s);process.kill(process.pid,'SIGKILL')},opts));`);
+  assert.equal(crash.signal, 'SIGKILL');
+  const before = await execute('recipient', 'inspect', { intentId: body.intentId });
+  assert.equal(before.intent.status, 'OFFERED'); assert.equal(before.intent.receipt, null);
+  const committed = await run(`const r=await ${invocation('recipient', 'accept', body)};if(!r.ok)throw Error(JSON.stringify(r));process.kill(process.pid,'SIGKILL');`);
+  assert.equal(committed.signal, 'SIGKILL');
+  const retry = await execute('recipient', 'accept', body);
+  assert.equal(retry.intent.version, 3); assert.equal(retry.intent.grantEpoch, 0);
+  assert.equal(retry.intent.receipt.capability, 'documents.drop.request');
+  assert.deepEqual((await execute('recipient', 'accept', body)).intent.receipt, retry.intent.receipt);
+  assert.equal((await execute('recipient', 'read', { intentId: body.intentId })).code, 'drop_request_no_content');
+  const board = await run("console.log(JSON.stringify((await d.laadAlles()).bestanden['lid:owner']));");
+  assert.equal(board.items.length, 0);
+  const settings = await run("console.log(JSON.stringify((await d.pool.query('SELECT value FROM commit_settings')).rows));");
+  // The fixture's first source write has no Drop durability contract; every
+  // following prepare/offer/inspect/accept/read is the actual Drop path.
+  assert.ok(settings.length >= 6);
+  assert.ok(settings.slice(1).every(row => row.value === 'on'), JSON.stringify(settings));
+});
+test('REQUEST PG tombstone defeats a pending answer even in a restarted worker with an old snapshot', { skip }, async () => {
+  const body = await requestFixture(), answer = await requestAnswer(body);
+  const stale = await run("console.log(JSON.stringify(await d.laadAlles()));");
+  assert.equal((await execute('owner', 'revoke', { intentId: body.intentId })).ok, true);
+  const denied = await run(`Object.assign(data,${JSON.stringify(stale)});console.log(JSON.stringify(await ${invocation('owner', 'accept', answer)}));`);
+  assert.equal(denied.code, 'drop_request_closed');
+  const stored = await execute('owner', 'inspect', { intentId: answer.intentId });
+  assert.equal(stored.intent.status, 'REQUEST_CLOSED'); assert.equal(stored.intent.receipt, null);
+  assert.equal((await execute('recipient', 'accept', body)).code, 'drop_revoked');
+});
+test('REQUEST PG answer crash preserves its distinct receipt and own revocation', { skip }, async () => {
+  const body = await requestFixture(), answer = await requestAnswer(body);
+  const before = await run(`await call('owner','accept',${JSON.stringify(answer)},(k,fn,opts)=>tx(k,s=>{fn(s);process.kill(process.pid,'SIGKILL')},opts));`);
+  assert.equal(before.signal, 'SIGKILL');
+  assert.equal((await execute('owner', 'inspect', { intentId: answer.intentId })).intent.receipt, null);
+  const after = await run(`const r=await ${invocation('owner', 'accept', answer)};if(!r.ok)throw Error(JSON.stringify(r));process.kill(process.pid,'SIGKILL');`);
+  assert.equal(after.signal, 'SIGKILL');
+  const retried = await execute('owner', 'accept', answer);
+  assert.equal(retried.intent.receipt.inReplyTo, body.intentId);
+  assert.equal(retried.intent.receipt.capability, 'documents.drop.view');
+  await execute('owner', 'revoke', { intentId: body.intentId });
+  assert.equal((await execute('owner', 'read', { intentId: answer.intentId })).text, FIXTURE);
+  assert.deepEqual((await execute('owner', 'accept', answer)).intent.receipt, retried.intent.receipt);
+  await execute('recipient', 'revoke', { intentId: answer.intentId });
+  assert.equal((await execute('owner', 'read', { intentId: answer.intentId })).code, 'drop_revoked');
 });

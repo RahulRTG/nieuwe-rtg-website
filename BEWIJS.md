@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3746 bestanden en 25192 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3747 bestanden en 25196 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3746 |
-| losse beweringen (`test(...)`) | 25192 |
+| toetsbestanden | 3747 |
+| losse beweringen (`test(...)`) | 25196 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 870 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 22 |
-| niets van beide | 247 |
+| niets van beide | 248 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3210 bestanden, 24155 beweringen.
+3211 bestanden, 24159 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -371,9 +371,10 @@ toets omvalt.
 | `bestanden-drop-link-auth.test.js` | 1 | -- | The actual Link route borrows the member gate and preserves its live authority. Controlled source wait; no private data and no independent identity resolver. |
 | `bestanden-drop-link-http.test.js` | 1 | -- | Real Link code -> source inspection -> separate Bestanden confirmation. SQLite synthetic pilot only; no production/browser qualification. |
 | `bestanden-drop-link-inspect.test.js` | 11 | -- | Link-inspectie projecteert alleen een actueel, geadresseerd aanbod uit Bestanden. Controleert gesloten beleid, minimale kaart en sessiewijziging tijdens wachten. |
-| `bestanden-drop-request-http.test.js` | 1 | -- | Synthetic HTTP proof: REQUEST conveys no content; its answer is a separate, doubly confirmed owner contract. Closing it blocks only unfinished answers. |
+| `bestanden-drop-request-http.test.js` | 1 | -- | Real SQLite HTTP proof; the same scenario also runs against PostgreSQL. |
+| `bestanden-drop-request.pg.test.js` | 1 | -- | Real PostgreSQL fault injection at the existing request-audit boundary. No alternate Drop store or artificial successful commit is used. |
 | `bestanden-drop-request.test.js` | 8 | -- | REQUEST acceptance acknowledges a request, never content; replies are separate owner contracts and a closed request cannot authorize a pending response. |
-| `bestanden-drop-storage.pg.test.js` | 6 | -- | Real PostgreSQL collection commits, separate processes and stale workers. Uses a fresh, uniquely named database; never resets the supplied database. |
+| `bestanden-drop-storage.pg.test.js` | 9 | -- | Real PostgreSQL collection commits, separate processes and stale workers. Uses a fresh, uniquely named database; never resets the supplied database. |
 | `bestanden-drop-storage.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop.test.js` | 13 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden.test.js` | 5 | gezakt op `liegpoort /api/` | RTG Bestanden: de kluis met mappen en quotum, versies, delen op codenaam, de prullenbak als zichtbare la en de stukken-upload voor grote bestanden. |

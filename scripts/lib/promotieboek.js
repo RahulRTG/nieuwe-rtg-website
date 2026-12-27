@@ -23,7 +23,9 @@
      - de herkomst is getekend onder het BUILD-anker, hoort bij het digest uit
        de keten, en haar kwalificatie noemt exact deze image-ID's.
    Wat niet in de keten staat, niet in het boek staat, of waarvan een byte
-   veranderd is, wordt geweigerd. Er is geen vlag die dat overslaat.
+   veranderd is, wordt geweigerd. Er is geen vlag die dat overslaat. Krijgt een
+   rol een tweede anker, dan is een klassiek getekend archief ook geen rollbackdoel
+   meer: die release moet eerst opnieuw door de keten (deploy/TRUST.md).
    ========================================================================== */
 'use strict';
 
@@ -83,9 +85,9 @@ function controleerBytes(root, b, { imageId, backupId, pin, record }) {
     backupHerkomst = JSON.parse(b.backupHerkomst.toString('utf8'));
   } catch (e) { return ['Promotieboek: een bewaard bewijs is onleesbaar.']; }
   const sig = b.promotieSig.toString('ascii').trim();
-  if (!trust.verify('PROMOTION', b.promotie, sig, ankers.PROMOTION.key))
-    k.push('De bewaarde promotie heeft geen geldige PROMOTION-handtekening.');
-  if (!promotie || promotie.ondertekenDomein !== trust.ROLES.PROMOTION.domain || !promotie.kandidaat ||
+  const getekend = trust.beoordeel('PROMOTION', b.promotie, sig, ankers.PROMOTION);
+  if (!getekend.ok) k.push('De bewaarde promotie heeft geen geldige PROMOTION-handtekening' + getekend.uitleg + '.');
+  if (!promotie || promotie.ondertekenDomein !== ankers.PROMOTION.domein || !promotie.kandidaat ||
       !promotie.kandidaat.image || !promotie.kandidaat.backup)
     return k.concat('De bewaarde promotie heeft niet de vorm van een OCI-promotie.');
   const img = promotie.kandidaat.image, bck = promotie.kandidaat.backup;
@@ -99,9 +101,9 @@ function controleerBytes(root, b, { imageId, backupId, pin, record }) {
   for (const [naam, doc, digest, rol, id] of [['app', herkomst, img.digest, 'app', imageId],
     ['backup', backupHerkomst, bck.digest, 'backup', backupId]]) {
     const zonder = { ...doc }; delete zonder.handtekening;
-    const ok = doc && doc.handtekening && trust.verify('BUILD', Buffer.from(canoniek(zonder), 'utf8'),
-      doc.handtekening.waarde, ankers.BUILD.key);
-    if (!ok) { k.push('De ' + naam + '-herkomst heeft geen geldige BUILD-handtekening.'); continue; }
+    const bouw = doc && doc.handtekening ? trust.beoordeel('BUILD', Buffer.from(canoniek(zonder), 'utf8'),
+      doc.handtekening.waarde, ankers.BUILD) : { ok: false, uitleg: '' };
+    if (!bouw.ok) { k.push('De ' + naam + '-herkomst heeft geen geldige BUILD-handtekening' + bouw.uitleg + '.'); continue; }
     if (!doc.image || doc.image.digest !== digest)
       k.push('De ' + naam + '-herkomst hoort bij een ander digest dan de promotie.');
     k.push(...require('./kwalificatie').controleer(doc.kwalificatie, { imageId: id, rol }));

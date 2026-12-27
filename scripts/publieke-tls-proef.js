@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Publieke TLS-vrijgaveproef. Zie lib/publieke-tls-proef.js voor de grens:
    loopback mag alleen het TCP-doel vervangen; publieke hostname, SNI en
-   trustcontrole kunnen niet worden uitgezet. */
+   trustcontrole kunnen niet worden uitgezet. --readiness-only slaat de hybride
+   handdruk over: dat is de gezondheidscontrole en geen vrijgavebewijs. */
 'use strict';
 
 const fs = require('node:fs');
@@ -58,6 +59,9 @@ function parse(argv) {
     if (!args.stil) {
       console.log('✓ Publieke TLS vertrouwd voor ' + bewijs.appUrl +
         ' (' + bewijs.tls.protocol + ', nog ' + bewijs.tls.daysRemaining + ' dagen).');
+      const h = bewijs.hybrideHanddruk;
+      if (h) console.log('✓ Hybride sleuteluitwisseling gemeten op ' + h.adres + ' (' + bewijs.connectMode + '): ' +
+        (h.groep || 'een van ' + h.aangeboden.join(', ') + '; deze Node noemt niet welke') + '.');
       console.log('✓ HSTS: max-age=' + bewijs.ready.hsts.maxAge + '; includeSubDomains.');
       if (bewijs.redirect) console.log('✓ HTTP→HTTPS: ' + bewijs.redirect.status + ' naar ' + bewijs.redirect.location + '.');
       if (args.bewijsPad) console.log('✓ TLS-bewijs geschreven naar ' + args.bewijsPad + '.');

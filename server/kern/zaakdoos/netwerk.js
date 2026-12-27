@@ -5,15 +5,17 @@
    lijn weg, dan geeft de doos zijn melding af bij een buurdoos, die hem met een
    via-stempel doorstuurt. Om vier uur in de nacht gaat het dagrapport naar de cloud.
    Krijgt de gedeelde ctx van kern/zaakdoos/index.js. */
+const { eigenNet } = require('../../lib/haal');
+
 module.exports = (ctx) => {
   const { db, save, nu, st, teller, journaal, beheer, haalKloon, kasStats,
-    CLOUD, SLEUTEL, NETWERK, DOOS_NAAM, MELD_MS, PLEK, BUREN } = ctx;
+    naarCloud, SLEUTEL, NETWERK, DOOS_NAAM, MELD_MS, PLEK, BUREN } = ctx;
 
   async function meldMeting(rtt) {
     if (!NETWERK || nu() - st.laatsteMelding < MELD_MS) return;
     st.laatsteMelding = nu();
     try {
-      const r = await fetch(CLOUD() + '/api/doos/meting', {
+      const r = await naarCloud('/api/doos/meting', {
         method: 'POST', headers: require('./koppen').doosKoppen({ 'Content-Type': 'application/json' }, SLEUTEL),
         body: JSON.stringify({ doos: DOOS_NAAM, rtt, modus: st.modus, journaal: journaal().length, plek: PLEK || undefined,
           versie: beheer.versie, wifi: beheer.wifiRol(), stroom: beheer.stroom() || undefined }),
@@ -37,7 +39,7 @@ module.exports = (ctx) => {
       console.log('[doos] reset-opdracht van het kantoor uitgevoerd: verse kloon binnen');
     } else if (actie === 'hulp') {
       try {
-        await fetch(CLOUD() + '/api/doos/rapport', {
+        await naarCloud('/api/doos/rapport', {
           method: 'POST', headers: require('./koppen').doosKoppen({ 'Content-Type': 'application/json' }, SLEUTEL),
           body: JSON.stringify(dagrapport()), signal: AbortSignal.timeout(10000)
         });
@@ -53,19 +55,22 @@ module.exports = (ctx) => {
      lijnmelding af bij een buurdoos (RTG_DOOS_BUREN), die hem met een
      via-stempel doorstuurt naar de cloud. Zo ziet de vloot het verschil
      tussen "de lijn is kapot" en "het kastje staat uit". Er reist alleen
-     de compacte melding mee, nooit zaakdata van wie dan ook. */
+     de compacte melding mee, nooit zaakdata van wie dan ook. De buur staat op het
+     eigen netwerk en mag daar http zijn; een openbaar adres niet (eigenNet). */
   async function meldViaBuur() {
     if (!NETWERK || !BUREN.length || nu() - st.laatsteBuurMelding < 60000) return;
     st.laatsteBuurMelding = nu();
     const melding = { doos: DOOS_NAAM, rtt: 0, modus: st.modus, journaal: journaal().length };
     for (const buur of BUREN) {
       try {
-        const r = await fetch(buur + '/api/doos/buurmelding', {
+        const r = await eigenNet(buur + '/api/doos/buurmelding', {
           method: 'POST', headers: require('./koppen').doosKoppen({ 'Content-Type': 'application/json' }, SLEUTEL),
           body: JSON.stringify(melding), signal: AbortSignal.timeout(8000)
         });
         if (r.ok) return;
-      } catch (e) { /* deze buur ook niet; de volgende proberen */ }
+      } catch (e) { // deze buur ook niet; de volgende proberen
+        if (/^RTG_TLS_/.test(e && e.code)) console.error('[doos] buurdoos overgeslagen: ' + e.message);
+      }
     }
   }
   /* De ontvangende kant: de melding van een buurdoos doorsturen naar de cloud.
@@ -79,7 +84,7 @@ module.exports = (ctx) => {
     const koppen = eigen ? Object.assign({ 'Content-Type': 'application/json' }, eigen)
       : require('./koppen').doosKoppen({ 'Content-Type': 'application/json' }, SLEUTEL);
     try {
-      const r = await fetch(CLOUD() + '/api/doos/meting', {
+      const r = await naarCloud('/api/doos/meting', {
         method: 'POST', headers: koppen,
         body: JSON.stringify({ doos: b.doos, rtt: b.rtt, modus: b.modus, journaal: b.journaal, via: DOOS_NAAM }),
         signal: AbortSignal.timeout(10000)
@@ -105,7 +110,7 @@ module.exports = (ctx) => {
     if (!journaal().length && Object.keys(db.data.doosRefKaart || {}).length > 500) { db.data.doosRefKaart = {}; save(); }
     if (!NETWERK) return;
     try {
-      const r = await fetch(CLOUD() + '/api/doos/rapport', {
+      const r = await naarCloud('/api/doos/rapport', {
         method: 'POST', headers: require('./koppen').doosKoppen({ 'Content-Type': 'application/json' }, SLEUTEL),
         body: JSON.stringify(dagrapport()), signal: AbortSignal.timeout(10000)
       });

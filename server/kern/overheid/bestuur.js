@@ -9,12 +9,13 @@ module.exports = (ctx) => {
   /* ---- referendum ---- */
 
   const { stemrecht } = require("./stemrecht")({ lidstandVan });
+  const { heeftGestemd, schrijfIn } = require('./stemregister');
 
   function verkiezing(key) {
     seed();
     const v = db.data.rijkVerkiezing;
     if (!v) return { ok: true, verkiezing: null };
-    const alGestemd = key ? (db.data.rijkStemmen || []).some(s => s.verkiezingId === v.id && s.key === key) : false;
+    const alGestemd = key ? heeftGestemd(db.data.rijkStemmen, v.id, key) : false;
     const totaal = v.opties.reduce((s, o) => s + o.stemmen, 0);
     return { ok: true, verkiezing: { id: v.id, titel: v.titel, toelichting: v.toelichting, open: !!v.open,
       opties: v.opties.map(o => ({ id: o.id, label: o.label, stemmen: o.stemmen, pct: totaal ? Math.round(o.stemmen / totaal * 100) : 0 })),
@@ -30,12 +31,12 @@ module.exports = (ctx) => {
        hoort te horen dat hij niet mag, en niet dat hij al gestemd heeft. */
     const recht = stemrecht(key, v);
     if (!recht.ok) return { status: 403, error: recht.reden, stemrecht: recht };
-    if ((db.data.rijkStemmen || []).some(s => s.verkiezingId === v.id && s.key === key)) return { status: 409, error: 'Je hebt al gestemd.' };
+    if (heeftGestemd(db.data.rijkStemmen, v.id, key)) return { status: 409, error: 'Je hebt al gestemd.' };
     o.stemmen++;
-    /* Het stembriefje blijft geheim: dit register weet DAT u stemde, de teller
+    /* Het stembriefje blijft geheim: het register weet DAT u stemde, de teller
        hierboven weet WAT er is gekozen, en ze worden nergens aan elkaar
-       geknoopt. Dat stond er al en blijft zo. */
-    db.data.rijkStemmen.push({ verkiezingId: v.id, key, at: nu() });
+       geknoopt, ook niet door de tijd of de plek (./stemregister.js). */
+    schrijfIn(db.data.rijkStemmen, v.id, key);
     save();
     return { ok: true, ...verkiezing(key) };
   }

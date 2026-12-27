@@ -29,6 +29,7 @@
                                   gekeurd zakt eerlijk. */
 'use strict';
 const path = require('node:path');
+const { extern } = require('../../server/lib/haal');
 
 const SERVER = path.join(__dirname, '..', '..', 'server', 'kern', 'vrijgave');
 
@@ -40,7 +41,7 @@ async function haalOverzicht({ env = process.env, url, token } = {}) {
   const adres = url || env.RTG_VRIJGAVE_URL || '';
   if (adres) {
     const t = token || env.RTG_VRIJGAVE_TOKEN || '';
-    const r = await fetch(String(adres).replace(/\/+$/, '') + '/api/office/vrijgave', { method: 'POST',
+    const r = await extern(String(adres).replace(/\/+$/, '') + '/api/office/vrijgave', { method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: '{}' });
     if (r.status !== 200) throw new Error('de releasekandidaat gaf ' + r.status + ' op /api/office/vrijgave');
     return { bron: adres, overzicht: await r.json() };

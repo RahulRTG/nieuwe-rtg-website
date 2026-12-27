@@ -40,10 +40,9 @@ test('de startwikkel bouwt de database-URL uit een apart geheim en bewaart expli
 
 function veiligeBasis(extra) {
   const fs = require('node:fs'); const os = require('node:os'); const pad = require('node:path');
-  const pub = pad.join(fs.mkdtempSync(pad.join(os.tmpdir(), 'rtg-anker-')), 'audit-anker.pub');
-  fs.writeFileSync(pub, require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }));
+  const map = fs.mkdtempSync(pad.join(os.tmpdir(), 'rtg-anker-'));
   return Object.assign({
-    RTG_AUDIT_ANKER_DIRS: '/srv/anker-a,/srv/anker-b', RTG_AUDIT_ANKER_PUBLIC_KEY_FILE: pub,
+    RTG_AUDIT_ANKER_DIRS: '/srv/anker-a,/srv/anker-b', ...require('./lib/auditanker-sleutels').publiekeEnv(map),
     NODE_ENV: 'production', RTG_ENC_KEY: 'e'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64),
     RTG_SECRET_KEY: 's'.repeat(64), RTG_OWNER_EMAIL: 'eigenaar@voorbeeld.test',
     DATABASE_URL: 'postgresql://rtg:test@postgres/rtg',
@@ -129,6 +128,18 @@ test('Compose sluit de data-laag af en geeft geheimen niet als environment door'
   assert.doesNotMatch(compose, /POSTGRES_PASSWORD:\s*\$\{/);
   assert.match(compose, /service_healthy/);
   assert.match(compose, /entrypoint: \["\/bin\/sh", "\/usr\/local\/bin\/rtg-backup"\]/);
+  /* De sidecar is root zonder rechten, en de app schrijft zijn dagback-up met
+     0600. Zonder dit ene leesrecht bestond elke set alleen uit de database
+     (scripts/backupcontainerproef.js, stap "zelfhost-opstelling"). */
+  const backup = compose.match(/^  backup:\n[\s\S]*?(?=^  [a-z]+:\n|^[a-z]+:\n)/m)[0];
+  assert.match(backup, /cap_drop:\n\s+- ALL\n(?:\s+#[^\n]*\n)*\s+cap_add:\n\s+- DAC_READ_SEARCH\n(?!\s+- [A-Z])/,
+    'de sidecar krijgt precies een recht terug: lezen');
+  assert.match(backup, /- rtg-data:\/app-data:ro\n\s+- rtg-motor:\/motor-data:ro\n/, 'gegevens en grootboek zijn voor de back-up alleen te lezen');
+  assert.match(backup, /test: \["CMD", "\/bin\/sh", "\/usr\/local\/bin\/rtg-backup-controle", "stand"\]/,
+    'een sidecar die draait maar geen back-up maakt, mag niet gezond heten');
+  // De app ziet de stand van de sidecar en kan hem niet zelf op groen zetten.
+  assert.match(backup, /RTG_BACKUP_STATUS_FILE: \/stand\/rtg-backup\.stand[\s\S]*- rtg-backup-stand:\/stand\n/);
+  assert.match(app, /RTG_BACKUP_STAND_FILE: \/run\/rtg-backup-stand\/rtg-backup\.stand[\s\S]*- rtg-backup-stand:\/run\/rtg-backup-stand:ro\n/);
   assert.doesNotMatch(compose, /scripts\/docker\/backup\.sh:/,
     'een hostscript mag de getekende backupimage niet overschrijven');
   assert.match(compose, /clamav\/clamav:1\.5\.3-debian13-slim/);

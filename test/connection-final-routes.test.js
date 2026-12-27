@@ -2,16 +2,20 @@
 
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const {startServer,stop,kantoorAlsPersoon,elevateTier}=require('./helper');
 const {padVorm}=require('../server/kern/journaalvorm');
+const {afleidSleutel}=require('../server/accounts/kluis');
 
 const ID_PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const FOTO=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAADHRFWHRHUFMANTIuMSw0LjMwjiV2AAAAFUlEQVR4nGOokNP4D8IMJxZE/QdhAEXMCP2u5XZBAAAAAElFTkSuQmCC','base64');
 const WEBM=Buffer.from([0x1a,0x45,0xdf,0xa3,0,0,0,0]);
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-connection-final-'));
+const SECRET='c'.repeat(64);
+const tickets=[]; // [label van de sleutel, src] zoals de serviceketen ze uitgaf
 let srv,base,office,A,B,seq=0;
 
 function bewaardeMeldingen(){
@@ -28,7 +32,7 @@ async function lid(){const n=Date.now()+'-'+(++seq),reg=await api('/api/auth/reg
   await api('/api/office/verify',{userId:row.id,decision:'approve',faceMatch:true,geslacht:'x'},office);
   state=await api('/api/state',{},reg.body.token);return {token:reg.body.token,codenaam:state.body.state.user.codename};}
 
-test.before(async()=>{srv=await startServer({env:{SMTP_URL:'',RTG_STORE:'sqlite',DATABASE_URL:'',PG_URL:'',RTG_DATA_DIR:TMP,RTG_ENC_KEY:'connection-final-route-key-123456789'}});base=srv.base;office=await kantoorAlsPersoon(base,'RTG-OFFICE');A=await lid();B=await lid();});
+test.before(async()=>{srv=await startServer({env:{SMTP_URL:'',RTG_STORE:'sqlite',DATABASE_URL:'',PG_URL:'',RTG_DATA_DIR:TMP,RTG_ENC_KEY:'connection-final-route-key-123456789',RTG_SECRET_KEY:SECRET}});base=srv.base;office=await kantoorAlsPersoon(base,'RTG-OFFICE');A=await lid();B=await lid();});
 test.after(()=>{stop(srv&&srv.child);try{fs.rmSync(TMP,{recursive:true,force:true});}catch(e){}});
 
 test('Vonk en Rendez-vous finale routes vormen een echte mobiele serviceketen',async()=>{
@@ -42,6 +46,7 @@ test('Vonk en Rendez-vous finale routes vormen een echte mobiele serviceketen',a
   assert.equal((await api('/api/member/rendezvous/profile-photo/publish',{id:upload.body.media.id,visibility:'DISCOVERY'},B.token)).status,200);
   const candidates=await api('/api/member/rendezvous/kandidaten',{},A.token),candidate=candidates.body.kandidaten.find(x=>x.codenaam===B.codenaam);
   assert.equal(candidate.media.length,1);assert.equal(Object.hasOwn(candidate.media[0],'ref'),false);
+  tickets.push(['connection-profile-media',candidate.media[0].src]);
   const fotoHeaders={Authorization:'Bearer '+A.token};
   assert.equal((await fetch(base+candidate.media[0].src)).status,401);
   assert.equal((await fetch(base+candidate.media[0].src,{headers:fotoHeaders})).status,200);
@@ -66,6 +71,7 @@ test('Vonk en Rendez-vous finale routes vormen een echte mobiele serviceketen',a
   rvStatus=await api('/api/connection/rendezvous/status',{id:rvContext},B.token);
   const rvVoice=rvStatus.body.messages.find(x=>x.kind==='voice');
   assert.equal(rvVoice.media.transcript,'Vrijdagavond past voor mij.');
+  tickets.push(['connection-communication',rvVoice.media.src]);
   assert.equal((await fetch(base+rvVoice.media.src)).status,200);
   assert.equal((await fetch(base+'/api/connection/rendezvous/message-media/delivery/ongeldig')).status,404);
   assert.equal(padVorm(rvVoice.media.src),'/api/connection/rendezvous/message-media/delivery/:ticket');
@@ -112,6 +118,7 @@ test('Vonk en Rendez-vous finale routes vormen een echte mobiele serviceketen',a
   const media=await api('/api/connection/vonk/message-media',WEBM,A.token,{'Content-Type':'audio/webm','X-RTG-Context':id,'X-RTG-Media-Kind':'voice','X-RTG-Transcript':'Ik stel zaterdagmiddag voor.','Idempotency-Key':'vonk-voice-final-0001'});
   assert.equal(media.status,200,JSON.stringify(media.body));status=await api('/api/connection/vonk/status',{id},B.token);
   const voice=status.body.messages.find(x=>x.kind==='voice');assert.equal(voice.media.transcript,'Ik stel zaterdagmiddag voor.');
+  tickets.push(['connection-communication',voice.media.src]);
   assert.equal((await fetch(base+voice.media.src)).status,200);
   assert.equal(padVorm(voice.media.src),'/api/connection/vonk/message-media/delivery/:ticket');
 
@@ -149,4 +156,25 @@ test('Vonk en Rendez-vous finale routes vormen een echte mobiele serviceketen',a
   assert.equal((await api('/api/office/rendezvous/circles',{},office)).body.circles.length,1);
   const circles=await api('/api/member/rendezvous/circles',{},A.token);
   assert.equal(circles.status,200);assert.equal(Object.hasOwn(circles.body.circles[0],'members'),false);
+});
+
+/* Een ticket staat in een URL en gaat dus naar een browser. Hing zijn sleutel aan
+   RTG_ENC_KEY, dan kon wie er een heeft thuis gokken naar de opslagsleutel. De
+   toets rekent de sleutel zelf na uit RTG_SECRET_KEY en het doel: opent het ticket
+   daarmee, dan doet niets anders mee. */
+test('een Connection-ticket volgt uit een doelsleutel en niet uit RTG_ENC_KEY',async()=>{
+  const foto=await api('/api/vonk/profile-photo',FOTO,B.token,{'Content-Type':'image/png','X-RTG-Visibility':'DISCOVERY','Idempotency-Key':'vonk-profile-photo-final-0001'});
+  assert.equal(foto.status,200,JSON.stringify(foto.body));
+  tickets.push(['connection-profile-media',foto.body.media.src]);
+  const doel=afleidSleutel(Buffer.from(SECRET,'hex'),'connection-media-ticket');
+  assert.deepEqual(tickets.map(([,src])=>src.replace(/[^/]+$/,'')),['/api/member/rendezvous/profile-photo/delivery/',
+    '/api/connection/rendezvous/message-media/delivery/','/api/connection/vonk/message-media/delivery/','/api/vonk/profile-photo/delivery/'],
+    'alle vier de soorten tickets zijn uitgegeven');
+  for(const [label,src] of tickets){
+    const raw=Buffer.from(src.split('/').pop(),'base64url');
+    const open=basis=>{const d=crypto.createDecipheriv('aes-256-gcm',crypto.createHash('sha256').update(basis).update('\0'+label).digest(),raw.subarray(0,12));
+      d.setAuthTag(raw.subarray(12,28));return JSON.parse(Buffer.concat([d.update(raw.subarray(28)),d.final()]).toString('utf8'));};
+    assert.ok(open(doel).exp,src+' opent met de doelsleutel');
+    assert.throws(()=>open('connection-final-route-key-123456789'),'en niet meer met de opslagsleutel');
+  }
 });

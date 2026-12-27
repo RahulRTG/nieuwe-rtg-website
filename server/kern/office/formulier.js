@@ -11,9 +11,16 @@
    De anoniem-stand, eerlijk gezegd: bij 'anoniem' ziet de eigenaar nooit
    wie wat antwoordde -- maar de server weet het wel, want zonder te weten
    wie inzond kan "een inzending per persoon" niet bestaan. Die zin hoort
-   op het scherm, niet alleen hier. */
+   op het scherm, niet alleen hier.
+
+   "Nooit" hangt aan de INZENDING en niet aan het formulier. De uitslag keek
+   naar de stand van dat moment, en de eigenaar kan die omzetten: dan stonden
+   de namen er alsnog bij. Een inzending draagt daarom zelf of ze anoniem was.
+   Anonieme teksten staan per vraag op alfabet. Op volgorde van binnenkomst
+   hoorde de derde tekst bij de ene vraag bij de derde bij de volgende. */
 
 const { MAX_INZENDINGEN } = require('./basis');
+const isAnoniem = (inhoud) => !!inhoud && inhoud.wijze === 'anoniem';
 
 module.exports = ({ save }, basis) => {
   const { nu, docMet, naamVan, magSchrijven, magLezen } = basis;
@@ -37,6 +44,13 @@ module.exports = ({ save }, basis) => {
     if (data.kijk) return { status: 200, ingevuld: !!mijn, om: mijn ? mijn.om : null, dicht };
     // gesloten is gesloten: ook een eerder antwoord wordt niet meer vervangen
     if (dicht) return { status: 409, error: 'Dit formulier is gesloten; er kunnen geen antwoorden meer bij.' };
+    /* De invuller stuurt mee welke stand zijn scherm toonde. Zette de eigenaar hem
+       intussen om, dan gaat er niets in: hij beslist eerst opnieuw. Een scherm van
+       voor dit veld stuurt niets mee. */
+    const wijze = isAnoniem(d.inhoud) ? 'anoniem' : 'codenaam';
+    if (data.wijze != null && data.wijze !== wijze)
+      return { status: 409, wijze, error: 'Er is niets verstuurd: dit formulier is intussen omgezet naar ' +
+        (wijze === 'anoniem' ? 'anoniem' : 'invullen op codenaam') + '. Lees de uitleg bovenaan en stuur opnieuw in als u dat wilt.' };
     const vragen = (d.inhoud && d.inhoud.vragen) || [];
     const bron = Array.isArray(data.antwoorden) ? data.antwoorden : [];
     // per vraag het antwoord in de vorm van die vraag; wat niet past wordt
@@ -68,7 +82,7 @@ module.exports = ({ save }, basis) => {
     if (!alle[d.id]) alle[d.id] = {};
     if (!mijn && Object.keys(alle[d.id]).length >= MAX_INZENDINGEN)
       return { status: 409, error: 'Dit formulier zit vol (' + MAX_INZENDINGEN + ' inzendingen).' };
-    alle[d.id][key] = { om: nu(), antwoorden };
+    alle[d.id][key] = { om: nu(), antwoorden, anoniem: isAnoniem(d.inhoud) };
     save();
     return { status: 200, ok: true, vervangen: !!mijn, aantal: Object.keys(alle[d.id]).length };
   }
@@ -80,9 +94,10 @@ module.exports = ({ save }, basis) => {
     if (!magSchrijven(d, key, kring)) return { status: 403, error: 'De uitslag is voor wie het formulier beheert.' };
     const inzendingen = Object.entries(bak()[d.id] || {});
     const vragen = (d.inhoud && d.inhoud.vragen) || [];
-    const anoniem = (d.inhoud && d.inhoud.wijze) === 'anoniem';
+    const anoniem = isAnoniem(d.inhoud);
+    const zonderNaam = (z) => anoniem || z.anoniem === true;
     const per = vragen.map((v, i) => {
-      const antw = inzendingen.map(([wie, z]) => ({ wie, a: (z.antwoorden || [])[i] }));
+      const antw = inzendingen.map(([wie, z]) => ({ wie, stil: zonderNaam(z), a: (z.antwoorden || [])[i] }));
       if (v.soort === 'keuze') {
         const telling = (v.opties || []).map(o => ({ optie: o, aantal: 0 }));
         for (const x of antw) if (x.a != null && telling[x.a]) telling[x.a].aantal++;
@@ -95,15 +110,33 @@ module.exports = ({ save }, basis) => {
           ? Math.round(nrs.reduce((s, n) => s + n, 0) / nrs.length * 10) / 10 : null;
         return { tekst: v.tekst, soort: 'schaal', gemiddelde, telling };
       }
+      const teksten = antw.filter(x => String(x.a || '').trim());
       return { tekst: v.tekst, soort: 'open',
-        teksten: antw.filter(x => String(x.a || '').trim())
-          .map(x => anoniem ? { tekst: x.a } : { van: naamVan(x.wie), tekst: x.a }) };
+        teksten: teksten.filter(x => !x.stil).map(x => ({ van: naamVan(x.wie), tekst: x.a }))
+          .concat(teksten.filter(x => x.stil).map(x => x.a).sort().map(tekst => ({ tekst }))) };
     });
     return { status: 200, wijze: anoniem ? 'anoniem' : 'codenaam', aantal: inzendingen.length,
       dicht: !!(d.inhoud && d.inhoud.dicht), vragen: per,
+      anoniem: inzendingen.filter(([, z]) => zonderNaam(z)).length,
       // bij codenaam ziet de beheerder wie er invulde; bij anoniem bewust niet
-      wie: anoniem ? undefined : inzendingen.map(([k, z]) => ({ van: naamVan(k), om: z.om })) };
+      wie: anoniem ? undefined
+        : inzendingen.filter(([, z]) => !zonderNaam(z)).map(([k, z]) => ({ van: naamVan(k), om: z.om })) };
   }
 
   return { officeVul: vul, officeUitslag: uitslag };
 };
+
+/* Inzendingen van voor 22 december 2026 dragen die stand nog niet
+   (../../opzet/stemgeheim-overgang.js). Stond hun formulier ooit op anoniem, voor
+   zover de bewaarde versies dat nog weten, dan zijn ze anoniem. */
+function zonderStand(antwoorden, data) {
+  const docs = new Map(Object.values(data.officeDocs || {}).map(d => [d.id, d])), uit = [];
+  for (const [did, rijen] of Object.entries(antwoorden)) {
+    const d = docs.get(did);
+    if (!d || ![d.inhoud, ...(d.versies || []).map(v => v.inhoud)].some(isAnoniem)) continue;
+    uit.push(...Object.values(rijen).filter(z => z && z.anoniem === undefined));
+  }
+  return uit;
+}
+module.exports.nodig = (antwoorden, data) => zonderStand(antwoorden, data).length > 0;
+module.exports.zetOm = (antwoorden, merk, data) => { for (const z of zonderStand(antwoorden, data)) z.anoniem = true; };

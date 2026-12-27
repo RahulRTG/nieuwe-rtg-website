@@ -13,30 +13,27 @@
       telt, laat het register meebewegen met wie er later vertrok.
    2. EEN EINDSTAND VERANDERT NOOIT. Heropenen maakt een nieuwe ronde; de oude
       blijft staan met haar uitslag, haar eindstand en haar terugkoppeling.
-   3. EEN STEM STAAT NIET IN DE TIJDLIJN. De keten zegt DAT er gestemd is, niet
-      wie of wat -- anders is het geheim van de stem een kwestie van wie de
-      opslag mag lezen.
+   3. EEN STEM STAAT NIET IN DE TIJDLIJN. De keten zegt DAT er gestemd is en op
+      welke dag, niet wie of wat (./tijdlijn.js). De stem ligt los van de
+      mens in ./stembus.js.
 
    Deze module controleert de STAND en muteert; wie iets mag (lid, opener,
    beheerder) toetst ./index.js, want daarvoor is het genootschap nodig. Ze legt
-   zelf niets vast. */
+   niets vast. */
 'use strict';
 
 const keten = require('../../lib/keten');
+const { dag } = require('../../lib/burgerpad');
 const S = require('./standen');
+const { maakBeraadlijn } = require('./tijdlijn');
 
-function maakSchrijver({ nu }) {
-  const iso = () => new Date(nu()).toISOString();
-
-  function noteer(b, regel) {
-    keten.noteerIn(b.tijdlijn, Object.assign({ at: iso() }, regel), 0);
-  }
-
+function maakSchrijver({ nu, stembus }) {
+  const { iso, noteer, noteerStil } = maakBeraadlijn({ nu });
   const huidige = (b) => b.rondes[b.rondes.length - 1];
 
   function legeRonde(nr, quorum) {
     return { nr, stand: 'open', geopend: iso(), inbreng: [], bezwaren: [], openPunten: [],
-      voorstel: null, voorstelBevroren: null, quorum, stemmen: {}, uitslag: null, eindstand: null,
+      voorstel: null, voorstelBevroren: null, quorum, ...stembus.leeg(), uitslag: null, eindstand: null,
       terugkoppeling: {}, volgnr: 0 };
   }
 
@@ -90,7 +87,7 @@ function maakSchrijver({ nu }) {
     noteer(b, { wat: 'voorstel', ronde: r.nr, versie, door, stemmenTerug: terug });
     r.voorstel = { versie, tekst, door, at: iso() };
     r.voorstelBevroren = null;
-    r.stemmen = {};
+    Object.assign(r, stembus.leeg());
     r.stand = 'voorstel';
     return { ok: true, versie, stemmenTerug: terug };
   }
@@ -120,21 +117,22 @@ function maakSchrijver({ nu }) {
     if (!r.voorstel || r.voorstelBevroren !== hashVoorstel(r.voorstel)) {
       return { status: 409, error: 'Het voorstel klopt niet met wat er bevroren werd; er wordt niet gestemd.' };
     }
-    const was = r.stemmen[door] || null;
-    if (was === keuze) return { ok: true, herhaling: true };
-    noteer(b, { wat: was ? 'stem-gewijzigd' : 'gestemd', ronde: r.nr });
-    r.stemmen[door] = keuze;
+    const s = stembus.weeg(b, r, door, keuze);
+    if (s.error || s.herhaling) return s;
+    noteerStil(b, { wat: s.was ? 'stem-gewijzigd' : 'gestemd', ronde: r.nr, at: dag(nu()) });
+    s.leg();
     return { ok: true };
   }
 
   function ontvangersVan(r) {
     const s = new Set(items(r).map(x => x.vanKey));
-    for (const k of Object.keys(r.stemmen)) s.add(k);
+    for (const k of stembus.stemmers(r)) s.add(k);
     return [...s];
   }
 
   function zetEind(b, r, eind) {
     noteer(b, { wat: 'eindstand', ronde: r.nr, stand: eind.stand, door: eind.door });
+    stembus.ordenStembus(r);
     r.eindstand = eind;
     r.stand = 'besloten';
     r.terugkoppeling = {};
@@ -146,6 +144,7 @@ function maakSchrijver({ nu }) {
   function sluit(b, door, toelichting) {
     const r = huidige(b);
     if (r.stand !== 'stemmen') return { status: 409, error: 'Er wordt niet gestemd. Zet het voorstel eerst naar stemmen, of trek het beraad in.' };
+    stembus.recht(b, r);
     const tel = { voor: 0, tegen: 0, onthouding: 0 };
     for (const k of Object.values(r.stemmen)) tel[k]++;
     const uitgebracht = tel.voor + tel.tegen + tel.onthouding;
@@ -160,6 +159,7 @@ function maakSchrijver({ nu }) {
     const r = huidige(b);
     if (r.stand === 'besloten') return { status: 409, error: 'Deze ronde is al besloten.' };
     if (String(toelichting || '').length < 10) return { status: 400, error: 'Zeg in minstens tien tekens waarom het beraad stopt; wie meedeed, hoort het te begrijpen.' };
+    stembus.recht(b, r);
     return zetEind(b, r, { stand: 'ingetrokken', toelichting, door, at: iso() });
   }
 
@@ -181,7 +181,7 @@ function maakSchrijver({ nu }) {
       if (nr != null && r.nr !== nr) continue;
       const t = r.terugkoppeling && r.terugkoppeling[key];
       if (!t || S.TREDEN.indexOf(t) >= S.TREDEN.indexOf(naar)) continue;
-      noteer(b, { wat: 'terugkoppeling', ronde: r.nr, naar });
+      noteerStil(b, { wat: 'terugkoppeling', ronde: r.nr, naar });
       r.terugkoppeling[key] = naar;
       bewogen++;
     }

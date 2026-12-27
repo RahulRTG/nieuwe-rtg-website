@@ -11,6 +11,7 @@ const { hoortBij, beoordeel } = require('./lib/productie-oordeel');
 const schermBewijs = require('./lib/schermsuite-bewijs');
 const { bewijsBronnen } = require('./lib/productie-vrijgave');
 const externBewijs = require('../server/config/external-release');
+const { handtekeningen } = require('./lib/ankerstand');
 
 const ROOT = path.join(__dirname, '..');
 const DOEL = path.join(ROOT, '.release', 'productie-status.json');
@@ -60,7 +61,9 @@ function maak(root = ROOT, artifactSoort = 'oci') {
       catch (e) { return null; } })(),
     PRODUCTION_STATUS: oordeel.status, blokkades: oordeel.blokkades, bronnen,
     externeVrijgave: externBewijs.samenvatting(invoer.externControle),
-    kandidaatVrijgave: invoer.kandidaatControle
+    kandidaatVrijgave: invoer.kandidaatControle,
+    // Geen blokkade: een rol met een anker werkt. Wel in het rapport, want het is een gat.
+    handtekeningen: handtekeningen(root)
   };
   rapport.bewijsSha256 = crypto.createHash('sha256').update(JSON.stringify(rapport)).digest('hex');
   return rapport;
@@ -83,6 +86,9 @@ if (require.main === module) {
     console.log('Commit: ' + (rapport.commit || 'onbekend'));
     console.log('Bewijs SHA-256: ' + rapport.bewijsSha256);
     for (const b of rapport.blokkades) console.error('✗ ' + b);
+    // Een anker dat niet deugt, houdt elke vrijgave tegen; hier staat dan welk bestand het is.
+    if (rapport.handtekeningen.fout) console.error('✗ ' + rapport.handtekeningen.fout);
+    if (rapport.handtekeningen.gat) console.log('LET OP: ' + rapport.handtekeningen.gat + '.');
     if (rapport.PRODUCTION_STATUS === 'READY_ZONDER_RAIL')
       console.log('Beperkte release: geen kaartrail. Promotie vraagt RTG_PROMOTION_CONFIRM=PROMOVEER-ZONDER-RAIL-<commit12>.');
     if (!['READY', 'READY_ZONDER_RAIL'].includes(rapport.PRODUCTION_STATUS)) process.exitCode = 1;

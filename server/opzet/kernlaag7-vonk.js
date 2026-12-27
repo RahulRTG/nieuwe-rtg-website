@@ -10,6 +10,7 @@ module.exports = function bindVonk(kern, hulp) {
     keyVanCodenaam, haversine, etaMinutes, reserveerTafel: kern.ervaringReservering?.reserveerTafel,
     pay: kern.pay, notify, sseToCustomer, sseToOffice,
     connectionBlocking: kern.connectionBlocking, media,
-    connectionMediaTicketSecret: process.env.RTG_ENC_KEY
+    // een doelsleutel en nooit RTG_ENC_KEY: een ticket gaat naar de browser (zie media/montage.js)
+    connectionMediaTicketSecret: accounts.sleutelVoor('connection-media-ticket')
   }));
 };

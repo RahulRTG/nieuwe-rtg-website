@@ -585,6 +585,17 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Deze toetsen draaien hun onderwerp in een kindproces, met een eigen omgeving
+  // en sleutelring. De heuristiek ziet dan geen module of alleen de liegpoort.
+  ['haal.test.js', ['server/lib/haal.js']],
+  ['kluis-ring.test.js', ['server/kluis.js']],
+  ['kluisring-dicht.test.js', ['server/accounts/ringbestand.js']],
+  ['imap-plat.test.js', ['server/imap-server.js']],
+  ['nood.test.js', ['server/nood.js']],
+  ['opslagsleutel-start.test.js', ['server/db/geheugen-kluis.js']],
+  ['tls-deuren.test.js', ['server/lib/tls-beleid.js']],
+  ['tls-eigen-lijn.test.js', ['server/lib/tls-beleid.js']],
+  ['tls-uitgaand.test.js', ['server/lib/tls-beleid.js']],
   // Werk OS-gatenlijst, punt 1: een andere werkruimte probeert facturen te
   // bereiken. Het onderwerp is de werkruimtegrens in `vind`.
   ['werkos-factuur-idor.test.js', ['server/bedrijf/ondernemen-factuur.js']],
@@ -1519,6 +1530,9 @@ const EIGEN_MODULE = new Map([
    Elke reden noemt hoeveel mutaties er zijn geprobeerd, want een reden zonder
    poging is een vermoeden. */
 const GEEN_BRONMUTATIE = new Map([
+  /* Het onderwerp is een shellscript, en de operatoren kennen alleen JavaScript. Op
+     27 december 2026 met de hand gemuteerd en teruggezet. */
+  ['livebeheer.test.js', 'scripts/docker/live.sh is een shellscript; ieder script toelaten bij `beheer` laat toets 2 zakken, de opdracht stop-app hernoemen laat 3 en 4 zakken'],
   /* Presentatiecontracten lezen vooral letterlijke DOM-, CSS- en eigenaarregels.
      De generieke rekenoperatoren raakten die contracten niet. Op 5 november
      2026 zijn daarom elf gerichte handmutaties uitgevoerd en teruggezet; elke

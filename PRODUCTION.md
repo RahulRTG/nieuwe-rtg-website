@@ -25,7 +25,7 @@ volledig afgescheiden, vluchtige omgeving. De stagingrepetitie bindt alleen aan
 loopback, gebruikt synthetische data en verwijdert de tijdelijke omgeving.
 
 De knop voert bewust geen echte uitrol uit. Ook READY is nog geen toestemming:
-`npm run deploy:productie` eist daarnaast een afzonderlijke Ed25519-getekende
+`npm run deploy:productie` eist daarnaast een afzonderlijk getekende
 promotie door de release-authority, gebonden aan dezelfde commit, twee image-
 digests en alle bewijsbytes. Een domein, mailroute, betaalrail, juridische
 vrijgave of persoonsgegevens worden nooit door software verzonnen.
@@ -156,16 +156,16 @@ logboeken, energie-instellingen): `scripts/mac/LEESMIJ.md`. Weghalen kan met
 | Variabele | Waarom |
 |---|---|
 | `NODE_ENV=production` | Zet demo uit, https-redirect + HSTS aan |
-| `RTG_ENC_KEY` | Versleuteling-at-rest. 64 hex-tekens (`openssl rand -hex 32`). **Zonder dit weigert iedere productiestart; er is geen plaintext-override.** |
-| `RTG_VAULT_KEY` | De sleutel van de identiteitskluis (echte naam, e-mail, telefoon). 64 hex-tekens. **Zonder dit weigert de start.** Staat hij niet in de omgeving, dan maakt de server hem als bestand `vault.key` in de datamap — naast `rtg.db`. Wie die map steelt heeft dan de data én de sleutel, en zijn de codenamen weer namen. Hoort uit een secrets manager te komen |
-| `RTG_SECRET_KEY` | Ondertekent de sessietokens. 64 hex-tekens. **Zonder dit weigert de start**, om dezelfde reden: anders komt `secret.key` naast de database te liggen, en kan wie hem heeft zelf geldige sessies maken |
+| `RTG_ENC_KEY` | Versleuteling-at-rest. 64 hex-tekens (`openssl rand -hex 32`). **Zonder dit weigert iedere productiestart, en korter dan 32 tekens ook; er is geen plaintext-override.** Vervangen kan alleen met de oude sleutel in `RTG_ENC_RING`, en overzetten gaat met `npm run opslagsleutel`: zie `DATALEK.md`, stap 1 |
+| `RTG_VAULT_KEY` | De sleutel van de identiteitskluis (echte naam, e-mail, telefoon). 64 hex-tekens. **Zonder dit weigert de start.** Staat hij niet in de omgeving, dan maakt de server hem als bestand `vault.key` in de datamap — naast `rtg.db`. Wie die map steelt heeft dan de data én de sleutel, en zijn de codenamen weer namen. Hoort uit een secrets manager te komen. **Vervang deze waarde nooit**: inloggen op e-mail en telefoon hangt eraan. Een nieuwe sleutel komt ernaast met `npm run kluisbeheer -- --roteer` |
+| `RTG_SECRET_KEY` | Ondertekent de sessietokens. 64 hex-tekens. **Zonder dit weigert de start**, om dezelfde reden: anders komt `secret.key` naast de database te liggen, en kan wie hem heeft zelf geldige sessies maken. Na een andere sleutel moet `npm run sessiesleutel -- --afronden` draaien, anders staan nieuwe aanvragen dicht en lopen kantoorsessies door: zie `DATALEK.md`, stap 1 |
 | `OFFICE_CODE` | **Niet meer nodig** (4 oktober 2026): in productie opent de gedeelde kantoorcode niets (B10) en koppelen vraagt een eigen passkey (B24). Gezet = genegeerd, met een regel in het opstartlog |
-| `DATABASE_URL` | PostgreSQL voor gedeelde, multi-instance data. De app kan lokaal op SQLite proefdraaien, maar **go-live weigert zonder PostgreSQL** |
+| `DATABASE_URL` | PostgreSQL voor gedeelde, multi-instance data. De app kan lokaal op SQLite proefdraaien, maar **go-live weigert zonder PostgreSQL**. Op een andere machine hoort `sslmode=verify-full&sslrootcert=/pad/ca.pem` erbij; `&tlsbeleid=hybride` weigert elke verbinding zonder hybride sleuteluitwisseling. Zonder die laatste kiest de driver hybride als de server het kan en meldt hij een klassieke lijn in het log (de meegeleverde `postgres:16` kan het niet; hij staat op het interne netwerk). De driver logt in productie alleen in met SCRAM-SHA-256 en laat zich niet naar md5 of klare tekst sturen; een rol met een md5-wachtwoord krijgt eerst een nieuw wachtwoord (`password_encryption=scram-sha-256`), of staat met `&require_auth=md5` in de URL en in het opstartlog |
 | `APP_URL` | Vast publiek HTTPS-adres voor herstel-, uitnodigings- en bevestigingslinks. **Zonder dit weigert productie; de Host-kop is nooit een veilige bron.** |
-| `REDIS_URL` | Gedeelde realtime-bus, intrekking en atomische RTG-PIN-antifraudegrenzen. **Go-live weigert zonder Redis** |
+| `REDIS_URL` | Gedeelde realtime-bus, intrekking en atomische RTG-PIN-antifraudegrenzen. **Go-live weigert zonder Redis.** Op een andere machine hoort `rediss://` met een wachtwoord; productie start anders niet |
 | `ERR_WEBHOOK_URL` | Beproefde externe alarmering voor fouten, SLO, journaalketen en canary. **Publieke productie weigert zonder deze uitgang.** |
 | `RTG_PIN_ENTERPRISE=1` | Laat productie fail-closed weigeren wanneer `REDIS_URL` ontbreekt; aanbevolen voor iedere publieke livegang |
-| `RTG_TLS=1` | De app termineert **zelf** TLS/HTTPS op Node's tls-stack (HTTP/2 + HTTP/1.1-terugval via ALPN, TLS 1.2 als vloer, harde ciphers) — een aparte reverse proxy voor TLS is dan niet meer nodig. Zonder cert maakt ze een self-signed voor local |
+| `RTG_TLS=1` | De app termineert **zelf** TLS/HTTPS op Node's tls-stack (HTTP/2 + HTTP/1.1-terugval via ALPN, TLS 1.3 als vloer, een hybride sleuteluitwisseling voor elke client die dat kan) — een aparte reverse proxy voor TLS is dan niet meer nodig. Zonder cert maakt ze een self-signed voor local |
 | `RTG_ACME=1` + `RTG_TLS_DOMAIN` + `RTG_TLS_EMAIL` | Met `RTG_TLS=1`: de app haalt en vernieuwt **zelf** een echt Let's Encrypt-certificaat (eigen ACME-client, HTTP-01 op poort 80, live cert-herlaad zonder herstart). `RTG_ACME_STAGING=1` om eerst tegen de staging-CA te oefenen |
 
 Aanbevolen: `ERR_WEBHOOK_URL` (externe alarmering) en SMTP (`SMTP_URL`). Voor
@@ -214,10 +214,41 @@ De app kan HTTPS zelf termineren, zonder nginx/Caddy ervoor:
 
 Het sleutelmateriaal (self-signed cert, ACME-accountsleutel, opgehaalde certificaten) staat onder `<datamap>/tls/` en wordt nooit gecommit. Een reverse proxy/CDN (Cloudflare) ervoor mag nog steeds — dan laat je `RTG_TLS` uit en blijft `trust proxy` de bron van waarheid voor `X-Forwarded-Proto`.
 
+**Welke sleutels er worden uitgewisseld.** Het beleid staat op één plek
+(`server/lib/tls-beleid.js`, instellingen in `.env.example`). Standaard is TLS 1.3
+de vloer en krijgt elke client die het kan de hybride groep X25519MLKEM768: wie
+dat verkeer nu opneemt, moet later zowel de kromme als ML-KEM breken om het te
+lezen. In productie start de server niet op een Node die die groep niet kent,
+tenzij iemand bewust `RTG_TLS_BELEID=klassiek` heeft gezet.
+
+Twee grenzen, en die staan hier omdat het beleid ze niet kan oplossen:
+
+- **Het geldt alleen waar de app zelf TLS spreekt.** Handelt een tunnel, een CDN of
+  een eigen proxy de TLS af, dan bepaalt die wat een bezoeker krijgt en zegt
+  `RTG_TLS_BELEID` niets. Dan is alleen de publieke proef een antwoord:
+  `node scripts/publieke-tls-proef.js https://jouwdomein`.
+- **Het certificaat blijft klassiek.** Het bewijs dat een bezoeker met deze server
+  praat, is een gewone WebPKI-handtekening. Die houdt vandaag een vervalser tegen,
+  niet een toekomstige aanvaller met een kwantumcomputer. Voor opgenomen verkeer
+  maakt dat niet uit; daar beslist de sleuteluitwisseling.
+
+De proef doet daarom twee handdrukken: een gewone, en een die alleen hybride
+groepen aanbiedt. Lukt de tweede niet, dan zakt hij op `RTG_TLS_KWANTUM`. Kan de
+Node waarop hij draait het zelf niet, dan op `RTG_TLS_KWANTUM_ONMEETBAAR`: werk
+dan die Node bij (OpenSSL 3.5 of nieuwer), want over de rand is er dan niets
+gezegd. `live:deploy` draait hem na de wissel met de Node van de host, en
+`live:check` kijkt vooraf of die het kan.
+
+Techniekcontrole **TLS-01** op het backoffice-statusbord laat zien wat er is
+ingesteld: het beleid, de vloer en of deze Node de groep kent. Een versoepeling
+blijft daar staan, ook als het opstartlog al weg is. Staat TLS voor de app, dan zegt
+hij dat hij de voordeur niet kent; dat is dus geen meting van de rand.
+
 ### Backup en herstel (oefen dit, geloof het niet)
 
 De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
-`RTG_BACKUP_DIR` ook een kopie op een tweede schijf. Meegekopieerd worden
+`RTG_BACKUP_DIR` ook een kopie op een tweede schijf (zie de waarschuwing
+hieronder). Meegekopieerd worden
 `db.json`, `rtg.db`, `store.db`, `grootboek.db` en de overige bestanden uit
 `server/opzet/backup-lijst.js`. SQLite maakt per database een zelfstandige
 snapshot via zijn online backup-API, met een integriteitscontrole. Er staat
@@ -235,18 +266,43 @@ transactie over alle databases, PostgreSQL en bestandsopslag.
 **De sleutels zitten NIET in de backup, en dat hoort zo.** `vault.key` en
 `secret.key` staan er bewust buiten: zou de sleutel in dezelfde backup zitten,
 dan opent een gestolen backup zichzelf. Dat betekent wel dat de backup in zijn
-eentje waardeloos is. Bewaar `RTG_VAULT_KEY` en `RTG_SECRET_KEY` in een
+eentje waardeloos is. Bewaar `RTG_ENC_KEY`, `RTG_VAULT_KEY` (met de kluisring
+`vault.ring`, als er ooit geroteerd is) en `RTG_SECRET_KEY` in een
 secrets manager, met een tweede kopie ergens waar je erbij kunt als die
 secrets manager onbereikbaar is. Zonder die sleutels krijg je na een herstel
-wel alle accounts terug, maar geen enkele naam: die blijven versleuteld.
+wel alle accounts terug, maar geen enkele naam: die blijven versleuteld. In de
+Docker-livegang maakt `npm run live:sleutelset` een verzegelde kopie van alles
+wat een nieuwe server nodig heeft; die hoort nooit bij de back-ups te liggen.
+**Bewaar ook elke vervangen sleutel, offline.** Een back-up houdt de sleutel van
+zijn dag. Een back-up van voor een wissel zet je terug met de oude opslagsleutel
+in `RTG_ENC_RING`.
+
+**`RTG_BACKUP_DIR` is geen kopie voor buiten de deur.** De dagmap gaat er bestand
+voor bestand heen, zonder envelop eromheen. Wat door de kluis gaat blijft
+versleuteld; de rest is leesbaar voor wie de schijf heeft, zoals codenamen,
+gebruikersnamen en wachtwoordhashes (README, "Wat leesbaar op schijf blijft"). RTG
+ruimt die kopieën ook nooit op. Gebruik hem dus alleen op een schijf die zelf
+versleuteld is (FileVault, LUKS) en ruim zelf op. De productiestart zegt dit ook in
+het log. Voor een kopie buiten de deur is er de back-upcontainer hieronder, met de
+hybride envelop om de hele set. De native route (`deploy/NATIVE.md`) draait die
+container niet en heeft dus nog geen verzegelde kopie buiten de deur.
 
 In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 
 - een PostgreSQL-dump in custom format en laat `pg_restore --list` hem direct
   valideren;
 - een archief van de laatst atomisch afgeronde app-/mediaback-up;
-- SHA-256-controlesommen over beide artefacten;
+- een kopie van het grootboek van de geldmotor;
+- SHA-256-controlesommen over alle artefacten;
 - retentie van standaard 30 dagen.
+
+In de publieke livegang is elke set daarnaast hybride versleuteld en ondertekend
+(klassiek én post-quantum), controleert elke ronde de kopie op de andere locatie,
+en weigert het herstel alles wat niet onder de vertrouwenskaart van de eigenaar
+valt. Een mislukte of te oude back-up kleurt BAK-02 op het techniekbord rood en
+gaat langs het alarm van RTG Command. De sleutels, de sleutelhouders en de kit
+waarmee een vreemde beheerder zonder RTG kan herstellen, staan in
+`deploy/HERSTELKIT.md`.
 
 De hostbestanden staan standaard in `./backups`. Zet
 `RTG_BACKUP_HOST_DIR=/Volumes/RTG-Backup` (of een andere afzonderlijke schijf)
@@ -262,13 +318,25 @@ nieuwe SQLite-snapshot over een oude database met achtergebleven `-wal`- of
 systemctl stop rtg                      # of: docker compose down
 install -d -m 700 <lege-herstelmap>
 cp -a <datamap>/backups/<datum>/. <lege-herstelmap>/
-export RTG_VAULT_KEY=...  RTG_SECRET_KEY=...   # uit de secrets manager
+export RTG_ENC_KEY=...  RTG_VAULT_KEY=...  RTG_SECRET_KEY=...   # uit de secrets manager
+# Back-up van voor een sleutelwissel: ook RTG_ENC_RING en RTG_VAULT_RING.
 # Configureer RTG_DATA_DIR=<lege-herstelmap> in de gestopte service.
 systemctl start rtg
 ```
 
 Controleer daarna dat een bestaand lid kan inloggen én dat zijn echte naam
 zichtbaar is -- dat tweede bewijst dat de kluis het weer doet.
+
+**De kopie van vóór een upgrade.** De upgradeknop in het kantoor (de zelfzorg)
+zet eerst de hele kast weg als `<datamap>/backups/pre-upgrade-v<schema>-<tijd>.json`,
+met `RTG_ENC_KEY` verzegeld zoals `db.json`. Hij verdwijnt samen met de
+dagback-ups van die dag. Lezen gaat met
+`npm run archief --silent -- <pad van de kopie> > kast.json`; dat bestand is
+leesbaar, dus ruim het daarna op. Terugzetten: volg de stappen hierboven met de
+dagback-up van die dag, haal `store.db` weer uit de herstelmap en zet de kopie
+daar neer als `db.json`, met dezelfde `RTG_ENC_KEY` en `RTG_STORE=sqlite`. De
+server neemt hem dan bij de start over. Met PostgreSQL is de database de
+waarheid en is de kopie er alleen om in te kijken.
 
 `test/backup-sqlite-snapshot.test.js` doorloopt aanmaken, back-uppen, de
 oorspronkelijke datamap verwijderen, terugzetten, een nieuwe app starten en
@@ -310,7 +378,13 @@ om te herstellen -- meestal het langste deel van de keten. Zie `SLO.md`.
 
 **RPO** (hoeveel werk je kwijt bent) volgt uit het back-upritme, niet uit een
 meting: bij een dagelijkse back-up is dat tot 24 uur. Wil je daaronder, dan is
-er vaker back-uppen nodig, of Postgres met point-in-time recovery.
+er vaker back-uppen nodig, of Postgres met point-in-time recovery. In de
+Docker-livegang is dat `RTG_BACKUP_INTERVAL`, en `RTG_BACKUP_RPO_SECONDS` is de
+grens waarboven het alarm gaat.
+
+Voor die livegang is er ook een eigen stopwatch. `npm run live:herstelproef` zet een
+echte set met de echte sleutelhouders terug in een losse database en noteert de duur in
+`.release/herstelproeven.txt`; BAK-02 waarschuwt als de laatste proef te oud is.
 
 ### Laat de log door een PIJP lopen, niet naar een bestand
 
@@ -394,10 +468,12 @@ const srv = ca.geefUitServer({ names: ['zaakdoos.intern'] });   // { certPem, ke
 const cli = ca.geefUitClient({ cn: 'instance-2' });             // clientcert voor mTLS
 ```
 
-De TLS-server zet mTLS aan met `maakServer(app, { cert, key, ca: ca.bundelPem(), requestCert: true })`:
+De TLS-server zet mTLS aan met `maakServer(app, { cert, key, ca: ca.bundelPem(), crl: ca.crlPem(), requestCert: true })`:
 dan vraagt hij het clientcertificaat op en verifieert het tegen onze CA. Intrekken
 kan op serial (`ca.trekIn(serial)`); `ca.crlPem()` geeft de door de CA ondertekende
-CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onder
+CRL. De server leest haar bij de start; na een intrekking begint hij pas met de
+nieuwe lijst als hij opnieuw wordt opgezet. Een herladen certificaat houdt anker,
+lijst en TLS-beleid (`server/lib/tls.js`). De CA-sleutel en de intrekkingslijst staan onder
 `<datamap>/tls/ca/` en worden NOOIT gecommit.
 
 ---
@@ -431,7 +507,8 @@ CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onde
   de andere niet lezen en kloppen de e-mail-login-hash en sessietokens niet.
 - **Data-duurzaamheid** — lokaal wegschrijven gaat atomisch (tmp + rename) én
   duurzaam (`fsync` op bestand en map), plus dagelijkse back-ups met retentie en
-  een tweede-schijf-kopie (`RTG_BACKUP_DIR`). Herstelt automatisch uit de
+  een kopie op een tweede, zelf versleutelde schijf (`RTG_BACKUP_DIR`, zonder
+  envelop en zonder retentie; zie §3). Herstelt automatisch uit de
   nieuwste back-up als het hoofdbestand corrupt is.
 - **Betaal-naad** — `server/betaal.js`: idempotente betalingen (geen
   dubbele afschrijving bij herhaling) en webhook-verificatie met handtekening.
@@ -481,8 +558,10 @@ CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onde
   machine of meer instances (vloot/trio).
 - **Herkomst van het image** — de release-workflow maakt na de push een
   stuklijst (SBOM, CycloneDX 1.5) UIT het gepubliceerde image en bindt die met
-  een Ed25519-handtekening aan het image-digest, het releasebewijs en de commit
-  (`scripts/imageherkomst.js`). Waarom dat nodig was naast `release-bewijs.json`:
+  een handtekening van de bouwrol aan het image-digest, het releasebewijs en de
+  commit (`scripts/imageherkomst.js`). Dat is Ed25519, en Ed25519 én ML-DSA-87
+  zodra die rol een tweede anker heeft (`deploy/TRUST.md`). Waarom dat nodig was
+  naast `release-bewijs.json`:
   dat bewijs hasht de BRON van dit huis, maar een image is meer dan deze
   repository -- uit `node:22-slim` komen ruim honderd deb-pakketten mee die wij
   niet schrijven. Op "zit die kwetsbaarheid in wat jullie draaien?" gaf een
@@ -537,6 +616,7 @@ achter de poortwachter, met Postgres en Redis overal aan.**
    `RTG_VAULT_KEY`, `RTG_SECRET_KEY` (en `RTG_ENC_KEY`) op alle instances
    gelijk zijn, anders kan de ene instance de versleutelde naam/e-mail van de
    andere niet lezen en kloppen e-mail-login-hash en sessietokens niet (zie §4).
+   Dat geldt ook voor `RTG_ENC_RING`, `RTG_VAULT_RING` en `RTG_BEARER_RING`.
    **Ook de mediastore moet gedeeld zijn:** zet `RTG_MEDIA_BACKEND=s3` met
    `RTG_MEDIA_S3_*` (AWS S3, Cloudflare R2, MinIO, Backblaze). Salon-foto's en
    snaps staan dan als losse, versleutelde objecten in gedeelde objectopslag i.p.v.
@@ -645,9 +725,10 @@ dev-lekken, registratie/eigenaar/backoffice werken.
    vorige immutable app- en backupset terug. Readiness accepteert geen
    self-signed certificaat: ook bij de lokale loopbackproef blijven APP_URL,
    SNI, hostnamecontrole en de publieke trustketen leidend. `npm run live:probe`
-   meet daarna via echte DNS de certificaatketen/SAN/looptijd, HSTS en de
-   padbehoudende HTTP→HTTPS-redirect en bewaart
-   `.release/publieke-tls-bewijs.json`; vervolgens lopen veiligheidsrand en SLO.
+   meet daarna via echte DNS de certificaatketen/SAN/looptijd, TLS 1.3 met een
+   hybride sleuteluitwisseling, HSTS en de padbehoudende HTTP→HTTPS-redirect en
+   bewaart `.release/publieke-tls-bewijs.json`; vervolgens lopen veiligheidsrand
+   en SLO.
 
 - [ ] `npm run live:golive` geeft exitcode 0 in de productiecontainer. Op een
       verse host mag de eerste ronde uitsluitend op `RTG_OWNER_BOOTSTRAP`
@@ -669,11 +750,13 @@ dev-lekken, registratie/eigenaar/backoffice werken.
       `keurgolive` ontvangt alleen het gehashte bewijs. Na vier uur of na
       restore/drift moet de ronde opnieuw
 - [ ] `.env` ingevuld; `NODE_ENV=production`; `RTG_ENC_KEY` gezet
-- [ ] Versleuteling in rust bewezen op de echte machine: `node --test test/rust.test.js` is groen. Die test zet gegevens via de gewone endpoints in een server en zoekt daarna de hele datamap byte voor byte af; hij vertrouwt niet op de belofte
+- [ ] Versleuteling in rust bewezen op de echte machine: `node --test test/rust.test.js test/rust-naast.test.js` is groen. Die tests zetten gegevens via de gewone endpoints in een server en zoeken daarna de hele datamap byte voor byte af; ze vertrouwen niet op de belofte. Wat met opzet leesbaar blijft staat in README, "Wat leesbaar op schijf blijft"; versleutel daarom ook de schijf zelf
 - [ ] De sleutels (`RTG_ENC_KEY`, `RTG_VAULT_KEY`, `RTG_SECRET_KEY`) staan als omgevingsvariabele, **niet** in de datamap. Zonder deze regel schrijft de server ze als bestand naast de data, en dan opent een gestolen schijf zichzelf
 - [ ] Weet dat de outbox met een sleutel versleuteld is: mislukte verzendingen teruglezen gaat met `npm run outbox` (met dezelfde `RTG_ENC_KEY`)
+- [ ] Weet dat het archief van afgeronde tickets met een sleutel per regel verzegeld is: teruglezen gaat met `npm run archief` (met dezelfde `RTG_ENC_KEY`). Wat er nog van vóór de sleutel leesbaar lag, wordt bij de eerste dagback-up omgezet; wat niet opengaat staat in het log en in de boekhoud-export
+- [ ] `npm run kluisbeheer` meldt dat de kluis rond is. Staat er nog iets open (een installatie van vóór december 2026 heeft de namen van personeel en de SAML-adressen leesbaar in de database), draai dan `npm run kluisbeheer -- --migreer`, op elke machine waar de app draait. Dat ruimt ook de oude waarden uit de bestanden op; zie SECURITY.md
 - [ ] `DATABASE_URL` gezet, PostgreSQL draait; back-up/restore van de database één keer geoefend
-- [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur
+- [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur, en moet dan zelf TLS 1.3 met X25519MLKEM768 geven
 - [ ] Redis draait; `REDIS_URL` en `RTG_PIN_ENTERPRISE=1` zijn gezet, en een
       startproef zonder Redis is aantoonbaar geblokkeerd
 - [ ] `ERR_WEBHOOK_URL` gezet, en de **zelfproef** op het techniekbord komt
@@ -699,7 +782,7 @@ dev-lekken, registratie/eigenaar/backoffice werken.
       PostgreSQL/Redis-suite zijn zonder fail, skip of todo groen op exact de
       releasecommit; de CI-herkomst bindt deze bewijzen aan beide image-digests
 - [ ] `npm run release:gate:productie` is groen; het CI-imagebewijs, SBOM en de
-      Ed25519-herkomst zijn ongewijzigd en volledig verifieerbaar
+      ondertekende herkomst zijn ongewijzigd en volledig verifieerbaar
 - [ ] `npm run productie:status` meldt exact `PRODUCTION_STATUS=READY` met nul
       blokkades; daarna is een afzonderlijk getekend promotiebesluit gemaakt en
       `npm run promotie:controle` is groen

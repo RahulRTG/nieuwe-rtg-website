@@ -1,16 +1,18 @@
 /* ============================================================================
    WAT EEN LID VAN EEN BERAAD ZIET -- en vooral wat niet (besluit 4, par. 9.1).
 
-   De opslag kent elke stem op sleutel: anders kan een lid zijn stem niet
-   wijzigen en kan niemand twee keer stemmen worden voorkomen. Deze weergave is
-   daarom de GRENS, en ze valt aan de bron van het antwoord, niet op het scherm:
-   wat hier niet uitkomt, krijgt geen lijst, geen export en geen model.
+   De opslag houdt de stem en de stemmer uit elkaar (./stembus.js), maar de server
+   kan ze nog bij elkaar rekenen: anders kan een lid zijn stem niet wijzigen.
+   Deze weergave is daarom de GRENS, en ze valt aan de bron van het antwoord,
+   niet op het scherm: wat hier niet uitkomt, krijgt geen lijst, geen export en
+   geen model.
 
    VIER REGELS:
    1. Een individuele stem ziet alleen wie hem uitbracht (`mijnStem`). Er is
       geen veld dat zegt wie er gestemd heeft, ook niet zonder de keuze erbij.
    2. Tijdens het stemmen geen telling, ook niet het aantal uitgebrachte stemmen.
       Wie de stand voor en na een nieuwe stem ziet, kent die stem (differentie).
+      De stand van de tijdlijn telt de stemregels daarom niet mee.
    3. Na het sluiten de aantallen -- behalve onder MIN_STEMMERS uitgebrachte
       stemmen: dan alleen de eindstand, met de reden waarom er geen getal staat.
    4. Een GEVOELIG beraad (geloof, zorg, alles waarvoor de opener dat vooraf
@@ -27,6 +29,15 @@ const ZICHTBAARHEID = Object.freeze({
   gevoelig: 'Dit beraad is gevoelig: na het sluiten zie je alleen de uitkomst, nooit aantallen. Wie wat stemde, ziet niemand.'
 });
 
+/* De regels waarvan de inhoud voor elk lid toch al te lezen is. Een stem en een
+   terugkoppeling staan er niet bij: hun aantal is het aantal stemmers. Ook uit de
+   top is dat niet te halen; ze dragen een zout (./ronde.js). */
+const REGELS = new Set(['geopend', ...Object.keys(S.SOORTEN), 'ingetrokken', 'voorstel', 'naar-stemmen', 'eindstand', 'heropend']);
+const tijdlijnStand = (regels) => {
+  const zichtbaar = regels.filter(x => REGELS.has(x.wat));
+  return { regels: zichtbaar.length, top: zichtbaar.length ? zichtbaar[0].hash : null };
+};
+
 function uitslagZicht(b, r) {
   if (r.stand !== 'besloten' || !r.uitslag) return null;
   if (b.gevoelig) return { getoond: false, reden: 'gevoelig', uitleg: ZICHTBAARHEID.gevoelig };
@@ -39,7 +50,7 @@ function uitslagZicht(b, r) {
     quorum: u.quorum };
 }
 
-function maakZicht({ codenaamVan }) {
+function maakZicht({ codenaamVan, stembus }) {
   const naam = (k) => { try { return codenaamVan(k); } catch (e) { return null; } };
 
   function item(x, key) {
@@ -59,7 +70,7 @@ function maakZicht({ codenaamVan }) {
       voorstel: r.voorstel ? { versie: r.voorstel.versie, tekst: r.voorstel.tekst, door: naam(r.voorstel.door),
         at: r.voorstel.at } : null,
       bevroren: !!r.voorstelBevroren,
-      mijnStem: r.stemmen[key] || null,
+      mijnStem: stembus.van(b, r, key),
       uitslag: uitslagZicht(b, r),
       eindstand: r.eindstand ? { stand: r.eindstand.stand, toelichting: r.eindstand.toelichting,
         door: naam(r.eindstand.door), at: r.eindstand.at } : null,
@@ -73,7 +84,7 @@ function maakZicht({ codenaamVan }) {
       door: naam(b.door), vanMij: b.door === key, at: b.at, gevoelig: !!b.gevoelig,
       zichtbaarheid: b.gevoelig ? ZICHTBAARHEID.gevoelig : ZICHTBAARHEID.gewoon,
       rondes: b.rondes.map(r => ronde(b, r, key)),
-      tijdlijn: { regels: b.tijdlijn.length, top: b.tijdlijn.length ? b.tijdlijn[0].hash : null }
+      tijdlijn: tijdlijnStand(b.tijdlijn)
     }, extra || {});
   }
 

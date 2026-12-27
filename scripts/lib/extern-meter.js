@@ -31,7 +31,7 @@ function configuratie(env, root) {
   if (!version) return { open: 'RTG_EVIDENCE_RUNNER_TRUST_VERSION ontbreekt' };
   try {
     const sleutel = runnerTrust.laad(root, version);
-    return { url:u.href, token, key:sleutel.key, sleutelSha256:sleutel.sha256,
+    return { url:u.href, token, anker:sleutel.anker, sleutelSha256:sleutel.sha256,
       runnerTrustVersion:sleutel.version };
   } catch (e) { return { fout:String(e.message || e) }; }
 }
@@ -50,7 +50,7 @@ async function httpAanroep(cfg, verzoek, opties) {
   try { return r.json(); } catch (e) { throw new Error('de externe meetrunner gaf geen geldige JSON'); }
 }
 
-function verifieer(antwoord, verwacht, sleutel, nu) {
+function verifieer(antwoord, verwacht, anker, nu) {
   if (!antwoord || typeof antwoord !== 'object' || Array.isArray(antwoord))
     throw new Error('de externe meting ontbreekt');
   const handtekening = String(antwoord.signature || '');
@@ -62,7 +62,7 @@ function verifieer(antwoord, verwacht, sleutel, nu) {
      coderen en het via de foutmelding duurzaam laten opslaan. */
   if (vreemd.length) throw new Error('de externe meting bevat onbekende velden');
   const ongetekend = { ...antwoord }; delete ongetekend.signature;
-  if (!runnerTrust.verifieer(ongetekend, handtekening, sleutel))
+  if (!runnerTrust.verifieer(ongetekend, handtekening, anker))
     throw new Error('de handtekening van de externe meting klopt niet');
   if (ongetekend.format !== FORMAAT || ongetekend.control !== verwacht.control ||
       ongetekend.runnerTrustVersion !== verwacht.runnerTrustVersion ||
@@ -93,7 +93,7 @@ async function meet(control, input, opties) {
     try {
       const key = crypto.createPublicKey(opties.runnerPublicKey);
       if (key.asymmetricKeyType !== 'ed25519') throw new Error('geen Ed25519');
-      cfg = { key, sleutelSha256: sha256(Buffer.from(String(opties.runnerPublicKey))),
+      cfg = { anker:key, sleutelSha256: sha256(Buffer.from(String(opties.runnerPublicKey))),
         runnerTrustVersion:String(opties.runnerTrustVersion || 'v1') };
       runnerTrust.keurVersie(cfg.runnerTrustVersion);
     } catch (e) { return { stand: 'FAIL', redenen: ['de geïnjecteerde runnersleutel is ongeldig'] }; }
@@ -117,7 +117,7 @@ async function meet(control, input, opties) {
     const antwoord = opties.runnerCall
       ? await opties.runnerCall(verzoek)
       : await httpAanroep(cfg, verzoek, opties);
-    const gemeten = verifieer(antwoord, verzoek, cfg.key, nu());
+    const gemeten = verifieer(antwoord, verzoek, cfg.anker, nu());
     return { stand: 'OK', meting: gemeten, runnerTrustVersion:cfg.runnerTrustVersion,
       runnerKeySha256: cfg.sleutelSha256,
       responseSha256: sha256(Buffer.from(canon(gemeten))) };

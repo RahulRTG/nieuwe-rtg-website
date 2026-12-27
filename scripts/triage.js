@@ -43,6 +43,7 @@ function normaliseer(reis) {
   return {
     pad: reis.pad || reis.reis || reis.naam || '?',
     bronlaag: reis.bronlaag || null,
+    sleutels: reis.sleutels === true,
     status: Number(reis.status) || 0,
     fout: String(reis.fout || reis.reden || ''),
     gelukt: typeof reis.gelukt === 'boolean' ? reis.gelukt : (Number(reis.status) >= 200 && Number(reis.status) < 400)
@@ -69,6 +70,23 @@ function duid(reizen) {
   const stuk = r.filter(x => !x.gelukt);
   if (!stuk.length) {
     return { laag: 'geen', terugrollen: false, stuk: 0, totaal: r.length, waarom: 'Alle reizen kwamen door.', doen: 'Niets.' };
+  }
+
+  /* Een rand zonder hybride sleuteluitwisseling is een bevinding en geen storing:
+     de verbinding komt gewoon rond. Ligt er ook iets om, dan gaat dat voor. Anders
+     verdween een grootboek dat niet sluit achter een melding over TLS. */
+  const sleutels = stuk.find(x => x.sleutels);
+  if (sleutels) {
+    const rest = r.filter(x => !x.sleutels);
+    if (rest.some(x => !x.gelukt)) {
+      const u = duid(rest);
+      return Object.assign(u, { waarom: u.waarom + ' Los daarvan: ' + sleutels.fout });
+    }
+    return {
+      laag: 'tls', terugrollen: false, stuk: stuk.length, totaal: r.length,
+      waarom: sleutels.fout + ' De verbinding komt rond, dus bezoekers merken niets; wat nu wordt opgenomen is later wel te openen.',
+      doen: 'Kijk wat er op de publieke naam TLS afhandelt (de app, een proxy, een CDN of een tunnel) en of dat X25519MLKEM768 kent. Het certificaat en de laatste uitrol zijn hier niet de eerste verdachte.'
+    };
   }
 
   const foutTekst = stuk.map(x => x.fout).join(' | ');
@@ -160,7 +178,7 @@ function laagVanTlsBewijs(bewijs) {
   const code = String(bewijs && bewijs.foutcode || '');
   const fout = String(bewijs && bewijs.fout || '');
   if (DNS.test(code + ' ' + fout)) return 'dns';
-  if (/^RTG_TLS_(?:TRUST|HOSTNAME|GELDIGHEID|PROTOCOL)$/.test(code) || TLS.test(fout)) return 'tls';
+  if (/^RTG_TLS_(?:TRUST|HOSTNAME|GELDIGHEID|PROTOCOL|KWANTUM|KWANTUM_ONMEETBAAR)$/.test(code) || TLS.test(fout)) return 'tls';
   if (/^RTG_TLS_(?:HSTS|REDIRECT|ANTWOORD|TIMEOUT)$/.test(code) || VERBINDING.test(fout)) return 'rand';
   /* Een niet-groene route is concrete app-evidence, maar zonder de gewone
      sonde bewijst EEN route nog geen volledige appstoring en dus geen rollback. */
@@ -175,6 +193,7 @@ function voegBewijzenSamen(sonde, tlsBewijs) {
   const reizen = [...monstersUit(sonde)];
   if (tlsBewijs && tlsBewijs.geslaagd === false) {
     reizen.push({ reis: 'publieke-vrijgaveproef', bronlaag: laagVanTlsBewijs(tlsBewijs), status: 0, gelukt: false,
+      sleutels: /^RTG_TLS_KWANTUM/.test(String(tlsBewijs.foutcode || '')),
       reden: String(tlsBewijs.fout || tlsBewijs.foutcode || 'de publieke TLS-vrijgaveproef is geweigerd').slice(0, 500) });
   }
   return reizen;

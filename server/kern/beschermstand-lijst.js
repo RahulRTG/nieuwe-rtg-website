@@ -100,10 +100,11 @@ function onderdelen({ zegel }) {
         'eigen prijs en staat hier niet als geregeld.' },
     { wat: 'sleutels roteren', stand: 'niet',
       hoe: null,
-      nietAfgedwongen: 'er bestaat geen rotatiemechanisme voor secret.key en vault.key. Die ' +
-        'sleutels versleutelen bestaande rijen; roteren betekent alles opnieuw versleutelen, en ' +
-        'dat is een migratie en geen noodhandeling. Grens 6.10 noemt het, deze stand doet het ' +
-        'niet, en dat staat hier zodat niemand denkt van wel.' }
+      nietAfgedwongen: 'deze stand vervangt geen sleutel. Dat kan alleen met de app stil en met de ' +
+        'oude sleutel bewaard, en het is per sleutel anders: npm run opslagsleutel (RTG_ENC_KEY), ' +
+        'npm run kluisbeheer (RTG_VAULT_KEY) en npm run sessiesleutel (RTG_SECRET_KEY). De volgorde ' +
+        'staat in DATALEK.md, stap 1. Grens 6.10 noemt het, deze stand doet het niet, en dat staat ' +
+        'hier zodat niemand denkt van wel.' }
   ];
 }
 

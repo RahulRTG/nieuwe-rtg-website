@@ -37,6 +37,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { extern } = require('../server/lib/haal');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, 'WETBRONNEN.json');
@@ -162,7 +163,7 @@ async function meet(bronnen, haal = standaardHaler) {
 }
 
 async function standaardHaler(url) {
-  const r = await fetch(url, { headers: { 'user-agent': 'rtg-wetwacht', 'accept-language': 'nl' }, redirect: 'follow' });
+  const r = await extern(url, { headers: { 'user-agent': 'rtg-wetwacht', 'accept-language': 'nl' }, redirect: 'follow' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.text();
 }

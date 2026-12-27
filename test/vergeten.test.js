@@ -164,6 +164,11 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
      vakbewijzen gewoon achterlaten zonder dat iets klaagde. */
   await post('/api/vakbewijs/zet', { wat: 'vog', nummer: 'VOG-VERGEET-1', tot: '2030-01-01' }, token);
 
+  /* En SLEUTELWOORDEN, om dezelfde reden: die staan op het kale account-id. */
+  const woorden = await post('/api/sleutelwoorden/zet', { woorden: ['lavendel', 'kompas', 'orkaan', 'veranda'] }, token);
+  assert.equal(woorden.status, 200, 'de sleutelwoorden landen');
+  assert.equal((await post('/api/sleutelwoorden/zet', { woorden: ['tulpen', 'narcis', 'violen', 'distel'] }, tokenB)).status, 200);
+
   await post('/api/fluister', { q: 'plan mijn dag' }, token);
   await post('/api/fluister', { q: 'onthoud dat ik graag bij het raam zit' }, token);
 
@@ -437,6 +442,13 @@ test('de vakbewijzen gaan mee, ook al ziet de bezem ze niet', async () => {
      met het account mee. */
   assert.equal(JSON.stringify(data).includes('VOG-VERGEET-1'), false,
     'en het documentnummer staat nergens meer');
+});
+
+test('de sleutelwoorden gaan mee, en die van een ander blijven', () => {
+  // ook gericht: de rij draagt alleen het account-id als naam, en dat zoekt de bezem niet
+  const rijen = JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8')).sleutelwoorden || {};
+  assert.equal(Object.keys(rijen).length, 1, 'die van het andere lid staan er nog; anders bewijst het volgende niets');
+  assert.equal(String(sleutel).replace('user-', '') in rijen, false, 'er staan geen sleutelwoorden meer van haar');
 });
 
 test('en de bezem over de schijf: geen weesbestanden van dit lid', async () => {

@@ -246,7 +246,7 @@ test('15. pin: zonder Redis een waarschuwing, en enterprise zonder Redis een fou
   assert.deepEqual(kaal.fouten, []);
   assert.ok(heeft(kaal.waarschuwingen, /REDIS_URL niet gezet/));
   assert.ok(heeft(draai(keurPin, { RTG_PIN_ENTERPRISE: '1' }).fouten, /RTG_PIN_ENTERPRISE=1 vereist/));
-  const vol = draai(keurPin, { RTG_PIN_ENTERPRISE: '1', REDIS_URL: 'redis://r' });
+  const vol = draai(keurPin, { RTG_PIN_ENTERPRISE: '1', REDIS_URL: 'redis://redis' });
   assert.deepEqual(vol.fouten, []);
   assert.deepEqual(vol.waarschuwingen, []);
 });

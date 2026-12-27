@@ -11,8 +11,15 @@
  * deploy/evidence-runner-v1.pub onder de te beoordelen releasebron. Rotatie is
  * dus een expliciete bronwijziging en oude dossiers blijven met hun eigen
  * releasecommit en ankerversie reproduceerbaar.
+ *
+ * Een versie kan naast haar Ed25519-anker een ML-DSA-87-anker hebben
+ * (deploy/evidence-runner-v1.mldsa87.pub). Dan tekent de runner met beide, onder
+ * het v3-domein, en telt een handtekening alleen niet. Dat is dezelfde ratel als
+ * bij de releaserollen: heeft een versie er twee, dan is een andere versie met een
+ * anker geen weg terug.
  */
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const path = require('node:path');
 const trust = require('./release-trust');
 const { canon } = require('../kern/bewijsvlak/canon');
@@ -21,6 +28,8 @@ const VERSION = /^v[1-9][0-9]{0,3}$/;
 const MEASUREMENT_FORMAT = 'rtg-external-measurement-v2';
 const REQUEST_FORMAT = 'rtg-external-measurement-request-v2';
 const SIGNATURE_DOMAIN = 'RTG:EXTERNAL-MEASUREMENT:v2';
+const CONTRACT = Object.freeze({ domain:SIGNATURE_DOMAIN, hybride:Object.freeze({ domain:'RTG:EXTERNAL-MEASUREMENT:v3' }) });
+const TWEEDE_ANKER = /^evidence-runner-v[1-9][0-9]{0,3}\.mldsa87\.pub$/;
 
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -38,12 +47,17 @@ function laad(root, version) {
   const versie = keurVersie(version);
   const relatief = relatiefPad(versie);
   let anker;
-  try { anker = trust.readPublic(path.join(root, relatief)); }
-  catch (e) { throw new Error('het gepinde runner-vertrouwensanker ontbreekt of is ongeldig: ' + relatief); }
-  return Object.freeze({ version:versie, relatiefPad:relatief, key:anker.key,
-    bytes:anker.bytes, sha256:sha256(anker.bytes) });
+  try {
+    anker = trust.leesAnker(root, { ...CONTRACT, publicFile:relatief,
+      hybride:{ ...CONTRACT.hybride, publicFile:relatief.replace(/\.pub$/, '.mldsa87.pub') } }, 'RUNNER');
+  } catch (e) { throw new Error('het gepinde runner-vertrouwensanker ontbreekt of is ongeldig: ' + relatief + '. ' + e.message); }
+  if (!anker.hybride && fs.readdirSync(path.join(root, 'deploy')).some(naam => TWEEDE_ANKER.test(naam)))
+    throw new Error('runnerversie ' + versie + ' heeft alleen een Ed25519-anker, terwijl een andere versie er twee heeft; terug kan niet');
+  // Het hele anker, niet de losse sleutel: verifieer() moet weten of er twee nodig zijn.
+  return Object.freeze({ version:versie, relatiefPad:relatief, anker, sha256:anker.sha256 });
 }
 
+// De bytes die een runner met een sleutel tekent; met twee staan ze in keur().
 function payload(measurement) {
   return Buffer.concat([
     Buffer.from(SIGNATURE_DOMAIN + '\0', 'utf8'),
@@ -51,14 +65,10 @@ function payload(measurement) {
   ]);
 }
 
-function verifieer(measurement, signature, key) {
-  try {
-    const publicKey = key && key.type === 'public' ? key : crypto.createPublicKey(key);
-    if (publicKey.asymmetricKeyType !== 'ed25519' ||
-        !/^[A-Za-z0-9+/]{86}==$/.test(String(signature || ''))) return false;
-    const sig = Buffer.from(signature, 'base64');
-    return sig.length === 64 && crypto.verify(null, payload(measurement), publicKey, sig);
-  } catch (e) { return false; }
+/* `anker` komt uit laad(), of is een losse Ed25519-sleutel. Kan deze Node een
+   hybride handtekening niet nakijken, dan gooit dit en is het geen "nee". */
+function verifieer(measurement, signature, anker) {
+  return trust.keur(CONTRACT, Buffer.from(canon(measurement), 'utf8'), signature, anker);
 }
 
 module.exports = { VERSION, MEASUREMENT_FORMAT, REQUEST_FORMAT, SIGNATURE_DOMAIN,

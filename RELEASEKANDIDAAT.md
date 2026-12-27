@@ -60,7 +60,7 @@ Kolommen: **code** / **extern** / **besluit** = JA/NEE; *bewijs* = wat
 | E3 | objectopslag (S3/MinIO/R2 met creds) | NEE | bucket | `server/media/s3.js` |
 | E4 | SMTP + SPF/DKIM/DMARC, bezorgbewijs | NEE | provider/DNS | `server/smtp*.js`, `eigenpost` |
 | E5 | foutalarm `ERR_WEBHOOK_URL`, log-sink | NEE | ontvanger | `foutmelder.js` zelfproef |
-| E6 | back-up tweede schijf + off-site WORM, offline sleutelmedium | NEE | opslag | `backup.sh`, `controle.js:96-118` |
+| E6 | back-up tweede schijf + off-site WORM, sleutelceremonie met minstens drie houders | NEE | opslag, drie mensen | `backup.sh`, `scripts/lib/backup-hostkeuring.js`, `deploy/HERSTELKIT.md` |
 | E7 | rand-DDoS/CDN, TURN (coturn) | NEE | provider/host | `schild.js`, `/api/ice` |
 | E8 | juridische vrijgave, DPIA-beoordeling, verwerkersovereenkomsten | NEE | jurist/FG | `DPIA.md` (fundament), `server/papieren/` |
 | E9 | betaalprovider (in), webhooks, refunds, settlement, reconciliatie | ná B3 JA | merchant-account + sandboxbewijs | Stripe/Mollie/Adyen-code staat, `webhook.js`, `betaalwaarheid/` |
@@ -70,7 +70,7 @@ Kolommen: **code** / **extern** / **besluit** = JA/NEE; *bewijs* = wat
 
 | # | besluit | waarom het blokkeert | opties en technisch gevolg |
 |---|---|---|---|
-| B1 | **De drie releasesleutels en hun bewaarders** (build, extern bewijs, promotie) | zonder `deploy/*.pub` stopt `release-image.yml` bij stap 1; geen image, geen SBOM, geen herkomst, geen kandidaat, geen dossier (`TRUST.md`) | bewaarders aanwijzen, drie Ed25519-paren in hun eigen secret stores, alleen de publieke ankers committen, `RTG_RELEASE_SIGN_KEY` als GitHub-secret. Code: geen. Er is met opzet geen sleutelgenerator |
+| B1 | **De drie releasesleutels en hun bewaarders** (build, extern bewijs, promotie) | zonder `deploy/*.pub` stopt `release-image.yml` bij stap 1; geen image, geen SBOM, geen herkomst, geen kandidaat, geen dossier (`TRUST.md`) | bewaarders aanwijzen, drie Ed25519-paren in hun eigen secret stores, alleen de publieke ankers committen, `RTG_RELEASE_SIGN_KEY` als GitHub-secret. Een tweede paar per rol (ML-DSA-87, `TRUST.md`) blokkeert niet, maar zonder dat tekent een rol met alleen Ed25519; zet u het pas na de eerste uitrol, dan moet het draaiende image opnieuw door de keten. Code: geen. Er is met opzet geen sleutelgenerator |
 | B2 | **Scope V1: met of zonder geld** | `LAUNCH.md` zegt "ga live op trede 0" (zonder geld mag), `LIVEGANG.md` en `productie-oordeel.js:96-124` zeggen dat alleen een release MET echte inkomende én uitgaande rail READY kan zijn — dat spreekt elkaar tegen | (a) V1 mét geld: READY haalbaar, wacht op B3+E9; (b) V1 zonder geld: veilig live met `RTG_BETALEN_UIT=1`, maar `productie:status` blijft BLOCKED tot een latere geldrelease — de poort zelf veranderen is een besluit over de grondwet, niet over code |
 | B3 | **Geldmodel + uitbetaalprovider** | `productie-geld.js:95` zet `uitgaandGeconfigureerd` hard op `false`; `betaal.js:146-150` weigert elke uitbetaling | `LAUNCH.md` (partner is merchant of record, Connect direct charges) en `WAARDE.md`/`GIFT.md` (RTG houdt wallet- en partnersaldo, terugstortbaar = e-geld) trekken elk een andere kant op. Na de keuze is er code: een railadapter, payout-webhook, automatische afstemming |
 | B4 | **Papierwerk: 18 vragen** (juridische naam, KvK, verantwoordelijke, FG, bewaartermijnen…) | vult `VERWERKINGSREGISTER.md` (15 plekken) en `DATALEK.md` (4) | antwoorden via de technische pagina; code: geen |

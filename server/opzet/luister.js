@@ -116,7 +116,7 @@ module.exports = function luister(deps) {
     const domeinen = String(process.env.RTG_TLS_DOMAIN || '').split(',').map(s => s.trim()).filter(Boolean);
     const email = String(process.env.RTG_TLS_EMAIL || '').trim();
     if (domeinen.length && email) {
-      require('../lib/tls-acme').startAcme({ server, domains: domeinen, email, dataDir: DATA_DIR, staging: process.env.RTG_ACME_STAGING === '1', log: (m) => log.info(m) })
+      require('../lib/tls-acme').startAcme({ server, domains: domeinen, email, dataDir: DATA_DIR, staging: process.env.RTG_ACME_STAGING === '1', log: (m) => log.info(m), meldFout: (e) => log.uitzondering(e, { bron: 'acme' }) })
         .then(() => log.info('[tls] ACME actief voor ' + domeinen.join(', ')))
         .catch((e) => log.warn('[tls] ACME-start mislukt; app draait door op het self-signed cert: ' + e.message));
     } else {

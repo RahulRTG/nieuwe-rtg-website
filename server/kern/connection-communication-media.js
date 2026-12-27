@@ -8,8 +8,9 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const TICKET_MS = 2 * 60 * 1000;
 
 module.exports = ({ product, root, media, crypto, ticketSecret, context, isBlocked, limit, save, id, now }) => {
-  const key = crypto.createHash('sha256').update(ticketSecret ? String(ticketSecret) : crypto.randomBytes(32))
-    .update('\0connection-communication').digest();
+  // Een Buffer gaat er rauw in: String() maakt van elke byte buiten UTF-8 hetzelfde vervangteken.
+  const basis = Buffer.isBuffer(ticketSecret) ? ticketSecret : ticketSecret ? String(ticketSecret) : crypto.randomBytes(32);
+  const key = crypto.createHash('sha256').update(basis).update('\0connection-communication').digest();
   function seal(payload) {
     const iv = crypto.randomBytes(12), cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
     const enc = Buffer.concat([cipher.update(JSON.stringify(payload)), cipher.final()]);

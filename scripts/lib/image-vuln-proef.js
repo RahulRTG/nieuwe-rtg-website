@@ -1,6 +1,9 @@
-/* Scan exact het kandidaatimage, niet de werkboom. De releasecommit komt uit
-   /app/release-bewijs.json in datzelfde image; een tag zonder digest is nooit
-   voldoende bewijs. Trivy of Grype is hostgereedschap en geen appdependency. */
+/* Scan exact de twee kandidaatimages, niet de werkboom. De releasecommit komt uit
+   /app/release-bewijs.json in het appimage; een tag zonder digest is nooit
+   voldoende bewijs. Trivy of Grype is hostgereedschap en geen appdependency.
+
+   Het back-upimage hoort erbij: het leest de hele database en tekent de back-up,
+   en in een herstelkit is het de machine waarop alles terugkomt. */
 'use strict';
 
 const cp = require('node:child_process');
@@ -9,6 +12,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const imageHerkomst = require('../imageherkomst');
 const releaseTrust = require('../../server/config/release-trust');
+const { beeldRol } = require('../../server/config/external-machine-evidence');
 const { canon } = require('../../server/kern/bewijsvlak/canon');
 
 const DIGEST = /@sha256:([a-f0-9]{64})$/i;
@@ -16,6 +20,10 @@ const MAX_UIT = 32 * 1024 * 1024;
 const MAX_DB_OUDERDOM_MS = 72 * 3600 * 1000;
 const ROOT = path.join(__dirname, '..', '..');
 const MAX_HERKOMST_BYTES = 1024 * 1024;
+const BEELDEN = Object.freeze([
+  { rol:'app', env:'RTG_CANDIDATE_IMAGE', herkomst:'herkomst.json' },
+  { rol:'backup', env:'RTG_CANDIDATE_BACKUP_IMAGE', herkomst:'herkomst-backup.json' }
+]);
 const sha256 = data => crypto.createHash('sha256').update(data).digest('hex');
 
 function leesRegulier(bestand) {
@@ -37,25 +45,25 @@ function leesRegulier(bestand) {
    Die volledige provenance blijft in het scanverslag, zodat de latere
    releaseverifier de buildhandtekening opnieuw kan controleren zonder de
    evidence-signer als vervangende bron van waarheid te gebruiken. */
-function kandidaatHerkomst({ root = ROOT, document, publicKey, imageDigest, commit, release } = {}) {
+function kandidaatHerkomst({ root = ROOT, rol = 'app', document, publicKey, imageDigest, commit, release } = {}) {
   let bytes = null;
   if (!document) {
-    bytes = leesRegulier(path.join(root, '.release', 'herkomst.json'));
+    bytes = leesRegulier(path.join(root, '.release', BEELDEN.find(b => b.rol === rol).herkomst));
     try { document = JSON.parse(bytes.toString('utf8')); }
     catch (e) { throw new Error('de getekende kandidaatherkomst is onleesbaar'); }
   }
-  let ankerBytes;
-  if (publicKey) ankerBytes = Buffer.from(publicKey);
-  else ankerBytes = releaseTrust.anchors(root).BUILD.bytes;
+  const anker = publicKey ? null : releaseTrust.anchors(root).BUILD;
   const controle = imageHerkomst.controleerHerkomst({ document,
-    publiekPem:ankerBytes, draait:imageDigest });
+    anker, publiekPem:publicKey, draait:imageDigest });
   if (!controle.ok) throw new Error('de getekende kandidaatherkomst faalt: ' + controle.klachten.join('; '));
   if (!document.bron || document.bron.commit !== commit || document.bron.werkboomSchoon !== true ||
       !document.releasebewijs || !release ||
       document.releasebewijs.inhoudSha256 !== release.inhoudSha256)
     throw new Error('de getekende kandidaatherkomst hoort niet bij deze commit en runtime-inhoud');
+  if (beeldRol(document) !== rol)
+    throw new Error('de getekende kandidaatherkomst is van rol ' + beeldRol(document) + ' en niet van rol ' + rol);
   return { canonicalSha256:sha256(Buffer.from(canon(document))),
-    buildKeySha256:sha256(ankerBytes), document };
+    buildKeySha256:anker ? anker.sha256 : sha256(Buffer.from(publicKey)), document };
 }
 
 function run(cmd, args, opties) {
@@ -131,35 +139,42 @@ function scan(image, scanner, opties) {
     dbDatum: Number.isFinite(datum) ? datum : datumUitVersie(scanner.versie) };
 }
 
-function voer({ env, commit, nu, spawnSync, root, provenanceDocument, buildPublicKey } = {}) {
+function voer({ env, commit, nu, spawnSync, root, provenanceDocument, backupProvenanceDocument,
+  buildPublicKey } = {}) {
   env = env || process.env;
   const opties = { env, spawnSync };
-  const image = String(env.RTG_CANDIDATE_IMAGE || '').trim();
-  const match = DIGEST.exec(image);
-  if (!image) return { stand: 'OPEN', redenen: ['RTG_CANDIDATE_IMAGE ontbreekt'] };
-  if (!match) return { stand: 'FAIL', redenen: ['RTG_CANDIDATE_IMAGE moet aan een onveranderlijke sha256-digest zijn gepind'] };
+  const beelden = BEELDEN.map(b => ({ ...b, image: String(env[b.env] || '').trim() }));
+  const los = beelden.filter(b => b.image && !DIGEST.test(b.image));
+  if (los.length) return { stand: 'FAIL', redenen: los.map(b => b.env + ' moet aan een onveranderlijke sha256-digest zijn gepind') };
+  const leeg = beelden.filter(b => !b.image);
+  if (leeg.length) return { stand: 'OPEN', redenen: leeg.map(b => b.env + ' ontbreekt') };
   const scanner = scannerVan(env, opties);
   if (scanner.open) return { stand: 'OPEN', redenen: [scanner.open] };
   if (scanner.fout) return { stand: 'FAIL', redenen: [scanner.fout] };
   try {
-    const release = releaseManifest(image, commit, opties);
-    const imageDigest = 'sha256:' + match[1].toLowerCase();
-    const candidateProvenance = kandidaatHerkomst({ root:root || ROOT,
-      document:provenanceDocument, publicKey:buildPublicKey,
-      imageDigest, commit, release });
-    const uitslag = scan(image, scanner, opties);
+    const release = releaseManifest(beelden[0].image, commit, opties);
+    const documenten = { app:provenanceDocument, backup:backupProvenanceDocument };
+    // Eerst van beide de herkomst: een scan van een vreemd image zegt niets.
+    const [app, backup] = beelden.map(b => {
+      const imageDigest = 'sha256:' + DIGEST.exec(b.image)[1].toLowerCase();
+      return { ...b, imageDigest, candidateProvenance:kandidaatHerkomst({ root:root || ROOT, rol:b.rol,
+        document:documenten[b.rol], publicKey:buildPublicKey, imageDigest, commit, release }) };
+    }).map(b => ({ ...b, ...scan(b.image, scanner, opties) }));
     const tijd = typeof nu === 'function' ? nu() : Date.now();
-    const leeftijdMs = uitslag.dbDatum == null ? null : tijd - uitslag.dbDatum;
+    const dbDatum = app.dbDatum == null || backup.dbDatum == null ? null : Math.min(app.dbDatum, backup.dbDatum);
+    const leeftijdMs = dbDatum == null ? null : tijd - dbDatum;
     const redenen = [];
     if (leeftijdMs == null) redenen.push('de scanner gaf geen controleerbare kwetsbaarheidsdatabankdatum');
     else if (leeftijdMs < -300000 || leeftijdMs > MAX_DB_OUDERDOM_MS)
       redenen.push('de kwetsbaarheidsdatabank is ouder dan 72 uur of komt uit de toekomst');
-    if (uitslag.aantallen.high || uitslag.aantallen.critical)
-      redenen.push('het image bevat HIGH/CRITICAL-kwetsbaarheden volgens de actuele scanner');
+    for (const { env: naam, aantallen } of [app, backup]) if (aantallen.high || aantallen.critical)
+      redenen.push(naam + ' bevat ' + aantallen.high + ' HIGH- en ' + aantallen.critical +
+        ' CRITICAL-kwetsbaarheden volgens de actuele scanner');
     return { stand: redenen.length ? 'FAIL' : 'OK', redenen,
-      gegevens: { imageDigest, scanner: scanner.naam,
-        scannerVersion: scanner.versie, databaseUpdatedAt: uitslag.dbDatum == null ? null : new Date(uitslag.dbDatum).toISOString(),
-        databaseAgeMs: leeftijdMs, blocking: uitslag.aantallen, release, candidateProvenance } };
+      gegevens: { imageDigest: app.imageDigest, scanner: scanner.naam,
+        scannerVersion: scanner.versie, databaseUpdatedAt: dbDatum == null ? null : new Date(dbDatum).toISOString(),
+        databaseAgeMs: leeftijdMs, blocking: app.aantallen, release, candidateProvenance: app.candidateProvenance,
+        backup: { imageDigest: backup.imageDigest, blocking: backup.aantallen, candidateProvenance: backup.candidateProvenance } } };
   } catch (e) { return { stand: 'FAIL', redenen: [String(e && e.message || e).slice(0, 400)] }; }
 }
 

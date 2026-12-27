@@ -78,20 +78,24 @@ const MERK_HASH = 's2';
 const schrijfHash = (salt, hash, N, r, p) =>
   MERK_HASH + '$' + N + '$' + r + '$' + p + '$' + salt.toString('hex') + '$' + hash.toString('hex');
 
-/* De opgeslagen hash uit elkaar halen. Let op de grenzen op N, r en p: die
-   parameters komen uit de DATABASE, en scrypt rekent zo hard als je hem zegt.
-   Zou iemand een rij kunnen zetten met N=2^30, dan is een enkele inlogpoging
-   genoeg om de server minutenlang te laten malen en zijn geheugen op te eten --
-   een denial of service via een veld dat er onschuldig uitziet. Een hash met
-   waarden buiten deze grenzen is geen hash maar rommel, en rommel faalt dicht. */
+/* Welke kosten uit de opslag we durven uitrekenen. Let op de grenzen op N, r en
+   p: die parameters komen uit de DATABASE, en scrypt rekent zo hard als je hem
+   zegt. Zou iemand een rij kunnen zetten met N=2^30, dan is een enkele
+   inlogpoging genoeg om de server minutenlang te laten malen en zijn geheugen op
+   te eten -- een denial of service via een veld dat er onschuldig uitziet. Een
+   hash met waarden buiten deze grenzen is geen hash maar rommel, en rommel faalt
+   dicht. */
+const kostenGeldig = (N, r, p) => [N, r, p].every(Number.isInteger) &&
+  N >= 1024 && N <= 1048576 && r >= 1 && r <= 32 && p >= 1 && p <= 16;
+
+/* De opgeslagen hash uit elkaar halen. */
 function leesHash(stored) {
   const s = String(stored || '');
   if (s.startsWith(MERK_HASH + '$')) {
     const d = s.split('$');
     if (d.length !== 6) return null;
     const N = Number(d[1]), r = Number(d[2]), p = Number(d[3]);
-    if (!Number.isInteger(N) || !Number.isInteger(r) || !Number.isInteger(p)) return null;
-    if (N < 1024 || N > 1048576 || r < 1 || r > 32 || p < 1 || p > 16) return null;
+    if (!kostenGeldig(N, r, p)) return null;
     if (!/^[0-9a-f]+$/i.test(d[4]) || !/^[0-9a-f]+$/i.test(d[5])) return null;
     return { N, r, p, salt: Buffer.from(d[4], 'hex'), hash: Buffer.from(d[5], 'hex'), oud: false };
   }
@@ -136,7 +140,15 @@ function moetVernieuwen(stored) {
   return h.oud || h.N < SCRYPT_N || h.r < SCRYPT_R || h.p < SCRYPT_P;
 }
 
+/* Voor een geheim dat iemand uit zijn hoofd kent en dat niet hier woont (de
+   sleutelwoorden, ../kern/sleutelwoorden-kluis.js): dezelfde scrypt, de kosten
+   van nu en dezelfde grenzen op kosten uit de opslag. De gevel geeft dit door. */
+const geheimkosten = Object.freeze({
+  nu: Object.freeze({ N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P }), geldig: kostenGeldig,
+  scrypt: (geheim, zout, lengte, k) => scryptAsync(geheim, zout, lengte, scryptOpties(k.N, k.r, k.p))
+});
+
 module.exports = {
   scryptAsync, hashPasswordSync, hashDemoSync, hashPassword, verifyPassword, moetVernieuwen,
-  SCRYPT_N, SCRYPT_R, SCRYPT_P, DEMO_N
+  geheimkosten, SCRYPT_N, SCRYPT_R, SCRYPT_P, DEMO_N
 };

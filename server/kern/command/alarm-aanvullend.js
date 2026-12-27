@@ -30,6 +30,13 @@ function voegAanvullendeAlarmcontrolesToe(probeer, invoer) {
     const b = stilte.bevinding();   // ook in de schaduw gewogen, zodat het bord hem toont
     return stilte.alarmActief() ? b : null;
   });
+  /* De back-up buiten deze server. Het oordeel is dat van BAK-02 op het
+     techniekbord; alleen rood gaat de deur uit: een ronde die mislukte, een
+     afwijking, of een laatste goede set die ouder is dan afgesproken. */
+  probeer('backup-mislukt', 'De back-up buiten deze server lukt niet', 'hoog', () => {
+    const b = require('../../backupketenstand').oordeel();
+    return b.status === 'fout' ? b.detail : null;
+  });
 }
 
 module.exports = { voegAanvullendeAlarmcontrolesToe };

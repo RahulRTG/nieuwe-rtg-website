@@ -128,7 +128,7 @@ function inspect(file, destination) {
 }
 function attest(file, root, env = process.env, runtimeProof) {
   const value = inspect(file);
-  const statement = { schema:'rtg-native-build-v1', domain:trust.ROLES.BUILD.domain,
+  const statement = { schema:'rtg-native-build-v1', domain:trust.anchors(root).BUILD.domein,
     commit:value.manifest.commit, buildId:value.manifest.buildId, archiveSha256:value.archiveSha256,
     manifestSha256:value.manifestSha256, bytes:value.bytes };
   if (runtimeProof) {
@@ -143,11 +143,11 @@ function attest(file, root, env = process.env, runtimeProof) {
   return { statement, signature };
 }
 function verify(file, attestation, root, commit) {
-  const { statement:s, signature } = attestation || {};
-  if (!s || s.schema !== 'rtg-native-build-v1' || s.domain !== trust.ROLES.BUILD.domain ||
-      !SHA.test(commit || '') || s.commit !== commit ||
-      !trust.verify('BUILD', Buffer.from(canoniek(s)), signature, trust.anchors(root).BUILD.key))
-    throw Error('Native BUILD-handtekening of commitbinding ongeldig.');
+  const { statement:s, signature } = attestation || {}, anker = trust.anchors(root).BUILD;
+  const getekend = s ? trust.beoordeel('BUILD', Buffer.from(canoniek(s)), signature, anker) : { ok:false, uitleg:'' };
+  if (!getekend.ok || s.schema !== 'rtg-native-build-v1' || s.domain !== anker.domein ||
+      !SHA.test(commit || '') || s.commit !== commit)
+    throw Error('Native BUILD-handtekening of commitbinding ongeldig' + getekend.uitleg + '.');
   if (hashFile(file) !== s.archiveSha256 || regular(file).size !== s.bytes) throw Error('Native artifact gewijzigd.');
   const value = inspect(file);
   if (value.manifestSha256 !== s.manifestSha256 || value.manifest.commit !== commit || value.manifest.buildId !== s.buildId)

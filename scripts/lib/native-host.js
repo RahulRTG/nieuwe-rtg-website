@@ -51,14 +51,15 @@ function rollbackAuthorization(root, commit) {
   // Een kapotte kandidaat mag het eerder geautoriseerde herstel niet blokkeren.
   // Verifieer daarom de oorspronkelijke PROMOTION en uitsluitend het daarin
   // vastgezette vorige pakket en hostconfig; geen nieuwe READY voor de storing.
-  const trust = require('../../server/config/release-trust');
-  const bytes = require('./productie-promotie').leesRegulier(path.join(root, '.release/productie-promotie.json'));
-  const signature = fs.readFileSync(path.join(root, '.release/productie-promotie.sig'), 'ascii').trim();
-  const promotion = JSON.parse(bytes);
-  if (!/^[a-f0-9]{40}$/.test(commit || '') || promotion.commit !== commit ||
-      promotion.formaat !== 'rtg-native-promotie-v1' || promotion.ondertekenDomein !== trust.ROLES.PROMOTION.domain ||
-      !trust.verify('PROMOTION', bytes, signature, trust.anchors(root).PROMOTION.key) ||
-      !require('./native-kandidaat').geldig(promotion.kandidaat)) throw Error('Geen geldige native rollback-authority.');
+  const trust = require('../../server/config/release-trust'), { leesRegulier } = require('./productie-promotie');
+  const bytes = leesRegulier(path.join(root, '.release/productie-promotie.json'));
+  const signature = leesRegulier(path.join(root, '.release/productie-promotie.sig'), trust.MAX_HANDTEKENING).toString('ascii').trim();
+  const promotion = JSON.parse(bytes), anker = trust.anchors(root).PROMOTION;
+  const getekend = trust.beoordeel('PROMOTION', bytes, signature, anker);
+  if (!getekend.ok || !/^[a-f0-9]{40}$/.test(commit || '') || promotion.commit !== commit ||
+      promotion.formaat !== 'rtg-native-promotie-v1' || promotion.ondertekenDomein !== anker.domein ||
+      !require('./native-kandidaat').geldig(promotion.kandidaat))
+    throw Error('Geen geldige native rollback-authority' + getekend.uitleg + '.');
   const config = configuration(root);
   if (promotion.bewijzen?.nativeHost?.sha256 !== native.hashFile(path.join(root, REL.nativeHost)))
     throw Error('Rollback-hostconfiguratie wijkt af van de promotie.');

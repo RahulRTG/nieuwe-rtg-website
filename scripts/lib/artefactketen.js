@@ -20,8 +20,10 @@
                               VANAF het digest dat nu actief is
 
    Hergebruik: de handtekeningen zijn die van server/config/release-trust.js
-   (vaste Ed25519-ankers in deploy/*.pub, domeinscheiding per rol). Er komt geen
-   tweede sleutelmodel bij.
+   (vaste ankers in deploy/*.pub, domeinscheiding per rol). Er komt geen tweede
+   sleutelmodel bij. Krijgt een rol daar een tweede anker, dan verifieert een keten
+   met alleen Ed25519-records van die rol niet meer: dat is dan een afgesloten
+   dossier en de volgende kandidaat begint een nieuwe keten (deploy/TRUST.md).
 
    FAIL-CLOSED. `controleer()` weigert bij elke afwijking -- onbekende soort,
    onbekend veld, ontbrekend veld, een handtekening van de verkeerde rol, een
@@ -42,7 +44,9 @@ const trust = require('../../server/config/release-trust');
 
 const FORMAAT = 'rtg-artefactketen-v1';
 const REL = '.release/artefactketen.json';
-const MAX = 4 * 1024 * 1024;
+/* Een record met twee handtekeningen is ruim zeven keer zo groot als met een. De
+   grens groeide mee, zodat er evenveel releases in een keten blijven passen. */
+const MAX = 32 * 1024 * 1024;
 const DIGEST = /^sha256:[a-f0-9]{64}$/;
 const HEX64 = /^[a-f0-9]{64}$/;
 const COMMIT = /^[a-f0-9]{40,64}$/;
@@ -113,7 +117,8 @@ function controleer(keten, ankers) {
     const kl = veldKlachten(r.soort, r.velden);
     kl.forEach(k => meld(nr, k));
     const rol = SOORTEN[r.soort].rol;
-    if (!trust.verify(rol, Buffer.from(kanoniek(lijf(r))), r.handtekening, ankers[rol].key)) meld(nr, 'handtekening is niet van de rol ' + rol);
+    const uitslag = trust.beoordeel(rol, Buffer.from(kanoniek(lijf(r))), r.handtekening, ankers[rol]);
+    if (!uitslag.ok) meld(nr, 'handtekening is niet van de rol ' + rol + uitslag.uitleg);
     const h = recordHash(r);
     if (r.hash !== h) meld(nr, 'recordhash klopt niet');
     if (!kl.length) {
@@ -172,8 +177,10 @@ function geverifieerd(root) {
 }
 
 /* Alleen toevoegen. De nieuwe keten wordt VOLLEDIG gecontroleerd voordat er iets
-   wordt weggeschreven, en het schrijven is atomair (tijdelijk bestand + rename). */
-function voegToe(root, soort, velden, { env = process.env, nu = Date.now() } = {}) {
+   wordt weggeschreven, en het schrijven is atomair (tijdelijk bestand + rename).
+   Wat lees() straks te groot zou vinden, wordt hier al geweigerd: anders maakt het
+   laatste record de hele keten onleesbaar. */
+function voegToe(root, soort, velden, { env = process.env, nu = Date.now(), max = MAX } = {}) {
   if (!SOORTEN[soort]) throw fout('KETEN_SOORT', 'Onbekende recordsoort.');
   const rol = SOORTEN[soort].rol;
   const ankers = trust.anchors(root);
@@ -188,9 +195,10 @@ function voegToe(root, soort, velden, { env = process.env, nu = Date.now() } = {
   const nieuw = { formaat: FORMAAT, records: [...keten.records, r] };
   const na = controleer(nieuw, ankers);
   if (!na.ok) throw fout('KETEN_WEIGERT', 'Record geweigerd: ' + na.fouten.join('; '));
-  const pad = path.join(root, REL), tmp = pad + '.' + process.pid + '.tmp';
+  const pad = path.join(root, REL), tmp = pad + '.' + process.pid + '.tmp', tekst = JSON.stringify(nieuw, null, 2) + '\n';
+  if (Buffer.byteLength(tekst) > max) throw fout('KETEN_VOL', 'De artefactketen zou groter worden dan ' + max + ' bytes; er is niets geschreven. Sluit hem af als dossier en begin een nieuwe.');
   fs.mkdirSync(path.dirname(pad), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(tmp, JSON.stringify(nieuw, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
+  fs.writeFileSync(tmp, tekst, { mode: 0o600, flag: 'wx' });
   fs.renameSync(tmp, pad);
   return r;
 }
@@ -237,4 +245,4 @@ function eisBewezenActief(keten, { imageId, omgeving }) {
 }
 
 module.exports = { FORMAAT, REL, SOORTEN, controleer, lees, leesOfLeeg, geverifieerd, voegToe, huidigUit,
-  eisGetest, eisGepromoveerd, eisTerugdraai, rollbackDoel, eisBewezenActief, kanoniek, sha256 };
+  eisGetest, eisGepromoveerd, eisTerugdraai, rollbackDoel, eisBewezenActief, kanoniek, recordHash, sha256 };

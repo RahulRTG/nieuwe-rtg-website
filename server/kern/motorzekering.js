@@ -57,7 +57,7 @@ module.exports = function maakZekering({ url, koppen, timeoutMs }, opties = {}) 
   const MAX_ANTWOORD = getal(process.env.RTG_MOTOR_GELD_MAX_ANTWOORD, 1048576, 65536, 16777216);
   /* Injecteerbaar, zodat een toets de klok en het netwerk in de hand heeft
      zonder tien seconden te moeten wachten. Zonder opties gewoon de echte. */
-  const haal = opties.fetch || ((...a) => globalThis.fetch(...a));
+  const haal = opties.fetch || require('../lib/haal').eigenNet;
   const klok = opties.nu || Date.now;
 
   let actief = 0, fouten = 0, openTot = 0, proefBezig = false;

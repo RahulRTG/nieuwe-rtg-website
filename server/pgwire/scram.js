@@ -7,31 +7,41 @@
    Channel binding (SCRAM-SHA-256-PLUS, tls-server-end-point, RFC 5929): als de
    verbinding TLS is en de server PLUS aanbiedt, binden we de handshake aan het
    servercertificaat. Dat sluit een man-in-the-middle uit die wel het TLS termineert
-   maar het echte certificaat niet heeft. Bij een gewone (niet-TLS) verbinding of een
-   server zonder PLUS valt alles terug op gewoon SCRAM-SHA-256 -- identiek als voorheen. */
+   maar het echte certificaat niet heeft. Biedt de server over TLS geen PLUS aan, dan
+   gaat het zonder binding, maar niet stil: de gs2-vlag y zegt dat wij het konden, en
+   die vlag telt mee in het bewijs. Een server die PLUS wel aanbood, breekt dan af. */
 'use strict';
 const crypto = require('crypto');
 const { cstr, int32 } = require('./protocol');
 
 // Stap 1: client-first. Kies een nonce en bouw het SASLInitialResponse-bericht.
 // cb (optioneel) = { header, data } uit kanaalBinding(): dan SCRAM-SHA-256-PLUS.
-function start(cb) {
+// `gemist`: wij konden binden, maar de server bood het niet aan (vlag y, RFC 5802 par. 6).
+function start(cb, gemist) {
   const nonce = crypto.randomBytes(18).toString('base64');
   const clientFirstBare = 'n=,r=' + nonce;
-  const gs2 = cb ? cb.header : 'n,,';                       // gs2-cbind-flag + authzid
+  const gs2 = cb ? cb.header : gemist ? 'y,,' : 'n,,';                       // gs2-cbind-flag + authzid
   const mech = cb ? 'SCRAM-SHA-256-PLUS' : 'SCRAM-SHA-256';
   const ir = Buffer.from(gs2 + clientFirstBare, 'utf8');
   const body = Buffer.concat([cstr(mech), int32(ir.length), ir]);
   return { nonce, clientFirstBare, gs2, cbindData: cb ? cb.data : null, mech, body };
 }
 
+/* Het aantal rondes noemt de server, en die heeft zich dan nog niet bewezen. Te weinig
+   geeft hem een bewijs waartegen hij thuis goedkoop wachtwoorden probeert; te veel zet
+   de hoofdlus stil. 4096 is de standaard van PostgreSQL en de ondergrens van RFC 7677. */
+const RONDES = { min: 4096, max: 1000000 };
+
 // Stap 2: op server-first. Leid de sleutels af en bouw client-final met proof.
 // Gooit als de server-nonce niet met onze nonce begint (RFC-eis). De c= (channel
 // binding) is base64(gs2-header + cbind-data); zonder binding is dat base64('n,,')='biws'.
 function vervolg({ password, nonce, clientFirstBare, serverFirst, gs2, cbindData }) {
   const kv = {}; serverFirst.split(',').forEach(x => { const i = x.indexOf('='); kv[x.slice(0, i)] = x.slice(i + 1); });
-  const r = kv.r, salt = Buffer.from(kv.s, 'base64'), iter = parseInt(kv.i, 10);
+  const r = kv.r, salt = Buffer.from(kv.s, 'base64'), iter = /^\d{1,10}$/.test(kv.i) ? Number(kv.i) : NaN;
   if (!r || !r.startsWith(nonce)) throw new Error('pg: SCRAM-nonce klopt niet');
+  if (!(iter >= RONDES.min && iter <= RONDES.max))
+    throw new Error('pg: de server vraagt een ongeldig aantal SCRAM-rondes; toegestaan is ' + RONDES.min + ' tot en met ' + RONDES.max +
+      ' (scram_iterations, daarna het wachtwoord opnieuw zetten)');
   const saltedPassword = crypto.pbkdf2Sync(String(password || ''), salt, iter, 32, 'sha256');
   const hmac = (key, str) => crypto.createHmac('sha256', key).update(str).digest();
   const clientKey = hmac(saltedPassword, 'Client Key');

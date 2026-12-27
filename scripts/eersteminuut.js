@@ -60,6 +60,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { extern } = require('../server/lib/haal');
 const { stempel, eisSchoneBoom, magSchrijven } = require('./lib/stempel');
 
 const WORTEL = path.join(__dirname, '..');
@@ -138,7 +139,7 @@ const PLACEHOUDERS = [
    registratie mag er nooit uitzien als een schone eerste minuut. */
 async function versLid() {
   const u = Date.now().toString().slice(-8) + Math.floor(Math.random() * 90 + 10);
-  const r = await fetch(BASIS + '/api/auth/register', {
+  const r = await extern(BASIS + '/api/auth/register', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       name: 'Eerste Minuut', email: 'em' + u + '@voorbeeld.nl', phone: '06' + u.slice(0, 8),

@@ -110,6 +110,19 @@ test('Office: formulier bouwen, delen, invullen en de uitslag; schets tekenen en
       null, { timeout: 5000 });
     await page.fill('.fv-antwoord', 'Prachtig verzorgd');
     await page.evaluate(() => { document.querySelector('input[name="fv1"][value="5"]').click(); });
+    /* A zet de stand twee keer om terwijl B typt. Er gaat niets in tot B weet hoe het
+       nu staat, en wat hij typte blijft staan. */
+    const doc = (await api(base, '/api/kantoorpakket/mijn', {}, regA.token)).docs.find(d => d.titel === 'Rondvraag e2e');
+    for (const [wijze, uitlegNu] of [['anoniem', 'is anoniem'], ['codenaam', 'op uw codenaam']]) {
+      const { inhoud } = await api(base, '/api/kantoorpakket/open', { id: doc.id }, regA.token);
+      await api(base, '/api/kantoorpakket/bewaar', { id: doc.id, inhoud: { ...inhoud, wijze } }, regA.token);
+      await page.click('#fStuur');
+      await page.waitForFunction((t) => document.querySelector('#fStand').textContent.includes(t), uitlegNu, { timeout: 8000 });
+      assert.match(await page.textContent('#melding'), /niets verstuurd/);
+      assert.deepEqual(await page.evaluate(() => [document.querySelector('.fv-antwoord').value,
+        document.querySelector('input[name="fv1"]:checked').value]), ['Prachtig verzorgd', '5'], 'wat B typte is weg');
+      assert.equal((await api(base, '/api/kantoorpakket/uitslag', { id: doc.id }, regA.token)).aantal, 0);
+    }
     await page.click('#fStuur');
     await page.waitForFunction(() => /al ingevuld/.test(document.querySelector('#formWrap').textContent),
       null, { timeout: 8000 });

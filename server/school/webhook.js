@@ -28,6 +28,7 @@ const http = require('http');
 const { URL } = require('url');
 const { veiligeWebhookUrl } = require('../kern/ssrf');
 const { log } = require('../log');
+const beleid = require('../lib/tls-beleid');
 
 const POGINGEN = 3;                 // een keer proberen, twee keer opnieuw
 const WACHT = [250, 1500];          // oplopend, in ms
@@ -46,12 +47,13 @@ module.exports = (sctx) => {
       const handtekening = crypto.createHmac('sha256', String(geheim || '')).update(lijf).digest('hex');
       const mod = u.protocol === 'http:' ? http : https;
       const verzoek = mod.request({
-        method: 'POST', hostname: u.hostname, port: u.port || (u.protocol === 'http:' ? 80 : 443),
+        ...beleid.extern(), method: 'POST', hostname: u.hostname, port: u.port || (u.protocol === 'http:' ? 80 : 443),
         path: u.pathname + u.search,
         headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(lijf),
           'X-RTG-Handtekening': 'sha256=' + handtekening, 'User-Agent': 'RTG-School/1' },
         timeout: Math.min(15000, Number(tijd) || 5000)
       }, (res) => {
+        beleid.meldKlassiek(u.hostname, res.socket);
         res.resume(); // lijf weggooien, maar wel legen: anders blijft de socket hangen
         klaar(res.statusCode >= 200 && res.statusCode < 300
           ? { ok: true, status: res.statusCode }

@@ -56,7 +56,7 @@ module.exports = function maakHulp({ db, schoon }) {
     doel: 'Zodat ik je meteen goed help: leden log ik in, nieuwe gasten meld ik aan, en wie wil weten wat RTG is, leg ik het uit.',
     'login-naam': 'Daarmee vindt de kluis jouw account terug. Zonder kan ik je niet inloggen.',
     'sw-open': 'We loggen je in met je vier sleutelwoorden in plaats van een wachtwoord: ik vraag er telkens drie, in een andere volgorde. Zo staat er nergens een vast wachtwoord op de lijn. Liever je wachtwoord? Zeg "wachtwoord".',
-    'sw-sluit': 'Nog een woord en je bent binnen. Je woorden staan versleuteld; ik kan ze niet teruglezen.',
+    'sw-sluit': 'Omdat ik pas na je laatste woord zeg of het klopt. Zo hoort een meekijker onderweg niet welk woord goed was. Van je woorden bewaar ik alleen een afdruk; teruglezen kan ik ze niet.',
     'login-af': 'Je wachtwoord gaat via een apart veld rechtstreeks naar de inlogcontrole, niet door dit gesprek. Niemand leest het mee, ik ook niet.',
     naam: 'Je naam staat op je pas en in de kluis. In de app werk je onder een codenaam, zodat zaken en personeel je echte naam nooit zien.',
     email: 'Voor de bevestigingslink, en om je account terug te geven als je je wachtwoord kwijt bent. Reclame sturen we niet.',

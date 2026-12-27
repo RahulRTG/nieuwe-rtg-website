@@ -7,11 +7,13 @@
 
    Bewust klein en expliciet: geen redirect-volgen, geen cookies, geen
    streaming -- die hebben wij niet nodig en elke regel minder is een regel
-   minder aanvalsvlak. */
+   minder aanvalsvlak. Welke sleuteluitwisseling en welke suites mogen, zegt
+   ./tls-beleid.js (extern: hybride voorop, klassiek mag en wordt gemeld). */
 'use strict';
 const https = require('https');
 const http = require('http');
 const { URL } = require('url');
+const beleid = require('./tls-beleid');
 const retry = require('../kern/bewijsvlak/retry');
 const { hash } = require('../kern/bewijsvlak/canon');
 
@@ -74,10 +76,14 @@ function vraag(opties) {
     if (data) headers['content-length'] = data.length;
 
     const agent = opties.agent === false ? undefined : (opties.agent || (u.protocol === 'http:' ? httpAgent : httpsAgent));
+    /* Het profiel gaat met het VERZOEK mee en niet op de agent: dan geldt het ook
+       voor wie agent:false of een eigen agent meegeeft. De voorraad van een agent
+       is op deze opties gesleuteld, dus twee profielen delen nooit een lijn. */
     const req = mod.request({
-      method: opties.method || (data ? 'POST' : 'GET'),
+      ...(mod === https ? beleid.extern() : {}), method: opties.method || (data ? 'POST' : 'GET'),
       hostname: u.hostname, port: u.port || undefined, path: u.pathname + u.search, headers, agent
     }, (res) => {
+      beleid.meldKlassiek(u.hostname, res.socket);
       const brok = [];
       res.on('data', (c) => brok.push(c));
       res.on('end', () => {

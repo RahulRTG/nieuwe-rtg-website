@@ -201,7 +201,7 @@ test('C3. pseudoniem: geen spoor, geen kantoorscherm en geen kloon legt burger e
   assert.ok(burgerRegels.length >= 2, 'de burgerhandelingen staan WEL in het spoor (geen spoor is niet de afspraak)');
   for (const r of burgerRegels) {
     assert.equal(r.wie, PSEUDONIEM, 'een burgerregel draagt een sleutel: ' + JSON.stringify(r));
-    assert.equal(r.afdruk, '', 'een burgerregel draagt een na te rekenen afdruk: ' + JSON.stringify(r));
+    assert.equal('afdruk' in r, false, 'het kantoor krijgt een afdruk te zien: ' + JSON.stringify(r));
     assert.match(r.at, /T00:00:00\.000Z$/, 'een burgerregel draagt meer dan de dag: ' + r.at);
   }
   assert.ok(!(h.regels || []).some(r => r.wie === b.key && /democratie/.test(r.pad)), 'de sleutel staat bij een democratiepad');
@@ -235,6 +235,11 @@ test('C3. pseudoniem: geen spoor, geen kantoorscherm en geen kloon legt burger e
     await new Promise(r => setTimeout(r, 250));
   }
   assert.ok(data && data.democratieKwesties && data.democratieKwesties[id], 'de kwestie staat op schijf');
+  /* De afdruk zelf gaat sinds 22 december 2026 niet meer mee in het antwoord
+     hierboven; of een burgerregel er geen heeft, staat dus in de opslag. */
+  const opSchijf = data.handelingLog.filter(r => r.pad.startsWith('/api/member/democratie/'));
+  assert.ok(opSchijf.length >= 2, 'de burgerregels staan op schijf');
+  for (const r of opSchijf) assert.equal(r.afdruk, '', 'een burgerregel draagt een afdruk: ' + JSON.stringify(r));
   const ref = data.democratieKwesties[id].inbrenger;
   const treffers = [];
   (function loop(x, pad) {

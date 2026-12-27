@@ -9,6 +9,7 @@
    De motor herspeelt rauw (zonder saldo-guard), dus een spiegeling faalt nooit
    spontaan op volgorde. */
 'use strict';
+const haal = require('../../lib/haal');
 
 module.exports = function maakSchaduw() {
   const URL = process.env.RTG_RUST_ALLES_UIT === '1' ? null : process.env.RTG_MOTOR_SHADOW;
@@ -34,7 +35,7 @@ module.exports = function maakSchaduw() {
       while (rij.length) {
         const stuk = rij.splice(0, BATCH);
         try {
-          await fetch(URL.replace(/\/$/, '') + '/api/pay/boekbatch', {
+          await haal.eigenNet(URL.replace(/\/$/, '') + '/api/pay/boekbatch', {
             method: 'POST',
             headers: koppen(),
             body: JSON.stringify({ boekingen: stuk }),
@@ -74,7 +75,7 @@ module.exports = function maakSchaduw() {
       const af = new AbortController();
       const t = setTimeout(() => af.abort(), 2000);
       try {
-        const r = await fetch(URL.replace(/\/$/, '') + '/api/motor/status', { method: 'POST', headers: koppen(), body: '{}', signal: af.signal });
+        const r = await haal.eigenNet(URL.replace(/\/$/, '') + '/api/motor/status', { method: 'POST', headers: koppen(), body: '{}', signal: af.signal });
         const j = await r.json();
         const motorAfdruk = j.vingerafdruk || null;
         return {

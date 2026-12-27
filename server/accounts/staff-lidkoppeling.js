@@ -3,13 +3,13 @@
    de account- en PIN-uitgifte blijven bij staff.js. */
 'use strict';
 const S = require('./state');
-const mirror = require('./mirror');
+const naam = require('./staff-naam');
 module.exports = ({ getStaffById }) => {
 // Actief personeelsaccount van een lid binnen een bedrijf (voorkomt dubbel aanmelden).
 function staffByMember(supplierCode, memberId) {
   if (memberId == null) return null;
-  return S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND member_id = ? AND active = 1')
-    .get(String(supplierCode || '').toUpperCase(), Number(memberId)) || null;
+  return naam.open(S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND member_id = ? AND active = 1')
+    .get(String(supplierCode || '').toUpperCase(), Number(memberId)));
 }
 // Alle actieve personeelsplekken van één RTG-lid, over alle bedrijven heen.
 // Basis voor de "1x aanmelden"-inlog: log één keer in en land meteen op het
@@ -17,14 +17,14 @@ function staffByMember(supplierCode, memberId) {
 function staffPositions(memberId) {
   if (memberId == null) return [];
   return S.zin('SELECT * FROM supplier_staff WHERE member_id = ? AND active = 1 ORDER BY supplier_code')
-    .all(Number(memberId));
+    .all(Number(memberId)).map(naam.open);
 }
 // Koppel een bestaand personeelsaccount aan een RTG-lid (voor de demo-seed en
 // voor het achteraf verbinden van een naam-account met een echt RTG-account).
 function setStaffMember(id, memberId, memberTier) {
   S.zin('UPDATE supplier_staff SET member_id = ?, member_tier = ? WHERE id = ?')
     .run(memberId != null ? Number(memberId) : null, memberTier ? String(memberTier).slice(0, 20) : null, id);
-  mirror.markStaff(id);
+  naam.geschreven(id);
   return getStaffById(id);
 }
 /* Een nog ongekoppelde personeelsplek eenmalig claimen. De voorwaarde staat in
@@ -37,7 +37,7 @@ function claimStaffMember(id, memberId, memberTier) {
   const info = S.zin(`UPDATE supplier_staff SET member_id = ?, member_tier = ?
     WHERE id = ? AND active = 1 AND (member_id IS NULL OR member_id = ?)`)
     .run(lid, memberTier ? String(memberTier).slice(0, 20) : null, id, lid);
-  if (info.changes) mirror.markStaff(id);
+  if (info.changes) naam.geschreven(id);
   const staff = getStaffById(id);
   return staff && Number(staff.member_id) === lid ? staff : null;
 }
@@ -50,7 +50,7 @@ function releaseStaffMember(id, memberId) {
   const info = S.zin(`UPDATE supplier_staff SET member_id = NULL, member_tier = NULL
     WHERE id = ? AND active = 1 AND member_id = ?`).run(id, lid);
   if (!info.changes) return false;
-  mirror.markStaff(id);
+  naam.geschreven(id);
   return true;
 }
 

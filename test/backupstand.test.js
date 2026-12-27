@@ -25,6 +25,10 @@
    5. Ontbreekt de lijst, dan is er GEEN oordeel -- `compleet: null` met de
       reden, en geen stilzwijgende ja.
 
+   Toets 8 kwam later: met RTG_ENC_KEY is db.json verzegeld, en dan las elke hele
+   back-up als stuk. Dat is hetzelfde valse alarm; een afgekapte hoort nog steeds
+   op te vallen.
+
    Draai los: node --test test/backupstand.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -155,4 +159,27 @@ test('7. zonder .complete-marker is de dag nooit afgemaakt', () => {
   const k = bs.lees(kapot);
   assert.equal(k.compleet, false);
   assert.match(k.reden, /onleesbaar/);
+});
+
+test('8. een verzegelde db.json opent met de sleutel, en een afgekapte niet', () => {
+  /* In een eigen proces: ./kluis.js leest RTG_ENC_KEY bij het laden. De back-up
+     is gemaakt door de echte schrijver. */
+  const wortel = path.join(TMP, 'verzegeld');
+  fs.mkdirSync(wortel, { recursive: true });
+  const draai = (code, sleutel) => JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', `
+    const fs = require('fs'), path = require('path'), wortel = ${JSON.stringify(wortel)};
+    const kluis = require('./server/kluis'), lees = () => console.log(JSON.stringify(require('./server/backupstand').lees(wortel)));
+    ${code}`], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, RTG_ENC_KEY: sleutel, RTG_BACKUP_DIR: '' } }));
+  const heel = draai(`fs.writeFileSync(path.join(wortel, 'db.json'), kluis.versleutel('{"a":1}'));
+    require('./server/opzet/backup')({ fs, path, DATA_DIR: wortel, db: { leider: true }, accounts: { checkpoint() {} },
+      checkpointSqlite() {}, checkpointGrootboek() {} }).backupData().then(lees);`, 'proefsleutel');
+  assert.equal(heel.compleet, true, heel.reden);
+  assert.match(draai('lees();', '').jsonFout, /opent niet/, 'zonder de sleutel is hij niet te openen, en dat staat er');
+
+  const kopie = path.join(wortel, 'backups', heel.dag, 'db.json');
+  assert.match(fs.readFileSync(kopie, 'utf8'), /^RTGENC1:/, 'de kopie is echt verzegeld');
+  fs.truncateSync(kopie, fs.statSync(kopie).size - 6);
+  const afgekapt = draai('lees();', 'proefsleutel');
+  assert.equal(afgekapt.compleet, false);
+  assert.match(afgekapt.jsonFout, /opent niet/);
 });

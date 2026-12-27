@@ -123,7 +123,7 @@ function startSqliteSync() {
    hun eigen volledige flush; de WAL-grens staat naast de transactielaag. Bij
    afsluiten vervalt de geplande vangrail: de laatste save is zelf volledig. */
 const wal = require('./sqlite-checkpoint')({ verbinding: () => kvdb, saveSqlite });
-const { checkpointSqlite, vouwWalSqlite } = wal;
+const { checkpointSqlite, vouwWalSqlite, veegSqlite } = wal;
 function afrondSqlite() { saveSqlite.stopVangrail(); wal.afrondSqlite(); }
 
 const persistentieStandSqlite = require('./sqlite-persistentie')({
@@ -139,5 +139,5 @@ const bewerkCollectieSqlite = require('./collectie-sqlite')({
 const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });
 
-module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite,
+module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite, veegSqlite,
   persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };

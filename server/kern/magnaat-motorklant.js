@@ -25,10 +25,9 @@ module.exports = function maakMagnaatMotorklant(opties = {}) {
   const maxTegelijk = begrensGetal(process.env.RTG_MOTOR_REKEN_MAX_TEGELIJK, 32, 1, 1024);
   const maxAntwoord = begrensGetal(process.env.RTG_MOTOR_REKEN_MAX_ANTWOORD, 1024 * 1024, 65536, 4 * 1024 * 1024);
   const token = process.env.RTG_MOTOR_TOKEN || '';
-  const haal = opties.fetch || globalThis.fetch;
+  const haal = opties.fetch || require('../lib/haal').eigenNet;
   const klok = opties.nu || Date.now;
   if (aan && !URL) throw new Error('RTG_MAGNAAT_RUST=motor vereist RTG_MOTOR_REKEN_URL.');
-  if (aan && typeof haal !== 'function') throw new Error('De JavaScript-runtime heeft geen fetch voor de Rust-motor.');
   if (aan) {
     let adres;
     try { adres = new globalThis.URL(URL); } catch (fout) { throw new Error('RTG_MOTOR_REKEN_URL is geen geldige URL.'); }

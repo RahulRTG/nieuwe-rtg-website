@@ -34,6 +34,7 @@
          baseline open staat. Dezelfde controle als in scripts/golive.js. */
 'use strict';
 const path = require('node:path');
+const { extern } = require('../server/lib/haal');
 
 function arg(naam) { const i = process.argv.indexOf(naam); return i > 0 ? process.argv[i + 1] : null; }
 
@@ -45,7 +46,7 @@ async function haal() {
     return { bron: 'dit proces (bevoegdheidslaag niet gekoppeld)', overzicht: v.overzicht(), validatie: val };
   }
   const token = arg('--token') || process.env.RTG_VRIJGAVE_TOKEN || '';
-  const r = await fetch(url.replace(/\/+$/, '') + '/api/office/vrijgave', { method: 'POST',
+  const r = await extern(url.replace(/\/+$/, '') + '/api/office/vrijgave', { method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' });
   if (r.status !== 200) throw new Error('de server gaf ' + r.status + ' op /api/office/vrijgave');
   const o = await r.json();

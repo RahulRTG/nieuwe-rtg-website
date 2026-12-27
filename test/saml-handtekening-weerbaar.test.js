@@ -20,7 +20,10 @@
       sleutel van de verkeerde soort (ook Ed25519, waar node:crypto op GOOIT)
       is een weigering, geen crash;
    6. de PrefixList van het exclusieve transform wordt gehonoreerd; zonder
-      CanonicalizationMethod wordt SignedInfo inclusief gecanonicaliseerd.
+      CanonicalizationMethod wordt SignedInfo inclusief gecanonicaliseerd;
+   7. een certificaat met een RSA-sleutel onder de 2048 bits laat niets door,
+      hoe geldig de handtekening ook is, en de melding zegt wat de beheerder
+      moet doen.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - `if (refs.length !== 1)` vervangen door `if (refs.length < 1)` -> "2."
@@ -38,7 +41,7 @@ const crypto = require('crypto'), fs = require('fs'), os = require('os'), path =
 const { execFileSync } = require('child_process');
 const X = require('../server/sso/saml/xml');
 const { canoniek, EXCLUSIEF, INCLUSIEF } = require('../server/sso/saml/c14n');
-const { controleer, DS } = require('../server/sso/saml/handtekening');
+const { controleer, certificaatBezwaar, DS } = require('../server/sso/saml/handtekening');
 const idp = require('./saml-idp');
 
 const ENV = DS + 'enveloped-signature';
@@ -135,4 +138,19 @@ test('6. PrefixList gehonoreerd; zonder CanonicalizationMethod inclusief', () =>
   ref.attrs = [];
   assert.throws(() => controleer(metLijst, rsa.cert), /na het ondertekenen veranderd/, 'zonder de PrefixList klopt de digest niet meer');
   ok({ inclusief: true });
+});
+
+test('7. een certificaat met een te korte RSA-sleutel laat niets door, ook niet met een geldige handtekening', () => {
+  for (const bits of [1024, 2047]) {
+    const kort = certPaar(['rsa:' + bits]);
+    const reden = new RegExp('RSA-sleutel van ' + bits + ' bits.*Vraag de provider om een nieuw certificaat');
+    nee({ sleutel: kort.key }, reden, kort.cert);
+    nee({ methode: PSS, sleutel: kort.key }, reden, kort.cert);
+    assert.match(certificaatBezwaar(kort.cert), reden, 'het overzicht van de beheerder zegt hetzelfde');
+  }
+  const groter = certPaar(['rsa:3072']);
+  ok({ sleutel: groter.key }, groter.cert);
+  assert.equal(certificaatBezwaar(rsa.cert), null, '2048 bits is de ondergrens en mag');
+  assert.equal(certificaatBezwaar(ec.cert), null);
+  assert.match(certificaatBezwaar(''), /geen ondertekencertificaat/);
 });

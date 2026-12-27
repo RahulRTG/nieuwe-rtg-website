@@ -16,6 +16,7 @@ const { keurAi } = require('./productie-ai');
 const { keurCommunicatie } = require('./productie-communicatie');
 const { keurInvulplekken } = require('./productie-invoer');
 const { keurLokaleBouwstanden } = require('./productie-lokaal');
+const { keurSleutels } = require('./productie-sleutels');
 const { keurOpslag } = require('./productie-opslag');
 const { keurMotor } = require('./productie-motor');
 const { keurPin } = require('./productie-pin');
@@ -28,47 +29,14 @@ function keur(env, fouten, waarschuwingen) {
     keurInvulplekken(env, fouten);
     const priveBeta = keurLokaleBouwstanden(env, fouten, waarschuwingen);
 
-    // 2. Versleuteling-at-rest is een harde productievoorwaarde. Een bewuste
-    //    keuze voor plaintext maakt gestolen productiegegevens niet minder
-    //    leesbaar en hoort daarom geen releasepoort te kunnen omzeilen.
-    if (!env.RTG_ENC_KEY)
-      fouten.push('RTG_ENC_KEY ontbreekt: productiegegevens zouden onversleuteld op schijf staan. Zet een echte sleutel uit de secrets manager.');
-    if (env.RTG_ENC_KEY && env.RTG_ENC_KEY.length < 16)
-      fouten.push('RTG_ENC_KEY is te kort; gebruik 32+ willekeurige tekens of 64 hex-tekens.');
-
-    /* 2b. De twee sleutels van de identiteitskluis MOETEN uit de omgeving komen.
-
-       Zonder deze regel valt server/accounts terug op vault.key en secret.key
-       IN DE DATAMAP -- dezelfde map als rtg.db. Wie die map heeft, heeft dan de
-       database en de sleutel om hem te ontcijferen, en is de hele
-       pseudonimisering waardeloos: codenamen worden weer namen.
-
-       De kluis hoort te beschermen tegen een gestolen dump. Dat doet ze alleen
-       als de sleutel ergens anders woont: een secrets manager, een gemounte
-       sleutel, of desnoods een pad buiten het datavolume. Daarom blokkeert dit
-       de start in plaats van te waarschuwen -- een waarschuwing die je kunt
-       negeren beschermt niemand.
-
-       Bij meer dan één instance is dit trouwens sowieso verplicht: elke
-       instance zou anders zijn eigen sleutel maken, en dan klopt de
-       e-mail-hash niet meer en kan de ene instance de gegevens van de andere
-       niet lezen. */
-    for (const [naam, waarvoor] of [
-      ['RTG_VAULT_KEY', 'de identiteitskluis (namen, e-mail, telefoon)'],
-      ['RTG_SECRET_KEY', 'de ondertekening van sessietokens']
-    ]) {
-      const v = String(env[naam] || '');
-      if (!v)
-        fouten.push(naam + ' ontbreekt: de sleutel voor ' + waarvoor + ' zou dan als bestand naast de database komen te staan. Wie de datamap steelt heeft dan ook de sleutel. Zet hem uit een secrets manager.');
-      else if (v.length < 32)
-        fouten.push(naam + ' is te kort; gebruik 64 hex-tekens (openssl rand -hex 32).');
-    }
+    // 2. De opslagsleutel en de twee kluissleutels. Zie ./productie-sleutels.js.
+    keurSleutels(env, fouten);
 
     // 3. Geen standaard-/zwakke geheimen laten staan.
     if (env.DEMO_PASS && env.DEMO_PASS === 'Imran')
       fouten.push('DEMO_PASS staat nog op de standaardwaarde.');
-    if (env.RTG_CLUSTER_KEY && env.RTG_CLUSTER_KEY.length < 16)
-      fouten.push('RTG_CLUSTER_KEY is te kort om de failover-endpoints te beschermen.');
+    if (env.RTG_CLUSTER_KEY && env.RTG_CLUSTER_KEY.length < 32)
+      fouten.push('RTG_CLUSTER_KEY is te kort om de failover-endpoints te beschermen: minstens 32 willekeurige tekens, en liefst 64 hex-tekens (openssl rand -hex 32). Hier staan geen gegevens onder; zet op alle servers tegelijk dezelfde nieuwe.');
     keurIdentiteit(env, fouten);
 
     // 3b. Geen grootboek, geen productie. Zie ./productie-opslag.js.
@@ -93,8 +61,8 @@ function keur(env, fouten, waarschuwingen) {
       }
     }
     /* RTG_VAULT_KEY en RTG_SECRET_KEY stonden hier vroeger als waarschuwing.
-       Ze zijn nu blokkerende fouten (punt 2b hierboven) -- twee keer melden zou
-       de lijst alleen langer maken zonder iets toe te voegen. */
+       Ze zijn nu blokkerende fouten (./productie-sleutels.js, punt 2b) -- twee
+       keer melden zou de lijst alleen langer maken zonder iets toe te voegen. */
     keurPin(env, fouten, waarschuwingen);
     keurAnker(env, fouten, waarschuwingen, priveBeta);   // het externe anker van het auditspoor
     // De database en mediabytes moeten dezelfde schaalgrens delen. Deze poort

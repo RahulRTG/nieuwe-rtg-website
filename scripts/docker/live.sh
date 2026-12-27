@@ -11,7 +11,7 @@ ROLLBACK_STATE="$ROOT/.rtg-live-rollback"
 COMPOSE="docker compose --env-file $LIVE_ENV -f $ROOT/docker-compose.yml -f $ROOT/docker-compose.live.yml"
 
 gebruik() {
-  echo "Gebruik: scripts/docker/live.sh check|deploy|owner|golive|status|probe|backup|rollback sha256:<digest>|restore <timestamp>"
+  echo "Gebruik: scripts/docker/live.sh check|deploy|owner|golive|status|probe|backup|rollback sha256:<digest>|restore <timestamp>|herstelproef <timestamp>|sleutelset <absolute lege map>|stop-app|start-app|beheer <kluisbeheer|opslagsleutel|sessiesleutel|bearercode-herseal> [opties]"
 }
 # De omgeving waarvoor de artefactketen (scripts/artefactketen.js) een besluit draagt.
 OMGEVING="${RTG_OMGEVING:-productie}"
@@ -88,6 +88,88 @@ geldige_rollbackset() {
     [ "$(docker run --rm --entrypoint sha256sum "$1" /app/release-bewijs.json 2>/dev/null | awk '{print $1}')" = "$3" ]
 }
 
+# Een back-upimage van voor de hybride envelop leest RTG_BACKUP_ENVELOP niet: het
+# maakt zonder iets te zeggen klassieke sets, wat er ook in live.env staat.
+backup_kent_hybride() {
+  [ "$(lees RTG_BACKUP_ENVELOP)" = klassiek ] ||
+    docker run --rm --network none --entrypoint /bin/sh "$1" -c 'test -r /usr/local/bin/rtg-backup-envelop' >/dev/null 2>&1
+}
+
+# Een instelling uit de omgeving of live.env, als absoluut hostpad. Docker leest
+# een los woord zonder schuine streep als de naam van een volume.
+hostpad() {
+  eval "hp_pad=\"\${$1:-}\""
+  [ -n "$hp_pad" ] || hp_pad="$(lees "$1")"
+  [ -n "$hp_pad" ] || hp_pad="$2"
+  case "$hp_pad" in ''|/*) ;; *) hp_pad="$ROOT/$hp_pad" ;; esac
+  printf '%s\n' "$hp_pad"
+}
+
+# Beheer draait in het image dat live staat. Zonder uitrol is dat er niet, en dan zou
+# compose er zelf een willen bouwen.
+eis_release() {
+  [ -r "$STATE" ] || { echo "[live] er is op deze host nog geen release uitgerold" >&2; exit 78; }
+}
+
+# Alles wat een herstel nodig heeft, VOORDAT er iets stopt.
+herstel_vooraf() {
+  stamp="$1"
+  case "$stamp" in ????????T??????Z) ;; *) echo "[live] geef de exacte back-uptimestamp" >&2; exit 78 ;; esac
+  RTG_RESTORE_ENVELOP="${RTG_RESTORE_ENVELOP:-hybride}"
+  case "$RTG_RESTORE_ENVELOP" in
+    hybride)
+      RTG_RESTORE_HOLDERS_HOST_DIR="$(hostpad RTG_RESTORE_HOLDERS_HOST_DIR '')"
+      [ -d "$RTG_RESTORE_HOLDERS_HOST_DIR" ] && ls "$RTG_RESTORE_HOLDERS_HOST_DIR" >/dev/null 2>&1 || {
+        echo "[live] een hybride set gaat alleen open met genoeg sleutelhouders samen: zet RTG_RESTORE_HOLDERS_HOST_DIR op de map met hun media, een map per houder (deploy/HERSTELKIT.md)." >&2
+        echo "[live] is dit een set van voor de hybride envelop, zet dan bewust RTG_RESTORE_ENVELOP=klassiek en RTG_BACKUP_PRIVATE_KEY_FILE" >&2
+        exit 78
+      }
+      wortel="${RTG_BACKUP_ROOT_IDS:-$(lees RTG_BACKUP_ROOT_IDS)}"
+      [ -n "$wortel" ] || {
+        echo "[live] RTG_BACKUP_ROOT_IDS ontbreekt: neem de twee wortel-ID's over van de vertrouwenskaart, niet uit de back-up zelf" >&2
+        exit 78
+      }
+      echo "[live] deze set telt alleen als hij van wortel $wortel is; vergelijk dat met de vertrouwenskaart op papier"
+      export RTG_RESTORE_HOLDERS_HOST_DIR
+      ;;
+    klassiek)
+      RTG_BACKUP_PRIVATE_KEY_FILE="${RTG_BACKUP_PRIVATE_KEY_FILE:-}"
+      [ -r "$RTG_BACKUP_PRIVATE_KEY_FILE" ] || {
+        echo "[live] sluit het offline medium aan en zet RTG_BACKUP_PRIVATE_KEY_FILE op de privésleutel" >&2
+        exit 78
+      }
+      export RTG_BACKUP_PRIVATE_KEY_FILE
+      ;;
+    *) echo "[live] RTG_RESTORE_ENVELOP moet hybride of klassiek zijn" >&2; exit 78 ;;
+  esac
+  # Past de geopende set niet in de 512 MiB werkgeheugen van de container, dan
+  # komt hij hier te staan. Tijdens het herstel is dat klaartekst op schijf.
+  RTG_RESTORE_WORK_HOST_DIR="$(hostpad RTG_RESTORE_WORK_HOST_DIR '')"
+  if [ -n "$RTG_RESTORE_WORK_HOST_DIR" ]; then
+    [ -d "$RTG_RESTORE_WORK_HOST_DIR" ] || {
+      echo "[live] RTG_RESTORE_WORK_HOST_DIR ($RTG_RESTORE_WORK_HOST_DIR) bestaat niet; maak een lege map die van uid 1000 is" >&2; exit 78;
+    }
+  fi
+  # Alleen om te vergelijken met de laatste sleutelset. Kan het herstel hem niet
+  # lezen, dan zegt het dat er niet vergeleken is.
+  RTG_RESTORE_ENV_HOST_FILE="$(hostpad RTG_ENV_FILE .env.productie)"
+  [ -r "$RTG_RESTORE_ENV_HOST_FILE" ] || RTG_RESTORE_ENV_HOST_FILE=''
+  RTG_RESTORE_COMPOSE="$COMPOSE"
+  export RTG_RESTORE_WORK_HOST_DIR RTG_RESTORE_ENV_HOST_FILE RTG_RESTORE_COMPOSE
+  # Een nieuwe server heeft nog geen draaiende database; een bestaande blijft wat hij is.
+  compose up -d --no-build --no-recreate --wait postgres || {
+    echo "[live] PostgreSQL wordt niet gezond; er is niets gestopt en niets teruggezet" >&2; exit 70;
+  }
+  export RTG_RESTORE_ENVELOP
+}
+
+# herstel_draai herstel|proef BEVESTIGING
+herstel_draai() {
+  RTG_RESTORE_MODE="$1"; RTG_RESTORE_CONFIRM="$2"; RTG_RESTORE_STAMP="$stamp"
+  export RTG_RESTORE_MODE RTG_RESTORE_CONFIRM RTG_RESTORE_STAMP
+  compose --profile ops run --rm herstel
+}
+
 opdracht="${1:-}"
 case "$opdracht" in
   check)
@@ -122,6 +204,14 @@ case "$opdracht" in
     vorig_backup=""
     backup_id="$(compose ps -q backup 2>/dev/null || true)"
     if [ -n "$backup_id" ]; then vorig_backup="$(docker inspect --format='{{.Image}}' "$backup_id" 2>/dev/null || true)"; fi
+    # `ps -q` noemt alleen wat draait. Staat de app stil (stop-app, een crash), dan is de
+    # vorige release die van de laatste geslaagde wissel, en is dit geen eerste uitrol.
+    if [ -z "$vorig" ] && [ -e "$STATE" ]; then
+      vorig="$(sed -n '1p' "$STATE")"
+      vorig_backup="$(sed -n '2p' "$STATE")"
+      [ -n "$vorig" ] || { echo "[live] $STATE noemt geen release; zonder vorige release geen uitrol op een host die er al een had" >&2; exit 65; }
+      echo "[live] de app draait niet; de vorige release komt uit $STATE" >&2
+    fi
     vorige_pin=""
     if [ -n "$vorig" ]; then
       # Alleen een artefact dat de keten kent (gebouwd, getest, goedgekeurd) is een
@@ -150,6 +240,13 @@ case "$opdracht" in
       echo "[live] expliciet eerste-uitrolbeleid actief: bij falen worden kandidaatdiensten gestopt" >&2
       rm -f "$ROLLBACK_STATE"
     fi
+    # Kan DIT back-upimage met DEZE sleutels een geldige set maken? Dezelfde
+    # startcontroles als de sidecar, zonder iets te schrijven. Een release die
+    # daarna geen back-up kan maken, hoort niet live te komen.
+    (BACKUP_IMAGE="$kandidaat_backup"; compose run --rm --no-deps -T -e RTG_BACKUP_KEUR=1 backup) || {
+      echo "[live] de kandidaat kan met deze sleutels geen back-up maken; uitrol geweigerd, de draaiende release is niet aangeraakt" >&2
+      exit 65
+    }
     vrijgave_na="$(node scripts/live-vrijgave.js)"
     [ "$vrijgave_na" = "$vrijgave" ] || {
       echo "[live] releasebron, READY of kandidaatbewijs veranderde vóór de wissel" >&2
@@ -159,6 +256,19 @@ case "$opdracht" in
     # actieve record in de artefactketen; lukt dat niet, dan gaat hij ook niet live.
     node scripts/promotieboek.js --archiveer --image-id="$kandidaat_id" \
       --backup-id="$kandidaat_backup_id" --pin="$bewijs_pin" --omgeving="$OMGEVING" || exit 65
+    # Na de wissel hoort deze uitrol verankerd in het auditboek te komen (hieronder).
+    # Kan deze host geen anker zetten, dan blijkt dat hier en niet pas als er al
+    # gewisseld is: de sleutels ontbreken, er antwoorden te weinig bestemmingen, er
+    # staan ankers van een ander boek of sleutelpaar, of zijn Node is ouder dan 24.7.
+    # Een rollback wacht hier met opzet niet op.
+    # Alleen bij een eerste uitrol (geen draaiende app en geen $STATE) mag de database nog
+    # niet te bereiken zijn. NODE_ENV zet
+    # op de host dezelfde eisen als in de app, ook aan het aantal bestemmingen.
+    eerste_uitrol=""
+    [ -n "$vorig" ] || eerste_uitrol="--eerste-uitrol"
+    NODE_ENV=production node scripts/auditboek.js kan-ankeren ${eerste_uitrol:+"$eerste_uitrol"} || {
+      echo "[live] deze host kan de uitrol straks niet in het auditboek verankeren; er is niets gewisseld" >&2; exit 78;
+    }
     # Image-ID's zijn immutable; een verplaatste lokale tag kan hier niets meer
     # verwisselen tussen controle en `compose up`.
     IMAGE="$kandidaat"
@@ -168,7 +278,7 @@ case "$opdracht" in
     if [ "$start_status" -eq 0 ] && wacht_ready && probe_lokaal; then
       printf '%s\n%s\n%s\n' "$kandidaat_id" "$kandidaat_backup_id" "$bewijs_pin" > "$STATE"
       echo "[live] klaar: $kandidaat ($kandidaat_id) op $APP_URL"
-      node scripts/artefactketen.js noteer-uitgevoerd --soort=promotie --omgeving="$OMGEVING" --auditboek || {
+      NODE_ENV=production node scripts/artefactketen.js noteer-uitgevoerd --soort=promotie --omgeving="$OMGEVING" --auditboek || {
         echo "[live] WAARSCHUWING-ALS-FOUT: de uitrol is gewisseld maar de uitgevoerd-regel kon niet in het auditboek; herstel dit vóór de volgende stap" >&2; exit 70;
       }
     else
@@ -178,6 +288,8 @@ case "$opdracht" in
         BACKUP_IMAGE="$vorig_backup"
         RTG_RELEASE_BEWIJS_SHA256="$vorige_pin"
         export RTG_RELEASE_BEWIJS_SHA256
+        backup_kent_hybride "$BACKUP_IMAGE" ||
+          echo "[live] LET OP: het vorige back-upimage kent de hybride envelop niet; tot de volgende uitrol zijn nieuwe back-ups ALLEEN KLASSIEK versleuteld" >&2
         rollback_status=0
         compose up -d --no-build motor app sentinel backup || rollback_status=$?
         if [ "$rollback_status" -eq 0 ] && wacht_ready && probe_lokaal; then
@@ -523,28 +635,135 @@ case "$opdracht" in
     # keten en eist de bewaarde kwalificatie van exact dit doel.
     node scripts/promotieboek.js --rollback --image-id="$IMAGE" --backup-id="$BACKUP_IMAGE" \
       --pin="$RTG_RELEASE_BEWIJS_SHA256" --omgeving="$OMGEVING" || exit 65
+    backup_kent_hybride "$BACKUP_IMAGE" || {
+      echo "[live] het back-upimage van dit doel kent de hybride envelop niet (of is niet te onderzoeken) en zou voortaan stil klassieke back-ups maken; rollback geweigerd." >&2
+      echo "[live] is terugdraaien toch nodig, zet dan bewust RTG_BACKUP_ENVELOP=klassiek in $LIVE_ENV en haal dat na de volgende uitrol weer weg" >&2
+      exit 65
+    }
     compose up -d --no-build motor app sentinel backup
     wacht_ready && probe_lokaal
     printf '%s\n%s\n%s\n' "$IMAGE" "$BACKUP_IMAGE" "$RTG_RELEASE_BEWIJS_SHA256" > "$STATE"
     echo "[live] volledige immutable rollbackset actief: $doel"
-    node scripts/artefactketen.js noteer-uitgevoerd --soort=rollback --omgeving="$OMGEVING" --auditboek || {
+    NODE_ENV=production node scripts/artefactketen.js noteer-uitgevoerd --soort=rollback --omgeving="$OMGEVING" --auditboek || {
       echo "[live] de rollback is uitgevoerd maar de uitgevoerd-regel kon niet in het auditboek; herstel dit eerst" >&2; exit 70;
     }
     ;;
   restore)
-    stamp="${2:-}"
-    case "$stamp" in ????????T??????Z) ;; *) echo "[live] geef de exacte back-uptimestamp" >&2; exit 78 ;; esac
-    private="${RTG_BACKUP_PRIVATE_KEY_FILE:-}"
-    [ -r "$private" ] || {
-      echo "[live] sluit het offline medium aan en zet RTG_BACKUP_PRIVATE_KEY_FILE op de privésleutel" >&2
-      exit 78
-    }
+    herstel_vooraf "${2:-}"
     echo "[live] stop eerst schrijvers en herstel daarna $stamp"
     compose stop app motor backup
-    RTG_BACKUP_PRIVATE_KEY_FILE="$private" RTG_RESTORE_STAMP="$stamp" RTG_RESTORE_CONFIRM="HERSTEL-$stamp" compose --profile ops run --rm herstel
-    compose up -d postgres redis motor app backup
-    wacht_ready
+    herstel_status=0
+    herstel_draai herstel "HERSTEL-$stamp" || herstel_status=$?
+    # Elke andere uitgang van het herstelscript betekent: er is niets gewisseld.
+    # Alleen 74 niet, en van een proces dat van buitenaf is afgebroken weet
+    # niemand het. Starten met een half teruggezette stand maakt het erger.
+    if [ "$herstel_status" -eq 74 ] || [ "$herstel_status" -ge 128 ]; then
+      echo "[live] HET HERSTEL IS NIET AFGEMAAKT (code $herstel_status) en kan halverwege zijn: app, motor en back-up blijven UIT." >&2
+      echo "[live] los op wat hierboven staat en draai exact dezelfde opdracht opnieuw; die maakt het af" >&2
+      exit "$herstel_status"
+    fi
+    if [ "$herstel_status" -ne 0 ]; then
+      echo "[live] het herstel is geweigerd of mislukt (code $herstel_status) voordat er iets werd vervangen; de diensten gaan weer aan" >&2
+      compose up -d --no-build redis motor app backup ||
+        echo "[live] de diensten komen niet terug; incidentingreep vereist" >&2
+      exit "$herstel_status"
+    fi
+    compose up -d --no-build postgres redis motor app backup || {
+      echo "[live] de gegevens zijn teruggezet, maar de diensten starten niet; bekijk de logs voordat je iets opnieuw terugzet" >&2; exit 70;
+    }
+    wacht_ready || {
+      echo "[live] de gegevens zijn teruggezet, maar de app werd niet ready; bekijk de logs voordat je iets opnieuw terugzet" >&2; exit 1;
+    }
     echo "[live] herstel klaar; controleer nu expliciet een bestaande login en echte naam"
+    echo "[live] is dat in orde, ruim dan op wat het herstel opzij zette; de opdrachten staan hierboven bij LET OP"
+    ;;
+  herstelproef)
+    # Een echte set met de echte sleutelhouders, in een aparte database. Er stopt
+    # niets en er wordt niets vervangen; het verslag is de gemeten hersteltijd.
+    herstel_vooraf "${2:-}"
+    mkdir -p "$ROOT/.release"
+    proef_uitvoer="$(mktemp "$ROOT/.release/.herstelproef.XXXXXX")"
+    # De uitslag gaat langs een eigen regel: achter een pijp telt alleen die van tee.
+    {
+      proef_status=0
+      herstel_draai proef "PROEF-$stamp" || proef_status=$?
+      printf 'herstelproef-code=%s\n' "$proef_status"
+    } | tee "$proef_uitvoer"
+    proef_status="$(sed -n 's/^herstelproef-code=//p' "$proef_uitvoer" | tail -n 1)"
+    proef_verslag="$(sed -n 's/^.*\[herstel\] verslag: //p' "$proef_uitvoer" | tail -n 1 | tr -d '\r')"
+    rm -f "$proef_uitvoer"
+    [ -n "$proef_status" ] || proef_status=70
+    [ "$proef_status" -eq 0 ] && [ -n "$proef_verslag" ] || {
+      echo "[live] de herstelproef is NIET geslaagd (code $proef_status): deze set is op dit moment niet terug te zetten" >&2
+      [ "$proef_status" -ne 0 ] || proef_status=70
+      exit "$proef_status"
+    }
+    # De app leest hier de datum en de duur van de laatste proef (BAK-02).
+    printf '%s %s\n' "$(date -u +%Y%m%dT%H%M%SZ)" "$proef_verslag" >> "$ROOT/.release/herstelproeven.txt"
+    chmod 644 "$ROOT/.release/herstelproeven.txt"
+    echo "[live] herstelproef geslaagd en genoteerd in .release/herstelproeven.txt"
+    ;;
+  sleutelset)
+    # Wat een NIEUWE server nodig heeft en bewust niet in de back-up zit: de
+    # sleutelbestanden van de app en de geheimen van deze host. Alleen de
+    # sleutelhouders samen kunnen hem openen.
+    doel="${2:-}"
+    case "$doel" in /*) ;; *) echo "[live] geef een absolute, lege map, niet bij de back-ups" >&2; exit 64 ;; esac
+    [ -d "$doel" ] || { echo "[live] $doel bestaat niet; maak een lege map die van uid 1000 is" >&2; exit 78; }
+    doel="$(CDPATH='' cd -- "$doel" && pwd -P)"
+    for soort in RTG_BACKUP_HOST_DIR RTG_BACKUP_OFFSITE_HOST_DIR; do
+      opslag="$(hostpad "$soort" '')"
+      [ -d "$opslag" ] || continue
+      opslag="$(CDPATH='' cd -- "$opslag" && pwd -P)"
+      case "$doel/" in "$opslag"/*)
+        echo "[live] $doel ligt in $soort; wie dan de back-ups heeft, heeft ook de sleutels" >&2; exit 78 ;;
+      esac
+    done
+    set -- --volume "$doel:/sleutelset"
+    live_env_abs="$(CDPATH='' cd -- "$(dirname -- "$LIVE_ENV")" && pwd)/$(basename -- "$LIVE_ENV")"
+    for geheim in "env.productie=$(hostpad RTG_ENV_FILE .env.productie)" "live.env=$live_env_abs" \
+      "postgres_password=$(hostpad RTG_POSTGRES_PASSWORD_FILE .rtg-secrets/postgres_password)" \
+      "motor_state_key=$(hostpad RTG_MOTOR_STATE_KEY_SECRET_FILE .rtg-secrets/motor_state_key)"; do
+      pad="${geheim#*=}"
+      [ -r "$pad" ] || { echo "[live] $pad ontbreekt of is niet te lezen; de sleutelset zou onvolledig zijn" >&2; exit 78; }
+      set -- "$@" --volume "$pad:/run/rtg-geheimen/${geheim%%=*}:ro"
+    done
+    compose run --rm --no-deps -T -e RTG_BACKUP_SLEUTELSET=/sleutelset "$@" backup
+    ;;
+  stop-app)
+    compose stop app
+    ;;
+  start-app)
+    # Altijd een nieuwe container. Zonder --force-recreate laat compose een draaiende app
+    # staan, en die houdt dan de sleutels uit RTG_ENV_FILE van voor de wijziging.
+    cd "$ROOT"
+    eis_release
+    compose up -d --no-build --no-deps --force-recreate app
+    wacht_ready || { echo "[live] de app werd niet ready; bekijk de logs" >&2; exit 1; }
+    echo "[live] de app draait weer"
+    ;;
+  beheer)
+    # De sleutelwissels uit DATALEK.md, in een losse container met de sleutels, de datamap
+    # en de database van de app. Alleen deze vier scripts en alleen deze opties: een sleutel
+    # op de opdrachtregel staat in de proceslijst en in de geschiedenis van de shell. De
+    # oude RTG_SECRET_KEY gaat daarom op naam mee, uit de omgeving van wie dit draait.
+    eis_release
+    shift
+    beheer_script="${1:-}"
+    case "$beheer_script" in
+      kluisbeheer|opslagsleutel|sessiesleutel|bearercode-herseal) shift ;;
+      *) gebruik; exit 64 ;;
+    esac
+    for optie in "$@"; do
+      case "$beheer_script $optie" in
+        "kluisbeheer --migreer"|"kluisbeheer --roteer"|"kluisbeheer --laat-onleesbaar"|"opslagsleutel --hersleutel"|"sessiesleutel --afronden") ;;
+        "bearercode-herseal --uitvoeren"|"bearercode-herseal --roteer"|"bearercode-herseal --controleer") ;;
+        "bearercode-herseal --bevestig=HERZEGEL-BEARERCODE-V2") ;;
+        *) echo "[live] onbekende optie voor $beheer_script; er is niets gedraaid. Zet een sleutel nooit op de opdrachtregel." >&2; exit 64 ;;
+      esac
+    done
+    compose run --rm --no-deps -T ${RTG_SECRET_KEY_OUD:+-e RTG_SECRET_KEY_OUD} app \
+      node "scripts/$beheer_script.js" "$@"
     ;;
   *) gebruik; exit 64 ;;
 esac

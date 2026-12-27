@@ -22,7 +22,8 @@
       mensen leren negeren.
    2. db.json opent en is een object. Dat is de goedkoopste controle die het
       verschil ziet tussen "een bestand van 40 MB" en "een bestand van 40 MB
-      dat halverwege is afgekapt".
+      dat halverwege is afgekapt". Met RTG_ENC_KEY gaat dat door ./kluis.js,
+      net als bij het laden; daarbuiten om las elke versleutelde back-up als stuk.
 
    3. DE .complete-MARKER VAN DE SCHRIJVER ZELF. Die stond hier eerst niet in,
       en dat was een fout van dezelfde soort als het gat dat dit bestand dicht:
@@ -32,6 +33,12 @@
       een eigen oordeel naast gezet zonder het te lezen. Nu is het het eerste
       dat wordt nagekeken; de tellingen hierboven zijn de tweede laag ("de
       schrijver zegt dat hij klaar is, en de bestanden zijn er ook echt").
+
+   4. GEEN NAAM IN DE DATAMAP DIE NIEMAND KENT. De drie controles hierboven
+      vergelijken met de lijst, en zien dus niet wat er op de lijst ontbreekt.
+      Precies zo vielen grootboek.db, het journaal en de mailbijlagen er een
+      voor een buiten. Een onbekende naam is een open vraag: hoort hij mee, of
+      staat hij met een reden bij de uitzonderingen?
 
    WAT ER NIET WORDT NAGEKEKEN, en dat hoort erbij te staan: of de inhoud KLOPT
    (daar is een terugzetproef voor, en die is er niet -- zie kern/tenant/
@@ -44,6 +51,7 @@ const { nu: klokNu } = require('./lib/klok');
 
 const fs = require('fs');
 const path = require('path');
+const kluis = require('./kluis');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -79,20 +87,24 @@ function inhoud(datadir, dir) {
       reden: 'de .complete-marker is onleesbaar (' + e.message + ')' };
   }
 
-  let lijst;
+  let lijst, bronVan, vreemd;
   /* Dezelfde lijst die de backup SCHRIJFT (./opzet/backup-lijst.js). Hem hier
      opnieuw intypen zou de bekende fout zijn: twee lijsten van hetzelfde lopen
      uiteen zodra iemand er een aanraakt, en zo viel grootboek.db ooit buiten de
      backup. Lukt lezen niet, dan is er geen oordeel -- `compleet: null` en de
      reden, want een meter zonder invoer zakt (LAT-regel 3). */
-  try { lijst = { bestanden: require('./opzet/backup-lijst').BACKUP_BESTANDEN }; }
-  catch (e) { return { compleet: null, reden: 'de backuplijst is niet te lezen (' + e.message + '); zonder die lijst valt er niets te vergelijken' }; }
+  try {
+    const l = require('./opzet/backup-lijst');
+    lijst = { bestanden: l.BACKUP_BESTANDEN };
+    bronVan = l.bronVan;
+    vreemd = l.vreemdInDatamap(fs.readdirSync(datadir));
+  } catch (e) { return { compleet: null, reden: 'de backuplijst is niet te lezen (' + e.message + '); zonder die lijst valt er niets te vergelijken' }; }
 
   const mist = [];
   const leeg = [];
   let gezien = 0;
   for (const naam of lijst.bestanden) {
-    const bron = path.join(datadir, naam);
+    const bron = bronVan(datadir, naam);
     if (!fs.existsSync(bron)) continue;                 // bestaat hier niet, dus geen verwijt
     // Nieuwe dagsets bevatten een door SQLite gemaakte zelfstandige snapshot.
     // Oudere sets blijven hun afzonderlijke WAL nodig hebben.
@@ -119,18 +131,19 @@ function inhoud(datadir, dir) {
   const dbKopie = path.join(dir, 'db.json');
   if (fs.existsSync(dbKopie)) {
     try {
-      const o = JSON.parse(fs.readFileSync(dbKopie, 'utf8'));
+      const o = JSON.parse(kluis.ontsleutel(fs.readFileSync(dbKopie, 'utf8')));
       if (!o || typeof o !== 'object') jsonFout = 'db.json in de back-up is geen object';
     } catch (e) { jsonFout = 'db.json in de back-up opent niet: ' + e.message; }
   }
 
-  const stuk = mist.length || leeg.length || jsonFout;
+  const stuk = mist.length || leeg.length || jsonFout || vreemd.length;
   return {
-    gecontroleerd: gezien, mist, leeg, jsonFout, klaar,
+    gecontroleerd: gezien, mist, leeg, jsonFout, klaar, vreemd,
     compleet: !stuk,
     reden: stuk
       ? [mist.length ? 'mist ' + mist.join(', ') : null,
-        leeg.length ? 'leeg: ' + leeg.join(', ') : null, jsonFout].filter(Boolean).join('; ')
+        leeg.length ? 'leeg: ' + leeg.join(', ') : null, jsonFout,
+        vreemd.length ? 'gaat niet mee en staat niet op de uitzonderingenlijst: ' + vreemd.join(', ') : null].filter(Boolean).join('; ')
       : 'afgerond volgens .complete, ' + gezien + ' bestand(en) aanwezig en niet leeg, db.json opent'
   };
 }

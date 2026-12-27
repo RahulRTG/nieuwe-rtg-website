@@ -10,15 +10,76 @@
    plaats van stil door te draaien.
 
    Zet de sleutel als 64 hex-tekens (32 bytes) of een lange wachtzin (wordt dan
-   met sha-256 tot 32 bytes gemaakt). Bewaar hem BUITEN de datamap. */
+   met sha-256 tot 32 bytes gemaakt). Bewaar hem BUITEN de datamap.
+
+   DE SLEUTEL VERVANGEN. RTG_ENC_RING draagt de OUDE sleutels (komma-gescheiden,
+   dezelfde vorm als RTG_ENC_KEY) en alleen om te LEZEN: zegelen gaat altijd met
+   RTG_ENC_KEY. Openen probeert eerst de huidige sleutel en dan de ring op
+   volgorde; de GCM-tag zegt zelf of een sleutel past, dus de opgeslagen vormen
+   hebben geen sleutelnummer nodig. Zonder de ring stopte elke installatie na een
+   nieuwe sleutel bij de start, op al haar eigen gegevens. Oude waarden overzetten
+   doet `npm run opslagsleutel` (scripts/opslagsleutel.js); dat zegt ook wanneer de
+   ring leeg mag. */
 const crypto = require('crypto');
+const { uitWaarde } = require('./lib/sleutelbestand');
 
 const RUW = process.env.RTG_ENC_KEY || '';
-let KEY = null;
-if (RUW) KEY = /^[0-9a-fA-F]{64}$/.test(RUW) ? Buffer.from(RUW, 'hex') : crypto.createHash('sha256').update(RUW).digest();
+const KEY = RUW ? uitWaarde(RUW) : null;
 const AAN = !!KEY;
+const RING = leesRing(process.env.RTG_ENC_RING || '');
 const MAGIC = Buffer.from('RTGENC1');
 const MAGIC_TXT = 'RTGENC1:';
+
+/* Wat in de ring geen sleutel is, stopt de start. Overslaan zou pas blijken bij de
+   eerste waarde die alleen met die sleutel opengaat, en dan weet niemand meer
+   waarom. Een ring zonder RTG_ENC_KEY stopt om een andere reden: nieuwe gegevens
+   zouden dan leesbaar op schijf komen, naast oude die dat niet zijn. */
+function leesRing(ruw) {
+  if (!ruw.trim()) return [];
+  if (!KEY) throw new Error('RTG_ENC_RING is gezet en RTG_ENC_KEY niet. De ring is alleen om te lezen; zet de huidige sleutel in RTG_ENC_KEY.');
+  const uit = [];
+  ruw.split(',').forEach((deel, i) => {
+    if (!deel.trim()) throw new Error('RTG_ENC_RING: plek ' + (i + 1) + ' is leeg. Haal de losse komma weg of zet de ontbrekende oude sleutel neer.');
+    const k = uitWaarde(deel.trim());
+    if (!k.equals(KEY) && !uit.some(x => x.equals(k))) uit.push(k);
+  });
+  return uit;
+}
+
+/* Open met de huidige sleutel, en pas als die niet past met de ring. `plek` is 0
+   voor de huidige sleutel. Past er geen, dan noemt de fout de oorzaak die een
+   beheerder kan verhelpen; de code maakt hem herkenbaar voor een lader die anders
+   op een oudere kopie of op verse gegevens zou terugvallen. */
+const SLEUTELFOUT = 'RTG_ENC_SLEUTEL';
+const zonderSleutel = wat => Object.assign(new Error(wat + ' is versleuteld maar RTG_ENC_KEY ontbreekt.'), { code: SLEUTELFOUT });
+function metSleutels(open) {
+  let eerste;
+  try { return { uit: open(KEY), plek: 0 }; } catch (e) { eerste = e; }
+  for (let i = 0; i < RING.length; i++) {
+    try { return { uit: open(RING[i]), plek: i + 1 }; } catch (e) { /* deze past ook niet */ }
+  }
+  throw Object.assign(new Error('Geen enkele sleutel opent deze waarde (RTG_ENC_KEY en ' + RING.length +
+    ' uit RTG_ENC_RING geprobeerd: ' + eerste.message + '). Waarschijnlijk een ontbrekende oude sleutel in ' +
+    'RTG_ENC_RING; anders is de waarde beschadigd of verplaatst.'), { code: SLEUTELFOUT });
+}
+function openGcm(sleutel, buf, p, aad) {
+  const d = crypto.createDecipheriv('aes-256-gcm', sleutel, buf.subarray(p, p + 12));
+  if (aad) d.setAAD(aad);
+  d.setAuthTag(buf.subarray(p + 12, p + 28));
+  return Buffer.concat([d.update(buf.subarray(p + 28)), d.final()]);
+}
+// Voor een laag met een eigen markering (db/geheugen-kluis.js): iv|tag|ciphertext vanaf p.
+const openBlok = (buf, p) => metSleutels(k => openGcm(k, buf, p));
+const begintMet = (buf, magic) => !!buf && buf.length >= magic.length && buf.subarray(0, magic.length).equals(magic);
+
+// Per vorm: hoe hij opengaat, of null als deze markering er niet op staat.
+function tekstOpener(waarde) {
+  if (typeof waarde !== 'string' || !waarde.startsWith(MAGIC_TXT)) return null;
+  const buf = Buffer.from(waarde.slice(MAGIC_TXT.length), 'base64');
+  return k => openGcm(k, buf, 0);
+}
+const bufOpener = buf => begintMet(buf, MAGIC) ? k => openGcm(k, buf, MAGIC.length) : null;
+const bestandOpener = (buf, naam) => begintMet(buf, MAGIC2) ? k => openGcm(k, buf, MAGIC2.length, aadVan(naam)) : null;
 
 // tekst -> "RTGENC1:<base64(iv|tag|ciphertext)>", of ongewijzigd zonder sleutel
 function versleutel(tekst) {
@@ -29,12 +90,10 @@ function versleutel(tekst) {
   return MAGIC_TXT + Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64');
 }
 function ontsleutel(waarde) {
-  if (typeof waarde !== 'string' || !waarde.startsWith(MAGIC_TXT)) return waarde; // plaintext of niet-versleuteld
-  if (!KEY) throw new Error('Data is versleuteld maar RTG_ENC_KEY ontbreekt.');
-  const buf = Buffer.from(waarde.slice(MAGIC_TXT.length), 'base64');
-  const d = crypto.createDecipheriv('aes-256-gcm', KEY, buf.subarray(0, 12));
-  d.setAuthTag(buf.subarray(12, 28));
-  return Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString('utf8');
+  const open = tekstOpener(waarde);
+  if (!open) return waarde; // plaintext of niet-versleuteld
+  if (!KEY) throw zonderSleutel('Data');
+  return metSleutels(open).uit.toString('utf8');
 }
 
 // binaire varianten voor bestanden (KYC-documenten): magic|iv|tag|ciphertext
@@ -46,12 +105,10 @@ function versleutelBuf(buf) {
   return Buffer.concat([MAGIC, iv, c.getAuthTag(), enc]);
 }
 function ontsleutelBuf(buf) {
-  if (!buf || buf.length < MAGIC.length || !buf.subarray(0, MAGIC.length).equals(MAGIC)) return buf; // niet versleuteld
-  if (!KEY) throw new Error('Bestand is versleuteld maar RTG_ENC_KEY ontbreekt.');
-  const p = MAGIC.length;
-  const d = crypto.createDecipheriv('aes-256-gcm', KEY, buf.subarray(p, p + 12));
-  d.setAuthTag(buf.subarray(p + 12, p + 28));
-  return Buffer.concat([d.update(buf.subarray(p + 28)), d.final()]);
+  const open = bufOpener(buf);
+  if (!open) return buf; // niet versleuteld
+  if (!KEY) throw zonderSleutel('Bestand');
+  return metSleutels(open).uit;
 }
 
 /* ---------- bestanden gebonden aan hun naam ----------
@@ -74,29 +131,42 @@ function ontsleutelBuf(buf) {
    Zonder RTG_ENC_KEY versleutelt deze laag niets, en dan valt er ook niets te
    binden -- dat is dezelfde afweging als hierboven. */
 const MAGIC2 = Buffer.from('RTGENC2'); // zelfde lengte als MAGIC: offsets blijven gelijk
+const aadVan = naam => Buffer.from('rtg-bestand-v2|' + String(naam || ''), 'utf8');
 
 function versleutelBestand(buf, naam) {
   if (!KEY) return buf;
   if (!naam) throw new Error('versleutelBestand vraagt de bestandsnaam (de context).');
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
-  c.setAAD(Buffer.from('rtg-bestand-v2|' + naam, 'utf8'));
+  c.setAAD(aadVan(naam));
   const enc = Buffer.concat([c.update(buf), c.final()]);
   return Buffer.concat([MAGIC2, iv, c.getAuthTag(), enc]);
 }
 
 function ontsleutelBestand(buf, naam) {
-  if (!buf || buf.length < MAGIC2.length) return buf;
-  if (!buf.subarray(0, MAGIC2.length).equals(MAGIC2)) return ontsleutelBuf(buf); // RTGENC1 of plat
-  if (!KEY) throw new Error('Bestand is versleuteld maar RTG_ENC_KEY ontbreekt.');
-  const p = MAGIC2.length;
-  const d = crypto.createDecipheriv('aes-256-gcm', KEY, buf.subarray(p, p + 12));
-  d.setAAD(Buffer.from('rtg-bestand-v2|' + String(naam || ''), 'utf8'));
-  d.setAuthTag(buf.subarray(p + 12, p + 28));
-  return Buffer.concat([d.update(buf.subarray(p + 28)), d.final()]); // gooit bij een verkeerde naam
+  const open = bestandOpener(buf, naam);
+  if (!open) return ontsleutelBuf(buf); // RTGENC1 of plat
+  if (!KEY) throw zonderSleutel('Bestand');
+  return metSleutels(open).uit; // gooit bij een verkeerde naam
+}
+
+/* Onder welke sleutel ligt een opgeslagen waarde: 'huidig', 'oud' (alleen met de
+   ring), 'onleesbaar' of 'onversleuteld'. Er wordt echt geopend en niet naar de
+   markering geraden, want op deze telling rust het besluit of de ring leeg mag.
+   Een gebonden bestand gaat alleen met zijn naam open; die vergeten zou elk heel
+   bestand als onleesbaar tellen, dus dat is een fout. */
+function zegelstand(waarde, naam) {
+  const tekst = typeof waarde === 'string';
+  if (!tekst && begintMet(waarde, MAGIC2) && !naam)
+    throw new Error('zegelstand vraagt de bestandsnaam bij een gebonden bestand.');
+  const open = tekst ? tekstOpener(waarde) : bufOpener(waarde) || bestandOpener(waarde, naam);
+  if (!open) return 'onversleuteld';
+  if (!KEY) return 'onleesbaar';
+  try { return metSleutels(open).plek ? 'oud' : 'huidig'; } catch (e) { return 'onleesbaar'; }
 }
 
 module.exports = {
   AAN, versleutel, ontsleutel, versleutelBuf, ontsleutelBuf,
-  versleutelBestand, ontsleutelBestand
+  versleutelBestand, ontsleutelBestand,
+  OUDE_SLEUTELS: RING.length, SLEUTELFOUT, openBlok, zegelstand
 };

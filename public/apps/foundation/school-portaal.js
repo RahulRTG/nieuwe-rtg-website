@@ -99,7 +99,7 @@
           return regel(esc(s) + ' <select class="veld mini" data-score="' + esc(p.id) + '-' + i + '" aria-label="' + esc(s) + '">' +
             '<option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>');
         }).join('') + regel('<button class="knop mini" data-peil="' + esc(p.id) + '" data-n="' + p.stellingen.length + '">Verstuur anoniem</button>');
-      }).join('') + regel('1 = helemaal niet, 5 = helemaal wel. Alleen uw scores worden bewaard, niet wie u bent.'));
+      }).join('') + regel('1 = helemaal niet, 5 = helemaal wel. Uw scores worden opgeteld en niet los bewaard. Alleen dat u meedeed onthouden we, tot de peiling sluit.'));
     }
 
     wortel.innerHTML = h;

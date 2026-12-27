@@ -10,6 +10,7 @@ const path = require('node:path');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { DatabaseSync } = require('node:sqlite');
+const { extern } = require('../server/lib/haal');
 const { puntenUit, lengteRd, grens } = require('../server/kern/navigatie/nwb-geo');
 
 const BRON_URL = 'https://downloads.rijkswaterstaatdata.nl/nwb-wegen/geogegevens/geopackage/NWB-dagelijks/Wegvakken/Wegvakken.gpkg';
@@ -23,7 +24,8 @@ async function download() {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-nwb-'));
   const doel = path.join(map, 'Wegvakken.gpkg');
   console.log('[NWB] dagelijkse Rijkswaterstaat-bron ophalen...');
-  const r = await fetch(BRON_URL);
+  // Een dagbestand van heel Nederland: daar is de gewone vijf minuten te kort voor.
+  const r = await extern(BRON_URL, { signal: AbortSignal.timeout(2 * 3600 * 1000) });
   if (!r.ok || !r.body) throw new Error('NWB-download mislukt: HTTP ' + r.status);
   await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(doel));
   tijdelijkeBron = true;

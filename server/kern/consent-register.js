@@ -63,6 +63,9 @@
    en van alle negen is vastgesteld welke van de twee het is; een restpost zou
    binnen een jaar de plek zijn waar een nieuwe laag stil in verdwijnt. */
 const LAGEN = [
+  { id: 'rtg-drop', naam: 'RTG Drop: synthetische overdrachten', richting: 'ziet', gedekt: true,
+    doel: 'Een vast synthetisch proefdocument gecontroleerd aanbieden en alleen-lezen delen.',
+    termijn: 'venster' },
   { id: 'care-intake', naam: 'Medische context bij een zorgaanbieder', richting: 'ziet', gedekt: true,
     doel: 'Zodat deze zorgaanbieder u kan behandelen zonder dat u uw verhaal opnieuw hoeft te doen.',
     termijn: 'venster' },

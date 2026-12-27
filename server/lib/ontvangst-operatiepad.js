@@ -13,6 +13,9 @@ const gastPaden = new Set([
 ]);
 const padVan = pad => String(pad || '').toLowerCase().replace(/\/$/, '');
 const paden = new Set([
+  // Consent reads and revocation must resolve current source state on every retry.
+  '/api/toestemming', '/api/toestemming/intrek', '/api/toestemming/relaties',
+  '/api/toestemming/relatie/gevolgen', '/api/toestemming/relatie/sluit',
   // De Experience-broker bezit de ontvangst en hercontroleert context/rechten.
   '/api/experience/intent/execute',
   // Betalen houdt zijn eigen duurzame domeinontvangst en actuele gastdeur.

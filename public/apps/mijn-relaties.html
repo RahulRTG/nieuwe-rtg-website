@@ -250,8 +250,22 @@
 
   async function sluit(partij, knop) {
     knop.disabled = true;
-    const r = await api('/api/toestemming/relatie/sluit', { partij });
+    const opslag = 'rtg-drop-sluiten:' + partij;
+    let idem;
+    if (partij.startsWith('drop-lid:')) {
+      try {
+        idem = sessionStorage.getItem(opslag) || crypto.randomUUID();
+        sessionStorage.setItem(opslag, idem);
+      } catch (_) { knop.disabled = false; return zeg('De sluitopdracht kan hier niet veilig worden bewaard.'); }
+    }
+    let r;
+    try { r = await api('/api/toestemming/relatie/sluit', { partij, ...(idem ? { idem } : {}) }); }
+    catch (_) { knop.disabled = false; return zeg('De uitkomst is niet bevestigd. Probeer dezelfde sluitopdracht opnieuw.'); }
+    if (idem && (r.status >= 400 || r.body.ok !== true)) {
+      knop.disabled = false; return zeg(r.body.error || 'De uitkomst is niet bevestigd. Probeer opnieuw.');
+    }
     if (r.body.error) { knop.disabled = false; return zeg(r.body.error); }
+    if (idem) sessionStorage.removeItem(opslag);
     zeg(r.body.mislukt
       ? r.body.gesloten + ' gesloten, ' + r.body.mislukt + ' niet gelukt. Zie de lijst.'
       : r.body.gesloten + ' toestemming(en) ingetrokken.');

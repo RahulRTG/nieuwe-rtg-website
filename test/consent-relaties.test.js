@@ -201,3 +201,30 @@ test('7c. hij staat ook in het register, anders valt hij buiten de dekkingstoets
   assert.ok(l, 'deze stond in GEEN van beide lijsten: niet gedekt en ook niet als uitzondering benoemd');
   assert.equal(l.gedekt, true);
 });
+
+test('async source failures block a misleading complete closure; rejected revocations are counted as failures', async () => {
+  const { maakRelaties } = require('../server/kern/consent-relaties');
+  let calls = 0;
+  const broken = maakRelaties({ consentVan: async () => ({ ok: true, toestemmingen: [], storingen: ['Drop unavailable'] }),
+    consentIntrek: () => { calls++; } });
+  assert.equal((await broken.relatieSluit('owner', 'party')).status, 503);
+  assert.equal(calls, 0);
+  const live = maakRelaties({ consentVan: async () => ({ ok: true, toestemmingen: [
+    { laag: 'drop', id: '1', partij: 'party', intrekbaar: true },
+    { laag: 'drop', id: '2', partij: 'party', intrekbaar: true }], storingen: [] }),
+    consentIntrek: async (key, b) => { if (b.id === '1') throw Error('lost storage'); return { status: 503 }; } });
+  const result = await live.relatieSluit('owner', 'party');
+  assert.equal(result.gesloten, 0); assert.equal(result.mislukt, 2);
+});
+
+test('contextual mixed Drop relationship refuses before any owner effect', async () => {
+  let effects = 0;
+  const api = require('../server/kern/consent-relaties').maakRelaties({
+    consentVan: () => ({ ok: true, toestemmingen: [
+      { partij: 'drop-lid:bob', laag: 'rtg-drop', intrekbaar: true },
+      { partij: 'drop-lid:bob', laag: 'mandaat', intrekbaar: true }] }),
+    consentIntrek: () => { effects++; }, sluitDrop: () => { effects++; }
+  });
+  const r = await api.relatieSluit('alice', 'drop-lid:bob', { authority: () => true, operationId: 'close-operation-1' });
+  assert.equal(r.status, 409); assert.equal(effects, 0);
+});

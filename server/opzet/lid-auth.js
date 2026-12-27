@@ -22,12 +22,8 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   if (!sess.account && !DEMO) return res.status(401).json({ error: 'Niet ingelogd als lid.', accountNodig: true });
   const sessieKey = sess.key, sessiePas = sess.tier;
   req.session = sess;
-  // Recheck after a document operation waited for its collection lock.
-  req.documentAuthority = () => {
-    const current = resolveSession(token);
-    return !!(current && current.key === sess.key && (current.account || PERSONAS[current.tier]) &&
-      (current.account || current.tier !== 'guest') && !lidBoardUit(current.key, lidPadFunctie(req.path)));
-  };
+  if (/^\/api\/(bestanden\/drop\/|toestemming(?:\/|$))/i.test(req.path))
+    req.documentSessionBinding = require('node:crypto').createHash('sha256').update(token).digest('hex');
   // Handhaving van de eigen boardroom: heeft het lid (of, via de kind-sleutel,
   // de ouder) deze functie uitgezet, dan gaat de API ook echt dicht. Alles staat
   // standaard aan, dus dit raakt pas iets zodra iemand bewust iets omzet.
@@ -93,6 +89,8 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
         !lidBoardUit(sessieKey, lidPadFunctie(pad));
     } catch (_) { return false; }
   };
+  // The document adapter binds the original route, never a later req.path.
+  req.documentAuthority = () => req.lidAuthority(verzoekPad);
   /* HET BEZITSBEWIJS (MIJN RTG blok 4), op hetzelfde keelgat als de boardroom
      hierboven en om dezelfde reden: een regel die op een van de 213
      routebestanden moet worden herhaald, staat er over een half jaar op 212.

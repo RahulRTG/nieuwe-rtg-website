@@ -60,6 +60,16 @@ function ring() {
   return (S.RING && S.RING.length) ? S.RING : [S.VAULT];
 }
 
+/* Sluiten en openen met een gegeven sleutel: iv, authenticatiecode, cijfertekst.
+   De twee staan naast elkaar omdat ze dezelfde vorm moeten kennen, en ze gaan ook
+   naar buiten voor wie met een EIGEN doelsleutel verzegelt (sso/staat.js). */
+function sluitMet(sleutel, tekst, aad) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', sleutel, iv);
+  if (aad) c.setAAD(aad);
+  const ct = Buffer.concat([c.update(String(tekst), 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
+}
 function openMet(sleutel, b64, aad) {
   try {
     const buf = Buffer.from(b64, 'base64');
@@ -97,11 +107,7 @@ function open(b64, aad) {
    een RTGV2-waarde. */
 function zegel(kolom, id, tekst, tabel = TABEL) {
   if (tekst == null) return null;
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', ring()[0], iv);
-  c.setAAD(aadVan(kolom, id, tabel));
-  const ct = Buffer.concat([c.update(String(tekst), 'utf8'), c.final()]);
-  return MERK2 + Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
+  return MERK2 + sluitMet(ring()[0], tekst, aadVan(kolom, id, tabel));
 }
 
 /* Lees een kluiskolom uit een rij. `rij` MOET het id bevatten, want dat is de
@@ -145,6 +151,6 @@ function emailOf(u) { return u ? lees('enc_email', u) : null; }
 function phoneOf(u) { return u ? lees('enc_phone', u) : null; }
 
 module.exports = {
-  zegel, lees, leesMet, KOLOMMEN, TABELLEN, MERK1, MERK2, TABEL, ring,
+  zegel, lees, leesMet, sluitMet, openMet, KOLOMMEN, TABELLEN, MERK1, MERK2, TABEL, ring,
   realNameOf, emailOf, phoneOf
 };

@@ -19,6 +19,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { vormKlopt, MAX_DUUR } = require('../../public/shared/zegelcheck');   // een regel voor balie en server
 
 // Alleen deze claims mogen in een zegel. Zo kan er per ongeluk nooit een ruw
 // persoonsgegeven (naam, geboortedatum, ...) in belanden: selectieve onthulling.
@@ -54,7 +55,9 @@ function controleerBericht(proof,payload,publiekeSleutelB64u,options={}) {
 }
 
 /* Pure, offline verificatie: alleen de publieke sleutel (base64url SPKI-DER)
-   nodig. Geen server, geen state. Dit is wat een partner-app draait. */
+   nodig. Geen server, geen state. Dit is wat een partner-app draait. De vorm hoort
+   bij de controle: `tekenBericht` hieronder tekent met dezelfde sleutel, en wie
+   alleen naar de handtekening kijkt neemt ook dat aan voor een Zegel. */
 function controleer(token, publiekeSleutelB64u, nu) {
   try {
     const punt = String(token).indexOf('.');
@@ -65,9 +68,10 @@ function controleer(token, publiekeSleutelB64u, nu) {
     const payload = Buffer.from(p, 'base64url');
     if (!crypto.verify(null, payload, pub, Buffer.from(s, 'base64url'))) return { geldig: false, reden: 'handtekening' };
     const data = JSON.parse(payload.toString('utf8'));
+    if (!vormKlopt(data)) return { geldig: false, reden: 'vorm' };
     const t = nu || Math.floor(Date.now() / 1000);
-    if (data.exp && t > data.exp) return { geldig: false, reden: 'verlopen', sub: data.sub };
-    return { geldig: true, sub: data.sub, claims: data.claims || {}, exp: data.exp, partner: data.aud || null };
+    if (t > data.exp) return { geldig: false, reden: 'verlopen', sub: data.sub };
+    return { geldig: true, sub: data.sub, claims: data.claims, exp: data.exp, partner: data.aud || null };
   } catch (e) { return { geldig: false, reden: 'fout' }; }
 }
 
@@ -113,7 +117,7 @@ function maakZegel({ dataDir }) {
     const iat = Math.floor(Date.now() / 1000);
     const data = {
       v: 1, sub: pseudoniem(codenaam, partner), aud: partner || null,
-      claims: toegestaan, iat, exp: iat + Math.max(1, Math.min(1440, Number(geldigMin) || 5)) * 60
+      claims: toegestaan, iat, exp: iat + Math.max(1, Math.min(MAX_DUUR / 60, Number(geldigMin) || 5)) * 60
     };
     const payload = Buffer.from(JSON.stringify(data));
     const p = payload.toString('base64url');

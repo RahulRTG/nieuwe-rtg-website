@@ -61,6 +61,7 @@ pub struct Kluis {
     store: HashMap<String, Vec<u8>>, // key -> [versie:1] || nonce:24 || ciphertext+tag
     pad: PathBuf,
     generatie: u64,      // monotone teller; leeft ook in het sleutelbestand
+    willekeur: fn(&mut [u8]) -> io::Result<()>, // aead::os_random; een veld zodat een toets hem kan laten falen
     pub geknoeid: bool,  // true = er klopt iets niet (zie `afwijking`), dus alleen lezen
     pub vuil: bool,
     duurzaam: u64,       // de generatie die zeker in de datafile staat; alleen die mag in de ring
@@ -296,6 +297,7 @@ impl Kluis {
             store: HashMap::new(),
             pad: data_pad,
             generatie: keyring_gen,
+            willekeur: aead::os_random,
             geknoeid: false,
             vuil: false,
             duurzaam: keyring_gen,
@@ -441,17 +443,25 @@ impl Kluis {
         uit
     }
 
-    // Verzegel het manifest met de actieve sleutel (AAD = vaste domeinscheider).
-    fn verzegel_manifest(&self, generatie: u64) -> Vec<u8> {
-        let versie = self.actieve_versie();
+    /* Een verse nonce, of een fout. Nooit de nullen waar de buffer mee begint: twee
+       keer dezelfde nonce onder dezelfde sleutel geeft de inhoud van beide prijs en
+       maakt ze na te maken, en dan betrapt het manifest een manipulatie niet meer. */
+    fn verse_nonce(&self) -> Result<[u8; NONCE_LEN], String> {
         let mut nonce = [0u8; NONCE_LEN];
-        let _ = aead::os_random(&mut nonce);
+        (self.willekeur)(&mut nonce).map_err(|e| format!("Geen willekeur voor een nonce: {}", e))?;
+        Ok(nonce)
+    }
+
+    // Verzegel het manifest met de actieve sleutel (AAD = vaste domeinscheider).
+    fn verzegel_manifest(&self, generatie: u64) -> Result<Vec<u8>, String> {
+        let versie = self.actieve_versie();
+        let nonce = self.verse_nonce()?;
         let ct = aead::xseal(&self.sleutels[versie], &nonce, MANIFEST_AAD, &self.manifest_bytes(generatie));
         let mut blob = Vec::with_capacity(1 + NONCE_LEN + ct.len());
         blob.push(versie as u8);
         blob.extend_from_slice(&nonce);
         blob.extend_from_slice(&ct);
-        blob
+        Ok(blob)
     }
 
     /* Verifieer het manifest tegen de huidige recordset en de keyring-generatie.
@@ -508,8 +518,7 @@ impl Kluis {
        de opgegeven sleutelversie en bind hem aan de codenaam (AAD). Gedeeld door
        `bewaar` en de rotatie, zodat de padding overal consistent is. */
     fn verzegel_record(&self, versie: usize, key: &str, data: &[u8]) -> Result<Vec<u8>, String> {
-        let mut nonce = [0u8; NONCE_LEN];
-        aead::os_random(&mut nonce).map_err(|e| e.to_string())?;
+        let nonce = self.verse_nonce()?;
         // eigen XChaCha20-Poly1305 (24-byte nonce -> nonce-hergebruik praktisch
         // onmogelijk bij willekeurige nonces). De codenaam gaat als AAD mee, zodat
         // het blob niet naar een ander slot te verplaatsen is. De klaartekst is
@@ -648,10 +657,13 @@ impl Kluis {
     /* De durabele momentopname: bump de generatie en zegel een vers manifest mee.
        Schrijft de keyring NIET (dat doet `anker`, ná de datafile) -- zo loopt de
        datafile na een crash hooguit vóór op de keyring, nooit achter (geen valse
-       terugrol-melding). Geeft de JSON die de flusher naar schijf schrijft. */
-    pub fn momentopname(&mut self) -> Json {
+       terugrol-melding). Geeft de JSON die de flusher naar schijf schrijft.
+
+       Lukt het zegelen niet, dan is er geen momentopname en telt de generatie niet
+       door. */
+    pub fn momentopname(&mut self) -> Result<Json, String> {
+        let manifest = self.verzegel_manifest(self.generatie + 1)?;
         self.generatie += 1;
-        let manifest = self.verzegel_manifest(self.generatie);
         let mut o = Json::obj();
         if let Json::Obj(m) = &mut o {
             for (k, blob) in &self.store {
@@ -659,7 +671,7 @@ impl Kluis {
             }
             m.insert(MANIFEST_KEY.to_string(), Json::Str(naar_hex(&manifest)));
         }
-        o
+        Ok(o)
     }
 
     /* Anker de generatie: schrijf de keyring met de huidige generatie als hoogste
@@ -685,7 +697,12 @@ impl Kluis {
             return Ok(()); // een vers manifest over een gemanipuleerde stand wist het bewijs uit
         }
         if k.vuil {
-            let (pad, tekst) = (k.pad.clone(), k.momentopname().dump());
+            // zonder willekeur geen nonce: er gaat niets naar schijf, en `vuil` blijft staan
+            let tekst = match k.momentopname() {
+                Ok(stand) => stand.dump(),
+                Err(e) => { k.schrijf_fout = Some(e.clone()); return Err(e); }
+            };
+            let pad = k.pad.clone();
             k.vuil = false;
             drop(k);
             let uit = vervang(&pad, &tekst).map_err(|e| format!("kluisbestand is niet te schrijven: {}", e));
@@ -887,7 +904,7 @@ mod tests {
             let mut k = Kluis::open(&kp, &dp).unwrap();
             k.bewaar("NEVEL", "een").unwrap();
             k.bewaar("SPOOK", "twee").unwrap();
-            let json = k.momentopname().dump();
+            let json = k.momentopname().unwrap().dump();
             std::fs::write(&dp, json).unwrap();
             k.anker().unwrap();
         }
@@ -917,12 +934,12 @@ mod tests {
         {
             let mut k = Kluis::open(&kp, &dp).unwrap();
             k.bewaar("NEVEL", "versie een").unwrap();
-            std::fs::write(&dp, k.momentopname().dump()).unwrap();
+            std::fs::write(&dp, k.momentopname().unwrap().dump()).unwrap();
             k.anker().unwrap();
             oud_bestand = std::fs::read_to_string(&dp).unwrap(); // generatie 1
             // nog een momentopname -> generatie 2, keyring ankert op 2
             k.bewaar("NEVEL", "versie twee").unwrap();
-            std::fs::write(&dp, k.momentopname().dump()).unwrap();
+            std::fs::write(&dp, k.momentopname().unwrap().dump()).unwrap();
             k.anker().unwrap();
         }
         // normaal heropenen: niet geknoeid
@@ -968,7 +985,7 @@ mod tests {
             let mut k = Kluis::open(&kp, &dp).unwrap();
             k.bewaar("NEVEL", "een").unwrap();
             k.bewaar("SPOOK", "twee").unwrap();
-            std::fs::write(&dp, k.momentopname().dump()).unwrap();
+            std::fs::write(&dp, k.momentopname().unwrap().dump()).unwrap();
             k.anker().unwrap();
         }
         // aanvaller met schijftoegang wist SPOOK uit de datafile
@@ -999,6 +1016,64 @@ mod tests {
         std::fs::remove_dir_all(&d).ok();
     }
 
+    /* Zonder willekeur geen manifest. Vroeger ging het zegelen dan door met een nonce
+       van nullen, elke ronde dezelfde. Nu komt er niets, blijft de generatie staan,
+       en gaat het daarna gewoon verder met een verse nonce. */
+    #[test]
+    fn zonder_willekeur_geen_manifest() {
+        fn manifest(j: &Json) -> Vec<u8> {
+            match j { Json::Obj(m) => van_hex(m[MANIFEST_KEY].as_str().unwrap()).unwrap(), _ => panic!("geen object") }
+        }
+        let d = tmp();
+        let (kp, dp) = (d.join("secret.key"), d.join("kluis.json"));
+        let mut k = Kluis::open(&kp, &dp).unwrap();
+        k.bewaar("NEVEL", "een").unwrap();
+        let echt = k.willekeur;
+        k.willekeur = |_| Err(io::Error::new(io::ErrorKind::Other, "de bron is weg"));
+        for _ in 0..3 {
+            let fout = k.momentopname().unwrap_err();
+            assert!(fout.contains("Geen willekeur") && fout.contains("de bron is weg"), "{}", fout);
+        }
+        assert_eq!(k.generatie, 0, "een mislukte momentopname verbruikt geen generatie");
+        assert!(k.bewaar("SPOOK", "twee").is_err(), "een record deed dit al zo");
+        assert_eq!(k.aantal(), 1);
+
+        k.willekeur = echt;
+        let (een, twee) = (k.momentopname().unwrap(), k.momentopname().unwrap());
+        let (a, b) = (manifest(&een), manifest(&twee));
+        assert_ne!(a[1..1 + NONCE_LEN], [0u8; NONCE_LEN]);
+        assert_ne!(a[1..1 + NONCE_LEN], b[1..1 + NONCE_LEN], "elk manifest een eigen nonce");
+        std::fs::write(&dp, twee.dump()).unwrap();
+        k.anker().unwrap();
+        drop(k);
+        let na = Kluis::open(&kp, &dp).unwrap();
+        assert!(!na.geknoeid, "na de storing sluit het manifest gewoon weer");
+        assert_eq!((na.generatie, na.onthul("NEVEL").unwrap().as_str()), (2, "een"));
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /* Een rotatie tijdens zo'n storing zet geen generatie in de keyring die de
+       datafile niet heeft: anders meldt de kluis zich na een herstart geknoeid. */
+    #[test]
+    fn mislukte_momentopname_geeft_geen_valse_terugrolmelding() {
+        let d = tmp();
+        let (kp, dp) = (d.join("secret.key"), d.join("kluis.json"));
+        let mut k = Kluis::open(&kp, &dp).unwrap();
+        k.bewaar("NEVEL", "een").unwrap();
+        std::fs::write(&dp, k.momentopname().unwrap().dump()).unwrap();
+        k.anker().unwrap();
+        let echt = k.willekeur;
+        k.willekeur = |_| Err(io::Error::new(io::ErrorKind::Other, "de bron is weg"));
+        assert!(k.momentopname().is_err());
+        k.willekeur = echt;
+        k.roteer_sleutel().unwrap();
+        drop(k); // herstart voordat er weer iets is weggeschreven
+        let na = Kluis::open(&kp, &dp).unwrap();
+        assert!(!na.geknoeid);
+        assert_eq!(na.onthul("NEVEL").unwrap(), "een");
+        std::fs::remove_dir_all(&d).ok();
+    }
+
     /* Manifest overleeft een crash TUSSEN datafile en keyring-anker: de datafile
        loopt dan één generatie voor -> dat is geen terugrol en mag niet als
        geknoeid gelden. */
@@ -1011,7 +1086,7 @@ mod tests {
             let mut k = Kluis::open(&kp, &dp).unwrap();
             k.bewaar("NEVEL", "een").unwrap();
             // schrijf WEL de datafile (generatie 1) maar anker de keyring NIET
-            std::fs::write(&dp, k.momentopname().dump()).unwrap();
+            std::fs::write(&dp, k.momentopname().unwrap().dump()).unwrap();
             // (geen k.anker() -> simuleert crash voor het anker)
         }
         let k2 = Kluis::open(&kp, &dp).unwrap();

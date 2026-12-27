@@ -106,7 +106,6 @@ function sleutelNu() {
   if (sleutel) return sleutel;
   let geheim = null;
   try { geheim = geheimBron ? geheimBron() : null; } catch (e) { geheim = null; }
-  if (!geheim) geheim = process.env.RTG_ENC_KEY || null;
   if (geheim) {
     sleutel = crypto.createHash('sha256').update('rtg-media-link-v1\0')
       .update(Buffer.isBuffer(geheim) ? geheim : String(geheim)).digest();

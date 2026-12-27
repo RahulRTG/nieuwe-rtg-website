@@ -254,8 +254,9 @@ de demo-naad (altijd meteen betaald), net als de Node-standaard zonder sleutel.
     klaarstaan; stopt de motor tijdens de storing, dan is dat deel weg.
   - **Sleutel wissen bij afsluiten** (zeroize-on-drop over de hele keyring,
     black_box-beschermd).
-  - Verse willekeurige nonce per record (/dev/urandom), sleutel gescheiden van de
-    data (`secret.key`, rechten 600). Status toont alleen een niet-omkeerbare
+  - Verse willekeurige nonce per record en per manifest (/dev/urandom). Is er geen
+    willekeur, dan schrijft de motor niets weg en probeert hij het opnieuw. Sleutel
+    gescheiden van de data (`secret.key`, rechten 600). Status toont alleen een niet-omkeerbare
     sleutel-vingerafdruk plus het aantal sleutelversies.
   - **Bewezen betrouwbaar:** property-test (300 willekeurige seal→open + tamper),
     fuzz (2000 willekeurige/gemuteerde blobs → nooit crash, nooit vals-accept),

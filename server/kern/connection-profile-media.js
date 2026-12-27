@@ -16,10 +16,10 @@ module.exports = function maakConnectionProfileMedia({ db, save, crypto, media, 
   const product = productName || 'vonk';
   const basis = deliveryBase || '/api/vonk/profile-photo/delivery/';
   const uploads = new Map();
-  /* Productie levert RTG_ENC_KEY. Een losse lokale of testmatige kern zonder
-     configuratie krijgt een willekeurige processleutel, nooit de voorspelbare
-     hash van een lege string. Tickets vervallen dan terecht bij herstart. */
-  const ticketBasis = ticketSecret ? String(ticketSecret) : crypto.randomBytes(32);
+  /* De samenstelling levert een doelsleutel. Zonder: een willekeurige
+     processleutel, nooit de hash van een lege tekst. Een Buffer gaat er rauw in;
+     String() maakt van elke byte buiten UTF-8 hetzelfde vervangteken. */
+  const ticketBasis = Buffer.isBuffer(ticketSecret) ? ticketSecret : ticketSecret ? String(ticketSecret) : crypto.randomBytes(32);
   const key = crypto.createHash('sha256').update(ticketBasis).update('\0connection-profile-media').digest();
   const nu = () => new Date().toISOString();
   const eigen = require('./eigencollectie')({ db, domein: 'kern/connection-profile-media',

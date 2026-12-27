@@ -33,8 +33,12 @@ function keur(env, fouten, waarschuwingen) {
     //    leesbaar en hoort daarom geen releasepoort te kunnen omzeilen.
     if (!env.RTG_ENC_KEY)
       fouten.push('RTG_ENC_KEY ontbreekt: productiegegevens zouden onversleuteld op schijf staan. Zet een echte sleutel uit de secrets manager.');
-    if (env.RTG_ENC_KEY && env.RTG_ENC_KEY.length < 16)
-      fouten.push('RTG_ENC_KEY is te kort; gebruik 32+ willekeurige tekens of 64 hex-tekens.');
+    /* De grens stond op 16 terwijl de melding 32 zei. Zestien hex-tekens zijn 64
+       bits, en deze sleutel wordt OFFLINE beproefd: wie een back-up heeft, gokt
+       tegen de GCM-tag. De afleiding zelf (server/kluis.js) blijft zoals hij is,
+       want een andere maakt bestaande gegevens onleesbaar. */
+    if (env.RTG_ENC_KEY && env.RTG_ENC_KEY.length < 32)
+      fouten.push('RTG_ENC_KEY is te kort: minstens 32 willekeurige tekens, en liefst 64 hex-tekens (openssl rand -hex 32). Draait deze installatie al op een kortere sleutel, vervang hem dan niet zomaar: de gegevens en back-ups zijn ermee versleuteld en er is nog geen opdracht die ze omsleutelt.');
 
     /* 2b. De twee sleutels van de identiteitskluis MOETEN uit de omgeving komen.
 
@@ -67,8 +71,8 @@ function keur(env, fouten, waarschuwingen) {
     // 3. Geen standaard-/zwakke geheimen laten staan.
     if (env.DEMO_PASS && env.DEMO_PASS === 'Imran')
       fouten.push('DEMO_PASS staat nog op de standaardwaarde.');
-    if (env.RTG_CLUSTER_KEY && env.RTG_CLUSTER_KEY.length < 16)
-      fouten.push('RTG_CLUSTER_KEY is te kort om de failover-endpoints te beschermen.');
+    if (env.RTG_CLUSTER_KEY && env.RTG_CLUSTER_KEY.length < 32)
+      fouten.push('RTG_CLUSTER_KEY is te kort om de failover-endpoints te beschermen: minstens 32 willekeurige tekens, en liefst 64 hex-tekens (openssl rand -hex 32). Hier staan geen gegevens onder; zet op alle servers tegelijk dezelfde nieuwe.');
     keurIdentiteit(env, fouten);
 
     // 3b. Geen grootboek, geen productie. Zie ./productie-opslag.js.

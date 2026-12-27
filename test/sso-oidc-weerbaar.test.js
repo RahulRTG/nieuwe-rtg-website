@@ -14,7 +14,9 @@
       oude bos; de rem stopt een stortvloed kids; zonder oude bos een fout;
    5. discovery: geen object of geen issuer is een weigering; cache vervalt;
    6. state: geknoeid, geen JSON, verlopen of onvolledig is null; postForm
-      weigert een intern adres vóór er een verbinding is.
+      weigert een intern adres vóór er een verbinding is;
+   7. state: een eigen sleutel en een eigen etiket. Wat onder de kluissleutel is
+      gemaakt gaat hier niet open, en een state gaat niet open met de kluis.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - wisselCode `if (!e.onbekendeKid) throw e;` weg -> "3." ZAKT (RAAK);
@@ -33,6 +35,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-oidc-'));
 process.env.RTG_DATA_DIR = TMP;
 require('../server/accounts').init();
 const kluis = require('../server/accounts/kluis');
+const { sluitMet, openMet } = require('../server/accounts/gebonden');
+const S = require('../server/accounts/state');
 const oidc = require('../server/sso/oidc');
 const jwks = require('../server/sso/jwks');
 const staat = require('../server/sso/staat');
@@ -130,12 +134,15 @@ test('5. discovery: geen object, geen issuer, en de cache vervalt na een uur', a
   } finally { k.terug(); oidc.leegOntdek(iss); }
 });
 
+const b64url = (b64) => Buffer.from(b64, 'base64').toString('base64url');
+const verzegeld = (sleutel, o, etiket) => b64url(sluitMet(sleutel, typeof o === 'string' ? o : JSON.stringify(o), etiket && Buffer.from(etiket)));
+
 test('6. de state: geknoeid, geen JSON, verlopen of onvolledig is null; postForm weigert intern', () => {
-  const pak = (o) => Buffer.from(kluis.enc(typeof o === 'string' ? o : JSON.stringify(o)), 'base64').toString('base64url');
+  const pak = (o) => verzegeld(kluis.sleutelVoor('sso-state-v1'), o, 'rtg-sso-state-v1');
   const goed = staat.inpakken({ org: 'klant', nonce: staat.maakNonce(), verifier: 'v', terug: '/x' });
   assert.equal(staat.uitpakken(goed).org, 'klant');
   assert.equal(staat.uitpakken(goed.slice(0, -4) + 'AAAA'), null);
-  assert.equal(staat.uitpakken(undefined), null);
+  for (const raar of [undefined, null, 7, ['x'], { state: goed }, '', 'onzin']) assert.equal(staat.uitpakken(raar), null);
   assert.equal(staat.uitpakken(pak('{geen json')), null);
   assert.equal(staat.uitpakken(pak('null')), null);
   assert.equal(staat.uitpakken(pak({ org: 'k', nonce: 'n', verifier: 'v', tot: Date.now() - 1 })), null);
@@ -145,4 +152,29 @@ test('6. de state: geknoeid, geen JSON, verlopen of onvolledig is null; postForm
   assert.notEqual(staat.maakNonce(), staat.maakNonce());
   assert.throws(() => postForm('https://10.1.2.3/token', { a: 1 }), /interne netwerk/);
   assert.throws(() => keurUrl('geen adres'), /Geen geldig adres/);
+});
+
+test('7. de state heeft een eigen sleutel en etiket, los van de identiteitskluis', () => {
+  const inhoud = { org: 'k', nonce: 'n', verifier: 'v', terug: '/', tot: Date.now() + 1e5 };
+  const eigen = kluis.sleutelVoor('sso-state-v1');
+  assert.equal(staat.uitpakken(verzegeld(eigen, inhoud, 'rtg-sso-state-v1')).org, 'k', 'opzet: zo hoort hij');
+  assert.equal(staat.uitpakken(b64url(kluis.enc(JSON.stringify(inhoud)))), null, 'zoals hij vroeger was: onder de kluissleutel');
+  assert.equal(staat.uitpakken(verzegeld(S.VAULT, inhoud, 'rtg-sso-state-v1')), null, 'ook niet met het goede etiket');
+  assert.equal(staat.uitpakken(verzegeld(eigen, inhoud, null)), null, 'de goede sleutel zonder etiket');
+  assert.equal(staat.uitpakken(verzegeld(eigen, inhoud, 'rtg-iets-anders')), null, 'of met een ander etiket');
+
+  // en andersom: wat de deur uitgeeft, zegt niets over de sleutel van de kluis
+  const uit = Buffer.from(staat.inpakken(inhoud), 'base64url').toString('base64');
+  assert.equal(JSON.parse(openMet(eigen, uit, Buffer.from('rtg-sso-state-v1'))).org, 'k');
+  assert.equal(kluis.dec(uit), null);
+  for (const etiket of [undefined, Buffer.from('rtg-sso-state-v1')]) assert.equal(openMet(S.VAULT, uit, etiket), null);
+
+  // zonder geladen kluis: niets uitgeven en niets aannemen, geen vaste of lege sleutel
+  const echt = S.SECRET, goed = staat.inpakken(inhoud);
+  try {
+    S.SECRET = null;
+    assert.throws(() => staat.inpakken(inhoud), /sleutel voor een inlogpoging ontbreekt/);
+    assert.equal(staat.uitpakken(goed), null);
+  } finally { S.SECRET = echt; }
+  assert.equal(staat.uitpakken(goed).org, 'k');
 });

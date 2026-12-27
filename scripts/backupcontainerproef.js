@@ -370,12 +370,13 @@ mkdir -p /geheimen/leeg /geheimen/fout; printf 'k-ffffffffffffffff:%s\\n' "$(hea
   await kopieen([['app-ring-langer', 'head -c 32 /dev/urandom | od -An -v -tx1 | tr -d " \\n" >> vault.ring; echo >> vault.ring', '/app-data']]);
   await geslaagd(backup({}, { app: 'app-ring-langer' }), /dekt de sleutels van nu niet meer/);
   stap('sleutelset: geweigerd naast de back-ups of als hij onvolledig zou zijn, gaat alleen open met twee houders, en de volgende ronde ziet dat hij de sleutels van nu dekt; de rijentelling klopt ook als er tijdens de back-up wordt geschreven');
+  return onderDruk;
 }
 
 /* ---- Baan 1: aanvallen op het herstel, en het herstel zelf --------------- */
 async function herstelbaan(deBaan, s1) {
   const { pg, mount, shell, kopieen, sql, maakSleutelset, herstel, proefherstel } = deBaan;
-  await sleutelset(deBaan);
+  const naSet = await sleutelset(deBaan);
   await sql("UPDATE bewijs SET tekst='bestaande rij';");
   // Sleutelmateriaal van de app zit bewust niet in de back-up; herstel mag het dus niet weggooien.
   await shell(`printf '%s' later > /app-data/db.json; printf '%s' tijdelijk > /app-data/later.json; printf x > "/app-data/raar 'q.json"
@@ -469,11 +470,13 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
   await shell('chown 1000:1000 /werk', '0:0', mount('werk', '/werk'));
   await geslaagd(herstel(s1, 'ac', { RTG_RESTORE_WORK_DIR: '/werk' }, { ...krap, extra: [['werk', '/werk']] }), /in \/werk op schijf en niet in werkgeheugen/);
   assert.equal(await shell('ls -A /werk', '1000:1000', mount('werk', '/werk')), '', 'van de klaartekst blijft niets in de werkmap');
-  // env.productie tegenover de laatste sleutelset: gelijk, gewisseld, en gewisseld met de oude in de ring.
+  // env.productie tegenover de laatste sleutelset van voor de back-up: gelijk, gewisseld, en gewisseld met de
+  // oude in de ring. Van s1 is er alleen een sleutelset van erna, en dan heet het nooit gelijk.
   const envVan = (map, env = {}) => ({ RTG_RESTORE_ENV_FILE: '/geheimen' + map + '/env.productie', ...env });
-  await geslaagd(proefherstel(s1, 'ac', envVan('')), /omgevingssleutels=gelijk/);
-  await geslaagd(proefherstel(s1, 'ac', envVan('/gewisseld')), /omgevingssleutels=afwijkend[^]*LET OP: env\.productie mist een sleutel .*: RTG_ENC \(/);
-  await geslaagd(proefherstel(s1, 'ac', envVan('/ring', SET)), /omgevingssleutels=gelijk/);
+  await geslaagd(proefherstel(s1, 'ac', envVan('')), /omgevingssleutels=niet-vergeleken[^]*NIET vergeleken: er is alleen een sleutelset van NA deze back-up/);
+  await geslaagd(proefherstel(naSet, 'ac', envVan('')), /omgevingssleutels=gelijk/);
+  await geslaagd(proefherstel(naSet, 'ac', envVan('/gewisseld')), /omgevingssleutels=afwijkend[^]*LET OP: env\.productie mist een sleutel .*: RTG_ENC \(/);
+  await geslaagd(proefherstel(naSet, 'ac', envVan('/ring', SET)), /omgevingssleutels=gelijk/);
   // Een export waar rijen aan ontbreken kan voor de rest heel zijn. Het echte manifest zou dan een hoger
   // aantal noemen; hier zet de proefnemer dat er met de echte ondertekensleutels in.
   await kopieen([['rij-mist', `chmod u+w ${s1}.manifest*; sed -i 's/^rijen=60001$/rijen=60002/' ${s1}.manifest; grep -q '^rijen=60002$' ${s1}.manifest

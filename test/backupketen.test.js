@@ -21,6 +21,14 @@
      -> "een sleutelpakket telt elke houder een keer" ZAKT (RAAK)
    - het label in controlegetallen() (server/lib/sleutelbestand.js) veranderd
      -> "sleutels uit env.productie" ZAKT (RAAK)
+   - in beslis_omgeving() weer de nieuwste sleutelset genomen in plaats van die van voor de set
+     -> "het herstel vergelijkt env.productie" ZAKT (RAAK)
+   - in beslis_omgeving() RTG_SECRET weer bij de sleutels met een ring gezet
+     -> "voor RTG_SECRET_KEY wijst het herstel geen ring aan" ZAKT (RAAK)
+   - in envelop_keten_lus() het tweede tijdstip niet meer meegegeven
+     -> "een klok die voorliep breekt de keten niet" ZAKT (RAAK)
+   - in envelop_keten_momenten() de regel over een opgevolgde sleutel (terug) weggehaald
+     -> "een opgevolgde sleutel komt er met een teruggezette klok niet meer in" ZAKT (RAAK)
 
    Draai los: node --test test/backupketen.test.js */
 'use strict';
@@ -217,6 +225,38 @@ test('een klok die terugloopt zet geen stuk voor zijn voorganger', () => {
   assert.match(fs.readFileSync(path.join(k.dir, 'uitvoeringen', k.stukken()[2]), 'utf8'), /^tijd=20260701T000001Z\nklok=20260630T235000Z$/m, 'het stuk zegt zelf dat de klok achterliep');
 });
 
+/* De tijd van een stuk is nooit eerder dan die van zijn voorganger. Na een klok die voorliep
+   ligt hij dus in de toekomst, en dan lijkt de oude sleutel na een nette wissel te laat gebruikt. */
+const WISSEL = '20261010T090000Z', NIEUW = 'd'.repeat(64);
+function wisselmap() {
+  const k = ketenmap(), regel = (rol, alg, id, stand, van, tot) => `sleutel=teken-${rol} ${alg} ${id} ${stand} ${van} ${tot} server\n`;
+  k.wissel = path.join(k.dir, 'register-na');
+  fs.writeFileSync(k.wissel, 'RTG-SLEUTELREGISTER 1\nvolgnummer=3\n' + [['klassiek', 'ED25519'], ['postquantum', 'ML-DSA-87']].map(([rol, alg]) =>
+    regel(rol, alg, ID.goed, 'uitgefaseerd', '20260101T000000Z', WISSEL) + regel(rol, alg, NIEUW, 'actief', WISSEL, '-')).join(''));
+  fs.writeFileSync(path.join(k.dir, 'sleutels', NIEUW + '.pub'), '');
+  return k;
+}
+const WISSELKETEN = KETEN + 'voor() { for t in "$@"; do stuk "$t" "$OUD"; done; }\nkeur() { if envelop_controleer_keten "$ENVELOP_WERK"; then echo "goed $ENVELOP_STUKKEN"; else echo "$ENVELOP_REDEN"; fi; }\nOUD="$2"; NIEUW="$3"\n';
+const wisselproef = (k, script) => sh(WISSELKETEN + script, k.dir, ID.goed, NIEUW, k.wissel);
+
+test('een klok die voorliep breekt de keten niet bij de volgende wissel van ondertekensleutels', () => {
+  const k = wisselmap();
+  // Twee rondes met een klok op november, dan staat hij weer goed; daarna een nette wissel.
+  const r = wisselproef(k, 'voor 20261001T010000Z 20261102T010000Z 20261102T070000Z 20261002T010000Z 20261002T070000Z; keur; cp "$4" "$ENVELOP_REGISTER"; stuk 20261010T100000Z "$NIEUW"; stuk 20261010T160000Z "$NIEUW"; keur');
+  assert.deepEqual(regels(r), ['goed 5', 'goed 7']);
+  assert.match(r.stderr, /waarschuwing: het vorige bewijsstuk is van 20261102T070000Z en volgens de klok is het nu 20261002T010000Z: [^\n]*wissel de ondertekensleutels pas als er daarna een ronde is geweest/);
+  // Zonder een ronde met de goede klok voor de wissel is niet te zien wanneer dat ene stuk is getekend.
+  const zonder = wisselproef(wisselmap(), 'voor 20261001T010000Z 20261102T010000Z; cp "$4" "$ENVELOP_REGISTER"; stuk 20261010T100000Z "$NIEUW"; keur');
+  assert.match(regels(zonder)[0], /was op 20261102T010000Z al uitgefaseerd/);
+});
+
+test('een opgevolgde sleutel komt er met een teruggezette klok niet meer in', () => {
+  // Wie een oude ondertekensleutel vindt, zet er zelf een klok= van voor de wissel in.
+  const vals = 'cp "$ENVELOP_REGISTER" "$ENVELOP_WERK/oud"; cp "$4" "$ENVELOP_REGISTER"; stuk 20261010T100000Z "$NIEUW"; cp "$ENVELOP_WERK/oud" "$ENVELOP_REGISTER"; voor 20261009T000000Z; cp "$4" "$ENVELOP_REGISTER"; keur';
+  const r = wisselproef(wisselmap(), 'voor 20261001T010000Z; ' + vals);
+  assert.match(regels(r)[0], /was op 20261010T100001Z al uitgefaseerd/);
+});
+
 /* Tussen het keuren en het openen typen de houders hun wachtzin. De nep-openssl hieronder
    geeft door wat erin gaat en verwisselt een deel zodra de kapsel opengaat. */
 test('een deel dat na de keuring is verwisseld, wordt niet geopend', () => {
@@ -291,4 +331,69 @@ test('sleutels uit env.productie: sidecar en app komen op hetzelfde controlegeta
   assert.equal(regels(sh('envelop_omgeving_veld "$1"', path.join(TMP, 'stuk')))[0].split(',').length, 6);
   fs.writeFileSync(path.join(TMP, 'stuk'), 'uitslag=geslaagd\nomgevingssleutel=RTG_ENC te-kort\n');
   assert.deepEqual(regels(sh('envelop_omgeving_veld "$1"', path.join(TMP, 'stuk'))), ['-']);
+});
+
+/* herstel.sh zelf vraagt een database; alleen deze beslissing draait hier, met de echte
+   vergelijking. Nagebootst zijn de handtekeningen en het register. */
+const geheim = () => randomBytes(32).toString('hex');
+function omgeving({ stempel, sets, env, opgegeven }) {
+  const { controlegetallen } = require('../server/lib/sleutelbestand');
+  const dir = fs.mkdtempSync(path.join(TMP, 'omgeving-')), bron = tekst('scripts/docker/herstel.sh');
+  const functies = bron.slice(bron.indexOf('\nweeg_sleutelset() {'), bron.indexOf("\nhouders='-'")).replaceAll('/backups/', dir + '/');
+  assert.match(functies, /^beslis_omgeving\(\) \{$/m);
+  const stuk = (s, e) => ['RTG-UITVOERING 1', 'stempel=' + s, 'uitslag=geslaagd', ...controlegetallen(e).map(c => 'omgevingssleutel=' + c.soort + ' ' + c.getal), ''].join('\n');
+  fs.mkdirSync(path.join(dir, 'uitvoeringen')); fs.mkdirSync(path.join(dir, 'werk')); fs.mkdirSync(path.join(dir, 'gegeven'));
+  for (const [s, e] of sets) fs.writeFileSync(path.join(dir, 'uitvoeringen', s + '-000-sleutelset.uitvoering'), stuk(s, e));
+  if (opgegeven) fs.writeFileSync(path.join(dir, 'gegeven', 'sleutelset.manifest'), stuk(...opgegeven));
+  fs.writeFileSync(path.join(dir, 'env'), Object.entries(env).map(([k, v]) => k + '=' + v + '\n').join(''));
+  const r = sh(`ENVELOP_WERK="$1/werk"; ENVELOP_ROL=herstel; RTG_RESTORE_ENV_FILE="$1/env"; RTG_RESTORE_STAMP="$2"; RTG_RESTORE_SLEUTELSET_DIR="$3"
+envelop_register_laad() { true; }; envelop_stuk_echt() { true; }
+envelop_eigen_kopie() { ENVELOP_KOPIE="$ENVELOP_WERK/gekeurd"; mkdir -p "$ENVELOP_KOPIE"; cp "$1" "$ENVELOP_KOPIE/"; }
+envelop_controleer_sleutelset() { ENVELOP_SLEUTELSET_MANIFEST="$1/sleutelset.manifest"; }
+eval "$4"; beslis_omgeving; echo "verslag=$omgeving_verslag"`, dir, stempel, opgegeven ? path.join(dir, 'gegeven') : '', functies);
+  assert.equal(r.status, 0, r.stderr);
+  return { verslag: r.stdout.match(/^verslag=(.*)$/m)[1], tekst: r.stdout + r.stderr };
+}
+
+test('het herstel vergelijkt env.productie met de sleutelset die bij de back-up hoort, niet met de nieuwste', () => {
+  const [K1, K2, K3] = [geheim(), geheim(), geheim()];
+  const [aug, sep, okt] = [['20260801T000000Z', { RTG_ENC_KEY: K1 }], ['20260901T000000Z', { RTG_ENC_KEY: K2 }], ['20261001T000000Z', { RTG_ENC_KEY: K3 }]];
+  const nu = { RTG_ENC_KEY: K2, RTG_ENC_RING: '' };
+  // De back-up is van onder K1, en K1 is na het hersleutelen uit de ring gehaald.
+  const oud = omgeving({ stempel: '20260815T000000Z', sets: [aug, sep], env: nu });
+  assert.equal(oud.verslag, 'afwijkend');
+  assert.match(oud.tekst, /mist een sleutel die wel in de sleutelset van 20260801T000000Z zit: RTG_ENC \(/);
+  assert.equal(omgeving({ stempel: '20260815T000000Z', sets: [aug, sep], env: { ...nu, RTG_ENC_RING: K1 } }).verslag, 'gelijk');
+  const laatste = omgeving({ stempel: '20260915T000000Z', sets: [aug, sep], env: nu });
+  assert.equal(laatste.verslag, 'gelijk');
+  assert.match(laatste.tekst, /sleutelset van 20260901T000000Z zitten, de laatste van voor deze back-up\. Een sleutel die tussen die twee is gewisseld/);
+  // Ook een opgegeven sleutelset van na de back-up verdringt het goede bewijsstuk niet.
+  assert.equal(omgeving({ stempel: '20260815T000000Z', sets: [aug], env: nu, opgegeven: sep }).verslag, 'afwijkend');
+  // Is er alleen een van erna, dan heet het nooit gelijk. De eerste erna telt.
+  for (const keus of [{ sets: [sep, okt] }, { sets: [], opgegeven: sep }]) {
+    const erna = omgeving({ stempel: '20260815T000000Z', env: nu, ...keus });
+    assert.equal(erna.verslag, 'niet-vergeleken');
+    assert.match(erna.tekst, /NIET vergeleken: er is alleen een sleutelset van NA deze back-up \(20260901T000000Z\)/);
+  }
+  const mist = omgeving({ stempel: '20260815T000000Z', sets: [okt], env: nu });
+  assert.equal(mist.verslag, 'afwijkend');
+  assert.match(mist.tekst, /Die sleutelset is van NA deze back-up/);
+  assert.equal(omgeving({ stempel: '20260815T000000Z', sets: [], env: nu }).verslag, 'niet-vergeleken');
+});
+
+test('voor RTG_SECRET_KEY wijst het herstel geen ring aan, want die is er niet', () => {
+  const toen = { RTG_ENC_KEY: geheim(), RTG_VAULT_KEY: geheim(), RTG_SECRET_KEY: geheim() }, sets = [['20260801T000000Z', toen]], stempel = '20260815T000000Z';
+  const alleen = omgeving({ stempel, sets, env: { ...toen, RTG_SECRET_KEY: geheim() } });
+  assert.equal(alleen.verslag, 'afwijkend');
+  assert.match(alleen.tekst, /RTG_SECRET_KEY in env\.productie is een andere [^\n]*geen ring\. [^\n]*sessiesleutel -- --afronden' met de oude waarde in RTG_SECRET_KEY_OUD/);
+  assert.doesNotMatch(alleen.tekst, /zet hem in de ring|_RING/);
+  const kluis = omgeving({ stempel, sets, env: { ...toen, RTG_VAULT_KEY: geheim() } });
+  assert.match(kluis.tekst, /: RTG_VAULT \(de waarde van _KEY of een uit _RING\)/);
+  assert.doesNotMatch(kluis.tekst, /RTG_SECRET/);
+  const alles = omgeving({ stempel, sets, env: { RTG_ENC_KEY: geheim(), RTG_VAULT_KEY: geheim(), RTG_SECRET_KEY: geheim() } });
+  assert.match(alles.tekst, /: RTG_ENC RTG_VAULT \(/);
+  assert.match(alles.tekst, /RTG_SECRET_KEY in env\.productie is een andere/);
+  // De opdracht die hier wordt aangeraden bestaat ook echt.
+  assert.match(tekst('scripts/sessiesleutel.js'), /RTG_SECRET_KEY_OUD/);
+  assert.equal(typeof JSON.parse(tekst('package.json')).scripts.sessiesleutel, 'string');
 });

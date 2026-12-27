@@ -263,40 +263,60 @@ beslis_sleutels() {
   envelop_stop 78 "deze sleutelbestanden ontbreken in de datamap of zijn andere dan bij de set: $sleutel_namen. Zonder die sleutels is de teruggezette inhoud niet te lezen; er is niets aangeraakt. Geef de sleutelset op (RTG_RESTORE_SLEUTELSET_DIR), of kies uitdrukkelijk RTG_RESTORE_SLEUTELS=behoud"
 }
 
-# Hoort env.productie van nu bij de laatste sleutelset? Het manifest van de set
+# Een sleutelset (zijn manifest) of het bewijsstuk ervan tegen de set houden die wordt
+# teruggezet: de laatste van ervoor telt, en anders de eerste van erna.
+weeg_sleutelset() {
+  ws_s="$(envelop_veld "$1" stempel)" || return 0
+  envelop_is_stempel "$ws_s" || return 0
+  if envelop_voor "$RTG_RESTORE_STAMP" "$ws_s"; then
+    if [ -z "$bo_na" ] || envelop_voor "$ws_s" "$bo_na"; then bo_na="$ws_s"; bo_na_stuk="$1"; fi
+  elif [ -z "$bo_voor" ] || envelop_voor "$bo_voor" "$ws_s"; then bo_voor="$ws_s"; bo_voor_stuk="$1"; fi
+}
+
+# Heeft env.productie de sleutels van toen deze set is gemaakt? Het manifest van de set
 # weet dat niet: de sidecar kent die sleutels met opzet niet. Wel vast ligt het in
-# een sleutelset en in het ondertekende bewijsstuk daarvan. Zet omgeving_verslag.
+# een sleutelset en in het ondertekende bewijsstuk daarvan. Een sleutelset van NA de
+# set bewijst niets over een sleutel die ertussen is gewisseld, en is dus nooit
+# 'gelijk'. Zet omgeving_verslag.
 beslis_omgeving() {
-  omgeving_verslag=niet-vergeleken; bo_van=''
+  omgeving_verslag=niet-vergeleken; bo_voor=''; bo_na=''
   if [ -z "$RTG_RESTORE_ENV_FILE" ] || [ ! -r "$RTG_RESTORE_ENV_FILE" ]; then bo_zin='env.productie is hier niet te lezen'
   else
-    if [ -n "$RTG_RESTORE_SLEUTELSET_DIR" ]; then
-      if envelop_controleer_sleutelset "$RTG_RESTORE_SLEUTELSET_DIR"; then bo_van="$ENVELOP_SLEUTELSET_MANIFEST"; fi
-    else
-      for bo_f in /backups/uitvoeringen/*-sleutelset.uitvoering; do
-        if [ -r "$bo_f" ] && envelop_eigen_kopie "$bo_f"; then
-          bo_f="$ENVELOP_KOPIE/$(basename "$bo_f")"
-          if envelop_stuk_echt "$bo_f" "$ENVELOP_UITVOERING_KOP" tijd && [ "$(envelop_veld "$bo_f" uitslag)" = geslaagd ]; then bo_van="$bo_f"; fi
-        fi
-      done
-    fi
+    # Een opgegeven sleutelset kan een ander register hebben geladen.
+    envelop_register_laad "/backups/sleutels/$RTG_RESTORE_STAMP.sleutels.tar" || true
+    for bo_f in /backups/uitvoeringen/*-sleutelset.uitvoering; do
+      if [ -r "$bo_f" ] && envelop_eigen_kopie "$bo_f"; then
+        bo_f="$ENVELOP_KOPIE/$(basename "$bo_f")"
+        if envelop_stuk_echt "$bo_f" "$ENVELOP_UITVOERING_KOP" stempel && [ "$(envelop_veld "$bo_f" uitslag)" = geslaagd ]; then weeg_sleutelset "$bo_f"; fi
+      fi
+    done
+    if [ -n "$RTG_RESTORE_SLEUTELSET_DIR" ] && envelop_controleer_sleutelset "$RTG_RESTORE_SLEUTELSET_DIR"; then weeg_sleutelset "$ENVELOP_SLEUTELSET_MANIFEST"; fi
     bo_zin='er is geen echte sleutelset of bewijsstuk daarvan gevonden'
-    if [ -n "$bo_van" ]; then
-      bo_stempel="$(envelop_veld "$bo_van" stempel)"
+    if [ -n "$bo_voor$bo_na" ]; then
+      if [ -n "$bo_voor" ]; then bo_stempel="$bo_voor"; bo_van="$bo_voor_stuk"; else bo_stempel="$bo_na"; bo_van="$bo_na_stuk"; fi
       bo_zin="de sleutelset van $bo_stempel legt de sleutels uit env.productie niet of niet allemaal vast"
       grep '^omgevingssleutel=' "$bo_van" > "$ENVELOP_WERK/omgeving.nodig" || true
       if [ -s "$ENVELOP_WERK/omgeving.nodig" ] && ! grep -q 'te-kort$' "$ENVELOP_WERK/omgeving.nodig"; then
         if ! envelop_omgevingssleutels "$RTG_RESTORE_ENV_FILE" > "$ENVELOP_WERK/omgeving.nu"; then bo_zin='de controlegetallen van env.productie zijn niet te berekenen'
-        elif [ -z "$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu")" ]; then omgeving_verslag=gelijk
-        else omgeving_verslag=afwijkend; fi
+        elif [ -n "$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu")" ]; then omgeving_verslag=afwijkend
+        elif [ -n "$bo_voor" ]; then omgeving_verslag=gelijk
+        else bo_zin="er is alleen een sleutelset van NA deze back-up ($bo_stempel). Die sleutels staan er allemaal in, maar een sleutel die ervoor is gewisseld ziet deze vergelijking niet"; fi
       fi
     fi
   fi
   case "$omgeving_verslag" in
-    gelijk) envelop_meld "env.productie bevat alle sleutels die in de sleutelset van $bo_stempel zitten" ;;
+    gelijk) envelop_meld "env.productie bevat alle sleutels die in de sleutelset van $bo_stempel zitten, de laatste van voor deze back-up. Een sleutel die tussen die twee is gewisseld, ziet deze vergelijking niet." ;;
     afwijkend)
-      bo_namen="$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu" | sed 's/^omgevingssleutel=\([A-Z_]*\) .*/\1/' | sort -u | tr '\n' ' ')"
-      envelop_waarschuw "LET OP: env.productie mist een sleutel die wel in de sleutelset van $bo_stempel zit: ${bo_namen}(de waarde van _KEY of een uit _RING). Wat daarmee is versleuteld gaat na dit herstel niet open. Haal de oude waarde uit de sleutelset en zet hem in de ring (deploy/HERSTELKIT.md)." ;;
+      bo_mist="$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu" | sed 's/^omgevingssleutel=\([A-Z_]*\) .*/\1/' | sort -u)"
+      bo_erna=''; if [ -z "$bo_voor" ]; then bo_erna=' Die sleutelset is van NA deze back-up: de sleutel kan ook van later zijn, en een die ervoor is gewisseld ziet deze vergelijking niet.'; fi
+      bo_namen="$(printf '%s\n' "$bo_mist" | grep -vx RTG_SECRET | tr '\n' ' ')" || true
+      if [ -n "$bo_namen" ]; then
+        envelop_waarschuw "LET OP: env.productie mist een sleutel die wel in de sleutelset van $bo_stempel zit: ${bo_namen}(de waarde van _KEY of een uit _RING). Wat daarmee is versleuteld gaat na dit herstel niet open. Haal de oude waarde uit die sleutelset en zet hem in de ring (deploy/HERSTELKIT.md).$bo_erna"
+      fi
+      # Voor deze sleutel bestaat geen ring (scripts/sessiesleutel.js).
+      if [ "$bo_namen" != "$(printf '%s\n' "$bo_mist" | tr '\n' ' ')" ]; then
+        envelop_waarschuw "LET OP: RTG_SECRET_KEY in env.productie is een andere dan in de sleutelset van $bo_stempel. Voor deze sleutel is er geen ring. Zet de oude waarde terug in RTG_SECRET_KEY, of houd de nieuwe (altijd als de oude gelekt kan zijn) en draai na het herstel, met de app stil, 'npm run sessiesleutel -- --afronden' met de oude waarde in RTG_SECRET_KEY_OUD (DATALEK.md).$bo_erna"
+      fi ;;
     *) envelop_waarschuw "de sleutels in env.productie zijn NIET vergeleken: $bo_zin. Of ze bij deze set horen, blijkt pas als de app start en een echte naam toont." ;;
   esac
 }

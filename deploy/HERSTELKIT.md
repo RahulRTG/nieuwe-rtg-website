@@ -244,10 +244,16 @@ Nieuw zijn dan `sleutelmap/` en `teken/`. Zet ze allebei over, met de rechten ui
 2, en pas daarna de back-up weer aan (`docker start` met hetzelfde nummer, of `npm run
 live:deploy`). Kijk of de eerstvolgende ronde lukt. Oude sets blijven geldig.
 
+Heeft de klok van de server een keer voorgelopen, dan waarschuwt de back-up dat het vorige
+bewijsstuk in de toekomst ligt. Zet de klok goed en laat eerst een ronde lopen; wissel daarna pas.
+Dat ene stuk legt vast wanneer de stukken ervoor zijn gemaakt. Zonder zo'n ronde breekt de keten
+bij de wissel, en begint u een nieuwe zoals hieronder.
+
 **De keten is gebroken** (`de keten van bewijsstukken breekt` of een afgekeurd stuk in
-`uitvoeringen/`). Zoek eerst uit waarom: een wissel zonder te stoppen is onschuldig, een
-verdwenen stuk kan een inbraak zijn. Een gebroken keten wordt niet vanzelf heel. Begin een
-nieuwe en gooi de oude niet weg; hij is het bewijs van wat er is gebeurd:
+`uitvoeringen/`). Zoek eerst uit waarom: een wissel zonder te stoppen, of direct na een
+klok die voorliep, is onschuldig; een verdwenen stuk kan een inbraak zijn. Een gebroken keten
+wordt niet vanzelf heel. Begin een nieuwe en gooi de oude niet weg; hij is het bewijs van wat
+er is gebeurd:
 
 1. Stop de back-up, zoals hierboven.
 2. Hernoem `uitvoeringen/` in `RTG_BACKUP_HOST_DIR` naar `uitvoeringen-tot-<datum>/`. Doe dat
@@ -331,11 +337,22 @@ Niets ruimt ze vanzelf op. Het herstel noemt aan het eind elke database en elk b
 grootte, de vrije ruimte en de twee opdrachten waarmee ze weggaan. Oude sleutels en een oud
 grootboek staan daar met opzet niet in: die zijn niet opnieuw te maken.
 
-Het herstel vergelijkt ook de sleutels in `.env.productie` met de nieuwste sleutelset: die
-van `RTG_RESTORE_SLEUTELSET_HOST_DIR`, of anders het bewijsstuk ervan bij de back-ups. Ontbreekt
-er een, dan zegt het welke. Haal de oude waarde uit de sleutelset en zet hem in `RTG_ENC_RING` of
-`RTG_VAULT_RING`. Valt er niets te vergelijken, dan staat dat er ook; stap 7 hierboven is dan het
-enige bewijs. Een sleutel die na die sleutelset is gewisseld, ziet deze vergelijking niet.
+Het herstel vergelijkt ook de sleutels in `.env.productie` met de laatste sleutelset van voor
+de back-up die u terugzet. Het kijkt naar de bewijsstukken bij de back-ups en naar de sleutelset
+van `RTG_RESTORE_SLEUTELSET_HOST_DIR`. Ontbreekt er een sleutel, dan zegt het welke en uit welke
+sleutelset. Wat u dan doet:
+
+- **`RTG_ENC` of `RTG_VAULT`:** haal de oude waarde uit die sleutelset en zet hem in
+  `RTG_ENC_RING` of `RTG_VAULT_RING`. Bewaar daarom ook oude sleutelsets, zolang er back-ups uit
+  hun tijd zijn.
+- **`RTG_SECRET_KEY`:** daar is geen ring voor. Zet de oude waarde terug, of houd de nieuwe en
+  draai met de app stil `npm run sessiesleutel -- --afronden`, met de oude waarde in
+  `RTG_SECRET_KEY_OUD`. Kan de oude zijn gelekt, houd dan altijd de nieuwe. De stappen staan in
+  `DATALEK.md`.
+
+Is er alleen een sleutelset van na de back-up en ontbreekt daar niets uit, of valt er niets te
+vergelijken, dan staat er `niet-vergeleken`; stap 7 hierboven is dan het enige bewijs. Een sleutel die tussen de sleutelset
+en de back-up is gewisseld, ziet deze vergelijking niet.
 
 ## 7. Back-ups van voor de ceremonie
 

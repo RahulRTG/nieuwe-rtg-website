@@ -636,11 +636,13 @@ envelop_ongetekend_verdacht() {
 }
 ENVELOP_VERDACHT='heeft geen handtekening en is van NA de sleutelceremonie. Iedereen die bij de opslag kan, kan hem hebben gemaakt; een herstel neemt hem niet vanzelf'
 
-# envelop_stuk_echt BESTAND KOP TIJDVELD
+# envelop_stuk_echt BESTAND KOP TIJDVELD [GETEKEND]
 #   0 als BESTAND de verwachte vorm heeft en BEIDE handtekeningen kloppen onder
 #   sleutels die het register toelaat op het moment dat in TIJDVELD staat.
 #   Het stuk noemt zelf zijn sleutels, maar kiest niet zelf zijn vertrouwen:
 #   een sleutel telt alleen als de wortel hem in het register heeft gezet.
+#   GETEKEND is een tweede tijdstip, van envelop_keten_momenten: was de sleutel op
+#   TIJDVELD niet geldig maar toen wel, dan is dat ook goed.
 envelop_stuk_echt() {
   se_f="$1"; se_naam="$(basename "$1")"
   if ! envelop_stuk_vorm "$se_f" "$2"; then ENVELOP_REDEN="$se_naam heeft een onbekende vorm"; return 1; fi
@@ -652,6 +654,7 @@ envelop_stuk_echt() {
   case "$se_k" in "$ENVELOP_ED_ALG":*) se_kid="${se_k#*:}" ;; *) ENVELOP_REDEN="$se_naam noemt geen $ENVELOP_ED_ALG-ondertekensleutel"; return 1 ;; esac
   case "$se_p" in "$ENVELOP_PQ_ALG":*) se_pid="${se_p#*:}" ;; *) ENVELOP_REDEN="$se_naam noemt geen $ENVELOP_PQ_ALG-ondertekensleutel"; return 1 ;; esac
   if ! envelop_is_hex64 "$se_kid" || ! envelop_is_hex64 "$se_pid"; then ENVELOP_REDEN="$se_naam noemt geen geldige sleutel-ID's"; return 1; fi
+  if envelop_is_stempel "${4:-}" && ! envelop_register_sleutel teken-klassiek "$ENVELOP_ED_ALG" "$se_kid" "$se_tijd"; then se_tijd="$4"; ENVELOP_REDEN=''; fi
   envelop_register_sleutel teken-klassiek "$ENVELOP_ED_ALG" "$se_kid" "$se_tijd" || return 1
   envelop_register_sleutel teken-postquantum "$ENVELOP_PQ_ALG" "$se_pid" "$se_tijd" || return 1
   se_kpub="$ENVELOP_SLEUTELMAP/sleutels/$se_kid.pub"; se_ppub="$ENVELOP_SLEUTELMAP/sleutels/$se_pid.pub"
@@ -914,7 +917,10 @@ envelop_uitvoering() {
     eu_vn="$(basename "$eu_vorige_naam")"; eu_vt="${eu_vn%%-*}"; eu_vn="${eu_vn#*-}"; eu_vn="${eu_vn%%-*}"
     if ! envelop_voor "$eu_vt" "$eu_tijd"; then
       if [ "$eu_vt" = "$eu_tijd" ] && [ "$eu_vn" -lt 999 ]; then eu_n="$(expr "$eu_vn" + 1)"
-      else eu_tijd="$(date -u -d "@$(($(envelop_stempel_seconden "$eu_vt") + 1))" +%Y%m%dT%H%M%SZ)" || return 1; fi
+      else
+        eu_tijd="$(date -u -d "@$(($(envelop_stempel_seconden "$eu_vt") + 1))" +%Y%m%dT%H%M%SZ)" || return 1
+        envelop_waarschuw "het vorige bewijsstuk is van $eu_vt en volgens de klok is het nu $eu_klok: de klok liep eerder voor of loopt nu achter. Zet hem goed, en wissel de ondertekensleutels pas als er daarna een ronde is geweest (HERSTELKIT.md, hoofdstuk 5)"
+      fi
     fi
   fi
   ENVELOP_STUK="$eu_map/$eu_tijd-$(printf '%03d' "$eu_n")-$eu_soort.uitvoering"
@@ -957,6 +963,37 @@ envelop_controleer_keten() {
   return "$ek_rc"
 }
 
+# envelop_keten_momenten LIJST -> per regel "<moment|-> <bestand>"
+#   Wanneer is een stuk getekend? Meestal op zijn tijd=. Heeft de klok een keer
+#   voorgelopen, dan ligt die in de toekomst: van het stuk zelf, en van alle stukken
+#   erna, want die houden hun voorganger als ondergrens aan. Na een gewone wissel lijkt
+#   de oude sleutel dan te laat gebruikt. Een stuk met klok= noemt de echte tijd, en
+#   omdat het de SHA-256 van zijn voorganger draagt is die er nog voor getekend. Dat
+#   telt alleen binnen een aaneengesloten reeks onder dezelfde sleutels, en niet voor
+#   een sleutel die in de keten al is opgevolgd: anders kon wie een oude sleutel vindt
+#   er met een teruggezette klok= alsnog stukken achter zetten.
+envelop_keten_momenten() {
+  awk '
+    { bestand[NR] = $0; tijd = ""; klok = ""; k = ""; p = ""
+      while ((getline regel < $0) > 0) {
+        if (index(regel, "tijd=") == 1) tijd = substr(regel, 6)
+        else if (index(regel, "klok=") == 1) klok = substr(regel, 6)
+        else if (index(regel, "teken-klassiek=") == 1) k = regel
+        else if (index(regel, "teken-postquantum=") == 1) p = regel
+      }
+      close($0)
+      sl[NR] = k p; t[NR] = tijd; m[NR] = klok
+      if (NR > 1 && sl[NR] != sl[NR - 1]) klaar[sl[NR - 1]] = 1
+      terug[NR] = (sl[NR] in klaar) }
+    END {
+      for (i = NR; i >= 1; i--) {
+        if (terug[i]) m[i] = ""
+        else if (m[i] == "" && i < NR && sl[i] == sl[i + 1] && m[i + 1] != "" && (m[i + 1] "") < (t[i] "")) m[i] = m[i + 1]
+      }
+      for (i = 1; i <= NR; i++) print (m[i] == "" ? "-" : m[i]) " " bestand[i]
+    }' "$1"
+}
+
 # Elk stuk draagt de SHA-256 van zijn voorganger. Een stuk onder een later
 # ingetrokken sleutel blijft daardoor bewijs zolang er een later stuk onder een
 # geldige sleutel op volgt: dat legt via de keten alles ervoor vast. Een staart
@@ -965,9 +1002,10 @@ envelop_keten_lus() {
   ek_map="$1/uitvoeringen"; ek_vorige="$ENVELOP_GEEN_VORIGE"; ENVELOP_REDEN=''; ENVELOP_STUKKEN=0; ek_open=0
   [ -d "$ek_map" ] || return 0
   find "$ek_map" -maxdepth 1 -type f -name '*.uitvoering' | sort > "$ENVELOP_WERK/keten.lijst"
-  while IFS= read -r ek_stuk; do
+  envelop_keten_momenten "$ENVELOP_WERK/keten.lijst" > "$ENVELOP_WERK/keten.momenten" || return 1
+  while IFS=' ' read -r ek_moment ek_stuk; do
     ENVELOP_INGETROKKEN=0
-    envelop_stuk_echt "$ek_stuk" "$ENVELOP_UITVOERING_KOP" tijd || return 1
+    envelop_stuk_echt "$ek_stuk" "$ENVELOP_UITVOERING_KOP" tijd "$ek_moment" || return 1
     if [ "$(envelop_veld "$ek_stuk" vorige)" != "$ek_vorige" ]; then
       ENVELOP_REDEN="de keten van bewijsstukken breekt bij $(basename "$ek_stuk"): er is een stuk verdwenen of vervangen"
       return 1
@@ -975,7 +1013,7 @@ envelop_keten_lus() {
     if [ "$ENVELOP_INGETROKKEN" = 1 ]; then ek_open=$((ek_open + 1)); else ek_open=0; fi
     ek_vorige="$(envelop_sha256 "$ek_stuk")" || return 1
     ENVELOP_STUKKEN=$((ENVELOP_STUKKEN + 1))
-  done < "$ENVELOP_WERK/keten.lijst"
+  done < "$ENVELOP_WERK/keten.momenten"
   ENVELOP_INGETROKKEN=0
   if [ "$ek_open" -gt 0 ]; then
     ENVELOP_REDEN="de laatste $ek_open bewijsstukken zijn getekend met een ingetrokken sleutel en worden door geen later stuk gedekt"

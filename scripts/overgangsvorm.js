@@ -439,7 +439,7 @@ const OVERGANGEN = [
       bevoegdheid: p('server/routes/livinglab/index.js', 'officeAuth'),
       actie: d(K + 'livinglab/cyclus.js', 'function besluitZet('),
       bewijs: a('Het besluit zelf vraagt geen bewijs; het onderzoek ervoor wel.'),
-      uitkomst: d(K + 'livinglab/cyclus.js', 's.besluit = { soort, door, reden, at: nu() }'),
+      uitkomst: d(K + 'livinglab/cyclus.js', 's.besluit = { soort, door, actor, reden, at: nu() }'),
       blokkade: d(K + 'livinglab/cyclus.js', 'is dat de waardevolle regel.'),
       terugweg: a('Een besluit is niet terug te draaien.'),
       kennis: p(K + 'livinglab/cyclus.js', 'Waarom dit besluit?'),

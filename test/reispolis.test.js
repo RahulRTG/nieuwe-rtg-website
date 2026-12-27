@@ -22,6 +22,7 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 const { verdeel, maakReispolis } = require('../server/kern/reispolis');
+const melding = require('./lib/meldingstub');
 const { maakReisoverzicht } = require('../server/kern/reisoverzicht');
 const gevolgRegel = require('../server/kern/luchthaven/gevolgen-polis');
 const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -47,7 +48,7 @@ function wereld() {
   const kern = { lucht: { mijnOrders: async key => ({ orders: key === 'lid' ? [o] : [] }), orderVoorstel: async () => (w.nu.dicht ? { status: 409, error: 'Vol.' } : { ok: true, voorstel: { verschil: w.nu.verschil, gevolgen: { bijkomend: w.nu.bijkomend, stil: w.nu.stil, regels: [{ soort: 'verblijf', titel: 'Hotel Geheim', uitkomst: 'keuze', vervang: { totaal: w.nu.kamer, was: 8000 } }] } } }) },
     reisoverzicht: async () => { if (w.tijdens) await w.tijdens(); return { stil: w.over.stil, reizen: w.over.reis ? [Object.assign({ orderId: o.id }, w.over.reis)] : [] }; }, mijnVerblijven: () => w.verblijven };
   let n = 0;
-  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie: async (naam, werk) => werk(db.data[naam] || (db.data[naam] = {})), crypto: { randomBytes: () => ({ toString: () => 'x' + (++n) }) }, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async c => (c === 'Zwaluw' ? { key: 'lid' } : null), notify: (key, m) => w.lid.push(m.body), notifySupplier: (code, m) => w.zaak.push(code + ': ' + m.title) });
+  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie: async (naam, werk) => werk(db.data[naam] || (db.data[naam] = {})), crypto: { randomBytes: () => ({ toString: () => 'x' + (++n) }) }, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async c => (c === 'Zwaluw' ? { key: 'lid' } : null), notify: melding((key, m) => w.lid.push(m.body)), notifySupplier: melding((code, m) => w.zaak.push(code + ': ' + m.title)) });
   const S = { key: 'lid' }, vraag = b => p.vraag(S, Object.assign({ orderId: o.id }, b));
   const koppel = async (code, van = 0, tot = 30) => { const r = await p.nodigUit(code, { codenaam: 'Zwaluw', van: dag(van), tot: dag(tot) }); assert.ok(r.ok, r.error); await p.koppel('lid', { id: r.polis.id, ja: true }); return r.polis; };
   const stuur = async () => { const k = await vraag(), r = await vraag({ akkoord: true, versie: k.versie, controle: k.controle }); assert.ok(r.ok, r.error); return r.vraag; };
@@ -352,7 +353,7 @@ function polis() {
   const kern = { lucht: { mijnOrders: async key => ({ orders: key === 'lid' ? [o] : [] }), orderVoorstel: async (s, id, wens) => { gevraagd.push([wens.vluchtId, wens.richting]); return { ok: true, voorstel: { verschil: 1000, gevolgen: { bijkomend: 0, stil: [], regels: [{ soort: 'tafel', uitkomst: 'zelf', vervang: { totaal: 500, was: 0 } }] } } }; } }, reisoverzicht: async () => ({ stil: [], reizen: [] }), mijnVerblijven: () => [] };
   let n = 0;
   const bewerkCollectie = async (naam, fn) => { const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; };
-  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie, crypto: { randomBytes: () => ({ toString: () => 'y' + (++n) }) }, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async () => ({ key: 'lid' }), notify: (key, m) => berichten.push([key, m.title]), notifySupplier() {} });
+  const { reispolis: p } = maakReispolis({ kern, db, bewerkCollectie, crypto: { randomBytes: () => ({ toString: () => 'y' + (++n) }) }, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async () => ({ key: 'lid' }), notify: melding((key, m) => berichten.push([key, m.title])), notifySupplier: melding() });
   const S = { key: 'lid' }, vraag = b => p.vraag(S, Object.assign({ orderId: o.id }, b)), nodig = (code, van, tot) => p.nodigUit(code, { codenaam: 'Zwaluw', van: dag(van), tot: dag(tot) });
   const koppel = async (code, van = 0, tot = 30) => { const x = (await nodig(code, van, tot)).polis; assert.equal((await p.koppel('lid', { id: x.id, ja: true })).ok, true); return x.id; };
   const stuur = async () => { const k = await vraag(); return (await vraag({ akkoord: true, versie: k.versie, controle: k.controle })).vraag; };

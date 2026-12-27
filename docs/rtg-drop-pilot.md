@@ -1,0 +1,248 @@
+# RTG Drop / RXP: eerste uitvoerbare proef
+
+Status: gebouwd voor een afgesloten synthetische proef, **geen productievrijgave**.
+Bronbasis: online `main` op `8d0d3f9f2ed95d793fd85a51a5e6c63d90884d85`.
+Dit is de eerste implementatiestap uit het Drop/RXP-ontwerp. De volledige twintig
+capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
+
+## Wat deze wijziging doet
+
+Een lid opent in Bestanden het vaste proefdocument, kiest een bestaande codenaam
+en bevestigt een exact, bevroren voorstel. De geadresseerde ziet het aanbod in
+Bestanden, bekijkt dezelfde intentie en accepteert of weigert. Pas na acceptatie
+kan uitsluitend die ontvanger de vaste tekst lezen. Beide partijen kunnen toegang
+stoppen. Een voltooid ontvangstbewijs blijft zichtbaar na intrekking.
+
+De bestaande RTG Link-bevestigingskaart wordt hergebruikt. Een optionele native
+`dialog` gebruikt de bestaande DS-component, houdt toetsenbordfocus binnen de
+modal en laat annuleren zonder domeineffect. De QR-resolver, scanner en capability-
+handshake zijn nog niet aangesloten; dit is geen claim van volledige Link-integratie.
+
+## Eigendom en contract
+
+- `server/kern/bestanden-drop.js` bewaart intents in
+  `bestanden['lid:' + eigenaar].dropIntents`. De bestaande kluis is de eigenaar.
+- Alle beslissingen lopen door `bewerkCollectie('bestanden', ...)`. Ook reads
+  herlezen de autoritatieve stand. Alleen SQLite/PostgreSQL-opslag wordt toegelaten;
+  PostgreSQL is in deze ronde niet uitgevoerd.
+- Geen `gedeeldMet`-grant: de ontvanger krijgt geen toegang tot de bestaande
+  download-, versie- of mutatiepoorten van Bestanden.
+- `rxp/pilot-1`, `documents.drop.synthetic@1`, SHARE/view,
+  MANAGED_REFERENCE en doel `synthetic-pilot` zijn vaste waarden.
+- `operationId` bindt een voorbereiding aan eigenaar en exacte invoer; gewijzigd
+  verzoek met dezelfde sleutel geeft 409. Overgangen gebruiken intent-ID,
+  statusversie en bevestigingsdigest. De transportcaches worden omzeild zodat
+  herhaling altijd actuele sessie, bron en intrekking controleert.
+- De digest gebruikt een vaste geordende tuple met SHA-256, **geen RFC 8785/JCS**.
+  De afzenderbevestiging is aan zijn sessie gebonden; acceptatie en herhaling
+  binden de ontvangerssessie. Sessietokens worden niet opgeslagen in het contract.
+- Het serverbeleid wordt opgeslagen. Een andere beleidsversie blokkeert verdere
+  uitvoering; inspectie en intrekking blijven mogelijk.
+- DRAFT → OFFERED → COMPLETED; REJECTED is een afwijzing. REVOKED, EXPIRED en
+  SOURCE_CHANGED beschrijven actuele beschikbaarheid naast het historische effect.
+  Acceptatie legt grant, monotone epoch en ontvangstbewijs in één transactie vast.
+- Aanbod: 10 minuten vanaf voorbereiding. Toegang: maximaal 60 minuten vanaf
+  voorbereiding. Geen schuivende vervaldatum door acceptatie of retries.
+- `PINNED_UNTIL_SOURCE_CHANGE`: wijziging van de bestaande documentVersion, ook
+  metadata of bestaande deelrechten, sluit deze toegang. Geen stille nieuwere
+  revisie en geen belofte van een blijvend beschikbaar historisch snapshot.
+- Intrekking betreft deze intent, blijft duurzaam staan en heropent nooit door
+  retries. Reeds gelezen of gekopieerde inhoud kan niet worden teruggeroepen.
+  Dit is nog geen domeinoverschrijdende lineage-intrekking.
+
+## Proef uitvoeren
+
+Gebruik een afzonderlijke ontwikkel- of testinstallatie met synthetische accounts:
+
+```sh
+NODE_ENV=development RTG_STORE=sqlite RTG_DROP_PILOT=1 npm run single
+```
+
+De vlag staat standaard uit. Alleen expliciet `NODE_ENV=development` of `test`
+kan de proef openen; ook met vlag 1 blijft `production` gesloten. Bij uitschakelen
+blijven geauthenticeerde list/inspect/revoke bereikbaar, read en nieuwe effecten
+niet. Gewone autorisatie blijft vereist.
+
+Maak een UTF-8-bestand zonder BOM, met exact deze bytes inclusief afsluitende LF:
+
+```sh
+printf 'RTG Drop synthetic pilot\n' > rtg-drop-pilot.txt
+```
+
+Upload dit via de bestaande Bestanden-upload. De server controleert `text/plain`
+en de daadwerkelijke bytes; een bestandsnaam of clientlabel is geen bewijs dat
+inhoud synthetisch is. Open het bestand, vul de codenaam van een tweede
+proefaccount in en kies **Proefdocument aanbieden**. Bevestig op de kaart.
+Open Bestanden met het tweede account, ververs de status en accepteer het aanbod.
+Controleer Lezen, Toegang stoppen en opnieuw lezen/verversen. Annuleren op de
+bevestigingskaart laat hoogstens een DRAFT achter, zonder leesrecht.
+
+De acht POST-routes staan onder `/api/bestanden/drop/`: prepare, offer, accept,
+reject, revoke, inspect, read en list. Gesloten schemas weigeren extra velden;
+actor en sessie komen uit de ledenpoort. Antwoorden dragen `Cache-Control: no-store`.
+Een onzekere opslaguitkomst geeft 503 `drop_outcome_unknown`: inspecteer de status
+of herhaal dezelfde opdracht; maak niet automatisch een nieuwe opdracht.
+
+## Beheersgrenzen
+
+Geen persoonsgegevens in het proefdocument; wel minimale ledenreferenties en
+codenamen in de intentmetadata. Alleen afzonderlijke synthetische accounts gebruiken.
+Maximaal 1.000 intents per bronaccount; daarna weigeren zonder oude intrekkingen
+stil te verwijderen. De lijst toont maximaal de 100 nieuwste met een expliciete
+omitted-telling. Geen automatische retentie/cleanup: definitief beleid en
+accountverwijdering over alle ontvangerreferenties zijn nog een releasevoorwaarde.
+
+Het HTTP Consent Center leest alle eigen open Drop-voorstellen en grants rechtstreeks
+uit de Bestanden-transactie, ook als de pilotvlag uit staat. Het overzicht wordt
+niet afgekapt op de inboxlimiet van honderd. Intrekking per rij en via de bestaande
+relatie-firewall gebruikt dezelfde bronpoort; reeds ontvangen inhoud blijft gezien.
+Bronstoringen worden als onvolledigheid gemeld; relaties sluiten blokkeert zolang
+een bron niet bereikbaar is. Async revocatiefouten tellen als mislukt, niet als succes.
+Relaties sluiten werkt op de gelezen rijen, niet als een permanente blokkade van
+alle toekomstige aanbiedingen aan die partij.
+
+Synchrone interne projecties (zoals de levensgraaf) lezen nog geen Drop-grants;
+`consent-register-grens.js` vermeldt deze grens. De HTTP-projectie verwijdert die
+waarschuwing uitsluitend na een geslaagde actuele bronlezing. Ontvangende partijen
+beheren hun eigen ontvangen overdrachten in Bestanden; Consent Center toont de
+rechten die de broneigenaar heeft aangeboden of verleend.
+Er is nog geen centraal audit/outbox-abonnement, notificatie, onbekende-afzender-
+filter, apart organisatie-/tenantbeleid, back-uprevocation-reconciliatie of
+volledig feature-/releasepolicyprofiel. Geen echte data vrijgeven voordat deze
+poorten zijn aangesloten en beproefd. Het mutatieregister markeert de routes
+`BLOCKED_BY_TEST_FIXTURE`, niet als vrijgegeven.
+
+## Verificatie
+
+Gerichte commando's:
+
+```sh
+node --test --test-concurrency=1 test/bestanden-drop.test.js test/bestanden-drop-storage.test.js test/bestanden-drop-http.test.js test/consent-drop.test.js
+node --test test/bestanden-drop-ui.e2e.js
+node --test --test-concurrency=1 test/document-capability.test.js test/document-capability-storage.test.js test/linkkaart.test.js test/consent-dekking.test.js test/consent-relaties.test.js test/consent-doel-termijn.test.js
+```
+
+De UI-test vereist de bestaande Playwright-ontwikkelafhankelijkheid plus Chromium.
+Hij gebruikt de echte nieuwe HTML-controls en JavaScript met de echte HTTP-server,
+voor Bestanden in een geïsoleerd paginaomhulsel; intrekken verloopt via de echte
+Consent Center-pagina. Geen bewijs van de volledige geïnstalleerde PWA.
+
+De tests omvatten onbekende/andere actoren, aparte bevestigingen, verouderde bron,
+exact synthetische inhoud, sessie-/beleidswisseling, kill switch, onzekere commit,
+procesconcurrentie, crash vóór/na commit en accept-versus-revoke. De sabotageproef
+verwijdert tijdelijk de intrekkingscontrole: de gerichte tests moeten dan falen.
+Geen PostgreSQL-, iOS-, Android-, Firefox-, Safari-, load- of volledige CI-claim.
+De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
+
+## Doorontwikkeling na deze stap
+
+1. De async bronlezing en intrekking in Consent Center zijn aangesloten. Integreer nu generieke audit/outbox,
+   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. Sluit Link
+   aan met inspectie zonder effect; behoud precies dezelfde domeincommitpoort.
+2. Kwalificeer PostgreSQL en herstel na backup naast SQLite. Meet echte platformen,
+   taal, toegankelijkheid, afwezige ontvangers en fout-/herstelbediening.
+3. Voeg gecontroleerde echte objectprojecties toe met expliciete classificatie,
+   scope, lineage en duurzame intrekking per bronadapter. Geen generieke store.
+4. Devicecontinuity gebruikt uitsluitend whitelisted checkpoints en zelfstandige
+   doeldevice-authenticatie. Daarna pas begrensde handoff/mandaten via bestaande
+   domeinpoorten en FABRIC/PROOF.
+5. COPY, WebRTC/relay, E2EE en federatie vragen eigen transport-, sleutel-,
+   classificatie- en releasebewijs. De overige capabilityprofielen blijven
+   ontwerpwerk; Care, identity en financiële acties blijven buiten deze proef.
+
+Geen automatische merge of deployment. De implementatie verandert geen bestaande
+norm of productiereleasebesluit.
+
+## Herkomst routewaarnemingen bij PR 809
+
+De registerupdate combineert echte route- en schermjournalen uit
+[geslaagde hoofdlijnrun 51923859106](https://github.com/RahulRTG/nieuwe-rtg-website/actions/runs/51923859106)
+(op `bd66e53c83732a64d0ca2acbfde2f2327680eb17`) met de gerichte 79-testsronde
+op broncommit `1ccaed1` van deze PR. De unie observeert 5712 van 5712 routes;
+zij is geen volledige suite-uitvoering op deze kandidaat. DEKKING houdt daarom
+`kwalificatie: NIET_VASTGESTELD`. Er zijn geen waarnemingen afgeleid uit alleen
+routecode of registers. De bronjournalen zijn de artifacts `routejournaal`
+(SHA-256 `5cddca063042577ea8b98e34cf047b4cad6b1f2e0a39ccea82e9ffd55b87fc33`)
+en `schermjournaal`
+(SHA-256 `9c74d5a28d58d2a54657058a199bf12c3da6d8636ff2ebc4842842a825121639`).
+
+De ledenpoort hergebruikt de `lidAuthority`-binding uit de centrale PR 808
+(bron `4276040cfc62890a27728ed3cc86fbf188bcaa9f`). De documentadapter bindt
+het oorspronkelijke routepad. De montageproef `bestanden-drop-auth.test.js`
+verandert sleutel, account-id, accountaanwezigheid, codenaam, pas en boardroom
+in hetzelfde sessieobject tijdens ontvangeropzoeking en collectiewacht.
+De oorspronkelijke onveilige controle terugplaatsen laat deze proef falen.
+Een afzonderlijke overgangsproef vergelijkt de volledige bestaande bronboard
+zonder `dropIntents`: documentvelden, versies, delen en operatiebonnen blijven gelijk.
+
+## Duurzame Drop-relatiesluiting (reviewherstel)
+
+De HTTP-sluitroute bewaart voor een uitsluitend Drop-relatie een vaste opdracht
+in de bestaande bron `bestanden['lid:'+actor].documentOperations`. De namespace
+`drop-close:` is gescheiden van documentopdrachten. De eerste brontransactie
+reserveert actor, ontvanger, capability/policy en een geordende selectie van
+intent-ID, versie, epoch en intentdigest. Pas een volgende brontransactie trekt
+in en bewaart de uitkomst. Herhalen gebruikt uitsluitend deze selectie, ook na
+procesherstart, een verloren antwoord, verlopen aanbod of uitgeschakelde pilot.
+Nieuwe toestemmingen vragen een nieuwe expliciete opdracht.
+
+De route vereist hiervoor één `Idempotency-Key`, `idem`,
+`idempotentieSleutel` of `idempotencyKey` (16–100 letters/cijfers/underscore/koppelteken).
+Tegenstrijdige aliassen en onbekende velden worden geweigerd. Dezelfde sleutel
+met een andere ontvanger geeft 409. Het scherm bewaart de sleutel in
+sessionStorage tot een bevestigde uitkomst. Actuele sessieautoriteit blijft
+verplicht vóór iedere delegatie en iedere herhaalde antwoorduitgifte.
+
+Gedeeltelijke uitvoering bewaart voltooide resultaten en hervat alleen de
+resterende oorspronkelijke selectie. Een gewijzigde intentversie wordt als
+blijvend conflict vastgelegd, niet alsnog ingetrokken. Bestaande documentbonnen
+blijven behouden. De gedeelde capaciteit van 10.000 operatiebewijzen wordt niet
+stil geleegd; ontbreken van duurzame opslag of capaciteit blokkeert vóór effecten.
+
+Dit is geen generiek duurzaam Consent-commando. Uitsluitend niet-Drop-relaties
+behouden hun bestaande eigenaarroute, zonder nieuwe herhaalgarantie. Gemengde
+relaties worden vóór effecten expliciet geweigerd zolang een duurzame adapter
+ontbreekt; afzonderlijk intrekken blijft mogelijk. De volledige Consent-keten,
+PostgreSQL-herstel, browserherstel en volledige kandidaat-CI blijven open
+kwalificatiepunten. De pilot blijft productiegesloten.
+
+### Bestaande niet-Drop-ontvangst behouden
+
+De brede bypass van de voorliggende caches betekende aanvankelijk ook dat een
+oude niet-Drop-sluitopdracht nieuwe legacy-toestemming kon intrekken. Dat verschil
+met main is hersteld met een expliciete ontvangstinstantie van de bestaande
+idem-poort, uitsluitend na authenticatie op de legacy-sluitroute. Header en drie
+bodyaliases gebruiken de hieronder vastgelegde procesvensters; actor-, route- en bodybinding
+blijven behouden. Autoriteit wordt vóór een cacheantwoord en opnieuw na wachten
+op een lopende opdracht gecontroleerd. De standaardinstances zijn niet gewijzigd.
+
+Drop-partijen en actueel gemengde relaties gaan buiten deze instantie om. Er is
+geen nieuwe generieke consentmotor, duurzame legacyregistratie of herstartgarantie.
+De drie echte HTTP-regressies meten de brontoestemming: A sluiten met K, daarna B
+verlenen, K herhalen, B blijft aan. Een afzonderlijke HTTP-montageproef gebruikt het
+eigen RTG-webframework en gecontroleerde bronwachttijd voor sessie-intrekking;
+zij is geen volledige PWA- of productieproef.
+
+
+### Volledige legacy-mutatieroutes en vensters
+
+De vijf omgeleide Consent-routes bestaan uit drie lezers en twee mutaties.
+De lezers blijven actuele bronnen raadplegen. Zowel `/api/toestemming/intrek`
+als `/api/toestemming/relatie/sluit` gebruikt voor legacy-toestemming de bestaande
+post-auth-ontvangstinstantie. `laag=rtg-drop`, Drop-partijen en gemengde relaties
+blijven buiten deze cache en volgen hun bestaande broncontrole/409-pad.
+
+De geconfigureerde vensters zijn gemeten met de oorspronkelijke drie
+transportlagen op main `8d0d3f9f2ed95d793fd85a51a5e6c63d90884d85`:
+`Idempotency-Key`, `idem` en `idempotentieSleutel` blijven 24 uur beschermd;
+`idempotencyKey` heeft 10 minuten. De laatste alias behoudt de oorspronkelijke
+trim- en lengtecontrole van dubbeltik. De beperkte post-auth-instantie gebruikt
+de bestaande termijnconstanten; standaardinstances blijven gelijk.
+
+De klokproef maakte ook een historische beperking zichtbaar: zonder expliciete
+`veeg` blijft de oude dubbeltikkast antwoorden langer vasthouden, omdat haar
+leespad de TTL niet controleert. Dit oude opruimgedrag is niet overgenomen of
+huisbreed gewijzigd. De vergelijking mét en zonder de bestaande veeg is apart
+bewaard. Er is dus geen claim dat alle effectieve cachegedrag buiten de
+geconfigureerde vensters identiek blijft. Na het venster kan een legacy-verzoek
+opnieuw uitvoeren; dit is geen duurzame herstelgarantie.

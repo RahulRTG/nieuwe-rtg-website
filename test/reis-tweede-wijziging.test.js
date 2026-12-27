@@ -21,6 +21,7 @@ const { maakLuchthaven } = require('../server/kern/luchthaven');
 const V = require('../server/kern/luchthaven/verbinding');
 const { maakReiswereld } = require('../server/kern/reiswereld');
 const { maakReispolis } = require('../server/kern/reispolis');
+const melding = require('./lib/meldingstub');
 const { maakReisoverzicht } = require('../server/kern/reisoverzicht');
 
 const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), nr = d => Math.round((Date.parse(d) - Date.parse(dag(0))) / 86400000);
@@ -34,12 +35,12 @@ function wereld() {
   let rij = Promise.resolve();
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => { await null; const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; }));
   Object.assign(kern, require('../server/kern/verblijf')({ db, save: stil, crypto, schoon: (x, n) => String(x || '').slice(0, n), findSupplier: vind, notify: stil, notifySupplier: stil, sseToSupplier: stil, sseToCustomer: stil }));
-  Object.assign(kern, { agenda: { lijst: () => [] }, notify: stil, reisbureau: { mijn: () => [] }, invoer: { mijnRegels: () => [] }, transactiesLid: { boekingenVanKlant: () => [] }, ervaringLid: { agendaVoor: () => ({ dagen: [] }), mijnReserveringen: () => [] },
+  Object.assign(kern, { agenda: { lijst: () => [] }, notify: melding(), reisbureau: { mijn: () => [] }, invoer: { mijnRegels: () => [] }, transactiesLid: { boekingenVanKlant: () => [] }, ervaringLid: { agendaVoor: () => ({ dagen: [] }), mijnReserveringen: () => [] },
     mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }), heelMijn: async () => ({ reizen: [] }) } });
   kern.lucht = maakLuchthaven({ db, save: stil, bewerkCollectie, crypto, visumtaakVan: () => null, kern: () => kern }).lucht;
   Object.assign(kern, maakReiswereld({ kern }));
   Object.assign(kern, maakReisoverzicht({ kern }));
-  Object.assign(kern, maakReispolis({ kern, db, save: stil, bewerkCollectie, crypto, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async c => (c === 'Zwaluw' ? { key: 'lid' } : null), notify: stil, notifySupplier: stil }));
+  Object.assign(kern, maakReispolis({ kern, db, save: stil, bewerkCollectie, crypto, schoon: (v, m) => String(v == null ? '' : v).trim().slice(0, m), keyVanCodenaam: async c => (c === 'Zwaluw' ? { key: 'lid' } : null), notify: melding(), notifySupplier: melding() }));
   const goed = r => { assert.ok(r && r.ok, JSON.stringify(r)); return r; }, lucht = kern.lucht, P = kern.reispolis;
   const vlucht = async (m, verkoop) => { const v = goed(lucht.vluchtMaak('t', Object.assign({ nummer: 'X' + (++teller) }, m))).vlucht; goed(await lucht.verkoopZet('t', v.id, Object.assign({ stoelen: 50, prijs: 10000 }, verkoop))); return v.id; };
   const weg = (d, tijd = '10:00') => vlucht({ bestemming: 'Porto', datum: dag(d), tijd }, { aankomst: plek('Porto', { minuten: 120 }) }), thuis = d => vlucht({ soort: 'aankomst', bestemming: 'RTG Airport', datum: dag(d), tijd: '18:00' }, { vertrek: plek('Porto', { plaats: 'Porto', minuten: 120 }) });

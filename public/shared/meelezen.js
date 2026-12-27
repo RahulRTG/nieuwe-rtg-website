@@ -110,12 +110,15 @@
     wrap.appendChild(rij);
 
     var open = false;
-    function zetOpen(aan) {
+    /* `vanzelf` is een baan die openvouwt omdat de ANDER iets typte. Dan blijft
+       de cursor staan waar hij stond: wie op dat moment in een ander veld
+       schrijft, typt anders zijn volgende woorden hier, met de ander als lezer. */
+    function zetOpen(aan, vanzelf) {
       open = !!aan;
       baan.hidden = !open; rij.hidden = !open;
       knop.setAttribute('aria-expanded', open ? 'true' : 'false');
       knop.textContent = open ? 'Meelezen sluiten' : 'Meelezen';
-      if (open) veld.focus();
+      if (open && !vanzelf) veld.focus();
     }
     knop.addEventListener('click', function () { zetOpen(!open); });
 
@@ -186,7 +189,7 @@
          dicht staat, is geen weg naar tekst. */
       voed: function (tekst, info) {
         var r = voeg(tekst, info || { bron: 'mens' });
-        if (r && !open) zetOpen(true);
+        if (r && !open) zetOpen(true, true);
         return r;
       },
       regels: function () {

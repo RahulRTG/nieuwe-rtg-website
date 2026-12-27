@@ -19,7 +19,6 @@ process.env.TX_RAM_BETAALVERZOEKEN = '4';
 process.env.TX_KOP = '3';
 process.env.TX_KAP = '1000';
 
-const slaap = ms => new Promise(r => setTimeout(r, ms));
 // De WAL hoort erbij: een verse rij kan daar nog in staan in plaats van in het
 // hoofdbestand, en dan zou "staat het leesbaar op schijf" onterecht nee zeggen.
 const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'latin1') : '';
@@ -31,8 +30,7 @@ const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'l
     txLedgerTel, txLedgerVanKlant, txLedgerVanZaak, txVeegNu, txLedgerActief } = dbmod;
   const { vensterTopUp } = require('../server/db/tx');
   load();
-  startSqliteSync();          // zet de kruisproces-sync EN het grootboek aan
-  for (let i = 0; i < 40 && !txLedgerActief() && process.env.TX_LEDGER_SQLITE !== '0'; i++) await slaap(25);
+  await startSqliteSync();    // eerst de volledige herstelstart, daarna testmutaties
 
   db.data.orders = []; db.data.boekingen = [];
   db.data.directBetalingen = []; db.data.betaalVerzoeken = []; db.data.payBoekingen = [];

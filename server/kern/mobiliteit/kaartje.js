@@ -22,11 +22,12 @@
 
 const { PRODUCTEN } = require('./geldigheid');
 
-const { maakSleutel } = require('../../db/economische-identiteit');
-
 module.exports = (ctx) => {
-  const { db, save, crypto, id, schoon, nu, codenaamVan, haversine, pay,
+  const { schoon, nu, codenaamVan, haversine,
     findSupplier, ovPrijsVan, modAan, magVerkopen, notify, opslag } = ctx;
+  const koop = require('./kaartkoop')(ctx);
+  // hoe een aankoop heet, en hoe zij dichtgaat na een uitval: ./kaartherstel
+  const { aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug } = require('./kaartherstel')(ctx);
 
   function ensureKaartjes() {
     opslag.bak('mobKaartjes');
@@ -40,32 +41,14 @@ module.exports = (ctx) => {
 
   const { kaartStand } = require('./geldigheid')({ abonnementStand: () => ctx.aboStand });
 
-  /* MET EEN IDEM VOLGEN HET ID EN DE SLEUTEL UIT DE HERHAALSLEUTEL. De idem-poort
-     is na een crash leeg; met een vers id weigerde de geldlaag de herhaling
-     ("sleutel hoort bij een andere boeking"), en viel de crash tussen boeking en
-     kaartje, dan was er betaald zonder kaartje (scripts/lib/voltooi/ov.js). */
-  function aankoopVan(codenaam, idem) {
-    const naam = idem ? schoon(idem, 60) : null;
-    const nr = naam ? 'kt' + crypto.createHash('sha256').update(codenaam + '\u0000' + naam).digest('hex').slice(0, 16) : id('kt');
-    return { id: nr, sleutel: maakSleutel('pay-handeling', naam ? ['ovkaart', codenaam, naam] : ['ovkaart', nr]) };
-  }
-  const beweging = (codenaam, vervoerder, centen, koop) => ({ van: 'lid:' + codenaam, naar: 'partner:' + vervoerder, centen,
-    soort: 'ovkaart', ref: koop.id, economischeSleutel: koop.sleutel });
-  /* Is deze aankoop betaald? Vragen boekt niets en laadt niets op: wie na een
-     uitval opruimt, mag daarvoor niet opnieuw kopen. */
-  async function kaartBetaald({ codenaam, vervoerder, centen, idem }) {
-    const koop = aankoopVan(codenaam, idem), b = await pay.boekBekend(beweging(codenaam, vervoerder, centen, koop));
-    return b.ok ? { ok: true, id: koop.id } : b;
-  }
-
   /* Een kaartje kopen. `session` is het lid; betalen gaat uit de wallet met
      autolaad, precies zoals het uitchecken in RTG OV. */
   /* `intern` komt nooit van de client: een hele reis (./heelreis) koopt een
      kaartje voor een later tijdvak, en de overeenkomst moet DAN gelden. Het lid
-     keurde daar een prijs goed; is die nu anders, dan gaat er niets af. */
+     keurde daar een prijs goed; is die nu anders, dan gaat er niets af. En die reis
+     meldt zichzelf, in een keer (`stil`): anders kreeg het lid een bericht per kaartje. */
   async function kaartKoop(session, body = {}, intern = {}) {
     const start = intern.vanaf ? new Date(Date.parse(intern.vanaf) - 15 * 60000) : new Date();
-    ensureKaartjes();
     const product = schoon(body.product, 20);
     const p = PRODUCTEN[product];
     if (!p) return { status: 400, error: 'Kies een product: ' + Object.keys(PRODUCTEN).join(', ') };
@@ -105,29 +88,12 @@ module.exports = (ctx) => {
 
     // betalen met autolaad, dezelfde weg als elke andere RTG-betaling
     const codenaam = codenaamVan(session.key);
-    const koop = aankoopVan(codenaam, body.idem), aankoopId = koop.id;
-    const al = body.idem ? kaartMet(aankoopId) : null;
-    const traject = (h) => (h ? h.id : null);
-    if (al) return al.key === session.key && al.lijnId === lijn.id && al.product === product &&
-      traject(al.van) === traject(van) && traject(al.naar) === traject(naar)
-      ? { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(al, true) }
-      : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere aankoop.' };
-    if (intern.prijs != null && intern.prijs !== prijs) return { status: 409, error: 'De prijs van dit kaartje is intussen veranderd.' };
-    const rek = 'lid:' + codenaam;
-    const tekort = prijs - pay.saldoVan(rek);
-    if (tekort > 0) {
-      const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
-        idem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : undefined });
-      if (l.error) return { status: l.status || 402, error: l.error };
-    }
-    // id voor de boeking (hierboven), sleutel eraan: zie ./abonnement.js
-    const b = await pay.boekAsync(Object.assign(beweging(codenaam, zaak.code, prijs, koop),
-      { oms: p.naam + ' · ' + lijn.naam + (van ? ' · ' + van.naam + ' - ' + naar.naam : '') }));
-    if (b.error) return { status: b.status || 400, error: b.error };
-    // een gelijktijdige herhaling kan tijdens het boeken al zijn afgerond
-    const intussen = body.idem ? kaartMet(aankoopId) : null;
-    if (intussen) return { ok: true, herhaald: true, kaartje: ctx.kaartBeeld(intussen, true) };
-
+    // id voor de boeking, sleutel eraan: zie ./abonnement.js
+    const aankoop = aankoopVan(codenaam, body.idem), aankoopId = aankoop.id;
+    if (intern.prijs != null && intern.prijs !== prijs && !kaartMet(aankoopId))
+      return { status: 409, error: 'De prijs van dit kaartje is intussen veranderd.' };
+    const beweging = Object.assign(kaartBeweging(codenaam, zaak.code, prijs, aankoop),
+      { oms: p.naam + ' · ' + lijn.naam + (van ? ' · ' + van.naam + ' - ' + naar.naam : '') });
     const k = {
       id: aankoopId,
       key: session.key, codenaam,
@@ -140,13 +106,24 @@ module.exports = (ctx) => {
       overeenkomst: mag.overeenkomst ? mag.overeenkomst.id : null,
       validaties: [], terugbetaald: null, gekocht: nu()
     };
-    opslag.bak('mobKaartjes').push(k);
-    save();
-    notify(session.key, { icon: 'ticket', title: 'RTG OV',
-      body: p.naam + ' voor ' + lijn.naam + ' staat in uw app.', scope: 'ov' });
+    const uit = await koop({ kaart: k, beweging, vanaf: intern.vanaf ? start.toISOString() : null,
+      laadIdem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : null }, oorspronkelijk => {
+      // Alleen voor nog te betalen werk. Een bevestigde oude betaling krijgt
+      // juist haar oorspronkelijke voorwaarden terug, nooit een nieuw tijdvak.
+      const nuMag = magVerkopen(zaak.code, lijn.id, product, oorspronkelijk.geldigVan.slice(0, 10));
+      if (Date.parse(oorspronkelijk.geldigTot) <= Date.now() ||
+          oorspronkelijk.prijs !== Math.round(ovPrijsVan(lijn, km) * p.factor) + (p.toeslag || 0) ||
+          !modAan('public_transport_ticketing', waar).aan || !nuMag.mag ||
+          oorspronkelijk.overeenkomst !== (nuMag.overeenkomst?.id || null))
+        return { status: 409, error: 'Deze onbetaalde aankoop is niet meer beschikbaar. Begin een nieuwe aankoop.' };
+      return { ok: true };
+    });
+    if (uit.error) return uit;
+    if (!uit.herhaald && !intern.stil) notify(uit.kaart.key, { icon: 'ticket', title: 'RTG OV',
+      body: p.naam + ' voor ' + uit.kaart.lijnNaam + ' staat in uw app.', scope: 'ov' });
     // via ctx: ./kaartje-beeld wordt NA deze module gemount (late binding)
-    return { ok: true, kaartje: ctx.kaartBeeld(k, true) };
+    return { ok: true, ...(uit.herhaald ? { herhaald: true } : {}), kaartje: ctx.kaartBeeld(uit.kaart, true) };
   }
 
-  return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop, kaartBetaald };
+  return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug };
 };

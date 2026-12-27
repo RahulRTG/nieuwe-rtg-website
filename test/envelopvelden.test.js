@@ -151,3 +151,20 @@ test('het npm-commando dat 4.71 noemt, bestaat nu ook echt', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts['envelop:velden'], 'node scripts/envelopvelden.js');
 });
+
+
+test('ontbrekende of ongeldige meetbasis wordt nooit als groen gelezen', () => {
+  const pad = path.join(WORTEL, 'ENVELOP.json');
+  const origineel = fs.readFileSync(pad);
+  try {
+    fs.unlinkSync(pad);
+    assert.equal(draai().code, 2);
+    assert.equal(fs.existsSync(pad), false, 'controle genereert geen basis');
+    for (const fout of [null, '0', -1, 0.5]) {
+      const basis = JSON.parse(origineel);
+      basis.gemeten['veldenZonderHuis'] = fout;
+      fs.writeFileSync(pad, JSON.stringify(basis));
+      assert.equal(draai().code, 2, 'ongeldige waarde ' + JSON.stringify(fout));
+    }
+  } finally { fs.writeFileSync(pad, origineel); }
+});

@@ -15,7 +15,7 @@ async function creditketen(hybride = false) {
   const keuze = hybride ? { pas: 'lifestyle', aanmeldingId: 'menselijk-lifestyle' } : {};
   const huidig = await activeer(f, keuze);
   const lees = id => f.db.data.contracten.find(c => c.id === id);
-  const input = (doelCenten = 25000) => ({ contract: lees(huidig), facturen: f.dossiers.get(1).invoices,
+  const input = (doelCenten = 6500) => ({ contract: lees(huidig), facturen: f.dossiers.get(1).invoices,
     betaalWaarheid: f.db.data.betaalWaarheid, contracten: f.db.data.contracten, op: f.stand.at, doelCenten });
   return { ...f, bron, huidig, keuze, lees, input, plan: doel => plan(input(doel)) };
 }

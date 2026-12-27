@@ -10,7 +10,7 @@ module.exports = (state) => {
   const ctx = require('./basis')({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroom });
   // De schrijflaag en de kluis gaan mee op dezelfde context: elk deel schrijft
   // via dezelfde save() en versleutelt via dezelfde sleutel.
-  Object.assign(ctx, { db, save, crypto, kluis, pay });
+  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas, volgendePas: state.volgendePas });
 
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);
@@ -47,6 +47,7 @@ module.exports = (state) => {
   const ruil = require('./ruil')(ctx);
   ctx.bronUitGift = (x) => geld.bronUitGift(x);
   const gift = require('./gift')(ctx);
+  const giftIncasso = require('./gift-incasso')(ctx);
   /* De winkel. Hij leunt op de giftstand voor EEN ding: waar het geld landt.
      Twee walletcodes naast elkaar zou betekenen dat de opbrengst van een boek
      ergens anders binnenkomt dan een gift, en dan klopt geen enkel overzicht. */
@@ -105,7 +106,7 @@ module.exports = (state) => {
     vlagZet: steden.vlagZet, limietZet: steden.limietZet, zetelZet: steden.zetelZet,
     zetelWeg: steden.zetelWeg, kernteamZet: steden.kernteamZet,
     partners, projecten, vrijwilligers, geld, casus, integriteit, rapport, gemeente, ondernemers,
-    subsidies, voorraad, ruil, gift, winkel, activiteiten, berichten,
+    subsidies, voorraad, ruil, gift, giftIncasso, winkel, activiteiten, berichten,
     netwerk, inkoop, uitwisseling, campagnes, koppeling,
     bestuur, beleid, jaarverslag, risico, herkomst, meldcode, beschermzaak, opvang,
     vrijwilligerportaal, deelnemerportaal, publiek,

@@ -20,7 +20,7 @@ const STAND = { actief: 'staat in RTG', 'vlucht-vervallen': 'gaat niet door', 'o
 const vliegt = vb => vb.delen.every(d => !d.wijze || d.wijze === 'vlucht');
 function vluchtRijen(o) {
   const rij = (vb, stand, titel, bedrag) => ({ soort: 'vlucht', id: o.id, titel, datum: vb.datum, tijd: vb.tijd, nlTijd: !!(vb.delen && vb.delen[0].vertrek.nlTijd), stand: STAND[stand] || stand, signaal: stand === 'actief' ? 'vast' : 'let-op',
-    wie: vb.delen && !vliegt(vb) ? 'De vervoerder' : 'De airline', bedrag: bedrag, bron: 'vluchtorder:' + o.id, betaald: 0, betaling: 'Oefenversie: er is niets afgerekend.', terug: 'Annuleer bij uw order; daar staat wat u volgens de voorwaarden terugkrijgt.', anders: [] });
+    wie: vb.delen && !vliegt(vb) ? 'De vervoerder' : 'De airline', bedrag: bedrag, bron: { soort: 'vluchtorder', id: o.id, beschikbaar: true }, betaald: 0, betaling: 'Oefenversie: er is niets afgerekend.', terug: 'Annuleer bij uw order; daar staat wat u volgens de voorwaarden terugkrijgt.', anders: [] });
   const terugDeel = o.terug ? (o.terugTotaal || 0) : 0;
   const uit = [rij(o.heen || o.vlucht, o.status, (o.heen && !vliegt(o.heen) ? 'Reis ' : 'Vlucht ') + o.vlucht.nummer + ' naar ' + o.vlucht.bestemming, o.totaal - terugDeel)];
   if (o.terug) uit.push(rij(o.terug, o.terugStatus, 'Terug met ' + o.terug.nummer + ' naar ' + o.terug.naar, terugDeel));

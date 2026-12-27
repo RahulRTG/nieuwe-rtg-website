@@ -19,9 +19,7 @@
       "accStart",
       "kantoorIntrekking"
     ],
-    "adres": [
-      "adresZoek"
-    ],
+    "adres": [],
     "agenda": [
       "agenda"
     ],
@@ -86,6 +84,7 @@
       "pasAppOk",
       "pasAppVan",
       "password",
+      "personeelsUitnodiging",
       "rememberSession",
       "sessieregister",
       "sessions",
@@ -102,7 +101,6 @@
       "webauthnRegOpties",
       "webauthnWeg",
       "werkplekkenBijLogin",
-      "wisselCodeIn",
       "zwaarbewijs"
     ],
     "avond": [
@@ -985,6 +983,7 @@
       "locMijn",
       "locStopKlant",
       "logies",
+      "maandgiftVergeet",
       "magBezorgen",
       "mail",
       "mall",
@@ -1288,6 +1287,7 @@
       "assetsKantoor",
       "beleidsmotor",
       "boardroomAuth",
+      "boardroomWie",
       "broadcastSync",
       "bureauBalie",
       "carriereledger",
@@ -1309,6 +1309,7 @@
       "kluisAuth",
       "logInlog",
       "loginFails",
+      "magBalie",
       "mail",
       "makeSupplierCode",
       "mall",

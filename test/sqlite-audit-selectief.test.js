@@ -567,22 +567,21 @@ test('eigen melding veroorzaakt geen deelcommit in een bestaande duurzame bundel
   assert.equal(p.lees('ander').waarde, 9);
 });
 
-test('factuur bewaart alleen haar domein en gebruikt daarna de eigen meldingsschrijver', t => {
+test('factuur bewaart alleen haar domein en gebruikt daarna de eigen meldingsschrijver', async t => {
   const p = proef(t), m = meldingPoort(p, () => {});
   p.db.data.facturen = []; p.db.data.factuurTeller = 0; p.save();
   let scans = 0;
   Object.defineProperty(p.db.data.ander, 'toJSON', { value() { scans++; return { waarde: this.waarde }; } });
   p.db.data.ander.waarde = 2;
-  const motor = require('../server/kern/facturatie/motor')({ db: p.db, save: p.save,
-    crypto: require('node:crypto'), SOORTEN: ['verkoop'], nu: () => '2026-10-03T12:00:00.000Z',
-    scho: (waarde, max) => String(waarde || '').slice(0, max), rond: n => Math.round(n * 100) / 100,
-    findSupplier: () => null, publiek: f => f, notify: m.notify,
+  const motor = require('../server/kern/facturatie').maakFacturatie({ db: p.db, save: p.save,
+    bewerkCollectie: p.bewerkCollectie, crypto: require('node:crypto'),
+    findSupplier: () => null, notify: m.notify,
     sseToCustomer: () => {
       assert.equal(p.lees('facturen').length, 1, 'factuur is vóór haar seintje opgeslagen');
       assert.equal(p.lees('factuurTeller'), 1);
       p.db.data.ander.waarde = 3;
     } });
-  const r = motor.boek({ totaal: 24.20, btw: 21, koper: { key: 'lid' },
+  const r = await motor.boek({ totaal: 24.20, btw: 21, koper: { key: 'lid' },
     verkoperNaam: 'De zaak', verkoperCode: 'AAA', methode: 'rtg', ref: 'bon-1' });
   assert.equal(r.ok, true);
   assert.equal(scans, 0, 'factuur en melding serialiseren geen vreemd domein');
@@ -737,8 +736,25 @@ for (const soort of ['order', 'rit']) {
   });
 }
 
-// Lokale opslag na de financiële betaalgrens: Pay en handler-nevenwerk zijn
-// doubles. Entryfactory, puntenhelpers, index en SQLite blijven de echte modules.
+// De echte Pay-ontvangst is nu onderdeel van het lokale herstelcontract.
+function betaalcontract(p, ctx) {
+  p.db.data.paySaldi = { 'lid:Anna': 100000, 'extern:oplaad': -100000 };
+  p.db.data.payBoekingen = [];
+  if (!p.db.data.punten) p.db.data.punten = {};
+  p.save();
+  ctx.bewerkCollectie = p.bewerkCollectie; ctx.store = 'sqlite';
+  return require('../server/kern/pay')({ db: p.db, save: p.save, bijeen: p.bijeen,
+    economischeBoekingEenmaal: p.economischeBoekingEenmaal, payBoekingenVoegToe: p.payBoekingenVoegToe,
+    crypto: require('node:crypto'), schoon: x => String(x || ''),
+    betaal: { AANBIEDER: 'simulatie', maakBetaling: () => assert.fail('De fixture heeft voldoende walletsaldobewijs.') },
+    vrijgave: require('../scripts/lib/proefvrijgave').proefVrijgave(),
+    keyVanCodenaam: () => ({ key: 'lid' }), sseToCustomer() {}, betaaldienstKosten: () => 0,
+    betaalOpdrachten: { registreerTeruggang() {}, maak: () => ({ id: 'p' }), dienIn: async () => ({}) }
+  }).pay;
+}
+
+// Lokale opslag na de financiële betaalgrens: alleen handler-nevenwerk is
+// vervangen. Entryfactory, Pay, puntenhelpers, index en SQLite zijn echte modules.
 function betaalScope(t, soort, legacy = false) {
   const p = aanvraagMetMelding(t, soort), collectie = soort === 'order' ? 'orders' : 'rides';
   const vreemd = ['orders', 'boekingen', 'rides'].filter(k => k !== collectie);
@@ -763,16 +779,20 @@ function betaalScope(t, soort, legacy = false) {
     assert.equal(p.lees('punten').lid.tegoedCenten, 0);
     signalen.push('sein');
   };
-  const acties = require('../server/kern/lidacties')({ ...p.ctx, ...punten, save,
+  const pay = betaalcontract(p, p.ctx), betaalZaak = pay.betaalZaak;
+  for (const k of vreemd) scans[k] = 0;
+  pay.betaalZaak = async (...args) => {
+    betalingen++;
+    assert.equal(args[0].centen, 2000); assert.equal(args[0].bijlageCenten, 500);
+    const uit = await betaalZaak(...args);
+    // De lokale finalizer mag onafhankelijk werk na de financiële commit
+    // niet meepubliceren, ook niet via een oude argumentloze save-interface.
+    for (const k of vreemd) { p.db.data[k][0].waarde = 'pending'; scans[k] = 0; }
+    return uit;
+  };
+  const acties = require('../server/kern/lidacties')({ ...p.ctx, ...punten, save, pay,
     facturatie: null, keuken: { boekVerkoopAf() {} },
-    notifySupplier: sein, sseToSupplier: sein, sseToOffice: sein, pushLive: sein,
-    pay: { betaalZaak: async invoer => {
-      betalingen++;
-      assert.equal(invoer.centen, 2000); assert.equal(invoer.bijlageCenten, 500);
-      // Meet uitsluitend de lokale opslag NA de financiële betaalgrens.
-      for (const k of vreemd) { p.db.data[k][0].waarde = 'pending'; scans[k] = 0; }
-      return { ok: true, betaaldCenten: 2000, bijgelegdCenten: 500 };
-    } } });
+    notifySupplier: sein, sseToSupplier: sein, sseToOffice: sein, pushLive: sein });
   const betaal = () => (soort === 'order' ? acties.betaalOrderVoor : acties.betaalRitVoor)(p.actor, { ref: 'SCOPE' });
   return { ...p, collectie, vreemd, scans, sleutels, signalen, betaal,
     betalingen: () => betalingen, bredeSaves: () => bredeSaves };
@@ -787,7 +807,7 @@ for (const soort of ['order', 'rit']) {
       assert.equal(p.lees(k)[0].waarde, 'vast', k + ' heeft geen nieuwe publicatie');
       assert.equal(p.db.data[k][0].waarde, 'pending', 'vreemd werk blijft intact');
     }
-    assert.deepEqual(p.sleutels, [[p.collectie, 'punten']]);
+    assert.deepEqual(p.sleutels, [['punten']], 'alleen de bestaande bijdrage gebruikt lidSave; de finalizer gebruikt de getypeerde poort');
     assert.equal(p.bredeSaves(), 0);
     const rij = p.lees(p.collectie)[0], punten = p.lees('punten').lid;
     assert.equal(rij.paid, true); assert.ok(Number.isFinite(Date.parse(rij.paidAt)));
@@ -806,19 +826,24 @@ for (const soort of ['order', 'rit']) {
     assert.equal(p.lees(p.collectie)[0].paid, true);
     assert.equal(p.lees('punten').lid.tegoedCenten, 0);
     for (const k of p.vreemd) {
-      assert.ok(p.scans[k] > 0); assert.equal(p.lees(k)[0].waarde, 'pending');
+      assert.equal(p.scans[k], 0); assert.equal(p.lees(k)[0].waarde, 'vast');
+      assert.equal(p.db.data[k][0].waarde, 'pending');
     }
   });
 
   test(soort + ': lokale betaalcommitfout publiceert geen paid, punten of seintje', async t => {
     const p = betaalScope(t, soort), exec = DatabaseSync.prototype.exec;
     t.mock.method(DatabaseSync.prototype, 'exec', function(sql) {
-      if (sql === 'COMMIT') throw new Error('lokale betaalcommit faalt');
+      if (sql === 'COMMIT') {
+        const rij = this.prepare('SELECT val FROM kv WHERE key=?').get(p.collectie);
+        if (rij && JSON.parse(rij.val).some(o => o.paid)) throw new Error('lokale betaalcommit faalt');
+      }
       return exec.call(this, sql);
     });
     await assert.rejects(p.betaal(), /lokale betaalcommit faalt/);
     assert.equal(p.lees(p.collectie)[0].paid, false);
-    assert.deepEqual(p.lees('punten').lid, { saldo: 3, tegoedCenten: 500, historie: [] });
+    assert.equal(p.lees('punten').lid.saldo, 3, 'de mislukte lokale commit verdient geen punten');
+    assert.equal(p.lees('punten').lid.tegoedCenten, 0, 'de echte financiële commit heeft oud tegoed al verrekend');
     assert.deepEqual(p.signalen, []);
   });
 }
@@ -843,14 +868,16 @@ test('betaalde order laat keuken en melding elk uitsluitend hun eigen collectie 
   p.ctx.orderMetRef = ref => p.db.data.orders.find(o => o.ref === ref);
   p.ctx.keuken = require('../server/kern/keuken')({ db: p.db, save: p.ctx.save,
     crypto: p.ctx.crypto, schoon: p.ctx.schoon, notifySupplier: p.ctx.notifySupplier }).keuken;
+  p.ctx.pay = betaalcontract(p, p.ctx);
+  p.db.data.ander.waarde = 3; // onafhankelijk werk blijft buiten de betaal-/meldingscommit
   const betaal = require('../server/kern/lidacties/betalen')(p.ctx).betaalOrderVoor;
   assert.equal((await betaal(p.actor, { ref: order.ref })).ok, true);
   assert.equal(p.lees('orders')[0].paid, true);
   assert.deepEqual(p.lees('suppliers')[0].recepten, {}, 'echte keuken initialiseert zonder geboekte voorraadregel of eigen save');
   // Gerichte saves (#446) bovenop de mutatietracker (#447): keuken en melding
-  // bewaren alleen hun eigen collectie, en de ene brede save leest alleen wat
-  // de tracker als geraakt aanwees -- 'ander' dus alleen bij de fixture.
-  assert.equal(p.breed(), 1); assert.equal(p.scans(), 1, 'alleen de fixture leest de vreemde collectie; keuken en melding blijven gericht');
+  // bewaren alleen hun eigen collectie; de nieuwe finalizer gebruikt geen
+  // brede save. 'ander' wordt uitsluitend bij de fixture gelezen.
+  assert.equal(p.breed(), 0); assert.equal(p.scans(), 1, 'alleen de fixture leest de vreemde collectie; keuken en melding blijven gericht');
   assert.equal(p.lees('ander').waarde, 1, 'een vreemde pending mutatie lift niet mee met keuken of melding');
   assert.deepEqual(p.signalen, ['notify', 'supplier', 'office']);
   assert.equal((await betaal(p.actor, { ref: order.ref })).status, 409);
@@ -862,13 +889,19 @@ for (const fout of [false, true]) test('betaalde rit bewaart eigen toestand vó�
   p.db.data.rides.push({ ref: 'RIT-BETAAL', customerKey: p.actor.key, supplierCode: p.zaak.code,
     supplierName: p.zaak.name, customerCodename: 'Anna', quote: 12, paid: false,
     status: 'aangevraagd', from: 'A', to: 'B', passengers: 1, type: 'taxi' });
-  p.db.data.punten = { lid: { saldo: 0 } }; p.save();
+  p.db.data.punten = { lid: { saldo: 0, tegoedCenten: 0, historie: [] } }; p.save();
   p.ctx.verdienPunten = key => { p.db.data.punten[key].saldo++; };
+  p.ctx.pay = betaalcontract(p, p.ctx);
+  p.db.data.ander.waarde = 3; // onafhankelijk werk blijft buiten de betaal-/meldingscommit
   const betaal = require('../server/kern/lidacties/ritten')(p.ctx).betaalRitVoor;
   if (fout) {
-    const exec = DatabaseSync.prototype.exec; let commits = 0;
+    const exec = DatabaseSync.prototype.exec;
     t.mock.method(DatabaseSync.prototype, 'exec', function(sql) {
-      if (sql === 'COMMIT' && ++commits === 2) throw new Error('melding na ritbetaling mislukt');
+      if (sql === 'COMMIT') {
+        const rij = this.prepare("SELECT val FROM kv WHERE key='supplierNotifications'").get();
+        if (rij && Object.values(JSON.parse(rij.val)).some(v => Array.isArray(v) && v.length))
+          throw new Error('melding na ritbetaling mislukt');
+      }
       return exec.call(this, sql);
     });
     await assert.rejects(betaal(p.actor, { ref: 'RIT-BETAAL' }), /melding na ritbetaling/);
@@ -878,7 +911,7 @@ for (const fout of [false, true]) test('betaalde rit bewaart eigen toestand vó�
     assert.equal((await betaal(p.actor, { ref: 'RIT-BETAAL' })).ok, true);
     assert.deepEqual(p.signalen, ['notify', 'supplier', 'office', 'push']);
     assert.equal(p.lees('supplierNotifications').AAA.length, 1);
-    assert.equal(p.breed(), 1);
+    assert.equal(p.breed(), 0);
     assert.equal(p.scans(), 1, 'alleen de fixture leest het vreemde domein');
   }
   assert.equal(p.lees('rides')[0].paid, true);

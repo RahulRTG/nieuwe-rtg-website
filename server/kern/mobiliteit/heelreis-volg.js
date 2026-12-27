@@ -28,7 +28,7 @@ const kaartTekst = b => (b.doe === 'schuif' ? 'Uw kaartje blijft op de oude tijd
 
 module.exports = (ctx) => {
   const { opdrachtMet, opdrachtAnnuleer, lucht, opslag, heelStap, heelMeeZet, klok } = ctx;
-  const alle = () => opslag.kijk('mobHeleReizen');
+  const alle = () => opslag.lees('mobHeleReizen');
   /* Dezelfde regel als opdrachtAnnuleer, vooraf: wat kost het loslaten van deze rit? */
   function losKosten(o) {
     const v = o.annulering || { gratisTotMin: 5, kostenDeel: 0 };
@@ -127,6 +127,7 @@ module.exports = (ctx) => {
     if (!r) return { status: 404, error: 'Reis niet gevonden.' };
     const order = (await lucht().mijnOrders(session.key, true)).orders.find(o => o.id === r.onderdelen.find(d => d.soort === 'vlucht').ref);
     if (!order) return { status: 404, error: 'De order van deze reis is niet meer te vinden.' };
+    if (!['actief', 'geannuleerd'].includes(order.status)) return { status: 409, error: 'Kies eerst bij uw order een andere vlucht.' };
     const v = order.status === 'actief' ? lucht().vluchtTijden(order.vlucht.id) : null, n = mensen(order), g = heelGevolg(session.key, order.id, v, n);
     if (body.akkoord === undefined) return { ok: true, gevolgen: g };
     if (Number(body.akkoord) !== g.bijkomend) return { status: 409, error: 'De kosten zijn intussen veranderd. Er is niets gewijzigd; bekijk het opnieuw.' };

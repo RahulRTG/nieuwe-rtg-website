@@ -724,6 +724,10 @@ function main() {
        dan kon een DUURZAAM register niet worden bijgewerkt omdat een
        UITVOERING niet af was -- en dan gaat de volgende lezer het verouderde
        bestand citeren, precies de vorm die deze splitsing moest opheffen. */
+    /* DE MAP MAAKT DE METER ZELF. De Slotsuite geeft hem een nieuwe map in haar
+       ronde (RTG_VERANDERBEREIK_MAP), zodat wat daar staat van deze ronde is;
+       in de keten is het de wortel, en die is er al. */
+    fs.mkdirSync(UIT, { recursive: true });
     fs.writeFileSync(KENNIS, JSON.stringify(kennisVan(u), null, 1) + '\n');
     console.log('  vastgelegd in VERANDERBEREIK-KENNIS.json (duurzaam, hangt niet aan de ronde)');
 

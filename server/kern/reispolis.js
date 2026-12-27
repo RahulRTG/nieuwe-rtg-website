@@ -41,6 +41,10 @@ function maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodena
   /* `werk` keurt eerst en schrijft dan; wie weigert heeft niets veranderd. */
   const inEenStap = (key, werk) => bewerkCollectie('reispolis', k => { const d = k[key] || LEEG(), uit = werk(d); if (!uit.error) k[key] = d; return uit; });
   const alle = () => Object.entries(eigen.kijk('reispolis'));
+  /* De handeling ligt dan al vast. Het bericht heeft zijn eigen vastlegging: anders ging
+     het verloren als het antwoord een weigering is, of mislukte het antwoord op het
+     bericht. Lukt het niet, dan staat het nog steeds in ieders eigen lijst. */
+  const meld = async (weg, wie, title, body, scope) => { try { await weg.vast([[wie, Object.assign({ icon: 'polis', title, body }, scope ? { scope } : {})]]); } catch (e) { /* zie hierboven */ } };
   const naam = code => ((db.data.suppliers || []).find(s => s.code === code) || {}).name || 'Uw verzekeraar';
   const polisOp = (key, datum) => lees(key).polissen.find(p => p.status === 'gekoppeld' && p.van <= datum && datum <= p.tot) || null;
   const { lopend, standVan, vraagBeeld, voorReis, koos } = maakStand({ kern, lees, inEenStap, naam, nu, polisOp });
@@ -66,7 +70,7 @@ function maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodena
       return { p };
     });
     if (r.error) return r;
-    if (!r.al) notifySupplier(r.p.code, { icon: 'polis', title: 'Reispolis', body: r.p.codenaam + (wil === 'gekoppeld' ? ' heeft de polis gekoppeld.' : ' heeft de polis losgekoppeld.') });
+    if (!r.al) await meld(notifySupplier, r.p.code, 'Reispolis', r.p.codenaam + (wil === 'gekoppeld' ? ' heeft de polis gekoppeld.' : ' heeft de polis losgekoppeld.'));
     return { ok: true, stand: wil };
   }
 
@@ -96,11 +100,11 @@ function maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodena
       return { v: nieuw };
     });
     if (r.error) return r;
-    if (!r.herhaald) notifySupplier(p.code, { icon: 'polis', title: 'Vraag tijdens een reis', body: p.codenaam + ' vraagt wat er gedekt is bij een andere vlucht.' });
+    if (!r.herhaald) await meld(notifySupplier, p.code, 'Vraag tijdens een reis', p.codenaam + ' vraagt wat er gedekt is bij een andere vlucht.');
     return Object.assign({ ok: true, vraag: vraagBeeld(r.v, o) }, r.herhaald ? { herhaald: true } : {});
   }
 
-  const { overzicht, nodigUit, antwoord } = require('./reispolis-zaak')({ kern, schoon, keyVanCodenaam, notify, DELEN, id, nu, isDag, inEenStap, alle, naam, standVan, vraagBeeld, nieuwste, anders, kostenNu });
+  const { overzicht, nodigUit, antwoord } = require('./reispolis-zaak')({ kern, schoon, keyVanCodenaam, meldLid: (key, title, body) => meld(notify, key, title, body, 'orders'), DELEN, id, nu, isDag, inEenStap, alle, naam, standVan, vraagBeeld, nieuwste, anders, kostenNu });
   const koppelingen = key => lees(key).polissen.filter(p => p.status === 'gekoppeld').map(p => ({ id: p.id, code: p.code, naam: naam(p.code), tot: p.tot }));
   return { reispolis: { mijn, koppel, vraag, voorReis, koos, koppelingen, overzicht, nodigUit, antwoord } };
 }

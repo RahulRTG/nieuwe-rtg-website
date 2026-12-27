@@ -39,7 +39,7 @@ module.exports = function bindConcern(kern, hulp) {
     'vestigingSluit', 'vestigingUnit', 'vestigingUnitLos', 'vestigingVind',
     'voorstelBevestig', 'voorstelLees', 'werkOverzicht'
   ]);
-  kern.concernWerk = gevel(['concernMagTekenen', 'employmentVanPersoon', 'employmentVind', 'entiteitVind', 'scopeMag', 'vestigingVanEntiteit', 'vestigingBeeld']);
+  kern.concernWerk = gevel(['concernMagTekenen', 'employmentVanPersoon', 'employmentVind', 'entiteitVind', 'metBetaalBeleid', 'scopeMag', 'vestigingVanEntiteit', 'vestigingBeeld']);
   kern.concernLeerhuis = gevel(['employmentVanPersoon', 'entiteitVind']);
   kern.concernPlanning = gevel(['vestigingVanUnit', 'employmentVanPersoon']);
   // Deze bestaande enkelvoudige bruggen houden hun eigen beperkte domeintoelating.

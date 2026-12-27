@@ -1,25 +1,25 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-12-22",
+  "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3476,
-    "domeinenTotaal": 828,
-    "koopbareVormen": 673,
+    "bestanden": 3523,
+    "domeinenTotaal": 839,
+    "koopbareVormen": 678,
     "koopbareDomeinen": 143,
     "envelopDrempel": 9,
-    "envelop": 41,
-    "veldenDomeineigen": 839,
-    "veldenNietEnvelop": 1130,
+    "envelop": 43,
+    "veldenDomeineigen": 834,
+    "veldenNietEnvelop": 1127,
     "gelijkendeVormparen": 21,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 43,
-    "wagenVormen": 36,
-    "wagenVormenUniek": 32,
+    "werkwoordCombinaties": 45,
+    "wagenVormen": 37,
+    "wagenVormenUniek": 33,
     "wagenDomeinen": 22,
-    "optellingen": 143,
+    "optellingen": 145,
     "optelDomeinen": 68,
-    "optelCenten": 72,
+    "optelCenten": 74,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 66
@@ -32,6 +32,7 @@
     "betaald",
     "bron",
     "centen",
+    "code",
     "codenaam",
     "datum",
     "door",
@@ -43,6 +44,7 @@
     "label",
     "naam",
     "naar",
+    "nummer",
     "ok",
     "oms",
     "omschrijving",
@@ -71,8 +73,8 @@
     "toon": 102,
     "prijs": 46,
     "beschikbaarheid": 59,
-    "reserveer": 38,
-    "bevestig": 69,
+    "reserveer": 39,
+    "bevestig": 70,
     "lever": 27,
     "annuleer": 40,
     "retour": 10
@@ -545,10 +547,10 @@
       "bewijs": {
         "toon": "lijst",
         "prijs": "offerteAkkoord",
-        "beschikbaarheid": "heeftAgenda",
-        "reserveer": "onderhoudHerinner",
-        "bevestig": "offerteAkkoord",
-        "annuleer": "offerteIntrek"
+        "beschikbaarheid": "claimVrij",
+        "reserveer": "annuleerClaim",
+        "bevestig": "boekingStatus",
+        "annuleer": "annuleerClaim"
       },
       "telt": 6
     },
@@ -589,8 +591,8 @@
         "toon": "meldWachtlijst",
         "beschikbaarheid": "agendaVoor",
         "reserveer": "annuleerReservering",
-        "bevestig": "plaats",
-        "annuleer": "annuleerItem"
+        "bevestig": "annuleerBoeking",
+        "annuleer": "annuleerBoeking"
       },
       "telt": 5
     },
@@ -651,7 +653,7 @@
       "bewijs": {
         "toon": "beeld",
         "prijs": "zetBezorgkosten",
-        "beschikbaarheid": "lopende",
+        "beschikbaarheid": "gesloten",
         "bevestig": "bestel",
         "lever": "zetAfhaal"
       },
@@ -696,6 +698,27 @@
         "beschikbaarheid": "agenda",
         "reserveer": "onderhoudBij",
         "lever": "verwerkApparaatuitgifte"
+      },
+      "telt": 5
+    },
+    {
+      "domein": "kern/onderneming",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeldBijdrage",
+        "prijs": "offerteBouw",
+        "beschikbaarheid": "capaciteit",
+        "reserveer": "planVastleggen",
+        "bevestig": "boek"
       },
       "telt": 5
     },
@@ -800,6 +823,26 @@
         "prijs": "prijsAccessVan",
         "beschikbaarheid": "magKopen",
         "bevestig": "assetKoop"
+      },
+      "telt": 4
+    },
+    {
+      "domein": "kern/bank",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "afstemmingVoorbeeld",
+        "beschikbaarheid": "bankOpdrachtenOpen",
+        "reserveer": "entiteitBoekhoudAfschrift",
+        "bevestig": "afstemmingBoek"
       },
       "telt": 4
     },
@@ -1064,26 +1107,6 @@
       "telt": 4
     },
     {
-      "domein": "kern/onderneming",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeldBijdrage",
-        "prijs": "offerteBouw",
-        "beschikbaarheid": "capaciteit",
-        "reserveer": "planVastleggen"
-      },
-      "telt": 4
-    },
-    {
       "domein": "kern/reisbureau",
       "heeft": {
         "toon": true,
@@ -1219,25 +1242,6 @@
         "toon": "publiekeAuto",
         "beschikbaarheid": "magVerkopen",
         "bevestig": "isVerkoopBedrijf"
-      },
-      "telt": 3
-    },
-    {
-      "domein": "kern/bank",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "afstemmingVoorbeeld",
-        "beschikbaarheid": "bankOpdrachtenOpen",
-        "bevestig": "afstemmingBoek"
       },
       "telt": 3
     },
@@ -3115,16 +3119,6 @@
       ]
     },
     {
-      "domein": "kern/horeca",
-      "plekken": 7,
-      "waar": [
-        "server/kern/horeca/bon-beheer.js",
-        "server/kern/horeca/correctie.js",
-        "server/kern/horeca/foliolaag.js",
-        "server/kern/horeca/stappen.js"
-      ]
-    },
-    {
       "domein": "kern/facturatie",
       "plekken": 6,
       "waar": [
@@ -3132,6 +3126,16 @@
         "server/kern/facturatie/betaalregeling.js",
         "server/kern/facturatie/creditnota.js",
         "server/kern/facturatie/herinnering.js"
+      ]
+    },
+    {
+      "domein": "kern/horeca",
+      "plekken": 6,
+      "waar": [
+        "server/kern/horeca/bon-beheer.js",
+        "server/kern/horeca/foliolaag.js",
+        "server/kern/horeca/stappen.js",
+        "server/kern/horeca/teruggave.js"
       ]
     },
     {
@@ -3155,6 +3159,16 @@
       ]
     },
     {
+      "domein": "kern/rtfos",
+      "plekken": 5,
+      "waar": [
+        "server/kern/rtfos/donateur.js",
+        "server/kern/rtfos/geld.js",
+        "server/kern/rtfos/gift-incasso.js",
+        "server/kern/rtfos/inkoop-sluiten.js"
+      ]
+    },
+    {
       "domein": "kern/commercie",
       "plekken": 4,
       "waar": [
@@ -3162,6 +3176,16 @@
         "server/kern/commercie/fee.js",
         "server/kern/commercie/verrekening.js",
         "server/kern/commercie/voornemen/plan.js"
+      ]
+    },
+    {
+      "domein": "kern/gast",
+      "plekken": 4,
+      "waar": [
+        "server/kern/gast/betaalselectie.js",
+        "server/kern/gast/betalen.js",
+        "server/kern/gast/foodcourt.js",
+        "server/kern/gast/order.js"
       ]
     },
     {
@@ -3195,16 +3219,6 @@
       ]
     },
     {
-      "domein": "kern/rtfos",
-      "plekken": 4,
-      "waar": [
-        "server/kern/rtfos/donateur.js",
-        "server/kern/rtfos/geld.js",
-        "server/kern/rtfos/inkoop-sluiten.js",
-        "server/kern/rtfos/winkel.js"
-      ]
-    },
-    {
       "domein": "bedrijf",
       "plekken": 4,
       "waar": [
@@ -3230,15 +3244,6 @@
         "server/kern/commerce/afrekening.js",
         "server/kern/commerce/afrekenregel.js",
         "server/kern/commerce/overdracht.js"
-      ]
-    },
-    {
-      "domein": "kern/gast",
-      "plekken": 3,
-      "waar": [
-        "server/kern/gast/betalen.js",
-        "server/kern/gast/foodcourt.js",
-        "server/kern/gast/order.js"
       ]
     },
     {
@@ -3299,6 +3304,14 @@
       ]
     },
     {
+      "domein": "kern/lidacties",
+      "plekken": 2,
+      "waar": [
+        "server/kern/lidacties/afrekenen.js",
+        "server/kern/lidacties/bestellen.js"
+      ]
+    },
+    {
       "domein": "kern/livinglab",
       "plekken": 2,
       "waar": [
@@ -3312,14 +3325,6 @@
       "waar": [
         "server/kern/mall/bestellingen.js",
         "server/kern/mall/catalogus.js"
-      ]
-    },
-    {
-      "domein": "kern/rechterhand",
-      "plekken": 2,
-      "waar": [
-        "server/kern/rechterhand/cellier.js",
-        "server/kern/rechterhand/mecenaat.js"
       ]
     }
   ]

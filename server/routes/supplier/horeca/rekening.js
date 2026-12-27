@@ -38,7 +38,19 @@ module.exports = (kern) => {
     if (!r) { res.status(404).json({ error: 'Deze rekening kennen we niet.' }); return null; }
     return r;
   };
-  const publiek = (r) => Object.assign({}, r, { totalen: totaal(r), openstaand: openstaand(r) });
+  const publiek = (r) => {
+    const uit = Object.assign({}, r, { totalen: totaal(r), openstaand: openstaand(r) });
+    // Interne intentiecontext en bewaarde gastantwoorden zijn geen bedieningsbeeld.
+    delete uit.gastherhaling;
+    // Projecteer kopieën: de actuele sessie- en QR-binding blijft in de bron.
+    if (Array.isArray(r.deelnemers)) uit.deelnemers = r.deelnemers.map(d => {
+      const gast = { ...d };
+      delete gast.hash;
+      delete gast.plekbewijs;
+      return gast;
+    });
+    return uit;
+  };
   kern.horecaRekVan = rekVan;
   kern.horecaPubliek = publiek;
 
@@ -57,6 +69,7 @@ module.exports = (kern) => {
     const r = { id: id(5), kanaal, tafel, naam: schoon(req.body.naam, 60) || null,
       gasten: Math.max(1, Math.min(500, parseInt(req.body.gasten, 10) || 1)),
       status: 'open', regels: [], kortingen: [], betalingen: [], fooiCenten: 0,
+      gastherhaling: require('../../../kern/horeca/gastherhaling').nieuw(),
       gastId: schoon(req.body.gastId, 40) || null, kamer: schoon(req.body.kamer, 20) || null,
       geopendAt: nu(), door: req.actor.name, at: nu() };
     H(req.supplier.code).rekeningen[r.id] = r;

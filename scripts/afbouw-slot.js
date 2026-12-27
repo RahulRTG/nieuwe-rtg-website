@@ -58,7 +58,7 @@ function leesEigenaar() {
   catch (e) { if (!e || e.code !== 'ENOENT') throw e; return null; }
 }
 
-function pak(taak) {
+function pak(taak, opties = {}) {
   fs.mkdirSync(path.dirname(SLOT), { recursive: true, mode: 0o700 });
   for (let poging = 0; poging < 3; poging++) {
     try {
@@ -75,7 +75,7 @@ function pak(taak) {
          afronding, een crash en een kill zien er daarna identiek uit. De afloop
          schrijft meteen RUNNING; alleen een exitcode 0 maakt daar PASSED van.
          Zie scripts/lib/afbouw-afloop.js. */
-      try { require('./lib/afbouw-afloop').begin({ taak, uitExitcode: true }); }
+      try { require('./lib/afbouw-afloop').begin({ taak, uitExitcode: true, signalen: opties.signalen }); }
       catch (e) { /* de afloop mag een ronde nooit tegenhouden; hij is een getuige, geen poort */ }
       let vrij = false;
       const geefVrij = () => {
@@ -85,7 +85,7 @@ function pak(taak) {
         if (huidig && huidig.pid === process.pid) fs.rmSync(SLOT, { recursive: true, force: true });
       };
       process.once('exit', geefVrij);
-      for (const [signaal, code] of [['SIGINT', 2], ['SIGTERM', 15]]) {
+      for (const [signaal, code] of opties.signalen === false ? [] : [['SIGINT', 2], ['SIGTERM', 15]]) {
         process.once(signaal, () => { geefVrij(); process.exit(128 + code); });
       }
       return geefVrij;

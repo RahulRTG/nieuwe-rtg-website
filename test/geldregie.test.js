@@ -53,9 +53,9 @@ test('1. pasprijzen: de ladder publiek zichtbaar, met bodems die houden', async 
   /* De twee bovenste treden zijn CONTRACTUEEL: een vanaf, geen prijs. Stond hier
      een maandbedrag, dan zou de voorwaardenpagina een bedrag publiceren dat voor
      geen enkele klant het afgesproken bedrag hoeft te zijn. */
-  assert.equal(p.body.passen.business.vanafCenten, 500000, 'Business vanaf 5.000 euro');
+  assert.equal(p.body.passen.business.vanafCenten, 350000, 'Business vanaf 3.500 euro (PRIJZEN.md par. 10)');
   assert.equal(p.body.passen.business.maandCenten, undefined, 'en dus geen maandbedrag');
-  assert.equal(p.body.passen.lifestyle.vanafCenten, 2000000, 'Lifestyle vanaf 20.000 euro');
+  assert.equal(p.body.passen.lifestyle.vanafCenten, 1400000, 'Lifestyle vanaf 14.000 euro (PRIJZEN.md par. 10)');
   assert.equal(p.body.passen.lifestyle.maandCenten, undefined, 'en dus geen maandbedrag');
 
   // de boardroom zet een nieuwe RTG-prijs en het publieke endpoint volgt meteen

@@ -6,6 +6,15 @@ module.exports = (kern, eisSalonProfiel) => {
   const { salon } = kern.salonZaak;
   const LENGTE = 600;
 
+  /* Eén tekstgrens voor de directe deur en de voorcontrole van de balie.
+     Deze lezing schrijft niets; de volledige tekst wordt geplaatst of geweigerd. */
+  function toetsTekst(text) {
+    const tekst = String(text || '').trim();
+    if (!tekst) return { error: 'Schrijf eerst een tekst.', status: 400 };
+    if (tekst.length > LENGTE) return { error: 'Een Salon-post mag maximaal ' + LENGTE + ' tekens bevatten. Pas de tekst aan.', status: 422 };
+    return null;
+  }
+
   /* EEN POST PLAATSEN NAMENS DE ZAAK, op een plek. Twee deuren komen hier uit:
      /api/supplier/salon/post (de manager schrijft zelf) en de marketingbalie
      (de manager keurt een voorstel goed, ../marketing-uitgangen.js). Beide doen
@@ -13,8 +22,9 @@ module.exports = (kern, eisSalonProfiel) => {
      de volgers. Of de zaak MAG publiceren staat in ../salon.js (klaar); wie er
      publiceert (de manager) bewaakt de aanroeper. */
   function plaats(supplier, actor, { text, photo, lang } = {}) {
-    const tekst = String(text || '').trim().slice(0, LENGTE);
-    if (!tekst) return { error: 'Schrijf eerst een tekst.', status: 400 };
+    const nee = toetsTekst(text);
+    if (nee) return nee;
+    const tekst = String(text || '').trim();
     const post = {
       id: Date.now(),
       author: supplier.name, tier: 'partner', partner: true, partnerCode: supplier.code,
@@ -42,7 +52,8 @@ app.post('/api/supplier/salon/post', express.json({ limit: '6mb' }), supplierAut
      Salon aan staat en het profiel compleet is -- niet WIE er publiceert. */
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
   if (!eisSalonProfiel(req, res)) return;
-  if (!String(req.body.text || '').trim()) return res.status(400).json({ error: 'Schrijf eerst een tekst.' });
+  const nee = toetsTekst(req.body.text);
+  if (nee) return res.status(nee.status).json({ error: nee.error });
   let photo = null;
   const pi = parseInt(req.body.photoIndex, 10);
   // Een bestaande pagina-foto is al een /media-verwijzing; een nieuwe upload
@@ -120,10 +131,12 @@ app.post('/api/supplier/salon/poll', supplierAuth, (req, res) => {
   const posts = () => (Array.isArray(db.data.posts) ? db.data.posts : []);
   const geplandVan = (code) => (db.data.campagnes && db.data.campagnes[code]) || [];
   function planPost(supplier, actor, { text, photo, op, balie }) {
+    const nee = toetsTekst(text);
+    if (nee) return nee;
     if (!db.data.campagnes) db.data.campagnes = {};
     const lijst = (db.data.campagnes[supplier.code] = db.data.campagnes[supplier.code] || []);
     if (lijst.filter((c) => c.status === 'gepland').length >= 20) return { error: 'er staan al 20 Salon-posts gepland' };
-    lijst.push({ id: require('crypto').randomBytes(4).toString('hex'), soort: 'post', tekst: String(text || '').slice(0, LENGTE),
+    lijst.push({ id: require('crypto').randomBytes(4).toString('hex'), soort: 'post', tekst: String(text || '').trim(),
       titel: null, geldigTot: null, photoIndex: null, photo: photo || null, publiceerOp: op, status: 'gepland',
       door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null });
     save();
@@ -145,5 +158,5 @@ app.post('/api/supplier/salon/poll', supplierAuth, (req, res) => {
     return { ok: true, reactie: c };
   }
 
-  return { plaats, posts, geplandVan, planPost, antwoordOnder };
+  return { plaats, toetsTekst, posts, geplandVan, planPost, antwoordOnder };
 };

@@ -42,4 +42,41 @@ const CONTRACTEN = {
   }
 };
 
+// Eigen Steun vereist doelgebonden eigen authenticatie. Gewone en door een
+// ouder uitgegeven gezinssessies blijven gesloten voor deze vier routes.
+for (const actie of ['historie', 'toestemming', 'bewaar', 'import']) {
+  CONTRACTEN['POST /api/rtf/welzijn/steun/' + actie] = {
+    mutatieId: 'welzijn.steun.' + actie, herkomst: 'mens',
+    semantiek: { klasse: actie === 'historie' ? 'idempotent' : 'sleutelVereist' },
+    toegang: gezin, stand: actie === 'historie' ? 'NOT_APPLICABLE' : 'PROTECTED',
+    ...(actie === 'historie' ? { nagekeken: 'Codex las routes/welzijn.js en de Steun-eigenaren: ' +
+      'actuele account-, gezins- en credentialcontrole gevolgd door zuivere decryptie/projectie. ' +
+      'test/gezin-eigen-authenticatie.test.js vergelijkt de volledige bron voor en na historie; geen externe schrijver.' } : {}),
+    bewijs: { op: '2026-12-16', gemeten: 'test/gezin-eigen-authenticatie.test.js: echte accountkluis, ' +
+      'passkey en COW-routeketen; herhaalde toestemming, bewaren, import en intrekken houden dezelfde bron en ontvangst. ' +
+      'Inhoudsconflict geeft 409, oude import herstelt geen gewiste historie. ' +
+      'test/welzijn-steun.test.js bewijst domeinrevisies en drie antwoordcaches. Geen volledige HTTP/PG-kwalificatie.' },
+    afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+  };
+}
+CONTRACTEN['POST /api/rtf/welzijn/steun/ouderstatus'] = {
+  mutatieId: 'welzijn.steun.ouderstatus', herkomst: 'mens',
+  semantiek: { klasse: 'idempotent' }, toegang: gezin, stand: 'NOT_APPLICABLE',
+  nagekeken: 'Codex las routes/welzijn.js, welzijn-steun.js en welzijn-steun-opslag.js: ' +
+    'uitsluitend actuele bron lezen en toestemming projecteren, geen historie of externe schrijver. ' +
+    'De echte db.data-proxyproef controleert dat de lezing niets muteert.',
+  bewijs: { op: '2026-12-16', gemeten: 'test/welzijn-steun.test.js: ouders zien alleen toestemming; ' +
+    'beschadigde historie wordt niet gelezen; echte db.data-proxy blijft gelijk. ' +
+    'Alle drie antwoordcaches worden gepasseerd.' },
+  afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+};
+CONTRACTEN['POST /api/rtf/welzijn/steun/oudertoestemming'] = {
+  mutatieId: 'welzijn.steun.oudertoestemming', herkomst: 'mens',
+  semantiek: { klasse: 'sleutelVereist' }, toegang: gezin, stand: 'PROTECTED',
+  bewijs: { op: '2026-12-16', gemeten: 'test/welzijn-steun.test.js: herhaling na onbevestigde opslag ' +
+    'geeft dezelfde ontvangst, gewijzigde inhoud conflicteert, oude intrekking wist geen nieuwe historie. ' +
+    'Actuele gezinsrol en revisie worden opnieuw gecontroleerd onder het collectieslot; opslagfout rolt terug. ' +
+    'Gerichte routeproeven, geen volledige HTTP/PG-kwalificatie.' },
+  afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+};
 module.exports = { CONTRACTEN };

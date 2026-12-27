@@ -76,11 +76,9 @@ module.exports = (kern) => {
   const actx = { PERSONAS, PRODUCTION, UPLOAD_DIR, accounts, app, appUrl, auth, checkCred, crypto, db, express, forgetSession, forgetSessionDuurzaam, fs, hasCred, leeftijdVan, loginFails, mail, memberTemplate, noteFailedTry, path, rememberSession, save, schoon, sessions, stateFor, tooManyTries, logInlog,
     DEMO, pasAppOk, PAS_FOUT, pasAppVan, DEV_VELDEN, isBaas, antivirus: kern.antivirus,
     webauthn: kern.webauthn, zwaarbewijs: kern.zwaarbewijs, automatisering, sessieregister: kern.sessieregister,
-    /* De kern zelf reist mee voor de wervingslink. Die helpers (zoekInvite,
-       verbindLid) worden PAS aan de kern gehangen als routes/werving.js is
-       gemount, en dat gebeurt na deze module -- dus uitpakken bij het opstarten
-       zou een undefined opleveren. Via het kern-object leest de registratie ze
-       op het moment dat er iemand registreert, en dan staan ze er. */
+    /* Registratie gebruikt de personeelsuitnodiging die kernlaag6b al met
+       haar collectietransactie heeft opgebouwd. De wervingsrouter hoeft
+       daarvoor geen helpers meer op de kern te zetten. */
     kern };
   require('./auth/account')(actx);
   require('./auth/herstel')(actx);

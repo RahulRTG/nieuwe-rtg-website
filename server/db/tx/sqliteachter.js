@@ -38,6 +38,24 @@ module.exports = function maakSqliteAchter(opslag) {
 
   return {
     naam: 'sqlite',
+    collectieMeta(naam) {
+      if (typeof opslag.leesCollectieMeta !== 'function') throw new Error('SQLite KV-metadatalezer ontbreekt.');
+      return opslag.leesCollectieMeta(naam);
+    },
+    beoordeelBoekingenBron(beoordeel) {
+      if (!sdb || typeof opslag.metBoekingenBron !== 'function')
+        throw new Error('De bestaande SQLite-bronverbinding voor boekingencontrole ontbreekt.');
+      return opslag.metBoekingenBron(leesKv => {
+        // Geen await: vaste KV → ledger-volgorde, vrijgeven in omgekeerde volgorde.
+        sdb.exec('BEGIN IMMEDIATE');
+        try {
+          const rijen = sdb.prepare("SELECT ref,data FROM tx_ledger WHERE soort='boeking' ORDER BY ref").iterate();
+          const uit = beoordeel(leesKv(), rijen);
+          if (uit && typeof uit.then === 'function') throw new Error('Boekingenbroncontrole moet synchroon blijven.');
+          return uit;
+        } finally { sdb.exec('ROLLBACK'); }
+      });
+    },
     /* De WAL in het hoofdbestand vouwen, zodat een backup die grootboek.db
        kopieert ook de recentste boekingen meeneemt. Zonder dit staat verse
        data alleen in grootboek.db-wal -- precies de val die de backup van

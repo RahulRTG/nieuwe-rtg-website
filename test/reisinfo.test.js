@@ -16,6 +16,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const melding = require('./lib/meldingstub');
 const crypto = require('node:crypto');
 const klok = require('../server/lib/klok');
 const tz = require('../server/kern/tijdzone');
@@ -36,7 +37,7 @@ function wereld() {
   let rij = Promise.resolve();
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => { await null; const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; }));
   const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie, crypto, visumtaakVan: () => null,
-    kern: () => ({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) }, agenda: { lijst: () => [] }, notify() {},
+    kern: () => ({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) }, agenda: { lijst: () => [] }, notify: melding(),
       reiswijzer: p => (p === 'Oslo' ? { ok: true, naam: 'Noorwegen', visum: { tekst: 'visumvrij' } } : { status: 404 }),
       mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }) });
   const goed = r => { assert.ok(r.ok, JSON.stringify(r)); return r; };

@@ -113,7 +113,7 @@
 
   <section class="ds-sectie" id="supportSectie" aria-labelledby="supportKop">
     <h2 class="ds-label" id="supportKop">Support</h2>
-    <p class="ds-meta">Voor elke gastchat, elk bericht in het postvak van de zaak en elk Werk OS-ticket dat nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder. Uit wat u de laatste negentig dagen beantwoordde, maakt Help Docs een pagina met veelgestelde vragen voor uw website; haal er namen en persoonlijke details uit voordat u goedkeurt.</p>
+    <p class="ds-meta">Voor een gastchat die nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Postvak, tickets en teampost wachten nog op volledige actuele broncontrole en worden overgeslagen. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder. Uit wat u de laatste negentig dagen beantwoordde, maakt Help Docs een pagina met veelgestelde vragen voor uw website; haal er namen en persoonlijke details uit voordat u goedkeurt.</p>
     <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="supAntwoord" type="button" data-ds-actie="Antwoorden voorstellen">Antwoorden voorstellen</button><button class="ds-knop" id="supHelp" type="button" data-ds-actie="Veelgestelde vragen voorstellen">Veelgestelde vragen voorstellen</button></div>
     <p class="ds-meta" id="supStand" role="status"></p>
     <div class="ds-velden">
@@ -183,10 +183,10 @@
 
   <section class="ds-sectie" id="vindbaarSectie" aria-labelledby="vindbaarKop">
     <h2 class="ds-label" id="vindbaarKop">Vindbaar in de RTG-browser</h2>
-    <p class="ds-meta">Leden vinden uw site op de titel, het adres, de trefwoorden en de beschrijving, in die volgorde. Bezoekcijfers en betaling tellen niet mee. Er wordt geteld wat er gebeurt, nooit wie er zocht.</p>
+    <p class="ds-meta">Leden vinden uw site op de titel, het adres, de trefwoorden en de beschrijving, in die volgorde. Bezoekcijfers en betaling tellen niet mee. De verschijningen van uw site worden geteld. Vrije zoektekst wordt niet bewaard; trefwoordsuggesties komen uitsluitend uit uw eigen site en merkdossier.</p>
     <p class="ds-meta" id="vbStand" role="status">Laden…</p>
     <div id="vbHuidig"></div>
-    <div id="vbGezocht"></div>
+    <div id="vbSuggesties"></div>
     <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="vbVoorstel" type="button" data-ds-actie="Beschrijving en trefwoorden voorstellen">Beschrijving en trefwoorden voorstellen</button></div>
   </section>
 
@@ -221,6 +221,8 @@
 <script src="/shared/adaptief/register.js"></script>
 <script src="/shared/adaptief/gewicht.js"></script>
 <script src="/shared/adaptief/balkknop.js"></script>
+<script src="/apps/leverancier-marketing-dossier.js"></script>
+<script src="/apps/leverancier-marketing-vindbaar.js"></script>
 <script src="/apps/leverancier-marketing-deel2.js"></script>
 <script src="/apps/leverancier-marketing-deel3.js"></script>
 <script src="/apps/leverancier-marketing-deel4.js"></script>

@@ -66,9 +66,7 @@ async function zoekInHeelRtg(browser, base, tok, termen) {
   const uit = {};
   for (const t of termen) {
     const dialog = await require('./helper').edgeZoek(p,t);
-    const meer = dialog.getByRole('button',{name:'Meer onderdelen',exact:true});
-    while(await meer.isVisible()) await meer.click();
-    uit[t] = await dialog.locator('[data-edge-result]').evaluateAll(rows=>rows.map(row=>row.dataset.edgeResult));
+    uit[t] = await dialog.locator('[data-ds-functie]').evaluateAll(rows=>rows.map(row=>row.dataset.dsFunctie));
   }
   await ctx.close();
   return { uit, fouten };

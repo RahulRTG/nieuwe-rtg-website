@@ -1,5 +1,8 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const path = require('node:path');
 const proef = require('./lib/audit-rijen-fixture');
 /* Waar een toets de bytes of de identiteitskaart van een pagina moet zien of
    beschadigen, gaat dat via de toetsdeur: zie ./lib/projectie-deur.js. */
@@ -9,15 +12,45 @@ function setup(t) {
   let poll;
   t.mock.method(global, 'setInterval', fn => { poll = fn; return { unref() {} }; });
   const sqlite = require('../server/db/sqlite'); sqlite.startSqliteSync();
+  const voorbereid = `const p=require('./server/db');p.db.data=require('./server/db/sqlite').loadSqlite();
+    const h=require('./server/lib/handelingsspoor')({db:p.db,save:p.save});
+    const j=require('./server/kern/command/journaal').maakJournaal({db:p.db,save:p.save,crypto:require('crypto'),auditOpslag:p.save.audit.open('apiSpoor')});`;
+  const bundel = n => `p.bijeen(()=>{p.db.data.ander.waarde=${n};p.save();h.noteer({pad:'/${n}',status:200});j.noteer({actor:'a',actie:'${n}'});});`;
   const schrijf = n => {
-    const r = p.kind(`const p=require('./server/db');p.db.data=require('./server/db/sqlite').loadSqlite();
-      const h=require('./server/lib/handelingsspoor')({db:p.db,save:p.save});
-      const j=require('./server/kern/command/journaal').maakJournaal({db:p.db,save:p.save,crypto:require('crypto'),auditOpslag:p.save.audit.open('apiSpoor')});
-      p.bijeen(()=>{p.db.data.ander.waarde=${n};p.save();h.noteer({pad:'/${n}',status:200});j.noteer({actor:'a',actie:'${n}'});});`);
+    const r = p.kind(voorbereid + bundel(n));
     assert.equal(r.status, 0, r.stderr);
   };
+  const wachtendeSchrijver = async n => {
+    const kind = spawn(process.execPath, ['-e', voorbereid + `
+      process.once('message', async () => {
+        try { await ${bundel(n)} process.exit(0); }
+        catch(e) { console.error(e); process.exit(1); }
+      });
+      process.send('gereed');`], {
+      cwd: path.join(__dirname, '..'), env: process.env,
+      stdio: ['ignore', 'ignore', 'pipe', 'ipc'], signal: t.signal
+    });
+    let fout = '';
+    kind.stderr.on('data', b => { fout += b; });
+    const klaar = new Promise((resolve, reject) => {
+      kind.once('error', reject);
+      kind.once('exit', (code, sein) => code === 0 ? resolve() :
+        reject(new Error('auditwriter stopte: ' + (sein || code) + '\n' + fout)));
+    });
+    const stop = async () => {
+      if (kind.exitCode === null && kind.signalCode === null) kind.kill();
+      await klaar.catch(() => {});
+    };
+    try {
+      const bericht = await Promise.race([once(kind, 'message'), klaar.then(() => {
+        throw new Error('auditwriter stopte vóór zijn gereedmelding');
+      })]);
+      assert.equal(bericht[0], 'gereed');
+      return { start: () => kind.send('schrijf'), klaar, stop };
+    } catch (e) { await stop(); throw e; }
+  };
   const proto = Object.getPrototypeOf(p.conn.prepare('SELECT 1'));
-  return { ...p, sqlite, proto, poll: () => poll(), schrijf };
+  return { ...p, sqlite, proto, poll: () => poll(), schrijf, wachtendeSchrijver };
 }
 function zelfde(data, n) {
   assert.equal(data.ander.waarde, n);
@@ -37,16 +70,22 @@ test('KV en beide auditjournalen komen bij poll uit één snapshot ondanks een g
   p.poll(); zelfde(p.db.data, 3);
 });
 
-test('initiële load hydrateert KV en audit uit dezelfde SQLite-snapshot', t => {
+test('initiële load houdt KV en audit coherent bij een tijdens de read gevraagde externe bundel', async t => {
   const p = setup(t); p.schrijf(2);
-  const all = p.proto.all; let geraakt = false;
-  t.mock.method(p.proto, 'all', function(...args) {
-    const r = all.apply(this, args);
-    if (!geraakt && r.some(x => x.key === 'ander')) { geraakt = true; p.schrijf(3); }
-    return r;
-  });
-  const data = p.sqlite.loadSqlite(); assert.ok(geraakt); zelfde(data, 2);
-  zelfde(p.sqlite.loadSqlite(), 3);
+  const schrijver = await p.wachtendeSchrijver(3);
+  try {
+    const all = p.proto.all; let geraakt = false;
+    t.mock.method(p.proto, 'all', function(...args) {
+      const r = all.apply(this, args);
+      if (!geraakt && r.some(x => x.key === 'ander')) { geraakt = true; schrijver.start(); }
+      return r;
+    });
+    // Load houdt BEGIN IMMEDIATE vast. De writer mag daarom pas na deze
+    // read committen; wachten op de child in de hook zou zichzelf blokkeren.
+    const data = p.sqlite.loadSqlite(); assert.ok(geraakt); zelfde(data, 2);
+    await schrijver.klaar;
+    zelfde(data, 2); zelfde(p.sqlite.loadSqlite(), 3);
+  } finally { await schrijver.stop(); }
 });
 
 test('een fout tijdens audit-read publiceert ook de eerder gelezen KV niet', t => {
@@ -95,10 +134,13 @@ test('een poort die als standby begon: na promotie opent de eerste view() het jo
   assert.deepEqual(p.lees('handelingLog'), [{ pad: '/legacy' }]);
 });
 
-test('lege audit-tabellen onderdrukken de null/fallback-uitkomst van een lege opslag niet', t => {
+test('lege bestaande opslag met audit-tabellen vereist herstel zonder publicatie', t => {
   const p = proef(t); p.conn.exec('DELETE FROM kv');
   assert.equal(p.conn.prepare('SELECT COUNT(*) n FROM audit_meta').get().n, 0);
-  assert.equal(require('../server/db/sqlite').loadSqlite(), null);
+  assert.throws(() => require('../server/db/sqlite').loadSqlite(), { code: 'SQLITE_BRON_HERSTEL_NODIG' });
+  assert.equal(p.db.data, null, 'de oude werkkopie blijft niet als toegelaten bron staan');
+  assert.equal(p.conn.prepare('SELECT COUNT(*) n FROM kv').get().n, 0);
+  assert.equal(p.conn.prepare('SELECT COUNT(*) n FROM audit_meta').get().n, 0);
 });
 
 test('begrotingsweigering van de auditpublicatie vindt vóór COMMIT plaats', t => {

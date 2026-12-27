@@ -93,18 +93,18 @@ test('8. de huisregels houden goedkeuren tegen; aanpassen haalt de treffer weg',
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const v = m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'website', concept: 'Laatste kans: alleen vandaag!' }).voorstel;
   assert.deepEqual(v.treffers.map((t) => t.id), ['geen-urgentie']);
-  const r = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const r = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
   assert.equal(r.status, 422);
   assert.equal(m.balie.lijst('ZAAK').voorstellen[0].status, 'wacht');
-  m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Een rustige avond bij ons.' }, 'mgr');
-  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr').ok, true);
+  const aangepast = m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', gezienConcept: v.concept, concept: 'Een rustige avond bij ons.' }, 'mgr');
+  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: aangepast.voorstel.concept }, 'mgr').ok, true);
 });
 
 test('9. woorden die de zaak zelf niet gebruikt, houden goedkeuren ook tegen', () => {
   const { m } = wereld();
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const v = m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'website', concept: 'Lekker goedkoop eten.' }).voorstel;
-  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }).status, 422);
+  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }).status, 422);
 });
 
 test('10. een woordgroep telt alleen als los woord', () => {
@@ -126,8 +126,8 @@ test('12. een niet-aangesloten uitgang zegt dat hij niets uitvoerde', () => {
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const w = m.balie.voorstel('ZAAK', { soort: 'pagina', uitgang: 'website', concept: 'Over ons.' }).voorstel;
   const e = m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'extern', concept: 'Onze zomer.' }).voorstel;
-  const rw = m.balie.beslis('ZAAK', { id: w.id, actie: 'goedkeuren' }).voorstel;
-  const re = m.balie.beslis('ZAAK', { id: e.id, actie: 'goedkeuren' }).voorstel;
+  const rw = m.balie.beslis('ZAAK', { id: w.id, actie: 'goedkeuren', gezienConcept: w.concept }).voorstel;
+  const re = m.balie.beslis('ZAAK', { id: e.id, actie: 'goedkeuren', gezienConcept: e.concept }).voorstel;
   assert.equal(rw.uitgevoerd, false);
   assert.match(rw.uitgangReden, /niet aangesloten/);
   assert.equal(re.uitgevoerd, false);
@@ -140,7 +140,7 @@ test('13. een aangesloten uitgang krijgt het voorstel pas na goedkeuring', () =>
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een rustige avond.' }).voorstel;
   assert.equal(ontvangen.length, 0);
-  const r = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const r = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
   assert.equal(r.voorstel.uitgevoerd, true);
   assert.deepEqual(ontvangen, [['ZAAK', 'Een rustige avond.']]);
 });
@@ -194,8 +194,8 @@ test('17. elke stap staat in een geketend journaal, en een stille wijziging bree
   const { db, m } = wereld();
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een rustige avond.' }, 'mgr').voorstel;
-  m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Een stille avond.' }, 'mgr');
-  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const aangepast = m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', gezienConcept: v.concept, concept: 'Een stille avond.' }, 'mgr');
+  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: aangepast.voorstel.concept }, 'mgr');
   const rij = db.data.marketingjournaal.ZAAK;
   assert.deepEqual(rij.map((r) => r.stap || r.soort), ['goedgekeurd', 'aangepast', 'voorstel', 'dossier']);
   assert.equal(rij[0].concept, rij[1].concept, 'goedgekeurd draagt de afdruk van het aangepaste concept');
@@ -212,4 +212,72 @@ test('17. elke stap staat in een geketend journaal, en een stille wijziging bree
   w.m.balie.beslis('ZAAK', { id: a.id, actie: 'afwijzen' }, 'mgr');
   assert.equal(w.db.data.marketingjournaal.ZAAK[0].stap, 'afgewezen');
   assert.equal(w.m.balie.lijst('ANDERE').journaal.regels, 0);
+});
+
+/* gezienConcept is de exacte tekst uit de eigen lezing, ook bij aanpassen. */
+for (const actie of ['goedkeuren', 'aanpassen']) {
+  test('Marketing: een verouderde lezing mag niet ' + actie, () => {
+    const ontvangen = [];
+    const { m } = wereld({ rtmail: (code, v) => { ontvangen.push(v.concept); return { ok: true }; } });
+    m.dossier.zet('ZAAK', DOSSIER, 'manager A');
+    const id = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Het menu van januari.' }, 'manager A').voorstel.id;
+    const lees = () => structuredClone(m.balie.lijst('ZAAK').voorstellen.find(v => v.id === id));
+    const a = lees(), b = lees();
+    assert.ok(m.balie.beslis('ZAAK', { id, actie: 'aanpassen', gezienConcept: b.concept,
+      concept: 'Het menu van februari.' }, 'manager B').ok);
+    const gewijzigd = lees();
+    const oud = m.balie.beslis('ZAAK', { id, actie, gezienConcept: a.concept,
+      ...(actie === 'aanpassen' ? { concept: 'Het menu van maart.' } : {}) }, 'manager A');
+    assert.deepEqual(ontvangen, [], 'een oud scherm geeft nooit een andere tekst aan de uitgang');
+    assert.deepEqual(lees(), gewijzigd, 'een oud scherm overschrijft of behandelt het gewijzigde voorstel niet');
+    assert.equal(oud.status, 409);
+    const actueel = lees();
+    const goed = m.balie.beslis('ZAAK', { id, actie: 'goedkeuren', gezienConcept: actueel.concept }, 'manager A');
+    assert.ok(goed.ok, 'na opnieuw lezen kan exact die tekst worden goedgekeurd');
+    assert.deepEqual(ontvangen, ['Het menu van februari.']);
+  });
+}
+
+test('Marketing: goedkeuren zonder bekeken concept publiceert niets', () => {
+  const ontvangen = [];
+  const { m } = wereld({ rtmail: (code, v) => { ontvangen.push(v.concept); return { ok: true }; } });
+  m.dossier.zet('ZAAK', DOSSIER, 'manager');
+  const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een avond aan tafel.' }).voorstel;
+  const uit = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'manager');
+  assert.deepEqual(ontvangen, [], 'id en actie bewijzen niet welke tekst de manager zag');
+  assert.equal(uit.status, 409);
+  assert.equal(m.balie.lijst('ZAAK').voorstellen[0].status, 'wacht');
+});
+
+test('Marketing: ontbrekende of anders gespelde gelezen tekst verandert niets', () => {
+  const { db, m, saves } = wereld();
+  m.dossier.zet('ZAAK', DOSSIER, 'manager');
+  const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een avond aan tafel.' }).voorstel;
+  const voor = structuredClone(db.data), savesVoor = saves();
+  for (const actie of ['aanpassen', 'goedkeuren']) {
+    for (const gezienConcept of [undefined, null, '', ' Een avond aan tafel.', 'Een avond aan tafel. ']) {
+      const uit = m.balie.beslis('ZAAK', { id: v.id, actie, gezienConcept, concept: 'Een nieuwe tekst.' }, 'manager');
+      assert.equal(uit.status, 409);
+      assert.deepEqual(db.data, voor);
+      assert.equal(saves(), savesVoor);
+    }
+  }
+});
+
+test('Marketing: een inmiddels uitgezet dossierkanaal houdt het voorstel op wacht', () => {
+  const ontvangen = [];
+  const { m } = wereld({ rtmail: (code, v) => { ontvangen.push(v.concept); return { ok: true }; } });
+  m.dossier.zet('ZAAK', DOSSIER, 'manager');
+  const id = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Het nieuwe menu.' }).voorstel.id;
+  const lees = () => structuredClone(m.balie.lijst('ZAAK').voorstellen.find(v => v.id === id));
+  const gezien = lees();
+  assert.equal(m.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, uitgangen: ['website'] }, 'manager').versie, 2);
+  const uit = m.balie.beslis('ZAAK', { id, actie: 'goedkeuren', gezienConcept: gezien.concept }, 'manager');
+  assert.deepEqual(ontvangen, [], 'een oud voorstel kan de actuele kanaalkeuze niet passeren');
+  assert.equal(uit.status, 409);
+  assert.equal(lees().status, 'wacht');
+  assert.equal(lees().concept, gezien.concept);
+  m.dossier.zet('ZAAK', { ...DOSSIER, versie: 2 }, 'manager');
+  assert.ok(m.balie.beslis('ZAAK', { id, actie: 'goedkeuren', gezienConcept: lees().concept }, 'manager').ok);
+  assert.deepEqual(ontvangen, ['Het nieuwe menu.']);
 });

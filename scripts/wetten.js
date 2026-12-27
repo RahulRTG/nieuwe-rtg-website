@@ -91,7 +91,8 @@ function meet() {
     const bron = bronstand(wet);
     const missendeHandhaver = R.alleHandhavers(wet).filter(h => !bestaat(h));
     const stand = W.standVan(wet, uitslag);
-    return { wet, bron, missendeHandhaver, ...stand };
+    const receptfout = wet.sabotage ? W.keurRecept(wet).fout : null;
+    return { wet, bron, missendeHandhaver, receptfout, ...stand };
   });
   return { boek, vormfouten, uitslag, rijen };
 }
@@ -101,14 +102,15 @@ function meet() {
    dat is een eerlijke bevinding over de codebase en geen kapot register. Wie die
    twee door elkaar haalt, krijgt een poort die rood staat om iets waars, en die
    wordt binnen een week weggeklikt. */
-function hardeFouten(m) {
+function hardeFouten(m, opties = {}) {
   const uit = [];
   for (const f of m.vormfouten) uit.push('vorm: ' + f);
   for (const r of m.rijen) {
+    if (r.receptfout) uit.push(r.wet.id + ': ' + r.receptfout);
     if (!r.bron.ok) uit.push(r.wet.id + ': ' + r.bron.waarom);
     for (const h of r.missendeHandhaver) uit.push(r.wet.id + ': de handhaver ' + h + ' bestaat niet');
     if (r.stand === 'losgeraakt') uit.push(r.wet.id + ': het sabotagerecept wijst nergens naar (' + r.reden + ')');
-    if (r.stand === 'verlopen') uit.push(r.wet.id + ': de meting is verlopen (' + r.reden + ') -- draai npm run sabotage ' + r.wet.id);
+    if (r.stand === 'verlopen' && !opties.bronAlleen) uit.push(r.wet.id + ': de meting is verlopen (' + r.reden + ') -- draai npm run sabotage ' + r.wet.id);
   }
   return uit;
 }
@@ -129,8 +131,16 @@ function main() {
   try { m = meet(); }
   catch (e) { console.error('\n  ' + K.rood + 'Het wetboek is niet te lezen: ' + e.message + K.uit + '\n'); return 2; }
 
-  const fouten = hardeFouten(m);
+  const fouten = hardeFouten(m, { bronAlleen: vlag('broncontrole') });
   const onbewezen = W.onbewezen(m.boek, m.uitslag);
+
+  if (vlag('broncontrole')) {
+    for (const f of fouten) console.error('  - ' + f);
+    const opnieuw = m.rijen.filter(r => r.stand === 'verlopen').map(r => r.wet.id);
+    console.log('Wetboek-broncontrole: ' + fouten.length + ' structuurfouten; opnieuw te bewijzen: ' +
+      (opnieuw.join(', ') || 'geen verlopen recepten') + '. Dit is geen sabotagebewijs.');
+    return fouten.length ? 1 : 0;
+  }
 
   if (vlag('json')) {
     console.log(JSON.stringify({ wetten: m.rijen.map(r => ({ id: r.wet.id, soort: r.wet.soort, wet: r.wet.wet,

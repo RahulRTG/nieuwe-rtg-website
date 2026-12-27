@@ -154,7 +154,9 @@ function maakTegoed({ db, save, nu, verifieerBetaalbewijs }) {
      kwijtraken -- en dan meldt hij elke ronde opnieuw hetzelfde. */
   function alleRijen() { return Object.values(alles()); }
 
-  return { BELEID, BUNDELS, INBEGREPEN, mag, verbruik, koopBundel, zetBeleid, stand, rijVan, alleRijen };
+  /* De rekening van een modelaanroep, ACHTERAF: ./tegoed/gedaan.js. */
+  const boekGedaan = require('./tegoed/gedaan').maakGedaan({ rijVan, save });
+  return { BELEID, BUNDELS, INBEGREPEN, mag, verbruik, boekGedaan, koopBundel, zetBeleid, stand, rijVan, alleRijen };
 }
 
 module.exports = { maakTegoed, BELEID, BUNDELS, INBEGREPEN, inbegrepenVoor, WAARSCHUWING };

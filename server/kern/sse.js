@@ -61,11 +61,14 @@ function maakSse({ bus }) {
     for (const c of sseClients.slice()) {
       let raak = false;
       if (m.doel === 'key') raak = c.key === m.match;
-      else if (m.doel === 'sup') raak = c.sup === m.match && magBeperkt(c, m.alleenVoor);
+      else if (m.doel === 'sup') raak = c.sup === m.match;
       else if (m.doel === 'office') raak = !!c.office;
       else if (m.doel === 'tier') raak = m.match.includes(c.tier);
       if (!raak) continue;
       if (!nogGeldig(c)) { sluit(c); continue; }
+      // geldig() ververst ook zaakgezag: filter nooit met de rol van vóór die controle.
+      if (m.doel === 'sup' && !magBeperkt(c, m.alleenVoor)) continue;
+      if (m.doel === 'office' && !magKantoor(c, m.alleenVoor)) continue;
       sseSend(c.res, m.event, m.data, m.doel === 'key' ? m.id : undefined);
     }
   }
@@ -78,6 +81,22 @@ function maakSse({ bus }) {
     // `zonderManager`: een eigen gesprek van een medewerker is ook voor zijn manager niet
     if (c.manager === true && !alleenVoor.zonderManager) return true;
     return alleenVoor.staffId != null && c.staffId != null && String(c.staffId) === String(alleenVoor.staffId);
+  }
+
+  /* EEN GERICHT KANTOORSIGNAAL. De kantoorstroom is van iedereen met een
+     kantoorsessie, ook van wie geen baliezetel heeft. `alleenVoor` maakt een
+     bericht smaller: `balie` vraagt een zetel, `mens` is een persoon, en staan
+     ze er allebei dan gelden ze allebei. De zetel wordt bij elk bericht opnieuw
+     gevraagd. Een verbinding die het antwoord niet kan geven krijgt niets, en
+     een beperking die deze laag niet kent houdt iedereen tegen: de overkant van
+     een bus kan ouder zijn dan de afzender, en dan is zwijgen de goede kant. */
+  function magKantoor(c, alleenVoor) {
+    if (!alleenVoor) return true;
+    const { mens, balie, ...onbekend } = alleenVoor;
+    if (Object.keys(onbekend).length || (mens == null && !balie)) return false;
+    if (mens != null && (c.mens == null || String(c.mens) !== String(mens))) return false;
+    if (!balie) return true;
+    try { return typeof c.balie === 'function' && !!c.balie(); } catch (e) { return false; }
   }
 
   /* ELK BERICHT OPNIEUW (AUTHORITY.md fase 3). Een kantoor- of leveranciersstroom

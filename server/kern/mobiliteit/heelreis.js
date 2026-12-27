@@ -11,10 +11,10 @@
    nog los moet, en `heelLoslaten` (./heelreis-los) maakt dat af. Lukt loslaten niet,
    dan heet de reis `herstel` en niet "mislukt": er staat dan nog iets open.
 
-   DE LAATSTE STAP IS EEN VASTLEGGING (rondAf). De order en het geld liggen
-   meteen vast, een rit en een kaartje op PostgreSQL pas aan het eind van het
-   verzoek. Daarom gaan die samen met `geboekt` de opslag in: alles staat er, of
-   (ook als er een ontbreekt) de reis blijft `bezig` en het geld komt terug.
+   DE LAATSTE STAP IS EEN VASTLEGGING (rondAf). De order, het geld en het kaartje
+   liggen meteen vast, een rit op PostgreSQL pas aan het eind van het verzoek.
+   Daarom gaan de ritten samen met `geboekt` de opslag in: alles staat er, of de
+   reis heet niet geboekt en alles gaat weer los.
 
    GEBOEKT IS NIET HETZELFDE ALS BEVESTIGD. Een rit is een aanvraag tot een
    chauffeur hem aanneemt; het beeld (./heelreis-beeld) zegt dat per onderdeel. */
@@ -34,15 +34,19 @@ module.exports = (ctx) => {
     const r = opslag.bak('mobHeleReizen').find(x => x.id === rid);
     if (r) { werk(r); save(); }
   }
-  const { terug, rest, heelLoslaten } = require('./heelreis-los')({ heelStap, klok, zet, zetDeel });
-  const kopie = x => JSON.parse(JSON.stringify(x));
-  function rondAf(r) {
-    const van = (soort, met) => r.onderdelen.filter(d => d.soort === soort).map(d => kopie(met(d.ref)));
-    const ritten = van('taxi', opdrachtMet), kaartjes = van('kaartje', kaartMet);
-    return bewerkCollectie({ mobHeleReizen: 'lijst', mobKaartjes: 'lijst', mobOpdrachten: 'lijst' }, data => {
+  const { terug, rest, vastgelegd, heelLoslaten } = require('./heelreis-los')({ heelStap, klok, zet, zetDeel });
+  /* Alleen een reis die nog `bezig` is en waarvan alles er is, wordt `geboekt`. Liet het
+     lid hem intussen los, dan is hij dat niet meer. */
+  async function rondAf(r) {
+    const refs = soort => r.onderdelen.filter(d => d.soort === soort).map(d => d.ref);
+    const ritten = refs('taxi').map(ref => JSON.parse(JSON.stringify(opdrachtMet(ref) || null)));
+    if (ritten.includes(null) || refs('kaartje').some(ref => !kaartMet(ref))) return false;
+    return bewerkCollectie({ mobHeleReizen: 'lijst', mobOpdrachten: 'lijst' }, data => {
+      const mijn = data.mobHeleReizen.find(x => x.id === r.id);
+      if (!mijn || mijn.status !== 'bezig') return false;
       for (const o of ritten) if (!data.mobOpdrachten.some(x => x.ref === o.ref)) data.mobOpdrachten.unshift(o);
-      for (const k of kaartjes) if (!data.mobKaartjes.some(x => x.id === k.id)) data.mobKaartjes.push(k);
-      data.mobHeleReizen.find(x => x.id === r.id).status = 'geboekt';
+      mijn.status = 'geboekt';
+      return true;
     });
   }
 
@@ -96,20 +100,24 @@ module.exports = (ctx) => {
     const geclaimd = await inzet(lijst => { const r = eerder(lijst); if (r) return structuredClone(r); lijst.unshift(nieuw); return null; });
     if (geclaimd) return antwoord(geclaimd);
 
+    /* Een onderdeel dat er niet kwam blijft `bezig`. Zei de eigenaar nee, of viel zijn
+       antwoord weg? `terug` vraagt hem of er toch iets ligt, en raadt niet. */
     let stand = nieuw;
+    const mis = async (wat, titel) => {
+      const r = await terug(session, stand);
+      return { status: r && r.status === 'mislukt' ? 409 : 503, id: nieuw.id, onderdeel: titel || null, error: wat + (r && r.status === 'mislukt'
+        ? ' ' + (rest(r) || 'Alles is teruggedraaid; er is niets geboekt.') : ' Nog niet alles is teruggedraaid. Kijk bij Mijn reizen en kies Afronden.') };
+    };
     for (const d of onderdelen.filter(x => x.soort !== 'zelf')) {
-      await zetDeel(nieuw.id, d.id, { stand: 'bezig' });
+      const begin = await zet(nieuw.id, r => { if (r.status === 'bezig') r.onderdelen.find(x => x.id === d.id).stand = 'bezig'; });
+      if (!begin || begin.status !== 'bezig') return mis('Deze boeking is intussen losgelaten.');
+      stand = begin;
       let uit;
       try { uit = await heelStap.legVast(session, nieuw, d, punten[d.id]); } catch (e) { uit = null; }
-      if (uit && uit.ok) { stand = await zetDeel(nieuw.id, d.id, Object.assign({ stand: 'klaar' }, uit.vast)); continue; }
-      // een nette weigering liet niets achter; na een fout weten we dat niet
-      if (uit) await zetDeel(nieuw.id, d.id, { stand: 'los' });
-      const r = await terug(session, await zet(nieuw.id, () => {}));
-      return { status: r.status === 'herstel' ? 503 : 409, id: nieuw.id, onderdeel: d.titel,
-        error: d.titel + ' lukte niet' + (uit ? ': ' + uit.error : '.') + (r.status === 'herstel'
-          ? ' Nog niet alles is teruggedraaid. Kijk bij Mijn reizen en kies Afronden.' : ' ' + (rest(r) || 'Alles is teruggedraaid; er is niets geboekt.')) };
+      if (!vastgelegd(uit)) return mis(d.titel + ' lukte niet' + (uit && uit.error ? ': ' + uit.error : '.'), d.titel);
+      stand = await zetDeel(nieuw.id, d.id, Object.assign({ stand: 'klaar' }, uit.vast)) || stand;
     }
-    await rondAf(stand);
+    if (!await rondAf(stand)) return mis('De reis kon niet worden vastgelegd.');
     /* De reis staat vast. Lukt het bericht niet, dan is hij nog steeds geboekt. */
     try { await notify.vast([[session.key, { icon: 'vluchten', title: 'RTG Reizen', body: 'Uw hele reis naar ' + v.bestemming + ' staat in RTG.' + (onderdelen.some(d => d.soort === 'taxi') ? ' Uw ritten wachten nog op een chauffeur.' : ''), scope: 'mobiliteit' }]]); } catch (e) { /* bij Mijn reizen staat hij gewoon */ }
     return { ok: true, id: nieuw.id };

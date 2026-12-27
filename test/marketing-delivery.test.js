@@ -22,7 +22,7 @@ function wereld({ klussen = [], vorm = 'u' } = {}) {
   m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: vorm }, publiek: 'Klanten.', uitgangen: ['website'] }, 'mgr');
   return { m, uitgevoerd, balie: () => m.balie.lijst('ZAAK').voorstellen };
 }
-const keur = (w, v) => w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+const keur = (w, v) => w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
 
 test('1. een kickoff per lopende klus; uitgevoerd werk en klussen zonder klant niet; niets uitgevoerd; geen dubbel', () => {
   const w = wereld({ klussen: [K('a', 'akkoord'), K('b', 'ingepland', '2027-01-08'), K('c', 'uitgevoerd'), K('d', 'gefactureerd'), K('e', 'akkoord', null, null)] });

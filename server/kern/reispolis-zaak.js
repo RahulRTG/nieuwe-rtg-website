@@ -11,7 +11,7 @@
 const MAX_BEDRAG = 5000000;   // centen: 50.000 euro per vraag
 const MAX_POLISSEN = 20;
 
-module.exports = ({ kern, schoon, keyVanCodenaam, notify, DELEN, id, nu, isDag, inEenStap, alle, naam, standVan, vraagBeeld, nieuwste, anders, kostenNu }) => {
+module.exports = ({ kern, schoon, keyVanCodenaam, meldLid, DELEN, id, nu, isDag, inEenStap, alle, naam, standVan, vraagBeeld, nieuwste, anders, kostenNu }) => {
   const vindVraag = (code, vid) => { for (const [key, d] of alle()) { const v = d.vragen.find(x => x.id === vid && x.code === code); if (v) return { key, v }; } return null; };
   /* De sleutels van de order en de vluchten zijn van RTG en van het lid; hier
      volstaat een volgnummer. */
@@ -55,7 +55,7 @@ module.exports = ({ kern, schoon, keyVanCodenaam, notify, DELEN, id, nu, isDag, 
       return { ok: true };
     });
     if (r.error) return r;
-    notify(lid.key, { icon: 'polis', title: naam(code), body: 'Wil uw reisverzekering koppelen. Bekijk het bij Mijn reizen; zonder uw ja gebeurt er niets.', scope: 'orders' });
+    await meldLid(lid.key, naam(code), 'Wil uw reisverzekering koppelen. Bekijk het bij Mijn reizen; zonder uw ja gebeurt er niets.');
     return { ok: true, polis: { id: p.id, codenaam, van: p.van, tot: p.tot, status: p.status } };
   }
   /* Een vlucht die nu niet te kiezen is, of een post die nu niet te lezen is,
@@ -83,7 +83,7 @@ module.exports = ({ kern, schoon, keyVanCodenaam, notify, DELEN, id, nu, isDag, 
       return { ok: true };
     });
     if (uit.error) return uit;
-    notify(r.key, { icon: 'polis', title: naam(code), body: oud ? 'Kon niet antwoorden: de prijzen zijn veranderd. Vraag het opnieuw bij Mijn reizen.' : 'Heeft geantwoord op uw vraag over de andere vlucht.', scope: 'orders' });
+    await meldLid(r.key, naam(code), oud ? 'Kon niet antwoorden: de prijzen zijn veranderd. Vraag het opnieuw bij Mijn reizen.' : 'Heeft geantwoord op uw vraag over de andere vlucht.');
     return oud ? { status: 409, error: 'De prijzen zijn veranderd sinds deze vraag. Het lid krijgt bericht om de vraag opnieuw te stellen.' } : { ok: true };
   }
   return { overzicht, nodigUit, antwoord };

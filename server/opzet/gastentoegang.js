@@ -15,7 +15,7 @@ module.exports = ({ ervaring, paspoort, directpay, modebezorg }) => {
       'verzilverPunten', 'voorkeurVan', 'zetOpWachtlijst', 'zetVoorkeur'
     ]),
     ervaringZaak: gastdeur(ervaring, [
-      'beslisReservering', 'isFavoriet', 'reserveringKomst', 'reserveringTafel', 'reviewReageer',
+      'annuleerItem', 'beslisReservering', 'isFavoriet', 'reserveringKomst', 'reserveringTafel', 'reviewReageer',
       'tafelplanning', 'walkIn'
     ]),
     paspoortLid: gastdeur(paspoortPubliek, [

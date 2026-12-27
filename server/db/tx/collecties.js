@@ -52,6 +52,11 @@ const COLLECTIES = {
   },
   boekingen: {
     soort: 'boeking', ramMax: Number(process.env.TX_RAM_BOEKINGEN || 50000),
+    // De domeineigenaars lezen geladen boekingen, ook voor capaciteit, geldherstel
+    // en herhaling. Geen bestaande eindstatus bewijst dat al die taken gesloten
+    // zijn. Daarom nog niet uitzetten: dit kan ramMax overschrijden. Schaalbaar
+    // historisch lezen en herstel van eerder uitgezette rijen blijven open.
+    behoudGeladen: true,
     klant: klantVanTicket, totaal: totaalVanTicket, sleutel: sleutelVanRef
   },
   directBetalingen: {
@@ -103,5 +108,6 @@ const klantVan = (naam, t) => COLLECTIES[naam].klant(t);
    wie hem zelf maakt. Alles in de tx-laag vraagt het HIER en leest nergens meer
    rechtstreeks `t.ref` -- twee plekken die dit moeten weten, lopen uiteen. */
 const sleutelVan = (naam, t) => (t == null ? null : COLLECTIES[naam].sleutel(t));
+const behoudInVenster = naam => COLLECTIES[naam].behoudGeladen === true;
 
-module.exports = { COLLECTIES, NAMEN, TX_SOORT, klantVan, sleutelVan };
+module.exports = { COLLECTIES, NAMEN, TX_SOORT, klantVan, sleutelVan, behoudInVenster };

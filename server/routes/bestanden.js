@@ -3,6 +3,7 @@
    de prullenbak als zichtbare la. Altijd-aan gemount. */
 module.exports = (kern) => {
   const { app, bestanden, auth } = kern;
+  require('./bestanden-drop-routes')({ app, auth, bestanden });
   const geenGast = (req, res) => {
     if (req.session.tier === 'guest' && !req.session.account) {
       res.status(403).json({ error: 'Maak een gratis account om bestanden te bewaren.' });

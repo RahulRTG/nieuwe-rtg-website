@@ -9,7 +9,7 @@ Deze werkregels kwamen met #752 in `AGENTS.md` en staan sinds 16 december 2026 h
 - Noteer bij inhoudelijk werk in de bestaande taak of PR het resultaat, de basiscommit, het geraakte domein en wanneer het af is. Gebruik de bestaande afbouwregistratie; maak geen tweede voltooiingslijst. Controleer de actuele checkout en wijzigingen voordat je verdergaat op een overdracht.
 - Zoek gericht naar de bestaande eigenaar, ingang en toetsen. Lees afhankelijkheden wanneer de wijziging ze raakt. Hergebruik bestaande mechanismen voordat je een nieuw framework, register of regel toevoegt.
 - Eén schrijver per overlappend domein; de integrator lost overlap op vóór integratie. Parallel werk moet onafhankelijk en begrensd zijn en mag geen bron wijzigen tijdens een meting in dezelfde checkout. Extra agents krijgen alleen een afgebakende opdracht als agentdelegatie is gevraagd; meer agents is geen doel op zichzelf.
-- Begin met de relevante gedragstoetsen. Gebruik `npm run pr:ready:plan` voor de impactselectie en `npm run pr:ready` op een schone kandidaat. Onbekende impact vereist volledige CI. Hergebruik bewijs alleen via de bestaande controle op bron, omgeving en logs. Het voorbereidingsslot voorkomt gelijktijdige voorbereiding vanuit aparte checkouts op dezelfde host en onder hetzelfde gebruikersaccount; los gestarte test- en mutatierondes vallen daar niet onder en moeten apart worden afgestemd.
+- Begin met de relevante gedragstoetsen. Gebruik `npm run pr:ready:plan` voor de impactselectie en `npm run pr:ready` op een schone kandidaat. Onbekende impact vereist volledige CI. Hergebruik bewijs alleen via de bestaande controle op bron, omgeving en logs. Het voorbereidingsslot coördineert de volledige beheerde uitvoering van pr-ready, ci-lokaal, slotsuite en kwalificatie --lokaal over checkouts op dezelfde host en onder hetzelfde gebruikersaccount. Geneste opdrachten delen alleen een gevalideerde lease; bronwijziging stopt het vervolg. Bij onbewezen proces- of Docker-afloop blijft het slot staan voor inspectie. Los gestarte test- en mutatierondes vallen daar niet onder en moeten apart worden afgestemd; dit is geen OS-sandbox of onafhankelijke mergebevoegdheid.
 - Onderzoek bij rood eerst de oorzaak: productgedrag, toetsopstelling of uitvoeromgeving. Bewaar de mislukte ronde. Herhaal na een gerichte reparatie of een expliciet beschreven experiment; versoepel geen norm en verleng geen timeout om groen te krijgen. Een meetfout is geen bewijs dat het product goed werkt.
 - Rond een werkpakket af met implementatie, passende verificatie en aansluiting op de integratietak. Draag pad, branch/commit, onverwerkte wijzigingen, bewijslinks, open punten en de eerstvolgende concrete stap over. Een incident levert een blijvende gerichte bescherming op wanneer de oorzaak dat rechtvaardigt. Lokale voorbereiding geeft nooit zelfstandig merge- of productiebevoegdheid.
 
@@ -1643,8 +1643,8 @@ dat RTG vandaag klopt (`MAGNAATLAB.md`) maar of hij kan voorspellen dat RTG
 mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanlegt
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
-`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->139<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->120<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->456<!--/getal-->
+`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->138<!--/getal--> namen die in meer dan
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->119<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->454<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -1903,7 +1903,7 @@ NORM.json en geen achteruitgang. Daarnaast vond ronde 0
 luisterde en die geen scherm verstuurde -- ronde 1 sloot ze alle 17 (zestien
 weggehaald, een aangesloten; er is geen zender bij verzonnen), en de kaart staat
 nu op <!--getal:edgekaart.dodeKanalen-->0<!--/getal--> dode tegenover
-<!--getal:edgekaart.levendeKanalen-->24<!--/getal--> levende kanalen. Het **Edge
+<!--getal:edgekaart.levendeKanalen-->25<!--/getal--> levende kanalen. Het **Edge
 Blikveld** (`shared/edge/blikveld.js`) is het ene leespad: elke waarde draagt
 herkomst, gezag en sinds, een leeg veld draagt zijn reden, en `autoritatief` is
 voorbehouden aan de server -- die er vandaag niet is, dus staat `bevoegdheid` op

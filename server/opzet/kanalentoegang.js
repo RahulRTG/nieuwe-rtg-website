@@ -17,8 +17,7 @@
 
    SINDS DE VINDBAARHEID (MARKETING.md par. 3.5, stap 7): de eigen site van de
    zaak LEZEN zoals de Search-afdeling het nodig heeft (titel, adres, tekst, en
-   de tellingen zonder bezoekers), de huisbrede lijst van zoekwoorden zonder
-   resultaat vanaf de drempel, en een door de manager goedgekeurde beschrijving
+   de tellingen zonder bezoekers), en een door de manager goedgekeurde beschrijving
    met trefwoorden op die site zetten. Niets anders aan de site verandert.
 
    SINDS DE ANALYTICS LOOP (MARKETING.md par. 0.7): de cijfers van een dag
@@ -28,10 +27,11 @@
    Salon-post van de zaak hoeveel likes en reacties hij kreeg. Alleen
    aantallen: geen codenaam, geen bedrag per klant, niet wie er reageerde.
 
-   SINDS FINANCE EN SUPPORT (MARKETING.md par. 6.4 en 6.5): zie
-   ./kanalentoegang-afdelingen.js, achter deze zelfde ingang. */
+   Finance blijft hieronder bij zijn bestaande bronbinding; Support
+   (MARKETING.md par. 6.4) staat in ./kanalentoegang-afdelingen.js. */
 'use strict';
 const { adresVoor } = require('../kern/rtmail-adres');
+const crypto = require('node:crypto');
 const tijdzone = require('../kern/tijdzone');
 const db = require('../db');
 
@@ -94,16 +94,38 @@ module.exports = bronnen => Object.freeze({
         tekst: siteTekst(z.d), vindbaar: web.vindbaar.van(z.d.id), verschenen: web.vindbaar.verschenen(z.d.id),
         geopend: (c && c.cijfers && c.cijfers.dagen) || [] };
     },
-    leegZoekwoorden() {
-      const web = bronnen.webmaker();
-      return web ? web.vindbaar.leeg() : [];
-    },
     vindbaarZet(code, data, wie) {
       const web = bronnen.webmaker();
       if (!web) return { error: 'de website-maker is niet beschikbaar' };
       const z = zaakSite(web, code);
       if (!z || !z.d) return { error: 'deze zaak heeft nog geen website; maak die eerst in de website-maker' };
       return web.vindbaar.zet(z.d.id, data, wie);
+    },
+    financeStand(code, nuMs) {
+      const d = bronnen.db();
+      const data = (d && d.data) || {};
+      const z = String(code || '');
+      const open = (data.facturen || []).filter((f) => f && f.verkoper && f.verkoper.code === z && f.betaald === false)
+        .map((f) => ({ id: f.id, nummer: f.nummer, klant: (f.koper && f.koper.codenaam) || null,
+          /* De vergelijking bindt ook externe klanten. Geen tweede naamkopie
+             op de balie; alleen deze vaste interne bronvingerafdruk. */
+          klantBron: crypto.createHash('sha256').update(JSON.stringify(['key', 'supplierCode', 'codenaam', 'naam']
+            .map(k => f.koper && f.koper[k] != null ? String(f.koper[k]) : null)))
+            .digest('hex'),
+          totaal: f.totaal, vervaldatum: f.vervaldatum || null,
+          laatsteHerinnering: (f.herinneringen || []).map(h => String((h && h.datum) || '')).sort().pop() || null }));
+      const eigen = new Set(Object.values(data.bankRekeningen || {}).filter((m) => m && m.codenaam === 'zaak:' + z).map((m) => m.iban));
+      const sinds = (Number.isFinite(nuMs) ? nuMs : Date.now()) - 90 * 86400000;
+      const inkomend = (Array.isArray(data.bankBoekingen) ? data.bankBoekingen : [])
+        .filter((b) => b && eigen.has(b.naar) && !eigen.has(b.van) && Date.parse(b.at) >= sinds)
+        .map((b) => ({ id: b.id, at: b.at, centen: b.centen, oms: b.oms || '',
+          rekeningBron: crypto.createHash('sha256').update(JSON.stringify([b.van || null, b.naar || null])).digest('hex') }));
+      return { open, inkomend };
+    },
+    factuurAfboeken(code, id) {
+      const f = bronnen.facturatie();
+      if (!f) return { error: 'de facturatie is niet beschikbaar' };
+      return f.factuurBetaald(String(id || ''), String(code || ''), true);
     },
     mailConcept(code, { onderwerp, tekst, naar } = {}) {
       const schrijf = bronnen.rtmailSchrijf();

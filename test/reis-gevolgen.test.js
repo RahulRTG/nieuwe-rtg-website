@@ -12,6 +12,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const melding = require('./lib/meldingstub');
 const crypto = require('node:crypto');
 const { maakLuchthaven } = require('../server/kern/luchthaven');
 const V = require('../server/kern/luchthaven/verbinding');
@@ -85,7 +86,7 @@ function wereld(vervoer) {
   const db = { data: { suppliers: zaken, verblijven: [], reserveringen: [] } }, stil = () => {}, berichten = [], vind = c => zaken.find(s => s.code === c), kern = { db, findSupplier: vind };
   let rij = Promise.resolve();
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => { await null; const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; }));
-  const notify = (key, m) => berichten.push(m.body);
+  const notify = melding((key, m) => berichten.push(m.body));
   Object.assign(kern, require('../server/kern/verblijf')({ db, save: stil, crypto, schoon: (x, n) => String(x || '').slice(0, n), findSupplier: vind, notify, notifySupplier: stil, sseToSupplier: stil, sseToCustomer: stil }));
   const tafels = () => db.data.reserveringen, reserveer = (s, c, b) => { const r = Object.assign({ id: 't' + (++teller), customerKey: s.key, customerCodename: c, supplierName: vind(b.supplierCode).name, status: 'aangevraagd' }, b); tafels().push(r); return { ok: true, reservering: r }; };
   const tafel = require('../server/kern/ervaring/tafel-vervang')({ db, save: stil, findSupplier: vind, notify, vandaag: () => dag(0) }, { reserveer, annuleer: (k, id) => { tafels().find(r => r.id === id).status = 'geannuleerd'; return { ok: true }; } });

@@ -68,11 +68,22 @@ module.exports = (kern) => {
      om pas te scheppen als hij echt schrijft (kern/horeca/wijk.js, zet). */
   const Hopener = (code) => () => H(code);
 
-  function Hlees(code) {
+  function Hlees(code, zuiver = false) {
     const c = String(code || '');
-    // bak() maakt hooguit de lege wortel aan; de doos van een zaak nooit
-    return eigen.bak('horeca')[c] ? H(c)
-      : { rekeningen: {}, instel: {}, wachtrij: [] };
+    if (zuiver && (!c || ['__proto__', 'constructor', 'prototype'].includes(c))) {
+      throw new Error('Zonder geldige zaakidentiteit kan er niet worden gesynchroniseerd.');
+    }
+    const alles = eigen.kijk('horeca');
+    if (!Object.hasOwn(alles, c)) return { rekeningen: {}, instel: {}, wachtrij: [] };
+    if (!zuiver) return H(c);
+    // Pakketcontrole herstelt geen opgeslagen bron. De bestaande schrijvers
+    // houden hun standaardvormen; een volledige bron houdt zijn identiteit.
+    const h = alles[c], kaart = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!kaart(h) || !['rekeningen', 'instel', 'wachtrij'].every(k => Object.hasOwn(h, k)) ||
+        !kaart(h.rekeningen) || !kaart(h.instel) || !Array.isArray(h.wachtrij)) {
+      throw new Error('De horecabron is onvolledig; controleer de zaak vóór synchronisatie.');
+    }
+    return h;
   }
 
   // de som van een regel en van een hele rekening, altijd op dezelfde manier

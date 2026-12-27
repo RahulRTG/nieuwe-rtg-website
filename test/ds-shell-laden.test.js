@@ -1,10 +1,11 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const bron=fs.readFileSync('public/ds/shell.js','utf8');
+const TWEEDE_SCHERM=['/ds/edge-context.js','/ds/edge-voet.js','/ds/edge-scherm.js','/ds/edge-nu.js','/shared/stroom.js','/ds/edge-gesprek.js','/ds/edge-app.js'];
 for(const embed of ['nee','frame','query'])test('shell laadt bestaande Edgevolgorde eenmalig: '+embed,()=>{
  const nodes=[],events=[],attrs={},classes=new Set();
  attrs['data-ds']='';
- const document={documentElement:{hasAttribute:k=>Object.hasOwn(attrs,k),setAttribute:(k,v)=>attrs[k]=v,classList:{add:k=>classes.add(k)},appendChild:n=>nodes.push(n)},createElement:tag=>({tag}),addEventListener:(...a)=>events.push(a)};
+ const document={documentElement:{hasAttribute:k=>Object.hasOwn(attrs,k),getAttribute:k=>attrs[k]??null,removeAttribute:k=>{delete attrs[k];},setAttribute:(k,v)=>attrs[k]=v,classList:{add:k=>classes.add(k),contains:k=>classes.has(k)},appendChild:n=>nodes.push(n)},createElement:tag=>({tag}),addEventListener:(...a)=>events.push(a)};
  document.head={appendChild:n=>{assert.ok(window.RTGDs,'API staat vóór scriptload');nodes.push(n);}};
  const window={location:{search:embed==='query'?'?embed=1':''},localStorage:{getItem:()=> 'bestaand-token'}};window.self=window;window.top=embed==='frame'?{}:window;
  const c=vm.createContext({window,document});vm.runInContext(bron,c);const api=window.RTGDs;vm.runInContext(bron,c);
@@ -15,9 +16,12 @@ for(const embed of ['nee','frame','query'])test('shell laadt bestaande Edgevolgo
   ['script','/shared/edge/actiestaat.js',false],
   ['script','/shared/edge/blikveld-hoofdactie.js',false],
   ['script','/shared/edge/blikveld.js',false],
-  ['script','/ds/edge.js',false],['script','/ds/edge-modi.js',false]]);
- assert.equal(events.length,1);assert.equal(api.token(),'bestaand-token');
- let open=0,prevent=0;window.RTGSprong={open(){open++;}};events[0][1]({target:{closest:()=>true},preventDefault(){prevent++;}});assert.equal(open,1);assert.equal(prevent,1);
+  ['script','/ds/edge.js',false],['script','/ds/edge-modi.js',false],
+  // De Edge als tweede scherm (EDGE.md par. 15) bestaat niet binnen een ingebed blad.
+  ...(embed==='nee'?TWEEDE_SCHERM.map(src=>['script',src,false]):[])]);
+ const klik=events.filter(e=>e[0]==='click');assert.equal(klik.length,1);
+ assert.deepEqual(events.map(e=>e[0]).sort(),['DOMContentLoaded','click']);assert.equal(api.token(),'bestaand-token');
+ let open=0,prevent=0;window.RTGSprong={open(){open++;}};klik[0][1]({target:{closest:()=>true},preventDefault(){prevent++;}});assert.equal(open,1);assert.equal(prevent,1);
 });
 test('shell vaste laadpaden zijn in bestaande scanner werkelijk DOMloads',()=>{
  const a=require('../scripts/ontwerpsysteem').scriptLaadAnalyse(bron,{ds:true});
@@ -28,7 +32,8 @@ test('shell vaste laadpaden zijn in bestaande scanner werkelijk DOMloads',()=>{
   {href:'/shared/edge/actiestaat.js',soort:'dom'},
   {href:'/shared/edge/blikveld-hoofdactie.js',soort:'dom'},
   {href:'/shared/edge/blikveld.js',soort:'dom'},
-  {href:'/ds/edge.js',soort:'dom'},{href:'/ds/edge-modi.js',soort:'dom'}]);
+  {href:'/ds/edge.js',soort:'dom'},{href:'/ds/edge-modi.js',soort:'dom'},
+  ...TWEEDE_SCHERM.map(href=>({href,soort:'dom'}))]);
  assert.equal(a.injecties+a.mogelijkeInjecties,0);
 });
 

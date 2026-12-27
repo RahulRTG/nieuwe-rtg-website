@@ -17,6 +17,7 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 const { maakLuchthaven } = require('../server/kern/luchthaven');
+const melding = require('./lib/meldingstub');
 const { antwoorden, vertrek } = require('../server/kern/luchthaven/reisinfo');
 
 const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -39,7 +40,7 @@ function wereld(kern, visum) {
   }));
   const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie, crypto, visumtaakVan: () => visum || null,
     kern: () => Object.assign({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) },
-      agenda: { lijst: () => [] }, mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }, kern) });
+      agenda: { lijst: () => [] }, notify: melding(), mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }, kern) });
   const vlucht = async (nummer, d, tijd, stoelen, prijs, bestemming) => {
     const v = lucht.vluchtMaak('t', { nummer, bestemming: bestemming || 'Lissabon', datum: dag(d), tijd }).vlucht;
     if (stoelen) assert.equal((await lucht.verkoopZet('t', v.id, { stoelen, prijs })).ok, true);
@@ -402,7 +403,7 @@ test('de verzekering: een kapotte bron heet niet "kent RTG niet", en zonder verg
 
 test('de visumtaak hangt aan de reis: erbij bij het boeken, mee bij het verplaatsen, weg bij het schrappen', async () => {
   const gebeurd = [], db = { data: {} }, vt = { bijBoeking: async (key, b) => { gebeurd.push(['erbij', b.vertrek]); return {}; }, bijAnnulering: async () => { gebeurd.push(['weg']); } };
-  const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie: async (naam, fn) => fn(db.data[naam] = db.data[naam] || {}), crypto, visumtaakVan: () => vt, kern: () => ({ notify() {} }) });
+  const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie: async (naam, fn) => fn(db.data[naam] = db.data[naam] || {}), crypto, visumtaakVan: () => vt, kern: () => ({ notify: melding() }) });
   const vlucht = async (nummer, d) => { const v = lucht.vluchtMaak('t', { nummer, bestemming: 'Lissabon', datum: dag(d), tijd: '10:00' }).vlucht; await lucht.verkoopZet('t', v.id, { stoelen: 5, prijs: 10000 }); return v.id; };
   const a = await vlucht('RT1', 5), b = await vlucht('RT2', 6), o = (await maak({ lucht }, 'x', { id: a }, 1, 10000)).order; assert.deepEqual(gebeurd, [['erbij', dag(5)]]);
   assert.equal((await akkoord({ lucht }, 'x', o.id, { soort: 'verplaats', vluchtId: b }, { versie: 1, verschil: 0 })).ok, true); assert.deepEqual(gebeurd.slice(1), [['weg'], ['erbij', dag(6)]]);
@@ -411,7 +412,7 @@ test('de visumtaak hangt aan de reis: erbij bij het boeken, mee bij het verplaat
 
 test('valt de agenda even om, dan zet een tweede tik de visumtaak alsnog, en hoort elke reiziger toch dat zijn vlucht niet gaat', async () => {
   let stuk = true; const taken = [], berichten = [], mag = () => { if (stuk) throw new Error('de agenda ligt eruit'); };
-  const w = wereld({ notify: key => berichten.push(key) }, { bijBoeking: async (key, b) => { mag(); taken.push([key, b.ref]); return {}; }, bijAnnulering: async () => mag() }), a = await w.vlucht('RT1', 5, '10:00', 5, 10000);
+  const w = wereld({ notify: melding(key => berichten.push(key)) }, { bijBoeking: async (key, b) => { mag(); taken.push([key, b.ref]); return {}; }, bijAnnulering: async () => mag() }), a = await w.vlucht('RT1', 5, '10:00', 5, 10000);
   const een = await maak(w, 'x', a, 1, 10000, 'zelfde-tik'); assert.deepEqual([een.ok, taken], [true, []], 'de order staat er'); stuk = false;
   assert.equal((await maak(w, 'x', a, 1, 10000, 'zelfde-tik')).herhaald, true); assert.deepEqual([taken, w.bezet(a.id)], [[['x', een.order.reizigers[0].boekingId]], 1]);
   assert.equal((await maak(w, 'y', a, 1, 10000)).ok, true); berichten.length = 0; stuk = true;

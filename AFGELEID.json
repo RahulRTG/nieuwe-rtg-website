@@ -3,24 +3,24 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-12-18T13:44:29.811Z",
-  "commit": "0fef54662",
+  "op": "2026-12-26T20:07:10.353Z",
+  "commit": "63014ac1b",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 19,
   "instrument": "scripts/afgeleid.js",
-  "node": "v22.23.5"
+  "node": "v26.15.0"
  },
  "gemeten": {
-  "artefacten": 404,
-  "bron": 64,
+  "artefacten": 408,
+  "bron": 67,
   "afgeleid": 209,
   "fragmenten": 28,
   "momentopname": 1,
-  "onbeslist": 102,
+  "onbeslist": 103,
   "afgeleidZonderEigenaar": 0,
   "metEigenaar": 238,
   "afgeleidEigenaarHard": 209,
-  "afgeleidGrendelt": 70,
+  "afgeleidGrendelt": 72,
   "metStempel": 133,
   "stempelAnders": 0
  },
@@ -523,7 +523,7 @@
    "stempelInstrument": "scripts/bewijsladder.js",
    "stempelAnders": false,
    "versheidOpdracht": "npm run bewijsladder:vast",
-   "grendelt": false,
+   "grendelt": true,
    "botsingVerklaard": null
   },
   {
@@ -2241,6 +2241,18 @@
    "botsingVerklaard": null
   },
   {
+   "naam": "KOPPELPOORT.md",
+   "soort": "BRON",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
+   "botsingVerklaard": null
+  },
+  {
    "naam": "KOSTEN.md",
    "soort": "ONBESLIST",
    "eigenaar": null,
@@ -3382,6 +3394,18 @@
    "botsingVerklaard": null
   },
   {
+   "naam": "OPEN-PLANNEN.md",
+   "soort": "BRON",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
+   "botsingVerklaard": null
+  },
+  {
    "naam": "OS.md",
    "soort": "ONBESLIST",
    "eigenaar": null,
@@ -3696,10 +3720,8 @@
    "naam": "RAPPORT-SLOTSUITE.md",
    "soort": "AFGELEID",
    "eigenaar": "scripts/slotsuite.js",
-   "graad": "gemeten",
-   "schrijvers": [
-    "scripts/slotsuite.js"
-   ],
+   "graad": "verklaard",
+   "schrijvers": [],
    "stempelInstrument": null,
    "stempelAnders": false,
    "versheidOpdracht": null,
@@ -4267,6 +4289,18 @@
    "botsingVerklaard": null
   },
   {
+   "naam": "SECURITYOS.json",
+   "soort": "ONBESLIST",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
+   "botsingVerklaard": null
+  },
+  {
    "naam": "SEMANTIEK.json",
    "soort": "AFGELEID",
    "eigenaar": "scripts/semantiek.js",
@@ -4490,6 +4524,18 @@
    "stempelAnders": false,
    "versheidOpdracht": "node -r ./scripts/lib/invoerspoor-preload.js scripts/symbolen.js --vastleggen",
    "grendelt": false,
+   "botsingVerklaard": null
+  },
+  {
+   "naam": "SYSTEEMWETTEN.md",
+   "soort": "BRON",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
    "botsingVerklaard": null
   },
   {
@@ -5255,7 +5301,7 @@
    "stempelInstrument": "scripts/zaakwig.js",
    "stempelAnders": false,
    "versheidOpdracht": "npm run zaakwig:vast",
-   "grendelt": false,
+   "grendelt": true,
    "botsingVerklaard": null
   },
   {

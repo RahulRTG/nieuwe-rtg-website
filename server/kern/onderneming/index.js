@@ -32,7 +32,7 @@
 const RV = require('./rechtsvorm');
 const FASE = require('./fase');
 
-module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boekingenVanZaak, aanmeldingen, ondernemerpoort, staffLijst, anthropic, magAi, codenaamVan, tierVan, keyVanCodenaam, lidstandVan }) => {
+module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boekingenVanZaak, aanmeldingen, ondernemerpoort, staffLijst, anthropic, magAi, codenaamVan, tierVan, keyVanCodenaam, lidstandVan, bankAfschrift }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/onderneming', bezit: { ondernemingen: 'lijst' } });
 
   /* De verkenningslaag: intake -> kansverkenning -> simulatie -> stress test ->
@@ -41,8 +41,8 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
   /* Alle deellagen worden in ./lagen.js opgebouwd -- dit bestand ging over de
      10 kB van het modulebeleid, en dat is de goede naad: daar de
      gereedschapskist, hier het object zelf. */
-  const { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie } =
-    require('./lagen')({ db, save, schoon, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi });
+  const { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie, gb } =
+    require('./lagen')({ db, save, schoon, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, bankAfschrift });
 
   const bak = () => {
     return eigen.bak('ondernemingen');
@@ -94,7 +94,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
   const { ondernemingVerkenning } = require("./verkenning")({ kans, sim, stress, plan, ondernemingBeeld });
 
   const draaiend = require('./draaiend')(
-    { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst, regie, wrv, boek, opr, mp },
+    { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst, regie, wrv, boek, opr, mp, gb },
     { save, ondernemingBeeld, ondernemingVerkenning });
 
   return Object.assign({

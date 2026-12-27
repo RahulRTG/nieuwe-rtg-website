@@ -80,7 +80,7 @@
   const heeftGebouw = () => heeftModule('gebouw');
   async function laadGebouwPda(){
     if (!heeftGebouw()) return;
-    try { pdGeb = await API.call('/supplier/gebouw', {}); } catch(e){ pdGeb = null; }
+    try { pdGeb = await API.call('/supplier/gebouw', {}); } catch(e){ pdGeb = null; return laadMislukt('#gebouwPdaWrap', 'card', e, laadGebouwPda); }
     renderGebouwPda();
   }
   function renderGebouwPda(){

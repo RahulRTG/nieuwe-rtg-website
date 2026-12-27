@@ -63,13 +63,13 @@ module.exports = (kern) => {
       soort: ['verkoop', 'dienst', 'huur'].includes(b.soort) ? b.soort : 'dienst',
       verkoperCode: req.supplier.code, verkoperNaam: req.supplier.name,
       koper: { naam: b.koperNaam }, regels, methode: b.methode || 'factuur'
-    }, b.codenaam);
+    }, b.codenaam, { actueel: () => req.zaakAuthority({ manager: true }) });
     if (r.error) return res.status(r.status || 400).json(r);
     res.json(Object.assign({ overzicht: facturatie.voorSupplier(req.supplier.code) }, r));
   });
   app.post('/api/supplier/facturen/ai', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = await facturatie.ai({ supplierCode: req.supplier.code, supplierNaam: req.supplier.name }, String(req.body.opdracht || ''), true);
+    const r = await facturatie.ai({ supplierCode: req.supplier.code, supplierNaam: req.supplier.name, actueel: () => req.zaakAuthority({ manager: true }) }, String(req.body.opdracht || ''), true);
     res.json(Object.assign({ overzicht: facturatie.voorSupplier(req.supplier.code) }, r));
   });
 };

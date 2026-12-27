@@ -18,14 +18,14 @@ const keten = require('../../lib/keten');
 const { isAiVrij } = require('../../lib/ai-vrij');
 const { toets } = require('./vorm');
 
-module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron, delivery: deliveryBron, financeOchtend }) => {
+module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, gastchats, gastToegang, pipeline: pipelineBron, delivery: deliveryBron, financeOchtend }) => {
   const journaal = require('./journaal')({ db, keten });
   const dossier = require('./dossier')({ db, save, schoon, journaal });
   const aanmelding = require('./aanmelding')({ db, save });
   /* De balie vraagt de ontvangers pas bij goedkeuren; de draaiboeken staan daarom
      na de balie en worden hier laat gebonden. */
-  let draaiboeken = null;
-  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal,
+  let draaiboeken = null, support = null;
+  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal, support: () => support,
     ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
   /* Een lokaal model mag de opzet van de agents herschrijven (./schrijver.js). */
   const schrijver = require('./schrijver')({ model, toets, aiVrij: () => isAiVrij() });
@@ -43,7 +43,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   /* De Support-afdeling (MARKETING.md par. 6.4): antwoorden op gastchats,
      het zaakpostvak en Werk OS-tickets. */
   const teampost = require('./teampost')({ db, save });
-  const support = require('./support')({ dossier, balie, bronnen: supportBron && Object.assign({}, supportBron,
+  support = require('./support')({ dossier, balie, bron: gastchats, toegang: gastToegang, bronnen: supportBron && Object.assign({}, supportBron,
     { teampost: (c) => { const k = teampost.koppeling(c); return k && supportBron.team ? supportBron.team(k.teamId) : []; } }) });
   /* De Pipeline-afdeling (MARKETING.md par. 6.2): offertes opvolgen, gesprek voorbereiden. */
   const pipeline = require('./pipeline')({ dossier, balie, bron: pipelineBron });

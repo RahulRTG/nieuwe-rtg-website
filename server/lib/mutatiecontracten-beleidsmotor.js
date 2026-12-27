@@ -97,10 +97,10 @@ const CONTRACTEN = {
   'POST /api/bedrijf/uitgave/maak': {
     mutatieId: 'bedrijf.uitgave.maak', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
     toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
-    waarom: 'zonder sleutel is een tweede oproep een tweede uitgave. Met idem bewaart de domeinschrijver een actor- en inhoudsgebonden bon; opdrachtkoppelingen eisen die sleutel',
-    bewijs: { gemeten: 'test/bedrijfuitgave.test.js: bestaande uitgavenroute. test/ondernemen-http.test.js: gelijktijdige herhaling, rechtenintrekking, functiescheiding en harde herstart', op: '2026-12-12' },
-    nagekeken: 'bedrijf/uitgave-indienen.js bewaart de bon op de uitgave binnen de duurzame commit. Alle drie generieke antwoordcaches worden omzeild voor actuele rechtencontrole',
-    afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+    waarom: 'Zonder domeinsleutel is een tweede oproep een tweede uitgave. De optionele idem wordt aan actor en inhoud gebonden; opdrachtkoppelingen eisen die sleutel. Dezelfde factuur/rekening wordt geweigerd.',
+    bewijs: { gemeten: 'Historische bronproeven: lokaal (2026-12-16) test/ondernemen-http.test.js en test/uitgave-beoordeling-http.test.js voor actuele rechten, dubbele factuur, exacte projectkoppeling en herstart; PR763 (2026-12-12) test/bedrijfuitgave.test.js en test/ondernemen-http.test.js voor herhaling, rechtenintrekking, functiescheiding en harde herstart. De gezamenlijke kandidaat is nog niet runtime-gemeten.', op: '2026-12-16' },
+    nagekeken: 'uitgave-indienen bindt de optionele sleutel aan actor en inhoud en controleert actuele rechten vóór herhaling; de duurzame requestcommit bewaart uitgave en domeinbon samen. Alle drie generieke antwoordcaches zijn uitgesloten.',
+    afgetekend: { door: 'Codex: bronintegratie van lokale en PR763-contracten; geen nieuwe productmeting of productie-goedkeuring', op: '2026-12-20' }
   },
   'POST /api/bedrijf/uitgaven': {
     mutatieId: 'bedrijf.uitgaven', herkomst: 'mens', semantiek: { klasse: 'idempotent' },

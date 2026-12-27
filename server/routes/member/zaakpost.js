@@ -6,15 +6,15 @@
    volgen is geen aanmelding.
 
    De codenaam komt uit de sessie, nooit uit het verzoek: een lid meldt alleen
-   zichzelf aan. Een gast heeft geen postvak en meldt zich dus niet aan. */
+   zichzelf aan. Een eigen account en codenaam zijn vereist, een betaalpas niet. */
 'use strict';
 
 module.exports = (kern) => {
-  const { app, auth, db, save, findSupplier, liveCodename } = kern; // en kern.rtmail voor de klikmelding
+  const { app, auth, db, save, findSupplier, liveCodename } = kern;
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
 
   const lid = (req, res) => {
-    if (req.session.tier === 'guest') { res.status(403).json({ error: 'Hiervoor heeft u een pas nodig.' }); return null; }
+    if (!req.session.account) { res.status(403).json({ error: 'Log in met uw eigen account om post van zaken te beheren.' }); return null; }
     const c = liveCodename(req.session);
     if (!c) { res.status(403).json({ error: 'Uw codenaam is niet te bepalen.' }); return null; }
     return c;

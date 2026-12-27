@@ -182,9 +182,16 @@ let pgBron = null;
    weggegooid. Een meter die het goede meet aan een leeggemaakt logboek, meldt
    een gat dat er niet is.
 
-   `leegMaken()` staat daarom bij de plek waar er echt gedraaid wordt. */
+   `leegMaken()` staat daarom bij de plek waar er echt gedraaid wordt.
+
+   EN DE MAP VAN HET JOURNAAL EN VAN DE DUURMETING MAAKT HIJ OOK. De server
+   (server/routelog.js) en de duurmeting (test/toetsnaam.js) slikken een
+   schrijffout, want een meting mag een toets nooit omgooien; een pad in een map
+   die er niet was, gaf zo een stil leeg journaal. De Slotsuite geeft elk been
+   een pad in een verse map van haar ronde (scripts/slotsuite.js). */
 function leegMaken() {
   try { fs.unlinkSync(journaal); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  for (const p of [journaal, duurpad]) fs.mkdirSync(path.dirname(p), { recursive: true });
 }
 
 /* HOE LANG EEN BESTAND MAG DUREN, EN WAAROM DAT NIET EEN GETAL IS.

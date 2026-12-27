@@ -18,7 +18,11 @@
 (function (w, d) {
   'use strict';
   if (w.RTGDs) return;
-  if (!d.documentElement.hasAttribute('data-ds')) return;
+  /* De leden-app is nog geen DS-scherm maar draagt wel deze Edge, als gast
+     (EDGE.md par. 15.2). /shared/edge/command-center.js laadt deze schil daar
+     pas als het lid binnen is. */
+  var gast = d.documentElement.hasAttribute('data-ds-edge-gast') && w.RTGEdgeGast;
+  if (!d.documentElement.hasAttribute('data-ds') && !gast) return;
   /* Ingebed (een blad van de werktafel, een iframe, ?embed=1): de buitenste
      schil heeft al een Edge en een kop; dit scherm tekent er dan geen tweede
      (EDGE.md, zelfde regel als rtg-edge-system.js). Vroeg gezet, zodat de kop
@@ -65,8 +69,38 @@
     try { return w.localStorage.getItem('rtg_member_token'); } catch (e) { return null; }
   }
 
-  /* RTGDs.hulp is voor de twee Edge-scripts hieronder, niet voor schermen. */
-  w.RTGDs = { versie: 1, token: token, hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
+  /* De weergave (Licht, Donker, RTG Bordeaux): een voorkeur van dit toestel,
+     hier in de <head> gezet zodat het scherm niet eerst licht opflitst. Zonder
+     keuze blijft het attribuut weg en geldt de standaard uit tokens.css. */
+  var WEERGAVEN = ['licht', 'donker', 'rtg'];
+  function weergave(kies) {
+    var v = kies;
+    try {
+      if (kies && WEERGAVEN.indexOf(kies) >= 0) w.localStorage.setItem('rtg_ds_weergave', kies);
+      else v = w.localStorage.getItem('rtg_ds_weergave');
+    } catch (e) {}
+    /* Bij een gast kleurt de keuze de Edge en het beginscherm; de rest van dat
+       document heeft nog zijn eigen weergave. */
+    var goed = WEERGAVEN.indexOf(v) >= 0;
+    if (goed) (gast ? d.querySelectorAll('.ds-edge--gast, .ds-begin') : [d.documentElement]).forEach(function (n) { n.setAttribute('data-ds-weergave', v); });
+    return goed ? v : (!gast && d.documentElement.getAttribute('data-ds-weergave')) || 'licht';
+  }
+  weergave();
+  /* Waar het lid mee bezig was: alleen pad en titel van de schermen in dit
+     tabblad, zodat de Edge ernaar terug kan vegen. Geen inhoud, geen query. */
+  function bezig() {
+    try { return JSON.parse(w.sessionStorage.getItem('rtg_ds_bezig') || '[]'); } catch (e) { return []; }
+  }
+  if (!gast) d.addEventListener('DOMContentLoaded', function () {
+    if (d.documentElement.classList.contains('ds-ingebed')) return;
+    var pad = w.location.pathname, lijst = bezig().filter(function (x) { return x && x.pad !== pad; });
+    lijst.unshift({ pad: pad, titel: String(d.title || pad).slice(0, 80) });
+    try { w.sessionStorage.setItem('rtg_ds_bezig', JSON.stringify(lijst.slice(0, 6))); } catch (e) {}
+  }, { once: true });
+
+  /* RTGDs.hulp is voor de Edge-scripts hieronder, niet voor schermen. */
+  w.RTGDs = { versie: 1, token: token, weergave: weergave, weergaven: WEERGAVEN, bezig: bezig, gast: gast,
+    hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
 
   /* De zoekknop in de kop opent de sprong (shared/sprong.js, door de server
      op elke pagina gezet): twee tikken naar elke functie (TIKKEN.md). */
@@ -93,4 +127,15 @@
   laadScript('/shared/edge/blikveld.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-modi.js');
+  /* De Edge als tweede scherm (EDGE.md par. 15), op elk DS-scherm
+     (eigenaarsbesluit 22 december 2026). Ingebed is er geen Edge. */
+  if (!d.documentElement.classList.contains('ds-ingebed')) {
+    laadScript('/ds/edge-context.js');
+    laadScript('/ds/edge-voet.js');
+    laadScript('/ds/edge-scherm.js');
+    laadScript('/ds/edge-nu.js');
+    /* In de leden-app bezit app-main de gesprekken al. */
+    if (!gast) { laadScript('/shared/stroom.js'); laadScript('/ds/edge-gesprek.js'); }
+    laadScript('/ds/edge-app.js');
+  }
 }(window, document));

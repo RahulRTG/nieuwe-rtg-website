@@ -95,26 +95,33 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  function offerteAkkoord(key, body) {
-    const o = lees().find(x => x.id === String((body || {}).id || '') && x.customerKey === key);
-    if (!o) return { status: 404, error: 'Offerte niet gevonden.' };
-    if (o.status !== 'aangeboden') return { status: 409, error: 'Deze offerte staat niet open voor akkoord (status: ' + o.status + ').' };
-    const s = findSupplier(o.supplierCode);
-    if (!s) return { status: 404, error: 'De zaak bestaat niet meer.' };
-    const boeking = {
-      ref: 'RTG-B-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
-      supplierCode: s.code, supplierName: s.name,
-      customerTier: o.customerTier, customerKey: o.customerKey, customerCodename: o.customerCodename,
-      service: { id: 'offerte-' + o.id, name: 'Offerte: ' + o.omschrijving.slice(0, 60), soort: 'dienst', duurMin: null },
-      price: o.prijs, wanneer: o.wens || null, note: 'Akkoord op offerte ' + o.id,
-      betaalMoment: 'achteraf', status: 'bevestigd', paid: false, at: nu()
-    };
-    boekingenVoegToe(boeking);
-    o.status = 'akkoord'; o.boekingRef = boeking.ref;
-    save();
-    notifySupplier(s.code, { icon: 'agenda', title: 'Offerte akkoord', body: o.customerCodename + ' ging akkoord met ' + o.id + '; de klus staat bevestigd (' + boeking.ref + ').' });
-    sseToSupplier(s.code, 'sync', { scope: 'orders' });
-    return { status: 200, ok: true, boeking };
+  async function offerteAkkoord(key, body, opties) {
+    const uit = await ctx.boekingsWerk(opties, (w, vind, agenda) => {
+      const o = w.vakOffertes.find(x => x.id === String(body?.id || '') && x.customerKey === key);
+      if (!o) return { status: 404, error: 'Offerte niet gevonden.' };
+      if (o.status !== 'aangeboden') return { status: 409, error: 'Deze offerte staat niet open voor akkoord (status: ' + o.status + ').' };
+      const s = vind(o.supplierCode);
+      if (!s) return { status: 404, error: 'De zaak bestaat niet meer.' };
+      const boeking = {
+        ref: 'RTG-B-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+        supplierCode: s.code, supplierName: s.name,
+        customerTier: o.customerTier, customerKey: o.customerKey, customerCodename: o.customerCodename,
+        service: { id: 'offerte-' + o.id, name: 'Offerte: ' + o.omschrijving.slice(0, 60), soort: 'dienst', duurMin: null },
+        price: o.prijs, wanneer: o.wens || null, note: 'Akkoord op offerte ' + o.id,
+        betaalMoment: 'achteraf', status: 'bevestigd', paid: false, at: nu()
+      };
+      const vrij = agenda.controleerActivatie(boeking);
+      if (vrij.error) return vrij;
+      w.boekingen.unshift(boeking);
+      o.status = 'akkoord'; o.boekingRef = boeking.ref;
+      return { status: 200, ok: true, boeking, offerteId: o.id };
+    }, { vakOffertes: 'lijst' });
+    if (uit.error) return uit;
+    const b = uit.boeking;
+    notifySupplier(b.supplierCode, { icon: 'agenda', title: 'Offerte akkoord',
+      body: b.customerCodename + ' ging akkoord met ' + uit.offerteId + '; de klus staat bevestigd (' + b.ref + ').' });
+    sseToSupplier(b.supplierCode, 'sync', { scope: 'orders' });
+    return { status: 200, ok: true, boeking: b };
   }
 
   function offerteIntrek(key, body) {

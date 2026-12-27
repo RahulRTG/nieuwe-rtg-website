@@ -6,9 +6,10 @@
 'use strict';
 
 const { maakSleutel } = require('../../db/economische-identiteit');
+const { bevestigdeBoeking } = require('./betaalbewijs');
 
 module.exports = (ctx) => {
-  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartBetaald, kaartMet, codenaamVan, lucht, opslag, pay, save, nu } = ctx;
+  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
   const idemVan = (r, d) => 'hr:' + r.id + ':' + d.id;
   const order = (session, r, d, meer) => lucht().orderMaak(session, codenaamVan(session.key),
     Object.assign({ id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, kenmerk: d.kenmerk, bron: d.bron, idem: idemVan(r, d) }, meer));
@@ -17,7 +18,7 @@ module.exports = (ctx) => {
   const vast = (soort, ref, prijs) => ({ ok: true, vast: Object.assign({ ref, bron: soort + ':' + ref }, prijs == null ? {} : { prijs }) });
   /* Een rit die al los is, telt niet: wie terugkeert naar een eerdere vlucht
      krijgt een nieuwe rit en niet de geannuleerde. */
-  const ritMetMerk = merk => opslag.bak('mobOpdrachten').find(o => o.heelReis === merk && o.status !== 'geannuleerd') || null;
+  const ritMetMerk = merk => opslag.lees('mobOpdrachten').find(o => o.heelReis === merk && o.status !== 'geannuleerd') || null;
 
   function ritMaak(session, r, d, punten, vertrekAt) {
     const merk = r.id + ':' + d.id + ':' + vertrekAt, al = ritMetMerk(merk);
@@ -40,11 +41,12 @@ module.exports = (ctx) => {
     async taxi(session, r, d, punten) { return ritMaak(session, r, d, punten, d.vertrekAt); },
     async kaartje(session, r, d) {
       const uit = await kaartKoop(session, { vervoerder: d.vervoerder, lijnId: d.lijnId, van: d.halteVan, naar: d.halteNaar,
-        product: 'enkel', idem: idemVan(r, d) }, { vanaf: d.vertrekAt, prijs: d.prijs });
+        product: 'enkel', idem: idemVan(r, d) }, { vanaf: d.vertrekAt, prijs: d.prijs, stil: true });
       return uit.error ? uit : vast('kaartje', uit.kaartje.id, uit.kaartje.prijs);
     }
   };
 
+  const onbevestigd = () => ({ status: 503, error: 'De terugbetaling is niet bevestigd; rond dezelfde reis opnieuw af.' });
   const LAAT_LOS = {
     async vlucht(session, r, d) {
       const w = { soort: 'annuleer', idem: 'terug:' + idemVan(r, d) };
@@ -55,31 +57,44 @@ module.exports = (ctx) => {
       return lucht().orderWijzig(session, d.ref, Object.assign(w, { versie: v.voorstel.versie, verschil: v.voorstel.verschil, kenmerk: v.voorstel.kenmerk,
         bijkomend: v.voorstel.gevolgen.bijkomend }));
     },
+    /* EEN RIT DIE ER NIET IS, IS ER NOOIT GEKOMEN. Op PostgreSQL ligt een rit pas vast
+       samen met `geboekt` (./heelreis, rondAf). Viel de server ervoor om, dan bestaat hij
+       nergens: er komt geen chauffeur en er is niets betaald. */
     async taxi(session, r, d) {
       const o = opdrachtMet(d.ref);
       return !o || o.status === 'geannuleerd' ? { ok: true } : opdrachtAnnuleer(d.ref, 'systeem', 'de hele reis ging niet door');
     },
-    /* Geld terug voor een kaartje uit een boeking die niet doorging. HET GELD
-       LIGT EERDER VAST DAN HET KAARTJE (./heelreis, rondAf): na een uitval kan er
-       betaald zijn zonder dat het kaartje er is. Daarom telt wat de REIS weet: wie
-       betaalde, aan wie en hoeveel, min wat hij na een storing al terugkreeg. De
-       sleutel hangt aan de aankoop, dus een herhaling boekt niets. */
+    /* Geld terug voor een kaartje uit een boeking die niet doorging. Na een uitval kan er
+       betaald zijn zonder dat het kaartje er is; dan is de aankoop gestaakt (ZOEK, hieronder)
+       en telt wat de REIS weet: wie betaalde, aan wie en hoeveel. Wat hij na een storing al
+       terugkreeg gaat eraf. De sleutel hangt aan de aankoop, dus een herhaling boekt niets,
+       en alleen de boeking zelf is bewijs dat het geld terug is.
+       Is er geen kaartje en geen gestaakte aankoop, dan klopt er iets niet: dan blijft het
+       openstaan. Spreken het kaartje en de reis elkaar tegen, dan ook. */
     async kaartje(session, r, d) {
-      const k = kaartMet(d.ref), al = (k && k.terugbetaald) || { centen: 0 };
+      const dicht = kaartGestaakt(d.ref), k = dicht ? null : kaartMet(d.ref), al = (k && k.terugbetaald) || { centen: 0 };
+      if (!k && !dicht) return { status: 503, error: 'Het geboekte reisonderdeel is niet teruggevonden. Probeer het herstel later opnieuw.' };
       if (al.volledig) return { ok: true };
-      const centen = d.prijs - al.centen;
-      const b = await pay.boekAsync({ van: 'partner:' + d.vervoerder, naar: 'lid:' + r.codenaam, centen, soort: 'ovteruggave',
+      const klopt = x => x.vervoerder === d.vervoerder && x.codenaam === r.codenaam && x.prijs === d.prijs;
+      if (k && !klopt(k)) return { status: 409, error: 'Het kaartje hoort niet meer bij deze reis.' };
+      const beweging = { van: 'partner:' + d.vervoerder, naar: 'lid:' + r.codenaam, centen: d.prijs - al.centen, soort: 'ovteruggave',
         oms: 'Teruggave · de hele reis ging niet door', ref: 'heelreis/' + d.ref,
-        economischeSleutel: maakSleutel('pay-handeling', ['ovteruggave', 'heelreis', d.ref]) });
-      if (b.error) return b;
-      if (k) { k.terugbetaald = { at: nu(), centen: d.prijs, laatste: centen, storing: null, soort: 'heelreis', volledig: true }; save(); }
-      return { ok: true };
+        economischeSleutel: maakSleutel('pay-handeling', ['ovteruggave', 'heelreis', d.ref]) };
+      let b;
+      try { b = await pay.boekAsync(beweging); } catch (_) { return onbevestigd(); }
+      if (b?.error && b.ok !== true && !b.boeking) return b;
+      const bewijs = bevestigdeBoeking(b, beweging);
+      if (!bewijs) return onbevestigd();
+      const terug = { at: bewijs.at, centen: d.prijs, laatste: beweging.centen, storing: null, soort: 'heelreis', volledig: true, boekingRef: bewijs.id };
+      return !k || await kaartTerug(d.ref, klopt, terug) ? { ok: true } : onbevestigd();
     }
   };
 
   /* NA EEN UITVAL: IS HET ER? Vragen, en niets maken: opruimen mag geen order,
      geen rit en geen aankoop opleveren. `niets` betekent bewezen afwezig; elke
-     andere fout betekent dat we het niet weten, en dan blijft het openstaan. */
+     andere uitkomst betekent dat we het niet weten, en dan blijft het openstaan.
+     Een kaartaankoop gaat eerst dicht: anders kan er na "niet betaald" nog een
+     kaartje uit komen (./kaartherstel). */
   const NIETS = { niets: true };
   const ZOEK = {
     async vlucht(session, r, d) {
@@ -91,8 +106,8 @@ module.exports = (ctx) => {
       return o ? vast('rit', o.ref, o.prijs) : NIETS;
     },
     async kaartje(session, r, d) {
-      const b = await kaartBetaald({ codenaam: r.codenaam, vervoerder: d.vervoerder, centen: d.prijs, idem: idemVan(r, d) });
-      return b.ok ? vast('kaartje', b.id, d.prijs) : b.onbekend ? NIETS : b;
+      const b = await kaartStaak({ codenaam: r.codenaam, vervoerder: d.vervoerder, centen: d.prijs, idem: idemVan(r, d) });
+      return b.ok ? vast('kaartje', b.id, b.prijs) : b.onbekend ? NIETS : b;
     }
   };
   return { heelStap: { ritMaak, zoek: (s, r, d) => ZOEK[d.soort](s, r, d), legVast: (s, r, d, p) => LEG_VAST[d.soort](s, r, d, p), laatLos: (s, r, d) => LAAT_LOS[d.soort](s, r, d) } };

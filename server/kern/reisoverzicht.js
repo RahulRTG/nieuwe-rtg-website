@@ -36,7 +36,7 @@ const tafel = r => (tegenvoorstelVerlopen(r) ? Object.assign({}, r, { status: 'g
 function maakReisoverzicht({ kern }) {
   const zaak = code => (kern.db.data.suppliers || []).find(s => s.code === code) || {};
   const rij = (soort, x, meer) => Object.assign({ soort, id: x.id || x.ref, status: x.status, stand: NAAM[x.status] || x.status, signaal: signaal(x.status),
-    wie: x.supplierName, code: x.supplierCode, stad: zaak(x.supplierCode).city || null, vervangt: x.vervangt || null, bron: soort + ':' + (x.id || x.ref), uitleg: null }, meer);
+    wie: x.supplierName, code: x.supplierCode, stad: zaak(x.supplierCode).city || null, vervangt: x.vervangt || null, bron: { soort, id: x.id || x.ref, beschikbaar: true }, uitleg: null }, meer);
 
   const BRON = {
     verblijven: key => kern.mijnVerblijven(key).map(v => rij('verblijf', v, { titel: v.roomName, datum: v.aankomst, tot: v.vertrek, bedrag: cent(v.totaal), personen: v.personen,
@@ -62,7 +62,7 @@ function maakReisoverzicht({ kern }) {
     try { return h ? h.anders(key, x.id) : []; } catch (e) { return []; }
   }
   const vervoerRij = d => ({ soort: d.soort, id: d.id, titel: d.titel + (d.van ? ' · ' + d.van + ' → ' + d.naar : ''), at: d.vertrekAt, stand: d.stand, signaal: d.past ? d.signaal : 'let-op',
-    wie: d.wie ? zaak(d.wie).name || d.wie : null, bedrag: d.soort === 'zelf' && !d.betaling ? 0 : d.prijs, bron: d.bron || null, betaald: d.betaald, betaling: d.betaling || null, terug: d.terug || null, uitleg: d.uitleg || null, anders: [] });
+    code: d.code || null, wie: d.code ? zaak(d.code).name || d.wie : d.wie || null, bedrag: d.soort === 'zelf' && !d.betaling ? 0 : d.prijs, bron: d.bron || null, betaald: d.betaald, betaling: d.betaling || null, terug: d.terug || null, uitleg: d.uitleg || null, anders: [] });
 
   const stadVan = p => (kern.lucht.stadVan ? kern.lucht.stadVan(p) : p);
   const langs = (o, x) => overstappen(o).filter(s => plaats(stadVan(s.s.plaats)) === plaats(x.stad));
@@ -105,7 +105,7 @@ function maakReisoverzicht({ kern }) {
         .concat(overstapRijen(o, h, goed, stadVan));
       const mee = diensten.filter(d => d.telt !== false), tel = s => diensten.filter(d => d.signaal === s).length, som = v => mee.reduce((n, d) => n + (d[v] || 0), 0);
       return { reisnummer: reisnummerVan(o.id), orderId: o.id, bestemming: o.vlucht.bestemming, datum: o.vlucht.datum, diensten,
-        tel: { vast: tel('vast'), wacht: tel('wacht'), letOp: tel('let-op'), zelf: tel('zelf') }, bedrag: som('bedrag'), betaald: som('betaald'), zonderBedrag: mee.filter(d => d.bedrag == null || d.rest).length,
+        tel: { vast: tel('vast'), wacht: tel('wacht'), letOp: tel('let-op'), zelf: tel('zelf') }, bedrag: som('bedrag'), betaald: som('betaald'), betalingOnbekend: diensten.some(d => d.betaald === null), zonderBedrag: mee.filter(d => d.bedrag == null || d.rest).length,
         heel: h ? { id: h.id, pastNiet: h.pastNiet } : null };
     });
     return { ok: true, reizen, open: heel.filter(r => r.status !== 'geboekt').map(r => ({ id: r.id, titel: r.titel, uitleg: r.uitleg, pastNiet: r.pastNiet })), stil };

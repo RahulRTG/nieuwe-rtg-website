@@ -227,9 +227,9 @@ function main() {
     return 0;
   }
 
-  if (!oud || !oud.gemeten || oud.gemeten.veldenZonderHuis == null) {
-    console.log('\n  Nog geen stand. Leg hem vast met --vastleggen.');
-    return 0;
+  if (!Number.isSafeInteger(oud?.gemeten?.veldenZonderHuis) || oud.gemeten.veldenZonderHuis < 0) {
+    console.log('\n  ENVELOP.json mist de gemeten basis: geen stand om mee te vergelijken.');
+    return 2;
   }
   if (nu.dakloos.length > oud.gemeten.veldenZonderHuis) {
     console.log('\n  ZAKT: daklozen ' + oud.gemeten.veldenZonderHuis + ' -> ' + nu.dakloos.length + '.');

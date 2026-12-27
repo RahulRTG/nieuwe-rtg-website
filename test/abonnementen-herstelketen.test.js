@@ -44,13 +44,13 @@ test('dezelfde contractmotor rekent 11,5 maand voor jaarbetaling en bewaart de t
   await f.service.betaal(1, { contractId: id }); f.bevestig(); await f.service.herstel(1, { contractId: id });
   const c = f.db.data.contracten[0];
   const motor = require('../server/kern/commercie/contract').maakContracten({ db: f.db, save() {}, nu: () => f.stand.at });
-  assert.equal(termijn(c, 1).brutoCenten, 287500);
-  assert.equal(motor.verplichtingOp(c, c.startAt).brutoCenten, 287500);
+  assert.equal(termijn(c, 1).brutoCenten, 74750);
+  assert.equal(motor.verplichtingOp(c, c.startAt).brutoCenten, 74750);
   assert.equal(motor.termijnenTussen(c, c.startAt, c.prijsVastTot).length, 1);
   const g = keten(), maand = await g.getekend();
   await g.service.betaal(1, { contractId: maand }); g.bevestig(); await g.service.herstel(1, { contractId: maand });
   const m = require('../server/kern/commercie/contract').maakContracten({ db: g.db, save() {} });
   const mc = g.db.data.contracten[0];
   assert.equal(m.termijnenTussen(mc, mc.startAt, mc.prijsVastTot).length, 12);
-  assert.equal(m.termijnenTussen(mc, '2026-12-13T10:00:00.000Z', mc.prijsVastTot).reduce((s, t) => s + t.brutoCenten, 0), 275000);
+  assert.equal(m.termijnenTussen(mc, '2026-12-13T10:00:00.000Z', mc.prijsVastTot).reduce((s, t) => s + t.brutoCenten, 0), 71500);
 });

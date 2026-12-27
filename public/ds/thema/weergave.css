@@ -1,0 +1,40 @@
+/* De drie weergaven (ONTWERPSYSTEEM.md par. 9, mockups "Drie modi"): Licht is
+   de standaard uit tokens.css, Donker en RTG Bordeaux verzetten alleen de
+   themabare tokens. De keuze staat als data-ds-weergave op <html> (of op een
+   kader), en wint van een wereldthema omdat een weergave over het hele vlak
+   gaat en een wereld over het accent. Geen kleurwaarde hier: alleen bestaande
+   primitieven uit tokens.css. */
+@layer rtg.thema {
+  [data-ds-weergave="donker"],
+  [data-ds-weergave="donker"][data-rtg-world],
+  [data-ds-weergave="donker"] [data-rtg-world] {
+    --ds-grond: var(--ds-p-zwart);
+    --ds-oppervlak: var(--ds-editorial-dark-strong);
+    --ds-oppervlak-sterk: var(--ds-p-public-card);
+    --ds-oppervlak-zacht: var(--ds-p-public-card);
+    --ds-inkt: var(--ds-p-ivoor-licht);
+    --ds-inkt-zacht: var(--ds-editorial-dark-muted);
+    --ds-lijnkleur: var(--ds-p-glasrand);
+    --ds-accent: var(--ds-p-public-accent);
+    --ds-accent-hover: var(--ds-p-champagne-licht);
+    --ds-accent-inkt: var(--ds-p-zwart);
+    --ds-metaal: var(--ds-p-champagne);
+    --ds-focus: var(--ds-p-champagne-licht);
+  }
+  [data-ds-weergave="rtg"],
+  [data-ds-weergave="rtg"][data-rtg-world],
+  [data-ds-weergave="rtg"] [data-rtg-world] {
+    --ds-grond: var(--ds-p-wijn);
+    --ds-oppervlak: var(--ds-p-wijn-hover);
+    --ds-oppervlak-sterk: var(--ds-p-wijn-hover);
+    --ds-oppervlak-zacht: var(--ds-p-wijn-hover);
+    --ds-inkt: var(--ds-p-ivoor-licht);
+    --ds-inkt-zacht: var(--ds-editorial-dark-muted);
+    --ds-lijnkleur: var(--ds-p-glasrand);
+    --ds-accent: var(--ds-p-public-accent);
+    --ds-accent-hover: var(--ds-p-champagne-licht);
+    --ds-accent-inkt: var(--ds-p-zwart);
+    --ds-metaal: var(--ds-p-champagne);
+    --ds-focus: var(--ds-p-champagne-licht);
+  }
+}

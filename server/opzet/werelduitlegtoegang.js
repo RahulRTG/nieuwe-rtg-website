@@ -4,7 +4,7 @@
 const dienst = require('./dienstlezing');
 module.exports = bronnen => Object.freeze({
   geldLid: Object.freeze({
-    geldbeleid: dienst(bronnen.geldbeleid, ["grensWeg","grensZet","grenzen","log","potReserveer","potWeg","potZet","potten","regelWeg","regelZet","regels","vast"]),
+    geldbeleid: dienst(bronnen.geldbeleid, ["grensWeg","grensZet","grenzen","log","potReserveer","potWeg","potZet","potten","regelVooruitblik","regelWeg","regelZet","regels","vast","verifieerLog"]),
     geldgraaf: dienst(bronnen.geldgraaf, ["cockpit"])
   }),
   geldUitleg: Object.freeze({

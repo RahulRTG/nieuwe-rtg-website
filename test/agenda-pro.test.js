@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
 let srv, base, lidA, lidB, codeB, codeA;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-agenda-'));
@@ -23,7 +23,11 @@ async function lid() {
   const u = (Date.now() + (++seq)).toString().slice(-8);
   const reg = await api('/api/auth/register', { name: 'Agendalid ' + seq, email: 'ag' + u + '@x.nl',
     phone: '06' + u, password: 'geheim123', geboortedatum: '1990-05-05', geslacht: 'v', tier: 'rtg', pasApp: 'rtg' });
+  assert.equal(reg.status, 200);
+  assert.equal(reg.body.state.user.tier, 'guest', 'een registratie verleent zelf geen betaalde pas');
+  maakBetaaldRtgTestaccount(TMP, 'ag' + u + '@x.nl');
   const st = await api('/api/state', {}, reg.body.token);
+  assert.equal(st.status, 200);
   return { token: reg.body.token, codenaam: st.body.state.user.codename };
 }
 
@@ -110,17 +114,40 @@ test('4. ICS-export: RRULE voor herhalingen, VALARM voor herinneringen, geen ech
 });
 
 test('5. de ecosysteem-laag: een RTG-boeking verschijnt alleen-lezen met bronlabel', async () => {
-  // een boeking bij een demo-zaak; welke dienst maakt niet uit, als hij maar
-  // een moment heeft. We prikken hem daarna in de agenda-bereik-laag.
+  // Een echte toekomstige boeking op een gepubliceerd tijdvak. De vaste
+  // kalenderdatums hierboven toetsen herhaling; hier bezit de zaak het uur.
   const cat = await api('/api/suppliers', {}, lidA);
+  assert.equal(cat.status, 200);
   const zaak = (cat.body.suppliers || []).find(s => (s.services || []).length);
-  if (!zaak) return; // geen demozaak met diensten in deze omgeving: niets te toetsen
+  assert.ok(zaak, 'de seed hoort een dienstenzaak te leveren; zonder boeking bewijst de proef niets');
+  const roster = await api('/api/supplier/roster', { code: zaak.code });
+  assert.equal(roster.status, 200);
+  const manager = (roster.body.staff || []).find(x => x.role === 'manager');
+  assert.ok(manager);
+  const login = await api('/api/supplier/login', { code: zaak.code, staffId: manager.id, pin: '1234' });
+  assert.equal(login.status, 200); assert.ok(login.body.token);
+  const uren = await api('/api/supplier/vak/uren-zet', {
+    dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '18:00', capaciteit: 1
+  }, login.body.token);
+  assert.equal(uren.status, 200);
+  const datum = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const slots = await api('/api/booking/slots', { supplierCode: zaak.code, serviceId: zaak.services[0].id,
+    date: datum }, lidA);
+  assert.equal(slots.status, 200); assert.ok(slots.body.tijden.length);
+  const tijd = slots.body.tijden[0];
   const b = await api('/api/booking/request', { supplierCode: zaak.code, serviceId: zaak.services[0].id,
-    date: '2026-11-05', time: '14:00' }, lidA);
-  if (b.status !== 200) return; // boeken kan dicht staan; dat toetst een andere test
-  const r = await api('/api/agenda/bereik', { van: '2026-11-01', tot: '2026-11-30' }, lidA);
-  const eco = (r.body.ecosysteem || []).find(x => x.datum === '2026-11-05');
+    date: datum, time: tijd }, lidA);
+  assert.equal(b.status, 200, 'de boeking moet werkelijk zijn aangelegd');
+  const voor = await api('/api/bookings/mine', {}, lidA);
+  assert.equal(voor.status, 200);
+  const r = await api('/api/agenda/bereik', { van: datum, tot: datum }, lidA);
+  assert.equal(r.status, 200);
+  const eco = (r.body.ecosysteem || []).find(x => x.ref === b.body.boeking.ref);
   assert.ok(eco, 'de boeking staat in de agenda-laag');
   assert.equal(eco.bron, 'boeking');
-  assert.equal(eco.tijd, '14:00');
+  assert.equal(eco.datum, datum);
+  assert.equal(eco.tijd, tijd);
+  const na = await api('/api/bookings/mine', {}, lidA);
+  assert.equal(na.status, 200);
+  assert.deepEqual(na.body, voor.body, 'de agenda leest de boeking zonder haar te herschrijven');
 });

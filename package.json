@@ -98,6 +98,10 @@
     "menselijkeuitvoering:controle": "node scripts/menselijkeuitvoering.js --controle",
     "railvergelijk": "node scripts/railvergelijk.js",
     "railvergelijk:controle": "node scripts/railvergelijk.js --controle",
+    "finetune:genereer": "node scripts/finetune/genereer.js",
+    "finetune:keur": "node scripts/finetune/keur.js",
+    "finetune:exporteer": "node scripts/finetune/exporteer.js",
+    "finetune:vergelijk": "node scripts/finetune/vergelijk.js",
     "vindbaar:controle": "node scripts/vindbaar.js --controle",
     "beproeving:mega": "node --max-old-space-size=8192 scripts/beproeving.js",
     "slotsuite": "node scripts/slotsuite.js",
@@ -118,6 +122,7 @@
     "pr:ready": "node scripts/pr-ready.js",
     "pr:ready:voorbereiding": "node scripts/pr-ready.js --voorbereiding",
     "pr:ready:plan": "node scripts/pr-ready.js --dry-run",
+    "hooks:install": "node scripts/hooks-install.js",
     "evidence:control": "node scripts/evidence-control.js build",
     "evidence:control:verify": "node scripts/evidence-control.js verify",
     "evidence:calibrate": "node scripts/evidence-calibration.js",
@@ -145,6 +150,10 @@
     "bron:bewijs": "node scripts/bron-release-bewijs.js",
     "release:controle": "node scripts/release-bewijs.js --controle",
     "release:gate": "node scripts/release-gate.js",
+    "securityos": "node scripts/securityos.js --toets",
+    "securityos:inventaris": "node scripts/securityos.js --inventaris",
+    "securityos:controle": "node scripts/securityos.js --controle",
+    "securityos:vrijgave": "node scripts/securityos.js --vrijgave",
     "sbom": "node scripts/imageherkomst.js --sbom",
     "imageherkomst": "node scripts/imageherkomst.js --binden",
     "imageherkomst:controle": "node scripts/imageherkomst.js --controle",
@@ -561,7 +570,7 @@
     "bezorgproef": "node scripts/bezorgproef.js"
   },
   "devDependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.1"
   },
   "bin": {
     "rtg": "scripts/rtg.js"

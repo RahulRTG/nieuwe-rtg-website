@@ -14,6 +14,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const melding = require('./lib/meldingstub');
 const crypto = require('node:crypto');
 const { maakLuchthaven } = require('../server/kern/luchthaven');
 const V = require('../server/kern/luchthaven/verbinding');
@@ -30,7 +31,7 @@ function wereld() {
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => { if (w.stuk != null && w.stuk-- <= 0) throw new Error('opslag weg'); const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; }));
   const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie, crypto, visumtaakVan: () => null,
     kern: () => ({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) }, agenda: { lijst: () => [] }, reiswijzer: () => ({ status: 404 }),
-      notify: (key, m) => { if (key === w.doof) throw new Error('geen toestel'); berichten.push([key, m.title, m.body]); }, mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }) });
+      notify: melding((key, m) => berichten.push([key, m.title, m.body]), key => { if (key === w.doof) throw new Error('de berichten zijn niet bewaard'); }), mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }) });
   const goed = r => { assert.ok(r.ok, JSON.stringify(r)); return r; }, vlucht = id => db.data.luchthaven.vluchten.find(v => v.id === id);
   const op = async (soort, nummer, plaats, d, tijd, minuten, m) => { const thuis = soort === 'aankomst', v = goed(lucht.vluchtMaak('t', { nummer, soort, bestemming: thuis ? 'RTG Airport' : plaats, datum: dag(d), tijd })).vlucht;
     goed(await lucht.verkoopZet('t', v.id, Object.assign({ stoelen: 50, prijs: 10000, [thuis ? 'vertrek' : 'aankomst']: plek(plaats, { plaats, minuten }) }, m))); return v.id; };
@@ -172,11 +173,13 @@ test('heen en terug hebben elk hun eigen bericht, en een oude lijst van berichte
   w.goed(await w.lucht.vluchtStatus('t', terug, 'geannuleerd')); w.goed(await w.lucht.vluchtStatus('t', heen, 'geannuleerd')); assert.deepEqual(w.titels().slice(2), [WEG, WEG], 'elke richting een keer');
 });
 
-test('lukt het bericht niet, dan staat de vertraging er en zegt RTG dat; en een toestel houdt de rest niet tegen', async () => {
+test('lukt het bericht niet, dan staat de vertraging er en zegt RTG dat; de volgende keer hoort iedereen het alsnog, een keer', async () => {
   const w = wereld(), E = { airline: 'Een' }, a = await w.weg('H1', 'Parijs', 5, '08:00', 90, E), b = await w.tussen('H2', 'Parijs', 'Oslo', 5, '11:00', 120, E); await w.maak('x', a + '+' + b, 20000); await w.maak('y', a + '+' + b, 20000);
   w.stuk = 1; const r = await w.later(a, 60); assert.deepEqual([r.ok, r.gemeld, r.vlucht.tijd, r.vlucht.vertraging.minuten], [true, false, '09:00', 60], 'geen fout: dan zou de leiding het nog eens doen'); assert.deepEqual(w.titels(), []);
   w.stuk = 0; await assert.rejects(w.later(a, 30), /opslag weg/); w.stuk = null; assert.deepEqual([w.vlucht(a).tijd, w.vlucht(a).vertraging.minuten], ['09:00', 60], 'lukt de vertraging zelf niet, dan staat er niets halfs');
-  w.doof = 'x'; const na = await w.later(a, 5); assert.equal(na.gemeld, true); assert.deepEqual(w.berichten.map(x => x.slice(0, 2)), [['y', KORT]]);
+  w.doof = 'y'; const half = await w.later(a, 5); assert.deepEqual([half.ok, half.gemeld, half.vlucht.vertraging.minuten, w.titels()], [true, false, 65, []], 'de berichten horen bij elkaar: niet de een wel en de ander niet');
+  w.doof = null; const na = await w.later(a, 5); assert.equal(na.gemeld, true); assert.deepEqual(w.berichten.map(x => x.slice(0, 2)).sort(), [['x', KORT], ['y', KORT]]);
+  assert.equal((await w.later(a, 5)).gemeld, true); assert.equal(w.berichten.length, 2, 'en niemand twee keer');
 });
 
 test('ingelopen vertraging gaat er weer af, nooit voorbij de geplande tijd, ook over middernacht', async () => {

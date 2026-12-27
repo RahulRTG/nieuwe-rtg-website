@@ -53,6 +53,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  voorbereiding:
+    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: wacht
   runtime:
     name: Grondwacht (Node-EOL, versie-eenheid, vlaggen)
     if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
@@ -84,6 +90,7 @@ jobs:
           retention-days: 90
 
   browser:
+    needs: voorbereiding
     name: Browsercanary (schermronde zonder dat er gepusht is)
     if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

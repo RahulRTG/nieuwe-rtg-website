@@ -31,11 +31,15 @@ const CONTRACTEN = {
   'POST /api/rtf/eigen-gezin/sessie': {
     mutatieId: 'foundation.eigengezin.sessie', herkomst: 'mens',
     semantiek: { klasse: 'nietHerhaalbaar' }, toegang: LID, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
-    waarom: 'Elke oproep opent een NIEUWE 128-bit gezinssessie (gezinstoken.geef), net als inloggen. Een herhaling ' +
+    waarom: 'Zonder doel opent elke geldige oproep een NIEUWE 128-bit gezinssessie (gezinstoken.geef), net als inloggen. Een herhaling ' +
       'die de vorige teruggaf zou een geheim uit een cache heronthullen; daarom staat de route in ' +
-      'lib/eenmalig-geheim-routes.js. De eerdere sessie blijft geldig tot verval of intrekken.',
-    bewijs: gemeten('twee keer 200 met twee verschillende sessies, en de eerste opende daarna nog steeds het gezin.'),
-    afgetekend: AF
+      'lib/eenmalig-geheim-routes.js. De eerdere sessie blijft geldig tot verval of intrekken. ' +
+      'Met doel steun-historie-v1 begint eerst een account/sessie/profielgebonden passkeyceremonie; ' +
+      'alleen de eenmalige geldige afronding geeft eigen bewijs. Herhalen van die afronding geeft 401, geen nieuw geheim.',
+    bewijs: { op:'2026-12-16', gemeten:'test/gezinseigenaar.test.js toets 9 draagt de gewone sessieuitgifte. ' +
+      'test/gezin-eigen-authenticatie.test.js bewijst echte passkeyuitgifte, eenmalige afronding, actuele account- en ' +
+      'credentialbinding en atomische teller/sessie-opslag met COW en rollback. Geen volledige PG-clusterkwalificatie.' },
+    afgetekend: { door:'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op:'2026-12-16' }
   },
   'POST /api/rtf/eigen-gezin/koppel': {
     mutatieId: 'foundation.eigengezin.meenemen', herkomst: 'mens',

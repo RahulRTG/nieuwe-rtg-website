@@ -9,6 +9,10 @@ for (const p of ['beeld', 'inrichten', 'aanbod', 'vraag', 'stap', 'delen', 'leve
 for (const p of ['beeld','besluit']) SLEUTELS['POST /api/werk-leverancier/'+p] = p === 'beeld' ? { leest:true } : { zelfdeVerzoek:true };
 SLEUTELS['POST /api/werk-gast/betaling/start'] = { zelfdeVerzoek:true };
 SLEUTELS['POST /api/werk-gast/betaling/status'] = { zelfdeVerzoek:true };
+SLEUTELS['POST /api/bedrijf/ondernemen/grootboek/beeld'] = { leest: true };
+for (const pad of ['/api/bedrijf/ondernemen', '/api/bedrijf/ondernemen/scenario', '/api/bedrijf/uitgave/beoordeling'])
+  SLEUTELS['POST ' + pad] = { leest: true };
+SLEUTELS['POST /api/bedrijf/uitgave/goedkeuring/intrekken'] = { velden: ['idem'] };
 module.exports = { SLEUTELS };
 for (const p of ['voorbeeld', 'beeld', 'pdf', 'boek', 'afwikkelen'])
   SLEUTELS['POST /api/bedrijf/ondernemen/factuur/' + p] = ['boek', 'afwikkelen'].includes(p) ? { velden: ['idem'] } : { leest: true };

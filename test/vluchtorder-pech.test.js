@@ -30,6 +30,7 @@ const teller = { binnen: false, zoek: 0, inTransactie: 0 }, echteZoek = Z.zoek;
 Z.zoek = (...a) => { teller.zoek++; if (teller.binnen) teller.inTransactie++; return echteZoek(...a); };
 const V = require('../server/kern/luchthaven/verbinding');
 const { maakLuchthaven } = require('../server/kern/luchthaven');
+const melding = require('./lib/meldingstub');
 
 const klok = iso => test.mock.timers.setTime(Date.parse(iso));
 test.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-03-01T09:00:00Z') });
@@ -51,7 +52,7 @@ function wereld(extra) {
   const alsPostgres = () => { vast = structuredClone(db.data); return naam => vast[naam]; };
   const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie, crypto, visumtaakVan: () => null,
     kern: () => Object.assign({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) }, agenda: { lijst: () => [] }, reiswijzer: () => ({ status: 404 }),
-      notify: (key, m) => berichten.push(m.title), mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }, extra) });
+      notify: melding((key, m) => berichten.push(m.title)), mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }, extra) });
   const goed = r => { assert.ok(r.ok, JSON.stringify(r)); return r; };
   const zet = (id, m) => lucht.verkoopZet('t', id, Object.assign({ stoelen: 50, prijs: 10000 }, m)).then(goed);
   const weg = async (nummer, naar, tijd, minuten, m, datum = D) => { const v = goed(lucht.vluchtMaak('t', { nummer, bestemming: naar, datum, tijd })).vlucht; await zet(v.id, Object.assign({ aankomst: plek(naar, { minuten }) }, m)); return v.id; };

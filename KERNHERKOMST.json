@@ -2,12 +2,12 @@
  "soort": "index",
  "uitleg": "Welke module heeft welke naam op het contextobject gezet. Drie vormen: het basisobject, een directe toewijzing, en Object.assign met een fabriek -- die laatste gelezen uit het laatste letterlijke return-object van die fabriek.",
  "stempel": {
-  "op": "2026-12-22",
-  "commit": "2116065a"
+  "op": "2026-12-26",
+  "commit": "63014ac1b"
  },
  "grens": "Er wordt niet geraden. Een samenvoeging die niet te volgen is levert geen naam maar een regel in `onopgelost`, met de reden. Een herkomst die je naar de verkeerde module wijst is erger dan geen herkomst.",
  "gemeten": {
-  "namen": 1140,
+  "namen": 1137,
   "vulplekken": 363,
   "basisNamen": 309,
   "namenMetMeerdereHerkomsten": 0,
@@ -233,25 +233,25 @@
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 54,
+   "lijn": 55,
    "vorm": "Object.assign",
    "reden": "server/opzet/servicetoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 65,
+   "lijn": 66,
    "vorm": "Object.assign",
    "reden": "server/opzet/werelduitlegtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 69,
+   "lijn": 70,
    "vorm": "Object.assign",
    "reden": "server/opzet/zorgtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 75,
+   "lijn": 76,
    "vorm": "Object.assign",
    "reden": "server/opzet/thuistoegang.js geeft geen letterlijk object terug"
   },
@@ -263,25 +263,25 @@
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1480,
+   "lijn": 1466,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1480,
+   "lijn": 1466,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1480,
+   "lijn": 1466,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1480,
+   "lijn": 1466,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   }
@@ -510,15 +510,6 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "adresZoek",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/adres.js",
-     "hoe": "toewijzing"
     }
    ]
   },
@@ -3872,16 +3863,6 @@
    ]
   },
   {
-   "naam": "identiteitStap",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
-    }
-   ]
-  },
-  {
    "naam": "idGeverifieerd",
    "herkomsten": [
     {
@@ -4797,6 +4778,15 @@
      "bestand": "server/kern/luchthaven/index.js",
      "hoe": "fabriek maakLuchthaven",
      "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
+   "naam": "maandgiftVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag7.js",
+     "hoe": "toewijzing"
     }
    ]
   },
@@ -6571,6 +6561,15 @@
    "herkomsten": [
     {
      "bestand": "server/opzet/kernlaag6b.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
+   "naam": "pasAfgewikkeld",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag7.js",
      "hoe": "toewijzing"
     }
    ]
@@ -10039,16 +10038,6 @@
    ]
   },
   {
-   "naam": "verbindCode",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
-    }
-   ]
-  },
-  {
    "naam": "verbintenis",
    "herkomsten": [
     {
@@ -10986,16 +10975,6 @@
    ]
   },
   {
-   "naam": "wisselCodeIn",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
-    }
-   ]
-  },
-  {
    "naam": "woningOnderhoud",
    "herkomsten": [
     {
@@ -11131,16 +11110,6 @@
      "bestand": "server/kern/werkvenster.js",
      "hoe": "fabriek maakWerkvenster",
      "via": "server/opzet/kernlaag6b.js"
-    }
-   ]
-  },
-  {
-   "naam": "zoekInvite",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
     }
    ]
   },

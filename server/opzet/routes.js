@@ -139,7 +139,7 @@ module.exports = function hangRoutesOp(kern) {
   /* De wervingslink /werken/<code>: een werkgever nodigt iemand uit die nog
      geen RTG-account heeft, langs dezelfde uitnodiging als de kassacode van
      routes/supplier/werving. */
-  Object.assign(kern, require('../routes/werving')(grens('werving')));
+  require('../routes/werving')(grens('werving'));
 
   /* De rest -- de kern-aanbouw met de routers die erbij horen -- staat in
      ./aanbouw.js. Daar wordt de kern nog VERDER gevuld (Object.assign) en

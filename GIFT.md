@@ -394,3 +394,63 @@ btw-berekening. De btw hoort in `kern/fiscaal/tarief.js` en nergens anders;
 zolang deze winkel geen fiscale behandeling per artikel draagt, staat er geen
 btw-bedrag op het scherm — een 0 die niemand heeft gerekend is erger dan een
 lege plek.
+
+## 10. De maandgift aan de lokale foundation (22 december 2026)
+
+Besluit van de eigenaar, uitgeschreven in `PRIJZEN.md` §10.3: een vrijwillige
+maandgift, het lid kiest zelf het bedrag (minimaal € 10), geoormerkt op de eigen
+stad. Hij staat in `kern/rtfos/gift-maand.js`.
+
+**Er komt geen betaalweg bij.** De maandgift roept de betaallaag nergens zelf
+aan; hij betaalt alleen langs `gift-betalen.js`, en `test/rtfos-gift.test.js`
+bewaakt dat nu ook voor dit bestand. De bron heet `maandelijkse_donatie` — en
+alleen deze module kan dat zetten, zodat een losse gift zich via de route niet
+als maandgift kan voordoen.
+
+**Twee wegen, en de weg volgt uit wie het is.** Wie een lopende, getekende pas
+heeft, geeft samen met zijn pas: de haak `kern/maandgift-haak.js` hangt achter
+de afwikkeling van een bevestigde pastermijn en wacht daar niet op — mislukt de
+gift, dan is de pas nog steeds betaald. Wie geen pas heeft, tekent een
+machtiging volgens `kern/machtiging.js`; die wordt vastgelegd en **niet geïnd**
+(par. 8: dit huis heeft geen incasso-rail).
+
+**Een maandgift is geen periodieke gift** (besluit 2). Het scherm zegt dat, belooft
+geen aftrek die de ANBI-stand niet draagt, en wijst op het vijfjaarsplan voor wie
+aftrek zonder drempel wil.
+
+**Het scherm (22 december 2026).** De maandgift staat op `geven.html`
+(`geven-maand.js`). De gever ziet eerst wat er gebeurt en bevestigt daarna; de
+zinnen komen van de server (`gift-maand-zinnen.js`), en een ander bedrag intikken
+haalt de voorproef weg. Loopt iemands pas af, dan zegt het scherm dat er niets
+meer gaat.
+
+**De boardroom kon de stand niet openzetten, en nu wel.** De giftvormen
+(besluit 2) waren op het kantoorscherm nergens te kiezen, terwijl "Open zetten"
+daarop weigerde. Ze staan er nu als knoppen. Of de stand opengaat, blijft een
+besluit van de boardroom.
+
+**Een overgeslagen termijn geeft bericht.** Een keer per termijn, met de reden,
+op de sleutel van het lid (`kern/maandgift-haak.js`). Een gelukte gift geeft geen
+bericht; die staat in het RTG Pay-overzicht.
+
+**Alleen uit het saldo, en een keer per maand.** De maandgift laadt de wallet
+nooit bij van bank of kaart: is het saldo te laag, dan vervalt de termijn. Twee
+lopende passen geven samen een keer per maand (`gift-maand-termijn.js`). Er is een
+maximum, afgeleid van het RTG Pay-plafond per boeking. Wie zijn jaar al vooruit
+betaalde, leest op welke datum de gift begint; tot dan geeft hij niets. Stoppen
+kan ook als giften dicht staan, en het wissen van een account stopt de maandgift
+en haalt de naam op de rekening weg.
+
+**Het incassocontract heeft een plek** (`gift-incasso.js`): de boardroom legt het
+incassant-ID, de bank en het kenmerk vast en ziet welke machtigingen klaarstaan,
+op codenaam. **Er wordt ook daarna niets geïnd.** Dat vraagt nog een koppeling
+met de gekozen bank, en elke gever moet het volledige rekeningnummer daar opgeven,
+want RTG bewaart er vier tekens van.
+
+**Ook RTG Pay zelf moet zijn vrijgegeven.** In productie weigert de vrijgavepoort
+elke nieuwe boeking tot `geld.intern_saldo` is vrijgegeven; dat besluit van de
+eigenaar staat nog open (`kern/vrijgave/baseline.js`). Staat de giftstand open en
+RTG Pay niet, dan vervalt elke termijn van een lid, met bericht en reden, en
+beweegt er geen geld. Geef dus eerst RTG Pay vrij en zet daarna pas de giftstand
+open. Gemeten op een echte PostgreSQL in `test/maandgift.pg.test.js`, samen met
+de duurzame vastlegging, de herhaling, het lage saldo en een SIGKILL.

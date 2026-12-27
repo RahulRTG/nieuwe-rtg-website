@@ -8,6 +8,7 @@ const test = require('node:test');
 const { verplichtAlle } = require('./infra');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const melding = require('./lib/meldingstub');
 const PG_URL = process.env.DATABASE_URL || process.env.PG_URL;
 verplichtAlle([['pg', !!PG_URL]], 'vereist een echte DATABASE_URL voor twee onafhankelijke instances');
 
@@ -98,7 +99,7 @@ test('twee instances antwoorden tegelijk namens de verzekeraar: een antwoord, no
       const { reispolis } = maakReispolis({ kern: { reisoverzicht: async () => ({ stil: [], reizen: [] }), lucht: { orderVoorstel: async () => ({ ok: true, voorstel: { verschil: 100, gevolgen: { bijkomend: 0, stil: [], regels: [] } } }),
           mijnOrders: async () => ({ orders: Array.from({ length: 200 + N }, (_, i) => ({ id: 'or' + i, versie: 1, status: 'actief', vlucht: { id: 'v1', datum: dag(5) }, alternatieven: [{ id: 'v2', datum: dag(6), tijd: '10:00' }] })) }) } },
         db: { data, writable: true }, bewerkCollectie: (s, werk) => pg.bewerkCollectie(s, data, werk), crypto, schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n),
-        keyVanCodenaam: async c => ({ key: 'n' + c }), notify() { berichten++; }, notifySupplier() {} });
+        keyVanCodenaam: async c => ({ key: 'n' + c }), notify: melding(() => { berichten++; }), notifySupplier: melding() });
       return { p: reispolis, berichten: () => berichten };
     };
     const k = [await kern(a), await kern(b)], zeg = (i, wie) => k[i].p.antwoord('A', { id: 'pv' + wie, dekt: { vlucht: true }, max: 100 + i, toelichting: 'Balie ' + i });

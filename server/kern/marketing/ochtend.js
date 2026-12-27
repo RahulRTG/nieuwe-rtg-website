@@ -72,7 +72,9 @@ module.exports = ({ balie, vandaag, cijfers, extra }) => {
     const wacht = voorstellen.filter((v) => v.status === 'wacht');
     const besloten = voorstellen.filter((v) => v.besluit && v.besluit.op && dagVan(v.besluit.op) === gisteren);
     const goed = besloten.filter((v) => v.status === 'goedgekeurd');
-    const uit = goed.filter((v) => v.uitgevoerd);
+    const uit = goed.filter((v) => v.uitgevoerd && ['geplaatst', 'bezorgd'].includes(v.afhandeling));
+    const concepten = goed.filter((v) => v.uitgevoerd && v.afhandeling === 'concept');
+    const onduidelijk = goed.filter((v) => v.uitgevoerd && !['concept', 'geplaatst', 'bezorgd', 'gepland', 'geboekt'].includes(v.afhandeling));
     const zelf = goed.filter((v) => !v.uitgevoerd && ZELF_UITGANGEN.includes(v.uitgang));
     const mis = goed.filter((v) => !v.uitgevoerd && !ZELF_UITGANGEN.includes(v.uitgang));
     const afgewezen = besloten.filter((v) => v.status === 'afgewezen');
@@ -87,11 +89,28 @@ module.exports = ({ balie, vandaag, cijfers, extra }) => {
         : 'Er wacht niets op uw besluit.'
     });
     regels.push({
-      id: 'gisteren', graad: 'gemeten', aandacht: false, aantal: uit.length,
+      id: 'gisteren', graad: onduidelijk.length ? 'onbekend' : 'gemeten', aandacht: false, aantal: uit.length,
       tekst: uit.length
         ? 'Gisteren ging naar buiten: ' + uit.map((v) => NAAM[v.uitgang] || v.uitgang).join(', ') + '.'
-        : 'Gisteren ging er niets via de balie naar buiten.',
+        : onduidelijk.length ? 'Van gisteren is geen publicatie of verzending bevestigd.' : 'Gisteren ging er niets via de balie naar buiten.',
       items: uit.map((v) => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null }))
+    });
+    if (concepten.length) regels.push({
+      id: 'klaargezet', graad: 'gemeten', aandacht: false, aantal: concepten.length,
+      tekst: concepten.length + (concepten.length === 1 ? ' concept is' : ' concepten zijn') + ' gisteren klaargezet; nog niet gepubliceerd of verzonden.',
+      items: concepten.map(v => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null }))
+    });
+    for (const [soort, tekst] of [['gepland', 'ingepland; nog niet gepubliceerd'], ['geboekt', 'geboekt; dit is geen publicatie of verzending']]) {
+      const items = goed.filter(v => v.uitgevoerd && v.afhandeling === soort);
+      if (items.length) regels.push({ id: soort, graad: 'gemeten', aandacht: false, aantal: items.length,
+        tekst: items.length + ' voorstellen zijn gisteren ' + tekst + '.',
+        items: items.map(v => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null })) });
+    }
+    if (onduidelijk.length) regels.push({
+      id: 'uitkomst-onbekend', graad: 'onbekend', aandacht: true, aantal: onduidelijk.length,
+      tekst: onduidelijk.length + (onduidelijk.length === 1 ? ' goedgekeurd voorstel heeft' : ' goedgekeurde voorstellen hebben') +
+        ' geen bekende afhandeling. Publicatie of verzending is niet na te kijken.',
+      items: onduidelijk.map(v => ({ id: v.id, uitgang: v.uitgang }))
     });
     if (zelf.length) {
       regels.push({

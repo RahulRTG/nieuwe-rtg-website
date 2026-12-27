@@ -1,12 +1,12 @@
 /* Centrale incidentbediening boven op de BESTAANDE functieschakelaars en
    onderhoudszekering. Er ontstaat dus geen tweede waarheid.
 
-   Elke eerste noodwijziging bewaart alleen de standen die zij werkelijk raakt.
-   Herstel zet die exact terug; handelingen aan andere functies tijdens het
-   incident blijven daardoor intact. De audit wordt append-only bewaard. */
+   Herstel vergelijkt de geraakte standen met de laatste incidentwijziging.
+   Bij conflict of ontbrekend bewijs blijft alles staan, inclusief de audit. */
 'use strict';
 
 const crypto = require('crypto');
+const { isDeepStrictEqual } = require('node:util');
 const klok = require('../lib/klok');
 const { maakBeschermstand } = require('./beschermstand');
 const { maakBescherm } = require('./incidentcontrole-bescherm');
@@ -75,12 +75,29 @@ module.exports = function maakIncidentcontrole({ db, save, functies, beveilig, j
   }
 
   function zetUit(t, actief, ids) {
+    controleerHerstel(t, actief);
     for (const id of ids) {
       onthoudFunctie(t, actief, id);
       const cur = t.functies[id] = t.functies[id] || {};
       cur.aan = false;
       cur.incident = actief.id;
+      actief.herstel.functies[id].verwacht = kopie(cur);
     }
+  }
+
+  // Vergelijk alle geraakte standen voordat er ook maar één wordt teruggezet.
+  // Oudere dossiers missen deze waarneming en vragen een menselijke beoordeling.
+  function controleerHerstel(t, actief) {
+    const h = actief.herstel;
+    if (!h || !eigen(h, 'onderhoud') || !h.functies || typeof h.functies !== 'object' || Array.isArray(h.functies))
+      fout(409, 'Herstelconflict; het oude hersteldossier is onvolledig.');
+    const conflicten = Object.entries(h.functies)
+      .filter(([id, oud]) => !eigen(oud, 'verwacht') || !isDeepStrictEqual(t.functies[id], oud.verwacht))
+      .map(([id]) => id);
+    const onderhoud = actief.herstel.onderhoud;
+    if (onderhoud !== null && (!eigen(onderhoud, 'verwacht') ||
+        !isDeepStrictEqual(t.zekeringen.onderhoud, onderhoud.verwacht))) conflicten.push('onderhoud');
+    if (conflicten.length) fout(409, 'Herstelconflict; beoordeel de gewijzigde of onbewezen stand: ' + conflicten.join(', '));
   }
 
   function doelen(invoer) {
@@ -139,6 +156,7 @@ module.exports = function maakIncidentcontrole({ db, save, functies, beveilig, j
     }
     const z = t.zekeringen.onderhoud = t.zekeringen.onderhoud || {};
     z.aan = false; z.reden = 'incidentisolatie: ' + reden; z.sindsGesprongen = klok.nu();
+    actief.herstel.onderhoud.verwacht = kopie(z);
     s.modus = 'isolatie';
     schrijfAudit(s, 'isolatie', actor, reden, ids);
     save(); meld('isolatie', reden, []);
@@ -155,6 +173,8 @@ module.exports = function maakIncidentcontrole({ db, save, functies, beveilig, j
     const reden = redenVan(redenIn);
     const { t, s } = techniek();
     if (!s.actief) fout(409, 'Er is geen actief incident om te herstellen.');
+    controleerHerstel(t, s.actief);
+    const beoordeeld = [s.modus, s.revisie, kopie(s.actief)];
 
     /* DE ENIGE VERLAGENDE HANDELING VAN HET HUIS, langs dezelfde ceremonie als de
        dragers eronder. Waarom er geen wachttijd bij zit: kern/isolatie/ceremonie-eisen.js. */
@@ -162,6 +182,10 @@ module.exports = function maakIncidentcontrole({ db, save, functies, beveilig, j
     if (typeof ontsluitpoort === 'function') {
       ceremoniebewijs = ontsluitpoort({ id: ceremonie, actor, van: s.modus, naar: 'normaal' });
     }
+    if (db.data.techniek !== t || t.incidentcontrole !== s ||
+        !isDeepStrictEqual([s.modus, s.revisie, s.actief], beoordeeld))
+      fout(409, 'Herstelconflict; het incident is tijdens de autorisatie gewijzigd.');
+    controleerHerstel(t, s.actief);
     const geraakt = Object.keys(s.actief.herstel.functies || {});
     for (const id of geraakt) {
       const oud = s.actief.herstel.functies[id];

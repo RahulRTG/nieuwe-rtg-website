@@ -1,14 +1,15 @@
 /* Public DS pages retain one native Adaptive Edge, closed by default; they
    get no exemption from ownership, images, errors or geometry. Other DS apps
    retain their strict DS Edge contract, with a direct workspace shell only
-   for ds-wereldwerkruimte. /ds/voorbeeld.html owns its framed examples.
+   for ds-wereldwerkruimte. /ds/voorbeeld.html owns its framed examples;
+   any other /ds/ page carries the real Edge and meets the normal contract.
    Each route's contract.json browser proof measures its deeper promises. */
 'use strict';
 module.exports = async function dsScherm(page, row, errors) {
   const publiek = await page.evaluate(() => document.documentElement.hasAttribute('data-ds') &&
     document.body.matches('.ds-magazine-page,.ds-public-story'));
   if (publiek) return publiekeEdge(page, row, errors);
-  const voorbeeld = await page.evaluate(() => location.pathname.startsWith('/ds/'));
+  const voorbeeld = await page.evaluate(() => location.pathname === '/ds/voorbeeld.html');
   await page.waitForFunction(({ voorbeeld }) => {
     const zichtbaar = selector => [...document.querySelectorAll(selector)].some(e =>
       e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');

@@ -61,6 +61,10 @@ test.after(async () => {
 
 test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Salon', { skip }, async () => {
   const { ctx, page, fouten } = await open(manager);
+  const besluiten = [];
+  page.on('request', r => {
+    if (r.url().endsWith('/api/supplier/marketing/balie/beslis')) besluiten.push(r.postDataJSON());
+  });
   try {
     await page.waitForFunction(() => /Nog geen merkdossier/.test(document.querySelector('#dossierStand').textContent));
     await alleenOntwerpsysteem(page);
@@ -101,10 +105,12 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
 
     /* een concept dat een eigen niet-woord raakt, gaat niet langs de balie */
     const concept = page.locator('[data-voorstel] textarea.concept').first();
+    const oorspronkelijk = await concept.inputValue();
     await concept.fill('Nieuw wintermenu, en goedkoop ook.');
     await page.getByRole('button', { name: 'Goedkeuren' }).click();
     await page.waitForFunction(() => /tegen een regel/.test(document.querySelector('#melding').textContent));
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), voor.posts || 0);
+    await page.waitForFunction(() => document.querySelector('[data-voorstel] textarea.concept').defaultValue === 'Nieuw wintermenu, en goedkoop ook.');
 
     await page.locator('[data-voorstel] textarea.concept').first().fill('Nieuw wintermenu: zeven gangen rond de winterbiet.');
     await page.getByRole('button', { name: 'Goedkeuren' }).click();
@@ -117,6 +123,12 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     assert.match(await page.locator('[data-regel="wacht"]').textContent(), /Er wacht niets/);
     const na = (await post('/api/supplier/salon/stats', {}, manager)).body;
     assert.equal((na.posts || 0), (voor.posts || 0) + 1);
+    assert.deepEqual(besluiten.map(b => [b.actie, b.gezienConcept, b.concept || null]), [
+      ['aanpassen', oorspronkelijk, 'Nieuw wintermenu, en goedkoop ook.'],
+      ['goedkeuren', 'Nieuw wintermenu, en goedkoop ook.', null],
+      ['aanpassen', 'Nieuw wintermenu, en goedkoop ook.', 'Nieuw wintermenu: zeven gangen rond de winterbiet.'],
+      ['goedkeuren', 'Nieuw wintermenu: zeven gangen rond de winterbiet.', null]
+    ], 'het scherm draagt zijn eigen lezing en daarna het antwoord op de eigen aanpassing mee');
     /* wat het opleverde: de geplaatste post wordt geteld, zonder namen */
     await page.waitForFunction(() => /0 likes, 0 reacties op De Salon/.test(document.querySelector('#analyse').textContent));
 
@@ -137,8 +149,8 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
 
     /* Support: de agent antwoordt in woorden en verstuurt niets */
     await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
-    await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
-    const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
+    await page.waitForFunction(() => /op de balie|Geen nieuwe antwoordconcepten/.test(document.querySelector('#supStand').textContent));
+    const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'gastchat');
     assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
     await page.getByRole('button', { name: 'Veelgestelde vragen voorstellen' }).click();
     await page.waitForFunction(() => /Nog geen pagina: |veelgestelde vragen ligt op de balie/.test(document.querySelector('#supStand').textContent));
@@ -213,6 +225,81 @@ test('zonder zaaksessie blijft de inloggrens zichtbaar', { skip }, async () => {
   try {
     await page.waitForSelector('.ds-status.inlog');
     await alleenOntwerpsysteem(page);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('Marketing: een oud scherm weigert akkoord en laat de actuele tekst opnieuw lezen', { skip }, async () => {
+  const d = await post('/api/supplier/marketing/dossier', {}, manager);
+  assert.equal((await post('/api/supplier/marketing/dossier/zet',
+    { versie: d.body.versie, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, manager)).status, 200);
+  const v = await post('/api/supplier/marketing/balie/voorstel',
+    { soort: 'mail', uitgang: 'rtmail', concept: 'De tekst die op het scherm staat.' }, manager);
+  assert.equal(v.status, 200);
+  const id = v.body.voorstel.id;
+  const { ctx, page, fouten } = await open(manager);
+  try {
+    const kaart = page.locator('[data-voorstel="' + id + '"]');
+    await kaart.locator('textarea').waitFor();
+    assert.equal(await kaart.locator('textarea').inputValue(), v.body.voorstel.concept);
+    const ander = await post('/api/supplier/marketing/balie/beslis', { id, actie: 'aanpassen',
+      gezienConcept: v.body.voorstel.concept, concept: 'Een later gewijzigde tekst.' }, manager);
+    assert.equal(ander.status, 200);
+    const voor = (await post('/api/supplier/rtmail/concepten', {}, manager)).body.concepten;
+    const antwoord = page.waitForResponse(r => r.url().endsWith('/api/supplier/marketing/balie/beslis') &&
+      r.request().postDataJSON().actie === 'goedkeuren');
+    await kaart.getByRole('button', { name: 'Goedkeuren', exact: true }).click();
+    const oud = await antwoord;
+    assert.equal(oud.request().postDataJSON().gezienConcept, v.body.voorstel.concept);
+    assert.equal(oud.status(), 409);
+    assert.deepEqual((await post('/api/supplier/rtmail/concepten', {}, manager)).body.concepten, voor);
+    await page.waitForFunction(id => document.querySelector('[data-voorstel="' + id + '"] textarea')?.value === 'Een later gewijzigde tekst.', id);
+    await kaart.getByRole('button', { name: 'Goedkeuren', exact: true }).click();
+    await page.waitForFunction(id => /Goedgekeurd/.test(document.querySelector('[data-voorstel="' + id + '"]').textContent), id);
+    const erbij = (await post('/api/supplier/rtmail/concepten', {}, manager)).body.concepten.filter(c => !voor.some(p => p.id === c.id));
+    assert.deepEqual(erbij.map(c => c.tekst), ['Een later gewijzigde tekst.']);
+    assert.deepEqual(fouten.filter(f => !/\b409\b/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('Support: het scherm bewaart en verstuurt exact het gelezen antwoord met de kanaalgrens', { skip }, async () => {
+  const lid = (await post('/api/login', { tier: 'rtg', pasApp: 'rtg' })).body.token;
+  assert.ok(lid);
+  assert.equal((await post('/api/partner/chat/send', { supplierCode: 'KIKUNOI', dept: 'Team',
+    text: 'Supportscherm: kan ik later inchecken?' }, lid)).status, 200);
+  const { ctx, page, fouten } = await open(manager);
+  try {
+    await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie/.test(document.querySelector('#supStand').textContent));
+    const v = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+      .find(x => x.gastlijn?.vraag.includes('Supportscherm:'));
+    assert.ok(v);
+    const kaart = page.locator('[data-voorstel="' + v.id + '"]');
+    await kaart.locator('textarea').waitFor();
+    assert.equal(await kaart.locator('textarea').getAttribute('maxlength'), '500');
+    const tekst = 'Laat inchecken kan tot 22.00 uur.';
+    await kaart.locator('textarea').fill(tekst);
+    const wijziging = page.waitForResponse(r => r.url().endsWith('/api/supplier/marketing/balie/beslis') &&
+      r.request().postDataJSON().actie === 'aanpassen');
+    await kaart.getByRole('button', { name: 'Aanpassing bewaren', exact: true }).click();
+    const aangepast = await wijziging;
+    assert.equal(aangepast.status(), 200);
+    assert.equal(aangepast.request().postDataJSON().gezienConcept, v.concept);
+    const antwoord = await aangepast.json();
+    assert.equal(antwoord.voorstel.concept, tekst);
+    await page.waitForFunction(id => document.querySelector('[data-voorstel="' + id + '"] textarea')?.defaultValue ===
+      'Laat inchecken kan tot 22.00 uur.', v.id);
+    const akkoord = page.waitForResponse(r => r.url().endsWith('/api/supplier/marketing/balie/beslis') &&
+      r.request().postDataJSON().actie === 'goedkeuren');
+    await kaart.getByRole('button', { name: 'Goedkeuren', exact: true }).click();
+    const verzonden = await akkoord;
+    assert.equal(verzonden.status(), 200);
+    assert.equal(verzonden.request().postDataJSON().gezienConcept, tekst);
+    assert.equal((await verzonden.json()).voorstel.afhandeling, 'bezorgd');
+    const hist = (await post('/api/partner/chat/history', { supplierCode: 'KIKUNOI', dept: 'Team' }, lid)).body.messages;
+    assert.equal(hist.at(-1).from, 'partner');
+    assert.equal(hist.at(-1).text, tekst);
+    assert.equal(hist.filter(x => x.from === 'partner' && x.text === tekst).length, 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

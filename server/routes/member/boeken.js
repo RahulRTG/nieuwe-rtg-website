@@ -8,12 +8,12 @@
    sinds hij ECHT betaald wordt (met een pay-boeking en een herhaalgrendel) is
    het ook geen paar regels meer. Gemount vanuit routes/member.js. */
 module.exports = (kern) => {
-  const { app, auth, db, save, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
-  const { boekingenVoegToe, boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
+  const { app, auth, db, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
+  const { boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
   const { isFavoriet } = kern.ervaringLid;
-  const campagnes = require('../../kern/marketing/campagnes')({ db, save, crypto });
+  const campagnes = require('../../kern/marketing/campagnes')({ db, save: kern.save, crypto });
 
-  app.post('/api/booking/request', auth, (req, res) => {
+  app.post('/api/booking/request', auth, async (req, res) => {
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
     // een reservering staat op naam bij een derde: die moet je kunnen bereiken
     if (gegevensStop(req, res, 'reservering')) return;
@@ -23,6 +23,12 @@ module.exports = (kern) => {
     if (s.settings && s.settings.ordersOpen === false) return res.status(409).json({ error: s.name + ' neemt op dit moment geen boekingen aan.' });
     const dienst = (s.services || []).find(x => x.id === req.body.serviceId);
     if (!dienst) return res.status(404).json({ error: 'Deze dienst bestaat niet (meer).' });
+    // De vroege invoercontrole heeft geen bijwerkingen. Onder de collectiepoort
+    // herhaalt dezelfde agenda haar oordeel op de actuele zaak en boekingen.
+    if (kern.vakwerk.isVak(s)) {
+      const vrij = kern.vakwerk.controleerAanvraag(s.code, dienst.id, req.body.date, req.body.time);
+      if (vrij.error) return res.status(vrij.status || 400).json(vrij);
+    }
     const codename = req.session.account ? req.session.account.codename : PERSONAS[req.session.tier].codename;
     // jeugdleden (15-17) betalen altijd vooraf, ook bij een achteraf-zaak
     // onbekende leeftijd telt als jeugdlid: dan altijd vooraf betalen. Dat is de
@@ -39,25 +45,29 @@ module.exports = (kern) => {
       service: { id: dienst.id, name: dienst.name, soort: dienst.soort || 'dienst', duurMin: dienst.duurMin || null },
       price: dienst.price,
       wanneer, note: schoon(req.body.note, 140),
-      zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }),
       betaalMoment: vooraf ? 'vooraf' : 'achteraf',
       status: vooraf ? 'wacht-op-betaling' : 'aangevraagd',
       paid: false, at: new Date().toISOString()
     };
-    boekingenVoegToe(boeking);
-    save();
-    // de Call Tracker telt alleen een totaal per campagne; op de boeking komt niets
+    const bronDienst = JSON.stringify(dienst);
+    const r = await kern.vakwerk.boekingVraag(boeking, { date: req.body.date, time: req.body.time },
+      { actueel: () => req.lidAuthority('/api/booking/request'),
+        aanbod: (zaak, d) => JSON.stringify(d) === bronDienst &&
+          (optieAan(zaak, 'betaalVooraf') || !(lftB >= 18)) === vooraf },
+      () => zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }));
+    if (r.error) return res.status(r.status || 409).json(r);
+    // Tel alleen een door de boekingeigenaar aanvaarde aanvraag.
     campagnes.campagneTel(s.code, req.body.campagne, 'boeking');
     if (!vooraf) {
       notifySupplier(s.code, { icon: 'agenda', title: 'Nieuwe boeking (betaling achteraf)', body: codename + ': ' + dienst.name + (wanneer ? ' · ' + wanneer : '') + ' · € ' + dienst.price });
       sseToSupplier(s.code, 'sync', { scope: 'orders' });
       sseToOffice('sync', { scope: 'orders' });
     }
-    res.json({ ok: true, boeking });
+    res.json(r);
   });
 
-  app.post('/api/booking/pay', auth, (req, res) => {
-    const r = betaalBoekingVoor(req.session, req.body);
+  app.post('/api/booking/pay', auth, async (req, res) => {
+    const r = await betaalBoekingVoor(req.session, req.body, { actueel: () => req.lidAuthority('/api/booking/pay') });
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

@@ -1,19 +1,9 @@
 /* ============================================================================
    DE DUBBELTIK -- een herhaald schrijfverzoek doet het werk één keer.
 
-   WAT DIT REPAREERT, GEMETEN EN NIET GEVOELD. `npm run idemproef` stuurt elke
-   schrijfroute drie keer: twee keer met dezelfde sleutel en één keer met een
-   verse. De stand op 18 augustus 2026: 15 routes beschermd, 100 ONBESCHERMD.
-   Daar staan `POST /api/concern/nieuw` en `POST /api/agenda/toevoegen` tussen:
-   een load balancer die één keer opnieuw probeert, maakt daar twee bedrijven
-   van.
-
-   WAAROM server/lib/idem.js DAT NIET DEED. Die doet dit voor geld, DUURZAAM en
-   met een afdruk van de geld-bepalende velden -- de zwaarste variant, en die
-   hoort daar. Maar hij hangt aan een opslaglaag met een eigen naam ('payIdem')
-   en aan het werk eromheen; hem honderd keer aansluiten is honderd routes
-   aanraken. Deze laag staat vóór de routes, kent geen enkele route, en doet één
-   ding: hij herkent een herhaling.
+   Deze transportlaag deelt antwoorden binnen één proces. Geld houdt zijn
+   duurzame domeinontvangst. Diner hervat dezelfde kast na zijn actuele deur,
+   achter idem-poort; ook een wachtende herhaling hercontroleert toegang.
 
    DRIE GRENZEN, EN ZE STAAN HIER OMDAT ZE ANDERS ONZICHTBAAR ZIJN.
 
@@ -125,10 +115,26 @@ function maakDubbeltik(opties) {
   }
 
   function middleware() {
-    return function dubbeltik(req, res, next) {
+    return function dubbeltik(req, res, next, toegang = null) {
       if (!SCHRIJFT.has(req.method)) return next();
-      if (require('./ontvangst-operatiepad')(req.path)) return next();
+      const ontvangst = require('./ontvangst-operatiepad');
+      if (!toegang && ontvangst(req.path)) {
+        if (ontvangst.naGastToegang(req.path)) {
+          // Behoud de montagevolgorde: eerst idem-poort, dan dezezelfde kast.
+          const ervoor = req.idemNaToegang;
+          req.idemNaToegang = (controle, vervolg) => {
+            if (typeof controle !== 'function') throw new TypeError('Actuele toegangscontrole vereist.');
+            const daarna = () => dubbeltik(req, res, vervolg, controle);
+            return ervoor ? ervoor(controle, daarna) : daarna();
+          };
+        }
+        return next();
+      }
       if (overslaan(req)) return next();
+      const mag = () => { try { return !toegang || toegang() === true; } catch (_) { return false; } };
+      const geweigerd = () => res.status(403).json({ code: 'toegang-veranderd',
+        error: 'Je toegang is gewijzigd. Open deze handeling opnieuw.' });
+      if (!mag()) return geweigerd();
       const sleutel = sleutelUit(req);
       if (!sleutel) return next();
 
@@ -145,6 +151,7 @@ function maakDubbeltik(opties) {
            venster passen twee gelijktijdige verzoeken er allebei doorheen --
            precies het geval waar een dubbeltik uit bestaat. */
         return bestaand.wachters.push((uitslag) => {
+          if (!mag()) return geweigerd();
           if (uitslag && uitslag.klaar) return herhaal(res, uitslag);
           next();   // het eerste verzoek mislukte: dit mag het gewoon proberen
         });
@@ -167,7 +174,7 @@ function maakDubbeltik(opties) {
         }
         return echteJson(data);
       };
-      /* Geen JSON-antwoord (een download, een redirect, een stream) of een
+      /* Geen JSON-antwoord (download, redirect, stream) of een
          verbinding die afbreekt: dan is er niets om te herhalen, en een rij die
          voor eeuwig "in vlucht" staat zou elke volgende poging laten hangen. */
       naAntwoord(res, () => {

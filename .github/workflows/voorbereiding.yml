@@ -1,0 +1,82 @@
+# Eén gedeelde bronpoort voor de afzonderlijke kostbare uitvoeringsingangen.
+# Runtimebewijs blijft bij de producer; deze job claimt alleen bronvoorbereiding.
+name: RTG bronvoorbereiding
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        description: Exacte broncommit die de volgende job uitvoert
+        required: true
+        type: string
+      doel:
+        description: Gesloten voorbereidingsdoel; prestatiebewijs geeft geen kwalificatie
+        type: string
+        default: voorbereiding
+      label:
+        description: Unieke ingang binnen deze workflowrun
+        required: true
+        type: string
+    outputs:
+      rapport_hash:
+        description: Hash van het gecontroleerde bronrapport
+        value: ${{ jobs.bron.outputs.rapport_hash }}
+permissions:
+  contents: read
+jobs:
+  bron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      rapport_hash: ${{ steps.bewijs.outputs.rapport_hash }}
+    env:
+      VOORBEREIDING_DOEL: ${{ inputs.doel }}
+      CANDIDATE_SHA: ${{ inputs.candidate }}
+      POORT_SHA: ${{ github.workflow_sha }}
+      RTG_BASIS: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - name: Alleen een volledige broncommit
+        shell: bash
+        run: '[[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.candidate }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: De uitgecheckte bron moet exact passen
+        run: test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+      - name: Het poortprotocol komt uit de workflowrevisie
+        shell: bash
+        run: |
+          [[ "$POORT_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p "$RUNNER_TEMP/rtg-bronpoort/scripts/lib"
+          for bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js scripts/lib/voorbereidingsrapport.js server/lib/canonieke-json.js; do
+            mkdir -p "$RUNNER_TEMP/rtg-bronpoort/$(dirname "$bestand")"
+            git show "$POORT_SHA:$bestand" > "$RUNNER_TEMP/rtg-bronpoort/$bestand"
+          done
+          node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --protocol "$GITHUB_WORKSPACE"
+      - run: npm ci
+      - name: Alle vooraf controleerbare bronregels
+        run: npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"
+      - name: Controleer het volledige bronbewijs met het poortprotocol
+        id: bewijs
+        run: node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --controle "$GITHUB_WORKSPACE" "$VOORBEREIDING_DOEL"
+      - name: Blokkeer kwetsbare afhankelijkheden
+        run: npm audit --audit-level=high
+      - name: Nieuwe afhankelijkheden op een PR beoordelen
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
+        with:
+          fail-on-severity: high
+      - name: Bronrapport bewaren, ook bij rood
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bronvoorbereiding-${{ inputs.label }}-${{ inputs.candidate }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .release/pr-voorbereiding/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

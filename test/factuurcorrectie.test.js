@@ -29,6 +29,7 @@ const { startServer, stop, kantoorAlsPersoon } = require('./helper');
 const historischAccount = require('./lib/historisch-account');
 
 const CODE = 'RTG-OFFICE';
+const ENC_KEY = 'test-encryptiesleutel-1234567890';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-factuurcorrectie-'));
 let srv, base, lid, gedeeld, opNaam, userId, factuur, bedragCenten, saldoNaBetaling;
 
@@ -49,9 +50,9 @@ test.before(async () => {
       id: 'RTG-2026-' + maand + '-CORRECTIEPROEF', desc: 'Historische maandbijdrage lidmaatschap',
       maand: '2026-' + maand, netto: 0, bijdrage: 78.65, btw: 13.65,
       status: 'open', date: 'Historische termijn'
-    })) } });
+    })) } }, { encKey: ENC_KEY });
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: CODE,
-    RTG_ENC_KEY: 'test-encryptiesleutel-1234567890' } });
+    RTG_ENC_KEY: ENC_KEY } });
   base = srv.base;
 
   const login = await api('/api/auth/login', { login: 'corr@x.nl', password: 'geheim123', pasApp: 'rtg' });

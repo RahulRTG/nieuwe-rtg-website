@@ -323,3 +323,20 @@ test('de meter telt geen Nederlands: "auto" als voertuig en "hand" als lichaamsd
       'vier gezagswoorden zonder niveau-veld: dit is taal, geen gezag');
   });
 });
+
+
+test('ontbrekende of ongeldige meetbasis wordt nooit als groen gelezen', () => {
+  const pad = path.join(WORTEL, 'GEZAG.json');
+  const origineel = fs.readFileSync(pad);
+  try {
+    fs.unlinkSync(pad);
+    assert.equal(draai().code, 2);
+    assert.equal(fs.existsSync(pad), false, 'controle genereert geen basis');
+    for (const fout of [null, '0', -1, 0.5]) {
+      const basis = JSON.parse(origineel);
+      basis.gemeten['vocabulaires'] = fout;
+      fs.writeFileSync(pad, JSON.stringify(basis));
+      assert.equal(draai().code, 2, 'ongeldige waarde ' + JSON.stringify(fout));
+    }
+  } finally { fs.writeFileSync(pad, origineel); }
+});

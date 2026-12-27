@@ -6,6 +6,60 @@ const journal = p => require('../server/kern/command/journaal').maakJournaal({
   db: p.db, save: p.save, crypto: require('node:crypto'), auditOpslag: p.save.audit.open('apiSpoor')
 });
 
+/* Nieuwe auditprovenance en boekingenmerge delen dezelfde save. De bestaande
+   fixture gebruikt echte SQLite en een apart proces; geen gemockte merge of
+   versietoets. Dit bewijst de gezamenlijke rollback, niet de betaalroute. */
+test('auditconflict rolt ook een voorbereide boekingenmerge terug en bewaart de oorspronkelijke basis', t => {
+  const kopie = x => JSON.parse(JSON.stringify(x));
+  const p = proef(t, { boekingen: [{ ref: 'AUDIT-BASIS', status: 'bevestigd', paid: false }] });
+  const j = journal(p), poort = p.save.audit.open('apiSpoor');
+  j.noteer({ actor: 'lid', actie: 'basis' });
+  poort.view();
+  const lokaalAudit = kopie(p.db.data.apiSpoor);
+  lokaalAudit.commandJournaal = [];
+  lokaalAudit.commandJournaalTotaal = 0;
+  p.db.data.apiSpoor = lokaalAudit;
+  p.db.data.boekingen.unshift({ ref: 'AUDIT-LOKAAL', status: 'wacht-op-betaling', paid: false });
+  const lokaalBoekingen = kopie(p.db.data.boekingen);
+  const buiten = p.kind(`
+    const p = require('./server/db'); p.load();
+    p.bewerkCollectie({ boekingen: 'lijst' }, w => {
+      w.boekingen.unshift({ ref: 'AUDIT-EXTERN', status: 'bevestigd', paid: false });
+    }, { duurzaam: true });
+    require('./server/kern/command/journaal').maakJournaal({
+      db: p.db, save: p.save, crypto: require('node:crypto'), auditOpslag: p.save.audit.open('apiSpoor')
+    }).noteer({ actor: 'andere-worker', actie: 'extern' });
+  `);
+  assert.equal(buiten.status, 0, buiten.stderr);
+  const sqlBoekingen = kopie(p.lees('boekingen')), sqlAudit = kopie(p.lees('apiSpoor'));
+  const kv = () => kopie(p.conn.prepare('SELECT val,ver,deleted FROM kv WHERE key=?').get('boekingen'));
+  const voor = kv();
+  assert.deepEqual(sqlBoekingen.map(b => b.ref), ['AUDIT-EXTERN', 'AUDIT-BASIS']);
+  assert.equal(sqlAudit.commandJournaal.at(-1).actie, 'extern');
+  assert.throws(() => p.save(['boekingen', 'apiSpoor']), /verouderd/);
+  assert.deepEqual(kv(), voor, 'ook de voorbereide KV-merge en haar versie zijn teruggerold');
+  assert.deepEqual(p.lees('apiSpoor'), sqlAudit, 'de externe auditregel blijft staan');
+  assert.deepEqual(p.db.data.boekingen, lokaalBoekingen, 'geen voortijdige RAM-publicatie');
+  assert.deepEqual(p.db.data.apiSpoor, lokaalAudit, 'onbevestigd lokaal werk blijft beschikbaar');
+
+  const nog = p.kind(`
+    const p = require('./server/db'); p.load();
+    p.bewerkCollectie({ boekingen: 'lijst' }, w => {
+      w.boekingen.find(b => b.ref === 'AUDIT-EXTERN').paid = true;
+    }, { duurzaam: true });
+  `);
+  assert.equal(nog.status, 0, nog.stderr);
+  // De gebruiker laat de ongeldige lokale auditvervanging vallen en neemt de
+  // actuele audit over. De eigen boeking moet vanaf de oude basis herproberen.
+  p.db.data.apiSpoor = kopie(poort.view());
+  p.save(['boekingen', 'apiSpoor']);
+  const verwacht = ['AUDIT-LOKAAL', 'AUDIT-EXTERN', 'AUDIT-BASIS'];
+  assert.deepEqual(p.db.data.boekingen.map(b => b.ref), verwacht);
+  assert.deepEqual(p.lees('boekingen'), kopie(p.db.data.boekingen));
+  assert.equal(p.lees('boekingen').find(b => b.ref === 'AUDIT-EXTERN').paid, true);
+  assert.deepEqual(p.lees('apiSpoor'), sqlAudit);
+});
+
 for (const soort of ['frozen', 'getter', 'setter', 'niet-schrijfbaar'])
   test('auditresultaat ' + soort + ' faalt vóór COMMIT; SQL en auditkop blijven onveranderd', async t => {
     const p = proef(t), j = journal(p), voor = p.persistentieStand();

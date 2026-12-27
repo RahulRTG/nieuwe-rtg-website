@@ -26,6 +26,7 @@ const V = require('../server/kern/luchthaven/verbinding');
 const { overstap } = require('../server/kern/luchthaven/overstap');
 const { weegTerug } = require('../server/kern/luchthaven/gevolgen-terug');
 const { maakReispolis } = require('../server/kern/reispolis');
+const melding = require('./lib/meldingstub');
 const { maakReisoverzicht } = require('../server/kern/reisoverzicht');
 
 const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -40,7 +41,7 @@ function wereld() {
   const bewerkCollectie = (naam, fn) => (rij = rij.catch(() => {}).then(async () => { await null; const k = structuredClone(db.data[naam] || {}), uit = fn(k); db.data[naam] = k; return uit; }));
   const { lucht } = maakLuchthaven({ db, save() {}, bewerkCollectie, crypto, visumtaakVan: () => null,
     kern: () => Object.assign({ reiswereld: { komend: () => ({ komend: [], stil: [] }) }, ervaringLid: { agendaVoor: () => ({ dagen: [] }) }, agenda: { lijst: () => [] },
-      reiswijzer: p => (p === 'Tokio' ? { ok: true, naam: 'Japan', visum: { tekst: 'visumvrij' } } : { status: 404 }), notify: (key, m) => berichten.push([key, m.title]),
+      reiswijzer: p => (p === 'Tokio' ? { ok: true, naam: 'Japan', visum: { tekst: 'visumvrij' } } : { status: 404 }), notify: melding((key, m) => berichten.push([key, m.title])),
       mobiliteitReis: { heelGevolg: () => ({ regels: [], bijkomend: 0 }), heelVolg: async () => ({ verzet: 0, mislukt: [] }) } }, extra) });
   const goed = r => { assert.ok(r.ok, JSON.stringify(r)); return r; };
   /* van het eigen veld; ertussen; en terug naar het eigen veld */
@@ -61,7 +62,7 @@ function wereld() {
   /* de echte verzekeraarskant op dezelfde gegevens, met een gekoppelde polis */
   const polis = async (key, tot = 30) => { db.data.suppliers = [{ code: 'A', name: 'Verzekeraar A' }];
     const kern = { lucht, db }; kern.reisoverzicht = maakReisoverzicht({ kern }).reisoverzicht;
-    const { reispolis } = maakReispolis({ kern, db, bewerkCollectie, crypto, schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n), keyVanCodenaam: async c => ({ key: c }), notify() {}, notifySupplier() {} });
+    const { reispolis } = maakReispolis({ kern, db, bewerkCollectie, crypto, schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n), keyVanCodenaam: async c => ({ key: c }), notify: melding(), notifySupplier: melding() });
     extra.reispolis = reispolis; goed(await reispolis.koppel(key, { id: goed(await reispolis.nodigUit('A', { codenaam: key, van: dag(0), tot: dag(tot) })).polis.id, ja: true })); return reispolis; };
   return { db, lucht, polis, extra, berichten, goed, weg, tussen, thuis, bezet, zoek, maak, order, wijzig };
 }

@@ -10,6 +10,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const melding = require('./lib/meldingstub');
 
 const D = n => '2099-03-' + String(n).padStart(2, '0');
 const reis = (id, d, meer) => Object.assign({ id, datum: D(d), tijd: '10:00', landt: D(d), slaapt: D(d), vertrekAt: D(d) + 'T09:00:00.000Z', aankomstAt: D(d) + 'T11:00:00.000Z', uitStad: 'Ibiza', inStad: 'Porto', overnacht: [] }, meer);
@@ -153,16 +154,16 @@ test('na het akkoord: elke vervanger apart, met zijn eigen antwoord', () => {
   assert.deepEqual(w.log[0], ['vraag', { kenmerk: 'k', keuze: 'X', van: D(12), tot: '', totaal: 5 }]); assert.equal(w.uit.vervang({}, Array(20).fill(k('X'))).gevraagd.length, 12); for (const fout of [null, 'x', { 0: k('X') }]) assert.deepEqual(w.uit.vervang({}, fout), { gevraagd: [], hersteld: [], mislukt: [] });
 });
 
-test('waar de gevolgen vandaan komen: de bronnen van het lid, met de klok van de zaak', () => {
+test('waar de gevolgen vandaan komen: de bronnen van het lid, met de klok van de zaak', async () => {
   const zaken = [{ code: 'NL1', type: 'hotel', city: 'Haarlem', tijdzone: 'Europe/Madrid' }, { code: 'PT1', type: 'restaurant', city: 'Porto', tijdzone: 'Europe/Lisbon' }, { code: 'LUCHT', type: 'luchthaven', city: 'Ibiza' }], meld = [];
   let stil = []; const kern = { reiswereld: { komend: () => ({ komend: [{ soort: 'verblijf', status: 'bevestigd', titel: 'Kamer', plek: { zaak: 'PT1' } }, { soort: 'verblijf', status: 'geweigerd' }, { soort: 'vlucht', titel: 'Vlucht', plek: { zaak: 'PT1' } }, { soort: 'trip', titel: 'Zonder plek' }].concat(['afgewezen', 'geannuleerd', 'no-show', 'uitgecheckt'].map(status => ({ status }))), stil }) },
     ervaringLid: { tafelHerstel: 'tafels', agendaVoor: () => ({ dagen: [{ items: [{ soort: 'reservering', titel: 'Eten', datum: D(10), tijd: '20:00', ref: 't1', zaak: 'PT1', personen: 2 }, { soort: 'event', titel: 'Feest', datum: D(10), ref: 'e1', zaak: 'NL1' }, { soort: 'verjaardag', titel: 'Niet van een zaak' }] }, { items: [{ soort: 'rit', titel: 'Rit', datum: D(11), tijd: '09:00', ref: 'r1' }] }] }) },
-    agenda: { lijst: () => [{ titel: 'Kapper', datum: D(10), tijd: '09:00', id: 'a1' }, { titel: 'Klaar', gedaan: true }] }, verblijfHerstel: 'kamers', reispolis: 'polis', mobiliteitReis: 'vervoer', reiswijzer: p => 'wijzer ' + p, paspoortLevensloop: { paspoortVervaldatumVan: k => 'pas ' + k }, notify: (k, m) => meld.push([k, m]) };
+    agenda: { lijst: () => [{ titel: 'Kapper', datum: D(10), tijd: '09:00', id: 'a1' }, { titel: 'Klaar', gedaan: true }] }, verblijfHerstel: 'kamers', reispolis: 'polis', mobiliteitReis: 'vervoer', reiswijzer: p => 'wijzer ' + p, paspoortLevensloop: { paspoortVervaldatumVan: k => 'pas ' + k }, notify: melding((k, m) => meld.push([k, m])) };
   const r = require('../server/kern/luchthaven/reislagen')(() => kern, { data: { suppliers: zaken } }), lagen = r.lagenVan('lid'); assert.deepEqual(Object.keys(lagen), ['reizen en verblijven', 'tafels en evenementen', 'uw eigen agenda']);
   const eerst = lagen['reizen en verblijven'](); assert.deepEqual(Array.from(eerst, x => [x.titel, x.zone]), [['Kamer', 'Europe/Lisbon'], ['Vlucht', null], ['Zonder plek', null]]); assert.equal(eerst.onvolledig, false); stil = ['iets']; assert.equal(lagen['reizen en verblijven']().onvolledig, true);
   assert.deepEqual(lagen['tafels en evenementen'](), [{ soort: 'reservering', titel: 'Eten', van: D(10), tijd: '20:00', kenmerk: 't1', zone: 'Europe/Lisbon', bestemming: 'Porto', personen: 2, link: '/apps/foodcourt.html' }, { soort: 'event', titel: 'Feest', van: D(10), tijd: null, kenmerk: 'e1', zone: 'Europe/Madrid', bestemming: 'Haarlem', personen: null, link: null }, { soort: 'rit', titel: 'Rit', van: D(11), tijd: '09:00', kenmerk: 'r1', zone: null, bestemming: null, personen: null, link: null }]);
   assert.deepEqual(lagen['uw eigen agenda'](), [{ soort: 'agenda', titel: 'Kapper', van: D(10), tijd: '09:00', kenmerk: 'a1', link: '/apps/agenda.html' }]);
   assert.deepEqual(['RTG Airport', 'Porto', 'rtg airport', null].map(r.stadVan), ['Ibiza', 'Porto', 'Ibiza', null]); assert.equal(require('../server/kern/luchthaven/reislagen')(() => kern, { data: {} }).stadVan('RTG Airport'), 'RTG Airport', 'zonder luchthaven in de lijst blijft de naam staan'); assert.equal(require('../server/kern/luchthaven/reislagen')(() => kern, null).stadVan('RTG Airport'), 'RTG Airport');
   assert.deepEqual([r.herstelVan('verblijf'), r.herstelVan('reservering'), r.herstelVan('auto')], ['kamers', 'tafels', null]); kern.ervaringLid = null; assert.equal(r.herstelVan('reservering'), null); assert.deepEqual([r.polisVan(), r.vervoerVan(), r.reiswijzerVan('Rome'), r.paspoortTotVan('lid')], ['polis', 'vervoer', 'wijzer Rome', 'pas lid']);
-  r.meldLid('lid', 'Titel', 'Tekst'); assert.deepEqual(meld, [['lid', { icon: 'vluchten', title: 'Titel', body: 'Tekst', scope: 'vluchten' }]]);
+  await r.meldLeden([['lid', 'Titel', 'Tekst']]); assert.deepEqual(meld, [['lid', { icon: 'vluchten', title: 'Titel', body: 'Tekst', scope: 'vluchten' }]]);
 });

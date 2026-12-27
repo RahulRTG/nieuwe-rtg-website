@@ -34,13 +34,14 @@ overschrijven. Bewaar daarom de SHA-256 van het bewijs ook buiten de server en z
 hem als `RTG_RELEASE_BEWIJS_SHA256`. De controlekamer toont expliciet of die pin
 aanwezig is en klopt.
 
-## Vier standen
+## Vijf standen
 
 | Stand | Effect |
 | --- | --- |
 | Normaal | Geen incident actief. Bestaande schakelaars gelden. |
 | Waakzaam | Legt een incident en reden vast zonder verkeer te sluiten. |
 | Beperkt | Zet een gekozen functie direct uit via de bestaande functieschakelaar. |
+| Beschermd | Bevriest bevoorrechte handelingen zonder de bestaande schakelaars om te zetten. |
 | Isolatie | Zet alle productfuncties en de onderhoudszekering uit. |
 
 Techniek, Boardroom, health, ready, monitoring en wettelijke privacy- en
@@ -53,6 +54,39 @@ geraakte functie. Een latere uitbreiding bewaart alleen de nieuw geraakte stande
 **Bewaarde standen herstellen** zet precies die waarden terug; wijzigingen aan
 andere functies tijdens het incident worden niet overschreven. Isolatie en herstel
 vragen daarnaast de letterlijke bevestiging `ISOLEER RTG` of `HERSTEL RTG`.
+
+Herstel vergelijkt alle geraakte functies en de onderhoudszekering met hun laatst
+door het incident geschreven stand. Bij een afwijking volgt een herstelconflict
+(409), voordat de ontsluitceremonie wordt gebruikt. Er wordt niets gedeeltelijk
+teruggezet. Herhaalde beperking of isolatie mag een conflict niet opnieuw als
+eigen stand vastleggen. Zonder conflict blijft de oorspronkelijke herstelstand
+ook bij herhaalde beperking behouden.
+
+Na de ontsluitpoort worden de standen en het beoordeelde incident opnieuw
+gecontroleerd. Een ondertussen gewijzigde modus, revisie, herstelvoorraad of
+vervangen opslagbron wordt geweigerd. De bestaande ontsluitceremonie blijft
+eigenaar van bevoegdheid, intrekking en eenmalig gebruik. Bij een conflict na
+die poort kan de ceremonie al verbruikt zijn: zij wordt niet teruggedraaid of
+opnieuw bruikbaar gemaakt. Beoordeel eerst de oorzaak en vraag zo nodig een
+nieuwe ceremonie aan. Herhalen van geslaagd herstel verandert niets meer en
+antwoordt met 409 omdat er geen actief incident meer is.
+
+### Oude actieve incidenten
+
+Een oud actief incident zonder opgeslagen verwachte stand, of met een
+onvolledige herstelvoorraad, wordt eveneens met 409 geweigerd. Herstel,
+herhaalde beperking en isolatie vullen ontbrekend bewijs niet automatisch aan.
+De actuele standen en het incident blijven bewaard. Een lege herstelvoorraad
+van alleen waakzaamheid of bescherming blijft herstelbaar: die heeft geen
+schakelaars omgezet.
+
+Bewaar bij zo'n weigering het incident, de actuele standen en het bestaande
+auditbewijs voor beoordeling. Verwijder het incident niet en kopieer de actuele
+stand niet als vermeend historisch bewijs. Een afzonderlijke, beoordeelde
+migratiebediening is nog niet gebouwd; deze reparatie kiest bewust voor veilige
+weigering. De gerichte proeven bewijzen de synchrone domeinhandeling, inclusief
+de echte ontsluitceremonie. Zij vervangen geen HTTP-, PostgreSQL-meerworker- of
+productiekwalificatie.
 
 Elke handeling bevat tijd, eigenaarssleutel, reden, revisie en geraakte functies.
 Het incidentauditspoor wordt niet door een herstelactie gewist.
@@ -84,3 +118,5 @@ eigenaar ziet bij uploadmeldingen wel de route en de aanbevolen functieschakelaa
 Al deze routes vereisen het geldige accounttoken van de huidige eigenaar en staan
 buiten de productschakelaars. De volledige contracten zijn vastgelegd in
 `test/incidentcontrole.test.js` en `test/incidentcontrole-route.test.js`.
+De conflict-, legacy- en herhaalgrenzen staan in
+`test/incidentcontrole-conflict.test.js`.

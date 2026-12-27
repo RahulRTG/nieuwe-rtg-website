@@ -1,56 +1,56 @@
 {
   "stempel": {
-    "op": "2026-10-18T07:12:23.100Z",
-    "commit": "08a9a6db9",
+    "op": "2026-12-27T03:58:19.591Z",
+    "commit": "40f5d34d3",
     "boomVuil": false,
     "instrument": "scripts/verband.js",
-    "node": "v26.11.1"
+    "node": "v26.15.0"
   },
   "uitleg": "De ijking van de verbandlaag: kan een onafhankelijke waarnemer de wet->wachter-randen terugvinden die WETTEN.json verklaart? Het veld `handhaver` is hier de REFERENTIE en wordt door geen enkele sensor gelezen -- anders ijkt de machine zichzelf en is de uitslag altijd honderd procent.",
   "graad": "vermoed",
   "grens": "De RECALL is gemeten, de PRECISIE niet: van de voorstellen per sensor is niet vastgesteld welk deel een echte handhaver aanwijst. De vijf sensoren worden NOOIT tot een cijfer gemiddeld -- `anker` haalt 8 van de 57 met 12 voorstellen en `wettekst` 52 met 411, dus een gemiddelde verbergt precies het verschil waar een lezer op moet wegen. Een rand draagt daarom WELKE sensoren hem zagen en geen betrouwbaarheidspercentage.",
   "telling": {
     "wetten": 59,
-    "randenWachter": 67,
-    "randenImplementatie": 51,
+    "randenWachter": 68,
+    "randenImplementatie": 53,
     "gevonden": 65,
-    "gemist": 2
+    "gemist": 3
   },
   "tweeRelaties": {
     "uitleg": "Het veld `handhaver` draagt twee verschillende beweringen: een WACHTER die rood wordt (relatie BEWAAKT_DOOR), en de IMPLEMENTATIE die de regel draagt (relatie DRAAGT). Deze meter ijkt alleen de eerste. Elke rand draagt daarom een `relatie` die zegt WAT hij is, naast een `bronrelatie` die zegt wat er in WETTEN.json stond.",
     "interpretatie": "ONBEPAALD IN DE BRON: WETTEN.json kent een veldnaam voor twee relaties. De splitsing hier is een LEZING van deze meter en geen besluit -- WETTEN.json is niet aangeraakt. Wie die twee daar uit elkaar trekt, doet dat als besluit en niet als berekening.",
-    "wachter": 67,
-    "implementatie": 51
+    "wachter": 68,
+    "implementatie": 53
   },
   "sensoren": {
     "causaal": {
-      "recall": 8,
-      "van": 67,
-      "voorstellen": 28,
+      "recall": 7,
+      "van": 68,
+      "voorstellen": 30,
       "bron": "gemeten"
     },
     "document": {
       "recall": 37,
-      "van": 67,
-      "voorstellen": 406,
+      "van": 68,
+      "voorstellen": 421,
       "bron": "gemeten"
     },
     "anker": {
       "recall": 8,
-      "van": 67,
+      "van": 68,
       "voorstellen": 12,
       "bron": "gemeten"
     },
     "doelbestand": {
-      "recall": 36,
-      "van": 67,
-      "voorstellen": 125,
+      "recall": 38,
+      "van": 68,
+      "voorstellen": 129,
       "bron": "gemeten"
     },
     "wettekst": {
       "recall": 58,
-      "van": 67,
-      "voorstellen": 451,
+      "van": 68,
+      "voorstellen": 477,
       "bron": "gemeten"
     }
   },
@@ -62,6 +62,10 @@
     {
       "wet": "concern-werknemer-koopt-geen-pas",
       "wachter": "test/eenaccount-werkruimte.test.js"
+    },
+    {
+      "wet": "techniek-zelfpoortende-toets-in-de-draaier",
+      "wachter": "scripts/lib/pg-toetslijst.js"
     }
   ],
   "randen": [
@@ -233,6 +237,7 @@
       "wachter": "scripts/check.js",
       "gezienDoor": [
         "document",
+        "doelbestand",
         "wettekst"
       ],
       "relatie": "BEWAAKT_DOOR",
@@ -420,9 +425,15 @@
       "wet": "techniek-zelfpoortende-toets-in-de-draaier",
       "wachter": "scripts/pgtoetsen.js",
       "gezienDoor": [
-        "doelbestand",
         "wettekst"
       ],
+      "relatie": "BEWAAKT_DOOR",
+      "bronrelatie": "bewaaktDoor"
+    },
+    {
+      "wet": "techniek-zelfpoortende-toets-in-de-draaier",
+      "wachter": "scripts/lib/pg-toetslijst.js",
+      "gezienDoor": [],
       "relatie": "BEWAAKT_DOOR",
       "bronrelatie": "bewaaktDoor"
     },
@@ -431,6 +442,7 @@
       "wachter": "scripts/check.js",
       "gezienDoor": [
         "document",
+        "doelbestand",
         "wettekst"
       ],
       "relatie": "BEWAAKT_DOOR",
@@ -546,7 +558,6 @@
       "wet": "toegang-actor-op-de-bus-is-een-codenaam",
       "wachter": "test/envelop.test.js",
       "gezienDoor": [
-        "causaal",
         "document",
         "wettekst"
       ],
@@ -650,6 +661,7 @@
       "wet": "beveiliging-geen-kritieke-handeling-zonder-spoor",
       "wachter": "test/kritiekspoor.test.js",
       "gezienDoor": [
+        "doelbestand",
         "wettekst"
       ],
       "relatie": "BEWAAKT_DOOR",
@@ -935,6 +947,12 @@
       "bronrelatie": "draagt"
     },
     {
+      "wet": "toegang-actor-op-de-bus-is-een-codenaam",
+      "bestand": "server/kern/envelop-identiteit.js",
+      "relatie": "DRAAGT",
+      "bronrelatie": "draagt"
+    },
+    {
       "wet": "techniek-een-genoemde-cap-bestaat",
       "bestand": "server/seed/genres-lijst.js",
       "relatie": "DRAAGT",
@@ -949,6 +967,12 @@
     {
       "wet": "beveiliging-ai-heft-beveiliging-niet-op",
       "bestand": "server/kern/stuur/beleid-lijsten.js",
+      "relatie": "DRAAGT",
+      "bronrelatie": "draagt"
+    },
+    {
+      "wet": "beveiliging-ai-heft-beveiliging-niet-op",
+      "bestand": "server/kern/stuur/beleid-lezen.js",
       "relatie": "DRAAGT",
       "bronrelatie": "draagt"
     },

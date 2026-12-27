@@ -68,6 +68,14 @@ paneelbrowserproef en 27/27 taalproeven
 (`rtg-drop-workspace-panel-build-final.log`). Dit is geen volledige
 geïnstalleerde PWA- of offlinekwalificatie. Bron van het paneel: `eadcfe601b`.
 
+De vervolgronde stopte vóór de registertests omdat de uitgebreidere
+PWA-schil de service-worker op 10607 bytes bracht
+(`rtg-drop-workspace-panel-verification.log`). Alleen de toelichtende
+commentaren zijn compacter gemaakt, met dezelfde cache- en queryregels;
+het bestand is nu 10171 bytes, zonder uitzondering op de limiet. De build
+slaagt met dezelfde appstempel `efa4e6cb` en vernieuwde workerhash
+`rtg-app-30839b3a` (`rtg-drop-workspace-panel-shell-build.log`).
+
 De remote preflight op basis `1637ff5034` (run 52069946782, mergecandidate
 `906027ca5f1ee50d5305bcd70d12d72f0295d3a1`) slaagt voor de 18
 broncontroles en faalt op vier registertoetsen: financiële herkomst,

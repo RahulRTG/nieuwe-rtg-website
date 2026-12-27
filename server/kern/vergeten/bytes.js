@@ -14,16 +14,10 @@
    De volgorde is hier het hele punt. Eerst de verwijzingen VERZAMELEN, dan pas
    de records weggooien -- andersom weet niemand meer welke bestanden bij dit
    lid hoorden en blijven ze voorgoed staan. Vandaar dat elke functie hier een
-   Set meekrijgt en er verwijzingen in achterlaat; ../vergeten.js ruimt ze aan
-   het eind in een keer op.
-
-   EN NA HET VASTLEGGEN. Op PostgreSQL landt een verzoek pas bij zijn antwoord, en
-   botst het dan met een ander verzoek, dan gaat alles terug. Een foto die al van de
-   schijf was, kwam dan niet terug. `wisMedia` wacht daarom op die commit.
+   Set meekrijgt en er verwijzingen in achterlaat; ./rest.js haalt de bestanden
+   weg als de wissing vaststaat, en blijft het proberen tot het gelukt is.
 
    Afgesplitst uit vergeten.js toen die de 10 KB passeerde. */
-const { haakNaCommit } = require('../../db/verzoekcontext');
-
 module.exports = function maakBytes({ db, media, bestanden }) {
   const isRef = (v) => !!(media && media.isRef && typeof v === 'string' && media.isRef(v));
   const noteer = (bron, uit) => { if (isRef(bron)) uit.add(bron); };
@@ -92,19 +86,5 @@ module.exports = function maakBytes({ db, media, bestanden }) {
     try { f(key, uit); } catch (e) {}
   }
 
-  /* En dan de bytes zelf. Bewust per bestand foutbestendig: een enkel mislukt
-     bestand (S3 even onbereikbaar) mag de rest niet tegenhouden. Een domein met
-     een eigen map (kern/theater/vergeten.js) geeft in plaats van een verwijzing
-     de functie mee die het bestand weghaalt. */
-  async function wisMedia(uit) {
-    const kan = !!media && typeof media.verwijder === 'function';
-    const wis = async () => {
-      for (const ref of uit) {
-        try { if (typeof ref === 'function') await ref(); else if (kan) await media.verwijder(ref); } catch (e) {}
-      }
-    };
-    if (!haakNaCommit(wis)) await wis();
-  }
-
-  return { noteerPostBeelden, wisSnapsEnVerhalen, wisSites, wisKluis, wisMedia };
+  return { noteerPostBeelden, wisSnapsEnVerhalen, wisSites, wisKluis };
 };

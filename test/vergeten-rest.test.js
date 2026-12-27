@@ -1,0 +1,115 @@
+/* WAT NA EEN WISSING NOG WEG MOET, GAAT OOK WEG (server/kern/vergeten/rest.js).
+
+   Een paspoortscan, een kluisbestand en een foto gaan pas van de schijf als de wissing vaststaat.
+   Viel de server precies daartussen uit, of wilde een bestand niet weg, dan bleef het voorgoed
+   staan: het lid was er niet meer, en niets keek er nog naar.
+
+   Proef 1 tot 4 draaien op de regel zelf. Proef 5 gaat langs de gewone route, met een server die
+   een bestand niet weg krijgt en daarna opnieuw start. Wat er gebeurt als de lijn wegvalt terwijl
+   de wissing wordt vastgelegd staat in vergeten-samenloop.pg.test.js. */
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const maakRest = require('../server/kern/vergeten/rest');
+const context = require('../server/db/verzoekcontext');
+const { startServer, stop, stopNet, wachtOpWaarde, maakBetaaldRtgTestaccount } = require('./helper');
+
+function opzet(weg = {}) {
+  const db = { data: {} }, gedaan = [], fouten = [];
+  const wegen = {};
+  for (const soort of ['scans', 'media', 'kluis', 'gids']) {
+    wegen[soort] = async (wat) => { if (weg[soort]) await weg[soort](wat); gedaan.push(soort + ' ' + wat); };
+  }
+  const inSlot = async (werk) => { const w = { vergeetRest: db.data.vergeetRest || [] }; werk(w); db.data.vergeetRest = w.vergeetRest; };
+  const rest = maakRest({ db, inSlot, weg: wegen });
+  const stil = async (doe) => { const oud = console.error; console.error = (...a) => fouten.push(a.join(' ')); try { return await doe(); } finally { console.error = oud; } };
+  return { db, gedaan, fouten, rest, stil };
+}
+const STUKKEN = () => new Set([{ soort: 'scans', wat: 7 }, 'foto.jpg', { soort: 'kluis', wat: 'brief.bin' }, { soort: 'gids', wat: 'user-7' }]);
+
+test('1. alles weg: de opdracht stond er vóór het werk en is daarna ook weg', async () => {
+  const o = opzet();
+  const opdracht = o.rest.leg(STUKKEN());
+  assert.deepEqual(o.db.data.vergeetRest.map((r) => r.stukken), [[{ soort: 'scans', wat: 7 }, { soort: 'media', wat: 'foto.jpg' },
+    { soort: 'kluis', wat: 'brief.bin' }, { soort: 'gids', wat: 'user-7' }]], 'hij gaat mee in het vastleggen');
+  assert.deepEqual(o.gedaan, [], 'en er is nog niets weg');
+  await o.rest.maakAf(opdracht);
+  assert.deepEqual(o.gedaan, ['scans 7', 'media foto.jpg', 'kluis brief.bin', 'gids user-7']);
+  assert.deepEqual(o.db.data.vergeetRest, []);
+  assert.equal(o.rest.leg(new Set()), null, 'is er niets te wissen, dan komt er ook geen opdracht');
+  assert.deepEqual(o.db.data.vergeetRest, []);
+  await o.rest.maakAf(null);
+});
+
+test('2. wil één stuk niet weg, dan gaat de rest wel en blijft de opdracht staan tot het lukt', async () => {
+  let dicht = true;
+  const o = opzet({ media: () => { if (dicht) throw Object.assign(new Error('opslag van wilma onbereikbaar'), { code: 'ECONNREFUSED' }); } });
+  await o.stil(() => o.rest.maakAf(o.rest.leg(STUKKEN())));
+  assert.deepEqual(o.gedaan, ['scans 7', 'kluis brief.bin', 'gids user-7']);
+  assert.equal(o.db.data.vergeetRest.length, 1, 'de opdracht staat er nog');
+  assert.equal(o.fouten.length, 1);
+  assert.match(o.fouten[0], /nog niet helemaal af en wordt opnieuw geprobeerd: ECONNREFUSED/);
+  assert.equal(await o.stil(() => o.rest.hervat()), 0, 'nog steeds dicht: niet als gelukt geteld');
+  dicht = false;
+  assert.equal(await o.rest.hervat(), 1);
+  assert.deepEqual(o.db.data.vergeetRest, []);
+  assert.ok(o.gedaan.includes('media foto.jpg'));
+  assert.equal(await o.rest.hervat(), 0, 'daarna is er niets meer te doen');
+});
+
+test('3. een soort die deze server niet kent, telt niet als weg', async () => {
+  const o = opzet();
+  o.db.data.vergeetRest = [{ id: 'later', stukken: [{ soort: 'hologram', wat: 'x' }, { soort: 'kluis', wat: 'y.bin' }] }, null];
+  assert.equal(await o.stil(() => o.rest.hervat()), 0);
+  assert.deepEqual(o.gedaan, ['kluis y.bin']);
+  assert.equal(o.db.data.vergeetRest.length, 2);
+  assert.match(o.fouten[0], /onbekende soort "hologram"/);
+});
+
+test('4. in een verzoek met een commit gebeurt er niets tot die er is, en bij een botsing helemaal niets', async () => {
+  const o = opzet(), ctx = context.nieuw();
+  await context.voer(ctx, () => o.rest.maakAf({ id: 'a', stukken: [{ soort: 'kluis', wat: 'een.bin' }] }));
+  assert.deepEqual(o.gedaan, [], 'vóór de commit is er niets weg');
+  context.voer(ctx, () => context.draaiNaCommit(ctx));
+  await wachtOpWaarde(() => o.gedaan.length === 1, { ms: 2000, stap: 5, wat: 'het werk na de commit' });
+
+  const mis = context.nieuw();
+  await context.voer(mis, () => o.rest.maakAf({ id: 'b', stukken: [{ soort: 'kluis', wat: 'twee.bin' }] }));
+  context.sluit(mis); context.voer(mis, () => context.draaiNaCommit(mis));
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(o.gedaan, ['kluis een.bin'], 'een wissing die niet landde, wist ook geen bestand');
+});
+
+test('5. de server kreeg een kluisbestand niet weg: het lid is gewist, en na een herstart is het bestand dat ook', { timeout: 120000 }, async (t) => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vergeten-rest-')), kluis = path.join(map, 'bestanden');
+  const env = { RTG_DEMO: '1', RTG_STORE: 'json', SMTP_URL: '', RTG_DATA_DIR: map, DATABASE_URL: '', PG_URL: '' };
+  let srv = await startServer({ env });
+  t.after(async () => { await stop(srv.child); fs.rmSync(map, { recursive: true, force: true }); });
+  const api = async (pad, body, token) => {
+    const r = await fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(body || {}), headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+    assert.equal(r.status, 200, pad + ': ' + (await r.clone().text()).slice(0, 200));
+    return r.json();
+  };
+  const { token } = await api('/api/auth/register', { name: 'Wilma Restproef', email: 'wilma-rest@voorbeeld.test', password: 'Geheim123!', phone: '0612345678', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(map, 'wilma-rest@voorbeeld.test');
+  const upload = (naam) => api('/api/bestanden/upload', { naam, dataUrl: 'data:text/plain;base64,' + Buffer.from('van Wilma: ' + naam).toString('base64') }, token);
+  await upload('brief.txt');
+  const [eerste] = fs.readdirSync(kluis), hier = path.join(kluis, eerste), opzij = path.join(map, 'opzij.bin');
+  await upload('foto.txt');
+  // op de plek van het bestand staat nu iets wat niet als bestand weg te halen is
+  fs.renameSync(hier, opzij); fs.mkdirSync(hier);
+
+  await api('/api/privacy/delete', {}, token);
+  assert.deepEqual(fs.readdirSync(kluis), [eerste], 'het andere bestand is wel weg');
+  await stopNet(srv.child);
+  const stand = JSON.parse(fs.readFileSync(path.join(map, 'db.json'), 'utf8'));
+  assert.equal(stand.vergeetRest.length, 1, 'er staat een opdracht voor wat bleef liggen');
+  assert.ok(stand.vergeetRest[0].stukken.some((s) => s.soort === 'kluis' && s.wat === eerste));
+  assert.doesNotMatch(JSON.stringify(stand.vergeetRest), /wilma|restproef|voorbeeld/i, 'zonder naam of adres');
+
+  fs.rmdirSync(hier); fs.renameSync(opzij, hier); // de opslag doet het weer
+  srv = await startServer({ env });
+  await wachtOpWaarde(() => !fs.existsSync(hier), { ms: 15000, wat: 'dat het bestand alsnog weg is' });
+  await stopNet(srv.child);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(map, 'db.json'), 'utf8')).vergeetRest, [], 'en de opdracht ook');
+});

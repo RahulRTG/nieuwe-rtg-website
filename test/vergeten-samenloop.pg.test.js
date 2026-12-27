@@ -9,7 +9,9 @@
    Bewezen wordt, zonder op toeval te rekenen:
    - een ander eerst, de wissing erna, en andersom: allebei lukken ze, en het spoor klopt;
    - lukt het vastleggen niet, dan is er NIETS weg: zijn account niet, zijn bestanden niet
-     en zijn regel in de ledengids niet. Vraagt hij het opnieuw, dan gaat alles weg.
+     en zijn regel in de ledengids niet. Vraagt hij het opnieuw, dan gaat alles weg;
+   - valt de server uit op het moment dat de wissing vaststaat en het opruimen begint, dan
+     haalt de volgende start alsnog alles weg (kern/vergeten/rest.js).
 
    Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt het slot op
    het spoor vast tot beide verzoeken ervoor staan; PostgreSQL geeft het daarna op volgorde
@@ -30,31 +32,42 @@ require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; twee verzoek
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 /* Servers op een eigen, verse database, met een tweede verbinding ernaast. */
-async function opzet(aantal, extra, werk) {
+async function opzet(aantal, extra, werk, alleenEerst) {
   const pg = await require('./lib/living-world-pg-database')(BRON), pool = new Pool({ connectionString: pg.url, max: 3 });
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vergeten-samen-')), servers = [];
   let nr = 0;
   const gebruikers = async () => (await pool.query('SELECT id FROM users')).rows.map((r) => 'user-' + r.id);
+  const gids = async (lid) => Number((await pool.query('SELECT count(*) AS n FROM member_dir WHERE key = $1', [lid.sleutel])).rows[0].n);
   const spoor = async () => JSON.parse(kluis.ontsleutel((await pool.query("SELECT val FROM kv WHERE key = 'apiSpoor'")).rows[0].val)).commandJournaal;
+  const start = async (eigen, omgeving, alleenNu) => {
+    const srv = await startServer({ env: { DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_DATA_DIR: eigen, RTG_AI_UIT: '1', ...omgeving, ...alleenNu } });
+    const api = async (pad, body, token) => {
+      const r = await fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(body || {}), headers: {
+        'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+      return { status: r.status, body: await r.json().catch(() => ({})) };
+    };
+    const lukt = async (...a) => { const r = await api(...a); assert.equal(r.status, 200, a[0] + ': ' + JSON.stringify(r.body).slice(0, 240)); return r.body; };
+    const nieuwLid = async (naam) => {
+      const email = naam + '@voorbeeld.test', password = 'Geheim123!';
+      const { token } = await lukt('/api/auth/register', { name: naam + ' Proef', email, password, phone: '06' + (12345678 + 1111 * ++nr), geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+      return { email, token, sleutel: (await lukt('/api/member/connections', {}, token)).me,
+        login: async (via = api) => (await via('/api/auth/login', { login: email, password, pasApp: 'rtg' })).status };
+    };
+    // wat er van de leden op de schijf van deze server staat: foto's, kluisbestanden en identiteitsbewijzen
+    const schijf = () => ['media', 'bestanden', 'uploads'].map((m) => {
+      const lees = (d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? lees(path.join(d, e.name)) : [e.name]) : [];
+      return lees(path.join(eigen, m)).length;
+    });
+    const deze = { api, lukt, nieuwLid, schijf, map: eigen, child: srv.child, herstart: () => start(eigen, omgeving) };
+    servers.push(deze);
+    return deze;
+  };
   try {
     for (let n = 0; n < aantal; n++) {
       const eigen = path.join(map, 'server' + n); fs.mkdirSync(eigen);
-      const srv = await startServer({ env: { DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_DATA_DIR: eigen, RTG_AI_UIT: '1', ...extra(eigen) } });
-      const api = async (pad, body, token) => {
-        const r = await fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(body || {}), headers: {
-          'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
-        return { status: r.status, body: await r.json().catch(() => ({})) };
-      };
-      const lukt = async (...a) => { const r = await api(...a); assert.equal(r.status, 200, a[0] + ': ' + JSON.stringify(r.body).slice(0, 240)); return r.body; };
-      const nieuwLid = async (naam) => {
-        const email = naam + '@voorbeeld.test', password = 'Geheim123!';
-        const { token } = await lukt('/api/auth/register', { name: naam + ' Proef', email, password, phone: '06' + (12345678 + 1111 * ++nr), geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
-        return { email, token, sleutel: (await lukt('/api/member/connections', {}, token)).me,
-          login: async () => (await api('/api/auth/login', { login: email, password, pasApp: 'rtg' })).status };
-      };
-      servers.push({ api, lukt, nieuwLid, map: eigen, child: srv.child });
+      await start(eigen, extra(eigen), alleenEerst);
     }
-    await werk({ servers, gebruikers, spoor, pool });
+    await werk({ servers, gebruikers, gids, spoor, pool });
   } finally {
     for (const srv of servers) await stopHard(srv.child);
     await pool.end().catch(() => {});
@@ -109,20 +122,17 @@ test('een lid verwijdert zijn gegevens terwijl een ander iets bewaart: allebei l
   } finally { slot.release(); }
 }));
 
+const proefstand = () => ({ NODE_ENV: 'test', RTG_DEMO: '1', RTG_STORE: 'postgres', SMTP_URL: '', RTG_ENC_KEY: '' });
+
 test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan gaat alles weg', { timeout: 240000 }, () => opzet(1,
-  () => ({ NODE_ENV: 'test', RTG_DEMO: '1', RTG_STORE: 'postgres', SMTP_URL: '', RTG_ENC_KEY: '' }), async ({ servers: [srv], pool, gebruikers }) => {
+  proefstand, async ({ servers: [srv], pool, gebruikers, gids }) => {
     const lid = await srv.nieuwLid('wilma');
     maakBetaaldRtgTestaccount(srv.map, lid.email);
     await srv.lukt('/api/state', {}, lid.token); // zet hem in de ledengids
     await srv.lukt('/api/salon/plaats', { tekst: 'Met beeld', media: [{ beeld: PNG, alt: 'stipje' }] }, lid.token);
     await srv.lukt('/api/bestanden/upload', { naam: 'brief.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from('van Wilma').toString('base64') }, lid.token);
     await srv.lukt('/api/verify/upload', { image: PNG }, lid.token);
-    const schijf = () => ['media', 'bestanden', 'uploads'].map((m) => {
-      const lees = (d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? lees(path.join(d, e.name)) : [e.name]) : [];
-      return lees(path.join(srv.map, m)).length;
-    });
-    const gids = async () => Number((await pool.query('SELECT count(*) AS n FROM member_dir WHERE key = $1', [lid.sleutel])).rows[0].n);
-    const stand = async () => ({ schijf: schijf(), gids: await gids(), account: (await gebruikers()).includes(lid.sleutel) });
+    const stand = async () => ({ schijf: srv.schijf(), gids: await gids(lid), account: (await gebruikers()).includes(lid.sleutel) });
     const voor = await wachtOpWaarde(async () => { const s = await stand(); return s.gids === 1 && s.account && s; }, { ms: 10000, wat: 'zijn account en zijn regel in de gids' });
     assert.ok(voor.schijf.every((n) => n > 0), JSON.stringify(voor));
 
@@ -140,3 +150,35 @@ test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan
     assert.deepEqual(await stand(), leeg, 'en nu is alles weg');
     assert.equal(await lid.login(), 401);
   }));
+
+/* In de productiestand gaat het account in de vastlegging zelf mee en staan de foto's elders (S3,
+   hier niet bereikbaar); in de proefstand staan ze op de schijf en gaat het account erna. */
+for (const [stand, omgeving] of [['proefstand', proefstand], ['productiestand', productie]]) {
+  test('valt de server uit zodra de wissing vaststaat, dan haalt de volgende start alsnog alles weg: ' + stand, { timeout: 240000 }, () => opzet(1,
+    omgeving, async ({ servers: [srv], pool, gebruikers, gids }) => {
+      const lid = await srv.nieuwLid('wilma'), blijver = await srv.nieuwLid('karel');
+      for (const wie of [lid, blijver]) {
+        if (stand === 'proefstand') {
+          maakBetaaldRtgTestaccount(srv.map, wie.email);
+          await srv.lukt('/api/salon/plaats', { tekst: 'Met beeld', media: [{ beeld: PNG, alt: 'stipje' }] }, wie.token);
+        }
+        await srv.lukt('/api/state', {}, wie.token);
+        await srv.lukt('/api/bestanden/upload', { naam: 'brief.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from('van ' + wie.email).toString('base64') }, wie.token);
+        await srv.lukt('/api/verify/upload', { image: PNG }, wie.token);
+        await wachtOpWaarde(async () => (await gids(wie)) === 1, { ms: 10000, wat: 'de regel in de gids' });
+      }
+      const voor = srv.schijf();
+      await srv.api('/api/privacy/delete', {}, lid.token).catch(() => null);
+      await wachtOpWaarde(() => srv.child.signalCode === 'SIGKILL', { ms: 10000, wat: 'dat de server wegvalt' });
+      const opdrachten = async () => JSON.parse(kluis.ontsleutel((await pool.query("SELECT val FROM kv WHERE key = 'vergeetRest'")).rows[0].val));
+      assert.equal((await opdrachten()).length, 1, 'de wissing staat vast, met wat er nog weg moet');
+      assert.deepEqual([srv.schijf(), await gids(lid)], [voor, 1], 'en er was nog niets opgeruimd');
+
+      const weer = await srv.herstart();
+      await wachtOpWaarde(async () => (await opdrachten()).length === 0, { ms: 20000, wat: 'dat het opruimen af is' });
+      assert.deepEqual(weer.schijf(), voor.map((n) => n / 2), 'van ieder bestand is alleen dat van de ander over');
+      assert.deepEqual([await gids(lid), await gids(blijver)], [0, 1]);
+      await wachtOpWaarde(async () => { const ids = await gebruikers(); return !ids.includes(lid.sleutel) && ids.includes(blijver.sleutel); }, { ms: 10000, wat: 'dat alleen zijn account weg is' });
+      await wachtOpWaarde(async () => (await lid.login(weer.api)) === 401, { ms: 20000, wat: 'dat inloggen wordt geweigerd' });
+    }, { NODE_OPTIONS: '-r ' + path.join(__dirname, 'fixtures/vergeet-uitval.cjs') }));
+}

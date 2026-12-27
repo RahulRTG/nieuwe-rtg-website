@@ -1,0 +1,36 @@
+/* DE REST VAN EEN WISSING AANSLUITEN (kern/vergeten/rest.js): hoe een paspoortscan, een
+   kluisbestand, een foto, een film, een account en een regel in de ledengids echt verdwijnen.
+
+   Twee vragen erom: de route die een lid wist (./routes.js) en de bewaarveger die afmaakt wat
+   bleef liggen (./start.js).
+
+   ELKE WEG GOOIT ALS HET NIET LUKTE. De gewone opruimers slikken een fout, want daar is een
+   achtergebleven bestand rommel. Hier is het een paspoort van iemand die vroeg om weg te mogen. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+module.exports = function vergeetRest(kern) {
+  const { db, accounts, media, bestanden, UPLOAD_DIR } = kern;
+  const { bewerkCollectie, STORE, ledenGidsWeg } = require('../db');
+  const identiteitsmap = require('../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR);
+  const uit = (map, naam) => {
+    try { fs.unlinkSync(path.join(map, path.basename(String(naam)))); }
+    catch (e) { if (e.code !== 'ENOENT') throw e; }
+  };
+
+  return require('../kern/vergeten/rest')({ db,
+    // alleen de proefopslag in het geheugen kent geen duurzame commit
+    inSlot: (werk) => bewerkCollectie({ vergeetRest: 'lijst' }, werk, STORE === 'geheugen' ? undefined : { duurzaam: true }),
+    weg: {
+      scans(id) {
+        identiteitsmap.wisAllesVan(id);
+        if (identiteitsmap.heeftNog(id)) throw new Error('er staat nog een identiteitsbewijs');
+      },
+      account: (id) => accounts.deleteUser(id),
+      media: (ref) => media.wis(ref),
+      kluis: (naam) => uit(bestanden.bestandenMap, naam),
+      theater: (naam) => uit(require('../kern/theater/map')(), naam),
+      gids: (key) => ledenGidsWeg(key)
+    } });
+};

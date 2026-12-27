@@ -177,7 +177,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   // aan het eind gewoon door dezelfde upload-weg, met quotum en al
   const stukken = require('./bestanden-stukken').maakStukken(basis, upload, delen.bestandenVersieNieuw);
   // vergetelheid (AVG art. 17) raakt ook de bytes; zie ./bestanden-vergeten.js
-  const vergeten = require('./bestanden-vergeten')({ borden, wisItem, codenaamVan });
+  const vergeten = require('./bestanden-vergeten')({ borden, bestandenMap: OPSLAG, codenaamVan });
   return Object.assign({ bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
     bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
 }

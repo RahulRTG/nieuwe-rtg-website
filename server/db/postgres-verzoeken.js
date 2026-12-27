@@ -156,7 +156,8 @@ module.exports = function maakPostgresVerzoeken(o) {
         if (openStroom('write', a)) return true;
         gebufferd.push(a); return true;
       };
-      const ruim = () => { stromen.delete(res); if (!res.finished) context.sluit(ctx); };
+      // hangt de client op, dan gaat het verzoek gewoon door tot en met zijn commit; alleen een stroom stopt
+      const ruim = () => { stromen.delete(res); if (ctx.stroom) context.sluit(ctx); };
       res.on('close', ruim); naAntwoord(res, () => stromen.delete(res));
       res.end = (...args) => {
         if (eindigt) return res;

@@ -30,7 +30,7 @@ const DAG = 86400000;
    register liegen zodra hier iets verandert (LAT-regel 4). */
 const STANDAARD = { locatieDagen: 7, idDagen: 365 };
 
-function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk }) {
+function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk, vergeetRest }) {
   const I = Object.assign({}, STANDAARD, instel || {});
   function meldAccountFout(e) {
     if (log && log.schrijf) {
@@ -48,6 +48,12 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
     if (verificatieWiswerk) {
       try { dossiers += Number(await verificatieWiswerk()) || 0; }
       catch (e) { meldAccountFout(e); }
+    }
+
+    /* 0. WAT NA "VERWIJDER MIJN GEGEVENS" BLEEF LIGGEN: een scan of een bestand dat
+       toen niet weg wilde (kern/vergeten/rest.js). Een fout houdt de ronde niet tegen. */
+    if (typeof vergeetRest === 'function') {
+      try { await vergeetRest(); } catch (e) { meldAccountFout(e); }
     }
 
     // 1. locatiesporen ouder dan de termijn

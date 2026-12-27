@@ -47,8 +47,16 @@ module.exports = function start(deps) {
     fs, path, DATA_DIR, db, accounts, checkpointSqlite, checkpointGrootboek
   });
 
+  /* Een scan of bestand van een gewist lid dat de vorige keer niet weg wilde (./vergeetrest.js).
+     Met PostgreSQL weet deze server dat pas als de gedeelde stand is ingelezen; daarna doet de
+     bewaarveger het elk uur. */
+  const { hervat } = require('./vergeetrest')(kern);
+  const metRest = async (...a) => {
+    await startPostgres(...a);
+    if (STORE === 'postgres') hervat().catch(e => log.uitzondering(e, { bron: 'vergeetrest' }));
+  };
   require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
-    startPostgres, DEMO, STORE, zetEigenaarsAccount,
+    startPostgres: metRest, DEMO, STORE, zetEigenaarsAccount,
     // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
     demoPapieren: () => require('../kern/staffseed-papieren').zaaiPapieren({
       db, save, accounts, findSupplier: kern.findSupplier, log }) });
@@ -105,7 +113,8 @@ module.exports = function start(deps) {
         .map(lees => (t) => { const veeg = lees(); return typeof veeg === 'function' ? veeg(t) : 0; })),
     // sollicitatiepost op de leidingsplek van RTMail (584A): de ronde blijft van het domein
     leidingVeeg: (t) => (kern.rtmailBewaar ? kern.rtmailBewaar.leiding.ronde(t,
-      { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null) });
+      { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null),
+    vergeetRest: hervat });
 
   require('./startcontrole')({ PRODUCTION, DEMO, accounts, eigenaar });
 

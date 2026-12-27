@@ -31,7 +31,7 @@
    commit: botst de wissing met een ander verzoek, dan was het account anders al weg
    terwijl alles over het lid er nog stond, en kon hij niet eens meer inloggen om het
    opnieuw te vragen. De scans zijn bestanden en draaien nooit mee terug: die wachten
-   altijd op de commit.
+   altijd op de commit. Dat ze daarna ook echt gaan, regelt ./rest.js.
 
    Het inzagejournaal blijft staan, bewust. Het bevat geen naam en geen
    e-mailadres -- alleen een account-id dat na deze stap nergens meer op slaat,
@@ -41,25 +41,16 @@
    de-geidentificeerd. */
 'use strict';
 
-const { haakNaCommit } = require('../../db/verzoekcontext');
-
-module.exports = ({ kern, accounts, UPLOAD_DIR }) => {
-  // de identiteitsmap (paspoortscans en selfies): zie ../../identiteitsmap.js
-  const identiteitsmap = require('../../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR);
-
-  function wisAccount(sessie) {
+module.exports = ({ kern, accounts }) => {
+  function wisAccount(sessie, teWissen) {
     if (!sessie || !sessie.account) return;
     /* Het gezin aan dit account (foundation/gezinseigenaar.js) en de
        koppelingen als oppas of familie. Niet in een lege catch: blijft het
        gezin staan, dan blijven er gegevens van kinderen achter zonder ouder. */
-    const id = sessie.account.id, inDeCommit = accounts.wisDoetMee();
+    const id = sessie.account.id;
     if (kern.rtf && typeof kern.rtf.vergeetAccount === 'function') kern.rtf.vergeetAccount(id);
-    if (inDeCommit) accounts.deleteUser(id);
-    const naderhand = () => {
-      try { identiteitsmap.wisAllesVan(id); } catch (e) {}
-      if (!inDeCommit) accounts.deleteUser(id);
-    };
-    if (!haakNaCommit(naderhand)) naderhand();
+    teWissen.add({ soort: 'scans', wat: id });
+    if (accounts.wisDoetMee()) accounts.deleteUser(id); else teWissen.add({ soort: 'account', wat: id });
   }
 
   return { wisAccount };

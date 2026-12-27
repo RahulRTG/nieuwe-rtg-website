@@ -29,21 +29,22 @@
    de HELE database en rekenen af wat er nog van het lid in staat -- voor elke
    pas apart, want een Lifestyle-lid heeft takken die een RTG-lid niet heeft. */
 module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
-  const { db, save, bijeen, accounts, sessions, forgetSession, fs, path, UPLOAD_DIR,
+  const { db, save, bijeen, accounts, sessions, forgetSession,
     broadcastSync, gidsWeg, liveCodename, media, bestanden } = kern;
+  const { rest, ...redactie } = aanvraagPrivacy;
   /* Het lidboard staat onder een eigen naam op de kern; alleen het wissen van
      het logboek is hier nodig. */
   const { lidBoardLogWis } = kern.lidboard || {};
-  /* De bytes werken met een Set die hieronder wordt gevuld en aan het eind
-     geleegd -- verzamelen VOOR het weggooien, want daarna is de link weg. */
+  /* De bytes werken met een Set die hieronder wordt gevuld en aan het eind geleegd
+     (./vergeten/rest.js): verzamelen VOOR het weggooien, want daarna is de link weg. */
   const bytes = require('./vergeten/bytes')({ db, media, bestanden });
   // het account en de identiteitsmap (paspoortscans en selfies)
-  const account = require('./vergeten/account')({ kern, accounts, UPLOAD_DIR });
+  const account = require('./vergeten/account')({ kern, accounts });
   // de sporen naast het lid: sessiecontext, DemocratieOS en de open sessies
   const sporen = require('./vergeten/sporen')({ kern, sessions, forgetSession });
   // de positie van dit lid in de domeinen met een eigen deur
   const positie = require('./vergeten/positie')(kern);
-  const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...aanvraagPrivacy });
+  const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...redactie });
   const { wisGesprekkenVan: wisGesprekken, wisSollicitatiechats } = require('./vergeten/gesprekken');
   const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis, kern });
   const { wisBijZaken } = require('./vergeten/zaken')({ db, save });
@@ -104,11 +105,11 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        codenaam te vinden en te bellen -- en dan is verwijderd een halve
        waarheid. test/vergeten.test.js veegt na afloop door de hele database om
        te controleren dat er geen enkele tak meer overblijft. */
-    if (typeof gidsWeg === 'function') gidsWeg(key);
+    if (typeof gidsWeg === 'function') gidsWeg(key, teWissen);
     /* Het account zelf, met het gezin eraan en de HELE identiteitsmap erbij
        (paspoortscans en selfies): ./vergeten/account.js, met het waarom van de
        volgorde en van het inzagejournaal dat bewust blijft staan. */
-    account.wisAccount(sessie);
+    account.wisAccount(sessie, teWissen);
     /* EN HET API-SPOOR. Dat bewaart per schrijfhandeling WIE er handelde (de
        sleutel, nooit een naam); de bezem van test/vergeten.test.js rekent erop
        af als die blijft staan. De regels blijven, de actor wordt "gewist", de
@@ -131,15 +132,15 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
 
        OP POSTGRESQL is dat de commit bij het antwoord. Wat niet terug te draaien
        is (bestanden, ledengids, anker) wacht daarop: botst hij met een ander
-       verzoek, dan is er niets weg en kan het lid het gewoon opnieuw vragen. */
+       verzoek, dan is er niets weg en kan het lid het gewoon opnieuw vragen. In
+       dezelfde commit staat wat er daarna nog weg moet. */
+    const opdracht = rest.leg(teWissen);
     await bijeen(() => { save(); }, { duurzaam: true });
     broadcastSync(['rtg', 'lifestyle', 'business'], 'salon');
     await require('./vergeten-anker').naar(kern, herzegeling);
-    /* En dan pas de bytes. Ná save(), zodat een fout in de opslag (S3 even
-       onbereikbaar) de administratieve wissing niet terugdraait: het lid is dan
-       hoe dan ook weg uit de database, en wat er op de opslag achterblijft is
-       een wees zonder verwijzing in plaats van een half verwijderd lid. */
-    await bytes.wisMedia(teWissen);
+    /* En dan pas de bestanden. Een storing daar draait de wissing niet terug; de
+       opdracht blijft staan tot het gelukt is (./vergeten/rest.js). */
+    await rest.maakAf(opdracht);
   }
 
   return { wisLid };

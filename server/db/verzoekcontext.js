@@ -236,9 +236,9 @@ function deelnemersMetWerk(ctx) {
 }
 function heeftDeelnemers(ctx) { return !!(ctx && ctx.deelnemers && ctx.deelnemers.size); }
 
-/* sluit() is de enige plek waar een verzoek eindigt -- geslaagd, gezakt of
-   verbroken. Een deelnemer die nog 'open' staat heeft dus geen commit gehad en
-   gaat terug; een deelnemer in 'toepassen' is van de lopende commit. */
+/* sluit() is de enige plek waar een verzoek eindigt: geslaagd, gezakt, of als
+   stroom verbroken. Een deelnemer die nog 'open' staat had geen commit en gaat
+   terug; een deelnemer in 'toepassen' is van de lopende commit. */
 function sluit(ctx) {
   if (!ctx) return;
   ctx.open = false;

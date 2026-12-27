@@ -107,16 +107,15 @@ async function ledenGidsZet(key, codename, tier) {
    is verwijderd, en is het lid nog steeds op codenaam te vinden. Alle drie de
    plekken moeten mee: de rij in Postgres, de vooruitcache en de omgekeerde
    cache op codenaam -- die laatste is makkelijk te vergeten en juist de plek
-   waar het zoeken op codenaam op uitkomt. */
+   waar het zoeken op codenaam op uitkomt. Lukt het niet, dan gooit hij: de
+   wissing probeert het opnieuw (kern/vergeten/rest.js). */
 async function ledenGidsWeg(key) {
   if (!ledenPool) return;
   const bekend = ledenCache.get(key);
   ledenCache.delete(key);
   if (bekend && bekend.codename) ledenRev.delete(String(bekend.codename).trim().toLowerCase());
-  try {
-    const r = await ledenPool.query('DELETE FROM member_dir WHERE key = $1 RETURNING codename_lower', [key]);
-    if (r.rows.length) { ledenRev.delete(r.rows[0].codename_lower); if (ledenN > 0) ledenN--; }
-  } catch (e) {}
+  const r = await ledenPool.query('DELETE FROM member_dir WHERE key = $1 RETURNING codename_lower', [key]);
+  if (r.rows.length) { ledenRev.delete(r.rows[0].codename_lower); if (ledenN > 0) ledenN--; }
 }
 
 /* Installeer de pool, zet de tabel en de twee indexen klaar. Faalt dit, dan

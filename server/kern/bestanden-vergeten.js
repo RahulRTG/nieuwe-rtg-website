@@ -15,16 +15,19 @@
    het werk van de ander blijft.
 
    De bytes zelf gaan mee in de lijst van de aanroeper (`naderhand`, zie
-   vergeten/bytes.js): eerst het bord vastleggen, dan pas de schijf.
+   vergeten/rest.js): eerst het bord vastleggen, dan pas de schijf.
 
    Afgesplitst uit bestanden.js toen die de 10 KB passeerde. */
-module.exports = function maakBestandenVergeten({ borden, wisItem, codenaamVan }) {
+module.exports = function maakBestandenVergeten({ borden, bestandenMap, codenaamVan }) {
   function bestandenVergeet(key, naderhand) {
     const alle = borden();
     const eigen = alle['lid:' + key];
     let gewist = 0;
     if (eigen) {
-      for (const it of eigen.items || []) { naderhand.add(() => wisItem(it)); gewist++; }
+      for (const it of eigen.items || []) {
+        for (const { ref } of [it, ...(it.versies || [])]) if (ref) naderhand.add({ soort: 'kluis', wat: ref });
+        gewist++;
+      }
       delete alle['lid:' + key];
     }
     const code = codenaamVan(key);
@@ -41,5 +44,5 @@ module.exports = function maakBestandenVergeten({ borden, wisItem, codenaamVan }
     }
     return { gewist, ontdeeld };
   }
-  return { bestandenVergeet };
+  return { bestandenVergeet, bestandenMap };
 };

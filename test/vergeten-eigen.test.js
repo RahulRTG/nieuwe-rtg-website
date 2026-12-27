@@ -236,7 +236,7 @@ test('2. per domein: wat van haar is gaat weg, wat van een ander is blijft zonde
   const weg = wis();
   for (const tak of Object.keys(VOOR)) assert.deepEqual(db.data[tak], NA[tak], tak);
   assert.deepEqual([...weg].filter((r) => typeof r === 'string').sort(), ['media/lied.mp3', 'media/spraak.webm', 'media/van-haar.png'], 'haar foto, haar spraakbericht en haar nummer, en niet die van Bram');
-  assert.equal([...weg].filter((r) => typeof r === 'function').length, 1, 'en het bestand van haar ene film');
+  assert.deepEqual([...weg].filter((r) => typeof r !== 'string'), [{ soort: 'theater', wat: 'v1.webm' }], 'en het bestand van haar ene film');
 
   const na = kopie(db.data);
   wis();

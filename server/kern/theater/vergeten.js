@@ -9,13 +9,10 @@
    lesmateriaal van die zaak. Er staat alleen niet meer bij wie het maakte. Bij het kanaal van
    een ander is hij geen abonnee meer, en onder diens video's staat niet langer zijn codenaam.
 
-   HET BESTAND VOLGT NA HET OPSLAAN (`teWissen`, zie ../vergeten/bytes.js): mislukt dat, dan is
+   HET BESTAND VOLGT NA HET OPSLAAN (`teWissen`, zie ../vergeten/rest.js): mislukt dat, dan is
    er niets half weg. */
 'use strict';
-const fs = require('fs');
-const path = require('path');
 const { WEG } = require('../../lib/heelnaam');
-const map = require('./map');
 
 module.exports = ({ db }) => function theaterVergeet(key, codenaam, teWissen) {
   const T = require('./opslag')({ db }), rijen = (naam) => T.kijk(naam).filter(Boolean);
@@ -26,7 +23,7 @@ module.exports = ({ db }) => function theaterVergeet(key, codenaam, teWissen) {
 
   for (const v of zijnVideos) {
     delete reacties[v.id];
-    if (v.ext && teWissen) teWissen.add(() => fs.unlinkSync(path.join(map(), v.id + '.' + v.ext)));
+    if (v.ext && teWissen) teWissen.add({ soort: 'theater', wat: v.id + '.' + v.ext });
   }
   const houd = (naam, vanHem) => { if (rijen(naam).some(vanHem)) T.zet(naam, T.kijk(naam).filter((r) => !r || !vanHem(r))); };
   houd('theaterKanalen', (k) => zijnKanalen.has(k.id));

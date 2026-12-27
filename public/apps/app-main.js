@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '48e23eac';
+var RTG_BOUW = 'a079b6ff';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -9944,6 +9944,16 @@ var RTG_BOUW = '48e23eac';
     /* Een capability: iemand vraagt je iets te doen -- vandaag "betaal mij" uit
        kern/pay/vraagcode.js. Wat er precies gebeurt stond op de kaart; hier
        wordt het alleen nog uitgevoerd. */
+    'drop.inspectie': async (kaart) => {
+      const id = kaart.onderwerp && kaart.onderwerp.drop && kaart.onderwerp.drop.intentId;
+      if (!/^[a-f0-9]{64}$/.test(id || '')) return;
+      await API.call('/bestanden/drop/inspect', { intentId: id });
+      location.href = '/apps/bestanden.html#dropPilot';
+    },
+    'continuity.inspectie': async (kaart) => {
+      if (!window.RTGWorkspaceDropPanel) throw new Error('Werkruimte is nog niet beschikbaar.');
+      await window.RTGWorkspaceDropPanel.open(kaart.onderwerp && kaart.onderwerp.continuity);
+    },
     'capability.aanvaarden': async (kaart, tekst, intentie) => {
       const r = await API.call(intentie.weg.replace(/^\/api/, ''), { capcode: tekst });
       toast((r.kaart && r.kaart.wat ? r.kaart.wat + ': ' : '') + T('scan.gedaan','gelukt.'));

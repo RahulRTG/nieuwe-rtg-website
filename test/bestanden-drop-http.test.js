@@ -1,3 +1,6 @@
+/* Echte HTTP-keten voor de synthetische Drop-pilot met sessies en SQLite.
+   Controleert afzonderlijke bevestigingen, ontvangerisolatie, intrekking en
+   replaybegrenzing. Een routejournaal bewijst aanroep, geen productievrijgave. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
@@ -26,6 +29,7 @@ test.before(async () => {
     assert.equal(r.status, 200); tokens.push(r.data.token);
   }
   [owner, recipient, outsider] = tokens;
+  await require('./lib/drop-connected-members')(srv.base, owner, recipient);
   code = (await api('/api/state', {}, recipient)).data.state.user.codename;
   assert.ok(code);
 });
@@ -40,9 +44,19 @@ test('real authenticated route chain confirms both people, isolates old file rou
   assert.equal(prepared.status, 200, JSON.stringify(prepared));
   assert.equal(prepared.data.intent.status, 'DRAFT');
   const id = { intentId: prepared.data.intent.intentId };
+  const draftInbox = await drop('list', {}, recipient);
+  assert.equal(draftInbox.status, 200);
+  assert.equal(draftInbox.cache, 'no-store');
+  assert.ok(!draftInbox.data.items.some(x => x.intentId === id.intentId));
   assert.equal((await drop('inspect', id, recipient)).status, 404);
   const offer = { ...id, expectedVersion: 1, confirmationDigest: prepared.data.intent.confirmationDigest };
   assert.equal((await drop('offer', offer)).status, 200);
+  const inbox = await drop('list', {}, recipient);
+  assert.equal(inbox.status, 200);
+  assert.equal(inbox.data.items.find(x => x.intentId === id.intentId).status, 'OFFERED');
+  const strangerInbox = await drop('list', {}, outsider);
+  assert.equal(strangerInbox.status, 200);
+  assert.ok(!strangerInbox.data.items.some(x => x.intentId === id.intentId));
   assert.equal((await drop('inspect', id, outsider)).status, 404);
   assert.equal((await drop('read', id, recipient)).status, 404);
   const accept = { ...offer, expectedVersion: 2 };

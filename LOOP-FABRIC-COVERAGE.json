@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5748,
-    "mutationContracts": 5619,
+    "routes": 5757,
+    "mutationContracts": 5628,
     "screens": 330
   },
   "classifications": [
@@ -28050,7 +28050,7 @@
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
-        "screenCount": 1,
+        "screenCount": 2,
         "sourceFiles": [
           "server/routes/link.js"
         ],
@@ -28060,6 +28060,7 @@
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
+          "public/apps/bestanden.html",
           "public/apps/pay.html"
         ],
         "screensOmitted": 0,
@@ -28358,13 +28359,14 @@
         "/api/ik"
       ],
       "behaviourEvidence": {
-        "routeCount": 14,
-        "mutationRoutes": 14,
-        "declaredMutationSemantics": 4,
-        "sourceFileCount": 4,
+        "routeCount": 23,
+        "mutationRoutes": 23,
+        "declaredMutationSemantics": 13,
+        "sourceFileCount": 5,
         "kernelDependencyCount": 188,
         "screenCount": 4,
         "sourceFiles": [
+          "server/routes/ik-workspace-continuity.js",
           "server/routes/ik-workspace-rechten.js",
           "server/routes/ik.js",
           "server/routes/member.js",

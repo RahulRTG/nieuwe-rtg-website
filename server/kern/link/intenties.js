@@ -88,6 +88,16 @@ const CATALOGUS = [
        bestaan (kern/pay/vraagcode.js). Komt er een die een zaak mag aanvaarden,
        dan hoort die rol hier EN in de deur te staan -- een regel tonen die de
        deur weigert, is een belofte zonder weg. */
+    id: 'drop.inspectie', type: 'capability', tekst: 'Open in Bestanden',
+    methode: 'POST', vervolgVereist: 'drop.inspectie',
+    wegen: { 'lid:levend': '/api/bestanden/drop/inspect' }
+  },
+  {
+    id: 'continuity.inspectie', type: 'capability', tekst: 'Open in Werkruimte',
+    methode: 'POST', vervolgVereist: 'continuity.inspectie',
+    wegen: { 'lid:levend': '/api/ik/workspace/continuity/inspect' }
+  },
+  {
     id: 'capability.aanvaarden',
     type: 'capability',
     /* "Bevestigen" en niets erbij, sinds het bedoelingsscherm er is. Er stond
@@ -138,11 +148,12 @@ const CATALOGUS = [
    band mag null zijn (bij een type waar geen band bestaat, zoals een tafel). Een
    regel die een band EIST, valt dan weg -- niet omdat de ander iets niet heeft,
    maar omdat de vraag niet bestaat. */
-function voor({ type, scanner, vorm, band, mag }) {
+function voor({ type, scanner, vorm, band, mag, vervolg }) {
   const sleutel = String(scanner || '') + ':' + String(vorm || 'vast');
   const uit = [];
   for (const c of CATALOGUS) {
     if (c.type !== type) continue;
+    if (c.vervolgVereist && c.vervolgVereist !== vervolg) continue;
     if (c.band && !c.band.includes(band == null ? 'geen' : band)) continue;
     if (c.magVereist && mag !== true) continue;
     const weg = c.wegen[sleutel];

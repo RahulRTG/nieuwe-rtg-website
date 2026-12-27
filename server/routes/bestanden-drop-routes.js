@@ -4,7 +4,7 @@ module.exports = ({ app, auth, bestanden }) => {
   const run = action => async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const r = await bestanden.drop.execute(req.session.key, action, req.body,
-      req.documentAuthority, req.documentSessionBinding);
+      req.documentAuthority, req.documentSessionBinding, req.get('Idempotency-Key') || null);
     if (r.error) res.type('application/problem+json');
     res.status(r.status || 200).json(r);
   };

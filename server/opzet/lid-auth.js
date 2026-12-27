@@ -22,7 +22,7 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   if (!sess.account && !DEMO) return res.status(401).json({ error: 'Niet ingelogd als lid.', accountNodig: true });
   const sessieKey = sess.key, sessiePas = sess.tier;
   req.session = sess;
-  if (/^\/api\/(bestanden\/drop\/|toestemming(?:\/|$))/i.test(req.path))
+  if (/^\/api\/(bestanden\/drop\/|link\/(?:los$|cap\/)|toestemming(?:\/|$))/i.test(req.path))
     req.documentSessionBinding = require('node:crypto').createHash('sha256').update(token).digest('hex');
   // Handhaving van de eigen boardroom: heeft het lid (of, via de kind-sleutel,
   // de ouder) deze functie uitgezet, dan gaat de API ook echt dicht. Alles staat

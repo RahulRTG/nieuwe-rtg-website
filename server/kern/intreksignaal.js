@@ -95,7 +95,8 @@ function staatIn(lijst, sleutel) {
   lijst.delete(sleutel);
   return false;
 }
-function tokenIngetrokken(token) { return staatIn(ingetrokkenTokens, vingerVanToken(token)); }
+function vingerIngetrokken(vinger) { return staatIn(ingetrokkenTokens, vinger); }
+function tokenIngetrokken(token) { return vingerIngetrokken(vingerVanToken(token)); }
 function sessieIngetrokken(sid) { return staatIn(ingetrokkenSessies, String(sid || '')); }
 
 function koppelOutbox(bron) {
@@ -114,6 +115,9 @@ async function bereid(rij) {
 
 async function controleerGedeeld(token, sid) {
   return require('./intreksignaal-gedeeld')({ outbox, token, sid, vingerVanToken, goedeSid, lever });
+}
+async function controleerVingerGedeeld(vinger, sid) {
+  return require('./intreksignaal-gedeeld')({ outbox, vinger, sid, vingerVanToken, goedeSid, lever });
 }
 
 async function herhaalOutbox() {
@@ -218,5 +222,5 @@ function _wis() {
 }
 
 module.exports = { KANAAL, PREFIX, vingerVanToken, meldToken, meldVinger, meldSessie,
-  tokenIngetrokken, sessieIngetrokken, bereid, wachtDuurzaam, controleerGedeeld,
+  tokenIngetrokken, vingerIngetrokken, sessieIngetrokken, bereid, wachtDuurzaam, controleerGedeeld, controleerVingerGedeeld,
   koppelBus, koppelOutbox, abonneer, bewaakStand, stand, _wis };

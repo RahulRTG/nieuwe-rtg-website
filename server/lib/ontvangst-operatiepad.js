@@ -13,6 +13,14 @@ const gastPaden = new Set([
 ]);
 const padVan = pad => String(pad || '').toLowerCase().replace(/\/$/, '');
 const paden = new Set([
+  // Link inspection must re-read source state and session even with a retry key.
+  '/api/link/los',
+  // The account owner rechecks continuity source/session/revocation on every retry.
+  '/api/ik/workspace/continuity/prepare', '/api/ik/workspace/continuity/offer',
+  '/api/ik/workspace/continuity/accept', '/api/ik/workspace/continuity/inspect',
+  '/api/ik/workspace/continuity/read', '/api/ik/workspace/continuity/status',
+  '/api/ik/workspace/continuity/revoke', '/api/ik/workspace/continuity/list',
+  '/api/ik/workspace/continuity/review',
   // Consent reads and revocation must resolve current source state on every retry.
   '/api/toestemming', '/api/toestemming/intrek', '/api/toestemming/relaties',
   '/api/toestemming/relatie/gevolgen', '/api/toestemming/relatie/sluit',

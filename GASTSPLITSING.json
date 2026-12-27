@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-26T20:06:38.822Z",
-    "commit": "63014ac1b",
+    "op": "2026-12-27T08:54:41.384Z",
+    "commit": "aee4dd1107",
     "boomVuil": false,
-    "boomAnders": 13,
+    "boomAnders": 208,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v26.15.0"
   },
@@ -12,10 +12,10 @@
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
     "bestanden": 127,
-    "plekken": 139,
+    "plekken": 138,
     "perSoort": {
       "vertakt": 28,
-      "onderscheidt": 34,
+      "onderscheidt": 33,
       "pas-eis": 12,
       "leden": 64,
       "anders": 1
@@ -175,12 +175,7 @@
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:29",
-      "soort": "onderscheidt",
-      "zegt": null
-    },
-    {
-      "plek": "server/opzet/lid-auth.js:86",
+      "plek": "server/opzet/lid-auth.js:82",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -220,7 +215,7 @@
       "zegt": "RTG Bank is voor leden."
     },
     {
-      "plek": "server/routes/bestanden.js:7",
+      "plek": "server/routes/bestanden.js:8",
       "soort": "onderscheidt",
       "zegt": null
     },

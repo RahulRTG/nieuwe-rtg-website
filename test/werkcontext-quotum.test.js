@@ -1,6 +1,23 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const maakContract = require('../server/kern/tenant/contract');
+test('ordinary PostgreSQL requests mark each quota change; a typed owner keeps its own commit', () => {
+  const context = require('../server/db/verzoekcontext');
+  const tenant = { org: 'T', contract: { pakket: 'proef', apiPerUur: 100 } };
+  const contract = maakContract({ db: { data: { tenants: { T: tenant } } }, save: () => context.noteerSave() });
+  for (let n = 1; n <= 3; n++) {
+    const ctx = context.nieuw();
+    try { context.voer(ctx, () => {
+      assert.equal(contract.tel('T').gebruikt, n);
+      assert.equal(ctx.opslaan, true, 'each isolated request marks its change');
+    }); } finally { context.sluit(ctx); }
+  }
+  const ctx = context.nieuw();
+  try { context.voer(ctx, () => {
+    assert.equal(contract.telInWerkkopie(tenant).gebruikt, 4);
+    assert.equal(ctx.opslaan, false, 'typed collection owner already commits the quota');
+  }); } finally { context.sluit(ctx); }
+});
 function omgeving() {
   const data = { tenants: { T: { org: 'T', werkruimtes: ['W1'], contract: { pakket: 'proef', apiPerUur: 1 } } },
     werkruimtes: { W1: { code: 'W1', leden: { L: { id: 'L', naam: 'Pia', rtgKey: 'user-42',

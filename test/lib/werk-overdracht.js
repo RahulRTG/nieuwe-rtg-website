@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict'), crypto = require('node:crypto');
 const fixture = require('./ondernemen'), B = require('../../server/bedrijf/overdracht-bron');
-module.exports = async () => {
-  const f = await fixture(), c = f.eigenaar.context, vandaag = new Date().toISOString().slice(0, 10), tot = B.dagNa(vandaag, 27);
+module.exports = async (extraEnv = {}) => {
+  const f = await fixture(extraEnv), c = f.eigenaar.context, vandaag = new Date().toISOString().slice(0, 10), tot = B.dagNa(vandaag, 27);
   try {
     const vervanger = await f.lid('Vervanger', ['projectleider', 'verkoop']);
     const projectId = await f.maakWerk('Overdrachtsklant');
@@ -21,6 +21,7 @@ module.exports = async () => {
     const invoer = async (handeling, context = c) => {
       const t = await rij(context);
       return { ...context, handeling, taakId, bron: t.bron, versie: t.versie, overdrachtId: t.overdracht?.id,
+        ...(t.overdracht?.bevestigingen?.[handeling] ? { confirmationDigest: t.overdracht.bevestigingen[handeling] } : {}),
         van: vandaag, tot, naarId: vervanger.id, artikelId, toelichting: 'Samen de procedure doorgelopen en de ruimte gecontroleerd.',
         capaciteit: true, getest: true, akkoord: true, idem: crypto.randomUUID() };
     };

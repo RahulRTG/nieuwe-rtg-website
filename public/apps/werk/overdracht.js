@@ -26,6 +26,7 @@
     const b = { ...Object.fromEntries(new FormData(f)), handeling: f.dataset.overdracht, taakId: f.dataset.taak,
       overdrachtId: f.dataset.overdrachtId, versie: Number(f.dataset.versie), bron: f.dataset.bron,
       akkoord: f.elements.akkoord.checked, capaciteit: !!f.elements.capaciteit?.checked, getest: !!f.elements.getest?.checked };
+    if (f.dataset.confirmationDigest) b.confirmationDigest = f.dataset.confirmationDigest;
     const afdruk = JSON.stringify(b);
     if (f._afdruk !== afdruk) { f._afdruk = afdruk; f._idem = crypto.randomUUID(); }
     f.dataset.bezig = '1';

@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { normaliseer } = require('../server/kern/workspace-voorkeur');
+const workspace = require('../server/kern/workspace-voorkeur');
 const workspaceAudit = require('../server/kern/workspace-audit');
 const { startServer, stop } = require('./helper');
 
@@ -23,6 +24,28 @@ test('workspace-audit bewaart alleen brokermetadata en geen vrije detailpayload'
     workspaceId: 'dubai', detail: { chauffeur: 'hoort niet in dit spoor' } }, 'member-1', '2026-08-29T12:00:00.000Z');
   assert.equal(r.ok, true); assert.equal(workspaceAudit.lees(md)[0].detail, undefined);
   assert.equal(workspaceAudit.noteer(md, { action: 'vrije actie', owner: 'travel', phase: 'completed' }, 'member-1').status, 400);
+});
+
+test('workspace-revisie is servereigendom, scopegebonden en weigert onleesbare of uitgeputte tellers', () => {
+  const md = { unrelated: { keep: true } }, shape = { order: ['travel'], revision: 999 };
+  assert.equal(workspace.lees(md).revision, 0);
+  assert.equal(workspace.zet(md, shape, undefined, undefined, 0).revision, 1);
+  const snapshot = structuredClone(md);
+  for (const bad of [null, '1', -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(workspace.zet(md, shape, undefined, undefined, bad).status, 400);
+    assert.deepEqual(md, snapshot);
+  }
+  assert.equal(workspace.zet(md, shape, undefined, undefined, 0).code, 'WORKSPACE_CHANGED');
+  assert.deepEqual(md, snapshot);
+  assert.equal(workspace.zet(md, shape, undefined, 'travel', 0).revision, 1);
+  assert.equal(workspace.lees(md).revision, 1);
+  assert.deepEqual(md.unrelated, { keep: true });
+  for (const bad of [-1, '1', Number.MAX_SAFE_INTEGER]) {
+    md.interface.workspace.revision = bad;
+    const before = structuredClone(md);
+    assert.equal(workspace.zet(md, shape).status, 503);
+    assert.deepEqual(md, before);
+  }
 });
 
 test.describe('workspace-accountwegen', () => {
@@ -63,6 +86,43 @@ test.describe('workspace-accountwegen', () => {
     const gelezen = await api('/api/ik/workspace/audit', {});
     assert.equal(gelezen.status, 200); assert.equal(gelezen.body.audit[0].action, 'travel.driver.attach');
     assert.equal(gelezen.body.audit[0].detail, undefined);
+  });
+
+  test('twee conditionele schrijvers kunnen niet dezelfde accountrevisie winnen', async () => {
+    const current = (await api('/api/ik/workspace', {})).body.workspace;
+    const candidates = ['messages', 'travel'].map(active => ({ expectedRevision: current.revision,
+      workspace: { order: ['messages', 'travel'], active } }));
+    const results = await Promise.all(candidates.map(body => api('/api/ik/workspace/zet', body)));
+    assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+    const winner = results.find(r => r.status === 200).body.workspace;
+    const loser = results.find(r => r.status === 409).body;
+    assert.equal(winner.revision, current.revision + 1);
+    assert.equal(loser.code, 'WORKSPACE_CHANGED');
+    assert.deepEqual(loser.currentWorkspace, winner);
+    assert.deepEqual((await api('/api/ik/workspace', {})).body.workspace, winner);
+    // De bestaande idempotency-poort geeft het eerdere succes terug; de
+    // herhaling mag de revisie niet opnieuw verhogen.
+    const retry = await api('/api/ik/workspace/zet', candidates[results.findIndex(r => r.status === 200)]);
+    assert.equal(retry.status, 200);
+    assert.deepEqual(retry.body.workspace, winner);
+    assert.equal((await api('/api/ik/workspace/zet',
+      candidates[results.findIndex(r => r.status === 409)])).status, 409);
+    assert.deepEqual((await api('/api/ik/workspace', {})).body.workspace, winner);
+  });
+
+  test('ook legacy-opslag verhoogt de revisie en ongeldige CAS-invoer muteert niets', async () => {
+    const before = (await api('/api/ik/workspace', {})).body.workspace;
+    const saved = await api('/api/ik/workspace/zet', { workspace: { order: ['travel'], revision: 1 } });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.workspace.revision, before.revision + 1);
+    for (const expectedRevision of [null, '1', -1, 0.5]) {
+      const bad = await api('/api/ik/workspace/zet', { expectedRevision, workspace: { order: ['messages'] } });
+      assert.equal(bad.status, 400);
+    }
+    assert.equal((await api('/api/ik/workspace/zet', {
+      expectedRevision: before.revision, workspace: { order: ['messages'] }
+    })).status, 409);
+    assert.deepEqual((await api('/api/ik/workspace', {})).body.workspace, saved.body.workspace);
   });
 
   test('world widget preferences remain account-bound and independent of the command workspace', async () => {

@@ -465,6 +465,7 @@
       "TOEGANKELIJK_KEUZES",
       "bestanden",
       "geloof",
+      "sessieregister",
       "stemmingToon",
       "toegankelijkVan",
       "toegankelijkZet"
@@ -744,7 +745,8 @@
       "linkLos",
       "linkWieId",
       "resolveSession",
-      "sessionFor"
+      "sessionFor",
+      "workspaceContinuityInspect"
     ],
     "livinglab": [
       "GEEN_ACCOUNT",

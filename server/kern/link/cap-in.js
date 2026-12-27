@@ -30,10 +30,19 @@ async function openen(token) {
   if (!h) return { fout: 'weg', code: t.code };
   const def = handelingen.haal(h.handeling);
   if (!def) return { fout: 'weg' };
-  if (typeof def.nog === 'function' && !def.nog(h.opdracht)) return { fout: 'weg' };
+  if (typeof def.nog === 'function') {
+    try {
+      // Een ontbrekend of verkeerd gevormd bronbesluit opent de poort niet.
+      if (await def.nog(h.opdracht) !== true) return { fout: 'weg' };
+    } catch (_) {
+      // Geen code meegeven: bronuitval mag ook geen hervatclaim starten.
+      return { fout: 'bron-onbereikbaar' };
+    }
+  }
   return { code: t.code, cap: h, def };
 }
 const weg = (r) => {
+  if (r.fout === 'bron-onbereikbaar') return { status: 503, error: 'De bron van deze code is niet bereikbaar. Probeer het later opnieuw.' };
   if (r.fout === 'geen-codelaag') return { status: 503, error: 'De codelaag draait hier niet.' };
   if (r.mis) rem.misserGeteld();
   return { status: 404, error: WEG };
@@ -42,6 +51,13 @@ const weg = (r) => {
 async function capKijk(kijker, token) {
   const r = await openen(token);
   if (r.fout) return weg(r);
+  if (r.def.alleenInspectie === true) {
+    try {
+      const view = await r.def.inspect(r.cap.opdracht, kijker);
+      if (!view || view.ok !== true) return view?.error ? view : weg({});
+      return { status: 200, kaart: view.kaart, mag: false, vervolg: view.vervolg };
+    } catch (_) { return weg({ fout: 'bron-onbereikbaar' }); }
+  }
   return { status: 200, kaart: kaartVan(r.cap),
     eigen: !!(idVan(kijker) && idVan(kijker) === r.cap.uitgeverId),
     /* Mag DEZE kijker hem ook aanvaarden? Dat hangt aan zijn rol en aan de
@@ -70,6 +86,7 @@ async function capAanvaard(aanvaarder, token, sessie, ruw) {
     geclaimd = await bak.claim(r.code, { door: wie, alleenHervat: true });
   } else {
     const def = r.def;
+    if (def.alleenInspectie === true) return { status: 403, error: 'Bevestig deze overdracht afzonderlijk bij de bron.' };
     if (!def.aanvaarder.includes(aanvaarder.soort)) return { status: 403, error: 'Deze code is niet voor u bedoeld.' };
     if (!wie) return { status: 403, error: 'Deze sessie kan hier niets mee.' };
     if (wie === r.cap.uitgeverId) return { status: 400, error: 'Dat is je eigen code.' };
@@ -86,7 +103,7 @@ async function capAanvaard(aanvaarder, token, sessie, ruw) {
   if (geclaimd.fout === 'eigen') return { status: 400, error: 'Dat is je eigen code.' };
   if (geclaimd.fout) return weg({});
   const def = handelingen.haal(geclaimd.handeling);
-  if (!def || !def.aanvaarder.includes(aanvaarder.soort)) return { status: 403, error: 'Deze code is niet voor u bedoeld.' };
+  if (!def || def.alleenInspectie === true || !def.aanvaarder.includes(aanvaarder.soort)) return { status: 403, error: 'Deze code is niet voor u bedoeld.' };
   const uit = await def.doe({ opdracht: geclaimd.opdracht, invoer: geclaimd.invoer, uitgeverKey: geclaimd.uitgeverKey,
     aanvaarder, sessie, idem: 'cap:' + geclaimd.id });
   if (!uit || uit.error) {

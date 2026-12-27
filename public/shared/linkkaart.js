@@ -123,13 +123,17 @@
     return new Promise(function (klaar) {
       if (!doc) { klaar(null); return; }
       var laag = doc.createElement(opties.dsDialoog ? 'dialog' : 'div');
-      laag.className = opties.dsDialoog ? 'ds-dialoog ds-dialoog--appmedia' : 'rtg-bedoeling';
+      laag.className = opties.dsDialoog ? 'ds-dialoog ds-dialoog--appmedia ds-dialoog--bedoeling' : 'rtg-bedoeling';
       laag.innerHTML = markeer(inhoud);
       if (opties.dsDialoog) {
         laag.setAttribute('aria-label', 'Bevestigen');
         var blad = laag.querySelector('.blad');
         blad.removeAttribute('role'); blad.removeAttribute('aria-modal');
+        var titel = laag.querySelector('.wat');
+        titel.tabIndex = -1; titel.setAttribute('role', 'heading'); titel.setAttribute('aria-level', '2');
         laag.querySelectorAll('button').forEach(function (b) { b.classList.add('ds-knop'); });
+        var primaire = laag.querySelector('.doen');
+        if (primaire) primaire.classList.add('ds-knop--primair');
       }
       doc.body.appendChild(laag);
 
@@ -167,9 +171,11 @@
       if (opties.dsDialoog) {
         laag.addEventListener('cancel', function (e) { e.preventDefault(); sluit(null); });
         laag.showModal();
+        titel.focus({ preventScroll: true }); laag.scrollTop = 0;
+      } else {
+        var eerste = laag.querySelector('button.doen') || laag.querySelector('button');
+        if (eerste) eerste.focus();
       }
-      var eerste = laag.querySelector('button.doen') || laag.querySelector('button');
-      if (eerste) eerste.focus();
     });
   }
 

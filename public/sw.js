@@ -1,6 +1,6 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-90619094';
+const CACHE = 'rtg-app-de6de345';
 const SHELL = [
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
   '/shared/edge/communication.js',
@@ -8,6 +8,16 @@ const SHELL = [
   '/images/brand/edge-painted-20261114/texture.jpg',
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
+  '/shared/interface/workspace-directory.js',
+  '/shared/interface/workspace-drop-schema.js',
+  '/shared/interface/workspace-drop-flow.js',
+  '/shared/interface/workspace-drop-receiver.js',
+  '/shared/interface/workspace-drop-view.js',
+  '/shared/interface/workspace-drop-panel.js',
+  '/shared/interface/workspace-recovery.js',
+  '/shared/interface/workspace-continuity.js',
+  '/shared/interface/workspace-composer.js',
+
   '/shared/interface/workspace-registries.js',
   '/shared/interface/workspace-session.js',
   '/shared/experience-intent.js',
@@ -74,9 +84,7 @@ const SHELL = [
   '/images/worlds/heritage/foundation-heritage-v2.jpg',
   '/fonts/aFTQ7PxzY382XsXX63LUYJSKSKjWXFBP.woff2',
   '/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2',
-  /* De drie installeerbare passen starten met een betekenisvolle query. Die
-     adressen staan daarom exact in de schil: ze mogen offline niet naar de
-     kale Home worden omgebogen, maar moeten bij de eerste start wel openen. */
+  /* Pasquery's hebben eigen betekenis: cache het exacte adres, ook offline. */
   '/apps/app.html?pas=rtg', '/apps/app.html?pas=lifestyle', '/apps/app.html?pas=business',
   '/apps/app-main.js', '/apps/spelen.html', '/shared/verbinding.js',
   '/shared/interface/second-screen.css', '/shared/interface/workspace-components.css', '/shared/interface/second-screen-personal.css', '/shared/interface/workspace-empty.js', '/shared/interface/second-screen-modules.js',
@@ -127,17 +135,13 @@ self.addEventListener('fetch', e => {
           }
           return res;
         }).catch(() => {
-          /* Alleen een vingerafdruk op JS/CSS mag naar het kale, vooraf
-             gecachete adres terugvallen. Query's als ?magnaat=1, ?bel= en
-             ?pas= zijn semantische documenten en mogen nooit worden gealiasd. */
+          /* Alleen JS/CSS-versies mogen naar de kale cachekey terugvallen.
+             Semantische documentquery's moeten hun exacte adres behouden. */
           const vinger = /\.(?:js|css)$/.test(url.pathname) && url.searchParams.has('v') &&
             Array.from(url.searchParams.keys()).every(k => k === 'v');
           return caches.match(e.request).then(hit => hit || (vinger ? caches.match(url.pathname) : null)).then(hit => {
             if (hit) return hit;
-            // Alleen een echte pagina-navigatie mag op het beginscherm
-            // terugvallen. Elke andere mislukte GET (een script, een fetch
-            // vanuit een app) kreeg hier ook app.html terug bij elke
-            // netwerkhapering, en een script-URL kreeg HTML als JavaScript.
+            // Alleen paginanavigatie valt terug op app.html, nooit scripts of fetches.
             if (e.request.mode === 'navigate' && !url.search) return caches.match('/apps/app.html');
             return Response.error();
           });

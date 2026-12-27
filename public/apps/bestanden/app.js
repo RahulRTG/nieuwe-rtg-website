@@ -48,11 +48,11 @@
   function laad() {
     var sequence = ++readSequence;
     return api('mijn').then(function (r) {
-      if (sequence !== readSequence) return;
-      if (r.status !== 200) { window.RTGDaily.render('bestanden', 'error', { retry: laad }); return meld(r.body.error || window.RTGDailyCopy.value('failed')); }
+      if (sequence !== readSequence || token !== localStorage.getItem('rtg_member_token')) return false;
+      if (r.status !== 200) { window.RTGDaily.render('bestanden', 'error', { retry: laad }); meld(r.body.error || window.RTGDailyCopy.value('failed')); return false; }
       stand = r.body;
       window.RTGRouteMemory.ready('bestanden');
-      teken();
+      teken(); return true;
     });
   }
   function pad() {

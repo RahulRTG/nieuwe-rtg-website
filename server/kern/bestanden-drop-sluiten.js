@@ -31,7 +31,7 @@ module.exports = async function close({ transact, key, input, authority, now }) 
       return C.error(503, 'receipt_capacity', 'De opslag van operatiebewijzen vraagt onderhoud.');
     const time = now();
     const selected = Object.values(board.dropIntents || {}).filter(r => r.owner === key &&
-      r.recipient === recipient && r.policy === C.POLICY &&
+      r.recipient === recipient && C.supported(r) && C.revocable(r) &&
       ['DRAFT', 'OFFERED', 'COMPLETED'].includes(C.state(r, time, C.source(all, r))))
       .sort((a, b) => a.id.localeCompare(b.id))
       .map(r => ({ id: r.id, version: r.version, epoch: r.epoch, digest: r.digest }));

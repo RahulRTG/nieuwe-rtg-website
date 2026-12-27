@@ -12,7 +12,7 @@ function fixture(extra = {}) {
   const env = { NODE_ENV: 'test', RTG_DROP_PILOT: '1' };
   const api = maak({ store: 'sqlite', env, now: () => time, leesBytes: () => Buffer.from(FIXTURE),
     keyVanCodenaam: async code => ['alice', 'bob', 'eve'].includes(code) ? { key: code } : null,
-    bewerkCollectie: async (name, fn) => { assert.equal(name, 'bestanden'); const next = structuredClone(all); const r = fn(next); all = next; return r; }, ...extra });
+    bewerkCollectie: async (name, fn) => { assert.equal(name, 'bestanden'); const next = structuredClone(all); const r = fn(next, () => true); all = next; return r; }, ...extra });
   const run = (action, b = {}, key = 'alice', authority = () => true, session = key + '-session') => api.execute(key, action, b, authority, session);
   const prepare = () => run('prepare', { operationId: randomUUID(), id: item.id, expectedVersion: versie(all['lid:alice'].items[0]), recipient: 'bob' });
   const confirm = r => ({ intentId: r.intent.intentId, expectedVersion: r.intent.version, confirmationDigest: r.intent.confirmationDigest });
@@ -97,7 +97,7 @@ test('authority and flag are rechecked after waiting for the storage lock', asyn
 });
 test('an uncertain commit reports unknown; same operation recovers its durable state', async () => {
   let all = { 'lid:alice': { items: [{ id: 'synthetic', ref: 'blob', mime: 'text/plain' }] } }, fail = false;
-  const f = fixture({ bewerkCollectie: async (name, fn) => { const r = fn(all); if (fail) { fail = false; throw Error('after commit'); } return r; } });
+  const f = fixture({ bewerkCollectie: async (name, fn) => { const r = fn(all, () => true); if (fail) { fail = false; throw Error('after commit'); } return r; } });
   const b = { operationId: randomUUID(), id: 'synthetic', expectedVersion: versie(all['lid:alice'].items[0]), recipient: 'bob' };
   fail = true;
   assert.equal((await f.run('prepare', b)).code, 'drop_outcome_unknown');

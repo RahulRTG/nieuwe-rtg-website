@@ -25,7 +25,7 @@ for (const stage of ['recipient', 'collection']) {
       const before = structuredClone(all);
       const drop = maakDrop({ store: 'sqlite', env: { NODE_ENV: 'test', RTG_DROP_PILOT: '1' },
         leesBytes: () => Buffer.from(FIXTURE), keyVanCodenaam: async () => { await wait('recipient'); return { key: 'bob' }; },
-        bewerkCollectie: async (_, fn) => { await wait('collection'); return fn(all); } });
+        bewerkCollectie: async (_, fn) => { await wait('collection'); return fn(all, () => true); } });
       const routes = new Map();
       mount({ app: { post: (path, a, handler) => routes.set(path, { a, handler }) }, auth, bestanden: { drop } });
       const path = '/api/bestanden/drop/prepare', route = routes.get(path);

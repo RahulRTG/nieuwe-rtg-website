@@ -526,6 +526,50 @@ test('hergebruik: het scherm zegt wat er bij welk voorstel af ging', { skip }, a
   } finally { await ctx.close(); }
 });
 
+test('de gekozen uitgang blijft staan na een fout en na het verversen van het merkdossier', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820);
+  const uitgang = page.locator('#agentUitgang');
+  try {
+    await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled);
+    await page.locator('#agentId').selectOption('zelf');
+    await uitgang.selectOption('rtmail');
+    await page.locator('#agentKern').fill('Beste klant, uw afspraak staat op dinsdag.');
+    await page.locator('#agentSchrijf').click();
+    await page.waitForFunction(() => /Geef uw mail een onderwerp/.test(document.querySelector('#agentStand').textContent));
+    assert.equal(await uitgang.inputValue(), 'rtmail');
+
+    /* Het merkdossier bewaren vult de lijst opnieuw. Deze uitgang kan nog, dus hij blijft gekozen. */
+    const bewaar = async () => {
+      const versie = await page.locator('#dossierStand').textContent();
+      await page.locator('#dosBewaar').click();
+      await page.waitForFunction((v) => document.querySelector('#dossierStand').textContent !== v && !document.querySelector('#dosBewaar').disabled, versie);
+    };
+    await page.locator('#dosUitgangen [data-uitgang="website"]').click();
+    await bewaar();
+    assert.deepEqual(await uitgang.locator('option').evaluateAll((o) => o.map((x) => x.value)), ['salon', 'extern', 'rtmail']);
+    assert.equal(await uitgang.inputValue(), 'rtmail');
+
+    /* Dus komt de tekst op de balie waar u hem wilde hebben. */
+    await page.locator('#agentOnderwerp').fill('Uw afspraak');
+    await page.locator('#agentSchrijf').click();
+    await page.waitForFunction(() => /Uw tekst ligt op de balie/.test(document.querySelector('#agentStand').textContent));
+    const v = (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.find((x) => /uw afspraak staat op dinsdag/.test(x.concept));
+    assert.equal(v.uitgang, 'rtmail');
+    assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+
+    /* Kan hij niet meer, dan staat er een andere en niet stil de oude; en bij een andere schrijver telt zijn eigen rij. */
+    await page.locator('#dosUitgangen [data-uitgang="rtmail"]').click();
+    await bewaar();
+    assert.equal(await uitgang.inputValue(), 'salon');
+    await uitgang.selectOption('extern');
+    await page.locator('#agentId').selectOption('post');
+    assert.equal(await uitgang.inputValue(), 'extern');
+    for (const u of ['website', 'rtmail']) await page.locator('#dosUitgangen [data-uitgang="' + u + '"]').click();
+    await bewaar();
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
 test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip }, async () => {
   const stuk = ['draaiboek', 'beeld', 'teampost', 'analyse'];
   const { ctx, page, fouten } = await open(buur, 820, async (p) => {

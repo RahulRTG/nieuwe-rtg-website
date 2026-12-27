@@ -87,11 +87,15 @@ async function bewaarDossier() {
 }
 
 /* ---- een agent laten schrijven, of uw eigen tekst op de balie leggen ---- */
+/* De uitgang die u koos blijft gekozen zolang hij nog kan. Na een fout staat uw tekst er ook nog,
+   en die hoort niet ineens op een andere plek op de balie te komen. */
 function vulAgentUitgangen() {
-  const wie = $('#agentId').value, kan = (AGENT_UITGANGEN[wie] || []).filter((u) => dossierUitgangen.includes(u));
-  $('#agentUitgang').innerHTML = kan.length
+  const veld = $('#agentUitgang'), koos = veld.value, wie = $('#agentId').value;
+  const kan = (AGENT_UITGANGEN[wie] || []).filter((u) => dossierUitgangen.includes(u));
+  veld.innerHTML = kan.length
     ? kan.map((u) => '<option value="' + esc(u) + '">' + esc(UITGANG[u]) + '</option>').join('')
     : '<option value="">Zet eerst een passende uitgang aan in het merkdossier</option>';
+  if (kan.includes(koos)) veld.value = koos;
   $('#agentSchrijf').disabled = !kan.length;
 }
 /* Uw eigen tekst krijgt dezelfde vorm als die van een agent, zodat de uitgang hem kan lezen. */

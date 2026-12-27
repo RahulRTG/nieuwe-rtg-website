@@ -22,7 +22,14 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # andere transaction_timeout, dat PostgreSQL 16 weigert. De echte terugzetproef
 # in CI bewaakt de combinatie, niet alleen het kunnen maken van een dump.
 FROM postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685 AS backup-runtime
-RUN apk add --no-cache openssl
+# De basis staat op zijn digest en verandert dus nooit. Zonder `apk upgrade` nam een
+# herbouw na een beveiligingsmelding daarom de oude pakketten gewoon weer mee.
+# gosu (en su-exec, dat ernaar wijst) is voor het startscript van een databaseserver.
+# Hier gebruikt niets dat script, Alpine werkt gosu niet bij en de
+# kwetsbaarheidsscan zou er elke keer op zakken.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache openssl \
+ && rm /usr/local/bin/gosu /usr/local/bin/su-exec
 COPY scripts/docker/backup.sh /usr/local/bin/rtg-backup
 COPY scripts/docker/herstel.sh /usr/local/bin/rtg-herstel
 COPY scripts/docker/backup-envelop.sh /usr/local/bin/rtg-backup-envelop

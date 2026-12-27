@@ -320,16 +320,18 @@ test('TURN-bewijs vereist twee netwerken, relay-only en echte bytes in beide ric
   assert.equal(geenTerugweg.uitkomst, 'FAIL');
 });
 
-test('imagescan bindt scanner, verse database en exacte image-digest aan de commit', () => {
-  const digest = 'd'.repeat(64), commit = 'a'.repeat(40);
+test('imagescan bindt scanner, verse database en de exacte digest van beide images aan de commit', () => {
+  const digest = 'd'.repeat(64), backupDigest = '9'.repeat(64), commit = 'a'.repeat(40);
   const build = crypto.generateKeyPairSync('ed25519');
   const sbomBytes = Buffer.from('{"components":[]}');
-  const provenanceDocument = imageHerkomst.maakHerkomst({ image:'registry.example/rtg:candidate',
-    digest:'sha256:'+digest, sbomBytes, sbomComponenten:0,
-    bewijs:{ inhoudSha256:'e'.repeat(64), bestandAantal:120 },
-    bron:{ commit, werkboomSchoon:true }, gemaakt:new Date(NU).toISOString() });
-  provenanceDocument.handtekening = { algoritme:'ed25519',
-    waarde:imageHerkomst.teken(provenanceDocument, build.privateKey) };
+  const herkomst = (rol, hash) => {
+    const document = imageHerkomst.maakHerkomst({ image:'registry.example/rtg-' + rol + ':candidate',
+      digest:'sha256:'+hash, sbomBytes, sbomComponenten:0, kwalificatie:{ rol },
+      bewijs:{ inhoudSha256:'e'.repeat(64), bestandAantal:120 },
+      bron:{ commit, werkboomSchoon:true }, gemaakt:new Date(NU).toISOString() });
+    document.handtekening = { algoritme:'ed25519', waarde:imageHerkomst.teken(document, build.privateKey) };
+    return document;
+  };
   const buildPublicKey = build.publicKey.export({ type:'spki', format:'pem' });
   function spawn(_cmd,args) {
     if (args[0] === '--version') return { status:0, stdout:'Version: 1.0\nUpdatedAt: 2026-09-27T09:00:00Z\n', stderr:'' };
@@ -337,22 +339,31 @@ test('imagescan bindt scanner, verse database en exacte image-digest aan de comm
       bron:{ commit, gewijzigd:false }, inhoudSha256:'e'.repeat(64), bestandAantal:120 }), stderr:'' };
     return { status:0, stdout:JSON.stringify({ Results:[{ Vulnerabilities:[] }] }), stderr:'' };
   }
-  const groen = imageProef.voer({ env:{ RTG_CANDIDATE_IMAGE:'registry.example/rtg@sha256:'+digest,
-    RTG_IMAGE_SCANNER:'trivy' }, commit, nu:() => NU, spawnSync:spawn,
-    provenanceDocument, buildPublicKey });
+  const appImage = 'registry.example/rtg@sha256:'+digest, backupImage = 'registry.example/rtg-backup@sha256:'+backupDigest;
+  const scan = (env = {}, extra = {}) => imageProef.voer({ env:{ RTG_CANDIDATE_IMAGE:appImage,
+    RTG_CANDIDATE_BACKUP_IMAGE:backupImage, RTG_IMAGE_SCANNER:'trivy', ...env }, commit, nu:() => NU, spawnSync:spawn,
+  provenanceDocument:herkomst('app', digest), backupProvenanceDocument:herkomst('backup', backupDigest), buildPublicKey, ...extra });
+  const gescand = [], groen = scan({}, { spawnSync:(cmd, args) => {
+    if (args[0] === 'image') gescand.push(args.at(-1));
+    return spawn(cmd, args);
+  } });
   assert.equal(groen.stand, 'OK', groen.redenen.join('; '));
+  assert.deepEqual(gescand, [appImage, backupImage], 'de scanner krijgt precies de twee kandidaten');
   assert.equal(groen.gegevens.imageDigest, 'sha256:'+digest);
-  const tag = imageProef.voer({ env:{ RTG_CANDIDATE_IMAGE:'registry.example/rtg:latest' }, commit, nu:()=>NU, spawnSync:spawn });
-  assert.equal(tag.stand, 'FAIL');
-  const kwetsbaar = imageProef.voer({ env:{ RTG_CANDIDATE_IMAGE:'registry.example/rtg@sha256:'+digest,
-    RTG_IMAGE_SCANNER:'trivy' }, commit, nu:() => NU, provenanceDocument, buildPublicKey,
-    spawnSync:(cmd,args) => {
-      if (args[0] === '--version' || args[0] === 'run') return spawn(cmd,args);
-      return { status:0, stdout:JSON.stringify({ Results:[{ Vulnerabilities:[{ Severity:'CRITICAL' }] }] }), stderr:'' };
-    } });
-  assert.equal(kwetsbaar.stand, 'FAIL');
-  const andereDigest = imageProef.voer({ env:{ RTG_CANDIDATE_IMAGE:'registry.example/rtg@sha256:'+'f'.repeat(64),
-    RTG_IMAGE_SCANNER:'trivy' }, commit, nu:() => NU, spawnSync:spawn,
-    provenanceDocument, buildPublicKey });
-  assert.equal(andereDigest.stand, 'FAIL', 'de scanner mag geen andere digest dan de getekende kandidaat bewijzen');
+  assert.equal(groen.gegevens.backup.imageDigest, 'sha256:'+backupDigest);
+  assert.deepEqual(groen.gegevens.backup.blocking, { high:0, critical:0, totaal:0 });
+  const zonder = scan({ RTG_CANDIDATE_BACKUP_IMAGE:'' });
+  assert.deepEqual([zonder.stand, zonder.redenen], ['OPEN', ['RTG_CANDIDATE_BACKUP_IMAGE ontbreekt']]);
+  for (const naam of ['RTG_CANDIDATE_IMAGE', 'RTG_CANDIDATE_BACKUP_IMAGE']) {
+    const tag = scan({ [naam]:'registry.example/rtg:latest' });
+    assert.equal(tag.stand, 'FAIL');
+    assert.match(tag.redenen.join(), new RegExp('^' + naam + ' moet aan een onveranderlijke'));
+    const vreemd = scan({ [naam]:'registry.example/rtg@sha256:'+'f'.repeat(64) });
+    assert.equal(vreemd.stand, 'FAIL', 'de scanner mag geen andere digest dan de getekende kandidaat bewijzen');
+    const lek = scan({}, { spawnSync:(cmd, args) => args[0] === 'image' && args.at(-1) === (naam === 'RTG_CANDIDATE_IMAGE' ? appImage : backupImage)
+      ? { status:0, stdout:JSON.stringify({ Results:[{ Vulnerabilities:[{ Severity:'CRITICAL' }] }] }), stderr:'' } : spawn(cmd, args) });
+    assert.deepEqual([lek.stand, lek.redenen], ['FAIL', [naam + ' bevat 0 HIGH- en 1 CRITICAL-kwetsbaarheden volgens de actuele scanner']]);
+  }
+  const tweemaalApp = scan({ RTG_CANDIDATE_BACKUP_IMAGE:appImage }, { backupProvenanceDocument:herkomst('app', digest) });
+  assert.match(tweemaalApp.redenen.join(), /van rol app en niet van rol backup/, 'twee keer de app scannen telt niet als beide');
 });

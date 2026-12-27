@@ -92,11 +92,13 @@ test('de imagescan en het machinebewijs nemen de hybride herkomst over, met de v
   if (!KAN_CONTROLEREN) return assert.throws(lees, /niet met ML-DSA-87 controleren/);
   const candidateProvenance = lees();
   assert.equal(candidateProvenance.buildKeySha256, anker.sha256);
-  const rapport = (wijzig = {}) => ({ gegevens:{ imageDigest:BESCHRIJVING.image.digest, release, candidateProvenance:{ ...candidateProvenance, ...wijzig } } });
-  assert.doesNotThrow(() => machine.verifieerImageProvenance(rapport(), commit, anker));
+  const keurDeel = (wijzig = {}, tegen = anker, rol = 'app') => machine.verifieerBeeld({ imageDigest:BESCHRIJVING.image.digest,
+    blocking:{ high:0, critical:0 }, candidateProvenance:{ ...candidateProvenance, ...wijzig } }, rol, release, commit, tegen);
+  assert.doesNotThrow(() => keurDeel());
+  assert.throws(() => keurDeel({}, anker, 'backup'), /niet-van-rol-backup/, 'de herkomst van de app dekt het back-upimage niet');
   const alleenEd = trust.anchors(voorbeeldRoot(t, false)).BUILD;
-  assert.throws(() => machine.verifieerImageProvenance(rapport(), commit, alleenEd), /kandidaatherkomst-ontbreekt/);
-  assert.throws(() => machine.verifieerImageProvenance(rapport({ buildKeySha256:alleenEd.sha256 }), commit, anker), /hash-wijkt-af/);
+  assert.throws(() => keurDeel({}, alleenEd), /kandidaatherkomst-ontbreekt/);
+  assert.throws(() => keurDeel({ buildKeySha256:alleenEd.sha256 }), /hash-wijkt-af/);
   const klassiek = getekend({}, crypto.sign(null, Buffer.from(canon(BESCHRIJVING)), crypto.generateKeyPairSync('ed25519').privateKey).toString('base64'));
-  assert.throws(() => machine.verifieerImageProvenance(rapport({ document:klassiek }), commit, anker), /handtekening-ongeldig/);
+  assert.throws(() => keurDeel({ document:klassiek }), /handtekening-ongeldig/);
 });

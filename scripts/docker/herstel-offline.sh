@@ -195,11 +195,13 @@ if [ "${1:-}" = __binnen ]; then
   PGDATA=/var/lib/postgresql/data; PGHOST=/run/postgresql; PGUSER=rtg
   export PGDATA PGHOST PGUSER
   install -d -m 0755 -o postgres -g postgres /run/postgresql
+  # PostgreSQL weigert als root te draaien. Elk argument gaat ongewijzigd door.
+  als_postgres() { su -s /bin/sh -c 'exec "$0" "$@"' -- postgres "$@"; }
   database_aan() {
-    su-exec postgres pg_ctl -w -t 120 -l /tmp/postgres.log -o "-c listen_addresses= -c unix_socket_directories=/run/postgresql" start >/dev/null ||
+    als_postgres pg_ctl -w -t 120 -l /tmp/postgres.log -o "-c listen_addresses= -c unix_socket_directories=/run/postgresql" start >/dev/null ||
       { tail -n 20 /tmp/postgres.log >&2; stop 70 "PostgreSQL uit de kit start niet"; }
   }
-  database_uit() { su-exec postgres pg_ctl -m fast -w -t 120 stop >/dev/null 2>&1 || true; }
+  database_uit() { als_postgres pg_ctl -m fast -w -t 120 stop >/dev/null 2>&1 || true; }
   trap database_uit EXIT
   trap 'exit 143' HUP INT TERM
 
@@ -232,7 +234,7 @@ if [ "${1:-}" = __binnen ]; then
   fi
 
   chown -R postgres:postgres "$PGDATA"; chmod 0700 "$PGDATA"
-  su-exec postgres initdb -U rtg --auth-local=trust --auth-host=scram-sha-256 -E UTF8 >/tmp/initdb.log 2>&1 ||
+  als_postgres initdb -U rtg --auth-local=trust --auth-host=scram-sha-256 -E UTF8 >/tmp/initdb.log 2>&1 ||
     { tail -n 20 /tmp/initdb.log >&2; stop 70 "PostgreSQL uit de kit kan geen nieuwe datamap maken"; }
   database_aan
   createdb rtg

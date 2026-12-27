@@ -307,15 +307,17 @@ voor kopieen op een plek waar niets te wissen is.
 
 ## 8. Een nieuw back-upimage
 
-Een update van PostgreSQL of Alpine komt binnen als een nieuwe digest in de
-`Dockerfile`; Dependabot stelt die wekelijks voor. OpenSSL wordt bij elke bouw vers
-opgehaald, de bibliotheek mee. Daar is dus geen nieuwe digest voor nodig, wel een nieuwe
-release. De sidecar heeft geen internet en werkt zichzelf nooit bij: BAK-02 waarschuwt
-zodra het draaiende image ouder is dan 45 dagen. Een ernstig lek in OpenSSL wacht daar
-niet op; breng dan meteen een release uit.
+Elke bouw haalt de Alpine-pakketten vers op, OpenSSL en zijn bibliotheek mee. Daar is
+dus geen nieuwe digest voor nodig, wel een nieuwe release. PostgreSQL zelf komt binnen
+als een nieuwe digest in de `Dockerfile`; Dependabot stelt die wekelijks voor. De sidecar
+heeft geen internet en werkt zichzelf nooit bij: BAK-02 waarschuwt zodra het draaiende
+image ouder is dan 45 dagen. Een ernstig lek in OpenSSL wacht daar niet op; breng dan
+meteen een release uit.
 
 CI bouwt het image en draait de volledige herstelproef erop
-(`scripts/backupcontainerproef.js`). `live:golive` controleert herkomst en digest, en
+(`scripts/backupcontainerproef.js`). De beeldscan van `LIVEGANG.md` eist dat ook dit
+image geen kwetsbaarheden van niveau HIGH of CRITICAL heeft, en zonder die scan is er
+geen vrijgave. `live:golive` controleert herkomst en digest, en
 `live:deploy` laat het nieuwe image eerst met de echte sleutels keuren voordat er iets
 wisselt. Het image start niet met een OpenSSL die niet is gevalideerd.
 

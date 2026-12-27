@@ -76,16 +76,19 @@ function machineBewijs(naam, commit, status = 'PASS', sleutels = {}) {
       externalMeasurement:meting };
   }
   if (naam === 'imageVulnerabilityScan') {
-    const digest = 'sha256:' + 'd'.repeat(64);
-    const document = imageHerkomst.maakHerkomst({ anker:sleutels.buildAnker, image:'registry.example/rtg:candidate', digest,
-      sbomBytes:Buffer.from('{"components":[]}'), sbomComponenten:0,
-      bewijs:{ inhoudSha256:'e'.repeat(64), bestandAantal:1 },
-      bron:{ commit, werkboomSchoon:true }, gemaakt:'2026-09-04T12:00:00.000Z' });
-    document.handtekening = { algoritme:sleutels.buildAnker.algoritme,
-      waarde:imageHerkomst.teken(document, sleutels.build) };
-    rapport.gegevens = { imageDigest:digest, release:{ inhoudSha256:'e'.repeat(64), bestandAantal:1 },
-      candidateProvenance:{ canonicalSha256:extern.sha256(Buffer.from(canon(document))),
-        buildKeySha256:sleutels.buildAnker.sha256, document } };
+    const beeld = (rol, digest) => {
+      const document = imageHerkomst.maakHerkomst({ anker:sleutels.buildAnker, image:'registry.example/rtg-' + rol + ':candidate', digest,
+        sbomBytes:Buffer.from('{"components":[]}'), sbomComponenten:0, kwalificatie:{ rol },
+        bewijs:{ inhoudSha256:'e'.repeat(64), bestandAantal:1 },
+        bron:{ commit, werkboomSchoon:true }, gemaakt:'2026-09-04T12:00:00.000Z' });
+      document.handtekening = { algoritme:sleutels.buildAnker.algoritme,
+        waarde:imageHerkomst.teken(document, sleutels.build) };
+      return { imageDigest:digest, blocking:{ high:0, critical:0, totaal:0 },
+        candidateProvenance:{ canonicalSha256:extern.sha256(Buffer.from(canon(document))),
+          buildKeySha256:sleutels.buildAnker.sha256, document } };
+    };
+    rapport.gegevens = { ...beeld('app', 'sha256:' + 'd'.repeat(64)), release:{ inhoudSha256:'e'.repeat(64), bestandAantal:1 },
+      backup:beeld('backup', 'sha256:' + '9'.repeat(64)) };
   }
   return Buffer.from(JSON.stringify(rapport) + '\n');
 }

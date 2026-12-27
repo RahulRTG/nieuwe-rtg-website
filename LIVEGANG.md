@@ -239,13 +239,15 @@ De proeven en hun echte grens:
   releasebewijs gebruikte `RTG_EVIDENCE_RECOVERY_EMAIL`; de runner controleert
   inbox, herstellink, doelorigin, SPF, DKIM en DMARC. Het adres komt niet in het
   verslag.
-- `beeldscan`: draait Trivy of Grype op exact `RTG_CANDIDATE_IMAGE` als
-  `...@sha256:<digest>`, leest de commit uit `/app/release-bewijs.json` in dat
-  image, verifieert dezelfde digest tegen de BUILD-getekende
-  `.release/herkomst.json` en eist een databank jonger dan 72 uur en nul
-  HIGH/CRITICAL-bevindingen. Het externe dossier herverifieert die
-  buildhandtekening; de evidence-signer kan geen scan aan een ander image
-  hangen.
+- `beeldscan`: draait Trivy of Grype op exact de twee kandidaten,
+  `RTG_CANDIDATE_IMAGE` en `RTG_CANDIDATE_BACKUP_IMAGE`, allebei als
+  `...@sha256:<digest>`. Hij leest de commit uit `/app/release-bewijs.json` in
+  het appimage, verifieert de digests tegen de BUILD-getekende
+  `.release/herkomst.json` en `.release/herkomst-backup.json` en eist een
+  databank jonger dan 72 uur en nul HIGH/CRITICAL-bevindingen in elk van beide.
+  Het externe dossier herverifieert die buildhandtekeningen, de rol van elk
+  image en de telling; de evidence-signer kan geen scan aan een ander image
+  hangen en het back-upimage niet weglaten.
   Kies desgewenst met `RTG_IMAGE_SCANNER=trivy` of `grype`.
 - `realtime`: eist twee werkelijk verschillende netwerk-AS'en, relay-candidates
   aan beide kanten, een relay-only selected pair en minstens 64 KiB in beide

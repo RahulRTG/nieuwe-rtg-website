@@ -97,10 +97,12 @@ ongeldig, ook wanneer beide losse proeven `PASS` zeggen.
 
 ## Image-scanbinding
 
-De image-scanner leest vast `.release/herkomst.json`, verifieert daarin de
-BUILD-handtekening onder het BUILD-anker (`deploy/release-sleutel.pub`, en het
-tweede bestand zodra dat er staat) en vergelijkt commit,
-runtime-inhoudshash en image-digest vóór het scannen. Het scanverslag bevat de
-getekende kandidaatherkomst plus haar canonieke hash. De releaseverifier
-controleert deze BUILD-handtekening later opnieuw. Een evidence-signer kan dus
-geen schone scan van image A aan releasekandidaat B hangen.
+De image-scanner leest vast `.release/herkomst.json` voor het appimage en
+`.release/herkomst-backup.json` voor het back-upimage. In allebei verifieert hij
+de BUILD-handtekening onder het BUILD-anker (`deploy/release-sleutel.pub`, en het
+tweede bestand zodra dat er staat) en vergelijkt hij commit,
+runtime-inhoudshash, image-digest en rol vóór het scannen. Het scanverslag bevat
+per image de getekende kandidaatherkomst, haar canonieke hash en de telling. De
+releaseverifier controleert dat later allemaal opnieuw. Een evidence-signer kan
+dus geen schone scan van image A aan releasekandidaat B hangen, en niet twee keer
+het appimage laten tellen.

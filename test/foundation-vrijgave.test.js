@@ -137,14 +137,20 @@ test('een signer kan een rood, verkeerd of aan een ander verzoek gebonden machin
     /machine-realtime-bewijs-ongeldig/,
     'ook correct getekend runnerbewijs opent release niet zonder twee onafhankelijke netwerken');
 
-  const image = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-machine-image-'));
-  t.after(() => fs.rmSync(image, { recursive:true, force:true }));
-  const i = maakGetekendeVrijgave(image);
-  wijzigMachineRapport(image, i.sleutels, 'imageVulnerabilityScan', r => {
-    r.gegevens.imageDigest = 'sha256:' + 'f'.repeat(64);
-  });
-  assert.match(extern.controleerReleaseRoot(image, COMMIT).reden, /image-scan-digest/,
-    'de evidence-signer kan geen scan aan een andere dan de build-getekende digest hangen');
+  for (const [reden, wat, wijzig] of [
+    [/^image-scan-digest/, 'geen scan aan een andere dan de build-getekende digest', g => { g.imageDigest = 'sha256:' + 'f'.repeat(64); }],
+    [/^image-scan-mist-het-back-upimage$/, 'geen verslag over alleen de app', g => { delete g.backup; }],
+    [/^image-scan-digest/, 'ook het back-upimage hangt aan zijn getekende digest', g => { g.backup.imageDigest = 'sha256:' + 'f'.repeat(64); }],
+    [/^image-scan-kandidaat-is-niet-van-rol-backup$/, 'niet twee keer de app scannen', g => { g.backup = { ...g, backup:undefined }; }],
+    [/^image-scan-telt-geen-nul/, 'geen PASS boven een gevonden kwetsbaarheid', g => { g.backup.blocking.high = 1; }],
+    [/^image-scan-telt-geen-nul/, 'geen PASS zonder telling', g => { delete g.blocking; }]
+  ]) {
+    const image = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-machine-image-'));
+    t.after(() => fs.rmSync(image, { recursive:true, force:true }));
+    const i = maakGetekendeVrijgave(image);
+    wijzigMachineRapport(image, i.sleutels, 'imageVulnerabilityScan', r => wijzig(r.gegevens));
+    assert.match(extern.controleerReleaseRoot(image, COMMIT).reden, reden, 'de evidence-signer krijgt dit niet groen: ' + wat);
+  }
 });
 
 test('de vijf money-rapporten vormen één correlation/provider/ref/amount-keten of de vrijgave faalt', t => {

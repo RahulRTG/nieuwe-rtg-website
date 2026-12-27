@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-27T09:21:26.838Z",
-  "commit": "ed52aef1e",
+  "op": "2026-12-27T11:15:48.808Z",
+  "commit": "b75d4c236",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v22.24.0",
+  "node": "v26.15.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -981,7 +981,14 @@
     "server/kern/cadeaukaart-toegang.js",
     "server/kern/cadeaukaart.js",
     "server/kern/care.js",
+    "server/kern/care/bevoegdheid.js",
+    "server/kern/care/casus.js",
+    "server/kern/care/consentprojectie.js",
+    "server/kern/care/health-vault.js",
+    "server/kern/care/intakebron.js",
+    "server/kern/care/intakecommit.js",
     "server/kern/care/intakedeling.js",
+    "server/kern/care/intakemigratie.js",
     "server/kern/care/intakesleutel.js",
     "server/kern/care/leden.js",
     "server/kern/care/opslag.js",
@@ -1494,6 +1501,7 @@
     "server/kern/fluister/gesprek-handmatig.js",
     "server/kern/fluister/gesprek-model.js",
     "server/kern/fluister/gesprek.js",
+    "server/kern/fluister/gesprekscontext.js",
     "server/kern/fluister/intent.js",
     "server/kern/fluister/reis/index.js",
     "server/kern/fluister/reis/kleding.js",
@@ -1503,6 +1511,9 @@
     "server/kern/fluister/seintjes.js",
     "server/kern/fluister/sparren.js",
     "server/kern/fluister/stand.js",
+    "server/kern/fluister/wisherstel.js",
+    "server/kern/fluister/wisopdracht.js",
+    "server/kern/fluister/wisversie.js",
     "server/kern/fonds.js",
     "server/kern/fonds/bewijs-voor.js",
     "server/kern/fonds/economie.js",
@@ -2132,23 +2143,36 @@
     "server/kern/luchthaven/boarding-pass-toegang.js",
     "server/kern/luchthaven/boarding-pass.js",
     "server/kern/luchthaven/cockpit.js",
+    "server/kern/luchthaven/gevolgen-polis.js",
     "server/kern/luchthaven/gevolgen-terug.js",
+    "server/kern/luchthaven/gevolgen-weeg.js",
     "server/kern/luchthaven/gevolgen.js",
     "server/kern/luchthaven/grond.js",
     "server/kern/luchthaven/index.js",
     "server/kern/luchthaven/order-beeld.js",
+    "server/kern/luchthaven/order-bericht.js",
+    "server/kern/luchthaven/order-geld.js",
+    "server/kern/luchthaven/order-keuzes.js",
     "server/kern/luchthaven/order-regels.js",
     "server/kern/luchthaven/order-rekenen.js",
+    "server/kern/luchthaven/order-stand.js",
     "server/kern/luchthaven/order-verkoop.js",
+    "server/kern/luchthaven/order-voorwaarde.js",
     "server/kern/luchthaven/order-wijzig.js",
     "server/kern/luchthaven/order-zoek.js",
     "server/kern/luchthaven/orders.js",
     "server/kern/luchthaven/overstap.js",
+    "server/kern/luchthaven/reisinfo-overstap.js",
+    "server/kern/luchthaven/reisinfo-reis.js",
     "server/kern/luchthaven/reisinfo.js",
     "server/kern/luchthaven/reislagen.js",
     "server/kern/luchthaven/royaal.js",
     "server/kern/luchthaven/verbinding-beeld.js",
+    "server/kern/luchthaven/verbinding-zoek.js",
     "server/kern/luchthaven/verbinding.js",
+    "server/kern/luchthaven/vergeten.js",
+    "server/kern/luchthaven/verkoop-opgave.js",
+    "server/kern/luchthaven/vluchten-vertraag.js",
     "server/kern/luchthaven/vluchten.js",
     "server/kern/maandgift-haak.js",
     "server/kern/machtiging.js",
@@ -2394,12 +2418,16 @@
     "server/kern/mobiliteit/dispatch-acties.js",
     "server/kern/mobiliteit/dispatch.js",
     "server/kern/mobiliteit/geldigheid.js",
+    "server/kern/mobiliteit/heelreis-beeld.js",
+    "server/kern/mobiliteit/heelreis-besluit.js",
+    "server/kern/mobiliteit/heelreis-los.js",
     "server/kern/mobiliteit/heelreis-plan.js",
     "server/kern/mobiliteit/heelreis-stappen.js",
     "server/kern/mobiliteit/heelreis-volg.js",
     "server/kern/mobiliteit/heelreis.js",
     "server/kern/mobiliteit/hiernaam.js",
     "server/kern/mobiliteit/index.js",
+    "server/kern/mobiliteit/kaartherstel.js",
     "server/kern/mobiliteit/kaartje-beeld.js",
     "server/kern/mobiliteit/kaartje-gebruik.js",
     "server/kern/mobiliteit/kaartje.js",
@@ -2920,6 +2948,8 @@
     "server/kern/reisoplosser.js",
     "server/kern/reisoverzicht-vlucht.js",
     "server/kern/reisoverzicht.js",
+    "server/kern/reispolis-lijst.js",
+    "server/kern/reispolis-stand.js",
     "server/kern/reispolis-zaak.js",
     "server/kern/reispolis.js",
     "server/kern/reisuitnodiging-gebruik.js",
@@ -2953,6 +2983,7 @@
     "server/kern/reservering/capaciteit.js",
     "server/kern/reservering/domeinbewijs.js",
     "server/kern/reservering/providerbewijs.js",
+    "server/kern/reservering/zaakbeeld.js",
     "server/kern/residentie/index.js",
     "server/kern/residentie/koppel.js",
     "server/kern/residentie/lezen.js",
@@ -4027,6 +4058,7 @@
     "server/lib/lokale-taal.js",
     "server/lib/losvanverzoek.js",
     "server/lib/luisteradres.js",
+    "server/lib/meldingsprojectie.js",
     "server/lib/mutatiecontracten-aankomst.js",
     "server/lib/mutatiecontracten-abonnementen.js",
     "server/lib/mutatiecontracten-afhaalcode.js",
@@ -4217,6 +4249,7 @@
     "server/lib/mutatiecontracten-zwaar.js",
     "server/lib/mutatiecontracten.js",
     "server/lib/ontvangst-operatiepad.js",
+    "server/lib/opslagfout.js",
     "server/lib/overdracht-verzoek.js",
     "server/lib/padvorm.js",
     "server/lib/reisketen-antwoord.js",
@@ -4366,6 +4399,7 @@
     "server/opzet/doosjournaal.js",
     "server/opzet/envelop.js",
     "server/opzet/eventsdiensten.js",
+    "server/opzet/fluister-opslag.js",
     "server/opzet/gastentoegang.js",
     "server/opzet/geldwegen.js",
     "server/opzet/handeling.js",
@@ -4435,6 +4469,8 @@
     "server/opzet/meldaan.js",
     "server/opzet/meldingen.js",
     "server/opzet/meldingenlezen.js",
+    "server/opzet/meldingenwissen.js",
+    "server/opzet/meldingsprojectie.js",
     "server/opzet/meldingsroutes.js",
     "server/opzet/metier-koppeling.js",
     "server/opzet/mobiliteitsdiensten.js",
@@ -6738,13 +6774,11 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 26
   }
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
@@ -66128,7 +66162,7 @@
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": "geen gast",
+    "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
@@ -66182,7 +66216,7 @@
    "duplicaatregel": "zelfdeVerzoek",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": "geen gast",
+    "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
@@ -66330,7 +66364,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "mw"
     ]
    },
    "bewijs": null,
@@ -66407,7 +66442,8 @@
     "uitHandler": null,
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
-     "auth"
+     "auth",
+     "mw"
     ]
    },
    "bewijs": null,

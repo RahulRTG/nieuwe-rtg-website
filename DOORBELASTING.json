@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T10:44:12.138Z",
-    "commit": "bf74183a9",
+    "op": "2026-12-27T11:15:40.574Z",
+    "commit": "b75d4c236",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.24.0",
+    "node": "v26.15.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
@@ -4607,11 +4607,9 @@
         }
       ],
       "omgevingGekopieerd": false,
-      "omgeving": [
-        "SANDBOX_NODE_STARTUP"
-      ],
+      "omgeving": [],
       "onwaarneembaar": [],
-      "nodeHoofdversie": 22
+      "nodeHoofdversie": 26
     }
   },
   "graad": "gemeten",
@@ -4630,16 +4628,16 @@
   "vorm": {
     "vormenTotaal": 2356,
     "geldvormen": 326,
-    "volgbaar": 89,
+    "volgbaar": 93,
     "perHerkomstveld": {
-      "bron": 62,
+      "bron": 66,
       "provider": 2,
       "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 237,
+    "nietVolgbaar": 233,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -4678,6 +4676,7 @@
       "server/kern/kosten/providerfactuur.js",
       "server/kern/luchthaven/order-beeld.js",
       "server/kern/luchthaven/order-verkoop.js",
+      "server/kern/luchthaven/verbinding-beeld.js",
       "server/kern/luchthaven/verbinding-beeld.js",
       "server/kern/magnaat-leven/contract.js",
       "server/kern/magnaat-leven/markt.js",
@@ -4727,6 +4726,9 @@
       "server/kern/rtfos/geld-uitgaven.js",
       "server/kern/rtfos/inkoop.js",
       "server/kern/rtfos/inkoop.js",
+      "server/kern/vakwerk/offertebeeld.js",
+      "server/kern/vakwerk/offertebeeld.js",
+      "server/kern/verblijf/receptie.js",
       "server/kern/wallet.js",
       "server/kern/werkbetaling.js",
       "server/kern/werkplaats.js"
@@ -4918,7 +4920,7 @@
       },
       "server/kern/luchthaven": {
         "geldvormen": 5,
-        "volgbaar": 3
+        "volgbaar": 4
       },
       "server/kern/machtiging.js": {
         "geldvormen": 1,
@@ -5090,11 +5092,11 @@
       },
       "server/kern/vakwerk": {
         "geldvormen": 2,
-        "volgbaar": 0
+        "volgbaar": 2
       },
       "server/kern/verblijf": {
         "geldvormen": 2,
-        "volgbaar": 0
+        "volgbaar": 1
       },
       "server/kern/vertegenwoordiging": {
         "geldvormen": 1,

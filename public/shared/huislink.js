@@ -46,24 +46,49 @@
     return String(tekst == null ? '' : tekst).replace(IN_TEKST, function (heel, voor, zoals, link) { return voor + basis + link; });
   }
 
+  /* De tekst in stukken, op volgorde: { tekst }, en bij een huislink ook { pad }. */
+  function stukken(tekst) {
+    var bron = String(tekst == null ? '' : tekst), uit = [], van = 0;
+    bron.replace(IN_TEKST, function (heel, voor, zoals, link, plek) {
+      var begin = plek + voor.length;
+      if (begin > van) uit.push({ tekst: bron.slice(van, begin) });
+      uit.push({ tekst: zoals, pad: link });
+      van = begin + zoals.length;
+      return heel;
+    });
+    if (van < bron.length) uit.push({ tekst: bron.slice(van) });
+    return uit;
+  }
+
   /* Tekst naar HTML. `maakVeilig` (de esc van het scherm) maakt elk stuk veilig, ook de
      link zelf; alleen een huislink wordt een <a>, met de stijl van
      public/ds/componenten/huislink.css. `klasse` is een linkstijl van dat scherm erbij.
      Wil een scherm de tekst tussen de links nog zelf nakijken, dan geeft het `tussen` mee;
      dat maakt die stukken dan ook veilig. */
   function html(tekst, maakVeilig, klasse, tussen) {
-    var bron = String(tekst == null ? '' : tekst), uit = '', van = 0, rest = tussen || maakVeilig;
+    var rest = tussen || maakVeilig;
     var kop = '<a data-huislink class="ds-huislink' + (klasse ? ' ' + klasse : '') + '" href="';
-    bron.replace(IN_TEKST, function (heel, voor, zoals, link, plek) {
-      var begin = plek + voor.length;
-      uit += rest(bron.slice(van, begin)) + kop + maakVeilig(link) + '">' + maakVeilig(zoals) + '</a>';
-      van = begin + zoals.length;
-      return heel;
-    });
-    return uit + rest(bron.slice(van));
+    return stukken(tekst).map(function (s) {
+      return s.pad ? kop + maakVeilig(s.pad) + '">' + maakVeilig(s.tekst) + '</a>' : rest(s.tekst);
+    }).join('');
   }
 
-  var api = { is: is, pad: pad, alle: alle, voluit: voluit, html: html };
+  /* Dezelfde tekst als losse knopen in `el`, voor een scherm dat de inhoud van een ander
+     nooit als HTML schrijft (public/apps/browser.html). */
+  function vul(el, tekst) {
+    var doc = el.ownerDocument;
+    el.textContent = '';
+    stukken(tekst).forEach(function (s) {
+      if (!s.pad) { el.appendChild(doc.createTextNode(s.tekst)); return; }
+      var a = doc.createElement('a');
+      a.className = 'ds-huislink'; a.href = s.pad; a.textContent = s.tekst;
+      a.setAttribute('data-huislink', '');
+      el.appendChild(a);
+    });
+    return el;
+  }
+
+  var api = { is: is, pad: pad, alle: alle, voluit: voluit, html: html, vul: vul };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RTGHuislink = api;
 })(typeof self !== 'undefined' ? self : this);

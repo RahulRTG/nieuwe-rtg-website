@@ -88,7 +88,7 @@ test('6. de drie schermen laden de module en gebruiken hem', () => {
   for (const p of ['public/apps/browser.html', 'public/apps/salon.html', 'public/apps/rtmail.html']) {
     const s = bron(p);
     assert.match(s, /<script src="\/shared\/huislink\.js(\?[^"]*)?"/, p + ' laadt de module');
-    assert.match(s, /RTGHuislink\.(html|pad)\(/, p + ' gebruikt hem');
+    assert.match(s, /RTGHuislink\.(html|vul)\(/, p + ' gebruikt hem');
   }
 });
 

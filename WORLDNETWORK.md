@@ -497,6 +497,11 @@ maakt een concept; publiceren blijft de bestaande managerhandeling. De knop
 opent Mijn Mall bij het aanvraagformulier met het gekozen vak en de zaakcode.
 De klant beschrijft en verstuurt de aanvraag zelf. Een bestaand ontwerp wordt
 niet stil vervangen en bestaande adressen en publicatierechten blijven gelden.
+De RTG-browser maakt uitsluitend de vaste receptingang klikbaar. Op een eigen
+domein verwijst die naar de geconfigureerde HTTPS-APP_URL; ontbreekt die, dan
+wordt de route naar de leden-app uitgelegd zonder een niet-werkende knop.
+Vrije makerlinks, tokens in adressen en alternatieve uitvoeringsroutes worden
+door deze receptkoppeling niet geactiveerd.
 
 Mall beheert vraag, budget, reacties en keuze. Het vak en eventueel de gekozen
 zaak begrenzen wie de aanvraag ziet. Een reactie boven het budget is zichtbaar

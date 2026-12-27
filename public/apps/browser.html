@@ -33,6 +33,7 @@
 <div class="melding ds-browser-melding" id="melding" role="status"></div>
 
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/webrecept-link.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -222,7 +223,7 @@ function tekenBlok(blok,ver){
   if(t==='hero'){ s.classList.add('b-hero'); s.appendChild(tekst(document.createElement('h1'),T.kop)); const p=document.createElement('div');p.className='sub';tekst(p,T.sub);s.appendChild(p); if(T.knop){const a=document.createElement('span');a.className='b-knop';tekst(a,T.knop);s.appendChild(a);} }
   else if(t==='kop'){ s.classList.add('b-kop'); s.appendChild(tekst(document.createElement('h2'),T.tekst)); }
   else if(t==='tekst'){ s.classList.add('b-tekst'); const d=document.createElement('div');tekst(d,T.tekst);s.appendChild(d); }
-  else if(t==='knop'){ s.classList.add('b-knoprij'); const a=document.createElement('span');a.className='b-knop';tekst(a,T.tekst);s.appendChild(a); }
+  else if(t==='knop'){ s.classList.add('b-knoprij'); const href=window.RTGWebReceptLink(T.href); const a=document.createElement(href?'a':'span'); if(href)a.href=href; a.className='b-knop';tekst(a,T.tekst);s.appendChild(a); }
   else if(t==='beeld'){ s.classList.add('b-beeld'); const img=document.createElement('img');img.src=blok.src;img.alt=T.bijschrift||'';s.appendChild(img); if(T.bijschrift){const b=document.createElement('div');b.className='bij';tekst(b,T.bijschrift);s.appendChild(b);} }
   else if(t==='kolommen'){ s.classList.add('b-kol'); [['lk','lt'],['rk','rt']].forEach(([kk,kt])=>{const c=document.createElement('div');c.appendChild(tekst(document.createElement('h3'),T[kk]));const p=document.createElement('div');p.className='kt';tekst(p,T[kt]);c.appendChild(p);s.appendChild(c);}); }
   else if(t==='galerij'){ s.classList.add('b-gal'); (blok.beelden||[]).forEach(src=>{const img=document.createElement('img');img.src=src;img.alt='';s.appendChild(img);}); }

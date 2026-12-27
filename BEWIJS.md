@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3737 bestanden en 25164 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3738 bestanden en 25166 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3737 |
-| losse beweringen (`test(...)`) | 25164 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 872 |
+| toetsbestanden | 3738 |
+| losse beweringen (`test(...)`) | 25166 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 873 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 22 |
-| niets van beide | 238 |
+| niets van beide | 239 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3202 bestanden, 24128 beweringen.
+3203 bestanden, 24130 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3196,6 +3196,7 @@ toets omvalt.
 | `world-widget-family.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `worldnetwork-behoud.test.js` | 3 | -- | Echte maker en offertebron op geheugenopslag. Geen database-/HTTP-bewijs. |
 | `worldnetwork-http.test.js` | 1 | -- | De keten via de echte bestaande routes en een tijdelijke lokale server. Dit kwalificeert geen PostgreSQL-cluster, productiebelasting of betaling. |
+| `worldnetwork-links.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `worldnetwork-vakman.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `writehealth-lus.test.js` | 5 | gezakt op `===->!==#0` | DE SCHRIJFPOORT MAG ZIJN EIGEN GESLOTEN TOESTAND NIET ALS NIEUWE STORING LEZEN. Gemeten in de 100M-ronde van 9 september 2026: de poort sloot 89 keer, en 45 van die sluitingen droegen als reden "collectietransactie:... |
 | `zaaihash.test.js` | 5 | gezakt op `liegpoort /api/` | DE ZAAI-HASH, EN DE GRENS ERONDER. De demo-seed maakte bij elke serverstart 220 scrypt-hashes voor 4 verschillende wachtwoorden. |

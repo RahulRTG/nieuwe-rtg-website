@@ -22,13 +22,17 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ESC[c]);
 // alleen eigen beeld; een verwijzing naar buiten hoort hier niet te staan
 const veiligBeeld = u => /^\/(media|campagne)\/[A-Za-z0-9._\/-]+$/.test(String(u || ''));
 
-function blokHtml(b) {
+const receptLink = require('../../public/shared/webrecept-link');
+function blokHtml(b, appUrl) {
   const t = b.type;
   if (t === 'hero') return '<section class="b-hero"><h1>' + esc(b.kop) + '</h1><p class="sub">' + esc(b.sub) + '</p>' +
     (b.knop ? '<span class="b-knop">' + esc(b.knop) + '</span>' : '') + '</section>';
   if (t === 'kop') return '<section class="b-kop"><h2>' + esc(b.tekst) + '</h2></section>';
   if (t === 'tekst') return '<section class="b-tekst"><p>' + esc(b.tekst) + '</p></section>';
-  if (t === 'knop') return '<section class="b-knoprij"><span class="b-knop">' + esc(b.tekst) + '</span></section>';
+  if (t === 'knop') {
+    const href = receptLink(b.href, appUrl || '');
+    return '<section class="b-knoprij">' + (href ? '<a class="b-knop" href="' + esc(href) + '">' + esc(b.tekst) + '</a>' : '<span class="b-knop">' + esc(b.tekst) + (receptLink(b.href) ? ' · aanvragen via de RTG leden-app' : '') + '</span>') + '</section>';
+  }
   if (t === 'beeld') return veiligBeeld(b.src)
     ? '<section class="b-beeld"><img src="' + esc(b.src) + '" alt="' + esc(b.bijschrift) + '">' +
       (b.bijschrift ? '<div class="bij">' + esc(b.bijschrift) + '</div>' : '') + '</section>' : '';
@@ -57,7 +61,7 @@ function paginaBlokken(site, pad) {
   return p ? p.blokken : (site.blokken || []);
 }
 
-function render(site, pad) {
+function render(site, pad, appUrl) {
   const blokken = paginaBlokken(site, pad);
   if (!blokken) return null;
   const k = site.kleuren || {};
@@ -80,7 +84,7 @@ function render(site, pad) {
     '.nav a{color:inherit;text-decoration:none;opacity:.7;font-size:.9rem;}.nav a.aan{opacity:1;color:var(--acc);}' +
     '.voetnoot{padding:2rem 1rem;text-align:center;opacity:.55;font-size:.75rem;}</style>' +
     '</head><body><div class="doek" data-thema="' + (donker ? 'donker' : 'licht') + '">' +
-    nav + blokken.map(blokHtml).join('') +
+    nav + blokken.map(b => blokHtml(b, appUrl)).join('') +
     '<div class="voetnoot">Gemaakt met RTG · ook te vinden op ' + esc(site.adres) + '.rtg</div>' +
     '</div></body></html>';
 }

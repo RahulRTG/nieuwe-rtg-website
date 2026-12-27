@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T03:55:49.858Z",
-    "commit": "0d6dc2a6",
+    "op": "2026-12-27T04:01:30.407Z",
+    "commit": "e94affa8",
     "boomVuil": true,
-    "boomAnders": 0,
+    "boomAnders": 5,
     "instrument": "scripts/verstrengeling.js",
     "node": "v24.18.0"
   },
@@ -16,7 +16,7 @@
   "knopen": 1240,
   "randen": 2917,
   "randenBinnenKnoop": 5294,
-  "randenBuitenBereik": 22,
+  "randenBuitenBereik": 23,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 903,
     "EIGEN_DATA": 527,

@@ -29,7 +29,7 @@ eigenWeb.serveer = (req, res, next) => {
     // wat er BUITEN staat is de gepubliceerde stand, nooit het concept
     const site = webplatform.losSite(webmaker.publiekeStand(d), s, true);
     const pad = req.path === '/' ? '' : req.path.replace(/^\//, '').replace(/\/$/, '');
-    const html = webdomeinHtml.render(site, pad);
+    const html = webdomeinHtml.render(site, pad, process.env.APP_URL);
     if (html == null) return res.status(404).type('text/plain').send('Deze pagina bestaat niet.');
     res.type('html').send(html);
   } catch (e) { next(); }

@@ -28,8 +28,12 @@ test('vakmanconcept en website-ingang blijven bedienbaar op telefoon en desktop'
           await page.goto(srv.base + '/apps/zaakweb.html', { waitUntil: 'domcontentloaded' });
           await page.locator('#vakmanConcept').click();
           await page.waitForFunction(() => document.querySelector('#stand')?.textContent.includes('Offline'));
+          await page.locator('#aan').click();
+          await page.getByRole('link', { name: 'Bekijk in de RTG-browser' }).waitFor();
         }
-        await page.goto(srv.base + '/apps/mijnmall.html?recept=vakman&zaak=' + encodeURIComponent(zaak.code) + '#meer', { waitUntil: 'domcontentloaded' });
+        const sites = await api('/api/supplier/site/mijn', {}, baas);
+        await page.goto(srv.base + '/apps/browser.html?adres=' + encodeURIComponent(sites.lijst[0].adres), { waitUntil: 'domcontentloaded' });
+        await page.getByRole('link', { name: 'Bespreek uw klus', exact: true }).click();
         await page.locator('#aWat').fill('Schermproef isolatie ' + width);
         assert.equal(await page.locator('#aGenre').inputValue(), 'bouw');
         await page.locator('#aPlek').fill('Haarlem'); await page.locator('#aBudget').fill('3000');

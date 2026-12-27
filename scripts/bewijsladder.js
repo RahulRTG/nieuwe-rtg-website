@@ -58,6 +58,7 @@ const path = require('path');
 const W = require('./lib/werkstroom');
 const W_RS = require('./lib/runnersluiting');
 const KK = require('./lib/ketenklasse');
+const { merkenVan, sleutelVan: merkSleutel } = require('./lib/ketenmerk');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, 'BEWIJSLADDER.json');
@@ -525,19 +526,14 @@ function kwalificatieRoute(lagen) {
 }
 function gelijkvormVan(lagen) {
   const uit = new Set();
-  for (const laag of harde(lagen)) for (const stap of laag.stappen || []) {
-    const k = stap && stap[2] && stap[2].keten;
-    if (k && ((stap[1] && stap[1][1]) || []).includes(k.doel)) uit.add(k.werkstroom + ':' + k.regel + ' ' + k.doel);
-  }
+  for (const laag of harde(lagen)) for (const stap of laag.stappen || []) for (const k of merkenVan(stap)) uit.add(merkSleutel(k));
   return uit;
 }
 /* Per merk wat de benen van die rij laden en dat de runner leest, samen. */
 function merkSluitingVan(lagen) {
   const uit = new Map();
-  for (const laag of harde(lagen)) for (const stap of laag.stappen || []) {
-    const k = stap && stap[2] && stap[2].keten;
-    if (!k || !((stap[1] && stap[1][1]) || []).includes(k.doel)) continue;
-    const sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;
+  for (const laag of harde(lagen)) for (const stap of laag.stappen || []) for (const k of merkenVan(stap)) {
+    const sleutel = merkSleutel(k);
     const lijst = uit.get(sleutel) || [];
     for (const l of k.sluiting || []) if (!lijst.some(x => x.bestand === l.bestand && x.naam === l.naam)) lijst.push(l);
     uit.set(sleutel, lijst);

@@ -535,17 +535,18 @@ test('een rij is alleen gedekt als de Slotsuite hem in dezelfde vorm draait', ()
     /* Een losse verzameling doelen zegt niets over de vorm, en dekt dus niets. */
     assert.ok(lokaal.plan({ map, gedekt: new Set(['scripts/a11y.js']), register: false }).every(r => r.stand !== 'gedekt'));
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
-  /* De echte keten: de volle e2e en de volle a11y-scan van wacht.yml. De e2e
-     is sinds herstelronde 6 al eerder een andere handeling: de browserjob zet
-     geen coturn neer, en test/lib/coturn.js gooit dan onder CI waar hij hier
-     overslaat (scripts/lib/runnersluiting.js). */
-  const echt = lokaal.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
-  for (const [doel, soort] of [['scripts/e2e.js', 'runnersluiting'], ['scripts/a11y.js', 'andere-vorm']]) {
-    const r = echt.find(x => x.gat.werkstroom === 'wacht.yml' && x.doel === doel);
-    assert.equal(r && r.stand, 'niet-lokaal', doel + ' in wacht.yml');
-    assert.equal(r.soortReden || r.oordeel.soortReden, soort, doel);
-  }
-  assert.match(echt.find(x => x.gat.werkstroom === 'wacht.yml' && x.doel === 'scripts/e2e.js').waarom, /coturn\.js \(CI\)/);
+  /* De echte keten: de canary van wacht.yml draait de benen van ci.yml, en
+     alleen het gat dat de Slotsuite daarvoor afleidt (`ook`, tweelingen in
+     scripts/slotsuite.js) dekt ze. Zonder dat gat zijn het andere vormen. */
+  const doelen = ['scripts/e2e.js', 'scripts/a11y.js', 'scripts/a11y-oordeel.js'];
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const zonderOok = LAGEN.map(l => ({ ...l, stappen: (l.stappen || []).map(st => st[2] && st[2].ook ? [st[0], st[1], { keten: st[2].keten }] : st) }));
+  const standen = lagenHier => {
+    const echt = lokaal.plan({ alle: true, register: false, gedekt: lokaal.gewoneRonde(lagenHier), voorziening: () => ({ er: true }) });
+    return doelen.map(d => [...new Set(echt.filter(x => x.gat.werkstroom === 'wacht.yml' && x.doel === d).map(r => r.stand + ' ' + (r.soortReden || r.oordeel.soortReden || '')))]);
+  };
+  assert.deepEqual(standen(zonderOok), [['niet-lokaal andere-vorm'], ['niet-lokaal andere-vorm'], ['niet-lokaal artefact']]);
+  assert.deepEqual(standen(LAGEN).slice(0, 2), [['gedekt '], ['gedekt ']]);
 });
 
 /* EEN TWEELING OP EEN ANDER PLATFORM VALT NIET WEG. De sleutel van een rij was

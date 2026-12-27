@@ -47,6 +47,7 @@ const net = require('net');
 const { spawnSync } = require('child_process');
 const W = require('./lib/werkstroom');
 const JR = require('./lib/jobreplay');
+const { merkenVan, sleutelVan: merkSleutel } = require('./lib/ketenmerk');
 const slots = require('./lib/voorbereidingsslot');
 const voorbereiding = require('./lib/pr-voorbereiding');
 
@@ -112,8 +113,7 @@ function gewoneRonde(lagen) {
         const map = werkmap === undefined ? '' : path.relative(WORTEL, werkmap);
         if ((cmd === process.execPath || cmd === 'node') && js && args[0] === js && !map.startsWith('..') && !path.isAbsolute(map))
           vormen.add(vormVan(js.replace(/^\.\//, ''), args.slice(1), env || {}, map, haken));
-        const k = stap[2] && stap[2].keten;
-        if (k && (args || []).includes(k.doel)) merken.add(k.werkstroom + ':' + k.regel + ' ' + k.doel);
+        for (const k of merkenVan(stap)) merken.add(merkSleutel(k));
       }
     }
   } catch (e) { /* geen slotsuite: dan dekt de gewone ronde niets, en dat is streng genoeg */ }

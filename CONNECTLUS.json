@@ -1,8 +1,8 @@
 {
   "uitleg": "Gemeten met scripts/connectlus.js; de vraag en de methode staan in de kop van dat bestand. Een gedeelde WERKWOORDNAAM is geen gedeeld gedrag -- dit wijst kandidaten aan, een mens beslist. Lees A nooit zonder D: een domein met negentig bestanden haalt alle acht werkwoorden door zijn omvang.",
   "stempel": {
-    "op": "2026-12-27T01:17:27.663Z",
-    "commit": "ee3c8278a",
+    "op": "2026-12-27T01:51:57.413Z",
+    "commit": "67757658e",
     "boomVuil": false,
     "boomAnders": 6,
     "instrument": "scripts/connectlus.js",

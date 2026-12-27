@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3902 bestanden en 26470 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3960 bestanden en 27076 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3902 |
-| losse beweringen (`test(...)`) | 26470 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3358 |
+| toetsbestanden | 3960 |
+| losse beweringen (`test(...)`) | 27076 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 923 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3416 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3363 bestanden, 25415 beweringen.
+3413 bestanden, 25975 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -924,9 +924,9 @@ toets omvalt.
 | `faalproefvorm.test.js` | 4 | gezakt op `===->!==#3` | PAST DE SLEUTEL VAN DE FAALPROEF IN HET SLOT VAN DE BEWIJSMATRIX? scripts/bewijsmatrix.js leest FAALPROEF.json met perRouteKaart(), en die bouwt zijn sleutel als `r.methode + ' ' + r.pad` -- zo lezen alle registers... |
 | `facturatie-ai-lokaal.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | DE FACTUREN-ASSISTENT PRAAT ALLEEN MET HET EIGEN MODEL (server/kern/ facturatie/loket.js). In zijn opdracht staan omzet, btw en uitgaven; die gaan nooit naar een externe aanbieder. |
 | `facturatie-opslagvorm.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `facturatie-plan.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | Het factuurplan (server/kern/facturatie/plan.js, MARKETING.md par. 6.6a): gewone taal wordt vier leesbare regels, en precies die regels worden na goedkeuren geboekt. |
+| `facturatie-plan.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | Het factuurplan (server/kern/facturatie/plan.js, MARKETING.md par. 6.6a): gewone taal wordt vier leesbare regels, en precies die regels worden na goedkeuren geboekt. |
 | `facturatie-saldo-op-datum.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `facturatie.test.js` | 6 | gezakt op `liegpoort /api/` | De centrale facturatielaag (kern/facturatie.js): bij elke verkoop krijgt zowel de verkoper als de koper automatisch dezelfde factuur in de app; de PDF is te downloaden; en de AI-factuurtool maakt in gewone taal een... |
+| `facturatie.test.js` | 7 | gezakt op `liegpoort /api/` | De centrale facturatielaag (kern/facturatie.js): bij elke verkoop krijgt zowel de verkoper als de koper automatisch dezelfde factuur in de app; de PDF is te downloaden; en de AI-factuurtool maakt in gewone taal een... |
 | `factuur-afwikkeling.test.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `factuur-betaalregeling.test.js` | 9 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `factuur-creditnota.test.js` | 12 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1263,7 +1263,7 @@ toets omvalt.
 | `idem-commit-pending.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `idem-poort-echt.test.js` | 4 | gezakt op `liegpoort /api/` | De idem-poort op een ECHTE server, langs een ECHTE route. test/idem-poort.test.js toetst de regel; dit toetst dat hij ook werkelijk in de keten hangt en dat er niets onder hem doorglipt. |
 | `idem-poort.test.js` | 27 | gezakt op `===->!==#0` | De idem-poort: hetzelfde verzoek twee keer sturen mag nooit twee keer werken. Deze toets draait op de middleware zelf, met een nagebootst verzoek/antwoord. |
-| `idem-sleutelbepaling.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `idem-sleutelbepaling.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `idem-sleutelnaam.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | EEN SLEUTEL IS EEN SLEUTEL, GEEN EIGENSCHAPSNAAM (server/lib/idem.js). De idem-laag bewaart antwoorden in een gewoon object, met de ring van sleutels onder `_keys` ernaast. |
 | `idem-takken.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | DE IDEM-LAAG (server/lib/idem.js), TAK VOOR TAK. De bestaande toetsen meten de hoofdroute: dezelfde sleutel geeft hetzelfde antwoord, een andere afdruk een 409. |
 | `idem-vlucht.test.js` | 3 | geen bronmutatie mogelijk | De vluchten van de idem-poort (server/lib/idem-vlucht.js): een tweede verzoek met dezelfde sleutel ziet de lopende vlucht, wacht op precies de uitkomst van de eerste, en een afronder werkt maar een keer. |
@@ -1499,7 +1499,7 @@ toets omvalt.
 | `leerstofvo.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School golf 3: het voortgezet en vervolgonderwijs op de leerstof-motor. Vakken per fase (vmbo t/m wo), examentraining die pas aan het eind terugkijkt (zoals een echt examen), en het niveau-advies dat adviseert en... |
 | `leespad-schrijft-niet.test.js` | 8 | gezakt op `getal+1#5` | EEN LEESPAD SCHRIJFT NIET. /api/supplier/backoffice is een dashboard: het kijkt naar de dag, de week en de openstaande signalen en verandert niets. |
 | `leesset-weerbaar.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | DE LEESSET ONDER ISOLATIE -- zonder meting geen lezer, en een mislukte oproep bewijst niets. server/kern/isolatie/leesset.js beslist welk pad onder de stand `isolatie` nog mag: alleen een uitgang, een uitzondering... |
-| `leeszonderscheppen.test.js` | 58 | gezakt op `===->!==#0` | LEZEN ZONDER SCHEPPEN -- de tegenproef van een hele klasse. scripts/lib/eigencollectie.js kent twee deuren naar de eigen opslag van een domein: bak() maakt de collectie aan als hij er nog niet is, kijk() geeft een... |
+| `leeszonderscheppen.test.js` | 68 | gezakt op `===->!==#0` | LEZEN ZONDER SCHEPPEN -- de tegenproef van een hele klasse. scripts/lib/eigencollectie.js kent twee deuren naar de eigen opslag van een domein: bak() maakt de collectie aan als hij er nog niet is, kijk() geeft een... |
 | `legacy-codeportaal-productiepoort.test.js` | 4 | gezakt op `true->false#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `leren-leden.test.js` | 12 | gezakt op `liegpoort /api/` | DE LEERLAAG VANAF DE LEDEN-APP -- 28 endpoints, en een uitnodiging als spil. Deze achtentwintig wees de waargenomen dekkingsmeting aan als nooit aangeroepen. |
 | `leren.test.js` | 5 | gezakt op `liegpoort /api/` | Integratietests voor de leerlaag: overhoorlijsten (zelf en via de AI-demo), het overhoorduel via de vriendenlaag (zonder automatische vriendschap), samen-projecten met taken/notities/AI-plan, en schrijven met... |
@@ -1693,31 +1693,45 @@ toets omvalt.
 | `margeperlid.test.js` | 6 | gezakt op `===->!==#0` | DE MARGE PER LID -- server/kern/bedrijfsmaat/stand-marge.js (besluit C15). Zes beweringen, en alle zes kunnen ze zakken: 1. |
 | `margeschaal.test.js` | 10 | gezakt op `!==->===#0` | DE RUIMTESCHAAL (ONTWERP.md 2b, TAKEN.md 4.51). Zeventien willekeurige margestappen zijn er vijf geworden, en drie daarvan stonden al in ONTWERP.md als de basisruimte van World, Pro en Command. |
 | `marina.test.js` | 7 | gezakt op `liegpoort /api/` | RTG Marina: het jachthaven-systeem (demo Marina Portell). Bewaakt de toewijzing van ligplaatsen aan passanten (eerste passende plaats, vol is vol), de bescherming van vaste liggers, de brandstofsteiger, service met... |
-| `marketing-analyse.test.js` | 7 | genoemd | De Analytics Loop van het marketingteam (server/kern/marketing/analyse.js en de cijferregels van ./ochtend.js, MARKETING.md par. 0.7). |
-| `marketing-campagnes-routes.test.js` | 2 | -- | De Call Tracker tegen een echte server (MARKETING.md par. 6.6a): een manager maakt een campagnelink; een lid boekt (FUEGO, Mall) of reserveert (KIKUNOI, Foodcourt) met die code; de zaak ziet een totaal per campagne. |
-| `marketing-campagnes.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | De Call Tracker (server/kern/marketing/campagnes.js, MARKETING.md par. 6.6a): boekingen per campagne, alleen totalen. |
-| `marketing-delivery.test.js` | 6 | -- | De Delivery-afdeling van een zaak (server/kern/marketing/delivery.js, MARKETING.md par. 6.6) en haar stuk van de smalle ingang (server/opzet/kanalentoegang.js `klussen`): een kickoff per lopende klus, een wekelijkse... |
-| `marketing-draaiboeken-routes.test.js` | 9 | -- | De draaiboeken en de aanmelding tegen een echte server (MARKETING.md par. 3.2 en par. |
-| `marketing-draaiboeken.test.js` | 9 | -- | De draaiboeken voor nurture en win-back (server/kern/marketing/draaiboeken.js en ./aanmelding.js, MARKETING.md par. 3.2 en par. |
+| `marketing-analyse.test.js` | 8 | genoemd | De Analytics Loop van het marketingteam (server/kern/marketing/analyse.js en de cijferregels van ./ochtend.js, MARKETING.md par. 0.7). |
+| `marketing-beeld.test.js` | 10 | gezakt op `===->!==#0` | WELK BEELD MAG EEN ZAAK BIJ EEN SALON-POST ZETTEN (server/kern/marketing/ beeld.js en de balie), zonder server. Een foto in een Salon-post van een zaak is voor iedereen leesbaar; wat de server hier doorlaat, wordt... |
+| `marketing-besluit.test.js` | 17 | gezakt op `&&->||#0` | HET BESLUIT OP DE BALIE (server/kern/marketing/balie-besluit.js, MARKETING.md par. 1.2). |
+| `marketing-campagnes-routes.test.js` | 3 | -- | De Call Tracker tegen een echte server (MARKETING.md par. 6.6a): een manager maakt een campagnelink; een lid boekt (FUEGO, Mall) of reserveert (KIKUNOI, Foodcourt) met die code; de zaak ziet een totaal per campagne. |
+| `marketing-campagnes.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | De Call Tracker (server/kern/marketing/campagnes.js, MARKETING.md par. 6.6a): boekingen per campagne, alleen totalen. |
+| `marketing-delivery.test.js` | 9 | -- | De Delivery-afdeling van een zaak (server/kern/marketing/delivery.js, MARKETING.md par. 6.6) en haar stuk van de smalle ingang (server/opzet/kanalentoegang.js `klussen`): een kickoff per lopende klus, een wekelijkse... |
+| `marketing-draaiboeken-routes.test.js` | 10 | -- | De draaiboeken en de aanmelding tegen een echte server (MARKETING.md par. 3.2 en par. |
+| `marketing-draaiboeken.test.js` | 21 | -- | De draaiboeken voor nurture en win-back (server/kern/marketing/draaiboeken.js en ./aanmelding.js, MARKETING.md par. 3.2 en par. |
+| `marketing-factuurketen.test.js` | 3 | gezakt op `liegpoort /api/` | De hele weg van een factuur die de zaak in gewone taal maakt (MARKETING.md par. 6.5 en 6.6a): voorstel, goedkeuren, open staan, over de datum gaan, herinneren, versturen. |
 | `marketing-finance-ochtend.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | De finance-regels van de marketingochtend (server/kern/marketing/finance-ochtend.js, MARKETING.md par. 6.5): Month-End Close en Spend Tracking als lezing. |
-| `marketing-finance.test.js` | 18 | -- | De Finance-afdeling van een zaak (server/kern/marketing/finance.js, MARKETING.md par. 6.5): de Invoice Chaser en de Payment Matcher leggen alleen voorstellen op de balie, een herinnering dreigt nooit met kosten, en... |
-| `marketing-kern.test.js` | 21 | -- | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |
-| `marketing-kliks.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De Email Analyst (server/kern/marketing/kliks.js, MARKETING.md par. 6.6a): kliks per mail en per link, nooit wie. |
-| `marketing-lokaalmodel-routes.test.js` | 3 | gezakt op `liegpoort /api/` | Het lokale model door de echte server heen (MARKETING.md par. 4 en 6.6b). |
-| `marketing-ochtend.test.js` | 8 | -- | De marketingochtend (server/kern/marketing/ochtend.js, MARKETING.md par. 1.3). |
-| `marketing-outreach.test.js` | 4 | -- | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
-| `marketing-pipeline.test.js` | 6 | -- | De Pipeline-afdeling van een zaak (server/kern/marketing/pipeline.js, MARKETING.md par. 6.2) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js `offertes`): de Follow-up Writer legt per... |
-| `marketing-proza.test.js` | 7 | -- | Het lokale model bij de afdelingen (server/kern/marketing/proza.js, MARKETING.md par. 6.6b). |
-| `marketing-repurposer.test.js` | 9 | -- | De Repurposer van het marketingteam (server/kern/marketing/hergebruik.js, MARKETING.md par. 4 stap 6). |
-| `marketing-routes.test.js` | 21 | -- | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |
+| `marketing-finance.test.js` | 19 | -- | De Finance-afdeling van een zaak (server/kern/marketing/finance.js en, voor de Payment Matcher, finance-koppelen.js; MARKETING.md par. 6.5): de Invoice Chaser en de Payment Matcher leggen alleen voorstellen op de... |
+| `marketing-kern.test.js` | 19 | -- | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |
+| `marketing-kleine-regel-routes.test.js` | 5 | gezakt op `liegpoort /api/` | Een regel met maar een paar klanten erin of erbuiten noemt nergens een aantal (MARKETING.md par. 3.3), tegen een echte server en met echte bestellingen. |
+| `marketing-kliks.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | De Email Analyst (server/kern/marketing/kliks.js, MARKETING.md par. 3.3 en 6.6a): kliks per mail, nooit wie. |
+| `marketing-lokaalmodel-routes.test.js` | 4 | gezakt op `liegpoort /api/` | Het lokale model door de echte server heen (MARKETING.md par. 4 en 6.6b). |
+| `marketing-model.pg.test.js` | 1 | gezakt op `liegpoort /api/` | HET EIGEN MODEL OP POSTGRESQL, TERWIJL ER OP DE BALIE WORDT DOORGEWERKT. Een model denkt seconden na over elke tekst. |
+| `marketing-nogwaar.test.js` | 22 | gezakt op `voorwaarde-omkeren#0` | WAT EEN AFDELING ZEGT, KLOPT OP HET MOMENT DAT HET DE DEUR UITGAAT. Vier kleine modules van de marketingmotor (MARKETING.md par. |
+| `marketing-ochtend.test.js` | 10 | -- | De marketingochtend (server/kern/marketing/ochtend.js, MARKETING.md par. 1.3). |
+| `marketing-ontvangers-routes.test.js` | 6 | gezakt op `liegpoort /api/` | De zaak ziet een aantal, nooit wie haar post kreeg of las (MARKETING.md par. 3.2 en 3.3), tegen een echte server en via ELKE postroute die een zaak heeft: verzonden, mappen, gesprekken, zoeken, een los bericht en de... |
+| `marketing-oude-mailing-routes.test.js` | 3 | gezakt op `liegpoort /api/` | Een mailing en een nieuwsbrief van voor 22 december 2026 (MARKETING.md par. 3.3). |
+| `marketing-outreach.test.js` | 12 | -- | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
+| `marketing-pipeline.test.js` | 8 | -- | De Pipeline-afdeling van een zaak (server/kern/marketing/pipeline.js, MARKETING.md par. 6.2) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js `offertes`): de Follow-up Writer legt per... |
+| `marketing-proza.test.js` | 11 | -- | Het lokale model bij de afdelingen (server/kern/marketing/proza.js, MARKETING.md par. 6.6b). |
+| `marketing-repurposer.test.js` | 14 | -- | De Repurposer van het marketingteam (server/kern/marketing/hergebruik.js, MARKETING.md par. 4 stap 6). |
+| `marketing-routes.test.js` | 22 | -- | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |
 | `marketing-schrijver.test.js` | 8 | gezakt op `false->true#0` | De schrijver: een lokaal model achter de schrijvende agents (server/kern/marketing/schrijver.js, MARKETING.md par. 4). |
 | `marketing-start.test.js` | 5 | gezakt op `!==->===#0` | De startgids van het marketingteam (server/kern/marketing/start.js, MARKETING.md par. 4). |
-| `marketing-studio-routes.test.js` | 5 | -- | De rest van het marketingteam tegen een echte server (server/routes/supplier/ marketing-studio.js, MARKETING.md par. 1.2 en 6.6a). |
-| `marketing-studio.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | De rest van het marketingteam (server/kern/marketing/studio.js), zonder server: Scheduler, Comment & DM, Trend Spotter, Audience Researcher, Graphic Designer en Lead Magnet. Draai: node --test... |
-| `marketing-support.test.js` | 27 | -- | BEWIJS: Support bindt het gelezen gesprek en antwoord, hercontroleert voor verzending en verbergt bewaarde gastinhoud bij ingetrokken deelname. Echte marketing-, kanaal- en communicatie-eigenaars met een mutable RAM-db. |
+| `marketing-studio-routes.test.js` | 6 | -- | De rest van het marketingteam tegen een echte server (server/routes/supplier/ marketing-studio.js, MARKETING.md par. 1.2 en 6.6a). |
+| `marketing-studio.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | De rest van het marketingteam (server/kern/marketing/studio.js), zonder server: Scheduler, Comment & DM, Trend Spotter, Audience Researcher en Lead Magnet. De Graphic Designer staat in test/marketing-beeld.test.js. |
+| `marketing-support.test.js` | 34 | -- | De Support-afdeling van een zaak (server/kern/marketing/support.js, MARKETING.md par. 6.4) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js): een antwoordconcept per gastchat waarin de... |
+| `marketing-teampost-vertrek.test.js` | 6 | gezakt op `&&->||#0` | HET TEAMPOSTVAK VAN EEN BEHEERDER DIE WEG IS (MARKETING.md par. 6.4). |
+| `marketing-telling-gisteren.test.js` | 10 | gezakt op `liegpoort /api/` | HET AANTAL BIJ EEN DRAAIBOEK IS DE STAND VAN GISTEREN (MARKETING.md par. 3.3). |
+| `marketing-uitgangregels.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | WAT PAST ER LANGS EEN UITGANG (server/kern/marketing/uitgangregels.js). De balie zegt voor het goedkeuren of een tekst past. |
+| `marketing-vergeten.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | VERGETEN BIJ EEN ZAAK (AVG art. 17; MARKETING.md par. |
+| `marketing-verse-opslag.pg.test.js` | 1 | gezakt op `liegpoort /api/` | HET MARKETINGSCHERM OP EEN VERSE POSTGRESQL-DATABASE. WAAROM DEZE TOETS ER IS. |
 | `marketing-vindbaar-routes.test.js` | 4 | -- | Vindbaarheid in de RTG-browser tegen een echte server (MARKETING.md par. 3.5, stap 7). |
 | `marketing-vindbaar.test.js` | 6 | -- | De Search-afdeling van het marketingteam (server/kern/marketing/vindbaar.js, MARKETING.md par. 3.5). |
-| `marketing-werkos.test.js` | 4 | -- | Pipeline en Delivery voor een zaak zonder vakgenre: Werk OS-kansen en -projecten (server/bedrijf/zaakwerk.js, MARKETING.md par. 6.2 en 6.6). |
+| `marketing-werkos-keten.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | DE AFDELINGEN VAN EEN ZAAK EN HAAR WERK OS-WERKRUIMTE, langs de echte deuren. Support, Pipeline en Delivery lezen de tickets, kansen en projecten van "de werkruimte van de zaak". |
+| `marketing-werkos.test.js` | 9 | -- | Pipeline en Delivery voor een zaak zonder vakgenre: Werk OS-kansen en -projecten (server/bedrijf/zaakwerk.js, MARKETING.md par. 6.2 en 6.6). |
 | `markt-waarheid-saveherstel.test.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `markt-zaak.test.js` | 7 | gezakt op `liegpoort /api/` | DE MARKTPLAATS VANAF DE ZAAK -- 8 endpoints achter de leverancier-inlog. Deze acht wees de waargenomen dekkingsmeting aan als nooit aangeroepen: status, verwijder, antwoord, chat, deal/voorstel, deal/hier,... |
 | `markt.test.js` | 11 | gezakt op `liegpoort /api/` | Marktplaats in de RTFoundation-app: gezinnen kopen en verkopen, leveranciers kunnen er ook op verkopen. Met de vier pijlers: veiligheid (kinderen kijken alleen, oplichting wordt gemarkeerd, melden/blokkeren), respect... |
@@ -2171,7 +2185,7 @@ toets omvalt.
 | `postdatum.test.js` | 13 | gezakt op `liegpoort /api/` | Postdatums: de datums die in uw eigen post staan, als VOORSTEL. Wat hier bewezen wordt, en waarom juist dit: de lezer drie vormen herkend, en de twijfelgevallen NIET geraden -- "03/04/2026" wordt overgeslagen met de... |
 | `postgres-inlog.test.js` | 11 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `postgres-requestcommit.pg.test.js` | 1 | gezakt op `&&->||#0` | Echte PostgreSQL failure-injection: een backend wordt gedood terwijl de request op zijn eerste collectieslot wacht. Er mag geen 200 en geen halve collectiecommit ontstaan; een tweede app-instance kan daarna exact... |
-| `postgres-requestcommit.test.js` | 20 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `postgres-requestcommit.test.js` | 22 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `postgres-tlsbeleid.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `postgres-transport.test.js` | 8 | gezakt op `!==->===#0` | PostgreSQL-transport: de productiepoort en de echte pgwire-handshake moeten dezelfde grens trekken. Extern betekent verify-full + expliciete CA; plaintext bestaat alleen op loopback en de vaste Compose-servicenamen. |
 | `pqc-meting.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | DE METING VAN WAT POST-KWANTUM KOST (scripts/pqc-meting.js). Een meting die stil twee keer dezelfde kant meet, geeft een net getal en de verkeerde conclusie. |
@@ -2757,7 +2771,7 @@ toets omvalt.
 | `sprong-ds-grens.test.js` | 2 | gezakt op `false->true#1` | Werkelijke canonieke Sprong-bron: bestaande DS-guard is onveranderlijk vastgelegd vóór eigen documentaliassen. Onbekende navigatie blijft rood. |
 | `sprong-zonderbody.test.js` | 3 | gezakt op `browser-export-weg#0` | DE SPRONG OP EEN DOCUMENT ZONDER BODY (public/shared/sprong.js). De sprong wordt op elke pagina met `defer` ingevoegd (server/middleware/kopinjectie.js), ook op een omleidingspagina als /apps/logboek.html die in de... |
 | `sprongindex.test.js` | 5 | geen module gevonden | DE TWEE AFGELEIDE LIJSTEN LOPEN NIET ACHTER. shared/sprongindex.json (waar de sprong heen kan) en shared/handelingindex.json (wat je in een app kunt doen) worden allebei GEGENEREERD -- uit MAPPEN en uit de knoppen... |
-| `sqlite-audit-herstel.test.js` | 10 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `sqlite-audit-herstel.test.js` | 11 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `sqlite-audit-publicatie.test.js` | 47 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `sqlite-audit-rijen.test.js` | 48 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `sqlite-audit-selectief.test.js` | 35 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3036,7 +3050,7 @@ toets omvalt.
 | `txledger.pg.test.js` | 1 | geen module gevonden | Integratietest voor het transactie-grootboek (tx_ledger) tegen een ECHTE Postgres. Zonder DATABASE_URL skipt hij expliciet (geen valse groen): de json/sqlite-suite kan dit pad per definitie niet dekken, dus deze test... |
 | `uitbetaalgrendel.test.js` | 9 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitgave-beoordeling-http.test.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `uitgave-betaalstart.test.js` | 7 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `uitgave-betaalstart.test.js` | 17 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitgave-bewaking.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitgeven-inwisselen.test.js` | 6 | gezakt op `liegpoort /api/` | WAT EEN ZAAK UITGEEFT EN EEN LID INWISSELT -- 6 endpoints. Deze zes wees de waargenomen dekkingsmeting aan als nooit aangeroepen: giftcard/sell, giftcard/redeem, salon/deal, salon/deal/redeem, salon/poll en salon/stats. |
 | `uitgifte.test.js` | 6 | gezakt op `liegpoort /api/` | De documentenuitgifte (kern/uitgifte.js): met een druk op de knop de officiele documentatie naar oude apparatuur of een harde schijf, altijd achter het 4- of 6-ogenprincipe. Getest voor de drie huizen: de zaak... |
@@ -3085,11 +3099,22 @@ toets omvalt.
 | `verbond-server.test.js` | 5 | gezakt op `liegpoort /api/` | Het verbond tegen een ECHTE server (routes/member/verbond.js): elke nieuwe route minstens een keer, in een gewone CI-toets (LAT.md regel 17 -- een nagemaakt genootschap bewijst het handlergedrag, niet de montage of... |
 | `verbond.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | Het verbond tussen twee genootschappen (kern/verbond/, GEMEENSCHAP-FASE0.md par. 4.2) -- de module, los van de server. |
 | `verdiepende-appflows.test.js` | 4 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `vergeten-account-grens.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `vergeten-eigen.test.js` | 3 | -- | VERGETEN: WAT ALLEEN OVER DIT LID GAAT EN EEN LAAG DIEPER LIGT. test/vergeten.test.js veegt na de echte route door de hele database, maar ziet alleen wat zijn testlid onderweg aanraakt. |
+| `vergeten-account-grens.test.js` | 4 | -- | HET ACCOUNT EN DE IDENTITEITSMAP (kern/vergeten/account.js en opzet/vergeetrest.js). Een paspoortscan die niet weg wil, mag nooit stil als gewist gelden. |
+| `vergeten-eigen-reis.test.js` | 3 | -- | VERGETEN: WAT ALLEEN OVER DIT LID GAAT EN EEN LAAG DIEPER LIGT. test/vergeten.test.js veegt na de echte route door de hele database, maar ziet alleen wat zijn testlid onderweg aanraakt. |
+| `vergeten-eigen-route.test.js` | 12 | gezakt op `liegpoort /api/` | WAT EEN ANDER LID EN EEN ZAAK NOG ZIEN ALS IEMAND ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/eigenladen.js), door de echte routes. |
+| `vergeten-eigen.test.js` | 22 | gezakt op `voorwaarde-omkeren#0` | WAT VAN EEN LID ZELF IS, EN WAT HIJ BIJ EEN ANDER LID ACHTERLIET (AVG art. 17; server/kern/vergeten/eigen.js en eigenladen.js). |
 | `vergeten-gezelschap.test.js` | 2 | gezakt op `liegpoort /api/` | VERGETEN, maar dan voor iedereen. test/vergeten.test.js veegt door de hele database en is streng, maar hij doet dat voor EEN lid: een RTG-lid van middelbare leeftijd zonder gezin. |
+| `vergeten-openbaar-route.test.js` | 11 | gezakt op `liegpoort /api/` | WAT EEN LID OPENBAAR ZETTE EN SAMEN MET EEN ANDER DEED, NADAT HET ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/eigenladen.js), door de echte routes. |
 | `vergeten-positie.test.js` | 7 | gezakt op `voorwaarde-omkeren#2` | VERGETEN: DE POSITIE VAN EEN LID, IN ELK DOMEIN MET EEN EIGEN DEUR. server/kern/vergeten/positie.js vraagt elf domeinen om de plek van een lid te wissen dat vergeten wil worden. |
-| `vergeten.test.js` | 7 | gezakt op `liegpoort /api/` | VERGETEN -- blijft er na "verwijder mijn gegevens" echt niets achter? Het recht op vergetelheid (AVG art. |
+| `vergeten-rest.test.js` | 5 | gezakt op `liegpoort /api/` | WAT NA EEN WISSING NOG WEG MOET, GAAT OOK WEG (server/kern/vergeten/rest.js). Een paspoortscan, een kluisbestand en een foto gaan pas van de schijf als de wissing vaststaat. |
+| `vergeten-samenloop.pg.test.js` | 4 | gezakt op `liegpoort /api/` | "VERWIJDER MIJN GEGEVENS" TERWIJL EEN ANDER IETS BEWAART, op een echte PostgreSQL. Een verzoek werkt op een kopie en legt aan het eind alles in een keer vast. |
+| `vergeten-samenvoegen.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | EEN WISSING DIE LANDT NAAST WAT EEN ANDER SCHREEF (server/pg/verzoekmerge-wissing.js). "Verwijder mijn gegevens" werd op PostgreSQL geweigerd zodra iemand anders op dat moment een verblijf boekte of iets bij een zaak... |
+| `vergeten-terugkomst.test.js` | 4 | gezakt op `liegpoort /api/` | WIE ZIJN GEGEVENS LIET VERWIJDEREN KOMT NIET TERUG (AVG art. 17). |
+| `vergeten-zaakboeken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK VAN EEN LID IN HAAR BOEKEN HEEFT, EN WAT DAARVAN BLIJFT (AVG art. 17; server/kern/vergeten/zaakboeken.js). |
+| `vergeten-zaakdossiers-route.test.js` | 11 | gezakt op `liegpoort /api/` | WAT EEN ZAAK ZELF OVER EEN LID BIJHIELD, NA 'VERWIJDER MIJN GEGEVENS' (AVG art. 17), door de echte routes en op de schermen van de zaak: een vaste afspraak, een wachtlijst, het dossier van een modezaak, een... |
+| `vergeten-zaakdossiers.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK ZELF OVER EEN LID BIJHOUDT EN VOOR HEM KLAARHOUDT, PER DOMEIN (AVG art. 17): de vakzaak, de modezaak, het restaurant, de werklijst, de gastenlijst, de verkoopcijfers en het reviewscherm. |
+| `vergeten-zaken-route.test.js` | 12 | gezakt op `liegpoort /api/` | WAT EEN ZAAK EN EEN ANDER LID NOG ZIEN ALS IEMAND ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/zaakboeken.js), door de echte routes. |
+| `vergeten.test.js` | 12 | gezakt op `liegpoort /api/` | VERGETEN -- blijft er na "verwijder mijn gegevens" echt niets achter? Het recht op vergetelheid (AVG art. |
 | `verhalen-aankomst.test.js` | 2 | gezakt op `&&->||#14` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `verhalen-podium.test.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `verhuur.test.js` | 7 | gezakt op `liegpoort /api/` | Autoverhuur, eerlijk: vaste dagprijs vooraf betaald, dubbele boekingen onmogelijk, foto's VOOR de uitgifte en NA het inleveren als harde eis (beide partijen leggen vast, niets kan worden gewist), een SOS-knop die... |
@@ -3428,7 +3453,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-539 bestanden, 1055 beweringen.
+547 bestanden, 1101 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3640,7 +3665,9 @@ toets omvalt.
 | `lesstroom.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE LESSLEUTEL VERLAAT DE URL, IN EEN ECHTE BROWSER (besluit B25, RELEASEKANDIDAAT.md). test/foundation-lesstroom.test.js beproeft de server; hier de WEG, met de schermen zelf: 1. |
 | `leven.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor het werkblad RTG Leven ("Mijn leven" in LivingOS). Vier dingen worden hier tegen een echte server en een echte browser bewaakt: het levens-command-center dat LEVEN.md par. |
 | `levenspas.e2e.js` | 1 | gezakt op `liegpoort /api/` | De levenspas aan de GEZINSKANT (/apps/foundation/mijnbanden.html), in een echte browser. Twee dingen bewaakt deze toets, en ze bestaan allebei alleen op dit niveau. |
-| `leverancier-marketing-ds.e2e.js` | 5 | -- | Het marketingscherm van een zaak (MARKETING.md par. 4), door een echte browser tegen een echte server; geen API-stubs. |
+| `leverancier-facturen.e2e.js` | 5 | gezakt op `liegpoort /api/` | Het facturenscherm van een zaak: open of betaald, en de knop die het zet (public/apps/leverancier/leverancier-34b.js, MARKETING.md par. 6.5). |
+| `leverancier-marketing-ds.e2e.js` | 16 | -- | Het marketingscherm van een zaak (MARKETING.md par. 4), door een echte browser tegen een echte server; geen API-stubs. |
+| `leverancier-rtmail-concepten.e2e.js` | 8 | gezakt op `liegpoort /api/` | Van goedgekeurd naar verstuurd (MARKETING.md par. 4 en 6.5): een mail die de manager op de marketingbalie goedkeurt, wordt een concept in het postvak van de zaak. |
 | `leverancier-service-ds.e2e.js` | 5 | gezakt op `liegpoort /api/` | Twee echte leveranciersflows op dezelfde DS-schil; geen API-stubs. |
 | `library-studio-reader.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `liegend-scherm.e2e.js` | 1 | gezakt op `&&->||#0` | DE SCHERMEN TERWIJL DE BACKEND LIEGT. WAAROM DIT BESTAND ER IS, en het is een gat dat te meten viel. |

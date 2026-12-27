@@ -52,22 +52,25 @@ module.exports = ({ dossier, balie, bron }) => {
       (u ? 'Wij lezen alles en komen er graag op terug.' : 'We lezen alles en komen er graag op terug.');
   }
   function reactieVoorstellen(code) {
-    const wacht = new Set((balie.lijst(code).voorstellen || []).filter((v) => v.reactie && v.status === 'wacht').map((v) => v.reactie.id));
+    const alles = (balie.lijst(code).voorstellen || []).filter((v) => v.reactie);
+    const wacht = new Set(alles.filter((v) => v.status === 'wacht').map((v) => v.reactie.id));
     const vorm = vormVan(code);
     const t = telling();
     let spoed = 0;
+    const open = [];
     for (const p of lees('zaakPosts', code) || []) {
       const lijst = Array.isArray(p.comments) ? p.comments : [];
       for (const c of lijst) {
         if (c.zaak || c.who === WEG) continue; // wie wegging, krijgt geen antwoord meer
         const sleutel = reactieSleutel(c);
-        if (lijst.some((x) => x.zaak === code && x.antwoordOp === sleutel)) continue;
-        const id = p.id + ':' + sleutel;
-        const woorden = spoedIn(c.text);
-        if (t.leg(wacht.has(id) ? 'er al een antwoord op de balie wacht' : null, () => balie.voorstel(code, { soort: 'reactie', uitgang: 'salonreacties',
-          agent: 'comment-agent', concept: reactieTekst(c, vorm) }, 'comment-agent', { reactie: id, klant: c.who,
-          omschrijving: (woorden.length ? 'Spoed (' + woorden.join(', ') + '): ' : '') + c.text })) && woorden.length) spoed++;
+        if (!lijst.some((x) => x.zaak === code && x.antwoordOp === sleutel)) open.push({ c, id: p.id + ':' + sleutel });
       }
+    }
+    for (const { c, id } of telling.nieuwEerst(open, alles, (v) => v.reactie.id)) {
+      const woorden = spoedIn(c.text);
+      if (t.leg(wacht.has(id) ? 'er al een antwoord op de balie wacht' : null, () => balie.voorstel(code, { soort: 'reactie', uitgang: 'salonreacties',
+        agent: 'comment-agent', concept: reactieTekst(c, vorm) }, 'comment-agent', { reactie: id, klant: c.who,
+        omschrijving: (woorden.length ? 'Spoed (' + woorden.join(', ') + '): ' : '') + c.text })) && woorden.length) spoed++;
     }
     return { ok: true, ...t.uit(), spoed,
       grens: 'Alleen reacties op posts van uw zaak. Het antwoord verschijnt pas na uw goedkeuring, onder de naam van de zaak.' };

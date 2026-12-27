@@ -8,7 +8,7 @@
    gebeurt niets, en de zin zegt wat de manager kan doen.
 
    EN TERUGLEZEN DOET DE ZAAK OP HAAR EIGEN KLOK. Het logboek van de zaak noemt een moment
-   in haar tijdzone, in dezelfde woorden als de balie (routes/supplier/marketing-salon.js);
+   in haar tijdzone, en de balie zegt het in dezelfde woorden (routes/supplier/marketing-salon.js);
    in UTC stond er "09:05" bij een post die om 10:05 ging. */
 'use strict';
 const tijdzone = require('../tijdzone');

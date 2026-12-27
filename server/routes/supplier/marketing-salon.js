@@ -19,17 +19,10 @@
    `antwoordOp` onthoudt welke het was. */
 'use strict';
 const klok = require('../../lib/klok');
-const tijdzone = require('../../kern/tijdzone');
 const { metNaam, LENGTE } = require('../../kern/marketing/uitgangregels');
 const { reactieSleutel } = require('../../kern/marketing/studio');
+const { momentTekst } = require('../../kern/marketing/moment');
 const { keur } = require('../../kern/veilig');
-
-/* Een moment zoals het bij de zaak op de klok staat, niet in UTC. */
-function momentTekst(iso, zaak) {
-  const zone = tijdzone.zaakZoneOfHuis(zaak);
-  const [j, m, d] = tijdzone.datumIn(iso, zone).split('-').map(Number);
-  return d + '-' + m + '-' + j + ' om ' + tijdzone.hhmmIn(iso, zone) + ' uur';
-}
 
 module.exports = (kern, uitgangen, deuren) => {
   const { findSupplier } = kern;

@@ -87,6 +87,18 @@ test('Comment & DM antwoordt niet op iemand die zijn gegevens liet verwijderen',
   assert.deepEqual(gelegd.map((v) => v.intern.reactie), ['7:2'], 'anders stond er "Dank voor uw reactie, (verwijderd)"');
 });
 
+/* Twintig per keer is de maat (telling.js). Wie ze alle twintig afwees, kreeg bij de volgende
+   klik dezelfde twintig terug, en de reactie daarna kwam nooit op de balie. */
+test('Comment & DM: na twintig afwijzingen is de volgende reactie aan de beurt, en valt er niemand af', () => {
+  const comments = Array.from({ length: 22 }, (_, i) => ({ id: i, who: 'Lid-' + i, text: 'Reactie ' + i }));
+  const voorstellen = [], zaakPosts = () => [{ id: 7, partnerCode: 'Z', comments }];
+  const druk = () => { const { s, gelegd } = maak({ bron: { zaakPosts }, voorstellen }); s.reactieVoorstellen('Z'); return gelegd.map((v) => v.intern.reactie); };
+  const eerst = druk();
+  assert.deepEqual([eerst.length, eerst[0], eerst[19]], [20, '7:0', '7:19']);
+  for (const id of eerst) voorstellen.unshift({ status: 'afgewezen', reactie: { id } }); // de balie heeft de nieuwste voorop
+  assert.deepEqual(druk().slice(0, 4), ['7:20', '7:21', '7:0', '7:1'], 'eerst wie nog nooit aan de beurt was, dan de oudste afwijzing');
+});
+
 test('een reactie zonder id houdt dezelfde sleutel; een andere tekst niet', () => {
   assert.equal(reactieSleutel({ who: 'A', text: 'x' }), reactieSleutel({ who: 'A', text: 'x' }));
   assert.notEqual(reactieSleutel({ who: 'A', text: 'x' }), reactieSleutel({ who: 'A', text: 'y' }));

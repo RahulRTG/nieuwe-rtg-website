@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5704 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5711 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5704 |
-| servermodules (`server/**/*.js`) | 5260 |
-| routebestanden (`server/routes/**`) | 701 |
-| kernmodules (`server/kern/**`) | 3284 |
-| schermen (`public/**/*.html`) | 329 |
-| gedeelde browsermodules (`public/shared/*.js`) | 483 |
-| toetsbestanden (`test/*.test.js`) | 3116 |
-| schermtoetsen (`test/*.e2e.js`) | 528 |
+| API-endpoints | 5711 |
+| servermodules (`server/**/*.js`) | 5281 |
+| routebestanden (`server/routes/**`) | 703 |
+| kernmodules (`server/kern/**`) | 3300 |
+| schermen (`public/**/*.html`) | 330 |
+| gedeelde browsermodules (`public/shared/*.js`) | 485 |
+| toetsbestanden (`test/*.test.js`) | 3129 |
+| schermtoetsen (`test/*.e2e.js`) | 530 |
 
 ## 2. De weg van een verzoek
 
@@ -126,7 +126,7 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3880 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3887 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -156,8 +156,8 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1318 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
+| kern-namen die routes aanraken | 1319 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
 | daarvan door precies één domein | 1125 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
@@ -170,7 +170,7 @@ domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen za
 domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
-app(216) auth(135) supplierAuth(67) officeAuth(50) db(41) liveCodename(36) status(32)
+app(218) auth(137) supplierAuth(67) officeAuth(50) db(41) liveCodename(36) status(32)
 accounts(30) schoon(23) rtf(23) boardroomWie(22) codenaamVan(21) managerOnly(20)
 save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplier(13)
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3644 bestanden en 23963 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3659 bestanden en 24084 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3644 |
-| losse beweringen (`test(...)`) | 23963 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 838 |
+| toetsbestanden | 3659 |
+| losse beweringen (`test(...)`) | 24084 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 847 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 4 |
-| niets van beide | 123 |
+| niets van beide | 138 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3116 bestanden, 22944 beweringen.
+3129 bestanden, 23055 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -720,8 +720,21 @@ toets omvalt.
 | `edge-action-binding.test.js` | 8 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-call-presentation.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-directory.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-eap-crash.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-eap-effects.test.js` | 5 | -- | Owner readback, not a returned callback, decides whether effects exist. |
+| `edge-eap-http.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-eap-protocol.test.js` | 26 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-eap-restore.test.js` | 11 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-eap-travel-crash.test.js` | 6 | -- | Domain proof: real travel request, account dossier and required agenda task survive process death. This does not qualify PostgreSQL or legal visa advice. |
+| `edge-eap-travel.pg.test.js` | 1 | -- | Real PostgreSQL travel/agenda + the actual SQLite account owner. Separate processes and SIGKILL; no claim of PostgreSQL-only identity storage or HTTP. |
+| `edge-eap-witness.test.js` | 15 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-eap.pg.test.js` | 8 | -- | Real PostgreSQL commit boundaries and separate processes. No mocked DB, no production database, no claim of end-to-end PostgreSQL travel recovery. |
 | `edge-offline.test.js` | 3 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-planmotor.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-reis-uitvoering.test.js` | 7 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-system.test.js` | 8 | gezakt op `return-weg#0` | Het gedeelde interactieve randenstelsel van WorkOS, TravelOS, LivingOS en RTFoundation. Deze toets bewaakt de dunne geometrie, eigen wereldpaletten, volledige functieroutes, echte bediening en de maximaal vier... |
+| `edge-trust-anchor.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-uitvoering-http.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edgeactiestaat.test.js` | 8 | gezakt op `===->!==#0` | HET ACTIECONTRACT VAN DE EDGE, over ALLE combinaties en niet over drie voorbeelden. shared/edge/actiestaat.js zet een handeling in een van vier standen (AFWEZIG, GEBLOKKEERD, BESCHIKBAAR, LOPEND). |
 | `edgeblikveld.test.js` | 14 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IS EEN PROJECTIE EN GEEN BRON. shared/edge/blikveld.js leest wat de Edge van de werkelijkheid ziet. |
 | `edgecontext.test.js` | 3 | gezakt op `+->-#0` | DE CONTEXT DIE DE EDGE LEEST: wat er bij kwam, en een oud gebrek in de sleutel. Ronde 0 van EDGE.md voegt geen derde contextmodel toe; hij breidt het ENE uit dat er al was (shared/adaptief/register.js,... |
@@ -1313,7 +1326,7 @@ toets omvalt.
 | `kritiekspoor-auditboek.pg.test.js` | 5 | gezakt op `return-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kritiekspoor.test.js` | 5 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kruisscan.test.js` | 8 | gezakt op `!==->===#0` | Tests voor de kruis-slice-scan (scripts/kruisscan.js). Deze scan bewaakt dat een opgeknipte module-map (X/index.js + zusjes) geen slice bevat die kaal naar een top-level naam van een zuster-slice verwijst -- een... |
-| `kwalificatie-overdracht.test.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `kwalificatie-overdracht.test.js` | 5 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kwalificatie-takken.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kwalificatie.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kwaliteit.test.js` | 6 | gezakt op `===->!==#0` | De gegevenskwaliteit (kern/command/kwaliteit.js) en de kennisgraaf (kern/command/graaf.js). Beide draaien op dezelfde meting: welk veld blijkt in de praktijk naar welke soort te verwijzen. |
@@ -1704,7 +1717,7 @@ toets omvalt.
 | `namensvorm.test.js` | 7 | gezakt op `+->-#0` | DE NAMENSVORM-METER: kan hij nog vinden wat hij beweert niet te vinden? REPRESENTATIE.md par. |
 | `naslag.test.js` | 9 | gezakt op `!==->===#0` | HET NASLAGWERK -- één bron voor de CLI en het uitgeversbureau. `rtg sdk` schreef de typings en de documentatie al uit de code. |
 | `native-artifact.test.js` | 11 | gezakt op `true->false#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `native-intelligentie.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | RTG NATIVE INTELLIGENCE -- de gesloten verticale doorsnede: waarborgcontract -> Plan Twin -> effectbon -> invariantcontrole. Deze toets bewijst niet dat alle capabilities een contract hebben. |
+| `native-intelligentie.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | RTG NATIVE INTELLIGENCE -- de gesloten verticale doorsnede: waarborgcontract -> Plan Twin -> effectbon -> invariantcontrole. Deze toets bewijst niet dat alle capabilities een contract hebben. |
 | `native-process.test.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `native-source-binding.test.js` | 1 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `native-topology.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3156,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-528 bestanden, 1019 beweringen.
+530 bestanden, 1029 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3255,10 +3268,12 @@ toets omvalt.
 | `document-equivalence.e2e.js` | 1 | gezakt op `===->!==#0` | Four real interfaces execute against independent copies of the SAME SQLite fixture. Negative UI cases deliberately forge the client projection/transport credential: hidden buttons are not policy. |
 | `document-persistence.e2e.js` | 1 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `doelen-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor apps/doelen.html. De servertoets bewijst de rekenkern; deze bewijst dat een lid er ook echt bij kan: een doel neerzetten, een meting erin, en de datum verzetten als het anders liep. |
+| `ds-atelier.e2e.js` | 8 | -- | De negen schermen worden op hun eigen containerbreedte gemeten. Deze proef bewijst de reviewinteractie en geometrie, niet productiedata of volledige platformmigratie. |
 | `ds-bediening-geometrie.e2e.js` | 1 | -- | Componentproef met echte DS-bladen en RTGGlyf; geen gekopieerde product-CSS. De donkere variant is het bestaande cover-oppervlak, geen nieuw dark theme. |
 | `edge-command-center.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-communications.e2e.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-enige-balk.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE EDGE IS DE ENE BALK -- en wat hij overneemt, neemt hij ook MEE. Naast de Edge stonden op 135 van 291 schermen nog eigen vaste balken: de gedeelde app-kop `.ios-nav` op 108 schermen, de suitebalk en suitenavigatie... |
+| `edge-trust-anchor-browser.e2e.js` | 1 | -- | Real mobile Edge + Rust + EAP + separate witness/anchor + travel owner. Local independent processes only: no production hosting or external supplier. |
 | `edgeblikveld.e2e.js` | 1 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IN EEN ECHTE BROWSER, OP EEN ECHTE SERVER. test/edgeblikveld.test.js houdt de vorm vast met een nagemaakt venster. |
 | `edgeobject.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE EERSTE OBJECTEN IN HET BLIKVELD: een document in Office, een bestand in Bestanden (EDGE.md, ronde 2, stap 21). Beide schermen publiceerden al een context zodra er iets open is; nu draagt die context ook het OBJECT... |
 | `eigen-bedekking.e2e.js` | 1 | gezakt op `liegpoort /api/` | WAT HET SCHERM ZELF OVER ZIJN KNOPPEN LEGT -- in een echte browser. APPWERKT vond op 27 september 2026 twee knoppen die een eigen laag van het scherm volledig bedekte, op een vers geladen pagina: - navigatie.html:... |
@@ -3501,7 +3516,7 @@ toets omvalt.
 | `registratie-dicht-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | SCHERM-TEST: de rij "Registratiebesluit" op de techniekpagina (PR #589). Die rij draagt lange woorden zonder spatie -- RTG_REGISTRATIE_DICHT en de paden /api/sso/terug en /api/scim/v2/Users -- en de eerste versie... |
 | `reisbalie.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-toets op DE REISBALIE: de kamer Reisbureau in kantoren.html. WAAROM DIT BESTAND ER IS. |
 | `reisboek-ds.e2e.js` | 4 | gezakt op `voorwaarde-omkeren#0` | TravelOS Reisboek op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
-| `reisbureau-ds.e2e.js` | 6 | gezakt op `voorwaarde-omkeren#0` | RTG Reisbureau op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
+| `reisbureau-ds.e2e.js` | 7 | gezakt op `voorwaarde-omkeren#0` | RTG Reisbureau op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
 | `reisbureau-keten-kantoor.e2e.js` | 1 | gezakt op `liegpoort /api/` | De bestaande kantoorwerktafel in echt Chromium, zonder DOM-/netwerkmocks. De lokale bedrijven en leveranciersverklaringen zijn proefdata; deze toets is geen onafhankelijk securityonderzoek of externe... |
 | `reisbureau-keten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Reiziger en drie zelfstandige aanbieders gebruiken hun bestaande schermen tegen echte routes/SQLite/Pay. Alleen transportverlies wordt uitgelokt. |
 | `reisbureau-programma.e2e.js` | 1 | gezakt op `liegpoort /api/` | Werkelijke browser + HTTP + SQLite. Aanbieders/aanbod en leveringsbewijzen zijn lokale fixtures, geen operationele of externe marktkwalificatie. |

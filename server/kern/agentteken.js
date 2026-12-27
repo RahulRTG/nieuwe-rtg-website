@@ -29,7 +29,7 @@ const crypto = require('crypto');
 const KOP = 'x-rtg-agent';
 const GEHEIM = crypto.randomBytes(24).toString('hex');
 /* De agents die dit huis kent. Een onbekende naam is geen agent. */
-const NAMEN = Object.freeze(['rahul']);
+const NAMEN = Object.freeze(['rahul', 'edge']);
 
 /* Voor de interne aanroep: de waarde van de kop. */
 function kop(naam) {
@@ -46,7 +46,7 @@ function agentVan(req) {
     const naam = w.slice(0, i), geheim = Buffer.from(w.slice(i + 1));
     const echt = Buffer.from(GEHEIM);
     if (!NAMEN.includes(naam) || geheim.length !== echt.length) return null;
-    return crypto.timingSafeEqual(geheim, echt) ? 'ai:' + naam : null;
+    return crypto.timingSafeEqual(geheim, echt) ? (naam === 'edge' ? 'system:edge' : 'ai:' + naam) : null;
   } catch (e) { return null; }
 }
 

@@ -111,6 +111,7 @@ chmod 400 /offline/private.pem`, mount('privaat', '/offline'), '0:0');
     assert.equal(sql("INSERT INTO bewijs(bedrag,tekst) VALUES(1.05,'na herstel') RETURNING id;"), '2\nINSERT 0 1');
     assert.equal(shell('cat /app-data/db.json'), '{"bewijs":"origineel"}');
     assert.equal(shell('test ! -e /app-data/later.json; test -f /app-data/backups/20261209/.complete; printf klaar'), 'klaar');
+    assert.equal(shell('test -d /app-data/.eap-restore-block && printf klaar'), 'klaar');
     console.log('GESLAAGD: echte versleutelde database/app-back-up en off-site kopie teruggezet; rij, bedrag, sequence en appdata geverifieerd.');
     console.log('GESLAAGD: verkeerde bevestiging, ontbrekende privésleutel en ongeldige controlesom laten bestaande gegevens intact.');
   } finally {

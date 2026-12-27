@@ -137,7 +137,8 @@
     "rahulpoort",
     "uitstap",
     "geld",
-    "presentatierol"
+    "presentatierol",
+    "reisregie"
   ],
   "themabaar": [
     "--ds-grond",
@@ -163,7 +164,17 @@
     "--ds-public-line",
     "--ds-public-accent",
     "--ds-public-action",
-    "--ds-public-action-ink"
+    "--ds-public-action-ink",
+    "--ds-oppervlak-zacht",
+    "--ds-detail-spectrum",
+    "--ds-detail-rood",
+    "--ds-detail-rood-vlak",
+    "--ds-detail-goud",
+    "--ds-detail-goud-vlak",
+    "--ds-detail-groen",
+    "--ds-detail-groen-vlak",
+    "--ds-detail-blauw",
+    "--ds-detail-blauw-vlak"
   ],
   "talen": [
     "nl",
@@ -311,6 +322,7 @@
     "public/apps/foundation/mediawijs.html": "test/foundation-coach-kind-ds.e2e.js",
     "public/apps/agenda.html": "test/daily-rooms.e2e.js",
     "public/apps/bestanden.html": "test/daily-rooms.e2e.js",
-    "public/apps/pulse.html": "test/daily-rooms.e2e.js"
+    "public/apps/pulse.html": "test/daily-rooms.e2e.js",
+    "public/ds/atelier.html": "test/ds-atelier.e2e.js"
   }
 }

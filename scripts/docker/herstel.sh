@@ -74,6 +74,7 @@ if [ -r "$app" ]; then
     echo "[herstel] symlinks in app-archief worden geweigerd" >&2
     exit 65
   fi
+  /bin/sh /usr/local/bin/rtg-eap-herstelarchief "$uitpak"
   [ -f "$uitpak/.complete" ] || { echo "[herstel] app-back-up mist .complete" >&2; exit 65; }
 fi
 
@@ -94,6 +95,8 @@ server_major="$((server_versie / 10000))"
   exit 78
 }
 
+/bin/sh /usr/local/bin/rtg-eap-herstelblokkade /app-data "$RTG_RESTORE_STAMP"
+
 echo "[herstel] controles geslaagd; herstel $RTG_RESTORE_STAMP start"
 dropdb --if-exists --force "$PGDATABASE"
 createdb "$PGDATABASE"
@@ -102,8 +105,9 @@ pg_restore --exit-on-error --no-owner --no-privileges --dbname="$PGDATABASE" "$d
 if [ -r "$app" ]; then
   # De back-up bevat alleen expliciet toegestane runtimebestanden en -mappen.
   # De map backups blijft staan; zo wist herstel nooit zijn eigen bron.
-  find /app-data -mindepth 1 -maxdepth 1 ! -name backups -exec rm -rf -- {} +
+  find /app-data -mindepth 1 -maxdepth 1 ! -name backups ! -name .eap-restore-block ! -name .eap-witness-required ! -name '.eap-restore-completed-*' -exec rm -rf -- {} +
   cp -a "$uitpak"/. /app-data/
 fi
 
+echo "[herstel] EAP blijft in quarantaine; oude uitvoeringen eerst onderzoeken, blokkade niet automatisch verwijderen"
 echo "[herstel] compleet: $RTG_RESTORE_STAMP; start de app en controleer /api/ready, inloggen en een echte naam"

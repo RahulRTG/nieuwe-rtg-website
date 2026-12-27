@@ -20,7 +20,7 @@ function fixture(t, { wrongCommit = false, missing = false } = {}) {
   const files = { 'package.json': '{"name":"fixture","version":"1"}', 'package-lock.json': '{}',
     'server/app.js': 'server-bron', 'public/dist/app.js': 'minified', 'public/sw.js': 'worker',
     'public/apps/foundation/sw.js': 'foundation-worker', 'rtg-motor': 'motor', 'rtg-sentinel': 'sentinel',
-    'scripts/docker/backup.sh': 'backup', 'scripts/docker/herstel.sh': 'herstel', '.dockerignore': '' };
+    'scripts/docker/backup.sh': 'backup', 'scripts/docker/herstel.sh': 'herstel', 'scripts/docker/eap-herstelblokkade.sh': 'blokkade', 'scripts/docker/eap-herstelarchief.sh': 'archief', '.dockerignore': '' };
   for (const [rel, value] of Object.entries(files)) { write(root, rel, value); write(image, rel, value); }
   for (const rel of SHELL) { write(root, rel, 'bron:' + rel); write(image, rel, 'gebouwd:' + rel); }
   const manifest = release.maakManifest(image);
@@ -41,7 +41,7 @@ function fixture(t, { wrongCommit = false, missing = false } = {}) {
     if (args[0] === 'rm') return result('');
     assert.equal(args[0], 'cp');
     if (args[2] === '-') {
-      const bytes = Buffer.from(args[1].endsWith('rtg-backup') ? 'backup' : 'herstel');
+      const bytes = Buffer.from(args[1].endsWith('rtg-backup') ? 'backup' : args[1].endsWith('rtg-eap-herstelblokkade') ? 'blokkade' : args[1].endsWith('rtg-eap-herstelarchief') ? 'archief' : 'herstel');
       const tar = Buffer.alloc(1024); tar.write(bytes.length.toString(8).padStart(11, '0'), 124); bytes.copy(tar, 512);
       return result(tar);
     }
@@ -81,4 +81,11 @@ test('andere imagecommit of ontbrekend shellbestand levert geen kwalificatie', t
     assert.equal(fs.existsSync(path.join(f.root, kw.REL.image)), false);
     assert.equal(fs.readFileSync(path.join(f.root, SHELL[0]), 'utf8'), 'bron:' + SHELL[0]);
   }
+});
+
+test('herstelblokkade in backupimage moet byte voor byte bij de kandidaat horen',t=>{
+ for(const name of ['eap-herstelblokkade','eap-herstelarchief']) {
+  const f=fixture(t);fs.appendFileSync(path.join(f.root,'scripts/docker/'+name+'.sh'),'drift');
+  assert.throws(f.run,new RegExp('rtg-'+name+'.*niet byte voor byte'));
+ }
 });

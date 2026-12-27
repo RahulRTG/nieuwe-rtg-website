@@ -1,0 +1,188 @@
+# RTG-schermen — tweede ontwerpimplementatie
+
+Deze tweede versie volgt op de afwijzing van de eerste: zowel uitstraling als
+inhoud misten volwassenheid. De zes aangeleverde beeldplaten zijn het vertrekpunt. De richting is een redactioneel reisproduct met bruikbare
+werkruimtes: onderscheid tussen inspireren, kiezen, gegevens invullen,
+communiceren en uitvoeren. Merkassets, Bodoni Moda en Inter blijven behouden.
+
+## Reviewen
+
+Open `/ds/atelier.html` op de bestaande RTG-server. De negen schermen zijn
+Ontdekken, Selectie, Verblijf, Reisaanvraag, Gesprek, Omgeving, Voortgang,
+Agenda en Werkruimte. De houder biedt licht, donker en RTG-bordeaux, met
+mobiele, tablet- en desktopbreedte. De nieuwe compositie gebruikt de centrale DS-component `reisregie`, met
+schil, inhoud en responsieve regels onder `componenten/reisregie/`. De
+reviewhouder staat los van de bestaande toestelvoorbeelden.
+
+Een vast reisdossier verbindt overzicht, programma, selectie en aanvraag.
+Verblijven zijn vergelijkbaar in een dialoog; de gekozen accommodatie en
+kamervoorkeur gaan mee naar de aanvraag. Dagkeuze, activiteitdetails,
+verblijfstabs met toetsenbordbediening, datumcontrole en conceptberichten
+zijn lokaal bedienbaar. Deze pagina doet geen API-aanvragen,
+slaat geen persoonsgegevens op en verstuurt geen aanvragen of berichten.
+Alle inhoud is expliciet fictief. De omgeving is een routeschema, geen
+werkelijke kaart. De bestaande repositorybeelden zijn sfeer, geen bewijs
+van beschikbaarheid of een partnerrelatie.
+
+## Wat centraal verandert
+
+- Zeven bestaande schermtypen: ruimere collectiehiërarchie, betere leesmaat
+  voor taken en gesprekken, gestructureerde detailgegevens, begrensde
+  canvasobjecten, responsieve statusbeelden en een sterkere covercompositie.
+- Gedeelde componenten: rustige hoeken, minder gesperde labels, duidelijker
+  kaarttypografie, zichtbare invoerfocus en tabs die op smalle schermen passen.
+- Een herbruikbare dossierindeling met contextkolom en een tijdlijn voor
+  agenda's, programma's en voortgang. De kolom wordt onder de inhoud geplaatst
+  wanneer de eigen container te smal is.
+- Expliciete donker/bordeaux-weergave zet uitsluitend semantische tokens.
+  Zonder `data-ds-weergave` blijft het bestaande wereldthema gelden. De
+  toevoeging van `--ds-oppervlak-zacht` aan `themabaar` zorgt dat ook
+  gespreksvlakken het gekozen thema volgen. Geen nieuwe kleuren of fonts.
+
+De centrale aanpassingen werken door waar bestaande schermen deze componenten
+gebruiken. De nieuwe dossiercompositie en de themakeuze zijn in deze wijziging
+beoordeeld in het atelier; ze zijn niet automatisch in iedere bestaande
+productcontroller ingebouwd.
+
+## Dekking en grens
+
+Basis: `8d0d3f9f2ed95d793fd85a51a5e6c63d90884d85` van `origin/main`.
+Lokale werkbranch: `codex/volwassen-schermen`.
+
+De broninventaris van 27 december 2026 telt **332 HTML-bronnen**. Daarvan
+kwalificeert de bestaande ontwerpsysteemcontrole **89 productbronnen** als
+volledig DS-gemigreerd. Die laatste telling sluit DS-voorbeeldpagina's uit.
+De overige bronnen zijn dus niet zonder meer 243 productpagina's: daar
+zitten ook reviewbronnen en uiteenlopende migratiestanden tussen.
+
+Dit is een tweede beoordeelbare ontwerpimplementatie van alle negen
+schermfamilies uit de referenties, met centrale componentverbeteringen.
+Het is **geen voltooiingsclaim voor alle 332 bronnen**. De overgebleven
+legacyvormgeving en de routegebonden compositie vereisen migratie met behoud
+van controllers, domeingegevens, rechten en bedieningsgedrag. Een globale
+CSS-overlay is daarvoor geen geldige vervanging.
+
+## Validatie
+
+Op 27 december 2026 lokaal uitgevoerd:
+
+- `npm run ontwerpsysteem:controle`: geen schendingen; 89 gemigreerde
+  productbronnen. Geen normen verruimd of bestaande uitzonderingen toegevoegd.
+- `node --test test/ontwerpvoorbeeld.e2e.js test/reizen-ds.e2e.js test/ds-atelier.e2e.js`:
+  **16/16 geslaagd, geen skips**.
+- Atelier: 9 × 3 × 3 combinaties zonder horizontale overloop; daarnaast smal
+  RTL, filteren, datumvalidatie, agenda, lokale invoerovername en veilig
+  tekstueel renderen van conceptberichten. Ook vergelijking, detailselectie,
+  tabbediening en knopcontrast in drie thema's zijn getest. Geen schrijvende
+  netwerkverzoeken.
+- Bestaand TravelOS: coverbediening, reislijst, gesprekken/gezelschap,
+  beeldvoorkeuren, reisacties en breedtes 320/820/1440 plus 390 RTL.
+- Visuele inspectie van desktopwerkruimte, cover, collectie en mobiele
+  detail-, formulier-, gesprek- en agendaschermen. Daarbij is de coverkleur
+  hersteld zodat tekst ook zonder een extra hostklasse leesbaar blijft.
+
+Niet geclaimd: volledige WCAG-audit, alle productroutes visueel goedgekeurd,
+iOS Safari/Android-apparaatacceptatie, performancekwalificatie, remote CI of
+productierelease. De wijzigingen zijn lokaal; geen merge of deployment.
+
+## Resterende platformuitrol
+
+1. De nieuwe composities toetsen in echte dossiers en agenda's met lege,
+   gevulde, fout-, laad- en beperkte-toegangstoestanden.
+2. De 332 bronnen per bestaande eigenaar en schermtype afhandelen; de
+   stijlinventaris levert de actuele laadpaden en onzekerheden. Per route
+   legacyvormgeving verwijderen, geen nieuwe laag eroverheen zetten.
+3. TravelOS, de centrale schil en WorkOS eerst; daarna de overige werelden.
+   Gedeelde componenten behouden één eigenaar in `public/ds/`.
+4. Per migratie toetsenbord, RTL, mobiele schermen, echte domeinhandelingen
+   en visuele acceptatie aantonen. Pas daarna de platformuitrol afsluiten.
+
+## Verfijning — ontwerpreview 03
+
+Op verzoek zijn knoppen als compacte tekstacties met een fijne lijn uitgevoerd,
+met behoud van de centrale aanraakmaat en zichtbare toetsenbordfocus.
+Kaartvlakken en kaderlijnen rond inhoud zijn vervangen door open secties.
+Fotografie deelt de uitlijning met de tekst; de overzichtskop heeft een rustige
+beeld-tekstcompositie. Beelden hebben iets minder verzadiging en consistentere
+uitsneden. Vergelijkvakjes hebben een klein visueel teken binnen het bestaande
+ruime bedieningsvlak. De drie kleurstanden behouden hun tekstcontrast.
+
+Deze verfijning wordt op dezelfde private Sites-preview gepubliceerd. De
+GitHub-productieomgeving en bestaande productcontrollers worden niet uitgerold.
+
+## RTG-signatuur — ontwerpreview 04
+
+De vier door de eigenaar aangeleverde merkvoorbeelden bepalen deze verfijning.
+De bestaande originele assets worden ongewijzigd gebruikt: volledige naamlogo
+met slogan, painted horizon, colourfield en geschilderde lippen. Het lichte
+reviewthema gebruikt helder wit met het exacte bordeaux en goud uit de centrale
+merktokens. Bordeauxkoppen en de terugkerende kleurband verbinden alle negen
+schermen. De ontdekpagina geeft de originele kunstwerken een eigen plaats;
+werkgegevens en formulieren blijven op egale vlakken. De subtiele acties van
+versie 03 blijven behouden. Dezelfde private preview wordt bijgewerkt.
+
+## Merkdetails in bediening — ontwerpreview 05
+
+De eigenaar verduidelijkt dat de merkbeelden referenties voor gevoel en kleuren
+zijn, geen verplichte inhoud. Logo, penseelband en kunstbeelden zijn daarom
+uit de preview verwijderd. Titels en labels zijn weer inktkleurig. Het bestaande
+RTG-palet verschijnt in een haarfijne lijn bij hover, toetsenbordfocus, selectie
+en indrukken. Hover is beperkt tot apparaten met een fijne aanwijzer; touch
+heeft eigen drukfeedback. Disabled controls blijven stil. Reduced motion
+schakelt de overgang en drukverplaatsing uit; forced colors heeft een gewone
+selectielijn. Leesbaar tekstcontrast en zichtbare focus blijven behouden.
+
+Alle vijf atelier-browsertests slagen, inclusief het nieuwe interactiegedrag,
+naast de bestaande controle van negen schermen in drie thema's en breedtes.
+
+## Speelse functionele kleur — ontwerpreview 06
+
+Het dikke kader uit de mobiele screenshots was de focusrand van de
+programmatig gefocuste paginatitel. Alleen de niet-bedienbare h1 verliest
+die rand; de focusverplaatsing voor voorlezen en de focusranden op echte
+bediening blijven bestaan. Koppen gebruiken het lichtere displaygewicht.
+
+Navigatie-iconen, agendadagen, tijdlijnen, gespreksranden, voortgang en
+kaartdelen delen vier subtiele kleuraccenten uit het bestaande RTG-palet.
+Selecties hebben een zachte kleurgrond, ook zonder hover op mobiel.
+Licht en donker krijgen afzonderlijke leesbare tinten. De kaart is op
+mobiel compacter, met grotere labels. Geen nieuwe logo- of kunstbeelden.
+
+## Edge in de preview — ontwerpreview 07
+
+Eén vaste Edge-balk is nu aanwezig op alle negen schermen, met de bestaande
+centrale ds-edge-componentvorm. Home, Werelden, Rahul, Acties en Menu zijn
+bedienbaar. Op mobiel opent een modaal onderpaneel, op desktop een modaal
+zijpaneel. Context komt uit het huidige scherm en het lokale reisformulier.
+Een wens via Rahul gaat naar het lokale concept; er is geen live AI of
+verzending. Werelden benoemt alleen het beschikbare TravelOS-voorbeeld.
+
+Dit is een ontwerpweergave en geen tweede productie-Edge: de echte appschil
+en bevoegdheden blijven bij de canonieke loaders uit EDGE.md. Een extra
+browsertest controleert positie, context, Escape, ARIA, navigatie en
+het meenemen van een wens. De zes atelier-tests slagen.
+
+
+## Ontwerpreview 08 — Edge als capsule
+
+De door de eigenaar aangeleverde capsule-referentie en merkfilm zijn verwerkt in de bestaande atelierpresentatie. Eén donkere glazen balk met haarfijne champagne contour, originele geschilderde RTG-lippen centraal en uitsluitend iconen. Toegankelijke namen blijven aanwezig via aria-label; er staan geen zichtbare onderschriften onder de iconen. Kleurtinten verschijnen bij hover, aanraken en toetsenbordfocus. Minder beweging wordt gerespecteerd.
+
+De balk wisselt lokaal tussen navigatie, apps (agenda, omgeving, berichten) en reiswensinvoer. Acties en menu openen een bijpassend paneel boven de capsule; Escape herstelt de bediening. Invoer gaat uitsluitend naar het bestaande lokale reisconcept. Geen gesimuleerde telefonie, externe berichten of live AI. De canonieke productiecontrollers zijn niet vervangen; dit is de privé ontwerpreview, geen productie-uitrol.
+
+Gecontroleerd: zes browserproeven geslaagd (negen schermen, drie thema's, drie containerbreedtes, lokale formulieren, contrast, toetsenbord en Edge-modi); ontwerpsysteemcontrole zonder schendingen. Mobiele screenshots van navigatie, geopend paneel, apps en invoer geïnspecteerd, inclusief 320px breedte.
+
+
+## Ontwerpreview 09 — Edge tijdens scrollen
+
+Na 24px verticale scrollbeweging krimpt Edge naar de centrale lippen. Alleen het capsulemateriaal wordt 95% transparant (opacity .05); de lippen behouden hun zichtbaarheid en een aanraakvlak van minimaal 44px. Tikken ontvouwt de navigatie in 460ms met rustige vertraging. De eerste tik activeert niet tevens Rahul. Verborgen acties zijn inert en verdwijnen uit de toetsenbord- en toegankelijkheidsnavigatie. Een korte rustperiode na openen voorkomt terugklappen door resterende scrollbeweging. Actieve invoer en modale keuzes worden niet ingeklapt. Minder beweging schakelt de overgang uit.
+
+Zeven browserproeven geslaagd, inclusief in-/uitklappen, transparantie, aanraakvlak, behoud van invoer en reduced motion. Mobiele open/dichte toestand visueel gecontroleerd. Alleen de privé ontwerpreview is bijgewerkt.
+
+
+## Ontwerpreview 10 — geen halo of lichte drukvlakken
+
+De eigenaar corrigeert de resterende rand rond de lippen. De ingeklapte materiaalpseudo-laag heeft nu opacity 0 in plaats van .05; de lippenknop krijgt ook bij aanraken geen achtergrond of schaduw. Het aanraakvlak en toetsenbordfocus blijven beschikbaar.
+
+De geopende capsule en het paneel hebben een ondoorzichtige donkere materiaalondergrond, zodat achterliggende tekst niet doorschemert. Het paneel krijgt eigen donkere oppervlaktetokens; actieve links erven geen licht paginavlak meer. De native WebKit tap-highlight is alleen binnen Edge uitgezet en vervangen door de bestaande lokale drukstaat. Dialogfocus start op de titel, de sluitknop houdt bij toetsenbordbediening een fijne zichtbare focuslijn.
+
+Acht browserproeven geslaagd; donkere aanraakstaten in drie thema's, titel- en toetsenbordfocus, verdwijnen van het compacte materiaal en bestaande interacties. Mobiele screenshots ook in Playwright WebKit gecontroleerd; geen fysieke iPhone-test. Ontwerpsysteemcontrole zonder schendingen. Privépreview bijgewerkt, geen productie-uitrol.

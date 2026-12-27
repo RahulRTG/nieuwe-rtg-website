@@ -31,6 +31,7 @@ app.post('/api/reisbureau', auth, (req, res) => res.json(reisbureau.overzicht())
 // een lid vraagt een reis aan (aangevraagd; een reisadviseur bevestigt)
 app.post('/api/reisbureau/boek', auth, async (req, res) => {
   if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
+  if (req.body && req.body.eap && agentVan(req) !== 'system:edge') return res.status(403).json({error:'Een EAP-claim vereist de interne uitvoeringspoort.'});
   if (gegevensStop(req, res, 'reservering')) return;
   const r = await reisbureau.boek(req.session, liveCodename(req.session), req.body || {});
   if (r.error) return res.status(r.status || 400).json({ error: r.error });

@@ -622,7 +622,7 @@ const {
 lidDeps.zijnVrienden = zijnVrienden;
 // Basisagenda en kalender delen dezelfde domeinlezers en sociale codenamen.
 const agenda = require('./kern/agenda-samenstelling')({
-  db, save, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, boekingenVanKlant,
+  db, save, bewerkCollectie, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, boekingenVanKlant,
   reserveringenVanKlant: key => mijnReserveringen(key, Infinity) });
 /* Notities & Taken (kern/notities.js): het bord met notities en lijstjes.
    Krijgt de agenda mee, want een notitie met datum en tijd wordt een

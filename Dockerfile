@@ -25,7 +25,9 @@ FROM postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95
 RUN apk add --no-cache openssl
 COPY scripts/docker/backup.sh /usr/local/bin/rtg-backup
 COPY scripts/docker/herstel.sh /usr/local/bin/rtg-herstel
-RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel
+COPY scripts/docker/eap-herstelblokkade.sh /usr/local/bin/rtg-eap-herstelblokkade
+COPY scripts/docker/eap-herstelarchief.sh /usr/local/bin/rtg-eap-herstelarchief
+RUN chmod 0555 /usr/local/bin/rtg-eap-herstelarchief /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel /usr/local/bin/rtg-eap-herstelblokkade
 
 # RTG / RTFoundation productie-image.
 # Node 26: dezelfde major als CI draait, zodat de GELEVERDE runtime ook de

@@ -34,6 +34,9 @@ module.exports = (kern) => {
     catch (e) { return null; }
   };
 
+  require('./edge-plan')(kern, isoContext);
+  require('./edge-eap')(kern);
+
   /* Wat er door een stand wegviel, gaat MEE in het antwoord. Een kaart die
      stilletjes korter is, laat de aanroeper denken dat die vermogens niet
      bestaan (EXECUTIE.md blok 0). */
@@ -59,7 +62,7 @@ module.exports = (kern) => {
   const doeHandler = (wereld) => async (req, res) => {
     if (!alleenPersoneel(req, res, wereld)) return;
     const r = await stuurRoep(req, String(req.body.pad || ''), req.body.body,
-      { wereld });
+      { wereld, alleenVoorbereiden: req.body.alleenVoorbereiden === true });
     antwoord(res, r);
   };
   const bevestigHandler = (wereld) => async (req, res) => {

@@ -3517,6 +3517,13 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/kern/stuur/eap/protocol.js', 'EAP-toestemming en eenmalige claim moeten duurzaam zijn voor dispatch; status mag pas na bevestigde opslag terug naar de gebruiker'],
+    ['server/kern/reisbureau-eap.js', 'EAP-domeinontvangst en aanvraag moeten voor ontvangstbevestiging duurzaam zijn; voorkomt dubbele effecten na crash'],
+    ['server/kern/stuur/eap/restore-review.js', 'operatorcontrole: oude claims duurzaam blokkeren in bestaande uitvoeringscollectie; nooit vrijgave of zakelijke mutatie'],
+    ['test/edge-eap.pg.test.js', 'geisoleerde PostgreSQL-proef: bevoegdheidsweigering vastleggen terwijl een domeinmutatie op een echt slot wacht; uitsluitend tijdelijke testdatabase'],
+    ['test/lib/edge-eap-travel-worker.js', 'geisoleerde echte reisbureau-, dossier- en agendaproef met harde processtop; seed uitsluitend in tijdelijke opslag'],
+    ['test/lib/edge-eap-pg-worker.js', 'geisoleerde EAP-proef met echte PostgreSQL-commit, workers en SIGKILL; geen productaanroeper'],
+    ['test/lib/edge-eap-worker.js', 'geisoleerde EAP-crashproef met echte JSON/SQLite-commit en SIGKILL; geen productaanroeper'],
     ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
     ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],
     ['test/werkcontext-collectie.pg.test.js', 'bewijst zakelijke quota- en planserialisatie met twee echte processen op de PostgreSQL-collectiepoort'],

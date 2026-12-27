@@ -33,7 +33,7 @@
         if (p) return p;
         if (!r.ok) {
           if (r.status === 401) token = null;
-          const fout = new Error(d.error || 'Er ging iets mis.'); fout.status = r.status; throw fout;
+          const fout = new Error(d.error || 'Er ging iets mis.'); fout.status = r.status; fout.antwoord = d; throw fout;
         }
         return d;
       });

@@ -66,6 +66,8 @@ function meetbaarZonderWaarneming(klasse, bon) {
   const weg = wegVan(klasse);
   const dekking = (bon && bon.dekking) || {};
   if (weg === 'geen') return false;
+  // Een ontbrekende bon of onvolledige meetdekking is geen nulmeting.
+  if (!bon || !Array.isArray(bon.klassen) || typeof dekking.schreefOpslag !== 'boolean') return false;
   /* Ook in de diepe stand is een BEWOGEN maar nog niet ingedeelde collectie
      geen bewijs dat een opslaginvariant behouden bleef. De proxy zag dan wel
      exact welke collectie bewoog, maar zonder indeling weten we niet welke
@@ -94,7 +96,9 @@ function controleerInvarianten(capability, bon, contracten) {
     };
     if (!meetbaarZonderWaarneming(i.klasse, bon)) return {
       klasse: i.klasse, meetweg: i.meetweg, uitkomst: 'NIET_MEETBAAR',
-      reden: i.meetweg === 'geen'
+      reden: !bon || !Array.isArray(bon.klassen) || !bon.dekking || typeof bon.dekking.schreefOpslag !== 'boolean'
+        ? 'de effectbon of meetdekking ontbreekt; afwezigheid van waarneming is geen bewijs'
+        : i.meetweg === 'geen'
         ? 'deze klasse loopt niet langs een meetbaar choke point; afwezigheid is geen bewijs'
         : Array.isArray(bon && bon.dekking && bon.dekking.collectiesZonderIndeling) &&
             bon.dekking.collectiesZonderIndeling.length

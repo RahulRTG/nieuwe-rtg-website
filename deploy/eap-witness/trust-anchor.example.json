@@ -1,0 +1,12 @@
+{
+  "purpose": "trust-anchor",
+  "tenant": "rtg-production",
+  "database": "/var/lib/rtg-trust-anchor/checkpoints.db",
+  "signingKeyFile": "/etc/rtg-trust-anchor/receiver-private.pem",
+  "port": 9468,
+  "keys": {
+    "application": "REPLACE_WITH_ANCHOR_READER_ED25519_PUBLIC_PEM",
+    "operator": "REPLACE_WITH_ANCHOR_OPERATOR_ED25519_PUBLIC_PEM",
+    "authority": "REPLACE_WITH_SEPARATE_CUSTODIAN_ED25519_PUBLIC_PEM"
+  }
+}

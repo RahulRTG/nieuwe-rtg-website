@@ -120,6 +120,7 @@ Object.assign(kern, require('../kern/office').maakOffice({
    het stuur nooit, zonder dat iets dat zegt. */
 Object.assign(kern, require('../kern/stuur').maakStuur({ log, anthropic, app, crypto,
   isolatie: () => kern.isolatie }));
+kern.edgeEap = require('../kern/stuur/eap/runtime')({ kern, bewerkCollectie: hulp.bewerkCollectie });
 /* De opzoekers achter de verwijzingsketen (kern/stuur/menscontext-opzoek.js,
    EDGE.md par. 14.4): elk domein meldt zijn EIGEN soort; de rest blijft ONOPGELOST. */
 kern.contextDomeinen = require('../kern/stuur/menscontext-opzoek').maakContextDomeinen();

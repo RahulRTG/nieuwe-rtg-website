@@ -79,6 +79,21 @@ function maakReisdossier({ accounts }) {
     });
   }
 
+  // Alleen een minimale ontvangst, nooit het overige persoonlijke dossier.
+  function bewijsAanvraag(key, aanvraag) {
+    const id = idVan(key);
+    if (id == null || !accounts || !accounts.getMemberState) return { verified: false };
+    const md = accounts.getMemberState(id, { streng: true });
+    const trip = md && md.trip;
+    const items = trip && Array.isArray(trip.items) ? trip.items.filter(i => i.reisRef === aanvraag.ref) : [];
+    const item = items[0];
+    const verified = items.length === 1 && trip.dest === aanvraag.bestemming &&
+      item.title === (aanvraag.titel || ('Reis naar ' + aanvraag.bestemming)) &&
+      item.sub === (aanvraag.personen > 1 ? aanvraag.personen + ' personen' : '1 persoon') &&
+      item.status === 'req' && (!aanvraag.vertrek || item.when === datumZin(aanvraag.vertrek));
+    return { verified: !!verified, owner: 'reisdossier', ref: aanvraag.ref };
+  }
+
   /* De reisadviseur bevestigt: dezelfde regel, andere stand. Geen nieuwe regel
      en geen tweede waarheid -- het dossier vertelt de geschiedenis van EEN reis. */
   function bevestig(key, ref) {
@@ -102,7 +117,7 @@ function maakReisdossier({ accounts }) {
     });
   }
 
-  return { reisdossier: { zetAanvraag, bevestig, weghalen } };
+  return { reisdossier: { zetAanvraag, bewijsAanvraag, bevestig, weghalen } };
 }
 
 module.exports = { maakReisdossier, datumZin };

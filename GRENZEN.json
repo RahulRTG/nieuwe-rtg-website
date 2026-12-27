@@ -1823,6 +1823,7 @@
       "werkbeleidPauzeStand"
     ],
     "stuur": [
+      "edgeEap",
       "isolatie",
       "naamAuth",
       "stuurBevestig",

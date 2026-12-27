@@ -1,0 +1,85 @@
+/* Onderdeel van de centrale reisregie-component. */
+@layer rtg.component {
+
+  .ds-reisregie { min-inline-size: 0; background: var(--ds-grond); color: var(--ds-inkt); font: 400 .875rem/1.5 var(--ds-letter-tekst); }
+  .ds-reisregie *, .ds-reisregie *::before, .ds-reisregie *::after { box-sizing: border-box; }
+  .ds-reisregie :is(h1,h2,h3,p) { margin: 0; }
+  .ds-reisregie :is(a,button,input,select,textarea):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
+  /* De kop ontvangt na navigatie focus voor voorlezen, maar is geen bediening. */
+  .ds-reisregie h1[tabindex="-1"]:focus { outline: none; }
+  .ds-reisregie button { cursor: pointer; }
+  .ds-reisregie :where(a) { color: inherit; }
+  .ds-reisregie img { display: block; max-inline-size: 100%; object-fit: cover; }
+  .ds-reisregie :is(.ds-reisregie__hero, .ds-reisregie__card, .ds-reisregie__gallery, .ds-reisregie__stay) img { filter: saturate(.72) contrast(.96); }
+  .ds-reisregie__shell { display: grid; grid-template-columns: 196px minmax(0,1fr); min-block-size: 100dvh; }
+  .ds-reisregie__rail { padding: 28px 16px; border-inline-end: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak); display: flex; flex-direction: column; gap: 28px; }
+  .ds-reisregie__merk { display: inline-flex; align-items: center; min-block-size: var(--ds-doel); padding-inline: 12px; text-decoration: none; font-size: 14px; font-weight: 500; }
+  .ds-reisregie__groeplabel { display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em; color: var(--ds-inkt-zacht); text-transform: uppercase; padding: 0 12px 8px; }
+  .ds-reisregie__nav a { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-block-size: 44px; text-decoration: none; font-size: 12px; font-weight: 500; border-radius: var(--ds-radius-knop); color: var(--ds-inkt-zacht); }
+  .ds-reisregie__nav a[aria-current="page"] { background: transparent; color: var(--ds-inkt);  }
+  .ds-reisregie__icoon { inline-size: 18px; block-size: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ds-reisregie__railvoet { margin-block-start: auto; padding: 16px 8px 0; border-block-start: 1px solid var(--ds-lijnkleur); color: var(--ds-inkt-zacht); font-size: 11px; }
+  .ds-reisregie__main { min-inline-size: 0; }
+  .ds-reisregie__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; min-block-size: 64px; border-block-end: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak); }
+  .ds-reisregie__brood { display: flex; align-items: center; gap: 10px; color: var(--ds-inkt-zacht); font-size: 11px; }
+  .ds-reisregie__brood b { color: var(--ds-inkt); font-weight: 500; }
+  .ds-reisregie__topacties { display: flex; align-items: center; gap: 12px; }
+  .ds-reisregie__avatar { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-cirkel); color: var(--ds-inkt-zacht); font-size: 10px; font-weight: 600; flex: none; }
+  .ds-reisregie__link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; font: 500 12px/1.4 var(--ds-letter-tekst); text-decoration: none; background: transparent; border: 0; padding: 0; color: inherit; }
+  .ds-reisregie__button { inline-size: fit-content; max-inline-size: 100%; justify-self: start; align-self: start; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; padding: 10px 0; border: 0; border-block-end: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); background: transparent; color: var(--ds-inkt); text-decoration: none; font: 500 12px/1.4 var(--ds-letter-tekst); }
+  .ds-reisregie__button--primair { border-color: var(--ds-accent); color: var(--ds-inkt); }
+  .ds-reisregie__button:disabled { cursor: not-allowed; opacity: .6; }
+  .ds-reisregie__content { padding: 36px 40px 56px; max-inline-size: 1440px; margin-inline: auto; }
+  .ds-reisregie__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-block-end: 24px; }
+  .ds-reisregie__heading h1 { font: 400 clamp(26px,2.1cqi,34px)/1.15 var(--ds-letter-display); letter-spacing: -.03em; color: var(--ds-inkt); }
+  .ds-reisregie__heading p { color: var(--ds-inkt-zacht); font-size: 12px; margin-block-start: 8px; }
+  .ds-reisregie__eyebrow { color: var(--ds-inkt-zacht); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .ds-reisregie__hero { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 40px; padding-block: 8px 32px; border-block-end: 1px solid var(--ds-lijnkleur); color: var(--ds-inkt); }
+  .ds-reisregie__hero > img { grid-column: 2; grid-row: 1; inline-size: 100%; block-size: 290px; object-position: center 56%; }
+  .ds-reisregie__hero h1 { font: 400 clamp(32px,3.8cqi,48px)/1.15 var(--ds-letter-display); letter-spacing: -.025em; margin-block: 16px; color: var(--ds-inkt); }
+  .ds-reisregie__hero p { font-size: 14px; color: var(--ds-inkt-zacht); }
+  .ds-reisregie__hero small { display: block; font-size: 12px; color: var(--ds-inkt-zacht); margin-block-start: 12px; }
+  .ds-reisregie__heroinhoud { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: start; gap: 20px; }
+  .ds-reisregie__facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 18px 0 24px; }
+  .ds-reisregie__fact { padding-inline: 20px; border-inline-end: 1px solid var(--ds-lijnkleur); }
+  .ds-reisregie__fact:first-child { padding-inline-start: 0; }
+  .ds-reisregie__fact:last-child { border: 0; }
+  .ds-reisregie__fact span { display: block; font-size: 10px; color: var(--ds-inkt-zacht); margin-block-end: 4px; }
+  .ds-reisregie__fact strong { font-size: 13px; font-weight: 500; }
+  .ds-reisregie__columns { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(260px,1fr); gap: 40px; align-items: start; }
+  .ds-reisregie__stack { display: grid; gap: 32px; min-inline-size: 0; }
+  .ds-reisregie__panel { padding: 24px 0; background: transparent; border: 0; border-block-start: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); min-inline-size: 0; }
+  .ds-reisregie__panelhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-block-end: 14px; }
+  .ds-reisregie__panelhead h2 { font-size: 14px; line-height: 1.35; font-weight: 600; }
+  .ds-reisregie__muted { color: var(--ds-inkt-zacht); font-size: 12px; line-height: 1.65; }
+  .ds-reisregie__badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; line-height: 1.5; font-weight: 500; border: 0; border-radius: var(--ds-radius-knop); padding: 3px 0; color: var(--ds-inkt-zacht); white-space: nowrap; }
+  .ds-reisregie__badge--accent { color: var(--ds-inkt); }
+  .ds-reisregie__days { display: flex; gap: 6px; border-block-end: 1px solid var(--ds-lijnkleur); padding-block-end: 14px; overflow-x: auto; }
+  .ds-reisregie__day { flex: 1; min-inline-size: 56px; padding: 8px 12px; background: transparent; color: var(--ds-inkt-zacht); border: 1px solid transparent; border-radius: var(--ds-radius-knop); font: 400 10px/1.3 var(--ds-letter-tekst); }
+  .ds-reisregie__day b { display: block; font-size: 17px; font-weight: 500; margin-block-start: 4px; }
+  .ds-reisregie__day[aria-pressed="true"] { border-block-end-color: var(--ds-accent); color: var(--ds-inkt); }
+  .ds-reisregie__events { list-style: none; padding: 0; margin: 0; }
+  .ds-reisregie__event { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: start; gap: 16px; padding: 18px 0; border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-reisregie__event:last-child { border: 0; padding-block-end: 0; }
+  .ds-reisregie__time { font-size: 11px; color: var(--ds-inkt-zacht); font-variant-numeric: tabular-nums; padding-block-start: 3px; }
+  .ds-reisregie__eventbody { display: grid; gap: 5px; padding-inline-start: 14px; border-inline-start: 1px solid var(--ds-lijnkleur); }
+  .ds-reisregie__eventbody h3 { font-size: 13px; font-weight: 500; }
+  .ds-reisregie__eventbody p { font-size: 11px; color: var(--ds-inkt-zacht); }
+  .ds-reisregie__eventbody .ds-reisregie__badge { justify-self: start; margin-block-start: 4px; }
+  .ds-reisregie__event > button { inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; }
+  .ds-reisregie__todo { display: flex; align-items: start; gap: 12px; padding: 14px 0; border-block-start: 1px solid var(--ds-lijnkleur); text-decoration: none; }
+  .ds-reisregie__todo:first-of-type { border: 0; }
+  .ds-reisregie__todo > span:not(.ds-reisregie__badge) { flex: 1; }
+  .ds-reisregie__todo b { display: block; font-size: 12px; font-weight: 500; }
+  .ds-reisregie__todo small { display: block; font-size: 11px; color: var(--ds-inkt-zacht); margin-block-start: 3px; }
+  .ds-reisregie__todo > .ds-reisregie__icoon { margin-block-start: 3px; }
+  .ds-reisregie__stay { display: grid; grid-template-columns: 106px minmax(0,1fr); gap: 16px; }
+  .ds-reisregie__stay img { inline-size: 106px; block-size: 104px; border-radius: var(--ds-radius-beeld); }
+  .ds-reisregie__stay h3 { font-size: 14px; font-weight: 500; margin-block: 4px; }
+  .ds-reisregie__person { display: flex; gap: 12px; align-items: center; margin-block-end: 16px; }
+  .ds-reisregie__person b { display: block; font-size: 13px; font-weight: 500; }
+  .ds-reisregie__person small { color: var(--ds-inkt-zacht); font-size: 11px; }
+  .ds-reisregie__quote { margin: 0 0 14px; color: var(--ds-inkt-zacht); font-size: 12px; line-height: 1.7; }
+  .ds-reisregie__footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 10px; color: var(--ds-inkt-zacht); padding-block-start: 20px; }
+
+}

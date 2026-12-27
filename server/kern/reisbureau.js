@@ -16,7 +16,7 @@
    en veldnamen mag ontstaan (LAT-regel 4): een reis die hier EUR 2200 kost en
    in de Mall EUR 22 is precies het soort verschil dat niemand ziet aankomen. */
 const maakReisOpslag = require('./reisbureau-opslag');
-const { maakPrijsgrond, lidPrijsbeeld } = require('./reisbureau-prijsgrond');
+const { lidPrijsbeeld } = require('./reisbureau-prijsgrond');
 function reisAanbod(db) {
   return maakReisOpslag({ db }).reizen().map(t => ({
     id: t.id, titel: t.title, bestemming: t.dest, dates: t.dates || null,
@@ -46,6 +46,8 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
      AANVRAAG, want dat is wat het is. Zonder accounts (losse module-test) blijft
      het dossier weg en verandert er niets aan het reisbureau zelf. */
   const dossier = accounts ? require('./lid/reisdossier').maakReisdossier({ accounts }).reisdossier : null;
+  const nevenbewijs = require('./reisbureau-nevenbewijs')({ dossier, visum });
+  const eap = typeof bewerkCollectie === 'function' ? require('./reisbureau-eap')({ bewerkCollectie, nevenbewijs }) : null;
 
   const reizen = () => reisAanbod(db);
   /* Het lokale reisadvies woont apart (./reisbureau-advies.js): het is de enige
@@ -62,39 +64,7 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
     };
   }
 
-  // een lid vraagt een reis aan; de aanvraag komt bij het reisbureau te liggen
-  async function boek(sess, codename, data) {
-    data = data || {};
-    const trip = opslag.reizen().find(t => t.id === String(data.tripId || ''));
-    if (!trip) return { status: 404, error: 'Reis niet gevonden.' };
-    const personen = Math.min(20, Math.max(1, Math.round(Number(data.personen) || 1)));
-    const vertrek = /^\d{4}-\d{2}-\d{2}$/.test(String(data.vertrek || '')) ? data.vertrek : null;
-    const notitie = String(data.notitie || '').replace(/[<>]/g, '').trim().slice(0, 300);
-    const pp = Math.max(0, Number(trip.netto) || 0);
-    const rij = opslag.pakAanvragen();
-    // dubbele aanvraag remmen: dezelfde reis, nog open, van hetzelfde lid
-    if (rij.some(a => !a.keten && a.status === 'aangevraagd' && a.customerKey === sess.key && a.tripId === trip.id))
-      return { status: 409, error: 'Je aanvraag voor deze reis staat al open. Een reisadviseur neemt contact met je op.' };
-    const entry = {
-      ref: 'RTG-R-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
-      tripId: trip.id, titel: trip.title, bestemming: trip.dest,
-      customerKey: sess.key, codename, personen, vertrek, notitie,
-      prijs: { pp, totaal: Math.round(pp * personen * 100) / 100, valuta: 'EUR' },
-      prijsgrond: maakPrijsgrond(trip),
-      status: 'aangevraagd', at: nu()
-    };
-    rij.unshift(entry);
-    opslag.zetAanvragen(rij.slice(0, 5000));
-    save();
-    // is de bestemming visumplichtig, dan staat de aanvraag-taak meteen klaar
-    const vt = visum();
-    const taak = vt ? (await vt.bijBoeking(sess.key, { ref: entry.ref, bestemming: trip.dest, vertrek })).taak : null;
-    /* En de reis komt in het dossier van het lid te staan. Dit is de plek waar
-       een reisdossier ONTSTAAT: hiervoor kwam de enige reis die een lid ooit
-       had uit de demo-seed (zie kern/lid/reisdossier.js). */
-    if (dossier) dossier.zetAanvraag(sess.key, { ...entry, dates: trip.dates || null });
-    return { ok: true, aanvraag: lidPrijsbeeld(entry), visumtaak: taak };
-  }
+  const boek = require('./reisbureau-aanvraag')({ opslag, eap, crypto, nu, save, visum, dossier });
 
   /* WAT HET LID VAN EEN BESLUIT ZIET: de stand, wanneer het genomen is en het
      bericht van de adviseur -- niet WIE er in het kantoor op de knop drukte.
@@ -165,7 +135,7 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
   /* De reisaanvraag als soort in een gesprek met Rahul: ./reisbureau-context.js. */
   const contextDomein = require('./reisbureau-context')({ aanvraagVan });
 
-  return { reisbureau: { overzicht, boek, mijn, annuleer, advies, reizen, aanvragen, contextDomein,
+  return { reisbureau: { eap, overzicht, boek, mijn, annuleer, advies, reizen, aanvragen, contextDomein,
     aanvraagVan, tripVan, reserveerInning, stopInning, markeerBetaald,
     bevestig, wijsAf, besluit,
     ...nazorgTransactie } };

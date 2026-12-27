@@ -56,6 +56,24 @@ function maakVisumtaak({ agenda, reiswijzer }) {
     return { taak: r.ok ? r.item : null };
   }
 
+  // Leg de technische taakverplichting vast bij uitvoering; onbekend is
+  // geen bewijs dat een taak niet nodig is. Dit is geen visumgoedkeuring.
+  function verwachting(bestemming) {
+    const w = reiswijzer(bestemming);
+    if (!w || w.error || !w.visum || !['geen','vrij','aankomst',...Object.keys(VOORAF)].includes(w.visum.soort)) return null;
+    return { vereist: !!VOORAF[w.visum.soort], soort: w.visum.soort, land: w.naam };
+  }
+  async function bewijs(key, ref, verwacht) {
+    if (!verwacht || typeof verwacht.land !== 'string' || !verwacht.land ||
+        !['geen','vrij','aankomst',...Object.keys(VOORAF)].includes(verwacht.soort) ||
+        verwacht.vereist !== !!VOORAF[verwacht.soort]) return { verified: false };
+    if (!verwacht.vereist) return { verified: true, owner: 'visumtaak', vereist: false, soort: verwacht.soort };
+    if (!agenda.bewijsBron) return { verified: false };
+    const receipt = await agenda.bewijsBron(agendaLidSleutel(key), bron(ref));
+    return { verified: receipt.verified === true && receipt.titel === VOORAF[verwacht.soort] + ' aanvragen voor ' + verwacht.land,
+      owner: 'visumtaak', vereist: true, id: receipt.id, bron: receipt.bron };
+  }
+
   /* Bij een annulering: alle taken met deze bron gaan weg, ook een taak die
      al was afgevinkt (een visum voor een reis die niet doorgaat is klaar
      noch nodig). */
@@ -68,7 +86,7 @@ function maakVisumtaak({ agenda, reiswijzer }) {
     return { weg };
   }
 
-  return { visumtaak: { bijBoeking, bijAnnulering } };
+  return { visumtaak: { bijBoeking, bijAnnulering, verwachting, bewijs } };
 }
 
 module.exports = { maakVisumtaak };

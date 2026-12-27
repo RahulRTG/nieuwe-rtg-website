@@ -1,0 +1,42 @@
+/* Expliciete weergave voor review en hosts die de drie standen aanbieden.
+   Zonder attribuut blijft de wereld eigenaar van haar palet. */
+@layer rtg.thema {
+  [data-ds-weergave="licht"] {
+    --ds-grond: var(--ds-p-wit);
+    --ds-oppervlak: var(--ds-p-wit);
+    --ds-oppervlak-sterk: var(--ds-p-wit);
+    --ds-oppervlak-zacht: var(--ds-p-ivoor-licht);
+    --ds-accent: var(--ds-p-bordeaux);
+    --ds-accent-hover: var(--ds-p-bordeaux-helder);
+    --ds-metaal: var(--ds-p-goud);
+  }
+  [data-ds-weergave="donker"], [data-ds-weergave="bordeaux"] {
+    --ds-detail-rood: color-mix(in srgb, var(--ds-p-bordeaux), var(--ds-p-wit) 62%);
+    --ds-detail-rood-vlak: color-mix(in srgb, var(--ds-p-bordeaux) 52%, var(--ds-p-zwart));
+    --ds-detail-goud: color-mix(in srgb, var(--ds-p-goud), var(--ds-p-wit) 62%);
+    --ds-detail-goud-vlak: color-mix(in srgb, var(--ds-p-goud) 52%, var(--ds-p-zwart));
+    --ds-detail-groen: color-mix(in srgb, var(--ds-p-zwartgroen), var(--ds-p-wit) 62%);
+    --ds-detail-groen-vlak: color-mix(in srgb, var(--ds-p-zwartgroen) 52%, var(--ds-p-zwart));
+    --ds-detail-blauw: color-mix(in srgb, var(--ds-p-nachtblauw), var(--ds-p-wit) 62%);
+    --ds-detail-blauw-vlak: color-mix(in srgb, var(--ds-p-nachtblauw) 52%, var(--ds-p-zwart));
+    --ds-detail-spectrum: var(--ds-detail-spectrum-licht);
+    --ds-grond: var(--ds-p-zwart);
+    --ds-oppervlak: var(--ds-editorial-dark-strong);
+    --ds-oppervlak-sterk: var(--ds-editorial-dark-strong);
+    --ds-oppervlak-zacht: var(--ds-p-grijs);
+    --ds-inkt: var(--ds-p-ivoor-licht);
+    --ds-inkt-zacht: var(--ds-editorial-dark-muted);
+    --ds-lijnkleur: var(--ds-editorial-dark-line);
+    --ds-accent: var(--ds-p-champagne-licht);
+    --ds-accent-hover: var(--ds-p-ivoor);
+    --ds-accent-inkt: var(--ds-p-zwart);
+    --ds-metaal: var(--ds-p-champagne-licht);
+    --ds-focus: var(--ds-p-champagne-licht);
+  }
+  [data-ds-weergave="bordeaux"] {
+    --ds-grond: var(--ds-p-wijn);
+    --ds-oppervlak: var(--ds-p-wijn-hover);
+    --ds-oppervlak-sterk: var(--ds-p-wijn-hover);
+    --ds-oppervlak-zacht: var(--ds-p-wijn-hover);
+  }
+}

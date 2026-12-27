@@ -172,12 +172,16 @@ test('5. boeken en annuleren via Rahul worden geweigerd, en er verandert niets',
   assert.equal(JSON.stringify(await mijn(A)), voor, 'de aanvragen van A zijn byte voor byte gelijk');
 });
 
-test('6. alleen /api/reisbureau/mijn is erbij gekomen, en alleen voor een lid', () => {
+test('6. reisaanvragen lezen en voorbereiden zijn begrensd tot het lid', () => {
   const routes = [...new Set((require('../IDEMPROEF.json').perRoute || []).map((r) => r && r.pad)
     .filter((p) => typeof p === 'string' && p.startsWith('/api/reisbureau')))].sort();
   assert.ok(routes.length > 3, 'te weinig reisbureauroutes om over te lopen: ' + routes.length);
   const open = routes.filter((p) => beleidVoor(p, 'member').niveau !== 'verboden');
-  assert.deepEqual(open, ['/api/reisbureau/mijn']);
+  // 27 december: Edge mag een reisaanvraag voorbereiden, uitsluitend met exact menselijk akkoord.
+  assert.deepEqual(open, ['/api/reisbureau/boek', '/api/reisbureau/mijn']);
+  assert.equal(beleidVoor('/api/reisbureau/boek', 'member').niveau, 'voorstel');
+  for (const rol of ['supplier', 'staff', 'office', 'gast', 'onbekend'])
+    assert.equal(beleidVoor('/api/reisbureau/boek', rol).niveau, 'verboden', rol);
   assert.equal(beleidVoor('/api/reisbureau/mijn', 'member').niveau, 'lezen');
   for (const rol of ['supplier', 'staff', 'office', 'gast', 'onbekend'])
     assert.equal(beleidVoor('/api/reisbureau/mijn', rol).niveau, 'verboden', rol);

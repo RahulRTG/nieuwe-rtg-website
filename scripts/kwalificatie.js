@@ -54,14 +54,16 @@ function vervang(doel, bron) {
   fs.cpSync(bron, doel, { recursive: true });
 }
 
-/* Het backupimage draagt twee scripts uit deze werkboom. Ze moeten byte voor
+/* Het backupimage draagt drie scripts uit deze werkboom. Ze moeten byte voor
    byte gelijk zijn: anders draait de back-up iets anders dan wat getest is. */
 function backupscripts(id) {
   const container = docker(['create', id]);
   const uit = {};
   try {
     for (const [binnen, rel] of [['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
-      ['/usr/local/bin/rtg-herstel', 'scripts/docker/herstel.sh']]) {
+      ['/usr/local/bin/rtg-herstel', 'scripts/docker/herstel.sh'],
+      ['/usr/local/bin/rtg-eap-herstelblokkade', 'scripts/docker/eap-herstelblokkade.sh'],
+      ['/usr/local/bin/rtg-eap-herstelarchief', 'scripts/docker/eap-herstelarchief.sh']]) {
       const tar = docker(['cp', container + ':' + binnen, '-'], { binair: true });
       const bytes = uitTar(tar);
       const werk = fs.readFileSync(path.join(ROOT, rel));

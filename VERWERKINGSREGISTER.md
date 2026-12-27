@@ -81,6 +81,7 @@ die zeven jaar moet blijven.
 | **Gegevens** | Codenaam, bedragen, tijdstippen, de zaak, orderregels |
 | **Ontvangers** | De betrokken partner-zaak (ziet de codenaam, niet de naam); de betaalprovider |
 | **Bewaartermijn** | **7 jaar** -- fiscale bewaarplicht (art. 52 AWR). Deze mogen niet eerder weg; zie `server/bewaartermijnen.js` |
+| **Bij vergetelheid** | De bestelling, de reservering, de boeking en de factuur blijven staan met codenaam en sleutel. Van een bestelling gaat het punt op de kaart eraf; het adres als tekst blijft. Of dat adres, de opmerking van het lid en een reservering zonder betaling ook weg moeten, is nog niet besloten (`server/kern/vergeten/positie.js`, OPEN). Op een rekening van RTG Eten blijven de gerechten, de aantallen, de bedragen en de codenaam; het adres, de postcode, de allergie, de opmerkingen, de klacht en de stoel aan een gedeelde tafel gaan eraf (`server/kern/horeca/vergeten.js`). Van een offerte blijven de bedragen en de stand, zonder persoon en zonder omschrijving. Een verblijf bij RTG Thuis dat nog moest beginnen vervalt; de verhuurder houdt de data en de bedragen, zonder gast en zonder wat die schreef. Een vaste afspraak, een plek op een wachtlijst, het dossier bij een modezaak en het gastprofiel bij een restaurant gaan in hun geheel weg; van de gastenlijst van een evenement dat geweest is blijft alleen het aantal. Nog niet gewist worden een tafellijst met wensen, een prijsmelding, een retour en de gastenlijst van een club (`server/kern/vergeten/zaakboeken.js`, OPEN) |
 
 ### 4. De Salon, gesprekken en sociale functies
 
@@ -90,6 +91,7 @@ die zeven jaar moet blijven.
 | **Grondslag** | Overeenkomst (art. 6 lid 1 b) |
 | **Gegevens** | Codenaam, berichten, foto's, connecties |
 | **Bewaartermijn** | Gastgesprekken 1 jaar, gesprekken tussen leden 2 jaar, snaps en verhalen 24 uur |
+| **Bij vergetelheid** | Eigen posts en eigen berichten gaan weg; een reactie onder de post van een ander blijft staan zonder naam. Van een beoordeling blijft alleen het cijfer. Wat hij plaatste in Pulse, RTG Clips, RTG Theater, RTG Podium en RTG Sound gaat weg, en ook zijn profiel en zijn matches in Vonk en Rendez-vous. Een uitnodiging die hij stuurde vervalt en een verbinding eindigt. Zijn stem in een poll en een aanbieding die hij claimde tellen nog mee, zonder hem; noemt een zaak hem op De Salon, dan gaat zijn codenaam eruit. Een eigen vraag in de Mall gaat weg, of blijft zonder persoon en woorden staan als een zaak de klus aannam. Berichten in RTMAIL blijven staan: daarover is nog niet besloten |
 
 ### 5. Locatie
 
@@ -116,8 +118,9 @@ die zeven jaar moet blijven.
 |---|---|
 | **Doel** | Voorkomen dat iemand iets krijgt waar hij niet tegen kan |
 | **Grondslag** | **Uitdrukkelijke toestemming** (art. 9 lid 2 a) -- dit is een **bijzondere categorie** (gezondheid) |
-| **Gegevens** | Allergieën, medische aandachtspunten, intake bij RTG Care |
+| **Gegevens** | Allergieën, medische aandachtspunten, intake bij RTG Care; en wat het lid voor zichzelf bijhoudt: medicijnschema, stemming, noodkaart, maaltijden, oefeningen en metingen |
 | **Ontvangers** | Alleen de zaak waar het lid op dat moment iets afneemt, en alleen wat nodig is |
+| **Bij vergetelheid** | Het zorgprofiel gaat weg, met alles wat het lid zelf bijhield (`server/kern/vergeten/eigen.js`). Een intake en een boeking bij RTG Care en een zorgpolis blijven nog staan: daarover is nog niet besloten |
 | **Let op** | Bijzondere persoonsgegevens hebben een zwaarder regime: expliciete toestemming, strikte toegang, en een DPIA is hier waarschijnlijk verplicht. **DPIA:** {{dpia}} |
 
 ### 8. Beveiligingslogboek en inzagejournaal

@@ -82,7 +82,10 @@ module.exports = ({ db, save, schoon, crypto }) => {
     return gedachtenVan(key);
   }
 
-  return { gedachtenVan, gedachteZet, gedachteWeg };
+  // zijn hele boek, voor "verwijder mijn gegevens" (kern/vergeten/eigenladen.js)
+  const gedachtenVergeet = key => eigen.ruim('gedachten', g => g.key === key);
+
+  return { gedachtenVan, gedachteZet, gedachteWeg, gedachtenVergeet };
 };
 
 module.exports.MAX_TEKST = MAX_TEKST;

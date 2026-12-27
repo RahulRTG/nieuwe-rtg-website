@@ -8,7 +8,9 @@
    niet opent -- en dat staat hier als weigering met de reden, niet als belofte.
 
    Betalen kan hier niet: geld gaat alleen van deze rekening af langs een
-   goedgekeurde uitgave in het Werk OS. */
+   goedgekeurde uitgave in het Werk OS. Daarom staat hier ook WELKE werkruimtes aan
+   de entiteit hangen, ook als de eigenaar er niet meer werkt; losmaken doet hij in
+   ./werkruimte.js. */
 'use strict';
 
 module.exports = (kern, { mijn, stuur, nietGevonden }) => {
@@ -17,7 +19,7 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
   app.post('/api/concern/rekening', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json({ ok: true, rtg: entiteitRekeningStand(), rekening: entiteitRekening(e.id),
+    res.json({ ok: true, rtg: entiteitRekeningStand(), rekening: entiteitRekening(e.id), werkruimtes: concern.concernWerkruimtes(e.id),
       let: 'Van deze rekening gaat alleen geld af langs een goedgekeurde uitgave in een gekoppelde werkruimte.' });
   });
 

@@ -14,6 +14,8 @@ const startBegin = html.indexOf('async function toonStart(){');
 const startEind = html.indexOf('\n// ---- een site tonen', startBegin);
 const tabBegin = html.indexOf('let HIST=[]'), tabEind = html.indexOf("\n$('#terugKnop').addEventListener", tabBegin);
 assert.ok(startBegin >= 0 && startEind > startBegin && tabBegin >= 0 && tabEind > tabBegin);
+// de pagina laadt deze module zelf; hier draait dus ook de echte
+const huislink = fs.readFileSync(path.join(__dirname, '../../public/shared/huislink.js'), 'utf8');
 const navigatie = html.slice(tabBegin, tabEind) + '\n' + html.slice(startBegin, startEind);
 
 class Stijl { setProperty(naam, waarde) { this[naam] = String(waarde); } }
@@ -81,7 +83,8 @@ function fixture() {
   const hoofd = new Element('main'); hoofd.id = 'hoofd'; hoofd._root = true;
   const meldingen = [], verzoeken = [], window = { innerWidth: 1080, addEventListener() {}, scrollTo() {} };
   const knoppen = Object.fromEntries(['terugKnop', 'vooruitKnop', 'adres', 'tabstrip'].map(id => [id, new Element('div')]));
-  const document = { activeElement: null, createElement: tag => Object.assign(new Element(tag), { ownerDocument: document }), querySelector: sel => {
+  const document = { activeElement: null, createElement: tag => Object.assign(new Element(tag), { ownerDocument: document }),
+    createTextNode: tekst => Object.assign(new Element('#text'), { ownerDocument: document, _tekst: String(tekst) }), querySelector: sel => {
     if (sel === '#hoofd') return hoofd;
     if (sel === '#hoofd .doek') return alle(hoofd).find(el => el.classList.contains('doek')) || null;
     if (sel.startsWith('#')) return knoppen[sel.slice(1)] || alle(hoofd).find(el => el.id === sel.slice(1)) || null;
@@ -96,7 +99,7 @@ function fixture() {
     RTGId: voor => voor + '-' + (++id), meld: tekst => meldingen.push(tekst),
     clearTimeout() {}, setTimeout() {}, esc: tekst => String(tekst),
     GIDS: [], bwLees: () => [], bwStand() {} };
-  vm.runInNewContext(navigatie + '\n' + bron +
+  vm.runInNewContext(huislink + '\n' + navigatie + '\n' + bron +
     '\nresultaat={tekenBlok,schilder,versieNu,toonSite,toonStart,ga,nieuwTab,zet(v){HUIDIGE=v}};', ctx);
   return { ...ctx.resultaat, hoofd, window, document, meldingen, verzoeken,
     antwoord: doe => { antwoord = doe; }, doek: () => document.querySelector('#hoofd .doek') };

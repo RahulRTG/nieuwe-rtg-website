@@ -103,8 +103,11 @@ module.exports = sctx => {
     } else return V.fout('Deze stap past niet bij de actuele stand.', 409);
     const kans = V.pak(w.kansen, p.praktijkRef);
     kans.bedragCenten = x.valuta === 'EUR' ? x.bedragMinor : null;
-    kans.fase = x.stand === 'vraag' ? 'lead' : x.stand === 'voorstel' ? 'offerte' :
+    const fase = x.stand === 'vraag' ? 'lead' : x.stand === 'voorstel' ? 'offerte' :
       ['afgewezen', 'geannuleerd'].includes(x.stand) ? 'verloren' : 'gewonnen';
+    // zoals ./klant.js: de dag waarop een offerte ging liggen, telt ./zaakwerk.js hieruit
+    if (fase !== kans.fase) (kans.historie = kans.historie || []).push({ van: kans.fase, naar: fase, reden: null, door: actor.naam || actor.id, at: nu() });
+    kans.fase = fase;
     if (x.stand === 'geannuleerd') for (const t of Object.values(w.taken || {}))
       if (t.projectId === p.id && t.kolom !== 'klaar') t.geannuleerd = true;
     x.versie++;

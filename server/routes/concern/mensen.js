@@ -101,7 +101,7 @@ module.exports = (kern, hulp) => {
     const v = hulp.mijnVestiging(req);
     if (!v) return stuur(res, nietGevonden);
     const code = String((req.body || {}).code || '').toUpperCase();
-    const personeel = hulp.personeelVan(code).map(st => ({ id: st.id, naam: st.name,
+    const personeel = () => hulp.personeelVan(code).map(st => ({ id: st.id, naam: st.name,
       rol: st.func || (st.role === 'manager' ? 'Manager' : ''), memberId: st.member_id }));
     stuur(res, kern.concern.dienstverbandInhaal({ zaak: code, vestiging: v.id, personeel, keuze }));
   }

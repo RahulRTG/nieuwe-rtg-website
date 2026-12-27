@@ -208,6 +208,12 @@ test('bron: de klokregel wordt herkend aan soort EN aan de vaste tekst van voor 
   assert.deepEqual(mw, { regels: lijst.slice(45), totaal: 5 });
   assert.equal(zicht.logboekVoor(lijst, { manager: true }, 40).totaal, 50);
   assert.equal(zicht.logboekVoor(lijst, undefined, 40).totaal, 5, 'zonder actor geen manager');
+  // een nieuwsbrief van voor 22 december 2026: het echte kleine aantal leest niemand meer, en de opslag blijft zoals hij was
+  const brief = [{ who: 'Mila', text: 'verstuurde een nieuwsbrief aan 3 aangemelde(n)', at: 'x', soort: null }, null, { who: 'Mila', text: 'verstuurde een nieuwsbrief aan 8 aangemelde(n)', at: 'y' }];
+  const bewaard = JSON.stringify(brief);
+  assert.deepEqual(zicht.logboekVoor(brief, { manager: true }, 40).regels, [{ ...brief[0], text: 'verstuurde een nieuwsbrief aan minder dan 5 aangemelden' }, null, brief[2]]);
+  assert.deepEqual(zicht.logboekVoor(brief, { manager: false, staffId: 3 }, 40).regels.map(r => r.text), ['verstuurde een nieuwsbrief aan minder dan 5 aangemelden', brief[2].text]);
+  assert.equal(JSON.stringify(brief), bewaard);
   assert.deepEqual(zicht.klokVandaagVoor([{ staffId: 3 }, { staffId: 4 }], { manager: false, staffId: '3' }), [{ staffId: 3 }]);
   // wie er binnen is: voor een collega op naam, niet in boekvolgorde (nieuwste inklok eerst)
   const boek = [{ id: 9, name: 'Zoe' }, { id: 4, name: 'Anna' }, { id: 7, name: 'Mila' }];

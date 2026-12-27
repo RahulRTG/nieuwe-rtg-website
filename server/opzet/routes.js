@@ -60,8 +60,9 @@ module.exports = function hangRoutesOp(kern) {
     .split(',').map(s => s.trim()).filter(s => s && s !== '-'); // '-' = bewust geen domeinen (vloot)
   for (const naam of gekozenDomeinen) {
     if (!ALLE_DOMEINEN.includes(naam)) { console.warn('[start] onbekend domein overgeslagen:', naam); continue; }
-    // Alleen de privacyhandelingen; member krijgt geen aanvraagmotor en geen luchthaven.
+    // Alleen de privacyhandelingen en de rest van een wissing; member krijgt geen aanvraagmotor en geen luchthaven.
     const aanvraagPrivacy = naam === 'member' ? Object.freeze({
+      rest: require('./vergeetrest')(kern),
       controleerAanmeldingOntvangsten: kern.aanmeldingen.controleerOntvangstRedactie,
       redigeerAanmeldingOntvangsten: kern.aanmeldingen.redigeerOntvangsten,
       luchtVergeetLid: kern.lucht.luchtVergeetLid,

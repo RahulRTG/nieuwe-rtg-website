@@ -4,6 +4,7 @@
    rijen buiten het geheugen (ledenGids* uit db.js); zonder Postgres draait
    alles op db.data.memberDir zoals voorheen. De lezers merken het verschil
    niet: gidsHaal/gidsZoekCodenaam/keyVanCodenaam blijven hetzelfde. */
+
 module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal }) => {
   // de demo-persona's die bij het opstarten in de gids komen; geen echte leden
   const GIDS_SEED_TIERS = ['rtg', 'lifestyle', 'business'];
@@ -121,7 +122,7 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
      "verwijderd" een halve waarheid. Dekt allebei de opslagvormen, want anders
      werkt het lokaal wel en op productie (Postgres) niet -- precies het soort
      verschil dat je pas ontdekt als iemand erover klaagt. */
-  function gidsWeg(key) {
+  function gidsWeg(key, naderhand) {
     if (!key) return;
     if (ledenGidsActief()) {
       /* LUID FALEN, niet stil overslaan. Hier stond `if (ledenGidsWeg) ...; return;`
@@ -132,7 +133,9 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
          is: de gebruiker krijgt "verwijderd" te horen en staat er nog. */
       if (typeof ledenGidsWeg !== 'function')
         throw new Error('gidsWeg: de ledengids is actief maar ledenGidsWeg is niet bedraad -- een verwijdering zou stil niets doen.');
-      ledenGidsWeg(key).catch(() => {});
+      /* Na de commit (./vergeten/rest.js): de gids heeft een eigen tabel en gaat niet mee
+         terug als de wissing zelf botst. Het lid bestond dan nog en was onvindbaar. */
+      naderhand.add({ soort: 'gids', wat: key });
       return;
     }
     if (db.data.memberDir && db.data.memberDir[key]) {

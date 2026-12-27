@@ -4,9 +4,11 @@
 const T = require('../tijdzone'), V = require('./grootboek-vorm');
 const B = require('./grootboek-bronnen'), P = require('./grootboek-periode');
 module.exports = opties => {
-  const { db, bankAfschrift, nu = () => new Date() } = opties;
+  const { db, band, bankAfschrift, nu = () => new Date() } = opties;
   function grootboekBeeld(o, entiteitId, b = {}) {
     if (!o?.supplierCode || !entiteitId) return V.fout('Verbind eerst de onderneming, entiteit en zaak.', 409);
+    // de zaak kan intussen bij een ander horen (./zaakband.js); dan geen boeken
+    if (band && !band.zaakVan(o)) return band.weigering(o);
     const gb = V.boek(o, entiteitId);
     if (gb.entiteitId !== entiteitId) return V.fout('Dit grootboek hoort bij een andere entiteit.', 409);
     if (!V.journaalControle(gb)) return V.fout('Het bewaarde journaal is ongeldig; een betrouwbare periodecontrole is niet mogelijk.', 409);

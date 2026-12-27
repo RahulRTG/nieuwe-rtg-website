@@ -46,23 +46,3 @@
     const opP = $('#swOpPlaats'); if (opP) opP.addEventListener('click', async () => { const titel = $('#swOpTitel').value.trim(); if (!titel) return; try { await API.call('/supplier/samenwerking/oproep', { titel, omschrijving: $('#swOpOms').value, soort: $('#swOpSoort').value, budget: Number($('#swOpBudget').value)||0 }); toast(T('sw.oproepok','Oproep geplaatst; creators zien het.')); laadSamenwerking(); } catch(e){ toast(e.message); } });
   }
 
-  // ---- facturen: automatisch bij elke verkoop, plus de AI-factuurtool ----
-  let fact = null, factAiAntwoord = '';   // het laatste AI-antwoord blijft staan over herbouw heen
-  async function laadFacturen(){
-    if (!API.live) return;
-    try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
-    renderFacturen();
-  }
-  function factRij(f, kant){
-    return '<div class="mitem"><div class="r1"><span class="nm">'+esc(f.nummer)+' · '+esc(kant==='in'?f.verkoper:f.koper)+'</span><span class="pr">'+geld(f.totaal)+'</span></div>'+
-      '<div class="ds">'+esc(f.datum)+' · '+T('fact.soort.'+f.soort, f.soort)+' · '+T('fact.btw','btw')+' '+geld(f.btwBedrag)+(f.methode?' · '+esc(f.methode):'')+'</div>'+
-      '<div class="h-mt35"><button class="obtn" data-factpdf="'+f.id+'" data-nr="'+escAttr(f.nummer)+'">PDF</button></div></div>';
-  }
-  function renderFacturen(){
-    const el = $('#factWrap'); if (!el) return;
-    if (!fact){ el.innerHTML = '<div class="empty">…</div>'; laadFacturen(); return; }
-    const canEdit = actor().manager, st = fact.stats || {};
-    let html = '';
-    html += '<div class="card"><div class="s-1qcxkm">'+
-      [[st.verkocht||0, T('fact.verkocht','verkoopfacturen')],[geld(st.omzet||0), T('fact.omzet','omzet')],[geld(st.btwAfdracht||0), T('fact.btwaf','btw')]]
-      .map(c => '<div class="s-nzmwiy"><div class="s-1mdjzmx">'+c[0]+'</div><div class="s-1jq4whw">'+c[1]+'</div></div>').join('')+'</div></div>';

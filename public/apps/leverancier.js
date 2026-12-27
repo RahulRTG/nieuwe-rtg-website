@@ -151,7 +151,18 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel);
+    location.replace(location.pathname + '?sector=' + doel + (location.hash === PR_KAMER ? PR_KAMER : ''));
+    return true;
+  }
+
+  /* HET ADRES VAN DE PR-KAMER, voor de knop bij de planning op de marketingbalie. Verder opent
+     het Kantoor alleen uit de personeelskiezer, en die is er buiten Magnaat Test niet. Het blijft
+     voor managers: ieder ander krijgt met dit adres de gewone app. */
+  const PR_KAMER = '#pr-kamer';
+  function prKamer(){
+    if (location.hash !== PR_KAMER || !actor().manager) return false;
+    kantoorSec = 'marketing';
+    enterStation('kantoor');
     return true;
   }
 
@@ -720,6 +731,7 @@
   }
 
   function enterApp(){
+    if (prKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -754,7 +766,7 @@
       if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn) enterStation(stn); else enterApp();
+      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;
@@ -1087,6 +1099,7 @@
     clearInterval(stClockTimer);
     $('#station').classList.remove('on');
     try { localStorage.removeItem('rtg_sup_station'); } catch(e){}
+    if (location.hash === PR_KAMER) history.replaceState(null, '', location.pathname + location.search);
     buildTabs();
     renderAll();
   });
@@ -1536,7 +1549,12 @@
       html += runsheetStrip(st);
     }
 /* de keukenhulp: live advies van het model of de regelcoach */
+    // De PR-kamer (leverancier-pr.js) gaat mee als haar kamer opnieuw wordt opgebouwd: wat iemand
+    // daar typt is nog niet verstuurd, en de cursor blijft waar hij stond.
+    const pr = el.querySelector('#prPlusWortel'), hier = document.activeElement;
     el.innerHTML = html;
+    const plek = pr && el.querySelector('#prPlusWortel');
+    if (plek){ plek.replaceWith(pr); if (pr.contains(hier)) hier.focus({ preventScroll: true }); }
     bindStation(el);
   }
 
@@ -4012,8 +4030,16 @@
     laadTijdKaart(el);
   }
 
-  async function refresh(){
-    try { applyState((await API.call('/supplier/state')).state); renderAll(); }
+  /* `stroom`: er gebeurde iets in de zaak, en niet door een knop hier. In de marketingkamer komen
+     van de zaak zelf alleen de foto's; de rest haalt zij zelf op. Zijn die nog dezelfde, dan
+     blijft de kamer staan met wat iemand er typt en koos, en werkt de PR-kamer haar lijsten bij. */
+  async function refresh(stroom){
+    const fotos = () => stationMode === 'kantoor' && kantoorSec === 'marketing' && JSON.stringify((state && state.photos) || []);
+    const voor = stroom && fotos();
+    try {
+      applyState((await API.call('/supplier/state')).state);
+      if (!voor || voor !== fotos() || !window.RTGZaakPR || !RTGZaakPR.ververs()) renderAll();
+    }
     catch(e){
       // Een geweigerde algemene lezing bereikt renderStation niet. Alleen
       // de geopende reiswerktafel hercontroleert dan zijn eigen sessiepoort.
@@ -4745,15 +4771,73 @@
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
     renderFacturen();
   }
+  /* De stand komt van de server (server/kern/facturatie/stand.js): lid, zaak en pdf zeggen
+     hetzelfde. Is er direct afgerekend (pin, vooraf, via de notaris), dan staat die betaalwijze
+     er en verder niets; een factuur van voor de betaalstand draagt niets, en dan staat er ook
+     niets. `kant` 'in' is een factuur die deze zaak zelf kreeg. */
+  function factStand(f, kant){
+    const s = f.stand; if (!s || s.direct) return '';
+    const met = (zin, bedrag) => zin.replace('{bedrag}', eur(bedrag)), tot = s.uiterlijk ? esc(s.uiterlijk) : '';
+    if (s.wat === 'betaald') return ' · '+T('fact.betaald','betaald');
+    if (s.wat === 'verrekend') return ' · '+T('fact.verrekend','verrekend met een creditnota');
+    if (s.wat === 'terug') return ' · '+met(kant === 'in' ? T('fact.terug.u','u krijgt nog {bedrag} terug') : T('fact.terug.klant','de klant krijgt nog {bedrag} terug'), s.bedrag)+
+      (tot?', '+T('fact.terug.tot','uiterlijk')+' '+tot:'');
+    return ' · '+(s.deels ? met(T('fact.opendeel','nog {bedrag} open'), s.bedrag) : T('fact.open','open'))+
+      (s.termijn ? ', '+met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn)+' '+tot : tot ? ', '+T('fact.uiterlijk','te betalen uiterlijk')+' '+tot : '')+
+      (s.voldaanGemeld ? ' · '+(kant === 'in' ? T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af') : T('fact.gemeld.koper','de koper meldt voldaan op {dag}')).replace('{dag}', esc(s.voldaanGemeld)) : '');
+  }
+  /* Alleen de verkoper weet of het geld binnen is, dus alleen bij een verstuurde factuur staat
+     een knop. Houdt Werk OS er een deelbetaling, afspraak of herinnering op bij, dan weigert
+     de gewone afboeking, en staat dat er in plaats van een knop die niets doet. Meldde de koper
+     dat hij heeft voldaan, dan kan de verkoper ook zeggen van niet: dan vervalt die melding. */
+  function factBetaalKnop(f, kant){
+    if (kant === 'in' || !actor().manager || !f.stand || f.stand.direct || f.stand.wat === 'verrekend') return '';
+    const knop = (naar, tekst) => ' <button class="obtn" data-factbetaald="'+f.id+'" data-naar="'+naar+'">'+tekst+'</button>';
+    const niet = () => knop('0', T('fact.tochniet','Toch niet betaald')), gemeld = f.stand.voldaanGemeld ? niet() : '';
+    if (f.historie) return ' <span class="ds">'+T('fact.werkos','De betaling hiervan houdt u bij in Werk OS.')+'</span>'+gemeld;
+    return f.stand.wat === 'betaald' ? niet() : knop('1', T('fact.isbetaald','Betaald'))+gemeld;
+  }
+  function factBetaalWire(el){
+    el.querySelectorAll('[data-factbetaald]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      const id = b.dataset.factbetaald, naar = b.dataset.naar === '1';
+      try { await API.call('/supplier/facturen/betaald', { id, betaald: naar }); factNet.add(id);
+        toast(naar ? T('fact.klaar','De factuur staat op betaald.') : T('fact.isopen','De factuur staat open.')); await laadFacturen();
+        // de lijst is opnieuw opgebouwd: wie met het toetsenbord werkt, staat weer op dezelfde factuur
+        const nieuw = $('#factWrap') && $('#factWrap').querySelector('[data-factbetaald="'+id+'"]'); if (nieuw) nieuw.focus(); }
+      catch(e){ b.disabled = false; toast(e.message); }
+    }));
+  }
   function factRij(f, kant){
     return '<div class="mitem"><div class="r1"><span class="nm">'+esc(f.nummer)+' · '+esc(kant==='in'?f.verkoper:f.koper)+'</span><span class="pr">'+geld(f.totaal)+'</span></div>'+
-      '<div class="ds">'+esc(f.datum)+' · '+T('fact.soort.'+f.soort, f.soort)+' · '+T('fact.btw','btw')+' '+geld(f.btwBedrag)+(f.methode?' · '+esc(f.methode):'')+'</div>'+
-      '<div class="h-mt35"><button class="obtn" data-factpdf="'+f.id+'" data-nr="'+escAttr(f.nummer)+'">PDF</button></div></div>';
+      '<div class="ds">'+esc(f.datum)+' · '+T('fact.soort.'+f.soort, f.soort)+' · '+T('fact.btw','btw')+' '+geld(f.btwBedrag)+(f.methode?' · '+esc(f.methode):'')+factStand(f, kant)+'</div>'+
+      '<div class="h-mt35"><button class="obtn" data-factpdf="'+f.id+'" data-nr="'+escAttr(f.nummer)+'">PDF</button>'+factBetaalKnop(f, kant)+'</div></div>';
+  }
+  /* Elke kassabon is een factuur, dus een factuur op rekening zakt binnen een dag onder de bonnen. Wat nog aandacht
+     vraagt (open, of geld terug) staat daarom altijd bovenaan, en wat hier net is afgeboekt blijft daar staan: een
+     vergissing is dan meteen te herstellen. De rest volgt, nieuwste eerst. `factTonen` overleeft een herbouw. */
+  const factTonen = { uit: 60, in: 60 }, factNet = new Set();
+  function factLijst(rijen, kant, telling){
+    const boven = f => factNet.has(f.id) || ['open','terug'].includes((f.stand || {}).wat);
+    const alle = rijen.filter(boven).concat(rijen.filter(f => !boven(f))), rest = alle.length - factTonen[kant], ouder = telling - alle.length;
+    return '<div data-factkant="'+kant+'">'+alle.slice(0, factTonen[kant]).map(f => factRij(f, kant)).join('')+'</div>'+
+      (rest > 0 ? '<button class="obtn h-mt50" data-factmeer="'+kant+'">'+T('fact.meer','Toon meer')+' ('+rest+')</button>'
+        : ouder > 0 ? '<div class="ds h-mt50">'+T('fact.ouder','Oudere facturen die hier niet staan: {n}.').replace('{n}', ouder)+'</div>' : '');
+  }
+  function factMeerWire(el){
+    el.querySelectorAll('[data-factmeer]').forEach(b => b.addEventListener('click', () => {
+      const kant = b.dataset.factmeer, eerste = factTonen[kant]; factTonen[kant] += 60; renderFacturen();
+      // wie met het toetsenbord werkt, gaat verder bij de eerste die erbij kwam
+      const rij = $('#factWrap').querySelectorAll('[data-factkant="'+kant+'"] [data-factpdf]')[eerste]; if (rij) rij.focus({ preventScroll: true });
+    }));
   }
   function renderFacturen(){
     const el = $('#factWrap'); if (!el) return;
     if (!fact){ el.innerHTML = '<div class="empty">…</div>'; laadFacturen(); return; }
     const canEdit = actor().manager, st = fact.stats || {};
+    // elk seintje van de server bouwt deze lijst opnieuw op: wie op een factuur staat, staat daar daarna weer
+    const op = el.contains(document.activeElement) ? document.activeElement.dataset : {}, soort = ['factbetaald','factmeer','factpdf'].find(k => op[k]);
+    const stondOp = soort ? '[data-'+soort+'="'+op[soort]+'"]' : null;
     let html = '';
     html += '<div class="card"><div class="s-1qcxkm">'+
       [[st.verkocht||0, T('fact.verkocht','verkoopfacturen')],[geld(st.omzet||0), T('fact.omzet','omzet')],[geld(st.btwAfdracht||0), T('fact.btwaf','btw')]]
@@ -4761,19 +4845,21 @@
 /* de AI-factuurtool */
     if (canEdit){
       html += '<div class="card"><div class="tt-h">'+T('fact.ai','AI-factuurtool')+'</div>'+
-        '<p class="sub h-mt30">'+T('fact.ai.sub','Vraag iets, of maak een factuur in gewone taal: "maak een factuur voor [codenaam], 3 uur advies a 90 euro".')+'</p>'+
+        '<p class="sub h-mt30">'+T('fact.ai.sub','Vraag iets, of maak een factuur in gewone taal: "maak een factuur voor [codenaam], 3 uur advies a 90 euro" (een prijs is inclusief btw).')+'</p>'+
         '<div id="factAiOut" class="h-mt50"></div>'+
         '<div class="s-1stuony"><input id="factAiIn" placeholder="'+T('fact.ai.ph','Vraag of opdracht...')+'" class="s-15cxk9r"><button class="obtn primary" id="factAiGo">'+T('fact.ai.go','Vraag')+'</button></div></div>';
     }
-    html += '<div class="card"><div class="tt-h">'+T('fact.uit','Verstuurde facturen')+' ('+(fact.verkocht||[]).length+')</div>'+
-      ((fact.verkocht||[]).length ? (fact.verkocht||[]).slice(0,60).map(f => factRij(f,'uit')).join('') : '<div class="ds h-mt50">'+T('fact.geenuit','Nog geen facturen. Bij elke kassaverkoop komt hier automatisch een factuur.')+'</div>')+'</div>';
-    if ((fact.gekocht||[]).length) html += '<div class="card"><div class="tt-h">'+T('fact.in','Ontvangen facturen')+' ('+fact.gekocht.length+')</div>'+
-      fact.gekocht.slice(0,60).map(f => factRij(f,'in')).join('')+'</div>';
+    html += '<div class="card"><div class="tt-h">'+T('fact.uit','Verstuurde facturen')+' ('+(st.verkocht||0)+')</div>'+
+      ((fact.verkocht||[]).length ? factLijst(fact.verkocht, 'uit', st.verkocht) : '<div class="ds h-mt50">'+T('fact.geenuit','Nog geen facturen. Bij elke kassaverkoop komt hier automatisch een factuur.')+'</div>')+'</div>';
+    if ((fact.gekocht||[]).length) html += '<div class="card"><div class="tt-h">'+T('fact.in','Ontvangen facturen')+' ('+st.gekocht+')</div>'+
+      factLijst(fact.gekocht, 'in', st.gekocht)+'</div>';
     el.innerHTML = html;
     // het laatste AI-antwoord terugzetten, zodat een tussentijdse herbouw (bijv.
     // door de sync-SSE van de nieuwe factuur) het niet wegveegt
     const outHerstel = $('#factAiOut'); if (outHerstel && factAiAntwoord) outHerstel.innerHTML = factAiAntwoord;
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
+    factBetaalWire(el); factMeerWire(el);
+    const weer = stondOp && el.querySelector(stondOp); if (weer) weer.focus({ preventScroll: true });
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;
         try { let r = await API.call('/supplier/facturen/ai', { opdracht });
@@ -9740,7 +9826,7 @@
         : '<div class="tt-compose h-mt50"><input id="rv-'+r.id+'" placeholder="'+T('rev2.ph','Schrijf een persoonlijke reactie...')+'">'+
           '<button class="obtn ghost" data-rvai="'+r.id+'"></button><button data-rvsend="'+r.id+'">'+T('team.send','Stuur')+'</button></div>')+
       '</div>').join('')
-      : '<div class="card softline">'+T('rev2.leeg','Nog geen reviews. Na elke afgeronde dienst kan de gast er een achterlaten.')+'</div>';
+      : '<div class="card softline">'+(rating ? T('rev2.weg','Er zijn geen beoordelingen meer te lezen; het cijfer telt nog mee.') : T('rev2.leeg','Nog geen reviews. Na elke afgeronde dienst kan de gast er een achterlaten.'))+'</div>';
     el.innerHTML = h;
     el.querySelectorAll('[data-rvai]').forEach(b => b.addEventListener('click', async () => {
       b.textContent = '…';
@@ -9989,7 +10075,7 @@
     source.addEventListener('alarm', e => { const d=JSON.parse(e.data); showAlarm(d); });
     source.addEventListener('rtc', e => { if (window.TeamCall) TeamCall.event(e); });
     source.addEventListener('dm', e => { if (window.CollegaChat) CollegaChat.event(e); });
-    source.addEventListener('sync', e => { refresh(); if (has('retail') && retailData) laadRetail(); if (has('retail') && wvRetail) laadWinkelvloer(); if (has('care') && zbLev) laadZorgbalieLev(); if (has('charter') && charters !== null) laadCharters(); if (paspoortData) laadPaspoort(); if (has('boerderij') && boer) laadBoerderij(); if (has('creator') && cr) laadCreator(); if (sw) laadSamenwerking(); if (fact) laadFacturen(); laadAgendaSup(); });
+    source.addEventListener('sync', e => { refresh(true); if (has('retail') && retailData) laadRetail(); if (has('retail') && wvRetail) laadWinkelvloer(); if (has('care') && zbLev) laadZorgbalieLev(); if (has('charter') && charters !== null) laadCharters(); if (paspoortData) laadPaspoort(); if (has('boerderij') && boer) laadBoerderij(); if (has('creator') && cr) laadCreator(); if (sw) laadSamenwerking(); if (fact) laadFacturen(); laadAgendaSup(); });
     // de keuken praat met de bediening: bon compleet op de pas -> belletje op
     // elk open scherm van de zaak (bedieningspost, kassa, kantoor)
     source.addEventListener('pas', e => {
@@ -10002,7 +10088,7 @@
       const n = JSON.parse(e.data); neemNotifs([n]);
       if ('Notification' in window && Notification.permission==='granted'){ try{ new Notification(n.title,{body:n.body,icon:'icon.svg',tag:n.id}); }catch(_){} }
       toast(n.title + ', ' + n.body);
-      refresh();
+      refresh(true);
     });
   }
 

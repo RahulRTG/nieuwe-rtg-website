@@ -6,7 +6,9 @@ module.exports = function koppelRoutetoegang(kern) {
   Object.assign(kern, require('./communicatietoegang')({ comm: () => kern.comm, commGast: () => kern.commGast }));
   Object.assign(kern, require('./salontoegang')({ salon: () => kern.salon,
     salonItemsVan: (...args) => kern.salonItemsVan(...args),
-    salonProfielCompleet: (...args) => kern.salonProfielCompleet(...args) }));
+    salonProfielCompleet: (...args) => kern.salonProfielCompleet(...args),
+    planning: require('../kern/salon/planning')(require('../db')),
+    legGeplandVast: require('../kern/salon/gepland')(require('../db')) }));
   Object.assign(kern, require('./codebewijstoegang')({
     cadeaukaart: () => kern.cadeaukaart,
     afhaalcode: () => kern.afhaalcode,
@@ -50,7 +52,7 @@ module.exports = function koppelRoutetoegang(kern) {
     // De interne kanaaladapter bindt aan de eigenaar; routes houden hun beperkte vensters.
     commGast: () => kern.commGast, comm: () => kern.comm, notify: () => kern.notify,
     bedrijf: () => (require('../config/werkos-vrijgave').open() ? kern.bedrijf : null), aansluiting: () => kern.aansluiting, rtmailTeam: () => kern.rtmailTeam,
-    mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save
+    mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save, accounts: () => kern.accounts
   }));
   Object.assign(kern, require('./servicetoegang')({
     serviceBevestiging: () => kern.serviceBevestiging,

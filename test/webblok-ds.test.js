@@ -28,6 +28,22 @@ test('alle bezoekerblokken houden tekst, basisbeelden en inerte knoppen zonder v
   assert.equal(vind(el, 'img'), undefined);
 });
 
+test('een adres in het huis is klikbaar in tekst en knop, zonder HTML te schrijven; een ander adres blijft tekst', () => {
+  /* De fixture weigert innerHTML voor de inhoud van een ander, dus dit bewijst ook dat de link uit losse knopen bestaat. */
+  const f = fixture(), hier = '/apps/mijnmall.html?postvan=KIKUNOI';
+  f.zet({ site: site(), zaak: { naam: 'Proefzaak' } });
+  const teken = b => alle(f.tekenBlok(schoon.schoonBlok(b), 'desktop'));
+  const tekst = '<b>Meld u aan</b> (' + hier + ') of kijk op https://elders.example' + hier;
+  const el = f.tekenBlok({ type: 'tekst', tekst }, 'desktop'), links = alle(el).filter(n => n.tagName === 'A');
+  assert.equal(el.textContent, tekst, 'er gaat geen teken verloren');
+  assert.deepEqual(links.map(n => [n.href, n.textContent]), [[hier, hier]]);
+  assert.equal(vind(el, 'b'), undefined);
+  for (const [href, tag] of [[hier, 'A'], ['https://elders.example' + hier, 'SPAN'], ['javascript:alert(1)', 'SPAN'], ['', 'SPAN']]) {
+    const knop = teken({ type: 'knop', tekst: 'Open', href }).find(n => n.classList.contains('b-knop'));
+    assert.equal(knop.tagName, tag, href); assert.equal(knop.href, tag === 'A' ? hier : undefined, href);
+  }
+});
+
 test('echte responsive varianten houden volgorde, zichtbaarheid en bestaande DOM binnen dezelfde versie', async () => {
   const s = site({ blokken: [
     { id: 'a', type: 'tekst', tekst: 'A', varianten: { telefoon: { tekst: 'A mobiel' } } },

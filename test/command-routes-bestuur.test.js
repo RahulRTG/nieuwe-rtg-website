@@ -322,7 +322,8 @@ test('12. de spoorroute rekent eerst voor en bouwt daarna lijst, teller, venster
   const veilig = async (res, werk) => { res.body = await werk(); };
   const spoor = {
     rekenVoor: async () => { await new Promise(r => setImmediate(r)); volgorde.push('voorgerekend'); },
-    recent: (n, f) => { volgorde.push('recent'); queueMicrotask(() => volgorde.push('lus vrij')); return [{ n, f }]; },
+    recent: (n, f) => { volgorde.push('recent'); queueMicrotask(() => volgorde.push('lus vrij'));
+      return [{ n, f, herzegeling: { regels: [{ nr: 1, oud: 'x', nieuw: 'y' }] } }]; }, // het bewijs voor het anker gaat niet mee
     aantal: () => { volgorde.push('aantal'); return 7; },
     venster: () => { volgorde.push('venster'); return 5; },
     controleer: () => { volgorde.push('controleer'); return { heel: true, regels: 5 }; }

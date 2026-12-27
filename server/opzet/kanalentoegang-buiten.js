@@ -6,7 +6,7 @@
    via kern/mall/aanvragen.js voorZaak -- de vrager op codenaam, zoals de Mall
    hem de zaak toont. Een goedgekeurde reactie gaat langs dezelfde `reageer`
    als de knop in de Mall. MARKT: kern/onderneming/kans.js voor het genre en de
-   plaats van de zaak; alleen aantallen. */
+   plaats van de zaak; alleen aantallen, en de zaak telt zichzelf niet als concurrent. */
 'use strict';
 
 module.exports = (bronnen) => {
@@ -20,8 +20,8 @@ module.exports = (bronnen) => {
     aanvragen(code) {
       const s = zaak(code), m = mall();
       if (!s || !m) return [];
-      return (m.voorZaak(s).aanvragen || []).slice(0, 100).map((a) => ({ id: a.id, van: a.van, wat: a.wat, plek: a.plek,
-        wanneer: a.wanneer, status: a.status, eigen: (a.reacties || []).some((r) => r.code === s.code && !r.ingetrokken) }));
+      return (m.voorZaak(s).aanvragen || []).map((a) => ({ id: a.id, van: a.van, wat: a.wat, plek: a.plek,
+        at: a.at, wanneer: a.wanneer, budget: a.budget, status: a.status, eigen: (a.reacties || []).some((r) => r.code === s.code && !r.ingetrokken) }));
     },
     async aanvraagReageer(code, id, tekst, actueel) {
       const s = zaak(code), m = mall();
@@ -38,7 +38,7 @@ module.exports = (bronnen) => {
       if (!s || !d) return { error: 'Deze zaak is niet gevonden.' };
       if (!s.type) return { error: 'De zaak heeft geen genre; zonder genre valt er niets te vergelijken.' };
       return require('../kern/onderneming/kans')({ db: d, ordersVanZaak: d.ordersVanZaak || (() => []),
-        boekingenVanZaak: d.boekingenVanZaak || (() => []) }).kansVerkenning(s.type, s.city);
+        boekingenVanZaak: d.boekingenVanZaak || (() => []) }).kansVerkenning(s.type, s.city, s.code);
     }
   };
 };

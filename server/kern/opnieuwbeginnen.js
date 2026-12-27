@@ -69,7 +69,7 @@ function maakOpnieuwBeginnen({ accounts, naOpheffen, herstelSmsDicht }) {
         {
           id: 'meenemen', wat: 'Uw verleden meenemen',
           ingangen: [
-            { route: '/api/privacy/export', scherm: '/apps/app.html', waar: 'Bedieningspaneel, Meldingen, onderaan: "Download mijn gegevens"', wat: 'uw hele dossier onder uw codenaam, als bestand' },
+            { route: '/api/privacy/export', scherm: '/apps/app.html', waar: 'Bedieningspaneel, Meldingen, onderaan: "Download mijn gegevens"', wat: 'uw dossier onder uw codenaam, als bestand; wat er nog niet in zit, staat erbij' },
             { scherm: '/apps/bewijsmap.html', wat: 'aantonen dat u aan een eis voldoet, zonder uw nummer te laten zien' },
             { scherm: '/apps/mijn-gegevens.html', wat: 'wat RTG van u weet, per gegeven' }
           ],

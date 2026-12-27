@@ -18,7 +18,7 @@
 
    En een eigen bezoek telt niet mee: een ondernemer die zijn eigen site
    nakijkt, hoort zijn eigen cijfers niet op te blazen. */
-module.exports = ({ store, save, leesOpslag = store }) => {
+module.exports = ({ store, kijk, save }) => {
   const DAGEN_MAX = 90;
   const vandaag = () => new Date().toISOString().slice(0, 10);
 
@@ -65,7 +65,7 @@ module.exports = ({ store, save, leesOpslag = store }) => {
      alleen kijkt, maakt niets aan. Een beschadigde rij wordt hier evenmin
      hersteld; dat doet rij() bij het eerstvolgende echte bezoek. */
   function lees(id) {
-    const p = leesOpslag().meting;
+    const p = kijk().meting;
     const r = p && typeof p === 'object' && Object.prototype.hasOwnProperty.call(p, id) ? p[id] : null;
     const heel = r && typeof r === 'object' ? r : {};
     return { paginas: heel.paginas && typeof heel.paginas === 'object' ? heel.paginas : {},
@@ -87,7 +87,7 @@ module.exports = ({ store, save, leesOpslag = store }) => {
   /* Het beeld voor RTG zelf: hoe staat het eigen web ervoor. Ook hier alleen
      tellingen -- sites en bezoeken, geen mensen. */
   function overzicht() {
-    const lijst = leesOpslag().lijst;
+    const lijst = kijk().lijst;
     const online = lijst.filter(d => d.online && d.adres);
     const bezoeken = lijst.reduce((n, d) => n + (d.bezoeken || 0), 0);
     return {
@@ -107,7 +107,7 @@ module.exports = ({ store, save, leesOpslag = store }) => {
      niets achter"), en de herstelproef zag het: /api/site/bewaar ->
      /api/site/verwijder stond daardoor op compensatie in plaats van exact. */
   function wis(id) {
-    const p = store().meting;
+    const p = kijk().meting;
     if (!p || typeof p !== 'object' || !Object.prototype.hasOwnProperty.call(p, id)) return;
     delete p[id];
   }

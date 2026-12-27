@@ -28,4 +28,28 @@ function commandHeel(lijst) {
   return true;
 }
 
-module.exports = { zonder, commandHash, commandHeel };
+/* EEN ACTOR ERUIT EN DE KETEN OPNIEUW GEZEGELD, voor `wisActor` in
+   kern/command/journaal.js. Geeft terug hoeveel regels het waren.
+
+   EEN HELE KETEN KOMT ER HEEL UIT, EN EEN BREUK BLIJFT PRECIES WAAR ZIJ WAS. Alleen
+   een regel die naar zijn voorganger wees, wijst daarna naar de nieuwe zegel van die
+   voorganger, en alleen een zegel die klopte wordt opnieuw gezet. Kreeg elke regel
+   een verse zegel, dan werd een regel van een ander die iemand had bijgesteld geldig
+   doordat een lid zijn gegevens liet verwijderen. */
+function wisUitKeten(lijst, wie, hash = commandHash) {
+  let geraakt = 0;
+  for (const r of lijst) if (r && r.actor === wie) geraakt++;
+  if (!geraakt) return 0;
+  let oud = lijst[0] ? lijst[0].vorig : null, nieuw = oud;
+  for (const r of lijst) {
+    if (!r) continue;
+    const zegel = r.zegel, klopte = hash(zonder(r, ['zegel'])) === zegel;
+    if (r.actor === wie) r.actor = 'gewist';
+    if (r.vorig === oud) r.vorig = nieuw;
+    if (klopte) r.zegel = hash(zonder(r, ['zegel']));
+    oud = zegel; nieuw = r.zegel;
+  }
+  return geraakt;
+}
+
+module.exports = { zonder, commandHash, commandHeel, wisUitKeten };

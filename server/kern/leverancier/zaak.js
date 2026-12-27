@@ -78,14 +78,16 @@ module.exports = (ctx) => {
     sseToSupplier(s.code, 'sync', { scope: 'rooms' });
   }
 
-  function salonNaarVolgers(s, tekst) {
+  function salonNaarVolgers(s, tekst, stapel) {
     /* Volgers krijgen een melding zodra hun zaak iets nieuws plaatst -- en dat
-       zijn BEKENDE leden, elk met een eigen sleutel. Hier stond `notify(tier)`
-       per pas van een volger, wat de melding aan ALLE leden van die pas gaf
-       (blocker 2). Een volger is een individu: notify op zijn sleutel. */
+       zijn BEKENDE leden: notify op hun eigen sleutel, nooit op hun pas, want dan
+       krijgt iedereen met die pas hem (blocker 2). `stapel` verzamelt ze voor de
+       PR-klok (notify.stapel). */
     const volgers = (s.salon && s.salon.volgers) || [];
     for (const k of volgers) {
-      notify(k, { icon: '✦', title: 'De Salon · ' + s.name, body: String(tekst).slice(0, 90), scope: 'salon' });
+      const n = { icon: '✦', title: 'De Salon · ' + s.name, body: String(tekst).slice(0, 90), scope: 'salon' };
+      if (stapel) { stapel.push([k, n]); continue; }
+      notify(k, n);
       sseToCustomer(k, 'sync', { scope: 'salon' });
     }
   }

@@ -32,8 +32,11 @@
 const RV = require('./rechtsvorm');
 const FASE = require('./fase');
 
-module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boekingenVanZaak, aanmeldingen, ondernemerpoort, staffLijst, anthropic, magAi, codenaamVan, tierVan, keyVanCodenaam, lidstandVan, bankAfschrift }) => {
+module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boekingenVanZaak, aanmeldingen, ondernemerpoort, staffLijst, anthropic, magAi, codenaamVan, tierVan, keyVanCodenaam, lidstandVan, bankAfschrift, entiteitVind, beheertZaak }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/onderneming', bezit: { ondernemingen: 'lijst' } });
+
+  /* Of de zaak NU nog bij de eigenaar hoort, vraagt iedereen aan ./zaakband.js. */
+  const band = require('./zaakband')({ findSupplier, beheertZaak });
 
   /* De verkenningslaag: intake -> kansverkenning -> simulatie -> stress test ->
      ondernemingsplan. Vier modules die op elkaar leunen in precies die
@@ -42,28 +45,28 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
      10 kB van het modulebeleid, en dat is de goede naad: daar de
      gereedschapskist, hier het object zelf. */
   const { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie, gb } =
-    require('./lagen')({ db, save, schoon, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, bankAfschrift });
+    require('./lagen')({ db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, bankAfschrift, entiteitVind });
 
-  const bak = () => {
-    return eigen.bak('ondernemingen');
-  };
+  // twee toegangen (../eigencollectie.js): bak() legt de lijst aan en is om te schrijven
+  const bak = () => eigen.bak('ondernemingen');
+  const kijk = () => eigen.kijk('ondernemingen');
   const nu = () => new Date().toISOString();
   const scho = (v, n) => schoon(v, n);
 
-  const vind = (id) => bak().find(o => o.id === id) || null;
-  const vanEigenaar = (key) => bak().filter(o => o.eigenaar === key);
-  const vanZaak = (code) => bak().find(o => o.supplierCode === code) || null;
+  const vind = (id) => kijk().find(o => o.id === id) || null;
+  const vanEigenaar = (key) => kijk().filter(o => o.eigenaar === key);
+  const vanZaak = (code) => band.bijZaak(kijk(), code);
 
   /* De catalogus-wensen (./catalogus.js): wat een ondernemer bij de onboarding
      vroeg, en wat het kantoor ermee deed. Codenaam en niet de echte naam; het
      besluit maakt nadrukkelijk geen zaak -- die weg blijft ./aanvraag.js. */
-  const cat = require('./catalogus')({ bak, save, nu, scho, codenaamVan, tierVan });
+  const cat = require('./catalogus')({ kijk, save, nu, scho, codenaamVan, tierVan });
 
   /* Het leesdeel (feiten + beeld) staat in ./beeld.js: dit bestand ging over
      de 10 kB-grens, en dat is de natuurlijke naad -- hier de levensloop van het
      object, daar het lezen ervan. */
   const { ondernemingNaam, ondernemingFeiten, ondernemingCaps, ondernemingBeeld } =
-    require('./beeld')({ db, findSupplier, ordersVanZaak, boekingenVanZaak, vanEigenaar });
+    require('./beeld')({ db, band, ordersVanZaak, boekingenVanZaak, vanEigenaar });
 
   /* DE ZAAKKANT (./zaakkant.js): de onderneming zoals de WERKVLOER haar mag
      kennen -- ./beeld.js gaat over WAT zij is, dat over wat ervan de brug over
@@ -80,7 +83,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
      ./levensloop.js -- dit bestand ging over de 10 kB van het modulebeleid, en
      de naad loopt langs de vraag wie er SCHRIJFT. */
   const { ondernemingNieuw, ondernemingRechtsvorm, ondernemingKoppel, ondernemingIngeschreven } =
-    require('./levensloop')({ bak, vanZaak, findSupplier, crypto, scho, save, nu,
+    require('./levensloop')({ bak, band, findSupplier, crypto, scho, save, nu,
       ondernemingBeeld, ondernemingNaam, aanmeldingen });
 
   /* De overgang naar een echte zaak staat in ./aanvraag.js -- dit bestand ging
@@ -88,14 +91,14 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
      aanmeldingsstroom, zodat er geen tweede deur ontstaat naast de deur waar
      een mens voor staat. */
   const { ondernemingAanvraag, ondernemingAanvraagStand } = require('./aanvraag')({
-    save, scho, aanmeldingen, oprichtingsproject: opr.oprichtingsproject,
+    save, scho, band, aanmeldingen, oprichtingsproject: opr.oprichtingsproject,
     ondernemingNaam, ondernemingKoppel, provisioningStand: regie.provisioningStand });
 
   const { ondernemingVerkenning } = require("./verkenning")({ kans, sim, stress, plan, ondernemingBeeld });
 
   const draaiend = require('./draaiend')(
     { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst, regie, wrv, boek, opr, mp, gb },
-    { save, ondernemingBeeld, ondernemingVerkenning });
+    { save, band, ondernemingBeeld, ondernemingVerkenning });
 
   return Object.assign({
     /* Het levende register: Nederland en het buitenland samen. Bewust de
@@ -109,10 +112,11 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
     ondernemingVind: vind,
     ondernemingVanEigenaar: vanEigenaar,
     ondernemingVanZaak: vanZaak,
+    ondernemingZaak: band.zaakVan,
     ondernemingNaam,
     ondernemingFeiten,
     ondernemingBeeld,
-    ondernemingAchterZaak,
+    ondernemingAchterZaak: band.eenmaal(ondernemingAchterZaak),
     ondernemingNieuw,
     ondernemingRechtsvorm,
     ondernemingKoppel,
@@ -133,7 +137,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
        crediteuren, contracten): zonder een te zetten moment is dat scherm niet
        te toetsen, en een klok die je niet kunt zetten is een klok die je niet
        kunt toetsen. In productie geeft niemand hem mee en geldt gewoon nu. */
-    ondernemingDagbeeld: (o, nu) => {
+    ondernemingDagbeeld: band.eenmaal((o, nu) => {
       const t = Number.isFinite(nu) ? nu : Date.now();
       const vandaag = new Date(t).toISOString().slice(0, 10);
       /* De drie geldbeelden worden EEN keer gemaakt en daarna doorgegeven aan
@@ -145,7 +149,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
         opr.oprichtingsproject(o), ek.eersteKlant(o), mp.ondernemingMallProfiel(o),
         rel.relaties(o, t), d, c, con.contracten(o, vandaag), b, kas.kas(o, d, c, b, t), cp, wrv.werving(o, cp, t),
         pij.pijplijn(o, t), bst.bestuur(o), vrd.voorraad(o), klu.klussen(o, t), tgn.toegang(o, t));
-    },
+    }),
     ondernemingEersteKlant: ek.eersteKlant,
     ondernemingMallProfiel: mp.ondernemingMallProfiel,
     /* De ingangen van een bedrijf dat AL DRAAIT staan in ./draaiend.js -- dit

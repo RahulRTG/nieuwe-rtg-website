@@ -47,7 +47,9 @@ module.exports = (ctx) => {
   koppelConcernDeel(require('./tijd')(k));
   koppelConcernDeel(require('./duiding')(k));
   koppelConcernDeel(require('./entiteit')(k));
-  koppelConcernDeel(require('./vestiging')(k));
+  /* De vraag "is dit account NU beheerder van die zaak" gaat ALLEEN naar de vestiging:
+     daar hangt een zaak aan een eigenaar (./vestigingzaak.js). De rest leest haar antwoord. */
+  koppelConcernDeel(require('./vestiging')(Object.assign({}, k, { beheertZaak: ctx.beheertZaak })));
   koppelConcernDeel(require('./graaf')(k));
   /* codenaamVan gaat ALLEEN naar het dienstverband: daar leest hij een
      ledensleutel ook als codenaam (zie `wie()` in ./employment.js). */
@@ -63,7 +65,7 @@ module.exports = (ctx) => {
   /* Document Intelligence en Discovery komen als LAATSTE: zij lezen alles wat
      hierboven staat en schrijven via entiteitNieuw/tijdZet. Andersom zou een
      halve context krijgen -- en dan valt de bevestiging stil in het niets. */
-  koppelConcernDeel(require('./voorstel')(Object.assign(k, { ondernemingVind: ctx.ondernemingVind })));
+  koppelConcernDeel(require('./voorstel')(Object.assign(k, { ondernemingVind: ctx.ondernemingVind, ondernemingZaak: ctx.ondernemingZaak })));
 
   /* ---- de twee samenvattingen ----
 
@@ -85,7 +87,7 @@ module.exports = (ctx) => {
       for (const v of k.vestigingAlleVanEntiteit(e.id)) {
         if (v.gesloten) continue;
         vestigingen++;
-        units += (v.units || []).length;
+        units += k.vestigingZaken(v).length;
       }
       for (const m of k.employmentVanEntiteit(e.id, false)) {
         if (m.telt) mensen++;
@@ -137,7 +139,9 @@ module.exports = (ctx) => {
   }
 
   /* Alles wat aan een entiteit hangt -- de vraag die entiteitVerwijder() stelt
-     voordat hij iets weggooit. */
+     voordat hij iets weggooit. `wat` is wat er in deze laag aan hangt, `eerst` wat
+     er bij de bank en in het Werk OS eerst moet gebeuren (./buiten.js). */
+  const buiten = require('./buiten')(ctx);
   function hangtAan(entiteitId) {
     const v = k.vestigingAlleVanEntiteit(entiteitId);
     const e = k.employmentVanEntiteit(entiteitId, true);
@@ -146,11 +150,13 @@ module.exports = (ctx) => {
     if (v.length) wat.push(v.length + ' vestiging(en)');
     if (e.length) wat.push(e.length + ' dienstverband(en)');
     if (u.length) wat.push(u.length + ' openstaande uitnodiging(en)');
-    return wat.length ? wat.join(', ') : null;
+    const eerst = buiten.eerst(entiteitId);
+    return wat.length || eerst.length ? { wat: wat.join(', ') || null, eerst } : null;
   }
 
   // De zakelijke betaalstap leest tekengrenzen en bestuur uit dezelfde
   // collectietransactie als haar werkruimte. Opslag en beleid blijven hier.
   const metBetaalBeleid = (wortel, werk) => opslag.onder(wortel, werk);
-  return Object.assign(api, { concernOverzicht, werkOverzicht, concernHangtAan: hangtAan, metBetaalBeleid });
+  return Object.assign(api, { concernOverzicht, werkOverzicht, concernHangtAan: hangtAan, metBetaalBeleid,
+    concernWerkruimtes: buiten.werkruimtes, concernWerkruimteLos: buiten.los });
 };

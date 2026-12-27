@@ -118,9 +118,13 @@ test('andermans entiteit is niet te lezen en niet te wijzigen', async () => {
       assert.equal(r.status, 404, pad + ' liet een vreemde binnen: ' + JSON.stringify(r.body));
     }
     for (const pad of ['/api/concern/vestiging/nieuw', '/api/concern/entiteit/registratie',
-      '/api/concern/uitnodigen', '/api/concern/mens/nieuw', '/api/concern/entiteit/verwijder']) {
-      const r = await post(base, pad, { entiteit: ent, naam: 'Kaap', nummer: '123', rol: 'directie', persoon: 'x' }, b);
+      '/api/concern/uitnodigen', '/api/concern/mens/nieuw', '/api/concern/entiteit/verwijder',
+      '/api/concern/entiteit/werkruimte/los']) {
+      const r = await post(base, pad, { entiteit: ent, naam: 'Kaap', nummer: '123', rol: 'directie', persoon: 'x', werkruimte: 'W' }, b);
       assert.equal(r.status, 404, pad + ' liet een vreemde schrijven: ' + JSON.stringify(r.body));
+      /* 404 alleen bewijst het niet: "deze werkruimte hangt niet aan uw entiteit" is er
+         ook een, en die zou zeggen dat hij de entiteit al wel binnen was. */
+      assert.equal(r.body.error, 'Deze entiteit staat niet op uw naam.', pad);
     }
 
     // en de eigenaar zelf komt er wel gewoon in

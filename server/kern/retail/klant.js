@@ -3,7 +3,9 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
-    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad } = ctx;
+    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad, lidWeg } = ctx;
+  /* Het dossier van een gewist lid komt niet terug doordat het nog open stond (../lidweg.js). */
+  const GEEN_KLANT = { status: 404, error: 'Deze klant is er niet meer.' };
   function klantRec(s, key) {
     if (!s.klanten) s.klanten = {};
     if (!s.klanten[key]) s.klanten[key] = { maten: {}, voorkeuren: '', wishlist: [], notities: [], historie: [], sinds: nu() };
@@ -23,6 +25,7 @@ module.exports = (ctx) => {
     };
   }
   function zetKlantMaten(s, key, maten, voorkeuren) {
+    if (lidWeg(key)) return GEEN_KLANT;
     const rec = klantRec(s, key);
     if (maten && typeof maten === 'object') for (const [k, v] of Object.entries(maten)) rec.maten[schoon(k, 20)] = schoon(v, 12);
     if (voorkeuren != null) rec.voorkeuren = schoon(voorkeuren, 300);
@@ -32,6 +35,7 @@ module.exports = (ctx) => {
   function voegKlantnotitie(s, key, tekst, door) {
     const t = schoon(tekst, 300);
     if (!t) return { status: 400, error: 'Lege notitie.' };
+    if (lidWeg(key)) return GEEN_KLANT;
     const rec = klantRec(s, key);
     rec.notities.push({ tekst: t, door: schoon(door, 60) || 'Team', at: nu() });
     rec.notities = rec.notities.slice(-40);
@@ -56,6 +60,7 @@ module.exports = (ctx) => {
   function legApart(s, key, vsku, door) {
     const hit = variantVan(s, vsku);
     if (!hit) return { status: 404, error: 'Variant niet gevonden.' };
+    if (lidWeg(key)) return GEEN_KLANT;
     if (hit.variant.voorraad < 1) return { status: 409, error: 'Deze maat is niet op voorraad.' };
     hit.variant.voorraad -= 1; // gereserveerd = uit de vrije verkoop
     const rec = {
@@ -108,6 +113,7 @@ module.exports = (ctx) => {
     const ids = (Array.isArray(body.artikelIds) ? body.artikelIds : []).slice(0, 12);
     const items = ids.map(aid => { const a = artikelVan(s, aid); return a ? { id: a.id, naam: a.naam, price: a.price, foto: a.foto } : null; }).filter(Boolean);
     if (!items.length) return { status: 400, error: 'Kies minstens een artikel.' };
+    if (lidWeg(key)) return GEEN_KLANT;
     const rec = {
       id: id(), supplierCode: s.code, supplierName: s.name, key,
       van: schoon(van, 60) || 'Uw stylist', titel: schoon(body.titel, 80) || 'Een selectie voor u',

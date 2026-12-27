@@ -116,7 +116,11 @@ module.exports = ({ db, save, schoon, crypto }) => {
     return { ok: true, gestopt: g.naam };
   }
 
-  return { gewoontenVan, gewoonteMaak, gewoonteTik, gewoonteReeks, gewoonteStop };
+  /* Voor "verwijder mijn gegevens" (kern/vergeten/eigenladen.js). Ook wat hij eerder stopte:
+     zo'n rij blijft met status 'weg' staan. */
+  const gewoontenVergeet = key => eigen.ruim('gewoonten', g => g.key === key);
+
+  return { gewoontenVan, gewoonteMaak, gewoonteTik, gewoonteReeks, gewoonteStop, gewoontenVergeet };
 };
 
 module.exports.reeksVan = reeksVan;

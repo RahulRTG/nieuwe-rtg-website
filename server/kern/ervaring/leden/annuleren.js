@@ -100,18 +100,19 @@ module.exports = (ctx) => {
   /* De wachtlijst woont sinds 13 september in ./wachtlijst.js. De band blijft:
      een geannuleerde plek bericht de eerste op de lijst, dus annuleerItem roept
      meldWachtlijst() aan. Naar buiten toe verandert er niets -- de aanroepers
-     krijgen dezelfde vijf namen uit dezelfde tas. */
+     krijgen dezelfde namen uit dezelfde tas. */
   const wachtlijstOpslag = {
     lees() {
       if (!Array.isArray(db.data.wachtlijsten)) db.data.wachtlijsten = [];
       return db.data.wachtlijsten;
     },
+    kijk: () => db.data.wachtlijsten || [], // lezen zonder aan te leggen
     vervang(lijst) { db.data.wachtlijsten = lijst; }
   };
   const wachtlijst = require('./wachtlijst')(Object.assign({}, ctx, { wachtlijstOpslag }));
-  const { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer } = wachtlijst;
+  const { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet } = wachtlijst;
 
   const annuleerBoeking = require('./boeking-annuleren')({ ...ctx, meldWachtlijst });
 
-  return { annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer };
+  return { annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
 };

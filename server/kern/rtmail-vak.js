@@ -24,13 +24,14 @@
    mailsysteem waarin "weg" soms echt weg is en soms niet, is bij een juridisch
    onderzoek onbruikbaar. */
 const adresLaag = require('./rtmail-adres');
+const MASSA = require('./rtmail-massa');
 
 const MAPPEN = ['in', 'archief', 'prullenbak'];
 const MAX_LABELS = 12;
 
 module.exports = ({ db, save, rtmail }) => {
   const opslag = require('./rtmail-opslag')({ db, save });
-  const store = opslag.postvak; // beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
+  const store = opslag.kijk; // lezen: schept niets, en beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
   const bus = (adres) => {
     const o = adresLaag.ontleed(adres);
     return o.binnenshuis ? String(o.lokaal || '').replace(/[.-]/g, '') : String(o.adres || '');
@@ -62,10 +63,9 @@ module.exports = ({ db, save, rtmail }) => {
   const sluimertNog = (v, nu) => !!(v && v.sluimert && v.sluimert > nu);
 
   /* Mag dit adres bij dit bericht? Ontvanger EN afzender mogen erbij -- de een
-     voor zijn postvak, de ander voor zijn verzonden map. Iemand anders nooit. */
-  function mijn(m, adres) {
-    return adresLaag.zelfdeBus(m.naar, adres) || adresLaag.zelfdeBus(m.van, adres);
-  }
+     voor zijn postvak, de ander voor zijn verzonden map. Iemand anders nooit.
+     Massapost hoort alleen bij de ontvanger (./rtmail-massa.js). */
+  const mijn = (m, adres) => MASSA.inPostvak(m, adres);
   function zoekBericht(id, adres) {
     const m = store().berichten.find(x => x.id === id);
     if (!m) return { error: 'Dit bericht bestaat niet.' };

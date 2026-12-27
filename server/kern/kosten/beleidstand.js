@@ -14,20 +14,16 @@
 const { BELEID, STANDEN, VAST } = require('./beleidkaart');
 
 module.exports = (ctx) => {
-  const { d, save, nu } = ctx;
+  const { save, nu } = ctx;
 
-  function overschrijvingen() {
-    const k = d();
-    if (!k.beleid || typeof k.beleid !== 'object') k.beleid = {};
-    return k.beleid;
-  }
+  const overschrijvingen = require('../eigenvak')(ctx, 'beleid');
   const standVan = (pas) => {
-    const o = overschrijvingen()[pas];
+    const o = overschrijvingen.kijk()[pas];
     return (o && o.stand) || (BELEID[pas] || BELEID.gratis).stand;
   };
 
   const beleid = () => Object.keys(BELEID).map(pas => {
-    const o = overschrijvingen()[pas];
+    const o = overschrijvingen.kijk()[pas];
     return Object.assign({ pas }, BELEID[pas], {
       stand: standVan(pas), bestaatNog: BELEID[pas].bestaatNog !== false,
       vast: !!VAST[pas], waaromVast: VAST[pas] || null,
@@ -47,7 +43,7 @@ module.exports = (ctx) => {
     if (r.length < 8) return { status: 400, error: 'Noem de reden; een pas die opeens verbruik doorbelast verandert de rekening van elk lid erop.' };
     const naam = String(wie || '').trim().slice(0, 80);
     if (!naam) return { status: 400, error: 'Zonder wie gebeurt dit niet.' };
-    overschrijvingen()[p] = { stand: String(stand), reden: r, op: nu(), door: naam };
+    overschrijvingen.bak()[p] = { stand: String(stand), reden: r, op: nu(), door: naam };
     save();
     return { status: 200, ok: true, beleid: beleid().find(b => b.pas === p) };
   }

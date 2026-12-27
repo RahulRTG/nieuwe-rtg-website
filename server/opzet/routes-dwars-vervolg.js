@@ -23,7 +23,11 @@ module.exports = function hangDwarseRoutersVervolgOp(grens) {
   /* Het RTG Werk OS: de werkplek van een hele organisatie (server/bedrijf/).
      Staat naast werkplek.js en niet erin: dat is het beeld van RTG en RTF zelf,
      dit is een werkruimte die ook aan een andere organisatie te geven is. */
-  require('../routes/bedrijf')(grens('bedrijf'));
+  const werkos = grens('bedrijf');
+  require('../routes/bedrijf')(werkos);
+  /* Een router krijgt geen bewerkCollectie; deze ene haak wel. Zonder haar staat een
+     betaalstart op PostgreSQL pas vast nadat de bank de opdracht al heeft. */
+  werkos.bedrijf.hangEigenCommit(require('../db').bewerkCollectie);
   /* De Tenant Control Plane (kern/tenant/): welke org IS de klant, welk merk
      draagt zij, en hoe komt een groep van haar identiteitsprovider terecht bij
      een rol in haar werkruimte. Staat NA bedrijf, want de runtime-routes

@@ -144,5 +144,6 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  return { offerteBewerk: require('./offertepoort')(ctx), offerteUitAanvraag, offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek };
+  return { offerteBewerk: require('./offertepoort')(ctx), offerteUitAanvraag, offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek,
+    offertesVergeet: require('./vergeten').offertes({ eigen, boekingenVanZaak: ctx.boekingenVanZaak }) };
 };

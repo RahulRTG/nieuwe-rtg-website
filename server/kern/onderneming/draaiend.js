@@ -12,9 +12,13 @@
 'use strict';
 
 module.exports = (L, hulp) => {
-  const { save, ondernemingBeeld, ondernemingVerkenning } = hulp;
+  const { save, band, ondernemingBeeld, ondernemingVerkenning } = hulp;
   const { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst,
     regie, wrv, boek, opr, mp, gb } = L;
+  /* `eenmaal` om elke ingang die meer lagen samenvoegt: hoort de zaak nog bij
+     deze eigenaar, is dan een vraag en geen drie. Wie IN de zaak schrijft, loopt
+     langs `metZaak` of `tenzijVerbroken` (./zaakband.js). */
+  const { eenmaal, metZaak, tenzijVerbroken } = band;
 
   return {
     ...gb,
@@ -23,15 +27,15 @@ module.exports = (L, hulp) => {
     ondernemingCrediteuren: cred.crediteuren,
     ondernemingContracten: con.contracten,
     ondernemingBelasting: bel.belasting,
-    ondernemingKas: (o, nu, dagen) => {
+    ondernemingKas: eenmaal((o, nu, dagen) => {
       const t = Number.isFinite(nu) ? nu : Date.now();
       return kas.kas(o, deb.debiteuren(o, t), cred.crediteuren(o, t), bel.belasting(o, t), t, dagen);
-    },
-    ondernemingKasSaldo: kas.kasSaldoZet,
-    ondernemingKas13Weken: (o, nu) => {
+    }),
+    ondernemingKasSaldo: tenzijVerbroken(kas.kasSaldoZet),
+    ondernemingKas13Weken: eenmaal((o, nu) => {
       const t = Number.isFinite(nu) ? nu : Date.now();
       return kas.kas13Weken(o, deb.debiteuren(o, t), cred.crediteuren(o, t), bel.belasting(o, t), t);
-    },
+    }),
     ondernemingCapaciteit: cap.capaciteit,
     ondernemingPijplijn: pij.pijplijn,
     ondernemingVoorraad: vrd.voorraad,
@@ -41,12 +45,12 @@ module.exports = (L, hulp) => {
     /* De AI krijgt de feiten MEE en haalt ze niet zelf op: de verkenning en het
        mallprofiel worden hier al gemaakt, en twee keer ophalen kan twee
        antwoorden geven op dezelfde vraag. */
-    ondernemingOntwerp: (req, o, opdracht, vraag) => {
+    ondernemingOntwerp: eenmaal((req, o, opdracht, vraag) => {
       const feiten = opdracht === 'mall'
         ? ontw.feitenVanMall(o, mp.ondernemingMallProfiel(o), ondernemingBeeld(o))
         : ontw.feitenVanOntwerp(o, ondernemingVerkenning(o));
       return ontw.ontwerp(req, opdracht, vraag, feiten);
-    },
+    }),
     ondernemingBestuur: bst.bestuur,
     ondernemingBestuurderZet: bst.bestuurderZet,
     ondernemingBestuurderAf: bst.bestuurderAf,
@@ -57,12 +61,12 @@ module.exports = (L, hulp) => {
     ondernemingProvisioningZet: regie.provisioningZet,
     ondernemingBijdrageZet: regie.bijdrageZet,
     ondernemingBijdrageOver: regie.bijdrageOver,
-    ondernemingWerving: (o, nu) => {
+    ondernemingWerving: eenmaal((o, nu) => {
       const t = Number.isFinite(nu) ? nu : Date.now();
       return wrv.werving(o, cap.capaciteit(o, t), t);
-    },
-    ondernemingWerkruimte: (o, code) => con.ondernemingWerkruimte(o, code, save),
-    ondernemingKlantNotitie: boek.klantNotitie,
+    }),
+    ondernemingWerkruimte: (o, code, vandaag) => con.ondernemingWerkruimte(o, code, save, vandaag),
+    ondernemingKlantNotitie: metZaak((zaak, body) => boek.klantNotitie(zaak.code, body)),
     ondernemingOprichting: opr.oprichtingsproject,
     ondernemingOprichtingZet: opr.oprichtingZet,
   };

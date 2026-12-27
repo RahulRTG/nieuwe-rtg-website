@@ -160,6 +160,25 @@ test('6. valt de groep weg, dan valt de rol weg -- en het handwerk blijft staan'
   assert.ok(l.sessieEpoch >= 1 && !(l.sessies || []).length, 'en elke sessie is ingetrokken (epoch omhoog)');
 });
 
+test('6b. dezelfde groep bij een volgende inlog is geen nieuw begin, een groep die wegviel wel', () => {
+  /* Aan dat begin hangt of een keuze van dit lid nog geldt (bedrijf/rollen-beleid.js
+     `keuzeGeldt`) en of een goedkeuring nog staat (bedrijf/uitgave-bewaking.js): schoof
+     het bij elke inlog op, dan verviel er elke ochtend iets zonder dat er iets veranderde. */
+  const { register, brug, werkruimte } = opzet(), w = werkruimte('W1', 'Haarlem');
+  register.zet({ org: 'O-A', naam: 'Groep A' });
+  register.bind('O-A', 'werkruimte', 'W1', true);
+  register.haal('O-A').groepen.push({ groep: 'G', werkruimte: 'W1', rol: 'directie' });
+  const rol = () => Object.values(w.leden)[0].rollen.find((r) => r.id === 'directie');
+  brug.uitClaims('O-A', ['G'], 'user-7', 'Imran');
+  rol().at = '2026-01-05T08:00:00.000Z';
+  brug.uitClaims('O-A', ['G'], 'user-7', 'Imran');
+  assert.equal(rol().at, '2026-01-05T08:00:00.000Z', 'een gewone inlog laat het begin staan');
+  brug.uitClaims('O-A', [], 'user-7', 'Imran');
+  assert.equal(rol(), undefined);
+  brug.uitClaims('O-A', ['G'], 'user-7', 'Imran');
+  assert.ok(rol().at > '2026-12-01', 'na een onderbreking begint de rol opnieuw');
+});
+
 test('7. een IdP herstelt geen ontslag', () => {
   const { register, brug, werkruimte } = opzet();
   const w = werkruimte('W1', 'Haarlem');

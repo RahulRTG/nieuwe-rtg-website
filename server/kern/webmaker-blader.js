@@ -2,16 +2,16 @@
    gepubliceerde sites. Staat apart van webmaker.js omdat dit ander werk is
    dan bouwen: hier wordt niets veranderd behalve de bezoekteller, en alles
    wat naar buiten gaat is al online gezet door zijn maker. */
-module.exports = ({ store, save, slug, publiek, rijp, meting, vindbaar }) => {
+module.exports = ({ kijk, save, slug, publiek, rijp, meting, vindbaar }) => {
   function gids() {
-    return store().lijst.filter(d => d.online && d.adres)
+    return kijk().lijst.filter(d => d.online && d.adres)
       .sort((a, b) => (b.bezoeken || 0) - (a.bezoeken || 0))
       .slice(0, 200)
       .map(d => ({ adres: d.adres, titel: d.titel, bezoeken: d.bezoeken || 0, blokken: (d.blokken || []).length, zaak: !!d.zaakCode }));
   }
   // het online adres van de site van een zaak (voor zoeken en de actiebalk)
   function adresVanZaak(code) {
-    const d = store().lijst.find(x => x.zaakCode === code && x.online && x.adres);
+    const d = kijk().lijst.find(x => x.zaakCode === code && x.online && x.adres);
     return d ? d.adres : '';
   }
   /* ZOEKEN over de online sites (MARKETING.md par. 3.5). Alleen wat toch al in
@@ -34,7 +34,7 @@ module.exports = ({ store, save, slug, publiek, rijp, meting, vindbaar }) => {
     const termen = z.split(' ').filter(t => t.length >= 2);
     if (!termen.length) return [];
     const uit = [];
-    for (const d of store().lijst) {
+    for (const d of kijk().lijst) {
       if (!d.online || !d.adres) continue;
       const titel = (d.titel || '').toLowerCase();
       const v = vindbaar ? vindbaar.van(d.id) : null;
@@ -62,24 +62,24 @@ module.exports = ({ store, save, slug, publiek, rijp, meting, vindbaar }) => {
   // welke zaak hoort bij een online adres (voor het formulier: wie ontvangt)
   function zaakVanAdres(adresIn) {
     const a = slug(adresIn);
-    const d = store().lijst.find(x => x.adres === a && x.online);
+    const d = kijk().lijst.find(x => x.adres === a && x.online);
     return d ? (d.zaakCode || '') : '';
   }
   // welke site staat er op dit adres (voor de formulierteller)
   function idVanAdres(adresIn) {
     const a = slug(adresIn);
-    const d = store().lijst.find(x => x.adres === a && x.online);
+    const d = kijk().lijst.find(x => x.adres === a && x.online);
     return d ? d.id : '';
   }
   // wiens site staat er op dit adres (voor de persoon-balk en het formulier)
   function eigenaarVanAdres(adresIn) {
     const a = slug(adresIn);
-    const d = store().lijst.find(x => x.adres === a && x.online);
+    const d = kijk().lijst.find(x => x.adres === a && x.online);
     return d ? (d.eigenaar || '') : '';
   }
   function open(adresIn, pad, bezoeker) {
     const a = slug(adresIn);
-    const d = store().lijst.find(x => x.adres === a && x.online);
+    const d = kijk().lijst.find(x => x.adres === a && x.online);
     if (!d) return { error: 'Geen RTG-site op dit adres.', status: 404 };
     /* Stond er een publicatie gepland en is dat moment geweest, dan gaat hij
        NU naar buiten -- voordat deze bezoeker de oude stand te zien krijgt.

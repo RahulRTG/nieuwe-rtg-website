@@ -14,7 +14,7 @@
    - PLANNEN KAN ALLEEN VOOR EEN SITE DIE AL ONLINE IS. Online gaan is een
      eigen besluit (met een adres erbij); dat hoort niet per ongeluk vannacht
      te gebeuren omdat iemand een moment invulde. */
-module.exports = ({ store, save, bevries, spoor }) => {
+module.exports = ({ kijk, save, bevries, spoor }) => {
   const TIK_MS = 30000;
 
   function geldigMoment(v) {
@@ -60,7 +60,7 @@ module.exports = ({ store, save, bevries, spoor }) => {
      BEZOEKER is en niet aan de klok van deze server. */
   function veeg() {
     let anders = false;
-    for (const d of store().lijst) if (rijp(d)) anders = true;
+    for (const d of kijk().lijst) if (rijp(d)) anders = true;
     if (anders) save();
   }
 

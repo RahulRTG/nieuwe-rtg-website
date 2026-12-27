@@ -14,6 +14,7 @@
   <link href="/shared/rtg-uniform.css" rel="stylesheet">
 <link href="/shared/rtg-ui.css" rel="stylesheet">
 <link href="/ds/componenten/ondertitelband.css" rel="stylesheet">
+<link href="/ds/componenten/huislink.css" rel="stylesheet">
 <style>
   :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
     --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
@@ -196,6 +197,7 @@
   </form>
 </div>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/huislink.js"></script>
 <script src="/shared/ondertitelband.js"></script>
 <script>
 /* De Salon. Vier schermen: de feed, plaatsen, een profiel en een post met zijn
@@ -277,7 +279,7 @@ function postHtml(p){
         ? videoHtml(m)
         : '<img src="'+esc(m.src)+'" alt="'+esc(m.alt||'Foto uit De Salon')+'" loading="lazy">').join('')+'</div>'+
         (media.length>1?'<span class="tel">'+media.length+' momenten</span>':'')+'</div>':'')+
-    (p.text?'<div class="tekst">'+esc(p.text)+'</div>':'')+
+    (p.text?'<div class="tekst">'+RTGHuislink.html(p.text,esc)+'</div>':'')+
     (p.offer?'<div class="kaart salon-offer"><h2>'+esc(p.offer.titel||'Aanbod')+'</h2><p class="salon-offer-detail">'+esc([p.offer.capaciteit?p.offer.capaciteit+' beschikbaar':'',p.offer.geldigTot?'tot '+p.offer.geldigTot:'',p.offer.actie||''].filter(Boolean).join(', '))+'</p></div>':'')+
     ((p.onderwerpen||[]).length?'<div class="onderw">'+p.onderwerpen.map(o=>
         '<button type="button" data-onderwerp="'+esc(o)+'">#'+esc(o)+'</button>').join('')+'</div>':'')+

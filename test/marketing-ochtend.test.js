@@ -70,14 +70,11 @@ test('3. wat wacht vraagt aandacht, met de dag van het oudste voorstel', () => {
   assert.match(o.kop, /aandacht/);
 });
 
-test('4. gisteren: geplaatst telt als buiten, niet aangekomen vraagt aandacht, extern is zelf plaatsen', () => {
-  const w = wereld({ salon: () => ({ ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon' }), website: () => ({ error: 'de zaak heeft nog geen site' }) });
-  const neem = (uitgang, concept) => w.balie.voorstel('ZAAK', { soort: 'post', uitgang, concept }, 'manager').voorstel;
-  for (const [u, c] of [['salon', 'Salon'], ['website', 'Site'], ['extern', 'Extern']]) {
-    const v = neem(u, c);
-    w.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'manager', {});
-  }
-  w.balie.beslis('ZAAK', { id: neem('rtmail', 'Weg').id, actie: 'afwijzen' }, 'manager', {});
+test('4. gisteren: uitgevoerd telt als buiten, niet aangekomen vraagt aandacht, extern is zelf plaatsen', () => {
+  const w = wereld({ salon: () => ({ ok: true, uitkomst: 'geplaatst op De Salon' }), website: () => ({ error: 'de zaak heeft nog geen site' }) });
+  const neem = (uitgang, concept) => w.balie.voorstel('ZAAK', { soort: 'post', uitgang, concept }, 'manager').voorstel.id;
+  for (const [u, c] of [['salon', 'Salon'], ['website', 'Site'], ['extern', 'Extern']]) w.balie.beslis('ZAAK', { id: neem(u, c), actie: 'goedkeuren' }, 'manager', {});
+  w.balie.beslis('ZAAK', { id: neem('rtmail', 'Weg'), actie: 'afwijzen' }, 'manager', {});
   const o = w.ochtend.lees('ZAAK');
   assert.equal(regel(o, 'gisteren').aantal, 1);
   assert.deepEqual(regel(o, 'gisteren').items.map((i) => i.uitgang), ['salon']);
@@ -91,9 +88,9 @@ test('4. gisteren: geplaatst telt als buiten, niet aangekomen vraagt aandacht, e
 });
 
 test('5. wat vandaag besloten is, telt de ochtend van vandaag niet als gisteren', () => {
-  const w = wereld({ salon: () => ({ ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst' }) });
-  const v = w.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'salon', concept: 'Nu' }, 'manager').voorstel;
-  w.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'manager', {});
+  const w = wereld({ salon: () => ({ ok: true, uitkomst: 'geplaatst' }) });
+  const id = w.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'salon', concept: 'Nu' }, 'manager').voorstel.id;
+  w.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'manager', {});
   const vandaag = maakOchtend({ balie: w.balie }).lees('ZAAK');
   assert.equal(regel(vandaag, 'gisteren').aantal, 0);
 });
@@ -108,81 +105,89 @@ test('6. een gebroken journaal vraagt aandacht', () => {
   assert.match(r.tekst, /klopt niet/);
 });
 
-test('Marketing: conceptopslag telt niet als gepubliceerde post of bezorgde draaiboekmail', () => {
-  /* De echte kanaaladapter en domeineigenaren, met opslag alleen in geheugen.
-     Route-montage en seintjes zijn stil; er is geen extern verzendkanaal. */
-  const crypto = require('node:crypto');
-  const zaak = { code: 'ZAAK', name: 'Proefzaak', city: 'Utrecht' };
-  const db = { data: { suppliers: [zaak], posts: [] } };
-  let saves = 0;
-  const save = () => { saves++; };
-  const rtmail = require('../server/kern/rtmail')({ db, save, crypto, integriteitSleutel: Buffer.alloc(32, 1) });
-  const schrijf = require('../server/kern/rtmail-schrijf')({ db, save, crypto, rtmail });
-  const web = require('../server/kern/webmaker')({ db, save, crypto });
-  const site = web.bewaar('zaak:ZAAK', { titel: 'Proefzaak', online: false, blokken: [] }, { zaakCode: 'ZAAK' });
-  assert.ok(site.ok);
-  const { zaakKanalen } = require('../server/opzet/kanalentoegang')({ rtmail: () => rtmail,
-    rtmailSchrijf: () => schrijf, webmaker: () => web });
-  const stil = () => {};
-  const salon = require('../server/routes/supplier/salon/publiceren')({ db, save,
-    app: { post: stil }, express: { json: () => stil }, talen: { taalVan: () => 'nl' },
-    salonZaak: { salon: { kap: stil } }, logActivity: stil, salonNaarVolgers: stil,
-    broadcastSync: stil, sseToOffice: stil }, stil);
-  const uitgangen = require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen },
-    { salon: { klaar: () => null, plaats: salon.plaats, toetsTekst: salon.toetsTekst } });
-  const m = require('../server/kern/marketing')({ db, save, uitgangen, klanten: () => [] });
-  m.dossier.zet('ZAAK', DOSSIER, 'manager');
-  m.aanmelding.zet('ZAAK', 'proefgenoot', true);
-  const maak = (soort, uitgang, concept) => m.balie.voorstel('ZAAK', { soort, uitgang, concept }, 'manager').voorstel;
-  const post = maak('post', 'salon', 'Het wintermenu is er.');
-  const mail = maak('mail', 'rtmail', 'Onderwerp: Nog een concept\n\nDit staat alleen klaar.');
-  const pagina = maak('pagina', 'website', '# Conceptpagina\n\nDit staat nog niet online.');
-  const draaiboek = m.draaiboeken.start('ZAAK', { draaiboek: 'nurture', onderwerp: 'Een bezorgd bericht', kern: 'Onze nieuwe kaart.' }, 'manager').voorstel;
-  for (const v of [post, mail, pagina, draaiboek]) {
-    const r = m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'manager',
-      { supplier: zaak, actor: { name: 'Manager' } });
-    assert.ok(r.ok);
-    assert.equal(r.voorstel.uitgevoerd, true, r.voorstel.uitgangReden);
-  }
-  assert.deepEqual(db.data.posts.map(p => p.text), ['Het wintermenu is er.']);
-  assert.deepEqual(schrijf.concepten('zaak@partner.rtg').map(c => [c.tekst, c.naar]), [['Dit staat alleen klaar.', '']]);
-  const bewaard = web.haal('zaak:ZAAK', site.design.id);
-  assert.equal(bewaard.online, false);
-  assert.deepEqual(bewaard.blokken.map(b => b.tekst), ['Conceptpagina', 'Dit staat nog niet online.']);
-  assert.deepEqual(rtmail.postvak('proefgenoot').map(p => p.onderwerp), ['Een bezorgd bericht']);
-  assert.deepEqual([post, mail, pagina, draaiboek].map(v => v.afhandeling), ['geplaatst', 'concept', 'concept', 'bezorgd']);
-  const voor = JSON.stringify(db.data), savesVoor = saves;
-  const o = maakOchtend({ balie: m.balie, vandaag: morgen }).lees('ZAAK');
-  assert.equal(JSON.stringify(db.data), voor, 'de ochtend blijft een lezing');
-  assert.equal(saves, savesVoor);
-  assert.deepEqual(regel(o, 'gisteren').items.map(x => x.id).sort(), [post.id, draaiboek.id].sort(),
-    'alleen de werkelijk geplaatste post en bezorgde mail gingen naar buiten');
-  assert.equal(regel(o, 'gisteren').aantal, 2);
-  assert.deepEqual(regel(o, 'klaargezet').items.map(x => x.id).sort(), [mail.id, pagina.id].sort());
-  assert.equal(regel(o, 'mislukt').aantal, 0, 'een opgeslagen concept is ook geen mislukte verzending');
-  const zonderWoorden = maakOchtend({ vandaag: morgen, balie: { lijst(code) {
-    const lijst = m.balie.lijst(code);
-    return { ...lijst, voorstellen: lijst.voorstellen.map(v => ({ ...v, uitkomst: 'Afgehandeld.' })) };
-  } } }).lees('ZAAK');
-  assert.deepEqual(regel(zonderWoorden, 'gisteren').items.map(x => x.id).sort(), [post.id, draaiboek.id].sort(),
-    'de feitelijke afhandeling hangt niet af van woorden in de toelichting');
+/* Elk stuk staat op EEN regel: wat geweigerd werd, wat klaarstaat, wat gepland is en
+   wat de klok plaatste of tegenhield. De salon-uitgang speelt hier de PR-klok na. */
+test('7. naar buiten, klaargezet, gepland en tegengehouden staan elk op hun eigen regel', () => {
+  const stand = {};
+  const salon = () => ({ ok: true, gepland: { op: '2027-01-02T09:00:00.000Z' }, uitkomst: 'gepland' });
+  salon.stand = (code, v) => stand[v.concept] || null;
+  const w = wereld({ salon, rtmail: () => ({ ok: true, klaargezet: true, uitkomst: 'concept in RTMAIL' }), website: () => ({ error: 'vol' }) });
+  const goed = (uitgang, concept, extra) => {
+    const id = w.balie.voorstel('ZAAK', { soort: uitgang === 'rtmail' ? 'mail' : 'post', uitgang, concept }, 'manager').voorstel.id;
+    w.balie.beslis('ZAAK', { id, actie: 'goedkeuren', ...extra }, 'manager', {});
+    return id;
+  };
+  const straks = new Date(klok.nu() + 3 * 86400000).toISOString();
+  stand.Gepland = { stand: 'gepland', op: straks };
+  stand.Tegen = { stand: 'tegengehouden', op: straks, reden: 'uw Salon staat uit' };
+  stand.Geplaatst = { stand: 'geplaatst', op: straks, geplaatstOp: klok.datum().toISOString(), id: 7 };
+  for (const c of ['Gepland', 'Tegen', 'Geplaatst']) goed('salon', c, { moment: straks });
+  goed('rtmail', 'Onderwerp: Hallo\n\nEen mail.');
+  goed('website', '# Kop\n\nTekst');
+
+  const o = w.ochtend.lees('ZAAK');
+  assert.equal(regel(o, 'gisteren').aantal, 1, 'alleen de post die de klok plaatste is naar buiten');
+  assert.match(regel(o, 'gisteren').items[0].uitkomst, /zoals gepland/);
+  assert.match(regel(o, 'klaargezet').tekst, /^Gisteren is 1 concept klaargezet in RTMAIL\. Versturen of publiceren doet u daar zelf\.$/);
+  assert.equal(regel(o, 'gepland').aantal, 1);
+  assert.ok(regel(o, 'gepland').tekst.endsWith('de eerste op ' + tijdzone.datumIn(new Date(straks)) + '.'));
+  assert.deepEqual(regel(o, 'mislukt').items.map((i) => i.reden).sort(), ['niet geplaatst: uw Salon staat uit', 'vol']);
+  assert.equal(regel(o, 'wacht').aantal, 0, 'een geweigerd stuk telt niet nog eens als wachtend');
 });
 
-test('Marketing: oude of onbekende afhandeling bewijst geen publicatie', () => {
-  const voorstellen = [
-    { id: 'oud', uitgang: 'salon', status: 'goedgekeurd', uitgevoerd: true,
-      uitkomst: 'geplaatst op De Salon', besluit: { op: '2026-12-19T12:00:00Z' } },
-    { id: 'onbekend', uitgang: 'rtmail', status: 'goedgekeurd', uitgevoerd: true, afhandeling: 'verzonnen',
-      uitkomst: 'verstuurd via RTMAIL', besluit: { op: '2026-12-19T12:00:00Z' } }
-  ];
-  const voor = structuredClone(voorstellen);
-  const o = maakOchtend({ vandaag: () => '2026-12-20', balie: { lijst: () => ({ voorstellen }) } }).lees('ZAAK');
-  assert.equal(regel(o, 'gisteren').aantal, 0);
-  assert.equal(regel(o, 'gisteren').graad, 'onbekend');
-  assert.match(regel(o, 'gisteren').tekst, /geen publicatie of verzending bevestigd/);
-  assert.equal(regel(o, 'uitkomst-onbekend').aantal, 2);
-  assert.equal(regel(o, 'uitkomst-onbekend').aandacht, true);
-  assert.equal(regel(o, 'mislukt').aantal, 0, 'onbekend is ook geen bewezen mislukking');
-  assert.equal(o.alles, false);
-  assert.deepEqual(voorstellen, voor, 'oude records worden niet alsnog tot bewijs herschreven');
+const CIJFERS = { site: { geopend: 3, verschenen: 9, online: true }, binnen: 1, mall: 2, berichten: 1, omzet: 12.5 };
+const metCijfers = (cijfers) => maakOchtend({ balie: wereld().balie, vandaag: morgen, cijfers }).lees('ZAAK');
+
+test('8. wat er binnenkwam: vier manieren, elk met zijn eigen woord, en niets is ook een antwoord', () => {
+  const gevraagd = [];
+  const o = metCijfers((code, dag) => { gevraagd.push([code, dag]); return CIJFERS; });
+  assert.deepEqual(gevraagd, [['ZAAK', tijdzone.datumIn(klok.datum())]], 'de cijfers van gisteren, een keer');
+  assert.equal(regel(o, 'aanvragen').aantal, 4);
+  assert.equal(regel(o, 'aanvragen').tekst, 'Gisteren kwam binnen: 1 boeking of bestelling, 2 vragen in de Mall en 1 bericht via uw website.');
+  assert.equal(regel(o, 'omzet').tekst, 'Gisteren is er € 12,50 betaald aan boekingen en bestellingen, zonder wat werd terugbetaald.');
+  const niets = metCijfers(() => ({ site: null, binnen: 0, mall: 0, berichten: 0, omzet: 0 }));
+  assert.equal(regel(niets, 'aanvragen').aantal, 0);
+  assert.match(regel(niets, 'aanvragen').tekst, /^Gisteren kwam er niets binnen/);
+  assert.match(regel(niets, 'bereik').tekst, /nog geen website/);
+});
+
+test('9. de kop belooft niet meer dan hij nakeek: gemeten is "wat wij nakijken", een bron die stuk is blijft onbekend', () => {
+  const o = metCijfers(() => CIJFERS);
+  assert.equal(o.alles, true);
+  assert.equal(o.kop, 'Alles wat wij nakijken, loopt.');
+  assert.match(o.nietGeteld.join(' '), /bereik op De Salon/, 'en wat dit huis niet telt staat erbij');
+  const stuk = metCijfers(() => { throw new Error('opslag weg'); });
+  assert.equal(stuk.alles, false);
+  assert.match(stuk.kop, /3 regels zijn nog niet na te kijken/);
+  for (const id of ['bereik', 'aanvragen', 'omzet']) assert.match(regel(stuk, id).tekst, /nu niet te lezen\.$/, id);
+});
+
+/* Een factuur op betaald zetten gaat nergens heen: het is een regel in de eigen boeken.
+   Tot 27 december 2026 stond er "Gisteren ging er 1 stuk naar buiten: uw facturen." */
+test('10. een factuur die op betaald is gezet, is niet naar buiten gegaan en krijgt zijn eigen regel', () => {
+  const w = wereld({ salon: () => ({ ok: true, uitkomst: 'geplaatst op De Salon' }),
+    facturen: (code, v) => (v.factuur.id === 'dicht' ? { error: 'factuur F-dicht staat niet meer open; er is niets gedaan' }
+      : { ok: true, uitkomst: 'factuur ' + v.factuur.nummer + ' staat op betaald; terugdraaien kan bij Facturen' }) });
+  const goed = (voorstel, intern) => {
+    const r = w.balie.voorstel('ZAAK', voorstel, 'manager', intern);
+    assert.ok(r.ok, r.error);
+    w.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'manager', {});
+  };
+  const afboeking = (id) => goed({ soort: 'afboeking', uitgang: 'facturen', concept: 'Factuur F-' + id + ' op betaald zetten?' }, { factuur: id, nummer: 'F-' + id });
+
+  assert.equal(regel(w.ochtend.lees('ZAAK'), 'afgeboekt'), undefined, 'niets afgeboekt, dan ook geen regel');
+  afboeking('1');
+  let o = w.ochtend.lees('ZAAK');
+  assert.deepEqual([regel(o, 'gisteren').aantal, regel(o, 'gisteren').tekst, regel(o, 'gisteren').items],
+    [0, 'Gisteren ging er niets via de balie naar buiten.', []]);
+  assert.deepEqual([regel(o, 'afgeboekt').aantal, regel(o, 'afgeboekt').tekst], [1, 'Gisteren is 1 factuur via de balie op betaald gezet.']);
+
+  afboeking('2');
+  afboeking('dicht');
+  goed({ soort: 'post', uitgang: 'salon', concept: 'Een post' });
+  o = w.ochtend.lees('ZAAK');
+  assert.equal(regel(o, 'gisteren').tekst, 'Gisteren ging er 1 stuk naar buiten: De Salon.');
+  assert.equal(regel(o, 'afgeboekt').tekst, 'Gisteren zijn 2 facturen via de balie op betaald gezet.', 'de geweigerde afboeking telt niet mee');
+  assert.equal(regel(o, 'mislukt').aantal, 1);
+  assert.equal(regel(maakOchtend({ balie: w.balie }).lees('ZAAK'), 'afgeboekt'), undefined, 'wat vandaag is afgeboekt, is niet van gisteren');
 });

@@ -30,15 +30,10 @@ const { soort } = require('./soorten');
 const MAX_CENTEN = 1000000000;   // 10 miljoen euro in één maandpost: grens op het doel
 
 module.exports = (ctx) => {
-  const { d, save, nu, periodeVan } = ctx;
+  const { save, nu, periodeVan } = ctx;
 
-  function boek() {
-    const k = d();
-    if (!k.huisrekening || typeof k.huisrekening !== 'object') k.huisrekening = {};
-    return k.huisrekening;
-  }
-
-  const rekening = (periode) => boek()[periodeVan(periode)] || {};
+  const { kijk, bak } = require('../eigenvak')(ctx, 'huisrekening');
+  const rekening = (periode) => kijk()[periodeVan(periode)] || {};
   const postVan = (periode, soortId) => rekening(periode)[String(soortId || '')] || null;
 
   function posten(periode) {
@@ -76,7 +71,7 @@ module.exports = (ctx) => {
       b = uit;
     }
     if (b.length < 4) return { status: 400, error: 'Een bedrag zonder bron bestaat niet; noem de leveranciersfactuur, of anders de nota of afrekening.' };
-    const r = boek()[p] || (boek()[p] = {});
+    const r = bak()[p] || (bak()[p] = {});
     const oud = r[s.id];
     r[s.id] = { centen: n, bron: b, factuurId: fid, gezetOp: nu(), gezetDoor: String(wie || 'kantoor').slice(0, 80),
       vorige: oud ? { centen: oud.centen, bron: oud.bron, gezetOp: oud.gezetOp } : null };

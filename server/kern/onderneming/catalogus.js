@@ -31,9 +31,9 @@
 
 const BESLUITEN = ['opgepakt', 'afgewezen'];
 
-module.exports = ({ bak, save, nu, scho, codenaamVan, tierVan }) => {
+module.exports = ({ kijk, save, nu, scho, codenaamVan, tierVan }) => {
 
-  const wensen = () => bak().filter(o => o && o.catalogusWens);
+  const wensen = () => kijk().filter(o => o && o.catalogusWens);
 
   /* Het beeld voor het kantoor. `open` is wat nog niemand heeft aangeraakt; de
      afgehandelde blijven staan met hun besluit erbij, want "wie heeft dit
@@ -67,7 +67,7 @@ module.exports = ({ bak, save, nu, scho, codenaamVan, tierVan }) => {
      een reden, om dezelfde redenen als elders in dit huis: een deur die
      dichtgaat hoort een naam en een grond te hebben. */
   function catalogusWensBesluit(id, besluit, door, notitie) {
-    const o = bak().find(x => x && x.id === String(id || ''));
+    const o = kijk().find(x => x && x.id === String(id || ''));
     if (!o || !o.catalogusWens) return { status: 404, error: 'Deze wens bestaat niet.' };
     if (o.catalogusWens.besluit) return { status: 409, error: 'Deze wens is al behandeld.' };
     const b = String(besluit || '').toLowerCase();

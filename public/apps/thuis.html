@@ -418,9 +418,13 @@ async function laadBord(){
       '<div style="font-size:.76rem;color:var(--soft);margin-top:0.25rem;">'+esc(d.uitbetaling)+'</div>'+
       (d.aanvragen.length ? '<div class="sec">Aanvragen</div>'+d.aanvragen.map(a =>
         '<div class="boeking"><b>'+esc(a.titel)+'</b> · '+esc(a.van)+' tot '+esc(a.tot)+' · gast '+esc(a.gast)+(a.gastRating?' (★ '+a.gastRating+')':'')+
-        '<div class="rij h-mt40"><button class="knop" data-ok="'+esc(a.ref)+'">Accepteer</button><button class="knop stil" data-nee="'+esc(a.ref)+'">Wijs af</button></div></div>').join('') : '');
+        '<div class="rij h-mt40"><button class="knop" data-ok="'+esc(a.ref)+'">Accepteer</button><button class="knop stil" data-nee="'+esc(a.ref)+'">Wijs af</button></div></div>').join('') : '')+
+      (d.komend.length ? '<div class="sec">Komende en lopende verblijven</div>'+d.komend.map(k =>
+        '<div class="boeking"><div class="st">'+esc(k.status)+'</div><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+
+        (k.status==='ingecheckt' ? '<div class="rij h-mt40"><button class="knop stil" data-gastuit="'+esc(k.ref)+'">Check-uit</button></div>' : '')+'</div>').join('') : '');
     $('#hBord').querySelectorAll('[data-ok]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/beslis', { ref: b.dataset.ok, akkoord: true }); meld('Geaccepteerd.'); laadBord(); } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-nee]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/beslis', { ref: b.dataset.nee, akkoord: false }); meld('Afgewezen.'); laadBord(); } catch(e){ meld(e.message); } }));
+    $('#hBord').querySelectorAll('[data-gastuit]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/checkuit', { ref: b.dataset.gastuit }); meld('Uitgecheckt.'); laadBord(); } catch(e){ meld(e.message); } }));
   } catch(e){ $('#hBord').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }
 async function laadHuizen(){

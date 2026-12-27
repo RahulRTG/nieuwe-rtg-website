@@ -80,14 +80,14 @@ const CONTRACTEN = {
   'POST /api/supplier/marketing/teampost': {
     mutatieId: 'supplier.marketing.teampost.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
-    bewijs: bewijs('test/marketing-routes.test.js 16: lezen toont de eigen teams en de koppeling, en schrijft niets'),
-    nagekeken: 'Claude, 2026-12-20: de handler leest marketing.teampost.koppeling() en zaakKanalen.eigenTeams() voor het ledenaccount uit de sessie; geen save(), geen schrijfactie.',
+    bewijs: bewijs('test/marketing-routes.test.js 16: lezen toont de eigen teams en de koppeling, en schrijft niets; test/marketing-teampost-vertrek.test.js 1: een vervallen koppeling zegt waarom en noemt niemand'),
+    nagekeken: 'Claude, 2026-12-22: de handler leest marketing.teampost.stand() en zaakKanalen.eigenTeams() voor het ledenaccount uit de sessie; geen save(), geen schrijfactie.',
     afgetekend: AF
   },
   'POST /api/supplier/marketing/teampost/zet': {
     mutatieId: 'supplier.marketing.teampost.zetten', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'PROTECTED',
-    bewijs: bewijs('test/marketing-routes.test.js 16: een team koppelen of ontkoppelen is een eindstand; tweemaal hetzelfde team laat dezelfde koppeling achter, een vreemd team geeft 403'),
+    bewijs: bewijs('test/marketing-routes.test.js 16: een team koppelen of ontkoppelen is een eindstand; tweemaal hetzelfde team laat dezelfde koppeling achter, een vreemd team geeft 403; test/marketing-teampost-vertrek.test.js 3: wie geen beheerder van de zaak op eigen naam is ook'),
     afgetekend: AF
   }
 };

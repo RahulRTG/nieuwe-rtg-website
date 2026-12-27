@@ -115,6 +115,7 @@ kernlaag7b
 start
 afsluiters
 backup
+vergeetrest
 opslagstart
 onderhoud
 bewaarveger

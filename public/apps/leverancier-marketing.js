@@ -1,123 +1,143 @@
-/* Marketingbalie, agents en merkdossier voor de zaakmanager (MARKETING.md par. 4).
-   De server bewaakt toegang, huisregels en uitgangen. Dit scherm
-   toont die uitkomsten en bindt elk besluit aan de gelezen concepttekst. */
+/* Het marketingteam van een zaak, voor de manager (MARKETING.md par. 4).
+
+   De balie, een agent laten schrijven en het merkdossier, in die volgorde. Het scherm beslist niets zelf:
+   de huisregels, de uitgangen en wat er na goedkeuren gebeurt komen allemaal
+   van de server (server/kern/marketing/). Alleen de manager komt hier binnen;
+   een medewerker krijgt de 403 van de server als uitleg te zien.
+
+   ELK DEEL LAADT LOS. Een deel dat niet laadt zegt dat op zijn eigen plek, en de rest
+   werkt door. Alleen zonder managersessie gaat het hele scherm dicht. */
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (e) {}
 
 const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support', postvak: 'Support', tickets: 'Support', teampost: 'Support', offertes: 'Pipeline', kansen: 'Pipeline (zelf versturen)', klussen: 'Delivery', projecten: 'Delivery (zelf versturen)', aanvragen: 'Outreach', salonreacties: 'Salon-reactie' };
-const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' };
-let gezieneConcepten = new Map();
+/* Welke uitgang bij welke agent hoort. `zelf` is uw eigen tekst: geen agent, wel de balie. */
+const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'], zelf: ['salon', 'extern', 'rtmail', 'website'] };
+const SOORT = { salon: 'post', extern: 'post', rtmail: 'mail', website: 'pagina' };
+let dossierVersie = 0;
+let dossierUitgangen = [];
 
+/* Kort en vluchtig, dus alleen voor iets kleins; een uitkomst staat op zijn eigen plek. */
 function meld(t) {
   const m = $('#melding'); m.textContent = t; m.classList.add('toon');
-  clearTimeout(m._t); m._t = setTimeout(() => { m.classList.remove('toon'); }, 3200);
+  clearTimeout(m._t); m._t = setTimeout(() => { m.classList.remove('toon'); }, 6000);
 }
-const api = (pad, body) => fetch(pad, {
-  method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
-  body: JSON.stringify(body || {})
-}).then(async (r) => {
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) { const f = new Error(d.error || 'Er ging iets mis.'); f.treffers = d.treffers; throw f; }
-  return d;
-});
-const { laadDossier, bewaarDossier, laatSchrijven, vulAgentUitgangen } =
-  maakMarketingDossier({ $, esc, api, meld, laadBalie, UITGANG });
-const { laadVindbaar, vindbaarVoorstel } = maakMarketingVindbaarheid({ $, esc, api, meld, laadBalie });
-
-/* ---- balie ---- */
-function kaart(v) {
-  const wacht = v.status === 'wacht' && !v.geblokkeerd;
-  const treffers = (v.treffers || []).map((t) => '<p class="ds-meta">Raakt een regel: ' + esc(t.regel || t.id || '') +
-    (t.gevonden ? ' (&ldquo;' + [].concat(t.gevonden).map(esc).join('&rdquo;, &ldquo;') + '&rdquo;)' : '') + '</p>').join('');
-  const na = v.status === 'goedgekeurd'
-    ? '<p class="ds-meta">' + esc(v.uitgevoerd ? (v.uitkomst || 'uitgevoerd') : ('Niet uitgevoerd: ' + (v.uitgangReden || ''))) + '</p>' : '';
-  return '<div class="ds-sectie ds-sectie--open" data-voorstel="' + esc(v.id) + '">' +
-    '<p class="ds-meta">' + esc(STATUS[v.status] || v.status) + ' &middot; ' + esc(UITGANG[v.uitgang] || v.uitgang) +
-      (v.bron && v.bron.agent ? ' &middot; ' + esc(v.bron.agent) : '') + '</p>' +
-    (wacht
-      ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="' + (v.uitgang === 'gastchat' ? 500 : 4000) + '">' + esc(v.concept) + '</textarea></label>'
-      : '<p class="lees">' + esc(v.concept).replace(/\n/g, '<br>') + '</p>') +
-    (v.regel && wacht ? '<p class="ds-meta">Draaiboek: goedkeuren verstuurt via RTMAIL aan de aangemelde klanten die op dat moment in de regel vallen.</p>' : '') +
-    gastVraag(v) + offerteRegel(v) + doorModel(v) + plannen(v) + treffers + na + hergebruikKnop(v) +
-    (wacht ? '<div class="ds-handelingen">' +
-      '<button class="ds-knop ds-knop--primair" type="button" data-actie="goedkeuren" data-ds-actie="Goedkeuren">Goedkeuren</button>' +
-      '<button class="ds-knop ds-knop--stil" type="button" data-actie="aanpassen" data-ds-actie="Aanpassing bewaren">Aanpassing bewaren</button>' +
-      '<button class="ds-knop ds-knop--stil" type="button" data-actie="afwijzen" data-ds-actie="Afwijzen">Afwijzen</button></div>' : '') +
-  '</div>';
-}
-
-/* De marketingochtend (server/kern/marketing/ochtend.js): een lezing, hier alleen getoond.
-   Een regel die niet gemeten is, zegt dat met woorden; status hangt nooit aan kleur alleen. */
-async function laadBalie() {
-  const d = await api('/api/supplier/marketing/balie', {});
-  gezieneConcepten = new Map(d.voorstellen.map(v => [v.id, v.concept]));
-  toonOchtend(d.ochtend);
-  toonStart(d.start);
-  const j = d.journaal;
-  $('#balieStand').textContent = d.open + (d.open === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit.' +
-    (j ? ' Journaal: ' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + (j.klopt ? ', keten klopt.' : ', KETEN KLOPT NIET.') : '');
-  $('#balie').innerHTML = d.voorstellen.length ? d.voorstellen.map(kaart).join('')
-    : '<div class="ds-status leeg">Er ligt nog niets op de balie. Laat hieronder een agent schrijven.</div>';
-  await laadAnalyse();
-}
-
-async function beslis(knop) {
-  const blok = knop.closest('[data-voorstel]');
-  const actie = knop.dataset.actie;
-  const body = { id: blok.dataset.voorstel, actie };
-  if (actie === 'aanpassen' || actie === 'goedkeuren') body.gezienConcept = gezieneConcepten.get(body.id);
-  if (actie === 'aanpassen') body.concept = blok.querySelector('.concept').value;
-  planVan(blok, body);
-  blok.querySelectorAll('button[data-actie]').forEach(k => { k.disabled = true; });
+async function api(pad, body) {
+  let r;
   try {
-    if (actie === 'goedkeuren') {
-      const veld = blok.querySelector('.concept');
-      const nu = veld.value;
-      /* Bewaren bindt aan de eigen lezing. Het antwoord is de tekst waarop
-         dit akkoord rust; een latere wijziging door een ander geeft 409. */
-      if (nu !== veld.defaultValue) {
-        const bewaard = await api('/api/supplier/marketing/balie/beslis',
-          { id: body.id, actie: 'aanpassen', gezienConcept: body.gezienConcept, concept: nu });
-        body.gezienConcept = bewaard.voorstel.concept;
-        gezieneConcepten.set(body.id, body.gezienConcept);
-        veld.value = veld.defaultValue = body.gezienConcept;
-        if (body.gezienConcept !== nu) {
-          meld('De bewaarde tekst is aangepast. Lees hem opnieuw voordat u goedkeurt.');
-          await laadBalie();
-          return;
-        }
-      }
-    }
-    const r = await api('/api/supplier/marketing/balie/beslis', body);
-    const v = r.voorstel;
-    meld(actie === 'goedkeuren' ? (v.uitgevoerd ? 'Goedgekeurd: ' + v.uitkomst + '.' : 'Goedgekeurd. ' + (v.uitgangReden || ''))
-      : actie === 'afwijzen' ? 'Afgewezen.' : 'Aanpassing bewaard.');
-  } catch (e) {
-    meld(e.treffers && e.treffers.length ? e.message + ' ' + e.treffers.map((t) => t.regel || t.id).join(' ') : e.message);
+    r = await fetch(pad, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
+      body: JSON.stringify(body || {})
+    });
+  } catch (e) { throw new Error('Er kwam geen antwoord van RTG. Controleer uw verbinding en kijk of het toch gelukt is voordat u het opnieuw doet.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const f = new Error(d.error || 'Er ging iets mis.'); f.status = r.status; throw f; }
+  return d;
+}
+async function deel(stand, naam, doe) {
+  try { await doe(); return true; }
+  catch (e) {
+    const plek = $(stand);
+    if (plek) plek.textContent = naam + ' is nu niet te laden. ' + zinVan(e.message) + ' Wat hier verder staat, kan verouderd zijn.';
+    return false;
   }
-  await laadBalie();
+}
+const regels = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
+
+/* ---- merkdossier ---- */
+/* Wat er nu ingevuld en aangezet staat; `vul` komt uit ./leverancier-marketing-werk.js. */
+const dosNu = () => ({ vul: verstuurd('#dosVorm', '#dosWel', '#dosVoorbeeld', '#dosNiet', '#dosRegels', '#dosPubliek'),
+  uitgangen: [...document.querySelectorAll('#dosUitgangen [aria-pressed="true"]')].map((k) => k.dataset.uitgang) });
+/* Na het bewaren is `toen` wat er verstuurd werd: wat u daarna nog wijzigde, blijft staan.
+   `true`: alles staat er zoals het bewaard is. */
+async function laadDossier(toen) {
+  const d = await api('/api/supplier/marketing/dossier', {});
+  dossierVersie = d.versie;
+  const h = d.dossier, nu = dosNu(), van = toen || nu, koos = String(nu.uitgangen) !== String(van.uitgangen);
+  dossierUitgangen = h ? h.uitgangen : [];
+  const aan = koos ? nu.uitgangen : dossierUitgangen;
+  $('#dossierStand').textContent = h
+    ? 'Versie ' + h.versie + ', vastgelegd door ' + h.door + ' op ' + new Date(h.op).toLocaleDateString(document.documentElement.lang || undefined) + '.'
+    : 'Nog geen merkdossier. Leg het eerst vast: elke opzet wordt erop gebouwd.';
+  const bij = van.vul(!h ? { '#dosVorm': 'u' } : { '#dosVorm': h.voice.aanspreekvorm || 'u', '#dosWel': h.voice.welWoorden.join('\n'),
+    '#dosVoorbeeld': (h.voice.voorbeelden || []).join('\n'), '#dosNiet': h.voice.nietWoorden.join('\n'), '#dosRegels': h.regels.join('\n'), '#dosPubliek': h.publiek });
+  $('#dosUitgangen').innerHTML = d.keuzes.uitgangen.map((u) =>
+    '<button class="ds-keuze" type="button" data-uitgang="' + esc(u) + '" aria-pressed="' + (aan.includes(u) ? 'true' : 'false') + '">' +
+    esc(UITGANG[u] || u) + '</button>').join('');
+  $('#huisregels').innerHTML = '<p>Huisregels van RTG, die u niet kunt uitzetten:</p>' +
+    d.huisregels.map((r) => '<p>&middot; ' + esc(r.regel) + '</p>').join('');
+  $('#dosBewaar').disabled = false;
+  vulAgentUitgangen();
+  return bij && !koos;
 }
 
+async function bewaarDossier() {
+  const b = $('#dosBewaar'), toen = dosNu(); b.disabled = true;
+  let alles = true;
+  try {
+    await api('/api/supplier/marketing/dossier/zet', {
+      versie: dossierVersie,
+      voice: { aanspreekvorm: $('#dosVorm').value, welWoorden: regels('#dosWel'), nietWoorden: regels('#dosNiet'), voorbeelden: regels('#dosVoorbeeld') },
+      regels: regels('#dosRegels'),
+      publiek: $('#dosPubliek').value.trim(),
+      uitgangen: toen.uitgangen
+    });
+    $('#dosStand').textContent = 'Het merkdossier is bewaard. Nieuwe voorstellen worden erop gebouwd.';
+    await deel('#dossierStand', 'Het merkdossier', async () => { alles = await laadDossier(toen); });
+    if (!alles) $('#dosStand').textContent += ' Wat u daarna nog wijzigde is nog niet bewaard.';
+    await laadBalie(); // een nieuw woord dat u nooit gebruikt, kan een voorstel raken dat al wacht
+  } catch (e) { $('#dosStand').textContent = zinVan(e.message); } finally { b.disabled = false; }
+}
+
+/* ---- een agent laten schrijven, of uw eigen tekst op de balie leggen ---- */
+/* De uitgang die u koos blijft gekozen zolang hij nog kan. Na een fout staat uw tekst er ook nog,
+   en die hoort niet ineens op een andere plek op de balie te komen. */
+function vulAgentUitgangen() {
+  const veld = $('#agentUitgang'), koos = veld.value, wie = $('#agentId').value;
+  const kan = (AGENT_UITGANGEN[wie] || []).filter((u) => dossierUitgangen.includes(u));
+  veld.innerHTML = kan.length
+    ? kan.map((u) => '<option value="' + esc(u) + '">' + esc(UITGANG[u]) + '</option>').join('')
+    : '<option value="">Zet eerst een passende uitgang aan in het merkdossier</option>';
+  if (kan.includes(koos)) veld.value = koos;
+  $('#agentSchrijf').disabled = !kan.length;
+}
+/* Uw eigen tekst krijgt dezelfde vorm als die van een agent, zodat de uitgang hem kan lezen. */
+function eigenTekst(uitgang, onderwerp, tekst, oproep) {
+  if (!tekst) throw new Error('Schrijf eerst uw tekst.');
+  if (uitgang === 'rtmail' && !onderwerp) throw new Error('Geef uw mail een onderwerp.');
+  const kop = !onderwerp ? '' : uitgang === 'rtmail' ? 'Onderwerp: ' + onderwerp : uitgang === 'website' ? '# ' + onderwerp : onderwerp;
+  return { soort: SOORT[uitgang], uitgang, concept: [kop, tekst, oproep].filter(Boolean).join('\n\n') };
+}
+async function laatSchrijven() {
+  const b = $('#agentSchrijf'), wie = $('#agentId').value, uitgang = $('#agentUitgang').value;
+  const onderwerp = $('#agentOnderwerp').value.trim(), kern = $('#agentKern').value.trim(), oproep = $('#agentOproep').value.trim();
+  const leeg = verstuurd('#agentOnderwerp', '#agentKern', '#agentOproep');
+  b.disabled = true;
+  try {
+    const r = wie === 'zelf' ? await api('/api/supplier/marketing/balie/voorstel', eigenTekst(uitgang, onderwerp, kern, oproep))
+      : await api('/api/supplier/marketing/agent', { agent: wie, uitgang, onderwerp, kern, oproep });
+    $('#agentStand').textContent = wie === 'zelf' ? 'Uw tekst ligt op de balie. Er gaat niets naar buiten voordat u hem daar goedkeurt.'
+      : (r.werkwijze === 'lokaal model' ? 'Het voorstel ligt op de balie. ' : 'De opzet ligt op de balie. ') + (r.uitleg || '');
+    leeg();
+    await laadBalie();
+  } catch (e) { $('#agentStand').textContent = zinVan(e.message); } finally { vulAgentUitgangen(); }
+}
+
+/* ---- laden ---- */
 async function start() {
-  try { await laadDossier(); await laadBalie(); await laadDraaiboeken(); await laadVindbaar(); }
-  catch (e) { $('#main').innerHTML = '<div class="ds-status leeg">' + esc(e.message) + '</div>'; return; }
-  $('#dosBewaar').addEventListener('click', bewaarDossier);
-  $('#dosUitgangen').addEventListener('click', (ev) => {
-    const k = ev.target.closest('[data-uitgang]');
-    if (k) k.setAttribute('aria-pressed', k.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-  });
-  $('#agentId').addEventListener('change', vulAgentUitgangen);
-  $('#agentSchrijf').addEventListener('click', laatSchrijven);
-  $('#dbId').addEventListener('change', telDraaiboek);
-  $('#dbDagen').addEventListener('change', telDraaiboek);
-  $('#dbStart').addEventListener('click', startDraaiboek);
-  $('#vbVoorstel').addEventListener('click', vindbaarVoorstel);
-  $('#balie').addEventListener('click', (ev) => {
-    const k = ev.target.closest('button[data-actie]'); if (k) beslis(k);
-    const h = ev.target.closest('button[data-hergebruik]'); if (h) hergebruik(h);
-  });
+  try { await laadDossier(); }
+  catch (e) {
+    if (e.status === 401 || e.status === 403) { $('#main').innerHTML = '<div class="ds-status leeg">' + esc(e.message) + '</div>'; return; }
+    $('#dossierStand').textContent = 'Het merkdossier is nu niet te laden. ' + zinVan(e.message) + ' Laad de pagina opnieuw voordat u iets wijzigt.';
+  }
+  await Promise.all([
+    laadBeelden().then(laadBalie),
+    deel('#dbTelling', 'Dit draaiboek', laadDraaiboeken),
+    deel('#vbStand', 'De vindbaarheid', laadVindbaar),
+    deel('#supTeamStand', 'Het teampostvak', laadTeam)
+  ]);
 }
 
 if (!TOKEN) {
@@ -125,5 +145,12 @@ if (!TOKEN) {
     '<p class="ds-meta oms ruimer">Dit scherm is voor de manager van een aangesloten zaak. Log in op het leveranciersportaal.</p>' +
     '<p class="ruimst"><a class="ds-knop ds-knop--stil poortlink" href="/apps/leverancier.html">Naar het portaal &rarr;</a></p></div>';
 } else {
+  $('#dosBewaar').addEventListener('click', bewaarDossier);
+  $('#dosUitgangen').addEventListener('click', (ev) => {
+    const k = ev.target.closest('[data-uitgang]');
+    if (k) k.setAttribute('aria-pressed', k.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  });
+  $('#agentId').addEventListener('change', vulAgentUitgangen);
+  $('#agentSchrijf').addEventListener('click', laatSchrijven);
   start();
 }

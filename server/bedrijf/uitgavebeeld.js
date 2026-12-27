@@ -1,7 +1,7 @@
 /* Afgeleide uitgavestand en leesbeelden. De bestaande regelpoort blijft de
    autoriteit voor goedkeuring; deze laag bewaart of betaalt niets. */
 'use strict';
-module.exports = ({ regelStand, betaalwijze, tekenwijze, euro }) => {
+module.exports = ({ regelStand, betaalwijze, tekenwijze, zaakLeest, entiteitKeuze, euro }) => {
   function standVan(w, u) {
     const s = regelStand(w, 'uitgave', u);
     const stand = u.betaald ? 'betaald' : s.mag ? 'goedgekeurd' : 'wacht op goedkeuring';
@@ -12,9 +12,11 @@ module.exports = ({ regelStand, betaalwijze, tekenwijze, euro }) => {
     door: u.door.naam, at: u.at, betaald: u.betaald || null, betaalGestart: u.betaalGestart || null,
     goedkeuringen: (u.goedkeuringen || []).filter(k => !k.vervallen).map(k => ({ naam: k.naam, recht: k.recht, at: k.at })) },
   standVan(w, u));
-  function lijst(w) {
+  /* `g.l` is wie dit leest: het IBAN van de entiteit ziet alleen haar eigenaar. */
+  function lijst(g) {
+    const w = g.w;
     const rijen = Object.values(w.uitgaven || {}).map(u => toon(w, u)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    return { ok: true, aantal: rijen.length, uitgaven: rijen, betaalwijze: betaalwijze(w), tekenwijze: tekenwijze(w),
+    return { ok: true, aantal: rijen.length, uitgaven: rijen, betaalwijze: betaalwijze(w, g.l), tekenwijze: tekenwijze(w), zaakLeest: zaakLeest(w), entiteit: entiteitKeuze(g),
       let: 'De stand is berekend uit de goedkeuringen en de betaalnotitie; niemand zet hem met de hand.' };
   }
   const start = w => ({ wachtOpGoedkeuring: Object.values(w.uitgaven || {})

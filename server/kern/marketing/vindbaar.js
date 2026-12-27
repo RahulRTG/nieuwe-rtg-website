@@ -47,7 +47,7 @@ function beginTekst(tekst, max = 160) {
 function vaakste(tekst, n) {
   const tel = new Map();
   for (const w of woorden(tekst)) {
-    if (w.length < 4 || STOP.has(w) || /^\d+$/.test(w)) continue;
+    if (w.length < 4 || w.length > 40 || STOP.has(w) || /^\d+$/.test(w)) continue;
     tel.set(w, (tel.get(w) || 0) + 1);
   }
   return [...tel.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([w]) => w);
@@ -91,7 +91,7 @@ module.exports = ({ dossier, balie, web }) => {
     const suggesties = keywordFinder(bronnen, []);
     const trefwoorden = suggesties.map(s => s.term);
     const concept = 'Beschrijving: ' + beschrijving + '\nTrefwoorden: ' + trefwoorden.join(', ');
-    const r = balie.voorstel(code, { soort: 'vindbaar', uitgang: 'website', concept, agent: 'SEO Writer' }, door);
+    const r = balie.voorstel(code, { soort: 'vindbaar', uitgang: 'website', concept, agent: 'SEO Writer' }, door, { werkwijze: 'opzet' });
     if (r.error) return r;
     return { ...r, werkwijze: 'opzet', suggesties,
       uitleg: 'Opgebouwd uit de tekst van uw site en uw merkdossier, zonder model. De trefwoorden komen uitsluitend uit die eigen inhoud; zoekvraag is niet gemeten. Vul aan op de balie voordat u goedkeurt.' };
@@ -100,14 +100,17 @@ module.exports = ({ dossier, balie, web }) => {
   return { lees, seoVoorstel };
 };
 
-/* Leest "Beschrijving: ..." en "Trefwoorden: a, b" uit een goedgekeurd concept. */
+/* Leest "Beschrijving: ..." en "Trefwoorden: a, b" uit een goedgekeurd concept.
+   Andere regels komen niet op de site; `anders` noemt ze, zodat de balie dat zegt
+   voordat er wordt goedgekeurd (./uitgangregels.js). */
 module.exports.ontleedVindbaar = (concept) => {
-  const uit = { beschrijving: '', trefwoorden: [] };
-  for (const r of String(concept || '').split('\n')) {
-    const b = /^beschrijving:\s*(.*)$/i.exec(r.trim());
-    const t = /^trefwoorden:\s*(.*)$/i.exec(r.trim());
+  const uit = { beschrijving: '', trefwoorden: [], anders: [] };
+  for (const r of String(concept || '').split('\n').map((x) => x.trim()).filter(Boolean)) {
+    const b = /^beschrijving:\s*(.*)$/i.exec(r);
+    const t = /^trefwoorden:\s*(.*)$/i.exec(r);
     if (b) uit.beschrijving = b[1].trim();
-    if (t) uit.trefwoorden = t[1].split(',').map((x) => x.trim()).filter(Boolean);
+    else if (t) uit.trefwoorden = t[1].split(',').map((x) => x.trim()).filter(Boolean);
+    else uit.anders.push(r);
   }
   return uit;
 };

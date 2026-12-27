@@ -18,13 +18,39 @@
        niet de onze om te wissen, met de gaten die het vertrek achterlaat. Dat
        is de prijs, en die is bij de posts al bewust betaald.
    De leesstanden en vlaggen van het lid (gelezen tot, vastgezet, stilgezet) gaan
-   integraal weg: dat is geen inhoud maar zijn eigen schakelaarstand. */
-'use strict';
+   integraal weg: dat is geen inhoud maar zijn eigen schakelaarstand.
 
-function wisGesprekkenVan(db, key) {
+   EN WAT HET GESPREK ZELF OVER HEM ZEGT. Een lijn met een zaak draagt in `meta` zijn
+   codenaam en zijn pas, een sollicitatie zijn echte naam, en de sleutel van zo'n lijn is
+   gebouwd uit de zijne (`gast:KIKUNOI|user-37|Team`). Een duim onder andermans bericht
+   staat op zijn sleutel. En een zaak die antwoordt spreekt hem bij zijn codenaam aan; haar
+   bericht blijft, die naam niet. Wat een ander LID schreef blijft zoals het is. */
+'use strict';
+const heelnaam = require('../../lib/heelnaam');
+
+// kern/comm/gast-lijn.js zet de eerste twee, kern/comm/werk.js de derde
+const WIE_VELDEN = ['codename', 'tier', 'metWie'];
+
+function persoonUitGesprek(g, berichten, key, naam) {
+  const m = g.meta || {};
+  for (const veld of WIE_VELDEN) if (m[veld] != null) m[veld] = null;
+  // `soort:deel|deel`: zit zijn sleutel er als heel deel in, dan wijst de lijn hem aan
+  if (m.sleutel && ('|' + String(m.sleutel).replace(/^[a-z]+:/, '') + '|').includes('|' + key + '|')) m.sleutel = null;
+  for (const b of berichten) {
+    for (const [teken, wie] of Object.entries(b.reacties || {})) {
+      if (!Array.isArray(wie) || !wie.includes(key)) continue;
+      const over = wie.filter((k) => k !== key);
+      if (over.length) b.reacties[teken] = over; else delete b.reacties[teken];
+    }
+    if (String(b.van).startsWith('zaak:')) for (const veld of ['tekst', 'was']) if (naam.noemt(b[veld])) b[veld] = naam.zonder(b[veld], heelnaam.WEG);
+  }
+}
+
+function wisGesprekkenVan(db, key, codenaam) {
   if (!db || !db.data || !key) return { gesprekkenWeg: 0, berichtenWeg: 0 };
   const data = db.data;
   let gesprekkenWeg = 0, berichtenWeg = 0;
+  const naam = heelnaam(codenaam);
 
   if (Array.isArray(data.commGesprekken)) {
     const berichten = data.commBerichten || (data.commBerichten = {});
@@ -53,6 +79,7 @@ function wisGesprekkenVan(db, key) {
       const voor = (berichten[g.id] || []).length;
       berichten[g.id] = (berichten[g.id] || []).filter((m) => m.van !== key);
       berichtenWeg += voor - berichten[g.id].length;
+      persoonUitGesprek(g, berichten[g.id], key, naam);
       const laatste = berichten[g.id][berichten[g.id].length - 1];
       g.laatst = laatste ? laatste.at : g.op;
       houden.push(g);

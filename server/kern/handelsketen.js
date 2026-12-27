@@ -100,7 +100,7 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     return { handel: publiek(h, s) };
   }
 
-  /* ---------- de leverancier: plannen, leveren, factureren ---------- */
+  /* ---------- de leverancier: plannen en leveren ---------- */
   function plannen(s, id, body) {
     const { h, fout } = mag(s, id, 'plannen');
     if (fout) return fout;
@@ -125,49 +125,10 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     return { handel: publiek(h, s) };
   }
 
-  async function factureren(s, id, body, opties = {}) {
-    if (!facturatie?.metCollecties) return { status: 503, error: 'De factuurcommit is niet beschikbaar.' };
-    return facturatie.metCollecties({ handel: 'lijst' }, opties, (w, motor, naCommit) => {
-    const huidig = w.suppliers.find(x => x.code === s.code);
-    const h = w.handel.find(x => x.id === String(id || ''));
-    if (!h || !huidig) return { status: 404, error: 'Deze aanvraag of zaak kennen we niet.' };
-    const geweigerd = magStap(h, huidig, 'factureren'); if (geweigerd) return geweigerd;
-    s = huidig;
-    /* De prijs uit de gunning is de afspraak. Een factuur die daarvan afwijkt is
-       geen detail maar een andere afspraak, dus die weigeren we hier -- anders
-       is "gegund voor 240" een schatting geworden en niemand die het merkt. */
-    const bedrag = getal(body.bedrag, 1000000);
-    if (Math.abs(bedrag - h.gegundAan.prijs) > 0.005)
-      return { status: 409, error: 'Het gegunde bedrag is \u20ac ' + h.gegundAan.prijs.toFixed(2) +
-        '. Wijkt de factuur af, dan hoort daar een nieuwe afspraak bij.' };
-
-    const r = motor.boekInBundel({ soort: 'dienst', verkoperCode: s.code, verkoperNaam: s.name,
-      koper: { supplierCode: h.koper.code, naam: h.koper.naam },
-      totaal: bedrag, omschrijving: h.titel, ref: h.ref });
-    if (r.uit.error) return r.uit;
-    const f = r.uit.factuur; naCommit(r.seinen);
-    h.factuur = { nummer: f.nummer, id: f.id || null, bedrag, at: nu() };
-    h.status = 'gefactureerd';
-    h.log.push({ wat: 'Factuur ontvangen', wie: h.koper.code, at: nu() });
-    naCommit(() => {
-      notifySupplier?.(h.koper.code, { icon: 'logistiek', title: 'Factuur ontvangen',
-        body: s.name + ': € ' + bedrag.toFixed(2) + ' (' + f.nummer + ')' });
-      sseToSupplier?.(h.koper.code, 'sync', { scope: 'handel' });
-    });
-    return { handel: publiek(h, s) };
-    });
-  }
-
-  /* ---------- de koper: betalen ---------- */
-  function betalen(s, id) {
-    const { h, fout } = mag(s, id, 'betalen');
-    if (fout) return fout;
-    h.betaaldAt = nu();
-    h.status = 'betaald';
-    meld(h, h.gegundAan.code, 'Factuur voldaan', h.koper.naam + ' heeft ' + h.factuur.nummer + ' voldaan.');
-    save();
-    return { handel: publiek(h, s) };
-  }
+  /* Factureren (de leverancier) en betalen (de koper) hangen aan de centrale factuur
+     en staan samen in een eigen bestand. */
+  const { factureren, betalen } = require('./handelsketen/factuur')({
+    facturatie, mag, magStap, meld, save, getal, nu, publiek, notifySupplier, sseToSupplier });
 
   const mijn = (s) => overzicht(lees(), db.data.supplierTypes || {}, s);
 

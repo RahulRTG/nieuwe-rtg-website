@@ -23,8 +23,13 @@
    - `peil()` maakt NIETS aan. Draait het vangnet als er post IS, en geeft
      anders null. Dat is wat de twee lezers buiten de kern deden; een leesroute
      die de opslag laat groeien klopt niet met zijn eigen mutatiecontract.
+   - `kijk()` is peil() voor wie altijd een lijst wil: zonder post een vluchtige
+     lege bak. Elke lezer in de kern gebruikt deze. Met `postvak()` maakte het
+     openen van een lege inbox de collectie aan zonder save(), en op PostgreSQL
+     is dat een geweigerd verzoek (een 500).
    - `bewaarbak()` is de bewaarlaag van ./rtmail-bewaar.js (beleid per vak en
      de vernietigingsregels), met dezelfde vormcontrole als daar stond.
+     `bewaarkijk()` leest haar zonder iets aan te maken.
    - `teams()` leest db.data.rtmailTeams, de collectie van ./rtmail-team.js,
      alleen lezend en zonder hem aan te maken.
 
@@ -57,6 +62,7 @@ module.exports = function maakRtmailOpslag({ db, save }) {
     schoonLeiding(r, save);
     return r || null;
   }
+  const kijk = () => { const r = peil(); return r && Array.isArray(r.berichten) ? r : { berichten: [], leiding: [] }; };
 
   function bewaarbak() {
     if (!db.data.rtmailBewaar || typeof db.data.rtmailBewaar !== 'object')
@@ -67,9 +73,11 @@ module.exports = function maakRtmailOpslag({ db, save }) {
     return b;
   }
 
+  const bewaarkijk = () => { const b = db.data.rtmailBewaar || {}; return { vakken: b.vakken || {}, vernietigingen: b.vernietigingen || [] }; };
+
   const teams = () => (db.data.rtmailTeams && db.data.rtmailTeams.teams) || [];
 
-  return { ruw, heeft, postvak, peil, bewaarbak, teams, REGISTER };
+  return { ruw, heeft, postvak, peil, kijk, bewaarbak, bewaarkijk, teams, REGISTER };
 };
 
 module.exports.REGISTER = REGISTER;

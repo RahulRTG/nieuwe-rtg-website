@@ -95,9 +95,9 @@ niet noodzakelijk in een scherm van WorkOS.
 | agent | stand | waar |
 |---|---|---|
 | Post Analyst | staat, smal | `kern/webmaker-meting.js` telt bezoeken per pagina en dag, bewust zonder bezoekers; Salon-betrokkenheid in `kern/salonviraal.js` |
-| Call Tracker | werkt | `kern/marketing/campagnes.js`: boekingen en reserveringen per campagnelink, alleen totalen (par. 6.6a) |
+| Call Tracker | werkt | `kern/marketing/campagnes.js`: boekingen en reserveringen per campagnelink, alleen totalen en de stand van gisteravond (par. 3.3 en 6.6a) |
 | Revenue Tracker | staat | `kern/bedrijfsmaat/` voor een zaak; `kern/rtgcampagne.js` + `kern/rtgboek.js` + `kern/aanmeldkanaal.js` voor RTG zelf (kosten en telling per campagne, nooit per lid) |
-| Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie (par. 6.6a) |
+| Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie, en de stand van gisteravond (par. 3.3 en 6.6a) |
 | Loop Feeder | staat | `kern/creator-groei.js` (doel → proef → waarneming → evaluatie, append-only) en `kern/loop-fabric/` |
 
 ### 0.8 De bovenlaag van het schema
@@ -167,16 +167,86 @@ en zonder model draait elke agent op een sjabloon, zoals
 
 Eén wachtrij per zaak. Een voorstel heeft een soort (post, mail, pagina,
 antwoord, aanbieding), een concept, een bron (welke agent, welke dossierversie,
-welke gegevens), een kanaal en een voorgesteld moment. De ondernemer of een
-gemachtigde medewerker keurt goed, past aan of wijst af. Pas bij akkoord gaat
-het naar de eigenaar van het kanaal.
+en of er een model meeschreef) en een uitgang. De manager van de zaak keurt
+goed, past aan of wijst af. Pas bij akkoord gaat het naar de eigenaar van die
+uitgang.
+
+**Wat u goedkeurt, komt aan zoals u het zag** (22 december 2026,
+`kern/marketing/balie-besluit.js` en `uitgangregels.js`). Tot die dag kon een
+tekst onderweg korter worden, bleef een geweigerd voorstel vastzitten, en gold
+een goedkeuring ook voor een tekst die een collega net had veranderd. Nu:
+
+- *Precies deze tekst.* Elk voorstel heeft een versie. Een besluit geldt voor de
+  versie die op het scherm stond; is er intussen een andere, dan gebeurt er
+  niets en ziet de manager die eerst. Wat hij zelf net had getypt staat erbij, en
+  het moment en het beeld die hij koos blijven staan. Wat voor later was, gaat
+  nooit stil meteen naar buiten: een moment dat intussen voorbij is wordt
+  geweigerd, en meteen gaat alleen wat geen moment heeft of waar hij het zelf af
+  haalde.
+- *Niets gaat er stil af.* Elke uitgang heeft een maat: een Salon-post 600
+  tekens, een antwoord op De Salon 300, de gastchat 500, een reactie in de Mall
+  400, een onderwerp of kop 160, een voorstel zelf 4000. De kaart telt mee. Past
+  het niet, dan wordt goedkeuren geweigerd met het getal erbij. Hetzelfde geldt
+  voor wat een agent of draaiboek meekrijgt en voor het merkdossier: te lang is
+  een weigering, geen schaar. Een site neemt hooguit zestig blokken; is hij vol,
+  dan zegt de balie dat en verdwijnt er geen blok.
+- *Wat klaarstaat is te vinden.* Een mail, een betaalherinnering, een opvolging
+  van een offerte of een bericht over een klus wordt na goedkeuren een concept in
+  het RTMAIL-postvak van de zaak, en een mens verstuurt het. Alleen had dat postvak
+  geen scherm voor concepten: wat goedgekeurd was, kon niemand zien, versturen of
+  weggooien, en bij tweehonderd weigerde de balie elke volgende mail. Nu is er een
+  tabblad Concepten (`public/apps/leverancier-rtmail-concepten.js`) en wijst de
+  kaart op de balie naar precies dat ene concept. Versturen bewaart eerst wat er
+  op het scherm staat, en teruggaan naar de lijst doet dat ook als er iets is
+  gewijzigd. Lukt dat niet, of schreef een ander scherm intussen in hetzelfde concept,
+  dan blijft het open met de reden. De terugknop van de telefoon, verversen of een
+  andere bladzijde nemen de tekst ook mee, behalve bij een gepland bericht: dat blijft
+  zoals het stond. Een concept gaat een keer de deur uit, ook als twee schermen het
+  tegelijk versturen (`server/kern/rtmail-schrijf.js`,
+  `test/rtmail-concept.pg.test.js`). Een herinnering heeft de klant al
+  als ontvanger als RTG zeker weet wie dat is: een lid of een zaak op de factuur.
+  Bij een getypte naam kiest u zelf.
+- *Een weigering is geen besluit.* Lukt de uitgang niet, dan wacht het voorstel
+  weer, met de reden, en kan het opnieuw. Een besluit dat lukte is een eindpunt.
+  Zolang een uitgang bezig is, neemt niemand er een tweede besluit bij.
+- *Een antwoord hoort bij zijn vraag.* Schrijft een gast door in de chat, schrijft een
+  afzender door in zijn maildraad, of past een lid zijn vraag in de Mall aan, terwijl
+  het antwoord nog op de balie wacht, dan gaat dat antwoord niet de deur uit. Het
+  voorstel wacht weer, met de nieuwe vraag en haar
+  spoedwoorden erop, en is een versie verder. De tekst van de manager blijft staan;
+  alleen een opzet die nog niemand aanraakte, haalt de nieuwe vraag aan
+  (`kern/marketing/balie-vraag.js`). De knop van de afdeling doet hetzelfde en zegt
+  hoeveel voorstellen een nieuwe vraag kregen.
+- *Iedereen komt aan de beurt.* Een afdeling legt er hooguit twintig per keer bij.
+  Wie ze afwijst en nog eens klikt, krijgt eerst wat nog niet aan de beurt was; wat is
+  afgewezen komt daarna, het oudste voorstel eerst (`kern/marketing/telling.js`).
+- *Terug kan zolang het niet buiten is.* Een geplande post en een tekst die de
+  ondernemer zelf plaatst gaan met een knop terug naar de wachtrij.
+- *De regels van nu.* Een wachtend voorstel wordt bij elke lezing opnieuw naast
+  het merkdossier gelegd. Wie vandaag een woord op "nooit" zet, ziet het meteen
+  bij wat er al lag.
+- *Het scherm zegt wat er gebeurde.* De uitkomst staat op de kaart en boven de
+  lijst en verdwijnt niet vanzelf. Wat afgehandeld is staat ingeklapt. Bij elk
+  voorstel staat of het een vaste opzet is, of dat het lokale model meeschreef.
+  De ondernemer kan ook eigen tekst op de balie leggen, zonder agent. Laadt een
+  deel van het scherm niet, dan zegt dat deel het en werkt de rest door.
+
+Van het merkdossier houden alleen de woorden die de zaak nooit gebruikt en de
+huisregels van RTG een voorstel tegen. Woorden die passen, eigen regels en
+voorbeeldzinnen zijn een aanwijzing voor het lokale model; het scherm zegt dat.
+
+Toetsen: `test/marketing-besluit.test.js`, `test/marketing-uitgangregels.test.js`,
+`test/leverancier-rtmail-concepten.e2e.js` (van goedkeuren tot aankomst, in een browser),
+`test/marketing-nogwaar.test.js` en in de browser
+`test/leverancier-marketing-ds.e2e.js`.
 
 Het patroon bestaat twee keer: de inkoopvoorstellen van `kern/agent.js` en de
 grendel op publieke berichten in `kern/rtfos/berichten.js`. De balie is geen
 derde motor maar dezelfde vorm voor marketing; bij de uitwerking moet eerst
 gemeten worden of een van die twee de motor kan zijn (`LAT.md` regel 4).
 
-Wie mag goedkeuren is een recht in de werkruimte (`kern/workspace-rechten.js`),
+Vandaag keurt alleen de manager goed. Mag ook een medewerker dat (par. 6.8,
+vraag 5), dan is het een recht in de werkruimte (`kern/workspace-rechten.js`) en
 geen nieuwe rolstructuur.
 
 **Besluitcontract (herstelbron, 20 december 2026).** Aanpassen en goedkeuren
@@ -194,12 +264,19 @@ Salon-deur gebruikt dezelfde grens en kapt de tekst evenmin stil af.
 
 ### 1.3 De marketingochtend
 
-Het schema eindigt in "what you see every morning". Dat wordt een kaart naast
-de ochtendkaart van het personeel, en met dezelfde drie regels: hij bezit niets
-en schrijft niets; "alles loopt" staat er alleen als elke regel gemeten is; en
-een vermoeden heet een vermoeden. Inhoud: wat er op de balie wacht, wat er
-gisteren gepubliceerd is, de tellingen van site en Salon, nieuwe aanvragen en
-boekingen, omzet uit `bedrijfsmaat`.
+Het schema eindigt in "what you see every morning". Dat is een blok bovenaan het
+marketingscherm, met dezelfde drie regels als de ochtendkaart van het personeel:
+hij bezit niets en schrijft niets; "alles loopt" staat er alleen als elke regel
+gemeten is; en een vermoeden heet een vermoeden. Inhoud: wat er op de balie
+wacht, wat er gisteren naar buiten ging, wat er klaargezet of gepland is, het
+bereik van de site, wat er gisteren binnenkwam en wat er aan boekingen en
+bestellingen is betaald.
+
+"Naar buiten" is ook echt buiten (22 december 2026): een concept in RTMAIL of op
+de site ligt nog binnen en heet klaargezet, en een geplande post telt pas op de
+dag dat hij geplaatst is. Een factuur die via de balie op betaald is gezet, gaat
+nergens heen en heeft een eigen regel (27 december 2026). Wat dit huis niet
+bijhoudt, zoals het bereik op De Salon per dag, staat er als niet geteld.
 
 De uitgang legt `afhandeling` vast als `concept`, `bezorgd` of `geplaatst`.
 Conceptopslag in RTMAIL of de website telt apart als klaargezet; alleen een
@@ -272,10 +349,81 @@ besliste de eigenaar twee dingen:
   draaiboek en er komt één voorstel op de balie. Pas bij goedkeuren wordt de
   regel opnieuw geteld en verstuurd.
 
-Bevinding die hier niet onder valt: de bestaande PR Plus-nieuwsbrief
-(`server/routes/supplier/prplus.js`) mailt de volgers van een zaak op De
-Salon, en ziet volgen dus wél als toestemming. Die is niet aangeraakt; of hij
-dezelfde regel moet volgen, is een apart besluit.
+Dezelfde regel geldt sinds 20 december voor de PR Plus-nieuwsbrief
+(`server/routes/supplier/prplus.js`): die mailde de volgers van een zaak op De
+Salon, en mailt nu alleen wie zich aanmeldde (par. 6.6a).
+
+**Een nieuwsbrief, twee wegen, dezelfde lezers (27 december 2026).** De PR-kamer en
+het draaiboek Nieuwsbrief delen hun rem en hun maat
+(`server/kern/marketing/nieuwsbrief.js`): hoogstens een nieuwsbrief per zeven dagen,
+langs welke weg ook, en hooguit vijfduizend leden in een keer. Eerst gold de rem
+alleen in de PR-kamer, en stopte de balie zonder het te zeggen bij duizend. De balie
+vraagt de rem bij het klaarzetten en nog eens bij het goedkeuren; ging er intussen
+een brief weg, dan wacht het voorstel met de reden. Win-back en nurture gaan naar
+hooguit duizend klanten in een keer (`server/kern/marketing/draaiboekregels.js`).
+Zijn er meer aangemeld dan er passen, dan zeggen de telling en de uitkomst hoeveel
+klanten de mail niet krijgen, en van een tot en met vier alleen "minder dan 5".
+
+**Wat er met een aanmelding gebeurt als iemand weggaat (22 december 2026).**
+Aanmelden vraagt een pas, afmelden niet. Wie zijn pas opzegt houdt zijn account
+en zijn postvak, dus zijn aanmelding loopt door tot hij haar intrekt; hij ziet
+haar in Mijn Mall en zet haar daar uit. Vraagt iemand "verwijder mijn
+gegevens", dan gaan zijn aanmeldingen en het journaal ervan weg, en ook zijn
+codenaam en zijn woorden op de balies van zaken
+(`server/kern/vergeten/zaken.js`). Dat een zaak een voorstel goedkeurde, wie dat
+deed en wanneer, blijft staan: dat is haar eigen administratie. Wachtte het
+voorstel nog, dan vervalt het.
+
+De zaak leest op haar balie niet wie er wegging
+(`server/kern/marketing/balie-vergeten.js`). Een uitkomst noemt nooit aan wie iets
+verstuurd is, een pagina met zijn vraag erop gaat mee, en een afdeling legt zijn
+mail, klus, offerte of aanvraag bij een volgende druk niet opnieuw neer. Noemt een
+ander voorstel hem, dan staat daar "(verwijderd)", en dat gaat pas de deur uit als
+de zin is aangepast. Zijn berichten in het RTMAIL-postvak van de zaak wist dit niet;
+wat daarmee gebeurt is een apart besluit van RTMAIL. Tot dat er is, kan een mail van hem
+in een draad waar nog geen voorstel van was bij de volgende druk op Support alsnog op de
+balie komen.
+
+Wat de zaak op De Salon over hem schreef noemt hem ook niet meer
+(`server/kern/salon/vergeten.js`). In een post, een aanbieding of een reactie van de zaak
+staat "(verwijderd)" waar zijn codenaam stond. Een geplande post met zo'n lege plek wordt
+niet geplaatst: hij blijft met de reden in de PR-kamer staan, en de manager haalt hem daar
+weg en plant een nieuwe. Zijn stem in een poll telt nog mee, zonder hem. Van een aanbieding
+die hij claimde blijft alleen het aantal; zijn code werkt niet meer.
+
+Ook uit de boeken van de zaak gaat hij weg (`server/kern/vergeten/zaakboeken.js`; elk
+domein beslist zelf wat van hem is):
+
+- Zijn vraag in de Mall verdwijnt. Nam een zaak de klus aan, dan blijft alleen de klus
+  staan, gesloten en zonder naam en woorden. Reageren kan niet meer, en de Opener
+  Writer maakt er geen voorstel meer van.
+- Van zijn beoordeling blijft alleen het cijfer. Zij staat op geen lijst meer; het
+  gemiddelde verandert niet.
+- Van een offerte blijven de bedragen en de stand. Stond zij nog open, dan telt zij niet
+  als verloren verkoop.
+- De notitie over hem in het klantenboek, een mail aan hem die nog klaarlag, en zijn
+  plek onder de volgers op De Salon gaan weg.
+- Zijn vaste afspraak en zijn plek op een wachtlijst gaan weg, dus de zaak plant niets
+  meer voor hem in. Van de gastenlijst van een evenement dat nog komt gaat hij af; bij
+  een evenement dat geweest is blijft alleen het aantal.
+- Zijn dossier bij een modezaak en zijn gastprofiel bij een restaurant gaan in hun geheel
+  weg. Op een rekening van RTG Eten blijven de gerechten, de bedragen en zijn codenaam;
+  zijn adres, zijn allergie en wat hij erbij schreef niet.
+- Een hulpvraag aan tafel gaat weg. Een bericht via de eigen site van de zaak blijft als
+  klus op haar werklijst staan, zonder naam en zonder woorden.
+- In de bel van de zaak blijft van een melding over hem een vaste regel over ("Melding
+  vervallen"). De bel zoekt op zijn codenaam. Een bericht via de site en een aanvraag die
+  een medewerker doorzette noemen die niet; zo'n melding verwijst sinds 22 december 2026
+  naar de klus of de reservering, en wat er al stond wordt op het moment teruggezocht. Een
+  andere melding zonder codenaam vindt de bel niet.
+
+Een bestelling, een reservering en een boeking blijven in de administratie van de zaak
+staan, nog op zijn codenaam. Nog niet gewist worden een tafellijst met wensen, een
+prijsmelding, een retour en de gastenlijst van een club; wat daarvan bekend is, staat in de
+kop van `server/kern/vergeten/zaakboeken.js` (OPEN). De bezem in `test/vergeten.test.js`
+loopt als lid langs de plekken hierboven, verwijdert, en doorzoekt daarna de hele database.
+Wat er dan nog staat, noemt hij met de reden (`NOG_OPEN`). Waar die wandeling niet komt,
+ziet hij niets.
 
 ### 3.1 Publiceren buiten RTG
 
@@ -314,6 +462,107 @@ alleen website en RTMAIL als kanaal.
   per ontvanger.** Opens meten niet.
 - **b: opens en kliks per ontvanger.** Vraagt een trackingpixel; botst met
   grens 3.
+
+**Een zaak ziet een aantal, nooit wie (22 december 2026).** Een mailing wordt
+per aangemeld lid als los bericht bewaard, met de zaak als afzender. Daardoor
+las de zaak in haar eigen verzonden map, haar mappen, gesprekken, zoekvak, IMAP
+en export per bericht wie het kreeg en of het gelezen was. Dat is dicht
+(`server/kern/rtmail-massa.js`): voor de verzender is een mailing een regel in
+Verzonden, met het onderwerp, de tekst, het moment en een aantal. Schrijft een
+ontvanger zelf terug, dan ziet de zaak dat gesprek wel, met de mail waarop hij
+antwoordt.
+
+Een klein aantal is ook een naam: wie weet wie zich gisteren aanmeldde, leest in
+"1 ontvanger" een mens. Onder de vijf staat er daarom "minder dan 5"
+(`server/kern/kleinaantal.js`, dezelfde grens als bij "Uw publiek"), in de
+verzonden map, de draaiboeken, de Email Analyst, de kliks en de nieuwsbrief. Een
+mailing van voor 22 december 2026 bewaart haar echte getal nog; de balie, de
+analyse en het logboek laten het bij het lezen weg.
+
+**Het getal is de stand van gisteren (22 december 2026).** De zaak ziet elke bon en
+elke boeking met codenaam binnenkomen. Telde een scherm met de stand van nu, dan
+versprong het aantal bij Nurture op het moment dat Anna haar tweede bon kreeg, en dan
+wist de zaak dat Anna zich had aangemeld, ook een zaak met tweehonderd klanten. Daarom
+rekenen de draaiboeken met de aankopen tot en met gisteren
+(`server/opzet/kanalentoegang-klanten.js`) en tonen de schermen de aanmeldingen van
+gisteravond (`stand` in `server/kern/marketing/aanmelding.js`). De mail zelf gaat naar
+wie op dat moment aangemeld is: wie zich vandaag afmeldde krijgt niets, wie zich
+vandaag aanmeldde wel. De uitkomst noemt het echte aantal brieven. Zet iemand zijn
+aanmelding op een dag uit en weer aan, hoe vaak ook, dan verandert het getal niet
+(27 december 2026): een aanmelding bewaart of het lid aan het begin van de dag van
+zijn laatste wijziging aangemeld was. Het lid leest dat in de uitvoer van zijn eigen
+gegevens als `wasAlAan`.
+
+**Een mailing is een handeling (22 december 2026).** De nieuwsbrief en de
+draaiboekmail liepen de hele postopslag bij elke ontvanger opnieuw door. Bij
+duizend aangemelden kreeg anderhalve minuut lang niemand in het huis antwoord, en
+boven de twintigduizend berichten verdween stil de oudste post van anderen, ook uit
+een postvak onder juridische bewaring. Nu gaat een mailing in een keer weg
+(`server/kern/rtmail-bezorg.js`), helemaal of niet, en verdringt zij nooit gewone
+post (`server/kern/rtmail-ruimte.js`). Is RTMAIL vol, dan krijgt zij alleen de
+plaats van mailings van langer dan dertig dagen geleden die niemand bewaarde of
+beantwoordde. Past het dan nog niet, dan leest de manager dat en is er niets
+verstuurd; de rem van zeven dagen op de nieuwsbrief gaat dan niet lopen. Wat plaats
+maakt laat een regel na bij de vernietigingen. Elke mailing draagt haar eigen
+nummer: twee gelijke mailings kort na elkaar blijven twee regels in Verzonden, en
+bij een grote mailing telt elke klik.
+
+**Nul mag er alleen staan als er niemand achter zit.** Bij het totaal van de
+aanmeldingen is dat zo, en een manager moet kunnen zien dat er niets te versturen
+valt. Op twee plekken kent de zaak de mens er al bij, en daar geldt een strengere
+regel:
+
+- *Een draaiboek met maar een paar klanten binnen of buiten de regel.* De zaak weet
+  uit haar eigen klantenboek wie er binnen een regel valt en wie erbuiten. Kocht
+  alleen Anna vaker dan een keer, dan zegt het aantal bij Nurture, naast het totaal,
+  of zij zich aanmeldde. Daarom telt `aantalDicht`
+  (`server/kern/marketing/draaiboekregels.js`) in het klantenboek, aangemeld of niet,
+  hoeveel klanten er aan elke kant zitten, en hoeveel van hen ooit met een pas
+  kochten: zonder pas kan niemand zich aanmelden, en vijf gratis accounts rond Anna
+  verbergen haar dus niet. Zijn dat er aan een kant 1 tot en met 4, dan staat er geen
+  aantal, ook geen nul en geen "minder dan 5", maar dat er te weinig klanten binnen
+  de regel vallen, of juist erbuiten. Dat wordt bij het versturen vastgesteld en
+  reist met de mailing mee, zodat ook de uitkomst, de analyse, de kliks en de
+  verzonden map het aantal niet noemen. Een spoedbon van het eigen team, een kaartje
+  aan de deur en een bestelling of boeking die vooraf betaald moest worden en dat nooit
+  werd, zijn daarbij geen klant. Dat hangt aan OOIT betaald en niet aan de stand van nu:
+  wie zo'n bestelling later annuleert, laat het aantal staan (27 december 2026). De
+  regel van de nieuwsbrief sluit niemand uit; haar aantal is het totaal.
+- *De Call Tracker.* De zaak ziet elke boeking binnenkomen. Een teller die op dat
+  moment verspringt, zegt wie er via de campagne kwam. Hij toont daarom de stand van
+  gisteravond, en van 0 tot en met 4 altijd "nog geen 5".
+- *De kliks per mail (27 december 2026).* Klikt een lid in de mail van de zaak op de
+  campagnelink en reserveert het een minuut later, dan ziet de zaak die reservering
+  meteen. Sprong er op dat moment een klik bij, dan wist zij dat dit lid haar mail
+  kreeg en zich dus aanmeldde. De Email Analyst volgt daarom dezelfde regel als de Call
+  Tracker, per mail en per link, ook in de volgorde van de links. Van een link staat er
+  alleen dat hij de vijf haalde en nooit het aantal: naast het totaal zegt dat het
+  aantal van de andere link. Bij een mail van voor die dag weet niemand of haar getal
+  van gisteren is; daar staat hooguit "5 of meer kliks", tot de dag na de eerstvolgende
+  klik of mailing van die zaak.
+
+**Wat dit niet dekt:**
+
+- *Twee regels naast elkaar.* Vallen er zes klanten in de regel van 60 dagen en vijf
+  in die van 90, dan is het verschil een mens.
+- *De ochtend erna.* Kwam er gisteren maar een klant, dan zegt de stand van vandaag
+  iets over die ene. En kwamen de boekingen van een dag allemaal via de campagne, of
+  geen van alle, dan zegt de teller het van iedereen die toen boekte. Voor de kliks
+  geldt hetzelfde: een dag met een klik en een reservering zegt iets over dat lid.
+- *Iedereen of niemand.* Meldde van een groep van vijf of meer iedereen zich aan, of
+  juist niemand, dan zegt het aantal dat ook.
+- *Het echte aantal brieven.* Wijkt dat af van de stand van gisteren, dan meldde zich
+  vandaag iemand aan of af.
+- *Dat er een mail uitgaat.* Heeft een regel een enkele klant, dan zegt het versturen
+  het: gaat de mail weg, dan is die klant aangemeld; is er niemand om naar te sturen,
+  dan niet.
+
+Dicht krijgen vraagt grover tellen (afronden op vijftallen) of een regel met een paar
+klanten niet versturen, en dat is aan de eigenaar.
+
+De Call Tracker telt aanvragen, ook als er daarna niet betaald is. Tellen bij het
+betalen kan alleen als de campagne bij de boeking bewaard wordt, en dan staat naast
+een codenaam waar die mens vandaan kwam.
 
 ### 3.4 SEO en zoekwoorden
 
@@ -391,16 +640,23 @@ pas na een expliciet integratiebesluit.
    aantal en nooit wie. Bij goedkeuren gaat de mail via RTMAIL naar wie er DAN
    in valt, met een afmeldregel erbij. De aanmelding zelf
    (`server/kern/marketing/aanmelding.js`) bewaart per zaak en per codenaam
-   alleen aan of uit en wanneer.*
+   alleen aan of uit, wanneer, en of het lid aan het begin van die dag al
+   aangemeld was.*
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
    ook als concept voor externe platforms (par. 3.1).
    *Stand op 20 december 2026: de Repurposer staat
-   (`server/kern/marketing/hergebruik.js`). Op het marketingscherm heeft elk
+   (`server/kern/marketing/hergebruik.js`, met de vorm per uitgang in
+   `hergebruik-vorm.js`). Op het marketingscherm heeft elk
    goedgekeurd stuk de knop "Hergebruik voor andere uitgangen". Hij haalt het
    onderwerp en de kern uit het stuk en zet die in de opzet van elke andere
    uitgang uit het merkdossier. Voor `extern` maakt hij twee varianten om zelf
    te plaatsen: een kort bericht tot 280 tekens en een lang bijschrift tot 2200
-   tekens. Hij werkt zonder model en zonder beeld; beeldverhouding en
+   tekens. Een stuk gaat er helemaal in zolang de uitgang het aanneemt; is het
+   langer, dan stopt de tekst na een heel woord en zegt het scherm bij welk
+   voorstel er iets af ging. Een link naar RTG krijgt voor `extern` het openbare
+   adres van deze installatie ervoor; is dat er niet, dan valt de regel met de
+   link weg en staat dat op de kaart. Passen niet alle voorstellen op de balie,
+   dan komt er geen een. Hij werkt zonder model en zonder beeld; beeldverhouding en
    ondertitels vragen beeldmateriaal, en dat levert de ondernemer zelf. Elk
    resultaat is een apart voorstel op de balie, en de huisregels gelden er
    opnieuw voor. Per uitgang wordt een stuk één keer hergebruikt, tenzij dat
@@ -428,7 +684,8 @@ pas na een expliciet integratiebesluit.
    (par. 0.7). De marketingochtend meet nu bereik, boekingen en omzet van
    gisteren, uit dezelfde smalle ingang (`dagcijfers` in
    `server/opzet/kanalentoegang.js`): hoe vaak de eigen site werd geopend en in
-   de zoekresultaten stond, hoeveel boekingen en bestellingen binnenkwamen, en
+   de zoekresultaten stond, hoeveel boekingen en bestellingen binnenkwamen (op de dag
+   dat de zaak ze kreeg: wie vooraf moest betalen en dat niet deed, telt niet mee), en
    wat er werd betaald zonder terugbetaald. De bereikregel zegt dat De Salon
    niet per dag telt. Een cijferbron die faalt, zegt dat, en wordt geen nul.
    De Post Analyst (`server/kern/marketing/analyse.js`) zegt per goedgekeurd
@@ -440,12 +697,19 @@ pas na een expliciet integratiebesluit.
    verzending geteld; na "Toch openen" in de RTMAIL-lezer meldt de lezer een
    klik (`server/kern/marketing/kliks.js`). Alleen een bericht in het eigen
    postvak, van een zaak, met een link die echt in dat bericht staat, telt. De
-   zaak ziet per mail kliks en ontvangers, nooit wie; opens meten we niet. De
+   zaak ziet per mail kliks en ontvangers, nooit wie: de stand van gisteravond, en
+   onder de vijf geen getal (par. 3.3). Opens meten we niet. De
    Call Tracker (besluit 6.6a: campagnecode, alleen totalen) staat er ook: de
    manager maakt een campagnelink naar de Foodcourt of de Mall met een code
    erin (`server/kern/marketing/campagnes.js`). Een boeking of reservering via
    die link bij DEZE zaak verhoogt alleen de teller van de campagne; op de
    boeking zelf komt niets, dus nergens staat welk lid via welke campagne kwam.
+   De zaak ziet de stand van gisteravond, en onder de vijf geen getal (par. 3.3).
+   Zo'n link en de aanmeldlink zijn sinds 22 december 2026 klikbaar in RTMAIL, op
+   De Salon en op een site in de RTG-browser (`public/shared/huislink.js`):
+   precies die twee vormen, ook met het eigen domein ervoor zoals het scherm van de zaak
+   de link toont, en ook tussen haakjes of aanhalingstekens. Elke andere link in tekst
+   van een ander blijft tekst, ook met een domein dat erop lijkt.
    Een zaak zonder vakgenre verkoopt en levert in Werk OS; sinds 20 december
    2026 lezen Pipeline en Delivery daar ook (`server/bedrijf/zaakwerk.js`): een
    kans die tien dagen in de fase offerte stilstaat krijgt een opvolgconcept, en
@@ -456,17 +720,52 @@ pas na een expliciet integratiebesluit.
    *Stand op 20 december 2026, de rest van het marketingteam:*
    - *Newsletter: een derde draaiboek, `nieuwsbrief`, naar iedereen die zich
      bij de zaak aanmeldde (`server/kern/marketing/draaiboeken.js`). De PR
-     Plus-nieuwsbrief volgt dezelfde regel (besluit 6.6a).*
+     Plus-nieuwsbrief volgt dezelfde regel (besluit 6.6a), en deelt haar rem van
+     zeven dagen en haar maat (par. 3.2).*
    - *Escalation: een gastbericht met een spoedwoord (allergie, klacht,
      annuleren, geld terug...) krijgt in de melding aan de zaak het voorvoegsel
      "Spoed" met de woorden die hem raakten (`server/routes/member/terplaatse.js`).
      Een vaste woordenlijst mist formuleringen; dat staat erbij.*
-   - *Scheduler: een voorstel krijgt bij goedkeuren een moment. Een Salon-post
-     met een moment in de toekomst gaat naar de bestaande PR-klok
-     (`server/routes/supplier/prplus.js`) en wordt dan geplaatst; er kwam geen
-     nieuwe klok bij. Mail en website zetten een concept klaar, dus een moment
-     verandert daar niets. De planning toont voorstellen, de PR-klok en het
-     publicatiemoment van de site samen (`server/kern/marketing/studio.js`).*
+   - *Scheduler: een Salon-post kan bij goedkeuren een moment krijgen en gaat dan
+     naar de bestaande PR-klok (`server/routes/supplier/prplus-klok.js`); er kwam
+     geen nieuwe klok bij. Bij de andere uitgangen kan het niet: tot 22 december
+     2026 kon men daar een moment kiezen dat niets deed. De planning toont voorstellen,
+     de PR-klok en het publicatiemoment van de site samen, in de tijd van de zaak
+     (`server/kern/marketing/planning.js`); staat het toestel van de manager in een
+     andere tijdzone, dan zet de balie de tijd van dat toestel erbij. Bij elke post op
+     de klok staat waar hij terug te nemen is: op de balie als hij daar vandaan komt, en
+     anders in de PR-kamer. Onder de planning staat een knop die de PR-kamer opent
+     (`leverancier.html#pr-kamer`, alleen voor managers); het Kantoor opent verder
+     alleen uit de personeelskiezer van Magnaat Test.*
+     *Op het moment zelf vraagt de klok alles opnieuw: mag deze zaak op De Salon,
+     staat de Salon voor haar aan, is haar profiel compleet, en is het beeld er
+     nog en nog toegestaan. Zo niet, dan gaat de post niet naar buiten en blijft
+     hij met de reden staan, op de balie, in de planning en in de PR-kamer, tot de
+     manager iets doet; ook als het later weer zou mogen. De leiding hoort het
+     meteen in de bel van de zaak, een keer per post. Plaatsen en de planning
+     bijwerken gebeurt in een keer, zodat twee servers een post nooit allebei
+     plaatsen (`server/kern/salon/gepland.js`, `test/prplus-klok.pg.test.js`). Een
+     nieuwsbrief aan niemand wordt geweigerd en kost de zaak geen week wachten; bij
+     een geschorste zaak kan niemand zich aanmelden, wel afmelden.*
+     *Een post die te laat aan de beurt komt, bijvoorbeeld na een stilstand van de
+     server, gaat tot zes uur na zijn moment alsnog; is het tien minuten of meer,
+     dan zegt de balie hoeveel later hij ging. Daarna gaat hij niet meer vanzelf:
+     hij blijft staan met de reden, en de manager kiest een nieuw moment of haalt
+     hem weg. "Vanavond livemuziek" van eergisteren komt zo niet meer op De Salon.*
+     *Het scherm stuurt een gekozen moment met tijdzone, en de server weigert er een
+     zonder (`server/kern/marketing/moment.js`): de PR-kamer plande tot 27 december 2026
+     op de klok van de server, dus een uur naast wat de manager koos. Verder dan een
+     jaar vooruit plannen kan op de balie en in de PR-kamer niet: dat is een verkeerd
+     jaartal. Het logboek van de zaak noemt het moment in de tijd van de zaak. Hetzelfde
+     plan staat er een keer, ook na een dubbele klik of met twee servers
+     (`server/routes/supplier/prplus-plan.js`). Keurt de balie een post goed die de
+     PR-kamer al voor dat moment plande, dan blijft het voorstel wachten en zegt de
+     kaart dat (`server/routes/supplier/salon/voorbalie.js`). Weghalen uit de planning
+     staat in het logboek en verdwijnt meteen bij collega's; was de klok eerder, dan
+     zegt het antwoord dat de post al op De Salon staat. Een tegengehouden post kan in
+     de PR-kamer opnieuw; het formulier zegt dan dat het zijn nieuwe versie is, en
+     alleen dan gaat de oude uit de lijst. De geplande posts hebben een eigenaar
+     (`server/kern/salon/planning.js`).*
    - *Comment & DM Agent: per reactie op een Salon-post van de zaak waarop de
      zaak nog niet antwoordde, een antwoordconcept op de balie, met spoedvlag.
      Na goedkeuren staat het antwoord onder de reactie, onder de naam van de
@@ -476,11 +775,20 @@ pas na een expliciet integratiebesluit.
      dagen bij meer leden opkwamen dan de veertien dagen ervoor, alleen vanaf
      drie verschillende leden en als aantal leden.*
    - *Audience Researcher: klanten, volgers en aanmeldingen in aantallen;
-     onder vijf klanten geen verdeling, omdat een klein getal een mens aanwijst.*
-   - *Graphic Designer: bij een Salon-voorstel een beeld kiezen uit de eigen
-     foto's, het RTG-campagnebeeld en beeld "Uit De Salon" (altijd met naam
-     in de post). Alleen eigen bronnen; RTG maakt geen beeld en haalt niets van
-     buiten.*
+     onder vijf klanten geen verdeling, en bij een tot en met vier aanmeldingen
+     geen aantal, omdat een klein getal een mens aanwijst.*
+   - *Graphic Designer (`server/kern/marketing/beeld.js`): bij een Salon-voorstel
+     een beeld kiezen uit de eigen foto's, het RTG-campagnebeeld en beeld dat een
+     andere zaak voor iedereen op De Salon zette (altijd met haar naam in de
+     post). RTG maakt geen beeld en haalt niets van buiten.*
+     *Sinds 22 december 2026 zonder foto's van leden, ook niet als RTG ze
+     uitlichtte: het vinkje dat een lid zet zegt "op de site en in de campagne"
+     van RTG, en reclame van een zaak staat daar niet bij. De server kiest zelf of
+     een beeld mag en welke naam eronder komt; een pad of een naam uit het verzoek
+     telt niet. Dat was nodig omdat een foto in een Salon-post van een zaak voor
+     iedereen leesbaar wordt, ook zonder inlog. Een geplande post waarvan het beeld
+     intussen weg is, wordt niet geplaatst en ook niet stil zonder beeld: hij blijft
+     met de reden in de PR-kamer en de planning staan.*
    - *Lead Magnet: een aanmeldtekst voor de site (of De Salon) met een link
      naar Mijn Mall. Daar staat de zaak dan bij "Post van zaken", met de knop
      uit; het lid zet hem zelf aan. Geen download in ruil voor een adres.*
@@ -556,8 +864,10 @@ inkomend** (besluit par. 6.6a; `kern/marketing/outreach.js`,
 leden zelf stelden en die bij vak en werkgebied van de zaak passen
 (`kern/mall/aanvragen.js` `voorZaak`, de vrager op codenaam). Per open vraag
 waarop de zaak nog niet reageerde, een reactieconcept op de balie, zonder prijs
-of datum. Na goedkeuren kijkt de uitgang opnieuw of de vraag nog open staat en
-zet de reactie langs dezelfde `reageer` als de knop in de Mall; het lid kiest.
+of datum. Na goedkeuren kijkt de uitgang opnieuw of de vraag nog open staat en of het lid
+nog hetzelfde vraagt (wat, waar, wanneer en voor hoeveel), en zet hij de reactie
+langs dezelfde `reageer` als de knop in de Mall; het lid kiest. Paste het lid zijn
+vraag aan, dan wacht het voorstel weer, met de nieuwe vraag erop (par. 1.2).
 **Meeting Setting staat er bewust niet als agent**: de Mall houdt het lid
 anoniem tot het zelf kiest, en de agenda van een lid (`kern/agenda-pro.js`) is
 van het lid. Een afspraak ontstaat na de keuze, in de klusketen, waar Delivery
@@ -602,8 +912,8 @@ het overneemt. Account Sourcing en Contact Finding blijven weg (par. 6.6a).
 zijn gebouwd, als lezingen** (`kern/marketing/research.js`). Market Notes en
 Competitor Watch: de kansverkenning van `kern/onderneming/kans.js` voor genre
 en plaats van de zaak (`POST /api/supplier/marketing/research/markt`):
-concurrenten als aantal RTG-zaken, nooit namen; een bron zonder gegevens staat
-er als niet gemeten. Meeting Briefs (`/research/briefs`): per klus die de
+concurrenten als aantal andere RTG-zaken, nooit namen; een bron zonder gegevens
+staat er als niet gemeten. Meeting Briefs (`/research/briefs`): per klus die de
 komende zeven dagen is ingepland, de lezing van de Call Prep -- alleen eigen
 gegevens van de zaak, op codenaam, niets bewaard (besluit par. 6.6a).
 
@@ -617,64 +927,59 @@ gegevens van de zaak, op codenaam, niets bewaard (besluit par. 6.6a).
 - **Help Docs — werkt.** `server/bedrijf/kennis.js` (eigenaar, vervaldatum,
   versies).
 
-**Bronstand op 20 december 2026: Ticket Answering en Urgent Flagging zijn
-uitgewerkt** (`server/kern/marketing/support.js`), op dezelfde balie voor de
-bestaande gastchat. De integratie en runtimekwalificatie op de gezamenlijke
-kandidaat blijven afzonderlijk bewijs.
-`POST /api/supplier/marketing/support/antwoorden` legt per onbeantwoorde lijn
-van de eigen zaak een antwoordconcept neer, zonder model of autonome verzending.
-De vraag staat er volledig naast; huisregels toetsen alleen het antwoord. Een
-vaste woordenlijst markeert mogelijke spoed en noemt haar beperkte dekking.
-
-Aanpassen en goedkeuren vereisen exact de werkelijk gelezen concepttekst.
-De interne bronbinding bevat het gesprek-id, zaak, lid, afdeling, deelnemers en
-een afdruk van de volledige gelezen berichtinhoud en laatste berichtgrens.
-De bestaande kanaalingang controleert deze bron puur voor het baliebesluit en
-opnieuw direct voor `commGast.stuurZaak`. Een nieuwe, gewijzigde, verwijderde of
-al beantwoorde vraag vraagt een nieuw voorstel; een verdwenen of vervangen
-chat wordt niet geopend of hersteld. Alleen voorbereiden mag de bestaande
-historische gastchatimport gebruiken, ook bij een al zichtbare kernlijn. Pas
-na het geldige importmerk `oudBinnen` wordt context gebonden. Ontbreekt dit
-merk later, dan weigeren controles en projectie zonder import of herstel. De balielezing toont bij ingetrokken
-zaak- of gastdeelname een neutrale kaart, zonder vraag, sleutel, codenaam,
-spoedwoorden of mogelijk citerend concept; de opgeslagen historie blijft staan.
-
-De kanaaleigenaar weigert lege antwoorden, meer dan 500 tekens en randwitruimte
-voor een effect; niets wordt afgeknipt. Een eigen intern Supportvoorstel vraagt
-geen marketingkanaal in het merkdossier, maar blijft onder actueel managergezag.
-Pas een bevestigd bericht krijgt een uitgevoerd baliebesluit en de getypeerde
-uitkomst `bezorgd` (in de chat geplaatst, geen leesbevestiging van de gast).
-Een bekende weigering verandert het baliebesluit niet. Een uitzondering of
-onbevestigde verzenduitkomst meldt onzekerheid en vraagt controle in de chat;
-RAM-invoeging bij een savefout is geen duurzaam verzendbewijs.
-
-Nog open: atomair crashherstel tussen chat en baliebesluit en multiworkerbewijs.
-De main-uitbreiding voor postvak, tickets en teampost blijft aangesloten, maar
-voorbereiden en verzenden blijven geblokkeerd zolang hun kanaaleigenaar geen
-volledige actuele bronbinding en bevestigde verzenduitkomst levert. Dit is geen
-kwalificatie van deze nieuwe kanalen. Help Docs gebruikt uitsluitend nog
-toegankelijke, daadwerkelijk bezorgde antwoorden; publicatie blijft menselijk.
-Er is geen tweede ontvangstregister of algemene afdelingstoegang toegevoegd.
-
-De aanvullende main-ontwerp- en bronrichting voor deze kanalen:
+**Stand op 20 december 2026: Ticket Answering en Urgent Flagging zijn gebouwd**
+(`server/kern/marketing/support.js`, op dezelfde balie), voor de gastchat van
+de zaak. `POST /api/supplier/marketing/support/antwoorden` legt per gastchat
+waarin de gast het laatste woord heeft een antwoordconcept op de balie,
+zonder model: een bedankje en de zin dat de zaak erop terugkomt, zonder
+tijdstip, prijs of boeking. De vraag van de gast staat ernaast en wordt niet
+getoetst; het antwoord wel. Een vaste woordenlijst (allergie, klacht,
+annuleren, ...) zet een spoedvlag met de woorden die hij raakte; dat de lijst
+formuleringen mist, staat in het antwoord en op het scherm; hij kent alleen
+Nederlandse woorden. Na goedkeuren gaat precies dat antwoord, hooguit 500 tekens,
+in die chat. Is er intussen al geantwoord, of schreef de gast intussen iets
+nieuws, dan wordt niets gestuurd; bij iets nieuws krijgt het voorstel die vraag
+erop en wacht het weer (par. 1.2). Heeft de zaak of de gast geen toegang meer tot dat gesprek,
+dan verbergt de balie de naam, de vraag en de tekst (`kern/marketing/balie-bron.js`).
 
 **Later op 20 december 2026 ook het postvak van de zaak en de Werk OS-tickets.**
 Dezelfde knop legt nu ook een concept op de balie voor elke draad in het
 RTMAIL-postvak van de zaak (`code@partner.rtg`) waarin de afzender het laatste
 woord heeft, uit de laatste dertig dagen, en voor elk open ticket in de
-Werk OS-werkruimte onder de zaakcode waarop nog geen mens reageerde. Elk
+Werk OS-werkruimtes van de zaak waarop nog geen mens reageerde (welke dat
+zijn: zie "De werkruimte van een zaak" in par. 6.8; tot 22 december 2026 stond
+hier "de werkruimte onder de zaakcode", en die bestaat niet). Elk
 voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
 `gastchat`, `postvak` of `tickets`).
 - *Postvak.* Systeemberichten, automatische berichten (afwezig, bevestiging),
   eigen zaakpost en post met een gevaarlijke link of een gebroken zegel krijgen
   geen voorstel. Na goedkeuren gaat het antwoord in dezelfde draad, vanaf het
   zaakadres, met "-- naam, namens de zaak" eronder: het adres is gedeeld, de
-  hand niet (dezelfde regel als `kern/rtmail-teampost.js`).
+  hand niet (dezelfde regel als `kern/rtmail-teampost.js`). Schreef de afzender intussen
+  door in die draad, dan gaat er niets uit en komt zijn nieuwe vraag op dezelfde kaart;
+  de tekst van de manager blijft staan. Er ligt dus hooguit een voorstel per draad te
+  wachten (`opzet/kanalentoegang-post.js`, 27 december 2026). Voor een teampostvak geldt
+  hetzelfde.
 - *Tickets.* Lezen en de reactie zetten doet Werk OS zelf
   (`server/bedrijf/service.js`, `zaakTickets` en `zaakReactie`); de balie
   schrijft niet in de werkruimte. De reactie telt als menselijke eerste
   reactie, want een mens keurde precies die tekst goed, en draagt zijn naam.
   Prioriteit kritiek of hoog zet een spoedvlag met die prioriteit als reden.
+- *Meelezen is een eigen keuze van de werkruimte (22 december 2026).* Een
+  werkruimte aan een entiteit koppelen was bedoeld om tekenlimieten te laten
+  meetellen. Wie dat deed, heeft niet gezegd dat de beheerders van zijn zaak de
+  vragen van klanten en de lopende offertes mogen lezen. Support, Pipeline en
+  Delivery zien daarom pas iets uit Werk OS als de eigenaar dat daar aanzet
+  (Werk OS, Uitgaven, "Zaak laten meelezen"; `server/bedrijf/zaakafdelingen.js`).
+  Het staat standaard uit, ook voor koppelingen die er al lagen. Uitzetten mag
+  iedereen die de werkruimte beheert. Gaat het uit, vertrekt de eigenaar, of gaat
+  de werkruimte dicht, dan verbergt de balie de naam en de tekst van wat er al
+  lag en kan zo'n voorstel alleen nog worden afgewezen
+  (`server/kern/marketing/balie-bron.js`). Komt de eigenaar terug, dan zet hij het
+  zelf weer aan: wie hem weer toeliet, koos niet namens hem (AUTHORITY.md par. 5e).
+  Wordt de werkruimte vernietigd, dan
+  wordt die tekst bij de zaak gewist, en het bewijs van vernietiging telt mee
+  hoeveel voorstellen dat waren.
 - *Het teampostvak* (besluit van 20 december, par. 6.6a). Een RTMAIL-team
   hangt aan de persoon die het oprichtte, niet aan een zaak. Daarom koppelt de
   manager er zelf een (`kern/marketing/teampost.js`,
@@ -684,18 +989,46 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   de wachtende draden van dat team (kanaal `teampost`) en vertrekt een
   goedgekeurd antwoord vanaf het teamadres. Is het team intussen ontkoppeld,
   dan stuurt een wachtend voorstel niets.
+  *Het team blijft van hem (22 december 2026).* Alleen bij het koppelen werd
+  gekeken of het team van hem was. Vertrok hij, dan bleef de zaak zijn post lezen
+  en vanaf zijn adres antwoorden, en loskoppelen kon hij niet meer, want hij kwam
+  de zaak niet meer in. Nu wordt bij elke lezing en bij elk antwoord gevraagd of de
+  eigenaar van het team nu beheerder van deze zaak is, met een open account
+  (`server/opzet/kanalentoegang-post.js` `teamVoorZaak`). Zo niet, dan leest
+  Support niets en gaat er niets uit, en zegt het scherm dat de koppeling is
+  vervallen en waarom, zonder te zeggen wie er wegging. Wat al uit dat team op de
+  balie lag, is dan verborgen en kan alleen nog worden afgewezen; dat geldt ook als
+  het team is ontkoppeld, als er een ander team hangt of als het is opgeheven, en
+  het geldt ook voor een pagina met veelgestelde vragen die er een vraag uit
+  herhaalt. Een pagina van voor die dag noemt haar bronnen niet: die is altijd
+  verborgen en houdt een nieuwe niet tegen. Er is niets gewist: komt de koppeling terug, dan is het er weer. De post
+  zelf staat gewoon in het postvak van het team.
+  `test/marketing-teampost-vertrek.test.js`.
 - *Help Docs als agent.* Uit wat de zaak de laatste negentig dagen echt
   beantwoordde, maakt Help Docs een pagina "Veelgestelde vragen" (hooguit acht,
   elke vraag een keer) als gewoon websitevoorstel op het merkdossier. Pas
   vanaf twee beantwoorde vragen, en geen tweede zolang er een wacht. De vragen
   zijn woorden van gasten; het antwoord zegt de manager er namen en persoonlijke
   details uit te halen voor hij goedkeurt. Op de site komt het als concept;
-  publiceren blijft de knop van de leiding.
+  publiceren blijft de knop van de leiding. De pagina onthoudt uit welke
+  voorstellen haar vragen komen: laat een van die gasten zijn gegevens
+  verwijderen, dan gaat de pagina op de balie mee, en leest de werkruimte van een
+  ticket niet meer mee, dan gaat zij dicht. De Repurposer maakt er geen post of
+  mail van. Wat al op de site staat, is de eigen publicatie van de zaak.
 
 ### 6.5 Finance
 - **Payment Matching — basis er, met de hand.** De verkoper zet een factuur
   op betaald (`kern/facturatie/afboeken.js`); bankregels aan facturen koppelen
-  bestaat niet.
+  bestaat niet. *Sinds 22 december 2026 staat dat ook op zijn facturenscherm*
+  (`public/apps/leverancier/leverancier-34b.js`): bij een factuur op rekening
+  staat of hij open is en tot wanneer, met de knop "Betaald" of "Toch niet
+  betaald". Sinds 27 december 2026 zegt hij ook dat de klant nog geld terugkrijgt, of
+  dat een creditnota het hele bedrag dekt: tot dan las een klant met geld tegoed "te
+  betalen uiterlijk". De stand wordt op een plek uit het saldo gerekend
+  (`server/kern/facturatie/stand.js`), en de zaak, het lid en de PDF lezen dezelfde.
+  Drie zinnen op de balie stuurden de manager daar al heen, en er was
+  alleen een PDF-knop. Houdt Werk OS er een deelbetaling, afspraak of herinnering
+  op bij, dan zegt het scherm dat in plaats van een knop die geweigerd wordt.
 - **Invoice Chasing — basis er.** `kern/onderneming/debiteuren.js` geeft een
   ouderdomslijst met advies, maar verstuurt niets en er is geen
   herinneringsbrief.
@@ -706,28 +1039,38 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   tekenlimiet, een mens drukt op betalen) en `/api/onderneming/crediteuren`.
 
 **Stand op 20 december 2026: de eerste twee financeagents zijn gebouwd**
-(`server/kern/marketing/finance.js`, op dezelfde balie als marketing). De
+(`server/kern/marketing/finance.js` en, voor de Payment Matcher,
+`finance-koppelen.js`, op dezelfde balie als marketing). De
 **Invoice Chaser** (`POST /api/supplier/marketing/finance/herinneringen`) legt
 per vervallen factuur een herinneringsconcept op de balie, in de
 aanspreekvorm van het merkdossier (zonder dossier de u-vorm). Een herinnering
 met boete, incassokosten of rente wordt niet goedgekeurd (`HERINNERINGSREGEL`
 in `vorm.js`); dezelfde factuur krijgt pas na veertien dagen weer een
-voorstel. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
+voorstel. Meldde de koper zelf dat hij heeft voldaan (`koperVoldaanOp`, een inkoop tussen
+zaken), dan komt er geen herinnering en zegt het antwoord dat de zaak eerst nakijkt of het geld
+binnen is. Kiest zij bij Facturen "Toch niet betaald", dan vervalt die melding en mag de Invoice
+Chaser weer (`kern/facturatie/afboeken.js`). Het bedrag is wat er nu vervallen en onbetwist open
+staat: na een
+deelbetaling de rest, bij een betaalafspraak de termijnen die voorbij zijn. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
 versturen doet een mens. De **Payment Matcher**
 (`POST /api/supplier/marketing/finance/koppelen`) stelt alleen eenduidige
 koppelingen voor tussen een inkomende boeking op de RTG-rekening van de zaak
-en een open factuur: volledig referentietoken en bedrag (F-10 is geen F-1), of alleen het bedrag als er precies
-een factuur en een boeking met dat bedrag zijn. Na goedkeuren staat de factuur
-op betaald via de bestaande afboeking, die terug te draaien is. Beide uitgangen
-controleren voor het akkoord en direct voor uitvoering de vastgelegde bron:
-de eigen open factuur (nummer, klantbinding, centbedrag en vervaldatum) en bij
-een koppeling de eigen bankboeking (identiteit, tijd, centbedrag, omschrijving
-en rekeningbinding). Dezelfde matchkeuze wordt opnieuw op de vrije bronnen
-getoetst. Gewijzigde, ontbrekende of dubbelzinnige onderbouwing geeft 409 zonder
-statuswissel of afboeking; oude voorstellen zonder binding moeten opnieuw
-voorbereid worden. De balie bewaart voor klant- en rekeningbinding alleen
-interne vingerafdrukken, geen tweede naam- of rekeningkopie. Dit is broncontrole
-van het voorstel, geen bewijs van een nieuwe betaling of duurzame bankcommit. Een
+en een open factuur: het hele factuurnummer (F-10 is geen F-1) en bedrag, of alleen het bedrag als er precies
+een factuur en een boeking met dat bedrag zijn en de boeking niet van voor de
+factuurdatum is. Na goedkeuren staat de factuur op betaald via de bestaande
+afboeking, die terug te draaien is. Staat een factuur na "Toch niet betaald" weer
+open, dan zoekt hij er opnieuw een betaling bij; een koppeling die is afgewezen of
+teruggedraaid komt niet nog eens. Een factuur met
+een deelbetaling, een betaalafspraak of een herinnering koppelt hij niet: die
+handelt de zaak af in Werk OS, en het antwoord zegt dat. Beide uitgangen
+kijken bij goedkeuren opnieuw of de factuur nog open staat, en bij een koppeling ook of de
+betaling er nog is en nog past. Een herinnering gaat ook
+niet door als het bedrag dat nu open staat niet in het bericht staat, als er een andere
+termijn is vervallen dan die in het bericht, als de betaalafspraak eerst opnieuw moet
+worden beoordeeld in Werk OS, of als de koper intussen meldde dat hij heeft voldaan
+(`kern/marketing/nogwaar.js`). De kaart onthoudt welk bedrag zij het laatst noemde:
+verandert het daarna en staan er meer bedragen in de tekst, dan leest de manager het
+bericht eerst na. Een
 financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
 niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
 ("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
@@ -754,10 +1097,15 @@ laatste veertien dagen al herinnerde (besluit par. 6.6a).
   kickoff, en daarna hooguit eens per week, een korte stand. Alleen wat de agenda
   weet: de datum, of dat er nog geen is. Voortgang wordt niet beloofd, want de
   agenda bewijst die niet. Uitgevoerd werk en facturen laat Delivery aan Finance
-  over. Werk OS-projecten (`server/bedrijf/project.js`) leest hij nog niet.
-- Beide zetten na goedkeuren een concept in het RTMAIL-postvak van de zaak met de
-  klant als ontvanger, nadat de uitgang opnieuw heeft gekeken of de klus nog
-  loopt. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
+  over. Lopende Werk OS-projecten met een klant krijgen alleen het weekbericht,
+  geen kickoff, en alleen als de werkruimte de zaak laat meelezen (par. 6.4).
+  Werk OS heeft geen kanaal naar die klant: na goedkeuren staat het bericht klaar
+  om zelf te versturen, en niet in RTMAIL.
+- Een kickoff of weekbericht over een klus wordt na goedkeuren een concept in het
+  RTMAIL-postvak van de zaak met de klant als ontvanger, nadat de uitgang opnieuw heeft
+  gekeken of de klus nog loopt en of de dag in het bericht die van de agenda is, op
+  welke manier die ook geschreven staat. Is de klus verzet, dan moet de dag van nu erin
+  staan. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
   komen en wordt niet hergebruikt als marketing.
 
 ### 6.6a De besluiten van de eigenaar (20 december 2026)
@@ -775,6 +1123,11 @@ De eigenaar vroeg om alles volledig te bouwen en nam daarvoor deze besluiten:
 | Directe factuur-AI | via de balie: eerst een voorstel, geboekt na goedkeuren |
 | Werk OS-betaalherinnering | de Invoice Chaser slaat een factuur over waarvoor Werk OS in de laatste veertien dagen al herinnerde |
 
+Bij de Call Tracker hoort sinds 22 december 2026 dat de zaak de stand van
+gisteravond ziet en onder de vijf geen getal, ook geen nul. Zij ziet elke boeking
+binnenkomen, en een teller die op dat moment verspringt zou alsnog zeggen wie er
+via de campagne kwam (par. 3.3).
+
 Vraag 2 van par. 6.8 besliste de eigenaar op 21 december 2026: **Werk OS
 (`/api/bedrijf`) hoort bij WorkOS in de lanceringskern.** Zie par. 6.8.
 
@@ -782,10 +1135,61 @@ Vraag 2 van par. 6.8 besliste de eigenaar op 21 december 2026: **Werk OS
 **Invoice Writer** op de balie (`kern/facturatie/plan.js`,
 `POST /api/supplier/marketing/finance/factuur`); geboekt wordt pas na
 goedkeuren, en wat er geboekt wordt is het concept zoals het op de balie stond.
+Vier dingen klopten daar niet, en zijn op 22 en 27 december 2026 hersteld:
+
+- *De prijs is inclusief btw, en dat staat er ook.* De kaart zei "Totaal zonder
+  btw" terwijl dit huis een stukprijs inclusief rekent (`kern/regelsom.js`). Wie
+  240 euro zonder btw goedkeurde, stuurde dus een factuur van 240 euro inclusief.
+  Een opdracht, een ouder voorstel of een omschrijving op de balie die over een prijs
+  zonder btw praat, wordt teruggegeven met die reden, hoe het er ook staat: "excl. 21%
+  btw", "100 euro netto" of "btw komt er nog bij" (`kern/facturatie/zonderbtw.js`, 27
+  december 2026). Werk dat zelf over btw gaat ("aangifte btw 3e kwartaal 150 euro") is
+  een gewone omschrijving. Is dat niet te zien ("80 euro en btw"), dan vraagt de melding
+  er "inclusief btw" bij te zetten. "1.200 euro" is twaalfhonderd; wat op twee manieren
+  te lezen is ("1 200 euro") wordt niet geraden.
+- *Een aantal wordt net zo streng gelezen als een bedrag (27 december 2026).* Elk getal
+  voor "dagen" of "uur" was een aantal: 500 euro met een betaaltermijn van 30 dagen werd
+  een voorstel van 15.000 euro, en van "2,5 uur" bleef de 5 over. Nu telt een aantal
+  alleen als de prijs per stuk is ("3 uur consult a 80 euro", "3 x 80 euro"); anderhalf
+  uur wordt een regel met de prijs van dat anderhalve uur. Is de prijs per stuk ("a",
+  "per les", "p.p.", "25 euro elk"), dan is elk ander getal of telwoord een vraag: "Is
+  twee het aantal? Schrijf dan 2 x ...". Een deel van een bedrag ("30% van 1500 euro")
+  rekent de lezer niet uit (`kern/facturatie/twijfel.js`). Wat op twee manieren te lezen
+  is, gaat terug met een zin die zegt hoe het wel moet, en een termijn, datum, tijd,
+  half uur of halve dag blijft in de omschrijving staan (`kern/facturatie/opdracht.js`
+  en `getallen.js`).
+- *Het totaal op de kaart volgt uit aantal en prijs (27 december 2026).* Wie het aantal of
+  de prijs wijzigt, krijgt het nieuwe totaal erbij. Wie alleen het totaal wijzigt, ziet
+  zijn getal staan met de reden waarom het niet past, en de kaart is dan niet goed te
+  keuren (`kern/facturatie/plan.js`, `bijgewerkt`).
+- *Op rekening is nog niet betaald.* De factuurmotor zag de betaalwijze `factuur`
+  als bewijs van betaling, dus elke factuur die een zaak zelf maakte stond meteen
+  op betaald en kwam nooit op de debiteurenlijst of bij de Invoice Chaser. Hij
+  staat nu open met een uiterste datum, en de klant hoort die datum in zijn RTMAIL,
+  op de PDF en bij zijn facturen. Wat voor die dag al op betaald stond, is niet
+  veranderd; de manager kan het op het facturenscherm zelf weer openzetten. Een open
+  factuur en geld dat nog terug moet staan daar altijd bovenaan, hoeveel er sindsdien
+  ook verkocht is; de rest komt per zestig met "Toon meer" (`kern/facturatie/loket.js`).
+  Meldt een
+  andere zaak in de handelsketen dat zij een inkoopfactuur voldaan heeft, dan staat die
+  dag op de factuur bij beide zaken; op betaald zet alleen de verkoper haar
+  (`kern/facturatie/koperopgave.js`, 27 december 2026). De verkoper kan de melding ook
+  weerspreken met "Toch niet betaald", ook als de factuur nog openstaat; dan is zij weg
+  bij beide zaken.
+
+De hele weg, van opdracht tot aangekomen herinnering, staat in
+`test/marketing-factuurketen.test.js`; het scherm in `test/leverancier-facturen.e2e.js`.
 De **PR Plus-nieuwsbrief** gaat alleen nog naar leden die zich bij de zaak
-aanmeldden, met dezelfde afmeldregel als de draaiboeken; het overzicht telt
+aanmeldden, met dezelfde afmeldregel als de draaiboeken en met een rem en een
+maat die zij met het draaiboek Nieuwsbrief deelt (par. 3.2); het overzicht telt
 aangemelden, geen volgers. De **Invoice Chaser** slaat facturen over waarop
 Werk OS de laatste veertien dagen al herinnerde.
+
+*Vragen aan de facturen-assistent* (`/api/supplier/facturen/ai` en, voor een lid,
+`/api/facturen/ai`) gaan sinds 22 december 2026 alleen nog naar het eigen lokale
+model (`alleenLokaal`), want in de opdracht staan omzet, btw en uitgaven. Zonder
+eigen model antwoordt de telling. Een AI-antwoord aan een zaak sluit af met de zin
+van zijn fiscale klasse. `test/facturatie-ai-lokaal.test.js`.
 
 ### 6.6b Het lokale model bij de afdelingen (besluit van 20 december 2026)
 
@@ -799,8 +1203,9 @@ laatste bericht**. Gebouwd in `server/kern/marketing/proza.js`:
   herinnering, antwoord, opvolging, kickoff, update en opener. Een afboeking
   en een factuurvoorstel zijn boekhouding en blijven zoals ze zijn.
 - Het model krijgt de opzet zoals de afdeling hem maakte, dus met codenamen;
-  een echte naam uit de kluis komt er niet in. Van een gastvraag krijgt het
-  alleen de laatste regel: het bericht waarop geantwoord wordt.
+  een echte naam uit de kluis komt er niet in. Van een gast krijgt het alleen
+  het laatste bericht, en dat heel: tot 22 december 2026 zag het van een mail of
+  ticket alleen de laatste regel, dus vaak de groet in plaats van de vraag.
 - Elk getal uit de opzet moet blijven staan (een herinnering houdt haar
   bedrag, nummer en datum), en er komt geen getal bij dat niet in de opzet of
   dat ene klantbericht stond. Anders houdt het voorstel zijn opzet.
@@ -808,6 +1213,27 @@ laatste bericht**. Gebouwd in `server/kern/marketing/proza.js`:
   het journaal toont het, de huisregels worden opnieuw getoetst, en de kaart
   zegt dat de manager namen en feiten nakijkt. Het model keurt niets goed.
 - Zonder model, of met `RTG_AI_UIT=1`, verandert er niets.
+
+**Eerst vast, dan het model (22 december 2026).** Een model denkt seconden na over
+elke tekst, en intussen gaat het werk op de balie door. Het verzoek hield al die tijd
+zijn werk vast: een tekst die een manager bewaarde terwijl het model nadacht werd
+overschreven, en op PostgreSQL eindigde "Vragen beantwoorden" in een 409 zodra iemand
+intussen iets goedkeurde, met al het schrijfwerk weg. Nu geldt:
+
+- alle nieuwe voorstellen staan met hun opzet vast voordat het model aan het eerste
+  begint (`server/kern/marketing/balie-plek.js`, `server/kern/eigenslot.js`), en het
+  scherm toont ze meteen;
+- elke herschreven tekst komt er in een eigen korte handeling bij, over de versie die
+  het model kreeg. Paste iemand het voorstel intussen aan, of besliste hij al, dan
+  blijft het model ervan af en ziet het die tekst ook niet. Het scherm telt die mee
+  ("was intussen al aangepast of behandeld");
+- typt u op een kaart terwijl het model hem herschrijft, dan blijft uw tekst in het
+  veld staan en staat die van het model eronder;
+- twee servers geven dezelfde gast geen twee voorstellen.
+
+`test/marketing-proza.test.js` 7 tot en met 9, `test/marketing-lokaalmodel-routes.test.js`
+4, `test/marketing-model.pg.test.js` (twee servers op PostgreSQL) en
+`test/marketing-model.e2e.js` (de browser).
 
 **Op 21 december 2026 ook de Comment & DM Agent** (antwoord op een
 Salon-reactie, `kern/marketing/studio.js`), onder dezelfde regels: het model
@@ -937,15 +1363,123 @@ reacties onder de post ziet het niet.
    PostgreSQL; zonder die database is hij groen en zakt hij onder mutatie.
    `handeling-snapshot` laadt zijn onderwerp in een kindproces en kreeg daarom
    een eigen module in `scripts/mutatie.js`; ook hij zakt. Twee blijven open:
-   `werkcommand-productie.e2e` is hier niet te meten, omdat hij op de lokale
-   PostgreSQL al zonder mutatie zakt op een opslagfout die ook op `main` lokaal
-   optreedt en in de CI niet (in het register staat hij dus nog ongemeten), en
+   `werkcommand-productie.e2e` is hier niet te meten (zie de correctie
+   hieronder; in het register staat hij nog ongemeten), en
    `functies.test` heeft in `server/functies.js` maar één mutatiepositie, die
    de motor niet kan gebruiken.
+   *Correctie, 22 december 2026: de productieproef draait NIET in de CI.* Hier
+   stond dat `werkcommand-productie.e2e` lokaal zakt "en in de CI niet". Dat
+   was onjuist gelezen: in de CI wordt hij OVERGESLAGEN (`[infra:pg]
+   Productiecommandobalk vereist PostgreSQL`), omdat de schermronde geen
+   database heeft en het bestand niet in `scripts/lib/pg-toetslijst.js` staat.
+   Er is dus nergens een automatische ronde die de productieweg van Werk OS
+   (passkey, PostgreSQL) bewijst. Lokaal, tegen een eigen PostgreSQL 16,
+   slaagde hij op 22 december in 1 van de 4 rondes. De oorzaak van het zakken
+   is gevonden en ligt niet bij Werk OS: vijftien seconden na een
+   productiestart draait `kern.handelsregelwacht.check()`
+   (`server/opzet/kernlaag4c.js`, daarna elke zes uur) en roept zestien keer
+   `save()` aan buiten een verzoek (`server/kern/handelsregelwacht.js`). De
+   PostgreSQL-schrijfpoort sluit dan bedoeld
+   (`achtergrond: mutatie buiten requestcontext`, `server/db/postgres-verzoeken.js`,
+   beschreven in de kop van `test/resync-licht.test.js`), en elk verzoek dat op
+   dat moment loopt krijgt een 503 -- ook stijlbladen en scripts, waardoor de
+   pagina die net laadt breekt. De proef eist nul 5xx en botst daar op tijd
+   mee. Blijft de botsing uit, dan slaagt het hele scenario: passkey
+   registreren en inloggen, uitvoeren, het verloren antwoord, hervatten zonder
+   duplicaat en de rechtenintrekking. Open: de proef in een ronde MET database
+   laten draaien, en beslissen of een achtergrondbewaring lopende verzoeken
+   mag laten zakken.
+   *Hersteld, 22 december 2026: de werkruimte van een zaak.* Support, Pipeline
+   en Delivery lazen "de werkruimte onder de zaakcode"
+   (`server/bedrijf/service.js`, `server/bedrijf/zaakwerk.js`), en het
+   toegangsbeeld van de onderneming deed hetzelfde
+   (`server/kern/onderneming/toegang.js`). Zo'n werkruimte bestaat niet: een
+   werkruimte krijgt een eigen code ('W' + vijf hex), een zaak de hare uit haar
+   naam. In het huis zelf kwam er dus nooit een ticket, kans of project op de
+   balie, en zei het toegangsbeeld tegen elke ondernemer dat hij geen
+   werkruimte had. De toetsen zagen het niet, want ze zetten zelf een
+   werkruimte onder de zaakcode neer en bewezen daarmee alleen hun eigen
+   opzet. Erger was de omgekeerde kant: heette een zaak toevallig (of met
+   opzet) zoals de code van een vreemde werkruimte, dan had zij diens tickets
+   gelezen en beantwoord.
+   Nu is er een plek die zegt welke werkruimtes voor een zaak werken,
+   `server/bedrijf/zaakketen.js`: de werkruimte hangt aan een
+   Concern-entiteit (gezet door een directielid dat die entiteit bezit), de
+   entiteit wijst de onderneming aan (door wie de onderneming bezit), en de
+   onderneming is aan de zaak gekoppeld (met bewijs dat de zaak van hem is).
+   Een koppeling is een aantekening van toen en bevoegdheid is van nu. Bij elke
+   lezing wordt daarom opnieuw gekeken of entiteit en onderneming dezelfde
+   eigenaar hebben, of die eigenaar in de werkruimte vandaag nog het recht
+   `werkruimte` heeft en bij de zaak nog beheerder is, en of de werkruimte open
+   is. Voor meelezen moet hij het bovendien met zoveel woorden hebben aangezet
+   (par. 6.4). De koppeling `onderneming.werkruimte` van de contractklok
+   telt hier met opzet NIET: die legt de ondernemer zelf, op zijn eigen
+   leesrecht, en maakt de werkruimte niet tot de werkruimte van zijn zaak.
+   Een zaak kan zo meer dan een werkruimte hebben; het nummer van een ticket,
+   kans of project draagt daarom zijn werkruimte mee (`W1A2B3:nummer`), en bij
+   het antwoorden op een ticket wordt de keten opnieuw gelopen: een sleutel
+   uit het lichaam is geen bewijs.
+   `test/marketing-werkos-keten.test.js` bouwt de keten langs de echte routes:
+   wie mag het aanzetten, wat ziet de zaak dan, en wanneer houdt het op. Op de
+   oude code zakt hij meteen, omdat de keuze om mee te lezen daar niet bestaat;
+   `test/marketing-support.test.js`, `test/marketing-werkos.test.js` en
+   `test/onderneming-toegang.test.js` leggen vast dat een naamgenoot onder de
+   zaakcode niets oplevert, dat een vreemde eigenaar of een ontbrekende schakel
+   de keten breekt, en dat een zaak niet in de werkruimte van een ander
+   schrijft. Wat dit voor de ondernemer betekent: zolang de werkruimte de zaak
+   niet laat meelezen blijven deze drie afdelingen voor Werk OS leeg. Het
+   marketingscherm zegt dat bij Support, met waar hij het aanzet.
+   De keten is sindsdien ook op de SCHERMEN te leggen. De routes bestonden, maar
+   geen scherm riep ze aan, en Werk OS vroeg om een entiteitnummer dat nergens
+   stond. In Concern wijst de eigenaar bij "Onderneming en zaak" zijn
+   onderneming aan en koppelt hij de zaak waar hij beheerder van is
+   (`public/apps/concern-onderneming.js`, met een bevestiging, want op een
+   scherm is dat niet terug te draaien). In Werk OS, Uitgaven, kiest hij zijn
+   entiteit uit een lijst en zet hij "Zaak laten meelezen" aan. De keuzelijsten
+   daar beginnen bij wat er nu geldt: ze begonnen altijd bij de eerste keuze, en
+   een klik zonder te kiezen zette de betaalwijze dan terug op extern en het
+   meelezen op uit. Losmaken is een eigen knop; een leeg veld is dat niet meer. Wie
+   dezelfde entiteit nog eens koppelt, leest dat er niets is gewijzigd en hoe het
+   meelezen nu staat (`server/bedrijf/entiteitbeeld.js`).
+   `test/werkuitgaven.e2e.js` legt de hele keten in een echte browser.
+   *Lek gevonden en gedicht, 22 december 2026: de brug onderneming-werkruimte.*
+   Buiten `/api/bedrijf` om bestond een tweede weg naar een werkruimte:
+   `/api/onderneming/werkruimte` koppelde ELKE bestaande werkruimtecode aan de
+   eigen onderneming, en `/api/onderneming/contracten` gaf daarna titel,
+   wederpartij en data van de contracten van die werkruimte. Een proef met twee
+   losse accounts bevestigde het; een niet-bestaande code gaf bovendien een
+   ander antwoord dan een bestaande, dus de deur was ook een orakel. Nu geldt
+   dezelfde regel als in Werk OS zelf (`werkPoort(..., 'recht')`): de eigenaar
+   van de onderneming moet in die werkruimte een actief lid zijn dat aan zijn
+   RTG-account hangt, met de rol directie of jurist en een venster dat vandaag
+   open staat. Dat wordt bij het koppelen EN bij elke lezing gewogen, zodat ook
+   een oude koppeling niets meer leest; bestaat-niet en niet-van-u geven
+   hetzelfde antwoord (`server/kern/onderneming/contracten.js`,
+   `test/onderneming-contracten.test.js`,
+   `test/onderneming-werkruimtebrug.test.js`; die laatste zakt op de oude code).
    De tenantroutes (`/api/tenant`, `TENANT.md`) lezen de rollen van een
    werkruimte en vallen buiten deze poort.
-3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
-4. **De directe factuur-AI**: laten staan, of ook via de balie?
+   *Productiefout gevonden en hersteld, 22 december 2026: het marketingscherm op
+   een lege opslag.* Met PostgreSQL weigert de opslag een antwoord dat iets
+   veranderde zonder het te bewaren
+   (`server/db/postgres-verzoeken.js`). Terecht, maar zestien schermen en knoppen
+   die niets te bewaren hadden, maakten bij het openen een lege bak aan en gaven
+   dus een 500 zolang niemand die bak ooit had gevuld: de balie, de planning,
+   vindbaarheid, "Uw publiek", de knoppen van Support, Pipeline en Delivery, het
+   PR-overzicht, het postvak van de zaak, de eigen site, de loonaangiftes, de
+   teampostvakken, en "mijn onderneming" en het Concern van een ondernemer. Op
+   een gewone testopslag is daar niets van te zien. Lezen schept nu niets meer (`kijk()` naast `bak()`,
+   `server/kern/eigencollectie.js`); `test/leeszonderscheppen.test.js` bewaakt
+   dat per eigenaar en `test/marketing-verse-opslag.pg.test.js` opent alle
+   marketingschermen op een lege PostgreSQL-database, schrijft erop en start
+   opnieuw. Buiten marketing bestaat dezelfde fout nog op andere schermen van het
+   huis; dat is een eigen besluit.
+3. ~~**Outreach naar buiten**: blijft het bij inkomend en binnen RTG?~~
+   *Besloten op 20 december 2026: ja* (par. 6.6a).
+4. ~~**De directe factuur-AI**: laten staan, of ook via de balie?~~
+   *Besloten op 20 december 2026: via de balie* (par. 6.6a).
+5. **Wie mag goedkeuren op de balie**: alleen de manager (zo is het nu), of ook
+   een medewerker die de manager daarvoor aanwijst?
 
 ## 7. De demozaak
 

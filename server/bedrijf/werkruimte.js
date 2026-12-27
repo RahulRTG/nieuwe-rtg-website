@@ -6,14 +6,14 @@
 'use strict';
 
 module.exports = (sctx) => {
-  const { app, save, crypto, schoon, kern, W, nu, rid, beheerVan, eigenVeld, sleutels } = sctx;
+  const { app, save, crypto, schoon, kern, W, werkruimtesKijk, nu, rid, beheerVan, eigenVeld, sleutels } = sctx;
   const PRODUCTIE = String(process.env.NODE_ENV || '') === 'production';
 
   const code = () => {
     let waarde;
     do {
       waarde = 'W' + crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5);
-    } while (W()[waarde]);
+    } while (werkruimtesKijk()[waarde]);
     return waarde;
   };
 
@@ -49,7 +49,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/werkruimte/maak', (req, res) => {
     const idem = idemAfdruk(req);
-    if (idem && Object.values(W()).some(x => x && x.idemAfdruk === idem)) {
+    if (idem && Object.values(werkruimtesKijk()).some(x => x && x.idemAfdruk === idem)) {
       return res.status(409).json({ code: 'WERKRUIMTE_AL_GEMAAKT',
         error: 'Met deze sleutel is al een werkruimte gemaakt. Het beheer-token wordt maar een keer getoond; vraag een nieuw via de beheerder.' });
     }
@@ -68,7 +68,7 @@ module.exports = (sctx) => {
         return res.status(404).json({ error: 'Die moederwerkruimte kennen we niet of u mag er geen werkruimte aan koppelen.' });
       }
     } else if (moeder) {
-      const ouder = eigenVeld(W(), moeder);
+      const ouder = eigenVeld(werkruimtesKijk(), moeder);
       const moederBeheerToken = String(req.body.moederBeheerToken || '');
       /* Een bekende werkruimtecode is geen bevoegdheid om aan die holding te
          schrijven. Bestaande en onbekende ouders krijgen bewust hetzelfde
@@ -111,7 +111,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/werkruimte', (req, res) => {
     const w = beheerVan(req, res); if (!w) return;
-    const kinderen = Object.values(W()).filter(x => x.moeder === w.code)
+    const kinderen = Object.values(werkruimtesKijk()).filter(x => x.moeder === w.code)
       .map(x => ({ code: x.code, naam: x.naam, land: x.land, valuta: x.valuta }));
     res.json({ ok: true,
       werkruimte: { code: w.code, naam: w.naam, land: w.land, valuta: w.valuta, taal: w.taal,

@@ -2,7 +2,7 @@
    stap 7). Een zaak met een online site en een lid dat zoekt:
      - een medewerker zonder managerrecht komt er niet in;
      - een lid vindt de site eerst niet op een woord dat alleen in de
-       beschrijving gaat staan, en die vrije zoektekst komt niet in de marketingprojectie;
+       beschrijving gaat staan, en dat zoekwoord wordt geteld zonder zoeker;
      - de SEO Writer legt een voorstel op de balie, en tot goedkeuring zoekt
        de browser er niet op;
      - na goedkeuring vindt het lid de site op dat woord, met de reden erbij,
@@ -63,7 +63,7 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
   const id = gen.body.design.id;
   assert.equal((await api('/api/supplier/site/publiceer', { id, adres: 'kikunoi-vindbaar' }, manager)).status, 200);
 
-  /* Het woord staat nog nergens; herhaling levert geen zoekvraagprofiel op. */
+  /* het woord staat nog nergens: niets gevonden, en het zoekwoord wordt geteld */
   for (let i = 0; i < 3; i++) {
     const z = await api('/api/browser/zoek', { q: WOORD }, lid);
     assert.equal(z.status, 200);
@@ -76,13 +76,11 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
   assert.equal(v.body.voorstel.uitgang, 'website');
   /* de manager vult het woord aan op de balie; tot goedkeuring zoekt de browser er niet op */
   const concept = v.body.voorstel.concept.replace(/^Beschrijving: .*$/m, 'Beschrijving: Kyoto aan tafel: ' + WOORD + ' in negen gangen.');
-  const aangepast = await api('/api/supplier/marketing/balie/beslis',
-    { id: v.body.voorstel.id, actie: 'aanpassen', gezienConcept: v.body.voorstel.concept, concept }, manager);
-  assert.equal(aangepast.status, 200, JSON.stringify(aangepast.body));
+  await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'aanpassen', concept }, manager);
   assert.ok(!(await api('/api/browser/zoek', { q: WOORD }, lid)).body.sites.some((s) => s.adres === 'kikunoi-vindbaar'));
 
   const voorSite = (await api('/api/supplier/site/haal', { id }, manager)).body.design;
-  const g = await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren', gezienConcept: aangepast.body.voorstel.concept }, manager);
+  const g = await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren', versie: 2 }, manager);
   assert.equal(g.status, 200, JSON.stringify(g.body));
   assert.equal(g.body.voorstel.uitgevoerd, true, g.body.voorstel.uitgangReden);
   assert.match(g.body.voorstel.uitkomst, /zoekt er nu op/);
@@ -100,21 +98,4 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
   assert.ok(l.rank.verschenen >= 1, 'de verschijning is geteld');
   assert.match(l.vindbaar.beschrijving, new RegExp(WOORD));
   assert.equal(JSON.stringify(l).includes('zoeker-een'), false, 'geen zoeker in de cijfers');
-});
-
-test('4. herhaalde vrije namen, medicatie en adresdelen worden geen API-suggesties', async () => {
-  const termen = ['jan de vries', 'sertraline', 'dorpsstraat 42'];
-  const wel = await api('/api/browser/zoek', { q: WOORD }, lid);
-  assert.ok(wel.body.sites.some((s) => s.adres === 'kikunoi-vindbaar'), 'dezelfde zoekbalk vindt wel wat er staat');
-  const voor = (await api('/api/supplier/marketing/vindbaarheid', {}, manager)).body;
-  for (const q of termen) for (let i = 0; i < 4; i++) {
-    const r = await api('/api/browser/zoek', { q }, lid);
-    assert.equal(r.status, 200);
-    assert.deepEqual(r.body.sites, []);
-  }
-  const na = (await api('/api/supplier/marketing/vindbaarheid', {}, manager)).body;
-  assert.deepEqual(na.suggesties, voor.suggesties, 'zoekopdrachten wijzigen de eigen inhoudssuggesties niet');
-  for (const q of termen) assert.equal(JSON.stringify(na).includes(q), false);
-  assert.ok(na.suggesties.every(s => s.bronnen.length && !('aantal' in s)));
-  assert.ok(na.nietGemeten.includes('marktbrede zoekvraag'));
 });

@@ -387,7 +387,7 @@ const {
   speelOpnieuw, sseBuffer, sseClients, sseSend, sseToCustomer, toRad, webpush, werkmail
   , scanNet, wacht
 } = require('./opzet/diensten')({
-  DATA_DIR, DEMO, PERSONAS, accounts, crypto, db, eigenaar, findSupplier, i18n,
+  DATA_DIR, DEMO, PERSONAS, accounts, bewerkCollectie, crypto, db, eigenaar, findSupplier, i18n,
   ledenGidsAantal, ledenGidsActief, ledenGidsExact, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsWeg, ledenGidsZet,
   ledenGidsZoek, ledenPrijs, maakLive, mail, onExternalChange,
   ordersVanKlant, rtf, save, schild, schoon, sessionFor, sessions, herbouwSessions, sseToOffice, sseToSupplier,
@@ -587,9 +587,7 @@ const handelsketen = require('./kern/handelsketen').maakHandelsketen({ db, save,
 // (gezinnen kopen/verkopen) en voor leveranciers die er ook op willen verkopen.
 const markt = require('./kern/markt').maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier, haversine, betaal, betaalWaarheid });
 rtf.setMarkt(markt);
-const {
-  dmSleutel, connectieTussen, isRtf, codeExists, codenaamVan, soortVan, isKindHandle, verbActief, isGeblokkeerd, blokkeer, deblokkeer, meldMisbruik, sociaalRate, kindContacten, kindVerwijder, statusVan, socialZoek, socialVerbind, socialAntwoord, socialConnecties, socialDm, socialDmSend, zijnVrienden, socialTeKeuren, socialGoedkeur, geldigeFoto, opschonenSnaps, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken
-} = sociaal;
+const { codenaamVan, zijnVrienden } = sociaal;
 // laat-gebonden: de leden-kern (De Salon) mag nu de vriendschap tussen kijker en
 // auteur nakijken, zodat je een bericht van een vriend altijd ziet
 lidDeps.zijnVrienden = zijnVrienden;
@@ -894,7 +892,7 @@ const {
   tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
   annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
-  betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer,
+  betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
   puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan, zetVoorkeur
 } = maakErvaring({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
@@ -926,7 +924,7 @@ const {
   voorraadZoek, retailStats, retailState, catalogus: retailCatalogus
 } = maakRetail({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
-  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst
+  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts
 });
 
 /* De groothandel-/marktlaag (kern/groothandel.js): een brede B2B/B2C-marktplaats.
@@ -1459,7 +1457,7 @@ const kern = {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
       tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
-      mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, puntenVan,
+      mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,
       zetVoorkeur
     },
@@ -1579,7 +1577,7 @@ const hulp = {
   functieStand: () => (db.data && db.data.techniek && db.data.techniek.functies) || {},
   geborenVan, haversine, idGeverifieerd, keyVanCodenaam, klantProfiel, klokVan, ledenAantal,
   ledenPrijs, leeftijdVan, legApart, liveCodename, log, logActivity, loginFails, maakOntmoeting,
-  mail, media, noteFailedTry, notify, notifySupplier, onboarding, openVacatures, optieAan,
+  mail, media, noteFailedTry, notify, notifySupplier, onboarding, ondernemerpoort, openVacatures, optieAan,
   /* Tegoed toepassen en herstellen reizen als paar: bij een mislukte of
      herhaalde betaling moet het al verrekende tegoed terug. */
   ordersVanKlant, ordersVanZaak, pasTegoedToe, herstelTegoed, path, pickupCode, afhaalcode, pinSlot, pushLive, rememberSession,

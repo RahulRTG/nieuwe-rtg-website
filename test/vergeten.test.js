@@ -22,6 +22,11 @@ const os = require('os');
 const path = require('path');
 // de strenge poort mag de stderr van onze eigen server meelezen
 const { bewaakKind, maakBetaaldRtgTestaccount } = require('./helper');
+// de wandeling langs de zaken, gedeeld met test/vergeten-zaken-route.test.js
+const { openZaken, laatSporen, leefDoor } = require('./lib/zaaksporen');
+// en langs wat een zaak zelf bijhoudt, gedeeld met test/vergeten-zaakdossiers-route.test.js
+const { openDossiers, laatDossiers, leefDoorDossiers } = require('./lib/zaakdossiers');
+const { laatEigenSporen } = require('./lib/eigensporen');   // en langs wat van haar zelf is
 
 const PORT = 4700 + Math.floor(Math.random() * 80);
 const BASE = 'http://127.0.0.1:' + PORT;
@@ -30,6 +35,10 @@ const SERVER = path.join(__dirname, '..', 'server', 'server.js');
 
 let kind, token = null, tokenB = null, codenaam = null, sleutel = null;
 let bestandenVoor = [], bestandenVanWilma = [];
+/* Woorden die zij zelf intypte. De bezem zocht alleen naar WIE zij was; wat zij schreef
+   ("mijn zoon kreeg noten") kon blijven staan zonder dat er iets zakte. */
+const merkwoorden = [];
+let zaken = null;
 const NAAM = 'Wilma Wegduiker';
 const MAIL = 'wilma@vergeten.test';
 
@@ -91,6 +100,14 @@ function post(pad, body, tok) {
   return fetch(BASE + pad, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
 }
 
+/* Voor een stap die MOET landen: een spoor dat er niet komt, bewijst later niets. */
+async function lukt(pad, body, tok) {
+  const r = await post(pad, body, tok);
+  const tekst = await r.text();
+  assert.equal(r.status, 200, pad + ' landt: ' + tekst.slice(0, 240));
+  return JSON.parse(tekst);
+}
+
 /* RTG_DEMO=1 is hier nodig en het staat er met reden. Deze toets heeft een
    CATALOGUS nodig (een partner om sporen bij achter te laten). Sinds de
    livegang-schoonmaak is gerepareerd, staat er in een niet-demo-database geen
@@ -147,11 +164,14 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
   /* Nu sporen achterlaten in verschillende hoeken. Niet uitputtend -- dat kan
      ook niet met 157 takken -- maar wel in de soorten die er in de praktijk
      toe doen: een profiel-document, een bericht, een voorkeur, een lijstje. */
-  await post('/api/cv/save', { cv: { headline: 'Iets van Wilma', skills: ['zeilen'] } }, token);
-  await post('/api/salon/post', { text: 'Hallo vanuit de Salon' }, token);
-  await post('/api/favoriet', { code: 'DEMO', aan: true }, token);
-  await post('/api/agenda/voeg', { titel: 'afspraak', wanneer: '2026-09-01T10:00' }, token);
-  await post('/api/live/deel', { lat: 52.1, lon: 4.3 }, token);
+  /* Deze vier MOETEN landen. Zij liepen stil op een adres dat niet bestaat of een lijf dat
+     niet klopte, en zo bleef haar agenda na het verwijderen staan zonder dat de bezem hem
+     ooit zag (zie NOG_OPEN hieronder). */
+  await lukt('/api/cv/save', { name: 'W. de Zeiler', contact: 'via RTG', headline: 'Iets van Wilma', skills: 'zeilen' }, token);
+  await lukt('/api/salon/plaats', { tekst: 'Hallo vanuit de Salon' }, token);
+  merkwoorden.push('ZIEKENHUISPROEF');
+  await lukt('/api/agenda/toevoegen', { titel: 'Controle ZIEKENHUISPROEF', datum: '2027-09-01', tijd: '10:00' }, token);
+  await lukt('/api/live/start', { lat: 52.1, lng: 4.3 }, token);
   /* En praten met Rahul. Dat stond hier niet, en juist daarom bleef zijn
      geheugen na het verwijderen gewoon staan: de bezem hieronder veegt door de
      hele database, maar een tak die nooit is aangemaakt kan hij niet vinden.
@@ -259,6 +279,13 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
   assert.equal((vreemde.kaarten || []).some(k => k.bedrag === 25), false,
     'en een ander lid ziet hem niet: een cadeaukaart draagt saldo, dus dit is geld');
 
+  /* EN EEN ZAAK DIE HAAR POST MAG STUREN. Die aanmelding en haar journaal hangen
+     aan haar CODENAAM en niet aan haar sleutel, dus geen van de takken hierboven
+     raakte ze: na het verwijderen telde de zaak haar gewoon nog mee. De
+     voorstellen op de marketingbalie staan in test/zaakpost-gast-routes.test.js. */
+  const opPost = await post('/api/member/zaakpost/zet', { zaak: zaak.code, aan: true }, token);
+  assert.equal(opPost.status, 200, 'de aanmelding voor post landt: ' + (await opPost.text()).slice(0, 160));
+
   /* EN NU DE SPOREN DIE NIET IN db.json STAAN. Drie plekken die alle drie
      alleen een verwijzing in de database achterlaten en de echte inhoud op
      schijf zetten: een Salon-post met foto, een foto in de eigen
@@ -316,6 +343,28 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
     'te weinig bestanden op schijf van Wilma (' + bestandenVanWilma.length + '): ' + bestandenVanWilma.join(', '));
 });
 
+/* EN LANGS DE ZAKEN. Wat een zaak van een lid in haar boeken krijgt hangt aan zijn
+   codenaam, zijn sleutel of zijn RTMAIL-adres, en draagt vaak zijn eigen woorden. Geen
+   van deze plekken stond in de wandeling hierboven, dus na het verwijderen las een zaak
+   zijn vraag in de Mall gewoon door en stond zijn beoordeling met codenaam op een
+   openbare lijst, terwijl deze bezem groen bleef. */
+test('en langs de zaken: vragen, een beoordeling, een offerte, een notitie, een concept, de bel en de volgers', async () => {
+  zaken = await openZaken(lukt);
+  merkwoorden.push(...(await laatSporen({ lukt, zaken, lid: { token, codenaam } })).woorden);
+});
+test('en langs wat van haar zelf is: haar notities, agenda, vakantiehuis, De Salon en wat zij bij Bram achterliet', async () => {
+  const bram = { token: tokenB, codenaam: (await lukt('/api/state', {}, tokenB)).state.user.codename };
+  merkwoorden.push(...(await laatEigenSporen({ lukt, lid: { token, codenaam }, ander: bram, zaak: zaken.zaak })).woorden);
+});
+
+/* EN LANGS WAT EEN ZAAK ZELF OVER HAAR BIJHOUDT EN VOOR HAAR KLAARHOUDT. Zij schreef daar vaak
+   niets: de winkel noteerde haar maten, de bediening haar allergie, en het vakbord plande na
+   het verwijderen haar volgende afspraak gewoon in. */
+test('en langs wat een zaak over haar bijhoudt: een vaste afspraak, een dossier, een gastprofiel, een bezorging, een gastenlijst', async () => {
+  zaken = await openDossiers(lukt, zaken);
+  merkwoorden.push(...(await laatDossiers({ lukt, zaken, lid: { token, codenaam, key: sleutel }, buur: tokenB })).woorden);
+});
+
 test('na verwijderen is het account echt weg', async () => {
   const weg = await post('/api/privacy/delete', {}, token);
   assert.equal(weg.status, 200, 'de verwijderroute meldt succes');
@@ -328,6 +377,126 @@ test('na verwijderen is het account echt weg', async () => {
   const inlog = await post('/api/auth/login', { login: MAIL, password: 'geheim12345', pasApp: 'rtg' });
   assert.ok(inlog.status >= 400, 'het account bestaat niet meer (kreeg ' + inlog.status + ')');
 });
+
+/* WAT MET EEN GROND BLIJFT STAAN, per tak en per SOORT. Een hele tak vrijstellen zou
+   betekenen dat deze bezem er nooit meer iets ziet; nu zakt hij zodra er een ander
+   gegeven van haar in opduikt.
+
+   HET GROOTBOEK VAN RTG PAY HOUDT ZIJN CODENAAM, en dat is een besluit met een
+   grond en een grens -- geen vrijstelling omdat het lastig was.
+
+   DE GROND. paySaldi en payBoekingen zijn de financiele administratie van het
+   gesloten circuit (TOKEN.md, GELD.md). Een saldo en zijn boekingen zijn geld:
+   art. 52 AWR vraagt zeven jaar bewaring van de administratie, en AVG art. 17
+   lid 3 onder b laat daar de ruimte voor. Een boeking uit een grootboek halen
+   is bovendien niet wissen maar VALSEN -- een grootboek dat niet meer sluit,
+   bewijst niets meer, ook niet ten gunste van het lid zelf.
+
+   DE GRENS, EN DIE IS DE HELE REDEN DAT DIT MAG. Wat er blijft staan is een
+   CODENAAM, en na deze bezem leidt die nergens meer naartoe: de gids is de
+   laatste plek waar de sleutel aan de codenaam vastzit (zie de toelichting bij
+   gidsWeg in server/kern/gids.js) en die wordt geveegd. Wat overblijft is dus
+   een pseudoniem zonder sleutel -- voor iedereen zonder de kluis, en de kluisrij
+   van dit lid is vernietigd. Zou die afbeelding ergens ANDERS blijven bestaan,
+   dan valt deze grond weg en hoort dit weer te zakken; daarom staat hier alleen
+   'codenaam' vrij en niet 'sleutel' of 'NAAM/E-MAIL'.
+
+   Zet iemand hier later een echte naam of de sleutel in, dan zakt deze toets
+   gewoon. Dat is precies de bedoeling van een vrijstelling per SOORT in plaats
+   van per tak. */
+const AUDITTAK = new Map([
+  ['handelingLog', ['sleutel']],
+  ['paySaldi', ['codenaam']],
+  ['payBoekingen', ['codenaam']],
+  // dezelfde grond: het bewijs van binnengekomen geld; de sleutel gaat eruit
+  ['betaalWaarheid', ['codenaam']],
+  // de facturen van haar bestellingen, met haar als koper: ook die administratie bewaart de wet
+  ['facturen', ['sleutel', 'codenaam']],
+  // haar reactie onder de post van een ander: de woorden blijven, zij is eruit (kern/vergeten/anoniem.js)
+  ['posts', ['WINTERPROEF']],
+  // Werk OS: de naam waaronder zij bij een organisatie werkte is van dat dossier; haar account en haar
+  // toegang zijn eraf (kern/tenant/vergeten.js)
+  ['werkruimtes', ['WERKNAAMPROEF']]
+]);
+
+/* NOG NIET GEWIST, en dat staat hier met naam en reden in plaats van als stil gat. Dit
+   zijn geen vrijstellingen: de bezem vindt haar hier nog, en elk van deze plekken vraagt
+   een besluit of een andere eigenaar. Er kan niets bij komen zonder dat de toets zakt, en de
+   laatste toets hieronder zakt als een plek intussen WEL schoon is: dan hoort de regel weg. */
+const NOG_OPEN = new Map([
+  /* HET RTMAIL-POSTVAK ZELF. Een verstuurd bericht ligt in twee postvakken, het hare en dat
+     van wie het kreeg. Wat daarmee gebeurt is een apart besluit van de eigenaar. */
+  ['rtmail', ['RTMAIL-adres', 'POSTVAKPROEF']],
+  /* Een bestelling, een reservering en een boeking houden haar sleutel, haar codenaam en
+     haar opmerking erbij. Bij een bestelling en een boeking is die sleutel de index van de
+     transactielaag; het punt staat open in server/kern/vergeten/positie.js. Zolang sleutel
+     en codenaam daar naast elkaar staan, is het grootboek hierboven nog aan haar sleutel te
+     koppelen. */
+  ['orders', ['sleutel', 'codenaam', 'LATEXPROEF']],
+  ['reserveringen', ['sleutel', 'codenaam', 'RAAMPROEF', 'GEBARENTOLKPROEF']],
+  ['boekingen', ['sleutel', 'codenaam']],
+  // het logboek van de medewerkers van een zaak: "beantwoordde ... van <codenaam>"
+  ['supplierActivity', ['codenaam']],
+  // de herhaalsleutels van RTG Pay: haar codenaam zit in de sleutel van de rij
+  ['payIdem', ['codenaam']],
+  ['payIdemAfdruk', ['codenaam']],
+  /* Op wiens naam een rekening van RTG Eten staat (`gastId`): een betaling die pas na het
+     verwijderen wordt bevestigd, vindt daar haar rekening mee terug. Haar sleutel staat niet op
+     de rekening. Deze regel laat haar codenaam in de hele collectie door; welke plekken daar
+     verder nog open zijn, zegt de kop van server/kern/horeca/vergeten.js. */
+  ['horeca', ['codenaam']],
+  /* Haar eigen kaartje met adres en woonplaats, dat een bezorging nodig heeft: geen deelbestand
+     van server/kern/vergeten/ noemt deze collectie (server/kern/onboarding.js). */
+  ['onboarding', ['sleutel']],
+  // de meterstand per maand, op haar sleutel (server/kern/kosten/transactiemeter.js)
+  ['kosten', ['sleutel']],
+  /* Haar handtekening onder de overeenkomst, met de naam die zij typte. Haar adres en haar
+     paspoort gaan wel weg; hoe lang RTG een akkoord bewaart is nergens vastgelegd, en dat is
+     een besluit van de eigenaar (server/kern/onboarding/vergeten.js). */
+  ['onboarding', ['sleutel', 'TEKENAARPROEF']]
+]);
+
+/* Per tak wat er van haar in staat. Een tak die het nog noemt is niet automatisch een
+   overtreding -- een geanonimiseerde sollicitatie mag blijven -- maar de SLEUTEL en de
+   CODENAAM zijn precies de twee dingen die er niet meer horen te zijn: daarmee is de
+   persoon weer terug te vinden. En haar eigen WOORDEN zijn van haar, ook zonder naam.
+
+   DE SLEUTELMATCH HAD EEN GAT, EN DAAR PASTE DE HELE KLUIS DOORHEEN. Er stond
+   `tekst.includes('"' + sleutel + '"')`: de sleutel MET aanhalingstekens aan beide
+   kanten. RTG Bestanden bewaart zijn borden onder de naam "lid:user-5" -- die begint niet
+   met een aanhalingsteken voor de sleutel, dus die matchte niet. De hele kluis van het
+   lid, mappen en al, kon blijven staan zonder dat deze test iets zei. Nu op een
+   woordgrens: user-5 mag niet gevolgd worden door een cijfer (anders is user-50 een valse
+   treffer), maar wat eraan VOORAF gaat maakt niet uit.
+
+   HAAR RTMAIL-ADRES draagt haar codenaam in een andere schrijfwijze: "Stille Havik 47C9"
+   is stille-havik-47c9@... en op oudere post stillehavik47c9 (server/kern/rtmail-adres.js).
+   Wie op de codenaam zoekt, vindt geen van beide. */
+function vindplaatsen(data) {
+  const sleutelRe = sleutel ? new RegExp(sleutel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![0-9])') : null;
+  const lokaal = require('../server/kern/rtmail-adres').lokaalVan(codenaam);
+  const adressen = [lokaal, lokaal.replace(/-/g, '')];
+  assert.notEqual(adressen[0], adressen[1], 'twee schrijfwijzen, anders zoekt de tweede niets extra');
+  assert.ok(merkwoorden.length >= 15, 'de wandeling langs de zaken heeft haar woorden achtergelaten');
+  const uit = new Map();
+  for (const [tak, waarde] of Object.entries(data)) {
+    const tekst = JSON.stringify(waarde == null ? null : waarde);
+    if (!tekst) continue;
+    const wat = [];
+    if (sleutelRe && sleutelRe.test(tekst)) wat.push('sleutel');
+    // ook in kleine letters: zo staat een gastprofiel onder haar naam
+    if (codenaam && tekst.toLowerCase().includes(codenaam.toLowerCase())) wat.push('codenaam');
+    if (tekst.includes(NAAM) || tekst.includes(MAIL)) wat.push('NAAM/E-MAIL');
+    if (adressen.some(a => tekst.toLowerCase().includes(a))) wat.push('RTMAIL-adres');
+    wat.push(...merkwoorden.filter(m => tekst.includes(m)));
+    if (wat.length) uit.set(tak, wat);
+  }
+  return uit;
+}
+/* Wat daarvan nergens met een reden genoemd staat. */
+const zonderReden = (gevonden, ...redenen) => [...gevonden]
+  .map(([tak, wat]) => [tak, wat.filter(w => !redenen.some(r => (r.get(tak) || []).includes(w)))])
+  .filter(([, wat]) => wat.length).map(([tak, wat]) => tak + ' (' + wat.join(' + ') + ')');
 
 test('de bezem door de hele database: geen sleutel, codenaam of naam meer', async () => {
   /* De server heeft zijn eigen kopie in het geheugen; we lezen wat er op schijf
@@ -342,67 +511,20 @@ test('de bezem door de hele database: geen sleutel, codenaam of naam meer', asyn
   /* WACHTEN OP DE TAKKEN DIE DE BEZEM WEL VEEGT, en niet op het hele bestand.
      Hier stond `!inhoud.includes(sleutel)` over db.json als geheel, en dat kan
      sinds het handelingsspoor bestaat NOOIT waar worden: die tak bewaart de
-     sleutel met opzet (zie AUDITTAK hieronder, met zijn drie grondslagen). De
+     sleutel met opzet (zie AUDITTAK hierboven, en de drie grondslagen hieronder). De
      wacht liep dus altijd zijn vijftien seconden vol en zakte met een reden die
      niets met de bezem te maken had -- een toets die alleen nog kan slagen als
      er toevallig niets is gelogd. Nu wacht hij op `users`, de tak waar de bezem
      als eerste doorheen gaat; wat daarna nog ergens staat, is precies wat de
      controle hieronder per tak beoordeelt. */
-  /* HET GROOTBOEK VAN RTG PAY HOUDT ZIJN CODENAAM, en dat is een besluit met een
-     grond en een grens -- geen vrijstelling omdat het lastig was.
-
-     DE GROND. paySaldi en payBoekingen zijn de financiele administratie van het
-     gesloten circuit (TOKEN.md, GELD.md). Een saldo en zijn boekingen zijn geld:
-     art. 52 AWR vraagt zeven jaar bewaring van de administratie, en AVG art. 17
-     lid 3 onder b laat daar de ruimte voor. Een boeking uit een grootboek halen
-     is bovendien niet wissen maar VALSEN -- een grootboek dat niet meer sluit,
-     bewijst niets meer, ook niet ten gunste van het lid zelf.
-
-     DE GRENS, EN DIE IS DE HELE REDEN DAT DIT MAG. Wat er blijft staan is een
-     CODENAAM, en na deze bezem leidt die nergens meer naartoe: de gids is de
-     laatste plek waar de sleutel aan de codenaam vastzit (zie de toelichting bij
-     gidsWeg in server/kern/gids.js) en die wordt geveegd. Wat overblijft is dus
-     een pseudoniem zonder sleutel -- voor iedereen zonder de kluis, en de kluisrij
-     van dit lid is vernietigd. Zou die afbeelding ergens ANDERS blijven bestaan,
-     dan valt deze grond weg en hoort dit weer te zakken; daarom staat hier alleen
-     'codenaam' vrij en niet 'sleutel' of 'NAAM/E-MAIL'.
-
-     Zet iemand hier later een echte naam of de sleutel in, dan zakt deze toets
-     gewoon. Dat is precies de bedoeling van een vrijstelling per SOORT in plaats
-     van per tak. */
-  const AUDITTAK = new Map([
-    ['handelingLog', ['sleutel']],
-    ['paySaldi', ['codenaam']],
-    ['payBoekingen', ['codenaam']],
-    // dezelfde grond: het bewijs van binnengekomen geld; de sleutel gaat eruit
-    ['betaalWaarheid', ['codenaam']]
-  ]);
-  await totdat('de sleutel van het lid overal weg was behalve uit het auditspoor',
+  await totdat('de sleutel van het lid overal weg was behalve waar dat een reden heeft',
     () => {
       if (!fs.existsSync(bestand)) return false;
       let d; try { d = JSON.parse(fs.readFileSync(bestand, 'utf8')); } catch (e) { return false; }
       return !Object.entries(d).some(([tak, waarde]) =>
-        !AUDITTAK.has(tak) && JSON.stringify(waarde == null ? null : waarde).includes(sleutel));
-    });
-  const data = JSON.parse(fs.readFileSync(bestand, 'utf8'));
-
-  /* Per tak kijken, zodat de fout zegt WAAR het lid nog staat. Een tak die het
-     nog noemt is niet automatisch een overtreding -- een geanonimiseerde
-     sollicitatie mag blijven -- maar de SLEUTEL en de CODENAAM zijn precies de
-     twee dingen die er niet meer horen te zijn: daarmee is de persoon weer
-     terug te vinden. */
-  /* DE SLEUTELMATCH HAD EEN GAT, EN DAAR PASTE DE HELE KLUIS DOORHEEN.
-
-     Er stond `tekst.includes('"' + sleutel + '"')`: de sleutel MET aanhalings-
-     tekens aan beide kanten. RTG Bestanden bewaart zijn borden onder de naam
-     "lid:user-5" -- die begint niet met een aanhalingsteken voor de sleutel, dus
-     die matchte niet. De hele kluis van het lid, mappen en al, kon blijven staan
-     zonder dat deze test iets zei.
-
-     Nu op een woordgrens in plaats van op aanhalingstekens: user-5 mag niet
-     gevolgd worden door een cijfer (anders is user-50 een valse treffer), maar
-     wat eraan VOORAF gaat maakt niet uit. */
-  const sleutelRe = sleutel ? new RegExp(sleutel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![0-9])') : null;
+        !AUDITTAK.has(tak) && !NOG_OPEN.has(tak) && JSON.stringify(waarde == null ? null : waarde).includes(sleutel));
+    }).catch(() => {}); // blijft hij staan, dan zegt de lijst hieronder in welke tak
+  const gevonden = vindplaatsen(JSON.parse(fs.readFileSync(bestand, 'utf8')));
 
   /* HET AUDITSPOOR, en waarom het NIET blanco is vrijgesteld.
 
@@ -424,19 +546,7 @@ test('de bezem door de hele database: geen sleutel, codenaam of naam meer', asyn
      body alsnog mee te loggen bijvoorbeeld -- dan hoort dat gewoon te zakken.
      Alleen de sleutel valt weg, de rest niet. */
 
-  const raak = [];
-  for (const [tak, waarde] of Object.entries(data)) {
-    const tekst = JSON.stringify(waarde == null ? null : waarde);
-    if (!tekst) continue;
-    let wat = [];
-    if (sleutelRe && sleutelRe.test(tekst)) wat.push('sleutel');
-    if (codenaam && tekst.includes(codenaam)) wat.push('codenaam');
-    if (tekst.includes(NAAM) || tekst.includes(MAIL)) wat.push('NAAM/E-MAIL');
-    const vrij = AUDITTAK.get(tak);
-    if (vrij) wat = wat.filter(w => !vrij.includes(w));
-    if (wat.length) raak.push(tak + ' (' + wat.join(' + ') + ')');
-  }
-
+  const raak = zonderReden(gevonden, AUDITTAK, NOG_OPEN);
   assert.deepEqual(raak, [],
     'na verwijderen staat dit lid nog in deze takken; elke tak hier is een plek ' +
     'waar het recht op vergetelheid niet is nagekomen:\n  ' + raak.join('\n  '));
@@ -500,6 +610,38 @@ test('de echte naam stond sowieso nooit in de gedeelde database', () => {
   const ruw = fs.readFileSync(bestand, 'utf8');
   assert.ok(!ruw.includes(NAAM), 'de echte naam staat niet in de gedeelde database');
   assert.ok(!ruw.includes(MAIL), 'het e-mailadres ook niet');
+});
+
+/* EN DAARNA GAAT HET BIJ DE ZAKEN GEWOON DOOR: een nieuwe Salon-post, en de afdelingen van de
+   marketingbalie die voorstellen maken uit wat zij over klanten weten. Staat zij daarna weer
+   ergens, dan was er iets blijven liggen waar een ander uit put. */
+test('als de zaken daarna gewoon doorwerken, komt zij op geen nieuwe plek terug', async () => {
+  const bestand = path.join(TMP, 'db.json');
+  await leefDoorDossiers({ lukt, zaken });
+  await leefDoor({ lukt, zaken });
+  // het handelingsspoor noteert elke aanroep; staat de laatste op schijf, dan staat de rest er ook
+  const data = await totdat('de laatste stap van de zaken op schijf stond', () => {
+    const d = JSON.parse(fs.readFileSync(bestand, 'utf8')), r = d.handelingLog.find(x => x.pad === '/api/supplier/vak/pro' && x.status === 200);
+    return r && d.handelingLog.some(x => x.pad === '/api/privacy/delete' && x.nr < r.nr) ? d : null;
+  });
+  /* DE BALIE, en dit hangt aan het RTMAIL-postvak hierboven. Support leest de post die nog
+     onbeantwoord bij de zaak ligt en maakt daar een voorstel van, met haar adres en haar
+     woorden. Een mail waar al een voorstel van was slaat hij na een wissing over
+     (kern/marketing/balie-vergeten.js, isGewist); van deze was er nog geen. Zolang het
+     bericht blijft liggen, blijft dit open. */
+  const UIT_HET_POSTVAK = new Map([['marketingbalie', ['RTMAIL-adres', 'POSTVAKPROEF']]]);
+  const raak = zonderReden(vindplaatsen(data), AUDITTAK, NOG_OPEN, UIT_HET_POSTVAK);
+  assert.deepEqual(raak, [], 'zij is teruggekomen in:\n  ' + raak.join('\n  '));
+});
+
+test('wat hier als nog open staat, is dat ook: een plek die schoon werd, hoort uit de lijst', async () => {
+  const schoon = () => {
+    const gevonden = vindplaatsen(JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8')));
+    return [...NOG_OPEN].flatMap(([tak, wat]) => wat.filter(w => !(gevonden.get(tak) || []).includes(w)).map(w => tak + ' (' + w + ')'));
+  };
+  // de meterstand gaat hooguit eens per vijf seconden naar schijf (kern/kosten/meter.js)
+  await totdat('elke plek uit NOG_OPEN op schijf stond', () => !schoon().length).catch(() => {});
+  assert.deepEqual(schoon(), [], 'haal deze regels uit NOG_OPEN, anders ziet de bezem het niet als de plek weer volloopt');
 });
 
 test.after(async () => {

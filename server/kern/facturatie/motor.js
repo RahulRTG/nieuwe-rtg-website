@@ -6,7 +6,7 @@
 const tijdzone = require('../tijdzone');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
+  const { db, save, crypto, findSupplier, keyVanCodenaam, sseToSupplier, factuur, anthropic, schoon,
     SOORTEN, nu, scho, rond } = ctx;
   const publiek = (f) => ctx.publiek(f);
   const factuurSave = () => typeof save.sleutels === 'function'
@@ -15,15 +15,19 @@ module.exports = (ctx) => {
   function store() {
     return { facturen: Array.isArray(db.data.facturen) ? db.data.facturen : [] };
   }
-  function nummer() {
+  const lees = store; // zoeken en opsommen maakt niets aan
+  /* Nummer, datum en vervaldag gaan over een en hetzelfde moment, op de kalender van hier: een factuur van
+     1 januari 00.30 uur hoort bij het nieuwe jaar en bij het nieuwe btw-kwartaal. */
+  function nummer(at) {
     if ((typeof ctx.gebonden !== 'function' || ctx.gebonden() !== true) || !Number.isSafeInteger(db.data.factuurTeller) ||
         db.data.factuurTeller < 0 || db.data.factuurTeller === Number.MAX_SAFE_INTEGER)
       throw Object.assign(new Error('De factuurteller vereist de fysieke factuurcommit.'), { code: 'FACTUUR_TELLER' });
     db.data.factuurTeller += 1;
-    return 'RTG-' + tijdzone.jaarIn() + '-' + String(db.data.factuurTeller).padStart(6, '0');
+    return 'RTG-' + tijdzone.jaarIn(at) + '-' + String(db.data.factuurTeller).padStart(6, '0');
   }
   /* Het btw-tarief per factuur en per regel woont in ./btw.js (de fiscale laag). */
   const { standaardBtw, verwerkRegels } = require('./btw')({ db, scho });
+  const seinNaBoeking = require('./seinen')(ctx);
 
   /* De kern: boek EGn transactie -> EGn tweezijdige factuur.
      data: { soort, verkoperCode, verkoperNaam, koper:{key,naam,codenaam,supplierCode},
@@ -47,7 +51,8 @@ module.exports = (ctx) => {
       methode: scho(data.methode, 20) || null, ref: scho(data.ref, 60) || null,
       classificatie: data.classificatie === 'zakelijk' ? 'zakelijk' : 'prive',
       betaaltermijn: Number.isFinite(termijn) && termijn > 0 && termijn <= 365 ? Math.round(termijn) : 14,
-      betaald: data.betaald !== undefined ? !!data.betaald : !!data.methode
+      // `factuur` is geen methode maar het tegendeel (de klant betaalt later) en bewijst niets
+      betaald: data.betaald !== undefined ? !!data.betaald : !!data.methode && data.methode !== 'factuur'
     };
   }
   function boekVoorbereid(invoer, oorsprong) {
@@ -71,9 +76,9 @@ module.exports = (ctx) => {
       f.ontvangstBinding || f.documentSoort === 'creditnota' || f.afwikkelingen?.length || f.betaalregelingen?.length || f.herinneringen?.length))
       return { uit: { status: 429, error: 'Het bewaarlimiet raakt een ontvangst-, afwikkelings- of creditketen. Archiveer gecontroleerd.' } };
     const at = nu(), f = { ...JSON.parse(JSON.stringify(invoer)),
-      id: 'f' + crypto.randomBytes(5).toString('hex'), nummer: nummer(), at, datum: at.slice(0, 10),
+      id: 'f' + crypto.randomBytes(5).toString('hex'), nummer: nummer(at), at, datum: tijdzone.datumIn(at),
       betaaldAt: invoer.betaald ? at : null,
-      vervaldatum: new Date(Date.parse(at) + invoer.betaaltermijn * 86400000).toISOString().slice(0, 10),
+      vervaldatum: tijdzone.plusDagen(tijdzone.datumIn(at), invoer.betaaltermijn),
       ...(oorsprong ? { ontvangstBinding: JSON.parse(JSON.stringify(oorsprong)) } : {}) };
     s.facturen.unshift(f);
     if (s.facturen.length > 100000) s.facturen = s.facturen.slice(0, 100000);
@@ -85,21 +90,6 @@ module.exports = (ctx) => {
     return p.error ? { uit: p } : boekVoorbereid(p);
   }
   function boek(data) { return boekStil(data).uit; }
-  function seinNaBoeking(f) {
-    // beide partijen seinen: de verkoper en (indien lid) de koper
-    if (f.verkoper.code && sseToSupplier) sseToSupplier(f.verkoper.code, 'sync', { scope: 'facturen' });
-    if (f.koper.supplierCode && sseToSupplier) sseToSupplier(f.koper.supplierCode, 'sync', { scope: 'facturen' });
-    if (f.koper.key) {
-      if (sseToCustomer) sseToCustomer(f.koper.key, 'sync', { scope: 'facturen' });
-      // De eigen save hierboven omvat de factuur en alle eerdere callerwrites.
-      if (notify) (notify.alleenMelding || notify)(f.koper.key, { icon: 'rekening', title: 'Nieuwe factuur', body: f.verkoper.naam + ': € ' + f.totaal.toFixed(2), scope: 'facturen' });
-    }
-    // facturen-draaiboek: een RTMAIL-seintje naar beide kanten (over de rail)
-    try {
-      if (ctx.automatisering) ctx.automatisering.factuurGeboekt({ verkoperCode: f.verkoper.code, verkoperNaam: f.verkoper.naam,
-        koperCodenaam: f.koper.codenaam, koperZaakCode: f.koper.supplierCode, nummer: f.nummer, totaal: f.totaal });
-    } catch (e) {}
-  }
 
   // Async variant die een codenaam naar een lidsleutel oplost.
   async function koperBij(data, codenaam) {
@@ -121,6 +111,6 @@ module.exports = (ctx) => {
 
   // Voor een domeinhandeling die factuur EN bronverwijzing in dezelfde duurzame
   // bundel vastlegt. De aanroeper voert seinen uitsluitend na bevestiging uit.
-  return { store, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
+  return { store, lees, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
     koperBij, voorbereiden, boekVoorbereid, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast };
 };

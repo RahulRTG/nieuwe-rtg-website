@@ -20,11 +20,12 @@
 
    Wat er per domein gebeurt (WEG of DE PERSOON ERUIT) staat bij het domein:
    kern/mobiliteit/vergeten.js, kern/veiligheid/vergeten.js,
-   kern/ontmoeting/vergeten.js, kern/luchthaven/vergeten.js, en een functie
-   `vergeet...` in kern/flits.js, kern/plaats/opslag.js, kern/gemeente/
-   meldingen.js, kern/stadsweefsel/zaakbeeld.js, kern/horeca.js en
-   kern/modebezorg.js. test/vergeten-positie.test.js zet in elk een herkenbare
-   plek van een lid en controleert dat er na deze route niets van over is.
+   kern/ontmoeting/vergeten.js, kern/luchthaven/vergeten.js,
+   kern/horeca/vergeten.js, en een functie `vergeet...` in kern/flits.js,
+   kern/plaats/opslag.js, kern/gemeente/meldingen.js,
+   kern/stadsweefsel/zaakbeeld.js en kern/modebezorg.js.
+   test/vergeten-positie.test.js zet in elk een herkenbare plek van een lid en
+   controleert dat er na deze route niets van over is.
 
    DE LUCHTHAVEN STAAT NIET OP DE KERN VAN DEZE ROUTE: een ledenroute mag niet bij
    dat domein (GRENZEN.json). Opzet/routes.js geeft daarom alleen deze ene functie
@@ -32,9 +33,19 @@
 
    OPEN, en hier opgeschreven zodat het niet als gedaan leest: dit is een
    POSITIEwisser. Een bestelling (orders) houdt na deze stap haar klantsleutel
-   -- dat is de index van de transactielaag, en die herschrijven vraagt een
-   besluit over server/db/tx -- en een horecarekening houdt de codenaam van de
-   gast als `gastId`. Het punt is er in beide weg. */
+   en het adres als tekst; het punt is weg. Die sleutel is de index van de
+   transactielaag, en die herschrijven vraagt een besluit over server/db/tx.
+   Een boeking, een taxirit en een reservering houden sleutel, codenaam en opmerking, en
+   het zorgprofiel als het lid dat meegaf.
+
+   EEN HORECAREKENING HOUDT ALLEEN DE CODENAAM, als `gastId`: een online
+   betaling die pas later wordt bevestigd zoekt haar rekening daarop. Het hele
+   adres, de allergie, de opmerkingen en de klacht zijn er wel uit, en het
+   gastprofiel gaat in zijn geheel weg (kern/horeca/vergeten.js).
+
+   De bezem in test/vergeten.test.js noemt deze vier met naam (NOG_OPEN), naast
+   wat er buiten deze wisser nog openstaat. Staat het lid op een andere plek waar
+   zijn wandeling komt, dan zakt hij. */
 'use strict';
 
 const POSITIE_TAKKEN = Object.freeze([
@@ -50,7 +61,7 @@ const POSITIE_TAKKEN = Object.freeze([
   ['plaatsWaarnemingen', 'wisPlaats'],     // binnen/buiten per hek
   ['gemeenteMeldingen', 'wisGemeente'],    // de melder eraf, de plek blijft bij het probleem
   ['weefselZaken', 'wisWeefsel'],          // idem in het stadsweefsel
-  ['horeca', 'wisHoreca'],                 // het bezorgpunt op de rekening
+  ['horeca', 'wisHoreca'],                 // het bezorgadres; de gast gaat er meteen helemaal uit
   ['orders', 'wisOrders'],                 // het bezorgpunt op een bestelling
   ['modeBezorg', 'wisModeBezorg']          // bestemming en koerierpunt
 ]);
@@ -76,7 +87,7 @@ module.exports = (kern, privacy = {}) => {
     wisWeefsel: ({ codenaam }) =>
       eis(kern.weefsel && kern.weefsel.weefselVergeetMelder, 'weefsel.weefselVergeetMelder')(codenaam),
     // de horecakern hangt niet aan de tas maar wordt per route gemaakt (kern/horeca.js)
-    wisHoreca: ({ codenaam }) => require('../horeca')(kern).vergeetBezorgpunten(codenaam),
+    wisHoreca: ({ codenaam }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam),
     /* De bestellingen lopen door de transactielaag (server/db/tx); dat is hun
        deur. Een bestelling is de administratie van de zaak en blijft, met het
        adres als tekst; het punt gaat weg, zoals bij afronden (NAVIGATIE.md N20). */

@@ -178,15 +178,13 @@ module.exports = ({ db, save, media, liveCodename, codenaamVan, crypto, broadcas
 
   /* Het venster kappen. Stond eerst op vijf plekken als `slice(0, 60)` los in
      de partner-routes; nu op EEN plek, zodat de grens niet per route kan
-     verschillen en er maar een getal is om te verzetten. */
-  function kap() {
-    S();
-    if (db.data.posts.length <= MAX_POSTS) return;
-    const eraf = db.data.posts.slice(MAX_POSTS);
-    db.data.posts.length = MAX_POSTS;
-    opruim.wis(opruim.refsVanPosts(eraf));
-  }
+     verschillen en er maar een getal is om te verzetten. Wie de posts in een eigen
+     transactie heeft (de PR-klok), kapt met `kapLijst` en wist met `ruim` pas na de
+     commit de bestanden die nergens meer hangen. */
+  const kapLijst = (lijst) => (lijst.length > MAX_POSTS ? lijst.splice(MAX_POSTS) : []);
+  const ruim = (eraf) => opruim.wis(opruim.refsVanPosts(eraf));
+  function kap() { S(); ruim(kapLijst(db.data.posts)); }
 
-  return { upload, ondertitel: salonMedia.ondertitel, plaats, verwijder, feed, publiek, onderwerpen, onderwerpenUit, postMet, kap, S, magLezen,
+  return { upload, ondertitel: salonMedia.ondertitel, plaats, verwijder, feed, publiek, onderwerpen, onderwerpenUit, postMet, kap, kapLijst, ruim, S, magLezen,
     MAX_POSTS, MAX_MEDIA, MAX_FOTO_BYTES, MAX_VIDEO_BYTES };
 };

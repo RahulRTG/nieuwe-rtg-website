@@ -17,6 +17,7 @@
    De uitgang moet bij de agent passen (een mail gaat niet naar de website) en
    in het dossier staan; dat laatste bewaakt de balie zelf. */
 'use strict';
+const { LENGTE: PAST, teLang } = require('./uitgangregels');
 
 const AGENTS = {
   post: { naam: 'Post Writer', soort: 'post', uitgangen: ['salon', 'extern'] },
@@ -54,6 +55,8 @@ module.exports = ({ schoon, dossier, balie, schrijver }) => {
     if (!agent.uitgangen.includes(uitgang)) {
       return { error: agent.naam + ' schrijft alleen voor: ' + agent.uitgangen.join(', ') + '.', status: 400 };
     }
+    const lang = teLang(b.onderwerp, LENGTE.onderwerp, 'Het onderwerp') || teLang(b.kern, LENGTE.kern, 'De kern van de boodschap') || teLang(b.oproep, LENGTE.oproep, 'De oproep');
+    if (lang) return lang;
     const onderwerp = scho(b.onderwerp, LENGTE.onderwerp);
     const kern = scho(b.kern, LENGTE.kern);
     if (!onderwerp || !kern) return { error: 'Geef de agent een onderwerp en de kern van de boodschap.', status: 400 };
@@ -61,9 +64,9 @@ module.exports = ({ schoon, dossier, balie, schrijver }) => {
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     const delen = { onderwerp, kern, oproep: scho(b.oproep, LENGTE.oproep) };
     const basis = opzet(id, d.voice && d.voice.aanspreekvorm, delen);
-    const s = schrijver ? await schrijver.herschrijf({ agent: id, soort: agent.soort, dossier: d, delen, opzet: basis })
+    const s = schrijver ? await schrijver.herschrijf({ agent: id, soort: agent.soort, dossier: d, delen, opzet: basis, max: PAST[uitgang] })
       : { concept: basis, werkwijze: 'opzet', reden: 'Er is geen lokaal model ingesteld.' };
-    const r = balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door);
+    const r = balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door, { werkwijze: s.werkwijze });
     if (r.error) return r;
     const uitleg = s.werkwijze === 'lokaal model'
       ? 'Herschreven door het eigen lokale model, in de stem uit uw merkdossier. Kijk namen en feiten na op de balie voordat u goedkeurt.'

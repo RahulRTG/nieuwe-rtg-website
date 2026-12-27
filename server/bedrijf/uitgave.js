@@ -39,7 +39,7 @@ module.exports = (sctx) => {
   // Late binding: de regelpoort wordt na de uitgavelaag aangesloten.
   const beeld = require('./uitgavebeeld')({ euro,
     regelStand: (...args) => sctx.regelStand(...args),
-    betaalwijze: w => sctx.betaalwijze(w), tekenwijze: w => sctx.tekenwijze(w) });
+    betaalwijze: (w, lid) => sctx.betaalwijze(w, lid), tekenwijze: w => sctx.tekenwijze(w), zaakLeest: w => sctx.zaakLeest(w), entiteitKeuze: g => sctx.entiteitKeuze(g) });
   const { standVan, toon } = beeld;
   require('./uitgave-beoordeling')(sctx, toon);
 
@@ -56,13 +56,15 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/uitgaven', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
-    res.json(beeld.lijst(g.w));
+    res.json(beeld.lijst(g));
   });
 
   /* Betaald NOTEREN. Er gaat geen geld; een mens die de betaling buiten RTG deed
      schrijft op dat het gebeurde, met een kenmerk. Niet de indiener: wie een
      betaling maakt en hem ook als betaald afvinkt, heeft de hele keten alleen
-     in handen (scope.js, conflict inkoop-en-betalen). */
+     in handen (scope.js, conflict inkoop-en-betalen). En niet zolang er een
+     betaling vanaf de entiteit loopt waarvan de uitkomst nog niet vaststaat: dan
+     zou dezelfde rekening twee keer worden betaald (./entiteitbetaling.js). */
   app.post('/api/bedrijf/uitgave/betaald', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
     if (g.directie || !g.l.id || g.alleenLezen || g.l.extern) return res.status(403).json({ error: 'Betaald noteert een persoonlijk lid met schrijfrechten.', recht: 'geld' });
@@ -71,6 +73,8 @@ module.exports = (sctx) => {
     if (u.betaald) return res.status(409).json({ error: 'Deze uitgave staat al als betaald, sinds ' + u.betaald.at + '.' });
     if (u.door.lidId === g.l.id) return res.status(409).json({
       error: 'U diende deze uitgave in, dus u noteert hem niet als betaald. Wie een betaling maakt en hem ook afvinkt, heeft de hele keten alleen in handen.' });
+    if (u.betaalGestart) return res.status(409).json({
+      error: 'Voor deze uitgave is al een betaling vanaf de entiteit gestart. Kies eerst "Betalen vanaf de entiteit": dan leest u of de bank haar heeft uitgevoerd. Zo betaalt u niet dubbel.' });
     const s = standVan(g.w, u);
     if (s.stand !== 'goedgekeurd') return res.status(409).json({
       error: 'Deze uitgave is nog niet goedgekeurd. Nog nodig: ' + s.ontbreekt.join(' en ') + '.' });
@@ -113,7 +117,7 @@ module.exports = (sctx) => {
      terug is een weigering, null is door. */
   function keurGrendel(g, soort, obj, recht) {
     if (soort === 'uitgave' && (obj.betaald || obj.betaalGestart)) return { status: 409,
-      error: 'Deze uitgave is al betaald of aangeboden aan de bank. Beoordeel eerst de betaaluitkomst.' };
+      error: 'Deze uitgave is al betaald of aangeboden aan de bank. Kies "Betalen vanaf de entiteit" om te lezen wat er van de betaling werd.' };
     if (soort === 'uitgave' && obj.door && obj.door.lidId === g.l.id) return { status: 409,
       error: 'U diende deze uitgave in, dus u keurt hem niet goed -- ook niet namens een ander recht. Functiescheiding: de indiener en de goedkeurder zijn twee mensen.' };
     /* De tekengrens: de strengste van werkruimte en concerngraaf (./tekengrens.js). */

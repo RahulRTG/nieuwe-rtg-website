@@ -137,6 +137,21 @@ test('3. een factuur boekt op codenaam, met regels die ergens over gaan', async 
   assert.equal(leeg.status, 400, 'een regel zonder bedrag is geen factuur');
   assert.match(leeg.body.error, /bedrag/i);
 
+  /* Een half uur van 90 euro is 45 euro. Tot 28 december 2026 werd elk aantal onder de een stil 1, dus kostte een half uur
+     net zoveel als een heel uur, en werd "0,5" of een aantal van nul gewoon gefactureerd. */
+  const uur = (aantal) => api('/api/supplier/facturen/maak', { koperNaam: 'Extern bedrijf', omschrijving: 'Advies per uur', aantal, bedrag: 90 }, resto);
+  for (const [aantal, totaal] of [[0.5, 45], [1.5, 135], ['0.25', 22.5], [undefined, 90], ['', 90]]) {
+    const r = await uur(aantal);
+    assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 220));
+    assert.deepEqual([r.body.factuur.regels[0].aantal, r.body.factuur.totaal], [Number(aantal) || 1, totaal], 'aantal ' + aantal);
+  }
+  const telt = async () => (await api('/api/supplier/facturen/mijn', {}, resto)).body.verkocht.length, eerst = await telt();
+  for (const aantal of [0, -2, '0,5', 'veel']) {
+    const nee = await uur(aantal);
+    assert.deepEqual([nee.status, nee.body.error], [400, 'Geen geldig aantal om te factureren. Geef een getal boven nul, bijvoorbeeld 1 of 0.5.'], 'aantal ' + aantal);
+  }
+  assert.equal(await telt(), eerst, 'van een geweigerd aantal staat er niets');
+
   const f = await api('/api/supplier/facturen/maak',
     { codenaam: lidCode, soort: 'dienst', koperNaam: 'Zakelijke gast',
       regels: [{ omschrijving: 'Chef\'s table voor vier', aantal: 4, stuk: 145 }] }, resto);

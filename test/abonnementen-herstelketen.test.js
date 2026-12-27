@@ -39,6 +39,29 @@ test('opslaan mislukt: geen fictief aangekondigde hersteltermijn of gedeeltelijk
   assert.equal(f.db.data.notifications, undefined);
 });
 
+/* Heeft de contracthouder zijn gegevens laten verwijderen, dan leest niemand die inbox nog. Er
+   ontstaat dan geen nieuwe lade onder zijn sleutel, en het contract zegt niet dat hij is
+   gewaarschuwd: een mens van RTG moet ernaar kijken. */
+test('een verwijderde contracthouder krijgt geen nieuwe inbox; het contract vraagt een mens', async () => {
+  const f = keten(), id = await f.getekend();
+  await f.service.betaal(1, { contractId: id }); f.bevestig(); await f.service.herstel(1, { contractId: id });
+  f.stand.at = '2026-12-13T10:00:00.000Z'; await f.service.ronde();
+  const w = Object.values(f.db.data.betaalWaarheid).find(w => w.context.termijn === 2);
+  [...f.providers.values()].find(p => p.id === w.providerId).status = 'canceled';
+  await f.bw.begin(w.id, w.start);
+  f.stand.at = '2026-12-14T10:00:00.000Z';
+  const meldingen = require('../server/kern/aanmeldingen/abonnementsmeldingen')({ ...f.opties });
+  const houder = f.users.get(1); f.users.delete(1);
+  const uit = await meldingen.meld(id);
+  assert.deepEqual([uit.ok, uit.controleNodig], [false, true]);
+  assert.match(uit.reden, /geen account meer/);
+  assert.equal((f.db.data.notifications || {})['user-1'], undefined);
+  assert.equal(f.db.data.contracten[0].herstel, undefined);
+  f.users.set(1, houder);
+  assert.equal((await meldingen.meld(id)).ok, true, 'en zolang hij er is, krijgt hij hem wel');
+  assert.equal(f.db.data.notifications['user-1'].length, 1);
+});
+
 test('dezelfde contractmotor rekent 11,5 maand voor jaarbetaling en bewaart de toekomstige minimumverplichting', async () => {
   const f = keten(), id = await f.getekend({ frequentie: 'jaar' });
   await f.service.betaal(1, { contractId: id }); f.bevestig(); await f.service.herstel(1, { contractId: id });

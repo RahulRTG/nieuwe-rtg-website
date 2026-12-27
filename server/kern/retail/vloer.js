@@ -3,7 +3,7 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
-    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad } = ctx;
+    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad, lidWeg } = ctx;
   const { klantRec, klantProfiel, wishlistToggle } = ctx;
   /* prijsVan komt uit ./assortiment.js, dat vóór deze laag in de context wordt
      gelegd (zie kern/retail.js). Zo staat de prijs op één plek en rekent de
@@ -33,7 +33,7 @@ module.exports = (ctx) => {
     (db.data.posSales[s.code] = db.data.posSales[s.code] || []).unshift(sale);
     db.data.posSales[s.code] = db.data.posSales[s.code].slice(0, 20000);
     // een variant apart voor deze klant afronden (opgehaald) als die erbij hoort
-    if (body.klantKey) {
+    if (body.klantKey && !lidWeg(body.klantKey)) {
       const rec = klantRec(s, body.klantKey);
       /* Het regelbedrag komt uit dezelfde berekening als de bon en wordt hier
          niet voor de tweede keer uitgerekend -- anders staat er in de historie

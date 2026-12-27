@@ -30,11 +30,13 @@
 const bedrijfsprofiel = require('./bedrijfsprofiel');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, schoon, findSupplier, tijdVandaag, opslag } = ctx;
+  const { db, save, crypto, schoon, findSupplier, tijdVandaag, opslag, entiteitVind, beheertZaak } = ctx;
 
   const nu = () => new Date().toISOString();
 
   const bak = () => opslag.leesTak('vestigingen');
+  /* Staat de koppeling tussen een vestiging en een zaak NU nog? Zie die kop. */
+  const plek = require('./vestigingzaak')({ findSupplier, beheertZaak, entiteitVind, bak });
 
   const vind = (id) => bak()[String(id || '')] || null;
   const vanEntiteit = (entiteitId) => Object.values(bak()).filter(v => v.entiteit === entiteitId && !v.gesloten);
@@ -72,18 +74,22 @@ module.exports = (ctx) => {
 
      Het bewijs komt van de aanroeper: die weet WIE er klopt. Deze module weet
      WELK bewijs nodig is. Zonder bewijsfunctie gaat de deur niet open -- een
-     ontbrekende controle is geen reden om iets toe te staan. */
+     ontbrekende controle is geen reden om iets toe te staan.
+
+     Hangt zij elders nog aan een VERVALLEN koppeling (./vestigingzaak.js), dan gaat
+     zij daar af: kwam die beheerder terug, dan stond de zaak anders op twee plekken. */
   function vestigingUnit(v, code, magKoppelen) {
     const fout = koppelFout(v, code, magKoppelen);
     if (fout) return fout;
     const s = findSupplier(code);
     if ((v.units || []).includes(s.code)) return { ok: true, vestiging: vestigingBeeld(v) };
+    for (const x of Object.values(bak())) if ((x.units || []).includes(s.code)) x.units = x.units.filter(c => c !== s.code);
     v.units = (v.units || []).concat(s.code);
     save();
     return { ok: true, vestiging: vestigingBeeld(v) };
   }
 
-  const { koppelFout, vestigingZaakVoorstel } = require("./vestiging-voorstel")({ findSupplier, bak, bedrijfsprofiel, db });
+  const { koppelFout, vestigingZaakVoorstel } = require('./vestiging-voorstel')({ findSupplier, plek, entiteitVind, bedrijfsprofiel, db });
 
   function vestigingUnitLos(v, code) {
     const c = String(code || '').toUpperCase();
@@ -114,24 +120,24 @@ module.exports = (ctx) => {
   function vestigingBeeld(v) {
     const units = (v.units || []).map(code => {
       const s = findSupplier(code);
-      return s ? { code: s.code, naam: s.name, genre: s.type } : { code, naam: null, genre: null, weg: true };
+      if (!s) return { code, naam: null, genre: null, weg: true };
+      const uit = plek.vervallen(v, code);
+      return uit ? { code: s.code, naam: s.name, genre: null, vervallen: uit } : { code: s.code, naam: s.name, genre: s.type };
     });
-    const profiel = bedrijfsprofiel({ db, findSupplier }, v);
+    const profiel = bedrijfsprofiel({ db, findSupplier: plek.bron(v) }, v);
     return {
       id: v.id, entiteit: v.entiteit, naam: v.naam, plaats: v.plaats, adres: v.adres,
       land: v.land, vestigingsnummer: v.vestigingsnummer,
-      units, aantalUnits: units.length,
+      units, aantalUnits: units.filter(u => !u.vervallen).length,
       bedrijfsprofiel: profiel,
       geopend: v.geopend, gesloten: v.gesloten || null, open: !v.gesloten
     };
   }
 
   /* Waar draait deze zaak? De vraag andersom, die de bestaande lagen nodig
-     hebben zodra zij willen weten bij welke entiteit een zaak hoort. */
-  function vestigingVanUnit(code) {
-    const c = String(code || '').toUpperCase();
-    return Object.values(bak()).find(v => (v.units || []).includes(c)) || null;
-  }
+     hebben zodra zij willen weten bij welke entiteit een zaak hoort. Alleen een
+     koppeling die NU staat, wijst een werkgever aan. */
+  const vestigingVanUnit = (code) => plek.vanUnit(code);
 
   // De aanroeper levert uitsluitend zaakcodes uit de actuele beheerrelatie.
   // Geen namen of locaties van reeds elders gekoppelde zaken teruggeven.
@@ -145,5 +151,5 @@ module.exports = (ctx) => {
   return { vestigingVind: vind, vestigingVanEntiteit: vanEntiteit,
     vestigingAlleVanEntiteit: alleVanEntiteit, vestigingNieuw, vestigingUnit,
     vestigingUnitLos, vestigingSluit, vestigingBeeld, vestigingVanUnit, vestigingKoppelkeuzes,
-    vestigingZaakVoorstel };
+    vestigingZaakVoorstel, vestigingZaken: plek.zaken, vestigingVervallen: plek.vervallen };
 };

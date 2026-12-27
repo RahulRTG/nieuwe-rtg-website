@@ -161,7 +161,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   // aan het eind gewoon door dezelfde upload-weg, met quotum en al
   const stukken = require('./bestanden-stukken').maakStukken(basis, upload, delen.bestandenVersieNieuw);
   // vergetelheid (AVG art. 17) raakt ook de bytes; zie ./bestanden-vergeten.js
-  const vergeten = require('./bestanden-vergeten')({ borden, wisItem, codenaamVan });
+  const vergeten = require('./bestanden-vergeten')({ borden, bestandenMap: require('node:path').join(dir, 'bestanden'), codenaamVan });
   const drop = require('./bestanden-drop')({ bewerkCollectie, toelatingTransactie: typeof bewerkCollectie === 'function' ? require('./bestanden-drop-opslag')(bewerkCollectie) : null, store, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, keyVanCodenaam, codenaamVan });
   return Object.assign({ drop, bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
     bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);

@@ -128,6 +128,15 @@ function maakMedia({ dir, env }) {
     Promise.resolve(backend.del(naam)).catch(() => {});
     if (cache) Promise.resolve(cache.del(naam)).catch(() => {});
   }
+  /* Opruimen dat MOET lukken (kern/vergeten/rest.js): wacht erop en gooit als het object er nog is. */
+  async function wis(ref) {
+    const naam = naamVan(ref);
+    for (const plek of [backend, cache]) {
+      if (!plek) continue;
+      await plek.del(naam);
+      if (await plek.has(naam)) throw new Error('het mediabestand staat er nog');
+    }
+  }
   async function bestaat(ref) { return backend.has(naamVan(ref)); }
 
   const toegang = require('./media/toegang');
@@ -137,7 +146,7 @@ function maakMedia({ dir, env }) {
 
   return { MEDIA_DIR, backendNaam: backend.naam, isRef, url, naamVan, pad, bewaar, bewaarPubliek,
     bewaarBestandPubliek, bewaarBestandPrive, soortVanBuffer, leesBuf, leesDataUrl,
-    verwijder, bestaat, serveer, serveerLink, toon: toegang.toon, migreerDb,
+    verwijder, wis, bestaat, serveer, serveerLink, toon: toegang.toon, migreerDb,
     ...require('./media/prive-leven').maakPriveLeven({ backend, cache, put }) };
 }
 

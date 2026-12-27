@@ -32,13 +32,16 @@ module.exports = (kern) => {
   const rid = (n) => crypto.randomBytes(n || 4).toString('hex');
   const dag = () => nu().slice(0, 10);
 
-  // de werkruimtes achter de deur van de bedrijvenkant (kern/tenant/opslag.js)
-  const W = require('../kern/tenant/opslag')({ db }).werkruimtes;
+  /* De werkruimtes achter de deur van de bedrijvenkant (kern/tenant/opslag.js),
+     met twee toegangen: W() om te schrijven, werkruimtesKijk() om te lezen. Op
+     PostgreSQL is een lezing die een lege collectie aanmaakt een wijziging
+     zonder save(), en dus een 500 (server/db/postgres-verzoeken.js). */
+  const { werkruimtes: W, werkruimtesKijk } = require('../kern/tenant/opslag')({ db });
 
   /* De twee deuren staan in ./deuren.js: het contractquotum en de
      organisatiemeting hangen eraan, en die horen op één plek te hangen. */
   const sleutels = require('./sleutels').maak();
-  const { ruimteVan, beheerVan, lidVan } = require('./deuren')({ kern, W, eigenVeld, sleutels });
+  const { ruimteVan, beheerVan, lidVan } = require('./deuren')({ kern, W: werkruimtesKijk, eigenVeld, sleutels });
 
   /* In productie komt ELKE bedrijfsroute eerst langs de centrale RTG-
      accountpoort en een verse PostgreSQL-baseline. Deze mount staat bewust
@@ -51,7 +54,7 @@ module.exports = (kern) => {
     zonderWerkruimte: ['/api/bedrijf/mijn', '/api/bedrijf/werkruimte/maak']
   });
 
-  const sctx = { app, db, save, crypto, schoon, kern, W, nu, rid, dag, ruimteVan, beheerVan, lidVan, eigenVeld, sleutels,
+  const sctx = { app, db, save, crypto, schoon, kern, W, werkruimtesKijk, nu, rid, dag, ruimteVan, beheerVan, lidVan, eigenVeld, sleutels,
     workLoopSource:kern.workLoopSource,loopFabric:kern.loopFabric, productieIdentiteit };
 
   // de deellagen; de volgorde is gedrag (rollen zet de poort die de rest
@@ -81,7 +84,9 @@ module.exports = (kern) => {
   Object.assign(sctx, require('./besluit')(sctx));
   Object.assign(sctx, require('./loop-change')(sctx));
   Object.assign(sctx, require('./uitgave')(sctx));
+  Object.assign(sctx, require('./entiteitkoppeling')(sctx));
   Object.assign(sctx, require('./tekengrens')(sctx));
+  Object.assign(sctx, require('./zaakafdelingen')(sctx));
   Object.assign(sctx, require('./samentekenen')(sctx));
   Object.assign(sctx, require('./entiteitbetaling')(sctx));
   require('./besluitlijst')(sctx);
@@ -127,6 +132,9 @@ module.exports = (kern) => {
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
   sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);
   sctx.commandTransport = () => productieIdentiteit.productie ? 'experience' : 'legacy';
+  /* De collectietransactie van de opslag, voor een stap die moet vaststaan voordat
+     de buitenwereld wordt gebeld (./eerstvast.js). Zij komt na het ophangen. */
+  sctx.hangEigenCommit = (bewerkCollectie) => { sctx.bewerkCollectie = bewerkCollectie; };
   sctx.maakExperienceCommit = (bewerkCollectie, opslag) =>
     require('./experience-commit')(sctx, productieIdentiteit, bewerkCollectie, opslag);
   if (productieIdentiteit.productie) sctx.uitgaveCommit = require('./experience-commit')(

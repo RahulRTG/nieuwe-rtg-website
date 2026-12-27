@@ -26,10 +26,14 @@
 const geldDag = (b) => String((b && (b.paidAt || b.finishedAt || b.at)) || '').slice(0, 10);
 
 const rond = (n) => Math.round(n * 100) / 100;
+const heelnaam = require('../lib/heelnaam');
 
 module.exports = ({ db, save, scho, boekingenVanZaak, ordersVanZaak }) => {
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/klantenboek', bezit: { vakKlantNotities: 'kaart' } });
+  /* Lezen schept niets: het boek openen van een zaak zonder notities laat geen
+     lege rij achter (op PostgreSQL is dat een geweigerd verzoek, een 500). */
+  const notsKijk = (code) => eigen.kijk('vakKlantNotities')[code] || {};
   const nots = (code) => {
     const alles = eigen.bak('vakKlantNotities');
     return (alles[code] = alles[code] || {});
@@ -69,7 +73,7 @@ module.exports = ({ db, save, scho, boekingenVanZaak, ordersVanZaak }) => {
       if (dag && (!k.eerste || dag < k.eerste)) k.eerste = dag;
       per.set(b.customerCodename, k);
     }
-    const n = nots(code);
+    const n = notsKijk(code);
     return [...per.values()]
       .map(k => Object.assign({}, k, { notitie: n[k.codenaam] || null }))
       .sort((a, b) => (b.omzet - a.omzet) || (b.aantal - a.aantal));
@@ -85,7 +89,23 @@ module.exports = ({ db, save, scho, boekingenVanZaak, ordersVanZaak }) => {
     return { status: 200, ok: true };
   }
 
-  return { klantenboek, klantNotitie, klantTransacties: transacties };
+  /* VERGETEN (AVG art. 17). Een notitie gaat alleen over haar klant; laat die zijn gegevens
+     verwijderen, dan gaat zij weg, ook als de zaak zijn codenaam in kleine letters intypte. In
+     een notitie over een ander gaat alleen zijn naam eruit.
+     Geen save(): kern/vergeten.js legt een wissing in een keer vast. */
+  function vergeet(codenaam) {
+    const naam = heelnaam(codenaam);
+    let weg = 0;
+    for (const code of Object.keys(codenaam ? eigen.kijk('vakKlantNotities') : {})) {
+      const alles = eigen.bak('vakKlantNotities'), n = alles[code] || {}, vanHem = Object.keys(n).filter((wie) => naam.noemt(wie));
+      for (const wie of vanHem) { delete n[wie]; weg++; }
+      if (vanHem.length && !Object.keys(n).length) delete alles[code];
+      for (const wie of Object.keys(n)) if (naam.noemt(n[wie])) n[wie] = naam.zonder(n[wie], heelnaam.WEG);
+    }
+    return weg;
+  }
+
+  return { klantenboek, klantNotitie, klantTransacties: transacties, vergeet };
 };
 
 module.exports.geldDag = geldDag;

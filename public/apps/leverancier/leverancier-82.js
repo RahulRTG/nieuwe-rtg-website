@@ -93,7 +93,7 @@
         : '<div class="tt-compose h-mt50"><input id="rv-'+r.id+'" placeholder="'+T('rev2.ph','Schrijf een persoonlijke reactie...')+'">'+
           '<button class="obtn ghost" data-rvai="'+r.id+'"></button><button data-rvsend="'+r.id+'">'+T('team.send','Stuur')+'</button></div>')+
       '</div>').join('')
-      : '<div class="card softline">'+T('rev2.leeg','Nog geen reviews. Na elke afgeronde dienst kan de gast er een achterlaten.')+'</div>';
+      : '<div class="card softline">'+(rating ? T('rev2.weg','Er zijn geen beoordelingen meer te lezen; het cijfer telt nog mee.') : T('rev2.leeg','Nog geen reviews. Na elke afgeronde dienst kan de gast er een achterlaten.'))+'</div>';
     el.innerHTML = h;
     el.querySelectorAll('[data-rvai]').forEach(b => b.addEventListener('click', async () => {
       b.textContent = '…';

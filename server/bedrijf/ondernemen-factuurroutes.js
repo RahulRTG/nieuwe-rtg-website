@@ -18,7 +18,9 @@ module.exports = sctx => {
     return g;
   }
   app.post('/api/bedrijf/ondernemen/factuur/voorbeeld', (req, res) => {
-    const g = poort(req, res); if (g) stuur(res, req.body?.documentSoort === 'bankafstemming' ? bank.voorbeeld(g, req.body) : factuur.voorbereiding(g, req.body || {}));
+    const g = poort(req, res); if (!g) return;
+    const s = factuur.schrijver(g); if (s.error) return stuur(res, s); // geen voorbeeld van wat daarna niet mag
+    stuur(res, req.body?.documentSoort === 'bankafstemming' ? bank.voorbeeld(g, req.body) : factuur.voorbereiding(g, req.body || {}));
   });
   app.post('/api/bedrijf/ondernemen/factuur/boek', async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
@@ -36,7 +38,7 @@ module.exports = sctx => {
       const bronKern = { ...kern, facturatie: motor,
         ondernemingVind: id => vind(w.ondernemingen, 'id', id), findSupplier: code => vind(w.suppliers, 'code', code) };
       const eigenaar = require('./ondernemen-factuur')({ ...sctx, kern: bronKern });
-      const v = eigenaar.verkoper(g); if (v.error) return v;
+      const v = eigenaar.schrijver(g); if (v.error) return v;
       const p = V.project(g.w, b.projectId), x = V.details(g.w, p);
       if (x?.factuurRef) { const bestaand = eigenaar.vind(g, b); if (bestaand.error) return bestaand; }
       // Bon, domeinverwijzing en factuur delen deze fysieke commit; geen
@@ -102,6 +104,7 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const g = poort(req, res, true); if (!g) return;
+      const s = factuur.schrijver(g); if (s.error) { r = s; return; }
       const b = (Object.hasOwn(req, 'body') && req.body) || {}, gevonden = factuur.vind(g, b);
       if (gevonden.error) { r = gevonden; return; }
       const f = gevonden.factuur;

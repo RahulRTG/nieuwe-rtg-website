@@ -35,6 +35,11 @@
    regels noemt, of een vervalsing die ná de wissing nog een regel bijstelt:
    alle drie blijven een afwijking.
 
+   KWAM ER TIJDENS DE WISSING NOG EEN REGEL BIJ (op PostgreSQL landt zij pas aan het
+   eind van het verzoek), dan staat die niet in het record. De samenvoeging tekent
+   voor die regels een vervolg, en ./ankerherzegelopslag.js levert de twee hier als
+   een doorlopend bereik aan.
+
    WAT HIER NIET IN STAAT: de sleutel van de gewiste persoon. Het record zegt
    WELKE regels hun actor verloren en wie de wissing deed (uit de sessie, een
    rol -- nooit de gewiste sleutel zelf), niet van wie die regels waren.

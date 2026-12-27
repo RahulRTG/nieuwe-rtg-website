@@ -11,6 +11,8 @@
    Afgesplitst uit vergeten.js, dat al over de omvanggrens stond. */
 'use strict';
 
+const context = require('../db/verzoekcontext');
+
 function voor(kern, key, sessie, reden) {
   if (!(kern.apiSpoor && kern.apiSpoor.wisActor && kern.ankerdienst && kern.ankerdienst.herzegelVoor)) return null;
   return kern.ankerdienst.herzegelVoor({ journaal: 'apiSpoor', actor: key, reden,
@@ -24,9 +26,16 @@ function voor(kern, key, sessie, reden) {
    kale post zou een vervalsing van vóór de wissing onder een vers blok begraven.
    Zonder ankerpost (geen RTG_ANKERPOST_URL) zegt de ronde "niet in bedrijf"; lukt
    hij niet, dan ligt de getekende herzegeling klaar en neemt de volgende
-   periodieke ronde hem mee. */
+   periodieke ronde hem mee.
+
+   OP POSTGRESQL PAS NA DE COMMIT, en buiten het verzoek om. Binnen het verzoek leest
+   de ronde de eigen werkkopie: een kop die bij een botsing nooit heeft bestaan, of die
+   na het samenvoegen met regels van anderen op een andere plek staat. Zo'n kop op de
+   tweede machine is bij de volgende ronde een vervalsing. */
 async function naar(kern, herzegeling) {
-  if (herzegeling && kern.ankerpost) await require('../lib/ankertimer').eenRonde(kern.ankerpost, console);
+  if (!herzegeling || !kern.ankerpost) return;
+  const ronde = () => context.zonder(() => require('../lib/ankertimer').eenRonde(kern.ankerpost, console));
+  if (!context.haakNaCommit(ronde)) await ronde();
 }
 
 module.exports = { voor, naar };

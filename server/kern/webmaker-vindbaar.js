@@ -23,6 +23,7 @@
 
 const DAGEN_MAX = 90;
 const TREFWOORDEN_MAX = 12;
+const BESCHRIJVING_MAX = 200;
 
 function schoonTerm(q) {
   const t = String(q || '').toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -34,7 +35,7 @@ function schoonTerm(q) {
 
 const tijdzone = require('./tijdzone');
 
-module.exports = ({ store, leesOpslag = store }) => {
+module.exports = ({ store, kijk: kijkSites }) => {
   /* De dag in de huistijdzone, niet in UTC: anders telt een zoekopdracht om
      00:30 Amsterdamse tijd nog bij gisteren. */
   const vandaag = () => tijdzone.datumIn(new Date());
@@ -45,10 +46,7 @@ module.exports = ({ store, leesOpslag = store }) => {
     delete s.vindbaar.leeg;
     return s.vindbaar;
   }
-  const kijk = () => {
-    const v = leesOpslag().vindbaar;
-    return v && typeof v === 'object' ? v : { sites: {} };
-  };
+  const kijk = () => { const v = kijkSites().vindbaar; return v && typeof v === 'object' ? v : { sites: {} }; };
   const rij = (id) => {
     const b = bak();
     if (!b.sites[id] || typeof b.sites[id] !== 'object') b.sites[id] = { verschenen: {} };
@@ -66,7 +64,7 @@ module.exports = ({ store, leesOpslag = store }) => {
      na goedkeuring; de aanroeper slaat op. */
   function zet(id, { beschrijving, trefwoorden } = {}, door) {
     if (!id) return { error: 'Welke site?' };
-    const b = String(beschrijving || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const b = String(beschrijving || '').replace(/\s+/g, ' ').trim().slice(0, BESCHRIJVING_MAX);
     const t = [...new Set((Array.isArray(trefwoorden) ? trefwoorden : []).map(schoonTerm).filter(Boolean))].slice(0, TREFWOORDEN_MAX);
     if (!b && !t.length) return { error: 'Er is geen beschrijving en geen trefwoord om te zetten.' };
     const r = rij(id);
@@ -98,11 +96,12 @@ module.exports = ({ store, leesOpslag = store }) => {
   }
 
   function wis(id) {
-    const s = store().vindbaar;
+    const s = kijkSites().vindbaar;
     if (s && typeof s === 'object') delete s.leeg;
     if (s && s.sites && Object.prototype.hasOwnProperty.call(s.sites, id)) delete s.sites[id];
   }
 
   return { van, zet, telZoek, verschenen, wis };
 };
-module.exports.schoonTerm = schoonTerm;
+/* Wat hier past, voor wie het vooraf wil zeggen (kern/marketing/uitgangregels.js). */
+Object.assign(module.exports, { schoonTerm, BESCHRIJVING_MAX, TREFWOORDEN_MAX });

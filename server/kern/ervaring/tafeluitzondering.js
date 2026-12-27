@@ -87,7 +87,8 @@ module.exports = (ctx) => {
     if (!reden) return { status: 400, error: 'Waarom vraagt dit een beslissing?' };
     r.doorgezet = { op: nu(), reden, door: (actor && actor.name) || 'medewerker' };
     save();
-    notifySupplier(supplier.code, { icon: 'table', title: 'Beslissing gevraagd',
+    // de melding noemt geen codenaam: `over` zegt bij wie zij hoort (kern/leverancier/werklijst-vergeten.js)
+    notifySupplier(supplier.code, { icon: 'table', title: 'Beslissing gevraagd', over: { soort: 'reservering', id: r.id },
       body: r.datum + ' ' + r.tijd + ', ' + r.personen + 'p: ' + reden + '. Mogelijk: nee, wachtlijst, andere tijd of een alternatief.' });
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
     return { ok: true, reservering: zaakbeeld(r) };

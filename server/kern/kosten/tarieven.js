@@ -31,19 +31,15 @@ const MAX_MILLICENT = 100000000;  // 1.000 euro per eenheid: een grens op het do
 const HISTORIE_MAX = 24;
 
 module.exports = (ctx) => {
-  const { d, save, nu } = ctx;
+  const { save, nu } = ctx;
 
-  function kaart() {
-    const k = d();
-    if (!k.tarieven || typeof k.tarieven !== 'object') k.tarieven = {};
-    return k.tarieven;
-  }
+  const { kijk, bak } = require('../eigenvak')(ctx, 'tarieven');
 
   /* Het tarief zoals het op een MOMENT gold. `op` is een ISO-tijd; de jongste
      stand die niet ná dat moment is gezet wint. Geen enkele stand van voor dat
      moment betekent: er was toen geen tarief, en dan rekenen we niet. */
   function tariefOp(soortId, op) {
-    const rij = kaart()[String(soortId || '')];
+    const rij = kijk()[String(soortId || '')];
     if (!rij) return null;
     const grens = String(op || nu());
     const standen = [rij].concat(Array.isArray(rij.historie) ? rij.historie : [])
@@ -54,7 +50,7 @@ module.exports = (ctx) => {
   }
 
   const zicht = (id) => {
-    const r = kaart()[id];
+    const r = kijk()[id];
     const s = soort(id);
     return { soort: id, naam: s ? s.naam : id, eenheid: s ? s.eenheid : null,
       perEenheid: r && Number.isFinite(r.perEenheid) ? r.perEenheid : null,
@@ -91,7 +87,7 @@ module.exports = (ctx) => {
       b = uit;
     }
     if (b.length < 4) return { status: 400, error: 'Een tarief zonder bron bestaat niet; noem het contract, de prijslijst of de factuur waar dit bedrag vandaan komt.' };
-    const k = kaart();
+    const k = bak();
     const oud = k[s.id];
     const stand = { perEenheid: n, bron: b, factuurId: fid, gezetOp: nu(), gezetDoor: String(wie || 'kantoor').slice(0, 80) };
     const historie = oud ? [{ perEenheid: oud.perEenheid, bron: oud.bron, gezetOp: oud.gezetOp, gezetDoor: oud.gezetDoor }]

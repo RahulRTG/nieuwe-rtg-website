@@ -602,6 +602,18 @@ const EIGEN_MODULE = new Map([
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
+  // Bouwt de keten zaak <- onderneming <- entiteit <- werkruimte langs de echte
+  // routes en vraagt daarna wat de afdelingen van de zaak uit Werk OS zien. Het
+  // onderwerp is de keten zelf: welke werkruimte voor welke zaak spreekt.
+  ['marketing-werkos-keten.test.js', ['server/bedrijf/zaakketen.js']],
+  // Twee schermen van Concern die de toets als TEKST in een eigen venster laadt.
+  ['concern-onderneming-scherm.test.js', ['public/apps/concern-onderneming.js']],
+  ['concern-vestiging-scherm.test.js', ['public/apps/concern-vestigingen.js', 'public/apps/concern-inhaal.js']],
+  // Deze twee bouwen hun wereld via test/lib. Het onderwerp is de band die elke
+  // keer opnieuw wordt gevraagd: van een beheerder met zijn zaak, en van een
+  // eigenaar met de werkruimte die van haar rekening betaalt.
+  ['concern-oudbeheerder.test.js', ['server/kern/concern/vestigingzaak.js']],
+  ['entiteitbetaling-vertrek.test.js', ['server/bedrijf/entiteitkoppeling.js']],
   // Laadt zijn onderwerp in een kindproces via een codestring, dus de
   // heuristiek vindt geen module. Het onderwerp is de handelingscommit.
   ['handeling-snapshot.test.js', ['server/bedrijf/handeling-commit.js']],

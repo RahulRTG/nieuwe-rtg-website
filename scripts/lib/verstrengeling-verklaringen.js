@@ -79,6 +79,75 @@ module.exports = [
      kenmerk staan). test/vergeten.test.js veegt de hele database na. */
   { van: 'domein:vergeten', naar: 'domein:pasgeschiedenis', soort: 'BELEID',
     reden: 'bij een verwijdering haalt kern/vergeten.js de codenaam van de pasovergangen; de regel woont in kern/pasgeschiedenis.js `vergeet`' },
+  /* EN HET RAAKT WAT EEN ZAAK VAN IEMAND HEEFT. De aanmelding voor zaakpost en
+     de voorstellen op de marketingbalie dragen de codenaam van een klant. Wat er
+     weg moet weet de eigenaar (kern/marketing/aanmelding.js en balie-vergeten.js,
+     elk met een `vergeet`); kern/vergeten/zaken.js roept ze alleen aan. */
+  { van: 'domein:vergeten', naar: 'domein:marketing', soort: 'BELEID',
+    reden: 'bij een verwijdering wist kern/vergeten/zaken.js de aanmeldingen voor zaakpost en haalt het de persoon van de marketingbalie; de regels wonen in kern/marketing' },
+  /* EN AL HET ANDERE WAT HIJ ACHTERLIET. kern/vergeten/eigenladen.js vraagt per collectie het
+     domein dat haar bezit om zijn eigen vergeetregel; wat er van een ander blijft staan weet
+     alleen dat domein. De meeste lopen een kant op. Waar een domein terugwijst, is dat naar
+     kern/vergeten/doorgang.js: de ene deur waarlangs een vergeetregel bij de opslag komt. */
+  ...Object.entries({
+    'agenda-vergeten': 'zijn agenda, zijn uitnodigingen en zijn plek in de afspraak van een ander',
+    'assets': 'zijn plek op de wachtlijst van een ticket',
+    'berichten': 'welke gesprekken hij vastzette, dempte of wegzette',
+    'carriereledger': 'zijn loopbaan en de deelcode waarmee een ander die las',
+    'clips': 'zijn clips, reacties en meldingen',
+    'connect': 'zijn onderwerpen en zijn leerdossier in Foundation Connect',
+    'connection-vergeten': 'zijn profielfoto\'s, blokkades en gesprekken, die Vonk en Rendez-vous delen',
+    'doelen': 'zijn doelen',
+    'drm': 'wat zijn toestellen meldden over beschermd afspelen',
+    'gastzorg-vergeten': 'zijn gedeelde locatie, en welke zaak zijn zorgprofiel al zag',
+    'gedachten': 'zijn gedachten',
+    'gewoonten': 'zijn gewoonten',
+    'invoer': 'wat er uit zijn paspoort en tickets werd gelezen',
+    'kletspraat': 'het gesprek tussen twee Rahuls over zijn dag',
+    'leren': 'zijn schrijfsels, zijn lijsten en zijn plek in een project',
+    'levensband': 'zijn band met een partner, gezin of mentor, die voor de ander als beeindigd leest',
+    'mailsleutel': 'de sleutels voor een mailprogramma op zijn postvak',
+    'mediaos': 'zijn publieke naam in Media OS en zijn eigen lijsten',
+    'metier': 'zijn werkprofiel en wat hij over een ander schreef',
+    'muziek-vergeten': 'zijn muziek, uitgaven en bestanden',
+    'neiging': 'wat RTG over zijn smaak bijhield',
+    'notities-vergeten': 'zijn notities en zijn plek op een gedeelde lijst',
+    'ov': 'zijn draaiboeken voor een reis met het openbaar vervoer',
+    'podium': 'zijn kanaal, chat en meldingen op het podium',
+    'pulse': 'zijn berichten in de feed van anderen',
+    'rendezvous-vergeten': 'zijn profiel tussen de kandidaten',
+    'residentie': 'zijn suite in De Residence',
+    'rtgid-vergeten': 'waar hij met RTG iD inlogde en wie dat namens hem mocht',
+    'theater': 'zijn kanaal, video\'s, reacties en meldingen',
+    'tenant': 'zijn account en zijn toegang in de werkruimtes van Werk OS; het werk blijft van de organisatie',
+    'thuis': 'zijn verblijven als gast en zijn huizen als verhuurder',
+    'toestellen': 'zijn gekoppelde horloge of weegschaal, dat anders bleef doorschrijven',
+    'vastgoed-vergeten': 'zijn biedingen en bezichtigingen, die een makelaar anders nog kon aannemen',
+    'vonk': 'zijn profiel en zijn gesprekken in Vonk',
+    'zakelijk-vergeten': 'zijn zakelijke profiel, zijn berichten en zijn oproepen op het kansenbord'
+  }).map(([domein, wat]) => ({ van: 'domein:vergeten', naar: 'domein:' + domein, soort: 'BELEID',
+    reden: 'bij een verwijdering laat kern/vergeten/eigenladen.js dit domein zelf wissen: ' + wat })),
+  { van: 'domein:vergeten', naar: 'domein:retail', soort: 'BELEID',
+    reden: 'bij een verwijdering wist kern/vergeten/zaakboeken.js zijn dossier bij een winkel via de regel in kern/retail/vergeten.js; een verkoop blijft als boekhouding van de winkel staan' },
+  { van: 'domein:vergeten', naar: 'domein:rtmail-schrijf', soort: 'BELEID',
+    reden: 'bij een verwijdering haalt kern/vergeten/zaakboeken.js zijn adres uit de mailconcepten van een zaak via de `vergeet` van kern/rtmail-schrijf.js, de eigenaar van die lade' },
+  /* EEN VAK DAT LEZEN EN SCHRIJVEN UIT ELKAAR HOUDT (22 december 2026). Kosten en economie
+     bezitten elk een collectie met vakken en maakten zo'n vak aan bij het kijken; op een verse
+     PostgreSQL werd een kijkbeurt dan een schrijfactie, en eindigde andermans verzoek in 500. */
+  { van: 'domein:kosten', naar: 'domein:eigenvak', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'elk vak in db.data.kosten wordt gelezen en gemaakt met kern/eigenvak.js, zodat kijken nooit schrijft; de helper kent geen tarief, grens of periode' },
+  { van: 'domein:economie', naar: 'domein:eigenvak', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'identiteiten en relaties zijn vakken in db.data.economie en gebruiken dezelfde kern/eigenvak.js als de kostenlaag; een tweede helper zou op een dag weer schrijven bij het kijken' },
+  /* EEN HANDELING DIE METEEN VASTSTAAT. De PR-klok plaatst een post en zet de campagne op
+     geplaatst in een keer; kern/eigenslot.js geeft daar precies twee bakken voor. */
+  { van: 'domein:salon', naar: 'domein:eigenslot', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'kern/salon/gepland.js zet campagnes en posts samen vast via kern/eigenslot.js, met een vaste lijst bakken; de helper kent De Salon niet' },
+  /* DE BALIE KEURT WAT DE WEBMAKER AANNEEMT. Een voorstel voor vindbaarheid moet passen in de
+     velden van een site; de maat daarvan hoort bij de webmaker en staat daar een keer. */
+  { van: 'domein:marketing', naar: 'domein:postdatum-lezer', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'marketing/woorden.js r.9: de lijst met maandnamen staat op een plek, zodat een dag in een bericht aan een klant dezelfde maanden kent als een datum in een poststuk. De lezer kijkt in geen opslag; marketing leest geen post via deze weg.' },
+  { van: 'domein:marketing', naar: 'domein:webmaker-vindbaar', soort: 'DOMEINRELATIE',
+    reden: 'kern/marketing/uitgangregels.js leest een vindbaarheidsvoorstel met de regels van kern/webmaker-vindbaar.js, zodat de balie niets goedkeurt wat de site daarna weigert' },
   /* EEN SCHRIJVER BUITEN DE REQUESTCOMMIT, gedeeld door de twee meetbronnen van
      25 september 2026. Beide schrijven vanuit gewone verzoeken in een gedeelde
      collectie en botsten in PostgreSQL met twee instanties (409 op registratie,

@@ -39,8 +39,10 @@ const meldingsprojectie = require('./meldingsprojectie');
 
 module.exports = ({ kern, db, save, crypto, sseToCustomer, sendPush, sendPushToUser }) => {
 
+  const lidWeg = require('../kern/lidweg')(kern.accounts);
+
   function schrijf(handle, note, veiligheid) {
-    if (!handle) return null;
+    if (!handle || lidWeg(handle)) return null;   // geen bestemming, of een gewist lid
     /* DE CRASHGRENS `na-commit-voor-bericht` (scripts/lib/crashtaxonomie.js).
        Hier, en niet drie regels lager na de save: sterven NA het wegschrijven is
        de milde kant -- de melding staat dan in de lijst van het lid en hij ziet

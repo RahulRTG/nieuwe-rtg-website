@@ -63,7 +63,10 @@ function maakDrm({ db, save, crypto }) {
     return { ok: true };
   }
 
-  return { drm: { capability, sleutel, report, ensureKey, KEY_SYSTEMS } };
+  // verwijderen (AVG art. 17; ./vergeten/eigenladen.js): wat zijn toestellen meldden
+  const drmVergeet = (key) => eigen.ruim('drmRapport', (r) => r.key === key);
+
+  return { drm: { capability, sleutel, report, ensureKey, KEY_SYSTEMS }, drmVergeet };
 }
 
 module.exports = { maakDrm };

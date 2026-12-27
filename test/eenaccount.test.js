@@ -63,6 +63,26 @@ test('2b. dezelfde personeelsplek kan niet door een tweede RTG-account worden ov
   assert.equal(claim.status, 403, 'een juiste PIN overschrijft de bestaande RTG-identiteit niet');
 });
 
+test('2c. wie van medewerker beheerder wordt, leest dat eerst de oude plek weg moet; daarna lukt het', async () => {
+  const baas = (await api('/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
+  const u = 'pien' + Date.now().toString().slice(-8);
+  const pien = (await api('/api/auth/register', { name: 'Pien Promotie', email: u + '@x.nl', phone: '08' + u.slice(-8),
+    password: 'geheim123', geboortedatum: '1992-06-06', geslacht: 'x', tier: 'rtg', pasApp: 'rtg' })).body.token;
+  const plekken = [];
+  for (const [role, func] of [['staff', 'Bediening'], ['manager', 'Leiding']]) {
+    const r = await api('/api/supplier/staff/add', { name: 'Pien', role, func }, baas);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    plekken.push({ soort: 'personeel', code: 'KIKUNOI', staffId: r.body.staff.id, pin: r.body.pin });
+  }
+  assert.equal((await api('/api/account/koppel', plekken[0], pien)).status, 200);
+  assert.equal((await api('/api/account/koppel', plekken[0], pien)).status, 200, 'dezelfde plek nog eens mag gewoon');
+  const tweede = await api('/api/account/koppel', { ...plekken[1], code: 'kikunoi' }, pien);
+  assert.equal(tweede.status, 409);
+  assert.match(tweede.body.error, /oude plek eerst weghalen/);
+  assert.equal((await api('/api/supplier/staff/remove', { staffId: plekken[0].staffId }, baas)).status, 200);
+  assert.equal((await api('/api/account/koppel', plekken[1], pien)).status, 200, 'na het weghalen lukt het');
+});
+
 test('3. met het ene account de PDA in: dezelfde sessie als de losse personeelslogin', async () => {
   const s = await api('/api/account/start', { rol: 'personeel', code: 'KIKUNOI', staffId }, lid);
   assert.equal(s.status, 200);

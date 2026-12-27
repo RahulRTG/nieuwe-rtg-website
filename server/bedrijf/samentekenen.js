@@ -26,7 +26,10 @@
    2. De stand kiest de EIGENAAR VAN DE ENTITEIT, dezelfde die de werkruimte
       koppelt. Een lid dat zelf moet goedkeuren, zet het regime niet losser.
    3. Staat er voor dit bedrag niemand bevoegd in de graaf, dan zegt het
-      antwoord DAT, in plaats van eeuwig "wacht op goedkeuring" te tonen. */
+      antwoord DAT, in plaats van eeuwig "wacht op goedkeuring" te tonen. En is
+      de eigenaar die de stand koos hier weg, dan zegt het wie de werkruimte kan
+      losmaken (./entiteitkoppeling.js `wieMaaktLos`). Losser wordt de stand niet
+      vanzelf: dan koos een vertrek het regime. */
 'use strict';
 
 const EENHEID = require('../kern/geld/eenheid');
@@ -39,13 +42,13 @@ module.exports = (sctx) => {
   const euro = (c) => (Number(c || 0) / 100).toFixed(2);
 
   function tekenwijze(w) {
-    const t = w.tekenwijze || {};
+    const t = w.tekenwijze || {}, los = sctx.wieMaaktLos(w);
     const wijze = WIJZEN.includes(t.wijze) ? t.wijze : 'versmallen';
     return { wijze, drempel: wijze === 'drempel' ? euro(t.drempelCenten) : null, gekoppeld: !!w.entiteitId,
-      uitleg: !w.entiteitId ? 'Niet aan een entiteit gekoppeld: alleen de werkruimteregels gelden.'
+      uitleg: (!w.entiteitId ? 'Niet aan een entiteit gekoppeld: alleen de werkruimteregels gelden.'
         : wijze === 'bestuur' ? 'Elke uitgave vraagt daarnaast het bestuur uit de concerngraaf.'
           : wijze === 'drempel' ? 'Boven ' + euro(t.drempelCenten) + ' euro vraagt een uitgave het bestuur; daaronder versmalt het alleen.'
-            : 'Het bestuur versmalt alleen: een gezamenlijk bevoegde bestuurder keurt niet in zijn eentje goed.' };
+            : 'Het bestuur versmalt alleen: een gezamenlijk bevoegde bestuurder keurt niet in zijn eentje goed.') + (los ? ' ' + los : '') };
   }
   const regime = (w, centen) => {
     const t = w.tekenwijze || {};

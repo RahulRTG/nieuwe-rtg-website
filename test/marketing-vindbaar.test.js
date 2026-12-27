@@ -97,7 +97,8 @@ test('4. zonder dossier, site of tekst geen voorstel, en lezen zonder site zegt 
 
 test('5. beschrijving en trefwoorden ontleden, en een lange tekst afbreken op een zin', () => {
   assert.deepEqual(VB.ontleedVindbaar('Beschrijving: Rust.\nTrefwoorden: wild, wijn ,, kelder'),
-    { beschrijving: 'Rust.', trefwoorden: ['wild', 'wijn', 'kelder'] });
+    { beschrijving: 'Rust.', trefwoorden: ['wild', 'wijn', 'kelder'], anders: [] });
+  assert.deepEqual(VB.ontleedVindbaar('Beschrijving: Rust.\nOpen op zondag').anders, ['Open op zondag'], 'wat niet op de site komt, is geteld');
   const lang = 'Eerste zin is kort. ' + 'Tweede zin is heel erg lang en gaat maar door. '.repeat(5);
   assert.equal(VB.beginTekst(lang, 60), 'Eerste zin is kort.');
   assert.deepEqual(VB.vaakste('wild wild wijn de het een kelder kelder kelder', 2), ['kelder', 'wild']);

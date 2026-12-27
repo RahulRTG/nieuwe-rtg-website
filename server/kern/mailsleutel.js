@@ -135,5 +135,13 @@ module.exports = ({ db, save, crypto }) => {
     return { ok: true, adres: treffer.adres, sleutel: treffer.id, naam: treffer.naam };
   }
 
-  return { maak, roteer, lijst, trekIn, controleer, MAX_PER_VAK, DAGEN_STANDAARD, DAGEN_MAX, LEGACY_TOT };
+  /* Voor "verwijder mijn gegevens" (./vergeten/eigenladen.js): alle sleutels van zijn postvak,
+     met de namen van zijn toestellen. Zo'n sleutel opent het vak zonder account, en dezelfde
+     codenaam kan later van een ander zijn. */
+  function vergeet(codenaam) {
+    const bus = codenaam ? busVan(codenaam) : '', s = eigen.kijk('mailSleutels');
+    if (bus && Array.isArray(s.rijen)) s.rijen = s.rijen.filter(r => !r || r.postvak !== bus);
+  }
+
+  return { maak, roteer, lijst, trekIn, controleer, vergeet, MAX_PER_VAK, DAGEN_STANDAARD, DAGEN_MAX, LEGACY_TOT };
 };

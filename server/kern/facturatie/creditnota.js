@@ -2,6 +2,7 @@
 // Een creditnota is een afzonderlijk, negatief document bij de oorspronkelijke
 // factuur. Bedragen en btw worden uit die bron verdeeld; geen nieuwe tariefkeuze.
 const { saldo } = require('./afwikkeling');
+const { datumIn } = require('../tijdzone');
 const { btwCenten } = require('../afgeleid');
 const cent = n => Math.round(n * 100);
 const fout = (error, status = 400) => ({ error, status });
@@ -65,13 +66,13 @@ module.exports = ({ vind, store, nummer, publiek, factuurSave, crypto, nu, gebon
     const p = creditnotaVoorbeeld(b); if (p.error) return p;
     if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele creditnotavoorbeeld.', 409);
     const f = vind(b.factuurId), at = nu();
-    const c = { id: 'f' + crypto.randomBytes(5).toString('hex'), nummer: nummer(), documentSoort: 'creditnota', soort: f.soort,
+    const c = { id: 'f' + crypto.randomBytes(5).toString('hex'), nummer: nummer(at), documentSoort: 'creditnota', soort: f.soort,
       creditVan: { id: f.id, nummer: f.nummer }, reden: p.reden, actor: b.actor,
       verkoper: { ...f.verkoper }, koper: { ...f.koper }, ref: f.ref, classificatie: f.classificatie,
       regels: p.regels.map(r => ({ omschrijving: r.omschrijving, bronRegel: r.bronRegel, aantal: 1,
         stuk: -r.bedragMinor / 100, incl: -r.bedragMinor / 100, btw: r.btw, btwVastCenten: -r.btwMinor })),
       totaal: -p.totaalMinor / 100, btwBedrag: -p.btwMinor / 100, subtotaal: -p.subtotaalMinor / 100,
-      at, datum: at.slice(0, 10), methode: null, betaald: true, betaaldAt: null, verrekening: 'oorspronkelijke-factuur' };
+      at, datum: datumIn(at), methode: null, betaald: true, betaaldAt: null, verrekening: 'oorspronkelijke-factuur' };
     // Bewaar een oudere betaalnotitie als benoemde beginstand, geen bankbewijs.
     if (!f.afwikkelingen?.length && f.betaald !== false)
       f.afwikkelingBasis = { ontvangenMinor: cent(f.totaal), bron: 'bestaande-betaalnotitie', at: f.betaaldAt || null };

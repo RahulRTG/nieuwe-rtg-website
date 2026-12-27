@@ -2,9 +2,10 @@
    van routes/webmaker.js (de maker) omdat dit de LEESKANT is: elk ingelogd
    lid mag bladeren, en het enige wat hier binnenkomt is een formulierbericht. */
 module.exports = (kern) => {
-  const { app, auth, db, webplatformTaal, findSupplier, addTicket, liveCodename, codenaamVan, sseToCustomer, notify, notifySupplier, save } = kern;
+  const { app, auth, db, accounts, webplatformTaal, findSupplier, addTicket, liveCodename, codenaamVan, sseToCustomer, notify, notifySupplier, save } = kern;
   const { webmaker, webplatform } = kern.webBezoeker;
   const { connectieTussen, verbActief } = kern.sociaalWeb;
+  const { afzender } = require('../kern/leverancier/werklijst-vergeten');
   /* Waar een formulier over gaat. De soort bepaalt hoe het bericht bij de
      ontvanger HEET -- een klacht hoort niet als "vraag" in een werklijst te
      belanden, want dan wordt hij ook als vraag behandeld. */
@@ -77,9 +78,12 @@ module.exports = (kern) => {
       const van = liveCodename ? liveCodename(req.session) : 'lid';
       const klus = addTicket(s.code, { name: 'RTG-web · ' + van }, label + ' via de website: ' + tekst.slice(0, 140));
       if (merk && klus) { klus.webIdem = merk; klus.webVinger = vinger; }
+      /* Van wie zij is, als zegel: laat dit lid zijn gegevens verwijderen, dan is de klus ook
+         te vinden als een medewerker haar al oppakte (kern/leverancier/werklijst-vergeten.js). */
+      klus.webVan = afzender(accounts.sleutelVoor, req.session.key, klus.id);
       /* Een klus in een lijst is nog geen bericht: zonder seintje kan een
          zaak dagen niet weten dat er iemand wacht. */
-      if (notifySupplier) notifySupplier(s.code, { icon: 'berichten', title: label + ' via uw website', body: tekst.slice(0, 80) });
+      if (notifySupplier) notifySupplier(s.code, { icon: 'berichten', title: label + ' via uw website', body: tekst.slice(0, 80), over: { soort: 'klus', id: klus.id } });
       /* En de inzender hoort te weten dat het is aangekomen -- anders stuurt
          hij het over een uur nog eens, of belt hij. */
       if (notify) notify(req.session.key, { icon: 'berichten', title: 'Verstuurd naar ' + s.name,

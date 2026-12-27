@@ -20,7 +20,7 @@ const maakMeting = require('../server/kern/webmaker-meting');
 function opstelling(begin) {
   const opslag = begin || { lijst: [] };
   let bewaard = 0;
-  const meting = maakMeting({ store: () => opslag, save: () => { bewaard++; } });
+  const meting = maakMeting({ store: () => opslag, kijk: () => opslag, save: () => { bewaard++; } });
   return { opslag, meting, bewaard: () => bewaard };
 }
 

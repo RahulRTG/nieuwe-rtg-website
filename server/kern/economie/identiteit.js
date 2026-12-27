@@ -40,20 +40,16 @@
 const { wereld, factureerbaar, wereldVan } = require('./werelden');
 
 module.exports = (ctx) => {
-  const { d, save, nu } = ctx;
+  const { save, nu } = ctx;
 
-  const R = () => {
-    const s = d();
-    if (!s.identiteiten || typeof s.identiteiten !== 'object') s.identiteiten = {};
-    return s.identiteiten;
-  };
+  const { kijk, bak: R } = require('../eigenvak')(ctx, 'identiteiten');
 
   const sleutel = x => String(x || '').trim().slice(0, 140);
 
   /* De vervanger van werelden.wereldVan. Geen regel in het register betekent:
      de gewone afleiding uit de dragersoort. */
   function wereldVanDrager(drager) {
-    const r = R()[sleutel(drager)];
+    const r = kijk()[sleutel(drager)];
     return (r && r.wereld) || wereldVan(drager);
   }
 
@@ -74,7 +70,7 @@ module.exports = (ctx) => {
     }
     const g = String(grond || '').trim().slice(0, 300);
     if (g.length < 5) return { status: 400, error: 'Waarom hoort deze identiteit in een eigen wereld? Zonder grond is dit een uitzondering zonder uitleg.' };
-    const eerder = R()[k] || null;
+    const eerder = kijk()[k] || null;
     R()[k] = { drager: k, wereld: w.id, grond: g,
       door: String(door || 'boardroom').slice(0, 60), op: nu() };
     save();
@@ -83,7 +79,7 @@ module.exports = (ctx) => {
 
   function weg(drager, door) {
     const k = sleutel(drager);
-    const r = R()[k];
+    const r = kijk()[k];
     if (!r) return { status: 404, error: 'Deze identiteit staat niet in het register.' };
     delete R()[k];
     save();
@@ -93,7 +89,7 @@ module.exports = (ctx) => {
       valtTerugOp: wereldVan(k) };
   }
 
-  const alle = () => Object.values(R());
+  const alle = () => Object.values(kijk());
 
   return { wereldVanDrager, zet, weg, alle };
 };

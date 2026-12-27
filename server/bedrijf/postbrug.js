@@ -55,12 +55,15 @@ module.exports = (sctx) => {
     return { error: 'Dit bericht staat niet in uw postvak of in een team waar u in zit.' };
   }
 
+  /* Wat DEZE werkruimte van een bericht maakte: twee werkruimtes kunnen een RTMAIL-team
+     delen. Een regel zonder werkruimtecode is van niemand en telt niet mee. */
+  const werkHier = (g, m) => (m.werk || []).filter(x => x.werkruimte && x.werkruimte === g.w.code);
+
   /* De omzetting zelf. Alles wat de laag maakt draagt `herkomst`, en het
-     bericht krijgt de verwijzing terug -- zodat het in de mailapp te zien is
-     dat hier al iets van gemaakt is. Twee keer omzetten van hetzelfde bericht
-     wordt niet geblokkeerd (soms hoort een mail echt bij twee dingen), maar
-     het WORDT geteld en getoond; stil dubbelwerk is de fout die dit hoort te
-     voorkomen. */
+     bericht krijgt de verwijzing terug, zodat te zien is dat er al iets van
+     gemaakt is. Twee keer hetzelfde bericht omzetten mag (soms hoort een mail
+     bij twee dingen), maar het WORDT geteld en getoond; stil dubbelwerk is de
+     fout die dit voorkomt. */
   app.post('/api/bedrijf/post/omzetten', auth, (req, res) => {
     const soort = String(req.body.soort || '');
     const def = SOORTEN[soort];
@@ -69,6 +72,8 @@ module.exports = (sctx) => {
     if (!g.l.rtgKey || g.l.rtgKey !== req.session.key) {
       return res.status(403).json({ error: 'Koppel eerst uw RTG-account aan dit werkruimtelid (/api/bedrijf/lid/koppel). Zonder die koppeling kan deze laag niet vaststellen dat de post van u is.' });
     }
+    const prioriteit = schoon(req.body.prioriteit, 20) || 'normaal', nee = soort === 'ticket' && sctx.prioFout(prioriteit);
+    if (nee) return res.status(400).json({ error: nee });
     const b = berichtVoor(req.session, String(req.body.berichtId || ''));
     if (b.error) return res.status(404).json({ error: b.error });
     const m = b.m;
@@ -85,7 +90,7 @@ module.exports = (sctx) => {
         deadline: schoon(req.body.deadline, 10) || null, prioriteit: 'normaal',
         kolom: 'te doen', wachtOp: [], uren: 0, sprint: null, at: nu(), door: g.l.naam, herkomst };
     } else if (soort === 'ticket') {
-      gemaakt = { id: rid(5), onderwerp: titel, prioriteit: schoon(req.body.prioriteit, 20) || 'normaal',
+      gemaakt = { id: rid(5), onderwerp: titel, prioriteit,
         tekst: tekst || null, klantId: schoon(req.body.klantId, 20) || null,
         melder: m.van, wie: null, status: 'open', storingId: null, reacties: [],
         eersteReactieAt: null, at: nu(), door: g.l.naam, herkomst };
@@ -99,24 +104,23 @@ module.exports = (sctx) => {
     }
     def.waar(g.w)[gemaakt.id] = gemaakt;
 
-    // de verwijzing terug op het bericht, zodat de mailapp het kan tonen
+    const eerder = werkHier(g, m).length;
     if (!Array.isArray(m.werk)) m.werk = [];
-    m.werk.push({ soort, id: gemaakt.id, werkruimte: g.w.id, naam: g.w.naam || null, at: nu() });
+    m.werk.push({ soort, id: gemaakt.id, werkruimte: g.w.code, naam: g.w.naam || null, at: nu() });
     save();
-    res.json({ ok: true, soort, gemaakt, eerderGemaakt: m.werk.length - 1,
-      let: m.werk.length > 1
-        ? 'Let op: van dit bericht is al ' + (m.werk.length - 1) + ' keer eerder iets gemaakt. Dat mag, maar kijk even of u niet dubbel werk doet.'
+    res.json({ ok: true, soort, gemaakt, eerderGemaakt: eerder,
+      let: eerder
+        ? 'Let op: van dit bericht is al ' + eerder + ' keer eerder iets gemaakt. Dat mag, maar kijk even of u niet dubbel werk doet.'
         : 'De taak verwijst naar het bericht; hij vervangt hem niet. Het bericht blijft waar het staat.' });
   });
 
-  /* Wat er van EEN bericht is gemaakt. Nodig in de mailapp: zonder deze vraag
-     zie je in je postvak niet dat een collega er al een ticket van maakte, en
-     dan is de omzetting alsnog dubbel werk. */
+  /* Wat er hier van EEN bericht is gemaakt, zodat twee collega's er niet allebei
+     een ticket van maken. */
   app.post('/api/bedrijf/post/herkomst', auth, (req, res) => {
     const g = sctx.lidVan(req, res); if (!g) return;
     const b = berichtVoor(req.session, String(req.body.berichtId || ''));
     if (b.error) return res.status(404).json({ error: b.error });
-    const werk = (b.m.werk || []).filter(w => w.werkruimte === g.w.id);
+    const werk = werkHier(g, b.m);
     res.json({ ok: true, berichtId: b.m.id, via: b.via, werk,
       let: werk.length ? null : 'Van dit bericht is in deze werkruimte nog niets gemaakt.' });
   });
@@ -149,7 +153,7 @@ module.exports = (sctx) => {
       openKansen: kansen.map(k => ({ id: k.id, titel: k.titel, fase: k.fase, bedragCenten: k.bedragCenten })),
       openTickets: tickets.map(t => ({ id: t.id, onderwerp: t.onderwerp, prioriteit: t.prioriteit, status: t.status })),
       contracten: contracten.map(c => ({ id: c.id, naam: c.naam || c.titel || null, eindigt: c.eindigt || null })),
-      werk: (b.m.werk || []).filter(w => w.werkruimte === g.w.id) });
+      werk: werkHier(g, b.m) });
   });
 
   return {};

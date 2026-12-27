@@ -38,6 +38,15 @@ Object.assign(kern, require('../kern/onderneming')({ db, save, crypto, schoon, f
      db.data. De toegangslaag telt en klokt het; namen worden hier niet
      opgehaald. Zie kern/onderneming/toegang.js. */
   staffLijst: (code) => accounts.listStaff(code),
+  /* Is dit account NU beheerder van die zaak? Dezelfde vraag als bij de
+     werkruimtes (bedrijf/zaakketen.js). Zonder deze functie leest geen enkele
+     onderneming een zaak; zie kern/onderneming/zaakband.js. */
+  beheertZaak: (code, key) => require('../bedrijf/zaakketen').beheertZaak(accounts, code, key),
+  /* De entiteit van het Concern, LUI gelezen: de concernlaag wordt na deze
+     laag gebouwd (kernlaag4b). Het toegangsbeeld loopt er de keten
+     werkruimte -> entiteit -> onderneming mee (bedrijf/zaakketen.js). */
+  entiteitVind: (id) => (kern.concernWerk && typeof kern.concernWerk.entiteitVind === 'function'
+    ? kern.concernWerk.entiteitVind(id) : null),
   /* De AI-laag van het Ondernemers-OS draait op dezelfde client en dezelfde
      poort als de rest van het huis; zonder sleutel valt hij terug op de eigen
      data. Zie kern/onderneming/ontwerper.js. */

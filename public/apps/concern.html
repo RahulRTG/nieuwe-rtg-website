@@ -102,6 +102,8 @@
 
 <script src="/apps/concern-inhaal.js"></script>
 <script src="/apps/concern-vestigingen.js"></script>
+<script src="/apps/concern-onderneming.js"></script>
+<script src="/apps/concern-werkruimtes.js"></script>
 <script>
 /* Het scherm van RTG Concern (CONCERN.md). Het toont wat de kern al kan en
    voegt er GEEN eigen redenering aan toe: elke telling, elk oordeel en elke
@@ -128,9 +130,9 @@ function controleerAccount(){
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='rtg_member_token') controleerAccount();});
 window.addEventListener('focus',controleerAccount);
 
-const api=(pad,body)=>{
+const roep=(pad,body)=>{
   if(!controleerAccount()) return Promise.reject(new Error('Uw account is gewijzigd.'));
-  return fetch('/api/concern/'+pad,{method:'POST',
+  return fetch(pad,{method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
   body:JSON.stringify(body||{})}).then(async r=>{
     const d=await r.json().catch(()=>({}));
@@ -138,6 +140,7 @@ const api=(pad,body)=>{
     if(!r.ok) throw new Error(d.error||'Dat ging niet goed.');
     return d;});
 };
+const api=(pad,body)=>roep('/api/concern/'+pad,body);
 
 let meldTimer=null;
 function meld(t){ const m=$('#melding'); m.textContent=t; m.classList.add('aan');
@@ -205,7 +208,9 @@ function duidVeld(x){
 /* De RTG-rekening van deze entiteit (kern/bank/entiteit.js). Betalen kan hier
    niet: geld gaat er alleen af langs een goedgekeurde uitgave in het Werk OS. */
 function vakRekening(rk){
-  if(!rk) return '';
+  /* Niet op te halen is iets anders dan er niet zijn: hier staat ook welke werkruimte
+     nog van deze rekening kan betalen (concern-werkruimtes.js). */
+  if(!rk) return '<div class="vak" id="rkVak"><h2>RTG-rekening en werkruimtes</h2><p class="stil">De rekening van deze entiteit, en welke werkruimtes eraan hangen, zijn nu niet op te halen. Laad deze pagina later opnieuw.</p></div>';
   const r=rk.rekening;
   const inhoud=r
     ? '<div class="regel"><strong>'+esc(r.iban)+'</strong><span class="meta">'+esc(r.naam||'')+'</span><span class="sp"></span>'+
@@ -329,16 +334,16 @@ async function herlaad(){
   ENTS=entiteiten.entiteiten||[];
   if(!HUIDIG||!ENTS.some(e=>e.id===HUIDIG)) HUIDIG=ENTS[0]&&ENTS[0].id;
   vulKiezer();
-  const [b,ubo,ves,men,uitn,rd,rk]=await Promise.all([
+  const [b,ubo,ves,men,uitn,rd,rk,ond]=await Promise.all([
     api('entiteit',{entiteit:HUIDIG}), api('ubo',{entiteit:HUIDIG}),
     api('vestigingen',{entiteit:HUIDIG}), api('mensen',{entiteit:HUIDIG}),
     api('uitnodigingen',{entiteit:HUIDIG}), api('readiness',{entiteit:HUIDIG}),
-    api('rekening',{entiteit:HUIDIG}).catch(()=>null)]);
+    api('rekening',{entiteit:HUIDIG}).catch(()=>null), roep('/api/onderneming/mijn').catch(()=>null)]);
   if(!actueel()) return;
   BEELD=b.entiteit; RD=rd;
   $('#titel').textContent=BEELD.naam||'Mijn concern';
   $('#hoofd').innerHTML=vakOverzicht(o)+vakReadiness(rd)+vakEntiteit(BEELD)+
-    vakBestuur(BEELD)+vakRekening(rk)+vakUbo(ubo)+vakVestigingen(ves.vestigingen)+
+    ConcernOnderneming.vak(BEELD,ond,esc)+vakBestuur(BEELD)+vakRekening(rk)+ConcernWerkruimtes.vak(rk,HUIDIG,esc)+vakUbo(ubo)+vakVestigingen(ves.vestigingen)+
     ConcernVestigingen.vak(ves.vestigingen,ves.koppelbareZaken,esc)+
     vakMensen(men.mensen,uitn.uitnodigingen)+
     (window.ConcernInhaal?ConcernInhaal.vak(ves.vestigingen,esc):'')+
@@ -431,6 +436,8 @@ function knopen(){
 
   if(window.ConcernInhaal) ConcernInhaal.knopen({api,meld,herlaad,esc,$});
   ConcernVestigingen.knopen({api,meld,herlaad});
+  ConcernOnderneming.knopen({roep,meld,herlaad});
+  ConcernWerkruimtes.knopen({api,meld,herlaad});
 
   const u=$('#uKnop'); if(u) u.addEventListener('click',async()=>{
     const rol=($('#uRol')||{}).value||'';

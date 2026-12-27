@@ -71,8 +71,9 @@ module.exports = ({ app, officeAuth, veilig, wie, command, apiSpoor }) => {
        dat moment (kern/command/journaal-lezing.js, rekenVoor). */
     await spoor.rekenVoor();
     return {
+      // het getekende vervolg van een wissing is voor het externe anker (lib/ankerherzegelopslag.js)
       regels: spoor.recent(Math.min(Number(req.body.n || 50) || 50, 500), {
-        actor: req.body.actor, actie: req.body.actie }),
+        actor: req.body.actor, actie: req.body.actie }).map(({ herzegeling, ...regel }) => regel),
       aantal: spoor.aantal(),
       venster: spoor.venster(),
       keten: spoor.controleer()

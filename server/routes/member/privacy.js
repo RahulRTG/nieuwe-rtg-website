@@ -1,18 +1,23 @@
-/* Member-submodule: de AVG-rechten. Het volledige dossier downloaden
-   (inzagerecht, onder de codenaam) en definitief verwijderen (vergetelheid):
-   cv, chats, likes, live-locatie en account inclusief geupload document;
-   sollicitaties worden geanonimiseerd en alle sessies uitgelogd.
+/* Member-submodule: de AVG-rechten. Uw gegevens downloaden (inzagerecht; wat
+   erin zit staat in kern/identiteit/gegevensuitvoer.js), lezen wie er in uw
+   dossier keek, en alles definitief laten verwijderen (vergetelheid; wat er weg
+   gaat, wat blijft zonder u en wat met grond blijft staat in kern/vergeten.js).
    Gemount vanuit routes/member.js. */
 const inzagelog = require('../../inzagelog');
 const maakVergeten = require('../../kern/vergeten');
+const maakGegevensuitvoer = require('../../kern/identiteit/gegevensuitvoer');
 const { maakOpnieuwBeginnen } = require('../../kern/opnieuwbeginnen');
 
 module.exports = (kern, aanvraagPrivacy) => {
-  const { app, auth, db, stateFor, myApplications, handelingsspoor } = kern;
+  const { app, auth, db, save, stateFor, myApplications, handelingsspoor, findSupplier, liveCodename } = kern;
   const { commGast } = kern.communicatieLid;
   const { ordersVanKlant } = kern.transactiesLid;
   const { lidBoard, lidBoardLog, lidBoardLogKeten } = kern.lidboard;
   const { wisLid } = maakVergeten(kern, aanvraagPrivacy);
+  const { uitvoerVan } = maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
+    lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan: (accountId) => kern.rtf.eigenGezin(accountId),
+    zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
+    zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; } });
   /* De gegevenskaart wordt later op de kern gezet (opzet/aanbouw4.js); daarom
      bij het verzoek gelezen en niet bij het monteren. */
   /* De stand van het herstel komt van dezelfde voorwaarden als waar
@@ -34,62 +39,7 @@ module.exports = (kern, aanvraagPrivacy) => {
 
   app.post('/api/privacy/export', auth, (req, res) => {
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
-    const key = req.session.key;
-    /* De gastgesprekken komen sinds de verhuizing uit de communicatiekern
-       (kern/comm/gast.js) en niet meer rechtstreeks uit db.data.guestChats.
-
-       DIT IS DE PLEK WAAR DIE VERHUIZING HET MEEST KOST ALS HIJ MIST. Een
-       uitvoer is een RECHT -- "wat heeft u van mij" -- en een leeg antwoord
-       ziet er niet fout uit: het lijkt gewoon alsof er niets was. Vandaar dat
-       voorLid() zijn eigen oude voorraad eerst binnenhaalt en de toets ervoor
-       (test/comm-gast.test.js) de dag van de verhuizing nabootst. */
-    const chats = commGast ? commGast.voorLid(key) : {};
-    const likes = db.data.posts.filter(p => p.likedBy && p.likedBy[key]).map(p => ({ postId: p.id, author: p.author }));
-    const state = stateFor(req.session, req.body.lang);
-    const eigenGezin = req.session.account ? kern.rtf.eigenGezin(req.session.account.id) : null;
-    res.json({
-      exportedAt: new Date().toISOString(),
-      note: 'Alle gegevens die RTG over u bewaart, onder uw codenaam (pseudonimisering).',
-      profile: state.user,
-      cv: db.data.cvs[key] || null,
-      applications: myApplications(key),
-      invoices: state.invoices || [],
-      trip: state.trip || null,
-      live: db.data.live[key] || null,
-      orders: ordersVanKlant(key),
-      guestChats: chats,
-      likedPosts: likes,
-      notifications: db.data.notifications[key] || [],
-      // het gezin aan dit account (foundation/gezinseigenaar.js): profielen en codenamen
-      foundationGezin: eigenGezin && eigenGezin.gezin ? eigenGezin : null,
-      /* Uw boardroom hoort in dit dossier. Die knoppen bepalen of uw locatie
-         gedeeld wordt, of uw paspoort opvraagbaar is en of u vindbaar bent:
-         dat is niet zomaar een voorkeur, dat is de instelling waarmee u uw
-         eigen gegevensdeling regelt. Het journaal erbij, want anders zou een
-         export wel de huidige stand tonen maar niet wie hem heeft gezet -- en
-         bij een kind is dat een ouder. */
-      boardroom: typeof lidBoard === 'function' ? lidBoard(key) : null,
-      boardroomLogboek: typeof lidBoardLog === 'function' ? lidBoardLog(key, 200) : [],
-      /* De ketenstand van dat journaal gaat mee in de export. Een spoor dat in
-         een AVG-inzage terechtkomt zonder de mogelijkheid om na te rekenen of
-         er aan gesleuteld is, vraagt van de betrokkene dat hij ons gelooft. */
-      boardroomLogboekKeten: typeof lidBoardLogKeten === 'function' ? lidBoardLogKeten(key) : null,
-      /* WAT ER ONDER UW SLEUTEL IS GEDAAN. Het handelingsspoor legt elke
-         geslaagde schrijfactie vast; hier krijgt de betrokkene de regels die
-         onder ZIJN sleutel staan, en niet die van een ander. Het spoor
-         bewaart de body niet, en de afdruk ervan blijft binnen (beeld) -- dus
-         dit zegt WAT er is gedaan en niet wat erin stond. */
-      handelingen: typeof handelingsspoor === 'object' && handelingsspoor
-        ? handelingsspoor.beeld({ over: key, max: 500 }) : null,
-      /* Wie er in uw identiteitsdossier heeft gekeken, en waarom -- MET de
-         bewaartermijn erbij (besluit 6). Een AVG-export is precies de plek
-         waar een kale lijst als "dit is alles" leest terwijl het "dit is
-         alles binnen de termijn" is, en dat verschil moet de betrokkene zelf
-         kunnen zien in plaats van te moeten vermoeden. */
-      inzageInUwDossier: req.session.account
-        ? inzagelog.voorBetrokkene(req.session.account.id)
-        : { regels: [], bewaardagen: inzagelog.BEWAARDAGEN, belofte: null, volledig: true, tekort: null }
-    });
+    res.json(uitvoerVan(req.session, req.body.lang));
   });
 
   /* "Wie heeft er in mijn dossier gekeken?" -- het inzagerecht dat verder gaat

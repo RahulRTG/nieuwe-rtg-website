@@ -36,7 +36,7 @@ const { doelenVoor, GRONDEN: DOELGRONDEN } = require('./doelen');
    hoe dit huis werkelijk in elkaar zit en niet uit voorzichtigheid. */
 const GRENZEN = [
   { naam: 'Dit zijn soorten, geen inhoud',
-    reden: 'Hier staat DAT RTG uw adres heeft en waarvoor het mag worden gebruikt -- niet wat er staat. De inhoud zelf haalt u op met een uitvoer van uw dossier onder Juridisch.' },
+    reden: 'Hier staat DAT RTG uw adres heeft en waarvoor het mag worden gebruikt -- niet wat er staat. De inhoud zelf haalt u op met "Download mijn gegevens" in de app; in dat bestand staat ook wat er nog niet in zit.' },
   { naam: 'Wat een zaak zelf bijhoudt, staat hier niet',
     reden: 'Deelde u iets met een restaurant of een kliniek, dan heeft die partij een eigen administratie. Wat er openstaat ziet u bij "Wie heeft toegang tot mij"; wat zij daarna zelf noteren, valt buiten RTG.' },
   { naam: 'Een controle met het Zegel komt hier niet op',
@@ -121,7 +121,7 @@ function maakGegevenskaart({ accounts, sessieregister, toestellen, commercieel, 
          voorgelicht -- ook al is er niets fout gegaan. */
       geanonimiseerd: {
         wat: 'Wat van u in het werk van een ander zit -- een reactie in andermans draad, uw helft van een gesprek, een beoordeling bij een zaak.',
-        hoe: 'Daar wordt u uit gehaald in plaats van dat het verdwijnt: de tekst blijft staan, uw naam en uw codenaam gaan eraf.',
+        hoe: 'Daar wordt u uit gehaald in plaats van dat het verdwijnt: uw naam en uw codenaam gaan eraf. Een reactie blijft verder staan; van een beoordeling blijft alleen het cijfer over.',
         waarom: 'Het is ook het gesprek van iemand anders, en dat kunt u niet namens hem weghalen.',
         bron: 'server/kern/vergeten/anoniem.js'
       },

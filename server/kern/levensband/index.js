@@ -108,5 +108,7 @@ module.exports = ({ db, save, klok, beleid }) => {
   const delen = require('./delen')(Object.assign({ bandVan: banden.bandVan }, ctx));
   const inzage = require('./inzage')(Object.assign({ bandVan: banden.bandVan }, ctx));
 
-  return { levensband: Object.assign({ SOORTEN }, banden.api, delen, inzage) };
+  const vergeet = require('./vergeten')(ctx);
+
+  return { levensband: Object.assign({ SOORTEN, vergeet }, banden.api, delen, inzage) };
 };

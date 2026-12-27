@@ -20,29 +20,35 @@
       wij nog kunnen openen.
    5. DE POSITIE IN EEN DOMEIN MET EEN EIGEN DEUR (positie.js). Een rit, een
       SOS, een bezorgpunt: het domein wist, deze route vraagt het.
+   6. WAT ZAKEN VAN DIT LID HEBBEN (zaken.js en zaakboeken.js). Zijn aanmelding
+      voor hun post, zijn vraag in de Mall, zijn beoordeling, zijn offerte: het
+      domein beslist wat van hem is en wat van de zaak.
    En als laatste het account zelf, met de identiteitsmap (account.js).
 
    test/vergeten.test.js en test/vergeten-gezelschap.test.js vegen na afloop door
    de HELE database en rekenen af wat er nog van het lid in staat -- voor elke
    pas apart, want een Lifestyle-lid heeft takken die een RTG-lid niet heeft. */
 module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
-  const { db, save, bijeen, accounts, sessions, forgetSession, fs, path, UPLOAD_DIR,
+  const { db, save, bijeen, accounts, sessions, forgetSession,
     broadcastSync, gidsWeg, liveCodename, media, bestanden } = kern;
+  const { rest, ...redactie } = aanvraagPrivacy;
   /* Het lidboard staat onder een eigen naam op de kern; alleen het wissen van
      het logboek is hier nodig. */
   const { lidBoardLogWis } = kern.lidboard || {};
-  /* De bytes werken met een Set die hieronder wordt gevuld en aan het eind
-     geleegd -- verzamelen VOOR het weggooien, want daarna is de link weg. */
+  /* De bytes werken met een Set die hieronder wordt gevuld en aan het eind geleegd
+     (./vergeten/rest.js): verzamelen VOOR het weggooien, want daarna is de link weg. */
   const bytes = require('./vergeten/bytes')({ db, media, bestanden });
   // het account en de identiteitsmap (paspoortscans en selfies)
-  const account = require('./vergeten/account')({ kern, accounts, UPLOAD_DIR });
+  const account = require('./vergeten/account')({ kern, accounts });
   // de sporen naast het lid: sessiecontext, DemocratieOS en de open sessies
   const sporen = require('./vergeten/sporen')({ kern, sessions, forgetSession });
   // de positie van dit lid in de domeinen met een eigen deur
-  const positie = require('./vergeten/positie')(kern, aanvraagPrivacy);
-  const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...aanvraagPrivacy });
+  const positie = require('./vergeten/positie')(kern, redactie);
+  const anoniem = require('./vergeten/anoniem')({ db, accounts, spelVergeet: kern.spelVergeet, ...redactie });
   const { wisGesprekkenVan: wisGesprekken, wisSollicitatiechats } = require('./vergeten/gesprekken');
-  const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis });
+  const eigen = require('./vergeten/eigen')({ db, lidBoardLogWis, kern });
+  const { wisBijZaken } = require('./vergeten/zaken')({ db, save });
+  const { wisZaakboeken } = require('./vergeten/zaakboeken')(kern);
   const aanwezigheid = require('./aanwezigheid');
   const pasgeschiedenis = require('./pasgeschiedenis');
 
@@ -62,6 +68,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     if (!codenaam && typeof liveCodename === 'function') {
       try { codenaam = liveCodename(sessie) || null; } catch (e) { codenaam = null; }
     }
+    rest.begin(key, codenaam);
     /* EERST DE POSITIES (./vergeten/positie.js): die vragen een domein om te
        wissen, en ontbreekt er een, dan faalt dit vóór de rest van de wissing.
        Wachten hoort erbij: op PostgreSQL wist de luchthaven in een eigen
@@ -71,6 +78,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     /* Vroeg RTG een andere tafel of kamer aan omdat zijn reis verschoof, en wacht die nog op
        een ja, dan gaat die aanvraag eraf: voor wie er niet meer is zoekt RTG niet door. */
     if (aanvraagPrivacy.herstelStop) aanvraagPrivacy.herstelStop(key);
+    wisZaakboeken(key, codenaam); // met dezelfde eis (./vergeten/zaakboeken.js)
     const teWissen = new Set();
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,
        zijn spullen, zijn geheugen, zijn eigen Salon-posts. De lijst met takken
@@ -83,37 +91,34 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     if (codenaam) { aanwezigheid.vergeet(codenaam); pasgeschiedenis.vergeet(codenaam); }
     // de maandgift stopt en de naam op de rekening gaat eruit (rtfos/gift-maand.js)
     if (codenaam) kern.maandgiftVergeet(codenaam);
-    /* De gesprekken van de communicatiekern. De regel staat apart (./vergeten/
-       gesprekken.js) omdat hij binnen deze functie niet los te toetsen was --
-       en precies daardoor stond hij er eerst helemaal niet: de bezem liep groen
-       over een database waar de berichten van het verwijderde lid nog in
-       stonden. Zie de kop daar voor welke lezing van art. 17 hij volgt. */
-    wisGesprekken(db, key);
+    wisBijZaken(key, codenaam); // aanmeldingen en marketingbalie (./vergeten/zaken.js)
+    /* De gesprekken van de communicatiekern. De regel staat apart omdat hij
+       binnen deze functie niet los te toetsen was; de kop van ./vergeten/
+       gesprekken.js zegt welke lezing van art. 17 hij volgt. */
+    wisGesprekken(db, key, codenaam);
     /* En de schakel van een sollicitatie: het record dat zegt wie er
        solliciteerde. Zie de opmerking bij wisSollicitatiechats(). */
     wisSollicitatiechats(db, key);
-    /* En dan de tweede soort: alles waar het spoor van dit lid in het werk van
-       een ANDER zit -- reacties onder andermans post, sollicitaties, DM's, het
-       aanmeldingsdossier, cadeaukaarten, de bel van de zaak. Daar gaat de
-       persoon eruit en blijft de rest staan. Het oordeel per geval staat bij
-       dat geval in ./vergeten/anoniem.js. */
+    /* En dan de tweede soort: het spoor van dit lid in het werk van een ANDER.
+       De persoon gaat eruit en de rest blijft; het oordeel per geval staat in
+       ./vergeten/anoniem.js. */
     const cn = (function () { try { return liveCodename && liveCodename(sessie); } catch (e) { return null; } })();
     anoniem.anonimiseer(key, cn, sessie);
     /* De snaps en verhalen, de eigen sites, en de kluis. Alle drie dragen bytes
        buiten db.data; het waarom staat bij elk van hen in ./vergeten/bytes.js. */
     bytes.wisSnapsEnVerhalen(key, teWissen);
     bytes.wisSites(key, teWissen);
-    bytes.wisKluis(key);
+    bytes.wisKluis(key, teWissen);
     /* Uit de ledengids. Dit is de laatste plek waar de sleutel aan de codenaam
        vastzit; bleef hij staan, dan was het lid na "verwijderen" nog gewoon op
        codenaam te vinden en te bellen -- en dan is verwijderd een halve
        waarheid. test/vergeten.test.js veegt na afloop door de hele database om
        te controleren dat er geen enkele tak meer overblijft. */
-    if (typeof gidsWeg === 'function') gidsWeg(key);
+    if (typeof gidsWeg === 'function') gidsWeg(key, teWissen);
     /* Het account zelf, met het gezin eraan en de HELE identiteitsmap erbij
        (paspoortscans en selfies): ./vergeten/account.js, met het waarom van de
        volgorde en van het inzagejournaal dat bewust blijft staan. */
-    account.wisAccount(sessie);
+    account.wisAccount(sessie, teWissen);
     /* EN HET API-SPOOR. Dat bewaart per schrijfhandeling WIE er handelde (de
        sleutel, nooit een naam); de bezem van test/vergeten.test.js rekent erop
        af als die blijft staan. De regels blijven, de actor wordt "gewist", de
@@ -127,27 +132,24 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
     /* De sporen naast het lid: het sessieregister van Mijn RTG, de weg van een
        inbrengersnummer naar de mens in DemocratieOS, en zijn open sessies
        (./vergeten/sporen.js). */
-    sporen.wisSporen(key);
-    /* EEN SUCCESANTWOORD BETEKENT HIER OOK: OP SCHIJF.
+    await sporen.wisSporen(key);
+    /* EEN SUCCESANTWOORD BETEKENT HIER OOK: OP SCHIJF. De gewone save() is
+       write-behind: onder de volledige parallelle suite gaf /api/privacy/delete
+       al 200 terwijl db.json nog alle persoonsgegevens bevatte, en een herstart
+       of backup kan dat in productie net zo goed raken. De duurzame bundel
+       dwingt de opslag af voordat wisLid terugkeert: bevestigd is vastgelegd.
 
-       De gewone save() is write-behind. Onder de volledige parallelle suite
-       bleek daardoor dat /api/privacy/delete al 200 teruggaf terwijl db.json
-       nog alle persoonsgegevens en zelfs het vakbewijs bevatte. Een losse
-       wachttijd in de test maskeert die race; een herstart of backup kan hem in
-       productie net zo goed raken.
-
-       De bestaande duurzame bundel houdt save() het ene mutatiepunt en dwingt
-       daarna de opslag af voordat wisLid terugkeert. Daarmee geldt voor een
-       definitieve AVG-wissing dezelfde simpele waarheid als voor geld en eigen
-       werk: bevestigd is vastgelegd. */
+       OP POSTGRESQL is dat de commit bij het antwoord. Wat niet terug te draaien
+       is (bestanden, ledengids, anker) wacht daarop: botst hij met een ander
+       verzoek, dan is er niets weg en kan het lid het gewoon opnieuw vragen. In
+       dezelfde commit staat wat er daarna nog weg moet. */
+    const opdracht = rest.leg(teWissen);
     await bijeen(() => { save(); }, { duurzaam: true });
     broadcastSync(['rtg', 'lifestyle', 'business'], 'salon');
     await require('./vergeten-anker').naar(kern, herzegeling);
-    /* En dan pas de bytes. Ná save(), zodat een fout in de opslag (S3 even
-       onbereikbaar) de administratieve wissing niet terugdraait: het lid is dan
-       hoe dan ook weg uit de database, en wat er op de opslag achterblijft is
-       een wees zonder verwijzing in plaats van een half verwijderd lid. */
-    await bytes.wisMedia(teWissen);
+    /* En dan pas de bestanden. Een storing daar draait de wissing niet terug; de
+       opdracht blijft staan tot het gelukt is (./vergeten/rest.js). */
+    await rest.maakAf(opdracht);
   }
 
   return { wisLid };

@@ -59,10 +59,7 @@ const dagenGeleden = (iso, nuMs) => {
   return Number.isFinite(t) ? Math.floor((nuMs - t) / DAG) : null;
 };
 
-module.exports = ({ db, boekingenVanZaak }) => {
-
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
+module.exports = ({ db, zaakVan, boekingenVanZaak }) => {
 
   /* Wanneer de klus in de agenda staat. `wanneer` mag een datum of een
      datum+tijd zijn; alleen de datum telt hier, een datum bewijst nooit dat werk is uitgevoerd. */
@@ -84,7 +81,7 @@ module.exports = ({ db, boekingenVanZaak }) => {
     return 'gefactureerd';
   }
 
-  function klussen(o, nuMs) {
+  function klussen(o, nuMs, alle) {
     const s = zaakVan(o);
     if (!s) return null;
     const nuT = Number.isFinite(nuMs) ? nuMs : Date.now();
@@ -150,7 +147,7 @@ module.exports = ({ db, boekingenVanZaak }) => {
         uitleg: 'Uitgevoerd of gefactureerd werk waar nog geen geld tegenover staat. Ingepland werk telt hier niet mee: dat moet nog gebeuren.' },
       traag: { drempels: TRAAG, aantal: traag.length, rijen: traag.slice(0, 10) },
       rijen: rijen.filter(r => r.stadium !== 'klaar')
-        .sort((a, b2) => (b2.dagen || 0) - (a.dagen || 0)).slice(0, 25),
+        .sort((a, b2) => (b2.dagen || 0) - (a.dagen || 0)).slice(0, alle ? undefined : 25),
       nietGemeten: 'Alleen klussen die via een RTG-offerte zijn ontstaan. Werk dat mondeling is afgesproken of buiten RTG loopt, zit hier niet in -- en er staat geen doorlooptijd van klus tot geld, want oplevering en goedkeuring meten wij niet.'
     };
   }

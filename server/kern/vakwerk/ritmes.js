@@ -96,7 +96,7 @@ module.exports = ctx => {
     }
     return { status: 200, ok: true };
   }
-  return { ritmeTick, ritmeStart, ritmeStop,
+  return { ritmeEigen: eigen, ritmeTick, ritmeStart, ritmeStop,
     ritmesVanLid: key => ({ status: 200, ritmes: lees().filter(r => r.customerKey === key && r.actief).slice(0, 15).map(pub) }),
     ritmesVanZaak: code => lees().filter(r => r.supplierCode === code && r.actief).slice(0, 25).map(pub) };
 };

@@ -59,8 +59,16 @@ module.exports = (sctx) => {
       save();
       return res.json({ ok: true, lid: { id: l.id, status: l.status } });
     }
-    l.status = 'actief'; l.toegelatenAt = nu();
-    save();
+    /* `toegelatenAt` zegt sinds wanneer iemand hier zonder onderbreking werkt, en daar
+       hangt aan of zijn keuzes nog gelden (./rollen-beleid.js `keuzeGeldt`). Wie al
+       binnen is, begint dus niet opnieuw. Wie terugkomt wel, en dat staat in het
+       journaal: zijn rollen staan er nog, maar zijn keuzes maakt hij opnieuw. */
+    if (l.status !== 'actief') {
+      const terug = l.status !== 'wacht';
+      l.status = 'actief'; l.toegelatenAt = nu();
+      if (terug) sctx.log(w, (req.werkosContext && req.werkosContext.lid) || null, 'lid-teruggekeerd', l.id);
+      save();
+    }
     res.json({ ok: true, lid: { id: l.id, naam: l.naam, status: l.status, rollen: l.rollen } });
   });
 

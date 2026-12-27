@@ -1,148 +1,120 @@
-/* MARKETINGBALIE (MARKETING.md par. 1.2). Alleen een mens beslist over een
-   voorstel. Aanpassen en goedkeuren binden aan de exact gelezen tekst; een
-   behandeld voorstel is een eindpunt. Huisregels toetsen het antwoord.
-   Kanaaleigenaren controleren hun actuele bron voor het besluit. Support
-   bevestigt bovendien de echte verzending voor status en journaal wijzigen.
-   Finance behoudt zijn eigen broncontrole; externe uitgangen blijven concept.
-   Het journaal bevat afdrukken, geen kopie van gastinhoud. */
+/* ============================================================================
+   DE MARKETINGBALIE VAN EEN ZAAK (MARKETING.md par. 1.2).
+
+   Een wachtrij van voorstellen. Een voorstel is een concept met een soort, een
+   uitgang, een bron (welke agent, op welke dossierversie) en een gewenst
+   moment. De manager keurt goed, past aan of wijst af. NIETS GAAT VANZELF DE
+   DEUR UIT (MARKETING.md par. 2, grens 1).
+
+   Hier staat de wachtrij zelf: wat erop ligt en wat erbij mag. HET BESLUIT staat
+   in ./balie-besluit.js: goedkeuren gaat over DEZE versie, een geslaagd besluit is
+   een eindpunt, en wat een uitgang weigert komt terug in de rij. Hoe het met een
+   geplande post staat, vraagt ./balie-stand.js bij elke lezing aan de PR-klok.
+
+   DE UITGANG. Goedkeuren geeft het voorstel aan de eigenaar van zijn uitgang. Die
+   eigenaren worden aangereikt (`uitgangen` hieronder, door injectie, nooit door
+   require: dan zou dit domein een onverklaarde rand naar een ander krijgen); de
+   routelaag doet dat in routes/supplier/marketing-uitgangen.js. Een `extern`-
+   voorstel is per besluit een concept dat de ondernemer zelf plaatst (MARKETING.md
+   par. 3.1).
+
+   DE VRAAG ONDER EEN ANTWOORD kan veranderen terwijl het wacht: ./balie-vraag.js.
+
+   De huisregels (./vorm.js toets) en de maat van de uitgang (./uitgangregels.js)
+   houden goedkeuren tegen. Opslaan als voorstel mag wel, met de treffers erbij:
+   anders kan een agent een fout niet tonen en kan de ondernemer hem niet
+   verbeteren. */
 'use strict';
 
+const crypto = require('crypto');
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
-const U = require('./uitkomst');
+const R = require('./uitgangregels');
+const toelating = require('./balie-toelating');
+const besluit = require('./balie-besluit');
+const { doelenVan } = require('./hergebruik');
+const { OP_VERZOEK } = require('./balie-vergeten');
 
-module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, support }) => {
-  const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart' } });
+module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, meelezers, gekoppeldTeam, gastOpen }) => {
+  const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart', marketinggewist: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
   const uit = uitgangen || {};
-  const bezig = new Set();
-  const isSupport = v => !!v.gastlijn || V.SUPPORT_UITGANGEN.includes(v.uitgang);
-  const projecteer = (code, v) => {
-    if (!isSupport(v)) return v;
-    const s = support && support();
-    return s ? s.projecteer(code, v) : { id: v.id, uitgang: v.uitgang, status: v.status, op: v.op, concept: '', geblokkeerd: true };
-  };
-  const controleerSupport = (code, v, ctx) => typeof uit[v.uitgang] === 'function' && typeof uit[v.uitgang].controleer === 'function'
-    ? uit[v.uitgang].controleer(code, v, ctx)
-    : { status: 409, error: 'De actuele gesprekcontrole is niet beschikbaar.' };
+  /* Een voorstel spreekt niet langer dan de werkruimte of het team waar het uit komt (./balie-bron.js). */
+  const bron = require('./balie-bron')({ meelezers, gekoppeldTeam, gastOpen });
+  const stand = require('./balie-stand')(uit);
 
   const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;
   /* Elke stap op de balie een regel in het geketende journaal (./journaal.js). */
   const noteer = (code, v, stap, wie) => journaal && journaal.noteer(code,
-    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, uitgevoerd: !!v.uitgevoerd,
-      afhandeling: v.afhandeling || null, concept: journaal.afdruk(v.concept), door: wie });
+    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, uitgevoerd: !!v.uitgevoerd, concept: journaal.afdruk(v.concept), door: wie });
 
   function lijst(code) {
     const rij = eigen.kijk('marketingbalie')[code] || [];
-    return { ok: true, voorstellen: rij.slice().reverse().map(v => projecteer(code, v)), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN,
+    return { ok: true, voorstellen: rij.slice().reverse().map(stand(code)).map(bron(code, rij).zicht), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN,
+      lengtes: R.LENGTE, planbaar: R.PLANBAAR,
       journaal: journaal ? journaal.stand(code) : null };
   }
 
-  const voorstel = require('./balie-voorstellen')({ eigen, save, scho, dossier, openVan, noteer, projecteer, controleerSupport });
-
-  /* De route levert het actuele zaak- en managergezag in `ctx`. */
-  function beslis(code, body, door, ctx) {
-    const b = body || {};
-    const rij = eigen.kijk('marketingbalie')[code] || [];
-    const v = rij.find((x) => x.id === String(b.id || ''));
-    if (!v) return { error: 'Voorstel niet gevonden.', status: 404 };
-    if (bezig.has(code + ':' + v.id)) return { status: 409, error: 'Dit voorstel wordt al uitgevoerd. Wacht op de uitkomst.' };
-    if (v.status !== 'wacht') return { error: 'Dit voorstel is al behandeld.', status: 409 };
-    const actie = b.actie;
-    const wie = scho(door, 80) || 'manager';
-    if ((actie === 'aanpassen' || actie === 'goedkeuren') &&
-        (typeof b.gezienConcept !== 'string' || b.gezienConcept !== v.concept)) {
-      return { error: 'Dit besluit hoort niet bij de huidige tekst. Lees het voorstel opnieuw.', status: 409 };
-    }
-    const beeld = b.beeld !== undefined && v.uitgang === 'salon' ? V.beeldOf(b.beeld, scho) : v.beeld;
-    if (actie === 'aanpassen') {
-      if (isSupport(v)) {
-        const nee = controleerSupport(code, { ...v, concept: b.concept }, ctx);
-        if (nee) return nee;
-      }
-      const concept = scho(b.concept, V.GRENZEN.concept);
-      if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
-      if (b.beeld !== undefined && v.uitgang === 'salon') v.beeld = beeld;
-      v.concept = concept;
-      v.treffers = V.toets(concept, dossier.huidig(code), v.soort);
-      v.aangepast = { door: wie, op: datum().toISOString() };
-      noteer(code, v, 'aangepast', wie);
-      save();
-      return { ok: true, voorstel: projecteer(code, v) };
-    }
-    if (actie === 'afwijzen') {
-      v.status = 'afgewezen';
-      v.besluit = { door: wie, op: datum().toISOString() };
-      noteer(code, v, 'afgewezen', wie);
-      save();
-      return { ok: true, voorstel: projecteer(code, v) };
-    }
-    if (actie !== 'goedkeuren') return { error: 'Kies goedkeuren, aanpassen of afwijzen.', status: 400 };
-    /* Afdelingen hebben een eigen broncontrole; huisregels blijven gelden. */
-    const d = dossier.huidig(code);
-    const fin = V.FINANCE_SOORTEN.includes(v.soort) && v.uitgang === V.FINANCE_UITGANG && v.factuur;
-    const sup = isSupport(v);
-    if (sup && (v.soort !== 'antwoord' || !V.SUPPORT_UITGANGEN.includes(v.uitgang) || !v.gastlijn?.bron))
-      return { status: 409, error: 'Dit voorstel mist een geldige gesprekbron. Bereid opnieuw voor.' };
-    const klant = V.KLANTAFDELINGEN.some(a => v[a.veld] && v.uitgang === a.uitgang && a.soorten.includes(v.soort));
-    if (!fin && !sup && !klant && (!d || !d.uitgangen.includes(v.uitgang)))
-      return { error: 'Deze uitgang staat niet meer in het merkdossier. Bekijk de kanaalkeuze opnieuw.', status: 409 };
-    if (sup) {
-      const nee = controleerSupport(code, v, ctx);
-      if (nee) return nee;
-    }
-    const treffers = V.toets(v.concept, d, v.soort);
-    if (treffers.length) {
-      return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
-    }
-    let moment = v.moment;
-    if (b.moment) {
-      const t = Date.parse(b.moment);
-      if (!Number.isFinite(t) || t > datum().getTime() + 366 * 86400000)
-        return { error: 'Kies een geldig moment, binnen een jaar.', status: 400 };
-      moment = new Date(t).toISOString();
-    }
-    const kandidaat = { ...v, beeld, moment };
-    const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
-    // De broncontrole blijft puur; een geweigerde overdracht verandert niets.
-    if (!sup && overdracht && typeof overdracht.controleer === 'function') {
-      const nee = overdracht.controleer(code, kandidaat, ctx);
-      if (nee && nee.error) return { error: nee.error, status: nee.status || 422 };
-    }
-    const klaar = r => {
-      // Support en nieuwe facturen behandelen pas na bevestigde uitvoering.
-      if ((sup || v.soort === 'factuur') && !r?.ok)
-        return r || { status: 503, onzeker: true, error: 'De uitvoering is niet bevestigd. Controleer het kanaal.' };
-      v.beeld = beeld; v.moment = moment;
-      v.status = 'goedgekeurd';
-      v.besluit = { door: wie, op: datum().toISOString() };
-      if (r) U.pasToe(v, r, scho); else U.zonderUitgang(v);
-      noteer(code, v, 'goedgekeurd', wie);
-      save();
-      return { ok: true, voorstel: projecteer(code, v) };
-    };
-    if (!overdracht) return klaar(null);
-    const sleutel = code + ':' + v.id;
-    bezig.add(sleutel);
-    const uitvoerContext = { ...(ctx || {}),
-      actueel: () => v.status === 'wacht' && v.concept === kandidaat.concept &&
-        typeof ctx?.actueel === 'function' && ctx.actueel() === true,
-      ...(v.regel ? { ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : {}) };
-    let asynchroon = false;
-    try {
-      const r = overdracht(code, kandidaat, uitvoerContext);
-      if (r && typeof r.then === 'function') {
-        asynchroon = true;
-        return U.wacht(r, klaar).finally(() => bezig.delete(sleutel));
-      }
-      return klaar(r || {});
-    } finally {
-      // Bij een belofte blijft het slot tot die belofte is afgehandeld.
-      // Synchrone uitgangen laten het direct vrij.
-      if (!asynchroon) bezig.delete(sleutel);
-    }
-
+  /* VOOR HET SCHERM dezelfde lijst, met wat er NU geldt. Wat goedkeuren tegenhoudt wordt
+     bij elke lezing opnieuw nagekeken: het merkdossier kan sinds het voorstel zijn
+     veranderd, en dan stond de geraakte regel nergens. `herbruik` is waarheen een
+     goedgekeurd stuk nog kan (./hergebruik.js), `terug` of het nog terug kan naar de
+     wachtrij (./balie-besluit.js terugnemen). */
+  function overzicht(code) {
+    const l = lijst(code), rij = l.voorstellen, d = dossier.huidig(code);
+    const vers = (v) => (v.bronDicht ? v : v.status === 'wacht' ? { ...v, treffers: treffersVan(code, v) }
+      : { ...v, herbruik: doelenVan(v, rij, d), terug: v.status === 'goedgekeurd' && !v.uitgevoerd && v.concept !== OP_VERZOEK });
+    return { ...l, voorstellen: rij.map(vers), zelf: V.ZELF_UITGANGEN };
   }
 
-  return { lijst, voorstel, beslis };
+  /* `intern` komt alleen uit de motor, nooit uit een verzoek: van een draaiboek
+     (./draaiboeken.js) de regel die bij het verzenden wordt geteld, van de
+     Repurposer (./hergebruik.js) het stuk waarvan dit voorstel is afgeleid, van
+     Help Docs (./support.js) de voorstellen waarvan het de vragen herhaalt. Het
+     zegt ook hoe de tekst ontstond (`werkwijze`): zonder model is het een opzet. */
+  function voorstel(code, body, door, intern) {
+    const b = body || {};
+    const d = dossier.huidig(code);
+    /* Van welke afdeling het is, en of soort, uitgang en bron bij elkaar horen. */
+    const a = toelating(b, intern, d);
+    if (a.error) return a;
+    const { fin, sup, klant } = a;
+    const concept = scho(b.concept, V.GRENZEN.concept);
+    if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
+    const lang = R.teLang(b.concept, V.GRENZEN.concept, 'Een voorstel');
+    if (lang) return lang;
+    const m = R.momentVoor(b.uitgang, b.moment);
+    if (m.error) return m;
+    const alles = eigen.bak('marketingbalie');
+    const rij = (alles[code] = alles[code] || []);
+    if (openVan(rij) >= V.GRENZEN.open) {
+      return { error: 'De balie is vol: handel eerst open voorstellen af.', status: 409 };
+    }
+    const v = {
+      id: crypto.randomBytes(6).toString('hex'),
+      soort: b.soort, uitgang: b.uitgang, concept, versie: 1, moment: m.moment,
+      bron: { agent: scho(b.agent, 40) || 'handmatig', dossierversie: d ? d.versie : null },
+      status: 'wacht', op: datum().toISOString(), door: scho(door, 80) || 'manager', uitgevoerd: false
+    };
+    v.treffers = [...V.toets(concept, d, v.soort), ...R.past(v)];
+    if (intern) v.bron.werkwijze = scho(intern.werkwijze, 20) || 'opzet';
+    if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null, ...(intern.bedrag ? { bedrag: Number(intern.bedrag), sinds: scho(intern.sinds, 10) } : {}) };
+    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), ...vraag.gastvraag(intern) };
+    if (V.WERKOS_UITGANGEN.includes(v.uitgang)) v.werkruimte = scho(intern.werkruimte, 20) || null;
+    /* Waarop een reactie antwoordt staat er heel bij; van een offerte of klus volstaat de titel. */
+    if (klant) v[klant.veld] = { id: String(intern[klant.veld]), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, ['reactie', 'aanvraag'].includes(klant.veld) ? 400 : 80), ...(intern.wanneer ? { wanneer: scho(intern.wanneer, 10) } : {}), ...vraag.laatste(intern) };
+    if (intern && intern.regel) v.regel = intern.regel;
+    if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
+    if (intern && intern.formaat) v.formaat = scho(intern.formaat, 60);
+    if (intern && intern.uitVoorstellen) v.uitVoorstellen = intern.uitVoorstellen.map(String);
+    rij.push(v);
+    noteer(code, v, 'voorstel', v.door);
+    save();
+    return { ok: true, voorstel: v };
+  }
+
+  const vraag = require('./balie-vraag')({ eigen, save, scho, noteer, treffers: (code, v) => treffersVan(code, v) });
+  const { beslis, treffersVan } = besluit({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers, zetNu: vraag.zetNu });
+
+  return { lijst, overzicht, voorstel, beslis, nieuweVraag: vraag.nieuweVraag, ...require('./balie-vergeten')({ eigen, noteer, nu: () => datum().toISOString() }) };
 };

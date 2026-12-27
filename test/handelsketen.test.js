@@ -133,6 +133,21 @@ test('van aanvraag tot betaling: een beachclub koopt linnen bij een wasserij', a
     assert.equal(bet.body.handel.status, 'betaald');
     assert.ok(bet.body.handel.betaaldAt, 'een voldane handel hoort een tijdstip te dragen');
 
+    /* En de centrale factuur weet het ook. Hij bleef bij beide zaken "open" staan zonder een
+       woord over de melding, terwijl de keten "voldaan" zei: de verkoper maande dan een koper
+       die al betaald had. De melding is geen betaling: de factuur gaat pas dicht als de
+       VERKOPER hem afboekt, en de koper kan dat niet. */
+    const kant = async (tok, lijst) => (await post(srv.base, '/supplier/facturen/mijn', {}, tok)).body[lijst].find(f => f.nummer === nummer);
+    const bijVerkoper = await kant(was, 'verkocht'), bijKoper = await kant(club, 'gekocht');
+    for (const f of [bijVerkoper, bijKoper]) {
+      assert.deepEqual([f.betaald, f.stand.wat], [false, 'open'], 'een melding van de koper boekt niets af');
+      assert.match(String(f.stand.voldaanGemeld), /^\d{4}-\d{2}-\d{2}$/, 'beide kanten zien wanneer het gemeld is');
+    }
+    assert.equal((await post(srv.base, '/supplier/facturen/betaald', { id: bijKoper.id, betaald: true }, club)).status, 403);
+    assert.equal((await post(srv.base, '/supplier/facturen/betaald', { id: bijKoper.id, betaald: true }, was)).status, 200);
+    assert.equal((await kant(club, 'gekocht')).stand.wat, 'betaald', 'de verkoper boekte hem af');
+    assert.equal((await post(srv.base, '/supplier/handel/betalen', { id }, club)).status, 409, 'twee keer voldaan melden is geen stap');
+
     // en hij staat bij BEIDE kanten in het overzicht, elk in zijn eigen rol
     const naClub = await post(srv.base, '/supplier/handel/mijn', {}, club);
     const naWas = await post(srv.base, '/supplier/handel/mijn', {}, was);

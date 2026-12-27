@@ -13,7 +13,7 @@ module.exports = (ctx) => {
   const wacht = () => eigen.bak('vakWachtlijst');
   // lezen zonder scheppen -- zie kijk() in kern/eigencollectie.js
   const wachtLees = () => eigen.kijk('vakWachtlijst');
-  const ritmeApi = require('./ritmes')(ctx);
+  const { ritmeEigen, ...ritmeApi } = require('./ritmes')(ctx);
 
   /* ---- de wachtlijst: seintje bij vrijgekomen plek, lid boekt zelf ---- */
   function wachtZet(sessie, body) {
@@ -61,5 +61,5 @@ module.exports = (ctx) => {
   }
 
   return { ...ritmeApi,
-    wachtZet, wachtVanZaak, wachtUitnodig, wachtVrij };
+    wachtZet, wachtVanZaak, wachtUitnodig, wachtVrij, afsprakenVergeet: require('./vergeten').afspraken(ritmeEigen, eigen) };
 };

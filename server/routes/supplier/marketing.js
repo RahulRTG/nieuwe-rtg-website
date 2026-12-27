@@ -6,21 +6,15 @@
 
 module.exports = (kern, deuren) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
-  /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
-  /* De zuivere Finance-controle leest pas bij beslissen, na deze montage. */
-  let marketing;
-  const uitgangen = require('./marketing-uitgangen')(kern, deuren, (code, v) => marketing.finance.controleer(code, v));
-  /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
-  marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
-    /* De Search-afdeling leest de eigen site en de zoektellingen door dezelfde ingang. */
+  const uitgangen = require('./marketing-uitgangen')(kern);
+  /* Alles door de smalle ingang (opzet/kanalentoegang.js). */
+  const marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code, dag) => kern.zaakKanalen.klanten(code, dag), meelezers: (code) => kern.zaakKanalen.werkRuimtes(code),
+    balieSlot: kern.zaakKanalen.balieSlot,
     web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code) },
-    /* De Analytics Loop leest dagcijfers en Salon-tellingen door dezelfde ingang: alleen aantallen. */
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
     finance: (code) => kern.zaakKanalen.financeStand(code),
-    gastToegang: (code, bron) => kern.zaakKanalen.gastToegang(code, bron),
-    support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
-      tickets: (c) => kern.zaakKanalen.tickets(c), team: (id) => kern.zaakKanalen.teamdraden(id) },
+    support: require('./marketing-teampost').bronnen(kern),
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), kansen: (c, nu) => kern.zaakKanalen.werkKansen(c, nu),
       klanten: (c) => kern.zaakKanalen.klanten(c), facturen: (c) => kern.zaakKanalen.financeStand(c).open },
     delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu), projecten: (c) => kern.zaakKanalen.werkProjecten(c) },
@@ -44,7 +38,7 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/balie', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     /* De ochtend en de startgids rijden mee: lezingen op dezelfde balie, zonder eigen deur. */
-    const l = marketing.balie.lijst(req.supplier.code);
+    const l = marketing.balie.overzicht(req.supplier.code);
     antwoord(res, l.error ? l : { ...l, ochtend: marketing.ochtend.lees(req.supplier.code), start: marketing.start.stand(req.supplier.code) });
   });
 
@@ -53,9 +47,9 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.balie.voorstel(req.supplier.code, req.body, wie(req)));
   });
 
-  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, (req, res) => {
+  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor,
+    antwoord(res, await marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor,
       actueel: () => typeof req.zaakAuthority === 'function' && req.zaakAuthority({ manager: true }) === true }));
   });
 

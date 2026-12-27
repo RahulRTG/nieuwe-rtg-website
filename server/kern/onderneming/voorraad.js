@@ -54,10 +54,7 @@ const BRONNEN = {
     waardeUit: 'inkoopPrijs', wat: 'Wat u zelf verkoopt aan zaken en leden.' }
 };
 
-module.exports = ({ db }) => {
-
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
+module.exports = ({ zaakVan }) => {
 
   /* ---- de vier bronnen, elk in dezelfde vorm ----
      Dezelfde vorm en niet dezelfde opslag: `laag` is null waar er geen

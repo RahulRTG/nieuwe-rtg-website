@@ -36,7 +36,9 @@
 
 const MAX = 200;
 
+const crypto = require('crypto');
 const { noteerIn: ketenNoteerIn, verifieer: ketenVerifieer, top: ketenTop } = require('../../lib/keten');
+const { verankerPunt } = require('../../lib/keten-anker');
 
 function maakJournaal({ db, save }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/lidboard/journaal', bezit: { ledenBoardLog: 'kaart' } });
@@ -98,11 +100,18 @@ function maakJournaal({ db, save }) {
   }
 
   /* Bij "verwijder mijn gegevens" moet ook dit spoor weg: het gaat over de
-     betrokkene en hoort niet achter te blijven als de rest is gewist. */
+     betrokkene en hoort niet achter te blijven als de rest is gewist.
+
+     WAT BLIJFT IS EEN GETAL, zonder van wie. De tweede machine telt de regels van
+     alle boardrooms samen (../../lib/ankerjournalen.js) en neemt geen lager nummer
+     aan. Het is een meer dan er wegging, want de gezamenlijke kop verandert ook. Elke
+     wissing krijgt een eigen plek: twee tegelijk verhogen dan nooit hetzelfde getal. */
   function wis(sleutel) {
     const s = store();
     if (!s[sleutel]) return false;
+    const kop = verankerPunt(s[sleutel]);
     delete s[sleutel];
+    if (kop) s['gewist:' + crypto.randomUUID()] = { gewist: kop.nr + 1 };
     /* Een wissing op verzoek van de betrokkene die niet is bewaard, komt na een
        herstart terug: dat hoort luid te zijn (STILSPOOR.json). */
     if (save) { try { save(); } catch (e) { console.error('[lidboard] de wissing van het journaal niet weggeschreven:', e && e.message); } }

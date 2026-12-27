@@ -2,6 +2,8 @@
    de host beoordeelt de gast), de wenslijst, berichten per boeking tussen
    host en gast, mijn reizen en het host-dashboard (inkomsten, bezetting,
    superhost). Krijgt de gedeelde ctx. */
+const { datumIn } = require('../tijdzone');
+
 module.exports = (ctx) => {
   const { save, schoon, huizen, boekingen, reviews, wensen, nu, nachten, raakt,
     ratingVan, gastScore, superhost, magBeheren } = ctx;
@@ -26,9 +28,11 @@ module.exports = (ctx) => {
     return { ok: true, richting, sterren };
   }
 
+  /* Van een gast die zijn gegevens liet verwijderen telt het cijfer mee en is er niets te
+     lezen (./vergeten.js). */
   function huisReviews(huisId) {
     return { ok: true, rating: ratingVan(huisId),
-      reviews: reviews().filter(r => r.huisId === huisId && r.richting === 'gast').slice(0, 30)
+      reviews: reviews().filter(r => r.huisId === huisId && r.richting === 'gast' && !r.gewist).slice(0, 30)
         .map(r => ({ door: r.gast, sterren: r.sterren, tekst: r.tekst, at: r.at })) };
   }
 
@@ -70,6 +74,16 @@ module.exports = (ctx) => {
     return { ok: true, reizen: boekingen().filter(b => b.gast === codenaam).slice(0, 50).map(ctx.thuisGastZicht) };
   }
 
+  /* KOMENDE EN LOPENDE VERBLIJVEN. Wie binnen is staat bovenaan en valt er nooit af: hem moet
+     iemand kunnen uitchecken. Daarna wie het eerst komt, en wat voorbij is zonder dat er iemand
+     incheckte onderaan; van die twee samen vijftig. */
+  function komend(rijen) {
+    const vandaag = datumIn(), opAankomst = (a, b) => a.van < b.van ? -1 : a.van > b.van ? 1 : 0;
+    const [binnen, open] = ['ingecheckt', 'bevestigd'].map(s => rijen.filter(b => b.status === s).sort(opAankomst));
+    const straks = open.filter(b => b.tot >= vandaag), voorbij = open.filter(b => b.tot < vandaag).reverse();
+    return [...binnen, ...[...straks, ...voorbij].slice(0, 50)];
+  }
+
   /* Het host-dashboard: aanvragen die wachten, komende verblijven, inkomsten
      (afgeronde verblijven), bezetting komende 30 dagen en de superhost-stand. */
   function hostBord(codenaam) {
@@ -84,8 +98,8 @@ module.exports = (ctx) => {
     const capaciteit = Math.max(1, mijn.filter(h => h.live).length * 30);
     return { ok: true,
       huizen: mijn.length, live: mijn.filter(h => h.live).length,
-      aanvragen: alle.filter(b => b.status === 'aangevraagd').map(ctx.thuisGastZicht).map(b => Object.assign(b, { gastRating: gastScore(b.gast) })),
-      komend: alle.filter(b => ['bevestigd', 'ingecheckt'].includes(b.status)).slice(0, 20).map(ctx.thuisGastZicht),
+      aanvragen: alle.filter(b => b.status === 'aangevraagd').map(ctx.thuisHostZicht).map(b => Object.assign(b, { gastRating: gastScore(b.gast) })),
+      komend: komend(alle).map(ctx.thuisHostZicht),
       inkomstenTotaal: inkomsten, bezettingPct: Math.min(100, Math.round(bezetteNachten / capaciteit * 100)),
       superhost: superhost(codenaam),
       uitbetaling: String(codenaam).startsWith('zaak:')

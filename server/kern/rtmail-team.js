@@ -33,19 +33,23 @@ module.exports = ({ db, save, crypto, rtmail, findSupplier, CODENAMES }) => {
   // post) -- de toets staat apart in kern/rtmail-vrij.js, met de reden erbij.
   const vrij = require('./rtmail-vrij')({ rtmail, findSupplier, CODENAMES });
 
+  /* Twee deuren (./eigencollectie.js): T() legt de lijst aan en is voor wie er
+     een team in zet, teams() leest en schept niets -- op PostgreSQL is een lezing
+     die een lege lijst aanlegt een geweigerd verzoek (een 500). */
   function T() {
     const t = eigen.bak('rtmailTeams', (b) => { b.teams = []; });
     if (!Array.isArray(t.teams)) t.teams = [];
     return t;
   }
+  const teams = () => { const t = eigen.kijk('rtmailTeams').teams; return Array.isArray(t) ? t : []; };
 
-  const teamMet = (id) => T().teams.find(x => x.id === id) || null;
+  const teamMet = (id) => teams().find(x => x.id === id) || null;
   /* Hetzelfde team, maar opgezocht op ADRES in plaats van op id. Staat hier
      omdat dit bestand de teams bewaart en `zelfdeBus` de regel is die bepaalt
      of twee schrijfwijzen hetzelfde postvak zijn; wie dat elders nabouwt, bouwt
      de tweede waarheid. Nodig voor de SMTP-ontvanger: die moet bij RCPT TO
      kunnen antwoorden of dit adres hier bestaat, en kent alleen het adres. */
-  const teamOpAdres = (adres) => T().teams.find(x => adresLaag.zelfdeBus(x.adres, adres)) || null;
+  const teamOpAdres = (adres) => teams().find(x => adresLaag.zelfdeBus(x.adres, adres)) || null;
   const isLid = (team, key) => !!(team && (team.leden || []).some(l => l.key === key));
   const isEigenaar = (team, key) => !!(team && team.eigenaar === key);
 
@@ -60,30 +64,28 @@ module.exports = ({ db, save, crypto, rtmail, findSupplier, CODENAMES }) => {
     if (!lokaal) return { error: 'Dit adres kan niet.' };
     if (adresLaag.GERESERVEERD.includes(lokaal)) return { error: 'Deze naam houdt het huis zelf.' };
 
-    const t = T();
-    if (t.teams.length >= MAX_TEAMS) return { error: 'Er zijn te veel teams.' };
-    if (t.teams.filter(x => x.eigenaar === sess.key).length >= MAX_EIGEN) {
+    if (teams().length >= MAX_TEAMS) return { error: 'Er zijn te veel teams.' };
+    if (teams().filter(x => x.eigenaar === sess.key).length >= MAX_EIGEN) {
       return { error: 'Je hebt al ' + MAX_EIGEN + ' teams; hef er eerst een op.' };
     }
     const adres = adresLaag.adresVoor(sess.soort, lokaal);
-    if (t.teams.some(x => adresLaag.zelfdeBus(x.adres, adres))) return { error: 'Dit adres bestaat al.' };
+    if (teams().some(x => adresLaag.zelfdeBus(x.adres, adres))) return { error: 'Dit adres bestaat al.' };
     const inGebruik = vrij.bezet(lokaal, adres);
     if (inGebruik) return { error: inGebruik };
 
     const team = { id: rid(), naam, adres, soort: sess.soort, eigenaar: sess.key,
       leden: [{ key: sess.key, codenaam: sess.codenaam || '', sinds: nu() }],
       toegewezen: {}, afgehandeld: {}, at: nu() };
-    t.teams.unshift(team);
+    T().teams.unshift(team);
     save();
     return { ok: true, team: publiek(team, sess.key) };
   }
 
   function hef(sess, id) {
-    const t = T();
-    const i = t.teams.findIndex(x => x.id === id);
+    const i = teams().findIndex(x => x.id === id);
     if (i < 0) return { error: 'Dit team bestaat niet.' };
-    if (!isEigenaar(t.teams[i], sess.key)) return { error: 'Alleen de eigenaar heft een team op.' };
-    t.teams.splice(i, 1);
+    if (!isEigenaar(teams()[i], sess.key)) return { error: 'Alleen de eigenaar heft een team op.' };
+    teams().splice(i, 1);
     save();
     return { ok: true };
   }
@@ -127,7 +129,7 @@ module.exports = ({ db, save, crypto, rtmail, findSupplier, CODENAMES }) => {
     ikBenEigenaar: isEigenaar(team, key), at: team.at
   });
 
-  const mijne = (key) => T().teams.filter(t => isLid(t, key));
+  const mijne = (key) => teams().filter(t => isLid(t, key));
   const mijn = (sess) => ({ ok: true, teams: mijne(sess.key).map(t => publiek(t, sess.key)) });
 
   return { maak, hef, lidZet, verlaat, mijn, teamMet, teamOpAdres, isLid, publiek };

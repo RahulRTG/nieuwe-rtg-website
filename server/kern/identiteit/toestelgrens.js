@@ -31,4 +31,11 @@ function ruimActief(bak, lidKey, behoud) {
 const intrekkingenVol = (bak, lidKey) =>
   vanLid(bak, lidKey).filter(([, r]) => r.ingetrokkenOp).length >= MAX_INGETROKKEN;
 
-module.exports = { MAX_ACTIEF, MAX_INGETROKKEN, ruimActief, intrekkingenVol };
+/* "Verwijder mijn gegevens" (../vergeten/eigenladen.js). Zonder account valt er niets meer te
+   beschermen, dus dan gaat ook een intrekking weg. */
+function wisToestellen(bak, uitdagingen, lidKey) {
+  for (const [k] of vanLid(bak, lidKey)) delete bak[k];
+  delete uitdagingen[lidKey];
+}
+
+module.exports = { MAX_ACTIEF, MAX_INGETROKKEN, ruimActief, intrekkingenVol, wisToestellen };

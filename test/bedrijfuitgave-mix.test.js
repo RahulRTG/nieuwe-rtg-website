@@ -101,6 +101,22 @@ test('1-3. codenaam in de concerngraaf, koppeling door de eigenaar, en de laagst
     'het beheer-token ook niet');
   assert.equal((await api('/api/bedrijf/werkruimte/entiteit', Object.assign({ entiteitId: E }, bare(DIR)))).status, 200);
 
+  /* Niets gekozen is geen loskoppeling: de tekenlimieten hieronder hangen eraan. En het scherm
+     noemt de entiteit alleen bij haar eigenaar; een ander hoort dat er een hangt, en meer niet. */
+  const leeg = await api('/api/bedrijf/werkruimte/entiteit', bare(DIR));
+  assert.equal(leeg.status, 400, JSON.stringify(leeg.body));
+  assert.match(leeg.body.error, /Kies aan welke entiteit/);
+  const beeld = async (wie) => (await api('/api/bedrijf/uitgaven', bare(wie))).body.entiteit;
+  const eigenaar = await beeld(DIR);
+  assert.deepEqual([eigenaar.gekoppeld, eigenaar.huidig, eigenaar.naam, eigenaar.keuzes],
+    [true, E, 'Mix Holding BV', [{ id: E, naam: 'Mix Holding BV' }]]);
+  for (const wie of [CFO, FIN]) {
+    const ander = await beeld(wie);
+    assert.deepEqual([ander.gekoppeld, ander.huidig, ander.naam, ander.keuzes], [true, null, null, []]);
+    assert.match(ander.uitleg, /entiteit van een ander/);
+    assert.equal(JSON.stringify(ander).includes('Mix Holding'), false, 'de naam blijft bij de eigenaar');
+  }
+
   const u = (await maak(FIN, 800)).body.uitgave;
   const cfoKeur = await keur(CFO, u.id);
   assert.equal(cfoKeur.status, 403, JSON.stringify(cfoKeur.body));

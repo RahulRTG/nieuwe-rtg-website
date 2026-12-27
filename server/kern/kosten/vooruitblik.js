@@ -35,16 +35,12 @@ const MIN_MAANDEN = 3;
 const BEWAAR = 24;
 
 module.exports = (ctx) => {
-  const { d, save, nu, meter, overzicht, dekking, periode } = ctx;
+  const { save, nu, meter, overzicht, dekking, periode } = ctx;
 
   const dagenIn = (p) => new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 0)).getUTCDate();
   const dagNu = () => Number(String(nu()).slice(8, 10));
 
-  function bak() {
-    const k = d();
-    if (!k.vooruitblik || typeof k.vooruitblik !== 'object') k.vooruitblik = {};
-    return k.vooruitblik;
-  }
+  const { kijk, bak } = require('../eigenvak')(ctx, 'vooruitblik');
 
   /* De projectie voor EEN drager, of voor het huis als er geen drager is. */
   function projectie(p, drager) {
@@ -96,7 +92,7 @@ module.exports = (ctx) => {
      voorspelling is opgeschreven. Geeft `gemeten: false` met de reden zolang er
      te weinig zijn -- en dan staat er dus geen percentage. */
   function trefzekerheid() {
-    const b = bak();
+    const b = kijk();
     const nuP = meter.periodeVan();
     const rijen = [];
     for (const p of Object.keys(b).sort()) {

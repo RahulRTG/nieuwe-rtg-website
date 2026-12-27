@@ -147,7 +147,8 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
     clipsVan: lezers.clipsVan, clipsMetTrack: lezers.clipsMetTrack,
     clipsVolgersVan: lezers.clipsVolgersVan,
     clipsReactie: reactie, clipsReacties: reacties,
-    clipsMeld: kantoor.meld, clipsOfficeLijst: kantoor.officeLijst, clipsOfficeVerwijder: kantoor.officeVerwijder });
+    clipsMeld: kantoor.meld, clipsOfficeLijst: kantoor.officeLijst, clipsOfficeVerwijder: kantoor.officeVerwijder,
+    clipsVergeet: require('./clips-vergeten')({ eigen }) });
 }
 
 module.exports = { maakClips };

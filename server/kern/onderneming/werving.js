@@ -38,10 +38,7 @@ const dagenGeleden = (iso, nuMs) => {
   return Number.isFinite(t) ? Math.floor((nuMs - t) / DAG) : null;
 };
 
-module.exports = ({ db }) => {
-
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
+module.exports = ({ db, zaakVan }) => {
 
   function werving(o, cap, nuMs) {
     const s = zaakVan(o);

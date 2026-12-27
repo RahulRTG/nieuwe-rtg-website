@@ -38,14 +38,10 @@ const STANDEN = ['open', 'in-onderzoek', 'gesloten'];
 const RUIS_CENTEN = 50;
 
 module.exports = (ctx) => {
-  const { d, save, nu, meter, overzicht, huisrekening, toerekening } = ctx;
+  const { save, nu, meter, overzicht, huisrekening, toerekening } = ctx;
 
-  function bak() {
-    const k = d();
-    if (!k.perioden || typeof k.perioden !== 'object') k.perioden = {};
-    return k.perioden;
-  }
-  const rij = (p) => bak()[p] || null;
+  const { kijk, bak } = require('../eigenvak')(ctx, 'perioden');
+  const rij = (p) => kijk()[p] || null;
   const pak = (p) => bak()[p] || (bak()[p] = { stand: 'open', verklaringen: {}, journaal: [] });
 
   /* Is deze maand voorbij? Vergelijkt op de periodesleutel zelf, zodat een

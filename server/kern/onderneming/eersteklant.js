@@ -50,7 +50,7 @@ const AANBOD = [
 
 const lijst = (s, veld) => (Array.isArray(s[veld]) ? s[veld] : []);
 
-module.exports = ({ db, ondernemerpoort, boekingenVanZaak, ordersVanZaak }) => {
+module.exports = ({ db, zaakVan, ondernemerpoort, boekingenVanZaak, ordersVanZaak }) => {
 
   /* De stappen naar de eerste klant. Elk met een reden, en met waar hij
      vandaan komt, zodat een ondernemer kan zien waarom wij dit vragen. */
@@ -115,7 +115,7 @@ module.exports = ({ db, ondernemerpoort, boekingenVanZaak, ordersVanZaak }) => {
   /* Het beeld. Null zonder zaak: zie de kop -- 0% zou zeggen dat er niets
      gedaan is, terwijl er niets te doen valt. */
   function eersteKlant(o) {
-    const s = o && o.supplierCode ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) : null;
+    const s = zaakVan(o);
     if (!s) return null;
 
     const stappen = stappenVan(s);

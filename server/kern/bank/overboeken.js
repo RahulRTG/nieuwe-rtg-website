@@ -60,8 +60,12 @@ module.exports = (ctx) => {
 
      De afdruk draagt de geld-bepalende velden en NIET de omschrijving: een
      andere tekst is geen ander verzoek en mag geen 409 geven (zie de kop van
-     ../../lib/idem.js). */
-  async function overboek({ vanIban, naarIban, centen, oms, codenaam, idem }) {
+     ../../lib/idem.js).
+
+     `poort` (hier en bij sepaUit) houdt NIEUW werk tegen en laat een herhaling
+     door (../../lib/idem-nieuwwerk.js): zo vraagt ./entiteit.js wat er van een
+     eerdere betaling werd, zonder dat er iets kan worden geboekt. */
+  async function overboek({ vanIban, naarIban, centen, oms, codenaam, idem, poort }) {
     if (!eigenaar(vanIban, codenaam)) return { status: 404, error: 'De bronrekening bestaat niet.' };
     if (!rekMeta(naarIban)) return { status: 404, error: 'De tegenrekening bestaat niet.' };
     const c = Math.round(Number(centen));
@@ -71,12 +75,12 @@ module.exports = (ctx) => {
       seintje(rekMeta(vanIban).codenaam);
       seintje(rekMeta(naarIban).codenaam);
       return { ok: true, saldoCenten: saldoVan(vanIban), boeking: b.boeking };
-    }, { geld: 'boekt van de ene rekening naar de andere' });
+    }, { geld: 'boekt van de ene rekening naar de andere', poort });
   }
 
   /* Uitgaande SEPA naar een externe bank, achter de betaal-naad (payout). Een
      eventueel tarief (boardroom) gaat naar rtg:reserve. */
-  async function sepaUit({ iban, codenaam, centen, naarIban, begunstigde, oms, idem }) {
+  async function sepaUit({ iban, codenaam, centen, naarIban, begunstigde, oms, idem, poort }) {
     if (!eigenaar(iban, codenaam)) return { status: 404, error: 'De rekening bestaat niet.' };
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < 100) return { status: 400, error: 'Een SEPA-overboeking is minimaal 1 euro.' };
@@ -111,7 +115,7 @@ module.exports = (ctx) => {
          weten we hier nog niet. Vandaar de status erbij. */
       return { ok: true, saldoCenten: saldoVan(iban), overgemaakt: c, tarief: fooi, naar: dest,
         opdrachtId: op.id, opdrachtStatus: na.status };
-    }, { geld: 'stuurt geld het huis uit, naar een IBAN buiten RTG' });
+    }, { geld: 'stuurt geld het huis uit, naar een IBAN buiten RTG', poort });
   }
 
   return { bankStorten: storten, bankOverboek: overboek, bankSepaUit: sepaUit };

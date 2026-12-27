@@ -96,6 +96,12 @@ function verklaardeSleutel(req) {
   if (!v || v.nietIdempotent || v.leest) return null;
   const body = req.body && typeof req.body === 'object' ? req.body : {};
 
+  /* `nietMet: 'klantId'` hoort bij een route met twee vormen. ZONDER dat veld maakt hij
+     iets nieuws, en is een gelijk verzoek de dubbeltik waar deze laag voor bestaat. MET dat
+     veld werkt hij iets bij, en dan voert hij altijd uit: een klant die Beta, Gamma en weer
+     Beta gaat heten, kreeg bij de derde keer het antwoord van de eerste en bleef Gamma. */
+  if (v.nietMet && body[v.nietMet]) return null;
+
   /* EEN EIGEN SLEUTEL VAN DE AANROEPER WINT VAN DE VERKLARING, OOK ALS HIJ IN
      HET LIJF ZIT.
 

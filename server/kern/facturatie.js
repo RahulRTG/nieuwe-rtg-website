@@ -2,12 +2,13 @@
    onder de fysieke collectiepoort, samen met factuur en domeinverwijzing.
    Een algemene save/bijeen-bundel is geen vergrendelde factuurteller. */
 'use strict';
+const { aantalVan } = require('./regelsom');
 const SOORTEN = ['verkoop', 'dienst', 'huur'];
 const fout = (error, status = 409) => ({ error, status });
 
 function maakFacturatie(opties) {
   const { db, save, findSupplier, bijeen, inBundel, bewerkCollectie } = opties;
-  const nu = () => new Date().toISOString();
+  const nu = () => require('../lib/klok').datum().toISOString();
   const scho = opties.schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
   const rond = n => Math.round((Number(n) || 0) * 100) / 100;
   const vastleggen = typeof bijeen === 'function'
@@ -27,9 +28,9 @@ function maakFacturatie(opties) {
     const afwikkeling = require('./facturatie/afwikkeling')({ ...ctx, inBundel });
     const creditnota = require('./facturatie/creditnota')({ ...ctx });
     const regeling = require('./facturatie/betaalregeling')({ ...ctx, inBundel });
-    const herinnering = require('./facturatie/herinnering')({ ...ctx, inBundel,
-      nu: () => require('../lib/klok').datum().toISOString() });
-    return { ctx, api: { SOORTEN, ...motor, ...loket, ...afwikkeling, ...creditnota, ...regeling, ...herinnering } };
+    const koperopgave = require('./facturatie/koperopgave')(ctx);
+    const herinnering = require('./facturatie/herinnering')({ ...ctx, inBundel });
+    return { ctx, api: { SOORTEN, ...motor, ...loket, ...afwikkeling, ...creditnota, ...koperopgave, ...regeling, ...herinnering } };
   }
   const hoofd = lagen(db);
   async function metCollecties(extra, instellingen, werk) {
@@ -87,6 +88,9 @@ function maakFacturatie(opties) {
     return boek(invoer, instellingen);
   }
   async function boekVast(data, codenaam, instellingen = {}) {
+    /* Een getypt aantal dat er geen is, wordt niet stil 1 (kern/regelsom.js). */
+    if ((data.regels || []).some((r) => aantalVan(r.aantal) === null))
+      return { status: 400, error: 'Geen geldig aantal om te factureren. Geef een getal boven nul, bijvoorbeeld 1 of 0.5.' };
     try { return await boekMetCodenaam(data, codenaam, instellingen); }
     catch (e) {
       require('../log').log.uitzondering(e, { bron: 'factuur-opslag' });
@@ -96,7 +100,7 @@ function maakFacturatie(opties) {
   // Het loket gebruikt dezelfde async ingang, inclusief de actuele context
   // na de codenaamlezing. Geen stil toegevoegde context in een testadapter.
   Object.assign(hoofd.ctx, { boek, boekMetCodenaam });
-  const { store, nummer, factuurSave, koperBij, boekVoorbereid, verwerkRegels, ...publiek } = hoofd.api;
+  const { store, lees, nummer, factuurSave, koperBij, boekVoorbereid, verwerkRegels, ...publiek } = hoofd.api;
   return { ...publiek, boek, boekMetCodenaam, boekVast, metCollecties };
 }
 module.exports = { maakFacturatie };

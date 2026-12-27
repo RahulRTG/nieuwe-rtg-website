@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const { startServer, stopHard, maakBetaaldRtgTestaccount } = require('../helper');
+const { startServer, stopHard, stopNet, maakBetaaldRtgTestaccount } = require('../helper');
 module.exports = async (extraEnv = {}) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ondernemen-'));
   const env = { RTG_DATA_DIR: tmp, SMTP_URL: '', PAYMENT_ENABLED: 'false', ...extraEnv };
@@ -39,7 +39,15 @@ module.exports = async (extraEnv = {}) => {
   const beeld = (b = {}, context = eigenaar.context) => api('/api/bedrijf/ondernemen', { ...context, ...b });
   return { api, beheer, eigenaar, doe, lid, maakWerk, beeld, maakRuimte,
     betaaldTestaccount: email => maakBetaaldRtgTestaccount(tmp, email), get base() { return server.base; },
-    herstart: async () => { await stopHard(server.child); server = await startServer({ env }); },
+    /* `extra` zet omgeving erbij, bijvoorbeeld een verzette klok (RTG_KLOK). */
+    herstart: async (extra = {}) => { await stopHard(server.child); server = await startServer({ env: { ...env, ...extra } }); },
+    /* De opslag op schijf, voor een toets die moet zien of iets echt weg is en niet
+       alleen verborgen. Vraagt om een fixture met RTG_STORE 'json', en stopt de
+       server netjes: pas dan staat gegarandeerd alles op schijf. */
+    opslag: async () => { await stopNet(server.child); return fs.readFileSync(path.join(tmp, 'db.json'), 'utf8'); },
+    /* En terugzetten, tussen opslag() en herstart(): voor een stand die alleen na een
+       storing bestaat. */
+    zetOpslag: tekst => fs.writeFileSync(path.join(tmp, 'db.json'), tekst),
     sluit: async () => { await stopHard(server.child); fs.rmSync(tmp, { recursive: true, force: true }); } };
   } catch (e) {
     await stopHard(server.child);

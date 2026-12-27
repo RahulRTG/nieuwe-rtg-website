@@ -71,6 +71,7 @@ function stubKern(facturen) {
     schoon: (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : ''),
     ondernemerpoort: require('../server/opzet/salonregel')({ data }).ondernemerpoort,
     findSupplier: (code) => (code === 'GLAS' ? zaak : null),
+    beheertZaak: MIJN_ZAAK,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     ordersVanZaak: () => [], boekingenVanZaak: () => zaak.boekingen,
     aanmeldingen: { aanvraag: () => ({ ok: true, aanmelding: { id: 'x' } }), een: () => ({ status: 404 }) }
   });

@@ -56,6 +56,7 @@ function stubKern() {
     schoon: (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : ''),
     ondernemerpoort: require('../server/opzet/salonregel')({ data }).ondernemerpoort,
     findSupplier: () => null, ordersVanZaak: () => [], boekingenVanZaak: () => [],
+    beheertZaak: MIJN_ZAAK,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     aanmeldingen: { aanvraag: () => ({ ok: true }), een: () => ({ status: 404 }) },
     /* Sinds deze ronde wijst een bestuurder naar een MENS: de codenaam wordt in
        de ledengids opgezocht. Deze stub IS die gids -- wie erin staat is lid,
@@ -142,6 +143,7 @@ test('een werkvorm die aandeelhouders meebrengt, wint het niet van het verbod', 
     schoon: (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : ''),
     ondernemerpoort: require('../server/opzet/salonregel')({ data }).ondernemerpoort,
     findSupplier: (c) => (c === 'STG' ? zaak : null),
+    beheertZaak: MIJN_ZAAK,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     ordersVanZaak: () => [], boekingenVanZaak: () => [],
     aanmeldingen: { aanvraag: () => ({ ok: true }), een: () => ({ status: 404 }) }
   });

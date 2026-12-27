@@ -9,7 +9,7 @@ function wereld() {
   const s = { fout: false };
   const laad = () => require('../server/kern/concern')({ db, save() {}, crypto,
     schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n),
-    findSupplier: code => ({ code, name: code }), vandaag: () => '2026-12-12',
+    findSupplier: code => ({ code, name: code }), beheertZaak: () => true, vandaag: () => '2026-12-12',
     bewerkCollectie: (typen, werk, opties) => {
       assert.deepEqual(typen, { concern: 'kaart', staffInvites: 'kaart' });
       assert.equal(opties.duurzaam, true);

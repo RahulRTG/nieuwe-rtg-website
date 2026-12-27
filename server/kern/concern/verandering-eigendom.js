@@ -17,7 +17,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { schoon, entiteitVind, entiteitBeeld, vestigingAlleVanEntiteit,
+  const { schoon, entiteitVind, entiteitBeeld, vestigingAlleVanEntiteit, vestigingZaken,
     employmentVanEntiteit, employmentVanPersoon, employmentVind, employmentBeeindig,
     tijdGeschiedenis, tijdZet, tijdVandaag, concernUbo, concernHouders, save } = ctx;
 
@@ -123,7 +123,7 @@ module.exports = (ctx) => {
       van: { entiteit: vanE.id, naam: entiteitBeeld(vanE).naam },
       naar: { entiteit: naarE.id, naam: entiteitBeeld(naarE).naam },
       verhuist: { vestigingen: v.length, mensen: m.length,
-        zaken: v.reduce((n, x) => n + (x.units || []).length, 0) },
+        zaken: v.reduce((n, x) => n + vestigingZaken(x).length, 0) },
       blijft: 'De juridische feiten van ' + (entiteitBeeld(vanE).naam || vanE.id) +
         ' blijven staan met hun geschiedenis; de entiteit verdwijnt niet uit het systeem.',
       volgende: 'Bevestig om de vestigingen en dienstverbanden over te zetten.' };

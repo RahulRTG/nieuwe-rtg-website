@@ -112,5 +112,13 @@ module.exports.maakInvoer = ({ db, save, bewerkCollectie, crypto, bestandenUploa
   const { mijn, weg, mijnRegels, neemOver } = require('./invoer-onderdelen')({
     bak, kijk: () => eigen.kijk('reisInvoer'), save, bewerkCollectie, crypto, nu, schoon });
 
-  return { invoer: { lees, leesVoor, bevestig, mijn, weg, mijnRegels, neemOver, SOORTEN } };
+  /* Voor "verwijder mijn gegevens" (./vergeten/eigenladen.js): wat hij liet lezen en wat hij
+     bevestigde. Het document zelf ligt in zijn kluis en gaat daar mee. */
+  function vergeet(key) {
+    const b = eigen.kijk('reisInvoer');
+    for (const deel of ['voorstellen', 'items'])
+      if (Array.isArray(b[deel])) b[deel] = b[deel].filter(x => !x || x.key !== key);
+  }
+
+  return { invoer: { lees, leesVoor, bevestig, mijn, weg, mijnRegels, neemOver, vergeet, SOORTEN } };
 };

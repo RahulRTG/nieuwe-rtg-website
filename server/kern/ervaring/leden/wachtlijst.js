@@ -11,13 +11,15 @@
    bericht. Die band blijft: ./annuleren.js roept meldWachtlijst() aan en krijgt
    hem hier vandaan. Er is dus GEEN gedrag veranderd -- de functies staan er
    verbatim, alleen in een eigen fabriek. */
+const { WEG } = require('../../../lib/heelnaam');
+const doorgang = require('../../vergeten/doorgang');
 module.exports = (ctx) => {
   /* Elke naam die dit bestand werkelijk gebruikt, en niet een naam meer. De
      eerste versie van de afsplitsing miste er vier (notifySupplier,
      sseToSupplier, sseToCustomer, ticketsVoorSlot) -- die zouden pas bij een
      echte annulering met een wachtlijst zijn opgevallen, als een ReferenceError
      midden in een geldpad. */
-  const { save, findSupplier, notify, notifySupplier, sseToSupplier,
+  const { db, save, findSupplier, notify, notifySupplier, sseToSupplier,
     sseToCustomer, ticketsVoorSlot, id, nu, wachtlijstOpslag } = ctx;
 
   /* ---- 8. wachtlijst ----
@@ -59,7 +61,7 @@ module.exports = (ctx) => {
   // een plek is vrijgekomen: de eerste op de lijst krijgt bericht en valt eraf
   function meldWachtlijst(doel) {
     const lijst = wachtlijstOpslag.lees();
-    const i = lijst.findIndex(w => w.doel === doel);
+    const i = lijst.findIndex(w => w && w.doel === doel);
     if (i < 0) return null;
     const [w] = lijst.splice(i, 1);
     save();
@@ -82,5 +84,28 @@ module.exports = (ctx) => {
     return { ok: true };
   }
 
-  return { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer };
+  /* VERGETEN (AVG art. 17). Dit lid gaat van elke wachtlijst af, ook die voor een tijdslot of
+     een drop. Van de gastenlijst van een avond die nog komt ook, en die plek komt vrij zoals
+     bij een gewone afmelding: de eerste wachtende krijgt hetzelfde bericht en meldt zich zelf
+     aan. De zaak krijgt er geen melding van, want die noemt een afmelder bij zijn codenaam. Is
+     de avond geweest, of is hij al binnen, dan blijft zijn regel staan zonder de persoon,
+     zodat het aantal gasten klopt. */
+  function uitjesVergeet(key, codenaam) {
+    const van = (x) => !!x && (x.key ? !!key && x.key === key : !!codenaam && x.codename === codenaam);
+    const lijst = wachtlijstOpslag.kijk(), rest = lijst.filter((w) => !van(w)), uit = { wachtlijst: lijst.length - rest.length, avonden: 0 };
+    if (uit.wachtlijst) wachtlijstOpslag.vervang(rest);
+    for (const s of (doorgang(db)('suppliers') || []).filter(Boolean)) for (const e of (s.events || []).filter(Boolean)) {
+      const zijn = (e.guests || []).filter(van), vrij = zijn.filter((g) => !g.checkedIn && String(e.date) >= nu().slice(0, 10));
+      uit.avonden += zijn.length;
+      for (const g of zijn) if (!vrij.includes(g)) Object.assign(g, { key: null, codename: WEG });
+      if (!vrij.length) continue;
+      e.guests = e.guests.filter((g) => !vrij.includes(g));
+      sseToSupplier(s.code, 'sync', { scope: 'events' });
+      const doel = 'event:' + s.code + ':' + e.id;
+      if (rest.some((w) => w && w.doel === doel)) meldWachtlijst(doel);
+    }
+    return uit;
+  }
+
+  return { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
 };

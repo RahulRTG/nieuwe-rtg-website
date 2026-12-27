@@ -79,14 +79,19 @@ const SLEUTELS = {
      journaalregel na. Uitgeven en intrekken van een doossleutel staan sinds
      B12 in ./idemsleutels-nooit-codes.js; de gedeelde-sleutelschakelaar blijft hier. */
   'POST /api/office/beleidsmotor/simulatie': { leest: true },
-  'POST /api/office/doos/gedeeld/zet': { zelfdeVerzoek: true },
+  /* De vier SCHAKELAARS van de eigenaar in deze lijst voeren altijd uit, om dezelfde
+     reden als de vijf van een werkruimte verderop. */
+  'POST /api/office/doos/gedeeld/zet': { nietIdempotent: true,
+    waarom: 'een teruggespeeld "dicht" zou de gedeelde doos-sleutel ongemerkt open laten' },
   'POST /api/office/beleidsmotor/afdwingen': { leest: true },
-  'POST /api/office/beleidsmotor/afdwingen/zet': { zelfdeVerzoek: true },
+  'POST /api/office/beleidsmotor/afdwingen/zet': { nietIdempotent: true,
+    waarom: 'een teruggespeelde stand zou afdwingen melden bij een deur die in de schaduw staat' },
   'POST /api/concern/rekening': { leest: true },
   'POST /api/concern/rekening/open': { zelfdeVerzoek: true },
   'POST /api/bedrijf/uitgave/betaal': { zelfdeVerzoek: true },
   'POST /api/office/bank/entiteitrekening': { leest: true },
-  'POST /api/office/bank/entiteitrekening/zet': { zelfdeVerzoek: true },
+  'POST /api/office/bank/entiteitrekening/zet': { nietIdempotent: true,
+    waarom: 'een teruggespeeld "dicht" zou rekeningen voor entiteiten ongemerkt open laten' },
   /* Zonder sleutel blijft indienen een nieuwe uitgave. Met idem controleert
      uitgave-indienen.js actuele rechten en de duurzame inhoudsafdruk op het object;
      generieke antwoordcaches blijven weg via eenmalig-geheim-routes.js. */
@@ -94,12 +99,26 @@ const SLEUTELS = {
     waarom: 'zonder domeinsleutel is een tweede oproep een tweede uitgave; met idem controleert de domeinschrijver eerst actuele rechten en de actor- en inhoudsgebonden bon. Dezelfde factuur/rekening wordt geweigerd. Generieke antwoordcaches zijn uitgesloten.' },
   'POST /api/bedrijf/uitgaven': { leest: true },
   'POST /api/bedrijf/uitgave/betaald': { zelfdeVerzoek: true },
-  'POST /api/bedrijf/lid/tekengrens': { zelfdeVerzoek: true },
-  'POST /api/bedrijf/werkruimte/entiteit': { zelfdeVerzoek: true },
-  'POST /api/bedrijf/werkruimte/betaalwijze': { zelfdeVerzoek: true },
-  'POST /api/bedrijf/werkruimte/tekenwijze': { zelfdeVerzoek: true },
+  /* Vijf SCHAKELAARS van een werkruimte. Ze stonden (de eerste vier) op zelfdeVerzoek,
+     en dan speelt het venster van vijf seconden bij uit-aan-uit het antwoord van de
+     eerste "uit" terug: het scherm zegt uit, de stand is aan. Herhalen is veilig,
+     want elk zet een eindstand. */
+  'POST /api/bedrijf/lid/tekengrens': { nietIdempotent: true,
+    waarom: 'een teruggespeelde grens zou melden dat dit lid niets boven dat bedrag goedkeurt, terwijl de grens intussen weg is' },
+  'POST /api/bedrijf/werkruimte/entiteit': { nietIdempotent: true,
+    waarom: 'loskoppelen beeindigt ook dat de zaak meeleest; een teruggespeeld "losgekoppeld" zou de koppeling laten staan' },
+  'POST /api/bedrijf/werkruimte/betaalwijze': { nietIdempotent: true,
+    waarom: 'een teruggespeelde keuze zou een betaalwijze melden die intussen is omgezet' },
+  'POST /api/bedrijf/werkruimte/tekenwijze': { nietIdempotent: true,
+    waarom: 'een teruggespeelde keuze zou een andere tekenregel melden dan waarop een uitgave wordt getoetst' },
+  'POST /api/bedrijf/werkruimte/zaakafdelingen': { nietIdempotent: true,
+    waarom: 'een teruggespeeld "uit" zou de zaak laten doorlezen terwijl de werkruimte denkt van niet' },
+  /* Dezelfde koppeling, losgemaakt door de eigenaar van de entiteit vanuit zijn concern. */
+  'POST /api/concern/entiteit/werkruimte/los': { nietIdempotent: true,
+    waarom: 'een teruggespeeld "losgemaakt" zou een werkruimte die intussen opnieuw is gekoppeld laten staan' },
   'POST /api/office/werkos/bankpad': { leest: true },
-  'POST /api/office/werkos/bankpad/zet': { zelfdeVerzoek: true },
+  'POST /api/office/werkos/bankpad/zet': { nietIdempotent: true,
+    waarom: 'een teruggespeeld "uit" zou de betaalweg voor elke werkruimte aan laten staan' },
   'POST /api/office/doos/sleutels': { leest: true },
   'POST /api/supplier/doos/sleutels': { leest: true }, // de manager leest de dozen van zijn eigen zaak
   'POST /api/office/partnerkanaal/personeelscodes': { leest: true }, // metadata van de personeelscodes, nooit een code (B14)

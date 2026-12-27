@@ -17,7 +17,7 @@
    certificaat voor nodig, en die draaien buiten deze app. Het scherm zegt dat
    met zoveel woorden, want een adres dat is ingevuld maar nergens heen wijst,
    voelt als een kapotte functie terwijl er niets kapot is. */
-module.exports = ({ store, save, scho, spoor }) => {
+module.exports = ({ kijk, save, scho, spoor }) => {
   /* Een hostnaam, geen url en geen pad: letters, cijfers, koppeltekens en
      punten, met een echte extensie. Wat hier doorheen komt, komt straks in een
      Host-vergelijking terecht, dus we zijn streng. */
@@ -42,7 +42,7 @@ module.exports = ({ store, save, scho, spoor }) => {
     }
     if (!HOST.test(h) || h.length > 190) return { error: 'Dat is geen geldig adres. Vul iets als hotelazur.nl in.', status: 400 };
     if (VERBODEN.test(h)) return { error: 'Adressen binnen rtg zijn van het huis; kies een eigen domein.', status: 400 };
-    const bezet = store().lijst.find(x => x.domein === h && x.id !== d.id);
+    const bezet = kijk().lijst.find(x => x.domein === h && x.id !== d.id);
     if (bezet) return { error: 'Dit adres is al aan een andere site gekoppeld.', status: 409 };
     d.domein = h;
     spoor.noteer(d.id, 'eigen domein gekoppeld: ' + h, wie);
@@ -56,7 +56,7 @@ module.exports = ({ store, save, scho, spoor }) => {
   function siteVoorHost(hostIn) {
     const h = norm(hostIn);
     if (!h) return null;
-    return store().lijst.find(x => x.domein === h && x.online && x.adres) || null;
+    return kijk().lijst.find(x => x.domein === h && x.online && x.adres) || null;
   }
 
   /* De omgekeerde vraag: heeft DEZE zaak een eigen adres, en staat dat aan?
@@ -71,7 +71,7 @@ module.exports = ({ store, save, scho, spoor }) => {
   function siteVanZaak(zaakCode) {
     const c = String(zaakCode == null ? '' : zaakCode).trim();
     if (!c) return null;
-    const van = store().lijst.filter(x => x && x.zaakCode === c);
+    const van = kijk().lijst.filter(x => x && x.zaakCode === c);
     const aan = van.find(x => x.domein && x.online && x.adres);
     const d = aan || van[0];
     if (!d) return null;

@@ -32,10 +32,13 @@ module.exports = (ctx) => {
      allebei een entiteit "samenstellen" lopen uiteen (LAT-regel 4). */
   const { entiteitBeeld } = require('./entiteit-beeld')(ctx);
 
+  /* Lezen en schrijven zijn twee toegangen (eigencollectie.js): een lezing die
+     een lege tak aanlegt, is op PostgreSQL een geweigerd verzoek. */
   const bak = () => opslag.tak('entiteiten');
+  const kijk = () => opslag.leesTak('entiteiten');
 
-  const vind = (id) => bak()[String(id || '')] || null;
-  const vanEigenaar = (key) => Object.values(bak()).filter(e => e.eigenaar === key);
+  const vind = (id) => kijk()[String(id || '')] || null;
+  const vanEigenaar = (key) => Object.values(kijk()).filter(e => e.eigenaar === key);
 
   /* ---- aanmaken ----
 
@@ -115,7 +118,7 @@ module.exports = (ctx) => {
     if (!id) return { status: 400, error: 'Welke onderneming wijst u aan?' };
     if (e.onderneming === id) return { ok: true, entiteit: entiteitBeeld(e) };
     if (e.onderneming) return { status: 409, error: 'Deze entiteit wijst al een onderneming aan.' };
-    const bezet = Object.values(bak()).find(x => x.onderneming === id);
+    const bezet = Object.values(kijk()).find(x => x.onderneming === id);
     if (bezet) return { status: 409, error: 'Deze onderneming hoort al bij een andere entiteit.' };
     /* HET BEWIJS KOMT VAN DE AANROEPER EN NIET UIT HET LICHAAM. Dezelfde regel
        als ondernemingKoppel(): wie de onderneming niet bezit, koppelt hem niet
@@ -133,20 +136,27 @@ module.exports = (ctx) => {
 
   const entiteitGeschiedenis = (e, soort, sleutel) => tijdGeschiedenis(e.id, soort, sleutel);
 
+  /* De entiteiten van een eigenaar als keuzelijst: een nummer en een naam, verder niets. Werk OS
+     laat hem hiermee kiezen; het vroeg om een nummer dat op geen enkel scherm staat. */
+  const entiteitKeuzes = (key) => vanEigenaar(key).map(e => ({ id: e.id, naam: entiteitBeeld(e).naam || '(nog geen naam)' }));
+
   /* Weghalen kan alleen zolang er niets aan hangt. Een entiteit met vestigingen
      of dienstverbanden verwijder je niet: die beëindig je, en dat is een andere
-     handeling met een andere geschiedenis. */
+     handeling met een andere geschiedenis. En een entiteit met een rekening of een
+     werkruimte (./buiten.js) ook niet: haar eigenaar zou zijn rekening niet meer
+     kunnen openen, terwijl zij blijft bestaan. Het antwoord zegt wat er eerst moet. */
   function entiteitVerwijder(e, hangtEraan) {
-    const bezwaar = typeof hangtEraan === 'function' ? hangtEraan(e.id) : null;
-    if (bezwaar) return { status: 409, error: 'Er hangt nog werk aan deze entiteit.', wat: bezwaar };
+    const nog = hangtEraan(e.id);
+    if (nog) return { status: 409, wat: nog.wat, error: ['Deze entiteit kan nog niet weg.', ...nog.eerst,
+      ...(nog.wat ? ['Er hangt nog werk aan: ' + nog.wat + '.'] : [])].join(' ') };
     tijdVerwijderEntiteit(e.id);
     delete bak()[e.id];
     save();
     return { ok: true };
   }
 
-  return { entiteitVind: vind, entiteitVanEigenaar: vanEigenaar, entiteitNieuw,
+  return { entiteitVind: vind, entiteitVanEigenaar: vanEigenaar, entiteitKeuzes, entiteitNieuw,
     entiteitRegistratie, entiteitOnderneming, entiteitBeeld, entiteitGeschiedenis,
-    entiteitVerwijder, entiteitAlle: () => Object.values(bak()),
+    entiteitVerwijder, entiteitAlle: () => Object.values(kijk()),
     entiteitVandaag: tijdVandaag, entiteitOpDatumVan: tijdOpDatumVan };
 };

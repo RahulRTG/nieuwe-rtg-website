@@ -7,17 +7,12 @@
 
    ELKE UITGANG DOET WAT HIJ ZEGT EN NIET MEER:
 
-     salon    plaatst de post, via dezelfde functie als /api/supplier/salon/post
-              (plaats() in ./salon/publiceren.js, klaar() in ./salon.js, beide
-              aangereikt door ../supplier-deel2.js): zelfde voorwaarden, zelfde
-              lengte, zelfde melding aan de volgers. Staat de Salon uit of is het profiel niet
-              compleet, dan weigert hij met die reden.
+     salon    plaatst of plant de post; staat in ./marketing-salon.js, met het
+              antwoord onder een Salon-reactie.
      rtmail   zet een CONCEPT in het postvak van de zaak. Het verstuurt niets:
               wie het verstuurt is de manager in RTMAIL. ANDERS bij een voorstel
-              van een draaiboek (kern/marketing/draaiboeken.js): de goedkeuring
-              van de manager IS dan het verzenden, aan precies de aangemelde
-              leden die de balie op dat moment telde (`aanroep.ontvangers`), met
-              de vaste afmeldregel eronder. Niemand in de regel: niets verstuurd.
+              van een draaiboek: dan IS de goedkeuring het verzenden, zie
+              ./marketing-draaiboekpost.js.
      website  zet een kop en een tekst onder aan het concept van de eerste site
               van de zaak. Het publiceert niets: naar buiten brengen blijft de
               knop van de leiding in de website-maker (routes/zaakweb.js).
@@ -29,65 +24,39 @@
    De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
 'use strict';
 
-const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
+const klok = require('../../lib/klok');
+const nogWaar = require('../../kern/marketing/nogwaar');
+const { nogPassend } = require('../../kern/marketing/finance-koppelen');
+const { vraagVan } = require('../../kern/marketing/support');
 const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
+const { mailDelen, paginaBlokken } = require('../../kern/marketing/uitgangregels');
 
-module.exports = (kern, deuren, controleerFinance) => {
+/* Een antwoord in een maildraad, van de zaak of van haar team (./marketing-teampost.js). `lijnen` zijn de draden die nu
+   wachten. Schreef de afzender intussen door, dan gaat het er niet onder, net als in een gastchat. */
+function inDraad(lijnen, v, uitkomst, stuur) {
+  const key = (v.gastlijn || {}).key, lijn = lijnen.find((l) => l.key === key || l.eerder.includes(key)), nu = lijn && vraagVan(lijn);
+  const anders = nu && nogWaar.maildraad(nu, v);
+  if (anders) return { error: anders, nieuweVraag: nu };
+  const r = stuur(lijn ? lijn.key : key);
+  return r.error ? { error: r.error } : { ok: true, uitkomst };
+}
+
+module.exports = (kern) => {
   /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
      nooit verzenden of publiceren. */
   const { zaakKanalen } = kern;
-  const salonPost = (deuren && deuren.salon) || null;
 
-  /* "Onderwerp: ..." op de eerste regel (zoals de Email Writer het zet) wordt
-     het onderwerp; anders is de eerste regel het onderwerp. */
-  function mailDelen(concept) {
-    const regels = String(concept || '').split('\n');
-    const eerste = regels[0] || '';
-    const m = /^onderwerp:\s*(.*)$/i.exec(eerste);
-    if (m) return { onderwerp: m[1].trim(), tekst: regels.slice(1).join('\n').trim() };
-    return { onderwerp: eerste.trim().slice(0, 160), tekst: String(concept || '').trim() };
-  }
-
-  /* "# Kop" op de eerste regel (zoals de Page Updater het zet) wordt een kopblok. */
-  function paginaBlokken(concept) {
-    const regels = String(concept || '').split('\n');
-    const m = /^#\s+(.*)$/.exec(regels[0] || '');
-    const tekst = (m ? regels.slice(1) : regels).join('\n').trim();
-    const blokken = [];
-    if (m) blokken.push({ type: 'kop', tekst: m[1].trim() });
-    if (tekst) blokken.push({ type: 'tekst', tekst });
-    return blokken;
-  }
-
-  const salon = (code, v, aanroep) => {
-    const nee = salon.controleer(code, v, aanroep);
-    if (nee) return nee;
-    const r = salonPost.plaats(aanroep.supplier, aanroep.actor, { text: v.concept });
-    return r.error ? { error: r.error } : { ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon', verwijzing: { soort: 'salon', id: r.postId } };
-  };
-  salon.controleer = (code, v, aanroep) => {
-    const zaak = aanroep && aanroep.supplier;
-    if (!zaak || zaak.code !== code) return { error: 'de zaak van dit voorstel is niet bekend' };
-    if (!salonPost) return { error: 'De Salon is niet aangereikt aan de balie' };
-    const nee = salonPost.klaar(zaak);
-    if (nee) return nee;
-    return salonPost.toetsTekst(v.concept);
+  /* Klaarzetten in het postvak van de zaak. Welk concept het werd gaat mee, zodat de kaart
+     op de balie erheen wijst (public/apps/leverancier-rtmail-concepten.js). */
+  const klaarzetten = (code, stuk, uitkomst) => {
+    const r = zaakKanalen.mailConcept(code, stuk);
+    return r.error ? { error: r.error } : { ok: true, klaargezet: true, uitkomst, verwijzing: { soort: 'concept', id: r.concept.id } };
   };
 
+  const draaiboekPost = require('./marketing-draaiboekpost')({ zaakKanalen, mailDelen, db: kern.db, save: kern.save });
   const mail = (code, v, aanroep) => {
-    if (v.regel) {
-      const codenamen = (aanroep && Array.isArray(aanroep.ontvangers)) ? aanroep.ontvangers : [];
-      if (!codenamen.length) return { error: 'niemand valt op dit moment in deze regel; er is niets verstuurd' };
-      const delen = mailDelen(v.concept);
-      const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen, ref: v.id });
-      if (r.error) return { error: r.error };
-      if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
-      return { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),
-        verwijzing: { soort: 'zaakpost', bezorgd: r.bezorgd } };
-    }
-    const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
-    return r.error ? { error: r.error }
-      : { ok: true, afhandeling: 'concept', uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
+    if (v.regel) return draaiboekPost(code, v, aanroep);
+    return klaarzetten(code, mailDelen(v.concept), 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvanger en verstuur');
   };
 
   const website = (code, v, aanroep) => {
@@ -98,58 +67,69 @@ module.exports = (kern, deuren, controleerFinance) => {
     }
     const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error }
-      : { ok: true, afhandeling: 'concept', uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
+      : { ok: true, klaargezet: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };
 
-  /* Finance (MARKETING.md par. 6.5). Dezelfde pure controle loopt voor het
-     besluit en direct voor uitvoering. Afboeken blijft van de facturatie. */
+  /* Finance (MARKETING.md par. 6.5). Eerst opnieuw kijken of de factuur nog open
+     staat: wie intussen betaalde, krijgt geen herinnering en geen tweede afboeking. En
+     of het bericht nog klopt (kern/marketing/nogwaar.js). */
   const facturen = (code, v, aanroep) => {
-    const nee = facturen.controleer(code, v);
-    if (nee) return nee;
-    const f = v.factuur;
-    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept, aanroep && aanroep.actueel);
+    const f = v.factuur || {};
+    /* Een nieuwe factuur (besluit par. 6.6a): de goedgekeurde regels worden geboekt. Dit wacht op de kluis. */
+    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept, v.id, aanroep && aanroep.actueel);
+    const stand = zaakKanalen.financeStand(code), nog = stand.open.find((x) => x.id === f.id);
+    if (!nog) return { error: 'factuur ' + (f.nummer || '') + ' staat niet meer open; er is niets gedaan' };
     if (v.soort === 'afboeking') {
+      if (!nogPassend(nog, stand.inkomend.find((b) => b.id === f.boeking))) return { error: 'de betaling uit dit voorstel hoort niet meer bij factuur ' + (f.nummer || '') + '; er is niets gedaan' };
       const r = zaakKanalen.factuurAfboeken(code, f.id);
       return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
     }
-    const r = zaakKanalen.mailConcept(code, { onderwerp: 'Herinnering: factuur ' + f.nummer, tekst: v.concept });
-    return r.error ? { error: r.error }
-      : { ok: true, afhandeling: 'concept', uitkomst: 'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de klant en verstuur' };
+    const anders = nogWaar.herinnering(nog, v, klok.datum());
+    if (anders) return anders;
+    return klaarzetten(code, { onderwerp: 'Herinnering: factuur ' + f.nummer, tekst: v.concept, naar: nog.adres || undefined },
+      'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; ' + (nog.adres ? 'versturen doet u daar' : 'kies daar de klant en verstuur'));
   };
 
-  facturen.controleer = (code, v) => typeof controleerFinance === 'function'
-    ? controleerFinance(code, v)
-    : { status: 409, error: 'De broncontrole voor dit financevoorstel is niet beschikbaar.' };
+  /* Aan WIE staat bij de vraag en nooit in de uitkomst: die zin blijft staan als
+     de klant zijn gegevens laat verwijderen (kern/marketing/balie-vergeten.js).
 
-  /* Support (MARKETING.md par. 6.4): het goedgekeurde antwoord in precies die
-     gastchat, namens de zaak, door de manager. Een chatbericht is hooguit 500
-     tekens; langer wordt geweigerd en niet stil afgeknipt. */
+     Support (MARKETING.md par. 6.4): het goedgekeurde antwoord in precies die
+     gastchat, namens de zaak, door de manager. Schreef de gast intussen iets nieuws,
+     dan gaat het daar niet onder: het voorstel krijgt die vraag (`nieuweVraag`) en wacht
+     weer. Een chatbericht is hooguit 500 tekens; langer wordt geweigerd en niet stil afgeknipt. */
   const gastchat = (code, v, aanroep) => {
-    const r = zaakKanalen.gastAntwoord(code, v.gastlijn, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
-    return r && r.ok ? { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd in de chat met de gast' }
-      : r || { status: 503, onzeker: true, error: 'De verzending is niet bevestigd.' };
+    const lijn = zaakKanalen.gastchats(code).find((l) => l.key === (v.gastlijn || {}).key), nu = lijn && vraagVan(lijn);
+    const anders = nu && nogWaar.gastchat(nu, v);
+    if (anders) return { error: anders, nieuweVraag: nu };
+    if (v.concept.length > 500) return { error: 'een chatbericht is hooguit 500 tekens; maak het antwoord korter' };
+    const r = zaakKanalen.gastAntwoord(code, (v.gastlijn || {}).key, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'verstuurd in de gastchat' };
   };
-  gastchat.controleer = (code, v) => typeof zaakKanalen.gastControle === 'function'
-    ? zaakKanalen.gastControle(code, v.gastlijn, v.concept)
-    : { status: 409, error: 'De actuele gesprekcontrole is niet beschikbaar.' };
 
-  /* Deze main-kanalen krijgen pas een uitvoerbare uitgang wanneer hun eigenaar
-     de volledige actuele bron en een bevestigde verzending kan leveren. */
-  const postvak = () => ({ status: 409, error: 'De actuele broncontrole voor het postvak ontbreekt; er is niets verstuurd.' });
-  postvak.controleer = postvak;
-  const tickets = () => ({ status: 409, error: 'De actuele broncontrole voor dit ticket ontbreekt; er is niets verstuurd.' });
-  tickets.controleer = tickets;
+  /* Hetzelfde voor het postvak van de zaak en een Werk OS-ticket. Opnieuw
+     gekeken of de draad of het ticket nog op de zaak wacht; zo niet, dan niets. */
+  const wie = (aanroep) => (aanroep && aanroep.actor && aanroep.actor.name) || null;
+  const postvak = (code, v, aanroep) => inDraad(zaakKanalen.postdraden(code), v, 'als antwoord verstuurd in de draad',
+    (key) => zaakKanalen.postAntwoord(code, key, v.concept, wie(aanroep)));
+  const tickets = (code, v, aanroep) => {
+    const r = zaakKanalen.ticketReactie(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als eerste reactie op het ticket gezet in Werk OS' };
+  };
 
   /* Pipeline (par. 6.2) en Delivery (par. 6.6) schrijven een klant over zijn eigen
      offerte of klus. Eerst opnieuw kijken of die nog loopt; dan een concept in
      RTMAIL met de klant als ontvanger. Versturen doet een mens daar. */
   const aanKlant = (nog, wat, v, code) => {
     if (!nog) return { error: 'deze ' + wat + ' loopt niet meer; er is niets klaargezet' };
-    const r = zaakKanalen.mailConcept(code, { naar: nog.klant, tekst: v.concept, onderwerp: 'Uw ' + wat + (nog.omschrijving ? ': ' + nog.omschrijving : '') });
-    return r.error ? { error: r.error } : { ok: true, afhandeling: 'concept', uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
+    return klaarzetten(code, { naar: nog.klant, tekst: v.concept, onderwerp: 'Uw ' + wat + (nog.omschrijving ? ': ' + nog.omschrijving : '') },
+      'klaargezet als concept aan de klant in het RTMAIL-postvak van de zaak; versturen doet u daar');
   };
   const offertes = (code, v) => aanKlant(zaakKanalen.offertes(code).find((x) => x.id === (v.offerte || {}).id && x.status === 'aangeboden'), 'offerte', v, code);
-  const klussen = (code, v) => aanKlant(zaakKanalen.klussen(code).find((x) => x.id === (v.klus || {}).id), 'klus', v, code);
+  const klussen = (code, v) => {
+    const nog = zaakKanalen.klussen(code).find((x) => x.id === (v.klus || {}).id), anders = nogWaar.klus(nog, v);
+    return anders || aanKlant(nog, 'klus', v, code);
+  };
 
-  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, klussen, mailDelen, paginaBlokken };
+  return { rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, klussen };
 };
+module.exports.inDraad = inDraad;

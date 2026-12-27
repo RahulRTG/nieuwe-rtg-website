@@ -160,7 +160,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     if (kijkerKey && !poort.magKanaal(kijkerKey, k).ok) return null;
     return kijkBeeld(k, kijkerKey || null);
   }
-  return Object.assign({ podiumKanaalVan: kanaalVanMaker },
+  return Object.assign({ podiumKanaalVan: kanaalVanMaker, podiumVergeet: require('./vergeten')(ctx) },
     require('./kanaal')(ctx), require('./interactie')(ctx), require('./handel')(ctx));
 }
 

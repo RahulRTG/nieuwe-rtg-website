@@ -91,5 +91,6 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  return { klantenboek, klantNotitie, werkbonOpen, werkbonZet, herhaalZet, onderhoudLijst, onderhoudHerinner };
+  return { klantenboek, klantNotitie, werkbonOpen, werkbonZet, herhaalZet, onderhoudLijst, onderhoudHerinner,
+    herinnerdVergeet: require('./vergeten').herinneringen(eigen) };
 };

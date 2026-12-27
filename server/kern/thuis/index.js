@@ -84,6 +84,7 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
   // extra (reviews/wenslijst/bord) hergebruikt de publieke weergaves van boeken
   ctx.thuisPubliek = boekenM.thuisPubliek;
   ctx.thuisGastZicht = boekenM.thuisGastZicht;
+  ctx.thuisHostZicht = boekenM.thuisHostZicht;
   const api = Object.assign({}, aanbod, zakelijkM, boekenM, require('./extra')(ctx));
   api.thuisTypes = () => ({ types: TYPES, voorzieningen: VOORZIENINGEN, annulering: ANNULERING });
   return { thuis: api };

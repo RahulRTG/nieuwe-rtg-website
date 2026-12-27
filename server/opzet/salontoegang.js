@@ -9,8 +9,9 @@ module.exports = bronnen => Object.freeze({
     ai: dienst(() => bronnen.salon().ai, ['bijschrift', 'reactiesSamen', 'waarOverGaatHet'])
   }) }),
   salonZaak: Object.freeze({
-    salon: dienst(bronnen.salon, ['kap', 'publiek']),
-    salonItemsVan: bronnen.salonItemsVan, salonProfielCompleet: bronnen.salonProfielCompleet
+    salon: dienst(bronnen.salon, ['kap', 'kapLijst', 'publiek', 'ruim']),
+    salonItemsVan: bronnen.salonItemsVan, salonProfielCompleet: bronnen.salonProfielCompleet,
+    planning: bronnen.planning, legGeplandVast: bronnen.legGeplandVast
   }),
   salonKantoor: Object.freeze({
     salonItemsVan: bronnen.salonItemsVan, salonProfielCompleet: bronnen.salonProfielCompleet

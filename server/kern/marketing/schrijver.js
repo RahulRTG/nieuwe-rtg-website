@@ -14,7 +14,7 @@
    staan en zegt het antwoord waarom.
 
    WAT HET MODEL NIET MAG, EN WAT WE NAKIJKEN. Een model kan iets verzinnen. We
-   kijken drie dingen na voordat zijn tekst de opzet vervangt, en valt er een
+   kijken vier dingen na voordat zijn tekst de opzet vervangt, en valt er een
    om, dan blijft de opzet staan met de reden erbij:
    1. de vorm (een mail begint met "Onderwerp:", een pagina met "# ");
    2. de huisregels en de niet-woorden van de zaak (./vorm.js toets), die de
@@ -22,7 +22,9 @@
    3. GEEN NIEUWE GETALLEN: elk getal in de tekst moet in de invoer van de
       manager staan. Zo kan het model geen prijs, datum, korting of percentage
       bedenken. Namen en feiten zonder cijfers vangt dit niet; daarvoor is de
-      balie, en dat staat in de uitleg. */
+      balie, en dat staat in de uitleg;
+   4. de lengte die de uitgang aanneemt (`max`, ./uitgangregels.js). Een tekst die
+      de balie toch zou weigeren, vervangt geen opzet die wel past. */
 'use strict';
 
 const WACHT_MS = 20000;
@@ -35,7 +37,7 @@ const SOORT = { post: 'een korte post voor De Salon', mail: 'een e-mail', pagina
   update: 'een korte stand van een lopende klus of project aan een klant', opener: 'een eerste reactie aan iemand die de zaak zelf iets vroeg',
   reactie: 'een kort antwoord van de zaak op een reactie onder haar Salon-post' };
 
-function stemOpdracht(agent, d) {
+function stemOpdracht(agent, d, max) {
   const v = (d && d.voice) || {};
   const regels = [
     'Je herschrijft ' + SOORT[agent] + ' van een zaak op RTG, in het Nederlands.',
@@ -44,6 +46,7 @@ function stemOpdracht(agent, d) {
     'Geen kunstmatige urgentie of schaarste. Beloof geen boeking en geen toegang tot een RTG-pas. Noem geen merk als partner.',
     SOORT[agent] && !VORM[agent] && agent !== 'post' ? 'Laat elk getal uit de opzet staan: bedragen, nummers en datums. Gebruik de namen zoals ze in de opzet staan.' : '',
     agent === 'mail' ? 'Begin met "Onderwerp: " en de onderwerpregel.' : agent === 'pagina' ? 'Begin met "# " en een kop.' : 'Schrijf platte tekst, zonder kopjes.',
+    max ? 'Hooguit ' + max + ' tekens, spaties meegeteld.' : '',
     'Geef alleen de tekst, zonder uitleg ervoor of erna.'
   ];
   if (v.welWoorden && v.welWoorden.length) regels.push('Woorden die bij de zaak passen: ' + v.welWoorden.join(', ') + '.');
@@ -64,7 +67,7 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
      (besluit van 20 december). `behoud`: elk getal uit de opzet moet blijven.
      `post`: bij een Salon-reactie de eigen post van de zaak waaronder werd
      gereageerd (besluit van 21 december); openbare tekst van de zaak zelf. */
-  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, post, behoud }) {
+  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, post, behoud, max }) {
     if (aiVrij && aiVrij()) return blijf(opzet, 'De AI-vrije stand staat aan.');
     if (!model || !model.messages || typeof model.messages.create !== 'function') return blijf(opzet, 'Er is geen lokaal model ingesteld.');
     const invoer = delen ? [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n') : opzet;
@@ -75,7 +78,7 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
     let klok = null;
     try {
       const r = await Promise.race([
-        model.messages.create({ alleenLokaal: true, model: 'claude-sonnet-5', max_tokens: 700, system: stemOpdracht(agent, dossier),
+        model.messages.create({ alleenLokaal: true, model: 'claude-sonnet-5', max_tokens: 700, system: stemOpdracht(agent, dossier, max),
           messages: [{ role: 'user', content: vraag + 'De opzet om te herschrijven:\n' + opzet }] }),
         new Promise((_, nee) => { klok = setTimeout(() => nee(new Error('te laat')), wachtMs); })
       ]);
@@ -84,7 +87,7 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
       return blijf(opzet, (e && e.code === 'ALLEEN_LOKAAL') ? 'Er is geen eigen modelserver; een externe dienst krijgt dit niet.' : 'Het lokale model antwoordde niet.');
     } finally { clearTimeout(klok); }
     if (!tekst) return blijf(opzet, 'Het lokale model gaf geen tekst.');
-    if (tekst.length > MAX) return blijf(opzet, 'De tekst van het model was te lang.');
+    if (tekst.length > (max || MAX)) return blijf(opzet, 'De tekst van het model was te lang: ' + tekst.length + ' tekens, en hier passen er ' + (max || MAX) + '.');
     if (VORM[agent] && !VORM[agent].test(tekst)) return blijf(opzet, 'De tekst van het model had niet de vorm van een ' + agent + '.');
     const eerst = new Set(toets(opzet, dossier, soort).map((t) => t.id));
     const nieuw = toets(tekst, dossier, soort).filter((t) => !eerst.has(t.id));

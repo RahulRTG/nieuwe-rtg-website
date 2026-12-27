@@ -69,16 +69,17 @@ module.exports = ({ db, save, bewerkCollectie, accounts }) => {
      verwijderd lid WAS lid), terwijl er geen draad meer naar de persoon loopt --
      van, naar, dag en weg zeggen samen niemand iets. Een verwijdering wordt hier
      GEEN overgang naar gast: of vertrek door verwijderen churn is, is een
-     definitievraag (definities.churn) en geen bijwerking van het wissen. */
+     definitievraag (definities.churn) en geen bijwerking van het wissen.
+
+     DIT GAAT MEE IN DE VASTLEGGING VAN DE WISSING, en niet in een eigen
+     transactie ervoor: botst zij, dan is hij nog gewoon lid en hoort zijn
+     geschiedenis nog van hem te zijn. Bewaren doet de wissing (./vergeten.js). */
   function vergeet(codenaam) {
-    if (!codenaam) return false;
-    const cn = String(codenaam);
-    if (!(cn in eigen.kijk(NAAM))) return false;
-    const anoniem = 'weg-' + crypto.randomBytes(9).toString('hex');
-    schrijf(kaart => {
-      if (!Array.isArray(kaart[cn])) return;
-      kaart[anoniem] = kaart[cn]; delete kaart[cn];
-    });
+    const cn = String(codenaam || '');
+    if (!cn || !Array.isArray(eigen.kijk(NAAM)[cn])) return false;
+    const kaart = eigen.bak(NAAM);
+    kaart['weg-' + crypto.randomBytes(9).toString('hex')] = kaart[cn];
+    delete kaart[cn];
     return true;
   }
 

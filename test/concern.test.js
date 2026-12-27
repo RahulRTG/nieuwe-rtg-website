@@ -36,7 +36,7 @@ const crypto = require('node:crypto');
 /* Een kale kern, zonder server: deze laag praat alleen met db, save en
    findSupplier. Dat is met opzet -- een module die een hele server nodig heeft
    om getoetst te worden, is een module die te veel weet. */
-function bouw(zaken, vandaag) {
+function bouw(zaken, vandaag, buiten) {
   const db = { data: {}, writable: true };
   db.capsVan = (s) => (s && s.caps) || [];
   const suppliers = {};
@@ -45,8 +45,8 @@ function bouw(zaken, vandaag) {
     db, save: () => {}, crypto,
     bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'json', db, save: () => {} }),
     schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n),
-    findSupplier: (c) => suppliers[String(c || '').toUpperCase()] || null,
-    vandaag: () => vandaag || '2027-06-14'
+    findSupplier: (c) => suppliers[String(c || '').toUpperCase()] || null, beheertZaak: () => true,
+    vandaag: () => vandaag || '2027-06-14', ...buiten
   });
 }
 const maakEnt = (K, naam, extra) => K.entiteitVind(
@@ -54,7 +54,7 @@ const maakEnt = (K, naam, extra) => K.entiteitVind(
 
 test('Concern geeft domeinfuncties terug zonder de interne opslagcontext te lekken', () => {
   const K = bouw();
-  for (const naam of ['db', 'save', 'crypto', 'schoon', 'findSupplier', 'vandaag', 'opslag', 'ondernemingVind']) {
+  for (const naam of ['db', 'save', 'crypto', 'schoon', 'findSupplier', 'vandaag', 'opslag', 'ondernemingVind', 'ondernemingZaak']) {
     assert.equal(Object.hasOwn(K, naam), false, 'interne afhankelijkheid blijft binnen Concern: ' + naam);
   }
   const entiteit = maakEnt(K, 'De eigen onderneming');
@@ -459,6 +459,21 @@ test('de twee eindervaringen zijn één zin, geen stappenteller', async () => {
   assert.match(w.regel, /klaar/i);
   assert.match(K.werkOverzicht('lid_niemand').regel, /gratis/i,
     'wie nog geen werkplek heeft hoort te lezen dat uitgenodigd worden gratis is');
+});
+
+/* Wat er van buiten aan een entiteit hangt, leest het concern bij de bank en in het
+   Werk OS (kern/concern/buiten.js). Is een van de twee er niet, dan is het onbekend
+   en niet "niets": anders ging een entiteit weg met geld op haar rekening. */
+test('kan niet worden nagegaan of er een rekening of werkruimte aan hangt, dan gaat de entiteit niet weg', async () => {
+  const bank = () => () => null, werk = () => ({ entiteitRuimtes: () => [], entiteitLosVanBuiten: () => ({ ok: true }) });
+  for (const [wat, buiten, weg] of [['geen van beide', {}, false], ['geen bank', { werkruimteLaag: werk }, false], ['een lege bank', { werkruimteLaag: werk, rekeningVan: () => null }, false],
+    ['geen Werk OS', { rekeningVan: bank }, false], ['een leeg Werk OS', { rekeningVan: bank, werkruimteLaag: () => null }, false], ['allebei', { rekeningVan: bank, werkruimteLaag: werk }, true]]) {
+    const K = bouw([], null, buiten), e = maakEnt(K, 'Proef BV'), r = K.entiteitVerwijder(e, K.concernHangtAan);
+    if (!weg) { assert.equal(r.status, 409, wat); assert.match(r.error, /nu niet na te gaan; probeer het later opnieuw/, wat); }
+    assert.equal(!K.entiteitVind(e.id), weg, wat);
+  }
+  const los = await bouw().concernWerkruimteLos({ id: 'E' }, 'W');
+  assert.equal(los.status, 503); assert.match(los.error, /niets losgemaakt/);
 });
 
 test('een groep van een ander is geen groep van jou', () => {

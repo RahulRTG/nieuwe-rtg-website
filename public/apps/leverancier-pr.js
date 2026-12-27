@@ -1,63 +1,75 @@
-/* De volle PR-kamer van de zaak (pr-plus): campagneplanner (vooruit
-   plannen, de server publiceert vanzelf), nieuwsbrief naar volgers via
-   RTMAIL (hoogstens 1 per 7 dagen), en bereik per post. Losstaand naast
+/* De volle PR-kamer van de zaak (pr-plus): campagneplanner (vooruit plannen, de server
+   publiceert vanzelf; leverancier-pr-planner.js), nieuwsbrief aan leden die zich
+   aanmeldden, via RTMAIL (hoogstens 1 per 7 dagen), en bereik per post. Losstaand naast
    de bundel: deel 21z zet een wortel-div neer in de marketing-kamer en de
    app geeft bij het binden zijn context door. Het drukklare Persdossier
-   zit in leverancier-pr-dossier.js. */
+   zit in leverancier-pr-dossier.js.
+
+   WAT U TYPT BLIJFT STAAN. De kamer ververst bij alles wat er in de zaak gebeurt, ook bij
+   een teambericht. Dan worden alleen de lijsten opnieuw getekend (`teken`); de formulieren
+   blijven de formulieren die er stonden, ook als de app de hele kamer opnieuw opbouwt
+   (leverancier-11.js). Een formulier wordt leeg als het verstuurd is, en anders niet. */
 (function(){
   'use strict';
-  let ctx = null, data = null, bezig = false;
+  let ctx = null, data = null, bezig = null, nog = false;
   const T = (k, nl) => (ctx && ctx.T) ? ctx.T(k, nl) : nl;
   const esc = s => (ctx && ctx.esc) ? ctx.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const wanneer = iso => { try { return new Date(iso).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch(e){ return iso; } };
+  // is het niet dit jaar, dan staat het jaar erbij: 30 december van volgend jaar zag er net zo uit
+  const wanneer = iso => { const d = new Date(iso), ditJaar = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', year: ditJaar ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  const zeg = t => { if (ctx.toast) ctx.toast(t); };
+  /* Een weggevallen verbinding meldt de browser als TypeError, met een Engelse zin. */
+  const reden = (e, meer) => e instanceof TypeError ? T('pr2.stil', 'Er kwam geen antwoord van RTG. Controleer uw verbinding') + (meer || '') + '.' : e.message;
+  const planner = window.RTGPrPlanner({ T, esc, wanneer, zeg, doe, formulier, campagnes: () => (data && data.campagnes) || [] });
 
-  async function laad(){
-    if (bezig || !ctx) return;
-    bezig = true;
-    try { data = await ctx.api('/supplier/pr/overzicht', {}); }
-    catch(e){ data = { error: e.message }; }
-    bezig = false;
-    teken();
+  /* Komt er onder het laden nog een vraag, dan laadt hij daarna nog eens: wat onderweg is, kan
+     van voor de wijziging zijn. Een antwoord is voor de kamer die het vroeg: wie intussen als
+     een andere zaak inlogde, krijgt het niet. Lukt laden niet, dan blijft staan wat er stond,
+     en staat er waarom; na een weigering (`stil`) niet, want die zin staat er al. */
+  const wortel = () => document.getElementById('prPlusWortel');
+  function laad(stil){
+    nog = true;
+    return bezig = bezig || (async () => {
+      try {
+        while (nog){
+          nog = false;
+          const kamer = wortel(), d = await ctx.api('/supplier/pr/overzicht', {}).catch(e => ({ error: reden(e) }));
+          if (kamer !== wortel()) continue;
+          if (d.error && data && !data.error){ if (!stil) zeg(d.error); continue; }
+          data = d;
+          teken();
+        }
+      } finally { bezig = null; }
+    })();
   }
 
-  function kaartPlanner(){
-    const gepland = (data.campagnes || []).filter(c => c.status === 'gepland');
-    const geplaatst = (data.campagnes || []).filter(c => c.status === 'geplaatst').slice(-5).reverse();
-    let h = '<div class="tkc" style="grid-column:1/-1;"><h3>' + T('pr2.plan', 'Campagneplanner') + (gepland.length ? ' (' + gepland.length + ')' : '') + '</h3>' +
-      '<div class="tkc-who">' + T('pr2.plan.s', 'Plan posts en aanbiedingen vooruit; RTG publiceert ze vanzelf op het gekozen moment en uw volgers krijgen een melding.') + '</div>' +
-      gepland.map(c => '<div class="st-row"><span>' + (c.soort === 'deal' ? '<b>' + esc(c.titel) + '</b> · ' : '') + esc(c.tekst).slice(0, 70) +
-        '<span class="sub">' + T('pr2.gaat', 'gaat live') + ' ' + wanneer(c.publiceerOp) + '</span></span>' +
-        '<button class="obtn warn" data-prweg="' + c.id + '">✕</button></div>').join('') +
-      (geplaatst.length ? geplaatst.map(c => '<div class="st-row"><span style="opacity:0.65;">✓ ' + esc(c.soort === 'deal' ? c.titel : c.tekst).slice(0, 70) +
-        '<span class="sub">' + T('pr2.live', 'live sinds') + ' ' + wanneer(c.geplaatstOp) + '</span></span></div>').join('') : '');
-    h += '<div class="st-form h-mt50">' +
-      '<select class="st-in" id="prSoort"><option value="post">' + T('pr2.post', 'Salon-post') + '</option><option value="deal">' + T('pr2.deal', 'Aanbieding (alleen leden)') + '</option></select>' +
-      '<input class="st-in" id="prTitel" placeholder="' + T('pr2.titel', 'Titel (bij een aanbieding)') + '">' +
-      '<textarea class="st-in s-1pd764i" id="prTekst" placeholder="' + T('pr2.tekst', 'De tekst van de post of aanbieding') + '"></textarea>' +
-      '<input class="st-in" id="prOp" type="datetime-local">' +
-      '<button class="obtn primary s-9lnaus" id="prPlanGo">' + T('pr2.inplannen', 'Plan in') + '</button></div></div>';
+  /* Staat er iets in, of staat iemand erin? */
+  const ingevuld = w => [...w.querySelectorAll('input, textarea, select')].some(f => f === document.activeElement || f.selectedIndex > 0 || (!f.options && f.value));
+  /* Wat er NU in een formulier staat. `leeg` maakt het leeg, maar alleen als dat er nog precies
+     staat: wie onder het versturen verder typte, houdt zijn tekst. */
+  function formulier(ids){
+    const velden = ids.map(id => document.getElementById(id)), was = velden.map(f => f.value);
+    return { was, leeg: () => { if (velden.every((f, i) => f.value === was[i])) velden.forEach(f => { if (f.options) f.selectedIndex = 0; else f.value = ''; }); } };
+  }
+
+  function kopBrief(){
+    const nb = data.nieuwsbrief || {};
+    let h = '<h3>' + T('pr2.brief', 'Nieuwsbrief aan aangemelde leden') + '</h3>' +
+      '<div class="tkc-who">' + T('pr2.brief.s', 'Via RTMAIL, op codenaam, alleen aan leden die zich bij uw zaak aanmeldden voor post. Volgen is geen aanmelding. Hoogstens 1 per 7 dagen, met een afmeldregel eronder.') +
+      ' · ' + esc(nb.tekst || '') + '</div>';
+    if (nb.laatste) h += '<div class="st-row"><span>' + esc(nb.laatste.onderwerp) + '<span class="sub">' + wanneer(nb.laatste.at) + ' · ' + esc(nb.laatste.tekst || '') + '</span></span></div>';
+    if (!nb.magWeer) h += '<div class="tkc-who h-mt40">' + T('pr2.wacht', 'De volgende brief kan 7 dagen na de vorige.') + '</div>';
     return h;
   }
-
-  function kaartNieuwsbrief(){
-    const nb = data.nieuwsbrief || {};
-    let h = '<div class="tkc"><h3>' + T('pr2.brief', 'Nieuwsbrief aan aangemelde leden') + '</h3>' +
-      '<div class="tkc-who">' + T('pr2.brief.s', 'Via RTMAIL, op codenaam, alleen aan leden die zich bij uw zaak aanmeldden voor post. Volgen is geen aanmelding. Hoogstens 1 per 7 dagen, met een afmeldregel eronder.') +
-      ' · ' + (nb.volgers || 0) + ' ' + T('pr2.aangemeld', 'aangemeld') + '</div>';
-    if (nb.laatste) h += '<div class="st-row"><span>' + esc(nb.laatste.onderwerp) + '<span class="sub">' + wanneer(nb.laatste.at) + ' · ' + nb.laatste.verstuurd + ' ' + T('pr2.bezorgd', 'bezorgd') + '</span></span></div>';
-    h += nb.magWeer
-      ? '<div class="st-form h-mt50"><input class="st-in" id="prNbOnd" placeholder="' + T('pr2.onderwerp', 'Onderwerp') + '">' +
-        '<textarea class="st-in s-1olxuka" id="prNbTekst" placeholder="' + T('pr2.brieftekst', 'De brief zelf') + '"></textarea>' +
-        '<button class="obtn primary s-9lnaus" id="prNbGo">' + T('pr2.verstuur', 'Verstuur aan alle volgers') + '</button></div>'
-      : '<div class="tkc-who h-mt40">' + T('pr2.wacht', 'De volgende brief kan 7 dagen na de vorige.') + '</div>';
-    return h + '</div>';
-  }
+  const vormBrief = () => '<div id="prNbVorm"><div class="st-form h-mt50"><input class="st-in" id="prNbOnd" placeholder="' + T('pr2.onderwerp', 'Onderwerp') + '">' +
+    '<textarea class="st-in s-1olxuka" id="prNbTekst" placeholder="' + T('pr2.brieftekst', 'De brief zelf') + '"></textarea>' +
+    '<button class="obtn primary s-9lnaus" id="prNbGo">' + T('pr2.verstuur', 'Verstuur aan aangemelde leden') + '</button></div></div>';
 
   function kaartBereik(){
     const rijen = data.bereik || [];
     return '<div class="tkc"><h3>' + T('pr2.bereik', 'Bereik per bericht') + '</h3>' +
       '<div class="tkc-who">' + T('pr2.bereik.s', 'Wat uw laatste berichten losmaakten op De Salon.') + '</div>' +
-      (rijen.length ? rijen.map(p => '<div class="st-row"><span>' + esc(p.tekst) +
+      (rijen.length ? rijen.map(p => '<div class="st-row"><span class="ds-ondernemen">' + esc(p.tekst) +
         '<span class="sub">' + wanneer(p.at) + ' · ' + p.soort + '</span></span>' +
         '<span class="sub" style="text-align:right;font-variant-numeric:tabular-nums;">♥ ' + p.likes + ' · ' + p.reacties + ' ' + T('mk.reacties', 'Reacties').toLowerCase() +
         (p.claims != null ? '<br>' + p.claims + ' ' + T('mk.claims', 'geclaimd') : '') +
@@ -66,40 +78,48 @@
       '<button class="obtn ghost h-mt50" id="prDossier">' + T('pr2.dossier', 'Persdossier') + ' (print)</button></div>';
   }
 
+  const deel = naam => '<div class="s-q28qmq" data-prdeel="' + naam + '"></div>';
   function teken(){
-    const w = document.getElementById('prPlusWortel');
+    const w = wortel();
     if (!w) return;
     if (!data){ w.innerHTML = '<div class="tkc s-1fuhja7"><h3>PR</h3><div class="tkc-who">' + T('kt.laden', 'Laden...') + '</div></div>'; return; }
     if (data.error){ w.innerHTML = '<div class="tkc s-1fuhja7"><h3>PR</h3><div class="tkc-who">' + esc(data.error) + '</div></div>'; return; }
-    w.innerHTML = kaartPlanner() + kaartNieuwsbrief() + kaartBereik();
+    if (!w.querySelector('[data-prdeel]')) w.innerHTML = '<div class="tkc" style="grid-column:1/-1;">' + deel('plan') + planner.vorm() + '</div>' +
+      '<div class="tkc">' + deel('brief') + vormBrief() + '</div>' + deel('bereik');
+    /* Een lijst die gelijk bleef, blijft staan: ook een vraag die openstaat, met de focus op haar knop. */
+    const zet = (naam, html) => { const d = w.querySelector('[data-prdeel="' + naam + '"]'); if (d.getekend !== html) d.innerHTML = d.getekend = html; };
+    zet('plan', planner.lijst()); zet('brief', kopBrief()); zet('bereik', kaartBereik());
+    /* Kan er deze week geen brief meer, dan gaat het formulier weg; met een brief erin blijft het staan. */
+    const vorm = w.querySelector('#prNbVorm');
+    vorm.hidden = !(data.nieuwsbrief || {}).magWeer && !ingevuld(vorm);
   }
 
-  async function doe(pad, body, melding){
+  /* EEN KNOP DOET EEN DING TEGELIJK: tijdens het verzoek staat hij uit. Lukt het, dan zegt
+     `gelukt` wat er gebeurde. Daarna laadt de kamer haar lijsten opnieuw, ook na een weigering:
+     dan was een collega of de klok eerder, en klopt wat hier stond niet meer. Dan doet de knop
+     het weer, en staat wie met het toetsenbord werkt er nog op. */
+  async function doe(pad, body, gelukt, knop){
+    if (knop) knop.disabled = true;
     try {
-      const d = await ctx.api(pad, body);
-      if (melding && ctx.toast) ctx.toast(melding(d));
-      data = null;
-      await laad();
-    } catch(e){ if (ctx.toast) ctx.toast(e.message); }
+      const goed = await ctx.api(pad, body).then(d => { if (gelukt) zeg(gelukt(d)); return true; },
+        e => { zeg(reden(e, T('pr2.stil.s', ' en kijk of het toch gelukt is voordat u het opnieuw doet'))); return false; });
+      await laad(!goed);
+      return goed;
+    } finally {
+      if (knop){ knop.disabled = false; if ([knop, document.body].includes(document.activeElement)) knop.focus(); }
+    }
   }
 
   function klik(e){
     const q = sel => e.target.closest(sel);
-    let b;
-    if ((b = q('[data-prweg]'))) return doe('/supplier/pr/plan/weg', { id: b.dataset.prweg });
-    if (q('#prPlanGo')){
-      const v = id => (document.getElementById(id) || {}).value || '';
-      if (!v('prTekst').trim() || !v('prOp')){ if (ctx.toast) ctx.toast(T('pr2.leeg', 'Schrijf een tekst en kies een moment.')); return; }
-      return doe('/supplier/pr/plan', { soort: v('prSoort'), titel: v('prTitel'), tekst: v('prTekst'), publiceerOp: v('prOp') },
-        () => T('pr2.geplandok', 'Ingepland; RTG publiceert vanzelf.'));
-    }
-    if (q('#prNbGo')){
-      const v = id => (document.getElementById(id) || {}).value || '';
-      if (!v('prNbOnd').trim() || !v('prNbTekst').trim()){ if (ctx.toast) ctx.toast(T('pr2.nbleeg', 'Geef de brief een onderwerp en een tekst.')); return; }
-      return doe('/supplier/pr/nieuwsbrief', { onderwerp: v('prNbOnd'), tekst: v('prNbTekst') },
-        d => T('pr2.verstuurd', 'Verstuurd aan') + ' ' + d.verstuurd + ' ' + T('pr2.aangemeld', 'aangemeld') + '.');
+    const brief = q('#prNbGo');
+    if (brief){
+      const f = formulier(['prNbOnd', 'prNbTekst']), [onderwerp, tekst] = f.was;
+      if (!onderwerp.trim() || !tekst.trim()) return zeg(T('pr2.nbleeg', 'Geef de brief een onderwerp en een tekst.'));
+      return doe('/supplier/pr/nieuwsbrief', { onderwerp, tekst }, d => { f.leeg(); return T('pr2.verstuurd', 'Verstuurd aan') + ' ' + d.tekst + '.'; }, brief);
     }
     if (q('#prDossier') && window.RTGPersdossier) return RTGPersdossier.open(ctx, data);
+    return planner.klik(e);
   }
 
   window.RTGZaakPR = {
@@ -107,9 +127,16 @@
       ctx = c || ctx;
       const w = el.querySelector('#prPlusWortel');
       if (!w) return;
-      if (!w.dataset.gebonden){ w.dataset.gebonden = '1'; w.addEventListener('click', klik); }
+      if (!w.dataset.gebonden){ w.dataset.gebonden = '1'; w.addEventListener('click', klik); data = null; }
+      if (!ingevuld(w)) w.replaceChildren(); // niets ingevuld: helemaal opnieuw, ook in een andere taal
       if (data) teken();
       laad();
+    },
+    /* Er gebeurde iets in de zaak: de lijsten bijwerken, en de rest laten staan. */
+    ververs: function(){
+      if (!wortel()) return false;
+      laad();
+      return true;
     }
   };
 })();

@@ -34,14 +34,9 @@ const MAX_PLAFOND = 100000000000;   // 1 miljard euro in centen: een grens op he
 const JOURNAAL_MAX = 500;
 
 module.exports = (ctx) => {
-  const { d, save, nu } = ctx;
+  const { save, nu } = ctx;
 
-  function bak() {
-    const e = d();
-    if (!e.relaties || typeof e.relaties !== 'object') e.relaties = {};
-    if (!Array.isArray(e.relatiejournaal)) e.relatiejournaal = [];
-    return e;
-  }
+  const vak = require('../eigenvak'), kaart = vak(ctx, 'relaties'), boek = vak(ctx, 'relatiejournaal', true);
   const sleutel = (van, naar) => String(van) + '>' + String(naar);
 
   function zicht(r) {
@@ -53,20 +48,20 @@ module.exports = (ctx) => {
      verdwenen grondslag maakt die onverklaarbaar. */
   const vervallen = (r) => !!(r.tot && String(r.tot) < nu());
 
-  const relaties = () => Object.values(bak().relaties).map(zicht)
+  const relaties = () => Object.values(kaart.kijk()).map(zicht)
     .sort((a, b) => (a.van + a.naar).localeCompare(b.van + b.naar));
-  const journaal = () => bak().relatiejournaal.slice().reverse();
+  const journaal = () => boek.kijk().slice().reverse();
 
   /* De relatie die NU geldt tussen twee werelden, of null. Null is hier een
      antwoord en geen fout: geen relatie betekent dat er niets doorbelast mag
      worden, en dat is de grondstand. */
   function relatieVoor(van, naar) {
-    const r = bak().relaties[sleutel(van, naar)];
+    const r = kaart.kijk()[sleutel(van, naar)];
     return r && !vervallen(r) ? r : null;
   }
 
   function schrijfJournaal(regel) {
-    const j = bak().relatiejournaal;
+    const j = boek.bak();
     j.push(Object.assign({ op: nu() }, regel));
     if (j.length > JOURNAAL_MAX) j.splice(0, j.length - JOURNAAL_MAX);
   }
@@ -85,22 +80,22 @@ module.exports = (ctx) => {
       einde = String(tot).trim().slice(0, 40);
       if (!/^\d{4}-\d{2}-\d{2}/.test(einde)) return { status: 400, error: 'Een einddatum is JJJJ-MM-DD.' };
     }
-    const b = bak();
-    const oud = b.relaties[sleutel(van, naar)] || null;
-    b.relaties[sleutel(van, naar)] = { van, naar, grondslag: g, plafondCenten: p, tot: einde, door: naam, op: nu() };
+    const b = kaart.bak();
+    const oud = b[sleutel(van, naar)] || null;
+    b[sleutel(van, naar)] = { van, naar, grondslag: g, plafondCenten: p, tot: einde, door: naam, op: nu() };
     schrijfJournaal({ wat: oud ? 'gewijzigd' : 'geopend', van, naar, grondslag: g, plafondCenten: p, door: naam,
       vorige: oud ? { grondslag: oud.grondslag, plafondCenten: oud.plafondCenten } : null });
     save();
-    return { status: 200, ok: true, relatie: zicht(b.relaties[sleutel(van, naar)]) };
+    return { status: 200, ok: true, relatie: zicht(b[sleutel(van, naar)]) };
   }
 
   function relatieWeg({ van, naar, reden, door }) {
-    const b = bak();
-    const r = b.relaties[sleutel(van, naar)];
+    const b = kaart.kijk();
+    const r = b[sleutel(van, naar)];
     if (!r) return { status: 404, error: 'Die relatie bestaat niet.' };
     const rd = String(reden == null ? '' : reden).trim().slice(0, 300);
     if (rd.length < 8) return { status: 400, error: 'Noem de reden; er kunnen facturen op deze relatie zijn gebaseerd.' };
-    delete b.relaties[sleutel(van, naar)];
+    delete b[sleutel(van, naar)];
     schrijfJournaal({ wat: 'gesloten', van, naar, reden: rd, door: String(door || '').slice(0, 80),
       vorige: { grondslag: r.grondslag, plafondCenten: r.plafondCenten } });
     save();

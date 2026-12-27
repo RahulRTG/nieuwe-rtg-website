@@ -6,7 +6,9 @@
    een verouderde rol mag nooit een nieuwere intrekking overschrijven. Deze
    variant voegt alleen aantoonbaar onafhankelijke velden/items samen. Raken
    beide kanten hetzelfde blad verschillend, dan moet de aanroeper opnieuw
-   lezen en faalt de transactie gesloten. */
+   lezen en faalt de transactie gesloten.
+
+   `wissing` geeft alleen ./verzoekmerge-wissing.js mee; daar staat wat die meer mag, en wat niet. */
 'use strict';
 
 const { itemSleutel, soort } = require('../db/merge');
@@ -18,8 +20,8 @@ function conflict(pad) {
   e.code = 'PG_REQUEST_CONFLICT'; throw e;
 }
 
-function voegVeilig(base, ons, hun, pad) {
-  if (json(ons) === json(hun)) return ons;
+function voegVeilig(base, ons, hun, pad, wissing) {
+  if (json(ons) === json(hun)) return wissing && wissing.telde(base, ons) ? conflict(pad) : ons;
   if (json(ons) === json(base)) return hun;
   if (json(hun) === json(base)) return ons;
 
@@ -31,23 +33,25 @@ function voegVeilig(base, ons, hun, pad) {
     const uit = {}, b = base || {};
     const sleutels = new Set([...Object.keys(b), ...Object.keys(ons), ...Object.keys(hun)]);
     for (const k of sleutels) {
-      const waarde = voegVeilig(b[k], ons[k], hun[k], pad ? pad + '.' + k : k);
+      const waarde = voegVeilig(b[k], ons[k], hun[k], pad ? pad + '.' + k : k, wissing);
       if (waarde !== undefined) uit[k] = waarde;
     }
     return uit;
   }
 
   const b = base || [];
+  const lijst = wissing && wissing.lijst(b, ons, hun, pad, (x, y, z, p) => voegVeilig(x, y, z, p, wissing));
+  if (lijst) return lijst;
   const keybaar = [b, ons, hun].every(a => Array.isArray(a) && a.every(x => itemSleutel(x) != null));
   if (!keybaar) return conflict(pad);
   const kaart = a => new Map(a.map(x => [itemSleutel(x), x]));
   const mb = kaart(b), mo = kaart(ons), mt = kaart(hun), uit = [];
   const sleutels = new Set([...mb.keys(), ...mo.keys(), ...mt.keys()]);
   for (const k of sleutels) {
-    const waarde = voegVeilig(mb.get(k), mo.get(k), mt.get(k), (pad || 'lijst') + '[' + k + ']');
+    const waarde = voegVeilig(mb.get(k), mo.get(k), mt.get(k), (pad || 'lijst') + '[' + k + ']', wissing);
     if (waarde !== undefined) uit.push(waarde);
   }
   return uit;
 }
 
-module.exports = { voegVeilig };
+module.exports = { voegVeilig, conflict };

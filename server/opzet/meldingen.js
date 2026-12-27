@@ -9,7 +9,7 @@
    heeft uitgezet krijgt hem ook niet als push, en een verlopen push-abonnement
    (404 of 410) wordt meteen opgeruimd en niet eeuwig herhaald.
 
-   De naad is nagemeten (scripts/blokscan.js): dertien namen erdoor, zes
+   De naad is nagemeten met scripts/blokscan.js: veertien namen erdoor, zes
    terug, nul draden.
    ========================================================================== */
 'use strict';
@@ -19,9 +19,10 @@ const meldingsprojectie = require('./meldingsprojectie');
 
 module.exports = function maakMeldingen(deps) {
   const {
-    DEMO, GIDS_SEED_TIERS, PERSONAS, accounts, bus, crypto, db, eigenaar,
-    ensureSupplierDefaults, save, sessions, tokenHash, webpush, nextSseId, bewerkCollectie
+    DEMO, GIDS_SEED_TIERS, PERSONAS, accounts, bewerkCollectie, bus, crypto, db, eigenaar,
+    ensureSupplierDefaults, save, sessions, tokenHash, webpush, nextSseId
   } = deps;
+  const lidWeg = require('../kern/lidweg')(accounts);
   // Deze bestaande opslagdeur blijft de enige eigenaar van de abonnementen.
   // De bezorger krijgt alleen lezen en verlopen endpoint verwijderen mee.
   const { sendPush, sendPushToUser } = require('./push')({ webpush,
@@ -86,19 +87,36 @@ notify.alleenMelding = (dest, note) => meld(dest, note,
    Lag er in dit verzoek al een gewone melding klaar, dan gaan deze daarmee mee: een
    eigen vastlegging zou die eerste stil weggooien (db/verzoekcontext, eigenCommit). */
 notify.vast = async lijst => {
-  const post = lijst.map(([dest, note]) => klaar(dest, note)).filter(m => m.dest), ctx = verzoekcontext.huidige();
+  const post = lijst.map(([dest, note]) => maak(dest, note)).filter(m => m.dest), ctx = verzoekcontext.huidige();
   if (!post.length) return;
-  if (ctx && ctx.open && ctx.vakken.has('notifications')) { for (const m of post) leg(db.data.notifications, m); save(); post.forEach(stuur); return; }
+  if (ctx && ctx.open && ctx.vakken.has('notifications')) { for (const m of post) leg(db.data.notifications, m); save(); post.forEach(bezorg); return; }
   await bewerkCollectie('notifications', bak => { for (const m of post) leg(bak, m); });
-  verzoekcontext.zonder(() => post.forEach(stuur));
+  verzoekcontext.zonder(() => post.forEach(bezorg));
 };
-/* Wat er gemeld wordt, en aan wie. Zonder `dest` valt er niets te bewaren of te sturen. */
-function klaar(dest, note, opties) {
+/* EEN STAPEL [bestemming, melding] IN EEN TRANSACTIE, voor een klok: save() buiten een
+   verzoek zet met PostgreSQL het hele platform even op slot (db/postgres-verzoeken.js). */
+notify.stapel = async (stapel) => {
+  const klaar = stapel.map(([dest, note]) => maak(dest, note)).filter(m => m.dest);
+  if (klaar.length) await bewerkCollectie('notifications', bak => { for (const m of klaar) leg(bak, m); });
+  klaar.forEach(bezorg);
+  return klaar.length;
+};
+function meld(dest, note, bewaar, opties) {
+  const m = maak(dest, note, opties);
+  if (!m.dest) return m.n;
+  leg(db.data.notifications, m);
+  bewaar();
+  bezorg(m);
+  return m.n;
+}
+function leg(bak, { dest, n }) { bak[dest] = [n, ...(bak[dest] || [])].slice(0, 40); }
+/* Van een melding die (nog) nergens heen gaat is `dest` leeg. */
+function maak(dest, note, opties) {
   /* DE TWEEDE HELFT VAN DE CRASHGRENS `na-commit-voor-bericht`, en dat er twee
      helften zijn is zelf de vondst. ./meldaan.js draagt dezelfde injectie; de
      eerste ronde zette hem alleen daar, en op /api/supplier/facturen/maak sloeg
      hij nooit toe -- die route meldt via DEZE schrijver
-     (kern/facturatie/motor.js roept `notify(f.koper.key, ...)`).
+     (kern/facturatie/seinen.js roept `notify(f.koper.key, ...)`).
 
      Er zijn dus twee wegen naar db.data.notifications, en een injectie in een
      ervan meet de helft terwijl zij de hele grens belooft. Dat de twee wegen
@@ -120,7 +138,7 @@ function klaar(dest, note, opties) {
     throw new TypeError('notify() verwacht een melding als object ({ title, body }), geen ' + (Array.isArray(note) ? 'lijst' : typeof note) + '.');
   const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...meldingsprojectie(note) };
   dest = (dest == null) ? dest : String(dest);
-  if (!dest) return { n };   // geen bestemming: niets om te bewaren of te bezorgen
+  if (!dest || lidWeg(dest)) return { n };   // geen bestemming, of een gewist lid
   // meldingsvoorkeuren (kern/ervaring.js): een uitgezette scope wordt niet
   // opgeslagen en niet gepusht; zonder voorkeur staat alles aan
   const vk = (db.data.meldingVoorkeur || {})[dest];
@@ -141,15 +159,9 @@ function klaar(dest, note, opties) {
   // Zorgmeldingen zijn uitsluitend persoonlijk, nooit een pas-broadcast.
   if (broadcast && n.scope === 'care') return { n };
   if (broadcast) n.broadcast = true;   // alleen zetten als het er is: geen `broadcast: undefined` in de vorm
-  return { n, dest, broadcast };
+  return { dest, n, broadcast };
 }
-function leg(bak, { n, dest }) { bak[dest] = [n, ...(bak[dest] || [])].slice(0, 40); }
-function meld(dest, note, bewaar, opties) {
-  const m = klaar(dest, note, opties);
-  if (m.dest) { leg(db.data.notifications, m); bewaar(); stuur(m); }
-  return m.n;
-}
-function stuur({ n, dest, broadcast }) {
+function bezorg({ dest, n, broadcast }) {
   if (broadcast) {
     // bewuste broadcast naar alle leden van een pas
     bus.publish('sse', { doel: 'tier', match: [dest], event: 'notify', data: n,

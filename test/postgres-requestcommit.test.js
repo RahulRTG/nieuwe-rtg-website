@@ -17,6 +17,7 @@ const keten = require('../server/lib/keten');
 const { maakJournaal } = require('../server/kern/command/journaal');
 const { maakBus } = require('../server/bus');
 const { maakSessies, tokenHash } = require('../server/kern/sessies');
+const { wachtOpWaarde } = require('./helper');
 
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 async function luister(app) {
@@ -474,6 +475,80 @@ test('het antwoord zegt of de opslag botste of weg was; bij onze eigen fout en b
   };
   assert.deepEqual(await stel('PG_REQUEST_CONFLICT', true), [[409, 'opslag-botsing'], [409, undefined]]);
   assert.deepEqual(await stel('PG_REQUEST_CONFLICT', false), [[500, undefined], [409, undefined]], 'een vergeten save() helpt u niet met nog eens proberen');
+});
+
+/* EEN CLIENT DIE OPHANGT BESLIST NIET MEER MEE. Wie op "verwijder mijn gegevens" tikte en de app
+   sloot terwijl de commit liep, was zijn berichten kwijt, maar zijn account, zijn paspoortscan en
+   zijn plek in de ledengids bleven staan: de deelnemer werd teruggedraaid en de gevolgen vielen weg. */
+function ophangProef(handler) {
+  const stappen = [], commits = [];
+  let laatLos, verder;
+  const commitOpen = new Promise((r) => { laatLos = r; }), handlerOpen = new Promise((r) => { verder = r; });
+  const motor = {
+    async commitVerzoek(data, wijzigingen, deelnemers) {
+      stappen.push('commit begint'); await commitOpen;
+      await require('../server/db/deelnemers').pasToe(deelnemers || [], {});
+      for (const w of wijzigingen) data[w.sleutel] = JSON.parse(w.waardeJson);
+      commits.push(wijzigingen.map((w) => w.sleutel));
+      require('../server/db/deelnemers').publiceer(deelnemers || []);
+      return { geschreven: wijzigingen.length };
+    },
+    pool: { query: async () => ({ rows: [{ ok: 1 }] }) }, laadAlles: async () => state.getRuweData(), openstaandeWijzigingen: () => []
+  };
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor, slot: (fn) => fn(), basisKlaar: () => true });
+  grens.gestart();
+  const app = web(); app.use(grens.middleware());
+  let weg; const clientWeg = new Promise((r) => { weg = r; });
+  app.post('/api/proef', (_req, res) => { res.on('close', () => weg()); return handler(res, { stappen, handlerOpen }); });
+  return { stappen, commits, grens, app, laatLos, verder, clientWeg };
+}
+const ledenDeelnemer = (stappen) => ({ heeftWerk: () => true, pasToe: async () => { stappen.push('account vastgelegd'); },
+  publiceer: () => stappen.push('account weg'), annuleer: () => stappen.push('account terug') });
+function vraagEnHangOp(basis) {
+  const req = http.request(basis + '/api/proef', { method: 'POST' }); req.on('error', () => {}); req.end();
+  return () => req.destroy();
+}
+
+test('hangt de client op terwijl de commit loopt, dan maakt die alles af: gegevens, account en gevolgen', async () => {
+  state.setRuweData({ bewijs: [{ id: 'oud' }] });
+  const p = ophangProef((res, { stappen }) => {
+    state.db.data.bewijs = []; context.noteerSave();
+    context.registreerDeelnemer('accounts', ledenDeelnemer(stappen));
+    context.haakNaCommit(() => { stappen.push('scan van de schijf'); });
+    res.json({ ok: true });
+  });
+  const s = await luister(p.app);
+  try {
+    const hangOp = vraagEnHangOp(s.basis);
+    await wachtOpWaarde(() => p.stappen.includes('commit begint'), { ms: 5000, stap: 5, wat: 'de commit' });
+    hangOp(); await p.clientWeg; p.laatLos();
+    await wachtOpWaarde(() => p.commits.length && p.stappen.length >= 4, { ms: 5000, stap: 5, wat: 'commit en gevolgen' });
+    assert.deepEqual(p.stappen, ['commit begint', 'account vastgelegd', 'account weg', 'scan van de schijf']);
+    assert.deepEqual(state.getRuweData().bewijs, []);
+    assert.equal(p.grens.stand().writeHealthy, true);
+  } finally { p.grens.stop(); await s.stop(); }
+});
+
+test('hangt de client op terwijl de handler nog bezig is, dan landt het hele verzoek in een commit en niets ernaast', async () => {
+  state.setRuweData({ bewijs: [], later: [] });
+  const p = ophangProef(async (res, { stappen, handlerOpen }) => {
+    state.db.data.bewijs.push({ id: 'een' }); context.noteerSave();
+    context.registreerDeelnemer('accounts', ledenDeelnemer(stappen));
+    stappen.push('handler bezig'); await handlerOpen;
+    state.db.data.later.push({ id: 'twee' });
+    stappen.push('rechtstreeks in het gedeelde beeld: ' + state.getRuweData().later.length, 'save binnen het verzoek: ' + context.noteerSave());
+    context.haakNaCommit(() => { stappen.push('gevolg'); });
+    res.json({ ok: true });
+  });
+  const s = await luister(p.app);
+  try {
+    const hangOp = vraagEnHangOp(s.basis);
+    await wachtOpWaarde(() => p.stappen.includes('handler bezig'), { ms: 5000, stap: 5, wat: 'de handler' });
+    hangOp(); await p.clientWeg; p.verder(); p.laatLos();
+    await wachtOpWaarde(() => p.stappen.includes('gevolg'), { ms: 5000, stap: 5, wat: 'het gevolg' });
+    assert.deepEqual(p.stappen, ['handler bezig', 'rechtstreeks in het gedeelde beeld: 0', 'save binnen het verzoek: true', 'commit begint', 'account vastgelegd', 'account weg', 'gevolg']);
+    assert.deepEqual([p.commits, state.getRuweData()], [[['bewijs', 'later']], { bewijs: [{ id: 'een' }], later: [{ id: 'twee' }] }]);
+  } finally { p.grens.stop(); await s.stop(); }
 });
 
 test('mislukte commit publiceert geen bruikbare lokale of remote sessiegrant', async () => {

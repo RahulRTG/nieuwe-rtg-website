@@ -7,7 +7,8 @@
         '<label class="veld">Bestaande zaak<select data-zaak-keuze><option value="">Kies uw zaak</option>' +
         (zaken || []).map(function (z) { return '<option value="' + esc(z.code) + '">' + esc(z.naam || z.code) + '</option>'; }).join('') +
         '</select></label><button class="knop" type="button" data-zaak-koppel>Deze zaak koppelen</button>' +
-        (v.units || []).map(function (z) { return '<p>' + esc(z.naam || z.code) + ' <button class="knop" type="button" data-zaak-los="' + esc(z.code) + '">Koppeling losmaken</button></p>'; }).join('') +
+        (v.units || []).map(function (z) { return '<p>' + esc(z.naam || z.code) + ' <button class="knop" type="button" data-zaak-los="' + esc(z.code) + '">Koppeling losmaken</button></p>' +
+          (z.vervallen ? '<p class="stil">' + esc(z.vervallen.uitleg) + ' ' + esc(z.vervallen.hoe) + '</p>' : ''); }).join('') +
         '<div data-zaak-bevestiging role="status" aria-live="polite"></div></section>';
     }).join('');
   }

@@ -1,7 +1,7 @@
 /* De inhoudelijke voorwaarden voor de mogelijkheden van een zaak. De
    blokkade raakt een mogelijkheid; het concernbeeld combineert de uitkomst. */
 'use strict';
-module.exports = ({ vestigingAlleVanEntiteit, findSupplier, capsVan }) => {
+module.exports = ({ vestigingAlleVanEntiteit, vestigingZaken, findSupplier, capsVan }) => {
   /* ---- LAUNCH BLOCKING ----
 
      Per capability: mag hij aan? De blokkade zit hier en niet op het bedrijf.
@@ -20,7 +20,7 @@ module.exports = ({ vestigingAlleVanEntiteit, findSupplier, capsVan }) => {
   function launch(e) {
     const uit = [];
     for (const v of vestigingAlleVanEntiteit(e.id).filter(x => !x.gesloten)) {
-      for (const code of (v.units || [])) {
+      for (const code of vestigingZaken(v)) {
         const s = findSupplier(code);
         if (!s) continue;
         const caps = capsVan(s);

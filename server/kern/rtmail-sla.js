@@ -27,7 +27,7 @@ const NORM_MINUTEN = { urgent: 30, hoog: 120, normaal: 480, laag: 1440 };
 module.exports = ({ db, save, rtmail, team }) => {
   const kap = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, n);
   const opslag = require('./rtmail-opslag')({ db, save });
-  const store = opslag.postvak; // beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
+  const store = opslag.kijk; // lezen: schept niets, en beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
 
   /* Wie er al geantwoord heeft: elk bericht in dezelfde draad dat van het
      teamadres komt. Afgeleid uit de post zelf, niet uit een tweede lijst. */

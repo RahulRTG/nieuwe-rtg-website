@@ -9,24 +9,24 @@ const { bewaarMeldingen } = require('../kern/leverancier/personeelzicht');
 const { meldingBeperking } = require('../kern/leverancier/beschermdesoorten');
 const verzoekcontext = require('../db/verzoekcontext');
 module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkCollectie }) => {
-  function klaar(note) {
+  function maak(note) {
     const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: rtgKlok.datum().toISOString(), ...note };
     // een beperkte melding zonder ontvanger gaat alleen naar de managers: hier, en niet bij elke schrijver
     if (meldingBeperking(n) && !n.alleenVoor) n.alleenVoor = { staffId: null };
     return n;
   }
   const leg = (alle, code, n) => { alle[code] = bewaarMeldingen([n, ...(alle[code] || [])]); };
-  function meld(code, note, bewaar) {
-    const n = klaar(note);
-    leg(meldingen(), code, n);
-    bewaar();
-    return stuur(code, n);
-  }
-  function stuur(code, n) {
+  function toon(code, n) {
     if (n.alleenVoor) {
       const zicht = Object.assign({}, n); delete zicht.alleenVoor;
       sseToSupplier(code, 'notify', zicht, n.alleenVoor);
     } else sseToSupplier(code, 'notify', n);
+  }
+  function meld(code, note, bewaar) {
+    const n = maak(note);
+    leg(meldingen(), code, n);
+    bewaar();
+    toon(code, n);
     return n;
   }
   const notifySupplier = (code, note) => meld(code, note, save);
@@ -36,12 +36,24 @@ module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkColle
      een botsing hier het antwoord niet laat mislukken (zelfde regel als notify.vast
      in ./meldingen.js, ook voor wat er in dit verzoek al klaarlag). */
   notifySupplier.vast = async lijst => {
-    const post = lijst.map(([code, note]) => [code, klaar(note)]), ctx = verzoekcontext.huidige();
-    const allemaal = alle => { for (const [code, n] of post) leg(alle, code, n); }, uit = () => post.forEach(([code, n]) => stuur(code, n));
+    const post = lijst.map(([code, note]) => [code, maak(note)]), ctx = verzoekcontext.huidige();
+    const allemaal = alle => { for (const [code, n] of post) leg(alle, code, n); }, uit = () => post.forEach(([code, n]) => toon(code, n));
     if (!post.length) return;
     if (ctx && ctx.open && ctx.vakken.has('supplierNotifications')) { allemaal(meldingen()); save(); uit(); return; }
     await bewerkCollectie('supplierNotifications', allemaal);
     verzoekcontext.zonder(uit);
+  };
+  // voor een werk dat zelf aan het eind alles in een keer vastlegt (kern/vergeten.js)
+  notifySupplier.mee = (code, note) => meld(code, note, () => {});
+  /* EEN STAPEL [zaak, melding] IN EEN TRANSACTIE, voor een klok: save() buiten een verzoek
+     sluit met PostgreSQL de schrijfpoort (zie notify.stapel in ./meldingen.js). */
+  notifySupplier.stapel = async (stapel) => {
+    const klaar = stapel.map(([code, note]) => [code, maak(note)]);
+    if (!klaar.length) return 0;
+    await (bewerkCollectie || require('../db').bewerkCollectie)('supplierNotifications',
+      (alle) => { for (const [code, n] of klaar) leg(alle, code, n); });
+    for (const [code, n] of klaar) toon(code, n);
+    return klaar.length;
   };
   return notifySupplier;
 };

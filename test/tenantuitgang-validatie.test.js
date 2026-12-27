@@ -81,6 +81,17 @@ test('geldige vrije dossierinhoud blijft bewaard, maar oude koppelsleutels en ko
   const terug = h.uitgang.exporteer(r.werkruimte).uitvoer;
   assert.equal(h.uitgang.controleer(terug).ok, true); assert.doesNotThrow(() => h.uitgang.leesbaar(terug));
 });
+test('een inlezing legt geen koppeling terug: entiteit, betaalwijze, tekenwijze en meelezende zaak kiest een mens opnieuw', () => {
+  const h = huis(), u = kloon(h.basis);
+  Object.assign(u.inhoud, { entiteitId: 'E1', betaalwijze: 'entiteit', betaalKeuze: { entiteit: 'E1', lid: 'l1', at: '2026-12-01T10:00:00.000Z' },
+    tekenwijze: { wijze: 'bestuur' }, zaakLeest: { zaak: 'KIKUNOI', entiteit: 'E1', lid: 'l1' }, regels: { r1: { id: 'r1' } } });
+  som(h, u);
+  const r = h.uitgang.lees(u); assert.equal(r.ok, true);
+  const w = h.db.data.werkruimtes[r.werkruimte];
+  for (const veld of ['entiteitId', 'betaalwijze', 'betaalKeuze', 'tekenwijze', 'zaakLeest']) assert.equal(w[veld], undefined, veld + ' beslist een bestand niet');
+  assert.deepEqual(w.regels, { r1: { id: 'r1' } }, 'de rest van de inrichting komt gewoon mee');
+  assert.deepEqual(w.taken, [{ id: 'T1' }]);
+});
 test('documentair reisarchief weigert onleesbare rijen vóór import', () => {
   for (const reizen of [[null], ['reis'], [{}], [{ ref: 'R', versie: -1, status: 'aangevraagd' }]]) {
     const h = huis(), u = kloon(h.basis);

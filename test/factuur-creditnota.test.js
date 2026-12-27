@@ -58,8 +58,9 @@ test('credit na deelontvangst wordt uitgaande terugbetaling; herstel behoudt de 
   const r = (await a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum: datum }));
   assert.equal(r.afwikkeling.openMinor, 0); assert.equal(r.afwikkeling.terugTeBetalenMinor, 4000); assert.equal(a.f.betaald, false);
   a.db.data.suppliers = [{ code: 'S' }, { code: 'K' }];
-  const deb = require('../server/kern/onderneming/debiteuren')({ db: a.db });
-  const cred = require('../server/kern/onderneming/crediteuren')({ db: a.db });
+  const zaakVan = o => a.db.data.suppliers.find(s => s.code === o.supplierCode);   // de zaak van een beheerder, zoals kern/onderneming/zaakband.js hem geeft
+  const deb = require('../server/kern/onderneming/debiteuren')({ db: a.db, zaakVan });
+  const cred = require('../server/kern/onderneming/crediteuren')({ db: a.db, zaakVan });
   assert.equal(deb.debiteuren({ supplierCode: 'S' }).bedrag, 0);
   assert.equal(cred.crediteuren({ supplierCode: 'S' }).bedrag, 40);
   assert.equal(deb.debiteuren({ supplierCode: 'K' }).bedrag, 40);
@@ -132,4 +133,147 @@ test('een akkoord die ERBIJ hangt aan Object.prototype boekt geen creditnota', a
     assert.equal((await a.crediteer({ ...invoer, akkoord: true })).ok, true);
     assert.equal(a.db.data.facturen.length, 2);
   }
+});
+/* DE STAND VAN EEN FACTUUR (kern/facturatie/stand.js) komt uit het saldo en niet uit `betaald`. Dat
+   veld is na een volledige creditnota waar zonder dat iemand betaalde, en onwaar zodra de klant geld
+   terugkrijgt: die las dan "te betalen uiterlijk". De zaak, het lid en de pdf lezen dezelfde stand. */
+test('zaak, lid en pdf geven dezelfde stand: open, deels open, betaald, geld terug en verrekend', () => {
+  const { transactieFactuur } = require('../server/kern/factuur');
+  const heel = { creditregels: [{ bronRegel: 0, bedragMinor: 12100 }] };
+  const maak = (betaald, methode = 'factuur') => {
+    const a = wereld(undefined, betaald);
+    a.f.koper.key = 'lid'; a.f.methode = methode; a.f.vervaldatum = '2027-01-10';
+    const uit = l => l.find(x => x.id === a.f.id).stand;
+    a.stand = () => { const s = uit(a.k.voorSupplier('S').verkocht);
+      assert.deepEqual([uit(a.k.voorSupplier('K').gekocht), uit(a.k.voorLid('lid').facturen)], [s, s], 'koper en verkoper krijgen dezelfde stand');
+      return s; };
+    a.pdf = () => [...transactieFactuur(a.f).toString('latin1').matchAll(/\(((?:Te betalen|Nog open|Op rekening|Betaling|Betaald|Koper krijgt|uiterlijk|Verrekend)[^)]*)\)/g)].map(m => m[1]);
+    return a;
+  };
+  const open = maak(false);
+  assert.deepEqual([open.stand().wat, open.stand().bedrag, open.stand().deels, open.stand().uiterlijk], ['open', 121, false, '2027-01-10']);
+  assert.deepEqual(open.pdf(), ['Te betalen uiterlijk 2027-01-10']);
+  open.opgave({ soort: 'ontvangst', bedragMinor: 4000 });
+  assert.deepEqual([open.stand().wat, open.stand().bedrag, open.stand().deels], ['open', 81, true]);
+  assert.deepEqual(open.pdf(), ['Nog open: EUR 81,00', 'Te betalen uiterlijk 2027-01-10']);
+
+  const betaald = maak(true);
+  assert.deepEqual(betaald.stand(), { wat: 'betaald', direct: false });
+  assert.deepEqual(betaald.pdf(), ['Op rekening, betaald'], 'de pdf van een betaalde factuur vraagt niet nog eens om geld');
+  assert.equal(betaald.credit({ ...heel, terugbetaalDatum: '2027-02-01' }).ok, true);
+  assert.equal(betaald.f.betaald, false, '`betaald` blijft wat het was: andere lezers rekenen erop');
+  assert.deepEqual(betaald.stand(), { wat: 'terug', bedrag: 121, uiterlijk: '2027-02-01' });
+  assert.deepEqual(betaald.pdf(), ['Koper krijgt EUR 121,00 terug', 'uiterlijk 2027-02-01']);
+  betaald.opgave({ soort: 'terugbetaling', bedragMinor: 12100 });
+  assert.deepEqual(betaald.stand(), { wat: 'verrekend' }, 'het geld is terug, dus er is niets betaald');
+
+  const nooit = maak(false);
+  assert.equal(nooit.credit(heel).ok, true);
+  assert.equal(nooit.f.betaald, true);
+  assert.deepEqual(nooit.stand(), { wat: 'verrekend' }, 'nooit betaald en helemaal gecrediteerd is niet "betaald"');
+  assert.deepEqual(nooit.pdf(), ['Verrekend met een creditnota']);
+
+  const deel = maak(true);
+  deel.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 2100 }], terugbetaalDatum: '2027-02-01' });
+  assert.deepEqual([deel.stand().wat, deel.stand().bedrag], ['terug', 21]);
+  deel.opgave({ soort: 'terugbetaling', bedragMinor: 2100 });
+  assert.deepEqual(deel.stand(), { wat: 'betaald', direct: false }, 'wat er na de creditnota over is, is betaald');
+
+  const pin = maak(true, 'pin');
+  assert.deepEqual(pin.stand(), { wat: 'betaald', direct: true }, 'de betaalwijze zegt het al');
+  assert.deepEqual(pin.pdf(), ['Betaling: pin']);
+  pin.credit({ ...heel, terugbetaalDatum: '2027-02-01' });
+  assert.equal(pin.stand().wat, 'terug');
+
+  const zonder = maak(false, null);
+  assert.deepEqual(zonder.pdf(), ['Te betalen uiterlijk 2027-01-10'], 'ook een factuur zonder betaalwijze zegt tot wanneer');
+  const oud = maak(false); delete oud.f.betaald; delete oud.f.vervaldatum;
+  assert.equal(oud.stand(), null, 'over een factuur van voor de betaalstand geen uitspraak');
+  assert.deepEqual(oud.pdf(), ['Betaling: factuur']);
+  const nota = nooit.db.data.facturen.find(x => x.documentSoort === 'creditnota');
+  assert.equal(nooit.k.publiek(nota).stand, null, 'een creditnota is zelf geen vordering');
+});
+/* De koper meldt dat hij voldaan heeft (kern/facturatie/koperopgave.js). Dat is zijn opgave en geen
+   betaling: de factuur draagt het moment en blijft openstaan tot de verkoper hem afboekt. */
+test('de koper meldt voldaan: de factuur draagt het moment, blijft open, en alleen de verkoper boekt af', () => {
+  const a = wereld(), gemeld = () => a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand.voldaanGemeld;
+  assert.equal(gemeld(), null);
+  for (const [id, code] of [['bestaat-niet', 'K'], [a.f.id, 'S'], [a.f.id, ''], [a.f.id, undefined]]) assert.equal(a.k.koperMeldtVoldaan(id, code), false, id + ' ' + code);
+  assert.equal(a.f.koperVoldaanOp, undefined, 'een ander dan de koper meldt niets');
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), true);
+  const op = a.f.koperVoldaanOp;
+  assert.equal(new Date(op).toISOString(), op, 'een volledige tijd');
+  assert.equal(a.f.betaald, false); assert.equal(a.f.betaaldAt, null);
+  assert.equal(gemeld(), require('../server/kern/tijdzone').datumVan(op), 'het scherm krijgt de dag');
+  assert.equal(a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand.wat, 'open');
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), false, 'nog een keer melden verandert niets');
+  assert.equal(a.f.koperVoldaanOp, op);
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', true).ok, true, 'de gewone afboeking kan gewoon');
+  assert.equal(gemeld(), undefined, 'afgeboekt: de melding heeft zijn werk gedaan');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true);
+  assert.deepEqual([a.f.betaald, gemeld()], [false, null], '"Toch niet betaald": de verkoper keek en het geld is er niet, dus de melding vervalt');
+  const c = wereld(); c.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 100 }] });
+  assert.equal(c.k.koperMeldtVoldaan(c.db.data.facturen.find(x => x.documentSoort === 'creditnota').id, 'K'), false, 'een creditnota wordt niet voldaan');
+});
+/* Tot 27 december 2026 kon niemand een melding weerspreken: de factuur bleef "de koper meldt voldaan"
+   zeggen, en de Invoice Chaser sloeg hem voorgoed over. */
+test('de verkoper weerspreekt de melding, ook op een open factuur en ook als Werk OS de historie bijhoudt', () => {
+  const a = wereld(), stand = () => a.k.voorSupplier('S').verkocht.find(x => x.id === a.f.id).stand;
+  a.k.koperMeldtVoldaan(a.f.id, 'K');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'K', false).status, 403, 'de koper zelf niet');
+  assert.deepEqual(a.k.factuurBetaald(a.f.id, 'S', false), { status: 200, ok: true, betaald: false });
+  assert.deepEqual([stand().wat, stand().voldaanGemeld], ['open', null]);
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ongewijzigd, true, 'een tweede klik verandert niets');
+  a.opgave({ soort: 'ontvangst', bedragMinor: 4000 });
+  assert.equal(a.k.koperMeldtVoldaan(a.f.id, 'K'), true, 'een nieuwe melding telt weer');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', true).status, 409, 'afboeken met een historie blijft in Werk OS');
+  assert.equal(a.k.factuurBetaald(a.f.id, 'S', false).ok, true, 'de melding weerspreken boekt niets, dus dat kan hier');
+  assert.deepEqual([stand().bedrag, stand().voldaanGemeld, a.f.afwikkelingen.length], [81, null, 1]);
+});
+/* De datum en de vervaldag kwamen van de UTC-klok en het nummer van de klok hier (tot 27 december 2026): een factuur
+   van nieuwjaarsnacht heette RTG-2027-000001 en droeg 31 december 2026, en 1 april viel in het kwartaal ervoor. */
+test('net na middernacht dragen nummer, datum, vervaldag en creditnota dezelfde dag, en de btw telt in dat kwartaal', (t) => {
+  for (const [moment, dag, vervalt, jaar, kwartaal] of [
+    ['2026-12-31T23:30:00.000Z', '2027-01-01', '2027-01-15', '2027', { van: '2027-01-01', tot: '2027-03-31' }],
+    ['2027-03-31T22:30:00.000Z', '2027-04-01', '2027-04-15', '2027', { van: '2027-04-01', tot: '2027-06-30' }],
+    ['2027-10-30T22:30:00.000Z', '2027-10-31', '2027-11-14', '2027', { van: '2027-10-01', tot: '2027-12-31' }],
+    ['2026-12-31T22:59:00.000Z', '2026-12-31', '2027-01-14', '2026', { van: '2026-10-01', tot: '2026-12-31' }],
+    ['2027-01-04T11:00:00.000Z', '2027-01-04', '2027-01-18', '2027', { van: '2027-01-01', tot: '2027-03-31' }]]) {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse(moment) });
+    try {
+      const a = wereld();
+      assert.deepEqual([a.f.nummer, a.f.datum, a.f.vervaldatum, a.f.at], ['RTG-' + jaar + '-000001', dag, vervalt, moment], moment);
+      const telling = require('../server/kern/fiscaal/btwtelling').maakBtwTelling({ db: a.db });
+      assert.equal(telling.telFacturen('S', kwartaal).verkoopAantal, 1, moment + ': in het kwartaal van die dag');
+      const c = a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 100 }] }).factuur;
+      assert.deepEqual([c.nummer, c.datum, c.at], ['RTG-' + jaar + '-000002', dag, moment], moment + ': de creditnota ook');
+    } finally { t.mock.timers.reset(); }
+  }
+});
+/* De lijst van een zaak hield op bij de nieuwste 500, en elke kassabon is een factuur: bij een drukke zaak was een open
+   factuur na een week nergens meer te vinden, en de omzet erboven telde er 500 (tot 27 december 2026). */
+test('een open factuur, geld terug en wat net is afgeboekt blijven in de lijst, hoe oud ook; de tellers tellen alles', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-02T10:00:00.000Z') });
+  const a = wereld(), boek = (o) => a.k.vind(a.k.boek({ verkoperCode: 'S', koper: { naam: 'Klant' }, regels: [{ omschrijving: 'x', aantal: 1, stuk: 121, btw: 21 }], ...o }).factuur.id);
+  const terug = boek({ methode: 'factuur', betaald: true }), betaald = boek({ methode: 'factuur', betaald: true }), afgeboekt = boek({ methode: 'factuur' });
+  assert.equal(a.k.crediteerInBundel((() => { const b = { ...a.body, factuurId: terug.id, creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum: '2026-12-01' };
+    return { ...b, akkoord: true, bronVersie: a.k.creditnotaVoorbeeld(b).bronVersie }; })()).ok, true);
+  t.mock.timers.setTime(Date.parse('2026-12-20T10:00:00.000Z'));
+  for (let i = 0; i < 520; i++) boek({ methode: 'pin' });
+  const in500 = () => a.k.voorSupplier('S'), staat = (f) => in500().verkocht.some((x) => x.id === f.id);
+  assert.deepEqual([staat(a.f), staat(terug), staat(betaald), staat(afgeboekt)], [true, true, false, true], 'open en geld terug wel, lang geleden betaald niet');
+  const r = in500();
+  assert.deepEqual(r.verkocht.map((f) => f.at), r.verkocht.map((f) => f.at).slice().sort().reverse(), 'nieuwste eerst, zoals altijd');
+  assert.deepEqual(r.verkocht.slice(-3).map((f) => f.id), [afgeboekt.id, terug.id, a.f.id]);
+  assert.deepEqual([r.stats.verkocht, r.stats.omzet, r.stats.btwAfdracht], [525, 524 * 121 - 121, 524 * 21 - 21], 'vijf losse stukken en 520 bonnen');
+
+  /* Wie net op Betaald drukte, moet het nog kunnen terugdraaien. Na een week is hij afgehandeld. */
+  assert.equal(a.k.factuurBetaald(afgeboekt.id, 'S', true).ok, true);
+  assert.equal(staat(afgeboekt), true, 'net afgeboekt staat er nog');
+  t.mock.timers.setTime(Date.parse('2026-12-28T10:00:01.000Z'));
+  assert.equal(staat(afgeboekt), false);
+  /* Bij de koper hetzelfde: zijn open rekening zakt niet weg onder zijn andere inkoop. */
+  for (let i = 0; i < 501; i++) boek({ koper: { supplierCode: 'K', naam: 'Koper' }, methode: 'pin' });
+  assert.equal(a.k.voorSupplier('K').gekocht.some((x) => x.id === a.f.id), true);
+  assert.equal(a.k.voorSupplier('K').stats.gekocht, 502);
 });

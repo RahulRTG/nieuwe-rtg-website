@@ -80,6 +80,12 @@ function maakEenAccount({ db, save, crypto, accounts, findSupplier, checkCred, h
 
   /* ---- een legacy testrol koppelen: eerst de bestaande werk-inlog bewijzen ---- */
   async function accKoppel(key, body, req) {
+    /* Een account heeft bij een zaak hooguit een plek (unieke index op de personeelsrij). Wie
+       van medewerker beheerder wordt, krijgt een nieuwe plek; zonder deze zin las zij alleen
+       "Er ging iets mis", ook bij opnieuw proberen. Het gaat om haar EIGEN plek: geen lek. */
+    const plek = body.soort === 'personeel' && accounts.staffByMember(String(body.code || '').toUpperCase(), idVanKey(key));
+    if (plek && Number(plek.id) !== Number(body.staffId)) return { status: 409,
+      error: 'Uw account hangt al aan een andere plek bij deze zaak. Laat de beheerder die oude plek eerst weghalen; daarna kunt u deze koppelen.' };
     const uitslag = await koppelen.bewijs(key, body, req);
     if (uitslag.error) return uitslag;
     const rol = uitslag.rol;

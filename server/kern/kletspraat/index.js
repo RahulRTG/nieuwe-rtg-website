@@ -131,5 +131,14 @@ module.exports = (state) => {
     return kletsHaal(mij, g.id);
   }
 
-  return { kletsAan, kletsZet, kletsLijst, kletsHaal, kletsStart };
+  /* ---------- verwijderen (AVG art. 17; gevraagd door ../vergeten/eigenladen.js) ----------
+     De schakelaar, en elk gesprek waar zijn Rahul in zat. Dat is ook bij de vriend weg:
+     niemand schreef het, en het is van de dag van dit lid gemaakt. */
+  function kletsVergeet(handle) {
+    const k = eigen.kijk('klets');
+    if (k.aan) delete k.aan[handle];
+    if (Array.isArray(k.gesprekken)) k.gesprekken = k.gesprekken.filter(g => !g || !zichtbaarVoor(g, handle));
+  }
+
+  return { kletsAan, kletsZet, kletsLijst, kletsHaal, kletsStart, kletsVergeet };
 };

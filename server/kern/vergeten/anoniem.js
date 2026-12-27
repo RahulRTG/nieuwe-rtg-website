@@ -13,8 +13,9 @@
    ../vergeten.js; wat buiten db.data ligt staat in ./bytes.js.
 
    Afgesplitst uit vergeten.js toen die de 10 KB passeerde. */
-const WEG = '(verwijderd)';
-const OP_VERZOEK = '(op verzoek verwijderd)';
+const heelnaam = require('../../lib/heelnaam');
+const { WEG, OP_VERZOEK } = heelnaam;
+const zaakbel = require('../leverancier/meldingvergeten');
 
 module.exports = function maakAnoniem({ db, accounts, spelVergeet,
   controleerAanmeldingOntvangsten, redigeerAanmeldingOntvangsten }) {
@@ -27,25 +28,33 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
   /* De reacties van dit lid onder posts van ANDEREN: dat is de draad van iemand
      anders. Daar gaat alleen de persoon uit, niet het gesprek. `cn` vangt de
      oudere vorm op, waarin een reactie alleen een codenaam droeg en geen
-     sleutel. */
+     sleutel. Een zaak die antwoordt spreekt de klant bij zijn codenaam aan
+     (kern/marketing/studio.js reactieTekst); ook daar gaat die naam uit. */
   function reacties(key, cn) {
+    const naam = heelnaam(cn);
     for (const p of db.data.posts || []) {
-      for (const c of p.comments || []) {
+      for (const c of (p && p.comments) || []) {
+        if (!c) continue;
         if (c.key === key) { c.key = null; c.who = WEG; }
         else if (cn && c.who === cn) c.who = WEG;
+        else if (c.zaak && naam.noemt(c.text)) c.text = naam.zonder(c.text, WEG);
       }
     }
   }
 
-  // Sollicitaties: het bedrijf houdt zijn administratie, maar zonder iets dat
-  // naar deze persoon herleidbaar is.
+  /* Sollicitaties: het bedrijf houdt zijn administratie, maar zonder iets dat
+     naar deze persoon herleidbaar is. Het antwoord zijn de namen die er stonden:
+     de bel van de werving noemt hem met diezelfde echte naam (zaakMeldingen). */
   function sollicitaties(key) {
+    const namen = new Set();
     for (const list of Object.values(db.data.applications || {})) {
       for (const a of list) if (a.key === key) {
+        namen.add(a.name);
         a.name = OP_VERZOEK; a.contact = ''; a.note = '';
         a.cv = null; a.codename = null; a.key = null;
       }
     }
+    return [...namen];
   }
 
   /* Een DM is de helft van andermans gesprek. Die ander mag zijn eigen verkeer
@@ -89,20 +98,11 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
     }
   }
 
-  /* De bel van de zaak. Daar staat na een bestelling of een cadeaukaart een
-     regel als "<codenaam> kocht ...", en die codenaam is precies waarmee dit
-     lid weer terug te vinden is. De zaak mag haar eigen administratie houden,
-     dus we halen de regel niet weg maar de PERSOON eruit. */
-  function zaakMeldingen(cn) {
-    if (!cn || !db.data.supplierNotifications) return;
-    for (const lijst of Object.values(db.data.supplierNotifications)) {
-      for (const n of lijst || []) {
-        for (const veld of ['title', 'body']) {
-          if (typeof n[veld] === 'string' && n[veld].includes(cn)) n[veld] = n[veld].split(cn).join(WEG);
-        }
-      }
-    }
-  }
+  /* De bel van de zaak. Daar staat na een bestelling of een reservering een regel
+     als "<codenaam>: vrijdag 19:15, graag bij het raam". De regel blijft, met een
+     vaste tekst; wat er over hem in stond gaat er helemaal uit. Waarom niet alleen
+     de naam, staat bij de bel zelf: ../leverancier/meldingvergeten.js. */
+  const zaakMeldingen = (cn, namen) => zaakbel.vergeet(db, { codenaam: cn, namen });
 
   /* Het contactboek tussen de pas-niveaus (kern/lid.js) is de uitzondering in
      deze reeks: puur boekhouding, twee codenamen en verder niets. Daar valt
@@ -149,12 +149,12 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
   function anonimiseer(key, cn, sessie) {
     controleerRedactie();
     reacties(key, cn);
-    sollicitaties(key);
+    const namen = sollicitaties(key);
     contactboek(cn);
     dms(cn);
     aanmeldingen(key, cn, sessie);
     cadeaukaarten(key);
-    zaakMeldingen(cn);
+    zaakMeldingen(cn, namen);
     lopendePotjes(key);   // eerst: dit MAAKT nog een uitslagrij
     speluitslagen(key);  // en dan pas anonimiseren
   }

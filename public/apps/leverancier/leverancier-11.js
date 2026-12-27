@@ -1,5 +1,10 @@
 /* de keukenhulp: live advies van het model of de regelcoach */
+    // De PR-kamer (leverancier-pr.js) gaat mee als haar kamer opnieuw wordt opgebouwd: wat iemand
+    // daar typt is nog niet verstuurd, en de cursor blijft waar hij stond.
+    const pr = el.querySelector('#prPlusWortel'), hier = document.activeElement;
     el.innerHTML = html;
+    const plek = pr && el.querySelector('#prPlusWortel');
+    if (plek){ plek.replaceWith(pr); if (pr.contains(hier)) hier.focus({ preventScroll: true }); }
     bindStation(el);
   }
 

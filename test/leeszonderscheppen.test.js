@@ -1342,3 +1342,243 @@ test('reis: uw plekken en een open dag opvragen legt geen lijst aan', () => {
   assert.equal(p.favZet(session, { naam: 'Werk', plek: { lat: 1, lng: 2 } }).ok, true); assert.deepEqual(p.favLijst(session).favorieten.map(f => f.naam), ['Werk']);
   assert.equal(D.sluit(zaak, { datum: '2027-03-10', activiteitId: 'a' }).ok, true); assert.equal(D.dichtOp(zaak, '2027-03-10', 'a').datum, '2027-03-10');
 });
+
+/* ============================================================================
+   DE MARKETINGBALIE EN WAT ZIJ LEEST (22 december 2026).
+
+   Op PostgreSQL was het marketingscherm van een zaak een 500: het las sites,
+   notities, aangiftes, post en werkruimtes, en elk daarvan legde bij de eerste
+   blik een lege bak aan zonder save(). De lokale opslag liet dat zitten, dus
+   geen enkele gewone toets zag het. Hieronder per eigenaar: alle lezers en alle
+   weigeringen op een verse opslag, en daarna een schrijver die wel landt.
+   ========================================================================== */
+const niets = (db, wat) => assert.deepEqual(db.data, {}, wat + ' schept niets');
+const schoonTekst = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+
+test('webmaker: sites, cijfers, versies, spoor en de browser lezen schept niets', () => {
+  const db = { data: {} }; let bewaard = 0;
+  const w = require('../server/kern/webmaker')({ db, save: () => { bewaard++; }, crypto: require('node:crypto'), schoon: schoonTekst, media: null });
+  assert.deepEqual(w.mijn('lid'), []);
+  assert.equal(w.haal('lid', 'x'), null);
+  for (const f of ['cijfers', 'versies', 'spoorVan', 'publiceer', 'offline']) w[f]('lid', 'x');
+  w.gids(); w.zoek('t'); w.open('taart.rtg'); w.zaakVanAdres('taart.rtg'); w.eigenaarVanAdres('taart.rtg'); w.idVanAdres('taart.rtg');
+  w.adresVanZaak('KIK'); w.siteVanZaak('KIK'); w.siteVoorHost('taart.nl'); w.webOverzicht(); w.planVeeg(); w.fotos('lid');
+  niets(db, 'elke lezer en elke weigering van de webmaker');
+  assert.equal(bewaard, 0);
+  w.verwijder('lid', 'x');
+  niets(db, 'een site verwijderen die er niet is');
+  /* Zoeken TELT met opzet (kern/webmaker-vindbaar.js), en bewaart dat dan ook. */
+  bewaard = 0; w.zoek('taart');
+  assert.equal(bewaard, 1, 'een getelde zoekopdracht wordt bewaard en blijft niet in het geheugen hangen');
+
+  /* TEGENPROEF: bouwen schrijft nog, en de lezers vinden het daarna. */
+  const uit = w.bewaar('lid', { titel: 'Taart', adres: 'taart', blokken: [] });
+  assert.equal(uit.ok, true, uit.error || '');
+  assert.equal(db.data.ledenSites.lijst.length, 1, 'de site staat echt in db.data');
+  assert.equal(w.mijn('lid').length, 1);
+  assert.ok(bewaard > 1);
+});
+
+test('webmaker: ook met een site die er AL is legt geen enkele lezer iets aan', () => {
+  /* De toets hierboven vraagt naar een site die niet bestaat, en dan komen de lezers per
+     site nooit aan de beurt. Een zaak met een nieuwe site, zonder trefwoorden, versies of
+     tellingen, is juist de gewone stand van de eerste dag; op PostgreSQL was dat een 500. */
+  const db = { data: {} };
+  const w = require('../server/kern/webmaker')({ db, save: () => {}, crypto: require('node:crypto'), schoon: schoonTekst, media: null });
+  assert.equal(w.bewaar('zaak:KIK', { titel: 'Taart', adres: 'taart', blokken: [] }).ok, true);
+  const site = w.mijn('zaak:KIK')[0], id = site.id;
+  /* Kaal: alleen de site zelf, zonder de bakken die een schrijver intussen kan hebben gemaakt. */
+  db.data.ledenSites = { lijst: db.data.ledenSites.lijst };
+  const voor = structuredClone(db.data);
+  const lezers = {
+    'eigen lijst': () => w.mijn('zaak:KIK'), 'een site openen': () => w.haal('zaak:KIK', id), cijfers: () => w.cijfers('zaak:KIK', id),
+    versies: () => w.versies('zaak:KIK', id), spoor: () => w.spoorVan('zaak:KIK', id), 'alle sites': () => w.webOverzicht(), gids: () => w.gids(),
+    beschrijving: () => w.vindbaar.van(id), verschenen: () => w.vindbaar.verschenen(id),
+    'site van de zaak': () => w.siteVanZaak('KIK'), adres: () => w.adresVanZaak('KIK'), planklok: () => w.planVeeg()
+  };
+  for (const [wat, lees] of Object.entries(lezers)) { lees(); assert.deepEqual(db.data, voor, wat + ' schept niets bij een bestaande site'); }
+  /* TEGENPROEF: elk van deze lezers kreeg de site echt te pakken, en schrijven landt nog. */
+  assert.equal(w.haal('zaak:KIK', id).id, id);
+  for (const f of ['cijfers', 'versies', 'spoorVan']) assert.equal(w[f]('zaak:KIK', id).status, undefined, f + ' bereikte de site');
+  assert.equal(w.vindbaar.zet(id, { beschrijving: 'Taart op bestelling.', trefwoorden: ['taart'] }, 'mgr').ok, true);
+  assert.equal(w.vindbaar.van(id).beschrijving, 'Taart op bestelling.');
+});
+
+test('klantenboek: het boek van een zaak zonder notities openen schept niets', () => {
+  const db = { data: {} };
+  const k = require('../server/kern/klantenboek')({ db, save: () => {}, scho: schoonTekst, ordersVanZaak: () => [],
+    boekingenVanZaak: () => [{ customerCodename: 'Rode Vos', paid: true, price: 12, at: '2026-12-01' }] });
+  assert.equal(k.klantenboek('KIK')[0].notitie, null);
+  assert.equal(k.klantNotitie('KIK', {}).status, 400);
+  niets(db, 'het klantenboek lezen');
+  assert.equal(k.klantNotitie('KIK', { codenaam: 'Rode Vos', tekst: 'Zit graag bij het raam.' }).ok, true);
+  assert.equal(k.klantenboek('KIK')[0].notitie, 'Zit graag bij het raam.', 'een notitie schrijven landt nog');
+});
+
+test('loonaangifte: teruglezen en een onbekende aangifte indienen schept geen lijst', () => {
+  const db = { data: {} }, opslag = require('../server/kern/payroll/opslag')({ db });
+  const a = require('../server/kern/payroll/aangifte').maakAangifte({ opslag, save: () => {}, nu: () => '2026-12-22T10:00:00Z' });
+  assert.deepEqual(a.vanZaak('KIK'), []);
+  assert.equal(a.haal('x'), null);
+  assert.equal(a.dienIn('x', 'Iris', 'BD-2026').status, 404);
+  niets(db, 'de aangiftelezers');
+  opslag.bak('payrollAangiftes').push({ id: 'A1', code: 'KIK', periode: '2026-11', totalen: {} });
+  assert.equal(a.vanZaak('KIK').length, 1, 'en een echte aangifte wordt gewoon gevonden');
+});
+
+test('rtmail: een lege inbox, de mappen, de gesprekken, de leidingsplek en de teams lezen schept niets', () => {
+  const db = { data: {} }, crypto = require('node:crypto'), save = () => {};
+  const rtmail = require('../server/kern/rtmail')({ db, save, crypto, integriteitSleutel: Buffer.alloc(32, 1) });
+  const vak = require('../server/kern/rtmail-vak')({ db, save, rtmail });
+  const draad = require('../server/kern/rtmail-draad')({ db, save, rtmail, vak });
+  assert.deepEqual(rtmail.postvak('kik'), []);
+  assert.deepEqual(rtmail.verzonden('kik'), []);
+  assert.equal(rtmail.ongelezen('kik'), 0);
+  assert.ok(rtmail.lees('kik', 'x').error);
+  assert.ok(rtmail.workflow('kik', 'x', {}).error);
+  assert.deepEqual(rtmail.leiding.post('kik'), []);
+  assert.equal(rtmail.leiding.ongelezen('kik'), 0);
+  assert.ok(rtmail.leiding.lees('kik', 'x').error);
+  vak.lijst('kik', {}); vak.tellingen('kik'); vak.zoek('kik', 'iets');
+  for (const f of ['verplaats', 'etiket', 'ster', 'sluimer']) vak[f]('kik', 'x', 'archief', true);
+  draad.lijst('kik'); draad.draad('kik', 'x'); draad.draadVan('kik', 'x'); draad.beantwoord('kik', 'x', { tekst: 'Dag.' });
+  const team = require('../server/kern/rtmail-team')({ db, save, crypto, rtmail, findSupplier: () => null, CODENAMES: [] });
+  const ik = { key: 'user-1', soort: 'partner', codenaam: 'Rode Vos' };
+  assert.deepEqual(team.mijn(ik).teams, []);
+  assert.equal(team.teamMet('x'), null);
+  assert.equal(team.teamOpAdres('balie@partner.rtg'), null);
+  for (const r of [team.maak(ik, {}), team.hef(ik, 'x'), team.lidZet(ik, 'x', 'user-2', 'Uil', true), team.verlaat(ik, 'x')]) assert.ok(r.error);
+  /* De concepten en de instellingen van een postvak: het tabblad Concepten van de zaak opent hier. */
+  const schrijf = require('../server/kern/rtmail-schrijf')({ db, save, crypto, rtmail, vrij: null, teamOpAdres: team.teamOpAdres });
+  assert.deepEqual([schrijf.concepten('kik@partner.rtg'), schrijf.losMaken('kik@partner.rtg', 'zaak')], [[], []]);
+  schrijf.instellingen('kik@partner.rtg');
+  for (const r of [schrijf.gooiWeg('kik@partner.rtg', 'x'), schrijf.verstuur('kik@partner.rtg', 'x'), schrijf.bewaar('kik@partner.rtg', { id: 'x', tekst: 'Dag.' })]) assert.ok(r.error);
+  niets(db, 'de lezers en weigeringen van RTMAIL');
+
+  /* TEGENPROEF: gewone post, een concept en beperkte post landen allemaal nog op hun plek. */
+  const c = schrijf.bewaar('kik@partner.rtg', { onderwerp: 'Menu', tekst: 'Dag.' });
+  assert.equal(c.ok, true, c.error || '');
+  assert.deepEqual(schrijf.concepten('kik@partner.rtg').map((x) => [x.id, x.tekst]), [[c.concept.id, 'Dag.']]);
+  assert.equal(schrijf.bewaar('kik@partner.rtg', { id: c.concept.id, tekst: 'Goedendag.' }).concept.tekst, 'Goedendag.');
+  assert.equal(schrijf.gooiWeg('kik@partner.rtg', c.concept.id).ok, true);
+  assert.deepEqual(db.data.rtmailSchrijf.concepten, [], 'weggooien haalt hem echt weg');
+  rtmail.systeemStuur('kik', 'Welkom', 'Dag.', 'systeem');
+  assert.equal(rtmail.postvak('kik').length, 1);
+  assert.equal(db.data.rtmail.berichten.length, 1);
+  const t = team.maak(ik, { naam: 'Balie' });
+  assert.equal(t.ok, true, t.error || '');
+  assert.equal(db.data.rtmailTeams.teams.length, 1, 'een team oprichten landt nog');
+  assert.equal(team.hef(ik, t.team.id).ok, true);
+  assert.deepEqual(db.data.rtmailTeams.teams, [], 'en opheffen haalt het echt weg');
+});
+
+test('werk os: een onbekende werkruimte openen schept geen werkruimtelijst', () => {
+  const db = { data: {} };
+  const { werkruimtes, werkruimtesKijk } = require('../server/kern/tenant/opslag')({ db });
+  const { ruimteVan, beheerVan, lidVan } = require('../server/bedrijf/deuren')({ kern: {}, W: werkruimtesKijk,
+    eigenVeld: (o, k) => (Object.hasOwn(o, k) ? o[k] : null), sleutels: { zoek: () => null } });
+  const req = { body: { werkruimte: 'BESTAATNIET', beheerToken: 'x', lidToken: 'x' }, session: {} };
+  assert.equal(ruimteVan(req), null);
+  for (const deur of [beheerVan, lidVan]) {
+    let status = 200;
+    deur(req, { status(n) { status = n; return this; }, json() { return this; } });
+    assert.ok(status >= 400, 'de deur weigert');
+  }
+  const KETEN = require('../server/bedrijf/zaakketen');
+  assert.deepEqual(KETEN.ruimtesVanZaak(werkruimtesKijk(), 'KIK', KETEN.zoekers({}, db)), [], 'en een zaak zonder werkruimte vindt er geen');
+  niets(db, 'een onbekende werkruimte');
+  werkruimtes().W1 = { code: 'W1' };
+  assert.deepEqual(Object.keys(db.data.werkruimtes), ['W1'], 'een werkruimte neerzetten landt nog');
+});
+
+test('werk os: elke route van de echte laag, met een code die niet bestaat, schept geen werkruimtelijst', async () => {
+  /* Hierboven krijgen de deuren hun leestoegang van de toets. Hier krijgen ze die van de
+     laag zelf (server/bedrijf/index.js), precies zoals de server hem ophangt. De
+     opslagfuncties die een route verder nog kent, doen hier niets: het gaat om db.data. */
+  const db = new Proxy({ data: {} }, { get: (doel, naam) => (naam in doel ? doel[naam] : () => undefined) }), routes = {};
+  const app = new Proxy({}, { get: () => (pad, ...h) => { if (typeof pad === 'string' && h.length) routes[pad] = h[h.length - 1]; return app; } });
+  require('../server/bedrijf')({ app, db, save: () => {}, crypto: require('node:crypto'), schoon: schoonTekst, bijeen: (werk) => werk(),
+    auth: (q, s, verder) => verder && verder() });
+  niets(db, 'de laag ophangen');
+  const paden = Object.keys(routes).filter((p) => p !== '/api/bedrijf/werkruimte/maak');
+  assert.ok(paden.length > 140, 'de laag hing echt op: ' + paden.length + ' routes');
+  const geweigerd = [];
+  for (const pad of paden) {
+    let status = 200;
+    const res = { status(n) { status = n; return this; }, json() { return this; }, set() { return this; }, setHeader() {}, end() {}, send() { return this; } };
+    await routes[pad]({ body: { werkruimte: 'WAAAAA', beheerToken: 'x', lidToken: 'x' }, query: {}, params: {}, headers: {}, session: {}, get: () => '' }, res, () => {});
+    if (status >= 400) geweigerd.push(pad);
+    niets(db, pad);
+  }
+  assert.ok(geweigerd.length > 130, 'en de deuren weigerden echt: ' + geweigerd.length);
+  await routes['/api/bedrijf/werkruimte/maak']({ body: { naam: 'Proef', idem: 'een-lange-sleutel-1' }, headers: {}, session: {}, get: () => '' },
+    { status() { return this; }, json() { return this; } }, () => {});
+  assert.equal(Object.keys(db.data.werkruimtes || {}).length, 1, 'tegenproef: een werkruimte maken landt');
+});
+
+test('onderneming en concern: zoeken naar wat er niet is schept geen lijst en geen tak', () => {
+  const crypto = require('node:crypto'), db = { data: {} };
+  const o = require('../server/kern/onderneming')({ db, save: () => {}, crypto, schoon: schoonTekst, findSupplier: () => null, beheertZaak: () => false,
+    ordersVanZaak: () => [], boekingenVanZaak: () => [], staffLijst: () => [], codenaamVan: () => 'Rode Vos', tierVan: () => 'rtg' });
+  assert.equal(o.ondernemingVind('x'), null);
+  assert.deepEqual(o.ondernemingVanEigenaar('user-1'), []);
+  assert.equal(o.ondernemingVanZaak('KIK'), null);
+  assert.ok(o.ondernemingAchterZaak('KIK'));
+  o.catalogusWensen();
+  const c = require('../server/kern/concern')({ db, save: () => {}, crypto, schoon: schoonTekst, findSupplier: () => null, vandaag: () => '2026-12-22' });
+  assert.equal(c.entiteitVind('x'), null);
+  assert.deepEqual(c.entiteitVanEigenaar('user-1'), []);
+  assert.deepEqual(c.entiteitAlle(), []);
+  niets(db, 'zoeken in ondernemingen en entiteiten');
+
+  const nieuw = o.ondernemingNieuw('user-1', { naam: 'Taart', land: 'NL', rechtsvorm: 'eenmanszaak' });
+  assert.equal(nieuw.ok, true, nieuw.error || '');
+  assert.equal(db.data.ondernemingen.length, 1, 'een onderneming aanmaken landt nog');
+  const e = c.entiteitNieuw('user-1', { naam: 'Taart BV', land: 'NL', rechtsvorm: 'bv' });
+  assert.ok(e.entiteit, e.error || '');
+  assert.equal(c.entiteitAlle().length, 1, 'en een entiteit ook');
+});
+
+/* Op een verse PostgreSQL-database gaf het scherm Facturen elke zaak en elk lid een fout tot de eerste factuur van
+   het hele huis er was, en Ondernemen in Werk OS tot de eerste betaling (tot 27 december 2026). */
+test('facturen: een lijst, een zoekactie en een weigering scheppen geen register en geen teller', async () => {
+  const db = { data: {} }, zaak = { code: 'KIK', name: 'Kikunoi', type: 'restaurant' };
+  /* Factureren gaat door de fysieke collectiepoort; deze doet na wat de echte doet: het werk op een kopie, en pas na een ja vastleggen. */
+  const LEEG = { facturen: () => [], factuurTeller: () => 0, suppliers: () => [zaak] };
+  const bewerkCollectie = async (vorm, werk) => {
+    const namen = Object.keys(vorm), bestaat = Object.fromEntries(namen.map((n) => [n, n === 'suppliers' || Object.hasOwn(db.data, n)]));
+    const w = Object.fromEntries(namen.map((n) => [n, structuredClone(db.data[n] ?? LEEG[n]())]));
+    const r = werk(w, { bestaat });
+    for (const n of namen) if (n !== 'suppliers') db.data[n] = w[n];
+    return r;
+  };
+  const f = require('../server/kern/facturatie').maakFacturatie({ db, save: () => {}, bewerkCollectie, crypto: require('node:crypto'), findSupplier: (c) => (c === 'KIK' ? zaak : null) });
+  assert.deepEqual([f.voorSupplier('KIK').verkocht, f.voorSupplier('KIK').gekocht, f.voorLid('lid-1').facturen, f.vind('f1')], [[], [], [], null]);
+  assert.match((await f.ai({ supplierCode: 'KIK' }, 'hoeveel btw is het dit jaar?')).antwoord, /0 facturen/);
+  assert.match((await f.ai({ key: 'lid-1' }, 'hoeveel facturen heb ik?')).antwoord, /0 facturen/);
+  assert.equal(f.classificeer('f1', 'lid-1', 'prive').status, 404);
+  assert.equal(f.factuurBetaald('f1', 'KIK', true).status, 404);
+  assert.ok((await f.boek({ verkoperCode: 'KIK', regels: [], totaal: 0 })).error, 'zonder bedrag komt er geen factuur');
+  niets(db, 'facturen lezen en weigeren');
+
+  const nieuw = (await f.boek({ verkoperCode: 'KIK', koper: { key: 'lid-1' }, omschrijving: 'Diner', totaal: 85 })).factuur;
+  assert.match(nieuw.nummer, /-000001$/);
+  assert.deepEqual([db.data.facturen.length, db.data.factuurTeller, f.voorSupplier('KIK').stats.omzet, f.voorLid('lid-1').telling], [1, 1, 85, 1], 'tegenproef: boeken landt');
+  assert.equal(f.factuurBetaald(nieuw.id, 'KIK', true).ok, true);
+  assert.equal(db.data.facturen[0].betaald, true, 'en afboeken gaat over de echte rij');
+});
+
+test('betaalwaarheid: een betaling opzoeken, tellen of nalopen die er niet is, schept geen kaart', async () => {
+  const db = { data: {} };
+  const w = require('../server/kern/betaalwaarheid')({ d: () => db.data, save: () => {}, crypto: require('node:crypto'), betaal: {} });
+  assert.deepEqual([w.van('BW-1'), w.vanActor('BW-1', 'lid:1')], [null, null]);
+  assert.equal(w.openstaand().aantal, 0);
+  assert.equal((await w.controleAfronden({ betalingId: 'BW-1', door: 'Kantoor', reden: 'nagekeken bij de bank' })).status, 404);
+  assert.equal((await w.ronde()).bekeken, 0);
+  niets(db, 'een betaling zoeken');
+
+  const r = w.maak({ actor: 'lid:1', idem: 'sleutel-1', centen: 1200, bronRef: 'factuur:1' });
+  assert.deepEqual(Object.keys(db.data.betaalWaarheid), [r.id], 'tegenproef: een betaling aanmaken landt');
+  assert.equal(w.van(r.id), r, 'en de lezer geeft daarna de echte rij');
+  assert.equal(w.maak({ actor: 'lid:1', idem: 'sleutel-1', centen: 1200, bronRef: 'factuur:1' }), r, 'twee keer dezelfde sleutel is een betaling');
+});

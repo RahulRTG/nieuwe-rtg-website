@@ -5,6 +5,7 @@
    (afdelingen/inzage.js) de echte naam bij een codenaam opvragen. */
 module.exports = (ctx) => {
   const { d, lijst, tel, recent, ledenGeteld, functies } = ctx;
+  const { leesbaar } = require('../ervaring/beoordelingen');
 
   /* ---------- het afdelingsregister ----------
      kpis en lijsten lezen alleen; alles defensief, want niet elke installatie
@@ -19,7 +20,7 @@ module.exports = (ctx) => {
         ['Paspoort-incidenten', tel(d().paspoortIncidenten)]
       ],
       lijsten: () => [
-        { titel: 'Laatste reviews (de buitenwereld praat)', items: lijst(d().reviews).slice(0, 8).map(r => (r.rating ? r.rating + '★ ' : '') + String(r.text || r.tekst || '').slice(0, 60)) }
+        { titel: 'Laatste reviews (de buitenwereld praat)', items: lijst(d().reviews).filter(leesbaar).slice(0, 8).map(r => (r.rating ? r.rating + '★ ' : '') + String(r.text || r.tekst || '').slice(0, 60)) }
       ] },
     hr: { naam: 'HR', icoon: 'netwerk', missie: 'Het beste team vinden, houden en laten groeien.',
       kpis: () => [

@@ -233,7 +233,13 @@ if (process.argv[2] === KIND) {
     const r = kind(map, 'goed');
     assert.equal(r.klaar, true); assert.deepEqual(r.gelezen.boekingen, [REF]);
   });
+  test('SQLite-bron: alleen het lokale certificaat is nog een verse map; met iets ernaast niet meer', t => {
+    const map = plek(t); fs.mkdirSync(path.join(map, 'tls', 'ca'), { recursive: true });
+    const r = kind(map, 'goed'); assert.equal(r.klaar, true);
+  });
   const bronnen = {
+    'tls-met-iets-ernaast': map => { fs.mkdirSync(path.join(map, 'tls')); fs.writeFileSync(path.join(map, 'rtg.db'), 'x'); },
+    'tls-is-bestand': map => fs.writeFileSync(path.join(map, 'tls'), 'x'),
     snapshot: map => fs.writeFileSync(path.join(map, 'db.json'), JSON.stringify({ boekingen: [{ ref: REF }] })),
     backup: map => {
       const dir = path.join(map, 'backups', '2026-12-01'); fs.mkdirSync(dir, { recursive: true });

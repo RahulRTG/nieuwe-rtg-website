@@ -15,6 +15,7 @@
 'use strict';
 const https = require('https');
 const http = require('http');
+const beleid = require('./tls-beleid'); // extern profiel, net als ./http.js
 
 function stroom(opties, opRegel) {
   return new Promise((resolve, reject) => {
@@ -23,8 +24,9 @@ function stroom(opties, opRegel) {
     const data = Buffer.from(JSON.stringify(opties.json));
     const headers = Object.assign({ 'content-type': 'application/json', accept: 'text/event-stream' },
       opties.headers, { 'content-length': data.length });
-    const req = mod.request({ method: 'POST', hostname: u.hostname, port: u.port || undefined,
+    const req = mod.request({ ...(mod === https ? beleid.extern() : {}), method: 'POST', hostname: u.hostname, port: u.port || undefined,
       path: u.pathname + u.search, headers }, (res) => {
+      beleid.meldKlassiek(u.hostname, res.socket);
       res.setEncoding('utf8');
       const ok = res.statusCode >= 200 && res.statusCode < 300;
       let rest = '', alles = '';

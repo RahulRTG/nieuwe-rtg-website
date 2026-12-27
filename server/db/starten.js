@@ -44,7 +44,9 @@ module.exports = ({ save }) => {
         // mislukte commit/herlezing wist de SQLite-eigenaar ook deze werkkopie.
         const vers = seed();
         db.data = vers;
-        save();
+        // Een reserveserver (trio) mag nog niet schrijven, maar zonder deze eerste
+        // commit start op een lege plek geen enkele server. De aanleg is exclusief.
+        if (db.writable) save(); else sqlite.saveSqlite();
         return vers;
       });
     } else if (STORE === 'geheugen') {

@@ -117,14 +117,14 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 52,
+    "bestanden": 53,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 26,
+      "TLS-client": 27,
       "TLS-server": 6,
       "Web Push": 2,
       "WebAuthn": 9,
@@ -636,6 +636,9 @@
       "fase": "gepland",
       "actie": "Hybride staat voorop en een klassieke lijn komt per host in het log; de dienst bepaalt of hij het kan. Wat jaren geheim moet blijven, hoort niet naar een dienst die het niet kan.",
       "bestanden": {
+        "server/lib/http-stroom.js": {
+          "TLS-client": 1
+        },
         "server/lib/http.js": {
           "TLS-client": 2
         },

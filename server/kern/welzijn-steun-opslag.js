@@ -9,8 +9,9 @@ const dag = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
 const rev = s => s.p.steun === undefined ? 'leeg' : s.p.steun?.revisie;
 const crev = s => s.p.steun === undefined ? 'leeg' : s.p.steun?.consentRevisie;
 const leeg = () => ({ regels: [], import: null, bewijzen: [] });
+// Ook voor het hersleutelen (scripts/lib/opslagsleutel-rijen.js): zonder context gaat er niets open.
+const context = (s, vak) => DOEL + '|' + JSON.stringify([s.g.id, s.g.code, s.p.id, s.p.at, vak]);
 module.exports = kluis => {
-  const context = (s, vak) => DOEL + '|' + JSON.stringify([s.g.id, s.g.code, s.p.id, s.p.at, vak]);
   function envelop(s) {
     const v = s.p.steun;
     if (v === undefined) return null;
@@ -52,4 +53,4 @@ module.exports = kluis => {
   }
   return { consent, inhoud, encode };
 };
-module.exports.contract = { DOEL, MAX, WOORDEN, id, dag, rev, crev };
+module.exports.contract = { DOEL, MAX, WOORDEN, id, dag, rev, crev, context };

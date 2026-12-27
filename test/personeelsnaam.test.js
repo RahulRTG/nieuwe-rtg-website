@@ -239,7 +239,7 @@ test('5. een nieuwe sleutel neemt de namen mee, en van de oude waarde blijft nie
   assert.equal(oud.filter(blob => treffers(dir, blob)).length, 0, 'de waarden op de oude sleutel staan niet meer in het bestand');
   const ring = fs.readFileSync(path.join(dir, 'vault.ring'), 'utf8').trim().split('\n').join(',');
   assert.match(node(['scripts/kluisbeheer.js', '--roteer'], dir, { RTG_VAULT_RING: ring }).stdout,
-    /LET OP: RTG_VAULT_RING staat in de omgeving en gaat voor dat bestand/, 'anders opent de volgende start de namen niet');
+    /RTG_VAULT_RING staat in de omgeving en gaat voor het bestand/, 'anders opent de volgende start de namen niet');
 });
 
 test('6. een crash tussen de rij en zijn zegel laat geen medewerker zonder naam achter', () => {

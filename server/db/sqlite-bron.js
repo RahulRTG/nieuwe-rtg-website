@@ -12,6 +12,10 @@ function fout(oorzaak) {
   return Object.assign(new Error('SQLite-bron vereist herstel; niet geladen of opnieuw gezaaid: ' +
     oorzaak.message), { code: 'SQLITE_BRON_HERSTEL_NODIG', cause: oorzaak });
 }
+/* Het certificaat voor lokale https (server/lokaal-tls.js) ligt er al voordat de
+   eerste werker zijn opslag opent. Het bevat geen gegevens van de app, dus een map
+   met alleen dat is nog steeds vers. Elke andere naam blijft een reden te stoppen. */
+const eigenTls = naam => naam === 'tls' && !!bestandsstand(path.join(DATA_DIR, naam))?.isDirectory();
 function onderzoek() {
   const map = bestandsstand(DATA_DIR);
   if (!map) return { vers: true };
@@ -23,7 +27,7 @@ function onderzoek() {
     if (!store.isFile() || store.size === 0) throw new Error('Bestaande store is leeg of geen gewoon bestand.');
     return { vers: false };
   }
-  if (namen.length) throw new Error('Store ontbreekt naast bestaande opslaginhoud.');
+  if (namen.some(naam => !eigenTls(naam))) throw new Error('Store ontbreekt naast bestaande opslaginhoud.');
   return { vers: true };
 }
 function open() {
@@ -35,7 +39,7 @@ function open() {
     // overnemen. Bij een fout blijft dit bestand juist als herstelgrens staan.
     const fd = fs.openSync(bestand, 'wx', 0o600);
     fs.closeSync(fd);
-    if (fs.readdirSync(DATA_DIR).some(naam => naam !== 'store.db'))
+    if (fs.readdirSync(DATA_DIR).some(naam => naam !== 'store.db' && !eigenTls(naam)))
       throw new Error('Andere opslaginhoud verscheen tijdens initialisatie.');
   }
   const { DatabaseSync } = require('node:sqlite');

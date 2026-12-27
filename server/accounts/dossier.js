@@ -47,11 +47,7 @@ function maakDossier(getUserById) {
     return bewaarMemberState(userId, obj);
   }
   function bewaarMemberState(userId, obj, vergunning) {
-    // Wat geen sleutel opent, las de aanroeper als leeg. Bewaren zou dat lege dossier het enige maken.
-    const er = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
-    if (er?.member_state != null && gebonden.lees('member_state', er) == null)
-      throw Object.assign(new Error('Het ledendossier gaat met geen sleutel open en is niet overschreven.'),
-        { code: 'DOSSIER_ONLEESBAAR', status: 503 });
+    // Streng: wat geen sleutel opent las de aanroeper als leeg, en dat mag het dossier niet vervangen.
     const vorige = getMemberState(userId, { streng: true });
     if (vergunning !== CONTINUITY && !require('node:util').isDeepStrictEqual(
       vorige?.interface?.continuityIntents, obj?.interface?.continuityIntents))

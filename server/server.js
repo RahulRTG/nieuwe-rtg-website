@@ -346,8 +346,7 @@ const { logInlog, securityLogKeten } =
    twee verschillende opslagplekken, en die zijn er niet.
 
    Deze instantie bestaat voor het LEZEN: het kantoor vraagt het hele spoor op,
-   een lid alleen zijn eigen regels. Zij krijgt daarom geen sleutel voor de
-   afdruk; die heeft alleen de schrijver nodig. Zie ./lib/handelingsspoor.js. */
+   een lid alleen zijn eigen regels, zonder sleutel voor de afdruk. Zie ./lib/handelingsspoor.js. */
 const handelingsspoor = require('./lib/handelingsspoor')({ db, save });
 
 /* DE ANKERDIENST: het ene getal dat naar buiten moet.
@@ -1635,7 +1634,7 @@ require('./opzet/kernlaag7')(kern, hulp);
 require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop daar waarom dat NA alle Object.assign moet
 
 /* JSON/SQLite/geheugen geladen: oude kale codes (Salon, Samen, boarding,
-   WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen met een mens eraan weg vóór verkeer; lokaal synchroon of niet starten. */
+   WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen op naam weg vóór verkeer; lokaal synchroon of niet starten. */
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
 const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ db, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });

@@ -41,9 +41,9 @@ test('2. met een van beide sleutels, of buiten productie, werkt hij', async () =
     await met(env, async () => assert.deepEqual(await maak({ crypto }).voor({ actor: 'user-1', bron: '192.0.2.7' }), { ok: true, gedeeld: false }));
 });
 
-test('3. de afdrukken in Redis zijn niet na te rekenen met wat in de broncode staat', {
-  skip: vereist('redis-server', spawnSync('sh', ['-c', 'command -v redis-server']).status === 0, 'redis-server is niet geinstalleerd')
-}, async (t) => {
+test('3. de afdrukken in Redis zijn niet na te rekenen met wat in de broncode staat', async (t) => {
+  // Zonder redis-server is dit geen overgeslagen maar een gezakte toets: het bewijs gaat over een echte Redis.
+  vereist('redis-server', spawnSync('sh', ['-c', 'command -v redis-server']).status === 0, 'redis-server is niet geinstalleerd', { RTG_EIS_INFRA: 'redis-server' });
   const poort = await vrijePoort(), url = 'redis://127.0.0.1:' + poort;
   const kind = spawn('redis-server', ['--bind', '127.0.0.1', '--port', String(poort), '--save', '', '--appendonly', 'no'], { stdio: ['ignore', 'pipe', 'ignore'] });
   t.after(() => kind.kill('SIGKILL'));

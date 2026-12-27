@@ -155,5 +155,7 @@ module.exports = [
   { bestand: 'server/kern/rtc/relaystand.js',
     reden: 'de klok die elke vier minuten de echte TURN-relayproef draait, zodat de relaystand een vers bewijs heeft. Het is een gezondheidsmeting en geen functie: uitzetten opent niets maar laat het bewijs na tien minuten verlopen, en dan staat bellen fail-closed DICHT (dezelfde redenering als de gezondheidscontrole in kern/platformregister/bediening.js). Hij start alleen met een TURN_URL, de timer is unref, en de echte uitknop voor bellen is RTG_RTC_UIT=1, die ELKE laag dichtzet' },
   { bestand: 'server/kern/rtc/turnclient.js',
-    reden: 'geen luisteraar maar een CLIENT: dgram.createSocket en net/tls.connect openen alleen een UITGAANDE verbinding naar de eigen coturn tijdens een relayproef, en sluiten die in de finally van relayproef.js. Er wordt op geen enkele poort geluisterd en niemand van buiten kan hier iets in gang zetten' }
+    reden: 'geen luisteraar maar een CLIENT: dgram.createSocket en net/tls.connect openen alleen een UITGAANDE verbinding naar de eigen coturn tijdens een relayproef, en sluiten die in de finally van relayproef.js. Er wordt op geen enkele poort geluisterd en niemand van buiten kan hier iets in gang zetten' },
+  { bestand: 'server/kern/auditboek/ankersink.js',
+    reden: 'geen terugkerend werk maar de stiltebewaker van EEN uitgaande lijstvraag: hij breekt af als de anker-sink lang niets stuurt en stopt in de finally van diezelfde vraag. Er begint niets uit zichzelf; wie ankert of het boek nakijkt (scripts/auditboek.js), roept hem aan' },
 ];

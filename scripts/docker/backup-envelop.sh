@@ -41,9 +41,11 @@
 # en geen GCM, omdat OpenSSL 3.5 een symmetrische CMS-sleutel alleen op de
 # opdrachtregel aanneemt, en een geheim op de opdrachtregel staat in de
 # proceslijst en in elk execve-auditspoor. Zo komt het geheim uit een bestand
-# op tmpfs. De echtheid van elke byte komt van laag 1 (AES-256-GCM) en van het
-# ondertekende manifest, dat wordt gecontroleerd VOOR er iets wordt
-# ontsleuteld. OpenSSL 3.6 kent ML-KEM rechtstreeks in CMS (RFC 9629); is die
+# op tmpfs. De echtheid van elke byte komt van het ondertekende manifest: elk
+# deel gaat eerst naar een eigen kopie, die kopie wordt tegen de gekeurde lijst
+# gehouden, en alleen daaruit wordt ontsleuteld. Laag 1 (AES-256-GCM) ziet
+# beschadiging, maar zegt niet wie de afzender is: verzegelen kan iedereen die
+# het publieke certificaat heeft. OpenSSL 3.6 kent ML-KEM rechtstreeks in CMS (RFC 9629); is die
 # lijn gevalideerd, dan wordt dat een nieuwe envelop naast deze.
 #
 # WENDBAARHEID. De naam van de envelop en van elk algoritme staat IN de
@@ -213,8 +215,8 @@ envelop_stempel_seconden() {
 #   sleutels van minstens 256 bits, dus het getal verraadt er niets van. Het laat
 #   wel zien of een herstel op dezelfde sleutels terugkomt, VOOR er iets wordt
 #   aangeraakt. Een ring krijgt een getal per regel: hij mag na een rotatie
-#   langer zijn geworden, maar geen sleutel zijn kwijtgeraakt. Van waarden uit
-#   .env komt er nooit een getal; daar kan een mens iets raadbaars hebben ingevuld.
+#   langer zijn geworden, maar geen sleutel zijn kwijtgeraakt. De sleutels uit
+#   env.productie staan hier niet bij; die doet envelop_omgevingssleutels.
 envelop_sleutelbestanden() {
   for sb_f in "$1"/*.key "$1"/*.ring; do
     [ -e "$sb_f" ] || continue
@@ -237,6 +239,57 @@ envelop_sleutelbestanden() {
         { printf 'rtg-sleutelbestand-v1 %s\n' "$sb_naam"; cat "$sb_f"; } | sha256sum | cut -c1-64 ;;
     esac
   done
+}
+
+# envelop_omgevingssleutels BESTAND -> regels "omgevingssleutel=<soort> <controlegetal>"
+#   Hetzelfde voor de sleutels die in productie uit env.productie komen: de
+#   opslagsleutel (RTG_ENC), de kluissleutel (RTG_VAULT), allebei met hun ring, en
+#   RTG_SECRET. Het getal is HMAC-SHA-256 onder de sleutel zelf over een vast
+#   label en een byte 01. OpenSSL leest een HMAC-sleutel alleen van de
+#   opdrachtregel, en daar hoort hij niet; HKDF-Expand (RFC 5869) van een blok is
+#   precies die HMAC en leest hem wel uit een bestand. server/lib/sleutelbestand.js
+#   rekent dezelfde getallen uit, en test/backupketen.test.js houdt de twee gelijk.
+#   De sleutel is die waar de app mee werkt: 64 hextekens, of anders de SHA-256
+#   van de tekst. Van iets korters dan 32 tekens komt er geen getal: dat is te
+#   raden, en dit stuk ligt open. Een sleutel en zijn ring delen een soort, want
+#   na een wissel verhuist de oude sleutel van de ene naar de andere.
+envelop_omgevingssleutels() {
+  awk '
+    function kaal(t) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", t); return t }
+    { t = kaal($0); if (t == "" || t ~ /^#/) next
+      if (t ~ /^export /) t = kaal(substr(t, 8))
+      i = index(t, "="); if (i < 2) next
+      n = kaal(substr(t, 1, i - 1)); w = kaal(substr(t, i + 1)); l = length(w)
+      if (l > 1 && ((w ~ /^".*"$/) || (w ~ /^\047.*\047$/))) w = substr(w, 2, l - 2)
+      waarde[n] = w }
+    END {
+      print "RTG_ENC " waarde["RTG_ENC_KEY"]; print "RTG_VAULT " waarde["RTG_VAULT_KEY"]; print "RTG_SECRET " waarde["RTG_SECRET_KEY"]
+      m = split(waarde["RTG_ENC_RING"], d, ","); for (i = 1; i <= m; i++) print "RTG_ENC " kaal(d[i])
+      m = split(waarde["RTG_VAULT_RING"], d, ","); for (i = 1; i <= m; i++) print "RTG_VAULT " kaal(d[i])
+    }' "$1" > "$ENVELOP_WERK/omgeving.lijst" || return 1
+  os_rc=0
+  while IFS=' ' read -r os_soort os_waarde; do
+    [ -n "$os_waarde" ] || continue
+    if [ "${#os_waarde}" -lt 32 ]; then printf 'omgevingssleutel=%s te-kort\n' "$os_soort"; continue; fi
+    # printf is van de shell zelf: de waarde komt in geen enkele proceslijst.
+    if printf '%s\n' "$os_waarde" | grep -Eqx '[0-9a-fA-F]{64}'; then printf '%s\n' "$os_waarde"
+    else printf '%s' "$os_waarde" | sha256sum | cut -c1-64; fi > "$ENVELOP_WERK/omgeving.hex"
+    os_uit="$(openssl pkeyutl -kdf HKDF -kdflen 32 -pkeyopt md:SHA256 -pkeyopt mode:EXPAND_ONLY \
+      -pkeyopt_passin "hexkey:file:$ENVELOP_WERK/omgeving.hex" -pkeyopt "info:rtg-omgevingssleutel-v1 $os_soort" 2>/dev/null |
+      od -An -v -tx1 | tr -d ' \n')"
+    envelop_is_hex64 "$os_uit" || { os_rc=1; break; }
+    printf 'omgevingssleutel=%s %s\n' "$os_soort" "$os_uit"
+  done < "$ENVELOP_WERK/omgeving.lijst" > "$ENVELOP_WERK/omgeving.uit"
+  envelop_wis "$ENVELOP_WERK/omgeving.lijst" "$ENVELOP_WERK/omgeving.hex"
+  [ "$os_rc" -eq 0 ] || return 1
+  sort -u "$ENVELOP_WERK/omgeving.uit"
+}
+
+# envelop_omgeving_veld BESTAND: die regels uit een bewijsstuk of manifest als een
+# waarde "<soort>:<getal>,...", of "-" als er geen vergelijkbaar getal in staat.
+envelop_omgeving_veld() {
+  ov_uit="$(sed -n 's/^omgevingssleutel=\([A-Z_]*\) \([0-9a-f]\{64\}\)$/\1:\2/p' "$1" | tr '\n' ',')"
+  printf '%s\n' "${ov_uit%,}" | sed 's/^$/-/'
 }
 
 # envelop_regels_missen NODIG AANWEZIG: de regels van NODIG die niet letterlijk
@@ -371,25 +424,33 @@ envelop_publiceer() {
   mv "$ep_map/.$ep_naam.kem.tmp" "$1.kem"
 }
 
-# envelop_open_delen BASIS AANTAL KLASSIEK_PRIVE KEM_PRIVE UIT [WACHTZINBESTAND]
+# envelop_open_delen BASIS AANTAL KLASSIEK_PRIVE KEM_PRIVE UIT [WACHTZINBESTAND [LIJST NAAM]]
+#   LIJST is de gekeurde controlesomlijst (envelop_controleer_set of
+#   envelop_controleer_sleutelset) en NAAM hoe BASIS daarin heet. Tussen het keuren
+#   en het openen typen de houders hun wachtzin, en al die tijd kan een ander op
+#   de opslag schrijven. Daarom gaat de kapsel en elk deel eerst naar een eigen
+#   kopie naast UIT; past die niet bij LIJST, dan stopt het voor er iets opengaat.
+#   Zonder LIJST is er niets ondertekend om tegen te houden (een laag van een
+#   sleutelpakket; daar telt het ID van de sleutel die eruit komt).
 #   Per deel gaat laag 2 in een pijp naar laag 1. Een verkeerde sleutel of een
 #   gewijzigde byte eindigt bij laag 1: AES-256-GCM geeft geen klaartekst vrij
 #   die niet klopt (gemeten: nul bytes). Een deel komt pas bij UIT nadat het is
 #   goedgekeurd. Geeft 1 terug en laat geen UIT achter als het niet lukt.
 envelop_open_delen() {
   eo_basis="$1"; eo_aantal="$2"; eo_klassiek="$3"; eo_pq="$4"; eo_uit="$5"
-  eo_pass="$(envelop_passin "${6:-}")"
-  [ -r "$eo_basis.kem" ] || return 1
-  [ "$(envelop_bytes "$eo_basis.kem")" -eq "$ENVELOP_KEM_BYTES" ] || return 1
-  openssl pkeyutl -decap -inkey "$eo_pq" -passin "$eo_pass" -in "$eo_basis.kem" \
-    -secret "$ENVELOP_WERK/geheim.bin" 2>/dev/null || return 1
-  envelop_geheim_hex || { envelop_wis "$ENVELOP_WERK/geheim.bin" "$ENVELOP_WERK/geheim.hex"; return 1; }
+  eo_pass="$(envelop_passin "${6:-}")"; eo_lijst="${7:-}"; eo_naam="${8:-}"; ENVELOP_REDEN=''
+  envelop_open_bron kem || return 1
+  if [ "$(envelop_bytes "$eo_bron")" -ne "$ENVELOP_KEM_BYTES" ] ||
+     ! openssl pkeyutl -decap -inkey "$eo_pq" -passin "$eo_pass" -in "$eo_bron" -secret "$ENVELOP_WERK/geheim.bin" 2>/dev/null; then
+    rm -f "$eo_uit.bron"; return 1
+  fi
+  envelop_geheim_hex || { envelop_wis "$ENVELOP_WERK/geheim.bin" "$ENVELOP_WERK/geheim.hex"; rm -f "$eo_uit.bron"; return 1; }
   eo_i=1; eo_rc=0
   true > "$eo_uit" || eo_rc=1
   while [ "$eo_rc" -eq 0 ] && [ "$eo_i" -le "$eo_aantal" ]; do
-    eo_deel="$eo_basis.$(printf '%04d' "$eo_i")"
+    envelop_open_bron "$(printf '%04d' "$eo_i")" || { eo_rc=1; break; }
     if openssl enc -d -aes-256-ctr -pbkdf2 -iter "$ENVELOP_ITER" -md sha256 \
-         -pass "file:$ENVELOP_WERK/geheim.hex" -in "$eo_deel" 2>/dev/null |
+         -pass "file:$ENVELOP_WERK/geheim.hex" -in "$eo_bron" 2>/dev/null |
        openssl cms -decrypt -binary -inform DER -inkey "$eo_klassiek" -passin "$eo_pass" \
          -out "$eo_uit.deel" 2>/dev/null; then
       cat "$eo_uit.deel" >> "$eo_uit" || eo_rc=1
@@ -400,9 +461,20 @@ envelop_open_delen() {
     eo_i=$((eo_i + 1))
   done
   envelop_wis "$ENVELOP_WERK/geheim.hex"
-  rm -f "$eo_uit.deel"
+  rm -f "$eo_uit.deel" "$eo_uit.bron"
   if [ "$eo_rc" -ne 0 ]; then rm -f "$eo_uit"; return 1; fi
   return 0
+}
+# Zet eo_bron: het bestand waaruit envelop_open_delen ontsleutelt.
+envelop_open_bron() {
+  eo_bron="$eo_basis.$1"
+  [ -r "$eo_bron" ] || { ENVELOP_REDEN="$(basename "$eo_bron") ontbreekt"; return 1; }
+  [ -n "$eo_lijst" ] || return 0
+  cat "$eo_bron" > "$eo_uit.bron" || { ENVELOP_REDEN="$(basename "$eo_bron") is niet te kopieren naar de werkmap"; rm -f "$eo_uit.bron"; return 1; }
+  eo_bron="$eo_uit.bron"
+  if ! grep -qxF -- "$(envelop_sha256 "$eo_bron")  $eo_naam.$1" "$eo_lijst"; then
+    ENVELOP_REDEN="$eo_naam.$1 is veranderd nadat de set was gekeurd"; rm -f "$eo_uit.bron"; return 1
+  fi
 }
 
 # Twee handtekeningstelsels, elk klassiek EN post-quantum:
@@ -595,6 +667,21 @@ envelop_stuk_echt() {
   return 0
 }
 
+# envelop_eigen_kopie STUK LIJST
+#   Een ondertekend stuk met zijn twee handtekeningen (en een LIJST die erbij
+#   hoort, of niets) naar de werkmap. Wat daar wordt gekeurd is wat daarna wordt
+#   gebruikt; een verwisseling op de opslag doet er dan niet meer toe. head: een
+#   te groot bestand mag het werkgeheugen niet vullen; afgekapt klopt het nergens.
+#   Zet ENVELOP_KOPIE.
+envelop_eigen_kopie() {
+  ENVELOP_KOPIE="$ENVELOP_WERK/gekeurd"
+  mkdir -p "$ENVELOP_KOPIE" || return 1
+  for ek_f in "$1" "$1.sig.ed25519" "$1.sig.mldsa87" ${2:+"$2"}; do
+    rm -f "$ENVELOP_KOPIE/$(basename "$ek_f")"
+    [ ! -r "$ek_f" ] || head -c 16777217 "$ek_f" > "$ENVELOP_KOPIE/$(basename "$ek_f")" || return 1
+  done
+}
+
 # envelop_sleutelmap_uit_tar TAR DOELMAP
 #   Elke set draagt een momentopname van de sleutelmap mee, zodat hij jaren
 #   later nog te controleren is. Die momentopname is op dit punt nog NIET
@@ -602,6 +689,13 @@ envelop_stuk_echt() {
 #   de toets aan de wortel-ID's (envelop_register_vertrouwd).
 envelop_sleutelmap_uit_tar() {
   [ -r "$1" ] || return 1
+  # Eerst een eigen kopie: hieronder wordt de tar drie keer gelezen.
+  sm_rc=0
+  head -c 16777217 "$1" > "$ENVELOP_WERK/sleutelmap.tar" && envelop_sleutelmap_uit_tar_ "$ENVELOP_WERK/sleutelmap.tar" "$2" || sm_rc=1
+  rm -f "$ENVELOP_WERK/sleutelmap.tar"
+  return "$sm_rc"
+}
+envelop_sleutelmap_uit_tar_() {
   [ "$(envelop_bytes "$1")" -le 16777216 ] || return 1
   if tar -tf "$1" | grep -Evqx '(sleutelregister(\.sig\.(ed25519|slhdsa256s))?|wortel\.(ed25519|slhdsa256s)\.pub|sleutels/|pakketten/|sleutels/[0-9a-f]{64}\.pub|pakketten/[0-9a-f]{64}/|pakketten/[0-9a-f]{64}/(pakket|deel-[0-9-]+\.pq\.(0001|kem)))'; then return 1; fi
   if tar -tvf "$1" | grep -Evq '^[-d]'; then return 1; fi
@@ -690,7 +784,9 @@ envelop_som_klopt() {
 #   gedaan: handtekeningen, register, manifest, de controlesomlijst en (bij
 #   "volledig") elke byte van elk bestand. MAP is /backups of een off-site
 #   setmap; de indeling daaronder is dezelfde. Vraagt een vertrouwd register
-#   (envelop_register_vertrouwd). Zet de reden in ENVELOP_REDEN.
+#   (envelop_register_vertrouwd). Zet de reden in ENVELOP_REDEN, en in
+#   ENVELOP_MANIFEST en ENVELOP_LIJST de eigen kopie van wat is goedgekeurd. Wie
+#   daarna een veld leest of een deel opent, doet dat daarmee en niet met MAP.
 envelop_controleer_set() {
   ec_map="$1"; ec_s="$2"; ec_diepte="${3:-volledig}"
   ec_m="$ec_map/$ec_s.manifest"; ec_som="$ec_map/$ec_s.sha256"
@@ -701,6 +797,8 @@ envelop_controleer_set() {
     if [ -e "$ec_map/postgres/$ec_s.dump.cms" ]; then ENVELOP_REDEN="$ENVELOP_REDEN; hij is alleen klassiek versleuteld en of hij echt is valt niet vast te stellen"; fi
     return 1
   fi
+  envelop_eigen_kopie "$ec_m" "$ec_som" || { ENVELOP_REDEN="het manifest van $ec_s is niet te kopieren naar de werkmap"; return 1; }
+  ec_m="$ENVELOP_KOPIE/$ec_s.manifest"; ec_som="$ENVELOP_KOPIE/$ec_s.sha256"
   envelop_manifest_echt "$ec_m" "$ENVELOP_MANIFEST_KOP" "$ec_s" || return 1
   if [ ! -r "$ec_som" ]; then ENVELOP_REDEN="de controlesomlijst van $ec_s ontbreekt"; return 1; fi
   if [ "$(envelop_sha256 "$ec_som")" != "$(envelop_veld "$ec_m" sha256-lijst)" ]; then
@@ -724,12 +822,13 @@ envelop_controleer_set() {
   envelop_delen_compleet "$ec_som" "app/$ec_s\.tar\.gz\.pq" "$ec_app" 0 || { ENVELOP_REDEN="het app-archief van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
   envelop_delen_compleet "$ec_som" "geld/$ec_s\.json\.pq" "$ec_geld" 0 || { ENVELOP_REDEN="de geldstand van $ec_s is niet compleet in de ondertekende lijst"; return 1; }
   if [ "$ec_diepte" = volledig ]; then
-    envelop_som_klopt "$ec_map" "$ec_s.sha256" || return 1
+    envelop_som_klopt "$ec_map" "$ec_som" || return 1
   else
     while read -r ec_hash ec_pad; do
       if [ -z "$ec_hash" ] || [ ! -f "$ec_map/$ec_pad" ]; then ENVELOP_REDEN="bestand $ec_pad van $ec_s ontbreekt"; return 1; fi
     done < "$ec_som"
   fi
+  ENVELOP_MANIFEST="$ec_m"; ENVELOP_LIJST="$ec_som"
   ENVELOP_DB_DELEN="$ec_db"; ENVELOP_APP_DELEN="$ec_app"
   ENVELOP_GELD_DELEN="$ec_geld"; ENVELOP_GELD_GENESIS="$ec_genesis"; ENVELOP_GELD_SLEUTEL="$ec_gsleutel"
   return 0
@@ -737,10 +836,13 @@ envelop_controleer_set() {
 
 # envelop_controleer_sleutelset MAP
 #   Een sleutelset (backup.sh, RTG_BACKUP_SLEUTELSET) zonder hem te openen:
-#   handtekeningen, register en elke byte. Zet ENVELOP_SLEUTELSET_DELEN.
+#   handtekeningen, register en elke byte. Zet ENVELOP_SLEUTELSET_DELEN en
+#   ENVELOP_SLEUTELSET_MANIFEST (de eigen kopie die is goedgekeurd).
 envelop_controleer_sleutelset() {
   cs_m="$1/sleutelset.manifest"; ENVELOP_REDEN=''
   if [ ! -r "$cs_m" ]; then ENVELOP_REDEN="$1 bevat geen sleutelset.manifest"; return 1; fi
+  envelop_eigen_kopie "$cs_m" || { ENVELOP_REDEN="sleutelset.manifest is niet te kopieren naar de werkmap"; return 1; }
+  cs_m="$ENVELOP_KOPIE/sleutelset.manifest"
   envelop_register_laad "$1/sleutelmap.tar" || return 1
   envelop_stuk_vorm "$cs_m" "$ENVELOP_SLEUTELSET_KOP" || { ENVELOP_REDEN="sleutelset.manifest heeft een onbekende vorm"; return 1; }
   ENVELOP_SLEUTELSET_STEMPEL="$(envelop_veld "$cs_m" stempel)" || ENVELOP_SLEUTELSET_STEMPEL=''
@@ -754,7 +856,7 @@ envelop_controleer_sleutelset() {
     ENVELOP_REDEN="sleutelset.manifest noemt niet precies de bestanden van een sleutelset"; return 1
   fi
   envelop_som_klopt "$1" "$ENVELOP_WERK/sleutelset.lijst" || return 1
-  ENVELOP_SLEUTELSET_DELEN="$cs_n"
+  ENVELOP_SLEUTELSET_DELEN="$cs_n"; ENVELOP_SLEUTELSET_MANIFEST="$cs_m"
 }
 
 # envelop_sleutelset_uitpakken MAP KLASSIEK_PRIVE KEM_PRIVE WACHTZINBESTAND UITMAP
@@ -762,8 +864,8 @@ envelop_controleer_sleutelset() {
 #   de datamap) en server/ (de geheimen van de server) en hoort op tmpfs of op
 #   de nieuwe server zelf.
 envelop_sleutelset_uitpakken() {
-  if ! envelop_open_delen "$1/sleutelset.pq" "$ENVELOP_SLEUTELSET_DELEN" "$2" "$3" "$ENVELOP_WERK/sleutelset.tar" "$4"; then
-    ENVELOP_REDEN="de sleutelset gaat niet open met deze sleutels"; return 1
+  if ! envelop_open_delen "$1/sleutelset.pq" "$ENVELOP_SLEUTELSET_DELEN" "$2" "$3" "$ENVELOP_WERK/sleutelset.tar" "$4" "$ENVELOP_WERK/sleutelset.lijst" sleutelset.pq; then
+    ENVELOP_REDEN="de sleutelset gaat niet open${ENVELOP_REDEN:+: }${ENVELOP_REDEN:- met deze sleutels}"; return 1
   fi
   su_rc=0
   if tar -tf "$ENVELOP_WERK/sleutelset.tar" | grep -Evqx '(app|server)/([A-Za-z0-9_][A-Za-z0-9._-]*)?' ||
@@ -801,16 +903,25 @@ envelop_uitvoering() {
   eu_map="$1/uitvoeringen"; eu_soort="$2"
   eu_tekst="$(envelop_tekst "$5")"
   mkdir -p "$eu_map" 2>/dev/null || return 1
-  eu_tijd="$(envelop_nu)"
+  eu_tijd="$(envelop_nu)"; eu_klok="$eu_tijd"
   eu_vorige_naam="$(find "$eu_map" -maxdepth 1 -type f -name '*.uitvoering' | sort | tail -n 1)"
   eu_vorige="$ENVELOP_GEEN_VORIGE"
-  if [ -n "$eu_vorige_naam" ]; then eu_vorige="$(envelop_sha256 "$eu_vorige_naam")" || return 1; fi
   eu_n=0
-  while [ -e "$eu_map/$eu_tijd-$(printf '%03d' "$eu_n")-$eu_soort.uitvoering" ]; do eu_n=$((eu_n + 1)); done
+  if [ -n "$eu_vorige_naam" ]; then
+    eu_vorige="$(envelop_sha256 "$eu_vorige_naam")" || return 1
+    # De keten staat op volgorde van naam. Een klok die is teruggezet zou dit stuk
+    # voor zijn voorganger zetten en de keten breken; de voorganger is de ondergrens.
+    eu_vn="$(basename "$eu_vorige_naam")"; eu_vt="${eu_vn%%-*}"; eu_vn="${eu_vn#*-}"; eu_vn="${eu_vn%%-*}"
+    if ! envelop_voor "$eu_vt" "$eu_tijd"; then
+      if [ "$eu_vt" = "$eu_tijd" ] && [ "$eu_vn" -lt 999 ]; then eu_n="$(expr "$eu_vn" + 1)"
+      else eu_tijd="$(date -u -d "@$(($(envelop_stempel_seconden "$eu_vt") + 1))" +%Y%m%dT%H%M%SZ)" || return 1; fi
+    fi
+  fi
   ENVELOP_STUK="$eu_map/$eu_tijd-$(printf '%03d' "$eu_n")-$eu_soort.uitvoering"
   {
     printf '%s\n' "$ENVELOP_UITVOERING_KOP"
     printf 'tijd=%s\n' "$eu_tijd"
+    [ "$eu_klok" = "$eu_tijd" ] || printf 'klok=%s\n' "$eu_klok"
     printf 'soort=%s\n' "$eu_soort"
     printf 'stempel=%s\n' "$3"
     printf 'uitslag=%s\n' "$4"
@@ -821,9 +932,13 @@ envelop_uitvoering() {
     printf 'vorige=%s\n' "$eu_vorige"
     if [ -n "${10:-}" ] && [ -r "${10}" ]; then grep -E '^[a-z0-9-]+=[A-Za-z0-9 .,:_+()/@-]*$' "${10}" || true; fi
   } > "$ENVELOP_STUK.nieuw" || return 1
-  # Een stuk dat straks niet te controleren is, mag de keten niet in.
-  if ! envelop_stuk_vorm "$ENVELOP_STUK.nieuw" "$ENVELOP_UITVOERING_KOP" ||
-     ! envelop_teken teken "$ENVELOP_STUK.nieuw" "$6" "$7"; then
+  # Een stuk dat straks niet te controleren is, mag de keten niet in: het zou elke
+  # volgende ronde rood maken. Dus keuren zoals de keten hem straks keurt, tegen
+  # het register, en strenger: met een ingetrokken sleutel begint er niets nieuws.
+  ENVELOP_INGETROKKEN_MAG=0; ENVELOP_REDEN=''
+  if ! envelop_teken teken "$ENVELOP_STUK.nieuw" "$6" "$7" ||
+     ! envelop_stuk_echt "$ENVELOP_STUK.nieuw" "$ENVELOP_UITVOERING_KOP" tijd; then
+    envelop_waarschuw "een nieuw bewijsstuk komt niet door zijn eigen controle en gaat de keten niet in: ${ENVELOP_REDEN:-ondertekenen lukt niet}"
     rm -f "$ENVELOP_STUK.nieuw" "$ENVELOP_STUK.nieuw.sig.ed25519" "$ENVELOP_STUK.nieuw.sig.mldsa87"
     return 1
   fi
@@ -921,6 +1036,7 @@ envelop_pakket_maak() {
   case "$pm_nodig" in ''|*[!0-9]*) return 1 ;; esac
   [ "$pm_nodig" -ge 1 ] && [ "$pm_nodig" -le "$pm_n" ] && [ "$pm_n" -le 7 ] || return 1
   mkdir -p "$pm_uit" || return 1
+  ENVELOP_REDEN=''; pm_ids=' '; pm_namen=' '
   true > "$ENVELOP_WERK/houders.lijst"
   {
     printf '%s\n' "$ENVELOP_PAKKET_KOP"
@@ -936,6 +1052,14 @@ envelop_pakket_maak() {
     pm_hid="$(envelop_id_cert "$pm_h/houder.cert.pem")" || return 1
     [ "$(envelop_soort_publiek "$pm_h/houder.kem.pub")" = "$ENVELOP_KEM Public-Key:" ] || return 1
     pm_hkid="$(envelop_id_publiek "$pm_h/houder.kem.pub")" || return 1
+    # Staat een sleutel er twee keer in, dan is er een groep die uit een mens
+    # bestaat. Die opent dan in zijn eentje elke back-up.
+    case "$pm_ids" in *" $pm_hid "*|*" $pm_hkid "*)
+      ENVELOP_REDEN="houder $pm_i ($pm_naam) heeft dezelfde sleutel als een eerdere houder; elke houder komt met een eigen sleutelpaar, anders opent een persoon alles alleen"
+      return 1 ;;
+    esac
+    case "$pm_namen" in *" $pm_naam "*) envelop_waarschuw "twee houders heten $pm_naam; hun sleutels verschillen, maar op de kaart zijn ze niet uit elkaar te houden" ;; esac
+    pm_ids="$pm_ids$pm_hid $pm_hkid "; pm_namen="$pm_namen$pm_naam "
     printf 'houder=%s %s %s %s\n' "$pm_i" "$pm_naam" "$pm_hid" "$pm_hkid" >> "$pm_uit/pakket.nieuw"
     printf '%s %s\n' "$pm_i" "$pm_h" >> "$ENVELOP_WERK/houders.lijst"
   done
@@ -977,6 +1101,10 @@ envelop_pakket_open() {
   po_p="$1/pakket"; po_h="$2"; po_uit="$3"; ENVELOP_REDEN=''; ENVELOP_HOUDERS=''
   if ! envelop_stuk_vorm "$po_p" "$ENVELOP_PAKKET_KOP" 256; then ENVELOP_REDEN="het sleutelpakket ontbreekt of heeft een onbekende vorm"; return 1; fi
   po_nodig="$(envelop_veld "$po_p" nodig)" || po_nodig='meerdere'
+  # Weigeren zou elke back-up onder dit pakket dichtgooien; zeggen moet wel.
+  if awk '/^houder=/ { if (k[$3]++ || q[$4]++) d = 1 } END { exit d ? 0 : 1 }' "$po_p"; then
+    envelop_waarschuw "in dit sleutelpakket staat dezelfde houdersleutel meer dan eens; die persoon opent het dus met minder mensen dan afgesproken. Verzegel het opnieuw (herverpak)"
+  fi
   po_aanwezig=' '
   true > "$ENVELOP_WERK/houders.lijst"
   for po_d in "$po_h"/*/; do
@@ -1109,10 +1237,19 @@ envelop_zelftest() {
   if envelop_getekend teken "$ez/stuk" "$ez/ed.pub" "$ez/dsa.pub"; then
     envelop_stop 70 "zelftest: een stuk met alleen een juiste klassieke handtekening wordt goedgekeurd"
   fi
-  # Een bewijsstuk met willekeurige tekst moet zijn eigen vormcontrole halen.
+  # Een bewijsstuk met willekeurige tekst moet zijn eigen controle halen, en een
+  # stuk dat een andere sleutel noemt dan waarmee het is getekend niet.
+  ez_k="$(envelop_id_prive "$ez/ed.pem")"; ez_p="$(envelop_id_prive "$ez/dsa.pem")"
+  mkdir "$ez/sleutels"; cp "$ez/ed.pub" "$ez/sleutels/$ez_k.pub"; cp "$ez/dsa.pub" "$ez/sleutels/$ez_p.pub"
+  printf 'sleutel=teken-%s actief 20260101T000000Z - zelftest\n' "klassiek $ENVELOP_ED_ALG $ez_k" "postquantum ML-DSA-87 $ez_p" > "$ez/register"
+  ez_register="$ENVELOP_REGISTER"; ez_map="$ENVELOP_SLEUTELMAP"
+  ENVELOP_REGISTER="$ez/register"; ENVELOP_SLEUTELMAP="$ez"
   envelop_uitvoering "$ez" zelftest 20260101T000000Z mislukt 'tekst; met "vreemde" tekens <é> $(en) een\pad' \
-    "$ez/ed.pem" "$ez/dsa.pem" "$(envelop_id_prive "$ez/ed.pem")" "$(envelop_id_prive "$ez/dsa.pem")" ||
-    envelop_stop 70 "zelftest: een bewijsstuk met vrije tekst is niet te maken"
+    "$ez/ed.pem" "$ez/dsa.pem" "$ez_k" "$ez_p" || envelop_stop 70 "zelftest: een bewijsstuk met vrije tekst is niet te maken"
+  if envelop_uitvoering "$ez" zelftest 20260101T000000Z mislukt - "$ez/ed2.pem" "$ez/dsa2.pem" "$ez_k" "$ez_p" 2>/dev/null; then
+    envelop_stop 70 "zelftest: een bewijsstuk met de verkeerde sleutels gaat de keten in"
+  fi
+  ENVELOP_REGISTER="$ez_register"; ENVELOP_SLEUTELMAP="$ez_map"
   find "$ez" -type f | while IFS= read -r ez_f; do envelop_wis "$ez_f"; done
   rm -rf -- "$ez"
 }

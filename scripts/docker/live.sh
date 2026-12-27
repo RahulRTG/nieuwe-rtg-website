@@ -136,6 +136,20 @@ herstel_vooraf() {
       ;;
     *) echo "[live] RTG_RESTORE_ENVELOP moet hybride of klassiek zijn" >&2; exit 78 ;;
   esac
+  # Past de geopende set niet in de 512 MiB werkgeheugen van de container, dan
+  # komt hij hier te staan. Tijdens het herstel is dat klaartekst op schijf.
+  RTG_RESTORE_WORK_HOST_DIR="$(hostpad RTG_RESTORE_WORK_HOST_DIR '')"
+  if [ -n "$RTG_RESTORE_WORK_HOST_DIR" ]; then
+    [ -d "$RTG_RESTORE_WORK_HOST_DIR" ] || {
+      echo "[live] RTG_RESTORE_WORK_HOST_DIR ($RTG_RESTORE_WORK_HOST_DIR) bestaat niet; maak een lege map die van uid 1000 is" >&2; exit 78;
+    }
+  fi
+  # Alleen om te vergelijken met de laatste sleutelset. Kan het herstel hem niet
+  # lezen, dan zegt het dat er niet vergeleken is.
+  RTG_RESTORE_ENV_HOST_FILE="$(hostpad RTG_ENV_FILE .env.productie)"
+  [ -r "$RTG_RESTORE_ENV_HOST_FILE" ] || RTG_RESTORE_ENV_HOST_FILE=''
+  RTG_RESTORE_COMPOSE="$COMPOSE"
+  export RTG_RESTORE_WORK_HOST_DIR RTG_RESTORE_ENV_HOST_FILE RTG_RESTORE_COMPOSE
   # Een nieuwe server heeft nog geen draaiende database; een bestaande blijft wat hij is.
   compose up -d --no-build --no-recreate --wait postgres || {
     echo "[live] PostgreSQL wordt niet gezond; er is niets gestopt en niets teruggezet" >&2; exit 70;
@@ -642,6 +656,7 @@ case "$opdracht" in
       echo "[live] de gegevens zijn teruggezet, maar de app werd niet ready; bekijk de logs voordat je iets opnieuw terugzet" >&2; exit 1;
     }
     echo "[live] herstel klaar; controleer nu expliciet een bestaande login en echte naam"
+    echo "[live] is dat in orde, ruim dan op wat het herstel opzij zette; de opdrachten staan hierboven bij LET OP"
     ;;
   herstelproef)
     # Een echte set met de echte sleutelhouders, in een aparte database. Er stopt

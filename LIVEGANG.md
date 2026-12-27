@@ -369,7 +369,11 @@ npm run live:restore -- 20260815T030000Z
 `live:restore` stopt alle schrijvers, controleert de handtekeningen en de inhoud, en
 vervangt pas daarna PostgreSQL, de bestanden en het grootboek. Klopt er iets niet, dan
 wordt er niets vervangen en gaan de diensten weer aan. Wat er stond wordt niet gewist
-maar opzijgezet. De sleutels van de houders zijn alleen in de eenmalige
+maar opzijgezet: de oude database als `rtg_voor_herstel_<datum>_<tijd>` en vervangen
+bestanden als `voor-herstel-<tijd>.<naam>`. Dat zijn volledige persoonsgegevens. Voer na
+goedkeuring van het herstel de opruimopdrachten uit die het aan het eind noemt; vanzelf gaan
+ze niet weg. Past een grote set niet in het werkgeheugen, wijs dan een map aan met
+`RTG_RESTORE_WORK_HOST_DIR` (`deploy/HERSTELKIT.md`, hoofdstuk 6). De sleutels van de houders zijn alleen in de eenmalige
 herstelcontainer te zien; koppel de media na de herstelcontrole weer los.
 
 Is de server zelf weg, of Docker of GitHub, dan staat de weg in `deploy/HERSTELKIT.md`

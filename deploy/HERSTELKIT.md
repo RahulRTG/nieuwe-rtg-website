@@ -111,7 +111,7 @@ ongeluk op de server is beland.
 | Direct na de eerste uitrol | een sleutelset: wat een nieuwe server nodig heeft en met opzet niet in de back-up zit | `npm run live:sleutelset -- /media/sleutelset` (een lege map van gebruiker 1000) |
 | Direct daarna, en elk kwartaal | een herstelproef op de eigen gegevens; er stopt niets en er wordt niets overschreven | `RTG_RESTORE_HOLDERS_HOST_DIR=/media/houders npm run live:herstelproef -- <stempel>` |
 | Direct daarna, en elk jaar | dezelfde proef met de herstelkit, op een vreemde machine, door iemand die dit nooit deed | hoofdstuk 4 |
-| Na elke wissel van appsleutels, sleutelhouders of envelopsleutels | een nieuwe sleutelset | als hierboven; het techniekbord meldt het als de set verouderd is |
+| Na elke wissel van appsleutels, sleutelhouders of envelopsleutels | een nieuwe sleutelset | als hierboven; na een wissel van een appsleutel meldt het techniekbord dat de set verouderd is, na een wissel van houders of envelopsleutels niet |
 | Na elke wijziging van de sleutelmap, een nieuw back-upimage of een nieuwe PostgreSQL | een nieuwe herstelkit | hoofdstuk 4 |
 
 Elke ronde van de back-up controleert zichzelf: de handtekeningen en controlesommen
@@ -128,6 +128,15 @@ verwijst, zodat er niet stil een uit te halen is. Zo leest u de meldingen:
 | `INGETROKKEN` | de back-up hoort bij een ingetrokken ondertekensleutel | niets; een herstel weigert hem |
 | `off-site-wisproef=wissen-lukte` | de server kan op de tweede locatie wissen, en wie op de server inbreekt dus ook | zet bij die opslag een bewaarslot aan |
 | `sleutelset=verouderd` of `sleutelset=ontbreekt` | een nieuwe server kan een deel van de gegevens straks niet lezen | maak een nieuwe sleutelset |
+| `een nieuw bewijsstuk komt niet door zijn eigen controle` | de ondertekensleutels en de sleutelmap op de server horen niet bij elkaar | zet ze samen over (hoofdstuk 5) |
+
+De back-up kent `RTG_ENC_KEY`, `RTG_VAULT_KEY`, hun ringen en `RTG_SECRET_KEY` niet; die
+staan alleen in de omgeving van de app. `sleutelset=gedekt` gaat dus niet over die sleutels.
+De app vergelijkt ze zelf, met controlegetallen die bij het maken van de sleutelset zijn
+vastgelegd, en zet de uitslag bij BAK-02. Een sleutelset van voor deze controle heeft die
+getallen niet. BAK-02 zegt dan dat er niet vergeleken is; maak een nieuwe. De getallen verraden
+een willekeurige sleutel niet. Een zelfbedachte wachtzin is ermee te raden: gebruik altijd
+`openssl rand -hex 32`.
 
 Iedereen kan de sets zelf nalopen, met alleen publiek materiaal en zonder iets te
 kunnen openen:
@@ -222,13 +231,31 @@ Nieuw zijn dan `sleutelmap/` en `backup_public_cert.pem`. Doe opnieuw `proef-pak
 maak een nieuwe sleutelset.
 
 **De ondertekensleutels** lagen op de server. Vervang ze elk jaar, en altijd na een
-inbraak of als de server is vervangen:
+inbraak of als de server is vervangen. **Stop eerst de back-up op de server**: wat hij na de
+wissel nog met de oude sleutel tekent, geldt straks niet meer, en dan breekt de keten van
+bewijsstukken.
 
 ```sh
-sleutel roteer-teken uit4 uit3/sleutelmap uit/wortel
+docker stop $(docker ps -q --filter label=com.docker.compose.service=backup)   # op de server
+sleutel roteer-teken uit4 uit3/sleutelmap uit/wortel                           # op het wortelmedium
 ```
 
-Nieuw zijn dan `sleutelmap/` en `teken/`; zet ze samen over. Oude sets blijven geldig.
+Nieuw zijn dan `sleutelmap/` en `teken/`. Zet ze allebei over, met de rechten uit hoofdstuk
+2, en pas daarna de back-up weer aan (`docker start` met hetzelfde nummer, of `npm run
+live:deploy`). Kijk of de eerstvolgende ronde lukt. Oude sets blijven geldig.
+
+**De keten is gebroken** (`de keten van bewijsstukken breekt` of een afgekeurd stuk in
+`uitvoeringen/`). Zoek eerst uit waarom: een wissel zonder te stoppen is onschuldig, een
+verdwenen stuk kan een inbraak zijn. Een gebroken keten wordt niet vanzelf heel. Begin een
+nieuwe en gooi de oude niet weg; hij is het bewijs van wat er is gebeurd:
+
+1. Stop de back-up, zoals hierboven.
+2. Hernoem `uitvoeringen/` in `RTG_BACKUP_HOST_DIR` naar `uitvoeringen-tot-<datum>/`. Doe dat
+   ook op de andere locatie. Staat het bewaarslot dat niet toe, dan blijft de controle van
+   de keten daar de breuk noemen.
+3. Start de back-up. De eerste ronde begint een nieuwe keten.
+4. Maak een nieuwe sleutelset. De back-up leest uit de keten welke sleutelset er is, en in de
+   nieuwe keten staat er nog geen.
 
 **Een gestolen ondertekensleutel** trekt u daarna in. Zijn ID staat als regel
 `teken-klassiek` of `teken-postquantum` in `sleutelmap/sleutelregister`; doe het voor
@@ -276,6 +303,12 @@ broncode en de images.
      npm run live:restore -- <stempel>
    ```
 
+   De geopende set staat tijdens het herstel in 512 MiB werkgeheugen. Is hij groter, dan
+   stopt het herstel voordat er iets is aangeraakt en zegt het hoeveel ruimte er nodig is.
+   Wijs dan een lege map van gebruiker 1000 aan met `RTG_RESTORE_WORK_HOST_DIR=/pad/op/schijf`.
+   Daar staat tijdens het herstel klaartekst, en na afloop niets meer. Gebruik een
+   versleutelde schijf: wissen maakt een gewone schijf niet echt leeg.
+
 6. De app heeft `papieren.json` teruggekregen in zijn eigen map; kopieer hem naar
    `RTG_PAPIEREN_HOST_DIR`.
 7. Log in als een bestaand lid en kijk of de echte naam zichtbaar is. Alleen dat bewijst
@@ -287,9 +320,22 @@ De stappen zijn los van elkaar beproefd. De hele weg, op een echte tweede server
 echte images, is nog niet gelopen; doe dat voor de eerste livegang.
 
 Bij herstel op een server die nog bestaat wordt er niets weggegooid. De oude database
-blijft staan als `rtg_voor_herstel`, wat er in de map van de app lag gaat naar
-`voor-herstel-<tijd>.<naam>`, en een grootboek dat nieuwer is blijft liggen tenzij u
-`RTG_RESTORE_GELD=vervang` zegt.
+blijft staan als `rtg_voor_herstel_<datum>_<tijd>`, elk bestand van de app dat is vervangen of
+niet in de set zit gaat naar `voor-herstel-<tijd>.<naam>`, en een grootboek dat nieuwer is
+blijft liggen tenzij u `RTG_RESTORE_GELD=vervang` zegt. Was het de verkeerde back-up, dan is
+de stand van net ervoor er dus nog.
+
+**Ruim dat op zodra het herstel is goedgekeurd.** Het zijn volledige persoonsgegevens en ze
+nemen evenveel ruimte in als de gegevens zelf; een tweede herstel zet er nog een kopie naast.
+Niets ruimt ze vanzelf op. Het herstel noemt aan het eind elke database en elk bestand, de
+grootte, de vrije ruimte en de twee opdrachten waarmee ze weggaan. Oude sleutels en een oud
+grootboek staan daar met opzet niet in: die zijn niet opnieuw te maken.
+
+Het herstel vergelijkt ook de sleutels in `.env.productie` met de nieuwste sleutelset: die
+van `RTG_RESTORE_SLEUTELSET_HOST_DIR`, of anders het bewijsstuk ervan bij de back-ups. Ontbreekt
+er een, dan zegt het welke. Haal de oude waarde uit de sleutelset en zet hem in `RTG_ENC_RING` of
+`RTG_VAULT_RING`. Valt er niets te vergelijken, dan staat dat er ook; stap 7 hierboven is dan het
+enige bewijs. Een sleutel die na die sleutelset is gewisseld, ziet deze vergelijking niet.
 
 ## 7. Back-ups van voor de ceremonie
 

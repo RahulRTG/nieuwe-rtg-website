@@ -20,6 +20,9 @@
    - nodig >= 2 vervangen door nodig >= 1
      -> "4. geen enkele beheerder kan het alleen" ZAKT (RAAK)
 
+   - de vergelijking van de houder-ID's in een pakket weggehaald
+     -> "4. geen enkele beheerder kan het alleen" ZAKT (RAAK)
+
    Draai los: node --test test/backup-hostkeuring.test.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -99,6 +102,11 @@ test('4. geen enkele beheerder kan het alleen, en een ingetrokken sleutel komt n
   const alle = plek(t, { nodig: 3, aantal: 3 }).keur();
   assert.deepEqual(alle.fouten, []);
   assert.ok(alle.waarschuwingen.some(w => /alle 3 houders/.test(w)));
+  // Twee van drie is een van twee als een persoon er twee keer in staat.
+  const d = plek(t), pakket = path.join(d.sleutelmap, 'pakketten', 'c'.repeat(64), 'pakket'), kaal = fs.readFileSync(pakket, 'utf8');
+  const houders = (...ids) => { fs.writeFileSync(pakket, kaal + ids.map(([k, q], i) => 'houder=' + (i + 1) + ' h' + i + ' ' + k.repeat(64) + ' ' + q.repeat(64) + '\n').join('')); return d.keur(); };
+  assert.deepEqual(houders('ab', 'cd', 'ef').fouten, []);
+  for (const dubbel of ['ab', 'af', 'fb']) fout(houders('ab', 'cd', dubbel), /dezelfde houdersleutel meer dan eens/);
   const p = plek(t, { volgnummer: 4 });
   assert.deepEqual(p.keur({ RTG_BACKUP_REGISTER_MIN: '4' }).fouten, []);
   fout(p.keur({ RTG_BACKUP_REGISTER_MIN: '5' }), /ouder dan het minimum 5/);

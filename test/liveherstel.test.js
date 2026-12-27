@@ -17,7 +17,8 @@
       uit: starten met een half teruggezette stand maakt het erger;
    4. een herstelproef stopt niets, en alleen een geslaagde proef wordt genoteerd;
    5. een sleutelset komt nooit bij de back-ups te liggen, ook niet via een
-      koppeling, en is compleet of er is er geen.
+      koppeling, en is compleet of er is er geen;
+   6. wie een werkmap aanwijst omdat de set niet in het geheugen past, krijgt die ook.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - in restore) de tak voor 74 en >=128 weggehaald
@@ -28,6 +29,9 @@
      -> "4. een herstelproef" ZAKT (RAAK)
    - in sleutelset) `pwd -P` vervangen door `pwd`
      -> "5. een sleutelset" ZAKT (RAAK)
+
+   - in herstel_vooraf() RTG_RESTORE_WORK_HOST_DIR niet meer doorgegeven
+     -> "6. een grote set" ZAKT (RAAK)
 
    Draai los: node --test test/liveherstel.test.js */
 'use strict';
@@ -154,4 +158,28 @@ test('5. een sleutelset is compleet en komt nooit bij de back-ups te liggen', t 
   assert.equal(half.status, 78);
   assert.match(half.stderr, /motor_state_key ontbreekt .* onvolledig/);
   assert.deepEqual(half.stappen, []);
+});
+
+/* Het herstelscript vraagt bij een grote set om een werkmap. Tot 27 december 2026 kwam die
+   aanwijzing nergens aan: de container had geen plek om hem aan te koppelen. */
+test('6. een grote set: de aangewezen werkmap en env.productie komen in de herstelcontainer aan', t => {
+  const s = server(t), werk = path.join(s.root, 'leeg');
+  const env = r => r.aanroepen.find(a => a.wat.includes('herstel')).env;
+  for (const [args, opgegeven] of [[['restore', STEMPEL], werk], [['herstelproef', STEMPEL], 'leeg']]) {
+    const e = env(s.draai(args, { ...s.houders, RTG_RESTORE_WORK_HOST_DIR: opgegeven, NEP_UITVOER: VERSLAG + '\n' }));
+    assert.equal(e.RTG_RESTORE_WORK_HOST_DIR, werk);
+    assert.equal(e.RTG_RESTORE_ENV_HOST_FILE, path.join(s.root, '.env.productie'));
+    assert.match(e.RTG_RESTORE_COMPOSE, /^docker compose --env-file \S+deploy\/live\.env -f \S+docker-compose\.yml -f \S+docker-compose\.live\.yml$/);
+  }
+  assert.equal(env(s.draai(['restore', STEMPEL], s.houders)).RTG_RESTORE_WORK_HOST_DIR, '', 'niets aangewezen is ook niets aangekoppeld');
+  const nergens = s.draai(['restore', STEMPEL], { ...s.houders, RTG_RESTORE_WORK_HOST_DIR: '/bestaat/niet' });
+  assert.equal(nergens.status, 78);
+  assert.match(nergens.stderr, /RTG_RESTORE_WORK_HOST_DIR .* bestaat niet/);
+  assert.deepEqual(nergens.stappen, []);
+  // Wat live.sh doorgeeft moet Compose ook aankoppelen, op de plek die de container te horen krijgt.
+  const herstel = fs.readFileSync(path.join(ROOT, 'docker-compose.live.yml'), 'utf8').match(/^  herstel:\n[\s\S]*?(?=^\S)/m)[0];
+  for (const [host, binnen, naam, ro] of [['RTG_RESTORE_WORK_HOST_DIR', '/werk', 'RTG_RESTORE_WORK_DIR', ''], ['RTG_RESTORE_ENV_HOST_FILE', '/run/rtg-env.productie', 'RTG_RESTORE_ENV_FILE', ':ro']]) {
+    assert.ok(herstel.includes('      - ${' + host + ':-/dev/null}:' + binnen + ro + '\n'), host);
+    assert.ok(herstel.includes('      ' + naam + ': ${' + host + ':+' + binnen + '}\n'), naam);
+  }
 });

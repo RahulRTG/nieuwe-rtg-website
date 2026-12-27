@@ -409,6 +409,37 @@ test('een leeggemaakt moment geldt voor het moment dat er stond; koos een colleg
   } finally { await ctx.close(); }
 });
 
+test('koos een collega intussen alleen een moment, dan gaat goedkeuren met een onaangeraakt veld niet meteen naar buiten', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820), voor = await opDeSalon(), moment = morgen();
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De orangerie gaat open.');
+    /* De tekst is dezelfde, dus de versie ook: dit scherm weet nog van niets. */
+    await collega({ concept: 'De orangerie gaat open.', moment: new Date(moment).toISOString() });
+    assert.equal(await kaart.locator('.moment').inputValue(), '');
+    await keur();
+    await uitslag(page, /Goedgekeurd\. Ingepland op De Salon voor/);
+    assert.equal(new Date((await nu()).gepland.op).getTime(), new Date(moment).getTime());
+    assert.equal(await opDeSalon(), voor);
+    /* Ook als u de tekst zelf nog wijzigde. */
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    await collega({ concept: 'De orangerie gaat open.', moment: null });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await kaart.locator('.moment').waitFor();
+    await kaart.locator('.concept').fill('De orangerie gaat vrijdag open.');
+    await collega({ concept: 'De orangerie gaat open.', moment: new Date(moment).toISOString() });
+    await keur();
+    await uitslag(page, /Goedgekeurd\. Ingepland op De Salon voor/);
+    assert.deepEqual([(await nu()).concept, new Date((await nu()).gepland.op).getTime()], ['De orangerie gaat vrijdag open.', new Date(moment).getTime()]);
+    assert.equal(await opDeSalon(), voor);
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    await kaart.getByRole('button', { name: 'Afwijzen' }).click();
+    await uitslag(page, /Afgewezen/);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
 test('mag het gekozen beeld intussen niet meer, dan zegt de kaart dat en gaat er niets naar buiten', { skip }, async () => {
   /* Een lijst van daarnet: het eerste beeld is er bij het laden nog, daarna niet meer. */
   let keer = 0;

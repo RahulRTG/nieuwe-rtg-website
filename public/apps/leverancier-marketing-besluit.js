@@ -86,9 +86,12 @@ const DOE = {
     return [(await bewaar(v)).zin || 'De aanpassing is bewaard. Er is nog niets naar buiten.', true];
   },
   async goedkeuren(v) {
-    const moment = momentVan(v), b = anders(v) ? await bewaar(v) : { nu: v, zin: '' };
+    /* Leeg is meteen als u het zelf leeg maakte. Raakte u het veld niet aan, dan houdt de server
+       het moment dat er staat; een collega kan dat net gekozen hebben. */
+    const moment = momentVan(v), mee = PLANBAAR.includes(v.uitgang) && (moment || gekozenMoment(v) !== undefined) ? { moment } : {};
+    const b = anders(v) ? await bewaar(v) : { nu: v, zin: '' };
     if (b.zin) return [b.zin + ' Er is nog niets naar buiten: lees het na en keur het dan goed.', true];
-    const n = (await api(BESLIS, { id: v.id, actie: 'goedkeuren', versie: versieVan(b.nu), ...(PLANBAAR.includes(v.uitgang) ? { moment } : {}) })).voorstel;
+    const n = (await api(BESLIS, { id: v.id, actie: 'goedkeuren', versie: versieVan(b.nu), ...mee })).voorstel;
     WERK.delete(v.id);
     return [n.status === 'wacht' ? 'Niet uitgevoerd. ' + zinVan(n.uitgangReden) + ' Het voorstel wacht weer op u.'
       : n.uitgevoerd || n.gepland ? 'Goedgekeurd. ' + zinVan(n.uitkomst) : 'Goedgekeurd. Kopieer de tekst en ' + (n.uitgang === 'extern' ? 'plaats' : 'verstuur') + ' hem zelf.', false];

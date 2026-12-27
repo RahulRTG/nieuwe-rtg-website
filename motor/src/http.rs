@@ -53,6 +53,7 @@ fn status_tekst(code: u16) -> &'static str {
         409 => "Conflict",
         500 => "Internal Server Error",
         502 => "Bad Gateway",
+        503 => "Service Unavailable",
         _ => "OK",
     }
 }

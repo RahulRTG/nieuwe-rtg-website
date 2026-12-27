@@ -53,7 +53,7 @@ fn marker_pad(pad: &Path) -> PathBuf {
     PathBuf::from(naam)
 }
 
-fn sync_dir(pad: &Path) -> std::io::Result<()> {
+pub(crate) fn sync_dir(pad: &Path) -> std::io::Result<()> {
     if let Some(dir) = pad.parent() { fs::File::open(dir)?.sync_all()?; }
     Ok(())
 }

@@ -38,7 +38,7 @@ fn aad(id: &str, genesis: &str) -> Vec<u8> {
     format!("{}\0{}\0{}", FORMAAT, id, genesis).into_bytes()
 }
 
-fn schrijf_sync(pad: &Path, tekst: &str, nieuw: bool) -> Result<(), String> {
+pub(crate) fn schrijf_sync(pad: &Path, tekst: &str, nieuw: bool) -> Result<(), String> {
     if let Some(dir) = pad.parent() { fs::create_dir_all(dir).map_err(|e| e.to_string())?; }
     let mut opties = OpenOptions::new();
     opties.write(true);

@@ -149,5 +149,8 @@ module.exports = (ctx) => {
     return wat.length ? wat.join(', ') : null;
   }
 
-  return Object.assign(api, { concernOverzicht, werkOverzicht, concernHangtAan: hangtAan });
+  // De zakelijke betaalstap leest tekengrenzen en bestuur uit dezelfde
+  // collectietransactie als haar werkruimte. Opslag en beleid blijven hier.
+  const metBetaalBeleid = (wortel, werk) => opslag.onder(wortel, werk);
+  return Object.assign(api, { concernOverzicht, werkOverzicht, concernHangtAan: hangtAan, metBetaalBeleid });
 };

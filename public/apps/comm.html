@@ -327,10 +327,17 @@
     alles.forEach(function (l) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = l.naam;
-      b.setAttribute('aria-current', staat.lade === l.id ? 'true' : 'false');
-      b.addEventListener('click', function () { staat.lade = l.id; laadInbox(); });
+      b.setAttribute('aria-current', !staat.archief && staat.lade === l.id ? 'true' : 'false');
+      b.addEventListener('click', function () { staat.lade = l.id; staat.archief = false; laadInbox(); });
       n.appendChild(b);
     });
+    /* 'Uit de lijst halen' zette een gesprek weg, maar de la waar het dan
+       ligt was nergens te openen: het bleef onvindbaar. */
+    var a = document.createElement('button');
+    a.type = 'button'; a.textContent = 'Uit de lijst gehaald';
+    a.setAttribute('aria-current', staat.archief ? 'true' : 'false');
+    a.addEventListener('click', function () { staat.archief = true; staat.lade = null; laadInbox(); });
+    n.appendChild(a);
   }
 
   var klok = function (at) {
@@ -349,6 +356,7 @@
     var n = $('#gesprekken');
     n.textContent = '';
     if (!staat.gesprekken.length) {
+      if (staat.archief) { n.innerHTML = '<p class="leeg">U heeft geen gesprekken uit de lijst gehaald.</p>'; return; }
       n.innerHTML = RTGLeeg.html({ ey: 'Berichten', titel: 'Nog geen gesprekken in deze la.',
         wat: 'Wat u hier begint blijft in deze la staan, gescheiden van uw andere gesprekken.',
         actie: { tekst: 'Begin een gesprek', doel: '#nieuwBtn' } });
@@ -373,7 +381,7 @@
   }
 
   function laadInbox() {
-    return api('/api/comm/inbox', { lade: staat.lade }).then(function (d) {
+    return api('/api/comm/inbox', { lade: staat.lade, archief: !!staat.archief }).then(function (d) {
       staat.laden = d.laden || [];
       staat.gesprekken = d.gesprekken || [];
       tekenLaden(); tekenInbox();
@@ -462,7 +470,7 @@
       html += '<span style="display:block;font-size:.7rem;color:var(--rtg-goud);font-weight:600;">' + esc(m.van) + '</span>';
     }
     html += esc(m.weg ? 'Dit bericht is ingetrokken.' : (m.tekst || '(bijlage)'));
-    html += '<span class="onder">' + esc(klok(m.at)) + (m.gewijzigd ? ' &middot; bewerkt' : '') + '</span>';
+    html += '<span class="onder">' + esc(klok(m.at)) + (m.gewijzigd ? ' &middot; bewerkt' : '') + (m.vertaaldUit ? ' &middot; vertaald uit ' + esc(String(m.vertaaldUit).toUpperCase()) : '') + '</span>';
     el.innerHTML = html;
 
     if (!m.weg && !g.extern) {
@@ -496,13 +504,22 @@
         api('/api/comm/reactie', { id: staat.open, berichtId: m.id, teken: 'emo-duim' }).then(laadGesprek);
       }));
       act.appendChild(knopje('Antwoord', function () { zetAntwoord(m); }));
-      if (m.vanMij) {
+      /* De server bewaart bij een bewerkt bericht wat er eerst stond, juist
+         zodat 'bewerkt' te controleren is; het scherm liet dat nergens zien. */
+      if (m.gewijzigd && m.was) {
+        act.appendChild(knopje('Wat stond er eerst', function () { alert('Dit stond er eerst:\n\n' + m.was); }));
+      }
+      /* Wijzigen mag een kwartier (kern/comm/deelnemer.js); daarna stond de
+         knop er nog en kwam de weigering pas na het typen. */
+      if (m.vanMij && Date.now() - new Date(m.at).getTime() < 15 * 60000) {
         act.appendChild(knopje('Wijzig', function () {
           var nieuw = window.prompt('Bericht wijzigen', m.tekst || '');
           if (nieuw == null) return;
           api('/api/comm/wijzig', { id: staat.open, berichtId: m.id, tekst: nieuw })
             .then(laadGesprek).catch(function (e) { alert(e.message); });
         }));
+      }
+      if (m.vanMij) {
         act.appendChild(knopje('Trek in', function () {
           if (!window.confirm('Dit bericht intrekken? De ander ziet dat er iets stond.')) return;
           api('/api/comm/wis', { id: staat.open, berichtId: m.id }).then(laadGesprek);

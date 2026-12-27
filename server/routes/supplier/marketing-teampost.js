@@ -13,13 +13,10 @@ module.exports = (kern, marketing, uitgangen) => {
   const { managerOnly } = kern;
   const lidKey = (req) => (req.actor && req.actor.lidKey) || null;
 
-  uitgangen.teampost = (code, v, aanroep) => {
-    const k = marketing.teampost.koppeling(code);
-    const key = String((v.gastlijn || {}).key || '');
-    if (!k || !key.startsWith('team:' + k.teamId + ':')) return { error: 'dit team is niet (meer) aan de zaak gekoppeld; er is niets gestuurd' };
-    const r = kern.zaakKanalen.teamAntwoord(k.teamId, key, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als antwoord verstuurd vanuit het teampostvak aan ' + ((v.gastlijn && v.gastlijn.gast) || 'de afzender') };
-  };
+  // De koppeling blijft beheerbaar. Verzenden wacht op een volledige,
+  // actuele bronbinding en een bevestigde ontvangst van de kanaaleigenaar.
+  uitgangen.teampost = () => ({ status: 409, error: 'De actuele broncontrole voor het teampostvak ontbreekt; er is niets verstuurd.' });
+  uitgangen.teampost.controleer = uitgangen.teampost;
 
   /* Help Docs (kern/marketing/support.js): een FAQ-pagina als voorstel op de balie. */
   const helpdocs = (req, res) => {

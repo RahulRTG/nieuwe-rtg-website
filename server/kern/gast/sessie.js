@@ -1,25 +1,7 @@
-/* Hospitality Guest OS (deelmodule): DE TAFELSESSIE.
-
-   HET PROBLEEM DAT DIT OPLOST. Een gast scant een QR en moet daarna precies
-   genoeg zijn: hij hoort bij DEZE zaak, aan DEZE tafel, op DIE ene rekening die
-   daar openstaat -- en zijn tafelgenoten horen daar vanaf hun eigen telefoon
-   bij te kunnen. Zonder deze laag lost elk scherm dat zelf op, en dan is de
-   eerste vraag die niemand beantwoordt: als er vier mensen aan tafel 12 zitten,
-   op welke rekening komt de vijfde bestelling?
-
-   DRIE DINGEN DIE HIER BEWUST ZO ZIJN.
-
-   1. DE QR HOORT BIJ DE TAFEL, NIET BIJ DE REKENING. Een sticker op tafel 12
-      blijft geldig als de rekening sluit, maar is wel een echte bearer
-      credential met een eindtijd, intrekking en rotatie.
-   2. HET TOKEN WORDT GEHASHT BEWAARD. Wie de database leest, kan er geen
-      tafelsessie mee openen. Dat is dezelfde gedachte als bij een wachtwoord:
-      wij hoeven het niet te weten, we hoeven het alleen te herkennen. De sticker
-      draagt het echte token; wij dragen de afdruk.
-   3. EEN DEELNEMER IS EEN CODENAAM OF EEN VOORNAAM, NOOIT EEN ACCOUNT. De
-      rekening draagt geen sleutel van een lid en geen echte naam -- de
-      identiteitskluis blijft gescheiden (CLAUDE.md). Aan tafel zie je "Sam" of
-      een codenaam, en dat is genoeg om te weten wie welk biertje bestelde. */
+/* Een plekcode opent een deelnemer op de bestaande horecarekening. Alleen
+   hashes worden bewaard. Een accountdeelnemer houdt zijn accountbinding;
+   accountloos Diner krijgt Gast N en blijft aan de exacte QR-uitgifte gebonden.
+   Een afgesloten rekening opent uitsluitend het eigen betaalbewijs. */
 'use strict';
 
 module.exports = ({ db, save, crypto, schoon, horeca }) => {
@@ -49,7 +31,7 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
   /* Zoek de zaak en de plek bij een gescand token. Loopt over de zaken die een
      QR hebben; dat zijn er in een gewone installatie enkele tientallen en de
      vergelijking gaat over de afdruk, niet over het token. */
-  const zaakBijToken = (token) => plekcode.vind(token);
+  const zaakBijToken = (token, opties) => plekcode.vind(token, opties);
 
   /* ---------- de rekening van een plek ----------
      Er is er hooguit een open per plek; die regel staat al in de
@@ -87,6 +69,7 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
     const r = { id: id(5), kanaal, tafel: soort === 'kamer' ? null : naam, naam: null, gasten: 1,
       status: 'open', regels: [], kortingen: [], betalingen: [], fooiCenten: 0,
       gastId: null, kamer: soort === 'kamer' ? naam : null, deelnemers: [], audit: [],
+      gastherhaling: require('../horeca/gastherhaling').nieuw(),
       geopendAt: nu(), door: 'gast', at: nu(), viaGast: true };
     h.rekeningen[r.id] = r;
     save();
@@ -99,9 +82,14 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
      Een deelnemer krijgt een nummer (dat is het `gastNr` dat de bestaande
      rekening al kent, dus de splitlaag per persoon werkt meteen) en een eigen
      sleutel. De sleutel gaat een keer over de lijn en wordt gehasht bewaard. */
-  function schuifAan(zaakcode, plek, { naam, codenaam, account, lid, leeftijd, leeftijdGeverifieerd, soort, folioVan }) {
+  function schuifAan(zaakcode, plek, { naam, codenaam, account, lid, leeftijd, leeftijdGeverifieerd, soort, folioVan, plekbewijs }) {
+    const diner = plekbewijs?.gastToegang === 'diner-tafel';
+    if (plekbewijs && (!diner || (soort && soort !== 'tafel') || !plekcode.dinerGeldig(zaakcode, plek, plekbewijs)))
+      return { status: 401, code: 'sessie-weg', error: 'Deze Diner-code is niet meer geldig.' };
     const r = rekeningVoorPlek(zaakcode, soort || 'tafel', plek, { folioVan });
     if (r.error) return r;   // een kamer zonder open gastrekening: geen sessie
+    if (diner && !plekcode.dinerGeldig(zaakcode, plek, plekbewijs, r))
+      return { status: 403, code: 'gast-scope', error: 'Deze rekening hoort niet bij de Diner-tafelcontext.' };
     if (!Array.isArray(r.deelnemers)) r.deelnemers = [];
     if (r.deelnemers.length >= 40) return { status: 409, error: 'Er zitten al veertig mensen op deze rekening.' };
     const sleutel = crypto.randomBytes(16).toString('hex');
@@ -113,14 +101,17 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
     const nr = gezelschap.volgendNummer(r);
     const deelnemer = {
       nr,
-      handle: schoon(codenaam, 40) || schoon(naam, 40) || ('Gast ' + nr),
-      lid: !!lid,
+      handle: diner && !account ? 'Gast ' + nr : schoon(codenaam, 40) || schoon(naam, 40) || ('Gast ' + nr),
+      lid: diner && !account ? false : !!lid,
       // het account dat aanschoof (zijn codenaam): de tafelsleutel werkt alleen voor die sessie
       account: account || null,
       /* De leeftijd staat hier als FEIT en niet als bewering: alleen een
          geverifieerde leeftijd telt bij de alcoholregel in beleid.js. */
       leeftijd: leeftijd == null ? null : Math.max(0, Math.min(120, parseInt(leeftijd, 10) || 0)),
-      leeftijdGeverifieerd: !!leeftijdGeverifieerd,
+      leeftijdGeverifieerd: diner && !account ? false : !!leeftijdGeverifieerd,
+      ...(diner ? { gastToegang: 'diner-tafel', plekbewijs: {
+        zaakcode: String(zaakcode), plek, soort: 'tafel', gastToegang: 'diner-tafel', hash: plekbewijs.hash
+      } } : {}),
       hash: afdruk(sleutel),
       at: nu()
     };
@@ -133,13 +124,17 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
   /* Herken een terugkerende deelnemer aan zijn sleutel. Geeft de rekening en de
      deelnemer, of null -- nooit een half antwoord waarmee de aanroeper alsnog
      iets op de verkeerde rekening zet. */
-  function herken(sleutel) {
+  function herken(sleutel, { betaalbewijs = false } = {}) {
     const h = afdruk(String(sleutel || ''));
     if (!sleutel || String(sleutel).length < 24) return null;
     for (const [zaakcode, doos] of Object.entries(db.data.horeca || {})) {
       for (const r of Object.values(doos.rekeningen || {})) {
-        if (r.status !== 'open') continue;
+        // Geen algemene heropening: alleen de betaalroute kan een betaalde
+        // rekening bereiken. De betaallaag geeft dan uitsluitend eerder bewijs.
+        if (r.status !== 'open' && !(betaalbewijs && r.status === 'betaald')) continue;
         const d = (r.deelnemers || []).find(x => x.hash === h);
+        if (d && (d.gastToegang !== undefined || d.plekbewijs !== undefined) &&
+            (d.gastToegang !== 'diner-tafel' || !plekcode.dinerGeldig(zaakcode, r.tafel, d.plekbewijs, r))) return null;
         if (d) return { zaakcode, rekening: r, deelnemer: d };
       }
     }

@@ -11,6 +11,7 @@ const { start } = require('./lib/wegwerpserver');
 const { startChromium } = require('./lib/scherm');
 const { haalSessies, opslagVoor, rondLidAf } = require('./lib/proefsessies');
 const { schermBronHash, PLATFORM } = require('./websitewaarheid');
+const { bereidSchermbronVoor } = require('./build');
 
 const ROOT = path.join(__dirname, '..');
 const DOEL = path.join(ROOT, 'public/images/start/app-schermen');
@@ -36,6 +37,9 @@ async function werkSessie(basis) {
 }
 
 async function main() {
+  // Eerst exact de bouwbytes maken die de volgende build zal controleren.
+  // Een opname van alleen de invoerbron verouderde door de bouwstempel erna.
+  await bereidSchermbronVoor();
   fs.mkdirSync(DOEL, { recursive: true });
   const registerPad = path.join(DOEL, 'HERKOMST.json');
   let vorig = { screens: [] };
@@ -120,6 +124,12 @@ async function main() {
         sourceHash, imageHash: crypto.createHash('sha256').update(buffer).digest('hex') });
       vastgelegd++;
     }
+    // Ook een bronwijziging tijdens opname of hergebruik maakt de reeks ongeldig.
+    for (const scherm of screens) {
+      if (schermBronHash(scherm.route) !== scherm.sourceHash) {
+        throw new Error('schermbron gewijzigd tijdens beeldopname: ' + scherm.route);
+      }
+    }
     // Een mislukte derde opname mag de twee eerdere beelden niet vervangen.
     for (const beeld of beelden) fs.writeFileSync(beeld.bestand, beeld.buffer);
     fs.writeFileSync(path.join(DOEL, 'HERKOMST.json'), JSON.stringify({
@@ -135,4 +145,7 @@ async function main() {
   }
 }
 
-main().catch((fout) => { console.error('[websitebeelden] ' + fout.message); process.exitCode = 1; });
+module.exports = { main };
+if (require.main === module) {
+  main().catch((fout) => { console.error('[websitebeelden] ' + fout.message); process.exitCode = 1; });
+}

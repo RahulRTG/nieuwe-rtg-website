@@ -4,6 +4,7 @@
 module.exports = (kern) => {
   const { app, auth, eisAccount, rtf, accounts } = kern;
   const { leeftijdVan } = require('../../lib/leeftijd');
+  const eigenIdentiteit = require('../../foundation/gezinsidentiteit').maak(kern);
 
   /* MIJN GEZIN: het gezin aan het account van de ouder
      (foundation/gezinseigenaar.js). Twee treden: gezin maken met een opgegeven
@@ -33,8 +34,13 @@ module.exports = (kern) => {
       bevoegdGezin: b.bevoegdGezin, privacyAkkoord: b.privacyAkkoord }), { paspoortGecontroleerd: st.volwassen });
   });
 
-  app.post('/api/rtf/eigen-gezin/sessie', auth, (req, res) => {
+  app.post('/api/rtf/eigen-gezin/sessie', auth, async (req, res) => {
     if (!eisAccount(req, res)) return;
+    res.set('Cache-Control', 'no-store');
+    if (req.body?.doel !== undefined) {
+      const r = await eigenIdentiteit.open(req);
+      return res.status(r.status || 200).json(r);
+    }
     const u = req.session.account;
     stuur(res, rtf.eigenGezinSessie({ userId: u.id, profielId: (req.body || {}).profielId, volwassen: mijnStand(u).volwassen }));
   });

@@ -1,27 +1,29 @@
 {
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
-  "vastgelegd": "2026-12-21",
+  "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3450,
-    "vormen": 1718,
-    "velden": 2374,
-    "modules": 1009,
-    "domeinen": 343,
-    "envelopDrempel": 21,
-    "envelop": 31,
-    "veldenDomeineigen": 1643,
-    "veldenGedeeldVanafVier": 240,
-    "gelijkendeVormparen": 65
+    "bestanden": 3523,
+    "vormen": 2341,
+    "velden": 3095,
+    "modules": 1242,
+    "domeinen": 382,
+    "envelopDrempel": 23,
+    "envelop": 35,
+    "veldenDomeineigen": 2052,
+    "veldenGedeeldVanafVier": 338,
+    "gelijkendeVormparen": 86
   },
   "envelop": [
     "aantal",
     "at",
     "bron",
     "centen",
+    "code",
     "codenaam",
     "datum",
     "doel",
     "door",
+    "eigenaar",
     "gemaakt",
     "id",
     "label",
@@ -36,6 +38,7 @@
     "soort",
     "stand",
     "status",
+    "supplierCode",
     "tekst",
     "tijd",
     "titel",
@@ -44,12 +47,37 @@
     "uitleg",
     "van",
     "verplicht",
-    "wat"
+    "wat",
+    "wie"
   ],
   "gedeeld": [
     {
+      "veld": "versie",
+      "domeinen": 22,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bedrijfsmaat",
+        "kern/beroepenbieb",
+        "kern/command",
+        "kern/creator-groei"
+      ]
+    },
+    {
+      "veld": "categorie",
+      "domeinen": 21,
+      "waar": [
+        "kern/appbieb",
+        "kern/appstore",
+        "kern/atelier",
+        "kern/command",
+        "kern/democratie",
+        "kern/geloofbieb"
+      ]
+    },
+    {
       "veld": "key",
-      "domeinen": 20,
+      "domeinen": 21,
       "waar": [
         "kern/appstore",
         "kern/assets",
@@ -60,20 +88,8 @@
       ]
     },
     {
-      "veld": "code",
-      "domeinen": 19,
-      "waar": [
-        "kern/arrivalpas",
-        "kern/fiscaal",
-        "kern/handelsketen",
-        "kern/invoer-bevestiging",
-        "kern/livinglab",
-        "kern/luchthaven"
-      ]
-    },
-    {
       "veld": "sinds",
-      "domeinen": 18,
+      "domeinen": 20,
       "waar": [
         "bedrijf",
         "kern/afdelingen",
@@ -84,27 +100,159 @@
       ]
     },
     {
-      "veld": "wie",
-      "domeinen": 18,
+      "veld": "rol",
+      "domeinen": 20,
       "waar": [
-        "bedrijf",
-        "kern/comm",
+        "kern/concern",
+        "kern/festival",
+        "kern/handelsketen",
+        "kern/leerhuis",
+        "kern/livinglab",
+        "kern/magnaat-capabilities"
+      ]
+    },
+    {
+      "veld": "toegang",
+      "domeinen": 19,
+      "waar": [
+        "kern/appstore",
+        "kern/cadeaukaart-toegang",
         "kern/commerce",
-        "kern/consent-lezers",
-        "kern/factuurcorrectie-gronden",
+        "kern/concern",
+        "kern/festival",
         "kern/horeca"
       ]
     },
     {
-      "veld": "supplierCode",
+      "veld": "bewijs",
+      "domeinen": 19,
+      "waar": [
+        "kern/bedrijfsmaat",
+        "kern/betaalwaarheid",
+        "kern/command",
+        "kern/commercie",
+        "kern/horeca",
+        "kern/invoer-bevestiging"
+      ]
+    },
+    {
+      "veld": "bedrag",
+      "domeinen": 19,
+      "waar": [
+        "bedrijf",
+        "kern/bureau",
+        "kern/cadeaukaart-toegang",
+        "kern/command",
+        "kern/gemeente",
+        "kern/koppel"
+      ]
+    },
+    {
+      "veld": "onderwerp",
+      "domeinen": 19,
+      "waar": [
+        "bedrijf",
+        "kern/codelevenscyclus",
+        "kern/command",
+        "kern/commercie",
+        "kern/connect",
+        "kern/democratie"
+      ]
+    },
+    {
+      "veld": "op",
+      "domeinen": 18,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/carriereledger",
+        "kern/comm"
+      ]
+    },
+    {
+      "veld": "zaak",
+      "domeinen": 18,
+      "waar": [
+        "kern/appstore",
+        "kern/avond",
+        "kern/bestemmingsaanbod",
+        "kern/bureau",
+        "kern/commerce",
+        "kern/eten"
+      ]
+    },
+    {
+      "veld": "waarom",
+      "domeinen": 18,
+      "waar": [
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie",
+        "kern/concern"
+      ]
+    },
+    {
+      "veld": "ingetrokken",
+      "domeinen": 18,
+      "waar": [
+        "bedrijf",
+        "kern/beraad",
+        "kern/beschermzaak",
+        "kern/carriereledger",
+        "kern/command",
+        "kern/festival"
+      ]
+    },
+    {
+      "veld": "open",
+      "domeinen": 18,
+      "waar": [
+        "bedrijf",
+        "kern/commerce",
+        "kern/concern",
+        "kern/festival",
+        "kern/foundationregistratie-register",
+        "kern/labfonds"
+      ]
+    },
+    {
+      "veld": "icon",
       "domeinen": 17,
       "waar": [
-        "kern/arrivalpas",
-        "kern/autoverkoop",
-        "kern/beveiliging",
+        "kern/appbieb",
+        "kern/architect",
+        "kern/assets",
+        "kern/atelier",
+        "kern/beroepenbieb",
+        "kern/boerderij"
+      ]
+    },
+    {
+      "veld": "vanMij",
+      "domeinen": 17,
+      "waar": [
+        "kern/appstore",
+        "kern/beraad",
+        "kern/berichten",
+        "kern/bestanden",
         "kern/comm",
-        "kern/commercie",
-        "kern/ervaring"
+        "kern/genootschap"
+      ]
+    },
+    {
+      "veld": "toelichting",
+      "domeinen": 17,
+      "waar": [
+        "bedrijf",
+        "kern/carriereledger",
+        "kern/commerce",
+        "kern/genootschap",
+        "kern/koppel",
+        "kern/levenslijn"
       ]
     },
     {
@@ -120,80 +268,80 @@
       ]
     },
     {
-      "veld": "waarom",
-      "domeinen": 16,
-      "waar": [
-        "kern/bureau",
-        "kern/command",
-        "kern/commerce",
-        "kern/commercie",
-        "kern/concern",
-        "kern/gewoonten"
-      ]
-    },
-    {
-      "veld": "icon",
-      "domeinen": 15,
-      "waar": [
-        "kern/appbieb",
-        "kern/architect",
-        "kern/assets",
-        "kern/atelier",
-        "kern/beroepenbieb",
-        "kern/boerderij"
-      ]
-    },
-    {
-      "veld": "versie",
-      "domeinen": 15,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/beroepenbieb",
-        "kern/command",
-        "kern/envelop",
-        "kern/fluister"
-      ]
-    },
-    {
-      "veld": "bedrag",
-      "domeinen": 15,
-      "waar": [
-        "kern/bureau",
-        "kern/command",
-        "kern/gemeente",
-        "kern/koppel",
-        "kern/labfonds",
-        "kern/livinglab"
-      ]
-    },
-    {
-      "veld": "onderwerp",
-      "domeinen": 15,
-      "waar": [
-        "bedrijf",
-        "kern/command",
-        "kern/commercie",
-        "kern/connect",
-        "kern/kantoor",
-        "kern/mailwachtrij"
-      ]
-    },
-    {
       "veld": "vraag",
-      "domeinen": 14,
+      "domeinen": 16,
       "waar": [
         "kern/aanmeldingen",
         "kern/beraad",
         "kern/command",
         "kern/commerce",
+        "kern/leren",
+        "kern/livinglab"
+      ]
+    },
+    {
+      "veld": "waar",
+      "domeinen": 16,
+      "waar": [
+        "bedrijf",
+        "kern/afdelingen",
+        "kern/antivirus",
+        "kern/assets",
+        "kern/boerderij",
+        "kern/bureau"
+      ]
+    },
+    {
+      "veld": "stad",
+      "domeinen": 16,
+      "waar": [
+        "kern/beschermzaak",
+        "kern/foundationregistratie-uitgifte",
+        "kern/hospitality-universe",
+        "kern/ledenbalie-inzage",
         "kern/livinglab",
-        "kern/magnaat-economenlab-rapport"
+        "kern/magnaat-partnerstudio-basis"
+      ]
+    },
+    {
+      "veld": "kanaal",
+      "domeinen": 16,
+      "waar": [
+        "bedrijf",
+        "kern/concern",
+        "kern/envelop",
+        "kern/eten",
+        "kern/facturatie",
+        "kern/horeca"
+      ]
+    },
+    {
+      "veld": "aan",
+      "domeinen": 15,
+      "waar": [
+        "kern/afdelingen",
+        "kern/command",
+        "kern/geldbeleid",
+        "kern/klok",
+        "kern/lidboard",
+        "kern/luchthaven"
+      ]
+    },
+    {
+      "veld": "klaar",
+      "domeinen": 15,
+      "waar": [
+        "bedrijf",
+        "kern/afdelingen",
+        "kern/beveiliging",
+        "kern/boerderij",
+        "kern/borden",
+        "kern/eten"
       ]
     },
     {
       "veld": "name",
-      "domeinen": 14,
+      "domeinen": 15,
       "waar": [
         "kern/agent-rooster",
         "kern/experience",
@@ -204,327 +352,183 @@
       ]
     },
     {
-      "veld": "ingetrokken",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/beraad",
-        "kern/beschermzaak",
-        "kern/carriereledger",
-        "kern/command",
-        "kern/festival"
-      ]
-    },
-    {
-      "veld": "eenheid",
-      "domeinen": 14,
-      "waar": [
-        "kern/beslisgeheugen",
-        "kern/boerderij",
-        "kern/command",
-        "kern/commerce",
-        "kern/groothandel",
-        "kern/keuken"
-      ]
-    },
-    {
-      "veld": "open",
-      "domeinen": 14,
-      "waar": [
-        "kern/commerce",
-        "kern/concern",
-        "kern/festival",
-        "kern/labfonds",
-        "kern/lidmaatschap",
-        "kern/livinglab"
-      ]
-    },
-    {
-      "veld": "aan",
-      "domeinen": 13,
-      "waar": [
-        "kern/afdelingen",
-        "kern/command",
-        "kern/geldbeleid",
-        "kern/klok",
-        "kern/lidboard",
-        "kern/pay"
-      ]
-    },
-    {
-      "veld": "categorie",
-      "domeinen": 13,
-      "waar": [
-        "kern/appbieb",
-        "kern/command",
-        "kern/geloofbieb",
-        "kern/groothandel",
-        "kern/magnaat-partnerstudio-bedrijf",
-        "kern/mall"
-      ]
-    },
-    {
-      "veld": "toegang",
-      "domeinen": 13,
-      "waar": [
-        "kern/appstore",
-        "kern/concern",
-        "kern/festival",
-        "kern/kantoor",
-        "kern/livinglab",
-        "kern/luchthaven"
-      ]
-    },
-    {
-      "veld": "land",
-      "domeinen": 13,
-      "waar": [
-        "bedrijf",
-        "kern/commercie",
-        "kern/concern",
-        "kern/labfonds",
-        "kern/ledenbalie-inzage",
-        "kern/livinglab"
-      ]
-    },
-    {
-      "veld": "actor",
-      "domeinen": 13,
-      "waar": [
-        "bedrijf",
-        "kern/commercie",
-        "kern/envelop",
-        "kern/facturatie",
-        "kern/living-world",
-        "kern/loop-fabric"
-      ]
-    },
-    {
-      "veld": "rol",
-      "domeinen": 13,
-      "waar": [
-        "kern/concern",
-        "kern/leerhuis",
-        "kern/livinglab",
-        "kern/magnaat-leven",
-        "kern/magnaatwereld",
-        "kern/onderneming"
-      ]
-    },
-    {
-      "veld": "besluit",
-      "domeinen": 12,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/commercie",
-        "kern/gemeente",
-        "kern/labfonds",
-        "kern/ledenbalie-zaken"
-      ]
-    },
-    {
-      "veld": "plek",
-      "domeinen": 12,
-      "waar": [
-        "kern/afdelingen",
-        "kern/agenda-pro",
-        "kern/commerce",
-        "kern/festival",
-        "kern/hulpdienst",
-        "kern/mall"
-      ]
-    },
-    {
-      "veld": "actief",
-      "domeinen": 12,
-      "waar": [
-        "kern/appstore",
-        "kern/bank",
-        "kern/beveiliging",
-        "kern/command",
-        "kern/concern",
-        "kern/livinglab"
-      ]
-    },
-    {
-      "veld": "op",
-      "domeinen": 12,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/galerij",
-        "kern/gedachten"
-      ]
-    },
-    {
-      "veld": "zaak",
-      "domeinen": 12,
-      "waar": [
-        "kern/appstore",
-        "kern/avond",
-        "kern/bureau",
-        "kern/commerce",
-        "kern/fiscaal",
-        "kern/mobiliteit"
-      ]
-    },
-    {
-      "veld": "updatedAt",
-      "domeinen": 12,
-      "waar": [
-        "kern/architect",
-        "kern/atelier",
-        "kern/connection-communication-call",
-        "kern/economie",
-        "kern/hardwarelab",
-        "kern/hoteldorp"
-      ]
-    },
-    {
       "veld": "waarde",
-      "domeinen": 12,
+      "domeinen": 15,
       "waar": [
         "kern/assets",
         "kern/beslisgeheugen",
         "kern/bureau",
         "kern/command",
         "kern/commercie",
-        "kern/levensgraaf"
+        "kern/concern"
       ]
     },
     {
       "veld": "actie",
-      "domeinen": 12,
+      "domeinen": 15,
       "waar": [
         "bedrijf",
         "kern/bankregie",
         "kern/command",
         "kern/frictie",
         "kern/geldbeleid",
-        "kern/kantoor"
+        "kern/geldgraaf"
       ]
     },
     {
-      "veld": "vanMij",
-      "domeinen": 12,
+      "veld": "eenheid",
+      "domeinen": 15,
       "waar": [
-        "kern/beraad",
-        "kern/berichten",
-        "kern/bestanden",
-        "kern/genootschap",
-        "kern/meet",
-        "kern/metier"
-      ]
-    },
-    {
-      "veld": "version",
-      "domeinen": 12,
-      "waar": [
-        "bedrijf",
-        "kern/bewijsvlak",
-        "kern/connection-communication-media",
-        "kern/connection-profile-media",
-        "kern/document-contracten",
-        "kern/experience"
-      ]
-    },
-    {
-      "veld": "kind",
-      "domeinen": 12,
-      "waar": [
-        "bedrijf",
+        "kern/bedrijfsmaat",
+        "kern/beslisgeheugen",
         "kern/boerderij",
-        "kern/connection-communication",
-        "kern/connection-communication-actions",
-        "kern/connection-communication-media",
-        "kern/economie"
+        "kern/command",
+        "kern/commerce",
+        "kern/groothandel"
       ]
     },
     {
-      "veld": "niveau",
-      "domeinen": 12,
+      "veld": "actor",
+      "domeinen": 15,
       "waar": [
         "bedrijf",
         "kern/command",
-        "kern/geldbeleid",
-        "kern/geldgraaf",
-        "kern/leerhuis",
-        "kern/levenslijn"
-      ]
-    },
-    {
-      "veld": "kanaal",
-      "domeinen": 12,
-      "waar": [
-        "bedrijf",
-        "kern/concern",
+        "kern/commercie",
         "kern/envelop",
         "kern/facturatie",
-        "kern/library",
         "kern/living-world"
       ]
     },
     {
-      "veld": "dagen",
-      "domeinen": 12,
+      "veld": "grond",
+      "domeinen": 15,
       "waar": [
-        "bedrijf",
-        "kern/gewoonten",
-        "kern/klok",
-        "kern/levensgraaf",
-        "kern/levenslijn",
-        "kern/magnaat-leven"
+        "kern/commerce",
+        "kern/connect",
+        "kern/economie",
+        "kern/factuurcorrectie",
+        "kern/horeca",
+        "kern/identiteit"
       ]
     },
     {
-      "veld": "bewijs",
-      "domeinen": 12,
+      "veld": "land",
+      "domeinen": 15,
       "waar": [
-        "kern/horeca",
-        "kern/invoer-bevestiging",
-        "kern/leerhuis",
-        "kern/livinglab",
-        "kern/magnaat-controle",
-        "kern/magnaat-trainingslobby-acties"
+        "bedrijf",
+        "kern/commercie",
+        "kern/concern",
+        "kern/fiscaal",
+        "kern/labfonds",
+        "kern/ledenbalie-inzage"
+      ]
+    },
+    {
+      "veld": "betaald",
+      "domeinen": 15,
+      "waar": [
+        "bedrijf",
+        "kern/commercie",
+        "kern/facturatie",
+        "kern/festival",
+        "kern/gemeente",
+        "kern/koppel"
+      ]
+    },
+    {
+      "veld": "besluit",
+      "domeinen": 14,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie",
+        "kern/gemeente"
       ]
     },
     {
       "veld": "geldigTot",
-      "domeinen": 11,
+      "domeinen": 14,
       "waar": [
         "bedrijf",
         "kern/aanmeldingen",
+        "kern/bureau",
         "kern/concern",
         "kern/festival",
-        "kern/leerhuis",
-        "kern/mobiliteit"
+        "kern/horeca"
       ]
     },
     {
-      "veld": "klaar",
-      "domeinen": 11,
+      "veld": "regels",
+      "domeinen": 14,
       "waar": [
-        "kern/afdelingen",
-        "kern/beveiliging",
-        "kern/borden",
-        "kern/eten",
-        "kern/magnaat-partnerstudio-basis",
-        "kern/marketing"
+        "bedrijf",
+        "kern/agent",
+        "kern/commerce",
+        "kern/facturatie",
+        "kern/gast",
+        "kern/genootschap"
       ]
     },
     {
       "veld": "sleutel",
-      "domeinen": 11,
+      "domeinen": 14,
       "waar": [
         "kern/appstore",
+        "kern/commerce",
         "kern/commercie",
         "kern/concern",
-        "kern/magnaat-capabilities",
-        "kern/magnaatwereld",
-        "kern/mailsleutel"
+        "kern/isolatie",
+        "kern/magnaat-capabilities"
+      ]
+    },
+    {
+      "veld": "actief",
+      "domeinen": 14,
+      "waar": [
+        "kern/appstore",
+        "kern/bank",
+        "kern/beveiliging",
+        "kern/command",
+        "kern/concern",
+        "kern/leerhuis"
+      ]
+    },
+    {
+      "veld": "opties",
+      "domeinen": 14,
+      "waar": [
+        "kern/autoverkoop",
+        "kern/commerce",
+        "kern/concern",
+        "kern/eten",
+        "kern/gast",
+        "kern/horeca"
+      ]
+    },
+    {
+      "veld": "bestemming",
+      "domeinen": 14,
+      "waar": [
+        "kern/bank",
+        "kern/betaalopdracht",
+        "kern/invoer-bevestiging",
+        "kern/invoer-onderdelen",
+        "kern/luchthaven",
+        "kern/reisaanbod"
+      ]
+    },
+    {
+      "veld": "herkomst",
+      "domeinen": 14,
+      "waar": [
+        "bedrijf",
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/cadeaukaart",
+        "kern/carriereledger",
+        "kern/connect"
       ]
     }
   ],
@@ -910,6 +914,32 @@
     },
     {
       "gelijkenis": 1,
+      "a": "server/kern/command/index.js",
+      "b": "server/kern/zaakcommand/beeld.js",
+      "domeinA": "kern/command",
+      "domeinB": "kern/zaakcommand",
+      "gedeeld": [
+        "niveau",
+        "past",
+        "score",
+        "waarom"
+      ]
+    },
+    {
+      "gelijkenis": 1,
+      "a": "server/kern/link/handelingen.js",
+      "b": "server/kern/pay/vraagcode.js",
+      "domeinA": "kern/link",
+      "domeinB": "kern/pay",
+      "gedeeld": [
+        "aanvaarder",
+        "eenmalig",
+        "ttlMs",
+        "uitgever"
+      ]
+    },
+    {
+      "gelijkenis": 1,
       "a": "server/kern/webplatform-live.js",
       "b": "server/kern/webplatform-ontwerpen.js",
       "domeinA": "kern/webplatform-live",
@@ -997,111 +1027,103 @@
       ]
     },
     {
-      "gelijkenis": 0.8,
-      "a": "server/kern/mall/demozaken.js",
-      "b": "server/kern/retail/vloerbeeld.js",
-      "domeinA": "kern/mall",
-      "domeinB": "kern/retail",
+      "gelijkenis": 0.88,
+      "a": "server/kern/reisbureau-ketencontract.js",
+      "b": "server/kern/reisbureau-ketennazorg.js",
+      "domeinA": "kern/reisbureau-ketencontract",
+      "domeinB": "kern/reisbureau-ketennazorg",
       "gedeeld": [
-        "categorie",
-        "drop",
-        "foto",
-        "materiaal",
-        "price",
-        "publiekePrijs",
-        "sku",
-        "varianten"
+        "antwoord",
+        "financieleUitvoering",
+        "offerteHash",
+        "offerteVersie",
+        "onderdelen",
+        "toelichting",
+        "uitvoering"
+      ]
+    },
+    {
+      "gelijkenis": 0.86,
+      "a": "server/kern/foundationregistratie-uitgifte.js",
+      "b": "server/kern/rtfos/partners.js",
+      "domeinA": "kern/foundationregistratie-uitgifte",
+      "domeinB": "kern/rtfos",
+      "gedeeld": [
+        "afspraken",
+        "anbi",
+        "beoordelingen",
+        "bestuurders",
+        "bevoegdheden",
+        "contact",
+        "documenten",
+        "iban",
+        "kvk",
+        "rsin",
+        "stad",
+        "werkgebied"
+      ]
+    },
+    {
+      "gelijkenis": 0.83,
+      "a": "server/kern/fiscaal/herkomst.js",
+      "b": "server/kern/payroll/herkomst.js",
+      "domeinA": "kern/fiscaal",
+      "domeinB": "kern/payroll",
+      "gedeeld": [
+        "herbouwd",
+        "ingediend",
+        "periode",
+        "uitslag",
+        "verschilCenten"
+      ]
+    },
+    {
+      "gelijkenis": 0.83,
+      "a": "server/kern/reisoverzicht-vlucht.js",
+      "b": "server/kern/reisoverzicht.js",
+      "domeinA": "kern/reisoverzicht-vlucht",
+      "domeinB": "kern/reisoverzicht",
+      "gedeeld": [
+        "anders",
+        "betaald",
+        "betaling",
+        "signaal",
+        "terug"
+      ]
+    },
+    {
+      "gelijkenis": 0.82,
+      "a": "server/kern/architect/index.js",
+      "b": "server/kern/studio/index.js",
+      "domeinA": "kern/architect",
+      "domeinB": "kern/studio",
+      "gedeeld": [
+        "brief",
+        "collectie",
+        "concept",
+        "discipline",
+        "disciplineLabel",
+        "huis",
+        "icon",
+        "kritiek",
+        "updatedAt"
       ]
     },
     {
       "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/kern/living-world/index.js",
-      "domeinA": "kern/library",
-      "domeinB": "kern/living-world",
+      "a": "server/kern/magnaat-werkroutefabriek.js",
+      "b": "server/kern/magnaatwereld/werkprocesdata.js",
+      "domeinA": "kern/magnaat-werkroutefabriek",
+      "domeinB": "kern/magnaatwereld",
       "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/kern/living-world/loop-source.js",
-      "domeinA": "kern/library",
-      "domeinB": "kern/living-world",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/kern/loop-fabric/index.js",
-      "domeinA": "kern/library",
-      "domeinB": "kern/loop-fabric",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/kern/loop-fabric/projection.js",
-      "domeinA": "kern/library",
-      "domeinB": "kern/loop-fabric",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/kern/service/loop-source.js",
-      "domeinA": "kern/library",
-      "domeinB": "kern/service",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/bedrijf/loop-source-change.js",
-      "domeinA": "kern/library",
-      "domeinB": "bedrijf",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
-      ]
-    },
-    {
-      "gelijkenis": 0.8,
-      "a": "server/kern/library/journal.js",
-      "b": "server/bedrijf/loop-source-lifecycle.js",
-      "domeinA": "kern/library",
-      "domeinB": "bedrijf",
-      "gedeeld": [
-        "classificatie",
-        "correlatie",
-        "kanaal",
-        "oorzaak"
+        "afdeling",
+        "afdelingNaam",
+        "briefing",
+        "codeFamilies",
+        "rol",
+        "spelvorm",
+        "stappen",
+        "veiligheidsniveau"
       ]
     }
   ]

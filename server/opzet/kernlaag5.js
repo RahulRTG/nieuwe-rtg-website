@@ -50,7 +50,7 @@ Object.assign(kern, require('../kern/lidacties')({
   notifySupplier, sseToSupplier, sseToOffice,
   /* pay: sinds deze ronde verplaatsen de drie betaalpaden ECHT geld. Ze
      zetten hiervoor alleen `paid = true`; zie kern/pay/zaakbetaling.js. */
-  pay: kern.pay,
+  pay: kern.pay, vakwerk: kern.vakwerk,
   // elke betaalde lidtransactie hoort een factuur op te leveren;
   // zie de kop van kern/lidacties/factuur.js
   facturatie,

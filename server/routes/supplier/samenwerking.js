@@ -34,7 +34,8 @@ module.exports = (kern) => {
     /* Alleen een eigen body: een body die als gewoon veld ERBIJ hangt aan
        Object.prototype, bij een verzoek zonder eigen body, komt niet als
        invoer bij de samenwerking (ook niet als bevestiging). */
-    const r = await samenwerking.dossierActieVast(req.supplier, (Object.hasOwn(req, 'body') && req.body) || {});
+    const r = await samenwerking.dossierActieVast(req.supplier, (Object.hasOwn(req, 'body') && req.body) || {},
+      { actueel: () => req.zaakAuthority({ manager: true }) });
     if (!r.error && typeof r.naCommit === 'function') {
       try { r.naCommit(); } catch (e) {
         console.warn('[samenwerking] factuur vastgelegd, kennisgeving mislukt:', e.message);

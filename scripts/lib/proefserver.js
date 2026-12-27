@@ -47,11 +47,30 @@ function stop(srv) {
 
 /* Wachten tot hij gezond is. Geeft false in plaats van te gooien, want de
    aanroeper weet beter wat "de server kwam niet op" voor zijn proef betekent --
-   en dat hoort een zichtbare uitkomst te zijn en geen stille nul. */
-async function wachtGezond(vraag, pogingen) {
+   en dat hoort een zichtbare uitkomst te zijn en geen stille nul.
+
+   Met `srv` (wat start() teruggaf) is alleen de EIGEN server gezond. De poort
+   is vast (4400, 4420), en wat daar al luistert -- een wees van een eerdere
+   ronde, of dezelfde proef uit een andere werkboom -- geeft net zo goed 200,
+   terwijl het eigen kind stil op EADDRINUSE sterft. Dan zou de proef een
+   andere installatie beproeven dan deze boom. Zonder `srv` (een meegegeven
+   server) kiest de aanroeper zelf wat hij beproeft. */
+async function wachtGezond(vraag, pogingen, srv) {
   for (let i = 0; i < (pogingen || 200); i++) {
+    if (srv && (srv.child.exitCode !== null || srv.child.signalCode)) {
+      console.error('  de eigen server stopte tijdens het opstarten (' + (srv.child.signalCode || 'exit ' + srv.child.exitCode) +
+        '); is de poort al bezet?');
+      return false;
+    }
     const r = await vraag('GET', '/api/ready', null, null, { timeout: 3000 }).catch(() => ({ status: 0 }));
-    if (r.status === 200) return true;
+    if (r.status === 200 && !srv) return true;
+    if (r.status === 200) {
+      const w = await require('./wegwerpserver').eigenServer(srv.base, srv.child.pid);
+      if (w.ja) return true;
+      console.error('  op ' + srv.base + ' antwoordt een andere server' + (w.pid ? ' (pid ' + w.pid + ')' : '') +
+        ' dan de eigen (pid ' + srv.child.pid + '); die wordt niet beproefd');
+      return false;
+    }
     await new Promise(r => setTimeout(r, 250));
   }
   return false;

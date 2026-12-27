@@ -113,3 +113,46 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
   }
   return { waarde: samen === MIST ? undefined : samen, cacheBijgewerkt };
 };
+
+// Twee fysiek vergeleken entries publiceren als één synchroon besluit. Eerst
+// alles bereiden: een oudere/asymmetrische versie mag geen halve RAM-winnaar maken.
+module.exports.paar = function publiceerPaar({ dataNu, standen, contract, toegepast, laatsteJson }) {
+  const onzeker = () => Object.assign(new Error('Het bevestigde collectiepaar vereist herlezing vóór publicatie.'),
+    { code: 'COLLECTIE_PUBLICATIE_ONZEKER', collectieCommit: 'bevestigd', herlezen: true });
+  const klaar = standen.map(s => {
+    const n = Number(s.versieNa), bekend = Number(toegepast.get(s.k) || 0);
+    if (!Number.isSafeInteger(n) || n <= 0 || !Number.isSafeInteger(bekend) || bekend < 0 || n < bekend ||
+        toegepast.has(s.k) !== laatsteJson.has(s.k) ||
+        (n === bekend && laatsteJson.has(s.k) && laatsteJson.get(s.k) !== s.jsonNa)) throw onzeker();
+    const d = Object.getOwnPropertyDescriptor(dataNu, s.k);
+    if ((d && (!Object.hasOwn(d, 'value') || !d.writable)) || (!d && !Object.isExtensible(dataNu))) throw onzeker();
+    const live = dataNu[s.k], basis = JSON.parse(s.publicatieBasisJson), commit = JSON.parse(s.jsonNa);
+    if (d && (!live || typeof live !== 'object' || Array.isArray(live))) throw onzeker();
+    if (d) contract.controleer(s.k, live);
+    const samen = commitWint(basis, commit, live, true, true, !!d);
+    const waarde = samen === MIST ? {} : JSON.parse(JSON.stringify(samen));
+    const entry = contract.vergelijk.entries[s.k];
+    // Ook bij een no-op wint de HELE bevestigde entry, nooit losse velden.
+    waarde[entry] = JSON.parse(JSON.stringify(commit[entry]));
+    return { s, n, waarde };
+  });
+  for (const { s, waarde } of klaar) dataNu[s.k] = waarde;
+  for (const { s, n } of klaar) { toegepast.set(s.k, n); laatsteJson.set(s.k, s.jsonNa); }
+  return klaar.map(({ s }) => s);
+};
+
+// De gewone PG-publicatie blijft dezelfde merge; alleen de expliciete paarstand
+// heeft de bovenstaande strengere semantiek. Cache-statistiek blijft bij PG.
+module.exports.reeks = function publiceerReeks({ dataNu, standen, contract, toegepast, laatsteJson, na }) {
+  if (contract.vergelijk) {
+    for (const s of module.exports.paar({ dataNu, standen, contract, toegepast, laatsteJson })) na(s);
+    return;
+  }
+  for (const s of standen) {
+    if (contract.isTeller?.(s.k) && s.versieNa != null && Number(s.versieNa) < Number(toegepast.get(s.k) || 0)) continue;
+    const uit = module.exports({ dataNu, sleutel: s.k, basisJson: s.publicatieBasisJson,
+      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
+      combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
+    if (uit.cacheBijgewerkt) na(s);
+  }
+};

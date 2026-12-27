@@ -148,11 +148,11 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
       systeem: require('../../../kern/rahul').RAHUL_LEAD +
         'Je bent de AI-assistent van een RTG-partner (ingelogd: ' + ((req.actor && req.actor.name) || 'Beheer') + '). Context: ' + ctx
     });
-    if (lus && lus.tekst) return A(lus.tekst, require('../../../kern/stuur/taakbeeld').taakBeeld({ acties: lus.acties }).uitgevoerd.length > 0, {
-      stuur: lus.acties,
-      goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring),
-      goedkeuringWereld: wereld, staving: lus.staving
-    });
+    if (lus && lus.tekst) {
+      const tb = require('../../../kern/stuur/taakbeeld'), taak = tb.taakBeeld({ vraag: q, acties: lus.acties });
+      return A(lus.tekst, taak.uitgevoerd.length > 0, { taak, stuur: lus.acties.map(tb.zonderPlan),
+        goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring), goedkeuringWereld: wereld, staving: lus.staving });
+    }
   }
   if (isAiVrij()) {
     const handmatig = vrijeTaakKaart({ vraag: q, wereld });

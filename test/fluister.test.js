@@ -306,3 +306,68 @@ test('het personeel heeft een eigen Fluister, gescheiden van het lid en de zaak'
   const antw = (await api('staff/fluister', { q: 'goedemorgen, wat is de stand?' }, pda)).body;
   assert.ok(antw.antwoord && antw.antwoord.length > 10);
 });
+
+/* Afgebakende callerfixture: de echte voerUit, met een gecontroleerde belofte
+   uitsluitend op haar betaalBoeking-afhankelijkheid. Dit is geen HTTP-betaling,
+   providerbewijs of toets van ticketcapaciteit. De bestaande HTTP-bron hierboven
+   blijft integraal behouden. */
+function vertraagdeBoekRail() {
+  const sessie = { key: 'boekrail-caller', tier: 'rtg' }, aanroepen = [];
+  const ticket = { ref: 'BOEKRAIL-CALLER', price: 30, code: 'eigen-entree', paid: false };
+  const voorstel = { soort: 'ticket', supplierCode: 'CALLER-ZAAK', activiteitId: 'eigen-activiteit',
+    datum: '2035-01-02', tijd: '16:00', personen: 1, oms: 'een eigen ticket' };
+  let geefBetaalantwoord;
+  const betaling = new Promise(resolve => { geefBetaalantwoord = resolve; });
+  const { voerUit } = require('../server/kern/fluister/acties')({
+    eur: centen => (centen / 100).toFixed(2),
+    gegevensStart: (s, soort) => {
+      assert.equal(s, sessie); assert.equal(soort, 'reservering');
+      aanroepen.push('gegevenspoort'); return { klaar: true };
+    },
+    acties: {
+      koopTicket: (s, body) => {
+        assert.equal(s, sessie);
+        assert.deepEqual(body, { supplierCode: voorstel.supplierCode, activiteitId: voorstel.activiteitId,
+          datum: voorstel.datum, tijd: voorstel.tijd, personen: 1 });
+        aanroepen.push('ticket'); return { ok: true, ticket };
+      },
+      betaalBoeking: (s, body) => {
+        assert.equal(s, sessie); assert.deepEqual(body, { ref: ticket.ref });
+        aanroepen.push('betaling'); return betaling;
+      }
+    }
+  });
+  return { sessie, ticket, voorstel, aanroepen, geefBetaalantwoord,
+    start: () => voerUit(sessie.key, 'Eigen Codenaam', voorstel, sessie, { actueel: () => true }) };
+}
+
+test('Rahul-betaalrail: een betaald-resultaat wacht op de vertraagde boekingbetaling', async () => {
+  const p = vertraagdeBoekRail();
+  let klaar = false;
+  const antwoord = p.start().then(r => { klaar = true; return r; });
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(p.aanroepen, ['gegevenspoort', 'ticket', 'betaling']);
+    assert.equal(klaar, false, 'een nog open betaalbelofte mag geen betaald-resultaat opleveren');
+    p.ticket.paid = true;
+    p.geefBetaalantwoord({ ok: true, boeking: p.ticket });
+    const r = await antwoord;
+    assert.equal(r.gedaan, true); assert.match(r.tekst, /geboekt en betaald/i);
+    assert.match(r.tekst, /eigen-entree/);
+  } finally {
+    p.geefBetaalantwoord({ status: 402, error: 'Testbetaling niet bevestigd.' });
+    await antwoord;
+  }
+});
+
+test('Rahul-betaalrail: een vertraagde 402 noemt het ticket onbetaald en geeft geen betaalbevestiging', async () => {
+  const p = vertraagdeBoekRail(), antwoord = p.start();
+  await new Promise(resolve => setImmediate(resolve));
+  p.geefBetaalantwoord({ status: 402, error: 'Betaalrail weigert deze testbetaling.' });
+  const r = await antwoord;
+  assert.deepEqual(p.aanroepen, ['gegevenspoort', 'ticket', 'betaling']);
+  assert.equal(p.ticket.paid, false);
+  assert.match(r.tekst, /afrekenen lukte niet/i);
+  assert.match(r.tekst, /BOEKRAIL-CALLER/); assert.match(r.tekst, /Betaalrail weigert deze testbetaling/);
+  assert.doesNotMatch(r.tekst, /geboekt en betaald|entreecode is/i);
+});

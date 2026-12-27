@@ -101,8 +101,12 @@ module.exports = (ctx) => {
         tekst: 'Langverblijf: vanaf 28 nachten geldt het maandtarief van de zaak, niet de nachtprijs.' };
     }
     const excl = Math.round((uit.basis - uit.korting + uit.schoonmaak) * 100) / 100;
+    const sp = ctx.servicePct ? ctx.servicePct() : 0;
+    const sk = sp ? Math.round((uit.basis - uit.korting) * sp) / 100 : 0;
     const pct = logiesBtw(h.land);
     const btw = Math.round(excl * pct) / 100;
+    uit.serviceKosten = sk;
+    uit.serviceTekst = sp ? sp + '% servicekosten' : '0% servicekosten voor leden -- bij RTG betaal je wat de host vraagt';
     uit.zakelijk = true;
     uit.exclBtw = excl;
     uit.btwPct = pct;
@@ -111,7 +115,7 @@ module.exports = (ctx) => {
       ? 'Logies-btw ' + pct + '% (' + (landNaam(h.land) || h.land) + '), automatisch uit de landtabel.'
       : 'Geen logies-btw in dit land.';
     uit.opFactuur = !!z.opFactuur;
-    uit.totaal = Math.round((excl + btw) * 100) / 100;
+    uit.totaal = Math.round((excl + btw + sk) * 100) / 100;
     return uit;
   }
 
@@ -140,7 +144,7 @@ module.exports = (ctx) => {
       commissiePct: pct, commissie, nettoUitbetaling: Math.round((excl - commissie) * 100) / 100,
       opFactuur: klaar.filter(b => b.opFactuur).length,
       huizen: comm.map(profiel),
-      uitleg: 'Het lid betaalt 0% servicekosten en RTG rekent 0% commissie over uw omzet; u draagt alleen de logies-btw af. De uitbetaling staat gepland naar de zakelijke RTG Bank-rekening; er is nog niets overgemaakt.'
+      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent 0% commissie over uw omzet; u draagt alleen de logies-btw af. De uitbetaling staat gepland naar de zakelijke RTG Rekening; er is nog niets overgemaakt.'
     };
   }
 

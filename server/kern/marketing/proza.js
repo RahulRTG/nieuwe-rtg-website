@@ -47,14 +47,16 @@ module.exports = ({ balie, dossier, schrijver, actief }) => {
   async function herschrijfNieuwe(code, voor, opties) {
     const postVan = (opties && typeof opties.post === 'function') ? opties.post : () => null;
     const nieuw = (balie.lijst(code).voorstellen || [])
-      .filter((v) => !voor.has(v.id) && v.status === 'wacht' && PROZA.has(v.soort));
+      .filter((v) => !voor.has(v.id) && v.status === 'wacht' && !v.geblokkeerd && PROZA.has(v.soort));
     const d = dossier.huidig(code);
     const uit = { herschreven: 0, opzet: 0, redenen: [] };
-    for (const v of nieuw) {
+    for (const eerder of nieuw) {
+      const v = (balie.lijst(code).voorstellen || []).find(x => x.id === eerder.id && x.status === 'wacht' && !x.geblokkeerd);
+      if (!v) { uit.opzet++; continue; }
       const s = await schrijver.herschrijf({ agent: v.soort, soort: v.soort, dossier: d, opzet: v.concept,
         klant: laatste(v.gastlijn && v.gastlijn.vraag) || reactie(v.reactie),
         post: v.reactie ? postVan(code, String(v.reactie.id || '').split(':')[0]) : null, behoud: true });
-      const r = s.werkwijze === 'lokaal model' ? balie.beslis(code, { id: v.id, actie: 'aanpassen', concept: s.concept }, DOOR) : null;
+      const r = s.werkwijze === 'lokaal model' ? balie.beslis(code, { id: v.id, actie: 'aanpassen', gezienConcept: v.concept, concept: s.concept }, DOOR) : null;
       if (r && r.ok) uit.herschreven++;
       else {
         uit.opzet++;

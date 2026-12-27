@@ -38,6 +38,8 @@ module.exports = (kern) => {
      is 128 bits niet te raden: een oude bon van 32 bits wel. */
   app.post('/api/gast/band', gastAuth, async (req, res) => {
     const { zaakcode, rekening, deelnemer } = req.gast;
+    const anoniem = !deelnemer.account;
+    const actueel = () => typeof req.gastToegang === 'function' && req.gastToegang() === true;
     const code = schoon((req.body || {}).bonCode, 80);
     if (!code) return res.status(400).json({ error: 'Scan de code op je polsband of bon.', code: 'band-leeg' });
     const emmer = 'gastbon:' + req.ip;
@@ -45,7 +47,10 @@ module.exports = (kern) => {
     const h = Hlees(zaakcode);
     const r = await horeca.bonlaag.koppel({ zaak: zaakcode, code, rekeningId: rekening.id,
       deelnemer: deelnemer ? deelnemer.hash : null,
+      toegang: bon => actueel() && (!anoniem || (!bon.band && ['cadeaubon', 'tegoed'].includes(bon.soort))),
       leeft: b => { const x = (h.rekeningen || {})[b.rekeningId]; return !!(x && x.status === 'open'); } });
+    if (!actueel()) return res.status(403).json({ code: 'gast-toegang-veranderd',
+      error: 'Je tafeltoegang is gewijzigd. Vraag de bediening om de bonkoppeling na te kijken.' });
     if (!r.ok) {
       if (r.status === 404 && kern.noteFailedTry) kern.noteFailedTry(emmer, req.ip);
       return res.status(r.status || 409).json({ error: r.status === 404

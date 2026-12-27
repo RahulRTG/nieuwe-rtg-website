@@ -1,6 +1,7 @@
 'use strict';
-// WorkOS herleest actuele macht en bron. Domeinbonnen of eenmalige overgangen bewaken mutaties.
-module.exports = [
+// WorkOS herleest actuele bevoegdheid en bron bij elke aanvraag, ook bij herhaling.
+// Domeinbonnen of eenmalige overgangen bewaken mutaties; grootboeklezingen blijven actueel.
+module.exports = Object.freeze([
   'POST /api/bedrijf/contract/beheer/beeld',
   'POST /api/bedrijf/contract/beheer/zet',
   'POST /api/bedrijf/uitgave/beoordeling',
@@ -20,7 +21,6 @@ module.exports = [
   'POST /api/bedrijf/taak/uren',
   'POST /api/bedrijf/ondernemen/financien',
   'POST /api/bedrijf/ondernemen/kassaldo',
-  // WorkOS herleest rollen en bronnen; uitgaven bewaren hun eigen duurzame bon.
   'POST /api/bedrijf/uitgave/maak',
   'POST /api/bedrijf/ondernemen',
   'POST /api/bedrijf/ondernemen/scenario',
@@ -44,4 +44,5 @@ module.exports = [
   'POST /api/bedrijf/ondernemen/factuur/pdf',
   'POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld',
   'POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur',
-];
+  'POST /api/bedrijf/ondernemen/grootboek/beeld'
+]);

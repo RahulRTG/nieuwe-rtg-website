@@ -4,7 +4,7 @@
    Drie agents, op dezelfde balie als marketing en finance: Ticket
    Answering, Urgent Flagging en Help Docs (onderaan).
 
-   TICKET ANSWERING. Per gesprek waarin de ander het laatste woord heeft, een
+   TICKET ANSWERING. Per gastchat waarin de gast het laatste woord heeft, een
    antwoordconcept op de balie. Zonder model: een OPZET met een groet in de
    aanspreekvorm van het merkdossier, een bedankje en een eerlijke zin dat de
    zaak erop terugkomt -- geen belofte van een tijdstip, een prijs of een
@@ -12,14 +12,17 @@
    de manager het antwoord kan afmaken en de huisregels alleen het antwoord
    toetsen en niet de woorden van de gast. Pas goedkeuren stuurt het, namens de zaak, in die chat; het is
    dan een menselijk antwoord, door de manager gegeven. Heeft iemand intussen
-   zelf geantwoord, dan stuurt de uitgang niets (routes/supplier/marketing-uitgangen.js).
+   zelf geantwoord of is het gelezen gesprek veranderd, dan stuurt de uitgang
+   niets. De interne bronbinding bevat gesprekidentiteit en een afdruk van de
+   volledige gelezen inhoud. Lezing van de balie toetst actuele deelname; zonder
+   toegang blijven vraag, codenaam, sleutel en mogelijk citerend concept verborgen.
 
    URGENT FLAGGING. Een vaste, uitlegbare woordenlijst (allergie, klacht,
    annuleren, ...) zet `spoed` op het voorstel, met de woorden die het raakten.
    Het is een vlag voor de manager en geen oordeel: een woordenlijst mist
    formuleringen, en dat staat erbij.
 
-   DRIE KANALEN, een regel. Sinds 20 december 2026 niet alleen de gastchat
+   UITBREIDING UIT MAIN, NOG GEBLOKKEERD ZONDER BRONCONTROLE. Naast de gastchat
    maar ook het postvak van de zaak (een draad waarin de afzender het laatste
    woord heeft) en de open tickets van haar Werk OS-werkruimte waarop nog geen
    mens reageerde. Elk voorstel gaat terug langs het kanaal waar de vraag
@@ -45,27 +48,42 @@ function antwoordOpzet(vorm) {
 
 const KANALEN = Object.freeze(['gastchat', 'postvak', 'tickets', 'teampost']);
 
-module.exports = ({ dossier, balie, bronnen }) => {
+module.exports = ({ dossier, balie, bronnen, bron, toegang }) => {
   function antwoordVoorstellen(code) {
-    const b = bronnen || {};
-    const lijnen = [];
-    for (const k of KANALEN) for (const l of ((b[k] ? b[k](code) : null) || [])) lijnen.push({ ...l, kanaal: k });
+    const b = { ...(bronnen || {}), ...(bron ? { gastchat: bron } : {}) };
+    const geblokkeerdeKanalen = KANALEN.filter(k => k !== 'gastchat' && typeof b[k] === 'function');
+    // Een gekoppeld team of een bronfunctie is nog geen actueel leesrecht.
+    // Ongebonden kanalen worden ook niet gelezen om een telling te maken.
+    const lijnen = ((b.gastchat ? b.gastchat(code) : null) || []).map(l => ({ ...l, kanaal: 'gastchat' }));
     const wacht = new Set((balie.lijst(code).voorstellen || [])
       .filter((v) => v.gastlijn && v.status === 'wacht').map((v) => v.gastlijn.key));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0, spoed = 0;
+    let gemaakt = 0, overgeslagen = 0, spoed = 0, bronOntbreekt = 0;
     const perKanaal = { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 };
     for (const l of lijnen) {
+      // De nieuwe kanalen leveren nog geen volledige actuele broncontrole.
+      // Hun inhoud wordt niet opgeslagen of als uitvoerbaar voorstel getoond.
+      if (l.kanaal !== 'gastchat' || !l.bron) { overgeslagen++; bronOntbreekt++; continue; }
       if (wacht.has(l.key) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
-      const woorden = spoedIn(l.vraag).concat(['kritiek', 'hoog'].includes(l.prioriteit) ? ['prioriteit ' + l.prioriteit] : []);
-      const r = balie.voorstel(code, { soort: 'antwoord', uitgang: l.kanaal, agent: 'ticket-answering',
+      const woorden = spoedIn(l.vraag);
+      const r = balie.voorstel(code, { soort: 'antwoord', uitgang: 'gastchat', agent: 'ticket-answering',
         concept: antwoordOpzet(vorm) }, 'ticket-answering',
-        { gastlijn: l.key, gast: l.codenaam, afdeling: l.afdeling, vraag: l.vraag, spoed: woorden });
+        { gastlijn: l.key, gast: l.codenaam, afdeling: l.afdeling, vraag: l.vraag, spoed: woorden, supportBron: l.bron });
       if (r.ok) { gemaakt++; perKanaal[l.kanaal]++; if (woorden.length) spoed++; } else overgeslagen++;
     }
-    return { ok: true, gemaakt, overgeslagen, spoed, perKanaal,
+    return { ok: true, gemaakt, overgeslagen, spoed, perKanaal, bronOntbreekt, geblokkeerdeKanalen,
+      bronReden: geblokkeerdeKanalen.length || bronOntbreekt ? 'Voor postvak, tickets en teampost ontbreekt volledige actuele broncontrole; deze gesprekken zijn overgeslagen.' : null,
       voorbehoud: 'Spoed wordt herkend aan een vaste woordenlijst; een bericht dat dringend is zonder die woorden, ziet de lijst niet.' };
+  }
+  function projecteer(code, v) {
+    let mag = false;
+    try { mag = v.uitgang === 'gastchat' && !!(toegang && toegang(code, v.gastlijn && v.gastlijn.bron)); } catch (e) {}
+    if (!mag) return { id: v.id, soort: 'antwoord', uitgang: v.uitgang, status: v.status, op: v.op,
+      uitgevoerd: !!v.uitgevoerd, geblokkeerd: true, concept: '',
+      uitgangReden: 'Dit gesprek is niet meer beschikbaar voor dit voorstel.' };
+    const { bron: binding, ...lijn } = v.gastlijn;
+    return { ...v, gastlijn: lijn };
   }
   /* HELP DOCS. Uit wat de zaak de laatste negentig dagen echt beantwoordde
      (goedgekeurd en verstuurd), een pagina "Veelgestelde vragen" als voorstel
@@ -79,7 +97,7 @@ module.exports = ({ dossier, balie, bronnen }) => {
     if (lijst.some((v) => v.bron && v.bron.agent === 'help-docs' && v.status === 'wacht')) return { ok: true, gemaakt: 0, reden: 'er wacht al een pagina met veelgestelde vragen' };
     const gezien = new Set(), paren = [];
     for (const v of lijst.slice().reverse()) {
-      if (v.soort !== 'antwoord' || v.status !== 'goedgekeurd' || !v.uitgevoerd || !v.gastlijn || nu - Date.parse(v.op) > 90 * 86400000) continue;
+      if (v.soort !== 'antwoord' || v.status !== 'goedgekeurd' || !v.uitgevoerd || v.afhandeling !== 'bezorgd' || v.geblokkeerd || !v.gastlijn || nu - Date.parse(v.op) > 90 * 86400000) continue;
       const vraag = String(v.gastlijn.vraag || '').replace(/\s+/g, ' ').trim().slice(0, 200);
       if (!vraag || gezien.has(vraag.toLowerCase()) || paren.length >= 8) continue;
       gezien.add(vraag.toLowerCase());
@@ -91,7 +109,7 @@ module.exports = ({ dossier, balie, bronnen }) => {
     return r.ok ? { ok: true, gemaakt: 1, vragen: paren.length, voorstel: r.voorstel,
       letOp: 'Dit zijn woorden van gasten. Haal er namen en persoonlijke details uit voordat u goedkeurt.' } : r;
   }
-  return { antwoordVoorstellen, helpDocs, antwoordOpzet, spoedIn, SPOEDWOORDEN, KANALEN };
+  return { antwoordVoorstellen, helpDocs, antwoordOpzet, spoedIn, SPOEDWOORDEN, KANALEN, projecteer };
 };
 /* Ook zonder fabriek: de gastchat (routes/member/terplaatse.js) escaleert hiermee een spoedbericht. */
 module.exports.spoedIn = spoedIn;

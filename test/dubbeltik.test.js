@@ -30,7 +30,7 @@ const { maakDubbeltik, canoniek, sleutelUit } = require('../server/lib/dubbeltik
 /* Een piepklein Express-achtig serviertje: genoeg voor deze middleware, en
    zonder de hele app op te tuigen. res.json en res.status doen wat Express
    doet, want daar hangt de laag aan. */
-function maakServer(handler, dubbeltik) {
+function maakServer(handler, dubbeltik, idemPoort = null) {
   const mw = dubbeltik.middleware();
   const srv = http.createServer((req, res) => {
     const brokken = [];
@@ -56,7 +56,8 @@ function maakServer(handler, dubbeltik) {
         res.end(lijf);
         return res;
       };
-      mw(req, res, () => handler(req, res));
+      const volgende = () => mw(req, res, () => handler(req, res));
+      if (idemPoort) idemPoort(req, res, volgende); else volgende();
     });
   });
   return new Promise(klaar => srv.listen(0, '127.0.0.1', () => klaar({ srv, poort: srv.address().port })));
@@ -84,6 +85,58 @@ function teller() {
     handler: (req, res) => { staat.gedaan++; res.status(200).json({ id: 'nr-' + staat.gedaan }); }
   };
 }
+
+test('Diner-accountloos: uitgesteld hervatten behoudt headerpoort vóór body-dubbeltik en oorspronkelijke sleutelprioriteit', async () => {
+  const dubbeltik = maakDubbeltik(), idem = require('../server/lib/idem-poort')();
+  let open = true, keer = 0;
+  const { srv, poort } = await maakServer((req, res) => req.idemNaToegang(() => open, () => {
+    keer++; res.json({ ok: true, nummer: keer });
+  }), dubbeltik, idem);
+  const pad = '/api/gast/verzoek', lijf = { idem: 'body-123', tekst: 'Een servet' };
+  try {
+    const eerste = await post(poort, pad, lijf, { 'Idempotency-Key': 'header-123' });
+    assert.strictEqual(eerste.status, 200);
+    const conflict = await post(poort, pad, { ...lijf, tekst: 'Anders' }, { 'Idempotency-Key': 'header-123' });
+    assert.strictEqual(conflict.status, 409, 'headerconflict wordt vóór body-doorlaten afgehandeld');
+    const her = await post(poort, pad, lijf, { 'Idempotency-Key': 'header-456' });
+    assert.strictEqual(her.data.nummer, eerste.data.nummer, 'andere header wijzigt de bestaande body-sleutel niet');
+    assert.strictEqual(her.data.herhaald, true); assert.strictEqual(keer, 1);
+    const ander = await post(poort, pad, { ...lijf, tekst: 'Anders' }, { 'Idempotency-Key': 'header-789' });
+    assert.strictEqual(ander.status, 200); assert.strictEqual(keer, 2,
+      'bestaand bodycontract laat andere inhoud door; geen nieuwe algemene 409-regel');
+    open = false;
+    for (const kop of [{}, { 'Idempotency-Key': 'header-456' }]) {
+      const dicht = await post(poort, pad, lijf, kop);
+      assert.strictEqual(dicht.status, 403); assert.strictEqual(dicht.data.nummer, undefined);
+    }
+    assert.strictEqual(keer, 2);
+  } finally { srv.close(); }
+});
+
+test('Diner-accountloos: ingetrokken toegang na body-vluchtwacht geeft geen bewaard antwoord of nieuwe uitvoering', async () => {
+  for (const status of [200, 409]) {
+    let open = true, keer = 0, controles = 0, eersteGestart, tweedeBereikt, vrijgeven;
+    const start = new Promise(r => { eersteGestart = r; });
+    const tweedeErin = new Promise(r => { tweedeBereikt = r; });
+    const wacht = new Promise(r => { vrijgeven = r; });
+    const { srv, poort } = await maakServer((req, res) => req.idemNaToegang(() => {
+      if (++controles === 2) tweedeBereikt();
+      return open;
+    }, async () => {
+      keer++; eersteGestart(); await wacht;
+      res.status(status).json(status === 200 ? { ok: true, geheim: 'eigen-antwoord' } : { error: 'geweigerd' });
+    }), maakDubbeltik());
+    try {
+      const eerste = post(poort, '/api/gast/band', { idem: 'body-wacht' });
+      await start;
+      const tweede = post(poort, '/api/gast/band', { idem: 'body-wacht' });
+      await tweedeErin; open = false; vrijgeven();
+      const [, b] = await Promise.all([eerste, tweede]);
+      assert.strictEqual(b.status, 403); assert.strictEqual(b.data.geheim, undefined);
+      assert.strictEqual(keer, 1, 'ook na een geweigerde eerste uitvoering blijft de wachter dicht');
+    } finally { vrijgeven(); srv.close(); }
+  }
+});
 
 test('zonder sleutel verandert er niets: twee verzoeken doen twee keer het werk', async () => {
   const t = teller();

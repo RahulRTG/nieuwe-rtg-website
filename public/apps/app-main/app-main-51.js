@@ -24,8 +24,28 @@
       } catch (e) { bubble(T('direct.mis','Versturen lukte nog niet. Uw tekst blijft hieronder staan.'), 'ai'); const i = $('#askInput'); if (i) i.value = q; }
       return;
     }
-    try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
-    catch (e) { toast(e.message || 'Versturen mislukt.'); }
+    if (typeof API.stroom !== 'function') {
+      try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
+      catch (e) { toast(e.message || 'Versturen mislukt.'); }
+      return;
+    }
+    /* Het antwoord groeit in beeld terwijl Rahul schrijft. De live bel is een
+       voorproef: "klaar" brengt het bewaarde gesprek, en dat vervangt hem. */
+    bubble(q, 'user');
+    let live = null;
+    try {
+      const d = await API.stroom('/chat/send', { text: q }, (o) => {
+        if (o.type !== 'tekst') return;
+        if (!live) { live = bubble('', 'ai'); live.setAttribute('aria-busy', 'true'); }
+        live.textContent += o.tekst;
+        $('#content').scrollTop = $('#content').scrollHeight;
+      });
+      renderChatMsgs(d.messages, d.mode || eigenChatMode());
+    } catch (e) {
+      if (live) live.remove();
+      toast(e.message || 'Versturen mislukt.');
+      try { const h = await API.call('/chat/history', {}); renderChatMsgs(h.messages, h.mode || eigenChatMode()); } catch (e2) {}
+    }
   }
 
   /* De websitebrief gaat pas naar de server NADAT de gebruiker in deze app is

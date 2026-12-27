@@ -17,7 +17,10 @@ module.exports = sctx => {
     }
     return g;
   }
-  function wijzig(g, soort, b, doe) {
+  function wijzig(g, soort, b, doe, bewaar = save) {
+    // Alleen de interne fysieke collectiecompositie geeft een eigen bewaar-
+    // callback mee. Invoer bevat nooit deze functie; gewone callers slaan op.
+    if (typeof bewaar !== 'function') throw new TypeError('Praktijkbewaring vereist een interne functie.');
     if (typeof b.idem !== 'string' || !/^[\w-]{16,100}$/.test(b.idem)) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
     const sleutel = hash((g.l.id || 'beheer') + '|' + soort + '|' + b.idem);
     const inhoud = { ...b }; delete inhoud.idem; delete inhoud.lidToken; delete inhoud.beheerToken;
@@ -32,7 +35,7 @@ module.exports = sctx => {
     if (!r.error) {
       (g.w.praktijkBonnen || (g.w.praktijkBonnen = {}))[sleutel] = { vinger,
         antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : JSON.parse(JSON.stringify(r)) };
-      save();
+      bewaar();
     }
     return r;
   }

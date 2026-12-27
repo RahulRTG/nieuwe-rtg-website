@@ -90,6 +90,14 @@ module.exports = (gctx, ctx, plicht) => {
     return { code: g.code, token, profiel: pubProfiel(p, true), gezin: pubGezin(g) };
   }
 
+  // Alleen de echte ceremonie kan deze eenmalige interne ontvangst maken.
+  // De aanroeper publiceert dit binnen de duurzame foundation-transactie.
+  function eigenGezinBewijsSessie(g, p, ontvangst) {
+    const token = gezinstoken.geefEigen(g, p, ontvangst);
+    return token ? { code:g.code, token, profiel:pubProfiel(p, true), gezin:pubGezin(g) }
+      : { status:403, error:'Een verse eigen passkeybevestiging ontbreekt.' };
+  }
+
   /* Een kind toevoegen: alleen met een gecontroleerd paspoort. */
   function kind({ userId, volwassen, naam, geboortedatum, avatar, kleur }) {
     const g = accountGezin(userId);
@@ -142,5 +150,5 @@ module.exports = (gctx, ctx, plicht) => {
   function setVolwassen(fn) { ctx.volwassenSleutel = typeof fn === 'function' ? fn : null; }
 
   return { accountGezin, eigenGezinMaak: maak, eigenGezinSessie: sessie, eigenGezinKind: kind, eigenGezin: mijn, eigenGezinKoppel: koppel,
-    vergeetAccount, setVolwassen, volwassenAccount: plicht.volwassenAccount };
+    eigenGezinBewijsSessie, vergeetAccount, setVolwassen, volwassenAccount: plicht.volwassenAccount };
 };

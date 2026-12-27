@@ -16,18 +16,27 @@ const snelpad = require('./collectie-snelpad');
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
-  const contract = contractVan(sleutel, werk);
+  return require('./collectie-afwijzing').poging(stap => {
+  const contract = contractVan(sleutel, werk, opties);
+  if (contract.vergelijk) { contract.vergelijk.poort('sqlite'); opties = contract.opties; }
   if (!db.writable) throw new Error('De SQLite-opslag is niet schrijfbaar.');
   const kv = verbinding();
-  let geschreven = false;
+  let geschreven = false, commitVerstuurd = false, bevestigd = false, publicatie;
+  try {
   if (opties && opties.duurzaam === true) {
     const uit = require('./sqlite-duurzaam')(kv, () => ({ antwoord: uitvoeren(),
       committed: geschreven, alGelijk: !geschreven }), () =>
       typeof bevestigWal === 'function' && bevestigWal() === true);
     if (!uit.duurzaam) throw new Error('De SQLite-collectiecommit is niet duurzaam bevestigd.');
+    bevestigd = true;
+    if (publicatie) publicatie();
     return uit.antwoord;
   }
   return uitvoeren();
+  } catch (e) {
+    if (contract.vergelijk) Object.assign(e, { collectieCommit: bevestigd ? 'bevestigd' : commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd });
+    throw e;
+  }
 
   function uitvoeren() {
   const { bump, huidig, lees: leesCollectie, up } = statements();
@@ -88,44 +97,59 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
          uitkomst uit `doorval`, en blijft de rij staan. */
       if (db.data[k] != null && typeof liveJson !== 'string')
         throw Object.assign(new Error('De collectie ' + k + ' is niet als tekst te bewaren.'), { code: 'COLLECTIE_TYPE' });
-      const liveVoor = liveJson == null ? (Array.isArray(dbBasis) ? [] : {}) : JSON.parse(liveJson);
+      const liveVoor = liveJson == null ? (Array.isArray(dbBasis) ? [] : contract.leeg(k)) : JSON.parse(liveJson);
       /* Staat in de database nog precies wat dit proces het laatst schreef of
          las, dan zijn cachebasis en databasebasis dezelfde tekst. Een tweede
          keer ontleden en keuren levert dezelfde waarde en hetzelfde oordeel. */
       const zelfdeBasis = !!rij && laatsteJson.get(k) === jsonVoor;
       const cacheBasis = zelfdeBasis ? dbBasis : laatsteJson.has(k)
-        ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : {});
+        ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : contract.leeg(k));
       if (!zelfdeBasis) contract.controleer(k, cacheBasis);
       // Een nooit ingelezen bak is geen lokale verwijdering van verse DB-data.
       const liveMerge = db.data[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
-      waarden[k] = grafsteen ? JSON.parse(jsonVoor)
-        : JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, melder(k))));
+      waarden[k] = contract.vergelijk ? contract.vergelijk.basis(k, rij, dbBasis, db.data, laatsteJson, toegepast)
+        : grafsteen ? JSON.parse(jsonVoor)
+        : JSON.parse(JSON.stringify((contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
+          : merge3(cacheBasis, liveMerge, dbBasis, melder(k), undefined, k))));
       contract.controleer(k, waarden[k]);
       standen.push({ k, gevonden, grafsteen, jsonVoor,
         publicatieBasisJson: liveJson == null ? JSON.stringify(liveVoor) : liveJson, versieNa: null });
     }
-    antwoord = contract.getypeerd
-      ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.gevonden && !s.grafsteen]))) : werk(waarden[contract.sleutels[0]]);
+    const stand = contract.vergelijk?.toets(waarden);
+    antwoord = stap.bewerk(() => contract.getypeerd
+      ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.gevonden && !s.grafsteen]), stand)) : werk(waarden[contract.sleutels[0]]));
     if (antwoord && typeof antwoord.then === 'function')
       throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
     contract.controleerMap(waarden);
+    contract.vergelijk?.uit(waarden, standen);
     for (const s of standen) {
       s.jsonNa = JSON.stringify(waarden[s.k]);
       s.waardeNa = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
-      if (s.jsonNa !== s.jsonVoor) {
+      if (s.jsonNa !== s.jsonVoor || contract.vergelijk) {
         bump.run(); s.versieNa = huidig.get().v;
         up.run(s.k, naarStore(s.jsonNa), s.versieNa);
       } else if (s.gevonden) s.versieNa = s.gevonden.ver;
     }
+    commitVerstuurd = true;
     kv.exec('COMMIT');
-    geschreven = standen.some(s => s.jsonNa !== s.jsonVoor);
+    geschreven = !!contract.vergelijk || standen.some(s => s.jsonNa !== s.jsonVoor);
     }
   } catch (e) {
-    try { kv.exec('ROLLBACK'); } catch (x) {}
+    try { kv.exec('ROLLBACK'); if (!commitVerstuurd) stap.terug(e); } catch (x) {}
     throw e;
   }
   if (snel) { snelpad.publiceer(snel, { db, toegepast, laatsteJson, voorcheck }); return antwoord; }
+  if (contract.vergelijk) {
+    publicatie = () => {
+      publiceerCollectie.paar({ dataNu: db.data, standen, contract, toegepast, laatsteJson });
+      for (const s of standen) voorcheck.vergeet(s.k);
+    };
+    return antwoord;
+  }
   for (const s of standen) {
+    // De teller kent geen gewone lokale delta. Alleen de nieuwste fysieke
+    // stand mag zijn RAM-projectie vervangen, ook bij latere publicatie.
+    if (contract.isTeller?.(s.k) && s.versieNa != null && Number(s.versieNa) < Number(toegepast.get(s.k) || 0)) continue;
     if (s.grafsteen && s.jsonNa === s.jsonVoor && s.versieNa != null) {
       // Een string-no-op boven een grafsteen schept niets opnieuw.
       delete db.data[s.k]; toegepast.set(s.k, Number(s.versieNa));
@@ -133,9 +157,11 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       continue;
     }
     publiceerCollectie({ dataNu: db.data, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson });
+      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
+      combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
     voorcheck.vergeet(s.k);
   }
   return antwoord;
   }
+  });
 };

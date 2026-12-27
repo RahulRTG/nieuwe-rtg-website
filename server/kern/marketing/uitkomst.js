@@ -10,6 +10,7 @@ const { ZELF_UITGANGEN } = require('./vorm');
 
 function pasToe(v, r, scho) {
   v.uitgevoerd = !!r.ok;
+  v.afhandeling = r.ok ? (['concept', 'bezorgd', 'geplaatst', 'gepland', 'geboekt'].includes(r.afhandeling) ? r.afhandeling : 'onbekend') : null;
   v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
   const w = r.ok && r.verwijzing;
   if (w && w.soort === 'salon' && w.id) v.verwijzing = { soort: 'salon', id: scho(String(w.id), 40) };
@@ -20,6 +21,7 @@ function pasToe(v, r, scho) {
 /* Geen uitgang: extern, kansen en projecten zijn een concept om zelf te versturen; de rest is niet aangesloten. */
 function zonderUitgang(v) {
   v.uitgevoerd = false;
+  v.afhandeling = null;
   v.uitgangReden = v.uitgang === 'extern'
     ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
     : (ZELF_UITGANGEN.includes(v.uitgang) ? 'concept om zelf te versturen; Werk OS heeft geen kanaal naar deze klant'

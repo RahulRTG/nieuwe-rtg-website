@@ -28,5 +28,5 @@ const pub = require('./salon/publiceren')(kern, eisSalonProfiel);
 require('./salon/profiel')(kern, eisSalonProfiel);
 require('./salon/claims')(kern);
 /* Voor de marketingbalie (./marketing-uitgangen.js), via supplier-deel2.js. */
-return { klaar, plaats: pub.plaats, posts: pub.posts, geplandVan: pub.geplandVan, planPost: pub.planPost, antwoordOnder: pub.antwoordOnder };
+return { klaar, toetsTekst: pub.toetsTekst, plaats: pub.plaats, posts: pub.posts, geplandVan: pub.geplandVan, planPost: pub.planPost, antwoordOnder: pub.antwoordOnder };
 };

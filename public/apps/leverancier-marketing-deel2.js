@@ -1,7 +1,7 @@
-/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER en
-   DE VINDBAARHEID IN DE RTG-BROWSER (server/kern/marketing/vindbaar.js) en
-   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js) en
+/* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER,
+   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js),
    FINANCE (server/kern/marketing/finance.js) en SUPPORT (./support.js).
+   DE VINDBAARHEID staat in leverancier-marketing-vindbaar.js.
 
    De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat
    de balie meestuurt en schrijft niets.
@@ -58,7 +58,7 @@ async function startDraaiboek() {
 
 
 function hergebruikKnop(v) {
-  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte || v.klus || v.aanvraag || v.kans || v.project) return '';
+  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte || v.klus || v.aanvraag || v.kans || v.project || v.reactie || ['gastchat', 'postvak', 'tickets', 'teampost'].includes(v.uitgang)) return '';
   return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
 }
 async function hergebruik(knop) {
@@ -70,28 +70,6 @@ async function hergebruik(knop) {
       (r.overgeslagen.length ? ' Overgeslagen: ' + r.overgeslagen.map((o) => UITGANG[o.uitgang] || o.uitgang).join(', ') + ' (ligt er al).' : ''));
   } catch (e) { meld(e.message); }
   await laadBalie();
-}
-
-/* ---- vindbaarheid: lezen wat er staat en geteld is; de SEO Writer legt alleen een voorstel op de balie ---- */
-async function laadVindbaar() {
-  const v = await api('/api/supplier/marketing/vindbaarheid', {});
-  $('#vbVoorstel').disabled = !v.site;
-  if (!v.site) { $('#vbStand').textContent = v.uitleg; $('#vbHuidig').innerHTML = ''; $('#vbGezocht').innerHTML = ''; return; }
-  $('#vbStand').textContent = v.site.adres + '.rtg' + (v.site.online ? '' : ' (nog niet online)') + ': de laatste 30 dagen ' +
-    v.rank.verschenen + ' keer in de zoekresultaten en ' + v.rank.geopend + ' keer geopend, langs welke weg dan ook. Niet gemeten: ' + v.nietGemeten.join(', ') + '.';
-  $('#vbHuidig').innerHTML = v.vindbaar
-    ? '<p class="ds-meta">Beschrijving: ' + esc(v.vindbaar.beschrijving) + '</p><p class="ds-meta">Trefwoorden: ' + esc(v.vindbaar.trefwoorden.join(', ') || 'geen') + '</p>'
-    : '<p class="ds-meta">Er staat nog geen beschrijving en geen trefwoord op uw site.</p>';
-  $('#vbGezocht').innerHTML = v.suggesties.length
-    ? '<p class="ds-meta">Leden zochten zonder resultaat op woorden die uw site dekt: ' + v.suggesties.map((g) => esc(g.term) + ' (' + g.aantal + ')').join(', ') + '.</p>' : '';
-}
-async function vindbaarVoorstel() {
-  const k = $('#vbVoorstel'); k.disabled = true;
-  try {
-    await api('/api/supplier/marketing/vindbaarheid/voorstel', {});
-    meld('De SEO Writer legde een voorstel op de balie; er staat nog niets op uw site.');
-    await laadBalie();
-  } catch (e) { meld(e.message); } finally { k.disabled = false; }
 }
 
 /* ---- wat het opleverde: aantallen per goedgekeurd stuk; wat niet te volgen is, zegt dat met woorden ---- */
@@ -107,12 +85,14 @@ async function laadAnalyse() {
 /* De Finance-afdeling (server/kern/marketing/finance.js, MARKETING.md par. 6.5).
    Een knop laat een agent voorstellen op de balie leggen; uitvoeren gebeurt pas
    bij goedkeuren daar. */
-/* Support: de vraag (gastchat, postvak of ticket) en de spoedvlag bij het antwoordconcept. */
+/* Support: de vraag van de gast en de spoedvlag bij het antwoordconcept. */
 function gastVraag(v) {
+  if (v.geblokkeerd) return '<p>' + esc(v.uitgangReden || 'Dit gesprek is niet meer beschikbaar.') + '</p>' +
+    (v.status === 'wacht' ? '<button class="ds-knop ds-knop--stil" type="button" data-actie="afwijzen" data-ds-actie="Afwijzen">Afwijzen</button>' : '');
   const g = v.gastlijn;
   if (!g) return '';
   return (g.spoed && g.spoed.length ? '<p class="ds-meta">Spoed: ' + g.spoed.map(esc).join(', ') + '</p>' : '') +
-    '<p class="ds-meta">' + esc(g.gast || 'Afzender') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
+    '<p class="ds-meta">' + esc(g.gast || 'Gast') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
     '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
 }
 /* Pipeline en Delivery: over welke offerte of klus, en aan welke klant. */
@@ -131,8 +111,8 @@ const voorstellen = (n) => n + (n === 1 ? ' voorstel' : ' voorstellen');
 document.addEventListener('DOMContentLoaded', () => {
 if (!$('#finHerinner')) return;
 $('#supAntwoord').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/support/antwoorden',
-  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Niemand wacht op een antwoord.') +
-    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een antwoord wacht.' : ''), '#supStand'));
+  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Geen nieuwe antwoordconcepten.') +
+    (r.overgeslagen ? ' ' + r.overgeslagen + ' gesprekken overgeslagen; bekijk de bestaande voorstellen en de chat.' : '') + (r.bronReden ? ' ' + r.bronReden : ''), '#supStand'));
 $('#pipOpvolg').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/pipeline/opvolgen',
   (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen offerte ligt ' + r.drempelDagen + ' dagen of langer zonder opvolging bij een klant.') +
     (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.' : ''), '#pipStand'));

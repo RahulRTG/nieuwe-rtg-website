@@ -52,7 +52,9 @@ const NIET_GEBOUWD = {
 const REGISTER = {
   mobOpdrachten:        { soort: 'lijst', wat: 'vervoersopdrachten: de kern van dit domein' },
   mobReizen:            { soort: 'lijst', wat: 'reizen van een lid, nieuwste eerst' },
+  mobHeleReizen:        { soort: 'lijst', wat: 'hele reizen: vlucht, ritten en kaartjes als een geheel' },
   mobKaartjes:          { soort: 'lijst', wat: 'kaartjes en abonnementen' },
+  mobKaartAankopen:     { soort: 'kaart', wat: 'open koopvoorwaarden vóór kaartuitgifte; Pay bewaart de betaling' },
   mobKaartToegang:      { soort: 'kaart', wat: 'hash-only codes van vervoerbewijzen (./kaarttoegang)' },
   mobPendels:           { soort: 'lijst', wat: 'pendeldiensten van een werkgever' },
   mobOvereenkomsten:    { soort: 'lijst', wat: 'overeenkomsten met een vervoerder' },
@@ -82,6 +84,16 @@ module.exports = function maakOpslag({ db }) {
     return REGISTER[naam].soort === 'lijst'
       ? Array.isArray(waarde)
       : (waarde && typeof waarde === 'object' && !Array.isArray(waarde));
+  }
+
+  /* Zuivere voorlezing: afwezig en een aanwezige verkeerde vorm blijven
+     onderscheiden. Een geweigerd verzoek mag niet via bak() herstel uitvoeren.
+     De inhoud van een rij blijft de verantwoordelijkheid van het domein. */
+  function kijk(naam) {
+    eis(naam);
+    const aanwezig = Object.hasOwn(db.data, naam);
+    const waarde = aanwezig ? db.data[naam] : undefined;
+    return { aanwezig, geldig: !aanwezig || !!klopt(naam, waarde), waarde };
   }
 
   /* DE ENIGE PLEK WAAR EEN COLLECTIE ONTSTAAT. Dit verving vijftien
@@ -131,7 +143,7 @@ module.exports = function maakOpslag({ db }) {
     live: () => db.data.live || {}
   };
 
-  return { bak, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
+  return { bak, kijk, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

@@ -2,6 +2,21 @@
   "assets": [
     "/ds/edge-command.css",
     "/ds/tokens.css",
-    "/ds/componenten/edge-command.css"
+    "/ds/thema/weergave.css",
+    "/ds/componenten/knop.css",
+    "/ds/componenten/edge.css",
+    "/ds/componenten/edge-scherm.css",
+    "/ds/componenten/edge-command.css",
+    "/ds/componenten/edge-gast.css",
+    "/ds/componenten/begin.css",
+    "/ds/edge-gast.js",
+    "/ds/shell.js",
+    "/ds/edge.js",
+    "/ds/edge-modi.js",
+    "/ds/edge-context.js",
+    "/ds/edge-voet.js",
+    "/ds/edge-scherm.js",
+    "/ds/edge-nu.js",
+    "/ds/edge-app.js"
   ]
 }

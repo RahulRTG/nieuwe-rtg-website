@@ -14,9 +14,10 @@
 module.exports = (L, hulp) => {
   const { save, ondernemingBeeld, ondernemingVerkenning } = hulp;
   const { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst,
-    regie, wrv, boek, opr, mp } = L;
+    regie, wrv, boek, opr, mp, gb } = L;
 
   return {
+    ...gb,
     ondernemingRelaties: rel.relaties,
     ondernemingDebiteuren: deb.debiteuren,
     ondernemingCrediteuren: cred.crediteuren,

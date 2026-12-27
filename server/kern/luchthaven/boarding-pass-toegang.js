@@ -31,7 +31,7 @@ module.exports = ({ crypto, nu = () => new Date().toISOString() }) => {
 
   function luchthaven(bron) {
     const l = bron && typeof bron === 'object' && !Array.isArray(bron) ? bron : {};
-    for (const naam of ['vluchten', 'boekingen', 'koffers', 'security', 'charters', 'vips', 'lounge'])
+    for (const naam of ['vluchten', 'boekingen', 'koffers', 'security', 'charters', 'vips', 'lounge', 'orders'])
       if (!Array.isArray(l[naam])) l[naam] = [];
     return l;
   }

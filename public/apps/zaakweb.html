@@ -102,7 +102,7 @@ async function toon(){
     (d.online?'<button id="plan">Later publiceren</button><button id="spoor">Wie deed wat</button>':'')+
     '</div>'+
     '<div id="histvak"></div>'+
-    '<p class="mt" style="line-height:1.6;">De live blokken (menu, aanbod, foto&#39;s, reviews, contact) volgen uw bedrijfsprofiel vanzelf. "Opnieuw uit mijn profiel" gooit uw eigen aanpassingen aan de site weg en bouwt hem vers op -- dat vraagt hij niet nog een keer, dus wees er zeker van.</p>';
+    '<p class="mt" style="line-height:1.6;">De live blokken (menu, aanbod, foto&#39;s, reviews, contact) volgen uw bedrijfsprofiel vanzelf. "Opnieuw uit mijn profiel" gooit uw eigen aanpassingen aan de site weg en bouwt hem vers op -- dat vraagt hij niet nog een keer, dus wees er zeker van. Een site van de zaak is niet te verwijderen: "Zet offline" is de eindstand, en dan is hij voor niemand meer te zien.</p>';
   const uit=$('#uit'),aan=$('#aan'),vers=$('#vers'),live=$('#live');
   if(live)live.addEventListener('click',async()=>{ try{ await api('live',{id:d.id}); meld('De wijzigingen staan online.'); toon(); }catch(e){ meld(e.message);} });
   if(uit)uit.addEventListener('click',async()=>{ try{ await api('offline',{id:d.id}); meld('De site staat offline.'); toon(); }catch(e){ meld(e.message);} });

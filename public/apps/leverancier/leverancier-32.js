@@ -15,7 +15,7 @@
   const PLAT_ICO = { instagram:'', tiktok:'', youtube:'▶', x:'𝕏', twitch:'', podcast:'', blog:'' };
   async function laadCreator(){
     if (!has('creator') || !API.live) return;
-    try { cr = await API.call('/supplier/creator/overzicht', {}); } catch(e){ cr = null; }
+    try { cr = await API.call('/supplier/creator/overzicht', {}); } catch(e){ cr = null; return laadMislukt('#creatorWrap', 'empty', e, laadCreator); }
     renderCreator();
   }
   function crToe(r){ if (r && r.overzicht) cr = r.overzicht; else if (r && r.stats) cr = r; renderCreator(); }

@@ -112,6 +112,7 @@
   <span class="tel" id="tel" hidden></span></header>
 <main id="main"><div class="leeg">Laden…</div></main>
 <script src="/shared/uitvoer.js"></script>
+<script src="/apps/leverancier-rtmail-leiding.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -308,7 +309,8 @@ async function openBericht(m){
     '<div class="meta">'+(uitgaand?'Aan '+esc(volledig.naar):'Van '+esc(volledig.van))+' · '+esc(langTijd(volledig.at))+'</div>'+
     '<div class="body" id="body">'+veiligBody(volledig.tekst, uitgaand?true:!!volledig.vertrouwd)+'</div>'+
     '<div class="bijlaag-noot">RTMAIL draagt nooit een bijlage die te openen valt. Een bestand delen? Doe dat via een geverifieerd kanaal binnen RTG.</div>'+
-    antwoord+'</div>';
+    antwoord+'<div id="leidingKnoppen"></div></div>';
+  if(window.RTGMailLeiding) window.RTGMailLeiding.toon(api, volledig, $('#leidingKnoppen'));
   bindLinks($('#body'));
   $('#terug').addEventListener('click', laad);
   const a=$('#antwoord'); if(a) a.addEventListener('click',()=>opstellen({ naar: volledig.van, onderwerp: 'Re: '+volledig.onderwerp }));

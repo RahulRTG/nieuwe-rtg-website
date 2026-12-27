@@ -10,13 +10,19 @@ module.exports = (ctx) => {
     bewijsHospitalityBesluit } = ctx;
 
   const { observe, metricTimer, finish } = require('./trust-meting')(trustPlane);
-  const beslisReservering = require('./reservering-besluit')({ ...ctx, observe, metricTimer, finish,
+  const besluit = require('./reservering-besluit')({ ...ctx, observe, metricTimer, finish,
     vindReservering: (supplierCode, rid) => (db.data.reserveringen || [])
       .find(x => x.id === rid && x.supplierCode === supplierCode),
     vindVonkMatch: reservationId => {
       const matches = db.data.vonk && Array.isArray(db.data.vonk.matches) ? db.data.vonk.matches : [];
       return matches.find(m => m.reserveringId === reservationId);
     } });
+
+  function beslisReservering(supplier, rid, action, authority) {
+    const uit = besluit(supplier, rid, action, authority);
+    if (uit && uit.ok) naBesluit(uit.reservering);   // een vervangende tafel: ./tafel-vervang
+    return uit;
+  }
 
   /* Lazy sweep: reserveringen waarvan de 24u-bedenktijd voorbij is worden
      definitief zodra iemand ze opvraagt. Eén keer opslaan als er iets rijpte. */
@@ -115,6 +121,8 @@ module.exports = (ctx) => {
      ervaring/tafelplanning.js. */
   const { tafelplanning, reserveringTafel, reserveringKomst, walkIn } = require('./tafelplanning')(ctx, { rijpMaak });
 
-  return { reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
+  const { tafelHerstel, naBesluit } = require('./tafel-vervang')(ctx, { reserveer: reserveerTafel, annuleer: annuleerReservering });
+
+  return { tafelHerstel, reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
     tafelplanning, reserveringTafel, reserveringKomst, walkIn };
 };

@@ -26,9 +26,11 @@ module.exports = (ctx) => {
     const basis = Math.round(h.prijs * n * 100) / 100;
     const kortingPct = n >= 28 ? h.kortingMaand : n >= 7 ? h.kortingWeek : 0;
     const korting = Math.round(basis * kortingPct) / 100;
-    const totaal = Math.round((basis - korting + h.schoonmaak) * 100) / 100;
+    const sp = ctx.servicePct ? ctx.servicePct() : 0;
+    const sk = sp ? Math.round((basis - korting) * sp) / 100 : 0;
+    const totaal = Math.round((basis - korting + h.schoonmaak + sk) * 100) / 100;
     const p = { nachten: n, perNacht: h.prijs, basis, kortingPct, korting, schoonmaak: h.schoonmaak,
-      serviceKosten: 0, serviceTekst: '0% servicekosten voor leden -- bij RTG betaal je wat de host vraagt',
+      serviceKosten: sk, serviceTekst: sp ? sp + '% servicekosten' : '0% servicekosten voor leden -- bij RTG betaal je wat de host vraagt',
       borg: h.borg, totaal };
     /* Verhuurt een zaak beroepsmatig, dan legt de commerciele tak er het
        maandtarief en de logies-btw van het land overheen. Een prive-huis
@@ -164,7 +166,7 @@ module.exports = (ctx) => {
     if (!b || (b.gast !== codenaam && b.host !== codenaam)) return { status: 404, error: 'Deze boeking is er niet.' };
     if (b.status !== 'ingecheckt') return { status: 409, error: 'Er is niemand ingecheckt.' };
     b.status = 'uitgecheckt';
-    b.uitbetaling = { status: 'gepland', naar: 'de RTG Bank-rekening van de host', bedrag: b.prijsopbouw.totaal };
+    b.uitbetaling = { status: 'gepland', naar: 'de RTG Rekening van de host', bedrag: b.prijsopbouw.totaal };
     save();
     return { ok: true, boeking: gastZicht(b), review: 'Jullie kunnen elkaar nu allebei een review geven.' };
   }

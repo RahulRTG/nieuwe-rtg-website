@@ -40,6 +40,8 @@ module.exports = (kern, marketing, uitgangen, deuren) => {
   const nuSalon = uitgangen.salon;
   const tekstMetBeeld = (v) => v.concept + (v.beeld && v.beeld.naam ? '\n\nBeeld: Uit De Salon · ' + v.beeld.naam : '');
   uitgangen.salon = (code, v, aanroep) => {
+    const controle = uitgangen.salon.controleer(code, v, aanroep);
+    if (controle) return controle;
     const t = v.moment ? Date.parse(v.moment) : NaN;
     const later = Number.isFinite(t) && t > Date.now() + 60000;
     if (!later && !v.beeld) return nuSalon(code, v, aanroep);
@@ -50,25 +52,29 @@ module.exports = (kern, marketing, uitgangen, deuren) => {
     if (nee) return { error: nee.error };
     if (!later) {
       const r = salonPost.plaats(z, aanroep.actor, { text: tekstMetBeeld(v), photo: v.beeld.src });
-      return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon, met beeld', verwijzing: { soort: 'salon', id: r.postId } };
+      return r.error ? { error: r.error } : { ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon, met beeld', verwijzing: { soort: 'salon', id: r.postId } };
     }
     const op = new Date(t).toISOString();
     const r = salonPost.planPost(z, aanroep.actor, { text: tekstMetBeeld(v), photo: v.beeld ? v.beeld.src : null, op, balie: v.id });
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'ingepland op De Salon voor ' + op.slice(0, 16).replace('T', ' ') + ' (UTC)' };
+    return r.error ? { error: r.error } : { ok: true, afhandeling: 'gepland', uitkomst: 'ingepland op De Salon voor ' + op.slice(0, 16).replace('T', ' ') + ' (UTC)' };
   };
+
+  uitgangen.salon.controleer = (code, v, aanroep) => nuSalon.controleer(code, { ...v, concept: tekstMetBeeld(v) }, aanroep);
 
   uitgangen.salonreacties = (code, v, aanroep) => {
     const [postId, sleutel] = String((v.reactie || {}).id || '').split(':');
     const z = (aanroep && aanroep.supplier) || zaak(code);
     if (!z || z.code !== code || !salonPost) return { error: 'de zaak van dit voorstel is niet bekend' };
-    const tekst = String(v.concept || '').trim().slice(0, 300);
+    const tekst = String(v.concept || '');
+    if (!tekst.trim() || tekst !== tekst.trim() || tekst.length > 300)
+      return { status: 422, error: 'Een Salon-antwoord bevat 1 tot 300 tekens zonder randwitruimte; pas het concept aan.' };
     const k = keur(tekst);
     if (!k.ok) return { error: k.reden };
     const r = salonPost.antwoordOnder(z, postId, (x) => reactieSleutel(x) === sleutel, tekst, sleutel);
     if (r.error) return { error: r.error };
     const c = r.reactie;
     try { if (c.key && typeof kern.notify === 'function') kern.notify(c.key, { title: 'De Salon', body: z.name + ' antwoordde op je reactie.' }); } catch (e) {}
-    return { ok: true, uitkomst: 'als antwoord onder de reactie van ' + (c.who || 'het lid') + ' gezet' };
+    return { ok: true, afhandeling: 'geplaatst', uitkomst: 'als antwoord onder de reactie van ' + (c.who || 'het lid') + ' gezet' };
   };
 
   const stuur = (res, r) => (r && typeof r.then === 'function')

@@ -116,3 +116,48 @@ test('4. de verklaringen dragen allemaal een reden', () => {
     assert.ok(v.reden && v.reden.length > 25, 'en legt uit waarom: ' + v.bestand);
   }
 });
+
+/* ============================================================================
+   DE VOLGORDE: WEKKERS.json alleen naast een verse ACTIVERING.json.
+
+   In .github/workflows/ronde.yml ververst `activering:vast` de envelopen een stap
+   voor `wekkers:vast`. Draaide de meter los, of voor zijn producent, dan legde
+   hij de code van vandaag vast tegen de envelopen van een andere dag -- en
+   WEKKERS.json is werkelijk eens gestempeld voor de ACTIVERING.json die er nu
+   naast staat. Een geldige uitslag van het verkeerde experiment
+   (BEWIJSMACHINE.md par. 6a). Het besluit staat in vastlegging(); de commit gaat
+   erin, zodat deze toets niet van de stand van de werkboom afhangt.
+   ========================================================================== */
+test('5. een ACTIVERING.json die niet vers is voor HEAD, wordt niet vastgelegd', () => {
+  const op = '2026-12-20T10:00:00.000Z';
+  const act = stempel => ({ stempel, envelopen: [] });
+  for (const [geval, stempel] of [
+    ['geen stempel', undefined],
+    ['geen commit', { op, commit: null, boomVuil: false }],
+    ['vuile boom', { op, commit: 'abc1234', boomVuil: true, instrument: 'scripts/activering.js' }],
+    ['een commit die hier niet bestaat', { op, commit: '0000000', boomVuil: false, instrument: 'scripts/activering.js' }]
+  ]) {
+    const uit = W.vastlegging(act(stempel), 'abc1234');
+    assert.equal(uit.ok, false, geval);
+    assert.match(uit.reden, /ACTIVERING\.json is niet vers/, geval);
+    assert.equal(uit.tekst, undefined, geval + ': er is niets om te schrijven');
+  }
+  const vers = W.vastlegging(act({ op, commit: 'abc1234', boomVuil: false, instrument: 'scripts/activering.js' }), 'abc1234');
+  assert.equal(vers.ok, true, vers.reden);
+  const j = JSON.parse(vers.tekst);
+  assert.equal(j.hoe, 'npm run wekkers:vast');
+  assert.ok(j.stempel && j.stempel.op, 'het register draagt zijn eigen stempel');
+  assert.equal(j.wekkers, vers.r.wekkers, 'en de meting die net is gedaan');
+});
+
+test('5b. schrijven gebeurt alleen onder de vlag, en alleen wat vastlegging() goedkeurde', () => {
+  /* De weigering hierboven is waardeloos als de aanroep eromheen loopt. In de
+     bron staat precies een schrijfplek, en die schrijft `uit.tekst` na een
+     geslaagde vastlegging(); een gezakte geeft afsluitcode 1. */
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { zonderCommentaar } = require('../scripts/lib/bron');
+  const bron = zonderCommentaar(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'wekkers.js'), 'utf8'));
+  assert.equal((bron.match(/writeFileSync\s*\(/g) || []).length, 1);
+  assert.match(bron, /argv\.includes\('--vastleggen'\)\)\s*\{\s*const uit = vastlegging\(leesActivering\(\)\);\s*if \(!uit\.ok\) \{[^}]*process\.exitCode = 1;\s*\} else \{\s*fs\.writeFileSync\(path\.join\(WORTEL, 'WEKKERS\.json'\), uit\.tekst\);/);
+});

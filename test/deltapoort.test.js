@@ -160,13 +160,13 @@ function metWegwerpRepo(doe) {
     git('init', '-q', '-b', 'main');
     git('config', 'user.email', 'ijking@rtg.test');
     git('config', 'user.name', 'ijking');
-    return doe({ map, git, schrijf,
-      draai: (...extra) => {
-        const r = cp.spawnSync(process.execPath, [POORT, ...extra], {
-          cwd: map, encoding: 'utf8', env: { ...process.env, RTG_DELTA_WORTEL: map }
-        });
-        return { code: r.status, uit: (r.stdout || '') + (r.stderr || '') };
-      } });
+    const draaiMet = (omgeving, ...extra) => {
+      const r = cp.spawnSync(process.execPath, [POORT, ...extra], {
+        cwd: map, encoding: 'utf8', env: { ...process.env, RTG_DELTA_WORTEL: map, ...omgeving }
+      });
+      return { code: r.status, uit: (r.stdout || '') + (r.stderr || '') };
+    };
+    return doe({ map, git, schrijf, draaiMet, draai: (...extra) => draaiMet({}, ...extra) });
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 }
 
@@ -252,6 +252,36 @@ test('de poort zakt op een nieuw bestand dat onder de norm staat, en is groen zo
   });
 });
 
+/* EEN PAD MET EEN NIET-ASCII-TEKEN (herstelronde 6). `git diff --name-status`
+   en `git ls-files` zetten zo'n pad tussen aanhalingstekens, met het teken als
+   octale reeks (core.quotepath staat standaard aan, ook op de runner). Dan
+   begon `"public/\303\251.html"` niet met public/, en keurde geen regel het:
+   een nieuw bestand met twee inline stijlen glipte erdoorheen. Nu leest de
+   poort beide met -z, en hangt de uitslag niet van core.quotepath af. */
+test('een pad met een niet-ASCII-teken telt als het pad dat het is: gecommit, hernoemd en nog niet toegevoegd', () => {
+  metWegwerpRepo(({ git, schrijf, draaiMet }) => {
+    schrijf('leesmij.md', 'grondslag\n');
+    schrijf('public/oud-\u00e9.html', '<i style="a"></i>\n');
+    git('add', '-A'); git('commit', '-qm', 'grondslag');
+    const basis = git('rev-parse', 'HEAD').trim();
+    schrijf('public/\u00e9-gecommit.html', '<b style="a">a</b><b style="b">b</b>');
+    git('add', '-A'); git('commit', '-qm', 'nieuw');
+    git('mv', 'public/oud-\u00e9.html', 'public/nieuw-\u00fc.html');
+    schrijf('public/\u00f1-los.html', '<b style="c">c</b><b style="d">d</b>');
+    /* Zoals de runner: geen configuratie van de gebruiker of het systeem. */
+    const runner = { GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_COUNT: '0' };
+    for (const quotepath of ['true', 'false']) {
+      git('config', 'core.quotepath', quotepath);
+      const r = draaiMet(runner, '--basis', basis, '--toon');
+      assert.equal(r.code, 1, 'core.quotepath=' + quotepath + '\n' + r.uit);
+      assert.match(r.uit, /inline-stijl\s+3 bestand\(en\) gekeurd/, 'de twee nieuwe en de hernoemde, core.quotepath=' + quotepath + '\n' + r.uit);
+      assert.match(r.uit, /\u00e9-gecommit\.html/);
+      assert.match(r.uit, /\u00f1-los\.html/);
+      assert.doesNotMatch(r.uit, /\\3\d\d/, 'geen octale reeks in een pad');
+    }
+  });
+});
+
 test('de poort ziet de vorige versie uit de historie, niet alleen wat er nu op schijf staat', () => {
   metWegwerpRepo(({ git, schrijf, draai }) => {
     schrijf('public/x.html', '<i style="a"></i><i style="b"></i>');
@@ -321,5 +351,45 @@ test('een uitzondering met geldige datum opent de poort, een verlopen uitzonderi
     uitz('2000-01-01');
     assert.equal(draai('--basis', basis).code, 1,
       'een VERLOPEN uitzondering telt niet meer -- anders is een uitzondering gewoon een tweede norm');
+  });
+});
+
+/* DE LEGE BASIS IS HET AFTAKPUNT, EN DAAROM MAG scripts/ci-lokaal.js HEM LEEG
+   DOORGEVEN. Bij push en workflow_dispatch maakt de keten RTG_BASIS leeg
+   (`${{ github.event.pull_request.base.sha }}` bestaat dan niet), en dan zoekt
+   de poort zelf het aftakpunt van origin/main. scripts/lib/werkstroom.js herleidt
+   de ci.yml-stap naar precies die lege waarde, en vult geen berekende sha in.
+   Deze proef houdt vast dat leeg en het aftakpunt met de hand dezelfde basis en
+   dezelfde bevindingen geven -- en dat leeg ook echt het aftakpunt neemt, en niet
+   stil iets anders (de top van origin/main, of HEAD): de basisregel noemt de sha. */
+test('een lege RTG_BASIS keurt tegen hetzelfde aftakpunt als de merge-base met de hand', () => {
+  metWegwerpRepo(({ git, schrijf, draaiMet }) => {
+    schrijf('leesmij.md', 'grondslag\n');
+    git('add', '-A'); git('commit', '-qm', 'grondslag');
+    const aftak = git('rev-parse', 'HEAD').trim();
+    git('checkout', '-qb', 'tak');
+    schrijf('public/apps/fout.html', '<b style="color:red">a</b>');
+    git('add', '-A'); git('commit', '-qm', 'werk op de tak');
+    /* De hoofdlijn loopt intussen door: dan is de top van origin/main NIET het
+       aftakpunt, en ziet een poort die de top zou nemen een ander verschil. */
+    git('checkout', '-q', 'main');
+    schrijf('public/apps/later.html', '<i style="x"></i>');
+    git('add', '-A'); git('commit', '-qm', 'verder op main');
+    git('update-ref', 'refs/remotes/origin/main', git('rev-parse', 'HEAD').trim());
+    git('checkout', '-q', 'tak');
+    assert.equal(git('merge-base', 'HEAD', 'origin/main').trim(), aftak);
+
+    const basisRegel = uit => (uit.split('\n').find(r => /basis: /.test(r)) || '').replace(/\x1b\[[0-9;]*m/g, '');
+    const zonderBasis = uit => uit.split('\n').filter(r => !/basis: /.test(r)).join('\n');
+    for (const fase of ['zakt', 'groen']) {
+      if (fase === 'groen') schrijf('public/apps/fout.html', '<b class="rood">a</b>');
+      const leeg = draaiMet({ RTG_BASIS: '' }, '--toon');
+      const hand = draaiMet({ RTG_BASIS: aftak }, '--toon');
+      assert.equal(leeg.code, fase === 'zakt' ? 1 : 0, leeg.uit);
+      assert.equal(leeg.code, hand.code, fase);
+      assert.match(basisRegel(leeg.uit), new RegExp('basis: ' + aftak.slice(0, 12) + ' \\(aftakpunt van origin/main\\)'));
+      assert.match(basisRegel(hand.uit), new RegExp('basis: ' + aftak.slice(0, 12) + ' \\(meegegeven\\)'));
+      assert.equal(zonderBasis(leeg.uit), zonderBasis(hand.uit), fase + ': dezelfde bevindingen');
+    }
   });
 });

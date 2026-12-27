@@ -31,7 +31,9 @@ module.exports = function bouwKernAanVier(kern, grens) {
      die twee functies mee in plaats van de kern, zodat hij niets anders KAN
      lezen dan wat het Consent Center al toont. */
   Object.assign(kern, require('../kern/consent-relaties').maakRelaties({
-    consentVan: kern.consentVan, consentIntrek: kern.consentIntrek }));
+    consentVan: kern.consentVan, consentIntrek: kern.consentIntrek,
+    sluitDrop: (key, input, context) => kern.bestanden.drop.execute(key, 'close', input,
+      context.authority, context.sessionBinding) }));
   require('../routes/consent')(grens('consent'));
   /* De inzagekaart (kern/inzagekaart.js): de andere helft van diezelfde vraag.
      Het Consent Center gaat over wat er OPENSTAAT, deze kaart over wat er IS

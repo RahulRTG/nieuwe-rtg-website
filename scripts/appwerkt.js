@@ -653,17 +653,16 @@ async function voerIngangAdapterUit(page, meet) {
   if (!meet.adapter) return meet;
   await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
     null, { timeout: 12000 });
-  const command = page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true });
-  if (await command.isVisible()) {
-    await command.click();
-    await page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true })
-      .getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
-  } else {
-    const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
-    await mond.waitFor({ state: 'visible', timeout: 10000 });
-    await mond.click();
-  }
-  const vraag = page.locator('input[placeholder^="Vraag Rahul"]:visible').first();
+  /* De leden-app draagt na het inloggen de Edge van het Design System als gast
+     (EDGE.md par. 15.2): lippen, dan de vaste vraag. Elders de oude mond. */
+  const lippen = page.locator('.ds-edge--gast [data-ds-edge="rahul"]');
+  const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
+  await lippen.or(mond).first().waitFor({ state: 'visible', timeout: 10000 });
+  const gast = await page.locator('html[data-ds-edge-gast]').count();
+  if (gast) await lippen.waitFor({ state: 'visible', timeout: 10000 });
+  await (gast ? lippen : mond).click();
+  const vraag = gast ? page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true })
+    : page.locator('input[placeholder^="Vraag Rahul"]:visible').first();
   await vraag.waitFor({ state: 'visible', timeout: 10000 });
   await vraag.fill(meet.adapter.opdracht);
   await vraag.press('Enter');

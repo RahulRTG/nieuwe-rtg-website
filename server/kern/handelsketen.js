@@ -1,33 +1,5 @@
-/* DE HANDELSKETEN: één weg waarlangs elke zaak met elke andere zaak zaken doet.
-
-   WAAROM DIT BESTAAT
-
-   Zaak-naar-zaak werkte hier al, maar elk PAAR had zijn eigen uitvinding:
-   veertien aanvraag- en ordercollecties naast elkaar (bevAanvragen,
-   groothandelOrders, vakOffertes, samenwerkingen ...), elk met een eigen vorm en
-   eigen statuswoorden. Dat is de N-kwadraat-val -- 73 genres zijn 5329 paren, bij
-   130 genres 16.900 -- en precies waarom een beachclub geen linnen bij een
-   wasserij kon bestellen: niet omdat het moeilijk is, maar omdat dat ene paar
-   niet gebouwd was. Een keten maakt daar weer N van:
-
-     aanvraag -> offerte -> gunning -> planning -> levering (met bewijs)
-              -> factuur -> betaling
-
-   HOE HET VINDEN WERKT
-
-   Een aanvraag gaat naar een GENRE en niet naar een bedrijf: "ik zoek een
-   wasserij" bereikt elke wasserij op het net, ook een die zich gisteren heeft
-   aangemeld. Dat kan sinds het genre-register (seed/genres.js) van het genre
-   een echte gedeelde sleutel maakte in plaats van een woord dat op zestien
-   plekken los werd opgeschreven.
-
-   WAT DIT (NOG) NIET DOET
-
-   De veertien oude aanvraagcollecties draaien er nog naast; die migreren is een
-   eigen stap per stuk (zie TAKEN.md). En "betaald" is een vaststelling door de
-   koper: de factuur staat in het grootboek, maar er wordt hier geen geld
-   verplaatst. Zie PLATFORM.md. */
-
+/* De bestaande handelsketen bezit aanvraag tot betaling. Factuur en
+   handelsverwijzing worden samen via de facturatie-eigenaar bevestigd. */
 'use strict';
 
 const { STAPPEN, EENHEDEN, magStap, publiek, overzicht } = require('./handelsketen/regels');
@@ -153,9 +125,14 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     return { handel: publiek(h, s) };
   }
 
-  function factureren(s, id, body) {
-    const { h, fout } = mag(s, id, 'factureren');
-    if (fout) return fout;
+  async function factureren(s, id, body, opties = {}) {
+    if (!facturatie?.metCollecties) return { status: 503, error: 'De factuurcommit is niet beschikbaar.' };
+    return facturatie.metCollecties({ handel: 'lijst' }, opties, (w, motor, naCommit) => {
+    const huidig = w.suppliers.find(x => x.code === s.code);
+    const h = w.handel.find(x => x.id === String(id || ''));
+    if (!h || !huidig) return { status: 404, error: 'Deze aanvraag of zaak kennen we niet.' };
+    const geweigerd = magStap(h, huidig, 'factureren'); if (geweigerd) return geweigerd;
+    s = huidig;
     /* De prijs uit de gunning is de afspraak. Een factuur die daarvan afwijkt is
        geen detail maar een andere afspraak, dus die weigeren we hier -- anders
        is "gegund voor 240" een schatting geworden en niemand die het merkt. */
@@ -164,26 +141,21 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
       return { status: 409, error: 'Het gegunde bedrag is \u20ac ' + h.gegundAan.prijs.toFixed(2) +
         '. Wijkt de factuur af, dan hoort daar een nieuwe afspraak bij.' };
 
-    /* De factuur gaat de CENTRALE facturatielaag in en krijgt daar zijn nummer.
-       Eerst deed deze keten dat zelf, met een eigen reeks -- en dan bestaan er
-       twee soorten facturen in huis die geen van beide de andere kennen
-       (LAT-regel 4). Nu staat een handelsfactuur gewoon in het factuuroverzicht
-       van beide zaken, met de aanvraagreferentie eraan. */
-    const geboekt = facturatie && typeof facturatie.boek === 'function'
-      ? facturatie.boek({
-        soort: 'dienst', verkoperCode: s.code, verkoperNaam: s.name,
-        koper: { supplierCode: h.koper.code, naam: h.koper.naam },
-        totaal: bedrag, omschrijving: h.titel, ref: h.ref
-      })
-      : null;
-    if (geboekt && geboekt.error) return { status: 409, error: geboekt.error };
-    const f = geboekt && geboekt.factuur;
-    if (!f || !f.nummer) return { status: 500, error: 'De factuur kon niet worden geboekt.' };
+    const r = motor.boekInBundel({ soort: 'dienst', verkoperCode: s.code, verkoperNaam: s.name,
+      koper: { supplierCode: h.koper.code, naam: h.koper.naam },
+      totaal: bedrag, omschrijving: h.titel, ref: h.ref });
+    if (r.uit.error) return r.uit;
+    const f = r.uit.factuur; naCommit(r.seinen);
     h.factuur = { nummer: f.nummer, id: f.id || null, bedrag, at: nu() };
     h.status = 'gefactureerd';
-    meld(h, h.koper.code, 'Factuur ontvangen', s.name + ': € ' + bedrag.toFixed(2) + ' (' + h.factuur.nummer + ')');
-    save();
+    h.log.push({ wat: 'Factuur ontvangen', wie: h.koper.code, at: nu() });
+    naCommit(() => {
+      notifySupplier?.(h.koper.code, { icon: 'logistiek', title: 'Factuur ontvangen',
+        body: s.name + ': € ' + bedrag.toFixed(2) + ' (' + f.nummer + ')' });
+      sseToSupplier?.(h.koper.code, 'sync', { scope: 'handel' });
+    });
     return { handel: publiek(h, s) };
+    });
   }
 
   /* ---------- de koper: betalen ---------- */

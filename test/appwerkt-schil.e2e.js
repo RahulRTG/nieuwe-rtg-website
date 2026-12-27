@@ -368,8 +368,10 @@ test('een interne browserpagina blijft herstelbaar tot haar laatste actie is ger
    als een lid lopen (Edge -> Rahul -> opdracht), en daarna uitsluitend de
    geopende kiezer tellen. Bellen en Snaps krijgen een echt verbonden
    proefcontact; zonder contact zou een lege kiezer geen bediening bewijzen. */
+/* Vijf apps, elk meermalen schoon heropend: op 22 december 2026 113 tot 122 s op
+   een vrije machine. De grens vangt een vastloper, geen snelheid. */
 test('OS-apps openen via Rahul en APPWERKT meet uitsluitend hun kiezer',
-  { skip: geenBrowser(pw), timeout: 120000 }, async () => {
+  { skip: geenBrowser(pw), timeout: 300000 }, async () => {
   const { startServer, stop } = require('./helper');
   const { haalSessies, opslagVoor, verbindProeflid } = require('../scripts/lib/proefsessies');
   const { rijen, meetIngang, maakContext, bezoek } = require('../scripts/appwerkt');

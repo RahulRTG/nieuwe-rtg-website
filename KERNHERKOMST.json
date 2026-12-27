@@ -2,49 +2,34 @@
  "soort": "index",
  "uitleg": "Welke module heeft welke naam op het contextobject gezet. Drie vormen: het basisobject, een directe toewijzing, en Object.assign met een fabriek -- die laatste gelezen uit het laatste letterlijke return-object van die fabriek.",
  "stempel": {
-  "op": "2026-10-14",
-  "commit": "b1bac56be"
+  "op": "2026-12-26",
+  "commit": "63014ac1b"
  },
  "grens": "Er wordt niet geraden. Een samenvoeging die niet te volgen is levert geen naam maar een regel in `onopgelost`, met de reden. Een herkomst die je naar de verkeerde module wijst is erger dan geen herkomst.",
  "gemeten": {
-  "namen": 1348,
-  "vulplekken": 344,
-  "basisNamen": 468,
-  "namenMetMeerdereHerkomsten": 1,
-  "onopgelost": 30
+  "namen": 1137,
+  "vulplekken": 363,
+  "basisNamen": 309,
+  "namenMetMeerdereHerkomsten": 0,
+  "onopgelost": 45
  },
- "meerdereHerkomsten": [
-  {
-   "naam": "save",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/mobiliteit/index.js",
-     "hoe": "fabriek maakMobiliteit",
-     "via": "server/opzet/kernlaag6.js"
-    },
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  }
- ],
+ "meerdereHerkomsten": [],
  "onopgelost": [
   {
    "bestand": "server/opzet/aanbouw2.js",
-   "lijn": 75,
+   "lijn": 79,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
   {
    "bestand": "server/opzet/aanbouw2.js",
-   "lijn": 79,
+   "lijn": 83,
    "vorm": "Object.assign",
    "reden": "server/kern/verzorging.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/aanbouw2.js",
-   "lijn": 87,
+   "lijn": 91,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
@@ -52,7 +37,13 @@
    "bestand": "server/opzet/kernlaag1.js",
    "lijn": 33,
    "vorm": "Object.assign",
-   "reden": "de naam \"sociaal\" is in dit bestand niet te herleiden"
+   "reden": "server/opzet/socialetoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/kernlaag1.js",
+   "lijn": 97,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/veiligheidstoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/kernlaag1b.js",
@@ -97,20 +88,8 @@
    "reden": "server/kern/huisdb.js#huisNaam geeft geen letterlijk object terug"
   },
   {
-   "bestand": "server/opzet/kernlaag3.js",
-   "lijn": 152,
-   "vorm": "Object.assign",
-   "reden": "server/opzet/assetsduurzaam.js geeft geen letterlijk object terug"
-  },
-  {
-   "bestand": "server/opzet/kernlaag3.js",
-   "lijn": 156,
-   "vorm": "Object.assign",
-   "reden": "server/kern/rechterhand/index.js geeft geen letterlijk object terug"
-  },
-  {
    "bestand": "server/opzet/kernlaag3b.js",
-   "lijn": 47,
+   "lijn": 44,
    "vorm": "Object.assign",
    "reden": "server/kern/bureau/index.js geeft geen letterlijk object terug"
   },
@@ -128,33 +107,27 @@
   },
   {
    "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 42,
+   "lijn": 61,
    "vorm": "Object.assign",
-   "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
+   "reden": "server/opzet/care.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 117,
-   "vorm": "Object.assign",
-   "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
-  },
-  {
-   "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 136,
+   "lijn": 82,
    "vorm": "Object.assign",
    "reden": "in server/kern/economie/index.js is de uitvoer-functie niet gevonden"
   },
   {
    "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 176,
+   "lijn": 109,
    "vorm": "Object.assign",
    "reden": "in server/kern/kosten/index.js is de uitvoer-functie niet gevonden"
   },
   {
-   "bestand": "server/opzet/kernlaag4b.js",
-   "lijn": 149,
+   "bestand": "server/opzet/kernlaag4c.js",
+   "lijn": 23,
    "vorm": "Object.assign",
-   "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
+   "reden": "in server/kern/fiscaal/bronnen/index.js is functie maakBronnen niet gevonden"
   },
   {
    "bestand": "server/opzet/kernlaag5.js",
@@ -178,23 +151,23 @@
    "bestand": "server/opzet/kernlaag6.js",
    "lijn": 40,
    "vorm": "Object.assign",
-   "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
+   "reden": "server/opzet/mobiliteitsdiensten.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/kernlaag6.js",
-   "lijn": 101,
+   "lijn": 94,
    "vorm": "Object.assign",
    "reden": "uitdrukking van het type MemberExpression is niet te volgen"
   },
   {
    "bestand": "server/opzet/kernlaag6.js",
-   "lijn": 109,
+   "lijn": 102,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
   {
    "bestand": "server/opzet/kernlaag6.js",
-   "lijn": 119,
+   "lijn": 112,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
@@ -205,8 +178,110 @@
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
   {
+   "bestand": "server/opzet/ondernemingslaag.js",
+   "lijn": 18,
+   "vorm": "Object.assign",
+   "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 5,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/reisdossiertoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 6,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/communicatietoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 7,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/salontoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 10,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/codebewijstoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 16,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/transactietoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 29,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/leertoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 41,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/webtoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 47,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/kanalentoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 55,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/servicetoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 66,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/werelduitlegtoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 70,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/zorgtoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/routetoegang.js",
+   "lijn": 76,
+   "vorm": "Object.assign",
+   "reden": "server/opzet/thuistoegang.js geeft geen letterlijk object terug"
+  },
+  {
+   "bestand": "server/opzet/salon-wereld.js",
+   "lijn": 11,
+   "vorm": "Object.assign",
+   "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
+  },
+  {
    "bestand": "server/server.js",
-   "lijn": 2126,
+   "lijn": 1466,
+   "vorm": "basis",
+   "reden": "een spread in het basisobject"
+  },
+  {
+   "bestand": "server/server.js",
+   "lijn": 1466,
+   "vorm": "basis",
+   "reden": "een spread in het basisobject"
+  },
+  {
+   "bestand": "server/server.js",
+   "lijn": 1466,
+   "vorm": "basis",
+   "reden": "een spread in het basisobject"
+  },
+  {
+   "bestand": "server/server.js",
+   "lijn": 1466,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   }
@@ -219,26 +294,6 @@
      "bestand": "server/kern/spellen.js",
      "hoe": "fabriek",
      "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "aanbiedersVanSupplier",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "aanbiederVan",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
     }
    ]
   },
@@ -459,15 +514,6 @@
    ]
   },
   {
-   "naam": "adresZoek",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/adres.js",
-     "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
    "naam": "afdelingen",
    "herkomsten": [
     {
@@ -498,15 +544,6 @@
   },
   {
    "naam": "agenda",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "agendaVoor",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -607,46 +644,6 @@
    ]
   },
   {
-   "naam": "alarmAfsluiten",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "alarmenVan",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "alarmenVoorMij",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "alarmSlaan",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
    "naam": "alcoholGrensVan",
    "herkomsten": [
     {
@@ -666,15 +663,6 @@
    ]
   },
   {
-   "naam": "ALT_IDEE",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "ankerdienst",
    "herkomsten": [
     {
@@ -685,33 +673,6 @@
   },
   {
    "naam": "ankerpost",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "ANNULEERGRONDEN",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "annuleerItem",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "annuleerReservering",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -766,39 +727,11 @@
    ]
   },
   {
-   "naam": "appbrug",
-   "herkomsten": [
-    {
-     "bestand": "server/opzet/kernlaag6.js",
-     "hoe": "letterlijk object",
-     "via": "server/opzet/kernlaag6.js"
-    }
-   ]
-  },
-  {
    "naam": "appgids",
    "herkomsten": [
     {
      "bestand": "server/opzet/aanbouw2.js",
      "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
-   "naam": "applyChatPubliek",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "applyChatVertaald",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -890,6 +823,26 @@
    ]
   },
   {
+   "naam": "assetsKantoor",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/assetsduurzaam.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
+   "naam": "assetsLid",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/assetsduurzaam.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
    "naam": "atelier",
    "herkomsten": [
     {
@@ -928,132 +881,6 @@
   },
   {
    "naam": "automatisering",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "AUTOVERKOOP_BRANDSTOF",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avAanbevolen",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avBeslis",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avDealerInbox",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avInruil",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avKoop",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avMagVerkopen",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avMijnDeals",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avProefrit",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avShowroom",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avTeken",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avVerwijderAuto",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avZetAan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "avZetAuto",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -1187,7 +1014,7 @@
     {
      "bestand": "server/kern/bank/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1197,7 +1024,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1207,7 +1034,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1217,7 +1044,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1227,7 +1054,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1237,7 +1064,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1247,7 +1074,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1257,7 +1084,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1267,7 +1094,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1277,7 +1104,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1287,7 +1114,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1297,7 +1124,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1307,7 +1134,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1317,7 +1144,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1327,7 +1154,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1337,7 +1164,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1347,7 +1174,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1357,7 +1184,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1367,7 +1194,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1377,7 +1204,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1387,7 +1214,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1397,7 +1224,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1407,7 +1234,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1437,7 +1264,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1447,7 +1274,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1457,7 +1284,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1467,7 +1294,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1477,7 +1304,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1487,7 +1314,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1497,7 +1324,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1507,7 +1334,7 @@
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -1524,7 +1351,7 @@
    "naam": "bedrijfsmaat",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/kernlaag4-bedrijfsmaat.js",
      "hoe": "toewijzing"
     }
    ]
@@ -1616,15 +1443,6 @@
    ]
   },
   {
-   "naam": "beslisReservering",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "bestanden",
    "herkomsten": [
     {
@@ -1639,6 +1457,16 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
+    }
+   ]
+  },
+  {
+   "naam": "bestemmingsaanbod",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/bestemmingsaanbod.js",
+     "hoe": "fabriek maakBestemmingsaanbod",
+     "via": "server/opzet/kernlaag3w.js"
     }
    ]
   },
@@ -1658,6 +1486,16 @@
      "bestand": "server/kern/lidacties.js",
      "hoe": "fabriek",
      "via": "server/opzet/kernlaag5.js"
+    }
+   ]
+  },
+  {
+   "naam": "betaalcode",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/betaalcode.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag4b.js"
     }
    ]
   },
@@ -1711,15 +1549,6 @@
    ]
   },
   {
-   "naam": "betaalSplits",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "betaalWaarheid",
    "herkomsten": [
     {
@@ -1729,97 +1558,7 @@
    ]
   },
   {
-   "naam": "bevAanvraag",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevAanvraagLijst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevBeslisAanvraag",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevBeslisIncident",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevBudget",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevCommand",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevDefaults",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "beveilig",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "BEVEILIGING_ERNST",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "BEVEILIGING_FUNCTIES",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "BEVEILIGING_SHIFTS",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -1838,200 +1577,11 @@
    ]
   },
   {
-   "naam": "bevFunctieAan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevFunctieLijst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevInklok",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevIsBeveiliging",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevKoppelPlaats",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevMeldIncident",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevMijnDiensten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "bevoegd",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4b.js",
+     "bestand": "server/opzet/bank.js",
      "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
-   "naam": "bevPlanAuto",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevPosten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevRondeCheckpoint",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevRondeKlaar",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevRondeStart",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevRooster",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevSchrapDienst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevSos",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevUitklok",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevVerwijderPost",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevZetBudget",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevZetDienst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevZetFunctie",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bevZetPost",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -2137,16 +1687,6 @@
    ]
   },
   {
-   "naam": "boekBehandelingActie",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
    "naam": "boeken",
    "herkomsten": [
     {
@@ -2215,16 +1755,6 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "bronnen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/fiscaal/bronnen/index.js",
-     "hoe": "fabriek maakBronnen",
-     "via": "server/opzet/kernlaag4c.js"
     }
    ]
   },
@@ -2343,136 +1873,6 @@
    ]
   },
   {
-   "naam": "careAfronden",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careAgenda",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careAnnuleer",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careBetaal",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careBoek",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careIntakeDeel",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careIntakeStop",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careMijn",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "careOverzicht",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "carePakketBetaal",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "carePakketBoek",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "carePakketMijn",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "carePakketOverzicht",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/care.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
    "naam": "carriereledger",
    "herkomsten": [
     {
@@ -2487,7 +1887,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -2497,39 +1897,12 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
-    }
-   ]
-  },
-  {
-   "naam": "cateringDishes",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "chatApplicant",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
   {
    "naam": "chatKeyOf",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "chatStuur",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -2726,79 +2099,11 @@
    ]
   },
   {
-   "naam": "coachCache",
+   "naam": "codenaamVan",
    "herkomsten": [
     {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "coachRules",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "codewoordCheck",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "codewoordProef",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "codewoordSchakel",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "codewoordStand",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "codewoordWissen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "codewoordZetten",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
+     "bestand": "server/opzet/kernlaag1.js",
+     "hoe": "letterlijk object",
      "via": "server/opzet/kernlaag1.js"
     }
    ]
@@ -2924,22 +2229,38 @@
    ]
   },
   {
-   "naam": "concernHangtAan",
+   "naam": "concern",
    "herkomsten": [
     {
-     "bestand": "server/kern/concern/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b-concern.js"
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
     }
    ]
   },
   {
-   "naam": "concernOverzicht",
+   "naam": "concernLeerhuis",
    "herkomsten": [
     {
-     "bestand": "server/kern/concern/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b-concern.js"
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
+   "naam": "concernPlanning",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
+   "naam": "concernWerk",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
     }
    ]
   },
@@ -3263,6 +2584,33 @@
    ]
   },
   {
+   "naam": "dienstverbandBronVoorAanname",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
+   "naam": "dienstverbandToets",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
+   "naam": "dienstverbandUitAanname",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag4b-concern.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
    "naam": "dirTouch",
    "herkomsten": [
     {
@@ -3420,87 +2768,6 @@
    ]
   },
   {
-   "naam": "DP_MAX_CENTEN",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "DP_MIN_CENTEN",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpBetaalDirect",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpBetaalVerzoek",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpMijnBetalingen",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpOntvangsten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpVerzoekenVoor",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpVerzoekIntrek",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "dpVerzoekMaak",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "drm",
    "herkomsten": [
     {
@@ -3566,15 +2833,6 @@
    ]
   },
   {
-   "naam": "ensureApplyChat",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "ensureSupplierDefaults",
    "herkomsten": [
     {
@@ -3611,7 +2869,7 @@
    ]
   },
   {
-   "naam": "eventCovers",
+   "naam": "eventsZaak",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -3658,24 +2916,6 @@
   },
   {
    "naam": "factuurSaldo",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "fallbackRunsheet",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "favorietenVan",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -3778,6 +3018,16 @@
    ]
   },
   {
+   "naam": "flitsVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/flits.js",
+     "hoe": "fabriek maakFlits",
+     "via": "server/opzet/kernlaag5.js"
+    }
+   ]
+  },
+  {
    "naam": "flitsVooruit",
    "herkomsten": [
     {
@@ -3812,15 +3062,6 @@
      "bestand": "server/kern/foodcourt.js",
      "hoe": "fabriek maakFoodcourt",
      "via": "server/opzet/kernlaag2.js"
-    }
-   ]
-  },
-  {
-   "naam": "fooiUit",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -4051,7 +3292,7 @@
     {
      "bestand": "server/kern/geldbeleid/index.js",
      "hoe": "fabriek maakGeldbeleid",
-     "via": "server/opzet/kernlaag3b.js"
+     "via": "server/opzet/kern-geldbeleid.js"
     }
    ]
   },
@@ -4076,27 +3317,17 @@
    ]
   },
   {
-   "naam": "geldCommissieZet",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/geldregie.js",
-     "hoe": "fabriek maakGeldregie",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
    "naam": "geldgraaf",
    "herkomsten": [
     {
      "bestand": "server/kern/geldgraaf/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag3b.js"
+     "via": "server/opzet/kern-geldbeleid.js"
     }
    ]
   },
   {
-   "naam": "geldKortingZet",
+   "naam": "geldInstellingen",
    "herkomsten": [
     {
      "bestand": "server/kern/geldregie.js",
@@ -4107,16 +3338,6 @@
   },
   {
    "naam": "geldOverzicht",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/geldregie.js",
-     "hoe": "fabriek maakGeldregie",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "geldPasprijsZet",
    "herkomsten": [
     {
      "bestand": "server/kern/geldregie.js",
@@ -4494,15 +3715,6 @@
    ]
   },
   {
-   "naam": "herstelTegoed",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "HK_STATUSES",
    "herkomsten": [
     {
@@ -4641,16 +3853,6 @@
    ]
   },
   {
-   "naam": "id",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/mobiliteit/index.js",
-     "hoe": "fabriek maakMobiliteit",
-     "via": "server/opzet/kernlaag6.js"
-    }
-   ]
-  },
-  {
    "naam": "ideeen",
    "herkomsten": [
     {
@@ -4661,17 +3863,16 @@
    ]
   },
   {
-   "naam": "identiteitStap",
+   "naam": "idGeverifieerd",
    "herkomsten": [
     {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
+     "bestand": "server/server.js",
+     "hoe": "basisobject"
     }
    ]
   },
   {
-   "naam": "idGeverifieerd",
+   "naam": "inBundel",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -4759,15 +3960,6 @@
    ]
   },
   {
-   "naam": "isFavoriet",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "isolatie",
    "herkomsten": [
     {
@@ -4782,7 +3974,7 @@
     {
      "bestand": "server/kern/wauw.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -4868,7 +4060,7 @@
    "naam": "kasInnen",
    "herkomsten": [
     {
-     "bestand": "server/opzet/aanbouw2.js",
+     "bestand": "server/opzet/link-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -4918,15 +4110,6 @@
      "bestand": "server/kern/kijken.js",
      "hoe": "fabriek maakKijken",
      "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "klantProfiel",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -5047,66 +4230,6 @@
    ]
   },
   {
-   "naam": "kringAanpassen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "kringMailToevoegen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "kringMailVerwijderen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "kringToevoegen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "kringToon",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "kringVerwijderen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
    "naam": "lab",
    "herkomsten": [
     {
@@ -5222,15 +4345,6 @@
   },
   {
    "naam": "leesUploadDataUrl",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "legApart",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -5361,7 +4475,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5371,7 +4485,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5381,7 +4495,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5391,7 +4505,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5401,7 +4515,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5411,7 +4525,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5421,7 +4535,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5431,7 +4545,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5441,7 +4555,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5451,7 +4565,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5461,7 +4575,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5471,7 +4585,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5481,7 +4595,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5491,7 +4605,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5501,7 +4615,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5511,7 +4625,7 @@
     {
      "bestand": "server/kern/link/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/aanbouw2.js"
+     "via": "server/opzet/link-koppeling.js"
     }
    ]
   },
@@ -5668,11 +4782,11 @@
    ]
   },
   {
-   "naam": "maakSplits",
+   "naam": "maandgiftVergeet",
    "herkomsten": [
     {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
+     "bestand": "server/opzet/kernlaag7.js",
+     "hoe": "toewijzing"
     }
    ]
   },
@@ -5856,114 +4970,6 @@
   },
   {
    "naam": "markt",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbAanvraag",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbCode",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbGps",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbInstel",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbMagLeveren",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbMijn",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbNeem",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbOverhandig",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbRetour",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbRoute",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbSetup",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mbWinkelOverzicht",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -6247,38 +5253,11 @@
    ]
   },
   {
-   "naam": "MELDING_SCOPES",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "meldLid",
    "herkomsten": [
     {
      "bestand": "server/opzet/kernlaag1.js",
      "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
-   "naam": "meldWachtlijst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "meldWerkgever",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -6313,7 +5292,7 @@
    "naam": "metier",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/metier-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -6322,7 +5301,7 @@
    "naam": "metierAI",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/metier-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -6331,7 +5310,7 @@
    "naam": "metierBewijs",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/metier-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -6340,7 +5319,7 @@
    "naam": "metierLoon",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/metier-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -6349,7 +5328,7 @@
    "naam": "metierNetwerk",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/metier-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -6358,7 +5337,7 @@
    "naam": "metierZoek",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/metier-koppeling.js",
      "hoe": "toewijzing"
     }
    ]
@@ -6424,15 +5403,6 @@
    ]
   },
   {
-   "naam": "mijnApart",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "mijnReizen",
    "herkomsten": [
     {
@@ -6443,39 +5413,12 @@
    ]
   },
   {
-   "naam": "mijnReserveringen",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "mijnSpellen",
    "herkomsten": [
     {
      "bestand": "server/kern/spellen.js",
      "hoe": "fabriek",
      "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "mijnSplitsen",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "mijnStyling",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -6510,91 +5453,12 @@
    ]
   },
   {
-   "naam": "mijnWachtlijst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "MODI",
    "herkomsten": [
     {
      "bestand": "server/kern/bankregie/index.js",
      "hoe": "fabriek maakBankregie",
-     "via": "server/opzet/kernlaag4b.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentMaak",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentMijn",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentPauze",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentStatus",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentStop",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentVoorBedrijf",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "momentVoorContact",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
+     "via": "server/opzet/bank.js"
     }
    ]
   },
@@ -7117,15 +5981,6 @@
    ]
   },
   {
-   "naam": "notifyApplicant",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "notifySupplier",
    "herkomsten": [
     {
@@ -7140,16 +5995,6 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "nu",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/mobiliteit/index.js",
-     "hoe": "fabriek maakMobiliteit",
-     "via": "server/opzet/kernlaag6.js"
     }
    ]
   },
@@ -7224,7 +6069,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7234,7 +6079,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7244,7 +6089,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7254,7 +6099,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7264,7 +6109,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7274,7 +6119,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7284,7 +6129,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7294,7 +6139,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7304,7 +6149,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7314,7 +6159,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7324,7 +6169,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7334,7 +6179,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7344,7 +6189,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7354,7 +6199,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7364,7 +6209,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7374,7 +6219,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7384,7 +6229,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7394,7 +6239,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7404,7 +6249,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7414,7 +6259,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7424,7 +6269,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7434,7 +6279,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7444,7 +6289,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7454,7 +6299,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7464,7 +6309,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7474,7 +6319,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7484,7 +6329,7 @@
     {
      "bestand": "server/kern/onderneming/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -7598,25 +6443,6 @@
    ]
   },
   {
-   "naam": "openVacatures",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "opslag",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/concern/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b-concern.js"
-    }
-   ]
-  },
-  {
    "naam": "optieAan",
    "herkomsten": [
     {
@@ -7712,15 +6538,6 @@
    ]
   },
   {
-   "naam": "parseRunsheetText",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "parseSubs",
    "herkomsten": [
     {
@@ -7749,155 +6566,20 @@
    ]
   },
   {
-   "naam": "pasgeschiedenis",
+   "naam": "pasAfgewikkeld",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/kernlaag7.js",
      "hoe": "toewijzing"
     }
    ]
   },
   {
-   "naam": "paskamerBreng",
+   "naam": "pasgeschiedenis",
    "herkomsten": [
     {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "PASPOORT_NIVEAUS",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortBekijk",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortBeoordeel",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortBeslis",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortGeboortejaarVan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortIncident",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortIncidenten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortMijn",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortPartner",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortStatus",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortTrekIn",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortVervaldatumVan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "paspoortVraag",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "pasTegoedToe",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "pasVoorraad",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
+     "bestand": "server/opzet/kernlaag4.js",
+     "hoe": "toewijzing"
     }
    ]
   },
@@ -8095,51 +6777,12 @@
    ]
   },
   {
-   "naam": "plaatsReview",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "plaatsVind",
    "herkomsten": [
     {
      "bestand": "server/kern/reis.js",
      "hoe": "fabriek",
      "via": "server/opzet/kernlaag4b.js"
-    }
-   ]
-  },
-  {
-   "naam": "plekMelden",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "plekVensterOpen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "plekVensterSluit",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
     }
    ]
   },
@@ -8291,7 +6934,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8301,7 +6944,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8311,7 +6954,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8321,7 +6964,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8331,7 +6974,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8341,7 +6984,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8351,7 +6994,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8361,25 +7004,7 @@
     {
      "bestand": "server/kern/pulse/index.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
-    }
-   ]
-  },
-  {
-   "naam": "puntenKoppelPlafond",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "puntenVan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -8412,15 +7037,6 @@
    ]
   },
   {
-   "naam": "ratingVan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "receptie",
    "herkomsten": [
     {
@@ -8431,12 +7047,21 @@
    ]
   },
   {
+   "naam": "rechterhandDossier",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/rechterhand-dossier.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
    "naam": "rechtsvormwacht",
    "herkomsten": [
     {
      "bestand": "server/kern/onderneming/rechtsvormwacht.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -8495,7 +7120,7 @@
     {
      "bestand": "server/kern/reisbureau-betaling.js",
      "hoe": "fabriek maakReisbetaling",
-     "via": "server/opzet/kernlaag2.js"
+     "via": "server/opzet/kernlaag2-reisbureau.js"
     }
    ]
   },
@@ -8515,7 +7140,7 @@
     {
      "bestand": "server/kern/reisbureau.js",
      "hoe": "fabriek maakReisbureau",
-     "via": "server/opzet/kernlaag2.js"
+     "via": "server/opzet/kernlaag2-reisbureau.js"
     }
    ]
   },
@@ -8530,6 +7155,15 @@
    ]
   },
   {
+   "naam": "reisInzage",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/routetoegang.js",
+     "hoe": "toewijzing"
+    }
+   ]
+  },
+  {
    "naam": "reisLanden",
    "herkomsten": [
     {
@@ -8540,12 +7174,42 @@
    ]
   },
   {
+   "naam": "reisnummerVan",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/reisoverzicht.js",
+     "hoe": "fabriek maakReisoverzicht",
+     "via": "server/opzet/kernlaag3w.js"
+    }
+   ]
+  },
+  {
    "naam": "reisoplosser",
    "herkomsten": [
     {
      "bestand": "server/kern/reisoplosser.js",
      "hoe": "fabriek maakReisoplosser",
      "via": "server/opzet/kernlaag4b.js"
+    }
+   ]
+  },
+  {
+   "naam": "reisoverzicht",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/reisoverzicht.js",
+     "hoe": "fabriek maakReisoverzicht",
+     "via": "server/opzet/kernlaag3w.js"
+    }
+   ]
+  },
+  {
+   "naam": "reispolis",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/reispolis.js",
+     "hoe": "fabriek maakReispolis",
+     "via": "server/opzet/aanbouw2.js"
     }
    ]
   },
@@ -8620,52 +7284,7 @@
    ]
   },
   {
-   "naam": "release",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/command/journaal.js",
-     "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
-   "naam": "releaseDrop",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "rememberSession",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "reserveerTafel",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "reserveringKomst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "reserveringTafel",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -8694,123 +7313,6 @@
   },
   {
    "naam": "resolveSession",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "RETAIL_MATEN",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "RETAIL_SEIZOENEN",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailAnnuleer",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailBon",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailCatalogus",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailIsRetail",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailPrijsVan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailState",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailStats",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailVerkoop",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "retailVerkoopTerug",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "reviewReageer",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "reviewsVoor",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -8893,15 +7395,6 @@
   },
   {
    "naam": "roosterVoorstel",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "rsvpAnnuleer",
    "herkomsten": [
     {
      "bestand": "server/server.js",
@@ -9183,73 +7676,6 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "RUN_STATIONS",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "runItem",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "runKey",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "rustAan",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "rustMagDoor",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "rustStand",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "rustUit",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
     }
    ]
   },
@@ -9557,7 +7983,7 @@
    "naam": "salon",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/salon-wereld.js",
      "hoe": "toewijzing"
     }
    ]
@@ -9575,7 +8001,7 @@
    "naam": "salonInzicht",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/salon-wereld.js",
      "hoe": "toewijzing"
     }
    ]
@@ -9611,7 +8037,7 @@
    "naam": "salonProfiel",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/salon-wereld.js",
      "hoe": "toewijzing"
     }
    ]
@@ -9629,7 +8055,7 @@
    "naam": "salonReacties",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/salon-wereld.js",
      "hoe": "toewijzing"
     }
    ]
@@ -9638,7 +8064,7 @@
    "naam": "salonUitlichten",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/salon-wereld.js",
      "hoe": "toewijzing"
     }
    ]
@@ -9684,11 +8110,6 @@
   {
    "naam": "save",
    "herkomsten": [
-    {
-     "bestand": "server/kern/mobiliteit/index.js",
-     "hoe": "fabriek maakMobiliteit",
-     "via": "server/opzet/kernlaag6.js"
-    },
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
@@ -10087,15 +8508,6 @@
      "bestand": "server/kern/socialewereld.js",
      "hoe": "fabriek maakSocialeWereld",
      "via": "server/opzet/kernlaag3w.js"
-    }
-   ]
-  },
-  {
-   "naam": "sortRunsheet",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -10502,7 +8914,7 @@
     {
      "bestand": "server/kern/wauw.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -10521,7 +8933,7 @@
     {
      "bestand": "server/kern/wauw.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -10629,15 +9041,6 @@
      "bestand": "server/kern/stuur.js",
      "hoe": "fabriek maakStuur",
      "via": "server/opzet/kernlaag6.js"
-    }
-   ]
-  },
-  {
-   "naam": "stuurStyling",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -10765,15 +9168,6 @@
      "bestand": "server/kern/tafeldek.js",
      "hoe": "fabriek maakTafeldek",
      "via": "server/opzet/kernlaag4b.js"
-    }
-   ]
-  },
-  {
-   "naam": "tafelplanning",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -11303,15 +9697,6 @@
    ]
   },
   {
-   "naam": "toggleFavoriet",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "TOKEN_TTL_MS",
    "herkomsten": [
     {
@@ -11403,15 +9788,6 @@
      "bestand": "server/kern/trainingsschema.js",
      "hoe": "fabriek",
      "via": "server/opzet/aanbouw3.js"
-    }
-   ]
-  },
-  {
-   "naam": "trChat",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -11653,81 +10029,11 @@
    ]
   },
   {
-   "naam": "vandaag",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/concern/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b-concern.js"
-    }
-   ]
-  },
-  {
-   "naam": "veiligBeeld",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "veiligCheckin",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
    "naam": "veiligGelijk",
    "herkomsten": [
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "veiligSweep",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "veiligVergeetSosPosities",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "veiligVergeetVerlopenPlekken",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "verbindCode",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
     }
    ]
   },
@@ -11792,7 +10098,27 @@
    ]
   },
   {
+   "naam": "verblijfHerstel",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/verblijf.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
    "naam": "verblijfNoShow",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/verblijf.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
+   "naam": "verblijfVrij",
    "herkomsten": [
     {
      "bestand": "server/kern/verblijf.js",
@@ -11811,15 +10137,6 @@
    ]
   },
   {
-   "naam": "verdienPunten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "vertegenwoordiging",
    "herkomsten": [
     {
@@ -11834,24 +10151,6 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "verzilverPunten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "verzoek",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/command/journaal.js",
-     "hoe": "toewijzing"
     }
    ]
   },
@@ -11892,15 +10191,6 @@
      "bestand": "server/kern/voeding.js",
      "hoe": "fabriek",
      "via": "server/opzet/aanbouw3.js"
-    }
-   ]
-  },
-  {
-   "naam": "voegKlantnotitie",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -12094,24 +10384,6 @@
    ]
   },
   {
-   "naam": "voorkeurVan",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "voorraadZoek",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "voorspel",
    "herkomsten": [
     {
@@ -12125,17 +10397,8 @@
    "naam": "vorig",
    "herkomsten": [
     {
-     "bestand": "server/pg/verzoeksporen.js",
+     "bestand": "server/pg/verzoekspoor-api.js",
      "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
-   "naam": "vraagPaskamer",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
     }
    ]
   },
@@ -12188,55 +10451,6 @@
    ]
   },
   {
-   "naam": "wachtenVan",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "wachtStart",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "wachtStop",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "wachtVerlengen",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/veiligheid/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag1.js"
-    }
-   ]
-  },
-  {
-   "naam": "walkIn",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "wallet",
    "herkomsten": [
     {
@@ -12272,7 +10486,7 @@
     {
      "bestand": "server/kern/wauw.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -12282,7 +10496,7 @@
     {
      "bestand": "server/kern/wauw.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4.js"
+     "via": "server/opzet/salon-wereld.js"
     }
    ]
   },
@@ -12582,7 +10796,7 @@
    "naam": "wereldFeed",
    "herkomsten": [
     {
-     "bestand": "server/opzet/kernlaag4.js",
+     "bestand": "server/opzet/salon-wereld.js",
      "hoe": "toewijzing"
     }
    ]
@@ -12673,15 +10887,6 @@
    ]
   },
   {
-   "naam": "werkgeverSollicitatie",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "werkgeversVan",
    "herkomsten": [
     {
@@ -12696,16 +10901,6 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "werkOverzicht",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/concern/index.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b-concern.js"
     }
    ]
   },
@@ -12775,26 +10970,7 @@
     {
      "bestand": "server/kern/werkvormen.js",
      "hoe": "fabriek",
-     "via": "server/opzet/kernlaag4b.js"
-    }
-   ]
-  },
-  {
-   "naam": "wishlistToggle",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "wisselCodeIn",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
+     "via": "server/opzet/ondernemingslaag.js"
     }
    ]
   },
@@ -12909,15 +11085,6 @@
    ]
   },
   {
-   "naam": "zegel",
-   "herkomsten": [
-    {
-     "bestand": "server/kern/command/journaal.js",
-     "hoe": "toewijzing"
-    }
-   ]
-  },
-  {
    "naam": "zekeringMag",
    "herkomsten": [
     {
@@ -12937,67 +11104,12 @@
    ]
   },
   {
-   "naam": "zetArtikel",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "zetCollectie",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "zetKlantMaten",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "zetOpWachtlijst",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
-   "naam": "zetVoorkeur",
-   "herkomsten": [
-    {
-     "bestand": "server/server.js",
-     "hoe": "basisobject"
-    }
-   ]
-  },
-  {
    "naam": "zetWerkvenster",
    "herkomsten": [
     {
      "bestand": "server/kern/werkvenster.js",
      "hoe": "fabriek maakWerkvenster",
      "via": "server/opzet/kernlaag6b.js"
-    }
-   ]
-  },
-  {
-   "naam": "zoekInvite",
-   "herkomsten": [
-    {
-     "bestand": "server/routes/werving.js",
-     "hoe": "fabriek",
-     "via": "server/opzet/routes.js"
     }
    ]
   },

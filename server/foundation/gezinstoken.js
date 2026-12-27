@@ -12,9 +12,9 @@
    - 128 bits (GZ.<32 hex> via kern/bearercode.js), kaal alleen in het antwoord
      dat hem uitgeeft; op het profiel staat alleen een hash met issuer, doel,
      scope, onderwerp, issued_at en expires_at;
-   - het onderwerp is gezin + profiel-id + rol (beheerder of lid) + epoch en
-     verder NIETS: geen naam, geen leeftijd, geen groep. Een kind is geen
-     profiel (LEVEN.md par. 2), en een token is geen plek voor wie hij is;
+   - het onderwerp bindt gezin, profiel-id, rol, epoch en authenticatieherkomst.
+     Eigen Steun voegt doelgebonden account-/sessie- en bronvingerafdrukken toe;
+     geen naam, geboortedatum, groep of kale credential-id;
    - een sessie is geen eenmalige code: max_gebruik 0 = NIET GETELD. Wat haar
      begrenst is de vervaltijd, het plafond per profiel, de epoch en intrekken;
    - GELDIG_MS 7 dagen (besluit B19, 4 oktober 2026; was 30). Wie binnen die
@@ -45,6 +45,18 @@ const DOEL = 'gezinsprofiel-sessie';
 const SCOPE = Object.freeze(['foundation.gezin']);
 const VORM = /^GZ\.[0-9A-F]{32}$/i;
 const rolVan = p => (p && p.rol === 'beheerder' ? 'beheerder' : 'lid');
+const ONBEKEND = Object.freeze({ soort:'onbekend', zelfstandig:false });
+const GEDELEGEERD = Object.freeze({ soort:'gedelegeerd', zelfstandig:false });
+
+// Een ondertekend eigen bewijs is pas bruikbaar na actuele account-,
+// credential- en profielcontrole door gezinsidentiteit. Nooit hier al openen.
+const authenticatieVan = t => {
+  const a = t.contractversie === 2 && t.onderwerp?.authenticatie;
+  if (!a || a.versie !== 1) return ONBEKEND;
+  if (a.soort === 'eigen' && a.doel === 'steun-historie-v1' && a.binding && a.credential && a.sid && a.tot)
+    return { soort:'eigen', zelfstandig:false, bewijs:a };
+  return a.soort === 'gedelegeerd' ? GEDELEGEERD : ONBEKEND;
+};
 
 function maak({ crypto, nu = () => klok.datum().toISOString() }) {
   const bearer = require('../kern/bearercode')({ crypto, namespace: 'foundation.gezinsprofiel', nu });
@@ -52,10 +64,11 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
   const levend = t => t && !t.ingetrokken_at && Date.parse(t.expires_at) > Date.parse(nu());
 
   /* Een nieuwe sessie voor dit profiel; de kale waarde komt EEN keer terug. */
-  function geef(g, p, { geldigMs } = {}) {
+  function geefSessie(g, p, geldigMs, herkomst) {
     if (!g || !p || !g.code || !p.id) throw new Error('gezinstoken vereist een gezin en een profiel');
     const m = bearer.maak({ prefix: 'GZ', issuer: 'rtg.foundation', doel: DOEL, scope: SCOPE,
-      onderwerp: { gezin: String(g.code), profiel: String(p.id), rol: rolVan(p), epoch: epoch(p) },
+      onderwerp: { gezin: String(g.code), profiel: String(p.id), rol: rolVan(p), epoch: epoch(p),
+        authenticatie: { ...herkomst, versie:1 } },
       geldigheid: { duurMs: Math.min(Number(geldigMs) || GELDIG_MS, GELDIG_MS) }, gebruik: 'sessie',
       afgeleid: 'perAanroep' });
     const rij = (Array.isArray(p.sessies) ? p.sessies : []).filter(levend);
@@ -64,6 +77,12 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
     p.sessies = rij;
     delete p.token;
     return m.code;
+  }
+  // Geen herkomstoptie: een clientclaim of losse issuerclaim is geen bewijs.
+  const geef = (g, p, { geldigMs } = {}) => geefSessie(g, p, geldigMs, { soort:'onbekend' });
+  function geefEigen(g, p, ontvangst) {
+    const bewijs = require('./gezinsidentiteit').neem(ontvangst, g, p);
+    return bewijs ? geefSessie(g, p, GELDIG_MS, bewijs) : null;
   }
 
   function reden(g, p, t) {
@@ -85,7 +104,7 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
       for (const t of (p && Array.isArray(p.sessies) ? p.sessies : []))
         if (bearer.zelfdeHash(t && t.code_hash, gezocht)) hit = { p, t };
     if (!hit || reden(g, hit.p, hit.t)) return null;
-    return hit;
+    return { ...hit, authenticatie: authenticatieVan(hit.t) };
   }
   const vind = (g, raw) => { const h = zoek(g, raw); return h ? h.p : null; };
 
@@ -102,7 +121,8 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
     const rest = Date.parse(h.t.expires_at) - Date.parse(nu());
     if (!(rest > 0)) return null;
     bearer.intrekken(h.t, 'houder', verleng ? 'verlengd' : 'geroteerd');
-    return geef(g, h.p, { geldigMs: verleng ? GELDIG_MS : rest });
+    return geefSessie(g, h.p, verleng ? GELDIG_MS : rest,
+      h.authenticatie.bewijs || { soort:h.authenticatie.soort });
   }
   function intrek(g, raw) {
     const h = zoek(g, raw);
@@ -144,7 +164,7 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
       if (bearer.zelfdeHash(t && t.code_hash, codeHash)) hit = t;
     return !!(hit && !reden(g, p, hit));
   }
-  return { geef, zoek, vind, roteer, intrek, sluit, ruimOud, overzicht, leeft,
+  return { geef, geefEigen, zoek, vind, roteer, intrek, sluit, ruimOud, overzicht, leeft,
     DOEL, SCOPE, GELDIG_MS, KANAAL_MS, MAX_SESSIES };
 }
 

@@ -23,7 +23,7 @@
   if (!$('mRahulBonnen')) return;
 
   var WOORD = { wacht: 'wacht op een mens', uitgevoerd: 'uitgevoerd',
-    geweigerd: 'geweigerd', mislukt: 'mislukt' };
+    geweigerd: 'geweigerd', ingetrokken: 'ingetrokken', mislukt: 'mislukt' };
 
   function klokje(iso) {
     var d = new Date(iso);
@@ -32,20 +32,28 @@
   }
 
   function bon(b) {
+    var zegel = b.herkomst && b.herkomst.kort ? ' · zegel #' + esc(b.herkomst.kort) : '';
     return '<div class="item ds-horeca-item"><span>' +
       '<b>' + esc(b.wat) + '</b> <span class="stil ds-horeca-meta">· ' + esc(klokje(b.at)) +
-      (b.door ? ' · ' + esc(b.door) : '') + '</span>' +
+      (b.door ? ' · ' + esc(b.door) : '') + zegel + '</span>' +
       '<div class="stil ds-horeca-meta">' + esc(WOORD[b.stand] || b.stand) + ' &mdash; ' + esc(b.reden) + '</div>' +
       (b.waarom ? '<div class="stil ds-horeca-meta">Aanleiding: ' + esc(b.waarom) + '</div>' : '') +
+      (b.compensatie && b.compensatie.uitleg ? '<div class="stil ds-horeca-meta">' + esc(b.compensatie.uitleg) + '</div>' : '') +
       (b.uitkomst ? '<div class="stil ds-horeca-meta">' + esc(b.uitkomst) + '</div>' : '') +
       (b.bevestigdDoor ? '<div class="stil ds-horeca-meta">Bevestigd door ' + esc(b.bevestigdDoor) + '.</div>' : '') +
+      (b.ingetrokkenDoor ? '<div class="stil ds-horeca-meta">Ingetrokken door ' + esc(b.ingetrokkenDoor) + '.</div>' : '') +
       '</span><span>' +
-      (b.stand === 'wacht' ? '<button class="knop ds-knop ds-knop--klein p" data-bevestig="' + esc(b.id) + '">Bevestigen</button>' : '') +
+      (b.stand === 'wacht'
+        ? '<button class="knop ds-knop ds-knop--klein p" data-bevestig="' + esc(b.id) + '">Bevestigen</button> ' +
+          '<button class="knop ds-knop ds-knop--klein" data-intrek="' + esc(b.id) + '">Intrekken</button>'
+        : '') +
       '</span></div>';
   }
 
   function teken(d) {
-    $('mRahulTelling').textContent = d.aantal + (d.wacht ? ', ' + d.wacht + ' wacht' : '');
+    var ketenTxt = d.keten && d.keten.gecontroleerd
+      ? (d.ketenGeldig ? ' · zegelketen klopt' : ' · let op: zegelketen verbroken') : '';
+    $('mRahulTelling').textContent = d.aantal + (d.wacht ? ', ' + d.wacht + ' wacht' : '') + ketenTxt;
     $('mRahulBonnen').innerHTML = d.bonnen.length ? d.bonnen.map(bon).join('')
       : '<p class="stil ds-horeca-meta">Rahul heeft in deze zaak nog niets gedaan of voorgesteld.</p>';
     $('mRahulLet').textContent = d.let || '';
@@ -53,6 +61,13 @@
       api('/rahul/bevestig', { bonId: b.getAttribute('data-bevestig') }).then(function (r) {
         if (r.body.error) return meld(r.body.error);
         meld(r.body.bon.uitkomst || 'Bevestigd.');
+        haal();
+      });
+    });
+    K.bind($('mRahulBonnen'), 'intrek', function (b) {
+      api('/rahul/bevestig', { bonId: b.getAttribute('data-intrek'), actie: 'intrekken' }).then(function (r) {
+        if (r.body.error) return meld(r.body.error);
+        meld(r.body.bon.uitkomst || 'Voorstel ingetrokken.');
         haal();
       });
     });

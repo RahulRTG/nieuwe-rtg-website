@@ -37,6 +37,22 @@ async function post(base, pad, lijf, tok) {
   return { status: r.status, data: await r.json().catch(() => null) };
 }
 
+async function zetVakuren(base, code, van, tot) {
+  // De aansluitingen hieronder blijven exact gelijk. De echte manager biedt
+  // die uren aan, ook wanneer morgen in het weekend valt; Move beslist niets.
+  const roster = await post(base, '/api/supplier/roster', { code });
+  assert.equal(roster.status, 200);
+  const manager = (roster.data.staff || []).find(x => x.role === 'manager');
+  assert.ok(manager, 'een echte manager voor ' + code);
+  const login = await post(base, '/api/supplier/login', { code, staffId: manager.id, pin: '1234' });
+  assert.equal(login.status, 200); assert.ok(login.data.token);
+  const uren = await post(base, '/api/supplier/vak/uren-zet', {
+    dagen: [true, true, true, true, true, true, true], van, tot, capaciteit: 1
+  }, login.data.token);
+  assert.equal(uren.status, 200);
+  assert.equal(uren.data.uren.van, van); assert.equal(uren.data.uren.tot, tot);
+}
+
 test('RTG Move: twee echte boekingen worden een naad met een oordeel', async (t) => {
   const { base, datamap } = await startReisproef(t);
 
@@ -49,8 +65,13 @@ test('RTG Move: twee echte boekingen worden een naad met een oordeel', async (t)
 
   /* Twee zaken op VERSCHILLENDE plekken, met een dienst die een duur kent --
      zonder duur is er geen moment waarop je weg kunt en dus geen overgang. */
+  await zetVakuren(base, 'KAITO', '09:00', '18:00');
+  await zetVakuren(base, 'SERENA', '09:15', '18:15');
   const d = morgen();
   const boek = async (code, dienst, tijd) => {
+    const vrij = await post(base, '/api/booking/slots', { supplierCode: code, serviceId: dienst, date: d }, tok);
+    assert.equal(vrij.status, 200);
+    assert.ok(vrij.data.tijden.includes(tijd), 'de exacte reisaansluiting is aangeboden bij ' + code);
     const r = await post(base, '/api/booking/request', { supplierCode: code, serviceId: dienst, date: d, time: tijd }, tok);
     assert.equal(r.status, 200, 'boeking bij ' + code);
     const ref = r.data.boeking.ref;
@@ -169,6 +190,7 @@ test('een afspraak vóór een vlucht wordt een weegbare naad', async (t) => {
   const tok = reg.data && reg.data.token;
   assert.ok(tok, 'proeflid aangemaakt');
 
+  await zetVakuren(base, 'KAITO', '08:00', '18:00');
   const d = morgen();
   const bk = await post(base, '/api/booking/request',
     { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '08:00' }, tok);
@@ -202,6 +224,8 @@ test('haalbaarheid VOOR de verkoop weegt een voornemen en weigert niets', async 
   const tok = reg.data && reg.data.token;
   assert.ok(tok, 'proeflid aangemaakt');
 
+  await zetVakuren(base, 'KAITO', '08:00', '18:00');
+  await zetVakuren(base, 'SERENA', '09:00', '18:00');
   const d = morgen();
   /* Een afspraak MET een duur, want alleen dan is er een moment waarop je weg
      kunt en dus een weegbare naad. */

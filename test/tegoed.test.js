@@ -30,10 +30,12 @@ function verse() {
 
 test('1. elke trede heeft zijn eigen inbegrepen tegoed', () => {
   assert.equal(inbegrepenVoor('gratis'), 0, 'RTG Community heeft geen AI-tegoed');
-  assert.equal(inbegrepenVoor('rtg'), 2000);
-  assert.equal(inbegrepenVoor('business-lite'), 20000, 'een ruim zakelijk budget');
-  assert.equal(inbegrepenVoor('business'), null, 'contractueel');
-  assert.equal(inbegrepenVoor('lifestyle'), null, 'contractueel');
+  /* PRIJZEN.md par. 10 (21 december 2026): 1 credit = 1 eurocent inkoop aan
+     externe modellen; de eigen modelserver kost geen credits. */
+  assert.equal(inbegrepenVoor('rtg'), 500);
+  assert.equal(inbegrepenVoor('business-lite'), 1500);
+  assert.equal(inbegrepenVoor('business'), 25000, 'daarboven geldt het contract');
+  assert.equal(inbegrepenVoor('lifestyle'), 50000);
   assert.equal(inbegrepenVoor('bestaat-niet'), 0, 'onbekend is nul, niet onbeperkt');
 });
 
@@ -47,10 +49,10 @@ test('2. een trede zonder AI-capability krijgt niets, ook niet een beetje', () =
 
 test('3. binnen het tegoed mag het, met de rest erbij', () => {
   const t = verse();
-  const r = t.verbruik('Anemoon', 'rtg', 500);
+  const r = t.verbruik('Anemoon', 'rtg', 125);
   assert.equal(r.mag, true);
-  assert.equal(r.geboekt, 500);
-  assert.equal(r.rest, 1500);
+  assert.equal(r.geboekt, 125);
+  assert.equal(r.rest, 375);
   assert.equal(t.stand('Anemoon', 'rtg').gebruiktPct, 25);
 });
 
@@ -58,7 +60,7 @@ test('3. binnen het tegoed mag het, met de rest erbij', () => {
    klant -- dat is regel 5 en 6 in een. */
 test('4. boven het plafond gebeurt er niets zonder keuze, en het zegt wat je kunt doen', () => {
   const t = verse();
-  t.verbruik('Anemoon', 'rtg', 2000);            // tegoed precies op
+  t.verbruik('Anemoon', 'rtg', 500);             // tegoed precies op
   const r = t.verbruik('Anemoon', 'rtg', 100);
 
   assert.equal(r.mag, false, 'er wordt niets stilzwijgend bijgekocht');
@@ -66,13 +68,13 @@ test('4. boven het plafond gebeurt er niets zonder keuze, en het zegt wat je kun
   assert.equal(r.reden, 'plafond');
   assert.equal(r.tekort, 100, 'met hoeveel er tekort is');
   assert.ok(r.bundels.length >= 3, 'en met wat de klant kan doen -- "nee" zonder uitweg is het probleem');
-  assert.equal(t.stand('Anemoon', 'rtg').verbruikt, 2000, 'het verbruik is niet opgelopen');
+  assert.equal(t.stand('Anemoon', 'rtg').verbruikt, 500, 'het verbruik is niet opgelopen');
 });
 
 test('5. de stand "stoppen bij de limiet" maakt echt geen kosten', () => {
   const t = verse();
   t.zetBeleid('Anemoon', 'rtg', { beleid: BELEID.STOP });
-  t.verbruik('Anemoon', 'rtg', 2000);
+  t.verbruik('Anemoon', 'rtg', 500);
   const r = t.verbruik('Anemoon', 'rtg', 1);
   assert.equal(r.mag, false);
   assert.equal(r.reden, 'gestopt');
@@ -105,7 +107,7 @@ test('6. automatisch aanvullen vraagt een bundel EN een maandmaximum', () => {
 test('7. automatisch aanvullen blijft dicht zonder servermatig betaalbewijs', () => {
   const t = verse();
   t.zetBeleid('Zaak', 'business-lite', { beleid: BELEID.AUTO_AANVULLEN, bundel: 'ai-m', maandMaxCenten: 5000 });
-  t.verbruik('Zaak', 'business-lite', 20000);      // het inbegrepen tegoed op
+  t.verbruik('Zaak', 'business-lite', 1500);       // het inbegrepen tegoed op
   const r = t.verbruik('Zaak', 'business-lite', 100);
 
   assert.equal(r.mag, false);
@@ -117,19 +119,23 @@ test('7. automatisch aanvullen blijft dicht zonder servermatig betaalbewijs', ()
     'zonder betaling is er ook geen aankoopregel');
 });
 
-test('8. een contractuele trede kent hier geen plafond', () => {
+/* Sinds 21 december 2026 heeft Business een inbegrepen bodem (25.000 credits);
+   daarboven telt wat op het contract staat, via contractCredits. */
+test('8. Business: de bodem uit de tabel, en daarboven het contract', () => {
   const t = verse();
-  const r = t.verbruik('Zaak', 'business', 999999);
-  assert.equal(r.mag, true);
-  assert.equal(r.reden, 'contract', 'de hoogte staat op het contract, niet in deze tabel');
-  assert.equal(t.stand('Zaak', 'business').contractueel, true);
+  const zonder = t.verbruik('Zaak', 'business', 25001);
+  assert.equal(zonder.mag, false, 'zonder contract geldt de inbegrepen bodem');
+  assert.equal(zonder.reden, 'plafond');
+  const met = t.verbruik('Zaak2', 'business', 30000, { contractCredits: 100000 });
+  assert.equal(met.mag, true, 'het contract gaat boven de tabel');
+  assert.equal(met.rest, 70000);
 });
 
 /* DE DERDE BEWERING. Niet "nog 1.293.582 tokens" maar "AI-tegoed deze maand:
    72% gebruikt". */
 test('9. de stand toont een percentage en nergens een tokenaantal', () => {
   const t = verse();
-  t.verbruik('Anemoon', 'rtg', 1440);
+  t.verbruik('Anemoon', 'rtg', 360);
   const s = t.stand('Anemoon', 'rtg');
   assert.equal(s.gebruiktPct, 72);
   assert.match(s.tekst, /72% gebruikt/);
@@ -157,9 +163,9 @@ test('9. de stand toont een percentage en nergens een tokenaantal', () => {
 
 test('10. bij 80% gaat de waarschuwing aan, en niet eerder', () => {
   const t = verse();
-  const onder = t.verbruik('Anemoon', 'rtg', 1500);   // 75%
+  const onder = t.verbruik('Anemoon', 'rtg', 375);    // 75%
   assert.equal(onder.waarschuwing, false);
-  const over = t.verbruik('Anemoon', 'rtg', 200);     // 85%
+  const over = t.verbruik('Anemoon', 'rtg', 50);      // 85%
   assert.equal(over.waarschuwing, true);
 });
 
@@ -167,8 +173,8 @@ test('11. het tegoed rolt om bij een nieuwe maand', () => {
   const db = { data: {} };
   let klok = Date.parse('2026-08-20T10:00:00Z');
   const t = maakTegoed({ db, save: () => {}, nu: () => klok });
-  t.verbruik('Anemoon', 'rtg', 1800);
-  assert.equal(t.stand('Anemoon', 'rtg').verbruikt, 1800);
+  t.verbruik('Anemoon', 'rtg', 450);
+  assert.equal(t.stand('Anemoon', 'rtg').verbruikt, 450);
 
   klok = Date.parse('2026-09-01T10:00:00Z');
   const s = t.stand('Anemoon', 'rtg');

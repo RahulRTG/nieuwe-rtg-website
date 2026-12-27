@@ -94,7 +94,7 @@
   const heeftBoer = () => heeftModule('boer');
   async function laadBoer(){
     if (!heeftBoer()) return;
-    try { pdBoer = (await API.call('/supplier/boerderij/overzicht', {})); } catch(e){ pdBoer = null; }
+    try { pdBoer = (await API.call('/supplier/boerderij/overzicht', {})); } catch(e){ pdBoer = null; return laadMislukt('#boerPdaWrap', 'card', e, laadBoer); }
     renderBoer();
   }
   function boerPdaToe(r){ if (r && r.overzicht) pdBoer = r.overzicht; renderBoer(); }

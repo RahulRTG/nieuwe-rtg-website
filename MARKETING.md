@@ -179,6 +179,19 @@ gemeten worden of een van die twee de motor kan zijn (`LAT.md` regel 4).
 Wie mag goedkeuren is een recht in de werkruimte (`kern/workspace-rechten.js`),
 geen nieuwe rolstructuur.
 
+**Besluitcontract (herstelbron, 20 december 2026).** Aanpassen en goedkeuren
+vragen `gezienConcept`: exact de tekst uit de eigen lezing. Ontbreekt die of
+heeft iemand tussendoor gewijzigd, dan volgt 409 zonder wijziging of
+overdracht. Het scherm leest opnieuw; het probeert het akkoord niet stil
+opnieuw. Na zelf aanpassen geldt de teruggelezen, bewaarde tekst. Het actuele
+merkdossier wordt bij goedkeuren opnieuw getoetst, inclusief de gekozen
+uitgang. Een ingetrokken kanaal laat het voorstel op `wacht`.
+
+De Salon-eigenaar controleert de volledige post vóór enig effect: maximaal
+600 tekens. Zijn pure voorcontrole wordt ook door de balie gebruikt; een te
+lange tekst blijft daar op `wacht` tot de manager hem aanpast. De directe
+Salon-deur gebruikt dezelfde grens en kapt de tekst evenmin stil af.
+
 ### 1.3 De marketingochtend
 
 Het schema eindigt in "what you see every morning". Dat wordt een kaart naast
@@ -187,6 +200,13 @@ en schrijft niets; "alles loopt" staat er alleen als elke regel gemeten is; en
 een vermoeden heet een vermoeden. Inhoud: wat er op de balie wacht, wat er
 gisteren gepubliceerd is, de tellingen van site en Salon, nieuwe aanvragen en
 boekingen, omzet uit `bedrijfsmaat`.
+
+De uitgang legt `afhandeling` vast als `concept`, `bezorgd` of `geplaatst`.
+Conceptopslag in RTMAIL of de website telt apart als klaargezet; alleen een
+bezorgde draaiboekmail of geplaatste post telt als naar buiten gegaan. De
+ochtend leidt dit niet af uit de toelichting. Bij oude of onbekende
+afhandeling blijft publicatie of verzending onbekend; lezen herschrijft geen
+historie. Deze bronreparatie vraagt nog toetsing op de gezamenlijke kandidaat.
 
 ---
 
@@ -244,6 +264,10 @@ besliste de eigenaar twee dingen:
   dat zich zelf aanmeldde voor post van die zaak, in Mijn Mall onder "Post van
   zaken". Kopen is geen aanmelding en volgen op De Salon ook niet. Afmelden kan
   daar altijd, en elke mail zegt dat.
+  Een persoonlijk account met eigen codenaam kan zijn toestemming lezen en
+  wijzigen, ook met de gratis Community-laag of na verlies van een betaalde
+  pas. Een bezoeker zonder account kan dit niet; de body kan nooit een andere
+  codenaam als eigenaar kiezen.
 - **Op verzoek van de manager.** Er is geen planner. De manager start een
   draaiboek en er komt één voorstel op de balie. Pas bij goedkeuren wordt de
   regel opnieuw geteld en verstuurd.
@@ -304,20 +328,29 @@ SEO heeft alleen zin als een site buiten het huis te lezen is.
 
 ### 3.5 Vindbaarheid in de RTG-browser
 
-De RTG-browser (`kern/webmaker-blader.js`) zoekt vandaag alleen op titel en
-adres, geeft hooguit twaalf resultaten en sorteert niet op relevantie. Wat de
-Search-afdeling daardoor wordt:
+De RTG-browser (`kern/webmaker-blader.js`) zoekt over titel, adres,
+beschrijving en trefwoorden. De Search-afdeling gebruikt alleen inhoud die
+de zaak zelf heeft vastgelegd en echte sitecijfers:
 
 | agent uit het schema | hier |
 |---|---|
 | SEO Writer | stelt per site een korte beschrijving en trefwoorden voor, uit het merkdossier (offer, audience) en de pagina's. De ondernemer keurt goed; pas dan staan ze op de site |
-| Keyword Finder | leest welke zoekwoorden in de RTG-browser zonder resultaat bleven, als telling over het hele huis (geen zoeker, geen sessie), en stelt trefwoorden voor die een zaak echt dekt |
+| Keyword Finder | stelt trefwoorden voor uit de expliciete eigen site en het merkdossier, met die bronnen erbij; dit is geen meting van zoekvraag |
 | Rank Tracker | telt per site hoe vaak hij in zoekresultaten verscheen en werd geopend, per dag, zonder bezoekers (zoals `webmaker-meting.js`) |
 
 En de browser zelf: zoeken over titel, adres, beschrijving en trefwoorden, met
 een eenvoudige en uitlegbare relevantie (exacte titel boven trefwoord boven
 beschrijving). Geen betaalde plaatsing: een zaak koopt zich niet omhoog in de
 zoekresultaten van het huis.
+
+**Open onderdeel: geanonimiseerde marktbrede zoekvraag.** Dit blijft ontvangen
+scope, maar heeft nog geen verantwoord ontwerp en bewijs. Vrije mislukte
+zoektekst wordt daarom niet opgeslagen of aan zaken doorgegeven. Een
+naamfilter of drie verzoeken maakt tekst niet anoniem. Oude vrije termen
+worden niet meer gelezen; een volgende bestaande zoek-, trefwoord- of
+wismutatie verwijdert hun oude opslag. Lezen voert die opruiming niet uit.
+Eigen inhoudssuggesties en echte siteverschijningen voltooien dit open
+onderdeel niet.
 
 ---
 
@@ -380,13 +413,14 @@ pas na een expliciet integratiebesluit.
    zegt waar het raakte. Bezoekcijfers tellen niet mee en betaalde plaatsing
    bestaat niet. Beschrijving, trefwoorden en tellingen staan in
    `server/kern/webmaker-vindbaar.js`: per site per dag hoe vaak hij verscheen,
-   en huisbreed welke zoekwoorden niets opleverden. Dat laatste alleen als het
-   op een zoekwoord lijkt (hooguit drie woorden, geen leestekens) en pas zichtbaar
-   vanaf drie keer, zonder zoeker of tijdstip. De Search-afdeling
+   zonder de zoektekst te bewaren. Vrije mislukte zoektekst wordt ook na
+   herhaling niet opgeslagen; oude termen worden niet geprojecteerd en bij
+   een bestaande mutatie gericht verwijderd. De Search-afdeling
    (`server/kern/marketing/vindbaar.js`) leest dat: de SEO Writer stelt uit de
    eigen site een beschrijving en trefwoorden voor, en die komen pas na
-   goedkeuring op de site; de Keyword Finder houdt alleen vergeefs gezochte
-   woorden over die de zaak echt dekt; de Rank Tracker telt verschijningen en
+   goedkeuring op de site; de Keyword Finder gebruikt alleen eigen site- en
+   dossierinhoud met bronvermelding, zonder zoekpopulariteit te suggereren;
+   de Rank Tracker telt verschijningen en
    openingen en zegt wat hij niet meet. Rank Tracker en Keyword Finder zijn
    geen eigen knoppen maar staan als lezing op het marketingscherm.*
 8. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
@@ -583,17 +617,46 @@ gegevens van de zaak, op codenaam, niets bewaard (besluit par. 6.6a).
 - **Help Docs — werkt.** `server/bedrijf/kennis.js` (eigenaar, vervaldatum,
   versies).
 
-**Stand op 20 december 2026: Ticket Answering en Urgent Flagging zijn gebouwd**
-(`server/kern/marketing/support.js`, op dezelfde balie), voor de gastchat van
-de zaak. `POST /api/supplier/marketing/support/antwoorden` legt per gastchat
-waarin de gast het laatste woord heeft een antwoordconcept op de balie,
-zonder model: een bedankje en de zin dat de zaak erop terugkomt, zonder
-tijdstip, prijs of boeking. De vraag van de gast staat ernaast en wordt niet
-getoetst; het antwoord wel. Een vaste woordenlijst (allergie, klacht,
-annuleren, ...) zet een spoedvlag met de woorden die hij raakte; dat de lijst
-formuleringen mist, staat in het antwoord en op het scherm. Na goedkeuren gaat
-precies dat antwoord, hooguit 500 tekens, in die chat; is er intussen al
-geantwoord, dan wordt niets gestuurd.
+**Bronstand op 20 december 2026: Ticket Answering en Urgent Flagging zijn
+uitgewerkt** (`server/kern/marketing/support.js`), op dezelfde balie voor de
+bestaande gastchat. De integratie en runtimekwalificatie op de gezamenlijke
+kandidaat blijven afzonderlijk bewijs.
+`POST /api/supplier/marketing/support/antwoorden` legt per onbeantwoorde lijn
+van de eigen zaak een antwoordconcept neer, zonder model of autonome verzending.
+De vraag staat er volledig naast; huisregels toetsen alleen het antwoord. Een
+vaste woordenlijst markeert mogelijke spoed en noemt haar beperkte dekking.
+
+Aanpassen en goedkeuren vereisen exact de werkelijk gelezen concepttekst.
+De interne bronbinding bevat het gesprek-id, zaak, lid, afdeling, deelnemers en
+een afdruk van de volledige gelezen berichtinhoud en laatste berichtgrens.
+De bestaande kanaalingang controleert deze bron puur voor het baliebesluit en
+opnieuw direct voor `commGast.stuurZaak`. Een nieuwe, gewijzigde, verwijderde of
+al beantwoorde vraag vraagt een nieuw voorstel; een verdwenen of vervangen
+chat wordt niet geopend of hersteld. Alleen voorbereiden mag de bestaande
+historische gastchatimport gebruiken, ook bij een al zichtbare kernlijn. Pas
+na het geldige importmerk `oudBinnen` wordt context gebonden. Ontbreekt dit
+merk later, dan weigeren controles en projectie zonder import of herstel. De balielezing toont bij ingetrokken
+zaak- of gastdeelname een neutrale kaart, zonder vraag, sleutel, codenaam,
+spoedwoorden of mogelijk citerend concept; de opgeslagen historie blijft staan.
+
+De kanaaleigenaar weigert lege antwoorden, meer dan 500 tekens en randwitruimte
+voor een effect; niets wordt afgeknipt. Een eigen intern Supportvoorstel vraagt
+geen marketingkanaal in het merkdossier, maar blijft onder actueel managergezag.
+Pas een bevestigd bericht krijgt een uitgevoerd baliebesluit en de getypeerde
+uitkomst `bezorgd` (in de chat geplaatst, geen leesbevestiging van de gast).
+Een bekende weigering verandert het baliebesluit niet. Een uitzondering of
+onbevestigde verzenduitkomst meldt onzekerheid en vraagt controle in de chat;
+RAM-invoeging bij een savefout is geen duurzaam verzendbewijs.
+
+Nog open: atomair crashherstel tussen chat en baliebesluit en multiworkerbewijs.
+De main-uitbreiding voor postvak, tickets en teampost blijft aangesloten, maar
+voorbereiden en verzenden blijven geblokkeerd zolang hun kanaaleigenaar geen
+volledige actuele bronbinding en bevestigde verzenduitkomst levert. Dit is geen
+kwalificatie van deze nieuwe kanalen. Help Docs gebruikt uitsluitend nog
+toegankelijke, daadwerkelijk bezorgde antwoorden; publicatie blijft menselijk.
+Er is geen tweede ontvangstregister of algemene afdelingstoegang toegevoegd.
+
+De aanvullende main-ontwerp- en bronrichting voor deze kanalen:
 
 **Later op 20 december 2026 ook het postvak van de zaak en de Werk OS-tickets.**
 Dezelfde knop legt nu ook een concept op de balie voor elke draad in het
@@ -653,10 +716,18 @@ voorstel. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
 versturen doet een mens. De **Payment Matcher**
 (`POST /api/supplier/marketing/finance/koppelen`) stelt alleen eenduidige
 koppelingen voor tussen een inkomende boeking op de RTG-rekening van de zaak
-en een open factuur: kenmerk en bedrag, of alleen het bedrag als er precies
+en een open factuur: volledig referentietoken en bedrag (F-10 is geen F-1), of alleen het bedrag als er precies
 een factuur en een boeking met dat bedrag zijn. Na goedkeuren staat de factuur
 op betaald via de bestaande afboeking, die terug te draaien is. Beide uitgangen
-kijken bij goedkeuren opnieuw of de factuur nog open staat. Een
+controleren voor het akkoord en direct voor uitvoering de vastgelegde bron:
+de eigen open factuur (nummer, klantbinding, centbedrag en vervaldatum) en bij
+een koppeling de eigen bankboeking (identiteit, tijd, centbedrag, omschrijving
+en rekeningbinding). Dezelfde matchkeuze wordt opnieuw op de vrije bronnen
+getoetst. Gewijzigde, ontbrekende of dubbelzinnige onderbouwing geeft 409 zonder
+statuswissel of afboeking; oude voorstellen zonder binding moeten opnieuw
+voorbereid worden. De balie bewaart voor klant- en rekeningbinding alleen
+interne vingerafdrukken, geen tweede naam- of rekeningkopie. Dit is broncontrole
+van het voorstel, geen bewijs van een nieuwe betaling of duurzame bankcommit. Een
 financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
 niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
 ("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
@@ -884,4 +955,3 @@ Wie het marketingscherm in de demostand opent, ziet zonder voorbereiding bij elk
 - **Wat er komt te staan:** het merkdossier, een aanmelding voor post, een gastvraag met een allergie (spoed), een Salon-bericht met een reactie van een zakelijk lid, een open factuur, een site op het RTG-web, en de voorstellen van Post Writer, Email Writer, Page Updater, Support, Comment & DM, Lead Magnet, het nurture-draaiboek en de SEO Writer. Alles wacht op de balie; het script keurt niets goed.
 - **Wat het niet verzint:** geschiedenis. De factuur is van vandaag en dus niet vervallen; de Invoice Chaser zegt eerlijk dat er niets na te bellen is.
 - **Alleen lokaal en één keer.** Een adres buiten deze machine wordt geweigerd. Heeft de zaak al een merkdossier, dan zet het script niets bij.
-

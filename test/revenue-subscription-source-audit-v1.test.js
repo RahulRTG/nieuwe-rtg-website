@@ -88,10 +88,10 @@ test('6. een contractuele bodem kan ook via een foutieve bron geen maandprijs wo
   const b = bronnen();
   const echt = b.geldPasprijzen();
   b.geldPasprijzen = () => ({ passen: { ...echt.passen,
-    business: { ...echt.passen.business, maandCenten: 500000 } } });
+    business: { ...echt.passen.business, maandCenten: 350000 } } });
   const business = audit.maakSubscriptionSourceAuditV1(b).tiers.find(t => t.id === 'business');
   assert.equal(business.pricing.amountCenten, null);
-  assert.equal(business.pricing.floorCenten, 500000);
+  assert.equal(business.pricing.floorCenten, 350000);
   assert.equal(business.pricing.sourceStatus, 'SOURCE_MISMATCH');
 });
 

@@ -1,12 +1,5 @@
 'use strict';
 const CONTRACTEN = {};
-for (const pad of ['ondernemen', 'ondernemen/scenario']) CONTRACTEN['POST /api/bedrijf/' + pad] = {
-  mutatieId: 'bedrijf.' + pad.replaceAll('/', '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
-  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'NOT_APPLICABLE',
-  nagekeken: 'Alleen lezen en rekenen in de actuele werkruimte. Klant- en projectrechten; geldvelden en scenario vragen geldrecht. Geen generieke antwoordcache.',
-  bewijs: { op: '2026-12-12', gemeten: 'test/ondernemen.test.js en test/ondernemen-http.test.js: scope, financiële afscherming, bronversies en ongewijzigde brongegevens.' },
-  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
-};
 const paden = ['beeld', 'inrichten', 'aanbod', 'vraag', 'stap', 'delen', 'leverancier', 'betaalverzoek'];
 for (const pad of paden) CONTRACTEN['POST /api/bedrijf/praktijk/' + pad] = {
   mutatieId: 'bedrijf.praktijk.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
@@ -32,7 +25,25 @@ for (const [pad,leest] of [['/api/werk-leverancier/beeld',true],['/api/werk-leve
   bewijs:{op:'2026-10-01',gemeten:'test/praktijk-transacties-http.test.js: echte routes, scope, dubbele beslissing, harde herstart, betaalstatus uitsluitend uit lokale providerfixture.'},
   afgetekend:{door:'Codex: implementatie en geautomatiseerde controle, geen menselijke UX-goedkeuring',op:'2026-10-01'}
 };
-module.exports = { CONTRACTEN };
+CONTRACTEN['POST /api/bedrijf/ondernemen/grootboek/beeld'] = {
+  mutatieId:'bedrijf.ondernemen.grootboek.beeld', herkomst:'mens',
+  semantiek:{klasse:'idempotent'}, toegang:{klasse:'OBJECT_SCOPED',objectVeld:'werkruimte'},
+  stand:'NOT_APPLICABLE',
+  nagekeken:'Codex las ondernemen-grootboek, ondernemen-eigenaar en de grootboeklezers: ' +
+    'acht broncollecties worden ververst, actuele persoonlijke geldrechten en de entiteitsketen gecontroleerd. ' +
+    'Alleen projectie; geen financiele writer gemonteerd of externe dienst aangeroepen.',
+  bewijs:{op:'2026-12-16',gemeten:'test/ondernemen-grootboek-lezen.test.js: werkelijke domeinmontage ' +
+    'met bevroren brondata en verboden save slaagt; herhaalde lezingen tonen gewijzigde bronnen en rechten. ' +
+    'Alle drie antwoordcaches gepasseerd. Gerichte routeproef; geen volledige HTTP/PG-keten.'},
+  afgetekend:{door:'Codex: bronreview en gerichte proeven; geen menselijke vrijgave',op:'2026-12-16'}
+};
+for (const pad of ['/api/bedrijf/ondernemen', '/api/bedrijf/ondernemen/scenario']) CONTRACTEN['POST ' + pad] = {
+  mutatieId: pad.slice(5).replaceAll('/', '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'NOT_APPLICABLE',
+  nagekeken: 'Bestaande werkruimtepoort en klant/projectrechten. Geldvelden en scenario vereisen geldrecht; scenario controleert de bronversie. Alleen bronprojectie, geen opslag of externe betaling.',
+  bewijs: { op: '2026-12-16', gemeten: 'test/ondernemen.test.js en test/ondernemen-http.test.js: bronlezing, rechten, bedragen, scenario en herstart.' },
+  afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+};
 for (const pad of ['beeld', 'wijzig']) CONTRACTEN['POST /api/bedrijf/overdracht/' + pad] = {
   mutatieId: 'bedrijf.overdracht.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'beeld' ? 'NOT_APPLICABLE' : 'PROTECTED',
@@ -57,7 +68,6 @@ for (const pad of ['voorbeeld', 'boek', 'beeld', 'pdf', 'afwikkelen']) CONTRACTE
   bewijs: { op: '2026-12-12', gemeten: 'test/ondernemen-factuur.test.js en test/ondernemen-factuur-http.test.js: bron, bedrag, herhaling, intrekking en canonieke factuur; test/factuur-afwikkeling.test.js: deelontvangst, betwisting en tegenboeking.' },
   afgetekend: { door: 'Codex: implementatie en geautomatiseerde controle, geen productie-goedkeuring', op: '2026-12-12' }
 };
-
 for (const pad of ['beeld', 'schrijf', 'wijzig']) CONTRACTEN['POST /api/bedrijf/uren/' + pad] = {
   mutatieId: 'bedrijf.uren.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'beeld' ? 'NOT_APPLICABLE' : 'PROTECTED',
@@ -65,7 +75,6 @@ for (const pad of ['beeld', 'schrijf', 'wijzig']) CONTRACTEN['POST /api/bedrijf/
   bewijs: { op: '2026-12-12', gemeten: 'test/taak-uren.test.js en test/taak-uren-http.test.js: daglimiet, correcties, goedkeuring en herhaling.' },
   afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
 };
-
 for (const pad of ['voorbeeld', 'verstuur']) CONTRACTEN['POST /api/bedrijf/ondernemen/factuur/herinnering/' + pad] = {
   mutatieId: 'bedrijf.ondernemen.herinnering.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'verstuur' ? 'PROTECTED' : 'NOT_APPLICABLE',
@@ -80,5 +89,4 @@ for (const pad of ['beeld', 'zet']) CONTRACTEN['POST /api/bedrijf/klant/contacte
   bewijs: { op: '2026-12-12', gemeten: 'test/klant-contacten-http.test.js: nieuwe bewerking, versieconflict, invoergrenzen, twee herstarts en ingetrokken klantrechten.' },
   afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
 };
-
-Object.assign(CONTRACTEN, require('./mutatiecontracten-uitgave').CONTRACTEN);
+module.exports = { CONTRACTEN: { ...CONTRACTEN, ...require('./mutatiecontracten-uitgave').CONTRACTEN } };

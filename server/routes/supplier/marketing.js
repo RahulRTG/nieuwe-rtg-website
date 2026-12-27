@@ -6,14 +6,19 @@
 
 module.exports = (kern, deuren) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
-  /* De uitgangen staan in ./marketing-uitgangen.js. */
-  const uitgangen = require('./marketing-uitgangen')(kern, deuren);
+  /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
+  /* De zuivere Finance-controle leest pas bij beslissen, na deze montage. */
+  let marketing;
+  const uitgangen = require('./marketing-uitgangen')(kern, deuren, (code, v) => marketing.finance.controleer(code, v));
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
-  const marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
-    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
+  marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
+    /* De Search-afdeling leest de eigen site en de zoektellingen door dezelfde ingang. */
+    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code) },
+    /* De Analytics Loop leest dagcijfers en Salon-tellingen door dezelfde ingang: alleen aantallen. */
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
     finance: (code) => kern.zaakKanalen.financeStand(code),
+    gastToegang: (code, bron) => kern.zaakKanalen.gastToegang(code, bron),
     support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
       tickets: (c) => kern.zaakKanalen.tickets(c), team: (id) => kern.zaakKanalen.teamdraden(id) },
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), kansen: (c, nu) => kern.zaakKanalen.werkKansen(c, nu),
@@ -48,9 +53,10 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.balie.voorstel(req.supplier.code, req.body, wie(req)));
   });
 
-  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, async (req, res) => {
+  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, await marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
+    antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor,
+      actueel: () => typeof req.zaakAuthority === 'function' && req.zaakAuthority({ manager: true }) === true }));
   });
 
   /* De draaiboeken (kern/marketing/draaiboeken.js): de zaak ziet hoeveel leden in

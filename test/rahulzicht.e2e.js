@@ -87,8 +87,14 @@ test('Rahul ziet het open blad: wereld, titel en verwijzing -- en de server zegt
     assert.ok(z.titel, 'het reizenblad publiceert een titel');
     assert.equal(z.c.deel, z.titel, 'Rahul ziet de titel van het blad en niet die van de schil');
     assert.deepEqual(z.c.verwijzingen, [{ soort: 'reis', id: 'proef-7' }]);
-    assert.ok(!JSON.stringify(z.c).includes('Geheime reis') && !JSON.stringify(z.c).includes('9000'),
-      'het label en de velden van het object gaan niet mee');
+    /* `op` is de klok van het blikveld (Date.now()). Die moet hier buiten de
+       zoektocht blijven: een tijdstempel als 1798495790004 bevat "9000". Op
+       21 december 2026 zakte deze toets eenmaal in CI terwijl hij lokaal slaagde;
+       de klok is het enige veld hier waar dat getal vanzelf in kan staan. */
+    const { op, ...zonderKlok } = z.c;
+    assert.ok(op === undefined || Number.isFinite(op), 'op is alleen een tijdstip: ' + op);
+    assert.ok(!JSON.stringify(zonderKlok).includes('Geheime reis') && !JSON.stringify(zonderKlok).includes('9000'),
+      'het label en de velden van het object gaan niet mee: ' + JSON.stringify(zonderKlok));
 
     // 2) Een vraag in de vraagvorm van de schilbalk reist met die context naar de server.
     const verzoek = page.waitForRequest((r) => r.url().endsWith('/api/fluister') && r.method() === 'POST', { timeout: 20000 });

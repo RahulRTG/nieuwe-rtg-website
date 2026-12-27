@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 539 delen, 0 zonder onderwerp.**
+**75 bundels, 540 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 110 delen, 10657 regels in de delen
+`public/apps/app-main/` -- 110 delen, 10694 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -147,7 +147,7 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 184 regels in de delen
+`public/apps/bestanden/app/` -- 2 delen, 206 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -247,7 +247,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 118 delen, 10081 regels in de delen
+`public/apps/leverancier/` -- 119 delen, 10123 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -332,6 +332,7 @@ omlaag.
 | `leverancier-55b.js` | Werkbeleid: wat staat er dicht op de passen van uw mensen? |
 | `leverancier-55c.js` | "Vooruit": wat er op de zaak afkomt |
 | `leverancier-55d.js` | De post-voorstellen van de zaak: datums die zichzelf aandienen |
+| `leverancier-55d1.js` | DE REISVERZEKERAAR TIJDENS EEN VERSTORING (kern/reispolis.js) |
 | `leverancier-55e.js` | TIJD VAN HET TEAM (VRIJHEID.md): de kaart in het Kantoor waarin een leidinggevende beoordeelt wat op een MENS wacht e... |
 | `leverancier-56.js` | een cel op het zaakbord, en de samenvatting van schakelaars |
 | `leverancier-56a.js` | Vervolg van leverancier-56 (op de 10 kB-leesgrens geknipt toen het Meer-scherm er een knop bij kreeg -- RTG Commerce) |
@@ -447,7 +448,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 33 delen, 3355 regels in de delen
+`public/apps/personeel/` -- 33 delen, 3367 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -638,7 +639,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 628 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 629 regels in de delen
 
 | deel | onderwerp |
 |---|---|

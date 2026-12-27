@@ -58,7 +58,7 @@ function beslis({ werk, contract, db, lees, uitStore, laatsteJson, doorval = new
   if (werk !== ALLEEN_VERVERSEN) return null;
   if (!contract.getypeerd || contract.sleutels.length !== 1) return weiger('contract');
   const k = contract.sleutels[0];
-  if (Array.isArray(contract.leeg(k))) return weiger('contract');
+  if (Array.isArray(contract.leeg(k)) || contract.isTeller(k)) return weiger('contract');
   let fase = 'lezen';
   try {
     const gevonden = lees.get(k);

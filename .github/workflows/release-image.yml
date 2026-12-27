@@ -11,7 +11,13 @@ permissions:
   packages: write
 
 jobs:
+  voorbereiding:
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: release-image
   image:
+    needs: voorbereiding
     runs-on: ubuntu-latest
     timeout-minutes: 240
     services:

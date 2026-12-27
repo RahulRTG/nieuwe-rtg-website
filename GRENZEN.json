@@ -19,9 +19,7 @@
       "accStart",
       "kantoorIntrekking"
     ],
-    "adres": [
-      "adresZoek"
-    ],
+    "adres": [],
     "agenda": [
       "agenda"
     ],
@@ -86,6 +84,7 @@
       "pasAppOk",
       "pasAppVan",
       "password",
+      "personeelsUitnodiging",
       "rememberSession",
       "sessieregister",
       "sessions",
@@ -102,7 +101,6 @@
       "webauthnRegOpties",
       "webauthnWeg",
       "werkplekkenBijLogin",
-      "wisselCodeIn",
       "zwaarbewijs"
     ],
     "avond": [
@@ -985,6 +983,7 @@
       "locMijn",
       "locStopKlant",
       "logies",
+      "maandgiftVergeet",
       "magBezorgen",
       "mail",
       "mall",
@@ -1201,8 +1200,10 @@
       "status"
     ],
     "mobiliteit": [
+      "bestemmingsaanbod",
       "mobiliteitKantoor",
       "mobiliteitLid",
+      "mobiliteitReis",
       "mobiliteitRit",
       "mobiliteitZaak",
       "stuur"
@@ -2441,6 +2442,10 @@
       "rid",
       "sociaalNetwerk",
       "werkNetwerk"
+    ],
+    "reispolis": [
+      "reisoverzicht",
+      "reispolis"
     ],
     "zorgwallet": [
       "onboarding",

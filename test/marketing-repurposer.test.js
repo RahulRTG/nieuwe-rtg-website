@@ -32,7 +32,7 @@ function wereld() {
 
 async function goedgekeurdePost(m, kern) {
   const r = await m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'salon', onderwerp: 'Het najaarsmenu', kern: kern || 'Vanaf vrijdag serveren wij wild uit de streek.' }, 'mgr');
-  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', gezienConcept: r.voorstel.concept }, 'mgr');
   return r.voorstel.id;
 }
 
@@ -60,7 +60,7 @@ test('2. een goedgekeurde post wordt voorstellen voor de andere uitgangen, en er
   assert.equal(r.voorstellen.find((v) => v.uitgang === 'website').concept, '# Het najaarsmenu\n\nVanaf vrijdag serveren wij wild uit de streek.');
   /* Een afgeleid stuk, ook goedgekeurd, wordt niet opnieuw hergebruikt. */
   const web = r.voorstellen.find((v) => v.uitgang === 'website');
-  m.balie.beslis('ZAAK', { id: web.id, actie: 'goedkeuren' }, 'mgr');
+  m.balie.beslis('ZAAK', { id: web.id, actie: 'goedkeuren', gezienConcept: web.concept }, 'mgr');
   assert.equal(m.repurposer.hergebruik('ZAAK', { id: web.id }, 'mgr').status, 409);
 });
 
@@ -104,13 +104,13 @@ test('6. de huisregels gelden voor het afgeleide concept opnieuw', async () => {
   m.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, voice: { ...DOSSIER.voice, nietWoorden: ['wild'] } }, 'mgr');
   const v = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['website'] }, 'mgr').voorstellen[0];
   assert.ok(v.treffers.length > 0);
-  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr').status, 422);
+  assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr').status, 422);
 });
 
 test('7. een mail wordt een post zonder groet en slot', async () => {
   const { m } = wereld();
   const r = await m.agents.schrijf('ZAAK', { agent: 'mail', uitgang: 'rtmail', onderwerp: 'Uitnodiging', kern: 'Proef de nieuwe kaart.', oproep: 'Reserveer aan de bar.' }, 'mgr');
-  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', gezienConcept: r.voorstel.concept }, 'mgr');
   const post = m.repurposer.hergebruik('ZAAK', { id: r.voorstel.id, uitgangen: ['salon'] }, 'mgr').voorstellen[0];
   assert.equal(post.concept, 'Uitnodiging\n\nProef de nieuwe kaart.\n\nReserveer aan de bar.');
 });

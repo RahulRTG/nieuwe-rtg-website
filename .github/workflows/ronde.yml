@@ -93,7 +93,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  voorbereiding:
+    if: inputs.scope != 'mutationproof'
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ inputs.scope != 'full' && inputs.candidate || github.sha }}
+      label: ronde
+      doel: ${{ inputs.scope == 'performance' && 'prestatiebewijs' || 'voorbereiding' }}
   staging:
+    needs: voorbereiding
     name: Geïsoleerde stagingrepetitie op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'staging'
     runs-on: ubuntu-24.04
@@ -102,7 +110,7 @@ jobs:
       contents: read
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
-      RUNNER_SHA: ${{ github.sha }}
+      WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
       RTG_AI_UIT: '1'
       RTG_EXTERNE_AI_UIT: '1'
     steps:
@@ -125,7 +133,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release
-          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
       - name: Trio, belasting, failover en Sentinel in wegwerpdata
         run: node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1 | tee .release/staging-run.log
       - name: Bewijs aan de exacte kandidaat binden
@@ -143,6 +151,7 @@ jobs:
           include-hidden-files: true
 
   appbewijs:
+    needs: voorbereiding
     name: Volledige appmeting op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'appbewijs'
     runs-on: ubuntu-24.04
@@ -151,7 +160,7 @@ jobs:
       contents: read
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
-      RUNNER_SHA: ${{ github.sha }}
+      WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
       RTG_AI_UIT: '1'
       RTG_EXTERNE_AI_UIT: '1'
     steps:
@@ -172,7 +181,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release/appbewijs
-          node -e 'require("fs").writeFileSync(".release/appbewijs/start.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/appbewijs/start.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
       # Iedere proef heeft eigen wegwerpdata. Continue-on-error bewaart ook
       # de andere bevindingen; het gezamenlijke oordeel hieronder blijft rood
       # zodra een proef faalt, bewijs oud is of een app nog niet bewezen is.
@@ -226,6 +235,7 @@ jobs:
       candidate: ${{ inputs.candidate }}
 
   output-plan:
+    needs: voorbereiding
     name: Outputproef — bron en volledige journals verifiëren
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'outputproof'
     runs-on: ubuntu-24.04
@@ -371,6 +381,7 @@ jobs:
           retention-days: 30
 
   performance-debt:
+    needs: voorbereiding
     name: Prestatieschuld (geïsoleerde SQLite-storm)
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'performance'
     runs-on: ubuntu-24.04
@@ -381,6 +392,8 @@ jobs:
       RTG_STORE: sqlite
       SMTP_URL: ''
       RTG_AI_UIT: '1'
+      RTG_EXTERNE_AI_UIT: '1'
+      RTG_PREPARATION_HASH: ${{ needs.voorbereiding.outputs.rapport_hash }}
       ANTHROPIC_API_KEY: ''
       STORM_WERKERS: '12'
       SOAK_MIN: '3'
@@ -388,7 +401,7 @@ jobs:
       LEK_MS: '15000'
       LEK_RONDES: '2'
       RTG_PERFORMANCE_COMMIT: ${{ inputs.candidate || github.sha }}
-      RTG_PERFORMANCE_WORKFLOW_COMMIT: ${{ github.sha }}
+      RTG_PERFORMANCE_WORKFLOW_COMMIT: ${{ github.workflow_sha }}
       RTG_CPU_PROFILE_DIR: ${{ inputs.profile && format('{0}/artifacts/performance-debt/profiles', github.workspace) || '' }}
     steps:
       - name: Alleen exacte bronidentiteiten vóór checkout
@@ -399,18 +412,29 @@ jobs:
         with:
           ref: ${{ env.RTG_PERFORMANCE_COMMIT }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bronvoorbereiding-ronde-${{ env.RTG_PERFORMANCE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .release/pr-voorbereiding/
       - name: Bewaar de vorige meting; accepteer alleen vers bewijs
         run: node scripts/performance-debt.js prepare
       - name: Bewaar workflowherkomst afzonderlijk van de gemeten kandidaat
         run: |
           printf '{"candidateCommit":"%s","workflowCommit":"%s"}\n' "$RTG_PERFORMANCE_COMMIT" "$RTG_PERFORMANCE_WORKFLOW_COMMIT" > artifacts/performance-debt/WORKFLOW-IDENTITY.json
       - name: Bestaande storm, geld, misbruik en herstel
-        run: node scripts/beproeving.js 2>&1 | tee artifacts/performance-debt/beproeving.log
+        run: |
+          set +e
+          node scripts/beproeving.js 2>&1 | tee artifacts/performance-debt/beproeving.log
+          uitkomsten=("${PIPESTATUS[@]}")
+          set -e
+          printf '{"exitcode":%s,"logExitcode":%s}\n' "${uitkomsten[0]}" "${uitkomsten[1]}" > artifacts/performance-debt/PROCESS-RESULT.json
+          test "${uitkomsten[0]}" = 0 && test "${uitkomsten[1]}" = 0
       - name: Toets de oorspronkelijke doelen zonder de norm te verplaatsen
         if: always()
         run: node scripts/performance-debt.js evaluate
@@ -426,14 +450,18 @@ jobs:
           retention-days: 30
 
   beproeving:
+    needs: voorbereiding
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'full'
     name: De Beproeving (storm, geld, misbruik, herstel)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # De meting moet aan het event-SHA hangen, niet aan een branchnaam die
-      # tijdens de run kan verschuiven. De validator eist de volle 40 tekens.
-      RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
+      # Alleen wat ELKE stap mag zien. De verwachte commit staat niet hier maar
+      # op de twee stappen die hem lezen (scripts/beproeving-ci-bewijs.js). Een
+      # ketenwaarde op jobniveau erft elke stap, en dan kon scripts/ci-lokaal.js
+      # het verval, de verstrengeling, de activering, de wekkers, de tredeproef
+      # en de zaakwig hier niet draaien om een waarde die ze nooit lezen.
+      # test/beproeving-ci-bewijs.test.js houdt beide kanten vast.
       RTG_BEPROEVING_NODE_MAJOR: '26'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -451,6 +479,10 @@ jobs:
       # LAATSTE_METING.json staat in Git. De wachtstand leeft daarom uitsluitend
       # onder .release: voorbereiden mag de tracked boom niet zelf vervuilen.
       - name: Bron, runtime en schone commit binden
+        env:
+          # De meting moet aan het event-SHA hangen, niet aan een branchnaam die
+          # tijdens de run kan verschuiven. De validator eist de volle 40 tekens.
+          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
         run: node scripts/beproeving-ci-bewijs.js --voorbereiden
       # Pas na de wachtstand installeren. Ook een npm-ci-storing levert zo een
       # actueel NIET_GEMETEN-register op in plaats van het ingecheckte oude.
@@ -468,6 +500,8 @@ jobs:
       # dus niet. De log wordt apart bewaard omdat ook de validator kan zakken.
       - name: Exacte prestatie-aflossing controleren
         if: always()
+        env:
+          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
         run: node scripts/beproeving-ci-bewijs.js --controleer 2>&1 | tee beproeving-ci-controle.log
       # Ook als de stap hierboven zakt willen we de cijfers hebben.
       # DE TIJD VERSTRIJKT ALLEEN HIER. Een schuld met een vervaldatum wordt in
@@ -546,6 +580,7 @@ jobs:
           retention-days: 30
 
   tot-crash:
+    needs: voorbereiding
     name: Tot crash (escalerende druk tot iets breekt)
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -585,6 +620,7 @@ jobs:
           retention-days: 30
 
   heapproef:
+    needs: voorbereiding
     name: Heapproef (houdt de server geheugen vast?)
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -625,6 +661,7 @@ jobs:
           retention-days: 30
 
   dekking:
+    needs: voorbereiding
     name: Waargenomen endpoint-dekking en de samenhang
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -731,7 +768,7 @@ jobs:
       # op en commit hem met een reden.
       - name: De meetronde (poortwacht, de vier proeven, de keten, de matrix)
         if: always()
-        run: npm run meetronde
+        run: npm run meetronde -- --journaal=routejournaal.log
       # Welk register hoort nog bij deze commit.
       #
       # HIER STOND `|| true`, met als reden: een register dat achterloopt op een

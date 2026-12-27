@@ -24,6 +24,7 @@ const crypto = require('crypto');
 
 const maakPoort = require('../server/opzet/leverancierpoort');
 const staffSessie = require('../server/accounts/staff-sessie');
+const { managerOnly } = require('../server/kern/leverancier/zaak')({});
 const persoonseisModule = require('../server/kern/persoonseis');
 
 /* Een genre MET een werk-eis en een genre zonder, uit het register zelf
@@ -92,6 +93,101 @@ test('de productiesupplierpoort controleert de verse staff/account-binding', () 
   poort.supplierAuth({ get: () => 'Bearer goed', path: '/state' }, ingetrokken, () => assert.fail('ingetrokken'));
   assert.equal(ingetrokken.uit.status, 401);
   assert.match(ingetrokken.uit.body.error, /ingetrokken/);
+});
+
+/* Account- en sessieopslag zijn hieronder gecontroleerde fixtures. De poort,
+   staff-sessiecontrole, managerOnly en envelop zijn de echte productiecode.
+   De uitvoeringsteller meet alleen het passeren van managerOnly; dit is geen
+   HTTP-, database- of reisbeleidsmutatieproef. */
+function zaakrolOpstelling() {
+  const lid = { id: 7, actief: 1, sessies_vanaf: 0 };
+  const staff = { id: 4, supplier_code: 'AAA', member_id: 7, active: 1,
+    name: 'Medewerker Vier', role: 'manager' };
+  const sessie = { role: 'supplier', code: 'AAA', staffId: 4, lid: 7,
+    lidKey: 'user-7', lidInlogOp: 100, actor: 'Medewerker Vier',
+    staffRole: 'manager', manager: true };
+  const accounts = {
+    legacyStaffPinToegestaan: () => false,
+    getStaffById: id => id === staff.id && staff.active === 1 ? staff : null,
+    getUserById: id => id === lid.id ? lid : null,
+    isActief: u => !!u && u.actief === 1
+  };
+  const o = opstelling({ accounts, sessies: { 'rol-token': sessie } });
+  o.db.data.suppliers.push({ code: 'AAA', type: VRIJ });
+  return { ...o, staff, sessie };
+}
+
+function managerVraag(poort) {
+  const req = { get: () => 'Bearer rol-token', path: '/api/supplier/mob/beleid',
+    method: 'POST', body: { zet: true } };
+  const res = antwoord();
+  let door = 0, uitgevoerd = 0;
+  poort.supplierAuth(req, res, () => {
+    door++;
+    if (managerOnly(req, res)) uitgevoerd++;
+  });
+  return { req, res, door, uitgevoerd };
+}
+
+test('Zaakrol: dezelfde managersessie verliest managergezag na degradatie van de actieve plek', () => {
+  const o = zaakrolOpstelling(), oudeSessie = structuredClone(o.sessie);
+  assert.equal(managerVraag(o.poort).uitgevoerd, 1, 'de aanvankelijk actuele manager mag door');
+  o.staff.role = 'staff';
+  const r = managerVraag(o.poort);
+  assert.deepEqual({ door: r.door, manager: r.req.actor && r.req.actor.manager,
+    rol: r.req.actor && r.req.actor.role, uitgevoerd: r.uitgevoerd,
+    status: r.res.uit.status, envelopRol: r.req.envelop && r.req.envelop.actor.rol,
+    gezag: r.req.envelop && r.req.envelop.gezag },
+  { door: 1, manager: false, rol: 'staff', uitgevoerd: 0, status: 403,
+    envelopRol: 'staff', gezag: { bron: 'zaakrol', baas: false } },
+  'de actieve plek blijft geldig, maar oude managerclaims openen geen managerhandeling');
+  assert.deepEqual(o.sessie, oudeSessie, 'hetzelfde token en zijn sessie blijven ongewijzigd');
+  assert.equal(o.saves(), 0, 'de poort bewaart geen vervangende bevoegdheid');
+});
+
+test('Zaakrol: een actuele manager houdt gelijk gezag in actor en envelop', () => {
+  const o = zaakrolOpstelling(), r = managerVraag(o.poort);
+  assert.equal(r.door, 1);
+  assert.equal(r.uitgevoerd, 1, 'de echte managerOnly laat de actuele manager door');
+  assert.equal(r.res.uit.status, undefined, 'geen weigering');
+  assert.equal(r.req.actor.manager, true);
+  assert.equal(r.req.actor.role, 'manager');
+  assert.equal(r.req.actor.staffId, 4);
+  assert.equal(r.req.envelop.actor.rol, 'manager');
+  assert.equal(r.req.envelop.actor.id, '4');
+  assert.deepEqual(r.req.envelop.gezag, { bron: 'zaakrol', baas: true });
+  assert.deepEqual(r.req.envelop.tenant, { soort: 'zaak', id: 'AAA' });
+});
+
+test('Zaakrol: een oude sessie zonder personeelsplek werkt uitsluitend met expliciete legacytoestemming', () => {
+  for (const toegestaan of [true, false]) {
+    const accounts = {
+      legacyStaffPinToegestaan: () => toegestaan,
+      getStaffById: () => assert.fail('de legacyfixture draagt geen staffId'),
+      getUserById: () => assert.fail('de legacyfixture draagt geen lid')
+    };
+    const sessie = { role: 'supplier', code: 'AAA', actor: 'Demobeheer',
+      staffRole: 'manager', manager: true };
+    const o = opstelling({ accounts, sessies: { 'rol-token': sessie } });
+    o.db.data.suppliers.push({ code: 'AAA', type: VRIJ });
+    const r = managerVraag(o.poort);
+    if (toegestaan) {
+      assert.equal(r.door, 1);
+      assert.equal(r.uitgevoerd, 1);
+      assert.equal(r.req.actor.manager, true);
+      assert.equal(r.req.actor.role, 'manager');
+      assert.equal(r.req.actor.staffId, null);
+      assert.equal(r.req.envelop.actor.rol, 'manager');
+      assert.equal(r.req.envelop.actor.id, null);
+      assert.deepEqual(r.req.envelop.gezag, { bron: 'zaakrol', baas: true });
+    } else {
+      assert.equal(r.door, 0);
+      assert.equal(r.uitgevoerd, 0);
+      assert.equal(r.res.uit.status, 401);
+      assert.equal(r.req.actor, undefined);
+      assert.equal(r.req.envelop, undefined);
+    }
+  }
 });
 
 function antwoord() {
@@ -443,4 +539,29 @@ test('zonder schaduwlaag doet de poort wat hij altijd deed, niet stilzwijgend mi
   const lite = zaakOpTrede(GOVERNANCE_NIET);       // geen schaduwlaag gemount
   assert.equal(verzoek(lite, '/api/supplier/command/beleid/zet').door, false,
     'een ontbrekende schaduwlaag mag geen handhaving uitzetten');
+});
+
+test('Zaakrol: een actuele manager heeft gezag ondanks oude staffclaims in dezelfde sessie', () => {
+  const o = zaakrolOpstelling();
+  o.sessie.staffRole = 'staff'; o.sessie.manager = false;
+  const oud = structuredClone(o.sessie), r = managerVraag(o.poort);
+  assert.equal(r.uitgevoerd, 1);
+  assert.deepEqual({ rol: r.req.actor.role, manager: r.req.actor.manager,
+    envelopRol: r.req.envelop.actor.rol, gezag: r.req.envelop.gezag },
+  { rol: 'manager', manager: true, envelopRol: 'manager', gezag: { bron: 'zaakrol', baas: true } });
+  assert.deepEqual(o.sessie, oud);
+});
+
+test('Zaakrol: een lege of onbekende plekrol geeft actor noch envelop managergezag', () => {
+  for (const rol of [undefined, '', 'directie']) {
+    const o = zaakrolOpstelling();
+    o.staff.role = rol;
+    const r = managerVraag(o.poort);
+    assert.equal(r.door, 1);
+    assert.equal(r.uitgevoerd, 0);
+    assert.equal(r.res.uit.status, 403);
+    assert.deepEqual({ rol: r.req.actor.role, manager: r.req.actor.manager,
+      envelopRol: r.req.envelop.actor.rol, gezag: r.req.envelop.gezag },
+    { rol: 'staff', manager: false, envelopRol: 'staff', gezag: { bron: 'zaakrol', baas: false } });
+  }
 });

@@ -1,4 +1,5 @@
 'use strict';
+// De genoemde proeven zijn historisch bronbewijs; samenvoegen levert geen nieuwe kandidaatmeting.
 const CONTRACTEN = {};
 for (const pad of ['beoordeling', 'goedkeuring/intrekken']) CONTRACTEN['POST /api/bedrijf/uitgave/' + pad] = {
   mutatieId: 'bedrijf.uitgave.' + pad.replaceAll('/', '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
@@ -7,7 +8,6 @@ for (const pad of ['beoordeling', 'goedkeuring/intrekken']) CONTRACTEN['POST /ap
   bewijs: { op: '2026-12-16', gemeten: 'test/uitgave-bewaking.test.js en test/uitgave-beoordeling-http.test.js: duplicaten, actuele macht, intrekking, herhaling, herstarts en isolatie.' },
   afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-16' }
 };
-module.exports = { CONTRACTEN };
 
 for (const pad of ['beeld', 'zet']) CONTRACTEN['POST /api/bedrijf/contract/beheer/' + pad] = {
   mutatieId: 'bedrijf.contract.beheer.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
@@ -16,3 +16,5 @@ for (const pad of ['beeld', 'zet']) CONTRACTEN['POST /api/bedrijf/contract/behee
   bewijs: { op: '2026-12-16', gemeten: 'test/contract-beheer.test.js en test/contract-beheer-http.test.js: broneigendom, versie, licentietoewijzingen, deadline, herhaling, herstarts en ingetrokken rechten.' },
   afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-16' }
 };
+
+module.exports = { CONTRACTEN };

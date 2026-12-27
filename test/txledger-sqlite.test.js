@@ -27,9 +27,9 @@ function rit(env) {
 test('grootboek op sqlite: RAM-venster, verlies-vrij vegen, historie en doorstroom', () => {
   const r = rit({});
 
-  // het venster: het RAM houdt precies TX_RAM_*, de rest leeft in het grootboek
+  // Orders houden hun venster; de actieve tickets mogen hun RAM-lezers niet verliezen.
   assert.equal(r.ramOrders, 10, 'orders-venster gekapt op TX_RAM_ORDERS');
-  assert.equal(r.ramBoekingen, 8, 'boekingen-venster gekapt op TX_RAM_BOEKINGEN');
+  assert.equal(r.ramBoekingen, 15, 'alle vijftien bevestigde tickets blijven geladen, ook boven TX_RAM_BOEKINGEN');
   // verlies-vrij: ALLES staat in het grootboek (venster + uitgerolde staart)
   assert.equal(r.ledgerOrders, 30, 'alle 30 orders in het grootboek');
   assert.equal(r.ledgerBoekingen, 15, 'alle 15 boekingen in het grootboek, niets stilletjes weg');

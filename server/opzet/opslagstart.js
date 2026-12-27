@@ -59,8 +59,6 @@ module.exports = function opslagStart(deps) {
   }
   // Gedeelde data via Redis aanzetten (JSON-opslag, lees-replica's).
   startGedeeld().catch(e => console.warn('[db] gedeelde data mislukt:', e.message));
-  // Kruisproces-synchronisatie voor de SQLite-opslag (echt losse schrijvende servers).
-  startSqliteSync();
 
   // De eerste pauze; verdubbelt tot een halve minuut. Instelbaar zodat een toets
   // niet seconden hoeft te wachten om te zien DAT er opnieuw geprobeerd wordt.
@@ -79,6 +77,11 @@ module.exports = function opslagStart(deps) {
       if (t.unref) t.unref();
     });
   }
+  // Ook lokale ledger-init/topup is asynchroon en kan tijdelijk mislukken.
+  blijfProberen('startSqliteSync', async () => {
+    await startSqliteSync();
+    if (STORE !== 'postgres') { opslagGestart = true; naBeide(); }
+  });
   blijfProberen('startPostgres', async () => {
     await startPostgres(async () => {
       if (STORE !== 'postgres' || !DEMO) return;
@@ -88,7 +91,7 @@ module.exports = function opslagStart(deps) {
       zetEigenaarsAccount();
       zaaiPapieren();
     });
-    opslagGestart = true; naBeide();
+    if (STORE === 'postgres') { opslagGestart = true; naBeide(); }
   });
   // Accounts eveneens delen via PostgreSQL (zodat een registratie op instance A ook
   // op instance B werkt); zonder DATABASE_URL blijft dit inert.

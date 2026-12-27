@@ -29,7 +29,7 @@
    collectie zelf. */
 'use strict';
 const tijdzone = require('../tijdzone');
-const { naarCenten } = require('../geld/eenheid');
+const { bronbinding, vrijeBron, passendeFactuur, controleer } = require('./finance-bron');
 const PLAN = require('../facturatie/plan');
 
 const HERHAAL_DAGEN = 14;
@@ -76,8 +76,10 @@ module.exports = ({ dossier, balie, bron }) => {
       if (!f.vervaldatum || f.vervaldatum >= vandaag) continue;
       if (f.laatsteHerinnering && f.laatsteHerinnering > grens) { werkos++; overgeslagen++; continue; }
       if (recent(f.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
+      const binding = bronbinding(f, null);
+      if (!binding) { overgeslagen++; continue; }
       const r = balie.voorstel(code, { soort: 'herinnering', uitgang: 'facturen', agent: 'invoice-chaser',
-        concept: herinneringTekst(f, vorm) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer });
+        concept: herinneringTekst(f, vorm) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer, financeBron: binding });
       if (r.ok) gemaakt++; else overgeslagen++;
     }
     return { ok: true, gemaakt, overgeslagen, werkos };
@@ -86,24 +88,18 @@ module.exports = ({ dossier, balie, bron }) => {
   function koppelen(code) {
     const s = stand(code);
     const bezet = vanFinance(code, 'afboeking');
-    const open = s.open.filter((f) => !bezet.some((v) => v.factuur.id === f.id));
-    const vrij = s.inkomend.filter((b) => !bezet.some((v) => v.factuur.boeking === b.id));
+    const { open, vrij } = vrijeBron(s, bezet);
     let gemaakt = 0, nietEenduidig = 0;
     for (const b of vrij) {
-      const zelfde = open.filter((f) => naarCenten(f.totaal) === b.centen);
-      const oms = String(b.oms || '').toLowerCase();
-      const opNummer = zelfde.filter((f) => f.nummer && oms.includes(String(f.nummer).toLowerCase()));
-      let f = null, grond = null;
-      if (opNummer.length === 1) { f = opNummer[0]; grond = 'het factuurnummer staat in de omschrijving en het bedrag klopt'; }
-      else if (!opNummer.length && zelfde.length === 1 && vrij.filter((x) => x.centen === b.centen).length === 1) {
-        f = zelfde[0]; grond = 'alleen het bedrag klopt; kijk de omschrijving na';
-      }
+      const { f, grond, zelfde } = passendeFactuur(open, vrij, b);
       if (!f || gemaakt >= PER_KEER) { if (zelfde.length) nietEenduidig++; continue; }
+      const binding = bronbinding(f, b);
+      if (!binding) { nietEenduidig++; continue; }
       const concept = 'Betaling van ' + euro(b.centen / 100) + ' op ' + String(b.at || '').slice(0, 10) +
         (b.oms ? ' ("' + String(b.oms).slice(0, 80) + '")' : '') + ' hoort waarschijnlijk bij factuur ' + f.nummer +
         (f.klant ? ' (' + f.klant + ')' : '') + '. Grond: ' + grond + '. Goedkeuren zet de factuur op betaald; terugdraaien kan bij Facturen.';
       const r = balie.voorstel(code, { soort: 'afboeking', uitgang: 'facturen', agent: 'payment-matcher', concept },
-        'payment-matcher', { factuur: f.id, nummer: f.nummer, boeking: b.id });
+        'payment-matcher', { factuur: f.id, nummer: f.nummer, boeking: b.id, financeBron: binding });
       if (r.ok) { gemaakt++; open.splice(open.indexOf(f), 1); }
     }
     return { ok: true, gemaakt, nietEenduidig };
@@ -120,5 +116,8 @@ module.exports = ({ dossier, balie, bron }) => {
     return r.error ? r : { ok: true, voorstel: r.voorstel, antwoord: 'Het factuurvoorstel voor ' + p.plan.koper + ' staat op de marketingbalie. Geboekt wordt hij pas als u hem daar goedkeurt.' };
   }
 
-  return { herinneringen, koppelen, herinneringTekst, factuurVoorstel };
+  return { herinneringen, koppelen, herinneringTekst, factuurVoorstel,
+    controleer: (code, v) => v.soort === 'factuur'
+      ? (PLAN.uitTekst(v.concept).error ? { status: 422, error: PLAN.uitTekst(v.concept).error } : null)
+      : controleer(v, stand(code), vanFinance(code, 'afboeking')) };
 };

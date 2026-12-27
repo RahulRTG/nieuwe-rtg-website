@@ -32,7 +32,7 @@
 const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
 const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
 
-module.exports = (kern, deuren) => {
+module.exports = (kern, deuren, controleerFinance) => {
   /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
      nooit verzenden of publiceren. */
   const { zaakKanalen } = kern;
@@ -60,13 +60,18 @@ module.exports = (kern, deuren) => {
   }
 
   const salon = (code, v, aanroep) => {
+    const nee = salon.controleer(code, v, aanroep);
+    if (nee) return nee;
+    const r = salonPost.plaats(aanroep.supplier, aanroep.actor, { text: v.concept });
+    return r.error ? { error: r.error } : { ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon', verwijzing: { soort: 'salon', id: r.postId } };
+  };
+  salon.controleer = (code, v, aanroep) => {
     const zaak = aanroep && aanroep.supplier;
     if (!zaak || zaak.code !== code) return { error: 'de zaak van dit voorstel is niet bekend' };
     if (!salonPost) return { error: 'De Salon is niet aangereikt aan de balie' };
     const nee = salonPost.klaar(zaak);
-    if (nee) return { error: nee.error };
-    const r = salonPost.plaats(zaak, aanroep.actor, { text: v.concept });
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon', verwijzing: { soort: 'salon', id: r.postId } };
+    if (nee) return nee;
+    return salonPost.toetsTekst(v.concept);
   };
 
   const mail = (code, v, aanroep) => {
@@ -77,12 +82,12 @@ module.exports = (kern, deuren) => {
       const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen, ref: v.id });
       if (r.error) return { error: r.error };
       if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
-      return { ok: true, uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),
+      return { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),
         verwijzing: { soort: 'zaakpost', bezorgd: r.bezorgd } };
     }
     const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
     return r.error ? { error: r.error }
-      : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
+      : { ok: true, afhandeling: 'concept', uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
   };
 
   const website = (code, v, aanroep) => {
@@ -93,47 +98,47 @@ module.exports = (kern, deuren) => {
     }
     const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error }
-      : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
+      : { ok: true, afhandeling: 'concept', uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };
 
-  /* Finance (MARKETING.md par. 6.5). Eerst opnieuw kijken of de factuur nog open
-     staat: wie intussen betaalde, krijgt geen herinnering en geen tweede afboeking. */
-  const facturen = (code, v) => {
-    const f = v.factuur || {};
-    /* Een nieuwe factuur (besluit par. 6.6a): de goedgekeurde regels worden geboekt. Dit wacht op de kluis. */
-    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept);
-    if (!zaakKanalen.financeStand(code).open.some((x) => x.id === f.id)) {
-      return { error: 'factuur ' + (f.nummer || '') + ' staat niet meer open; er is niets gedaan' };
-    }
+  /* Finance (MARKETING.md par. 6.5). Dezelfde pure controle loopt voor het
+     besluit en direct voor uitvoering. Afboeken blijft van de facturatie. */
+  const facturen = (code, v, aanroep) => {
+    const nee = facturen.controleer(code, v);
+    if (nee) return nee;
+    const f = v.factuur;
+    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept, aanroep && aanroep.actueel);
     if (v.soort === 'afboeking') {
       const r = zaakKanalen.factuurAfboeken(code, f.id);
       return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
     }
     const r = zaakKanalen.mailConcept(code, { onderwerp: 'Herinnering: factuur ' + f.nummer, tekst: v.concept });
     return r.error ? { error: r.error }
-      : { ok: true, uitkomst: 'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de klant en verstuur' };
+      : { ok: true, afhandeling: 'concept', uitkomst: 'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de klant en verstuur' };
   };
+
+  facturen.controleer = (code, v) => typeof controleerFinance === 'function'
+    ? controleerFinance(code, v)
+    : { status: 409, error: 'De broncontrole voor dit financevoorstel is niet beschikbaar.' };
 
   /* Support (MARKETING.md par. 6.4): het goedgekeurde antwoord in precies die
      gastchat, namens de zaak, door de manager. Een chatbericht is hooguit 500
      tekens; langer wordt geweigerd en niet stil afgeknipt. */
   const gastchat = (code, v, aanroep) => {
-    if (v.concept.length > 500) return { error: 'een chatbericht is hooguit 500 tekens; maak het antwoord korter' };
-    const r = zaakKanalen.gastAntwoord(code, (v.gastlijn || {}).key, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'verstuurd in de chat met ' + ((v.gastlijn && v.gastlijn.gast) || 'de gast') };
+    const r = zaakKanalen.gastAntwoord(code, v.gastlijn, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
+    return r && r.ok ? { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd in de chat met de gast' }
+      : r || { status: 503, onzeker: true, error: 'De verzending is niet bevestigd.' };
   };
+  gastchat.controleer = (code, v) => typeof zaakKanalen.gastControle === 'function'
+    ? zaakKanalen.gastControle(code, v.gastlijn, v.concept)
+    : { status: 409, error: 'De actuele gesprekcontrole is niet beschikbaar.' };
 
-  /* Hetzelfde voor het postvak van de zaak en een Werk OS-ticket. Opnieuw
-     gekeken of de draad of het ticket nog op de zaak wacht; zo niet, dan niets. */
-  const wie = (aanroep) => (aanroep && aanroep.actor && aanroep.actor.name) || null;
-  const postvak = (code, v, aanroep) => {
-    const r = zaakKanalen.postAntwoord(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als antwoord verstuurd in de draad met ' + ((v.gastlijn && v.gastlijn.gast) || 'de afzender') };
-  };
-  const tickets = (code, v, aanroep) => {
-    const r = zaakKanalen.ticketReactie(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als eerste reactie op het ticket gezet in Werk OS' };
-  };
+  /* Deze main-kanalen krijgen pas een uitvoerbare uitgang wanneer hun eigenaar
+     de volledige actuele bron en een bevestigde verzending kan leveren. */
+  const postvak = () => ({ status: 409, error: 'De actuele broncontrole voor het postvak ontbreekt; er is niets verstuurd.' });
+  postvak.controleer = postvak;
+  const tickets = () => ({ status: 409, error: 'De actuele broncontrole voor dit ticket ontbreekt; er is niets verstuurd.' });
+  tickets.controleer = tickets;
 
   /* Pipeline (par. 6.2) en Delivery (par. 6.6) schrijven een klant over zijn eigen
      offerte of klus. Eerst opnieuw kijken of die nog loopt; dan een concept in
@@ -141,7 +146,7 @@ module.exports = (kern, deuren) => {
   const aanKlant = (nog, wat, v, code) => {
     if (!nog) return { error: 'deze ' + wat + ' loopt niet meer; er is niets klaargezet' };
     const r = zaakKanalen.mailConcept(code, { naar: nog.klant, tekst: v.concept, onderwerp: 'Uw ' + wat + (nog.omschrijving ? ': ' + nog.omschrijving : '') });
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
+    return r.error ? { error: r.error } : { ok: true, afhandeling: 'concept', uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
   };
   const offertes = (code, v) => aanKlant(zaakKanalen.offertes(code).find((x) => x.id === (v.offerte || {}).id && x.status === 'aangeboden'), 'offerte', v, code);
   const klussen = (code, v) => aanKlant(zaakKanalen.klussen(code).find((x) => x.id === (v.klus || {}).id), 'klus', v, code);

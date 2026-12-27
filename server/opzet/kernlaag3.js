@@ -41,7 +41,7 @@ module.exports = (kern, hulp) => {
    vluchtleiding, passagiersketen (boeken/inchecken), de draai op
    het platform, de toren (baanklaring), de bagagekelder en security. */
 Object.assign(kern, require('../kern/luchthaven').maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic,
-  visumtaakVan: () => kern.visumtaak }));
+  visumtaakVan: () => kern.visumtaak, kern: () => kern }));
 kern.lucht.seed();
 /* De Brigade RTG Airport (kern/marechaussee.js): de Koninklijke Marechaussee
    op het veld · grensbalie (passagierslijst op codenaam), patrouilles,
@@ -119,7 +119,7 @@ Object.assign(kern, require('../kern/rampbeeld')({ db, save, findSupplier, anthr
    genre-bewuste AI-assistent op het niveau van horeca en hotel. */
 /* ordersVanZaak komt erbij voor het gedeelde klantenboek (kern/klantenboek.js):
    wie bij dezelfde zaak at maar niet boekte, was daar eerst geen klant. */
-Object.assign(kern, require('../kern/vakwerk').maakVakwerk({ db, save, anthropic, findSupplier,
+Object.assign(kern, require('../kern/vakwerk').maakVakwerk({ db, save, bewerkCollectie, anthropic, findSupplier,
   boekingenVanZaak, ordersVanZaak: require('../db').ordersVanZaak, schoon,
   crypto, notify, notifySupplier, sseToCustomer, sseToSupplier, boekingenVoegToe }));
 /* DE WAARDELAAG (kern/waarde): elke positie in het grootboek weet wat hij is --

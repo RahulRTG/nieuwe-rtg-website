@@ -22,7 +22,10 @@ module.exports = (ctx) => {
   };
   const poort = require('./gegevens')(ctx);
 
-  async function voerUit(key, codenaam, w, sess) {
+  async function voerUit(key, codenaam, w, sess, gezag) {
+    if (w?.soort === 'ticket' &&
+        (typeof gezag?.actueel !== 'function' || gezag.actueel() !== true))
+      return { tekst: 'De huidige toegang kon niet worden bevestigd. Open de boeking opnieuw.' };
     const soortP = POORT_SOORT[w && w.soort];
     if (soortP && sess) {
       const vraag = poort.poortVraag(key, sess, soortP, { soort: 'voorstel', w });
@@ -58,7 +61,7 @@ module.exports = (ctx) => {
     if (w.soort === 'ticket' && sess && acties && acties.koopTicket) {
       const r = acties.koopTicket(sess, { supplierCode: w.supplierCode, activiteitId: w.activiteitId, datum: w.datum, tijd: w.tijd, personen: w.personen });
       if (r.error) return { tekst: 'Dat lukt niet: ' + r.error };
-      const b = acties.betaalBoeking(sess, { ref: r.ticket.ref });
+      const b = await acties.betaalBoeking(sess, { ref: r.ticket.ref }, gezag);
       if (b.error) return { tekst: 'De tickets staan klaar (' + r.ticket.ref + '), maar het afrekenen lukte niet: ' + b.error, gedaan: true };
       return { tekst: 'Geboekt en betaald: ' + w.oms + ' op ' + w.datum + ' om ' + w.tijd + ', samen ' + eur((r.ticket.price || 0) * 100) + '. Uw entreecode is ' + r.ticket.code + '; laat hem bij de deur oplichten.', gedaan: true };
     }

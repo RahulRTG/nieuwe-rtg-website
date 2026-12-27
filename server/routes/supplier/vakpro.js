@@ -58,17 +58,17 @@ module.exports = (kern) => {
       { actueel: () => req.zaakAuthority({ manager: true }) }));
   });
 
-  app.post('/api/supplier/vak/offerte/antwoord', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/offerte/antwoord', supplierAuth, async (req, res) => {
     if (!eisVak(req, res)) return;
     if (!req.actor.manager) return res.status(403).json({ error: 'Alleen de eigenaar bepaalt de prijs.' });
-    const r = vak().offerteAntwoord(req.supplier.code, req.body || {});
+    const r = await vak().offerteBewerk('offerteAntwoord', req.supplier.code, req.body || {}, { actueel: () => req.zaakAuthority({ manager: true }) });
     if (!r.error) logActivity(req.supplier.code, req.actor, 'bood offerte ' + req.body.id + ' aan');
     stuur(res, r);
   });
-  app.post('/api/supplier/vak/offerte/weiger', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/offerte/weiger', supplierAuth, async (req, res) => {
     if (!eisVak(req, res)) return;
     if (!req.actor.manager) return res.status(403).json({ error: 'Alleen de eigenaar wijst een aanvraag af.' });
-    const r = vak().offerteWeiger(req.supplier.code, req.body || {});
+    const r = await vak().offerteBewerk('offerteWeiger', req.supplier.code, req.body || {}, { actueel: () => req.zaakAuthority({ manager: true }) });
     if (!r.error) logActivity(req.supplier.code, req.actor, 'wees offerte ' + req.body.id + ' af');
     stuur(res, r);
   });

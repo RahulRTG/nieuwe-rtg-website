@@ -27,7 +27,7 @@ module.exports = ({ scho, crypto, types }) => {
      blok dat er doorheen glipt met een tak die niemand heeft geschreven. */
   const TYPES = Array.isArray(types) && types.length ? ALLE_TYPES.filter(t => types.includes(t)) : ALLE_TYPES;
   // de bronnen die een live zaakdata-blok mag aanwijzen (opgelost in kern/webplatform.js)
-  const ZAAKBRONNEN = ['menu', 'diensten', 'kamers', 'agenda', 'events', 'vacatures', 'openingstijden', 'team', 'fotos', 'salon', 'reviews', 'contact'];
+  const ZAAKBRONNEN = ['menu', 'diensten', 'kamers', 'agenda', 'events', 'vacatures', 'openingstijden', 'team', 'fotos', 'salon', 'reviews', 'contact', 'winkel'];
   const RIJ_MAX = 12;   // hoeveel vragen of prijsregels een blok mag dragen
   /* Waar een formulier over gaat. De soort bepaalt wat er gevraagd wordt en
      hoe het bericht bij de ontvanger heet -- "Klacht" hoort niet als "Vraag"

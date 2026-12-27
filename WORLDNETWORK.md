@@ -412,3 +412,165 @@ functies gebruikt. Past dat in hetzelfde contract, dan is het echt Lego.
 4. "Mijn website" in de browser (stap 1 uit par. C), nu met recepten als begin.
 5. Het recept *vereniging*, als toets of het contract standhoudt.
 6. Pas dan losse bouwstenen, verbindingen en de overige stappen uit par. C.
+
+## Uitvoering 27 december 2026: universele coördinatie, eerste vakmanketen
+
+**Eigenaarsbesluit voor deze bouwstap.** World Network verbindt doelen,
+bevoegdheden, mogelijkheden en aantoonbare uitkomsten over bestaande domeinen.
+De horizon is maatschappelijke samenwerkingsinfrastructuur: van huishouden en
+buurt tot stad, regio en internationale samenwerking. Dit verleent geen nieuwe
+bevoegdheden aan RTG, AI, commerciële partijen of een relatie in de graaf.
+FoundationOS blijft onafhankelijk; zorg, relaties en financiën worden niet
+meegenomen in commerciële ontdekking. PLATFORM, CIVILIS, CREATE, COMMERCE,
+GEMEENSCHAP en MAATSTAF blijven de bestaande domeingrenzen bepalen.
+
+De online gecontroleerde bouwbasis was de open concept-PR #808, head
+`473b14665cc87e7453b8ff5f28107bb33d272798`, opvolgend aan de eerder onderzochte
+kandidaat `267d6f855c87838b766af520284bb1beb11aec55`. #799 wordt niet opnieuw
+als losse integratie aangeboden. Deze bouwstap staat op een eigen branch;
+geen merge, deployment of wereldwijde kwalificatie hoort bij dit besluit.
+
+### De 25 functionele netwerkgebieden
+
+Dit is het richtinggevende bereik, geen verklaring dat 25 netwerken zijn
+opgeleverd. Iedere aansluiting vraagt eigen bevoegdheids-, herstel- en
+uitkomstproeven. De genoemde domeinen zijn de aansluitrichting; hun bestaande
+broncontracten bepalen welke functies daadwerkelijk gebruikt kunnen worden.
+
+| Gebied | Bestaande aansluitrichting / te behouden grens |
+|---|---|
+| Identity | Identiteit, rollen, vertegenwoordiging; rechten actueel toetsen |
+| Personal | LivingOS, relaties en agenda; persoonlijke context alleen op verzoek |
+| Human Development | School, LibraryOS en WorkOS; leren is geen automatische kwalificatie |
+| Community | GEMEENSCHAP en verenigingen; deelname en rollen blijven lokaal |
+| Care & Support | Zorg en ondersteuning; geen commerciële afleiding |
+| Enterprise | Zaakprofiel en WorkOS; vertegenwoordiging is expliciet |
+| Commerce | Commerce, Mall en brondomeinen; geen gezamenlijke schijnafrekening |
+| Procurement | Bestaande inkoop en leveranciers; afzonderlijke afspraken |
+| Capacity | Agenda, locaties en capaciteit; alleen de bron reserveert |
+| Workforce | Werk, opdrachten en kwalificaties; geen mensenscore |
+| Financial | Pay, facturen en financiële bronnen; één geldwaarheid |
+| Innovation | Kennis, projecten en ondernemingen; toestemming voor samenwerking |
+| Mobility | Vervoer en logistiek; eigen capaciteit en uitvoering |
+| Spatial | Locaties en werkplekken; gebruiksrecht is geen eigendomsrecht |
+| Destination | TravelOS, verblijf en bestemmingen; afzonderlijke verplichtingen |
+| Resource | Materialen, energie en circulariteit; beschikbaarheid onderbouwen |
+| Environmental | Milieu en duurzaamheidsbronnen; claims vragen bewijs |
+| Civic | Gemeente en publieke diensten; bevoegd gezag blijft beslissen |
+| Institutional | School, instellingen en stichtingen; institutionele rollen |
+| Solidarity | FoundationOS en vrijwilligerswerk; vrijwillig en onafhankelijk |
+| Cultural | Cultuur, evenementen en makers; rechten blijven bij de bron |
+| Living Web | Webplatform en makers; publiceren blijft een eigenaarsbesluit |
+| Knowledge | LibraryOS, School en bronnen; herkomst zichtbaar |
+| Developer | App Store en integraties; toelating, machtigingen en versies |
+| Intelligence | Rahul en Loop Fabric; interpretatie is geen menselijke bevestiging |
+
+### Vijftien mechanismen met een toetsbare grens
+
+Intent Resolution onderscheidt invoer van interpretatie. Capability Discovery
+vindt werkelijk gepubliceerd aanbod. Relationship Intelligence projecteert
+bevestigde relaties zonder rechten te verlenen. Demand Aggregation bundelt
+alleen vrijwillige vraag en behoudt afzonderlijke verplichtingen. Capacity
+Exchange leest beschikbaarheid; de capaciteitseigenaar reserveert. Composition
+laat ontbrekende onderdelen staan. Negotiation & Agreement bewaart versies,
+geldigheid en expliciet akkoord. Trusted Execution verlangt bronbewijs.
+Commitment Management toont de verschillende bronstanden zonder nieuwe
+statusadministratie. Dependency Intelligence verklaart gevolgen zonder ze
+stil uit te voeren. Continuity & Recovery onderscheidt hervatten, terugdraaien,
+compenseren en vervangen. Outcome Verification scheidt aanbod, afspraak,
+uitvoering, ontvangst en betaling. Network Learning gebruikt begrensde
+procesgegevens binnen Loop Fabric. Network Governance regelt toelating,
+schorsing, klachten, contractversies en lokale verantwoordelijkheden.
+Federation sluit alleen afzonderlijk toegestane externe functies aan.
+
+Iedere nieuwe overdracht specificeert actor, actueel gezag, doel, broneigenaar,
+bronreferentie, revisie, voorwaarden, actualiteit, benodigde toestemming,
+concrete handeling, herhalingsgedrag, duurzaam resultaat, herstel, intrekking en
+bewijs. Dat is een beoordelingscontract, geen universeel opslagobject. De
+vakmanketen gebruikt daarvoor bestaande aanvraag-, offerte- en boekingsvelden.
+
+### Gebouwde eerste verticale aansluiting
+
+`webplatform-recepten.js` registreert versie 1 van vakman voor bouw en installatie.
+Het bestaande World Network-contract verwijst naar dat register. De zaakmaker
+maakt een concept; publiceren blijft de bestaande managerhandeling. De knop
+opent Mijn Mall bij het aanvraagformulier met het gekozen vak en de zaakcode.
+De klant beschrijft en verstuurt de aanvraag zelf. Een bestaand ontwerp wordt
+niet stil vervangen en bestaande adressen en publicatierechten blijven gelden.
+De RTG-browser maakt uitsluitend de vaste receptingang klikbaar. Op een eigen
+domein verwijst die naar de geconfigureerde HTTPS-APP_URL; ontbreekt die, dan
+wordt de route naar de leden-app uitgelegd zonder een niet-werkende knop.
+Vrije makerlinks, tokens in adressen en alternatieve uitvoeringsroutes worden
+door deze receptkoppeling niet geactiveerd.
+
+Mall beheert vraag, budget, reacties en keuze. Het vak en eventueel de gekozen
+zaak begrenzen wie de aanvraag ziet. Een reactie boven het budget is zichtbaar
+als zodanig; het is geen geaccepteerde prijs. Bij aanvaarding maakt Vakwerk één
+offerte en bewaart de collectiepoort aanvraagverwijzing en offerte atomair.
+Een herhaling controleert opnieuw bevoegdheid en verwijst naar hetzelfde werk.
+Geen losse CRM-rij, centrale order of tweede boekingsadministratie ontstaat.
+
+De manager biedt prijs, datum, begintijd, duur en geldigheid aan. De klant ziet
+die gegevens en bevestigt de offerteversie. Pas dan legt de bestaande
+boekingspoort capaciteit vast. Werktijden, blokkades, verstreken tijd, actuele
+zaakbeschikbaarheid en overlap worden opnieuw getoetst. De afspraak is
+achteraf te betalen; akkoord betekent nooit betaald. Werkbon, uitvoering,
+beoordeling, annulering, betaling en eventuele restitutie blijven bij hun
+bestaande domeiningangen.
+
+De directe, oudere offerte-ingang blijft bestaan. De verplichte tijdvak- en
+versievelden gelden in deze stap voor offertes uit het vakmanrecept; oudere
+vrije offertes zijn daarmee niet met terugwerkende kracht tijdvakboekingen.
+De website- en offertecapaciteitsgrens weigert nieuwe creatie met 503 in plaats
+van eerdere gegevens te verdringen. Dit is behoud, geen onbeperkte schaalclaim.
+De winkelbron wordt door de bestaande maker bewaard.
+
+### Annulering en herstel
+
+| Situatie | Handeling en acceptatie |
+|---|---|
+| Klant stopt vóór overdracht | Bestaande aanvraag intrekken; geen offerte of boeking |
+| Klant stopt vóór akkoord | Offerte intrekken bij Vakwerk; geen capaciteit of geld vastgelegd |
+| Akkoord is vastgelegd | Annuleren via de bestaande boeking; historische offerte blijft bewaard |
+| Betaling of restitutie onzeker | Bestaande betaalclaim controleren; geen vervangende automatische boeking |
+| Antwoord op aanvaarden verloren | Zelfde aanvraagversie herhalen; hetzelfde offerte-id |
+| Antwoord op akkoord verloren | Zelfde offerteversie herhalen; dezelfde boekingsreferentie |
+| Opslag weigert | Geen positieve bevestiging en geen halve overdracht; dezelfde handeling hervatten |
+| Aanbod verlopen of capaciteit bezet | Geen boeking; klant en zaak moeten opnieuw afspreken |
+| Bronobject ontbreekt | Onbekend tonen; geen voltooiing of annulering afleiden |
+| Andere uitvoerder nodig | Eerst bestaande verplichting afhandelen; daarna bewust nieuwe aanvraag |
+| Werk uitgevoerd | Bestaande werkbon en uitvoeringsstand; betaling afzonderlijk controleren |
+
+De huidige boekingsbron gebruikt onder meer `geweigerd` voor een geannuleerde
+achterafafspraak. Offertes tonen de actuele boekingsstand naast het historische
+akkoord. Een onbereikbare leverancier, lege zoeklijst of time-out bewijst geen
+annulering. Gekoppelde aanvragen kunnen niet via “afronden” of “heropenen” een
+lopende offerte of boeking omzeilen. Het aanvraagverloop blijft terugvindbaar.
+
+### Acceptatie en volgende uitvoering
+
+De bronproeven controleren behoud bij 20.001 websites en 5.001 offertes,
+herladen van winkelblokken, één overdracht, opslagfalen, ingetrokken gezag,
+vakfiltering, budgetwaarschuwing, tijdvakvastlegging en herhaald akkoord.
+`test/worldnetwork-http.test.js` loopt concept, publicatie, gerichte aanvraag,
+reactie, keuze, offerte, akkoord en annulering door via echte routes, en leest
+de offerte en boekingsstand opnieuw na een nette serverherstart. RAM-herladen
+is geen procesherstart; een lokale HTTP-server is geen productiecluster.
+Deze proeven vervangen geen volledige appmeting, browserproef, concurrente
+PostgreSQL-proef, betaalproef of releasekwalificatie. Bestaande bewijsregisters
+worden door hun producenten bijgewerkt, nooit handmatig groen gemaakt.
+
+De concrete vervolgreeks voor Codex blijft: (1) inventariseer capabilities en
+bronrechten, (2) herstel integriteitsgaten, (3) kwalificeer verticale ketens,
+(4) verbind bestaande makers, browser en uitvoerbare bouwstenen, (5) voeg
+vrijwillige vraagbundeling en capaciteitsuitwisseling toe, (6) sluit Rahul en
+procesleren gecontroleerd aan, (7) bewijs externe interoperabiliteit, (8) voer
+regionale belasting-, herstel- en onafhankelijke kwalificatie uit. Iedere fase
+vereist eigen meetbaar bewijs vóór bredere beschikbaarstelling.
+
+Vereniging is het tweede contractonderzoek: ledenaanmelding, bevoegd bestuur,
+bijeenkomst, gastenlijst, intrekking en uitvoering bij hun bestaande eigenaars.
+Het wordt pas een uitvoerbaar recept nadat die keten zelfstandig is bewezen.
+Horeca, mobiliteit en onderwijs volgen hetzelfde beginsel. De scenario's hotel
+openen, wijkontwikkeling en omscholing zijn richtinggevende samengestelde
+klantreizen, geen functionaliteitsclaim van deze eerste bouwstap.

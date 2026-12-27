@@ -11,6 +11,7 @@ function padVoor(actor, id) {
     : '/api/mall/aanvraag/' + id;
 }
 function acties(a, actor) {
+  if (a.offerteId) return []; // de volgende handeling hoort bij de offerte of boeking
   const ids = [];
   if (actor.key && actor.key === a.key) {
     if (a.status === 'open' && !verlopen(a)) {

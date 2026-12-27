@@ -36,7 +36,7 @@
         formulier.appendChild(stuur); el.appendChild(formulier); formulier.querySelector('input').focus();
         formulier.onsubmit = function (ev) {
           ev.preventDefault(); var data = Object.fromEntries(new FormData(formulier));
-          if (x.id === 'wijzig') data.verdieping = a.verdieping;
+          if (x.id === 'wijzig') { data.verdieping = a.verdieping; data.genre = a.genre; data.zaakCode = a.zaakCode; }
           verstuur(x.id, data, stuur);
         };
       };

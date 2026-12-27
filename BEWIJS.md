@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3901 bestanden en 26465 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3901 bestanden en 26466 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3901 |
-| losse beweringen (`test(...)`) | 26465 |
+| losse beweringen (`test(...)`) | 26466 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3280 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3362 bestanden, 25410 beweringen.
+3362 bestanden, 25411 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1024,7 +1024,7 @@ toets omvalt.
 | `gebouw.test.js` | 6 | gezakt op `liegpoort /api/` | RTG Enterprise: het complete kantoorgebouw-systeem (demo Meridiaan Toren). Bewaakt de zalen zonder dubbele boekingen, de bezoekersstroom langs de receptie, badges, facilitaire meldingen, valet, de jetset-laag en de... |
 | `gebouwplus.test.js` | 4 | gezakt op `liegpoort /api/` | RTG Enterprise (gebouwplus): de plus-laag van het kantoorgebouw. Getoetst: de manager van de demo-toren legt een huurcontract vast, verlengt en beeindigt het; leads schuiven door de fasen; energie-weken worden... |
 | `gedachten.test.js` | 7 | gezakt op `liegpoort /api/` | Het gedachtenboek (kern/gedachten.js). De belofte is dat dit GEEN materiaal is, en die wordt hier op drie manieren vastgezet: er is geen deur die de tekst ergens anders heen stuurt, niemand anders kan erbij, en... |
-| `geduld.test.js` | 4 | -- | GEDULD BIJ EEN OPSLAG DIE EVEN DICHT IS (kern/mobiliteit/geduld.js). Wat hier bewezen wordt: - is de opslag even dicht, dan doet dezelfde stap het daarna alsnog, met dezelfde vraag; - elke andere fout komt meteen... |
+| `geduld.test.js` | 5 | -- | GEDULD BIJ EEN OPSLAG DIE EVEN DICHT IS (kern/mobiliteit/geduld.js). Wat hier bewezen wordt: - is de opslag even dicht, dan doet dezelfde stap het daarna alsnog, met dezelfde vraag; - elke andere fout komt meteen... |
 | `geen-demo.test.js` | 2 | gezakt op `liegpoort /api/` | ZONDER RTG_DEMO STAAT ER NIETS VERZONNENS. De demo-INLOG stond al op "uit tenzij je hem aanzet" (server.js, `const DEMO`), met de conclusie erbij: een slot dat opengaat als iemand iets vergeet is geen slot. |
 | `geenlek.test.js` | 9 | gezakt op `getal+1#0` | HET REGRESSIECORPUS VAN DE ZEEF. scripts/lib/geenlek.js bepaalt wat er WEL en NIET in klaartekst in een log belandt. |
 | `gegevensisolatie.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

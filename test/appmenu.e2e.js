@@ -862,6 +862,8 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
       return !!(f && f.contentDocument &&
         !f.contentDocument.documentElement.classList.contains('rtg-command-mobiel'));
     }, null, { timeout: 10000 });
+    /* In rust toont de Edge alleen zijn lippen; ze openen dezelfde balk als mobiel. */
+    await require('./helper').edgeActies(page);
     const bureau = await page.evaluate(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const tabs = f.contentDocument.querySelector('.hoofdtabs');

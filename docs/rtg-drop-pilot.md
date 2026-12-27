@@ -1464,3 +1464,47 @@ websitebeeld van Organisatie en zijn bronbinding zijn opnieuw opgebouwd.
 Build a079b6ff, 977 scripts, worker rtg-app-de6de345. Dit bewijst de bestaande
 WorkOS-bediening met ontwikkel-lidtokens, geen volledige Drop-HANDOFF-keten,
 productie-accountlogin, camera of geïnstalleerde PWA.
+
+
+### HANDOFF: echte accounts en actuele tenantgrenzen
+
+De bestaande overdrachtpoort bindt nu het oorspronkelijke account, de sessie,
+route en bestaande lidAuthority-controle vóór en na het wachten op de duurzame
+bewerking. Ontbrekende, ingetrokken of vervangen bevoegdheid weigert met 403;
+het serverafgeleide werklid moet bij hetzelfde account horen. Een clientveld
+kan die identiteit niet veranderen. De drie negatieve routeproeven faalden
+vóór deze reparatie (rtg-drop-handoff-account-red.log).
+
+Een nieuwe volledige productieserverproef gebruikt echte registratie, leden,
+rollen, taken, kennis en overdracht via HTTP met een geïsoleerde PostgreSQL.
+Zij bewijst afzonderlijk aanbieden en aannemen, weigering van andere accounts,
+vervalste actorvelden, andere werkruimtes en oude lidtokens, en een gelijke bon
+zonder extra historie na harde herstart. Rollenintrekking, afgesloten of
+ambigu gekoppelde tenant en uitloggen sluiten de bestaande poorten. Intrekking
+wijzigt een reeds voltooide verantwoordelijkheid niet stilzwijgend.
+Alleen de synthetische tenantadministratie wordt via de bestaande typed
+PG-collectiepoort ingericht; de beheerdersroute daarvoor is niet gekwalificeerd.
+Loopback met forwarded HTTPS bewijst geen echte TLS, fysiek toestel of PWA.
+
+De eerste accountketen zonder tenant slaagde 1/1
+(rtg-drop-handoff-account-pg.log). De uitgebreide ronde vond een bestaand
+quotumprobleem: de tenantteller veranderde tussen twee opslagvloedlijnen zonder
+save-markering binnen de PostgreSQL-requestkopie. De opslagpoort weigerde dit
+terecht met PG_SAVE_ONTBREEKT. In die ronde slaagden de bestaande HANDOFF-PG-proef
+en de volledige productiecommandobalk-browserproef; totaal 2/3, geen groene
+gehele ronde (rtg-drop-handoff-account-pg-final.log).
+
+De bestaande quotumeigenaar markeert nu iedere verandering binnen een open
+requestcontext voor de gezamenlijke responsecommit. Buiten die context blijft
+de bestaande opslagvloedlijn gelden; de typed collectie-eigenaar bewaart zelf.
+Na reparatie slagen 11/11 PostgreSQL-proeven zonder overslaan: de volledige
+account-/tenantketen, bestaande zakelijke HTTP-broker en tweeproces-commitproeven
+(rtg-drop-handoff-account-tenant-pg.log). De gerichte kern-, HTTP-, quota- en
+runnerinventarisronde slaagt 42/42 (rtg-drop-handoff-account-regression.log).
+De rondes overlappen en worden niet opgeteld.
+
+De productieconfiguratie van de bestaande commandobalkproef staat nu gedeeld
+in test/lib/werkos-productie-env.js; uitsluitend synthetische configuratie, geen
+extern mail-, media- of ankerbewijs. De nieuwe account-PG-proef staat in de
+reguliere runnerinventaris. Drop-HANDOFF-adapter, Link-inspectie, algemene RXP,
+clusterautorisatie en productie-/PWA-vrijgave blijven afzonderlijk open.

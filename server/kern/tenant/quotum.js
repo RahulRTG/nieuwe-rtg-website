@@ -28,7 +28,11 @@ module.exports = ({ pot, grenzenVan, haal, save }) => {
   /* Eén verzoek meetellen. Geeft terug of het nog mag. */
   function tel(org) {
     const t = haal(org);
-    return telTenant(t, save);
+    // PostgreSQL requests own an isolated copy: every change must be marked
+    // for the response commit. save() only marks it here, without the SQLite
+    // whole-file write that VLOEDLIJN deliberately avoids outside requests.
+    const verzoek = require('../../db/verzoekcontext').huidige();
+    return telTenant(t, save, verzoek?.open === true);
   }
 
   // Dezelfde contractregel op een tenant uit een vergrendelde werkkopie.
@@ -39,7 +43,7 @@ module.exports = ({ pot, grenzenVan, haal, save }) => {
     return telTenant(t, () => {});
   }
 
-  function telTenant(t, bewaar) {
+  function telTenant(t, bewaar, perVerzoek = false) {
     if (!t) return { ok: true, buitenContract: true };
     const c = pot(t);
     const g = grenzenVan(c);
@@ -52,7 +56,7 @@ module.exports = ({ pot, grenzenVan, haal, save }) => {
           'Over een uur telt hij opnieuw. Uitvoer van uw gegevens wordt nooit geweigerd.' };
     }
     teller.n++;
-    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) bewaar();
+    if (perVerzoek || teller.n === 1 || teller.n % VLOEDLIJN === 0) bewaar();
     return { ok: true, gebruikt: teller.n, grens: g.apiPerUur };
   }
 

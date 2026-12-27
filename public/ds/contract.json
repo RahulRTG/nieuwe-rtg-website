@@ -333,6 +333,7 @@
     "public/apps/mijnmall.html": "test/ds-appkamers.e2e.js",
     "public/apps/commerce.html": "test/ds-appkamers.e2e.js",
     "public/apps/leverancier-commerce.html": "test/commerce-scherm.e2e.js",
-    "public/apps/leverancier-rtmail.html": "test/leverancier-rtmail-ds.e2e.js"
+    "public/apps/leverancier-rtmail.html": "test/leverancier-rtmail-ds.e2e.js",
+    "public/apps/concierge.html": "test/conciergelusscherm.e2e.js"
   }
 }

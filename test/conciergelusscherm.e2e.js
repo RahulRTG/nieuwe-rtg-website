@@ -28,8 +28,9 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, letOpFouten, elevateTier, laadPlaywright, browserOpties, geenBrowser, wachtOpRust } = require('./helper');
+const { startServer, letOpFouten, elevateTier, laadPlaywright, browserOpties, geenBrowser, wachtOpRust, edgeActies } = require('./helper');
 
+const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lusscherm-'));
 const CODE = 'KANTOOR-LUSSCHERM';
@@ -71,7 +72,7 @@ test('de lus is door een mens te bedienen: lid vraagt, kantoor zoekt, lid beslis
     await elevateTier(base, lid, 'lifestyle', kantoor);
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ serviceWorkers: 'block', reducedMotion:'reduce' });
     const fouten = [];
     const lp = await ctx.newPage(); letOpFouten(lp, fouten);
     const kp = await ctx.newPage(); letOpFouten(kp, fouten);
@@ -95,10 +96,17 @@ test('de lus is door een mens te bedienen: lid vraagt, kantoor zoekt, lid beslis
     await kp.evaluate(t => { localStorage.setItem('rtg_office_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, kantoor);
     await kp.goto(base + '/apps/concierge.html', { waitUntil: 'domcontentloaded' });
     await kp.waitForSelector('[data-bureau] [data-lus-open]');
+    await kp.waitForSelector('.ds-edge__balk',{state:'attached'});
+    if(await kp.locator('.ds-edge__ontvouw').isVisible()) await kp.locator('.ds-edge__ontvouw').click();
+    await edgeActies(kp);
+    await kp.locator('#dsEdgeBlad').getByRole('button',{name:'Bekijk het privékantoor',exact:true}).click();
+    assert.equal(new URL(kp.url()).hash,'#privekantoor');
+    assert.equal(await kp.locator('.leeg details').count(),3,'afgeschermde secties houden de toegangsreden bereikbaar');
     const kaart = kp.locator('[data-bureau]').filter({ hasText: 'concierge-lus' }).first();
     await kaart.locator('[data-lus-open]').click();
     await kaart.locator('[data-l-neem]').waitFor();
     assert.match(await kaart.innerText(), /Verrassing\./, 'het kantoor ziet dat het een verrassing is');
+    if(process.env.RTG_DS_SCREENSHOTS){await kp.setViewportSize({width:390,height:900});fs.mkdirSync('.review/concierge',{recursive:true});await kp.screenshot({path:'.review/concierge/verzoek.png',fullPage:true});}
     await kaart.locator('[data-l-neem]').click();
     await wachtOpTekst(kp, /Opgepakt\. Met de gedeelde kantoorcode ziet het lid een rol/, 'oppakken met de gedeelde code zet geen naam');
 
@@ -164,6 +172,24 @@ test('de lus is door een mens te bedienen: lid vraagt, kantoor zoekt, lid beslis
     assert.equal(z.uitkomst.beloften.nagekomen, 1);
     assert.equal(z.uitkomst.opnieuwVerteld, 0);
 
+    for(const width of [390,820,1440]) {
+      await kp.setViewportSize({width,height:900});
+      const gronden=new Set();
+      for(const mode of ['licht','donker','bordeaux']) {
+        await kp.evaluate(m=>window.RTGDs.weergave.zet(m),mode);
+        gronden.add(await kp.evaluate(()=>getComputedStyle(document.body).backgroundColor));
+        assert.ok(await kp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'past op '+width+'/'+mode);
+      }
+      assert.equal(gronden.size,3,'drie werkelijke kleurmodi');
+      if(process.env.RTG_DS_SCREENSHOTS){fs.mkdirSync('.review/concierge',{recursive:true});await kp.evaluate(()=>window.scrollTo(0,0));await kp.screenshot({path:'.review/concierge/'+width+'.png',fullPage:true});}
+    }
+    await kp.evaluate(()=>document.documentElement.dir='rtl');
+    assert.ok(await kp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await kp.locator('.ds-edge__balk').count(),1);
+    for(const href of await kp.evaluate(()=>[...document.styleSheets].map(s=>s.href).filter(Boolean))){
+      const u=new URL(href),paden=u.pathname===PAD?decodeer(u.searchParams.get('f')):[u.pathname];
+      for(const p of paden) assert.match(p,/^\/(ds|fonts)\//,'geen legacy-blad');
+    }
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();

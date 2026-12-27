@@ -324,3 +324,19 @@ expliciet intern versturen, precies één verzonden bericht teruglezen na herlad
 en werkmail voorbereiden. De host past op 390, 820 en 1440 pixels in licht,
 donker en bordeaux en in RTL. Alleen DS- en fontstijlen zijn actief.
 Dit is geen bewijs van externe e-mailbezorging of productiekwalificatie.
+
+### Vervolg: concierge-bureau
+
+Het bestaande kantoor voor concierge-verzoeken gebruikt de DS-root en één Edge.
+De secties Privékantoor, Rendez-vous, arrangementen, Circles en algemene
+verzoeken blijven bij hun bestaande controllers en autorisatie. Edge brengt de
+medewerker naar een werksectie; besluiten en bevestigingen blijven gekoppeld
+aan het concrete verzoek. Formuliervelden zijn toegankelijk benoemd. Geweigerde
+secties tonen een compacte melding met de volledige toegangsreden uitklapbaar.
+
+De bestaande browserketen is uitgebreid: vanuit Edge naar het privékantoor,
+voorstel voorbereiden, akkoord door het lid, vertraging doorrekenen, berichten
+pas na controle versturen en afronden. De host is daarnaast gemeten in drie
+kleurmodi op 390, 820 en 1440 pixels en RTL, met één Edge en uitsluitend DS- en
+fontstijlen. De gedeelde kantoorcode blijft voor drie persoonlijke werksecties
+geweigerd. De proef is lokaal en bewijst geen productie- of externe levering.

@@ -78,7 +78,24 @@
   function stap(p) { return p.catch(function (e) { meld(e.message); }); }
   /* Een vlucht wijzigde, maar het bericht aan de reizigers lukte niet: dan staat dat erbij. */
   function gedaan(tekst) { return function (r) { meld(tekst + (r && r.gemeld === false ? ' Reizigers kregen geen bericht; zij zien het wel bij Mijn reizen.' : '')); }; }
-  var L = { gedaan: gedaan, api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
+  /* Een vertraging doorgeven. De minuten komen boven op wat er al stond, dus een tik mag maar een
+     keer tellen. Kwam het antwoord niet door, dan leest de lijst opnieuw wat er staat. Staat er bij
+     die vlucht nog hetzelfde en tikt u nog eens dezelfde minuten, dan gaat dezelfde sleutel mee en
+     herkent de server die tik; is er iets veranderd, dan is het een nieuwe vertraging. */
+  var TIK = {};
+  function vertraging(o) {
+    return function (id) {
+      var m = w.prompt(o.vraag, '30'); if (!m) return;
+      var reden = w.prompt(o.reden, o.voorbeeld); if (reden === null) return;
+      var staat = JSON.stringify(o.lijst.find(function (v) { return v.id === id; }).vertraging || 0), min = Math.round(Number(m));
+      if (!TIK[id] || TIK[id].staat !== staat) TIK[id] = { staat: staat, sleutel: {} };
+      new Promise(function (door) {
+        var s = TIK[id].sleutel; s[min] = s[min] || w.RTGIdem('vertraging');
+        door(api('/api/lucht/vlucht/vertraag', { id: id, minuten: m, reden: reden, idem: s[min] }));
+      }).then(function (r) { delete TIK[id]; gedaan(o.klaar)(r); }, function (e) { meld(e.message); }).then(o.laad);
+    };
+  }
+  var L = { gedaan: gedaan, vertraging: vertraging, api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
     veld: veld, opties: opties, dag: dag, punt: punt, klik: klik, stap: stap, C: function () { return C; } };
   var bord = w.RTGLuchtBord(L), loket = Object.assign(w.RTGLuchtLoket(L), w.RTGLuchtVerkoop(L));
   function rolScherm(rol) {

@@ -5,7 +5,7 @@
    betaalt en wat u terugkrijgt. Daaronder uw reisverzekering, die op uw vraag
    zegt wat gedekt is. Dit scherm rekent niets; de server levert elke regel. */
 w.RTGReisOverzicht = function (c) {
-  const { esc, api, meld, datum, euro, knop, kaart, gevolgen, herlaad } = c;
+  const { esc, api, meld, datum, euro, knop, kaart, gevolgen, ververs } = c;
   const POLIS = w.RTGReisPolis(c);
   const klok = at => new Intl.DateTimeFormat(document.documentElement.lang || 'nl', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(new Date(at)) + ' (NL-tijd)';
   const VLAG = { vast: 'Vast', wacht: 'Wacht', 'let-op': 'Let op', zelf: 'Regelt u zelf' };
@@ -18,7 +18,9 @@ w.RTGReisOverzicht = function (c) {
     '<p class="ds-detail__status">' + (r.tel.letOp ? r.tel.letOp + ' vraagt uw aandacht · ' : '') + (r.tel.wacht ? r.tel.wacht + ' wacht op bevestiging · ' : '') + (r.tel.zelf ? r.tel.zelf + ' regelt u zelf · ' : '') + r.tel.vast + ' vast</p>' +
     '<p class="ds-meta">Alles samen ' + euro(r.bedrag) + ' · betaald ' + euro(r.betaald) + (r.zonderBedrag ? '. Van ' + r.zonderBedrag + (r.zonderBedrag === 1 ? ' onderdeel' : ' onderdelen') + ' kennen we de prijs nog niet.' : '') + '</p><ul class="ds-lijst">' + r.diensten.map((d, j) => dienst(d, i, j)).join('') + '</ul>' +
     (r.heel && r.heel.pastNiet ? '<p class="ds-detail__status">Uw vervoer past niet meer bij uw reis.</p>' + knop('Vervoer bijwerken', 'data-heel-bij', 'primair') : '') + '<div data-heel-uit></div><div data-polis-uit></div>') + '</div>';
-  const los = r => '<div data-heel="' + esc(r.id) + '">' + kaart('<p class="ds-label">Niet afgerond</p><h3 class="ds-kaart__titel">' + esc(r.titel) + '</h3><p class="ds-meta">' + esc(r.uitleg) + '</p>' + knop('Afronden', 'data-heel-los', 'primair')) + '</div>';
+  /* Wat nog open staat: een boeking die bleef hangen, of vervoer van een vlucht die u annuleerde. */
+  const los = r => '<div data-heel="' + esc(r.id) + '">' + kaart('<p class="ds-label">' + (r.pastNiet ? 'Vervoer staat nog open' : 'Niet afgerond') + '</p><h3 class="ds-kaart__titel">' + esc(r.titel) + '</h3><p class="ds-meta">' + esc(r.uitleg) + '</p>' +
+    (r.pastNiet ? knop('Vervoer bijwerken', 'data-heel-bij', 'primair') + '<div data-heel-uit></div>' : knop('Afronden', 'data-heel-los', 'primair'))) + '</div>';
 
   async function toon(vak) {
     let r, p; try { [r, p] = await Promise.all([api('/api/member/reisoverzicht'), api('/api/member/reispolis')]); } catch (x) { meld(x.message); return; }
@@ -26,14 +28,14 @@ w.RTGReisOverzicht = function (c) {
       (r.stil.length ? '<p class="ds-meta">Dit konden we nu niet lezen: ' + esc(r.stil.join(', ')) + '. De lijst is dus niet compleet.</p>' : '') + POLIS.kaarten(p);
     POLIS.hang(vak, r.reizen, p);
     vak.querySelectorAll('[data-anders]').forEach(b => b.addEventListener('click', async () => { const [i, j, k] = b.dataset.anders.split('.').map(Number), d = r.reizen[i].diensten[j]; b.disabled = true;
-      try { await gevolgen.vraagAnders(d, d.anders[k]); meld('Aangevraagd; de zaak bevestigt.'); herlaad(); } catch (e) { meld(e.message); b.disabled = false; } }));
+      try { await gevolgen.vraagAnders(d, d.anders[k]); meld('Aangevraagd; de zaak bevestigt.'); ververs('mijn'); } catch (e) { meld(e.message); b.disabled = false; } }));
     vak.querySelectorAll('[data-heel]').forEach(x => {
       const id = x.dataset.heel, af = x.querySelector('[data-heel-los]'), werk = x.querySelector('[data-heel-bij]');
-      if (af) af.addEventListener('click', async () => { af.disabled = true; try { await api('/api/mob/heelreis/loslaten', { id }); meld('Alles is losgelaten.'); herlaad(); } catch (e) { meld(e.message); af.disabled = false; } });
+      if (af) af.addEventListener('click', async () => { af.disabled = true; try { const a = await api('/api/mob/heelreis/loslaten', { id }); meld(a.blijft || 'Alles is losgelaten.'); ververs('mijn'); } catch (e) { meld(e.message); af.disabled = false; } });
       if (werk) werk.addEventListener('click', async () => {
         let g; try { g = (await api('/api/mob/heelreis/bijwerken', { id })).gevolgen; } catch (e) { meld(e.message); return; }
         const uit = x.querySelector('[data-heel-uit]'); uit.innerHTML = gevolgen.html(Object.assign({ stil: [] }, g)) + knop('Akkoord, werk bij', 'data-heel-ja', 'primair');
-        uit.querySelector('[data-heel-ja]').addEventListener('click', async () => { try { const a = await api('/api/mob/heelreis/bijwerken', { id, akkoord: g.bijkomend }); meld(a.mislukt.length ? 'Niet gelukt: ' + a.mislukt.join(' ') : 'Uw vervoer is bijgewerkt.'); herlaad(); } catch (e) { meld(e.message); } });
+        uit.querySelector('[data-heel-ja]').addEventListener('click', async ev => { ev.target.disabled = true; try { const a = await api('/api/mob/heelreis/bijwerken', { id, akkoord: g.bijkomend }); meld(a.mislukt.length ? 'Niet gelukt: ' + a.mislukt.join(' ') : 'Uw vervoer is bijgewerkt.'); ververs('mijn'); } catch (e) { meld(e.message); ev.target.disabled = false; } });
       });
     });
   }

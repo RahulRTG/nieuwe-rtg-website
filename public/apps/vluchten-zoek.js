@@ -4,7 +4,7 @@
    aanbevelingen of uit de hele lijst; daarna ziet u alles op een rij en boekt u
    heen en terug in een keer. De server zoekt en rekent. */
 w.RTGReisZoek = function (c) {
-  const { $, esc, api, meld, datum, euro, knop, kaart, kies, naarMijn, herlaad, verbinding, heel, blijf, scherm } = c;
+  const { $, esc, api, meld, datum, euro, knop, kaart, kies, geboekt, herlaad, verbinding, heel, blijf, scherm } = c;
   const ICOON = '<svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4m8-4v4M4 10h16"/></svg>';
   const dag = (label, id, waarde) => '<label class="ds-veld">' + ICOON + '<span><span class="ds-veld__label">' + label + '</span><input class="ds-veld__invoer" type="date" id="' + id + '" value="' + (waarde || '') + '"></span><span></span></label>';
   const plaatsen = (rij, eerste) => rij.map(p => '<option value="' + esc(p) + '"' + (p === eerste ? ' selected' : '') + '>' + esc(p) + '</option>').join('');
@@ -87,7 +87,7 @@ w.RTGReisZoek = function (c) {
     if (helemaal) $('#rzHeel').addEventListener('click', () => heel().start({ id: heen.id, nummer: heen.nummer, bestemming: heen.naar, datum: heen.datum, tijd: heen.tijd }, r.aantal));
     $('#rzBoek').addEventListener('click', async e => {
       e.target.disabled = true;
-      try { await api('/api/member/vluchten/order/maak', { id: heen.id, terug: terug ? terug.id : undefined, aantal: r.aantal, prijs, kenmerk: heen.kenmerk, terugKenmerk: terug ? terug.kenmerk : undefined, idem }); meld('Uw hele reis staat klaar. Er is niets afgerekend.'); naarMijn(); }
+      try { await api('/api/member/vluchten/order/maak', { id: heen.id, terug: terug ? terug.id : undefined, aantal: r.aantal, prijs, kenmerk: heen.kenmerk, terugKenmerk: terug ? terug.kenmerk : undefined, idem }); geboekt(e.target, 'Uw hele reis staat klaar. Er is niets afgerekend.'); }
       catch (x) { oud = true; e.target.disabled = false; if (veld.isConnected) veld.innerHTML = fout(x.message); else meld(heen.nummer + ': ' + x.message); }
     });
   }

@@ -15,7 +15,8 @@
    - ging er een richting mis, dan passen heen en terug daarna nog achter elkaar;
    - wat er over annuleren staat, is wat annuleren daarna zegt;
    - de order, het bericht en de reisinformatie zeggen in elke stand hetzelfde;
-   - een vertraging of annulering ligt vast voordat het bericht daarover uitgaat.
+   - een vertraging of annulering ligt vast voordat het bericht daarover uitgaat, en
+     nog eens dezelfde tik telt niet dubbel maar maakt dat bericht af.
    Draai los: node --test test/vluchtorder-pech.test.js */
 'use strict';
 const test = require('node:test');
@@ -571,4 +572,21 @@ test('een vertraging en een annulering liggen vast voordat het bericht uitgaat',
   for (const x of v(a)) assert.deepEqual([x.vertraging.minuten, x.vertraging.gepland, x.tijd], [180, '10:00', '13:00'], 'het bericht drukt de vertraging niet weg');
   w.goed(await w.lucht.vluchtStatus('t', b, 'geannuleerd')); assert.equal(w.berichten[1], 'Uw reis gaat niet door zoals geboekt');
   for (const x of v(b)) assert.equal(x.status, 'geannuleerd'); for (const x of v(a)) assert.equal(x.vertraging.minuten, 180);
+});
+
+test('viel het antwoord weg, dan telt nog eens dezelfde tik niet dubbel, en krijgt het lid alsnog bericht', async () => {
+  let kan = false; const kwam = [], w = wereld({ notify: melding((key, m) => kwam.push(m.title), () => { if (!kan) throw new Error('de opslag is weg'); }) });
+  const a = await w.weg('A1', 'Parijs', '10:00', 60, EEN), b = await w.tussen('B1', 'Parijs', 'Porto', '13:00', 120, EEN), L = w.lucht, later = () => L.bord({ vanaf: D }).vluchten.find(x => x.id === a).vertraging;
+  w.goed(await w.maak([a, b].join('+'), 20000));
+  const een = w.goed(await L.vluchtVertraag('t', a, 180, 'mist', 'tik-1')); assert.deepEqual([een.gemeld, een.herhaald, later().minuten, kwam], [false, undefined, 180, []]);
+  kan = true; const twee = w.goed(await L.vluchtVertraag('t', a, 180, 'mist', 'tik-1')); assert.deepEqual([twee.gemeld, twee.herhaald, later().minuten, kwam], [true, true, 180, ['Uw overstap wordt te kort']], 'een keer geteld, en nu met bericht');
+  assert.deepEqual([(await L.vluchtVertraag('t', a, 60, 'mist', 'tik-1')).status, later().minuten], [409, 180], 'een sleutel hoort bij een vertraging');
+  /* een andere tik telt gewoon op, net als een tik zonder sleutel; en de sleutel staat nergens op het bord */
+  w.goed(await L.vluchtVertraag('t', a, 30, 'mist', 'tik-2')); w.goed(await L.vluchtVertraag('t', a, 30, 'mist')); w.goed(await L.vluchtVertraag('t', a, 30, 'mist')); assert.equal(later().minuten, 270); assert.doesNotMatch(JSON.stringify([L.bord({ vanaf: D }), twee]), /tik-/);
+  /* wie zijn vertraging eraf haalt en nog eens tikt, komt niet onder nul uit */
+  w.goed(await L.vluchtVertraag('t', a, -270, 'mist weg', 'tik-3')); assert.equal(w.goed(await L.vluchtVertraag('t', a, -270, 'mist weg', 'tik-3')).herhaald, true); assert.equal(later(), null);
+  /* een annulering net zo: vast, geen bericht, en nog eens maakt het af */
+  kwam.length = 0; kan = false; assert.deepEqual([w.goed(await L.vluchtStatus('t', b, 'geannuleerd')).gemeld, kwam], [false, []]);
+  kan = true; const weer = w.goed(await L.vluchtStatus('t', b, 'geannuleerd')); assert.deepEqual([weer.gemeld, weer.herhaald, weer.vlucht.status, kwam], [true, true, 'geannuleerd', ['Uw reis gaat niet door zoals geboekt']]);
+  assert.deepEqual([w.goed(await L.vluchtStatus('t', b, 'geannuleerd')).gemeld, kwam.length], [true, 1], 'en daarna niet nog eens');
 });

@@ -26,7 +26,10 @@ w.RTGVluchtOrder = function (c) {
   const scherm = (soort, html) => { open = true; document.body.dataset.dsSchermtype = soort; $('#inhoud').innerHTML = html; };
   /* Is er iets bewaard, dan ververst zijn tabblad. Staat er iets anders open, dan blijft dat staan. */
   const ververs = tab => { if (!open && document.body.dataset.vluchtTab === tab) herlaad(); };
-  const deel = Object.assign({}, c, { euro, knop, kaart, kies, blijf, scherm, ververs });
+  /* Er is iets geboekt. Kijkt u nog naar dat scherm, dan gaat u naar Mijn reizen; bent u al
+     ergens anders, dan blijft u daar. */
+  const geboekt = (getikt, tekst) => { meld(tekst); if (getikt.isConnected) naarMijn(); else ververs('mijn'); };
+  const deel = Object.assign({}, c, { euro, knop, kaart, kies, blijf, scherm, ververs, geboekt });
   deel.verbinding = w.RTGVerbinding(deel);
   const GEVOLG = w.RTGVluchtGevolgen(deel), KAART = w.RTGOrderKaart(Object.assign({ GEVOLG }, deel)), ZOEK = w.RTGReisZoek(Object.assign({ heel: () => HEEL }, deel)), HEEL = w.RTGHeelReis(Object.assign({ gevolgen: GEVOLG }, deel));
 
@@ -48,7 +51,7 @@ w.RTGVluchtOrder = function (c) {
     $('#orHeel').addEventListener('click', () => HEEL.start(v, n()));
     $('#orMaak').addEventListener('click', async e => {
       e.target.disabled = true;
-      try { await api('/api/member/vluchten/order/maak', { id: v.id, aantal: n(), prijs: v.verkoop.prijs, kenmerk: v.verkoop.kenmerk, idem: idem + '-' + n() }); meld('Uw order staat klaar. Er is niets afgerekend.'); naarMijn(); }
+      try { await api('/api/member/vluchten/order/maak', { id: v.id, aantal: n(), prijs: v.verkoop.prijs, kenmerk: v.verkoop.kenmerk, idem: idem + '-' + n() }); geboekt(e.target, 'Uw order staat klaar. Er is niets afgerekend.'); }
       catch (x) { meld(x.message); e.target.disabled = false; }
     });
   }

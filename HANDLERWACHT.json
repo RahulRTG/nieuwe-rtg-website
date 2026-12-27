@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-27T15:20:13.694Z",
-  "commit": "19977e0e",
+  "op": "2026-12-27T18:36:50.113Z",
+  "commit": "da050c9b",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.0"
+  "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {

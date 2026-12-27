@@ -201,6 +201,16 @@ case "$sub" in
       echo "[controle] de laatste goede set ($laatste) is $leeftijd seconden oud; afgesproken is hoogstens $rpo"
       exit 1
     fi
+    # En de bestanden van de app in die set: een verse set met oude uploads houdt de
+    # afspraak ook niet. "-" is: de app leverde nog niets aan.
+    app_van="$(envelop_veld "$f" app-van || true)"
+    if envelop_is_stempel "$app_van"; then
+      app_oud=$(($(date -u +%s) - $(envelop_stempel_seconden "$app_van")))
+      if [ "$app_oud" -gt "$rpo" ]; then
+        echo "[controle] de bestanden van de app in de laatste set zijn $app_oud seconden oud; afgesproken is hoogstens $rpo"
+        exit 1
+      fi
+    fi
     echo "[controle] goed: laatste set $laatste, $leeftijd seconden oud (grens $rpo)"
     ;;
 

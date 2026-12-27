@@ -21,9 +21,9 @@
      iets aan als de server er daarna nog vier minuten over doet.
 
      RPO (Recovery Point Objective) -- hoeveel werk je kwijt bent. Dat is geen
-     meting maar een gevolg van het back-upritme: bij een dagelijkse back-up is
-     de RPO tot 24 uur. Het staat hier omdat het de vraag is die er meteen na
-     de RTO komt, en omdat het antwoord onaangenaam is.
+     meting maar een gevolg van het back-upritme: de app maakt elke drie
+     kwartier een kopie. Het staat hier omdat het de vraag is die er meteen na
+     de RTO komt, en omdat het antwoord bij verlies van de hele server anders is (SLO.md).
 
    Draai: node scripts/hersteltijd.js [aantal-leden]
    ========================================================================== */
@@ -150,7 +150,7 @@ async function main() {
   /* ---------- de uitslag ---------- */
   kop('UITSLAG');
   console.log('  RTO (schijf weg -> lid ingelogd) : \x1b[1m' + fmt(rto) + '\x1b[0m');
-  console.log('  RPO (bij een dagelijkse back-up) : \x1b[1mtot 24 uur\x1b[0m');
+  console.log('  RPO (kopie elke drie kwartier)   : \x1b[1mtot 45 minuten\x1b[0m');
   console.log('  omvang                           : ' + AANTAL.toLocaleString('nl-NL') + ' leden, ' + mb(backup) + ' MB');
   console.log('  gemeten op                       : ' + new Date().toISOString().slice(0, 10));
   console.log('\n\x1b[2m  Deze RTO is de tijd van het HERSTEL zelf. De echte tijd tot dienstverlening');

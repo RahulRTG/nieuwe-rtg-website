@@ -53,6 +53,11 @@ const BACKUP_BESTANDEN = ['db.json', 'rtg.db', 'rtg.db-wal', 'store.db', 'store.
    (vreemdInDatamap) die elke naam meldt die in geen van de drie staat. */
 const BACKUP_MAPPEN = ['archief', 'uploads', 'media', 'bestanden', 'mailbijlagen', 'appstore',
   'outbox', 'journaal', 'geheugen'];
+/* Losse bestanden met een eigen naam: eenmaal geschreven veranderen ze niet of
+   zelden. Daarvan kopieert de ronde na de eerste van de dag alleen het verschil
+   (./backup-kopie.js). De andere mappen horen als geheel bij elkaar en gaan in
+   een keer mee. */
+const INHOUD_MAPPEN = new Set(['uploads', 'media', 'bestanden', 'mailbijlagen', 'appstore']);
 
 /* WAT ER BEWUST NIET IN ZIT, met de reden. Een naam hier is een besluit. */
 const BACKUP_NIET = {
@@ -94,4 +99,4 @@ function bronVan(datamap, naam, env = process.env) {
   return path.join(datamap, naam);
 }
 
-module.exports = { BACKUP_BESTANDEN, BACKUP_MAPPEN, BACKUP_NIET, vreemdInDatamap, bronVan };
+module.exports = { BACKUP_BESTANDEN, BACKUP_MAPPEN, INHOUD_MAPPEN, BACKUP_NIET, vreemdInDatamap, bronVan };

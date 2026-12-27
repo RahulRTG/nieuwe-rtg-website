@@ -27,10 +27,21 @@
    stemt er dan nog eens. Zo'n regel gaat alsnog om, bij de start, bij de volgende
    stem en voor het tellen. De laatste stem van een lid telt, en telt een keer.
 
-   WAT DIT NIET KAN. Wie de database EN de sleutel heeft, rekent het na; RTG zelf
-   dus ook. Buiten productie ligt die sleutel als secret.key in dezelfde map; in
-   productie start de server niet zonder RTG_SECRET_KEY uit de omgeving. Wie de
-   opslag voor en na een stem leest, ziet welke erbij kwam, en het WAL-bestand
+   NA HET SLUITEN IS DE BUS LEEG (besluit van de eigenaar, 27 december 2026). De
+   uitslag is dan geteld en ligt vast; de merktekens en de lijst met stemmers gaan
+   weg. Daarna is per persoon niets meer na te rekenen, ook niet met de sleutel, en
+   dus ook geen stem meer terug te lezen door wie hem uitbracht. Een ronde die al
+   gesloten was, of die de vorige versie na een rollback sloot, gaat bij de start.
+
+   WAT BLIJFT. De terugkoppeling staat op naam van wie inbracht of stemde: die
+   krijgt de uitkomst te zien. DAT iemand meedeed blijft dus in de opslag, en is de
+   uitslag unaniem, dan zegt dat ook wat hij stemde.
+
+   WAT DIT NIET KAN. Zolang er gestemd wordt, rekent wie de database EN de sleutel
+   heeft het na; RTG zelf dus ook. Een back-up die tijdens de stemming is gemaakt,
+   houdt de merktekens tot die back-up verloopt. Buiten productie ligt die sleutel
+   als secret.key in dezelfde map; in productie start de server niet zonder
+   RTG_SECRET_KEY uit de omgeving. Wie de opslag voor en na een stem leest, ziet welke erbij kwam, en het WAL-bestand
    van de database is zo'n voor en na: daar staat elke versie tot de volgende
    checkpoint. Daartegen helpt RTG_ENC_KEY, want dan zijn het versleutelde
    versies. En in een kleine kring zegt de uitslag soms al genoeg (./zicht.js,
@@ -52,11 +63,13 @@ const kaal = (r) => Object.entries(r.stemmen || {}).filter(([k]) => !MERKTEKEN.t
 /* Er zijn altijd evenveel stemmers als stemmen. Zijn er meer stemmers, dan zette de
    vorige versie de stemmen terug bij een nieuw voorstel en liet ze die lijst staan. */
 const teruggezet = (r) => aantal(r.stemmers) > aantal(r.stemmen) - kaal(r).length;
-const isOud = (r) => !r.stemmers || teruggezet(r) || kaal(r).length > 0;
+const besloten = (r) => r.stand === 'besloten';
+const isOud = (r) => besloten(r) ? !r.stemmers || aantal(r.stemmen) + aantal(r.stemmers) > 0 : !r.stemmers || teruggezet(r) || kaal(r).length > 0;
 
 /* Een ronde van voor 22 december 2026: { ledensleutel: keuze }, of een waar de
    vorige versie na een rollback in verder schreef. */
 function zetRondeOm(b, r, merk) {
+  if (besloten(r)) { Object.assign(r, leeg()); return; }
   const uit = leeg(), was = teruggezet(r) ? {} : r.stemmers || {};
   Object.assign(uit.stemmers, was);
   for (const [k, keuze] of Object.entries(r.stemmen || {})) if (MERKTEKEN.test(k)) uit.stemmen[k] = keuze;
@@ -92,7 +105,7 @@ function maakStembus({ merk = () => null }) {
     return { ok: true, was, leg() { r.stemmen[t] = keuze; r.stemmers[key] = true; ordenStembus(r); } };
   }
 
-  return { leeg, van, recht, weeg, ordenStembus, stemmers: (r) => Object.keys(r.stemmers || {}) };
+  return { leeg, van, recht, weeg, stemmers: (r) => Object.keys(r.stemmers || {}) };
 }
 
 /* De overgang bij de start (../../opzet/stemgeheim-overgang.js). */

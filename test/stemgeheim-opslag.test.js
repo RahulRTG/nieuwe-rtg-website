@@ -249,6 +249,48 @@ const uitslagNa = (w) => {
 };
 const zonderLedensleutel = (w) => assert.ok(!Object.keys(w.ronde().stemmen).some(k => w.leden.includes(k)), 'een ledensleutel bij een stem');
 
+const leeggemaakt = (w) => assert.deepEqual([w.ronde().stemmen, w.ronde().stemmers], [{}, {}], 'na het sluiten staat er nog iets in de bus');
+
+test('beraad: na het sluiten is ook met de sleutel niets meer na te rekenen, en de uitslag staat', () => {
+  for (const lijf of [{}, { intrekken: true, toelichting: 'De reis gaat niet door.' }]) {
+    const w = kring(6);
+    w.leden.forEach((k, i) => assert.equal(w.stem(k, i < 4 ? 'voor' : 'tegen').ok, true));
+    const merktekens = Object.keys(w.ronde().stemmen);
+    assert.ok(merktekens.includes(merk('beraad-stem-v1', JSON.stringify([String(w.id), 1, 1, 'user-1']))), 'opzet: ervoor kan het wel');
+    assert.ok(w.beraad.sluit(w.sess('user-1'), w.id, lijf).ok);
+    leeggemaakt(w);
+    const opslag = JSON.stringify(w.db.data);
+    assert.deepEqual(merktekens.filter(t => opslag.includes(t)), [], 'een merkteken staat nog ergens in de opslag');
+    for (const k of w.leden) assert.equal(w.beraad.lees(w.sess(k), w.id).beraad.rondes[0].mijnStem, null);
+    assert.deepEqual([...w.gewekt].sort(), w.leden, 'elke stemmer hoort de uitkomst nog');
+    const u = w.ronde().uitslag;
+    if (lijf.intrekken) assert.equal(u, null);
+    else assert.deepEqual([u.voor, u.tegen, u.uitgebracht], [4, 2, 6]);
+    assert.deepEqual(gaOm(w.db.data), [], 'een lege bus is geen oude ronde');
+  }
+});
+
+test('beraad: een ronde die al gesloten was raakt haar merktekens bij de start kwijt, ook zonder sleutel', () => {
+  const oudeRonde = [
+    (r, w) => { r.stemmen = Object.fromEntries(w.leden.map(k => [merk('x', k), 'voor'])); r.stemmers = Object.fromEntries(w.leden.map(k => [k, true])); },
+    (r, w) => { r.stemmen = Object.fromEntries(w.leden.map(k => [k, 'voor'])); delete r.stemmers; },
+    (r) => { r.stemmen = {}; r.stemmers = { 'user-1': true }; }
+  ];
+  for (const zet of oudeRonde) {
+    const w = kring(6);
+    for (const k of w.leden) w.stem(k, 'voor');
+    w.beraad.sluit(w.sess('user-1'), w.id, {});
+    const uitslag = structuredClone(w.ronde().uitslag);
+    zet(w.ronde(), w);
+    let geveegd = 0;
+    assert.deepEqual(gaOm(w.db.data, { merk: () => null, veeg: () => { geveegd++; return true; } }), ['beraad']);
+    leeggemaakt(w);
+    assert.equal(geveegd, 1, 'ook uit de vrije ruimte van het bestand');
+    assert.deepEqual(w.ronde().uitslag, uitslag);
+    assert.deepEqual(gaOm(w.db.data), []);
+  }
+});
+
 test('beraad: na een rollback telt een lid een keer, met zijn laatste stem', () => {
   for (const viaStart of [true, false]) {
     const w = kring(4);
@@ -262,8 +304,7 @@ test('beraad: na een rollback telt een lid een keer, met zijn laatste stem', () 
     }
     // zonder start ertussen: een oude server schreef mee tot vlak voor het sluiten
     assert.deepEqual(uitslagNa(w), [2, 0, 1, 3, true]);
-    zonderLedensleutel(w);
-    assert.deepEqual(Object.keys(w.ronde().stemmers), ['user-2', 'user-3', 'user-4']);
+    leeggemaakt(w);
     assert.deepEqual([...w.gewekt].sort(), ['user-2', 'user-3', 'user-4']);
   }
   // een enkele stemmer haalt het quorum van twee niet door bij beide versies te stemmen
@@ -274,7 +315,7 @@ test('beraad: na een rollback telt een lid een keer, met zijn laatste stem', () 
   const x = kring(4);
   oudeStem(x, 'user-2', 'tegen');
   assert.ok(x.beraad.sluit(x.sess('user-1'), x.id, { intrekken: true, toelichting: 'De reis gaat niet door.' }).ok);
-  zonderLedensleutel(x);
+  leeggemaakt(x);
 });
 
 test('beraad: zette de vorige versie de stemmen terug, dan mag iedereen weer', () => {
@@ -465,4 +506,28 @@ test('formulier: een inzending van voor de reparatie blijft anoniem als haar for
   assert.ok(!JSON.stringify(f.uitslag()).includes('cn-bea'));
   assert.deepEqual([z.anoniem, op.anoniem], [true, undefined], 'een formulier dat altijd op codenaam stond, blijft zoals het was');
   assert.deepEqual(gaOm(data), [], 'een tweede start vindt niets meer');
+});
+
+/* Uit de rij is nog niet uit het bestand: SQLite laat vrijgekomen pagina's staan.
+   In een eigen proces, want de opslag kiest zijn map bij het laden.
+   MUTATIE: secure_delete uit server/db/sqlite.js -> ZAKT (RAAK). */
+test('beraad: na het sluiten staat er in het bestand van de opslag geen merkteken meer', t => {
+  const fs = require('node:fs'), path = require('node:path');
+  const map = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-stembestand-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const uit = require('node:child_process').spawnSync(process.execPath, ['-e', `
+    const { db, load, save, checkpointSqlite } = require('./server/db');
+    load();
+    db.data.beraad = { rondes: [{ stemmen: {} }] };
+    const merk = n => 'MERK' + String(n).padStart(60, '0');
+    for (let n = 0; n < 200; n++) { db.data.beraad.rondes[0].stemmen[merk(n)] = 'voor'; if (n % 20 === 19) { save(); checkpointSqlite(); } }
+    const lees = () => require('fs').readFileSync(process.env.RTG_DATA_DIR + '/store.db', 'latin1').split('MERK0').length - 1;
+    const tijdens = lees();
+    db.data.beraad.rondes[0].stemmen = {}; save(); checkpointSqlite();
+    console.log('UITSLAG ' + tijdens + ' ' + lees()); process.exit(0);`],
+  { cwd: path.join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, RTG_DATA_DIR: map, RTG_STORE: 'sqlite', RTG_ENC_KEY: '', DATABASE_URL: '', REDIS_URL: '' } });
+  const m = /UITSLAG (\d+) (\d+)/.exec(uit.stdout);
+  assert.ok(m, uit.stdout + uit.stderr);
+  assert.ok(Number(m[1]) >= 200, 'tijdens de stemming staan ze er wel: anders meet deze toets niets');
+  assert.equal(Number(m[2]), 0);
 });

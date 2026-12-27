@@ -54,6 +54,9 @@ const path = require('path');
 const kluis = require('./kluis');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
+/* Hooguit vier uur gegevensverlies (besluit van de eigenaar, 27 december 2026).
+   Is de laatste kopie ouder, dan is die afspraak op dit moment niet waar. */
+const AFSPRAAK_MS = 4 * 3600 * 1000;
 
 function lees(datadir) {
   const map = path.join(datadir, 'backups');
@@ -68,7 +71,12 @@ function lees(datadir) {
   const dag = dagen[dagen.length - 1];
   const dir = path.join(map, dag);
   const ouderdom = Math.floor((klokNu() - Date.parse(dag)) / 86400000);
-  return Object.assign({ er: true, dag, ouderdom, bewaard: dagen.length }, inhoud(datadir, dir));
+  const uit = Object.assign({ er: true, dag, ouderdom, bewaard: dagen.length }, inhoud(datadir, dir));
+  // `begin` is het eerlijke moment: wat er tijdens het kopieren bij kwam, zit er niet zeker in
+  const sinds = uit.klaar ? Date.parse(uit.klaar.begin || uit.klaar.klaar) : NaN;
+  uit.leeftijdMs = Number.isFinite(sinds) ? klokNu() - sinds : null;
+  uit.vers = uit.leeftijdMs !== null && uit.leeftijdMs <= AFSPRAAK_MS;
+  return uit;
 }
 
 /* De vergelijking: alles wat LEEFT en op de lijst staat, hoort er ook te zijn. */

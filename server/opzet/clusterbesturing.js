@@ -35,9 +35,9 @@ app.post('/api/cluster/:actie', (req, res) => {
     }
     console.log('[cluster] server ' + nr + (wordtLeider ? ' neemt over en is nu actief' : ' loopt mee en neemt verkeer aan'));
     /* En meteen een backup. backupData() slaat alles over wat geen leider is
-       (die maken er terecht geen), en draait verder alleen op de dagteller. In de
+       (die maken er terecht geen), en draait verder alleen op zijn eigen klok. In de
        trio-opstelling start ELKE server als standby, dus tot deze regel was er
-       na een overname tot 24 uur lang geen verse backup -- juist in het uur
+       na een overname tot de volgende ronde geen verse backup -- juist in het uur
        waarin er net iets is omgevallen. Een meelopende server valt hier vanzelf
        doorheen: die is wel schrijvend maar geen leider. */
     try { backupData(); } catch (e) { console.warn('[cluster] backup na overname mislukt:', e.message); }

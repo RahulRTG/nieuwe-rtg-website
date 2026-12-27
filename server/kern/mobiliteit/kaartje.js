@@ -113,14 +113,22 @@ module.exports = (ctx) => {
       // na een verloren ontvangst een tweede financiële handeling starten.
       b = await pay.boekAsync(beweging);
       if (b?.status === 402 && geweigerd(b)) {
-        const tekort = prijs - pay.saldoVan(rek);
-        if (tekort > 0) {
-          const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
-            idem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : undefined });
-          if (geweigerd(l)) return { status: l.status || 402, error: l.error };
-          if (l?.ok !== true || l.error) return onbevestigd();
+        // De motor-guard kan bij een mislukte lookup óók 402 geven. Alleen
+        // de bestaande leesdeur onderscheidt bewezen afwezigheid van uitval.
+        const bekend = await pay.boekBekend(beweging);
+        if (bevestigdeBoeking(bekend, beweging)) b = bekend;
+        else {
+          if (bekend?.status !== 404 || bekend.code !== 'PAY_BOEKING_ONBEKEND' ||
+              bekend.onbekend !== true || !geweigerd(bekend)) return onbevestigd();
+          const tekort = prijs - pay.saldoVan(rek);
+          if (tekort > 0) {
+            const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
+              idem: body.idem ? 'kaartlaad:' + schoon(body.idem, 60) : undefined });
+            if (geweigerd(l)) return { status: l.status || 402, error: l.error };
+            if (l?.ok !== true || l.error) return onbevestigd();
+          }
+          b = await pay.boekAsync(beweging);
         }
-        b = await pay.boekAsync(beweging);
       }
     } catch (_) { return onbevestigd(); }
     if (geweigerd(b)) return { status: b.status || 400, error: b.error };

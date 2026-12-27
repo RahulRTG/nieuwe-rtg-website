@@ -278,3 +278,51 @@ test('4. na een stilstand gaat een post van dagen terug niet meer weg, en een la
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });
+
+/* TWEE KEER HETZELFDE IS EEN KEER. Een dubbele klik stuurt het verzoek twee keer; dan stond de
+   post twee keer op de planning, kwam hij twee keer op De Salon en kreeg elke volger twee
+   meldingen. Wat anders is, blijft gewoon een eigen plan. */
+test('5. een gelijk plan staat er een keer, ook bij een dubbele klik', async () => {
+  const TMP = verseDataDir();
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_PRKLOK_MS: '600000' } });
+  try {
+    const sup = await manager(base), op = new Date(Date.now() + 86400000).toISOString();
+    const plan = (meer) => api(base, '/api/supplier/pr/plan', { tekst: 'Vrijdag live muziek.', publiceerOp: op, ...meer }, sup);
+    const lijst = async () => (await api(base, '/api/supplier/pr/overzicht', {}, sup)).body.campagnes;
+    const [een, twee] = await Promise.all([plan(), plan({ tekst: '  Vrijdag live muziek. ' })]);
+    assert.deepEqual([een.status, twee.status], [200, 200], JSON.stringify([een.body, twee.body]));
+    assert.equal(een.body.campagne.id, twee.body.campagne.id, 'beide antwoorden wijzen dezelfde post aan');
+    assert.deepEqual([een.body.stondAl, twee.body.stondAl].filter(Boolean), [true], 'en een van de twee zegt dat hij er al stond');
+    assert.equal((await lijst()).length, 1);
+    const log = (await api(base, '/api/supplier/activity', { aantal: 20 }, sup)).body.activity.filter((x) => /plande een campagne/.test(x.text));
+    assert.equal(log.length, 1, 'ook het logboek noemt hem een keer');
+
+    /* Een andere tekst, een ander moment, een aanbieding, of een aanbieding met een andere titel. */
+    const later = new Date(Date.parse(op) + 60000).toISOString();
+    for (const meer of [{ tekst: 'Zaterdag live muziek.' }, { publiceerOp: later }, { soort: 'deal', titel: 'Een glas' }, { soort: 'deal', titel: 'Een fles' }]) {
+      const r = await plan(meer);
+      assert.deepEqual([r.status, r.body.stondAl], [200, undefined], JSON.stringify(meer));
+    }
+    assert.equal((await lijst()).length, 5);
+
+    /* Vol is vol, maar wat er al staat is niet te veel. */
+    for (let i = 5; i < 20; i++) assert.equal((await plan({ tekst: 'Post ' + i })).status, 200);
+    assert.equal((await plan({ tekst: 'Post 20' })).status, 409);
+    assert.equal((await plan()).body.stondAl, true);
+
+    /* Een tegengehouden post staat niet op de planning: dezelfde tekst op hetzelfde moment
+       is dan een nieuwe poging en geen dubbele. */
+    for (const c of await lijst()) await api(base, '/api/supplier/pr/plan/weg', { id: c.id }, sup);
+    const net = new Date(Date.now() - 20000).toISOString();
+    const a = (await plan({ publiceerOp: net })).body.campagne;
+    await api(base, '/api/supplier/zaak/functie', { id: 'salon', aan: false }, sup);
+    assert.deepEqual((await lijst()).map((c) => c.status), ['tegengehouden']);
+    await api(base, '/api/supplier/zaak/functie', { id: 'salon', aan: true }, sup);
+    const b = await plan({ publiceerOp: net });
+    assert.equal(b.status, 200, JSON.stringify(b.body));
+    assert.equal(b.body.stondAl, undefined); assert.notEqual(b.body.campagne.id, a.id);
+  } finally {
+    stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});

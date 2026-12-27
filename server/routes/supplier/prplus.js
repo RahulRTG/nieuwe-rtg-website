@@ -62,13 +62,15 @@ module.exports = (kern) => {
   /* INPLANNEN VRAAGT WAT PLAATSEN STRAKS OOK VRAAGT (./salon/mag.js), en een te lange tekst
      wordt geweigerd: een post waar niemand meer naar kijkt mag niet later pas stranden, of
      zonder zijn laatste zin op De Salon staan. De foto wordt nu vastgelegd en niet haar plek
-     in de lijst: die schuift op zodra de zaak een andere foto weghaalt. */
+     in de lijst: die schuift op zodra de zaak een andere foto weghaalt.
+     En een gelijk plan is een dubbele klik, geen tweede post. Alleen wat op de planning staat
+     telt: wat is tegengehouden gaat nergens heen, en mag dus wel opnieuw. */
+  const isGelijk = (a, b) => ['soort', 'tekst', 'titel', 'geldigTot', 'photo', 'publiceerOp'].every(v => (a[v] || null) === (b[v] || null));
   app.post('/api/supplier/pr/plan', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
     const nee = mag(req.supplier);
     if (nee) return res.status(nee.status).json({ error: nee.error });
-    if (kijk(code).filter(c => c.status === 'gepland').length >= 20) return res.status(409).json({ error: 'Maximaal 20 geplande campagnes tegelijk.' });
     const soort = req.body.soort === 'deal' ? 'deal' : 'post';
     const lang = soort === 'deal' ? teLang(req.body.titel, 'titel') || teLang(req.body.tekst, 'aanbieding') : teLang(req.body.tekst);
     if (lang) return res.status(lang.status).json({ error: lang.error });
@@ -86,6 +88,9 @@ module.exports = (kern) => {
       geldigTot: /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.geldigTot || '')) ? req.body.geldigTot : null,
       photo: photo || null,
       publiceerOp: new Date(op).toISOString(), status: 'gepland', door: req.actor.name, at: new Date().toISOString() };
+    const opPlanning = kijk(code).filter(x => x.status === 'gepland'), dubbel = opPlanning.find(x => isGelijk(x, c));
+    if (dubbel) return res.json({ ok: true, campagne: dubbel, stondAl: true });
+    if (opPlanning.length >= 20) return res.status(409).json({ error: 'Maximaal 20 geplande campagnes tegelijk.' });
     bak(code).push(c);
     save();
     logActivity(code, req.actor, 'plande een campagne (' + soort + ') voor ' + moment.momentTekst(c.publiceerOp, req.supplier));

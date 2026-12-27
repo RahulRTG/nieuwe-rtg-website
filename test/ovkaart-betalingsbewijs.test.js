@@ -1,6 +1,6 @@
-'use strict';
 /* Echte kaartkoopmodule, gecontroleerde Pay-grens. JSON-herladen bewijst hier
    herstel uit bewaarde domeingegevens; dit is geen database- of procescrash. */
+'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');

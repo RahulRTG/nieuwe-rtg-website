@@ -62,6 +62,17 @@ module.exports = ({ eigen, save, scho, noteer, treffers }) => {
     return true;
   }
 
-  return { laatste, gastvraag, zetVraag, nieuweVraag };
+  /* Wat een uitgang bij zijn weigering vertelt over de stand van nu: de nieuwe vraag of, bij een
+     herinnering en een klusbericht (./nogwaar.js), het bedrag of de dag die de kaart nu noemt.
+     Schreef de manager die tekst zelf, dan is ook dat een versie verder. */
+  function zetNu(code, v, x) {
+    if (x.nieuweVraag) zetVraag(code, v, x.nieuweVraag);
+    if (!x.gezien) return;
+    const bij = v.factuur || v.klus;
+    if (v.aangepast && JSON.stringify(bij.gezien) !== JSON.stringify(x.gezien)) v.versie = (v.versie || 1) + 1;
+    bij.gezien = x.gezien;
+  }
+
+  return { laatste, gastvraag, zetNu, nieuweVraag };
 };
 Object.assign(module.exports, { andereVraag, kaal });

@@ -93,7 +93,7 @@ module.exports = ({ dossier, balie, bron }) => {
         : f.beoordelen ? 'de betaalafspraak eerst opnieuw beoordeeld moet worden (in Werk OS)'
           : recent(f.id) ? 'er al een herinnering wacht of net is goedgekeurd' : null,
       () => balie.voorstel(code, { soort: 'herinnering', uitgang: 'facturen', agent: 'invoice-chaser',
-        concept: herinneringTekst(f, vorm, rijp) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer, bedrag: rijp.bedrag }));
+        concept: herinneringTekst(f, vorm, rijp) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer, ...rijp }));
     }
     return { ok: true, ...t.uit(), werkos };
   }

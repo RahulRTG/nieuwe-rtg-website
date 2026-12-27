@@ -34,7 +34,7 @@ test('1. Invoice Chaser: alleen vervallen facturen, in de aanspreekvorm van de z
   assert.equal(v.soort, 'herinnering');
   assert.equal(v.uitgang, 'facturen');
   assert.equal(v.status, 'wacht');
-  assert.deepEqual(v.factuur, { id: 'a', nummer: 'F-1', boeking: null, bedrag: 120 });
+  assert.deepEqual(v.factuur, { id: 'a', nummer: 'F-1', boeking: null, bedrag: 120, sinds: '2026-12-01' });
   assert.equal(v.bron.agent, 'invoice-chaser');
   assert.match(v.concept, /^Hoi,/);
   assert.match(v.concept, /factuur F-1 nog open: € 120,00, te betalen uiterlijk 1-12-2026\./);

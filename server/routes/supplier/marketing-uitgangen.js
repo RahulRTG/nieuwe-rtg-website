@@ -73,7 +73,7 @@ module.exports = (kern) => {
       return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
     }
     const anders = nogWaar.herinnering(nog, v, klok.datum());
-    if (anders) return { error: anders };
+    if (anders) return anders;
     return klaarzetten(code, { onderwerp: 'Herinnering: factuur ' + f.nummer, tekst: v.concept, naar: nog.adres || undefined },
       'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; ' + (nog.adres ? 'versturen doet u daar' : 'kies daar de klant en verstuur'));
   };
@@ -117,7 +117,7 @@ module.exports = (kern) => {
   const offertes = (code, v) => aanKlant(zaakKanalen.offertes(code).find((x) => x.id === (v.offerte || {}).id && x.status === 'aangeboden'), 'offerte', v, code);
   const klussen = (code, v) => {
     const nog = zaakKanalen.klussen(code).find((x) => x.id === (v.klus || {}).id), anders = nogWaar.klus(nog, v);
-    return anders ? { error: anders } : aanKlant(nog, 'klus', v, code);
+    return anders || aanKlant(nog, 'klus', v, code);
   };
 
   return { rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, klussen };

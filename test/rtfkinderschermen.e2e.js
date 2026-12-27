@@ -31,10 +31,13 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, volgVerzoeken, wachtOpRust } = require('./helper');
+const { startServer, stopNet, letOpFouten, laadPlaywright, browserOpties, geenBrowser, volgVerzoeken, wachtOpRust } = require('./helper');
 
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rtfkind-'));
+/* Alle toetsen delen deze map, dus hij gaat pas weg na de laatste. En elke server is
+   eerst echt gestopt: zijn laatste save kan anders een halve map achterlaten. */
+test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
 const GESLOTEN = ['foundation/arena', 'foundation/bieb', 'foundation/geloofbieb', 'foundation/schoolbieb'];
 
@@ -131,7 +134,7 @@ test('de gesloten RTF-apps tonen een deur op de app zelf, niet de startpagina',
     assert.deepEqual(echt, [], 'paginafouten (anders dan de bedoelde stop): ' + echt.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
+    await stopNet(child);
   }
 });
 
@@ -169,7 +172,7 @@ test('de klas-PDA opent pas na een eigen Foundation-profiel en vraagt buiten nie
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
+    await stopNet(child);
   }
 });
 
@@ -218,7 +221,7 @@ test('de speeltuin en de speelhal roepen geen kind terug: geen ranglijst, geen r
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
+    await stopNet(child);
   }
 });
 
@@ -256,8 +259,7 @@ test('schoolpartner zegt eerlijk dat een school zich eerst aanmeldt',
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
-    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+    await stopNet(child);
   }
 });
 
@@ -366,7 +368,6 @@ test('alle overige Foundation-schermen hebben hun eigen veilige deur of openbaar
     assert.deepEqual(echt, [], 'paginafouten (anders dan een bedoelde toegangstop): ' + echt.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
-    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+    await stopNet(child);
   }
 });

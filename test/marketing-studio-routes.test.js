@@ -76,9 +76,11 @@ test('2. Comment & DM: antwoorden op de balie, goedkeuren zet ze onder de reacti
   assert.equal(vs.length, 2);
   const spoed = vs.find((v) => /^Spoed/.test(v.reactie.omschrijving));
   assert.ok(spoed, 'de spoedreactie is herkenbaar');
-  const g = await beslis({ id: spoed.id, actie: 'aanpassen', concept: 'Dank voor uw vraag. Wij koken op verzoek zonder noten; laat het ons weten bij de reservering.' });
+  const g = await beslis({ id: spoed.id, actie: 'aanpassen', gezienConcept: spoed.concept, concept: 'Dank voor uw vraag. Wij koken op verzoek zonder noten; laat het ons weten bij de reservering.' });
   assert.equal(g.status, 200);
-  const ok = await beslis({ id: spoed.id, actie: 'goedkeuren' });
+  const verouderd = await beslis({ id: spoed.id, actie: 'goedkeuren', gezienConcept: spoed.concept });
+  assert.equal(verouderd.status, 409, 'wie de oude tekst zag, keurt de nieuwe niet goed');
+  const ok = await beslis({ id: spoed.id, actie: 'goedkeuren', gezienConcept: g.body.voorstel.concept });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
   assert.match(ok.body.voorstel.uitkomst, /^als antwoord onder de reactie van/);
@@ -89,7 +91,7 @@ test('2. Comment & DM: antwoorden op de balie, goedkeuren zet ze onder de reacti
   assert.match(hoofd.antwoorden[0].text, /zonder noten/);
 
   const tweede = vs.find((v) => v !== spoed);
-  const ok2 = await beslis({ id: tweede.id, actie: 'goedkeuren' });
+  const ok2 = await beslis({ id: tweede.id, actie: 'goedkeuren', gezienConcept: tweede.concept });
   assert.equal(ok2.body.voorstel.uitgevoerd, true, ok2.body.voorstel.uitgangReden || '');
   const alle = (await api('/api/salon/reacties', { id: postId }, zakelijk)).body.reacties;
   assert.ok(alle.some((c) => /^Dank voor uw reactie/.test(c.text)), 'het antwoord op een oude reactie staat er als reactie');
@@ -105,7 +107,7 @@ test('3. Scheduler en Graphic Designer: later naar de PR-klok, met beeld; beeld 
   const v = await api('/api/supplier/marketing/balie/voorstel', { soort: 'post', uitgang: 'salon', concept: 'Ons kerstmenu staat op de kaart.' }, manager);
   assert.equal(v.status, 200, JSON.stringify(v.body));
   const later = new Date(Date.now() + 2 * 86400000).toISOString();
-  const ok = await beslis({ id: v.body.voorstel.id, actie: 'goedkeuren', moment: later, beeld: { src: campagne.src, naam: null } });
+  const ok = await beslis({ id: v.body.voorstel.id, actie: 'goedkeuren', gezienConcept: v.body.voorstel.concept, moment: later, beeld: { src: campagne.src, naam: null } });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.match(ok.body.voorstel.uitkomst, /^ingepland op De Salon voor /);
   const pr = (await api('/api/supplier/pr/overzicht', {}, manager)).body.campagnes;
@@ -118,7 +120,7 @@ test('3. Scheduler en Graphic Designer: later naar de PR-klok, met beeld; beeld 
   assert.ok(plan.body.items.some((i) => i.kanaal === 'salon' && i.stand === 'de PR-klok plaatst hem' && /kerstmenu/.test(i.wat)));
 
   const fout = await api('/api/supplier/marketing/balie/voorstel', { soort: 'post', uitgang: 'salon', concept: 'Ook de lunch is vernieuwd.' }, manager);
-  const nu = await beslis({ id: fout.body.voorstel.id, actie: 'goedkeuren', beeld: { src: 'https://elders.example/foto.jpg', naam: 'Iemand' } });
+  const nu = await beslis({ id: fout.body.voorstel.id, actie: 'goedkeuren', gezienConcept: fout.body.voorstel.concept, beeld: { src: 'https://elders.example/foto.jpg', naam: 'Iemand' } });
   assert.equal(nu.body.voorstel.uitkomst, 'geplaatst op De Salon', 'een beeld van buiten wordt geen beeld');
   assert.equal(nu.body.voorstel.beeld, null);
   assert.equal((await beslis({ id: fout.body.voorstel.id, actie: 'goedkeuren' })).status, 409);

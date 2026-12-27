@@ -11,7 +11,7 @@ const B = { tier: 'rtg', key: 'actor-b', codename: 'Bram' };
 function proef(t, reeks) {
   const p = fixture(t, { rides: [], live: {}, punten: {}, paySaldi: { 'lid:Anna': 100000, 'lid:Bram': 100000,
     'extern:start': -200000 }, payBoekingen: [], facturen: [] });
-  const { db, save, bijeen } = p;
+  const { db, save, bijeen, bewerkCollectie, STORE } = p;
   let teller = 0, willekeur = 0;
   const saldi = () => db.data.paySaldi;
   const saldoVan = r => saldi()[r] || 0;
@@ -20,12 +20,12 @@ function proef(t, reeks) {
     payBoekingenVoegToe: b => grootboek().push(b), save, id: () => 'PB' + (++teller), schoon,
     nu: () => Date.now(), waardePoort: () => null, betalingenUit: false,
     geldModus: 'schaduw', schaduw: { spiegel() {} }, MIN_CENTEN: 1, MAX_CENTEN: 500000 });
-  const pay = require('../server/kern/pay/zaakbetaling')(metDekking({ schoon,
+  const pay = require('../server/kern/pay/zaakbetaling')(metDekking({ schoon, d: () => db.data,
     rekLid: c => 'lid:' + c, rekPartner: c => 'partner:' + c, saldoVan, boekAsync,
     metIdem: require('../server/lib/idem')({ d: () => db.data, save, bijeen, naam: 'payIdem', duurzaam: true }),
     zorgSaldo: async () => ({ ok: true }), seintje() {}, MIN_CENTEN: 1, MAX_CENTEN: 500000 }));
   const zaak = { code: 'TAXI', name: 'Testvervoerder', type: 'taxi', settings: {} };
-  const ctx = { db, save, pay, crypto: { randomBytes: n => Buffer.alloc(n, reeks[Math.min(willekeur++, reeks.length - 1)]) },
+  const ctx = { db, save, bewerkCollectie, store: STORE, pay, crypto: { randomBytes: n => Buffer.alloc(n, reeks[Math.min(willekeur++, reeks.length - 1)]) },
     schoon, findSupplier: code => code === zaak.code ? zaak : null, optieAan: () => true,
     leeftijdVan: () => 35, geborenVan: () => '1991-01-01', liveCodename: s => s.codename,
     haversine: () => null, zorgMee: () => null, fooiUit: () => 0, pasTegoedToe: () => 0,

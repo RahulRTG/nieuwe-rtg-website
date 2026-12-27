@@ -85,7 +85,8 @@ module.exports = function maakDrop({ bewerkCollectie, store, leesBytes, keyVanCo
         const r = find(all, b.intentId);
         if (!r || (r.owner !== key && r.recipient !== key) || (r.status === 'DRAFT' && r.owner !== key)) return C.missing();
         const output = () => ({ ok: true, intent: C.view(all, r, key, time) });
-        if (action === 'inspect') return output();
+        // Beheer blijft bereikbaar; een Link-kaart vereist daarnaast een open pilot.
+        if (action === 'inspect') return { ...output(), enabled: enabled() };
         if (action === 'revoke') {
           // Revocation is monotone and available while the feature is disabled.
           if (!r.revokedAt) { r.revokedAt = iso(); r.epoch += 1; r.version += 1; }

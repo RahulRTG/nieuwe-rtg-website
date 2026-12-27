@@ -53,7 +53,7 @@ function state(r, now, available) {
   return r.status;
 }
 function view(alle, r, key, now) {
-  return { intentId: r.id, protocol: 'rxp/pilot-1', policy: POLICY,
+  return { intentId: r.id, protocol: 'rxp/pilot-1', policy: r.policy,
     status: state(r, now, source(alle, r)), effectStatus: r.status,
     version: r.version, confirmationDigest: r.digest,
     role: r.owner === key ? 'sender' : 'recipient',

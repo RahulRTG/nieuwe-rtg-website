@@ -1508,3 +1508,11 @@ in test/lib/werkos-productie-env.js; uitsluitend synthetische configuratie, geen
 extern mail-, media- of ankerbewijs. De nieuwe account-PG-proef staat in de
 reguliere runnerinventaris. Drop-HANDOFF-adapter, Link-inspectie, algemene RXP,
 clusterautorisatie en productie-/PWA-vrijgave blijven afzonderlijk open.
+
+De volledige voorbereiding op 0238e37c01 haalde 17 broncontroles en stopte bij
+de huisregel voor duurzame aanroepers: de nieuwe synthetische tenantfixture
+was nog niet met reden geregistreerd. De fixture staat nu expliciet bij de
+bestaande toegestane testaanroepers; de bewaargarantie en de controle blijven
+ongewijzigd. De rode ronde blijft bewaard in
+rtg-drop-handoff-account-pr-ready.log en het bijbehorende report.json.
+Registertests en vervolgtests zijn in die afgebroken ronde niet uitgevoerd.

@@ -3561,6 +3561,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['test/werkcontext-crash.pg.test.js', 'bewijst gezamenlijk herstel van tenantquotum en werkhandeling bij SIGKILL voor en na SQL-COMMIT'],
     ['test/experience-workos.pg.test.js', 'bewijst de echte zakelijke brokerpreview, bevestiging, geautoriseerde replay en gezamenlijke PostgreSQL-rollback onder races en procesuitval'],
     ['test/experience-workos-http.pg.test.js', 'bewijst de bestaande zakelijke HTTP-routes met PostgreSQL, rechtenintrekking, opslagfouten en sessie-intrekking achter een echte opslaggrendel'],
+    ['test/werk-overdracht-account.pg.test.js', 'richt uitsluitend synthetische tenants duurzaam in via de bestaande typed PostgreSQL-collectiepoort voor de echte account- en overdrachtketen; geen productaanroeper of kwalificatie van tenantbeheer'],
     ['test/experience-workos-regels.pg.test.js', 'bewijst versiegebonden regelpublicatie en brokerontvangst binnen dezelfde duurzame PostgreSQL-commit, met rollback en actuele rechten'],
     ['test/experience-workos-duurzaam.test.js', 'bewijst de echte zakelijke brokerketen op JSON en SQLite over rollback en harde herstart met geautoriseerde replay'],
     ['test/lib/werkcontext-pg-seed.js', 'legt de expliciete previewfixture duurzaam vast voor de zakelijke drie-collectie race- en crashproeven'],

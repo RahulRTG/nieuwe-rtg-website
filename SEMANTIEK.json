@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1285,
-  "verschillendeNamen": 771,
-  "namenInMeerDomeinen": 140,
-  "woordenMetMeerBetekenissen": 121,
-  "betekenissenTotaal": 464,
+  "catalogi": 1294,
+  "verschillendeNamen": 780,
+  "namenInMeerDomeinen": 139,
+  "woordenMetMeerBetekenissen": 120,
+  "betekenissenTotaal": 463,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
   "dubbelingen": 37,
@@ -95,7 +95,7 @@
     },
     {
       "naam": "STANDEN",
-      "betekenissenVanDitWoord": 20,
+      "betekenissenVanDitWoord": 21,
       "waar": [
         "server/bedrijf/ondernemen-werk.js",
         "server/kern/livinglab/uitleen.js"
@@ -457,7 +457,7 @@
     },
     {
       "naam": "STANDEN",
-      "betekenissenVanDitWoord": 20,
+      "betekenissenVanDitWoord": 21,
       "waar": [
         "server/kern/gast/verzoek.js",
         "server/kern/rtfos/ruil.js"
@@ -546,7 +546,7 @@
     },
     {
       "naam": "STANDEN",
-      "betekenissenVanDitWoord": 20,
+      "betekenissenVanDitWoord": 21,
       "waar": [
         "server/kern/avond/voorkeuren.js",
         "server/kern/werkvenster.js"
@@ -1486,8 +1486,8 @@
     },
     {
       "naam": "STANDEN",
-      "domeinen": 23,
-      "betekenissen": 20,
+      "domeinen": 24,
+      "betekenissen": 21,
       "hoogsteOverlap": 0.4,
       "soort": "gemengd",
       "waar": [
@@ -1714,6 +1714,17 @@
             "getekend-a",
             "getekend-b",
             "actief"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/lib/tls-beleid.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "voorkeur",
+            "eis",
+            "klassiek"
           ]
         },
         {
@@ -3883,5 +3894,5 @@
       ]
     }
   ],
-  "bestanden": 5399
+  "bestanden": 5421
 }

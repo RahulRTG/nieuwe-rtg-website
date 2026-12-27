@@ -156,6 +156,42 @@ test('Reisrefundbron: veranderde kaartgrond krijgt geen bevestiging en oude voll
   assert.equal(q.terugboekingen.size, 1); assert.equal(q.open().saldo, saldo);
 });
 
+for (const soort of ['taxi', 'kaartje']) test('Reisherstelbron: ontbrekende geboekte ' + soort + ' blijft open tot dezelfde bron terug is', async () => {
+  const w = wereld({ kaartjeleg: { nr: 3 }, [soort + 'los']: { nr: 1 } });
+  const eerste = await boek(w);
+  assert.equal(eerste.status, 503);
+  const r = w.db.data.mobHeleReizen[0], d = r.onderdelen.find(x => x.soort === soort && x.stand === 'vast');
+  assert.ok(d?.ref);
+  const bron = structuredClone(soort === 'taxi' ? w.ctx.opdrachtMet(d.ref) : w.kaarten.get(d.ref));
+  if (soort === 'taxi') w.db.data.mobOpdrachten = w.db.data.mobOpdrachten.filter(o => o.ref !== d.ref);
+  else w.kaarten.delete(d.ref);
+  const voor = { data: structuredClone(w.db.data), saldo: w.open().saldo, refunds: [...w.terugboekingen.values()] };
+  assert.equal((await w.ctx.heelLoslaten({ key: 'ander' }, r.id)).status, 404);
+  assert.deepEqual(w.db.data, voor.data, 'een andere reiziger krijgt geen hersteltoegang');
+  assert.equal((await w.ctx.heelLoslaten(S, r.id)).status, 503, 'ontbrekende bron bewijst geen annulering of terugbetaling');
+  assert.deepEqual(w.db.data, voor.data, 'de open verplichting en oorspronkelijke verwijzing blijven behouden');
+  assert.equal(w.open().saldo, voor.saldo);
+  assert.deepEqual([...w.terugboekingen.values()], voor.refunds);
+
+  const q = w.herladen();
+  assert.equal((await q.ctx.heelLoslaten(S, r.id)).status, 503, 'ook na herladen blijft de verplichting open');
+  assert.deepEqual(q.db.data, voor.data);
+  assert.equal(q.open().saldo, voor.saldo);
+  assert.deepEqual([...q.terugboekingen.values()], voor.refunds);
+  assert.equal((await q.ctx.heelMijn(S)).reizen[0].status, 'herstel');
+  if (soort === 'taxi') q.db.data.mobOpdrachten.push(bron);
+  else q.kaarten.set(d.ref, bron);
+  assert.equal((await q.ctx.heelLoslaten(S, r.id)).ok, true);
+  assert.equal(q.db.data.mobHeleReizen[0].status, 'mislukt');
+  assert.equal(q.db.data.mobHeleReizen[0].onderdelen.find(x => x.id === d.id).stand, 'los');
+  assert.deepEqual(q.open(), LEEG);
+  assert.equal(q.terugboekingen.size, 2, 'de twee gekochte kaartjes worden ieder eenmaal terugbetaald');
+  const klaar = structuredClone([...q.terugboekingen.values()]);
+  assert.equal((await q.ctx.heelLoslaten(S, r.id)).status, 409);
+  assert.deepEqual([...q.terugboekingen.values()], klaar);
+  assert.deepEqual(q.open(), LEEG);
+});
+
 test('vijf reizigers: vlucht, vier ritten en twintig kaartjes in een keer, en het totaal klopt', async () => {
   const w = wereld(), r = await boek(w);
   assert.equal(r.ok, true, r.error);

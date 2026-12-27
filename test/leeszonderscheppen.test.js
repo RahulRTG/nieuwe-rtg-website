@@ -474,19 +474,24 @@ test('lesmaker: een les openen die niet bestaat, schept geen lessenkaart', async
 /* ------------------------------------------------------------ mall/aanvragen */
 test('mall: een aanvraag sluiten die niet bestaat, schept geen lijst', async () => {
   const db = { data: {} };
+  const recht = { actueel: () => true };
   const { mallAanvragen } = require('../server/kern/mall/aanvragen')({
+    bewerkCollectie: (typen, werk) => {
+      const w = Object.fromEntries(Object.entries(typen).map(([k, t]) => [k, structuredClone(db.data[k] || (t === 'lijst' ? [] : {}))]));
+      const r = werk(w); if (!r.error) Object.assign(db.data, w); return r;
+    },
     db, bijeen: async werk => werk(), save: () => {}, crypto: require('node:crypto'),
     plek: { plekVan: ({ stad }) => ({ stad }), bereikVan: () => ({}), bedient: () => true },
   });
 
-  assert.equal((await mallAanvragen.sluit('k', 'bestaat-niet')).status, 404);
-  assert.equal((await mallAanvragen.kies('k', 'x', 'Y')).status, 404);
-  assert.equal((await mallAanvragen.plaats('k', 'Lid', { wat: 'ab' })).status, 400);
+  assert.equal((await mallAanvragen.sluit('k', 'bestaat-niet', {}, null, recht)).status, 404);
+  assert.equal((await mallAanvragen.kies('k', 'x', 'Y', {}, null, recht)).status, 404);
+  assert.equal((await mallAanvragen.plaats('k', 'Lid', { wat: 'ab' }, recht)).status, 400);
   geenMeubilair(db, 'mallAanvragen', 'drie weigeringen in de Mall');
 
   /* TEGENPROEF: een geldige aanvraag legt de lijst wel aan. */
   const ok = await mallAanvragen.plaats('k', 'Lid', {
-    wat: 'Massage aan huis', verdieping: 'beauty', plek: 'Amsterdam' });
+    wat: 'Massage aan huis', verdieping: 'beauty', plek: 'Amsterdam' }, recht);
   assert.ok(ok.ok, 'de aanvraag staat: ' + (ok.error || ''));
   assert.equal(db.data.mallAanvragen.length, 1);
 });

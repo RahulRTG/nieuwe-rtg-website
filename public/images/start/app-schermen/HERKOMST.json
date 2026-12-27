@@ -1,8 +1,8 @@
 {
   "kind": "Schermafbeeldingen uit de echte RTG-app in een lokale wegwerpomgeving",
   "browser": {
-    "versie": "160.0.8195.19",
-    "infrastructuur": "de gepinde Playwright-build"
+    "versie": "161.0.8219.4",
+    "infrastructuur": "/Users/rahultravelgroup/Library/Caches/ms-playwright/chromium-1260/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
   },
   "viewport": {
     "width": 390,
@@ -22,8 +22,8 @@
       "route": "/apps/leverancier.html",
       "file": "partner.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "70952d80efee619e499bde7f29b62a33d5fcbb53daa7fa3b9956f9cdde03834b",
-      "imageHash": "ae7ba5083e7f6e49e82a4c4596d25c654f7cf25ccc7809dbe77968530316a39f"
+      "sourceHash": "da178965ef03b5587bde8f82725e2accf0bb351fa95ca8d0eb9a8246dcdbfdf9",
+      "imageHash": "1153b8bde225c619df82057e4873b339d6ba227097c307d6bd840b6e60b773d7"
     },
     {
       "id": "gebruiker",

@@ -41,7 +41,7 @@ Object.assign(kern, require('../kern/werkplaats').maakWerkplaats({ db, save, cry
 Object.assign(kern, require('../kern/mall').maakMall(Object.assign(
   { db, save, bijeen: hulp.bijeen, inBundel: hulp.inBundel, crypto, isRetail: kern.retailLevering.retailIsRetail, anthropic },
   // de vier late bindingen (Thuis, Reiswijzer, Supplier OS): ./malldraden.js
-  require('./malldraden')(kern))));
+  require('./malldraden')(kern, hulp))));
 /* De App-Bibliotheek (kern/appbieb.js): 20.000 professionele apps in de Mall,
    elk rond de duizend euro winkelwaarde, voor leden inbegrepen bij de pas. */
 Object.assign(kern, require('../kern/appbieb').maakAppbieb({ db, save }));

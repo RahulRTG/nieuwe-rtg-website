@@ -144,6 +144,8 @@ module.exports = (ctx) => {
       ? { status: 409, error: 'Dit tijdvak is niet beschikbaar.' } : { ok: true };
   }
 
+  const controleerOfferte = require('./offerte-agenda')({ datumVan, tijdVan, geldigeDatum, geldigeTijd, findSupplier, heeftAgenda, urenVan, nuBijZaak, naarMin, controleerActivatie });
+
   function controleerBetaling(boeking) {
     // Betalen van een bestaande achterafdienst activeert geen nieuwe claim.
     // Ook historische diensten en offertes buiten de catalogus blijven betaalbaar.
@@ -164,5 +166,5 @@ module.exports = (ctx) => {
     return controleerAanvraag(s.code, dienst.id, datum, tijd);
   }
 
-  return { uren, urenZet, slots, controleerAanvraag, controleerBetaling, controleerActivatie };
+  return { controleerOfferte, uren, urenZet, slots, controleerAanvraag, controleerBetaling, controleerActivatie };
 };

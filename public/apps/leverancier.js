@@ -3164,6 +3164,14 @@
     /* Vakwerk Pro, tweede laag: vaste afspraken, wachtlijst, beoordelingen
        en de team-capaciteit -- ook dit elders betaalde functies. */
     if (kantoorSec === 'vandaag' && vakData && !vakData.error && vakPro && vakPro.ok){
+      if ((vakPro.offertes || []).length) html += '<div class="tkc h-volbreed"><h3>Offertes</h3>' + vakPro.offertes.map(o => {
+        const id = esc(o.id);
+        const veld = (naam, type, label, waarde) => '<label>' + label + '<input class="st-in" type="' + type + '" data-vp' + naam + '="' + id + '" value="' + esc(waarde || '') + '"></label>';
+        return '<div class="st-row"><div><b>' + esc(o.klant) + '</b><p>' + esc(o.omschrijving) + '</p><p>' + esc(o.status) + (o.boekingStatus ? ' · boeking ' + esc(o.boekingStatus) : '') + '</p>' +
+          (o.status === 'aangevraagd' ? veld('prijs', 'number', 'Prijs in euro', '') + veld('toel', 'text', 'Toelichting', '') +
+            (o.aanvraagId ? veld('datum', 'date', 'Datum', o.wens) + veld('tijd', 'time', 'Begintijd bij de zaak', '') + veld('duur', 'number', 'Duur in minuten', 60) + veld('geldig', 'datetime-local', 'Geldig tot', '') : '') +
+            '<button class="obtn" data-vpbied="' + id + '">Offerte aanbieden</button><button class="obtn" data-vpwei="' + id + '">Afwijzen</button>' : '') + '</div></div>';
+      }).join('') + '</div>';
       // vaste afspraken: het ritme per klant; de motor plant, u bevestigt
       if ((vakPro.ritmes || []).length) html += '<div class="tkc h-volbreed"><h3>'+T('vp.ritmes','Vaste afspraken')+' ('+vakPro.ritmes.length+')</h3>'+
         '<div class="tkc-who h-mt0">'+T('vp.ritmes.s','Terugkerende klussen: de app plant telkens de volgende afspraak als aanvraag in; u bevestigt gewoon. Stoppen kan door beide kanten.')+'</div>'+
@@ -3845,7 +3853,9 @@
     el.querySelectorAll('[data-vpbied]').forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.vpbied;
       const p = el.querySelector('[data-vpprijs="'+id+'"]'), t2 = el.querySelector('[data-vptoel="'+id+'"]');
-      try { await API.call('/supplier/vak/offerte/antwoord', { id, prijs: p && p.value, toelichting: t2 && t2.value });
+      const waarde = naam => el.querySelector('[data-vp' + naam + '="' + id + '"]')?.value;
+      const geldig = waarde('geldig');
+      try { await API.call('/supplier/vak/offerte/antwoord', { id, versie: vakPro.offertes.find(o => o.id === id).versie, prijs: p && p.value, toelichting: t2 && t2.value, datum: waarde('datum'), tijd: waarde('tijd'), duurMin: waarde('duur'), geldigTot: geldig ? new Date(geldig).toISOString() : null });
         vakPro = null; vakData = null; kantoorMsg = ''+T('vp.biedok','Offerte verstuurd; het lid krijgt bericht en kan akkoord geven.'); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-vpwei]').forEach(b => b.addEventListener('click', async () => {

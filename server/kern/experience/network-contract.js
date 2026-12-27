@@ -5,6 +5,7 @@ const { TYPEN } = require('../mall/aanbodvorm');
 const { diepBevries } = require('./contract');
 module.exports = diepBevries({
   version: 1,
+  recipes: [require('../webplatform-recepten').vakman],
   primitives: ['person', 'organization', 'place', 'capability', 'resource', 'domainObject'],
   relationships: ['provides', 'locatedAt', 'offers', 'hasContext'],
   offerTypes: Object.entries(TYPEN).map(([id, t]) => ({ id, label: t.label })),
